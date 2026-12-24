@@ -157,7 +157,7 @@ void fragment() {
 	ALBEDO = clamp(col, 0.0, deckel) * (1.0 - 0.3 * wet);
 	// (in the rain the whole white sky mirrored in the walls: wet rock is dark here, only a little glossy)
 	ROUGHNESS = mix(0.93, 0.62, clamp(max(na * 0.8, wet), 0.0, 1.0));
-	SPECULAR = mix(0.3, 0.16, max(wet, na * 0.5));
+	SPECULAR = 0.12;
 	AO = mix(0.45, 1.0, COLOR.r);
 	AO_LIGHT_AFFECT = 0.0;
 }

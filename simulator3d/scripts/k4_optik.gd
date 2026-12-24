@@ -4,7 +4,7 @@ extends "res://scripts/schlucht_optik.gd"
 
 
 func werte() -> Dictionary:
-	return {"ton": Vector3(0.53, 0.505, 0.455), "warm": Vector3(1.2, 1.02, 0.82), "moos": 0.45, "hell": 1.06, "nass": 0.55, "dunkel": 1.6, "nacht": 2.6, "erde": 0.42, "teil": 0.85, "kies": Vector3(0.25, 0.24, 0.215), "versatz": 0.6, "gras": 2.4,
+	return {"ton": Vector3(0.53, 0.505, 0.455), "warm": Vector3(1.2, 1.02, 0.82), "moos": 0.45, "hell": 1.06, "nass": 0.55, "dunkel": 1.6, "nacht": 2.0, "schatten": 1.15, "erde": 0.42, "teil": 0.85, "kies": Vector3(0.25, 0.24, 0.215), "versatz": 0.6, "gras": 2.4,
 			"blumen": 0.06, "farn": 26, "stein": Color(0.37, 0.355, 0.32),
 			"licht": {"sonne": 1.5, "umgebung": 1.3, "belichtung": 1.0, "dunst": 0.0022, "sonne_farbe": Color(1.0, 0.9, 0.74),
 				"umgebung_farbe": Color(0.7, 0.76, 0.84), "dunst_farbe": Color(0.82, 0.84, 0.85)}}

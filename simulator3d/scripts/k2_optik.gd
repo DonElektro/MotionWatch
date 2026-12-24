@@ -9,10 +9,10 @@ var _pools: Array = []                   # [s, half length, half width]
 
 
 func werte() -> Dictionary:
-	return {"ton": Vector3(0.6, 0.485, 0.335), "warm": Vector3(1.32, 0.98, 0.62), "moos": 0.85, "hell": 1.0, "nass": 0.0, "dunkel": 1.75, "nacht": 2.6, "erde": 0.8, "teil": 1.0, "kies": Vector3(0.3, 0.255, 0.18), "versatz": 0.85, "gras": 2.8,
+	return {"ton": Vector3(0.6, 0.485, 0.335), "warm": Vector3(1.32, 0.98, 0.62), "moos": 0.85, "hell": 1.0, "nass": 0.0, "dunkel": 1.95, "nacht": 2.1, "schatten": 1.4, "erde": 0.8, "teil": 1.0, "kies": Vector3(0.3, 0.255, 0.18), "versatz": 0.85, "gras": 2.8,
 			"blumen": 0.16, "farn": 190, "stein": Color(0.44, 0.365, 0.265),
-			"licht": {"sonne": 1.7, "umgebung": 1.55, "belichtung": 1.0, "dunst": 0.002, "sonne_farbe": Color(1.0, 0.88, 0.67),
-				"umgebung_farbe": Color(0.74, 0.78, 0.8), "dunst_farbe": Color(0.88, 0.85, 0.75)}}
+			"licht": {"sonne": 1.7, "umgebung": 1.9, "belichtung": 1.0, "dunst": 0.002, "sonne_farbe": Color(1.0, 0.88, 0.67),
+				"umgebung_farbe": Color(0.86, 0.83, 0.75), "dunst_farbe": Color(0.88, 0.85, 0.75)}}
 
 
 func aufbauen() -> void:
@@ -124,7 +124,8 @@ func _gumpe(p: Array, mt: Material) -> void:
 		for r in rei:
 			var z := signf(r)
 			var s: float = float(p[0]) + float(r) * (float(p[1]) + _ufer(q, z))
-			P.append([sch.tal(s, q), Vector2(s, q), clampf(maxf(absf(r) / 1.12, rand), 0.0, 1.0)])
+			var bei := 1.0 - smoothstep(0.35, 1.0, absf(q - bach_q(s)))      # where the stream runs in and out: no shore across it
+			P.append([sch.tal(s, q), Vector2(s, q), minf(clampf(maxf(absf(r) / 1.12, rand), 0.0, 1.0), lerpf(1.0, 0.45, bei))])
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var w := rei.size()
@@ -199,7 +200,7 @@ func _ufersteine() -> void:
 	"""stones along the banks (small ones: nobody trips over them), not on the way"""
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 2207
-	var mt := Streu.rock_mat(m, werte()["stein"], false)
+	var mt := _stein_mt(werte()["stein"])
 	var X := [[], []]
 	for i in range(150):
 		var s := rng.randf_range(-12.0, 43.5)
@@ -226,9 +227,15 @@ func _eigenes() -> void:
 	for mi in (b["node"] as Node3D).get_children():
 		if mi is MeshInstance3D and (mi as MeshInstance3D).layers & 1:
 			_setzen(mi, "mesh", _stamm(0.22, float(b["d"]["ls"]) * 2.0 + 0.4))
-			_setzen(mi, "material_override", Streu.wood_mat(m, false))
+			_setzen(mi, "material_override", _holz_mt())
 
 
+
+
+func _holz_mt() -> ShaderMaterial:
+	var mt := _matt(Streu.wood_mat(m, false))
+	_merken(mt)
+	return mt
 
 
 func _stamm(r: float, laenge: float) -> ArrayMesh:
@@ -251,7 +258,7 @@ func _stamm(r: float, laenge: float) -> ArrayMesh:
 				st.add_vertex(p)
 		for y in [0, ri]:
 			var c := Vector3(0, (float(y) / ri - 0.5) * laenge, 0)
-			for p in ([c, pt.call(i, y), pt.call(i + 1, y)] if y == 0 else [c, pt.call(i + 1, y), pt.call(i, y)]):
+			for p in ([c, pt.call(i + 1, y), pt.call(i, y)] if y == 0 else [c, pt.call(i, y), pt.call(i + 1, y)]):
 				st.set_normal(Vector3(0, -1 if y == 0 else 1, 0))
 				st.set_color(Color(1.0, 0.0, 1.0))
 				st.add_vertex(p)

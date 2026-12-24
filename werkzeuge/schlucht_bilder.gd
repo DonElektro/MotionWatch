@@ -92,6 +92,8 @@ func _lauf() -> void:
 	cam.far = 9000.0
 	vp.add_child(cam)
 	cam.current = true
+	if float(_arg("--messen", "0")) > 0.0:                     # (the first view still loads textures and shaders: not measured)
+		await create_timer(15.0).timeout
 	await _alle(kap, _arg("--nur"), not "--ohne-vorher" in OS.get_cmdline_user_args())
 	var w := _arg("--warte")
 	while w != "":
@@ -168,6 +170,7 @@ func _alle(kap: int, nur: String, vorher: bool) -> void:
 
 
 func _bild(kap: int, v: Array, name: String) -> void:
+	vp.use_occlusion_culling = root.use_occlusion_culling      # like the window of the player
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	await _frames(5)
 	await RenderingServer.frame_post_draw

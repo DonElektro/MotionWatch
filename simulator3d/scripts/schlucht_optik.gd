@@ -55,9 +55,17 @@ var _bib
 
 
 # ---- values of the chapter (overwritten) -------------------------------------------------------------------------------------
+const GRUND := {"ton": Vector3(0.6, 0.5, 0.36), "warm": Vector3(1.3, 1.02, 0.7), "moos": 1.0, "hell": 1.0, "nass": 0.0, "dunkel": 1.75, "nacht": 2.0, "schatten": 1.35, "erde": 0.85, "teil": 1.0, "kies": Vector3(0.3, 0.255, 0.18), "versatz": 0.8, "gras": 3.4,
+		"blumen": 0.2, "farn": 0, "stein": Color(0.5, 0.43, 0.32), "licht": {}}
+
+
 func werte() -> Dictionary:
-	return {"ton": Vector3(0.6, 0.5, 0.36), "warm": Vector3(1.3, 1.02, 0.7), "moos": 1.0, "hell": 1.0, "nass": 0.0, "dunkel": 1.75, "nacht": 3.0, "erde": 0.85, "teil": 1.0, "kies": Vector3(0.3, 0.255, 0.18), "versatz": 0.8, "gras": 3.4,
-			"blumen": 0.2, "farn": 0, "stein": Color(0.5, 0.43, 0.32), "licht": {}}
+	return {}
+
+
+func w_() -> Dictionary:
+	"""the values of the chapter, what it does not name comes from GRUND"""
+	return werte().merged(GRUND)
 
 
 func _wasser() -> void:
@@ -151,7 +159,7 @@ func aufbauen() -> void:
 			if not schon.has([a, b]):                              # (the scenes share most of their way)
 				schon[[a, b]] = true
 				_weg_l.append([a, b, minf(a.x, b.x) - 4.0, maxf(a.x, b.x) + 4.0, minf(a.y, b.y) - 4.0, maxf(a.y, b.y) + 4.0])
-	var w := werte()
+	var w := w_()
 	boden_mt = ShaderMaterial.new()
 	boden_mt.shader = load("res://shaders/stil_schlucht.gdshader")
 	boden_mt.set_shader_parameter("noise_tex", m.noise_tex)
@@ -170,6 +178,7 @@ func aufbauen() -> void:
 	add_child(bw.root)
 	_bib = Bib.new(m, bw, self, bt.tal.transform)
 	_netz(float(w["versatz"]))
+	_verdecker()
 	var t1 := Time.get_ticks_msec()
 	_felsteile()
 	var t2 := Time.get_ticks_msec()
@@ -218,6 +227,9 @@ func abbauen() -> void:
 
 func _exit_tree() -> void:
 	if an_ist and m != null:
+		for e in _alt:                                          # (the view belongs to the program, not to the scene)
+			if is_instance_valid(e[0]) and e[0] is Viewport:
+				e[0].set(e[1], e[2])
 		for mt in _mats:
 			m.ground_mats.erase(mt)
 		for mt in _wind_mats:
@@ -240,13 +252,38 @@ func _merken(mt: Material, wind := false) -> void:
 		_wind_mats.append(mt)
 
 
+static var _matt_sh := {}
+
+
+func _matt(mt: ShaderMaterial, spec := 0.06) -> ShaderMaterial:
+	"""an own copy that does not mirror the sky: between the walls grass, stones and wood turned blue-white from it"""
+	var o: ShaderMaterial = mt.duplicate()
+	var key := mt.shader.code.hash()
+	if not _matt_sh.has(key):
+		var sh := Shader.new()
+		var code := mt.shader.code
+		var re := RegEx.create_from_string("\\tSPECULAR = [0-9.]+;")
+		code = re.sub(code, "", true)
+		var e := code.rfind("}")
+		sh.code = code.substr(0, e) + "\tSPECULAR = %.3f;\n}\n" % spec
+		_matt_sh[key] = sh
+	o.shader = _matt_sh[key]
+	return o
+
+
+func _stein_mt(ton: Color) -> ShaderMaterial:
+	var mt := _matt(Streu.rock_mat(m, ton, false))
+	_merken(mt)
+	return mt
+
+
 func _fels(ton: Vector3, moos: float, deckel := 0.62) -> ShaderMaterial:
 	"""rock for a piece: the shader of the walls, without ground on the flat top"""
 	var mt := ShaderMaterial.new()
 	mt.shader = load("res://shaders/stil_schlucht.gdshader")
 	mt.set_shader_parameter("noise_tex", m.noise_tex)
 	mt.set_shader_parameter("tint", ton)
-	mt.set_shader_parameter("warm", werte()["warm"])
+	mt.set_shader_parameter("warm", w_()["warm"])
 	mt.set_shader_parameter("moos_k", moos)
 	mt.set_shader_parameter("nur_fels", 1.0)
 	mt.set_shader_parameter("deckel", deckel)
@@ -295,12 +332,13 @@ func _ist_nacht() -> float:
 func _process(dt: float) -> void:
 	if not an_ist or m == null or not kit.running:
 		return
-	var w := werte()
+	var w := w_()
 	var L: Dictionary = w["licht"]
 	if not L.is_empty():
 		_licht_k = StilLicht.nachfuehren(_licht_k, dt, m, not _licht_an())
 		StilLicht.setzen(m, _licht_k, L)
-	var ziel: float = lerpf(lerpf(float(w["dunkel"]), 1.0, _licht_k), float(w["nacht"]), _ist_nacht()) * float(w["hell"])
+	var tag := lerpf(1.0, float(w["schatten"]), float(m.sun_behind_hills()))         # (the sun behind the mountain: all in the shade)
+	var ziel: float = lerpf(lerpf(float(w["dunkel"]), tag, _licht_k), float(w["nacht"]), _ist_nacht()) * float(w["hell"])
 	var h := ziel if _hell < 0.0 or _licht_k > 0.0 and _licht_k < 1.0 else move_toward(_hell, ziel, dt * 1.5)
 	if absf(h - _hell) > 0.004:
 		_hell = h
@@ -371,7 +409,7 @@ func _netz(tief: float) -> void:
 	var s1: float = sch.s1
 	var qm: float = sch.qmax
 	var ist_grat: bool = not sch.grat.is_empty()
-	var werte_ := werte()
+	var werte_ := w_()
 	var step := 0.5
 	var innen := float(sch.grat.get("innen", 22.0))
 	var ns := int(ceil((s1 - s0) / step)) + 1
@@ -473,6 +511,36 @@ func _h(s: float, q: float) -> float:
 	var g := clampf((q - _gq[j]) / (_gq[j + 1] - _gq[j]), 0.0, 1.0)
 	var o := i * nq + j
 	return lerpf(lerpf(_gh[o], _gh[o + 1], g), lerpf(_gh[o + nq], _gh[o + nq + 1], g), a - i)
+
+
+func _verdecker() -> void:
+	"""the walls hide the whole valley behind them from the graphics card (occlusion culling, only the view of the player). The
+	hiding surface lies 1 m under the lowest ground within 1,5 m: it never hides anything one could see"""
+	var ns := int(ceil((sch.s1 - sch.s0) / 2.0))
+	var nq := int(ceil(sch.qmax * 2.0 / 2.0))
+	var v := PackedVector3Array()
+	var ix := PackedInt32Array()
+	for i in range(ns + 1):
+		for j in range(nq + 1):
+			var s := lerpf(sch.s0, sch.s1, float(i) / ns)
+			var q := lerpf(-sch.qmax, sch.qmax, float(j) / nq)
+			var h := INF
+			for o in [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]:      # the lowest around
+				h = minf(h, float(sch.boden_sq(s + o[0] * 1.5, q + o[1] * 1.5)))
+			var t: Vector2 = sch.tal(s, q)
+			v.append(Vector3(t.x, h - 1.0, t.y))
+	for i in range(ns):
+		for j in range(nq):
+			var a := i * (nq + 1) + j
+			var b := a + nq + 1
+			ix.append_array([a, b, a + 1, a + 1, b, b + 1])
+	var oc := ArrayOccluder3D.new()
+	oc.set_arrays(v, ix)
+	var oi := OccluderInstance3D.new()
+	oi.name = "verdecker"
+	oi.occluder = oc
+	add_child(oi)
+	_setzen(m.get_viewport(), "use_occlusion_culling", true)
 
 
 func _weide(_s: float, _q: float, rel: float) -> float:
@@ -655,15 +723,13 @@ func _viele(mesh: Mesh, xs: Array, mt: Material, weit := 0.0, schatten := false,
 
 func _streu(ton: Color) -> void:
 	"""the rocks of kit_schlucht.gd at the same places and as big as before (the camera counts on them), in real shapes"""
-	var mt := Streu.rock_mat(m, ton, false)
-	if not _mats.has(mt):
-		_merken(mt)
+	var mt := _stein_mt(ton)
 	var T: Dictionary = sch.streu
 	for art in T:
 		var e: Dictionary = T[art]
 		if is_instance_valid(e["mi"]):
 			_setzen(e["mi"], "visible", false)
-	var wand_mt := _fels(werte()["ton"], float(werte()["moos"]) * 0.7)
+	var wand_mt := _fels(w_()["ton"], float(w_()["moos"]) * 0.7)
 	_fels_extra.append(wand_mt)
 	var L := {"round": [], "block": [], "slab": []}
 	var arten := ["round", "block", "slab"]
@@ -787,6 +853,7 @@ func _pflanzen(w: Dictionary) -> void:
 	var weit := 32.0 if str(m.quality) == "medium" else 52.0
 	var gm := ShaderMaterial.new()
 	gm.shader = load("res://shaders/halme_nah.gdshader")
+	gm = _matt(gm, 0.03)
 	gm.set_shader_parameter("noise_tex", m.noise_tex)
 	gm.set_shader_parameter("t_halme", load("res://texturen/boden_halme.png"))
 	gm.set_shader_parameter("fade_far", weit)
