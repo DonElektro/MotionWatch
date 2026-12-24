@@ -1,18 +1,12 @@
 extends "res://scripts/schlucht_optik.gd"
 ## Kapitel 5 «Das Versprechen»: grauer, trockener Gratfels mit Flechten, Geröll in den Mulden, karger Alpenrasen am Gipfel, die Kammer
-## aus dem gleichen Fels. Nacht, Sturm und Stirnlampe bleiben (kit_k5.gd setzt sie nach uns); neu ist nur das Morgenlicht ab dem
-## Sonnenaufgang. Die Tritte haben eine helle Kante, damit man sie auch mit der Stirnlampe sieht.
+## aus dem gleichen Fels. Nacht, Sturm, Stirnlampe und Sonnenaufgang bleiben, wie kit_k5.gd sie setzt; der Fels ist dafür heller. Die Tritte haben eine helle Kante, damit man sie auch mit der Stirnlampe sieht.
 
 
 func werte() -> Dictionary:
-	return {"ton": Vector3(0.56, 0.545, 0.515), "warm": Vector3(1.16, 1.02, 0.86), "moos": 0.22, "hell": 1.1, "nass": 0.0, "erde": 0.42, "teil": 0.74, "kies": Vector3(0.27, 0.255, 0.225), "versatz": 0.0, "gras": 2.2,
+	return {"ton": Vector3(0.56, 0.545, 0.515), "warm": Vector3(1.16, 1.02, 0.86), "moos": 0.22, "hell": 1.1, "nass": 0.0, "dunkel": 1.25, "nacht": 3.4, "erde": 0.42, "teil": 0.74, "kies": Vector3(0.27, 0.255, 0.225), "versatz": 0.0, "gras": 2.2,
 			"blumen": 0.1, "farn": 0, "stein": Color(0.42, 0.4, 0.37),
-			"licht": {"sonne": 1.7, "umgebung": 1.05, "belichtung": 1.0, "dunst": 0.0012, "sonne_farbe": Color(1.0, 0.86, 0.66),
-				"umgebung_farbe": Color(0.68, 0.74, 0.84), "dunst_farbe": Color(0.86, 0.82, 0.78)}}
-
-
-func _licht_an() -> bool:
-	return kit.k3 == null or not (bool(kit.k3.nacht) or bool(kit.k3.sturm))
+			"licht": {}}                                            # night, storm and sunrise keep their light (wide view: other haze turned the far mountains white)
 
 
 func rasen_bei(s: float, q: float, _rel: float) -> float:

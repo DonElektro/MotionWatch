@@ -12,6 +12,8 @@ uniform vec3 tint = vec3(0.6, 0.5, 0.36);
 uniform vec3 warm = vec3(1.3, 1.02, 0.7);     // stains (iron) in the limestone
 uniform float moos_k = 1.0;
 uniform float hell = 1.0;                      // brightness of the chapter (instead of turning the exposure)
+uniform float nur_fels = 0.0;                  // 1: a piece of rock (block, slab, step): no ground on its flat top, only moss
+uniform float deckel = 0.62;                   // the brightest colour (the edge one can grab: more)
 uniform float nass_k = 0.0;                    // everything a little damp (the fog of Kapitel 4)
 uniform vec3 c_rasen = vec3(0.085, 0.145, 0.028);
 uniform vec3 c_weide = vec3(0.185, 0.215, 0.06);
@@ -23,8 +25,12 @@ uniform float wet = 0.0;
 varying vec3 wp;
 varying vec3 wn;
 
-float no3(vec3 p, vec3 w) {
-	return texture(noise_tex, p.zy).r * w.x + texture(noise_tex, p.xz).r * w.y + texture(noise_tex, p.xy).r * w.z;
+float no3(vec3 p, vec3 w) {          // noise from the sides that count (most places: one or two of three)
+	float r = 0.0;
+	if (w.x > 0.0) { r += textureLod(noise_tex, p.zy, 0.0).r * w.x; }
+	if (w.y > 0.0) { r += textureLod(noise_tex, p.xz, 0.0).r * w.y; }
+	if (w.z > 0.0) { r += textureLod(noise_tex, p.xy, 0.0).r * w.z; }
+	return r;
 }
 
 void vertex() {
@@ -43,12 +49,14 @@ void fragment() {
 		gn *= dot(gn, n) < 0.0 ? -1.0 : 1.0;
 		n = normalize(mix(n, gn, 0.25));
 	}
-	vec3 w = pow(abs(n), vec3(4.0));
+	vec3 w = max(pow(abs(n), vec3(5.0)) - 0.03, vec3(0.0));
 	w /= w.x + w.y + w.z;
+	vec3 ns = sign(n) * pow(abs(n), vec3(1.6));                  // sharper weights for the photo: fewer sides to read
+	float pix = max(length(px), length(py));
 	float gross = no3(wp * 0.021, w);
 	float mid = no3(wp * 0.11 + 0.3, w);
 	float fein = no3(wp * 0.63 + 0.7, w);
-	float steil = 1.0 - smoothstep(0.62, 0.82, n.y + (mid - 0.5) * 0.22);
+	float steil = max(1.0 - smoothstep(0.62, 0.82, n.y + (mid - 0.5) * 0.22), nur_fels);
 	vec3 fels = vec3(0.0);
 	vec3 boden = vec3(0.0);
 	vec3 df = vec3(0.0);
@@ -65,7 +73,7 @@ void fragment() {
 		t = mix(t, t * warm, smoothstep(0.5, 0.7, gross) * 0.65);
 		hf = fein;
 		if (relief > 0.5) {
-			fels = rf_rock(wp, px, py, n, 4.6, mid, t, df, hf);
+			fels = rf_rock(wp, px, py, ns, 4.6, mid, t, df, hf);
 			fels = t * pow(max(fels / t, vec3(0.001)), vec3(0.8));
 		} else {
 			fels = t * (0.55 + 0.9 * fein);
@@ -80,9 +88,13 @@ void fragment() {
 		float fl = smoothstep(0.52, 0.68, mid * 0.55 + gross * 0.25 + fein * 0.2 + (COLOR.g - 0.5) * 0.55);
 		moos = clamp(auf * (0.4 + 0.6 * COLOR.g) + haengt * 0.7 + fl * 0.75 + fuge * 0.3, 0.0, 1.0) * moos_k;
 		moos *= mix(1.0, smoothstep(0.25, 0.55, hf + 0.25 * moos), 0.5);
-		float pol = no3(wp * 1.9 + 0.2, w);
-		float hal = no3(wp * 6.3 + 0.4, w);
-		float nah = 1.0 - smoothstep(0.012, 0.05, max(length(px), length(py)));
+		float nah = 1.0 - smoothstep(0.012, 0.05, pix);
+		float pol = 0.5;
+		float hal = 0.5;
+		if (nah > 0.0 && moos > 0.02) {
+			pol = no3(wp * 1.9 + 0.2, w);
+			hal = no3(wp * 6.3 + 0.4, w);
+		}
 		vec3 mc = mix(vec3(0.07, 0.115, 0.03), vec3(0.155, 0.195, 0.05), smoothstep(0.3, 0.75, fein * 0.6 + gross * 0.4)) * (0.72 + 0.6 * hf);
 		mc *= mix(1.0, 0.35 + 0.75 * smoothstep(0.25, 0.7, pol) + 0.6 * smoothstep(0.35, 0.75, hal), 0.35 + 0.65 * nah);
 		fels = mix(fels, mc, moos * 0.92);
@@ -103,8 +115,18 @@ void fragment() {
 			vec3 d2;
 			float h1;
 			float h2;
-			vec3 k = rf_flat(t_schutt, t_schutt_nh, wp.xz, px.xz, py.xz, 1.9, mid, ck, 0.2, d1, h1);
-			vec3 g = rf_flat(t_rasen, t_rasen_nh, wp.xz, px.xz, py.xz, 1.7, mid, cr, 0.15, d2, h2);
+			vec3 k = ck;
+			vec3 g = cr;
+			d1 = vec3(0.0);
+			d2 = vec3(0.0);
+			h1 = 0.5;
+			h2 = 0.5;
+			if (ra < 0.97) {
+				k = rf_flat(t_schutt, t_schutt_nh, wp.xz, px.xz, py.xz, 1.9, mid, ck, 0.2, d1, h1);
+			}
+			if (ra > 0.03) {
+				g = rf_flat(t_rasen, t_rasen_nh, wp.xz, px.xz, py.xz, 1.7, mid, cr, 0.15, d2, h2);
+			}
 			r_an = rf_hb(clamp(ra, 0.0, 1.0), h1, h2, 0.16);
 			boden = mix(k, g * (0.75 + 0.5 * fein), r_an);
 			db = mix(d1, d2 * 0.8, r_an);
@@ -132,9 +154,10 @@ void fragment() {
 	col = mix(col, vec3(0.9, 0.92, 0.95), snow_amount * smoothstep(0.4, 0.8, n.y));
 	vec3 nw = normalize(n + dk + vec3(0.0, 0.12, 0.0));
 	NORMAL = normalize((VIEW_MATRIX * vec4(nw, 0.0)).xyz);
-	ALBEDO = clamp(col, 0.0, 0.62) * (1.0 - 0.3 * wet);
-	ROUGHNESS = mix(0.93, 0.4, clamp(max(na * 0.8, wet), 0.0, 1.0));
-	SPECULAR = 0.3;
+	ALBEDO = clamp(col, 0.0, deckel) * (1.0 - 0.3 * wet);
+	// (in the rain the whole white sky mirrored in the walls: wet rock is dark here, only a little glossy)
+	ROUGHNESS = mix(0.93, 0.62, clamp(max(na * 0.8, wet), 0.0, 1.0));
+	SPECULAR = mix(0.3, 0.16, max(wet, na * 0.5));
 	AO = mix(0.45, 1.0, COLOR.r);
 	AO_LIGHT_AFFECT = 0.0;
 }

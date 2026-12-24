@@ -8,11 +8,11 @@ extends SceneTree
 
 # name, scene, figure [s, q], looking at [s, q], hour (0 = the chapter's), weather ("" = the chapter's), {kamera: [s, q, over the ground], blick: [s, q, over the ground], lampe}
 const ORTE := {
-	2: [["schlucht", "s02_schlucht", [8.0, 0.0], [26.0, 0.0], 0.0, "", {}], ["stufe", "s02_schlucht", [22.3, -1.2], [27.0, -0.6], 0.0, "", {}],
-		["riegelwand", "s03_maggie_riegel", [29.0, -1.0], [37.0, -1.4], 0.0, "", {}], ["wasserfall", "s04_wasserfall", [38.6, -1.6], [44.5, 0.3], 0.0, "", {}],
-		["rueckblick", "s02_schlucht", [12.0, -3.0], [2.0, 1.0], 0.0, "", {}],
-		["ueberblick", "s02_schlucht", [20.5, -2.0], [30.0, 0.0], 0.0, "", {"kamera": [2.0, -4.5, 5.0], "blick": [30.0, 1.0, 3.0]}],
-		["gumpe", "s02_schlucht", [11.5, -2.0], [17.0, 1.0], 0.0, "", {"kamera": [9.5, -4.0, 2.2], "blick": [17.0, 1.0, 0.0]}]],
+	2: [["schlucht", "s02_schlucht", [8.0, 0.0], [26.0, 0.0], 0.0, "clear", {}], ["stufe", "s02_schlucht", [22.3, -1.2], [27.0, -0.6], 0.0, "clear", {}],
+		["riegelwand", "s03_maggie_riegel", [29.0, -1.0], [37.0, -1.4], 0.0, "clear", {}], ["wasserfall", "s04_wasserfall", [38.6, -1.6], [44.5, 0.3], 0.0, "clear", {}],
+		["regen", "s02_schlucht", [8.0, 0.0], [26.0, 0.0], 0.0, "rain", {}], ["rueckblick", "s02_schlucht", [12.0, -3.0], [2.0, 1.0], 0.0, "clear", {}],
+		["ueberblick", "s02_schlucht", [20.5, -2.0], [30.0, 0.0], 0.0, "clear", {"kamera": [2.0, -4.5, 5.0], "blick": [30.0, 1.0, 3.0]}],
+		["gumpe", "s02_schlucht", [11.5, -2.0], [17.0, 1.0], 0.0, "clear", {"kamera": [9.5, -4.0, 2.2], "blick": [17.0, 1.0, 0.0]}]],
 	4: [["fels", "s03_peilung", [18.0, 0.0], [25.0, 0.0], 0.0, "", {}], ["fels_klar", "s03_peilung", [18.0, 0.0], [25.0, 0.0], 10.5, "clear", {}],
 		["querung_klar", "s05_querung", [33.8, -2.6], [40.0, -3.6], 10.5, "clear", {}], ["biwak", "s08_biwak", [46.5, 0.2], [54.0, 1.8], 16.0, "cloudy", {}],
 		["biwak_klar", "s08_biwak", [46.5, 0.2], [54.0, 1.8], 10.5, "clear", {}]],

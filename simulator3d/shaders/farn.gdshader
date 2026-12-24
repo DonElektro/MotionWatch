@@ -4,6 +4,7 @@ shader_type spatial;
 render_mode cull_disabled;
 
 uniform sampler2D noise_tex : repeat_enable;
+uniform float hell = 1.0;
 uniform float wind = 3.0;
 uniform float gust_amt = 0.0;
 uniform vec2 dir = vec2(0.8, 0.6);
@@ -23,7 +24,7 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 c = pow(COLOR.rgb, vec3(2.2));
+	vec3 c = min(pow(COLOR.rgb, vec3(2.2)) * hell, vec3(0.5));
 	if (!FRONT_FACING) {
 		NORMAL = -NORMAL;                 // both sides lit like the ground
 	}

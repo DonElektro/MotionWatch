@@ -9,8 +9,8 @@ var _pools: Array = []                   # [s, half length, half width]
 
 
 func werte() -> Dictionary:
-	return {"ton": Vector3(0.6, 0.485, 0.335), "warm": Vector3(1.32, 0.98, 0.62), "moos": 0.85, "hell": 1.0, "nass": 0.0, "erde": 0.8, "teil": 1.0, "kies": Vector3(0.3, 0.255, 0.18), "versatz": 0.85, "gras": 3.6,
-			"blumen": 0.16, "farn": 230, "stein": Color(0.44, 0.365, 0.265),
+	return {"ton": Vector3(0.6, 0.485, 0.335), "warm": Vector3(1.32, 0.98, 0.62), "moos": 0.85, "hell": 1.0, "nass": 0.0, "dunkel": 1.75, "nacht": 2.6, "erde": 0.8, "teil": 1.0, "kies": Vector3(0.3, 0.255, 0.18), "versatz": 0.85, "gras": 2.8,
+			"blumen": 0.16, "farn": 190, "stein": Color(0.44, 0.365, 0.265),
 			"licht": {"sonne": 1.7, "umgebung": 1.55, "belichtung": 1.0, "dunst": 0.002, "sonne_farbe": Color(1.0, 0.88, 0.67),
 				"umgebung_farbe": Color(0.74, 0.78, 0.8), "dunst_farbe": Color(0.88, 0.85, 0.75)}}
 
@@ -83,8 +83,8 @@ func _wasser() -> void:
 			_setzen(D[id]["node"], "visible", false)
 	for mi in D["bach"]["teile"]:
 		_setzen(mi, "visible", false)
-	var mt := StilWasser.material(m)
-	mt.set_shader_parameter("tiefe_farbe", Vector3(0.022, 0.108, 0.092))
+	var mt := wasser_mt()
+	mt.set_shader_parameter("tiefe_farbe", Vector3(0.025, 0.14, 0.122))
 	for t in [[-13.5, 13.5], [18.8, 24.95], [25.0, 39.9], [42.7, 44.25], [44.8, 59.5]]:
 		var pts := PackedVector2Array()
 		var hs := PackedFloat32Array()
@@ -100,8 +100,8 @@ func _wasser() -> void:
 				break
 			s = maxf(s - 0.8, float(t[0]))
 		StilWasser.band(self, pts, hs, 1.35 if s < 44.5 else 1.8, mt)
-	var pm := StilWasser.see_material(m)
-	pm.set_shader_parameter("tiefe_farbe", Vector3(0.022, 0.108, 0.092))
+	var pm := wasser_mt(true)
+	pm.set_shader_parameter("tiefe_farbe", Vector3(0.025, 0.14, 0.122))
 	pm.set_shader_parameter("tempo", 0.25)
 	for p in _pools:
 		_gumpe(p, pm)
@@ -214,8 +214,8 @@ func _ufersteine() -> void:
 		var t: Vector2 = sch.tal(s, q)
 		var g := rng.randf_range(0.14, 0.42)
 		X[i % 2].append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(g * 1.2, g * 0.8, g)), Vector3(t.x, float(sch.boden_sq(s, q)) - 0.08, t.y)))
-	_viele(Streu.rock_mesh("karst3"), X[0], mt, 60.0, true)
-	_viele(Streu.rock_mesh("round"), X[1], mt, 60.0, true)
+	_viele(Streu.rock_mesh("karst3"), X[0], mt, 45.0)
+	_viele(Streu.rock_mesh("round"), X[1], mt, 45.0)
 
 
 func _eigenes() -> void:

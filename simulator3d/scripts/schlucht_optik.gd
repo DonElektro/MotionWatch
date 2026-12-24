@@ -20,6 +20,19 @@ const StilLicht = preload("res://scripts/stil_licht.gd")
 const StilWasser = preload("res://scripts/stil_wasser.gd")
 const Bib = preload("res://scripts/kit_k6_bib.gd")
 
+class BaumWurzel extends RefCounted:
+	"""stands for the scene in flora.gd / bib_objekte.gd: the same main, but an own root for the trees"""
+	var m
+	var s
+	var root: Node3D
+
+	func glow_mat(c, a = null):
+		return s.glow_mat(c) if a == null else s.glow_mat(c, a)
+
+
+const GRAS_TON := Vector3(1.04, 1.0, 0.88)
+const ZELLE := 26.0
+
 var kit
 var par
 var sch
@@ -43,12 +56,25 @@ var _bib
 
 # ---- values of the chapter (overwritten) -------------------------------------------------------------------------------------
 func werte() -> Dictionary:
-	return {"ton": Vector3(0.6, 0.5, 0.36), "warm": Vector3(1.3, 1.02, 0.7), "moos": 1.0, "hell": 1.0, "nass": 0.0, "erde": 0.85, "teil": 1.0, "kies": Vector3(0.3, 0.255, 0.18), "versatz": 0.8, "gras": 3.4,
+	return {"ton": Vector3(0.6, 0.5, 0.36), "warm": Vector3(1.3, 1.02, 0.7), "moos": 1.0, "hell": 1.0, "nass": 0.0, "dunkel": 1.75, "nacht": 3.0, "erde": 0.85, "teil": 1.0, "kies": Vector3(0.3, 0.255, 0.18), "versatz": 0.8, "gras": 3.4,
 			"blumen": 0.2, "farn": 0, "stein": Color(0.5, 0.43, 0.32), "licht": {}}
 
 
 func _wasser() -> void:
 	pass
+
+
+static var _bach_sh: Shader = null
+
+
+func wasser_mt(still := false) -> ShaderMaterial:
+	"""the water of Kapitel 7, but less of a mirror: down here it reflects the walls, not the bright sky (white in the rain)"""
+	var mt := StilWasser.see_material(m) if still else StilWasser.material(m)
+	if _bach_sh == null:
+		_bach_sh = Shader.new()
+		_bach_sh.code = mt.shader.code.replace("SPECULAR = 0.5;", "SPECULAR = 0.16;").replace("mix(0.06, 0.6, foam)", "mix(0.16, 0.6, foam)")
+	mt.shader = _bach_sh
+	return mt
 
 
 func _eigenes() -> void:
@@ -129,13 +155,20 @@ func aufbauen() -> void:
 	boden_mt = ShaderMaterial.new()
 	boden_mt.shader = load("res://shaders/stil_schlucht.gdshader")
 	boden_mt.set_shader_parameter("noise_tex", m.noise_tex)
-	for e in [["tint", "ton"], ["warm", "warm"], ["moos_k", "moos"], ["hell", "hell"], ["nass_k", "nass"], ["c_kies", "kies"]]:
+	for e in [["tint", "ton"], ["warm", "warm"], ["moos_k", "moos"], ["nass_k", "nass"], ["c_kies", "kies"]]:
 		boden_mt.set_shader_parameter(e[0], w[e[1]])
 	Texturen.relief(m, boden_mt)
 	_merken(boden_mt)
-	fels_mt = _fels((w["ton"] as Vector3) * float(w["hell"]) * float(w["teil"]), float(w["moos"]))
-	kante_mt = _fels(Vector3(0.95, 0.88, 0.74), 0.0)
-	_bib = Bib.new(m, bt.s, self, bt.tal.transform)
+	fels_mt = _fels((w["ton"] as Vector3) * float(w["teil"]), float(w["moos"]))
+	kante_mt = _fels(Vector3(0.95, 0.88, 0.74), 0.0, 0.85)
+	var bw := BaumWurzel.new()                                  # the trees (flora.gd) hang under us, so abbauen() takes them away too
+	bw.m = m
+	bw.s = bt.s
+	bw.root = Node3D.new()
+	bw.root.name = "baeume"
+	bw.root.top_level = true                                    # (flora.gd counts in world coordinates)
+	add_child(bw.root)
+	_bib = Bib.new(m, bw, self, bt.tal.transform)
 	_netz(float(w["versatz"]))
 	var t1 := Time.get_ticks_msec()
 	_felsteile()
@@ -177,6 +210,9 @@ func abbauen() -> void:
 		if is_instance_valid(c):
 			c.queue_free()
 	_eigene_kinder.clear()
+	_fels_extra.clear()
+	_gras_mt = null
+	_farn_mt = null
 	_licht_aus()
 
 
@@ -204,9 +240,18 @@ func _merken(mt: Material, wind := false) -> void:
 		_wind_mats.append(mt)
 
 
-func _fels(ton: Vector3, moos: float) -> ShaderMaterial:
-	var mt := StilFels.material(m, ton, moos)
-	_mats.append(mt)
+func _fels(ton: Vector3, moos: float, deckel := 0.62) -> ShaderMaterial:
+	"""rock for a piece: the shader of the walls, without ground on the flat top"""
+	var mt := ShaderMaterial.new()
+	mt.shader = load("res://shaders/stil_schlucht.gdshader")
+	mt.set_shader_parameter("noise_tex", m.noise_tex)
+	mt.set_shader_parameter("tint", ton)
+	mt.set_shader_parameter("warm", werte()["warm"])
+	mt.set_shader_parameter("moos_k", moos)
+	mt.set_shader_parameter("nur_fels", 1.0)
+	mt.set_shader_parameter("deckel", deckel)
+	Texturen.relief(m, mt)
+	_merken(mt)
 	return mt
 
 
@@ -220,6 +265,14 @@ static func _rausch(saat: int, f: float, okt: int) -> FastNoiseLite:
 
 
 # ---- light -------------------------------------------------------------------------------------------------------------------
+# Kapitel 7 has dark rock and grass and twice the light. Where the light must stay as it is (rain, fog, night, sunrise) the colours are
+# brighter instead: «dunkel» without our light, «nacht» at night. Then the ground is as easy to see as before.
+var _hell := -1.0
+var _gras_mt: ShaderMaterial = null
+var _farn_mt: ShaderMaterial = null
+var _nah_alt: Node3D = null              # boden_nah.gd of the Bergtal: its grass lies in the air over the gorge
+
+
 func _licht_an() -> bool:
 	return true
 
@@ -229,16 +282,50 @@ func _licht_aus() -> void:
 		m.env.fog_sky_affect = 0.35
 		m.env.fog_aerial_perspective = 0.35
 	_licht_k = 0.0
+	_hell = -1.0
+	if _nah_alt != null and is_instance_valid(_nah_alt):
+		_nah_alt.visible = true
+	_nah_alt = null
+
+
+func _ist_nacht() -> float:
+	return 1.0 - smoothstep(-6.0, 6.0, (m.sun_pos() as Vector2).x)
 
 
 func _process(dt: float) -> void:
 	if not an_ist or m == null or not kit.running:
 		return
-	var L: Dictionary = werte()["licht"]
-	if L.is_empty():
+	var w := werte()
+	var L: Dictionary = w["licht"]
+	if not L.is_empty():
+		_licht_k = StilLicht.nachfuehren(_licht_k, dt, m, not _licht_an())
+		StilLicht.setzen(m, _licht_k, L)
+	var ziel: float = lerpf(lerpf(float(w["dunkel"]), 1.0, _licht_k), float(w["nacht"]), _ist_nacht()) * float(w["hell"])
+	var h := ziel if _hell < 0.0 or _licht_k > 0.0 and _licht_k < 1.0 else move_toward(_hell, ziel, dt * 1.5)
+	if absf(h - _hell) > 0.004:
+		_hell = h
+		for mt in [boden_mt, fels_mt, kante_mt] + _fels_extra:
+			mt.set_shader_parameter("hell", h)
+		if _gras_mt != null:
+			_gras_mt.set_shader_parameter("grass_tint", GRAS_TON * h)
+		if _farn_mt != null:
+			_farn_mt.set_shader_parameter("hell", h)
+	_nah_tick()
+
+
+var _fels_extra: Array = []
+
+
+func _nah_tick() -> void:
+	"""deep in the gorge the grass of the Bergtal is not drawn (it grew on the old surface, 15 m over the head)"""
+	if m.view_cam == null or not sch.grat.is_empty():
 		return
-	_licht_k = StilLicht.nachfuehren(_licht_k, dt, m, not _licht_an())
-	StilLicht.setzen(m, _licht_k, L)
+	var v: Vector3 = bt.V(m.view_cam.global_position)
+	var tief: bool = sch.drin(Vector2(v.x, v.z)) and v.y < Bt.H(v.x, v.z) - 2.5
+	if _nah_alt == null:
+		_nah_alt = bt.tal.get_node_or_null("boden_nah")
+	if _nah_alt != null and is_instance_valid(_nah_alt) and _nah_alt.visible == tief:
+		_nah_alt.visible = not tief
 
 
 # ---- the ground and the walls ------------------------------------------------------------------------------------------------
@@ -538,11 +625,11 @@ var _eigene_kinder: Array = []           # new nodes that hang under others (abb
 
 # ---- scattered rock -----------------------------------------------------------------------------------------------------------
 func _viele(mesh: Mesh, xs: Array, mt: Material, weit := 0.0, schatten := false, cols := []) -> void:
-	"""a MultiMesh in cells of 16 m"""
+	"""a MultiMesh in cells of 26 m"""
 	var zellen := {}
 	for i in range(xs.size()):
 		var o: Vector3 = (xs[i] as Transform3D).origin
-		var z := Vector2i(floori(o.x / 16.0), floori(o.z / 16.0))
+		var z := Vector2i(floori(o.x / ZELLE), floori(o.z / ZELLE))
 		if not zellen.has(z):
 			zellen[z] = []
 		zellen[z].append(i)
@@ -562,7 +649,7 @@ func _viele(mesh: Mesh, xs: Array, mt: Material, weit := 0.0, schatten := false,
 		vi.material_override = mt
 		vi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if schatten else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if weit > 0.0:
-			vi.visibility_range_end = weit + 11.4
+			vi.visibility_range_end = weit + ZELLE * 0.71
 		add_child(vi)
 
 
@@ -576,7 +663,8 @@ func _streu(ton: Color) -> void:
 		var e: Dictionary = T[art]
 		if is_instance_valid(e["mi"]):
 			_setzen(e["mi"], "visible", false)
-	var wand_mt := _fels((werte()["ton"] as Vector3) * float(werte()["hell"]), float(werte()["moos"]) * 0.7)
+	var wand_mt := _fels(werte()["ton"], float(werte()["moos"]) * 0.7)
+	_fels_extra.append(wand_mt)
 	var L := {"round": [], "block": [], "slab": []}
 	var arten := ["round", "block", "slab"]
 	var i := 0
@@ -676,7 +764,7 @@ static func farn_mesh(v: int) -> ArrayMesh:
 		var L := rng.randf_range(0.5, 0.85)
 		var hoch := rng.randf_range(0.34, 0.55)
 		var gr := Color(0.27, 0.4, 0.06).lerp(Color(0.45, 0.5, 0.1), rng.randf())
-		var N := 15
+		var N := 9
 		for k in range(N):
 			var f := float(k) / N
 			var g := float(k + 1) / N
@@ -696,16 +784,17 @@ static func farn_mesh(v: int) -> ArrayMesh:
 
 
 func _pflanzen(w: Dictionary) -> void:
-	var weit := 42.0 if str(m.quality) == "medium" else 60.0
+	var weit := 32.0 if str(m.quality) == "medium" else 52.0
 	var gm := ShaderMaterial.new()
 	gm.shader = load("res://shaders/halme_nah.gdshader")
 	gm.set_shader_parameter("noise_tex", m.noise_tex)
 	gm.set_shader_parameter("t_halme", load("res://texturen/boden_halme.png"))
 	gm.set_shader_parameter("fade_far", weit)
 	gm.set_shader_parameter("tal_inv", bt.tal.global_transform.affine_inverse())
-	gm.set_shader_parameter("grass_tint", Vector3(1.04, 1.0, 0.88) * float(w["hell"]))
+	gm.set_shader_parameter("grass_tint", GRAS_TON)
 	gm.set_shader_parameter("wind", float(m.wind))
 	_merken(gm, true)
+	_gras_mt = gm
 	var fm: ShaderMaterial = Streu.flower_mat(m).duplicate()
 	fm.set_shader_parameter("fade_far", weit)
 	fm.set_shader_parameter("wind", float(m.wind))
@@ -773,6 +862,7 @@ func _pflanzen(w: Dictionary) -> void:
 	fa.set_shader_parameter("wind", float(m.wind))
 	if int(w["farn"]) > 0:
 		_merken(fa, true)
+		_farn_mt = fa
 	# fern: at the old places, and more of it at the foot of the walls
 	var F := [[], []]
 	var nf := int(w["farn"])

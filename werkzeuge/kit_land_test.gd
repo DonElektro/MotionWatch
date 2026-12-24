@@ -59,6 +59,17 @@ func _stand() -> Dictionary:
 			"wärmebild": warm, "oberkanten": tops}
 
 
+func _teile() -> Dictionary:
+	"""every drawn part of the scene Bergtal: id -> its parent. Not boden_nah (the grass round the camera, it plants itself) and not
+	the people (a film may bring one in between)"""
+	var out := {}
+	for x in m.kit.bt.s.root.find_children("*", "GeometryInstance3D", true, false):
+		var pf := str(x.get_parent().get_path())
+		if not pf.contains("boden_nah") and not pf.contains("Skeleton3D"):
+			out[x.get_instance_id()] = pf
+	return out
+
+
 func _sichtbar(par, sch) -> Array:
 	var out := []
 	for x in par.holder.find_children("*", "GeometryInstance3D", true, false):
@@ -111,11 +122,20 @@ func _kapitel(n: int) -> void:
 	pruef(unsere.filter(func(x): return m.ground_mats.has(x)).is_empty(), "Kapitel %d: nach dem Abbauen keine Materialien von uns im Wetter" % n)
 	pruef(par.schlucht.mesh_mi.visible and land.get_child_count() == 0, "Kapitel %d: das alte Netz ist wieder da" % n)
 	var v0 := _sichtbar(par, par.schlucht)
+	var alle := _teile()
 	land.aufbauen()
-	await process_frame
+	for i in range(5):                                       # (flora.gd plants the trees one frame later)
+		await process_frame
 	land.abbauen()
 	await process_frame
+	await process_frame
 	pruef(v0 == _sichtbar(par, par.schlucht), "Kapitel %d: auf- und abgebaut = wie vorher" % n)
+	var neue := {}
+	var danach := _teile()
+	for id in danach:
+		if not alle.has(id):
+			neue[danach[id]] = int(neue.get(danach[id], 0)) + 1
+	pruef(neue.is_empty(), "Kapitel %d: nichts liegen geblieben, auch keine Bäume %s" % [n, neue if not neue.is_empty() else ""])
 	land.aufbauen()
 	m.quality = "simple"
 	pruef(not Optik.moeglich(m), "Kapitel %d: bei «einfach» kein neuer Stil" % n)
