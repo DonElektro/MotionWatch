@@ -715,7 +715,7 @@ func _ab_ort(ziel: Vector3, k: float, laenge: float) -> Array:
 
 func ausblick(ziel: Vector3, halt := 2.0, nah := 3.0, winkel := AB_WINKEL, gesamt := 0.0) -> bool:
 	"""start one; false = not now (another camera, no room, too far round, hidden). gesamt > 0: that long altogether (s)"""
-	if art != "folge" or film_an or _blend > 0.0 or not _ab.is_empty() or not _tp_ok or not _raum.is_empty() or not _um_dk.is_empty():
+	if art != "folge" or film_an or _blend > 0.0 or not _ab.is_empty() or not _tp_ok or not _raum.is_empty() or _decke_ueber(_tp) < INF:
 		return false
 	if main.has_method("motion_reduced") and main.motion_reduced():
 		return false
@@ -725,7 +725,7 @@ func ausblick(ziel: Vector3, halt := 2.0, nah := 3.0, winkel := AB_WINKEL, gesam
 	var w := absf(wrapf(atan2(-z.x, -z.z) - yaw, -PI, PI))
 	if w > winkel or kit.uhr - drag_t < HAND_RUHE or not _ab_frei(ziel, nah):
 		return false
-	var hin := 0.9 + 0.5 * w                               # (the further round, the slower)
+	var hin := 0.8 + 0.65 * (-_folge_b.z).angle_to(z)      # (the further round, the slower)
 	if gesamt > 0.0:
 		halt = maxf(0.5, gesamt - 2.0 * hin)
 	_ab = {"ziel": ziel, "t": 0.0, "ein": hin, "halt": halt, "aus": hin, "ab": -1.0, "k": 0.0}
@@ -768,10 +768,10 @@ func _ausblick_tick(want: Transform3D, dt: float, ein: Dictionary) -> Transform3
 	_ab_l = fr if fr < _ab_l else minf(fr, _ab_l + 4.0 * dt)   # (in at once, out softly - like the arm itself)
 	var at: Vector3 = _tp + (a[0] as Vector3) * _ab_l
 	at.y = maxf(at.y, main.ground_y(at.x, at.z) + 0.3)
-	var b0 := Basis.looking_at(_tp - at, Vector3.UP)
 	var b1 := Basis.looking_at((_ab["ziel"] as Vector3) - at, Vector3.UP)
-	var tr := Transform3D(b0.slerp(b1, k), at)
-	return want.interpolate_with(tr, smoothstep(0.0, 0.25, k))
+	var tr := Transform3D(want.basis.slerp(b1, k), at)
+	tr.origin = want.origin.lerp(at, smoothstep(0.0, 0.15, k)) if want.origin.distance_to(at) < 1.0 else at   # (k = 0: exactly the follow camera)
+	return tr
 
 
 func ab_ziel(e: Dictionary) -> Vector3:

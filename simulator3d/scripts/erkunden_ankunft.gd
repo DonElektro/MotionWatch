@@ -17,7 +17,7 @@ const Ziele = preload("res://scripts/bergtal_ziele.gd")
 const UMKREIS := 45.0                 # m um einen Ort
 const NAH := 7.0                      # m: näher gibt es nichts mehr zu zeigen
 const DAUER := 3.5                    # s, alles zusammen
-const WINKEL := 1.35                  # rad: weiter zurück schaut sie nicht
+const WINKEL := 1.1                  # rad: weiter zurück schaut sie nicht
 
 var person                           # explore_person.gd
 var main

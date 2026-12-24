@@ -111,15 +111,26 @@ func _kapitel(n: int) -> void:
 		await _warte(1.0)
 		if not await _los(e):
 			pruef(false, w + ": beginnt von selbst")
+			var fp: Vector3 = k.figur.pos()
+			var op: Vector3 = k.regie._p(e)
+			var z: Vector3 = k.regie.ab_ziel(e)
+			var zz: Vector3 = z - k.regie._tp
+			var a: Array = k.regie._ab_ort(z, 1.0, 3.6)
+			print("     warum: %.1f m weg, Zustand %s, Haltung %s, Phase %s, Karte %s, Winkel %.2f, Arm %.2f, Raum %s, frei %s, Hand %.1f, Decken %d, Art %s" % [
+					Vector2(fp.x - op.x, fp.z - op.z).length(), k.figur.zustand, k.halt.haltung, k.phase, k.karte_an,
+					absf(wrapf(atan2(-zz.x, -zz.z) - k.regie.yaw, -PI, PI)), k.regie._fegen(k.regie._tp, a[0], a[1]).x, k.regie._raum.is_empty(),
+					k.regie._ab_frei(z, 60.0 if e.has("richtung_tal") else float(e.get("nah", 3.0))), k.uhr - k.regie.drag_t, k.regie._um_dk.size(), k.regie.art])
 			continue
 		var r = k.regie
-		var hd0 := float(k.figur.a.heading)
+		var alt := [null]
 		var lauf := func() -> float:
 			var mv: Vector2 = (k.get_meta("_ein", {}) as Dictionary).get("mv", Vector2.ZERO)
-			if mv.length() < 0.1 or not r.ausblick_an():
+			if mv.length() < 0.1:
 				return 0.0
-			var f: Vector3 = -r._folge_b.z
-			return absf(Vector2(f.x, f.z).angle_to(mv)) if absf(wrapf(hd0 - atan2(-mv.x, -mv.y), -PI, PI)) < 0.6 else PI
+			var f: Vector3 = -r._folge_b.z                      # geradeaus = wohin die Folgekamera schaut, und nie ein Ruck
+			var ruck: float = absf((alt[0] as Vector2).angle_to(mv)) * 3.0 if alt[0] is Vector2 else 0.0
+			alt[0] = mv
+			return maxf(ruck, absf(Vector2(f.x, f.z).angle_to(mv)))
 		var o: Dictionary = await _verfolge(r, func(): return k.uhr, lauf, 9.0)
 		print("     %s: %.1f s, %.1f Grad / Bild, %.2f m / Bild, Boden %.2f m, Ziel %d / %d, Laufrichtung %.2f rad" % [w, o["dauer"], o["dreh"], o["schritt"],
 				o["boden"], o["bild"], o["halt"], o["lauf"]])
