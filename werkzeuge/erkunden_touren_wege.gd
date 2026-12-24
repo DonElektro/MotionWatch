@@ -129,6 +129,12 @@ func _start(st: AStar2D, q: Vector2) -> int:
 	return best
 
 
+func _fein(a: Vector2, c: Vector2) -> bool:
+	"""nothing in the way every 0.2 m (the corner of a wall between two cells)"""
+	var n := maxi(1, int(ceil(a.distance_to(c) / 0.2)))
+	return range(n + 1).all(func(i): return _frei(a.lerp(c, float(i) / n), 0.45))
+
+
 func _kurz(p: PackedVector2Array) -> Array:
 	"""fewer points: as far as the straight piece (at most 24 m) stays walkable"""
 	var out := [p[0]]
@@ -136,7 +142,7 @@ func _kurz(p: PackedVector2Array) -> Array:
 	while i < p.size() - 1:
 		var k := i + 1
 		for j in range(mini(p.size() - 1, i + 12), i + 1, -1):
-			if kante_ok(p[i], p[j]):
+			if kante_ok(p[i], p[j]) and _fein(p[i], p[j]):
 				k = j
 				break
 		out.append(p[k])

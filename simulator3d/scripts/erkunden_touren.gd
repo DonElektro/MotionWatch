@@ -42,7 +42,7 @@ const WEGE := {
 		Vector2(83, -380), Vector2(107, -380), Vector2(123, -374), Vector2(125, -374), Vector2(125, -398), Vector2(117, -422), Vector2(111, -426),
 		Vector2(105, -424), Vector2(110, -426), Vector2(114, -424), Vector2(116, -420), Vector2(120, -396), Vector2(124, -390), Vector2(126, -376),
 		Vector2(102, -352), Vector2(92, -328), Vector2(96, -304), Vector2(100, -280), Vector2(108, -256), Vector2(132, -232), Vector2(156, -214),
-		Vector2(166, -192), Vector2(166, -168), Vector2(166, -144), Vector2(168, -132), Vector2(168, -108), Vector2(168, -84), Vector2(172, -60),
+		Vector2(166, -192), Vector2(166, -168), Vector2(166, -144), Vector2(168, -132), Vector2(168, -108), Vector2(168, -84), Vector2(172.5, -72), Vector2(172.5, -68), Vector2(172, -60),
 		Vector2(164, -38), Vector2(140, -30), Vector2(116, -24), Vector2(92, -16), Vector2(68, -4), Vector2(66, -4)],
 	"kapelle": [Vector2(66, -4), Vector2(90, -14), Vector2(114, -24), Vector2(138, -30), Vector2(162, -38), Vector2(168, -58), Vector2(172, -78),
 		Vector2(174, -102), Vector2(174, -126), Vector2(174, -150), Vector2(174, -174), Vector2(176, -198), Vector2(176, -222), Vector2(176, -246),
@@ -60,7 +60,7 @@ const WEGE := {
 		Vector2(110, 320), Vector2(106, 344), Vector2(102, 368), Vector2(98, 392), Vector2(92, 416), Vector2(88, 440), Vector2(82, 464),
 		Vector2(78, 488), Vector2(72, 512), Vector2(68, 536), Vector2(62, 560), Vector2(58, 584), Vector2(56, 608), Vector2(52, 632),
 		Vector2(48, 656), Vector2(44, 680), Vector2(40, 704), Vector2(16, 722), Vector2(2, 736), Vector2(0, 742), Vector2(0, 744),
-		Vector2(24, 768), Vector2(28, 792), Vector2(28, 794), Vector2(24, 802), Vector2(12, 810), Vector2(-12, 832), Vector2(-26, 846),
+		Vector2(24, 768), Vector2(28, 792), Vector2(28, 794), Vector2(24, 802), Vector2(15, 806), Vector2(12, 810), Vector2(-12, 832), Vector2(-26, 846),
 		Vector2(-24, 870), Vector2(0, 894), Vector2(2, 896)]}
 
 var person                           # explore_person.gd
