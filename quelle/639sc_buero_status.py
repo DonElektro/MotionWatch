@@ -27,7 +27,7 @@ BST = {"on": False, "last": None, "last_t": 0.0, "started": False, "stop": False
 CFG.setdefault("buero_status_on", False); DEFAULTS.setdefault("buero_status_on", False)
 FACTORY_CFG.setdefault("buero_status_on", False)
 TOGGLES.append(("Web stream", "buero_status_on", "Store the status for the office"))
-MENU_MAIN.add("buero_status_on")                          # «Simple» shows it too
+SIMPLE_KEYS.add("buero_status_on")                        # «Simple» shows it too (web and window)
 BST_HELP = ("Writes the state of MoveEye into the file moveeye-status.json in the folder «Public» of this device: protection, person, movement, "
             "animal, recording, battery and temperature. Every minute and at every change, only readable for the own user. Never in it: "
             "location, pictures, names, addresses or passwords.")
