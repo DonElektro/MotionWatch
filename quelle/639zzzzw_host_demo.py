@@ -1143,6 +1143,9 @@ class _HostSeat:
         self.ticket = ""; self.who = ("", ""); self.t0 = 0.0; self.busy_t = 0.0
         return old
 
+    def _waiting(self, now):
+        return any(now - w["seen"] <= HOST_SEAT_POLL_S for w in self.wait)
+
     def _tick(self, now):
         """drop the waiting pages that are gone, hand the seat to the first one -> the line that has to be closed (or None)"""
         self.wait = [w for w in self.wait if now - w["seen"] <= HOST_SEAT_POLL_S]
@@ -1159,23 +1162,30 @@ class _HostSeat:
         self.busy_t = now if self.wait else 0.0
         return old
 
-    def page(self, tid, who, join, now):
-        """a page asks -> (answer for the page, line to close). join: it wants the seat; without it a page that lost its seat stays out"""
+    def page(self, tid, who, act, now):
+        """a page asks -> (answer for the page, line to close). act: «look» (take the seat if it is free, else only say so), «wait»
+        (queue up), «poll» (how is it going - a page that lost its seat stays out), «leave» (does not want to wait any more)"""
         with self.lock:
             w = next((x for x in self.wait if x["id"] == tid), None)
-            if w is not None:
+            if w is not None and act == "leave":
+                self.wait.remove(w)
+            elif w is not None:
                 w["seen"] = now
-            elif join and tid != self.ticket and len(self.wait) < HOST_SEAT_QUEUE:
+            elif tid != self.ticket and (act == "wait" and len(self.wait) < HOST_SEAT_QUEUE or act == "look" and not self._waiting(now) and not self._taken(now)):
                 self.wait.append({"id": tid, "who": who, "seen": now})
-            elif join and tid == self.ticket and (self.mux is None or not self._taken(now)):
+            elif act == "look" and tid == self.ticket and (self.mux is None or not self._taken(now)):
                 self.mux = None; self.t0 = now                  # its page was loaded once more
             old = self._tick(now)
             if tid == self.ticket:
                 n = self.left(now)
-                return {"state": "yours", "left": int(n) if n is not None and n <= HOST_SEAT_WARN_S else None}, old
+                return {"state": "yours", "left": int(n) if n is not None and n <= HOST_SEAT_WARN_S else None,
+                        "sim": self.mux is not None and not self.mux.closed}, old
             pos = next((i + 1 for i, x in enumerate(self.wait) if x["id"] == tid), 0)
             if not pos:
-                return {"state": "full" if join else "out"}, old
+                if act == "look":
+                    n = self.left(now)
+                    return {"state": "busy", "left": int((HOST_SEAT_MAX_S if n is None else n) + len(self.wait) * HOST_SEAT_MAX_S)}, old
+                return {"state": "full" if act == "wait" else "out"}, old
             n = self.left(now)
             return {"state": "wait", "pos": pos, "left": int((n or 0.0) + (pos - 1) * HOST_SEAT_MAX_S)}, old
 
@@ -1265,9 +1275,10 @@ def host_routes(app):
     def host_seat():                                     # 24.12.2026: the page «test» asks for the seat / how long it still takes
         d = request.get_json(silent=True)
         tid = str(d.get("id") or "") if isinstance(d, dict) else ""
-        if not re.match(r"^[A-Za-z0-9-]{16,64}$", tid):
+        act = d.get("act") if tid else ""
+        if not re.match(r"^[A-Za-z0-9-]{16,64}$", tid) or act not in ("look", "wait", "poll", "leave"):
             return Response('{"ok": false}', 400, mimetype="application/json")
-        r_, old = HOST_SEAT.page(tid, host_seat_who(request.headers, request.remote_addr), d.get("join") is True, time.time())
+        r_, old = HOST_SEAT.page(tid, host_seat_who(request.headers, request.remote_addr), act, time.time())
         if old is not None and not old.closed:
             old.close("TAKEN\n")
             log_event("sys", "Web simulator: the seat goes to the next visitor")

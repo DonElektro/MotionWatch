@@ -412,29 +412,32 @@ def platz():
     m.seen = 191
     ok(s.line(M("2", 191), B, 191) == (True, [m]), "im Hintergrund: nach 3 Min. frei, der alte wird getrennt")
     s = S()
-    ok(s.page(a, A, True, 0)[0]["state"] == "yours", "Seite: freier Platz sofort")
+    ok(s.page(a, A, "look", 0)[0]["state"] == "yours", "Seite: freier Platz sofort")
     ok(not s.line(M("x", 5), C, 5)[0], "solange ihr Simulator lädt, nimmt ihn kein fremder")
     m = M("1", 20)
     ok(s.line(m, ("198.51.100.9", A[1]), 20)[0] and s.ticket == a, "ihr Simulator passt zur Seite (auch mit anderer Adresse)")
-    ok(s.page(b, B, True, 100)[0] == {"state": "wait", "pos": 1, "left": 900}, "zweite Seite: wartet, höchstens 15 Min.")
-    ok(s.page(c, C, True, 101)[0]["pos"] == 2, "dritte Seite: hinten an")
+    ok(s.page(b, B, "wait", 100)[0] == {"state": "wait", "pos": 1, "left": 900}, "zweite Seite: wartet, höchstens 15 Min.")
+    ok(s.page(c, C, "wait", 101)[0]["pos"] == 2, "dritte Seite: hinten an")
     for t in range(130, 960, 30):
-        m.seen = t; s.page(b, B, False, t); s.page(c, C, False, t)
+        m.seen = t; s.page(b, B, "poll", t); s.page(c, C, "poll", t)
     m.seen = 940
-    ok(s.page(a, A, False, 935)[0] == {"state": "yours", "left": None} and s.page(a, A, False, 950)[0]["left"] == 50, "Hinweis erst in der letzten Minute")
-    r_, old = s.page(b, B, False, 1001)
+    ok(s.page(a, A, "poll", 935)[0] == {"state": "yours", "left": None, "sim": True} and s.page(a, A, "poll", 950)[0]["left"] == 50, "Hinweis erst in der letzten Minute")
+    r_, old = s.page(b, B, "poll", 1001)
     ok(r_["state"] == "yours" and old is m and s.ticket == b, "nach 15 Min.: der Wartende ist dran, die alte Leitung wird getrennt")
-    ok(s.page(a, A, False, 1002)[0]["state"] == "out", "der erste erfährt es und stellt sich nicht von selbst wieder an")
-    ok(s.page(c, C, False, 1003)[0]["state"] == "wait" and s.left(1003) > 890, "der dritte wartet weiter, neue Zeitgrenze")
-    s = S(); m = M("1", 0); s.line(m, A, 0); s.page(b, B, True, 10); m.seen = 5000
+    ok(s.page(a, A, "poll", 1002)[0]["state"] == "out", "der erste erfährt es und stellt sich nicht von selbst wieder an")
+    ok(s.page(c, C, "poll", 1003)[0]["state"] == "wait" and s.left(1003) > 890, "der dritte wartet weiter, neue Zeitgrenze")
+    s = S(); m = M("1", 0); s.line(m, A, 0); s.page(b, B, "wait", 10); m.seen = 5000
     ok(not s.line(M("2", 5000), C, 5000)[0] and s.mux is m, "der Wartende ist gegangen: der erste darf bleiben, auch nach 15 Min.")
-    s = S(); s.page(a, A, True, 0); s.page(b, B, True, 170); s.page(b, B, False, 179)
-    ok(s.page(b, B, False, 181)[0]["state"] == "yours", "Simulator kam nie (3 Min.): der nächste ist dran")
-    s = S(); s.page(a, A, True, 0)
+    s = S(); s.page(a, A, "look", 0); s.page(b, B, "wait", 170); s.page(b, B, "poll", 179)
+    ok(s.page(b, B, "poll", 181)[0]["state"] == "yours", "Simulator kam nie (3 Min.): der nächste ist dran")
+    s = S(); s.page(a, A, "look", 0)
     ok(s.line(M("2", 200), C, 200)[0] and s.ticket == "", "Seite ohne Simulator, niemand wartet: ein Simulator allein bekommt den Platz")
     s = S(); s.line(M("1", 0), A, 0)
+    ok(s.page(b, B, "look", 1)[0] == {"state": "busy", "left": 900} and not s.wait and not s.busy_t, "nur nachsehen: «besetzt», ohne sich anzustellen (keine Zeitgrenze für den ersten)")
+    s.page(b, B, "wait", 2); s.page(b, B, "leave", 3)
+    ok(not s.wait and s.left(3) is None, "nicht mehr warten: die Zeitgrenze fällt weg")
     for i in range(30):
-        r_ = s.page("w%019d" % i, B, True, 1)[0]
+        r_ = s.page("w%019d" % i, B, "wait", 1)[0]
     ok(len(s.wait) == 20 and r_["state"] == "full", "höchstens 20 warten")
 
 
