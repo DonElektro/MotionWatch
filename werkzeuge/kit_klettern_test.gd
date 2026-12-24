@@ -169,6 +169,8 @@ func _hinueber(run: bool) -> Dictionary:
 		lauf(54.0, -2.0, run, false, 0.5)
 		await process_frame
 		t += root.get_process_delta_time()
+		if k.phase != "spiel":
+			break                                          # (the film lets the rest fall)
 		o["gefallen"] = _gefallen()
 		for p in k.par._planken:
 			if p[2] != null and bool(p[4]):
@@ -261,14 +263,14 @@ func _k4_haken() -> void:
 					pruef(false, "%s: ohne Seil zu erklettern bei s %.2f q %.1f" % [st, s, q])
 		var z := await sprung(vorn - 0.35, 0.0, Vector2(vorn + 1.0, 0.0), false)
 		pruef(not "klettern" in z and k.figur.pos().y < oben - 0.8, "%s ohne Seil: Springtaste klettert nicht (%s)" % [st, str(z)])
-		z = await sprung(vorn - 1.4, 0.0, Vector2(vorn + 1.0, 0.0), true)
+		z = await sprung(vorn - 1.0, 0.0, Vector2(vorn + 1.0, 0.0), true)
 		pruef(not "klettern" in z and k.figur.pos().y < oben - 0.8, "%s ohne Seil: auch im Anlauf nicht (%s)" % [st, str(z)])
 		await stelle(vorn - 0.32, 0.0, Vector2(vorn + 1.0, 0.0))
 		c({"do": "eingabe", "aktion": true, "s": 0.15})
 		await _warte(0.4)
 		pruef(zst() == "boden" and k.erledigt.has("haken%d" % (i + 1)), "%s: Aktion direkt an der Kante hängt zuerst ein" % st)
 		if i == 1:
-			z = await sprung(vorn - 1.4, 0.0, Vector2(vorn + 1.0, 0.0), true)
+			z = await sprung(vorn - 1.0, 0.0, Vector2(vorn + 1.0, 0.0), true)
 		else:
 			z = await sprung(vorn - 0.35, 0.0, Vector2(vorn + 1.0, 0.0), false)
 		pruef("klettern" in z and absf(k.figur.pos().y - oben) < 0.2, "%s eingehängt: hochgeklettert (%s)" % [st, str(z)])

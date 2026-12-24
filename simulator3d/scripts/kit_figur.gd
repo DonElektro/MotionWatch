@@ -482,6 +482,11 @@ func _luft(dt: float) -> void:
 		ny = minf(ny, zz.y)
 	var g: float = main.ground_y(np.x, np.z)
 	var wand := g > ny + 0.05 and g - y > 0.5
+	var teile := int(ceil(Vector2(np.x - a.position.x, np.z - a.position.z).length() / BODEN_SCHRITT * 2.0))
+	for i in range(1, teile):                             # (a slow frame: not through a thin gate or wall - Kapitel 2)
+		var f := float(i) / float(teile)
+		var gz: float = main.ground_y(lerpf(a.position.x, np.x, f), lerpf(a.position.z, np.z, f))
+		wand = wand or (gz > lerpf(y, ny, f) + 0.05 and gz - y > 0.5)
 	if not bool(_flug.get("stein", false)):               # G1: a registered edge in front: grab it and pull up
 		var wo: Vector3 = _p0 if wand else np
 		var kn: String = par.kante_bei(Vector3(wo.x, ny, wo.z), vh if Vector2(vh.x, vh.z).length() > 0.3 else vorne(), KANTE_NAH if wand else GREIF_NAH)
