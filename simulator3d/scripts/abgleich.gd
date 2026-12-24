@@ -508,10 +508,48 @@ func _process(dt: float) -> void:
 		ub.text = txt("unlock")
 	var vs: Vector2 = _box.get_viewport_rect().size
 	var right: float = vs.x - (main.ui_root.size.x if main.get("ui_root") != null and main.ui_root.visible else 0.0)
-	_box.reset_size()
-	_box.position = Vector2(maxf(8.0, right - _box.size.x - 12.0), vs.y - _box.size.y - 120.0)
+	var ha = main.get("handy")
+	var phone: bool = ha != null and bool(ha.on) and ha.dpad != null
+	_layer.layer = 49 if phone else 55                  # phone mode (handy.gd, 50): its sheets and big windows lie above the hints
+	if phone:                                           # 24.12.2026: never over the entries of the bar («● Aus» lay on «Tageszeit»)
+		var fr: Rect2 = ha.free_rect()
+		_push_fit(fr.size.x - 82.0)
+		_box.reset_size()
+		_box.position = phone_spot(_box.size, fr, (ha.dpad as Control).get_global_rect(), (ha.top as Control).get_global_rect(),
+				(ha.win_box as Control).get_global_rect())
+		vs = fr.size
+		right = fr.size.x
+	else:
+		_box.reset_size()
+		_box.position = Vector2(maxf(8.0, right - _box.size.x - 12.0), vs.y - _box.size.y - 120.0)
 	if _ver_box.visible:
 		_ver_place(vs, right)
+
+
+func _push_fit(w: float) -> void:
+	"""the push line shorter until it fits between the round buttons and the bar"""
+	var f: Font = _push_row.get_theme_font("font")
+	if not _push_row.visible or f == null:
+		return
+	var t := _push_row.text
+	while t.length() > 8 and f.get_string_size(t + "…", HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x > w - 24.0:
+		t = t.left(t.length() - 1)
+	if t != _push_row.text:
+		_push_row.text = t + "…"
+
+
+static func phone_spot(sz: Vector2, fr: Rect2, pad: Rect2, top: Rect2, left: Rect2) -> Vector2:
+	"""phone mode: right side of the free room (never on the bar), above the joystick; a low window (across, one half of the
+	test page): beside it, at the bottom - right of the round buttons if they reach down there"""
+	var x := maxf(8.0, fr.end.x - 12.0 - sz.x)
+	var y := pad.position.y - 8.0 - sz.y
+	if not Rect2(x, y, sz.x, sz.y).intersects(top.grow(4.0)) and y >= 4.0:
+		return Vector2(x, y)
+	y = fr.end.y - 10.0 - sz.y
+	x = pad.position.x - 8.0 - sz.x
+	if Rect2(x, y, sz.x, sz.y).intersects(left):
+		x = maxf(x, left.end.x + 6.0)
+	return Vector2(maxf(8.0, x), y)
 
 
 func _ver_place(vs: Vector2, right: float) -> void:
@@ -524,7 +562,7 @@ func _ver_place(vs: Vector2, right: float) -> void:
 	var other: float = 2.0 * 12.0 + _ver_x.get_combined_minimum_size().x + sep
 	if _ver_b.visible:
 		other += _ver_b.get_combined_minimum_size().x + sep
-	var w := clampf(tw + other, VER_MIN, VER_MAX)
+	var w := minf(clampf(tw + other, VER_MIN, VER_MAX), vs.x - 16.0)
 	_ver_l.custom_minimum_size = Vector2(maxf(40.0, w - other), 0)
 	_ver_box.reset_size()
 	_ver_box.size.x = w
@@ -537,6 +575,9 @@ func _ver_obstacles() -> Array:
 	for c in [main.get("toolbar"), main.get("view_bar"), main.get("rover_pad")]:
 		if c is Control and (c as Control).is_visible_in_tree() and (c as Control).modulate.a > 0.01:
 			out.append((c as Control).get_global_rect().grow(6.0))
+	var ha = main.get("handy")
+	if ha != null and bool(ha.on) and ha.dpad != null:
+		out.append((ha.dpad as Control).get_global_rect().grow(6.0))
 	var fe = main.get("fenster")
 	if fe != null and typeof(fe.get("wins")) == TYPE_DICTIONARY:
 		for k in fe.wins:
