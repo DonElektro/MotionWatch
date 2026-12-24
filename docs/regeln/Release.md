@@ -15,7 +15,7 @@ bei Widerspruch gilt `CLAUDE.md` (Kurzfassung oben dort).
     veröffentlicht: MoveEye … · Sim … · Gehäuse …». Nie Befehle mit «;» an einen Push hängen. Test: `release_skript_test.py`.
   - **Bündeln** (Besitzer 15.12.2026): Kleine MoveEye-Änderungen werden gesammelt und gemeinsam mit EINEM vollen CI
     veröffentlicht, statt jede einzeln. Ausnahme: Der Besitzer sagt ausdrücklich, dass er es schnell braucht («schnell») →
-    eigenes Release sofort. (Ergänzt «Nur eine Version unterwegs» und «volles CI vor MoveEye», CLAUDE.md Regel 4 / 5.)
+    eigenes Release sofort. (Ergänzt «Je Spur eine Version unterwegs» und «volles CI vor MoveEye», CLAUDE.md Regel 4 / 5.)
   - **Welches CI vor dem Release** (Besitzer 13.12.2026, Fragebogen: «Vor einer MoveEye-Veröffentlichung: Voller Test bleibt
     Pflicht», «Sim-/Gehäuse-/Werkzeug-/Text-Releases nur nach Thema»): `release.py` liest die Art des Laufs aus dem Job
     «Auswahl» (Zeile «Art: …», `ci_auswahl.py ARTEN`).

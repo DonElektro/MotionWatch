@@ -97,9 +97,9 @@ _AUFR_EN = {k: k for k in _AUFR_MAIN}
 _AUFR_EN.update({"sc-key-note2": "The key is an app key that opens only these addresses (not the rest of MoveEye). MoveEye keeps only its fingerprint - so it stands here only right after it is made. Every app key (Settings → Security) works here too. On the road: through the Tailscale address.",
                  "sc-pin-note": "If a PIN for switching off is set, «Disarm» needs it too: add ?pin=… to the address in the shortcut yourself. The PIN is never in a QR code or a copied link.",
                  "vm-device": "Showing and hiding is for this device only - like «◫ View» of the live page."})
-WEB_PAGE = WEB_PAGE.replace("/*AUFRDE*/{}", json.dumps({k: DE[k] for k in _AUFR_MAIN}, ensure_ascii=False), 1).replace(
+WEB_PAGE = WEB_PAGE.replace("/*AUFRDE*/{}", json.dumps({k: DE.get(k, k) for k in _AUFR_MAIN}, ensure_ascii=False), 1).replace(
     "/*AUFREN*/{}", json.dumps({k: v for k, v in _AUFR_EN.items() if v != k}, ensure_ascii=False), 1)
-ZONES_PAGE = ZONES_PAGE.replace("/*ZAUFRDE*/{}", json.dumps({k: DE[k] for k in ("+ Only report", "Only report", "z-report", "Stays on its place", "z-anchor",
+ZONES_PAGE = ZONES_PAGE.replace("/*ZAUFRDE*/{}", json.dumps({k: DE.get(k, k) for k in ("+ Only report", "Only report", "z-report", "Stays on its place", "z-anchor",
                                                                                 "from «Set up the place»")}, ensure_ascii=False), 1)
 
 

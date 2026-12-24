@@ -1,0 +1,30 @@
+{
+ "_hinweis": "VORLAGE für «Neu in dieser Version» (Status fürs Büro, Besitzer 24.12.2026 17:03). Beim Sammel-Release in simulator3d/ui_gemeinsam.json unter «neu_punkte» → «moveeye» → «<Nummer>» → «punkte» übernehmen (die Nummer legt der Haupt-Chat fest). Rumantsch: zum Korrekturlesen.",
+ "punkte": [
+  {
+   "id": "buero",
+   "ziel": {"einstellung": "buero_status_on"},
+   "name": {
+    "de": "Status fürs Büro ablegen",
+    "en": "Store the status for the office",
+    "fr": "Déposer l’état pour le bureau",
+    "it": "Salvare lo stato per l’ufficio",
+    "rm": "Deponer il stadi per il biro"
+   },
+   "text": {
+    "de": "MoveEye legt seinen Zustand als kleine Datei auf dem Gerät ab. Ab Werk aus, ohne Standort, Bilder und Namen.",
+    "en": "MoveEye stores its state as a small file on the device. Off by default, without location, pictures or names.",
+    "fr": "MoveEye dépose son état dans un petit fichier sur l’appareil. Désactivé d’usine, sans lieu, images ni noms.",
+    "it": "MoveEye salva il suo stato in un piccolo file sul dispositivo. Disattivato di fabbrica, senza posizione, immagini e nomi.",
+    "rm": "MoveEye depona ses stadi sco pitschna datoteca sin l’apparat. Ora da fabrica, senza lieu, maletgs e nums."
+   },
+   "link": {
+    "de": "Zum Schalter ›",
+    "en": "To the switch ›",
+    "fr": "Vers l’interrupteur ›",
+    "it": "All’interruttore ›",
+    "rm": "Tar l’interruptur ›"
+   }
+  }
+ ]
+}
