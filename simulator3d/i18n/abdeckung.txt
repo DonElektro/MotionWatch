@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 10167 (Stellen: 14195)
-Übersetzt: en 10167, fr 10167, it 10167, rm 10167
-Unsicher markiert: 1180
+Texte gesamt: 10168 (Stellen: 14196)
+Übersetzt: en 10168, fr 10168, it 10168, rm 10168
+Unsicher markiert: 1181
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 580 Stellen
 Nicht mehr im Code (noch in texte.json): 580
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 234 Stellen in roboter_symbole.gd 165, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 39205, schlüssel 30914, keine Wörter 20194, index 14192, technisch 5277, doc 3877, einheit 426, log 256, html 234, englisch 155, stringname 148, pfad 134, klasse 59, shader 11
+Übersprungen (Grund: Anzahl): kennung 39205, schlüssel 30915, keine Wörter 20194, index 14192, technisch 5279, doc 3878, einheit 426, log 256, html 234, englisch 155, stringname 148, pfad 134, klasse 59, shader 11
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
@@ -75,9 +75,9 @@ Pro Datei (Texte / davon dynamische Stellen):
   abenteuer_zwei_team.gd    57     0
   entdecken.gd              57     0
   handy.gd                  56     2
+  roboter_pro_seiten.gd     56     0
   quick.gd                  55     2
   bergtal_erleben_b.gd      55     0
-  roboter_pro_seiten.gd     55     0
   erkunden_tasten.gd        52     0
   roboter_ki_gang.gd        51     0
   kit_k6.gd                 51     0
@@ -1383,6 +1383,7 @@ Unsicher:
   'Unter den Körper': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
   'In die Mulde': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
   'Block 20 cm': rm: Vierbeiner Pro 24.12.2026 (Korrekturlesen)
+  'Block 24 cm': rm: Vierbeiner Pro 24.12.2026 (Korrekturlesen)
   'Block 28 cm': rm: Vierbeiner Pro 24.12.2026 (Korrekturlesen)
   'Treppe 3 × 16 cm': rm: Vierbeiner Pro 24.12.2026 (Korrekturlesen)
   'Kamera: Blick hoch': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
@@ -1398,7 +1399,7 @@ Unsicher:
   'Blick zur Mitte': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
   'Licht an der Kamera (L)': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
   'Knie automatisch (nach dem Hindernis)': rm: Vierbeiner Pro 24.12.2026 (Korrekturlesen)
-  'Klettern: Stufen und Blöcke bis %d cm, langsam und immer auf drei Füssen. «Automatisch» klettert von selbst.': rm: Vierbeiner Pro 24.12.2026 (Korrekturlesen)
+  'Klettern: Stufen und Blöcke sicher bis %d cm, bis %d cm gelingt es nicht immer. «Automatisch» klettert von selbst.': rm: Vierbeiner Pro 24.12.2026 (Korrekturlesen)
   'Fuss kippen': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
   'Fuss seitlich neigen': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
   'Fuss drehen': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)

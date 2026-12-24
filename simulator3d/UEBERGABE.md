@@ -15,7 +15,7 @@ Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weite
 
 ### Schritt 2 (wip-vierbeiner-pro2, 24.12.2026): Klettern, Knie automatisch, Höhle
 
-- **Klettern** (`roboter_pro_klettern.gd`): kein Takt, Tritt für Tritt. `_tritte()` sucht flache Flächen, `_haltung()` Höhe und Neigung des Körpers aus der Reichweite der Beine, `_beine_frei()` prüft die Kante. Er hebt ein Bein erst, wenn der echte Schwerpunkt im Dreieck der anderen Füsse liegt. Grenze `STUFE_MAX` 28,5 cm, höher gelingt es nur manchmal: nicht einfach erhöhen, zuerst Reihen messen.
+- **Klettern** (`roboter_pro_klettern.gd`): kein Takt, Tritt für Tritt. `_tritte()` sucht flache Flächen, `_haltung()` Höhe und Neigung des Körpers aus der Reichweite der Beine, `_beine_frei()` prüft die Kante. Er hebt ein Bein erst, wenn der echte Schwerpunkt im Dreieck der anderen Füsse liegt. Sicher bis 24 cm (15 von 16 Anläufen), 28 cm gelingt in rund 4 von 5, sonst bleibt er meist stehen. `STUFE_MAX` nicht einfach erhöhen, zuerst Reihen messen.
 - **Automatisch** klettert ab `KLETTER_AB` (8,5 cm). `_vorschau()` sieht 72 cm voraus; vor einer Mauer (`mauer`) hält er an und nennt den Grund (`hinweis()`).
 - **Knie automatisch** (`knie_auto`, Schalter in «Gangart»): hinauf vom Hindernis weg, hinunter zu ihm hin.
 - **Höhle:** Knöpfe Arm, Licht, Umdrehen (`PRO_TASTEN`, `pro_aktion`). Im Tal schiebt der Regler «Tempo draussen» nicht, solange er klettert, umdreht oder aufsteht (`rechnet_echt()`).

@@ -14,7 +14,7 @@ const SPEICHER := "user://pro_steuerung.json"
 const ARM := [["normal", "Normal"], ["hoch", "Hoch hinaus"], ["tief", "Unter den Körper"], ["mulde", "In die Mulde"]]
 # Kletter-Strecken (nur in der Welt dieses Modells): [id, Name, Höhe je Stufe, Stufen, z]
 const KLETTER_X := -2.6
-const STRECKEN := [["block_20", "Block 20 cm", 0.20, 1, 3.0], ["block_28", "Block 28 cm", 0.28, 1, -3.0], ["treppe_hoch", "Treppe 3 × 16 cm", 0.16, 3, 6.0]]
+const STRECKEN := [["block_20", "Block 20 cm", 0.20, 1, 3.0], ["block_24", "Block 24 cm", 0.24, 1, -6.0], ["block_28", "Block 28 cm", 0.28, 1, -3.0], ["treppe_hoch", "Treppe 3 × 16 cm", 0.16, 3, 6.0]]
 const AUFTRITT := 0.42
 const BLICK_TEMPO := 90.0              # °/s bei vollem Stick
 const BLICK_ZURUECK := 4.0             # s ohne Stick, dann schaut er beim Laufen wieder von selbst nach vorne
@@ -193,7 +193,7 @@ func seite_gang(pg: VBoxContainer) -> void:
 	_w["knie_auto"] = lab._toggle(pg, T.t("Knie automatisch (nach dem Hindernis)"), lab.bew.knie_auto, func(on: bool):
 		lab.bew.knie_auto = on
 		lab.mark_dirty())
-	pg.add_child(UI.small(T.t("Klettern: Stufen und Blöcke bis %d cm, langsam und immer auf drei Füssen. «Automatisch» klettert von selbst.") % int(BEWEGUNG.KLETTERN.STUFE_MAX * 100.0)))
+	pg.add_child(UI.small(T.t("Klettern: Stufen und Blöcke sicher bis %d cm, bis %d cm gelingt es nicht immer. «Automatisch» klettert von selbst.") % [int(BEWEGUNG.KLETTERN.STUFE_SICHER * 100.0), int(BEWEGUNG.KLETTERN.STUFE_MAX * 100.0)]))
 
 
 func seite_tempo(gt: VBoxContainer) -> void:

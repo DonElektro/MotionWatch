@@ -4,13 +4,15 @@ extends RefCounted
 ## über das Hindernis, setzt ab. Alles ist in der Welt verankert: die Füsse bleiben, wo sie stehen, der Körper bewegt sich dazwischen.
 ## Höhe und Neigung des Körpers folgen aus der Reichweite aller Beine und daraus, dass der Bauch über den Boden kommt.
 ## Geht ein Tritt nicht (zu hoch, zu weit, keine Fläche), bleibt er stehen und sagt warum (grund) - er mogelt nicht.
-## Grenze: Stufen bis 28 cm (STUFE_MAX); höher fehlt den Beinen die Länge, 30 und 32 cm gelangen nur manchmal.
+## Grenze, gemessen 24.12.2026 mit verschiedenen Anläufen: 20 cm 6 von 6, 24 cm 15 von 16 (einmal blieb er stehen), 28 cm rund 19
+## von 24 (sonst meist stehen geblieben, einmal umgefallen). Höher als STUFE_MAX versucht er nicht: den Beinen fehlt die Länge.
 
 const ANZ = preload("res://scripts/roboter_anzeige.gd")
 const REICH_MAX := 0.422               # m Hüfte bis Knöchel (gestreckt 45 cm)
 const REICH_MIN := 0.085
 const SOHLE := 0.046                   # m um den Knöchel muss es flach sein
 const SCHRITT := 0.10                  # m vor der Mittellage setzt er den Fuss
+const STUFE_SICHER := 0.24
 const STUFE_MAX := 0.285                # m höher (tiefer) als der Fuss jetzt steht: mehr probiert er gar nicht
 const RAND := 0.045                    # m Kipp-Reserve im Dreieck der stehenden Füsse
 const FOLGE := [[1, -1], [0, -1], [1, 1], [0, 1]]      # hinten links, vorne links, hinten rechts, vorne rechts
@@ -43,6 +45,9 @@ var grund := ""                        # why it does not go on ("" = all well)
 var spur := false
 var _fehl := 0
 var _profile := {}                     # ground under the body for one place (only while one step is planned)
+var _luft := 0.03                      # m between a leg and the edge of a step (first with room, then tighter)
+var _eng := 0                          # so many steps the tighter room still holds
+var _zurueck := false
 var _versuch := []
 var _vorher := []
 var tritte := 0
@@ -70,6 +75,10 @@ func start() -> void:
 			fuss[b.bein(i, s)] = p
 	_versatz = m.com() - c
 	_k = 0
+	_luft = 0.03
+	_eng = 0
+	_zurueck = false
+	_fehl = 0
 
 
 func ende() -> void:
@@ -142,7 +151,7 @@ func _tritte(i: int, q: int, weg: Vector2) -> Array:
 			var o := a * 0.015
 			var p: Vector3 = nom + l * (Vector3(v.x, 0, v.y) * o + Vector3(-v.y, 0, v.x) * float(z))
 			var vor := (p - jetzt).dot(l * Vector3(v.x, 0, v.y))
-			if v != Vector2.ZERO and (vor < 0.03 or p.dot(v3) > weitest):
+			if v != Vector2.ZERO and (vor < (-0.20 if _zurueck else 0.03) or absf(vor) < 0.03 or p.dot(v3) > weitest):
 				continue
 			var h := _flach(p, von)
 			if h < -90.0:
@@ -227,8 +236,8 @@ func _beine_frei(h: Array, ohne: String) -> bool:
 			var w: Array = b.bein_ik(i, s, a)
 			var hu: Vector3 = xf * m.hip(i, s)
 			var kn: Vector3 = xf * b.knie_punkt(i, s, w[0], w[1])
-			for p in [hu.lerp(kn, 0.6), kn, kn.lerp(fuss[id], 0.25), kn.lerp(fuss[id], 0.5), kn.lerp(fuss[id], 0.75)]:
-				if _boden(p, c.y + 0.12) > p.y - 0.022:
+			for p in [hu.lerp(kn, 0.55), hu.lerp(kn, 0.8), kn, kn.lerp(fuss[id], 0.17), kn.lerp(fuss[id], 0.33), kn.lerp(fuss[id], 0.5), kn.lerp(fuss[id], 0.66), kn.lerp(fuss[id], 0.82)]:
+				if _boden(p, c.y + 0.12) > p.y - _luft:
 					return false
 	return true
 
@@ -275,9 +284,9 @@ func step(dt: float, weg: Vector2, dreh: float) -> void:
 				_nachfuehren(dt)
 			# lift only when the real centre of mass is well inside the three feet and the body is calm
 			var reserve := _reserve(_bein)
-			if t >= _dauer + 1.5 and reserve < 0.022:         # he does not get there: do not lift, try another leg
+			if t >= _dauer + 0.8 and (reserve < 0.022 or _schief() > 5.0 or t >= _dauer + 1.5 and reserve < 0.030):      # he does not get there, or something blocks him: do not lift, try another leg
 				_aufhoeren("weit")
-			elif t >= _dauer + 0.10 and (reserve > 0.036 and m.torso_drehung().length() < 0.25 or t > _dauer + 1.5):
+			elif t >= _dauer + 0.10 and (reserve > 0.036 and _schief() < 4.0 and m.torso_drehung().length() < 0.25 or t > _dauer + 1.5):
 				teil = "hub"
 				t = 0.0
 				_dauer = 0.6 + absf(_hoch - _p0.y) * 1.8 + absf(_hoch - _p1.y) * 1.8 + Vector2(_p1.x - _p0.x, _p1.z - _p0.z).length() * 1.2 + absf(_n2 - _n1) * 2.5 + absf(_c2.y - _c1.y) * 4.0
@@ -410,6 +419,13 @@ func _aufhoeren(g: String) -> void:
 	if _fehl >= 4:
 		_fehl = 0
 		_warte = 1.0
+		if _luft > 0.021:                                   # no way with much room at the edges: once more with less
+			_luft = 0.02
+			_eng = 6
+			_warte = 0.05
+		elif not _zurueck:                                  # still none: put a foot somewhere better, also backwards
+			_zurueck = true
+			_warte = 0.05
 	else:
 		grund = ""
 
@@ -441,6 +457,10 @@ func _hub(dt: float) -> void:
 		fuss[_bein] = m.knoechel(i, s)
 		tritte += 1
 		_fehl = 0
+		_zurueck = false
+		_eng -= 1
+		if _eng <= 0:
+			_luft = 0.03
 		teil = "halt"
 		_warte = 0.05
 		t = 0.0
@@ -456,9 +476,15 @@ func _reserve(ohne: String) -> float:
 	return ANZ.signed_margin(Vector2(cm.x, cm.z), ANZ.hull(pts))
 
 
+func _schief() -> float:
+	"""° between the attitude he wants and the one he has"""
+	var y: Vector3 = (_lvl() * Basis(Vector3.BACK, nick)).y * b.lage
+	return rad_to_deg(y.angle_to(m.body_xf().basis.y))
+
+
 func _nachfuehren(dt: float) -> void:
 	var fehl: Vector3 = _last - m.com()
-	_korr = (_korr + Vector3(fehl.x, 0, fehl.z) * 5.0 * dt).limit_length(0.05)
+	_korr = (_korr + Vector3(fehl.x, 0, fehl.z) * 5.0 * dt).limit_length(0.03)
 
 
 func schwingt(id: String) -> bool:

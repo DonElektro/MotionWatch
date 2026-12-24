@@ -9409,6 +9409,13 @@
   "rm": "Bloc 20 cm",
   "?": "rm: Vierbeiner Pro 24.12.2026 (Korrekturlesen)"
  },
+ "Block 24 cm": {
+  "en": "Block 24 cm",
+  "fr": "Bloc 24 cm",
+  "it": "Blocco 24 cm",
+  "rm": "Bloc 24 cm",
+  "?": "rm: Vierbeiner Pro 24.12.2026 (Korrekturlesen)"
+ },
  "Block 28 cm": {
   "en": "Block 28 cm",
   "fr": "Bloc 28 cm",
@@ -33070,11 +33077,11 @@
   "rm": "Rampignar: las chommas na tanschan betg uschè lunsch",
   "?": "rm: Vierbeiner Pro 24.12.2026 (Korrekturlesen)"
  },
- "Klettern: Stufen und Blöcke bis %d cm, langsam und immer auf drei Füssen. «Automatisch» klettert von selbst.": {
-  "en": "Climbing: steps and blocks up to %d cm, slowly and always on three feet. “Automatic” climbs by itself.",
-  "fr": "Grimper : marches et blocs jusqu’à %d cm, lentement et toujours sur trois pieds. « Automatique » grimpe tout seul.",
-  "it": "Arrampicata: gradini e blocchi fino a %d cm, lentamente e sempre su tre piedi. «Automatico» si arrampica da solo.",
-  "rm": "Rampignar: stgalims e blocs fin %d cm, plaun ed adina sin trais pes. «Automatic» rampigna da sez.",
+ "Klettern: Stufen und Blöcke sicher bis %d cm, bis %d cm gelingt es nicht immer. «Automatisch» klettert von selbst.": {
+  "en": "Climbing: steps and blocks reliably up to %d cm, up to %d cm it does not always work. “Automatic” climbs by itself.",
+  "fr": "Grimper : marches et blocs sûrement jusqu’à %d cm, jusqu’à %d cm cela ne réussit pas toujours. « Automatique » grimpe tout seul.",
+  "it": "Arrampicata: gradini e blocchi con sicurezza fino a %d cm, fino a %d cm non riesce sempre. «Automatico» si arrampica da solo.",
+  "rm": "Rampignar: stgalims e blocs segiramain fin %d cm, fin %d cm na reussescha betg adina. «Automatic» rampigna da sez.",
   "?": "rm: Vierbeiner Pro 24.12.2026 (Korrekturlesen)"
  },
  "Klettern: zu hoch oder zu tief (Stufen bis %d cm)": {
