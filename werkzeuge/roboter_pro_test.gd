@@ -70,6 +70,9 @@ func neu(ort := "start") -> void:
 	b.lage = 1.0
 	b.umklappen = 0.0
 	b.mode = ""
+	b.klettert = false
+	b.stufe_vorn = 0.0
+	b._weiter = false
 	b.arm.waehle("normal")
 	b.arm.blick = Vector2.ZERO
 	m.root_xf = lab.starts[ort]
@@ -96,8 +99,8 @@ func geht(name: String, soll: Vector2, tempo: float, sek: float, grenze := 6.0) 
 func strecke(k: String, tempo := 0.2, sek := 60.0, g := "auto") -> void:
 	dran("Strecke " + k, sek, func(): lauf(g, Vector3(0, 1, 0), tempo, k),
 			func(): check("Strecke " + k, merk.get("da", false) and b.lage > 0.0, "%s, x %.2f von %.2f, Neigung max. %.0f°, Gang %s" % [("geschafft in %.0f s" % jt) if merk.get("da", false) else "nicht am Ende",
-					m.segment_xf(1).origin.x, RL.GELAENDE.ENDE[k], kipp, str(gaenge.keys())]),
-			func(_dt): if m.segment_xf(1).origin.x >= float(RL.GELAENDE.ENDE[k]) + 0.1:
+					m.segment_xf(1).origin.x, float(RL.GELAENDE.ENDE.get(k, RL.PRO_SEITEN.ende(k))), kipp, str(gaenge.keys())]),
+			func(_dt): if m.segment_xf(1).origin.x >= float((RL.GELAENDE.ENDE.get(k, RL.PRO_SEITEN.ende(k)))) + 0.1:
 				merk["da"] = true
 				job["dauer"] = minf(float(job["dauer"]), jt))
 
@@ -128,9 +131,11 @@ func _plan() -> void:
 	dran("Gang auto schnell", 5.0, func(): lauf("auto", Vector3(0, 1, 0), 0.4), func(): check("Automatisch schnell = Trab", b.gang_now == "trab", b.gang_now))
 	dran("Gang festgehalten", 5.0, func(): lauf("schritt", Vector3(0, 1, 0), 0.35), func(): check("Schritt festgehalten bleibt Schritt", gaenge.keys() == ["schritt"], str(gaenge.keys())))
 	dran("Rampe: Fuss liegt flach", 13.0, func(): lauf("schritt", Vector3(0, 1, 0), 0.15, "rampe"), _check_schraege, _tick_schraege)
-	for k in ["rampe", "stufe", "stufe_hoch", "kies", "treppe", "geroell"]:
+	for k in ["rampe", "stufe", "kies", "treppe", "geroell"]:
 		strecke(k, 0.2, 60.0)
 	strecke("balken", 0.2, 60.0)
+	for k in ["stufe_hoch", "rohr_dick", "graben", "block_20", "block_28", "treppe_hoch"]:
+		strecke(k, 0.2, 140.0)
 	dran("Umfallen", 11.0, func(): lauf("schritt", Vector3(0, 1, 0), 0.2), _check_umfallen, _tick_umfallen)
 	dran("Umdrehen", 11.0, func(): lab.control({"do": "ablauf", "name": "drehen"}) if _halt() else null, func():
 		check("Umdrehen: steht wieder auf der Oberseite", b.lage > 0.0 and m.body_xf().basis.y.y > 0.98 and m.body_xf().origin.y > 0.38, "oben %.2f, Höhe %.2f m" % [m.body_xf().basis.y.y, m.body_xf().origin.y]))

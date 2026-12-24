@@ -319,6 +319,8 @@ func _build_world() -> void:
 	sun.directional_shadow_max_distance = 25.0
 	world.add_child(sun)
 	starts = GELAENDE.build(world)
+	if pro():
+		starts.merge(PRO_SEITEN.gelaende(world, GELAENDE))
 	if fahrzeug():
 		var hs: Dictionary = _store.get("fz_hang", {})
 		hang_grad = clampf(float(hs.get("grad", FZ_GELAENDE.HANG_WERK)), 5.0, 45.0)
@@ -2467,6 +2469,11 @@ func _rund_text() -> String:
 	return t
 
 
+func _strecken() -> Array:
+	"""the test lanes [[id, name], …]; the Vierbeiner Pro has three more to climb"""
+	return GELAENDE.NAMEN + (PRO_SEITEN.STRECKEN if pro() else [])
+
+
 func _page_gelaende(pg: VBoxContainer) -> void:
 	pg.add_child(UI.small(T.t("Gelände-Test: der Roboter startet vor der Prüfstrecke und geht mit der automatischen Gangart (oder rollt im Ring) hinüber. Geschafft = das hinterste Segment ist darüber. «Automatisch» hebt die Füsse und den Körper, wenn er nicht vorwärts kommt.")))
 	var ring := CheckButton.new()
@@ -2482,7 +2489,8 @@ func _page_gelaende(pg: VBoxContainer) -> void:
 	mit_ki.focus_mode = Control.FOCUS_NONE
 	pg.add_child(mit_ki)
 	_w["terrain_ki"] = mit_ki
-	for t in GELAENDE.NAMEN:
+	mit_ki.visible = not pro()
+	for t in _strecken():
 		var tn: String = t[0]
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 8)
@@ -2493,7 +2501,7 @@ func _page_gelaende(pg: VBoxContainer) -> void:
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		h.add_child(l)
 		_w["terrain_" + tn] = l
-	_button(pg, T.t("Alle nacheinander"), func(): terrain_start(GELAENDE.NAMEN.map(func(x): return x[0]), ring.button_pressed), true, "alle")
+	_button(pg, T.t("Alle nacheinander"), func(): terrain_start(_strecken().map(func(x): return x[0]), ring.button_pressed), true, "alle")
 	_button(pg, T.t("Abbrechen"), func():
 		terrain = {}
 		stop_all(), false, "abbrechen")
@@ -2543,13 +2551,13 @@ func _terrain_step(dt: float) -> void:
 		terrain["last_t"] = terrain["t"]
 	var t: float = terrain["t"]
 	var res := []
-	if x >= float(GELAENDE.ENDE[tn]):
+	if x >= float(GELAENDE.ENDE.get(tn, PRO_SEITEN.ende(tn))):
 		res = [true, T.t("geschafft in %d s") % int(round(t)) + (" · " + T.t("Füsse höher") if bew.angepasst else "")]
 	elif terrain.get("ring", false) and (model.latch["state"] != "locked" or absf(bew.ring_lean) > 60.0):
 		res = [false, T.t("umgefallen nach %d s") % int(round(t))]
 	elif not terrain.get("ring", false) and _tipped():
 		res = [false, T.t("gekippt nach %d s") % int(round(t))]
-	elif t - float(terrain["last_t"]) > TERRAIN_STILL:
+	elif t - float(terrain["last_t"]) > TERRAIN_STILL * (2.0 if pro() else 1.0):      # (he takes his time for a climb)
 		res = [false, T.t("steckt fest (%d s ohne Fortschritt)") % int(TERRAIN_STILL)]
 	elif t > TERRAIN_MAX:
 		res = [false, T.t("zu langsam (über %d s)") % int(TERRAIN_MAX)]
@@ -2687,7 +2695,7 @@ func _refresh() -> void:
 				((rs["c"] as Vector3).y - float(rs["gy"])) * 100.0, model.ground_contacts(), int(round(bew.ring_lean)), absf(bew._ring_v) * 100.0]) if not rs.is_empty() else T.t("Ring nicht verriegelt")
 		(_w["rund_res"] as Label).text = _rund_text()
 	if _sichtbar("terrain_ring"):
-		for t in GELAENDE.NAMEN:
+		for t in _strecken():
 			var l: Label = _w.get("terrain_" + t[0])
 			var r: Array = terrain_results.get(t[0], [])
 			if l != null and not r.is_empty():

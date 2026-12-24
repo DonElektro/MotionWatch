@@ -12,6 +12,10 @@ const KEYS := ["hoehe", "spreiz", "tempo", "schritt_laenge", "schritt_hoehe", "a
 const BEREICH := {"hoehe": [0.20, 0.46], "spreiz": [-0.05, 0.20], "tempo": [0.05, 0.80], "schritt_laenge": [0.06, 0.28], "schritt_hoehe": [0.02, 0.14]}
 const SPEICHER := "user://pro_steuerung.json"
 const ARM := [["normal", "Normal"], ["hoch", "Hoch hinaus"], ["tief", "Unter den Körper"], ["mulde", "In die Mulde"]]
+# Kletter-Strecken (nur in der Welt dieses Modells): [id, Name, Höhe je Stufe, Stufen, z]
+const KLETTER_X := -2.6
+const STRECKEN := [["block_20", "Block 20 cm", 0.20, 1, 3.0], ["block_28", "Block 28 cm", 0.28, 1, -3.0], ["treppe_hoch", "Treppe 3 × 16 cm", 0.16, 3, 6.0]]
+const AUFTRITT := 0.42
 const BLICK_TEMPO := 90.0              # °/s bei vollem Stick
 const BLICK_ZURUECK := 4.0             # s ohne Stick, dann schaut er beim Laufen wieder von selbst nach vorne
 
@@ -74,6 +78,26 @@ static func bauen(store: Dictionary, ziel: Node3D) -> Dictionary:
 	var ki = load("res://scripts/roboter_fahrzeug_bewegung.gd").KiAus.new()      # (its gaits are its own: no Gang-KI)
 	bew.ki = ki
 	return {"model": model, "bew": bew, "anz": anz, "ki": ki, "ki_lernen": null, "pose": str(vs.get("pose", "stehen"))}
+
+
+static func gelaende(world: Node3D, G) -> Dictionary:
+	"""the climbing lanes (roboter_gelaende.gd makes the boxes); -> starts"""
+	var out := {}
+	for e in STRECKEN:
+		var z: float = e[4]
+		for k in range(int(e[3])):
+			G._box(world, Vector3(KLETTER_X + k * AUFTRITT, 0.0, z - 0.8), Vector3(KLETTER_X + (int(e[3]) - 1) * AUFTRITT + 1.3, (k + 1) * float(e[2]), z + 0.8), G._plain(Color("#8f8a80")), 1.0, str(e[0]))
+		G._sign(world, Vector3(KLETTER_X - 0.2, 0.75, z - 0.9), T.t(e[1]))
+		out[e[0]] = Transform3D(Basis(), Vector3(KLETTER_X - 0.95, 0.0, z))
+	return out
+
+
+static func ende(id: String) -> float:
+	"""x of the rear legs when the lane is done (INF = not one of these)"""
+	for e in STRECKEN:
+		if e[0] == id:
+			return KLETTER_X + (int(e[3]) - 1) * AUFTRITT + 0.12
+	return INF
 
 
 # ---- jeden Physik-Schritt ------------------------------------------------------------------------------------------------------

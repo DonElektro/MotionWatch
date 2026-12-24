@@ -4,14 +4,14 @@ extends RefCounted
 ## über das Hindernis, setzt ab. Alles ist in der Welt verankert: die Füsse bleiben, wo sie stehen, der Körper bewegt sich dazwischen.
 ## Höhe und Neigung des Körpers folgen aus der Reichweite aller Beine und daraus, dass der Bauch über den Boden kommt.
 ## Geht ein Tritt nicht (zu hoch, zu weit, keine Fläche), bleibt er stehen und sagt warum (grund) - er mogelt nicht.
-## Grenze: Stufen bis 30 cm (STUFE_MAX, je 5 Versuche); höher fehlt den Beinen die Länge, 32 cm gelang nur manchmal.
+## Grenze: Stufen bis 28 cm (STUFE_MAX); höher fehlt den Beinen die Länge, 30 und 32 cm gelangen nur manchmal.
 
 const ANZ = preload("res://scripts/roboter_anzeige.gd")
 const REICH_MAX := 0.422               # m Hüfte bis Knöchel (gestreckt 45 cm)
 const REICH_MIN := 0.085
 const SOHLE := 0.046                   # m um den Knöchel muss es flach sein
 const SCHRITT := 0.10                  # m vor der Mittellage setzt er den Fuss
-const STUFE_MAX := 0.305                # m höher (tiefer) als der Fuss jetzt steht: mehr probiert er gar nicht
+const STUFE_MAX := 0.285                # m höher (tiefer) als der Fuss jetzt steht: mehr probiert er gar nicht
 const RAND := 0.045                    # m Kipp-Reserve im Dreieck der stehenden Füsse
 const FOLGE := [[1, -1], [0, -1], [1, 1], [0, 1]]      # hinten links, vorne links, hinten rechts, vorne rechts
 
