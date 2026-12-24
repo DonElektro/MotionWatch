@@ -19,6 +19,8 @@ Prüft (ohne Netz, ohne Schlüssel):
      Deutsch, eine veränderte ZIP wird nie benutzt); kleine Übersetzungen fr / it / rm; Ergänzungen der Anleitung.
   7. Dritte Runde (14.11.2026): Leerzeichen nur in eingerückten Anweisungen weg - die Zeilen auf oberster Ebene, die
      Updates und Werkzeuge als Text lesen (APP_VERSION, ZD_FILE / ZD_SHA256, SIM3D…), bleiben; die ZIP kennt die Plätze.
+  8. Vierte Runde (24.12.2026): Tabellen _HX…, die nur mit hx_register(…) eingetragen werden, stehen samt Schlüsseln in der ZIP
+     (hx_nur_eingetragen); mit ZIP alle Texte in 5 Sprachen, ohne ZIP zeigt tr() Englisch; Alarm / Push / Schutz … behalten Deutsch.
 """
 import argparse
 import ast
@@ -219,6 +221,39 @@ def main():
         zurueck()
         bauen.anleitung_namen(neu=True)
 
+    print("8. Vierte Runde: Tabellen, die nur eingetragen werden")
+    paar = "{'%s with a long English key': ('Deutsch %s " + "x" * 300 + "', 'Français', 'Italiano', 'Rumantsch')}"
+    namen = ("_HX_NUR", "_HX_LOOP", "_HX_TEXT", "_HX_PRUEF", "_HX_ZWEI", "_HX_ALARM")
+    kunst4 = {"100_a.py": "".join("%s = %s\nhx_register(%s)\n" % (n, paar % (n, n), n) for n in namen)
+              + "for _k in _HX_LOOP.items():\n    pass\nWO = globals()['_HX_TEXT']\n_HX_ZWEI = {}\n"
+                "def a_selftest():\n    assert _HX_PRUEF\nSELFTEST_EXTRA.append(('a', a_selftest))\n"}
+    zurueck = kunst_quelle(kunst4)
+    try:
+        bauen.anleitung_namen(neu=True)
+        nur = bauen.hx_nur_eingetragen(neu=True)
+        ok(nur == {"_HX_NUR", "_HX_PRUEF", "_HX_ALARM"}, "nur eingetragen (Prüf-Code zählt nicht); benutzt, in einem Text genannt, zweimal gesetzt: nicht dabei – %s" % sorted(nur))
+        neu, ents = bauen.auslagern("100_a.py", kunst4["100_a.py"])
+        ok("_HX_NUR = _zd('100_a/HX_NUR', {})" in neu and "_HX_PRUEF = _zd('100_a/HX_PRUEF', {})" in neu, "ganz in der ZIP, Ersatz {}")
+        ok(all("'%s with a long English key'" % n in neu for n in ("_HX_LOOP", "_HX_TEXT", "_HX_ZWEI")), "die anderen behalten ihre englischen Schlüssel")
+        ok("'Deutsch _HX_ALARM " in neu, "ZD_HX_DE_BLEIBT gilt weiter: das Deutsch von Alarm / Push / Schutz bleibt in der Hauptdatei")
+        pos, back = 0, []
+        for _k, ph, seg in ents:
+            i = neu.find(ph, pos)
+            back.append(neu[pos:i]); back.append(seg); pos = i + len(ph)
+        ok("".join(back) + neu[pos:] == kunst4["100_a.py"], "zurück eingesetzt = Quelle Byte für Byte")
+    finally:
+        zurueck()
+        bauen.anleitung_namen(neu=True)
+        bauen.hx_nur_eingetragen(neu=True)
+    ganz = {}                                              # {English: (de, fr, it, rm)} of the real tables that are in the zip as a whole
+    for n in bauen.teile():
+        for st in ast.parse(bauen.lesen(n)).body:
+            if (isinstance(st, ast.Assign) and isinstance(st.targets[0], ast.Name) and st.targets[0].id in bauen.hx_nur_eingetragen()
+                    and st.targets[0].id not in bauen.ZD_HX_DE_BLEIBT and bauen._zd_hx_art(st.value) == 4):
+                for k, v in ast.literal_eval(st.value).items():
+                    ganz.setdefault(k, v)
+    ok(len(ganz) > 1000, "%d Texte stehen so ganz in der ZIP" % len(ganz))
+
     tmp = tempfile.mkdtemp(prefix="mw_gr_test_")
     try:
         geraet = os.path.join(tmp, "geraet")
@@ -271,6 +306,21 @@ print("PC " + json.dumps({"n": len(keys), "bad": bad[:5], "before": before, "res
         ok(r.get("anl") is True, "Ergänzung der Anleitung (KI-Hilfe am Auslöser) steht in HELP_PAGE")
         ok(r.get("helfer") is True, "Hilfsfunktion ui_gem_check: in der Hauptdatei nur der Platzhalter")
         alm_mit = r.get("alm") or []
+        kf = os.path.join(tmp, "texte.json")
+        with open(kf, "w", encoding="utf-8") as f:
+            json.dump(sorted(ganz), f)
+        # Texte: with the zip every text is there in 5 languages; without it tr() never fails and shows English (or a German text that stayed)
+        texte = r'''
+ks = json.load(open(sys.argv[2], encoding="utf-8"))
+tr, DE, TRX = ns["tr"], ns["DE"], ns["TRX"]
+print("TX " + json.dumps({"zd": ns["ZD"]["ok"], "da": [k for k in ks if not (k in DE and all(k in TRX[L] for L in ("fr", "it", "rm")))][:5],
+                          "leer": [k for k in ks for L in ("de", "fr", "it", "rm", "en") if not tr(k, L)][:5],
+                          "englisch": sum(1 for k in ks if tr(k, "de") == k), "n": len(ks)}, ensure_ascii=False))
+'''
+        rc, out = im_programm(prog, texte, os.path.join(tmp, "h1"), [kf])
+        r = zeile(out, "TX") or {}
+        ok(rc == 0 and r.get("zd") is True and r.get("da") == [] and r.get("leer") == [] and r.get("englisch", 9e9) < r.get("n", 0) / 5,
+           "mit ZIP: alle Texte dieser Tabellen in de / fr / it / rm da %s" % (r or out[-600:]))
 
         zbytes = open(zpfad, "rb").read()
         kaputt = bytearray(zbytes)
@@ -315,6 +365,10 @@ print("OZ " + json.dumps(res, ensure_ascii=False))
             ok(str(r.get("helfer")).startswith("Zusatzdaten fehlen"), "%s: Hilfsfunktion des Prüf-Codes meldet «Zusatzdaten fehlen», führt nichts aus (%s)" % (was, r.get("helfer")))
             ok(r.get("hxk") is True and r.get("de") == "Dieses Foto " and r.get("trx") == "" and r.get("anl") is False,
                "%s: _zd_hxk gibt Deutsch (fr / it = Englisch), DE hat den Text; keine kleine Übersetzung, keine Ergänzung der Anleitung aus der ZIP" % was)
+            rc, out = im_programm(prog, texte, os.path.join(tmp, "h2"), [kf])
+            t_ = zeile(out, "TX") or {}
+            ok(rc == 0 and t_.get("zd") is False and t_.get("leer") == [] and t_.get("englisch", 0) > t_.get("n", 9e9) / 2,
+               "%s: dieselben Texte erscheinen (Englisch, wo das Deutsch in der ZIP steht), nichts leer, kein Absturz %s" % (was, t_ or out[-600:]))
             if was == "ohne ZIP":
                 print("4. Almanach")
                 ok(len(alm_mit) >= 10 and alm_mit[0] == "notfall" and alm_mit[1] == "wetter", "mit ZIP: alle Kapitel, «Notfall» zuerst (%s)" % ", ".join(alm_mit))
