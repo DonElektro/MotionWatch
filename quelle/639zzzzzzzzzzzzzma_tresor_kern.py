@@ -186,7 +186,7 @@ def trs_wipe(b):
         for i in range(len(b)):
             b[i] = 0
     except TypeError:
-        pass
+        pass                                                 # quiet: not a changeable buffer (bytes)
 
 
 # ---- the drive -----------------------------------------------------------------------------------------------------------------------
@@ -251,7 +251,7 @@ def trs_head(d):
             if trs_head_ok(h):
                 return h
         except FileNotFoundError:
-            continue
+            continue                                         # quiet: the other copies of the file are tried
         except (OSError, ValueError):
             seen = True
     if seen:
@@ -311,7 +311,7 @@ def _trs_idx_load(d, vid, mk):
                 return x
             bad = True
         except FileNotFoundError:
-            continue
+            continue                                         # quiet: the other copies of the list are tried
         except (TrsErr, OSError, ValueError):
             bad = True
     raise TrsErr("The list of the vault is damaged - play back a backup.", 500)
@@ -426,7 +426,7 @@ def _trs_fails():
                 for k, v in json.load(f).items():
                     F[str(k)[:60]] = {"n": max(0, min(99, int(v["n"]))), "t": float(v["t"])}
         except FileNotFoundError:
-            pass
+            pass                                             # quiet: no wrong try yet
         except Exception as _qe:
             log_quiet("tresor.fails", _qe)
         TRS["fails"] = F
@@ -617,7 +617,7 @@ def trs_open(pw, code, who, name, note=None):
     try:
         _trs_tidy(s)
     except (TrsErr, OSError) as _qe:
-        log_quiet("tresor.tidy", _qe)
+        log_quiet("tresor.tidy_open", _qe)
     return tok, s
 
 
@@ -638,7 +638,7 @@ def trs_pw_change(s, old, new):
             trs_head_save(d, dict(trs_head(d), pw=w))
             os.remove(os.path.join(d, "tresor.json.alt"))    # the old password must not open anything any more
         except FileNotFoundError:
-            pass
+            pass                                             # quiet: there was no older copy
         except OSError:
             raise TrsErr("Could not be saved on the drive.", 500)
         for k in [k for k in TRS["ses"] if k != s["h"]]:
@@ -668,7 +668,7 @@ def trs_code_ok(s):
                 trs_head_save(d, dict(trs_head(d), nf=w))
                 os.remove(os.path.join(d, "tresor.json.alt"))
             except FileNotFoundError:
-                pass
+                pass                                         # quiet: there was no older copy
             except OSError:
                 raise TrsErr("Could not be saved on the drive.", 500)
         s.pop("code", None)
@@ -1179,7 +1179,7 @@ def tresor_selftest():
         try:
             list(trs_stream(io.BytesIO(bad), len(bad), mk, vid, b"F", fid))
         except TrsErr:
-            continue
+            continue                                         # quiet: (self-test) refused, as it should be
         raise AssertionError("a changed file was accepted")
     return "code, pieces, changed / cut files refused"
 

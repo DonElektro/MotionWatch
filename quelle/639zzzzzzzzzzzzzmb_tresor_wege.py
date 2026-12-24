@@ -152,7 +152,7 @@ def trs_snap_read(s, iid):
         if x["app"] == "MoveEye" and isinstance(x["settings"], dict) and isinstance(x["settings"].get("cfg"), dict):
             return x
     except (ValueError, KeyError, TypeError):
-        pass
+        pass                                                 # quiet: the clear text follows
     raise TrsErr("This entry is damaged or was changed.", 422)
 
 
@@ -194,7 +194,7 @@ def trs_snap_restore(s, iid):
     try:
         have = {a["ssid"] for a in _nm_saved()} if wifi_backend() == "nm" else set()
     except Exception as _qe:
-        log_quiet("tresor.wifi", _qe)
+        log_quiet("tresor.wifi_have", _qe)
     for w in (x.get("wifi") or []):
         try:
             if w["ssid"] not in have:                        # (a network that is there keeps its present password)
