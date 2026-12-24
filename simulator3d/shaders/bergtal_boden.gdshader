@@ -16,6 +16,7 @@ uniform vec3 grass_tint = vec3(1.0);  // season: spring fresh, summer, autumn br
 uniform float detail = 1.0;
 #include "res://shaders/gras_boden.gdshaderinc"
 #include "res://shaders/boden_relief.gdshaderinc"
+#include "res://shaders/fenster_ton.gdshaderinc"
 // K3 (31.10.2026): rooms in the hill (bunker, cave - bergtal_orte.gd): the ground is not drawn inside them. Only in a copy
 // of this shader with «#define CLIPS» (bergtal.gd clip_ground) on the few chunks with such a room (discard costs a little).
 // clip_a = (centre x, centre z, half x, half z), clip_b = (cos, sin of the turn, floor y, ceiling y), all in valley coordinates
@@ -288,6 +289,7 @@ void fragment() {
 		float lum = clamp(dot(c, vec3(0.3, 0.55, 0.15)) / max(dot(czone, vec3(0.3, 0.55, 0.15)), 0.01), 0.6, 1.5);
 		c = mix(c, under * lum * (0.85 + 0.3 * fine), nk * 0.7);
 	}
+	c = fenster_gruen(c, max(green, grassy_v), CAMERA_VISIBLE_LAYERS);      // (only the window of the player, bergtal_stil.gd)
 	// rock on steep ground («wie auf den Fotos», Stockhorn): mostly light grey limestone in oblique layers (darker grey
 	// bands between), a little rusty iron and dark serpentine (big noise); same cost as before
 	vec3 gneis = vec3(0.24, 0.235, 0.22);
