@@ -3,7 +3,7 @@ extends SceneTree
 ##   cd simulator3d && HOME=<test-home> <godot> --headless --path . -s "$PWD/../werkzeuge/kit_land_test.gd" -- --no-update --no-tour
 ## Mit und ohne Stil gleich: Bodenhöhe an 200 Punkten (Tal und main.ground_y), Decks, Gefahren, Aktionen, Kamera-Kugeln, Netze des
 ## Wärmebilds. Kletterstufen haben ihre helle Kante; nichts Neues ragt über die Oberkante eines Decks. Nach dem Abbauen ist alles alte
-## wieder da und nichts von uns liegt in main.ground_mats. Bei «einfach» und in Kapitel 3 kein neuer Stil.
+## wieder da und nichts von uns liegt in main.ground_mats. Bei «einfach» kein neuer Stil. Kapitel 1 und 3: tal_optik_test.gd.
 ## Ende: «Land-Test OK» oder «SCRIPT ERROR: Land-Test: …».
 
 const Optik = preload("res://scripts/schlucht_optik.gd")
@@ -159,7 +159,7 @@ func _lauf() -> void:
 	for n in [2, 4, 5]:
 		await _kapitel(n)
 	if await _start(3):
-		pruef(m.kit.land == null, "Kapitel 3: bleibt wie bisher")
+		pruef(m.kit.land == null or m.kit.land.get_script().resource_path.ends_with("k3_optik.gd"), "Kapitel 3: eigene Optik (tal_optik_test.gd)")
 	if errs.is_empty():
 		print("Land-Test OK")
 		quit(0)
