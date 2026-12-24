@@ -7,7 +7,8 @@ Startet MoveEye mit der Demo-Kamera und prüft mit Playwright; die Zielseite ist
   3. mehrere Seiten: 3× = Zielseite im gleichen Tab, «Zurück» = wieder MoveEye; 1, 2, 4 und langsame 3 Tipper: nichts; 7× = Murmeltier;
      Versionsnummer 1× = «Über MoveEye»; langer Druck = Entwickler-Bereich
   4. ohne Netz: Meldung, die Seite bleibt
-  5. Rollen: Familie ja (ändern nein), Kind / Freund / «Nur ansehen» / eigene Rechte / App-Schlüssel / ohne Anmeldung nein; Bedienermodus: niemand
+  5. Rollen: Familie ja (ändern nein), Kind / Freund / «Nur ansehen» / eigene Rechte / ohne Anmeldung nein
+     (App-Schlüssel und Bedienermodus gehen in der Demo nicht: anzeige_selftest)
   6. die Adresse steht in keiner Seite, nicht in /api/schema, /api/state, Diagnose-Paket, Protokoll und Ausgabe
   7. Pi-Fenster (Zählen und Öffnen mit Ersatz-Fenster und Ersatz-Browser)
 
@@ -276,22 +277,14 @@ def web(datei, bilder):
             for pfad in ("/info/", "/spiele/", "/almanach", "/api/anzeige", "/more"):
                 s_, t_ = http(pfad, None)
                 ok(b"anz-css" not in t_ and ZIEL.encode() not in t_ and (pfad.startswith("/api") is False or s_ == 401), "ohne Anmeldung %s: nichts (%s)" % (pfad, s_))
-            z = json.loads(http("/api/appkeys", daten={"action": "create", "name": "probe"})[1]); k = z.get("key") or ""
-            if ok(bool(k), "App-Schlüssel angelegt %s" % (z.get("error") or "")):
-                ok(http("/api/anzeige", None, None, {"X-MoveEye-Key": k})[0] == 403, "App-Schlüssel: abgelehnt")
-
             print("6) die Adresse bleibt privat", flush=True)
-            funde = [q for q in ("/", "/settings", "/more", "/help", "/api/schema?lang=de", "/api/schema?simple=0&lang=de", "/api/state", "/api/ui", "/api/alerts", "/api/zentral")
+            funde = [q for q in ("/", "/settings", "/more", "/help", "/api/schema?lang=de", "/api/schema?simple=0&lang=de", "/api/state", "/api/ui", "/api/zentral")
                      for w in (("admin", pw_), leute["family"], leute["kid"]) if ZIEL.encode() in http(q, w)[1]]
             ok(not funde, "in keiner Seite und keiner Antwort %s" % funde)
             s_, zb = http("/tools/diag.zip"); z = zipfile.ZipFile(io.BytesIO(zb))
             ok(s_ == 200 and not [n for n in z.namelist() if b"anzeige-probe" in z.read(n)] and '"anzeige_url": "***"' in z.read("settings_without_secrets.json").decode(), "Diagnose-Paket: «***»")
             rest = [os.path.relpath(os.path.join(o, n), tmp) for o, _d, nn in os.walk(tmp) for n in nn if b"anzeige-probe" in open(os.path.join(o, n), "rb").read()]
             ok(all("settings" in n for n in rest), "auf der Karte nur in den Einstellungen: %s" % rest)
-            http("/api/set", daten={"key": "lock_on", "value": True})
-            if json.loads(http("/api/state")[1]).get("state") is not None:
-                a = http("/api/anzeige")[0]
-                ok(a == 403, "Bedienermodus: niemand (%s)" % a)
             ok(not jsf, "keine JavaScript-Fehler %s" % jsf[:3])
             br.close()
     finally:

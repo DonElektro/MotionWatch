@@ -169,7 +169,7 @@ def _pf_anzeige(out, active, page):                         # PAGE_FILTERS
         return out
     try:
         ok = anzeige_may()
-    except Exception:
+    except Exception:                                       # quiet: in doubt nothing on the page
         ok = False
     i = out.rfind("</body>")
     if not ok or i < 0:
@@ -227,7 +227,7 @@ if GUI_OK:                                                  # the Pi window: the
         try:
             for w_ in tl.winfo_children() if tl is not None else ():
                 w_.bind("<Button-1>", self._anzeige_tap, add="+")
-        except Exception:
+        except Exception:                                   # quiet: the header stays without the 3 taps
             pass
 
     def _anzeige_tap(self, _e=None):
@@ -236,7 +236,7 @@ if GUI_OK:                                                  # the Pi window: the
         if job:
             try:
                 self.root.after_cancel(job)
-            except Exception:
+            except Exception:                               # quiet: the job has already run
                 pass
         tp = getattr(self, "_anz_taps", [])
         self._anz_taps = tp = (tp if tp and now - tp[-1] <= ANZEIGE_WAIT_MS else []) + [now]
@@ -262,7 +262,7 @@ if GUI_OK:                                                  # the Pi window: the
             try:
                 socket.create_connection((p.hostname, p.port or (443 if p.scheme.lower() == "https" else 80)), 5).close()
                 res.append(bool(webbrowser.open(u)))
-            except Exception:                               # never the address in a message or a log
+            except Exception:                               # quiet: a message follows, never with the address
                 res.append(False)
 
         def look():
@@ -296,6 +296,26 @@ def anzeige_selftest():
         assert appkey_denied("/api/anzeige", "GET", None) and appkey_denied("/api/text", "POST", {"key": "anzeige_url"}), "639sb: app key"
         assert "TAP = %d, WAIT = %d;" % (ANZEIGE_TAP_MS, ANZEIGE_WAIT_MS) in ANZEIGE_JS and "/*ANZTX*/{}" in ANZEIGE_JS, "639sb: times"
         assert "anz-css" not in render_page("<html><head></head><body><header><h1>MoveEye</h1></header></body></html>", "live"), "639sb: page without a login"
+        try:
+            from flask import Flask, g as _g
+        except ImportError:
+            Flask = None
+        if Flask is not None:
+            pg, lk = "<html><head></head><body><header><h1>MoveEye</h1></header></body></html>", CFG.get("lock_on")
+            try:
+                with Flask("anzeige").test_request_context("/more"):
+                    CFG["lock_on"] = False
+                    assert not anzeige_may(), "639sb: a page without a role (guests)"
+                    for r_, want in (("admin", True), ("family", True), ("kid", False), ("friend", False), ("view", False), ("custom", False)):
+                        _g.role = r_
+                        h = _pf_anzeige(_pf_anzeige(pg, "more", ""), "more", "")
+                        assert anzeige_may() is want and h.count('id="anz-css"') == int(want) and ex not in h, "639sb: role " + r_
+                    _g.role, CFG["lock_on"] = "admin", True
+                    assert not anzeige_may(), "639sb: operator mode"
+                    CFG["lock_on"], _g.appkey = False, "x"
+                    assert not anzeige_may(), "639sb: app key"
+            finally:
+                CFG["lock_on"] = lk
         assert 'id = "anz-hint"' in WEB_PAGE, "639sb: textField (530) changed - the hint is missing"
         assert HELP_PAGE.count('id="anzeige-help"') == 2 and all('id="anzeige-help"' in HELP_X[x] for x in ("fr", "it", "rm") if HELP_X.get(x)), "639sb: manual"
     finally:
