@@ -4,7 +4,7 @@ extends Node
 ## (entdecken.gd). Freies Herumlaufen bleibt wie bisher: nichts sperrt, nichts drängt, die Tour lässt sich jederzeit beenden.
 ##   * WEGE: Punkte in Tal-Metern, auf der Landschaft gerechnet (werkzeuge/erkunden_touren_wege.gd) und in
 ##     werkzeuge/erkunden_touren_test.gd von der echten Figur abgelaufen. Ändert sich das Gelände: beides nochmals laufen lassen.
-##   * Der Pfeil zeigt nicht Luftlinie zum Fund, sondern auf den Weg rund 20 m voraus; neben dem Weg: zurück zum Weg.
+##   * Der Pfeil zeigt nicht Luftlinie zum Fund, sondern auf den Weg bis 20 m voraus (vor Kurven weniger); neben dem Weg: zurück zum Weg.
 ##   * Ein Fund zählt, sobald man dort ist (auch wenn er schon früher im Buch stand); neu entdeckt kommt er ins Buch.
 ##   * Geschaffte Touren bekommen einen Haken, gespeichert pro Spielstand (neben entdecken.json).
 ## Nur im ganzen Bergtal, nicht in der Geschichte (dort bleibt man bei der Gruppe). Sparsam: 4 Abfragen pro Sekunde, keine
@@ -250,8 +250,27 @@ func _ort_tick() -> void:
 	_s = float(n[0])
 	_neben = float(n[1])
 	_rest = bis - _s + _neben
-	var z := punkt(aktiv, minf(bis, _s + (VORAUS if _neben < 12.0 else 0.0)))
+	var z := punkt(aktiv, _voraus(q, _s, bis) if _neben < 12.0 else _s)
 	_pfeil = b.WG(z.x, z.y)
+
+
+func _voraus(q: Vector2, s: float, bis: float) -> float:
+	"""how far along the way the arrow points: at most VORAUS, less at a bend (the straight line there would cut the corner,
+	through a tree or a wall beside the way)"""
+	for d in [VORAUS, 14.0, 9.0, 6.0]:
+		var e := minf(bis, s + float(d))
+		var z := punkt(aktiv, e)
+		var gut := true
+		var x := s + 2.0
+		while x < e:
+			var w := punkt(aktiv, x)
+			if Geometry2D.get_closest_point_to_segment(w, q, z).distance_to(w) > 1.2:
+				gut = false
+				break
+			x += 2.0
+		if gut:
+			return e
+	return minf(bis, s + 4.0)
 
 
 func _erreicht(k: int) -> void:

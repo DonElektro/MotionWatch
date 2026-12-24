@@ -105,6 +105,9 @@ func _laufen(p, id: String) -> void:
 			grund = "zu lange"
 		if grund != "":
 			var v: Vector3 = b.V(p.figur.pos())
+			for o in main._ob_near(Vector2(p.figur.pos().x, p.figur.pos().z)):
+				if float(main._ob_closest(o, Vector2(p.figur.pos().x, p.figur.pos().z))[1]) < 1.0:
+					print("    Hindernis daneben: ", o)
 			grund += " bei (%.1f, %.1f), %s" % [v.x, v.z, t.zeile()]
 			break
 	p.test_walk(Vector2.ZERO, 0.0, false)
@@ -239,7 +242,8 @@ func _run() -> void:
 	main.ex_schnell = true
 	p.set_tempo(8.0)
 	for id in Touren.WEGE:
-		await _laufen(p, id)
+		if OS.get_environment("TOUREN") == "" or id in OS.get_environment("TOUREN").split(","):   # (by hand: only these)
+			await _laufen(p, id)
 	main.ex_schnell = false
 	# ---- winter and the saving level: other trees, stones and snow ----
 	main.bt_season = "winter"
