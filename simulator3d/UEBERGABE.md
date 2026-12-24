@@ -1,8 +1,26 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 23.12.2026 · Version **3.131.0** · MoveEye **5.28.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 24.12.2026 · Version **3.132.0** · MoveEye **5.28.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
+
+## NEU 3.132.0 (real-sim-3132, 24.12.2026): alle Stimmen, Vierbeiner Pro, Aufstell-Planer, Dämmerung im Prüfstand, Trailer
+
+- **Freigabe:** Besitzer 23.12.2026, 21:01 (Planer, Prüfstand, Trailer) und 21:18 (Vierbeiner Pro).
+- **Planer, Dämmerung, Trailer:** Rückgabe `docs/sim_3132/RUECKGABE.md`. `DAEMMERUNG_AB` in `testrun.gd` nennt 3.132.0 und muss zur Nummer des Releases passen.
+- **Stimmen:** Freigabe 21:01 und 22:21, `wip-stimmen-alle` (643972da), Einzelheiten `docs/stimmen/LIESMICH.md`. Bis 3.131.0 fehlten bei Kapitel 6 und 7 die `.ogg.import`, die Sätze waren in den Paketen stumm: **vor dem Signieren im Pi- und Web-Paket nachsehen, dass sie drin sind.** Neuer oder geänderter Satz in den Kapiteln = neue Aufnahme, sonst ist `kit_stimmen_test.gd` rot.
+- **Grossvater-Karte:** ohne «Neu beginnen» (Besitzer 24.12.2026, 00:30), `neu()` bleibt für MoveEye und `/control`. Ist der neue Modus ausgeschaltet, bleibt der Knopf, weil «Ganzes Spiel» dort fehlt.
+- **Offen:** Rumantsch der neuen Texte zum Korrekturlesen; ein ganzer Prüfstand-Lauf mit MoveEye; der Trailer am Bild.
+
+### Roboter-Labor «Vierbeiner Pro», Schritt 1 (`wip-vierbeiner-pro`, c5c68d67)
+
+- **Freigabe:** Besitzer 23.12.2026, 21:18. Eigenes Modell `kp` in der Liste «Modell» und in der Höhle; der Vierbeiner `k4` ist unverändert (Test zahlengleich).
+- **Dateien:** `roboter_pro_modell.gd` (Masse in Metern, 27 Antriebe, Motorwerte, echte Momente `_momente()`), `roboter_pro_bewegung.gd` (Bein-Rechnung, Füsse, Gangarten, Umfallen, Umdrehen, Knie), `roboter_pro_arm.gd`, `roboter_pro_seiten.gd` (Aufbau, Bedienfeld, Tasten). `roboter_labor.gd` und `roboter_steuerung.gd` rufen nur an (`pro()`, `_pro()`).
+- **Stand-Regel:** Standbeine werden für die GEWÜNSCHTE Lage des Körpers gerechnet, das schwingende Bein für die wirkliche. Mit der wirklichen Lage für alle bleibt jede Neigung stehen und er kippt.
+- **Wiegen** (`_wiegen_bei`): der Körper pendelt so, dass die Last samt Schwung über den stehenden Füssen bleibt.
+- **Momente:** Godot meldet die Kontaktkräfte eines ruhig stehenden Fusses als 0 und beim Aufsetzen viel zu gross. `_momente()` rechnet darum mit der Impuls-Änderung aller Teile. Die anderen Laufroboter zeigen weiter die alte Schätzung.
+- **Test:** `werkzeuge/roboter_pro_test.gd` (`-- --nur Gang,Arm`, `--spur` = Verlauf).
+- **Noch nicht gebaut (Schritt 2):** Klettern, Knie automatisch wählen, frei erkunden im Tal; Knöpfe für Arm und Umdrehen in der Höhle.
 
 ## NEU 3.131.0 (real-sim-3131, 23.12.2026): Pausenmenüs, Fenster schliessen, Spiel-Assistent am Handy
 

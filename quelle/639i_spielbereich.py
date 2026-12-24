@@ -5,7 +5,7 @@
 #@ Überschreibt: –
 #@ Startet: –
 #@ Tests: play_selftest
-#@ Entscheide: Geschichten-Menü wie im Simulator (Besitzer 31.10.2026); Kapitel «Geschichten» in der Anleitung (02.11.2026); «Die Karte des Grossvaters» ohne «Neu beginnen», wie im Simulator (24.12.2026)
+#@ Entscheide: Geschichten-Menü wie im Simulator (Besitzer 31.10.2026); Kapitel «Geschichten» in der Anleitung (02.11.2026); «Die Karte des Grossvaters» ohne «Neu beginnen», wie im Simulator; ganz durchgespielt beginnt «Starten» neu bei Kapitel 1 (24.12.2026)
 # ----------------------------------------------------------------------------
 # Same structure as the start screen «Spielen» of the simulator (simulator3d/scripts/spielbereich.gd): Blinki on top
 # (greets, a tip, happy about a new level / a finished adventure), the level with its bar, the adventures (Camping-Platz →
@@ -226,7 +226,7 @@ function plPaint(j) {
       const bt = el("div", "pl-sbt"), add = (txt, what, sec) => { const k = el("button", "u-btn" + (sec ? " u-2" : ""), txt); k.type = "button";
         k.disabled = !!j.offline; k.onclick = () => plDo("story", x.id, k, what); bt.appendChild(k); };
       if (x.locked) add(t("Unlock"), "unlock", false);
-      else { add(x.started && !x.done ? t("Continue playing") : t("Start story"), "weiter", false); if (x.started && x.id !== "grossvater") add(t("Start over"), "neu", true); }   // grossvater: chapter 1 is in «Open in the simulator»
+      else { add(x.started && !x.done ? t("Continue playing") : t("Start story"), x.id === "grossvater" && x.done ? "neu" : "weiter", false); if (x.started && x.id !== "grossvater") add(t("Start over"), "neu", true); }   // grossvater: chapter 1 is in «Open in the simulator»; played through: «Start» = chapter 1 again
       b.appendChild(bt); }
     c.append(pic, b); sg.appendChild(c);
   });
@@ -516,7 +516,8 @@ def _tk_play_paint(self, d):
                 self._fbtn(br_, tr("Unlock"), lambda i=sid_: self._play_act("story", i, "unlock")).pack(side="left")
             else:
                 self._fbtn(br_, tr("Continue playing") if x.get("started") and not x.get("done") else tr("Start story"),
-                           lambda i=sid_: self._play_act("story", i, "weiter"), primary=True).pack(side="left")
+                           lambda i=sid_, w="neu" if sid_ == "grossvater" and x.get("done") else "weiter": self._play_act("story", i, w),   # played through: chapter 1 again
+                           primary=True).pack(side="left")
                 if x.get("started") and sid_ != "grossvater":   # as on the web page: his chapters are in «Open in the simulator»
                     self._fbtn(br_, tr("Start over"), lambda i=sid_: self._play_act("story", i, "neu")).pack(side="left", padx=(6, 0))
     ttk.Label(inner, text=tr("Stories are played in the simulator – here you see the progress."), style="Mut.TLabel").pack(anchor="w")
@@ -593,6 +594,7 @@ def play_selftest():
         assert 'href="/play"' in html and "/api/play" in html and "Geschichten" in html and "Entdecken" in html and "MWBlinki" in html
         assert 'plDo("story"' in html and "/sim" in html and tr("Start over", "rm") == "Cumenzar da nov"   # 3.51.x: stories from the phone
         assert 'x.started && x.id !== "grossvater") add(t("Start over")' in html and "plDo('open')" in html   # 24.12.2026: no «Neu beginnen» there
+        assert 'x.id === "grossvater" && x.done ? "neu" : "weiter", false)' in html   # played through: «Start» = chapter 1, not the old flow
         assert 'id="pl-bd"' not in html and "/sim/story_pic/" in html             # Geschichten-Menü: badges in the discovery book
         st = {"stories": [{"id": "horror"}, {"id": "maggie"}], "resume": {"id": "horror"}}
         assert [x["id"] for x in play_for(st, False)["stories"]] == ["maggie"] and not play_for(st, False)["resume"]
@@ -612,7 +614,7 @@ SELFTEST_EXTRA.append(("Play area: tab «Spielen» (web, window, simulator spiel
 _HELP_STORY = {
     "de": ('<section id="stories" data-icon="📖"><h2>Geschichten im 3D-Simulator</h2><ul>'
            '<li><b>Vom Handy starten:</b> Mehr → Spielen → bei der Geschichte «Starten», «Weiterspielen» oder «Neu beginnen». '
-           '«Die Karte des Grossvaters» von vorne: «Im Simulator öffnen», dort das Kapitel wählen. '
+           '«Die Karte des Grossvaters» von vorne: «Im Simulator öffnen», dort das Kapitel wählen; ganz durchgespielt beginnt «Starten» wieder bei Kapitel 1. '
            'Die Auswahl (Spielstand, Figur …) erscheint im Simulator-Fenster (Reiter Sim) – dort mit dem Finger antippen.</li>'
            '<li><b>Gehen:</b> im Simulator-Fenster (Vollbild oder 🕹) mit dem Stick links (gehen) und rechts (umschauen); am PC W A S D und die Maus.</li>'
            '<li><b>× Beenden:</b> jede Karte einer Geschichte hat oben rechts «× Beenden» (speichert und beendet). '
@@ -622,7 +624,7 @@ _HELP_STORY = {
            '</ul></section>\n'),
     "en": ('<section id="stories" data-icon="📖"><h2>Stories in the 3D simulator</h2><ul>'
            '<li><b>Start from the phone:</b> More → Play area → at the story «Start», «Continue playing» or «Start over». '
-           '«Grandfather’s map» from the beginning: «Open in the simulator», choose the chapter there. '
+           '«Grandfather’s map» from the beginning: «Open in the simulator», choose the chapter there; once played through, «Start» begins again at chapter 1. '
            'The choice (game state, figure …) appears in the simulator window (tab Sim) – tap it there with the finger.</li>'
            '<li><b>Walking:</b> in the simulator window (full screen or 🕹) the left stick walks, the right one looks around; at the PC W A S D and the mouse.</li>'
            '<li><b>× Quit:</b> every card of a story has «× Quit» at the top right (saves and ends). '
@@ -632,7 +634,7 @@ _HELP_STORY = {
            '</ul></section>\n'),
     "fr": ('<section id="stories" data-icon="📖"><h2>Histoires dans le simulateur 3D</h2><ul>'
            '<li><b>Lancer depuis le portable :</b> Plus → Jouer → pour l’histoire « Démarrer », « Continuer » ou « Recommencer ». '
-           '« La carte du grand-père » depuis le début : « Ouvrir dans le simulateur », y choisir le chapitre. '
+           '« La carte du grand-père » depuis le début : « Ouvrir dans le simulateur », y choisir le chapitre ; une fois terminée, « Démarrer » reprend au chapitre 1. '
            'Le choix (partie, personnage …) apparaît dans la fenêtre du simulateur (onglet Sim) – le toucher du doigt.</li>'
            '<li><b>Marcher :</b> dans la fenêtre du simulateur (plein écran ou 🕹) le stick gauche fait marcher, le droit regarde autour ; au PC W A S D et la souris.</li>'
            '<li><b>× Quitter :</b> chaque carte d’une histoire a « × Quitter » en haut à droite (sauvegarde et termine). '
@@ -642,7 +644,7 @@ _HELP_STORY = {
            '</ul></section>\n'),
     "it": ('<section id="stories" data-icon="📖"><h2>Storie nel simulatore 3D</h2><ul>'
            '<li><b>Avviare dal telefono:</b> Altro → Giocare → per la storia «Avvia», «Continua» o «Ricomincia». '
-           '«La mappa del nonno» dall’inizio: «Apri nel simulatore», scegliere lì il capitolo. '
+           '«La mappa del nonno» dall’inizio: «Apri nel simulatore», scegliere lì il capitolo; una volta finita, «Avvia» ricomincia dal capitolo 1. '
            'La scelta (partita, personaggio …) appare nella finestra del simulatore (scheda Sim) – toccarla lì con il dito.</li>'
            '<li><b>Camminare:</b> nella finestra del simulatore (schermo intero o 🕹) lo stick sinistro cammina, quello destro guarda intorno; al PC W A S D e il mouse.</li>'
            '<li><b>× Esci:</b> ogni carta di una storia ha «× Esci» in alto a destra (salva e termina). '
@@ -652,7 +654,7 @@ _HELP_STORY = {
            '</ul></section>\n'),
     "rm": ('<section id="stories" data-icon="📖"><h2>Istorgias en il simulatur 3D</h2><ul>'
            '<li><b>Cumenzar cun il telefonin:</b> Dapli → Giugar → tar l’istorgia «Cumenzar», «Cuntinuar a giugar» u «Cumenzar da nov». '
-           '«La charta dal tat» dal cumenzament: «Avrir en il simulatur», tscherner là il chapitel. '
+           '«La charta dal tat» dal cumenzament: «Avrir en il simulatur», tscherner là il chapitel; suenter la fin cumenza «Cumenzar» puspè tar il chapitel 1. '
            'La tscherna (stadi dal gieu, figura …) cumpara en la fanestra dal simulatur (tab Sim) – là la tutgar cun il det.</li>'
            '<li><b>Ir:</b> en la fanestra dal simulatur (maletg entir u 🕹) il stick sanester va, il dretg guarda enturn; al PC W A S D e la mieur.</li>'
            '<li><b>× Terminar:</b> mintga carta d’ina istorgia ha «× Terminar» sisum a dretga (memorisescha e termina). '

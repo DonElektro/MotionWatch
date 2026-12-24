@@ -647,7 +647,7 @@ def teil_b(datei, web, bilder, tour=""):
                 for _i in range(120):
                     if req("/api/touren")[1].get("hoehe", {}).get("on"):
                         break
-                    time.sleep(0.5)
+                    pg.wait_for_timeout(500)   # not time.sleep: ctx.route() lets the requests of the page through only while Playwright runs
                 ok(req("/api/touren")[1]["hoehe"]["on"], "Höhenpaket über die Seite geladen")
                 pg.wait_for_selector("#kt-hdel", timeout=15000)
                 pg.tap(".kt-li"); pg.wait_for_selector("#kt-detail:not([hidden]) svg.kt-prof", timeout=15000)

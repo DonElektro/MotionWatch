@@ -437,7 +437,7 @@ Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klasse
 
 Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `hx_register`, `is_armed`, `log_event`, `log_quiet`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 2100 Zeilen
+### `000_kopf_aenderungen.py` · 2101 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 - Einstieg (Kopf): Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 - Entscheide (Kopf): Name MoveEye ab 2.96.0, interne Namen bleiben (CLAUDE.md); jede Änderung = neue Version (drei Spuren, 03.11.2026)
@@ -2598,10 +2598,10 @@ Angleichen MoveEye ↔ Simulator (Besitzer 30.10.2026): Entwickler-Schalter gete
 - Einstieg (Kopf): _HX_DISC (über hx_register (560): Deutsch + TRX fr / it / rm) – Kachel «Entdeckungen» (139)
 - Themen (CI): erkennung, programm, web
 
-### `639i_spielbereich.py` · 680 Zeilen
+### `639i_spielbereich.py` · 682 Zeilen
 Reiter «Spielen» (Paket «Spielbereich», Besitzer 31.10.2026; Geschichten-Menü) – Kopfzeile (Stufe, Spielstand), «Weiterspielen»-Hinweis, Regal «Geschichten» (Karten nur zum Anschauen), «Entdecken» (Orte der Reihe nach), Blinki; Web /play und Fenster-Reiter, Daten vom 3D-Simulator (spielbereich.gd).
 - Einstieg (Kopf): play_page() (/play), play_state(), play_do() (/api/play), _639i_routes() (in ROUTE_HOOKS), _tk_play_tab() (Fenster); Programmtext in der ZIP (PLAY_PY, zd_exec)
-- Entscheide (Kopf): Geschichten-Menü wie im Simulator (Besitzer 31.10.2026); Kapitel «Geschichten» in der Anleitung (02.11.2026); «Die Karte des Grossvaters» ohne «Neu beginnen», wie im Simulator (24.12.2026)
+- Entscheide (Kopf): Geschichten-Menü wie im Simulator (Besitzer 31.10.2026); Kapitel «Geschichten» in der Anleitung (02.11.2026); «Die Karte des Grossvaters» ohne «Neu beginnen», wie im Simulator; ganz durchgespielt beginnt «Starten» neu bei Kapitel 1 (24.12.2026)
 - Funktionen: `_play_file`, `play_state`, `play_for`, `play_story_pic`, `play_do`, `play_page`, `_639i_routes`, `_tk_play_tab`, `_tk_play_poll`, `_tk_play_act`, `_tk_play_paint`, `play_selftest`, `_help_story`
 - Routen: `/play`, `/api/play (POST)`, `/sim/story_pic/<sid>.jpg`
 - wird überschrieben von: `play_page` → 639zzo
@@ -2655,7 +2655,7 @@ Bedienleiste und einklappbarer Kopf (ein gemeinsamer Baustein für jede Web-Seit
 - Themen (CI): programm, web
 - Tests: `werkzeuge/joystick_klappen_test.py`, `werkzeuge/lange_seiten_klappen_test.py`, `werkzeuge/led_punkte_test.py`, `werkzeuge/leiste_test.py`, `werkzeuge/seiten_tempo_test.py`, `werkzeuge/wasdas_zoom_test.py` · Selbsttest `_mwb_selftest`
 
-### `639p_ui_gemeinsam.py` · 2922 Zeilen
+### `639p_ui_gemeinsam.py` · 2929 Zeilen
 gemeinsame Menü-Datei MoveEye ↔ MoveEye Sim (simulator3d/ui_gemeinsam.json, P1 «totale Integration», Besitzer 31.10.2026): Gruppen-IDs, Namen, Symbole, Reihenfolge, Texte der Leiste, geteilte Einstellungen; Selbsttest prüft beide Seiten dagegen.
 - Einstieg (Kopf): UI_GEMEINSAM (simulator3d/ui_gemeinsam.json, von bauen.py eingebettet – nicht von Hand ändern), ui_gem_tr(), ui_gem_gid(), ui_gem_groups(), sim_features(), ui_gem_check()
 - Entscheide (Kopf): eine Einfach/Experte-Wahl, eine Sprache, Auf-/Zuklappen nicht teilen, «Sensoren» → «Zusatzgeräte» (Besitzer 31.10.2026); Unterabschnitte und Gruppen der Einstellungen (06.12.2026); Theme bleibt pro Gerät (01.11.2026)
@@ -4376,10 +4376,10 @@ Schlafen und Wecken mit der Uhr des Pi 5 (RTC-Weckalarm, Besitzer 21.11.2026) �
 - Themen (CI): hardware, programm
 - Tests: `werkzeuge/gaeste_licht_test.py`, `werkzeuge/gaeste_spot_test.gd` · Selbsttest `gl_selftest`
 
-### `639zzzzzt_bergtal_karte.py` · 1136 Zeilen
+### `639zzzzzt_bergtal_karte.py` · 1138 Zeilen
 «⛰ Bergtal» auf der Offline-Karte (/karte, Schalter «Schweiz / Bergtal») – die Karte des Tals im Simulator wie die Landeskarte (Relief, Höhenlinien, 3D, alle Orte mit Symbolen, Wanderwege gelb / rot / blau, Bäche, Seen), geheime Orte erst nach dem Finden im Simulator, live MoveEye, Figur, Mover und Erkanntes, Touren mit Bergtal-Höhen, «Tour im Sim nachlaufen», Vorschläge; Paket als Release-Asset…
 - Einstieg (Kopf): _639zzzzzt_routes() (ROUTE_HOOKS: /karte/berg/<key>/<path:fp>, /api/karte/berg (POST), /api/karte/berg/hoehe …), bk_key(), bk_installed(), bk_in()
-- Entscheide (Kopf): Schalter «Schweiz | Bergtal» auf /karte, Paket ohne Schweizer Karte (Besitzer 21.11.2026); Live-Daten nur neu zeichnen, wenn sie sich geändert haben (Besitzer 16.12.2026 11:12, MoveEye 5.0.1)
+- Entscheide (Kopf): Schalter «Schweiz | Bergtal» auf /karte, Paket ohne Schweizer Karte (Besitzer 21.11.2026); Live-Daten nur neu zeichnen, wenn sie sich geändert haben (Besitzer 16.12.2026 11:12, MoveEye 5.0.1); Vorschläge auch, wenn die Karte später bereit ist als die Liste (Besitzer 24.12.2026, MoveEye 5.29.0)
 - Funktionen: `bk_dir`, `bk_dl_dir`, `bk_pinned`, `bk_key`, `bk_reset`, `bk_installed`, `_bk_json`, `bk_meta`, `bk_heights`, `bk_xz`, `bk_ll`, `bk_in`, `bk_H`, `bk_height`, `bk_line`, `kh_line`, `kt_row`, `simvals_take`, `_bk_sim`, `bk_found`, `bk_geheim`, `bk_secret_total`, `_bk_pt`, `_bk_f`, `bk_live`, `bk_space_ok`, `bk_download`, `bk_delete`, `bk_orte`, `bk_vorschlaege`, `bk_state`, `bk_tour_sim`, `_639zzzzzt_routes`, `bk_tx`, `kq_page`, `_help_bk`, `bergkarte_selftest`
 - Routen: `/karte/berg/<key>/<path:fp>`, `/api/karte/berg (POST)`, `/api/karte/berg/hoehe`, `/api/karte/berg/vorschlaege`
 - überschreibt: `kh_line` (639zzx); `kq_page` (639zzzzo); `kt_row` (639zzx); `simvals_take` (639zb)
@@ -5263,6 +5263,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `claude_zeigen_test.py` – Test «Chatten mit Claude»: Bilder / Videos im Chat zeigen und Fragebogen-Karten (Teil 639zzzzk_claude_zzzzz_zeigen) – Ersatz-Cloud,
 - `controller_pi_test.py` – Test «🎮 Game-Controller direkt am Pi» (MoveEye Teil 639zzzzzzzzx) – an der gebauten Datei, in einem eigenen Temp-Datenordner.
 - `cpu_titel_test.gd` – CPU-Anzeige (Besitzer 22.12.2026): Text der Titelzeile, im Vollbild beim Logo, kein Reiter «CPU» mehr.
+- `daemmerung_test.gd` – Test «Prüfstand: Dämmerung nach der Sonne» (Sim 3.132.0, Besitzer 23.12.2026), ohne Bild, echter Simulator:
 - `dateimanager_test.py` – Test Dateimanager im Digitalen Rucksack (Teil 639zzzzzzzt) – ohne Kamera, ohne echten USB-Stick:
 - `demo_start_test.py` – Test für demo_start.py («MoveEye beim Host», Teil 639zzzzw) – ohne Netz, ohne Browser, mit einem Wegwerf-Schlüssel.
 - `deutsch_luecken_test.py` – Test «deutsche Lücken» (Teil 639zzl): keine englischen Texte im deutschen Web, wo es den deutschen Text gibt.
@@ -5397,6 +5398,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `kit_spielpruefung_k6_test.gd` – Funde der Spielprüfung vom 22.12.2026, Kapitel 6 «Das versteckte Tal» – der leuchtende Punkt führt den Weg entlang:
 - `kit_spielpruefung_test.gd` – Funde der Spielprüfung vom 22.12.2026 («Die Karte des Grossvaters», Kapitel 1, 2, 3 und 5) – je Fund eine Prüfung, die vorher
 - `kit_stand_test.gd` – Fortschritt der 7 Kapitel von «Die Karte des Grossvaters» (kit_stand.gd, Spielprüfung 22.12.2026, Fund P1):
+- `kit_stimmen_test.gd` – Test «Alle sprechen» (Besitzer 23.12.2026): die Stimmen der «Karte des Grossvaters», ohne Bild, mit der echten Welt (main.tscn):
 - `kit_weg_test.gd` – Erreichbarkeit des ganzen Parcours (Grossvater-Neubau, Besitzer 21.11.2026: in Szene 6 kam er nicht zum Brückenkopf - ein
 - `klang_alt_export.gd` – Die alten, im Code erzeugten Trailer-Klänge (trailer_ton.gd synth) als WAV-Dateien – für werkzeuge/klang_bauen.py
 - `klang_bauen.py` – Trailer-Klänge bauen (Besitzer 01.11.2026: «Musik und Geräusche im Trailer klingen furchtbar»).
@@ -5468,6 +5470,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `pi_systemupdate_test.py` – Test «🔄 Pi-System aktualisieren» (Teil 639zzzzzzzzzzu): Betriebssystem-Pakete des Pi (apt) prüfen und installieren.
 - `piper_stimmen.py` – Piper-Stimmen (MoveEye Teil 639zzb): die festen Werte (Revision, Grösse, Prüfsumme) in PIPER_VOICES prüfen und ergänzen.
 - `piper_test.py` – Tests der Piper-Stimme (MoveEye Teil 639zzb) ohne Internet und ohne echte Stimme.
+- `planer_test.gd` – Test «Aufstell-Planer: Weitwinkel» (Besitzer 23.12.2026), ohne Bild, echter Simulator:
 - `platte_packen.py` – Druckplatte zusammenstellen (real-spezialteile, Besitzer 13.12.2026): Teile (STL, schon in Druck-Lage) auf das Bett des Bambu X2D
 - `privatplatz_test.gd` – Test «Privatsphäre am Platz» und die neuen Einbruch-Abläufe (Wünsche Nr. 2 und 3, 07.11.2026), ohne Bild:
 - `probebau.py` – Probe-Bau für Helfer (Pi-Aufträge): setzt quelle/ wie werkzeuge/bauen.py zusammen, schreibt aber NUR in einen eigenen Ordner
@@ -5505,6 +5508,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `roboter_ki_lernen_test.gd` – Test «Gang-KI lernen» (roboter_ki_lernen.gd, Stufe 3). Ohne Bild. Geprüft:
 - `roboter_klassisch_test.gd` – Test «Roboter-Labor, klassische Laufroboter» (Besitzer 28.11.2026 14:40): Vierbeiner und Sechsbeiner. Ohne Bild.
 - `roboter_menue_test.gd` – Test «Roboter-Labor, Menü» (Besitzer, Fragebogen 28.11.2026 14:49: 5 Reiter statt 9, Gruppen, Suche – nichts entfernt,
+- `roboter_pro_test.gd` – CI: --fixed-fps 120
 - `roboter_ring_oeffnen_test.gd` – Test «Roboter-Labor: Ring öffnen» (Besitzer 28.11.2026: «Gerade» brachte den Roboter nicht aus dem Ring, er kämpfte gegen
 - `roboter_steuerung_test.gd` – Test «Roboter-Labor: Steuerung und Körper verschieben» (roboter_steuerung.gd, Besitzer 28.11.2026). Ohne Bild. Geprüft:
 - `roboter_test.gd` – Test «Roboter-Labor» (roboter_labor.gd, roboter_modell.gd, roboter_bewegung.gd): der Segment-Roboter des Besitzers in
@@ -5969,6 +5973,10 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `roboter_klassisch_modell.gd` – Roboter-Labor, klassische Laufroboter (Besitzer 28.11.2026, Fragebogen 14:40): «Vierbeiner» (ein Körper, 4 Beine, wie
 - `roboter_labor.gd` – «Roboter-Labor» (Besitzer 22.11.2026, Fragebogen 15:36–15:40): eine eigene kleine 3D-Welt für den Segment-Roboter des
 - `roboter_modell.gd` – Roboter-Labor (Besitzer 22.11.2026, Fragebogen 15:36–15:40): der Segment-Roboter des Besitzers als Physik-Modell.
+- `roboter_pro_arm.gd` – Roboter-Labor «Vierbeiner Pro»: der Kamera-Arm (Besitzer 23.12.2026). 3 Antriebe (ay schwenken, ah heben, ak knicken); die Kamera
+- `roboter_pro_bewegung.gd` – Roboter-Labor «Vierbeiner Pro»: Bein-Rechnung, Füsse, Gangarten, Rückenlage (roboter_pro_modell.gd, Besitzer 23.12.2026).
+- `roboter_pro_modell.gd` – Roboter-Labor «Vierbeiner Pro» (Besitzer 23.12.2026, 21:18): ein eigener, grösserer Laufroboter; der «Vierbeiner» (k4) bleibt.
+- `roboter_pro_seiten.gd` – Roboter-Labor «Vierbeiner Pro»: was im Labor nur für ihn gilt - Aufbau (bauen), Bedienfeld-Gruppen, Tasten und Controller
 - `roboter_start.gd` – Roboter-Labor direkt öffnen (Kachel «🤖 Roboter-Labor» der Homepage, Besitzer 22.11.2026): Startoption --roboter, im
 - `roboter_steuerung.gd` – Roboter-Labor: Steuerung (Besitzer 23.11.2026, freigegeben 28.11.2026) - Tastatur, Controller (Godot-Joypad) und Maus.
 - `roboter_stick.gd` – Virtueller Stick fürs Roboter-Labor (Besitzer 28.11.2026 14:47): eine Komponente, mehrfach nutzbar (untere Leiste, Seite

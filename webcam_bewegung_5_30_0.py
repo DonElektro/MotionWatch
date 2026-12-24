@@ -25,11 +25,12 @@ Features
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
   * 5.30.0: 3× schnell aufs MoveEye-Logo tippen öffnet die eigene «Anzeige» (Webseite, Adresse unter System → Gerät & Hilfe, nur
     der Besitzer trägt sie ein); Besitzer und Familie, auch im Pi-Fenster. Kleines: Spielen: «Die Karte des Grossvaters» ohne
-    «Neu beginnen», wie im Simulator (Kapitel wählen: «Im Simulator öffnen»); Touren: nach dem Laden der Höhendaten stimmt die
-    Anzeige sofort
+    «Neu beginnen», wie im Simulator (Kapitel wählen: «Im Simulator öffnen»), ganz durchgespielt beginnt «Starten» wieder bei
+    Kapitel 1; Touren: nach dem Laden der Höhendaten stimmt die Anzeige sofort
   * 5.29.0: Karte: «Umsehen» – das Handy drehen und neigen steuert den Blick auf der 3D-Karte (Gipfel, Kompass, Sonne und Mond,
     Höhen-Regler). Handy-Hotspot: nach dem Einschalten wird sofort gesucht (vorher bis 5 Minuten nicht). Links auf eine
-    Einstellung gehen auch auf einem ausgelasteten Gerät auf. «Schweiz | Bergtal» gilt nur noch in diesem Browser
+    Einstellung gehen auch auf einem ausgelasteten Gerät auf. «Schweiz | Bergtal» gilt nur noch in diesem Browser;
+    die Vorschläge im Bergtal erscheinen auch, wenn die Karte langsam lädt
   * 5.28.0: Vollbild: eigene Tasten und Anzeigen in den schwarzen Streifen neben dem Bild (Uhr, Akku, Radio, ＋; lange drücken =
     ordnen)
   * 5.27.0: ▶ Tour abspielen: gespeicherte Touren als Flug über die 3D-Karte, die Kamera folgt der Route schräg von hinten, die
@@ -327,7 +328,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_5_30_0.zip"
-ZD_SHA256 = "b37903a6eac786634c2bebb67696622b0dfa3e43b9257e9ecb9593df9d5bd54a"
+ZD_SHA256 = "2b0dc70befbcf67d43f0c1db98f86d267ebde54e2ee8e515cbc961357ecfced1"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -73316,11 +73317,11 @@ false
 }
 ],
 "klein":{
-"de":"Spielen: Bei «Die Karte des Grossvaters» gibt es «Neu beginnen» nicht mehr, wie im Simulator. Das Kapitel wählst du über «Im Simulator öffnen». Nach dem Laden der Höhendaten stimmt die Anzeige sofort.",
-"en":"Play area: «Grandfather’s map» no longer has «Start over», as in the simulator. Choose the chapter via «Open in the simulator». After loading the height data the display is right at once.",
-"fr":"Jouer : « La carte du grand-père » n’a plus « Recommencer », comme dans le simulateur. Choisir le chapitre via « Ouvrir dans le simulateur ». Après le chargement des altitudes, l’affichage est tout de suite juste.",
-"it":"Giocare: «La mappa del nonno» non ha più «Ricomincia», come nel simulatore. Il capitolo si sceglie con «Apri nel simulatore». Dopo il caricamento delle altitudini l’indicazione è subito giusta.",
-"rm":"Giugar: «La charta dal tat» n’ha betg pli «Cumenzar da nov», sco en il simulatur. Il chapitel tschernas ti cun «Avrir en il simulatur». Suenter chargiar las autezzas è l’indicaziun immediat gista."
+"de":"Spielen: Bei «Die Karte des Grossvaters» gibt es «Neu beginnen» nicht mehr, wie im Simulator. Das Kapitel wählst du über «Im Simulator öffnen». Ganz durchgespielt beginnt «Starten» wieder bei Kapitel 1. Nach dem Laden der Höhendaten stimmt die Anzeige sofort.",
+"en":"Play area: «Grandfather’s map» no longer has «Start over», as in the simulator. Choose the chapter via «Open in the simulator». Once played through, «Start» begins again at chapter 1. After loading the height data the display is right at once.",
+"fr":"Jouer : « La carte du grand-père » n’a plus « Recommencer », comme dans le simulateur. Choisir le chapitre via « Ouvrir dans le simulateur ». Une fois terminée, « Démarrer » reprend au chapitre 1. Après le chargement des altitudes, l’affichage est tout de suite juste.",
+"it":"Giocare: «La mappa del nonno» non ha più «Ricomincia», come nel simulatore. Il capitolo si sceglie con «Apri nel simulatore». Una volta finita, «Avvia» ricomincia dal capitolo 1. Dopo il caricamento delle altitudini l’indicazione è subito giusta.",
+"rm":"Giugar: «La charta dal tat» n’ha betg pli «Cumenzar da nov», sco en il simulatur. Il chapitel tschernas ti cun «Avrir en il simulatur». Suenter la fin cumenza «Cumenzar» puspè tar il chapitel 1. Suenter chargiar las autezzas è l’indicaziun immediat gista."
 }
 },
 "5.29.0":{
@@ -73352,7 +73353,14 @@ false
 "rm":"Tar la charta ›"
 }
 }
-]
+],
+"klein":{
+"de":"Korrekturen: Der Handy-Hotspot wird nach dem Einschalten sofort gesucht, Links zu Einstellungen gehen auch bei viel Last auf, «Schweiz | Bergtal» gilt pro Browser, die Vorschläge im Bergtal bleiben nie leer.",
+"en":"Fixes: the phone hotspot is searched right after switching on, links to settings also open under heavy load, “Switzerland | Bergtal” is kept per browser, the suggestions in the Bergtal never stay empty.",
+"fr":"Corrections : le point d’accès du téléphone est cherché dès l’allumage, les liens vers les réglages s’ouvrent même en forte charge, « Suisse | Bergtal » vaut par navigateur, les propositions du Bergtal ne restent jamais vides.",
+"it":"Correzioni: l’hotspot del telefono viene cercato subito dopo l’accensione, i link alle impostazioni si aprono anche sotto carico, «Svizzera | Bergtal» vale per browser, le proposte del Bergtal non restano mai vuote.",
+"rm":"Correcturas: il hotspot dal telefonin vegn tschertgà directamain suenter l’envidar, colliaziuns tar configuraziuns s’avran era cun blera chargia, «Svizra | Bergtal» vala per navigatur, las propostas dal Bergtal na restan mai vidas."
+}
 },
 "5.28.0":{
 "punkte":[

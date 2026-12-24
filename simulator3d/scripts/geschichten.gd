@@ -4,7 +4,8 @@ extends Node
 ##   * Geschichten = Storys mit Kapiteln, als grosse Karten (2 pro Zeile, wie Bücher im Regal): «Die Karte des Grossvaters»
 ##     (bergtal_abenteuer.gd), «Maggie und der Bergkristall» (maggie_story.gd), «Das Hospiz» (bergtal_horror.gd) und
 ##     «Teil 2 – Die zweite Karte» (gesperrt, kommt später). Jede Karte: Bild, ein Satz Inhalt, Spieldauer, «ab X Jahren»,
-##     Fortschritt in %, «Weiterspielen» und «Neu beginnen».
+##     Fortschritt in %, «Weiterspielen» und «Neu beginnen» (Grossvater im neuen Modus: «▶ Ganzes Spiel ab Kapitel 1» statt
+##     «Neu beginnen», Besitzer 24.12.2026; neu("grossvater") für MoveEye und /control bleibt).
 ##   * Bild = ein Ausschnitt aus der Geschichte selbst, im Simulator gerendert: Grossvater = das neueste Tagebuchbild (sonst
 ##     die alte Schatzkarte, wie sie im Spiel aussieht), Maggie = ein Bild aus der zuletzt gespielten Region (einmal pro Region
 ##     beim Spielen aufgenommen, user://geschichten/maggie.jpg, Platz 2/3 im Ordner des Spielstands), Hospiz = die neueste «Aufnahme» von MoveEye. Solange es noch
@@ -73,7 +74,7 @@ func _def(id: String) -> Dictionary:
 	match id:
 		"grossvater":
 			return {"title": T.t("Die Karte des Grossvaters"), "short": T.t("Mit Grossvaters alter Schatzkarte wanderst du in sieben Kapiteln durchs Bergtal – nachts bewacht MoveEye dein Lager."),
-					"dauer": T.t("7 Kapitel, je 15–45 Min."), "figur": false, "level": true, "season": true}
+					"dauer": T.t("%d Kapitel, je 15–45 Min.", [preload("res://scripts/kit_abenteuer.gd").kapitel_liste().size()]), "figur": false, "level": true, "season": true}
 		"maggie":
 			return {"title": T.t("Maggie und der Bergkristall"), "short": T.t("Mit Maggie, dem kleinen Hund, bringst du einen leuchtenden Kristall durch vier Jahreszeiten zum Gipfel."),
 					"dauer": T.t("etwa 2 Stunden"), "figur": true, "level": false, "season": false,
@@ -334,6 +335,7 @@ func card(s: Dictionary, w: float) -> Control:
 	var id: String = s["id"]
 	var off: bool = bool(s["soon"])
 	var p := PanelContainer.new()
+	p.name = "karte_" + id
 	p.custom_minimum_size = Vector2(w, 0)
 	p.add_theme_stylebox_override("panel", UI.box(UI.PANEL2 if not off else UI.FIELD, UI.ACC if bool(s["last"]) and bool(s["started"]) else UI.LINE, 14, 0, 1))
 	var v := VBoxContainer.new()
@@ -450,7 +452,8 @@ func card(s: Dictionary, w: float) -> Control:
 	elif neu_m:
 		bw.tooltip_text = T.t("Der alte Ablauf (Rucksack, Tour auf der Karte)")
 	bw.disabled = not can
-	_btn(br, T.t("Neu beginnen"), func(): neu(id), not can)
+	if not neu_m:                                          # Grossvater: «▶ Ganzes Spiel ab Kapitel 1» tut dasselbe (Besitzer 24.12.2026)
+		_btn(br, T.t("Neu beginnen"), func(): neu(id), not can).name = "neu_beginnen"
 	if neu_m:                                              # der frühere Ablauf hat seinen eigenen Knopf (Besitzer 23.12.2026)
 		var brf := HBoxContainer.new()
 		tv.add_child(brf)

@@ -455,6 +455,31 @@ def teil_b(datei, data, unp, bilder):
                 ok(gem == "" and pg.evaluate("() => BK.mode") == "ch", f"{name}: die Wahl «Schweiz» bleibt in diesem Browser, MoveEye verteilt sie nicht ({gem!r})")
                 ok(not errs, f"{name}: keine JS-Fehler" + (f" ({errs[:2]})" if errs else ""))
                 ctx.close()
+            # the map is ready later than the list of suggestions (5.29.0): MapLibre loads its style in an animation frame - held back here
+            ctx = br.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, http_credentials={"username": "admin", "password": PW}, locale="de-CH")
+            ctx.add_init_script("try{localStorage.setItem('mw-lang','de');localStorage.setItem('mw-kq-welt','berg');localStorage.setItem('mw-sheet','page')}catch(e){}")
+            ctx.add_init_script("""(() => { const r0 = window.requestAnimationFrame.bind(window); let L = []; window.requestAnimationFrame = f => L ? -L.push(f) : r0(f);
+                window.__los = () => { const l = L || []; L = null; l.forEach(f => r0(f)); return l.length; }; })()""")
+            pg = ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
+            pg.goto(base + "/karte", wait_until="domcontentloaded")
+            linie = "async () => { const s = KQMAP.getSource('bk-vor'); return s ? (await s.getData()).features.length : 0; }"
+            for wahl in (False, True):                         # back in the list again: no line afterwards; left open: its line is drawn
+                if wahl:
+                    pg.reload(wait_until="domcontentloaded")
+                try:
+                    pg.wait_for_selector("#bk-vor:not([hidden]) .kt-li", timeout=60000)
+                except Exception:
+                    pass
+                n = pg.locator("#bk-vor-l .kt-li").count(); spaet = pg.evaluate("() => !!(window.BK && BK.map) && !BK.ready")
+                ok(n > 0 and spaet and not errs, f"Karte noch nicht bereit: {n} Vorschläge da, kein JS-Fehler {errs[:2]}")
+                if n:
+                    pg.evaluate("() => document.querySelector('#bk-vor-l .kt-li').click()")
+                    if not wahl:
+                        pg.evaluate("() => document.getElementById('bk-vor-back').click()")
+                pg.wait_for_timeout(1500); pg.evaluate("() => __los()")
+                warte(pg, "() => !!(window.BK && BK.ready)", timeout=90000); pg.wait_for_timeout(1000); z = pg.evaluate(linie)
+                ok(z == (1 if wahl else 0) and not errs, f"Karte 1,5 s später bereit: {'die Linie des offenen Vorschlags' if wahl else 'keine verspätete Linie'} ({z}), kein JS-Fehler {errs[:2]}")
+            ctx.close()
             if bilder:                                           # PC in 3D at DPR 1 (software WebGL draws terrain there)
                 ctx = br.new_context(viewport={"width": 1366, "height": 900}, device_scale_factor=1, http_credentials={"username": "admin", "password": PW}, locale="de-CH")
                 ctx.add_init_script("try{localStorage.setItem('mw-lang','de');localStorage.setItem('mw-theme','light');localStorage.setItem('mw-kq-welt','berg')}catch(e){}")

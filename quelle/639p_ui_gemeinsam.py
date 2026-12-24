@@ -1433,11 +1433,11 @@ false
 }
 ],
 "klein":{
-"de":"Spielen: Bei «Die Karte des Grossvaters» gibt es «Neu beginnen» nicht mehr, wie im Simulator. Das Kapitel wählst du über «Im Simulator öffnen». Nach dem Laden der Höhendaten stimmt die Anzeige sofort.",
-"en":"Play area: «Grandfather’s map» no longer has «Start over», as in the simulator. Choose the chapter via «Open in the simulator». After loading the height data the display is right at once.",
-"fr":"Jouer : « La carte du grand-père » n’a plus « Recommencer », comme dans le simulateur. Choisir le chapitre via « Ouvrir dans le simulateur ». Après le chargement des altitudes, l’affichage est tout de suite juste.",
-"it":"Giocare: «La mappa del nonno» non ha più «Ricomincia», come nel simulatore. Il capitolo si sceglie con «Apri nel simulatore». Dopo il caricamento delle altitudini l’indicazione è subito giusta.",
-"rm":"Giugar: «La charta dal tat» n’ha betg pli «Cumenzar da nov», sco en il simulatur. Il chapitel tschernas ti cun «Avrir en il simulatur». Suenter chargiar las autezzas è l’indicaziun immediat gista."
+"de":"Spielen: Bei «Die Karte des Grossvaters» gibt es «Neu beginnen» nicht mehr, wie im Simulator. Das Kapitel wählst du über «Im Simulator öffnen». Ganz durchgespielt beginnt «Starten» wieder bei Kapitel 1. Nach dem Laden der Höhendaten stimmt die Anzeige sofort.",
+"en":"Play area: «Grandfather’s map» no longer has «Start over», as in the simulator. Choose the chapter via «Open in the simulator». Once played through, «Start» begins again at chapter 1. After loading the height data the display is right at once.",
+"fr":"Jouer : « La carte du grand-père » n’a plus « Recommencer », comme dans le simulateur. Choisir le chapitre via « Ouvrir dans le simulateur ». Une fois terminée, « Démarrer » reprend au chapitre 1. Après le chargement des altitudes, l’affichage est tout de suite juste.",
+"it":"Giocare: «La mappa del nonno» non ha più «Ricomincia», come nel simulatore. Il capitolo si sceglie con «Apri nel simulatore». Una volta finita, «Avvia» ricomincia dal capitolo 1. Dopo il caricamento delle altitudini l’indicazione è subito giusta.",
+"rm":"Giugar: «La charta dal tat» n’ha betg pli «Cumenzar da nov», sco en il simulatur. Il chapitel tschernas ti cun «Avrir en il simulatur». Suenter la fin cumenza «Cumenzar» puspè tar il chapitel 1. Suenter chargiar las autezzas è l’indicaziun immediat gista."
 }
 },
 "5.29.0":{
@@ -1469,7 +1469,14 @@ false
 "rm":"Tar la charta ›"
 }
 }
-]
+],
+"klein":{
+"de":"Korrekturen: Der Handy-Hotspot wird nach dem Einschalten sofort gesucht, Links zu Einstellungen gehen auch bei viel Last auf, «Schweiz | Bergtal» gilt pro Browser, die Vorschläge im Bergtal bleiben nie leer.",
+"en":"Fixes: the phone hotspot is searched right after switching on, links to settings also open under heavy load, “Switzerland | Bergtal” is kept per browser, the suggestions in the Bergtal never stay empty.",
+"fr":"Corrections : le point d’accès du téléphone est cherché dès l’allumage, les liens vers les réglages s’ouvrent même en forte charge, « Suisse | Bergtal » vaut par navigateur, les propositions du Bergtal ne restent jamais vides.",
+"it":"Correzioni: l’hotspot del telefono viene cercato subito dopo l’accensione, i link alle impostazioni si aprono anche sotto carico, «Svizzera | Bergtal» vale per browser, le proposte del Bergtal non restano mai vuote.",
+"rm":"Correcturas: il hotspot dal telefonin vegn tschertgà directamain suenter l’envidar, colliaziuns tar configuraziuns s’avran era cun blera chargia, «Svizra | Bergtal» vala per navigatur, las propostas dal Bergtal na restan mai vidas."
+}
 },
 "5.28.0":{
 "punkte":[

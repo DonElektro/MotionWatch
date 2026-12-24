@@ -56,7 +56,20 @@ LAGE = """() => { const su = document.querySelector('details[data-view="controls
     nc: !!(k && k.classList.contains('nc')), cls: c ? c.className : '', t: c ? +c.dataset.t : 0,
     batt: b && !b.hidden && cs(b).display !== 'none' ? b.textContent : null, bcls: b ? b.className : '', open: !!(su && su.parentNode.open)}; }"""
 CHIP_RE = re.compile(r"^CPU (\d+ %|–)( · \d+ °C)?$")
-PAINT = "s => window.mwAnim({force: 1, state: s})"
+# paint and look in ONE step: the page paints the real state of the demo every 2 s (no temperature, no battery) - on a busy computer
+# that came between two separate calls
+MALEN = "s => { window.mwAnim({force: 1, state: s}); return (" + LAGE + ")(); }"
+
+
+def sprache(pg, k):
+    """langSet() loads the page again as soon as /api/ui has answered (at the latest after 1.5 s): wait for that new page and its
+    chips - with a fixed wait of 0.8 s the reload came in the middle of the next evaluate («Execution context was destroyed»)"""
+    with pg.expect_navigation(wait_until="domcontentloaded", timeout=30000):
+        pg.evaluate("k => { langSet(k); }", k)
+    try:
+        pg.wait_for_function("k => document.documentElement.lang === k && (document.getElementById('lv-cpu') || {}).textContent", arg=k, timeout=20000)
+    except Exception:
+        pass                                                  # the checks after this say what is missing
 
 
 def seite(pg, base, name, a):
@@ -80,25 +93,33 @@ def seite(pg, base, name, a):
                                     ({"cpu": 86, "battery": {"on": True, "pct": 97, "src": "ups", "on_battery": False}}, "CPU 86 %", "🔌 97 %", "hot", ""),
                                     ({"cpu": 30, "battery": {"on": True, "pct": 10, "charging": True}}, "CPU 30 %", "🔌 10 %", "", ""),
                                     ({"cpu": 30, "battery": {"on": False}}, "CPU 30 %", None, "", None)):
-        pg.evaluate(PAINT, st); l = pg.evaluate(LAGE)
+        l = pg.evaluate(MALEN, st)
         lv = lambda cls: "hot" if " hot" in cls else ("warn" if " warn" in cls else "")
         txt_ok = l["text"] == want or (l["nc"] and l["text"] and want.startswith(l["text"].split(" · ")[0]))
         pruef(txt_ok and l["batt"] == bwant and lv(l["cls"]) == cc and (bc is None or lv(l["bcls"]) == bc) and l["lines"] == 1,
               "%s: %s -> «%s» «%s» %s/%s, eine Zeile" % (name, json.dumps(st, ensure_ascii=False), l["text"], l["batt"], l["cls"], l["bcls"]))
-    pg.evaluate(PAINT, {"cpu": 57, "cpu_temp": 67, "battery": {"on": True, "pct": 82}})
-    l = pg.evaluate(LAGE)
+    voll = {"cpu": 57, "cpu_temp": 67, "battery": {"on": True, "pct": 82}}
+    l = pg.evaluate(MALEN, voll)
     pruef(l["temp_shown"] == (not l["nc"]) and l["lines"] == 1 and l["left_of_arrow"], "%s: mit Temperatur und Akku passt es (°C %s)" % (name, "weg" if l["nc"] else "da"))
     if a.bilder:
         pg.locator('details[data-view="controls"]').screenshot(path=os.path.join(a.bilder, "chips_%s_offen.png" % name))
     pg.locator('details[data-view="controls"]>summary').click(); pg.wait_for_timeout(400)
-    l = pg.evaluate(LAGE)
+    l = pg.evaluate(MALEN, voll)
     pruef(not l["open"] and l["batt"] == "🔋 82 %" and bool(l["text"]), "%s: Karte zu - die Chips bleiben sichtbar (%s / %s)" % (name, l["text"], l["batt"]))
     if a.bilder:
         pg.locator('details[data-view="controls"]').screenshot(path=os.path.join(a.bilder, "chips_%s_zu.png" % name))
     pg.locator('details[data-view="controls"]>summary').click(); pg.wait_for_timeout(300)
     # tight: a long title - «· °C» goes first, the title stays in one line
-    pg.evaluate("() => { const su = document.querySelector('details[data-view=\"controls\"]>summary'); su.dataset.keep = su.firstChild.textContent; su.firstChild.textContent = 'Bedienung und Ka'; }")
-    pg.evaluate(PAINT, {"cpu": 57, "cpu_temp": 67, "battery": {"on": True, "pct": 82}}); l = pg.evaluate(LAGE)
+    # (the length is measured, not fixed: «Bedienung und Ka» only was too long in a wide font - with a narrow system font it fitted
+    # and the test went red. Now letters are added until the title reaches 4 px into the full chips, whatever the font.)
+    zu = pg.evaluate("""s0 => { window.mwAnim({force: 1, state: s0}); const su = document.querySelector('details[data-view="controls"]>summary'), k = document.getElementById('lv-chips'), n = su.firstChild, rg = document.createRange();
+      su.dataset.keep = n.textContent; const links = k.getBoundingClientRect().left, grad = k.querySelector('.c').getBoundingClientRect().width;
+      const cv = document.createElement('canvas').getContext('2d'), cs = getComputedStyle(su); cv.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+      rg.selectNodeContents(n); const x0 = rg.getClientRects()[0].left; let s = 'Bedienung ';
+      while (x0 + cv.measureText(s + 'i').width < links + 4 && s.length < 200) s += 'i';
+      n.textContent = s; return {zeichen: s.length, grad}; }""", voll)
+    pruef(zu["grad"] > 12 and zu["zeichen"] < 200, "%s: der lange Titel reicht nur in «· °C» hinein (%s)" % (name, zu))
+    l = pg.evaluate(MALEN, voll)
     pruef(l["nc"] and not l["temp_shown"] and l["lines"] == 1, "%s: eng - «· °C» fällt weg, der Titel bleibt in einer Zeile (%s)" % (name, l))
     pg.evaluate("() => { const su = document.querySelector('details[data-view=\"controls\"]>summary'); su.firstChild.textContent = su.dataset.keep; }")
     # a viewer (no card «Controls»): the chips go right into the status line at the top
@@ -120,9 +141,9 @@ def seite(pg, base, name, a):
         pg.screenshot(path=os.path.join(a.bilder, "chips_%s_zuschauer.png" % name))
     pg.evaluate("() => document.getElementById('t-view').remove()"); pg.wait_for_timeout(2400)
     pruef(pg.evaluate(LAGE)["in_sum"], "%s: Karte wieder sichtbar - die Chips zurück in «Bedienung»" % name)
-    pg.evaluate("() => langSet('fr')"); pg.wait_for_timeout(2600); l = pg.evaluate(LAGE)
+    sprache(pg, "fr"); l = pg.evaluate(LAGE)
     pruef(l["in_sum"] and bool(l["text"]) and l["lines"] == 1, "%s: nach dem Sprachwechsel (fr) sind die Chips wieder da (%s)" % (name, l["text"]))
-    pg.evaluate("() => langSet('de')"); pg.wait_for_timeout(800)
+    sprache(pg, "de")
     for _try in range(4):                                     # the head may still be on its way to 75 %
       comp = pg.evaluate(r"""async () => { const j = await (await fetch('/api/state', {cache: 'no-store'})).json(); await new Promise(r => setTimeout(r, 1500));
         const j2 = await (await fetch('/api/state', {cache: 'no-store'})).json(); const k = document.getElementById('lv-comp');

@@ -319,18 +319,23 @@ func _richtung() -> void:
 
 
 func _grossvater() -> void:
-	"""«Neu beginnen» = Kapitel 1 des neuen Spiels, der frühere Ablauf hat den Knopf «Freie Tour»"""
+	"""Karte ohne «Neu beginnen» (Besitzer 24.12.2026), der Befehl neu() startet weiter Kapitel 1; der frühere Ablauf hat den Knopf «Freie Tour»"""
 	var rg = main.spielbereich.regal
 	main.spielbereich.open()
 	await bilder()
 	ok("Grossvater: Knopf «Freie Tour»", main.find_child("freie_tour", true, false) != null)
+	var kg: Node = main.find_child("karte_grossvater", true, false)
+	ok("Grossvater: kein «Neu beginnen», dafür «Ganzes Spiel» und «Weiterspielen»", kg != null and kg.find_child("neu_beginnen", true, false) == null
+			and kg.find_child("ganz", true, false) != null and kg.find_child("weiter", true, false) != null)
+	var km: Node = main.find_child("karte_maggie", true, false)
+	ok("Maggie: «Neu beginnen» bleibt", km != null and km.find_child("neu_beginnen", true, false) != null)
 	rg.freie_tour()
 	await bilder()
 	ok("«Freie Tour»: Spielstand und Schwierigkeit wie bisher", rg.start_open() and str(rg._fl["what"]) == "neu" and (rg._fl["steps"] as Array).has("level"))
 	main.mehr.close_window()
 	var r: Dictionary = rg.neu("grossvater")
 	await wait(0.5)
-	ok("«Neu beginnen»: Kapitel 1 des neuen Spiels", int(r.get("kapitel", 0)) == 1 and not rg.start_open() and not main.abenteuer.shown)
+	ok("Befehl neu(): Kapitel 1 des neuen Spiels", int(r.get("kapitel", 0)) == 1 and not rg.start_open() and not main.abenteuer.shown)
 	main.ein_fenster.zu_oben()
 	if main.kit != null and main.kit.running:
 		main.kit.stop()

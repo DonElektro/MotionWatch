@@ -414,6 +414,13 @@
   "it": " da %s",
   "rm": " da %s"
  },
+ " «Dämmerung» richtet sich ab Sim %s nach der Sonne (%d° unter dem Horizont) – nicht mit älteren Werten dieser Phasen vergleichen.": {
+  "en": " “Dusk” follows the sun from Sim %s on (%d° below the horizon) – do not compare with older values of these phases.",
+  "fr": " Le « crépuscule » suit le soleil à partir de Sim %s (%d° sous l’horizon) – ne pas comparer avec d’anciennes valeurs de ces phases.",
+  "it": " Il «crepuscolo» segue il sole da Sim %s (%d° sotto l’orizzonte) – non confrontare con valori precedenti di queste fasi.",
+  "rm": " La «brinera» suonda il sulegl a partir da Sim %s (%d° sut l’orizont) – betg cumparegliar cun valurs pli veglias da questas fasas.",
+  "?": "rm: Sim 3.132.0 (Korrekturlesen)"
+ },
  " · %.1f Blenden zu dunkel": {
   "en": " · %.1f stops too dark",
   "fr": " · %.1f IL trop sombre",
@@ -1268,6 +1275,13 @@
   "it": "%d riquadri con case letti",
   "rm": "%d plattas cun chasas legidas"
  },
+ "%d Kapitel, je 15–45 Min.": {
+  "en": "%d chapters, 15–45 min each",
+  "fr": "%d chapitres, 15–45 min chacun",
+  "it": "%d capitoli, 15–45 min ciascuno",
+  "rm": "%d chapitels, mintgin 15–45 min.",
+  "?": "rm: Sim 3.132.0 (Korrekturlesen)"
+ },
  "%d Lernbilder (bewegt / weit, nur Bilddaten) – kommen ins Trainingsbilder-Paket": {
   "en": "%d learning pictures (moving / far, picture data only) – go into the training picture package",
   "fr": "%d images d’apprentissage (en mouvement / lointaines, données d’image seulement) – vont dans le paquet d’images d’entraînement",
@@ -1826,6 +1840,20 @@
   "fr": "%s Maintenant : %s ! %s",
   "it": "%s Ora: %s! %s",
   "rm": "%s Ussa: %s! %s"
+ },
+ "%s Kapitel. Ein Geheimnis. Deine Karte.": {
+  "en": "%s chapters. One secret. Your map.",
+  "fr": "%s chapitres. Un secret. Ta carte.",
+  "it": "%s capitoli. Un segreto. La tua mappa.",
+  "rm": "%s chapitels. In secret. Tia charta.",
+  "?": "rm: Sim 3.132.0 (Korrekturlesen)"
+ },
+ "%s Kapitel. Ein Tal voller Rätsel.": {
+  "en": "%s chapters. A valley full of riddles.",
+  "fr": "%s chapitres. Une vallée pleine d’énigmes.",
+  "it": "%s capitoli. Una valle piena di enigmi.",
+  "rm": "%s chapitels. Ina val plaina misteris.",
+  "?": "rm: Sim 3.132.0 (Korrekturlesen)"
  },
  "%s kommt näher …": {
   "en": "%s is getting closer …",
@@ -3976,6 +4004,13 @@
   "fr": "Inverser les axes (barre = débattement actuel)",
   "it": "Inverti assi (barra = escursione attuale)",
   "rm": "Invertir las axas (barra = deviaziun actuala)"
+ },
+ "Acht": {
+  "en": "Eight",
+  "fr": "Huit",
+  "it": "Otto",
+  "rm": "Otg",
+  "?": "rm: Sim 3.132.0 (Korrekturlesen)"
  },
  "Achtung": {
   "en": "Attention",
@@ -6531,6 +6566,13 @@
   "it": "Sullo zaino (basso, vicino)",
   "rm": "Sin il sac da spatla (bass, datiers)"
  },
+ "auf dem Rücken": {
+  "en": "on its back",
+  "fr": "sur le dos",
+  "it": "sulla schiena",
+  "rm": "sin il dies",
+  "?": "rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)"
+ },
  "Auf dem Stativ (Höhe frei, 1,5 m)": {
   "en": "On the tripod (any height, 1.5 m)",
   "fr": "Sur le trépied (hauteur libre, 1,5 m)",
@@ -8360,6 +8402,13 @@
   "it": "Comandi dei veicoli: tastiera e controller",
   "rm": "Cumonds dals vehichels: tastatura e controller"
  },
+ "Belegung des Vierbeiners Pro: Tastatur und Controller": {
+  "en": "Controls of the Quadruped Pro: keyboard and controller",
+  "fr": "Commandes du quadrupède Pro : clavier et manette",
+  "it": "Comandi del quadrupede Pro: tastiera e controller",
+  "rm": "Cumonds dal quadruped Pro: tastatura e controller",
+  "?": "rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)"
+ },
  "Belegung …": {
   "en": "Bindings …",
   "fr": "Affectation …",
@@ -9247,17 +9296,38 @@
   "it": "Abbagliamento: i fari che illuminano la telecamera sovraespongono l'immagine",
   "rm": "Sbarbagl: cazzolas che glischan en la camera surexpuneran il maletg"
  },
+ "Blick hoch / runter (+ hoch)": {
+  "en": "Look up / down (+ up)",
+  "fr": "Regard haut / bas (+ haut)",
+  "it": "Sguardo su / giù (+ su)",
+  "rm": "Guardar ensi / engiu (+ ensi)",
+  "?": "rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)"
+ },
  "Blick in Autos und Zelte": {
   "en": "Looking into cars and tents",
   "fr": "Regard dans les voitures et les tentes",
   "it": "Sguardo in auto e tende",
   "rm": "Guardar en autos e tendas"
  },
+ "Blick links / rechts (+ links)": {
+  "en": "Look left / right (+ left)",
+  "fr": "Regard gauche / droite (+ gauche)",
+  "it": "Sguardo sinistra / destra (+ sinistra)",
+  "rm": "Guardar a sanestra / dretga (+ sanestra)",
+  "?": "rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)"
+ },
  "Blick zum Nordhimmel": {
   "en": "Look at the northern sky",
   "fr": "Regarder le ciel du nord",
   "it": "Guarda il cielo a nord",
   "rm": "Guardar il tschiel dal nord"
+ },
+ "Blick zur Mitte": {
+  "en": "Look to the centre",
+  "fr": "Regard au centre",
+  "it": "Sguardo al centro",
+  "rm": "Guardar en il mez",
+  "?": "rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)"
  },
  "Blickrichtung": {
   "en": "Viewing direction",
@@ -12040,6 +12110,13 @@
   "it": "Durata: %s · stagioni superate: %d di 4 · finale: %s",
   "rm": "Durada: %s · stagiuns reussidas: %d da 4 · final: %s"
  },
+ "Dauermoment Hüfte und Knie": {
+  "en": "Continuous torque of hips and knees",
+  "fr": "Couple continu hanches et genoux",
+  "it": "Coppia continua di anche e ginocchia",
+  "rm": "Mument cuntinuà d’ancas e schanugls",
+  "?": "rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)"
+ },
  "Daunen-Winterschlafsack": {
   "en": "Down winter sleeping bag",
   "fr": "Sac de couchage d'hiver en duvet",
@@ -12641,6 +12718,13 @@
   "fr": "Le pêcheur sur le ponton attrape – une botte. Il la range soigneusement avec les autres.",
   "it": "Il pescatore sul pontile prende – uno stivale. Lo mette in ordine con gli altri.",
   "rm": "Il pestgader sin la punt piglia – in stival. El al metta bain en urden tar ils auters."
+ },
+ "Der Arm schaut von selbst in Laufrichtung und hält das Bild ruhig. Von Hand: rechter Stick oder Pfeiltasten. Droht ein Sturz, klappt er in die Mulde.": {
+  "en": "The arm looks in the walking direction by itself and keeps the picture steady. By hand: right stick or arrow keys. If a fall threatens, it folds into the recess.",
+  "fr": "Le bras regarde tout seul dans le sens de la marche et garde l’image stable. À la main : stick droit ou touches fléchées. Si une chute menace, il se replie dans le creux.",
+  "it": "Il braccio guarda da solo nella direzione di marcia e tiene ferma l’immagine. A mano: stick destro o tasti freccia. Se rischia di cadere, si ripiega nell’incavo.",
+  "rm": "Il bratsch guarda da sez en la direcziun da marsch e tegna quiet il maletg. A maun: stick dretg u tastas da frizza. Sch’i smanatscha ina crudada, sa plega el en la foppa.",
+  "?": "rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)"
  },
  "Der Auslöser gilt nur in einer laufenden Runde, in der ein Mensch die Kamera steuert.": {
   "en": "The shutter only works in a running round in which a human controls the camera.",
@@ -13348,6 +13432,13 @@
   "fr": "La vanne de droite est baissée - %d secondes, puis elle retombe !",
   "it": "La paratoia destra è giù - %d secondi, poi ricade!",
   "rm": "La porta dretga è giu - %d secundas, lura croda ella enavos!"
+ },
+ "Der rechte Stick ist der Blick der Kamera, «Y umkehren» aus den Einstellungen gilt auch hier. Beim Körper verschieben: vor / zurück / seitwärts verschieben, drehen = gieren, höher / tiefer = heben / senken.": {
+  "en": "The right stick is the look of the camera; “Invert Y” from the settings applies here too. When moving the body: forward / back / sideways moves it, turn = yaw, higher / lower = raise / lower.",
+  "fr": "Le stick droit dirige le regard de la caméra ; « Inverser Y » des réglages vaut aussi ici. En déplaçant le corps : avant / arrière / côté = déplacer, tourner = lacet, plus haut / plus bas = lever / baisser.",
+  "it": "Lo stick destro è lo sguardo della telecamera; «Inverti Y» delle impostazioni vale anche qui. Spostando il corpo: avanti / indietro / di lato = spostare, girare = imbardata, più alto / più basso = alzare / abbassare.",
+  "rm": "Il stick dretg è l’egliada da la camera; «Invertir Y» dals parameters vala era qua. Cun spustar il corp: enavant / enavos / da la vart = spustar, volver = girar, pli aut / pli bass = auzar / sbassar.",
+  "?": "rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)"
  },
  "Der Regen hört auf. Es wird Nacht.": {
   "en": "The rain stops. Night falls.",
@@ -16376,6 +16467,13 @@
   "fr": "Couple par moteur",
   "it": "Coppia per motore",
   "rm": "Moment da rotaziun per motor"
+ },
+ "Dreht sich um": {
+  "en": "Turning over",
+  "fr": "Se retourne",
+  "it": "Si gira",
+  "rm": "Sa volva",
+  "?": "rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)"
  },
  "Drehteil": {
   "en": "Pan parts",
@@ -22807,11 +22905,39 @@
   "it": "Furgghorn",
   "rm": "Furgghorn"
  },
+ "Fuss": {
+  "en": "Foot",
+  "fr": "Pied",
+  "it": "Piede",
+  "rm": "Pe",
+  "?": "rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)"
+ },
+ "Fuss drehen": {
+  "en": "turn foot",
+  "fr": "tourner le pied",
+  "it": "ruota il piede",
+  "rm": "volver il pe",
+  "?": "rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)"
+ },
  "Fuss einbinden und ein Stück begleiten (40 Min.)": {
   "en": "Bandage the foot and walk along a bit (40 min)",
   "fr": "Bander le pied et accompagner un bout (40 min)",
   "it": "Fasciare il piede e accompagnare un tratto (40 min)",
   "rm": "Liar en il pe ed accumpagnar in toc (40 min.)"
+ },
+ "Fuss kippen": {
+  "en": "tip foot",
+  "fr": "basculer le pied",
+  "it": "inclina il piede avanti / indietro",
+  "rm": "inclinar il pe",
+  "?": "rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)"
+ },
+ "Fuss seitlich neigen": {
+  "en": "lean foot sideways",
+  "fr": "incliner le pied sur le côté",
+  "it": "inclina il piede di lato",
+  "rm": "inclinar il pe da la vart",
+  "?": "rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)"
  },
  "Fuss verstaucht": {
   "en": "twisted foot",
@@ -22884,6 +23010,13 @@
   "fr": "Remplissage",
   "it": "Riempimento",
   "rm": "Emplenida"
+ },
+ "Fünf": {
+  "en": "Five",
+  "fr": "Cinq",
+  "it": "Cinque",
+  "rm": "Tschintg",
+  "?": "rm: Sim 3.132.0 (Korrekturlesen)"
  },
  "Fünf Kapitel. Ein Geheimnis. Deine Karte.": {
   "en": "Five chapters. One secret. Your map.",
@@ -27631,6 +27764,13 @@
   "it": "Alta scelta, ma disattivata: ",
   "rm": "Aut tschernì, ma deactivà: "
  },
+ "Hoch hinaus": {
+  "en": "Reach high",
+  "fr": "Tout en haut",
+  "it": "Molto in alto",
+  "rm": "Fitg ad aut",
+  "?": "rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)"
+ },
  "Hoch oben, warme Steine – und Vipern.": {
   "en": "High up, warm stones – and vipers.",
   "fr": "Tout là-haut, des pierres chaudes – et des vipères.",
@@ -28478,6 +28618,13 @@
   "fr": "hanche haut / bas",
   "it": "anca su / giù",
   "rm": "anca si / giu"
+ },
+ "Hüfte und Knie: %d %% des Dauermoments": {
+  "en": "Hips and knees: %d %% of the continuous torque",
+  "fr": "Hanches et genoux : %d %% du couple continu",
+  "it": "Anche e ginocchia: %d %% della coppia continua",
+  "rm": "Ancas e schanugls: %d %% dal mument cuntinuà",
+  "?": "rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)"
  },
  "Hüfte vor / zurück": {
   "en": "hip forward / back",
@@ -29607,6 +29754,13 @@
   "fr": "%s manque dans le fichier ZIP.",
   "it": "Nel file ZIP manca %s.",
   "rm": "En la datoteca ZIP manca %s."
+ },
+ "In die Mulde": {
+  "en": "Into the recess",
+  "fr": "Dans le creux",
+  "it": "Nell’incavo",
+  "rm": "En la foppa",
+  "?": "rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)"
  },
  "In die Welt klicken = Punkt, Rechtsklick auf einen Punkt = weg": {
   "en": "Click into the world = point, right click on a point = away",
@@ -31002,6 +31156,76 @@
   "fr": "nettoyer caméra, thermique et PIR avec un chiffon doux (rosée, toiles).",
   "it": "pulire fotocamera, termica e PIR con un panno morbido (rugiada, ragnatele).",
   "rm": "nettegiar camera, termica e PIR cun in pon lom (rugada, taila d'arogn)."
+ },
+ "Kamera-Arm": {
+  "en": "Camera arm",
+  "fr": "Bras de caméra",
+  "it": "Braccio della telecamera",
+  "rm": "Bratsch da la camera",
+  "?": "rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)"
+ },
+ "Kamera-Arm heben": {
+  "en": "Camera arm: lift",
+  "fr": "Bras de caméra : lever",
+  "it": "Braccio della telecamera: solleva",
+  "rm": "Bratsch da la camera: auzar",
+  "?": "rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)"
+ },
+ "Kamera-Arm knicken": {
+  "en": "Camera arm: bend",
+  "fr": "Bras de caméra : plier",
+  "it": "Braccio della telecamera: piega",
+  "rm": "Bratsch da la camera: plegar",
+  "?": "rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)"
+ },
+ "Kamera-Arm schwenken": {
+  "en": "Camera arm: turn",
+  "fr": "Bras de caméra : pivoter",
+  "it": "Braccio della telecamera: ruota",
+  "rm": "Bratsch da la camera: volver",
+  "?": "rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)"
+ },
+ "Kamera-Arm: normal, hoch, unter den Körper": {
+  "en": "Camera arm: normal, high, under the body",
+  "fr": "Bras de caméra : normal, en haut, sous le corps",
+  "it": "Braccio della telecamera: normale, in alto, sotto il corpo",
+  "rm": "Bratsch da la camera: normal, ad aut, sut il corp",
+  "?": "rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)"
+ },
+ "Kamera: Blick hoch": {
+  "en": "Camera: look up",
+  "fr": "Caméra : regarder en haut",
+  "it": "Telecamera: guarda in alto",
+  "rm": "Camera: guardar ensi",
+  "?": "rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)"
+ },
+ "Kamera: Blick links": {
+  "en": "Camera: look left",
+  "fr": "Caméra : regarder à gauche",
+  "it": "Telecamera: guarda a sinistra",
+  "rm": "Camera: guardar a sanestra",
+  "?": "rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)"
+ },
+ "Kamera: Blick rechts": {
+  "en": "Camera: look right",
+  "fr": "Caméra : regarder à droite",
+  "it": "Telecamera: guarda a destra",
+  "rm": "Camera: guardar a dretga",
+  "?": "rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)"
+ },
+ "Kamera: Blick runter": {
+  "en": "Camera: look down",
+  "fr": "Caméra : regarder en bas",
+  "it": "Telecamera: guarda in basso",
+  "rm": "Camera: guardar engiu",
+  "?": "rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)"
+ },
+ "Kamera: Blick zur Mitte": {
+  "en": "Camera: look to the centre",
+  "fr": "Caméra : regard au centre",
+  "it": "Telecamera: sguardo al centro",
+  "rm": "Camera: guardar en il mez",
+  "?": "rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)"
  },
  "Kamera: das Fenster ist hell. Wärmebild: vor der Tür steht jemand.": {
   "en": "Camera: the window is lit. Thermal: someone is standing in front of the door.",
@@ -32973,6 +33197,20 @@
   "it": "ginocchio",
   "rm": "schanugl"
  },
+ "Knie hinten umschalten": {
+  "en": "Switch rear knees",
+  "fr": "Inverser les genoux arrière",
+  "it": "Invertire le ginocchia posteriori",
+  "rm": "Midar ils schanugls davos",
+  "?": "rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)"
+ },
+ "Knie vorne umschalten": {
+  "en": "Switch front knees",
+  "fr": "Inverser les genoux avant",
+  "it": "Invertire le ginocchia anteriori",
+  "rm": "Midar ils schanugls davant",
+  "?": "rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)"
+ },
  "Knopf": {
   "en": "Button",
   "fr": "Bouton",
@@ -33380,6 +33618,13 @@
   "fr": "Corrections %d (dernière : %s)",
   "it": "Correzioni %d (ultima: %s)",
   "rm": "Correcturas %d (l'ultima: %s)"
+ },
+ "Krabbeln": {
+  "en": "Crawl",
+  "fr": "Ramper",
+  "it": "Strisciare",
+  "rm": "Ruschnar",
+  "?": "rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)"
  },
  "Krach!": {
   "en": "Crash!",
@@ -35147,6 +35392,20 @@
   "it": "Luce sulla forcella",
   "rm": "Glisch vi da la furtga"
  },
+ "Licht an der Kamera": {
+  "en": "Light on the camera",
+  "fr": "Lumière de la caméra",
+  "it": "Luce della telecamera",
+  "rm": "Glisch da la camera",
+  "?": "rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)"
+ },
+ "Licht an der Kamera (L)": {
+  "en": "Light on the camera (L)",
+  "fr": "Lumière de la caméra (L)",
+  "it": "Luce della telecamera (L)",
+  "rm": "Glisch da la camera (L)",
+  "?": "rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)"
+ },
  "Licht der Nachtaufnahme (Tagebuchblatt)": {
   "en": "Light of the night picture (diary page)",
   "fr": "Lumière de l'image de nuit (page de journal)",
@@ -36792,6 +37051,13 @@
   "it": "Massa %.2f kg · baricentro a %.0f cm dal suolo · corrente circa %.1f A",
   "rm": "Massa %.2f kg · center da gravitad %.0f cm sur il terren · current ca. %.1f A"
  },
+ "Masse des Kamera-Arms": {
+  "en": "Mass of the camera arm",
+  "fr": "Masse du bras de caméra",
+  "it": "Massa del braccio della telecamera",
+  "rm": "Massa dal bratsch da la camera",
+  "?": "rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)"
+ },
  "Masse des Körpers": {
   "en": "Mass of the body",
   "fr": "Masse du corps",
@@ -36804,11 +37070,39 @@
   "it": "Massa della scocca",
   "rm": "Massa dal corp"
  },
+ "Masse in Metern und Kilogramm. Nach einer Änderung baut das Labor den Roboter neu auf.": {
+  "en": "Sizes in metres and kilograms. After a change the lab rebuilds the robot.",
+  "fr": "Dimensions en mètres et en kilogrammes. Après une modification, le labo reconstruit le robot.",
+  "it": "Misure in metri e chilogrammi. Dopo una modifica il laboratorio ricostruisce il robot.",
+  "rm": "Mesiras en meters e kilograms. Suenter ina midada construescha il labor il robot da nov.",
+  "?": "rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)"
+ },
  "Masse je Bein": {
   "en": "Mass per leg",
   "fr": "Masse par patte",
   "it": "Massa per zampa",
   "rm": "Massa per chomma"
+ },
+ "Masse je Fuss": {
+  "en": "Mass per foot",
+  "fr": "Masse par pied",
+  "it": "Massa per piede",
+  "rm": "Massa per pe",
+  "?": "rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)"
+ },
+ "Masse je Hüfte": {
+  "en": "Mass per hip",
+  "fr": "Masse par hanche",
+  "it": "Massa per anca",
+  "rm": "Massa per anca",
+  "?": "rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)"
+ },
+ "Masse je Oberschenkel": {
+  "en": "Mass per upper leg",
+  "fr": "Masse par cuisse",
+  "it": "Massa per coscia",
+  "rm": "Massa per coscha",
+  "?": "rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)"
  },
  "Masse je Rad": {
   "en": "Mass per wheel",
@@ -36827,6 +37121,13 @@
   "fr": "Masse par segment",
   "it": "Massa per segmento",
   "rm": "Massa per segment"
+ },
+ "Masse je Unterschenkel": {
+  "en": "Mass per lower leg",
+  "fr": "Masse par jambe inférieure",
+  "it": "Massa per gamba inferiore",
+  "rm": "Massa per part sut da la chomma",
+  "?": "rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)"
  },
  "Masse Kopf mit Mast": {
   "en": "Mass of head with mast",
@@ -38180,6 +38481,34 @@
   "fr": "Molicel P45B ; 4 cellules identiques d'une même livraison",
   "it": "Molicel P45B; 4 celle uguali della stessa fornitura",
   "rm": "Molicel P45B; 4 cellas egualas d'ina furniziun"
+ },
+ "Moment Fuss": {
+  "en": "Foot torque",
+  "fr": "Couple pied",
+  "it": "Coppia piede",
+  "rm": "Mument pe",
+  "?": "rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)"
+ },
+ "Moment Hüfte (Spitze)": {
+  "en": "Hip torque (peak)",
+  "fr": "Couple hanche (pointe)",
+  "it": "Coppia anca (picco)",
+  "rm": "Mument anca (maximum)",
+  "?": "rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)"
+ },
+ "Moment Kamera-Arm": {
+  "en": "Camera arm torque",
+  "fr": "Couple bras de caméra",
+  "it": "Coppia braccio della telecamera",
+  "rm": "Mument bratsch da la camera",
+  "?": "rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)"
+ },
+ "Moment Knie (Spitze)": {
+  "en": "Knee torque (peak)",
+  "fr": "Couple genou (pointe)",
+  "it": "Coppia ginocchio (picco)",
+  "rm": "Mument schanugl (maximum)",
+  "?": "rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)"
  },
  "Moment … diesen Hut kenne ich! Der gehört dem Bergführer. Dann bist du also sein Enkel. Willkommen auf der Alp!": {
   "en": "Wait … I know that hat! It belongs to the mountain guide. So you're his grandson. Welcome to the alp!",
@@ -41234,6 +41563,13 @@
   "it": "Mucche curiose, gracchi sfacciati, ritrovamenti strani - la valle non si prende sul serio.",
   "rm": "Vatgas curiusas, curnagls malcrudads, chats curius - la val na sa prenda betg uschè serius."
  },
+ "Neun": {
+  "en": "Nine",
+  "fr": "Neuf",
+  "it": "Nove",
+  "rm": "Nov",
+  "?": "rm: Sim 3.132.0 (Korrekturlesen)"
+ },
  "Nicht als Warnung gezählt: %d Sabotage-Pushes (tamper), %d Pushes ohne Dieb im Bild.": {
   "en": "Not counted as a warning: %d sabotage pushes (tamper), %d pushes without a thief in the picture.",
   "fr": "Non comptés comme avertissement : %d push de sabotage (tamper), %d push sans voleur dans l'image.",
@@ -43576,6 +43912,13 @@
   "fr": "Flèches, lumière",
   "it": "Frecce, luce",
   "rm": "Frizzas, glisch"
+ },
+ "Pfeiltasten Blick der Kamera · C Kamera-Arm · L Licht · U umdrehen · J / B Knie vorne / hinten · V Körper verschieben": {
+  "en": "Arrow keys look of the camera · C camera arm · L light · U turn over · J / B knees front / rear · V move the body",
+  "fr": "Flèches regard de la caméra · C bras de caméra · L lumière · U se retourner · J / B genoux avant / arrière · V déplacer le corps",
+  "it": "Frecce sguardo della telecamera · C braccio della telecamera · L luce · U girarsi · J / B ginocchia anteriori / posteriori · V spostare il corpo",
+  "rm": "Frizzas egliada da la camera · C bratsch da la camera · L glisch · U sa volver · J / B schanugls davant / davos · V spustar il corp",
+  "?": "rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)"
  },
  "Pferd": {
   "en": "Horse",
@@ -47911,6 +48254,13 @@
   "it": "Scheda SD (v5.2)",
   "rm": "Carta SD (v5.2)"
  },
+ "Sechs": {
+  "en": "Six",
+  "fr": "Six",
+  "it": "Sei",
+  "rm": "Sis",
+  "?": "rm: Sim 3.132.0 (Korrekturlesen)"
+ },
  "Sechsbeiner": {
   "en": "Six-legged",
   "fr": "Hexapode",
@@ -48774,6 +49124,13 @@
   "fr": "Elle refroidit",
   "it": "Si raffredda",
   "rm": "Ella daventa fraida"
+ },
+ "Sieben": {
+  "en": "Seven",
+  "fr": "Sept",
+  "it": "Sette",
+  "rm": "Set",
+  "?": "rm: Sim 3.132.0 (Korrekturlesen)"
  },
  "Sieg": {
   "en": "Win",
@@ -51072,11 +51429,11 @@
   "it": "Voci",
   "rm": "Vuschs"
  },
- "Stimmen: Piper (MIT) mit der Stimme «Thorsten» (Thorsten-Voice, CC0)": {
-  "en": "Voices: Piper (MIT) with the voice «Thorsten» (Thorsten-Voice, CC0)",
-  "fr": "Voix : Piper (MIT) avec la voix «Thorsten» (Thorsten-Voice, CC0)",
-  "it": "Voci: Piper (MIT) con la voce «Thorsten» (Thorsten-Voice, CC0)",
-  "rm": "Vuschs: Piper (MIT) cun la vusch «Thorsten» (Thorsten-Voice, CC0)",
+ "Stimmen: Piper (MIT) mit den Stimmen «Thorsten» (Thorsten-Voice, CC0) und «Kerstin» (CC0)": {
+  "en": "Voices: Piper (MIT) with the voices «Thorsten» (Thorsten-Voice, CC0) and «Kerstin» (CC0)",
+  "fr": "Voix : Piper (MIT) avec les voix «Thorsten» (Thorsten-Voice, CC0) et «Kerstin» (CC0)",
+  "it": "Voci: Piper (MIT) con le voci «Thorsten» (Thorsten-Voice, CC0) e «Kerstin» (CC0)",
+  "rm": "Vuschs: Piper (MIT) cun las vuschs «Thorsten» (Thorsten-Voice, CC0) e «Kerstin» (CC0)",
   "?": "rm: Neubau-Texte 21.11.2026 (Korrekturlesen)"
  },
  "Stimmen: Piper (Thorsten, Kerstin)": {
@@ -51232,6 +51589,13 @@
   "fr": "Stratégie : %s",
   "it": "Strategia: %s",
   "rm": "Strategia: %s"
+ },
+ "Strecken": {
+  "en": "Stretch up",
+  "fr": "S’étirer",
+  "it": "Allungarsi",
+  "rm": "Sa stender",
+  "?": "rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)"
  },
  "Streichelzoo": {
   "en": "Petting zoo",
@@ -52576,6 +52940,13 @@
   "fr": "Vitesse en exploration (Shift / A = plus rapide)",
   "it": "Velocità in esplorazione (Shift / A = più veloce)",
   "rm": "Tempo cun explorar (Shift / A = pli svelt)"
+ },
+ "Tempo der Antriebe": {
+  "en": "Speed of the motors",
+  "fr": "Vitesse des moteurs",
+  "it": "Velocità dei motori",
+  "rm": "Tempo dals motors",
+  "?": "rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)"
  },
  "Tempo der Besucher": {
   "en": "Speed of the visitors",
@@ -54024,6 +54395,20 @@
   "it": "Rinomina",
   "rm": "Renumnar"
  },
+ "Umdrehen": {
+  "en": "Turn over",
+  "fr": "Se retourner",
+  "it": "Girarsi",
+  "rm": "Sa volver",
+  "?": "rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)"
+ },
+ "Umdrehen (Oberseite, Rücken)": {
+  "en": "Turn over (top, back)",
+  "fr": "Se retourner (dessus, dos)",
+  "it": "Girarsi (sopra, schiena)",
+  "rm": "Sa volver (sura, dies)",
+  "?": "rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)"
+ },
  "Umgebung": {
   "en": "Surroundings",
   "fr": "Environnement",
@@ -54059,6 +54444,13 @@
   "fr": "tombé après %d s",
   "it": "caduto dopo %d s",
   "rm": "dà enturn suenter %d s"
+ },
+ "Umgefallen: die Beine klappen durch": {
+  "en": "Fallen over: the legs fold through",
+  "fr": "Tombé : les pattes se replient de l’autre côté",
+  "it": "Caduto: le gambe si ripiegano dall’altra parte",
+  "rm": "Crudà: las chommas sa plegan da l’autra vart",
+  "?": "rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)"
  },
  "Umgehen": {
   "en": "Go around",
@@ -54485,6 +54877,13 @@
   "it": "Sotto lo strapiombo: l'ultima scatola",
   "rm": "Sut il surpendent: l'ultima stgatla",
   "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
+ },
+ "Unter den Körper": {
+  "en": "Under the body",
+  "fr": "Sous le corps",
+  "it": "Sotto il corpo",
+  "rm": "Sut il corp",
+  "?": "rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)"
  },
  "Unter den Nachbarn": {
   "en": "Among the neighbours",
@@ -55763,6 +56162,13 @@
   "fr": "Quadrupède",
   "it": "Quadrupede",
   "rm": "Quatter chommas"
+ },
+ "Vierbeiner Pro": {
+  "en": "Quadruped Pro",
+  "fr": "Quadrupède Pro",
+  "it": "Quadrupede Pro",
+  "rm": "Quadruped Pro",
+  "?": "rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)"
  },
  "Vignette": {
   "en": "Vignette",
@@ -58802,6 +59208,13 @@
   "it": "Raffica",
   "rm": "Buf da vent"
  },
+ "Winken": {
+  "en": "Wave",
+  "fr": "Faire signe",
+  "it": "Salutare",
+  "rm": "Salidar cun la chomma",
+  "?": "rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)"
+ },
  "Winter": {
   "en": "Winter",
   "fr": "Hiver",
@@ -59600,6 +60013,13 @@
   "fr": "Zèbre",
   "it": "Zebra",
   "rm": "Zebra"
+ },
+ "Zehn": {
+  "en": "Ten",
+  "fr": "Dix",
+  "it": "Dieci",
+  "rm": "Diesch",
+  "?": "rm: Sim 3.132.0 (Korrekturlesen)"
  },
  "Zeichen %s": {
   "en": "Signs %s",

@@ -178,8 +178,20 @@ def teil_a(ns):
                             ("transmit", fn(src, "async function transmit("), SHA_TRANSMIT)):
         ok(hashlib.sha256(txt.encode("utf-8")).hexdigest() == soll, f"{name} unverändert aus seiner Seite (Prüfsumme)")
     ok(src == ns["FUNK_PAGE"], "funk/index.html = FUNK_PAGE in quelle/639zzzf_funk.py")
-    r = subprocess.run([sys.executable, os.path.join(REPO, "werkzeuge", "funk_pwa.py"), "--pruefen"], capture_output=True, text=True, timeout=120)
-    ok(r.returncode == 0, "funk/ passt zu quelle/ (werkzeuge/funk_pwa.py --pruefen): " + r.stdout.strip())
+    # like «funk_pwa.py --pruefen», but the icons by their pixels (every one, no tolerance): the same picture is packed into other PNG bytes
+    # on some computers (red there although nothing was out of date); all other files byte by byte
+    code = ("import os, sys, cv2, numpy as np; sys.path.insert(0, sys.argv[1]); import funk_pwa as F\n"
+            "def gleich(n, neu):\n"
+            "    p = os.path.join(F.ZIEL, n)\n"
+            "    if not os.path.exists(p): return False\n"
+            "    alt = open(p, 'rb').read()\n"
+            "    if alt == neu or not n.endswith('.png'): return alt == neu\n"
+            "    a, b = (cv2.imdecode(np.frombuffer(x, np.uint8), cv2.IMREAD_UNCHANGED) for x in (alt, neu))\n"
+            "    return a is not None and b is not None and a.shape == b.shape and bool((a == b).all())\n"
+            "falsch = [n for n, d in F.dateien().items() if not gleich(n, d)]\n"
+            "print('funk/ passt zu quelle/' if not falsch else 'funk/ veraltet: ' + ', '.join(falsch)); sys.exit(1 if falsch else 0)")
+    r = subprocess.run([sys.executable, "-c", code, os.path.join(REPO, "werkzeuge")], capture_output=True, text=True, timeout=120)
+    ok(r.returncode == 0, "funk/ passt zu quelle/ (werkzeuge/funk_pwa.py --pruefen, Symbole nach Bildpunkten): " + (r.stdout.strip() or r.stderr.strip()[-300:]))
     aussen = re.findall(r"""(?:src|href|action)\s*=\s*["']?(?:https?:)?//(?!'\+location\.hostname)""", src)   # (der eigene Rechner: die sichere Seite von MoveEye) + re.findall(r"""(?:fetch|import|XMLHttpRequest|WebSocket|EventSource)\s*\(""", src)
     ok(not aussen, f"keine Anfragen nach aussen ({aussen[:3]})")
     ok("innerHTML" not in src and "eval(" not in src and "document.write" not in src, "kein innerHTML / eval / document.write")
