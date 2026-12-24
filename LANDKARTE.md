@@ -5242,6 +5242,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `apple_home_test.py` – Test «🏠 Apple Home» (Teil 639zzzo) – ohne echte Installation, ohne echtes sudo, ohne echtes systemd:
 - `aufnahme_8gb_test.py` – Test «Aufnahmeordner 8 GB» (4.18.1, Teil 639zzzzs, Wunsch des Besitzers, Karte 32 GB):
 - `aufnahme_codec_test.py` – Test: Aufnahme mit Ersatz-Encoder (MoveEye 4.14.1, Teil 420 open_writer) – nie ohne Aufnahme, wenn ein Encoder fehlt.
+- `ausgelassen.py` – Ausgelassene Teile laut melden (Besitzer 24.12.2026, 22:35): ein Test, der einen Teil überspringt, weil hier etwas fehlt (tkinter,
 - `b3d_test.gd` – Test des Draco-Entpackers (scripts/draco.gd) und des glb-Lesers der 3D-Gebäude (scripts/b3d.gd), ohne Internet:
 - `baeume_bilder.gd` – Vorher/Nachher-Bilder der Bäume (Grafik «Bäume nah / fern», 21.12.2026) – wie flora_bilder.gd, dazu pro Ansicht
 - `baeume_gfx_test.gd` – Test Grafik «Bäume nah / fern» (21.12.2026, scripts/baeume.gd, flora.gd, bib_berg.gd): ohne Bild (headless) geprüft:
@@ -5381,6 +5382,8 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `gopro_hero8_test.py` – Test «GoPro Hero 8 über Bluetooth (inoffiziell)» (MoveEye Teil 639zzzzzzg) – ohne echte GoPro, ohne echtes Netz.
 - `gopro_test.py` – Test «GoPro als Zusatzkamera» (Teil 639zzzzzze_gopro_kern) am echten Programm – ohne echte GoPro.
 - `grafik_natur_test.gd` – Test (ohne Bild): «Grafik Wasser / Himmel / Ultra» (grafik_natur.gd, grafik_ultra.gd, Stufe «Ultra» in quality.gd / grafik_hoch.gd).
+- `gross_start.py` – Startschutz: die grosse Prüfung (volles CI) erst starten, wenn Vorlauf und Probe grün sind (Besitzer 24.12.2026, 22:35, Codewort:
+- `gross_start_test.py` – Test für werkzeuge/gross_start.py und ausgelassen.py (Startschutz, Besitzer 24.12.2026, 22:35) – ohne Netz.
 - `grossvater_web_browser_test.py` – Test «Die Karte des Grossvaters» im Browser (Besitzer 29.11.2026): das Paket grossvater-web.zip (Vorlage «Grossvater Web»,
 - `grossvater_web_test.gd` – Test «Die Karte des Grossvaters» im Browser (Besitzer 29.11.2026): die Hauptszene der eigenen Web-Ausgabe (grossvater.tscn,
 - `hauptdatei_groesse_test.py` – Test «Hauptdatei-Grösse» (Paket «Hauptdatei kleiner», 12.11.2026): die Programmdatei webcam_bewegung_X_Y_Z.py bleibt klar
