@@ -19,6 +19,7 @@ const StilFels = preload("res://scripts/stil_fels.gd")
 const StilLicht = preload("res://scripts/stil_licht.gd")
 const StilWasser = preload("res://scripts/stil_wasser.gd")
 const Bib = preload("res://scripts/kit_k6_bib.gd")
+const KitS = preload("res://scripts/kit_schlucht.gd")
 
 class BaumWurzel extends RefCounted:
 	"""stands for the scene in flora.gd / bib_objekte.gd: the same main, but an own root for the trees"""
@@ -114,6 +115,8 @@ static func moeglich(main) -> bool:
 
 static func einbauen(k) -> Node3D:
 	"""for the chapter that is running: the picture in the new style, null = as before"""
+	if int(k.kapitel) in [1, 3]:                             # in the Bergtal itself
+		return load("res://scripts/tal_optik.gd").einbauen_tal(k)
 	if not int(k.kapitel) in [2, 4, 5] or k.par == null or k.par.schlucht == null or k.par.lite or not moeglich(k.main):
 		return null
 	var o: Node3D = load("res://scripts/k%d_optik.gd" % int(k.kapitel)).new()
@@ -139,16 +142,7 @@ func aufbauen() -> void:
 		return
 	var t0 := Time.get_ticks_msec()
 	an_ist = true
-	_nz = _rausch(17, 1.0 / 11.0, 3)
-	_zell = FastNoiseLite.new()
-	_zell.seed = 19
-	_zell.noise_type = FastNoiseLite.TYPE_CELLULAR
-	_zell.cellular_return_type = FastNoiseLite.RETURN_CELL_VALUE
-	_zell.cellular_jitter = 0.9
-	_zell.frequency = 1.0 / 2.6
-	_zell.domain_warp_enabled = true
-	_zell.domain_warp_amplitude = 1.6
-	_zell.domain_warp_frequency = 0.12
+	_rauschen_bauen()
 	_weg_l.clear()
 	var wege: Dictionary = par.daten.get_script_constant_map().get("WEGE", {})
 	var schon := {}
@@ -196,6 +190,19 @@ func aufbauen() -> void:
 	info_d["ms"] = Time.get_ticks_msec() - t0
 	info_d["netz_ms"] = t1 - t0
 	print("SCHLUCHT-OPTIK k", kit.kapitel, " ", info_d)
+
+
+func _rauschen_bauen() -> void:
+	_nz = _rausch(17, 1.0 / 11.0, 3)
+	_zell = FastNoiseLite.new()
+	_zell.seed = 19
+	_zell.noise_type = FastNoiseLite.TYPE_CELLULAR
+	_zell.cellular_return_type = FastNoiseLite.RETURN_CELL_VALUE
+	_zell.cellular_jitter = 0.9
+	_zell.frequency = 1.0 / 2.6
+	_zell.domain_warp_enabled = true
+	_zell.domain_warp_amplitude = 1.6
+	_zell.domain_warp_frequency = 0.12
 
 
 func abbauen() -> void:
@@ -340,19 +347,26 @@ func _process(dt: float) -> void:
 	else:
 		_licht_k = StilLicht.nachfuehren(_licht_k, dt, m, not _licht_an())
 		StilLicht.setzen(m, _licht_k, L)
+	_hell_tick(dt, w)
+	_nah_tick()
+	_schatten_tick()
+
+
+func _hell_tick(dt: float, w: Dictionary) -> void:
+	"""the brightness of rock and ground for the light that is"""
 	var tag := lerpf(1.0, float(w["schatten"]), float(m.sun_behind_hills()))         # (the sun behind the mountain: all in the shade)
 	var ziel: float = lerpf(lerpf(float(w["dunkel"]), tag, _licht_k), float(w["nacht"]), _ist_nacht()) * float(w["hell"])
 	var h := ziel if _hell < 0.0 or _licht_k > 0.0 and _licht_k < 1.0 else move_toward(_hell, ziel, dt * 1.5)
 	if absf(h - _hell) > 0.004:
 		_hell = h
 		for mt in [boden_mt, fels_mt, kante_mt] + _fels_extra:
+			if mt == null:
+				continue
 			mt.set_shader_parameter("hell", h)
 		if _gras_mt != null:
 			_gras_mt.set_shader_parameter("grass_tint", GRAS_TON * h)
 		if _farn_mt != null:
 			_farn_mt.set_shader_parameter("hell", h)
-	_nah_tick()
-	_schatten_tick()
 
 
 var _schatten_aus := false
@@ -674,11 +688,12 @@ func _tritt(rx: float, rz: float, tief: float, saat: int) -> ArrayMesh:
 
 func _felsteile() -> void:
 	var saat := 0
-	var alt_sh: Shader = sch._fels_sh
+	var alt_sh: Shader = KitS._fels_sh
+	var netz = sch.mesh_mi if sch != null else null            # (Kapitel 3: no gorge)
 	for x in par.holder.find_children("*", "MeshInstance3D", true, false):
 		var mi: MeshInstance3D = x
 		var am = mi.material_override
-		if not (am is ShaderMaterial) or (am as ShaderMaterial).shader != alt_sh or mi == sch.mesh_mi or is_ancestor_of(mi):
+		if not (am is ShaderMaterial) or (am as ShaderMaterial).shader != alt_sh or mi == netz or is_ancestor_of(mi):
 			continue
 		saat += 1
 		if mi.mesh is CylinderMesh:                            # the oval cap on a box: the new block needs none
@@ -687,8 +702,8 @@ func _felsteile() -> void:
 		if mi.mesh is BoxMesh:
 			var g: Vector3 = (mi.mesh as BoxMesh).size
 			_setzen(mi, "mesh", _mauer(g, saat, clampf(minf(g.x, g.z) * 0.28, 0.04, 0.3)))
-		elif mi.mesh is SphereMesh:
-			_setzen(mi, "mesh", _rau(mi.mesh, saat, 0.2))
+		elif mi.mesh is SphereMesh:                            # (Kapitel 3: the Seeblock keeps its shape, signs and box lie on it)
+			_setzen(mi, "mesh", _rau(mi.mesh, saat, 0.2) if sch != null else StilFels.faerben(mi.mesh, Color(1.0, 0.4, 0.0)))
 		_setzen(mi, "material_override", fels_mt)
 	info_d["felsteile"] = saat
 	for id in par.dinge:
@@ -709,7 +724,7 @@ func _felsteile() -> void:
 			for mi in (e["node"] as Node3D).get_children():
 				if mi is MeshInstance3D and (mi as MeshInstance3D).layers & 1 and (mi as MeshInstance3D).material_override == fels_mt:
 					saat += 1
-					_setzen(mi, "mesh", _tritt(float(d["lq"]) * 1.2, float(d["ls"]) * 1.2, float(d["top"]) + 0.45, saat))
+					_setzen(mi, "mesh", _tritt(float(d["lq"]) * 1.2, float(d["ls"]) * 1.2, (float(d["top"]) if d.has("top") else maxf(float(e["top"]) - float(par._H(e["c"].x, e["c"].y)), 0.35)) + 0.45, saat))
 					_setzen(mi, "scale", Vector3.ONE)
 					_setzen(mi, "position", Vector3(0, 0.35 + 0.015, 0))
 

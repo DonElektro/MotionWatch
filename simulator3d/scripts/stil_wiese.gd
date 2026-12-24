@@ -31,6 +31,7 @@ var strecken: Array = []               # [a, b, half width (, "weg" | "bach")]: 
 var felder := {}
 var offen: Array = []
 var kamera: Camera3D = null            # tools: this camera instead of the one of the window
+var immer: Array = []                  # [centre, radius]: always planted there (the cameras of MoveEye)
 var weit := 42.0
 var je_m2 := 3.4
 var n_gras := 0
@@ -318,6 +319,10 @@ func _gewollt(c: Vector2) -> Dictionary:
 	for j in range(int(floor((c.y - weit) / FELD)), int(floor((c.y + weit) / FELD)) + 1):
 		for i in range(int(floor((c.x - weit) / FELD)), int(floor((c.x + weit) / FELD)) + 1):
 			if ((Vector2(i, j) + Vector2(0.5, 0.5)) * FELD).distance_to(c) < weit + FELD * 0.71:
+				out[Vector2i(i, j)] = true
+	for e in immer:
+		for j in range(int(floor((e[0].y - e[1]) / FELD)), int(floor((e[0].y + e[1]) / FELD)) + 1):
+			for i in range(int(floor((e[0].x - e[1]) / FELD)), int(floor((e[0].x + e[1]) / FELD)) + 1):
 				out[Vector2i(i, j)] = true
 	return out
 

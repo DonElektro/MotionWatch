@@ -18,8 +18,9 @@ static func nachfuehren(k: float, dt: float, m, innen: bool) -> float:
 	return move_toward(k, 1.0 if str(m.weather) == "clear" and not innen else 0.0, dt * 0.5)
 
 
-static func setzen(m, kraft: float, w: Dictionary = OFFEN) -> bool:
-	"""true = the light is set (false: other weather, indoors, night, IR, thermal picture - as before)"""
+static func setzen(m, kraft: float, w: Dictionary = OFFEN, umg: Environment = null) -> bool:
+	"""true = the light is set (false: other weather, indoors, night, IR, thermal picture - as before).
+	umg: the own surroundings of the player's view (tal_optik.gd, in the Bergtal) - then main.env and the sun stay untouched"""
 	if m == null or m.env == null or m.sun == null or not m.has_method("sun_pos"):
 		return false
 	var k = m.get("kit")
@@ -28,7 +29,7 @@ static func setzen(m, kraft: float, w: Dictionary = OFFEN) -> bool:
 	var sp: Vector2 = m.sun_pos()
 	var tag := smoothstep(-2.0, 6.0, sp.x)
 	if tag <= 0.02 or kraft <= 0.0:
-		if m.env.fog_sky_affect < 0.349 and k != null and bool(k.get("running")):   # just gone back: the light of main again, at once
+		if umg == null and m.env.fog_sky_affect < 0.349 and k != null and bool(k.get("running")):   # just gone back: the light of main again, at once
 			m.env.fog_sky_affect = 0.35
 			m._update_sky()
 		return false
@@ -37,9 +38,10 @@ static func setzen(m, kraft: float, w: Dictionary = OFFEN) -> bool:
 	var so: Color = w["sonne_farbe"]
 	var berg := float(m.sun_behind_hills()) if m.has_method("sun_behind_hills") else 0.0      # behind the mountains: no sun, as before
 	var s = m.sun
-	var e = m.env
-	s.light_color = (s.light_color as Color).lerp(so.lerp(Color(1.0, 0.67, 0.38), ab).lerp(Color(1.0, 0.9, 0.78), mo * 0.6), kraft)
-	s.light_energy = lerpf(s.light_energy, lerpf(float(w["sonne"]), float(w["sonne"]) * 1.2, ab) * tag * (1.0 - berg), kraft)
+	var e = umg if umg != null else m.env
+	if umg == null:
+		s.light_color = (s.light_color as Color).lerp(so.lerp(Color(1.0, 0.67, 0.38), ab).lerp(Color(1.0, 0.9, 0.78), mo * 0.6), kraft)
+		s.light_energy = lerpf(s.light_energy, lerpf(float(w["sonne"]), float(w["sonne"]) * 1.2, ab) * tag * (1.0 - berg), kraft)
 	e.ambient_light_color = (e.ambient_light_color as Color).lerp((w["umgebung_farbe"] as Color).lerp(Color(0.86, 0.74, 0.64), ab * 0.8), kraft)
 	e.ambient_light_energy = lerpf(e.ambient_light_energy, lerpf(float(w["umgebung"]), float(w["umgebung"]) * 1.3, ab) * lerpf(0.45, 1.0, tag), kraft)
 	e.tonemap_exposure = lerpf(e.tonemap_exposure, lerpf(float(w["belichtung"]), float(w["belichtung"]) * 1.1, ab), kraft)

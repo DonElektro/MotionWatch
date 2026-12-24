@@ -185,6 +185,14 @@ void fragment() {
 	float na = max(mix(COLOR.b * 0.8, nf, s), nass_k * (0.6 + 0.8 * mid));
 	col *= 1.0 - 0.22 * nass_k;
 	col *= COLOR.r * hell;
+	// at night «hell» is 2 to 3: the light rock hit the limit «deckel» everywhere and became one flat blue surface (Kapitel 5, 24.12.2026).
+	// Bright colours are bent softly towards the limit there, so stone, joints and stains stay to be seen; by day nothing changes
+	float ueber = smoothstep(1.5, 2.1, hell);
+	if (ueber > 0.0) {
+		float l = max(max(col.r, col.g), max(col.b, 0.001));
+		float e = max(l - 0.12, 0.0);
+		col *= mix(1.0, (min(l, 0.12) + e / (1.0 + e / (deckel * 1.05))) / l, ueber);
+	}
 	col = mix(col, vec3(0.9, 0.92, 0.95), snow_amount * smoothstep(0.4, 0.8, n.y));
 	vec3 nw = normalize(n + dk + vec3(0.0, 0.12, 0.0));
 	NORMAL = normalize((VIEW_MATRIX * vec4(nw, 0.0)).xyz);

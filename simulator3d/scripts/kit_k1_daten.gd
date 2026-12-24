@@ -17,6 +17,9 @@ const ENDE := "Ende von Kapitel 1 – weiter mit Kapitel 2 «Wo der Bach zweimal
 const ACHSE := [Vector2(51.0, 3.0), Vector2(0.0, 1.0)]
 const LAGER := Vector2(44.5, -6.0)                 # MoveEye on its tripod, west of the door (bergtal «frei»)
 const START := {"wetter": "rain", "stunde": 15.5}  # arrival in the rain, afternoon
+const KLAR_TROCKEN := true                          # clear weather: the ground is dry (kit_abenteuer._trocken_bei_klar, 24.12.2026)
+# the morning has the sun of a summer day (in November it stood behind the mountain); afternoon, evening, night and moon keep STORY_DATUM
+const DATUM_SZENEN := {"s10_morgen": {"year": 2026, "month": 7, "day": 15}}
 
 const ROLLEN := ["enkelin", "enkel", "tochter", "sohn"]
 const ROLLE_NAME := {"enkelin": "Enkelin", "enkel": "Enkel", "tochter": "Tochter", "sohn": "Sohn"}
