@@ -159,14 +159,34 @@ func _farnprobe(pf: String) -> void:
 	var mt: ShaderMaterial = L._farn_mt
 	for u in mt.shader.get_shader_uniform_list():
 		print("LAND probe ", u["name"], " = ", mt.get_shader_parameter(u["name"]))
+	# (first probe: the same ferns were right with one freshly made shader and flat blue with another, every time the same ones)
 	var alt: Shader = mt.shader
-	var code := alt.code
-	for v in [["ohne_backlight", code.replace("	BACKLIGHT = c * 0.5;", "")], ["fest", code.replace("	BACKLIGHT = c * 0.5;", "	ALBEDO = vec3(0.1, 0.3, 0.05);")],
-			["farbe", code.replace("ALBEDO = mix", "EMISSION = COLOR.rgb;\n	ALBEDO = mix")], ["glatt", code.replace("		NORMAL = -NORMAL; ", "		//")], ["alt", code]]:
-		var sh := Shader.new()
-		sh.code = v[1]
-		mt.shader = sh
-		await create_timer(1.5).timeout
+	var ohne := alt.code.replace("	BACKLIGHT = c * 0.5;", "")
+	var farne := []
+	for n in L.get_children():
+		if n is MultiMeshInstance3D and (n as MultiMeshInstance3D).material_override == mt:
+			farne.append(n)
+	print("LAND probe farn-felder ", farne.size(), " farben ", farne.map(func(n): return n.multimesh.use_colors))
+	for v in [["ohne_1s", ohne, 1.5, 0], ["ohne_10s", "", 9.0, 0], ["ohne_farben", "", 1.5, 1], ["ohne_farben_weg", "", 1.5, 2], ["ohne_max", ohne.replace("pow(COLOR.rgb", "pow(max(COLOR.rgb, vec3(0.0))"), 1.5, 0],
+			["ohne_grund", ohne.replace("pow(COLOR.rgb, vec3(2.2))", "vec3(0.1, 0.2, 0.03)"), 1.5, 0], ["alt", alt.code, 1.5, 0]]:
+		if v[1] != "":
+			var sh := Shader.new()
+			sh.code = v[1]
+			mt.shader = sh
+		if v[3] > 0:
+			for n in farne:
+				var o: MultiMesh = n.multimesh
+				var mm := MultiMesh.new()
+				mm.transform_format = MultiMesh.TRANSFORM_3D
+				mm.use_colors = v[3] == 1
+				mm.mesh = o.mesh
+				mm.instance_count = o.instance_count
+				for i in range(o.instance_count):
+					mm.set_instance_transform(i, o.get_instance_transform(i))
+					if v[3] == 1:
+						mm.set_instance_color(i, Color.WHITE)
+				n.multimesh = mm
+		await create_timer(v[2]).timeout
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png("%s_%s.png" % [pf, v[0]])
 	mt.shader = alt
