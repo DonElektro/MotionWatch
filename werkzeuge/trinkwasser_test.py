@@ -424,12 +424,14 @@ def teil_b(datei, pk_data, web, bilder):
                             print(f"  Hinweis: {pk}: zweiter Tipp kam nicht an ({str(e).splitlines()[0][:80]}) - nochmals getippt", flush=True)
                             continue
                         break
-                st_ = {}
-                for _i in range(120):
+                # pg.wait_for_timeout statt time.sleep: ctx.route gibt jede Anfrage erst frei, wenn Playwright an die Reihe kommt. Mit
+                # time.sleep blieb das «install» manchmal 60 s im Test selbst hängen (Nachtlauf 51539656938: Server nie gefragt)
+                st_, ende = {}, time.time() + 90
+                while time.time() < ende:
                     st_ = req("/api/karte/osm")[1].get("pakete", {}).get(pk, {})
-                    if st_.get("on"):
+                    if st_.get("on") or (st_.get("dl") or {}).get("msg"):      # fertig oder mit Meldung gescheitert
                         break
-                    time.sleep(0.5)
+                    pg.wait_for_timeout(500)
                 kasten = "#op-" + pk + " .op-inst"
                 ok(st_.get("on"), f"{pk}: über den Knopf geladen (Grösse + sha256 geprüft)"
                    + ("" if st_.get("on") else " - Anfrage %s, Zustand %s, Kasten «%s»" % ("gesendet" if gesendet else "NICHT gesendet", json.dumps(st_.get("dl")),

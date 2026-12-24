@@ -73,7 +73,7 @@ def main():
     a = ap.parse_args()
     datei = os.path.abspath(a.datei or KA.neueste_datei())
     print(f"Karte Flug · {os.path.basename(datei)}", flush=True)
-    from playwright.sync_api import sync_playwright
+    from playwright.sync_api import TimeoutError as PwTimeout, sync_playwright
     from piper_test import Srv
     tmp = tempfile.mkdtemp(prefix="mw_kflug_")
     p = None
@@ -135,6 +135,28 @@ def main():
             pg.on("console", lambda m: errs.append(m.text[:200]) if m.type == "error" and "dem dimension" in m.text else None)
             auf = "() => { const k = document.getElementById('kf'); return k && !k.classList.contains('laden'); }"
             lage_ = "() => { const c = KQMAP.getCenter(); return [c.lng, c.lat, KQMAP.getZoom(), KQMAP.getPitch(), KQMAP.getBearing(), KQMAP.getMaxPitch(), !!KQMAP.getTerrain(), KQMAP.getStyle().layers.length, KQMAP.dragPan.isEnabled(), KQMAP.getPixelRatio()].map(v => typeof v === 'number' ? +v.toFixed(4) : v); }"
+
+            def warte(js, sek=30):
+                """auf einen Zustand der Seite warten -> True / False (statt nach fester Zeit einmal nachzuschauen)"""
+                try:
+                    pg.wait_for_function(js, timeout=sek * 1000)
+                    return True
+                except PwTimeout:
+                    return False
+
+            def tippe(sel, fertig, mal=4):
+                """Knopf im laufenden Flug antippen, bis «fertig» gilt. Auf dem Prüfrechner (Software-3D) dauert ein Bild des Flugs Sekunden:
+                pg.click wartet mehrmals auf ein Bild und lief so in die Zeitgrenze (CI 51558376878), und die Knöpfe gehen nach 3 s wieder
+                weg. Darum ein echter Tipp auf die Stelle des Knopfs. Ist er gerade weg, trifft der Tipp die Karte und holt ihn zurück,
+                der nächste Tipp trifft ihn - wie bei einem Menschen. Nochmals getippt wird nur, solange sich nichts getan hat."""
+                for i in range(mal):
+                    b = pg.evaluate("s => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }", sel)
+                    if b:
+                        pg.touchscreen.tap(*b)
+                    if warte(fertig, 10 if i < mal - 1 else 30):
+                        return True
+                    print(f"  Hinweis: {sel}: Tipp {i + 1} ohne Wirkung", flush=True)
+                return False
             bm = req("/api/karte/berg")[1]
             for welt in ("ch", "berg"):
                 pg.goto(base + "/karte?welt=" + welt)
@@ -162,8 +184,11 @@ def main():
                     pg.wait_for_function("() => document.getElementById('kf').classList.contains('leer')", timeout=30000)
                     pg.wait_for_timeout(500)
                     ok(pg.evaluate("() => ['kf-x', 'kf-f', 'kf-p', 'kf-s'].every(i => getComputedStyle(document.getElementById(i)).pointerEvents === 'none') && ['kf-i', 'kf-k', 'kf-h'].every(i => getComputedStyle(document.getElementById(i)).opacity === '1')"), "nach 3 s sind nur die Knöpfe weg")
-                    pg.touchscreen.tap(195, 300); pg.wait_for_timeout(500)
-                    ok(pg.evaluate("() => !document.getElementById('kf').classList.contains('leer')"), "Antippen holt die Knöpfe zurück")
+                    # mitschreiben statt nachschauen: bei langsamen Bildern sind die 3 s vorbei, bevor der Test wieder fragen kann
+                    pg.evaluate("""() => { const k = document.getElementById('kf'); window.kfDa = false; new MutationObserver((_m, o) => { if (k.classList.contains('leer')) return;
+                        o.disconnect(); window.kfDa = ['kf-x', 'kf-f', 'kf-p', 'kf-s'].every(i => getComputedStyle(document.getElementById(i)).pointerEvents !== 'none'); }).observe(k, {attributes: true, attributeFilter: ['class']}); }""")
+                    pg.touchscreen.tap(195, 300)
+                    ok(warte("() => window.kfDa"), "Antippen holt die Knöpfe zurück")
                 pg.evaluate("() => KF.zu(0.5)")
                 tx = pg.inner_text("#kf-i").split("\n")
                 ok(tx[0].endswith("km/h") and "," in tx[0] and tx[1].endswith(" m") and " von " in tx[2] and tx[2].endswith("km"), f"{welt}: Tempo, Höhe, Kilometer: {tx}")
@@ -177,11 +202,15 @@ def main():
                 ok(abs(pg.evaluate("() => KF.st.u") - 0.25) < 0.02, f"{welt}: Antippen im Höhenprofil springt dorthin")
                 if welt == "ch":
                     ok(K["plan"] and pg.evaluate("() => { const q = KF.st.plan[0]; KF.zu((q.u0 + q.u1) / 2); const e = document.getElementById('kf-o'); return e.classList.contains('an') && e.innerText.startsWith(q.o[0]); }"), f"Orte beim Vorbeiflug: {K['plan']}")
-                    pg.click("#kf-s"); ok(pg.inner_text("#kf-s") == "2×", "Tempo des Flugs: 1× → 2×")
-                    pg.click("#kf-f"); pg.wait_for_timeout(1200)
-                    ok(pg.evaluate("() => document.getElementById('kq-map').classList.contains('kq-fs') && document.getElementById('kf-f').dataset.n === 'aus' && document.getElementById('kf-h').getBoundingClientRect().bottom <= innerHeight"), "Vollbild während des Flugs")
-                pg.evaluate("() => { KF.st.box.classList.remove('leer'); }"); pg.click("#kf-x"); pg.wait_for_timeout(2500)
-                nach = pg.evaluate(lage_)
+                    ok(tippe("#kf-s", "() => document.getElementById('kf-s').innerText !== '1×'") and pg.inner_text("#kf-s") == "2×", "Tempo des Flugs: 1× → 2×")
+                    tippe("#kf-f", "() => document.getElementById('kq-map').classList.contains('kq-fs')")
+                    ok(warte("() => document.getElementById('kq-map').classList.contains('kq-fs') && document.getElementById('kf-f').dataset.n === 'aus' && document.getElementById('kf-h').getBoundingClientRect().bottom <= innerHeight"), "Vollbild während des Flugs")
+                tippe("#kf-x", "() => !document.getElementById('kf')"); pg.wait_for_timeout(2500)
+                for _i in range(40):                       # die Karte stellt sich über mehrere Bilder zurück
+                    nach = pg.evaluate(lage_)
+                    if nach == vor and pg.evaluate(wc) == wv:
+                        break
+                    pg.wait_for_timeout(500)
                 ok(nach == vor and pg.evaluate(wc) == wv and pg.evaluate("() => !document.getElementById('kf') && !document.getElementById('kq-map').classList.contains('kf-an') && !document.getElementById('kq-map').classList.contains('kq-fs')"), f"{welt}: nach × ist die Karte wie vorher" + ("" if nach == vor else f" ({vor} / {nach})"))
             pg.goto(base + "/karte?welt=ch&touren=1"); pg.wait_for_selector("#kt:not([hidden])", timeout=90000); pg.wait_for_timeout(2500)
             y_ = pg.locator("#kt h2").bounding_box()["y"]
