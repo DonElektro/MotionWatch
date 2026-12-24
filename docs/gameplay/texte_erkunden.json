@@ -1,0 +1,135 @@
+{
+ "%.1f km · %d m hinauf · %d Funde": {
+  "de": "%.1f km · %d m hinauf · %d Funde",
+  "fr": "%.1f km · %d m de montée · %d trouvailles",
+  "it": "%.1f km · %d m di salita · %d scoperte",
+  "rm": "%.1f km · %d m ensi · %d scuvertas",
+  "en": "%.1f km · %d m up · %d finds"
+ },
+ "Abseilen – dafür braucht es ein Seil": {
+  "de": "Abseilen – dafür braucht es ein Seil",
+  "fr": "Descente en rappel – il faut une corde",
+  "it": "Calata – serve una corda",
+  "rm": "Laschar giu cun la corda – i dovra ina corda",
+  "en": "Abseil – you need a rope for this"
+ },
+ "Dafür braucht es den Kompass im Rucksack": {
+  "de": "Dafür braucht es den Kompass im Rucksack",
+  "fr": "Il faut la boussole dans le sac à dos",
+  "it": "Serve la bussola nello zaino",
+  "rm": "Per quai dovri il cumpass en il satgados",
+  "en": "You need the compass in your backpack for this"
+ },
+ "Dem Tschuggenbach nach hinauf, über den Chalchstock bis zum Eis.": {
+  "de": "Dem Tschuggenbach nach hinauf, über den Chalchstock bis zum Eis.",
+  "fr": "En montant le long du Tschuggenbach, par le Chalchstock jusqu’à la glace.",
+  "it": "Su lungo il Tschuggenbach, oltre il Chalchstock fino al ghiaccio.",
+  "rm": "Ensi per lung dal Tschuggenbach, sur il Chalchstock fin tar il glatsch.",
+  "en": "Up along the Tschuggenbach, over the Chalchstock to the ice."
+ },
+ "Der Passweg zur Furgga: das alte Hospiz, die Aussicht und der Säumerweg.": {
+  "de": "Der Passweg zur Furgga: das alte Hospiz, die Aussicht und der Säumerweg.",
+  "fr": "Le sentier du col vers la Furgga : le vieil hospice, la vue et le chemin muletier.",
+  "it": "Il sentiero del passo verso la Furgga: il vecchio ospizio, la vista e la mulattiera.",
+  "rm": "La senda dal pass a la Furgga: il vegl ospezi, la vista ed il traject da sumaders.",
+  "en": "The pass trail to the Furgga: the old hospice, the view and the mule track."
+ },
+ "Durch die Schlucht zum Gumpifall und weiter zur Kapelle St. Jodern.": {
+  "de": "Durch die Schlucht zum Gumpifall und weiter zur Kapelle St. Jodern.",
+  "fr": "Par la gorge jusqu’à la Gumpifall, puis à la chapelle St-Jodern.",
+  "it": "Attraverso la gola fino alla Gumpifall e poi alla cappella di San Jodern.",
+  "rm": "Tras la chavorgia tar il Gumpifall e vinavant tar la chaplutta da Son Jodern.",
+  "en": "Through the gorge to the Gumpifall and on to the chapel of St. Jodern."
+ },
+ "Fund": {
+  "de": "Fund",
+  "fr": "Trouvaille",
+  "it": "Scoperta",
+  "rm": "Scuverta",
+  "en": "Find"
+ },
+ "Fund %d von %d: %s": {
+  "de": "Fund %d von %d: %s",
+  "fr": "Trouvaille %d sur %d : %s",
+  "it": "Scoperta %d di %d: %s",
+  "rm": "Scuverta %d da %d: %s",
+  "en": "Find %d of %d: %s"
+ },
+ "Gletschertour": {
+  "de": "Gletschertour",
+  "fr": "Tour du glacier",
+  "it": "Giro del ghiacciaio",
+  "rm": "Tura dal glatscher",
+  "en": "Glacier tour"
+ },
+ "Nicht während der Geschichte": {
+  "de": "Nicht während der Geschichte",
+  "fr": "Pas pendant l’histoire",
+  "it": "Non durante la storia",
+  "rm": "Betg durant l’istorgia",
+  "en": "Not during the story"
+ },
+ "Passwanderung": {
+  "de": "Passwanderung",
+  "fr": "Randonnée du col",
+  "it": "Escursione al passo",
+  "rm": "Viandada sin il pass",
+  "en": "Pass hike"
+ },
+ "Rund um den Gumpisee und zurück zur Alp Tschuggen.": {
+  "de": "Rund um den Gumpisee und zurück zur Alp Tschuggen.",
+  "fr": "Le tour du Gumpisee et retour à l’Alp Tschuggen.",
+  "it": "Intorno al Gumpisee e ritorno all’Alp Tschuggen.",
+  "rm": "Enturn il Gumpisee ed enavos a l’Alp Tschuggen.",
+  "en": "Around the Gumpisee and back to Alp Tschuggen."
+ },
+ "Seerunde": {
+  "de": "Seerunde",
+  "fr": "Tour du lac",
+  "it": "Giro del lago",
+  "rm": "Gir dal lai",
+  "en": "Lake loop"
+ },
+ "Tagestouren": {
+  "de": "Tagestouren",
+  "fr": "Randonnées d’un jour",
+  "it": "Escursioni di un giorno",
+  "rm": "Turas dal di",
+  "en": "Day tours"
+ },
+ "Tagestouren gibt es nur im Bergtal": {
+  "de": "Tagestouren gibt es nur im Bergtal",
+  "fr": "Les randonnées d’un jour n’existent que dans la vallée de montagne",
+  "it": "Le escursioni di un giorno ci sono solo nella valle di montagna",
+  "rm": "Turas dal di datti mo en la val da muntogna",
+  "en": "Day tours are only in the mountain valley"
+ },
+ "Tour beenden": {
+  "de": "Tour beenden",
+  "fr": "Terminer la randonnée",
+  "it": "Termina l’escursione",
+  "rm": "Finir la tura",
+  "en": "End tour"
+ },
+ "Tour beendet": {
+  "de": "Tour beendet",
+  "fr": "Randonnée terminée",
+  "it": "Escursione terminata",
+  "rm": "Tura finida",
+  "en": "Tour ended"
+ },
+ "Tour geschafft: %s": {
+  "de": "Tour geschafft: %s",
+  "fr": "Randonnée réussie : %s",
+  "it": "Escursione completata: %s",
+  "rm": "Tura reussida: %s",
+  "en": "Tour completed: %s"
+ },
+ "Tour «%s» – folge dem gelben Pfeil im Kompass": {
+  "de": "Tour «%s» – folge dem gelben Pfeil im Kompass",
+  "fr": "Randonnée « %s » – suis la flèche jaune de la boussole",
+  "it": "Escursione «%s» – segui la freccia gialla della bussola",
+  "rm": "Tura «%s» – suonda la frizza melna en il cumpass",
+  "en": "Tour “%s” – follow the yellow arrow in the compass"
+ }
+}
