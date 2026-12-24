@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-24 08:02",
+ "generated": "2026-12-24 09:52",
  "versions": [
+  {
+   "version": "5.30.0",
+   "file": "webcam_bewegung_5_30_0.py",
+   "url": "",
+   "sha256": "23983abe61b1f522fcd5a8c7a09076dd80cd79ce6483508155a6ec3c2c1452d1",
+   "date": "2026-12-24 09:51",
+   "notes": "3× schnell aufs MoveEye-Logo tippen öffnet die eigene «Anzeige» (Webseite, Adresse unter System → Gerät & Hilfe, nur der Besitzer trägt sie ein); Besitzer und Familie, auch im Pi-Fenster. Kleines: Spielen: «Die Karte des Grossvaters» ohne «Neu beginnen», wie im Simulator (Kapitel wählen: «Im Simulator öffnen»), ganz durchgespielt beginnt «Starten» wieder bei Kapitel 1; Touren: nach dem Laden der Höhendaten stimmt die Anzeige sofort",
+   "size": 4031317,
+   "sig": "fb72a9438125486bc1f8a12d5b5fadb0760883764b90d5931a6c97101c39e96dbab794b80569e6dd66aede4f395dc98f6e85be1005f40eef780950adf83fd206",
+   "data": {
+    "file": "moveeye_daten_5_30_0.zip",
+    "url": "",
+    "sha256": "2b0dc70befbcf67d43f0c1db98f86d267ebde54e2ee8e515cbc961357ecfced1",
+    "size": 29392776,
+    "sig": "e80958a688fe33be768f5cbbfc688ffddc440159df9370c5b6d215053cb00aa91425cd3b27f8d530f305655f884c48e962a1909f9ffab2583286bed72885b901"
+   }
+  },
   {
    "version": "5.29.0",
    "file": "webcam_bewegung_5_29_0.py",
