@@ -9,7 +9,7 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | Thema | Teile | Tests im CI |
 |---|---:|---:|
 | Kern (jede Änderung = alle Tests) | 34 | alle |
-| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 396 | 18 |
+| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 397 | 18 |
 | [web](#thema-web) – Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen | 138 | 63 |
 | [fenster](#thema-fenster) – Pi-Fenster (Tkinter): jeder Test, der das Fenster (auch mit Ersatz-tkinter) prüft | 20 | 27 |
 | [erkennung](#thema-erkennung) – Kamera, Live-Bild, Erkennung, Wärmebild, Zonen | 82 | 30 |
@@ -21,12 +21,12 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | [funk](#thema-funk) – Morse, Funk, Botschaft im Bild | 3 | 6 |
 | [karte](#thema-karte) – Offline-Karten, Touren, Orte, Bergtal, Wildcamp | 16 | 17 |
 | [rucksack](#thema-rucksack) – Digitaler Rucksack, Almanach, Packlisten, Vorlesen | 16 | 24 |
-| [homepage](#thema-homepage) – Homepage, Produkt- / Startbilder, Demo beim Host | 10 | 12 |
+| [homepage](#thema-homepage) – Homepage, Produkt- / Startbilder, Demo beim Host | 11 | 13 |
 | [blinki](#thema-blinki) – Blinki, Chatten mit Claude, Claude-Führer | 41 | 33 |
 | [pi-claude](#thema-pi-claude) – Pi-Claude, Entwickler-Kopie, Testversion | 8 | 6 |
 | [gehaeuse](#thema-gehaeuse) – Gehäuse, Werkstatt «Bauen», Bausatz | 14 | 12 |
 | [update](#thema-update) – Update, Versionen, Start, Simulator-Pakete | 8 | 8 |
-| [simulator](#thema-simulator) – Simulator (Godot-Tests ausser Bewegung, laufender Simulator, Simulator intern) | 40 | 15 |
+| [simulator](#thema-simulator) – Simulator (Godot-Tests ausser Bewegung, laufender Simulator, Simulator intern) | 40 | 16 |
 | [spiele](#thema-spiele) – Spielesammlung (games/) | 17 | 10 |
 | [pidienst](#thema-pidienst) – echtes systemd (Job «Pi-Dienst») | 5 | 2 |
 | Ohne sichere Zuordnung (= alle Tests) | 35 | alle |
@@ -74,7 +74,7 @@ Von sehr vielen Teilen gebraucht oder Rahmen des Programms: eine Änderung läss
 
 läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken)
 
-Alle 396 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
+Alle 397 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
 
 - `000_kopf_aenderungen.py` – Kopf: Beschreibung und die Liste aller Änderungen (neueste oben). · Einstieg: Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 
@@ -845,7 +845,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema rucksack):
 
 Homepage, Produkt- / Startbilder, Demo beim Host
 
-Teile (10):
+Teile (11):
 
 - `620_daten_produktseite.py` – Daten: Produktseite für Gäste (/info/). · Einstieg: info_html(ver, web) (Gästeseite /info/, Route in 550; ver 1 = diese Seite, 2 = 620a; web = Seite für den Webspace, 639z…
 - `620a_daten_produktseite_v2.py` – Daten: Gästeseite v2 (/info/, neue Fassung «MoveEye Gästeseite v2», Besitzer 13.12.2026). · Einstieg: INFO2_HTML_GZ (gzip + base64; gelesen von info_html(2), Teil 620; Wörterbuch, Anfrage-Formular und Fusszeile: 639zzzzea)
@@ -855,6 +855,7 @@ Teile (10):
 - `639zzzzea_produktseite_abstimmung.py` – Gästeseite v2 auf dem Gerät und auf der Homepage (Besitzer 19.12.2026: nur noch Version 2) – Sprachen der v2 (de, fr, it, rm, en), breite Bildschirme… · Einstieg: _if_639zzzzea() (INFO_FILTERS, 620: Wörterbuch der v2, Fusszeile), _if_v2_breit() (INFO_FILTERS: v2 breit), _if_v2_anfr…
 - `639zzzzf_startbilder.py` – «🏞 Startseite: Bilder» (Karte «Homepage», nur Administrator) – eigene Fotos für die öffentliche Startseite (index.html auf dem Webspace): Variante A… · Einstieg: _639zzzzf_routes() (ROUTE_HOOKS: /startbilder, /startbilder/vorschau, /api/startbilder (POST) …), _pf_639zzzzf() (PAGE_…
 - `639zzzzw_host_demo.py` – «Demo beim Host» (--host-modus): die Demo auf dem Webspace des Besitzers (moveeye.kevlaschef.com/demo/) – Sperren (kein Netz nach aussen, keine Progr… · Einstieg: host_mode_start(), host_after_settings(), host_sim_source(), HostSimSnap
+- `639zzzzw_host_testen.py` – «Testen» auf der Homepage – Simulator und MoveEye in EINER Seite (/demo/testen), nur im Host-Modus: Ansichten Geteilt / Handy im Bild / Klein, «beset… · Einstieg: ht_page() (/testen), HT_TX (Texte)
 - `639zzzzw_hp_selbst.py` – «🔄 Homepage (Host)» – die MoveEye beim Host hält die Homepage selbst aktuell (stündlich versions.json, nur signierte Pakete direkt in den Homepage-Or… · Einstieg: _639zzzzw_hp_selbst_routes() (ROUTE_HOOKS: /api/hp_selbst (POST), /hp-selbst), _pf_hs() (PAGE_FILTERS), hs_dir_raw(), h…
 - `639zzzzw_labor_feedback.py` – Feedback aus dem Roboter-Labor im Browser (Roboter/ auf der Homepage) über die MoveEye beim Host (POST /demo/api/labor/feedback -> feedback_send, Tei… · Einstieg: labfb_norm(), labfb_origin_ok(), labfb_visitor()
 
@@ -868,6 +869,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema homepage):
 - `werkzeuge/hp_ordner_test.py` (Gruppe daten-3) – «🔄 Homepage (Host)» findet den Homepage-Ordner selbst (lokale Ordnerbäume): ein Treffer = automatisch, keiner / zwei / fremde index.html =…
 - `werkzeuge/hp_nur_text_test.py` (Gruppe daten-3) – «🌐 Homepage» nur «Text» (Besitzer 30.11.2026): Startseite ab Werk «Text», keine Symbole, Schalter «Ansicht» ausgeblendet (nur in der Admin-…
 - `werkzeuge/host_demo_test.py` (Gruppe live-3) – Demo beim Host im Lauf hinter einem Proxy, der /demo abschneidet: Seiten, nichts an der Vorsilbe vorbei, 403-Sperren, hört nur auf 127.0.0.…
+- `werkzeuge/host_testen_test.py` (Gruppe live-3) – Homepage «Testen» (Teil 639zzzzw_host_testen): Simulator und MoveEye in einem Fenster – drei Ansichten auf Handy, iPad, PC (Trennlinie, Han…
 - `werkzeuge/sim_web_speicher_test.py` (Gruppe daten-3) – Simulator im Browser: WebGL-Kontext verloren (WEBGL_lose_context) -> Meldung «Grafikspeicher voll – im Spar-Modus neu laden?» statt alert()…
 - `werkzeuge/labor_feedback_test.py` (Gruppe daten-3) – Feedback aus dem Roboter-Labor im Lauf: MoveEye im Host-Modus hinter einem Proxy, der /demo abschneidet - POST /demo/api/labor/feedback (gl…
 - `werkzeuge/spiele_web_test.py` (Gruppe spiele-1) – Spiele auf der Homepage (Spiele/): Paket passt zur Sammlung und zu HP_SPIELE_PKG, alle Spiele vom falschen Webspace (Umbenennung) am Handy…
@@ -1100,6 +1102,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema simulator):
 - `werkzeuge/sim_intern_test.py` (Gruppe daten-3) – Simulator intern (gefälschtes Pi-Paket - holen, prüfen, auspacken, starten, beenden, zurück)
 - `werkzeuge/sim_wahl_test.py` (Gruppe daten-3) – Simulator von Hand gewählt (Teil 639zzzzzzzzzzzzzg – bleibt bei Tunnel-Rückkehr, Tunnel-Aufbau, sim_auto_adopt; 3 Min. weg = nur gemeldet,…
 - `werkzeuge/piper_test.py` (Gruppe daten-3) – Piper-Stimme (Tabelle, Ersatz alte Stimme, Laden mit Prüfsumme, Browser «Ton im Browser», Simulator /speech)
+- `werkzeuge/host_testen_test.py` (Gruppe live-3) – Homepage «Testen» (Teil 639zzzzw_host_testen): Simulator und MoveEye in einem Fenster – drei Ansichten auf Handy, iPad, PC (Trennlinie, Han…
 - `werkzeuge/sim_web_speicher_test.py` (Gruppe daten-3) – Simulator im Browser: WebGL-Kontext verloren (WEBGL_lose_context) -> Meldung «Grafikspeicher voll – im Spar-Modus neu laden?» statt alert()…
 - `werkzeuge/maggie_fein_test.py` (Gruppe daten-3) – Maggie echter (Sim 3.113.0): Modell mit maggie_fein.py verfeinert (Marke, Maske braun/weiss, Schwanz aufrecht mit weisser Spitze, Tail-Knoc…
 - `werkzeuge/smalltv_test.py` (Gruppe simlive) – SmallTV (MoveEye Teil 552 / 553) gegen den virtuellen SmallTV des laufenden Simulators
