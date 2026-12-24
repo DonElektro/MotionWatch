@@ -52,7 +52,6 @@ var wahl := 0                          # das gewählte Rad
 var _sicht := {}                       # die Ansicht vorher {xf, fov, near, szene}
 var _kasten_sicht := false             # die Ansicht steht am Kasten (auch hinter der Karte)
 var _gestartet := false                # zu Fuss von hier aus gestartet
-var _lief := false
 var _knoten: Array = []                # Spuren, Lichtpunkt, Haken
 var _punkt: MeshInstance3D = null      # der Hinweis (nur fürs Fenster)
 var _punkt_an := false
@@ -161,7 +160,6 @@ func _sicht_zurueck() -> void:
 
 func _los_zu_fuss() -> bool:
 	"""zu Fuss wie mit «Erkunden» (horror_spiel.gd); geht man schon, bleibt man, wo man ist"""
-	_lief = false
 	if not h.spiel._geht():
 		_sicht_merken()
 		if not h.spiel.zu_fuss(true) or not h.spiel._geht():
@@ -192,7 +190,6 @@ func _fuss_aus() -> void:
 	if _gestartet and h.spiel._geht():
 		h.spiel.zu_fuss(false)
 	_gestartet = false
-	_lief = false
 
 
 func _weg_damit() -> void:
@@ -1172,12 +1169,8 @@ func _process(dt: float) -> void:
 		return
 	if not laeuft():
 		return
-	if h.spiel._geht():
-		_lief = true
-	elif _lief:                                              # Esc, «Zum Lager», «Mover»: wieder die Karte
+	if not h.spiel._geht():                                              # Esc, «Zum Lager», «Mover»: wieder die Karte
 		_abbruch()
-		return
-	else:
 		return
 	if _leiste != null and is_instance_valid(_leiste):
 		_leiste.visible = true

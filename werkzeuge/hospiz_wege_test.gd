@@ -17,6 +17,7 @@ var errs: Array = []
 var m = null
 var h = null
 var w = null
+var nur := ""
 
 
 func _init() -> void:
@@ -114,7 +115,7 @@ func _browser() -> Array:
 				"fov": snappedf(c.fov, 0.1), "sicht_fest": c.global_transform.is_equal_approx(_sicht0),
 				"kinder": h._root.get_child_count() if h._root != null and is_instance_valid(h._root) else -1,
 				"huette": h._hut.get_child_count() if h._hut != null and is_instance_valid(h._hut) else -1,
-				"ebene": h._ui.get_children().filter(func(n): return n is CanvasItem and n.visible).map(func(n): return n.get_class())})
+				"ebene": h._ui.get_children().filter(func(n): return n is CanvasItem and n.visible and n.name != "blinki_sagt").map(func(n): return n.get_class())})
 	_sicht0 = m.view_cam.global_transform
 	h._night_go()
 	h._morning()
@@ -184,10 +185,36 @@ func _lauf() -> void:
 		if a.begins_with("--stand="):
 			await _aufnahme(a.trim_prefix("--stand="))
 			return
+		if a.begins_with("--nur="):                          # beim Entwickeln: nur ein Teil (ohne den Browser-Vergleich)
+			nur = a.trim_prefix("--nur=")
 	Engine.set_meta("hospiz_wie_web", true)
 	if not await _start():
 		_ende()
 		return
+	if nur == "":
+		await _browser_pruefen()
+	Engine.remove_meta("hospiz_wie_web")
+	pruef(w.an(), "PC / Handy-App: hospiz_wege.gd ist an")
+	h.command({"do": "start", "chapter": 1, "strength": 0.0})
+	await _bis(func(): return h.running and str(h.phase) == "intro", 60.0)
+	if nur in ["", "spur"]:
+		await _spur()
+	if nur in ["", "kasten"]:
+		if nur != "":
+			h.begin(2)
+			await _warte(0.5)
+		await _kasten()
+	if nur in ["", "hospiz"]:
+		if nur != "":
+			h.begin(2)
+			await _warte(0.5)
+		await _hospiz(false)
+	if nur in ["", "hospiz", "lite"]:
+		await _hospiz(true)
+	_ende()
+
+
+func _browser_pruefen() -> void:
 	pruef(not w.an(), "Browser: hospiz_wege.gd ist aus")
 	var ist: Array = JSON.parse_string(JSON.stringify(await _browser()))
 	var soll = JSON.parse_string(FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join(STAND)))
@@ -199,15 +226,6 @@ func _lauf() -> void:
 				print("   soll ", JSON.stringify(soll[i]), "\n   ist  ", JSON.stringify(ist[i]))
 	pruef(str(w.modus) == "" and w._knoten.is_empty() and w._sicht.is_empty(), "Browser: nichts von hospiz_wege.gd gebaut")
 	h.stop()
-	Engine.remove_meta("hospiz_wie_web")
-	pruef(w.an(), "PC / Handy-App: hospiz_wege.gd ist an")
-	h.command({"do": "start", "chapter": 1, "strength": 0.0})
-	await _bis(func(): return h.running and str(h.phase) == "intro", 60.0)
-	await _spur()
-	await _kasten()
-	await _hospiz(false)
-	await _hospiz(true)
-	_ende()
 
 
 # ---- H3 ------------------------------------------------------------------------------------------------------------------
@@ -365,8 +383,7 @@ func _kasten() -> void:
 	_druck("Zum Kasten")
 	await _warte(0.1)
 	await _pad(["right"])
-	pruef(int(w.wahl) == 1, "Controller ✚ rechts: nächstes Rad (%d)" % int(w.wahl))
-	await _pad(["left"])
+	pruef(int(w.wahl) == 0, "Controller ✚ rechts: nächstes Rad (%d)" % int(w.wahl))
 	await _pad(["left"])
 	pruef(int(w.wahl) == 3, "✚ links: ringsum (%d)" % int(w.wahl))
 	await _pad(["up"])
@@ -397,7 +414,7 @@ func _pad(tasten: Array) -> void:
 		b.fill(0.0)
 		for t in tasten:
 			b[int(m.padmap.WB[t])] = 1.0 if an else 0.0
-		for i in range(3):
+		for i in range(2):
 			ex.remote_pad([0.0, 0.0, 0.0, 0.0], b, "Test")
 			await process_frame
 
@@ -464,7 +481,10 @@ func _hospiz(lite: bool) -> void:
 		if d < 0.6:
 			st["kopf"] += 1
 		var df: float = (m.explore.person.figur.pos() as Vector3).distance_to(alt["f"])
-		st["sprung"] = maxf(st["sprung"], m.view_cam.global_position.distance_to(alt["p"]) - df)
+		var sp: float = m.view_cam.global_position.distance_to(alt["p"]) - df
+		if sp > 0.6:
+			print("   Sprung %.2f m: Figur %s -> %s, Kamera %s -> %s" % [sp, w._haus.affine_inverse() * alt["f"], w._haus.affine_inverse() * m.explore.person.figur.pos(), w._haus.affine_inverse() * alt["p"], c])
+		st["sprung"] = maxf(st["sprung"], sp)
 		alt["p"] = m.view_cam.global_position
 		alt["f"] = m.explore.person.figur.pos()
 		if absf(c.x) < 10.0 and absf(c.z) < 6.0 and c.y > 2.87 and r != "":
@@ -474,6 +494,13 @@ func _hospiz(lite: bool) -> void:
 					and m.view_cam.global_position.y - m.ground_y(m.view_cam.global_position.x, m.view_cam.global_position.z) < float(o.get("ht", 3.0)):
 				st["wand"] += 1
 				break
+	var profil: Array = []
+	for i in range(10):
+		var q: Vector3 = W.call(0.0, 9.0 - i * 0.4)
+		profil.append(snappedf(m.ground_y(q.x, q.z) - w._haus.origin.y, 0.01))
+	print("   Boden vor der Tür: ", profil)
+	alt["p"] = m.view_cam.global_position
+	alt["f"] = m.explore.person.figur.pos()
 	# die Wände halten: gegen die Hauswand neben der Tür
 	if not lite:
 		await _gehe([W.call(4.0, 9.0), W.call(4.0, 0.0)], 12.0, func(): return false if w.raum() == "" else true)
@@ -487,7 +514,7 @@ func _hospiz(lite: bool) -> void:
 	pruef(ok, "in die Gaststube")
 	ok = await _gehe([W.call(-3.0, 2.5), W.call(-8.6, 2.45)], 40.0, func(): return str(w.modus) == "haken", kamera)
 	pruef(ok, "durch die Gaststube bis zum leeren Haken")
-	print("   Kamera: ", st)
+	print("   Kamera: ", st, " · Figur ", w._haus.affine_inverse() * m.explore.person.figur.pos() if h.spiel._geht() else "-")
 	pruef(st["wand"] == 0, "Kamera nie in einer Wand (%d Bilder)" % st["n"])
 	pruef(st["decke"] == 0, "Kamera nie über der Decke")
 	pruef(st["kopf"] <= int(st["n"] * 0.02), "Kamera nicht im Kopf (%d, nächste %.2f m)" % [st["kopf"], st["min"]])

@@ -1,0 +1,331 @@
+[
+ {
+  "bild": "morgen 1: raetsel k1",
+  "phase": "raetsel",
+  "raetsel": "k1",
+  "karte": [
+   "Label: Rätsel: Der Hüttenschlüssel",
+   "Button: × Beenden",
+   "Label: Die verlassene Hütte ist abgeschlossen. In der Nacht hat MoveEye beim Zelt etwas aufgenommen, das die Kamera nicht sieht.",
+   "Label: Die Aufnahme dazu fehlt (Nacht übersprungen). Etwas liegt ein paar Schritte vor dem Zelt im Gras – «Hinweis» zeigt, wo.",
+   "Button: Suchen gehen",
+   "Button: Aufnahmen",
+   "Button: Beenden"
+  ],
+  "zu_fuss": false,
+  "fov": 70,
+  "sicht_fest": true,
+  "kinder": 32,
+  "huette": 19,
+  "ebene": [
+   "ColorRect",
+   "HBoxContainer",
+   "PanelContainer"
+  ]
+ },
+ {
+  "bild": "gefunden",
+  "phase": "raetsel",
+  "raetsel": "k1",
+  "karte": [
+   "Label: Gefunden",
+   "Button: × Beenden",
+   "Label: Im nassen Gras liegt ein alter, schwerer Schlüssel. Am Ring ein Holzanhänger: «Hütte». Damit lässt sich die verlassene Hütte aufschliessen.",
+   "Button: Weiter"
+  ],
+  "zu_fuss": false,
+  "fov": 70,
+  "sicht_fest": true,
+  "kinder": 32,
+  "huette": 19,
+  "ebene": [
+   "ColorRect",
+   "HBoxContainer",
+   "PanelContainer",
+   "PanelContainer"
+  ]
+ },
+ {
+  "bild": "morgenkarte 1",
+  "phase": "morning",
+  "raetsel": "",
+  "karte": [
+   "Label: Morgen nach der 1. Nacht",
+   "Button: × Beenden",
+   "Label: Rund ums Zelt sind Spuren im feuchten Boden. Dein Rucksack liegt einen Meter weiter weg als gestern Abend.",
+   "Label: MoveEye hat in der Nacht 0 Aufnahmen gemacht – im Kamerabild ist niemand, nur im Wärmebild. Schau in MoveEyes Verlauf (Nachrichten) oder hier unter «Aufnahmen».",
+   "Label: Was machst du?",
+   "Button: Der Spur folgen (zur Hütte)",
+   "Button: Beim Lager bleiben",
+   "Button: Aufnahmen",
+   "Button: Beenden"
+  ],
+  "zu_fuss": false,
+  "fov": 70,
+  "sicht_fest": true,
+  "kinder": 32,
+  "huette": 19,
+  "ebene": [
+   "ColorRect",
+   "HBoxContainer",
+   "PanelContainer",
+   "PanelContainer",
+   "PanelContainer"
+  ]
+ },
+ {
+  "bild": "beim lager",
+  "phase": "morning",
+  "raetsel": "",
+  "karte": [
+   "Label: Beim Lager",
+   "Button: × Beenden",
+   "Label: Du stellst MoveEye höher und bleibst wach. Gegen Mittag weht der Wind eine vergilbte Seite gegen dein Zelt:",
+   "Label: «18. Januar 1936. Sturm. Zwei Wanderer über den Pass geholt. Die Glocke hilft im Nebel. Wer sie hört, soll ihr folgen. – B.»",
+   "Button: Zur nächsten Nacht"
+  ],
+  "zu_fuss": false,
+  "fov": 70,
+  "sicht_fest": true,
+  "kinder": 32,
+  "huette": 19,
+  "ebene": [
+   "ColorRect",
+   "HBoxContainer",
+   "PanelContainer",
+   "PanelContainer",
+   "PanelContainer",
+   "PanelContainer"
+  ]
+ },
+ {
+  "bild": "der spur folgen",
+  "phase": "morning",
+  "raetsel": "",
+  "karte": [
+   "Label: In der verlassenen Hütte",
+   "Button: × Beenden",
+   "Label: Die Spur führt zur Hütte. Drinnen riecht es nach kaltem Rauch. Auf dem Tisch liegt eine Seite aus einem alten Hospizbuch:",
+   "Label: «18. Januar 1936. Sturm. Zwei Wanderer über den Pass geholt. Die Glocke hilft im Nebel. Wer sie hört, soll ihr folgen. – B.»",
+   "Button: Zur nächsten Nacht"
+  ],
+  "zu_fuss": false,
+  "fov": 70,
+  "sicht_fest": true,
+  "kinder": 31,
+  "huette": 19,
+  "ebene": [
+   "ColorRect",
+   "HBoxContainer",
+   "PanelContainer"
+  ]
+ },
+ {
+  "bild": "morgen 2: raetsel k2",
+  "phase": "raetsel",
+  "raetsel": "k2",
+  "karte": [
+   "Label: Rätsel: Die Zahlen an der Wand",
+   "Button: × Beenden",
+   "Label: Die Tür der Hütte ist in der Nacht zugeschlagen. Mit dem Schlüssel von gestern schliesst du auf. Drinnen an der Wand hängt ein alter Kasten mit einem Zahlenschloss: vier Ziffern.",
+   "Label: Die Aufnahme dazu fehlt (Nacht übersprungen). Die Lösung: <CODE>",
+   "LineEdit: 4 Ziffern",
+   "Button: Öffnen",
+   "Label: ",
+   "Button: Hinweis",
+   "Button: Aufnahmen",
+   "Button: Beenden"
+  ],
+  "zu_fuss": false,
+  "fov": 70,
+  "sicht_fest": true,
+  "kinder": 76,
+  "huette": 19,
+  "ebene": [
+   "ColorRect",
+   "HBoxContainer",
+   "PanelContainer"
+  ]
+ },
+ {
+  "bild": "k2 hinweis",
+  "phase": "raetsel",
+  "raetsel": "k2",
+  "karte": [
+   "Label: Rätsel: Die Zahlen an der Wand",
+   "Button: × Beenden",
+   "Label: Die Tür der Hütte ist in der Nacht zugeschlagen. Mit dem Schlüssel von gestern schliesst du auf. Drinnen an der Wand hängt ein alter Kasten mit einem Zahlenschloss: vier Ziffern.",
+   "Label: Die Aufnahme dazu fehlt (Nacht übersprungen). Die Lösung: <CODE>",
+   "LineEdit: 4 Ziffern",
+   "Button: Öffnen",
+   "Label: ",
+   "Button: Hinweis",
+   "Button: Aufnahmen",
+   "Button: Beenden"
+  ],
+  "zu_fuss": false,
+  "fov": 70,
+  "sicht_fest": true,
+  "kinder": 76,
+  "huette": 19,
+  "ebene": [
+   "ColorRect",
+   "HBoxContainer",
+   "PanelContainer",
+   "PanelContainer"
+  ]
+ },
+ {
+  "bild": "pause",
+  "phase": "raetsel",
+  "raetsel": "k2",
+  "karte": [
+   "Label: Pause",
+   "Button: × Beenden",
+   "Label: Alles ist ruhig. Die Zeit steht still. Atme durch – es geht erst weiter, wenn du willst.",
+   "Button: Weiterspielen",
+   "Button: Fenster zeigen",
+   "Label: Schreck-Stärke",
+   "Label: 0 %",
+   "Label: leise und selten, keine Jump-Scares",
+   "Button: Steuerung",
+   "Label: ",
+   "CheckButton: Y umkehren (Stick hoch = Blick runter)",
+   "Button: Beenden"
+  ],
+  "zu_fuss": false,
+  "fov": 70,
+  "sicht_fest": true,
+  "kinder": 76,
+  "huette": 19,
+  "ebene": [
+   "ColorRect",
+   "ColorRect",
+   "HBoxContainer",
+   "PanelContainer",
+   "PanelContainer"
+  ]
+ },
+ {
+  "bild": "kasten offen",
+  "phase": "raetsel",
+  "raetsel": "k2",
+  "karte": [
+   "Label: Der Kasten ist offen",
+   "Button: × Beenden",
+   "Label: Darin liegt eine zweite Seite aus dem Hospizbuch:",
+   "Label: «19. Januar 1936. Nebel. Licht ins Fenster gestellt, die Tür offen gelassen – für die, die noch kommen. – B.»",
+   "Button: Weiter"
+  ],
+  "zu_fuss": false,
+  "fov": 70,
+  "sicht_fest": true,
+  "kinder": 76,
+  "huette": 19,
+  "ebene": [
+   "ColorRect",
+   "HBoxContainer",
+   "PanelContainer"
+  ]
+ },
+ {
+  "bild": "morgenkarte 2",
+  "phase": "morning",
+  "raetsel": "",
+  "karte": [
+   "Label: Morgen nach der 2. Nacht",
+   "Button: × Beenden",
+   "Label: Vor dem Zelt steht eine alte Sturmlaterne. Sie ist noch warm. Eingeritzt: «B. 1936 · Hospiz». Der Proviantsack liegt am Zelteingang.",
+   "Label: MoveEye hat in der Nacht 0 Aufnahmen gemacht – im Kamerabild ist niemand, nur im Wärmebild. Schau in MoveEyes Verlauf (Nachrichten) oder hier unter «Aufnahmen».",
+   "Label: Was machst du mit der Laterne?",
+   "Button: Zurück in die Hütte bringen",
+   "Button: Behalten",
+   "Button: Aufnahmen",
+   "Button: Beenden"
+  ],
+  "zu_fuss": false,
+  "fov": 70,
+  "sicht_fest": true,
+  "kinder": 76,
+  "huette": 19,
+  "ebene": [
+   "ColorRect",
+   "HBoxContainer",
+   "PanelContainer",
+   "PanelContainer"
+  ]
+ },
+ {
+  "bild": "abend 3: raetsel k3",
+  "phase": "raetsel",
+  "raetsel": "k3",
+  "karte": [
+   "Label: Rätsel: Das Schloss am Hospiz",
+   "Button: × Beenden",
+   "Label: Am Abend, bevor du zum Lager zurückgehst, stehst du vor dem alten Hospiz am Pass. Die Tür ist verschlossen. Das Schloss hat Räder wie eine Uhr: Stunden und Minuten.",
+   "Label: «Die Glocke hilft im Nebel. Wer sie hört, soll ihr folgen.» Wann hast du die Glocke zuletzt gehört? MoveEye weiss es.",
+   "Label: Die Aufnahme dazu fehlt (Nacht übersprungen). Die Lösung: 03:23",
+   "LineEdit: HH:MM",
+   "Button: Öffnen",
+   "Label: ",
+   "Button: Hinweis",
+   "Button: Aufnahmen",
+   "Button: Beenden"
+  ],
+  "zu_fuss": false,
+  "fov": 70,
+  "sicht_fest": true,
+  "kinder": 75,
+  "huette": 19,
+  "ebene": [
+   "ColorRect",
+   "HBoxContainer",
+   "PanelContainer"
+  ]
+ },
+ {
+  "bild": "hospiz offen",
+  "phase": "raetsel",
+  "raetsel": "k3",
+  "karte": [
+   "Label: Das Hospiz ist offen",
+   "Button: × Beenden",
+   "Label: Drinnen ist es kalt und still. Neben der Tür ein leerer Haken – hier hing die Glocke der Hospizwartin.",
+   "Button: Weiter"
+  ],
+  "zu_fuss": false,
+  "fov": 70,
+  "sicht_fest": true,
+  "kinder": 75,
+  "huette": 19,
+  "ebene": [
+   "ColorRect",
+   "HBoxContainer",
+   "PanelContainer"
+  ]
+ },
+ {
+  "bild": "intro 3",
+  "phase": "intro",
+  "raetsel": "",
+  "karte": [
+   "Label: Dritte Nacht – Das Hospiz",
+   "Button: × Beenden",
+   "Label: Die Laterne steht wieder in der Hütte. Die letzte Nacht. Die Glocke ist jetzt ganz nah.",
+   "Label: Halte im Wärmebild (oben rechts) die Augen offen. Mit «Erkunden» kannst du mit der Stirnlampe herumgehen.",
+   "Button: Die Nacht beginnt",
+   "Button: Beenden"
+  ],
+  "zu_fuss": false,
+  "fov": 70,
+  "sicht_fest": true,
+  "kinder": 75,
+  "huette": 19,
+  "ebene": [
+   "ColorRect",
+   "HBoxContainer",
+   "PanelContainer",
+   "PanelContainer"
+  ]
+ }
+]
