@@ -466,8 +466,9 @@ func _wasser() -> void:
 				mn = minf(mn, G.hoehe(s.x, s.y))
 			lo = minf(lo, mn + 0.25) if k > 0 else mn + 0.25
 			hs.append(lo)
-		if _stil_wasser:
+		if stil:
 			hs = StilWasser.ueber_boden(tl, hs, Callable(self, "_h"))
+		if _stil_wasser:
 			n_seg += StilWasser.band(self, tl, hs, 2.0 if tl == teile[0] else 2.8, wm)
 			StilFels.ufersteine(holder, m, tl, Callable(self, "_h"), func(p: Vector2): return _frei_vom_weg(p, 1.2), 7 + tl.size())
 		else:
