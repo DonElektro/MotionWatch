@@ -186,4 +186,28 @@ func _bild(kap: int, v: Array, name: String) -> void:
 			await process_frame
 		print("SCHLUCHT k%d_%s %s fps %.2f draw %d dreiecke %d" % [kap, v[0], name, (Engine.get_frames_drawn() - f0) * 1000.0 / maxf(1.0, Time.get_ticks_msec() - t0),
 				Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)])
+		if name == "nachher" and "--teile" in OS.get_cmdline_user_args():
+			await _teile(kap, v, ms)
 	vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+
+
+func _teile(kap: int, v: Array, ms: int) -> void:
+	"""what costs how much: the same view without the plants / the ground net / the rest of ours / the hiding surface"""
+	var land = m.kit.land
+	var g := {"ohne_pflanzen": [], "ohne_netz": [], "ohne_rest": []}
+	for x in land.find_children("*", "GeometryInstance3D", true, false):
+		var mt = (x as GeometryInstance3D).material_override
+		g["ohne_netz" if x.name == "schlucht_netz" else ("ohne_pflanzen" if mt in [land._gras_mt, land._farn_mt] else "ohne_rest")].append(x)
+	for art in g.keys() + ["ohne_verdecker", "alles"]:
+		for x in g.get(art, []):
+			x.visible = false
+		vp.use_occlusion_culling = art != "ohne_verdecker"
+		await create_timer(2.0).timeout
+		var f0 := Engine.get_frames_drawn()
+		var t0 := Time.get_ticks_msec()
+		while Time.get_ticks_msec() - t0 < ms * 1.5:
+			await process_frame
+		print("SCHLUCHT k%d_%s %s fps %.2f" % [kap, v[0], art, (Engine.get_frames_drawn() - f0) * 1000.0 / maxf(1.0, Time.get_ticks_msec() - t0)])
+		for x in g.get(art, []):
+			x.visible = true
+	vp.use_occlusion_culling = root.use_occlusion_culling

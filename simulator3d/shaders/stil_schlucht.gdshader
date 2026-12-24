@@ -33,6 +33,35 @@ float no3(vec3 p, vec3 w) {          // noise from the sides that count (most pl
 	return r;
 }
 
+// the photo from one side only once instead of two blended copies: from about 14 m on nobody sees that it repeats, half the reading
+vec3 s_rock(vec3 p, vec3 px, vec3 py, vec3 n, float sc, vec3 tn, out vec3 dn, out float h) {
+	vec3 a = abs(n);
+	vec3 nh;
+	vec3 c;
+	if (a.y > a.x && a.y > a.z) {
+		c = textureGrad(t_kalk, p.xz / sc, px.xz / sc, py.xz / sc).rgb;
+		nh = textureGrad(t_kalk_nh, p.xz / sc, px.xz / sc, py.xz / sc).rgb;
+		dn = vec3(nh.x * 2.0 - 1.0, 0.0, 1.0 - nh.y * 2.0);
+	} else if (a.x > a.z) {
+		c = textureGrad(t_kalk, p.zy / sc, px.zy / sc, py.zy / sc).rgb;
+		nh = textureGrad(t_kalk_nh, p.zy / sc, px.zy / sc, py.zy / sc).rgb;
+		dn = vec3(0.0, nh.y * 2.0 - 1.0, (nh.x * 2.0 - 1.0) * sign(n.x));
+	} else {
+		c = textureGrad(t_kalk, p.xy / sc, px.xy / sc, py.xy / sc).rgb;
+		nh = textureGrad(t_kalk_nh, p.xy / sc, px.xy / sc, py.xy / sc).rgb;
+		dn = vec3((nh.x * 2.0 - 1.0) * sign(n.z), nh.y * 2.0 - 1.0, 0.0);
+	}
+	h = nh.z;
+	return tn * c / rf_mean(t_kalk);
+}
+
+vec3 s_flat(sampler2D ta, sampler2D tn, vec2 xz, vec2 gx, vec2 gy, float sc, vec3 to, out vec3 dn, out float h) {
+	vec3 nh = textureGrad(tn, xz / sc, gx / sc, gy / sc).rgb;
+	dn = vec3(nh.x * 2.0 - 1.0, 0.0, 1.0 - nh.y * 2.0);
+	h = nh.z;
+	return to * textureGrad(ta, xz / sc, gx / sc, gy / sc).rgb / rf_mean(ta);
+}
+
 void vertex() {
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
@@ -53,6 +82,7 @@ void fragment() {
 	w /= w.x + w.y + w.z;
 	vec3 ns = sign(n) * pow(abs(n), vec3(1.6));                  // sharper weights for the photo: fewer sides to read
 	float pix = max(length(px), length(py));
+	bool fern = min(length(px), length(py)) > 0.022;
 	float gross = no3(wp * 0.021, w);
 	float mid = no3(wp * 0.11 + 0.3, w);
 	float fein = no3(wp * 0.63 + 0.7, w);
@@ -73,7 +103,11 @@ void fragment() {
 		t = mix(t, t * warm, smoothstep(0.5, 0.7, gross) * 0.65);
 		hf = fein;
 		if (relief > 0.5) {
-			fels = rf_rock(wp, px, py, ns, 4.6, mid, t, df, hf);
+			if (fern) {
+				fels = s_rock(wp, px, py, n, 4.6, t, df, hf);
+			} else {
+				fels = rf_rock(wp, px, py, ns, 4.6, mid, t, df, hf);
+			}
 			fels = t * pow(max(fels / t, vec3(0.001)), vec3(0.8));
 		} else {
 			fels = t * (0.55 + 0.9 * fein);
@@ -122,10 +156,10 @@ void fragment() {
 			h1 = 0.5;
 			h2 = 0.5;
 			if (ra < 0.97) {
-				k = rf_flat(t_schutt, t_schutt_nh, wp.xz, px.xz, py.xz, 1.9, mid, ck, 0.2, d1, h1);
+				if (fern) { k = s_flat(t_schutt, t_schutt_nh, wp.xz, px.xz, py.xz, 1.9, ck, d1, h1); } else { k = rf_flat(t_schutt, t_schutt_nh, wp.xz, px.xz, py.xz, 1.9, mid, ck, 0.2, d1, h1); }
 			}
 			if (ra > 0.03) {
-				g = rf_flat(t_rasen, t_rasen_nh, wp.xz, px.xz, py.xz, 1.7, mid, cr, 0.15, d2, h2);
+				if (fern) { g = s_flat(t_rasen, t_rasen_nh, wp.xz, px.xz, py.xz, 1.7, cr, d2, h2); } else { g = rf_flat(t_rasen, t_rasen_nh, wp.xz, px.xz, py.xz, 1.7, mid, cr, 0.15, d2, h2); }
 			}
 			r_an = rf_hb(clamp(ra, 0.0, 1.0), h1, h2, 0.16);
 			boden = mix(k, g * (0.75 + 0.5 * fein), r_an);

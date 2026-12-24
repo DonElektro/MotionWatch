@@ -9,7 +9,7 @@ var _pools: Array = []                   # [s, half length, half width]
 
 
 func werte() -> Dictionary:
-	return {"ton": Vector3(0.6, 0.485, 0.335), "warm": Vector3(1.32, 0.98, 0.62), "moos": 0.85, "hell": 1.0, "nass": 0.0, "dunkel": 1.95, "nacht": 2.1, "schatten": 1.4, "erde": 0.8, "teil": 1.0, "kies": Vector3(0.3, 0.255, 0.18), "versatz": 0.85, "gras": 2.8,
+	return {"ton": Vector3(0.6, 0.485, 0.335), "warm": Vector3(1.32, 0.98, 0.62), "moos": 0.85, "hell": 1.0, "nass": 0.0, "dunkel": 1.95, "nacht": 2.1, "schatten": 1.4, "erde": 0.8, "teil": 1.0, "kies": Vector3(0.3, 0.255, 0.18), "versatz": 0.85, "gras": 2.3,
 			"blumen": 0.16, "farn": 190, "stein": Color(0.44, 0.365, 0.265),
 			"licht": {"sonne": 1.7, "umgebung": 1.9, "belichtung": 1.0, "dunst": 0.002, "sonne_farbe": Color(1.0, 0.88, 0.67),
 				"umgebung_farbe": Color(0.86, 0.83, 0.75), "dunst_farbe": Color(0.88, 0.85, 0.75)}}

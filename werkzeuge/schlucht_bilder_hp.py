@@ -21,6 +21,7 @@ def main():
     p.add_argument("--messen", default="4")
     p.add_argument("--vorlauf", default="8")
     p.add_argument("--ohne-vorher", action="store_true")
+    p.add_argument("--teile", action="store_true", help="dazu messen, was Pflanzen, Boden und Wasser einzeln kosten")
     p.add_argument("--max-s", type=int, default=900)
     a = p.parse_args()
     godot = os.environ.get("GODOT", "")
@@ -45,7 +46,7 @@ def main():
         vor = ["xvfb-run", "-a", "-s", "-screen 0 1280x720x24"]
     argv = vor + [godot, "--path", ".", "--windowed", "--disable-vsync", "-s", os.path.join(R, "werkzeuge", "schlucht_bilder.gd"), "--", "--no-update",
                   "--no-tour", "--grafik", "normal", "--qual", a.qual, "--kapitel", a.kapitel, "--messen", a.messen, "--vorlauf", a.vorlauf,
-                  "--aus", aus + os.sep] + (["--nur", a.nur] if a.nur else []) + (["--ohne-vorher"] if a.ohne_vorher else [])
+                  "--aus", aus + os.sep] + (["--nur", a.nur] if a.nur else []) + (["--ohne-vorher"] if a.ohne_vorher else []) + (["--teile"] if a.teile else [])
     try:
         rc = subprocess.run(argv, cwd=os.path.join(R, "simulator3d"), env=env, timeout=a.max_s).returncode
     except subprocess.TimeoutExpired:

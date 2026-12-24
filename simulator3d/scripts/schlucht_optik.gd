@@ -334,7 +334,9 @@ func _process(dt: float) -> void:
 		return
 	var w := w_()
 	var L: Dictionary = w["licht"]
-	if not L.is_empty():
+	if L.is_empty():
+		_licht_k = 0.0
+	else:
 		_licht_k = StilLicht.nachfuehren(_licht_k, dt, m, not _licht_an())
 		StilLicht.setzen(m, _licht_k, L)
 	var tag := lerpf(1.0, float(w["schatten"]), float(m.sun_behind_hills()))         # (the sun behind the mountain: all in the shade)
@@ -850,7 +852,7 @@ static func farn_mesh(v: int) -> ArrayMesh:
 
 
 func _pflanzen(w: Dictionary) -> void:
-	var weit := 32.0 if str(m.quality) == "medium" else 52.0
+	var weit := 27.0 if str(m.quality) == "medium" else 52.0
 	var gm := ShaderMaterial.new()
 	gm.shader = load("res://shaders/halme_nah.gdshader")
 	gm = _matt(gm, 0.03)
