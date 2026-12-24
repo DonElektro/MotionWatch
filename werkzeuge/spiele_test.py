@@ -98,6 +98,7 @@ Sturm vorbei), eine Seite des Notizbuchs wird im Reiter MoveEye angetippt, das E
 bleibt, wie es war), mitten in Kapitel 1 läuft es weiter bis zum Ende von Kapitel 2. Balance Kapitel 2: 8 Läufe, Mitte 15–60 min.
 Blinkzeichen (V1): Neustart der Station = Zeichen nachtippen, Hilfe erst nach zwei Fehlern, Zeit steht still, Neuladen, Tastatur.
 Unterwegs (V2): jeder Ausflug fragt auf halbem Weg nach dem Weg (kurz und steil, lang und sicher, Maggie nach); Wirkung und alte Ausflüge.
+Kletterstelle (V3): fünf Griffe am Felsturm der Reihe nach, falscher Griff kostet nichts, hoch / quer / iPad, Neuladen, Tastatur.
 python3 werkzeuge/spiel_einbauen.py games/verschollen --nach /tmp/t.zip && python3 werkzeuge/spiele_test.py --zip /tmp/t.zip --nur verschollen
 
 Kachel-Texte (ab GS-1.20, Wunsch des Besitzers): jede Kurzbeschreibung (desc und descs in allen fünf Sprachen) höchstens KACHEL_MAX = 40
@@ -1858,6 +1859,48 @@ def verschollen_pruefen(br, pw, base, fehler, bilder, balance=None):
         if S(pg, "S.station") != 5 or "Die Station misst" not in pg.locator("#karte").inner_text():
             f(name, "nach dem richtigen Zeichen misst die Station nicht")
     ctx.close()
+
+    # ---- Kletterstelle am Felsturm (Besitzer 24.12.2026, V3): fünf Griffe der Reihe nach, Livia sichert, kein Abstürzen ----
+    for name, vp in (("Kletterstelle", {"width": 390, "height": 844}), ("Kletterstelle quer", {"width": 844, "height": 390}), ("Kletterstelle iPad", {"width": 820, "height": 1180})):
+        ctx, pg = seite(name, vp, True, {"reduced_motion": "reduce"} if "iPad" in name else None)
+        pg.evaluate("() => __vb.bot()"); pg.wait_for_timeout(200); tippe(pg, True, "#bWeiter", name)
+        pg.evaluate("() => { const S = __vb.S(), da = () => S.karten[0] && S.karten[0].art === 'griff'; while (!da() && !S.ende2) __vb.bot({kapitel: 2, max: S.echt + 1}); }")
+        pg.wait_for_timeout(400)
+        n = pg.locator("[data-griff]").count()
+        if n != 5:
+            f(name, f"am Felsturm sind {n} statt 5 Griffe zu sehen"); ctx.close(); continue
+        masse(pg, name, vp["width"])
+        # jeder Griff liegt auf seiner Zeichnung (Bild 4:3) und keiner überdeckt den andern
+        lage = pg.evaluate("""() => { const q = document.querySelector('#karte .bild').getBoundingClientRect();
+          return {v: q.width / q.height, g: [...document.querySelectorAll('[data-griff]')].map(b => { const r = b.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2, r.width]; })}; }""")
+        nah = min(((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) ** 0.5 for i, a in enumerate(lage["g"]) for b in lage["g"][:i])
+        if abs(lage["v"] - 4 / 3) > 0.02 or nah < lage["g"][0][2]:
+            f(name, f"Griffe liegen nicht auf dem Bild oder überdecken sich ({lage['v']:.2f}, {nah:.0f} px)")
+        k0 = S(pg, "JSON.stringify([S.r, S.muede, S.t])")
+        tippe(pg, True, '[data-griff="4"]', name)
+        if S(pg, "S.karten[0].n") != 0 or pg.locator('[data-griff="0"].hilf').count() != 1 or "halte dich" not in pg.locator("#karte .antwort").inner_text():
+            f(name, "ein falscher Griff: Livia hält dich nicht oder der richtige leuchtet nicht")
+        if S(pg, "JSON.stringify([S.r, S.muede, S.t])") != k0 or pg.locator("#karte [data-zu]").is_visible():
+            f(name, "ein falscher Griff kostet etwas oder man kommt ohne Klettern hinauf")
+        for i in (0, 1):
+            tippe(pg, True, f'[data-griff="{i}"]', name)
+        pg.wait_for_timeout(700)
+        if not pg.evaluate("() => { const r = document.querySelector('#karte .seil').getBoundingClientRect(); return r.height > 20; }"):
+            f(name, "das Seil verschwindet")
+        if "iPad" in name and pg.evaluate("() => getComputedStyle(document.querySelector('#karte .kletterer')).transitionProperty") != "none":
+            f(name, "«Bewegung reduzieren»: die Figur gleitet trotzdem")
+        bild(pg, "17_" + name.lower().replace(" ", "_"))
+        pg.reload(); pg.wait_for_function("() => window.__vb", timeout=10000); pg.wait_for_timeout(200)
+        if S(pg, "S.karten[0].n") != 2:
+            f(name, "die geschafften Griffe sind nach dem Neuladen weg")
+        for i in (2, 3, 4):
+            pg.focus(f'[data-griff="{i}"]'); pg.keyboard.press("Enter")          # Tastatur
+        if S(pg, "!!S.k2.biwak"):
+            f(name, "man ist oben, bevor «Oben ankommen» angetippt ist")
+        tippe(pg, True, "#karte [data-zu]", name)
+        if not S(pg, "S.k2.biwak") or "Biwakschachtel" not in pg.locator("#karte").inner_text():
+            f(name, "nach fünf Griffen kommt man nicht bei der Biwakschachtel an")
+        ctx.close()
 
     # ---- iPhone quer ----
     name = "iPhone quer"

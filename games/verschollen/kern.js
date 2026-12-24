@@ -20,6 +20,8 @@
    dreimal kurz, einmal lang wie in der ganzen Geschichte); nach zwei Fehlern sagt MoveEye es vor.
    UNTERWEGS: auf halbem Weg jedes Ausflugs fragt eine Karte (art 'wahl', id 'weg') nach dem Weg: kurz und steil (halbe Restzeit,
    1 Essen), lang und sicher (anderthalbe Restzeit, Holz oder Beeren), Maggie nach (gleiche Zeit, Überraschung).
+   KLETTERSTELLE: beim ersten Besuch am Felsturm tippt man fünf Griffe der Reihe nach an (Karte 'griff', K.griff, K.GRIFFE);
+   Livia sagt sie an und sichert, abstürzen kann man nicht.
    KAPITEL 2 «Drei Tage» (ab GS-1.24): beginnt nach dem Ende von Kapitel 1 mit «Kapitel 2 beginnen» (S.k2 = Zustand des Kapitels,
    null vorher). Der Messwert aus der Zukunft sagt einen Sturm in drei Tagen voraus (S.k2.d = Tag des Sturms, er kommt am Abend
    dieses Tages – vorbereitet oder nicht, niemand kommt zu Schaden). Kleine neue Regel: die Station misst jetzt – jeden Morgen
@@ -760,16 +762,35 @@
       } else { g = gib(S, 'holz', 4); gib(S, 'stoff', 1); log(S, 'n', 'Von der Sennerei bringst du alte Bretter und einen Melkschurz mit. (+' + g + ' Holz, +1 Stoff)'); }
     } else if (id === 'biwak') {
       if (!S.k2.biwak) {
-        S.k2.biwak = true;
-        ortKarte(S, id, 'Die Biwakschachtel', ['Livia klettert voraus, als hätte sie nie einen kaputten Knöchel gehabt. Das Seil läuft sauber durch ihre Hände.',
-          'Oben klebt eine rote Biwakschachtel am Fels. Drinnen: ein Schlafsack, ein Kocher, noch lauwarm. Ein Fernglas – auf eure Hütte gerichtet.',
-          'Unter einer Tasse liegen zwei Seiten aus dem Notizbuch. Livia: «Wer immer hier schläft – wir haben die Person knapp verpasst.»']);
-        seite(S, 's4'); seite(S, 's5');
+        karte(S, { art: 'griff', titel: 'Die Kletterstelle', n: 0, fehler: 0, z: ['Livia ist schon oben und hält dein Seil. Sie sagt dir jeden Griff an.'] });
       } else {
         g = gib(S, 'wasser', 3);
         log(S, 'n', S.k2.sturm ? 'Die Biwakschachtel ist leer. Jemand hat «Danke» in den Reif am Fenster geschrieben. (+' + g + ' Wasser)' : 'Niemand da. Der Kocher ist kalt. Livia füllt die Flaschen am Schmelzwasser. (+' + g + ' Wasser)');
       }
     }
+  }
+  // ---- Kletterstelle am Felsturm (Karte {art: 'griff', n, fehler}): fünf Griffe der Reihe nach antippen, Livia sichert ----
+  // Abstürzen kann man nicht: ein falscher Griff ändert nichts, danach leuchtet der richtige. x, y in Prozent des Bilds (BILD.wand).
+  var GRIFFE = [
+    { name: 'die breite Stufe', x: 29, y: 75, ruf: 'Zuerst die breite Stufe, links unten.' },
+    { name: 'der Riss', x: 57, y: 65, ruf: 'Gut. Jetzt der Riss, rechts von dir.' },
+    { name: 'die Schuppe', x: 33, y: 49, ruf: 'Schön. Nun die Schuppe, wieder links.' },
+    { name: 'das runde Loch', x: 61, y: 38, ruf: 'Weiter. Das runde Loch, rechts oben.' },
+    { name: 'die helle Kante', x: 40, y: 22, ruf: 'Fast da! Zuletzt die helle Kante.' }
+  ];
+  K.GRIFFE = GRIFFE;
+  K.griff = function (S, i) {
+    var c = S.karten[0]; if (!c || c.art !== 'griff' || c.n >= GRIFFE.length || i < c.n) return '';
+    if (i !== c.n) { c.fehler++; c.hilf = 1; return 'falsch'; }
+    c.n++; c.hilf = 0;
+    return c.n === GRIFFE.length ? 'fertig' : 'ok';
+  };
+  function biwakOben(S) {
+    S.k2.biwak = true;
+    ortKarte(S, 'biwak', 'Die Biwakschachtel', ['Livia klettert voraus, als hätte sie nie einen kaputten Knöchel gehabt. Das Seil läuft sauber durch ihre Hände.',
+      'Oben klebt eine rote Biwakschachtel am Fels. Drinnen: ein Schlafsack, ein Kocher, noch lauwarm. Ein Fernglas – auf eure Hütte gerichtet.',
+      'Unter einer Tasse liegen zwei Seiten aus dem Notizbuch. Livia: «Wer immer hier schläft – wir haben die Person knapp verpasst.»']);
+    seite(S, 's4'); seite(S, 's5');
   }
   function stationMisst(S) {
     S.station = 5;
@@ -1000,6 +1021,7 @@
   // ---- Karten (Bilder, Aufnahmen, Entscheidungen) schliessen ----
   K.karteZu = function (S, i) {
     var c = S.karten[0]; if (!c || c.art === 'blink') return;      // das Blinkzeichen geht nur mit K.blink weiter
+    if (c.art === 'griff') { if (c.n >= GRIFFE.length) { S.karten.shift(); biwakOben(S); } return; }      // zuerst alle Griffe (K.griff)
     if (c.art === 'wahl') {
       var o = WAHL[c.id]; if (!o) { S.karten.shift(); return; }
       i = Math.max(0, Math.min(o.length - 1, i | 0));
@@ -1178,6 +1200,7 @@
   K.botKarte = function (S) {               // eine Karte wie ein Mensch beantworten (ein Antippen)
     var c = S.karten[0]; if (!c) return;
     if (c.art === 'blink') K.blink(S, ZEICHEN.charAt(c.ein.length));
+    else if (c.art === 'griff' && c.n < GRIFFE.length) K.griff(S, c.n);
     else if (c.id === 'weg') K.karteZu(S, (S.n.botWeg = (S.n.botWeg || 0) + 1) % 3);      // der Reihe nach alle drei Wege
     else K.karteZu(S, 0);
   };

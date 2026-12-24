@@ -171,6 +171,13 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;-webkit-appearance:non
 @keyframes hilf{50%{box-shadow:0 0 0 7px rgba(98,205,233,.25)}}
 .kk .kn button.weg{text-align:left;display:flex;flex-direction:column;justify-content:center;gap:1px}
 .kk .kn button.weg small{font-size:13px;font-weight:600;color:#c3cfdd}
+/* Kletterstelle: Griffe über dem Bild (Lage in K.GRIFFE, Prozent) */
+.kk.griff .bild{aspect-ratio:4/3}
+.gr{position:absolute;width:56px;height:56px;margin:-28px 0 0 -28px;padding:0;border-radius:50%;border:3px dashed rgba(255,250,235,.85)}
+.gr.da{border:3px solid #9ad59a;cursor:default}
+.gr.hilf{border:4px solid var(--acc);box-shadow:0 0 0 4px rgba(240,162,74,.45);animation:puls 1.4s ease-in-out infinite}
+.kk.griff .antwort{color:var(--p)}
+.kletterer,.seil{transition:transform .55s ease-in-out}
 .kk:focus{outline:none}
 .kk.clip{border-color:#24506a}
 #ende .kk{text-align:center}
@@ -196,6 +203,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;-webkit-appearance:non
   .kk .kn{flex:1 1 100%;flex-direction:row;flex-wrap:wrap;padding-top:4px}
   .kk .kn button{flex:1 1 auto}
   .kk .kn .paar{flex:1 1 100%}
+  .kk.griff .bild{flex:0 0 auto;width:auto;height:calc(100vh - 112px);max-height:360px;aspect-ratio:4/3}
+  .kk.griff .txt{flex:1 1 40%}
 }
 @media (min-width:900px) and (min-height:561px){
   #app{flex-direction:row;max-width:1200px;width:100%;margin:0 auto}
@@ -232,7 +241,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;-webkit-appearance:non
 @media (prefers-reduced-motion:reduce){
   .a-flack,.a-rauch,.a-regen,.a-blink,.a-zeichen,.a-blink2,.a-wedel,.a-nebel,.a-wolke,.a-dreh,.a-fall,.ok.neu{animation:none!important}
   .nur-ruhig{display:inline}
-  .kk .kn button.hilf{animation:none!important}
+  .kk .kn button.hilf,.gr.hilf{animation:none!important}
+  .kletterer,.seil{transition:none!important}
   #szene.wechsel,.kk,.kk p.z,#tagebuch .e.neu,.akt.blitz{animation:none!important}
 }
 </style>
