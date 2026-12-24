@@ -217,7 +217,12 @@ def main():
             if a.teil != "2/2":
                 auf(); u = pg.evaluate(teil)
                 ok("nicht erlaubt" in u["w"] and "neu öffnen" in u["w"] and "«Erlauben»" in u["w"], "ohne Erlaubnis: die Meldung sagt, was zu tun ist")
-                ok(u["kl"] == "" and abs(u["t"][5][1] - u["box"][1] - 100) < 1 and abs(u["box"][3] - u["t"][4][3] - 78) < 1 and frei(u["t"]), f"Hochformat unverändert (Regler, Knöpfe übereinander; {u['kl']!r}, Kasten {[round(q) for q in u['box']]}, {[[round(q) for q in t] for t in u['t']]})")
+                # side by side - only where the font of the computer leaves no room (GitHub: 161 + 186 of 364), the height stands one line higher
+                platz = lambda v: v["t"][2][2] - v["t"][2][0] + v["t"][3][2] - v["t"][3][0] <= v["box"][2] - v["box"][0] - 26
+                hoch = lambda v: v["kl"] == ("" if platz(v) else "eng") and abs(v["box"][3] - v["t"][2][3] - (26 if platz(v) else 78)) < 1 and abs(v["box"][3] - v["t"][3][3] - 26) < 1
+                ok(hoch(u) and abs(u["t"][5][1] - u["box"][1] - 100) < 1 and abs(u["box"][3] - u["t"][4][3] - 78) < 1 and frei(u["t"]), f"Hochformat unverändert (Regler, Knöpfe übereinander; {u['kl']!r}, Kasten {[round(q) for q in u['box']]}, {[[round(q) for q in t] for t in u['t']]})")
+                pg.evaluate("""() => { document.head.insertAdjacentHTML('beforeend', '<style id="schmal">#ku .k,#ku .k b,#ku button{letter-spacing:-1px!important}</style>'); KU.st.gross(); }"""); v = pg.evaluate(teil)
+                ok(v["kl"] == "" and platz(v) and hoch(v) and frei(v["t"]), "Hochformat mit schmaler Schrift: Höhe und «Handy bewegen» nebeneinander wie freigegeben"); pg.evaluate("() => { document.getElementById('schmal').remove(); KU.st.gross(); }")
                 # a wider system font, the longest height, every language: the height never lies under «Handy bewegen» (GitHub 23.12.2026)
                 eng = []
                 for sp in ("fr", "it", "rm", "en", "de"):
@@ -252,6 +257,7 @@ def main():
                         bis("() => { const S = KU.st, v = S.map.getCanvas(); return S.gyro && !!S.roh && S.W === v.clientWidth && S.H === v.clientHeight && S.box.classList.contains('quer') && Math.abs(S.box.clientWidth - S.W) < 2; }")
                         u = pg.evaluate(teil)
                         ok(u["weg"] >= (90 if not voll else 100) and frei(u["t"]) and all(t[0] >= u["box"][0] and t[1] >= u["box"][1] and t[2] <= u["box"][2] and t[3] <= u["box"][3] for t in u["t"]), f"{wo_} {sp}: Regler {u['weg']:.0f} Punkte Weg, nichts übereinander")
+                        ok("eng" not in u["kl"].split() and abs(u["box"][3] - u["t"][2][3] - 26) < 1, f"{wo_} {sp}: die Höhe steht unten neben den Knöpfen")
                         if sp == "de":
                             r_ = u["t"][5]; W = []
                             for y in (r_[1] + 27, r_[3] - 27):

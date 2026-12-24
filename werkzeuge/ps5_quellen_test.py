@@ -133,7 +133,8 @@ def main():
 
         # the simulator with the PS5 bridge (answers 10/s)
         CFG.update(sim_on=True, sim_url="http://127.0.0.1:8765", armed=False, lang="de", https_extra=False, pan=40.0, tilt=50.0,
-                   setup_done=True, dev_phase_done=True, desktop_notice=False)
+                   setup_done=True, dev_phase_done=True, desktop_notice=False,
+                   tours_auto=False)                       # the tour of a first visit (516, #g2-ov) lies over everything - not the matter of this test
         alive = {"run": True, "ps5": {"an": True, "bereit": True, "port": br.port, "k": KEY, "fenster": True, "fps": 9.8}}
 
         def sim_alive():
@@ -299,11 +300,12 @@ def browser_teile(ns, br, base, CFG, SRC, PS5):
         pg.wait_for_function("() => typeof window.pvOpen === 'function' && !!window.mwPs5", timeout=20000)
         pg.evaluate("() => window.pvOpen(true)")
         btn = pg.locator('#pv-bar button.pvb[data-id="ps5"]')
+        # the bar is drawn anew when the state arrives (538 paintBar): look and measure in ONE step, else the button is just being replaced
         try:
-            btn.wait_for(state="visible", timeout=6000)
+            bb = pg.wait_for_function("""() => { const b = document.querySelector('#pv-bar button.pvb[data-id="ps5"]'), r = b && b.getBoundingClientRect();
+                return r && r.width && r.height && getComputedStyle(b).visibility === 'visible' ? {x: r.x, y: r.y, width: r.width, height: r.height} : null; }""", timeout=6000).json_value()
         except Exception:
-            pass
-        bb = btn.bounding_box() if btn.count() else None
+            bb = None
         ok(bb is not None and bb["x"] >= 0 and bb["x"] + bb["width"] <= 390 and bb["y"] + bb["height"] <= 844, "390 px: Knopf «🎮 An PS5» sichtbar (%s)" % bb)
         ok(btn.count() == 1 and "An PS5" in btn.inner_text(), "Beschriftung «An PS5»")
         xb = pg.locator("#pv-x").bounding_box()
