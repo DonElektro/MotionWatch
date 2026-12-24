@@ -216,7 +216,7 @@ jobs:
       matrix:
         # 18.12.2026: ein Job = eine oder mehrere Gruppen («kern,kern-2», gebündelt von ci_auswahl.py web_jobs, Tests in 3 Spuren);
         # die Ersatzliste (Auswahl kaputt) = jede Gruppe ein Job wie vorher
-        gruppe: ${{ fromJSON(needs.auswahl.outputs.web_jobs || '["kern","kern-2","kern-3","kern-4","kern-5","kern-6","kern-7","rechte","rechte-2","rechte-3","rechte-4","live","live-2","live-3","daten","daten-2","daten-3","daten-4","spiele-1","spiele-2","spiele-3"]') }}
+        gruppe: ${{ fromJSON(needs.auswahl.outputs.web_jobs || '["kern","kern-2","kern-3","kern-4","kern-5","kern-6","kern-7","rechte","rechte-2","rechte-3","rechte-4","live","live-2","live-3","daten","daten-2","daten-3","daten-4","daten-5","spiele-1","spiele-2","spiele-3"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
