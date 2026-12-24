@@ -96,6 +96,7 @@ Ab GS-1.24 Kapitel 2 «Drei Tage»: Spielstand {v: 2, …}; nach dem Ende von Ka
 Sturm vorbei), eine Seite des Notizbuchs wird im Reiter MoveEye angetippt, das Ende bleibt nach dem Neuladen; alte Spielstände
 (Fassung 1, ohne Kapitel-2-Felder): am Ende von Kapitel 1 erscheint einmal das Schlussbild mit «Kapitel 2 beginnen» (das Tagebuch
 bleibt, wie es war), mitten in Kapitel 1 läuft es weiter bis zum Ende von Kapitel 2. Balance Kapitel 2: 8 Läufe, Mitte 15–60 min.
+Blinkzeichen (V1): Neustart der Station = Zeichen nachtippen, Hilfe erst nach zwei Fehlern, Zeit steht still, Neuladen, Tastatur.
 python3 werkzeuge/spiel_einbauen.py games/verschollen --nach /tmp/t.zip && python3 werkzeuge/spiele_test.py --zip /tmp/t.zip --nur verschollen
 
 Kachel-Texte (ab GS-1.20, Wunsch des Besitzers): jede Kurzbeschreibung (desc und descs in allen fünf Sprachen) höchstens KACHEL_MAX = 40
@@ -1488,7 +1489,7 @@ def verschollen_pruefen(br, pw, base, fehler, bilder, balance=None):
         return tippe(pg, touch, f'#inhalt [data-id="{aid}"]', name)
 
     def zu(pg):
-        pg.evaluate("() => { let n = 0; while (__vb.S().karten.length && n++ < 50) __vb.zu(0); }")
+        pg.evaluate("() => { let n = 0; while (__vb.S().karten.length && n++ < 80) __vb.loese(); }")
 
     def masse(pg, name, breite):
         m = pg.evaluate(VB_KNOEPFE)
@@ -1799,6 +1800,38 @@ def verschollen_pruefen(br, pw, base, fehler, bilder, balance=None):
         bild(pg, "7_tempo_4x_ende")
     for u in sorted(set(pg.aussen)):
         f(name, f"Anfrage nach aussen {u}")
+    ctx.close()
+
+    # ---- Blinkzeichen beim Neustart der Station (Besitzer 24.12.2026, V1): selbst nachtippen, nach zwei Fehlern hilft MoveEye ----
+    name = "Blinkzeichen"
+    ctx, pg = seite(name, {"width": 390, "height": 844}, True)
+    pg.evaluate("() => { const S = __vb.S(), da = () => S.karten[0] && S.karten[0].art === 'blink'; while (!da() && !S.ende) __vb.bot({max: S.echt + 1}); }")
+    pg.wait_for_timeout(300)
+    if not pg.locator("[data-blink]").count():
+        f(name, "beim Neustart der Station kommt die Karte zum Nachtippen nicht")
+    else:
+        masse(pg, name, 390)
+        if S(pg, "S.station") != 4:
+            f(name, "die Station misst schon vor dem Blinkzeichen")
+        t0 = S(pg, "S.t"); pg.wait_for_timeout(700)
+        if S(pg, "S.t") != t0:
+            f(name, "die Zeit läuft beim Nachtippen weiter (kein Zeitdruck abgemacht)")
+        hilfe = lambda: (pg.locator("#karte .hilf").count(), "MoveEye" in pg.locator("#karte .antwort").inner_text())
+        tippe(pg, True, '[data-blink="l"]', name)
+        if hilfe() != (0, False):
+            f(name, "MoveEye hilft schon nach einem Fehler")
+        tippe(pg, True, '[data-blink="k"]', name); tippe(pg, True, '[data-blink="l"]', name)
+        if hilfe() != (1, True) or S(pg, "S.karten[0].ein") != "":
+            f(name, f"nach zwei Fehlern hilft MoveEye nicht ({hilfe()})")
+        bild(pg, "15_blinkzeichen")
+        tippe(pg, True, '[data-blink="k"]', name)
+        pg.reload(); pg.wait_for_function("() => window.__vb", timeout=10000); pg.wait_for_timeout(200)
+        if S(pg, "S.karten[0].ein + S.karten[0].fehler") != "k2":
+            f(name, "das halb getippte Zeichen ist nach dem Neuladen weg")
+        pg.focus('[data-blink="k"]'); pg.keyboard.press("Enter"); pg.keyboard.press("Space")     # Tastatur
+        tippe(pg, True, '[data-blink="l"]', name)
+        if S(pg, "S.station") != 5 or "Die Station misst" not in pg.locator("#karte").inner_text():
+            f(name, "nach dem richtigen Zeichen misst die Station nicht")
     ctx.close()
 
     # ---- iPhone quer ----

@@ -16,6 +16,8 @@
    bleibt die Balance gleich. S.echt = Spielzeit auf der Spieluhr, S.wirk = wirklich gespielte Sekunden.
    TEST: K.bot() spielt wie ein vernünftiger Mensch (mit Lese- und Denkzeit) und zählt die echte Spielzeit (S.echt);
    K.bot(S, {kapitel: 2}) spielt weiter bis zum Ende von Kapitel 2.
+   BLINKZEICHEN: beim Neustart der Station (Schritt 5) tippt man das Zeichen selbst nach (Karte 'blink', K.blink, K.ZEICHEN =
+   dreimal kurz, einmal lang wie in der ganzen Geschichte); nach zwei Fehlern sagt MoveEye es vor.
    KAPITEL 2 «Drei Tage» (ab GS-1.24): beginnt nach dem Ende von Kapitel 1 mit «Kapitel 2 beginnen» (S.k2 = Zustand des Kapitels,
    null vorher). Der Messwert aus der Zukunft sagt einen Sturm in drei Tagen voraus (S.k2.d = Tag des Sturms, er kommt am Abend
    dieses Tages – vorbereitet oder nicht, niemand kommt zu Schaden). Kleine neue Regel: die Station misst jetzt – jeden Morgen
@@ -689,16 +691,8 @@
           'Die Anzeige zeigt: «Neustart bereit». Balz hat recht: Das braucht klares Wetter.']);
         clip(S, 'c12');
       } else if (s === 4) {
-        S.station = 5;
-        karte(S, { art: 'bild', bild: 'ort:station', titel: 'Die Station misst', z: ['Du drückst den Knopf. Die Station summt, das Lämpchen wird grün.',
-          'Dreimal kurz, einmal lang – genau wie in deiner Aufnahme vom See.', 'MoveEye verbindet sich mit dem Logger. «Ich habe jetzt alles», sagt die Kamera. «Alle Stücke.»'] });
-        karte(S, { art: 'clip', id: 'ganz', nr: 13 });
-        S.clips.push('ganz');
-        karte(S, { art: 'bild', bild: 'daten', titel: 'Der letzte Messwert', z: ['Die Station zeigt ihre gespeicherten Werte. Die meisten sind normal.',
-          'Der letzte aber trägt ein Datum: in drei Tagen. Luftdruck, Wind, Temperatur – gemessen an einem Tag, der noch gar nicht war.',
-          'MoveEye: «Entweder ist meine Uhr kaputt – oder diese Station weiss etwas, das wir noch nicht wissen. Ich hoffe auf die Uhr.»'] });
-        if (S.leute.livia === 2) karte(S, { art: 'wahl', id: 'daten', bild: 'livia', titel: 'Livias Bitte', z: ['Livia hat dich gebeten, ihr zuerst zu zeigen, was auf der Station ist.', 'Was tust du?'] });
-        else ende(S);
+        karte(S, { art: 'blink', bild: 'blink', titel: 'Das Blinkzeichen', ein: '', fehler: 0, z: ['Du drückst den Knopf. Ein Lämpchen blinkt und wartet auf eine Antwort.',
+          'Den Takt kennst du aus deiner Aufnahme vom See. Tippe das Zeichen nach.'] });
       } else if (S.k2 && S.k2.sturm && !S.k2.stationNach) {
         S.k2.stationNach = true;
         ortKarte(S, id, 'Die Station nach dem Sturm', ['Die Station steht. Der Mast ist ein wenig schief, aber er hält.',
@@ -734,6 +728,30 @@
       }
     }
   }
+  function stationMisst(S) {
+    S.station = 5;
+    karte(S, { art: 'bild', bild: 'ort:station', titel: 'Die Station misst', z: ['Das Zeichen stimmt. Die Station summt, das Lämpchen wird grün.',
+      'Dreimal kurz, einmal lang – genau wie in deiner Aufnahme vom See.', 'MoveEye verbindet sich mit dem Logger. «Ich habe jetzt alles», sagt die Kamera. «Alle Stücke.»'] });
+    karte(S, { art: 'clip', id: 'ganz', nr: 13 });
+    S.clips.push('ganz');
+    karte(S, { art: 'bild', bild: 'daten', titel: 'Der letzte Messwert', z: ['Die Station zeigt ihre gespeicherten Werte. Die meisten sind normal.',
+      'Der letzte aber trägt ein Datum: in drei Tagen. Luftdruck, Wind, Temperatur – gemessen an einem Tag, der noch gar nicht war.',
+      'MoveEye: «Entweder ist meine Uhr kaputt – oder diese Station weiss etwas, das wir noch nicht wissen. Ich hoffe auf die Uhr.»'] });
+    if (S.leute.livia === 2) karte(S, { art: 'wahl', id: 'daten', bild: 'livia', titel: 'Livias Bitte', z: ['Livia hat dich gebeten, ihr zuerst zu zeigen, was auf der Station ist.', 'Was tust du?'] });
+    else ende(S);
+  }
+  // ---- Blinkzeichen beim Neustart der Station (Karte {art: 'blink', ein, fehler}): das Zeichen der Geschichte nachtippen ----
+  // 'k' = kurz, 'l' = lang. Kein Zeitdruck, kein Verlieren: ein falsches Zeichen heisst von vorne, ab dem zweiten Fehler hilft MoveEye.
+  var ZEICHEN = 'kkkl';
+  K.ZEICHEN = ZEICHEN;
+  K.blinkHilfe = function (c) { return c.fehler >= 2; };
+  K.blink = function (S, x) {
+    var c = S.karten[0]; if (!c || c.art !== 'blink') return '';
+    if (ZEICHEN.charAt(c.ein.length) !== x) { c.ein = ''; c.fehler++; return 'falsch'; }
+    c.ein += x;
+    if (c.ein !== ZEICHEN) return 'ok';
+    S.karten.shift(); stationMisst(S); return 'fertig';
+  };
   function ende(S) { if (!S.f.endeKarte) { S.f.endeKarte = true; karte(S, { art: 'ende' }); } }
 
   // ---- Kapitel 2: Beginn, Sturm, Ende ----
@@ -938,7 +956,7 @@
 
   // ---- Karten (Bilder, Aufnahmen, Entscheidungen) schliessen ----
   K.karteZu = function (S, i) {
-    var c = S.karten[0]; if (!c) return;
+    var c = S.karten[0]; if (!c || c.art === 'blink') return;      // das Blinkzeichen geht nur mit K.blink weiter
     if (c.art === 'wahl') {
       var o = WAHL[c.id]; if (!o) { S.karten.shift(); return; }
       i = Math.max(0, Math.min(o.length - 1, i | 0));
@@ -1112,6 +1130,11 @@
     if (nacht(S) && geht('ruhen') && zid !== 'signal_an' && !(S.f.signal && S.leute.livia === 0) && S.r.holz >= 4) return 'ruhen';
     return null;
   };
+  K.botKarte = function (S) {               // eine Karte wie ein Mensch beantworten (ein Antippen)
+    var c = S.karten[0]; if (!c) return;
+    if (c.art === 'blink') K.blink(S, ZEICHEN.charAt(c.ein.length));
+    else K.karteZu(S, 0);
+  };
   K.bot = function (S, o) {
     o = o || {};
     var kap = o.kapitel || 1, max = o.max || (kap > 1 ? 7 : 4) * 3600, denk = o.denk === undefined ? 2 : o.denk, lese = o.lese === undefined ? 3.5 : o.lese, n = 0, letzt = S.logN, zug = [];
@@ -1119,7 +1142,8 @@
       if (S.karten.length) {
         var c = S.karten[0], w = c.art === 'clip' ? CLIPS[c.id].z.join(' ') : c.art === 'seite' ? SEITEN[c.id].z.join(' ') : (c.z || []).join(' ');
         K.step(S, 6 + worte(w) / lese);
-        K.karteZu(S, 0); continue;
+        while (S.karten[0] === c) { K.botKarte(S); if (S.karten[0] === c) K.step(S, 1); }
+        continue;
       }
       var a = K.botWahl(S, kap);
       if (a) {
