@@ -865,9 +865,10 @@ def kh_delete():
 
 
 def kh_state():
-    on = kh_installed()
+    dl = {k: KH_DL[k] for k in ("running", "got", "total", "msg", "done", "phase")}   # first the download, then the file: a download that
+    on = kh_installed()                                      # ends in between must never show «done» together with «not installed»
     return {"on": on, "pinned": kh_pinned(), "size": KH_FILE["size"], "free_need": bio_free_need(), "space_ok": True if on else kh_space_ok(),
-            "dl": {k: KH_DL[k] for k in ("running", "got", "total", "msg", "done", "phase")}}
+            "dl": dl}
 
 
 # ---- rights: the paths of the tours for the file rights (the routes check the exact right) -----------------------------------------

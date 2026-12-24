@@ -24,7 +24,9 @@ Features
     all settings, snapshot, CPU graph and event log  ->  http://<pi-ip>:5000/
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
   * 5.30.0: 3× schnell aufs MoveEye-Logo tippen öffnet die eigene «Anzeige» (Webseite, Adresse unter System → Gerät & Hilfe, nur
-    der Besitzer trägt sie ein); Besitzer und Familie, auch im Pi-Fenster
+    der Besitzer trägt sie ein); Besitzer und Familie, auch im Pi-Fenster. Kleines: Spielen: «Die Karte des Grossvaters» ohne
+    «Neu beginnen», wie im Simulator (Kapitel wählen: «Im Simulator öffnen»); Touren: nach dem Laden der Höhendaten stimmt die
+    Anzeige sofort
   * 5.29.0: Karte: «Umsehen» – das Handy drehen und neigen steuert den Blick auf der 3D-Karte (Gipfel, Kompass, Sonne und Mond,
     Höhen-Regler). Handy-Hotspot: nach dem Einschalten wird sofort gesucht (vorher bis 5 Minuten nicht). Links auf eine
     Einstellung gehen auch auf einem ausgelasteten Gerät auf. «Schweiz | Bergtal» gilt nur noch in diesem Browser
@@ -325,7 +327,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_5_30_0.zip"
-ZD_SHA256 = "d617182ee8111f96e29348587ac137aef5e2485ef768b1bd090b146c439e83a5"
+ZD_SHA256 = "b37903a6eac786634c2bebb67696622b0dfa3e43b9257e9ecb9593df9d5bd54a"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -73312,7 +73314,14 @@ false
 "rm":"Endatar l’adressa ›"
 }
 }
-]
+],
+"klein":{
+"de":"Spielen: Bei «Die Karte des Grossvaters» gibt es «Neu beginnen» nicht mehr, wie im Simulator. Das Kapitel wählst du über «Im Simulator öffnen». Nach dem Laden der Höhendaten stimmt die Anzeige sofort.",
+"en":"Play area: «Grandfather’s map» no longer has «Start over», as in the simulator. Choose the chapter via «Open in the simulator». After loading the height data the display is right at once.",
+"fr":"Jouer : « La carte du grand-père » n’a plus « Recommencer », comme dans le simulateur. Choisir le chapitre via « Ouvrir dans le simulateur ». Après le chargement des altitudes, l’affichage est tout de suite juste.",
+"it":"Giocare: «La mappa del nonno» non ha più «Ricomincia», come nel simulatore. Il capitolo si sceglie con «Apri nel simulatore». Dopo il caricamento delle altitudini l’indicazione è subito giusta.",
+"rm":"Giugar: «La charta dal tat» n’ha betg pli «Cumenzar da nov», sco en il simulatur. Il chapitel tschernas ti cun «Avrir en il simulatur». Suenter chargiar las autezzas è l’indicaziun immediat gista."
+}
 },
 "5.29.0":{
 "punkte":[

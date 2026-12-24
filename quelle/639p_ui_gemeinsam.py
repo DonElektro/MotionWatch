@@ -1431,7 +1431,14 @@ false
 "rm":"Endatar l’adressa ›"
 }
 }
-]
+],
+"klein":{
+"de":"Spielen: Bei «Die Karte des Grossvaters» gibt es «Neu beginnen» nicht mehr, wie im Simulator. Das Kapitel wählst du über «Im Simulator öffnen». Nach dem Laden der Höhendaten stimmt die Anzeige sofort.",
+"en":"Play area: «Grandfather’s map» no longer has «Start over», as in the simulator. Choose the chapter via «Open in the simulator». After loading the height data the display is right at once.",
+"fr":"Jouer : « La carte du grand-père » n’a plus « Recommencer », comme dans le simulateur. Choisir le chapitre via « Ouvrir dans le simulateur ». Après le chargement des altitudes, l’affichage est tout de suite juste.",
+"it":"Giocare: «La mappa del nonno» non ha più «Ricomincia», come nel simulatore. Il capitolo si sceglie con «Apri nel simulatore». Dopo il caricamento delle altitudini l’indicazione è subito giusta.",
+"rm":"Giugar: «La charta dal tat» n’ha betg pli «Cumenzar da nov», sco en il simulatur. Il chapitel tschernas ti cun «Avrir en il simulatur». Suenter chargiar las autezzas è l’indicaziun immediat gista."
+}
 },
 "5.29.0":{
 "punkte":[
