@@ -84,7 +84,7 @@ def main():
                 ctx.add_init_script("try{localStorage.setItem('mw-lang','de');localStorage.setItem('mw-sheet','full');"
                                     "localStorage.setItem('mw-tours-seen','[\"live\",\"protect\",\"history\",\"settings\",\"sim\",\"more\",\"cams\",\"tools\",\"play\"]')}catch(e){}"
                                     + MESSEN + extra)
-                pg = ctx.new_page(); pg.set_default_timeout(20000)
+                pg = ctx.new_page(); pg.set_default_timeout(60000)   # only how long to wait for a page (/settings is the slowest); nothing is measured with it
                 err = []
                 pg.on("pageerror", lambda e: err.append(str(e)[:200]))
                 return ctx, pg, err
@@ -118,9 +118,13 @@ def main():
             ctx.close()
 
             # 2. fallback: a part never says «fertig»; printing shows the content anyway
-            ctx, pg, err = kontext("document.addEventListener('DOMContentLoaded', () => { if (window.MWBAU) MWBAU.warte('test-nie'); });")
-            pg.goto(base + "/more"); pg.wait_for_timeout(2500)
-            pg.goto(base + "/settings", wait_until="domcontentloaded")
+            # The waiting part registers in the very moment MWBAU is created - not at DOMContentLoaded: on a busy computer that came after
+            # the 2 s, the page was shown already and «test-nie» was refused. What holds «while it waits» is looked at with 60 s (the same
+            # switch as in 1.), so that a slow computer cannot be late; the 2 s themselves are checked after that on a fresh page.
+            nie = ("let mwb; Object.defineProperty(window, 'MWBAU', {configurable: true, get: () => mwb, set: v => { mwb = v; v.warte('test-nie');"
+                   " const t0 = Date.now(); setTimeout(() => { window.__uhr2s = Date.now() - t0; }, 2000); }});")
+            ctx, pg, err = kontext("if (location.pathname === '/settings') window.MW_BAU_MAX_MS = 60000; " + nie)
+            pg.goto(base + "/more"); pg.goto(base + "/settings", wait_until="domcontentloaded")
             pg.wait_for_timeout(300)
             st = pg.evaluate("() => { const m = document.querySelector('body>main'), h = document.querySelector('body>header');"
                              " return {an: document.documentElement.classList.contains('mw-bau'), main: getComputedStyle(m).opacity, pe: getComputedStyle(m).pointerEvents,"
@@ -132,11 +136,18 @@ def main():
             pg.emulate_media(media="print")
             ok(pg.evaluate("getComputedStyle(document.querySelector('body>main')).opacity") == "1", "Drucken / PDF: Inhalt sichtbar (auch während des Wartens)")
             pg.emulate_media(media="screen")
-            pg.wait_for_function("() => !document.documentElement.classList.contains('mw-bau')", timeout=6000)
+            ctx.close()
+            ctx, pg, err = kontext(nie)                                   # now with the real 2 s
+            pg.goto(base + "/more"); pg.wait_for_timeout(2500)
+            pg.goto(base + "/settings", wait_until="domcontentloaded")
+            pg.wait_for_function("() => !document.documentElement.classList.contains('mw-bau') && window.__uhr2s", timeout=20000)
             pg.wait_for_timeout(500)                                      # (a fade of the page itself may still run)
-            info = pg.evaluate("() => ({bau: document.documentElement.dataset.mwBau, offen: document.documentElement.dataset.mwBauOffen || '', ms: MWBAU.ms})")
+            info = pg.evaluate("() => ({bau: document.documentElement.dataset.mwBau, offen: document.documentElement.dataset.mwBauOffen || '', ms: MWBAU.ms, uhr: window.__uhr2s || 0})")
             ok(info["bau"] == "rueckfall" and "test-nie" in info["offen"].split(), "Rückfall gegriffen (%s, wartete: %s)" % (info["bau"], info["offen"]))
-            ok(1800 <= info["ms"] <= 3000, "Rückfall nach ~2 s (%d ms nach dem Seitenanfang)" % info["ms"])
+            # measured against a 2.000 s timer of the test in the same page (started in the same moment): a stalled computer delays both alike,
+            # a wrong time in MoveEye only one of them
+            ok(info["ms"] >= 1800 and abs(info["ms"] - info["uhr"]) <= 300,
+               "Rückfall nach ~2 s (%d ms nach dem Seitenanfang, die Uhr des Tests für 2 s: %d ms)" % (info["ms"], info["uhr"]))
             ok(pg.evaluate("getComputedStyle(document.querySelector('body>main')).opacity") == "1", "Rückfall: Inhalt danach sichtbar")
             ctx.close()
 
@@ -167,14 +178,22 @@ def main():
 
             # 4. in the hull of MoveEye: its × at once, the page inside appears
             ctx, pg, err = kontext()
-            pg.goto(base + "/more"); pg.wait_for_function("() => !!window.MWFX && !!MWFX.openFrame", timeout=10000)
+            pg.goto(base + "/more"); pg.wait_for_function("() => !!window.MWFX && !!MWFX.openFrame")
             pg.evaluate("() => MWFX.openFrame('/settings')")
             pg.wait_for_timeout(150)
             xs = pg.evaluate(r"""() => [...document.querySelectorAll('button, a')].filter(e => /^(×|✕)$/.test((e.textContent || '').trim())
                  && e.getBoundingClientRect().height > 0 && getComputedStyle(e).visibility !== 'hidden').length""")
             ok(xs >= 1, "Hülle: × sofort sichtbar")
-            pg.wait_for_timeout(4000)
-            fr = [f for f in pg.frames if f != pg.main_frame and "/settings" in f.url]
+            # wait for the page in the frame itself instead of a fixed 4 s (a busy computer needs longer for /settings)
+            da = "() => !!document.querySelector('body>main') && !document.documentElement.classList.contains('mw-bau') && getComputedStyle(document.querySelector('body>main')).opacity === '1'"
+            for _i in range(120):
+                fr = [f for f in pg.frames if f != pg.main_frame and "/settings" in f.url]
+                try:
+                    if fr and fr[0].evaluate(da):
+                        break
+                except Exception:
+                    pass                                                  # (the frame is just loading)
+                pg.wait_for_timeout(500)
             ok(bool(fr), "Hülle: /settings im Rahmen geladen")
             if fr:
                 ok(fr[0].evaluate("() => !document.documentElement.classList.contains('mw-bau') && getComputedStyle(document.querySelector('body>main')).opacity === '1'"),

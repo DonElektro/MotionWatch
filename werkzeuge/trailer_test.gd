@@ -46,6 +46,9 @@ func _init() -> void:
 				for w in VERBOTEN:
 					if t.contains(w):
 						errs.append("%s: Spoiler-Wort «%s» in «%s»" % [id, w, t])
+				var zahl: String = load("res://scripts/trailer_buehne.gd").kapitel_wort()   # die Kapitel-Zahl setzt sich selbst ein
+				if t.begins_with(zahl + " Kapitel."):
+					t = t.replace(zahl + " Kapitel.", "%s Kapitel.")
 				for part in t.split("  ·  "):
 					if part.contains("Jahren") or part.contains("Kapitel, je") or part.contains("Stunden"):
 						continue                                   # (composed from texts that are translated on their own)

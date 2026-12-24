@@ -81,7 +81,9 @@ func _ready() -> void:
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hd.add_child(t)
 	var x := Button.new()
-	x.text = "Schliessen"
+	x.text = "✕"
+	x.tooltip_text = "Schliessen (Esc)"
+	x.custom_minimum_size = Vector2(44, 44)
 	x.pressed.connect(func(): open(false))
 	hd.add_child(x)
 	var lead := UI.small("Feste Testläufe: immer dieselben Besucher auf denselben Wegen. Der Simulator weiss, wer für die Kopfkamera gut sichtbar war, und vergleicht das mit den Meldungen von MoveEye. Auf diesem PC (mit Grafikkarte) sind die Zahlen realistischer als auf GitHub.")
@@ -95,6 +97,7 @@ func _ready() -> void:
 	src_seg.add_item("Das gerade verbundene (Pi oder MoveEye auf diesem PC)", 0)
 	src_seg.add_item("Eine Datei einlesen und hier auf diesem PC starten", 1)
 	src_seg.item_selected.connect(func(_i): _paint())
+	src_seg.clip_text = true
 	setup_box.add_child(src_seg)
 	var fr := HBoxContainer.new()
 	setup_box.add_child(fr)
@@ -114,6 +117,7 @@ func _ready() -> void:
 		var cb := CheckBox.new()
 		cb.text = str(TR.PLANS[p[0]]["name"])
 		cb.button_pressed = p[2]
+		cb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # nie breiter als das Fenster (sonst liegt das ✕ unter dem Bedienfeld)
 		setup_box.add_child(cb)
 		plan_cbs[p[0]] = cb
 	var rr := HBoxContainer.new()
@@ -133,6 +137,7 @@ func _ready() -> void:
 	tk.add_child(tl)
 	token_le = LineEdit.new()
 	token_le.secret = true
+	token_le.custom_minimum_size.x = 120
 	token_le.placeholder_text = "github_pat_… (leer = Datei auf den Schreibtisch)"
 	token_le.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	token_le.text = _token()

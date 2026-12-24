@@ -905,6 +905,24 @@ func _process(dt: float) -> void:
 		_paint()
 
 
+var _war_schmal := -1                    # 0 / 1: die Seite neu zeichnen, wenn das Bild schmal / breit wird
+
+
+func _frei() -> Rect2:
+	var h = main.get("handy") if main != null else null
+	return h.free_rect() if h != null and h.on else Rect2(Vector2.ZERO, get_viewport_rect().size)
+
+
+func schmal() -> bool:
+	"""Handy hoch: eine Spalte, Text über der Wahl, normale Schrift statt verkleinertem Fenster (Besitzer 23.12.2026)"""
+	return _frei().size.x < 620.0
+
+
+func flach() -> bool:
+	"""Handy quer: das Fenster nutzt die ganze Höhe, zwei Spalten"""
+	return not schmal() and _frei().size.y < 480.0
+
+
 func _fit() -> void:
 	"""Spielmodus (Besitzer 02.11.2026): the wizard always fits into the part of the window that MoveEye streams to the phone
 	(main.view_rect: left of the control panel) and into the height of the window - before, a wide step grew under the panel
@@ -912,6 +930,24 @@ func _fit() -> void:
 	var vs: Vector2 = get_viewport_rect().size
 	if vs.x < 64.0 or vs.y < 64.0:
 		return
+	var eng := 1 if schmal() else (2 if flach() else 0)
+	prog.custom_minimum_size.y = 36.0 if eng == 2 else 54.0
+	if eng != _war_schmal:
+		_war_schmal = eng
+		_painted = -1
+	if eng != 0:
+		var fr := _frei()
+		offset_left = fr.position.x + 6.0
+		offset_top = fr.position.y + 8.0
+		offset_right = fr.end.x - 6.0 - vs.x
+		offset_bottom = fr.end.y - 8.0 - vs.y
+		next_btn.custom_minimum_size.x = 210.0               # langer Text («Spiel öffnen & QR-Code zeigen»): zwei Zeilen
+		next_btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		back_btn.custom_minimum_size.x = 90.0
+		return
+	next_btn.autowrap_mode = TextServer.AUTOWRAP_OFF
+	back_btn.custom_minimum_size.x = 110.0
+	next_btn.custom_minimum_size.x = 200.0
 	var r: Rect2 = main.view_rect() if main != null and main.has_method("view_rect") else Rect2(Vector2.ZERO, vs)
 	var right: float = minf(vs.x, r.end.x) - 16.0
 	var o_r: float = minf(-440.0, right - vs.x)
@@ -952,6 +988,12 @@ func _draw_prog() -> void:
 		prog.draw_circle(Vector2(x, y), 11.0, c)
 		var mark := "✓" if i < step else str(i + 1)
 		prog.draw_string(font, Vector2(x - 12, y + 5), mark, HORIZONTAL_ALIGNMENT_CENTER, 24, 13, Color.WHITE)
+		if flach():                                      # quer: der Titel der Seite nennt den Schritt
+			continue
+		if schmal():                                     # schmal: nur der Name des jetzigen Schritts, in der Mitte
+			if i == step:
+				prog.draw_string(font, Vector2(0, y + 34), ST[i], HORIZONTAL_ALIGNMENT_CENTER, w, 13, Color.WHITE)
+			continue
 		prog.draw_string(font, Vector2(x - 70, y + 32), ST[i], HORIZONTAL_ALIGNMENT_CENTER, 140, 12, Color.WHITE if i == step else Color(0.62, 0.68, 0.76))
 
 
@@ -1052,10 +1094,15 @@ func _group(title: String) -> VBoxContainer:
 func _option_row(o: Dictionary, parent: Control) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
-	parent.add_child(row)
 	var l := _lab(o["label"], 14)
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(l)
+	if schmal() and o["type"] != "toggle":                # der Text über dem Regler / der Auswahl
+		parent.add_child(l)
+		parent.add_child(row)
+		row.alignment = BoxContainer.ALIGNMENT_END
+	else:
+		parent.add_child(row)
+		row.add_child(l)
 	var id: String = o["id"]
 	match o["type"]:
 		"range":
@@ -1099,7 +1146,8 @@ func _paint() -> void:
 	if not M["quick"].is_empty():                       # 3D-4.x: the three quick starts, big
 		body.add_child(_lab(M["quick_title"], 15, Color(1, 1, 1), false))
 		var qg := GridContainer.new()
-		qg.columns = 3
+		qg.columns = 1 if schmal() else (2 if flach() else 3)
+		qg.add_theme_constant_override("v_separation", 10 if schmal() else 4)
 		qg.add_theme_constant_override("h_separation", 10)
 		body.add_child(qg)
 		for q in M["quick"]:
@@ -1112,7 +1160,7 @@ func _paint() -> void:
 				qb.icon = qt
 				qb.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 				qb.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
-				qb.custom_minimum_size = Vector2(190, 260)
+				qb.custom_minimum_size = Vector2(190, 250 if schmal() else 260)
 			qb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			if main.UI.has_method("primary"):
 				main.UI.primary(qb)
@@ -1122,6 +1170,7 @@ func _paint() -> void:
 		var ob := Button.new()                             # 3D-4.x: «Eigene Regeln»
 		ob.text = plain(str(M["own_btn"]))
 		ob.flat = true
+		ob.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if schmal() or flach() else TextServer.AUTOWRAP_OFF
 		ob.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		ob.pressed.connect(func(): op({"op": "own", "value": not own_open}))
 		body.add_child(ob)
@@ -1135,7 +1184,7 @@ func _paint() -> void:
 		body.add_child(lb)
 	if not M["cards"].is_empty():
 		var grid := GridContainer.new()
-		grid.columns = 4 if M["cards"].size() >= 7 else (3 if M["cards"].size() >= 3 else 2)
+		grid.columns = 1 if schmal() else 2 if flach() else 4 if M["cards"].size() >= 7 else (3 if M["cards"].size() >= 3 else 2)
 		grid.add_theme_constant_override("h_separation", 10)
 		grid.add_theme_constant_override("v_separation", 10)
 		body.add_child(grid)
@@ -1155,6 +1204,7 @@ func _paint() -> void:
 				var eb := Button.new()
 				eb.text = plain(("▾ " if extras_open else "▸ ") + str(M["extras_label"]))
 				eb.flat = true
+				eb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if schmal() or flach() else TextServer.AUTOWRAP_OFF
 				eb.alignment = HORIZONTAL_ALIGNMENT_LEFT
 				eb.pressed.connect(func(): op({"op": "extras", "value": not extras_open}))
 				body.add_child(eb)
@@ -1168,7 +1218,7 @@ func _paint() -> void:
 	if step == 3:
 		var G: Dictionary = M["game"]
 		var pv := _group("Mitspielen")
-		var pr := HBoxContainer.new()                      # the players: phones (QR) or here at the PC
+		var pr: BoxContainer = VBoxContainer.new() if schmal() else HBoxContainer.new()   # the players: phones (QR) or here at the PC
 		pr.add_theme_constant_override("separation", 14)
 		pv.add_child(pr)
 		if G["open"]:
@@ -1184,9 +1234,10 @@ func _paint() -> void:
 		pt.add_theme_constant_override("separation", 8)
 		pr.add_child(pt)
 		pt.add_child(_lab(("Handys: QR-Code scannen (gleiches WLAN) oder %s öffnen" % G["url"]) if G["open"] else "Handys: nach «Spiel öffnen» erscheint hier der QR-Code.", 13))
-		pt.add_child(_lab("Dabei: %d (laufen höchstens %d, die anderen schauen zu und tippen)" % [G["players"], int(G["max"])], 15, Color.WHITE, false))
-		var lr := HBoxContainer.new()
-		lr.add_theme_constant_override("separation", 8)
+		pt.add_child(_lab("Dabei: %d (laufen höchstens %d, die anderen schauen zu und tippen)" % [G["players"], int(G["max"])], 15, Color.WHITE, schmal()))
+		var lr: Container = HFlowContainer.new() if schmal() else HBoxContainer.new()
+		for k_ in ["separation", "h_separation", "v_separation"]:
+			lr.add_theme_constant_override(k_, 8)
 		pt.add_child(lr)
 		var lb1 := Button.new()
 		lb1.text = "Hier am PC mitspielen"
@@ -1217,7 +1268,9 @@ func _paint() -> void:
 		sg.add_child(gs)
 		for p in M["summary"]:
 			gs.add_child(_lab(p[0], 13, Color(0.6, 0.66, 0.74), false))
-			gs.add_child(_lab(p[1], 13, Color(1, 1, 1), false))
+			var pw := _lab(p[1], 13, Color(1, 1, 1), schmal())
+			pw.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			gs.add_child(pw)
 		var rb := Button.new()
 		rb.flat = true
 		rb.alignment = HORIZONTAL_ALIGNMENT_LEFT

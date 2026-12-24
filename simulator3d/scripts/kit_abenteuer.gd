@@ -727,6 +727,10 @@ func stop() -> void:
 		return
 	running = false
 	phase = ""
+	_sag_warte.clear()
+	if _stimme_player != null:
+		_stimme_player.stream_paused = false
+		_stimme_player.stop()
 	if figur != null and figur.ok():
 		halt.actor = figur.a
 		Haltung.zuruecksetzen(halt)
@@ -869,6 +873,7 @@ func _naechster_schritt() -> void:
 		if karte_an:
 			karte_ende(false)
 		phase = "film"
+		_sag_warte.clear()
 		figur.geh_zu("film")
 		regie.spiele(schritt["film"], func(): _film_fertig())
 	elif schritt.has("ziel"):
@@ -884,7 +889,7 @@ func _naechster_schritt() -> void:
 		if k3 != null:
 			k3.schritt_start(schritt)
 	elif schritt.has("sag"):
-		sag(tx(str(schritt["sag"])), str(schritt.get("wer", "erzaehler")))
+		sag(tx(str(schritt["sag"])), str(schritt.get("wer", "erzaehler")), 0.0, "schritt")
 		_naechster_schritt()
 	elif schritt.has("musik"):
 		musik(str(schritt["musik"]))
@@ -1060,7 +1065,7 @@ func _schritt_tick() -> void:
 	if not abschnitt_angebot and uhr - float(schritt.get("_t0", uhr)) > stecken_s():
 		abschnitt_angebot = true
 		_marker_t = 3.0
-		sag(tx("Hängst du fest? Der leuchtende Punkt zeigt den Weg – oder im Pausenmenü: «Zum nächsten Abschnitt springen»."), "blinki")
+		sag(tx("Hängst du fest? Der leuchtende Punkt zeigt den Weg – oder im Pausenmenü: «Zum nächsten Abschnitt springen»."), "blinki", 0.0, "schritt")   # (the offer at once, his line after the voice)
 	var b := str(schritt.get("bis", ""))
 	var fertig := false
 	if b.begins_with("ort:"):
@@ -1125,7 +1130,7 @@ func _hinweise_tick() -> void:
 	if _hinweis_i >= L.size():
 		return
 	var h: Array = L[_hinweis_i]
-	if uhr - float(schritt.get("_t0", uhr)) > float(h[0]):
+	if uhr - float(schritt.get("_t0", uhr)) > float(h[0]) and stimme_rest() <= 0.0:     # (a hint waits until the voice has finished)
 		_hinweis_i += 1
 		sag(tx(str(h[1])), str(h[2]) if h.size() > 2 else "blinki")
 		if _marker != null:
@@ -1265,7 +1270,9 @@ func _process(dt: float) -> void:
 	set_meta("_roh_sprung", phase == "film" and (bool(ein.get("sprung", false)) or bool(ein.get("aktion", false))))
 	if phase in ["pause", "ende"]:
 		ein = {}
-	if k3 != null:
+		if main.padmap != null:
+			main.padmap.karten_tick(hud._menu if phase == "pause" else hud._ende, main.padmap.devices(), func(): if phase == "pause": pause(false))
+	if k3 != null and phase != "pause":                      # Pause: Rätsel lesen die Tastatur selbst (Esc / Enter am Schloss) - alles ruht
 		ein = k3.tick(dt, ein)
 	if _wechsel_wunsch:
 		_wechsel_wunsch = false
@@ -1332,6 +1339,10 @@ func _process(dt: float) -> void:
 	if _sub_bis > 0.0 and uhr > _sub_bis:
 		_sub_bis = 0.0
 		hud.untertitel("", "", Color.WHITE)
+	if not _sag_warte.is_empty() and phase == "spiel" and stimme_rest() <= 0.0:
+		var sw: Array = _sag_warte.pop_front()
+		if uhr < float(sw[2]):
+			sag(str(sw[0]), str(sw[1]), 0.0, "schritt")
 
 
 func spaet(dt: float, real_dt: float) -> void:
@@ -1660,7 +1671,11 @@ func pause(on: bool) -> void:
 		phase = "pause"
 		regie.zeitlupe_aus()
 		hud.menu(true)
+		if _stimme_player != null:
+			_stimme_player.stream_paused = true
 	elif not on and phase == "pause":
+		if _stimme_player != null:
+			_stimme_player.stream_paused = false
 		phase = _pause_vor if _pause_vor != "" else "spiel"
 		hud.menu(false)
 
@@ -1725,8 +1740,14 @@ func kinder_umschalten() -> void:
 # =======================================================================================================================
 # what the parts call
 # =======================================================================================================================
-func sag(text: String, wer: String, d := 0.0) -> void:
+func sag(text: String, wer: String, d := 0.0, art := "") -> void:
+	"""one line: subtitle and voice. art: "film" (kit_regie.gd: the film waits for the voice) | "schritt" (a line of the story: waits
+	until the voice before it has finished) | "" (a reaction, a hint: at once; Blinki never cuts a line of the story off - then
+	only his subtitle comes)"""
 	if hud == null:
+		return
+	if art == "schritt" and text != "" and stimme_rest() > 0.0:
+		_sag_warte.append([text, wer, uhr + 15.0])
 		return
 	if text == "":
 		hud.untertitel("", "", Color.WHITE)
@@ -1743,34 +1764,73 @@ func sag(text: String, wer: String, d := 0.0) -> void:
 	var wp = personen.get("gv" if wer == "grossvater" else wer, null)          # Lia, Toni, Grossvater im Bild: der Mund bewegt sich
 	if wp != null and is_instance_valid(wp):
 		wp.sprechen(minf(3.0, text.length() * 0.06))
-	var sek := _stimme(text, wer)
+	if wer == "maggie":
+		_maggie_bellt(text)
+	var sek := 0.0 if wer == "blinki" and art == "" and _stimme_dialog and stimme_rest() > 0.0 else _stimme(text, wer, art != "")
 	if sek > 0.0:
 		_sub_bis = maxf(_sub_bis, uhr + sek + 0.4)               # the subtitle stays while the voice speaks
 	_log("sag:" + wer)
 
 
-# ---- the voices (21.11.: Piper, pre-spoken - werkzeuge/stimmen/stimmen.py): narrator and the grandfather / father, German only;
-# the other figures: subtitles (and short sounds). The switch «Stimme» (abenteuer_stimme.gd: an | aus | untertitel) counts.
+# ---- the voices (21.11.: Piper, pre-spoken - werkzeuge/stimmen/): German only; since 23.12.2026 everybody speaks («Alle sprechen»):
+# narrator, grandfather / father, Lia, Toni, Blinki and the own figure (two voices: the role says woman or man). Maggie barks.
+# stimmen.json: «zeilen» {text: {datei, wer}} (the first voices), «figuren» {voice: {text: file}}, «muster» {voice: [[begin, end, file]]}
+# = lines with a changing part (name, course, button) that is not spoken. The switch «Stimme» (abenteuer_stimme.gd: an | aus |
+# untertitel) counts for all of them.
 const STIMMEN := "res://klang/stimmen/"
 static var _stimmen_karte = null
 var _stimme_player: AudioStreamPlayer = null
+var _stimme_bis := 0.0                 # kit clock: when the voice has finished
+var _stimme_dialog := false            # the voice speaks a line of the story (not a hint or a reaction)
+var _stimme_text := ""
+var _stimme_datei_jetzt := ""          # (tests)
+var _sag_warte: Array = []             # lines of the story that wait for the voice: [[text, who, until]]
 
 
-func _stimme(text: String, wer: String) -> float:
-	if not wer in ["erzaehler", "grossvater", "lia"] or T.lang() != "de":
+func stimme_rest() -> float:
+	"""seconds the voice still speaks (0 = silent: other language, switched off, no voice for the line)"""
+	if _stimme_player == null or not (_stimme_player.playing or _stimme_player.stream_paused):
 		return 0.0
-	if preload("res://scripts/abenteuer_stimme.gd").modus() != "an":
-		return 0.0
+	return maxf(0.0, _stimme_bis - uhr)
+
+
+func stimme_von(wer: String) -> String:
+	"""the voice of a speaker; the own figure: the role decides (kit_aussehen.gd: it always sets the sex)"""
+	if wer != "figur":
+		return wer
+	return "figur_m" if rolle in ["enkel", "sohn"] else "figur_w"
+
+
+func stimme_datei(text: String, wer: String) -> String:
+	"""the file of a line ("" = no voice)"""
 	if _stimmen_karte == null:
 		_stimmen_karte = {}
 		if FileAccess.file_exists(STIMMEN + "stimmen.json"):
 			var j = JSON.parse_string(FileAccess.get_file_as_string(STIMMEN + "stimmen.json"))
 			if j is Dictionary:
-				_stimmen_karte = j.get("zeilen", {})
-	var e = _stimmen_karte.get(text, null)
-	if not (e is Dictionary) or not FileAccess.file_exists(STIMMEN + str(e["datei"])):
+				_stimmen_karte = j
+	var st := stimme_von(wer)
+	var e = (_stimmen_karte.get("zeilen", {}) as Dictionary).get(text, null)
+	if e is Dictionary and str(e.get("wer", "")) == st:
+		return str(e["datei"])
+	var f: Dictionary = (_stimmen_karte.get("figuren", {}) as Dictionary).get(st, {})
+	if f.has(text):
+		return str(f[text])
+	for m in (_stimmen_karte.get("muster", {}) as Dictionary).get(st, []):
+		if text.length() > str(m[0]).length() + str(m[1]).length() and text.begins_with(str(m[0])) and text.ends_with(str(m[1])):
+			return str(m[2])
+	return ""
+
+
+func _stimme(text: String, wer: String, dialog := false) -> float:
+	if T.lang() != "de" or preload("res://scripts/abenteuer_stimme.gd").modus() != "an":
 		return 0.0
-	var o := AudioStreamOggVorbis.load_from_buffer(FileAccess.get_file_as_bytes(STIMMEN + str(e["datei"])))
+	if text == _stimme_text and stimme_rest() > 0.0:             # the same hint again while it is still spoken: not from the start
+		return stimme_rest()
+	var datei := stimme_datei(text, wer)
+	if datei == "" or not FileAccess.file_exists(STIMMEN + datei):
+		return 0.0
+	var o := AudioStreamOggVorbis.load_from_buffer(FileAccess.get_file_as_bytes(STIMMEN + datei))
 	if o == null:
 		return 0.0
 	if _stimme_player == null:
@@ -1780,7 +1840,21 @@ func _stimme(text: String, wer: String) -> float:
 	_stimme_player.stream = o
 	_stimme_player.volume_db = -2.0
 	_stimme_player.play()
+	_stimme_bis = uhr + o.get_length() + 0.1
+	_stimme_dialog = dialog
+	_stimme_text = text
+	_stimme_datei_jetzt = datei
 	return o.get_length()
+
+
+func _maggie_bellt(text: String) -> void:
+	"""her line «Wuff!»: the real bark from Maggie herself - not when she has just barked (kit_k4.gd _bellen …); what she does,
+	«(Maggie …)», stays silent. German only, like the voices"""
+	if T.lang() != "de" or not text.begins_with("Wuff") or hund == null or not is_instance_valid(hund):
+		return
+	if hund.hund == null or not is_instance_valid(hund.hund) or Time.get_ticks_msec() - int(hund.bell_ms) < 1500:
+		return
+	hund.bellen(hund.ppos(hund.hund), 2 if text.count("Wuff") > 1 else 1)
 
 
 func ton(nm: String) -> void:
@@ -1841,7 +1915,7 @@ func film_eintrag(e: Dictionary, sprung: bool) -> void:
 				main.spawn(str(e.get("art", "fox")), par.W(f), par.W(t))
 		"maggie_warnen":
 			if hund != null and not sprung:
-				hund.warnen(par.welt(float(e["s"]), float(e["q"])))
+				hund.warnen(par.welt(float(e["s"]), float(e["q"])), float(e.get("bleib", 0.0)))
 		"maggie_warnen_tal":
 			if hund != null and not sprung:
 				hund.warnen(par.W(par.G(float(e["x"]), float(e["z"]))))
@@ -1861,7 +1935,7 @@ func film_eintrag(e: Dictionary, sprung: bool) -> void:
 			_trocken_bei_klar()
 		"maggie_lauf":
 			if hund != null and not sprung:
-				hund.zur_figur_laufen(par.welt(float(e["s"]), float(e["q"])))
+				hund.zur_figur_laufen(par.welt(float(e["s"]), float(e["q"])), float(e.get("bleib", 0.0)))
 		"karte_zeigen":
 			hud.karte_bild(str(e.get("teil", "halb")))
 		"karte_weg":
@@ -2836,7 +2910,7 @@ func info() -> Dictionary:
 		"merker": merker.keys(), "musik": musik_z, "touch": touch_an(), "log": log_.slice(-12), "lite": Quality.lite(),
 		"steuer_maggie": steuer_maggie, "maggie_gesteuert": maggie_gesteuert, "maggie_gerufen": _ruf_bis > 0.0, "maggie_sperre": maggie_sperre() if figur != null else "", "fps": fps_log.slice(-10), "time_scale": Engine.time_scale, "k3": k3.info() if k3 != null else {},
 		"abschnitt_angebot": abschnitt_angebot, "ueber_i": int(schritt.get("_ueber_i", 0)), "weg": weg.size(),
-		"haltung": halt.haltung, "wasser": halt.wasser, "ansicht": ansicht, "haltung_frei": haltung_frei() if running else false}
+		"haltung": halt.haltung, "wasser": halt.wasser, "ansicht": ansicht, "stimme": {"datei": _stimme_datei_jetzt, "rest": snappedf(stimme_rest(), 0.01), "warten": _sag_warte.size()}, "haltung_frei": haltung_frei() if running else false}
 	if running and figur != null and figur.ok():
 		o["figur"] = figur.info()
 		o["kamera"] = regie.info()

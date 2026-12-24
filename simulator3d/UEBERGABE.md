@@ -1,8 +1,49 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 23.12.2026 · Version **3.130.0** · MoveEye **5.27.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 24.12.2026 · Version **3.133.0** · MoveEye **5.29.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
+
+## NEU 3.133.0 (wip-sim-3133, 24.12.2026): Vierbeiner Pro klettert, wackelige Tests stabil, kleine Fehler
+
+- **Freigabe:** Besitzer, Entscheid zu Schritt 2 am 24.12.2026, 02:58. Neuerungen wie bei 3.132.0 nur in `inhalte/neu_punkte.json`, `ui_gemeinsam.json` und MoveEye sind unverändert.
+- **Kleine Fehler** (`wip-wackel-godot`, 843c49c6): 2er-Roboter richtet sich quer auf (`roboter_bewegung.gd AUFRICHTEN_2`), Hund und geworfener Ball rechnen bei wenigen Bildern in Schritten von höchstens 0,05 s (`hund_gang.gd _schritt()`, `erkunden_hund.gd`), Maggie bleibt im Murmeltier-Film stehen (Feld `"bleib"`), Lade-Hinweis der Figur blinkt nicht (Gruppe `ruhe_bleibt`), CPU-Anzeige wird im Haupt-Faden gesetzt (`mini.gd`).
+- **Tests:** Godot-Tests warten auf Zustand oder Zeit im Spiel statt auf die Uhr.
+- **Offen:** Rumantsch der neuen Texte zum Korrekturlesen.
+
+### Roboter-Labor «Vierbeiner Pro», Schritt 2 (`wip-vierbeiner-pro2`, 4c9b7e72): Klettern, Knie automatisch, Höhle
+
+- **Klettern** (`roboter_pro_klettern.gd`): kein Takt, Tritt für Tritt. `_tritte()` sucht flache Flächen, `_haltung()` Höhe und Neigung des Körpers aus der Reichweite der Beine, `_beine_frei()` prüft die Kante. Er hebt ein Bein erst, wenn der echte Schwerpunkt im Dreieck der anderen Füsse liegt. Sicher bis 24 cm (15 von 16 Anläufen), 28 cm gelingt in rund 4 von 5, sonst bleibt er meist stehen. `STUFE_MAX` nicht einfach erhöhen, zuerst Reihen messen.
+- **Automatisch** klettert ab `KLETTER_AB` (8,5 cm). `_vorschau()` sieht 72 cm voraus; vor einer Mauer (`mauer`) hält er an und nennt den Grund (`hinweis()`).
+- **Knie automatisch** (`knie_auto`, Schalter in «Gangart»): hinauf vom Hindernis weg, hinunter zu ihm hin.
+- **Höhle:** Knöpfe Arm, Licht, Umdrehen (`PRO_TASTEN`, `pro_aktion`). Im Tal schiebt der Regler «Tempo draussen» nicht, solange er klettert, umdreht oder aufsteht (`rechnet_echt()`).
+- **Neu hinstellen:** immer zuerst `bew.aufgestellt()`, sonst glaubt er noch, er liege auf dem Rücken.
+- **Nicht gebaut:** seitlich zwischen Wänden hochstemmen. Gerechnet 6,5 bis 8,4 N·m je Motor ohne Beingewicht (Spitze 9), im Versuch rutschte er ab. Entscheid des Besitzers 24.12.2026, 02:58: weglassen.
+- **Offen:** Lastanzeige der anderen Laufroboter (gleicher Rechenfehler). Entscheid des Besitzers 24.12.2026, 02:58: später.
+
+## NEU 3.132.0 (real-sim-3132, 24.12.2026): alle Stimmen, Vierbeiner Pro, Aufstell-Planer, Dämmerung im Prüfstand, Trailer
+
+- **Freigabe:** Besitzer 23.12.2026, 21:01 (Planer, Prüfstand, Trailer) und 21:18 (Vierbeiner Pro).
+- **Planer, Dämmerung, Trailer:** Rückgabe `docs/sim_3132/RUECKGABE.md`. `DAEMMERUNG_AB` in `testrun.gd` nennt 3.132.0 und muss zur Nummer des Releases passen.
+- **Stimmen:** Freigabe 21:01 und 22:21, `wip-stimmen-alle` (643972da), Einzelheiten `docs/stimmen/LIESMICH.md`. Bis 3.131.0 fehlten bei Kapitel 6 und 7 die `.ogg.import`, die Sätze waren in den Paketen stumm: **vor dem Signieren im Pi- und Web-Paket nachsehen, dass sie drin sind.** Neuer oder geänderter Satz in den Kapiteln = neue Aufnahme, sonst ist `kit_stimmen_test.gd` rot.
+- **Grossvater-Karte:** ohne «Neu beginnen» (Besitzer 24.12.2026, 00:30), `neu()` bleibt für MoveEye und `/control`. Ist der neue Modus ausgeschaltet, bleibt der Knopf, weil «Ganzes Spiel» dort fehlt.
+- **Offen:** Rumantsch der neuen Texte zum Korrekturlesen; ein ganzer Prüfstand-Lauf mit MoveEye; der Trailer am Bild.
+
+### Roboter-Labor «Vierbeiner Pro», Schritt 1 (`wip-vierbeiner-pro`, c5c68d67)
+
+- **Freigabe:** Besitzer 23.12.2026, 21:18. Eigenes Modell `kp` in der Liste «Modell» und in der Höhle; der Vierbeiner `k4` ist unverändert (Test zahlengleich).
+- **Dateien:** `roboter_pro_modell.gd` (Masse in Metern, 27 Antriebe, Motorwerte, echte Momente `_momente()`), `roboter_pro_bewegung.gd` (Bein-Rechnung, Füsse, Gangarten, Umfallen, Umdrehen, Knie), `roboter_pro_arm.gd`, `roboter_pro_seiten.gd` (Aufbau, Bedienfeld, Tasten). `roboter_labor.gd` und `roboter_steuerung.gd` rufen nur an (`pro()`, `_pro()`).
+- **Stand-Regel:** Standbeine werden für die GEWÜNSCHTE Lage des Körpers gerechnet, das schwingende Bein für die wirkliche. Mit der wirklichen Lage für alle bleibt jede Neigung stehen und er kippt.
+- **Wiegen** (`_wiegen_bei`): der Körper pendelt so, dass die Last samt Schwung über den stehenden Füssen bleibt.
+- **Momente:** Godot meldet die Kontaktkräfte eines ruhig stehenden Fusses als 0 und beim Aufsetzen viel zu gross. `_momente()` rechnet darum mit der Impuls-Änderung aller Teile. Die anderen Laufroboter zeigen weiter die alte Schätzung.
+- **Test:** `werkzeuge/roboter_pro_test.gd` (`-- --nur Gang,Arm`, `--spur` = Verlauf).
+- **Schritt 2:** seit 3.133.0, siehe oben.
+
+## NEU 3.131.0 (real-sim-3131, 23.12.2026): Pausenmenüs, Fenster schliessen, Spiel-Assistent am Handy
+
+- **Freigabe:** Besitzer 23.12.2026, 18:15. Quelle `wip-sim-3131` (Rückgabe mit allen Punkten und Tests: `docs/sim_3131/RUECKGABE.md`).
+- **Neuerungen nur im Simulator:** `inhalte/neu_punkte.json` («sim», gleicher Aufbau wie in `ui_gemeinsam.json`) wird in `news.gd` dazugenommen. Damit braucht ein reines Sim-Release für seine Einträge kein MoveEye-Release mehr; `ui_gemeinsam.json` bleibt unverändert. Neuerungen ohne Ziel stehen unter «klein» (jede Zeile unter «punkte» braucht einen Link).
+- **Offen:** Rumantsch der neuen Texte zum Korrekturlesen; echter Controller, echtes Handy.
 
 ## NEU 3.130.0 (real-sim-3130, 23.12.2026): «Neu in dieser Version» mit Links, ein grosses Fenster, Stick überall gleich
 

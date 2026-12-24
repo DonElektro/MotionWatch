@@ -671,7 +671,7 @@ func apply_ui() -> void:
 		if str(k).begins_with("var_row_") or k in ["var_head", "var_masse", "v52", "plates_btn"]:
 			if is_instance_valid(w._w[k]):
 				(w._w[k] as Control).visible = not on
-	if w._w.has("solo_btn") and on:
+	if w._w.has("solo_btn") and on and is_instance_valid(w._w["solo_btn"]):   # (schnell wieder geschlossen)
 		(w._w["solo_btn"] as Control).visible = false
 		(w._w["solo_hint"] as Control).visible = false
 		(w._w["all_btn"] as Control).visible = false

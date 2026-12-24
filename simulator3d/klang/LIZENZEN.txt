@@ -106,6 +106,9 @@ Erzähler und Grossvater/Vater: vorgesprochen mit Piper (https://github.com/rhas
 «de_DE-thorsten-high» (rhasspy/piper-voices v1.0.0; Datensatz Thorsten-Voice, CC0 1.0,
 https://github.com/thorstenMueller/Thorsten-Voice) - dieselbe Stimme wie in MoveEye. Der Grossvater ist dieselbe Stimme,
 langsamer und tiefer gestimmt. Gebaut mit werkzeuge/stimmen/stimmen.py (Workflow «Sim-Pakete», auftrag=stimmen).
+Lia: «de_DE-kerstin-low» (gleiche Quelle; Datensatz dataset-voice-kerstin, CC0 1.0, https://github.com/rhasspy/dataset-voice-kerstin).
+Seit 23.12.2026 sprechen alle: die Hauptfigur (Frau und Mann: «de_DE-thorsten-high», Tonhöhe und Klang umgeformt), Toni und
+Blinki («de_DE-thorsten_emotional-medium», Datensatz Thorsten-Voice, CC0 1.0, umgeformt). Gebaut mit werkzeuge/stimmen/sprechen.py.
 
 Musik des Abenteuers «Die Karte des Grossvaters» (klang/sp_kit_*.ogg, ab Sim 3.73.0) – Namensnennung nach CC BY
 -----------------------------------------------------------------------------------------------------------------

@@ -8,7 +8,10 @@ Kacheln (639zzi paint) nach der Knopfleiste - jede schob die andere jede Sekunde
 Startet MoveEye ohne Fenster mit der Demo, Wärmebild (senxor), einer USB-Kamera und 8 Netzwerk-Kameras (viele Knöpfe + «⋯ Kameras +N»
 wie auf dem Bildschirmfoto des Besitzers) und prüft mit Playwright (Touch) bei 390 × 844, 430 × 932 und quer 844 × 390:
 
-  1. Vor dem Tippen 3 s und nach dem Tippen 10 s: Lage der Knopfleiste und jeder Kachel bleibt gleich (±1 px).
+  1. Vor dem Tippen 3 s und nach dem Tippen 10 s: Lage der Knopfleiste und jeder Kachel bleibt gleich (±1 px), gemessen ab der
+     Unterkante des Seitenkopfs. Der Kopf darf seine Höhe nur ändern, wenn sich im selben Moment die Menge der Status-Chips ändert;
+     sonst darf auch das Bild auf dem Bildschirm nicht springen (23.12.2026: quer kam im Vorlauf eine Zeile Chips weg = 36 Punkte).
+     Gegenprobe in jedem Lauf: Kopf ohne neuen Chip höher = rot, Chip dazu = grün, Bild oder Kacheln verschoben = rot.
   2. Knöpfe als Spalte rechts (rechte Bildhälfte), Kacheln unten im Bild und ganz sichtbar, keine Kachel unter einem Knopf
      oder unter «LIVE» (.vtag).
   3. Tippen ins Bild = Knöpfe da, nochmals tippen = sofort weg, nochmals = wieder da.
@@ -36,8 +39,9 @@ PASSWORT = "Flacker-" + base64.b16encode(os.urandom(5)).decode().lower()
 
 LAGE = """() => { const R = e => { if (!e || !e.getClientRects().length) return null; const b = e.getBoundingClientRect();
     return [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)]; };
-  const row = document.getElementById('kw-row'), h = row && row.parentNode;
-  return {tools: R(document.getElementById('lv-tools')), btn: [...document.querySelectorAll('#lv-tools > button')].filter(b => b.getClientRects().length).map(R),
+  const row = document.getElementById('kw-row'), h = row && row.parentNode, H = document.querySelector('header'), k = H.getBoundingClientRect();
+  return {kopf: {h: Math.round(k.height), unten: Math.round(k.bottom), chips: [...H.querySelectorAll('.chips .badge')].filter(b => b.getClientRects().length).map(b => b.id).sort()},
+    tools: R(document.getElementById('lv-tools')), btn: [...document.querySelectorAll('#lv-tools > button')].filter(b => b.getClientRects().length).map(R),
     row: row && !row.hidden ? R(row) : null, tiles: row && !row.hidden ? [...row.children].map(R) : [], wrap: R(h),
     tag: [...((h && h.querySelectorAll('.vtag')) || [])].filter(e => e.getClientRects().length).map(R)}; }"""
 
@@ -140,25 +144,65 @@ def schnitt(a, b):
     return a and b and a[0] < b[0] + b[2] - 1 and b[0] < a[0] + a[2] - 1 and a[1] < b[1] + b[3] - 1 and b[1] < a[1] + a[3] - 1
 
 
-def gleich(a, b):
+def relativ(L):
+    """die Lage gemessen ab der Unterkante des Seitenkopfs (Besitzer-Chat 23.12.2026): kommt im Kopf eine Zeile Status-Chips dazu oder
+    fällt eine weg, rückt die ganze Seite um diese Zeile (quer 36 Punkte) - das ist kein Schieben von Knöpfen und Kacheln"""
+    u = L["kopf"]["unten"]
+    v = lambda x: x and [x[0], x[1] - u] + x[2:]
     # «LIVE / ● REC / Name» (.vtag) wird breiter / schmaler, wenn die Aufnahme läuft - das ist kein Sprung der Anordnung
-    a, b = [dict(x, tag=[[t[0], t[1], t[3]] for t in x.get("tag") or []]) for x in (a, b)]
-    sa, sb = json.dumps(a), json.dumps(b)
+    return {"tools": v(L["tools"]), "btn": [v(x) for x in L["btn"]], "row": v(L["row"]), "tiles": [v(x) for x in L["tiles"]], "wrap": v(L["wrap"]),
+            "tag": [[t[0], t[1] - u, t[3]] for t in L.get("tag") or []]}
+
+
+def gleich(a, b):
+    sa, sb = json.dumps(relativ(a)), json.dumps(relativ(b))
     if sa == sb:
         return True
     fa, fb = re.findall(r"-?\d+", sa), re.findall(r"-?\d+", sb)
     return len(fa) == len(fb) and re.sub(r"-?\d+", "#", sa) == re.sub(r"-?\d+", "#", sb) and all(abs(int(x) - int(y)) <= 1 for x, y in zip(fa, fb))
 
 
+def grundlos(reihe):
+    """was sich von einer Messung zur nächsten ohne Grund bewegt (leer = gut): die Kopfhöhe darf sich nur ändern, wenn sich im selben
+    Moment die Menge der Status-Chips ändert; das Bild darf auf dem Bildschirm nur springen, wenn sich die Kopfhöhe ändert"""
+    out = []
+    for a, b in zip(reihe, reihe[1:]):
+        ka, kb = a["kopf"], b["kopf"]
+        if abs(ka["h"] - kb["h"]) > 1:
+            if ka["chips"] == kb["chips"]:
+                out.append("Kopf %d -> %d Punkte hoch, Status-Chips gleich %s" % (ka["h"], kb["h"], kb["chips"]))
+        elif a["wrap"] and b["wrap"] and abs(a["wrap"][1] - b["wrap"][1]) > 1:
+            out.append("Bild springt von %d auf %d, Kopfhöhe gleich" % (a["wrap"][1], b["wrap"][1]))
+    return out
+
+
 def beobachten(pg, sek, schritt=250):
-    erst, wechsel = pg.evaluate(LAGE), []
+    """-> erste Lage, Lagen mit verschobenen Knöpfen / Kacheln, Bewegungen ohne Grund"""
+    reihe = [pg.evaluate(LAGE)]
     t_ = time.time() + sek
     while time.time() < t_:
         pg.wait_for_timeout(schritt)
-        L = pg.evaluate(LAGE)
-        if not gleich(L, erst):
-            wechsel.append(L)
-    return erst, wechsel
+        reihe.append(pg.evaluate(LAGE))
+    return reihe[0], [L for L in reihe[1:] if not gleich(L, reihe[0])], grundlos(reihe)
+
+
+def gegenprobe(pg, name, pruef):
+    """misst der Test noch, was er soll? Je zwei Messungen in einem Zug (nichts anderes kann dazwischenkommen)"""
+    def probe(tun, zurueck):
+        a, b = pg.evaluate("() => { const L = %s, a = L(); %s; const b = L(); %s; return [a, b]; }" % (LAGE, tun, zurueck))
+        return gleich(b, a), grundlos([a, b]), b["kopf"]["h"] - a["kopf"]["h"]
+    H = "document.querySelector('header')"
+    g, o, d = probe(H + ".style.setProperty('transition', 'none', 'important'); " + H + ".style.setProperty('padding-bottom', (parseFloat(getComputedStyle(" + H + ").paddingBottom) + 36) + 'px', 'important')",
+                    H + ".style.removeProperty('padding-bottom'); " + H + ".offsetHeight; " + H + ".style.removeProperty('transition')")
+    pruef(d == 36 and len(o) == 1 and "Status-Chips gleich" in o[0], "%s: Gegenprobe: Kopf ohne neuen Chip 36 höher = rot (%+d, %s)" % (name, d, o))
+    g, o, d = probe("const c = document.createElement('span'); c.className = 'badge'; c.id = 'b-gegenprobe'; c.style.flex = '0 0 100%'; c.textContent = 'Probe'; "
+                    "document.querySelector('header .chips .badge').parentNode.appendChild(c)", "c.remove()")
+    # (hochkant stehen die Chips in einer Zeile, die nicht umbricht: dort wird der Kopf nie höher)
+    pruef(g and not o and (d > 10 if name == "quer" else d == 0), "%s: Gegenprobe: ein Chip dazu%s = grün (%+d, gleich %s, %s)" % (name, ", Kopf eine Zeile höher" if d else "", d, g, o))
+    g, o, d = probe("const w = document.getElementById('kw-row').parentNode; w.style.position = 'relative'; w.style.top = '36px'", "w.style.top = ''; w.style.position = ''")
+    pruef(not g and len(o) == 1 and "Kopfhöhe gleich" in o[0], "%s: Gegenprobe: Bild springt ohne den Kopf = rot (%s)" % (name, o))
+    g, o, d = probe("const k = document.getElementById('kw-row'), t0 = k.style.top; k.style.top = (parseFloat(t0) - 20) + 'px'", "k.style.top = t0")
+    pruef(not g, "%s: Gegenprobe: Kacheln 20 verschoben = rot" % name)
 
 
 def fall(pg, base, name, a, pruef):
@@ -177,16 +221,18 @@ def fall(pg, base, name, a, pruef):
         pg.wait_for_timeout(500)
     pg.evaluate("() => { const v = document.getElementById('video'); v.scrollIntoView({block: 'center'}); }")
     pg.wait_for_timeout(2500)                             # the parts settle once (fonts, first tiles)
-    L0, w0 = beobachten(pg, 3)
+    L0, w0, o0 = beobachten(pg, 3)
     pruef(not w0, "%s: vor dem Tippen 3 s ruhig (%d Wechsel%s)" % (name, len(w0), "" if not w0 else ", erst %s, dann %s" % (L0, w0[0])))
+    pruef(not o0, "%s: vor dem Tippen bewegt sich nichts ohne Grund %s" % (name, o0[:3]))
     x, y = pg.evaluate(FREI)
     pg.touchscreen.tap(x, y); pg.wait_for_timeout(400)
     s = pg.evaluate(ST) or {}
     pruef(s.get("shown"), "%s: Tippen ins Bild zeigt die Knöpfe (%s)" % (name, s))
     if a.bilder:
         pg.screenshot(path=os.path.join(a.bilder, "live_flacker_%s.png" % name))
-    L, w = beobachten(pg, 10)
+    L, w, o = beobachten(pg, 10)
     pruef(not w, "%s: nach dem Tippen 10 s ruhig (%d Wechsel%s)" % (name, len(w), "" if not w else ", erst %s, dann %s" % (L, w[0])))
+    pruef(not o, "%s: nach dem Tippen bewegt sich nichts ohne Grund: Kopfhöhe nur mit den Status-Chips %s" % (name, o[:3]))
     W, T, R = L["wrap"], L["tools"], L["row"]
     pruef(bool(W and T and R and L["tiles"]), "%s: Bild, Knöpfe und Kacheln da (%s)" % (name, L))
     if not (W and T and R and L["tiles"]):
@@ -203,6 +249,7 @@ def fall(pg, base, name, a, pruef):
         pg.touchscreen.tap(x, y); pg.wait_for_timeout(450)
         res.append(bool((pg.evaluate(ST) or {}).get("shown")))
     pruef(res == [True, False, True], "%s: Tippen schaltet um: da / weg / da (%s)" % (name, res))
+    gegenprobe(pg, name, pruef)
 
 
 if __name__ == "__main__":

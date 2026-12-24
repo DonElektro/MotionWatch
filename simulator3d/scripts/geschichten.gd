@@ -4,7 +4,8 @@ extends Node
 ##   * Geschichten = Storys mit Kapiteln, als grosse Karten (2 pro Zeile, wie Bücher im Regal): «Die Karte des Grossvaters»
 ##     (bergtal_abenteuer.gd), «Maggie und der Bergkristall» (maggie_story.gd), «Das Hospiz» (bergtal_horror.gd) und
 ##     «Teil 2 – Die zweite Karte» (gesperrt, kommt später). Jede Karte: Bild, ein Satz Inhalt, Spieldauer, «ab X Jahren»,
-##     Fortschritt in %, «Weiterspielen» und «Neu beginnen».
+##     Fortschritt in %, «Weiterspielen» und «Neu beginnen» (Grossvater im neuen Modus: «▶ Ganzes Spiel ab Kapitel 1» statt
+##     «Neu beginnen», Besitzer 24.12.2026; neu("grossvater") für MoveEye und /control bleibt).
 ##   * Bild = ein Ausschnitt aus der Geschichte selbst, im Simulator gerendert: Grossvater = das neueste Tagebuchbild (sonst
 ##     die alte Schatzkarte, wie sie im Spiel aussieht), Maggie = ein Bild aus der zuletzt gespielten Region (einmal pro Region
 ##     beim Spielen aufgenommen, user://geschichten/maggie.jpg, Platz 2/3 im Ordner des Spielstands), Hospiz = die neueste «Aufnahme» von MoveEye. Solange es noch
@@ -73,7 +74,7 @@ func _def(id: String) -> Dictionary:
 	match id:
 		"grossvater":
 			return {"title": T.t("Die Karte des Grossvaters"), "short": T.t("Mit Grossvaters alter Schatzkarte wanderst du in sieben Kapiteln durchs Bergtal – nachts bewacht MoveEye dein Lager."),
-					"dauer": T.t("7 Kapitel, je 15–45 Min."), "figur": false, "level": true, "season": true}
+					"dauer": T.t("%d Kapitel, je 15–45 Min.", [preload("res://scripts/kit_abenteuer.gd").kapitel_liste().size()]), "figur": false, "level": true, "season": true}
 		"maggie":
 			return {"title": T.t("Maggie und der Bergkristall"), "short": T.t("Mit Maggie, dem kleinen Hund, bringst du einen leuchtenden Kristall durch vier Jahreszeiten zum Gipfel."),
 					"dauer": T.t("etwa 2 Stunden"), "figur": true, "level": false, "season": false,
@@ -334,6 +335,7 @@ func card(s: Dictionary, w: float) -> Control:
 	var id: String = s["id"]
 	var off: bool = bool(s["soon"])
 	var p := PanelContainer.new()
+	p.name = "karte_" + id
 	p.custom_minimum_size = Vector2(w, 0)
 	p.add_theme_stylebox_override("panel", UI.box(UI.PANEL2 if not off else UI.FIELD, UI.ACC if bool(s["last"]) and bool(s["started"]) else UI.LINE, 14, 0, 1))
 	var v := VBoxContainer.new()
@@ -450,7 +452,14 @@ func card(s: Dictionary, w: float) -> Control:
 	elif neu_m:
 		bw.tooltip_text = T.t("Der alte Ablauf (Rucksack, Tour auf der Karte)")
 	bw.disabled = not can
-	_btn(br, T.t("Neu beginnen"), func(): neu(id), not can)
+	if not neu_m:                                          # Grossvater: «▶ Ganzes Spiel ab Kapitel 1» tut dasselbe (Besitzer 24.12.2026)
+		_btn(br, T.t("Neu beginnen"), func(): neu(id), not can).name = "neu_beginnen"
+	if neu_m:                                              # der frühere Ablauf hat seinen eigenen Knopf (Besitzer 23.12.2026)
+		var brf := HBoxContainer.new()
+		tv.add_child(brf)
+		var bf := _btn(brf, T.t("Freie Tour"), func(): freie_tour())
+		bf.name = "freie_tour"
+		bf.tooltip_text = T.t("Der alte Ablauf (Rucksack, Tour auf der Karte)")
 	if neu_m and _kit_stand() and bool(main.abenteuer.fortschritt().get("started", false)):
 		var bra := HBoxContainer.new()                        # the old flow stays reachable (own row: fits in every language)
 		tv.add_child(bra)
@@ -462,6 +471,15 @@ func card(s: Dictionary, w: float) -> Control:
 		var bt := _btn(br3, T.t("Trailer ansehen"), func(): trailer(id))
 		bt.tooltip_text = T.t("Etwa 3 Minuten · Esc oder Klick = zurück")
 	return p
+
+
+func neuer_modus() -> bool:
+	return main.abenteuer != null and bool(main.abenteuer.neu_modus_an())
+
+
+func freie_tour() -> void:
+	"""der frühere Ablauf: Spielstand → Schwierigkeit & Jahreszeit → Rucksack, Tour auf der Karte, Nacht, Morgen"""
+	open_start("grossvater", "neu")
 
 
 func kapitel_starten(n: int) -> void:
@@ -623,6 +641,8 @@ func weiter(id: String) -> Dictionary:
 		main.horror.open_locked(func(): weiter("horror"))
 		return {"ok": true, "locked": true}
 	var p := progress(id)
+	if not bool(p["started"]) and id == "grossvater" and neuer_modus():
+		return neu(id)
 	if not bool(p["started"]):
 		open_start(id, "start")
 		return {"ok": true, "start": true}
@@ -658,6 +678,10 @@ func neu(id: String) -> Dictionary:
 	"""«Neu beginnen»: the common start (Spielstand → Figur → Schwierigkeit & Jahreszeit)"""
 	if not (id in shown_ids()) or id == "teil2":
 		return {"ok": false, "error": "unknown story"}
+	if id == "grossvater" and neuer_modus():               # Besitzer 23.12.2026: Kapitel 1 des neuen Spiels, wie «Ganzes Spiel»
+		_close_play()
+		kapitel_starten(1)
+		return {"ok": true, "kapitel": 1}
 	if id == "horror":
 		_close_play()
 		main.horror.open_locked(func(): open_start("horror", "neu"))

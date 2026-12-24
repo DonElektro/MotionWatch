@@ -260,6 +260,7 @@ func tipp(text: String) -> void:
 	if _tipp == null or not running:                     # (Paket «Dauer»: nach dem Verlassen blieb ein Tipp im Bild stehen)
 		return
 	_tipp.text = text
+	_texte_ort()
 	_tipp.visible = true
 	_tipp_until = main.now() + clampf(3.0 + text.length() * 0.06, 5.0, 11.0)
 
@@ -268,6 +269,7 @@ func moveeye_sagt(text: String) -> void:
 	if _me_lbl == null or not running:
 		return
 	_me_lbl.text = text
+	_texte_ort()
 	_me_box.visible = true
 	_me_until = main.now() + clampf(3.0 + text.length() * 0.07, 6.0, 12.0)
 	_me_next = maxf(_me_next, main.now() + 45.0)
@@ -1616,6 +1618,7 @@ func _cam_snap() -> void:
 
 
 func _hud_tick() -> void:
+	_texte_ort()
 	var t: float = main.now()
 	if _tipp.visible and t > _tipp_until:
 		_tipp.visible = false
@@ -1643,7 +1646,7 @@ func _hud_tick() -> void:
 	_kbtn.visible = has_crystal and phase in WALK and (not demo or (vf != null and is_instance_valid(vf) and bool(vf.knoepfe)))
 	_help_ort(demo)                                  # PS5-Legende: Ort / ausgeblendet wie gemerkt (sim-ps5-belegung)
 	var sp = _spiel()
-	var ht: String = T.t("W A S D gehen · Shift rennen · Maus ziehen umschauen · K Kristall · Esc Pause") + (sp.hilfe_text() if sp != null else "")
+	var ht := steuerung_text()
 	if _help.text != ht:
 		_help.text = ht
 	_kbtn.text = (T.t("K · Kristall") if left <= 0.0 else T.t("Kristall %d s", [int(ceil(left))]))
@@ -1747,7 +1750,7 @@ func _pause() -> void:
 	var v := _new_card(T.t("Pause"), Color(0.62, 0.85, 1.0), 520)
 	_text(v, T.t("%d von 4 Jahreszeiten geschafft. Gespeichert wird an jedem Rastplatz.", [done_count()]), 15)
 	var row := _row(v)
-	_button(row, T.t("Weiter"), _unpause, true)
+	_button(row, T.t("Weiterspielen"), _unpause, true)
 	if region != "":
 		_button(row, T.t("Zur Auswahl"), func():
 			_drop_resume_card()
@@ -1758,12 +1761,26 @@ func _pause() -> void:
 			_save()
 			_clear_stage_things()
 			_choose_card())
-	_button(row, T.t("Speichern und beenden"), stop)
 	var sp = _spiel()
 	if sp != null and _resume_phase in WALK:
-		sp.pause_knoepfe(_row(v), _button)                # «Zum nächsten Ziel springen» (Hilfe Stufe 3), «Fenster zeigen»
-	if main.get("padmap") != null:
-		v.add_child(main.padmap.y_schalter())             # 23.12.2026: derselbe Schalter wie Mover › Controller
+		sp.pause_knoepfe(row, _button)                    # «Zum nächsten Ziel springen» (Hilfe Stufe 3), «Fenster zeigen»
+	main.padmap.pause_schluss(v, _button, steuerung_text, stop)   # Steuerung · Y umkehren · Beenden, überall gleich
+
+
+func pause_umschalten() -> void:
+	"""Start am Controller im Browser (padmap.gd) wie Esc"""
+	if phase == "pause":
+		_unpause()
+	else:
+		_pause()
+
+
+func steuerung_text() -> String:
+	"""die Tasten des Geräts, mit dem gerade gespielt wird"""
+	var sp = _spiel()
+	if main.padmap != null and main.padmap.zuletzt_pad():
+		return T.t("Controller: linker Stick gehen · rechter Stick umschauen · R2 rennen · Y Kristall · Start Pause")
+	return T.t("W A S D gehen · Shift rennen · Maus ziehen umschauen · K Kristall · Esc Pause") + (sp.hilfe_text() if sp != null else "")
 
 
 func _unpause() -> void:
@@ -1963,14 +1980,26 @@ func _out_label(size: int) -> Label:
 	return l
 
 
+func _texte_ort() -> void:
+	"""Untertitel über der Knopfreihe, das Schild von MoveEye darüber: nichts liegt übereinander"""
+	_me_lbl.custom_minimum_size.x = minf(330.0, _bild_b() - 100.0)
+	if _bild_b() < 600.0:
+		_anchor(_tipp, 0.0, 1.0, 1.0, 1.0, 12, -290, -12, -190)
+		_anchor(_me_box, 0.0, 1.0, 1.0, 1.0, 12, -400, -12, -296)
+	else:
+		_anchor(_tipp, 0.5, 1.0, 0.5, 1.0, -380, -200, 380, -110)
+		_anchor(_me_box, 0.0, 1.0, 0.0, 1.0, 16, -330, 420, -210)
+
+
 func _help_ort(demo: bool) -> void:
 	"""die Hilfezeile unten rechts: verschoben / ausgeblendet wie gemerkt (legende.gd, «maggie_hilfe:…»)"""
 	const Leg = preload("res://scripts/legende.gd")
 	var o: Vector2 = Leg.versatz(main, "maggie_hilfe")
 	_anchor(_help, 1.0, 1.0, 1.0, 1.0, -520 + o.x, -30 + o.y, -16 + o.x, -10 + o.y)
-	_help.visible = not demo and Leg.an(main, "maggie_hilfe")
+	var handy: bool = _bild_b() < 600.0                      # Handy: keine Tastatur-Zeile, dafür Platz (Besitzer 23.12.2026)
+	_help.visible = not demo and not handy and Leg.an(main, "maggie_hilfe")
 	if _help_griff != null:
-		_help_griff.zustand(not demo)
+		_help_griff.zustand(not demo and not handy)
 		_anchor(_help_griff, 1.0, 1.0, 1.0, 1.0, -16 + o.x - 48.0, -54 + o.y, -16 + o.x - 26.0, -34 + o.y)
 
 
@@ -1998,20 +2027,32 @@ func _clear_card() -> void:
 	_card = null
 
 
+func _bild_b() -> float:
+	"""die Breite des Bilds - die Ebene selbst hat im ersten Bild noch keine Grösse"""
+	if _ui.size.x > 200.0:
+		return _ui.size.x
+	return maxf(300.0, get_viewport().get_visible_rect().size.x) if is_inside_tree() else 1280.0
+
+
 func _new_card(title: String, accent := UI.ACC, width := 600) -> VBoxContainer:
 	_clear_card()
 	_card = PanelContainer.new()
 	_card.add_theme_stylebox_override("panel", UI.box(Color(UI.BG, 0.95), accent, 16, 20, 2))
-	_card.custom_minimum_size = Vector2(minf(width, _ui.size.x - 24.0) if _ui.size.x > 200.0 else float(width), 0)   # Handy hoch: nie breiter als das Bild
+	_card.custom_minimum_size = Vector2(minf(width, _bild_b() - 24.0), 0)   # Handy hoch: nie breiter als das Bild
 	_ui.add_child(_card)
+	var aussen := VBoxContainer.new()
+	aussen.add_theme_constant_override("separation", 12)
+	_card.add_child(aussen)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 12)
-	_card.add_child(v)
 	var hr := HBoxContainer.new()                  # the title and «× Beenden» at the top right (also for the finger in MoveEye's stream)
 	hr.add_theme_constant_override("separation", 10)
-	v.add_child(hr)
+	aussen.add_child(hr)
+	UI.rollen(aussen, v, _ui)
 	var h := Label.new()
 	h.text = title
+	h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	h.custom_minimum_size.x = maxf(120.0, _card.custom_minimum_size.x - 170.0)   # (ohne: im ersten Bild Buchstabe um Buchstabe umbrochen)
 	h.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_theme_font_size_override("font_size", 24)
 	h.add_theme_color_override("font_color", UI.TXT)
@@ -2048,7 +2089,7 @@ func _text(parent: Control, t: String, size := 15, col := UI.TXT) -> Label:
 
 
 func _row(parent: Control) -> Container:
-	var r: Container = HFlowContainer.new() if _ui.size.x < 600.0 else HBoxContainer.new()   # Handy hoch: Knöpfe brechen um
+	var r: Container = HFlowContainer.new() if _bild_b() < 600.0 else HBoxContainer.new()   # Handy hoch: Knöpfe brechen um
 	for k in ["separation", "h_separation", "v_separation"]:
 		r.add_theme_constant_override(k, 10)
 	parent.add_child(r)

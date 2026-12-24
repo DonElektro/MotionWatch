@@ -34,8 +34,8 @@ LISTE = os.path.join(HIER, "ci_tests.txt")
 # 13.12.2026 (Besitzer: «Langsamste Tests aufteilen»): neu verteilt, Ziel kein Job > ~10 Min. (kern-6, kern-7, rechte-3,
 # rechte-4, live-3, daten-4, spiele-3 neu; Zeiten in ci_dauer.json)
 GRUPPEN = ["basis", "basis-2", "kern", "kern-2", "kern-3", "kern-4", "kern-5", "kern-6", "kern-7", "rechte", "rechte-2",
-           "rechte-3", "rechte-4", "live", "live-2", "live-3", "daten", "daten-2", "daten-3", "daten-4", "spiele-1", "spiele-2",
-           "spiele-3", "simlive", "pidienst", "hand"]
+           "rechte-3", "rechte-4", "live", "live-2", "live-3", "daten", "daten-2", "daten-3", "daten-4", "daten-5", "spiele-1",
+           "spiele-2", "spiele-3", "simlive", "pidienst", "hand"]
 IMMER = ["basis", "basis-2"]                                  # groups that always run whole (Grundprüfungen)
 # 18.12.2026: tests that only pass with the job to themselves (timing in the browser: double tap, animations, «nothing lies on
 # top» while a sheet slides in, map rendering with WebGL) - with --spuren they run alone after the lanes, exactly as before (no
@@ -48,7 +48,8 @@ ALLEIN = ["werkzeuge/werkstatt_solo_test.py", "werkzeuge/mehrstil_test.py", "wer
 
 # Besitzer 19.12.2026 00:50 (Weg B): whole groups without lanes - their tests run one after the other, alone, as before
 # (daten-2 = map tests with WebGL: in lanes over the time limit / red, runs 50406131804, 50408584695)
-OHNE_SPUREN = ["daten-2"]
+# 24.12.2026 (Besitzer): daten-2 took 25-36 min, split into daten-2 + daten-5 (about half each) - both without lanes
+OHNE_SPUREN = ["daten-2", "daten-5"]
 
 
 def allein(t):

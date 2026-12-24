@@ -470,7 +470,11 @@ def teil_b(datei, web, bilder):
               return {other, href: a && a.getAttribute('href'), th: th.textContent, opened, notGeo, sheet: !!document.getElementById('eo-sheet')}; }""", g1)
             ok(r["other"] == 1 and r["href"] == "/karte?orte=" + g1 and r["th"] == "🗺️" and r["opened"] is True and r["notGeo"] is False and r["sheet"],
                f"Rucksack: tzCard verkettet (der andere Haken läuft mit), Abzeichen → /karte?orte=…, tzOpen zeigt das Blatt nur für Dateien mit Orten {r}")
-            pg.wait_for_function("() => /Orte/.test(document.getElementById('eo-sheet').innerText)", timeout=10000)
+            # wait for the numbers of the file, not only for the word «Orte» (it can stand in the sheet before the answer is there)
+            try:
+                pg.wait_for_function("() => /\\d+ Orte?/.test(document.getElementById('eo-sheet').innerText) && document.getElementById('eo-go')", timeout=10000)
+            except Exception:
+                pass                                          # the check below says what is missing
             ok("2 Orte · 1 Linie" in pg.inner_text("#eo-sheet") and pg.get_attribute("#eo-go", "href") == "/karte?orte=" + g1, "Blatt: «2 Orte · 1 Linie», «Auf der Karte zeigen»")
             ok(not errs, "Rucksack: keine JS-Fehler")
             ctx.close()

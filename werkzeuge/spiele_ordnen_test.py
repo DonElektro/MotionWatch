@@ -119,7 +119,8 @@ def main():
             ok(not zu, f"Spielecke: «Spiele nachladen», «Ruhemodus», «So geht es» gehen auf und mit × zurück {zu or ''}")
             pg.evaluate("""() => { clearTimeout(ptyT); partyLoad = () => {}; const g = (d, n, i, ic) => ({dir: d, name: n, desc: "Text " + n, input: i, icon: ic || "🎮"}), L = [g("schach", "Schach", "touch"),
               g("sudoku", "Sudoku", "touch"), g("racer", "Racer", "buttons"), g("qg-pong", "Neon", "keys")]; for (let i = 0; i < 12; i++) L.push(g("x" + i, "Lauf " + i, "touch"));
-              PTY = Object.assign({}, PTY, {games: L, games_ver: "T"}); partyPaint(); }""")
+              const T = Object.assign({}, PTY, {games: L, games_ver: "T"}), malen = partyPaint;
+              partyPaint = () => { PTY = T; malen(); }; partyPaint(); }""")   # eine schon laufende Abfrage malt sonst danach die echten Spiele (CI 24.12.2026)
             sicht = "() => [...document.querySelectorAll('#gc-grid a')].filter(a => a.offsetParent).map(a => a.querySelector('b').firstChild.data)"
             n0 = pg.evaluate(sicht); pg.locator("#party-box button", has_text="Alle 16 Spiele zeigen").click(); n1 = pg.evaluate(sicht)
             ok(len(n0) == 12 and len(n1) == 16 and n1[-1] == "Neon" and "Braucht eine Tastatur" in pg.locator("#gc-grid a").last.inner_text(), f"zuerst 12 Spiele, dann alle; Tastatur-Spiele am Schluss ({len(n0)}, {len(n1)})")

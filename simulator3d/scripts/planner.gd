@@ -45,7 +45,9 @@ func _ready() -> void:
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hd.add_child(t)
 	var x := Button.new()
-	x.text = "Schliessen"
+	x.text = "✕"
+	x.tooltip_text = "Schliessen (Esc)"
+	x.custom_minimum_size = Vector2(44, 44)
 	x.pressed.connect(func(): open(false))
 	hd.add_child(x)
 	var lead := UI.small("Grün: sieht die Kopfkamera (mit Drehen) · Blau: die Weitwinkel-Kamera · Rot: tote Winkel im wichtigen Bereich (Kreis um Zelt und Wohnwagen). Den Punkt von MoveEye auf der Karte ziehen, um andere Plätze auszuprobieren; Rechtsklick dreht die Blickrichtung.")
@@ -63,8 +65,10 @@ func _ready() -> void:
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	info.add_theme_font_size_override("font_size", 14)
 	v.add_child(info)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
+	var row := HFlowContainer.new()                  # bricht um: das ✕ oben rechts bleibt im Bild
+	row.custom_minimum_size.x = 780                    # (Handy: wie bisher als Ganzes verkleinert)
+	row.add_theme_constant_override("h_separation", 8)
+	row.add_theme_constant_override("v_separation", 8)
 	v.add_child(row)
 	best_b = Button.new()
 	best_b.text = "Besten Platz suchen"
@@ -136,22 +140,42 @@ func _sees_head(p: Vector3, yaw: float, q: Vector3) -> bool:
 	var rel := wrapf(_yaw_to(p, q) - yaw, -PI, PI)
 	if abs(rad_to_deg(rel)) > _pan_half() + main.CAM_FOV[0] / 2.0:
 		return false
-	return main.line_free(p + Vector3(0, main.HEAD_H, 0), q)
+	return main.line_free(_boden(p) + Vector3(0, main.HEAD_H, 0), q)
 
 
-func _sees_fixed(q: Vector3) -> bool:
+func _wide_at(p: Vector3, yaw: float) -> Dictionary:
+	"""the wide camera as it would stand with MoveEye at p (3.132.0: before, always where the device stands NOW, so the
+	numbers of every tried spot were wrong): {} = none; pos, yaw, half (° to each side)"""
+	var w = main.weit
+	if w == null or not w.installed():
+		return {}
 	var c1: Transform3D = main.cams[1].global_transform
-	var p := c1.origin
+	var fw := -c1.basis.z
+	if str(w.mount) == "scene":                         # its own mast in the scene: does not move with MoveEye
+		return {"pos": c1.origin, "yaw": atan2(-fw.x, -fw.z), "half": main.CAM_FOV[1] / 2.0}
+	var dreht := str(w.mount).begins_with("head")      # on the head: turns with it (like the head camera)
+	var rig: Transform3D = main.rig.global_transform
+	var von: float = main.head.global_rotation.y if dreht else main.rig.global_rotation.y
+	var rel: Vector3 = (c1.origin - rig.origin).rotated(Vector3.UP, -von)
+	var dy := wrapf(atan2(-fw.x, -fw.z) - von, -PI, PI)      # rear mount: 180°
+	return {"pos": _boden(p) + rel.rotated(Vector3.UP, yaw), "yaw": yaw + dy,
+			"half": main.CAM_FOV[1] / 2.0 + (_pan_half() if dreht else 0.0)}
+
+
+func _boden(p: Vector3) -> Vector3:
+	return Vector3(p.x, main.ground_y(p.x, p.z), p.z)
+
+
+func _sees_fixed(w: Dictionary, q: Vector3) -> bool:
+	if w.is_empty():
+		return false
+	var p: Vector3 = w["pos"]
 	var d := Vector2(q.x - p.x, q.z - p.z).length()
 	if d > (12.0 if night else 25.0):
 		return false
-	var fw := -c1.basis.z
-	var to := (q - p)
-	to.y = 0
-	fw.y = 0
-	if fw.length() < 0.01 or to.length() < 0.01:
+	if d < 0.01:
 		return true
-	if rad_to_deg(fw.normalized().angle_to(to.normalized())) > main.CAM_FOV[1] / 2.0:
+	if absf(rad_to_deg(wrapf(_yaw_to(p, q) - float(w["yaw"]), -PI, PI))) > float(w["half"]):
 		return false
 	return main.line_free(p, q)
 
@@ -164,6 +188,7 @@ func _cover(p: Vector3, yaw: float, step: float, only_area: bool) -> Dictionary:
 	var seen_area := 0
 	var head_area := 0
 	var half := span / 2.0
+	var weit_da := _wide_at(p, yaw)
 	var x := -half
 	while x < half:
 		var z := -half
@@ -175,7 +200,7 @@ func _cover(p: Vector3, yaw: float, step: float, only_area: bool) -> Dictionary:
 				continue
 			q.y = main.ground_y(q.x, q.z) + 1.0
 			var h := _sees_head(p, yaw, q)
-			var f := _sees_fixed(q)
+			var f := _sees_fixed(weit_da, q)
 			var k := (1 if h else 0) + (2 if f else 0)
 			if in_area:
 				n_area += 1

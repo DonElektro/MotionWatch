@@ -207,6 +207,10 @@ def _qk_read_card(self):                 # the test holds a card in front of the
                 _QK["img"] = cv2.imread(p_, cv2.IMREAD_COLOR); _QK["m"] = m_
             c_ = _QK["img"]
             if c_ is not None:
+                # nobody holds a card dead still: the size changes a little (±4 %) every second. The codes are random in every run and
+                # OpenCV cannot read about 1 of 100 of them at exactly one size (0 of 12 pictures at 170 px, 12 of 12 at 167 and 173)
+                k_ = (1.0, 0.96, 1.04)[int(time.time()) % 3]
+                c_ = cv2.resize(c_, None, fx=k_, fy=k_, interpolation=cv2.INTER_AREA)
                 h_, w_ = c_.shape[:2]; x_, y_ = 330, 60
                 img_ = img_.copy(); img_[y_:y_ + h_, x_:x_ + w_] = c_
         except Exception:

@@ -62,6 +62,9 @@ func _run() -> void:
 	main.weather = "clear"
 	main.ambient = 14.0
 	main.wind = 5.0
+	# 24.12.2026: Mittag. Die Uhr des Simulators folgt der echten Zeit; nachts trägt ein Teil der Menschen das Handy als Licht vor sich her
+	# und verschränkt darum die Arme nicht – der Test war nur in Läufen am Abend und in der Nacht rot
+	main.set_hour(13.0)
 	for v in main.visitors.get_children():
 		v.queue_free()
 	await wait(0.5)

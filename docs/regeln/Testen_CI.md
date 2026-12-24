@@ -57,7 +57,7 @@ bei Widerspruch gilt `CLAUDE.md` (Kurzfassung oben dort).
   `erkennung,hardware`); «programm» = läuft bei jeder Änderung in quelle/ (Rauchtest, deutsche Lücken).
   Gruppen = parallele Jobs (Ziel höchstens ~10 Min. je Job, neu verteilt 13.12.2026 nach den gemessenen Zeiten in
   `werkzeuge/ci_dauer.json`): `basis`, `basis-2` (ohne Browser, laufen IMMER ganz), `kern` … `kern-7`, `rechte` … `rechte-4`,
-  `live` … `live-3`, `daten` … `daten-4` (nur dort das Web-Paket der Offline-Karte: Karten-Tests bleiben in `daten*`),
+  `live` … `live-3`, `daten` … `daten-5` (nur dort das Web-Paket der Offline-Karte: Karten-Tests bleiben in `daten*`),
   `spiele-1` … `spiele-3`, `simlive` (gegen einen laufenden Simulator), `pidienst`. Ein Test über ~9 Min. wird geteilt statt
   allein gelassen (z. B. `spiele_test.py --ohne wasnun --teil 1/2` und `--teil 2/2`); Themen bleiben möglichst in einer Gruppe
   (sonst starten bei einer Änderung mehr Jobs). Länger bleibt nur `roboter_test.gd` (~12 Min., Schritte bauen aufeinander auf). Tests dürfen frei zwischen den Web-Gruppen wandern (ffmpeg gibt es in jeder ausser den Spielen); neue Gruppe =
@@ -116,8 +116,9 @@ bei Widerspruch gilt `CLAUDE.md` (Kurzfassung oben dort).
     `ci_dauer.json` («web_spur» = in 2 Spuren gemessen). Tests, die nur mit dem Job für sich bestehen (Zeit im Browser: Doppeltipp,
     Animationen, «nichts liegt darüber» beim Einblenden, Karten mit WebGL – je mindestens einmal rot in einem Lauf mit Spuren),
     stehen in `ci_lauf.py ALLEIN` und laufen nach den Spuren allein wie bisher (werkstatt_solo, mehrstil, animation,
-    untermenues_wie_radio, dateimanager, bergkarte, sim_intern, claude_sprechmodus, karte_3d). Die ganze Gruppe `daten-2` (Karten mit WebGL) läuft ohne Spuren
-    nacheinander wie früher (`ci_lauf.py OHNE_SPUREN`, Besitzer 19.12.2026). Ein neuer solcher Test: dort eintragen, die Spuren nicht abschalten. Lokal und auf dem HP ohne `--spuren` wie bisher nacheinander; ohne sudo /
+    untermenues_wie_radio, dateimanager, bergkarte, sim_intern, claude_sprechmodus, karte_3d). Die Gruppen `daten-2` und `daten-5` (Karten mit WebGL) laufen ganz ohne Spuren
+    nacheinander wie früher (`ci_lauf.py OHNE_SPUREN`, Besitzer 19.12.2026; am 24.12.2026 aus `daten-2` (25–36 Min.) geteilt: `daten-2` Höhe, 3D,
+    Ebenen, Wetter, Stil ~15 Min., `daten-5` Trinkwasser, Tour, Umsehen, Vollbild ~16 Min.). Ein neuer solcher Test: dort eintragen, die Spuren nicht abschalten. Lokal und auf dem HP ohne `--spuren` wie bisher nacheinander; ohne sudo /
     netns fällt es laut auf «nacheinander» zurück. Ein Test, der unter Last wackelt: die Ursache beheben (wie unten), nicht die
     Spuren abschalten. Die Basis-Gruppen laufen weiter nacheinander.
   - Wackelnde Tests: die Ursache beheben (auf den Zustand warten statt einmal lesen / feste Wartezeit, eigener Port / Ordner),

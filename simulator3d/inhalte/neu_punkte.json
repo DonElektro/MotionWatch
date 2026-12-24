@@ -1,0 +1,220 @@
+{
+ "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0 bis 3.133.0: zum Korrekturlesen.",
+ "sim": {
+  "3.133.0": {
+   "punkte": [
+    {
+     "id": "vierbeiner_klettern",
+     "ziel": {
+      "sim_aktion": {
+       "action": "roboter",
+       "do": "open",
+       "variante": "kp"
+      }
+     },
+     "name": {
+      "de": "Vierbeiner Pro klettert",
+      "en": "Quadruped Pro climbs",
+      "fr": "Le Quadrupède Pro grimpe",
+      "it": "Il Quadrupede Pro si arrampica",
+      "rm": "Il Quadruped Pro rampigna"
+     },
+     "text": {
+      "de": "Er steigt Tritt für Tritt über Blöcke und Treppen, sicher bis 24 cm. Die Knie stellt er von selbst passend zum Hindernis.",
+      "en": "It climbs blocks and stairs step by step, reliably up to 24 cm. It sets its knees to suit the obstacle by itself.",
+      "fr": "Il franchit blocs et escaliers pas à pas, sûrement jusqu’à 24 cm. Il règle lui-même ses genoux selon l’obstacle.",
+      "it": "Supera blocchi e scale passo dopo passo, con sicurezza fino a 24 cm. Regola da solo le ginocchia secondo l’ostacolo.",
+      "rm": "El va pass per pass sur blocs e stgalas, segiramain fin 24 cm. Ils schanugls drizza el sez tenor l’obstachel."
+     },
+     "link": {
+      "de": "Zum Roboter-Labor ›",
+      "en": "To the robot lab ›",
+      "fr": "Vers le labo du robot ›",
+      "it": "Al laboratorio robot ›",
+      "rm": "Tar il labor dal robot ›"
+     }
+    }
+   ],
+   "klein": {
+    "de": "Vierbeiner Pro im Tal: Knöpfe für Kamera-Arm, Licht und Umdrehen.\nRoboter-Labor: Der Roboter mit 2 Segmenten bleibt beim Laufen aufrecht, er legte sich langsam auf die Seite.\nMaggie: Bleibt auch auf langsamen Geräten bei dir, und der geworfene Ball kommt immer zur Ruhe. Beim Murmeltier (Kapitel 1) bleibt sie im Bild.\nAnzeige: Der Hinweis «Schöne Figur wird geladen» blinkt nicht mehr, ein seltener Fehler der CPU-Anzeige ist behoben.",
+    "en": "Quadruped Pro in the valley: buttons for camera arm, light and turning over.\nRobot lab: The robot with 2 segments stays upright while walking; it used to lean over slowly.\nMaggie: Keeps up with you on slow devices too, and the thrown ball always comes to rest. In the marmot scene (chapter 1) she stays in the picture.\nDisplay: The note about the detailed figure loading no longer blinks, and a rare error in the CPU display is fixed.",
+    "fr": "Quadrupède Pro dans la vallée : boutons pour le bras de caméra, la lumière et se retourner.\nLabo des robots : Le robot à 2 segments reste droit en marchant, il se couchait lentement sur le côté.\nMaggie : Elle reste près de toi même sur un appareil lent, et la balle lancée finit toujours par s’arrêter. Près de la marmotte (chapitre 1), elle reste à l’image.\nAffichage : Le message de chargement de la belle figure ne clignote plus, une erreur rare de l’affichage du processeur est corrigée.",
+    "it": "Quadrupede Pro nella valle: pulsanti per il braccio della telecamera, la luce e girarsi.\nLaboratorio dei robot: Il robot con 2 segmenti resta dritto mentre cammina, prima si inclinava lentamente su un lato.\nMaggie: Resta vicino a te anche sui dispositivi lenti, e la palla lanciata si ferma sempre. Con la marmotta (capitolo 1) resta nell’immagine.\nVisualizzazione: L’avviso di caricamento della figura bella non lampeggia più, corretto un raro errore dell’indicatore della CPU.",
+    "rm": "Quadruped Pro en la val: buttuns per il bratsch da la camera, la glisch e sa volver.\nLabor da robots: Il robot cun 2 segments resta drizzà cun chaminar, el sa plegava plaunsieu sin la vart.\nMaggie: Ella resta tar tai er sin apparats plauns, e la balla bittada sa ferma adina. Tar la muntanella (chapitel 1) resta ella en il maletg.\nIndicaziun: L’avis che la bella figura vegn chargiada na tschalattga betg pli, ina rara errur da l’indicaziun da la CPU è curregida."
+   }
+  },
+  "3.132.0": {
+   "punkte": [
+    {
+     "id": "stimmen",
+     "ziel": {
+      "sim_aktion": {
+       "action": "kit",
+       "do": "grossvater"
+      }
+     },
+     "name": {
+      "de": "Alle sprechen jetzt",
+      "en": "Everyone speaks now",
+      "fr": "Tout le monde parle maintenant",
+      "it": "Adesso parlano tutti",
+      "rm": "Tuts discurran ussa"
+     },
+     "text": {
+      "de": "In «Die Karte des Grossvaters» haben auch die Hauptfigur, Toni und Blinki eigene Stimmen (nur Deutsch). Maggie bellt wirklich.",
+      "en": "In «Grandfather’s map» the main character, Toni and Blinki now have their own voices too (German only). Maggie really barks.",
+      "fr": "Dans «La carte du grand-père», le personnage principal, Toni et Blinki ont aussi leur propre voix (en allemand seulement). Maggie aboie pour de vrai.",
+      "it": "Ne «La mappa del nonno» anche il personaggio principale, Toni e Blinki hanno una voce propria (solo in tedesco). Maggie abbaia davvero.",
+      "rm": "En «La charta dal tat» han era la figura principala, Toni e Blinki in’atgna vusch (mo per tudestg). Maggie giappa propi."
+     },
+     "link": {
+      "de": "Zur Kapitelwahl ›",
+      "en": "To the chapters ›",
+      "fr": "Vers les chapitres ›",
+      "it": "Ai capitoli ›",
+      "rm": "Tar ils chapitels ›"
+     }
+    },
+    {
+     "id": "vierbeiner_pro",
+     "ziel": {
+      "sim_aktion": {
+       "action": "roboter",
+       "do": "open",
+       "variante": "kp"
+      }
+     },
+     "name": {
+      "de": "Neuer Roboter «Vierbeiner Pro»",
+      "en": "New robot «Quadruped Pro»",
+      "fr": "Nouveau robot «Quadrupède Pro»",
+      "it": "Nuovo robot «Quadrupede Pro»",
+      "rm": "Nov robot «Quadruped Pro»"
+     },
+     "text": {
+      "de": "Läuft im Schritt, im Trab oder krabbelnd, geht auch nach einem Sturz weiter und trägt eine Kamera am beweglichen Arm.",
+      "en": "Walks, trots or crawls, keeps going after a fall and carries a camera on a movable arm.",
+      "fr": "Il marche au pas, trotte ou rampe, repart après une chute et porte une caméra sur un bras mobile.",
+      "it": "Va al passo, al trotto o striscia, riparte dopo una caduta e porta una telecamera su un braccio mobile.",
+      "rm": "El va a pass, trotta u ruschna, va vinavant suenter ina crudada e porta ina camera vid in bratsch movibel."
+     },
+     "link": {
+      "de": "Zum Roboter-Labor ›",
+      "en": "To the robot lab ›",
+      "fr": "Vers le labo du robot ›",
+      "it": "Al laboratorio robot ›",
+      "rm": "Tar il labor dal robot ›"
+     }
+    },
+    {
+     "id": "planer",
+     "ziel": {
+      "sim_aktion": {
+       "action": "planner",
+       "op": "open"
+      }
+     },
+     "name": {
+      "de": "Aufstell-Planer rechnet richtig",
+      "en": "Placement planner calculates correctly",
+      "fr": "Le planificateur d’emplacement calcule juste",
+      "it": "Il pianificatore di posizione calcola giusto",
+      "rm": "Il planisader da posiziun quinta endretg"
+     },
+     "text": {
+      "de": "Die Sicht des Weitwinkels wandert mit, wenn du einen neuen Platz ausprobierst.",
+      "en": "The wide-angle view moves along when you try a new spot.",
+      "fr": "La vue du grand-angle suit quand tu essaies un nouvel endroit.",
+      "it": "La vista del grandangolo si sposta quando provi un nuovo posto.",
+      "rm": "La vista dal grondangular va cun, sche ti emprovas in nov lieu."
+     },
+     "link": {
+      "de": "Zum Aufstell-Planer ›",
+      "en": "To the placement planner ›",
+      "fr": "Vers le planificateur ›",
+      "it": "Al pianificatore ›",
+      "rm": "Tar il planisader ›"
+     }
+    },
+    {
+     "id": "daemmerung",
+     "ziel": {
+      "sim_aktion": {
+       "action": "pruefstand",
+       "do": "open"
+      }
+     },
+     "name": {
+      "de": "Dämmerung im Prüfstand",
+      "en": "Dusk on the test bench",
+      "fr": "Crépuscule au banc d’essai",
+      "it": "Crepuscolo al banco di prova",
+      "rm": "Crepuscul al banc da prova"
+     },
+     "text": {
+      "de": "Die vier Dämmerungs-Phasen beginnen jetzt zu jeder Jahreszeit in der Dämmerung. Alte Werte dieser vier Phasen sind nicht vergleichbar.",
+      "en": "The four dusk phases now start at dusk in every season. Old values of these four phases are not comparable.",
+      "fr": "Les quatre phases de crépuscule commencent maintenant au crépuscule en toute saison. Les anciennes valeurs de ces quatre phases ne sont pas comparables.",
+      "it": "Le quattro fasi di crepuscolo iniziano ora al crepuscolo in ogni stagione. I vecchi valori di queste quattro fasi non sono confrontabili.",
+      "rm": "Las quatter fasas da crepuscul cumenzan ussa en mintga stagiun durant il crepuscul. Las valurs veglias da questas quatter fasas n’èn betg cumparegliablas."
+     },
+     "link": {
+      "de": "Zum Prüfstand ›",
+      "en": "To the test bench ›",
+      "fr": "Vers le banc d’essai ›",
+      "it": "Al banco di prova ›",
+      "rm": "Tar il banc da prova ›"
+     }
+    }
+   ],
+   "klein": {
+    "de": "Fehlende Stimmen in Kapitel 6 und 7 sind wieder da.\nDer Trailer nennt jetzt die richtige Zahl der Kapitel.\nGrossvater: Den Knopf «Neu beginnen» gibt es dort nicht mehr, «Ganzes Spiel ab Kapitel 1» macht dasselbe.",
+    "en": "Missing voices in chapters 6 and 7 are back.\nThe trailer now gives the correct number of chapters.\nGrandfather: the button «Start over» is gone there, «Whole game from chapter 1» does the same.",
+    "fr": "Les voix manquantes des chapitres 6 et 7 sont de retour.\nLa bande-annonce indique maintenant le bon nombre de chapitres.\nGrand-père : le bouton «Recommencer» n’y est plus, «Jeu complet depuis le chapitre 1» fait la même chose.",
+    "it": "Le voci mancanti nei capitoli 6 e 7 sono tornate.\nIl trailer indica ora il numero giusto di capitoli.\nNonno: il pulsante «Ricomincia» lì non c’è più, «Gioco completo dal capitolo 1» fa lo stesso.",
+    "rm": "Las vuschs che mancavan en ils chapitels 6 e 7 èn puspè qua.\nIl trailer numna ussa il dretg dumber da chapitels.\nTat: il buttun «Cumenzar da nov» na datti là betg pli, «Gieu entir dal chapitel 1» fa il medem."
+   }
+  },
+  "3.131.0": {
+   "punkte": [
+    {
+     "id": "assistent",
+     "ziel": {
+      "sim_aktion": {
+       "action": "gamewiz",
+       "op": "open"
+      }
+     },
+     "name": {
+      "de": "Spiel-Assistent auf dem Handy",
+      "en": "Game wizard on the phone",
+      "fr": "Assistant de jeu sur le téléphone",
+      "it": "Assistente di gioco sul telefonino",
+      "rm": "Assistent da gieu sin il telefonin"
+     },
+     "text": {
+      "de": "Eine Spalte, gut lesbar.",
+      "en": "One column, easy to read.",
+      "fr": "Une seule colonne, bien lisible.",
+      "it": "Una sola colonna, ben leggibile.",
+      "rm": "Ina suletta colonna, bain legibla."
+     },
+     "link": {
+      "de": "Zum Spiel-Assistenten ›",
+      "en": "To the game wizard ›",
+      "fr": "Vers l’assistant de jeu ›",
+      "it": "All’assistente di gioco ›",
+      "rm": "Tar l’assistent da gieu ›"
+     }
+    }
+   ],
+   "klein": {
+    "de": "Pausenmenüs überall gleich: Gleiche Reihenfolge in jedem Spiel, «Steuerung» zeigt nur die Tasten deines Geräts.\nFenster schliessen: ✕, Esc oder B am Controller schliessen jedes grosse Fenster.\nGrossvater: «Neu beginnen» startet Kapitel 1, der frühere Ablauf heisst «Freie Tour». Hospiz: Start am Controller ist die Pause.",
+    "en": "Same pause menu everywhere: Same order in every game, «Controls» shows only the keys of your device.\nClosing windows: ✕, Esc or B on the controller closes every large window.\nGrandfather: «Start over» begins with chapter 1, the former sequence is now called «Free tour». Hospice: Start on the controller is pause.",
+    "fr": "Menus de pause identiques partout : Même ordre dans chaque jeu, «Commandes» n’affiche que les touches de ton appareil.\nFermer les fenêtres : ✕, Esc ou B sur la manette ferment chaque grande fenêtre.\nGrand-père : «Recommencer» lance le chapitre 1, l’ancien déroulement s’appelle «Tour libre». Hospice : Start sur la manette met en pause.",
+    "it": "Menu di pausa uguali ovunque: Stesso ordine in ogni gioco, «Comandi» mostra solo i tasti del tuo dispositivo.\nChiudere le finestre: ✕, Esc o B sul controller chiudono ogni finestra grande.\nNonno: «Ricomincia» avvia il capitolo 1, lo svolgimento precedente si chiama «Tour libero». Ospizio: Start sul controller mette in pausa.",
+    "rm": "Menus da pausa dapertut tuttina: Medema successiun en mintga gieu, «Manaschament» mussa mo las tastas da tes apparat.\nSerrar las fanestras: ✕, Esc u B al controller serran mintga fanestra gronda.\nTat: «Cumenzar da nov» cumenza cun il chapitel 1, il andament d’enfin ussa ha num «Tura libra». Ospizi: Start al controller è la pausa."
+   }
+  }
+ }
+}

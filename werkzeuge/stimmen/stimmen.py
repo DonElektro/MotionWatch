@@ -5,6 +5,7 @@ setzt die Platzhalter je Rolle ein ({bezug}: Grossvater / Vater, {jahr}: 1974 / 
 (der Name ist frei gewählt). Ausgabe: <out>/stimmen/<sha1-12>.ogg + <out>/stimmen/stimmen.json {text: datei} (deutsch).
 
     python3 werkzeuge/stimmen/stimmen.py <out>      (braucht: piper im PATH oder ./piper/piper, ffmpeg)
+Alle anderen Figuren (Hauptfigur, Toni, Blinki, Rest von Lia) seit 23.12.2026: sprechen.py; Prüfung aller Sätze: liste.py --pruefen.
 Die Stimme (rhasspy/piper-voices, Thorsten = CC0, siehe MODEL_CARD) lädt der Workflow.
 """
 import hashlib
@@ -109,6 +110,11 @@ def main():
             "stimmen": {w: HF + s for w, (s, _t) in STIMMEN.items()},
             "lizenz": "Piper (MIT); die Lizenz jeder Stimme steht in ihrer MODEL_CARD (hier als MODEL_CARD_<rolle>.txt dabei)",
             "zeilen": karte}
+    alt = json.load(open(os.path.join(R, "simulator3d", "klang", "stimmen", "stimmen.json"), encoding="utf-8"))
+    for k in ("figuren", "muster"):                            # the voices of sprechen.py (23.12.2026) stay
+        if k in alt:
+            meta[k] = alt[k]
+    meta["stimmen"] = dict(alt.get("stimmen", {}), **meta["stimmen"])
     with open(os.path.join(out, "stimmen.json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, indent=1)
     print("Stimmen: %d Dateien" % n)

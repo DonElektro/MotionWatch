@@ -43,6 +43,7 @@ const FZ_SEITEN = preload("res://scripts/roboter_fahrzeug_seiten.gd")
 const FZ_WAGEN = preload("res://scripts/roboter_fahrzeug_wagen.gd")
 const FZ_WAGEN_BEWEGUNG = preload("res://scripts/roboter_fahrzeug_wagen_bewegung.gd")
 const FZ_WAGEN_SEITEN = preload("res://scripts/roboter_fahrzeug_wagen_seiten.gd")
+const PRO_SEITEN = preload("res://scripts/roboter_pro_seiten.gd")       # Vierbeiner Pro (23.12.2026): Aufbau, Seiten, Tasten
 const Quality = preload("res://scripts/quality.gd")
 const TICKS := 120
 # Zwei Varianten (Besitzer 22.11.2026 21:33): «8 Segmente» (Ring 8 × 45°) und «4 Segmente» (Ring 4 × 90°, die 45°-Schrägen
@@ -54,7 +55,7 @@ const VARIANTEN := [["8", "8 Segmente"], ["6", "6 Segmente"], ["4", "4 Segmente"
 const FEST := ["6", "4", "3", "2"]     # Varianten mit fester Segmentzahl (alle ausser dem 8er)
 const RING_HINWEIS := "Ring braucht mindestens 4 Segmente"
 # klassische Laufroboter (Besitzer 28.11.2026 14:40): ein Körper mit 4 / 6 Beinen (roboter_klassisch_modell.gd), kein Ring
-const VARIANTEN_K := [["k4", "Vierbeiner"], ["k6", "Sechsbeiner"]]
+const VARIANTEN_K := [["k4", "Vierbeiner"], ["kp", "Vierbeiner Pro"], ["k6", "Sechsbeiner"]]   # kp: roboter_pro_*.gd
 const VARIANTEN_F := [["q4", "Quad (4 Räder)"], ["mover", "Mover (6 Räder)"], ["wagen", "Wanderwagen"]]   # Fahrzeuge (roboter_fahrzeug_modell.gd)
 const SPEICHER := "user://roboter_labor.json"
 const BEW_KEYS := ["hoehe", "spreiz", "tempo", "schritt_laenge", "schritt_hoehe", "anpassen", "ring_methode", "ring_hoehe", "spur_rollen"]
@@ -89,7 +90,7 @@ const GRUPPEN := [["gang", "Gangart", "fahren"], ["richtung", "Richtung", "fahre
 		["anzeigen", "Anzeigen", "messen"], ["rund", "Rund rollen", "messen"]]
 # Auswahlliste «Modell»: die Reihenfolge; was (noch) nicht in VARIANTEN steht, ist grau
 const MODELLE := [["8", "8 Segmente"], ["6", "6 Segmente"], ["4", "4 Segmente"], ["3", "3 Segmente"], ["2", "2 Segmente"],
-		["k4", "Vierbeiner"], ["k6", "Sechsbeiner"], ["q4", "Quad (4 Räder)"], ["mover", "Mover (6 Räder)"], ["wagen", "Wanderwagen"]]
+		["k4", "Vierbeiner"], ["kp", "Vierbeiner Pro"], ["k6", "Sechsbeiner"], ["q4", "Quad (4 Räder)"], ["mover", "Mover (6 Räder)"], ["wagen", "Wanderwagen"]]
 const AKZENT := Color("#ef9f27")       # Kopf und Logo: Orange wie die Kupplung (roboter_modell.gd FARBE["kupplung"])
 const VIEWS := [["frei", "Frei"], ["seite", "Seite"], ["oben", "Oben"], ["roboter", "Roboter-Kamera"]]
 const FORM := [   # [key, name, unit, step]
@@ -167,6 +168,7 @@ var _panel_w := PANEL_W                # the widest tab (set in _build_ui)
 var _ki_t := 0.0                       # Gang-KI picture: next refresh (s)
 var _such := ""                        # the text in the search field (lower case)
 var symbol_modus := SYMBOLE.STANDARD   # Knöpfe: «text» · «beide» (Symbol + Text) · «symbol» (nur Symbol); für alle Varianten
+var pro_seiten = null                  # roboter_pro_seiten.gd (nur beim Vierbeiner Pro)
 var fz_seiten = null                   # roboter_fahrzeug_seiten.gd (nur bei den Fahrzeugen)
 var fz_ort := "fz_start"               # Fahrzeuge: wo es steht / neu aufgestellt wird (roboter_fahrzeug_gelaende.gd)
 var hang_grad := FZ_GELAENDE.HANG_WERK  # Fahrzeuge: Steigung des Hangs (°) und sein Untergrund
@@ -183,6 +185,8 @@ static func variante_aus(v) -> String:
 	var t := str(v).strip_edges().to_lower()
 	if t in ["k4", "vierbeiner"]:
 		return "k4"
+	if t in ["kp", "pro", "vierbeinerpro", "vierbeiner pro", "vierbeiner_pro"]:
+		return "kp"
 	if t in ["k6", "sechsbeiner"]:
 		return "k6"
 	if t in ["q4", "quad"]:
@@ -196,7 +200,12 @@ static func variante_aus(v) -> String:
 
 func klassisch() -> bool:
 	"""Vierbeiner / Sechsbeiner (one body, no ring) instead of the segment robot"""
-	return variante in ["k4", "k6"]
+	return ist_klassisch(variante)
+
+
+func pro() -> bool:
+	"""Vierbeiner Pro (Masse in Metern, eigene Seiten und Tasten)"""
+	return variante == "kp"
 
 
 func fahrzeug() -> bool:
@@ -209,15 +218,15 @@ static func ist_fahrzeug(v: String) -> bool:
 
 
 func _form() -> Array:
-	return KL_MODELL.FORM_K if klassisch() else FORM
+	return PRO_SEITEN.MODELL.FORM_P if pro() else KL_MODELL.FORM_K if klassisch() else FORM
 
 
 func _physik() -> Array:
-	return KL_MODELL.PHYSIK_K if klassisch() else PHYSIK
+	return PRO_SEITEN.MODELL.PHYSIK_P if pro() else KL_MODELL.PHYSIK_K if klassisch() else PHYSIK
 
 
 func _grenzen() -> Dictionary:
-	return KL_MODELL.GRENZEN_K if klassisch() else MODELL.GRENZEN
+	return PRO_SEITEN.MODELL.GRENZEN_P if pro() else KL_MODELL.GRENZEN_K if klassisch() else MODELL.GRENZEN
 
 
 func _posen() -> Array:
@@ -253,6 +262,11 @@ func open() -> void:
 	steu.lab = self
 	if fahrzeug():
 		steu.fahrzeug_belegung()                      # vehicles: their own bindings (left stick steers, R2 / L2, d-pad)
+	pro_seiten = null
+	if pro():
+		pro_seiten = PRO_SEITEN.new()
+		pro_seiten.lab = self
+		steu.pro_belegung(PRO_SEITEN)
 	steu.laden()
 	_build_ui()
 	steu.build(_w["area"])
@@ -305,6 +319,8 @@ func _build_world() -> void:
 	sun.directional_shadow_max_distance = 25.0
 	world.add_child(sun)
 	starts = GELAENDE.build(world)
+	if pro():
+		starts.merge(PRO_SEITEN.gelaende(world, GELAENDE))
 	if fahrzeug():
 		var hs: Dictionary = _store.get("fz_hang", {})
 		hang_grad = clampf(float(hs.get("grad", FZ_GELAENDE.HANG_WERK)), 5.0, 45.0)
@@ -343,7 +359,7 @@ static func modell_liste() -> Array:
 
 
 static func ist_klassisch(v: String) -> bool:
-	return v in ["k4", "k6"]
+	return v in ["k4", "k6", "kp"]
 
 
 static func speicher_lesen() -> Dictionary:
@@ -362,6 +378,8 @@ static func roboter_bauen(v: String, store: Dictionary, ziel: Node3D, labor, mit
 	-> {model, bew, anz, ki, ki_lernen, pose}"""
 	if ist_fahrzeug(v):
 		return fahrzeug_bauen(v, store, ziel)
+	if v == "kp":
+		return PRO_SEITEN.bauen(store, ziel)
 	var kl := ist_klassisch(v)
 	var vs: Dictionary = store.get(v, {}) if store.get(v, {}) is Dictionary else {}
 	var model = KL_MODELL.new() if kl else MODELL.new()
@@ -460,7 +478,7 @@ func _save_store() -> void:
 	if fahrzeug():
 		b = bew.werte()
 		_store["fz_hang"] = {"grad": hang_grad, "boden": hang_boden}
-	for k in ([] if fahrzeug() else BEW_KEYS):
+	for k in ([] if fahrzeug() else BEW_KEYS + (["knie_auto"] if pro() else [])):
 		b[k] = bew.get(k)
 	var old: Dictionary = _store.get(variante, {})
 	_store[variante] = {"p": model.p.duplicate(), "pose": last_pose, "bew": b, "ansicht": {"pip": pip, "info": info_on}, "rund": rund_summary() if not rund_rows.is_empty() else old.get("rund", []),
@@ -546,7 +564,11 @@ func _physics_process(dt: float) -> void:
 		bew.step(dt)
 		model.step(dt)
 		return
+	if pro_seiten != null:
+		pro_seiten.steuern(dt)
 	if steu != null and steu.koerper:
+		if pro():
+			bew.nur_fuesse(dt)
 		steu.koerper_step(dt)                            # «Körper verschieben»: the feet stand, the body moves
 	else:
 		if wasd != Vector3.ZERO and bew.mode not in ["gang", "ring"]:
@@ -855,6 +877,8 @@ func start_ablauf(name: String) -> void:
 
 
 func reset() -> void:
+	if pro():
+		bew.aufgestellt()
 	bew.stop()
 	manual = Vector3.ZERO
 	model.place(true)
@@ -878,6 +902,8 @@ func apply_pose(name: String, snap := false) -> void:
 	mark_dirty()
 	bew.mode = ""
 	bew.goal = null
+	if pro() and snap:
+		bew.aufgestellt()
 	bew.apply(bew.pose(name))
 	if snap:
 		model.place(true)
@@ -929,7 +955,7 @@ func set_shape(key: String, v: float) -> void:
 	if key in ["reibung"]:
 		for b in model.bodies:
 			((b["rb"] as RigidBody3D).physics_material_override as PhysicsMaterial).friction = float(model.p["reibung"])
-	elif key in ["moment_koerper", "moment_bein", "tempo_servo"]:
+	elif key in ["moment_koerper", "moment_bein", "tempo_servo"] or (pro() and key.begins_with("moment_")):
 		pass                                         # read every physics step
 	else:
 		_rebuild_t = 0.4                             # build again when the slider rests
@@ -1143,7 +1169,10 @@ func _build_ui() -> void:
 	_page_anzeigen(gruppe("anzeigen"))
 	_page_rund(gruppe("rund"))
 	_page_steuerung()
-	ki.baue_seite(gruppe("ki"), self)                  # Gang-KI (sim-gang-ki-a / -b): group «Gang-KI» in Fahren
+	if pro():
+		pro_seiten.seite_arm(gruppe("arm", "Kamera-Arm", "haltung"))
+	else:
+		ki.baue_seite(gruppe("ki"), self)                  # Gang-KI (sim-gang-ki-a / -b): group «Gang-KI» in Fahren
 	UI.set_open(gruppe("ki"), false)                    # closed at the start: like the former tab «KI», the picture of what the robot
 	                                                   # sees (sehen() + raster) is made only while someone looks at it
 	_paint_ring()
@@ -1152,6 +1181,8 @@ func _build_ui() -> void:
 	_panel_w = maxf(PANEL_W, panel.get_combined_minimum_size().x)
 	var keys := UI.small(T.t("W / S vor / zurück · A / D seitwärts · Q / E drehen · Leertaste Stopp · G Gehen · 1 – 4 Ansicht · R neu aufstellen · P anhalten · F festhalten · K Kamerabild · I Info · H Bedienfeld · Esc schliessen"))
 	pv.add_child(keys)
+	if pro():
+		pv.add_child(UI.small(T.t("Pfeiltasten Blick der Kamera · C Kamera-Arm · L Licht · U umdrehen · J / B Knie vorne / hinten · V Körper verschieben")))
 
 
 func _overlay(area: Control) -> void:
@@ -1401,6 +1432,17 @@ static func modell_bild(id: String) -> ImageTexture:
 			img.fill_rect(Rect2i(x - 3, 1, 7, 5), wl)
 			img.fill_rect(Rect2i(x - 3, h - 6, 7, 5), wl)
 		return ImageTexture.create_from_image(img)
+	if id == "kp":                                    # Vierbeiner Pro, from the side: body, knees, camera arm
+		img.fill_rect(Rect2i(9, 5, 22, 5), seg)
+		for q in [[11, -1], [28, 1]]:
+			for k in 5:
+				img.fill_rect(Rect2i(q[0] + q[1] * k / 2, 10 + k, 2, 1), leg)
+				img.fill_rect(Rect2i(q[0] + q[1] * (4 - k) / 2, 15 + k, 2, 1), leg)
+			img.fill_rect(Rect2i(q[0] - 2, 20, 6, 1), leg)
+		for k in 5:
+			img.fill_rect(Rect2i(31 + k, 6 - k, 1, 2), leg)
+		img.fill_rect(Rect2i(35, 1, 6, 3), seg.darkened(0.25))
+		return ImageTexture.create_from_image(img)
 	if id.is_valid_int():
 		var n := int(id)
 		var sw := mini(9, int(floor(40.0 / n)) - 1)
@@ -1634,6 +1676,9 @@ func _paint_ring() -> void:
 			if b.has_meta("sym") and b.get_meta("sym") != gang_sym(g[0]):
 				b.set_meta("sym", gang_sym(g[0]))
 				_sym_btn(b)
+	if pro() and _gruppen.has("ki"):                 # (no Gang-KI: its gaits are its own)
+		((_gruppen["ki"] as Control).get_meta("card") as Control).set_meta("nie", true)
+		((_gruppen["ki"] as Control).get_meta("card") as Control).visible = false
 	for gid in ["ring", "rund"]:                     # Vierbeiner / Sechsbeiner: no ring at all - these groups are not shown
 		if _gruppen.has(gid):
 			var card: Control = (_gruppen[gid] as Control).get_meta("card")
@@ -1858,7 +1903,8 @@ func _button(parent: Control, title: String, cb: Callable, primary := false, sym
 
 
 func _page_form(pg: VBoxContainer) -> void:
-	pg.add_child(UI.small(T.t("Beine, Servos und Massen wie beim Segment-Roboter (Einheiten «E»). Nach einer Änderung baut das Labor den Roboter neu auf.") if klassisch()
+	pg.add_child(UI.small(T.t("Masse in Metern und Kilogramm. Nach einer Änderung baut das Labor den Roboter neu auf.") if pro()
+			else T.t("Beine, Servos und Massen wie beim Segment-Roboter (Einheiten «E»). Nach einer Änderung baut das Labor den Roboter neu auf.") if klassisch()
 			else T.t("Startwerte aus modell.json (Einheiten der Vorlage, «E»). Nach einer Änderung baut das Labor den Roboter neu auf.")))
 	for f in _form():
 		var g: Array = _grenzen()[f[0]]
@@ -1896,6 +1942,8 @@ func _refresh_form_info() -> void:
 	var mass: float = float(model.p["masse_koerper" if klassisch() else "masse_segment"]) * (1 if klassisch() else N) + float(model.p["masse_bein"]) * 2 * N
 	if klassisch():
 		length = model.u("koerper_laenge")
+	if pro():
+		mass = model.masse_soll()
 	l.text = T.t("Länge %.2f m · Breite %.2f m · Bein %.2f m · Masse %.2f kg · %d Antriebe") % [length, model.u("halbe_breite") * 2,
 			legs, mass, model.actuator_count()]
 
@@ -1920,6 +1968,8 @@ func _fill_servo_sliders() -> void:
 	var top := VBoxContainer.new()
 	top.set_meta("servo_ui", true)
 	pg.add_child(top)
+	if pro():
+		pro_seiten.seite_arm_gelenke(top)
 	_servo_slider(top, "pan", T.t("Kamera schwenken"))
 	var lt := _toggle(top, T.t("Riegel darf schliessen (Ring)"), model.latch_wanted if not bew.latch_wait else bew.latch_back, func(on: bool):
 		if bew.latch_wait:
@@ -1942,6 +1992,8 @@ func _fill_servo_sliders() -> void:
 			_servo_slider(b, "hy%d%s" % [i, sd], "%s · %s" % [side, T.t("Hüfte vor / zurück")])
 			_servo_slider(b, "hp%d%s" % [i, sd], "%s · %s" % [side, T.t("Hüfte hoch / runter")])
 			_servo_slider(b, "kn%d%s" % [i, sd], "%s · %s" % [side, T.t("Knie")])
+			if pro():
+				pro_seiten.seite_gelenke(b, i, sd, side)
 
 
 func _servo_slider(parent: Control, id: String, title: String) -> void:
@@ -1950,6 +2002,8 @@ func _servo_slider(parent: Control, id: String, title: String) -> void:
 		return
 	var sv: Dictionary = model.servos[si]
 	var d := _slider(parent, title, float(sv["min"]), float(sv["max"]), 1.0, float(sv["target"]), "°", func(x: float):
+		if pro():
+			bew.von_hand(id)
 		model.set_target(id, x)
 		bew.mode = ""
 		last_pose = "")
@@ -1989,6 +2043,10 @@ func _page_posen(pg: VBoxContainer) -> void:
 	ob.tooltip_text = T.t("Der Ring rollt den Riegel nach oben, öffnet ihn und streckt sich weich in die Haltung «Gerade». Bei geschlossenem Ring nehmen alle Haltungen ausser «Ring» diesen Weg.")
 	_w["oeffnen_btn_posen"] = ob
 	_ring_need(ob)
+	if pro():                                        # (height and width of the feet: in «Tempo und Schritt»)
+		ob.visible = false
+		_button(pg, T.t("Neu aufstellen (R)"), reset, false, "neu_aufstellen")
+		return
 	_slider(pg, T.t("Körperhöhe über dem Boden"), 0.3, 1.8, 0.05, bew.hoehe, "E", func(x: float):
 		bew.hoehe = x
 		if last_pose in ["gerade", "kurve_links", "kurve_rechts", "bogen", "stehen", "sitzen"]:
@@ -2027,6 +2085,8 @@ func _page_bewegen(pg: VBoxContainer) -> void:
 		var b := _button(gg, gang_name(gn), func(): start_gang(gn), false, gang_sym(gn))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_w["gang_" + gn] = b
+	if pro():
+		pro_seiten.seite_gang(pg)
 	_toggle(pg, T.t("Körper passt sich dem Untergrund an"), bew.anpassen, func(on: bool): bew.anpassen = on)
 	var gi := UI.small("", UI.TXT)
 	pg.add_child(gi)
@@ -2052,6 +2112,9 @@ func _page_bewegen(pg: VBoxContainer) -> void:
 	_ring_hint(gring)
 	_w["turn_sl"] = _slider(gr, T.t("Kurve (− rechts, + links)"), -1.0, 1.0, 0.05, 0.0, "", func(x: float): manual.z = x)
 	var gt := gruppe("tempo")
+	if pro():
+		pro_seiten.seite_tempo(gt)
+		return
 	_slider(gt, T.t("Tempo"), 0.01, 0.25, 0.01, bew.tempo, "m/s", func(x: float):
 		bew.tempo = x
 		mark_dirty())
@@ -2117,7 +2180,7 @@ func _paint_gang() -> void:
 	for a in _ablaeufe():
 		var b: Button = _w.get("ab_" + a[0])
 		if b != null:
-			_paint_btn(b, bew.mode == "ablauf" and bew.seq_name == a[0])
+			_paint_btn(b, bew.mode in ["ablauf", "prog", "umdrehen"] and bew.seq_name == a[0])
 	var r: Button = _w.get("ring_btn")
 	if r != null:
 		_paint_btn(r, bew.mode == "ring")
@@ -2412,6 +2475,11 @@ func _rund_text() -> String:
 	return t
 
 
+func _strecken() -> Array:
+	"""the test lanes [[id, name], …]; the Vierbeiner Pro has three more to climb"""
+	return GELAENDE.NAMEN + (PRO_SEITEN.STRECKEN if pro() else [])
+
+
 func _page_gelaende(pg: VBoxContainer) -> void:
 	pg.add_child(UI.small(T.t("Gelände-Test: der Roboter startet vor der Prüfstrecke und geht mit der automatischen Gangart (oder rollt im Ring) hinüber. Geschafft = das hinterste Segment ist darüber. «Automatisch» hebt die Füsse und den Körper, wenn er nicht vorwärts kommt.")))
 	var ring := CheckButton.new()
@@ -2427,7 +2495,8 @@ func _page_gelaende(pg: VBoxContainer) -> void:
 	mit_ki.focus_mode = Control.FOCUS_NONE
 	pg.add_child(mit_ki)
 	_w["terrain_ki"] = mit_ki
-	for t in GELAENDE.NAMEN:
+	mit_ki.visible = not pro()
+	for t in _strecken():
 		var tn: String = t[0]
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 8)
@@ -2438,7 +2507,7 @@ func _page_gelaende(pg: VBoxContainer) -> void:
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		h.add_child(l)
 		_w["terrain_" + tn] = l
-	_button(pg, T.t("Alle nacheinander"), func(): terrain_start(GELAENDE.NAMEN.map(func(x): return x[0]), ring.button_pressed), true, "alle")
+	_button(pg, T.t("Alle nacheinander"), func(): terrain_start(_strecken().map(func(x): return x[0]), ring.button_pressed), true, "alle")
 	_button(pg, T.t("Abbrechen"), func():
 		terrain = {}
 		stop_all(), false, "abbrechen")
@@ -2452,8 +2521,9 @@ func terrain_start(names: Array, ring := false, mit_ki := false) -> void:
 	stop_all()
 	ki.neu_start()
 	bew.angepasst = false
-	bew.hoehe = 0.9
-	bew.schritt_hoehe = 0.35
+	if not pro():
+		bew.hoehe = 0.9
+		bew.schritt_hoehe = 0.35
 	model.root_xf = starts.get(tn, starts.get("start", Transform3D()))
 	ring = ring and not klassisch()
 	apply_pose("stehen" if klassisch() else ("ring" if ring else "gerade"), true)
@@ -2487,13 +2557,13 @@ func _terrain_step(dt: float) -> void:
 		terrain["last_t"] = terrain["t"]
 	var t: float = terrain["t"]
 	var res := []
-	if x >= float(GELAENDE.ENDE[tn]):
+	if x >= float(GELAENDE.ENDE.get(tn, PRO_SEITEN.ende(tn))):
 		res = [true, T.t("geschafft in %d s") % int(round(t)) + (" · " + T.t("Füsse höher") if bew.angepasst else "")]
 	elif terrain.get("ring", false) and (model.latch["state"] != "locked" or absf(bew.ring_lean) > 60.0):
 		res = [false, T.t("umgefallen nach %d s") % int(round(t))]
 	elif not terrain.get("ring", false) and _tipped():
 		res = [false, T.t("gekippt nach %d s") % int(round(t))]
-	elif t - float(terrain["last_t"]) > TERRAIN_STILL:
+	elif t - float(terrain["last_t"]) > TERRAIN_STILL * (2.0 if pro() else 1.0):      # (he takes his time for a climb)
 		res = [false, T.t("steckt fest (%d s ohne Fortschritt)") % int(TERRAIN_STILL)]
 	elif t > TERRAIN_MAX:
 		res = [false, T.t("zu langsam (über %d s)") % int(TERRAIN_MAX)]
@@ -2519,6 +2589,8 @@ func _tipped() -> bool:
 
 func servo_name(id: String) -> String:
 	"""sy3 -> «Gelenk 4 links/rechts», hp2l -> «Bein 3 links Hüfte hoch/runter»"""
+	if pro() and not id.left(2) in ["hy", "hp", "kn"]:
+		return PRO_SEITEN.servo_name(id)
 	var k := id.substr(0, 2)
 	if k in ["sy", "sp"]:
 		return T.t("Gelenk %d") % (int(id.substr(2)) + 1) + " " + (T.t("links / rechts") if k == "sy" else T.t("hoch / runter"))
@@ -2590,6 +2662,9 @@ func _refresh() -> void:
 			("" if klassisch() else str(lstate.get(model.latch["state"], "")) + " · ") + (T.t("%d Teile berühren sich (rot)") % red if red > 0 else T.t("keine Kollision")),
 			T.t("Servos: %d · überlastet: %d · Strom ca. %.1f A") % [model.actuator_count(), over.size(), model.total_current],
 			(T.t("KIPPGEFAHR") + " · " if anz.tipping else "") + T.t("Kipp-Reserve %.1f cm") % (anz.margin * 100.0) + " · " + _move_text()]
+	if pro_seiten != null:
+		lines[2] += " · " + pro_seiten.dauer_text()
+		pro_seiten.auffrischen()
 	(_w["status"] as Label).text = "\n".join(lines)
 	for k in ["oeffnen_btn", "oeffnen_btn_posen"]:                 # «Ring öffnen» blue while it opens, then off again
 		var o: Button = _w.get(k)
@@ -2626,7 +2701,7 @@ func _refresh() -> void:
 				((rs["c"] as Vector3).y - float(rs["gy"])) * 100.0, model.ground_contacts(), int(round(bew.ring_lean)), absf(bew._ring_v) * 100.0]) if not rs.is_empty() else T.t("Ring nicht verriegelt")
 		(_w["rund_res"] as Label).text = _rund_text()
 	if _sichtbar("terrain_ring"):
-		for t in GELAENDE.NAMEN:
+		for t in _strecken():
 			var l: Label = _w.get("terrain_" + t[0])
 			var r: Array = terrain_results.get(t[0], [])
 			if l != null and not r.is_empty():
@@ -2750,8 +2825,10 @@ func _move_text() -> String:
 			t += " · " + T.t("Ring nicht verriegelt")
 		if bew.goal != null:
 			t += " · " + (T.t("Ziel erreicht") if bew.goal_reached else T.t("zum Ziel"))
-	elif bew.mode == "ablauf":
+	elif bew.mode in ["ablauf", "prog"]:
 		t = T.t("Ablauf") + ": " + str(names.get(bew.seq_name, bew.seq_name))
+	if pro_seiten != null and pro_seiten.zusatz_text() != "":
+		t = pro_seiten.zusatz_text() + (" · " + t if bew.umklappen <= 0.0 else "")
 	return t + " · " + T.t("%.1f cm/s") % (speed * 100.0)
 
 
@@ -2840,6 +2917,8 @@ func info() -> Dictionary:
 				"rund": rund_summary(), "rund_best": rund_best, "ki": ki.info(), "rund_laeuft": not rund_jobs.is_empty() or not rund_job.is_empty()})
 		if steu != null:
 			d["steuerung"] = steu.info()
+		if pro():
+			d["pro"] = {"lage": bew.lage, "umgefallen": bew.umgefallen, "knie": bew.knie, "arm": bew.arm.art, "hebel": bew.arm.hebel, "licht": model.licht_an, "dauerlast": model.dauerlast_mittel}
 		if klassisch():
 			d["klassisch"] = true
 			d["beine"] = model.n() * 2
@@ -2930,6 +3009,16 @@ func control(d: Dictionary) -> Dictionary:
 			terrain_start(names if names is Array else [str(names)], bool(d.get("ring", false)), bool(d.get("ki", false)))
 		"ki":
 			ki.steuern(d)
+		"arm":                                         # Vierbeiner Pro: {"name": normal | hoch | tief | mulde, "x", "y" (° Blick)}, "licht": {"on"}
+			if pro():
+				if d.has("name"):
+					pro_seiten.set_arm(str(d["name"]))
+				if d.has("x") or d.has("y"):
+					bew.arm.blick = Vector2(float(d.get("x", 0.0)), float(d.get("y", 0.0)))
+					bew.arm.fest = true
+		"licht":
+			if pro():
+				pro_seiten.set_licht(bool(d.get("on", true)))
 		"symbole":
 			set_symbol_modus(str(d.get("value", SYMBOLE.STANDARD)))
 	return info()

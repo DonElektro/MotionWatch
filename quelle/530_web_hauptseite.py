@@ -2041,13 +2041,19 @@ function tabOpen(v) {
   g.open = true;
   setTimeout(() => d.scrollIntoView({behavior: "smooth", block: "start"}), 50);
 }
+// links ?open= / ?setting=: 0 = go on, 1 = the rows are not built yet, 2 = the user opened something himself
+function linkWarten() { const t0 = Date.now(); let selbst = false;
+  addEventListener("click", e => { if (e.isTrusted && e.target.closest && e.target.closest("body>main") && e.target.closest("summary, a[href], .mi")) selbst = true; }, true);
+  return () => selbst ? 2 : (document.readyState === "loading" || !!(window.MWBAU && MWBAU.wartet("ms"))) && Date.now() - t0 < 20000 ? 1 : 0; }
 // ?open=<topic>: like ?setting= - a topic that only «Experte» shows switches there first (before: nothing happened in «Einfach»)
 (function () { const v = new URLSearchParams(location.search).get("open"); if (!v) return; let n = 0;
+  // 5.29.0 (linkWarten): wait up to 20 s for the rows (639zzzg; a busy Pi needs longer than the 4.5 s of before) - opened earlier, the card would vanish with the
+  // old list. Who opens something himself meanwhile keeps it: a real tap (isTrusted) on a row, a fold or a link of the page
   const has = () => { try { return document.querySelector('#settings [data-view="' + CSS.escape(v) + '"], #settings [data-secview="' + CSS.escape(v) + '"], #ms-page [data-view="' + CSS.escape(v) + '"]'); } catch (e) { return null; } };
-  const go = () => { if (n < 12 && window.MWBAU && MWBAU.wartet("ms")) { ++n; setTimeout(go, 250); return; }   // 5.25.0: the rows (639zzzg) are not built yet - opened now, the card would vanish with the old list
+  const lw = linkWarten(), go = () => { const w = lw(); if (w === 2) return; if (w) { setTimeout(go, 250); return; }
     if (has()) { tabOpen(v); return; } ++n;
     const sec = /^sec:/.test(v) ? v.slice(4) : (/^th:/.test(v) ? "Thermal camera" : "");      // only a topic «Experte» really shows to this user
-    if (n === 4 && sec && window.MWB && document.querySelector("#settings [data-key]"))
+    if (n % 4 === 0 && sec && window.MWB && document.querySelector("#settings [data-key]"))
       fetch("/api/schema?simple=0&lang=en", {cache: "no-store"}).then(r => r.json()).then(j => { if ((j || []).some(x => x && x.id === sec) && !has()) MWB.setSimple(false); }).catch(() => {});
     if (n < 20) setTimeout(go, 400); };
   setTimeout(go, 1500); })();
@@ -4083,7 +4089,7 @@ function protectPaint(P) {
 }
 async function protectLevel(k, answers) {
   const r = await post("/api/protect", {action: "level", level: k, answers: answers || null, lang: LANG});
-  if (r.ok) toast("✓ " + (k === "full" ? t("Full protection") : t("Watchful")) + (r.arm === "arming" ? " – " + t("leave the area now") : "") + (r.forecast && k !== "off" ? " · 🔋 " + r.forecast : "")); else toast("⚠ " + (r.error || t("error")));
+  if (r.ok) toast("✓ " + (k === "off" ? t("Protection off") : k === "full" ? t("Full protection") : t("Watchful")) + (r.arm === "arming" ? " – " + t("leave the area now") : "") + (r.forecast && k !== "off" ? " · 🔋 " + r.forecast : "")); else toast("⚠ " + (r.error || t("error")));
   PRT.key = ""; if (r.level) protectPaint(r);
 }
 function protectOff() {
@@ -4164,8 +4170,9 @@ function keyOpen(k, again) {
   return true;
 }
 (function () { const k = new URLSearchParams(location.search).get("setting"); if (!k) return; let n = 0;
-  const go = () => { if (keyOpen(k)) return; ++n;
-    if (n === 8 && window.MWB && document.querySelector("#settings [data-key]")) MWB.setSimple(false);   // only shown in «Experte»: switch, then mark it
+  // 5.29.0: before the rows stand, a setting still lies in its old tab - a slow device was sent to and fro between two pages
+  const lw = linkWarten(), go = () => { const w = lw(); if (w === 2) return; if (w) { setTimeout(go, 250); return; } if (keyOpen(k)) return; ++n;
+    if (n % 8 === 0 && window.MWB && document.querySelector("#settings [data-key]")) MWB.setSimple(false);   // only shown in «Experte»: switch, then mark it
     if (n < 24) setTimeout(go, 400); }; setTimeout(go, 900); })();
 async function demoGo() {                             // 2.96.7: makeover 20
   const r = await post("/api/demo", {lang: LANG}); if (r.ok) location.href = "/kino"; else toast("⚠ " + (r.error || t("error")));

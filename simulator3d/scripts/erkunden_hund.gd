@@ -539,6 +539,13 @@ func _spielzeug_tick(dt: float) -> void:
 	if not is_instance_valid(n):
 		spielzeug = {}
 		return
+	if dt > 0.05 and str(spielzeug["zustand"]) == "fliegt":
+		# 24.12.2026: Schritte von höchstens 0,05 s. Unter etwa 5 Bildern/s gab die Schwerkraft eines Bildes dem Ball am Boden immer
+		# wieder genug Schwung: er kam nie zur Ruhe und der Hund stand wartend daneben
+		var k := ceili(minf(dt, 1.0) / 0.05 - 0.001)
+		for i in range(k):
+			_spielzeug_tick(minf(dt, 1.0) / k)
+		return
 	spielzeug["t"] = float(spielzeug["t"]) + dt
 	match str(spielzeug["zustand"]):
 		"fliegt":                                             # Flug mit Aufprallen (Ball springt, Stock / Seil kaum)

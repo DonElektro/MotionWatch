@@ -1,7 +1,7 @@
 extends SceneTree
 ## Test Fenster «Neu in dieser Version» im Simulator (news.gd, Sim 3.130.0; Besitzer 23.12.2026 15:24, Codewort; MoveEye: neu_fenster_test.py).
 ##   cd simulator3d && HOME=<test-home> <godot> --headless --path . -s "$PWD/../werkzeuge/neu_sim_test.gd" -- --no-update --no-tour
-## 1. «neu_punkte» → «sim»: jede X.Y.0 ab 3.126.0 hat grosse Neuerungen mit Link (5 Sprachen, Ziel im Simulator) oder ausdrücklich
+## 1. «neu_punkte» → «sim» (ui_gemeinsam.json und inhalte/neu_punkte.json): jede X.Y.0 ab 3.126.0 hat grosse Neuerungen mit Link (5 Sprachen, Ziel im Simulator) oder ausdrücklich
 ##    «keine» mit Grund; Gegenproben: ohne Link, ohne Eintrag, unbekanntes Ziel = rot
 ## 2. Aufbau, 44 Punkte, passt ins Bild (PC, Handy hoch und quer); «Später», Esc und daneben tippen merken nichts
 ## 3. JEDER Link: wirklich antippen → das Ziel ist offen, ✓ da; Ziel zu → das Fenster kommt auf der Startansicht wieder
@@ -11,7 +11,7 @@ extends SceneTree
 
 const AB_VERSION := "3.126.0"
 const ALT := "3.125.0"                 # zuletzt gesehen: alles ab 3.126.0 ist neu
-const NEU := "3.130.0"
+const NEU := "3.133.0"
 const SPRACHEN := ["de", "en", "fr", "it", "rm"]
 const V = preload("res://scripts/versionen.gd")
 const Data = preload("res://scripts/neu_data.gd")
@@ -198,7 +198,7 @@ func _aufbau(was: String, s: Vector2i) -> void:
 	var fr: Rect2 = main.waechter.free_rect().grow(1.0)
 	ok("%s: passt ins Bild %s in %s, nicht verkleinert" % [was, n.get_global_rect(), fr], fr.encloses(n.get_global_rect()) and n.scale == Vector2.ONE)
 	var alte: int = n._reihe.filter(func(b): return b.has_meta("v")).size()
-	ok("%s: vier ältere Versionen zugeklappt (%d)" % [was, alte], alte == 4 and n._auf.is_empty())
+	ok("%s: fünf ältere Versionen zugeklappt (%d)" % [was, alte], alte == 5 and n._auf.is_empty())
 	_zeilen_passen(was + ", zugeklappt")
 	await aufklappen()
 	await foto(was.replace(" ", "_") + "_offen")
@@ -229,9 +229,17 @@ func _zeilen_passen(was: String) -> void:
 # ---- 3. die Links ----------------------------------------------------------------------------------------------------------
 func ziel_offen(id: String, z: Dictionary) -> bool:
 	match id:
+		"3.132.0:vierbeiner_pro", "3.133.0:vierbeiner_klettern":
+			return main.roboter.is_open() and main.roboter.pro()
+		"3.132.0:planer":
+			return main.planner.is_visible_in_tree()
+		"3.132.0:daemmerung":
+			return main.pruef.is_visible_in_tree()
+		"3.131.0:assistent":
+			return main.gamewiz.shown and main.gamewiz.is_visible_in_tree()
 		"3.128.0:figur":
 			return main.explore.person != null and main.explore.person.gestalten != null and main.explore.person.gestalten.offen
-		"3.127.0:kapitel7":
+		"3.127.0:kapitel7", "3.132.0:stimmen":
 			return main.kit != null and (main.kit._start_karte_offen or main.kit.waehler_offen())
 		"3.126.0:quad":
 			return main.roboter.is_open() and main.roboter.fahrzeug()
@@ -246,10 +254,18 @@ func ziel_offen(id: String, z: Dictionary) -> bool:
 
 func ziel_zu(id: String) -> void:
 	match id:
+		"3.132.0:vierbeiner_pro", "3.133.0:vierbeiner_klettern":
+			main.roboter.close()
+		"3.132.0:planer":
+			main.planner.open(false)
+		"3.132.0:daemmerung":
+			main.pruef.open(false)
+		"3.131.0:assistent":
+			main.gamewiz.close_wiz()
 		"3.128.0:figur":
 			main.explore.person.gestalten.zeigen(false)
 			main.explore.set_on(false)
-		"3.127.0:kapitel7":
+		"3.127.0:kapitel7", "3.132.0:stimmen":
 			if main.kit._start_karte_offen:
 				var x: Button = null
 				for b in main.kit._sk_layer.find_children("*", "Button", true, false):
@@ -343,9 +359,9 @@ func _merken() -> void:
 	ok("Enter auf OK: erledigt", not n.visible and str(main.news_seen) == NEU)
 	neustart(NEU)
 	ok("OK: kommt nicht mehr", await bleibt_weg())
-	neustart(NEU, "3.131.0")
-	ok("neues Update: wieder da" if n.punkte().has("3.131.0") else "Update ohne Eintrag und Text: kein leeres Fenster", (await da(4.0)) == n.punkte().has("3.131.0"))
-	neustart("3.129.0")
+	neustart(NEU, "3.134.0")
+	ok("neues Update: wieder da" if n.punkte().has("3.134.0") else "Update ohne Eintrag und Text: kein leeres Fenster", (await da(4.0)) == n.punkte().has("3.134.0"))
+	neustart("3.132.0")
 	ok("nächste Version nach einem OK: wieder da, nur diese", await da() and n.offen().size() == 1)
 	n.close(false)
 	main.news_links = "off"

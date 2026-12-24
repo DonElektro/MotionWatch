@@ -1,0 +1,7 @@
+Skizze (Hochformat, vom Besitzer 17:02 bestätigt), von oben nach unten:
+- oben links bis Mitte: Kompassband «SO | S 182° | SW» mit Marke in der Mitte, oben rechts ✕
+- Berge am Horizont mit Namen, Höhe und Entfernung darüber («Name», «1840 m · 12 km») und feinem Strich zum Gipfel
+- Ortsnamen im Gelände, farbige Höhenlinien und Wege wie auf der Karte
+- rechts am Rand: senkrechter Höhen-Regler, oben «1000», unten «2 m», daneben der Wert «120 m»
+- unten links: Kästchen «560 m ü. M.» / «120 m über Boden»
+- unten Mitte: Knopf «Handy bewegen: an»

@@ -4,7 +4,8 @@ extends PanelContainer
 ## alle Zeilen ein ✓ haben oder «OK, alles gesehen» getippt ist; «Später» (Esc, daneben tippen, close) schliesst nur. Kleines steht als
 ## kurzer Text ohne Link darunter, ältere ausgelassene Versionen sind zugeklappt. Nie mitten in einem Spiel, einer Geschichte oder einer
 ## Aufnahme (startansicht()). Browser-Demo: kein Fenster.
-## Texte und Ziele: res://ui_gemeinsam.json «neu_punkte» -> «sim» (5 Sprachen, Test werkzeuge/neu_sim_test.gd). Eine Version ohne Eintrag
+## Texte und Ziele: res://ui_gemeinsam.json «neu_punkte» -> «sim» und res://inhalte/neu_punkte.json «sim» (ab 3.131.0: braucht kein
+## MoveEye-Release, gilt bei gleicher Version), 5 Sprachen, Test werkzeuge/neu_sim_test.gd. Eine Version ohne Eintrag
 ## dort (z. B. X.Y.1) zeigt den Text aus neu_data.gd («Lies mich.txt»). Ziele: sim_einstellung (Karte aufklappen und hervorheben),
 ## sim_menue «Gruppe/Teil», sim_aktion (eine Aktion von main_steuerung). Gemerkt: main.news_seen (erledigt bis), main.news_ticks
 ## («Version:id,…»), main.news_popup (Schalter unter Updates) - alle in KEEP.
@@ -27,6 +28,8 @@ var _wartet := false                   # kommt, sobald die Startansicht frei ist
 var _weg_noetig := false               # nach einem Link: erst muss die Startansicht verlassen worden sein
 var _frei_s := 0.0
 var _takt := 0.0
+static var _eig := {}
+static var _eig_da := false
 var _sprache := -1
 var _bilder := 0
 var _ruhig := 0                        # so viele Bilder gleich gross: erst dann sichtbar (die Texte brechen über 2–3 Bilder um)
@@ -37,6 +40,7 @@ const UG = preload("res://scripts/ui_gemeinsam.gd")
 const AB = preload("res://scripts/abgleich.gd")
 const V = preload("res://scripts/versionen.gd")
 const T = preload("res://scripts/i18n.gd")
+const EIGENE := "res://inhalte/neu_punkte.json"   # only in the simulator, not embedded in MoveEye
 const SIM_KEYS := ["sim_einstellung", "sim_menue", "sim_aktion"]
 const MAX := 6                         # so viele Versionen X.Y höchstens
 const BREIT := 520.0
@@ -52,7 +56,19 @@ func version() -> String:
 static func punkte() -> Dictionary:
 	var np = UG.data().get("neu_punkte", {})
 	var z = np.get("sim", {}) if typeof(np) == TYPE_DICTIONARY else {}
-	return z if typeof(z) == TYPE_DICTIONARY else {}
+	var out: Dictionary = z.duplicate() if typeof(z) == TYPE_DICTIONARY else {}
+	out.merge(_eigene(), true)
+	return out
+
+
+static func _eigene() -> Dictionary:
+	"""the entries of the simulator's own file (read once)"""
+	if not _eig_da:
+		_eig_da = true
+		var d = JSON.parse_string(FileAccess.get_file_as_string(EIGENE)) if FileAccess.file_exists(EIGENE) else null
+		if typeof(d) == TYPE_DICTIONARY and typeof(d.get("sim")) == TYPE_DICTIONARY:
+			_eig = d["sim"]
+	return _eig
 
 
 static func _tx(d) -> String:

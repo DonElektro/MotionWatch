@@ -5,7 +5,8 @@
 #@ Überschreibt: kh_line (639zzx), kq_page (639zzzzo), kt_row (639zzx), simvals_take (639zb)
 #@ Startet: –
 #@ Tests: werkzeuge/bergkarte_test.gd, werkzeuge/bergkarte_test.py, werkzeuge/karte_vollbild_test.py, bergkarte_selftest
-#@ Entscheide: Schalter «Schweiz | Bergtal» auf /karte, Paket ohne Schweizer Karte (Besitzer 21.11.2026); Live-Daten nur neu zeichnen, wenn sie sich geändert haben (Besitzer 16.12.2026 11:12, MoveEye 5.0.1)
+#@ Entscheide: Schalter «Schweiz | Bergtal» auf /karte, Paket ohne Schweizer Karte (Besitzer 21.11.2026); Live-Daten nur neu zeichnen, wenn sie sich geändert haben (Besitzer 16.12.2026 11:12, MoveEye 5.0.1);
+#@    Vorschläge auch, wenn die Karte später bereit ist als die Liste (Besitzer 24.12.2026, MoveEye 5.29.0)
 # ----------------------------------------------------------------------------
 # Entscheide des Besitzers (21.11.2026, freigegeben):
 #   * Wo: /karte bekommt oben den Schalter «🗺 Schweiz | ⛰ Bergtal» (pro Browser gemerkt, mw-kq-welt; ?welt=berg|ch). Ohne
@@ -948,7 +949,8 @@ BK_JS = r"""
     if (v.min != null) add("Hiking time", "≈ " + dur(v.min)); return box;
   }
   function showLine(pts) {
-    if (!map) return; const s = map.getSource("bk-vor"), data = {type: "FeatureCollection", features: pts && pts.length > 1 ? [{type: "Feature", properties: {}, geometry: {type: "LineString", coordinates: pts.map(p => [p[1], p[0]])}}] : []};
+    if (!map) return; if (!BK.ready) { BK.vor = pts; return; }           // before «load» nothing can be added to the map: the load handler draws the last wish (null = none)
+    const s = map.getSource("bk-vor"), data = {type: "FeatureCollection", features: pts && pts.length > 1 ? [{type: "Feature", properties: {}, geometry: {type: "LineString", coordinates: pts.map(p => [p[1], p[0]])}}] : []};
     if (s) s.setData(data); else { map.addSource("bk-vor", {type: "geojson", data: data});
       map.addLayer({id: "bk-vor-c", type: "line", source: "bk-vor", layout: {"line-join": "round", "line-cap": "round"}, paint: {"line-color": "#ffffff", "line-width": 7, "line-opacity": 0.85}}, map.getLayer("bk-orte") ? "bk-orte" : undefined);
       map.addLayer({id: "bk-vor-l", type: "line", source: "bk-vor", layout: {"line-join": "round", "line-cap": "round"}, paint: {"line-color": "#7048e8", "line-width": 4}}, map.getLayer("bk-orte") ? "bk-orte" : undefined); }
@@ -1014,7 +1016,7 @@ BK_JS = r"""
     let tm = 0; q.addEventListener("input", () => { clearTimeout(tm); tm = setTimeout(() => search(q.value, pick), 150); });
     q.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); search(q.value, pick); } });
     $("#kq-go").onclick = () => search(q.value, pick);
-    map.on("load", () => { BK.ready = true; addLive(); applyGeheim(); if (BK.d3) set3d(true, true); });
+    map.on("load", () => { BK.ready = true; addLive(); applyGeheim(); if (BK.d3) set3d(true, true); if (BK.vor) showLine(BK.vor); });
     // light / dark like the page: a new style, the own sources and layers (tours, live, suggestions) stay
     const art = () => (dark() ? "d" : "l") + (window.KQ && KQ.isHoehe && KQ.isHoehe() ? "h" : "");
     let lastArt = art();
@@ -1095,7 +1097,11 @@ for _L in ("fr", "it", "rm"):
 
 
 # ---- self-test (werkzeuge/bergkarte_test.py: install, secrets, tours, the page in the browser) ------------------------------------------
+WEB_UI_LOCAL.update({"mw-kq-welt", "mw-bk-3d"})           # «Schweiz | Bergtal» and 3D: per browser (5.29.0; owner 23.12.2026), as 639zzzzzzh does for the map
+
+
 def bergkarte_selftest():
+    assert {"mw-kq-welt", "mw-bk-3d"} <= WEB_UI_LOCAL and not clean_web_ui({"mw-kq-welt": "ch", "mw-bk-3d": "1"}), "the choice stays in the browser"
     assert all(BK_KT_HOOKED.values()), [a for a, v in BK_KT_HOOKED.items() if not v]
     assert bk_in(0.005, -0.008) and not bk_in(46.8, 8.2) and not bk_in("x", 0) and not bk_in(0.0, 0.013)
     x, z = bk_xz(-0.003, 0.004)

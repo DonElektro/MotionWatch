@@ -165,7 +165,7 @@ func _lauf() -> void:
 	pruef(k.halt.haltung == "geduckt", "geduckt (C)")
 	var g0: int = k.k3.gehalten
 	c({"do": "k3", "was": "boe", "seite": 1.0})
-	await _warte(1.2)
+	await _bis(func(): return k.k3.boe["phase"] == "ruhe", 4.0)
 	pruef(k.k3.gehalten == g0 + 1 and zustand() == "boden", "Böe geduckt überstanden")
 	k._hw["haltung"] = true
 	await _warte(0.2)
@@ -177,8 +177,11 @@ func _lauf() -> void:
 	c({"do": "k3", "was": "boe", "seite": -1.0})
 	k.k3.boe["t"] = 0.6
 	await _warte(0.02)
-	c({"do": "eingabe", "mv": [0, 0], "aktion": true, "s": 0.1})
-	await _warte(1.2)
+	# 23.12.2026: bis zum Entscheid der Böe vergehen von hier 1,35 s (1,0 s Warnung + 0,35 s); gewartet wurden feste 1,2 s, das ging nur
+	# gut, wenn die Bilder zufällig etwas länger dauerten. Jetzt: warten, bis die Böe entschieden hat.
+	var w0: int = k.k3.weggeweht
+	c({"do": "eingabe", "mv": [0, 0], "aktion": true, "s": 0.3})
+	await _bis(func(): return k.k3.gehalten > g0 or k.k3.weggeweht > w0, 4.0)
 	pruef(k.k3.gehalten == g0 + 1 and zustand() == "boden", "Böe mit Festhalten (Aktion) überstanden")
 	# a gust, standing: over the edge - hanging, then pull up
 	c({"do": "k3", "was": "boe", "seite": 1.0})

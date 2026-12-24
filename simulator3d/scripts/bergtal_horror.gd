@@ -501,21 +501,33 @@ func _clear_card() -> void:
 	_msg = null
 
 
+func _bild_b() -> float:
+	"""die Breite des Bilds - die Ebene selbst hat im ersten Bild noch keine Grösse"""
+	if _ui.size.x > 200.0:
+		return _ui.size.x
+	return maxf(300.0, get_viewport().get_visible_rect().size.x) if is_inside_tree() else 1280.0
+
+
 func _new_card(title: String, accent := UI.ORG, width := 600) -> VBoxContainer:
 	_clear_card()
 	_card = PanelContainer.new()
 	_card.add_theme_stylebox_override("panel", UI.box(Color(UI.BG, 0.96), accent, 14, 18, 2))
 	_card.set_anchors_preset(Control.PRESET_CENTER)
-	_card.custom_minimum_size = Vector2(minf(width, _ui.size.x - 24.0) if _ui.size.x > 200.0 else float(width), 0)   # Handy hoch: nie breiter als das Bild
+	_card.custom_minimum_size = Vector2(minf(width, _bild_b() - 24.0), 0)   # Handy hoch: nie breiter als das Bild
 	_ui.add_child(_card)
+	var aussen := VBoxContainer.new()
+	aussen.add_theme_constant_override("separation", 10)
+	_card.add_child(aussen)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 10)
-	_card.add_child(v)
 	var hr := HBoxContainer.new()                  # the title and «× Beenden» at the top right (also for the finger in MoveEye's stream)
 	hr.add_theme_constant_override("separation", 10)
-	v.add_child(hr)
+	aussen.add_child(hr)
+	UI.rollen(aussen, v, _ui)
 	var h := Label.new()
 	h.text = title
+	h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	h.custom_minimum_size.x = maxf(120.0, _card.custom_minimum_size.x - 170.0)   # (ohne: im ersten Bild Buchstabe um Buchstabe umbrochen)
 	h.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_theme_font_size_override("font_size", 22)
 	h.add_theme_color_override("font_color", UI.TXT)
@@ -552,7 +564,7 @@ func _text(parent: Control, t: String, size := 15, col := UI.TXT, italic := fals
 	var l := Label.new()
 	l.text = t
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.custom_minimum_size = Vector2(minf(560.0, _ui.size.x - 64.0) if _ui.size.x > 200.0 else 560.0, 0)
+	l.custom_minimum_size = Vector2(minf(560.0, _bild_b() - 64.0), 0)
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", col)
 	if italic:
@@ -565,7 +577,7 @@ func _text(parent: Control, t: String, size := 15, col := UI.TXT, italic := fals
 
 
 func _row(parent: Control) -> Container:
-	var r: Container = HFlowContainer.new() if _ui.size.x < 600.0 else HBoxContainer.new()   # Handy hoch: Knöpfe brechen um
+	var r: Container = HFlowContainer.new() if _bild_b() < 600.0 else HBoxContainer.new()   # Handy hoch: Knöpfe brechen um
 	for k in ["separation", "h_separation", "v_separation"]:
 		r.add_theme_constant_override(k, 10)
 	parent.add_child(r)
@@ -911,13 +923,34 @@ func stop() -> void:
 		_bright.visible = false
 	if _drone != null:
 		_drone.stop()
+	_drop_resume_card()
 	spiel.ende()                                                # spiel: walking off, everything back as before
 	_close_all(_started_once)
+
+
+var _resume_card: PanelContainer = null   # die Karte, die beim Pausieren offen war (kommt genau so wieder, wie bei Maggie)
+
+
+func _drop_resume_card() -> void:
+	if _resume_card != null and is_instance_valid(_resume_card):
+		_resume_card.queue_free()
+	_resume_card = null
+
+
+func pause_umschalten() -> void:
+	"""Start am Controller (padmap.gd) wie Esc"""
+	_set_pause(not paused)
 
 
 func _set_pause(on: bool) -> void:
 	if not running:
 		return
+	if on and not paused:
+		_drop_resume_card()
+		if _card != null and is_instance_valid(_card):
+			_resume_card = _card
+			_resume_card.visible = false
+			_card = null
 	paused = on
 	_bright.visible = on
 	if _pause_light != null:
@@ -934,11 +967,8 @@ func _set_pause(on: bool) -> void:
 			_ghost.visible = false
 		var v := _new_card(T.t("Pause"), UI.ACC, 520)
 		_text(v, T.t("Alles ist ruhig. Die Zeit steht still. Atme durch – es geht erst weiter, wenn du willst."), 15, UI.TXT)
-		_strength_row(v)
-		if main.get("padmap") != null:
-			v.add_child(main.padmap.y_schalter())               # 23.12.2026: derselbe Schalter wie Mover › Controller
 		var r := _row(v)
-		_button(r, T.t("Weiter"), func(): _set_pause(false), true)
+		_button(r, T.t("Weiterspielen"), func(): _set_pause(false), true)
 		if phase == "night":
 			_button(r, T.t("Zum Morgen springen"), func():
 				_set_pause(false)
@@ -946,15 +976,27 @@ func _set_pause(on: bool) -> void:
 		if not clips.is_empty():
 			_button(r, T.t("Aufnahmen"), func(): _show_clips(func(): _set_pause(true)))
 		spiel.pause_knoepfe(r)                                  # spiel
-		_button(r, T.t("Beenden"), stop)
+		_strength_row(v)
+		main.padmap.pause_schluss(v, _button, steuerung_text, stop)   # Steuerung · Y umkehren · Beenden, überall gleich
 	else:
 		_clear_card()
+		if _resume_card != null and is_instance_valid(_resume_card):
+			_card = _resume_card
+			_card.visible = true
+			_center_card.call_deferred()
 		if phase == "night":
 			main._set_speed(float(_saved.get("speed_run", H_HOURS * 3600.0 / NIGHT_SECS)))
 		if _drone != null and phase == "night":
 			_drone.volume_db = _amb_db()
-		if phase == "morning" or phase == "ending" or phase == "intro" or phase == "raetsel":
+		if _resume_card == null and phase in ["morning", "ending", "intro", "raetsel"]:
 			_reshow_phase()
+		_resume_card = null
+
+
+func steuerung_text() -> String:
+	if main.padmap != null and main.padmap.zuletzt_pad():
+		return T.t("Controller: Start Pause · A wählen · B zurück · zu Fuss (Knopf «Erkunden») wie «Frei erkunden»")
+	return T.t("Esc Pause · Maus oder Finger: Knöpfe und Karten · zu Fuss (Knopf «Erkunden») wie «Frei erkunden»")
 
 
 func _reshow_phase() -> void:

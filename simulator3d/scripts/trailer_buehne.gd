@@ -35,6 +35,25 @@ func _part() -> String:
 	return "trailer"
 
 
+static func kapitel_wort() -> String:
+	"""die Zahl der spielbaren Kapitel als Wort - ergibt sich selbst aus kit_abenteuer.gd KAPITEL_FERTIG"""
+	var n: int = preload("res://scripts/kit_abenteuer.gd").kapitel_liste().size()
+	match n:
+		5:
+			return T.t("Fünf")
+		6:
+			return T.t("Sechs")
+		7:
+			return T.t("Sieben")
+		8:
+			return T.t("Acht")
+		9:
+			return T.t("Neun")
+		10:
+			return T.t("Zehn")
+	return str(n)
+
+
 func binden(m_) -> bool:
 	"""an das Bergtal hängen, das gerade gebaut ist (wie maggie_hund.gd _binden)"""
 	m = m_
@@ -638,7 +657,7 @@ func grossvater() -> Array:
 			"dreh": 10.0, "h_min": -14.0, "fov": 50.0},
 			{"zeit": 13.0, "say": [[0.8, T.t("Brücken, die schwanken.")]],
 			"ton": [[0.0, "loop", "wind", -10.0, 1.0], [2.0, "one", "knacken", -14.0], [5.0, "one", "knacken", -16.0]]}))
-	L.append(_tafel(5.0, T.t("Fünf Kapitel. Ein Tal voller Rätsel."), {"ton": [[0.0, "one", "pauke", -5.0]]}))
+	L.append(_tafel(5.0, T.t("%s Kapitel. Ein Tal voller Rätsel.", [kapitel_wort()]), {"ton": [[0.0, "one", "pauke", -5.0]]}))
 	L.append(_w(8.0, "g_ruedi", {"k": "ziel", "z": Vector3(-82.0, 1.2, 178.0), "dist": 7.0, "h": 1.6, "ang": 200.0, "dreh": 14.0,
 			"naeher": 0.15, "h_min": 0.3, "fov": 48.0},
 			{"zeit": 9.5, "say": [[0.5, T.t("Wer genau hinschaut, findet die Zeichen.")]],
@@ -700,13 +719,13 @@ func grossvater() -> Array:
 		L.append(_w(0.9, str(b[0]), b[1], more2))
 	L.append({"d": 2.8, "art": "schwarz", "ton": [[0.0, "stille", 0.12]]})
 	L.append(_tafel(5.0, T.t("Wer war es?"), {"klein": true, "ton": [[0.6, "one", "rascheln", -12.0], [3.2, "one", "knacken", -10.0]]}))
-	L.append({"d": 9.0, "art": "titel", "text": T.t("Die Karte des Grossvaters"), "sub": T.t("7 Kapitel, je 15–45 Min.") + "  ·  " + T.t("ab %d Jahren", [8]),
+	L.append({"d": 9.0, "art": "titel", "text": T.t("Die Karte des Grossvaters"), "sub": T.t("%d Kapitel, je 15–45 Min.", [preload("res://scripts/kit_abenteuer.gd").kapitel_liste().size()]) + "  ·  " + T.t("ab %d Jahren", [8]),
 			"ton": [[0.0, "one", "boom", -2.0], [0.0, "loop", "pad_dunkel", -12.0, 0.2], [5.5, "loop", "pad_hell", -12.0, 3.0],
 				[5.5, "stop", "pad_dunkel", 3.0]]})
 	L.append(_w(14.0, "g_morgen", {"k": "ziel", "z": Vector3(kp.x + 1.0, 1.3, kp.y - 1.0), "dist": 7.0, "h": 1.9, "ang": 70.0, "dreh": 30.0,
 			"h_min": 0.6, "fov": 55.0},
 			{"zeit": 7.6, "wetter": "clear", "fade_in": 1.5,
-			"say": [[1.0, T.t("Fünf Kapitel. Ein Geheimnis. Deine Karte.")], [7.5, T.t("Lies sie mit der Sonne.")]],
+			"say": [[1.0, T.t("%s Kapitel. Ein Geheimnis. Deine Karte.", [kapitel_wort()])], [7.5, T.t("Lies sie mit der Sonne.")]],
 			"ton": [[0.0, "loop", "wind", -20.0, 2.0]]}))
 	L.append({"d": 10.0, "art": "ende", "text": T.t("Die Karte des Grossvaters"),
 			"say": [[0.8, T.t("Jetzt spielen.")]], "ton": [[0.0, "one", "chime", -14.0], [7.0, "stille", 3.0]]})

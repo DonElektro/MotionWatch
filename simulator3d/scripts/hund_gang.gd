@@ -403,7 +403,15 @@ func _trick_tick(dt: float) -> void:
 func _process(dt: float) -> void:
 	if not ok_ or a == null or not is_instance_valid(a) or halt:
 		return
-	dt = clampf(dt, 0.0, 0.05)
+	# 23.12.2026: Schritte von höchstens 0,05 s, bei wenigen Bildern mehrere je Bild. Vorher wurde der Rest weggeworfen: unter 20 Bildern/s
+	# lief der Hund langsamer als die Person, blieb beim «Folgen» zurück und Tricks dauerten länger
+	dt = clampf(dt, 0.0, 0.4)
+	var n := maxi(1, ceili(dt / 0.05 - 0.001))
+	for i in range(n):
+		_schritt(dt / n)
+
+
+func _schritt(dt: float) -> void:
 	uhr += dt
 	_wasser_tick(dt)
 	_trick_tick(dt)

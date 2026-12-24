@@ -532,6 +532,7 @@ func bellen(w: Vector3, n := 2) -> void:
 	var notes := []
 	for i in range(n):
 		notes.append([i * 0.28, 0.16, 720.0, 520.0, 1.0])
+	kit.hund.bell_ms = Time.get_ticks_msec()
 	kit.hund.sound(kit.hund.VL(w), "bark", notes, 2.0, -8.0)
 
 

@@ -980,6 +980,10 @@ func _ob_weg(o) -> void:
 
 
 # ---- hooks ---------------------------------------------------------------------------------------------------------------------
+# Vierbeiner Pro: Lampe = Licht an der Kamera, Aktion / Klettern = Kamera-Arm, Springen = umdrehen (dieselben Tasten wie sonst)
+const PRO_TASTEN := {"lampe": "licht", "klettern": "arm", "sprung": "umdrehen"}
+
+
 func _halten() -> bool:
 	return modus != ""
 
@@ -987,6 +991,8 @@ func _halten() -> bool:
 func _aktion(id: String) -> bool:
 	if id == "klettern" and modus == "" and am_stein():
 		stein_druecken()
+		return true
+	if modus == "fahren" and robo != null and PRO_TASTEN.has(id) and robo.pro_aktion(PRO_TASTEN[id]):
 		return true
 	if id == "wechsel" and modus != "":                  # (also without Maggie: the key of Figur ⇄ Maggie = back to the figure)
 		zurueck()
@@ -1454,6 +1460,22 @@ func _hud_zeigen() -> void:
 				robo.set_tempo(x))
 		tr.add_child(sl)
 		_w["tempo"] = sl
+		var pr := HBoxContainer.new()                      # Vierbeiner Pro (Besitzer 23.12.2026): Arm, Licht, Umdrehen
+		pr.name = "pro"
+		pr.add_theme_constant_override("separation", 6)
+		vb.add_child(pr)
+		_w["pro"] = pr
+		for e in [["arm", "Kamera-Arm", "klettern"], ["licht", "Licht an der Kamera", "lampe"], ["umdrehen", "Umdrehen", "sprung"]]:
+			var pid: String = e[0]
+			var pb := Button.new()
+			pb.name = "pro_" + pid
+			pb.focus_mode = Control.FOCUS_NONE
+			pb.custom_minimum_size = Vector2(0, 40)
+			pb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			pb.text = T.t(str(e[1]))
+			pb.set_meta("aktion", e[2])
+			pb.pressed.connect(func(): robo.pro_aktion(pid))
+			pr.add_child(pb)
 		_hud = pc
 	_hud.visible = true
 	if robo != null:
@@ -1484,6 +1506,11 @@ func _hud_tick() -> void:
 			_stein_btn.position = Vector2(s.x * 0.5 - _stein_btn.get_combined_minimum_size().x * 0.5, s.y * 0.68)
 	if _hud == null or not is_instance_valid(_hud) or not _hud.visible or robo == null:
 		return
+	(_w["pro"] as Control).visible = robo.ist_pro()
+	if robo.ist_pro():
+		for pb in (_w["pro"] as Control).get_children():
+			var tk := str(_person.tasten.text_von(str(pb.get_meta("aktion")))) if _person != null and _person.tasten != null else ""
+			(pb as Button).tooltip_text = tk
 	var name := ""
 	for e in RL.modell_liste():
 		if str(e[0]) == modell:
@@ -1494,6 +1521,8 @@ func _hud_tick() -> void:
 			gname = T.t(str(g[1]))
 	_hud_lbl.text = "%s · %s · %s · %.2f m/s · × %d" % [name, gname, T.t(str(UNTERGRUND.get(str(robo.untergrund), "Gelände"))), float(robo.speed),
 			int(robo.faktor())]
+	if robo.ist_pro() and robo.bew.hinweis(T) != "":
+		_hud_lbl.text += " · " + robo.bew.hinweis(T)
 	(_w["tempo_text"] as Label).text = T.t("Tempo draussen: {f} ×", {"f": int(robo.tempo_draussen)}) + ("" if not bool(robo.innen) else "  (" + T.t("im Labor 1 ×") + ")")
 	if robo.has_method("ist_fahrzeug") and robo.ist_fahrzeug():      # Quad / Mover: echte Fahrdynamik, kein Schub
 		(_w["tempo_text"] as Label).text = T.t("Fahrzeug: echte Fahrdynamik, immer 1 ×")
