@@ -32,6 +32,7 @@ var felder := {}
 var offen: Array = []
 var kamera: Camera3D = null            # tools: this camera instead of the one of the window
 var immer: Array = []                  # [centre, radius]: always planted there (the cameras of MoveEye)
+var farn_mat: Material = null          # another material for the ferns (tal_optik.gd: matt); null = that of the flowers
 var weit := 42.0
 var je_m2 := 3.4
 var n_gras := 0
@@ -409,7 +410,7 @@ func _feld(key: Vector2i) -> void:
 	for a in range(2):
 		_viele(key, Nah.tuft_mesh(a), xs[a], _mat, cs[a])
 		n_gras += (xs[a] as Array).size()
-	_viele(key, farn(), fa, Streu.flower_mat(m), [])
+	_viele(key, farn(), fa, farn_mat if farn_mat != null else Streu.flower_mat(m), [])
 	for f in range(3):
 		_viele(key, Streu.flowers_mesh(f), bl[f], Streu.flower_mat(m), [])
 		n_blumen += (bl[f] as Array).size()

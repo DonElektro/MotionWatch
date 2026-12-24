@@ -215,9 +215,15 @@ func _wiese_() -> void:
 	wiese._alt_nah = null                                       # (it stays: its stones)
 	wiese.immer = [[bt.spot_xz, 24.0]]                          # MoveEye's cameras: grass there wherever the player is
 	var hoch: bool = str(m.quality) != "medium"
-	wiese.weit = 52.0 if hoch else 38.0
-	wiese.je_m2 = 5.4 if hoch else 4.4
-	for mt in [wiese._mat, Streu.flower_mat(m)]:
+	wiese.weit = 52.0 if hoch else 36.0
+	wiese.je_m2 = 5.4 if hoch else 4.0
+	var fa := ShaderMaterial.new()                              # matt: the flower material mirrors the sky, the ferns were blue-green
+	fa.shader = load("res://shaders/farn.gdshader")
+	fa.set_shader_parameter("noise_tex", m.noise_tex)
+	fa.set_shader_parameter("wind", float(m.wind))
+	_merken(fa, true)
+	wiese.farn_mat = fa
+	for mt in [wiese._mat, Streu.flower_mat(m), fa]:
 		mt.set_shader_parameter("fade_far", wiese.weit)
 
 
