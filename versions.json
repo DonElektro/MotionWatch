@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-24 12:09",
+ "generated": "2026-12-24 13:55",
  "versions": [
+  {
+   "version": "5.32.0",
+   "file": "webcam_bewegung_5_32_0.py",
+   "url": "",
+   "sha256": "3e8f3cb5c6d90b6283ad6efe0a1b983b3327cda799b48e2c668f3268d192d4a5",
+   "date": "2026-12-24 13:55",
+   "notes": "Homepage: Knopf «Testen» – Simulator und MoveEye in einem Fenster, mit den Ansichten Geteilt, Handy im Bild und Klein; testet schon jemand, kann man warten.",
+   "size": 4038534,
+   "sig": "9a51491a8ead32449cb6ed438a078aa7c6cb41112fc0e154b52083dbe69c31ac21688e37f226df4473a791d333a9d99a0c8cc876e63438bb3468da800228800f",
+   "data": {
+    "file": "moveeye_daten_5_32_0.zip",
+    "url": "",
+    "sha256": "1cc52f2c76f02eab72f59c1637cab52c4443b19aa939b4e83962d6ecfc3ed342",
+    "size": 29602367,
+    "sig": "bc073b002de2c04123a26983451badb00a0fe49ab13ae97be9b0857ee0c976d2fa7f4c6252377c497683b9d73dd6d28c4039ca347be2455654cc4ec2ed14be06"
+   }
+  },
   {
    "version": "5.31.0",
    "file": "webcam_bewegung_5_31_0.py",
