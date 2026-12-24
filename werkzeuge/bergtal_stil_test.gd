@@ -95,7 +95,12 @@ func _nah_stand() -> Array:
 func _jahr(j: String) -> void:
 	m.bt_spot = "huette"
 	m.set_bt("bt_season", j)
+	if m.scene != "bergtal":                                    # (the start is another place)
+		m.set_scene("bergtal")
 	await _bis(func(): return stil() != null and bt().season == j, 60.0)
+	if bt() == null:
+		pruef(false, j + ": Bergtal geladen")
+		return
 	await _warte(0.5)
 	_stunde(11.0)
 	_aussen()

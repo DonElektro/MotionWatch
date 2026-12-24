@@ -81,7 +81,6 @@ func _lauf() -> void:
 	m.wind = 3.0
 	if not _hat("--moveeye"):
 		for v in m.vps:                                          # the pictures for MoveEye: not needed here
-			(v as SubViewport).size = Vector2i(64, 64)
 			(v as SubViewport).render_target_update_mode = SubViewport.UPDATE_DISABLED
 	print("BT renderer ", RenderingServer.get_video_adapter_name(), " qualität ", m.quality, " grafik ", m.grafik_mode, " hoch ", m.hoch.active if m.hoch != null else false)
 	if _hat("--maggie"):
@@ -92,7 +91,16 @@ func _lauf() -> void:
 			m.weather = _arg("--wetter", "clear")
 			m.bt_spot = "huette"
 			m.set_bt("bt_season", j)
-			await _frames(10)
+			if m.scene != "bergtal":                             # (the start is another place: set_bt only builds again when it is there)
+				m.set_scene("bergtal")
+			for i in range(1200):
+				await process_frame
+				if bt() != null and bt().tal != null and is_instance_valid(bt().tal) and bt().season == j:
+					break
+			if bt() == null:
+				print("BT Bergtal nicht geladen, Szene ", m.scene)
+				quit(1)
+				return
 			await _warte(3.0)
 			print("BT jahr ", bt().season, " stil ", bt().tal.get_node_or_null("bergtal_stil") != null)
 			if _hat("--moveeye"):
