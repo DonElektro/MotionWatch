@@ -21,6 +21,7 @@ const T = preload("res://scripts/i18n.gd")
 const UI = preload("res://scripts/ui_style.gd")
 const Person = preload("res://scripts/explore_person.gd")
 const Welt = preload("res://scripts/erkunden_welt.gd")
+const GehStick = preload("res://scripts/geh_stick.gd")
 
 const VORAUS := 4.5                    # m: so weit läuft Maggie auf dem Weg voraus
 const TUER_R := 2.2                    # m: so nah an der Hüttentür = angekommen
@@ -1058,6 +1059,8 @@ func _leiste_zeigen() -> void:
 	_leiste_schmal = h._bild_b() < 760.0
 	_leiste = PanelContainer.new()
 	_leiste.name = "wege_leiste"
+	_leiste.modulate.a = 0.0                                 # (bis der Text umgebrochen ist: vorher ist sie so hoch wie das Bild)
+	_leiste_neu = 4
 	_leiste.add_theme_stylebox_override("panel", UI.box(Color(UI.BG, 0.92), UI.ORG, 10, 10, 1))
 	h._ui.add_child(_leiste)
 	var v := VBoxContainer.new()
@@ -1140,51 +1143,23 @@ func _da(c) -> bool:
 	return c is Control and is_instance_valid(c) and (c as Control).is_visible_in_tree()
 
 
-class GehStick extends Control:
-	## Handy: der grüne Stick steckt in einem Fenster, und die Fenster sind dort ausgeblendet (handy.gd handy_hide) - ohne diesen
-	## könnte man mit dem Finger nicht gehen. Er gibt den Finger nur an den grünen Stick weiter (rover_pad.gd rechnet).
-	const GR := 132.0
-	var pad
-
-	func _gui_input(ev: InputEvent) -> void:
-		if ev is InputEventMouseButton or ev is InputEventMouseMotion:
-			var e: InputEventMouse = ev.duplicate()
-			e.position = ev.position - size * 0.5 + pad.center()
-			pad._gui_input(e)
-			accept_event()
-			queue_redraw()
-
-	func _process(_dt: float) -> void:
-		queue_redraw()
-
-	func _draw() -> void:
-		var c := size * 0.5
-		var r: float = pad.R
-		draw_circle(c, r + 6.0, Color(0.05, 0.07, 0.09, 0.55))
-		draw_arc(c, r + 5.0, 0.0, TAU, 48, Color(0.35, 0.8, 0.45, 0.9), 2.0, true)
-		draw_circle(c + (pad.knob as Vector2) * (r - 20.0), 22.0, Color(0.3, 0.85, 0.42, 0.95))
-
-
-var _geh: GehStick = null
+var _geh: Control = null                # geh_stick.gd: derselbe kleine Stick wie beim «Frei erkunden» am Handy
 
 
 func _stick() -> Control:
-	"""der sichtbare Stick zum Gehen: der grüne, auf dem Handy der eigene (GehStick)"""
+	"""der sichtbare Stick zum Gehen: der grüne, nur im Handy-Modus (dort sind alle Fenster ausgeblendet) der kleine - nie beide.
+	null: am PC ist das Fenster mit dem grünen Stick noch nicht da (die ersten Bilder)"""
 	var gruen = _main().rover_pad
-	if _da(gruen):
+	var ha = _main().get("handy")
+	if gruen == null or _da(gruen) or ha == null or not bool(ha.on):
 		_geh_weg()
-		return gruen
-	if gruen == null:
-		return null
+		return gruen if _da(gruen) else null
 	if _geh == null or not is_instance_valid(_geh):
 		_geh = GehStick.new()
-		_geh.name = "geh_stick"
 		_geh.pad = gruen
-		_geh.mouse_filter = Control.MOUSE_FILTER_STOP
 		_geh.tooltip_text = T.t("Gehen")
 		h._ui.add_child(_geh)
 	var s: Vector2 = get_viewport().get_visible_rect().size
-	_geh.size = Vector2(GehStick.GR, GehStick.GR)
 	_geh.position = (s - _geh.size - Vector2(12, 14)).floor()
 	_geh.visible = not h.paused
 	return _geh
@@ -1192,9 +1167,9 @@ func _stick() -> Control:
 
 func _geh_weg() -> void:
 	if _geh != null and is_instance_valid(_geh):
+		_geh.loslassen()
+		_geh.visible = false
 		_geh.queue_free()
-		_main().rover_pad.knob = Vector2.ZERO
-		_main().rover_pad.dragging = false
 	_geh = null
 
 
@@ -1210,12 +1185,102 @@ func _hund_klappen(zu: bool) -> void:
 		_hund_zu = null
 
 
+# ---- erst zeigen, wenn alles steht (25.12.2026, Bilder vom HP) -----------------------------------------------------------------
+# In den ersten Bildern nach dem Losgehen (und nach dem Drehen des Handys) stellt sich jeder Teil erst auf: «Menü» und «Camp»
+# lagen aufeinander, die neue Leiste war so hoch wie das Bild, das Fenster mit dem Stick fehlte noch. Bei langsamen Bildern sah
+# man das eine Sekunde lang. Solange ist darum alles durchsichtig (_schleier, gezählt in Bildern, nicht in Sekunden): sichtbar
+# wird es, wenn sich zwei Bilder lang nichts mehr verschiebt, spätestens nach SCHLEIER_MAX Bildern.
+const SCHLEIER_MAX := 30
+var _schleier := 0                     # Bilder, die der Schleier schon da ist (0 = keiner)
+var _verdeckt := {}                    # CanvasItem -> modulate vorher
+var _sig := ""
+var _gleich := 0
+var _groesse := Vector2.ZERO
+var _leiste_neu := 0                   # so viele Bilder bleibt eine neue Leiste noch durchsichtig
+
+
+func _teile() -> Array:
+	"""alles, was beim Gehen auf dem Bildschirm steht"""
+	var p = _ex().person
+	return [_leiste, h.spiel._sag, h.spiel._bar, h._hud, _geh, _main().explore, p.touch.root, p.hund._bar if p.hund != null else null,
+			p.sachen._hud, p.begleiter.auge, p.ruhe.knopf, p.camp.knopf, _oberstes(_main().rover_pad)]
+
+
+func _oberstes(c) -> Control:
+	"""der äusserste Rahmen (das Fenster, in dem der grüne Stick steckt)"""
+	while c is Control and c.get_parent() is Control:
+		c = c.get_parent()
+	return c if c is Control else null
+
+
+func sofort() -> void:
+	"""horror_spiel.zu_fuss: es geht los - ab jetzt durchsichtig, bis die Anordnung steht (nie im Browser)"""
+	if an() and h._ui != null and h.spiel._bar != null:
+		_schleier_an()
+		_anordnen.call_deferred()
+
+
+func _schleier_an() -> void:
+	_schleier = 1
+	_sig = ""
+	_gleich = 0
+	_verdecken()
+
+
+func _verdecken() -> void:
+	for c in _teile():
+		if c != null and is_instance_valid(c):
+			if not _verdeckt.has(c):
+				_verdeckt[c] = c.modulate
+			c.modulate.a = 0.0
+
+
+func _schleier_weg() -> void:
+	_schleier = 0
+	for c in _verdeckt:
+		if c != null and is_instance_valid(c):
+			c.modulate = _verdeckt[c]
+	_verdeckt.clear()
+
+
+func _schleier_tick(stick: Control) -> void:
+	"""am Ende von _anordnen: steht alles? Dann zeigen"""
+	if _schleier <= 0:
+		return
+	_schleier += 1
+	var p = _ex().person
+	var sig := ""
+	for c in _teile() + [p.sachen._kompass, p.sachen._uhr, h._hud_bilder, p.touch.knoepfe["haltung"], p.touch.knoepfe["rucksack"]]:
+		if _da(c):
+			sig += str((c as Control).get_global_rect())
+	_gleich = _gleich + 1 if sig == _sig else 0
+	_sig = sig
+	var fertig: bool = _gleich >= 2 and stick != null and _da(p.ruhe.knopf) and _da(p.camp.knopf) \
+			and not p.ruhe.knopf.get_global_rect().intersects(p.camp.knopf.get_global_rect())
+	if fertig or _schleier > SCHLEIER_MAX:
+		_schleier_weg()
+	else:
+		_verdecken()
+
+
 func _anordnen() -> void:
 	if not is_inside_tree() or not h.running or not h.spiel._geht():
 		return
 	if h._ui == null or h.spiel._bar == null:                # (noch keine Knöpfe: später nochmals, _geordnet bleibt aus)
 		return
+	var gr: Vector2 = get_viewport().get_visible_rect().size
+	if (not _geordnet and _schleier <= 0) or (_geordnet and gr != _groesse):
+		_schleier_an()
+	_groesse = gr
 	_geordnet = true
+	_schleier_tick(_stellen())
+	if _da(_leiste) and _schleier <= 0:
+		_leiste_neu = maxi(0, _leiste_neu - 1)
+		_leiste.modulate.a = 0.0 if _leiste_neu > 0 else 1.0
+
+
+func _stellen() -> Control:
+	"""alles an seinen Platz; Rückgabe: der Stick"""
 	var s: Vector2 = get_viewport().get_visible_rect().size
 	var p = _ex().person
 	var hoch := s.y > s.x and s.x < 600.0
@@ -1324,6 +1389,7 @@ func _anordnen() -> void:
 			l.position = Vector2(clampf((s.x - b3) * 0.5, links, r2 - b3), unten - l.get_combined_minimum_size().y).floor()
 			unten = l.position.y - 2.0
 		h._hud_hint.visible = not p.touch.visible
+	return stick
 
 
 func _hud_bilder_setzen(hoch: bool, quer: bool, oben_r: float, stick_y: float) -> float:
@@ -1373,6 +1439,7 @@ func _ordnung_zurueck() -> void:
 	if not _geordnet:
 		return
 	_geordnet = false
+	_schleier_weg()
 	_geh_weg()
 	_hund_klappen(false)
 	var ex = _ex()
