@@ -435,6 +435,7 @@ html.mw-apple.mw-kacheln main .card{border-radius:var(--k-rund)}
 html.mw-apple.mw-kacheln :is(button.sec,.btn.sec){background:var(--k-feld);color:var(--k-text);min-height:44px}
 html.mw-apple.mw-kacheln main .mg button.sec{border-radius:22px;min-width:44px;box-sizing:border-box}
 html.mw-apple.mw-kacheln .lv-chip.hot{background:#c62828}
+html.mw-apple.mw-kacheln .mode-grid button.on{background:var(--k-akzent)!important;color:#fff!important;box-shadow:none!important}
 html.mw-apple.mw-kacheln input.sw{background:var(--k-aus)!important}
 html.mw-apple.mw-kacheln input.sw:checked{background:var(--k-akzent)!important}
 html.mw-apple.mw-kacheln input[type=range]{accent-color:var(--k-regler)}
