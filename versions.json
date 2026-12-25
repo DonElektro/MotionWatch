@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-25 18:16",
+ "generated": "2026-12-25 19:07",
  "versions": [
+  {
+   "version": "5.36.0",
+   "file": "webcam_bewegung_5_36_0.py",
+   "url": "",
+   "sha256": "86e2017265b7fc94d632d98948ce5280ac72facb8b628ae85be5faedac0bf53f",
+   "date": "2026-12-25 19:06",
+   "notes": "Stil «Kacheln» jetzt auch auf den Unterseiten der Webseite: Digitaler Rucksack, Wetter, Radio, Almanach, Bauen, Anleitung und weitere Seiten im gleichen Look (runde Felder, Linien-Symbole, hell und dunkel). Gästeseite und Spiele bleiben, wie sie sind; «Klassisch» und «Liste» sehen aus wie bisher.",
+   "size": 3946561,
+   "sig": "d6b05e7415fc85c9f7e608e03de29f81d1dba8a75b3621805e106bb86070b35beb5be71ddee9fcd117f551d38cb76608ccac4eac58fb8aa059c99acf1b82880b",
+   "data": {
+    "file": "moveeye_daten_5_36_0.zip",
+    "url": "",
+    "sha256": "aed59bfacf018508981fcca304918b93d862ff178fb7f95207ff9979132c8758",
+    "size": 29602439,
+    "sig": "fb7055dcf453cac8641d9eae32b937dec2682e99eddf7ddf7459c5ec4c0ee94f68f53369c77a881b9ff4cf6375d90dd5734971a25ece54b563b0e95305aec906"
+   }
+  },
   {
    "version": "5.35.0",
    "file": "webcam_bewegung_5_35_0.py",

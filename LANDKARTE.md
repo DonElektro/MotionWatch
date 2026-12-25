@@ -55,7 +55,7 @@ Flask-App in `WebStream.start`; die Routen späterer Teile tragen sich mit einer
 2. Rechte der Benutzer mit Rolle (alle ausser Administrator, `role_guard`): Liste der späteren Teile statt Hüllen (der zuletzt eingetragene fragt zuerst, `ROLE_NEXT` = weiter), sonst Teil 040 – `role_allows` (040), `ROLE_HOOKS` (040 (25 Einträge aus 25 Teilen, Liste unten)), `ROLE_NEXT` (040)
 3. Routen späterer Teile: Liste, in Teil-Reihenfolge aufgerufen (zuerst der SmallTV, 552) – `ROUTE_HOOKS` (550 (108 Einträge aus 107 Teilen, Liste unten)), `smalltv_routes` (552)
 4. Seiten-Vorlagen – `WEB_PAGE` (530 (+95 Teile ändern es)), `HELP_PAGE` (540 (+164 Teile ändern es))
-5. gemeinsame Teile einer Seite (`/*COMMON*/`, `/*ALERTS*/`, `<!--NAV-->`) über render_page, danach die Filter der späteren Teile (Liste statt Hüllen) – `render_page` (510), `PAGE_FILTERS` (510 (62 Einträge aus 62 Teilen, Liste unten)), `COMMON_JS` (510 (+1 Teile ändern es)), `HEADER_JS` (510), `ALERT_JS` (510 (+1 Teile ändern es)), `nav_html` (470 → 639zzo → 639zzzc → **639zzzi_favoriten**)
+5. gemeinsame Teile einer Seite (`/*COMMON*/`, `/*ALERTS*/`, `<!--NAV-->`) über render_page, danach die Filter der späteren Teile (Liste statt Hüllen) – `render_page` (510), `PAGE_FILTERS` (510 (63 Einträge aus 63 Teilen, Liste unten)), `COMMON_JS` (510 (+1 Teile ändern es)), `HEADER_JS` (510), `ALERT_JS` (510 (+1 Teile ändern es)), `nav_html` (470 → 639zzo → 639zzzc → **639zzzi_favoriten**)
 6. Unterseiten-Hülle «MWFX» (Mehr, Unterseiten) – `UF_JS` (639zzzzx)
 7. Texte und Sprachen (Schlüssel = englischer Text) – `tr` (560 → **639c**), `DE` (560), `TRX` (050), `hx_register` (560), `web_texts` (030 → **639c**)
 
@@ -420,7 +420,7 @@ Phase 2: ein späterer Teil hängt sich nicht mehr mit einer Hülle ein, sondern
 - `PADPI_TICK_HOOKS` (639zzzzzzzzx, 2 Einträge): 639zzzzzzzzxp `_ps5pad_tick` → 639zzzzzzzzxq `_ps5src_pad_tick`
 - `PADPI_TK_HOOKS` (639zzzzzzzzx, 1 Einträge): 639zzzzzzzzxq `_ps5src_tk_rows`
 - `PADPI_WAIT_HOOKS` (639zzzzzzzzx, 1 Einträge): 639zzzzzzzzxp `_ps5pad_wait`
-- `PAGE_FILTERS` (510, 62 Einträge): 578 `_pf_sx` → 584 `_pf_fbx` → 587 `_pf_qr` → 639o `_pf_mwb` → 639q `_pf_639q` → 639s `_pf_devz` → 639sb `_pf_anzeige` → 639t `_pf_kopf` → 639tb `_pf_kopf_scroll` → 639u `_pf_fx` → 639wl `_pf_lk` → 639wm `_pf_km` → 639zb `_pf_639zb` → 639zze `_pf_639zze` → 639zzk `_pf_pin` → 639zzl `_pf_639zzl` → 639zzp `_pf_qrk` → 639zzq `_pf_639zzq` → 639zzs `_pf_erststart` → 639zzsa `_pf_news` → 639zzz `_pf_morse` → 639zzzc `_pf_639zzzc` → 639zzze `_pf_639zzze` → 639zzzg `_pf_639zzzg` → 639zzzi_favoriten `_pf_639zzzi` → 639zzzzd `_pf_radio` → 639zzzze `_pf_639zzzze` → 639zzzzf `_pf_639zzzzf` → 639zzzzk_blinki_web `_pf_blinki` → 639zzzzk_blinki_zzz_steuern `_pf_steuern` → 639zzzzk_claude_chat `_pf_cc` → 639zzzzk_claude_zz_gesicht `_pf_ccg` → 639zzzzk_claude_zz_kosten `_pf_ck` → 639zzzzk_claude_zzz_fuehrer `_pf_fue` → 639zzzzk_claude_zzzzz_zeigen `_pf_ccz` → 639zzzzk_claude_zzzzzz_roboter `_pf_ccr` → 639zzzzk_claude_zzzzzzz_rucksack `_pf_ccb` → 639zzzzk_claude_zzzzzzzzz_wissen `_pf_cck` → 639zzzzr `_pf_rk` → 639zzzzv_vorlesen `_pf_vl` → 639zzzzw_host_demo `_pf_host_party` → 639zzzzw_hp_selbst `_pf_hs` → 639zzzzx `_pf_uf` → 639zzzzzzh `_pf_639zzzzzzh` → 639zzzzzzi `_pf_639zzzzzzi` → 639zzzzzzj `_pf_639zzzzzzj` → 639zzzzzzzzz `_pf_mz` → 639zzzzzzzzzzr `_pf_rest` → 639zzzzzzzzzzw `_pf_wx` → 639zzzzzzzzzzy `_pf_pak` → 639zzzzzzzzzzz `_pf_rz` → 639zzzzzzzzzzzzzm `_pf_639zzzzzzzzzzzzzm` → 639zzzzzzzzzzzzzmc `_pf_639zzzzzzzzzzzzzmc` → 639zzzzzzzzzzzzzq `_pf_blatt` → 639zzzzzzzzzzzzzu `_pf_mo` → 639zzzzzzzzzzzzzv `_pf_stil` → 639zzzzzzzzzzzzzva `_pf_ui` → 639zzzzzzzzzzzzzvd `_pf_kbm` → 639zzzzzzzzzzzzzw `_pf_ledpunkte` → 639zzzzzzzzzzzzzzf `_pf_fm` → 639zzzzzzzzzzzzzzs `_pf_ss` → 639zzzzzzzzzzzzzzw `_pf_wr`
+- `PAGE_FILTERS` (510, 63 Einträge): 578 `_pf_sx` → 584 `_pf_fbx` → 587 `_pf_qr` → 639o `_pf_mwb` → 639q `_pf_639q` → 639s `_pf_devz` → 639sb `_pf_anzeige` → 639t `_pf_kopf` → 639tb `_pf_kopf_scroll` → 639u `_pf_fx` → 639wl `_pf_lk` → 639wm `_pf_km` → 639zb `_pf_639zb` → 639zze `_pf_639zze` → 639zzk `_pf_pin` → 639zzl `_pf_639zzl` → 639zzp `_pf_qrk` → 639zzq `_pf_639zzq` → 639zzs `_pf_erststart` → 639zzsa `_pf_news` → 639zzz `_pf_morse` → 639zzzc `_pf_639zzzc` → 639zzze `_pf_639zzze` → 639zzzg `_pf_639zzzg` → 639zzzi_favoriten `_pf_639zzzi` → 639zzzzd `_pf_radio` → 639zzzze `_pf_639zzzze` → 639zzzzf `_pf_639zzzzf` → 639zzzzk_blinki_web `_pf_blinki` → 639zzzzk_blinki_zzz_steuern `_pf_steuern` → 639zzzzk_claude_chat `_pf_cc` → 639zzzzk_claude_zz_gesicht `_pf_ccg` → 639zzzzk_claude_zz_kosten `_pf_ck` → 639zzzzk_claude_zzz_fuehrer `_pf_fue` → 639zzzzk_claude_zzzzz_zeigen `_pf_ccz` → 639zzzzk_claude_zzzzzz_roboter `_pf_ccr` → 639zzzzk_claude_zzzzzzz_rucksack `_pf_ccb` → 639zzzzk_claude_zzzzzzzzz_wissen `_pf_cck` → 639zzzzr `_pf_rk` → 639zzzzv_vorlesen `_pf_vl` → 639zzzzw_host_demo `_pf_host_party` → 639zzzzw_hp_selbst `_pf_hs` → 639zzzzx `_pf_uf` → 639zzzzzzh `_pf_639zzzzzzh` → 639zzzzzzi `_pf_639zzzzzzi` → 639zzzzzzj `_pf_639zzzzzzj` → 639zzzzzzzzz `_pf_mz` → 639zzzzzzzzzzr `_pf_rest` → 639zzzzzzzzzzw `_pf_wx` → 639zzzzzzzzzzy `_pf_pak` → 639zzzzzzzzzzz `_pf_rz` → 639zzzzzzzzzzzzzm `_pf_639zzzzzzzzzzzzzm` → 639zzzzzzzzzzzzzmc `_pf_639zzzzzzzzzzzzzmc` → 639zzzzzzzzzzzzzq `_pf_blatt` → 639zzzzzzzzzzzzzu `_pf_mo` → 639zzzzzzzzzzzzzv `_pf_stil` → 639zzzzzzzzzzzzzva `_pf_ui` → 639zzzzzzzzzzzzzvb `_pf_ku` → 639zzzzzzzzzzzzzvd `_pf_kbm` → 639zzzzzzzzzzzzzw `_pf_ledpunkte` → 639zzzzzzzzzzzzzzf `_pf_fm` → 639zzzzzzzzzzzzzzs `_pf_ss` → 639zzzzzzzzzzzzzzw `_pf_wr`
 - `PS5PAD_ON_HOOKS` (639zzzzzzzzxp, 1 Einträge): 639zzzzzzzzxq `_ps5src_pi_on`
 - `ROLE_HOOKS` (040, 25 Einträge): 639sb `_ra_anzeige` → 639zzzzk_blinki_web `_ra_639zzzzk_blinki_web` → 639zzzzk_blinki_y_mehr `_ra_639zzzzk_blinki_y_mehr` → 639zzzzk_claude_chat `_ra_639zzzzk_claude_chat` → 639zzzzzzzp `_ra_639zzzzzzzp_pdf_einrichten` → 639zzzzzzzt_entwickler_kopie `_ra_639zzzzzzzt_entwickler_kopie` → 639zzzzzzzt_pi_claude `_ra_639zzzzzzzt_pi_claude` → 639zzzzzzzt_tailscale_zert `_ra_639zzzzzzzt_tailscale_zert` → 639zzzzzzzu `_ra_639zzzzzzzu_testversion` → 639zzzzzzzzv `_ra_639zzzzzzzzv_videos_holen` → 639zzzzzzzzx `_ra_639zzzzzzzzx_controller_pi` → 639zzzzzzzzxq `_ra_639zzzzzzzzxq_ps5in` → 639zzzzzzzzzzr `_ra_639zzzzzzzzzzr_ruhemodus` → 639zzzzzzzzzzs_flipper `_ra_639zzzzzzzzzzs_flipper` → 639zzzzzzzzzzu `_ra_639zzzzzzzzzzu_pi_system_updates` → 639zzzzzzzzzzzp `_ra_639zzzzzzzzzzzp_pakete` → 639zzzzzzzzzzzzb `_ra_639zzzzzzzzzzzzb_vnc` → 639zzzzzzzzzzzzzf `_ra_639zzzzzzzzzzzzzf` → 639zzzzzzzzzzzzzi `_ra_639zzzzzzzzzzzzzi` → 639zzzzzzzzzzzzzm `_ra_639zzzzzzzzzzzzzm` → 639zzzzzzzzzzzzzmb `_ra_639zzzzzzzzzzzzzmb` → 639zzzzzzzzzzzzzq `_ra_639zzzzzzzzzzzzzq` → 639zzzzzzzzzzzzzu `_ra_639zzzzzzzzzzzzzu` → 639zzzzzzzzzzzzzzf `_ra_639zzzzzzzzzzzzzzf` → 639zzzzzzzzzzzzzzw `_ra_639zzzzzzzzzzzzzzw`
 - `ROUTE_HOOKS` (550, 108 Einträge): 552 `smalltv_routes` → 599c `_599c_routes` → 639i `_639i_routes` → 639m `_639m_routes` → 639n `_639n_routes` → 639sb `_anzeige_routes` → 639w `_639w_routes` → 639wc `_639wc_routes` → 639wd `_639wd_routes` → 639we `_639we_routes` → 639wf `_639wf_routes` → 639wg `_639wg_routes` → 639z `_639z_routes` → 639zb `_639zb_routes` → 639zu `_639zu_routes` → 639zw `_639zw_routes` → 639zx `_639zx_routes` → 639zy `_639zy_routes` → 639zz `_639zz_routes` → 639zzb `_639zzb_routes` → 639zzc `_639zzc_routes` → 639zzd `_639zzd_routes` → 639zze `_639zze_routes` → 639zze `_639zze_routes_2` → 639zzh `_639zzh_routes` → 639zzi `_639zzi_routes` → 639zzp `_639zzp_routes` → 639zzq `_639zzq_routes` → 639zzr `_639zzr_routes` → 639zzra `_639zzra_routes` → 639zzt `_639zzt_routes` → 639zzw `_639zzw_routes` → 639zzx `_639zzx_routes` → 639zzz `_639zzz_routes` → 639zzzf `_639zzzf_routes` → 639zzzh_homepage `_639zzzh_homepage_routes` → 639zzzi_favoriten `_639zzzi_favoriten_routes` → 639zzzl `_639zzzl_routes` → 639zzzn `_639zzzn_routes` → 639zzzo `_639zzzo_routes` → 639zzzt `_639zzzt_routes` → 639zzzw `_639zzzw_routes` → 639zzzz `_639zzzz_routes` → 639zzzzd `_639zzzzd_routes` → 639zzzze `_639zzzze_routes` → 639zzzzf `_639zzzzf_routes` → 639zzzzk_blinki_web `_639zzzzk_blinki_web_routes` → 639zzzzk_blinki_y_mehr `_639zzzzk_blinki_y_mehr_routes` → 639zzzzk_blinki_z_sprache `_639zzzzk_blinki_z_sprache_routes` → 639zzzzk_blinki_zz_plaudern `_639zzzzk_blinki_zz_plaudern_routes` → 639zzzzk_blinki_zzz_steuern `_639zzzzk_blinki_zzz_steuern_routes` → 639zzzzk_claude_chat `_639zzzzk_claude_chat_routes` → 639zzzzk_claude_sprache `_639zzzzk_claude_sprache_routes` → 639zzzzk_claude_werkzeuge `_639zzzzk_claude_werkzeuge_routes` → 639zzzzk_claude_x_vorschau `_639zzzzk_claude_x_vorschau_routes` → 639zzzzk_claude_zz_kosten `_639zzzzk_claude_zz_kosten_routes` → 639zzzzk_claude_zzz_fuehrer `_639zzzzk_claude_zzz_fuehrer_routes` → 639zzzzk_claude_zzz_steuern `_639zzzzk_claude_zzz_steuern_routes` → 639zzzzk_claude_zzzzz_zeigen `_639zzzzk_claude_zzzzz_zeigen_routes` → 639zzzzk_claude_zzzzzzz_profile `_639zzzzk_claude_zzzzzzz_profile_routes` → 639zzzzk_claude_zzzzzzz_rucksack `_639zzzzk_claude_zzzzzzz_rucksack_routes` → 639zzzzk_claude_zzzzzzzz_boxmikro `_639zzzzk_claude_zzzzzzzz_boxmikro_routes` → 639zzzzm `_639zzzzm_routes` → 639zzzzo `_639zzzzo_routes` → 639zzzzr `_639zzzzr_routes` → 639zzzzu `_639zzzzu_routes` → 639zzzzv_vorlesen `_639zzzzv_vorlesen_routes` → 639zzzzv_vorlesen_almanach `_639zzzzv_vorlesen_almanach_routes` → 639zzzzw_host_testen `_ht_routes` → 639zzzzw_hp_selbst `_639zzzzw_hp_selbst_routes` → 639zzzzzg `_639zzzzzg_routes` → 639zzzzzt `_639zzzzzt_routes` → 639zzzzzw `_639zzzzzw_routes` → 639zzzzzwt `_639zzzzzwt_routes` → 639zzzzzz `_639zzzzzz_routes` → 639zzzzzze `_639zzzzzze_routes` → 639zzzzzzg `_639zzzzzzg_routes` → 639zzzzzzj `_639zzzzzzj_routes` → 639zzzzzzw `_639zzzzzzw_routes` → 639zzzzzzzp `_639zzzzzzzp_routes` → 639zzzzzzzt_dateimanager `_639zzzzzzzt_dateimanager_routes` → 639zzzzzzzt_entwickler_kopie `_639zzzzzzzt_entwickler_kopie_routes` → 639zzzzzzzt_pi_claude `_639zzzzzzzt_pi_claude_routes` → 639zzzzzzzt_tailscale_zert `_639zzzzzzzt_tailscale_zert_routes` → 639zzzzzzzu `_639zzzzzzzu_routes` → 639zzzzzzzzv `_639zzzzzzzzv_routes` → 639zzzzzzzzx `_639zzzzzzzzx_routes` → 639zzzzzzzzxq `_639zzzzzzzzxq_routes` → 639zzzzzzzzz `_639zzzzzzzzz_routes` → 639zzzzzzzzzzr `_639zzzzzzzzzzr_routes` → 639zzzzzzzzzzs_flipper `_639zzzzzzzzzzs_routes` → 639zzzzzzzzzzu `_639zzzzzzzzzzu_routes` → 639zzzzzzzzzzw `_639zzzzzzzzzzw_routes` → 639zzzzzzzzzzy `_639zzzzzzzzzzy_routes` → 639zzzzzzzzzzzp `_639zzzzzzzzzzzp_routes` → 639zzzzzzzzzzzzb `_639zzzzzzzzzzzzb_routes` → 639zzzzzzzzzzzzzc `_639zzzzzzzzzzzzzc_routes` → 639zzzzzzzzzzzzze `_639zzzzzzzzzzzzze_routes` → 639zzzzzzzzzzzzzf `_639zzzzzzzzzzzzzf_routes` → 639zzzzzzzzzzzzzi `_639zzzzzzzzzzzzzi_routes` → 639zzzzzzzzzzzzzm `_639zzzzzzzzzzzzzm_routes` → 639zzzzzzzzzzzzzmb `_639zzzzzzzzzzzzzmb_routes` → 639zzzzzzzzzzzzzq `_639zzzzzzzzzzzzzq_routes` → 639zzzzzzzzzzzzzu `_639zzzzzzzzzzzzzu_routes` → 639zzzzzzzzzzzzzx `_639zzzzzzzzzzzzzx_routes` → 639zzzzzzzzzzzzzzf `_639zzzzzzzzzzzzzzf_routes` → 639zzzzzzzzzzzzzzs `_ss_routes` → 639zzzzzzzzzzzzzzw `_639zzzzzzzzzzzzzzw_routes`
@@ -431,13 +431,13 @@ Phase 2: ein späterer Teil hängt sich nicht mehr mit einer Hülle ein, sondern
 - `TK_ENUM_HOOKS` (570, 1 Einträge): 639zzzzzzzzzzzzzy `_lpk_tk_enum`
 - `TK_STYLE_HOOKS` (570, 1 Einträge): 639zzzzzzzzzzzzzy `_ap_style`
 
-## quelle/ – 468 Teile
+## quelle/ – 469 Teile
 
 Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klassen aus anderen Teilen (ohne die überall gebrauchten), «genutzt von» = so viele andere Teile rufen etwas aus diesem Teil auf. «überschreibt» = Namen, die ein früherer Teil schon definiert (in Klammern der direkte Vorgänger), «wird überschrieben von» = spätere Teile mit demselben Namen (ganze Kette oben unter «Ketten»), «ergänzt» = neue Methoden einer Klasse aus einem anderen Teil (`App._x = …`), «startet beim Laden» = Threads / atexit auf oberster Ebene. «Themen (CI)» = welche Tests eine Änderung hier auslöst (`werkzeuge/ci_auswahl.py`), «Tests» = Tests, die den Teil nennen (Datei, `ci_tests.txt`, Selbsttest).
 
 Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `hx_register`, `is_armed`, `log_event`, `log_quiet`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 2118 Zeilen
+### `000_kopf_aenderungen.py` · 2121 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 - Einstieg (Kopf): Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 - Entscheide (Kopf): Name MoveEye ab 2.96.0, interne Namen bleiben (CLAUDE.md); jede Änderung = neue Version (drei Spuren, 03.11.2026)
@@ -1697,7 +1697,7 @@ Web: der Server (alle Adressen).
 - Klassen: `WebStream` (5 Methoden)
 - Routen: `/api/seclogin`, `/api/trusted (POST)`, `/api/species (POST)`, `/api/sim (POST)`, `/api/qs (POST)`, `/api/simtest (POST)`, `/p/<key>/`, `/p/<key>/join (POST)`, `/p/<key>/s`, `/p/<key>/a (POST)`, `/p/<key>/g/<game>/`, `/p/<key>/g/<game>/<path:fn>`, `/api/usb`, `/api/dataset.zip`, `/almanach`, `/almanach/`, `/api/refscan (POST)`, `/refscan`, `/refscan/file/<path:fp>`, `/api/helper (POST)`, `/info`, `/info/`, `/info/ask (POST)`, `/api/info (POST)`, `/nt/`, `/nt/walk/`, `/nt/walk/points`, `/nt/walk/point (POST)`, `/nt/ping`, `/nt/down`, `/nt/up (POST)`, `/nt/report (POST)`, `/api/nettest (POST)`, `/tv/<key>/`, `/tv/<key>/data`, `/tv/<key>/view.jpg`, `/api/tv (POST)`, `/spiele`, `/spiele/`, `/spiele/g/<game>/` … (+186)
 - wird überschrieben von: `WebStream._serve` → 639zzzzw_host_demo
-- nutzt: 180_ki_tierarten_helfer_tunnel (_tun_drop, alarm_tracks_list, alarm_tracks_load, dset_run …); 300_werkzeuge_simulator3d (diag_zip, focus_value, net_known_set, net_scan …); 250_klatschen_bluetooth_ton (bt_available, bt_connect, bt_disconnect, bt_scan …); 340_spiele_seiten (games_file, games_inject_back, games_install, games_installed_version …); 150_zweites_wlan_tv_netzcheck (dual_roles, dual_set, nettest_open, nettest_report …); 430_pdf_bericht (_cache_path, fa_apply, fa_suggestions, list_recordings …); 390_protokoll_bedienermodus (lock_allows, lock_info, lock_set, log_archive …); 040_speichern_passwort (_trust_hash, import_settings, save_settings_now, settings_data …) · +83 Teile
+- nutzt: 180_ki_tierarten_helfer_tunnel (_tun_drop, alarm_tracks_list, alarm_tracks_load, dset_run …); 300_werkzeuge_simulator3d (diag_zip, focus_value, net_known_set, net_scan …); 250_klatschen_bluetooth_ton (bt_available, bt_connect, bt_disconnect, bt_scan …); 340_spiele_seiten (games_file, games_inject_back, games_install, games_installed_version …); 150_zweites_wlan_tv_netzcheck (dual_roles, dual_set, nettest_open, nettest_report …); 430_pdf_bericht (_cache_path, fa_apply, fa_suggestions, list_recordings …); 390_protokoll_bedienermodus (lock_allows, lock_info, lock_set, log_archive …); 040_speichern_passwort (_trust_hash, import_settings, save_settings_now, settings_data …) · +84 Teile
 - genutzt von: 4 Teilen
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/routen_gleich_test.py`, `werkzeuge/state_haenger_test.py`
@@ -1828,7 +1828,7 @@ Mithören im Simulator – aus dem Feld «mic» des 3D-Simulators (Pegel, Hinter
 - Einstieg (Kopf): tr(), trf(), tr_err(), hx_register(), DE, THEMES
 - Funktionen: `tl_status_text`, `tr_err`, `tr`, `trf`, `tr_status`, `hx_register`
 - wird überschrieben von: `tl_status_text` → 639zzzzzx; `tr` → 639c; `tr_err` → 639zx
-- genutzt von: 347 Teilen
+- genutzt von: 348 Teilen
 - Themen (CI): programm, web
 - Tests: `werkzeuge/stego_test.py`
 
@@ -2655,7 +2655,7 @@ Bedienleiste und einklappbarer Kopf (ein gemeinsamer Baustein für jede Web-Seit
 - Themen (CI): programm, web
 - Tests: `werkzeuge/joystick_klappen_test.py`, `werkzeuge/lange_seiten_klappen_test.py`, `werkzeuge/led_punkte_test.py`, `werkzeuge/leiste_test.py`, `werkzeuge/seiten_tempo_test.py`, `werkzeuge/wasdas_zoom_test.py` · Selbsttest `_mwb_selftest`
 
-### `639p_ui_gemeinsam.py` · 3145 Zeilen
+### `639p_ui_gemeinsam.py` · 3176 Zeilen
 gemeinsame Menü-Datei MoveEye ↔ MoveEye Sim (simulator3d/ui_gemeinsam.json, P1 «totale Integration», Besitzer 31.10.2026): Gruppen-IDs, Namen, Symbole, Reihenfolge, Texte der Leiste, geteilte Einstellungen; Selbsttest prüft beide Seiten dagegen.
 - Einstieg (Kopf): UI_GEMEINSAM (simulator3d/ui_gemeinsam.json, von bauen.py eingebettet – nicht von Hand ändern), ui_gem_tr(), ui_gem_gid(), ui_gem_groups(), sim_features(), ui_gem_check()
 - Entscheide (Kopf): eine Einfach/Experte-Wahl, eine Sprache, Auf-/Zuklappen nicht teilen, «Sensoren» → «Zusatzgeräte» (Besitzer 31.10.2026); Unterabschnitte und Gruppen der Einstellungen (06.12.2026); Theme bleibt pro Gerät (01.11.2026)
@@ -2757,7 +2757,7 @@ Fehler-QR – neben jeder Fehlermeldung ein QR-Code bzw. Knopf «Beheben»: geme
 - überschreibt: `App._update_health` (570); `MotionWatch.no_camera_frame` (410); `Notifier.alert` (060); `Notifier.info` (060); `health_check` (120); `qr_routes` (587); `sim_state` (639d); `stv_plan` (552); `tv_data` (150); `update_install` (390)
 - wird überschrieben von: `health_check` → 639zb, 639zzzh_mikrofon_info … (5 Teile, zuletzt 639zzzzzzzzzzt); `sim_state` → 639zb, 639zi, 639zzzzzg
 - trägt ein: `PAGE_FILTERS` ← `_pf_fx`
-- nutzt: 110_netz_wlan (page_address, qr_matrix, qr_png, qr_svg …); 552_smalltv (_stv_canvas, _stv_fit, _stv_head, _stv_jpg …); 145_selbstheilung (selfheal_allowed, selfheal_restart); 300_werkzeuge_simulator3d (sim_auto_adopt, sim_scan); 380_updates (_installable, _vkey); 390_protokoll_bedienermodus (update_check, update_install); 397_zusatzdaten_nachladen (zusatz_holen, zusatz_restart); 040_speichern_passwort (web_pw_active) · +9 Teile
+- nutzt: 110_netz_wlan (page_address, qr_matrix, qr_png, qr_svg …); 552_smalltv (_stv_canvas, _stv_fit, _stv_head, _stv_jpg …); 145_selbstheilung (selfheal_allowed, selfheal_restart); 300_werkzeuge_simulator3d (sim_auto_adopt, sim_scan); 380_updates (_installable, _vkey); 390_protokoll_bedienermodus (update_check, update_install); 397_zusatzdaten_nachladen (zusatz_holen, zusatz_restart); 040_speichern_passwort (web_pw_active) · +10 Teile
 - genutzt von: 1 Teilen
 - Themen (CI): programm, web
 - Tests: `werkzeuge/fehler_qr_test.gd`, `werkzeuge/smalltv_test.py` · Selbsttest `fx_selftest`
@@ -2803,7 +2803,7 @@ Seite «Bauen» (/build, Mehr → Bauen; früher «Gehäuse & Bau» /case, leite
 - wird überschrieben von: `App._tk_more_bar` → 639zj, 639zzc … (13 Teile, zuletzt 639zzzzzzx); `geh_page` → 639wc, 639wd
 - ergänzt: `App._tk_more_bar`
 - trägt ein: `ROUTE_HOOKS` ← `_639w_routes`
-- nutzt: 074_servo_diagnose (_h); 110_netz_wlan (qr_svg); 390_protokoll_bedienermodus (_upd_request); 500_web_seitenbau (app_icon_png); 639p_ui_gemeinsam (ui_gem_tr); 639r_meine_ansicht (ansicht_user); 639zj_fertig_kaufen (fertig_js); 639zzzzzzzzzzzzzva_web_unterseiten_bausteine (ui_look)
+- nutzt: 074_servo_diagnose (_h); 110_netz_wlan (qr_svg); 390_protokoll_bedienermodus (_upd_request); 500_web_seitenbau (app_icon_png); 639p_ui_gemeinsam (ui_gem_tr); 639r_meine_ansicht (ansicht_user); 639zj_fertig_kaufen (fertig_js); 639zzzzzzzzzzzzzva_web_unterseiten_bausteine (ui_look) · +1 Teile
 - genutzt von: 6 Teilen
 - Themen (CI): gehaeuse, programm
 - Tests: `werkzeuge/nur_v6_test.py`, `werkzeuge/werkstatt_klappen_test.py` · Selbsttest `geh_dl_selftest`, `geh_selftest`
@@ -3371,7 +3371,7 @@ Fenster «Neu in dieser Version» im Browser – auf jeder Hauptseite (alle Seit
 - Einstieg (Kopf): alm_lang() (Sprache einer Anfrage), alm_daten() (Kapitel -> Artikel in einer Sprache), alm_seite() (/almanach, Route in 550), alm_bilder_tx() (/almanach/bilder, 639zzt), alm_tx() (Tabellen ALM_TX_FR / _IT / _RM / _EN der Teile 639zzu_almanach_tx_*)
 - Entscheide (Kopf): ganzer Almanach in fr / it / rm / en, Übersetzungen in der Zusatzdatei, Sprache von MoveEye auch für Gäste, Rückfall Deutsch, Rumantsch mit Hinweis «Übersetzung ohne Prüfung – im Notfall gilt die deutsche Fassung» (Besitzer 18.12.2026 18:16)
 - Funktionen: `alm_tx`, `alm_lang`, `alm_daten`, `alm_w`, `alm_seite`, `alm_bilder_tx`, `alm_tip`, `alm_sprachen_selftest`
-- nutzt: 074_servo_diagnose (_h); 630_almanach (almanac_tip); 639zzzzzzzzzzzzzva_web_unterseiten_bausteine (ui_look)
+- nutzt: 074_servo_diagnose (_h); 630_almanach (almanac_tip); 639zzzzzzzzzzzzzva_web_unterseiten_bausteine (ui_look); 639zzzzzzzzzzzzzvb_stil_kacheln_unterseiten (ku_look)
 - genutzt von: 4 Teilen
 - Themen (CI): programm, rucksack
 - Tests: `werkzeuge/almanach_test.py` · Selbsttest `alm_sprachen_selftest`
@@ -3510,7 +3510,7 @@ Animationen (Besitzer 2026-11, leicht, nur CSS / wenige Zeilen) und der CPU-Chip
 - Themen (CI): programm, web
 - Tests: `werkzeuge/animation_test.py`, `werkzeuge/seiten_tempo_test.py` · Selbsttest `anim_selftest`
 
-### `639zzzf_funk.py` · 2060 Zeilen
+### `639zzzf_funk.py` · 2062 Zeilen
 «Eigenes Protokoll (2 Töne)» des Besitzers im Morse-Modus (senden über den Lautsprecher, lesen über das Mikrofon, Schlüssel nur für den Administrator) und die Seite «📡 Handy-Funkgerät» (/morse/funk, dieselbe Seite als PWA in funk/).
 - Einstieg (Kopf): _639zzzf_routes() (ROUTE_HOOKS: /morse/funk, /morse/funk.html, /morse/audio.wav …), funk_on(), funk_v2_keys(), funk_wav_bytes(), FunkRx; Programmtext in der ZIP (FUNK_PY, zd_exec); Haken AudioMonitor._chunk = _funk_audio_chunk (AUDIO_TONE_READERS, Hauptdatei)
 - Entscheide (Kopf): Protokoll Bit für Bit wie die Seite «Morse-Funk» des Besitzers (14.11.2026); nur noch Schlüssel V2 (Besitzer 14.11.2026); Programmtext in die Zusatz-ZIP («Auslagern», Besitzer 16.12.2026)
@@ -3521,7 +3521,7 @@ Animationen (Besitzer 2026-11, leicht, nur CSS / wenige Zeilen) und der CPU-Chip
 - überschreibt: `AudioMonitor._chunk` (639zzz); `morse_beep_chunks` (639zzz); `morse_do` (639zzz); `morse_end` (639zzz); `morse_plan` (639zzz); `morse_state` (639zzz)
 - wird überschrieben von: `funk_audio_read` → 639zzzi_mehrton; `funk_wav_bytes` → 639zzzi_mehrton; `morse_beep_chunks` → 639zzzi_mehrton; `morse_do` → 639zzzi_mehrton; `morse_plan` → 639zzzi_mehrton; `morse_state` → 639zzzi_mehrton
 - trägt ein: `ROUTE_HOOKS` ← `_639zzzf_routes`
-- nutzt: 639zzz_morse (MorseAudio, _morse_audio_chunk, morse_beep_chunks, morse_clean …); 250_klatschen_bluetooth_ton (AudioMonitor); 639zzzi_mehrton (mfsk_clean)
+- nutzt: 639zzz_morse (MorseAudio, _morse_audio_chunk, morse_beep_chunks, morse_clean …); 250_klatschen_bluetooth_ton (AudioMonitor); 639zzzi_mehrton (mfsk_clean); 639zzzzzzzzzzzzzvb_stil_kacheln_unterseiten (ku_look)
 - genutzt von: 4 Teilen
 - Themen (CI): funk, programm
 - Tests: `werkzeuge/funk_test.py`, `werkzeuge/schliessen_alle_test.py`, `werkzeuge/stego_test.py`, `werkzeuge/zusatzdaten_test.py` · Selbsttest `funk_selftest`
@@ -5041,7 +5041,7 @@ Simulator «von Hand gewählt» bleibt gewählt, «Freigeben» (Besitzer 20.12.2
 - Klassen: `VkError` (0 Methoden), `_VkConn` (2 Methoden)
 - Routen: `/tausch/versteck`, `/tausch/versteck/`, `/tausch/geheim`, `/tausch/geheim/`, `/api/versteck (POST)`
 - trägt ein: `ROLE_HOOKS` ← `_ra_639zzzzzzzzzzzzzm`, `ROUTE_HOOKS` ← `_639zzzzzzzzzzzzzm_routes`, `PAGE_FILTERS` ← `_pf_639zzzzzzzzzzzzzm`
-- nutzt: 635d_ntfy_themen (ntfy_base, ntfy_topic_name, ntfy_topics_active); 578_sicher (sx_err); 635b_push_kurz (push_url_is_ntfy); 639zzc_datentausch (tausch_who); 639zzq_offline_karten (kq_role)
+- nutzt: 635d_ntfy_themen (ntfy_base, ntfy_topic_name, ntfy_topics_active); 578_sicher (sx_err); 635b_push_kurz (push_url_is_ntfy); 639zzc_datentausch (tausch_who); 639zzq_offline_karten (kq_role); 639zzzzzzzzzzzzzvb_stil_kacheln_unterseiten (ku_look)
 - genutzt von: 1 Teilen
 - Themen (CI): programm, rucksack
 - Tests: `werkzeuge/versteck_test.py` · Selbsttest `vk_selftest`
@@ -5115,7 +5115,7 @@ Netzwerk-Kamera löschen = überall weg (Besitzer 20.12.2026: gelöschte Netzwer
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: `werkzeuge/unterwegs_reihenfolge_test.py` · Selbsttest `mo_selftest`
 
-### `639zzzzzzzzzzzzzv_stil_apple.py` · 844 Zeilen
+### `639zzzzzzzzzzzzzv_stil_apple.py` · 845 Zeilen
 wählbarer Stil «Klassisch / Liste / Kacheln» für die Webseite (Besitzer 21.12.2026; «Kacheln» und der
 - Einstieg (Kopf): _pf_stil() (PAGE_FILTERS), ST_CSS / KA_CSS / KA_IC_JS / ST_HEAD_JS / ST_JS, st_tx(); Zeile «Stil» unter Einstellungen › Darstellung (MS_PAGES «settings», Karte #st-card nach #fx-card); Wert «mw-stil» (classic | apple = «Liste» | kacheln) in web_ui (wie «mw-icons» / «mw-theme»: für alle Geräte)
 - Entscheide (Kopf): Stil wählbar Klassisch / Apple, ab Werk Klassisch, nur Web zuerst (Besitzer 21.12.2026, Codewort 01:56); neuer Stil «Kacheln», «Apple» heisst sichtbar «Liste», «Klassisch» bleibt vorerst ab Werk (Besitzer 25.12.2026, Codewort 00:24) – siehe unten wörtlich
@@ -5130,9 +5130,20 @@ gemeinsame Bausteine der Unterseiten im neuen Aufbau (Besitzer 23.12.2026): Bloc
 - Entscheide (Kopf): Aufbau der 36 Unterseiten nach den gezeigten Skizzen, Klassisch bekommt denselben Aufbau in den alten Farben, keine Funktion fällt weg (Besitzer 23.12.2026 00:20, Codewort)
 - Funktionen: `ui_look`, `_pf_ui`, `ui_selftest`
 - trägt ein: `PAGE_FILTERS` ← `_pf_ui`
-- genutzt von: 3 Teilen
+- genutzt von: 4 Teilen
 - Themen (CI): programm, web
 - Tests: `werkzeuge/ui_bausteine_test.py`, `werkzeuge/untermenues_wie_radio_test.py` · Selbsttest `ui_selftest`
+
+### `639zzzzzzzzzzzzzvb_stil_kacheln_unterseiten.py` · 479 Zeilen
+Stil «Kacheln» auf den Unterseiten (Besitzer 25.12.2026, Codewort 00:24, Paket 2): Farben, Flächen und
+- Einstieg (Kopf): _pf_ku() (PAGE_FILTERS), ku_look() für Seiten ohne render_page, KU_CSS / KU_JS (window.MWKU) / KU_IC_JS (weitere Linien-Symbole)
+- Entscheide (Kopf): «Alle Menüs bekommen denselben Look.» · «Nichts wird ohne meine Nachfrage entfernt.» · kein Milchglas (Besitzer 24.12.2026) · Druckseiten, Spiele selbst, Kino / TV und das Kartenbild bleiben (Auftrag Paket 2, 25.12.2026)
+- Funktionen: `ku_kurz`, `ku_look`, `_pf_ku`, `ku_selftest`
+- trägt ein: `PAGE_FILTERS` ← `_pf_ku`
+- nutzt: 639zzzzzzzzzzzzzva_web_unterseiten_bausteine (ui_look)
+- genutzt von: 6 Teilen
+- Themen (CI): programm, web
+- Tests: `werkzeuge/stil_kacheln_test.py` · Selbsttest `ku_selftest`
 
 ### `639zzzzzzzzzzzzzvc_web_unterseiten_paket2.py` · 73 Zeilen
 Unterseiten im neuen Aufbau, Paket 2 (Funk und Spiele, Kamera und Codes, Technik): meldet die Seiten

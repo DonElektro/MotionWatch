@@ -64,8 +64,8 @@ def alm_seite(lang):
     data = json.dumps(alm_daten(L), ensure_ascii=False).replace("</", "<\\/")
     tx = json.dumps(alm_w(L), ensure_ascii=False).replace("</", "<\\/")
     # 5.25.0: the shared parts and the style «Apple» (ui_look); a guest without a choice of the own gets the style of the device
-    stil = "apple" if (CFG.get("web_ui") or {}).get("mw-stil") == "apple" else "classic"
-    page = ui_look(ALM_PAGE).replace("localStorage.getItem('mw-stil')==='apple'", "(localStorage.getItem('mw-stil')||'%s')==='apple'" % stil, 1)
+    stil = (CFG.get("web_ui") or {}).get("mw-stil"); stil = stil if stil in ("apple", "kacheln") else "classic"
+    page = ku_look(ui_look(ALM_PAGE).replace("var s=localStorage.getItem('mw-stil')", "var s=localStorage.getItem('mw-stil')||'%s'" % stil, 1))
     return (page.replace('<html lang="de">', '<html lang="%s">' % L, 1).replace("__TX__", tx, 1).replace("__DATA__", data, 1))
 
 

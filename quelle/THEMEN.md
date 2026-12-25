@@ -9,8 +9,8 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | Thema | Teile | Tests im CI |
 |---|---:|---:|
 | Kern (jede Änderung = alle Tests) | 34 | alle |
-| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 399 | 19 |
-| [web](#thema-web) – Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen | 139 | 66 |
+| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 400 | 19 |
+| [web](#thema-web) – Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen | 140 | 67 |
 | [fenster](#thema-fenster) – Pi-Fenster (Tkinter): jeder Test, der das Fenster (auch mit Ersatz-tkinter) prüft | 21 | 28 |
 | [erkennung](#thema-erkennung) – Kamera, Live-Bild, Erkennung, Wärmebild, Zonen | 82 | 30 |
 | [hardware](#thema-hardware) – Akku, Servos, Licht, LEDs, Netz, Transport | 48 | 26 |
@@ -74,7 +74,7 @@ Von sehr vielen Teilen gebraucht oder Rahmen des Programms: eine Änderung läss
 
 läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken)
 
-Alle 399 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
+Alle 400 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
 
 - `000_kopf_aenderungen.py` – Kopf: Beschreibung und die Liste aller Änderungen (neueste oben). · Einstieg: Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 
@@ -104,7 +104,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema programm):
 
 Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen
 
-Teile (139):
+Teile (140):
 
 - `137_neuigkeiten.py` – «Neu in dieser Version» – kurze Info nach jedem Update (Webseite und Fenster). · Einstieg: news_state(), news_tick(), news_seen(), NEWS_NOTES (einmalige Hinweise späterer Teile), news_href(), changes_doc() (die…
 - `138_makeover_design.py` – Makeover Design – Simulations-Streifen auf allen Seiten, einheitliche Ereignis-Symbole. · Einstieg: ev_icon(), makeover_head()
@@ -243,6 +243,7 @@ Teile (139):
 - `639zzzzzzzzzzzzzmc_tresor_seite.py` – «🔐 Tresor», die Seite /tausch/tresor (öffnen, Dateien, Notizen, Zugangsdaten, Papierkorb, Notfall-Papier zum · Einstieg: TRESOR_PAGE, tresor_page_html(), _pf_639zzzzzzzzzzzzzmc() (PAGE_FILTERS: Kachel im Rucksack), TRESOR_TX
 - `639zzzzzzzzzzzzzv_stil_apple.py` – wählbarer Stil «Klassisch / Liste / Kacheln» für die Webseite (Besitzer 21.12.2026; «Kacheln» und der · Einstieg: _pf_stil() (PAGE_FILTERS), ST_CSS / KA_CSS / KA_IC_JS / ST_HEAD_JS / ST_JS, st_tx(); Zeile «Stil» unter Einstellungen ›…
 - `639zzzzzzzzzzzzzva_web_unterseiten_bausteine.py` – gemeinsame Bausteine der Unterseiten im neuen Aufbau (Besitzer 23.12.2026): Block, Zeile, Kachel, · Einstieg: UI_PAGES (Namen der Vorlagen eintragen, dann kommt alles über _pf_ui() (PAGE_FILTERS) dazu), ui_look() für Seiten ohne…
+- `639zzzzzzzzzzzzzvb_stil_kacheln_unterseiten.py` – Stil «Kacheln» auf den Unterseiten (Besitzer 25.12.2026, Codewort 00:24, Paket 2): Farben, Flächen und · Einstieg: _pf_ku() (PAGE_FILTERS), ku_look() für Seiten ohne render_page, KU_CSS / KU_JS (window.MWKU) / KU_IC_JS (weitere Linien…
 - `639zzzzzzzzzzzzzvc_web_unterseiten_paket2.py` – Unterseiten im neuen Aufbau, Paket 2 (Funk und Spiele, Kamera und Codes, Technik): meldet die Seiten · Einstieg: UI_PAGES (639zzzzzzzzzzzzzva)
 - `639zzzzzzzzzzzzzzp_protokoll_sprache.py` – Protokoll in der gewählten Sprache (Besitzer 22.12.2026) – die Protokoll-Seite, das Protokoll im Pi-Fenster und die Zeile mit dem letzten Push-Grund… · Einstieg: prt_text(text, lang) (in LOG_TEXT_HOOKS, 390: log_text_show), PRT_TAB (Muster -> de / fr / it / rm), PRT_PY (Programmte…
 
@@ -273,6 +274,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema web):
 - `werkzeuge/schliessen_alle_test.py` (Gruppe kern-6) – Schliessen-Knopf überall (Besitzer 05.12.2026, Vollbild-Browser ohne Zurück; Teil 341): jede Adresse aus der App als Seite (Dateien in der…
 - `werkzeuge/stil_apple_test.py` (Gruppe daten-2) – Stil Klassisch / Liste (früher «Apple», Teil 639zzzzzzzzzzzzzv, Besitzer 21.12.2026): nur Hauptseiten mit Reitern und die Unterseiten mit B…
 - `werkzeuge/stil_kacheln_test.py` (Gruppe daten-2) – Stil «Kacheln» (Teil 639zzzzzzzzzzzzzv, Besitzer 25.12.2026, Vorlage F): Regeln nur unter html.mw-apple.mw-kacheln, ohne Unschärfe; Karte «…
+- `werkzeuge/stil_kacheln_test.py` (Gruppe daten-2) – Stil «Kacheln» auf den Unterseiten (Teil 639zzzzzzzzzzzzzvb, Besitzer 25.12.2026, Paket 2): 41 Unterseiten auf Handy (dunkel, hell) und iPa…
 - `werkzeuge/claude_fuehrer_test.py` (Gruppe kern-7) – «Claude-Führer» 🤖 (Teil 639zzzzk_claude_zzz_fuehrer): Ersatz-Cloud (Anthropic, tool_use), nie das echte Internet: Lader / API nur Administr…
 - `werkzeuge/ruhemodus_test.py` (Gruppe kern-3) – «😴 Ruhemodus» (Teil 639zzzzzzzzzzr + 390 rest_tick): /api/rest 30 Min. / bis ich es beende / aus / ungültig, nur Administrator (Familie, oh…
 - `werkzeuge/controller_pi_test.py` (Gruppe kern-3) – «🎮 Game-Controller direkt am Pi» (Teil 639zzzzzzzzx) + «An PS5 durchreichen» (639zzzzzzzzxp: Kombi, UDP an lokalen Empfänger, Nummer ab ms,…
