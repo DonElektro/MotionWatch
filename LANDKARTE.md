@@ -3233,7 +3233,7 @@ Vorschaubilder der Spiele-Kacheln vom Haupt-Server (gleicher Ursprung wie die Se
 - Themen (CI): programm, rechte
 - Tests: `werkzeuge/erststart_test.py`, `werkzeuge/rechte_schutz_test.py`, `werkzeuge/schliessen_alle_test.py` · Selbsttest `rechte_schutz_selftest`
 
-### `639zzl_deutsch_luecken.py` · 112 Zeilen
+### `639zzl_deutsch_luecken.py` · 117 Zeilen
 deutsche Lücken der Web-Seiten – Texte, die es in der Python-Tabelle DE gibt, aber nie in die deutsche Liste einer Seite (I18N.de / TX) kopiert wurden, erscheinen auf der deutschen Seite nicht mehr englisch.
 - Einstieg (Kopf): i18n_de_gaps(), i18n_de_fill(), _pf_639zzl() (in PAGE_FILTERS)
 - Funktionen: `_i18n_js_str`, `i18n_de_gaps`, `i18n_de_fill`, `_pf_639zzl`, `deutsch_luecken_selftest`
@@ -5104,7 +5104,7 @@ Netzwerk-Kamera löschen = überall weg (Besitzer 20.12.2026: gelöschte Netzwer
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: `werkzeuge/unterwegs_reihenfolge_test.py` · Selbsttest `mo_selftest`
 
-### `639zzzzzzzzzzzzzv_stil_apple.py` · 736 Zeilen
+### `639zzzzzzzzzzzzzv_stil_apple.py` · 840 Zeilen
 wählbarer Stil «Klassisch / Liste / Kacheln» für die Webseite (Besitzer 21.12.2026; «Kacheln» und der
 - Einstieg (Kopf): _pf_stil() (PAGE_FILTERS), ST_CSS / KA_CSS / KA_IC_JS / ST_HEAD_JS / ST_JS, st_tx(); Zeile «Stil» unter Einstellungen › Darstellung (MS_PAGES «settings», Karte #st-card nach #fx-card); Wert «mw-stil» (classic | apple = «Liste» | kacheln) in web_ui (wie «mw-icons» / «mw-theme»: für alle Geräte)
 - Entscheide (Kopf): Stil wählbar Klassisch / Apple, ab Werk Klassisch, nur Web zuerst (Besitzer 21.12.2026, Codewort 01:56); neuer Stil «Kacheln», «Apple» heisst sichtbar «Liste», «Klassisch» bleibt vorerst ab Werk (Besitzer 25.12.2026, Codewort 00:24) – siehe unten wörtlich
