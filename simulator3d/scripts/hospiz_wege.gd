@@ -181,8 +181,6 @@ func _los_zu_fuss() -> bool:
 	var p = _ex().person
 	if not p.halte_haken.has(_steht):
 		p.halte_haken.append(_steht)
-	if not p.leisten_haken.has(_leiste_oben_aus):
-		p.leisten_haken.append(_leiste_oben_aus)
 	var hu = _hund()
 	if hu != null and not hu.ki_haken.has(_maggie_ki):
 		hu.ki_haken.append(_maggie_ki)
@@ -198,7 +196,6 @@ func _fuss_aus() -> void:
 	var ex = _ex()
 	if ex != null and ex.person != null:
 		ex.person.halte_haken.erase(_steht)
-		ex.person.leisten_haken.erase(_leiste_oben_aus)
 		var hu = _hund()
 		if hu != null:
 			hu.ki_haken.erase(_maggie_ki)
@@ -1136,7 +1133,7 @@ func _klein() -> bool:
 
 func _leiste_oben_aus(was: String) -> bool:
 	"""explore_person.gd leisten_haken"""
-	return was == "leiste" and laeuft() and _klein()
+	return was == "leiste" and h.running and _klein()
 
 
 func _da(c) -> bool:
@@ -1221,7 +1218,11 @@ func _anordnen() -> void:
 	var p = _ex().person
 	var hoch := s.y > s.x and s.x < 600.0
 	var quer := s.y < 500.0
-	_hund_klappen(laeuft() and (hoch or quer))
+	if not p.leisten_haken.has(_leiste_oben_aus):
+		p.leisten_haken.append(_leiste_oben_aus)
+	_hund_klappen(hoch or quer)
+	if _main().get("handy") != null and _main().handy.dpad != null:
+		_main().handy.dpad.visible = false                   # (das Kreuz für den Kopf von MoveEye liegt genau unter dem Stick)
 	# links die Knöpfe am Rand, unten rechts der Stick, oben rechts «Menü» und «Camp»
 	var links := 12.0
 	if p.touch.visible:
@@ -1246,7 +1247,7 @@ func _anordnen() -> void:
 	lb.reset_size()
 	var hb: Control = p.hund._bar if p.hund != null and _da(p.hund._bar) else null
 	var unten := s.y - 10.0                                  # die Oberkante dessen, was unten steht
-	if laeuft() and _klein():
+	if _klein():
 		var y := 8.0
 		if _da(_leiste):
 			_leiste.size = Vector2(minf(700.0, oben_r - (12.0 if hoch or not quer else links)), 0)
@@ -1270,6 +1271,7 @@ func _anordnen() -> void:
 			lb.position = Vector2(menu_r, y).floor()
 			y += lb.size.y + LUFT
 			if hb != null:
+				hb.size = Vector2(hb.custom_minimum_size.x, 0)
 				hb.position = Vector2(menu_r, y).floor()
 				hb = null
 	else:
@@ -1322,6 +1324,7 @@ func _ordnung_zurueck() -> void:
 	_hund_klappen(false)
 	var ex = _ex()
 	if ex != null and ex.person != null:
+		ex.person.leisten_haken.erase(_leiste_oben_aus)
 		ex.person.touch._layout()
 		if ex.person.hund != null:
 			ex.person.hund._sig = ""

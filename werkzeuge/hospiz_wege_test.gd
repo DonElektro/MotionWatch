@@ -263,6 +263,13 @@ func _gehe(ziele: Array, secs: float, fertig: Callable, jedes: Callable = Callab
 func _spur() -> void:
 	print("---- H3 der Spur folgen")
 	h._night_go()
+	h.spiel.zu_fuss(true)                                    # nachts mit «Erkunden»: dieselbe Ordnung, ohne die Leiste der Wege
+	await _bis(func(): return w._hund() != null and w._hund().bereit(), 10.0)
+	h._hud.visible = false                                   # (die zwei Bilder von MoveEye gehören nicht dazu)
+	await _nichts_ueberdeckt("Nacht", false)
+	h.spiel.zu_fuss(false)
+	await _warte(0.3)
+	pruef(m.explore.person.leisten_haken.is_empty() and w._geh == null and not w._geordnet, "zurück beim Lager: alles wieder an seinem Platz")
 	h._morning()
 	await _warte(0.2)
 	h.raetsel._found()
@@ -353,7 +360,7 @@ func _rechtecke() -> Dictionary:
 	return d
 
 
-func _nichts_ueberdeckt(wo: String) -> void:
+func _nichts_ueberdeckt(wo: String, leiste := true) -> void:
 	"""Handy hoch / quer, iPad, PC: keine zwei Teile übereinander, alle ganz im Bild (Besitzer 25.12.2026)"""
 	var p = m.explore.person
 	for gr in GROESSEN:
@@ -372,7 +379,7 @@ func _nichts_ueberdeckt(wo: String) -> void:
 				if (d[N[i]] as Rect2).grow(-1.0).intersects((d[N[j]] as Rect2).grow(-1.0)):
 					schlecht.append("%s / %s" % [N[j], N[i]])
 		for k in ["Leiste der Wege", "Blinki", "Hund-Leiste", "Kompass", "Menü", "Stick"]:
-			if not d.has(k):
+			if not d.has(k) and (leiste or k != "Leiste der Wege"):
 				schlecht.append("%s fehlt" % k)
 		pruef(schlecht.is_empty(), "%s bei %d × %d: nichts überdeckt%s" % [wo, gr.x, gr.y, "" if schlecht.is_empty() else " - " + ", ".join(schlecht)])
 		if not schlecht.is_empty() or OS.get_environment("HOSPIZ_RECHT") != "":
@@ -605,6 +612,8 @@ func _hospiz(lite: bool) -> void:
 	pruef(ok, "in die Gaststube")
 	ok = await _gehe([W.call(-3.0, 2.5), W.call(-8.6, 2.45)], 40.0, func(): return str(w.modus) == "haken", kamera)
 	pruef(ok, "durch die Gaststube bis zum leeren Haken")
+	await _warte(0.1)
+	pruef(m.explore.person.leisten_haken.size() == 1, "am Haken bleibt die Anordnung, bis man weitergeht")
 	print("   Kamera: ", st, " · Figur ", w._haus.affine_inverse() * m.explore.person.figur.pos() if h.spiel._geht() else "-")
 	pruef(st["wand"] == 0, "Kamera nie in einer Wand (%d Bilder)" % st["n"])
 	pruef(st["decke"] == 0, "Kamera nie über der Decke (und unter der weissen Fläche auf 2.2 m)")
