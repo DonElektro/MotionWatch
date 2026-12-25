@@ -303,7 +303,7 @@ AR_JS = r"""<script id="ar-js">
     return b; }
   function paint(J) { const w = W; if (!w) return; const key = JSON.stringify(J); if (key === w.key) return; w.key = key; w.J = J;
     const f = document.activeElement && w.box.contains(document.activeElement) ? document.activeElement.id : "", old = w.box.querySelector("details"), open = !!(old && old.open), b = E("div"), H = t => b.append(E("h3", "", t));
-    b.append(top(J)); if (J.band) { H(J.tx.night); b.append(band(J)); } if (J.hint) b.append(E("p", "ar-hin", J.hint));
+    b.append(top(J)); if (J.band) { H(J.tx.night); b.append(band(J)); } if (J.hint) b.append(E("p", "ar-hin", J.hint.replace(/ (?=%|W\b)/g, "\u00a0")));
     if (J.sw.length) { H(J.tx.longer); const l = E("div", "ar-bl"); J.sw.forEach(s => { const r = E("button", "ar-row"), x = E("span", "ar-tx"); r.type = "button"; r.id = "ar-" + s.k; r.setAttribute("role", "switch"); r.setAttribute("aria-checked", s.on ? "true" : "false");
       x.append(E("b", "", s.t), E("small", "", s.s)); r.append(ic(s.ic), x, E("span", "ar-sw")); r.onclick = () => set(s.k, !s.on, r); l.append(r); }); b.append(l); }
     if (J.use.length) { const d = E("details"), s = E("summary"), l = E("div", "ar-bl ar-vb"); d.id = "ar-use"; s.id = "ar-sum"; d.open = open; s.append(E("span", "", J.tx.most), ic("ab"));

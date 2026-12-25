@@ -505,8 +505,8 @@ def main():
     ok(R["c_file"].get("we_blocked") is False and "cyc_pct" in R["c_file"], "akku_lernen.json im Datenordner")
     print("8  Lernen: Laufzeit, «voll in», Zyklen, Kapazität")
     lr = R["l_run"]
-    ok(lr["use_src"] == "learned" and R["l_rate"] and abs(R["l_rate"] - 16.0) < 2.5 and lr["hours"] and abs(lr["hours"] - lr["pct"] / R["l_rate"]) < 0.2,
-       "Restzeit aus dem Abfall %%/h (%s, %s)" % (lr, R["l_rate"]))
+    ok(lr["use_src"] == "learned" and R["l_rate"] and abs(R["l_rate"] - 16.0) < 2.5 and lr["hours"] and abs(lr["hours"] - (lr["pct"] - 8) / R["l_rate"]) < 0.1,      # 25.12.2026: bis zur Abschaltgrenze
+       "Restzeit aus dem Abfall %%/h, bis 8 %% (%s, %s)" % (lr, R["l_rate"]))
     ok(R["l_night"], "Nachtprognose rechnet mit dem gelernten Verbrauch")
     cap = R["l_cap"]
     ok(cap[0] and 25 < cap[0] < 38 and cap[1] == 1 and cap[2] and 38 < cap[2] < 60 and 0.35 < cap[3] < 0.45, "Kapazität aus 2.5 h / 40 %%: %s" % cap)
