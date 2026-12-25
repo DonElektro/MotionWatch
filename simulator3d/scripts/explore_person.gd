@@ -147,9 +147,13 @@ class ParLeer:
 	var aktionen: Array = []
 	var dinge := {}
 	var schlucht = null
+	var bruecke = null
 
 	func aktion_bei(_w: Vector3, _nur := true) -> Dictionary:
 		return {}
+
+	func kante_bei(_w: Vector3, _dir: Vector3, _reich: float) -> String:
+		return ""                                          # (no registered edges here: the jump button jumps)
 
 	func gefahr_bei(_w: Vector3) -> Dictionary:
 		return {}
