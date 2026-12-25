@@ -16,6 +16,9 @@
     9. Schlafen (RTC in eine Datei, Selbsttest), Licht in Prozent am PCA9685, Selbsttests der neuen Teile.
    10. (4.78.3) Gewählte Platine antwortet nicht: Meldung statt «Powerbank»; GPIO 6 / 16 mit X1206 -> 13 / 12 (einmal im Protokoll);
        Zellen-Text je Modell, Adress-Feld nur beim UPS HAT (A/B/C), Regler bis 6000 mAh, I2C-Diagnose.
+   11. (Besitzer 25.12.2026) Stromquelle nicht lesbar (GPIO 6 = None): «Netz oder Akku? Unklar»; sinkt der Akku, gilt «auf Akku» mit
+       Warnung, Sparen, Ausschalten; gleich / steigend / Schwanken um 1: nichts davon; einzelne Aussetzer; Schutz an: kein Alarm;
+       lesbar (0 / 1) wie bisher.
 
   python3 werkzeuge/x1206_test.py [--datei webcam_bewegung_X_Y_Z.py]
 """
@@ -155,7 +158,7 @@ BUS["dev"] = {0x36: chip_x12(v=3.3, soc=5)}; GP[6] = 0; pushes.clear()
 n = []
 for _ in range(4):
     bm.ups_tick(); n.append(len(acts))
-R["shutdown"] = {"acts": acts, "after": n, "push": list(pushes)}
+R["shutdown"] = {"acts": list(acts), "after": n, "push": list(pushes)}
 GP[6] = 1
 
 # 5 GPIO 6 / 16 never driven with an X1206
@@ -361,6 +364,51 @@ R["diag"] = ns["ups_i2c_diag"]("en")
 BUS["dev"] = {0x41: {}}
 R["diag_none"] = ns["ups_i2c_diag"]("de")
 ns["glob"] = _glob
+# 11 power source not readable (GPIO 6 = None): readings one by one, armed with the sabotage alarm «power» on
+C.update(lang="en", ups_on=True, ups_push=True, ups_model="x12", ups_shutdown_pct=8, tamper_power=True, batt_save_on=True, batt_save_pct=25,
+         eco_on=False, batt_save_eco=False, chg_cold_on=False, chg_care=False)
+ns["is_armed"] = lambda: True; ns["save_settings"] = lambda: None
+GP[16] = 0
+def volt_of(pct):                                     # the cell curve of 100
+    c_ = ns["_CELL_CURVE"]
+    return next(v0 + (v1 - v0) * (pct - p0) / (p1 - p0) for (v0, p0), (v1, p1) in zip(c_, c_[1:]) if pct <= p1)
+def src_run(seq, warned=False):
+    """seq = [(pct, pld)] or [(pct, pld, volt)] -> what happened, one entry of «trace» per reading"""
+    bm = bm_new(); pushes.clear(); alarms.clear(); acts.clear(); LOG.clear(); C["batt_warned"] = warned
+    ns["POWER"]["pending"] = ""; ns["BATT_SAVE"].update(on=False, push_t=0.0); tr_ = []
+    for x in seq:
+        GP[6] = x[1]; BUS["dev"] = {0x36: chip_x12(v=x[2] if len(x) > 2 else volt_of(x[0]), soc=x[0])}
+        bm.ups_tick(); ns["batt_save_tick"]()
+        b = S["battery"]
+        tr_.append([b["pct"], b["on_battery"], bool(b.get("unclear")), b["charging"], b["hours"], ns["batt_save_active"](), len(acts)])
+    return {"trace": tr_, "push": list(pushes), "alarms": list(alarms), "acts": [list(a) for a in acts],
+            "log": [l for l in LOG if "Power cut" in l or "Mains power" in l or "source" in l or "no longer" in l]}
+def fall(a, b, pld=None, n=42):                       # n readings (7 min) per % = 8.6 %/h
+    return [(p, pld) for p in range(a, b - 1, -1) for _ in range(n)]
+R["u_fall"] = src_run(fall(30, 5))
+R["u_full"] = src_run(fall(100, 90))
+R["u_low"] = {str(p): src_run([(p, None)] * 60 + fall(p - 1, max(1, p - 3))) for p in (10, 9, 8, 6, 4)}
+R["u_same"] = src_run([(15, None)] * 800)
+R["u_wobble"] = src_run([(15 - (i // 3) % 2, None) for i in range(800)])
+R["u_wob8"] = src_run([(8 - (i // 7) % 2, None, 3.28) for i in range(800)])
+R["u_rise"] = src_run([(p, None) for p in range(5, 40) for _ in range(20)])
+R["u_top"] = src_run([(100, None)] * 60 + [(99, None)] * 60 + [(98, None)] * 60 + [(97, None)] * 500)
+R["u_back"] = src_run(fall(30, 18) + [(p, None) for p in range(19, 32) for _ in range(20)])
+R["u_flat"] = src_run(fall(50, 45) + [(45, None)] * 420)
+R["u_gap"] = src_run([(60, 1), (60, None), (60, 1), (60, None), (60, None), (60, 1)] + [(60, 0), (60, None), (60, 0), (60, None), (60, None), (60, 0), (60, 1)])
+R["u_lost0"] = src_run([(60, 0)] * 3 + [(60, None)] * 60)
+R["u_lost1"] = src_run([(60, 1)] * 3 + [(60, None)] * 5)
+R["u_then0"] = src_run([(60, None)] * 20 + [(60, 0)] * 5)
+R["u_then1"] = src_run(fall(60, 55) + [(55, 1)] * 5)
+R["u_read0"] = src_run([(60, 1)] * 2 + fall(30, 6, 0, 4))
+R["u_read1"] = src_run([(15, 1)] * 4 + [(5, 1)] * 10)
+# what the displays say
+src_run([(12, None)] * 8)
+R["u_txt"] = {L: tr("Mains or battery? Unclear", L) for L in ("de", "fr", "it", "rm", "en")}
+R["u_hold"] = ns["night_hold"](S["battery"]); R["u_arm"] = (ns["arm_forecast"]("de") or {}).get("text")
+R["u_hello"] = ns["fleet_hello"]()["mains"]; R["u_chip"] = ns["anim_batt_text"](S["battery"]); R["u_tile"] = ns["_ms_tk_batt"]()
+R["u_web"] = ns["WEB_PAGE"].count("Mains or battery? Unclear")
+R["u_help"] = [t_ in ns["HELP_PAGE"] + json.dumps(ns.get("HELP_X", {}), ensure_ascii=False) for t_ in R["u_txt"].values()]
 print("ERG " + json.dumps(R, ensure_ascii=False, default=str))
 sys.stdout.flush()
 os._exit(0)
@@ -500,6 +548,41 @@ def main():
        "Diagnose: Bus 1 mit 0x36 / 0x41, Werte, ✓ (%s)" % dg)
     dn = R["diag_none"]
     ok(any("keine Antwort" in l for l in dn) and dn[-1].startswith("⚠ Nichts auf 0x36"), "Diagnose ohne 0x36: Pogo-Pins prüfen (%s)" % dn)
+    print("11 Stromquelle nicht lesbar: «Netz oder Akku? Unklar» (Besitzer 25.12.2026)")
+    ruhig = lambda q: not q["alarms"] and not any("Power" in p for p in q["push"]) and not any("Power cut" in l or "Mains power" in l for l in q["log"])
+    nie = lambda q: ruhig(q) and not q["push"] and not q["acts"] and all(z[1] is False and z[2] and not z[3] and z[4] is None and not z[5] for z in q["trace"])
+    q = R["u_fall"]; tr_ = q["trace"]
+    erst = lambda k, q_=None: next((z[0] for z in (q_ or q)["trace"] if z[k]), None)
+    ok(tr_[0][1] is False and tr_[0][2] and not tr_[0][3] and tr_[0][4] is None, "am Anfang unklar: kein «lädt», keine Restzeit (%s)" % tr_[0])
+    ok(erst(1) == 28 and next(z for z in tr_ if z[1])[4], "sinkt von 30 %%: ab 28 %% auf Akku, mit Restzeit (%s)" % erst(1))
+    ok(len([p for p in q["push"] if "almost empty" in p]) == 1 and "about 20 %" in " ".join(q["push"]), "Warnung bei 20 %%, einmal (%s)" % q["push"])
+    ok(erst(5) == 24, "Akku-Sparen unter 25 %% (%s)" % erst(5))
+    ok(erst(6) == 8 and q["acts"] and q["acts"][0] == ["poweroff", "battery"], "sauber aus bei 8 %% (%s, %s)" % (erst(6), q["acts"]))
+    ok(ruhig(q), "Schutz an: kein Alarm «power», kein «Stromausfall» (%s, %s)" % (q["alarms"], q["log"]))
+    ok(erst(1, R["u_full"]) in (96, 95) and ruhig(R["u_full"]), "voll ausgesteckt: nach 4 %% auf Akku (%s)" % erst(1, R["u_full"]))
+    aus = {p: erst(6, v) for p, v in R["u_low"].items()}
+    ok(aus == {"10": 8, "9": 8, "8": 7, "6": 5, "4": 3} and all(ruhig(v) for v in R["u_low"].values()), "Start schon fast leer und unklar: aus bei %s" % aus)
+    ok(nie(R["u_same"]), "15 % gleich bleibend, über 2 h: nichts davon")
+    ok(nie(R["u_wobble"]) and nie(R["u_wob8"]), "Schwanken um 1 % (15 / 14 und 8 / 7): nichts davon")
+    ok(nie(R["u_rise"]), "am Netz mit tiefem, steigendem Akku (5 bis 39 %): nichts davon, kein Ausschalten")
+    ok(nie(R["u_top"]), "gerade voll, sinkt von selbst 100 -> 97 %: bleibt unklar")
+    q = R["u_back"]
+    ok(q["trace"][-1][1] is False and q["trace"][-1][2] and not q["trace"][-1][5] and not q["acts"] and ruhig(q), "steigt wieder: zurück auf unklar, Sparen aus, keine Meldung")
+    ok(R["u_flat"]["trace"][-1][2] and any(z[1] for z in R["u_flat"]["trace"]) and ruhig(R["u_flat"]), "eine Stunde ohne Sinken: wieder unklar")
+    q = R["u_gap"]
+    ok([z[1] for z in q["trace"]] == [False] * 6 + [True] * 6 + [False] and not any(z[2] for z in q["trace"]) and [z[3] for z in q["trace"][:6]] == [True] * 6
+       and q["alarms"] == ["power"] and len(q["push"]) == 1, "einzelne Aussetzer schalten nichts um; lesbarer Ausfall alarmiert wie bisher (%s, %s)" % (q["alarms"], q["push"]))
+    ok(all(z[1] is True for z in R["u_lost0"]["trace"]) and len(R["u_lost0"]["alarms"]) == 0, "zuletzt lesbar auf Akku: bleibt auf Akku")
+    ok([z[2] for z in R["u_lost1"]["trace"]] == [False] * 5 + [True] * 3 and ruhig(R["u_lost1"]), "zuletzt am Netz: ab der 3. unlesbaren Messung unklar")
+    ok(R["u_then0"]["trace"][-1][1] is True and ruhig(R["u_then0"]) and R["u_then1"]["trace"][-1][1:4] == [False, False, True] and ruhig(R["u_then1"]),
+       "wieder lesbar: gilt sofort, ohne Alarm und ohne Meldung")
+    q = R["u_read0"]
+    ok(q["alarms"] == ["power"] and erst(6, q) == 8 and len([p for p in q["push"] if "almost empty" in p]) == 1, "lesbar auf Akku (0): Alarm, Warnung, Ausschalten wie bisher")
+    ok(not R["u_read1"]["push"] and not R["u_read1"]["acts"] and not any(z[1] or z[2] or z[5] for z in R["u_read1"]["trace"]), "lesbar am Netz (1): bei 5 % nichts, wie bisher")
+    ut = R["u_txt"]
+    ok(ut["de"] == "Netz oder Akku? Unklar" and len(set(ut.values())) == 5 and all(R["u_help"]) and R["u_web"] >= 4, "Text in 5 Sprachen, Anleitung, Web (%s, %s, %s)" % (ut, R["u_help"], R["u_web"]))
+    ok(R["u_hold"] == "unclear" and R["u_arm"] == "Akku 12 % · Netz oder Akku? Unklar" and R["u_hello"] is None and R["u_chip"] == ["🔋 12 % ?", ""] and R["u_tile"] == ["🔋 12 % ?", ""],
+       "Prognose ohne Uhrzeit, kein Stecker-Zeichen (%s, %s, %s, %s)" % (R["u_hold"], R["u_arm"], R["u_hello"], R["u_chip"]))
     print("\n" + ("X1206-Test OK" if not FEHLER else "%d FEHLER" % len(FEHLER)))
     return 1 if FEHLER else 0
 

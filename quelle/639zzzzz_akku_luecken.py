@@ -610,6 +610,8 @@ App._build_section = _akl_tk_build_section
 
 
 _HX_AKL = {
+    "Mains or battery? Unclear": ("Netz oder Akku? Unklar", "Secteur ou batterie ? Pas clair", "Rete o batteria? Non chiaro", "Rait u accu? Betg cler"),
+    "unclear": ("unklar", "pas clair", "non chiaro", "betg cler"),
     "Cold protection: no charging below the limit (BME280 in the case)": (
         "Kälteschutz: unter der Grenze nicht laden (BME280 im Gehäuse)", "Protection contre le froid : ne pas charger sous la limite (BME280 dans le boîtier)",
         "Protezione dal freddo: non caricare sotto il limite (BME280 nella custodia)", "Protecziun cunter la fradaglia: betg chargiar sut il cunfin (BME280 en la chascha)"),
