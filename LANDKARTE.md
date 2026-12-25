@@ -4474,7 +4474,7 @@ Offline-Pakete aus OpenStreetMap auf der Karte (/karte, Schweiz) – «💧 Trin
 - nutzt: 639zzx_karten_touren (kh_file, kh_installed, kh_lv95, kh_path); 639zzq_offline_karten (kq_free, kq_page); 639zzd_bestimmen (bio_free_need)
 - genutzt von: 1 Teilen
 - Themen (CI): karte, programm
-- Tests: `werkzeuge/karte_3d_test.py` · Selbsttest `karte3d_selftest`
+- Tests: `werkzeuge/karte_3d_test.py`, `werkzeuge/karte_umsehen_test.py` · Selbsttest `karte3d_selftest`
 
 ### `639zzzzzzd_kamera_drehen.py` · 521 Zeilen
 «Bild drehen» für JEDE Kamera (Besitzer 28.11.2026) – Weitwinkel / Übersicht, Zusatzkameras (USB, Netzwerk, Simulator) und Wärmebild, wie bei der Hauptkamera 0 / 90 / 180 / 270° + spiegeln.
