@@ -5,7 +5,7 @@
   python3 werkzeuge/gross_start.py --zweig real-xyz --nur-pruefen      # nur prüfen, nie pushen
   python3 werkzeuge/gross_start.py --zweig real-xyz [--commit SHA]     # prüfen, dann pushen (= der grosse Lauf startet)
 
-Im Arbeitsordner des Zweigs aufrufen (der Commit ist ausgecheckt; ohne --commit = HEAD). Vorher: git push origin HEAD:vor-<name>
+Im Arbeitsordner des Zweigs aufrufen (der Commit ist ausgecheckt; ohne --commit = HEAD). Vorher: python3 werkzeuge/vorlauf.py
 und den «Vorlauf» abwarten. «[voll]» darf schon in der Commit-Meldung stehen: der Vorlauf beachtet es nicht. Schritte – beim ERSTEN Rot Schluss,
 gepusht wird dann nichts, es gibt keinen Schalter zum Übergehen:
   1. Eingaben, Arbeitsstand sauber, genau dieser Commit ausgecheckt, startet auf GitHub überhaupt etwas ([skip ci], schon gepusht)
@@ -93,7 +93,7 @@ class Start:
         rel.s_landkarte()
 
     def s_vorlauf(self):
-        hilfe = "zuerst «git push origin HEAD:vor-<name>» und den Vorlauf abwarten"
+        hilfe = "zuerst «python3 werkzeuge/vorlauf.py» und den Vorlauf abwarten"
         rc, out, err = self.ruf("gh", "api", "repos/%s/actions/workflows/vorlauf.yml/runs?per_page=100" % REPO_GH)
         try:
             laeufe = json.loads(out)["workflow_runs"] if rc == 0 else None
