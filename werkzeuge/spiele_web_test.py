@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Test der Spiele auf der Homepage (Spiele/, games/MoveEye_Spiele_Web.zip aus werkzeuge/spiele_web_paket.py).
+"""Test der Spiele auf der Homepage (Spiele/, games/MoveEye_Spiele_Web_GS1_NN.zip aus werkzeuge/spiele_web_paket.py).
 
   1. Paket: passt zur Spielesammlung, zu games/web/ und zu HP_SPIELE_PKG; jeder Name hat genau einen Punkt, Lizenzdateien da,
      die Marke «Tetris» steht nirgends (spiele_web_paket.py --pruefen).

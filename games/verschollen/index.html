@@ -155,6 +155,30 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;-webkit-appearance:non
 .kk .kn{flex:0 0 auto;display:flex;flex-direction:column;gap:8px;padding:8px 16px calc(14px);}
 .kk .kn button{min-height:50px;border-radius:12px;background:#263444;border:1px solid #33465c;font-weight:700;padding:6px 14px;text-align:center}
 .kk .kn button.haupt{background:var(--acc);color:#1a1206;border-color:var(--acc)}
+/* Blinkzeichen: vier Felder und zwei grosse Tasten */
+.felder{display:flex;justify-content:center;gap:10px;margin:10px 0 4px}
+.felder i{width:52px;height:30px;border-radius:8px;border:2px solid #45586e;background:#0d131b;display:flex;align-items:center;justify-content:center}
+.felder i.k::after,.felder i.l::after{content:"";height:10px;border-radius:5px;background:#ffd45a}
+.felder i.k::after{width:10px}.felder i.l::after{width:32px}
+.felder i.k,.felder i.l{border-color:#ffd45a}
+.kk .antwort{min-height:2.84em;text-align:center;color:#ffcf8a;font-weight:600}
+.kk .antwort.me{color:var(--me)}
+.kk .paar{display:flex;gap:10px}
+.kk .paar button{flex:1 1 0;min-height:64px;font-size:17px;display:flex;align-items:center;justify-content:center;gap:10px}
+.kk .paar button::before{content:"";height:12px;border-radius:6px;background:#ffd45a}
+.kk .paar .tk::before{width:12px}.kk .paar .tl::before{width:38px}
+.kk .kn button.hilf{border-color:var(--me);animation:hilf 1.4s ease-in-out infinite;box-shadow:0 0 0 3px rgba(98,205,233,.45)}
+@keyframes hilf{50%{box-shadow:0 0 0 7px rgba(98,205,233,.25)}}
+.kk .kn button.weg{text-align:left;display:flex;flex-direction:column;justify-content:center;gap:1px}
+.kk .kn button.weg small{font-size:13px;font-weight:600;color:#c3cfdd}
+/* Kletterstelle: Griffe über dem Bild (Lage in K.GRIFFE, Prozent) */
+.kk.griff .bild{aspect-ratio:4/3}
+.gr{position:absolute;width:56px;height:56px;margin:-28px 0 0 -28px;padding:0;border-radius:50%;border:3px dashed rgba(255,250,235,.85)}
+.gr.da{border:3px solid #9ad59a;cursor:default}
+.gr.hilf{border:4px solid var(--acc);box-shadow:0 0 0 4px rgba(240,162,74,.45);animation:puls 1.4s ease-in-out infinite}
+.kk.griff .antwort{color:var(--p)}
+.kletterer,.seil{transition:transform .55s ease-in-out}
+.kk:focus{outline:none}
 .kk.clip{border-color:#24506a}
 #ende .kk{text-align:center}
 #ende h1{margin:4px 0 0;font-size:26px;letter-spacing:.02em}
@@ -178,6 +202,9 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;-webkit-appearance:non
   .kk .txt{flex:1 1 50%;padding-top:10px}
   .kk .kn{flex:1 1 100%;flex-direction:row;flex-wrap:wrap;padding-top:4px}
   .kk .kn button{flex:1 1 auto}
+  .kk .kn .paar{flex:1 1 100%}
+  .kk.griff .bild{flex:0 0 auto;width:auto;height:calc(100vh - 112px);max-height:360px;aspect-ratio:4/3}
+  .kk.griff .txt{flex:1 1 40%}
 }
 @media (min-width:900px) and (min-height:561px){
   #app{flex-direction:row;max-width:1200px;width:100%;margin:0 auto}
@@ -192,6 +219,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;-webkit-appearance:non
 @keyframes rauch{from{transform:translate(0,6px);opacity:.2}to{transform:translate(8px,-14px);opacity:1}}
 @keyframes regen{from{transform:translate(0,-26px)}to{transform:translate(-6px,0)}}
 @keyframes blink{0%,8%,16%,24%,48%{opacity:1}4%,12%,20%,30%,100%{opacity:.08}}
+@keyframes zeichen{0%,8%,14%,22%,28%,36%,42%,68%{opacity:1}9%,13%,23%,27%,37%,41%,69%,100%{opacity:0}}
 @keyframes blink2{50%{opacity:.35}}
 @keyframes wedel{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(12deg)}}
 @keyframes nebel{50%{transform:translateX(30px)}}
@@ -202,6 +230,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;-webkit-appearance:non
 .a-rauch{animation:rauch 3.5s ease-in-out infinite alternate}
 .a-regen{animation:regen .45s linear infinite}
 .a-blink{animation:blink 3.2s linear infinite}
+.a-zeichen{animation:zeichen 4.6s linear infinite}
+.nur-ruhig{display:none}
 .a-blink2{animation:blink2 1.6s ease-in-out infinite}
 .a-wedel{animation:wedel 1.3s ease-in-out infinite}
 .a-nebel{animation:nebel 14s ease-in-out infinite}
@@ -209,7 +239,10 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;-webkit-appearance:non
 .a-dreh{animation:dreh 2.4s linear infinite}
 .a-fall{animation:fall 1.2s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){
-  .a-flack,.a-rauch,.a-regen,.a-blink,.a-blink2,.a-wedel,.a-nebel,.a-wolke,.a-dreh,.a-fall,.ok.neu{animation:none!important}
+  .a-flack,.a-rauch,.a-regen,.a-blink,.a-zeichen,.a-blink2,.a-wedel,.a-nebel,.a-wolke,.a-dreh,.a-fall,.ok.neu{animation:none!important}
+  .nur-ruhig{display:inline}
+  .kk .kn button.hilf,.gr.hilf{animation:none!important}
+  .kletterer,.seil{transition:none!important}
   #szene.wechsel,.kk,.kk p.z,#tagebuch .e.neu,.akt.blitz{animation:none!important}
 }
 </style>

@@ -21,6 +21,12 @@ const Bt = preload("res://scripts/bergtal.gd")
 const Bib = preload("res://scripts/kit_k6_bib.gd")
 const Schlucht = preload("res://scripts/kit_k6_schlucht.gd")
 const Quality = preload("res://scripts/quality.gd")
+# Stil «Landschaft» (23.12.2026, Probestück): Licht, Boden + Wiese, Wasser, Fels wie Kapitel 7 - nur das Bild, Wege und Orte bleiben
+const StilLicht = preload("res://scripts/stil_licht.gd")
+const StilWiese = preload("res://scripts/stil_wiese.gd")
+const StilWasser = preload("res://scripts/stil_wasser.gd")
+const StilFels = preload("res://scripts/stil_fels.gd")
+const StilKrone = preload("res://scripts/stil_krone.gd")
 
 var bt
 var m
@@ -34,6 +40,11 @@ var _mm_alt: Array = []              # hidden instances of the Bergtal in the st
 var _boden_vorher := Callable()
 var _fertig := false
 var _season_alt = null               # main.season (the date of the sun) before
+var stil := true                     # MW_STIL=alt: the picture as before (to compare)
+var _wiese = null
+var _stil_fels: Material = null
+var _stil_n := 0
+var fels_mis: Array = []             # their steep parts in the rock of the new style (visible, near and far)
 var boden_mis: Array = []            # the ground meshes of the valley (visible, near and far)
 
 # light and fog
@@ -68,6 +79,7 @@ func bauen(bt_, lite_erzwingen := false) -> void:
 	bt = bt_
 	m = bt.m
 	lite = lite_erzwingen or bool(bt.lite) or Quality.lite()
+	stil = OS.get_environment("MW_STIL") != "alt"
 	G.generate()
 	if m.get("season") != null:                              # a summer day (sun from 5:40 to 21:20): the chapter is one day in summer
 		_season_alt = str(m.season)
@@ -89,8 +101,14 @@ func bauen(bt_, lite_erzwingen := false) -> void:
 	_pflanzen()
 	_felsen_und_orte()
 	bib.finish()
+	if stil:
+		if not lite:
+			StilFels.bloecke_waermer(holder, m)
+		_wiese_bauen()
 	var t3 := Time.get_ticks_msec()
 	schlucht.bauen(holder, m, lite)                          # (after the plants: its _steine_weg hides those in the gorge)
+	if stil and not lite and str(m.quality) != "simple":
+		StilFels.schlucht(schlucht, m)
 	_boden_vorher = bt.boden_fn
 	bt.boden_fn = Callable(self, "_boden_fn")
 	_wasser()
@@ -117,6 +135,13 @@ func aufraeumen() -> void:
 		for e in _mm_alt:
 			if is_instance_valid(e[0]):
 				(e[0] as MultiMesh).set_instance_transform(int(e[1]), e[2])
+	if _wiese != null and is_instance_valid(_wiese):
+		_wiese.abbauen()
+	_wiese = null
+	if _stil_fels != null:
+		m.ground_mats.erase(_stil_fels)
+	if kalkwand != null and is_instance_valid(kalkwand):
+		m.ground_mats.erase(kalkwand.material_override)
 	_bt_mesh_alt.clear()
 	_mm_alt.clear()
 	if schlucht != null:
@@ -251,7 +276,27 @@ func _gelaende() -> void:
 				var c0 := Vector2(G.X0 + ci * G.CHUNK, G.Z0 + cj * G.CHUNK)
 				if _chunk_trifft_schlucht(c0):
 					mesh = _mit_loch(mesh)
-				var mi: MeshInstance3D = m.add_mesh(holder, mesh, Vector3.ZERO, bt._gm, "x")
+				var teile := {"boden": mesh, "fels": null}
+				if stil:
+					teile = StilWiese.boden_teile(mesh, Callable(self, "_boden_farbe"), _stil_strecken() if lod == 1 else [], StilWiese.TIEF,
+							lod == 1 and not lite and str(m.quality) != "simple", func(x: float, z: float): return G._weg_sd(Vector2(x, z)).x < 240.0)
+				if teile["fels"] != null:
+					if _stil_fels == null:
+						_stil_fels = StilFels.material(m, StilFels.TON, 0.85)
+					var fi: MeshInstance3D = m.add_mesh(holder, teile["fels"], Vector3.ZERO, _stil_fels, "x")
+					fels_mis.append(fi)
+					var ft: MeshInstance3D = holder.get_child(holder.get_child_count() - 1)
+					ft.material_override = m.tmats["ground"]
+					for g in [fi, ft]:
+						if lod == 1:
+							g.visibility_range_end = near_end
+							g.visibility_range_end_margin = 20.0
+						else:
+							g.visibility_range_begin = near_end - 20.0
+					fi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if lod == 1 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				if teile["boden"] == null:
+					continue
+				var mi: MeshInstance3D = m.add_mesh(holder, teile["boden"], Vector3(0, StilWiese.TIEF, 0) if stil else Vector3.ZERO, bt._gm, "x")
 				var th: MeshInstance3D = holder.get_child(holder.get_child_count() - 1)
 				th.material_override = m.tmats["ground"]
 				boden_mis.append(mi)
@@ -394,7 +439,10 @@ func _wasser_mat() -> StandardMaterial3D:
 
 
 func _wasser() -> void:
-	var wm := _wasser_mat()
+	var wm: Material = _wasser_mat()
+	_stil_wasser = stil and StilWasser.an(m, lite or str(m.quality) == "simple")
+	if _stil_wasser:
+		wm = StilWasser.material(m)
 	# 1) the stream outside the gorge (from the little lake to the north)
 	var pts := G.bach_punkte()
 	var teile: Array = [PackedVector2Array(), PackedVector2Array()]
@@ -421,7 +469,13 @@ func _wasser() -> void:
 				mn = minf(mn, G.hoehe(s.x, s.y))
 			lo = minf(lo, mn + 0.25) if k > 0 else mn + 0.25
 			hs.append(lo)
-		n_seg += _band(tl, hs, 2.0 if tl == teile[0] else 2.8, wm)
+		if stil:
+			hs = StilWasser.ueber_boden(tl, hs, Callable(self, "_h"))
+		if _stil_wasser:
+			n_seg += StilWasser.band(self, tl, hs, 2.0 if tl == teile[0] else 2.8, wm)
+			StilFels.ufersteine(holder, m, tl, Callable(self, "_h"), func(p: Vector2): return _frei_vom_weg(p, 1.2), 7 + tl.size())
+		else:
+			n_seg += _band(tl, hs, 2.0 if tl == teile[0] else 2.8, wm)
 	# 2) the stream in the gorge (on its floor, broken at the falls)
 	var S: Dictionary = G.SCHLUCHT
 	var stuecke := [[float(S["s"][0]) + 3.0, 49.3], [49.7, 124.3], [126.7, float(S["s"][1]) - 1.0]]
@@ -433,7 +487,10 @@ func _wasser() -> void:
 			gp.append(G.schlucht_tal(sv, 0.0))
 			gh.append(schlucht._tab(S["boden"], sv) + 0.12)
 			sv += 1.0
-		n_seg += _band(gp, gh, 1.8, wm)
+		if _stil_wasser:
+			n_seg += StilWasser.band(self, gp, gh, 1.8, wm, -1.0)
+		else:
+			n_seg += _band(gp, gh, 1.8, wm)
 	# 3) the falls: a curtain (the second in front of the hollow behind it)
 	for f in S["faelle"]:
 		var s0 := float(f[0])
@@ -449,6 +506,9 @@ func _wasser() -> void:
 	# 4) the little lake and the pond
 	for lk in [G.SEELI, G.TUEMPEL]:
 		var y := G.see_spiegel(lk)
+		if _stil_wasser:
+			StilWasser.see(self, lk, y, StilWasser.see_material(m))
+			continue
 		var mi: MeshInstance3D = m.add_mesh(holder, bt._lake_mesh(lk, 0.0, 1.08, y), Vector3.ZERO, wm, "pond")
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	info_d["wasser"] = n_seg
@@ -476,6 +536,7 @@ func _band(pts: PackedVector2Array, hs: PackedFloat32Array, w: float, mt: Materi
 
 
 var _fall_mat: Material
+var _stil_wasser := false
 
 
 func _vorhang(at: Vector2, unten: float, oben: float, breite: float, extra_rot := 0.0) -> void:
@@ -497,10 +558,13 @@ func _vorhang(at: Vector2, unten: float, oben: float, breite: float, extra_rot :
 	qm.size = Vector2(breite, oben - unten)
 	var d: Vector2 = (G.SCHLUCHT["achse"] as Vector2).normalized()
 	var rot := Vector3(0, atan2(d.x, d.y) + extra_rot, 0)
-	var mi: MeshInstance3D = m.add_mesh(holder, qm, Vector3(at.x, (oben + unten) * 0.5, at.y), _fall_mat, "pond", rot)
+	var fm: Material = StilWasser.Natur.fall_material(m, breite, oben - unten, false) if _stil_wasser else _fall_mat
+	var mi: MeshInstance3D = m.add_mesh(holder, qm, Vector3(at.x, (oben + unten) * 0.5, at.y), fm, "pond", rot)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.visibility_range_end = 600.0 if lite else 1500.0
-	if not lite:                                             # spray at the foot
+	if _stil_wasser:
+		StilWasser.gischt(self, Vector3(at.x, unten, at.y), breite)
+	elif not lite:                                           # spray at the foot
 		var gis := MeshInstance3D.new()
 		var sp := SphereMesh.new()
 		sp.radius = breite * 0.7
@@ -569,7 +633,10 @@ func _pflanzen() -> void:
 					straeucher.append([Vector3(sp.x, G.hoehe(sp.x, sp.y), sp.y), rng.randf() * TAU, rng.randf_range(0.8, 1.3)])
 		z += schritt
 	bib.many("arve", arven, {"col": "2c4a2a"})
-	bib.many("laerche_alt", laerchen, {"season": season})
+	if stil and not lite:                                    # the same places and sizes with the branches of baeume.gd
+		bib.many("larch", laerchen.map(func(e): return [e[0], e[1], float(e[2]) * 1.45]), {"season": season})
+	else:
+		bib.many("laerche_alt", laerchen, {"season": season})
 	bib.many("larch", laerchen_jung, {"season": season})
 	bib.many("spruce", fichten)
 	bib.many("spruce_dead", duerr)
@@ -577,10 +644,13 @@ func _pflanzen() -> void:
 		bib.many("moospolster", moos)
 	# the giant arolla pines: the five of the riddle (Rätsel 3: 2 · 2½ · 3 · 3½ · 4 arm spans) and more
 	var armspanne := 1.6
+	var kronen_neu := stil and not lite                      # the crown of the giants: branches (baeume.gd) instead of big balls
+	var kronen := []
 	for k in range(5):
 		var q := G.anker_xz("arve_%d" % (k + 1))
 		var umfang := (2.0 + k * 0.5) * armspanne
-		bib.add("riesenarve", Vector3(q.x, G.hoehe(q.x, q.y) - 0.3, q.y), k * 1.3, {"r": umfang / TAU, "v": k % 3})
+		bib.add("riesenarve", Vector3(q.x, G.hoehe(q.x, q.y) - 0.3, q.y), k * 1.3, {"r": umfang / TAU, "v": k % 3, "krone": not kronen_neu})
+		kronen.append([Vector3(q.x, G.hoehe(q.x, q.y) - 0.3, q.y), k * 1.3, umfang / TAU])
 	var gross := 0
 	var versuche := 0
 	while gross < (8 if lite else 14) and versuche < 400:
@@ -594,10 +664,16 @@ func _pflanzen() -> void:
 				nah = true
 		if nah:
 			continue
-		bib.add("riesenarve", Vector3(p.x, G.hoehe(p.x, p.y) - 0.3, p.y), rng.randf() * TAU, {"r": rng.randf_range(0.45, 0.8), "v": rng.randi() % 3})
+		var dr := rng.randf() * TAU                               # (the same order of chance as before)
+		var rr := rng.randf_range(0.45, 0.8)
+		bib.add("riesenarve", Vector3(p.x, G.hoehe(p.x, p.y) - 0.3, p.y), dr, {"r": rr, "v": rng.randi() % 3, "krone": not kronen_neu})
+		kronen.append([Vector3(p.x, G.hoehe(p.x, p.y) - 0.3, p.y), gross * 1.7, rr])
 		gross += 1
 	var hl := G.anker_xz("hohle_laerche")
-	bib.add("laerche_alt", Vector3(hl.x, G.hoehe(hl.x, hl.y) - 0.2, hl.y), deg_to_rad(90.0), {"season": season, "hohl": true, "scale": 1.2})
+	if kronen_neu:
+		StilKrone.bauen(bib, holder, m, kronen)
+		bib.many("larch", [[Vector3(hl.x, G.hoehe(hl.x, hl.y) - 0.2, hl.y), 0.7, 1.7]], {"season": season, "noob": true})
+	bib.add("laerche_alt", Vector3(hl.x, G.hoehe(hl.x, hl.y) - 0.2, hl.y), deg_to_rad(90.0), {"season": season, "hohl": true, "scale": 1.2, "krone": not kronen_neu})
 	# lying trunks and root plates (not on the way: the balance logs of the game come from the course, kit_parcours)
 	var st := 0
 	versuche = 0
@@ -613,7 +689,7 @@ func _pflanzen() -> void:
 		if not _frei_vom_weg(ende, 4.0) or not _frei_vom_weg(anfang, 4.0):
 			continue
 		var y := (G.hoehe(ende.x, ende.y) + G.hoehe(anfang.x, anfang.y)) * 0.5
-		bib.add("stamm", Vector3(p.x, y, p.y), rot, {"l": l, "r": rng.randf_range(0.25, 0.45)})
+		bib.add("stamm", Vector3(p.x, y, p.y), rot, {"l": l, "r": rng.randf_range(0.25, 0.45), "moos": "3a4d22" if stil else "4f6a2c"})
 		if rng.randf() < 0.3:
 			bib.add("wurzelteller", Vector3(anfang.x, G.hoehe(anfang.x, anfang.y) - 0.3, anfang.y), rot + PI * 0.5, {"s": rng.randf_range(0.8, 1.2)})
 		st += 1
@@ -649,8 +725,39 @@ func _pflanzen() -> void:
 			var q := Vector2(cos(a) * float(G.TUEMPEL[1]) * e, sin(a) * float(G.TUEMPEL[2]) * e).rotated(float(G.TUEMPEL[3])) + (G.TUEMPEL[0] as Vector2)
 			wg.append([Vector3(q.x, G.hoehe(q.x, q.y), q.y), rng.randf() * TAU])
 		bib.many("cottongrass", wg)
+	if stil and not lite:
+		_talbaeume(season)
 	info_d["baeume"] = arven.size() + laerchen.size() + laerchen_jung.size() + fichten.size() + duerr.size() + 5 + gross
 	info_d["blumen"] = blumen.size()
+
+
+func _talbaeume(season: String) -> void:
+	"""light larches, arolla pines and dwarf pines on the slopes round the meadow and the end of the valley (only the picture: far from the
+	way and the places, no obstacles)"""
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 6640
+	var L := {"larch": [], "arve": [], "pine_shrub": []}
+	var n := 0
+	for _i in range(4000):
+		if n >= 150:
+			break
+		var p := Vector2(rng.randf_range(-1470, -1190), rng.randf_range(640, 860))
+		var h := G.hoehe(p.x, p.y)
+		if h < 652.0 or h > 735.0 or G.steil(p.x, p.y) > 34.0 or not _frei_vom_weg(p, 13.0) or _bach_nah(p, 5.0) or _im_loch(p) or Bt._ell(p, G.SEELI) < 1.6:
+			continue
+		if StilWiese.rauschen().get_noise_2d(p.x * 0.8, p.y * 0.8) < 0.02 + 0.3 * smoothstep(690.0, 735.0, h):      # in groups
+			continue
+		var zu_nah := false
+		for id in G.ANKER:
+			zu_nah = zu_nah or p.distance_to(G.anker_xz(str(id))) < 11.0
+		if zu_nah:
+			continue
+		var r := rng.randf()
+		var art := "pine_shrub" if r < 0.45 or h > 715.0 else ("larch" if r < 0.8 else "arve")
+		(L[art] as Array).append([Vector3(p.x, h - 0.2, p.y), rng.randf() * TAU, rng.randf_range(0.5, 1.0) if art != "pine_shrub" else rng.randf_range(0.6, 1.2)])
+		n += 1
+	for art in L:
+		bib.many(art, L[art], {"season": season, "noob": true} if art != "arve" else {"col": "33522c", "noob": true})
 
 
 func _bach_nah(p: Vector2, r: float) -> bool:
@@ -661,9 +768,74 @@ func _bach_nah(p: Vector2, r: float) -> bool:
 # =======================================================================================================================
 # rocks and places
 # =======================================================================================================================
+var _stil_im_gang := false           # the narrow passage: walls almost flat (nothing sticks out into it)
+
+
+func _wiese_bauen() -> void:
+	"""grass and flowers round the camera (stil_wiese.gd): meadow, less in the forest, none on the way, in the water, in the gorge"""
+	_wiese = StilWiese.new()
+	holder.add_child(_wiese)
+	_wiese.aufsetzen(bt, {"hoehe": Callable(self, "_h"), "farbe": Callable(self, "_wiese_farbe"), "dichte": Callable(self, "_wiese_dichte"),
+			"strecken": _stil_strecken(), "wald": Callable(G, "wald_k")}, lite or str(m.quality) == "simple")
+
+
+var _strecken_l: Array = []
+
+
+func _stil_strecken() -> Array:
+	"""the way and the stream as stretches [a, b, half width without grass, kind] (outside the gorge)"""
+	if _strecken_l.is_empty():
+		for i in range(G.WEG.size() - 1):
+			if not _im_loch((G.WEG[i] as Vector2).lerp(G.WEG[i + 1], 0.5)):
+				_strecken_l.append([G.WEG[i], G.WEG[i + 1], 0.5, "weg"])
+		var b := G.bach_punkte()
+		for i in range(b.size() - 1):
+			if not _im_loch(b[i]):
+				_strecken_l.append([b[i], b[i + 1], 1.45, "bach"])
+	return _strecken_l
+
+
+func _boden_farbe(c: Color, x: float, z: float) -> Color:
+	"""the colour of the zone in the new style (ground and grass alike); towards the Bergtal (x −944 … −896) back to its own"""
+	var k := 1.0 - smoothstep(-918.0, -897.0, x)
+	if k <= 0.0:
+		return c
+	if x > G.MISCH[1] - 8.0:                                 # (here the zone colours are already those of the Bergtal: bare dark scree)
+		c = c.lerp(Color(0.45, 0.51, 0.22, c.a), 0.85 * smoothstep(G.MISCH[1] - 8.0, G.MISCH[1] + 8.0, x) * k)
+	var o := StilWiese.waldboden(StilWiese.satt(c, x, z), smoothstep(0.08, 0.4, G.wald_k(x, z)), x, z)
+	return c.lerp(o, k)
+
+
+func _wiese_farbe(x: float, z: float) -> Color:
+	return _boden_farbe(G.col_at(int(round((x - G.X0) / G.STEP)), int(round((z - G.Z0) / G.STEP))), x, z)
+
+
+func _wiese_dichte(x: float, z: float) -> Vector2:
+	"""grass and flowers 0 … 1 there; x < 0 = not this valley (there the near field of the Bergtal goes on)"""
+	if x > -903.0 or not G.drin(x, z):
+		return Vector2(-1, 0)
+	var p := Vector2(x, z)
+	if _im_loch(p) or Bt._ell(p, G.SEELI) < 1.12 or Bt._ell(p, G.TUEMPEL) < 1.12:
+		return Vector2.ZERO
+	var h := G.hoehe(x, z)
+	var wk := G.wald_k(x, z)
+	var wiese := smoothstep(640.0, 665.0, z) * smoothstep(820.0, 780.0, z)
+	var gras := lerpf(1.0, 0.6, smoothstep(0.15, 0.6, wk)) * smoothstep(860.0, 720.0, h)
+	return Vector2(gras, (0.45 + 0.55 * wiese) * (1.0 - smoothstep(0.1, 0.5, wk)) * smoothstep(800.0, 700.0, h))
+
+
 func _fels_box(c: Vector3, groesse: Vector3, rot_y: float, kipp := Vector3.ZERO) -> void:
-	var mi: MeshInstance3D = m.add_mesh(holder, m.box(groesse.x, groesse.y, groesse.z), c, Schlucht.fels_material(true),
-			12.0, Vector3(kipp.x, rot_y, kipp.z))
+	var form: Mesh = m.box(groesse.x, groesse.y, groesse.z)
+	var fmt: Material
+	if stil and not lite and str(m.quality) != "simple":
+		if _stil_fels == null:
+			_stil_fels = StilFels.material(m)
+		_stil_n += 1
+		form = StilFels.quader(groesse, 600 + _stil_n, 0.1 if _stil_im_gang else 0.3)
+		fmt = _stil_fels
+	else:
+		fmt = Schlucht.fels_material(true)
+	var mi: MeshInstance3D = m.add_mesh(holder, form, c, fmt, 12.0, Vector3(kipp.x, rot_y, kipp.z))
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if not lite else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.visibility_range_end = 500.0 if lite else 1200.0
 
@@ -671,7 +843,9 @@ func _fels_box(c: Vector3, groesse: Vector3, rot_y: float, kipp := Vector3.ZERO)
 func _felsen_und_orte() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 6616
+	_stil_im_gang = true
 	_gang()
+	_stil_im_gang = false
 	# section 2: the Felsband - rock teeth above the way (north side), boulders, the pulpit
 	var felsband := []
 	for k in range(0, 9):
@@ -737,6 +911,9 @@ func _felsen_und_orte() -> void:
 	wmt.albedo_color = Color(0.82, 0.8, 0.74)
 	wmt.roughness = 0.92
 	wall.material_override = wmt
+	if stil and not lite and str(m.quality) != "simple":      # the same flat wall (the sign lies on it), only its surface
+		wall.mesh = StilFels.faerben(wall.mesh, Color(1.0, 0.3, 0.0))
+		wall.material_override = StilFels.material(m, StilFels.TON_KALK, 0.25)
 	# set into the rock face of kit_k6_gelaende._kalkwand_fels (the ground rises behind the wall line)
 	wall.position = Vector3(zw.x - zn.x * 1.2, zfuss + 13.0, zw.y - zn.y * 1.2)
 	wall.rotation = Vector3(deg_to_rad(3.0), -zyaw, 0)
@@ -881,6 +1058,21 @@ func _kuppel(k: float) -> void:
 		_nebel_kuppel.global_position = m.view_cam.global_position
 
 
+var _stil_wald := 0.0
+var _stil_k := 0.0                   # how strong the light of stil_licht.gd is now (clear day outside: 1)
+
+
+func _innen() -> bool:
+	"""in the passage from the chamber or in the hollow behind the second fall: their own dim light stays"""
+	var p = spieler_tal()
+	if p == null:
+		return false
+	var v := Vector2(p.x, p.z)
+	var tq := G.gang_tq(v)
+	var sq := G.schlucht_sq(v)
+	return (tq.x > -0.3 and tq.x < 0.98 and absf(tq.y) < 3.4) or (sq.x > 124.4 and sq.x < 126.6 and absf(sq.y) < 4.0)
+
+
 func _licht(dt: float) -> void:
 	var std: float = m.hour()
 	if nebel_auto:
@@ -909,6 +1101,15 @@ func _licht(dt: float) -> void:
 	m.env.fog_aerial_perspective = lerpf(0.35, 0.0, smoothstep(0.05, 0.6, nebel))
 	if m.sun == null:
 		return
+	if stil:
+		_stil_k = StilLicht.nachfuehren(_stil_k, dt, m, _innen())
+		var sp = spieler_tal()                               # under the old trees: more warm light from all sides (no black shade)
+		_stil_wald = move_toward(_stil_wald, smoothstep(0.1, 0.5, G.wald_k(sp.x, sp.z)) if sp != null else 0.0, dt * 0.4)
+		var w := StilLicht.OFFEN.duplicate()
+		w["umgebung"] = lerpf(float(w["umgebung"]), 1.95, _stil_wald)
+		w["umgebung_farbe"] = (w["umgebung_farbe"] as Color).lerp(Color(0.84, 0.82, 0.7), _stil_wald)
+		if nebel <= 0.01 and StilLicht.setzen(m, _stil_k, w):
+			return
 	var abend := smoothstep(17.3, 19.8, std)
 	var morgen := 1.0 - smoothstep(7.0, 9.5, std)
 	if abend > 0.0:                                          # warm evening light, alpenglow

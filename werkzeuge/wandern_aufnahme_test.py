@@ -30,6 +30,8 @@ import threading
 import time
 import urllib.request
 
+import ausgelassen
+
 HIER = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HIER)
 PASSWORT = "Wandern-" + base64.b16encode(os.urandom(5)).decode().lower()
@@ -309,6 +311,7 @@ def innen(datei):
         root.destroy()
     else:
         print("  (Fenster übersprungen: kein DISPLAY oder kein tkinter)")
+        ausgelassen.melden("Pi-Fenster", "tkinter oder DISPLAY fehlt")
     stop["on"] = True
     time.sleep(0.2); G["CAMS"][:] = []
     print("Innen-Test " + ("OK" if not FEHLER else "FEHLGESCHLAGEN (%d)" % len(FEHLER)), flush=True)
@@ -445,6 +448,7 @@ def main():
     datei = os.path.abspath(a.datei or neueste())
     if a.innen:
         rc = innen(datei)
+        ausgelassen.schluss()                                # os._exit below: no normal end of Python
         sys.stdout.flush(); sys.stderr.flush()
         os._exit(rc)                                         # the camera threads of MoveEye still run: a normal end of Python sometimes aborts in OpenCV («terminate called …») after «OK»
     if shutil.which("ffmpeg") is None or shutil.which("ffprobe") is None:

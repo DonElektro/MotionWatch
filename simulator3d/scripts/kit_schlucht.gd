@@ -106,6 +106,7 @@ static func fels_material(oben_moos: bool, tint := Color(1, 1, 1)) -> ShaderMate
 	sm.set_shader_parameter("tint", Vector3(tint.r, tint.g, tint.b))
 	return sm
 var _breite_tab: Array = []
+var _nah_frei_an := false             # «nah_frei» of the chapter, see _nah_frei()
 var grat: Dictionary = {}             # Kapitel 5: the set is a ridge over the valley (see the head)
 
 
@@ -121,6 +122,7 @@ func _init(bt_, daten_schlucht: Dictionary) -> void:
 	_boden_tab = S["boden"]
 	_breite_tab = S["breite"]
 	grat = S.get("grat", {})
+	_nah_frei_an = bool(S.get("nah_frei", false))
 
 
 func sq(v: Vector2) -> Vector2:
@@ -358,6 +360,7 @@ func bauen(holder: Node3D, m, lite: bool) -> void:
 		tw.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		holder.add_child(tw)
 	_ausschneiden()
+	_nah_frei(true)
 	_steine_weg()                                          # (before the details: they are multimeshes in the valley too)
 	if grat.is_empty():
 		_details(holder, lite)
@@ -383,7 +386,10 @@ func _ao(hs: PackedFloat32Array, i: int, j: int, ns: int, nq: int, h: float, F: 
 	return clampf(1.0 - 0.45 * conc - 0.3 * fuss, 0.0, 1.0)
 
 
-func _mm(holder: Node3D, mesh: Mesh, mat: Material, xs: Array) -> void:
+var streu := {}                      # name -> {mi, xs}: what lies where (schlucht_optik.gd shows real rocks and plants at the same places)
+
+
+func _mm(holder: Node3D, mesh: Mesh, mat: Material, xs: Array, was := "") -> void:
 	"""many copies in one draw call (web Lite)"""
 	if xs.is_empty():
 		return
@@ -398,6 +404,8 @@ func _mm(holder: Node3D, mesh: Mesh, mat: Material, xs: Array) -> void:
 	mi.material_override = mat
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	holder.add_child(mi)
+	if was != "":
+		streu[was] = {"mi": mi, "xs": xs}
 
 
 func _kanal_bei(sv: float, qv: float) -> bool:
@@ -528,25 +536,25 @@ func _details(holder: Node3D, lite: bool) -> void:
 	kl.height = 1.5
 	kl.radial_segments = 6
 	kl.rings = 3
-	_mm(holder, kl, fels_m, geroell)
+	_mm(holder, kl, fels_m, geroell, "geroell")
 	var gr := SphereMesh.new()
 	gr.radius = 1.0
 	gr.height = 1.7
 	gr.radial_segments = 9 if lite else 14
 	gr.rings = 5 if lite else 8
-	_mm(holder, gr, fels_m, brocken)
+	_mm(holder, gr, fels_m, brocken, "brocken")
 	var dk := BoxMesh.new()
 	dk.size = Vector3(1, 1, 1)
-	_mm(holder, dk, fels_material(true, Color(0.92, 0.9, 0.88)), dach)
+	_mm(holder, dk, fels_material(true, Color(0.92, 0.9, 0.88)), dach, "dach")
 	var sph := SphereMesh.new()
 	sph.radius = 1.0
 	sph.height = 1.6
 	sph.radial_segments = 8 if lite else 12
 	sph.rings = 5 if lite else 7
-	_mm(holder, sph, fels_m, blk)
+	_mm(holder, sph, fels_m, blk, "blk")
 	var bx := BoxMesh.new()
 	bx.size = Vector3(1, 1, 1)
-	_mm(holder, bx, fels_m, sims)
+	_mm(holder, bx, fels_m, sims, "sims")
 	var fm := CylinderMesh.new()                       # a tuft of fern: an open funnel of green
 	fm.top_radius = 0.38
 	fm.bottom_radius = 0.04
@@ -558,7 +566,7 @@ func _details(holder: Node3D, lite: bool) -> void:
 	fmat.albedo_color = Color(0.3, 0.46, 0.18)
 	fmat.roughness = 0.95
 	fmat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	_mm(holder, fm, fmat, farn)
+	_mm(holder, fm, fmat, farn, "farn")
 	var tm := CylinderMesh.new()
 	tm.top_radius = 0.08
 	tm.bottom_radius = 0.16
@@ -566,7 +574,7 @@ func _details(holder: Node3D, lite: bool) -> void:
 	tm.radial_segments = 6
 	var tmat := StandardMaterial3D.new()
 	tmat.albedo_color = Color(0.36, 0.26, 0.18)
-	_mm(holder, tm, tmat, stamm)
+	_mm(holder, tm, tmat, stamm, "stamm")
 	var cm := CylinderMesh.new()                       # larch crown: a slim cone, warm green
 	cm.top_radius = 0.0
 	cm.bottom_radius = 1.4
@@ -575,7 +583,7 @@ func _details(holder: Node3D, lite: bool) -> void:
 	var cmat := StandardMaterial3D.new()
 	cmat.albedo_color = Color(0.42, 0.52, 0.22)
 	cmat.roughness = 0.9
-	_mm(holder, cm, cmat, krone)
+	_mm(holder, cm, cmat, krone, "krone")
 
 
 func _details_grat(holder: Node3D, lite: bool) -> void:
@@ -626,19 +634,19 @@ func _details_grat(holder: Node3D, lite: bool) -> void:
 	kl.height = 1.5
 	kl.radial_segments = 6
 	kl.rings = 3
-	_mm(holder, kl, fels_m, geroell)
+	_mm(holder, kl, fels_m, geroell, "geroell")
 	var gr := SphereMesh.new()
 	gr.radius = 1.0
 	gr.height = 1.7
 	gr.radial_segments = 9 if lite else 14
 	gr.rings = 5 if lite else 8
-	_mm(holder, gr, fels_m, brocken)
+	_mm(holder, gr, fels_m, brocken, "brocken")
 	var za := CylinderMesh.new()                       # a rock tooth: a blunt cone
 	za.top_radius = 0.25
 	za.bottom_radius = 1.0
 	za.height = 1.0
 	za.radial_segments = 6
-	_mm(holder, za, fels_m, zaehne)
+	_mm(holder, za, fels_m, zaehne, "zaehne")
 
 
 func _rect() -> Array:
@@ -661,6 +669,13 @@ func _ausschneiden() -> void:
 	bt.clip_ground(clips)
 
 
+func _nah_frei(an: bool) -> void:
+	"""«nah_frei» of the chapter: the small things that boden_nah.gd plants round the camera (later than _steine_weg) keep out of the set"""
+	var nah = bt.tal.get_node_or_null("boden_nah")
+	if nah != null and _nah_frei_an:
+		nah.frei_halten(drin if an else Callable())
+
+
 func _steine_weg() -> void:
 	"""rocks, grass, flowers of the valley inside the set would float in the air: hidden (scale 0) until the end"""
 	var inv: Transform3D = bt.tal.global_transform.affine_inverse()
@@ -679,6 +694,7 @@ func _steine_weg() -> void:
 
 
 func aufraeumen() -> void:
+	_nah_frei(false)
 	for mi in _mat_alt:
 		if is_instance_valid(mi):
 			(mi as MeshInstance3D).material_override = _mat_alt[mi]

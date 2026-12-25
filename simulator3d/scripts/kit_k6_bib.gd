@@ -36,6 +36,9 @@ func _k6_riesenarve(q: Dictionary) -> Dictionary:
 	for k in range(3):                                                         # thick roots on the ground
 		var a := k * 2.1 + v
 		p.append(C(r * 0.32, r * 3.2, cos(a) * r * 1.1, 0.25, sin(a) * r * 1.1, RINDE, r * 0.4, 0, rad_to_deg(-a), 78, "tree"))
+	if not bool(_q(q, "krone", true)):                                         # (its crown and its bark: stil_krone.gd; here a straight trunk under the bark)
+		p[1] = C(r * 0.55, 5.0, 0, 7.4, 0, RINDE, r * 0.75, 0, 0, 0, "tree")
+		return {"p": p, "t": "tree", "lod": "tree", "low": true, "ob": [["circ", 0, 0, r * 1.05, 16.0]]}
 	var tops := [[0.0, 11.0, 0.0, 3.4], [1.6, 9.0, 0.8, 2.6], [-1.5, 9.6, -0.6, 2.8], [0.4, 13.8, -0.3, 2.4], [-0.6, 15.6, 0.5, 1.6]]
 	if v == 1:
 		tops = [[0.8, 10.0, 0.4, 3.0], [-1.8, 12.0, 0.2, 2.8], [1.2, 13.5, -1.0, 2.2], [-0.4, 16.5, 0.0, 1.8], [2.4, 8.5, 1.4, 2.0]]
@@ -57,6 +60,8 @@ func _k6_laerche_alt(q: Dictionary) -> Dictionary:
 	var col: String = {"fruehling": "6f9c48", "sommer": "4a6e36", "herbst": "d8a42a", "winter": "5a4c40"}.get(season, "4a6e36")
 	var p := [C(0.22, 12.0, 0, 6.0, 0, "5e4230", 0.45, 0, 0, 0, "tree"), K(2.4, 6.5, 0, 6.0, 0, col, 0, 0, 0, "tree"),
 			K(1.8, 5.5, 0.3, 9.4, 0.2, cc(col).darkened(0.06), 0, 0, 0, "tree"), K(1.1, 4.5, -0.2, 12.6, 0, cc(col).lightened(0.05), 0, 0, 0, "tree")]
+	if not bool(_q(q, "krone", true)):
+		p = [p[0]]
 	if bool(_q(q, "hohl", false)):                                             # the hollow larch: a dark opening at the foot
 		p.append(B(0.5, 1.0, 0.1, 0, 0.7, 0.44, "1a140e", 0, 0, 0, "tree"))
 	return {"p": p, "t": "tree", "lod": "tree", "low": true, "ob": [["circ", 0, 0, 0.5, 12.0]]}
@@ -67,7 +72,7 @@ func _k6_stamm(q: Dictionary) -> Dictionary:
 	var l := float(_q(q, "l", 9.0))
 	var r := float(_q(q, "r", 0.35))
 	var y := float(_q(q, "y", r * 0.8))
-	var p := [C(r, l, 0, y, 0, "6a5644", r * 1.1, 0, 0, 90, "tree"), C(r * 0.98, l * 0.85, 0, y + r * 0.35, 0, "4f6a2c", r * 1.02, 0, 0, 90, "tree"),
+	var p := [C(r, l, 0, y, 0, "6a5644", r * 1.1, 0, 0, 90, "tree"), C(r * 0.98, l * 0.85, 0, y + r * 0.35, 0, str(_q(q, "moos", "4f6a2c")), r * 1.02, 0, 0, 90, "tree"),
 			S(r * 1.4, r * 1.6, -l * 0.5, y, 0, RINDE_D, "tree")]
 	for k in range(3):
 		p.append(C(0.06, 1.0, -l * 0.3 + k * l * 0.3, y + r * 0.7, 0.1 * k, "6a5644", 0.09, 25 - 20 * k, 0, 0, "tree"))

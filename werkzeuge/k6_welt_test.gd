@@ -68,6 +68,10 @@ func _lauf() -> void:
 		_ende()
 		return
 	k = m.kit
+	if k.land != null:                                       # the chapter that runs here has a light of its own (Kapitel 2: haze 0.002, after
+		k.land.abbauen()                                     # ours); in the game Kapitel 6 never has it
+		k.land.queue_free()
+		k.land = null
 	c({"do": "frei", "on": true})
 	var bt = k.bt
 	var vorher := {}
@@ -185,7 +189,7 @@ func _gelaende(bt) -> void:
 	print("Punkte unter dem (ausgeschnittenen) Vorland: %d" % tiefer)
 	# holes: the near meshes of the valley + the gorge set cover the rectangle
 	var flaeche := 0.0
-	for mi in w.boden_mis:
+	for mi in w.boden_mis + w.fels_mis:                       # (the steep parts are meshes of their own since 24.12.2026)
 		if (mi as MeshInstance3D).visibility_range_end > 0.0:
 			flaeche += _flaeche_oben(mi.mesh, Rect2(G.X0, G.Z0, G.X1 - G.X0, G.Z1 - G.Z0))
 	var sch: ArrayMesh = w.schlucht.mesh_mi.mesh
@@ -220,7 +224,9 @@ func _flaeche_oben(mesh: ArrayMesh, r: Rect2) -> float:
 	"""the area (from above) of the triangles of the mesh whose centre lies in r"""
 	var arr := mesh.surface_get_arrays(0)
 	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
-	var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+	var idx := PackedInt32Array()
+	if arr[Mesh.ARRAY_INDEX] != null:                        # (the rock parts have no index list)
+		idx = arr[Mesh.ARRAY_INDEX]
 	var f := 0.0
 	if idx.is_empty():
 		for t in range(0, v.size(), 3):

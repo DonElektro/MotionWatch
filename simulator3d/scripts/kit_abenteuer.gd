@@ -275,6 +275,8 @@ func start(o := {}) -> void:
 	main.bt_free = [daten.LAGER.x, daten.LAGER.y, 0.0]
 	main.bt_bed = "bivy"
 	_saved["bt_wall"] = main.get("bt_wall")
+	if main.get("colors") != null:
+		_saved["nass"] = [main.colors.wetness, main.colors.puddle]
 	if main.env != null:                                      # light and colour (21.11.): own tone values, back at stop()
 		_saved["tone"] = [main.env.tonemap_mode, main.env.tonemap_exposure, main.env.tonemap_white, main.env.glow_intensity]
 	if main.get("bt_wall") != null:
@@ -293,6 +295,7 @@ func start(o := {}) -> void:
 	main.weather = str(st0.get("wetter", "clear"))
 	main.set_hour(float(st0.get("stunde", 10.5)))
 	main._set_speed(0.0)
+	_trocken_bei_klar()
 	par = Par.new()
 	if not par.binden(main, daten):
 		stop()
@@ -331,6 +334,7 @@ func start(o := {}) -> void:
 		k3 = load(modul_pfad).new(self)
 		add_child(k3)
 		k3.bauen()
+	land = preload("res://scripts/schlucht_optik.gd").einbauen(self)   # Kapitel 2, 4, 5: the picture in the style of Kapitel 7 (or null)
 	checkpoint_setzen("start")
 	regie.hinter_figur()
 	phase = "spiel"
@@ -345,6 +349,8 @@ func start(o := {}) -> void:
 		return
 	if bool(o.get("weiter", false)):
 		Stand.laden_in(self, n)                             # «Weiterspielen»: what was done / found up to this scene
+	if n > 0:
+		_wetter_nachholen(n)
 	szene_starten(n)
 
 
@@ -456,14 +462,59 @@ var kette := true                        # at the end the next chapter follows (
 
 
 # ---- the chapters one after the other (22.11.2026): the hero, the chooser, the chain ----------------------------------------
+func _film_stellt_uhr(sz: Dictionary) -> bool:
+	for e in ((sz.get("schritte", [{}]) as Array)[0] as Dictionary).get("film", []):
+		if str(e.get("k", "")) == "zeit":
+			return true
+	return false
+
+
+func _datum_setzen() -> void:
+	"""the day of the scene (sun, moon), see story_datum()"""
+	if main.has_method("set_story_datum") and main.get("story_datum") != story_datum():
+		main.set_story_datum(story_datum())
+
+
+func _trocken_bei_klar() -> void:
+	"""Kapitel 1 and 3 (owner 24.12.2026: «Boden trocken und die Sonne scheint»): the clock of the story stands still, so the ground
+	never dried after the rain (white from the sky). With clear weather it is dry; stop() gives back what was before"""
+	if main.weather == "clear" and main.get("colors") != null and bool(daten.get_script_constant_map().get("KLAR_TROCKEN", false)):
+		main.colors.wetness = 0.0
+		main.colors.puddle = 0.0
+
+
+func _wetter_nachholen(n: int) -> void:
+	"""a jump to scene n («Weiterspielen», tests) leaves out the films before it - and with them their weather and hour: Kapitel 1 went on
+	in the rain of its first scene. The last ones of the scenes before count (only chapters with KLAR_TROCKEN)"""
+	if not bool(daten.get_script_constant_map().get("KLAR_TROCKEN", false)):
+		return
+	var st0: Dictionary = daten.get_script_constant_map().get("START", {})
+	var w := str(st0.get("wetter", "clear"))
+	var h := float(st0.get("stunde", 10.5))
+	for i in range(clampi(n, 0, daten.SZENEN.size())):
+		for s in daten.SZENEN[i]["schritte"]:
+			for e in (s as Dictionary).get("film", []):
+				if str(e.get("k", "")) == "wetter":
+					w = str(e.get("w", "clear"))
+				elif str(e.get("k", "")) == "zeit":
+					h = float(e.get("h", h))
+	main.weather = w
+	main.set_hour(h)
+	_trocken_bei_klar()
+
+
 static func kapitel_liste() -> Array:
 	"""the chapters one can play (the chooser, the homepage tile)"""
 	return KAPITEL_FERTIG.duplicate()
 
 
 func story_datum() -> Dictionary:
-	"""the day of the chapter (sun, moon): DATUM of its data file, else STORY_DATUM"""
-	var d = daten.get_script_constant_map().get("DATUM", null) if daten != null else null
+	"""the day of the chapter (sun, moon): DATUM of its data file, else STORY_DATUM; DATUM_SZENEN {scene: day} for single scenes
+	(24.12.2026: Kapitel 1 and 3 have the sun of a summer day, their evenings keep the light they had)"""
+	var km: Dictionary = daten.get_script_constant_map() if daten != null else {}
+	var d = km.get("DATUM", null)
+	if szene_i >= 0 and daten != null and szene_i < daten.SZENEN.size():
+		d = (km.get("DATUM_SZENEN", {}) as Dictionary).get(str(daten.SZENEN[szene_i]["id"]), d)
 	return (d as Dictionary).duplicate() if d is Dictionary and not (d as Dictionary).is_empty() else STORY_DATUM.duplicate()
 
 
@@ -700,6 +751,9 @@ func stop() -> void:
 		k3.aufraeumen()
 		k3.queue_free()
 	k3 = null
+	if land != null and is_instance_valid(land):
+		land.abbauen()
+	land = null
 	if hund != null and is_instance_valid(hund):
 		hund._on_schluss()
 		hund.queue_free()
@@ -717,6 +771,9 @@ func stop() -> void:
 	musik("")
 	if main.has_method("set_story_datum"):
 		main.set_story_datum(_saved.get("story_datum", {}))   # the real date again (Frei erkunden, scenes)
+	if _saved.has("nass") and main.get("colors") != null:
+		main.colors.wetness = float(_saved["nass"][0])
+		main.colors.puddle = float(_saved["nass"][1])
 	if main.has_method("_update_sky"):
 		main._update_sky()                                     # the light as before (_licht())
 	main.auto_visitors = bool(_saved.get("auto", true))
@@ -777,6 +834,8 @@ func szene_starten(n: int) -> void:
 	if hud != null:
 		hud.karte_bild("")                                 # (a map card of the scene before never stays)
 	var sz: Dictionary = daten.SZENEN[szene_i]
+	if not _film_stellt_uhr(sz):
+		_datum_setzen()                                    # (else together with its new hour: no picture of the night with the summer sun)
 	_log("szene:" + str(sz["id"]))
 	Stand.szene_merken(self)                               # (kit_stand.gd: «Weiterspielen» comes back to this scene)
 	if sz.has("start") and szene_i > 0 and (sz["start"] as Array).size() >= 2:
@@ -1212,7 +1271,11 @@ func _process(dt: float) -> void:
 	if phase in ["pause", "ende"]:
 		ein = {}
 		if main.padmap != null:
-			main.padmap.karten_tick(hud._menu if phase == "pause" else hud._ende, main.padmap.devices(), func(): if phase == "pause": pause(false))
+			main.padmap.karten_tick(hud._menu if phase == "pause" else hud._ende, main.padmap.devices(), func():
+				if phase == "pause" and hud._fundbuch != null:            # B in the book: back to the pause menu (Besitzer 25.12.2026)
+					hud.fundbuch(false)
+				elif phase == "pause":
+					pause(false))
 	if k3 != null and phase != "pause":                      # Pause: Rätsel lesen die Tastatur selbst (Esc / Enter am Schloss) - alles ruht
 		ein = k3.tick(dt, ein)
 	if _wechsel_wunsch:
@@ -1291,6 +1354,8 @@ func spaet(dt: float, real_dt: float) -> void:
 	if not running or phase == "laden" or figur == null or not figur.ok():
 		return
 	var ein: Dictionary = get_meta("_ein", {})
+	if par.bruecke != null:
+		par.bruecke.tick(self, dt)
 	if not _wasser_frame():
 		figur.nach(dt, ein)
 	if not nach_klettern.is_empty() and figur.zustand == "boden":
@@ -1429,10 +1494,10 @@ func eingabe(dt: float) -> Dictionary:
 		else:
 			_test = {}
 	k = k.limit_length(1.0)
-	var cam: Camera3D = main.view_cam
-	var fw := -cam.global_transform.basis.z
+	var cb: Basis = regie.lauf_basis() if regie != null else main.view_cam.global_transform.basis   # (Ausblick: the direction stays)
+	var fw := -cb.z
 	if absf(fw.y) > 0.97:
-		fw = cam.global_transform.basis.y                      # the view from above: «up» on the screen is forward
+		fw = cb.y                      # the view from above: «up» on the screen is forward
 	fw.y = 0.0
 	fw = fw.normalized() if fw.length() > 0.01 else Vector3(0, 0, -1)
 	var rt := fw.cross(Vector3.UP).normalized()
@@ -1839,6 +1904,7 @@ func film_eintrag(e: Dictionary, sprung: bool) -> void:
 			personen.erase(str(e["id"]))
 			_person_ziel.erase(str(e["id"]))
 		"zeit":
+			_datum_setzen()
 			main.set_hour(float(e["h"]))
 		"ir":
 			if ir_an != bool(e.get("an", false)):
@@ -1872,6 +1938,7 @@ func film_eintrag(e: Dictionary, sprung: bool) -> void:
 				hund.setzen_welt(par.welt(float(e["s"]) - 0.8, float(e["q"]) + 0.6))
 		"wetter":
 			main.weather = str(e.get("w", "clear"))
+			_trocken_bei_klar()
 		"maggie_lauf":
 			if hund != null and not sprung:
 				hund.zur_figur_laufen(par.welt(float(e["s"]), float(e["q"])), float(e.get("bleib", 0.0)))
@@ -2646,6 +2713,7 @@ func _licht() -> void:
 
 
 var ir_an := false
+var land: Node3D = null              # schlucht_optik.gd (the look of Kapitel 2, 4, 5), null = as before
 
 
 # ---- the map piece over the landscape (cairn puzzle) ------------------------------------------------------------------------
@@ -2927,6 +2995,7 @@ static func control(m, d: Dictionary) -> Dictionary:
 					k._person_ziel.clear()
 					k.phase = "spiel"
 					k.figur.geh_zu("boden")
+					k._wetter_nachholen(i)
 					k.szene_starten(i)
 					return {"ok": true, "kit": k.info()}
 			return {"ok": false, "error": "keine Szene " + v}

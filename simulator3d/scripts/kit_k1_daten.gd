@@ -17,6 +17,9 @@ const ENDE := "Ende von Kapitel 1 – weiter mit Kapitel 2 «Wo der Bach zweimal
 const ACHSE := [Vector2(51.0, 3.0), Vector2(0.0, 1.0)]
 const LAGER := Vector2(44.5, -6.0)                 # MoveEye on its tripod, west of the door (bergtal «frei»)
 const START := {"wetter": "rain", "stunde": 15.5}  # arrival in the rain, afternoon
+const KLAR_TROCKEN := true                          # clear weather: the ground is dry (kit_abenteuer._trocken_bei_klar, 24.12.2026)
+# the morning has the sun of a summer day (in November it stood behind the mountain); afternoon, evening, night and moon keep STORY_DATUM
+const DATUM_SZENEN := {"s10_morgen": {"year": 2026, "month": 7, "day": 15}}
 
 const ROLLEN := ["enkelin", "enkel", "tochter", "sohn"]
 const ROLLE_NAME := {"enkelin": "Enkelin", "enkel": "Enkel", "tochter": "Tochter", "sohn": "Sohn"}
@@ -212,7 +215,7 @@ const SZENEN := [
 			{"t": 7.4, "k": "sag", "wer": "blinki", "text": "Schlafenszeit. Ich wache. MoveEye wacht. Maggie … schnarcht."}]}]},
 	{"id": "s10_morgen", "titel": "Morgen", "start": [-0.5, 5.6], "schritte": [
 		{"film": [
-			{"t": 0.0, "k": "zeit", "h": 9.0},
+			{"t": 0.0, "k": "zeit", "h": 10.0},                    # (24.12.2026, before 9: until 9:45 the sun is behind the mountain)
 			{"t": 0.0, "k": "musik", "z": "entdeckung"},
 			{"t": 0.0, "k": "shot", "art": "establish", "s": -20.0, "q": -10.0, "h": 6.0, "blick": [10.0, -20.0, 0.0], "d": 4.0, "ziel": [0.0, 0.0, 2.0], "groesse": 1.0},
 			{"t": 0.3, "k": "sag", "wer": "erzaehler", "text": "Am Morgen."},

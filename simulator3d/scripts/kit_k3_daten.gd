@@ -17,7 +17,10 @@ const ENDE := "Ende von Kapitel 3 – Fortsetzung folgt."
 const ACHSE := [Vector2(0.0, -300.0), Vector2(-1.0, 0.0)]
 # the camp (bergtal «frei»: tent, MoveEye, the camp people): further east on the shore, away from the course
 const LAGER := Vector2(38.0, -293.0)
-const START := {"wetter": "clear", "stunde": 10.2}
+const START := {"wetter": "clear", "stunde": 11.0}    # (24.12.2026, before 10.2: until 10:45 the sun is behind the mountain)
+const KLAR_TROCKEN := true
+const DATUM := {"year": 2026, "month": 7, "day": 15}   # the sun shines (24.12.2026; in November it stood behind the mountain) …
+const DATUM_SZENEN := {"s11_feuer": {"year": 2026, "month": 11, "day": 21}}   # … the evening at the fire stays as dark as it was
 
 const ROLLEN := ["enkelin", "enkel", "tochter", "sohn"]
 const ROLLE_NAME := {"enkelin": "Enkelin", "enkel": "Enkel", "tochter": "Tochter", "sohn": "Sohn"}
@@ -51,6 +54,10 @@ const DINGE := [
 	{"id": "stamm1", "art": "fund", "s": 3.0, "q": 2.0, "top": 0.0, "form": "holz"},
 	{"id": "stamm2", "art": "fund", "s": 9.0, "q": 3.4, "top": 0.0, "form": "holz"},
 	{"id": "stamm3", "art": "fund", "s": 6.5, "q": -0.6, "top": 0.0, "form": "holz"},
+	# optional finds beside the way (owner 24.12.2026): no goal, no badge, no step waits for them - for the «Fundbuch»
+	{"id": "tasse", "art": "fund", "s": 12.2, "q": -286.4, "top": 0.0, "form": "dose"},
+	{"id": "nest", "art": "fund", "s": 11.0, "q": 0.2, "top": 0.0, "form": "nest"},
+	{"id": "koeder", "art": "fund", "s": -0.8, "q": 3.2, "top": 0.0},
 	# scenes 6–9: around the Seeblock the lake is water (a fall in: back to the landing); the landing is a deck (dry)
 	{"id": "see_block", "art": "wasser", "s": 42.0, "q": 38.0, "ls": 11.0, "lq": 11.0, "top_see": 0.0, "unsichtbar": true},
 ]
@@ -78,6 +85,9 @@ const AKTIONEN := [
 	{"id": "stamm1_nehmen", "art": "fund", "s": 3.0, "q": 2.0, "r": 1.3, "ding": "stamm1"},
 	{"id": "stamm2_nehmen", "art": "fund", "s": 9.0, "q": 3.4, "r": 1.3, "ding": "stamm2"},
 	{"id": "stamm3_nehmen", "art": "fund", "s": 6.5, "q": -0.6, "r": 1.3, "ding": "stamm3"},
+	{"id": "tasse_nehmen", "art": "fund", "s": 12.2, "q": -286.4, "r": 1.2, "ding": "tasse"},
+	{"id": "nest_nehmen", "art": "fund", "s": 11.0, "q": 0.2, "r": 1.2, "ding": "nest"},
+	{"id": "koeder_nehmen", "art": "fund", "s": -0.8, "q": 3.2, "r": 1.2, "ding": "koeder"},
 	{"id": "floss_bauen", "art": "floss_bauen", "s": 5.0, "q": 4.4, "r": 1.8},
 	{"id": "zeichen", "art": "zeichen", "s": 42.0, "q": 34.4, "r": 1.4},
 	{"id": "marke1", "art": "marke", "s": 39.4, "q": 34.6, "r": 0.85},
@@ -116,7 +126,10 @@ const FUNDE := {"stamm1": ["Treibholz", "Ein langer, gerader Stamm – angeschwe
 		"stamm2": ["Treibholz", "Ein zweiter Stamm, etwas krumm, aber stark."],
 		"stamm3": ["Treibholz", "Der dritte Stamm. Mit dem Seil aus dem Rucksack wird das ein Floss."],
 		"kartenstueck": ["Zweites Kartenstück", "Die fehlende Hälfte der Karte: der Weg vom See hinauf zum Biwak."],
-		"notiz": ["Notiz «Treffpunkt Biwak»", "«Treffpunkt Biwak. Wer zuerst da ist, macht Tee. – G.» ({jahr})"]}
+		"notiz": ["Notiz «Treffpunkt Biwak»", "«Treffpunkt Biwak. Wer zuerst da ist, macht Tee. – G.» ({jahr})"],
+		"tasse": ["Verbeulte Blechtasse", "Im Boden ist «G+T {jahr_kurz}» eingeritzt. Hier hat jemand Kaffee gekocht."],
+		"nest": ["Leeres Vogelnest", "Aus Gras und Gämshaar. Die Jungen sind längst ausgeflogen."],
+		"koeder": ["Alter Fischköder", "Ein Löffelchen aus Blech, ganz matt. Darauf eingeritzt: «Wieder nichts. – T.»"]}
 
 # =======================================================================================================================
 # the 11 scenes
