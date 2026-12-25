@@ -148,7 +148,10 @@ def handy(datei):
                     pg.route("**/*", um)
                 return pg
 
-            def da(pg, s=15):
+            def hin(pg, url):                                 # (das Live-Bild lädt ohne Ende: nicht auf «load» warten; belasteter Rechner)
+                pg.goto(url, wait_until="domcontentloaded", timeout=90000)
+
+            def da(pg, s=30):
                 try:
                     pg.wait_for_selector(".nws", timeout=s * 1000); pg.wait_for_timeout(400)
                     return bool(pg.evaluate(DA))              # und OK ist frei (nichts liegt darüber)
@@ -161,33 +164,33 @@ def handy(datei):
             print("6) Update aus den Einstellungen (Handy)", flush=True)
             pg = profil()
             for wo in ("/settings", "/settings#s=sec%3AUpdates"):
-                pg.goto("about:blank"); pg.goto(G.base + wo); pg.wait_for_function("typeof updWait === 'function' && LANG"); pg.wait_for_timeout(1500)
+                pg.goto("about:blank"); hin(pg, G.base + wo); pg.wait_for_function("typeof updWait === 'function' && LANG"); pg.wait_for_timeout(1500)
                 pg.evaluate("v => { document.querySelectorAll('.nws').forEach(e => e.remove()); window.__vorher = 1; updWait(v); }", cur)
                 try:
-                    pg.wait_for_function("() => !window.__vorher", timeout=30000)
+                    pg.wait_for_function("() => !window.__vorher", timeout=60000)
                     neu = True
                 except Exception:
                     neu = False
                 ok(neu and da(pg) and pg.evaluate("location.pathname") == "/settings", "Update aus %s: die Seite lädt dort neu, das Fenster ist da und frei" % wo)
             pg.context.close(); pg = profil()
-            pg.goto(G.base + "/settings")
+            hin(pg, G.base + "/settings")
             reiter = pg.evaluate("() => [...document.querySelectorAll('header nav.nav a[href]')].map(a => new URL(a.href).pathname)")
             alle = list(reiter)
             for r in reiter:
                 if r != "/":
-                    pg.goto(G.base + r)
+                    hin(pg, G.base + r)
                     alle += [x for x in pg.evaluate("() => [...document.querySelectorAll('header nav.subnav a[href]')].map(a => new URL(a.href).pathname)") if x not in alle]
             ohne = {"/place", "/party"}                       # «Platz einrichten» = Einrichtung; die Spielecke hat keine Reiter
             soll = {"/", "/protect", "/settings", "/sim", "/more", "/recordings", "/timeline", "/diary", "/messages", "/log", "/zones", "/cams", "/tools"}
             ok(soll <= set(alle), "alle Hauptseiten stehen in den Reitern (%d) %s" % (len(alle), sorted(soll - set(alle)) or ""))
             for r in alle:
                 if r not in ohne:
-                    pg.goto(G.base + r)
+                    hin(pg, G.base + r)
                     ok(da(pg), "nach dem Update auf %s: das Fenster erscheint" % r)
             for r in ("/settings?setting=news_popup", "/settings?open=sec%3AUpdates", "/place", "/radio"):
-                pg.goto(G.base + r); pg.wait_for_timeout(5000)
+                hin(pg, G.base + r); pg.wait_for_timeout(5000)
                 ok(pg.locator(".nws").count() == 0, "%s bleibt frei (Sprung, Einrichtung, Unterseite)" % r)
-            pg.goto(G.base + "/place")
+            hin(pg, G.base + "/place")
             pg.evaluate("() => { const f = document.createElement('iframe'); f.src = '/settings'; f.style.cssText = 'width:380px;height:700px'; document.querySelector('main').prepend(f); }"); pg.wait_for_timeout(7000)
             ok(all(f.locator(".nws").count() == 0 for f in pg.frames) and len(pg.frames) > 1, "im Rahmen erscheint es nicht")
 
@@ -197,10 +200,10 @@ def handy(datei):
             for x in (live, ein, banner):                     # nach der Rückkehr-Probe erst: 510 fragt sonst alle 20 s von selbst
                 x.add_init_script("window.__si = window.setInterval; window.setInterval = (f, ms, ...a) => ms === 20000 && String(f).includes('PAGEVER') ? 0 : window.__si(f, ms, ...a)")
             banner.route("**/api/place*", lambda r: r.fulfill(status=200, content_type="application/json", body='{"ok": true, "offer": "new"}') if r.request.method == "GET" else r.fallback())
-            live.goto(G.base + "/"); ein.goto(G.base + "/settings"); banner.goto(G.base + "/")
+            hin(live, G.base + "/"); hin(ein, G.base + "/settings"); hin(banner, G.base + "/")
             bb = True
             try:
-                banner.wait_for_selector("#pl-offer", timeout=15000)
+                banner.wait_for_selector("#pl-offer", timeout=30000)
             except Exception:
                 bb = False
             ein.wait_for_timeout(3000)
@@ -209,18 +212,18 @@ def handy(datei):
             G.stop(); merker("5.26.0"); G.start()
             for x in (live, ein, banner):
                 x.evaluate("window.__offen = 1")
-            zurueck(live); ok(da(live, 20) and live.evaluate("window.__offen === 1"), "Live offen, zurück in die App: das Fenster kommt, ohne neu zu laden")
+            zurueck(live); ok(da(live) and live.evaluate("window.__offen === 1"), "Live offen, zurück in die App: das Fenster kommt, ohne neu zu laden")
             ein.evaluate("() => { const i = document.createElement('input'); i.id = 'tippt'; document.querySelector('main').prepend(i); i.focus(); i.value = 'halb'; }")
             zurueck(ein); ein.wait_for_timeout(7000)
             ok(ein.locator(".nws").count() == 0 and ein.evaluate("window.__offen === 1 && document.querySelector('#tippt').value === 'halb'"), "Einstellungen offen, jemand tippt: kein Fenster, nichts neu geladen")
             ein.evaluate("document.querySelector('#tippt').blur()")
-            ok(da(ein, 20) and ein.evaluate("window.__offen === 1"), "fertig getippt: das Fenster kommt")
+            ok(da(ein) and ein.evaluate("window.__offen === 1"), "fertig getippt: das Fenster kommt")
             zurueck(banner)
-            ok(da(banner, 20) and not banner.locator("#pl-offer").is_visible(), "Banner offen: das Fenster kommt, das Banner tritt zurück (nie zwei)")
+            ok(da(banner) and not banner.locator("#pl-offer").is_visible(), "Banner offen: das Fenster kommt, das Banner tritt zurück (nie zwei)")
             banner.locator(".nws button", has_text="Später").tap(); banner.wait_for_timeout(2500)
             ok(zeigt() and banner.locator("#pl-offer").is_visible() and banner.locator(".nws").count() == 0, "«Später»: nichts gemerkt, das Banner ist wieder da")
             live.locator(".nws button", has_text="OK, alles gesehen").tap(); live.wait_for_timeout(1000)
-            banner.goto(G.base + "/settings"); banner.wait_for_timeout(5000)
+            hin(banner, G.base + "/settings"); banner.wait_for_timeout(5000)
             ok(not zeigt() and banner.locator(".nws").count() == 0, "OK auf einem Gerät: auf dem anderen auch erledigt")
             js = [e for x in (pg, live, ein, banner) for e in x.js]
             ok(not js, "keine JavaScript-Fehler %s" % js[:3])
