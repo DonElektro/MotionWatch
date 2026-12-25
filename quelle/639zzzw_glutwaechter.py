@@ -42,7 +42,8 @@ GLUT_AT = 1.5                     # % pan / tilt: the head counts as «at the fi
 GLUT_RING = 2                     # px around the fire region that belong to it (embers spread, aiming is never exact)
 GLUT_COOL_S = 600.0               # the same kind of alarm at most every 10 min
 GLUT_MAX_C = 400.0                # end of the range of the MI48
-GLUT = {"busy": False, "last": None, "jpg": None, "low": None, "next": 0.0, "need_until": 0.0, "note": "", "alarm": None, "cool": {}}
+GLUT = {"busy": False, "last": None, "jpg": None, "low": None, "next": 0.0, "need_until": 0.0, "note": "", "alarm": None, "cool": {},
+        "good": None}                     # good: the last real measurement (a failed check only replaces «last»), for 639zzzzzzzzzzzzzzx
 _GLUT_LOCK = threading.Lock()
 PERM_GET["arm"] = tuple(PERM_GET.get("arm", ())) + ("/api/glut",)        # /api/glut and /api/glut/bild.jpg
 PERM_POST["arm"] = set(PERM_POST.get("arm", ())) | {"/api/glut"}
@@ -215,8 +216,9 @@ def _glut_abort():
     return glut_alarm_busy() or bool(servo_blocked())
 
 
-def glut_head_to(s):
-    """-> (moved, old position, english reason or ''). Never moves in the transport mode; an alarm comes first."""
+def glut_head_to(s, until=0.0):
+    """-> (moved, old position, english reason or ''). Never moves in the transport mode; an alarm comes first.
+    until (639zzzzzzzzzzzzzzx, «Guard tonight»): stop at this time or when a reference scan (315) takes the head."""
     if glut_at_spot(s):
         return False, None, ""
     if glut_transport():
@@ -229,15 +231,19 @@ def glut_head_to(s):
         return False, None, "The head is busy (quick look) - try again in a moment."
     old = servo_pos()
     KOPF["glance"] = "fire"                                  # the round / parking wait, an alarm (higher rank) takes over
-    if not servo_goto(float(s["pan"]), float(s["tilt"]), "glut", wait=True, stop=_glut_abort, timeout=25.0):
+    if not servo_goto(float(s["pan"]), float(s["tilt"]), "glut", wait=True, stop=(lambda: _glut_abort() or time.time() >= until or bool(REFSCAN["busy"])) if until else _glut_abort, timeout=25.0):
         return True, old, "An alarm comes first - try again in a moment." if glut_alarm_busy() else "The head was interrupted."
     time.sleep(0.8)                                          # settle (the module filters over ~0.2 s)
     return True, old, ""
 
 
-def _glut_head_back(moved, old):
+def _glut_head_back(moved, old, until=0.0):
     try:
-        if moved and old is not None and not _glut_abort() and not glut_transport():
+        if until:                                             # «Guard tonight»: a person who walks away does not keep the head at the fire -
+            stop = lambda: bool(REFSCAN["busy"] or STATE.get("tracking") or KOPF.get("alarm") or KOPF.get("tamper") or KOPF.get("turn_req") or servo_blocked())
+            if moved and old is not None and not stop() and not glut_transport():
+                servo_goto(old[0], old[1], "glut", wait=True, stop=stop, timeout=10.0)      # - it waits, so the next try starts from the right place
+        elif moved and old is not None and not _glut_abort() and not glut_transport():
             servo_goto(old[0], old[1], "glut", wait=False)
     finally:
         if KOPF.get("glance") == "fire":
@@ -263,7 +269,7 @@ def glut_teach(who="web"):
                             "t": time.time(), "by": str(who)[:60]}
         res = {"max": round(min(mx, GLUT_MAX_C), 1), "over": mx >= GLUT_MAX_C - 0.5, "new": []}
         ok, buf = cv2.imencode(".jpg", glut_image(f, box, res), [cv2.IMWRITE_JPEG_QUALITY, 85])
-        GLUT.update(jpg=buf.tobytes() if ok else None, low=None, last=None)
+        GLUT.update(jpg=buf.tobytes() if ok else None, low=None, last=None, good=None)
         save_settings()
         log_event("sys", f"Fire watch: fire spot remembered ({who}) at pan {p:.1f} % / tilt {t:.1f} %, hottest {mx:.0f} °C")
         return True, "Fire spot remembered (hottest {t}).", {"t": glut_temp_txt(mx, mx >= GLUT_MAX_C - 0.5)}
@@ -272,8 +278,8 @@ def glut_teach(who="web"):
         _GLUT_LOCK.release()
 
 
-def glut_check(who="web", auto=False):
-    """«Is the fire out?» -> result dict {kind: out / glow / err, max, med, over, new, err, t}"""
+def glut_check(who="web", auto=False, until=0.0):
+    """«Is the fire out?» -> result dict {kind: out / glow / err, max, med, over, new, err, t}; until: see glut_head_to"""
     if not glut_taught():
         return {"kind": "err", "err": "Remember the fire spot first.", "t": time.time()}
     if not _GLUT_LOCK.acquire(blocking=False):
@@ -286,11 +292,11 @@ def glut_check(who="web", auto=False):
         if not str(CFG.get("thermal_source") or ""):
             r = {"kind": "err", "err": "No thermal camera chosen (Settings → Thermal camera)."}
         else:
-            moved, old, why = glut_head_to(s)
+            moved, old, why = glut_head_to(s, until)
             if why:
                 r = {"kind": "err", "err": why}
         if r is None:
-            fr, err = glut_frames()
+            fr, err = glut_frames(timeout=max(1.0, min(10.0, until - time.time())) if until else 10.0)
             if err:
                 r = {"kind": "err", "err": err}
             else:
@@ -303,11 +309,13 @@ def glut_check(who="web", auto=False):
                     glut_watch_eval(r, img)
         r.update(t=time.time(), auto=bool(auto))
         GLUT["last"] = r
+        if r["kind"] != "err" and not STATE.get("persons"):   # (somebody may have stepped in front of the fire)
+            GLUT["good"] = r
         if not auto or r["kind"] == "err":
             log_event("sys", f"Fire watch: check ({who}): " + glut_result_text(r, "en"))
         return r
     finally:
-        _glut_head_back(moved, old)
+        _glut_head_back(moved, old, until)
         GLUT["busy"] = False
         _GLUT_LOCK.release()
 

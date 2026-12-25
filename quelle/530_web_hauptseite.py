@@ -4315,12 +4315,13 @@ async function nightGuard() {
   const b = $("#pr-night"); b.disabled = true;
   const r = await post("/api/night", {lang: LANG}); b.disabled = false;
   const box = $("#night-res"); box.textContent = ""; box.hidden = false;
-  if (!r || !r.ok) { box.textContent = "⚠ " + ((r && r.error) || "error"); return; }
+  if (!r || !r.ok) { box.textContent = "⚠ " + ((r && r.error) || "error"); toast(box.textContent); return; }   // (#pr-card is hidden in the menu style 639zzzg)
   (r.done || []).forEach(x => box.appendChild(el("div", "nr-ok", "✓ " + x)));
   if ((r.missing || []).length) { box.appendChild(el("div", "nr-h", t("Still missing:")));
     r.missing.forEach(x => { const d = el("div", "nr-miss"); d.append(el("b", "", "⚠ " + x.icon + " " + x.title), el("span", "mut", " " + (x.text || "")));
       if (x.tip) d.appendChild(el("div", "htip", "→ " + x.tip)); box.appendChild(d); }); }
   else box.appendChild(el("div", "nr-h", t("Everything ready - good night!")));
+  if (window.mwNacht && mwNacht(r)) return;                // the window with countdown, fire and weather (639zzzzzzzzzzzzzzx)
   toast("🌙 " + t("Guard tonight"));
 }
 // ---- Simple / Expert, symbols, «On start: groups only», the three fold buttons: the bar under the tabs (639o, #mwbar) ----

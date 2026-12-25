@@ -2647,7 +2647,7 @@ class WebStream:
 
         @app.route("/api/night", methods=["POST"])
         def api_night():
-            return reply(night_guard(body().get("lang")))
+            L_ = body().get("lang"); return reply(ns_reply(night_guard(L_), L_))   # the protection first, then fire and weather (639zzzzzzzzzzzzzzx)
 
         @app.route("/api/ai_model", methods=["GET", "POST"])
         def api_ai_model():

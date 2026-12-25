@@ -2060,6 +2060,8 @@ class App:
 
     def _night(self):
         r = night_guard()
+        if ns_tk_open(self, r):                            # with fire and weather (639zzzzzzzzzzzzzzx); otherwise the message box
+            return
         txt = "\n".join("✓ " + x for x in r["done"])
         if r["missing"]:
             txt += "\n\n" + tr("Still missing:") + "\n" + "\n".join("⚠ " + x["title"] + ": " + x["text"] + (("\n   → " + x["tip"]) if x["tip"] else "") for x in r["missing"])
