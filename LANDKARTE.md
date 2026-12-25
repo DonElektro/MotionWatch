@@ -5104,14 +5104,14 @@ Netzwerk-Kamera löschen = überall weg (Besitzer 20.12.2026: gelöschte Netzwer
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: `werkzeuge/unterwegs_reihenfolge_test.py` · Selbsttest `mo_selftest`
 
-### `639zzzzzzzzzzzzzv_stil_apple.py` · 415 Zeilen
-wählbarer Stil «Klassisch / Apple» für die Webseite (Besitzer 21.12.2026) – ein Satz CSS-Werte
-- Einstieg (Kopf): _pf_stil() (PAGE_FILTERS), ST_CSS / ST_HEAD_JS / ST_JS, st_tx(); Zeile «Stil» unter Einstellungen › Darstellung (MS_PAGES «settings», Karte #st-card nach #fx-card); Wert «mw-stil» in web_ui (wie «mw-icons» / «mw-theme»: für alle Geräte)
-- Entscheide (Kopf): Stil wählbar Klassisch / Apple, ab Werk Klassisch, nur Web zuerst (Besitzer 21.12.2026, Codewort 01:56) – siehe unten wörtlich
+### `639zzzzzzzzzzzzzv_stil_apple.py` · 736 Zeilen
+wählbarer Stil «Klassisch / Liste / Kacheln» für die Webseite (Besitzer 21.12.2026; «Kacheln» und der
+- Einstieg (Kopf): _pf_stil() (PAGE_FILTERS), ST_CSS / KA_CSS / KA_IC_JS / ST_HEAD_JS / ST_JS, st_tx(); Zeile «Stil» unter Einstellungen › Darstellung (MS_PAGES «settings», Karte #st-card nach #fx-card); Wert «mw-stil» (classic | apple = «Liste» | kacheln) in web_ui (wie «mw-icons» / «mw-theme»: für alle Geräte)
+- Entscheide (Kopf): Stil wählbar Klassisch / Apple, ab Werk Klassisch, nur Web zuerst (Besitzer 21.12.2026, Codewort 01:56); neuer Stil «Kacheln», «Apple» heisst sichtbar «Liste», «Klassisch» bleibt vorerst ab Werk (Besitzer 25.12.2026, Codewort 00:24) – siehe unten wörtlich
 - Funktionen: `st_tx`, `_pf_stil`, `st_help`, `st_selftest`
 - trägt ein: `PAGE_FILTERS` ← `_pf_stil`
 - Themen (CI): hardware, programm, web
-- Tests: `werkzeuge/sim_stil_test.gd`, `werkzeuge/stil_apple_test.py` · Selbsttest `st_selftest`
+- Tests: `werkzeuge/sim_stil_test.gd`, `werkzeuge/stil_apple_test.py`, `werkzeuge/stil_kacheln_test.py` · Selbsttest `st_selftest`
 
 ### `639zzzzzzzzzzzzzva_web_unterseiten_bausteine.py` · 202 Zeilen
 gemeinsame Bausteine der Unterseiten im neuen Aufbau (Besitzer 23.12.2026): Block, Zeile, Kachel,
@@ -5636,7 +5636,8 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `state_haenger_test.py` – /api/state darf nie hängen (5.23.0, Teile 550 / 020): Funktionen, die /api/state ruft, schreiben ins Protokoll, und
 - `statusbox_test.py` – Status-Anzeige am Pi-Bildschirm und Web-Wächter (Teil 639zzzzzzzs, 145, 550; Besitzer 01.12.2026: «zwei- bis dreimal über den
 - `stego_test.py` – Test «🔏 Botschaft im Bild» (Steganographie, Teil 639zzzzc + Modul funk/stego.js).
-- `stil_apple_test.py` – Test «Stil Klassisch / Apple» (Teil 639zzzzzzzzzzzzzv, Besitzer 21.12.2026).
+- `stil_apple_test.py` – Test «Stil Klassisch / Liste» (Teil 639zzzzzzzzzzzzzv, Besitzer 21.12.2026; der Stil «Apple» heisst sichtbar «Liste», Besitzer
+- `stil_kacheln_test.py` – Test Stil «Kacheln» der Webseite (Teil 639zzzzzzzzzzzzzv, Besitzer 25.12.2026, Vorlage F; Paket 1: Hauptseiten mit Reitern).
 - `stille_fehler_test.py` – Stille Fehler (5.23.0): `except …: pass` / `continue` in quelle/ (auch im Programmtext der Zusatz-ZIP, …_PY).
 - `werkzeuge/stimmen/` (Ordner)
 - `story_figuren_test.gd` – Test «Story-Figuren behalten ihr Aussehen» (Integrator 30.11.2026), ohne Bild, mit der echten Welt (main.tscn):
