@@ -20,6 +20,7 @@ KU_HEAD_JS = ("<script>(function(){try{if(localStorage.getItem('mw-stil')==='kac
               "catch(e){}})();</script>")
 
 KU_IC_JS = r"""{
+"🅰": "<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"3\"/><path d=\"M8.5 16.500L12 7.500l3.500 9M9.800 13.500h4.400\"/>",
 "✎": "<path d=\"M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19zM13.5 7l3.5 3.5\"/>",
 "✏": "=✎",
 "✍": "<path d=\"M4 17l1-3.5L14.5 4l2.5 2.5L7.5 16zM4 21h16M12.5 6l2.5 2.5\"/>",
@@ -281,7 +282,11 @@ html.mw-apple.mw-kacheln main.fxh .list a{min-height:44px;padding:2px 0;display:
 html.mw-apple.mw-kacheln main.fxh .lv{background:#c62828;color:#fff}
 html.mw-apple.mw-kacheln main.fxh .lv.warn{background:#8a4b00;color:#fff}
 html.mw-apple.mw-kacheln main.fxh button{border-radius:22px;background:var(--k-akzent)}
+/* «Warum kein Alarm?» (…zzw), weather: a gap beside the button */
+html.mw-apple.mw-kacheln .wr-st>i[data-ks]{color:inherit}
+html.mw-apple.mw-kacheln .wx-stat button{margin-left:8px}
 /* phone radio (639zzzf) */
+html.mw-apple.mw-kacheln body:has(>main.app) .meta .dot{margin-left:4px}
 html.mw-apple.mw-kacheln:not(.sxnight) body:has(>main.app){--text:var(--k-text);--muted:var(--k-text2);--a:var(--k-akzent);--on:#fff;--ic:var(--k-feld);--fill:var(--k-feld);--dim:var(--k-aus);--bw:0px;--yl:var(--yel)}
 html.mw-apple.mw-kacheln body:has(>main.app) :is(#sym,.prev){color:var(--k-akzent-t)}
 html.mw-apple.mw-kacheln body:has(>main.app) .bl{border-radius:var(--k-rund)}
@@ -305,7 +310,7 @@ KU_JS = r"""<script id="ku-js">
   const D = document.documentElement, KIC = Object.assign({}, (window.MWST && MWST.kic) || /*KUKIC*/{}, /*KUEX*/{});
   Object.keys(KIC).forEach(k => { if (KIC[k][0] === "=") KIC[k] = KIC[KIC[k].slice(1)]; });     // («=x»: the same drawing as x)
   const FREMD = /*KUFREMD*/false;                            // (a page without «Liste»: the classes only with «Kacheln»)
-  const SLOT = ".u-ic, .u-e, .u-p, #vk .ic, #vk .ks span, main.app :is(.ttl, .rw) > .ic, .alm-nf > i" + (window.MWST ? "" : ", .fx-bar > .fx-ic, .mi > i, .gi > .ie"), TEXT = "h1, h2, h3, h4, legend, summary, button, a.btn, .btn, .u-lnk, label.u-btn, b:first-child, strong:first-child, .hsec > summary > .ic";
+  const SLOT = ".u-ic, .u-e, .u-p, #vk .ic, #vk .ks span, main.app :is(.ttl, .rw) > .ic, .alm-nf > i, .wr-r > i:not(.ar), .wr-st > i" + (window.MWST ? "" : ", .fx-bar > .fx-ic, .mi > i, .gi > .ie"), TEXT = "h1, h2, h3, h4, legend, summary, button, a.btn, .btn, .u-lnk, label.u-btn, b:first-child, strong:first-child, .hsec > summary > .ic";
   const NIE = "[data-ks], .ks-t, svg, [contenteditable], textarea, .mi > i, .ie, .gi, .fx-ic, #ms-find, #mwbar > button, .mwb-mt > .ic";      // (the slots of ST_JS symbols() are its own)
   const url = {}, on = () => D.classList.contains("mw-kacheln");
   const sym = k => url[k] || (url[k] = 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" ' +
@@ -327,7 +332,7 @@ KU_JS = r"""<script id="ku-js">
   function weg(s) { const p = s.parentNode; if (!p) return; s.replaceWith(document.createTextNode(s.textContent)); p.normalize(); }
   function malen(w) {
     const q = (sel, f) => { if (w.matches && w.matches(sel)) f(w); w.querySelectorAll(sel).forEach(f); };
-    if (!on()) { q(".ks-t", weg); return; }
+    if (!on()) { q(".ks-t", weg); q(SLOT, e => { if (e.dataset.ks) { delete e.dataset.ks; e.style.removeProperty("--sym"); } }); return; }
     q(".ks-t", s => { if (s.textContent !== s.dataset.kt) weg(s); }); q(SLOT, slot); q(TEXT, text); }
   // a menu of rows (all with symbol and «›») as fields; the last field of a menu fills its row (as ST_JS fields() on the main pages)
   function felder() {

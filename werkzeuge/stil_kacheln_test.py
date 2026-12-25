@@ -117,7 +117,7 @@ TEXT_JS = """() => { const o = []; const w = document.createTreeWalker(document.
     if (/^\\p{Extended_Pictographic}\\uFE0F?$/u.test(n.textContent.trim())) continue;          // (an emoji has its own colours)
     const r = document.createRange(); r.selectNodeContents(n);
     for (const b of r.getClientRects()) { if (b.width < 3 || b.height < 3 || b.top < 0 || b.bottom > innerHeight || b.left < 0 || b.right > innerWidth) continue;
-      const h = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2); if (!h || !(h === e || e.contains(h) || h.contains(e))) continue;
+      if ([.5, .05, .95].some(f => { const h = document.elementFromPoint(b.x + b.width * f, b.y + b.height / 2); return !h || !(h === e || e.contains(h) || h.contains(e)); })) continue;   // (covered, also partly by a floating button)
       let op = 1; for (let x = e; x; x = x.parentElement) op *= parseFloat(getComputedStyle(x).opacity);
       if (op < .05) continue;                                          // (faded out: not shown)
       o.push([n.textContent.trim().slice(0, 30), c.color, [b.x, b.y, b.width, b.height], op]); } }
@@ -126,14 +126,15 @@ TEXT_JS = """() => { const o = []; const w = document.createTreeWalker(document.
 
 UNTER_JS = """() => { const D = document.documentElement, vis = e => e.checkVisibility() && getComputedStyle(e).visibility !== 'hidden';
   const slots = [...document.querySelectorAll('.u-ic, .u-e, #vk .ic, main.app .rw > .ic')].filter(e => vis(e) && !e.children.length && /\\p{Extended_Pictographic}/u.test(e.textContent));
-  const weg = [...document.querySelectorAll('a, button')].filter(vis).some(e => /^(×|✕|‹|←|✕ Zurück)/.test(e.textContent.trim())) || [...document.querySelectorAll('header nav.nav')].some(vis);
+  const weg = [...document.querySelectorAll('a, button')].filter(vis).some(e => /^(×|✕|‹|←|Zurück)/.test(e.textContent.trim())) || [...document.querySelectorAll('header nav.nav')].some(vis);
   return {klassen: [D.classList.contains('mw-apple'), D.classList.contains('mw-kacheln')], css: document.querySelectorAll('#ku-css').length, js: !!window.MWKU, breit: D.scrollWidth - innerWidth,
     offen: slots.filter(e => !e.dataset.ks).map(e => e.textContent.trim()), sym: document.querySelectorAll('[data-ks], .ks-t').length, weg,
     falsch: [...document.querySelectorAll('.ks-t')].filter(e => e.textContent !== e.dataset.kt).length,
     unscharf: [...document.querySelectorAll('header, main, .u-bl, .card')].filter(e => (getComputedStyle(e).backdropFilter || 'none') !== 'none').length,
     luecke: [...document.querySelectorAll('.k-felder')].filter(vis).filter(g => { const V = [...g.children].filter(vis), l = V[V.length - 1]; return l && l.getBoundingClientRect().right < g.getBoundingClientRect().right - 3; }).length,
     felder: document.querySelectorAll('.k-felder').length}; }"""
-WORTE_JS = """() => [...document.querySelectorAll('main :is(h1, h2, h3, button, summary, a.btn, .u-row, .u-tile)')].filter(e => e.checkVisibility() && !e.matches('.ap-lt') && !e.closest('#gd-card'))
+# (#g-open, Bauen «Offene Punkte»: steht je nach Ladezeit der Liste da oder nicht, in jedem Stil)
+WORTE_JS = """() => [...document.querySelectorAll('main :is(h1, h2, h3, button, summary, a.btn, .u-row, .u-tile)')].filter(e => e.checkVisibility() && !e.matches('.ap-lt') && !e.closest('#gd-card') && e.id !== 'g-open')
   .map(e => e.textContent.replace(/\\s+/g, ' ').replace(/[0-9]+/g, '#').trim())"""
 
 
