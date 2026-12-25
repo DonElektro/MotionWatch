@@ -8,9 +8,11 @@ Startet MoveEye ohne Fenster mit der Demo (wie werkzeuge/durchklicken.py) und pr
      Klassen), der Wert «kacheln» geht an den Pi und gilt für ein anderes Gerät; zurück auf «Liste» und «Klassisch»
   3. Menü «Mehr» (Handy 390 px, dunkel und hell): dieselben Punkte in derselben Reihenfolge wie in «Klassisch»; Felder in zwei
      Spalten, rund (22 px), deckend, mindestens 44 px; an jedem Symbol-Platz ein Linien-Symbol (kein Emoji bleibt stehen);
-     Unterzeile höchstens zwei Zeilen, der ganze Text als Tipp (title) und weiter in der Seite; bei ungerader Zahl füllt das letzte
+     Unterzeile höchstens zwei Zeilen und nie abgeschnitten (gemessen: scrollHeight / clientHeight; Handy 390 und 360 px, fünf Sprachen,
+     Mehr / Kameras / Sim), der lange Text als Tipp (title) und weiter in der Seite; bei ungerader Zahl füllt das letzte
      Feld die Zeile (keine Lücke); Kopf ohne Unschärfe; alle Gruppen aufgeklappt
-  4. Einstellungen: alle Bereiche mit Linien-Symbol; Fenster «Zeitraffer»: Schalter als Felder in zwei Spalten, ein einzelner
+  4. Einstellungen: alle Bereiche mit Linien-Symbol; deutsche Titel auch, wenn die Seite ihre späten Skripte erst nach den
+     Einstellungen bekommt (25.12.2026: «Window to the past», «Detection profile» blieben englisch); Fenster «Zeitraffer»: Schalter als Felder in zwei Spalten, ein einzelner
      letzter Schalter über die ganze Breite, antippen schaltet um, genau ein sichtbares ✕
   5. Kontrast am gerenderten Bild (WCAG, schlechtester Bildpunkt unter jedem Text) mindestens 4,5 : 1 auf «Mehr», «Einstellungen»
      und im Fenster «Zeitraffer», dunkel und hell (ausgeschaltete Knöpfe zählen nicht)
@@ -32,6 +34,7 @@ import os
 import re
 import sys
 import tempfile
+import time
 import urllib.request
 
 HIER = os.path.dirname(os.path.abspath(__file__))
@@ -90,16 +93,23 @@ FELDER = """() => { const out = [];
     const cols = c.display === 'grid' ? c.gridTemplateColumns.split(' ').length : 0, gr = g.getBoundingClientRect();
     const F = [...g.children].filter(m => !m.hidden && m.getClientRects().length && m.matches('a.mi, button.mi'));
     const R = F.map(m => { const r = m.getBoundingClientRect(), s = getComputedStyle(m), sm = m.querySelector('small'), b = m.querySelector('b');
-      const lh = sm ? parseFloat(getComputedStyle(sm).lineHeight) : 0, ar = m.querySelector('.ar');
+      const lh = sm ? parseFloat(getComputedStyle(sm, sm.dataset.kurz && getComputedStyle(sm).fontSize === '0px' ? '::before' : null).lineHeight) : 0, ar = m.querySelector('.ar');
       return {name: b ? b.textContent.trim() : '', w: Math.round(r.width), h: Math.round(r.height), x: Math.round(r.left - gr.left), y: Math.round(r.top - gr.top),
         rund: s.borderTopLeftRadius, bg: s.backgroundColor, zeilen: sm && lh ? Math.round(sm.getBoundingClientRect().height / lh * 10) / 10 : 0,
-        ganz: sm ? sm.textContent.trim() : '', tipp: sm ? sm.title : '', gekuerzt: sm ? sm.scrollHeight > sm.clientHeight + 1 : false,
+        ganz: sm ? sm.textContent.trim() : '', kurz: sm ? sm.dataset.kurz || '' : '', id: m.id || m.dataset.ms || '', tipp: sm ? sm.title : '', gekuerzt: sm ? sm.scrollHeight > sm.clientHeight + 1 : false,
         nameganz: b ? b.scrollWidth <= b.clientWidth + 1 && b.scrollHeight <= b.clientHeight + 1 : true,
         pfeil: !!ar && ar.getClientRects().length > 0, breit: m.classList.contains('k-breit')}; });
     // a gap = a row of fields that does not reach the right edge of the grid
     const zeilen = {}; R.forEach(f => { zeilen[f.y] = Math.max(zeilen[f.y] || 0, f.x + f.w); });
     out.push({cols, breite: Math.round(gr.width), felder: R, luecke: Object.values(zeilen).filter(v => v < gr.width - 3).length, bg: c.backgroundColor}); });
   return out; }"""
+# every lower line of a field that is cut (the long text put in on purpose must be found: the measuring itself is checked)
+SCHNITT = """(probe) => { const S = [...document.querySelectorAll('main .mgl > :is(a.mi, button.mi) small')].filter(s => s.getClientRects().length && getComputedStyle(s.closest('.mgl')).display === 'grid');
+  const cut = s => s.scrollHeight > s.clientHeight + 1 || s.scrollWidth > s.clientWidth + 1;
+  if (probe) { const s = S.find(x => x.dataset.kurz); if (!s) return null; const v = s.dataset.kurz; s.dataset.kurz = s.textContent + ' ' + s.textContent; const r = cut(s); s.dataset.kurz = v; return r; }
+  return {n: S.length, ab: S.filter(cut).map(s => (s.closest('.mi').querySelector('b') || {}).textContent + ': ' + (s.dataset.kurz || s.textContent.trim())),
+    kurz: S.filter(s => s.dataset.kurz).map(s => [s.closest('.mi').id || s.closest('.mi').dataset.ms, s.dataset.kurz])}; }"""
+TITEL = """() => [...document.querySelectorAll('#ms-list .lks, #ms-list .mi b, #settings summary .sn')].map(e => e.textContent.trim()).filter(x => /Window to the past|Detection profile/.test(x))"""
 FENSTER = """() => { const P = document.getElementById('ms-page'); if (!P || !P.getClientRects().length) return null;
   const B = [...P.querySelectorAll('.blk')].filter(b => b.getClientRects().length), b = B[0]; if (!b) return {blk: 0};
   const T = [...b.children].filter(e => e.matches('label.row.tg') && e.getClientRects().length), gr = b.getBoundingClientRect();
@@ -113,7 +123,9 @@ TEXT_JS = """() => { const o = []; const w = document.createTreeWalker(document.
   const tops = [...document.querySelectorAll('.fx-win')].filter(e => e.getClientRects().length), top = tops[tops.length - 1];
   while (w.nextNode()) { const n = w.currentNode; if (!n.textContent.trim()) continue; const e = n.parentElement;
     if (e.closest('script,style,svg,option,[data-ks],.ks-t,:disabled,[aria-disabled=true]') || (top && !top.contains(e))) continue;
-    if (!e.checkVisibility()) continue; const c = getComputedStyle(e); if (c.visibility === 'hidden' || parseFloat(c.fontSize) < 2) continue;
+    if (!e.checkVisibility()) continue; const c = getComputedStyle(e); if (c.visibility === 'hidden' || (parseFloat(c.fontSize) < 2 && !e.dataset.kurz)) continue;
+    if (e.dataset.kurz && parseFloat(c.fontSize) < 2) { const b = e.getBoundingClientRect();              // (the short line of a field is drawn by ::before)
+      if (b.top >= 0 && b.bottom <= innerHeight && b.width > 2 && e.contains(document.elementFromPoint(b.x + 5, b.y + b.height / 2))) o.push([e.dataset.kurz, getComputedStyle(e, '::before').color, [b.x, b.y, b.width, b.height], 1]); continue; }
     if (/^\\p{Extended_Pictographic}\\uFE0F?$/u.test(n.textContent.trim())) continue;          // (an emoji has its own colours)
     const r = document.createRange(); r.selectNodeContents(n);
     for (const b of r.getClientRects()) { if (b.width < 3 || b.height < 3 || b.top < 0 || b.bottom > innerHeight || b.left < 0 || b.right > innerWidth) continue;
@@ -351,8 +363,9 @@ def main():
                 pruef({f["bg"] for f in F} == {erw}, "%s: Felder deckend %s %s" % (n, erw, {f["bg"] for f in F}))
                 pruef(not z["emoji"] and z["sym"] >= 20 and not z["symklein"], "%s: an jedem Symbol-Platz ein Linien-Symbol (%d), kein Emoji %s" % (n, z["sym"], z["emoji"][:4]))
                 pruef(all(f["zeilen"] <= 2.1 for f in F), "%s: Unterzeile höchstens zwei Zeilen %s" % (n, [(f["name"], f["zeilen"]) for f in F if f["zeilen"] > 2.1][:3]))
-                kurz = [f for f in F if f["gekuerzt"]]
-                pruef(len(kurz) >= 3 and all(f["tipp"] == f["ganz"] for f in F if f["ganz"]) and all(len(f["ganz"]) > 30 for f in kurz), "%s: %d gekürzte Unterzeilen, der ganze Text als Tipp und in der Seite" % (n, len(kurz)))
+                pruef(not [f for f in F if f["gekuerzt"]], "%s: keine Unterzeile abgeschnitten %s" % (n, [(f["name"], f["kurz"] or f["ganz"]) for f in F if f["gekuerzt"]][:4]))
+                kurz = [f for f in F if f["kurz"]]
+                pruef(len(kurz) >= 10 and all(f["tipp"] == f["ganz"] for f in F if f["ganz"]) and all(len(f["ganz"]) > len(f["kurz"]) for f in kurz), "%s: %d kurze Unterzeilen, der lange Text als Tipp und in der Seite" % (n, len(kurz)))
                 pruef(all(f["nameganz"] and f["pfeil"] for f in F), "%s: Name ganz lesbar, Pfeil sichtbar %s" % (n, [f["name"] for f in F if not (f["nameganz"] and f["pfeil"])][:3]))
                 pruef(all(g["luecke"] == 0 for g in G), "%s: keine Lücke bei ungerader Zahl %s" % (n, [g["luecke"] for g in G]))
                 ung = [g for g in G if len(g["felder"]) % 2]
@@ -365,7 +378,42 @@ def main():
                 pruef(len(K) > 40 and K[0][0] >= 4.5, "%s: Kontrast mindestens 4,5 (%d Texte, kleinster %s)" % (n, len(K), K[:3]))
                 ctx.close()
 
+            print("3b. Unterzeilen ganz lesbar: fünf Sprachen, 390 und 360 px")
+            setzen(base, **{"mw-theme": "dark"})
+            alle = {}
+            for L in TEXTE:
+                setzen(base, **{"mw-lang": L})
+                ctx, pg, fe = kontext(lang=L)
+                for u in ("/more", "/cams", "/sim"):
+                    laden(pg, u)
+                    pg.evaluate("() => document.querySelectorAll('main .kmc details').forEach(d => d.open = true)")
+                    for w in (390, 360):
+                        pg.set_viewport_size({"width": w, "height": 844}); pg.wait_for_timeout(500)
+                        r = pg.evaluate(SCHNITT, False)
+                        pruef(r["n"] >= (18 if u == "/more" else 1) and not r["ab"], "%s %s %d px: %d Unterzeilen, keine abgeschnitten %s" % (L, u, w, r["n"], r["ab"][:4]))
+                    for i, v in r["kurz"]:
+                        alle.setdefault(i, {})[L] = v
+                    if u == "/more":
+                        pruef(pg.evaluate(SCHNITT, True) is True, "%s: Gegenprobe – ein zu langer Text wird als abgeschnitten erkannt" % L)
+                pruef(not fe, "%s: keine JavaScript-Fehler %s" % (L, fe[:2]))
+                ctx.close()
+            pruef(len(alle) >= 13 and all(len(v) == 5 and len(set(v.values())) == 5 for v in alle.values()), "%d kurze Texte, je in fünf Sprachen eigener Wortlaut %s"
+                  % (len(alle), [k for k, v in alle.items() if len(set(v.values())) != 5]))
+            setzen(base, **{"mw-lang": "de"})
+
             print("4. Einstellungen und Fenster «Zeitraffer»")
+            ctx, pg, fe = kontext()
+
+            def spaet(r):                                          # the rest of the page comes 4 s after the script that builds the settings
+                x = r.fetch(); t = x.text(); i = t.find("</script>", t.index("function regroup()")) + 9
+                r.fulfill(response=x, body=t[:i] + '<script src="/spaet.js"></script>' + t[i:])
+            pg.route("**/settings", spaet)
+            pg.route("**/spaet.js", lambda r: (time.sleep(4), r.fulfill(body="", content_type="text/javascript")))
+            laden(pg, "/settings", 4.0)
+            e = pg.evaluate(TITEL)
+            g = pg.evaluate("() => [...document.querySelectorAll('#ms-list .lks')].map(x => x.textContent).join(' | ')")
+            pruef(not e and "Zeitfenster" in g and "Erkennungsprofil" in g, "langsames Laden: Titel und graue Zeilen deutsch %s" % (e[:3] or g[:120]))
+            ctx.close()
             for hell in (False, True):
                 n = "hell" if hell else "dunkel"
                 setzen(base, **{"mw-theme": "light" if hell else "dark"})
@@ -443,6 +491,8 @@ def main():
                 pruef(z["apple"] == (stil == "apple") and not z["kacheln"] and z["sym"] == 0, "%s: keine Klasse mw-kacheln, kein Linien-Symbol gesetzt" % stil)
                 pruef(all(g["cols"] == 0 for g in G) and all(f["w"] > 300 for g in G for f in g["felder"]), "%s: «Mehr» wieder als Zeilen" % stil)
                 pruef(pg.evaluate(PUNKTE) == alt, "%s: dieselben Punkte" % stil)
+                k = pg.evaluate("() => [...document.querySelectorAll('main .mgl > .mi small')].filter(s => parseFloat(getComputedStyle(s).fontSize) < 11 || !/^(none|normal)$/.test(getComputedStyle(s, '::before').content)).length")
+                pruef(k == 0, "%s: die langen Unterzeilen wie bisher (kein kurzer Text) %d" % (stil, k))
                 if stil == "apple":
                     ic = pg.evaluate("() => { const i = [...document.querySelectorAll('.mgl > .mi > i')].find(i => i.getClientRects().length); const c = getComputedStyle(i); return [Math.round(i.getBoundingClientRect().width), c.borderTopLeftRadius, c.backgroundColor, c.fontSize]; }")
                     pruef(ic == [30, "7px", "rgb(44, 44, 46)", "18px"], "Liste: Emoji auf grauem Quadrat wie bisher %s" % ic)
