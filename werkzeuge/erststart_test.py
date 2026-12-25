@@ -139,7 +139,7 @@ def bild(pg, a, name):
 
 def klick(pg, wo, text):
     pg.evaluate("() => { const g = document.querySelector('#gd-card button.ok'); if (g) g.click(); }")   # an explanation card at the bottom (515)
-    pg.locator(wo).locator("button, a", has_text=text).first.click()
+    pg.locator(wo).locator("button" if wo == ".nws" else "button, a", has_text=text).first.click()   # .nws: a news row is a link and may name «Später» in its text
 
 
 # ---------------------------------------------------------------------------------------------------------------------- 1

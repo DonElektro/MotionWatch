@@ -332,7 +332,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_5_34_0.zip"
-ZD_SHA256 = "4ea4352fc7edba1c072294b8ba567b8ae47a6bbbd5457d78c97f92996cc9eddd"
+ZD_SHA256 = "8d732e8ce19265f0853d4e903defe6b9e2d0351ad9a45049f0f026d6bd6ea473"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -70729,18 +70729,18 @@ false
 "einstellung":"buero_status_on"
 },
 "name":{
-"de":"Claude-Guthaben im Status fürs Büro",
-"en":"Claude credit in the status for the office",
-"fr":"Crédit Claude dans l’état pour le bureau",
-"it":"Credito Claude nello stato per l’ufficio",
-"rm":"Credit da Claude en il stadi per il biro"
+"de":"Claude-Guthaben im Büro-Status",
+"en":"Claude credit in the office status",
+"fr":"Crédit Claude dans l’état du bureau",
+"it":"Credito Claude nello stato dell’ufficio",
+"rm":"Credit da Claude en il stadi dal biro"
 },
 "text":{
-"de":"Mit einem Monatsbudget steht in der Status-Datei auch, wie viel Prozent vom Claude-Guthaben übrig sind. Nie Beträge.",
-"en":"With a monthly budget, the status file also says how much of the Claude credit is left, in percent. Never amounts.",
-"fr":"Avec un budget mensuel, le fichier d’état indique aussi le crédit Claude restant en pour cent. Jamais de montants.",
-"it":"Con un budget mensile, il file di stato indica anche il credito Claude rimanente in percento. Mai importi.",
-"rm":"Cun in budget mensil stat en la datoteca dal stadi era quant credit da Claude che resta en pertschient. Mai imports."
+"de":"Zeigt mit einem Monatsbudget den Rest in Prozent, nie Beträge.",
+"en":"With a monthly budget: what is left in percent, never amounts.",
+"fr":"Budget mensuel : le reste en pour cent, jamais de montants.",
+"it":"Con un budget mensile: il resto in percento, mai importi.",
+"rm":"Cun in budget mensil: il rest en pertschient, mai imports."
 },
 "link":{
 "de":"Zum Schalter ›",
@@ -70763,11 +70763,11 @@ false
 "rm":"Verschollen im Bergtal: novas incumbensas"
 },
 "text":{
-"de":"Blinkzeichen nachtippen, unterwegs den Weg wählen und am Felsturm klettern. In der Spielecke einmal «Installieren / aktualisieren» antippen.",
-"en":"Tap the light signals, choose the way and climb the rock tower. In the game corner, tap «Install / update» once.",
-"fr":"Reproduire les signaux lumineux, choisir le chemin et grimper à la tour rocheuse. Dans le coin jeux, toucher une fois «Installer / mettre à jour».",
-"it":"Ripetere i segnali luminosi, scegliere la via e arrampicare sulla torre di roccia. Nell’angolo giochi toccare una volta «Installa / aggiorna».",
-"rm":"Repeter ils segnals da glisch, tscherner la via e raiver vi da la tur da grip. En il chantun da gieus tutgar ina giada «Installar / actualisar»."
+"de":"Blinkzeichen, Wegwahl, Kletterstelle. In der Spielecke einmal «Installieren / aktualisieren» antippen.",
+"en":"Light signals, choice of way, climbing. In the game corner, tap «Install / update» once.",
+"fr":"Signaux lumineux, choix du chemin, escalade. Dans le coin jeux, toucher une fois «Installer / mettre à jour».",
+"it":"Segnali luminosi, scelta della via, arrampicata. Nell’angolo giochi toccare una volta «Installa / aggiorna».",
+"rm":"Segnals da glisch, tscherna da la via, raiver. En il chantun da gieus tutgar ina giada «Installar / actualisar»."
 },
 "link":{
 "de":"Zur Spielecke ›",
@@ -70775,33 +70775,6 @@ false
 "fr":"Vers le coin jeux ›",
 "it":"All’angolo giochi ›",
 "rm":"Tar il chantun da gieus ›"
-}
-},
-{
-"id":"testseite",
-"ziel":{
-"seite":"/homepage"
-},
-"name":{
-"de":"Homepage «Testen»: Fenster ganz zuschieben",
-"en":"Homepage «Test»: slide a window shut",
-"fr":"Page d’accueil «Tester» : fermer une fenêtre en glissant",
-"it":"Homepage «Prova»: chiudere del tutto una finestra",
-"rm":"Pagina d’entrada «Empruvar»: serrar dal tut ina fanestra"
-},
-"text":{
-"de":"Den Griff bis an den Rand ziehen: Ein Fenster ist zu und läuft weiter. Griff antippen oder ziehen öffnet es wieder.",
-"en":"Drag the handle to the edge: one window is shut and keeps running. Tap or drag the handle to open it again.",
-"fr":"Tirer la poignée jusqu’au bord : une fenêtre se ferme et continue de tourner. Toucher ou tirer la poignée la rouvre.",
-"it":"Trascinare la maniglia fino al bordo: una finestra si chiude e continua a funzionare. Toccare o trascinare la maniglia la riapre.",
-"rm":"Trair il manetsch fin a l’ur: ina fanestra è serrada e funcziunescha vinavant. Tutgar u trair il manetsch l’avra puspè."
-},
-"link":{
-"de":"Zur Homepage ›",
-"en":"To the homepage ›",
-"fr":"Vers la page d’accueil ›",
-"it":"Alla homepage ›",
-"rm":"Tar la pagina d’entrada ›"
 }
 },
 {
@@ -70817,11 +70790,11 @@ false
 "rm":"«Nov en questa versiun» sin mintga pagina principala"
 },
 "text":{
-"de":"Das Fenster erscheint nach einem Update auf jeder Hauptseite, auch wenn du in die offene App zurückkehrst. «Später» gilt, bis du die App ganz schliesst und neu öffnest.",
-"en":"After an update the window appears on every main page, also when you return to the open app. «Later» counts until you close the app completely and open it again.",
-"fr":"Après une mise à jour, la fenêtre apparaît sur chaque page principale, aussi quand tu reviens dans l’app ouverte. «Plus tard» vaut jusqu’à ce que tu fermes complètement l’app et la rouvres.",
-"it":"Dopo un aggiornamento la finestra appare su ogni pagina principale, anche quando torni nell’app aperta. «Più tardi» vale finché non chiudi del tutto l’app e la riapri.",
-"rm":"Suenter in’actualisaziun cumpara la fanestra sin mintga pagina principala, era sche ti returnas en l’app averta. «Pli tard» vala fin che ti serras dal tut l’app ed avras puspè ella."
+"de":"Auch bei der Rückkehr in die offene App. «Später» gilt, bis du die App ganz neu startest.",
+"en":"Also when you return to the open app. «Later» counts until you fully restart the app.",
+"fr":"Aussi au retour dans l’app ouverte. «Plus tard» vaut jusqu’au redémarrage complet de l’app.",
+"it":"Anche tornando nell’app aperta. «Più tardi» vale fino al riavvio completo dell’app.",
+"rm":"Era cun returnar en l’app averta. «Pli tard» vala fin che ti avras l’app dal tut da nov."
 },
 "link":{
 "de":"Zum Schalter ›",
@@ -70833,11 +70806,11 @@ false
 }
 ],
 "klein":{
-"de":"«Gesehen» gilt weiter für alle Geräte zusammen. Während du tippst oder im Vollbild bist, wartet das Fenster.",
-"en":"«Seen» still counts for all devices together. While you type or use the full screen, the window waits.",
-"fr":"«Vu» vaut toujours pour tous les appareils ensemble. Pendant que tu écris ou en plein écran, la fenêtre attend.",
-"it":"«Visto» vale sempre per tutti i dispositivi insieme. Mentre scrivi o sei a schermo intero, la finestra aspetta.",
-"rm":"«Vis» vala vinavant per tut ils apparats ensemen. Entant che ti scrivas u es en il maletg entir, spetga la fanestra."
+"de":"Homepage «Testen»: Ein Fenster lässt sich ganz zuschieben und läuft weiter.",
+"en":"Homepage «Test»: a window can be slid shut completely and keeps running.",
+"fr":"Page «Tester» : une fenêtre se ferme entièrement et continue.",
+"it":"Homepage «Prova»: una finestra si può chiudere del tutto e continua a funzionare.",
+"rm":"Pagina d’entrada «Empruvar»: ina fanestra po vegnir serrada dal tut e va vinavant."
 }
 },
 "5.33.0":{
