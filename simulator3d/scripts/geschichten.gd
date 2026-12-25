@@ -610,15 +610,15 @@ class Bild extends Control:
 				var m := size / 2.0
 				draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.35))
 				draw_arc(m + Vector2(0, -6), 11.0, PI, TAU, 16, Color(0.95, 0.8, 0.45), 4.0)
-				draw_line(m + Vector2(-11, -6), m + Vector2(-11, 2), Color(0.95, 0.8, 0.45), 4.0)
-				draw_line(m + Vector2(11, -6), m + Vector2(11, 2), Color(0.95, 0.8, 0.45), 4.0)
+				draw_polyline(PackedVector2Array([m + Vector2(-11, -6), m + Vector2(-11, 2)]), Color(0.95, 0.8, 0.45), 4.0)
+				draw_polyline(PackedVector2Array([m + Vector2(11, -6), m + Vector2(11, 2)]), Color(0.95, 0.8, 0.45), 4.0)
 				draw_rect(Rect2(m + Vector2(-17, 0), Vector2(34, 26)), Color(0.95, 0.8, 0.45))
 				draw_circle(m + Vector2(0, 11), 3.5, Color(0.2, 0.15, 0.08))
 			"teil2":
 				draw_rect(r, Color(0.86, 0.78, 0.6).darkened(0.35))
 				for k in range(1, 4):
-					draw_line(Vector2(w * k / 4.0, 0), Vector2(w * k / 4.0, h), Color(0.33, 0.2, 0.1, 0.2), 1.0)
-				draw_line(Vector2(0, h / 2.0), Vector2(w, h / 2.0), Color(0.33, 0.2, 0.1, 0.2), 1.0)
+					draw_polyline(PackedVector2Array([Vector2(w * k / 4.0, 0), Vector2(w * k / 4.0, h)]), Color(0.33, 0.2, 0.1, 0.2), 1.0)
+				draw_polyline(PackedVector2Array([Vector2(0, h / 2.0), Vector2(w, h / 2.0)]), Color(0.33, 0.2, 0.1, 0.2), 1.0)
 				var pts := [Vector2(w * 0.1, h * 0.8), Vector2(w * 0.3, h * 0.6), Vector2(w * 0.5, h * 0.66), Vector2(w * 0.7, h * 0.4), Vector2(w * 1.02, h * 0.3)]
 				for i in range(pts.size() - 1):
 					draw_dashed_line(pts[i], pts[i + 1], Color(0.72, 0.12, 0.08, 0.7), 2.0, 6.0)

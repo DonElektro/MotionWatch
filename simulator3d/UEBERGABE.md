@@ -1,8 +1,17 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 25.12.2026 · Version **3.137.0** · MoveEye **5.35.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 25.12.2026 · Version **3.137.1** · MoveEye **5.37.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
+
+## NEU 3.137.1 (real-sim-klein, 25.12.2026): Korrekturen – Knöpfe quer, Zelt «Camp», feine Striche
+
+- **Freigabe:** Besitzer (25.12.2026, 19:46): alle drei Korrekturen zusammen, nur bei ganz grüner Prüfung und nach MoveEye 5.37.0; Stand `wip-sim-klein` 359a715c. Reine Fehlerkorrektur, darum dritte Zahl: kein Eintrag in `inhalte/neu_punkte.json` (nur X.Y.0), das Fenster «Neu in dieser Version» zeigt den Text aus «Lies mich».
+- **Handy quer, «Frei erkunden»:** die runden Knöpfe stehen in zwei Spalten, der Rucksack-Knopf ist ganz sichtbar (`erkunden_touch.gd`, `erkunden_hinweise.gd`, `erkunden_hund.gd`).
+- **Knopf «Camp»:** das Zelt ist ein gezeichnetes Linien-Symbol statt eines Emojis (`erkunden_camp.gd`).
+- **Feine Striche** in Symbolen, Karten und Kompass fehlten auf dem HP: überall `draw_polyline` statt `draw_line`; die Ursache ist offen.
+- **Tests:** `frei_erkunden_quer_test.gd`, `camp_knopf_test.gd`, `sim_striche_test.py`; `neu_sim_test.gd` prüft neu auch eine Version X.Y.1.
+- **Offen:** echtes Handy und iPad.
 
 ## NEU 3.137.0 (real-sim-hospiz, 25.12.2026): «Das Hospiz» selbst begehen, Stick zum Gehen am Handy
 

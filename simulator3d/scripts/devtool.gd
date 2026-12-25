@@ -836,11 +836,11 @@ class DevMap extends Control:
 		var gc := Color(1, 1, 1, 0.07)
 		var x := ceilf(float(b[0]) / g) * g
 		while x <= float(b[2]):
-			draw_line(S(Vector2(x, float(b[1]))), S(Vector2(x, float(b[3]))), gc, 1.0)
+			draw_polyline(PackedVector2Array([S(Vector2(x, float(b[1]))), S(Vector2(x, float(b[3])))]), gc, 1.0)
 			x += g
 		var z := ceilf(float(b[1]) / g) * g
 		while z <= float(b[3]):
-			draw_line(S(Vector2(float(b[0]), z)), S(Vector2(float(b[2]), z)), gc, 1.0)
+			draw_polyline(PackedVector2Array([S(Vector2(float(b[0]), z)), S(Vector2(float(b[2]), z))]), gc, 1.0)
 			z += g
 		draw_string(get_theme_default_font(), Vector2(6, size.y - 6), "%s m" % str(g).trim_suffix(".0"), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1, 1, 1, 0.5))
 		if w == "bergtal" and (lite or Bt._hm.is_empty()):

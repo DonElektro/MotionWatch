@@ -287,7 +287,7 @@ func _paint_icon(d: Control, id: String) -> void:
 			# MoveEye 3.93 (Design «Klar» Etappe 2): «?» in a circle like the line symbol of the web header (639zzzc)
 			d.draw_arc(c + Vector2(0, 0.5), minf(d.size.x, d.size.y) * 0.42, 0, TAU, 40, col, w * 0.9, true)
 			d.draw_arc(c + Vector2(0, -3), 4.5, PI, TAU + PI * 0.45, 14, col, w, true)
-			d.draw_line(c + Vector2(1.6, 1.2), c + Vector2(0, 3.5), col, w, true)
+			d.draw_polyline(PackedVector2Array([c + Vector2(1.6, 1.2), c + Vector2(0, 3.5)]), col, w, true)
 			d.draw_circle(c + Vector2(0, 7.5), 1.3, col)
 		"sound":
 			var p := PackedVector2Array([c + Vector2(-6, 4), c + Vector2(-6, -1)])
@@ -298,7 +298,7 @@ func _paint_icon(d: Control, id: String) -> void:
 			d.draw_polyline(p, col, w, true)
 			d.draw_arc(c + Vector2(0, 7.5), 2.0, 0, PI, 6, col, w, true)
 			if not sound_on():
-				d.draw_line(c + Vector2(-8, -8), c + Vector2(8, 8), col, w, true)
+				d.draw_polyline(PackedVector2Array([c + Vector2(-8, -8), c + Vector2(8, 8)]), col, w, true)
 		"reload":
 			d.draw_arc(c, 7.0, -PI * 0.25, PI * 1.6, 20, col, w, true)
 			var e := c + Vector2(cos(-PI * 0.25), sin(-PI * 0.25)) * 7.0
@@ -310,7 +310,7 @@ func _paint_icon(d: Control, id: String) -> void:
 			d.draw_string(f, c + Vector2(-tw / 2.0, 5), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, col)
 		"menu":
 			for y in [-5.0, 0.0, 5.0]:
-				d.draw_line(c + Vector2(-7, y), c + Vector2(7, y), col, w, true)
+				d.draw_polyline(PackedVector2Array([c + Vector2(-7, y), c + Vector2(7, y)]), col, w, true)
 		"fs":
 			for s in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
 				var k: Vector2 = c + s * 7.0
@@ -319,7 +319,7 @@ func _paint_icon(d: Control, id: String) -> void:
 			var u := -1.0 if not folded else 1.0
 			d.draw_polyline(PackedVector2Array([c + Vector2(-6, -u * 3), c + Vector2(0, u * 3), c + Vector2(6, -u * 3)]), col, w, true)
 		"dev":
-			d.draw_line(c + Vector2(-7, 7), c + Vector2(1.5, -1.5), col, 3.0, true)
+			d.draw_polyline(PackedVector2Array([c + Vector2(-7, 7), c + Vector2(1.5, -1.5)]), col, 3.0, true)
 			d.draw_arc(c + Vector2(4.5, -4.5), 4.2, -PI / 4.0 + 0.95, -PI / 4.0 + TAU - 0.95, 16, col, 2.4, true)
 		"theme":
 			d.draw_arc(c, 7.0, 0, TAU, 24, col, w, true)

@@ -1412,7 +1412,7 @@ func _build_crosshair(layer: CanvasLayer) -> void:
 		var c := Color(1.0, 0.25, 0.2, 0.95)
 		main.crosshair.draw_arc(p, 18.0, 0.0, TAU, 40, c, 2.0)
 		for d in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
-			main.crosshair.draw_line(p + d * 8.0, p + d * 30.0, c, 2.0)
+			main.crosshair.draw_polyline(PackedVector2Array([p + d * 8.0, p + d * 30.0]), c, 2.0)
 		main.crosshair.draw_circle(p, 1.5, c)
 		var f := ThemeDB.fallback_font
 		var txt = "Gewehr (unblutig): Treffer %d von %d Schüssen · %d Punkte · G: Gewehr aus" % [main.hits, main.shots, main.points]

@@ -51,7 +51,7 @@ func _draw() -> void:
 				var a := lerpf(a0, a1, float(k) / 8.0)
 				pts.append(c + Vector2(cos(a), sin(a)) * (r - 2.0))
 			draw_colored_polygon(pts, Color(0.2, 0.5, 0.95, 0.85))
-		draw_line(c + Vector2(cos(a0), sin(a0)) * r * 0.3, c + Vector2(cos(a0), sin(a0)) * r, Color(1, 1, 1, 0.25), 1.5)
+		draw_polyline(PackedVector2Array([c + Vector2(cos(a0), sin(a0)) * r * 0.3, c + Vector2(cos(a0), sin(a0)) * r]), Color(1, 1, 1, 0.25), 1.5)
 		var am := (a0 + a1) * 0.5
 		var tp := c + Vector2(cos(am), sin(am)) * r * 0.66
 		var nm: String = eintraege[i][1]

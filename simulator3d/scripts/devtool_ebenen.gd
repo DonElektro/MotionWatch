@@ -873,8 +873,8 @@ func draw_map(m: Control) -> void:
 		for e in _start_list:
 			if e[2] != null:
 				var p2: Vector2 = m.S(e[2])
-				m.draw_line(p2 - Vector2(4, 4), p2 + Vector2(4, 4), e[1], 2.0)
-				m.draw_line(p2 - Vector2(4, -4), p2 + Vector2(4, -4), e[1], 2.0)
+				m.draw_polyline(PackedVector2Array([p2 - Vector2(4, 4), p2 + Vector2(4, 4)]), e[1], 2.0)
+				m.draw_polyline(PackedVector2Array([p2 - Vector2(4, -4), p2 + Vector2(4, -4)]), e[1], 2.0)
 	if on["lights"]:
 		for e in _lights:
 			var lw2 = dev.to_world(e[0])

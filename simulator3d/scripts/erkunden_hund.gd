@@ -72,6 +72,7 @@ var _erde: CPUParticles3D = null
 var _loch: MeshInstance3D = null
 var meldung := ""
 var _sig := ""
+var _nochmal := 0                      # phone across: the rows of the bar fit its new width only in the next frames
 var _ziele: Node3D = null            # hund_beissziele.gd: Äste, Stöcke, Wanderstöcke um den Startplatz
 var _ziele_szene := ""
 var _riemen: MeshInstance3D = null   # der Riemen am getragenen Rucksack
@@ -288,10 +289,17 @@ func _process(dt: float) -> void:
 	_bar.visible = not person.ruhig() and not (person.gestalten != null and person.gestalten.offen) and not person.leisten_aus("hund")   # (21.12.2026)
 	var sig := "%s|%s|%s|%s|%s|%s|%s|%s|%s" % [steuert, person_folgt, spielzeug_art(), gang.trick if bereit() else "", beissen.is_empty(),
 			hund_gewuenscht(), bool(_bar.get_meta("zu", false)), get_viewport().get_visible_rect().size, T.version]
+	if person.touch != null and person.touch.quer():           # phone across: it follows the stick and the bar of «Erkunden»
+		sig += "|%s|%s" % [person.touch.mitte(), main.handy.geh.position]
 	if sig != _sig:                                         # (nur wenn sich etwas geändert hat: Leistung auf dem Pi)
 		_sig = sig
 		_beschriften()
 		_layout()
+		_nochmal = 2
+	elif _nochmal > 0:
+		_nochmal -= 1
+		if person.touch != null and person.touch.quer():
+			_layout()
 	_rad_tick()
 	_spielzeug_tick(dt)
 	if not bereit():
@@ -1205,7 +1213,15 @@ func _layout() -> void:
 		for id2 in _knoepfe:
 			if not id2 in ["wechsel", "rad"]:
 				(_knoepfe[id2] as Button).visible = false
-	if s.x >= 768.0:
+	if person.touch != null and person.touch.quer():          # phone across: small above the stick, open between buttons and stick
+		var m: Rect2 = person.touch.mitte()
+		var w3: float = 220.0 if zu else m.size.x
+		_bar.custom_minimum_size = Vector2(w3, 0)
+		_bar.size = Vector2(w3, 0)
+		_bar.reset_size()
+		_bar.position = Vector2(s.x - 8.0 - w3, main.handy.geh.position.y - 6.0 - _bar.size.y) if zu \
+				else Vector2(m.position.x, s.y - 8.0 - _bar.size.y)
+	elif s.x >= 768.0:
 		var w := minf(640.0, s.x - 420.0) if not zu else 220.0
 		_bar.custom_minimum_size = Vector2(w, 0)
 		_bar.size = Vector2(w, 0)

@@ -164,7 +164,7 @@ func _icon(kind: String, k := 1.3) -> Control:
 		c.draw.connect(func():
 			for i in range(3):
 				var y: float = (5.0 + i * 5.0) * k
-				c.draw_line(Vector2(3.0 * k, y), Vector2(17.0 * k, y), UI.TXT, 2.0 * k, true))
+				c.draw_polyline(PackedVector2Array([Vector2(3.0 * k, y), Vector2(17.0 * k, y)]), UI.TXT, 2.0 * k, true))
 		return c
 	var ic := UI.group_icon(kind)
 	ic.scale = Vector2(k, k)
@@ -319,7 +319,7 @@ func _build_sheet() -> void:
 	var grab := Control.new()                            # der Griff: nach unten wischen = zu
 	grab.custom_minimum_size = Vector2(0, 22)
 	grab.mouse_filter = Control.MOUSE_FILTER_STOP
-	grab.draw.connect(func(): grab.draw_line(Vector2(grab.size.x / 2 - 20, 12), Vector2(grab.size.x / 2 + 20, 12), UI.MUT, 5.0, true))
+	grab.draw.connect(func(): grab.draw_polyline(PackedVector2Array([Vector2(grab.size.x / 2 - 20, 12), Vector2(grab.size.x / 2 + 20, 12)]), UI.MUT, 5.0, true))
 	grab.gui_input.connect(_drag_input)
 	v.add_child(grab)
 	var hd := HBoxContainer.new()

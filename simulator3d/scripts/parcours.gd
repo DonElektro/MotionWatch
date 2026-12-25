@@ -1021,7 +1021,7 @@ func _paint() -> void:
 	c.draw_rect(Rect2(o, Vector2(w, h)), Color(0.5, 0.6, 0.7, 0.35), false, 1.0)
 	for g in [5.0, 15.0]:                                     # lines at 5° and 15°
 		var y: float = o.y + h - float(g) / 30.0 * h
-		c.draw_line(Vector2(o.x, y), Vector2(o.x + w, y), Color(0.5, 0.6, 0.7, 0.25), 1.0)
+		c.draw_polyline(PackedVector2Array([Vector2(o.x, y), Vector2(o.x + w, y)]), Color(0.5, 0.6, 0.7, 0.25), 1.0)
 		c.draw_string(f, Vector2(o.x + w - 26, y - 2), "%d°" % int(g), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.6, 0.7, 0.8))
 	if cv.size() >= 2:
 		var t1: float = float(cv[-1][0])
@@ -1035,7 +1035,7 @@ func _paint() -> void:
 			if bool(p[3]):
 				col = Color(0.65, 0.65, 0.7)                         # hidden behind something
 			if prev != Vector2.INF:
-				c.draw_line(prev, q, col, 2.0)
+				c.draw_polyline(PackedVector2Array([prev, q]), col, 2.0)
 			prev = q
 		var m: Dictionary = cur["m"]
 		c.draw_string(f, o + Vector2(4, 14), "Fehler %.1f° · im Bild %.0f %% · Verluste %d" % [float(cv[-1][1]), _pct(float(m["frame"]), float(m["active"])), int(m["losses"])],

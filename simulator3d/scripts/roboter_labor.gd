@@ -1345,31 +1345,31 @@ static func draw_icon(d: Control, kind: String, col: Color) -> void:
 			d.draw_rect(Rect2(c + Vector2(-7, -6) * s, Vector2(14, 9) * s), col, false, w)
 			d.draw_circle(c + Vector2(-3, -1.5) * s, 1.6 * s, col)
 			d.draw_circle(c + Vector2(3, -1.5) * s, 1.6 * s, col)
-			d.draw_line(c + Vector2(0, -6) * s, c + Vector2(0, -9.5) * s, col, w)
+			d.draw_polyline(PackedVector2Array([c + Vector2(0, -6) * s, c + Vector2(0, -9.5) * s]), col, w)
 			d.draw_circle(c + Vector2(0, -10) * s, 1.5 * s, col)
 			for i in 3:
 				d.draw_rect(Rect2(c + Vector2(-8.5 + i * 6.0, 5) * s, Vector2(5, 4) * s), col)
-			d.draw_line(c + Vector2(-9, 9) * s, c + Vector2(-10.5, 11) * s, col, w * 0.7)
-			d.draw_line(c + Vector2(9, 9) * s, c + Vector2(10.5, 11) * s, col, w * 0.7)
+			d.draw_polyline(PackedVector2Array([c + Vector2(-9, 9) * s, c + Vector2(-10.5, 11) * s]), col, w * 0.7)
+			d.draw_polyline(PackedVector2Array([c + Vector2(9, 9) * s, c + Vector2(10.5, 11) * s]), col, w * 0.7)
 		"kreuz":
-			d.draw_line(c + Vector2(-4, -4) * s, c + Vector2(4, 4) * s, col, w, true)
-			d.draw_line(c + Vector2(-4, 4) * s, c + Vector2(4, -4) * s, col, w, true)
+			d.draw_polyline(PackedVector2Array([c + Vector2(-4, -4) * s, c + Vector2(4, 4) * s]), col, w, true)
+			d.draw_polyline(PackedVector2Array([c + Vector2(-4, 4) * s, c + Vector2(4, -4) * s]), col, w, true)
 		"tab_fahren":                                    # joystick: base, stick, knob
 			d.draw_rect(Rect2(c + Vector2(-8, 5) * s, Vector2(16, 4) * s), col, false, w)
-			d.draw_line(c + Vector2(0, 5) * s, c + Vector2(2.5, -3) * s, col, w)
+			d.draw_polyline(PackedVector2Array([c + Vector2(0, 5) * s, c + Vector2(2.5, -3) * s]), col, w)
 			d.draw_circle(c + Vector2(3, -5) * s, 3.2 * s, col)
 		"tab_haltung":                                   # a standing person
 			d.draw_circle(c + Vector2(0, -7.5) * s, 2.6 * s, col)
-			d.draw_line(c + Vector2(0, -4) * s, c + Vector2(0, 3) * s, col, w)
-			d.draw_line(c + Vector2(-6, -1.5) * s, c + Vector2(6, -1.5) * s, col, w)
-			d.draw_line(c + Vector2(0, 3) * s, c + Vector2(-4, 10) * s, col, w)
-			d.draw_line(c + Vector2(0, 3) * s, c + Vector2(4, 10) * s, col, w)
+			d.draw_polyline(PackedVector2Array([c + Vector2(0, -4) * s, c + Vector2(0, 3) * s]), col, w)
+			d.draw_polyline(PackedVector2Array([c + Vector2(-6, -1.5) * s, c + Vector2(6, -1.5) * s]), col, w)
+			d.draw_polyline(PackedVector2Array([c + Vector2(0, 3) * s, c + Vector2(-4, 10) * s]), col, w)
+			d.draw_polyline(PackedVector2Array([c + Vector2(0, 3) * s, c + Vector2(4, 10) * s]), col, w)
 		"tab_bauen":                                     # a wrench
-			d.draw_line(c + Vector2(-7, 7) * s, c + Vector2(2, -2) * s, col, w * 1.5, true)
+			d.draw_polyline(PackedVector2Array([c + Vector2(-7, 7) * s, c + Vector2(2, -2) * s]), col, w * 1.5, true)
 			d.draw_arc(c + Vector2(4.5, -4.5) * s, 4.4 * s, -PI / 4.0 + 0.95, -PI / 4.0 + TAU - 0.95, 16, col, w * 1.1, true)
 		"tab_welt":                                      # a globe
 			d.draw_arc(c, 8.5 * s, 0, TAU, 32, col, w, true)
-			d.draw_line(c + Vector2(-8.5, 0) * s, c + Vector2(8.5, 0) * s, col, w * 0.7)
+			d.draw_polyline(PackedVector2Array([c + Vector2(-8.5, 0) * s, c + Vector2(8.5, 0) * s]), col, w * 0.7)
 			var pts := PackedVector2Array()
 			for i in 17:
 				var a := -PI / 2.0 + PI * i / 16.0
@@ -1380,7 +1380,7 @@ static func draw_icon(d: Control, kind: String, col: Color) -> void:
 				pts2.append(Vector2(2.0 * c.x - p.x, p.y))
 			d.draw_polyline(pts2, col, w * 0.7, true)
 		"tab_messen":                                    # bar chart
-			d.draw_line(c + Vector2(-9, 9) * s, c + Vector2(9, 9) * s, col, w * 0.7)
+			d.draw_polyline(PackedVector2Array([c + Vector2(-9, 9) * s, c + Vector2(9, 9) * s]), col, w * 0.7)
 			for e in [[-7.0, 6.0], [-2.0, 11.0], [3.0, 16.0]]:
 				d.draw_rect(Rect2(c + Vector2(e[0], 8.0 - e[1]) * s, Vector2(4, e[1]) * s), col)
 		"stopp":
@@ -1403,7 +1403,7 @@ static func draw_icon(d: Control, kind: String, col: Color) -> void:
 				var a := deg_to_rad(float(kind.substr(5)))
 				var dir := Vector2(sin(a), -cos(a))
 				var nrm := Vector2(-dir.y, dir.x)
-				d.draw_line(c - dir * 6.5 * s, c + dir * 2.0 * s, col, w, true)
+				d.draw_polyline(PackedVector2Array([c - dir * 6.5 * s, c + dir * 2.0 * s]), col, w, true)
 				d.draw_colored_polygon(PackedVector2Array([c + dir * 7.5 * s, c + dir * 1.0 * s + nrm * 5.0 * s,
 						c + dir * 1.0 * s - nrm * 5.0 * s]), col)
 
