@@ -70,6 +70,7 @@ var _deckel: Node3D = null
 var _raeder: Array = []
 var _rahmen: MeshInstance3D = null
 var _auf_t := -1.0
+var _schub := 0.0                      # m: so weit steht der Kasten tiefer im Bild (Handy quer: Platz für die Karte oben)
 var _falsch := false
 var _nav := Vector2.ZERO
 var _nav_t := 0.0
@@ -640,6 +641,9 @@ func oeffnen() -> bool:
 	return false
 
 
+var _px_m := 600.0                     # Punkte pro Meter am Kasten
+
+
 func _kamera_kasten() -> void:
 	"""die Ansicht vor dem Kasten: so nah, dass die Knöpfe an den Rädern nicht aufeinander liegen – auch hochkant"""
 	var m = _main()
@@ -649,11 +653,12 @@ func _kamera_kasten() -> void:
 	var k := 2.0 * tan(deg_to_rad(fov * 0.5))
 	var d := minf(s.y / (k * (58.0 / RAD_AB)), 1.35)          # mindestens 58 Punkte von Rad zu Rad
 	d = clampf(maxf(d, 0.72 / (k * minf(1.0, s.x / maxf(1.0, s.y))) if s.x >= 420.0 else 0.0), 0.55, 1.9)
-	var auge: Vector3 = _kasten.global_transform * Vector3(0, 0.05, 0.24 + d)
+	_px_m = s.y / (k * d)
+	var auge: Vector3 = _kasten.global_transform * Vector3(0, 0.05 + _schub, 0.24 + d)
 	m.view_mode = 0
 	c.fov = fov
 	c.near = 0.05
-	c.global_transform = Transform3D(Basis.IDENTITY, auge).looking_at(_kasten.global_transform * Vector3(0, 0, 0.2), Vector3.UP)
+	c.global_transform = Transform3D(Basis.IDENTITY, auge).looking_at(_kasten.global_transform * Vector3(0, _schub, 0.2), Vector3.UP)
 
 
 func _knopf(t: String, cb: Callable, gr := Vector2(0, 46)) -> Button:
@@ -670,7 +675,10 @@ func _kasten_ebene(zeigen: bool) -> void:
 	if not zeigen:
 		if _k_ebene != null and is_instance_valid(_k_ebene):
 			_k_ebene.queue_free()
+			if h.spiel._sag != null:                         # Blinki wieder unten in der Mitte (horror_spiel.gd bauen)
+				h._anchor(h.spiel._sag, 0.5, 1.0, 0.5, 1.0, -320, -78, 320, -40)
 		_k_ebene = null
+		_schub = 0.0
 		_k_tasten.clear()
 		return
 	if _k_ebene != null and is_instance_valid(_k_ebene):
@@ -722,6 +730,12 @@ func _kasten_ebene(zeigen: bool) -> void:
 	_kasten_layout()
 
 
+func _finger() -> bool:
+	"""bedient man mit dem Finger (Touchscreen oder Handy-Modus)?"""
+	var ha = _main().get("handy")
+	return DisplayServer.is_touchscreen_available() or (ha != null and bool(ha.on)) or str(_ex().device) == "touch"
+
+
 func _kasten_text() -> void:
 	if _k_lbl == null or not is_instance_valid(_k_lbl):
 		return
@@ -731,7 +745,7 @@ func _kasten_text() -> void:
 	var pm = _main().get("padmap")
 	if pm != null and pm.zuletzt_pad():
 		t += "\n" + T.t("✚ stellt die Ziffern · A öffnet · B zeigt die Karte")
-	elif DisplayServer.is_touchscreen_available():
+	elif _finger():
 		t += "\n" + T.t("Tippe auf ▲ und ▼, dann auf «Öffnen».")
 	else:
 		t += "\n" + T.t("Pfeile oder 0–9 stellen die Ziffern · Enter öffnet")
@@ -739,18 +753,47 @@ func _kasten_text() -> void:
 
 
 func _kasten_layout() -> void:
+	for i in range(3):                                       # (Karte, Räder und Kamera hängen voneinander ab: gleich fertig rechnen)
+		_sortieren(_k_kopf)
+		_sortieren(_k_fuss)
+		_sortieren(h.spiel._sag)
+		_kasten_stellen()
+
+
+func _kasten_stellen() -> void:
+	"""nichts übereinander: links die runden Knöpfe und oben das Schild von handy.gd, daneben die Leiste, die Karte, der Kasten"""
 	var c: Camera3D = _main().view_cam
 	var s: Vector2 = h._ui.size if h._ui.size.x > 200.0 else get_viewport().get_visible_rect().size
 	var sk: Vector2 = s / get_viewport().get_visible_rect().size
-	var br := minf(560.0, s.x - 24.0)
-	var wo := Vector2((s.x - br) * 0.5, 84.0)
-	if s.y < 500.0:                                          # Handy quer: ganz oben neben der Leiste (Erkunden, Pause, Fenster)
-		var lk: float = h.spiel._bar.position.x + h.spiel._bar.size.x + 10.0
-		br = minf(520.0, s.x - lk - 86.0)
-		wo = Vector2(lk, 6.0)
+	var ha = _main().get("handy")
+	var handy: bool = ha != null and bool(ha.on) and _da(ha.root)
+	var frei := Rect2(Vector2.ZERO, s)                       # ohne die Leiste von handy.gd (unten oder rechts)
+	var links := 12.0
+	var y := 40.0
+	if handy:
+		frei = ha.free_rect()
+		if _da(ha.win_box):
+			links = ha.win_box.get_global_rect().end.x + 8.0
+		if _da(ha.top):
+			y = maxf(8.0, ha.top.get_global_rect().end.y + 6.0)
+	var quer := s.y < 500.0
+	var lb: HBoxContainer = h.spiel._bar
+	lb.reset_size()
+	lb.position = Vector2(links if handy else 16.0, y).floor()
+	var br := minf(560.0, frei.end.x - 24.0)
+	var wo := Vector2((frei.end.x - br) * 0.5, maxf(84.0, y + lb.size.y + 6.0))
+	if quer:                                                 # Handy quer: neben der Leiste (Erkunden, Pause, Fenster)
+		wo = Vector2(lb.position.x + lb.size.x + 8.0, y)
+		br = minf(560.0, frei.end.x - wo.x - 8.0)
+	elif handy:                                              # Handy hoch: unter der Leiste, neben den runden Knöpfen
+		br = frei.end.x - links - 12.0
+		wo.x = links
 	_k_kopf.size = Vector2(br, 0)
 	_k_kopf.position = wo.floor()
+	var kopf_unten := _k_kopf.position.y + _k_kopf.get_combined_minimum_size().y
 	var unten := 0.0
+	var oben := INF
+	var rad_links := INF
 	for i in range(4):
 		var rw: Vector3 = _deckel.global_transform * Vector3(0.32 + (i - 1.5) * RAD_AB, 0, 0.03)
 		var o: Vector2 = c.unproject_position(rw + _kasten.global_transform.basis.y * 0.075) * sk
@@ -763,8 +806,34 @@ func _kasten_layout() -> void:
 		auf.position = Vector2(o.x - bx * 0.5, o.y - 48.0).floor()
 		ab.position = Vector2(u.x - bx * 0.5, u.y).floor()
 		unten = maxf(unten, ab.position.y + 48.0)
-	_k_fuss.size = Vector2(minf(420.0, s.x - 24.0), 0)
-	_k_fuss.position = Vector2((s.x - _k_fuss.size.x) * 0.5, minf(unten + 14.0, s.y - _k_fuss.get_combined_minimum_size().y - 12.0))
+		oben = minf(oben, auf.position.y)
+		rad_links = minf(rad_links, auf.position.x)
+	var fb := 0.0
+	for k in _k_fuss.get_children():
+		fb += (k as Control).get_combined_minimum_size().x + 10.0
+	fb = minf(fb - 10.0, frei.end.x - 24.0)
+	_k_fuss.size = Vector2(fb, 0)
+	var fh: float = _k_fuss.get_combined_minimum_size().y
+	_k_fuss.position = Vector2((s.x - fb) * 0.5, minf(unten + 10.0, frei.end.y - fh - 8.0)).floor()
+	# zu wenig Platz unter der Karte: der Kasten (und mit ihm die Knöpfe) rückt im Bild etwas tiefer
+	var fehlt := kopf_unten + 6.0 - oben
+	if (fehlt > 0.5 or _schub > 0.0) and absf(fehlt) > 0.5:
+		_schub = clampf(_schub + fehlt / sk.y / _px_m, 0.0, 0.25)
+		_kamera_kasten()
+	# Blinki: unter den Knöpfen; am Handy quer links neben dem Kasten, hoch neben dem Kreuz
+	var sg: Control = h.spiel._sag
+	if _da(sg):
+		var sb := minf(640.0, frei.end.x - 24.0)
+		var sp := Vector2((s.x - sb) * 0.5, _k_fuss.position.y + fh + 10.0)
+		if quer:
+			sb = minf(rad_links, _k_fuss.position.x) - 20.0
+			sp = Vector2(12.0, maxf(maxf(lb.position.y + lb.size.y, kopf_unten), ha.win_box.get_global_rect().end.y if handy and _da(ha.win_box) else 0.0) + 8.0)
+		elif handy and _da(ha.dpad):
+			sb = ha.dpad.get_global_rect().position.x - 20.0
+			sp.x = 12.0
+		h.spiel._sag_lbl.custom_minimum_size.x = 0.0
+		sg.size = Vector2(sb, 0)
+		sg.position = sp.floor()
 
 
 func _input(ev: InputEvent) -> void:
@@ -1060,7 +1129,7 @@ func _leiste_zeigen() -> void:
 	_leiste = PanelContainer.new()
 	_leiste.name = "wege_leiste"
 	_leiste.modulate.a = 0.0                                 # (bis der Text umgebrochen ist: vorher ist sie so hoch wie das Bild)
-	_leiste_neu = 4
+	_leiste_neu = true
 	_leiste.add_theme_stylebox_override("panel", UI.box(Color(UI.BG, 0.92), UI.ORG, 10, 10, 1))
 	h._ui.add_child(_leiste)
 	var v := VBoxContainer.new()
@@ -1187,16 +1256,17 @@ func _hund_klappen(zu: bool) -> void:
 
 # ---- erst zeigen, wenn alles steht (25.12.2026, Bilder vom HP) -----------------------------------------------------------------
 # In den ersten Bildern nach dem Losgehen (und nach dem Drehen des Handys) stellt sich jeder Teil erst auf: «Menü» und «Camp»
-# lagen aufeinander, die neue Leiste war so hoch wie das Bild, das Fenster mit dem Stick fehlte noch. Bei langsamen Bildern sah
-# man das eine Sekunde lang. Solange ist darum alles durchsichtig (_schleier, gezählt in Bildern, nicht in Sekunden): sichtbar
-# wird es, wenn sich zwei Bilder lang nichts mehr verschiebt, spätestens nach SCHLEIER_MAX Bildern.
-const SCHLEIER_MAX := 30
+# lagen aufeinander, die neue Leiste war so hoch wie das Bild, das Fenster mit dem Stick fehlte noch. Solange ist darum alles
+# durchsichtig (_schleier: gezählte Bilder). _setzen() ordnet alles in einem einzigen Bild fertig; sichtbar wird es ab dem zweiten
+# Bild, sobald Stick, «Menü» und «Camp» da sind - auch bei 3 Bildern pro Sekunde nach höchstens rund einer Sekunde. (Zuerst
+# brauchte es vier bis fünf Bilder: auf dem HP fehlte die Anzeige nach dem Drehen sekundenlang.) Notbremse in Echtzeit:
+const SCHLEIER_MS := 900
+var _schleier_ms := 0
 var _schleier := 0                     # Bilder, die der Schleier schon da ist (0 = keiner)
 var _verdeckt := {}                    # CanvasItem -> modulate vorher
-var _sig := ""
-var _gleich := 0
+var _fest := false                     # _setzen() ist fertig geworden: nichts verschiebt sich mehr
 var _groesse := Vector2.ZERO
-var _leiste_neu := 0                   # so viele Bilder bleibt eine neue Leiste noch durchsichtig
+var _leiste_neu := false               # eine neue Leiste: durchsichtig, bis sie einmal geordnet ist
 
 
 func _teile() -> Array:
@@ -1222,8 +1292,7 @@ func sofort() -> void:
 
 func _schleier_an() -> void:
 	_schleier = 1
-	_sig = ""
-	_gleich = 0
+	_schleier_ms = Time.get_ticks_msec()
 	_verdecken()
 
 
@@ -1243,21 +1312,59 @@ func _schleier_weg() -> void:
 	_verdeckt.clear()
 
 
+func _bild_sig() -> String:
+	var p = _ex().person
+	var sig := ""
+	for c in _teile() + [p.sachen._kompass, p.sachen._uhr, h._hud_bilder, p.touch.knoepfe["haltung"], p.touch.knoepfe["rucksack"]]:
+		if _da(c):
+			sig += str((c as Control).get_global_rect())
+	return sig
+
+
+static func _sortieren(c) -> void:
+	"""die Behälter jetzt gleich ordnen (Godot tut es sonst erst nach diesem Bild): dann stimmen Umbruch und Höhe sofort"""
+	if not (c is Control) or not is_instance_valid(c) or not (c as Control).visible:
+		return
+	if c is Container:
+		c.notification(Container.NOTIFICATION_SORT_CHILDREN)
+	for k in c.get_children():
+		_sortieren(k)
+	if c is Label:
+		c.update_minimum_size()                              # (neu umgebrochen: die Behälter darüber sollen es gleich wissen)
+
+
+func _setzen() -> Control:
+	"""alles an seinen Platz, im selben Bild fertig: stellen und ordnen, bis sich nichts mehr verschiebt (meist zwei Runden)"""
+	var p = _ex().person
+	var hu = _hund()
+	var stick: Control = null
+	var alt := ""
+	_fest = false
+	for i in range(6):
+		p.camp._layout()                                     # («Camp» richtet sich nach «Menü», das sich erst nach ihm aufstellt)
+		if hu != null and hu._bar != null:
+			hu._beschriften()
+			hu._layout()
+		for c in [_leiste, h.spiel._sag, h.spiel._bar, hu._bar if hu != null else null, h._hud_bilder]:
+			_sortieren(c)
+		stick = _stellen()
+		var sig := _bild_sig()
+		if sig == alt:
+			_fest = true
+			break
+		alt = sig
+	return stick
+
+
 func _schleier_tick(stick: Control) -> void:
 	"""am Ende von _anordnen: steht alles? Dann zeigen"""
 	if _schleier <= 0:
 		return
 	_schleier += 1
 	var p = _ex().person
-	var sig := ""
-	for c in _teile() + [p.sachen._kompass, p.sachen._uhr, h._hud_bilder, p.touch.knoepfe["haltung"], p.touch.knoepfe["rucksack"]]:
-		if _da(c):
-			sig += str((c as Control).get_global_rect())
-	_gleich = _gleich + 1 if sig == _sig else 0
-	_sig = sig
-	var fertig: bool = _gleich >= 2 and stick != null and _da(p.ruhe.knopf) and _da(p.camp.knopf) \
+	var fertig: bool = _schleier > 2 and _fest and stick != null and _da(p.ruhe.knopf) and _da(p.camp.knopf) \
 			and not p.ruhe.knopf.get_global_rect().intersects(p.camp.knopf.get_global_rect())
-	if fertig or _schleier > SCHLEIER_MAX:
+	if fertig or (_schleier > 3 and Time.get_ticks_msec() - _schleier_ms > SCHLEIER_MS):
 		_schleier_weg()
 	else:
 		_verdecken()
@@ -1273,10 +1380,15 @@ func _anordnen() -> void:
 		_schleier_an()
 	_groesse = gr
 	_geordnet = true
-	_schleier_tick(_stellen())
-	if _da(_leiste) and _schleier <= 0:
-		_leiste_neu = maxi(0, _leiste_neu - 1)
-		_leiste.modulate.a = 0.0 if _leiste_neu > 0 else 1.0
+	if _da(_leiste):
+		_leiste_layout()                                     # (gedreht: gleich mit einer oder zwei Zeilen neu bauen)
+	_schleier_tick(_setzen() if _schleier > 0 or _leiste_neu else _stellen())
+	if _leiste_neu and _da(_leiste):
+		_leiste_neu = false
+		if _schleier <= 0:
+			_leiste.modulate.a = 1.0
+		elif _verdeckt.has(_leiste):
+			_verdeckt[_leiste] = Color.WHITE
 
 
 func _stellen() -> Control:
