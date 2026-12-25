@@ -31,7 +31,9 @@ const RAD_AB := 0.115                  # m: Abstand der Räder
 # das Hospiz (bergtal_orte.gd _hospice, Achsen des Hauses, +z = Haustür)
 const START := Vector3(0.0, 0.0, 3.7)   # in der Halle, gleich hinter der Haustür (die Mauer hat dort keine offene Lücke, s. unten)
 const HAKEN := Vector3(-9.27, 1.75, 2.5)
-const DECKE := 2.86                    # m über dem Boden (Unterkante der Decke im Erdgeschoss)
+# Decke für die Kamera über dem Hausboden. Die echte Decke liegt auf 2.86 m; quer durch das Erdgeschoss geht aber auf 2.2 m die
+# weisse Fläche vom Pass (nicht freigegeben, bleibt vorerst): die Kamera bleibt darunter, sonst verdeckt sie die Figur.
+const DECKE := 2.25
 const ARM := 2.8                       # m: Abstand der Kamera hinter der Figur im Hospiz
 # Räume für die Kamera: Mitte und halbe Grösse (kit_regie.gd DECKEN: s, q, ls, lq)
 const RAEUME := [{"id": "halle", "s": 0.0, "q": 0.0, "ls": 1.45, "lq": 5.3}, {"id": "gaststube", "s": -5.525, "q": 2.475, "ls": 3.775, "lq": 2.825},

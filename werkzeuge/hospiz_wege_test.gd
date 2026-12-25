@@ -494,7 +494,7 @@ func _hospiz(lite: bool) -> void:
 		st["sprung"] = maxf(st["sprung"], sp)
 		alt["p"] = m.view_cam.global_position
 		alt["f"] = m.explore.person.figur.pos()
-		if absf(c.x) < 10.0 and absf(c.z) < 6.0 and c.y > 2.87 and r != "":
+		if absf(c.x) < 10.0 and absf(c.z) < 6.0 and c.y > 2.17 and r != "":
 			st["decke"] += 1
 		for o in m._ob_near(Vector2(m.view_cam.global_position.x, m.view_cam.global_position.z)):
 			if float(m._ob_closest(o, Vector2(m.view_cam.global_position.x, m.view_cam.global_position.z))[1]) < 0.02 \
@@ -518,7 +518,7 @@ func _hospiz(lite: bool) -> void:
 	pruef(ok, "durch die Gaststube bis zum leeren Haken")
 	print("   Kamera: ", st, " · Figur ", w._haus.affine_inverse() * m.explore.person.figur.pos() if h.spiel._geht() else "-")
 	pruef(st["wand"] == 0, "Kamera nie in einer Wand (%d Bilder)" % st["n"])
-	pruef(st["decke"] == 0, "Kamera nie über der Decke")
+	pruef(st["decke"] == 0, "Kamera nie über der Decke (und unter der weissen Fläche auf 2.2 m)")
 	pruef(st["kopf"] <= int(st["n"] * 0.02), "Kamera nicht im Kopf (%d, nächste %.2f m)" % [st["kopf"], st["min"]])
 	pruef(st["sprung"] < 0.6, "Kamera springt nicht (%.2f m in einem Bild)" % st["sprung"])
 	pruef(st["licht"] <= (1 if lite else 3), "Lichter: höchstens %d" % st["licht"])
