@@ -546,7 +546,7 @@ func _kamera_frei() -> bool:
 	"""nichts von hospiz_wege.gd hängt mehr an der Kamera der Figur. (In decke_haken darf ein fremder Haken stehen: hoehle_labor.gd
 	hängt sich im Bergtal je nach Takt selbst ein und etwas später wieder aus.)"""
 	var p = m.explore.person
-	return not p.decke_haken.has(w._decke) and w._person == null and not (p.par is w.Haus) and (p.regie._decken as Array).is_empty()
+	return not p.decke_haken.has(w._decke) and w._person == null and not ("xf" in p.par) and (p.regie._decken as Array).is_empty()
 
 
 func _hospiz(lite: bool) -> void:

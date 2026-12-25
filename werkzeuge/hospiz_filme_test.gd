@@ -244,8 +244,7 @@ func _lauf() -> void:
 	pruef(f._regie.film.size() == 3, "Morgen: auch der Blick ins Tal ist frei (%s)" % str(f._regie.film.back()))
 	var o: Array = f.Orte.B_HOSPICE
 	var front: Vector3 = h._bt.WG(float(o[0]) + 7.4, float(o[1]), 4.0)
-	var haus: Vector3 = h._bt.WG(float(o[0]), float(o[1]), 7.0)
-	await _schau_zu("morgen", [[0.3, 5.4, front, "Hospiz"], [5.7, 10.3, haus, "Hospiz am Pass"]])
+	await _schau_zu("morgen", [[0.3, 5.4, front, "Hospiz"], [5.7, 10.3, front, "Hospiz am Pass"]])
 	pruef(_karte() and str(h.phase) == "ending", "Morgen: danach die Schlusskarte")
 	pruef(absf(m.hour() - 8.2) < 0.1 and str(m.weather) == "fog", "Morgen: Tageszeit und Wetter wie vorher")
 	h.stop()

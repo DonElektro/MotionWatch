@@ -1274,6 +1274,8 @@ func _anordnen() -> void:
 			var k: Control = p.sachen._kompass
 			u.position = Vector2((k.position.x + k.size.x if _da(k) else x0 + 360.0) - 64.0, y - 2.0)
 			y += u.size.y + LUFT
+		if h._hud.visible and not hoch and not quer:         # iPad hochkant: auch unter der Uhr
+			h._hud_bilder.position.y = maxf(h._hud_bilder.position.y, y)
 		if hoch:                                             # darunter, rechts von «Menü» und «Camp»
 			lb.position = Vector2(menu_r, y).floor()
 			y += lb.size.y + LUFT

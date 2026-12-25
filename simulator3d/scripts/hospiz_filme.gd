@@ -5,7 +5,7 @@ extends Node
 ##   * ankunft (vor der Karte der ersten Nacht): in der Dämmerung durch den Nebel zum Zelt, dann die Hütte im Grau, die Glocke.
 ##   * tuer (zweite Nacht, wenn die Hüttentür von selbst aufgeht): nah auf die Tür zu. Nicht, wenn man gerade zu Fuss ist, am
 ##     Wandkasten steht (hospiz_wege.gd) oder eine Karte offen ist: nie mitten im Spielen. Die Nacht läuft weiter.
-##   * morgen (nach der dritten Nacht, vor der Schlusskarte): das Hospiz am Pass, der Nebel lichtet sich, der Blick ins Tal.
+##   * morgen (nach der dritten Nacht, vor der Schlusskarte): das Hospiz am Pass, der Nebel lichtet sich, dann ein Stück zurück: das Haus vor dem Berg.
 ## Überspringen jederzeit: Esc, Leertaste, Enter · Controller A, B oder Start · irgendwohin tippen oder der Knopf «Überspringen ×».
 ## Danach alles wie vorher: Ansicht, Tageszeit, Wetter, Nebel (_merken / _zurueck).
 ## Nie eine Sackgasse: geht die Szene gerade nicht, kommt sofort, was danach käme.
@@ -298,14 +298,15 @@ func _film_morgen() -> Array:
 		var p := Vector2(hx, hz)
 		wahl.append([_tal(p.x + v.x * 38.0, p.y + v.y * 38.0, 2.0), _tal(p.x + v.x * 27.0, p.y + v.y * 27.0, 5.0)])
 	var L := [{"t": 0.0, "k": "nebel", "von": 0.03, "nach": 0.0012, "d": 7.5}, _fahrt(0.0, 5.6, wahl, _tal(hx + 7.4, hz, 4.0))]
-	# dann von der Passhöhe im Süden: das Hospiz vorne, dahinter das Tal (nie der blosse Boden: das Haus bleibt immer im Bild)
+	# dann von der Passhöhe im Südosten: das Hospiz mit seiner Fensterfront vorne, dahinter Tal und Berge (nie der blosse Boden:
+	# das Haus bleibt immer im Bild; nicht von oben, sonst sieht man nur das Dach)
 	var sued := []
-	for w in [0.35, -0.35, 0.6, -0.6, 0.15, -0.15, 0.85, -0.85]:
-		for r in [44.0, 54.0, 36.0]:
-			for hoch in [13.0, 18.0, 9.0]:
-				var v := Vector2(0, 1).rotated(w)
-				sued.append([_tal(hx + v.x * r, hz + v.y * r, hoch), _tal(hx + v.x * (r - 7.0), hz + v.y * (r - 7.0), hoch + 3.0)])
-	var e := _fahrt(5.6, 4.8, sued, _tal(hx, hz, 7.0), true)
+	for w in [0.95, 0.75, 1.15, 1.35, 0.55]:
+		for hoch in [7.0, 9.0, 5.0]:
+			for r in [44.0, 38.0, 52.0]:
+				var v := Vector2(sin(w), cos(w))
+				sued.append([_tal(hx + v.x * (r - 9.0), hz + v.y * (r - 9.0), hoch - 1.5), _tal(hx + v.x * r, hz + v.y * r, hoch + 1.5)])
+	var e := _fahrt(5.6, 4.8, sued, _tal(hx + 7.4, hz + 1.0, 5.5), true)
 	if not e.is_empty():
 		L.append(e)
 	return L                                                # (keiner frei: nur das Hospiz)
