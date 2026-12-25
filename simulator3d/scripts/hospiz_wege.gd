@@ -1256,17 +1256,15 @@ func _hund_klappen(zu: bool) -> void:
 
 # ---- erst zeigen, wenn alles steht (25.12.2026, Bilder vom HP) -----------------------------------------------------------------
 # In den ersten Bildern nach dem Losgehen (und nach dem Drehen des Handys) stellt sich jeder Teil erst auf: «Menü» und «Camp»
-# lagen aufeinander, die neue Leiste war so hoch wie das Bild, das Fenster mit dem Stick fehlte noch. Bei langsamen Bildern sah
-# man das eine Sekunde lang. Solange ist darum alles durchsichtig (_schleier, gezählt in Bildern, nicht in Sekunden): sichtbar
-# wird es, wenn sich von einem Bild zum nächsten nichts mehr verschiebt. _setzen() ordnet alles in einem einzigen Bild, darum sind
-# das zwei bis drei Bilder: auch bei 3 Bildern pro Sekunde höchstens rund eine Sekunde (davor vier bis fünf, auf dem HP fehlte
-# die Anzeige nach dem Drehen darum sekundenlang). Notbremse nach Echtzeit: SCHLEIER_MS.
+# lagen aufeinander, die neue Leiste war so hoch wie das Bild, das Fenster mit dem Stick fehlte noch. Solange ist darum alles
+# durchsichtig (_schleier: gezählte Bilder). _setzen() ordnet alles in einem einzigen Bild fertig; sichtbar wird es ab dem zweiten
+# Bild, sobald Stick, «Menü» und «Camp» da sind - auch bei 3 Bildern pro Sekunde nach höchstens rund einer Sekunde. (Zuerst
+# brauchte es vier bis fünf Bilder: auf dem HP fehlte die Anzeige nach dem Drehen sekundenlang.) Notbremse in Echtzeit:
 const SCHLEIER_MS := 900
 var _schleier_ms := 0
 var _schleier := 0                     # Bilder, die der Schleier schon da ist (0 = keiner)
 var _verdeckt := {}                    # CanvasItem -> modulate vorher
-var _sig := ""
-var _gleich := 0
+var _fest := false                     # _setzen() ist fertig geworden: nichts verschiebt sich mehr
 var _groesse := Vector2.ZERO
 var _leiste_neu := false               # eine neue Leiste: durchsichtig, bis sie einmal geordnet ist
 
@@ -1295,8 +1293,6 @@ func sofort() -> void:
 func _schleier_an() -> void:
 	_schleier = 1
 	_schleier_ms = Time.get_ticks_msec()
-	_sig = ""
-	_gleich = 0
 	_verdecken()
 
 
@@ -1333,6 +1329,8 @@ static func _sortieren(c) -> void:
 		c.notification(Container.NOTIFICATION_SORT_CHILDREN)
 	for k in c.get_children():
 		_sortieren(k)
+	if c is Label:
+		c.update_minimum_size()                              # (neu umgebrochen: die Behälter darüber sollen es gleich wissen)
 
 
 func _setzen() -> Control:
@@ -1341,7 +1339,8 @@ func _setzen() -> Control:
 	var hu = _hund()
 	var stick: Control = null
 	var alt := ""
-	for i in range(5):
+	_fest = false
+	for i in range(6):
 		p.camp._layout()                                     # («Camp» richtet sich nach «Menü», das sich erst nach ihm aufstellt)
 		if hu != null and hu._bar != null:
 			hu._beschriften()
@@ -1351,6 +1350,7 @@ func _setzen() -> Control:
 		stick = _stellen()
 		var sig := _bild_sig()
 		if sig == alt:
+			_fest = true
 			break
 		alt = sig
 	return stick
@@ -1362,10 +1362,7 @@ func _schleier_tick(stick: Control) -> void:
 		return
 	_schleier += 1
 	var p = _ex().person
-	var sig := _bild_sig()
-	_gleich = _gleich + 1 if sig == _sig else 0
-	_sig = sig
-	var fertig: bool = _gleich >= 1 and stick != null and _da(p.ruhe.knopf) and _da(p.camp.knopf) \
+	var fertig: bool = _schleier > 2 and _fest and stick != null and _da(p.ruhe.knopf) and _da(p.camp.knopf) \
 			and not p.ruhe.knopf.get_global_rect().intersects(p.camp.knopf.get_global_rect())
 	if fertig or (_schleier > 3 and Time.get_ticks_msec() - _schleier_ms > SCHLEIER_MS):
 		_schleier_weg()
@@ -1383,6 +1380,8 @@ func _anordnen() -> void:
 		_schleier_an()
 	_groesse = gr
 	_geordnet = true
+	if _da(_leiste):
+		_leiste_layout()                                     # (gedreht: gleich mit einer oder zwei Zeilen neu bauen)
 	_schleier_tick(_setzen() if _schleier > 0 or _leiste_neu else _stellen())
 	if _leiste_neu and _da(_leiste):
 		_leiste_neu = false
