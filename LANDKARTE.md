@@ -5374,6 +5374,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `werkzeuge/fotaq/` (Ordner)
 - `fotaq_iostest.py` – Tests für «Queen – iPhone-Test» (MoveEye Teil 639zzv, werkzeuge/fotaq/ios/): Test-Varianten der Engine von
 - `frei_erkunden_bilder.gd` – Bilder «Frei erkunden mit eigener Figur» (Etappe 1): geduckt, kriechen, sitzen, schwimmen - das ganze Fenster mit Bedienung
+- `frei_erkunden_stick_test.gd` – Test «Stick zum Gehen am Handy» beim Frei erkunden (Besitzer 25.12.2026): geh_stick.gd, handy.gd.
 - `frei_erkunden_test.gd` – CI: --fixed-fps 60
 - `funk_pwa.py` – Die Seite «Handy-Funkgerät» als PWA für GitHub Pages (Ordner funk/): eine HTML-Datei, Manifest, Service Worker, Symbole.
 - `funk_test.py` – Test «Eigenes Protokoll (2 Töne)» und «Handy-Funkgerät» (MoveEye Teil 639zzzf) - die Verträglichkeit mit der Seite des Besitzers.
@@ -5888,6 +5889,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `gamewiz.gd` – The game wizard (from 3D-3.41): it lives here in the simulator. Step by step: game type -> goal -> difficulty (with
 - `gamexp.gd` – 3D-4.x: the level of a player (per name, over all evenings). Experience points (XP) come from the score of a round, the
 - `gameziele.gd` – «Abzeichen pro Szene» (Gameplay ausfeilen, Punkt 10, Besitzer 31.10.2026): small goals per scene («Unsichtbar im vollen
+- `geh_stick.gd` – Der kleine Stick zum Gehen am Handy (Besitzer 25.12.2026): im Handy-Modus sind alle Fenster ausgeblendet (handy.gd
 - `gehaeuse.gd` – Gehäuse v5.1 am Gerät (Paket «real-gehaeuse», 01.11.2026): statt des dunklen Kastens zeigt der Simulator die
 - `gelaende.gd` – 3D-4.x «Gelände & Pflanzen» (Zweig real-gelaende, 31.10.2026): leichte Hügel und Senken statt flachem Boden, Wege aus Kies
 - `geo.gd` – A real place in Switzerland as a scene (from 3D-3.3). On the map (karte.gd) the user picks the place where MoveEye
