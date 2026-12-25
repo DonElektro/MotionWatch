@@ -35,9 +35,19 @@ jobs:
   test:
     name: PS5-Brücke · Test mit Attrappen (Linux)
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - name: Quelltext holen
+        id: quelltext
+        uses: actions/checkout@v4
+        timeout-minutes: 6
+        continue-on-error: true
+        with:
+          ref: ${{ inputs.ref }}
+      - name: Quelltext nochmals holen (nur wenn das erste Mal hängt oder scheitert)
+        if: steps.quelltext.outcome == 'failure'
+        uses: actions/checkout@v4
+        timeout-minutes: 10
         with:
           ref: ${{ inputs.ref }}
       - uses: actions/setup-python@v5
@@ -51,11 +61,21 @@ jobs:
     needs: test
     if: inputs.art != 'linux'
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     env:
       VGAMEPAD_SKIP_VIGEMBUS_INSTALL: "true"
     steps:
-      - uses: actions/checkout@v4
+      - name: Quelltext holen
+        id: quelltext
+        uses: actions/checkout@v4
+        timeout-minutes: 6
+        continue-on-error: true
+        with:
+          ref: ${{ inputs.ref }}
+      - name: Quelltext nochmals holen (nur wenn das erste Mal hängt oder scheitert)
+        if: steps.quelltext.outcome == 'failure'
+        uses: actions/checkout@v4
+        timeout-minutes: 10
         with:
           ref: ${{ inputs.ref }}
       - uses: actions/setup-python@v5
@@ -102,9 +122,19 @@ jobs:
     needs: test
     if: inputs.art != 'windows'
     runs-on: ubuntu-22.04
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
+      - name: Quelltext holen
+        id: quelltext
+        uses: actions/checkout@v4
+        timeout-minutes: 6
+        continue-on-error: true
+        with:
+          ref: ${{ inputs.ref }}
+      - name: Quelltext nochmals holen (nur wenn das erste Mal hängt oder scheitert)
+        if: steps.quelltext.outcome == 'failure'
+        uses: actions/checkout@v4
+        timeout-minutes: 10
         with:
           ref: ${{ inputs.ref }}
       - uses: actions/setup-python@v5

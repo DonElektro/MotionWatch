@@ -1226,6 +1226,36 @@ def integration_simulieren(n, ref="origin/main"):
     return 0
 
 
+CHECKOUT_DATEIEN = ["ci.yml", "sim_pi.yml", "ps5_bruecke.yml"]      # workflows that count for a release (vorlauf.yml calls ci.yml)
+
+
+def checkout_fehler(text):
+    """every checkout of a workflow = two steps: the first with a time limit and «continue-on-error», the second only after a failure,
+    with a limit, WITHOUT «continue-on-error» (else a real error would be green) and with the same «with:» -> list of errors"""
+    schritte = [re.sub(r"(?m)^\s*#.*\n?", "", x) for x in re.split(r"(?m)^      - ", text)[1:]]
+    schritte = [re.split(r"\n {0,5}\S", x)[0] for x in schritte]             # the last step of a job ends at the next job
+    mit = lambda x: x.split("        with:\n", 1)[1].rstrip() if "        with:\n" in x else ""
+    hat = lambda x, zeile: re.search(r"(?m)^(?:        )?%s\s*$" % zeile, x) is not None
+    f, i = [], 0
+    while i < len(schritte):
+        a = schritte[i]
+        i += 1
+        if "uses: actions/checkout@" not in a:
+            continue
+        b = schritte[i] if i < len(schritte) else ""
+        if not (hat(a, "id: quelltext") and hat(a, r"timeout-minutes: \d+") and hat(a, "continue-on-error: true")):
+            f.append("Checkout ohne Zeitgrenze (id: quelltext, timeout-minutes, continue-on-error): %s" % a.split("\n")[0])
+        elif not ("uses: actions/checkout@" in b and hat(b, r"if: steps\.quelltext\.outcome == 'failure'") and hat(b, r"timeout-minutes: \d+")):
+            f.append("Checkout ohne Wiederholung gleich danach")
+        elif "continue-on-error" in b:
+            f.append("zweiter Checkout mit continue-on-error (ein echter Fehler wäre grün)")
+        elif mit(a) != mit(b):
+            f.append("zweiter Checkout holt etwas anderes als der erste («with:» ungleich)")
+        if "uses: actions/checkout@" in b:
+            i += 1
+    return f
+
+
 def selbsttest():
     f = []
 
@@ -1458,6 +1488,23 @@ def selbsttest():
         m = re.search(r"gruppe: (\[.*?\])\s*# basis", text)
         if not m or json.loads(m.group(1)) != ci_lauf.IMMER:
             f.append("ci.yml: Matrix «moveeye» ist nicht %s" % json.dumps(ci_lauf.IMMER))
+    for name in CHECKOUT_DATEIEN:                            # a hanging checkout is stopped and repeated once (25.12.2026)
+        yml = os.path.join(REPO, ".github", "workflows", name)
+        if os.path.isfile(yml):
+            f += ["%s: %s" % (name, x) for x in checkout_fehler(open(yml, encoding="utf-8").read())]
+    gut = ("    steps:\n      - name: Quelltext holen\n        id: quelltext\n        uses: actions/checkout@v4\n        timeout-minutes: 6\n"
+           "        continue-on-error: true\n        with:\n          ref: x\n      - name: nochmals\n"
+           "        if: steps.quelltext.outcome == 'failure'\n        uses: actions/checkout@v4\n        timeout-minutes: 10\n"
+           "        with:\n          ref: x\n      - run: true\n")
+    if checkout_fehler(gut):
+        f.append("checkout_fehler: guter Fall ist rot: %s" % checkout_fehler(gut))
+    for was, schlecht in (("ohne Wiederholung", gut.split("      - name: nochmals")[0]),
+                          ("nackt", "    steps:\n      - uses: actions/checkout@v4\n"),
+                          ("anderer Stand", gut[::-1].replace("x :fer", "y :fer", 1)[::-1]),
+                          ("zweites Mal verschluckt", gut.replace("minutes: 10\n", "minutes: 10\n        continue-on-error: true\n")),
+                          ("ohne Grenze", gut.replace("        timeout-minutes: 6\n", ""))):
+        if schlecht == gut or not checkout_fehler(schlecht):
+            f.append("checkout_fehler übersieht: " + was)
     for x in f:
         print("FEHLER: " + x)
     print("ci_auswahl Selbsttest: %s" % ("OK" if not f else "%d Fehler" % len(f)))
