@@ -23,5 +23,5 @@ const LISTE := {
 			"richtung_tal": [-1574.0, 1293.0], "hoch": 4.0},
 		{"id": "talende", "szenen": ["s19_talende"], "s": -1352.0, "q": 780.0, "r": 4.0, "von": [-1342.0, 768.0],
 			"richtung_tal": [-2058.0, 1104.0], "hoch": 15.0}],
-	7: [{"id": "weite", "szenen": ["s03_steine"], "s": -1543.0, "q": 765.0, "r": 5.0, "von": [-1539.0, 777.0],
-			"richtung_tal": [-1148.0, 657.0], "hoch": 6.0}]}
+	7: [{"id": "weite", "szenen": ["s03_steine"], "s": -1537.6, "q": 788.5, "r": 4.0, "von": [-1545.0, 803.0],     # die Schlucht öffnet sich
+			"richtung_tal": [-1479.0, 706.0], "hoch": 9.0}]}
