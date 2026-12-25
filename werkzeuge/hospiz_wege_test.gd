@@ -270,6 +270,8 @@ func _gehe(ziele: Array, secs: float, fertig: Callable, jedes: Callable = Callab
 func _spur() -> void:
 	print("---- H3 der Spur folgen")
 	h._night_go()
+	await _erste_bilder("Nacht", func(): h.spiel.zu_fuss(true), 0)
+	await _erste_bilder("Nacht, langsamer PC", func(): h.spiel.zu_fuss(true), 180)
 	h.spiel.zu_fuss(true)                                    # nachts mit «Erkunden»: dieselbe Ordnung, ohne die Leiste der Wege
 	await _bis(func(): return w._hund() != null and w._hund().bereit(), 10.0)
 	pruef(h._hud_bilder.is_visible_in_tree(), "nachts: die zwei Bilder von MoveEye sind da")
@@ -283,6 +285,7 @@ func _spur() -> void:
 	h.raetsel._done()
 	var vorher: Transform3D = m.view_cam.global_transform
 	pruef(_knopf(h._card, "Beim Lager bleiben") != null, "«Beim Lager bleiben» ist noch da")
+	await _erste_bilder("Spur", func(): h._choose("d1", "follow"), 0)
 	_druck("Der Spur folgen (zur Hütte)")
 	var ok := await _bis(func(): return h.spiel._geht(), 5.0)
 	pruef(ok and str(w.modus) == "spur" and h._card == null, "zu Fuss unterwegs, keine Karte")
@@ -342,6 +345,94 @@ func _spur() -> void:
 	pruef(str(h.choices.get("d1", "")) == "follow", "die Wahl ist gemerkt")
 
 
+class Probe extends Node:
+	## sieht am Ende jedes Bilds, was wirklich gezeichnet wird (nach allen Teilen und nach _anordnen)
+	var t
+	var bilder: Array = []
+	var ms := 0
+
+	func _ready() -> void:
+		process_priority = 100000
+
+	func _process(_dt: float) -> void:
+		if ms > 0:
+			OS.delay_msec(ms)                                # langsamer PC
+		_sehen.call_deferred()
+
+	func _sehen() -> void:
+		bilder.append(t._gezeichnet())
+
+
+static func _deckt(c: CanvasItem) -> float:
+	var a := 1.0
+	var n: Node = c
+	while n is CanvasItem:
+		a *= (n as CanvasItem).modulate.a
+		n = n.get_parent()
+	return a
+
+
+func _gezeichnet() -> Dictionary:
+	if not h.spiel._geht():
+		return {}
+	var d := _rechtecke()
+	for k in d.keys():
+		if _deckt(_teil_von(k)) < 0.05:
+			d.erase(k)
+	var st: Array = []
+	for c in [["grün", m.rover_pad], ["klein", w._geh], ["klein vom Handy", m.handy.geh]]:
+		if c[1] != null and is_instance_valid(c[1]) and c[1].is_visible_in_tree() and _deckt(c[1]) >= 0.05:
+			st.append(c[0])
+	return {"rechtecke": d, "sticks": st}
+
+
+func _erste_bilder(wo: String, los: Callable, ms: int) -> void:
+	"""ab dem ersten sichtbaren Bild nach dem Losgehen: nichts überdeckt, nichts ragt hinaus, genau der richtige Stick"""
+	for gr in GROESSEN:
+		root.size = gr
+		m.explore.person.touch.forced = 1 if gr != Vector2i(1280, 720) else 0
+		await _warte(0.5)
+		var pr := Probe.new()
+		pr.t = self
+		pr.ms = ms
+		root.add_child(pr)
+		await process_frame
+		los.call()
+		for i in range(45):
+			await process_frame
+		var s: Vector2 = root.get_visible_rect().size
+		var schlecht := {}
+		var erstes := -1
+		var gehend := 0
+		var soll := "klein" if bool(m.handy.on) else "grün"
+		for b in pr.bilder:
+			if (b as Dictionary).is_empty():
+				continue
+			gehend += 1
+			var d: Dictionary = b["rechtecke"]
+			if d.is_empty() and (b["sticks"] as Array).is_empty():
+				continue
+			if erstes < 0:
+				erstes = gehend
+			if b["sticks"] != [soll]:
+				schlecht["Stick %s statt %s" % [b["sticks"], soll]] = gehend
+			var N: Array = d.keys()
+			for i in range(N.size()):
+				if not Rect2(Vector2.ZERO, s).grow(1.0).encloses(d[N[i]]):
+					schlecht["%s ragt hinaus" % N[i]] = gehend
+				for j in range(i):
+					if (d[N[i]] as Rect2).grow(-1.0).intersects((d[N[j]] as Rect2).grow(-1.0)):
+						schlecht["%s / %s" % [N[j], N[i]]] = gehend
+		pr.queue_free()
+		pruef(erstes > 0 and erstes < 30, "%s bei %d × %d: sichtbar ab Bild %d" % [wo, gr.x, gr.y, erstes])
+		pruef(schlecht.is_empty(), "%s bei %d × %d: ab dem ersten sichtbaren Bild steht alles%s" % [wo, gr.x, gr.y, "" if schlecht.is_empty() else " - (letztes Bild) " + str(schlecht)])
+		h.spiel.zu_fuss(false)
+		await _warte(0.3)
+	m.explore.person.touch.forced = -1
+	root.size = Vector2i(1280, 720)
+	await _warte(0.3)
+
+
 func _kein_tuerfilm(wo: String) -> void:
 	var n: int = h.filme.gezeigt.size()
 	h.filme.zeigen("tuer")
@@ -353,19 +444,28 @@ const GROESSEN := [Vector2i(390, 844), Vector2i(844, 390), Vector2i(820, 1180), 
 
 func _rechtecke() -> Dictionary:
 	"""was beim Gehen auf dem Bildschirm steht (nur Sichtbares), Name -> Rechteck"""
-	var p = m.explore.person
 	var d := {}
-	var was := {"Leiste der Wege": w._leiste, "Blinki": h.spiel._sag, "Leiste des Hospizes": h.spiel._bar, "Hund-Leiste": p.hund._bar,
-			"MoveEye-Bilder": h._hud_bilder, "Titel": h._hud_title, "Untertitel": h._hud_sub, "Alarm": h._hud_alarm, "Esc-Hinweis": h._hud_hint,
-			"Kompass": p.sachen._kompass, "Uhr": p.sachen._uhr, "Auge": p.begleiter.auge, "Leiste oben": m.explore, "Menü": p.ruhe.knopf,
-			"Camp": p.camp.knopf, "Stick": w._stick()}
-	for id in p.touch.knoepfe:
-		was["Rand " + str(id)] = p.touch.knoepfe[id]
+	var was := _teile_liste()
 	for k in was:
 		var c = was[k]
 		if c is Control and is_instance_valid(c) and (c as Control).is_visible_in_tree():
 			d[k] = (c as Control).get_global_rect()
 	return d
+
+
+func _teil_von(k: String) -> CanvasItem:
+	return _teile_liste()[k]
+
+
+func _teile_liste() -> Dictionary:
+	var p = m.explore.person
+	var was := {"Leiste der Wege": w._leiste, "Blinki": h.spiel._sag, "Leiste des Hospizes": h.spiel._bar, "Hund-Leiste": p.hund._bar,
+			"MoveEye-Bilder": h._hud_bilder, "Titel": h._hud_title, "Untertitel": h._hud_sub, "Alarm": h._hud_alarm, "Esc-Hinweis": h._hud_hint,
+			"Kompass": p.sachen._kompass, "Uhr": p.sachen._uhr, "Auge": p.begleiter.auge, "Leiste oben": m.explore, "Menü": p.ruhe.knopf,
+			"Camp": p.camp.knopf, "Stick": w._geh if w._geh != null and is_instance_valid(w._geh) and w._geh.is_visible_in_tree() else m.rover_pad}
+	for id in p.touch.knoepfe:
+		was["Rand " + str(id)] = p.touch.knoepfe[id]
+	return was
 
 
 func _nichts_ueberdeckt(wo: String, leiste := true) -> void:
@@ -571,6 +671,7 @@ func _hospiz(lite: bool) -> void:
 	await _warte(0.1)
 	pruef(_knopf(h._card, "Hineingehen") != null and _knopf(h._card, "Draussen bleiben") != null, "offen: hineingehen oder draussen bleiben")
 	if not lite:
+		await _erste_bilder("Hospiz", func(): w.hospiz_start(), 0)
 		_druck("Draussen bleiben")
 		pruef(_knopf(h._card, "Weiter") != null, "draussen bleiben: die Karte wie bisher")
 		w.hospiz_karte()

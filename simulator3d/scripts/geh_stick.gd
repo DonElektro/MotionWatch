@@ -2,9 +2,9 @@ extends Control
 ## Der kleine Stick zum Gehen am Handy (Besitzer 25.12.2026): im Handy-Modus sind alle Fenster ausgeblendet (handy.gd
 ## handy_hide), auch das mit dem grünen Stick (rover_pad.gd) - mit dem Finger konnte man beim «Frei erkunden» nicht gehen.
 ## Dieser hier sitzt frei unten rechts und stellt nur den grünen Stick (pad.knob / pad.dragging); gerechnet wird wie immer dort
-## (rover_pad.command, _process). Muster: GehStick in hospiz_wege.gd - das Hospiz kann später diese Datei benutzen.
+## (rover_pad.command, _process). Auch das Hospiz benutzt ihn (hospiz_wege.gd _stick).
 ##   * handy.gd baut ihn, legt ihn an den Platz des Kreuzes für den Kopf von MoveEye und blendet dieses solange aus.
-##   * noetig(main): zu Fuss (als Figur oder Hund) unterwegs und nichts Grosses offen. Im Hospiz nicht: dort gilt dessen Stick.
+##   * noetig(main): zu Fuss (als Figur oder Hund) unterwegs und nichts Grosses offen. Im Hospiz nicht: dort baut hospiz_wege.gd seinen eigenen (nie zwei).
 ##   * Der Finger zählt selbst (nicht nur die daraus gemachte Maus): Gehen und mit dem anderen Daumen springen geht zusammen.
 
 const GR := 132.0                    # px: Seite der Tippfläche
@@ -32,6 +32,7 @@ func _init() -> void:
 	size = Vector2(GR, GR)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	visible = false
+	add_to_group("geh_stick")        # (rover_pad.gd: ein Finger hält ihn)
 	add_to_group("ruhe_bleibt")      # (der ruhige Bildschirm von «Frei erkunden» lässt ihn stehen)
 	visibility_changed.connect(func():
 		if not is_visible_in_tree():

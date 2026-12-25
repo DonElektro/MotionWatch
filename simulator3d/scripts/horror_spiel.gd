@@ -269,6 +269,8 @@ func zu_fuss(an: bool) -> bool:
 	else:
 		sag(T.t("Zu Fuss mit der Stirnlampe. Esc = zurück zum Lager."))
 	_farben()
+	if h.wege != null:
+		h.wege.sofort()                             # wege: erst zeigen, wenn die Anordnung steht
 	return true
 
 
