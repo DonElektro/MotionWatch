@@ -627,7 +627,7 @@ ST_JS = r"""<script>
       e.preventDefault(); const v = STILE[(STILE.indexOf(get()) + d + STILE.length) % STILE.length]; set(v); g.querySelector('[data-v="' + v + '"]').focus(); });
     card.append(E("h3"), g, E("p", "mut")); S.appendChild(card); paintCard();
   }
-  window.MWST = {get, set, apply, label: () => tr(NAMES[get()])};
+  window.MWST = {get, set, apply, kic: KIC, label: () => tr(NAMES[get()])};
   addEventListener("storage", e => { if (e.key === "mw-stil") { apply(); paintCard(); } });   // another tab of the same browser
   const go = () => { apply(); placeCard(); paintCard(); };
   go(); document.addEventListener("DOMContentLoaded", go);

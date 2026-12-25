@@ -159,7 +159,7 @@ UI_JS = r"""<script id="ui-js">
     open(b.dataset.uOpen, {ic: i ? i.textContent : "", title: ((t && t.nodeType === 3 ? t.data : x && x.textContent) || b.textContent).trim()}); });
   window.UI = {el, ic, row, tile, num, pic, seg, sw, tick, search, prog, steps, open, close: s => { const f = OPEN.get(typeof s === "string" ? document.getElementById(s) : s); if (f) f(); }};
   // the style changed on another tab / in the page around the frame
-  addEventListener("storage", e => { if (e.key === "mw-stil") document.documentElement.classList.toggle("mw-apple", e.newValue === "apple"); });
+  addEventListener("storage", e => { if (e.key === "mw-stil") { const c = document.documentElement.classList; c.toggle("mw-apple", e.newValue === "apple" || e.newValue === "kacheln"); c.toggle("mw-kacheln", e.newValue === "kacheln"); } });
 })();
 </script>"""
 

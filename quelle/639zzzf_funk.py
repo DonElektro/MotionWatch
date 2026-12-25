@@ -262,7 +262,7 @@ input[type=range]{width:100%;min-height:32px;accent-color:var(--a)}
 <script>
 /*MWFUNK*/
 try{if(window.MW_FUNK){const g=k=>localStorage.getItem(k);   // in MoveEye: the style of the web page; «Apple» also bright (not in the red night view)
-  document.documentElement.classList.add(g('mw-stil')!=='apple'?'cl':g('mw-theme')==='light'&&g('mw-night')!=='1'?'hell':'ap');}}catch(e){}
+  document.documentElement.classList.add(!['apple','kacheln'].includes(g('mw-stil'))?'cl':g('mw-theme')==='light'&&g('mw-night')!=='1'?'hell':'ap');}}catch(e){}
 /*DECODER-START*/
 const MORSE={A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..',
 '0':'-----','1':'.----','2':'..---','3':'...--','4':'....-','5':'.....','6':'-....','7':'--...','8':'---..','9':'----.',
@@ -1866,7 +1866,7 @@ def _639zzzf_routes(app, reply, body):                        # + 639zzzf: /mors
         n = nope()
         if n is not None:
             return n
-        return Response(funk_page("mw", request.args.get("lang"), STATE.get("https_port")), mimetype="text/html",
+        return Response(ku_look(funk_page("mw", request.args.get("lang"), STATE.get("https_port")), True), mimetype="text/html",
                         headers={"Cache-Control": "no-store", "Permissions-Policy": "microphone=(self)"})
 
     @app.route("/morse/funk.html")

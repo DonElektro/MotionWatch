@@ -2912,7 +2912,7 @@ class WebStream:
         def party_admin_page():
             """own tab «Game corner» (2.95.31): the tools page showing only the game corner"""
             pg = TOOLS_PAGE.replace('<main class="tools">', '<main class="tools solo ui">', 1).replace("<head>", "<head><script>window.MW_SOLO='party';</script>", 1)
-            return Response(ui_look(render_page(pg, "party")), mimetype="text/html")
+            return Response(ku_look(ui_look(render_page(pg, "party"))), mimetype="text/html")
 
         @app.route("/api/tools", methods=["GET", "POST"])
         def api_tools():
