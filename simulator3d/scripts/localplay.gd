@@ -808,7 +808,7 @@ func _draw_replay() -> void:
 			var q3: Vector2 = to.call(float(e[1]), float(e[2]))
 			if last.has(sl):
 				var c: Color = cols.get(sl, [Color.WHITE, ""])[0]
-				rp_view.draw_line(last[sl], q3, Color(1, 0.3, 0.25) if int(e[4]) == 1 else c, 3.0 if int(e[4]) == 1 else 2.0)
+				rp_view.draw_polyline(PackedVector2Array([last[sl], q3]), Color(1, 0.3, 0.25) if int(e[4]) == 1 else c, 3.0 if int(e[4]) == 1 else 2.0)
 			last[sl] = q3
 	for sl in last:
 		rp_view.draw_circle(last[sl], 7, cols.get(sl, [Color.WHITE, ""])[0])

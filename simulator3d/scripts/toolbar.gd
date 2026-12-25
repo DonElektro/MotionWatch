@@ -635,13 +635,13 @@ class DockBtn extends Button:
 				draw_colored_polygon(PackedVector2Array([c + Vector2(0, 6.5), c + Vector2(2.6, 0), c + Vector2(-2.6, 0)]), col)
 			"move":                                    # Versetzen: a cross of arrows
 				for v in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
-					draw_line(c, c + v * 6.5, col, w, true)
+					draw_polyline(PackedVector2Array([c, c + v * 6.5]), col, w, true)
 					var n := Vector2(-v.y, v.x)
 					draw_colored_polygon(PackedVector2Array([c + v * 9.5, c + v * 6.0 + n * 3.0, c + v * 6.0 - n * 3.0]), col)
 			"ruler":                                   # Stange: the pole with the head and a height arrow
-				draw_line(c + Vector2(-2, 9), c + Vector2(-2, -5), col, 2.2, true)
+				draw_polyline(PackedVector2Array([c + Vector2(-2, 9), c + Vector2(-2, -5)]), col, 2.2, true)
 				draw_rect(Rect2(c + Vector2(-6, -9), Vector2(8, 5)), col, false, w)
-				draw_line(c + Vector2(5, -6), c + Vector2(5, 6), col, 1.4, true)
+				draw_polyline(PackedVector2Array([c + Vector2(5, -6), c + Vector2(5, 6)]), col, 1.4, true)
 				draw_colored_polygon(PackedVector2Array([c + Vector2(5, -9), c + Vector2(7.5, -5), c + Vector2(2.5, -5)]), col)
 				draw_colored_polygon(PackedVector2Array([c + Vector2(5, 9), c + Vector2(7.5, 5), c + Vector2(2.5, 5)]), col)
 			"people":                                  # Mitspieler: two persons
@@ -652,10 +652,10 @@ class DockBtn extends Button:
 				draw_rect(Rect2(c + Vector2(-8, -7), Vector2(11, 9)), col, false, w)
 				draw_rect(Rect2(c + Vector2(-3, -2), Vector2(11, 9)), Color(0.05, 0.07, 0.09, 0.9), true)
 				draw_rect(Rect2(c + Vector2(-3, -2), Vector2(11, 9)), col, false, w)
-				draw_line(c + Vector2(-3, 0.5), c + Vector2(8, 0.5), col, 1.4)
+				draw_polyline(PackedVector2Array([c + Vector2(-3, 0.5), c + Vector2(8, 0.5)]), col, 1.4)
 			"menu":                                    # ☰
 				for dy in [-5.0, 0.0, 5.0]:
-					draw_line(c + Vector2(-7, dy), c + Vector2(7, dy), col, 2.0, true)
+					draw_polyline(PackedVector2Array([c + Vector2(-7, dy), c + Vector2(7, dy)]), col, 2.0, true)
 			"help":
 				draw_arc(c, 8.0, 0.0, TAU, 28, col, w, true)
 				draw_string(ThemeDB.fallback_font, c + Vector2(-3.5, 5), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, col)

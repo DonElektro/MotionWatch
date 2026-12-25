@@ -362,15 +362,15 @@ func _draw_marmot(d: Control) -> void:
 	var blink := fmod(_t, 3.6) < 0.12
 	for sx in [-8.0, 8.0]:
 		if blink:
-			d.draw_line(c + Vector2(sx - 3, -20), c + Vector2(sx + 3, -20), Color("#1b1b1b"), 2.0)
+			d.draw_polyline(PackedVector2Array([c + Vector2(sx - 3, -20), c + Vector2(sx + 3, -20)]), Color("#1b1b1b"), 2.0)
 		else:
 			d.draw_circle(c + Vector2(sx, -20), 3.6, Color("#1b1b1b"))
 			d.draw_circle(c + Vector2(sx + 1.2, -21.2), 1.2, Color.WHITE)
 	d.draw_circle(c + Vector2(0, -12), 3.2, Color("#3a2416"))      # nose
 	d.draw_rect(Rect2(c + Vector2(-3, -6), Vector2(6, 6)), Color.WHITE)   # teeth
-	d.draw_line(c + Vector2(0, -6), c + Vector2(0, 0), Color("#cccccc"), 1.0)
+	d.draw_polyline(PackedVector2Array([c + Vector2(0, -6), c + Vector2(0, 0)]), Color("#cccccc"), 1.0)
 	var wave := sin(_t * 5.0) * 0.4
-	d.draw_line(c + Vector2(20, 8), c + Vector2(30, -6) + Vector2(wave * 10, 0), fur, 7.0)   # waving paw
+	d.draw_polyline(PackedVector2Array([c + Vector2(20, 8), c + Vector2(30, -6) + Vector2(wave * 10, 0)]), fur, 7.0)   # waving paw
 	d.draw_circle(c + Vector2(30, -6) + Vector2(wave * 10, 0), 5, fur)
 
 
@@ -381,7 +381,7 @@ func _draw_icon(d: Control, kind: String) -> void:
 		"sun", "sun2":
 			for i in range(8):
 				var a := TAU * i / 8.0 + _t * 0.0
-				d.draw_line(c + Vector2.from_angle(a) * 20, c + Vector2.from_angle(a) * 30, Color("#fff3b0"), 4.0)
+				d.draw_polyline(PackedVector2Array([c + Vector2.from_angle(a) * 20, c + Vector2.from_angle(a) * 30]), Color("#fff3b0"), 4.0)
 			d.draw_circle(c, 17, Color("#ffe066"))
 		"moon":
 			d.draw_circle(c, 22, Color("#fff3b0"))
@@ -395,18 +395,18 @@ func _draw_icon(d: Control, kind: String) -> void:
 			d.draw_rect(Rect2(c + Vector2(-22, -4), Vector2(42, 12)), W)
 			if kind == "rain":
 				for x in [-14.0, -2.0, 10.0]:
-					d.draw_line(c + Vector2(x, 14), c + Vector2(x - 4, 26), Color("#cfe9ff"), 3.0)
+					d.draw_polyline(PackedVector2Array([c + Vector2(x, 14), c + Vector2(x - 4, 26)]), Color("#cfe9ff"), 3.0)
 			elif kind == "snow":
 				for x in [-14.0, -2.0, 10.0]:
 					d.draw_circle(c + Vector2(x, 20), 3.5, W)
 			else:
 				for y in [14.0, 22.0]:
-					d.draw_line(c + Vector2(-24, y), c + Vector2(22, y), Color(1, 1, 1, 0.8), 4.0)
+					d.draw_polyline(PackedVector2Array([c + Vector2(-24, y), c + Vector2(22, y)]), Color(1, 1, 1, 0.8), 4.0)
 		"rover":
 			d.draw_rect(Rect2(c + Vector2(-26, 2), Vector2(52, 14)), Color("#2b2b2b"))
 			for x in [-18.0, -6.0, 6.0, 18.0]:
 				d.draw_circle(c + Vector2(x, 16), 6, Color("#555555"))
-			d.draw_line(c + Vector2(0, 2), c + Vector2(0, -22), W, 4.0)
+			d.draw_polyline(PackedVector2Array([c + Vector2(0, 2), c + Vector2(0, -22)]), W, 4.0)
 			d.draw_circle(c + Vector2(0, -24), 8, W)
 			d.draw_circle(c + Vector2(0, -24), 4, Color("#e8590c"))
 		"game":
@@ -428,7 +428,7 @@ func _draw_icon(d: Control, kind: String) -> void:
 			d.draw_circle(c + Vector2(0, 2), 11, Color("#1b2430"))
 			d.draw_circle(c + Vector2(0, 2), 6, Color("#e8590c"))
 		"broom":
-			d.draw_line(c + Vector2(16, -26), c + Vector2(-4, 6), Color("#c8a26b"), 5.0)
+			d.draw_polyline(PackedVector2Array([c + Vector2(16, -26), c + Vector2(-4, 6)]), Color("#c8a26b"), 5.0)
 			d.draw_colored_polygon(PackedVector2Array([c + Vector2(-14, 2), c + Vector2(6, 10), c + Vector2(-4, 30), c + Vector2(-26, 22)]), Color("#ffd166"))
 		"mask":
 			d.draw_circle(c + Vector2(0, -2), 22, Color("#ffcf9e"))

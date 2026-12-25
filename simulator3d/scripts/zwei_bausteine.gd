@@ -1487,7 +1487,7 @@ func _draw_ov() -> void:
 				cj.a = 0.55
 				_ov.draw_colored_polygon(fan, cj)
 			var me := Vector2(-sin(yaw(i)), -cos(yaw(i)))
-			_ov.draw_line(rc, rc + me * (rr + 10.0), Color.WHITE, 3.0)
+			_ov.draw_polyline(PackedVector2Array([rc, rc + me * (rr + 10.0)]), Color.WHITE, 3.0)
 			_ov.draw_string_outline(font, rc + Vector2(-14, -rr - 8), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 5, Color.BLACK)
 			_ov.draw_string(font, rc + Vector2(-5, -rr - 8), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.WHITE)
 

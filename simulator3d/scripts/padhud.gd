@@ -172,7 +172,7 @@ static func draw_crosshair(ci: CanvasItem, c: Vector2, rad: float, lw: float) ->
 	var arm := rad + 14.0
 	ci.draw_arc(c, rad, 0.0, TAU, 72, dk, lw + 2.0, true)
 	for v in [Vector2.RIGHT, Vector2.DOWN]:
-		ci.draw_line(c - v * arm, c + v * arm, dk, lw + 2.0, true)
+		ci.draw_polyline(PackedVector2Array([c - v * arm, c + v * arm]), dk, lw + 2.0, true)
 	ci.draw_arc(c, rad, 0.0, TAU, 72, col, lw, true)
 	for v in [Vector2.RIGHT, Vector2.DOWN]:
-		ci.draw_line(c - v * arm, c + v * arm, col, lw, true)
+		ci.draw_polyline(PackedVector2Array([c - v * arm, c + v * arm]), col, lw, true)

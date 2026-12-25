@@ -1248,7 +1248,7 @@ class Titel extends Control:
 			tw = f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz).x
 		draw_string(f, Vector2(c.x - tw / 2.0, c.y), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz, Color(0.95, 0.93, 0.88))
 		var lw := tw * clampf(k * 3.0, 0.0, 1.0) * 0.6
-		draw_line(Vector2(c.x - lw / 2.0, c.y + fsz * 0.45), Vector2(c.x + lw / 2.0, c.y + fsz * 0.45), Color(0.8, 0.7, 0.45, 0.8), 2.0)
+		draw_polyline(PackedVector2Array([Vector2(c.x - lw / 2.0, c.y + fsz * 0.45), Vector2(c.x + lw / 2.0, c.y + fsz * 0.45)]), Color(0.8, 0.7, 0.45, 0.8), 2.0)
 		var ssz := int(vs.y * 0.028)
 		var sw := f.get_string_size(sub, HORIZONTAL_ALIGNMENT_LEFT, -1, ssz).x
 		draw_string(f, Vector2(c.x - sw / 2.0, c.y + fsz * 0.45 + ssz * 2.2), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, ssz,
