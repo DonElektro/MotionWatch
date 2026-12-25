@@ -67,7 +67,7 @@ def setzen(base, **werte):
 PUNKTE = """() => [...document.querySelectorAll('main .mgl > .mi')].map(m => (m.getAttribute('href') || m.id || m.dataset.ms || '') + ' | ' +
   ((m.querySelector('b') || {}).textContent || '').trim() + ' | ' + ((m.querySelector('small') || {}).textContent || '').trim() + (m.hidden ? ' | versteckt' : ''))"""
 ZUSTAND = """() => { const D = document.documentElement, vis = e => e.getClientRects().length > 0;
-  const slots = [...document.querySelectorAll('.mi > i, .mi > div > i, .mi > i > .ie, .gi > .ie, #ms-bar > .fx-ic, .fx-bar > .fx-ic')].filter(vis)
+  const slots = [...document.querySelectorAll('.mi > i, .mi > div > i, .mi > i > .ie, .gi > .ie, #ms-bar > .fx-ic, .fx-bar > .fx-ic, .fx-ic > .ie')].filter(vis)
     .filter(e => !(e.children.length && !e.dataset.ks));
   const hd = document.querySelector('header'), hc = hd ? getComputedStyle(hd) : null;
   return {apple: D.classList.contains('mw-apple'), kacheln: D.classList.contains('mw-kacheln'), breit: D.scrollWidth - innerWidth,
@@ -95,7 +95,7 @@ FENSTER = """() => { const P = document.getElementById('ms-page'); if (!P || !P.
   const B = [...P.querySelectorAll('.blk')].filter(b => b.getClientRects().length), b = B[0]; if (!b) return {blk: 0};
   const T = [...b.children].filter(e => e.matches('label.row.tg') && e.getClientRects().length), gr = b.getBoundingClientRect();
   const x = [...document.querySelectorAll('.fx-win .fx-x, #ms-bar .fx-x')].filter(e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden');
-  const ic = document.querySelector('#ms-bar > .fx-ic');
+  const ic = document.querySelector('#ms-bar > .fx-ic[data-ks], #ms-bar > .fx-ic > [data-ks]');
   return {blk: B.length, cols: getComputedStyle(b).gridTemplateColumns.split(' ').length, breite: Math.round(gr.width),
     schalter: T.map(t => { const r = t.getBoundingClientRect(), s = getComputedStyle(t); return [Math.round(r.width), Math.round(r.height), s.borderTopLeftRadius, s.backgroundColor, t.querySelector('input').checked, t.classList.contains('k-breit')]; }),
     regler: [...b.children].filter(e => e.matches('div.sl') && e.getClientRects().length).map(e => [Math.round(e.getBoundingClientRect().width), getComputedStyle(e).borderTopLeftRadius]),
@@ -161,7 +161,16 @@ def main():
         pruef("'kacheln'" in kopf and "mw-kacheln" in kopf, "die Klassen werden im <head> gesetzt (kein Aufblitzen)")
         k = re.sub(r"/\*.*?\*/", "", s.split('id="st-kcss">', 1)[1].split("</style>", 1)[0], flags=re.S)
         k2 = re.sub(r"@media[^{]*\{((?:[^{}]*\{[^{}]*\})*)\}", r"\1", k)
-        sel = [x.strip() for r in re.findall(r"([^{}]+)\{[^{}]*\}", k2) for x in re.split(r",(?![^(]*\))", r) if x.strip()]
+        sel = []
+        for r in re.findall(r"([^{}]+)\{[^{}]*\}", k2):          # split at the commas outside of :is( … ) / :not( … )
+            tiefe, cur = 0, ""
+            for ch in r + ",":
+                tiefe += (ch == "(") - (ch == ")")
+                if ch == "," and tiefe == 0:
+                    sel.append(cur.strip()); cur = ""
+                else:
+                    cur += ch
+        sel = [x for x in sel if x]
         pruef(len(sel) > 60 and all(x.startswith("html.mw-apple.mw-kacheln") for x in sel), "jede Regel nur unter html.mw-apple.mw-kacheln (%d Regeln)" % len(sel))
         pruef("blur(" not in k and "rgba(" not in k and "backdrop-filter:none" in k, "Regeln ohne Unschärfe, ohne durchsichtige Farben")
         m = re.search(r"mw-kacheln:not\(\.sxnight\) body\{([^}]*)\}", s)
@@ -283,6 +292,11 @@ def main():
                 pruef(len(K) > 20 and K[0][0] >= 4.5, "%s Einstellungen: Kontrast mindestens 4,5 (%d Texte, kleinster %s)" % (n, len(K), K[:3]))
                 pg.set_viewport_size({"width": 390, "height": 844})
                 laden(pg, "/settings#s=sec%3ATimelapse", 3.5)
+                try:
+                    pg.wait_for_function("() => { const P = document.getElementById('ms-page'); return !!P && P.querySelectorAll('.blk label.row.tg.k-breit').length > 0 && !!document.querySelector('#ms-bar [data-ks]'); }", timeout=8000)
+                except Exception:
+                    pass
+                pg.wait_for_timeout(600)
                 f = pg.evaluate(FENSTER)
                 pruef(bool(f) and f.get("blk", 0) >= 1 and f["x"] == 1 and f["sym"], "%s Zeitraffer: Fenster offen, genau ein ✕, Linien-Symbol im Titel %s" % (n, f and (f.get("blk"), f.get("x"))))
                 if f and f.get("schalter"):

@@ -446,7 +446,7 @@ html.mw-apple.mw-kacheln :is(.prt-seg>button.on,.fx-pick>button[aria-checked="tr
 /* k3. the line symbols (ST_JS symbols(): data-ks + --sym on the slot of the emoji; the text of the slot stays) */
 html.mw-apple.mw-kacheln .mi>i,html.mw-apple.mw-kacheln .gi,html.mw-apple.mw-kacheln #ms-bar>.fx-ic,html.mw-apple.mw-kacheln .fx-bar>.fx-ic{width:28px!important;height:28px!important;
   min-width:28px!important;border-radius:0!important;background:transparent!important;color:var(--k-sym-farbe);overflow:visible}
-html.mw-apple.mw-kacheln [data-ks]{font-size:0!important;color:var(--k-sym-farbe);font-style:normal}
+html.mw-apple.mw-kacheln [data-ks],html.mw-apple.mw-kacheln .ms-list .lkc .mgl>.mi>i[data-ks]{font-size:0!important;color:var(--k-sym-farbe);font-style:normal}
 html.mw-apple.mw-kacheln [data-ks]::before{content:"";display:block;flex:none;width:var(--k-sym);height:var(--k-sym);background:currentColor;-webkit-mask:var(--sym) center/contain no-repeat;mask:var(--sym) center/contain no-repeat}
 html.mw-apple.mw-kacheln :is(.mi>i,.gi)>svg{width:var(--k-sym)!important;height:var(--k-sym)!important;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 html.mw-apple.mw-kacheln button[data-ks]{color:var(--k-text)!important;display:inline-flex;align-items:center;justify-content:center}
@@ -571,7 +571,7 @@ ST_JS = r"""<script>
   // The symbol slots keep their text (the emoji): only data-ks + the CSS variable --sym are set, the CSS draws the line symbol as a
   // mask (nothing is removed from the page, other scripts read and write the same text as before).
   const KIC = /*STKIC*/{}, KOV = {"m-folge": "k:folge", "m-fb": "k:post", "m-blinki": "k:blinki", "m-claude": "k:chat", "m-claude-ask": "k:chat", "m-qrk": "k:karten"};
-  const KSEL = ".mi > i, .mi > i > .ie, .mi > div > i, .gi > .ie, #ms-bar > .fx-ic, .fx-bar > .fx-ic, #ms-find, #mwbar > button";
+  const KSEL = ".mi > i, .mi > i > .ie, .mi > div > i, .gi > .ie, #ms-bar > .fx-ic, .fx-bar > .fx-ic, .fx-ic > .ie, #ms-find, #mwbar > button";
   const kurl = {};
   const ksym = k => kurl[k] || (kurl[k] = 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" ' +
     'stroke="#000" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + KIC[k] + "</svg>") + '")');
@@ -594,8 +594,8 @@ ST_JS = r"""<script>
       const end = () => { run.forEach((m, i) => { const rest = run.length % cols; span(m, i === run.length - 1 && rest ? cols - rest + 1 : 1, cols); }); run = []; };
       [...g.children].forEach(m => { if (m.hidden || !m.getClientRects().length) return; if (isField(m)) run.push(m); else end(); });
       end(); });
-    runs("main .mgl", m => { if (!m.matches("a.mi, button.mi")) return false;
-      const s = m.querySelector("small"); if (s && !s.title && s.textContent.trim()) s.title = s.textContent.trim(); return true; });
+    runs("main .mgl", m => m.matches("a.mi, button.mi"));
+    document.querySelectorAll("main .mgl > .mi small").forEach(s => { const v = s.textContent.trim(); if (v && s.title !== v) s.title = v; });
     runs("#ms-page .blk, #ms-page details.ffold", m => m.matches("label.row.tg"));
   }
   function kacheln() { if (get() !== "kacheln") return; symbols(); fields(); }
