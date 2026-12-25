@@ -16,13 +16,13 @@ Startet MoveEye ohne Fenster mit der Demo (wie werkzeuge/durchklicken.py) und pr
      und im Fenster «Zeitraffer», dunkel und hell (ausgeschaltete Knöpfe zählen nicht)
   6. alle Hauptseiten × Handy 390 / iPad 820: Klassen, kein seitliches Scrollen, keine JavaScript-Fehler, kein Symbol-Platz mit
      Emoji; iPad: drei Spalten, PC 1280: vier Spalten
-  7. Unterseiten (Teil 639zzzzzzzzzzzzzvb, Paket 2): jede Unterseite mit beiden Klassen, Regeln einmal, Linien-Symbol an jedem Symbol-Platz mit
+  7. mit --teil unterseiten: Unterseiten (Teil 639zzzzzzzzzzzzzvb, Paket 2): jede Unterseite mit beiden Klassen, Regeln einmal, Linien-Symbol an jedem Symbol-Platz mit
      Zeichnung, Weg hinaus sichtbar, kein seitliches Scrollen, Kontrast mindestens 4,5 (Handy dunkel und hell, iPad dunkel), Titel und Knöpfe mit
      demselben Text wie in «Klassisch»; Menüs aus Zeilen als Felder ohne Lücke; ein Knopf, den ein Skript neu beschriftet, bekommt sein Symbol
      wieder und behält seinen Text; Wechsel des Stils in einem anderen Reiter; Seiten ohne «Liste» bleiben bei «Liste» klassisch; Live ohne
   8. «Liste» und «Klassisch» bleiben: ohne die Klasse mw-kacheln greift keine Regel von «Kacheln» (Felder wieder Zeilen)
 
-  python3 werkzeuge/stil_kacheln_test.py [--datei X.py] [--bilder ORDNER]
+  python3 werkzeuge/stil_kacheln_test.py [--datei X.py] [--bilder ORDNER] [--teil unterseiten]
 """
 import argparse
 import glob
@@ -164,10 +164,67 @@ def kontrast(pg):
     return sorted(set(R))
 
 
+def unterseiten(base, kontext, laden):
+    """part 7: the sub-pages (own run: --teil unterseiten)"""
+    print("7. Unterseiten")
+    for u in UNTER + ["/more", "/settings"]:
+        h = holen(base, u)
+        pruef(h.count('id="ku-css"') == 1 and h.count('id="ku-js"') == 1 and h.count('id="st-css"') == 1, u + ": Regeln und Skript der Unterseiten einmal")
+    pruef('id="ku-js"' not in holen(base, "/"), "Live: ohne die Regeln der Unterseiten")
+    worte = {}
+    setzen(base, **{"mw-stil": "classic", "mw-lang": "de", "mw-theme": "dark"})
+    ctx, pg, fe = kontext()
+    for u in UNTER:
+        laden(pg, u, 1.6); worte[u] = pg.evaluate(WORTE_JS); z = pg.evaluate(UNTER_JS)
+        pruef(z["klassen"] == [False, False] and z["sym"] == 0, "Klassisch %s: keine Klasse, kein Linien-Symbol" % u)
+    ctx.close()
+    setzen(base, **{"mw-stil": "apple"})
+    ctx, pg, fe = kontext()
+    for u in OHNE_LISTE + ["/tausch", "/almanach/", "/tausch/versteck", "/party"]:
+        laden(pg, u, 1.4); z = pg.evaluate(UNTER_JS)
+        pruef(z["klassen"] == [u not in OHNE_LISTE, False] and z["sym"] == 0, "Liste %s: %s wie bisher, kein Linien-Symbol" % (u, "klassisch" if u in OHNE_LISTE else "«Liste»"))
+    ctx.close()
+    setzen(base, **{"mw-stil": "kacheln"})
+    for n, w, h, hell in (("dunkel", 390, 1500, False), ("hell", 390, 1500, True), ("iPad", 820, 1180, False)):
+        setzen(base, **{"mw-theme": "light" if hell else "dark"})
+        ctx, pg, fe = kontext(w, h, hell=hell)
+        for u in UNTER:
+            fe.clear(); laden(pg, u, 1.8); z = pg.evaluate(UNTER_JS); t = "%s %s" % (n, u)
+            pruef(z["klassen"] == [True, True] and z["js"] and z["breit"] <= 1 and z["weg"] and not fe and not z["unscharf"], t + ": Klassen, Weg hinaus, kein seitliches Scrollen (%s px), keine Unschärfe, keine JavaScript-Fehler %s" % (z["breit"], fe[:2]))
+            pruef(not z["offen"] and not z["falsch"] and not z["luecke"], t + ": %d Linien-Symbole, kein Emoji am Symbol-Platz %s, Felder ohne Lücke" % (z["sym"], z["offen"][:4]))
+            if n == "dunkel":
+                neu = pg.evaluate(WORTE_JS); weg_ = [x for x in worte[u] if x not in neu]
+                if weg_:                                   # (a page that is still loading: once more)
+                    pg.wait_for_timeout(2500); neu = pg.evaluate(WORTE_JS); weg_ = [x for x in worte[u] if x not in neu]
+                pruef(not weg_ and (len(neu) > 0 or not worte[u]), t + ": dieselben Titel, Zeilen und Knöpfe wie «Klassisch» (%d) %s" % (len(neu), weg_[:3]))
+            K = kontrast(pg)
+            pruef(len(K) > 3 and K[0][0] >= 4.5, t + ": Kontrast mindestens 4,5 (%d Texte, kleinster %s)" % (len(K), K[:3]))
+        ctx.close()
+    setzen(base, **{"mw-theme": "dark"})
+    ctx, pg, fe = kontext()
+    laden(pg, "/morse")
+    z = pg.evaluate(UNTER_JS)
+    pruef(z["felder"] >= 1, "Morse: ein Menü aus Zeilen erscheint als Felder (%d)" % z["felder"])
+    q = pg.evaluate("""async () => { const b = document.createElement('button'), P = () => new Promise(r => setTimeout(r, 80)), o = []; b.textContent = '📋 Kopieren'; document.querySelector('main').append(b);
+      for (const t of ['', '🔎 Suchen', 'Fertig']) { if (t) b.textContent = t; await P(); o.push([b.textContent, b.querySelectorAll('.ks-t').length]); } b.remove(); return o; }""")
+    pruef(q == [["📋 Kopieren", 1], ["🔎 Suchen", 1], ["Fertig", 0]], "ein neu beschrifteter Knopf: Symbol folgt, der Text bleibt %s" % q)
+    p2 = ctx.new_page(); p2.goto(base + "/hilfe/fehler/", wait_until="domcontentloaded")
+    for v, soll in (("apple", [True, False]), ("classic", [False, False]), ("kacheln", [True, True])):
+        p2.evaluate("v => localStorage.setItem('mw-stil', v)", v); pg.wait_for_timeout(500); z = pg.evaluate(UNTER_JS)
+        pruef(z["klassen"] == soll and (z["sym"] > 0) == (v == "kacheln"), "Stil in einem anderen Reiter auf %s: die offene Unterseite folgt (%s, %d Symbole)" % (v, z["klassen"], z["sym"]))
+    ctx.close()
+
+
+def schluss():
+    print("\n%s" % ("ALLES GRÜN" if not FEHLER else "%d FEHLER:\n  - " % len(FEHLER) + "\n  - ".join(FEHLER)))
+    sys.exit(1 if FEHLER else 0)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--datei", default="")
     ap.add_argument("--bilder", default="", help="Ordner für Bilder «Mehr» und «Einstellungen» (dunkel / hell, 390 px)")
+    ap.add_argument("--teil", default="", choices=["", "unterseiten"], help="unterseiten = nur Teil 7 (eigene Zeile im CI); leer = Teile 1 bis 6 und 8")
     a = ap.parse_args()
     datei = os.path.abspath(a.datei or os.environ.get("MW") or max(glob.glob(os.path.join(REPO, "webcam_bewegung_*_*_*.py")),
                             key=lambda p: [int(x) for x in re.findall(r"(\d+)_(\d+)_(\d+)\.py$", p)[0]]))
@@ -227,6 +284,12 @@ def main():
                 except Exception:                                  # (a busy computer: once more, with more time)
                     pg.wait_for_timeout(3000); pg.goto(base + pfad, wait_until="domcontentloaded", timeout=60000)
                 pg.wait_for_timeout(int(warten * 1000))
+
+            if a.teil == "unterseiten":
+                unterseiten(base, kontext, laden)
+                setzen(base, **{"mw-stil": "classic", "mw-lang": "de", "mw-theme": "dark"})
+                br.close()
+                return schluss()                                   # (finally stops MoveEye)
 
             print("2. Karte «Stil»: drei Namen, fünf Sprachen, Wahl")
             for L, (h, k1, k2, k3) in TEXTE.items():
@@ -370,55 +433,7 @@ def main():
             pruef(bool(G) and G[0]["cols"] == 4 and all(x["luecke"] == 0 for x in G) and z["breit"] <= 1 and not fe, "PC 1280: vier Spalten, keine Lücke %s" % [(x["cols"], x["luecke"]) for x in G])
             ctx.close()
 
-            print("6. Unterseiten")
-            for u in UNTER + ["/more", "/settings"]:
-                h = holen(base, u)
-                pruef(h.count('id="ku-css"') == 1 and h.count('id="ku-js"') == 1 and h.count('id="st-css"') == 1, u + ": Regeln und Skript der Unterseiten einmal")
-            pruef('id="ku-js"' not in holen(base, "/"), "Live: ohne die Regeln der Unterseiten")
-            worte = {}
-            setzen(base, **{"mw-stil": "classic", "mw-lang": "de", "mw-theme": "dark"})
-            ctx, pg, fe = kontext()
-            for u in UNTER:
-                laden(pg, u, 1.6); worte[u] = pg.evaluate(WORTE_JS); z = pg.evaluate(UNTER_JS)
-                pruef(z["klassen"] == [False, False] and z["sym"] == 0, "Klassisch %s: keine Klasse, kein Linien-Symbol" % u)
-            ctx.close()
-            setzen(base, **{"mw-stil": "apple"})
-            ctx, pg, fe = kontext()
-            for u in OHNE_LISTE + ["/tausch", "/almanach/", "/tausch/versteck", "/party"]:
-                laden(pg, u, 1.4); z = pg.evaluate(UNTER_JS)
-                pruef(z["klassen"] == [u not in OHNE_LISTE, False] and z["sym"] == 0, "Liste %s: %s wie bisher, kein Linien-Symbol" % (u, "klassisch" if u in OHNE_LISTE else "«Liste»"))
-            ctx.close()
-            setzen(base, **{"mw-stil": "kacheln"})
-            for n, w, h, hell in (("dunkel", 390, 1500, False), ("hell", 390, 1500, True), ("iPad", 820, 1180, False)):
-                setzen(base, **{"mw-theme": "light" if hell else "dark"})
-                ctx, pg, fe = kontext(w, h, hell=hell)
-                for u in UNTER:
-                    fe.clear(); laden(pg, u, 1.8); z = pg.evaluate(UNTER_JS); t = "%s %s" % (n, u)
-                    pruef(z["klassen"] == [True, True] and z["js"] and z["breit"] <= 1 and z["weg"] and not fe and not z["unscharf"], t + ": Klassen, Weg hinaus, kein seitliches Scrollen (%s px), keine Unschärfe, keine JavaScript-Fehler %s" % (z["breit"], fe[:2]))
-                    pruef(not z["offen"] and not z["falsch"] and not z["luecke"], t + ": %d Linien-Symbole, kein Emoji am Symbol-Platz %s, Felder ohne Lücke" % (z["sym"], z["offen"][:4]))
-                    if n == "dunkel":
-                        neu = pg.evaluate(WORTE_JS); weg_ = [x for x in worte[u] if x not in neu]
-                        if weg_:                                   # (a page that is still loading: once more)
-                            pg.wait_for_timeout(2500); neu = pg.evaluate(WORTE_JS); weg_ = [x for x in worte[u] if x not in neu]
-                        pruef(not weg_ and (len(neu) > 0 or not worte[u]), t + ": dieselben Titel, Zeilen und Knöpfe wie «Klassisch» (%d) %s" % (len(neu), weg_[:3]))
-                    K = kontrast(pg)
-                    pruef(len(K) > 3 and K[0][0] >= 4.5, t + ": Kontrast mindestens 4,5 (%d Texte, kleinster %s)" % (len(K), K[:3]))
-                ctx.close()
-            setzen(base, **{"mw-theme": "dark"})
-            ctx, pg, fe = kontext()
-            laden(pg, "/morse")
-            z = pg.evaluate(UNTER_JS)
-            pruef(z["felder"] >= 1, "Morse: ein Menü aus Zeilen erscheint als Felder (%d)" % z["felder"])
-            q = pg.evaluate("""async () => { const b = document.createElement('button'), P = () => new Promise(r => setTimeout(r, 80)), o = []; b.textContent = '📋 Kopieren'; document.querySelector('main').append(b);
-              for (const t of ['', '🔎 Suchen', 'Fertig']) { if (t) b.textContent = t; await P(); o.push([b.textContent, b.querySelectorAll('.ks-t').length]); } b.remove(); return o; }""")
-            pruef(q == [["📋 Kopieren", 1], ["🔎 Suchen", 1], ["Fertig", 0]], "ein neu beschrifteter Knopf: Symbol folgt, der Text bleibt %s" % q)
-            p2 = ctx.new_page(); p2.goto(base + "/hilfe/fehler/", wait_until="domcontentloaded")
-            for v, soll in (("apple", [True, False]), ("classic", [False, False]), ("kacheln", [True, True])):
-                p2.evaluate("v => localStorage.setItem('mw-stil', v)", v); pg.wait_for_timeout(500); z = pg.evaluate(UNTER_JS)
-                pruef(z["klassen"] == soll and (z["sym"] > 0) == (v == "kacheln"), "Stil in einem anderen Reiter auf %s: die offene Unterseite folgt (%s, %d Symbole)" % (v, z["klassen"], z["sym"]))
-            ctx.close()
-
-            print("7. «Liste» und «Klassisch» bleiben")
+            print("6. «Liste» und «Klassisch» bleiben")
             for stil in ("apple", "classic"):
                 setzen(base, **{"mw-stil": stil})
                 ctx, pg, fe = kontext()
@@ -439,8 +454,7 @@ def main():
             proc.wait(10)
         except Exception:
             proc.kill()
-    print("\n%s" % ("ALLES GRÜN" if not FEHLER else "%d FEHLER:\n  - " % len(FEHLER) + "\n  - ".join(FEHLER)))
-    sys.exit(1 if FEHLER else 0)
+    schluss()
 
 
 if __name__ == "__main__":

@@ -248,8 +248,10 @@ html.mw-apple.mw-kacheln #geh .tag.b6{background:#a34a00;color:#fff}
 html.mw-apple.mw-kacheln #ra-edit{color:var(--k-akzent-t)}
 html.mw-apple.mw-kacheln #cc-row>button[aria-pressed="true"]{background:var(--k-akzent);color:#fff}
 html.mw-apple.mw-kacheln #cc-row>button{border-radius:16px}
-html.mw-apple.mw-kacheln main:has(#cc-row) button.sec{color:var(--k-text)}
-html.mw-apple.mw-kacheln main.solo select{min-height:44px}
+html.mw-apple.mw-kacheln main:has(#cc-row) :is(button.sec,#cc-list-btn,#cc-new,.cc-top>button){color:var(--k-text)}
+html.mw-apple.mw-kacheln #geh .tabs button{min-height:44px;border-radius:22px;background:var(--k-feld)}
+html.mw-apple.mw-kacheln #geh .tabs button.on{background:var(--k-akzent);color:#fff}
+html.mw-apple.mw-kacheln main:is(#ui,.ui) select{min-height:44px}
 /* «Verstecktes im Kanal», «Geheimen Text lesen» (…zzm) */
 html.mw-apple.mw-kacheln:not(.sxnight) #vk{--ic:transparent;--ch:var(--k-pfeil);--fill:var(--k-feld);--in:var(--k-karte);--un:var(--k-karte)}
 html.mw-apple.mw-kacheln #vk .ic{color:var(--k-sym-farbe);border-radius:0;width:28px;height:28px}
@@ -303,8 +305,8 @@ KU_JS = r"""<script id="ku-js">
   const D = document.documentElement, KIC = Object.assign({}, (window.MWST && MWST.kic) || /*KUKIC*/{}, /*KUEX*/{});
   Object.keys(KIC).forEach(k => { if (KIC[k][0] === "=") KIC[k] = KIC[KIC[k].slice(1)]; });     // («=x»: the same drawing as x)
   const FREMD = /*KUFREMD*/false;                            // (a page without «Liste»: the classes only with «Kacheln»)
-  const SLOT = ".u-ic, .u-e, .u-p, #vk .ic, #vk .ks span, main.app :is(.ttl, .rw) > .ic, .alm-nf > i", TEXT = "h1, h2, h3, h4, legend, summary, button, a.btn, .btn, .u-lnk, label.u-btn, b:first-child, strong:first-child, .hsec > summary > .ic";
-  const NIE = "[data-ks], .ks-t, svg, [contenteditable], textarea, #qr";
+  const SLOT = ".u-ic, .u-e, .u-p, #vk .ic, #vk .ks span, main.app :is(.ttl, .rw) > .ic, .alm-nf > i" + (window.MWST ? "" : ", .fx-bar > .fx-ic, .mi > i, .gi > .ie"), TEXT = "h1, h2, h3, h4, legend, summary, button, a.btn, .btn, .u-lnk, label.u-btn, b:first-child, strong:first-child, .hsec > summary > .ic";
+  const NIE = "[data-ks], .ks-t, svg, [contenteditable], textarea, .mi > i, .ie, .gi, .fx-ic, #ms-find, #mwbar > button, .mwb-mt > .ic";      // (the slots of ST_JS symbols() are its own)
   const url = {}, on = () => D.classList.contains("mw-kacheln");
   const sym = k => url[k] || (url[k] = 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" ' +
     'stroke="#000" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + KIC[k] + "</svg>") + '")');
