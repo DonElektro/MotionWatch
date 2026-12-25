@@ -616,6 +616,7 @@ html.mw-apple.mw-kacheln #ms-page .blk>label.row.tg.k-breit>input.sw{align-self:
 html.mw-apple.mw-kacheln #ms-page .blk>:is(div.sl,label.row:not(.tg),div.row,details.sub){padding:13px 14px!important;border:0!important;border-radius:var(--k-rund);background:var(--k-karte);box-sizing:border-box}
 html.mw-apple.mw-kacheln #ms-page label.row,html.mw-apple.mw-kacheln #ms-page .sl{font-size:15px}
 html.mw-apple.mw-kacheln #ms-page label.row{min-height:44px}
+html.mw-apple.mw-kacheln #ms-page .row button:not(.sec){min-height:44px}
 html.mw-apple.mw-kacheln #ms-page :is(.mut,small,.val){color:var(--k-text2)!important;opacity:1!important;font-size:14px}
 html.mw-apple.mw-kacheln #ms-page :is(select,input[type=text],input[type=number],input[type=time]){min-height:44px;border-radius:10px;background:var(--k-feld);color:var(--k-text)}
 </style>"""
