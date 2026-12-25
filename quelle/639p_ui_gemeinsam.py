@@ -1402,6 +1402,64 @@ false
 },
 "neu_punkte":{
 "moveeye":{
+"5.35.0":{
+"punkte":[
+{
+"id":"kacheln",
+"ziel":{
+"seite":"/settings?stil=1#s=%23st-card"
+},
+"name":{
+"de":"Neuer Stil «Kacheln»",
+"en":"New style «Tiles»",
+"fr":"Nouveau style «Tuiles»",
+"it":"Nuovo stile «Riquadri»",
+"rm":"Nov stil «Quadrels»"
+},
+"text":{
+"de":"Die Hauptmenüs als grosse runde Felder mit Linien-Symbolen. «Einstellungen» bleibt eine Liste. «Apple» heisst neu «Liste».",
+"en":"The main menus as large round fields with line symbols. «Settings» stays a list. «Apple» is now called «List».",
+"fr":"Les menus principaux en grands champs arrondis avec symboles au trait. «Réglages» reste une liste. «Apple» s’appelle désormais «Liste».",
+"it":"I menu principali come grandi campi arrotondati con simboli al tratto. «Impostazioni» resta un elenco. «Apple» ora si chiama «Elenco».",
+"rm":"Ils menus principals sco gronds champs radunds cun simbols da lingias. «Parameters» resta ina glista. «Apple» ha ussa num «Glista»."
+},
+"link":{
+"de":"Stil wählen ›",
+"en":"Choose the style ›",
+"fr":"Choisir le style ›",
+"it":"Scegliere lo stile ›",
+"rm":"Tscherner il stil ›"
+}
+},
+{
+"id":"akkuquelle",
+"ziel":{
+"seite":"/settings?akku=1#s=batt"
+},
+"name":{
+"de":"Netz oder Akku? Unklar",
+"en":"Mains or battery? Unclear",
+"fr":"Secteur ou batterie ? Pas clair",
+"it":"Rete o batteria? Non chiaro",
+"rm":"Rait u accu? Betg cler"
+},
+"text":{
+"de":"Kann MoveEye die Stromquelle des X1206 nicht lesen, sagt es das. Sinkt der Akku dabei, gilt er als auf Akku: mit Warnung, Sparen und sauberem Ausschalten.",
+"en":"If MoveEye cannot read the power source of the X1206, it says so. If the battery falls meanwhile, it counts as on the battery: with warning, saving and a clean shutdown.",
+"fr":"Si MoveEye ne peut pas lire la source de courant du X1206, il le dit. Si la batterie baisse pendant ce temps, il se considère sur batterie : avertissement, économie et arrêt propre.",
+"it":"Se MoveEye non può leggere la fonte di corrente dell’X1206, lo dice. Se intanto la batteria scende, vale come a batteria: con avviso, risparmio e spegnimento corretto.",
+"rm":"Sche MoveEye na po betg leger la funtauna da current dal X1206, di el quai. Sch’il accu sbassa en quel temp, vala el sco sin accu: cun avertiment, spargn e stizzar endretg."
+},
+"link":{
+"de":"Akku ansehen ›",
+"en":"See the battery ›",
+"fr":"Voir la batterie ›",
+"it":"Vedere la batteria ›",
+"rm":"Guardar l’accu ›"
+}
+}
+]
+},
 "5.34.0":{
 "punkte":[
 {
