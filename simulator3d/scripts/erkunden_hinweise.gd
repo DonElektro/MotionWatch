@@ -110,8 +110,13 @@ func _process(dt: float) -> void:
 	knopf.text = text()
 	knopf.modulate.a = 1.0 if art != "seil_fehlt" else 0.8
 	var s: Vector2 = knopf.get_viewport_rect().size
+	var quer: bool = person.touch != null and person.touch.quer()
+	knopf.add_theme_font_size_override("font_size", 14 if quer and art == "seil_fehlt" else 16)
 	knopf.size = knopf.get_combined_minimum_size()
 	knopf.position = Vector2(clampf((s.x - knopf.size.x) * 0.5, 4.0, maxf(4.0, s.x - knopf.size.x - 4.0)), s.y * 0.62)
+	if quer:                                                 # phone across: between the edge buttons and the stick, below the compass
+		var m: Rect2 = person.touch.mitte()
+		knopf.position = Vector2(m.position.x + maxf(0.0, (m.size.x - knopf.size.x) * 0.5), m.position.y + 94.0)
 
 
 func info() -> Dictionary:
