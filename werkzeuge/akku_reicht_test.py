@@ -83,11 +83,11 @@ fall("geschaetzt", rate=None)
 fall("geschaetzt_knapp", rate=None, pct=40)
 fall("netz", pld=1); fall("netz_start", pld=1, n=1)
 fall("solar", pld=1, pct=61, solar={"w": 14.0, "wh": 38.0}, full=180)
-fall("laedt", pld=1, pct=61, full=45)
+fall("laedt", pld=1, pct=61, full=45); fall("sonne", pld=1, pct=61, solar={"w": 6.0, "wh": 3.0})
 fall("unklar", pld=None)
 fall("kein", off=True)
 fall("fast_leer", rate=RATE, pct=9)
-fall("tag", rate=RATE, now=[2026, 12, 25, 10, 5], pct=100)
+fall("tag", rate=4.84, now=[2026, 12, 25, 10, 5], pct=100)
 fall("tage", rate=1.5)
 fall("ohne_grenze", rate=RATE, cfg={"ups_shutdown_pct": 0})
 fall("zellen", rate=RATE, watt=9.0)
@@ -152,7 +152,7 @@ print("ERG " + json.dumps(out, ensure_ascii=False)); sys.stdout.flush(); os._exi
 
 def python_tk():
     """a python with tkinter and what MoveEye needs (the Pi has one); None = the window is skipped"""
-    for p in (sys.executable, "/usr/bin/python3", "/usr/bin/python3.12", "/usr/bin/python3.11", "/usr/bin/python3.13"):
+    for p in (os.environ.get("MW_TK_PYTHON") or sys.executable, "/usr/bin/python3", "/usr/bin/python3.12", "/usr/bin/python3.11", "/usr/bin/python3.13"):
         try:
             if subprocess.run([p, "-c", "import tkinter, PIL.ImageTk, cv2, flask, numpy"], capture_output=True, timeout=60).returncode == 0:
                 return p
@@ -175,10 +175,10 @@ def teil_a(datei, tmp, bilder):
         ok(False, "Teil A lief nicht durch:\n" + (r.stdout + r.stderr)[-3000:]); return
     e = json.loads(z[0][4:]); a, f = e["alt"], e["f"]
     # ---- one calculation (these lines also run with an older file and are red there)
-    ok(a["gut"]["hours"] == a["gut"]["have"] == 11.2, "86 % bei 4,5 W: Plakette und Nachtprognose rechnen bis 8 % (%s h / %s h, erwartet 11.2)" % (a["gut"]["hours"], a["gut"]["have"]))
+    ok(a["gut"]["hours"] == a["gut"]["have"] == 11.2, "86 %% bei 4,5 W: Plakette und Nachtprognose rechnen bis 8 %% (%s h / %s h, erwartet 11.2)" % (a["gut"]["hours"], a["gut"]["have"]))
     ok("bis morgen 09:40" in str(a["gut"]["arm"]), "«Schutz» sagt dieselbe Zeit: %s" % a["gut"]["arm"])
     ok(a["start"]["arm"] == "Akku 86 % · rechnet noch …" and a["start"]["arm_ok"], "«Schutz» kurz nach dem Start ohne Uhrzeit: %s" % a["start"]["arm"])
-    ok(a["ohne_grenze"]["hours"] == 12.4, "Grenze 0 % (nie ausschalten): bis 0 %% (%s h)" % a["ohne_grenze"]["hours"])
+    ok(a["ohne_grenze"]["hours"] == 12.4, "Grenze 0 %% (nie ausschalten): bis 0 %% (%s h)" % a["ohne_grenze"]["hours"])
     ok(a["zellen"]["hours"] == 11.2, "gemessen geht vor dem Verbrauch des Augenblicks (%s h)" % a["zellen"]["hours"])
     p, h = e["push"]; ok(h == 4.0 and len(p) == 1 and "4.0 h" in p[0], "Push «fast leer» = Plakette (%s h): %s" % (h, p))
     if not f:
@@ -204,6 +204,7 @@ def teil_a(datei, tmp, bilder):
     t = T("netz"); ok((t["title"], t["sub"], t["tone"]) == ("Am Netz, Akku 86 %", "Ohne Netz würde er etwa 11 Std. reichen.", "g"), "am Netz: %s" % t["sub"]); ok(T("netz_start")["sub"] == "", "am Netz kurz nach dem Start: keine Stunden")
     t = T("solar"); ok((t["title"], t["sub"], t["ic"]) == ("Lädt, voll in etwa 3 Std.", "Akku 61 %. Vom Panel kommen gerade 14 W, heute bisher 38 Wh.", "sun") and f["solar"]["tiles"][2]["s"] == "heute 38 Wh", "lädt mit Solar: %s" % t["sub"])
     t = T("laedt"); ok(t["title"] == "Lädt, voll in etwa 40 Min." and "Panel" not in t["sub"] and t["ic"] == "plug", "lädt am Netzteil: %s – %s" % (t["title"], t["sub"]))
+    t = T("sonne"); ok(t["title"] == "Lädt" and "gerade 6 W" in t["sub"], "Solar, Dauer noch unbekannt: %s – %s" % (t["title"], t["sub"]))
     t = T("unklar"); ok((t["title"], t["sub"]) == ("Netz oder Akku? Unklar", "Akku 86 %. MoveEye kann nicht lesen, ob ein Netzteil dran ist. Darum keine Uhrzeit."), "Stromquelle nicht lesbar: %s" % t["sub"])
     t = T("kein"); ok((t["title"], t["sub"], t["btn"], f["kein"]["tx"]["setup"]) == ("Kein Akku erkannt", "Darum gibt es keine Prognose.", "setup", "Akku einrichten") and f["kein"]["hint"] == "", "kein Akku: %s" % t["sub"])
     t = T("fast_leer"); ok(t["title"] == "Der Akku ist fast leer" and t["tone"] == "r", "fast an der Grenze: %s" % t["sub"])

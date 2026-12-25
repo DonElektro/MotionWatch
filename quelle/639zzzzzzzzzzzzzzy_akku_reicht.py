@@ -50,6 +50,13 @@ def ar_hrs(h, L):
     return trf("{n} h", L, n=int(h)) if h >= 1 else trf("{n} min", L, n=max(5, int(h * 6) * 10))
 
 
+def ar_panel(b):
+    """(W from the solar panel now, Wh today or None)"""
+    so = STATE.get("solar") or {}
+    so = so if CFG.get("solar_on") and so.get("ok") else {}
+    return float((b.get("solar_w") if b.get("solar_w") is not None else so.get("w")) or 0), so.get("wh")
+
+
 def ar_kind(b):
     """none / full (powerbank not marked as full) / unclear / charging / mains / settling / low / measured / estimate"""
     if not b.get("on") or (b.get("pct") is None and b.get("src") == "ups"):
@@ -59,8 +66,8 @@ def ar_kind(b):
     hold = night_hold(b)
     if hold == "unclear":
         return "unclear"
-    if hold == "mains":
-        return "charging" if b.get("charging") else "mains"
+    if hold == "mains":                                      # «Charging» only with something to say: the time to full or the panel
+        return "charging" if b.get("charging") and (b.get("full_min") or ar_panel(b)[0] > 0.5) else "mains"
     h = batt_left_h(b)
     if hold == "settling" or h is None:
         return "settling"
@@ -94,14 +101,12 @@ def ar_top(b, now, L, eco):
         o.update(ic="ask", tone="o", title=tr("Mains or battery? Unclear", L), sub=P + " " + tr("MoveEye cannot read whether a power supply is connected. So no time.", L))
     elif k in ("mains", "charging"):
         without = trf("Without mains it would last about {t}.", L, t=ar_hrs(h, L)) if h is not None and BATT_N["n"] >= BATT_N["ups"] else ""
-        so = STATE.get("solar") or {}
-        w = b.get("solar_w") if b.get("solar_w") is not None else so.get("w") if CFG.get("solar_on") and so.get("ok") else None
+        w, wh = ar_panel(b)
         if k == "mains":
             o.update(ic="plug", tone="g", title=trf("On mains, battery {pct} %", L, pct=pct), sub=without)
         else:
             fm = b.get("full_min")
-            sun = w is not None and float(w) > 0.5
-            wh = so.get("wh") if CFG.get("solar_on") and so.get("ok") else None
+            sun = w > 0.5
             o.update(ic="sun" if sun else "plug", tone="g", title=trf("Charging, full in about {t}", L, t=ar_hrs(fm / 60.0, L)) if fm else tr("Charging now", L),
                      sub=P + " " + (without if not sun else trf("The panel gives {w} W, so far today {wh} Wh.", L, w=int(round(w)), wh=int(round(wh))) if wh is not None
                                     else trf("The panel gives {w} W.", L, w=int(round(w)))))
@@ -130,6 +135,7 @@ def ar_top(b, now, L, eco):
                      line=trf("Longer than until sunrise ({t})", L, t=sr.strftime("%H:%M")) if sun == "ok" else sunup)
         if sun == "bad" and not eco:
             o["btn"] = "eco"
+    o["sub"] = o["sub"].strip()
     return o
 
 
