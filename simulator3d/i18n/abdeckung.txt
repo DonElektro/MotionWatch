@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 10222 (Stellen: 14273)
+Texte gesamt: 10221 (Stellen: 14272)
 Übersetzt: en 10221, fr 10221, it 10221, rm 10221
 Unsicher markiert: 1195
-Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 581 Stellen
+Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 580 Stellen
 Nicht mehr im Code (noch in texte.json): 585
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 236 Stellen in roboter_symbole.gd 165, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, bergtal_stil_flora.gd 1, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, schlucht_optik.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 39800, schlüssel 31380, keine Wörter 20462, index 14396, technisch 5350, doc 4029, einheit 429, log 258, html 236, englisch 155, stringname 148, pfad 134, klasse 63, shader 18
+Übersprungen (Grund: Anzahl): kennung 39799, schlüssel 31380, keine Wörter 20462, index 14396, technisch 5350, doc 4029, einheit 429, log 258, html 236, englisch 155, stringname 150, pfad 134, klasse 63, shader 18
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
@@ -65,9 +65,9 @@ Pro Datei (Texte / davon dynamische Stellen):
   kit_abenteuer.gd          67     2
   abenteuer_zweit.gd        66     0
   bib_berg.gd               64     0
-  erkunden_sachen.gd        63     1
   spielbereich.gd           63     0
   parcours.gd               63    10
+  erkunden_sachen.gd        62     0
   bergtal_erleben_a.gd      62     0
   erlebniswelt.gd           62     0
   abenteuer_geheim.gd       60     0
@@ -1831,7 +1831,6 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   devtool_notizen.gd:220  'Notizen aus dem MoveEye-Simulator (Entwickler → Notizen an Claude)\n%d Notizen, davon %d offen. Version %s.\n\n'
   erkunden_figur.gd:23  'Ohne'
   erkunden_figur.gd:26  'Ohne'
-  erkunden_sachen.gd:730  'zu'
   erkunden_touren.gd:375  'läuft'
   inventar.gd:290  'läuft'
   inventar.gd:306  ' – anklicken und in die Welt klicken, oder hineinziehen'
