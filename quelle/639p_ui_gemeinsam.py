@@ -1402,6 +1402,37 @@ false
 },
 "neu_punkte":{
 "moveeye":{
+"5.36.0":{
+"punkte":[
+{
+"id":"kachelnseiten",
+"ziel":{
+"seite":"/settings?stil=1"
+},
+"name":{
+"de":"«Kacheln» auch auf den Unterseiten",
+"en":"«Tiles» on the sub-pages too",
+"fr":"«Tuiles» aussi sur les sous-pages",
+"it":"«Riquadri» anche nelle sottopagine",
+"rm":"«Quadrels» er sin las sutpaginas"
+},
+"text":{
+"de":"Rucksack, Wetter, Radio, Almanach, Bauen und weitere Seiten im gleichen Look. Gästeseite und Spiele bleiben, wie sie sind.",
+"en":"Backpack, weather, radio, almanac, building and more pages in the same look. The guest page and the games stay as they are.",
+"fr":"Sac à dos, météo, radio, almanach, construction et d’autres pages dans le même style. La page des invités et les jeux ne changent pas.",
+"it":"Zaino, meteo, radio, almanacco, costruzione e altre pagine nello stesso stile. La pagina degli ospiti e i giochi restano uguali.",
+"rm":"Satgados, aura, radio, almanac, construir ed autras paginas en il medem stil. La pagina per giasts ed ils gieus restan sco els èn."
+},
+"link":{
+"de":"Stil wählen ›",
+"en":"Choose the style ›",
+"fr":"Choisir le style ›",
+"it":"Scegliere lo stile ›",
+"rm":"Tscherner il stil ›"
+}
+}
+]
+},
 "5.35.0":{
 "punkte":[
 {
