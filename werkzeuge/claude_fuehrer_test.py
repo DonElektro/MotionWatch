@@ -260,7 +260,7 @@ def teil_b(base, bilder):
             pg.goto(base + "/settings", wait_until="domcontentloaded")
             pg.wait_for_selector("#cgd-btn", state="visible", timeout=30000)
             K.weg(pg)
-            b = pg.locator("#cgd-btn").bounding_box()
+            b = ruhig(pg)                                # die Seite kann den Knopf beim Laden noch setzen: erst messen, wenn er ruhig steht
             ok(b and b["x"] + b["width"] > vp["width"] - 40 and b["y"] + b["height"] > vp["height"] - 120, "%s: 🤖 unten rechts %s" % (name, b))
             pg.locator("#cgd-btn").click()
             pg.wait_for_selector("#cgd-win", state="visible", timeout=5000)
