@@ -93,6 +93,10 @@ class Knopf extends Control:
 				ci.draw_rect(Rect2(c + Vector2(-0.45, -0.45) * k, Vector2(0.9, 1.15) * k), col, false, w)
 				ci.draw_rect(Rect2(c + Vector2(-0.3, 0.15) * k, Vector2(0.6, 0.35) * k), col, false, w * 0.7)
 				ci.draw_arc(c + Vector2(0, -0.45) * k, k * 0.25, PI, TAU, 10, col, w, true)
+			"zelt":                                                         # a tent (the button «Camp», erkunden_camp.gd)
+				L.call(Vector2(0.27, -1.15), Vector2(-0.85, 0.75))            # two poles, crossed at the top
+				L.call(Vector2(-0.27, -1.15), Vector2(0.85, 0.75))
+				L.call(Vector2(-0.98, 0.75), Vector2(0.98, 0.75))             # the ground
 			_:                                                              # standing
 				H.call(Vector2(0.0, -0.72))
 				L.call(Vector2(0.0, -0.54), Vector2(0.0, 0.2))
