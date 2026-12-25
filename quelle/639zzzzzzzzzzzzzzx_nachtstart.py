@@ -1,7 +1,7 @@
 #@ MoveEye – Teil 639zzzzzzzzzzzzzzx: «Heute Nacht bewachen» zeigt auch Feuer und Nachtwetter (Besitzer 25.12.2026) – nach dem Antippen ein Fenster: Schutz mit Countdown, «Vor dem Schlafen» (ist das Feuer aus? wie wird die Nacht?), was noch fehlt, was eingeschaltet wurde. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: erkennung, web, fenster, programm
 #@ Einstieg: ns_reply() (Route /api/night, 550), ns_tk_open() (App._night, 570), ns_state(), ns_fire(), ns_weather(), ns_again(),
-#@   _639zzzzzzzzzzzzzzx_routes() (ROUTE_HOOKS: /api/nachtstart), _ra_639zzzzzzzzzzzzzzx() (ROLE_HOOKS), _pf_ns() (PAGE_FILTERS), window.mwNacht (Seite)
+#@   _639zzzzzzzzzzzzzzx_routes() (ROUTE_HOOKS: /api/nachtstart), _ra_639zzzzzzzzzzzzzzx() (ROLE_HOOKS), _pf_ns() (PAGE_FILTERS), window.mwNachtstart (Seite)
 #@ Überschreibt: –
 #@ Startet: – (ein Faden «nachtstart» nur nach dem Antippen)
 #@ Tests: werkzeuge/nachtstart_test.py, nachtstart_selftest
@@ -74,6 +74,9 @@ def _ns_worker(run):
                     why = "nothermal"; return
                 else:
                     why = ns_block() or "alarm"
+                    if why in ("alarm", "short") and str(r.get("err")).startswith("An alarm") and not (
+                            STATE.get("tracking") or KOPF.get("alarm") or KOPF.get("tamper") or KOPF.get("turn_req")):
+                        why = "person"                   # somebody was in the picture only for a moment: that stopped the head
             if why not in ("person", "alarm") or not CFG.get("armed") or ARM["at"] - time.time() < NS_MIN_S + NS_TRY_S:
                 return
             NS.update(phase="wait", why=why)
@@ -349,7 +352,7 @@ html.sxnight #ns-body{--n-ok:var(--txt);--n-okb:transparent;--n-w:var(--txt);--n
 #ns-body .ns-am.ok{background:var(--n-okb);color:var(--n-ok)}#ns-body .ns-am.warn{background:var(--n-wb);color:var(--n-w)}
 #ns-body .ns-ar{width:18px;height:18px;color:var(--n-mt)}
 #ns-body .ns-bt{display:block;width:100%;min-height:44px;border:0;border-radius:14px;background:var(--n-bt);color:var(--txt);font:inherit;font-weight:600;font-size:15px;box-shadow:none;padding:8px 12px;cursor:pointer}
-#ns-body .ns-nr{padding:2px 14px 13px 51px}#ns-body>.ns-bt{margin-top:14px}
+#ns-body .ns-nr{padding:2px 14px 13px 51px}body.light #ns-body .ns-nr .ns-bt{background:var(--n-tr)}#ns-body>.ns-bt{margin-top:14px}
 html.sxnight #ns-body .ns-bt{box-shadow:inset 0 0 0 1px var(--mut)}
 #ns-body .ns-hin{font-size:13px;color:var(--n-mt);margin:8px 6px 0}
 #ns-body summary.ns-row,#ns-body a.ns-row{cursor:pointer}#ns-body summary.ns-row::-webkit-details-marker{display:none}#ns-body summary.ns-row::before,#ns-body summary.ns-row::after{content:none}
@@ -359,7 +362,7 @@ html.sxnight #ns-body .ns-bt{box-shadow:inset 0 0 0 1px var(--mut)}
 
 NS_JS = r"""<script id="ns-js">
 (function () {                                             // 639zzzzzzzzzzzzzzx: the window after «Heute Nacht bewachen»
-  "use strict"; if (window.mwNacht) return;
+  "use strict"; if (window.mwNachtstart) return;
   const P = {feuer: ["M12 21a6.5 6.5 0 0 0 6.500-6.500c0-4-3.500-5.500-4-10.500-3 1.500-4.500 4-4.500 6.500-1-.5-1.500-1.500-1.500-2.500-2 2-3 4-3 6.500A6.500 6.500 0 0 0 12 21z"],
     wolke: ["M7 18a4 4 0 0 1-.5-8A5.500 5.500 0 0 1 17 9a4.500 4.500 0 0 1 .5 9z"], regen: ["M7 15a4 4 0 0 1-.5-8A5.500 5.500 0 0 1 17 6a4.500 4.500 0 0 1 .5 9M8 18l-1 3M12.500 18l-1 3M17 18l-1 3"],
     ok: ["M5 12.500l4.500 4.500L19 7.500"], warn: ["M12 4l9 16H3zM12 10v4.500M12 17.200v.1"], schild: ["M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z", "M9 12l2 2 4-4"],
@@ -397,7 +400,7 @@ NS_JS = r"""<script id="ns-js">
     try { S = await (await fetch("/api/nachtstart", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({lang: lang()})})).json(); } catch (x) {}
     b.disabled = false; if (W !== w) return; if (S && S.ok) { if (!S.done && S.msg && typeof toast === "function") toast(S.msg); paint(S, at); } else if (typeof toast === "function") toast("⚠ " + ((S && S.error) || "error")); }
   function stop() { if (!W) return; clearInterval(W.iv); clearTimeout(W.poll); W = null; }
-  window.mwNacht = function (r) {                          // r = the answer of /api/night -> true: shown
+  window.mwNachtstart = function (r) {                          // r = the answer of /api/night -> true: shown
     const S = r && r.nacht; if (!S || !window.MWFX || !MWFX.panel) return false; stop();
     const o = {ic: "🌙", title: S.tx.title, back: stop}; let p = MWFX.panel(o);
     if (!p && MWFX.open && MWFX.open()) { MWFX.finish(true); p = MWFX.panel(o); } if (!p) return false;

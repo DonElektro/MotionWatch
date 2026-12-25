@@ -72,9 +72,16 @@ def _ns_sc():
         return json.load(open(os.environ["MW_NS_SCENE"]))
     except Exception:
         return {}
+_NS_P = [0]
+class _NsState(dict):                                 # the demo picture reports short false persons: here only the test decides
+    def __getitem__(self, k):
+        return _NS_P[0] if k == "persons" else dict.__getitem__(self, k)
+    def get(self, k, d=None):
+        return _NS_P[0] if k == "persons" else dict.get(self, k, d)
+STATE = _NsState(STATE)
 def _ns_halten():                                     # people in the picture and the internet as the test wants them
     while True:
-        sc = _ns_sc(); STATE["persons"] = int(sc.get("persons", 0))
+        sc = _ns_sc(); _NS_P[0] = int(sc.get("persons", 0))
         STATE["net"] = dict(STATE.get("net") or {}, online=bool(sc.get("online", True)))
         time.sleep(0.02)
 threading.Thread(target=_ns_halten, daemon=True).start()
@@ -86,7 +93,7 @@ sys.argv = [D] + sys.argv[2:]
 exec(compile(src, D, "exec"), {"__name__": "__main__", "__file__": D})
 '''
 PW = "nachtstart-test-pw-1"
-SPOT = {"pan": 50.0, "tilt": 50.0, "box": [0.45, 0.45, 0.15, 0.15], "max": 300.0, "t": 1.0, "by": "Test"}
+SPOT = {"pan": 60.0, "tilt": 50.0, "box": [0.45, 0.45, 0.15, 0.15], "max": 300.0, "t": 1.0, "by": "Test"}
 
 
 class MoveEye:
@@ -144,6 +151,7 @@ GERAETE = {"handy": ({"width": 390, "height": 844}, 2), "ipad": ({"width": 820, 
 
 def seite(br, mw, geraet="handy", hell=True, stil="kacheln", lang="de"):
     vp, dpr = GERAETE[geraet]
+    mw.api("/api/ui", {"set": {"mw-lang": lang, "mw-stil": stil, "mw-theme": "light" if hell else "dark"}})   # shared by all devices: it wins over the page's own
     ctx = br.new_context(viewport=vp, device_scale_factor=dpr, is_mobile=True, has_touch=True, locale="de-CH", color_scheme="light" if hell else "dark",
                          http_credentials={"username": "admin", "password": PW})
     ctx.add_init_script("try { localStorage.setItem('mw-stil', '%s'); localStorage.setItem('mw-theme', '%s'); localStorage.setItem('mw-lang', '%s'); } catch (e) {}"
@@ -155,6 +163,9 @@ def seite(br, mw, geraet="handy", hell=True, stil="kacheln", lang="de"):
     pg.wait_for_timeout(1200)
     pg.evaluate("() => { const g = document.getElementById('gd-card'); if (g) g.style.display = 'none'; ['g2-ov', 'g2-spot', 'g2-bub'].forEach(i => { const e = document.getElementById(i); if (e) e.remove(); }); }")
     return pg
+
+
+TITEL = {"de": "Feuer ist aus", "fr": "Le feu est éteint", "it": "Il fuoco è spento", "rm": "Il fieu è stizzà", "en": "The fire is out"}
 
 
 def antippen(pg):
@@ -205,8 +216,8 @@ def teil_b(datei, tmp, bilder):
             pg.wait_for_timeout(700)
             tx = pg.evaluate(SICHTBAR)
             ok("Erkennung" in tx and "Schutz startet in" in tx, "nach dem Antippen ist das Ergebnis sichtbar (%s)" % tx.replace("\n", " / ")[:120])
-            ok(bool(mw.api("/api/state")["cfg"].get("armed")), "der Schutz ist eingeschaltet")
-            if not pg.evaluate("() => !!window.mwNacht"):
+            ok(mw.api("/api/state")["state"].get("arm_state") in ("arming", "armed"), "der Schutz ist eingeschaltet")
+            if not pg.evaluate("() => !!window.mwNachtstart"):
                 print("   (alte Fassung: %s)" % pg.evaluate("() => { const x = document.querySelector('#night-res'), c = document.querySelector('#pr-card'); return 'Text da: ' + x.textContent.length + ' Zeichen, #pr-card display ' + getComputedStyle(c).display; }"))
                 return
             warte_k(pg, "#ns-fire", "out", "Feuer gemessen")
@@ -238,10 +249,22 @@ def teil_b(datei, tmp, bilder):
                                         ("ipad", False, "apple", "en")):
                 pg = seite(br, mw, g, hell, stil, lang); antippen(pg)
                 n = "%s_%s_%s_%s" % (g, "hell" if hell else "dunkel", stil, lang)
-                warte_k(pg, "#ns-fire", "out", n)
+                t = warte_k(pg, "#ns-fire", "out", n)
+                ok(t.startswith(TITEL[lang]), n + ": in der gewählten Sprache")
                 ok(not pg.fehler and pg.evaluate("() => { const b = document.querySelector('#ns-body'); return b.scrollWidth <= b.clientWidth + 1 && [...b.querySelectorAll('button')].every(x => x.getBoundingClientRect().height >= 44); }"),
                    n + ": passt in die Breite, Tippflächen ab 44 px")
                 bild(pg, n + ".png"); pg.context.close(); aus()
+            # the countdown ends in the open window; the weather is off: the row opens the weather page, nothing is switched on
+            mw.api("/api/set", {"key": "arm_delay", "value": 4}); mw.api("/api/wetter", {"action": "set", "key": "on", "value": False}); mw.bild({"fire": 31})
+            pg = seite(br, mw); antippen(pg)
+            t = warte_k(pg, "#ns-fire", "not", "kurzer Countdown"); ok("Zuletzt" in t, "letzte Messung mit Uhrzeit")
+            pg.wait_for_function("() => /Schutz ist aktiv/.test(document.querySelector('.ns-hero').innerText)", timeout=20000); ok(True, "am Ende des Countdowns: «Schutz ist aktiv»")
+            pg.wait_for_timeout(1500); ok("Wache bis 07:00" in pg.locator(".ns-hero").inner_text() and mw.api("/api/state")["state"].get("arm_state") == "armed", "und er ist es wirklich")
+            warte_k(pg, "#ns-wx", "off", "Wetter aus"); bild(pg, "wetter_aus.png")
+            pg.locator("#ns-wx a").tap(); pg.wait_for_timeout(4000)
+            ok(zu(pg) and ("/wetter" in pg.url or any("/wetter" in f.url for f in pg.frames)), "Tipp auf «Wetter ist aus» öffnet die Wetter-Seite")
+            bild(pg, "wetter_seite.png"); ok(not pg.fehler, "keine Fehler auf der Seite %s" % pg.fehler[:2])
+            ok(not (mw.api("/api/wetter").get("cfg") or {}).get("on"), "das Wetter bleibt aus")
             br.close()
     finally:
         mw.stop()
@@ -314,6 +337,9 @@ while not moves or C["pan"] != 20.0:
     time.sleep(0.05)
     if time.time() - t0 > 15: break
 out["person_unterwegs"] = [C["pan"], (G["good"] or {}).get("kind"), g["ns_state"]("de")["fire"]["title"]]; g["glut_frames"] = _gf
+# somebody for a moment only, the last chance of the countdown: says «Jemand ist im Bild» with the button, not a dead row
+frisch(arm_delay=47); _gc = g["glut_check"]; g["glut_check"] = lambda *a, **k: {"kind": "err", "err": "An alarm comes first - try again in a moment."}
+out["person_kurz"] = nacht(); g["glut_check"] = _gc
 # «Nochmals prüfen»: not while the protection is on
 frisch(arm_delay=0); SC["fire"] = 180.0; g["night_guard"]("de"); NS.update(t0=time.time() - 5); G["good"] = {"kind": "glow", "max": 180.0, "over": False, "t": time.time()}
 out["nochmals_aktiv"] = [g["ns_again"]("de"), list(moves), g["ns_state"]("de")["fire"]]
@@ -388,6 +414,7 @@ def teil_a(datei, tmp):
         ok(not e[k]["moves"] and e[k]["fire"]["title"] != "Feuer ist aus" and e[k]["fire"]["mark"] != "ok", "%s: der Kopf bleibt stehen, nie «aus» (%s)" % (k, e[k]["fire"]["title"]))
     ok(f("person")[0] == "Jemand ist im Bild" and "höchstens 34 °C" in f("person")[1] and e["person"]["fire"]["again"], "Person: %s" % (f("person"),))
     ok(e["person_nochmals"][0][0] is False and not e["person_nochmals"][1], "Person, nochmals kurz vor dem Ende: Kopf bleibt (%s)" % e["person_nochmals"][0][1])
+    ok(f("person_kurz")[0] == "Jemand ist im Bild" and e["person_kurz"]["fire"]["again"], "Person nur kurz im Bild, Zeit um: Grund und Knopf")
     ok(f("person_weg")[0] == "Feuer ist aus", "Person geht weg: von selbst gemessen")
     u = e["person_unterwegs"]; ok(u[0] == 20.0 and u[1] is None and u[2] != "Feuer ist aus", "Person kommt während der Messung: Kopf zurück, Messung zählt nicht (%s)" % u)
     n = e["nochmals_aktiv"]; ok(n[0][0] is False and "beim Schutz" in n[0][1] and not n[1] and n[2]["title"] == "Glut noch 180 °C", "nochmals bei aktivem Schutz: Kopf bleibt, klare Antwort")

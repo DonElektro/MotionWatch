@@ -4321,7 +4321,7 @@ async function nightGuard() {
     r.missing.forEach(x => { const d = el("div", "nr-miss"); d.append(el("b", "", "⚠ " + x.icon + " " + x.title), el("span", "mut", " " + (x.text || "")));
       if (x.tip) d.appendChild(el("div", "htip", "→ " + x.tip)); box.appendChild(d); }); }
   else box.appendChild(el("div", "nr-h", t("Everything ready - good night!")));
-  if (window.mwNacht && mwNacht(r)) return;                // the window with countdown, fire and weather (639zzzzzzzzzzzzzzx)
+  if (typeof mwNachtstart === "function" && mwNachtstart(r)) return;                // the window with countdown, fire and weather (639zzzzzzzzzzzzzzx)
   toast("🌙 " + t("Guard tonight"));
 }
 // ---- Simple / Expert, symbols, «On start: groups only», the three fold buttons: the bar under the tabs (639o, #mwbar) ----
