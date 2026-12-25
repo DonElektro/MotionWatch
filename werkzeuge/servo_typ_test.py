@@ -28,6 +28,8 @@ import subprocess
 import sys
 import tempfile
 
+import ausgelassen
+
 HIER = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HIER)
 FEHLER = []
@@ -194,12 +196,14 @@ def fenster(datei, tmp):
         import tkinter  # noqa: F401
     except ImportError:
         print("  (Fenster übersprungen: kein tkinter)")
+        ausgelassen.melden("Pi-Fenster", "tkinter fehlt")
         return None
     env = dict(os.environ, MOTIONWATCH_HOME=tmp)
     xv = None
     if not env.get("DISPLAY"):
         if not shutil.which("Xvfb"):
             print("  (Fenster übersprungen: kein DISPLAY und kein Xvfb)")
+            ausgelassen.melden("Pi-Fenster", "Xvfb fehlt")
             return None
         n = 90 + os.getpid() % 50
         xv = subprocess.Popen(["Xvfb", ":%d" % n, "-screen", "0", "1024x768x24"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

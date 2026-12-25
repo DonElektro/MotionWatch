@@ -70,6 +70,12 @@ var _uhr: Label
 var _bars: Control
 var _menu: PanelContainer
 var _menu_box: VBoxContainer
+var _menu_scroll: ScrollContainer    # 24.12.2026: a low screen (phone across): the menu scrolls instead of running off the screen
+var seite := ""                      # the page of the menu: "" = the things | "touren" = the day tours (erkunden_touren.gd)
+var _wahl := ""                      # the button chosen with the controller (name)
+var _nav := Vector2.ZERO
+var _nav_t := 0.0
+var _tour_l: Label                   # below the compass: the tour, the next find, the way left
 var _fg: Control                     # binocular overlay
 var _fg_nacht: ColorRect
 var _fg_maske: ColorRect
@@ -104,11 +110,21 @@ func _ready() -> void:
 	_bars.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bars.draw.connect(_bars_draw)
 	_hud.add_child(_bars)
+	_tour_l = Label.new()
+	_tour_l.add_theme_font_size_override("font_size", 13)
+	_tour_l.add_theme_color_override("font_color", Color(1.0, 0.85, 0.35))
+	_tour_l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	_tour_l.add_theme_constant_override("outline_size", 5)
+	_tour_l.clip_text = true
+	_tour_l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_tour_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hud.add_child(_tour_l)
 	_msg = Label.new()
 	_msg.add_theme_font_size_override("font_size", 16)
 	_msg.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 	_msg.add_theme_constant_override("outline_size", 6)
 	_msg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_msg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_msg.visible = false
 	_hud.add_child(_msg)
@@ -165,10 +181,17 @@ func _ready() -> void:
 	_menu = PanelContainer.new()
 	_menu.add_theme_stylebox_override("panel", UI.box(Color(UI.PANEL.r, UI.PANEL.g, UI.PANEL.b, 0.95), UI.LINE, 12, 10, 1))
 	_menu.visible = false
-	_layer.add_child(_menu)
+	var ml := CanvasLayer.new()                                   # 24.12.2026: above the green stick and «☰ Menü» / «Camp» (they covered
+	ml.layer = 24                                                 # the title and buttons on the phone), below the window «Belegung» (25)
+	add_child(ml)
+	ml.add_child(_menu)
 	_menu_box = VBoxContainer.new()
 	_menu_box.add_theme_constant_override("separation", 6)
-	_menu.add_child(_menu_box)
+	_menu_scroll = ScrollContainer.new()
+	_menu_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_menu.add_child(_menu_scroll)
+	_menu_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_menu_scroll.add_child(_menu_box)
 
 
 func rs() -> Dictionary:
@@ -558,6 +581,11 @@ func menu(v: bool) -> void:
 	if v and not _an():
 		return
 	_menu.visible = v
+	seite = ""
+	_wahl = ""
+	if v and main.padmap != null:                            # (the ✚ that opened the menu does not move in it at once)
+		_nav = main.padmap.dpad()
+		_nav_t = main.now() + 0.45
 	if v:
 		_menu_bauen()
 
@@ -587,6 +615,9 @@ func aktionen() -> Array:
 	out.append(["uhr_zurueck", T.t("Uhr: ½ Stunde zurück"), hat("taschenuhr"), T.t("Keine Taschenuhr im Rucksack")])
 	out.append(["uhr_vor", T.t("Uhr: ½ Stunde vor"), hat("taschenuhr"), T.t("Keine Taschenuhr im Rucksack")])
 	out.append(["fotomodus", T.t("Fotomodus (P)"), true, ""])
+	if person.touren != null:                                 # E2 (24.12.2026)
+		var tg: String = person.touren.warum_nicht()
+		out.append(["touren", T.t("Tagestouren"), tg == "", tg])
 	return out
 
 
@@ -621,13 +652,24 @@ func tu(id: String) -> void:
 		"fotomodus":
 			_menu.visible = false
 			person.extras.fotomodus(true)
+		"touren":
+			if not _menu.visible:
+				menu(true)
+			seite = "touren"
+			_wahl = ""
 	if _menu.visible:
 		_menu_bauen()
 
 
 func _menu_bauen() -> void:
 	for c in _menu_box.get_children():
+		_menu_box.remove_child(c)
 		c.queue_free()
+	if seite == "touren" and person.touren != null and person.touren.warum_nicht() == "":
+		person.touren.seite_bauen(_menu_box)
+		_wahl_zeigen()
+		return
+	seite = ""
 	var kopf := HBoxContainer.new()
 	_menu_box.add_child(kopf)
 	var ti := Label.new()
@@ -664,6 +706,84 @@ func _menu_bauen() -> void:
 		b.pressed.connect(func(): tu(id))
 		g.add_child(b)
 	_menu_box.add_child(UI.small(T.t("PC: L Lampe · B Feldstecher · O Ort merken · , . Uhr · E abseilen · R dieses Menü"), UI.MUT))
+	_wahl_zeigen()
+
+
+# ---- the menu with the controller (24.12.2026): ✚ chooses, A / ✕ = do it, B / ○ = back / close -----------------------------------
+func _knoepfe(n: Node = null) -> Array:
+	var out := []
+	for c in (_menu_box if n == null else n).get_children():
+		if c is Button and not (c as Button).disabled:
+			out.append(c)
+		else:
+			out.append_array(_knoepfe(c))
+	return out
+
+
+func _wahl_zeigen() -> void:
+	"""a blue frame round the chosen button (only while a controller steers)"""
+	var pad: bool = person.ex != null and str(person.ex.device) == "pad"
+	var L := _knoepfe()
+	if pad and (_wahl == "" or not L.any(func(b): return str(b.name) == _wahl)):
+		_wahl = ""
+		for b in L:
+			if not b.name in [&"zu", &"zurueck"]:                 # (names, no texts)
+				_wahl = str(b.name)
+				break
+	for b in L:
+		if pad and str(b.name) == _wahl:
+			b.add_theme_stylebox_override("normal", UI.box(UI.FIELD, UI.ACC, 8, 6, 3))
+			if b.is_inside_tree():
+				_menu_scroll.ensure_control_visible.call_deferred(b)
+		else:
+			b.remove_theme_stylebox_override("normal")
+
+
+func pad_menue(pm) -> void:
+	"""from erkunden_tasten.pad_tick while the menu is open: the controller buttons belong to the menu"""
+	if pm.hit("b"):
+		if seite != "":
+			seite = ""
+			_wahl = "touren"
+			_menu_bauen()
+		else:
+			menu(false)
+		return
+	var L := _knoepfe()
+	var jetzt: Button = null
+	for b in L:
+		if str(b.name) == _wahl:
+			jetzt = b
+	if jetzt == null:
+		_wahl_zeigen()
+		return
+	if pm.hit("a"):
+		jetzt.pressed.emit()
+		return
+	var v: Vector2 = pm.dpad()
+	if v == Vector2.ZERO:
+		_nav = v
+		return
+	if v == _nav and main.now() < _nav_t:
+		return
+	_nav_t = main.now() + (0.45 if v != _nav else 0.16)
+	_nav = v
+	if person.ex != null:
+		person.ex._set_device("pad")
+	var von := jetzt.get_global_rect().get_center()
+	var best := INF
+	for b in L:
+		if b == jetzt:
+			continue
+		var d: Vector2 = (b as Button).get_global_rect().get_center() - von
+		var laengs := d.dot(v.normalized())
+		if laengs < 4.0:
+			continue
+		var w := laengs + 2.0 * absf(d.dot(Vector2(-v.y, v.x).normalized()))
+		if w < best:
+			best = w
+			_wahl = str(b.name)
+	_wahl_zeigen()
 
 
 # ---- every frame --------------------------------------------------------------------------------------------------------------
@@ -696,15 +816,28 @@ func _process(dt: float) -> void:
 	_bars.position = Vector2(_kompass.position.x, oben + (34.0 if _kompass.visible else 0.0))
 	_bars.size = Vector2(minf(220.0, kw - 80.0), 40)
 	_bars.queue_redraw()
-	_msg.position = Vector2(0, s.y * 0.3)
-	_msg.size = Vector2(s.x, 30)
+	var tt: String = person.touren.zeile() if person.touren != null and _kompass.visible else ""
+	_tour_l.visible = tt != ""
+	_tour_l.text = tt
+	_tour_l.position = Vector2(_kompass.position.x, oben + 34.0 + (42.0 if _bars.visible else 0.0))
+	_tour_l.size = Vector2(kw - (70.0 if _uhr.visible and not _bars.visible else 0.0), 20)
+	var ml: float = 118.0 if s.x < 600.0 else 0.0               # phone: beside the column of the edge buttons, in lines
+	_msg.position = Vector2(ml, maxf(s.y * 0.3, _uhr.position.y + 26.0))
+	_msg.size = Vector2(s.x - ml - (8.0 if ml > 0.0 else 0.0), 30)
 	if _msg.visible and main.now() > _msg_bis:
 		_msg.visible = false
 	if _menu.visible:
 		var mw := minf(440.0, s.x - 16.0)
-		_menu.position = Vector2((s.x - mw) * 0.5, maxf(oben + 40.0, s.y * 0.3))
-		_menu.size = Vector2(mw, 0)
+		var unten: float = s.y - 8.0
+		var ha = main.get("handy")
+		for st in [main.get("rover_pad"), ha.get("dpad") if ha != null else null]:   # phone upright: above the stick, not below it
+			if s.x < 600.0 and st is Control and (st as Control).is_visible_in_tree():
+				unten = minf(unten, maxf(s.y * 0.5, (st as Control).get_global_rect().position.y - 6.0))
+		var mh: float = minf(_menu_box.get_combined_minimum_size().y, unten - 32.0)   # never higher than the screen
+		_menu_scroll.custom_minimum_size = Vector2(0, mh)
 		_menu.custom_minimum_size = Vector2(mw, 0)
+		_menu.size = Vector2(mw, 0)
+		_menu.position = Vector2((s.x - mw) * 0.5, clampf(maxf(oben + 40.0, s.y * 0.3), 4.0, maxf(4.0, unten - _menu.size.y)))
 	if fernglas:
 		(_fg_maske.material as ShaderMaterial).set_shader_parameter("aspect", s.x / maxf(1.0, s.y))
 		_fg_text.text = str(int(round(zoom))) + "×" + (("  " + T.t("Nachtsicht")) if nacht else "")
@@ -741,6 +874,12 @@ func _kompass_draw() -> void:
 		if lab != "":
 			c.draw_string(ThemeDB.fallback_font, Vector2(x - 5, 26), lab, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 0.85, 0.4) if lab == "N" else Color.WHITE)
 	c.draw_line(Vector2(w * 0.5, 0), Vector2(w * 0.5, 30), Color(0.35, 0.75, 1.0), 2.0)
+	var tz = person.touren.kompass_ziel() if person.touren != null else null
+	if tz is Vector3:                                         # E2: the day tour leads along its way (yellow; the marked place stays red)
+		var tv: Vector3 = (tz as Vector3) - person.figur.pos()
+		var td := wrapf(fposmod(rad_to_deg(atan2(tv.x, -tv.z)), 360.0) - dir_deg, -180.0, 180.0)
+		var tx := w * 0.5 + clampf(td, -span * 0.5, span * 0.5) / span * w
+		c.draw_colored_polygon(PackedVector2Array([Vector2(tx - 8, 0), Vector2(tx + 8, 0), Vector2(tx, 14)]), Color(1.0, 0.8, 0.2))
 	if ziel is Vector3:
 		var to: Vector3 = (ziel as Vector3) - person.figur.pos()
 		var tdeg := fposmod(rad_to_deg(atan2(to.x, -to.z)), 360.0)

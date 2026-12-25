@@ -32,6 +32,8 @@ import types
 import urllib.error
 import urllib.request
 
+import ausgelassen
+
 HIER = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HIER)
 FEHLER = []
@@ -304,10 +306,12 @@ def teil_b(datei, bilder):
                     b.close()
             except ImportError:
                 print("  (Bilder übersprungen: kein Playwright)")
+                ausgelassen.melden("Bilder im Browser", "Playwright fehlt")
             except Exception as e:                            # e.g. the browser of Playwright is not installed (HP)
                 if "Executable doesn't exist" not in str(e):
                     raise
                 print("  (Bilder übersprungen: Playwright ohne Browser)")
+                ausgelassen.melden("Bilder im Browser", "Browser fehlt")
     finally:
         p.terminate()
         try:

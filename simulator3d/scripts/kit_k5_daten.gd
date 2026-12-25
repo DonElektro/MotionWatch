@@ -66,6 +66,10 @@ const DINGE := [
 	{"id": "kartenstueck", "art": "fund", "s": 81.9, "q": -0.6, "top": 0.1, "form": "dose", "versteckt": true},
 	# scene 7: the summit box beside the cross (the letter and Toni's answer)
 	{"id": "brief", "art": "fund", "s": 133.6, "q": 0.8, "top": 0.75, "form": "dose"},
+	# optional finds beside the way (owner 24.12.2026): no goal, no badge, no step waits for them - for the «Fundbuch»
+	{"id": "zuendhoelzer", "art": "fund", "s": 85.4, "q": 1.5, "top": 0.0, "form": "dose"},
+	{"id": "bergstock", "art": "fund", "s": 120.5, "q": 3.4, "top": 0.0},
+	{"id": "fuenfliber", "art": "fund", "s": 138.6, "q": -8.0, "top": 0.0, "form": "dose"},
 ]
 
 const AKTIONEN := [
@@ -78,6 +82,9 @@ const AKTIONEN := [
 	{"id": "stufe2_hoch", "art": "kante", "s": 99.2, "q": 0.0, "r": 1.6, "ding": "stufe2"},
 	{"id": "stufe3_hoch", "art": "kante", "s": 109.2, "q": 0.0, "r": 1.6, "ding": "stufe3"},
 	{"id": "brief_nehmen", "art": "fund", "s": 133.0, "q": 0.6, "r": 1.4, "ding": "brief"},
+	{"id": "zuendhoelzer_nehmen", "art": "fund", "s": 85.4, "q": 1.5, "r": 1.2, "ding": "zuendhoelzer"},
+	{"id": "bergstock_nehmen", "art": "fund", "s": 120.5, "q": 3.4, "r": 1.2, "ding": "bergstock"},
+	{"id": "fuenfliber_nehmen", "art": "fund", "s": 138.6, "q": -8.0, "r": 1.2, "ding": "fuenfliber"},
 	{"id": "eintrag", "art": "eintrag", "s": 133.0, "q": 0.6, "r": 1.6},
 	{"id": "mauer", "art": "mauer", "s": 150.0, "q": -16.2, "r": 1.8},
 ]
@@ -125,7 +132,10 @@ const ABZEICHEN := {"sturmfest": ["Sturmfest", "Über den Grat im Wind, ohne das
 const FUNDE_ALLE := []
 const FUNDE := {"zeichen5": ["Zeichen am Steinmann", "Zwei Linien und ein Kreuz, nur im Infrarot zu sehen – wie in der Schlucht."],
 		"kartenstueck": ["Drittes Kartenstück", "Das letzte Stück der Karte. Die Linie endet an der Gipfelbox."],
-		"brief": ["Brief an Toni", "Ein Brief des {bezug}s an Toni, {jahr} in die Gipfelbox gelegt. Darunter: Tonis Antwort."]}
+		"brief": ["Brief an Toni", "Ein Brief des {bezug}s an Toni, {jahr} in die Gipfelbox gelegt. Darunter: Tonis Antwort."],
+		"zuendhoelzer": ["Blechschachtel mit Zündhölzern", "Innen im Deckel steht: «Erst anzünden, wenn wir beide da sind. – G.»"],
+		"bergstock": ["Spitze eines Bergstocks", "Aus Eisen, mit einem eingeritzten «T». So alt sieht sie gar nicht aus."],
+		"fuenfliber": ["Dose mit einem Fünfliber", "Auf dem Deckel: «Für den Kaffee. Ich war zuerst oben. – T.»"]}
 
 const LIA := {"jacke": [0.86, 0.35, 0.3], "look": {"kopf": "zopf", "pack": true, "hose": [0.18, 0.2, 0.24], "umbrella": false, "lamp": "head"}}
 

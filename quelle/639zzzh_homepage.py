@@ -71,7 +71,7 @@
 #   ändern sich Seite und Datei – die bestehende Erkennung (hp_content_id) lädt neu, gelöschte Bilder werden entfernt.
 # Entscheid des Besitzers (22.12.2026, 23:07–23:14): «ich möchte trotzdem die Spiele alle auf dieser Webseite haben jedenfalls
 #   diejenigen die möglich sind … nur die Spiele die wirklich auch auf dem Web laufen» – fünfter Teil «Spiele (Spiele/)»: Spieleseite
-#   mit vier Gruppen, jedes Spiel in Spiele/<id>/, kein Link zum Raspberry Pi. Paket games/MoveEye_Spiele_Web.zip aus der
+#   mit vier Gruppen, jedes Spiel in Spiele/<id>/, kein Link zum Raspberry Pi. Paket games/MoveEye_Spiele_Web_GS1_NN.zip aus der
 #   Spielesammlung (werkzeuge/spiele_web_paket.py), geholt wie die Sammlung (320), nur mit der Prüfsumme HP_SPIELE_PKG unten.
 #   Schalter hp_spiele_on: -1 (ab Werk) = an, wenn die Startseite an ist; 0 / 1 = von Hand. Die Kachel «🎲 Spielecke» zeigt auf
 #   Spiele/, sobald der Teil ganz hochgeladen ist (sp_ok), sonst fehlt sie. Reihenfolge beim Hochladen: alles andere, die Spiele,
@@ -88,7 +88,7 @@ APPKEY_DENY_PATHS.update({"/api/homepage", "/homepage"})
 LOCK_DENY_PATHS.add("/api/homepage")
 
 # the games of the homepage (werkzeuge/spiele_web_paket.py writes this line)
-HP_SPIELE_PKG = {"file": "games/MoveEye_Spiele_Web.zip", "size": 8306411, "sha256": "2246e04e3b21361c1b7620c8350ef34d0b50d00cf67896fc0213faa26164e351"}
+HP_SPIELE_PKG = {"file": "games/MoveEye_Spiele_Web_GS1_28.zip", "size": 8313958, "sha256": "ae8965bac2aa1ee091ccf15393b34e20549b8f5c2763a1d3dc43d04d3314ef68"}
 
 # Programmtext in der ZIP (Hauptdatei kleiner, 22.11.2026; Muster 639zzzzk / 639zzzzm): ab «HP_PY» steht der Teil in EINEM
 # Literal HP_PY - bauen.py legt es in die Zusatz-ZIP (über ZD_SHA256 mit signiert), zd_exec führt es hier aus (Zeilennummern wie
@@ -498,7 +498,7 @@ def _hp_pkg_items(pk, dl, prefix, ckey, fetch):
     return [{"path": prefix + n, "size": v[0], "sha": v[1], "get": lambda n=n: opener(n)} for n, v in sorted(c["files"].items())], None
 
 
-# ---- the games (22.12.2026): Spiele/ from games/MoveEye_Spiele_Web.zip ---------------------------------------------------------------
+# ---- the games (22.12.2026): Spiele/ from HP_SPIELE_PKG["file"] ---------------------------------------------------------------
 HP_SPIELE_DIR = "Spiele/"
 HP_SPIELE_BASE = ""                                          # tests only: another address than the one of the updates
 _HP_SPIELE_RE = re.compile(r"^(?:[A-Za-z0-9_-]{1,40}/){0,4}[A-Za-z0-9_-]{1,60}\.[a-z0-9]{1,12}$")

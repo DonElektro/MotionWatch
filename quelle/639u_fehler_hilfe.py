@@ -2289,7 +2289,7 @@ _FX_CSS = ("body{margin:0;background:#0b0f14;color:#e8eef5;font:16px/1.5 system-
 
 def _fx_head(title, L):
     return ('<!doctype html><html lang="' + L + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-            '<meta name="referrer" content="no-referrer"><title>MoveEye – ' + html_escape(title) + '</title><style>' + _FX_CSS + '</style></head><body><main>'
+            '<meta name="referrer" content="no-referrer"><title>MoveEye – ' + html_escape(title) + '</title><style>' + _FX_CSS + '</style></head><body><main class="fxh">'
             '<div class="top"><img src="/icon-192.png" alt=""><div><b>MoveEye</b><div class="mut">' + html_escape(fx_ui("help", L)) + ' · ' + html_escape(fx_ui("error", L))
             + '</div></div></div>')
 
@@ -2365,13 +2365,13 @@ def qr_routes(app, reply, body):
 
     @app.route("/hilfe/fehler/")
     def fx_list_route():
-        return Response(fx_list_page(_fx_lang_of(request)), mimetype="text/html", headers=hdr)
+        return Response(ku_look(fx_list_page(_fx_lang_of(request)), True), mimetype="text/html", headers=hdr)
 
     @app.route("/hilfe/fehler/<fid>")
     def fx_page_route(fid):
         user, why = fx_owner(request, g_)
         h, code = fx_page(fid, _fx_lang_of(request), user, why)
-        return Response(h, code, mimetype="text/html", headers=hdr)
+        return Response(ku_look(h, True), code, mimetype="text/html", headers=hdr)
 
     @app.route("/hilfe/fehler/<fid>/beheben", methods=["POST"])
     def fx_fix_route(fid):
@@ -2380,19 +2380,19 @@ def qr_routes(app, reply, body):
         user, why = fx_owner(request, g_)
         if e is None or not e.get("aktion"):
             h, code = fx_page(fid, L, user, why)
-            return Response(h, 404 if e is None else 400, mimetype="text/html", headers=hdr)
+            return Response(ku_look(h, True), 404 if e is None else 400, mimetype="text/html", headers=hdr)
         if user is None:
             h, _c = fx_page(fid, L, None, why)
-            return Response(h, 403, mimetype="text/html", headers=hdr)
+            return Response(ku_look(h, True), 403, mimetype="text/html", headers=hdr)
         if not fx_token_ok(user, e["id"], request.form.get("csrf")):
             log_event("web", f"Fix {e['id']} refused: wrong CSRF key from {request.remote_addr}")
             h, _c = fx_page(fid, L, user, why, (False, "refused"))
-            return Response(h, 403, mimetype="text/html", headers=hdr)
+            return Response(ku_look(h, True), 403, mimetype="text/html", headers=hdr)
         res = fx_run(e["aktion"], "web " + (request.remote_addr or "?"))
         FX["last"][e["id"]] = (time.time(), bool(res[0]))
         FX["cache"] = (0.0, None, None)
         h, _c = fx_page(fid, L, user, why, res)
-        return Response(h, 200 if res[0] else 409, mimetype="text/html", headers=hdr)
+        return Response(ku_look(h, True), 200 if res[0] else 409, mimetype="text/html", headers=hdr)
 
     @app.route("/api/fehler")
     def fx_api_list():

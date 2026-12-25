@@ -283,7 +283,7 @@ def spiele_teil(ns, api, W, HP, srv_dir, rel):
     os.makedirs(os.path.dirname(ziel), exist_ok=True)
     ns["HP_SPIELE_BASE"] = "http://127.0.0.1:%d/" % rel.server_address[1]
     roh = open(quelle, "rb").read()
-    ok(len(roh) == pk["size"] and hashlib.sha256(roh).hexdigest() == pk["sha256"], "games/MoveEye_Spiele_Web.zip passt zu HP_SPIELE_PKG")
+    ok(len(roh) == pk["size"] and hashlib.sha256(roh).hexdigest() == pk["sha256"], pk["file"] + " passt zu HP_SPIELE_PKG")
     with zipfile.ZipFile(io.BytesIO(roh)) as z:
         soll = {"Spiele/" + n: z.read(n) for n in z.namelist()}
 

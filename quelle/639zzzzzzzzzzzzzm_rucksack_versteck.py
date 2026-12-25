@@ -1502,7 +1502,7 @@ def _vk_look(out):
     if "</head>" in out:
         i = out.rfind("</body>")
         out = out[:i] + ST_CSS + out[i:]
-        out = out.replace("</head>", ST_HEAD_JS + "</head>", 1)
+        out = ku_look(out.replace("</head>", ST_HEAD_JS + "</head>", 1))      # + the style «Kacheln» (639zzzzzzzzzzzzzvb)
     return out
 
 

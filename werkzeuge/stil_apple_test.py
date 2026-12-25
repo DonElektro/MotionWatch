@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Test «Stil Klassisch / Apple» (Teil 639zzzzzzzzzzzzzv, Besitzer 21.12.2026).
+"""Test «Stil Klassisch / Liste» (Teil 639zzzzzzzzzzzzzv, Besitzer 21.12.2026; der Stil «Apple» heisst sichtbar «Liste», Besitzer
+25.12.2026 - interner Wert «apple» und Klasse mw-apple bleiben; der dritte Stil «Kacheln»: werkzeuge/stil_kacheln_test.py).
 
 Startet MoveEye ohne Fenster mit der Demo (wie werkzeuge/durchklicken.py) und prüft mit Playwright (dunkel):
   1. ohne Browser: der Stil kommt nur auf die Hauptseiten mit Reitern (Seiten mit eigenem Stil – Karte, Gästeseite – bleiben
@@ -41,8 +42,8 @@ import durchklicken as dk                                          # noqa: E402 
 FEHLER = []
 SEITEN = ["/", "/more", "/settings", "/protect", "/recordings"]
 GERAETE = {"handy": (390, 844, True), "ipad": (820, 1180, False)}
-TEXTE = {"de": ("Stil", "Klassisch", "Apple"), "en": ("Style", "Classic", "Apple"), "fr": ("Style", "Classique", "Apple"),
-         "it": ("Stile", "Classico", "Apple"), "rm": ("Stil", "Classic", "Apple")}
+TEXTE = {"de": ("Stil", "Klassisch", "Liste", "Kacheln"), "en": ("Style", "Classic", "List", "Tiles"), "fr": ("Style", "Classique", "Liste", "Tuiles"),
+         "it": ("Stile", "Classico", "Elenco", "Riquadri"), "rm": ("Stil", "Classic", "Glista", "Quadrels")}   # (25.12.2026: «Apple» heisst «Liste», + «Kacheln»)
 BLOCK = """() => { const L = document.getElementById('ms-list'); if (!L) return null;
   const S = [...L.querySelectorAll(':scope > section.mg.lkc')].filter(s => s.getClientRects().length);
   const R = S.map(s => s.getBoundingClientRect()), cs = S.map(s => getComputedStyle(s));
@@ -174,11 +175,11 @@ def main():
                   "Zeile «Stil» unter Darstellung")
             laden(pg, "/settings#s=%23st-card", 3.5)
             k = pg.evaluate(KARTE)
-            pruef(bool(k) and k["h"] == "Stil" and [b[0] for b in k["b"]] == ["Klassisch", "Apple"] and k["b"][0][1] == "true",
-                  "Karte «Stil»: Klassisch / Apple, Klassisch gewählt %s" % (k and k["b"],))
+            pruef(bool(k) and k["h"] == "Stil" and [b[0] for b in k["b"]] == ["Klassisch", "Liste", "Kacheln"] and k["b"][0][1] == "true",
+                  "Karte «Stil»: Klassisch / Liste / Kacheln, Klassisch gewählt %s" % (k and k["b"],))
             pruef(bool(k) and k["x"] == 1, "das Untermenü «Stil» hat genau ein sichtbares ✕")
 
-            print("3. Apple wählen")
+            print("3. «Liste» (Wert apple) wählen")
             pg.click("#st-card .fx-pick button[data-v=apple]")
             pg.wait_for_timeout(1500)
             pruef(pg.evaluate("() => document.documentElement.classList.contains('mw-apple')"), "die Seite wechselt sofort")
@@ -216,13 +217,13 @@ def main():
 
             print("5. fünf Sprachen")
             urllib_set(base, "apple")
-            for L, (h, k1, k2) in TEXTE.items():
+            for L, (h, k1, k2, k3) in TEXTE.items():
                 urllib_set(base, "apple", L)                       # (the language is in web_ui too: every page copies it from the Pi)
                 ctx, pg, fe = kontext("handy", L)
                 laden(pg, "/settings#s=%23st-card", 3.5)
                 k = pg.evaluate(KARTE)
-                pruef(bool(k) and k["h"] == h and [b[0] for b in k["b"]] == [k1, k2] and len(k["p"]) > 40 and k["x"] == 1,
-                      "%s: %s / %s / %s, Erklärung, ✕ (%s)" % (L, h, k1, k2, k and (k["h"], k["b"])))
+                pruef(bool(k) and k["h"] == h and [b[0] for b in k["b"]] == [k1, k2, k3] and len(k["p"]) > 40 and k["x"] == 1,
+                      "%s: %s / %s / %s / %s, Erklärung, ✕ (%s)" % (L, h, k1, k2, k3, k and (k["h"], k["b"])))
                 pruef(not fe, "%s: keine JavaScript-Fehler %s" % (L, fe[:2]))
                 if L == "de":
                     print("6. zurück auf Klassisch")

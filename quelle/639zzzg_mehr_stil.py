@@ -2178,6 +2178,7 @@ MS_JS = r"""<script>
     storm: (c, s) => !c.storm_on ? ON(false) : (s.storm && (s.storm.p != null || s.storm.meter_ok) ? ON(true) : [tr("no sensor"), ""]),
     gps: (c, s) => !c.gpsmod_on ? ON(false) : (s.gpsmod && s.gpsmod.status === "fix" ? ON(true) : [tr("not connected"), "warn"]),
     batt: (c, s) => { const b = s.battery || {}; if (!(b.on && typeof b.pct === "number")) return [tr("no battery"), ""];
+      if (b.unclear) return ["🔋 " + Math.round(b.pct) + " % ?", ""];
       const plug = (b.src === "ups" && !b.on_battery) || !!b.charging; return [(plug ? "🔌 " : "🔋 ") + Math.round(b.pct) + " %", !plug && b.pct < 15 ? "bad" : (!plug && b.pct < 30 ? "warn" : "")]; },
     eco: (c, s) => !c.eco_on ? ON(false) : (s.eco === "saving" ? [tr("saving now"), "on"] : ON(true)),
     solar: (c, s) => ON(c.solar_on && s.solar && s.solar.on),
@@ -2440,8 +2441,8 @@ MS_JS = r"""<script>
     if (!stl) return;
     const S = window.__lastState || {}, P = S.protect || {}, b = S.battery || {};
     const items = P.items || [], bad = items.filter(x => !x.minor).length, minor = items.length - bad, parts = [];
-    if (b.on && typeof b.pct === "number") { const plug = (b.src === "ups" && !b.on_battery) || !!b.charging;
-      parts.push((plug ? "🔌 " : "🔋 ") + Math.round(b.pct) + " %"); if (plug) parts.push(b.charging ? tt("charging") : tr("on mains power")); }
+    if (b.on && typeof b.pct === "number") { const plug = (b.src === "ups" && !b.on_battery && !b.unclear) || !!b.charging;
+      parts.push((plug ? "🔌 " : "🔋 ") + Math.round(b.pct) + " %"); if (plug) parts.push(b.charging ? tt("charging") : tr("on mains power")); if (b.unclear) parts.push(tt("Mains or battery? Unclear")); }
     const key = [parts.join("|"), bad, minor, probs.hidden, L()].join("~"); if (stl.dataset.k === key) return; stl.dataset.k = key;
     stl.textContent = ""; stl.className = "sk-status" + (bad ? " bad" : (minor ? " hint" : ""));
     const sp = E("span", "sk-s"); if (parts.length) sp.append(parts.join(" · ") + " · ");
@@ -2610,8 +2611,10 @@ def _ms_tk_batt():
     b = STATE.get("battery") or {}
     if not (b.get("on") and isinstance(b.get("pct"), (int, float))):
         return tr("no battery"), ""
-    plug = (b.get("src") == "ups" and not b.get("on_battery")) or bool(b.get("charging"))
     p = b["pct"]
+    if b.get("unclear"):                                    # mains or battery not readable (100)
+        return "🔋 %d %% ?" % round(p), ""
+    plug = (b.get("src") == "ups" and not b.get("on_battery")) or bool(b.get("charging"))
     return ("🔌 " if plug else "🔋 ") + "%d %%" % round(p), "" if plug else ("bad" if p < 15 else ("warn" if p < 30 else ""))
 
 

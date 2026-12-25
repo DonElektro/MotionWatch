@@ -2912,7 +2912,7 @@ class WebStream:
         def party_admin_page():
             """own tab «Game corner» (2.95.31): the tools page showing only the game corner"""
             pg = TOOLS_PAGE.replace('<main class="tools">', '<main class="tools solo ui">', 1).replace("<head>", "<head><script>window.MW_SOLO='party';</script>", 1)
-            return Response(ui_look(render_page(pg, "party")), mimetype="text/html")
+            return Response(ku_look(ui_look(render_page(pg, "party"))), mimetype="text/html")
 
         @app.route("/api/tools", methods=["GET", "POST"])
         def api_tools():
@@ -3071,7 +3071,7 @@ class WebStream:
                 return reply({"ok": False}, 404)
             return reply({"armed": is_armed(), "persons": STATE["persons"], "until": CFG["guest_until"] or 0,
                           "cpu": STATE.get("cpu"), "cpu_temp": STATE.get("cpu_temp"),         # 639zzze: the CPU and battery chips (owner: nothing secret)
-                          "battery": {k: (STATE.get("battery") or {}).get(k) for k in ("on", "pct", "src", "on_battery", "charging")}})
+                          "battery": {k: (STATE.get("battery") or {}).get(k) for k in ("on", "pct", "src", "on_battery", "charging", "unclear")}})
 
         @app.route("/g/<token>/video")
         def guest_video(token):

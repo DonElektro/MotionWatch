@@ -32,6 +32,7 @@ import ast
 import glob
 import os
 import re
+import subprocess
 import sys
 
 HIER = os.path.dirname(os.path.abspath(__file__))
@@ -764,19 +765,33 @@ def _kurz(s, n=160):
     return s if len(s) <= n else s[:n - 1].rstrip() + "…"
 
 
+def _ordner(basis):
+    """the entries of a folder of the repository, without the folders Git ignores: a left-over such as simulator3d/anhang/ is not part of the
+    repository, but it changed the map and stopped the signing of 5.34.0 (25.12.2026). Without Git (a copy) nothing is left out."""
+    if not os.path.isdir(basis):
+        return []
+    namen = sorted(os.listdir(basis)); dirs = [n for n in namen if os.path.isdir(os.path.join(basis, n))]
+    try:
+        r = subprocess.run(["git", "-C", basis, "check-ignore", "-z", "--stdin"], input="\0".join(dirs).encode(), capture_output=True, timeout=30)
+        weg = set(r.stdout.decode("utf-8", "replace").split("\0")) if r.returncode == 0 else set()
+    except (OSError, subprocess.SubprocessError):
+        weg = set()
+    return [n for n in namen if n not in weg]
+
+
 def uebersicht():
     L = ["## games/ – Spiele (eigene Ordner, nicht in quelle/)", ""]
     g = os.path.join(REPO, "games")
-    for n in sorted(os.listdir(g)) if os.path.isdir(g) else []:
+    for n in _ordner(g):
         p = os.path.join(g, n)
         if os.path.isdir(p):
-            k = len([x for x in os.listdir(p) if not x.startswith(".")])
+            k = len([x for x in _ordner(p) if not x.startswith(".")])
             L.append("- `games/%s/` (%d Einträge)" % (n, k))
         elif not n.startswith("."):
             L.append("- `games/%s`" % n)
     L += ["", "## werkzeuge/ – Bauen, Prüfen, Tests (Tests stehen in `werkzeuge/ci_tests.txt`)", ""]
     w = os.path.join(REPO, "werkzeuge")
-    for n in sorted(os.listdir(w)):
+    for n in _ordner(w):
         p = os.path.join(w, n)
         if os.path.isdir(p):
             if not n.startswith(".") and n != "__pycache__":
@@ -787,7 +802,7 @@ def uebersicht():
         elif n.endswith((".sh", ".gd")):
             L.append("- `%s` – %s" % (n, _kurz(_erste_zeile_kommentar(p)) or "–"))
     L += ["", "## simulator3d/ – MoveEye Sim (Godot)", "",
-          "Ordner: " + ", ".join("`%s/`" % n for n in sorted(os.listdir(os.path.join(REPO, "simulator3d")))
+          "Ordner: " + ", ".join("`%s/`" % n for n in _ordner(os.path.join(REPO, "simulator3d"))
                                 if os.path.isdir(os.path.join(REPO, "simulator3d", n)) and not n.startswith(".")) if os.path.isdir(os.path.join(REPO, "simulator3d")) else "–",
           "", "### simulator3d/scripts/", ""]
     s = os.path.join(REPO, "simulator3d", "scripts")

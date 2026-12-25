@@ -1866,7 +1866,9 @@ def _639zzzf_routes(app, reply, body):                        # + 639zzzf: /mors
         n = nope()
         if n is not None:
             return n
-        return Response(funk_page("mw", request.args.get("lang"), STATE.get("https_port")), mimetype="text/html",
+        # «Kacheln» (639zzzzzzzzzzzzzvb): only here, so that the exported files (funk/, homepage) stay as they are
+        h = funk_page("mw", request.args.get("lang"), STATE.get("https_port")).replace("g('mw-stil')!=='apple'?'cl'", "!['apple','kacheln'].includes(g('mw-stil'))?'cl'", 1)
+        return Response(ku_look(h, True), mimetype="text/html",
                         headers={"Cache-Control": "no-store", "Permissions-Policy": "microphone=(self)"})
 
     @app.route("/morse/funk.html")

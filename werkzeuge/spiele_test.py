@@ -96,6 +96,9 @@ Ab GS-1.24 Kapitel 2 «Drei Tage»: Spielstand {v: 2, …}; nach dem Ende von Ka
 Sturm vorbei), eine Seite des Notizbuchs wird im Reiter MoveEye angetippt, das Ende bleibt nach dem Neuladen; alte Spielstände
 (Fassung 1, ohne Kapitel-2-Felder): am Ende von Kapitel 1 erscheint einmal das Schlussbild mit «Kapitel 2 beginnen» (das Tagebuch
 bleibt, wie es war), mitten in Kapitel 1 läuft es weiter bis zum Ende von Kapitel 2. Balance Kapitel 2: 8 Läufe, Mitte 15–60 min.
+Blinkzeichen (V1): Neustart der Station = Zeichen nachtippen, Hilfe erst nach zwei Fehlern, Zeit steht still, Neuladen, Tastatur.
+Unterwegs (V2): jeder Ausflug fragt auf halbem Weg nach dem Weg (kurz und steil, lang und sicher, Maggie nach); Wirkung und alte Ausflüge.
+Kletterstelle (V3): fünf Griffe am Felsturm der Reihe nach, falscher Griff kostet nichts, hoch / quer / iPad, Neuladen, Tastatur.
 python3 werkzeuge/spiel_einbauen.py games/verschollen --nach /tmp/t.zip && python3 werkzeuge/spiele_test.py --zip /tmp/t.zip --nur verschollen
 
 Kachel-Texte (ab GS-1.20, Wunsch des Besitzers): jede Kurzbeschreibung (desc und descs in allen fünf Sprachen) höchstens KACHEL_MAX = 40
@@ -1488,7 +1491,7 @@ def verschollen_pruefen(br, pw, base, fehler, bilder, balance=None):
         return tippe(pg, touch, f'#inhalt [data-id="{aid}"]', name)
 
     def zu(pg):
-        pg.evaluate("() => { let n = 0; while (__vb.S().karten.length && n++ < 50) __vb.zu(0); }")
+        pg.evaluate("() => { let n = 0; while (__vb.S().karten.length && n++ < 80) __vb.loese(); }")
 
     def masse(pg, name, breite):
         m = pg.evaluate(VB_KNOEPFE)
@@ -1588,6 +1591,17 @@ def verschollen_pruefen(br, pw, base, fehler, bilder, balance=None):
         akt(pg, True, e["id"], name, warte=False)
         if not S(pg, "!!S.trip") or not pg.locator("#reise").is_visible():
             f(name, f"Aufbrechen zu {e['id']} startet keinen Ausflug")
+        # unterwegs entscheiden (Besitzer 24.12.2026, V2): auf halbem Weg eine Karte mit drei Wegen, solange sie offen ist, geht es nicht weiter
+        pg.evaluate("() => __vb.step(200)"); pg.wait_for_timeout(200)
+        wege = [x.split("\n")[0] for x in pg.locator("#karte .kn button").all_inner_texts()] if pg.locator("#karte").is_visible() else []
+        if wege != ["Kurz und steil", "Lang und sicher", "Maggie nach"] or not S(pg, "!!S.trip"):
+            f(name, f"unterwegs kommt keine Karte mit drei Wegen ({wege})")
+        else:
+            masse(pg, name + " unterwegs", 390)
+            bild(pg, "16_unterwegs")
+            tippe(pg, True, '#karte [data-zu="0"]', name)
+            if S(pg, "S.karten.length") or not S(pg, "S.trip && S.trip.weg === 1"):
+                f(name, "nach der Wahl des Wegs geht der Ausflug nicht weiter")
         pg.evaluate("() => __vb.step(200)")
         if S(pg, "!!S.trip"):
             f(name, "der Ausflug kommt nicht zurück")
@@ -1684,6 +1698,19 @@ def verschollen_pruefen(br, pw, base, fehler, bilder, balance=None):
           f"{min(x[2] for x in m)}–{max(x[2] for x in m)} Spieltage, {min(x[3] for x in m)}–{max(x[3] for x in m)} Aktionen", flush=True)
     if balance is not None:
         balance.extend(ms)
+    # die drei Wege: kurz = halbe Restzeit und 1 Essen, lang = anderthalbe Restzeit und 3 Holz, Maggie = gleiche Zeit; ohne Essen müde statt Schaden;
+    # ein Ausflug aus einem alten Spielstand (ohne das Feld weg) läuft weiter
+    w = pg.evaluate("""() => { const K = __vb.K, A = K.neu(5); K.bot(A, {max: 2600});
+      while (A.trip || A.karten.length || K.phase(A) > 0.3 || K.phase(A) < 0.1 || A.wetter === 'sturm') { if (A.karten.length) K.botKarte(A); else K.step(A, 1); }
+      const neu = () => { const S = JSON.parse(JSON.stringify(A)); S.r = {holz: 5, essen: 8, wasser: 8}; K.tun(S, 'ort_see'); return S; };
+      const lauf = (S, i, leer) => { while (!S.karten.length) K.step(S, 0.5); if (leer) S.r.essen = 0; const r = S.trip.bis - S.t, v = {...S.r}; K.karteZu(S, i); return [(S.trip.bis - S.t) / r, S.r.essen - v.essen, S.r.holz - v.holz, S.muede]; };
+      const o = [0, 1, 2].map(i => lauf(neu(), i)), S = neu(); S.muede = false; o.push(lauf(S, 0, true));
+      const T = neu(); K.step(T, 40 - (T.t - T.trip.ab)); while (T.karten.length) K.botKarte(T); delete T.trip.weg; T.karten = [];
+      const L = K.migriere({v: 2, s: JSON.parse(JSON.stringify(T))}); let n = 0; while (L.trip && n++ < 400) { if (L.karten.length) K.botKarte(L); else K.step(L, 1); }
+      return {o, alt: !L.trip}; }""")
+    o = w["o"]
+    if [round(x[0], 2) for x in o] != [0.5, 1.5, 1, 0.5] or o[0][1] != -1 or o[1][2] != 3 or o[3][1] != 0 or not o[3][3] or not w["alt"]:
+        f(name, f"die drei Wege wirken nicht wie abgemacht ({w})")
     m2 = pg.evaluate("() => [1, 2, 3, 4, 5, 6, 7, 8].map(s => { const S = __vb.K.neu(s); __vb.K.bot(S); const r = __vb.K.bot(S, {kapitel: 2}); return [r.k2 ? r.k2.min : 999, r.ende, r.k2 ? r.k2.tage : 0, r.k2 && r.k2.fest]; })")
     ms2 = sorted(x[0] for x in m2)
     if not all(x[1] for x in m2):
@@ -1800,6 +1827,80 @@ def verschollen_pruefen(br, pw, base, fehler, bilder, balance=None):
     for u in sorted(set(pg.aussen)):
         f(name, f"Anfrage nach aussen {u}")
     ctx.close()
+
+    # ---- Blinkzeichen beim Neustart der Station (Besitzer 24.12.2026, V1): selbst nachtippen, nach zwei Fehlern hilft MoveEye ----
+    name = "Blinkzeichen"
+    ctx, pg = seite(name, {"width": 390, "height": 844}, True)
+    pg.evaluate("() => { const S = __vb.S(), da = () => S.karten[0] && S.karten[0].art === 'blink'; while (!da() && !S.ende) __vb.bot({max: S.echt + 1}); }")
+    pg.wait_for_timeout(300)
+    if not pg.locator("[data-blink]").count():
+        f(name, "beim Neustart der Station kommt die Karte zum Nachtippen nicht")
+    else:
+        masse(pg, name, 390)
+        if S(pg, "S.station") != 4:
+            f(name, "die Station misst schon vor dem Blinkzeichen")
+        t0 = S(pg, "S.t"); pg.wait_for_timeout(700)
+        if S(pg, "S.t") != t0:
+            f(name, "die Zeit läuft beim Nachtippen weiter (kein Zeitdruck abgemacht)")
+        hilfe = lambda: (pg.locator("#karte .hilf").count(), "MoveEye" in pg.locator("#karte .antwort").inner_text())
+        tippe(pg, True, '[data-blink="l"]', name)
+        if hilfe() != (0, False):
+            f(name, "MoveEye hilft schon nach einem Fehler")
+        tippe(pg, True, '[data-blink="k"]', name); tippe(pg, True, '[data-blink="l"]', name)
+        if hilfe() != (1, True) or S(pg, "S.karten[0].ein") != "":
+            f(name, f"nach zwei Fehlern hilft MoveEye nicht ({hilfe()})")
+        bild(pg, "15_blinkzeichen")
+        tippe(pg, True, '[data-blink="k"]', name)
+        pg.reload(); pg.wait_for_function("() => window.__vb", timeout=10000); pg.wait_for_timeout(200)
+        if S(pg, "S.karten[0].ein + S.karten[0].fehler") != "k2":
+            f(name, "das halb getippte Zeichen ist nach dem Neuladen weg")
+        pg.focus('[data-blink="k"]'); pg.keyboard.press("Enter"); pg.keyboard.press("Space")     # Tastatur
+        tippe(pg, True, '[data-blink="l"]', name)
+        if S(pg, "S.station") != 5 or "Die Station misst" not in pg.locator("#karte").inner_text():
+            f(name, "nach dem richtigen Zeichen misst die Station nicht")
+    ctx.close()
+
+    # ---- Kletterstelle am Felsturm (Besitzer 24.12.2026, V3): fünf Griffe der Reihe nach, Livia sichert, kein Abstürzen ----
+    for name, vp in (("Kletterstelle", {"width": 390, "height": 844}), ("Kletterstelle quer", {"width": 844, "height": 390}), ("Kletterstelle iPad", {"width": 820, "height": 1180})):
+        ctx, pg = seite(name, vp, True, {"reduced_motion": "reduce"} if "iPad" in name else None)
+        pg.evaluate("() => __vb.bot()"); pg.wait_for_timeout(200); tippe(pg, True, "#bWeiter", name)
+        pg.evaluate("() => { const S = __vb.S(), da = () => S.karten[0] && S.karten[0].art === 'griff'; while (!da() && !S.ende2) __vb.bot({kapitel: 2, max: S.echt + 1}); }")
+        pg.wait_for_timeout(400)
+        n = pg.locator("[data-griff]").count()
+        if n != 5:
+            f(name, f"am Felsturm sind {n} statt 5 Griffe zu sehen"); ctx.close(); continue
+        masse(pg, name, vp["width"])
+        # jeder Griff liegt auf seiner Zeichnung (Bild 4:3) und keiner überdeckt den andern
+        lage = pg.evaluate("""() => { const q = document.querySelector('#karte .bild').getBoundingClientRect();
+          return {v: q.width / q.height, g: [...document.querySelectorAll('[data-griff]')].map(b => { const r = b.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2, r.width]; })}; }""")
+        nah = min(((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) ** 0.5 for i, a in enumerate(lage["g"]) for b in lage["g"][:i])
+        if abs(lage["v"] - 4 / 3) > 0.02 or nah < lage["g"][0][2]:
+            f(name, f"Griffe liegen nicht auf dem Bild oder überdecken sich ({lage['v']:.2f}, {nah:.0f} px)")
+        k0 = S(pg, "JSON.stringify([S.r, S.muede, S.t])")
+        tippe(pg, True, '[data-griff="4"]', name)
+        if S(pg, "S.karten[0].n") != 0 or pg.locator('[data-griff="0"].hilf').count() != 1 or "halte dich" not in pg.locator("#karte .antwort").inner_text():
+            f(name, "ein falscher Griff: Livia hält dich nicht oder der richtige leuchtet nicht")
+        if S(pg, "JSON.stringify([S.r, S.muede, S.t])") != k0 or pg.locator("#karte [data-zu]").is_visible():
+            f(name, "ein falscher Griff kostet etwas oder man kommt ohne Klettern hinauf")
+        for i in (0, 1):
+            tippe(pg, True, f'[data-griff="{i}"]', name)
+        pg.wait_for_timeout(700)
+        if not pg.evaluate("() => { const r = document.querySelector('#karte .seil').getBoundingClientRect(); return r.height > 20; }"):
+            f(name, "das Seil verschwindet")
+        if "iPad" in name and pg.evaluate("() => getComputedStyle(document.querySelector('#karte .kletterer')).transitionProperty") != "none":
+            f(name, "«Bewegung reduzieren»: die Figur gleitet trotzdem")
+        bild(pg, "17_" + name.lower().replace(" ", "_"))
+        pg.reload(); pg.wait_for_function("() => window.__vb", timeout=10000); pg.wait_for_timeout(200)
+        if S(pg, "S.karten[0].n") != 2:
+            f(name, "die geschafften Griffe sind nach dem Neuladen weg")
+        for i in (2, 3, 4):
+            pg.focus(f'[data-griff="{i}"]'); pg.keyboard.press("Enter")          # Tastatur
+        if S(pg, "!!S.k2.biwak"):
+            f(name, "man ist oben, bevor «Oben ankommen» angetippt ist")
+        tippe(pg, True, "#karte [data-zu]", name)
+        if not S(pg, "S.k2.biwak") or "Biwakschachtel" not in pg.locator("#karte").inner_text():
+            f(name, "nach fünf Griffen kommt man nicht bei der Biwakschachtel an")
+        ctx.close()
 
     # ---- iPhone quer ----
     name = "iPhone quer"

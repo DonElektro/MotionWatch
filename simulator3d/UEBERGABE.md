@@ -1,8 +1,38 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 24.12.2026 · Version **3.133.0** · MoveEye **5.29.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 25.12.2026 · Version **3.136.0** · MoveEye **5.33.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
+
+## NEU 3.136.0 (real-sim-entdecken, 25.12.2026): Entdecken – Tagestouren, Fundbuch, Ausblicke, Ankunft
+
+- **Freigabe:** Besitzer, Nachtplan Paket 2 «Entdecken» (Stand `wip-gp-paket2` cb9496c9), Veröffentlichung nur bei ganz grüner Prüfung. Neuerungen wie seit 3.131.0 nur in `inhalte/neu_punkte.json`, `ui_gemeinsam.json` und MoveEye sind unverändert.
+- **Tagestouren** (Bergtal, frei erkunden): vier Touren im Rucksack, ein gelber Pfeil im Kompass führt, je zwei bis drei Funde (`erkunden_touren.gd`, `erkunden_sachen.gd`; Wege rechnet `werkzeuge/erkunden_touren_wege.gd`).
+- **Ankunft:** beim ersten Besuch eines Ortes dreht die Kamera kurz zu ihm und zeigt den Namen, abschaltbar unter «Figur» → «Unterwegs» (`erkunden_ankunft.gd`).
+- **Die Karte des Grossvaters:** Fundbuch im Pausenmenü mit neun neuen freiwilligen Funden in Kapitel 3 bis 5, Taste B führt zurück ins Pausenmenü (`kit_fundbuch.gd`, `kit_stand.gd`); Ausblicke an acht Stellen (`kit_ausblicke.gd`, `kit_regie.gd`).
+- **Tests:** `erkunden_touren_test.gd`, `kit_fundbuch_test.gd`, `kit_ausblicke_test.gd`.
+- **Nicht enthalten:** die drei Hospiz-Filmszenen und der Stick zum Gehen am Handy, beide kommen mit Paket 3.
+- **Offen:** Rumantsch der neuen Texte zum Korrekturlesen.
+
+## NEU 3.135.0 (real-sim-klettern, 25.12.2026): Klettern im Sprung, Brücke unter Druck, Hinweise beim freien Erkunden
+
+- **Freigabe:** Besitzer, Paket 1 «Klettern» (Stand `wip-gp-paket1` 2a21123a), Veröffentlichung am 25.12.2026, 01:59 nur bei ganz grüner Prüfung. Neuerungen wie seit 3.131.0 nur in `inhalte/neu_punkte.json`, `ui_gemeinsam.json` und MoveEye sind unverändert.
+- **Klettern:** Mit der Springtaste greift die Figur in «Die Karte des Grossvaters» eine Kante und zieht sich hoch, auch aus der Luft, nur an den vorgesehenen Kanten (`kit_figur.gd`, `kit_parcours.gd`).
+- **Kapitel 2:** Die Bretter der Hängebrücke brechen beim Rennen hinter der Figur weg, wer trödelt, hängt am nächsten Brett und zieht sich hoch; im Kindermodus halten sie wie bisher (`kit_bruecke.gd`). **Kapitel 4:** Stufen erst mit eingehängtem Seil (`kit_k4.gd`).
+- **Frei erkunden:** antippbare Hinweise «Hochklettern» / «Abseilen» (`erkunden_hinweise.gd`), die Meldung bei einem Fund ist auch auf dem ruhigen Bildschirm zu sehen. **Handy:** Die Anzeige «Aus» liegt nicht mehr über der Leiste (`abgleich.gd`).
+- **Tests:** `kit_klettern_test.gd`, `erkunden_hinweise_test.gd`, `sim_schutzanzeige_test.gd`, `figur_ik_test.gd`.
+- **Bekannte Grenze:** Bei gleichmässig nur 3 Bildern pro Sekunde greift die Figur die Kante aus der grössten Distanz nicht immer (15 von 24), ab 5 Bildern pro Sekunde 24 von 24.
+- **Ungeprüft:** echte Geräte (Handy, iPad), echter Controller, Grafik-Modus «Hoch» (Forward+).
+- **Offen:** Rumantsch der neuen Texte zum Korrekturlesen.
+
+## NEU 3.134.0 (real-sim-3134, 25.12.2026): Landschaft im Stil von Kapitel 7, Foto im Fotomodus
+
+- **Freigabe:** Besitzer, Landschaft (Stand `wip-land-bergtal` 6e2477a8) und am 25.12.2026, 00:44 das Foto im Fotomodus. Neuerungen wie seit 3.131.0 nur in `inhalte/neu_punkte.json`, `ui_gemeinsam.json` und MoveEye sind unverändert.
+- **Landschaft:** Kapitel 1 bis 6 von «Die Karte des Grossvaters» mit Wiesen, Felsen, Bächen und wärmerem Licht wie Kapitel 7; Bergtal, Maggie und die Umgebung des Hospizes mit satterem Grün und mehr Blumen je nach Jahreszeit. Gilt ab der Bildqualität «mittel», nicht in «Lite» und nicht im Browser. Das Bild für die Kameras von MoveEye im Bergtal bleibt gleich. Einzelheiten: `docs/UEBERGABE_landschaft_k1_k3.md`, `docs/landschaft/PLAN_BERGTAL.md`, `docs/landschaft/WUENSCHE_STIL.md`.
+- **Fotomodus (P) bei «Frei erkunden»:** das gespeicherte Foto übernimmt im Bergtal Licht, Farben, Pflanzen und Dunst des Fensters, ohne Hilfsmarken (`erkunden_extras.gd foto()`). Das Panorama der Aussichtspunkte bleibt absichtlich wie bisher: Es zeigt, was MoveEye sieht.
+- **Tests:** `bergtal_stil_test.gd`, `kit_land_test.gd`, `k6_welt_test.gd`, `tal_optik_test.gd`; Bilder mit `bergtal_stil_hp.py`, `land_bilder_hp.py`, `schlucht_bilder_hp.py`.
+- **Ungeprüft:** altes iPad (nur Besitzer), Grafik-Modus «Hoch» (Forward+), Kapitel 3 am Bach in Qualität «hoch».
+- **Offen:** Rumantsch der neuen Texte zum Korrekturlesen. Vorlage der Neuerungen: `docs/landschaft/neu_punkte_vorlage.json` (übernommen).
 
 ## NEU 3.133.0 (wip-sim-3133, 24.12.2026): Vierbeiner Pro klettert, wackelige Tests stabil, kleine Fehler
 

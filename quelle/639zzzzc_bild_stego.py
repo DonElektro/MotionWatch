@@ -620,7 +620,7 @@ STEGO_UI = r"""
   function row(icon, title, sub, fn) { var r = UI.tile({ic: icon, sq: true, go: true, t: "", sub: sub, on: fn, cls: "tz-row"}), x = r.querySelector(".u-t");
     x.prepend(UI.el("b", "", title)); r._sub = x.querySelector("small"); return r; }
   var rowFiles = row("📁", key("Files"), key("Share photos, videos and documents - for everyone or only for you"), function () { go("dateien"); });
-  var rowMsg = row("🔏", key("Message in a picture"), key("Hide a secret text in a photo - only openable with the key"), function () { go("botschaft"); });
+  var rowMsg = row("🔏", key("Message in a picture"), key("Hide a secret text in a photo - only openable with the key"), function () { go("botschaft"); }); rowMsg.id = "tz-bild";
   // Zeilen einhängen: Packlisten (falls da), Dateien, Botschaft
   if (pack) hub.appendChild(pack);
   hub.appendChild(rowFiles); hub.appendChild(rowMsg);

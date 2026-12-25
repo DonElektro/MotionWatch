@@ -35,6 +35,7 @@ class Par extends RefCounted:
 	var dinge := {}
 	var aktionen: Array = []
 	var gefahren: Array = []
+	var bruecke = null
 	var gy: Callable
 	func tal_von(w: Vector3) -> Vector2: return Vector2(w.x, w.z)
 	func tal(s: float, q: float) -> Vector2: return Vector2(s, q)
@@ -57,6 +58,7 @@ class Par extends RefCounted:
 				if w.x > b[0] - pad and w.x < b[1] + pad and w.z > b[2] - pad and w.z < b[3] + pad:
 					return str(id)
 		return ""
+	func kante_bei(_w: Vector3, _dir: Vector3, _reich: float) -> String: return ""      # (registered edges: kit_klettern_test.gd)
 	func aktion_bei(w: Vector3, _n := true) -> Dictionary:
 		var v := tal_von(w)
 		var best := {}

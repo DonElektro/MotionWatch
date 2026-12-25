@@ -36,6 +36,8 @@ import time
 import urllib.error
 import urllib.request
 
+import ausgelassen
+
 # 639wl (4.96.0): the groups of rows in Einstellungen are folds (closed at first) - this test needs the rows visible
 LK_AUF = ("addEventListener('DOMContentLoaded', () => { const f = () => document.querySelectorAll('#ms-list details.lkm:not([open])').forEach(d => { d.open = true; });"
           " f(); new MutationObserver(f).observe(document.body, {childList: true, subtree: true}); })")
@@ -264,7 +266,7 @@ def bild(w, port, bilder, name):
     try:
         from playwright.sync_api import sync_playwright
     except ImportError:
-        print("  (kein Playwright – Bild übersprungen)"); return
+        print("  (kein Playwright – Bild übersprungen)"); ausgelassen.melden("Bild im Browser", "Playwright fehlt"); return
     os.makedirs(bilder, exist_ok=True)
     with sync_playwright() as pw:
         br = pw.chromium.launch(args=["--no-proxy-server"])

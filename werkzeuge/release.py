@@ -40,6 +40,8 @@ MoveEye «Stufe 1» (vorstufe.json nennt APP_VERSION, docs/regeln/Testen_CI.md �
 
 Weitere Schalter: --spur auto|mw|sim|geh|keine (Standard auto; muss zur Erkennung passen), --mehrere-spuren (zwei Spuren in einem
 Lauf, nie MoveEye + Sim), --nicht-beobachten (Schritt 13 nur anzeigen), --ohne-sim-pakete (Assets von sim-X.Y.Z gibt es schon).
+--vor-push (nur mit --probe, für gross_start.py): der Commit darf noch lokal sein und ist selbst ausgecheckt statt main; was erst beim
+Veröffentlichen da sein muss (Schlüssel, --notiz), ist offen statt rot. Alle anderen Prüfungen bleiben gleich.
 --probe schreibt nichts (kein Merge, kein Signieren, kein Commit, kein Push, kein CI-Start; nur «git fetch» und Lesen) und
 läuft auch nach Rot weiter, damit alles sichtbar wird. Exit: 0 fertig · 1 Stopp (rot, nichts gepusht oder nur der grüne
 Inhalt) · 2 Eingaben falsch · 4 veröffentlicht, aber CI auf main nicht grün. Test: werkzeuge/release_skript_test.py.
@@ -302,6 +304,7 @@ class Release:
     def __init__(self, a, root=ROOT, wz=HIER, ci=None, ausgabe=None):
         self.a, self.root, self.wz = a, root, wz
         self.probe = bool(a.probe)
+        self.vor_push = bool(getattr(a, "vor_push", False))      # only together with --probe (checked in s_eingaben)
         self.ci = ci or GitHubCI(self)
         self.out = ausgabe or sys.stdout
         self.geheim = []                       # texts never shown (key path in every spelling, key content)
@@ -388,6 +391,8 @@ class Release:
     # ---- steps
     def s_eingaben(self):
         a = self.a
+        if self.vor_push and not self.probe:
+            raise EingabeFehler("--vor-push gibt es nur zusammen mit --probe")
         if not a.zweig or not re.fullmatch(r"[A-Za-z0-9._/-]+", a.zweig) or ".." in a.zweig or a.zweig in ("main", "integration"):
             raise EingabeFehler("--zweig fehlt oder ist nicht erlaubt (ein Arbeitszweig, nicht main / integration)")
         if not a.commit or not re.fullmatch(r"[0-9a-f]{7,40}", a.commit):
@@ -398,17 +403,36 @@ class Release:
         self.befehl(["git", "fetch", "-q", "origin", "+refs/heads/main:refs/remotes/origin/main"])
         ast = self.git_lesen("rev-parse", "--abbrev-ref", "HEAD").strip()
         fehler = []
-        if ast != "main":
+        if self.vor_push:
+            if self.git_lesen("rev-parse", "HEAD").strip() != self.git_lesen("rev-parse", self.a.commit + "^{commit}").strip():
+                fehler.append("ausgecheckt ist nicht der Commit %s" % self.a.commit)
+        elif ast != "main":
             fehler.append("ausgecheckt ist «%s», nicht main" % ast)
         if self.git_lesen("status", "--porcelain", "--untracked-files=no").strip():
             fehler.append("Arbeitsstand nicht sauber (nicht committete Änderungen)")
-        if ast == "main" and self.git_lesen("rev-parse", "HEAD").strip() != self.git_lesen("rev-parse", "origin/main").strip():
+        if not self.vor_push and ast == "main" and self.git_lesen("rev-parse", "HEAD").strip() != self.git_lesen("rev-parse", "origin/main").strip():
             fehler.append("lokales main ≠ origin/main (zuerst angleichen: git merge --ff-only origin/main)")
         if fehler:
             raise Stopp("; ".join(fehler))
+        if self.vor_push:
+            self.zeile("  ✓ %s ausgecheckt und sauber (vor dem Push)" % self.a.commit[:10])
+            return
         self.zeile("  ✓ main sauber und gleich origin/main (%s)" % self.git_lesen("rev-parse", "--short", "origin/main").strip())
 
+    def commit_vor_push(self):
+        """--probe --vor-push: the commit is still local; it must go on top of the branch on origin (if that exists already)"""
+        sha = self.git_lesen("rev-parse", self.a.commit + "^{commit}").strip()
+        z = self.a.zweig
+        if self.git_lesen("ls-remote", "origin", "refs/heads/" + z).strip():
+            self.befehl(["git", "fetch", "-q", "origin", "+refs/heads/%s:refs/remotes/origin/%s" % (z, z)])
+            if subprocess.run(["git", "-C", self.root, "merge-base", "--is-ancestor", "origin/" + z, sha]).returncode != 0:
+                raise Stopp("Zweig %s auf origin hat Commits, die in %s fehlen – zuerst einmischen" % (z, sha[:10]))
+        self.sha = self.kopf = sha
+        self.zeile("  ✓ %s passt auf %s (noch nicht gepusht)" % (sha[:10], z))
+
     def s_commit_auf_origin(self):
+        if self.vor_push:
+            return self.commit_vor_push()
         if self.befehl(["git", "fetch", "-q", "origin", "+refs/heads/%s:refs/remotes/origin/%s" % (self.a.zweig, self.a.zweig)],
                        pruefen=False)[0] != 0:
             raise Stopp("Zweig %s nicht auf origin" % self.a.zweig)
@@ -478,6 +502,8 @@ class Release:
             self.zeile("  (kein Signieren in dieser Spur)")
             return
         p = self.a.schluessel
+        if not p and self.vor_push:
+            raise Offen("Schlüsseldatei erst beim Veröffentlichen")
         if not p:
             raise Stopp("--schluessel fehlt (nur der Besitzer hat die Schlüsseldatei)")
         self.geheim += [p, os.path.expanduser(p), os.path.abspath(os.path.expanduser(p)), os.path.realpath(os.path.expanduser(p))]
@@ -589,6 +615,8 @@ class Release:
 
     def s_sim_pakete(self):
         ver = self.inhalt["sim"]
+        if not self.a.notiz and self.vor_push:
+            raise Offen("--notiz erst beim Veröffentlichen")
         if not self.a.notiz:
             raise Stopp("Sim: --notiz \"Was neu ist\" fehlt (für versionen.py --anhang-json)")
         self.release_pruefen()
@@ -804,6 +832,7 @@ def argumente(argv):
     ap.add_argument("--schluessel", metavar="DATEI", help="Signierschlüssel (nur MoveEye / Sim); Pfad und Inhalt erscheinen nie")
     ap.add_argument("--notiz", help="Sim: Notiz für versionen.py --anhang-json")
     ap.add_argument("--probe", action="store_true", help="Trockenlauf: nichts schreiben, alle Schritte zeigen, was rot wäre")
+    ap.add_argument("--vor-push", action="store_true", help="nur mit --probe: der Commit ist noch nicht auf origin (gross_start.py)")
     ap.add_argument("--mehrere-spuren", action="store_true", help="zwei Spuren bewusst in einem Lauf (nie MoveEye + Sim)")
     ap.add_argument("--nicht-beobachten", action="store_true", help="CI auf main nach dem Push nicht abwarten (nur anzeigen)")
     ap.add_argument("--ohne-sim-pakete", action="store_true", help="Sim: den Workflow «Sim-Pakete» nicht starten (Assets gibt es schon)")
