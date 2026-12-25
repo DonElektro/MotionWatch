@@ -226,10 +226,17 @@ html.mw-apple.mw-kacheln main :is(h1,h2,h3,h4) .ks-t{color:var(--k-sym-farbe)}
 /* u4. single pages with their own look */
 html.mw-apple.mw-kacheln .hsearch input{padding:0 14px;border-radius:22px;min-height:44px;color:var(--k-text)}
 html.mw-apple.mw-kacheln .hsearch .btn{border-radius:22px;min-width:44px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center}
-html.mw-apple.mw-kacheln #hbody details.hsec{border-radius:var(--k-rund);margin:0 0 6px;padding-top:0;padding-bottom:0}
-html.mw-apple.mw-kacheln #hbody details.hsec>summary{min-height:44px;align-items:center}
+/* (the manual: the closed chapters as fields in columns, an open one over the whole width) */
+html.mw-apple.mw-kacheln #hbody>div:has(>details.hsec){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+html.mw-apple.mw-kacheln #hbody>div>:not(details.hsec:not([open])){grid-column:1/-1}
+html.mw-apple.mw-kacheln #hbody details.hsec{border-radius:var(--k-rund);margin:0;padding:0 10px}
+html.mw-apple.mw-kacheln #hbody details.hsec>summary{min-height:60px;align-items:center;padding:5px 0;box-sizing:border-box;font-size:14px;letter-spacing:-.02em;line-height:1.25;gap:0}
+html.mw-apple.mw-kacheln #hbody details.hsec:not([open])>summary::after{display:none}
+html.mw-apple.mw-kacheln #hbody details.hsec:not([open])>summary>span:last-of-type{white-space:normal;overflow-wrap:break-word}
 html.mw-apple.mw-kacheln #hbody details.hsec[open]{padding-bottom:12px}
-html.mw-apple.mw-kacheln #hbody details.hsec>summary .ic{color:var(--k-sym-farbe)}
+html.mw-apple.mw-kacheln #hbody details.hsec[open]>summary{font-size:17px}
+@media(min-width:700px){html.mw-apple.mw-kacheln #hbody>div:has(>details.hsec){grid-template-columns:repeat(3,minmax(0,1fr))}}
+html.mw-apple.mw-kacheln #hbody details.hsec>summary .ic{color:var(--k-sym-farbe);margin-right:6px}
 html.mw-apple.mw-kacheln .toc a{background:var(--k-feld);border:0;min-height:44px;display:inline-flex;align-items:center;padding:0 14px}
 @media(max-width:699px){html.mw-apple.mw-kacheln #geh #p-uebersicht .u-grid{gap:var(--k-luecke)}
 html.mw-apple.mw-kacheln #geh #p-uebersicht .u-grid .u-tile{flex-direction:column;align-items:flex-start;justify-content:space-between;min-height:112px;padding:14px;gap:8px}}
@@ -249,7 +256,7 @@ html.mw-apple.mw-kacheln #geh .tag.b6{background:#a34a00;color:#fff}
 html.mw-apple.mw-kacheln #ra-edit{color:var(--k-akzent-t)}
 html.mw-apple.mw-kacheln #cc-row>button[aria-pressed="true"]{background:var(--k-akzent);color:#fff}
 html.mw-apple.mw-kacheln #cc-row>button{border-radius:16px}
-html.mw-apple.mw-kacheln main:has(#cc-row) :is(button.sec,#cc-list-btn,#cc-new,.cc-top>button){color:var(--k-text)}
+html.mw-apple.mw-kacheln main#cc :is(button.sec,.cc-top>button){color:var(--k-text)}
 html.mw-apple.mw-kacheln #geh .tabs button{min-height:44px;border-radius:22px;background:var(--k-feld)}
 html.mw-apple.mw-kacheln #geh .tabs button.on{background:var(--k-akzent);color:#fff}
 html.mw-apple.mw-kacheln main:is(#ui,.ui) select{min-height:44px}
