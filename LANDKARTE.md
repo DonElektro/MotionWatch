@@ -3499,7 +3499,7 @@ Animationen (Besitzer 2026-11, leicht, nur CSS / wenige Zeilen) und der CPU-Chip
 - Themen (CI): programm, web
 - Tests: `werkzeuge/animation_test.py`, `werkzeuge/seiten_tempo_test.py` · Selbsttest `anim_selftest`
 
-### `639zzzf_funk.py` · 2060 Zeilen
+### `639zzzf_funk.py` · 2062 Zeilen
 «Eigenes Protokoll (2 Töne)» des Besitzers im Morse-Modus (senden über den Lautsprecher, lesen über das Mikrofon, Schlüssel nur für den Administrator) und die Seite «📡 Handy-Funkgerät» (/morse/funk, dieselbe Seite als PWA in funk/).
 - Einstieg (Kopf): _639zzzf_routes() (ROUTE_HOOKS: /morse/funk, /morse/funk.html, /morse/audio.wav …), funk_on(), funk_v2_keys(), funk_wav_bytes(), FunkRx; Programmtext in der ZIP (FUNK_PY, zd_exec); Haken AudioMonitor._chunk = _funk_audio_chunk (AUDIO_TONE_READERS, Hauptdatei)
 - Entscheide (Kopf): Protokoll Bit für Bit wie die Seite «Morse-Funk» des Besitzers (14.11.2026); nur noch Schlüssel V2 (Besitzer 14.11.2026); Programmtext in die Zusatz-ZIP («Auslagern», Besitzer 16.12.2026)
@@ -5123,7 +5123,7 @@ gemeinsame Bausteine der Unterseiten im neuen Aufbau (Besitzer 23.12.2026): Bloc
 - Themen (CI): programm, web
 - Tests: `werkzeuge/ui_bausteine_test.py`, `werkzeuge/untermenues_wie_radio_test.py` · Selbsttest `ui_selftest`
 
-### `639zzzzzzzzzzzzzvb_stil_kacheln_unterseiten.py` · 411 Zeilen
+### `639zzzzzzzzzzzzzvb_stil_kacheln_unterseiten.py` · 418 Zeilen
 Stil «Kacheln» auf den Unterseiten (Besitzer 25.12.2026, Codewort 00:24, Paket 2): Farben, Flächen und
 - Einstieg (Kopf): _pf_ku() (PAGE_FILTERS), ku_look() für Seiten ohne render_page, KU_CSS / KU_JS (window.MWKU) / KU_IC_JS (weitere Linien-Symbole)
 - Entscheide (Kopf): «Alle Menüs bekommen denselben Look.» · «Nichts wird ohne meine Nachfrage entfernt.» · kein Milchglas (Besitzer 24.12.2026) · Druckseiten, Spiele selbst, Kino / TV und das Kartenbild bleiben (Auftrag Paket 2, 25.12.2026)
