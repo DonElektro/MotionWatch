@@ -4,7 +4,8 @@ extends CanvasLayer
 ##   * Haltung (gross): stehen → geduckt → kriechen → stehen - das Symbol zeigt die Haltung JETZT (wie Taste C)
 ##   * Sitzen (X), Hinlegen (Z), Springen / Hochklettern (Leertaste) - nochmals Sitzen / Hinlegen = aufstehen
 ##   * Ansicht (V): hinter der Figur → aus den Augen → von oben
-## Striche mit draw_polyline: draw_line fehlt auf dem Simulator-PC ganz (Intel HD 4600, Mesa: nur der Kopf war zu sehen, 25.12.2026).
+## Striche mit draw_polyline: mit draw_line fehlten sie auf dem Simulator-PC in der laufenden App (Intel HD 4600, Mesa: nur der Kopf war
+## zu sehen, 25.12.2026). Auf einem leeren Bildschirm zeichnet draw_line dort normal; die Ursache ist noch nicht nachgewiesen.
 ## Die Symbole sind gezeichnet (keine Emoji-Schrift nötig). Gross genug für Daumen (≥ 60 px, auf dem Handy grösser).
 
 const T = preload("res://scripts/i18n.gd")

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Keine «draw_line» im Simulator: auf dem Simulator-PC (Intel HD 4600, Mesa) zeichnet sie nichts, Symbole und Karten waren dort
-unvollständig (Besitzer 25.12.2026). Statt dessen, Punkt für Punkt gleich (Breite ab 1):
+"""Keine «draw_line» im Simulator. Nachgewiesen (25.12.2026): in der laufenden App fehlten auf dem Simulator-PC (Intel HD 4600, Mesa)
+die Striche der runden Knöpfe und des Kompasses, mit draw_polyline sind sie da. Auf einem leeren Bildschirm zeichnet draw_line dort
+normal - woran es in der App liegt, ist noch nicht nachgewiesen. Statt dessen, Punkt für Punkt gleich (Breite ab 1):
 
     draw_polyline(PackedVector2Array([a, b]), farbe, breite, glatt)
 
@@ -40,7 +41,7 @@ def main():
         with open(f, encoding="utf-8") as h:
             for zeile, name in funde(h.read()):
                 n += 1
-                print("FEHLER: %s:%d %s( – auf dem Simulator-PC unsichtbar, draw_polyline(PackedVector2Array([a, b]), …) nehmen"
+                print("FEHLER: %s:%d %s( – kann auf dem Simulator-PC in der App fehlen, draw_polyline(PackedVector2Array([a, b]), …) nehmen"
                       % (os.path.relpath(f, a.ordner), zeile, name))
     print("%d Skripte, %d × draw_line" % (len(dateien), n))
     return 1 if n else 0
