@@ -8,7 +8,7 @@ ständig (LED-Vorschau, Statuszeilen), die Wartezeit lief nie ab, die Knöpfe fe
 
 Browser (Playwright, Handy 390 × 844, MoveEye im Testmodus wie durchklicken.py), in den Stilen Klassisch, Liste und Kacheln:
   1. gewöhnliche Aufrufe (--aufrufe je Stil): beide Knöpfe nach höchstens 4 s da
-  2. ein Aufruf mit künstlicher Unruhe (alle 60 ms eine Änderung, sicher unter 250 ms): beide Knöpfe da (alte Fassung: immer rot)
+  2. ein Aufruf mit künstlicher Unruhe (alle 60 ms eine Änderung, sicher unter 250 ms): beide Knöpfe da (alte Fassung: meistens rot)
   3. Feld leeren: Knopf weg; wieder füllen: Knopf da; leeres Feld: keine Endlos-Schleife am Knopf; Antippen öffnet den QR-Code
 Nur erfundene Adressen auf 127.0.0.1, es geht nichts nach aussen.
 """
