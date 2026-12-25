@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 10180 (Stellen: 14209)
-Übersetzt: en 10180, fr 10180, it 10180, rm 10180
+Texte gesamt: 10201 (Stellen: 14233)
+Übersetzt: en 10201, fr 10201, it 10201, rm 10201
 Unsicher markiert: 1195
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 579 Stellen
 Nicht mehr im Code (noch in texte.json): 585
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 236 Stellen in roboter_symbole.gd 165, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, bergtal_stil_flora.gd 1, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, schlucht_optik.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 39629, schlüssel 31236, keine Wörter 20308, index 14357, technisch 5314, doc 3997, einheit 426, log 258, html 236, englisch 155, stringname 148, pfad 134, klasse 63, shader 18
+Übersprungen (Grund: Anzahl): kennung 39695, schlüssel 31306, keine Wörter 20359, index 14368, technisch 5325, doc 4005, einheit 426, log 258, html 236, englisch 155, stringname 148, pfad 134, klasse 63, shader 18
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
@@ -22,7 +22,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   bergtal.gd               190     5
   bergtal_horror.gd        162     3
   kit_k7_daten.gd          155     0
-  kit_k5_daten.gd          148     0
+  kit_k5_daten.gd          154     0
   abenteuer_raetsel.gd     145     2
   roboter_steuerung.gd     131     0
   maggie_story.gd          116     2
@@ -32,18 +32,18 @@ Pro Datei (Texte / davon dynamische Stellen):
   bib_objekte.gd           108     0
   kit_k2_daten.gd          107     0
   main_menues.gd           105     2
+  kit_k3_daten.gd          102     0
   einbruch.gd              102     0
   spieltest.gd              99    20
   bergtal_aussicht.gd       99     4
-  kit_k3_daten.gd           96     0
   testrun.gd                95     4
   templates.gd              94     6
+  kit_k4_daten.gd           91     0
   toolbar.gd                89     3
   roboter_fahrzeug_seiten.gd    89     0
   ferienpark.gd             89     0
   mehr.gd                   87    13
   werkstatt.gd              85     1
-  kit_k4_daten.gd           85     0
   maggie_hund.gd            85     0
   abenteuer_action.gd       83     1
   gameplus.gd               83     5
@@ -98,11 +98,11 @@ Pro Datei (Texte / davon dynamische Stellen):
   protokoll.gd              42    16
   update.gd                 42     4
   werkstatt_einzel.gd       42     5
+  kit_hud.gd                42     0
   sicherung.gd              42     1
   pir.gd                    41     0
   statisten.gd              41     7
   simint.gd                 41     6
-  kit_hud.gd                41     0
   inventar.gd               41     4
   ps5_bruecke.gd            40     4
   localplay.gd              40    13
@@ -242,6 +242,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   kit_k6_gelaende.gd         6     0
   autostart.gd               5     0
   visitlog.gd                5     0
+  kit_fundbuch.gd            5     0
   figur.gd                   5     0
   wege.gd                    5     0
   bergkarte.gd               4     0
@@ -1733,17 +1734,17 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   kit_k4.gd:412  'aus'
   kit_k4.gd:413  'aus'
   licht.gd:42  'aus'
-  main.gd:303  'heute'
-  main.gd:829  ' (Port %d)'
-  main.gd:1775  '  %.0f Mbit/s'
-  main.gd:2488  ' (von MoveEye)'
-  main.gd:2521  'Der Simulator ist belegt: '
-  main.gd:3401  'aus'
-  main.gd:3401  'ein'
-  main.gd:3478  'Sabotage-Test: '
-  main.gd:3478  'aus'
-  main.gd:3532  ' · letzter Vergleich: %d fehlt, %d neu, %d verändert'
-  main.gd:3535  '\n🚨 Bewacht und weg: '
+  main.gd:304  'heute'
+  main.gd:830  ' (Port %d)'
+  main.gd:1776  '  %.0f Mbit/s'
+  main.gd:2489  ' (von MoveEye)'
+  main.gd:2522  'Der Simulator ist belegt: '
+  main.gd:3402  'aus'
+  main.gd:3402  'ein'
+  main.gd:3479  'Sabotage-Test: '
+  main.gd:3479  'aus'
+  main.gd:3533  ' · letzter Vergleich: %d fehlt, %d neu, %d verändert'
+  main.gd:3536  '\n🚨 Bewacht und weg: '
   main_status.gd:14  'Echt-Abgleich: '
   main_status.gd:24  'Trainingspaket: '
   main_status.gd:33  ' · %d offen · %.1f MB'
