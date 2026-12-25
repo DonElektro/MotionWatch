@@ -12,6 +12,7 @@ const T = preload("res://scripts/i18n.gd")
 var person                           # explore_person.gd
 var root: Control
 var knoepfe := {}                    # id -> Knopf
+var zwei := false                    # phone across: the buttons stand in two columns (_layout)
 var forced := -1                     # tests / screenshots: 1 = always shown, 0 = never, -1 = touch screen
 
 
@@ -140,8 +141,39 @@ func _layout() -> void:
 		var b: Knopf = knoepfe[order[i]]
 		b.size = Vector2(kl, kl)
 		b.position = Vector2(pad + (gr - kl) * 0.5, y - (kl + pad * 0.6) * float(i + 1))
+	zwei = not hoch and (knoepfe["rucksack"] as Knopf).position.y < 8.0
+	if zwei:                                             # phone across (Besitzer 25.12.2026): the column was higher than the screen
+		var schritt := kl + pad * 0.6                     # (the backpack cut off at the top) - two columns, the same sizes
+		for e in [["sitzen", 0, 1], ["liegen", 0, 2], ["sprung", 1, 0], ["ansicht", 1, 1], ["rucksack", 1, 2]]:
+			var b2: Knopf = knoepfe[e[0]]
+			b2.position = Vector2(pad + (gr - kl) * 0.5 if int(e[1]) == 0 else pad + gr + pad * 0.6,
+					y - schritt * float(e[2]) if int(e[2]) > 0 else y + (gr - kl) * 0.5)
 	for b in knoepfe.values():
 		b.queue_redraw()
+
+
+func quer() -> bool:
+	"""phone across with the two columns: the parts of «Frei erkunden» keep to mitte() (not in «Das Hospiz»: hospiz_wege.gd
+	places everything there itself)"""
+	if not visible or not zwei or person == null or person.get("main") == null:
+		return false
+	var ho = person.main.get("horror")
+	return ho == null or not bool(ho.running)
+
+
+func mitte() -> Rect2:
+	"""phone across: the free room between the edge buttons and the stick, below the bar of «Erkunden»"""
+	var s: Vector2 = get_viewport().get_visible_rect().size
+	var r: Control = knoepfe["sprung"]
+	var x0 := r.position.x + r.size.x + 8.0
+	var x1 := s.x - 8.0
+	var ha = person.main.get("handy")
+	if ha != null and bool(ha.on) and ha.get("geh") != null:
+		x1 = float(ha.geh.position.x) - 8.0
+	var y0 := 164.0
+	if person.ex is Control:
+		y0 = (person.ex as Control).get_global_rect().end.y + 6.0
+	return Rect2(x0, y0, x1 - x0, s.y - 8.0 - y0)
 
 
 func zeigen() -> bool:

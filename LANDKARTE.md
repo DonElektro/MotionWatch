@@ -5374,6 +5374,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `werkzeuge/fotaq/` (Ordner)
 - `fotaq_iostest.py` – Tests für «Queen – iPhone-Test» (MoveEye Teil 639zzv, werkzeuge/fotaq/ios/): Test-Varianten der Engine von
 - `frei_erkunden_bilder.gd` – Bilder «Frei erkunden mit eigener Figur» (Etappe 1): geduckt, kriechen, sitzen, schwimmen - das ganze Fenster mit Bedienung
+- `frei_erkunden_quer_test.gd` – Test «Knöpfe quer in zwei Spalten» beim Frei erkunden am Handy (Besitzer 25.12.2026): erkunden_touch.gd _layout / mitte().
 - `frei_erkunden_stick_test.gd` – Test «Stick zum Gehen am Handy» beim Frei erkunden (Besitzer 25.12.2026): geh_stick.gd, handy.gd.
 - `frei_erkunden_test.gd` – CI: --fixed-fps 60
 - `funk_pwa.py` – Die Seite «Handy-Funkgerät» als PWA für GitHub Pages (Ordner funk/): eine HTML-Datei, Manifest, Service Worker, Symbole.

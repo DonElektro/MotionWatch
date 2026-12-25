@@ -824,6 +824,19 @@ func _process(dt: float) -> void:
 	var ml: float = 118.0 if s.x < 600.0 else 0.0               # phone: beside the column of the edge buttons, in lines
 	_msg.position = Vector2(ml, maxf(s.y * 0.3, _uhr.position.y + 26.0))
 	_msg.size = Vector2(s.x - ml - (8.0 if ml > 0.0 else 0.0), 30)
+	var quer: bool = person.touch != null and person.touch.quer()
+	if quer:                                                 # phone across: eye and clock in a row, below them the compass and the tour
+		var m: Rect2 = person.touch.mitte()
+		var y1: float = m.position.y + 38.0
+		_kompass.position = Vector2(m.position.x, y1)
+		_kompass.size = Vector2(minf(kw, m.size.x), 30)
+		_uhr.position = Vector2(m.position.x + 256.0, m.position.y + 6.0)
+		_tour_l.position = Vector2(m.position.x, y1 + 32.0)
+		_tour_l.size = Vector2(_kompass.size.x, 20)
+		_bars.position = Vector2(68.0, 6.0)                    # the bars and the messages: in the free row at the top
+		var mx: float = 296.0 if _bars.visible else 68.0
+		_msg.position = Vector2(mx, 8.0)
+		_msg.size = Vector2(person.camp.knopf.position.x - 8.0 - mx, 30)
 	if _msg.visible and main.now() > _msg_bis:
 		_msg.visible = false
 	if _menu.visible:
@@ -838,6 +851,15 @@ func _process(dt: float) -> void:
 		_menu.custom_minimum_size = Vector2(mw, 0)
 		_menu.size = Vector2(mw, 0)
 		_menu.position = Vector2((s.x - mw) * 0.5, clampf(maxf(oben + 40.0, s.y * 0.3), 4.0, maxf(4.0, unten - _menu.size.y)))
+		if quer:                                             # phone across: between the edge buttons and the stick
+			var m2: Rect2 = person.touch.mitte()
+			mw = minf(440.0, m2.size.x)
+			_menu.custom_minimum_size = Vector2(mw, 0)
+			_menu.size = Vector2(mw, 0)
+			_menu.position = Vector2(m2.position.x, maxf(8.0, s.y - 8.0 - _menu.size.y))
+		for g in _menu_box.get_children():
+			if g is GridContainer:
+				(g as GridContainer).columns = 1 if quer and mw < 372.0 else 2
 	if fernglas:
 		(_fg_maske.material as ShaderMaterial).set_shader_parameter("aspect", s.x / maxf(1.0, s.y))
 		_fg_text.text = str(int(round(zoom))) + "×" + (("  " + T.t("Nachtsicht")) if nacht else "")

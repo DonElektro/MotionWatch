@@ -810,6 +810,15 @@ func _show_found(id: String) -> void:
 	if vs.x < 600.0 and main.explore != null and main.explore.person_on():
 		_found_box.position.x = maxf(4.0, vs.x - _found_box.size.x - 4.0)
 		_found_box.position.y = vs.y * 0.4         # phone, exploring as the figure: below are its buttons and the stick
+	_found_l.custom_minimum_size.x = 0.0
+	_found_l.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	if main.explore != null and main.explore.person_on() and main.explore.person.touch.quer():   # phone across: at the bottom, between them
+		var m: Rect2 = main.explore.person.touch.mitte()
+		if _found_box.size.x > m.size.x:                # (a long name is cut with «…», the book has it whole)
+			_found_l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+			_found_l.custom_minimum_size.x = maxf(80.0, _found_l.size.x - (_found_box.size.x - m.size.x))
+			_found_box.reset_size()
+		_found_box.position = Vector2(m.position.x + maxf(0.0, (m.size.x - _found_box.size.x) * 0.5), m.end.y - _found_box.size.y)
 	_found_t = 5.0
 	_refresh_book()
 
