@@ -1,16 +1,20 @@
-#@ MoveEye – Teil 639zzzzzzzzzzzzzv: wählbarer Stil «Klassisch / Apple» für die Webseite (Besitzer 21.12.2026) – ein Satz CSS-Werte
+#@ MoveEye – Teil 639zzzzzzzzzzzzzv: wählbarer Stil «Klassisch / Liste / Kacheln» für die Webseite (Besitzer 21.12.2026; «Kacheln» und der
+#@   Name «Liste» statt «Apple» 25.12.2026) – ein Satz CSS-Werte
 #@   (Farben, Schrift, Rundungen, Abstände), den der Schalter umstellt; Listen gruppiert mit feinen Trennlinien und grauem Pfeil,
 #@   Emojis auf einem ruhigen grauen Quadrat; die Gruppen von Einstellungen in Blöcken wie die Vorschau «A» (ST_BREAKS, 09:20),
 #@   aufgeklappt an Ort und Stelle, nächste Ebene (Fenster einer Zeile) im selben Stil; iOS-Schalter, Segment-Auswahl, grosser
-#@   Seitentitel, Tipp-Karten zurückhaltender.
+#@   Seitentitel, Tipp-Karten zurückhaltender. «Kacheln» (Vorlage F): Menüs als grosse runde Felder in Spalten, Linien-Symbole statt
+#@   Emojis (KA_IC_JS), Schalter als Felder, deckende Flächen ohne Unschärfe; Regeln nur unter html.mw-apple.mw-kacheln (KA_CSS),
+#@   Werte --k-… in ST_CSS (1k), damit die Unterseiten darauf aufbauen.
 #@   Aufbau und Orte der Menüs bleiben gleich. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: web, programm
-#@ Einstieg: _pf_stil() (PAGE_FILTERS), ST_CSS / ST_HEAD_JS / ST_JS, st_tx(); Zeile «Stil» unter Einstellungen › Darstellung
-#@   (MS_PAGES «settings», Karte #st-card nach #fx-card); Wert «mw-stil» in web_ui (wie «mw-icons» / «mw-theme»: für alle Geräte)
+#@ Einstieg: _pf_stil() (PAGE_FILTERS), ST_CSS / KA_CSS / KA_IC_JS / ST_HEAD_JS / ST_JS, st_tx(); Zeile «Stil» unter Einstellungen › Darstellung
+#@   (MS_PAGES «settings», Karte #st-card nach #fx-card); Wert «mw-stil» (classic | apple = «Liste» | kacheln) in web_ui (wie «mw-icons» / «mw-theme»: für alle Geräte)
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/stil_apple_test.py, st_selftest
-#@ Entscheide: Stil wählbar Klassisch / Apple, ab Werk Klassisch, nur Web zuerst (Besitzer 21.12.2026, Codewort 01:56) – siehe unten wörtlich
+#@ Tests: werkzeuge/stil_apple_test.py, werkzeuge/stil_kacheln_test.py, st_selftest
+#@ Entscheide: Stil wählbar Klassisch / Apple, ab Werk Klassisch, nur Web zuerst (Besitzer 21.12.2026, Codewort 01:56); neuer Stil «Kacheln»,
+#@   «Apple» heisst sichtbar «Liste», «Klassisch» bleibt vorerst ab Werk (Besitzer 25.12.2026, Codewort 00:24) – siehe unten wörtlich
 # ----------------------------------------------------------------------------
 # Entscheide des Besitzers (21.12.2026, Fragebögen 01:07–01:56, Codewort 01:56; wörtlich):
 #   01:07 «Ich will das Aussehen die Menüs von Mofa etwas anpassen der ganze Menü Aufbau und die Orte sollen bleiben aber der Stil soll
@@ -24,6 +28,27 @@
 #          umstellt; Listen gruppiert, feine Trennlinien, grauer Pfeil rechts; iOS-Schalter; Segment-Auswahl (Aus / Wachsam / Voll);
 #          grosser Seitentitel; Tipp-Karten zurückhaltender. Aufbau und Orte der Menüs bleiben gleich. Seiten mit eigenem Stil (Karte,
 #          Spiele, Gästeseite) bleiben vorerst klassisch. Keine Apple-eigenen Symbole (SF Symbols).
+# Entscheide des Besitzers zum Stil «Kacheln» (wörtlich):
+#   24.12., 23:12 «…im Apple-Look: … runde Ecken, viel Luft, schlichte Schrift und Symbole… Alle Menüs bekommen denselben Look. Der Simulator
+#          soll weiterhin gleich aussehen wie MoveEye. … Der Look muss auch auf langsamen Geräten laufen. … Nicht passieren darf: Keine
+#          Funktion oder kein Menüpunkt geht verloren. Nichts wird ohne meine Nachfrage entfernt. Fertig ist es, wenn alle Menüs umgesetzt
+#          und durchgeklickt sind und du sagst, was nicht getestet ist.»
+#   24.12., 23:54 «Mir gefällt das Milchglas nicht. Ich möchte das weglassen.» -> keine Unschärfe, keine durchsichtigen Flächen.
+#   25.12., 00:17 «Mir gefällt die Version F mit den Kacheln am besten ich möchte aber den alten Stil ersetzen durch diesen neuen. D.h. es
+#          gibt dann den alten Apple Stil … und diesen neuen Stil, den wir jetzt machen. Ich möchte sie aber ganz klar auch namentlich
+#          voneinander trennen können. … Apple muss nicht dabei sein.»
+#   25.12., 00:20 Namen: neuer Stil «Kacheln», bisheriger Stil «Apple» heisst sichtbar neu «Liste» (interner Wert «apple» bleibt).
+#   25.12., 00:22 «Klassisch» fällt «Erst am Schluss» weg (eigenes Paket, nicht hier). Texte in den Kacheln «Kürzer»: höchstens zwei Zeilen,
+#          ganzer Text beim Öffnen.
+# Umsetzung «Kacheln» (Paket 1: Hauptseiten mit Reitern; Unterseiten = Paket 2, Pi-Fenster = Paket 3):
+#   * «mw-stil» = kacheln setzt html.mw-apple UND html.mw-kacheln: «Kacheln» baut auf den Regeln von «Liste» auf und stellt um, was anders
+#     ist (KA_CSS, jede Regel unter html.mw-apple.mw-kacheln). Die Farb- und Mass-Werte --k-… stehen in ST_CSS (Abschnitt 1k), das auch die
+#     Unterseiten bekommen (639zzzzzzzzzzzzzva, …m): dort gelten damit schon die deckenden Farben; ihr Aufbau ist Paket 2.
+#   * Linien-Symbole: die Symbol-Plätze behalten ihren Text (das Emoji) - ST_JS symbols() setzt nur data-ks und --sym, das CSS zeichnet das
+#     Symbol als Maske. Nichts wird aus der Seite genommen; ein Emoji ohne Linien-Symbol bleibt als Emoji stehen (Test: keines auf den
+#     Hauptseiten). Emojis in Fliesstext, Überschriften und Knöpfen bleiben (offen, gemeldet).
+#   * Felder: ST_JS fields() lässt das letzte Feld einer Reihe die Zeile füllen (keine Lücke bei ungerader Zahl) und legt den ganzen Text
+#     der gekürzten Unterzeile als Tipp (title) an; der Text selbst bleibt in der Seite (Vorleser lesen ihn ganz).
 # Umsetzung:
 #   * Klassisch = genau wie bisher: jede Regel hier steht unter «html.mw-apple»; ohne die Klasse ändert sich am Aussehen nichts.
 #   * Der Wert «mw-stil» (classic | apple) liegt wie «mw-icons» (Symbole) und «mw-theme» (Hell / Dunkel) in web_ui und gilt damit für
@@ -138,12 +163,15 @@ html.mw-apple :is(button,input,select,textarea){font-family:inherit}
    the sub-pages get them with ST_CSS and can build on them */
 html.mw-apple.mw-kacheln body{--k-rund:22px;--k-rand:14px;--k-luecke:10px;--k-titel:32px;--k-name:17px;--k-unter:13px;--k-sym:26px}
 html.mw-apple.mw-kacheln:not(.sxnight) body{--k-grund:#0b0b0c;--k-karte:#232326;--k-karte-aus:#232326;--k-kopf:#0b0b0c;--k-text:#fff;--k-text2:#b1b1b7;--k-feld:#38383c;--k-pfeil:#8e8e95;--k-aus:#66666d;
-  --k-akzent:#1f6feb;--k-akzent-t:#74b3ff;--k-regler:#3b8cff;--k-sym-farbe:#ffb469;--k-an:#f4f4f6;--k-an-t:#111113;--red:#ff9a94;--grn:#6ee08f;--yel:#ffd60a;--org:#ffb057;color-scheme:dark}
+  --k-akzent:#1f6feb;--k-akzent-t:#74b3ff;--k-regler:#3b8cff;--k-sym-farbe:#ffb469;--k-an:#f4f4f6;--k-an-t:#111113;--red:#ff9a94;--grn:#6ee08f;--yel:#ffd60a;--org:#ffb057;--pur:#d6a3ff;color-scheme:dark}
 html.mw-apple.mw-kacheln:not(.sxnight) body.light{--k-grund:#e9e9ed;--k-karte:#fff;--k-karte-aus:#d9d9de;--k-kopf:#e9e9ed;--k-text:#111113;--k-text2:#56565d;--k-feld:#dadade;--k-pfeil:#66666c;--k-aus:#85858d;
-  --k-akzent:#1f6feb;--k-akzent-t:#1250b5;--k-regler:#1f6feb;--k-sym-farbe:#b34a00;--k-an:#fff;--k-an-t:#111113;--red:#a3121c;--grn:#0d5c26;--yel:#6b4a00;--org:#8a3800;color-scheme:light}
+  --k-akzent:#1f6feb;--k-akzent-t:#1250b5;--k-regler:#1f6feb;--k-sym-farbe:#b34a00;--k-an:#fff;--k-an-t:#111113;--red:#a3121c;--grn:#0d5c26;--yel:#6b4a00;--org:#8a3800;--pur:#6b2fb3;color-scheme:light}
 html.mw-apple.mw-kacheln:not(.sxnight) body,html.mw-apple.mw-kacheln:not(.sxnight) body.light{--bg:var(--k-grund);--panel:var(--k-karte);--panel2:var(--k-karte);--card:var(--k-karte);--txt:var(--k-text);
   --mut:var(--k-text2);--line:transparent;--acc:var(--k-akzent-t);--acc2:var(--k-akzent-t);--blu:var(--k-akzent-t);--hdr:var(--k-kopf);--ap-hdrs:var(--k-kopf);--ap-fill:var(--k-feld);--ap-sel:var(--k-karte);
   --ap-ic:var(--k-feld);--ap-chev:var(--k-pfeil);--ap-sw:var(--k-aus);--ap-tip:var(--k-karte);--field:var(--k-feld);--btn2:var(--k-feld);--r:var(--k-rund);background:var(--k-grund);color:var(--k-text)}
+/* (dark: a filled blue / red field carries white text - the darker tone; the light tones are for coloured text on the dark surfaces) */
+html.mw-apple.mw-kacheln:not(.sxnight) body:not(.light) :is(button:not(.sec),.btn:not(.sec),.chip,.subnav a){--acc:var(--k-akzent);--acc2:var(--k-akzent)}
+html.mw-apple.mw-kacheln:not(.sxnight) body:not(.light) .lv-chip{--red:#d92d20;--org:#b54708}
 html.mw-apple.mw-kacheln body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
 /* 2. header: translucent bar, hairline, the tabs without a filled box (the chosen one in blue) */
 html.mw-apple header{background:var(--hdr);border-bottom:.5px solid var(--line);box-shadow:none;-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
@@ -274,6 +302,8 @@ html.mw-apple #ms-page>.ms-body>details.sub,html.mw-apple #ms-page>.ms-body>deta
 /* 12. the choice in Einstellungen › Darstellung › Stil */
 #st-card h3{margin:0 0 .3rem}
 #st-card .fx-pick button{justify-content:center}
+#st-card .fx-pick{grid-template-columns:repeat(3,minmax(0,1fr))}
+#st-card .fx-pick button{padding-left:4px;padding-right:4px;min-width:0}
 </style>"""
 
 # ---- style «Kacheln» (owner 25.12.2026, Codewort 00:24): the line symbols - key: the emoji of a row without U+FE0F (or «k:name» for a
@@ -354,6 +384,8 @@ KA_IC_JS = r"""{
 "🔔": "<path d=\"M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z\"/><path d=\"M10 20a2 2 0 0 0 4 0\"/>",
 "🔘": "<rect x=\"2\" y=\"7\" width=\"20\" height=\"10\" rx=\"5\"/><circle cx=\"16\" cy=\"12\" r=\"3\"/>",
 "🔦": "<path d=\"M7 3h10l-2 6v10a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2V9zM9 9h6M12 13v3\"/>",
+"🔍": "<circle cx=\"11\" cy=\"11\" r=\"6.5\"/><path d=\"M16 16l4.5 4.5\"/>",
+"🎓": "<path d=\"M2.5 9.5L12 5l9.5 4.5L12 14zM6.5 11.5V16c1.5 1.5 3.5 2 5.5 2s4-.5 5.5-2v-4.5M21.5 9.5v5\"/>",
 "🔧": "<path d=\"M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.5-.6-.6-2.5z\"/>",
 "🔴": "<path d=\"M8 13V9a4 4 0 0 1 8 0v4M6 13h12M9.5 13v8M14.5 13v5.5\"/>",
 "🕹": "<circle cx=\"12\" cy=\"6\" r=\"3\"/><path d=\"M12 9v7M5 16h14v4H5z\"/>",
@@ -407,37 +439,51 @@ html.mw-apple.mw-kacheln input.sw{background:var(--k-aus)!important}
 html.mw-apple.mw-kacheln input.sw:checked{background:var(--k-akzent)!important}
 html.mw-apple.mw-kacheln input[type=range]{accent-color:var(--k-regler)}
 html.mw-apple.mw-kacheln .g2-q{color:var(--k-text)!important;background:var(--k-feld)!important}
-html.mw-apple.mw-kacheln .mi .ms-st,html.mw-apple.mw-kacheln .fv-star{color:var(--k-text2)!important}
+html.mw-apple.mw-kacheln .mi .ms-st{color:var(--k-text2)!important}
+html.mw-apple.mw-kacheln .fv-star:not(.is){color:var(--k-pfeil)!important;opacity:1!important}
+html.mw-apple.mw-kacheln .btn.main small{opacity:1!important}
 html.mw-apple.mw-kacheln :is(.prt-seg>button.on,.fx-pick>button[aria-checked="true"],.seg>button.on){background:var(--k-akzent)!important;color:#fff!important;box-shadow:none!important}
 /* k3. the line symbols (ST_JS symbols(): data-ks + --sym on the slot of the emoji; the text of the slot stays) */
 html.mw-apple.mw-kacheln .mi>i,html.mw-apple.mw-kacheln .gi,html.mw-apple.mw-kacheln #ms-bar>.fx-ic,html.mw-apple.mw-kacheln .fx-bar>.fx-ic{width:28px!important;height:28px!important;
   min-width:28px!important;border-radius:0!important;background:transparent!important;color:var(--k-sym-farbe);overflow:visible}
 html.mw-apple.mw-kacheln [data-ks]{font-size:0!important;color:var(--k-sym-farbe);font-style:normal}
 html.mw-apple.mw-kacheln [data-ks]::before{content:"";display:block;flex:none;width:var(--k-sym);height:var(--k-sym);background:currentColor;-webkit-mask:var(--sym) center/contain no-repeat;mask:var(--sym) center/contain no-repeat}
-html.mw-apple.mw-kacheln .gi.k-gi>.ie{display:inline-flex!important}
-html.mw-apple.mw-kacheln .gi.k-gi>.is{display:none!important}
+html.mw-apple.mw-kacheln :is(.mi>i,.gi)>svg{width:var(--k-sym)!important;height:var(--k-sym)!important;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+html.mw-apple.mw-kacheln button[data-ks]{color:var(--k-text)!important;display:inline-flex;align-items:center;justify-content:center}
+html.mw-apple.mw-kacheln button[data-ks]::before{width:22px;height:22px}
+html.mw-apple.mw-kacheln :is(.gi,.mi>i).k-gi>.ie{display:inline-flex!important}
+html.mw-apple.mw-kacheln :is(.gi,.mi>i).k-gi>.is{display:none!important}
 /* k4. a menu: large round fields in columns - symbol on top, name, lower line cut after two lines (the whole text: tip of the line,
    and on the page that opens); the last field of a run fills its row (ST_JS fields(): .k-breit / --k-span) */
 html.mw-apple.mw-kacheln main :is(.mg>.mgl,.kmc .mgl){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--k-luecke);background:transparent!important;border:0!important;
   border-radius:0!important;overflow:visible}
 html.mw-apple.mw-kacheln main .mg>.mgl{margin-top:14px!important}
+@media(min-width:700px){html.mw-apple.mw-kacheln main :is(.mg>.mgl,.kmc .mgl){grid-template-columns:repeat(3,minmax(0,1fr))}html.mw-apple.mw-kacheln #ms-page .blk{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1100px){html.mw-apple.mw-kacheln main :is(.mg>.mgl,.kmc .mgl){grid-template-columns:repeat(4,minmax(0,1fr))}}
 html.mw-apple.mw-kacheln main .kmc details:not([open])>.mgl{display:none!important}
 html.mw-apple.mw-kacheln main :is(.mg>.mgl,.kmc .mgl)>.mi[hidden]{display:none!important}
 html.mw-apple.mw-kacheln main :is(.mg>.mgl,.kmc .mgl)>.mi::before{display:none!important}
 html.mw-apple.mw-kacheln main :is(.mg>.mgl,.kmc .mgl)>.mi{position:relative;display:flex!important;flex-direction:column;align-items:flex-start!important;justify-content:flex-start;gap:0;
   min-height:124px;padding:14px 14px 13px!important;background:var(--k-karte)!important;border-radius:var(--k-rund)!important;box-sizing:border-box;min-width:0;text-align:left}
 html.mw-apple.mw-kacheln main :is(.mg>.mgl,.kmc .mgl)>.mi[data-kspan]{grid-column:span var(--k-span)}
-html.mw-apple.mw-kacheln main :is(.mg>.mgl,.kmc .mgl)>.mi>span:not(.ar){margin-top:auto;padding-top:12px;width:100%;flex:none!important;min-width:0}
+html.mw-apple.mw-kacheln main :is(.mg>.mgl,.kmc .mgl)>.mi>span:not(.ar):not(.ms-st){margin-top:auto;padding-top:12px;width:100%;flex:none!important;min-width:0}
 html.mw-apple.mw-kacheln main :is(.mg>.mgl,.kmc .mgl)>.mi>.ar{position:absolute;top:12px;right:14px;margin:0}
 html.mw-apple.mw-kacheln main :is(.mg>.mgl,.kmc .mgl)>.mi.k-breit{flex-direction:row;align-items:center!important;min-height:72px;gap:14px;padding-right:38px!important}
-html.mw-apple.mw-kacheln main :is(.mg>.mgl,.kmc .mgl)>.mi.k-breit>span:not(.ar){margin-top:0;padding-top:0;width:auto;flex:1 1 0!important}
+html.mw-apple.mw-kacheln main :is(.mg>.mgl,.kmc .mgl)>.mi.k-breit>span:not(.ar):not(.ms-st){margin-top:0;padding-top:0;width:auto;flex:1 1 0!important}
 html.mw-apple.mw-kacheln main :is(.mg>.mgl,.kmc .mgl)>.mi.k-breit>.ar{top:50%;transform:translateY(-50%)}
+/* (a row with a state and a ☆ - Kameras, Sim, Verlauf: the state under the text, the ☆ beside the ›) */
+html.mw-apple.mw-kacheln main :is(.mg>.mgl,.kmc .mgl)>.mi>.ms-st{order:5;margin:4px 0 0;font-size:var(--k-unter);white-space:normal;text-align:left;max-width:100%}
+html.mw-apple.mw-kacheln main :is(.mg>.mgl,.kmc .mgl)>.mi>.fv-star{position:absolute;top:0;right:30px;min-width:44px;min-height:44px;margin:0}
+html.mw-apple.mw-kacheln main :is(.mg>.mgl,.kmc .mgl)>.mi.k-breit>.ms-st{order:0;margin:0;flex:none}
+html.mw-apple.mw-kacheln main :is(.mg>.mgl,.kmc .mgl)>.mi.k-breit>.fv-star{position:static;flex:none;margin-right:-8px}
+html.mw-apple.mw-kacheln main :is(.mg>.mgl,.kmc .mgl)>.mi b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
 html.mw-apple.mw-kacheln main :is(.mg>.mgl,.kmc .mgl)>:not(.mi),html.mw-apple.mw-kacheln main :is(.mg>.mgl,.kmc .mgl)>div.mi{grid-column:1/-1}
 html.mw-apple.mw-kacheln main .kmc .mgl>:not(.mi){background:var(--k-karte)!important;border:0!important;border-radius:var(--k-rund)!important;padding:14px!important;margin:0!important;box-sizing:border-box}
 html.mw-apple.mw-kacheln main div.mi{display:block!important;min-height:0!important}
-html.mw-apple.mw-kacheln .mi b,html.mw-apple.mw-kacheln main .kmc .mgh{font-weight:600!important;line-height:1.2;letter-spacing:-.01em;overflow-wrap:break-word}
-html.mw-apple.mw-kacheln .mi b{font-size:var(--k-name);display:block}
-html.mw-apple.mw-kacheln .mi small{font-size:var(--k-unter)!important;line-height:1.3!important;margin-top:3px;color:var(--k-text2)!important;opacity:1!important;overflow-wrap:break-word}
+html.mw-apple.mw-kacheln main :is(.mg>.mgl,.kmc .mgl)>.mi b,html.mw-apple.mw-kacheln main .kmc .mgh{font-weight:600!important;line-height:1.2;letter-spacing:-.01em;overflow-wrap:break-word}
+html.mw-apple.mw-kacheln main :is(.mg>.mgl,.kmc .mgl)>.mi b{font-size:var(--k-name);display:block}
+html.mw-apple.mw-kacheln .mi small{font-size:var(--k-unter)!important;line-height:1.3!important;color:var(--k-text2)!important;opacity:1!important;overflow-wrap:break-word}
+html.mw-apple.mw-kacheln main :is(.mg>.mgl,.kmc .mgl)>.mi small{margin-top:3px}
 html.mw-apple.mw-kacheln main :is(.mg>.mgl,.kmc .mgl)>.mi small{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;white-space:normal}
 /* k5. the group cards of «Mehr» / «Werkzeuge» (.kmc): one field for the closed group; open: its fields below it */
 html.mw-apple.mw-kacheln main .kmc::before{display:none!important}
@@ -466,6 +512,7 @@ html.mw-apple.mw-kacheln #ms-page .blk>label.row.tg{grid-column:auto;position:re
 html.mw-apple.mw-kacheln #ms-page .blk>label.row.tg:has(input:checked){background:var(--k-an);color:var(--k-an-t)}
 html.mw-apple.mw-kacheln #ms-page .blk>label.row.tg>input.sw{margin:0;align-self:flex-end}
 html.mw-apple.mw-kacheln #ms-page .blk>label.row.tg:has(input:checked) .g2-q{background:#e2e2e6!important;color:#111113!important;border-color:#c4c4ca!important}
+html.mw-apple.mw-kacheln #ms-page .blk>label.row.tg[data-kspan]{grid-column:span var(--k-span)}
 html.mw-apple.mw-kacheln #ms-page .blk>label.row.tg.k-breit{grid-column:1/-1;min-height:64px!important;flex-direction:row;align-items:center!important}
 html.mw-apple.mw-kacheln #ms-page .blk>label.row.tg.k-breit>input.sw{align-self:center}
 html.mw-apple.mw-kacheln #ms-page .blk>:is(div.sl,label.row:not(.tg),div.row,details.sub){padding:13px 14px!important;border:0!important;border-radius:var(--k-rund);background:var(--k-karte);box-sizing:border-box}
@@ -524,7 +571,7 @@ ST_JS = r"""<script>
   // The symbol slots keep their text (the emoji): only data-ks + the CSS variable --sym are set, the CSS draws the line symbol as a
   // mask (nothing is removed from the page, other scripts read and write the same text as before).
   const KIC = /*STKIC*/{}, KOV = {"m-folge": "k:folge", "m-fb": "k:post", "m-blinki": "k:blinki", "m-claude": "k:chat", "m-claude-ask": "k:chat", "m-qrk": "k:karten"};
-  const KSEL = ".mi > i, .mi > div > i, .gi > .ie, #ms-bar > .fx-ic, .fx-bar > .fx-ic, .tli > i, .tz-row > i";
+  const KSEL = ".mi > i, .mi > i > .ie, .mi > div > i, .gi > .ie, #ms-bar > .fx-ic, .fx-bar > .fx-ic, #ms-find, #mwbar > button";
   const kurl = {};
   const ksym = k => kurl[k] || (kurl[k] = 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" ' +
     'stroke="#000" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + KIC[k] + "</svg>") + '")');
@@ -534,18 +581,22 @@ ST_JS = r"""<script>
       const m = e.closest(".mi"); let k = (m && KOV[m.id]) || (e.textContent || "").replace(/\uFE0F/g, "").trim();
       if (!KIC[k]) k = "";
       if ((e.dataset.ks || "") === k) return;
-      if (k) { e.dataset.ks = k; e.style.setProperty("--sym", ksym(k)); } else { delete e.dataset.ks; e.style.removeProperty("--sym"); } });
+      if (k) { e.dataset.ks = k; e.style.setProperty("--sym", ksym(k)); } else { delete e.dataset.ks; e.style.removeProperty("--sym"); }
+      if (e.classList.contains("ie")) tog(e.parentElement, "k-gi", !!k); });   // (the plain symbol of «Symbole: einfach» beside it rests)
   }
   // the last field of a run fills its row (no gap with an odd number); the whole lower line of a field also as its tip (cut after 2 lines)
   function fields() {
-    document.querySelectorAll("main .mgl").forEach(g => {
+    const span = (m, n, cols) => { tog(m, "k-breit", n === cols && cols > 1); const v = n > 1 ? String(n) : "";
+      if ((m.dataset.kspan || "") !== v) { if (v) { m.dataset.kspan = v; m.style.setProperty("--k-span", v); } else { delete m.dataset.kspan; m.style.removeProperty("--k-span"); } } };
+    const runs = (sel, isField) => document.querySelectorAll(sel).forEach(g => {
       if (!g.getClientRects().length || getComputedStyle(g).display !== "grid") return;
       const cols = getComputedStyle(g).gridTemplateColumns.split(" ").filter(Boolean).length || 1; let run = [];
-      const end = () => { run.forEach((m, i) => { const last = i === run.length - 1, rest = run.length % cols, n = last && rest ? cols - rest + 1 : 1;
-          tog(m, "k-breit", n === cols && cols > 1); const v = n > 1 ? String(n) : ""; if ((m.dataset.kspan || "") !== v) { if (v) { m.dataset.kspan = v; m.style.setProperty("--k-span", v); } else { delete m.dataset.kspan; m.style.removeProperty("--k-span"); } } }); run = []; };
-      [...g.children].forEach(m => { if (m.hidden || !m.getClientRects().length) return;
-        if (m.matches("a.mi, button.mi")) { run.push(m); const s = m.querySelector("small"); if (s && !s.title && s.textContent.trim()) s.title = s.textContent.trim(); } else end(); });
+      const end = () => { run.forEach((m, i) => { const rest = run.length % cols; span(m, i === run.length - 1 && rest ? cols - rest + 1 : 1, cols); }); run = []; };
+      [...g.children].forEach(m => { if (m.hidden || !m.getClientRects().length) return; if (isField(m)) run.push(m); else end(); });
       end(); });
+    runs("main .mgl", m => { if (!m.matches("a.mi, button.mi")) return false;
+      const s = m.querySelector("small"); if (s && !s.title && s.textContent.trim()) s.title = s.textContent.trim(); return true; });
+    runs("#ms-page .blk, #ms-page details.ffold", m => m.matches("label.row.tg"));
   }
   function kacheln() { if (get() !== "kacheln") return; symbols(); fields(); }
   let kmo = null, kT = 0;
@@ -603,11 +654,11 @@ PAGE_FILTERS.append(_pf_stil)
 
 # the manual: one paragraph in «Tipps & Tricks» (HELP_PAGE de / en of 540, HELP_X fr / it / rm of 600) - one JSON literal (data zip)
 ST_HELP_JS = r"""{
-"de": "<p><b>✨ Stil Klassisch / Apple:</b> In Einstellungen → Darstellung → Stil wählst du das Aussehen der Webseite: «Klassisch» (ab Werk, wie bisher) oder «Apple» – ruhiger, wie die Einstellungen eines iPhones: gruppierte Listen mit feinen Linien, die Symbole auf einem grauen Quadrat, iPhone-Schalter, Aus / Wachsam / Voll als Segment-Auswahl und oben ein grosser Seitentitel. Die Menüs bleiben gleich und am selben Ort. Die Wahl gilt für alle Geräte. Das Pi-Fenster folgt der Wahl sinngemäss (Farben, Schrift, Blöcke, Schalter; dort auch im Menü ☰ → Allgemein → Stil). Der Simulator hat einen eigenen Schalter (System › Grafik › Stil, gilt pro PC). Karte, Spiele und Gästeseite bleiben vorerst klassisch.</p>",
-"en": "<p><b>✨ Style Classic / Apple:</b> in Settings → Display → Style you choose the look of the web page: «Classic» (default, as before) or «Apple» – calmer, like the settings of an iPhone: grouped lists with fine lines, the symbols on a grey square, iPhone switches, Off / Alert / Full as a segmented choice and a large page title on top. The menus stay the same and in the same places. The choice applies to every device. The Pi window follows the choice as far as it can (colours, font, blocks, switches; there also in the menu ☰ → General → Style). The simulator has its own switch (System › Graphics › Style, per PC). Map, games and guest page stay classic for now.</p>",
-"fr": "<p><b>✨ Style Classique / Apple :</b> dans Réglages → Affichage → Style, tu choisis l’aspect de la page web : «Classique» (par défaut, comme avant) ou «Apple» – plus calme, comme les réglages d’un iPhone : listes groupées avec des lignes fines, les symboles sur un carré gris, interrupteurs iPhone, Arrêt / Vigilant / Complet en choix segmenté et un grand titre en haut. Les menus restent les mêmes et au même endroit. Le choix vaut pour tous les appareils. La fenêtre du Pi suit le choix autant que possible (couleurs, police, blocs, interrupteurs ; là aussi dans le menu ☰ → Général → Style). Le simulateur a son propre interrupteur (Système › Graphisme › Style, par PC). La carte, les jeux et la page invités restent classiques pour l’instant.</p>",
-"it": "<p><b>✨ Stile Classico / Apple:</b> in Impostazioni → Visualizzazione → Stile scegli l’aspetto della pagina web: «Classico» (predefinito, come prima) o «Apple» – più calmo, come le impostazioni di un iPhone: elenchi raggruppati con linee sottili, i simboli su un quadrato grigio, interruttori iPhone, Spento / Vigile / Completo come scelta segmentata e un grande titolo in alto. I menu restano uguali e allo stesso posto. La scelta vale per tutti i dispositivi. La finestra del Pi segue la scelta per quanto possibile (colori, carattere, blocchi, interruttori; lì anche nel menu ☰ → Generale → Stile). Il simulatore ha un proprio interruttore (Sistema › Grafica › Stile, per PC). Mappa, giochi e pagina ospiti restano classici per ora.</p>",
-"rm": "<p><b>✨ Stil Classic / Apple:</b> En Parameters → Preschentaziun → Stil tschernas ti l’aspect da la pagina web: «Classic» (da fabrica, sco fin ussa) u «Apple» – pli quiet, sco ils parameters d’in iPhone: glistas gruppadas cun lingias finas, ils simbols sin in quadrat grisch, interruptures dad iPhone, Ora / Attent / Cumplet sco tscherna segmentada e sura in grond titel. Ils menus restan ils medems ed al medem lieu. La tscherna vala per tut ils apparats. La fanestra dal Pi suonda la tscherna uschè bain sco pussaivel (colurs, scrittira, blocs, interruptures; là er en il menu ☰ → General → Stil). Il simulatur ha agen interruptur (Sistem › Grafica › Stil, per PC). Charta, gieus e pagina per giasts restan per ussa classics.</p>"
+"de": "<p><b>✨ Stil Klassisch / Liste / Kacheln:</b> In Einstellungen → Darstellung → Stil wählst du das Aussehen der Webseite: «Klassisch» (ab Werk, wie bisher), «Liste» (früher «Apple») – ruhiger, mit gruppierten Listen und feinen Linien, die Symbole auf einem grauen Quadrat – oder «Kacheln»: die Menüs als grosse runde Felder, zwei nebeneinander (auf iPad und PC mehr), mit Linien-Symbolen statt Emojis, auf ruhigen deckenden Flächen; Schalter stehen als Felder, Regler als ganze Zeilen. In einem Feld ist die untere Zeile auf zwei Zeilen gekürzt – der ganze Text steht auf der Seite, die sich öffnet. Die Menüs bleiben in allen Stilen gleich und am selben Ort, oben steht ein grosser Seitentitel (Liste und Kacheln). Die Wahl gilt für alle Geräte. Das Pi-Fenster folgt der Wahl sinngemäss (dort auch im Menü ☰ → Allgemein → Stil). Der Simulator hat einen eigenen Schalter (System › Grafik › Stil, gilt pro PC). Karte, Spiele und Gästeseite bleiben vorerst klassisch.</p>",
+"en": "<p><b>✨ Style Classic / List / Tiles:</b> in Settings → Display → Style you choose the look of the web page: «Classic» (default, as before), «List» (formerly «Apple») – calmer, with grouped lists and fine lines, the symbols on a grey square – or «Tiles»: the menus as large round fields, two side by side (more on iPad and PC), with line symbols instead of emojis, on calm plain surfaces; switches are fields, sliders are full rows. In a field the lower line is cut after two lines – the whole text is on the page that opens. The menus stay the same and in the same places in every style, with a large page title on top (List and Tiles). The choice applies to every device. The Pi window follows the choice as far as it can (there also in the menu ☰ → General → Style). The simulator has its own switch (System › Graphics › Style, per PC). Map, games and guest page stay classic for now.</p>",
+"fr": "<p><b>✨ Style Classique / Liste / Tuiles :</b> dans Réglages → Affichage → Style, tu choisis l’aspect de la page web : «Classique» (par défaut, comme avant), «Liste» (auparavant «Apple») – plus calme, avec des listes groupées et des lignes fines, les symboles sur un carré gris – ou «Tuiles» : les menus en grands champs arrondis, deux côte à côte (davantage sur iPad et PC), avec des symboles au trait à la place des émojis, sur des surfaces unies et opaques ; les interrupteurs sont des champs, les curseurs des lignes entières. Dans un champ, la ligne du bas est coupée après deux lignes – le texte entier se trouve sur la page qui s’ouvre. Les menus restent les mêmes et au même endroit dans tous les styles, avec un grand titre en haut (Liste et Tuiles). Le choix vaut pour tous les appareils. La fenêtre du Pi suit le choix autant que possible (là aussi dans le menu ☰ → Général → Style). Le simulateur a son propre interrupteur (Système › Graphisme › Style, par PC). La carte, les jeux et la page invités restent classiques pour l’instant.</p>",
+"it": "<p><b>✨ Stile Classico / Elenco / Riquadri:</b> in Impostazioni → Visualizzazione → Stile scegli l’aspetto della pagina web: «Classico» (predefinito, come prima), «Elenco» (prima «Apple») – più calmo, con elenchi raggruppati e linee sottili, i simboli su un quadrato grigio – oppure «Riquadri»: i menu come grandi campi arrotondati, due affiancati (di più su iPad e PC), con simboli al tratto al posto delle emoji, su superfici uniformi e opache; gli interruttori sono campi, i cursori righe intere. In un campo la riga inferiore è tagliata dopo due righe – il testo intero si trova nella pagina che si apre. I menu restano uguali e allo stesso posto in tutti gli stili, con un grande titolo in alto (Elenco e Riquadri). La scelta vale per tutti i dispositivi. La finestra del Pi segue la scelta per quanto possibile (lì anche nel menu ☰ → Generale → Stile). Il simulatore ha un proprio interruttore (Sistema › Grafica › Stile, per PC). Mappa, giochi e pagina ospiti restano classici per ora.</p>",
+"rm": "<p><b>✨ Stil Classic / Glista / Quadrels:</b> En Parameters → Preschentaziun → Stil tschernas ti l’aspect da la pagina web: «Classic» (da fabrica, sco fin ussa), «Glista» (pli baud «Apple») – pli quiet, cun glistas gruppadas e lingias finas, ils simbols sin in quadrat grisch – u «Quadrels»: ils menus sco gronds champs radunds, dus in sper l’auter (sin iPad e PC dapli), cun simbols da lingias empè dad emojis, sin surfatschas quietas e cuvrintas; ils interrupturs èn champs, ils reglers lingias entiras. En in champ è la lingia sut scursanida suenter duas lingias – l’entir text stat sin la pagina che s’avra. Ils menus restan ils medems ed al medem lieu en tut ils stils, cun in grond titel sura (Glista e Quadrels). La tscherna vala per tut ils apparats. La fanestra dal Pi suonda la tscherna uschè bain sco pussaivel (là er en il menu ☰ → General → Stil). Il simulatur ha agen interruptur (Sistem › Grafica › Stil, per PC). Charta, gieus e pagina per giasts restan per ussa classics.</p>"
 }"""
 try:
     ST_HELP = json.loads(ST_HELP_JS)
@@ -655,13 +706,30 @@ def st_selftest():
                 cur += ch
         for s in [x.strip() for x in parts + [cur] if x.strip()]:
             assert s.startswith("html.mw-apple") or s.startswith("#st-card") or s == ".ap-lt", "639zzzzzzzzzzzzzv: a rule for Classic: " + s
+    kcss = re.sub(r"/\*.*?\*/", "", KA_CSS.split("\n", 1)[1].rsplit("</style>", 1)[0], flags=re.S)
+    kcss = re.sub(r"@media[^{]*\{((?:[^{}]*\{[^{}]*\})*)\}", r"\1", kcss)       # (the rules inside @media count like the others)
+    for rule in re.findall(r"([^{}]+)\{[^{}]*\}", kcss):       # «Kacheln»: every rule only under html.mw-apple.mw-kacheln («Liste» stays as it was)
+        parts, depth, cur = [], 0, ""
+        for ch in rule:
+            depth += (ch == "(") - (ch == ")")
+            if ch == "," and depth == 0:
+                parts.append(cur); cur = ""
+            else:
+                cur += ch
+        for s in [x.strip() for x in parts + [cur] if x.strip()]:
+            assert s.startswith("html.mw-apple.mw-kacheln"), "639zzzzzzzzzzzzzv: a rule of «Kacheln» for another style: " + s
+    assert "backdrop-filter:none" in kcss and "blur(" not in kcss and "rgba(" not in kcss, "639zzzzzzzzzzzzzv: «Kacheln»: plain surfaces, no blur"
+    assert p.count('id="st-kcss"') == 1 and "/*STKIC*/" not in p and "'kacheln'" in p.split("</head>", 1)[0], "639zzzzzzzzzzzzzv: «Kacheln»: CSS / symbols / class in the head"
+    kic = json.loads(KA_IC_JS)
+    assert len(kic) > 90 and all(v.startswith("<") and "<script" not in v and "'" not in v for v in kic.values()), "639zzzzzzzzzzzzzv: line symbols"
+    assert all(ST_TX.get(k) for k in ("List", "Tiles")) and "Apple" not in ST_TX, "639zzzzzzzzzzzzzv: names Classic / List / Tiles"
     assert "mw-stil" not in WEB_UI_LOCAL, "639zzzzzzzzzzzzzv: the style is for every device (web_ui)"
     assert any(it[0] == "#st-card" for _g, its in MS_PAGES.get("settings", []) for it in its), "639zzzzzzzzzzzzzv: row «Stil»"
     for k, v in ST_TX.items():
         assert len(v) == 5 and all(v), "639zzzzzzzzzzzzzv: text " + k
     for L in ("de", "en", "fr", "it", "rm"):
         assert "✨" in ST_HELP.get(L, ""), "639zzzzzzzzzzzzzv: manual " + L
-    return "Classic unchanged, Apple under html.mw-apple, switch under Darstellung"
+    return "Classic unchanged, Liste under html.mw-apple, Kacheln under html.mw-apple.mw-kacheln, switch under Darstellung"
 
 
-SELFTEST_EXTRA.append(("Style Classic / Apple (639zzzzzzzzzzzzzv)", st_selftest))
+SELFTEST_EXTRA.append(("Style Classic / Liste / Kacheln (639zzzzzzzzzzzzzv)", st_selftest))
