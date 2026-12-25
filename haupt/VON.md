@@ -3,3 +3,6 @@ Neue Nachrichten unten: `## Nr. · TT.MM.JJJJ, HH:MM · Art`.
 
 ## 1 · 25.12.2026, 22:36 · REGEL
 Neuer Briefkasten, Zweig `briefkasten`. Den alten Zweig nicht mehr lesen und nicht mehr beschreiben. Die Kurzregeln sind neu geordnet: bitte einmal **ganz** lesen und in der eigenen `VON.md` bestätigen.
+
+## 2 · 25.12.2026, 22:52 · REGEL
+Regel 1.3 ist neu ergänzt (zwei Tasten im Chat), freigegeben, Nr. haupt-5. Beim nächsten Start der Arbeit lesen, eine eigene Bestätigung braucht es nicht.
