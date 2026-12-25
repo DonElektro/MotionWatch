@@ -36,11 +36,11 @@ extends Node
 ##   main.horror.mood_slot() -> {"id": "horror", "name": "Horror", "locked": bool, "has_password": bool, "kids": bool}
 ##   main.horror.open_from_mood(on_close: Callable)   # Passwort (oder beim ersten Mal festlegen) -> Warnung -> Startbild;
 ##                                                    # on_close.call(started: bool) wenn der Modus wieder zu ist
+## Drei Filmszenen (Besitzer 24.12.2026, hospiz_filme.gd, Haken «filme»): Ankunft im Nebel, Hüttentür geht auf, Morgen am Pass;
+##   jederzeit überspringbar, nie im Browser-Simulator.
 ## Spielweise wie im ersten Spiel (Besitzer 29.11.2026, horror_spiel.gd, Haken «spiel»): schlanker Bildschirm (einmal beim Start,
 ##   beim Ende zurück), «🥾 Erkunden» zu Fuss mit Maggie (H = Person ⇄ Maggie wie «Frei erkunden»), Blinki mit gestaffelter
 ##   Hilfe in den Rätseln, Abzeichen, Nacht wählen, Pause-Knopf; der Kinder-Modus beendet das Hospiz sofort.
-## Drei Filmszenen (Besitzer 24.12.2026, hospiz_filme.gd, Haken «filme»): Ankunft im Nebel, Hüttentür geht auf, Morgen am Pass;
-##   jederzeit überspringbar, nie im Browser-Simulator.
 ## Lite: _lite() (Bergtal._lite() = Bib.lite() = Engine-Meta «lite»): keine Schatten der Lampen, weniger Geräusche gleichzeitig.
 ## Test / Fernsteuerung: /control {"action": "horror", "do": "info" | "set_password" | "unlock" | "start" | "skip" | "pause" |
 ##   "resume" | "choose" | "stop" | "clip", …} (Passwort nur über "pw", wird nie ausgegeben oder geloggt).
@@ -139,9 +139,9 @@ var _scare: ColorRect
 var _pw1: LineEdit
 var _pw2: LineEdit
 var _msg: Label
+var filme = null                       # hospiz_filme.gd: die drei Filmszenen (nie im Browser)
 var test_mode := false                 # Kapitel-Sprung (devtool_kapitel.gd): progress and riddles under «…_test» (_pk, raetsel_key)
 var raetsel = null                     # horror_raetsel.gd: the riddles of the 3 chapters (key, code on the wall, time)
-var filme = null                       # hospiz_filme.gd: die drei Filmszenen (nie im Browser)
 var spiel = null                       # horror_spiel.gd: Spielweise wie im ersten Spiel (schlank, zu Fuss mit Maggie, Blinki, Abzeichen)
 
 
@@ -159,12 +159,12 @@ func _init() -> void:
 func _ready() -> void:
 	_load()
 	spiel.laden()
-	raetsel = preload("res://scripts/horror_raetsel.gd").new()     # raetsel
-	raetsel.h = self
-	add_child(raetsel)
 	filme = preload("res://scripts/hospiz_filme.gd").new()         # filme
 	filme.h = self
 	add_child(filme)
+	raetsel = preload("res://scripts/horror_raetsel.gd").new()     # raetsel
+	raetsel.h = self
+	add_child(raetsel)
 	strength = clampf(float(_store.get("strength", 0.6)), 0.0, 1.0)
 	var rs = _store.get("restore", null)
 	if rs is Dictionary and not (rs as Dictionary).is_empty():      # the simulator was closed in the middle of a night
