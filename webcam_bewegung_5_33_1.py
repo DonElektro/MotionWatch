@@ -23,6 +23,7 @@ Features
   * Native desktop app (Tkinter) + web page (Flask, port 5000) with live stream, pan/tilt pad,
     all settings, snapshot, CPU graph and event log  ->  http://<pi-ip>:5000/
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
+  * 5.33.1: Probe für den Vorlauf: Fenster «Neu in dieser Version» auf jeder Hauptseite (nicht übernehmen)
   * 5.33.0: Status fürs Büro: MoveEye legt seinen Zustand auf Wunsch als kleine Datei auf dem Gerät ab (ab Werk aus, ohne
     Standort, Bilder und Namen). «Adresse der Anzeige» steht im Fenster am Pi jetzt auch in der Ansicht «Einfach». Die
     Programmdatei ist kleiner.
@@ -114,8 +115,6 @@ Features
     3 pro Zeile, Hinweis «Fertig bestellen» darunter statt darüber.
   * 5.17.0: Einstellungen: Werkzeuge der Leiste kompakt (🎓 nur Symbol mit Ring, ⇕, 🔍); LED-Farbauswahl mit blinkendem Farbpunkt
     und Blinkmuster
-  * 5.16.0: Menüs wahlweise im Apple-Stil (Einstellungen › Darstellung & Sprache › Stil); Chatten mit Claude: claude.ai-Knopf
-    und Projektwissen; Korrektur Selbsttest PS5-Quellen
 
 Install:  sudo apt install python3-pil.imagetk python3-tk python3-gpiozero ffmpeg python3-picamera2 alsa-utils
           pip install opencv-python numpy pillow flask psutil
@@ -124,10 +123,10 @@ AI model (optional, put next to the script):
           tar xzf ssd_mobilenet_v2_coco_2018_03_29.tar.gz
           cp ssd_mobilenet_v2_coco_2018_03_29/frozen_inference_graph.pb .
           wget https://raw.githubusercontent.com/opencv/opencv_extra/master/testdata/dnn/ssd_mobilenet_v2_coco_2018_03_29.pbtxt -O ssd_mobilenet_v2_coco.pbtxt
-Run:      python3 webcam_bewegung_5_33_0.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
+Run:      python3 webcam_bewegung_5_33_1.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
                                             [--web-password SECRET] [--bind 127.0.0.1] [--https [--cert F --key F]]
-Autostart: python3 webcam_bewegung_5_33_0.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
-           sudo python3 webcam_bewegung_5_33_0.py --headless --web-password SECRET --https --install-service
+Autostart: python3 webcam_bewegung_5_33_1.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
+           sudo python3 webcam_bewegung_5_33_1.py --headless --web-password SECRET --https --install-service
 Web pages: /  live + settings   /cams  all cameras   /recordings  preview   /zones  zone editor
             --web        start the web page right away      --headless   no desktop window (web only)
             --web-password  protect the web page (user name: anything)
@@ -174,7 +173,7 @@ import cv2
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-APP_VERSION = "5.33.0"
+APP_VERSION = "5.33.1"
 
 
 def default_data_dir():
@@ -328,8 +327,8 @@ def prepare_settings_file():
 
 
 
-ZD_FILE = "moveeye_daten_5_33_0.zip"
-ZD_SHA256 = "66c5261478c8e4b84efdf46bcd09ff396308f481ee1ac1764ad5ef2eb76f46b9"
+ZD_FILE = "moveeye_daten_5_33_1.zip"
+ZD_SHA256 = "b0227cf721f1fd881b2137ac2569336656472c5a036cc3ae92e59ef5d6eac881"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -53231,7 +53230,7 @@ class App:
 		self.watch=watch
 		self.web=web or WebStream(watch)
 		self.root=tk.Tk()
-		self.root.title("MoveEye 5.33.0")
+		self.root.title("MoveEye 5.33.1")
 		try:
 			import base64
 			self._icon=tk.PhotoImage(data=base64.b64encode(app_icon_png(64)).decode())
@@ -53683,7 +53682,7 @@ class App:
 			if not small:
 				vl=tk.Label(tl,text=APP_VERSION,bg=C["bg"],fg=C["mut"],font=("DejaVu Sans",8),cursor="hand2");vl.pack(side="left",padx=(8,0),pady=(5,0))
 				vl.bind("<Button-1>",self._ver_tap,add="+");Tip(vl,tr("About MoveEye"))
-			Tip(nm,f"{tr('Build')} 5.33.0 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
+			Tip(nm,f"{tr('Build')} 5.33.1 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
 			self._egg_taps=[]
 			for w_ in tl.winfo_children():
 				w_.bind("<Button-1>",self._egg_tap,add="+")
@@ -60323,7 +60322,7 @@ App._refresh = _kr_tk_refresh
 
 
 
-INFO_PARTS = 467
+INFO_PARTS = 468
 INFO_START = "2026-10-16"
 FBX = {"shot": None, "shot_t": 0.0, "lines": 0}
 
@@ -90007,12 +90006,55 @@ def _pf_erststart(out, active, page):
 	""
 	if 'id="mw-queue"'in out:
 		return out
-	i=out.find("<body")
+	m=re.search(r"</head>\s*<body",out)
+	i=out.find("<body",m.start())if m else out.find("<body")
 	j=out.find(">",i)if i>=0 else-1
 	return out[:j+1]+ERSTSTART_JS+out[j+1:]if j>=0 else out
 
 
 PAGE_FILTERS.append(_pf_erststart)
+
+
+
+
+
+
+
+
+
+
+NEWS_CSS = _zd('639zzsa_neu_fenster_web/NEWS_CSS', "")
+
+NEWS_JS = _zd('639zzsa_neu_fenster_web/NEWS_JS', "")
+
+
+
+def _pf_news(out, active, page):
+	""
+	i=out.find('id="mw-queue"')
+	j=out.find("</script>",i)if i>=0 else-1
+	if j<0 or '<nav class="nav">'not in out or 'id="nws-js"'in out:
+		return out
+	j+=len("</script>")
+	return out[:j]+NEWS_CSS+NEWS_JS+out[j:]
+
+
+PAGE_FILTERS.append(_pf_news)
+
+
+_news_page_selftest = _zd_fn('639zzsa_neu_fenster_web/_news_page_selftest()')
+
+
+
+
+
+
+
+
+
+
+
+SELFTEST_EXTRA.append(("«Neu in dieser Version» on every main page (639zzsa)", _news_page_selftest))
 
 
 
