@@ -24,13 +24,13 @@ const Welt = preload("res://scripts/erkunden_welt.gd")
 
 const VORAUS := 4.5                    # m: so weit läuft Maggie auf dem Weg voraus
 const TUER_R := 2.2                    # m: so nah an der Hüttentür = angekommen
-const HAKEN_R := 1.5                   # m: so nah am leeren Haken = angekommen
+const HAKEN_R := 1.6                   # m: so nah am leeren Haken = angekommen
 const KASTEN := Vector3(0.9, 1.45, -1.99)            # in der Hütte: Mitte der Rückseite des Kastens an der Rückwand
 const RAD_R := 0.1                     # m: ein Zahlenrad
 const RAD_AB := 0.115                  # m: Abstand der Räder
 # das Hospiz (bergtal_orte.gd _hospice, Achsen des Hauses, +z = Haustür)
 const START := Vector3(0.0, 0.0, 3.7)   # in der Halle, gleich hinter der Haustür (die Mauer hat dort keine offene Lücke, s. unten)
-const HAKEN := Vector3(-9.27, 1.75, 2.5)
+const HAKEN := Vector3(-9.27, 1.75, 3.1)   # neben dem Gang zwischen den Tischen, damit die Figur ihn nicht verdeckt
 # Decke für die Kamera über dem Hausboden. Die echte Decke liegt auf 2.86 m; quer durch das Erdgeschoss geht aber auf 2.2 m die
 # weisse Fläche vom Pass (nicht freigegeben, bleibt vorerst): die Kamera bleibt darunter, sonst verdeckt sie die Figur.
 const DECKE := 2.25
@@ -228,6 +228,7 @@ func ende() -> void:
 	"""bergtal_horror.stop, horror_raetsel._done: alles von hier weg, alles wie vorher"""
 	modus = ""
 	_halten_karte = false
+	_haken_t = -1.0
 	_leiste_weg()
 	_kasten_weg()
 	_haus_zurueck()
@@ -982,8 +983,16 @@ func _hospiz_tick() -> void:
 
 
 func _am_haken() -> void:
+	"""angekommen: einen Moment sieht man den Haken, dann kommt die Karte"""
 	modus = "haken"                                          # (Licht und Raum bleiben, bis man «Weiter» drückt)
 	_leiste_weg()
+	_haken_t = 1.6
+
+
+var _haken_t := -1.0
+
+
+func _haken_karte() -> void:
 	_halten_karte = true
 	var v: VBoxContainer = h._new_card(T.t("Der leere Haken"), UI.GRN, 560)
 	h._text(v, T.t("An der Wand ein leerer Haken, darunter ein heller Fleck – hier hing die Glocke der Hospizwartin."))
@@ -1203,6 +1212,10 @@ func _process(dt: float) -> void:
 			modus = ""
 			h.raetsel._try("k2", code())
 		return
+	if modus == "haken" and _haken_t > 0.0:
+		_haken_t -= dt
+		if _haken_t <= 0.0:
+			_haken_karte()
 	if not laeuft():
 		return
 	if not h.spiel._geht():                                              # Esc, «Zum Lager», «Mover»: wieder die Karte

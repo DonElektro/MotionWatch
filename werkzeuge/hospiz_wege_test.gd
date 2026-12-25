@@ -522,7 +522,9 @@ func _hospiz(lite: bool) -> void:
 	pruef(st["kopf"] <= int(st["n"] * 0.02), "Kamera nicht im Kopf (%d, nächste %.2f m)" % [st["kopf"], st["min"]])
 	pruef(st["sprung"] < 0.6, "Kamera springt nicht (%.2f m in einem Bild)" % st["sprung"])
 	pruef(st["licht"] <= (1 if lite else 3), "Lichter: höchstens %d" % st["licht"])
-	pruef(_knopf(h._card, "Weiter") != null, "Karte «Der leere Haken»")
+	var frei: bool = h._card == null
+	ok = await _bis(func(): return h._card != null, 4.0)
+	pruef(frei and ok and _knopf(h._card, "Weiter") != null, "zuerst sieht man den Haken, dann kommt die Karte «Der leere Haken»")
 	_druck("Weiter")
 	await _warte(0.3)
 	pruef(str(h.phase) == "intro" and str(w.modus) == "" and not h.spiel._geht(), "weiter: die Einleitung der dritten Nacht")
