@@ -1,8 +1,19 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 25.12.2026 · Version **3.134.0** · MoveEye **5.33.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 25.12.2026 · Version **3.135.0** · MoveEye **5.33.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
+
+## NEU 3.135.0 (real-sim-klettern, 25.12.2026): Klettern im Sprung, Brücke unter Druck, Hinweise beim freien Erkunden
+
+- **Freigabe:** Besitzer, Paket 1 «Klettern» (Stand `wip-gp-paket1` 2a21123a), Veröffentlichung am 25.12.2026, 01:59 nur bei ganz grüner Prüfung. Neuerungen wie seit 3.131.0 nur in `inhalte/neu_punkte.json`, `ui_gemeinsam.json` und MoveEye sind unverändert.
+- **Klettern:** Mit der Springtaste greift die Figur in «Die Karte des Grossvaters» eine Kante und zieht sich hoch, auch aus der Luft, nur an den vorgesehenen Kanten (`kit_figur.gd`, `kit_parcours.gd`).
+- **Kapitel 2:** Die Bretter der Hängebrücke brechen beim Rennen hinter der Figur weg, wer trödelt, hängt am nächsten Brett und zieht sich hoch; im Kindermodus halten sie wie bisher (`kit_bruecke.gd`). **Kapitel 4:** Stufen erst mit eingehängtem Seil (`kit_k4.gd`).
+- **Frei erkunden:** antippbare Hinweise «Hochklettern» / «Abseilen» (`erkunden_hinweise.gd`), die Meldung bei einem Fund ist auch auf dem ruhigen Bildschirm zu sehen. **Handy:** Die Anzeige «Aus» liegt nicht mehr über der Leiste (`abgleich.gd`).
+- **Tests:** `kit_klettern_test.gd`, `erkunden_hinweise_test.gd`, `sim_schutzanzeige_test.gd`, `figur_ik_test.gd`.
+- **Bekannte Grenze:** Bei gleichmässig nur 3 Bildern pro Sekunde greift die Figur die Kante aus der grössten Distanz nicht immer (15 von 24), ab 5 Bildern pro Sekunde 24 von 24.
+- **Ungeprüft:** echte Geräte (Handy, iPad), echter Controller, Grafik-Modus «Hoch» (Forward+).
+- **Offen:** Rumantsch der neuen Texte zum Korrekturlesen.
 
 ## NEU 3.134.0 (real-sim-3134, 25.12.2026): Landschaft im Stil von Kapitel 7, Foto im Fotomodus
 

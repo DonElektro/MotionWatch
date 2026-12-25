@@ -1,6 +1,47 @@
 {
- "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0 bis 3.134.0: zum Korrekturlesen.",
+ "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0 bis 3.135.0: zum Korrekturlesen.",
  "sim": {
+  "3.135.0": {
+   "punkte": [
+    {
+     "id": "klettern",
+     "ziel": {
+      "sim_aktion": {
+       "action": "kit",
+       "do": "grossvater"
+      }
+     },
+     "name": {
+      "de": "Klettern im Sprung, Brücke unter Druck",
+      "en": "Climbing in mid-jump, bridge under pressure",
+      "fr": "Grimper en sautant, un pont sous pression",
+      "it": "Arrampicarsi in salto, ponte sotto pressione",
+      "rm": "Rampignar en il sigl, punt sut pressiun"
+     },
+     "text": {
+      "de": "Springtaste an einer Kante: Die Figur greift sie und zieht sich hoch, auch aus der Luft. In Kapitel 2 brechen die Bretter der Hängebrücke hinter dir weg.",
+      "en": "Jump button at an edge: the figure grabs it and pulls itself up, even in mid-air. In chapter 2 the planks of the hanging bridge break away behind you.",
+      "fr": "Touche de saut près d’un rebord : le personnage l’attrape et se hisse, même en l’air. Au chapitre 2, les planches du pont suspendu cèdent derrière toi.",
+      "it": "Tasto salto vicino a un bordo: il personaggio lo afferra e si tira su, anche in aria. Nel capitolo 2 le assi del ponte sospeso si rompono dietro di te.",
+      "rm": "Tasta da siglir tar in ur: la figura al tschiffa e sa tira si, era en l’aria. En il chapitel 2 rumpan las aissas da la punt pendenta davos tai."
+     },
+     "link": {
+      "de": "Zur Kapitelwahl ›",
+      "en": "To the chapters ›",
+      "fr": "Vers les chapitres ›",
+      "it": "Ai capitoli ›",
+      "rm": "Tar ils chapitels ›"
+     }
+    }
+   ],
+   "klein": {
+    "de": "Frei erkunden: Vor Kanten und Abgründen steht jetzt «Hochklettern» oder «Abseilen», antippen genügt. Die Meldung bei einem Fund ist wieder zu sehen.\nKapitel 4: Die Stufen gehen erst, wenn das Seil eingehängt ist.\nHandy: Die Anzeige «Aus» liegt nicht mehr über der Leiste.",
+    "en": "Free exploring: at edges and drops you now see «Climb up» or «Abseil», a tap is enough. The message for a find is visible again.\nChapter 4: the steps only work once the rope is clipped in.\nPhone: the «Off» display no longer covers the bar.",
+    "fr": "Exploration libre : devant un rebord ou un vide s’affiche maintenant «Grimper» ou «Descendre en rappel», un toucher suffit. Le message d’une trouvaille est de nouveau visible.\nChapitre 4 : les marches ne vont qu’une fois la corde accrochée.\nTéléphone : l’affichage «Arrêt» ne couvre plus la barre.",
+    "it": "Esplorazione libera: davanti a bordi e strapiombi compare ora «Arrampicarsi» o «Calarsi», basta toccare. Il messaggio di un ritrovamento è di nuovo visibile.\nCapitolo 4: i gradini funzionano solo quando la corda è agganciata.\nTelefono: l’indicazione «Spento» non copre più la barra.",
+    "rm": "Explorar libramain: avant urs e precipizis cumpara ussa «Rampignar» u «Laschar giu», tutgar tanscha. L’avis d’ina scuverta è puspè visibel.\nChapitel 4: ils stgalims van pir cura che la corda è fixada.\nTelefonin: l’indicaziun «Ora» na cuvra betg pli la glista."
+   }
+  },
   "3.134.0": {
    "punkte": [
     {
