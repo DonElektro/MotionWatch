@@ -1402,6 +1402,44 @@ false
 },
 "neu_punkte":{
 "moveeye":{
+"5.35.0":{
+"punkte":[
+{
+"id":"kacheln",
+"ziel":{
+"seite":"/settings#s=%23st-card"
+},
+"name":{
+"de":"Neuer Stil «Kacheln»",
+"en":"New style «Tiles»",
+"fr":"Nouveau style «Tuiles»",
+"it":"Nuovo stile «Riquadri»",
+"rm":"Nov stil «Quadrels»"
+},
+"text":{
+"de":"Die Hauptmenüs als grosse runde Felder mit Linien-Symbolen. «Einstellungen» bleibt eine Liste. «Apple» heisst neu «Liste».",
+"en":"The main menus as large round fields with line symbols. «Settings» stays a list. «Apple» is now called «List».",
+"fr":"Les menus principaux en grands champs arrondis avec symboles au trait. «Réglages» reste une liste. «Apple» s’appelle désormais «Liste».",
+"it":"I menu principali come grandi campi arrotondati con simboli al tratto. «Impostazioni» resta un elenco. «Apple» ora si chiama «Elenco».",
+"rm":"Ils menus principals sco gronds champs radunds cun simbols da lingias. «Parameters» resta ina glista. «Apple» ha ussa num «Glista»."
+},
+"link":{
+"de":"Stil wählen ›",
+"en":"Choose the style ›",
+"fr":"Choisir le style ›",
+"it":"Scegliere lo stile ›",
+"rm":"Tscherner il stil ›"
+}
+}
+],
+"klein":{
+"de":"Probe-Version, nur für die Tests.",
+"en":"Trial version, only for the tests.",
+"fr":"Version d’essai, seulement pour les tests.",
+"it":"Versione di prova, solo per i test.",
+"rm":"Versiun d’emprova, mo per ils tests."
+}
+},
 "5.34.0":{
 "punkte":[
 {
