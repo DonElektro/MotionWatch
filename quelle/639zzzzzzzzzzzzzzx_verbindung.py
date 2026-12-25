@@ -530,6 +530,7 @@ html.mw-apple:not(.sxnight) .cn-a{background:color-mix(in srgb,var(--u-fill) 45%
 .cn-dlg .cn-ad{background:var(--field);border-radius:12px;padding:9px 12px;color:var(--acc2,var(--acc));font-weight:600}.cn-dlg .cn-b{margin-top:16px}
 html.mw-apple:not(.sxnight) .cn-dlg .cn-ad{background:color-mix(in srgb,var(--u-fill) 45%,var(--u-s))}
 .cn-dlg:focus{outline:none}
+:is(#ui,.ui) .cn-lv [role=radio][aria-checked=true]>.u-t{color:var(--txt)}
 /* a fold points down (closed) / up (open), a link to the right - as in the sketch */
 :is(#ui,.ui) .u-fold>summary.u-go::after{transform:rotate(90deg)}:is(#ui,.ui) .u-fold[open]>summary.u-go::after{transform:rotate(-90deg)}
 html.mw-kacheln :is(#ui,.ui) .u-fold+.u-fold>summary::before{content:"";position:absolute;top:0;left:54px;right:0;border-top:1px solid color-mix(in srgb,var(--k-text2,var(--mut)) 24%,transparent)}
