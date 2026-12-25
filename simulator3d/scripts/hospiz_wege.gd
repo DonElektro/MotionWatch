@@ -39,6 +39,9 @@ const ARM := 2.8                       # m: Abstand der Kamera hinter der Figur 
 const RAEUME := [{"id": "halle", "s": 0.0, "q": 0.0, "ls": 1.45, "lq": 5.3}, {"id": "gaststube", "s": -5.525, "q": 2.475, "ls": 3.775, "lq": 2.825},
 		{"id": "kueche", "s": -5.525, "q": -2.975, "ls": 3.775, "lq": 2.325}, {"id": "schlafsaal", "s": 5.525, "q": 2.225, "ls": 3.775, "lq": 3.075},
 		{"id": "kapelle", "s": 5.525, "q": -3.225, "ls": 3.775, "lq": 2.075}]
+# Türen im Haus: [Mitte x, z, Achse (durch die Tür)] - dort stellt sich die Kamera gerade hinter die Figur (_tuer_kamera)
+const TUEREN := [[-1.6, 2.5, Vector3(1, 0, 0)], [1.6, 2.5, Vector3(1, 0, 0)], [-1.6, -3.2, Vector3(1, 0, 0)], [1.6, -3.2, Vector3(1, 0, 0)],
+		[-7.5, -0.5, Vector3(0, 0, 1)]]
 const HILFE := {
 	"w_spur": [[40.0, "Bleib auf den Spuren. Maggie läuft voraus und wartet auf dich, wenn sie dabei ist."],
 			[85.0, "«Hinweis» zeigt einen Lichtpunkt auf dem Weg, «Direkt zur Hütte» bringt dich hin."]],
@@ -900,6 +903,32 @@ func _raum_kamera(on: bool) -> void:
 		_par_vorher = null
 
 
+func _tuer_kamera(dt: float) -> void:
+	"""schräg durch eine Tür stösst der Arm der Kamera an den Pfosten und wird ganz kurz (Kopf im Bild): vor und in der Tür dreht
+	sie sich weich in die Achse der Tür - nie gegen die Hand (Maus, rechter Stick, Wischen)"""
+	var p = _ex().person
+	var g = p.regie
+	if p.hund_steuert() or p.speed_now() < 0.3 or p.uhr - float(g.drag_t) < 1.4:
+		return
+	var q := _haus.affine_inverse() * (p.figur.pos() as Vector3)
+	var kurs := float(p.actor.heading)
+	var vorn := Vector3(-sin(kurs), 0, -cos(kurs))
+	for t in TUEREN:
+		var achse: Vector3 = _haus.basis * (t[2] as Vector3)
+		var a := achse if achse.dot(vorn) >= 0.0 else -achse
+		if Vector2(q.x - float(t[0]), q.z - float(t[1])).length() > 2.0 or a.dot(vorn) < 0.6:
+			continue
+		var b := a                                           # wohin die Kamera schaut: durch die Mitte der Tür zur Figur
+		var vor: Vector3 = _haus * Vector3(float(t[0]), 0, float(t[1])) - a * 1.2
+		var d: Vector3 = p.figur.pos() - vor
+		d.y = 0.0
+		if d.dot(a) > 0.5:
+			b = d.normalized()
+		var diff := wrapf(atan2(-b.x, -b.z) - float(g.yaw), -PI, PI)
+		g.yaw = wrapf(float(g.yaw) + clampf(diff * clampf(dt * 6.0, 0.0, 1.0), -2.4 * dt, 2.4 * dt), -PI, PI)
+		return
+
+
 func _decke(w: Vector3, _figur_y: float) -> float:
 	var p := _haus.affine_inverse() * w
 	for r in RAEUME:
@@ -1237,6 +1266,7 @@ func _process(dt: float) -> void:
 			_tuer_t -= dt
 			if _tuer_t <= 0.0:
 				_tuer_auf()
+		_tuer_kamera(dt)
 		_hospiz_tick()
 
 

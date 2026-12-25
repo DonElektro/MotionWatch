@@ -512,7 +512,7 @@ func _hospiz(lite: bool) -> void:
 	if not lite:
 		await _gehe([W.call(0.0, 0.5), W.call(-5.0, 0.5)], 10.0, func(): return w.raum() != "halle", kamera)
 		pruef(w.raum() == "halle", "durch die Wand geht es nicht")
-	ok = await _gehe([W.call(0.0, 2.7), W.call(-1.0, 2.65), W.call(-2.6, 2.65)], 30.0, func(): return w.raum() == "gaststube", kamera)
+	ok = await _gehe([W.call(0.0, 2.7), W.call(-0.9, 2.55), W.call(-2.6, 2.65)], 30.0, func(): return w.raum() == "gaststube", kamera)
 	pruef(ok, "in die Gaststube")
 	ok = await _gehe([W.call(-3.0, 2.5), W.call(-8.6, 2.45)], 40.0, func(): return str(w.modus) == "haken", kamera)
 	pruef(ok, "durch die Gaststube bis zum leeren Haken")
