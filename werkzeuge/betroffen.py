@@ -8,7 +8,7 @@ Fragebogen 11:33 bis 11:45: «Neue Reihenfolge»).
   python3 werkzeuge/betroffen.py --befehle            # nur die Befehle, zum lokalen Laufenlassen
   python3 werkzeuge/betroffen.py --warum ansichten    # nur Tests mit diesem Wort im Namen, mit allen Gründen
   python3 werkzeuge/betroffen.py --selbsttest
-  git push origin HEAD:vor-<name>                     # GitHub lässt genau diese Tests laufen (Workflow «Vorlauf», vorlauf.yml)
+  python3 werkzeuge/vorlauf.py                        # GitHub lässt genau diese Tests laufen (Workflow «Vorlauf», vorlauf.yml)
 
 Ersetzt nichts: der Vorlauf zählt nie für eine Veröffentlichung (eigener Workflow, release.py und ci_status.sh sehen ihn
 nicht). MoveEye braucht weiter das volle CI.

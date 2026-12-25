@@ -26,7 +26,7 @@ Diese Datei ist die Kurzfassung; die Einzelheiten stehen in `docs/regeln/` (glei
    Werkzeuge / Texte: kein «[voll]» nötig. **Höchstens 2 volle CI-Läufe gleichzeitig** (GitHub rechnet nur ~20 Jobs parallel).
    **Bündeln** (Besitzer 15.12.2026): Kleine MoveEye-Änderungen werden gesammelt und gemeinsam mit EINEM vollen CI veröffentlicht,
    statt jede einzeln. Ausnahme: Der Besitzer sagt ausdrücklich, dass er es schnell braucht («schnell») → eigenes Release sofort.
-   **Betroffene Tests zuerst** (Besitzer 23.12.2026): vor jedem vollen CI `git push origin HEAD:vor-<name>` (Workflow «Vorlauf»: nur die
+   **Betroffene Tests zuerst** (Besitzer 23.12.2026): vor jedem vollen CI `python3 werkzeuge/vorlauf.py` (Workflow «Vorlauf»: nur die
    Tests, die `werkzeuge/betroffen.py` nennt), Rotes beheben, erst dann einmal «[voll]». Der Vorlauf ersetzt das volle CI nie.
    **Zweite grosse Prüfung** (Besitzer 23.12.2026, 13:16; für Versionen nach 5.25.0): «Hat eine MoveEye-Version ihre grosse Prüfung
    bestanden und ist seither nur der schon veröffentlichte Simulator dazugekommen, genügen vor dem Veröffentlichen alle
