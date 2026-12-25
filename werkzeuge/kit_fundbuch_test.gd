@@ -5,7 +5,7 @@ extends SceneTree
 ## 2  Freiwillig: kein Schritt, kein Abzeichen und kein Hinweis nennt die neuen Funde der Kapitel 3 bis 5
 ## 3  Weg: zu jedem neuen Fund geht die echte Figur vom Weg aus zu Fuss (höchstens 5 m daneben), hebt ihn mit der Aktion auf und geht
 ##    zum Weg zurück – ohne Sturz, ohne nasse Füsse, der Schritt der Geschichte bleibt derselbe
-## 4  Fundbuch im Pausenmenü: Gefundenes mit Text, der Rest ohne Namen, «×» / Esc zurück ins Menü, nur ein Fenster, Pfeile blättern,
+## 4  Fundbuch im Pausenmenü: Gefundenes mit Text, der Rest ohne Namen, «×» / Esc / B am Controller zurück ins Menü, nur ein Fenster, Pfeile blättern,
 ##    passt ins Bild (Handy hoch und quer, iPad, PC), jeder Eintrag ganz sichtbar
 ## Ende: «Fundbuch-Test OK» oder «SCRIPT ERROR: Fundbuch-Test: …».
 
@@ -51,6 +51,20 @@ func _bis(cond: Callable, secs: float) -> bool:
 		await _warte(0.1)
 		t += 0.1
 	return cond.call()
+
+
+func _pad_b() -> void:
+	"""B on a controller in the browser (padmap.gd WEB): not pressed, pressed, not pressed"""
+	var ex = m.explore
+	for an in [0.0, 1.0, 0.0]:
+		for i in range(5):
+			ex.rp_t = m.now()
+			ex.rp_ax = [0.0, 0.0, 0.0, 0.0]
+			ex.rp_bt = []
+			for j in range(17):
+				ex.rp_bt.append(an if j == int(m.padmap.WB["b"]) else 0.0)
+			await process_frame
+	await _warte(0.2)
 
 
 func filme_weg() -> void:
@@ -225,9 +239,17 @@ func _buch() -> void:
 	await _warte(0.2)
 	pruef(h._fundbuch == null and k.phase == "pause", "Enter auf «×»: zurück ins Pausenmenü")
 	h.fundbuch(true)
+	await _warte(0.2)
+	await _pad_b()
+	pruef(h._fundbuch == null and h._menu.visible and h._menu_inhalt.visible and k.phase == "pause", "Controller, B im Fundbuch: zurück ins Pausenmenü")
+	await _pad_b()
+	pruef(not h._menu.visible and k.phase != "pause", "Controller, B im Pausenmenü: weiterspielen")
+	k.pause(true)
+	await _warte(0.2)
+	h.fundbuch(true)
 	k.pause(false)
 	await _warte(0.2)
-	pruef(h._fundbuch == null and not h._menu.visible and k.phase != "pause", "Weiterspielen (Start / B am Controller): alles zu")
+	pruef(h._fundbuch == null and not h._menu.visible and k.phase != "pause", "Weiterspielen (Start am Controller): alles zu")
 	k.pause(true)
 	await _warte(0.2)
 	pruef(h._menu.visible and h._menu_inhalt.visible, "die nächste Pause zeigt wieder das Menü")

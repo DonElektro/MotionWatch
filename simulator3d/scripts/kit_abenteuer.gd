@@ -1271,7 +1271,11 @@ func _process(dt: float) -> void:
 	if phase in ["pause", "ende"]:
 		ein = {}
 		if main.padmap != null:
-			main.padmap.karten_tick(hud._menu if phase == "pause" else hud._ende, main.padmap.devices(), func(): if phase == "pause": pause(false))
+			main.padmap.karten_tick(hud._menu if phase == "pause" else hud._ende, main.padmap.devices(), func():
+				if phase == "pause" and hud._fundbuch != null:            # B in the book: back to the pause menu (Besitzer 25.12.2026)
+					hud.fundbuch(false)
+				elif phase == "pause":
+					pause(false))
 	if k3 != null and phase != "pause":                      # Pause: Rätsel lesen die Tastatur selbst (Esc / Enter am Schloss) - alles ruht
 		ein = k3.tick(dt, ein)
 	if _wechsel_wunsch:
