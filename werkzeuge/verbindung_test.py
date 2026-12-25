@@ -272,7 +272,7 @@ def teil_b(datei, tmp, bilder):
             pg.wait_for_function("() => V.mode === 'client'"); pg.click('#cn-ml [data-v="auto"]'); pg.wait_for_selector(".cn-dlg"); pg.click("#cn-yes"); pg.wait_for_function("() => V.mode === 'auto'")
             pg.wait_for_selector("#cn-wr", state="visible"); ok(pg.locator("#cn-rr").is_visible() and pg.locator("#cn-auto a[href*=notify_network]").count() == 1, "Wartezeit, Suche, Meldung"); zu()
             # guard, tests, adapters
-            for d, ids in (("wache", ["#du-wifi_guard", "#du-wifi_guard_thr", "#du-wifi_presence", "#du-wifi_count", "#gu-st"]), ("tests", ["#b-speed", "#b-wifi", "a[href='/tools#net']", "a[href='/tools#nettest']"]),
+            for d, ids in (("wache", ["#du-wifi_guard", "#du-wifi_guard_thr", "#du-wifi_presence", "#du-wifi_count", "#gu-st"]), ("tests", ["#b-speed", "#b-wifi", "a[href$='#net']", "a[href$='#nettest']"]),
                            ("adapter", ["#du-wifi_repeater", "#du-wifi_swap", "#du-net_inet_notify", "#du-st"])):
                 pg.click("#%s > summary" % d); pg.wait_for_function("() => S"); pg.wait_for_timeout(200)
                 ok(all(pg.is_visible(i) for i in ids), "%s: alles da" % d)
@@ -303,6 +303,10 @@ def teil_b(datei, tmp, bilder):
                 ok(True, "/tools#%s öffnet «Verbindung» bei «%s»" % (k, z))
             pg.goto(base + "/tools"); pg.wait_for_selector('.tli[data-k="guard"]', state="attached")
             ok(pg.evaluate("() => ['dual','guard','speed','wifi'].every(k => document.querySelector('.tli[data-k=' + k + '][href^=\"/settings/verbindung\"]'))"), "Werkzeuge: alle vier Punkte noch da, als Links")
+            pg.evaluate("() => { document.querySelector('.tli[data-k=speed]').closest('details').open = true; }"); pg.click('.tli[data-k="speed"]'); rahmen_da()
+            f = pg.frame_locator(".fx-win iframe"); f.locator("#tests[open]").wait_for(); f.locator("a[href$='#nettest']").click()      # from the page back to a tool: its own window, not only the list
+            pg.wait_for_function("() => location.pathname === '/tools' && document.querySelector('#c-nettest.fx-win, .fx-win #c-nettest')", timeout=40000); ok(True, "Werkzeuge › Internet-Test › Netz-Check öffnet in der Hülle")
+            pg.locator(".fx-x:visible").last.click(); pg.wait_for_function("() => !document.querySelector('.fx-win')"); ok(True, "   × geht zurück zu den Werkzeugen")
             pg.goto(base + "/protect?setting=net_mode"); pg.wait_for_function("() => { const s = document.querySelector('#ms-page select[data-key=net_mode]'); return s && s.getClientRects().length; }", timeout=40000)
             fragen = []; pg.on("dialog", lambda d: (fragen.append(d.message), d.dismiss())); pg.posts.clear()
             pg.select_option("#ms-page select[data-key=net_mode]", "client"); pg.wait_for_timeout(900)

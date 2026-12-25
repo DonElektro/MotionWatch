@@ -623,7 +623,7 @@ html.mw-kacheln :is(#ui,.ui) .u-fold+.u-fold>summary::before{content:"";position
       <div id="wifi-best" class="mut" data-i18n="Shows the Wi-Fi networks nearby and the best channel for the own Wi-Fi (hotspot).">Shows the Wi-Fi networks nearby and the best channel for the own Wi-Fi (hotspot).</div>
       <div class="chans" id="wifi-ch"></div><div class="chl" id="wifi-chl"></div>
       <div class="tscroll"><table class="tl" id="wifi-tab"></table></div>
-      <div class="cn-ln"><a class="u-row u-go" href="/tools#nettest"><span class="u-ic">🎲</span><span class="u-t"><span data-i18n="Network check of the players">Network check of the players</span></span></a><a class="u-row u-go" href="/tools#net"><span class="u-ic">🔎</span><span class="u-t"><span data-i18n="Network scanner">Network scanner</span></span></a></div>
+      <div class="cn-ln"><a class="u-row u-go" href="/tools?von=verbindung#nettest"><span class="u-ic">🎲</span><span class="u-t"><span data-i18n="Network check of the players">Network check of the players</span></span></a><a class="u-row u-go" href="/tools?von=verbindung#net"><span class="u-ic">🔎</span><span class="u-t"><span data-i18n="Network scanner">Network scanner</span></span></a></div>
       </div></details>
     <details class="u-fold" id="adapter" data-mwb-skip><summary class="u-row u-go"><span class="u-ic">🔌</span><span class="u-t"><span data-i18n="Adapters and repeater">Adapters and repeater</span><small id="adapter-s"></small></span><span class="u-v" id="adapter-v"></span></summary>
       <div class="u-in">
