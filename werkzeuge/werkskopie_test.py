@@ -143,11 +143,12 @@ def main():
                     pg.on("pageerror", lambda e: jsf.append(str(e)[:300]))
                     pg.goto(base + "/settings?open=g2:setup", wait_until="domcontentloaded")   # Design «Klar» Etappe 1: Einstellungen → System
                     t_ = time.time() + 25
-                    links = []
-                    while time.time() < t_ and len(links) < 2:
-                        links = pg.evaluate("() => [...document.querySelectorAll('a[href^=\"/api/factory/backup/\"]')].map(x => x.textContent)")
+                    links, txt = [], ""
+                    # Liste und Titel im selben Augenblick lesen: die Karte malt sich beim Laden zweimal (516 moreCards: startAll und 530) und ist
+                    # dazwischen kurz leer – 400 ms später gelesen fehlte der Titel (grosse Prüfung 25.12.2026)
+                    while time.time() < t_ and not (len(links) == 2 and "Kopien der alten Einstellungen" in txt):
+                        links, txt = pg.evaluate("() => [[...document.querySelectorAll('a[href^=\"/api/factory/backup/\"]')].map(x => x.textContent), document.body.textContent]")
                         pg.wait_for_timeout(400)
-                    txt = pg.evaluate("() => document.body.textContent")
                     pruef("Kopien der alten Einstellungen" in txt and len(links) == 2 and "09.11.2026 21:30" in links[1] and heute in links[0],
                           "Einstellungen → System: «Kopien der alten Einstellungen» mit beiden (%s)" % links)
                     vis = pg.evaluate("() => { const s = document.getElementById('g2-setup'); if (!s) return null; s.open = true; s.scrollIntoView(); "

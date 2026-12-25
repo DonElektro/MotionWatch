@@ -20,6 +20,7 @@ Ein Test ist betroffen, wenn einer dieser Gründe zutrifft (steht bei jedem Test
   Adresse   er ruft eine Adresse auf, die ein geänderter Teil bedient (/wandern/video, /api/folge …)
   Kennung   er benutzt eine id / Klasse / data-Kennung / Funktion aus einer geänderten Zeile
   Titel     er sucht einen Text, der in einer geänderten Zeile steht (sichtbare Titel, Knöpfe, Meldungen)
+  Warteschlange  er räumt Rundgang / «Neu in dieser Version» selbst weg, und deren Zeitpunkt ist geändert (639zzs, 639zzsa)
   Quelltext er liest alle Teile von quelle/ (stille Fehler, gleiche Seiten …)
   Rundgang  er geht durch viele Seiten (tote Links, Sprachen, Schliessen-Knopf …) und eine Seite ist geändert
   Thema     nur wo die Textsuche nicht greift (Spiele, USB, HP, Karten-Daten, Modelle …): Themen wie ci_auswahl.py
@@ -42,6 +43,8 @@ import ci_auswahl  # noqa: E402
 import ci_lauf  # noqa: E402
 
 HAEUFIG = 12                  # a word of a changed line that more tests than this contain says nothing about one test
+WARTESCHLANGE = ("quelle/639zzs_erststart.py", "quelle/639zzsa_neu_fenster_web.py")   # which window opens when, on every main page
+FENSTER_WEG = re.compile(r"g2-ov|g2-bub|\.nws")          # a test that clears these windows away itself depends on their moment
 RUNDGANG_AB = 14              # a test that opens at least so many different pages goes «through everything»
 # built / generated files: they change with every change and never say which test is meant
 GEBAUT = ["webcam_bewegung_*.py", "moveeye_daten_*.zip", "LANDKARTE.md", "quelle/THEMEN.md", "versions.json",
@@ -233,6 +236,11 @@ def betroffene(dateien, tests=None):
             suche(art, w, r, HAEUFIG)
     if allg:
         hinweise.append("zu allgemein (in mehr als %d Tests, zählt nicht): %s" % (HAEUFIG, ", ".join(allg[:12]) + (" …" if len(allg) > 12 else "")))
+    # 3b · when the windows of the queue open (news, tour): the tests that clear them away once and then tap (25.12.2026: four red ones)
+    if any(d in WARTESCHLANGE for d in quelle):
+        for x in tests:
+            if FENSTER_WEG.search(x["text"]):
+                dazu(x, "Warteschlange: räumt Fenster selbst weg")
     # 4 · tests that walk through many pages, as soon as something visible of a page changed
     sichtbar = [d for d in quelle if re.search(r"<\w+[ >]|_CSS|_JS|\bstyle\b|hx_register|class=", "\n".join(dateien[d]) or lesen(d))]
     if sichtbar:
@@ -352,6 +360,8 @@ def selbsttest():
     g = fall("Kennung", {"quelle/540_web_einstellungen_seite.py": ['+ <span class="wh-tile">x</span>']}, ["wandern_highlights_test.py"])
     if not any("Kennung: wh-tile" in v for v in g.get(next((k for k in g if "wandern_highlights_test" in k), ""), [])):
         f.append("Kennung: Grund «Kennung: wh-tile» fehlt")
+    fall("Warteschlange", {"quelle/639zzsa_neu_fenster_web.py": []}, ["kopf_scroll_test.py", "wetter_zoom_test.py", "wetter_vorhersage_test.py", "wetter_ch_test.py",
+                                                                      "werkstatt_knoepfe_test.py", "erststart_test.py"], ["roboter_test"])
     # a script of the simulator: the tests that name it, not every Godot test
     g = fall("Simulator-Skript", {"simulator3d/scripts/kit_figur.gd": []}, ["parse"], [])
     if len([k for k in g if k.endswith("_test")]) > 60:

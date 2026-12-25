@@ -3,7 +3,7 @@
 #@ Einstieg: NEWS_JS (newsCheck, früher in WEB_PAGE 530), NEWS_CSS (auch .prt-wiz / .prt-card des Schutz-Assistenten 530), _pf_news() (PAGE_FILTERS)
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/neu_in_test.py, werkzeuge/neu_fenster_test.py, werkzeuge/erststart_test.py
+#@ Tests: werkzeuge/neu_in_test.py, werkzeuge/neu_fenster_test.py, werkzeuge/erststart_test.py, werkzeuge/kopf_scroll_test.py, werkzeuge/wetter_ch_test.py
 #@ Entscheide: «Das Fenster erscheint nach einem Update auf jeder Hauptseite, auch wenn du nur in die offene App zurückkehrst … «Gesehen»
 #@   gilt weiter für alle Geräte zusammen.» (Besitzer 25.12.2026 01:49, Codewort); «Später» gilt, bis er die App neu öffnet, nicht mehr bei
 #@   jedem Reiterwechsel wieder (Besitzer 25.12.2026 09:26, Codewort)
@@ -17,6 +17,8 @@
 #   * Eine Adresse mit ?… ist ein gezielter Sprung (?setting=, ?open=): beim Laden nicht zudecken.
 #   * Rückkehr: 510 fragt schon heute nach der Version, sobald die Seite wieder sichtbar ist, und meldet eine neue als «mw-newver» –
 #     hier kommt keine Anfrage dazu. Es wird nie neu geladen; wer gerade tippt oder im Vollbild ist, bekommt das Fenster danach.
+#   * Gibt es nichts Neues, steht das schon in der Seite (data-n, news_page_state): dann wird nichts gefragt und niemand wartet. Vorher kam der
+#     Rundgang auf «Mehr», «Einstellungen» … erst nach der Antwort von /api/news, mitten ins Tippen (grosse Prüfung 25.12.2026).
 #   * Immer über die Schlange MWQ (639zzs): nie über der Einrichtung, einem Dialog oder dem Rundgang.
 # ----------------------------------------------------------------------------
 NEWS_CSS = """<style id="nws-css">
@@ -29,7 +31,7 @@ NEWS_CSS = """<style id="nws-css">
 
 NEWS_JS = r"""<script id="nws-js">
 (function () {                                       // 639zzsa: «Neu in dieser Version» on every main page
-  const jump = !!location.search; let shown = false;
+  const jump = !!location.search, N = (document.currentScript || {dataset: {}}).dataset.n || "1"; let shown = false;   // N: 0 nothing new, 1 ask, 2 a brand-new device
   const here = back => { if (window !== window.top || (jump && !back) || /\/place$/.test(location.pathname)) return false;
     return [...document.querySelectorAll("header nav.nav a[href], header nav.subnav a[href]")].some(a => new URL(a.href, location.href).pathname === location.pathname); };
   const later_ = () => { const e = document.activeElement;      // somebody types or looks at the full screen: wait
@@ -70,13 +72,25 @@ async function newsCheck(have, back) {               // after an update - what i
   ov.onclick = e => { if (e.target === ov) later.onclick(); };
   c.append(ok, later); paint.forEach(f => f()); ov.appendChild(c); document.body.appendChild(ov);
 }
-  if (window.MWQ) MWQ.expect("news");
-  document.addEventListener("DOMContentLoaded", () => { if (here()) setTimeout(newsCheck, 700); else if (window.MWQ) MWQ.skip("news"); });
+  if (window.MWQ) N === "1" ? MWQ.expect("news") : MWQ.skip("news");      // nothing to show: the tour, the banner … do not wait for an answer
+  document.addEventListener("DOMContentLoaded", () => { if (N !== "0" && here()) setTimeout(newsCheck, 700); else if (window.MWQ) MWQ.skip("news"); });
   document.addEventListener("mw-newver", () => {     // 510: another version runs now, this page is still the old one
     document.querySelectorAll(".nws").forEach(e => e.remove());   // the window of the version before: its OK would count for the new one
     shown = false; newsCheck(null, true); });
 })();
 </script>"""
+
+
+def news_page_state():
+    """for the page itself: «0» nothing new (nobody waits), «1» there may be something (the page asks /api/news), «2» a brand-new device"""
+    try:
+        last = news_last()
+        if not last:
+            return "2"
+        return "1" if CFG.get("news_popup", True) and (_news_vt(last) < _news_vt(APP_VERSION) or _news_notes()) else "0"
+    except Exception as e:
+        log_quiet("news.page", e)
+        return "1"
 
 
 # PAGE_FILTERS (after 639zzs: the queue stands before it)
@@ -87,7 +101,7 @@ def _pf_news(out, active, page):
     if j < 0 or '<nav class="nav">' not in out or 'id="nws-js"' in out:
         return out
     j += len("</script>")
-    return out[:j] + NEWS_CSS + NEWS_JS + out[j:]
+    return out[:j] + NEWS_CSS + NEWS_JS.replace('id="nws-js"', 'id="nws-js" data-n="%s"' % news_page_state(), 1) + out[j:]
 
 
 PAGE_FILTERS.append(_pf_news)
@@ -101,6 +115,15 @@ def _news_page_selftest():
     assert 'id="nws-js"' not in render_page("<html><head></head><body><main></main></body></html>", "guest"), "639zzsa: on a page without tabs"
     cc_ = render_page(CLAUDE_CHAT_PAGE, "more")              # its CSS names «<body>» in a comment: the queue must not land in there
     assert cc_.find("</head>") < cc_.find('id="mw-queue"') < cc_.find('id="nws-css"'), "639zzsa: the queue / the window inside the CSS of /claude"
+    alt_ = {k: CFG.get(k) for k in ("news_seen_web", "news_seen_tk", "news_popup")}
+    try:
+        for seen_, soll_ in (("", "2"), ("5.0.0", "1"), (APP_VERSION, "1" if _news_notes() else "0")):
+            CFG.update(news_seen_web=seen_, news_seen_tk=seen_, news_popup=True)
+            assert news_page_state() == soll_ and 'id="nws-js" data-n="%s"' % soll_ in render_page(WEB_PAGE, "settings"), "639zzsa: page state after %r" % seen_
+        CFG.update(news_seen_web="5.0.0", news_seen_tk="", news_popup=False)
+        assert news_page_state() == "0", "639zzsa: switched off, but the page asks"
+    finally:
+        CFG.update(alt_)
     assert "mw-newver" in HEADER_JS, "639zzsa: 510 does not report a new version"
     return "every page with tabs"
 

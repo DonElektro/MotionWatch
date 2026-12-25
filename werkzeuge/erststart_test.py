@@ -15,6 +15,9 @@ zu: ein Skript in der Seite merkt sich bei jeder Änderung, welche der sechs Din
      Tages kommt jetzt (ruhige Seite).
   4  nach einem Update, Rundgang schon gesehen: «Neu in dieser Version», dann das Banner; «Nicht mehr anzeigen» gilt.
 
+  5  nichts Neues, Rundgang noch nie gesehen, /api/news antwortet nie: auf «Mehr» kommt der Rundgang trotzdem gleich (grosse Prüfung
+     25.12.2026: er wartete auf die Antwort und klappte erst auf, wenn man schon tippte).
+
   python3 werkzeuge/erststart_test.py [--datei X.py] [--bilder ORDNER]   # Bildschirmfotos erststart_*.png
 """
 import argparse
@@ -297,6 +300,27 @@ def update_rundgang_gesehen(datei, br, a):
         g.zu()
 
 
+# ---------------------------------------------------------------------------------------------------------------------- 5
+def nichts_neues(datei, br, a):
+    print("5) nichts Neues: der Rundgang auf «Mehr» wartet auf niemanden", flush=True)
+    ver = ".".join(re.findall(r"(\d+)_(\d+)_(\d+)\.py$", datei)[0])
+    g = Geraet(datei, {"setup_done": True, "news_seen_web": ver, "news_seen_tk": ver, "heat_fus_seen": ["web"], "rec8_seen": ["web"], "tld_seen": ["web"]})
+    try:
+        pruef(g.get("/api/news?lang=de").get("show") is False, "nichts Neues: das Gerät zeigt nichts")
+        ctx, pg = seite(br)
+        fragen = []
+        pg.route("**/api/news*", lambda r: fragen.append(r.request.url))      # never answered: a busy device
+        pg.goto(g.base + "/more", wait_until="domcontentloaded")
+        pruef(warte(pg, "tour", 20000), "nichts Neues: der Rundgang kommt (%s)" % folge(pg))
+        log = pg.evaluate("() => MWQ.log")
+        t = next((x[0] for x in log if x[1:] == ["open", "tour"]), None)
+        pruef(t is not None and t < 5000 and not fragen, "ohne auf /api/news zu warten (nach %s ms, %d Abfragen; %s)" % (t, len(fragen), log[:4]))
+        pruef(not pg.jsf, "nichts Neues: keine JavaScript-Fehler %s" % pg.jsf[:3])
+        ctx.close()
+    finally:
+        g.zu()
+
+
 def main():
     ap = argparse.ArgumentParser(description="Eins nach dem anderen (639zzs)")
     ap.add_argument("--datei", default="")
@@ -311,7 +335,7 @@ def main():
     t0 = time.time()
     with sync_playwright() as pw:
         br = pw.chromium.launch(args=["--no-proxy-server"])
-        for i, fn in enumerate((ganz_neu, neu_eingerichtet, nach_update, update_rundgang_gesehen), 1):
+        for i, fn in enumerate((ganz_neu, neu_eingerichtet, nach_update, update_rundgang_gesehen, nichts_neues), 1):
             if not a.nur or str(i) in a.nur:
                 fn(datei, br, a)
         br.close()
