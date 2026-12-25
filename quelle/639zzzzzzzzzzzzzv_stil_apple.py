@@ -732,6 +732,9 @@ ST_JS = r"""<script>
       e.preventDefault(); const v = STILE[(STILE.indexOf(get()) + d + STILE.length) % STILE.length]; set(v); g.querySelector('[data-v="' + v + '"]').focus(); });
     card.append(E("h3"), g, E("p", "mut")); S.appendChild(card); paintCard();
   }
+  // /settings?stil=1 (link of «Neu in dieser Version», 5.35.0): opens the card «Stil» - before the rows read the address (639zzzg go(), #s=…)
+  if (location.pathname === "/settings" && !location.hash && new URLSearchParams(location.search).get("stil") === "1")
+    try { history.replaceState(history.state, "", location.pathname + location.search + "#s=" + encodeURIComponent("#st-card")); } catch (e) {}
   window.MWST = {get, set, apply, label: () => tr(NAMES[get()])};
   addEventListener("storage", e => { if (e.key === "mw-stil") { apply(); paintCard(); } });   // another tab of the same browser
   const go = () => { apply(); placeCard(); paintCard(); };
