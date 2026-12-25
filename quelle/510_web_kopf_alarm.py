@@ -406,11 +406,13 @@ HEADER_JS = r"""
         const go = el("button", "", tx("Reload")); go.onclick = () => location.reload();
         const no = el("button", "sec", tx("later")); no.onclick = () => bar.remove();
         bar.append(tt, go, no); document.body.appendChild(bar);
+        document.dispatchEvent(new CustomEvent("mw-newver", {detail: j.version}));   // 639zzsa: «Neu in dieser Version» in the open app
       }
     } catch (e) {}
   }
   setInterval(check, 20000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(check, 1500); });
+  addEventListener("pageshow", e => { if (e.persisted) setTimeout(check, 1500); });   // back to a kept page (iPhone): no visibilitychange
 })();
 // ---- location of the phone for the GPS data of photos / videos (browsers give it only to https pages) ----
 (function () {

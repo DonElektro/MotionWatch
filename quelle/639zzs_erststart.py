@@ -3,7 +3,7 @@
 #@ Einstieg: ERSTSTART_JS (window.MWQ: eine Meldung aufs Mal), _pf_erststart() (PAGE_FILTERS)
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/erststart_test.py, werkzeuge/sicherheit_karte_test.py
+#@ Tests: werkzeuge/erststart_test.py, werkzeuge/sicherheit_karte_test.py, werkzeuge/neu_in_test.py
 #@ Entscheide: Ruhigerer erster Start: immer nur eine Meldung aufs Mal (Besitzer 11.11.2026)
 # ----------------------------------------------------------------------------
 # Prüfung vom 11.11.2026 (Besitzer: ein ruhigerer erster Start). Vorher meldete sich jedes Teil für sich: «Neu in dieser
@@ -13,7 +13,7 @@
 #
 # Jetzt fragt jedes Teil zuerst hier: window.MWQ. Sichtbar ist immer nur EINES, in dieser Reihenfolge:
 #   1 guide   Einrichtung (516, #g2w)                 – neues Gerät: zuerst die Einrichtung, danach der Rundgang
-#   2 news    «Neu in dieser Version» (530, .nws)     – nur nach einem Update; ein neues Gerät zeigt sie NICHT (137 «fresh»:
+#   2 news    «Neu in dieser Version» (639zzsa, .nws) – nur nach einem Update; ein neues Gerät zeigt sie NICHT (137 «fresh»:
 #                                                       noch nie gesehen = neu; der Stand wird still gemerkt, das nächste
 #                                                       Update meldet sich wieder)
 #   3 tour    Rundgang mit Blinki (516, #g2-bub)      – nur wer ihn auf dieser Seite noch nie gesehen hat (wie bisher)
@@ -38,7 +38,7 @@
 # aber an, solange eines offen ist. Die Bedienelemente im Live-Bild (639zzj) sind davon unberührt.
 # Test: werkzeuge/erststart_test.py (iPhone-Breite: neues Profil, Profil nach Update, nie zwei gleichzeitig, jedes kommt dran).
 # ----------------------------------------------------------------------------
-ERSTSTART_JS = r"""<script id="mw-queue">
+ERSTSTART_JS = r"""<style>html.mwq-news :is(#pl-offer,#alx-what){display:none!important}</style><script id="mw-queue">
 (function () {                                       // 639zzs: one thing at a time
   if (window.MWQ) return;
   const ORDER = ["guide", "news", "tour", "offer", "what", "tip"];
@@ -49,7 +49,9 @@ ERSTSTART_JS = r"""<script id="mw-queue">
   let cur = null, iv = 0, quiet = false, lastEnd = 0;
   const vis = sel => { try { for (const e of document.querySelectorAll(sel)) if (e.getClientRects().length) return e; } catch (e) {} return null; };
   const note = (what, name) => { log.push([Date.now() - t0, what, name]); if (log.length > 60) log.shift(); };
-  function pump() {
+  const news = () => document.documentElement.classList.toggle("mwq-news", !!cur && cur.name === "news");   // 25.12.2026: the cards in the page step aside
+  function pump() { step(); news(); }
+  function step() {
     const now = Date.now();
     if (cur) {
       if (cur.sel && vis(cur.sel)) { cur.seen = true; return; }
@@ -79,7 +81,10 @@ ERSTSTART_JS = r"""<script id="mw-queue">
     expect: names => { [].concat(names).forEach(n => { if (!st[n]) st[n] = {s: "wait"}; }); kick(); },
     add: (name, sel, start) => { if (cur && cur.name === name) return true;
       if (!st[name] || st[name].s !== "want") note("want", name);
-      st[name] = {s: "want", sel: sel, start: start}; kick(); return false; },
+      st[name] = {s: "want", sel: sel, start: start};
+      // 25.12.2026 (639zzsa): the news come later when the page was open during the update - a card in the page gives its turn back
+      if (name === "news" && cur && !POP[cur.name] && cur.seen) { note("back", cur.name); st[cur.name] = {s: "want", sel: cur.sel, start: () => true}; cur = null; }
+      kick(); return false; },
     skip: name => { if (cur && cur.name === name) return; if (st[name] && st[name].s === "done") return; st[name] = {s: "done"}; note("skip", name); kick(); },
     is: name => !!cur && cur.name === name,
     busy: () => !!(cur && POP[cur.name]) || !!vis(HARD)      // a window is open or about to come: small cards (515) wait
