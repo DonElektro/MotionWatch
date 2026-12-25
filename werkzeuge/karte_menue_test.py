@@ -9,7 +9,7 @@ Schweiz (Test-Dateien von karten_test.py) und Bergtal (erfundenes Tal von bergka
     das Ereignis «kq-ansicht» führt das Menü nach
   * Tipp auf die Karte und Esc schliessen nur: kein Punkt gewählt, keine Route und kein «Setzen» verändert, Vollbild bleibt
   * «📌 Setzen» unter der Karte, im Vollbild als Knopf auf der Karte
-  * Handy und iPad hoch / quer, Apple und Klassisch, hell / dunkel, Nacht-Rot, fünf Sprachen: im Kasten, Tippflächen ab 44 px
+  * Handy und iPad hoch / quer, Liste (apple), Klassisch und Kacheln, hell / dunkel, Nacht-Rot, fünf Sprachen: im Kasten, Tippflächen ab 44 px
 """
 import argparse
 import base64
@@ -230,7 +230,8 @@ def main():
             for name, vp, stil, theme, lang, nacht in (("handy_quer", (844, 390), "apple", "dark", "de", False), ("handy_klassisch_hell", (390, 844), "classic", "light", "fr", False),
                                                        ("handy_apple_hell", (390, 844), "apple", "light", "it", False), ("handy_klassisch_dunkel", (390, 844), "classic", "dark", "rm", False),
                                                        ("handy_nacht", (390, 844), "apple", "dark", "en", True), ("ipad_hoch", (820, 1180), "apple", "light", "de", False),
-                                                       ("ipad_quer", (1180, 820), "classic", "dark", "fr", False), ("pc", (1366, 900), "apple", "dark", "de", False)):
+                                                       ("ipad_quer", (1180, 820), "classic", "dark", "fr", False), ("pc", (1366, 900), "apple", "dark", "de", False),
+                                                       ("handy_kacheln_dunkel", (390, 844), "kacheln", "dark", "de", False), ("ipad_kacheln_hell", (820, 1180), "kacheln", "light", "rm", False)):
                 ctx, pg, tap = seite(vp, stil, theme, lang, nacht)
                 pg.evaluate("() => { KQ.sw = true; }"); pg.evaluate(ERSATZ); pg.evaluate("() => KQ.setPref('hoehe')"); tap("#kbm-b"); pg.wait_for_timeout(300)
                 lg = pg.evaluate(LAGE); tx = pg.locator("#kbm .u-sub").all_inner_texts() + pg.locator("#kbm-art button").all_inner_texts()
