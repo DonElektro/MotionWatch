@@ -901,7 +901,7 @@ class Smiley extends Control:
 			3:
 				draw_arc(c + Vector2(0, r * 0.05), r * 0.5, deg_to_rad(25), deg_to_rad(155), 16, col, 3.0, true)
 			2:
-				draw_line(m + Vector2(-r * 0.4, 0), m + Vector2(r * 0.4, 0), col, 3.0, true)
+				draw_polyline(PackedVector2Array([m + Vector2(-r * 0.4, 0), m + Vector2(r * 0.4, 0)]), col, 3.0, true)
 			_:
 				draw_arc(c + Vector2(0, r * 0.75), r * 0.45, deg_to_rad(205), deg_to_rad(335), 16, col, 3.0, true)
 
@@ -923,7 +923,7 @@ class Notepad extends Control:
 			draw_circle(Vector2(w * (0.32 + 0.18 * i), h * 0.14), w * 0.05, ink)
 		for i in 3:
 			var y := h * (0.38 + 0.15 * i)
-			draw_line(Vector2(w * 0.28, y), Vector2(w * (0.72 - 0.1 * float(i == 2)), y), ink, 1.2)
+			draw_polyline(PackedVector2Array([Vector2(w * 0.28, y), Vector2(w * (0.72 - 0.1 * float(i == 2)), y)]), ink, 1.2)
 		if st != null and not (st.rounds as Dictionary).is_empty():
 			draw_circle(Vector2(w * 0.82, h * 0.86), w * 0.09, Color(0.25, 0.81, 0.42, 0.85))   # a round is being noted
 

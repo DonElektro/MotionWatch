@@ -5310,6 +5310,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `boden_streu_test.gd` – Test Grafik Schritt 3 «Boden» + Schritt 4 «Streuobjekte» im Bergtal (Besitzer 21.12.2026), ohne Bild:
 - `boden_texturen.py` – Boden-Texturen (Grafik Schritt 3, 21.12.2026): CC0-Materialien von ambientCG klein machen für simulator3d/texturen/.
 - `buero_status_test.py` – Test «Status fürs Büro ablegen» (MoveEye Teil 639sc, Besitzer 24.12.2026, Codewort 17:03) – ohne Browser, ohne Netz:
+- `camp_knopf_test.gd` – Test «Camp»-Knopf mit gezeichnetem Zelt (Besitzer 25.12.2026: «Das Zelt wird als Linien-Symbol gezeichnet, wie bei den anderen
 - `camping_bilder.gd` – Bilder und Messung der Szene «Camping-Platz» (Grafik), ohne Fenster unter Xvfb:
 - `camping_schoen_test.gd` – Test Grafik «Campingplatz» (Besitzer 22.12.2026), ohne Bild:
 - `camping_schoen_welten_test.gd` – Test Grafik «Campingplatz» Paket 2 (Freigabe 22.12.2026), ohne Bild: Wohnwagen, Velo, Fahne, Wäscheleine in allen Szenen und die
@@ -5401,6 +5402,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `werkzeuge/fotaq/` (Ordner)
 - `fotaq_iostest.py` – Tests für «Queen – iPhone-Test» (MoveEye Teil 639zzv, werkzeuge/fotaq/ios/): Test-Varianten der Engine von
 - `frei_erkunden_bilder.gd` – Bilder «Frei erkunden mit eigener Figur» (Etappe 1): geduckt, kriechen, sitzen, schwimmen - das ganze Fenster mit Bedienung
+- `frei_erkunden_quer_test.gd` – Test «Knöpfe quer in zwei Spalten» beim Frei erkunden am Handy (Besitzer 25.12.2026): erkunden_touch.gd _layout / mitte().
 - `frei_erkunden_stick_test.gd` – Test «Stick zum Gehen am Handy» beim Frei erkunden (Besitzer 25.12.2026): geh_stick.gd, handy.gd.
 - `frei_erkunden_test.gd` – CI: --fixed-fps 60
 - `funk_pwa.py` – Die Seite «Handy-Funkgerät» als PWA für GitHub Pages (Ordner funk/): eine HTML-Datei, Manifest, Service Worker, Symbole.
@@ -5662,6 +5664,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `sim_servo_typ_test.gd` – Test «Servo-Typ pro Achse» im Simulator (Sim 3.101.0, wie MoveEye 4.89.0 Teil 639zzzzzzzzzzv) – ohne Bild, mit Ersatz-Hauptszene.
 - `sim_sprache_test.gd` – Test der Simulator-Sprachen (i18n.gd): Übersetzungen, Fallbacks, Platzhalter, Wahl / MoveEye-Sprache.
 - `sim_stil_test.gd` – Sim 3.118.0: Stil «Klassisch / Apple» im Simulator (wie MoveEye Teil 639zzzzzzzzzzzzzv, Besitzer 21.12.2026).
+- `sim_striche_test.py` – Keine «draw_line» im Simulator. Nachgewiesen (25.12.2026): in der laufenden App fehlten auf dem Simulator-PC (Intel HD 4600, Mesa)
 - `sim_texte.py` – Sim-Texte: die sichtbaren deutschen Texte des 3D-Simulators für die Übersetzung sammeln (Sprachen Phase 1, 30.10.2026).
 - `sim_wahl_test.py` – Test «Simulator von Hand gewählt» und «Freigeben» (MoveEye Teil 639zzzzzzzzzzzzzg, Besitzer 20.12.2026) – ohne echten Simulator.
 - `sim_web_handy_test.py` – Test «Browser-Demo auf dem Handy» (Besitzer 15.11.2026): ein fertiger Godot-Web-Export des Simulators in Chromium

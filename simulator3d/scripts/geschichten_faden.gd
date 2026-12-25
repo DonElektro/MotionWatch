@@ -168,12 +168,12 @@ static func zeichne_kapelle(c: CanvasItem, p: Vector2, kerze: bool) -> void:
 	var ink := Color(0.33, 0.2, 0.1)
 	c.draw_rect(Rect2(p + Vector2(-6, -3), Vector2(12, 10)), ink, false, 1.5)
 	c.draw_polyline(PackedVector2Array([p + Vector2(-8, -2), p + Vector2(0, -10), p + Vector2(8, -2)]), ink, 1.5)
-	c.draw_line(p + Vector2(0, -10), p + Vector2(0, -16), ink, 1.5)
-	c.draw_line(p + Vector2(-2.5, -13.5), p + Vector2(2.5, -13.5), ink, 1.5)
+	c.draw_polyline(PackedVector2Array([p + Vector2(0, -10), p + Vector2(0, -16)]), ink, 1.5)
+	c.draw_polyline(PackedVector2Array([p + Vector2(-2.5, -13.5), p + Vector2(2.5, -13.5)]), ink, 1.5)
 	if kerze:
 		c.draw_circle(p + Vector2(0, 1), 3.2, Color(1.0, 0.75, 0.2, 0.45))
 		c.draw_circle(p + Vector2(0, 1), 1.6, Color(1.0, 0.6, 0.1))
-		c.draw_line(p + Vector2(0, 3), p + Vector2(0, 6), Color(0.95, 0.92, 0.8), 1.5)
+		c.draw_polyline(PackedVector2Array([p + Vector2(0, 3), p + Vector2(0, 6)]), Color(0.95, 0.92, 0.8), 1.5)
 	c.draw_string(ThemeDB.fallback_font, p + Vector2(10, 4), T.t("Bergkapelle"), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(ink, 0.85))
 
 

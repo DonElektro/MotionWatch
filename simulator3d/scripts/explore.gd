@@ -980,6 +980,10 @@ func _box_hoch(gross: bool) -> void:
 	if vw < 640.0 + 2.0 * LINKS_FREI:
 		k = clampf((vw - LINKS_FREI - 6.0) / 640.0, 0.35, 1.0)
 		ol = LINKS_FREI - vw * 0.5                         # the left edge just right of the buttons
+	if person != null and person.get("touch") != null and person.touch.quer():   # phone across: left of «Camp», above the edge buttons
+		k = clampf(minf((person.camp.knopf.position.x - 8.0 - LINKS_FREI) / 640.0,
+				((person.touch.knoepfe["rucksack"] as Control).position.y - 50.0) / 114.0), 0.35, 1.0)
+		ol = LINKS_FREI - vw * 0.5
 	var Leg = preload("res://scripts/legende.gd")
 	var ov: Vector2 = Leg.versatz(main, "erkunden")         # 29.11.2026: verschoben (legende.gd, pro Modus)
 	ol += ov.x

@@ -352,8 +352,8 @@ func _draw_map() -> void:
 	var hp := deg_to_rad(_pan_half() + main.CAM_FOV[0] / 2.0)
 	for a in [cand_yaw - hp, cand_yaw + hp]:
 		var dv := Vector2(-sin(a), -cos(a))
-		map.draw_line(pm, pm + dv * 60.0, Color(0.3, 0.9, 0.5, 0.8), 2.0)
-	map.draw_line(pm, pm + Vector2(-sin(cand_yaw), -cos(cand_yaw)) * 40.0, Color.WHITE, 3.0)
+		map.draw_polyline(PackedVector2Array([pm, pm + dv * 60.0]), Color(0.3, 0.9, 0.5, 0.8), 2.0)
+	map.draw_polyline(PackedVector2Array([pm, pm + Vector2(-sin(cand_yaw), -cos(cand_yaw)) * 40.0]), Color.WHITE, 3.0)
 	map.draw_circle(pm, 9.0, Color("#f59a4a"))
 	map.draw_circle(pm, 4.0, Color.WHITE)
 	var real: Vector3 = main.rig.global_position

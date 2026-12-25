@@ -781,8 +781,8 @@ func _kb_draw() -> void:
 	if _kb_teil == "drei":                                  # Kapitel 5: the third piece - the line goes on to the summit box
 		linie.append(Vector2(w * 0.8, h * 0.82))
 		linie.append(Vector2(w * 0.9, h * 0.3))
-		_kb.draw_line(Vector2(w * 0.9, h * 0.18), Vector2(w * 0.9, h * 0.32), Color(0.6, 0.1, 0.08), 2.0)   # the summit cross
-		_kb.draw_line(Vector2(w * 0.875, h * 0.22), Vector2(w * 0.925, h * 0.22), Color(0.6, 0.1, 0.08), 2.0)
+		_kb.draw_polyline(PackedVector2Array([Vector2(w * 0.9, h * 0.18), Vector2(w * 0.9, h * 0.32)]), Color(0.6, 0.1, 0.08), 2.0)   # the summit cross
+		_kb.draw_polyline(PackedVector2Array([Vector2(w * 0.875, h * 0.22), Vector2(w * 0.925, h * 0.22)]), Color(0.6, 0.1, 0.08), 2.0)
 		_kb.draw_string(ThemeDB.fallback_font, Vector2(w * 0.8, h * 0.42), "G+T", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, ink)
 	if _kb_teil == "ganz":
 		linie.append(Vector2(w * 0.8, h * 0.82))
@@ -872,7 +872,7 @@ func _karte_draw() -> void:
 		pts.append(Vector2(x + off, h * (0.42 + 0.12 * sin(i * 1.3) + 0.05 * sin(i * 3.1))))
 	c.draw_polyline(pts, ink, 3.0)
 	var mid := Vector2(w * 0.5 + off, h * 0.48)
-	c.draw_line(Vector2(w * 0.5, h * 0.9), mid, ink, 2.0)            # the line from the cairn
+	c.draw_polyline(PackedVector2Array([Vector2(w * 0.5, h * 0.9), mid]), ink, 2.0)            # the line from the cairn
 	c.draw_colored_polygon(PackedVector2Array([mid + Vector2(-8, 14), mid + Vector2(8, 14), mid]), ink)
 	for k in range(3):                                                # the cairn
 		c.draw_circle(Vector2(w * 0.5, h * 0.9 - k * 9), 9 - k * 2, ink)
@@ -975,7 +975,7 @@ func _kompass_draw() -> void:
 		var d2 := wrapf(TAU * i / 12.0 - yaw, -PI, PI)
 		if absf(d2) < span * 0.5 and i % 3 != 0:
 			var x2 := w * 0.5 + d2 / span * w
-			c.draw_line(Vector2(x2, h * 0.25), Vector2(x2, h * 0.5), Color(1, 1, 1, 0.5), 1.0)
+			c.draw_polyline(PackedVector2Array([Vector2(x2, h * 0.25), Vector2(x2, h * 0.5)]), Color(1, 1, 1, 0.5), 1.0)
 	var zp = kit.ziel_welt()
 	if zp is Vector3:
 		var to: Vector3 = zp - cam.global_position
@@ -983,7 +983,7 @@ func _kompass_draw() -> void:
 		var d3 := clampf(wrapf(za - yaw, -PI, PI), -span * 0.5, span * 0.5)
 		var x3 := w * 0.5 + d3 / span * w
 		c.draw_colored_polygon(PackedVector2Array([Vector2(x3 - 7, h), Vector2(x3 + 7, h), Vector2(x3, h - 10)]), Color(1, 0.8, 0.3))
-	c.draw_line(Vector2(w * 0.5, 0), Vector2(w * 0.5, h * 0.2), Color(1, 1, 1, 0.9), 2.0)
+	c.draw_polyline(PackedVector2Array([Vector2(w * 0.5, 0), Vector2(w * 0.5, h * 0.2)]), Color(1, 1, 1, 0.9), 2.0)
 
 
 # ---- touch ---------------------------------------------------------------------------------------------------------------

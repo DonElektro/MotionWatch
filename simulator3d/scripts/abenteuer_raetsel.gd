@@ -826,7 +826,7 @@ func paint_night(body: Control) -> void:
 		chart.draw_string(chart.get_theme_default_font(), Vector2(sz.x / 2.0 - 4, sz.y - 4), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.7, 0.75, 0.82))
 		if not lite:
 			for ln in LINES:
-				chart.draw_line(c + star_xy(ln[0], lst, k), c + star_xy(ln[1], lst, k), Color(0.4, 0.5, 0.75, 0.45), 1.0)
+				chart.draw_polyline(PackedVector2Array([c + star_xy(ln[0], lst, k), c + star_xy(ln[1], lst, k)]), Color(0.4, 0.5, 0.75, 0.45), 1.0)
 		for id in STARS:
 			var p: Vector2 = c + star_xy(id, lst, k)
 			if p.y < hy:
@@ -837,15 +837,15 @@ func paint_night(body: Control) -> void:
 			var d := (dk - mk)
 			var n := int(d.length() * 5.0 / 6.0)
 			for q in range(0, n, 2):
-				chart.draw_line(dk + d.normalized() * q * 3.0, dk + d.normalized() * (q * 3.0 + 3.0), Color(1.0, 0.62, 0.26, 0.8), 1.5)
+				chart.draw_polyline(PackedVector2Array([dk + d.normalized() * q * 3.0, dk + d.normalized() * (q * 3.0 + 3.0)]), Color(1.0, 0.62, 0.26, 0.8), 1.5)
 		for j in range(cands.size()):
 			var p2: Vector2 = c + star_xy(cands[j], lst, k)
 			var col := Color(0.23, 0.55, 1.0)
 			if hilfe() == "leicht" and cands[j] == "polaris":
 				col = Color(0.3, 0.85, 0.45)
-				chart.draw_line(p2 + Vector2(-26, 18), p2 + Vector2(-8, 5), col, 2.0)
-				chart.draw_line(p2 + Vector2(-8, 5), p2 + Vector2(-15, 5), col, 2.0)
-				chart.draw_line(p2 + Vector2(-8, 5), p2 + Vector2(-10, 12), col, 2.0)
+				chart.draw_polyline(PackedVector2Array([p2 + Vector2(-26, 18), p2 + Vector2(-8, 5)]), col, 2.0)
+				chart.draw_polyline(PackedVector2Array([p2 + Vector2(-8, 5), p2 + Vector2(-15, 5)]), col, 2.0)
+				chart.draw_polyline(PackedVector2Array([p2 + Vector2(-8, 5), p2 + Vector2(-10, 12)]), col, 2.0)
 			chart.draw_arc(p2, 7.0, 0.0, TAU, 16, col, 1.5)
 			chart.draw_string(chart.get_theme_default_font(), p2 + Vector2(9, -6), "ABC"[j], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, col))
 	g.add_child(chart)
@@ -972,7 +972,7 @@ func draw_overlay(ov: Control) -> void:
 	var ch := int(ab.R["chapter"])
 	var k: Dictionary = KOMPASS[ch]
 	var rp: Vector2 = km.to_px(k["ref"][1])
-	ov.draw_line(rp, rp + Vector2(0, -16), ink, 2.0)
+	ov.draw_polyline(PackedVector2Array([rp, rp + Vector2(0, -16)]), ink, 2.0)
 	ov.draw_colored_polygon(PackedVector2Array([rp + Vector2(0, -16), rp + Vector2(10, -12), rp + Vector2(0, -8)]), Color(0.72, 0.12, 0.08))
 	var lab := T.t(str(k["ref"][0]))
 	var lw: float = font.get_string_size(lab, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
@@ -986,7 +986,7 @@ func draw_overlay(ov: Control) -> void:
 		var far: Vector2 = km.to_px(Vector2(k["ref"][1]) + Vector2(sin(a), -cos(a)) * b.y * 1.35)
 		var n := int(rp.distance_to(far) / 5.0)
 		for q in range(0, n, 2):
-			ov.draw_line(rp.lerp(far, float(q) / n), rp.lerp(far, float(q + 1) / n), Color(0.72, 0.12, 0.08, 0.7), 1.5)
+			ov.draw_polyline(PackedVector2Array([rp.lerp(far, float(q) / n), rp.lerp(far, float(q + 1) / n)]), Color(0.72, 0.12, 0.08, 0.7), 1.5)
 	for j in range(cands.size()):
 		var p: Vector2 = km.to_px(cands[j][1])
 		var right: bool = bool(cands[j][2])
@@ -999,9 +999,9 @@ func draw_overlay(ov: Control) -> void:
 	# the scale: 500 m
 	var s0: Vector2 = km.to_px(Vector2(-940, 600))
 	var s1: Vector2 = km.to_px(Vector2(-440, 600))
-	ov.draw_line(s0, s1, ink, 3.0)
-	ov.draw_line(s0 + Vector2(0, -4), s0 + Vector2(0, 4), ink, 2.0)
-	ov.draw_line(s1 + Vector2(0, -4), s1 + Vector2(0, 4), ink, 2.0)
+	ov.draw_polyline(PackedVector2Array([s0, s1]), ink, 3.0)
+	ov.draw_polyline(PackedVector2Array([s0 + Vector2(0, -4), s0 + Vector2(0, 4)]), ink, 2.0)
+	ov.draw_polyline(PackedVector2Array([s1 + Vector2(0, -4), s1 + Vector2(0, 4)]), ink, 2.0)
 	ov.draw_string(font, s0 + Vector2(2, -6), "500 m", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, ink)
 
 
@@ -1011,7 +1011,7 @@ func _arrow(ov: Control, a: Vector2, b: Vector2, col: Color) -> void:
 		return
 	var u := d.normalized()
 	var e := b - u * 9.0
-	ov.draw_line(a, e, col, 2.5, true)
+	ov.draw_polyline(PackedVector2Array([a, e]), col, 2.5, true)
 	ov.draw_colored_polygon(PackedVector2Array([b - u * 2.0, e + u.orthogonal() * 6.0 - u * 3.0, e - u.orthogonal() * 6.0 - u * 3.0]), col)
 
 

@@ -1481,7 +1481,7 @@ func _plan() -> Control:
 			var on: bool = node_sel == "" or str(cn["von"]) == node_sel or str(cn["nach"]) == node_sel
 			var col: Color = ART_COL.get(str(cn["art"]), UI.MUT)
 			col.a = 0.9 if on else 0.15
-			c.draw_line(pos.call(cn["von"]) + Vector2(63, 13), pos.call(cn["nach"]) + Vector2(63, 13), col, 3.0 if on and node_sel != "" else 1.6, true)
+			c.draw_polyline(PackedVector2Array([pos.call(cn["von"]) + Vector2(63, 13), pos.call(cn["nach"]) + Vector2(63, 13)]), col, 3.0 if on and node_sel != "" else 1.6, true)
 		for k in K:
 			if not _ok(K[k].get("wenn")):
 				continue
