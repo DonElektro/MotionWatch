@@ -1375,6 +1375,7 @@ function paintExtras(s) {
   if (bfb) bfb.hidden = b.src === "ups";
   if (bl && b.src === "ups") bl.textContent = "🔋 " + (b.model === "x12" ? "Geekworm X1206" : t("UPS HAT") + (b.model === "e" ? " (E)" : "")) + ": " + b.pct + " % · " + b.volt + " V · "
     + (b.on_battery ? "⚡ " + t("on battery") + " · " + t("about") + " " + fmtH(b.hours) + " " + t("left") + " · " + b.watts + " W"
+       : b.unclear ? "❔ " + t("Mains or battery? Unclear")          // X1206: power source not readable (100 x12_source)
        : (b.charging ? "🔌 " + t(b.fast ? "fast charging" : "charging") + (b.full_min ? " · " + t("full in") + " " + fmtH(b.full_min / 60) : "") : "🔌 " + t("mains power")))
     + (b.cells ? "\n" + t("Cells") + ": " + b.cells.map(c => c.toFixed(2)).join(" / ") + " V" + (b.vbus ? " · USB-C " + b.vbus + " V" : "") : "");
   else if (bl) bl.textContent = !b.on ? (b.ups_err ? "⚠ " + upsErrText(b.ups_err) : t("Off – enter the capacity of the powerbank below."))
@@ -2770,8 +2771,9 @@ function tidyHeader(s, c) {
   hb("#b-hs", !!hs.on, "📡 " + (hs.ssid || t("Own Wi-Fi")) + (hs.clients ? " · " + hs.clients : ""), "grn");
   const bt = s.battery || {};
   const ups = bt.src === "ups";
-  hb("#b-batt", !!(bt.on && bt.pct != null), (ups && !bt.on_battery ? "🔌 " : "🔋 ") + bt.pct + " %" + (bt.hours != null ? " · " + fmtH(bt.hours) : "")
-     + (ups && bt.charging ? " · " + t("charging") : "") + (s.batt_save && s.batt_save.on ? " · 🐢 " + t("saver") : ""), ups && !bt.on_battery ? "grn" : (bt.pct <= 15 ? "red" : (bt.pct <= 30 ? "yel" : "grn")));
+  $("#b-batt").dataset.short = bt.unclear ? "🔋 " + bt.pct + " % ?" : "";     // the one-line status of the phone (639o) has no room for the text
+  hb("#b-batt", !!(bt.on && bt.pct != null), (ups && !bt.on_battery && !bt.unclear ? "🔌 " : "🔋 ") + bt.pct + " %" + (bt.hours != null ? " · " + fmtH(bt.hours) : "")
+     + (bt.unclear ? " · " + t("Mains or battery? Unclear") : "") + (ups && bt.charging ? " · " + t("charging") : "") + (s.batt_save && s.batt_save.on ? " · 🐢 " + t("saver") : ""), bt.unclear ? "" : ups && !bt.on_battery ? "grn" : (bt.pct <= 15 ? "red" : (bt.pct <= 30 ? "yel" : "grn")));
   const rem = s.remote || [];
   hb("#b-remote", rem.length > 0, "🌐 " + t("Remote") + ": " + rem.join(", ").slice(0, 30), "org");
   if (typeof s.fps === "number") badge("#b-fps", (s.eco === "saving" ? "💤 " : "") + Math.round(s.fps) + " FPS",   // 2.95.64: real pictures per second; power saving is slow on purpose
@@ -3157,6 +3159,7 @@ function solarText(c, s) {
   else if (!S.ok) L.push("☀️ " + t("no current meter found at this address"));
   else L.push("☀️ " + S.w + " W (" + S.v + " V · " + S.a + " A) · " + t("today") + " " + S.wh + " Wh · " + t("max.") + " " + S.max + " W");
   if (n && n.hold === "mains") L.push("🔌 " + t(n.charging ? "charging" : "mains power"));
+  else if (n && n.hold === "unclear") L.push("❔ " + t("Mains or battery? Unclear"));
   else if (n && !n.hold) L.push((n.enough ? "🌙 " + t("Battery lasts until sunrise") : "⚠ " + t("Battery probably too low until sunrise")) + " (" + n.sunrise + "): " + n.have_h + " h / " + n.need_h + " h");
   else if (n) L.push("🌙 …");                               // settling after the start: the estimate is not ready yet (as in the window, 570)
   else L.push("🌙 " + t("Night forecast: needs a battery value (Settings → Battery)"));

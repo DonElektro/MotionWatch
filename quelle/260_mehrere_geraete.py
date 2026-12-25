@@ -32,7 +32,7 @@ def fleet_hello():
     b = STATE.get("battery") or {}
     return {"app": "Motion Watch", "uid": device_uid(), "name": CFG["device_name"] or "MoveEye", "version": APP_VERSION, "arm": STATE["arm_state"],
             "persons": STATE["persons"], "recording": bool(STATE.get("recording")), "fps": STATE.get("fps"),
-            "battery": b.get("pct"), "mains": (not b.get("on_battery")) if b.get("src") == "ups" else None,
+            "battery": b.get("pct"), "mains": (not b.get("on_battery")) if b.get("src") == "ups" and not b.get("unclear") else None,
             "temp": STATE.get("cpu_temp"), "last": (imp[0].get("t", "")[:5] + " " + imp[0].get("text", ""))[:120] if imp else "",
             "tamper": (STATE.get("tamper") or {}).get("last", ""), "time": datetime.now().strftime("%H:%M:%S")}
 

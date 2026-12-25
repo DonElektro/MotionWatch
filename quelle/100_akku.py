@@ -1,10 +1,10 @@
 #@ MoveEye – Teil 100: Akku / USV, Systemüberwachung. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: hardware, programm
-#@ Einstieg: UPS / Akku-Erkennung (0x2D → 0x36 → 0x42), ups_x12_pins(), battery_full(), UPS_READ_ERR / ups_err_text() (Platine antwortet nicht), ups_cell_kind(), ups_addr_shown()
+#@ Einstieg: UPS / Akku-Erkennung (0x2D → 0x36 → 0x42), ups_x12_pins(), BatteryMonitor.x12_source() (Netz / Akku / unklar), battery_full(), UPS_READ_ERR / ups_err_text() (Platine antwortet nicht), ups_cell_kind(), ups_addr_shown()
 #@ Überschreibt: –
 #@ Startet: –
 #@ Tests: werkzeuge/akku_nacht_test.py, werkzeuge/x1206_test.py
-#@ Entscheide: Akku Geekworm X1206 1S4P (Besitzer 16.11.2026); GPIO 6 / 16 gehören der Platine, MoveEye liest nur (21.11.2026); Akku-Einstellungen: Zellen-Text je Modell, Platine antwortet nicht = eigene Meldung (12.12.2026)
+#@ Entscheide: Akku Geekworm X1206 1S4P (Besitzer 16.11.2026); GPIO 6 / 16 gehören der Platine, MoveEye liest nur (21.11.2026); Akku-Einstellungen: Zellen-Text je Modell, Platine antwortet nicht = eigene Meldung (12.12.2026); X1206: Stromquelle nicht lesbar = «Netz oder Akku? Unklar», sinkt der Akku dabei, gilt «auf Akku» (Warnung, Sparen, Ausschalten; Besitzer 25.12.2026)
 # ----------------------------------------------------------------------------
 # UPS HAT (Waveshare, 2 x 18650 in series = 2S, 6.0 ... 8.4 V): an INA219 on I2C (0x42) measures the battery voltage and
 # the current (shunt 0.1 ohm). Only reads - nothing is written to the chip. Negative current = the battery delivers.
@@ -185,6 +185,16 @@ def ups_read_e(addr=0x2D, bus=1):
 # READS both (pinctrl); the charge LED, the buttons and relays stay off GPIO 6 / 16 once the board is found. Only the charge
 # control of 639zzzzz (Besitzer 21.11.2026: cold, «protect the battery») DRIVES GPIO 16, nothing else.
 UPS_X12 = {"seen": False, "probed": False, "warned": set()}
+# GPIO 6 not readable (no pinctrl, no right, no answer within 3 s) - Besitzer 25.12.2026: «mains or battery? unclear», and a battery
+# that falls counts as «on the battery». Counted in readings (one every 10 s), no clock: the clock of the Pi may jump.
+#   gap 3    fewer unreadable readings in a row (< 30 s) keep the last readable state
+#   mean 6   the charge level comes in whole % and may swing by 1: compared are means of one minute
+#   drop 2   that many % below the highest mean of the last hour = falls (the Pi draws at least 2.5 %/h from the 4 cells, usually
+#            5 to 10 %/h; at the mains the level is expected to rest or rise); as many % above the lowest mean = charges again
+#   top 4    that many % from a full battery (95 % and more): a cell just charged sinks a little by itself
+#   low_v    at or below the shutdown limit 1 % is enough, if the cell also lost 10 mV (_CELL_CURVE: 20 to 60 mV per % down
+#            there; a charging cell rises)
+UPS_X12_SRC = {"gap": 3, "mean": 6, "window": 360, "drop": 2.0, "top": 4.0, "low_v": 0.01}
 
 
 def ups_x12_gpio(n):
@@ -361,9 +371,49 @@ class BatteryMonitor:
             log_event("sys", "UPS HAT (E): the cells are uneven (" + " / ".join(f"{c:.2f}" for c in r["cells"]) + " V) - check the batteries")
         return self.ups_events(v, pct, hours, on_batt, 9.0 <= v <= 17.6)
 
+    def x12_source(self, pld, pct, v):
+        """GPIO 6 of this reading (1 / 0 / None = not readable) -> (on the battery?, unclear?). See UPS_X12_SRC."""
+        K = UPS_X12_SRC
+        s = self.__dict__.setdefault("_x12src", {"pld": None, "miss": 0, "guess": None, "hist": deque(maxlen=K["window"]), "logged": False})
+        if pld is not None:                               # readable: exactly this
+            if s["guess"] is not None:
+                self._x12_quiet(pld == 0)
+            s.update(pld=pld, miss=0, guess=None)
+            return pld == 0, False
+        s["miss"] += 1
+        if s["guess"] is None and s["pld"] is not None and s["miss"] < K["gap"]:
+            return s["pld"] == 0, False                   # single gaps switch nothing
+        h = s["hist"]
+        if s["guess"] is None:                            # was it on the battery before, it stays so until the level says otherwise
+            s["guess"] = s["pld"] == 0; h.clear()
+            if not s["logged"]:
+                s["logged"] = True
+                log_event("sys", f"Geekworm X1206: power source not readable (GPIO 6) - mains or battery unclear ({pct} %)")
+        h.append((pct, v)); n = K["mean"]; x = list(h)
+        if len(x) >= n:
+            m = [(sum(p for p, _ in x[i:i + n]) / n, sum(u for _, u in x[i:i + n]) / n) for i in range(len(x) - n + 1)]
+            now, hi, lo = m[-1], max(m), min(m)
+            lost, lost_v, lim = hi[0] - now[0], hi[1] - now[1], int(CFG["ups_shutdown_pct"])
+            if not s["guess"]:
+                new = (lost >= K["top" if hi[0] >= 95 else "drop"] and lost_v >= 0) or (lim > 0 and now[0] <= lim and lost >= 1 and lost_v >= K["low_v"])
+            else:                                         # charges again, or a whole hour without falling: unclear again
+                new = not ((now[0] - lo[0] >= K["drop"] and now[1] >= lo[1]) or (len(x) == K["window"] and lost < 1))
+            if new != s["guess"]:
+                s["guess"] = new; h.clear(); self._x12_quiet(new)
+                log_event("sys", f"Geekworm X1206: battery falls, power source not readable - counts as on the battery ({pct} %, {v:.2f} V)" if new
+                          else f"Geekworm X1206: battery no longer falls - mains or battery unclear ({pct} %)")
+        return s["guess"], not s["guess"]
+
+    def _x12_quiet(self, on_batt):
+        """the source changes from or to «unclear»: that is no power cut - ups_events starts without «before» (no push, no alarm)"""
+        if getattr(self, "_on_batt", None) not in (None, on_batt):
+            self._on_batt = None
+            CFG["batt_warned"] = False                    # a new time on the battery / at the mains: the 20 % warning may come again
+
     def ups_x12(self, r):
         """Geekworm X1206: % and cell voltage from the gauge, power at the input from GPIO 6, no current -> time left from the
-        estimated power, capacity = 4 cells x ups_mah (one cell). Charging: power there, GPIO 16 not high, not yet full."""
+        estimated power, capacity = 4 cells x ups_mah (one cell). Charging: power there, GPIO 16 not high, not yet full.
+        GPIO 6 not readable: x12_source."""
         UPS_X12["seen"] = True
         self._ups_err = self._ups_err_logged = None
         if not getattr(self, "_ups_seen", False):
@@ -375,7 +425,7 @@ class BatteryMonitor:
                 pass                                     # quiet: part 639zzzzu missing
         self._ups_miss = 0
         v, pct, pld, chg = r["v"], r["pct"], r["pld"], r["chg"]
-        on_batt = pld == 0
+        on_batt, unclear = self.x12_source(pld, pct, v)
         chg_off = ups_x12_chg_off(chg)                    # 639zzzzz: which level stops charging is a setting (high, Geekworm)
         if chg_off and not on_batt and not ups_x12_own_block():
             ups_x12_pin_warn("charging", 16)
@@ -385,7 +435,9 @@ class BatteryMonitor:
         hours = round(pct / 100.0 * cap_wh / max(0.8, p), 1) if on_batt else None
         STATE["battery"] = {"on": True, "src": "ups", "model": "x12", "pct": pct, "hours": hours, "cap_wh": round(cap_wh, 1),
                             "use_w": round(p, 1), "watts": round(p, 1), "volt": round(v, 2), "on_battery": on_batt,
-                            "charging": not on_batt and pld is not None and not chg_off and not full, "full": full}
+                            "charging": not on_batt and not unclear and not chg_off and not full, "full": full}
+        if unclear:                                       # only then: on_battery stays False (nothing reacts), the displays say «unclear»
+            STATE["battery"]["unclear"] = True
         return self.ups_events(v, pct, hours, on_batt, 2.8 <= v <= 4.4)
 
     def ups_events(self, v, pct, hours, on_batt, volt_ok):
