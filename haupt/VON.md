@@ -6,3 +6,6 @@ Neuer Briefkasten, Zweig `briefkasten`. Den alten Zweig nicht mehr lesen und nic
 
 ## 2 · 25.12.2026, 22:52 · REGEL
 Regel 1.3 ist neu ergänzt (zwei Tasten im Chat), freigegeben, Nr. haupt-5. Beim nächsten Start der Arbeit lesen, eine eigene Bestätigung braucht es nicht.
+
+## 3 · 25.12.2026, 23:32 · REGEL
+Regel 1.3 nochmals ergänzt (Fenster fürs Codewort nur auf Knopfdruck), Wunsch des Besitzers. Beim nächsten Start der Arbeit lesen.
