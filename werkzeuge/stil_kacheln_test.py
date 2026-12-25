@@ -261,7 +261,7 @@ def main():
                 pruef(not z["emoji"] and z["sym"] >= 20 and not z["symklein"], "%s: an jedem Symbol-Platz ein Linien-Symbol (%d), kein Emoji %s" % (n, z["sym"], z["emoji"][:4]))
                 pruef(all(f["zeilen"] <= 2.1 for f in F), "%s: Unterzeile höchstens zwei Zeilen %s" % (n, [(f["name"], f["zeilen"]) for f in F if f["zeilen"] > 2.1][:3]))
                 kurz = [f for f in F if f["gekuerzt"]]
-                pruef(len(kurz) >= 3 and all(f["tipp"] == f["ganz"] and len(f["ganz"]) > 20 for f in F if f["ganz"]), "%s: %d gekürzte Unterzeilen, der ganze Text als Tipp und in der Seite" % (n, len(kurz)))
+                pruef(len(kurz) >= 3 and all(f["tipp"] == f["ganz"] for f in F if f["ganz"]) and all(len(f["ganz"]) > 30 for f in kurz), "%s: %d gekürzte Unterzeilen, der ganze Text als Tipp und in der Seite" % (n, len(kurz)))
                 pruef(all(f["nameganz"] and f["pfeil"] for f in F), "%s: Name ganz lesbar, Pfeil sichtbar %s" % (n, [f["name"] for f in F if not (f["nameganz"] and f["pfeil"])][:3]))
                 pruef(all(g["luecke"] == 0 for g in G), "%s: keine Lücke bei ungerader Zahl %s" % (n, [g["luecke"] for g in G]))
                 ung = [g for g in G if len(g["felder"]) % 2]
