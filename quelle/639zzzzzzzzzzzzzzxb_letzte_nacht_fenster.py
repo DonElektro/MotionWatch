@@ -43,8 +43,8 @@ def _ln_tk_farben():
     return {"prot": "#1f6feb", "animal": "#ee9a3a", "alarm": "#ff6b5e", "person": "#a9a9b2", "sym": "#ffb469", "grn": C["grn"], "org": C["org"], "red": C["red"]}
 
 
-def _ln_tk_bild(app, path, w):
-    """the picture cut to the format of the sketch, w pixels wide - or None"""
+def _ln_tk_bild(app, path, w, r=0, ecken="", um="#000000"):
+    """the picture cut to the format of the sketch, w pixels wide - or None. Kacheln: its corners (radius r) drawn into it in the colour around"""
     try:
         img = cv2.imread(path) if path and os.path.isfile(path) else None
         if img is None:
@@ -53,7 +53,14 @@ def _ln_tk_bild(app, path, w):
         img = cv2.resize(img, (max(w, int(W * k)), max(h, int(H * k))), interpolation=cv2.INTER_AREA)
         y, x = (img.shape[0] - h) // 2, (img.shape[1] - w) // 2
         import base64
-        ok, buf = cv2.imencode(".png", img[y:y + h, x:x + w])
+        img = img[y:y + h, x:x + w].copy(); g = np.arange(r) + .5
+        if r and tk_kacheln():
+            a = np.clip(np.hypot(*np.meshgrid(r - g, r - g)) - r + .5, 0, 1)[..., None]; col = np.array(_tk_rgb(app.root, um)[::-1], float)   # 1 = outside
+            for e in ecken.split():
+                ys, xs = slice(0, r) if "n" in e else slice(h - r, h), slice(0, r) if "w" in e else slice(w - r, w)
+                m = a[::1 if "n" in e else -1, ::1 if "w" in e else -1]
+                img[ys, xs] = (img[ys, xs] * (1 - m) + col * m).astype(np.uint8)
+        ok, buf = cv2.imencode(".png", img)
         return tk.PhotoImage(master=app.root, data=base64.b64encode(buf.tobytes()).decode()) if ok else None
     except (cv2.error, OSError, tk.TclError) as _qe:
         log_quiet("lastnight.tk_picture", _qe)
@@ -157,13 +164,14 @@ def _ln_tk_malen(app, st, lab, F):
     s = d["st"]
     # --- the top: the picture first, or the field with the symbol
     h = feld(li); h.pack(fill="x"); T["held"] = h
-    im = _ln_tk_bild(app, (d["pic"] or {}).get("file"), sp - (0 if not (d["pic"] or {}).get("alarm") else 32) - 2) if d["pic"] else None
+    al, rand = bool((d["pic"] or {}).get("alarm")), 0 if tk_apple() else 2
+    im = _ln_tk_bild(app, d["pic"].get("file"), sp - (32 if al else 0) - rand, 16 if al else 18, "nw ne sw se" if al else "nw ne", P if al else C["bg"]) if d["pic"] else None
 
     def bild(p, **k):
         st["bilder"].append(im); b = tk.Label(p, image=im, bg=P, bd=0); b.pack(**k); T["bild"] = b
         tk.Label(b, text=d["pic"]["t"], bg="#15181c", fg="#ffffff", font=fnt(10, True), padx=9, pady=4).place(x=10, rely=1.0, y=-10, anchor="sw")
-    if im is not None and not d["pic"]["alarm"]:
-        bild(h)
+    if im is not None and not al:
+        bild(h, anchor="w")
         tx = tk.Frame(h, bg=P, padx=16, pady=14); tx.pack(fill="x")
         stand = " · " + s["sub"].split(". ")[0].rstrip(".") if d["part"] else ""
         tk.Label(tx, text=d["night"] + stand, bg=P, fg=C["mut"], font=fnt(10), anchor="w").pack(fill="x")
@@ -180,18 +188,22 @@ def _ln_tk_malen(app, st, lab, F):
         T["titel"] = tk.Label(tx, text=s["title"], bg=P, fg=C["txt"], font=fnt(14, True), anchor="w", justify="left", wraplength=sp - 110); T["titel"].pack(fill="x")
         T["sub"] = tk.Label(tx, text=s["sub"], bg=P, fg=C["mut"], font=fnt(11), anchor="w", justify="left", wraplength=sp - 110); T["sub"].pack(fill="x", pady=(2, 0))
         if im is not None:
-            bild(h, padx=15, pady=(0, 14))
+            bild(h, anchor="w", padx=16, pady=(0, 14))
         if s["kind"] == "alarm" and d["rec"]:
             T["rec"] = _ln_tk_knopf(app, st, h, lab["watch"], lambda: app._open_page(d["rec"]["href"]), "#1f6feb", "#ffffff")
         if s.get("diary"):
             def ein():
                 CFG["diary_on"] = True; save_settings(); log_event("sys", "Diary switched on (window, «Last night»)"); st["holen"]()
             T["diary"] = _ln_tk_knopf(app, st, h, lab["d_on"], ein, app._mix(P, C["txt"], 0.12), C["txt"])
-    tk_rund(h, 18)
+    if im is None or al:
+        tk_rund(h, 18)
+    elif tk_kacheln():                                         # the upper corners are in the picture
+        for e, rx in (("sw", 0), ("se", 1)):
+            tk.Label(h, image=tk_rund_bild(h, 18, C["bg"], e), bd=0, bg=P).place(relx=rx, rely=1, anchor=e, bordermode="outside")
     # --- the night as a band, three small fields
     kopf = lambda p, t: tk.Label(p, text=t, bg=C["bg"], fg=C["mut"], font=fnt(10, True), anchor="w")
     kopf(re_, d["span"]).pack(fill="x", padx=4, pady=(0 if zwei else 14, 6))
-    b = feld(re_, padx=16, pady=10); b.pack(fill="x"); T["band"] = _ln_tk_band(app, b, d["band"], sp - 36, lab, F); tk_rund(b, 18)
+    b = feld(re_, padx=18, pady=12); b.pack(fill="x"); T["band"] = _ln_tk_band(app, b, d["band"], sp - 40, lab, F); tk_rund(b, 16)
     z = tk.Frame(re_, bg=C["bg"]); z.pack(fill="x", pady=(12, 0)); T["zahlen"] = []
     werte = [("alarms", str(d["alarms"]), F["red"] if d["alarms"] else F["grn"])]
     if d["bat"]:
