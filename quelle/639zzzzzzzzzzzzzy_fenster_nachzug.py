@@ -188,8 +188,8 @@ def _ka_knoepfe(app, s):
                 s.element_create(nm, "image", tk_rund_bild(root, 12, col), ("disabled", tk_rund_bild(root, 12, aus)),
                                  ("active", tk_rund_bild(root, 12, hov)), border=12, padding=0, sticky="nsew")
             s.layout(st, [(nm, {"sticky": "nsew", "children": [("Button.padding", {"sticky": "nsew", "children": [("Button.label", {"sticky": "nsew"})]})]})])
-    except Exception:                                         # (a Tk without picture elements: the flat buttons of «Liste» stay)
-        pass
+    except Exception as e:                                    # (a Tk without picture elements: the flat buttons of «Liste» stay)
+        log_quiet("ka_knoepfe", e)
 
 
 def _ka_kontrast(a, b):
@@ -248,7 +248,7 @@ def _ka_ms_gruppe(app, box, gid, name, secs, hit, erste):
             try:
                 l.config(wraplength=wl)
             except tk.TclError:
-                pass
+                pass                                          # quiet: the field is already gone (window built again)
     grid.bind("<Configure>", breite, add="+")
 
 

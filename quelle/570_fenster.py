@@ -656,17 +656,17 @@ def tk_rund(w, r=16, aussen=None):
                         try:
                             l_.configure(bg=_tk_bg(w))
                         except tk.TclError:
-                            pass
+                            pass                          # quiet: the corner picture is already gone (window built again)
                 return res
             if not getattr(w, "_ka_conf", False):
                 w._ka_conf = True
                 w.configure = w.config = conf
-        except Exception:
-            pass
+        except Exception as e:
+            log_quiet("tk_rund ecken", e)                 # (the field stays square)
     try:
         w.after_idle(tun)
-    except Exception:
-        pass
+    except Exception as e:
+        log_quiet("tk_rund after_idle", e)
     return w
 
 
