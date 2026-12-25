@@ -2,7 +2,7 @@ extends SceneTree
 ## Klettern und Brücke (Gameplay G1 / G3, Besitzer 24.12.2026), mit der echten Welt, ohne Bild:
 ##   cd simulator3d && HOME=<test-home> <godot> --headless --path . -s "$PWD/../werkzeuge/kit_klettern_test.gd" -- --no-update --no-tour
 ## Kapitel 2, G1: Springtaste an der Felsstufe klettert, im Anlauf greift man sie aus der Luft; weg von der Kante = ein normaler
-##   Sprung; Riegelwand, Gatter und Felssims (nicht eingetragen) lassen sich NICHT erklettern - das Rätsel mit Maggie bleibt.
+##   Sprung; aus der Luft ohne Absacken, auch mit 9 Bildern/s; Riegelwand, Gatter und Felssims (nicht eingetragen) lassen sich NICHT erklettern - das Rätsel mit Maggie bleibt.
 ## Kapitel 2, G3: rennen und gehen ohne Halt = hinüber mit «Brücken-Sprinter», die Bretter fallen dabei hinter der Figur; stehen
 ##   bleiben = am Brett hängen, hochziehen, weiter (ohne Abzeichen); loslassen = Checkpoint, die Brücke steht wieder; Kindermodus:
 ##   die Bretter halten bis zum Film; Maggie bleibt auf Brettern, die noch hängen.
@@ -108,6 +108,7 @@ func sprung(s: float, q: float, nach: Vector2, anlauf: bool) -> Array:
 
 
 func _lauf() -> void:
+	load("res://scripts/figur_paket.gd").mode = "an"       # (the figure with its skeleton, like on the devices)
 	m = load("res://main.tscn").instantiate()
 	root.add_child(m)
 	for i in range(120):
@@ -117,6 +118,59 @@ func _lauf() -> void:
 	await _k2_bruecke()
 	await _k4_haken()
 	_ende()
+
+
+func _haende() -> Array:
+	"""the height of both hands (world): the bones of the figure, without a skeleton the joints"""
+	var fg = k.figur.a.fig
+	var o := []
+	for i in range(2):
+		var b: String = fg.IK_HAND["h%d" % i][2] if fg != null and fg.get("skel") != null else ""
+		if b != "" and fg._bi.has(b):
+			o.append((fg.skel.global_transform * fg.skel.get_bone_global_pose(fg._bi[b]).origin).y)
+	return o
+
+
+func _griff_ohne_sacken(ms: int) -> void:
+	"""grabbed in the air and pulled up at once: from the last picture in the air to the top the feet-point, the hips and the
+	hands never sink (the hands may come down onto the edge); ms = extra time per picture"""
+	await stelle(23.2, 1.0, Vector2(26.0, 1.0))
+	var f = k.figur
+	f.log_.clear()
+	f.a.cur_speed = 3.4
+	f._springen(Vector2.ZERO)
+	var kante: float = k.par.top_welt("stufe")
+	var luft := []                                         # the last picture in the air: [feet, hips, hands]
+	var sack := [0.0, 0.0, 0.0]                             # how far below that they came
+	var gegriffen := -1.0                                  # s until both hands hold the edge
+	var bilder := 0
+	var t := 0.0
+	while t < 6.0:
+		await process_frame
+		t += root.get_process_delta_time()
+		if ms > 0:
+			OS.delay_msec(ms)
+		var h := _haende()
+		var jetzt := [f.pos().y, (f.a.hips as Node3D).global_position.y, h.min() if not h.is_empty() else 0.0]
+		if zst() == "luft":
+			luft = jetzt
+		elif zst() == "klettern" and not luft.is_empty():
+			bilder += 1
+			if gegriffen < 0.0 and h.size() == 2 and absf(h[0] - kante) < 0.12 and absf(h[1] - kante) < 0.12:
+				gegriffen = float(f.t)
+			if gegriffen >= 0.0 and float(f.t) < float(f.akt["dauer"]) * 0.5:   # (the bone is the wrist, a little under the palm)
+				sack[2] = maxf(sack[2], kante - 0.06 - float(jetzt[2]))
+			for i in range(2):
+				sack[i] = maxf(sack[i], float(luft[i]) - float(jetzt[i]))
+			if float(f.t) < float(f.akt["dauer"]) * 0.5:
+				sack[2] = maxf(sack[2], minf(float(luft[2]), kante) - float(jetzt[2]))
+		elif zst() == "boden" and t > 0.3:
+			break
+	var wie := "%d Bilder, tiefer: Füsse %.2f, Hüfte %.2f, Hände %.2f m, Hände an der Kante nach %.2f s" % [bilder, sack[0], sack[1], sack[2], gegriffen]
+	pruef(bilder > 2 and _haende().size() == 2, "Luftgriff (+%d ms je Bild): mit Skelett gemessen" % ms)
+	pruef(sack[0] < 0.03 and sack[1] < 0.06 and sack[2] < 0.08, "Luftgriff (+%d ms je Bild): sackt nicht ab (%s)" % [ms, wie])
+	pruef(gegriffen >= 0.0 and gegriffen < 0.3, "Luftgriff (+%d ms je Bild): die Hände halten gleich die Kante (%s)" % [ms, wie])
+	pruef(absf(f.pos().y - kante) < 0.05, "Luftgriff (+%d ms je Bild): oben" % ms)
 
 
 func _k2_kanten() -> void:
@@ -129,6 +183,8 @@ func _k2_kanten() -> void:
 	# part 2: with a run-up the hands grab it in the air
 	z = await sprung(23.2, 1.0, Vector2(26.0, 1.0), true)
 	pruef("luft" in z and "klettern" in z and absf(k.figur.pos().y - oben) < 0.2, "Felsstufe: im Anlauf aus der Luft gegriffen (%s)" % str(z))
+	for ms in [0, 110]:                                    # (110 ms a frame: the pictures of the HP, 25.12.2026)
+		await _griff_ohne_sacken(ms)
 	# away from it / from further away: a normal jump
 	z = await sprung(24.4, 0.0, Vector2(22.0, 0.0), false)
 	pruef("luft" in z and not "klettern" in z, "Felsstufe im Rücken: normaler Sprung (%s)" % str(z))
