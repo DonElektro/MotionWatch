@@ -7,7 +7,7 @@ gemeinsam für alle Geräte · ältere Versionen zugeklappt · Tippflächen mind
   python3 werkzeuge/neu_fenster_test.py [--datei X.py] [--bilder ORDNER] [--nur web|fenster]
 
   1. Handy 390 (Klassisch) und iPad 820 (Apple): Aufbau, 44 px, passt in den Bildschirm, höchstens 3 Bildschirme Inhalt
-  2. «Später» und daneben tippen: nach dem Laden wieder da, nichts gesehen; einmal pro Laden; nicht auf /settings
+  2. «Später» und daneben tippen: nach dem Laden wieder da, nichts gesehen; einmal pro Laden; auch auf /settings (Besitzer 25.12.2026 01:49)
   3. JEDER Link: antippen → Adresse stimmt, Seite geht auf (kein Fehler, kein leeres Bild), zurück → ✓ da; das zweite Gerät sieht denselben Stand
   4. alle ✓ → kommt nicht mehr; OK → weg, auf beiden Geräten; der Schalter in den Einstellungen ist auf der Webseite erreichbar
   5. Familie (darf nicht abhaken): Texte ohne Link, ihr OK gilt nur in ihrem Browser
@@ -103,8 +103,12 @@ def web(datei, bilder):
             hd.touchscreen.tap(195, 12); hd.wait_for_timeout(300)
             ok(hd.locator(".nws").count() == 0 and haupt(hd), "daneben getippt: zu, nach dem Laden wieder da")
             ok(not any(r["ok"] for g in stand()["groups"] for r in g["rows"]), "nichts gilt als gesehen")
-            hd.goto(G.base + "/settings"); hd.wait_for_timeout(4000)
-            ok(hd.locator(".nws").count() == 0, "nicht auf «Einstellungen», nur auf der Hauptseite")
+            hd.goto(G.base + "/settings")
+            try:
+                hd.wait_for_selector(".nws", timeout=15000); auch = True
+            except Exception:
+                auch = False
+            ok(auch, "auch auf «Einstellungen» (jede Hauptseite, Besitzer 25.12.2026 01:49; alle Seiten: neu_in_test.py)")
 
             print("3) jeder Link", flush=True)
             zeilen = [(g["v"], r) for g in stand()["groups"] for r in g["rows"]]
