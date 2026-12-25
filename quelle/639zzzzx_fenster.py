@@ -472,6 +472,13 @@ UF_TX_JS = r"""{
 "Chiudi",
 "Serrar"
 ],
+"Connection": [
+"Connection",
+"Verbindung",
+"Connexion",
+"Connessione",
+"Connexiun"
+],
 "Sub-pages": [
 "Sub-pages",
 "Unterseiten",

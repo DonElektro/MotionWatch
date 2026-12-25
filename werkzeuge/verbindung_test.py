@@ -128,6 +128,7 @@ patch = """
 # the demo blocks these paths (210); here nmcli / iw / ip are invented (PATH), so the test lets them through
 DEMO_BLOCK = tuple(x for x in DEMO_BLOCK if x not in ("/api/wifi", "/api/hotspot", "/api/verbindung"))
 hspref_online = lambda secs=40: True
+HSPREF["state"] = "not in range"
 _wifi_ifaces = lambda: ["wlan0"]
 _proc_wireless = lambda: {"wlan0": (60, -64)}
 NetMonitor.online_loop = lambda self: STATE.update(net={"online": True, "ms": 12, "t": time.time()})
@@ -156,7 +157,7 @@ def starten(datei, tb, **netz):
     st = {"source": "demo", "sim_on": False, "sim_url": "http://127.0.0.1:9", "sim_auto": False, "sim_autostart": False, "sim_autostart_v2": False, "sim_autoupd": False,
           "update_url": "", "lang": "de", "desktop_notice": False, "setup_done": True, "https_extra": False, "news_popup": False, "tours_auto": False, "ui_simple": False,
           "detection_on": False, "track_person": False, "track_motion": False, "patrol": False, "net_mode": "auto", "hs_prefer": True, "hs_prefer_ssid": "Mein Handy",
-          "hotspot_password": EIGEN, "web_port": 5000}
+          "hotspot_ssid": "MoveEye", "hotspot_password": EIGEN, "web_port": 5000}
     json.dump({"cfg": st}, open(os.path.join(cfg, "motionwatch_settings.json"), "w"))
     wrap = os.path.join(tb, "wrap.py"); open(wrap, "w").write(WRAP)
     with socket.socket() as sk:
@@ -258,9 +259,9 @@ def teil_b(datei, tmp, bilder):
                 pg.go_back() if False else pg.locator(".fx-x:visible, .u-back:visible").last.click(); pg.wait_for_timeout(400)
             zu(); ok(pg.is_visible("#cn-say"), "× zurück auf die Seite")
             # which phone
-            pg.click("#cn-hb"); pg.wait_for_selector("#cn-hl [role=radio]"); ok("USB" in pg.inner_text("#cn-teth"), "Internet per USB-Kabel: Anleitung / Zustand da")
+            pg.click("#cn-hb"); pg.wait_for_selector("#cn-hl [role=radio]"); pg.wait_for_function("() => document.querySelector('#cn-teth').textContent"); ok("USB" in pg.inner_text("#cn-teth"), "Internet per USB-Kabel: Anleitung / Zustand da")
             wechsel("anderer Handy-Hotspot", lambda: pg.click('#cn-hl [data-v="Zuhause"]'), ("wifi", {"action": "prefer", "ssid": "Zuhause"}), lambda: pg.get_attribute('#cn-hl [data-v="Mein Handy"]', "aria-checked") == "true")
-            pg.click('#cn-hl [data-v="Mein Handy"]'); pg.wait_for_selector(".cn-dlg"); pg.click("#cn-yes"); pg.wait_for_timeout(500); zu()
+            pg.wait_for_selector('#cn-hl [data-v="Zuhause"][aria-checked=true]'); pg.click('#cn-hl [data-v="Mein Handy"]'); pg.wait_for_selector(".cn-dlg"); pg.click("#cn-yes"); pg.wait_for_timeout(500); zu()
             # name and password
             pg.click("#cn-ob"); pg.wait_for_selector("#cn-on"); ok(pg.input_value("#cn-on") == "MoveEye" and pg.get_attribute("#cn-op", "type") == "password", "Name da, Passwort verdeckt")
             pg.posts.clear(); pg.fill("#cn-on", "MoveEye Zelt"); pg.click("#cn-osv"); pg.wait_for_timeout(500)
@@ -286,9 +287,13 @@ def teil_b(datei, tmp, bilder):
             ctx, pg = seite("classic", "dark")
 
             def rahmen_da():
-                pg.wait_for_function("() => { const f = document.querySelector('.fx-win iframe'); return f && f.contentDocument && f.contentDocument.querySelector('#cn-say span') && f.contentDocument.querySelector('#cn-say span').textContent.length > 5; }", timeout=40000)
-                pg.wait_for_timeout(300); return pg.evaluate("() => [...document.querySelectorAll('.fx-win .fx-bar b')].map(b => b.textContent).pop()"), pg.locator(".fx-win .fx-x:visible").count()
-            pg.goto(base + "/settings"); pg.wait_for_selector('#ms-list .mi[data-ms="wifi"]', state="visible")
+                pg.wait_for_function("() => { if (location.pathname === '/settings/verbindung') return document.querySelector('#cn-say span').textContent.length > 5; const f = document.querySelector('.fx-win iframe'); return f && f.contentDocument && f.contentDocument.querySelector('#cn-say span') && f.contentDocument.querySelector('#cn-say span').textContent.length > 5; }", timeout=40000)
+                pg.wait_for_timeout(300)
+                if "/settings/verbindung" == pg.evaluate("() => location.pathname"):                      # the rows were not there yet: the page itself, with «‹ Einstellungen»
+                    return pg.inner_text("h2.u-h").replace("📶", "").strip(), pg.locator(".cn-back:visible").count()
+                return pg.evaluate("() => [...document.querySelectorAll('.fx-win .fx-bar b')].map(b => b.textContent).pop()"), pg.locator(".fx-win .fx-x:visible").count()
+            pg.goto(base + "/settings"); pg.wait_for_selector('#ms-list details .mi[data-ms="wifi"]', state="attached")      # (the group is folded: open it)
+            pg.evaluate("() => { document.querySelector('#ms-list .mi[data-ms=wifi]').closest('details').open = true; }"); pg.wait_for_selector('#ms-list .mi[data-ms="wifi"]', state="visible")
             ok(pg.inner_text('#ms-list .mi[data-ms="wifi"] b') == "WLAN / Hotspot", "Menüpunkt «WLAN / Hotspot» bleibt"); pg.click('#ms-list .mi[data-ms="wifi"]')
             r = rahmen_da(); ok(r == ("Verbindung", 1), "Einstellungen › WLAN / Hotspot öffnet «Verbindung» mit × %s" % (r,))
             for alt in ("/settings?open=wifi", "/settings#s=wifi"):
@@ -296,7 +301,7 @@ def teil_b(datei, tmp, bilder):
             for k, z in (("dual", "adapter"), ("guard", "wache"), ("speed", "tests"), ("wifi", "tests")):
                 pg.goto("about:blank"); pg.goto(base + "/tools#" + k); pg.wait_for_url("**/settings/verbindung?auf=*"); pg.wait_for_selector("#%s[open]" % z)
                 ok(True, "/tools#%s öffnet «Verbindung» bei «%s»" % (k, z))
-            pg.goto(base + "/tools"); pg.wait_for_selector('.tli[data-k="guard"]', state="visible")
+            pg.goto(base + "/tools"); pg.wait_for_selector('.tli[data-k="guard"]', state="attached")
             ok(pg.evaluate("() => ['dual','guard','speed','wifi'].every(k => document.querySelector('.tli[data-k=' + k + '][href^=\"/settings/verbindung\"]'))"), "Werkzeuge: alle vier Punkte noch da, als Links")
             pg.goto(base + "/protect?setting=net_mode"); pg.wait_for_function("() => { const s = document.querySelector('#ms-page select[data-key=net_mode]'); return s && s.getClientRects().length; }", timeout=40000)
             fragen = []; pg.on("dialog", lambda d: (fragen.append(d.message), d.dismiss())); pg.posts.clear()
@@ -321,7 +326,7 @@ def teil_b(datei, tmp, bilder):
             for L in ("fr", "it", "rm", "en"):
                 ctx, pg = seite("kacheln", "light", 360, 780, L)
                 pg.request.post(base + "/api/ui", data={"set": {"mw-lang": L}}); auf(pg); pg.wait_for_timeout(400)
-                de = pg.evaluate("() => /Wächter|Anderes Netz|Einschalten|Handy/.test(document.querySelector('main').textContent)")
+                de = pg.evaluate("() => /Wächter|Anderes Netz|Einschalten|Weg ins|Signal gut/.test(document.querySelector('main').textContent)")
                 ok(not de and pg.evaluate("() => document.documentElement.scrollWidth <= innerWidth"), "%s: übersetzt, kein seitliches Scrollen (%s)" % (L, pg.inner_text("#cn-say").strip()))
                 if bilder:
                     pg.screenshot(path=os.path.join(bilder, "sprache_%s.png" % L), full_page=True)
@@ -385,14 +390,13 @@ def innen(datei, bilder):
     app.wf_cb.current(0)
     zweimal("Jetzt verbinden", lambda: knopf(ns["tr"]("Connect now")).invoke(), ("wifi_connect", "Nachbar"))
     zweimal("Netz vergessen", lambda: knopf(ns["tr"]("Forget network")).invoke(), ("wifi_forget", "c"))
-    ch = next(w for w in W if w.winfo_class() == "TCheckbutton" and "bevorzugen" in txt(w))
-    antwort[0] = False; rief.clear(); fragen.clear(); ch.invoke(); up(2); ok(len(fragen) == 1 and not rief and "selected" not in ch.state(), "Handy bevorzugen: Nein lässt den Schalter aus")
+    ch = next(w for w in W if w.winfo_class() == "TCheckbutton" and "Handy-Hotspot bevorzugen" in txt(w))
+    antwort[0] = False; rief.clear(); fragen.clear(); ch.invoke(); up(2); ok(len(fragen) == 1 and not rief and "selected" not in ch.state(), "Handy bevorzugen: Nein lässt den Schalter aus %s" % ((fragen, rief, ch.state()),))
     antwort[0] = True; rief.clear(); fragen.clear(); ch.invoke(); up(2); ok(len(fragen) == 1 and rief == [("prefer", True, None)], "Handy bevorzugen: Ja")
     thema("Camera / Servos")
     zweimal("Kamera / Servos › Eigenes WLAN AN", lambda: knopf(ns["tr"]("Own Wi-Fi ON")).invoke(), ("hotspot", True))
     zweimal("Kamera / Servos › Eigenes WLAN AUS", lambda: knopf(ns["tr"]("Own Wi-Fi OFF")).invoke(), ("hotspot", False))
-    lab = ttk.Label(root)
-    zweimal("Netzwerk-Art", lambda: app._text_set("net_mode", "client", lab), ("net_mode", "client"))
+    zweimal("Netzwerk-Art", lambda: app._text_set("net_mode", "client", ttk.Label(root)), ("net_mode", "client"))
     root.destroy()
     return 1 if FEHLER else 0
 

@@ -2007,6 +2007,7 @@ function tabsArrange() {
 }
 // open a group / topic of the settings - on its own tab (another tab: go there, ?open= opens it after loading)
 function tabOpen(v) {
+  if (v === "wifi") { location.href = "/settings/verbindung"; return; }   // its card is the page «Verbindung» now (here only when the rows of 639zzzg do not stand yet)
   const al = !document.querySelector('[data-view="' + v + '"]') && document.querySelector('[data-secview="' + v + '"]');   // 4.x: topic shown in a card
   if (al) v = al.dataset.view;
   const d = document.querySelector('#settings [data-view="' + v + '"]'); if (!d) return;

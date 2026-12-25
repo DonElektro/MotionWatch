@@ -86,7 +86,7 @@ def cn_view(lang=None):
     elif st.startswith(("found", "waiting")) or (seen is not None and phone in seen):
         near, pill = True, "in range"
     else:
-        near, pill = None, "remembered"
+        near, pill = None, "saved"
     say2 = ""
     if te.get("on") and not te.get("ready"):
         say2 = tr("phone found, connecting …", L) + " (" + str(te.get("iface") or "") + ")"
@@ -226,7 +226,6 @@ _HX_CN = {
     "not connected with a Wi-Fi": ("mit keinem WLAN verbunden", "connecté à aucun Wi-Fi", "non connesso a nessun Wi-Fi", "collià cun nagin WLAN"),
     "not chosen": ("nicht gewählt", "pas choisi", "non scelto", "betg tschernì"),
     "in range": ("in Reichweite", "à portée", "a portata", "en la portada"),
-    "remembered": ("gespeichert", "enregistré", "salvato", "memorisà"),
     "Signal good, {p} %": ("Signal gut, {p} %", "Signal bon, {p} %", "Segnale buono, {p} %", "Signal bun, {p} %"),
     "Signal fair, {p} %": ("Signal mittel, {p} %", "Signal moyen, {p} %", "Segnale medio, {p} %", "Signal mesaun, {p} %"),
     "Signal weak, {p} %": ("Signal schwach, {p} %", "Signal faible, {p} %", "Segnale debole, {p} %", "Signal flaivel, {p} %"),
@@ -506,12 +505,12 @@ html.mw-apple:not(.sxnight) :is(#ui,.ui) .cn-k{border-color:transparent}
 html.sxnight .cn-k.on .cn-p{color:var(--bg);background:var(--txt)}
 .cn-k>p{margin:7px 0 10px;font-size:14.5px;line-height:1.35;overflow-wrap:anywhere}.cn-k>p.cn-st{margin-top:-4px;color:var(--mut);font-size:13px}.cn-k>p:empty{display:none}
 .cn-a{display:flex;align-items:center;gap:10px;border-radius:14px;padding:9px 13px;background:var(--field);margin-bottom:10px}.cn-a[hidden]{display:none}
-html.mw-kacheln:not(.sxnight) .cn-a{background:color-mix(in srgb,var(--u-fill) 45%,var(--u-s))}
+html.mw-apple:not(.sxnight) .cn-a{background:color-mix(in srgb,var(--u-fill) 45%,var(--u-s))}
 .cn-a>span{flex:1;min-width:0}.cn-a small{display:block;font-size:13px;color:var(--mut)}.cn-a a.cn-u{color:var(--acc2,var(--acc));font-weight:600;font-size:15px;text-decoration:none;overflow-wrap:anywhere}
 .cn-a .cn-qr{flex:none;width:44px;height:44px;margin:-6px -8px -6px 0;display:grid;place-items:center;color:var(--k-sym-farbe,var(--acc))}
 .cn-qr svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
 .cn-sw{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;margin-bottom:6px;font-size:15px;font-weight:500;cursor:pointer}
-.cn-b{display:flex;gap:10px}:is(#ui,.ui) .cn-b>.u-btn{margin:0;flex:1 1 0;min-width:0;min-height:44px;font-size:15px;font-weight:600;padding:6px 8px;border-radius:14px;overflow-wrap:anywhere}
+.cn-b{display:flex;gap:10px}:is(#ui,.ui) .cn-b>.u-btn.u-btn{margin:0;flex:1 1 0;min-width:0;min-height:44px;font-size:15px;font-weight:600;padding:6px 8px;border-radius:14px;overflow-wrap:anywhere}
 :is(#ui,.ui) .cn-b>.u-btn.cn-w{flex-grow:1.35}:is(#ui,.ui) .cn-b>.u-btn.u-2,:is(#ui,.ui) .cn-q.u-2,.cn-dlg .cn-b>.u-btn.u-2{background:var(--u-fill);color:var(--txt)}
 :is(#ui,.ui) .cn-b>.u-btn:disabled{opacity:.55}
 .cn-pau{display:flex;align-items:center;gap:10px;padding:4px 14px 12px;font-size:14px;line-height:1.35}.cn-pau[hidden]{display:none}.cn-pau>span{flex:1;min-width:0}
@@ -529,7 +528,16 @@ html.mw-kacheln:not(.sxnight) .cn-a{background:color-mix(in srgb,var(--u-fill) 4
 .cn-dlg .cn-ri{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:color-mix(in srgb,var(--k-sym-farbe,var(--acc)) 14%,var(--u-s))}.cn-dlg .cn-ri .u-ic{background:transparent}
 .cn-dlg h2{font-size:20px;line-height:1.25;margin:12px 0 8px;overflow-wrap:anywhere}.cn-dlg p{margin:0 0 10px;overflow-wrap:anywhere}.cn-dlg p:empty,.cn-dlg .cn-ad:empty{display:none}
 .cn-dlg .cn-ad{background:var(--field);border-radius:12px;padding:9px 12px;color:var(--acc2,var(--acc));font-weight:600}.cn-dlg .cn-b{margin-top:16px}
-html.mw-kacheln:not(.sxnight) .cn-dlg .cn-ad{background:color-mix(in srgb,var(--u-fill) 45%,var(--u-s))}
+html.mw-apple:not(.sxnight) .cn-dlg .cn-ad{background:color-mix(in srgb,var(--u-fill) 45%,var(--u-s))}
+.cn-dlg:focus{outline:none}
+/* a fold points down (closed) / up (open), a link to the right - as in the sketch */
+:is(#ui,.ui) .u-fold>summary.u-go::after{transform:rotate(90deg)}:is(#ui,.ui) .u-fold[open]>summary.u-go::after{transform:rotate(-90deg)}
+html.mw-kacheln :is(#ui,.ui) .u-fold+.u-fold>summary::before{content:"";position:absolute;top:0;left:54px;right:0;border-top:1px solid color-mix(in srgb,var(--k-text2,var(--mut)) 24%,transparent)}
+/* the four line symbols of the sketch that differ from the usual ones (style «Kacheln» only draws them) */
+#cn-mb>.u-ic{--sym:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 11a8 8 0 0 1 14-4l2 2M20 4v5h-5M20 13a8 8 0 0 1-14 4l-2-2M4 20v-5h5'/%3E%3C/svg%3E")!important}
+#wache>summary>.u-ic{--sym:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z'/%3E%3Cpath d='M9 12l2 2 4-4'/%3E%3C/svg%3E")!important}
+#tests>summary>.u-ic{--sym:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 18a9 9 0 1 1 16 0M12 14l4-5'/%3E%3C/svg%3E")!important}
+#adapter>summary>.u-ic{--sym:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v15M9 6l3-3 3 3M12 14l-5-3V8M12 12l5-3V6'/%3E%3Ccircle cx='12' cy='20' r='1.5'/%3E%3C/svg%3E")!important}
 .opt{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 0;border-top:1px solid var(--line);font-size:14px;cursor:pointer}
 .opt+.opt{margin-top:0}
 .trow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px}
@@ -590,7 +598,7 @@ html.mw-kacheln:not(.sxnight) .cn-dlg .cn-ad{background:color-mix(in srgb,var(--
     <div class="cn-pau" id="cn-pau" hidden><span data-i18n="The automatic pauses because you switched by hand.">The automatic pauses because you switched by hand.</span><button type="button" class="u-btn u-2 cn-q" id="cn-res" data-i18n="Switch on again">Switch on again</button></div></div>
   <div class="u-sub" data-i18n="Guard and tests">Guard and tests</div>
   <div class="u-bl">
-    <details class="u-fold" id="wache"><summary class="u-row u-go"><span class="u-ic">🛡</span><span class="u-t"><span data-i18n="Wi-Fi guard">Wi-Fi guard</span><small id="wache-s" data-i18n="reports jamming attacks on the Wi-Fi">reports jamming attacks on the Wi-Fi</small></span><span class="u-v" id="wache-v"></span></summary>
+    <details class="u-fold" id="wache" data-mwb-skip><summary class="u-row u-go"><span class="u-ic">🛡</span><span class="u-t"><span data-i18n="Wi-Fi guard">Wi-Fi guard</span><small id="wache-s" data-i18n="reports jamming attacks on the Wi-Fi">reports jamming attacks on the Wi-Fi</small></span><span class="u-v" id="wache-v"></span></summary>
       <div class="u-in">
       <div class="mut" data-i18n="guard-note">guard-note</div>
       <div id="gu-st" class="big" style="font-size:20px">–</div>
@@ -603,7 +611,7 @@ html.mw-kacheln:not(.sxnight) .cn-dlg .cn-ad{background:color-mix(in srgb,var(--
       <div class="mut" id="gu-info"></div>
       <div id="gu-alarms"></div>
       </div></details>
-    <details class="u-fold" id="tests"><summary class="u-row u-go"><span class="u-ic">⏱</span><span class="u-t"><span data-i18n="Tests">Tests</span><small id="tests-s" data-i18n="Internet, Wi-Fi around, network check">Internet, Wi-Fi around, network check</small></span><span class="u-v" id="tests-v"></span></summary>
+    <details class="u-fold" id="tests" data-mwb-skip><summary class="u-row u-go"><span class="u-ic">⏱</span><span class="u-t"><span data-i18n="Tests">Tests</span><small id="tests-s" data-i18n="Internet, Wi-Fi around, network check">Internet, Wi-Fi around, network check</small></span><span class="u-v" id="tests-v"></span></summary>
       <div class="u-in">
       <div class="cn-h"><b data-i18n="Internet test">Internet test</b><button type="button" class="u-btn u-2 cn-q" id="b-speed" onclick="run('speed')" data-i18n="Start">Start</button></div>
       <div class="warnbox" data-i18n="speed-warn">speed-warn</div>
@@ -616,7 +624,7 @@ html.mw-kacheln:not(.sxnight) .cn-dlg .cn-ad{background:color-mix(in srgb,var(--
       <div class="tscroll"><table class="tl" id="wifi-tab"></table></div>
       <div class="cn-ln"><a class="u-row u-go" href="/tools#nettest"><span class="u-ic">🎲</span><span class="u-t"><span data-i18n="Network check of the players">Network check of the players</span></span></a><a class="u-row u-go" href="/tools#net"><span class="u-ic">🔎</span><span class="u-t"><span data-i18n="Network scanner">Network scanner</span></span></a></div>
       </div></details>
-    <details class="u-fold" id="adapter"><summary class="u-row u-go"><span class="u-ic">🔌</span><span class="u-t"><span data-i18n="Adapters and repeater">Adapters and repeater</span><small id="adapter-s"></small></span><span class="u-v" id="adapter-v"></span></summary>
+    <details class="u-fold" id="adapter" data-mwb-skip><summary class="u-row u-go"><span class="u-ic">🔌</span><span class="u-t"><span data-i18n="Adapters and repeater">Adapters and repeater</span><small id="adapter-s"></small></span><span class="u-v" id="adapter-v"></span></summary>
       <div class="u-in">
       <div class="cn-h"><b data-i18n="Wi-Fi adapters and repeater">Wi-Fi adapters and repeater</b><button type="button" class="u-btn u-2 cn-q" onclick="dualAct('adapters')" data-i18n="Search again">Search again</button></div>
       <div id="du-st" class="big" style="font-size:20px">–</div>
@@ -689,18 +697,18 @@ async function cnAsk(kind, value) {
     x.append(b0, el("p", "", q.text)); if (q.pw) { const p = el("p"); p.id = "cn-dpw"; p.append(t("Password") + ": ", el("b", "", q.pw)); x.append(p); }
     x.append(el("p", "cn-ad", q.addr), el("p", "", q.tail));
     const bs = el("div", "cn-b"), no = el("button", "u-btn u-2", t("Cancel")), go = el("button", "u-btn", q.go); no.type = go.type = "button"; no.id = "cn-no"; go.id = "cn-yes"; bs.append(no, go);
-    d.append(ri, h, x, bs); dim.append(d); dim.hidden = false; no.focus();
+    d.append(ri, h, x, bs); dim.append(d); dim.hidden = false; d.tabIndex = -1; d.focus();
     return await new Promise(ok => {
       const end = v => { document.removeEventListener("keydown", key, true); dim.onclick = null; dim.hidden = true; dim.textContent = ""; try { from.focus({preventScroll: true}); } catch (e) {} ok(v); };
       const key = e => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); end(false); }
-        else if (e.key === "Tab") { e.preventDefault(); (document.activeElement === no ? go : no).focus(); } };
+        else if (e.key === "Tab") { e.preventDefault(); (document.activeElement === no ? go : document.activeElement === go ? no : e.shiftKey ? go : no).focus(); } };
       document.addEventListener("keydown", key, true); no.onclick = () => end(false); go.onclick = () => end(true); dim.onclick = e => { if (e.target === dim) end(false); }; });
   } finally { ASK = false; }
 }
 // ---- the page: sentences and cards from /api/verbindung ----
 function paint() {
   if (!V) return; const say = $("#cn-say"); say.firstElementChild.className = V.dot; put(say.lastElementChild, V.say);
-  const job = $("#cn-job"); job.className = "cn-job" + (V.job_ok === false ? " bad" : V.job_ok === true ? " ok" : ""); put(job, V.job ? wfJobText(V.job) : "");
+  const job = $("#cn-job"); job.className = "cn-job" + (V.job_ok === false ? " bad" : V.job_ok === true ? " ok" : ""); put(job, V.job && (V.busy || V.job_ok === false) ? wfJobText(V.job) : "");
   V.cards.forEach(k => { const c = $("#cn-" + k.id), ps = c.querySelectorAll(":scope > p"); c.classList.toggle("on", k.on); put(c.querySelector(".cn-p"), k.pill); put(ps[0], k.txt); if (ps[1]) put(ps[1], k.st || ""); });
   // the address stands in the card of the way in use
   const A = $("#cn-adr"), way = V.way && $("#cn-" + V.way); A.hidden = !way; if (way && A.parentNode !== way) way.insertBefore(A, way.querySelector(".cn-sw") || way.querySelector(".cn-b"));
@@ -870,7 +878,8 @@ function wfRender() {
   (WF.saved || []).sort((a, b) => b.prio - a.prio).forEach(s => {
     const r = el("div", "row wf-saved");
     const left = el("span", ""); left.append(el("b", "", s.ssid), document.createTextNode(s.active ? " · " + t("connected") : ""), el("span", "mut", (s.prio > 0 ? " · " + t("preferred") : "") + (s.auto ? "" : " · " + t("no auto connect"))));
-    const x = el("button", "sec", "✕"); x.type = "button"; x.title = t("Forget network"); x.style.padding = "3px 9px";
+    if ((WF.hsp || {}).ssid === s.ssid) left.append(el("span", "hsp-tag", t("My phone hotspot")));
+    const x = el("button", "sec", "✕"); x.type = "button"; x.title = t("Forget network"); x.setAttribute("aria-label", x.title); x.style.padding = "3px 9px";
     x.onclick = async () => { if (await cnAsk("forget", s.ssid)) await wfPost({action: "forget", id: s.id}); };
     r.append(left, x); S.appendChild(r);
   });
@@ -984,6 +993,7 @@ def _cn_keys():
 def _pf_cn(out, active, page):                                 # PAGE_FILTERS: the texts of the page
     if "/*CNDE*/" in out:
         de = {k: DE[k] for k in sorted(_cn_keys() | set(_CN_DE)) if k in DE}
+        de["Connection"] = "Verbindung"                         # (DE: «Anschluss», the plug of the GPS module)
         js = lambda d: json.dumps(d, ensure_ascii=False).replace("</", "<\\/")
         out = out.replace("/*CNDE*/", "Object.assign(I18N.de, " + js(de) + "); I18N.en = Object.assign(I18N.en || {}, " + js(CN_EN) + ");", 1)
     return out
@@ -1059,6 +1069,29 @@ def cn_tk_top(app, parent):
     paint()
 
 
+# ---- the manual: one paragraph in «System & network», before the one about the phone hotspot (639zzzzy) -----------------------------------------
+HELP_CN = {
+    "de": '<p id="cn-help"><b>📶 Verbindung (Einstellungen → Netz &amp; Zugang → WLAN / Hotspot):</b> Eine Seite für alles, was MoveEye ins Netz bringt. Zuoberst steht, wo es gerade ist. Darunter die drei Wege als Karten: <b>WLAN</b>, <b>Handy-Hotspot</b> (auch per USB-Kabel) und <b>eigenes WLAN</b>; der aktive ist blau umrandet und zeigt die Adresse dieser Seite mit QR-Code. Vor jedem Wechsel fragt MoveEye nach und sagt, wie du danach wieder hineinkommst. Klappt der Wechsel in ein anderes Netz nicht, geht es nach etwa einer Minute zurück. Beim eigenen WLAN wechselt es nicht sicher von selbst zurück: Merke dir vorher Name und Passwort. Unter «Wenn kein Netz da ist» wählst du, was MoveEye dann macht. Schaltest du von Hand um, macht diese Automatik Pause, bis du auf «Wieder einschalten» tippst. Unten eingeklappt: WLAN-Wächter, Tests (Internet, WLAN-Umgebung), Adapter und Repeater. Mit einem LAN-Kabel steht oben «Kein WLAN, Internet geht». Im Pi-Fenster steht dasselbe unter Einstellungen → WLAN / Hotspot, Wächter und Tests öffnen dort den Browser.</p>',
+    "en": '<p id="cn-help"><b>📶 Connection (Settings → Network &amp; access → Wi-Fi / hotspot):</b> one page for everything that brings MoveEye into the network. On top you see where it is right now. Below are the three ways as cards: <b>Wi-Fi</b>, <b>phone hotspot</b> (also over the USB cable) and <b>own Wi-Fi</b>; the one in use has a blue frame and shows the address of this page with a QR code. Before every change MoveEye asks and tells you how to get in again. If the change to another network does not work, it goes back after about a minute. With the own Wi-Fi it does not surely switch back by itself: note the name and password first. Under «When no network is there» you choose what MoveEye does then. If you switch by hand, this automatic pauses until you tap «Switch on again». Folded at the bottom: Wi-Fi guard, tests (internet, Wi-Fi around), adapters and repeater. With a LAN cable the top line says «No Wi-Fi, internet works». The Pi window shows the same under Settings → Wi-Fi / hotspot; guard and tests open the browser there.</p>',
+    "fr": '<p id="cn-help"><b>📶 Connexion (Réglages → Réseau &amp; accès → Wi-Fi / point d’accès) :</b> une page pour tout ce qui relie MoveEye au réseau. En haut, tu vois où il se trouve maintenant. En dessous, les trois chemins sous forme de cartes : <b>Wi-Fi</b>, <b>point d’accès du portable</b> (aussi par câble USB) et <b>propre Wi-Fi</b> ; celui en service est encadré en bleu et montre l’adresse de cette page avec un code QR. Avant chaque changement, MoveEye demande confirmation et dit comment revenir. Si le passage à un autre réseau échoue, il revient après environ une minute. Avec le propre Wi-Fi, il ne revient pas à coup sûr tout seul : note d’abord le nom et le mot de passe. Sous « S’il n’y a pas de réseau », tu choisis ce que fait alors MoveEye. Si tu changes à la main, cet automatisme fait une pause jusqu’à « Réactiver ». Repliés en bas : surveillance du Wi-Fi, tests (Internet, Wi-Fi alentour), adaptateurs et répéteur. Avec un câble LAN, la ligne du haut dit « Pas de Wi-Fi, Internet fonctionne ». La fenêtre du Pi montre la même chose sous Réglages → Wi-Fi / point d’accès ; surveillance et tests y ouvrent le navigateur.</p>',
+    "it": '<p id="cn-help"><b>📶 Connessione (Impostazioni → Rete &amp; accesso → Wi-Fi / hotspot):</b> una pagina per tutto ciò che porta MoveEye in rete. In alto vedi dove si trova adesso. Sotto ci sono le tre vie come schede: <b>Wi-Fi</b>, <b>hotspot del cellulare</b> (anche via cavo USB) e <b>Wi-Fi proprio</b>; quella in uso ha il bordo blu e mostra l’indirizzo di questa pagina con il codice QR. Prima di ogni cambio MoveEye chiede conferma e dice come rientrare. Se il passaggio a un’altra rete non funziona, torna indietro dopo circa un minuto. Con il Wi-Fi proprio non torna sicuramente da solo: annota prima nome e password. In «Se non c’è rete» scegli che cosa fa allora MoveEye. Se cambi a mano, questo automatismo va in pausa finché tocchi «Riattiva». Chiusi in basso: guardia Wi-Fi, test (Internet, Wi-Fi vicini), adattatori e ripetitore. Con un cavo LAN in alto si legge «Nessun Wi-Fi, Internet funziona». La finestra del Pi mostra lo stesso in Impostazioni → Wi-Fi / hotspot; guardia e test vi aprono il browser.</p>',
+    "rm": '<p id="cn-help"><b>📶 Connexiun (Parameters → Rait &amp; access → WLAN / hotspot):</b> ina pagina per tut quai che porta MoveEye en la rait. Sisum vesas ti, nua ch’el è gist. Sutvart èn las trais vias sco cartas: <b>WLAN</b>, <b>hotspot dal telefonin</b> (er sur il cabel USB) ed <b>agen WLAN</b>; quella activa ha in ur blau e mussa l’adressa da questa pagina cun in code QR. Avant mintga midada dumonda MoveEye e di, co che ti vegns puspè en. Sche la midada en in’autra rait na va betg, returna el suenter var ina minuta. Tar l’agen WLAN na returna el betg segir da sez: noda ordavant num e pled-clav. Sut «Sch’i na dat nagina rait» tschernas ti, tge che MoveEye fa lura. Sche ti midas a maun, fa questa automatica pausa, fin che ti tutgas «Puspè activar». Giudim, faldà ensemen: guardian dal WLAN, tests (internet, WLAN enturn), adapters e repeater. Cun in cabel LAN stat sisum «Nagin WLAN, internet va». La fanestra dal Pi mussa il medem sut Parameters → WLAN / hotspot; guardian e tests avran là il navigatur.</p>',
+}
+
+
+def _help_cn(doc, lang):
+    i = doc.find('<p id="hsp-help"')
+    return doc if i < 0 or 'id="cn-help"' in doc else doc[:i] + HELP_CN[lang] + doc[i:]
+
+
+_hp_en_cn = HELP_PAGE.find('<div lang="en">')
+if _hp_en_cn > 0:
+    HELP_PAGE = _help_cn(HELP_PAGE[:_hp_en_cn], "de") + _help_cn(HELP_PAGE[_hp_en_cn:], "en")
+for _L in ("fr", "it", "rm"):
+    if HELP_X.get(_L):
+        HELP_X[_L] = _help_cn(HELP_X[_L], _L)
+
+
 def cn_selftest():
     """texts in 5 languages, the question for every kind, no password in the state"""
     miss = [k for k in _cn_keys() if k not in DE or any(k not in TRX[L] for L in ("fr", "it", "rm"))]
@@ -1076,6 +1109,7 @@ def cn_selftest():
     assert cn_ask("x") is None and cn_ask("mode", "x") is None and cn_ask("connect", "") is None
     assert "/api/verbindung" in LOCK_DENY_PATHS and "/api/verbindung" in APPKEY_DENY_PATHS
     assert any(it[0] == "wifi" and it[5:] == ["/settings/verbindung"] for _g, its in (MS_PAGES or {}).get("settings", []) for it in its) or not MS_PAGES
+    assert HELP_PAGE.count('id="cn-help"') == 2 and all('id="cn-help"' in HELP_X[L] for L in ("fr", "it", "rm") if HELP_X.get(L)), "639zzzzzzzzzzzzzzx: manual"
     return "%d kinds of questions, 5 languages" % len(CN_KINDS)
 
 
