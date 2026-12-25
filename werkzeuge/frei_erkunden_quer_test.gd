@@ -164,7 +164,7 @@ func _quer(p, sz: String, gr: Vector2i) -> void:
 	_ruhe(p)
 	await wait(0.3)
 	var H := _teile(p)
-	var hd: Array = (kn + ["☰ Menü", "Camp", "Stick", "Blinki"]).filter(func(k): return H.has(k) and H.has("Hund") and (H[k] as Rect2).intersects(H["Hund"]))
+	var hd: Array = (kn + ["☰ Menü", "Camp", "Stick", "Blinki", "Auge", "Uhr", "Kompass"]).filter(func(k): return H.has(k) and H.has("Hund") and (H[k] as Rect2).intersects(H["Hund"]))
 	ok("%s: Hund-Leiste offen %s: überdeckt keinen Knopf und nicht den Stick %s" % [was, H.get("Hund"), hd], H.has("Hund") and hd.is_empty()
 			and Rect2(Vector2.ZERO, root.get_visible_rect().size).encloses(H["Hund"]))
 	await _bild("%s_%dx%d_hund" % [sz, gr.x, gr.y])

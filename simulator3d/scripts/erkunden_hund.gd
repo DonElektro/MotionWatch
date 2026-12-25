@@ -72,6 +72,7 @@ var _erde: CPUParticles3D = null
 var _loch: MeshInstance3D = null
 var meldung := ""
 var _sig := ""
+var _nochmal := 0                      # phone across: the rows of the bar fit its new width only in the next frames
 var _ziele: Node3D = null            # hund_beissziele.gd: Äste, Stöcke, Wanderstöcke um den Startplatz
 var _ziele_szene := ""
 var _riemen: MeshInstance3D = null   # der Riemen am getragenen Rucksack
@@ -294,6 +295,11 @@ func _process(dt: float) -> void:
 		_sig = sig
 		_beschriften()
 		_layout()
+		_nochmal = 2
+	elif _nochmal > 0:
+		_nochmal -= 1
+		if person.touch != null and person.touch.quer():
+			_layout()
 	_rad_tick()
 	_spielzeug_tick(dt)
 	if not bereit():

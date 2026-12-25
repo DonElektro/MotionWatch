@@ -22,6 +22,7 @@ var main
 var art := ""                        # "" | klettern | abseilen | seil_fehlt
 var knopf: Button
 var _t := 0.0
+var _fuer := []                      # [text, room]: the font size is chosen for these
 
 
 func _ready() -> void:
@@ -111,7 +112,13 @@ func _process(dt: float) -> void:
 	knopf.modulate.a = 1.0 if art != "seil_fehlt" else 0.8
 	var s: Vector2 = knopf.get_viewport_rect().size
 	var quer: bool = person.touch != null and person.touch.quer()
-	knopf.add_theme_font_size_override("font_size", 14 if quer and art == "seil_fehlt" else 16)
+	var platz: float = person.touch.mitte().size.x if quer else INF
+	if _fuer != [knopf.text, platz]:                         # phone across: a little smaller when the text is longer than the room
+		_fuer = [knopf.text, platz]
+		for fs in [16, 14, 13, 12, 11]:
+			knopf.add_theme_font_size_override("font_size", fs)
+			if knopf.get_combined_minimum_size().x <= platz:
+				break
 	knopf.size = knopf.get_combined_minimum_size()
 	knopf.position = Vector2(clampf((s.x - knopf.size.x) * 0.5, 4.0, maxf(4.0, s.x - knopf.size.x - 4.0)), s.y * 0.62)
 	if quer:                                                 # phone across: between the edge buttons and the stick, below the compass
