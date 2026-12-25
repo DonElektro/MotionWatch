@@ -10,6 +10,8 @@ extends RefCounted
 ##   * «Weiterspielen» (Geschichten-Karte, Kapitelwähler): das Kapitel startet am ANFANG dieses Abschnitts (wie der Sprung zu
 ##     einer Szene), mit den gemerkten Funden / Abzeichen; Tageszeit, Wetter, Tor und Ofen aus den Filmen davor werden nachgeholt.
 ##     Nicht gemerkt wird der einzelne Schritt mitten im Abschnitt (Rätsel-Zustände der Kapitel wären sonst halb da).
+##   * Fundbuch (24.12.2026, kit_fundbuch.gd): «funde» eines Kapitels wächst schon beim Finden (funde_merken), nicht erst am Ende;
+##     es wird nie weniger, auch wenn man ein Kapitel nochmals spielt. Alte Spielstände haben dasselbe Feld und gehen weiter.
 ##   * Alte Spielstände: fehlt «k_stand» (oder ist es kaputt), gilt «nichts gespielt» – der alte Ablauf (bergtal_abenteuer.gd,
 ##     eigene Dateien) wird nicht angefasst und bleibt auf der Karte, solange im neuen Modus nichts begonnen ist.
 ##   * Tests / Kapitel-Sprung des Entwicklers (Engine-Meta «dev_test») und «figur_test» speichern nichts.
@@ -125,6 +127,41 @@ static func kapitel_fertig(kit) -> void:
 			break
 	d["lauf"] = {"kapitel": nx, "szene": "", "erledigt": [], "funde": [], "merker": [], "abzeichen": [], "nass": 0} if nx > 0 else {}
 	_schreiben(d)
+
+
+static func funde_merken(kit) -> void:
+	"""a find goes into the book at once (kit_hud.gd, only when there is a new one)"""
+	if _still(kit) or not int(kit.kapitel) in KAPITEL or (kit.funde as Dictionary).is_empty():
+		return
+	var d := stand()
+	var k := str(int(kit.kapitel))
+	var alt: Array = d["funde"].get(k, [])
+	var n := alt.size()
+	for id in (kit.funde as Dictionary).keys():
+		if not str(id) in alt:
+			alt.append(str(id))
+	if alt.size() > n:
+		d["funde"][k] = alt
+		_schreiben(d)
+
+
+static func alle_funde(kit = null) -> Dictionary:
+	"""{"3": [ids], …}: everything found on this place - kept, in the running chapter and just now"""
+	var d := stand()
+	var o: Dictionary = (d["funde"] as Dictionary).duplicate(true)
+	var mehr: Array = []
+	if not (d["lauf"] as Dictionary).is_empty():
+		mehr.append([str(int(d["lauf"]["kapitel"])), d["lauf"]["funde"]])
+	if kit != null:
+		mehr.append([str(int(kit.kapitel)), (kit.funde as Dictionary).keys()])
+	for e in mehr:
+		var L: Array = o.get(e[0], [])
+		for id in e[1]:
+			if not str(id) in L:
+				L.append(str(id))
+		if not L.is_empty():
+			o[e[0]] = L
+	return o
 
 
 # ---- what the menus ask ------------------------------------------------------------------------------------------------------

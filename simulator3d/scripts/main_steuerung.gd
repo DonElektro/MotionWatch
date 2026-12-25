@@ -781,6 +781,11 @@ func _explore_person(d: Dictionary) -> void:
 		main.weather = str(d["weather"])
 	if d.has("sache"):                                   # Etappe 3: lampe | feldstecher | essen | kochen | trinken | auffuellen | …
 		p.sachen.tu(str(d["sache"]))
+	if d.has("tour") and p.get("touren") != null:        # Tagestouren (24.12.2026): id = beginnen, "" = beenden
+		if str(d["tour"]) == "":
+			p.touren.beenden()
+		else:
+			p.touren.starten(str(d["tour"]))
 	if d.has("zoom"):
 		p.sachen.set_zoom(float(d["zoom"]))
 	if d.has("camp") and d["camp"] is Dictionary and p.get("camp") != null:   # «Camp aufstellen» (22.11.2026): erkunden_camp.gd steuern()

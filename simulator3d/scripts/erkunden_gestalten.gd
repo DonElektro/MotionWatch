@@ -26,7 +26,8 @@ const INHALT := {"person": [["sex", "Geschlecht"], ["alter", "Alter"], ["groesse
 		"rucksack": [],
 		"welt": [],
 		"unterwegs": [["stufe", "Darstellung der Figur"], ["ex_kraft_echt", "Kraft, Hunger, Durst, Kälte: «Echt» (aus = «Entspannt»)"], ["ex_maggie", "Maggie kommt mit"], ["ex_blinki", "Blinki kommt mit"],
-				["ex_mw_sieht", "MoveEye sieht die Figur (Bild und Alarm)"], ["ex_auge", "Auge-Symbol «MoveEye sieht dich»"]]}
+				["ex_mw_sieht", "MoveEye sieht die Figur (Bild und Alarm)"], ["ex_auge", "Auge-Symbol «MoveEye sieht dich»"],
+				["ex_ankunft", "Kamera zeigt neue Orte beim ersten Besuch"]]}
 
 # Reiter Gesicht: diese Zeilen sind zugeklappt, bis man sie antippt (3.129.0, auf dem Handy war der Reiter viermal zu hoch)
 const KLAPP := {"r_nase": "Regler", "r_kinn": "Regler", "r_wangen": "Regler", "r_augen": "Regler", "haut": "Farben", "augen": "Farben"}

@@ -5358,6 +5358,8 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `erkunden_hinweise_test.gd` – Test «Hinweise beim Frei erkunden» (E1, Freigabe des Besitzers 24.12.2026): Meldung bei Funden trotz ruhigem Bildschirm,
 - `erkunden_hund_test.gd` – Test «Frei erkunden: Person ODER Hund steuern» (Besitzer 29.11.2026), ohne Bild, mit der echten Welt (main.tscn):
 - `erkunden_sachen_test.gd` – Test «Frei erkunden mit eigener Figur», Etappe 3 (Besitzer 21.11.2026): Rucksack und Sachen, Kraft «Entspannt» / «Echt».
+- `erkunden_touren_test.gd` – Test «Tagestouren» (E2, Freigabe des Besitzers 24.12.2026): jede Tour von Anfang bis Ende begehbar auf der Landschaft des
+- `erkunden_touren_wege.gd` – Werkzeug (kein Test): rechnet die Wege der Tagestouren (simulator3d/scripts/erkunden_touren.gd, WEGE) auf der Landschaft des
 - `erststart_test.py` – Test «Eins nach dem anderen» (Teil 639zzs): beim Öffnen der Startseite ist nie mehr als eines sichtbar.
 - `farbstimmung_pruefen.gd` – Prüfung «Flora und Fauna» Paket 2: die Farbstimmung der freien Ansicht (scripts/farbstimmung.gd) darf die Bilder der
 - `favoriten_test.py` – Test «★ Favoriten» (Teil 639zzzi).
@@ -5450,8 +5452,10 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `karten_test.py` – MoveEye: Test der Offline-Karte Schweiz (Teil 639zzq, werkzeuge/karten/paket.py).
 - `ki_messen.py` – «Blinki fragen» am echten Pi messen (für den Besitzer, freiwillig) – wie schnell, wie heiss, wie gut auf Deutsch.
 - `ki_test.py` – Test «Blinki fragen» (MoveEye Teile 639zzzzk_blinki_*) – ohne echtes Modell, ohne Internet.
+- `kit_ausblicke_test.gd` – Test der Ausblicke in den sieben Kapiteln (G4, kit_ausblicke.gd, kit_regie.gd ausblick()) und der Ankunft beim «Frei erkunden»
 - `kit_bellen_test.gd` – Maggies Bellen kommt von Maggie selbst (Sim 3.127.0; vorher lag der Ton auf Talhöhe 0, Hunderte Meter unter ihr), ohne Bild:
 - `kit_figur_test.gd` – Test des Abenteuer-Kits (Grossvater-Neubau 20.11.2026: kit_abenteuer.gd, kit_figur.gd, kit_parcours.gd, kit_regie.gd,
+- `kit_fundbuch_test.gd` – Fundbuch und freiwillige Funde («Die Karte des Grossvaters», Besitzer 24.12.2026), mit der echten Welt, ohne Bild:
 - `kit_haltung_test.gd` – «Die Karte des Grossvaters» mit den Bewegungen von «Frei erkunden» (22.11.2026, figur_haltung.gd), echte Welt, ohne Bild:
 - `kit_k1_test.gd` – Kapitel 1 «Die Karte» (Grossvater Phase 2, 21.11.2026) einmal ganz durchspielen, mit der echten Welt, ohne Bild:
 - `kit_k3_test.gd` – Kapitel 3 «Der Seeblock» (Grossvater Phase 2, 22.11.2026) einmal ganz durchspielen, mit der echten Welt, ohne Bild:
@@ -5838,6 +5842,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `ein_fenster.gd` – Ein Fenster aufs Mal (Besitzer 23.12.2026: «dass immer nur ein Fenster offen ist»): geht ein grosses Fenster auf, geht das
 - `einbruch.gd` – Einbruch-Abläufe (Paket «real-einbruch», 31.10.2026): echte Diebstahl- und Einbruch-Muster auf dem Campingplatz als
 - `entdecken.gd` – «Entdecken belohnen» (Erlebniswelt Punkt 20–23, Besitzer 31.10.2026, Stil «dezent»): ein System für ALLE Szenen.
+- `erkunden_ankunft.gd` – «Frei erkunden», Ankunft (E3, Freigabe des Besitzers 24.12.2026): kommt die Figur zum ersten Mal zu Fuss an einen Ort mit
 - `erkunden_begleiter.gd` – «Frei erkunden mit eigener Figur», Etappe 2 (Besitzer 21.11.2026): Begleiter und «MoveEye sieht dich». Ein Kind von
 - `erkunden_camp.gd` – «Camp aufstellen» beim Frei erkunden (Fragebogen des Besitzers 22.11.2026, 13:10–13:16). Ein Kind von explore_person.gd
 - `erkunden_camp_daten.gd` – «Camp aufstellen» beim Frei erkunden (Fragebogen des Besitzers 22.11.2026, 13:10–13:16): nur Daten und Regeln, ohne Knoten -
@@ -5851,6 +5856,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `erkunden_sachen.gd` – «Frei erkunden mit eigener Figur», Etappe 3 (Besitzer 21.11.2026): was die Sachen im Rucksack tun, und die Kraft.
 - `erkunden_tasten.gd` – «Frei erkunden»: Tastenbelegung frei wählbar (Besitzer 29.11.2026, Fragebogen 09:07). Ein Kind von explore_person.gd
 - `erkunden_touch.gd` – «Frei erkunden mit eigener Figur» (Besitzer 21.11.2026): die Knöpfe für Handy / iPad am linken Bildrand, solange man als
+- `erkunden_touren.gd` – «Frei erkunden», Tagestouren (E2, Freigabe des Besitzers 24.12.2026): vier Touren im Bergtal, gewählt im Menü «Rucksack».
 - `erkunden_welt.gd` – «Frei erkunden mit eigener Figur» (Besitzer 21.11.2026, Etappe 1): was die Welt der Figur beim Erkunden bietet -
 - `erlebniswelt.gd` – 3D-4.x «Erlebniswelt Ferienpark am See» (Besitzer 31.10.2026, Vignetten 1–19 + Schnecken-Rennen aus 22, Stil «dezent»):
 - `events.gd` – Little stories that play by themselves (from 3D-3.40): a break-in attempt, a barbecue evening, coming home late, a
@@ -5937,9 +5943,11 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `kidaten.gd` – «KI-Daten aufräumen» (Wunsch des Besitzers, 29.10.2026): die Trainingspakete (dataset.gd) brauchen viel Platz – jedes liegt als
 - `kids.gd` – 3D-3.69: the «Kinder» mode of the panel - big colourful buttons with pictures, short sentences in the «Du» form,
 - `kit_abenteuer.gd` – Abenteuer-Kit (Grossvater-Neubau «Die Karte des Grossvaters» im Uncharted-Stil, Besitzer 20.11.2026) – der Rahmen:
+- `kit_ausblicke.gd` – Grossvater, Kapitel 1–7: die Ausblicke (G4, Freigabe des Besitzers 24.12.2026): 1 bis 2 Stellen pro Kapitel, an denen die
 - `kit_aussehen.gd` – Aussehen in «Die Karte des Grossvaters» mit der neuen Spielfigur (figur_kopf.gd, Besitzer 23.12.2026):
 - `kit_bruecke.gd` – Die Hängebrücke von Kapitel 2 stürzt ein, WÄHREND man rennt (G3, Besitzer 24.12.2026: «Bretter fallen hinter der Figur»).
 - `kit_figur.gd` – Abenteuer-Kit (Grossvater-Neubau, Besitzer 20.11.2026): die eigene Spielfigur in der dritten Person - gehen, rennen,
+- `kit_fundbuch.gd` – Fundbuch im Pausenmenü von «Die Karte des Grossvaters» (Besitzer 24.12.2026): alle Funde der Kapitel 1 bis 7 mit ihrem Text;
 - `kit_hud.gd` – Abenteuer-Kit (Grossvater-Neubau, Besitzer 20.11.2026): der schlanke Bildschirm statt der Seitenspalte – nur das Nötigste:
 - `kit_k1_daten.gd` – «Die Karte des Grossvaters» – Neubau Phase 2, Kapitel 1 «Die Karte» (Besitzer 21.11.2026: Vorschlag freigegeben): der Abend
 - `kit_k2_daten.gd` – «Die Karte des Grossvaters» – Neubau, Kapitel 2 «Wo der Bach zweimal fällt» (Besitzer 20.11.2026, Geschichte freigegeben

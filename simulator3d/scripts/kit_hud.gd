@@ -4,7 +4,7 @@ extends CanvasLayer
 ## Untertitel (Sprecher farbig), Kino-Balken, Blende, Rückblenden-Farbe, Hochzieh- / Balance-Anzeige, kurze Meldungen.
 ## Handy / iPad (Touch): Stick links, rechts «Aktion» und «Springen/Greifen», Wischen in der rechten Hälfte = umschauen;
 ## die Kamera folgt sonst von selbst (kit_regie.gd). Pause-Menü: Weiter · (nach 90 s ohne Fortschritt: Zum nächsten Abschnitt
-## springen) · Zum Checkpoint · Steuerung · Beenden.
+## springen) · Zum Checkpoint · Steuerung · Fundbuch (kit_fundbuch.gd) · Beenden.
 ## Alle anderen Ebenen (Bedienfeld, Fenster, Leiste) blendet kit_abenteuer.gd aus, solange gespielt wird.
 ## Gebaut wird einmal; jedes Bild werden nur Texte / Positionen gesetzt, wenn sie sich ändern (kein Neubau).
 
@@ -57,6 +57,10 @@ var _toast: Label
 var _toast_bis := 0.0
 var _menu: PanelContainer
 var _menu_gitter: GridContainer
+var _menu_inhalt: VBoxContainer         # das Pausenmenü selbst; das Fundbuch ersetzt es im gleichen Fenster
+var _fundbuch = null                    # kit_fundbuch.gd, nur solange es offen ist
+var _fundbuch_btn: Button
+var _funde_n := 0                       # so viele Funde sind schon ins Fundbuch gemerkt (kit_stand.gd)
 var _kinder_schalter: CheckButton = null
 var _y_schalter: CheckButton                # «Y umkehren» im Pausenmenü (padmap.y_schalter)
 var _hilfe: Label
@@ -257,6 +261,7 @@ func _bau_menu() -> void:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 10)
 	_menu.add_child(v)
+	_menu_inhalt = v
 	var t := _label(22, Color(1, 0.9, 0.7))
 	t.text = T.t("Pause")
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -273,6 +278,21 @@ func _bau_menu() -> void:
 		b.custom_minimum_size = Vector2(260, 46)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.pressed.connect(e[1])
+		if str(e[0]) == "Steuerung":                           # «Steuerung» und «Fundbuch» teilen sich eine Zeile: das Menü wird nicht höher
+			var zeile := HBoxContainer.new()
+			zeile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			zeile.add_theme_constant_override("separation", 10)
+			_menu_gitter.add_child(zeile)
+			_fundbuch_btn = Button.new()
+			_fundbuch_btn.name = "fundbuch_auf"
+			_fundbuch_btn.text = T.t("Fundbuch")
+			_fundbuch_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			_fundbuch_btn.pressed.connect(func(): fundbuch(true))
+			b.custom_minimum_size = Vector2(120, 46)
+			_fundbuch_btn.custom_minimum_size = Vector2(120, 46)
+			zeile.add_child(b)
+			zeile.add_child(_fundbuch_btn)
+			continue
 		_menu_gitter.add_child(b)
 		if str(e[0]) == "Weiterspielen":                       # stuck in one step (kit_abenteuer.gd stecken_s(), 90 s or its «fest_s»): the way out
 			_abschnitt_btn = Button.new()
@@ -317,6 +337,34 @@ func _bau_menu() -> void:
 	hv.add_child(hilfe_griff)
 	hv.add_child(_hilfe)
 	_hilfe.visible = true
+
+
+func fundbuch(on: bool) -> void:
+	"""the book of the finds in the window of the pause menu (one big window at a time); closed: the pause menu again"""
+	if on == (_fundbuch != null):
+		return
+	hilfe_panel.visible = false
+	_menu_inhalt.visible = not on
+	if on:
+		_fundbuch = preload("res://scripts/kit_fundbuch.gd").new(kit)
+		_fundbuch.zu = func(): fundbuch(false)
+		_menu.add_child(_fundbuch)
+		_fundbuch.zu_btn.grab_focus()
+	else:
+		_menu.remove_child(_fundbuch)
+		_fundbuch.queue_free()
+		_fundbuch = null
+		if _menu.visible:
+			_fundbuch_btn.grab_focus()
+	_menu_ort()
+
+
+func _menu_ort() -> void:
+	_menu_gitter.columns = 2 if _vs().y < 480.0 and _vs().x >= 600.0 else 1
+	if _fundbuch != null:
+		_fundbuch.anpassen(_vs())
+	_menu.size = Vector2.ZERO
+	_menu.position = (_vs() - _menu.get_combined_minimum_size()) * 0.5
 
 
 func _hilfe_text() -> String:
@@ -426,7 +474,7 @@ func _layout() -> void:
 			var sb = b.get_theme_stylebox(st)
 			if sb is StyleBoxFlat:
 				(sb as StyleBoxFlat).set_corner_radius_all(int(b.size.x * 0.5))   # (999 drew a seam)
-	_menu.position = (s - _menu.get_combined_minimum_size()) * 0.5
+	_menu_ort()
 	_last = {}
 
 
@@ -491,6 +539,9 @@ func tick(real_dt: float) -> void:
 			_kette_los()
 	if not has_meta("kein_messen"):
 		_messen(real_dt)
+	if (kit.funde as Dictionary).size() != _funde_n:         # ein neuer Fund: gleich ins Fundbuch, nicht erst beim nächsten Abschnitt
+		_funde_n = (kit.funde as Dictionary).size()
+		preload("res://scripts/kit_stand.gd").funde_merken(kit)
 	var s := _vs()
 	var bh: float = float(kit.regie.balken) * s.y * 0.1
 	(_bars[0] as ColorRect).size = Vector2(s.x, bh)
@@ -616,6 +667,7 @@ func menu(on: bool) -> void:
 	if on != _menu.visible:
 		_karten_weg(on)
 	_menu.visible = on
+	fundbuch(false)
 	if on:
 		_hilfe.text = _hilfe_text()
 	if _kinder_schalter != null:
@@ -625,9 +677,7 @@ func menu(on: bool) -> void:
 	if _y_schalter != null:
 		_y_schalter.set_pressed_no_signal(bool(kit.main.pad_inv_y))
 	hilfe_panel.visible = false
-	_menu_gitter.columns = 2 if _vs().y < 480.0 and _vs().x >= 600.0 else 1
-	_menu.size = Vector2.ZERO
-	_menu.position = (_vs() - _menu.get_combined_minimum_size()) * 0.5
+	_menu_ort()
 
 
 func blende(secs: float) -> void:
