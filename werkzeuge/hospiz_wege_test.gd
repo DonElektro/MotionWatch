@@ -96,6 +96,7 @@ func _start() -> bool:
 	w = h.get("wege")
 	pruef(bool(h.set_password(PW)["ok"]) and h.may_play(), "Test-Passwort, entsperrt")
 	m.kids_on = false
+	m.reduce_motion = "aus"                                 # (sonst laufen die Filme von hospiz_filme.gd nicht)
 	h.command({"do": "start", "chapter": 1, "strength": 0.0, "end": "offen"})
 	var ok: bool = await _bis(func(): return h.running and str(h.phase) == "intro", 90.0)
 	pruef(ok, "Nacht 1 bereit")
@@ -199,7 +200,7 @@ func _lauf() -> void:
 	Engine.remove_meta("hospiz_wie_web")
 	pruef(w.an(), "PC / Handy-App: hospiz_wege.gd ist an")
 	h.command({"do": "start", "chapter": 1, "strength": 0.0})
-	await _bis(func(): return h.running and str(h.phase) == "intro", 60.0)
+	await _bis(func(): return h.filme.laeuft(), 60.0)
 	pruef(h.filme.laeuft() and h._card == null and str(w.modus) == "", "Nacht 1: zuerst der Film «Ankunft»")
 	h.filme.ueberspringen()
 	pruef(not h.filme.laeuft() and h._card != null, "danach die Karte der ersten Nacht")
@@ -342,7 +343,7 @@ func _rechtecke() -> Dictionary:
 	var d := {}
 	var was := {"Leiste der Wege": w._leiste, "Blinki": h.spiel._sag, "Leiste des Hospizes": h.spiel._bar, "Hund-Leiste": p.hund._bar,
 			"Kompass": p.sachen._kompass, "Uhr": p.sachen._uhr, "Auge": p.begleiter.auge, "Leiste oben": m.explore, "Menü": p.ruhe.knopf,
-			"Camp": p.camp.knopf, "Stick": m.handy.dpad if m.handy.dpad.is_visible_in_tree() else m.rover_pad}
+			"Camp": p.camp.knopf, "Stick": w._stick()}
 	for id in p.touch.knoepfe:
 		was["Rand " + str(id)] = p.touch.knoepfe[id]
 	for k in was:
@@ -376,9 +377,34 @@ func _nichts_ueberdeckt(wo: String) -> void:
 		pruef(schlecht.is_empty(), "%s bei %d × %d: nichts überdeckt%s" % [wo, gr.x, gr.y, "" if schlecht.is_empty() else " - " + ", ".join(schlecht)])
 		if not schlecht.is_empty() or OS.get_environment("HOSPIZ_RECHT") != "":
 			print("   ", d)
+	# Handy: mit dem Finger wirklich gehen (der grüne Stick ist dort ausgeblendet)
+	root.size = Vector2i(390, 844)
+	await _warte(0.6)
+	var st: Control = w._stick()
+	var p0: Vector3 = p.figur.pos()
+	var von: Vector2 = st.get_global_rect().get_center()
+	for e in [[true, von], [false, von + Vector2(0, 50)]]:       # nach unten: zurück (vorne kann eine Wand sein)
+		var ev: InputEvent = InputEventMouseButton.new() if e[0] else InputEventMouseMotion.new()
+		ev.position = e[1]
+		ev.global_position = e[1]
+		if e[0]:
+			ev.button_index = MOUSE_BUTTON_LEFT
+			ev.pressed = true
+			ev.button_mask = MOUSE_BUTTON_MASK_LEFT
+			Input.parse_input_event(ev.duplicate())
+		root.push_input(ev)
+		await process_frame
+	await _warte(1.0)
+	pruef(st != m.rover_pad and p.figur.pos().distance_to(p0) > 0.3, "%s, Handy: mit dem Stick gehen (%.1f m)" % [wo, p.figur.pos().distance_to(p0)])
+	var los := InputEventMouseButton.new()
+	los.button_index = MOUSE_BUTTON_LEFT
+	los.position = von
+	Input.parse_input_event(los)
+	await _warte(0.3)
 	p.touch.forced = -1
 	root.size = Vector2i(1280, 720)
 	await _warte(0.4)
+	pruef(m.rover_pad.is_visible_in_tree() and w._geh == null, "%s, PC: wieder der grüne Stick" % wo)
 
 
 # ---- H4 ------------------------------------------------------------------------------------------------------------------

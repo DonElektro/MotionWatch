@@ -116,6 +116,7 @@ func zeigen(nm: String, dann := Callable()) -> bool:
 	_b.par.main = h.main
 	_regie = Regie.new(_b)
 	_merken()
+	h._clear_card()                                         # die Startkarte (von dort beginnt Nacht 1) bliebe sonst darüber
 	name_ = nm
 	_phase = str(h.phase)
 	_dann = dann

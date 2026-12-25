@@ -1143,12 +1143,62 @@ func _da(c) -> bool:
 	return c is Control and is_instance_valid(c) and (c as Control).is_visible_in_tree()
 
 
+class GehStick extends Control:
+	## Handy: der grüne Stick steckt in einem Fenster, und die Fenster sind dort ausgeblendet (handy.gd handy_hide) - ohne diesen
+	## könnte man mit dem Finger nicht gehen. Er gibt den Finger nur an den grünen Stick weiter (rover_pad.gd rechnet).
+	const GR := 132.0
+	var pad
+
+	func _gui_input(ev: InputEvent) -> void:
+		if ev is InputEventMouseButton or ev is InputEventMouseMotion:
+			var e: InputEventMouse = ev.duplicate()
+			e.position = ev.position - size * 0.5 + pad.center()
+			pad._gui_input(e)
+			accept_event()
+			queue_redraw()
+
+	func _process(_dt: float) -> void:
+		queue_redraw()
+
+	func _draw() -> void:
+		var c := size * 0.5
+		var r: float = pad.R
+		draw_circle(c, r + 6.0, Color(0.05, 0.07, 0.09, 0.55))
+		draw_arc(c, r + 5.0, 0.0, TAU, 48, Color(0.35, 0.8, 0.45, 0.9), 2.0, true)
+		draw_circle(c + (pad.knob as Vector2) * (r - 20.0), 22.0, Color(0.3, 0.85, 0.42, 0.95))
+
+
+var _geh: GehStick = null
+
+
 func _stick() -> Control:
-	"""der sichtbare Stick zum Gehen: der grüne oder der runde auf dem Handy"""
-	var m = _main()
-	if m.get("handy") != null and _da(m.handy.dpad):
-		return m.handy.dpad
-	return m.rover_pad if _da(m.rover_pad) else null
+	"""der sichtbare Stick zum Gehen: der grüne, auf dem Handy der eigene (GehStick)"""
+	var gruen = _main().rover_pad
+	if _da(gruen):
+		_geh_weg()
+		return gruen
+	if gruen == null:
+		return null
+	if _geh == null or not is_instance_valid(_geh):
+		_geh = GehStick.new()
+		_geh.name = "geh_stick"
+		_geh.pad = gruen
+		_geh.mouse_filter = Control.MOUSE_FILTER_STOP
+		_geh.tooltip_text = T.t("Gehen")
+		h._ui.add_child(_geh)
+	var s: Vector2 = get_viewport().get_visible_rect().size
+	_geh.size = Vector2(GehStick.GR, GehStick.GR)
+	_geh.position = (s - _geh.size - Vector2(12, 14)).floor()
+	_geh.visible = not h.paused
+	return _geh
+
+
+func _geh_weg() -> void:
+	if _geh != null and is_instance_valid(_geh):
+		_geh.queue_free()
+		_main().rover_pad.knob = Vector2.ZERO
+		_main().rover_pad.dragging = false
+	_geh = null
 
 
 func _hund_klappen(zu: bool) -> void:
@@ -1225,6 +1275,8 @@ func _anordnen() -> void:
 	else:
 		lb.position.x = links if p.touch.visible else 16.0
 	if hb != null:
+		hb.size = Vector2(hb.custom_minimum_size.x, 0)
+		hb.position.y = s.y - hb.get_combined_minimum_size().y - 10.0
 		hb.position.x = clampf((s.x - hb.size.x) * 0.5, minf(links, 12.0) if not p.touch.visible else links, maxf(links, rechts - hb.size.x))
 		unten = hb.position.y - LUFT
 	if _da(_leiste) and not _klein():
@@ -1266,6 +1318,7 @@ func _ordnung_zurueck() -> void:
 	if not _geordnet:
 		return
 	_geordnet = false
+	_geh_weg()
 	_hund_klappen(false)
 	var ex = _ex()
 	if ex != null and ex.person != null:
