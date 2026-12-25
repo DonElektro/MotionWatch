@@ -5104,7 +5104,7 @@ Netzwerk-Kamera löschen = überall weg (Besitzer 20.12.2026: gelöschte Netzwer
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: `werkzeuge/unterwegs_reihenfolge_test.py` · Selbsttest `mo_selftest`
 
-### `639zzzzzzzzzzzzzv_stil_apple.py` · 736 Zeilen
+### `639zzzzzzzzzzzzzv_stil_apple.py` · 737 Zeilen
 wählbarer Stil «Klassisch / Liste / Kacheln» für die Webseite (Besitzer 21.12.2026; «Kacheln» und der
 - Einstieg (Kopf): _pf_stil() (PAGE_FILTERS), ST_CSS / KA_CSS / KA_IC_JS / ST_HEAD_JS / ST_JS, st_tx(); Zeile «Stil» unter Einstellungen › Darstellung (MS_PAGES «settings», Karte #st-card nach #fx-card); Wert «mw-stil» (classic | apple = «Liste» | kacheln) in web_ui (wie «mw-icons» / «mw-theme»: für alle Geräte)
 - Entscheide (Kopf): Stil wählbar Klassisch / Apple, ab Werk Klassisch, nur Web zuerst (Besitzer 21.12.2026, Codewort 01:56); neuer Stil «Kacheln», «Apple» heisst sichtbar «Liste», «Klassisch» bleibt vorerst ab Werk (Besitzer 25.12.2026, Codewort 00:24) – siehe unten wörtlich
@@ -5123,7 +5123,7 @@ gemeinsame Bausteine der Unterseiten im neuen Aufbau (Besitzer 23.12.2026): Bloc
 - Themen (CI): programm, web
 - Tests: `werkzeuge/ui_bausteine_test.py`, `werkzeuge/untermenues_wie_radio_test.py` · Selbsttest `ui_selftest`
 
-### `639zzzzzzzzzzzzzvb_stil_kacheln_unterseiten.py` · 406 Zeilen
+### `639zzzzzzzzzzzzzvb_stil_kacheln_unterseiten.py` · 411 Zeilen
 Stil «Kacheln» auf den Unterseiten (Besitzer 25.12.2026, Codewort 00:24, Paket 2): Farben, Flächen und
 - Einstieg (Kopf): _pf_ku() (PAGE_FILTERS), ku_look() für Seiten ohne render_page, KU_CSS / KU_JS (window.MWKU) / KU_IC_JS (weitere Linien-Symbole)
 - Entscheide (Kopf): «Alle Menüs bekommen denselben Look.» · «Nichts wird ohne meine Nachfrage entfernt.» · kein Milchglas (Besitzer 24.12.2026) · Druckseiten, Spiele selbst, Kino / TV und das Kartenbild bleiben (Auftrag Paket 2, 25.12.2026)

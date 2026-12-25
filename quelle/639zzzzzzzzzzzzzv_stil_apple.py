@@ -694,8 +694,9 @@ def st_selftest():
     assert p.count('id="st-css"') == 1 and p.count("window.MWST = {get") == 1 and "/*STTX*/" not in p, "639zzzzzzzzzzzzzv: style script missing / twice"
     assert p.index("localStorage.getItem('mw-stil')") < p.index("</head>"), "639zzzzzzzzzzzzzv: the class before the page paints"
     assert "/*STBR*/" not in p and '"System & updates"' in p.split("const BREAKS =", 1)[1][:200], "639zzzzzzzzzzzzzv: grouped lists: the blocks of Einstellungen"
-    assert "st-css" not in render_page("<html><head></head><body><header><!--NAV--></header><main></main></body></html>", "more"), \
-        "639zzzzzzzzzzzzzv: a page with its own style stays classic"
+    own = render_page("<html><head></head><body><header><!--NAV--></header><main></main></body></html>", "more")
+    assert ST_HEAD_JS not in own and "==='apple'" not in own.split("</head>", 1)[0] and 'id="st-kcss"' not in own.split("</head>", 1)[1], \
+        "639zzzzzzzzzzzzzv: a page with its own style stays classic in «Liste» (only «Kacheln» reaches it, 639zzzzzzzzzzzzzvb)"
     css = re.sub(r"/\*.*?\*/", "", ST_CSS.split("\n", 1)[1].rsplit("</style>", 1)[0], flags=re.S)
     for rule in re.findall(r"([^{}]+)\{[^{}]*\}", css):
         parts, depth, cur = [], 0, ""
