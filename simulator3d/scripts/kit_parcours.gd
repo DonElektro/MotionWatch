@@ -103,7 +103,9 @@ func ofen_an(c: Vector2, h: float) -> void:
 	var kam: Vector2 = tal(0.0, 2.7)                       # the chimney of the hut (local x 2.7, z 0)
 	rauch.position = Vector3(kam.x, boden_tal(c) + 6.9, kam.y)
 	holder.add_child(rauch)
-var _planken: Array = []             # the bridge: [q, node, deck]
+const KANTE_HOCH := 2.3              # m: so hoch über den Füssen greift man eine Kante noch (im Sprung und vom Boden)
+var _planken: Array = []             # the bridge: [q, node, deck, its place, fallen, tween]
+var bruecke = null                   # kit_bruecke.gd: the planks fall while one runs (Kapitel 2)
 
 
 func ir_sichtbar(on: bool) -> void:
@@ -121,7 +123,7 @@ func _bruecke(e: Dictionary, d: Dictionary, c: Vector2, sv: float, qv: float, ls
 		e["decks"].append(dk)
 		var n := node(holder, Vector3(pc.x, top - 0.04, pc.y), -rot)
 		part(n, boxm(0.44, 0.06, ls * 2.0), Vector3.ZERO, HOLZ.darkened(randf() * 0.15), "tree", Vector3(0, 0, randf_range(-0.03, 0.03)))
-		_planken.append([q, n, dk])
+		_planken.append([q, n, dk, n.transform, false, null])
 		q += 0.5
 	for side in [-1.0, 1.0]:
 		var a := tal(sv + side * ls, qv - lq - 0.3)
@@ -135,8 +137,9 @@ func _bruecke(e: Dictionary, d: Dictionary, c: Vector2, sv: float, qv: float, ls
 		var hn := node(holder, Vector3(mid.x, top + 0.95, mid.y), -rot + PI * 0.5)
 		hn.add_child(seil)
 		seil.position = Vector3.ZERO
-		_planken.append([999.0, hn, null])
+		_planken.append([999.0, hn, null, hn.transform, false, null])
 	_brueckenkopf(e, sv, qv, lq, top)
+	bruecke = preload("res://scripts/kit_bruecke.gd").new(self, sv, ls, top)
 
 
 func _brueckenkopf(e: Dictionary, sv: float, qv: float, lq: float, top: float) -> void:
@@ -175,18 +178,43 @@ func bruecke_einsturz(ab_q: float) -> void:
 	for pl in _planken:
 		if float(pl[0]) <= ab_q:
 			continue
-		if pl[2] != null:
-			bt.decks.erase(pl[2])
-			_decks.erase(pl[2])
-			for id in dinge:
-				(dinge[id]["decks"] as Array).erase(pl[2])
-		var n: Node3D = pl[1]
-		if not is_instance_valid(n):
+		planke_faellt(pl, clampf((float(pl[0]) - ab_q) * 0.05, 0.0, 0.4) if float(pl[0]) < 900.0 else 0.15)
+
+
+func planke_faellt(pl: Array, delay := 0.0) -> void:
+	"""one plank (or rope) of the bridge falls into the cleft"""
+	if bool(pl[4]):
+		return
+	pl[4] = true
+	if pl[2] != null:
+		bt.decks.erase(pl[2])
+		_decks.erase(pl[2])
+		for id in dinge:
+			(dinge[id]["decks"] as Array).erase(pl[2])
+	var n: Node3D = pl[1]
+	if not is_instance_valid(n):
+		return
+	var tw := n.create_tween().set_parallel(true)
+	pl[5] = tw
+	tw.tween_property(n, "position:y", n.position.y - 9.0, 1.3).set_delay(delay).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(n, "rotation:x", randf_range(-1.5, 1.5), 1.3).set_delay(delay)
+
+
+func bruecke_ganz() -> void:
+	"""back at the checkpoint before the bridge: every plank and rope is in its place again"""
+	for pl in _planken:
+		if not bool(pl[4]):
 			continue
-		var tw := n.create_tween().set_parallel(true)
-		var delay := clampf((float(pl[0]) - ab_q) * 0.05, 0.0, 0.4) if float(pl[0]) < 900.0 else 0.15
-		tw.tween_property(n, "position:y", n.position.y - 9.0, 1.3).set_delay(delay).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		tw.tween_property(n, "rotation:x", randf_range(-1.5, 1.5), 1.3).set_delay(delay)
+		pl[4] = false
+		if pl[5] != null:
+			(pl[5] as Tween).kill()
+			pl[5] = null
+		if is_instance_valid(pl[1]):
+			(pl[1] as Node3D).transform = pl[3]
+		if pl[2] != null:
+			bt.decks.append(pl[2])
+			_decks.append(pl[2])
+			(dinge["bruecke"]["decks"] as Array).append(pl[2])
 
 
 func _H(x: float, z: float) -> float:
@@ -397,7 +425,7 @@ func _ding(d: Dictionary) -> void:
 			e["node"] = _box(c, lq, ls, top, FELS2 if bool(d.get("kante", false)) else FELS)
 			if bool(d.get("kante", false)):                # a lighter band at the edge you can grab
 				var n2 := node(holder, Vector3(c.x, top - 0.04, c.y), -rot)
-				part(n2, boxm(lq * 2.0 + 0.02, 0.08, ls * 2.0 + 0.02), Vector3.ZERO, Color(0.66, 0.62, 0.55), "stone")
+				e["band"] = part(n2, boxm(lq * 2.0 + 0.02, 0.08, ls * 2.0 + 0.02), Vector3.ZERO, Color(0.66, 0.62, 0.55), "stone")
 		"wand":
 			_wand(e, c, lq, ls, top)
 		"tor":
@@ -709,6 +737,7 @@ func _bach(e: Dictionary, d: Dictionary) -> void:
 	sm.shader = sh
 	var qv := float(d.get("q", 0.0))
 	var w := float(d.get("breite", 1.6)) * 0.5
+	e["teile"] = []                                        # (schlucht_optik.gd draws other water there)
 	for t in d["teile"]:
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
@@ -725,6 +754,7 @@ func _bach(e: Dictionary, d: Dictionary) -> void:
 		mi.material_override = sm
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		holder.add_child(mi)
+		e["teile"].append(mi)
 
 
 func _fall(e: Dictionary, c: Vector2, h: float, w: float) -> void:
@@ -876,12 +906,16 @@ func ding_bei(w: Vector3, pad := 0.0) -> String:
 	return ""
 
 
-func aktion_bei(w: Vector3, nur_offen := true) -> Dictionary:
-	"""the nearest context action in reach of a world point"""
+func aktion_bei(w: Vector3, nur_offen := true, art := "") -> Dictionary:
+	"""the nearest context action in reach of a world point (art: only of this kind)"""
 	var v := tal_von(w)
 	var best := {}
 	var bd := 1.0e9
 	for a in aktionen:
+		if art != "" and str(a["art"]) != art:
+			continue
+		if (a["d"] as Dictionary).has("braucht") and not erledigt.has(str(a["d"]["braucht"])):
+			continue                                       # Kapitel 4: the edge only when the rope is in its bolt
 		if float(a["r"]) <= 0.0 or (nur_offen and erledigt.has(a["id"]) and str(a["art"]) in ["maggie_heben", "fund", "karte", "ofen", "moveeye", "maggie_such", "floss_bauen", "marke", "zeichen", "schloss", "haken", "anker"]):
 			continue
 		if nur_offen and erledigt.has(a["id"]) and bool((a["d"] as Dictionary).get("einmal", false)):
@@ -906,6 +940,26 @@ func aktion_bei(w: Vector3, nur_offen := true) -> Dictionary:
 			bd = dd
 			best = a
 	return best
+
+
+func kante_bei(w: Vector3, dir_welt: Vector3, reich: float) -> String:
+	"""G1 (Besitzer 24.12.2026): the REGISTERED edge (action «kante») right in front of a world point, within «reich» m and in the
+	direction dir_welt - the thing to climb, or "". Only where the action button would climb too: its radius, its conditions"""
+	var ak := aktion_bei(w, true, "kante")
+	if ak.is_empty():
+		return ""
+	var id := str(ak["d"]["ding"])
+	var d: Dictionary = dinge[id]["d"]
+	var me := sq_von(w)
+	var sgn := signf(float(d["s"]) - me.x)
+	var weit := (float(d["s"]) - me.x) * sgn - float(d.get("ls", 0.5))
+	if weit < -0.1 or weit > reich or absf(me.y - float(d["q"])) > float(d.get("lq", 0.5)):
+		return ""
+	var dv := tal_von(w + dir_welt) - tal_von(w)
+	if dv.length() < 0.01 or dv.normalized().dot(ax_d) * sgn < 0.5:
+		return ""
+	var h := top_welt(id) - w.y
+	return id if h > 0.5 and h < KANTE_HOCH else ""
 
 
 func aktion(id: String) -> Dictionary:

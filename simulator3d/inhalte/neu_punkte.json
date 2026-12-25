@@ -1,6 +1,156 @@
 {
- "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0 bis 3.133.0: zum Korrekturlesen.",
+ "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0 bis 3.136.0: zum Korrekturlesen.",
  "sim": {
+  "3.136.0": {
+   "punkte": [
+    {
+     "id": "tagestouren",
+     "ziel": {
+      "sim_einstellung": "scene"
+     },
+     "name": {
+      "de": "Tagestouren im Bergtal",
+      "en": "Day tours in the mountain valley",
+      "fr": "Randonnées dans la vallée",
+      "it": "Escursioni nella valle",
+      "rm": "Turas dal di en la val"
+     },
+     "text": {
+      "de": "Bergtal, frei erkunden: Wähle im Rucksack eine von vier Touren. Ein gelber Pfeil im Kompass führt dich, unterwegs gibt es zwei bis drei Funde. Beim ersten Besuch zeigt die Kamera den Ort.",
+      "en": "Mountain valley, free exploring: pick one of four tours in the backpack. A yellow arrow in the compass guides you, with two or three finds on the way. On your first visit the camera shows the place.",
+      "fr": "Vallée, exploration libre : choisis l’une des quatre randonnées dans le sac à dos. Une flèche jaune dans la boussole te guide, avec deux ou trois trouvailles en route. À la première visite, la caméra montre le lieu.",
+      "it": "Valle, esplorazione libera: scegli nello zaino una di quattro escursioni. Una freccia gialla nella bussola ti guida, con due o tre ritrovamenti lungo la via. Alla prima visita la telecamera mostra il luogo.",
+      "rm": "Val, explorar libramain: tscherna en il satg da dies ina da quatter turas. Ina frizza melna en il cumpass ta maina, cun duas u trais scuvertas per via. A l’emprima visita mussa la camera il lieu."
+     },
+     "link": {
+      "de": "Zur Szenenwahl ›",
+      "en": "To the scenes ›",
+      "fr": "Vers les scènes ›",
+      "it": "Alle scene ›",
+      "rm": "Tar las scenas ›"
+     }
+    },
+    {
+     "id": "fundbuch",
+     "ziel": {
+      "sim_aktion": {
+       "action": "kit",
+       "do": "grossvater"
+      }
+     },
+     "name": {
+      "de": "Fundbuch in der Karte des Grossvaters",
+      "en": "Book of finds in Grandfather’s map",
+      "fr": "Carnet de trouvailles dans la carte du grand-père",
+      "it": "Libro dei ritrovamenti nella mappa del nonno",
+      "rm": "Cudesch dals chats en la charta dal tat"
+     },
+     "text": {
+      "de": "Im Pausenmenü siehst du alle Funde der Kapitel. In Kapitel 3 bis 5 gibt es neun neue, freiwillige Funde. An schönen Stellen dreht die Kamera kurz zur Aussicht.",
+      "en": "The pause menu shows all finds of the chapters. Chapters 3 to 5 have nine new optional finds. At fine spots the camera turns briefly to the view.",
+      "fr": "Le menu pause montre toutes les trouvailles des chapitres. Les chapitres 3 à 5 ont neuf nouvelles trouvailles facultatives. Aux beaux endroits, la caméra se tourne un instant vers la vue.",
+      "it": "Il menu di pausa mostra tutti i ritrovamenti dei capitoli. Nei capitoli da 3 a 5 ce ne sono nove nuovi, facoltativi. Nei punti belli la telecamera si gira un attimo verso il panorama.",
+      "rm": "Il menu da pausa mussa tut las scuvertas dals chapitels. En ils chapitels 3 fin 5 datti nov novas scuvertas voluntaras. En bels lieus sa volva la camera curtamain vers la vista."
+     },
+     "link": {
+      "de": "Zur Kapitelwahl ›",
+      "en": "To the chapters ›",
+      "fr": "Vers les chapitres ›",
+      "it": "Ai capitoli ›",
+      "rm": "Tar ils chapitels ›"
+     }
+    }
+   ],
+   "klein": {
+    "de": "Der Schwenk zu neuen Orten lässt sich unter «Figur» → «Unterwegs» ausschalten.",
+    "en": "The camera turn to new places can be switched off under «Figure» → «On the way».",
+    "fr": "Le mouvement de caméra vers les nouveaux lieux se désactive sous «Personnage» → «En route».",
+    "it": "Il movimento della telecamera verso i nuovi luoghi si disattiva sotto «Figura» → «In cammino».",
+    "rm": "Il moviment da la camera vers novs lieus po vegnir deactivà sut «Figura» → «Sin via»."
+   }
+  },
+  "3.135.0": {
+   "punkte": [
+    {
+     "id": "klettern",
+     "ziel": {
+      "sim_aktion": {
+       "action": "kit",
+       "do": "grossvater"
+      }
+     },
+     "name": {
+      "de": "Klettern im Sprung, Brücke unter Druck",
+      "en": "Climbing in mid-jump, bridge under pressure",
+      "fr": "Grimper en sautant, un pont sous pression",
+      "it": "Arrampicarsi in salto, ponte sotto pressione",
+      "rm": "Rampignar en il sigl, punt sut pressiun"
+     },
+     "text": {
+      "de": "Springtaste an einer Kante: Die Figur greift sie und zieht sich hoch, auch aus der Luft. In Kapitel 2 brechen die Bretter der Hängebrücke hinter dir weg.",
+      "en": "Jump button at an edge: the figure grabs it and pulls itself up, even in mid-air. In chapter 2 the planks of the hanging bridge break away behind you.",
+      "fr": "Touche de saut près d’un rebord : le personnage l’attrape et se hisse, même en l’air. Au chapitre 2, les planches du pont suspendu cèdent derrière toi.",
+      "it": "Tasto salto vicino a un bordo: il personaggio lo afferra e si tira su, anche in aria. Nel capitolo 2 le assi del ponte sospeso si rompono dietro di te.",
+      "rm": "Tasta da siglir tar in ur: la figura al tschiffa e sa tira si, era en l’aria. En il chapitel 2 rumpan las aissas da la punt pendenta davos tai."
+     },
+     "link": {
+      "de": "Zur Kapitelwahl ›",
+      "en": "To the chapters ›",
+      "fr": "Vers les chapitres ›",
+      "it": "Ai capitoli ›",
+      "rm": "Tar ils chapitels ›"
+     }
+    }
+   ],
+   "klein": {
+    "de": "Frei erkunden: Vor Kanten und Abgründen steht jetzt «Hochklettern» oder «Abseilen», antippen genügt. Die Meldung bei einem Fund ist wieder zu sehen.\nKapitel 4: Die Stufen gehen erst, wenn das Seil eingehängt ist.\nHandy: Die Anzeige «Aus» liegt nicht mehr über der Leiste.",
+    "en": "Free exploring: at edges and drops you now see «Climb up» or «Abseil», a tap is enough. The message for a find is visible again.\nChapter 4: the steps only work once the rope is clipped in.\nPhone: the «Off» display no longer covers the bar.",
+    "fr": "Exploration libre : devant un rebord ou un vide s’affiche maintenant «Grimper» ou «Descendre en rappel», un toucher suffit. Le message d’une trouvaille est de nouveau visible.\nChapitre 4 : les marches ne vont qu’une fois la corde accrochée.\nTéléphone : l’affichage «Arrêt» ne couvre plus la barre.",
+    "it": "Esplorazione libera: davanti a bordi e strapiombi compare ora «Arrampicarsi» o «Calarsi», basta toccare. Il messaggio di un ritrovamento è di nuovo visibile.\nCapitolo 4: i gradini funzionano solo quando la corda è agganciata.\nTelefono: l’indicazione «Spento» non copre più la barra.",
+    "rm": "Explorar libramain: avant urs e precipizis cumpara ussa «Rampignar» u «Laschar giu», tutgar tanscha. L’avis d’ina scuverta è puspè visibel.\nChapitel 4: ils stgalims van pir cura che la corda è fixada.\nTelefonin: l’indicaziun «Ora» na cuvra betg pli la glista."
+   }
+  },
+  "3.134.0": {
+   "punkte": [
+    {
+     "id": "landschaft",
+     "ziel": {
+      "sim_aktion": {
+       "action": "kit",
+       "do": "grossvater"
+      }
+     },
+     "name": {
+      "de": "Schönere Landschaft in der Geschichte",
+      "en": "More beautiful scenery in the story",
+      "fr": "Un paysage plus beau dans l’histoire",
+      "it": "Paesaggio più bello nella storia",
+      "rm": "Cuntrada pli bella en l’istorgia"
+     },
+     "text": {
+      "de": "Die Kapitel 1 bis 6 von «Die Karte des Grossvaters» haben neue Wiesen, Felsen, Bäche und wärmeres Licht, passend zu Kapitel 7.",
+      "en": "Chapters 1 to 6 of «Grandfather’s map» have new meadows, rocks, streams and warmer light, matching chapter 7.",
+      "fr": "Les chapitres 1 à 6 de «La carte du grand-père» ont de nouvelles prairies, des rochers, des ruisseaux et une lumière plus chaude, comme le chapitre 7.",
+      "it": "I capitoli da 1 a 6 de «La mappa del nonno» hanno nuovi prati, rocce, ruscelli e una luce più calda, come il capitolo 7.",
+      "rm": "Ils chapitels 1 fin 6 da «La charta dal tat» han novs prads, grips, auals ed ina glisch pli chauda, sco il chapitel 7."
+     },
+     "link": {
+      "de": "Zur Kapitelwahl ›",
+      "en": "To the chapters ›",
+      "fr": "Vers les chapitres ›",
+      "it": "Ai capitoli ›",
+      "rm": "Tar ils chapitels ›"
+     }
+    }
+   ],
+   "klein": {
+    "de": "Bergtal, Maggie und die Umgebung des Hospizes: satteres Grün, mehr Blumen und wärmeres Licht, je nach Jahreszeit.\nDas neue Aussehen gilt ab der Bildqualität «mittel», nicht in «Lite» und nicht im Browser. Was die Kameras von MoveEye im Bergtal sehen, bleibt gleich.\nFotomodus bei «Frei erkunden»: Das gespeicherte Foto sieht im Bergtal jetzt aus wie das Bild davor.",
+    "en": "Mountain valley, Maggie and the surroundings of the hospice: richer green, more flowers and warmer light, depending on the season.\nThe new look applies from picture quality «medium», not in «Lite» and not in the browser. What the MoveEye cameras see in the mountain valley stays the same.\nPhoto mode in «Explore freely»: In the mountain valley the saved photo now looks like the picture you saw before.",
+    "fr": "Vallée de montagne, Maggie et les environs de l’hospice : un vert plus intense, plus de fleurs et une lumière plus chaude, selon la saison.\nLe nouvel aspect s’applique dès la qualité d’image «moyenne», pas en «Lite» ni dans le navigateur. Ce que voient les caméras de MoveEye dans la vallée ne change pas.\nMode photo dans «Exploration libre» : dans la vallée de montagne, la photo enregistrée ressemble maintenant à l’image affichée juste avant.",
+    "it": "Valle di montagna, Maggie e i dintorni dell’ospizio: verde più intenso, più fiori e luce più calda, secondo la stagione.\nIl nuovo aspetto vale dalla qualità d’immagine «media», non in «Lite» e non nel browser. Ciò che vedono le telecamere di MoveEye nella valle resta uguale.\nModalità foto in «Esplorazione libera»: nella valle di montagna la foto salvata ora è uguale all’immagine vista prima.",
+    "rm": "Val da muntogna, Maggie ed ils conturns da l’ospizi: verd pli intensiv, dapli flurs e glisch pli chauda, tenor la stagiun.\nIl nov aspect vala a partir da la qualitad «mesauna», betg en «Lite» e betg en il navigatur. Quai che las cameras da MoveEye vesan en la val resta tuttina.\nModus da foto en «Explorar liber»: En la val da muntogna vesa la foto memorisada ussa ora sco il maletg avant."
+   }
+  },
   "3.133.0": {
    "punkte": [
     {

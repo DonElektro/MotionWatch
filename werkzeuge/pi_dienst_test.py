@@ -1118,8 +1118,9 @@ def main():
             ok(tv is not None, "Dienst mit ALT %s antwortet (%s s)" % (L.ver["alt"], tv))
             kind = 0
             if not a.ohne_leck:
-                tk = warte(lambda: os.path.exists(marke), 30)
-                kind = int(open(marke).read() or 0) if tk is not None else 0
+                # bis die Zahl drin steht, nicht nur bis es die Datei gibt: open(…, "w") legt sie leer an (Nachtlauf 25.12.2026: «PID 0» nach 2 s)
+                tk = warte(lambda: int(open(marke).read()) > 0, 30)
+                kind = int(open(marke).read()) if tk is not None else 0
                 ok(kind > 0, "ein Hilfsprogramm des alten Programms hält eine Kopie der Web-Steckdose (PID %s)" % kind)
             L.d.sctl("unset-environment", "PYTHONPATH", "MW_CI_LECK")
             L.loglen = len(L.log())

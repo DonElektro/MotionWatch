@@ -148,9 +148,9 @@ ANIM_JS = r"""<script>
     chip.setAttribute("aria-label", tr("Processor load and temperature") + ": " + chip.textContent);
     const b = s.battery || {}, has = !!(b.on && typeof b.pct === "number");
     batt.hidden = !has;
-    if (has) { const plug = (b.src === "ups" && !b.on_battery) || !!b.charging;
-      batt.textContent = (plug ? "🔌 " : "🔋 ") + Math.round(b.pct) + " %";
-      batt.classList.toggle("hot", !plug && b.pct < W.bhot); batt.classList.toggle("warn", !plug && b.pct >= W.bhot && b.pct < W.bwarn);
+    if (has) { const uc = !!b.unclear, plug = (b.src === "ups" && !b.on_battery && !uc) || !!b.charging;   // uc: mains or battery not readable (100)
+      batt.textContent = (plug ? "🔌 " : "🔋 ") + Math.round(b.pct) + " %" + (uc ? " ?" : "");
+      batt.classList.toggle("hot", !plug && !uc && b.pct < W.bhot); batt.classList.toggle("warn", !plug && !uc && b.pct >= W.bhot && b.pct < W.bwarn);
       batt.setAttribute("aria-label", tr("Battery charge") + ": " + batt.textContent); }
     fit(sum);
   }
@@ -300,6 +300,7 @@ def anim_selftest():
     assert anim_cpu_text(None, None) == ("", "") and anim_cpu_text(None, 40)[0] == "CPU – · 40 °C"
     assert anim_batt_text({"on": True, "pct": 82}) == ("🔋 82 %", "") and anim_batt_text({"on": False}) == ("", "")
     assert anim_batt_text({"on": True, "pct": 97, "src": "ups", "on_battery": False}) == ("🔌 97 %", "")
+    assert anim_batt_text({"on": True, "pct": 12, "src": "ups", "on_battery": False, "unclear": True}) == ("🔋 12 % ?", "")
     assert anim_batt_text({"on": True, "pct": 20})[1] == "warn" and anim_batt_text({"on": True, "pct": 14})[1] == "hot"
     assert anim_batt_text({"on": True, "pct": 10, "charging": True}) == ("🔌 10 %", "")
     assert "lv-chips" in ANIM_JS and "lv-cpu{position:absolute" not in ANIM_CSS, "639zzze: chips in the card «Controls», not in the picture"
@@ -326,9 +327,9 @@ ANIM_GUEST_JS = ("window.gAnim=function(j){var g=document.querySelector('.gtop')
                  "c.firstChild.textContent='CPU '+(u===null?'–':Math.round(u)+' %');c.lastChild.textContent=t===null?'':' · '+Math.round(t)+' °C';"
                  "var h=(u!==null&&u>=" + str(CPU_HOT[0]) + ")||(t!==null&&t>=" + str(CPU_HOT[1]) + "),wa=!h&&((u!==null&&u>=" + str(CPU_WARN[0])
                  + ")||(t!==null&&t>=" + str(CPU_WARN[1]) + "));c.classList.toggle('hot',h);c.classList.toggle('warn',wa);"
-                 "var a=j.battery||{},on=!!(a.on&&typeof a.pct==='number');b.hidden=!on;if(on){var p=(a.src==='ups'&&!a.on_battery)||!!a.charging;"
-                 "b.textContent=(p?'🔌 ':'🔋 ')+Math.round(a.pct)+' %';b.classList.toggle('hot',!p&&a.pct<" + str(BATT_HOT) + ");"
-                 "b.classList.toggle('warn',!p&&a.pct>=" + str(BATT_HOT) + "&&a.pct<" + str(BATT_WARN) + ");}"
+                 "var a=j.battery||{},on=!!(a.on&&typeof a.pct==='number');b.hidden=!on;if(on){var q=!!a.unclear,p=(a.src==='ups'&&!a.on_battery&&!q)||!!a.charging;"
+                 "b.textContent=(p?'🔌 ':'🔋 ')+Math.round(a.pct)+' %'+(q?' ?':'');b.classList.toggle('hot',!p&&!q&&a.pct<" + str(BATT_HOT) + ");"
+                 "b.classList.toggle('warn',!p&&!q&&a.pct>=" + str(BATT_HOT) + "&&a.pct<" + str(BATT_WARN) + ");}"
                  "k.classList.remove('nc');if(k.scrollWidth>k.clientWidth+1||k.getBoundingClientRect().right>g.getBoundingClientRect().right)k.classList.add('nc');};")
 if "gAnim" not in GUEST_PAGE and "const j = await r.json();" in GUEST_PAGE:
     GUEST_PAGE = (GUEST_PAGE.replace("</style>", ANIM_GUEST_CSS + "</style>", 1)
@@ -360,13 +361,14 @@ def anim_cpu_text(c, t):
 
 
 def anim_batt_text(bt):
-    """(text, level) of the battery chip: «🔋 82 %», «🔌 97 %» on mains / charging (like the status line); no battery = ("", "")"""
+    """(text, level) of the battery chip: «🔋 82 %», «🔌 97 %» on mains / charging (like the status line), «🔋 78 % ?» mains or battery unclear; no battery = ("", "")"""
     bt = bt or {}
     if not (bt.get("on") and isinstance(bt.get("pct"), (int, float))):
         return "", ""
-    plug = (bt.get("src") == "ups" and not bt.get("on_battery")) or bool(bt.get("charging"))
+    uc = bool(bt.get("unclear"))
+    plug = (bt.get("src") == "ups" and not bt.get("on_battery") and not uc) or bool(bt.get("charging"))
     p = bt["pct"]
-    return ("🔌 " if plug else "🔋 ") + "%d %%" % round(p), "" if plug else ("hot" if p < BATT_HOT else ("warn" if p < BATT_WARN else ""))
+    return ("🔌 " if plug else "🔋 ") + "%d %%" % round(p) + (" ?" if uc else ""), "" if plug or uc else ("hot" if p < BATT_HOT else ("warn" if p < BATT_WARN else ""))
 
 
 def _anim_cpu_chip_tick(self):

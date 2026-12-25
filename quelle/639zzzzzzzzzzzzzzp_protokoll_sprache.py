@@ -3187,6 +3187,21 @@ de GPIO {0} gehört dem Geekworm X1206: {a} bleibt dort aus – anderen GPIO wä
 fr Le Geekworm X1206 occupe GPIO {0} : {a} y reste désactivé – choisir un autre GPIO
 it Il Geekworm X1206 usa GPIO {0}: {a} lì resta spento – scegliere un altro GPIO
 rm Il Geekworm X1206 dovra GPIO {0}: {a} resta deactivà là – tscherner in auter GPIO
+= Geekworm X1206: battery falls, power source not readable - counts as on the battery ({0} %, {1} V)
+de Geekworm X1206: Akku sinkt, Stromquelle nicht lesbar – gilt als auf Akku ({0} %, {1} V)
+fr Geekworm X1206 : la batterie baisse, source de courant illisible – considéré comme sur batterie ({0} %, {1} V)
+it Geekworm X1206: la batteria scende, fonte di corrente non leggibile – vale come a batteria ({0} %, {1} V)
+rm Geekworm X1206: l'accu sbassa, funtauna da current betg legibla – vala sco sin accu ({0} %, {1} V)
+= Geekworm X1206: battery no longer falls - mains or battery unclear ({0} %)
+de Geekworm X1206: Akku sinkt nicht mehr – Netz oder Akku unklar ({0} %)
+fr Geekworm X1206 : la batterie ne baisse plus – secteur ou batterie, pas clair ({0} %)
+it Geekworm X1206: la batteria non scende più – rete o batteria, non chiaro ({0} %)
+rm Geekworm X1206: l'accu na sbassa betg pli – rait u accu, betg cler ({0} %)
+= Geekworm X1206: power source not readable (GPIO 6) - mains or battery unclear ({0} %)
+de Geekworm X1206: Stromquelle nicht lesbar (GPIO 6) – Netz oder Akku unklar ({0} %)
+fr Geekworm X1206 : source de courant illisible (GPIO 6) – secteur ou batterie, pas clair ({0} %)
+it Geekworm X1206: fonte di corrente non leggibile (GPIO 6) – rete o batteria, non chiaro ({0} %)
+rm Geekworm X1206: funtauna da current betg legibla (GPIO 6) – rait u accu, betg cler ({0} %)
 = Gipfeltreffen (zwei Handys): {0}
 de Gipfeltreffen (zwei Handys): {0}
 fr Gipfeltreffen (deux téléphones) : {0}

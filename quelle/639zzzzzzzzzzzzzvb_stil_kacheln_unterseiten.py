@@ -423,6 +423,12 @@ KU_THEMA_JS = ("<script>(function(){try{var g=function(k){return localStorage.ge
                "document.body.classList.add('light');}catch(e){}})();</script>")
 
 
+def ku_kurz(html):
+    """the short texts only for the fields this page really has: a field only for the administrator («Verstecktes im Kanal») or the family
+    must not be named on the page of somebody else (werkzeuge/versteck_test.py)"""
+    return {k: v for k, v in KU_TX.items() if '"%s"' % k[2:] in html}
+
+
 def ku_look(html, thema=False):
     """the style «Kacheln» into a finished page (a main page: only the symbols of headings and buttons); twice = once.
     thema: a page without a script of its own for light / dark (error help, phone radio)"""
@@ -431,7 +437,7 @@ def ku_look(html, thema=False):
     fremd, haupt = "mw-kacheln" not in html.split("</head>", 1)[0], 'id="st-kcss"' in html
     head = (KU_HEAD_JS if fremd else "") + ("" if 'id="st-css"' in html else ST_CSS) + ("" if haupt else KA_CSS) + KU_CSS
     js = KU_JS.replace("/*KUKIC*/{}", "{}" if haupt else KA_IC_JS.replace("</", "<\\/"), 1).replace("/*KUEX*/{}", KU_IC_JS.replace("</", "<\\/"), 1)
-    js = js.replace("/*KUTX*/{}", json.dumps(KU_TX, ensure_ascii=False).replace("</", "<\\/"), 1)
+    js = js.replace("/*KUTX*/{}", json.dumps(ku_kurz(html), ensure_ascii=False).replace("</", "<\\/"), 1)
     js = js.replace("/*KUFREMD*/false", "true" if fremd else "false", 1)
     html = html.replace("</head>", head + "</head>", 1)
     if thema:
@@ -464,6 +470,7 @@ def ku_selftest():
         assert sel.strip().startswith("html.mw-apple.mw-kacheln"), "639zzzzzzzzzzzzzvb: a rule outside of «Kacheln»: " + sel.strip()[:80]
     assert "blur(" not in css and "rgba(" not in css, "639zzzzzzzzzzzzzvb: plain surfaces only"
     assert KU_TX and all(len(v) == 5 and all(v) for v in KU_TX.values()) and "/*KUTX*/" not in q, "639zzzzzzzzzzzzzvb: short texts in five languages"
+    assert "tz-versteck" not in q and set(ku_kurz('<a id="tz-pack">')) == {"k:tz-pack"}, "639zzzzzzzzzzzzzvb: short texts only for the fields of the page"
     a, b = json.loads(KA_IC_JS), json.loads(KU_IC_JS)
     assert not set(a) & set(b) and all(v[1:] in a or v[1:] in b for v in b.values() if v[0] == "="), "639zzzzzzzzzzzzzvb: a symbol twice or without a drawing"
     return "%d line symbols, sub-pages follow the style" % (len(a) + len(b))

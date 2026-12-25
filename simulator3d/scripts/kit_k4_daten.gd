@@ -19,7 +19,7 @@ const START := {"wetter": "fog", "stunde": 9.5}
 
 # the couloir: floor (valley y) along s, half width of the floor, a cut across the floor for the traverse (only a strip on the
 # north side stays, along the wall with the steel cable)
-const SCHLUCHT := {"mitte": Vector2(138.0, -400.0), "achse": Vector2(1.0, 0.0), "s": [-2.0, 62.0], "q": 22.0,
+const SCHLUCHT := {"mitte": Vector2(138.0, -400.0), "achse": Vector2(1.0, 0.0), "s": [-2.0, 62.0], "q": 22.0, "nah_frei": true,
 		"boden": [[-2.0, 70.0], [0.0, 70.15], [12.0, 70.2], [16.0, 72.0], [20.0, 73.9], [24.0, 76.3], [28.0, 79.1], [32.0, 81.8],
 			[36.0, 84.7], [40.0, 87.7], [44.0, 90.9], [47.0, 93.8], [50.0, 96.6], [53.0, 98.8], [56.0, 99.3], [62.0, 99.4]],
 		"breite": [[-2.0, 5.5], [12.0, 4.6], [30.0, 4.3], [44.0, 4.6], [50.0, 8.0], [56.0, 12.0], [62.0, 12.0]],
@@ -47,6 +47,11 @@ const DINGE := [
 	{"id": "spalt", "art": "spalt", "s": 37.5, "q": 1.7, "ls": 2.9, "lq": 4.3},
 	# scene 8: the logbook in the old bivouac
 	{"id": "logbuch", "art": "fund", "s": 55.15, "q": 2.6, "top": 0.8},
+	# optional finds beside the way (owner 24.12.2026): no goal, no badge, no step waits for them - for the «Fundbuch»
+	# («top»: the surface one walks on lies that much over the profile of the couloir there)
+	{"id": "felshaken", "art": "fund", "s": 19.2, "q": -2.8, "top": 0.2},
+	{"id": "feldflasche", "art": "fund", "s": 45.6, "q": 2.9, "top": 0.48, "form": "dose"},
+	{"id": "gamasche", "art": "fund", "s": 51.2, "q": -4.2, "top": 0.37, "form": "schuh"},
 ]
 
 # kit_k4.gd: the bolts of the rope pitch, the anchors of the steel cable, the bivouac, the rock fall
@@ -93,15 +98,18 @@ const NEBEL_HILFE := {
 const AKTIONEN := [
 	{"id": "waerme", "art": "waerme", "s": 4.0, "q": 0.0, "r": 9.0},
 	{"id": "haken1", "art": "haken", "s": 23.25, "q": 0.0, "r": 1.4},
-	{"id": "stufe1_hoch", "art": "kante", "s": 23.3, "q": 0.0, "r": 1.4, "ding": "stufe1"},
+	{"id": "stufe1_hoch", "art": "kante", "s": 23.3, "q": 0.0, "r": 1.4, "ding": "stufe1", "braucht": "haken1"},
 	{"id": "haken2", "art": "haken", "s": 27.25, "q": 0.0, "r": 1.4},
-	{"id": "stufe2_hoch", "art": "kante", "s": 27.3, "q": 0.0, "r": 1.4, "ding": "stufe2"},
+	{"id": "stufe2_hoch", "art": "kante", "s": 27.3, "q": 0.0, "r": 1.4, "ding": "stufe2", "braucht": "haken2"},
 	{"id": "haken3", "art": "haken", "s": 31.25, "q": 0.0, "r": 1.4},
-	{"id": "stufe3_hoch", "art": "kante", "s": 31.3, "q": 0.0, "r": 1.4, "ding": "stufe3"},
+	{"id": "stufe3_hoch", "art": "kante", "s": 31.3, "q": 0.0, "r": 1.4, "ding": "stufe3", "braucht": "haken3"},
 	{"id": "anker1", "art": "anker", "s": 34.6, "q": -3.6, "r": 1.1},
 	{"id": "anker2", "art": "anker", "s": 37.3, "q": -3.6, "r": 1.1},
 	{"id": "anker3", "art": "anker", "s": 40.0, "q": -3.6, "r": 1.1},
 	{"id": "logbuch_nehmen", "art": "fund", "s": 54.6, "q": 2.6, "r": 1.3, "ding": "logbuch"},
+	{"id": "felshaken_nehmen", "art": "fund", "s": 19.2, "q": -2.8, "r": 1.2, "ding": "felshaken"},
+	{"id": "feldflasche_nehmen", "art": "fund", "s": 45.6, "q": 2.9, "r": 1.2, "ding": "feldflasche"},
+	{"id": "gamasche_nehmen", "art": "fund", "s": 51.2, "q": -4.2, "r": 1.2, "ding": "gamasche"},
 ]
 
 const WEG := [[2.0, 0.0], [11.0, 0.0], [21.5, 0.4], [23.0, 0.0], [33.6, 0.0], [34.4, -3.6], [40.6, -3.6], [42.0, 0.0], [50.0, 1.0], [52.0, 1.6]]
@@ -123,7 +131,10 @@ const SPRECHER := {"erzaehler": ["", Color(0.92, 0.94, 0.97)], "figur": ["{name}
 const ABZEICHEN := {"seilschaft": ["Seilschaft", "Am Stahlseil über den Spalt ohne Sturz – und Lia vor dem Steinschlag gewarnt."]}
 
 const FUNDE_ALLE := []
-const FUNDE := {"logbuch": ["Biwakbuch {jahr}", "Das alte Buch des Biwaks. Die letzte Seite von {jahr} ist voller Regenflecken."]}
+const FUNDE := {"logbuch": ["Biwakbuch {jahr}", "Das alte Buch des Biwaks. Die letzte Seite von {jahr} ist voller Regenflecken."],
+		"felshaken": ["Rostiger Felshaken", "Krumm geschlagen und nie herausgezogen. In der Öse ein kleines «G»."],
+		"feldflasche": ["Alte Feldflasche", "Flachgedrückt vom Steinschlag. Sie riecht noch ein wenig nach Tee."],
+		"gamasche": ["Gamasche aus Leder", "Die Riemen sind aufgeschnitten, als wäre der Knöchel darunter dick geworden."]}
 
 const LIA := {"jacke": [0.86, 0.35, 0.3], "look": {"kopf": "zopf", "pack": true, "hose": [0.18, 0.2, 0.24], "umbrella": false, "lamp": ""}}
 

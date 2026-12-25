@@ -519,6 +519,8 @@ def arm_forecast(lang=None):
     L = norm_lang(lang) if lang else cur_lang()
     pct = int(b["pct"])
     lv = tr("Full protection", L) if CFG.get("protect_level") == "full" else tr("Watchful", L)
+    if b.get("unclear"):                                       # X1206, power source not readable (100): no time
+        return {"text": trf("Battery {pct} %", L, pct=pct) + " · " + tr("Mains or battery? Unclear", L), "ok": True, "hint": "", "pct": pct}
     if b.get("on_battery") is False:
         return {"text": trf("Battery {pct} % · on mains power", L, pct=pct), "ok": True, "hint": "", "pct": pct}
     cap, use = float(b.get("cap_wh") or 0), float(b.get("use_w") or 0)

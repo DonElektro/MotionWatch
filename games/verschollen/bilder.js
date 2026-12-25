@@ -7,8 +7,9 @@
      BILD.innen(S)       die Hütte von innen – am Anfang fast schwarz, nur die Glut; je grösser das Feuer, desto mehr sieht man
      BILD.aussen(S)      das Lager vor der Hütte – wächst mit jedem Bau, Leute, Hund, Lichter in der Nacht
      BILD.karte(S)       das Tal von oben (die Knöpfe der Orte setzt ui.js darüber, Lage in K.ORTE: x, y in Prozent)
-     BILD.bild(name, S)  Bilder für Ereignisse: 'aussen', 'ort:see' …, 'livia', 'balz', 'daten'; Kapitel 2: 'innen', 'sturm',
+     BILD.bild(name, S)  Bilder für Ereignisse: 'aussen', 'blink', 'weg', 'ort:see' …, 'livia', 'balz', 'daten'; Kapitel 2: 'innen', 'sturm',
                          'nachsturm', 'daten2', 'teaser', 'ort:sennerei', 'ort:biwak', 'ort:stollen2'
+     BILD.wand(S, n)     die Kletterstelle am Felsturm, 800 × 600 (BILD.svg(…, 600)); n = geschaffte Griffe, BILD.wandLage(n) = wo du hängst
      BILD.seite(id)      Kapitel 2: eine Seite aus dem fremden Notizbuch (K.SEITEN)
      BILD.clip(id)       eine wiederhergestellte Aufnahme (mit «REC» und Zeitstempel)
      BILD.kopf(wer)      kleines Bild einer Person für «Leute»
@@ -58,8 +59,8 @@
   function T(x, y, s, size, f, ex) { return '<text x="' + x + '" y="' + y + '" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="' + size + '" fill="' + f + '"' + (ex || '') + '>' + s + '</text>'; }
   function L(d, c, w, ex) { return '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"' + (ex || '') + '/>'; }
   function op(a) { return ' opacity="' + a + '"'; }
-  B.svg = function (inhalt, label) {
-    return '<svg viewBox="0 0 800 450" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" role="img" aria-label="' + (label || 'Bild') + '">' + inhalt + '</svg>';
+  B.svg = function (inhalt, label, hoehe) {
+    return '<svg viewBox="0 0 800 ' + (hoehe || 450) + '" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" role="img" aria-label="' + (label || 'Bild') + '">' + inhalt + '</svg>';
   };
 
   function himmel(p, h) {
@@ -500,7 +501,7 @@
       s += R(x + 8, 220, 46, 40, '#c9ccd4') + R(x + 14, 228, 34, 12, st >= 4 ? '#163a26' : '#22262c');
       if (st >= 2) s += '<g transform="rotate(-20 ' + (x - 40) + ' 180)">' + R(x - 90, 160, 80, 44, '#2a3e6a') + L('M' + (x - 63) + ' 160v44M' + (x - 37) + ' 160v44', '#6a8ac0', 2) + '</g>'
         + '<g class="a-dreh" style="transform-origin:' + x + 'px 112px">' + L('M' + (x - 22) + ' 112h44M' + x + ' 90v44', '#3a3d46', 3) + C(x - 22, 112, 6, '#3a3d46') + C(x + 22, 112, 6, '#3a3d46') + C(x, 90, 6, '#3a3d46') + C(x, 134, 6, '#3a3d46') + '</g>';
-      if (st >= 4) s += T(x + 16, 238, '·−−·', 9, '#6dff9a');
+      if (st >= 4) s += T(x + 16, 238, '···−', 9, '#6dff9a');
       if (st >= 2) licht += st >= 5 ? '<g class="a-blink">' + glow(x + 31, 234, 30, '#6dff9a', 1) + '</g>' : '<g class="a-blink2">' + glow(x + 31, 234, 18, '#ffd45a', 1) + '</g>';
     }
     return s + mensch(560, 410, 1.2, DU) + hund(620, 414, 1, 'sitzt', 'l') + nachtFarbe(p) + licht + wetter(p);
@@ -562,6 +563,33 @@
       return d + T(100, 386, 'B-7 · Luftdruck · Wind · Temperatur', 18, '#6dff9a');
     }
     if (name === 'innen') return B.innen(S);
+    if (name === 'weg') {                       // Weggabelung: links steil den Fels hinauf, rechts in Kehren über die Weide, Maggie dazwischen
+      p = pal(S);
+      var pf = mix('#d8bd86', p.h0, 0.12), we = himmel(p, 300) + gestirne(S, p) + wolken(p, 10) + berge(S, p, true);
+      we += Pa('M0 250Q200 214 420 246T800 232V450H0Z', mix(p.boden, p.fern, 0.35)) + Pa('M0 292Q400 262 800 288V450H0Z', p.boden);
+      we += Pa('M0 90L70 60L150 120L210 200L300 330L0 390Z', p.fels) + Pa('M150 120L210 200L300 330L170 356L120 210Z', mix(p.fels, '#000', 0.25)) + Pa('M0 90L70 60L96 80L60 150L0 190Z', mix(p.fels, '#ffffff', 0.14));
+      we += Pa('M340 450L268 352L226 300L196 236L158 190L132 128L146 126L176 186L214 230L246 292L300 344L450 450Z', pf);
+      we += Pa('M340 450Q400 372 520 366Q640 360 640 338Q640 322 560 316Q500 310 506 296Q512 282 610 270L614 276Q534 290 532 298Q532 306 590 310Q684 320 682 342Q680 376 550 386Q470 392 450 450Z', pf);
+      we += L('M226 300l24 -4M200 244l22 -4M166 196l20 -4', mix(p.fels, '#000', 0.4), 4);
+      [[700, 300, 84], [752, 318, 110], [470, 286, 46], [738, 262, 50]].forEach(function (q) { we += tanne(q[0], q[1], q[2], p.baum); });
+      we += R(396, 268, 10, 120, '#6b4a32') + Pa('M404 280H330L314 293L330 306H404Z', '#f2d23c') + Pa('M398 314H474L490 327L474 340H398Z', '#f2d23c') + L('M336 293h54M412 327h54', '#5a4a2a', 4);
+      [[60, 420, 26], [100, 436, 18], [610, 428, 20], [40, 440, 20]].forEach(function (q) { we += E(q[0], q[1], q[2], q[2] * 0.6, p.fels) + E(q[0] - 3, q[1] - 4, q[2] * 0.6, q[2] * 0.3, mix(p.fels, '#ffffff', 0.18)); });
+      we += Pa('M0 440Q200 424 330 446L340 450H0Z M460 450Q640 424 800 436V450Z', p.bodenS);
+      if (S.trip && S.trip.mit === 'livia') we += mensch(300, 436, 1.7, LIVIA);
+      return we + mensch(366, 446, 1.8, Object.assign({ rucksack: '#5a6a3a' }, DU)) + hund(500, 430, 1.5, 'steht', 'l') + nachtFarbe(p)
+        + (p.tz === 'nacht' ? glow(388, 410, 110, '#ffd890', 0.9) + R(384, 404, 9, 13, '#ffe9a8') : '') + wetter(p);
+    }
+    if (name === 'blink') {                     // der offene Kasten der Station von nahe: a-zeichen blinkt dreimal kurz, einmal lang
+      p = pal(S);
+      var bl = himmel(p, 330) + gestirne(S, p) + wolken(p, 30) + berge(S, p, false) + Pa('M0 300L160 262L330 290L520 258L800 300V450H0Z', mix(p.fern, p.h1, 0.2)) + Pa('M0 410L220 366L480 384L800 352V450H0Z', p.fels) + Pa('M480 384L800 352V450H560Z', mix(p.fels, '#000', 0.25));
+      bl += R(388, 0, 24, 400, '#8a8d96') + R(402, 0, 10, 400, '#6d707a') + Pa('M250 96L282 80H566L550 96Z', '#e4e6ec') + Pa('M550 96L566 80V322L550 340Z', '#8f939e') + R(250, 96, 300, 244, '#c9ccd4', ' rx="6"') + R(266, 112, 268, 212, '#3a3f4a', ' rx="6"');
+      bl += R(290, 226, 220, 62, '#12281c', ' rx="6"') + T(400, 264, 'B-7 · ZEICHEN?', 21, '#6dff9a', ' text-anchor="middle" font-weight="700"') + L('M284 306h40M340 306h60M416 306h26', '#6b7282', 5) + C(490, 306, 6, '#c8402a');
+      [[258, 104], [542, 104], [258, 332], [542, 332]].forEach(function (q) { bl += C(q[0], q[1], 4, '#7a7d86'); });
+      bl += L('M250 104q40 16 90 0M480 340q30 -12 70 -4', '#ffffff', 5, op(0.75)) + C(400, 170, 34, '#22262e') + C(400, 170, 25, '#5a4a22');
+      return bl + mensch(640, 446, 2.1, DU) + hund(160, 440, 1.5, 'sitzt', 'l') + nachtFarbe(p)
+        + '<g class="a-zeichen">' + glow(400, 170, 110, '#ffd45a', 1) + C(400, 170, 25, '#ffe27a') + C(392, 162, 9, '#fffbe0') + '</g>'
+        + '<g class="nur-ruhig">' + C(314, 206, 6, '#ffe27a') + C(342, 206, 6, '#ffe27a') + C(370, 206, 6, '#ffe27a') + R(394, 200, 60, 12, '#ffe27a', ' rx="6"') + '</g>' + wetter(p, 0.6);
+    }
     if (name === 'sturm') {
       p = pal(S, 'nacht', 'sturm');
       var st = himmel(p) + wolken(p, 30) + berge(S, p, false) + Pa('M0 300Q400 270 800 310V450H0Z', p.boden);
@@ -596,6 +624,44 @@
       return te + hund(250, 440, 1.3, 'steht', 'r') + mensch(190, 440, 1.3, DU) + nachtFarbe(p);
     }
     return R(0, 0, 800, 450, '#111');
+  };
+  // ---- Kletterstelle am Felsturm: Griffe wie in K.GRIFFE, du und das Seil bewegen sich über CSS (Klassen kletterer, seil) ----
+  B.wandLage = function (n) {                   // wo deine Hand ist und wie das Seil von Livia zu dir läuft
+    var g = n ? K.GRIFFE[n - 1] : { x: 43, y: 81 }, x = g.x * 8, y = g.y * 6, dx = x + 8 - 462, dy = y + 48 - 84;
+    // das Seil (600 lang gezeichnet) wird gedreht und gekürzt – nicht in x und y einzeln gestreckt: senkrecht unter Livia wäre die Breite 0
+    return { du: 'translate(' + x + 'px,' + y + 'px)',
+      seil: 'translate(462px,84px) rotate(' + (-Math.atan2(dx, dy) * 180 / Math.PI).toFixed(2) + 'deg) scale(1,' + (Math.sqrt(dx * dx + dy * dy) / 600).toFixed(4) + ')' };
+  };
+  B.wand = function (S, n) {                    // kommt man spät an, ist es Abend (nachts klettert hier niemand)
+    var p = pal(S, K.zeit(S) === 'nacht' ? 'abend' : ''), hell = mix(p.fels, '#ffffff', 0.16), dkl = mix(p.fels, '#000', 0.22), tief = mix(p.fels, '#000', 0.5), l = B.wandLage(n);
+    var s = himmel(p, 420) + gestirne(S, p) + wolken(p, 20) + '<g transform="translate(0 210)">' + berge(S, p, false) + '</g>' + Pa('M0 440Q200 410 800 430V600H0Z', mix(p.boden, p.fern, 0.35));
+    // der Turm: helle Seite links, Schattenseite rechts, Platten und Risse
+    s += Pa('M120 600L150 420L136 300L190 170L230 92H640L668 210L650 330L700 470L712 600Z', p.fels);
+    s += Pa('M640 92L668 210L650 330L700 470L712 600H610L590 440L606 300L584 180L596 92Z', dkl);
+    s += Pa('M230 92L190 170L136 300L150 420L120 600H190L214 430L196 310L250 190L286 92Z', hell);
+    s += Pa('M286 92L330 210L300 330L340 300L372 190L356 92Z M420 330L470 300L540 340L500 420L430 400Z M250 480L330 450L400 500L350 600H240Z', mix(p.fels, '#ffffff', 0.07));
+    s += Pa('M372 190L400 250L386 330L420 330L436 240L410 170Z M340 300L380 380L330 450L300 400Z M500 420L540 500L520 600H470L480 500Z', mix(p.fels, '#000', 0.1));
+    s += L('M300 330l-14 60l20 50M540 340l14 70l-20 40M436 240l30 -40l-6 -60M250 190l-10 60M590 440l-30 60l10 60', mix(p.fels, '#000', 0.3), 3);
+    s += Pa('M222 96Q300 78 380 92T560 88T648 96L640 106Q540 98 440 104T230 106Z', mix(p.schnee, p.h0, 0.08));
+    [[214, 430], [560, 560], [604, 300]].forEach(function (q) { s += E(q[0], q[1], 22, 7, mix(p.boden, p.baum, 0.4)) + L('M' + (q[0] - 10) + ' ' + q[1] + 'l-5 -12M' + q[0] + ' ' + q[1] + 'l1 -15M' + (q[0] + 10) + ' ' + q[1] + 'l6 -11', mix(p.boden, p.baum, 0.3), 3); });
+    // Biwakschachtel und Livia oben
+    s += R(540, 26, 96, 62, '#c8402a', ' rx="8"') + R(540, 26, 96, 62, 'none', ' rx="8" stroke="#7a2418" stroke-width="4"') + R(556, 42, 26, 18, '#2a2e36') + L('M548 88v8M628 88v8', '#5a5e68', 6);
+    // Griffe
+    var G = K.GRIFFE, P2 = G.map(function (g) { return [g.x * 8, g.y * 6]; }), q;
+    q = P2[0]; s += Pa('M' + (q[0] - 50) + ' ' + (q[1] - 8) + 'l92 -6l10 12l-14 14h-74z', hell) + Pa('M' + (q[0] - 36) + ' ' + (q[1] + 12) + 'h74l-10 14h-50z', tief, op(0.6));
+    q = P2[1]; s += Pa('M' + (q[0] - 4) + ' ' + (q[1] - 48) + 'l14 26l-6 24l12 40l-16 -12l-8 -32l6 -22z', tief);
+    q = P2[2]; s += Pa('M' + (q[0] - 34) + ' ' + (q[1] + 26) + 'q-6 -50 34 -54q38 6 30 46q-32 -14 -64 8z', hell) + L('M' + (q[0] - 34) + ' ' + (q[1] + 26) + 'q30 -22 64 -8', tief, 6);
+    q = P2[3]; s += E(q[0], q[1], 27, 21, hell) + E(q[0], q[1] + 2, 20, 15, tief);
+    q = P2[4]; s += Pa('M' + (q[0] - 54) + ' ' + (q[1] + 2) + 'l30 -14l78 4l-8 12z', mix(p.fels, '#ffffff', 0.55)) + Pa('M' + (q[0] - 54) + ' ' + (q[1] + 2) + 'l100 2l-14 14h-70z', tief, op(0.55));
+    // Boden, Maggie wartet unten
+    s += Pa('M0 570Q200 548 420 572T800 556V600H0Z', p.boden) + hund(610, 586, 1.35, 'sitzt', 'l') + mensch(462, 98, 1.05, LIVIA);
+    // Seil und du (Rückenansicht, eine Hand am Griff)
+    var j = DU.jacke, js = mix(j, '#000000', 0.25), h = DU.hose;
+    s += '<path class="seil" d="M0 0V600" fill="none" stroke="#f0b840" stroke-width="3.5" vector-effect="non-scaling-stroke" style="transform:' + l.seil + '"/>';
+    s += '<g class="kletterer" style="transform:' + l.du + '">' + L('M8 62L-12 82L-6 106', h, 11) + L('M14 62L28 80L20 102', mix(h, '#000000', 0.2), 11) + L('M-10 107h10M16 104h12', '#2a2422', 7)
+      + L('M4 28L-2 2', j, 8) + L('M18 28L34 12', js, 8) + C(-2, 0, 5, DU.haut || '#e8b996') + C(35, 10, 5, '#e8b996') + R(-3, 22, 28, 42, j, ' rx="10"') + R(11, 22, 14, 42, js, ' rx="8"') + R(1, 27, 20, 25, '#5a6a3a', ' rx="6"') + R(-3, 57, 28, 6, '#c8402a', ' rx="3"')
+      + C(11, 11, 11, '#e8b996') + Pa('M-1 13a12 12 0 0 1 24 0z', '#e8e2d4') + R(-1, 11, 24, 4, '#c9c2b2', ' rx="2"') + '</g>';
+    return s + (p.ovA ? R(0, 0, 800, 600, p.ov, op(p.ovA)) : '');
   };
   // ---- Kapitel 2: Seiten aus dem fremden Notizbuch ----
   B.seite = function (id) {

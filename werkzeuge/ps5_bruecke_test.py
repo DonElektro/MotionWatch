@@ -39,6 +39,7 @@ import urllib.error
 import urllib.request
 import zipfile
 
+import ausgelassen
 from PIL import Image
 
 HIER = os.path.dirname(os.path.abspath(__file__))
@@ -687,9 +688,11 @@ def _fenster(d, klasse, titel, xy, wh, farbe):
 def x11_xvfb(binaer=False):
     if importlib.util.find_spec("Xlib") is None or importlib.util.find_spec("mss") is None:
         print("  (python-xlib / mss fehlt - X11-Prüfung übersprungen)")
+        ausgelassen.melden("X11-Prüfung", "python-xlib oder mss fehlt")
         return
     if not shutil.which("Xvfb"):
         print("  (Xvfb fehlt - X11-Prüfung übersprungen)")
+        ausgelassen.melden("X11-Prüfung", "Xvfb fehlt")
         return
     from Xlib import display as xdisplay
     with Xvfb() as xv:

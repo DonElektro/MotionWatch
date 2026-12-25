@@ -760,6 +760,9 @@ func tick(dt: float, ein: Dictionary) -> Dictionary:
 		_kurs_lab.visible = false
 	if not anker.is_empty() or kit.szene_i >= 0 and str(kit.daten.SZENEN[kit.szene_i]["id"]) == "s05_querung":
 		ein = _klettersteig_tick(ein)
+	if bool(ein.get("sprung", false)) and kit.phase == "spiel" and kit.figur.zustand == "boden" \
+			and str(par.aktion_bei(kit.figur.pos()).get("art", "")) == "haken":
+		kit.hud.toast(T.t("Erst einhängen! Aktion am Haken."), 2.5)
 	_hilfe_tick(dt)
 	_seil_zeichnen()
 	_innen_kamera_tick()

@@ -1203,6 +1203,7 @@ func _build(sc) -> void:
 	_lights_and_fx()
 	_labels()
 	_erleben()
+	preload("res://scripts/bergtal_stil.gd").anlegen(self)     # look of Kapitel 7, only in the window of the player
 	if season != "winter":
 		s.meadow(160 if lite else 420, 3.0, 35.0, func(p: Vector3):
 			var q := inv * p
