@@ -134,6 +134,8 @@ var _hud: Control
 var _hud_title: Label
 var _hud_sub: Label
 var _hud_alarm: Label
+var _hud_bilder: Control               # the two pictures of MoveEye (hospiz_wege.gd places them while walking)
+var _hud_hint: Label
 var _sub_until := 0.0
 var _alarm_until := 0.0
 var _bright: ColorRect
@@ -447,6 +449,7 @@ func _build_hud() -> void:
 	_anchor(box, 1.0, 0.0, 1.0, 0.0, -262, 12, -12, 12)
 	box.add_theme_constant_override("separation", 4)
 	_hud.add_child(box)
+	_hud_bilder = box
 	for k in range(2):
 		var pc := PanelContainer.new()
 		pc.add_theme_stylebox_override("panel", UI.box(Color(0, 0, 0, 0.6), UI.LINE, 6, 3, 1))
@@ -491,6 +494,7 @@ func _build_hud() -> void:
 	hint.add_theme_font_size_override("font_size", 12)
 	hint.add_theme_color_override("font_color", UI.MUT)
 	_hud.add_child(hint)
+	_hud_hint = hint
 
 
 func _anchor(c: Control, al: float, at: float, ar: float, ab: float, ol: float, ot: float, orr: float, ob: float) -> void:

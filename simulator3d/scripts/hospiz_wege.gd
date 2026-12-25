@@ -1251,6 +1251,10 @@ func _anordnen() -> void:
 	var unten := s.y - 10.0                                  # die Oberkante dessen, was unten steht
 	if _klein():
 		var y := 8.0
+		if h._hud.visible:                                   # nachts: der Titel in der ersten Zeile
+			h._hud_title.position = Vector2(12.0 if hoch or not quer else links, 6.0)
+			y = 32.0
+		oben_r = _hud_bilder_setzen(hoch, quer, oben_r, stick_y)
 		if _da(_leiste):
 			_leiste.size = Vector2(minf(700.0, oben_r - (12.0 if hoch or not quer else links)), 0)
 			_leiste.position = Vector2(12.0 if hoch or not quer else links, y).floor()
@@ -1262,7 +1266,8 @@ func _anordnen() -> void:
 		for e in [[p.begleiter.auge, 34.0], [p.sachen._kompass, 30.0]]:
 			var c: Control = e[0]
 			if _da(c):
-				c.position = Vector2(maxf(x0, (s.x - c.size.x) * 0.5), y).floor()
+				c.size.x = minf(c.size.x, oben_r - x0)        # (Handy quer nachts: rechts davon die zwei Bilder)
+				c.position = Vector2(clampf((s.x - c.size.x) * 0.5, x0, maxf(x0, oben_r - c.size.x)), y).floor()
 				y += float(e[1]) + LUFT
 		if _da(p.sachen._uhr):
 			var u: Control = p.sachen._uhr
@@ -1275,8 +1280,12 @@ func _anordnen() -> void:
 			if hb != null:
 				hb.size = Vector2(hb.custom_minimum_size.x, 0)
 				hb.position = Vector2(menu_r, y).floor()
+				y += hb.get_combined_minimum_size().y + LUFT
 				hb = null
+			if h._hud.visible:
+				h._hud_bilder.position = Vector2(s.x - 12.0 - 250.0 * h._hud_bilder.scale.x, y).floor()
 	else:
+		_hud_bilder_setzen(hoch, quer, oben_r, stick_y)
 		lb.position.x = links if p.touch.visible else 16.0
 	if hb != null:
 		hb.size = Vector2(hb.custom_minimum_size.x, 0)
@@ -1299,6 +1308,46 @@ func _anordnen() -> void:
 		h.spiel._sag_lbl.custom_minimum_size.x = 0.0
 		sg.size = Vector2(b2, 0)
 		sg.position = Vector2(clampf((s.x - b2) * 0.5, links, r1 - b2), unten - sg.get_combined_minimum_size().y).floor()
+		unten = sg.position.y - LUFT
+	elif hoch:
+		unten = stick_y
+	if h._hud.visible:                                       # nachts: Untertitel und Alarm über Blinki, «Esc = Pause» nur ohne Finger
+		var r2 := s.x - 12.0 if hoch else rechts
+		var b3 := minf(640.0, r2 - links)
+		for l in [h._hud_sub, h._hud_alarm]:
+			if not _da(l):
+				continue
+			(l as Label).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			l.size = Vector2(b3, 0)
+			l.position = Vector2(clampf((s.x - b3) * 0.5, links, r2 - b3), unten - l.get_combined_minimum_size().y).floor()
+			unten = l.position.y - 2.0
+		h._hud_hint.visible = not p.touch.visible
+
+
+func _hud_bilder_setzen(hoch: bool, quer: bool, oben_r: float, stick_y: float) -> float:
+	"""nachts die zwei Bilder von MoveEye neben / unter «Menü» und «Camp» statt darüber; Rückgabe: bis wohin oben Platz ist"""
+	var b: Control = h._hud_bilder
+	if not h._hud.visible:
+		return oben_r
+	var p = _ex().person
+	var s: Vector2 = get_viewport().get_visible_rect().size
+	var hh: float = b.get_combined_minimum_size().y
+	b.size = Vector2(250.0, hh)
+	if hoch:                                                 # Handy hoch: klein rechts, der Platz kommt am Schluss
+		b.scale = Vector2(0.5, 0.5)
+		return oben_r
+	if quer:                                                 # Handy quer: klein, links neben «Menü» und «Camp»
+		b.scale = Vector2(0.48, 0.48)
+		b.position = Vector2(oben_r - 250.0 * 0.48, 8.0).floor()
+		return b.position.x - LUFT
+	var y := 12.0                                            # sonst unter «Camp», über dem Stick
+	for k in [p.ruhe.knopf, p.camp.knopf]:
+		if _da(k) and (k as Control).position.x > s.x * 0.5:
+			y = maxf(y, (k as Control).get_rect().end.y + LUFT)
+	var f := clampf((stick_y - y) / maxf(1.0, hh), 0.3, 1.0)
+	b.scale = Vector2(f, f)
+	b.position = Vector2(s.x - 12.0 - 250.0 * f, y).floor()
+	return oben_r
 
 
 func _rand_quer(s: Vector2) -> void:
@@ -1330,6 +1379,14 @@ func _ordnung_zurueck() -> void:
 		ex.person.touch._layout()
 		if ex.person.hund != null:
 			ex.person.hund._sig = ""
+	if h._hud != null:                                       # wie in bergtal_horror._build_hud
+		h._hud_title.position = Vector2(16, 12)
+		h._hud_bilder.scale = Vector2.ONE
+		h._anchor(h._hud_bilder, 1.0, 0.0, 1.0, 0.0, -262, 12, -12, 12)
+		h._anchor(h._hud_alarm, 0.5, 0.0, 0.5, 0.0, -300, 46, 300, 70)
+		h._hud_alarm.autowrap_mode = TextServer.AUTOWRAP_OFF
+		h._anchor(h._hud_sub, 0.5, 1.0, 0.5, 1.0, -340, -130, 340, -80)
+		h._hud_hint.visible = true
 	if h.spiel._sag != null:
 		h._anchor(h.spiel._sag, 0.5, 1.0, 0.5, 1.0, -320, -78, 320, -40)
 

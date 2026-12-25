@@ -298,16 +298,16 @@ func _film_morgen() -> Array:
 		var p := Vector2(hx, hz)
 		wahl.append([_tal(p.x + v.x * 38.0, p.y + v.y * 38.0, 2.0), _tal(p.x + v.x * 27.0, p.y + v.y * 27.0, 5.0)])
 	var L := [{"t": 0.0, "k": "nebel", "von": 0.03, "nach": 0.0012, "d": 7.5}, _fahrt(0.0, 5.6, wahl, _tal(hx + 7.4, hz, 4.0))]
-	var tal := []                                           # dann der Blick vom Pass hinunter ins Tal (nach Norden)
-	for z in [-14.0, -30.0, -46.0]:
-		for x in [22.0, 34.0, 46.0, 58.0, 10.0]:
-			for hoch in [6.0, 10.0]:
-				tal.append([_tal(x, hz + z, hoch), _tal(x, hz + z - 9.0, hoch + 1.5)])
-	for b in [Vector3(50, 560, 6), Vector3(56, 610, 6), Vector3(60, 300, 25), Vector3(0, 420, 25), Vector3(120, 400, 25)]:
-		var e := _fahrt(5.6, 4.8, tal, _tal(b.x, b.y, b.z), true)
-		if not e.is_empty():
-			L.append(e)
-			break
+	# dann von der Passhöhe im Süden: das Hospiz vorne, dahinter das Tal (nie der blosse Boden: das Haus bleibt immer im Bild)
+	var sued := []
+	for w in [0.35, -0.35, 0.6, -0.6, 0.15, -0.15, 0.85, -0.85]:
+		for r in [44.0, 54.0, 36.0]:
+			for hoch in [13.0, 18.0, 9.0]:
+				var v := Vector2(0, 1).rotated(w)
+				sued.append([_tal(hx + v.x * r, hz + v.y * r, hoch), _tal(hx + v.x * (r - 7.0), hz + v.y * (r - 7.0), hoch + 3.0)])
+	var e := _fahrt(5.6, 4.8, sued, _tal(hx, hz, 7.0), true)
+	if not e.is_empty():
+		L.append(e)
 	return L                                                # (keiner frei: nur das Hospiz)
 
 

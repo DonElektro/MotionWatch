@@ -870,10 +870,10 @@ func _kompass_draw() -> void:
 			continue
 		var x := w * 0.5 + dd / span * w
 		var lab: String = {0: "N", 90: "O", 180: "S", 270: "W"}.get(k, "")
-		c.draw_line(Vector2(x, 2), Vector2(x, 8 if lab == "" else 12), Color(1, 1, 1, 0.8), 1.5)
+		c.draw_polyline(PackedVector2Array([Vector2(x, 2), Vector2(x, 8 if lab == "" else 12)]), Color(1, 1, 1, 0.8), 1.5)
 		if lab != "":
 			c.draw_string(ThemeDB.fallback_font, Vector2(x - 5, 26), lab, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 0.85, 0.4) if lab == "N" else Color.WHITE)
-	c.draw_line(Vector2(w * 0.5, 0), Vector2(w * 0.5, 30), Color(0.35, 0.75, 1.0), 2.0)
+	c.draw_polyline(PackedVector2Array([Vector2(w * 0.5, 0), Vector2(w * 0.5, 30)]), Color(0.35, 0.75, 1.0), 2.0)
 	var tz = person.touren.kompass_ziel() if person.touren != null else null
 	if tz is Vector3:                                         # E2: the day tour leads along its way (yellow; the marked place stays red)
 		var tv: Vector3 = (tz as Vector3) - person.figur.pos()

@@ -86,6 +86,12 @@ func _druck(t: String, wo: Node = null) -> bool:
 	return b != null
 
 
+func _striche() -> void:
+	"""draw_line zeichnet auf dem Simulator-PC nichts (Intel HD 4600, Mesa): beim Gehen nur draw_polyline"""
+	for f in ["erkunden_touch", "erkunden_sachen", "erkunden_begleiter", "explore"]:
+		pruef(FileAccess.get_file_as_string("res://scripts/%s.gd" % f).count("draw_line(") == 0, "%s.gd: keine Striche mit draw_line" % f)
+
+
 func _start() -> bool:
 	m = load("res://main.tscn").instantiate()
 	root.add_child(m)
@@ -191,6 +197,7 @@ func _lauf() -> void:
 			return
 		if a.begins_with("--nur="):                          # beim Entwickeln: nur ein Teil (ohne den Browser-Vergleich)
 			nur = a.trim_prefix("--nur=")
+	_striche()
 	Engine.set_meta("hospiz_wie_web", true)
 	if not await _start():
 		_ende()
@@ -265,7 +272,7 @@ func _spur() -> void:
 	h._night_go()
 	h.spiel.zu_fuss(true)                                    # nachts mit «Erkunden»: dieselbe Ordnung, ohne die Leiste der Wege
 	await _bis(func(): return w._hund() != null and w._hund().bereit(), 10.0)
-	h._hud.visible = false                                   # (die zwei Bilder von MoveEye gehören nicht dazu)
+	pruef(h._hud_bilder.is_visible_in_tree(), "nachts: die zwei Bilder von MoveEye sind da")
 	await _nichts_ueberdeckt("Nacht", false)
 	h.spiel.zu_fuss(false)
 	await _warte(0.3)
@@ -349,6 +356,7 @@ func _rechtecke() -> Dictionary:
 	var p = m.explore.person
 	var d := {}
 	var was := {"Leiste der Wege": w._leiste, "Blinki": h.spiel._sag, "Leiste des Hospizes": h.spiel._bar, "Hund-Leiste": p.hund._bar,
+			"MoveEye-Bilder": h._hud_bilder, "Titel": h._hud_title, "Untertitel": h._hud_sub, "Alarm": h._hud_alarm, "Esc-Hinweis": h._hud_hint,
 			"Kompass": p.sachen._kompass, "Uhr": p.sachen._uhr, "Auge": p.begleiter.auge, "Leiste oben": m.explore, "Menü": p.ruhe.knopf,
 			"Camp": p.camp.knopf, "Stick": w._stick()}
 	for id in p.touch.knoepfe:
@@ -367,8 +375,13 @@ func _nichts_ueberdeckt(wo: String, leiste := true) -> void:
 		root.size = gr
 		p.touch.forced = 1 if gr != Vector2i(1280, 720) else 0
 		h.spiel.sag("Bleib auf den Spuren. Maggie läuft voraus und wartet auf dich, wenn sie dabei ist.", 9.0)
+		if h._hud.visible:
+			h._sub("Ganz nah, im Nebel: «Hier oben … hier!»", 9.0)
+			h._alarm("MoveEye: Alarm – PIR Zelt. Im Kamerabild: niemand.")
 		await _warte(1.0)
 		var d := _rechtecke()
+		if h._hud.visible and not (d.has("MoveEye-Bilder") and d.has("Untertitel") and d.has("Alarm") and d.has("Camp")):
+			pruef(false, "nachts bei %d × %d: Bilder, Untertitel, Alarm und «Camp» sind da" % [gr.x, gr.y])
 		var s: Vector2 = root.get_visible_rect().size
 		var schlecht: Array = []
 		var N: Array = d.keys()
@@ -529,6 +542,13 @@ func _lichter_an() -> int:
 	return n
 
 
+func _kamera_frei() -> bool:
+	"""nichts von hospiz_wege.gd hängt mehr an der Kamera der Figur. (In decke_haken darf ein fremder Haken stehen: hoehle_labor.gd
+	hängt sich im Bergtal je nach Takt selbst ein und etwas später wieder aus.)"""
+	var p = m.explore.person
+	return not p.decke_haken.has(w._decke) and w._person == null and not (p.par is w.Haus) and (p.regie._decken as Array).is_empty()
+
+
 func _hospiz(lite: bool) -> void:
 	print("---- H1 ins Hospiz", " (Lite)" if lite else "")
 	h.filme.gezeigt.clear()
@@ -564,8 +584,10 @@ func _hospiz(lite: bool) -> void:
 		await _warte(0.4)
 		await _taste(KEY_ESCAPE)
 		ok = await _bis(func(): return str(w.modus) == "" and _knopf(h._card, "Hineingehen") != null, 3.0)
-		pruef(ok and m.explore.person.decke_haken.is_empty() and m.view_cam.global_transform.origin.distance_to(vorher.origin) < 0.5,
+		pruef(ok and _kamera_frei() and m.view_cam.global_transform.origin.distance_to(vorher.origin) < 0.5,
 				"Esc: wieder die Karte, Kamera und Ansicht wie vorher")
+		print("   Esc: Karte %s · Pause %s · decke_haken %s · Ansicht %.2f m daneben (%s -> %s) · zu Fuss %s" % [ok, h.paused, m.explore.person.decke_haken,
+				m.view_cam.global_transform.origin.distance_to(vorher.origin), vorher.origin, m.view_cam.global_transform.origin, h.spiel._geht()])
 		_druck("Hineingehen")
 		await _bis(func(): return h.spiel._geht(), 5.0)
 	await _warte(2.6)
@@ -632,7 +654,7 @@ func _hospiz(lite: bool) -> void:
 	await _warte(0.3)
 	pruef(str(h.phase) == "intro" and str(w.modus) == "" and not h.spiel._geht(), "weiter: die Einleitung der dritten Nacht")
 	pruef(m.view_cam.global_transform.origin.distance_to(vorher.origin) < 0.5, "Ansicht wieder beim Lager")
-	pruef(m.explore.person.decke_haken.is_empty() and not m.explore.person.halte_haken.has(w._steht) and (m.explore.person.regie._decken as Array).is_empty(),
+	pruef(_kamera_frei() and not m.explore.person.halte_haken.has(w._steht) and (m.explore.person.regie._decken as Array).is_empty(),
 			"Raum-Kamera ausgehängt")
 	await _warte(2.8)
 	var tuer: bool = absf(rad_to_deg(orte.hospiz["doors"]["eingang"].rotation.y) - 78.0) < 1.0 and absf(rad_to_deg(orte.hospiz["doors"]["gaststube"].rotation.y) + 70.0) < 1.0
