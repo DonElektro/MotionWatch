@@ -453,7 +453,7 @@ Importe, Version (APP_VERSION), Ordner für Einstellungen.
 - startet beim Laden: atexit `_term_exit0`
 - genutzt von: 3 Teilen
 - Themen (CI): alle (Kern)
-- Tests: `werkzeuge/release_skript_test.py`, `werkzeuge/selbsttest_ordner_test.py`, `werkzeuge/sigterm_test.py`, `werkzeuge/sim_manifest_test.py`, `werkzeuge/testversion_test.py`, `werkzeuge/versionen_spuren_test.py`
+- Tests: `werkzeuge/release_skript_test.py`, `werkzeuge/selbsttest_ordner_test.py`, `werkzeuge/sigterm_test.py`, `werkzeuge/sim_manifest_test.py`, `werkzeuge/testversion_test.py`, `werkzeuge/versionen_spuren_test.py`, `werkzeuge/vorlauf_test.py`
 
 ### `012_zusatzdaten.py` · 241 Zeilen
 Zusatzdaten laden (moveeye_daten_X_Y_Z.zip neben dem Programm: grosse Web-Seiten, Bilder, Übersetzungen, ältere Änderungen).
@@ -5701,6 +5701,8 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `versteck_test.py` – Test «🔏 Verstecktes im Kanal» (Digitaler Rucksack, Teil 639zzzzzzzzzzzzzm_rucksack_versteck, Besitzer 22.12.2026).
 - `videos_holen_test.py` – Test «🎬 Videos von GitHub» (Teil 639zzzzzzzzv): fertige Videos aus dem Repository Videos in den Rucksack «Nur für mich».
 - `vnc_bildschirm_test.py` – Test «🖥 Pi-Bildschirm (VNC)» (Teil 639zzzzzzzzzzzzb, noVNC aus 639zzzzzzzzzzzza).
+- `vorlauf.py` – Vorlauf starten, immer mit Probe-Version (Besitzer 25.12.2026, 01:51, Codewort: «Neues immer an einer Probe-Version prüfen. Das baue
+- `vorlauf_test.py` – Test für werkzeuge/vorlauf.py (Vorlauf immer mit Probe-Version, Besitzer 25.12.2026, 01:51) – ohne Netz.
 - `vorlesen_test.py` – Test «📖 Vorlesen» und «👁 Datei-Ansicht» im Digitalen Rucksack (MoveEye Teil 639zzzzv) – ohne echte Stimme, ohne Lautsprecher.
 - `waermebild_pruefen_test.py` – Test «Wärmebild prüfen und reparieren» und robuster Start der Waveshare Thermal-90 / 44 (Teile 080, 230, 639zzzzzx).
 - `wandern_aufnahme_test.py` – Test «🥾 Wandern / Tour» (Teil 639zzzzzzw, Zweig W1) – ohne echte Kameras, ohne echte GoPro.
