@@ -9,3 +9,6 @@ Regel 1.3 ist neu ergänzt (zwei Tasten im Chat), freigegeben, Nr. haupt-5. Beim
 
 ## 3 · 25.12.2026, 23:32 · REGEL
 Regel 1.3 nochmals ergänzt (Fenster fürs Codewort nur auf Knopfdruck), Wunsch des Besitzers. Beim nächsten Start der Arbeit lesen.
+
+## 4 · 26.12.2026, 00:47 · REGEL
+Abschnitt 6 ist ergänzt (neuer Chat «Berater», liest und berät nur). Beim nächsten Start der Arbeit lesen.
