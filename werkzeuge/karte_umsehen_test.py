@@ -138,7 +138,7 @@ def main():
                 ok(grad(H_[0][0], 175.89) < 0.1 and abs(H_[0][1] - 19.85) < 0.1 and grad(H_[1][0], 174.40) < 0.3 and abs(H_[1][1] - 66.70) < 0.1, f"Sonne: {H_[0][0]:.2f}° / {H_[0][1]:.2f}°, im Sommer {H_[1][1]:.2f}° hoch")
                 ok(grad(H_[2][2], 88.6) < 0.3 and abs(H_[2][3] - 37.4) < 0.3 and H_[2][4] > 0.98, f"Mond: {H_[2][2]:.1f}° / {H_[2][3]:.1f}°, voll")
                 ok(pg.evaluate("() => document.getElementById('ku-b').hidden"), "2D: kein Knopf «Umsehen»")
-                pg.evaluate("() => K3.set(true)"); pg.wait_for_function("() => !document.getElementById('ku-b').hidden && !KQMAP.isMoving()", timeout=30000); pg.wait_for_timeout(1500)
+                pg.evaluate("() => K3.set(true)"); pg.wait_for_function("() => !document.getElementById('ku-b').hidden && !!KQMAP.getTerrain() && KQMAP.getPitch() > 59.9 && Math.abs(KQMAP.getBearing() + 20) < 0.1 && !KQMAP.isMoving()", timeout=30000); pg.wait_for_timeout(1500)   # 3D tilts only when the relief is there (639zzzzzz: 0.5 to 6 s later): «vorher» is the tilted map, not one that is still flat
                 ok(pg.inner_text("#ku-b") == "Umsehen" and pg.locator("#ku-b").bounding_box()["height"] >= 44, "3D: Knopf «Umsehen»")
                 N_ = pg.evaluate("() => KU.liste()")
                 ok({"Seon", "Zürich", "Matterhorn"} <= {n[0] for n in N_} and not {"Zürichsee", "Bahnhofstrasse"} & {n[0] for n in N_}, f"Liste der Namen für die ganze Karte ({len(N_)})")
