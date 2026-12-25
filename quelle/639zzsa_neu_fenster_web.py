@@ -6,7 +6,8 @@
 #@ Tests: werkzeuge/neu_in_test.py, werkzeuge/neu_fenster_test.py, werkzeuge/erststart_test.py, werkzeuge/kopf_scroll_test.py, werkzeuge/wetter_ch_test.py
 #@ Entscheide: «Das Fenster erscheint nach einem Update auf jeder Hauptseite, auch wenn du nur in die offene App zurückkehrst … «Gesehen»
 #@   gilt weiter für alle Geräte zusammen.» (Besitzer 25.12.2026 01:49, Codewort); «Später» gilt, bis er die App neu öffnet, nicht mehr bei
-#@   jedem Reiterwechsel wieder (Besitzer 25.12.2026 09:26, Codewort)
+#@   jedem Reiterwechsel wieder (Besitzer 25.12.2026 09:26, Codewort); «Hast du auf der Seite schon getippt oder gescrollt, bleibt das Fenster zu.
+#@   Es kommt dann auf der nächsten Hauptseite, die du öffnest.» (Besitzer 25.12.2026 17:52, Codewort)
 # ----------------------------------------------------------------------------
 # Ursache: 5.27.0 zeigte das Fenster nur noch auf Live. Ein Update startet man aber unter Einstellungen, und die Seite lädt danach genau dort
 # neu; eine offene App prüfte bei der Rückkehr gar nicht. Inhalt, ✓ und OK sind unverändert (137, /api/news 550).
@@ -17,6 +18,9 @@
 #   * Eine Adresse mit ?… ist ein gezielter Sprung (?setting=, ?open=): beim Laden nicht zudecken.
 #   * Rückkehr: 510 fragt schon heute nach der Version, sobald die Seite wieder sichtbar ist, und meldet eine neue als «mw-newver» –
 #     hier kommt keine Anfrage dazu. Es wird nie neu geladen; wer gerade tippt oder im Vollbild ist, bekommt das Fenster danach.
+#   * Schon getippt, angetippt oder gescrollt (ab dem Laden, bei der Rückkehr in die App neu gezählt): das Fenster bleibt zu, nichts wird
+#     gemerkt - es kommt auf der nächsten Hauptseite oder bei der nächsten Rückkehr. Gezählt werden Finger, Maus, Rad und Tasten, nicht das
+#     Ereignis «scroll»: ein Anker oder die wiederhergestellte Position rollt die Seite auch.
 #   * Gibt es nichts Neues, steht das schon in der Seite (data-n, news_page_state): dann wird nichts gefragt und niemand wartet. Vorher kam der
 #     Rundgang auf «Mehr», «Einstellungen» … erst nach der Antwort von /api/news, mitten ins Tippen (grosse Prüfung 25.12.2026).
 #   * Immer über die Schlange MWQ (639zzs): nie über der Einrichtung, einem Dialog oder dem Rundgang.
@@ -31,12 +35,21 @@ NEWS_CSS = """<style id="nws-css">
 
 NEWS_JS = r"""<script id="nws-js">
 (function () {                                       // 639zzsa: «Neu in dieser Version» on every main page
-  const jump = !!location.search, N = (document.currentScript || {dataset: {}}).dataset.n || "1"; let shown = false;   // N: 0 nothing new, 1 ask, 2 a brand-new device
+  const jump = !!location.search, N = (document.currentScript || {dataset: {}}).dataset.n || "1"; let shown = false, held = false, used = false;   // N: 0 nothing new, 1 ask, 2 a brand-new device
   const here = back => { if (window !== window.top || (jump && !back) || /\/place$/.test(location.pathname)) return false;
     return [...document.querySelectorAll("header nav.nav a[href], header nav.subnav a[href]")].some(a => new URL(a.href, location.href).pathname === location.pathname); };
   const later_ = () => { const e = document.activeElement;      // somebody types or looks at the full screen: wait
     return !!e && (e.isContentEditable || e.tagName === "TEXTAREA" || (e.tagName === "INPUT" && !/^(button|submit|reset|checkbox|radio|range|color|file)$/.test(e.type)))
       || !!(document.fullscreenElement || document.webkitFullscreenElement) || /(^| )(videoonly|pv-on)( |$)/.test(document.body.className); };
+  // «Hast du auf der Seite schon getippt oder gescrollt, bleibt das Fenster zu» (Besitzer 25.12.2026 17:52): the hands of the user, not «scroll» -
+  // an anchor or a restored position scrolls by itself. Counts from the loading of the page, again from the return to the open app.
+  const use = e => { if (e.isTrusted && !(e.type === "keydown" && /^(Alt|AltGraph|Control|Meta|Shift|CapsLock)$/.test(e.key || ""))) used = true; };
+  const watch = w => { try { ["pointerdown", "touchstart", "wheel", "keydown"].forEach(k => w.addEventListener(k, use, {capture: true, passive: true})); } catch (e) {} };
+  const again = () => { used = false; document.querySelectorAll("iframe").forEach(f => watch(f.contentWindow));   // an open sub menu (639zzzzx) is a frame: its taps stay in there
+    if (held) { held = false; newsCheck(null, true); } };
+  watch(window);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) again(); });
+  addEventListener("pageshow", e => { if (e.persisted) again(); });      // back to a kept page (iPhone): no visibilitychange
 async function newsCheck(have, back) {               // after an update - what is new (137): a row = a tap opens it and ticks it, for all devices
   const Q = window.MWQ, skip = () => { if (Q) Q.skip("news"); };   // 639zzs: one thing at a time - the news wait for their turn
   if (shown || !here(back)) return skip();
@@ -45,8 +58,10 @@ async function newsCheck(have, back) {               // after an update - what i
   if (r.fresh) { if (r.can) post("/api/news", {seen: true}); return skip(); }   // a brand-new MoveEye: the setup / tour first, no news of a version
   if (!r.can) try { if (localStorage.getItem("nws-ok") === r.version) return skip(); } catch (e) {}   // this user may not tick for all: the OK of this browser
   try { if (sessionStorage.getItem("nws-later") === r.version) return skip(); } catch (e) {}   // «Später»: until the app is opened again
+  if (used) { held = true; return skip(); }            // comes on the next main page (or after the return to the app); nothing is remembered as seen
   if (later_()) { setTimeout(() => newsCheck(null, back), 3000); return; }
   if (Q && !Q.is("news")) { Q.add("news", ".nws", () => newsCheck(r, back)); return; }
+  if (shown) return;                                   // two checks at the same time (return + new version)
   shown = true;
   const lt = r.lt || {}, ov = el("div", "prt-wiz nws"), c = el("div", "prt-card nws-card"); let busy = false;
   const close = () => ov.remove(), cnt = g => (lt.gesehen || "").replace("{a}", g.rows.filter(x => x.ok).length).replace("{b}", g.rows.length), paint = [];
@@ -76,7 +91,7 @@ async function newsCheck(have, back) {               // after an update - what i
   document.addEventListener("DOMContentLoaded", () => { if (N !== "0" && here()) setTimeout(newsCheck, 700); else if (window.MWQ) MWQ.skip("news"); });
   document.addEventListener("mw-newver", () => {     // 510: another version runs now, this page is still the old one
     document.querySelectorAll(".nws").forEach(e => e.remove());   // the window of the version before: its OK would count for the new one
-    shown = false; newsCheck(null, true); });
+    shown = held = false; newsCheck(null, true); });
 })();
 </script>"""
 

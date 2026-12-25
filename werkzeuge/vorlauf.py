@@ -9,6 +9,8 @@ ich in ein Skript ein, damit es niemand vergessen kann.»)
 Warum: die Tests auf GitHub nehmen die neueste GEBAUTE Datei. Ohne neuen Bau prüfen sie die letzte Version statt der neuen Quelle.
   - quelle/ geändert, noch nicht gebaut: Probe-Bau mit freier Nummer (X.Y+1.0) samt Probe-Eintrag «neu_punkte» in einem Wegwerf-Ordner
   - quelle/ geändert, eigene neue Nummer schon gebaut (real-*): kein zweiter Bau, nur «bauen.py --pruefen»
+  - der Zweig setzt auf einer gebauten, noch nicht veröffentlichten Version auf (Vorgänger, sein Zweig real-XYZ liegt auf origin) und
+    quelle/ ist seither geändert: Probe-Bau mit der nächsten Nummer, der Vorgänger bleibt unberührt
   - quelle/ nicht geändert (Werkzeuge, Simulator, Gehäuse …): kein Bau
 Gepusht wird immer EIN eigener Commit «Nur Vorlauf: …» (nie mit [skip ci]) und nur auf vor-*. Dein Zweig und dein Ordner bleiben, wie sie
 sind. Den Probe-Commit nie übernehmen. Ein älterer Stand auf vor-<name> wird ersetzt, wenn er auch «Nur Vorlauf» heisst oder im Zweig enthalten ist.
@@ -109,6 +111,21 @@ def neuerung(text, nummer):
     return neu
 
 
+def vorgaenger(root, zweig, sha, v):
+    """the built program file of number v is not on main: does it belong to another branch (real-5360 for 5.36.0), and has quelle/ changed
+    since? -> name of that branch or "" (own number: an outdated build stays a stop)"""
+    name = "real-" + v.replace(".", "")
+    if zweig == name or not git(root, "ls-remote", "origin", "refs/heads/" + name):
+        return ""
+    git(root, "fetch", "-q", "origin", "refs/heads/" + name)
+    kopf = git(root, "rev-parse", "FETCH_HEAD")
+    bau = git(root, "log", "-1", "--format=%H", sha, "--", dateiname(v))         # the commit that built this file, here in the branch
+    if not bau or ruf(root, "git", "merge-base", "--is-ancestor", bau, kopf)[0] != 0:
+        return ""
+    seither = git(root, "diff", "--name-only", "--no-renames", bau, sha, "--", "quelle").split("\n")
+    return name if quelle_geaendert(seither) else ""
+
+
 def bauen(root, sha, nummer):
     """trial build in a throw-away worktree -> tree of the result"""
     tmp = tempfile.mkdtemp(prefix="moveeye_vorlauf_")
@@ -150,16 +167,16 @@ def starten(a, cwd=None, pause=5):
         raise Stopp("der Zweig ist gleich wie main – nichts zu prüfen")
     baum, baum_main = (git(root, "ls-tree", "--name-only", x).split("\n") for x in (sha, main))
     text010 = git(root, "show", sha + ":quelle/010_grundlagen.py")
-    v, nummer = app_version(text010), ""
+    v, nummer, vor = app_version(text010), "", ""
     if not v:
         raise Stopp("APP_VERSION in quelle/010_grundlagen.py nicht gefunden")
     if not quelle_geaendert(dateien):
         was = "ohne Bau (quelle/ ist nicht geändert)"
-    elif dateiname(v) in baum and dateiname(v) not in baum_main:
+    elif dateiname(v) in baum and dateiname(v) not in baum_main and not (vor := vorgaenger(root, zweig, sha, v)):
         was = "mit der schon gebauten Version %s (kein zweiter Bau)" % v
     else:
         nummer = probenummer(baum + baum_main, v)
-        was = "mit Probe-Version %s" % nummer
+        was = "mit Probe-Version %s" % nummer + (" (setzt auf der gebauten %s von %s auf)" % (v, vor) if vor else "")
     print("Vorlauf %s @ %s -> %s, %s" % (zweig, sha[:10], ziel, was), flush=True)
 
     alt = git(root, "ls-remote", "origin", "refs/heads/" + ziel).split("\t")[0]

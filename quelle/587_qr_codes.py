@@ -230,7 +230,7 @@ QR_JS = r"""
       if (!b || !b.isConnected) {
         b = a.list ? qrBtn(() => { listShow(a.list, qt(a.title)); return ""; }, qt(a.title))
                    : qrBtn(() => a.get(e), qt(a.title), () => (typeof a.o === "function" ? a.o(e) : a.o) || {});
-        b.classList.add("qr-auto"); e.insertAdjacentElement("afterend", b); e._qrb = b;
+        b.classList.add("qr-auto"); (e.closest(".pxf") || e).insertAdjacentElement("afterend", b); e._qrb = b;      // .pxf (531a): beside the frame, not in it - its ✕ sits in the middle of the frame
       }
       const h = !(a.list || a.get(e)); if (b.hidden !== h) b.hidden = h;      // only on a change: setting «hidden» again is a mutation too (endless loop)
     }));

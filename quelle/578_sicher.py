@@ -3,7 +3,7 @@
 #@ Einstieg: sx_routes() (/sx/ui.js, /api/sx/recwipe), sx_off_check(), sx_err(), sx_push_jpg(), sx_rec_prune(), run_guard_start(), _pf_sx (PAGE_FILTERS)
 #@ Überschreibt: App._build_section (573), App._update_video (570), App.toggle_theme (570), apply_theme (570), run_guard_start (390)
 #@ Startet: –
-#@ Tests: werkzeuge/schliessen_alle_test.py, sicher_selftest
+#@ Tests: werkzeuge/schliessen_alle_test.py, werkzeuge/qr_knoepfe_test.py, sicher_selftest
 #@ Entscheide: «Aus» in der Push nur mit PIN, Push nach Stromausfall, Fehlerseiten, Rotlicht-Ansicht (Wunsch Besitzer 29.10.2026)
 # ----------------------------------------------------------------------------
 # Wunsch Besitzer (29.10.2026):
@@ -564,8 +564,8 @@ function pass() {
   D.querySelectorAll("nav.nav a").forEach(a => { const s = a.querySelector(".nl"); if (s && !a.getAttribute("aria-label")) a.setAttribute("aria-label", s.textContent.trim()); });
   recBox();
 }
-let tm = null, lastL = "";
-const soon = () => { clearTimeout(tm); tm = setTimeout(pass, 250); };
+let tm = 0, lastL = "";
+const soon = () => { if (!tm) tm = setTimeout(() => { tm = 0; pass(); }, 250); };   // at most every 250 ms, but surely (like 587): the names came late or never
 // ---- 6: «holiday over» in the settings section «Recording» ----
 function recBox() {
   const d = D.querySelector('#settings details[data-view="sec:Recording"]'); if (!d || d.querySelector(".sx-wipe")) return;
