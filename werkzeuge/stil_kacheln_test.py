@@ -16,7 +16,11 @@ Startet MoveEye ohne Fenster mit der Demo (wie werkzeuge/durchklicken.py) und pr
      und im Fenster «Zeitraffer», dunkel und hell (ausgeschaltete Knöpfe zählen nicht)
   6. alle Hauptseiten × Handy 390 / iPad 820: Klassen, kein seitliches Scrollen, keine JavaScript-Fehler, kein Symbol-Platz mit
      Emoji; iPad: drei Spalten, PC 1280: vier Spalten
-  7. «Liste» und «Klassisch» bleiben: ohne die Klasse mw-kacheln greift keine Regel von «Kacheln» (Felder wieder Zeilen)
+  7. Unterseiten (Teil 639zzzzzzzzzzzzzvb, Paket 2): jede Unterseite mit beiden Klassen, Regeln einmal, Linien-Symbol an jedem Symbol-Platz mit
+     Zeichnung, Weg hinaus sichtbar, kein seitliches Scrollen, Kontrast mindestens 4,5 (Handy dunkel und hell, iPad dunkel), Titel und Knöpfe mit
+     demselben Text wie in «Klassisch»; Menüs aus Zeilen als Felder ohne Lücke; ein Knopf, den ein Skript neu beschriftet, bekommt sein Symbol
+     wieder und behält seinen Text; Wechsel des Stils in einem anderen Reiter; Seiten ohne «Liste» bleiben bei «Liste» klassisch; Live ohne
+  8. «Liste» und «Klassisch» bleiben: ohne die Klasse mw-kacheln greift keine Regel von «Kacheln» (Felder wieder Zeilen)
 
   python3 werkzeuge/stil_kacheln_test.py [--datei X.py] [--bilder ORDNER]
 """
@@ -38,6 +42,11 @@ import durchklicken as dk                                          # noqa: E402 
 FEHLER = []
 TOURS = '["live","protect","history","settings","sim","more","cams","tools","play"]'
 SEITEN = ["/more", "/tools", "/settings", "/cams", "/protect", "/zones", "/recordings", "/timeline", "/diary", "/messages", "/log", "/sim", "/fav", "/"]
+UNTER = ["/tausch", "/karte", "/wetter", "/radio", "/claude", "/build", "/help", "/play", "/protect/warum", "/blinki", "/blinki/steuern", "/claude/kosten", "/vorlesen",
+         "/startbilder", "/folge", "/place", "/nacht", "/wandern", "/wandern/video", "/tausch/tresor", "/tausch/packlisten", "/tausch/versteck", "/tausch/geheim", "/morse",
+         "/morse/funk", "/servo", "/thermal_align", "/gopro", "/qr", "/karten", "/homepage", "/hp-selbst", "/hp", "/vnc", "/terminal", "/produktbilder", "/sim/trailer",
+         "/sim/vorfuehrung", "/party", "/hilfe/fehler/", "/almanach/"]
+OHNE_LISTE = ["/help", "/protect/warum", "/sim/vorfuehrung", "/hilfe/fehler/"]          # (these pages do not know «Liste»: there they look like «Klassisch»)
 TEXTE = {"de": ("Stil", "Klassisch", "Liste", "Kacheln"), "en": ("Style", "Classic", "List", "Tiles"), "fr": ("Style", "Classique", "Liste", "Tuiles"),
          "it": ("Stile", "Classico", "Elenco", "Riquadri"), "rm": ("Stil", "Classic", "Glista", "Quadrels")}
 
@@ -103,15 +112,29 @@ FENSTER = """() => { const P = document.getElementById('ms-page'); if (!P || !P.
 TEXT_JS = """() => { const o = []; const w = document.createTreeWalker(document.body, 4);
   const tops = [...document.querySelectorAll('.fx-win')].filter(e => e.getClientRects().length), top = tops[tops.length - 1];
   while (w.nextNode()) { const n = w.currentNode; if (!n.textContent.trim()) continue; const e = n.parentElement;
-    if (e.closest('script,style,svg,option,[data-ks],:disabled,[aria-disabled=true]') || (top && !top.contains(e))) continue;
+    if (e.closest('script,style,svg,option,[data-ks],.ks-t,:disabled,[aria-disabled=true]') || (top && !top.contains(e))) continue;
     if (!e.checkVisibility()) continue; const c = getComputedStyle(e); if (c.visibility === 'hidden' || parseFloat(c.fontSize) < 2) continue;
     if (/^\\p{Extended_Pictographic}\\uFE0F?$/u.test(n.textContent.trim())) continue;          // (an emoji has its own colours)
     const r = document.createRange(); r.selectNodeContents(n);
     for (const b of r.getClientRects()) { if (b.width < 3 || b.height < 3 || b.top < 0 || b.bottom > innerHeight || b.left < 0 || b.right > innerWidth) continue;
       const h = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2); if (!h || !(h === e || e.contains(h) || h.contains(e))) continue;
       let op = 1; for (let x = e; x; x = x.parentElement) op *= parseFloat(getComputedStyle(x).opacity);
+      if (op < .05) continue;                                          // (faded out: not shown)
       o.push([n.textContent.trim().slice(0, 30), c.color, [b.x, b.y, b.width, b.height], op]); } }
   return o; }"""
+
+
+UNTER_JS = """() => { const D = document.documentElement, vis = e => e.checkVisibility() && getComputedStyle(e).visibility !== 'hidden';
+  const slots = [...document.querySelectorAll('.u-ic, .u-e, #vk .ic, main.app .rw > .ic')].filter(e => vis(e) && !e.children.length && /\\p{Extended_Pictographic}/u.test(e.textContent));
+  const weg = [...document.querySelectorAll('a, button')].filter(vis).some(e => /^(×|✕|‹|←|✕ Zurück)/.test(e.textContent.trim())) || [...document.querySelectorAll('header nav.nav')].some(vis);
+  return {klassen: [D.classList.contains('mw-apple'), D.classList.contains('mw-kacheln')], css: document.querySelectorAll('#ku-css').length, js: !!window.MWKU, breit: D.scrollWidth - innerWidth,
+    offen: slots.filter(e => !e.dataset.ks).map(e => e.textContent.trim()), sym: document.querySelectorAll('[data-ks], .ks-t').length, weg,
+    falsch: [...document.querySelectorAll('.ks-t')].filter(e => e.textContent !== e.dataset.kt).length,
+    unscharf: [...document.querySelectorAll('header, main, .u-bl, .card')].filter(e => (getComputedStyle(e).backdropFilter || 'none') !== 'none').length,
+    luecke: [...document.querySelectorAll('.k-felder')].filter(vis).filter(g => { const V = [...g.children].filter(vis), l = V[V.length - 1]; return l && l.getBoundingClientRect().right < g.getBoundingClientRect().right - 3; }).length,
+    felder: document.querySelectorAll('.k-felder').length}; }"""
+WORTE_JS = """() => [...document.querySelectorAll('main :is(h1, h2, h3, button, summary, a.btn, .u-row, .u-tile)')].filter(e => e.checkVisibility() && !e.matches('.ap-lt') && !e.closest('#gd-card'))
+  .map(e => e.textContent.replace(/\\s+/g, ' ').replace(/[0-9]+/g, '#').trim())"""
 
 
 def kontrast(pg):
@@ -347,7 +370,55 @@ def main():
             pruef(bool(G) and G[0]["cols"] == 4 and all(x["luecke"] == 0 for x in G) and z["breit"] <= 1 and not fe, "PC 1280: vier Spalten, keine Lücke %s" % [(x["cols"], x["luecke"]) for x in G])
             ctx.close()
 
-            print("6. «Liste» und «Klassisch» bleiben")
+            print("6. Unterseiten")
+            for u in UNTER + ["/more", "/settings"]:
+                h = holen(base, u)
+                pruef(h.count('id="ku-css"') == 1 and h.count('id="ku-js"') == 1 and h.count('id="st-css"') == 1, u + ": Regeln und Skript der Unterseiten einmal")
+            pruef('id="ku-js"' not in holen(base, "/"), "Live: ohne die Regeln der Unterseiten")
+            worte = {}
+            setzen(base, **{"mw-stil": "classic", "mw-lang": "de", "mw-theme": "dark"})
+            ctx, pg, fe = kontext()
+            for u in UNTER:
+                laden(pg, u, 1.6); worte[u] = pg.evaluate(WORTE_JS); z = pg.evaluate(UNTER_JS)
+                pruef(z["klassen"] == [False, False] and z["sym"] == 0, "Klassisch %s: keine Klasse, kein Linien-Symbol" % u)
+            ctx.close()
+            setzen(base, **{"mw-stil": "apple"})
+            ctx, pg, fe = kontext()
+            for u in OHNE_LISTE + ["/tausch", "/almanach/", "/tausch/versteck", "/party"]:
+                laden(pg, u, 1.4); z = pg.evaluate(UNTER_JS)
+                pruef(z["klassen"] == [u not in OHNE_LISTE, False] and z["sym"] == 0, "Liste %s: %s wie bisher, kein Linien-Symbol" % (u, "klassisch" if u in OHNE_LISTE else "«Liste»"))
+            ctx.close()
+            setzen(base, **{"mw-stil": "kacheln"})
+            for n, w, h, hell in (("dunkel", 390, 1500, False), ("hell", 390, 1500, True), ("iPad", 820, 1180, False)):
+                setzen(base, **{"mw-theme": "light" if hell else "dark"})
+                ctx, pg, fe = kontext(w, h, hell=hell)
+                for u in UNTER:
+                    fe.clear(); laden(pg, u, 1.8); z = pg.evaluate(UNTER_JS); t = "%s %s" % (n, u)
+                    pruef(z["klassen"] == [True, True] and z["js"] and z["breit"] <= 1 and z["weg"] and not fe and not z["unscharf"], t + ": Klassen, Weg hinaus, kein seitliches Scrollen (%s px), keine Unschärfe, keine JavaScript-Fehler %s" % (z["breit"], fe[:2]))
+                    pruef(not z["offen"] and not z["falsch"] and not z["luecke"], t + ": %d Linien-Symbole, kein Emoji am Symbol-Platz %s, Felder ohne Lücke" % (z["sym"], z["offen"][:4]))
+                    if n == "dunkel":
+                        neu = pg.evaluate(WORTE_JS); weg_ = [x for x in worte[u] if x not in neu]
+                        if weg_:                                   # (a page that is still loading: once more)
+                            pg.wait_for_timeout(2500); neu = pg.evaluate(WORTE_JS); weg_ = [x for x in worte[u] if x not in neu]
+                        pruef(not weg_ and (len(neu) > 0 or not worte[u]), t + ": dieselben Titel, Zeilen und Knöpfe wie «Klassisch» (%d) %s" % (len(neu), weg_[:3]))
+                    K = kontrast(pg)
+                    pruef(len(K) > 3 and K[0][0] >= 4.5, t + ": Kontrast mindestens 4,5 (%d Texte, kleinster %s)" % (len(K), K[:3]))
+                ctx.close()
+            setzen(base, **{"mw-theme": "dark"})
+            ctx, pg, fe = kontext()
+            laden(pg, "/morse")
+            z = pg.evaluate(UNTER_JS)
+            pruef(z["felder"] >= 1, "Morse: ein Menü aus Zeilen erscheint als Felder (%d)" % z["felder"])
+            q = pg.evaluate("""async () => { const b = document.createElement('button'), P = () => new Promise(r => setTimeout(r, 80)), o = []; b.textContent = '📋 Kopieren'; document.querySelector('main').append(b);
+              for (const t of ['', '🔎 Suchen', 'Fertig']) { if (t) b.textContent = t; await P(); o.push([b.textContent, b.querySelectorAll('.ks-t').length]); } b.remove(); return o; }""")
+            pruef(q == [["📋 Kopieren", 1], ["🔎 Suchen", 1], ["Fertig", 0]], "ein neu beschrifteter Knopf: Symbol folgt, der Text bleibt %s" % q)
+            p2 = ctx.new_page(); p2.goto(base + "/hilfe/fehler/", wait_until="domcontentloaded")
+            for v, soll in (("apple", [True, False]), ("classic", [False, False]), ("kacheln", [True, True])):
+                p2.evaluate("v => localStorage.setItem('mw-stil', v)", v); pg.wait_for_timeout(500); z = pg.evaluate(UNTER_JS)
+                pruef(z["klassen"] == soll and (z["sym"] > 0) == (v == "kacheln"), "Stil in einem anderen Reiter auf %s: die offene Unterseite folgt (%s, %d Symbole)" % (v, z["klassen"], z["sym"]))
+            ctx.close()
+
+            print("7. «Liste» und «Klassisch» bleiben")
             for stil in ("apple", "classic"):
                 setzen(base, **{"mw-stil": stil})
                 ctx, pg, fe = kontext()

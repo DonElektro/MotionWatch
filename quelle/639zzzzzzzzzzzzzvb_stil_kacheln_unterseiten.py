@@ -220,7 +220,8 @@ html.mw-apple.mw-kacheln #gd-card button.ok{background:var(--k-akzent)!important
 html.mw-apple.mw-kacheln details.g2-tt{border-radius:var(--k-rund)}
 html.mw-apple.mw-kacheln :is(#ui,.ui) .u-seg button{min-height:44px}
 html.mw-apple.mw-kacheln main:is(#ui,.ui) :is(button.sec,.btn,button.kq-install,button:not([class])):not(.u-seg *,.seg *,[role=tab],.maplibregl-map *){min-height:44px;border-radius:22px}
-html.mw-apple.mw-kacheln main :is(.cc-card,.wr-card,.kt-box,.bk-welt,.kq-none,.sb-p,.pb-c,.vnc-msg,.wh-no,.gc){border-radius:var(--k-rund)}
+html.mw-apple.mw-kacheln main :is(.cc-card,.wr-card,.kt-box,.bk-welt,.kq-none,.sb-p,.pb-c,.vnc-msg,.wh-no,.gc,.adp){border-radius:var(--k-rund)}
+html.mw-apple.mw-kacheln main :is(h1,h2,h3,h4) .ks-t{color:var(--k-sym-farbe)}
 /* u4. single pages with their own look */
 html.mw-apple.mw-kacheln .hsearch input{padding:0 14px;border-radius:22px;min-height:44px;color:var(--k-text)}
 html.mw-apple.mw-kacheln .hsearch .btn{border-radius:22px;min-width:44px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center}
@@ -231,9 +232,24 @@ html.mw-apple.mw-kacheln #hbody details.hsec>summary .ic{color:var(--k-sym-farbe
 html.mw-apple.mw-kacheln .toc a{background:var(--k-feld);border:0;min-height:44px;display:inline-flex;align-items:center;padding:0 14px}
 @media(max-width:699px){html.mw-apple.mw-kacheln #geh #p-uebersicht .u-grid{gap:var(--k-luecke)}
 html.mw-apple.mw-kacheln #geh #p-uebersicht .u-grid .u-tile{flex-direction:column;align-items:flex-start;justify-content:space-between;min-height:112px;padding:14px;gap:8px}}
+html.mw-apple.mw-kacheln #hbody :is(.tip,pre){border-radius:14px}
 html.mw-apple.mw-kacheln #geh .seg{border-radius:22px}
 html.mw-apple.mw-kacheln #geh .seg button{min-height:44px;border-radius:20px!important}
 html.mw-apple.mw-kacheln #geh summary{min-height:44px}
+html.mw-apple.mw-kacheln main #mz-set{min-height:44px}
+html.mw-apple.mw-kacheln #toc-s{min-height:44px;align-items:center}
+html.mw-apple.mw-kacheln #toc-f:not([open]){padding-top:0;padding-bottom:0}
+html.mw-apple.mw-kacheln .wx-empty{color:#fff;background:#0d1a26}
+html.mw-apple.mw-kacheln:not(.sxnight) body.light main:is(#ui,.ui) :is(button:not(.sec),.btn:not(.sec)):not(.u-lnk,.u-row){--acc:var(--k-akzent)}
+html.mw-apple.mw-kacheln :is(#ui,.ui) .wx-seg button{border-radius:16px}
+html.mw-apple.mw-kacheln :is(#ui,.ui) .wx-seg button.sel{background:var(--k-akzent);color:#fff}
+html.mw-apple.mw-kacheln #geh .tag{background:var(--k-feld);color:var(--k-text)}
+html.mw-apple.mw-kacheln #geh .tag.b6{background:#a34a00;color:#fff}
+html.mw-apple.mw-kacheln #ra-edit{color:var(--k-akzent-t)}
+html.mw-apple.mw-kacheln #cc-row>button[aria-pressed="true"]{background:var(--k-akzent);color:#fff}
+html.mw-apple.mw-kacheln #cc-row>button{border-radius:16px}
+html.mw-apple.mw-kacheln main:has(#cc-row) button.sec{color:var(--k-text)}
+html.mw-apple.mw-kacheln main.solo select{min-height:44px}
 /* «Verstecktes im Kanal», «Geheimen Text lesen» (…zzm) */
 html.mw-apple.mw-kacheln:not(.sxnight) #vk{--ic:transparent;--ch:var(--k-pfeil);--fill:var(--k-feld);--in:var(--k-karte);--un:var(--k-karte)}
 html.mw-apple.mw-kacheln #vk .ic{color:var(--k-sym-farbe);border-radius:0;width:28px;height:28px}
@@ -250,6 +266,7 @@ html.mw-apple.mw-kacheln:not(.sxnight) main#m .alm-nf{background:#c62828;color:#
 html.mw-apple.mw-kacheln:not(.sxnight) main#m .alm-nf [data-ks]{color:#fff}
 html.mw-apple.mw-kacheln:not(.sxnight) body:has(>main#m.ui)>header>button{color:var(--k-text)!important}
 html.mw-apple.mw-kacheln:not(.sxnight) body:has(>main#m.ui)>header>button.on{background:var(--k-akzent)!important;color:#fff!important;border-radius:22px}
+html.mw-apple.mw-kacheln:not(.sxnight) main#m .u-tile .ks-t{color:var(--k-sym-farbe)}
 html.mw-apple.mw-kacheln main#m :is(.box,figure){border:0;border-radius:var(--k-rund)}
 html.mw-apple.mw-kacheln main#m .box.warn{border:2px solid var(--k-sym-farbe)}
 /* error help (639u) */
@@ -257,8 +274,8 @@ html.mw-apple.mw-kacheln main.fxh .box{background:var(--k-karte)!important;borde
 html.mw-apple.mw-kacheln main.fxh .box.bad{border:2px solid var(--red)!important}
 html.mw-apple.mw-kacheln main.fxh .box.ok{border:2px solid var(--grn)!important}
 html.mw-apple.mw-kacheln main.fxh .mut{color:var(--k-text2)!important}
-html.mw-apple.mw-kacheln main.fxh a{color:var(--k-akzent-t)}
-html.mw-apple.mw-kacheln main.fxh .list a{min-height:44px;display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;border:0;color:var(--k-text)}
+html.mw-apple.mw-kacheln main.fxh a{color:var(--k-akzent-t);padding:12px 0}
+html.mw-apple.mw-kacheln main.fxh .list a{min-height:44px;padding:2px 0;display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;border:0;color:var(--k-text)}
 html.mw-apple.mw-kacheln main.fxh .lv{background:#c62828;color:#fff}
 html.mw-apple.mw-kacheln main.fxh .lv.warn{background:#8a4b00;color:#fff}
 html.mw-apple.mw-kacheln main.fxh button{border-radius:22px;background:var(--k-akzent)}
