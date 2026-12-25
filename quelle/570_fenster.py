@@ -11,6 +11,9 @@
 #@   (enthält «Symbole» – leiste_test.py verlangt es; Rückfrage an den Besitzer)
 #@   5.18.0 (Auftrag Besitzer 21.12.2026): Listen THEME_HOOKS / TK_STYLE_HOOKS / TK_ENUM_HOOKS, tk_apple(); 🎓 / 🔍 rund (_rbtn); Apple-Zweige in
 #@   Toggle, Seg, _panel, _card, _paint_tabs (Klassisch unverändert) – Stil «Apple» in 639zzzzzzzzzzzzzy
+#@   Stil «Kacheln» (Besitzer 25.12.2026, Codewort; Vorlage F): tk_stil() = classic | apple (sichtbar «Liste») | kacheln, tk_kacheln();
+#@   tk_apple() gilt für Liste UND Kacheln (Kacheln baut auf dem flachen Aussehen auf); runde Felder mit vier kleinen Eckbildern
+#@   (tk_rund, tk_rund_bild, tk_png – Tk kann keine runden Rahmen) in _panel, _card, _fbtn, Suchfeld, gewählter Reiter; Schalter blau
 #@   5.18.0: _news nutzte die Farbe C["fg"], die es nicht gibt – das Fenster «Neu in dieser Version» erschien nie (jetzt C["txt"])
 # ----------------------------------------------------------------------------
 # Desktop GUI (Tkinter) - optional, so --headless works without Tkinter/Pillow
@@ -564,7 +567,107 @@ def tk_icons():
 def tk_apple():
     """5.18.0: the style «Apple» (web_ui mw-stil, the switch Einstellungen › Darstellung › Stil of the web pages, 639zzzzzzzzzzzzzv) -
     the window follows it (639zzzzzzzzzzzzzy); «classic» = exactly as before"""
-    return str((CFG.get("web_ui") or {}).get("mw-stil", "")) == "apple"
+    return tk_stil() in ("apple", "kacheln")              # Kacheln (owner 25.12.2026) builds on the flat look of «Liste» (= apple)
+
+
+def tk_stil():
+    """the style of the window: «classic» (Klassisch, from the factory) | «apple» (shown as «Liste») | «kacheln» (Kacheln, owner 25.12.2026)"""
+    v = str((CFG.get("web_ui") or {}).get("mw-stil", ""))
+    return v if v in ("apple", "kacheln") else "classic"
+
+
+def tk_kacheln():
+    return tk_stil() == "kacheln"
+
+
+def _tk_bg(w):
+    """the background colour of any widget (tk or ttk)"""
+    try:
+        return str(w.cget("bg"))
+    except Exception:
+        try:
+            return str(ttk.Style(w).lookup(str(w.cget("style")) or w.winfo_class(), "background")) or C["panel"]
+        except Exception:
+            return C["panel"]
+
+
+def tk_png(w, h, px):
+    """a PNG (RGBA, 8 bit) from px(x, y) -> (r, g, b, a) - for small pieces of the window (round corners); no extra library"""
+    import struct, zlib
+    raw = b"".join(b"\x00" + bytes(c for x in range(w) for c in px(x, y)) for y in range(h))
+    def chunk(t, d):
+        return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw, 6)) + chunk(b"IEND", b"")
+
+
+def _tk_rgb(root, col):
+    try:
+        return tuple(v >> 8 for v in root.winfo_rgb(col))
+    except Exception:
+        return (0, 0, 0)
+
+
+def tk_rund_bild(root, r, col, ecke=None):
+    """Kacheln: Tk cannot round a frame - small pictures do it. ecke None: a filled round square (2r+2) in «col», clear outside (for ttk
+    buttons, 9 parts); ecke «nw» / «ne» / «sw» / «se»: the piece OUTSIDE the round corner in «col» (laid over the corner of a field).
+    Smooth edge (alpha); one picture per colour and radius, kept at the root window."""
+    import base64
+    cache = root.winfo_toplevel().__dict__.setdefault("_ka_bilder", {})
+    key = (r, str(col).lower(), ecke)
+    if key not in cache:
+        rgb = _tk_rgb(root, col)
+        n = r if ecke else 2 * r + 2
+        def px(x, y):
+            if ecke:
+                cx, cy = (r if "w" in ecke else 0), (r if "n" in ecke else 0)
+            else:
+                cx, cy = (r if x < r else (n - r if x >= n - r else x + .5)), (r if y < r else (n - r if y >= n - r else y + .5))
+            d = math.hypot(x + .5 - cx, y + .5 - cy)
+            a = max(0.0, min(1.0, r - d + .5))            # 1 = inside the round shape
+            return rgb + (round(255 * ((1 - a) if ecke else a)),)
+        cache[key] = tk.PhotoImage(master=root, data=base64.b64encode(tk_png(n, n, px)).decode())
+    return cache[key]
+
+
+def tk_rund(w, r=16, aussen=None):
+    """Kacheln (owner 25.12.2026 «runde Felder»): round corners for a field - four small corner pictures in the colour around it, laid
+    over its corners after it is filled (so they are its last children). Other styles: nothing. -> w"""
+    if not tk_kacheln():
+        return w
+    def tun():
+        try:
+            if not w.winfo_exists() or getattr(w, "_ka_ecken", None):
+                return
+            out = aussen or _tk_bg(w.master)
+            if out.lower() == _tk_bg(w).lower():
+                return
+            w._ka_ecken = []
+            for e, rx, ry in (("nw", 0, 0), ("ne", 1, 0), ("sw", 0, 1), ("se", 1, 1)):
+                l = tk.Label(w, image=tk_rund_bild(w, r, out, e), bd=0, highlightthickness=0, padx=0, pady=0, bg=_tk_bg(w))
+                l.place(relx=rx, rely=ry, anchor=e, bordermode="outside")   # (outside: not moved in by the padding of the field)
+                l._ap_done = True
+                w._ka_ecken.append(l)
+            alt = w.configure
+
+            def conf(cnf=None, **kw):                     # a new colour of the field (mouse over it, chosen) also under its corners
+                res = alt(cnf, **kw)
+                if "bg" in kw or "background" in kw or (isinstance(cnf, dict) and ("bg" in cnf or "background" in cnf)):
+                    for l_ in getattr(w, "_ka_ecken", None) or []:
+                        try:
+                            l_.configure(bg=_tk_bg(w))
+                        except tk.TclError:
+                            pass                          # quiet: the corner picture is already gone (window built again)
+                return res
+            if not getattr(w, "_ka_conf", False):
+                w._ka_conf = True
+                w.configure = w.config = conf
+        except Exception as e:
+            log_quiet("tk_rund ecken", e)                 # (the field stays square)
+    try:
+        w.after_idle(tun)
+    except Exception as e:
+        log_quiet("tk_rund after_idle", e)
+    return w
 
 
 class Toggle(tk.Frame):
@@ -584,7 +687,7 @@ class Toggle(tk.Frame):
     def _draw(self):
         c = self.cv; c.delete("all")
         if tk_apple():                                    # 5.18.0 style «Apple»: the switch of the iPhone (green, 51 × 31, knob with a shadow)
-            col = C["grn"] if self.value else C["knob_off"]
+            col = C.get("ka_an", C["grn"]) if self.value else C["knob_off"]   # (Kacheln: blue like the draft F)
             c.config(width=51, height=31)
             c.create_oval(0, 0, 31, 31, fill=col, outline=col); c.create_oval(20, 0, 51, 31, fill=col, outline=col)
             c.create_rectangle(15, 0, 36, 31, fill=col, outline=col)
@@ -842,7 +945,7 @@ class App:
         self.watch = watch
         self.web = web or WebStream(watch)
         self.root = tk.Tk()
-        self.root.title("MoveEye 5.36.0")
+        self.root.title("MoveEye 5.37.0")
         try:                                             # window / taskbar icon = the app icon
             import base64
             self._icon = tk.PhotoImage(data=base64.b64encode(app_icon_png(64)).decode())
@@ -1129,7 +1232,7 @@ class App:
 
     def _panel(self, parent):
         if tk_apple():                                    # 5.18.0 style «Apple»: a plain surface, no frame, more room
-            return tk.Frame(parent, bg=C["panel"], highlightthickness=0, padx=16, pady=12)
+            return tk_rund(tk.Frame(parent, bg=C["panel"], highlightthickness=0, padx=16, pady=12))   # (Kacheln: round corners)
         return tk.Frame(parent, bg=C["panel"], highlightthickness=1, highlightbackground=C["line"], padx=12, pady=10)
 
     def _tk_live_land(self, w=None, h=None):
@@ -1213,12 +1316,17 @@ class App:
 
     def _fbtn(self, parent, text, cmd, tip=None, primary=False, font=("DejaVu Sans", 9, "bold")):
         """Flat button like the web page (grey, a bit lighter when the mouse is over it)."""
+        ka = tk_kacheln()                                 # Kacheln: a round, opaque field with more room (never the colour around it)
         bg = C["acc"] if primary else self._btn2()
-        hv = self._mix(bg, "#ffffff", 0.12) if primary else self._mix(C["panel"], C["txt"], 0.13)
-        b = tk.Label(parent, text=text, bg=bg, fg="#ffffff" if primary else C["txt"], font=font, padx=8, pady=5, cursor="hand2",
-                     highlightthickness=1, highlightbackground=C["line"])
+        if ka and not primary and _tk_bg(parent).lower() != C["panel"].lower():
+            bg = C["panel"]
+        hv = self._mix(bg, "#ffffff", 0.12) if primary else self._mix(bg if ka else C["panel"], C["txt"], 0.13)
+        b = tk.Label(parent, text=text, bg=bg, fg="#ffffff" if primary else C["txt"], font=font, padx=14 if ka else 8, pady=9 if ka else 5, cursor="hand2",
+                     highlightthickness=0 if ka else 1, highlightbackground=C["line"])
+        tk_rund(b, 12)
         b.bind("<Enter>", lambda e: b.config(bg=hv)); b.bind("<Leave>", lambda e: b.config(bg=bg))
         b.bind("<Button-1>", lambda e: cmd())
+        b._fb = (text, cmd, tip)                          # (Kacheln: «Mehr» makes a large field of every button of its bar, _ka_mehr_knoepfe)
         if tip:
             Tip(b, tip)
         return b
@@ -1235,7 +1343,7 @@ class App:
         f = tk.Frame(parent, bg=C["panel"], highlightthickness=0 if ap else 1, highlightbackground=C["line"], padx=16 if ap else 12, pady=12 if ap else 10)
         if title:
             tk.Label(f, text=title.upper(), bg=C["panel"], fg=C["mut"], font=("DejaVu Sans", 8, "bold"), anchor="w").pack(fill="x", pady=(0, 6))
-        return f
+        return tk_rund(f)                                 # (Kacheln: round corners; other styles: nothing)
 
     def _messages_win(self):
         """2.98.13: the push messages (like Verlauf → Nachrichten on the web page): what MoveEye sent, newest first"""
@@ -1294,7 +1402,7 @@ class App:
             if not small:
                 vl = tk.Label(tl, text=APP_VERSION, bg=C["bg"], fg=C["mut"], font=("DejaVu Sans", 8), cursor="hand2"); vl.pack(side="left", padx=(8, 0), pady=(5, 0))
                 vl.bind("<Button-1>", self._ver_tap, add="+"); Tip(vl, tr("About MoveEye"))       # 2.98.33: one tap = «About MoveEye» (584)
-            Tip(nm, f"{tr('Build')} 5.36.0 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
+            Tip(nm, f"{tr('Build')} 5.37.0 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
             self._egg_taps = []
             for w_ in tl.winfo_children():                # little extra
                 w_.bind("<Button-1>", self._egg_tap, add="+")
@@ -1322,7 +1430,7 @@ class App:
         if keys:
             self.badge_f = tk.Frame(head, bg=C["bg"], height=30); self.badge_f.pack(fill="x", pady=(8, 0))
             texts = {"b_person": tr("No person"), "b_count": f"{tr('Persons total')}: 0", "b_objects": f"0 {tr('objects')}",
-                     "b_rain": tr("No rain"), "b_wind": f"{tr('Wind')}: calm", "b_rec": tr("Idle"), "b_relays": tr("Relays"),
+                     "b_rain": tr("No rain"), "b_wind": f"{tr('Wind')}: {tr('calm')}", "b_rec": tr("Idle"), "b_relays": tr("Relays"),
                      "b_patrol": tr("Patrol off"), "b_light": tr("Light ok"), "b_auto": tr("Auto-tune"), "b_fps": "– FPS", "b_arm": "🛡",
                      "b_camp": "⛺", "b_eco": "🍃", "b_env": "🌡", "b_tl": "⏱", "b_lights": "💡", "b_therm": "🌡", "b_hs": "📡", "b_remote": "🌐", "b_batt": "🔋", "b_update": "⬆", "b_view": "👁"}
             for k in keys:
@@ -1496,8 +1604,14 @@ class App:
         for tid, b in getattr(self, "tab_btns", {}).items():
             on = tid == self.tab
             if ap:
-                fg = C["acc"] if on else C["mut"]
+                fg = C.get("ka_akz", C["acc"]) if on else C["mut"]
                 b.config(bg=b.master.cget("bg"), fg=fg)
+                if tk_kacheln():                          # Kacheln: the chosen tab on a round field (draft F), the others plain
+                    for l in getattr(b, "_ka_ecken", None) or []:
+                        l.destroy()
+                    b._ka_ecken = None
+                    if on:
+                        b.config(bg=C["field"]); tk_rund(b, 10)
             else:
                 fg = "#ffffff" if on else C["txt"]
                 b.config(bg=C["acc"] if on else C["panel"], fg=fg)
@@ -1521,6 +1635,7 @@ class App:
         self.l_wifi = self.wifi_canvas = None
         self.l_pt = self.l_ctl_status = self.l_settings = None
         self.stick = None; self.qs_tiles = {}; self._last_ev = None
+        self.right_f = self.side_canvas = None            # (the scrolling page of «Mehr» in Kacheln is gone)
         self._build_left(self.left_f); self._paint_tabs(); self._refresh()
 
     def _build_left(self, left):
@@ -1579,9 +1694,13 @@ class App:
                 vb = tk.Label(vc, text="◫", bg=C["panel"], fg=C["txt"], font=("DejaVu Sans", 11), cursor="hand2")
                 vb.place(relx=1.0, x=-4, y=4, anchor="ne"); vb.bind("<Button-1>", lambda e: self._tkv_dialog())
         elif self.tab == "more":                          # 2.98.14: «Mehr» = weather, system, self-check + manual, tools …
-            self._tk_more_bar(left).grid(row=3, column=0, sticky="ew", pady=(10, 0))
-            mid = tk.Frame(left, bg=C["bg"]); mid.grid(row=0, column=0, sticky="new")
-            col = 0
+            ka = tk_kacheln()                             # Kacheln (owner 25.12.2026, 10:01): one scrolling page, the buttons as large fields
+            if ka:
+                mid = _ka_mehr_seite(self, left); left.rowconfigure(0, weight=1)
+            else:
+                self._tk_more_bar(left).grid(row=3, column=0, sticky="ew", pady=(10, 0))
+                mid = tk.Frame(left, bg=C["bg"]); mid.grid(row=0, column=0, sticky="new")
+            col, wx, sysf = 0, None, None
             if show("weather"):
                 wx = self._card(mid, tr("WEATHER")); wx.grid(row=0, column=col, sticky="nsew"); mid.columnconfigure(col, weight=1); col += 1
                 g = tk.Frame(wx, bg=C["panel"]); g.pack(fill="x"); g.columnconfigure(1, weight=1)
@@ -1605,7 +1724,9 @@ class App:
                 self.l_cpu_info = ttk.Label(sysf, text="", style="Mut.TLabel"); self.l_cpu_info.pack(anchor="w", pady=(4, 0))
                 self.l_wifi = ttk.Label(sysf, text="", style="Mut.TLabel", wraplength=420, justify="left"); self.l_wifi.pack(anchor="w", pady=(6, 0))
                 self.wifi_canvas = tk.Canvas(sysf, height=60, bg=C["field"], bd=0, highlightthickness=0); self.wifi_canvas.pack(fill="x", pady=(2, 0))
-            hf = self._card(left, tr("SELF-CHECK")); hf.grid(row=1, column=0, sticky="nsew", pady=(10, 0)); left.rowconfigure(1, weight=1)
+            hf = self._card(mid if ka else left, tr("SELF-CHECK"))
+            if not ka:
+                hf.grid(row=1, column=0, sticky="nsew", pady=(10, 0)); left.rowconfigure(1, weight=1)
             self.h_text = tk.Text(hf, bg=C["panel"], fg=C["txt"], bd=0, highlightthickness=0, height=12, font=("DejaVu Sans", 10),
                                   state="disabled", wrap="word", takefocus=0, spacing1=2, spacing3=1, cursor="arrow")
             hsb = ttk.Scrollbar(hf, orient="vertical", command=self.h_text.yview); self.h_text.configure(yscrollcommand=hsb.set)
@@ -1615,6 +1736,8 @@ class App:
             self.h_text.tag_configure("t", font=("DejaVu Sans", 10, "bold")); self.h_text.tag_configure("m", foreground=C["mut"])
             self.h_text.tag_configure("tip", foreground=C["txt"], lmargin1=26, lmargin2=26, font=("DejaVu Sans", 9))
             self._h_sig = None; self._update_health()
+            if ka:
+                _ka_mehr_felder(self, mid, wx, sysf, hf)
         elif self.tab == "play":                          # 639i: «Spielen» = adventures, badges, level, Blinki (from the simulator)
             self._tk_play_tab(left)
         else:                                             # 2.98.14: «Verlauf» = the event log + recordings, diary, messages
@@ -1963,13 +2086,14 @@ class App:
         # 5.18.0 (like the web page 5.17.0): 🔍 in a small round button (the field stays: the window has the room); a tap = into the field,
         # with a word in it: empty it again
         self._rbtn(sf, "🔍", lambda: (self.search_var.set("") if self.search_var.get() else None, se.focus_set()), tr("Search all settings"),
-                   size=28).pack(side="left", padx=(4, 0), pady=2)
+                   size=28).pack(side="left", padx=(10 if tk_kacheln() else 4, 0), pady=2)   # (Kacheln: clear of the round corner)
         se = tk.Entry(sf, textvariable=self.search_var, bg=C["panel"], fg=C["txt"], insertbackground=C["txt"], relief="flat",
                       highlightthickness=0, font=("DejaVu Sans", 10))
         se.pack(side="left", fill="x", expand=True, padx=(6, 8), pady=6)
         ph = tk.Label(sf, text=tr("Search settings …"), bg=C["panel"], fg=C["mut"], font=("DejaVu Sans", 10), cursor="xterm")
         ph.place(in_=se, x=1, rely=0.5, anchor="w"); ph.bind("<Button-1>", lambda e: se.focus_set())
         self.search_ph = ph
+        tk_rund(sf, 10)                                    # (Kacheln: a round field)
         self.search_var.trace_add("write", lambda *a: self._search())
         if tab == "sim":                                   # 2.98.14: tab Simulator - status, the assistant, the simulator settings
             self._tk_sim_head(inner)
@@ -3117,6 +3241,9 @@ class App:
         if c is None or self.right_f is None or not c.winfo_exists():
             return
         if str(e.widget).startswith(str(self.right_f)):
+            eigen = getattr(e.widget, "_ka_rollt", None)      # Kacheln «Mehr»: the self-check scrolls itself until its end
+            if eigen is not None and eigen(direction):
+                return
             c.yview_scroll(direction, "units")
 
     def _reset_settings(self):
@@ -3862,6 +3989,8 @@ class App:
         if self.l_wifi is None:
             return
         w, n = STATE["wifi"], STATE["net"]
+        if tk_kacheln():
+            _ka_wlan_zeigen(self, bool(w))                    # (no Wi-Fi data: no empty grey field)
         if not w:
             self.l_wifi.config(text=""); return
         if w["connected"]:
@@ -3874,6 +4003,8 @@ class App:
             txt += f" · {tr('Internet')}: " + (tr("online") + (f" ({n['ms']} ms)" if n.get("ms") is not None else "") if n["online"] else tr("offline"))
             if not n["online"]:
                 col = C["red"]
+        if tk_kacheln():                                  # (owner 25.12.2026: the line better to read on the light field; the curve keeps its colour)
+            col = {C["grn"]: C["ka_grn"], C["yel"]: C["ka_yel"], C["red"]: C["ka_red"]}.get(col, col)
         self.l_wifi.config(text=txt, foreground=col)
         self._draw_wifi(STATE["wifi_hist"])
 

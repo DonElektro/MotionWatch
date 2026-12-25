@@ -7,7 +7,7 @@
 #@ Einstieg: _pf_ledpunkte() (PAGE_FILTERS), LPK_JS, LPK_MUSTER, lpk_tx()
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/led_punkte_test.py, lpk_selftest
+#@ Tests: werkzeuge/led_punkte_test.py, werkzeuge/qr_knoepfe_test.py, lpk_selftest
 #@ Entscheide: Variante B «genauso» (Besitzer 21.12.2026 14:20), nur Webseite (14:23), Codewort 14:36 – siehe unten wörtlich
 # ----------------------------------------------------------------------------
 # Entscheide des Besitzers (21.12.2026, wörtlich):
@@ -85,7 +85,8 @@ LPK_JS = r"""<script>
     const w = s.parentElement; if (!w || !w.classList.contains("lp-w")) return;
     const d = w.querySelector(".lp-d"), m = w.querySelector(".lp-m"), v = s.value, mu = MU[s.dataset.key] || "steady";
     d.style.background = HEX[v] || "#888"; d.className = "lp-d " + (v === "off" ? "off" : mu);
-    m.textContent = v === "off" ? "" : tr(mu); s.setAttribute("aria-description", m.textContent);
+    const tx = v === "off" ? "" : tr(mu); if (m.textContent !== tx) m.textContent = tx;      // only on a change: writing is a mutation too, it kept every observer of the page busy
+    if (s.getAttribute("aria-description") !== tx) s.setAttribute("aria-description", tx);
   }
   function go() {
     document.querySelectorAll("select[data-key]").forEach(s => {
@@ -101,7 +102,7 @@ LPK_JS = r"""<script>
     });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
-  new MutationObserver(() => { clearTimeout(go._t); go._t = setTimeout(go, 120); }).observe(document.documentElement, {childList: true, subtree: true});
+  new MutationObserver(() => { if (!go._t) go._t = setTimeout(() => { go._t = 0; go(); }, 120); }).observe(document.documentElement, {childList: true, subtree: true});
   setInterval(go, 2000);                                       // a new value from the Pi, another language
 })();
 </script>"""

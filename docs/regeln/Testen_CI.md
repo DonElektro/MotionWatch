@@ -36,7 +36,8 @@ bei Widerspruch gilt `CLAUDE.md` (Kurzfassung oben dort).
   - **Starten immer mit `python3 werkzeuge/vorlauf.py`** (Besitzer 25.12.2026, 01:51, Codewort: «Neues immer an einer Probe-Version prüfen.»),
     im Arbeitsordner des Zweigs, alles committet; `--probe` zeigt nur, was es täte. Ist `quelle/` geändert, baut es in einem Wegwerf-Ordner eine
     Probe-Version und legt sie nur auf `vor-<name>` ab (Commit «Nur Vorlauf: …», nie übernehmen); sonst pusht es ohne Bau. Der eigene Zweig
-    bleibt unverändert. Von Hand gepusht ohne Probe-Version: der Vorlauf ist gleich am Anfang rot und nennt diesen Befehl.
+    bleibt unverändert. Setzt der Zweig auf einer gebauten, noch nicht veröffentlichten Version auf (ihr Zweig `real-XYZ` liegt auf origin),
+    erkennt es das und nimmt die nächste Nummer. Von Hand gepusht ohne Probe-Version: der Vorlauf ist gleich am Anfang rot und nennt diesen Befehl.
   - Ein Push auf `vor-<name>` lässt auf GitHub genau diese laufen (Workflow «Vorlauf», `vorlauf.yml` ruft `ci.yml` auf, Art «vorlauf»);
     warten: `CI_NAME=Vorlauf werkzeuge/ci_status.sh vor-<name> --warten --fehler`. Eigener Workflow: `release.py`, `ci_status.sh` und die
     Auswahl auf main sehen ihn nicht, er zählt **nie** für eine Veröffentlichung.
@@ -133,6 +134,12 @@ bei Widerspruch gilt `CLAUDE.md` (Kurzfassung oben dort).
     Ebenen, Wetter, Stil ~15 Min., `daten-5` Trinkwasser, Tour, Umsehen, Vollbild ~16 Min.). Ein neuer solcher Test: dort eintragen, die Spuren nicht abschalten. Lokal und auf dem HP ohne `--spuren` wie bisher nacheinander; ohne sudo /
     netns fällt es laut auf «nacheinander» zurück. Ein Test, der unter Last wackelt: die Ursache beheben (wie unten), nicht die
     Spuren abschalten. Die Basis-Gruppen laufen weiter nacheinander.
+  - **Hängender Checkout** (25.12.2026: viermal blieb `git fetch` 20 bis 37 Min. stehen, kein Testfehler): in `ci.yml` (damit auch im
+    Vorlauf), `sim_pi.yml` und `ps5_bruecke.yml` besteht jeder Checkout aus drei Schritten: «Quelltext holen» (Grenze 6 Min.,
+    `continue-on-error`), nur nach einem Misserfolg «Hängendes git beenden» (unter Linux überlebt es die Grenze und schreibt sonst in den
+    zweiten Versuch) und «Quelltext nochmals holen» (Grenze 10 Min.; scheitert er, ist der Job rot).
+    Normal 15 bis 125 s, längster von 1219 gemessenen 191 s. Neuer Job: alle drei übernehmen, gleiches `with:`;
+    `ci_auswahl.py --selbsttest` prüft es. Keine lokale Action: sie wäre erst nach dem Checkout da.
   - Wackelnde Tests: die Ursache beheben (auf den Zustand warten statt einmal lesen / feste Wartezeit, eigener Port / Ordner),
     nicht «1x» oder ein längeres Limit. «1x» steht nur noch, wo die letzten 200 Läufe einen zweiten Versuch zeigen.
 - `python3 -m py_compile` und JavaScript-Prüfung (`node --check` der gerenderten Seiten).

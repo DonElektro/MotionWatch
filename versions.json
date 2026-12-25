@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-25 19:07",
+ "generated": "2026-12-25 21:14",
  "versions": [
+  {
+   "version": "5.37.0",
+   "file": "webcam_bewegung_5_37_0.py",
+   "url": "",
+   "sha256": "1f86801608397a904bb971e7a6ae4fad344b23bf3cb0808634172e1272754e75",
+   "date": "2026-12-25 21:13",
+   "notes": "Stil «Kacheln» jetzt auch im Fenster am Pi: «Einstellungen» und «Mehr» als grosse Felder, «Einstellungen» lässt sich mit dem Finger rollen. Einstellungen im Browser: Die Knöpfe «QR-Code zeigen», die «?»-Hilfen und «Ferien vorbei: Aufnahmen löschen» sind bei jedem Aufruf da, das ✕ im Adressfeld sitzt richtig. Das Fenster «Neu in dieser Version» bleibt zu, wenn auf der Seite schon getippt oder gescrollt wurde, und kommt auf der nächsten Hauptseite.",
+   "size": 3967168,
+   "sig": "fec66afd580fc2c5a6e8ae76273921a4822dca8a1ba4c7929978678c8e200f128e7afe596c50ea7c2bf990dd12b090da45886f4d9c4ef81bc59885be2fcb8e0d",
+   "data": {
+    "file": "moveeye_daten_5_37_0.zip",
+    "url": "",
+    "sha256": "d3a921006be39db1413fe396902e5664dc13e9481e677258aef57c494bf3dc68",
+    "size": 29637341,
+    "sig": "9939f63f48b61626a42338f03c62b1dd8a800539b87905040e75b58ebd17cc7e3b9e45c0b55fe652c0a8038a973a9adaf2550876ae3b8a029168f32c562a8c0c"
+   }
+  },
   {
    "version": "5.36.0",
    "file": "webcam_bewegung_5_36_0.py",

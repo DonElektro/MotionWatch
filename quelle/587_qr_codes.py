@@ -3,7 +3,7 @@
 #@ Einstieg: qr_routes() (/qr, /qr/print, /api/qr), qr_items(), qr_js(), qr_tk_dialog(), _pf_qr (PAGE_FILTERS)
 #@ Überschreibt: App._build_section (578)
 #@ Startet: –
-#@ Tests: qr_selftest
+#@ Tests: qr_selftest; werkzeuge/qr_knoepfe_test.py
 #@ Entscheide: kleines QR-Symbol neben jedem Link fürs Handy (Wunsch Besitzer 30.10.2026)
 # ----------------------------------------------------------------------------
 # Wish of Besitzer (30.10.2026): a small QR icon next to every link that a phone should open; the link and «Copy» stay.
@@ -230,12 +230,14 @@ QR_JS = r"""
       if (!b || !b.isConnected) {
         b = a.list ? qrBtn(() => { listShow(a.list, qt(a.title)); return ""; }, qt(a.title))
                    : qrBtn(() => a.get(e), qt(a.title), () => (typeof a.o === "function" ? a.o(e) : a.o) || {});
-        b.classList.add("qr-auto"); e.insertAdjacentElement("afterend", b); e._qrb = b;
+        b.classList.add("qr-auto"); (e.closest(".pxf") || e).insertAdjacentElement("afterend", b); e._qrb = b;      // .pxf (531a): beside the frame, not in it - its ✕ sits in the middle of the frame
       }
-      b.hidden = !(a.list || a.get(e));
+      const h = !(a.list || a.get(e)); if (b.hidden !== h) b.hidden = h;      // only on a change: setting «hidden» again is a mutation too (endless loop)
     }));
   }
-  let tm = 0; const soon = () => { clearTimeout(tm); tm = setTimeout(deco, 250); };
+  // at most every 250 ms, but surely: never start the wait again on a new change - the settings change all the time (LED preview,
+  // status lines), the wait never ended and both buttons were missing on most calls (Besitzer 25.12.2026)
+  let tm = 0; const soon = () => { if (!tm) tm = setTimeout(() => { tm = 0; deco(); }, 250); };
   const start = () => { deco(); try { new MutationObserver(soon).observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"]}); } catch (e) {}
     document.addEventListener("input", soon, true); document.addEventListener("change", soon, true); };
   if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);

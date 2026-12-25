@@ -85,6 +85,8 @@ def _g2_tk_tour(self, tab=None, force=False):
         frames.clear()
         w, t, x = steps[st["i"]]
         try:
+            if getattr(w, "_ins_bild", None):             # Kacheln «Mehr»: a field further down on the scrolling page
+                w._ins_bild()
             X, Y, W, H = w.winfo_rootx(), w.winfo_rooty(), w.winfo_width(), w.winfo_height()
         except Exception:
             nxt(); return

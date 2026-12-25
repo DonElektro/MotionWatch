@@ -119,6 +119,41 @@ def t_schon_gebaut(f):
     f.rot("passt nicht zu quelle/")
 
 
+def t_vorgaenger(f):
+    """the branch stands on a built version that is not published yet (25.12.2026: 5.35.0 under the next package)"""
+    def bau(v):
+        f.datei("quelle/010_grundlagen.py", 'APP_VERSION = "%s"\n' % v)
+        subprocess.run([sys.executable, os.path.join(f.rep, "werkzeuge", "bauen.py")], check=True)
+        f.commit("Bau " + v)
+    git(f.rep, "checkout", "-q", "-b", "real-120")
+    f.datei("quelle/015_paket1.py", "paket1 = 1\n")
+    bau("1.2.0")
+    git(f.rep, "checkout", "-q", "-B", "wip-neu")
+    f.datei("quelle/020_neu.py", "neu = 1\n")
+    f.commit()
+    f.rot("passt nicht zu quelle/")                          # nobody owns 1.2.0 on origin: could be the own, outdated build
+    git(f.rep, "push", "-q", "origin", "real-120")
+    alt = git(f.rep, "show", "HEAD:webcam_bewegung_1_2_0.py")
+    assert f.start("--probe") == 0 and "Probe-Version 1.3.0 (setzt auf der gebauten 1.2.0 von real-120 auf)" in f.text, f.text
+    assert f.start() == 0 and "#777" in f.text, f.text
+    neu = git(f.origin, "show", "vor-neu:webcam_bewegung_1_3_0.py")
+    assert "neu = 1" in neu and "paket1 = 1" in neu and git(f.origin, "show", "vor-neu:webcam_bewegung_1_2_0.py") == alt
+    git(f.rep, "checkout", "-q", "-B", "wip-neu", "real-120")          # the tools only: the file of the predecessor is the right one
+    f.datei("werkzeuge/x.py", "x = 1\n")
+    f.commit()
+    assert f.start() == 0 and "schon gebauten Version 1.2.0" in f.text and f.oben("%T") == git(f.rep, "rev-parse", "HEAD^{tree}"), f.text
+    git(f.rep, "checkout", "-q", "real-120")                # the owner of the number itself: outdated build = stop, as before
+    f.datei("quelle/020_neu.py", "neu = 2\n")
+    f.commit()
+    f.rot("passt nicht zu quelle/")
+    git(f.rep, "checkout", "-q", "-B", "wip-neu")            # its own number built on top, then changed: stop as well
+    bau("1.3.0")
+    assert f.start() == 0 and "schon gebauten Version 1.3.0" in f.text, f.text
+    f.datei("quelle/020_neu.py", "neu = 3\n")
+    f.commit()
+    f.rot("passt nicht zu quelle/")
+
+
 def t_ziel(f):
     f.datei("quelle/020_neu.py", "neu = 1\n")
     f.commit()
@@ -194,6 +229,7 @@ def main():
     pfad, fehler = os.environ["PATH"], 0
     for name, fn in (("quelle/ geändert: Probe-Bau nur auf vor-*, eigener Zweig unverändert, --probe pusht nichts", t_mit_bau),
                      ("quelle/ nicht geändert: ohne Bau", t_ohne_bau), ("schon gebaut: kein zweiter Bau, veralteter Bau = Halt", t_schon_gebaut),
+                     ("setzt auf gebauter, nicht veröffentlichter Version auf: Probe-Bau, eigener veralteter Bau = Halt", t_vorgaenger),
                      ("Ziel main / real-* / wip-* abgelehnt", t_ziel), ("unsauberer Stand, roter Bau: nichts gepusht", t_halt),
                      ("fremde Arbeit auf vor-* bleibt", t_fremd), ("Wache am Anfang des Vorlaufs", t_wache),
                      ("echte ui_gemeinsam.json, Probenummer", t_echte_datei)):

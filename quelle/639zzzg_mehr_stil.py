@@ -13,6 +13,7 @@
 #@    Anzeigen» (früher «Anzeigen & Tasten»); Mover zu Zusatzgeräte; Pi-System, Warnungen, Ort & Uhr zu System & Updates; «Darstellung»
 #@    Schutz › «Schutz-Werkzeuge» ohne die Verweise Gehtest, Platz einrichten, Uhrzeit/Standort/Temperatur, Selbstdiagnose (Besitzer 21.12.2026)
 #@   5.18.0: im Stil «Apple» (tk_apple) die Zeilen des Fensters in Blöcken wie ST_BREAKS, Symbole auf grauem Quadrat, grosser Seitentitel (639zzzzzzzzzzzzzy)
+#@   Stil «Kacheln» (Besitzer 25.12.2026): die Themen des Fensters als runde Felder in Spalten (_ka_ms_gruppe in 639zzzzzzzzzzzzzy)
 # ----------------------------------------------------------------------------
 # Nichts wird entfernt: die Karten / Gruppen der Seite bleiben, wie sie sind (ids, Schalter, Hüllen anderer Teile). Diese Schicht
 # zeigt sie im Browser als Liste; ein Tipp hängt die Karte in die Unterseite (#ms-page) und beim Zurück an ihren Platz zurück.
@@ -2731,6 +2732,10 @@ def _ms_fill(self, q):
             continue
         # 4.97.1 (owner's sketch 15.12.2026, like the web page): the group is a card - symbol, title, a grey line with its first topics,
         # then the rows (the window has no folding here: every group stays open, no ▸ / ▾)
+        if tk_kacheln():                                      # Kacheln (owner 25.12.2026, draft F): a heading, then the topics as round fields in
+            _ka_ms_gruppe(self, box, gid, name, secs, hit, nblk == 0)   # columns (639zzzzzzzzzzzzzy) - the same topics in the same order
+            nblk += 1
+            continue
         if ap:
             new = nblk == 0 or name in brk or tr(name) in [tr(x) for x in brk]   # (the window may name a group in other English words)
             if not new:                                       # the fine line between two groups of one block (from the text on)

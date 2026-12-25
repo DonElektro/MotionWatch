@@ -1402,6 +1402,44 @@ false
 },
 "neu_punkte":{
 "moveeye":{
+"5.37.0":{
+"punkte":[
+{
+"id":"kachelnfenster",
+"ziel":{
+"seite":"/settings?stil=1"
+},
+"name":{
+"de":"Kacheln auch im Fenster am Pi",
+"en":"Tiles in the window on the Pi too",
+"fr":"Tuiles aussi dans la fenêtre du Pi",
+"it":"Riquadri anche nella finestra sul Pi",
+"rm":"Quadrels era en la fanestra dal Pi"
+},
+"text":{
+"de":"«Einstellungen» und «Mehr» als grosse Felder. «Einstellungen» lässt sich im Fenster jetzt mit dem Finger rollen.",
+"en":"«Settings» and «More» as large fields. In the window you can now scroll «Settings» with your finger.",
+"fr":"«Réglages» et «Plus» en grands champs. Dans la fenêtre, «Réglages» défile maintenant avec le doigt.",
+"it":"«Impostazioni» e «Altro» come grandi campi. Nella finestra «Impostazioni» ora scorre con il dito.",
+"rm":"«Parameters» e «Dapli» sco gronds champs. En la fanestra pon ins ussa rullar «Parameters» cun il det."
+},
+"link":{
+"de":"Stil wählen ›",
+"en":"Choose the style ›",
+"fr":"Choisir le style ›",
+"it":"Scegliere lo stile ›",
+"rm":"Tscherner il stil ›"
+}
+}
+],
+"klein":{
+"de":"QR-Knöpfe in den Einstellungen sind immer da. Hast du schon getippt oder gescrollt, kommt dieses Fenster erst auf der nächsten Hauptseite.",
+"en":"The QR buttons in the settings are always there. If you have already tapped or scrolled, this window comes on the next main page.",
+"fr":"Les boutons QR des réglages sont toujours là. Si tu as déjà touché ou fait défiler la page, cette fenêtre vient sur la prochaine page principale.",
+"it":"I pulsanti QR nelle impostazioni ci sono sempre. Se hai già toccato o fatto scorrere la pagina, questa finestra appare nella prossima pagina principale.",
+"rm":"Ils buttuns QR en ils parameters èn adina qua. Sche ti has gia tutgà u rullà, vegn questa fanestra pir sin la proxima pagina principala."
+}
+},
 "5.36.0":{
 "punkte":[
 {

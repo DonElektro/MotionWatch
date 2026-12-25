@@ -3,7 +3,7 @@
 #@ Einstieg: G2_JS (Skript /g2/ui.js), g2_js(), G2_TOURS, g2_page_key()
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/schliessen_alle_test.py, werkzeuge/tipps_ausblenden_test.py, werkzeuge/werkskopie_test.py
+#@ Tests: werkzeuge/schliessen_alle_test.py, werkzeuge/tipps_ausblenden_test.py, werkzeuge/werkskopie_test.py, werkzeuge/qr_knoepfe_test.py
 #@ Entscheide: Tipps-Karten ausblendbar (Besitzer 07.12.2026); keine Karte auf Live, Tipps unter «?» (Besitzer 30.11.2026)
 # ----------------------------------------------------------------------------
 # The logic is in 586 (state of the guide, help texts, tip of the day, factory reset), the window in 584. Every page loads
@@ -815,8 +815,8 @@ details.g2-tt ul{margin:0 0 12px;padding-left:20px}details.g2-tt li{margin:4px 0
       paintMode(); if (window.MWB) MWB.refresh(); }
     paintTT();
     decorate();
-    const st = document.getElementById("settings");
-    if (st) new MutationObserver(() => { clearTimeout(startAll._d); startAll._d = setTimeout(() => { decorate(); if (!document.getElementById("g2-tt")) paintTT(); }, 150); }).observe(st, {childList: true, subtree: true});
+    const st = document.getElementById("settings");      // never start the wait again on a new change: the settings change all the time, the «?» came late or never (like 587)
+    if (st) new MutationObserver(() => { if (!startAll._d) startAll._d = setTimeout(() => { startAll._d = 0; decorate(); if (!document.getElementById("g2-tt")) paintTT(); }, 150); }).observe(st, {childList: true, subtree: true});
     moreCards(); pill();
     const wantGuide = /[?&]guide=1/.test(location.search) || (!B.setupDone && !B.lock);
     const wantTips = PG === "live" && /[?&]tips=1/.test(location.search) && !wantGuide;   // Mehr › Hilfe › Tipps & Tricks
