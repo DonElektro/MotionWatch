@@ -1501,7 +1501,7 @@ false
 "de":"Das Fenster erscheint nach einem Update auf jeder Hauptseite, auch wenn du in die offene App zurückkehrst. «Später» gilt, bis du die App ganz schliesst und neu öffnest.",
 "en":"After an update the window appears on every main page, also when you return to the open app. «Later» counts until you close the app completely and open it again.",
 "fr":"Après une mise à jour, la fenêtre apparaît sur chaque page principale, aussi quand tu reviens dans l’app ouverte. «Plus tard» vaut jusqu’à ce que tu fermes complètement l’app et la rouvres.",
-"it":"Dopo un aggiornamento la finestra appare su ogni pagina principale, anche quando torni nell’app aperta. «Più tardi» vale finché chiudi del tutto l’app e la riapri.",
+"it":"Dopo un aggiornamento la finestra appare su ogni pagina principale, anche quando torni nell’app aperta. «Più tardi» vale finché non chiudi del tutto l’app e la riapri.",
 "rm":"Suenter in’actualisaziun cumpara la fanestra sin mintga pagina principala, era sche ti returnas en l’app averta. «Pli tard» vala fin che ti serras dal tut l’app ed avras puspè ella."
 },
 "link":{
