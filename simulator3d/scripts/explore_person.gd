@@ -46,6 +46,7 @@ const Begleiter = preload("res://scripts/erkunden_begleiter.gd")
 const Gestalten = preload("res://scripts/erkunden_gestalten.gd")
 const Sachen = preload("res://scripts/erkunden_sachen.gd")
 const Extras = preload("res://scripts/erkunden_extras.gd")
+const Ankunft = preload("res://scripts/erkunden_ankunft.gd")   # die Kamera beim ersten Besuch eines Ortes (E3, 24.12.2026)
 const Haltung = preload("res://scripts/figur_haltung.gd")      # posture and water: shared with the Grossvater adventure
 const Camp = preload("res://scripts/erkunden_camp.gd")
 const Ruhe = preload("res://scripts/erkunden_ruhe.gd")
@@ -86,6 +87,7 @@ var begleiter: Node = null           # erkunden_begleiter.gd: Maggie, Blinki, «
 var gestalten: CanvasLayer = null    # erkunden_gestalten.gd: die Figur gestalten (Etappe 2)
 var sachen: Node = null              # erkunden_sachen.gd: Rucksack-Sachen und Kraft (Etappe 3)
 var extras: Node = null              # erkunden_extras.gd: Fotomodus, Ort merken, Startpunkte (Etappe 4)
+var ankunft: Node = null             # erkunden_ankunft.gd: der erste Besuch eines Ortes (24.12.2026)
 var camp: Node = null                # erkunden_camp.gd: Camp aufstellen, Feuer, Nacht, einpacken (Besitzer 22.11.2026)
 var ruhe: Node = null                # erkunden_ruhe.gd: ruhiger Bildschirm beim Frei erkunden (Besitzer 22.11.2026)
 var hund: Node = null                # erkunden_hund.gd: den Hund steuern, Tricks, Spielen (Besitzer 29.11.2026)
@@ -222,6 +224,10 @@ func _ready() -> void:
 	extras.person = self
 	extras.main = main
 	add_child(extras)
+	ankunft = Ankunft.new()
+	ankunft.person = self
+	ankunft.main = main
+	add_child(ankunft)
 	camp = Camp.new()
 	camp.person = self
 	camp.main = main
@@ -1111,5 +1117,6 @@ func state() -> Dictionary:
 	o["ruhe"] = ruhe.info() if ruhe != null else {}
 	o["gestalten"] = gestalten.info() if gestalten != null else {}
 	o["hund"] = hund.info() if hund != null else {}
+	o["ankunft"] = ankunft.info() if ankunft != null else {}
 	o["tasten"] = tasten.info() if tasten != null else {}
 	return o

@@ -5,7 +5,8 @@ extends RefCounted
 ##     (Handy/iPad: «Kamera folgt selbst»), Wischen / Maus / rechter Stick schaut um; Kollision mit Gelände und Parcours
 ##     (main.ground_y entlang der Linie: der Arm wird kürzer, die Kamera bleibt nie im Fels).
 ##   * Einstellungen (Shots): establish (weit, hoch, langsames Treiben) · schulter (über die Schulter, Blick voraus) ·
-##     reveal (tief und nah, dann hoch und weit auf das Ziel) · nah (ganz nah an einem Ding) · fix (fester Punkt) ·
+##     reveal (tief und nah, dann hoch und weit auf das Ziel) · fahrt (von s, q, h nach «nach», Blick auf
+##     «blick») · nah (ganz nah an einem Ding) · fix (fester Punkt) ·
 ##     maggie (folgt Maggie, wenn man sie steuert). Schnitt = sofort, Blende = weich (d s).
 ##     22.12.2026: die Kamera ist eine Kugel am Ende des Arms, alles ist eine LÄNGE dieses Arms (_fegen: Boden, Felsbrocken,
 ##     Wände, Decken) – hinein sofort, hinaus langsam, um die Ecke vorausschauend; nichts wird nachträglich verschoben.
@@ -14,10 +15,15 @@ extends RefCounted
 ##     geht), ton, musik, zeitlupe, balken, wetter, blende, farbe (Rückblende), figur_setzen, figur_haengen, tor_auf,
 ##     spiel_haengen (Film endet in einer Spielszene) … Überspringen (Esc / Leertaste / Aktion / Knopf) = alles bis zum Ende
 ##     auf einmal anwenden (Endpositionen, Wetter, Musik), dann weiter.
+##   * Ausblicke (G4, Besitzer 24.12.2026): an 1 bis 2 Stellen pro Kapitel (kit_ausblicke.gd) dreht die Folgekamera kurz weich zu
+##     etwas Sehenswertem (ausblick()). Eigenes Umschauen, Springen oder eine Aktion beendet das sofort; die Laufrichtung bleibt
+##     die der Folgekamera (lauf_basis()). Dasselbe braucht «Frei erkunden» für die Ankunft (erkunden_ankunft.gd). Mit
+##     «Bewegung reduzieren» und in engen Räumen gar nicht; Lite: nur nahe Ziele (AB_LITE).
 ## Lite: kein Kamera-Wippen, der Federarm prüft nur 6 Punkte statt 12.
 
 const AnimKamera = preload("res://scripts/anim_kamera.gd")
 const Quality = preload("res://scripts/quality.gd")
+const Ausblicke = preload("res://scripts/kit_ausblicke.gd")
 
 var kit
 var main
@@ -92,6 +98,8 @@ func tick(dt: float, real_dt: float, ein: Dictionary) -> void:
 			want = _maggie_xform(dt)
 		_:
 			want = _folge_xform(ziel_figur(), _dist_fuer_zustand(), dt, float(kit.figur.a.heading))
+	_folge_b = want.basis
+	want = _ausblick_tick(want, dt, ein)
 	if _blend > 0.0:
 		_rueck = minf(1.0, _rueck + dt / _blend)
 		var k := smoothstep(0.0, 1.0, _rueck)
@@ -607,6 +615,7 @@ func _folge_xform(tp: Vector3, d0: float, dt: float, heading: float) -> Transfor
 
 func hinter_figur() -> void:
 	"""snap the follow camera behind the figure"""
+	ausblick_weg()
 	if kit.figur.ok():
 		yaw = float(kit.figur.a.heading)
 	art = "folge"
@@ -632,6 +641,7 @@ func hinter_figur() -> void:
 
 
 func zur_folge(blend := 0.8) -> void:
+	ausblick_weg()
 	_von = main.view_cam.global_transform
 	_blend = blend
 	_rueck = 0.0
@@ -641,6 +651,7 @@ func zur_folge(blend := 0.8) -> void:
 
 
 func zu_maggie(on: bool) -> void:
+	ausblick_weg()
 	_von = main.view_cam.global_transform
 	_blend = 1.1                                           # (often half round: 0.6 s was 14° a picture)
 	_rueck = 0.0
@@ -649,9 +660,156 @@ func zu_maggie(on: bool) -> void:
 	_m_dir = Vector3.ZERO
 
 
+# ---- Ausblicke (G4) and Ankunft (E3): the follow camera turns softly to something worth seeing, and back -------------------
+# It is a layer over the follow camera, which goes on underneath as always (yaw, pitch, arm are not touched): the camera swings
+# round the figure until the goal lies ahead, the figure a little to the left in front. Everything stays a length of the arm
+# (_fegen), so it never stands in the rock.
+const AB_WINKEL := 1.95               # rad: a goal further round than this is not shown (no half turn)
+const AB_RAUM := 1.8                  # m of free arm it needs
+const AB_LITE := 160.0                # m: Lite shows only goals nearer than this
+const AB_AUS := 0.35                  # s: back after the hand took over
+var _folge_b := Basis.IDENTITY        # the camera without the Ausblick (the walking direction hangs on it)
+var _ab := {}                         # the running one: {ziel, t, ein, halt, aus, ab}
+var _ab_l := 0.0                      # its free arm now
+var _ab_gesehen := {}                 # ids shown in this run of the chapter
+var _ab_pruef := 0.0
+
+
+func ausblick_an() -> bool:
+	return not _ab.is_empty()
+
+
+func ausblick_weg() -> void:
+	_ab = {}
+
+
+func lauf_basis() -> Basis:
+	"""kit_abenteuer.eingabe: what «forward» means - during an Ausblick the follow camera under it, so nobody changes direction"""
+	return _folge_b if not _ab.is_empty() else (main.view_cam as Camera3D).global_transform.basis
+
+
+func _ab_frei(ziel: Vector3, nah: float) -> bool:
+	"""is the goal to be seen from where the camera would stand? (only up to nah m before it: the goal itself hides nothing)"""
+	var a := _ab_ort(ziel, 1.0, minf(dist, 3.6))
+	var fr := _fegen(_tp, a[0], a[1]).x
+	if fr < AB_RAUM:
+		return false
+	var at: Vector3 = _tp + (a[0] as Vector3) * fr
+	var L := at.distance_to(ziel)
+	var bis := at.lerp(ziel, clampf(1.0 - nah / maxf(L, 0.1), 0.0, 1.0))
+	if _blocker(at, bis, clampi(int(L / 1.5), 16, 400)) > 0.0:
+		return false
+	return main.line_blocker(at, bis).is_empty() and main.line_blocker(bis, at).is_empty() if main.has_method("line_blocker") else true
+
+
+func _ab_ort(ziel: Vector3, k: float, laenge: float) -> Array:
+	"""[direction, length] from the head to the camera, k = 0 (the follow camera) … 1 (the goal ahead)"""
+	var z := ziel - _tp
+	var flach := maxf(Vector2(z.x, z.z).length(), 0.1)
+	var y := lerp_angle(yaw + _schub, atan2(-z.x, -z.z), k)
+	var p := lerpf(_pit_ist, clampf(0.16 - atan2(z.y, flach) * 0.6, 0.0, 0.7), k)
+	var rechts := Vector3(cos(y), 0, -sin(y))
+	var v := _richtung(y, p) * lerpf(_d, laenge, k) + rechts * (0.9 * k)
+	return [v.normalized(), v.length()]
+
+
+func ausblick(ziel: Vector3, halt := 2.0, nah := 3.0, winkel := AB_WINKEL, gesamt := 0.0) -> bool:
+	"""start one; false = not now (another camera, no room, too far round, hidden). gesamt > 0: that long altogether (s)"""
+	if art != "folge" or film_an or _blend > 0.0 or not _ab.is_empty() or not _tp_ok or not _raum.is_empty() or _decke_ueber(_tp) < INF:
+		return false
+	if main.has_method("motion_reduced") and main.motion_reduced():
+		return false
+	if Quality.lite() and _tp.distance_to(ziel) > AB_LITE:
+		return false
+	var z := ziel - _tp
+	var w := absf(wrapf(atan2(-z.x, -z.z) - yaw, -PI, PI))
+	if w > winkel or kit.uhr - drag_t < HAND_RUHE or not _ab_frei(ziel, nah):
+		return false
+	var hin := 0.8 + 0.65 * (-_folge_b.z).angle_to(z)      # (the further round, the slower)
+	if gesamt > 0.0:
+		halt = maxf(0.5, gesamt - 2.0 * hin)
+	_ab = {"ziel": ziel, "t": 0.0, "ein": hin, "halt": halt, "aus": hin, "ab": -1.0, "k": 0.0}
+	_ab_l = _d
+	return true
+
+
+func ausblick_abbrechen() -> void:
+	"""the hand takes over: at once on the way back"""
+	if not _ab.is_empty() and float(_ab["ab"]) < 0.0:
+		_ab["ab"] = float(_ab["k"])
+		_ab["t"] = 0.0
+
+
+func _ausblick_tick(want: Transform3D, dt: float, ein: Dictionary) -> Transform3D:
+	if art != "folge":
+		_ab = {}
+		return want
+	if _ab.is_empty():
+		_ausblick_suchen(dt)
+		if _ab.is_empty():
+			return want
+	if ein.get("look", Vector2.ZERO) != Vector2.ZERO or float(ein.get("zoom", 0.0)) != 0.0 or bool(ein.get("sprung", false)) \
+			or bool(ein.get("aktion", false)) or str(kit.figur.zustand) != "boden" or not _raum.is_empty():
+		ausblick_abbrechen()
+	_ab["t"] = float(_ab["t"]) + dt
+	var t := float(_ab["t"])
+	var k := 0.0
+	if float(_ab["ab"]) >= 0.0:
+		k = float(_ab["ab"]) * (1.0 - smoothstep(0.0, AB_AUS, t))
+	else:
+		var t2 := t - float(_ab["ein"]) - float(_ab["halt"])
+		k = smoothstep(0.0, float(_ab["ein"]), t) * (1.0 - smoothstep(0.0, float(_ab["aus"]), t2))
+	_ab["k"] = k
+	if k <= 0.0 and t > 0.1:
+		_ab = {}
+		return want
+	var a := _ab_ort(_ab["ziel"], k, minf(dist, 3.6))
+	var fr := maxf(_fegen(_tp, a[0], a[1]).x, D_MIN)
+	_ab_l = fr if fr < _ab_l else minf(fr, _ab_l + 4.0 * dt)   # (in at once, out softly - like the arm itself)
+	var at: Vector3 = _tp + (a[0] as Vector3) * _ab_l
+	at.y = maxf(at.y, main.ground_y(at.x, at.z) + 0.3)
+	var b1 := Basis.looking_at((_ab["ziel"] as Vector3) - at, Vector3.UP)
+	var tr := Transform3D(want.basis.slerp(b1, k), at)
+	tr.origin = want.origin.lerp(at, smoothstep(0.0, 0.15, k)) if want.origin.distance_to(at) < 1.0 else at   # (k = 0: exactly the follow camera)
+	return tr
+
+
+func ab_ziel(e: Dictionary) -> Vector3:
+	"""the point an entry of kit_ausblicke.gd looks at: a thing - or 80 m away in the direction of something far"""
+	if not e.has("richtung_tal"):
+		return _blick(e)
+	var w: Vector3 = kit.par.W(kit.par.G(float(e["richtung_tal"][0]), float(e["richtung_tal"][1]), 0.0)) - _tp
+	w.y = 0.0
+	return _tp + w.normalized() * 80.0 + Vector3(0, 80.0 * tan(deg_to_rad(float(e["hoch"]))), 0)
+
+
+func _ausblick_suchen(dt: float) -> void:
+	"""is the figure at one of the places of the chapter (kit_ausblicke.gd)? 5 times a second"""
+	_ab_pruef -= dt
+	if _ab_pruef > 0.0 or kit.get("kapitel") == null:
+		return
+	_ab_pruef = 0.2
+	var L: Array = Ausblicke.LISTE.get(int(kit.kapitel), [])
+	if L.is_empty() or str(kit.phase) != "spiel" or str(kit.figur.zustand) != "boden" or int(kit.szene_i) < 0 \
+			or bool(kit.karte_an) or str(kit.ansicht) != "folge" or str(kit.halt.haltung) != "stehen":
+		return
+	var sz := str(kit.daten.SZENEN[kit.szene_i]["id"])
+	var fp: Vector3 = kit.figur.pos()
+	for e in L:
+		if _ab_gesehen.has(e["id"]) or not sz in e["szenen"] or (Quality.lite() and e.has("richtung_tal")):
+			continue
+		var o := _p(e)
+		if Vector2(o.x - fp.x, o.z - fp.z).length() > float(e["r"]):
+			continue
+		if ausblick(ab_ziel(e), float(e.get("d", 2.0)), float(e.get("nah", 60.0 if e.has("richtung_tal") else 3.0))):
+			_ab_gesehen[e["id"]] = true
+		return
+
+
 # ---- shots ----------------------------------------------------------------------------------------------------------------
 func shot(sh: Dictionary, schnitt := true) -> void:
 	"""a shot of a film (or for photos): establish | schulter | reveal | nah | fix"""
+	ausblick_weg()
 	_von = main.view_cam.global_transform
 	_shot = sh
 	_shot_t = 0.0
@@ -713,6 +871,10 @@ func _shot_xform(dt: float) -> Transform3D:
 			to.y = 0.0
 			at = p0.lerp(p0 - to.normalized() * 2.5 + Vector3(0, 3.2, 0), u)
 			lk = (p0 + to.normalized() * 2.0 + Vector3(0, 0.2, 0)).lerp(b0, smoothstep(0.0, 0.8, u))
+		"fahrt":                                            # from one point to another (hospiz_filme.gd)
+			var n: Array = sh["nach"]
+			at = _p(sh).lerp(kit.par.welt(float(n[0]), float(n[1]), float(n[2])), u)
+			lk = _blick(sh)
 		"nah", "nah_tal":
 			var c := _p(sh)
 			var ang := u * 0.7
@@ -998,5 +1160,5 @@ func pruef_shot(sh: Dictionary, aspect := 16.0 / 9.0) -> Dictionary:
 
 func info() -> Dictionary:
 	return {"art": art, "yaw": snappedf(yaw, 0.01), "pitch": snappedf(pitch, 0.01), "dist": snappedf(dist_ist, 0.01),
-		"balken": snappedf(balken, 0.01), "film": film_an, "film_t": snappedf(film_t, 0.01), "film_i": film_i,
+		"balken": snappedf(balken, 0.01), "film": film_an, "film_t": snappedf(film_t, 0.01), "film_i": film_i, "ausblick": ausblick_an(),
 		"time_scale": Engine.time_scale, "shot": str(_shot.get("art", "")) if art == "shot" else ""}
