@@ -48,7 +48,8 @@
 #     Symbol als Maske. Nichts wird aus der Seite genommen; ein Emoji ohne Linien-Symbol bleibt als Emoji stehen (Test: keines auf den
 #     Hauptseiten). Emojis in Fliesstext, Überschriften und Knöpfen bleiben (offen, gemeldet).
 #   * Felder: ST_JS fields() lässt das letzte Feld einer Reihe die Zeile füllen (keine Lücke bei ungerader Zahl) und legt den ganzen Text
-#     der gekürzten Unterzeile als Tipp (title) an; der Text selbst bleibt in der Seite (Vorleser lesen ihn ganz).
+#     der Unterzeile als Tipp (title) an; der Text selbst bleibt in der Seite (Vorleser lesen ihn ganz).
+#   * Kurze Unterzeilen (25.12., 09:47: nichts mehr mit «…»): ST_TX «k:<id>» in fünf Sprachen, ST_JS kurz() setzt nur data-kurz, das CSS zeigt es.
 # Umsetzung:
 #   * Klassisch = genau wie bisher: jede Regel hier steht unter «html.mw-apple»; ohne die Klasse ändert sich am Aussehen nichts.
 #   * Der Wert «mw-stil» (classic | apple) liegt wie «mw-icons» (Symbole) und «mw-theme» (Hell / Dunkel) in web_ui und gilt damit für
@@ -74,6 +75,8 @@ ST_PAGES = ("WEB_PAGE", "MORE_PAGE", "REC_PAGE", "TL_PAGE", "DIARY_PAGE", "MSG_P
 # 26 px); the next level (the window of a row: switches, sliders, folds «Name ▸») in the same look.
 ST_BREAKS = {"settings": ["Controls & displays", "Device & battery", "Questions & assistants", "System & updates"]}   # 21.12.2026: «Anzeigen & Tasten» heisst «Bedienung & Anzeigen»
 
+# «k:<id of the row>»: the short lower line of a field in «Kacheln» (owner 25.12.2026: at most two lines, «dafür kürzere Texte»); only for rows
+# whose own text is longer than that on a phone (360 px). «Klassisch» and «Liste» keep the long text, which also stays in the page.
 # texts: [en, de, fr, it, rm] (one JSON literal: werkzeuge/bauen.py puts it into the data zip)
 ST_TX_JS = r"""{
 "Style": [
@@ -117,6 +120,97 @@ ST_TX_JS = r"""{
 "Classique, Liste ou Tuiles",
 "Classico, Elenco o Riquadri",
 "Classic, Glista u Quadrels"
+],
+"k:m-tausch": [
+"Share photos and files",
+"Fotos und Dateien teilen",
+"Partager photos et fichiers",
+"Condividere foto e file",
+"Parter fotos e datotecas"
+],
+"k:m-karte": [
+"Offline map, tours, search",
+"Offline-Karte, Touren, Suche",
+"Carte hors ligne, randonnées",
+"Mappa offline, escursioni",
+"Charta offline, turas"
+],
+"k:m-wetter": [
+"Rain radar, wind, forecast",
+"Regenradar, Wind, Vorhersage",
+"Radar de pluie, vent, prévisions",
+"Radar pioggia, vento, previsioni",
+"Radar da plievgia, prognosa"
+],
+"k:m-claude": [
+"Longer answers, only admin",
+"Längere Antworten, nur Admin",
+"Réponses longues, admin seul",
+"Risposte lunghe, solo admin",
+"Respostas lungas, mo admin"
+],
+"k:m-build": [
+"Parts, printing, wiring",
+"Teile, Drucken, Verkabeln",
+"Pièces, impression, câblage",
+"Pezzi, stampa, cablaggio",
+"Parts, stampar, cablar"
+],
+"k:m-morse": [
+"Morse with light and sound",
+"Morsen mit Licht und Ton",
+"Morse par lumière et son",
+"Morse con luce e suono",
+"Morse cun glisch e tun"
+],
+"k:m-tourvideo": [
+"Best moments of the hike",
+"Highlights der Wanderung",
+"Les meilleurs moments",
+"I momenti migliori",
+"Highlights da la viandada"
+],
+"k:m-folge": [
+"The rover carries your bags",
+"Der Rover trägt dein Gepäck",
+"Le rover porte tes bagages",
+"Il rover porta i tuoi bagagli",
+"Il rover porta tia bagascha"
+],
+"k:m-blinki": [
+"Questions and problems",
+"Fragen und Fehlersuche",
+"Questions et dépannage",
+"Domande e guasti",
+"Dumondas e sbagls"
+],
+"k:m-qr": [
+"Links to scan and print",
+"Links zum Scannen, Drucken",
+"Liens à scanner, imprimer",
+"Link da scansionare, stampare",
+"Links per scannar, stampar"
+],
+"k:m-qrk": [
+"Make and print QR cards",
+"QR-Karten machen, drucken",
+"Créer, imprimer cartes QR",
+"Creare, stampare carte QR",
+"Crear, stampar cartas QR"
+],
+"k:m-fb": [
+"Errors, wishes, praise",
+"Fehler, Wünsche, Lob",
+"Erreurs, souhaits, avis",
+"Errori, desideri, lodi",
+"Sbagls, giavischs, laud"
+],
+"k:#c-conn": [
+"Address, search, firewall",
+"Adresse, Suche, Firewall",
+"Adresse, pare-feu",
+"Indirizzo, firewall",
+"Adressa, firewall"
 ]
 }"""   # key: [en, de, fr, it, rm]
 try:
@@ -454,8 +548,8 @@ html.mw-apple.mw-kacheln :is(button,.mwb-mt>.ic)[data-ks]{color:var(--k-text)!im
 html.mw-apple.mw-kacheln :is(button,.mwb-mt>.ic)[data-ks]::before{width:22px;height:22px}
 html.mw-apple.mw-kacheln :is(.gi,.mi>i).k-gi>.ie{display:inline-flex!important}
 html.mw-apple.mw-kacheln :is(.gi,.mi>i).k-gi>.is{display:none!important}
-/* k4. a menu: large round fields in columns - symbol on top, name, lower line cut after two lines (the whole text: tip of the line,
-   and on the page that opens); the last field of a run fills its row (ST_JS fields(): .k-breit / --k-span) */
+/* k4. a menu: large round fields in columns - symbol on top, name, lower line of at most two lines (a short text where the
+   usual one is longer, ST_JS kurz(); the whole text: tip of the line); the last field of a run fills its row (ST_JS fields(): .k-breit / --k-span) */
 html.mw-apple.mw-kacheln main :is(.mg>.mgl,.kmc .mgl){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--k-luecke);background:transparent!important;border:0!important;
   border-radius:0!important;overflow:visible}
 html.mw-apple.mw-kacheln main .mg>.mgl{margin-top:14px!important}
@@ -486,6 +580,9 @@ html.mw-apple.mw-kacheln main :is(.mg>.mgl,.kmc .mgl)>.mi b{font-size:var(--k-na
 html.mw-apple.mw-kacheln .mi small{font-size:var(--k-unter)!important;line-height:1.3!important;color:var(--k-text2)!important;opacity:1!important;overflow-wrap:break-word}
 html.mw-apple.mw-kacheln main :is(.mg>.mgl,.kmc .mgl)>.mi small{margin-top:3px}
 html.mw-apple.mw-kacheln main :is(.mg>.mgl,.kmc .mgl)>.mi small{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;white-space:normal}
+/* (a long text has a short one for the field, ST_JS kurz(); the long one stays in the page, readers aloud take only that one) */
+html.mw-apple.mw-kacheln main :is(.mg>.mgl,.kmc .mgl)>.mi small[data-kurz]{font-size:0!important}
+html.mw-apple.mw-kacheln main :is(.mg>.mgl,.kmc .mgl)>.mi small[data-kurz]::before{content:attr(data-kurz);content:attr(data-kurz) / "";font-size:var(--k-unter);line-height:1.3}
 /* k5. the group cards of «Mehr» / «Werkzeuge» (.kmc): one field for the closed group; open: its fields below it */
 html.mw-apple.mw-kacheln main .kmc::before{display:none!important}
 html.mw-apple.mw-kacheln main .kmc{background:var(--k-karte)!important;border:0!important;border-radius:var(--k-rund)!important;margin-top:var(--k-luecke)!important;overflow:hidden}
@@ -585,7 +682,14 @@ ST_JS = r"""<script>
       if (k) { e.dataset.ks = k; e.style.setProperty("--sym", ksym(k)); } else { delete e.dataset.ks; e.style.removeProperty("--sym"); }
       if (e.classList.contains("ie")) tog(e.parentElement, "k-gi", !!k); });   // (the plain symbol of «Symbole: einfach» beside it rests)
   }
-  // the last field of a run fills its row (no gap with an odd number); the whole lower line of a field also as its tip (cut after 2 lines)
+  // the short lower line of a field (ST_TX «k:<id>»): only as data-kurz, the CSS shows it instead of the text - the long text stays in the
+  // page (other scripts, «Liste» / «Klassisch», readers aloud). A line that another script fills (radio playing) keeps its own text.
+  function kurz() {
+    document.querySelectorAll("main .mgl > .mi small").forEach(s => {
+      const m = s.closest(".mi"), k = "k:" + (m.id || m.dataset.ms || "").replace(/^(m-claude|m-build)-(ask|share)$/, "$1"), v = (TX.en || {})[k] ? tr(k) : "";
+      if ((s.dataset.kurz || "") === v) return; if (v) s.dataset.kurz = v; else delete s.dataset.kurz; });
+  }
+  // the last field of a run fills its row (no gap with an odd number); the whole lower line of a field also as its tip
   function fields() {
     const span = (m, n, cols) => { tog(m, "k-breit", n === cols && cols > 1); const v = n > 1 ? String(n) : "";
       if ((m.dataset.kspan || "") !== v) { if (v) { m.dataset.kspan = v; m.style.setProperty("--k-span", v); } else { delete m.dataset.kspan; m.style.removeProperty("--k-span"); } } };
@@ -599,7 +703,7 @@ ST_JS = r"""<script>
     document.querySelectorAll("main .mgl > .mi small").forEach(s => { const v = s.textContent.trim(); if (v && s.title !== v) s.title = v; });
     runs("#ms-page .blk, #ms-page details.ffold", m => m.matches("label.row.tg"));
   }
-  function kacheln() { if (get() !== "kacheln") return; symbols(); fields(); }
+  function kacheln() { if (get() !== "kacheln") return; symbols(); kurz(); fields(); }
   let kmo = null, kT = 0;
   function kwatch() { if (kmo || get() !== "kacheln" || !document.body) return;
     kmo = new MutationObserver(() => { if (!kT) kT = setTimeout(() => { kT = 0; kacheln(); }, 120); });
@@ -655,11 +759,11 @@ PAGE_FILTERS.append(_pf_stil)
 
 # the manual: one paragraph in «Tipps & Tricks» (HELP_PAGE de / en of 540, HELP_X fr / it / rm of 600) - one JSON literal (data zip)
 ST_HELP_JS = r"""{
-"de": "<p><b>✨ Stil Klassisch / Liste / Kacheln:</b> In Einstellungen → Darstellung → Stil wählst du das Aussehen der Webseite: «Klassisch» (ab Werk, wie bisher), «Liste» (früher «Apple») – ruhiger, mit gruppierten Listen und feinen Linien, die Symbole auf einem grauen Quadrat – oder «Kacheln»: die Menüs als grosse runde Felder, zwei nebeneinander (auf iPad und PC mehr), mit Linien-Symbolen statt Emojis, auf ruhigen deckenden Flächen; Schalter stehen als Felder, Regler als ganze Zeilen. In einem Feld ist die untere Zeile auf zwei Zeilen gekürzt – der ganze Text steht auf der Seite, die sich öffnet. Die Menüs bleiben in allen Stilen gleich und am selben Ort, oben steht ein grosser Seitentitel (Liste und Kacheln). Die Wahl gilt für alle Geräte. Das Pi-Fenster folgt der Wahl sinngemäss (dort auch im Menü ☰ → Allgemein → Stil). Der Simulator hat einen eigenen Schalter (System › Grafik › Stil, gilt pro PC). Karte, Spiele und Gästeseite bleiben vorerst klassisch.</p>",
-"en": "<p><b>✨ Style Classic / List / Tiles:</b> in Settings → Display → Style you choose the look of the web page: «Classic» (default, as before), «List» (formerly «Apple») – calmer, with grouped lists and fine lines, the symbols on a grey square – or «Tiles»: the menus as large round fields, two side by side (more on iPad and PC), with line symbols instead of emojis, on calm plain surfaces; switches are fields, sliders are full rows. In a field the lower line is cut after two lines – the whole text is on the page that opens. The menus stay the same and in the same places in every style, with a large page title on top (List and Tiles). The choice applies to every device. The Pi window follows the choice as far as it can (there also in the menu ☰ → General → Style). The simulator has its own switch (System › Graphics › Style, per PC). Map, games and guest page stay classic for now.</p>",
-"fr": "<p><b>✨ Style Classique / Liste / Tuiles :</b> dans Réglages → Affichage → Style, tu choisis l’aspect de la page web : «Classique» (par défaut, comme avant), «Liste» (auparavant «Apple») – plus calme, avec des listes groupées et des lignes fines, les symboles sur un carré gris – ou «Tuiles» : les menus en grands champs arrondis, deux côte à côte (davantage sur iPad et PC), avec des symboles au trait à la place des émojis, sur des surfaces unies et opaques ; les interrupteurs sont des champs, les curseurs des lignes entières. Dans un champ, la ligne du bas est coupée après deux lignes – le texte entier se trouve sur la page qui s’ouvre. Les menus restent les mêmes et au même endroit dans tous les styles, avec un grand titre en haut (Liste et Tuiles). Le choix vaut pour tous les appareils. La fenêtre du Pi suit le choix autant que possible (là aussi dans le menu ☰ → Général → Style). Le simulateur a son propre interrupteur (Système › Graphisme › Style, par PC). La carte, les jeux et la page invités restent classiques pour l’instant.</p>",
-"it": "<p><b>✨ Stile Classico / Elenco / Riquadri:</b> in Impostazioni → Visualizzazione → Stile scegli l’aspetto della pagina web: «Classico» (predefinito, come prima), «Elenco» (prima «Apple») – più calmo, con elenchi raggruppati e linee sottili, i simboli su un quadrato grigio – oppure «Riquadri»: i menu come grandi campi arrotondati, due affiancati (di più su iPad e PC), con simboli al tratto al posto delle emoji, su superfici uniformi e opache; gli interruttori sono campi, i cursori righe intere. In un campo la riga inferiore è tagliata dopo due righe – il testo intero si trova nella pagina che si apre. I menu restano uguali e allo stesso posto in tutti gli stili, con un grande titolo in alto (Elenco e Riquadri). La scelta vale per tutti i dispositivi. La finestra del Pi segue la scelta per quanto possibile (lì anche nel menu ☰ → Generale → Stile). Il simulatore ha un proprio interruttore (Sistema › Grafica › Stile, per PC). Mappa, giochi e pagina ospiti restano classici per ora.</p>",
-"rm": "<p><b>✨ Stil Classic / Glista / Quadrels:</b> En Parameters → Preschentaziun → Stil tschernas ti l’aspect da la pagina web: «Classic» (da fabrica, sco fin ussa), «Glista» (pli baud «Apple») – pli quiet, cun glistas gruppadas e lingias finas, ils simbols sin in quadrat grisch – u «Quadrels»: ils menus sco gronds champs radunds, dus in sper l’auter (sin iPad e PC dapli), cun simbols da lingias empè dad emojis, sin surfatschas quietas e cuvrintas; ils interrupturs èn champs, ils reglers lingias entiras. En in champ è la lingia sut scursanida suenter duas lingias – l’entir text stat sin la pagina che s’avra. Ils menus restan ils medems ed al medem lieu en tut ils stils, cun in grond titel sura (Glista e Quadrels). La tscherna vala per tut ils apparats. La fanestra dal Pi suonda la tscherna uschè bain sco pussaivel (là er en il menu ☰ → General → Stil). Il simulatur ha agen interruptur (Sistem › Grafica › Stil, per PC). Charta, gieus e pagina per giasts restan per ussa classics.</p>"
+"de": "<p><b>✨ Stil Klassisch / Liste / Kacheln:</b> In Einstellungen → Darstellung → Stil wählst du das Aussehen der Webseite: «Klassisch» (ab Werk, wie bisher), «Liste» (früher «Apple») – ruhiger, mit gruppierten Listen und feinen Linien, die Symbole auf einem grauen Quadrat – oder «Kacheln»: die Menüs als grosse runde Felder, zwei nebeneinander (auf iPad und PC mehr), mit Linien-Symbolen statt Emojis, auf ruhigen deckenden Flächen; Schalter stehen als Felder, Regler als ganze Zeilen. In einem Feld steht unten ein kurzer Text, höchstens zwei Zeilen. Die Menüs bleiben in allen Stilen gleich und am selben Ort, oben steht ein grosser Seitentitel (Liste und Kacheln). Die Wahl gilt für alle Geräte. Das Pi-Fenster folgt der Wahl sinngemäss (dort auch im Menü ☰ → Allgemein → Stil). Der Simulator hat einen eigenen Schalter (System › Grafik › Stil, gilt pro PC). Karte, Spiele und Gästeseite bleiben vorerst klassisch.</p>",
+"en": "<p><b>✨ Style Classic / List / Tiles:</b> in Settings → Display → Style you choose the look of the web page: «Classic» (default, as before), «List» (formerly «Apple») – calmer, with grouped lists and fine lines, the symbols on a grey square – or «Tiles»: the menus as large round fields, two side by side (more on iPad and PC), with line symbols instead of emojis, on calm plain surfaces; switches are fields, sliders are full rows. In a field the text below is short, two lines at most. The menus stay the same and in the same places in every style, with a large page title on top (List and Tiles). The choice applies to every device. The Pi window follows the choice as far as it can (there also in the menu ☰ → General → Style). The simulator has its own switch (System › Graphics › Style, per PC). Map, games and guest page stay classic for now.</p>",
+"fr": "<p><b>✨ Style Classique / Liste / Tuiles :</b> dans Réglages → Affichage → Style, tu choisis l’aspect de la page web : «Classique» (par défaut, comme avant), «Liste» (auparavant «Apple») – plus calme, avec des listes groupées et des lignes fines, les symboles sur un carré gris – ou «Tuiles» : les menus en grands champs arrondis, deux côte à côte (davantage sur iPad et PC), avec des symboles au trait à la place des émojis, sur des surfaces unies et opaques ; les interrupteurs sont des champs, les curseurs des lignes entières. Dans un champ, le texte du bas est court, deux lignes au plus. Les menus restent les mêmes et au même endroit dans tous les styles, avec un grand titre en haut (Liste et Tuiles). Le choix vaut pour tous les appareils. La fenêtre du Pi suit le choix autant que possible (là aussi dans le menu ☰ → Général → Style). Le simulateur a son propre interrupteur (Système › Graphisme › Style, par PC). La carte, les jeux et la page invités restent classiques pour l’instant.</p>",
+"it": "<p><b>✨ Stile Classico / Elenco / Riquadri:</b> in Impostazioni → Visualizzazione → Stile scegli l’aspetto della pagina web: «Classico» (predefinito, come prima), «Elenco» (prima «Apple») – più calmo, con elenchi raggruppati e linee sottili, i simboli su un quadrato grigio – oppure «Riquadri»: i menu come grandi campi arrotondati, due affiancati (di più su iPad e PC), con simboli al tratto al posto delle emoji, su superfici uniformi e opache; gli interruttori sono campi, i cursori righe intere. In un campo il testo in basso è breve, al massimo due righe. I menu restano uguali e allo stesso posto in tutti gli stili, con un grande titolo in alto (Elenco e Riquadri). La scelta vale per tutti i dispositivi. La finestra del Pi segue la scelta per quanto possibile (lì anche nel menu ☰ → Generale → Stile). Il simulatore ha un proprio interruttore (Sistema › Grafica › Stile, per PC). Mappa, giochi e pagina ospiti restano classici per ora.</p>",
+"rm": "<p><b>✨ Stil Classic / Glista / Quadrels:</b> En Parameters → Preschentaziun → Stil tschernas ti l’aspect da la pagina web: «Classic» (da fabrica, sco fin ussa), «Glista» (pli baud «Apple») – pli quiet, cun glistas gruppadas e lingias finas, ils simbols sin in quadrat grisch – u «Quadrels»: ils menus sco gronds champs radunds, dus in sper l’auter (sin iPad e PC dapli), cun simbols da lingias empè dad emojis, sin surfatschas quietas e cuvrintas; ils interrupturs èn champs, ils reglers lingias entiras. En in champ è il text sut curt, maximalmain duas lingias. Ils menus restan ils medems ed al medem lieu en tut ils stils, cun in grond titel sura (Glista e Quadrels). La tscherna vala per tut ils apparats. La fanestra dal Pi suonda la tscherna uschè bain sco pussaivel (là er en il menu ☰ → General → Stil). Il simulatur ha agen interruptur (Sistem › Grafica › Stil, per PC). Charta, gieus e pagina per giasts restan per ussa classics.</p>"
 }"""
 try:
     ST_HELP = json.loads(ST_HELP_JS)
