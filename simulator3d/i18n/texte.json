@@ -5852,6 +5852,12 @@
   "it": "Al ponte di corda (ruscello)",
   "rm": "Tar la punt da suga (dutg)"
  },
+ "An der Wand ein leerer Haken, darunter ein heller Fleck – hier hing die Glocke der Hospizwartin.": {
+  "en": "On the wall an empty hook, below it a pale patch – this is where the hospice keeper's bell hung.",
+  "fr": "Au mur, un crochet vide et, dessous, une tache claire – ici était suspendue la cloche de la gardienne de l'hospice.",
+  "it": "Alla parete un gancio vuoto e sotto una macchia chiara: qui era appesa la campana della custode dell'ospizio.",
+  "rm": "Vi da la paraid in crutsch vid, sutvart in tac cler – qua pendeva il zain da la guardiana da l'ospezi."
+ },
  "An der Weggabelung leuchten Augen im Gebüsch. Hör auf Maggie!": {
   "en": "At the fork, eyes are glowing in the bushes. Listen to Maggie!",
   "fr": "À la bifurcation, des yeux brillent dans les buissons. Écoute Maggie !",
@@ -9318,6 +9324,12 @@
   "fr": "Boîte d’allumettes en fer-blanc",
   "it": "Scatola di latta con fiammiferi",
   "rm": "Stgatla da tola cun zulprins"
+ },
+ "Bleib auf den Spuren. Maggie läuft voraus und wartet auf dich, wenn sie dabei ist.": {
+  "en": "Stay on the tracks. Maggie runs ahead and waits for you if she is with you.",
+  "fr": "Reste sur les traces. Maggie court devant et t'attend, si elle est avec toi.",
+  "it": "Resta sulle tracce. Maggie corre avanti e ti aspetta, se è con te.",
+  "rm": "Resta sin ils fastizs. Maggie curra ordavant e spetga tai, sch'ella è cun tai."
  },
  "Bleib beim Haken und halte das Seil fest.": {
   "en": "Stay at the hook and hold the rope tight.",
@@ -13255,6 +13267,12 @@
   "rm": "Il test current vegn interrut. Quai ch’è gia calculà resta; il rest vegn fatg tar la proxima currida.",
   "?": "rm: Fachwörter (herunterfahren / BIOS / Browser) ohne Vorlage aus MoveEye übersetzt"
  },
+ "Der leere Haken": {
+  "en": "The empty hook",
+  "fr": "Le crochet vide",
+  "it": "Il gancio vuoto",
+  "rm": "Il crutsch vid"
+ },
  "Der letzte Start brach beim Einlesen der Foto-Inhalte ab – sie sind jetzt aus (System › Grafik › Experte: «Echte Oberflächen und Himmel»).": {
   "en": "The last start stopped while loading the photo contents – they are off now (System › Graphics › Expert: «Real surfaces and sky»).",
   "fr": "Le dernier démarrage s'est interrompu au chargement des contenus photo – ils sont désactivés (Système › Graphisme › Expert : «Surfaces et ciel réels»).",
@@ -13910,6 +13928,12 @@
   "fr": "Le nain voyageur",
   "it": "Lo gnomo viandante",
   "rm": "Il nanin viandant"
+ },
+ "Der Wandkasten in der Hütte: vier Ziffern öffnen ihn.": {
+  "en": "The wall box in the hut: four digits open it.",
+  "fr": "La boîte au mur de la cabane: quatre chiffres l'ouvrent.",
+  "it": "La cassetta sul muro della baita: quattro cifre la aprono.",
+  "rm": "La stgatla vi da la paraid da la chamona: quatter cifras l'avran."
  },
  "Der warme Fleck liegt knapp ausserhalb des Wärmebilds – ein paar Schritte vor dem Zelteingang. Geh hin – mit «Erkunden» oder mit der Ansicht – und such es.": {
   "en": "The warm spot lies just outside the thermal picture – a few steps in front of the tent entrance. Go there – with «Explore» or with the view – and look for it.",
@@ -15599,6 +15623,12 @@
   "it": "La porta si apre",
   "rm": "L'esch s'avra"
  },
+ "Die Tür geht knarrend auf. Drinnen ist es kalt und still. In der Halle glimmt ein Licht.": {
+  "en": "The door creaks open. Inside it is cold and silent. A light glows in the hall.",
+  "fr": "La porte s'ouvre en grinçant. Dedans, il fait froid et tout est silencieux. Une lueur brille dans le hall.",
+  "it": "La porta si apre cigolando. Dentro è freddo e silenzioso. Nell'atrio c'è una luce fioca.",
+  "rm": "La porta s'avra cun sgrizchar. Dadens èsi fraid e quiet. En la halla splendura ina glischetta."
+ },
  "Die Uhrzeit steht oben links auf der Aufnahme «Die Glocke, ganz nah» aus der zweiten Nacht.": {
   "en": "The time is at the top left of the recording «The bell, very close» from the second night.",
   "fr": "L’heure figure en haut à gauche de l’enregistrement «La cloche, tout près» de la deuxième nuit.",
@@ -15640,6 +15670,12 @@
   "fr": "Les quatre supports dans la partie inférieure (pièces 38–41, plateau K) : collés à l'intérieur et intégrés plus tard dans la partie inférieure.",
   "it": "I quattro supporti nella parte inferiore (pezzi 38–41, piatto K): incollati all'interno e più tardi integrati nella parte inferiore.",
   "rm": "Ils quatter tegniders en la part sutvart (parts 38–41, platta K): vegnan tschollads endadens e pli tard integrads fix en la part sutvart."
+ },
+ "Die vier Ziffern stehen warm auf der Aufnahme «Zahlen an der Wand». «Karte mit Hilfe» zeigt sie.": {
+  "en": "The four digits show up warm on the recording «Numbers on the wall». «Card with help» shows it.",
+  "fr": "Les quatre chiffres sont visibles, chauds, sur l'enregistrement «Chiffres sur le mur». «Fiche d'aide» le montre.",
+  "it": "Le quattro cifre si vedono, calde, nella registrazione «Numeri sul muro». «Scheda di aiuto» la mostra.",
+  "rm": "Las quatter cifras èn chaudas sin la registraziun «Cifras vi da la paraid». «Carta d'agid» la mussa."
  },
  "Die Vipern haben sich verkrochen. Das Sommertal ist geschafft!": {
   "en": "The vipers have crawled away. The summer valley is done!",
@@ -16028,6 +16064,18 @@
   "it": "Proprio davanti al foro: azione. Poi mandi Lia a sinistra o a destra.",
   "rm": "Direct davant la fora: acziun. Lura tramettas ti Lia a sanestra u a dretga.",
   "?": "rm: Kapitel 7 22.12.2026 (Korrekturlesen)"
+ },
+ "Direkt zum Haken": {
+  "en": "Straight to the hook",
+  "fr": "Directement au crochet",
+  "it": "Direttamente al gancio",
+  "rm": "Directamain al crutsch"
+ },
+ "Direkt zur Hütte": {
+  "en": "Straight to the hut",
+  "fr": "Directement à la cabane",
+  "it": "Direttamente alla baita",
+  "rm": "Directamain a la chamona"
  },
  "do: info | aktion (art, s) | sprechen (s) | stufe (x, z, h)": {
   "en": "do: info | aktion (art, s) | sprechen (s) | stufe (x, z, h)",
@@ -16485,6 +16533,12 @@
   "fr": "Dehors",
   "it": "All’aperto",
   "rm": "Ordaifer"
+ },
+ "Draussen bleiben": {
+  "en": "Stay outside",
+  "fr": "Rester dehors",
+  "it": "Restare fuori",
+  "rm": "Restar ordadora"
  },
  "Draussen sitzen (bringen Stühle mit, bleiben eine Weile)": {
   "en": "Sitting outside (bring chairs, stay a while)",
@@ -17203,6 +17257,12 @@
   "it": "Giochi: %s (%s)",
   "rm": "Ti gieuas: %s (%s)",
   "?": "rm: Neubau-Texte 22.11.2026 (Korrekturlesen)"
+ },
+ "Du stehst in der Eingangshalle. Folge dem Licht.": {
+  "en": "You are in the entrance hall. Follow the light.",
+  "fr": "Tu es dans le hall d'entrée. Suis la lumière.",
+  "it": "Sei nell'atrio d'ingresso. Segui la luce.",
+  "rm": "Ti stas en la halla d'entrada. Suonda la glisch."
  },
  "Du steigst in die Holzkiste. Ein Ruck - und es geht über die Schlucht.": {
   "en": "You climb into the wooden box. A jolt - and off it goes over the gorge.",
@@ -22238,6 +22298,12 @@
   "rm": "Suonda il punct che glischa.",
   "?": "rm: Neubau-Texte 21.11.2026 (Korrekturlesen)"
  },
+ "Folge dem Licht: durch die Halle, dann links in die Gaststube.": {
+  "en": "Follow the light: through the hall, then left into the dining room.",
+  "fr": "Suis la lumière: à travers le hall, puis à gauche dans la salle à manger.",
+  "it": "Segui la luce: attraverso l'atrio, poi a sinistra nella sala da pranzo.",
+  "rm": "Suonda la glisch: tras la halla, lura a sanestra en la stiva da giasts."
+ },
  "Folge dem Plattenweg zur Laterne – nicht über die Kante zum Wasserfall.": {
   "en": "Follow the stone path to the lantern – not over the edge by the waterfall.",
   "fr": "Suis le chemin de dalles jusqu’à la lanterne – pas par le bord vers la cascade.",
@@ -22251,6 +22317,12 @@
   "it": "Segui le boe: il punto luminoso indica la prossima.",
   "rm": "Suonda las buas: il punct glischant mussa la proxima.",
   "?": "rm: Neubau-Texte 22.11.2026 (Korrekturlesen)"
+ },
+ "Folge den Spuren zur Hütte – noch {m} m.": {
+  "en": "Follow the tracks to the hut – {m} m to go.",
+  "fr": "Suis les traces jusqu'à la cabane – encore {m} m.",
+  "it": "Segui le tracce fino alla baita – ancora {m} m.",
+  "rm": "Suonda als fastizs a la chamona – anc {m} m."
  },
  "Folge den Steinmannli dem Felsband entlang": {
   "en": "Follow the cairns along the rock ledge",
@@ -22278,6 +22350,12 @@
   "it": "Segui la traccia – salta oltre il varco (barra spaziatrice)",
   "rm": "Suonda il fastiz – siglir sur la largia (tasta da spazi)",
   "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
+ },
+ "Folge Maggie und den Spuren zur Hütte – noch {m} m.": {
+  "en": "Follow Maggie and the tracks to the hut – {m} m to go.",
+  "fr": "Suis Maggie et les traces jusqu'à la cabane – encore {m} m.",
+  "it": "Segui Maggie e le tracce fino alla baita – ancora {m} m.",
+  "rm": "Suonda a Maggie ed als fastizs a la chamona – anc {m} m."
  },
  "Folge Maggie! Sie hat etwas gerochen – dort, wo das Licht leuchtet.": {
   "en": "Follow Maggie! She has smelled something – over there where the light shines.",
@@ -23520,6 +23598,12 @@
   "fr": "Allures – avec hauteur du corps, vitesse et virages (en avant + curseur «Virage» ou Q / E). Un clic court dans le monde fixe un but : le robot planifie lui-même – virage, de côté pour un petit décalage, tourner sur place quand le but est derrière.",
   "it": "Andature – con altezza del corpo, velocità e curve (avanti + cursore «Curva» o Q / E). Un breve clic nel mondo fissa una meta: il robot pianifica da solo – curva, di lato per un piccolo spostamento, girare sul posto quando la meta è dietro.",
   "rm": "Moda da chaminar – cun autezza dal corp, sveltezza e curvas (enavant + reglader «Curva» u Q / E). In clic curt en il mund fixescha ina finamira: il robot planisescha sez – curva, da la vart per ina pitschna distanza, sa volver al lieu, sche la finamira è davos."
+ },
+ "Ganz hinten an der Wand hängt etwas. Geh näher.": {
+  "en": "Something is hanging on the wall at the far end. Go closer.",
+  "fr": "Tout au fond, quelque chose pend au mur. Approche-toi.",
+  "it": "In fondo, alla parete, è appeso qualcosa. Avvicinati.",
+  "rm": "Tut davos penda insatge vi da la paraid. Va pli datiers."
  },
  "Ganz hinten im Seitental West stehen Mauern ohne Dach.": {
   "en": "At the very end of the west side valley stand walls without a roof.",
@@ -27589,6 +27673,12 @@
   "fr": "Montée aux ruines d'Altstafel",
   "it": "Su alle rovine di Altstafel",
   "rm": "Ensi a la ruina Altstafel"
+ },
+ "Hineingehen": {
+  "en": "Go inside",
+  "fr": "Entrer",
+  "it": "Entrare",
+  "rm": "Ir en"
  },
  "Hinlegen": {
   "en": "Lie down",
@@ -31928,6 +32018,12 @@
   "it": "Leggere la mappa con il sole",
   "rm": "Leger la charta cun il sulegl"
  },
+ "Karte mit Hilfe": {
+  "en": "Card with help",
+  "fr": "Fiche d'aide",
+  "it": "Scheda di aiuto",
+  "rm": "Carta d'agid"
+ },
  "Karte nach und nach aufdecken (Bergtal: Aussichtspunkte decken auf)": {
   "en": "Uncover the map bit by bit (mountain valley: viewpoints uncover it)",
   "fr": "Découvrir la carte peu à peu (vallée de montagne : les points de vue la dévoilent)",
@@ -33520,6 +33616,12 @@
   "it": "Vieni, Maggie. Ti porto io.",
   "rm": "Vegn, Maggie. Jau ta port.",
   "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
+ },
+ "Kommst du nicht weiter? «Hinweis» auf der Karte gibt zuerst einen Tipp, dann die Lösung.": {
+  "en": "Stuck? «Hint» on the card first gives a tip, then the solution.",
+  "fr": "Tu es bloqué? «Indice» sur la fiche donne d'abord un conseil, puis la solution.",
+  "it": "Non riesci ad andare avanti? «Indizio» sulla scheda dà prima un consiglio, poi la soluzione.",
+  "rm": "Na vas ti betg vinavant? «Indizi» sin la carta dat l'emprim in cussegl, lura la soluziun."
  },
  "Kommst du nicht weiter? «Hinweis» gibt zuerst einen Tipp, dann die Lösung.": {
   "en": "Stuck? «Hint» first gives a tip, then the solution.",
@@ -35877,6 +35979,12 @@
   "fr": "gauche / droite",
   "it": "sinistra / destra",
   "rm": "sanester / dretg"
+ },
+ "Links in der Gaststube geht ein Licht an. Geh hinein.": {
+  "en": "On the left a light comes on in the dining room. Go in.",
+  "fr": "À gauche, une lumière s'allume dans la salle à manger. Entre.",
+  "it": "A sinistra, nella sala da pranzo, si accende una luce. Entra.",
+  "rm": "A sanestra en la stiva da giasts s'envida ina glisch. Va en."
  },
  "Links in der Rinne hinauf – die Äste an der Wand hat der {bezug} gebaut.": {
   "en": "Up the gully on the left – your {bezug} built the branches on the wall.",
@@ -44155,6 +44263,12 @@
   "fr": "Camp scout dans la forêt",
   "it": "Campo scout nel bosco",
   "rm": "Champ da scouts en il guaud"
+ },
+ "Pfeile oder 0–9 stellen die Ziffern · Enter öffnet": {
+  "en": "Arrows or 0–9 set the digits · Enter opens",
+  "fr": "Les flèches ou 0–9 règlent les chiffres · Entrée ouvre",
+  "it": "Le frecce o 0–9 impostano le cifre · Invio apre",
+  "rm": "Las frizzas u 0–9 drizzan las cifras · Enter avra"
  },
  "Pfeile zeigen den Weg und die richtige Antwort.": {
   "en": "Arrows show the way and the right answer.",
@@ -53791,6 +53905,12 @@
   "it": "Tocca ciò che può partecipare (più scelte possibili). Ogni giocatore sceglie poi la sua esca sul telefonino.",
   "rm": "Tutga, tge che dastga far cun (plirs pussaivels). Mintga giugader tscherna lura sin il telefonin sia attrapa."
  },
+ "Tippe auf ▲ und ▼, dann auf «Öffnen».": {
+  "en": "Tap ▲ and ▼, then «Open».",
+  "fr": "Touche ▲ et ▼, puis «Ouvrir».",
+  "it": "Tocca ▲ e ▼, poi «Apri».",
+  "rm": "Tutga ▲ e ▼, lura «Avrir»."
+ },
  "Tippe ein Modul an: seine Verbindungen leuchten.": {
   "en": "Tap a module: its connections light up.",
   "fr": "Touche un module : ses liaisons s'allument.",
@@ -61313,6 +61433,12 @@
   "rm": "Vers la cresta",
   "?": "rm: Neubau-Texte 22.11.2026 (Korrekturlesen)"
  },
+ "Zum Kasten": {
+  "en": "To the box",
+  "fr": "À la boîte",
+  "it": "Alla cassetta",
+  "rm": "A la stgatla"
+ },
  "Zum Kochen braucht es ein Feuer oder den Kocher": {
   "en": "To cook you need a fire or the stove",
   "fr": "Pour cuisiner, il faut un feu ou le réchaud",
@@ -62270,6 +62396,18 @@
   "it": "«Dietro l'acqua c'è un tale rumore che non si pensa più. A volte resto seduto qui un'ora. Ho pensato a Toni. Avrei tanto voluto mostrargli questa valle. Ma una promessa è una promessa – e un segreto è un segreto. Credo che avrebbe capito. Lo spero.»",
   "rm": "«Davos l'aua è quai uschè canerus ch'ins na pensa nagut pli. Qua sez jau mintgatant in'ura. Jau hai pensà a Toni. Jau al avess uschè gugent mussà questa val. Ma ina empermischun è ina empermischun – ed in secret è in secret. Jau crai ch'el avess chapì. Jau spér.»",
   "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
+ },
+ "«Hinweis» zeigt einen Lichtpunkt am Ziel, «Direkt zum Haken» bringt dich hin.": {
+  "en": "«Hint» shows a point of light at the goal, «Straight to the hook» takes you there.",
+  "fr": "«Indice» montre un point lumineux au but, «Directement au crochet» t'y amène.",
+  "it": "«Indizio» mostra un punto luminoso alla meta, «Direttamente al gancio» ti porta lì.",
+  "rm": "«Indizi» mussa in punct da glisch a la finamira, «Directamain al crutsch» ta maina là."
+ },
+ "«Hinweis» zeigt einen Lichtpunkt auf dem Weg, «Direkt zur Hütte» bringt dich hin.": {
+  "en": "«Hint» shows a point of light on the way, «Straight to the hut» takes you there.",
+  "fr": "«Indice» montre un point lumineux sur le chemin, «Directement à la cabane» t'y amène.",
+  "it": "«Indizio» mostra un punto luminoso sul percorso, «Direttamente alla baita» ti porta lì.",
+  "rm": "«Indizi» mussa in punct da glisch sin la via, «Directamain a la chamona» ta maina là."
  },
  "«Hoch» (und zurück von «Hoch») startet den Simulator neu. Automatisch, Lite und Normal wirken sofort.": {
   "en": "«High» (and back from «High») restarts the simulator. Automatic, Lite and Normal take effect at once.",
@@ -63842,6 +63980,12 @@
   "fr": "✗ Juste à côté – le cercle doit être sur Blinki (dans la manche, ce serait une fausse alarme)",
   "it": "✗ Di poco – il cerchio deve stare su Blinki (nel turno sarebbe un falso allarme)",
   "rm": "✗ Strusch sper – il rintg sto esser sin Blinki (en la runda fiss quai in fals alarm)"
+ },
+ "✚ stellt die Ziffern · A öffnet · B zeigt die Karte": {
+  "en": "✚ sets the digits · A opens · B shows the card",
+  "fr": "✚ règle les chiffres · A ouvre · B montre la fiche",
+  "it": "✚ imposta le cifre · A apre · B mostra la scheda",
+  "rm": "✚ drizza las cifras · A avra · B mussa la carta"
  },
  "✥ Ziehen zum Verschieben · H = Bedienfeld": {
   "en": "✥ Drag to move · H = control panel",

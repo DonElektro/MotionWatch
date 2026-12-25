@@ -11,7 +11,7 @@ extends SceneTree
 
 const AB_VERSION := "3.126.0"
 const ALT := "3.125.0"                 # zuletzt gesehen: alles ab 3.126.0 ist neu
-const NEU := "3.136.0"
+const NEU := "3.137.0"
 const SPRACHEN := ["de", "en", "fr", "it", "rm"]
 const V = preload("res://scripts/versionen.gd")
 const Data = preload("res://scripts/neu_data.gd")
@@ -359,9 +359,9 @@ func _merken() -> void:
 	ok("Enter auf OK: erledigt", not n.visible and str(main.news_seen) == NEU)
 	neustart(NEU)
 	ok("OK: kommt nicht mehr", await bleibt_weg())
-	neustart(NEU, "3.137.0")
-	ok("neues Update: wieder da" if n.punkte().has("3.137.0") else "Update ohne Eintrag und Text: kein leeres Fenster", (await da(4.0)) == n.punkte().has("3.137.0"))
-	neustart("3.135.0")
+	neustart(NEU, "3.138.0")
+	ok("neues Update: wieder da" if n.punkte().has("3.138.0") else "Update ohne Eintrag und Text: kein leeres Fenster", (await da(4.0)) == n.punkte().has("3.138.0"))
+	neustart("3.136.0")
 	ok("nächste Version nach einem OK: wieder da, nur diese", await da() and n.offen().size() == 1)
 	n.close(false)
 	main.news_links = "off"

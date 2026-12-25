@@ -19,6 +19,7 @@ const Q = preload("res://scripts/quick.gd")
 const W = preload("res://scripts/worlds.gd")
 const Tpl = preload("res://scripts/templates.gd")
 const T = preload("res://scripts/i18n.gd")
+const GehStick = preload("res://scripts/geh_stick.gd")
 
 const FILE := "user://handy.json"
 const SHORT := 500.0                   # kürzere Seite unter so vielen Punkten = Handy
@@ -51,6 +52,7 @@ var _big_home := {}
 var win_box: VBoxContainer
 var win_btns := {}
 var dpad: Control
+var geh: Control                       # geh_stick.gd: zu Fuss an der Stelle des Kreuzes (25.12.2026)
 var top: PanelContainer
 var top_l: Label
 var panel_x: Button                    # «✕» über dem Bedienfeld (Mehr → Alle Einstellungen)
@@ -242,6 +244,9 @@ func _build() -> void:
 		b.button_down.connect(func(): _hold = dir; _hold_t = 0.0)
 		b.button_up.connect(func(): _hold = "")
 		dpad.add_child(b)
+	geh = GehStick.new()
+	geh.tooltip_text = T.t("Gehen")
+	root.add_child(geh)
 	# Leiste
 	bar = PanelContainer.new()
 	bar.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -463,7 +468,11 @@ func _layout() -> void:
 	var ex0 = main.get("explore")                     # «Frei erkunden»: «Figur gestalten» offen braucht den Platz unten
 	if ex0 != null and ex0.person != null and ex0.person.get("gestalten") != null and (bool(ex0.person.gestalten.offen) or ex0.person.ruhig()):
 		other = true
-	dpad.visible = big_id == "" and cur == "" and not other and not panel_x.visible
+	var frei: bool = big_id == "" and cur == "" and not other and not panel_x.visible
+	geh.pad = main.get("rover_pad")
+	geh.position = (dpad.position + (dpad.size - geh.size) * 0.5).floor()
+	geh.visible = frei and geh.pad != null and GehStick.noetig(main)
+	dpad.visible = frei and not geh.visible              # zu Fuss: der Stick zum Gehen statt des Kreuzes für den Kopf von MoveEye
 	win_box.modulate.a = 0.0 if other or panel_x.visible else 1.0
 	win_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for b in win_btns.values():

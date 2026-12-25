@@ -272,11 +272,15 @@ func _geschichte(devs: Array) -> bool:
 	"""Hospiz / Maggie laufen: Start = Pause (nicht das Bedienfeld); true = der Rest dieses Bilds entfällt"""
 	var h = main.get("horror")
 	if h != null and bool(h.running):
+		if h.filme != null and h.filme.pad(devs):            # eine Filmszene: A, B oder Start überspringt (hospiz_filme.gd)
+			return true
 		if hit("start", devs):
 			h.pause_umschalten()
 			return true
 		if h._card != null and is_instance_valid(h._card):
 			karten_tick(h._card, devs, func(): if h.paused: h.pause_umschalten())
+			return true
+		if h.wege != null and h.wege.pad(devs):              # der Wandkasten (hospiz_wege.gd)
 			return true
 	var m = main.get("maggie")
 	if m != null and bool(m.running):

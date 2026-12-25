@@ -4,6 +4,7 @@ extends CanvasLayer
 ##   * Haltung (gross): stehen → geduckt → kriechen → stehen - das Symbol zeigt die Haltung JETZT (wie Taste C)
 ##   * Sitzen (X), Hinlegen (Z), Springen / Hochklettern (Leertaste) - nochmals Sitzen / Hinlegen = aufstehen
 ##   * Ansicht (V): hinter der Figur → aus den Augen → von oben
+## Striche mit draw_polyline: draw_line fehlt auf dem Simulator-PC ganz (Intel HD 4600, Mesa: nur der Kopf war zu sehen, 25.12.2026).
 ## Die Symbole sind gezeichnet (keine Emoji-Schrift nötig). Gross genug für Daumen (≥ 60 px, auf dem Handy grösser).
 
 const T = preload("res://scripts/i18n.gd")
@@ -44,7 +45,7 @@ class Knopf extends Control:
 	static func figur(ci: CanvasItem, s: String, c: Vector2, k: float, col: Color) -> void:
 		"""a small person: stand | geduckt | kriechen | sitzen | liegen | sprung | schwimmen | ansicht"""
 		var w := maxf(2.5, k * 0.16)
-		var L := func(a: Vector2, b: Vector2): ci.draw_line(c + a * k, c + b * k, col, w, true)
+		var L := func(a: Vector2, b: Vector2): ci.draw_polyline(PackedVector2Array([c + a * k, c + b * k]), col, w, true)
 		var H := func(p: Vector2): ci.draw_circle(c + p * k, k * 0.17, col)
 		match s:
 			"geduckt":
@@ -61,13 +62,13 @@ class Knopf extends Control:
 					L.call(Vector2(0.35, 0.53), Vector2(0.5, 0.3))            # knee drawn up
 					L.call(Vector2(0.5, 0.3), Vector2(0.75, 0.55))
 				else:
-					ci.draw_line(c + Vector2(-0.95, 0.75) * k, c + Vector2(0.95, 0.75) * k, col, w * 0.6, true)   # the ground
+					ci.draw_polyline(PackedVector2Array([c + Vector2(-0.95, 0.75) * k, c + Vector2(0.95, 0.75) * k]), col, w * 0.6, true)   # the ground
 			"sitzen":
 				H.call(Vector2(-0.1, -0.6))
 				L.call(Vector2(-0.1, -0.42), Vector2(-0.1, 0.15))             # upright back
 				L.call(Vector2(-0.1, 0.15), Vector2(0.45, 0.15))              # thigh level
 				L.call(Vector2(0.45, 0.15), Vector2(0.45, 0.75))              # shin down
-				ci.draw_line(c + Vector2(-0.55, 0.22) * k, c + Vector2(0.2, 0.22) * k, col, w * 0.7, true)   # the seat
+				ci.draw_polyline(PackedVector2Array([c + Vector2(-0.55, 0.22) * k, c + Vector2(0.2, 0.22) * k]), col, w * 0.7, true)   # the seat
 			"sprung":
 				H.call(Vector2(0.0, -0.75))
 				L.call(Vector2(0.0, -0.57), Vector2(0.0, 0.05))
@@ -76,7 +77,7 @@ class Knopf extends Control:
 				L.call(Vector2(0.0, 0.05), Vector2(-0.3, 0.35))
 				L.call(Vector2(-0.3, 0.35), Vector2(-0.1, 0.55))
 				L.call(Vector2(0.0, 0.05), Vector2(0.3, 0.4))
-				ci.draw_line(c + Vector2(-0.5, 0.85) * k, c + Vector2(0.5, 0.85) * k, col, w * 0.6, true)
+				ci.draw_polyline(PackedVector2Array([c + Vector2(-0.5, 0.85) * k, c + Vector2(0.5, 0.85) * k]), col, w * 0.6, true)
 			"schwimmen":
 				H.call(Vector2(-0.55, 0.05))
 				L.call(Vector2(-0.38, 0.15), Vector2(0.6, 0.25))

@@ -269,6 +269,8 @@ func zu_fuss(an: bool) -> bool:
 	else:
 		sag(T.t("Zu Fuss mit der Stirnlampe. Esc = zurück zum Lager."))
 	_farben()
+	if h.wege != null:
+		h.wege.sofort()                             # wege: erst zeigen, wenn die Anordnung steht
 	return true
 
 
@@ -397,8 +399,12 @@ func _meldung(t: String) -> void:
 # =======================================================================================================================
 func _lage_jetzt() -> String:
 	var r = h.raetsel
+	if h.wege != null and not h.paused and h.wege.lage() != "":  # wege
+		return h.wege.lage()
 	if r == null or str(r.active) == "" or h.paused:
 		return ""
+	if h.wege != null and h.wege.an() and str(r.active) in ["k2", "k3"] and r.geloest(str(r.active)):
+		return ""                                                # wege: schon gelöst (die Karte danach)
 	var k := str(r.active)
 	if k == "k1" and bool(r.searching):
 		return "k1_suche"
@@ -417,7 +423,7 @@ func _hilfe_tick() -> void:
 		_test_t = 0.0
 	if lg == "":
 		return
-	var L: Array = HILFE.get(lg, [])
+	var L: Array = HILFE.get(lg, h.wege.HILFE.get(lg, []))
 	if _stufe >= L.size():
 		return
 	var e: Array = L[_stufe]
@@ -574,7 +580,8 @@ func _process(_dt: float) -> void:
 		_bar.visible = not h.paused
 		_bar.position = Vector2(16, 40) if not _geht() else Vector2(16, floorf(_bar.get_viewport_rect().size.y * 0.42))
 		_b_fenster.visible = not _geht()            # zu Fuss: «☰ Menü» des ruhigen Bildschirms (erkunden_ruhe.gd)
-		_b_fuss.disabled = h._card != null and is_instance_valid(h._card) and not _geht() and str(h.phase) != "raetsel"
+		_b_fuss.disabled = h._card != null and is_instance_valid(h._card) and not _geht() and str(h.phase) != "raetsel" \
+				or h.wege._kasten_sicht                       # (am Kasten: zuerst fertig)
 	if _b_fuss != null and _geht() != (_b_fuss.text == T.t("Zum Lager")):
 		_farben()
 

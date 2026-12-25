@@ -108,7 +108,10 @@ func _process(dt: float) -> void:
 	if not has_meta("fenster") and not is_equal_approx(offset_right, -right):   # in a window frame (fenster.gd) the frame places it
 		offset_right = -right
 		offset_left = -right - SZ.x
-	if dragging and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):   # let go outside (the release went elsewhere)
+	var finger := false                                   # 25.12.2026: the small stick of the phone holds it with a finger (geh_stick.gd)
+	for g in get_tree().get_nodes_in_group("geh_stick") if dragging else []:
+		finger = finger or bool(g.gehalten())
+	if dragging and not finger and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):   # let go outside (the release went elsewhere)
 		dragging = false
 		knob = Vector2.ZERO
 		queue_redraw()

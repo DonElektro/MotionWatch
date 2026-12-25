@@ -1,6 +1,98 @@
 {
- "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0 bis 3.136.0: zum Korrekturlesen.",
+ "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0 bis 3.137.0: zum Korrekturlesen.",
  "sim": {
+  "3.137.0": {
+   "punkte": [
+    {
+     "id": "stick_handy",
+     "ziel": {
+      "sim_einstellung": "scene"
+     },
+     "name": {
+      "de": "Frei erkunden am Handy: Stick zum Gehen",
+      "en": "Free exploring on the phone: a stick for walking",
+      "fr": "Exploration libre sur téléphone : manette pour marcher",
+      "it": "Esplorazione libera sul telefono: levetta per camminare",
+      "rm": "Explorar libramain cun il telefonin: stick per ir"
+     },
+     "text": {
+      "de": "Am Handy fehlte der grüne Stick, die Figur liess sich mit dem Finger nicht bewegen. Jetzt steht er unten rechts; das Kreuz für den Kopf von MoveEye kommt nach dem Erkunden zurück.",
+      "en": "On the phone the green stick was missing, so the figure could not be moved by finger. It is now at the bottom right; the cross for MoveEye’s head returns after exploring.",
+      "fr": "Sur téléphone, la manette verte manquait et le personnage ne bougeait pas au doigt. Elle est maintenant en bas à droite ; la croix pour la tête de MoveEye revient après l’exploration.",
+      "it": "Sul telefono mancava la levetta verde e la figura non si muoveva col dito. Ora è in basso a destra; la croce per la testa di MoveEye ritorna dopo l’esplorazione.",
+      "rm": "Sin il telefonin mancava il stick verd, la figura na sa laschava betg mover cun il det. Uss è el giudim a dretga; la crusch per il chau da MoveEye turna suenter l’exploraziun."
+     },
+     "link": {
+      "de": "Zur Szenenwahl ›",
+      "en": "To the scenes ›",
+      "fr": "Vers les scènes ›",
+      "it": "Alle scene ›",
+      "rm": "Tar las scenas ›"
+     }
+    },
+    {
+     "id": "hospiz_gehen",
+     "ziel": {
+      "sim_einstellung": "scene"
+     },
+     "name": {
+      "de": "«Das Hospiz»: selbst gehen und öffnen",
+      "en": "“The Hospice”: walk and open it yourself",
+      "fr": "«L’hospice» : marcher et ouvrir soi-même",
+      "it": "«L’ospizio»: camminare e aprire da sé",
+      "rm": "«L’ospizi»: ir ed avrir sez"
+     },
+     "text": {
+      "de": "Bergtal: Folge Maggie den Spuren nach zur Hütte, stelle am Wandkasten die vier Räder ein und geh im Hospiz durch Halle und Gaststube zum leeren Haken.",
+      "en": "Mountain valley: follow Maggie along the tracks to the hut, set the four wheels on the wall box and walk through the hall and the parlour of the hospice to the empty hook.",
+      "fr": "Vallée : suis Maggie et les traces jusqu’à la cabane, règle les quatre roues de la boîte au mur et traverse le hall et la salle de l’hospice jusqu’au crochet vide.",
+      "it": "Valle: segui Maggie e le tracce fino alla capanna, regola le quattro rotelle della cassetta sul muro e attraversa l’atrio e la sala dell’ospizio fino al gancio vuoto.",
+      "rm": "Val: suonda Maggie ed ils fastizs fin a la chamona, metta las quatter rodas da la stgatla vi da la paraid e va tras l’entrada e la stiva da l’ospizi fin al crutsch vid."
+     },
+     "link": {
+      "de": "Zur Szenenwahl ›",
+      "en": "To the scenes ›",
+      "fr": "Vers les scènes ›",
+      "it": "Alle scene ›",
+      "rm": "Tar las scenas ›"
+     }
+    },
+    {
+     "id": "hospiz_filme",
+     "ziel": {
+      "sim_einstellung": "scene"
+     },
+     "name": {
+      "de": "«Das Hospiz»: drei kurze Filmszenen",
+      "en": "“The Hospice”: three short film scenes",
+      "fr": "«L’hospice» : trois courtes scènes filmées",
+      "it": "«L’ospizio»: tre brevi scene filmate",
+      "rm": "«L’ospizi»: trais curtas scenas da film"
+     },
+     "text": {
+      "de": "Bei der Ankunft, in der zweiten Nacht an der Hüttentür und am letzten Morgen führt die Kamera kurz durch die Geschichte. Überspringen geht jederzeit.",
+      "en": "On arrival, on the second night at the hut door and on the last morning, the camera briefly leads through the story. You can skip it at any time.",
+      "fr": "À l’arrivée, la deuxième nuit à la porte de la cabane et le dernier matin, la caméra raconte brièvement l’histoire. On peut passer à tout moment.",
+      "it": "All’arrivo, la seconda notte alla porta della capanna e l’ultima mattina la telecamera accompagna brevemente la storia. Si può saltare in ogni momento.",
+      "rm": "A l’arrivada, la segunda notg a la porta da la chamona e l’ultima damaun maina la camera curtamain tras l’istorgia. Ins po surseglir da tut temp."
+     },
+     "link": {
+      "de": "Zur Szenenwahl ›",
+      "en": "To the scenes ›",
+      "fr": "Vers les scènes ›",
+      "it": "Alle scene ›",
+      "rm": "Tar las scenas ›"
+     }
+    }
+   ],
+   "klein": {
+    "de": "Zu Fuss im Hospiz macht auf Handy und iPad hoch die obere Leiste Platz; danach ist sie wieder da.",
+    "en": "On foot in the hospice, the top bar makes room on phones and upright iPads; afterwards it is back.",
+    "fr": "À pied dans l’hospice, la barre du haut laisse la place sur téléphone et iPad vertical ; elle revient ensuite.",
+    "it": "A piedi nell’ospizio, la barra in alto fa spazio su telefono e iPad verticale; poi ritorna.",
+    "rm": "A pe en l’ospizi fa la trav sura plazza sin telefonin ed iPad vertical; suenter è ella puspè qua."
+   }
+  },
   "3.136.0": {
    "punkte": [
     {
