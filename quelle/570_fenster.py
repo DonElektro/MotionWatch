@@ -1623,6 +1623,7 @@ class App:
         """Switch the tab (2.98.14: the 6 tabs of the web page; another kind of tab = the window is built again)."""
         if tid == self.tab:
             return
+        self._ln_log = False                              # «Verlauf» starts with «Letzte Nacht» again
         panel = tid in TK_PANEL_TABS or self.tab in TK_PANEL_TABS or self.left_f is None or not self.left_f.winfo_exists()
         self.tab = tid; CFG["ui_tab"] = tid
         if panel:
@@ -1740,6 +1741,8 @@ class App:
                 _ka_mehr_felder(self, mid, wx, sysf, hf)
         elif self.tab == "play":                          # 639i: «Spielen» = adventures, badges, level, Blinki (from the simulator)
             self._tk_play_tab(left)
+        elif self.tab == "history" and ln_tk_seite(self, left):   # «Letzte Nacht» first (owner 25.12.2026); its fields lead on, «Protokoll» to the view below
+            pass
         else:                                             # 2.98.14: «Verlauf» = the event log + recordings, diary, messages
             self._tk_history_bar(left).grid(row=1, column=0, sticky="ew", pady=(10, 0))
             logf = self._card(left, tr("EVENT LOG") + " · " + tr("important")); logf.grid(row=0, column=0, sticky="nsew")

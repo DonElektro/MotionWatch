@@ -61,7 +61,7 @@ LOCK_KEEP.update({"ui_fav"})
 CFG.setdefault("ui_fav", {})
 
 # the pages and games of the catalogue: (key, icon, English title, address)
-FAV_PAGES = [("page:/", "👁", "Live", "/"), ("page:/protect", "🛡", "Protection", "/protect"), ("page:/recordings", "🕘", "History", "/recordings"),
+FAV_PAGES = [("page:/", "👁", "Live", "/"), ("page:/protect", "🛡", "Protection", "/protect"), ("page:/recordings", "🕘", "History", "/lastnight"),
              ("page:/settings", "⚙", "Settings", "/settings"), ("page:/cams", "📷", "Cameras", "/cams"), ("page:/sim", "🧪", "Simulator", "/sim"),
              ("page:/zones", "🗺", "Zones", "/zones"), ("page:/tausch", "🎒", "File " + "ex" "change", "/tausch"), ("page:/karte", "🗺", "Map", "/karte"),
              ("page:/almanach", "🌦", "Almanac", "/almanach"), ("page:/morse", "📡", "Morse mode", "/morse"), ("page:/help", "📖", "Manual", "/help"),

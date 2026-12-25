@@ -121,7 +121,7 @@ UF_JS = r"""<script>
   // where: the tabs Schutz, Verlauf, Einstellungen, Mehr (Live and the simulator page stay as they are)
   const navHrefs = () => [...document.querySelectorAll("header nav.nav a[href], header nav.subnav a[href]")].map(a => new URL(a.href, location.href).pathname);
   const topTab = () => { const a = document.querySelector("header nav.nav a.on"); return a ? new URL(a.href, location.href).pathname : ""; };
-  const here = () => ["/protect", "/recordings", "/settings", "/more", "/sim"].includes(topTab());
+  const here = () => ["/protect", "/recordings", "/settings", "/more", "/sim", "/lastnight"].includes(topTab());
   const on = () => here();                                     // 09.12.2026: also «Ganze Seite» opens the shell (the whole screen)
   const still = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } };
   let dim = null, cur = null;                                  // cur = {win, o, ret, done, timer}

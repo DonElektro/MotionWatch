@@ -279,6 +279,8 @@ def run_guard_start():
             prev = None
     _run_guard_start_before_sx()
     sx_housekeeping_start()
+    if not DEMO["on"]:
+        ln_prev_run(prev); ln_start()                       # «Letzte Nacht»: when was the protection on, the diary, MoveEye itself (639zzzzzzzzzzzzzzx)
     info = sx_unclean_info(prev) if not DEMO["on"] else None
     if info and not RUNGUARD.get("safe"):
         threading.Thread(target=_sx_unclean_tell, args=(info,), daemon=True, name="sx-back").start()
