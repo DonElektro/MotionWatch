@@ -272,8 +272,6 @@ func _geschichte(devs: Array) -> bool:
 	"""Hospiz / Maggie laufen: Start = Pause (nicht das Bedienfeld); true = der Rest dieses Bilds entfällt"""
 	var h = main.get("horror")
 	if h != null and bool(h.running):
-		if h.filme != null and h.filme.pad(devs):            # eine Filmszene: A, B oder Start überspringt (hospiz_filme.gd)
-			return true
 		if hit("start", devs):
 			h.pause_umschalten()
 			return true
