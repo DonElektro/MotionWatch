@@ -5414,6 +5414,8 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `gopro_ble_test.py` – Test «GoPro über Bluetooth (Hero 9 und neuer, Open GoPro)» (Teil 639zzzzzzf) – ohne echtes Bluetooth, ohne Netz.
 - `gopro_hero8_test.py` – Test «GoPro Hero 8 über Bluetooth (inoffiziell)» (MoveEye Teil 639zzzzzzg) – ohne echte GoPro, ohne echtes Netz.
 - `gopro_test.py` – Test «GoPro als Zusatzkamera» (Teil 639zzzzzze_gopro_kern) am echten Programm – ohne echte GoPro.
+- `gp4_bilder.gd` – Bilder Hospiz (H1 bis H4): Filmszenen, Wege, zu Fuss auf dem Handy - nur für den HP-Testweg (gp4_bilder_hp.py).
+- `gp4_bilder_hp.py` – Bilder Hospiz (Filme, Wege, zu Fuss auf dem Handy) auf dem HP (HP-Testweg). Eine Zeile in hp_test.txt je Lauf:
 - `grafik_natur_test.gd` – Test (ohne Bild): «Grafik Wasser / Himmel / Ultra» (grafik_natur.gd, grafik_ultra.gd, Stufe «Ultra» in quality.gd / grafik_hoch.gd).
 - `gross_start.py` – Startschutz: die grosse Prüfung (volles CI) erst starten, wenn Vorlauf und Probe grün sind (Besitzer 24.12.2026, 22:35, Codewort:
 - `gross_start_test.py` – Test für werkzeuge/gross_start.py und ausgelassen.py (Startschutz, Besitzer 24.12.2026, 22:35) – ohne Netz.
