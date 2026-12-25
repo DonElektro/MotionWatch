@@ -218,6 +218,9 @@ def main():
         os.makedirs(a.bilder, exist_ok=True)
     try:
         print("Wetter-Vorhersage-Test mit", os.path.basename(datei), flush=True)
+        rest = 3600 - time.time() % 3600                         # the hours of the forecast count from the full hour: never run across it
+        if rest < 180:                                           # (25.12.2026, 13:00:15 on GitHub: loaded before one o'clock, read after it = «+23 Std.»)
+            print("   gleich volle Stunde: %d s warten" % (rest + 2), flush=True); time.sleep(rest + 2)
         ns = {"__name__": "wetter_vorhersage", "__file__": datei}
         exec(compile(open(datei, encoding="utf-8").read(), datei, "exec"), ns)
         ns["DATA_DIR"] = tmp; ns["log_event"] = lambda *x, **k: None; ns["save_settings"] = lambda *x, **k: None
