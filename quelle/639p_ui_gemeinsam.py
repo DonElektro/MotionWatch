@@ -1402,6 +1402,16 @@ false
 },
 "neu_punkte":{
 "moveeye":{
+"5.34.0":{
+"keine":"Probe-Version für den Vorlauf",
+"klein":{
+"de":"Probe-Version, nur für die Tests.",
+"en":"Trial version, only for the tests.",
+"fr":"Version d’essai, seulement pour les tests.",
+"it":"Versione di prova, solo per i test.",
+"rm":"Versiun d’emprova, mo per ils tests."
+}
+},
 "5.33.0":{
 "punkte":[
 {
