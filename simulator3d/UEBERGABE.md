@@ -1,8 +1,18 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 25.12.2026 · Version **3.135.0** · MoveEye **5.33.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 25.12.2026 · Version **3.136.0** · MoveEye **5.33.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
+
+## NEU 3.136.0 (real-sim-entdecken, 25.12.2026): Entdecken – Tagestouren, Fundbuch, Ausblicke, Ankunft
+
+- **Freigabe:** Besitzer, Nachtplan Paket 2 «Entdecken» (Stand `wip-gp-paket2` cb9496c9), Veröffentlichung nur bei ganz grüner Prüfung. Neuerungen wie seit 3.131.0 nur in `inhalte/neu_punkte.json`, `ui_gemeinsam.json` und MoveEye sind unverändert.
+- **Tagestouren** (Bergtal, frei erkunden): vier Touren im Rucksack, ein gelber Pfeil im Kompass führt, je zwei bis drei Funde (`erkunden_touren.gd`, `erkunden_sachen.gd`; Wege rechnet `werkzeuge/erkunden_touren_wege.gd`).
+- **Ankunft:** beim ersten Besuch eines Ortes dreht die Kamera kurz zu ihm und zeigt den Namen, abschaltbar unter «Figur» → «Unterwegs» (`erkunden_ankunft.gd`).
+- **Die Karte des Grossvaters:** Fundbuch im Pausenmenü mit neun neuen freiwilligen Funden in Kapitel 3 bis 5, Taste B führt zurück ins Pausenmenü (`kit_fundbuch.gd`, `kit_stand.gd`); Ausblicke an acht Stellen (`kit_ausblicke.gd`, `kit_regie.gd`).
+- **Tests:** `erkunden_touren_test.gd`, `kit_fundbuch_test.gd`, `kit_ausblicke_test.gd`.
+- **Nicht enthalten:** die drei Hospiz-Filmszenen und der Stick zum Gehen am Handy, beide kommen mit Paket 3.
+- **Offen:** Rumantsch der neuen Texte zum Korrekturlesen.
 
 ## NEU 3.135.0 (real-sim-klettern, 25.12.2026): Klettern im Sprung, Brücke unter Druck, Hinweise beim freien Erkunden
 
