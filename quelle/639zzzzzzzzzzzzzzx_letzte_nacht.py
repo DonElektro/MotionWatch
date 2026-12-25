@@ -153,7 +153,7 @@ def _ln_log(a, b):
             try:
                 t = datetime.strptime(m.group(1) + " " + m.group(2), "%Y-%m-%d %H:%M:%S").timestamp()
             except ValueError:
-                continue
+                continue                                     # quiet: a damaged line of the log
             if a <= t < b:
                 out.append((t, m.group(4)))
     out.sort(key=lambda x: x[0])
@@ -394,7 +394,7 @@ def ln_report(end, lang):
     try:
         t = datetime.fromisoformat(L["t"]).timestamp() if L.get("t") else 0.0
     except ValueError:
-        t = 0.0
+        t = 0.0                                              # quiet: no usable time - as if none was sent
     if t >= end - 60 and L.get("sent"):
         return trf("came at {t}", lang, t=_ln_hm(t)), str(L.get("text") or "")
     if time.time() < end + 60:
