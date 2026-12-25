@@ -1178,7 +1178,12 @@ def spielecke_check(base, px, data, bilder):
            f"Schach beim Host: Vermittlung unter /demo/schachfern (Vorsilbe nur einmal) {r}")
         ok(r["qst"] == 200 and r["typ"].startswith("image/") and r["z"] == 200, f"Schach beim Host: QR-Code kommt, das zweite Handy tritt bei ({r['qst']} {r['typ']}, {r['z']})")
         c2.close(); a.tap("#fWeg"); a.wait_for_timeout(300)
-        a.tap("#backT"); pg.wait_for_timeout(2000)              # (the game has its own tab: «Zurück» closes it)
+        try:                                                    # (the game has its own tab: «Zurück» closes it - sometimes before the tap has returned)
+            a.tap("#backT")
+        except Exception:
+            if not a.is_closed():
+                raise
+        pg.wait_for_timeout(2000)
         ok(a.is_closed() or a.url.endswith("/demo/party"), "«Zurück» im Spiel: wieder in der Spielecke" + ("" if a.is_closed() else " (" + a.url.split("/", 3)[-1] + ")"))
         pg.evaluate("scrollTo(0, 0)"); pg.wait_for_timeout(300); pg.screenshot(path=os.path.join(bilder, "22_spielecke_oben.png"))
         z = pg.locator("#hp-back")

@@ -292,7 +292,7 @@ MWB_JS = r"""<script>
     const m = SUM.querySelector(".mws-msg"), mt = parts.join(" · ");
     if (m.textContent !== mt) m.textContent = mt;
     m.className = "mws-msg" + (red.length ? " red" : yel.length ? " yel" : "");
-    const bt = SUM.querySelector(".mws-bat"), btt = bat ? T(bat) : ""; if (bt.textContent !== btt) bt.textContent = btt;
+    const bt = SUM.querySelector(".mws-bat"), btt = bat ? bat.dataset.short || T(bat) : ""; if (bt.textContent !== btt) bt.textContent = btt;
     SUM.title = tr("Status – tap: show all values");
     SUM.setAttribute("aria-label", [st.textContent, mt, btt].filter(Boolean).join(", ") + " – " + SUM.title);
   }

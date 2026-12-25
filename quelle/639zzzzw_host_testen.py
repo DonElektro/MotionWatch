@@ -11,6 +11,9 @@
 #   MoveEye (frame-ancestors 'self'); that protection stays as it is.
 #   * The frames are never moved in the page or hidden (that would load them again / stop the simulator) - every view is only CSS;
 #     the small ones are drawn at a normal size and scaled down.
+#   * «Split»: the handle snaps in at the edge (Besitzer 24.12.2026, 18:34): one window is shut, the handle stays at the edge, dragging
+#     or tapping opens «Split» again. The shut window goes on: it keeps half the stage and lies BEHIND the other one (a frame that is
+#     hidden, empty or outside the page is stopped by the browser and MoveEye would get no picture).
 #   * The seat (HOST_SEAT, 639zzzzw_host_demo): first «look», the simulator is loaded only with the seat.
 #   * The × has the id mw-back: then 340 puts no «✕ Zurück» of its own over the simulator.
 #   * Nothing hangs: a blocked frame, no line after HT_SLOW s, or a page the phone threw away for lack of memory (the mark in
@@ -25,6 +28,8 @@ HT_TX = {
     "Close": ("Schliessen", "Fermer", "Chiudi", "Serrar"),
     "View": ("Ansicht", "Affichage", "Vista", "Vista"),
     "Move the dividing line": ("Trennlinie verschieben", "Déplacer la séparation", "Sposta la linea divisoria", "Spustar la lingia da separaziun"),
+    "Open both windows again": ("Beide Fenster wieder öffnen", "Rouvrir les deux fenêtres", "Riapri tutte e due le finestre", "Avrir puspè omaduas fanestras"),
+    "Only MoveEye": ("Nur MoveEye", "MoveEye seul", "Solo MoveEye", "Mo MoveEye"),
     "Move the phone": ("Handy verschieben", "Déplacer le téléphone", "Sposta il telefono", "Spustar il telefonin"),
     "Phone larger / smaller": ("Handy grösser / kleiner", "Agrandir / réduire le téléphone", "Telefono più grande / più piccolo", "Telefonin pli grond / pli pitschen"),
     "Fold away": ("Wegklappen", "Replier", "Riduci", "Serrar ensemen"),
@@ -130,10 +135,16 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid 
 .pane iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:#05080c}
 .drag iframe{pointer-events:none}
 #split{position:absolute;z-index:3;touch-action:none;display:grid;place-items:center;background:var(--bg)}
-#split i{display:block;border-radius:3px;background:#55627a}
+#split:before{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+#split.v:before{width:44px;height:110px}#split.h:before{width:110px;height:44px}
+#split.shut.v:before{height:140px}#split.shut.h:before{width:140px}
+#split.first.v:before{left:22px}#split.last.v:before{left:auto;right:0;transform:translateY(-50%)}
+#split.first.h:before{top:22px}#split.last.h:before{top:auto;bottom:0;transform:translateX(-50%)}
+#split i{position:relative;display:block;border-radius:3px;background:#55627a}
 #split.v{cursor:col-resize}#split.v i{width:4px;height:44px}
 #split.h{cursor:row-resize}#split.h i{width:44px;height:4px}
-#split:hover i,#split:focus-visible i{background:var(--acc)}
+#split:hover i,#split:focus-visible i,#split.shut i{background:var(--acc)}
+#split.shut.v i{width:8px;height:64px}#split.shut.h i{width:64px;height:8px}#split.shut i{border-radius:4px}
 .up{z-index:4;border-radius:16px;box-shadow:0 0 0 1px #3a465a,0 12px 34px rgba(0,0,0,.55)}
 #grip,#size{position:absolute;z-index:5;touch-action:none}
 #grip{display:flex;align-items:center;height:44px;padding:0 0 0 12px;border-radius:16px 16px 0 0;background:var(--card);cursor:grab;font-size:13px;color:var(--mut)}
@@ -187,7 +198,7 @@ $("sim").title=t("Simulator");
 var stage=$("stage"),ps=$("ps"),pm=$("pm"),sim=$("sim"),me=$("me"),split=$("split"),grip=$("grip"),size=$("size"),pill=$("pill"),swap=$("swap");
 
 /* ---- the three views: only positions and scale, the frames are never moved or hidden ---- */
-var view="split",ratio=.5,big="me",ph={x:null,y:null,s:0,fold:false},sm={x:null,y:null},PW=390,PH=780,BAR=44;
+var view="split",ratio=.5,shut="",big="me",ph={x:null,y:null,s:0,fold:false},sm={x:null,y:null},PW=390,PH=780,BAR=44;
 function put(p,f,x,y,w,h,s){s=s||1;p.style.cssText="left:"+x+"px;top:"+y+"px;width:"+w+"px;height:"+h+"px";
  f.style.width=w/s+"px";f.style.height=h/s+"px";f.style.transform=s===1?"none":"scale("+s+")";}
 function at(e,x,y,w,h){e.style.left=x+"px";e.style.top=y+"px";if(w!=null){e.style.width=w+"px";e.style.height=h+"px";}}
@@ -197,9 +208,16 @@ function draw(){
  split.hidden=view!=="split";grip.hidden=size.hidden=view!=="phone"||ph.fold;pill.hidden=view!=="phone"||!ph.fold;swap.hidden=view!=="small";
  pm.classList.toggle("up",view==="phone"||view==="small"&&big==="sim");ps.classList.toggle("up",view==="small"&&big==="me");
  if(view==="split"){
-  var g=16,a=Math.round(clamp(ratio,.2,.8)*((side?W:H)-g));
-  split.className=side?"v":"h";split.setAttribute("aria-orientation",side?"vertical":"horizontal");split.setAttribute("aria-valuenow",Math.round(ratio*100));
-  if(side){put(ps,sim,0,0,a,H);put(pm,me,a+g,0,W-a-g,H);at(split,a,0,g,H);}
+  var g=shut?22:16,all=side?W:H,a=Math.round((shut?.5:clamp(ratio,.2,.8))*(all-g)),tip=t(shut?"Open both windows again":"Move the dividing line");
+  split.className=(side?"v":"h")+(shut?" shut "+(shut==="sim"?"first":"last"):"");split.setAttribute("aria-orientation",side?"vertical":"horizontal");
+  split.setAttribute("aria-valuenow",shut?(shut==="sim"?0:100):Math.round(ratio*100));split.setAttribute("aria-valuetext",shut?t(shut==="sim"?"Only MoveEye":"Simulator only"):Math.round(ratio*100)+" %");
+  split.setAttribute("aria-label",tip);split.title=tip;
+  if(shut){                                    // the shut one: half the stage, behind the other one, so it goes on
+   var one=shut==="sim"?[pm,me]:[ps,sim],two_=shut==="sim"?[ps,sim]:[pm,me],e=shut==="sim"?g:0,h=all-g;
+   if(side){put(two_[0],two_[1],shut==="sim"?g:W-g-a,0,a,H);put(one[0],one[1],e,0,h,H);at(split,shut==="sim"?0:W-g,0,g,H);}
+   else{put(two_[0],two_[1],0,shut==="sim"?g:H-g-a,W,a);put(one[0],one[1],0,e,W,h);at(split,0,shut==="sim"?0:H-g,W,g);}
+   two_[0].style.zIndex=0;one[0].style.zIndex=1;
+  }else if(side){put(ps,sim,0,0,a,H);put(pm,me,a+g,0,W-a-g,H);at(split,a,0,g,H);}
   else{put(ps,sim,0,0,W,a);put(pm,me,0,a+g,W,H-a-g);at(split,0,a,W,g);}
  }else if(view==="phone"){
   put(ps,sim,0,0,W,H);
@@ -215,9 +233,10 @@ function draw(){
   var sx=clamp(sm.x==null?W-sw-12:sm.x,0,W-sw),sy=clamp(sm.y==null?H-sh-12:sm.y,0,H-sh);
   put(S?pm:ps,S?me:sim,0,0,W,H);put(S?ps:pm,S?sim:me,sx,sy,sw,sh,k);at(swap,sx,sy,sw,sh);
  }
+ ps.inert=view==="split"&&shut==="sim";pm.inert=view==="split"&&shut==="me";
  document.querySelectorAll("#seg button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.v===view?"true":"false");});
 }
-document.querySelectorAll("#seg button").forEach(function(b){b.onclick=function(){view=b.dataset.v;ph.fold=false;draw();};});
+document.querySelectorAll("#seg button").forEach(function(b){b.onclick=function(){view=b.dataset.v;ph.fold=false;if(shut)open_();draw();};});
 var moved=false;swap.onclick=function(){if(moved){moved=false;return;}big=big==="me"?"sim":"me";draw();};
 $("fold").onclick=function(){ph.fold=true;draw();pill.focus();};pill.onclick=function(){ph.fold=false;draw();};
 function drag(el,start,move){el.addEventListener("pointerdown",function(e){
@@ -227,12 +246,19 @@ function drag(el,start,move){el.addEventListener("pointerdown",function(e){
  function m(v){if(v.pointerId===e.pointerId){move(o,v.clientX-x0,v.clientY-y0);draw();}}
  function u(v){if(v.pointerId!==e.pointerId)return;stage.classList.remove("drag");el.removeEventListener("pointermove",m);el.removeEventListener("pointerup",u);el.removeEventListener("pointercancel",u);}
  el.addEventListener("pointermove",m);el.addEventListener("pointerup",u);el.addEventListener("pointercancel",u);e.preventDefault();});}
-drag(split,function(){return ratio;},function(o,dx,dy){var s=stage.clientWidth>=stage.clientHeight;ratio=clamp(o+(s?dx/stage.clientWidth:dy/stage.clientHeight),.2,.8);});
+function open_(){shut="";ratio=.5;}
+function share(r){shut=r<.12?"sim":r>.88?"me":"";ratio=clamp(r,.2,.8);}             // near the edge the handle snaps in
+var tap=false;
+drag(split,function(){tap=true;return shut?(shut==="sim"?0:1):ratio;},function(o,dx,dy){if(tap&&Math.abs(dx)+Math.abs(dy)<8)return;tap=false;
+ var s=stage.clientWidth>=stage.clientHeight;share(o+(s?dx/stage.clientWidth:dy/stage.clientHeight));});
+split.addEventListener("pointerup",function(){if(tap&&shut){open_();draw();}tap=false;});
 drag(grip,function(){return [grip.offsetLeft,grip.offsetTop];},function(o,dx,dy){ph.x=clamp(o[0]+dx,0,stage.clientWidth-grip.offsetWidth);ph.y=clamp(o[1]+dy,0,stage.clientHeight-pm.offsetHeight-BAR);});
 drag(swap,function(){moved=false;return [swap.offsetLeft,swap.offsetTop];},function(o,dx,dy){if(!moved&&Math.abs(dx)+Math.abs(dy)<8)return;moved=true;sm.x=o[0]+dx;sm.y=o[1]+dy;});
 drag(size,function(){return [pm.offsetWidth,grip.offsetLeft,grip.offsetTop];},function(o,dx,dy){ph.x=o[1];ph.y=o[2];
  var mx=Math.min((stage.clientWidth-o[1])/PW,(stage.clientHeight-o[2]-BAR)/PH);ph.s=clamp((o[0]+(dx+dy*PW/PH)/2)/PW,.3,Math.max(.3,mx));});
-split.addEventListener("keydown",function(e){var d={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1}[e.key];if(d){ratio=clamp(ratio+d*.05,.2,.8);draw();e.preventDefault();}});
+split.addEventListener("keydown",function(e){var d={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1}[e.key];
+ if(d){if(shut){if((shut==="sim")===(d>0)){ratio=shut==="sim"?.2:.8;shut="";}}else if(d<0&&ratio<=.201)shut="sim";else if(d>0&&ratio>=.799)shut="me";else ratio=clamp(ratio+d*.05,.2,.8);}
+ else if(e.key==="Home")shut="sim";else if(e.key==="End")shut="me";else if((e.key==="Enter"||e.key===" ")&&shut)open_();else return;draw();e.preventDefault();});
 size.addEventListener("keydown",function(e){var d={ArrowLeft:-1,ArrowUp:1,ArrowRight:1,ArrowDown:-1}[e.key];if(d){ph.s=clamp(ph.s+d*.05,.3,3);draw();e.preventDefault();}});
 new ResizeObserver(draw).observe(stage);draw();
 
@@ -324,7 +350,7 @@ ROUTE_HOOKS.append(_ht_routes)
 def ht_selftest():
     p = ht_page()
     used = set(re.findall(r'data-[tl]="([^"]+)"', HT_PAGE)) | set(re.findall(r'\bt\("([^"]+)"', HT_PAGE)) | set(re.findall(r'\[+"([^"]+)",(?:only|again|two|function)', HT_PAGE)) \
-        | set(re.findall(r'ask\("\w+","([^"]+)"', HT_PAGE))
+        | set(re.findall(r'ask\("\w+","([^"]+)"', HT_PAGE)) | {x for p_ in re.findall(r'\bt\(shut[^?]*\?"([^"]+)":"([^"]+)"\)', HT_PAGE) for x in p_}
     assert used == set(HT_TX) | {"MoveEye"}, "texts of the page = HT_TX: %s" % sorted(used ^ (set(HT_TX) | {"MoveEye"}))
     assert all(len(v) == 4 and all(v) for v in HT_TX.values()), "test page: 5 languages"
     assert "/*TX*/" not in p and "/*SLOW*/" not in p and 'id="mw-back" href="../"' in p and 'var view="split"' in p, "test page: ×, starts with «split»"

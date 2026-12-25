@@ -33,11 +33,23 @@ bei Widerspruch gilt `CLAUDE.md` (Kurzfassung oben dort).
     Datei im Test genannt, Teil (Landkarte, `#@ Tests`), Adresse, Kennung (id / Klasse / Funktion) und Titel aus den geänderten Zeilen,
     Tests, die die ganze Quelle lesen oder durch viele Seiten gehen. `--befehle` = Befehle zum lokalen Laufenlassen, `--warum WORT` = alle Gründe,
     `--basis <commit>` = nur seit diesem Stand (z. B. nach einem roten CI).
-  - `git push origin HEAD:vor-<name>` lässt auf GitHub genau diese laufen (Workflow «Vorlauf», `vorlauf.yml` ruft `ci.yml` auf, Art «vorlauf»);
+  - **Starten immer mit `python3 werkzeuge/vorlauf.py`** (Besitzer 25.12.2026, 01:51, Codewort: «Neues immer an einer Probe-Version prüfen.»),
+    im Arbeitsordner des Zweigs, alles committet; `--probe` zeigt nur, was es täte. Ist `quelle/` geändert, baut es in einem Wegwerf-Ordner eine
+    Probe-Version und legt sie nur auf `vor-<name>` ab (Commit «Nur Vorlauf: …», nie übernehmen); sonst pusht es ohne Bau. Der eigene Zweig
+    bleibt unverändert. Von Hand gepusht ohne Probe-Version: der Vorlauf ist gleich am Anfang rot und nennt diesen Befehl.
+  - Ein Push auf `vor-<name>` lässt auf GitHub genau diese laufen (Workflow «Vorlauf», `vorlauf.yml` ruft `ci.yml` auf, Art «vorlauf»);
     warten: `CI_NAME=Vorlauf werkzeuge/ci_status.sh vor-<name> --warten --fehler`. Eigener Workflow: `release.py`, `ci_status.sh` und die
     Auswahl auf main sehen ihn nicht, er zählt **nie** für eine Veröffentlichung.
   - Rückschau auf 8 rote Läufe vom 20. bis 23.12.2026: 21 von 22 roten Tests waren dabei; der fehlende war ein Zeitlimit unter Last. Bei
     kleinen Änderungen 5 bis 45 Tests, bei einer ganzen Version rund zwei Drittel. Ein grüner Vorlauf heisst darum nicht «alles gut».
+- **Startschutz für die grosse Prüfung** (Besitzer 24.12.2026, 22:35, Codewort): ein Zweig `real-*` mit «[voll]» wird nicht mehr von Hand
+  gepusht, sondern im Arbeitsordner des Zweigs mit `python3 werkzeuge/gross_start.py --zweig real-xyz` (`--nur-pruefen` = ohne Push). Es
+  pusht erst, wenn der Stand sauber ist, Landkarte / Themen stimmen, ein grüner Vorlauf zu genau diesem Inhalt da ist (gleicher Commit oder
+  gleicher Git-Baum; rot ist rot, auch bei nur einem erwarteten Test) und `release.py --probe --vor-push` kein Rot zeigt. Danach prüft es
+  den Push mit `git ls-remote` und nennt die Lauf-Nummer. «[voll]» darf schon beim Vorlauf in der Commit-Meldung stehen, er beachtet es nicht.
+- **Ausgelassene Teile laut:** überspringt ein Test einen Teil, weil etwas fehlt (tkinter, Xvfb, Browser), meldet er es mit
+  `ausgelassen.melden("Pi-Fenster", "tkinter fehlt")`: letzte Zeile «AUSGELASSEN: …», Ergebnis grün / rot unverändert. «OK» mit
+  dieser Zeile heisst: dieser Teil ist **nicht** geprüft. `gross_start.py` zeigt solche Zeilen aus dem Vorlauf.
 - **Zeiten im «St» rechnet ein Skript** (Besitzer 23.12.2026): `python3 werkzeuge/stand.py` zeigt laufende CI-Läufe mit Restzeit und die
   gemessenen Zeiten je Art; `--plan "arbeit 30-60, voll, release-mw"` rechnet offene Schritte zu einer Spanne «fertig HH:MM–HH:MM» (Schweizer
   Zeit), Arbeit und Warten getrennt, dazu die Reserve für einen roten Lauf. Nur die Arbeit ist geschätzt, das Warten gemessen (20 bis 80 %

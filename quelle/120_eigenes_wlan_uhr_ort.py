@@ -470,7 +470,8 @@ def health_check(lang=None):
         add("batt", "🔋", "Battery", lvl,
             ("–" if pct is None else f"{pct} %") + (" · " + trf("lasts until sunrise ({sr})", L, sr=nf["sunrise"]) if nf and nf["enough"]
                                                     else " · " + trf("too little until sunrise ({sr})", L, sr=nf["sunrise"]) if nf
-                                                    else " · " + T("charging" if b.get("charging") else "mains power") if hold == "mains" else ""),
+                                                    else " · " + T("charging" if b.get("charging") else "mains power") if hold == "mains"
+                                                    else " · " + T("Mains or battery? Unclear") if hold == "unclear" else ""),
             "" if (pct is None or pct >= 40) and not (nf and not nf["enough"]) else "Charge the powerbank soon.")
     if web_pw_active():
         add("pw", "🔑", "Password", "ok", T("set"))

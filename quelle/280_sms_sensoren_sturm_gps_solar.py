@@ -844,11 +844,14 @@ def night_warn_reason(nf, b, day, hour, dark):
 
 
 def night_hold(b):
-    """why the night forecast does not count right now: "mains" (a UPS that is not running on its cells), "settling" (the
+    """why the night forecast does not count right now: "mains" (a UPS that is not running on its cells), "unclear" (X1206: power
+    source not readable and the battery does not fall, 100 x12_source), "settling" (the
     window of the consumption estimate is not full yet after the program start; never at or below «almost empty»), "" = it
     counts. One rule for the push and for every display (self-check 120, web 530, window 570), so they never disagree."""
     b = b or {}
     ups = b.get("src") == "ups"
+    if ups and b.get("unclear"):
+        return "unclear"
     if ups and (b.get("on_battery") is False or b.get("charging")):
         return "mains"
     pct = b.get("pct")

@@ -3071,7 +3071,7 @@ class WebStream:
                 return reply({"ok": False}, 404)
             return reply({"armed": is_armed(), "persons": STATE["persons"], "until": CFG["guest_until"] or 0,
                           "cpu": STATE.get("cpu"), "cpu_temp": STATE.get("cpu_temp"),         # 639zzze: the CPU and battery chips (owner: nothing secret)
-                          "battery": {k: (STATE.get("battery") or {}).get(k) for k in ("on", "pct", "src", "on_battery", "charging")}})
+                          "battery": {k: (STATE.get("battery") or {}).get(k) for k in ("on", "pct", "src", "on_battery", "charging", "unclear")}})
 
         @app.route("/g/<token>/video")
         def guest_video(token):

@@ -26,6 +26,7 @@ _I18N_DE_GAPS = {}
 # of the text, so every quote is tried as a beginning - what is no text of DE falls out below
 _I18N_STR_RE = re.compile(r'"(?=((?:[^"\\\n]|\\.){2,240})")')
 _I18N_ATTR_RE = re.compile(r'data-i18n(?:-title|-ph|-placeholder)?="([^"\n]{2,400})"')
+_I18N_TITEL_RE = re.compile(r'\btitle: "((?:[^"\\\n]|\\.){2,120})"')
 _I18N_PAIR_RE = re.compile(r'"(?=((?:[^"\\\n]|\\.){2,240})"\s*:\s*"((?:[^"\\\n]|\\.){1,400})")')
 
 
@@ -53,9 +54,13 @@ def i18n_de_gaps(text):
         if k and " " in k.strip() and len(k) >= 8:
             cand.add(k)
     cand = {k for k in cand if isinstance(DE.get(k), str) and DE[k] != k}
+    # 25.12.2026: the titles of the settings («title: "…"», regroup() in 530) are asked once, when /api/schema answers. A part that brings
+    # its German in a script further down the page («Window to the past», «Detection profile») can be later than that: such a title and
+    # the grey line of its group then stayed English. So titles always get their German in the <head>, also when the page has it below.
+    titel = {_i18n_js_str(k) for k in _I18N_TITEL_RE.findall(text)}
     for m in _I18N_PAIR_RE.finditer(text):
         k = _i18n_js_str(m.group(1))
-        if k in cand and _i18n_js_str(m.group(2)) == DE[k]:
+        if k in cand and k not in titel and _i18n_js_str(m.group(2)) == DE[k]:
             cand.discard(k)
     return {k: DE[k] for k in cand}
 
@@ -96,7 +101,7 @@ def deutsch_luecken_selftest():
     assert "left" in DE and "left" not in g, "a single word in the script is not taken (one German, many meanings)"
     assert i18n_de_gaps('<script>const IC = {"Play area": "🎮"}; t("Play area");</script>').get("Play area") == "Spielen", "a key of another table is no German"
     assert i18n_de_gaps('<b data-i18n="Status LED &amp; buttons"></b>').get("Status LED & buttons"), "HTML attribute with &amp;"
-    for nm, tab, need in (("WEB_PAGE", "settings", ("Status LED & buttons", "File exchange")), ("TOOLS_PAGE", "tools", ("Play area",)),
+    for nm, tab, need in (("WEB_PAGE", "settings", ("Status LED & buttons", "File exchange", "Window to the past", "Detection profile")), ("TOOLS_PAGE", "tools", ("Play area",)),
                           ("REC_PAGE", "rec", ("Night timeline",))):
         html = render_page(globals()[nm], tab)
         assert html.count("window.I18NDX=") == 1, nm

@@ -157,14 +157,26 @@ def main():
             # 1. the tab in five languages
             pg.goto(base + "/", wait_until="domcontentloaded"); pg.wait_for_timeout(3500)
             for L in ("de", "en", "fr", "it", "rm"):
-                pg.evaluate("k => langSet(k)", L); pg.wait_for_timeout(1200)
+                # langSet loads the page again (after /api/ui, at the latest after 1.5 s): measure the new page, once its tabs carry their names
+                # (25.12.2026: a fixed 1.2 s met the reload on a busy computer - raw keys «Protection (tab)», also with 5.33.0). A key that stays is red below.
+                with pg.expect_navigation(wait_until="load", timeout=60000):
+                    pg.evaluate("k => { langSet(k); }", L)
+                try:
+                    pg.wait_for_function("""k => LANG === k && document.querySelectorAll('header>nav.nav a .ns').length > 0 &&
+                        ![...document.querySelectorAll('header>nav.nav a .ns')].some(s => / \\(tab\\)$/.test(s.textContent))""", arg=L, timeout=15000)
+                except Exception:
+                    pass
+                pg.wait_for_timeout(1200)
                 w = pg.evaluate("""() => { const n = document.querySelector('header>nav.nav'), f = n.querySelector('a.fav'); return {sw: n.scrollWidth, cw: n.clientWidth,
                     doc: document.documentElement.scrollWidth, fw: f ? Math.round(f.getBoundingClientRect().width) : 0, first: n.querySelector('a') === f,
                     svg: !!(f && f.querySelector('svg')), n: n.querySelectorAll('a').length,
-                    cut: [...n.querySelectorAll('a .ns')].filter(s => s.getClientRects().length && s.scrollWidth > s.clientWidth + 1).map(s => s.textContent)}; }""")
-                pruef(w["first"] and w["svg"] and 0 < w["fw"] <= 44 and w["n"] == 7 and w["sw"] <= w["cw"] + 1 and w["doc"] <= 391 and not w["cut"],
+                    cut: [...n.querySelectorAll('a .ns')].filter(s => s.getClientRects().length && s.scrollWidth > s.clientWidth + 1).map(s => s.textContent),
+                    lang: LANG, roh: [...n.querySelectorAll('a .ns')].map(s => s.textContent).filter(x => / \\(tab\\)$/.test(x))}; }""")
+                pruef(w["first"] and w["svg"] and 0 < w["fw"] <= 44 and w["n"] == 7 and w["sw"] <= w["cw"] + 1 and w["doc"] <= 391 and not w["cut"] and not w["roh"] and w["lang"] == L,
                       "Reiter %s: «★» zuerst, nur Symbol (%d px), sieben Reiter passen in 390 px (%s)" % (L, w["fw"], w))
-            pg.evaluate("k => langSet(k)", "de"); pg.wait_for_timeout(1000)
+            with pg.expect_navigation(wait_until="load", timeout=60000):
+                pg.evaluate("k => { langSet(k); }", "de")
+            pg.wait_for_timeout(1000)
             # 2. empty
             pg.goto(base + "/fav", wait_until="domcontentloaded"); pg.wait_for_selector("#fv-grid", state="attached", timeout=20000); pg.wait_for_timeout(1500); weg()
             e = pg.evaluate("() => { const x = document.getElementById('fv-empty'); return x && x.getClientRects().length ? x.textContent : ''; }")

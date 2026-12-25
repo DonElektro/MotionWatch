@@ -842,7 +842,7 @@ class App:
         self.watch = watch
         self.web = web or WebStream(watch)
         self.root = tk.Tk()
-        self.root.title("MoveEye 5.33.0")
+        self.root.title("MoveEye 5.35.0")
         try:                                             # window / taskbar icon = the app icon
             import base64
             self._icon = tk.PhotoImage(data=base64.b64encode(app_icon_png(64)).decode())
@@ -1294,7 +1294,7 @@ class App:
             if not small:
                 vl = tk.Label(tl, text=APP_VERSION, bg=C["bg"], fg=C["mut"], font=("DejaVu Sans", 8), cursor="hand2"); vl.pack(side="left", padx=(8, 0), pady=(5, 0))
                 vl.bind("<Button-1>", self._ver_tap, add="+"); Tip(vl, tr("About MoveEye"))       # 2.98.33: one tap = «About MoveEye» (584)
-            Tip(nm, f"{tr('Build')} 5.33.0 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
+            Tip(nm, f"{tr('Build')} 5.35.0 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
             self._egg_taps = []
             for w_ in tl.winfo_children():                # little extra
                 w_.bind("<Button-1>", self._egg_tap, add="+")
@@ -2802,7 +2802,8 @@ class App:
         l_ = [(tr("off") if not CFG["solar_on"] else tr("no current meter found at this address") if not so_.get("ok")
                else f"{so_['w']} W ({so_['v']} V · {so_['a']} A) · {tr('today')} {so_['wh']} Wh · {tr('max.')} {so_['max']} W")]
         if nf_ and nf_.get("hold"):                       # 280 night_hold: on mains the plain state, while settling nothing yet
-            l_.append("🔌 " + tr("charging" if nf_.get("charging") else "mains power") if nf_["hold"] == "mains" else "…")
+            l_.append("🔌 " + tr("charging" if nf_.get("charging") else "mains power") if nf_["hold"] == "mains"
+                      else "❔ " + tr("Mains or battery? Unclear") if nf_["hold"] == "unclear" else "…")
         else:
             l_.append((tr("Battery lasts until sunrise") if nf_["enough"] else tr("Battery probably too low until sunrise")) + f" ({nf_['sunrise']}): {nf_['have_h']} h / {nf_['need_h']} h"
                       if nf_ else tr("Night forecast: needs a battery value (Settings → Battery)"))
@@ -2845,6 +2846,7 @@ class App:
         if b.get("src") == "ups":
             self._status("Battery", f"🔋 {'Geekworm X1206' if b.get('model') == 'x12' else tr('UPS HAT')}{' (E)' if b.get('model') == 'e' else ''}: {b['pct']} % · {b['volt']} V · " + (
                 f"⚡ {tr('on battery')} · {b['hours'] or 0:.1f} h {tr('left')} · {b['watts']} W" if b.get("on_battery")
+                else "❔ " + tr("Mains or battery? Unclear") if b.get("unclear")          # X1206: power source not readable (100)
                 else ("🔌 " + (tr("fast charging" if b.get("fast") else "charging") if b.get("charging") else tr("mains power"))))
                 + (("\n" + tr("Cells") + ": " + " / ".join(f"{c:.2f}" for c in b["cells"]) + " V") if b.get("cells") else ""))
         else:
@@ -3722,10 +3724,12 @@ class App:
                  (C["red"] if st.get("warm") else C["acc"]) if th_ok else C["yel"], show=bool(CFG["thermal_on"] or CFG["thermal_alarm"]))
         self._sb("b_hs", "📡 " + (hs.get("ssid") or tr("Own Wi-Fi (hotspot)")) + (f" · {hs.get('clients')}" if hs.get("clients") else ""), C["grn"], show=bool(hs.get("on")))
         bt = st.get("battery") or {}
-        ups_mains = bt.get("src") == "ups" and not bt.get("on_battery")
+        unclear_ = bool(bt.get("unclear"))
+        ups_mains = bt.get("src") == "ups" and not bt.get("on_battery") and not unclear_
         self._sb("b_batt", ("🔌 " if ups_mains else "🔋 ") + f"{bt.get('pct')} %" + (f" · {bt['hours']:.1f} h" if bt.get("hours") is not None else "")
+                 + (" · " + tr("Mains or battery? Unclear") if unclear_ else "")
                  + (" · " + tr("charging") if bt.get("charging") else "") + (" · 🐢 " + tr("saver") if BATT_SAVE["on"] else ""),
-                 C["grn"] if ups_mains else (C["red"] if (bt.get("pct") or 0) <= 15 else (C["yel"] if (bt.get("pct") or 0) <= 30 else C["grn"])),
+                 C["acc"] if unclear_ else C["grn"] if ups_mains else (C["red"] if (bt.get("pct") or 0) <= 15 else (C["yel"] if (bt.get("pct") or 0) <= 30 else C["grn"])),
                  show=bool(bt.get("on") and bt.get("pct") is not None))
         un = st.get("update_new") or {}
         self._sb("b_update", "⬆ " + tr("New version") + f" {un.get('version', '')} – " + tr("click to update"), C["grn"],
