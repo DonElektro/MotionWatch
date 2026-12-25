@@ -1,6 +1,47 @@
 {
- "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0 bis 3.133.0: zum Korrekturlesen.",
+ "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0 bis 3.134.0: zum Korrekturlesen.",
  "sim": {
+  "3.134.0": {
+   "punkte": [
+    {
+     "id": "landschaft",
+     "ziel": {
+      "sim_aktion": {
+       "action": "kit",
+       "do": "grossvater"
+      }
+     },
+     "name": {
+      "de": "Schönere Landschaft in der Geschichte",
+      "en": "More beautiful scenery in the story",
+      "fr": "Un paysage plus beau dans l’histoire",
+      "it": "Paesaggio più bello nella storia",
+      "rm": "Cuntrada pli bella en l’istorgia"
+     },
+     "text": {
+      "de": "Die Kapitel 1 bis 6 von «Die Karte des Grossvaters» haben neue Wiesen, Felsen, Bäche und wärmeres Licht, passend zu Kapitel 7.",
+      "en": "Chapters 1 to 6 of «Grandfather’s map» have new meadows, rocks, streams and warmer light, matching chapter 7.",
+      "fr": "Les chapitres 1 à 6 de «La carte du grand-père» ont de nouvelles prairies, des rochers, des ruisseaux et une lumière plus chaude, comme le chapitre 7.",
+      "it": "I capitoli da 1 a 6 de «La mappa del nonno» hanno nuovi prati, rocce, ruscelli e una luce più calda, come il capitolo 7.",
+      "rm": "Ils chapitels 1 fin 6 da «La charta dal tat» han novs prads, grips, auals ed ina glisch pli chauda, sco il chapitel 7."
+     },
+     "link": {
+      "de": "Zur Kapitelwahl ›",
+      "en": "To the chapters ›",
+      "fr": "Vers les chapitres ›",
+      "it": "Ai capitoli ›",
+      "rm": "Tar ils chapitels ›"
+     }
+    }
+   ],
+   "klein": {
+    "de": "Bergtal, Maggie und die Umgebung des Hospizes: satteres Grün, mehr Blumen und wärmeres Licht, je nach Jahreszeit.\nDas neue Aussehen gilt ab der Bildqualität «mittel», nicht in «Lite» und nicht im Browser. Was die Kameras von MoveEye im Bergtal sehen, bleibt gleich.\nFotomodus bei «Frei erkunden»: Das gespeicherte Foto sieht im Bergtal jetzt aus wie das Bild davor.",
+    "en": "Mountain valley, Maggie and the surroundings of the hospice: richer green, more flowers and warmer light, depending on the season.\nThe new look applies from picture quality «medium», not in «Lite» and not in the browser. What the MoveEye cameras see in the mountain valley stays the same.\nPhoto mode in «Explore freely»: In the mountain valley the saved photo now looks like the picture you saw before.",
+    "fr": "Vallée de montagne, Maggie et les environs de l’hospice : un vert plus intense, plus de fleurs et une lumière plus chaude, selon la saison.\nLe nouvel aspect s’applique dès la qualité d’image «moyenne», pas en «Lite» ni dans le navigateur. Ce que voient les caméras de MoveEye dans la vallée ne change pas.\nMode photo dans «Exploration libre» : dans la vallée de montagne, la photo enregistrée ressemble maintenant à l’image affichée juste avant.",
+    "it": "Valle di montagna, Maggie e i dintorni dell’ospizio: verde più intenso, più fiori e luce più calda, secondo la stagione.\nIl nuovo aspetto vale dalla qualità d’immagine «media», non in «Lite» e non nel browser. Ciò che vedono le telecamere di MoveEye nella valle resta uguale.\nModalità foto in «Esplorazione libera»: nella valle di montagna la foto salvata ora è uguale all’immagine vista prima.",
+    "rm": "Val da muntogna, Maggie ed ils conturns da l’ospizi: verd pli intensiv, dapli flurs e glisch pli chauda, tenor la stagiun.\nIl nov aspect vala a partir da la qualitad «mesauna», betg en «Lite» e betg en il navigatur. Quai che las cameras da MoveEye vesan en la val resta tuttina.\nModus da foto en «Explorar liber»: En la val da muntogna vesa la foto memorisada ussa ora sco il maletg avant."
+   }
+  },
   "3.133.0": {
    "punkte": [
     {
