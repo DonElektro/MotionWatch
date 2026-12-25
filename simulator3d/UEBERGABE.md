@@ -1,8 +1,17 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 25.12.2026 · Version **3.136.0** · MoveEye **5.33.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 25.12.2026 · Version **3.137.0** · MoveEye **5.33.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
+
+## NEU 3.137.0 (real-sim-hospiz, 25.12.2026): «Das Hospiz» selbst begehen, Stick zum Gehen am Handy
+
+- **Freigabe:** Besitzer, Nachtplan Paket 3 «Hospiz» (25.12.2026, 01:59, eigene Version, nur bei ganz grüner Prüfung) und Stick am Handy (25.12.2026, 09:51); Stand `wip-gp-paket3` dab15994. Neuerungen wie seit 3.131.0 nur in `inhalte/neu_punkte.json`, `ui_gemeinsam.json` und MoveEye sind unverändert.
+- **Das Hospiz** (Bergtal, nicht im Browser-Simulator): zu Fuss der Spur nach zur Hütte, Wandkasten mit vier Zahlenrädern, im Hospiz durch Halle und Gaststube zum leeren Haken (`hospiz_wege.gd`, `horror_raetsel.gd`, `horror_spiel.gd`, `bergtal_horror.gd`).
+- **Drei kurze Filmszenen:** Ankunft, Hüttentür (zweite Nacht), letzter Morgen; überspringbar, aus bei «Bewegung reduzieren» (`hospiz_filme.gd`).
+- **Stick zum Gehen am Handy** bei «Frei erkunden», das Kreuz für den Kopf kommt danach zurück (`geh_stick.gd`, `erkunden_touch.gd`, `handy.gd`).
+- **Tests:** `hospiz_wege_test.gd`, `hospiz_filme_test.gd`, `hospiz_spiel_test.gd`, `frei_erkunden_stick_test.gd`.
+- **Offen:** echtes Handy und iPad, echter Controller, Grafik «Hoch»; Rumantsch der neuen Texte zum Korrekturlesen.
 
 ## NEU 3.136.0 (real-sim-entdecken, 25.12.2026): Entdecken – Tagestouren, Fundbuch, Ausblicke, Ankunft
 
