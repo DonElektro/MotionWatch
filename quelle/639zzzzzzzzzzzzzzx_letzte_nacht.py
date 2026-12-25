@@ -191,10 +191,10 @@ def ln_from_log(a, b):
         prot = [[a, b]] if CFG["armed"] else []                # never switched in these days: as it is now
     elif not first[1]:
         prot.insert(0, [a, first[0]])                          # the first line switched it off: it was on before
-    ts = [c["t"] for c in _tl_series(datetime.fromtimestamp(a), datetime.fromtimestamp(b))[0]]
-    for x, y in zip(ts, ts[1:]):                               # a clean stop leaves only a hole here (10 to 20 minutes exact)
-        if y - x > 1500 and not any(o[0] - 900 < y and o[1] > x for o in off):
-            off.append([x, y, "clean"])
+    ts = [c["t"] for c in _tl_series(datetime.fromtimestamp(a - 1500), datetime.fromtimestamp(b))[0]]
+    for x, y, w in zip([a - 1501] + ts, ts + [b], [""] + ["clean"] * len(ts)):   # a clean stop leaves only a hole here (10 to 20 minutes exact);
+        if y - x > 1500 and not any(o[0] - 900 < y and o[1] > x for o in off):   # no value at all = it did not run (a new device, another card)
+            off.append([max(a, x), y, w])
     return _ln_clip(_ln_join(prot), a, b), [[max(a, x), min(b, y), w] for x, y, w in off if min(b, y) > max(a, x)]
 
 
@@ -213,9 +213,9 @@ def ln_spans(a, b):
             if v:
                 r[k].append([s[0], s[1]])
         if i and s[0] - seg[i - 1][1] >= LN_GAP_S:
-            r["off"].append([seg[i - 1][1], s[0], seg[i - 1][5] or "cut"])
+            r["off"].append([seg[i - 1][1], s[0], seg[i - 1][5]])
     if seg and b - seg[-1][1] >= LN_GAP_S and LN["on"]:
-        r["off"].append([seg[-1][1], b, seg[-1][5] or "cut"])
+        r["off"].append([seg[-1][1], b, seg[-1][5]])
     for k in ("prot", "nodiary", "blind"):
         r[k] = _ln_clip(_ln_join(r[k]), a, b)
     r["off"] = [o for o in ([max(a, x), min(b, y), w] for x, y, w in sorted(r["off"])) if o[1] - o[0] >= LN_GAP_S]
@@ -342,11 +342,13 @@ def ln_satz(d, lang):
     if sp["off"]:
         x, y, w = max(sp["off"], key=lambda o: o[1] - o[0])
         if len(sp["off"]) == 1:
-            sub = [_ln_ranges([[x, y]], lang) + ", " + T("switched off." if w == "clean" else "power gone or crash.")]
+            sub = [_ln_ranges([[x, y]], lang) + (", " + T("switched off." if w == "clean" else "power gone or crash.") if w else ".")]
         else:
             sub = [_ln_ranges([o[:2] for o in sp["off"]], lang) + "."]
         sub.append(T("What happened then is missing."))
-        if prot_s < 60:
+        if win - sum(o[1] - o[0] for o in sp["off"]) < 900:    # the whole night: nothing more to say
+            pass
+        elif prot_s < 60:
             sub.append(T("Protection was not on.") + (" " + T("Seen: {s}.", s=seen) if seen else ""))
         elif why:
             sub += why + ([T("Seen: {s}.", s=seen)] if seen else [])

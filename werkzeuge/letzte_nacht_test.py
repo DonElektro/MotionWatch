@@ -39,12 +39,12 @@ D0 = datetime(2026, 12, 24)                                    # Donnerstag auf 
 def T(h, m=0):
     return (D0 + timedelta(days=1 if h < 12 else 0, hours=h, minutes=m)).timestamp()
 N = {"n": 0}
-def nacht(besuche=(), prot=((22, 4, 7, 0),), seg=None, msgs=(), tracks=(), bat=True, log="", recs=(), **cfg):
+def nacht(besuche=(), prot=((22, 4, 7, 0),), seg=None, msgs=(), tracks=(), bat=True, log="", recs=(), bericht=False, **cfg):
     """eine Beispiel-Nacht: schreibt die Dateien, die auch das Gerät schreibt, und lässt sie neu laden"""
     N["n"] += 1; d = os.path.join(root, "n%d" % N["n"]); r = os.path.join(d, "recordings"); os.makedirs(os.path.join(r, "diary")); os.makedirs(os.path.join(d, "climate")); os.makedirs(os.path.join(d, "nachrichten"))
     ns["DATA_DIR"] = d; ns["LOG_FILE"] = os.path.join(d, "motionwatch.log")
     C.update(record_dir=r, diary_on=True, armed=True, sim_on=False, detection_on=True, report_hour=7, report_from=20, report_on=True, env_on=True, lang="de"); C.update(cfg)
-    S["source_status"] = "connected"; S["report_last"] = {}
+    S["source_status"] = "connected"; S["report_last"] = {"t": "2026-12-25T07:00:21", "text": "Bericht", "img": "", "sent": True} if bericht else {}
     jpg = ns["cv2"].imencode(".jpg", ns["np"].full((180, 320, 3), 60, ns["np"].uint8))[1].tobytes()
     lst = []
     for i, (lab, h, m, dur, bild) in enumerate(besuche):
@@ -94,7 +94,8 @@ def nie_ruhig(r, was):
 
 FUCHS = ("fox", 3, 12, 18, True)
 # --- die Skizze ---------------------------------------------------------------------------------------------------
-nacht([FUCHS], recs=["person_20261225_031200.mp4"]); r = bau(name="fuchs")
+nacht([FUCHS], recs=["person_20261225_031200.mp4"], bericht=True); r = bau(name="fuchs")
+ok(r["tiles"]["report"] == "kam um 07:00" and r["report"] == "Bericht", "Nachtbericht kam um 07:00 (%s)" % r["tiles"]["report"])
 ok(z(r).startswith("Ruhige Nacht, ein Fuchs um 03:12 |") and r["pic"] and r["pic"]["t"] == "03:12" and not r["pic"]["alarm"], "Fuchs-Nacht: Satz und Bild (%s)" % z(r))
 ok(r["night"] == "Donnerstag auf Freitag" and r["span"] == "20 bis 07 Uhr", "Datum und Zeitfenster (%s, %s)" % (r["night"], r["span"]))
 ok(r["alarms"] == 0 and r["bat"] == [86, 71] and r["temp"] == 8, "Alarme 0 · Akku 86 → 71 · Tiefste 8 (%s %s %s)" % (r["alarms"], r["bat"], r["temp"]))
@@ -104,7 +105,7 @@ ok(r["tiles"]["diary"] == "1 Tier" and r["tiles"]["rec"] == "1 Video" and r["til
 nacht(bat=False, env_on=False); r = bau(name="nichts")
 ok(z(r) == "Ruhige Nacht, nichts gesehen | Schutz war an von 22:04 bis 07:00." and r["st"]["tone"] == "grn" and not r["pic"], "nichts passiert (%s)" % z(r))
 ok(r["bat"] is None and r["temp"] is None, "ohne Akku und Temperatur keine Angabe")
-nacht([("person", 2, 41, 9, True)], msgs=[("person", 2, 41, "sent")], tracks=[(2, 41, False)], recs=["person_20261225_024100.mp4"]); r = bau(name="alarm")
+nacht([("person", 2, 41, 9, True)], msgs=[("person", 2, 41, "sent")], tracks=[(2, 41, False)], recs=["person_20261225_024100.mp4"], bericht=True); r = bau(name="alarm")
 ok(z(r) == "Alarm um 02:41, eine Person | 9 s im Bild. Nachricht gesendet." and r["alarms"] == 1 and r["pic"]["alarm"] and r["pic"]["t"] == "02:41", "Alarm (%s, %d)" % (z(r), r["alarms"]))
 ok(r["rec"] and r["rec"]["href"] == "/recordings?open=person_20261225_024100.mp4&day=2026-12-25", "«Aufnahme ansehen» führt zur Aufnahme (%s)" % r["rec"])
 AUS = [[T(18), T(22, 4), 0, 1, 1, ""], [T(22, 4), T(1, 30), 1, 1, 1, "cut"], [T(2, 50), T(7), 1, 1, 1, ""], [T(7), T(9), 0, 1, 1, ""]]
@@ -147,11 +148,16 @@ nacht([(x, 1, i, 5, False) for i, x in enumerate(["fox", "cat", "person", "fox",
 # --- vor dem Merker: das Protokoll ------------------------------------------------------------------------------------
 nacht(seg=[], log="2026-12-24 22:03:00  [sys]  Armed in 60 s\n2026-12-24 22:04:00  [sys]  Armed now - alarms are active\n2026-12-25 07:00:00  [sys]  Disarmed - no alarms\n")
 r = bau(); ok(z(r) == "Ruhige Nacht, nichts gesehen | Schutz war an von 22:04 bis 07:00.", "ohne Merker aus dem Protokoll (%s)" % z(r))
+ok(r["tiles"]["report"] == "nicht gesendet", "Nachtbericht nicht gesendet (%s)" % r["tiles"]["report"])
+nacht(log="2026-12-25 07:00:31  [web]  Night report sent: Quiet night\n"); r = bau(); ok(r["tiles"]["report"] == "kam um 07:00", "nach einem Neustart steht der Bericht nur im Protokoll (%s)" % r["tiles"]["report"])
 nacht(seg=[], armed=False, log="2026-12-23 09:00:00  [sys]  Disarmed - no alarms\n"); r = bau(); ok(r["st"]["kind"] == "unarmed", "Protokoll: aus seit gestern (%s)" % z(r))
 nacht(seg=[], log="2026-12-24 21:00:00  [sys]  Armed\n2026-12-25 02:50:45  [sys]  Back after an unexpected end: MoveEye was off for 80 min. (power cut / crash) – now Watchful again\n")
 r = bau(); ok("MoveEye war 1 h 20 min aus" in z(r) and "01:30 bis 02:50" in z(r), "Protokoll: Absturz (%s)" % z(r))
 d = nacht(seg=[]); p = os.path.join(d, "climate", "2026-12-25.json"); json.dump([x for x in json.load(open(p)) if not "03:00" < x[0] < "04:30"], open(p, "w"))
 r = bau(); ok(r["st"]["kind"] == "off" and "ausgeschaltet" in z(r), "10-Minuten-Werte: Lücke ohne Protokoll = ausgeschaltet (%s)" % z(r))
+
+d = nacht(seg=[]); [os.remove(p) for p in __import__("glob").glob(os.path.join(d, "climate", "*"))]; r = bau(name="neu")
+ok(z(r) == "MoveEye war 11 h aus | 20:00 bis 07:00. Was da war, fehlt." and not r["band"]["prot"], "neues Gerät, lief in dieser Nacht gar nicht (%s)" % z(r)); nie_ruhig(r, "gar nicht gelaufen")
 
 # --- der Merker --------------------------------------------------------------------------------------------------------
 d = nacht(); LN.update(seg=[], m0=time.monotonic() - 9999); t0 = 1700000000.0
