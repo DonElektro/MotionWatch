@@ -1230,8 +1230,8 @@ CHECKOUT_DATEIEN = ["ci.yml", "sim_pi.yml", "ps5_bruecke.yml"]      # workflows 
 
 
 def checkout_fehler(text):
-    """every checkout of a workflow = two steps: the first with a time limit and «continue-on-error», the second only after a failure,
-    with a limit, WITHOUT «continue-on-error» (else a real error would be green) and with the same «with:» -> list of errors"""
+    """every checkout of a workflow = three steps: the first with a time limit and «continue-on-error»; only after a failure: kill the
+    old git (on Linux it outlives the time limit and writes into the second try, seen 25.12.2026) and the second checkout, with a limit, WITHOUT «continue-on-error» (else a real error would be green) and with the same «with:» -> list of errors"""
     schritte = [re.sub(r"(?m)^\s*#.*\n?", "", x) for x in re.split(r"(?m)^      - ", text)[1:]]
     schritte = [re.split(r"\n {0,5}\S", x)[0] for x in schritte]             # the last step of a job ends at the next job
     mit = lambda x: x.split("        with:\n", 1)[1].rstrip() if "        with:\n" in x else ""
@@ -1242,6 +1242,11 @@ def checkout_fehler(text):
         i += 1
         if "uses: actions/checkout@" not in a:
             continue
+        ende = schritte[i] if i < len(schritte) else ""
+        if "pkill -9 '^git'" in ende and hat(ende, r"if: steps\.quelltext\.outcome == 'failure'"):
+            i += 1
+        else:
+            f.append("altes git wird vor dem zweiten Checkout nicht beendet")
         b = schritte[i] if i < len(schritte) else ""
         if not (hat(a, "id: quelltext") and hat(a, r"timeout-minutes: \d+") and hat(a, "continue-on-error: true")):
             f.append("Checkout ohne Zeitgrenze (id: quelltext, timeout-minutes, continue-on-error): %s" % a.split("\n")[0])
@@ -1493,12 +1498,14 @@ def selbsttest():
         if os.path.isfile(yml):
             f += ["%s: %s" % (name, x) for x in checkout_fehler(open(yml, encoding="utf-8").read())]
     gut = ("    steps:\n      - name: Quelltext holen\n        id: quelltext\n        uses: actions/checkout@v4\n        timeout-minutes: 6\n"
-           "        continue-on-error: true\n        with:\n          ref: x\n      - name: nochmals\n"
+           "        continue-on-error: true\n        with:\n          ref: x\n      - name: beenden\n"
+           "        if: steps.quelltext.outcome == 'failure'\n        run: pkill -9 '^git' || true\n      - name: nochmals\n"
            "        if: steps.quelltext.outcome == 'failure'\n        uses: actions/checkout@v4\n        timeout-minutes: 10\n"
            "        with:\n          ref: x\n      - run: true\n")
     if checkout_fehler(gut):
         f.append("checkout_fehler: guter Fall ist rot: %s" % checkout_fehler(gut))
     for was, schlecht in (("ohne Wiederholung", gut.split("      - name: nochmals")[0]),
+                          ("altes git läuft weiter", gut.replace("pkill -9 '^git' || ", "")),
                           ("nackt", "    steps:\n      - uses: actions/checkout@v4\n"),
                           ("anderer Stand", gut[::-1].replace("x :fer", "y :fer", 1)[::-1]),
                           ("zweites Mal verschluckt", gut.replace("minutes: 10\n", "minutes: 10\n        continue-on-error: true\n")),

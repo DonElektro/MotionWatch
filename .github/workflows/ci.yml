@@ -111,6 +111,10 @@ jobs:
             ${{ inputs.vorlauf && '/quelle/' || 'werkzeuge' }}
             ${{ inputs.vorlauf && '/simulator3d/scripts/' || 'werkzeuge' }}
             ${{ inputs.vorlauf && '/druckstudio/' || 'werkzeuge' }}
+      - name: Hängendes git beenden (sonst schreibt es in den zweiten Versuch hinein)
+        if: steps.quelltext.outcome == 'failure'
+        shell: bash
+        run: pkill -9 '^git' || taskkill //F //T //IM 'git*' || true
       - name: Quelltext nochmals holen (nur wenn das erste Mal hängt oder scheitert)
         if: steps.quelltext.outcome == 'failure'
         uses: actions/checkout@v4
@@ -151,6 +155,10 @@ jobs:
         uses: actions/checkout@v4
         timeout-minutes: 6
         continue-on-error: true
+      - name: Hängendes git beenden (sonst schreibt es in den zweiten Versuch hinein)
+        if: steps.quelltext.outcome == 'failure'
+        shell: bash
+        run: pkill -9 '^git' || taskkill //F //T //IM 'git*' || true
       - name: Quelltext nochmals holen (nur wenn das erste Mal hängt oder scheitert)
         if: steps.quelltext.outcome == 'failure'
         uses: actions/checkout@v4
@@ -185,6 +193,10 @@ jobs:
         uses: actions/checkout@v4
         timeout-minutes: 6
         continue-on-error: true
+      - name: Hängendes git beenden (sonst schreibt es in den zweiten Versuch hinein)
+        if: steps.quelltext.outcome == 'failure'
+        shell: bash
+        run: pkill -9 '^git' || taskkill //F //T //IM 'git*' || true
       - name: Quelltext nochmals holen (nur wenn das erste Mal hängt oder scheitert)
         if: steps.quelltext.outcome == 'failure'
         uses: actions/checkout@v4
@@ -222,6 +234,10 @@ jobs:
         uses: actions/checkout@v4
         timeout-minutes: 6
         continue-on-error: true
+      - name: Hängendes git beenden (sonst schreibt es in den zweiten Versuch hinein)
+        if: steps.quelltext.outcome == 'failure'
+        shell: bash
+        run: pkill -9 '^git' || taskkill //F //T //IM 'git*' || true
       - name: Quelltext nochmals holen (nur wenn das erste Mal hängt oder scheitert)
         if: steps.quelltext.outcome == 'failure'
         uses: actions/checkout@v4
@@ -264,6 +280,10 @@ jobs:
         uses: actions/checkout@v4
         timeout-minutes: 6
         continue-on-error: true
+      - name: Hängendes git beenden (sonst schreibt es in den zweiten Versuch hinein)
+        if: steps.quelltext.outcome == 'failure'
+        shell: bash
+        run: pkill -9 '^git' || taskkill //F //T //IM 'git*' || true
       - name: Quelltext nochmals holen (nur wenn das erste Mal hängt oder scheitert)
         if: steps.quelltext.outcome == 'failure'
         uses: actions/checkout@v4
@@ -388,6 +408,10 @@ jobs:
           sparse-checkout: |
             simulator3d
             werkzeuge
+      - name: Hängendes git beenden (sonst schreibt es in den zweiten Versuch hinein)
+        if: steps.quelltext.outcome == 'failure'
+        shell: bash
+        run: pkill -9 '^git' || taskkill //F //T //IM 'git*' || true
       - name: Quelltext nochmals holen (nur wenn das erste Mal hängt oder scheitert)
         if: steps.quelltext.outcome == 'failure'
         uses: actions/checkout@v4
@@ -415,6 +439,10 @@ jobs:
         continue-on-error: true
         with:
           sparse-checkout: werkzeuge/usb_installer
+      - name: Hängendes git beenden (sonst schreibt es in den zweiten Versuch hinein)
+        if: steps.quelltext.outcome == 'failure'
+        shell: bash
+        run: pkill -9 '^git' || taskkill //F //T //IM 'git*' || true
       - name: Quelltext nochmals holen (nur wenn das erste Mal hängt oder scheitert)
         if: steps.quelltext.outcome == 'failure'
         uses: actions/checkout@v4
@@ -460,6 +488,10 @@ jobs:
         uses: actions/checkout@v4
         timeout-minutes: 6
         continue-on-error: true
+      - name: Hängendes git beenden (sonst schreibt es in den zweiten Versuch hinein)
+        if: steps.quelltext.outcome == 'failure'
+        shell: bash
+        run: pkill -9 '^git' || taskkill //F //T //IM 'git*' || true
       - name: Quelltext nochmals holen (nur wenn das erste Mal hängt oder scheitert)
         if: steps.quelltext.outcome == 'failure'
         uses: actions/checkout@v4
@@ -504,6 +536,10 @@ jobs:
         uses: actions/checkout@v4
         timeout-minutes: 6
         continue-on-error: true
+      - name: Hängendes git beenden (sonst schreibt es in den zweiten Versuch hinein)
+        if: steps.quelltext.outcome == 'failure'
+        shell: bash
+        run: pkill -9 '^git' || taskkill //F //T //IM 'git*' || true
       - name: Quelltext nochmals holen (nur wenn das erste Mal hängt oder scheitert)
         if: steps.quelltext.outcome == 'failure'
         uses: actions/checkout@v4
@@ -541,6 +577,10 @@ jobs:
         continue-on-error: true
         with:
           sparse-checkout: werkzeuge
+      - name: Hängendes git beenden (sonst schreibt es in den zweiten Versuch hinein)
+        if: steps.quelltext.outcome == 'failure'
+        shell: bash
+        run: pkill -9 '^git' || taskkill //F //T //IM 'git*' || true
       - name: Quelltext nochmals holen (nur wenn das erste Mal hängt oder scheitert)
         if: steps.quelltext.outcome == 'failure'
         uses: actions/checkout@v4
@@ -571,6 +611,10 @@ jobs:
         uses: actions/checkout@v4
         timeout-minutes: 6
         continue-on-error: true
+      - name: Hängendes git beenden (sonst schreibt es in den zweiten Versuch hinein)
+        if: steps.quelltext.outcome == 'failure'
+        shell: bash
+        run: pkill -9 '^git' || taskkill //F //T //IM 'git*' || true
       - name: Quelltext nochmals holen (nur wenn das erste Mal hängt oder scheitert)
         if: steps.quelltext.outcome == 'failure'
         uses: actions/checkout@v4
@@ -638,6 +682,10 @@ jobs:
         uses: actions/checkout@v4
         timeout-minutes: 6
         continue-on-error: true
+      - name: Hängendes git beenden (sonst schreibt es in den zweiten Versuch hinein)
+        if: steps.quelltext.outcome == 'failure'
+        shell: bash
+        run: pkill -9 '^git' || taskkill //F //T //IM 'git*' || true
       - name: Quelltext nochmals holen (nur wenn das erste Mal hängt oder scheitert)
         if: steps.quelltext.outcome == 'failure'
         uses: actions/checkout@v4
@@ -739,6 +787,10 @@ jobs:
         uses: actions/checkout@v4
         timeout-minutes: 6
         continue-on-error: true
+      - name: Hängendes git beenden (sonst schreibt es in den zweiten Versuch hinein)
+        if: steps.quelltext.outcome == 'failure'
+        shell: bash
+        run: pkill -9 '^git' || taskkill //F //T //IM 'git*' || true
       - name: Quelltext nochmals holen (nur wenn das erste Mal hängt oder scheitert)
         if: steps.quelltext.outcome == 'failure'
         uses: actions/checkout@v4
@@ -814,6 +866,10 @@ jobs:
         continue-on-error: true
         with:
           sparse-checkout: werkzeuge
+      - name: Hängendes git beenden (sonst schreibt es in den zweiten Versuch hinein)
+        if: steps.quelltext.outcome == 'failure'
+        shell: bash
+        run: pkill -9 '^git' || taskkill //F //T //IM 'git*' || true
       - name: Quelltext nochmals holen (nur wenn das erste Mal hängt oder scheitert)
         if: steps.quelltext.outcome == 'failure'
         uses: actions/checkout@v4
