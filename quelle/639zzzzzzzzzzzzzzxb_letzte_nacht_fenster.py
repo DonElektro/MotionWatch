@@ -153,8 +153,8 @@ def _ln_tk_malen(app, st, lab, F):
         c.destroy()
     T.clear(); st["bilder"] = []
     root, P, fnt = app.root, C["panel"], lambda n, b=False: ("DejaVu Sans", n) + (("bold",) if b else ())
-    breit = max(320, st["w"] or 320) - 14; zwei = breit >= 886
-    sp = (breit - 12) // 2 if zwei else breit
+    breit = max(320, st["w"] or 320) - 4; zwei = breit >= 886
+    sp = breit // 2 if zwei else breit; sp2 = sp - 12 if zwei else sp        # the picture on the left, the band on the right
     feld = lambda p, **k: tk.Frame(p, bg=P, highlightthickness=0 if tk_apple() else 1, highlightbackground=C["line"], **k)
     oben = tk.Frame(innen, bg=C["bg"]); oben.pack(fill="x", padx=(4, 0))
     li = tk.Frame(oben, bg=C["bg"], width=sp); re_ = tk.Frame(oben, bg=C["bg"], width=sp)
@@ -203,7 +203,7 @@ def _ln_tk_malen(app, st, lab, F):
     # --- the night as a band, three small fields
     kopf = lambda p, t: tk.Label(p, text=t, bg=C["bg"], fg=C["mut"], font=fnt(10, True), anchor="w")
     kopf(re_, d["span"]).pack(fill="x", padx=4, pady=(0 if zwei else 14, 6))
-    b = feld(re_, padx=18, pady=12); b.pack(fill="x"); T["band"] = _ln_tk_band(app, b, d["band"], sp - 40, lab, F); tk_rund(b, 16)
+    b = feld(re_, padx=18, pady=12); b.pack(fill="x"); T["band"] = _ln_tk_band(app, b, d["band"], sp2 - 40, lab, F); tk_rund(b, 16)
     z = tk.Frame(re_, bg=C["bg"]); z.pack(fill="x", pady=(12, 0)); T["zahlen"] = []
     werte = [("alarms", str(d["alarms"]), F["red"] if d["alarms"] else F["grn"])]
     if d["bat"]:
