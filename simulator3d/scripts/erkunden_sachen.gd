@@ -828,11 +828,15 @@ func _process(dt: float) -> void:
 		_msg.visible = false
 	if _menu.visible:
 		var mw := minf(440.0, s.x - 16.0)
-		var mh: float = minf(_menu_box.get_combined_minimum_size().y, s.y - 40.0)   # never higher than the screen
+		var unten: float = s.y - 8.0
+		var rp = main.get("rover_pad")
+		if s.x < 600.0 and rp is Control and (rp as Control).is_visible_in_tree():   # phone upright: above the stick, not below it
+			unten = clampf((rp as Control).get_global_rect().position.y - 6.0, s.y * 0.5, unten)
+		var mh: float = minf(_menu_box.get_combined_minimum_size().y, unten - 32.0)   # never higher than the screen
 		_menu_scroll.custom_minimum_size = Vector2(0, mh)
 		_menu.custom_minimum_size = Vector2(mw, 0)
 		_menu.size = Vector2(mw, 0)
-		_menu.position = Vector2((s.x - mw) * 0.5, clampf(maxf(oben + 40.0, s.y * 0.3), 4.0, maxf(4.0, s.y - _menu.size.y - 8.0)))
+		_menu.position = Vector2((s.x - mw) * 0.5, clampf(maxf(oben + 40.0, s.y * 0.3), 4.0, maxf(4.0, unten - _menu.size.y)))
 	if fernglas:
 		(_fg_maske.material as ShaderMaterial).set_shader_parameter("aspect", s.x / maxf(1.0, s.y))
 		_fg_text.text = str(int(round(zoom))) + "×" + (("  " + T.t("Nachtsicht")) if nacht else "")
