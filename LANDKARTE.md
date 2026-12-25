@@ -2655,7 +2655,7 @@ Bedienleiste und einklappbarer Kopf (ein gemeinsamer Baustein für jede Web-Seit
 - Themen (CI): programm, web
 - Tests: `werkzeuge/joystick_klappen_test.py`, `werkzeuge/lange_seiten_klappen_test.py`, `werkzeuge/led_punkte_test.py`, `werkzeuge/leiste_test.py`, `werkzeuge/seiten_tempo_test.py`, `werkzeuge/wasdas_zoom_test.py` · Selbsttest `_mwb_selftest`
 
-### `639p_ui_gemeinsam.py` · 3165 Zeilen
+### `639p_ui_gemeinsam.py` · 3145 Zeilen
 gemeinsame Menü-Datei MoveEye ↔ MoveEye Sim (simulator3d/ui_gemeinsam.json, P1 «totale Integration», Besitzer 31.10.2026): Gruppen-IDs, Namen, Symbole, Reihenfolge, Texte der Leiste, geteilte Einstellungen; Selbsttest prüft beide Seiten dagegen.
 - Einstieg (Kopf): UI_GEMEINSAM (simulator3d/ui_gemeinsam.json, von bauen.py eingebettet – nicht von Hand ändern), ui_gem_tr(), ui_gem_gid(), ui_gem_groups(), sim_features(), ui_gem_check()
 - Entscheide (Kopf): eine Einfach/Experte-Wahl, eine Sprache, Auf-/Zuklappen nicht teilen, «Sensoren» → «Zusatzgeräte» (Besitzer 31.10.2026); Unterabschnitte und Gruppen der Einstellungen (06.12.2026); Theme bleibt pro Gerät (01.11.2026)
@@ -5115,7 +5115,7 @@ Netzwerk-Kamera löschen = überall weg (Besitzer 20.12.2026: gelöschte Netzwer
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: `werkzeuge/unterwegs_reihenfolge_test.py` · Selbsttest `mo_selftest`
 
-### `639zzzzzzzzzzzzzv_stil_apple.py` · 842 Zeilen
+### `639zzzzzzzzzzzzzv_stil_apple.py` · 845 Zeilen
 wählbarer Stil «Klassisch / Liste / Kacheln» für die Webseite (Besitzer 21.12.2026; «Kacheln» und der
 - Einstieg (Kopf): _pf_stil() (PAGE_FILTERS), ST_CSS / KA_CSS / KA_IC_JS / ST_HEAD_JS / ST_JS, st_tx(); Zeile «Stil» unter Einstellungen › Darstellung (MS_PAGES «settings», Karte #st-card nach #fx-card); Wert «mw-stil» (classic | apple = «Liste» | kacheln) in web_ui (wie «mw-icons» / «mw-theme»: für alle Geräte)
 - Entscheide (Kopf): Stil wählbar Klassisch / Apple, ab Werk Klassisch, nur Web zuerst (Besitzer 21.12.2026, Codewort 01:56); neuer Stil «Kacheln», «Apple» heisst sichtbar «Liste», «Klassisch» bleibt vorerst ab Werk (Besitzer 25.12.2026, Codewort 00:24) – siehe unten wörtlich

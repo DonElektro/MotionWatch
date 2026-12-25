@@ -360,6 +360,9 @@ def main():
                 pruef(bool(c) and c["y"] == 1 and all(b[3] >= 44 and b[4] for b in c["b"]) and c["breit"] <= 1 and k2 in c["p"] and k3 in c["p"] and "Apple" not in c["p"],
                       "%s: drei Knöpfe nebeneinander, mindestens 44 px, Name ganz lesbar, Erklärung nennt die Namen" % L)
                 if L == "de":
+                    laden(pg, "/settings?stil=1", 4.0)               # the link of «Neu in dieser Version»
+                    pruef(pg.evaluate("() => { const c = document.querySelector('#ms-page #st-card'); return !!c && c.checkVisibility() && c.getBoundingClientRect().top < innerHeight; }"),
+                          "/settings?stil=1 öffnet die Karte «Stil»")
                     pg.click("#st-card .fx-pick button[data-v=kacheln]"); pg.wait_for_timeout(1500)
                     z = pg.evaluate(ZUSTAND)
                     pruef(z["apple"] and z["kacheln"], "«Kacheln» antippen: die Seite wechselt sofort (mw-apple + mw-kacheln)")
