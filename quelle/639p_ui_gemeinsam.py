@@ -1402,6 +1402,125 @@ false
 },
 "neu_punkte":{
 "moveeye":{
+"5.34.0":{
+"punkte":[
+{
+"id":"guthaben",
+"ziel":{
+"einstellung":"buero_status_on"
+},
+"name":{
+"de":"Claude-Guthaben im Status fürs Büro",
+"en":"Claude credit in the status for the office",
+"fr":"Crédit Claude dans l’état pour le bureau",
+"it":"Credito Claude nello stato per l’ufficio",
+"rm":"Credit da Claude en il stadi per il biro"
+},
+"text":{
+"de":"Mit einem Monatsbudget steht in der Status-Datei auch, wie viel Prozent vom Claude-Guthaben übrig sind. Nie Beträge.",
+"en":"With a monthly budget, the status file also says how much of the Claude credit is left, in percent. Never amounts.",
+"fr":"Avec un budget mensuel, le fichier d’état indique aussi le crédit Claude restant en pour cent. Jamais de montants.",
+"it":"Con un budget mensile, il file di stato indica anche il credito Claude rimanente in percento. Mai importi.",
+"rm":"Cun in budget mensil stat en la datoteca dal stadi era quant credit da Claude che resta en pertschient. Mai imports."
+},
+"link":{
+"de":"Zum Schalter ›",
+"en":"To the switch ›",
+"fr":"Vers l’interrupteur ›",
+"it":"All’interruttore ›",
+"rm":"Tar l’interruptur ›"
+}
+},
+{
+"id":"verschollen",
+"ziel":{
+"seite":"/party"
+},
+"name":{
+"de":"Verschollen im Bergtal: neue Aufgaben",
+"en":"Verschollen im Bergtal: new tasks",
+"fr":"Verschollen im Bergtal : nouvelles épreuves",
+"it":"Verschollen im Bergtal: nuove prove",
+"rm":"Verschollen im Bergtal: novas incumbensas"
+},
+"text":{
+"de":"Blinkzeichen nachtippen, unterwegs den Weg wählen und am Felsturm klettern. In der Spielecke einmal «Installieren / aktualisieren» antippen.",
+"en":"Tap the light signals, choose the way and climb the rock tower. In the game corner, tap «Install / update» once.",
+"fr":"Reproduire les signaux lumineux, choisir le chemin et grimper à la tour rocheuse. Dans le coin jeux, toucher une fois «Installer / mettre à jour».",
+"it":"Ripetere i segnali luminosi, scegliere la via e arrampicare sulla torre di roccia. Nell’angolo giochi toccare una volta «Installa / aggiorna».",
+"rm":"Repeter ils segnals da glisch, tscherner la via e raiver vi da la tur da grip. En il chantun da gieus tutgar ina giada «Installar / actualisar»."
+},
+"link":{
+"de":"Zur Spielecke ›",
+"en":"To the game corner ›",
+"fr":"Vers le coin jeux ›",
+"it":"All’angolo giochi ›",
+"rm":"Tar il chantun da gieus ›"
+}
+},
+{
+"id":"testseite",
+"ziel":{
+"seite":"/homepage"
+},
+"name":{
+"de":"Homepage «Testen»: Fenster ganz zuschieben",
+"en":"Homepage «Test»: slide a window shut",
+"fr":"Page d’accueil «Tester» : fermer une fenêtre en glissant",
+"it":"Homepage «Prova»: chiudere del tutto una finestra",
+"rm":"Pagina d’entrada «Empruvar»: serrar dal tut ina fanestra"
+},
+"text":{
+"de":"Den Griff bis an den Rand ziehen: Ein Fenster ist zu und läuft weiter. Griff antippen oder ziehen öffnet es wieder.",
+"en":"Drag the handle to the edge: one window is shut and keeps running. Tap or drag the handle to open it again.",
+"fr":"Tirer la poignée jusqu’au bord : une fenêtre se ferme et continue de tourner. Toucher ou tirer la poignée la rouvre.",
+"it":"Trascinare la maniglia fino al bordo: una finestra si chiude e continua a funzionare. Toccare o trascinare la maniglia la riapre.",
+"rm":"Trair il manetsch fin a l’ur: ina fanestra è serrada e funcziunescha vinavant. Tutgar u trair il manetsch l’avra puspè."
+},
+"link":{
+"de":"Zur Homepage ›",
+"en":"To the homepage ›",
+"fr":"Vers la page d’accueil ›",
+"it":"Alla homepage ›",
+"rm":"Tar la pagina d’entrada ›"
+}
+},
+{
+"id":"neufenster",
+"ziel":{
+"einstellung":"news_popup"
+},
+"name":{
+"de":"«Neu in dieser Version» auf jeder Hauptseite",
+"en":"«New in this version» on every main page",
+"fr":"«Nouveau dans cette version» sur chaque page principale",
+"it":"«Novità di questa versione» su ogni pagina principale",
+"rm":"«Nov en questa versiun» sin mintga pagina principala"
+},
+"text":{
+"de":"Das Fenster erscheint nach einem Update auf jeder Hauptseite, auch wenn du in die offene App zurückkehrst. «Später» gilt, bis du die App ganz schliesst und neu öffnest.",
+"en":"After an update the window appears on every main page, also when you return to the open app. «Later» counts until you close the app completely and open it again.",
+"fr":"Après une mise à jour, la fenêtre apparaît sur chaque page principale, aussi quand tu reviens dans l’app ouverte. «Plus tard» vaut jusqu’à ce que tu fermes complètement l’app et la rouvres.",
+"it":"Dopo un aggiornamento la finestra appare su ogni pagina principale, anche quando torni nell’app aperta. «Più tardi» vale finché chiudi del tutto l’app e la riapri.",
+"rm":"Suenter in’actualisaziun cumpara la fanestra sin mintga pagina principala, era sche ti returnas en l’app averta. «Pli tard» vala fin che ti serras dal tut l’app ed avras puspè ella."
+},
+"link":{
+"de":"Zum Schalter ›",
+"en":"To the switch ›",
+"fr":"Vers l’interrupteur ›",
+"it":"All’interruttore ›",
+"rm":"Tar l’interruptur ›"
+}
+}
+],
+"klein":{
+"de":"«Gesehen» gilt weiter für alle Geräte zusammen. Während du tippst oder im Vollbild bist, wartet das Fenster.",
+"en":"«Seen» still counts for all devices together. While you type or use the full screen, the window waits.",
+"fr":"«Vu» vaut toujours pour tous les appareils ensemble. Pendant que tu écris ou en plein écran, la fenêtre attend.",
+"it":"«Visto» vale sempre per tutti i dispositivi insieme. Mentre scrivi o sei a schermo intero, la finestra aspetta.",
+"rm":"«Vis» vala vinavant per tut ils apparats ensemen. Entant che ti scrivas u es en il maletg entir, spetga la fanestra."
+}
+},
 "5.33.0":{
 "punkte":[
 {
