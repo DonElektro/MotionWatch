@@ -1213,6 +1213,8 @@ func _hund_klappen(zu: bool) -> void:
 func _anordnen() -> void:
 	if not is_inside_tree() or not h.running or not h.spiel._geht():
 		return
+	if h._ui == null or h.spiel._bar == null:                # (noch keine Knöpfe: später nochmals, _geordnet bleibt aus)
+		return
 	_geordnet = true
 	var s: Vector2 = get_viewport().get_visible_rect().size
 	var p = _ex().person
