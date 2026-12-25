@@ -830,7 +830,7 @@ func _process(dt: float) -> void:
 		var mw := minf(440.0, s.x - 16.0)
 		var unten: float = s.y - 8.0
 		var ha = main.get("handy")
-		for st in [main.get("rover_pad"), ha.get("dpad") if ha != null else null]:   # phone upright: above the stick, not below it
+		for st in [main.get("rover_pad"), ha.get("dpad") if ha != null else null, ha.get("geh") if ha != null else null]:   # phone upright: above the stick, not below it
 			if s.x < 600.0 and st is Control and (st as Control).is_visible_in_tree():
 				unten = minf(unten, maxf(s.y * 0.5, (st as Control).get_global_rect().position.y - 6.0))
 		var mh: float = minf(_menu_box.get_combined_minimum_size().y, unten - 32.0)   # never higher than the screen
