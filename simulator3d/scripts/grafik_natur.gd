@@ -276,7 +276,7 @@ func _haze(on: bool, st := 0, top := Color.BLACK, hor := Color.BLACK, sl := Colo
 		_dunst_mat.set_shader_parameter("noise_tex", main.noise_tex)
 		_dunst_mat.render_priority = 100
 		_dunst.material_override = _dunst_mat
-		_dunst.layers = main.HELPER_LAYER
+		_dunst.layers = main.HELPER_LAYER | main.FOTO_LAYER      # (window and the saved photo of the photo mode)
 		_dunst.custom_aabb = AABB(Vector3.ONE * -1.0e5, Vector3.ONE * 2.0e5)
 		_dunst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		main.add_child(_dunst)

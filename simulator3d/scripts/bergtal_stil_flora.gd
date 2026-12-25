@@ -190,7 +190,7 @@ func _viele(key: Vector2i, mesh: Mesh, xs: Array, cs: Array, mat: Material) -> i
 		mm.set_instance_color(i, cs[i] if not cs.is_empty() else Color.WHITE)
 	var vi := MultiMeshInstance3D.new()
 	vi.multimesh = mm
-	vi.layers = m.HELPER_LAYER
+	vi.layers = m.HELPER_LAYER | m.FOTO_LAYER            # (the saved photo of the photo mode shows them too)
 	vi.material_override = mat
 	vi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	vi.visibility_range_end = _weit + FELD * 0.71 + 2.0
