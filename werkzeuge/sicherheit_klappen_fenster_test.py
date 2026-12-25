@@ -25,6 +25,8 @@ import sys
 import tempfile
 import time
 
+import ausgelassen
+
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FEHLER = []
 
@@ -182,12 +184,14 @@ def main():
         return innen(datei, a.bilder)
     if subprocess.run([sys.executable, "-c", "import tkinter"], capture_output=True).returncode != 0:
         print("übersprungen: dieses Python hat kein tkinter (%s)" % sys.executable)
+        ausgelassen.melden("Pi-Fenster (ganzer Test)", "tkinter fehlt")
         return 0
     env = dict(os.environ)
     xv = None
     if not env.get("DISPLAY"):
         if not shutil.which("Xvfb"):
             print("übersprungen: kein DISPLAY und kein Xvfb")
+            ausgelassen.melden("Pi-Fenster (ganzer Test)", "Xvfb fehlt")
             return 0
         n = 60 + os.getpid() % 30
         xv = subprocess.Popen(["Xvfb", ":%d" % n, "-screen", "0", "1024x1500x24"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

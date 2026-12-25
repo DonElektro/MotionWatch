@@ -35,6 +35,8 @@ import threading
 import time
 import urllib.request
 
+import ausgelassen
+
 HIER = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HIER)
 FEHLER = []
@@ -309,6 +311,7 @@ def fall_c(prog, bilder):
     xv, disp = xvfb()
     if not py or not disp:
         print("  übersprungen: kein Python mit tkinter (%s) oder kein Xvfb / DISPLAY (%s)" % (py or "-", disp or "-"))
+        ausgelassen.melden("Teil C, das Kästchen", "tkinter oder Xvfb fehlt")
         return
     if not shutil.which("import") and subprocess.run([py, "-c", "from PIL import ImageGrab"], capture_output=True).returncode != 0:
         print("  (Bilder: weder ImageMagick «import» noch Pillow für %s - Bilder fehlen dann)" % py)

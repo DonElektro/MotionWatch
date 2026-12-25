@@ -16,6 +16,12 @@
    bleibt die Balance gleich. S.echt = Spielzeit auf der Spieluhr, S.wirk = wirklich gespielte Sekunden.
    TEST: K.bot() spielt wie ein vernünftiger Mensch (mit Lese- und Denkzeit) und zählt die echte Spielzeit (S.echt);
    K.bot(S, {kapitel: 2}) spielt weiter bis zum Ende von Kapitel 2.
+   BLINKZEICHEN: beim Neustart der Station (Schritt 5) tippt man das Zeichen selbst nach (Karte 'blink', K.blink, K.ZEICHEN =
+   dreimal kurz, einmal lang wie in der ganzen Geschichte); nach zwei Fehlern sagt MoveEye es vor.
+   UNTERWEGS: auf halbem Weg jedes Ausflugs fragt eine Karte (art 'wahl', id 'weg') nach dem Weg: kurz und steil (halbe Restzeit,
+   1 Essen), lang und sicher (anderthalbe Restzeit, Holz oder Beeren), Maggie nach (gleiche Zeit, Überraschung).
+   KLETTERSTELLE: beim ersten Besuch am Felsturm tippt man fünf Griffe der Reihe nach an (Karte 'griff', K.griff, K.GRIFFE);
+   Livia sagt sie an und sichert, abstürzen kann man nicht.
    KAPITEL 2 «Drei Tage» (ab GS-1.24): beginnt nach dem Ende von Kapitel 1 mit «Kapitel 2 beginnen» (S.k2 = Zustand des Kapitels,
    null vorher). Der Messwert aus der Zukunft sagt einen Sturm in drei Tagen voraus (S.k2.d = Tag des Sturms, er kommt am Abend
    dieses Tages – vorbereitet oder nicht, niemand kommt zu Schaden). Kleine neue Regel: die Station misst jetzt – jeden Morgen
@@ -360,7 +366,48 @@
       } }
     ]
   };
+  // ---- Unterwegs entscheiden: auf halbem Weg jedes Ausflugs eine Karte mit drei Wegen (niemand kommt zu Schaden) ----
+  function wegRest(S) { return S.trip ? Math.max(1, S.trip.bis - S.t) : 1; }
+  function wegSek(S, f) { return 'noch ' + Math.ceil(wegRest(S) * f) + ' s'; }
+  function wegNeu(S, f) { if (!S.trip) return; var r = wegRest(S) * f; S.trip.ab = S.t - r; S.trip.bis = S.t + r; }      // der Balken bleibt in der Mitte
+  function wegFund(S) { return K.cap(S, 'holz') - S.r.holz >= 3 ? 'holz' : 'essen'; }        // Holzlager voll: Beeren statt Holz
+  WAHL.weg = [
+    { t: 'Kurz und steil', i: function (S) { return wegSek(S, 0.5) + ' · ' + (S.r.essen >= 1 ? 'kostet 1 Essen' : 'ohne Essen macht dich das müde'); }, fn: function (S) {
+      wegNeu(S, 0.5);
+      if (S.r.essen >= 1) { S.r.essen--; log(S, 'n', 'Du nimmst den steilen Weg. Danach brauchst du eine Pause und etwas zu essen. (−1 Essen)'); }
+      else { S.muede = true; log(S, 'n', 'Du nimmst den steilen Weg, mit leerem Magen. Das macht müde.'); }
+    } },
+    { t: 'Lang und sicher', i: function (S) { return wegSek(S, 1.5) + ' · du sammelst ' + (wegFund(S) === 'holz' ? '3 Holz' : 'Beeren'); }, fn: function (S) {
+      var r = wegFund(S), g = gib(S, r, r === 'holz' ? 3 : 2);
+      wegNeu(S, 1.5);
+      log(S, 'n', 'Du nimmst den langen Weg und sammelst ' + (r === 'holz' ? 'trockene Äste' : 'Beeren') + '. (+' + g + ' ' + NAME[r] + ')');
+    } },
+    { t: HUND + ' nach', i: function (S) { return wegSek(S, 1) + ' · vielleicht findet sie etwas'; }, fn: function (S) {
+      var it = bedarfItems(S), r = zufall(S), g;
+      if (it && r < 0.4) { gib(S, it, 1); log(S, 'n', HUND + ' führt dich zu einem alten Rastplatz. Dort liegt etwas Brauchbares. (+1 ' + NAME[it] + ')'); }
+      else if (r < 0.75) { g = gib(S, 'essen', 2); log(S, 'n', HUND + ' kennt einen Pfad durch die Heidelbeeren. (+' + g + ' Essen)'); }
+      else log(S, 'n', HUND + ' folgt einem Murmeltier. Das Murmeltier gewinnt. Schön war es trotzdem.');
+    } }
+  ];
+  var WEG = {
+    geroell: 'Vor dem Geröll teilt sich die Spur: über die Blöcke oder aussen herum.',
+    see: 'Über dem See teilt sich der Pfad: den Hang hinunter oder in Kehren durch den Wald.',
+    wasserfall: 'Du hörst den Wasserfall schon. Eine Felsstufe führt direkt hin, ein Pfad geht aussen herum.',
+    kapelle: 'Bei den Lärchen teilt sich der Weg: die Wiese hinauf oder den alten Kirchweg entlang.',
+    stollen: 'Unter der Felswand teilt sich die Spur: die Schutthalde hinauf oder über den Grubenweg.',
+    lawine: 'Vor dir liegt die Rinne: direkt hinauf oder in weiten Bögen am Rand.',
+    station: 'Unter dem Grat teilt sich der Steig: die Rippe hinauf oder über den Sattel.',
+    sennerei: 'Hinter dem Stollen teilt sich der Alpweg: durch den Graben oder über die Weiden.',
+    biwak: 'Am Fuss des Felsturms teilt sich die Spur. Livia lässt dich wählen.'
+  };
+  function wegOffen(S) { return S.karten.some(function (c) { return c.id === 'weg'; }); }
+  function wegKarte(S) {
+    S.trip.weg = 1;
+    karte(S, { art: 'wahl', id: 'weg', bild: 'weg', ueber: 'Unterwegs · ' + ORTE[S.trip.ort].name, titel: 'Welchen Weg nimmst du?',
+      z: [WEG[S.trip.ort], HUND + ' hat schon eine eigene Idee. Sie schaut dich an und wedelt.'] });
+  }
   K.WAHL = WAHL;
+  K.wahlListe = function (S, id) { return (WAHL[id] || []).map(function (o) { return { t: o.t, i: o.i ? o.i(S) : '' }; }); };
   K.wahlTexte = function (id) { return (WAHL[id] || []).map(function (o) { return o.t; }); };
 
   var LIVIA = [
@@ -689,16 +736,8 @@
           'Die Anzeige zeigt: «Neustart bereit». Balz hat recht: Das braucht klares Wetter.']);
         clip(S, 'c12');
       } else if (s === 4) {
-        S.station = 5;
-        karte(S, { art: 'bild', bild: 'ort:station', titel: 'Die Station misst', z: ['Du drückst den Knopf. Die Station summt, das Lämpchen wird grün.',
-          'Dreimal kurz, einmal lang – genau wie in deiner Aufnahme vom See.', 'MoveEye verbindet sich mit dem Logger. «Ich habe jetzt alles», sagt die Kamera. «Alle Stücke.»'] });
-        karte(S, { art: 'clip', id: 'ganz', nr: 13 });
-        S.clips.push('ganz');
-        karte(S, { art: 'bild', bild: 'daten', titel: 'Der letzte Messwert', z: ['Die Station zeigt ihre gespeicherten Werte. Die meisten sind normal.',
-          'Der letzte aber trägt ein Datum: in drei Tagen. Luftdruck, Wind, Temperatur – gemessen an einem Tag, der noch gar nicht war.',
-          'MoveEye: «Entweder ist meine Uhr kaputt – oder diese Station weiss etwas, das wir noch nicht wissen. Ich hoffe auf die Uhr.»'] });
-        if (S.leute.livia === 2) karte(S, { art: 'wahl', id: 'daten', bild: 'livia', titel: 'Livias Bitte', z: ['Livia hat dich gebeten, ihr zuerst zu zeigen, was auf der Station ist.', 'Was tust du?'] });
-        else ende(S);
+        karte(S, { art: 'blink', bild: 'blink', titel: 'Das Blinkzeichen', ein: '', fehler: 0, z: ['Du drückst den Knopf. Ein Lämpchen blinkt und wartet auf eine Antwort.',
+          'Den Takt kennst du aus deiner Aufnahme vom See. Tippe das Zeichen nach.'] });
       } else if (S.k2 && S.k2.sturm && !S.k2.stationNach) {
         S.k2.stationNach = true;
         ortKarte(S, id, 'Die Station nach dem Sturm', ['Die Station steht. Der Mast ist ein wenig schief, aber er hält.',
@@ -723,17 +762,60 @@
       } else { g = gib(S, 'holz', 4); gib(S, 'stoff', 1); log(S, 'n', 'Von der Sennerei bringst du alte Bretter und einen Melkschurz mit. (+' + g + ' Holz, +1 Stoff)'); }
     } else if (id === 'biwak') {
       if (!S.k2.biwak) {
-        S.k2.biwak = true;
-        ortKarte(S, id, 'Die Biwakschachtel', ['Livia klettert voraus, als hätte sie nie einen kaputten Knöchel gehabt. Das Seil läuft sauber durch ihre Hände.',
-          'Oben klebt eine rote Biwakschachtel am Fels. Drinnen: ein Schlafsack, ein Kocher, noch lauwarm. Ein Fernglas – auf eure Hütte gerichtet.',
-          'Unter einer Tasse liegen zwei Seiten aus dem Notizbuch. Livia: «Wer immer hier schläft – wir haben die Person knapp verpasst.»']);
-        seite(S, 's4'); seite(S, 's5');
+        karte(S, { art: 'griff', titel: 'Die Kletterstelle', n: 0, fehler: 0, z: ['Livia ist schon oben und hält dein Seil. Sie sagt dir jeden Griff an.'] });
       } else {
         g = gib(S, 'wasser', 3);
         log(S, 'n', S.k2.sturm ? 'Die Biwakschachtel ist leer. Jemand hat «Danke» in den Reif am Fenster geschrieben. (+' + g + ' Wasser)' : 'Niemand da. Der Kocher ist kalt. Livia füllt die Flaschen am Schmelzwasser. (+' + g + ' Wasser)');
       }
     }
   }
+  // ---- Kletterstelle am Felsturm (Karte {art: 'griff', n, fehler}): fünf Griffe der Reihe nach antippen, Livia sichert ----
+  // Abstürzen kann man nicht: ein falscher Griff ändert nichts, danach leuchtet der richtige. x, y in Prozent des Bilds (BILD.wand).
+  var GRIFFE = [
+    { name: 'die breite Stufe', x: 29, y: 75, ruf: 'Zuerst die breite Stufe, links unten.' },
+    { name: 'der Riss', x: 57, y: 65, ruf: 'Gut. Jetzt der Riss, rechts von dir.' },
+    { name: 'die Schuppe', x: 33, y: 49, ruf: 'Schön. Nun die Schuppe, wieder links.' },
+    { name: 'das runde Loch', x: 61, y: 38, ruf: 'Weiter. Das runde Loch, rechts oben.' },
+    { name: 'die helle Kante', x: 40, y: 22, ruf: 'Fast da! Zuletzt die helle Kante.' }
+  ];
+  K.GRIFFE = GRIFFE;
+  K.griff = function (S, i) {
+    var c = S.karten[0]; if (!c || c.art !== 'griff' || c.n >= GRIFFE.length || i < c.n) return '';
+    if (i !== c.n) { c.fehler++; c.hilf = 1; return 'falsch'; }
+    c.n++; c.hilf = 0;
+    return c.n === GRIFFE.length ? 'fertig' : 'ok';
+  };
+  function biwakOben(S) {
+    S.k2.biwak = true;
+    ortKarte(S, 'biwak', 'Die Biwakschachtel', ['Livia klettert voraus, als hätte sie nie einen kaputten Knöchel gehabt. Das Seil läuft sauber durch ihre Hände.',
+      'Oben klebt eine rote Biwakschachtel am Fels. Drinnen: ein Schlafsack, ein Kocher, noch lauwarm. Ein Fernglas – auf eure Hütte gerichtet.',
+      'Unter einer Tasse liegen zwei Seiten aus dem Notizbuch. Livia: «Wer immer hier schläft – wir haben die Person knapp verpasst.»']);
+    seite(S, 's4'); seite(S, 's5');
+  }
+  function stationMisst(S) {
+    S.station = 5;
+    karte(S, { art: 'bild', bild: 'ort:station', titel: 'Die Station misst', z: ['Das Zeichen stimmt. Die Station summt, das Lämpchen wird grün.',
+      'Dreimal kurz, einmal lang – genau wie in deiner Aufnahme vom See.', 'MoveEye verbindet sich mit dem Logger. «Ich habe jetzt alles», sagt die Kamera. «Alle Stücke.»'] });
+    karte(S, { art: 'clip', id: 'ganz', nr: 13 });
+    S.clips.push('ganz');
+    karte(S, { art: 'bild', bild: 'daten', titel: 'Der letzte Messwert', z: ['Die Station zeigt ihre gespeicherten Werte. Die meisten sind normal.',
+      'Der letzte aber trägt ein Datum: in drei Tagen. Luftdruck, Wind, Temperatur – gemessen an einem Tag, der noch gar nicht war.',
+      'MoveEye: «Entweder ist meine Uhr kaputt – oder diese Station weiss etwas, das wir noch nicht wissen. Ich hoffe auf die Uhr.»'] });
+    if (S.leute.livia === 2) karte(S, { art: 'wahl', id: 'daten', bild: 'livia', titel: 'Livias Bitte', z: ['Livia hat dich gebeten, ihr zuerst zu zeigen, was auf der Station ist.', 'Was tust du?'] });
+    else ende(S);
+  }
+  // ---- Blinkzeichen beim Neustart der Station (Karte {art: 'blink', ein, fehler}): das Zeichen der Geschichte nachtippen ----
+  // 'k' = kurz, 'l' = lang. Kein Zeitdruck, kein Verlieren: ein falsches Zeichen heisst von vorne, ab dem zweiten Fehler hilft MoveEye.
+  var ZEICHEN = 'kkkl';
+  K.ZEICHEN = ZEICHEN;
+  K.blinkHilfe = function (c) { return c.fehler >= 2; };
+  K.blink = function (S, x) {
+    var c = S.karten[0]; if (!c || c.art !== 'blink') return '';
+    if (ZEICHEN.charAt(c.ein.length) !== x) { c.ein = ''; c.fehler++; return 'falsch'; }
+    c.ein += x;
+    if (c.ein !== ZEICHEN) return 'ok';
+    S.karten.shift(); stationMisst(S); return 'fertig';
+  };
   function ende(S) { if (!S.f.endeKarte) { S.f.endeKarte = true; karte(S, { art: 'ende' }); } }
 
   // ---- Kapitel 2: Beginn, Sturm, Ende ----
@@ -938,7 +1020,8 @@
 
   // ---- Karten (Bilder, Aufnahmen, Entscheidungen) schliessen ----
   K.karteZu = function (S, i) {
-    var c = S.karten[0]; if (!c) return;
+    var c = S.karten[0]; if (!c || c.art === 'blink') return;      // das Blinkzeichen geht nur mit K.blink weiter
+    if (c.art === 'griff') { if (c.n >= GRIFFE.length) { S.karten.shift(); biwakOben(S); } return; }      // zuerst alle Griffe (K.griff)
     if (c.art === 'wahl') {
       var o = WAHL[c.id]; if (!o) { S.karten.shift(); return; }
       i = Math.max(0, Math.min(o.length - 1, i | 0));
@@ -961,7 +1044,9 @@
     if (p0 < 0.78 && p1 >= 0.78) nachtBeginn(S);
     feuerStep(S, d);
     passiv(S, d);
-    if (S.trip && S.t >= S.trip.bis) tripEnde(S);
+    if (S.trip && wegOffen(S)) { S.trip.ab += d; S.trip.bis += d; }                 // an der Weggabelung wartest du, bis du gewählt hast
+    else if (S.trip && !S.trip.weg && !S.karten.length && S.t >= (S.trip.ab + S.trip.bis) / 2) wegKarte(S);
+    if (S.trip && !wegOffen(S) && S.t >= S.trip.bis) tripEnde(S);
     if (S.f.liviaT && S.leute.livia === 0 && S.t >= S.f.liviaT && !S.trip && !S.karten.length) liviaKommt(S);
     if (S.k2 && !S.k2.sturm && !S.trip && !S.karten.length && (tagNr(S) > S.k2.d || (tagNr(S) === S.k2.d && phase(S) >= 0.62))) sturmKommt(S);
     if (S.k2 && !S.k2.endeK && !S.trip && !S.karten.length) pruefeEnde2(S);
@@ -1112,6 +1197,13 @@
     if (nacht(S) && geht('ruhen') && zid !== 'signal_an' && !(S.f.signal && S.leute.livia === 0) && S.r.holz >= 4) return 'ruhen';
     return null;
   };
+  K.botKarte = function (S) {               // eine Karte wie ein Mensch beantworten (ein Antippen)
+    var c = S.karten[0]; if (!c) return;
+    if (c.art === 'blink') K.blink(S, ZEICHEN.charAt(c.ein.length));
+    else if (c.art === 'griff' && c.n < GRIFFE.length) K.griff(S, c.n);
+    else if (c.id === 'weg') K.karteZu(S, (S.n.botWeg = (S.n.botWeg || 0) + 1) % 3);      // der Reihe nach alle drei Wege
+    else K.karteZu(S, 0);
+  };
   K.bot = function (S, o) {
     o = o || {};
     var kap = o.kapitel || 1, max = o.max || (kap > 1 ? 7 : 4) * 3600, denk = o.denk === undefined ? 2 : o.denk, lese = o.lese === undefined ? 3.5 : o.lese, n = 0, letzt = S.logN, zug = [];
@@ -1119,7 +1211,8 @@
       if (S.karten.length) {
         var c = S.karten[0], w = c.art === 'clip' ? CLIPS[c.id].z.join(' ') : c.art === 'seite' ? SEITEN[c.id].z.join(' ') : (c.z || []).join(' ');
         K.step(S, 6 + worte(w) / lese);
-        K.karteZu(S, 0); continue;
+        while (S.karten[0] === c) { K.botKarte(S); if (S.karten[0] === c) K.step(S, 1); }
+        continue;
       }
       var a = K.botWahl(S, kap);
       if (a) {

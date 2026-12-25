@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Spiele der Homepage (Ordner Spiele/ auf dem Webspace) -> games/MoveEye_Spiele_Web.zip
+"""Spiele der Homepage (Ordner Spiele/ auf dem Webspace) -> games/MoveEye_Spiele_Web_GS1_NN.zip
 
 Auftrag des Besitzers (22.12.2026, 23:07–23:14): die Spiele, die wirklich im Browser laufen, liegen auf der Homepage selbst (kein
 Link zum Raspberry Pi). Dieses Werkzeug baut das Paket aus der Spielesammlung (GAMES_PKG in quelle/320_spielecke.py) – die Sammlung
@@ -16,6 +16,11 @@ Spiels -> Stelle prüfen).
   Spiele/bilder/<id>.…   Vorschaubilder (games/web/bilder/ oder thumb.svg des Spiels)
   Spiele/<id>/…          die Spiele
 
+NAME (Besitzer 25.12.2026, 01:51, Codewort: «Veröffentlichte Dateien nie überschreiben, auch keine Zusatzpakete. Neuer Inhalt bekommt
+einen neuen Namen.»): das Paket trägt die Nummer der Sammlung (GAMES_PKG). Liegt unter diesem Namen auf origin/main schon ein anderer
+Inhalt (z. B. nur games/web/ geändert), bekommt das neue «_2», «_3» … Ältere MoveEye holen ihr Paket mit fester Prüfsumme von main:
+die alten Dateien bleiben liegen (games/MoveEye_Spiele_Web.zip = bis 5.33.0).
+
   python3 werkzeuge/spiele_web_paket.py              # bauen + HP_SPIELE_PKG in quelle/639zzzh_homepage.py nachführen
   python3 werkzeuge/spiele_web_paket.py --pruefen    # passt das Paket zu Sammlung, games/web/ und HP_SPIELE_PKG?
   python3 werkzeuge/spiele_web_paket.py --nach X.zip # nur eine Test-ZIP
@@ -28,6 +33,7 @@ import io
 import json
 import os
 import re
+import subprocess
 import sys
 import zipfile
 
@@ -37,7 +43,6 @@ sys.path.insert(0, HIER)
 from spiel_einbauen import sammlung  # noqa: E402
 QUELLE = sammlung()
 WEB = os.path.join(REPO, "games", "web")
-ZIEL = os.path.join(REPO, "games", "MoveEye_Spiele_Web.zip")
 TEIL = os.path.join(REPO, "quelle", "639zzzh_homepage.py")
 NAME_RE = re.compile(r"^(?:[A-Za-z0-9_-]{1,40}/){0,4}[A-Za-z0-9_-]{1,60}\.[a-z0-9]{1,12}$")
 SPRACHEN = ("de", "en", "fr", "it", "rm")
@@ -501,7 +506,38 @@ def packen(d):
     return o.getvalue()
 
 
+def name_frei(roh):
+    """games/MoveEye_Spiele_Web_<Sammlung>.zip, or with _2, _3 …: never a name that origin/main has with another content"""
+    def git(*a, **k):
+        return subprocess.run(["git", "-C", REPO, *a], capture_output=True, **k)
+    if git("rev-parse", "-q", "--verify", "origin/main^{commit}").returncode:
+        raise SystemExit("origin/main fehlt: nicht prüfbar, ob der Name schon veröffentlicht ist (git fetch origin main). Nichts geschrieben.")
+    r = git("hash-object", "--stdin", input=roh)
+    if r.returncode:
+        raise SystemExit("git hash-object ging nicht. Nichts geschrieben.")
+    neu = r.stdout.strip()
+    stamm = os.path.basename(QUELLE)[:-4].replace("Spiele_", "Spiele_Web_", 1)
+    for n in range(1, 100):
+        rel = "games/%s%s.zip" % (stamm, "_%d" % n if n > 1 else "")
+        r = git("rev-parse", "-q", "--verify", "origin/main:" + rel)
+        if r.returncode or r.stdout.strip() == neu:
+            return rel
+    raise SystemExit("kein freier Name für das Paket")
+
+
 PIN_RE = re.compile(r'HP_SPIELE_PKG = \{"file": "([^"]+)", "size": (\d+), "sha256": "([0-9a-f]*)"\}')
+
+
+def eingetragen():
+    """the package that HP_SPIELE_PKG names (full path)"""
+    with open(TEIL, encoding="utf-8") as fh:
+        m = PIN_RE.search(fh.read())
+    if not m:
+        raise SystemExit("HP_SPIELE_PKG in quelle/639zzzh_homepage.py nicht gefunden")
+    return os.path.join(REPO, *m.group(1).split("/"))
+
+
+ZIEL = eingetragen()
 
 
 def main():
@@ -524,6 +560,8 @@ def main():
             m = PIN_RE.search(fh.read())
         if not m or (int(m.group(2)), m.group(3)) != (len(roh), hashlib.sha256(roh).hexdigest()):
             f.append("HP_SPIELE_PKG passt nicht zum Paket")
+        if not os.path.basename(ZIEL).startswith(os.path.basename(QUELLE)[:-4].replace("Spiele_", "Spiele_Web_", 1)):
+            f.append("Name des Pakets passt nicht zur Sammlung %s (neu bauen): %s" % (os.path.basename(QUELLE), os.path.basename(ZIEL)))
     if f:
         print("\n".join("FEHLER " + x for x in f[:40]))
         return 1
@@ -535,17 +573,19 @@ def main():
         print("Spiele-Paket in Ordnung")
         return 0
     roh = packen(d)
-    with open(a.nach or ZIEL, "wb") as fh:
+    rel = "" if a.nach else name_frei(roh)
+    ziel = a.nach or os.path.join(REPO, *rel.split("/"))
+    with open(ziel, "wb") as fh:
         fh.write(roh)
     if not a.nach:
         with open(TEIL, encoding="utf-8", newline="") as fh:
             t = fh.read()
-        n, k = PIN_RE.subn('HP_SPIELE_PKG = {"file": "games/MoveEye_Spiele_Web.zip", "size": %d, "sha256": "%s"}' % (len(roh), hashlib.sha256(roh).hexdigest()), t)
+        n, k = PIN_RE.subn('HP_SPIELE_PKG = {"file": "%s", "size": %d, "sha256": "%s"}' % (rel, len(roh), hashlib.sha256(roh).hexdigest()), t)
         if k != 1:
             raise SystemExit("HP_SPIELE_PKG in quelle/639zzzh_homepage.py nicht gefunden")
         with open(TEIL, "w", encoding="utf-8", newline="") as fh:
             fh.write(n)
-    print("geschrieben: %s (%.1f MB)" % (a.nach or ZIEL, len(roh) / 1048576))
+    print("geschrieben: %s (%.1f MB)" % (ziel, len(roh) / 1048576))
     return 0
 
 

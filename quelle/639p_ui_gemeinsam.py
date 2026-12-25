@@ -1402,6 +1402,98 @@ false
 },
 "neu_punkte":{
 "moveeye":{
+"5.34.0":{
+"punkte":[
+{
+"id":"guthaben",
+"ziel":{
+"einstellung":"buero_status_on"
+},
+"name":{
+"de":"Claude-Guthaben im Büro-Status",
+"en":"Claude credit in the office status",
+"fr":"Crédit Claude dans l’état du bureau",
+"it":"Credito Claude nello stato dell’ufficio",
+"rm":"Credit da Claude en il stadi dal biro"
+},
+"text":{
+"de":"Zeigt mit einem Monatsbudget den Rest in Prozent, nie Beträge.",
+"en":"With a monthly budget: what is left in percent, never amounts.",
+"fr":"Budget mensuel : le reste en pour cent, jamais de montants.",
+"it":"Con un budget mensile: il resto in percento, mai importi.",
+"rm":"Cun in budget mensil: il rest en pertschient, mai imports."
+},
+"link":{
+"de":"Zum Schalter ›",
+"en":"To the switch ›",
+"fr":"Vers l’interrupteur ›",
+"it":"All’interruttore ›",
+"rm":"Tar l’interruptur ›"
+}
+},
+{
+"id":"verschollen",
+"ziel":{
+"seite":"/party"
+},
+"name":{
+"de":"Verschollen im Bergtal: neue Aufgaben",
+"en":"Verschollen im Bergtal: new tasks",
+"fr":"Verschollen im Bergtal : nouvelles épreuves",
+"it":"Verschollen im Bergtal: nuove prove",
+"rm":"Verschollen im Bergtal: novas incumbensas"
+},
+"text":{
+"de":"Blinkzeichen, Wegwahl, Kletterstelle. In der Spielecke einmal «Installieren / aktualisieren» antippen.",
+"en":"Light signals, choice of way, climbing. In the game corner, tap «Install / update» once.",
+"fr":"Signaux lumineux, choix du chemin, escalade. Dans le coin jeux, toucher une fois «Installer / mettre à jour».",
+"it":"Segnali luminosi, scelta della via, arrampicata. Nell’angolo giochi toccare una volta «Installa / aggiorna».",
+"rm":"Segnals da glisch, tscherna da la via, raiver. En il chantun da gieus tutgar ina giada «Installar / actualisar»."
+},
+"link":{
+"de":"Zur Spielecke ›",
+"en":"To the game corner ›",
+"fr":"Vers le coin jeux ›",
+"it":"All’angolo giochi ›",
+"rm":"Tar il chantun da gieus ›"
+}
+},
+{
+"id":"neufenster",
+"ziel":{
+"einstellung":"news_popup"
+},
+"name":{
+"de":"«Neu in dieser Version» auf jeder Hauptseite",
+"en":"«New in this version» on every main page",
+"fr":"«Nouveau dans cette version» sur chaque page principale",
+"it":"«Novità di questa versione» su ogni pagina principale",
+"rm":"«Nov en questa versiun» sin mintga pagina principala"
+},
+"text":{
+"de":"Auch bei der Rückkehr in die offene App. «Später» gilt, bis du die App ganz neu startest.",
+"en":"Also when you return to the open app. «Later» counts until you fully restart the app.",
+"fr":"Aussi au retour dans l’app ouverte. «Plus tard» vaut jusqu’au redémarrage complet de l’app.",
+"it":"Anche tornando nell’app aperta. «Più tardi» vale fino al riavvio completo dell’app.",
+"rm":"Era cun returnar en l’app averta. «Pli tard» vala fin che ti avras l’app dal tut da nov."
+},
+"link":{
+"de":"Zum Schalter ›",
+"en":"To the switch ›",
+"fr":"Vers l’interrupteur ›",
+"it":"All’interruttore ›",
+"rm":"Tar l’interruptur ›"
+}
+}
+],
+"klein":{
+"de":"Homepage «Testen»: Ein Fenster lässt sich ganz zuschieben und läuft weiter.",
+"en":"Homepage «Test»: a window can be slid shut completely and keeps running.",
+"fr":"Page «Tester» : une fenêtre se ferme entièrement et continue.",
+"it":"Homepage «Prova»: una finestra si può chiudere del tutto e continua a funzionare.",
+"rm":"Pagina d’entrada «Empruvar»: ina fanestra po vegnir serrada dal tut e va vinavant."
+}
+},
 "5.33.0":{
 "punkte":[
 {

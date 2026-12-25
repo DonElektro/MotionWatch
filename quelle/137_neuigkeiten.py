@@ -121,8 +121,9 @@ def news_link_item(it, lang=None):
 
 # ---- Grosse Neuerungen (Besitzer 23.12.2026 15:24) ----------------------------------------------------------------------------
 # Texte und Ziele: simulator3d/ui_gemeinsam.json «neu_punkte» -> «moveeye» (Version X.Y.0 -> punkte / klein oder keine). Jeder Punkt ist
-# eine Zeile: antippen öffnet das Ziel und setzt ein ✓ (news_tick, gemerkt als «Version:id» in news_ticks). Das Fenster kommt auf der
-# Hauptseite wieder, bis alle Zeilen ein ✓ haben oder OK getippt ist (news_seen); «Später» merkt nichts. Gilt für alle Geräte und das
+# eine Zeile: antippen öffnet das Ziel und setzt ein ✓ (news_tick, gemerkt als «Version:id» in news_ticks). Das Fenster kommt auf jeder
+# Hauptseite (639zzsa, Besitzer 25.12.2026) wieder, bis alle Zeilen ein ✓ haben oder OK getippt ist (news_seen); «Später» merkt das Gerät nicht (im
+# Browser gilt es, bis die App neu geöffnet wird, 639zzsa). ✓ und OK: gilt für alle Geräte und das
 # Pi-Fenster zusammen: es zählt der neuere der beiden alten Merker (news_seen_web / news_seen_tk), geschrieben werden beide.
 CFG.setdefault("news_ticks", []); DEFAULTS.setdefault("news_ticks", [])
 NEWS_MAX = 6                                                 # so many versions X.Y in the window at most
