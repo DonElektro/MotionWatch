@@ -90,7 +90,7 @@ def innen(datei, bilder):
     for lang, want in (("fr", "Style: Classique  →  Liste"), ("it", "Stile: Classico  →  Elenco"), ("rm", "Stil: Classic  →  Glista"), ("en", "Style: Classic  →  List")):
         CFG["lang"] = lang
         ok(ns["_ap_kopf_row"](app)[1] == want, "%s: «%s»" % (lang, ns["_ap_kopf_row"](app)[1]))
-        ok(ns["tr"]("Tiles") == {"fr": "Tuiles", "it": "Riquadri", "rm": "Plattas", "en": "Tiles"}[lang], "%s: Kacheln = «%s»" % (lang, ns["tr"]("Tiles")))
+        ok(ns["tr"]("Tiles") == {"fr": "Tuiles", "it": "Riquadri", "rm": "Quadrels", "en": "Tiles"}[lang], "%s: Kacheln = «%s»" % (lang, ns["tr"]("Tiles")))
     CFG["lang"] = "de"
     up(); app.tab = "settings"; app._rebuild(); up(6)
     ok(ecken(root) == 0 and ttk.Style(root).layout("TButton") == lay0 and "ka_an" not in C, "zurück in Klassisch: keine Eckbilder, Knöpfe wie vorher")

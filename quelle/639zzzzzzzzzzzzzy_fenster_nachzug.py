@@ -57,7 +57,7 @@ TK_KA = {
 }
 # the names of the three styles in the window (owner 25.12.2026: «Apple» is shown as «Liste», the new one is «Kacheln»); «List» is in 639zzc
 TK_STIL_NAMEN = {"classic": "Classic", "apple": "List", "kacheln": "Tiles"}
-_HX_KA = {"Tiles": ("Kacheln", "Tuiles", "Riquadri", "Plattas")}
+_HX_KA = {"Tiles": ("Kacheln", "Tuiles", "Riquadri", "Quadrels")}
 hx_register(_HX_KA)
 
 
