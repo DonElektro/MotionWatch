@@ -284,6 +284,7 @@ func _spur() -> void:
 	pruef(w._weg_s(w._hund().gang.pos) > w._weg_s(m.explore.person.figur.pos()) + 2.5, "Maggie läuft voraus")
 	await _warte(2.0)
 	pruef(w._weg_s(w._hund().gang.pos) < w._weg_s(m.explore.person.figur.pos()) + 6.5, "… und wartet, wenn man stehen bleibt")
+	await _nichts_ueberdeckt("Spur")
 	w.hinweis()
 	pruef(w._punkt_an and w._punkt.layers == 128, "Hinweis: Lichtpunkt nur im Fenster")
 	h._set_pause(true)
@@ -320,6 +321,54 @@ func _spur() -> void:
 	pruef(ok and not h.spiel._geht() and w._knoten.is_empty(), "Nacht 2 beginnt beim Lager")
 	pruef(m.view_cam.global_transform.origin.distance_to(vorher.origin) < 0.5, "Ansicht wieder beim Lager")
 	pruef(str(h.choices.get("d1", "")) == "follow", "die Wahl ist gemerkt")
+
+
+const GROESSEN := [Vector2i(390, 844), Vector2i(844, 390), Vector2i(820, 1180), Vector2i(1280, 720)]
+
+
+func _rechtecke() -> Dictionary:
+	"""was beim Gehen auf dem Bildschirm steht (nur Sichtbares), Name -> Rechteck"""
+	var p = m.explore.person
+	var d := {}
+	var was := {"Leiste der Wege": w._leiste, "Blinki": h.spiel._sag, "Leiste des Hospizes": h.spiel._bar, "Hund-Leiste": p.hund._bar,
+			"Kompass": p.sachen._kompass, "Uhr": p.sachen._uhr, "Auge": p.begleiter.auge, "Leiste oben": m.explore, "Menü": p.ruhe.knopf,
+			"Camp": p.camp.knopf, "Stick": m.rover_pad}
+	for id in p.touch.knoepfe:
+		was["Rand " + str(id)] = p.touch.knoepfe[id]
+	for k in was:
+		var c = was[k]
+		if c is Control and is_instance_valid(c) and (c as Control).is_visible_in_tree():
+			d[k] = (c as Control).get_global_rect()
+	return d
+
+
+func _nichts_ueberdeckt(wo: String) -> void:
+	"""Handy hoch / quer, iPad, PC: keine zwei Teile übereinander, alle ganz im Bild (Besitzer 25.12.2026)"""
+	var p = m.explore.person
+	for gr in GROESSEN:
+		root.size = gr
+		p.touch.forced = 1 if gr != Vector2i(1280, 720) else 0
+		h.spiel.sag("Bleib auf den Spuren. Maggie läuft voraus und wartet auf dich, wenn sie dabei ist.", 9.0)
+		await _warte(1.0)
+		var d := _rechtecke()
+		var s: Vector2 = root.get_visible_rect().size
+		var schlecht: Array = []
+		var N: Array = d.keys()
+		for i in range(N.size()):
+			if not Rect2(Vector2.ZERO, s).grow(1.0).encloses(d[N[i]]):
+				schlecht.append("%s ragt hinaus" % N[i])
+			for j in range(i):
+				if (d[N[i]] as Rect2).grow(-1.0).intersects((d[N[j]] as Rect2).grow(-1.0)):
+					schlecht.append("%s / %s" % [N[j], N[i]])
+		for k in ["Leiste der Wege", "Blinki", "Hund-Leiste", "Kompass", "Menü", "Stick"]:
+			if not d.has(k):
+				schlecht.append("%s fehlt" % k)
+		pruef(schlecht.is_empty(), "%s bei %d × %d: nichts überdeckt%s" % [wo, gr.x, gr.y, "" if schlecht.is_empty() else " - " + ", ".join(schlecht)])
+		if not schlecht.is_empty() or OS.get_environment("HOSPIZ_RECHT") != "":
+			print("   ", d)
+	p.touch.forced = -1
+	root.size = Vector2i(1280, 720)
+	await _warte(0.4)
 
 
 # ---- H4 ------------------------------------------------------------------------------------------------------------------
@@ -507,6 +556,8 @@ func _hospiz(lite: bool) -> void:
 		var ab: float = m._ob_closest(o, Vector2(W.call(0.0, 5.65).x, W.call(0.0, 5.65).z))[1]
 		if ab < 0.0:
 			print("   Haustür zugemauert: Wandstück %.2f x %.2f m, %.1f m hoch" % [2.0 * o["h"].x, 2.0 * o["h"].y, float(o.get("ht", 0.0))])
+	if not lite:
+		await _nichts_ueberdeckt("Hospiz")
 	pruef("gaststube" in w.info()["licht"] and int(w.stufe) == 1, "nach einem Moment geht das Licht der Gaststube an")
 	# die Wände halten: gegen die Wand zwischen Halle und Gaststube, neben der Tür
 	if not lite:
