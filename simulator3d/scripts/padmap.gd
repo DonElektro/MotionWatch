@@ -417,11 +417,12 @@ func _sim_tick(dt: float, devs: Array) -> void:
 		return                                               # B schliesst das offene grosse Fenster (wie Esc)
 	var p5f := ps5_figur()
 	var p5m := ps5_mover()
+	var ruck: bool = ex != null and ex.person_on() and ex.person.get("sachen") != null and ex.person.sachen.menu_offen()
 	for d in devs:
 		for act in fired("sim", [d]):
 			if not _ok(d, act):
 				continue
-			if p5f and not act in ["menu", "exit", "swap"]:
+			if (p5f or ruck) and not act in ["menu", "exit", "swap"]:
 				continue                                     # PS5 als Figur: die Knöpfe gehören der Belegung (erkunden_tasten.gd)
 			if p5m and act == "follow":
 				ex.set_person(true)                          # PS5 im Mover: △ = zur Person («Mover aus»)

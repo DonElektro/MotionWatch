@@ -471,6 +471,13 @@ func pad_tick() -> void:
 		return
 	var gesehen := {}
 	var p := prof()
+	if person.sachen != null and person.sachen.menu_offen():   # 24.12.2026: ✚ / A / B belong to the open menu «Rucksack»
+		for a in AKTIONEN:                            # (what is held now does not fire when the menu closes)
+			var pbm: Dictionary = (p["pad"] as Dictionary).get(str(a[0]), {})
+			if not pbm.is_empty():
+				_pad_vor[Steu.bind_key(pbm)] = _pad_an(pbm) > Steu.SCHWELLE
+		person.sachen.pad_menue(pm)
+		return
 	for a in AKTIONEN:
 		var pb: Dictionary = (p["pad"] as Dictionary).get(str(a[0]), {})
 		if pb.is_empty() or (trigger_fahren and trigger_achse(pb)):

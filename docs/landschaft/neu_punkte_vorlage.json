@@ -1,5 +1,5 @@
 {
- "_hinweis": "VORLAGE für Sim 3.134.0, noch nicht übernommen. Beim Release in simulator3d/inhalte/neu_punkte.json unter «sim» → «<Nummer>» einsetzen (die Nummer legt der Haupt-Chat fest), «lies_mich» als Block NEU IN in «Lies mich.txt», danach versionen.py --neu-data und werkzeuge/neu_sim_test.gd (NEU, ziel_offen, ziel_zu) nachführen. Rumantsch: zum Korrekturlesen.",
+ "_hinweis": "VORLAGE, übernommen in Sim 3.134.0 (simulator3d/inhalte/neu_punkte.json, «Lies mich.txt»; dort um eine Zeile zum Fotomodus ergänzt). Beim Release in simulator3d/inhalte/neu_punkte.json unter «sim» → «<Nummer>» einsetzen (die Nummer legt der Haupt-Chat fest), «lies_mich» als Block NEU IN in «Lies mich.txt», danach versionen.py --neu-data und werkzeuge/neu_sim_test.gd (NEU, ziel_offen, ziel_zu) nachführen. Rumantsch: zum Korrekturlesen.",
  "punkte": [
   {
    "id": "landschaft",

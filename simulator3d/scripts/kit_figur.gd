@@ -489,16 +489,17 @@ func _luft(dt: float) -> void:
 		wand = wand or (gz > lerpf(y, ny, f) + 0.05 and gz - y > 0.5)
 	if not bool(_flug.get("stein", false)):               # G1: a registered edge in front: grab it and pull up
 		var wo: Vector3 = _p0 if wand else np
-		var kn: String = par.kante_bei(Vector3(wo.x, ny, wo.z), vh if Vector2(vh.x, vh.z).length() > 0.3 else vorne(), KANTE_NAH if wand else GREIF_NAH)
+		var hier := maxf(ny, y)                             # (falling: she holds on where she was, not a slow picture lower - 25.12.2026)
+		var kn: String = par.kante_bei(Vector3(wo.x, hier, wo.z), vh if Vector2(vh.x, vh.z).length() > 0.3 else vorne(), KANTE_NAH if wand else GREIF_NAH)
 		if kn != "":
 			a.position.x = wo.x
 			a.position.z = wo.z
-			y = ny
+			y = hier + maxf(0.0, float(_flug.get("by", -9.0)) - a.body_root.position.y)   # (the running legs dip the body in this picture)
 			_flug = {}
 			kit.ton("greifen")
-			_kante_start(kn)
-			akt["luft"] = true
+			_kante_start(kn, true)
 			return
+	_flug["by"] = a.body_root.position.y
 	if wand:                                              # hit a wall in the air: down along it
 		np = Vector3(_p0.x, 0, _p0.z)
 		vh = Vector3.ZERO
@@ -656,7 +657,7 @@ func prompt() -> String:
 	return ""
 
 
-func _kante_start(id: String) -> void:
+func _kante_start(id: String, luft := false) -> void:
 	var e: Dictionary = par.dinge[id]
 	var d: Dictionary = e["d"]
 	var me: Vector2 = par.sq_von(pos())
@@ -669,13 +670,14 @@ func _kante_start(id: String) -> void:
 	var tq := clampf(me.y, float(d["q"]) - float(d.get("lq", 0.5)) + 0.3, float(d["q"]) + float(d.get("lq", 0.5)) - 0.3)
 	var ziel: Vector3 = par.welt_abs(ts, tq, float(e["top"]))
 	var kante: Vector3 = par.welt_abs(bs - sgn * ls, tq, float(e["top"]))   # the edge (front face, at the top)
-	_hochziehen(ziel, kante)
+	_hochziehen(ziel, kante, luft)
 
 
-func _hochziehen(ziel: Vector3, kante: Vector3) -> void:
+func _hochziehen(ziel: Vector3, kante: Vector3, luft := false) -> void:
 	"""over an edge (owner 21.11.: «stieg komisch hoch»; 28.11.: «so echt wie möglich»): below 0.6 m a step up (the right
 	foot up, push, the left follows); else a mantle - to the wall, both hands on the edge (they stay there), the right foot
-	on the wall, pull, press over the edge, the right knee onto it, the left foot up, stand. The time follows the height."""
+	on the wall, pull, press over the edge, the right knee onto it, the left foot up, stand. The time follows the height.
+	luft: grabbed in the air - always the mantle, the hands on the edge at once and up from there (no reaching, no steps)"""
 	var von := pos()
 	var h := ziel.y - von.y
 	var dir := Vector3(kante.x - von.x, 0, kante.z - von.z)
@@ -687,7 +689,7 @@ func _hochziehen(ziel: Vector3, kante: Vector3) -> void:
 	_ansatz = {}
 	_land = {}
 	var side := dir.cross(Vector3.UP).normalized()
-	if h < 0.6:
+	if h < 0.6 and not luft:
 		var d0 := 0.5 + 0.6 * maxf(h, 0.0)
 		akt = {"art": "stufe", "von": von, "nach": ziel, "dauer": d0, "dir": dir, "side": side, "f0": _fuesse_jetzt()}
 		geh_zu("klettern")
@@ -698,12 +700,29 @@ func _hochziehen(ziel: Vector3, kante: Vector3) -> void:
 	var e0 := maxf(0.36, (wand - Vector3(von.x, 0, von.z)).dot(dir))
 	akt = {"art": "mantle", "von": von, "wand": wand, "dir": dir, "side": side, "top": ziel.y, "y0": von.y, "e0": e0,
 			"nach": Vector3(wand.x, ziel.y, wand.z) + dir * 0.3, "dauer": dauer, "f0": _fuesse_jetzt()}
+	if luft:                                              # reach 0.08 s, pull 0.12 s, then as from the ground
+		akt["luft"] = [0.08, 0.2]
+		dauer = 0.2 + (1.0 - MANTLE_F[2]) * dauer
+		akt["dauer"] = dauer
 	geh_zu("klettern")
 	a.aktion("hochziehen", dauer, ziel.y)
 	kit.ton("klettern")
 
 
 const MANTLE_F := [0.0, 0.16, 0.46, 0.64, 0.82, 1.0]   # reach · pull (foot on the wall) · press over · knee on the edge · stand
+
+
+func _klettern_f() -> float:
+	"""how far the climb is (0..1); grabbed in the air the first two phases (reach, pull) are short"""
+	var d := float(akt["dauer"])
+	if not akt.has("luft"):
+		return clampf(t / d, 0.0, 1.0)
+	var L: Array = akt["luft"]
+	if t < float(L[0]):
+		return MANTLE_F[1] * t / float(L[0])
+	if t < float(L[1]):
+		return lerpf(MANTLE_F[1], MANTLE_F[2], (t - float(L[0])) / (float(L[1]) - float(L[0])))
+	return clampf(lerpf(MANTLE_F[2], 1.0, (t - float(L[1])) / (d - float(L[1]))), 0.0, 1.0)
 
 
 func _mantle_k(f: float) -> Vector2:
@@ -734,7 +753,7 @@ func _mantle_koerper(f: float) -> Vector3:
 
 
 func _klettern(dt: float) -> void:
-	var f := clampf(t / float(akt["dauer"]), 0.0, 1.0)
+	var f := _klettern_f()
 	var von: Vector3 = akt["von"]
 	var nach: Vector3 = akt["nach"]
 	a.cur_speed = 0.0
@@ -1230,7 +1249,8 @@ func _gewicht(f: float, an0: float, an1: float, ab0 := 2.0, ab1 := 3.0) -> float
 
 
 func _glieder_mantle(ik: Dictionary, info: Dictionary) -> void:
-	var f := clampf(t / float(akt["dauer"]), 0.0, 1.0)
+	var f := _klettern_f()
+	var luft := akt.has("luft")
 	var k := _mantle_k(f)
 	info["mantle"] = k.x + k.y
 	var w: Vector3 = akt["wand"]
@@ -1244,18 +1264,20 @@ func _glieder_mantle(ik: Dictionary, info: Dictionary) -> void:
 	for i in range(2):
 		var g := kante + dir * 0.07 + side * (0.21 if i == 1 else -0.21) + Vector3(0, 0.015, 0)
 		var an := 0.03 if i == 1 else 0.07
+		if luft:
+			an = -0.05                                        # (already there: half on it in the first picture)
 		ik["h%d" % i] = [g, _gewicht(f, an, an + 0.09, 0.84 + 0.03 * i, 0.93 + 0.03 * i)]
 	# feet: a step to the wall, the right foot on the wall, the left hangs; the right knee onto the edge; both up
 	var f0: Array = akt["f0"]
 	var st := [w - dir * 0.31 - side * 0.1, w - dir * 0.31 + side * 0.1]
 	for i in range(2):
-		st[i].y = maxf(_grund(st[i]), y0) if akt.has("luft") else _grund(st[i])   # (grabbed in the air: the feet against the wall)
+		st[i].y = maxf(_grund(st[i]), y0) if luft else _grund(st[i])   # (grabbed in the air: the feet against the wall)
 	var oben := [kante + dir * 0.3 - side * 0.1, kante + dir * 0.33 + side * 0.1]
 	var wand_r := w - dir * 0.11 + side * 0.1
 	wand_r.y = y0 + clampf(0.42 * (top - y0), 0.25, 0.6)
 	# left foot: step, stand, hang (FK) from the pull on, up onto the top at the end
 	var lf: Vector3 = _bogen(f0[0], st[0], clampf((f - 0.04) / 0.1, 0.0, 1.0), 0.08)
-	var lw := 1.0 - smoothstep(0.24, 0.34, f)
+	var lw := 1.0 - smoothstep(0.24, 0.34, f) if not luft else 0.0   # (in the air there is nothing to stand on: the left leg hangs)
 	if f > 0.78:                                              # (the knee came up by itself: anim «hochziehen»)
 		var u := clampf((f - 0.8) / 0.1, 0.0, 1.0)
 		lf = _bogen(kante + dir * 0.05 - side * 0.1 + Vector3(0, 0.12, 0), oben[0], u, 0.08)
@@ -1266,7 +1288,9 @@ func _glieder_mantle(ik: Dictionary, info: Dictionary) -> void:
 		var rf: Vector3 = _bogen(f0[1], st[1], clampf(f / 0.1, 0.0, 1.0), 0.08)
 		if f > 0.15:
 			rf = _bogen(st[1], wand_r, clampf((f - 0.15) / 0.1, 0.0, 1.0), 0.1, -dir * 0.08)
-		ik["f1"] = [rf, 1.0 - smoothstep(0.56, 0.62, f)]
+		if luft:                                              # straight onto the wall
+			rf = _bogen(f0[1], wand_r, clampf(f / 0.25, 0.0, 1.0), 0.05, -dir * 0.08)
+		ik["f1"] = [rf, (1.0 - smoothstep(0.56, 0.62, f)) * (smoothstep(0.0, 0.2, f) if luft else 1.0)]
 	elif f < 0.86:
 		var knie := kante + dir * 0.13 + side * 0.09 + Vector3(0, 0.06, 0)
 		ik["k1"] = [knie, smoothstep(0.62, 0.7, f) * (1.0 - smoothstep(0.82, 0.86, f)), knie - dir * 0.4 + Vector3(0, 0.03, 0)]

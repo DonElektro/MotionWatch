@@ -1,8 +1,17 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 24.12.2026 · Version **3.133.0** · MoveEye **5.29.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 25.12.2026 · Version **3.134.0** · MoveEye **5.33.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
+
+## NEU 3.134.0 (real-sim-3134, 25.12.2026): Landschaft im Stil von Kapitel 7, Foto im Fotomodus
+
+- **Freigabe:** Besitzer, Landschaft (Stand `wip-land-bergtal` 6e2477a8) und am 25.12.2026, 00:44 das Foto im Fotomodus. Neuerungen wie seit 3.131.0 nur in `inhalte/neu_punkte.json`, `ui_gemeinsam.json` und MoveEye sind unverändert.
+- **Landschaft:** Kapitel 1 bis 6 von «Die Karte des Grossvaters» mit Wiesen, Felsen, Bächen und wärmerem Licht wie Kapitel 7; Bergtal, Maggie und die Umgebung des Hospizes mit satterem Grün und mehr Blumen je nach Jahreszeit. Gilt ab der Bildqualität «mittel», nicht in «Lite» und nicht im Browser. Das Bild für die Kameras von MoveEye im Bergtal bleibt gleich. Einzelheiten: `docs/UEBERGABE_landschaft_k1_k3.md`, `docs/landschaft/PLAN_BERGTAL.md`, `docs/landschaft/WUENSCHE_STIL.md`.
+- **Fotomodus (P) bei «Frei erkunden»:** das gespeicherte Foto übernimmt im Bergtal Licht, Farben, Pflanzen und Dunst des Fensters, ohne Hilfsmarken (`erkunden_extras.gd foto()`). Das Panorama der Aussichtspunkte bleibt absichtlich wie bisher: Es zeigt, was MoveEye sieht.
+- **Tests:** `bergtal_stil_test.gd`, `kit_land_test.gd`, `k6_welt_test.gd`, `tal_optik_test.gd`; Bilder mit `bergtal_stil_hp.py`, `land_bilder_hp.py`, `schlucht_bilder_hp.py`.
+- **Ungeprüft:** altes iPad (nur Besitzer), Grafik-Modus «Hoch» (Forward+), Kapitel 3 am Bach in Qualität «hoch».
+- **Offen:** Rumantsch der neuen Texte zum Korrekturlesen. Vorlage der Neuerungen: `docs/landschaft/neu_punkte_vorlage.json` (übernommen).
 
 ## NEU 3.133.0 (wip-sim-3133, 24.12.2026): Vierbeiner Pro klettert, wackelige Tests stabil, kleine Fehler
 

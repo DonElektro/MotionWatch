@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 10226 (Stellen: 14271)
-Übersetzt: en 10226, fr 10226, it 10226, rm 10226
+Texte gesamt: 10245 (Stellen: 14310)
+Übersetzt: en 10245, fr 10245, it 10245, rm 10245
 Unsicher markiert: 1195
-Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 579 Stellen
+Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 580 Stellen
 Nicht mehr im Code (noch in texte.json): 585
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 236 Stellen in roboter_symbole.gd 165, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, bergtal_stil_flora.gd 1, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, schlucht_optik.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 39848, schlüssel 31439, keine Wörter 20484, index 14417, technisch 5340, doc 4059, einheit 426, log 258, html 236, englisch 155, stringname 148, pfad 134, klasse 63, shader 18
+Übersprungen (Grund: Anzahl): kennung 39924, schlüssel 31461, keine Wörter 20552, index 14428, technisch 5352, doc 4078, einheit 429, log 258, html 236, englisch 155, stringname 150, pfad 134, klasse 63, shader 18
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
@@ -67,9 +67,9 @@ Pro Datei (Texte / davon dynamische Stellen):
   bib_berg.gd               64     0
   spielbereich.gd           63     0
   parcours.gd               63    10
+  erkunden_sachen.gd        62     0
   bergtal_erleben_a.gd      62     0
   erlebniswelt.gd           62     0
-  erkunden_sachen.gd        61     0
   abenteuer_geheim.gd       60     0
   abenteuer_figuren.gd      58     5
   abenteuer_zwei_team.gd    57     0
@@ -119,6 +119,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   gamemore.gd               36     1
   maggie_vorfuehrung.gd     35     7
   erkunden_hund.gd          35     2
+  erkunden_touren.gd        34     1
   hoehle_labor.gd           34     0
   gameziele.gd              34     0
   devtool_notizen.gd        34     1
@@ -126,9 +127,9 @@ Pro Datei (Texte / davon dynamische Stellen):
   fenster.gd                32     0
   padmap.gd                 31    19
   tour.gd                   31     1
+  hospiz_wege.gd            30     0
   horror_spiel.gd           30     0
   bergtal_wegweiser.gd      30     0
-  hospiz_wege.gd            29     0
   b3d.gd                    29     5
   zwilling.gd               29     3
   roboter_ki_lernen.gd      29     0
@@ -175,9 +176,9 @@ Pro Datei (Texte / davon dynamische Stellen):
   kit_k4.gd                 17     3
   kompakt_hof.gd            17     0
   szenenplus.gd             17     1
+  kit_figur.gd              17     0
   maggie_spiel.gd           17     0
   gameturnier.gd            17     0
-  kit_figur.gd              17     0
   roboter_pro_modell.gd     17     0
   roboter_fahrzeug_wagen.gd    16     0
   servo_typ.gd              16     0
@@ -262,6 +263,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   wind_fx.gd                 3     0
   bergtal_ei.gd              3     0
   hospiz_filme.gd            3     0
+  erkunden_hinweise.gd       3     0
   hund_beissziele.gd         3     0
   erkunden_ruhe.gd           3     0
   kit_k7_ring.gd             3     0
@@ -315,6 +317,7 @@ Unsicher:
   'Farben': rm: Sim 3.129.0 (Korrekturlesen)
   'Die neuen Figuren werden noch geladen. Bis dahin wirken viele Knöpfe nicht.': rm: Sim 3.129.0 (Korrekturlesen)
   'Die neuen Figuren fehlen noch (kein Internet?). Darum wirken viele Knöpfe nicht. Beim nächsten Start wird es nochmals versucht.': rm: Sim 3.129.0 (Korrekturlesen)
+  'Hochklettern': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   'Dieselbe Runde zweimal: zuerst bewacht ein Mensch (Wächter mit Auslöser – oder der Bot-Wächter), dann die echte Erkennung von MoveEye – mit genau denselben Wegen der Schleicher und denselben Kamerabildern. Am Schluss: Wer hat mehr erwischt? Was der Mensch sah und MoveEye verpasste, wird ein Lernbild und ein Prüfstand-Weg.': rm: Formulierung prüfen
   'Nachts: lass den Lichtkegel über den Platz wandern («Schwenken»).': rm: Sguazzar = schwenken?
   'Er schwebt auf Kopfhöhe. «Steigen» lässt ihn hochsteigen.': rm: Steigen
@@ -398,7 +401,6 @@ Unsicher:
   'kein Kapitel 3': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
   'keine Maggie': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   'Springen: von Stein zu Stein.': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
-  'Hochklettern': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   'Leiter': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   'Balancieren': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   'Seil packen': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
@@ -1762,23 +1764,23 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   mini.gd:212  'aus'
   padmap.gd:65  ' – mehrere Controller: Bedienfeld Mover › Controller › «Controller zuteilen»'
   padmap.gd:87  'Browser'
-  padmap.gd:578  'Licht '
-  padmap.gd:578  'aus'
-  padmap.gd:578  'ein'
-  padmap.gd:582  'IR-Licht '
-  padmap.gd:582  'aus'
-  padmap.gd:582  'ein'
-  padmap.gd:588  'Folgen '
-  padmap.gd:588  'aus'
-  padmap.gd:588  'ein'
-  padmap.gd:605  'Ansicht: '
-  padmap.gd:608  'Ansicht: '
-  padmap.gd:612  'Livebild '
-  padmap.gd:612  'aus'
-  padmap.gd:612  'ein'
-  padmap.gd:615  'Ansicht: '
-  padmap.gd:629  'Foto gespeichert: '
-  padmap.gd:687  'Zu'
+  padmap.gd:579  'Licht '
+  padmap.gd:579  'aus'
+  padmap.gd:579  'ein'
+  padmap.gd:583  'IR-Licht '
+  padmap.gd:583  'aus'
+  padmap.gd:583  'ein'
+  padmap.gd:589  'Folgen '
+  padmap.gd:589  'aus'
+  padmap.gd:589  'ein'
+  padmap.gd:606  'Ansicht: '
+  padmap.gd:609  'Ansicht: '
+  padmap.gd:613  'Livebild '
+  padmap.gd:613  'aus'
+  padmap.gd:613  'ein'
+  padmap.gd:616  'Ansicht: '
+  padmap.gd:630  'Foto gespeichert: '
+  padmap.gd:688  'Zu'
   quick.gd:155  ' · Vorlagen'
   quick.gd:164  'aus'
   statisten.gd:37  'aus'
@@ -1831,6 +1833,11 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   devtool_notizen.gd:220  'Notizen aus dem MoveEye-Simulator (Entwickler → Notizen an Claude)\n%d Notizen, davon %d offen. Version %s.\n\n'
   erkunden_figur.gd:23  'Ohne'
   erkunden_figur.gd:26  'Ohne'
+  erkunden_touren.gd:375  'läuft'
+  inventar.gd:290  'läuft'
+  inventar.gd:306  ' – anklicken und in die Welt klicken, oder hineinziehen'
+  inventar.gd:308  '\nKI: – = die KI von MoveEye kennt es nicht (Prüfstand: darf keinen Alarm auslösen)'
+  inventar.gd:332  'KI: '
   explore.gd:964  ' (automatisch von oben)'
   explore.gd:971  ' (automatisch von oben)'
   explore.gd:971  ' · schnell'
@@ -1946,10 +1953,6 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   home_editor.gd:103  ' – Anfang'
   home_editor.gd:103  ' – Ende'
   home_editor.gd:103  '. Rechtsklick auf ein Ding = weg. Nochmals drücken = nichts setzen.'
-  inventar.gd:290  'läuft'
-  inventar.gd:306  ' – anklicken und in die Welt klicken, oder hineinziehen'
-  inventar.gd:308  '\nKI: – = die KI von MoveEye kennt es nicht (Prüfstand: darf keinen Alarm auslösen)'
-  inventar.gd:332  'KI: '
   kids.gd:338  ' Du hast jetzt %d Sterne.'
   kit_abenteuer.gd:2964  'kein Knopf '
   kit_abenteuer.gd:3001  'keine Szene '
