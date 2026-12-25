@@ -176,8 +176,8 @@ func _zwei_finger(p) -> void:
 	_finger(1, c, true, false)
 	await process_frame
 	_zieh(1, c, c + Vector2(0, -50), false)
-	await wait(1.2)
-	ok("der zweite Finger auf dem Stick geht auch", p.figur.pos().distance_to(a) > 0.5)
+	await wait(2.5)                                                # (the first finger made it jump: it lands before it walks)
+	ok("der zweite Finger auf dem Stick geht auch (%.2f m, Kugel %s, %s)" % [p.figur.pos().distance_to(a), main.rover_pad.knob, p.figur.zustand], p.figur.pos().distance_to(a) > 0.5)
 	_finger(1, c, false, false)
 	_finger(0, k.get_global_rect().get_center(), false)
 	await wait(0.4)
@@ -201,6 +201,10 @@ func _run() -> void:
 	main.weather = "clear"
 	main.bt_season = "sommer"
 	main.set_hour(11.0)
+	if main.mini_box != null:                                      # headless the window counts as minimized: out of the small box, for good
+		main.mini_box.set_process(false)
+		if main.mini_box.mini:
+			main.mini_box.leave()
 	for sz in ["camping", "bergtal"]:
 		main.set_scene(sz)
 		await wait(3.0)
@@ -210,9 +214,6 @@ func _run() -> void:
 			root.size = gr
 			await wait(0.5)
 			var was := "%s %d × %d" % [sz, gr.x, gr.y]
-			if main.mini_box != null and main.mini_box.mini:         # (headless the window counts as minimized: out of the small box)
-				main.mini_box.leave()
-				root.size = gr
 			var t := 0.0
 			while t < 12.0 and not main.handy.dpad.is_visible_in_tree():
 				if main.news != null and main.news.visible:       # «Neu in dieser Version» comes a few seconds after the first start
