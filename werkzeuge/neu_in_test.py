@@ -28,7 +28,8 @@ zusammen.»), im Browser in Handy-Grösse (390 × 844) mit einem echten MoveEye:
      Untermenü; es erscheint auf JEDER Seite der Reiter und Unterreiter; ein gezielter Sprung (?setting=, ?open=), «Platz einrichten»,
      Unterseiten und Rahmen bleiben frei
   7. Rückkehr in die offene App: die Seite ist älter als das Gerät (Nummer in der Seite ersetzt, Gerät neu gestartet) – das Fenster kommt ohne
-     Laden, nie während jemand tippt, auch wenn das Banner «Platz einrichten» offen ist; «Später» merkt nichts, OK gilt für alle Geräte
+     Laden, nie während jemand tippt, auch wenn das Banner «Platz einrichten» offen ist; «Später» gilt, bis die App neu
+     geöffnet wird (Besitzer 25.12.2026 09:26): nicht bei jedem Reiterwechsel, eine neuere Version kommt trotzdem; OK gilt für alle Geräte
   --nur kern | handy: nur Teil 1–5 bzw. 6–7
 """
 import argparse
@@ -221,9 +222,29 @@ def handy(datei):
             zurueck(banner)
             ok(da(banner) and not banner.locator("#pl-offer").is_visible(), "Banner offen: das Fenster kommt, das Banner tritt zurück (nie zwei)")
             banner.locator(".nws button", has_text="Später").tap(); banner.wait_for_timeout(2500)
-            ok(zeigt() and banner.locator("#pl-offer").is_visible() and banner.locator(".nws").count() == 0, "«Später»: nichts gemerkt, das Banner ist wieder da")
+            ok(zeigt() and banner.locator("#pl-offer").is_visible() and banner.locator(".nws").count() == 0, "«Später»: auf dem Gerät nichts gemerkt, das Banner ist wieder da")
+
+            def ruhig(pg, r):
+                hin(pg, G.base + r); pg.wait_for_timeout(5000)
+                return pg.locator(".nws").count() == 0
+            ok(all([ruhig(banner, r) for r in ("/settings", "/log", "/")]), "nach «Später» die Reiter wechseln: das Fenster kommt nicht wieder")
+            neu = banner.context.new_page(); neu.js = []          # gleiches Handy, die App neu geöffnet (neue Sitzung)
+            hin(neu, G.base + "/protect")
+            ok(da(neu), "App neu geöffnet: das Fenster kommt wieder")
+            neu.touchscreen.tap(195, 8); neu.wait_for_timeout(500)
+            ok(neu.locator(".nws").count() == 0 and ruhig(neu, "/settings") and zeigt(), "daneben getippt: gilt gleich wie «Später»")
+            neu.evaluate("sessionStorage.setItem('nws-later', '5.26.0')")     # «Später» galt einer älteren Version
+            hin(neu, G.base + "/settings")
+            ok(da(neu), "inzwischen eine neue Version: das Fenster kommt trotzdem")
+            neu.close(); neu = banner.context.new_page(); n = [0]
+
+            def einmal(route):
+                n[0] += 1
+                route.abort() if n[0] == 1 else route.fallback()
+            neu.route("**/api/news*", einmal); hin(neu, G.base + "/settings")
+            ok(da(neu) and n[0] == 2, "/api/news scheitert einmal: der zweite Versuch zeigt das Fenster (%d Abrufe)" % n[0])
             live.locator(".nws button", has_text="OK, alles gesehen").tap(); live.wait_for_timeout(1000)
-            hin(banner, G.base + "/settings"); banner.wait_for_timeout(5000)
+            banner.evaluate("sessionStorage.clear()"); hin(banner, G.base + "/settings"); banner.wait_for_timeout(5000)
             ok(not zeigt() and banner.locator(".nws").count() == 0, "OK auf einem Gerät: auf dem anderen auch erledigt")
             js = [e for x in (pg, live, ein, banner) for e in x.js]
             ok(not js, "keine JavaScript-Fehler %s" % js[:3])

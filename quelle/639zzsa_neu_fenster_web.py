@@ -5,10 +5,13 @@
 #@ Startet: –
 #@ Tests: werkzeuge/neu_in_test.py, werkzeuge/neu_fenster_test.py, werkzeuge/erststart_test.py
 #@ Entscheide: «Das Fenster erscheint nach einem Update auf jeder Hauptseite, auch wenn du nur in die offene App zurückkehrst … «Gesehen»
-#@   gilt weiter für alle Geräte zusammen.» (Besitzer 25.12.2026 01:49, Codewort)
+#@   gilt weiter für alle Geräte zusammen.» (Besitzer 25.12.2026 01:49, Codewort); «Später» gilt, bis er die App neu öffnet, nicht mehr bei
+#@   jedem Reiterwechsel wieder (Besitzer 25.12.2026 09:26, Codewort)
 # ----------------------------------------------------------------------------
 # Ursache: 5.27.0 zeigte das Fenster nur noch auf Live. Ein Update startet man aber unter Einstellungen, und die Seite lädt danach genau dort
-# neu; eine offene App prüfte bei der Rückkehr gar nicht. Inhalt, ✓, OK und «Später» sind unverändert (137, /api/news 550).
+# neu; eine offene App prüfte bei der Rückkehr gar nicht. Inhalt, ✓ und OK sind unverändert (137, /api/news 550).
+#   * «Später» (oder daneben tippen): Ruhe, bis die App neu geöffnet wird (sessionStorage «nws-later» = die Version, nur dieses Fenster des
+#     Browsers, das Gerät merkt sich nichts); eine neuere Version zeigt sich trotzdem.
 #   * Hauptseite = ihre Adresse steht in den Reitern / Unterreitern oben (nav.nav, nav.subnav). Neue Reiter gehören so von selbst dazu;
 #     Unterseiten (/radio, /karte, /tausch …) nicht, «Platz einrichten» (/place) auch nicht, nie in einem Rahmen (639zzzzx).
 #   * Eine Adresse mit ?… ist ein gezielter Sprung (?setting=, ?open=): beim Laden nicht zudecken.
@@ -35,10 +38,11 @@ NEWS_JS = r"""<script id="nws-js">
 async function newsCheck(have, back) {               // after an update - what is new (137): a row = a tap opens it and ticks it, for all devices
   const Q = window.MWQ, skip = () => { if (Q) Q.skip("news"); };   // 639zzs: one thing at a time - the news wait for their turn
   if (shown || !here(back)) return skip();
-  let r = have; if (!r) try { r = await (await fetch("/api/news?lang=" + LANG)).json(); } catch (e) { return skip(); }
+  let r = have; for (let n = 0; !r && n < 2; n++) try { if (n) await new Promise(ok => setTimeout(ok, 3000)); r = await (await fetch("/api/news?lang=" + LANG)).json(); } catch (e) {}   // failed (the device just starts): once more
   if (!r || !r.show) return skip();
   if (r.fresh) { if (r.can) post("/api/news", {seen: true}); return skip(); }   // a brand-new MoveEye: the setup / tour first, no news of a version
   if (!r.can) try { if (localStorage.getItem("nws-ok") === r.version) return skip(); } catch (e) {}   // this user may not tick for all: the OK of this browser
+  try { if (sessionStorage.getItem("nws-later") === r.version) return skip(); } catch (e) {}   // «Später»: until the app is opened again
   if (later_()) { setTimeout(() => newsCheck(null, back), 3000); return; }
   if (Q && !Q.is("news")) { Q.add("news", ".nws", () => newsCheck(r, back)); return; }
   shown = true;
@@ -62,7 +66,8 @@ async function newsCheck(have, back) {               // after an update - what i
     const nx = el("div", "nws-next"); r.next.forEach(x => nx.appendChild(el("div", "", x.n + ". " + x.t))); c.appendChild(nx); }
   const ok = el("button", "", lt.ok), later = el("button", "sec", lt.spaeter); ok.type = later.type = "button";
   ok.onclick = () => { close(); if (r.can) post("/api/news", {seen: true}); else try { localStorage.setItem("nws-ok", r.version); } catch (e) {} };
-  later.onclick = close; ov.onclick = e => { if (e.target === ov) close(); };     // «Später» / beside it: only closed, nothing counts as seen
+  later.onclick = () => { close(); try { sessionStorage.setItem("nws-later", r.version); } catch (e) {} };     // «Später» / beside it: quiet for this visit, nothing counts as seen
+  ov.onclick = e => { if (e.target === ov) later.onclick(); };
   c.append(ok, later); paint.forEach(f => f()); ov.appendChild(c); document.body.appendChild(ov);
 }
   if (window.MWQ) MWQ.expect("news");

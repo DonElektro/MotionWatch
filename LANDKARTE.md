@@ -707,7 +707,7 @@ Schutz (Schutz-Stufe, Assistent, Diebstahlschutz, Ampel, Abwesenheit, Eskalation
 - genutzt von: 27 Teilen
 - Themen (CI): alle (Kern)
 
-### `137_neuigkeiten.py` · 210 Zeilen
+### `137_neuigkeiten.py` · 211 Zeilen
 «Neu in dieser Version» – kurze Info nach jedem Update (Webseite und Fenster).
 - Einstieg (Kopf): news_state(), news_tick(), news_seen(), NEWS_NOTES (einmalige Hinweise späterer Teile), news_href(), changes_doc() (die Änderungsliste, auch für 584)
 - Entscheide (Kopf): 4.97.1 (Besitzer 15.12.2026 19:04): «Neu in …» nach Updates wieder da – eine gemeinsame Funktion für die Änderungsliste; grosse Neuerungen mit Link und ✓, wieder da bis alles gesehen oder OK, für alle Geräte gemeinsam (Besitzer 23.12.2026 15:24)
@@ -3334,10 +3334,10 @@ Schach zu zweit mit je einem Handy (Vermittlung auf dem Pi).
 - Themen (CI): programm, web
 - Tests: `werkzeuge/erststart_test.py`, `werkzeuge/sicherheit_karte_test.py`
 
-### `639zzsa_neu_fenster_web.py` · 103 Zeilen
+### `639zzsa_neu_fenster_web.py` · 108 Zeilen
 Fenster «Neu in dieser Version» im Browser – auf jeder Hauptseite (alle Seiten der Reiter und Unterreiter) und bei der Rückkehr in die offene App.
 - Einstieg (Kopf): NEWS_JS (newsCheck, früher in WEB_PAGE 530), NEWS_CSS (auch .prt-wiz / .prt-card des Schutz-Assistenten 530), _pf_news() (PAGE_FILTERS)
-- Entscheide (Kopf): «Das Fenster erscheint nach einem Update auf jeder Hauptseite, auch wenn du nur in die offene App zurückkehrst … «Gesehen» gilt weiter für alle Geräte zusammen.» (Besitzer 25.12.2026 01:49, Codewort)
+- Entscheide (Kopf): «Das Fenster erscheint nach einem Update auf jeder Hauptseite, auch wenn du nur in die offene App zurückkehrst … «Gesehen» gilt weiter für alle Geräte zusammen.» (Besitzer 25.12.2026 01:49, Codewort); «Später» gilt, bis er die App neu öffnet, nicht mehr bei jedem Reiterwechsel wieder (Besitzer 25.12.2026 09:26, Codewort)
 - Funktionen: `_pf_news`, `_news_page_selftest`
 - trägt ein: `PAGE_FILTERS` ← `_pf_news`
 - Themen (CI): fenster, programm, web

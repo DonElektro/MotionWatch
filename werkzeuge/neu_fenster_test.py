@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Test Fenster «Neu in dieser Version» im Browser und im Pi-Fenster (Teile 137, 530, 550, 570; Besitzer 23.12.2026 15:24, Codewort).
 
-Entscheide: Zeile antippen = Menü geht auf, ✓ · kommt auf der Hauptseite wieder, bis alle ✓ oder OK · «Später» / daneben merkt nichts ·
+Entscheide: Zeile antippen = Menü geht auf, ✓ · kommt auf der Hauptseite wieder, bis alle ✓ oder OK · «Später» / daneben: Ruhe, bis die App neu geöffnet wird (Besitzer 25.12.2026 09:26) ·
 gemeinsam für alle Geräte · ältere Versionen zugeklappt · Tippflächen mindestens 44 px · Klassisch und Apple.
 
   python3 werkzeuge/neu_fenster_test.py [--datei X.py] [--bilder ORDNER] [--nur web|fenster]
 
   1. Handy 390 (Klassisch) und iPad 820 (Apple): Aufbau, 44 px, passt in den Bildschirm, höchstens 3 Bildschirme Inhalt
-  2. «Später» und daneben tippen: nach dem Laden wieder da, nichts gesehen; einmal pro Laden; auch auf /settings (Besitzer 25.12.2026 01:49)
+  2. «Später» und daneben tippen: nach dem Laden Ruhe, App neu geöffnet wieder da, nichts gesehen; einmal pro Laden; auch auf /settings (Besitzer 25.12.2026 01:49)
   3. JEDER Link: antippen → Adresse stimmt, Seite geht auf (kein Fehler, kein leeres Bild), zurück → ✓ da; das zweite Gerät sieht denselben Stand
   4. alle ✓ → kommt nicht mehr; OK → weg, auf beiden Geräten; der Schalter in den Einstellungen ist auf der Webseite erreichbar
   5. Familie (darf nicht abhaken): Texte ohne Link, ihr OK gilt nur in ihrem Browser
@@ -97,9 +97,12 @@ def web(datei, bilder):
             ok(hd.locator(".nws").count() == 0, "«Später»: zu")
             hd.wait_for_timeout(3000)
             ok(hd.locator(".nws").count() == 0, "im selben Laden kommt es nicht nochmals")
-            ok(haupt(hd), "neu geladen: wieder da")
+            auf = lambda: hd.evaluate("sessionStorage.clear()")       # die App neu geöffnet (Besitzer 25.12.2026 09:26)
+            ok(not haupt(hd, False), "neu geladen: «Später» gilt noch")
+            auf(); ok(haupt(hd), "App neu geöffnet: wieder da")
             hd.touchscreen.tap(195, 12); hd.wait_for_timeout(300)
-            ok(hd.locator(".nws").count() == 0 and haupt(hd), "daneben getippt: zu, nach dem Laden wieder da")
+            ok(hd.locator(".nws").count() == 0 and not haupt(hd, False), "daneben getippt: gilt gleich wie «Später»")
+            auf()
             ok(not any(r["ok"] for g in stand()["groups"] for r in g["rows"]), "nichts gilt als gesehen")
             hd.goto(G.base + "/settings")
             try:
