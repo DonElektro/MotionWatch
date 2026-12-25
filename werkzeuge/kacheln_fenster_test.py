@@ -14,7 +14,8 @@ Echtes tkinter unter Xvfb (ohne tkinter / Xvfb: übersprungen, der Selbsttest tk
   4. «Mehr» (Besitzer 25.12.2026, 10:01): in allen drei Stilen und fünf Sprachen dieselben Menüpunkte (MEHR_SOLL), Klassisch / Liste
      weiter 3 Spalten Knöpfe; Kacheln 1360 × 900 und 1024 × 600: jeder Punkt genau ein rundes Feld mit Linien-Symbol in den Gruppen der
      Webseite, Texte ganz sichtbar, höchstens zwei Zeilen, ohne «…»; Wetter, System, Selbstprüfung (≥ 8 Zeilen hoch) und «Fertig bestellen»
-     da; Rollen mit Maus-Rad und Finger bis zuunterst, Ziehen löst nichts aus, ein Tipp auf jedes Feld ruft genau seinen Befehl
+     da (unter den Gruppen, Variante A); Rollen mit Maus-Rad und Finger bis zuunterst, Ziehen löst nichts aus, ein Tipp auf jedes Feld ruft genau seinen Befehl
+  5. «Einstellungen» in jedem Stil mit dem Finger rollen: Thema, Schalter und Regler lösen beim Ziehen nichts aus, ein Tipp wirkt
 """
 import argparse
 import glob
@@ -37,6 +38,61 @@ def neueste():
 MEHR_SOLL = ["Manual", "Game corner", "Play area", "Tools", "Feedback to the developer", "Overview", "About MoveEye", "Weather", "Follow me", "Build yourself",
              "File exchange", "Examine", "Morse mode", "Radio", "Ask Blinki", "Blinki: rights and behaviour", "Chat with Claude", "Open claude.ai",
              "Scan a sheet", "Cloud costs", "Claude guide", "Read aloud", "GoPro (Bluetooth)", "Tour video"]
+
+
+# «Unterwegs» genau in dieser Reihenfolge (Besitzer 25.12.2026, 11:17: «… dass du an der Reihenfolge unterwegs nicht änderst»)
+UNTERWEGS = ["Digitaler Rucksack", "Wetter", "Chatten mit Claude", "Radio", "Bauen", "Morse-Modus", "Tour-Video", "Folge mir", "Untersuchen", "GoPro (Bluetooth)"]
+
+
+def finger(ns, app, up, ok):
+    """5. «Einstellungen» mit dem Finger rollen (Besitzer 25.12.2026, 11:17): in jedem Stil; Ziehen löst nichts aus, ein Tipp wirkt"""
+    root, CFG, Toggle = app.root, ns["CFG"], ns["Toggle"]
+
+    def alle(w):
+        return [w] + [x for c in w.winfo_children() for x in alle(c)]
+
+    def zug(w, dx, dy, los=True):
+        x, y = min(20, w.winfo_width() // 2), w.winfo_height() // 2
+        w.event_generate("<ButtonPress-1>", x=x, y=y)
+        for i in (1, 2, 3, 4):
+            w.event_generate("<B1-Motion>", x=x + dx * i // 4, y=y + dy * i // 4, state=0x100)
+        if los:
+            w.event_generate("<ButtonRelease-1>", x=x + dx, y=y + dy, state=0x100)
+        up(2)
+    for stil in ("classic", "apple", "kacheln"):
+        CFG["web_ui"] = dict(CFG.get("web_ui") or {}, **{"mw-stil": stil}); ns["apply_theme"]()
+        app.tab = "settings"; app._ms_cur = None; app._rebuild(); up(6); cv = app.side_canvas; wo = "Finger, Einstellungen, %s: " % stil
+        zeile = app._ms_rows[3][1].master
+        zug(zeile, 0, -200); ok(cv.yview()[0] > 0 and app._ms_cur is None, wo + "Ziehen auf einem Thema rollt und öffnet nichts")
+        zug(zeile, 0, 300); ok(cv.yview()[0] == 0.0, wo + "zurück nach oben")
+        zug(zeile, 0, 0); up(4); ok(app._ms_cur == THEMEN[3], wo + "ein Tipp öffnet das Thema (%s)" % app._ms_cur)
+        app._ms_cur = None; app._rebuild(); up(4)
+        schalter = regler = None
+        for sec in [r[0] for r in app._ms_rows]:
+            if schalter and regler:
+                break
+            app._ms_cur = sec; app._rebuild(); up(3); drin = alle(app.side_canvas)
+            t = next((w for w in drin if isinstance(w, Toggle) and w.winfo_ismapped() and w.winfo_height() > 10), None)
+            s = next((w for w in drin if w.winfo_class() in ("TScale", "Scale") and w.winfo_ismapped() and w.winfo_width() > 60), None)
+            if t is not None and not schalter:
+                schalter = sec; an, rief = t.value, []; t.command = lambda v, r=rief: r.append(v)
+                zug(t.cv, 0, -60); ok(t.value == an and not rief, wo + "Ziehen auf einem Schalter (%s) schaltet nicht" % sec)
+                zug(t.cv, 0, 0); ok(t.value != an and len(rief) == 1, wo + "ein Tipp schaltet genau einmal")
+            if s is not None and not regler:
+                regler = sec; rief = []; s.configure(command=lambda v, r=rief: r.append(v)); v0 = float(s.get())
+                zug(s, 0, -60); ok(float(s.get()) == v0 and not rief, wo + "hoch / runter auf einem Regler (%s) verstellt nichts" % sec)
+                s.set(float(s.cget("from"))); up(1); rief.clear(); y = s.winfo_height() // 2; x0 = 8
+                s.event_generate("<ButtonPress-1>", x=x0, y=y)
+                for x in (30, 45, 60):
+                    s.event_generate("<B1-Motion>", x=x, y=y, state=0x100)
+                s.event_generate("<ButtonRelease-1>", x=60, y=y, state=0x100); up(1)
+                ok(float(s.get()) != float(s.cget("from")), wo + "seitwärts verstellt den Regler")
+        ok(schalter and regler, wo + "Schalter und Regler gefunden")
+        app._ms_cur = None
+    CFG["web_ui"] = {k: v for k, v in CFG["web_ui"].items() if k != "mw-stil"}; ns["apply_theme"](); app._rebuild(); up(3)
+
+
+THEMEN = []
 
 
 def mehr(ns, app, up, ok, bild):
@@ -62,6 +118,8 @@ def mehr(ns, app, up, ok, bild):
             CFG["lang"] = lang; soll = sorted(tr(x) for x in MEHR_SOLL)
             for stil in ("classic", "apple"):
                 bauen(stil, lang)
+                want = {"de": "Wind: ruhig", "en": "Wind: calm"}.get(lang, tr("Wind") + ": " + tr("calm"))
+                ok(app.badges["b_wind"].cget("text") == want and (lang == "en" or "calm" not in want.split()), "%s, %s: «%s»" % (stil, lang, want))
                 kn = [w for w in app._g2_more_bar.grid_slaves() if hasattr(w, "_fb")]
                 ok(sorted(name(w._fb[0]) for w in kn) == soll, "Mehr, %s, %s: die %d Menüpunkte wie vorher" % (stil, lang, len(soll)))
                 ok(len({int(w.grid_info()["column"]) for w in kn}) == 3 and app.side_canvas is None, "Mehr, %s, %s: Knöpfe in 3 Spalten wie vorher" % (stil, lang))
@@ -84,11 +142,17 @@ def mehr(ns, app, up, ok, bild):
             ok([g for i, (g, *_r) in enumerate(app._ka_mehr) if i == 0 or app._ka_mehr[i - 1][0] != g] == ["travel", "ask", "play", "device"], wo + "Gruppen wie auf der Webseite")
             ok(all(getattr(t, "_ka_ecken", None) and t.cget("bg") == ns["TK_KA"][th]["panel"] and t.winfo_children()[0].winfo_children()[0].cget("image")
                    for _g, _n, t, _l in app._ka_mehr), wo + "jeder Punkt ein rundes deckendes Feld mit Linien-Symbol")
+            y = lambda w: w.winfo_rooty()
+            ok(max(y(t) + t.winfo_height() for _g, _n, t, _l in app._ka_mehr) <= y(app.p_rain) < y(app.h_text) < y(app._fk_more_row), wo + "oben die Gruppen, darunter Wetter, Selbstdiagnose, System, zuunterst «Fertig bestellen»")
+            CFG["more_travel_order"] = ["/radio"]; app._rebuild(); up(4); cv = app.side_canvas
+            ok([n for g, n, _t, _l in app._ka_mehr if g == "travel"] == UNTERWEGS, wo + "«Unterwegs» genau in der Reihenfolge des Bildes")
+            CFG["more_travel_order"] = []
             zeile = tkf.Font(root=root, font=app.h_text.cget("font")).metrics("linespace")
             ok(app.h_text.winfo_height() >= 8 * zeile and app.h_text.get("1.0", "end").strip(), wo + "Selbstprüfung lesbar (%d px hoch)" % app.h_text.winfo_height())
             ok(all(w is not None and w.winfo_ismapped() for w in (app.p_rain, app.p_wind, app.l_boost, app.l_cpu, app.p_cpu, app.cpu_canvas)), wo + "Wetter und System da")
             ns["STATE"]["wifi"] = {"connected": True, "pct": 80, "dbm": -55, "ssid": ""}; app._update_wifi(); up(2)
             ok(app.wifi_canvas.winfo_ismapped() and app.l_wifi.winfo_ismapped(), wo + "WLAN-Zeile und Kurve, sobald es Daten gibt")
+            ok(ns["_ka_kontrast"](str(app.l_wifi.cget("foreground")), C["panel"]) >= 4.5, wo + "WLAN-Zeile gut lesbar (%s)" % app.l_wifi.cget("foreground"))
             ns["STATE"]["wifi"] = None; app._update_wifi(); up(2)
             ok(not app.wifi_canvas.winfo_ismapped(), wo + "ohne WLAN-Daten kein leeres graues Feld")
             ok(len({l.winfo_rooty() - t.winfo_rooty() for _g, _n, t, l in app._ka_mehr}) == 1, wo + "alle Titel auf gleicher Höhe im Feld")
@@ -171,7 +235,7 @@ def innen(datei, bilder):
                 ok(kachel.winfo_height() >= 44 and kachel.winfo_width() >= 150, "Kachel %dx%d (Tippfläche ab 44)" % (kachel.winfo_width(), kachel.winfo_height()))
                 sp = len({r[1].master.winfo_rootx() for r in rows}); ok(sp >= 2, "Felder in %d Spalten" % sp)
                 ok(max(r[1].master.winfo_rootx() + r[1].master.winfo_width() for r in rows) <= root.winfo_width(), "keine Kachel ragt aus dem Fenster")
-                kachel.event_generate("<Button-1>", x=5, y=5); up(6)
+                kachel.event_generate("<ButtonPress-1>", x=5, y=5); kachel.event_generate("<ButtonRelease-1>", x=5, y=5); up(6)
                 ok(app._ms_cur == sec, "Klick auf Kachel öffnet «%s»" % sec)
                 ok(ttk.Style(root).layout("TButton") != lay0, "runde Knöpfe aktiv")
                 app._ms_back.invoke(); up(6); ok(app._ms_cur is None and len(app._ms_rows) == len(rows), "‹ Zurück: wieder alle Felder")
@@ -185,7 +249,9 @@ def innen(datei, bilder):
         ok(ns["_ap_kopf_row"](app)[1] == want, "%s: «%s»" % (lang, ns["_ap_kopf_row"](app)[1]))
         ok(ns["tr"]("Tiles") == {"fr": "Tuiles", "it": "Riquadri", "rm": "Quadrels", "en": "Tiles"}[lang], "%s: Kacheln = «%s»" % (lang, ns["tr"]("Tiles")))
     CFG["lang"] = "de"
+    THEMEN[:] = themen0
     mehr(ns, app, up, ok, bild)
+    finger(ns, app, up, ok)
     up(); app.tab = "settings"; app._rebuild(); up(6)
     ok(ecken(root) == 0 and ttk.Style(root).layout("TButton") == lay0 and "ka_an" not in C, "zurück in Klassisch: keine Eckbilder, Knöpfe wie vorher")
     return 1 if fehler else 0
@@ -206,7 +272,7 @@ def main():
         xv = subprocess.Popen(["Xvfb", ":%d" % n, "-screen", "0", "1360x900x24"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         time.sleep(1.0); env["DISPLAY"] = ":%d" % n
     try:
-        rc = subprocess.run([sys.executable, os.path.abspath(__file__), "--innen", "--datei", datei, "--bilder", a.bilder], env=env, timeout=600).returncode
+        rc = subprocess.run([sys.executable, os.path.abspath(__file__), "--innen", "--datei", datei, "--bilder", a.bilder], env=env, timeout=900).returncode
     finally:
         if xv:
             xv.terminate()

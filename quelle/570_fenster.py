@@ -1430,7 +1430,7 @@ class App:
         if keys:
             self.badge_f = tk.Frame(head, bg=C["bg"], height=30); self.badge_f.pack(fill="x", pady=(8, 0))
             texts = {"b_person": tr("No person"), "b_count": f"{tr('Persons total')}: 0", "b_objects": f"0 {tr('objects')}",
-                     "b_rain": tr("No rain"), "b_wind": f"{tr('Wind')}: calm", "b_rec": tr("Idle"), "b_relays": tr("Relays"),
+                     "b_rain": tr("No rain"), "b_wind": f"{tr('Wind')}: {tr('calm')}", "b_rec": tr("Idle"), "b_relays": tr("Relays"),
                      "b_patrol": tr("Patrol off"), "b_light": tr("Light ok"), "b_auto": tr("Auto-tune"), "b_fps": "– FPS", "b_arm": "🛡",
                      "b_camp": "⛺", "b_eco": "🍃", "b_env": "🌡", "b_tl": "⏱", "b_lights": "💡", "b_therm": "🌡", "b_hs": "📡", "b_remote": "🌐", "b_batt": "🔋", "b_update": "⬆", "b_view": "👁"}
             for k in keys:
@@ -3999,6 +3999,8 @@ class App:
             txt += f" · {tr('Internet')}: " + (tr("online") + (f" ({n['ms']} ms)" if n.get("ms") is not None else "") if n["online"] else tr("offline"))
             if not n["online"]:
                 col = C["red"]
+        if tk_kacheln():                                  # (owner 25.12.2026: the line better to read on the light field; the curve keeps its colour)
+            col = {C["grn"]: C["ka_grn"], C["yel"]: C["ka_yel"], C["red"]: C["ka_red"]}.get(col, col)
         self.l_wifi.config(text=txt, foreground=col)
         self._draw_wifi(STATE["wifi_hist"])
 

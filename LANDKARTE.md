@@ -1873,7 +1873,7 @@ die Übungen «Akku leer» und «WLAN / Internet weg» (141) spielen mit den Wer
 - Einstieg (Kopf): _HX_parc (hx_register), Anleitung in HELP_PAGE
 - Themen (CI): erkennung, programm, web
 
-### `570_fenster.py` · 4112 Zeilen
+### `570_fenster.py` · 4114 Zeilen
 Fenster auf dem Pi / PC (Tkinter).
 - Einstieg (Kopf): App (das Fenster: _build, _build_section, _refresh), TOGGLES, SLIDERS, SECTIONS, TK_GROUPS, apply_theme(), TK_HIDE_IF / TK_REBUILD_KEYS / tk_hidden_by() (Zeilen nur bei Bedarf, 4.89.0)
 - Entscheide (Kopf): 5.12.0 Ruhige Anzeige (Besitzer 20.12.2026): Abzeichen erst nach 10 s weg (CHIP_HOLD_S, _sb / _flow), grauer Schnellschalter sagt beim Antippen warum (_qs_why, QS_WHY) – wörtlich in 639zzzzzzzzzzzzzg ein Kopf ? · ♪ · ↻ · DE · ☰ · ⇱ · ▲ · ⚒ wie auf jeder Webseite (Besitzer 01.11.2026, 639t) 5.1.0 (Besitzer 16.12.2026, Codewort): Chip «📜 Ereignisprotokoll» und side_open weg; das alte ☰-Menü _view_menu bleibt vorerst (enthält «Symbole» – leiste_test.py verlangt es; Rückfrage an den Besitzer) 5.18.0 (Auftrag Besitzer 21.12.2026): Listen THEME_HOOKS / TK_STYLE_HOOKS / TK_ENUM_HOOKS, tk_apple(); 🎓 / 🔍 rund (_rbtn); Apple-Zweige in Toggle, Seg, _panel, _card, _paint_tabs (Klassisch unverändert) – Stil «Apple» in 639zzzzzzzzzzzzzy Stil «Kacheln» (Besitzer 25.12.2026, Codewort; Vorlage F): tk_stil() = classic | apple (sichtbar «Liste») | kacheln, tk_kacheln(); tk_apple() gilt für Liste UND Kacheln (Kacheln baut auf dem flachen Aussehen auf); runde Felder mit vier kleinen Eckbildern (tk_rund, tk_rund_bild, tk_png – Tk kann keine runden Rahmen) in _panel, _card, _fbtn, Suchfeld, gewählter Reiter; Schalter blau 5.18.0: _news nutzte die Farbe C["fg"], die es nicht gibt – das Fenster «Neu in dieser Version» erschien nie (jetzt C["txt"])
@@ -3466,7 +3466,7 @@ Design «Klar», Etappe 1 (Besitzer 13.11.2026) – Texte der Etappe in fünf Sp
 - Entscheide (Kopf): Design «Klar», Etappe 1 (Besitzer 13.11.2026); Menü-Umbau Web: Gruppe «Fragen & Assistenten» in «Mehr» (Besitzer 06.12.2026); «Unterwegs» ab Werk 1 Rucksack, 2 Karte, 3 Wetter, 4 Claude, 5 Radio, 6 Bauen, 7 Almanach, 8 Morse, 9 Tour-Video, vom Administrator verschiebbar (Besitzer 20.12.2026)
 - Funktionen: `more_item_key`, `unterwegs_order`, `more_travel_sorted`, `more_unplaced`, `more_all_items`, `more_grouped`, `hud_tr`, `klar_selftest`
 - Einstellungen: `more_travel_order`
-- genutzt von: 6 Teilen
+- genutzt von: 5 Teilen
 - Themen (CI): programm, web
 - Tests: `werkzeuge/menue_gruppen_test.py`, `werkzeuge/unterwegs_reihenfolge_test.py` · Selbsttest `klar_selftest`
 
@@ -5160,13 +5160,13 @@ Seite «Spielen» aufgeräumt (Besitzer 21.12.2026, Variante A) – auf /play st
 - Themen (CI): programm, simulator
 - Tests: Selbsttest `sps_selftest`
 
-### `639zzzzzzzzzzzzzy_fenster_nachzug.py` · 608 Zeilen
+### `639zzzzzzzzzzzzzy_fenster_nachzug.py` · 695 Zeilen
 das Pi-Fenster (Tk) zieht die Neuerungen der Webseite nach (Besitzer 21.12.2026, freigegeben) –
 - Einstieg (Kopf): _ka_mehr_seite() / _ka_mehr_felder() (570 _build_left), ka_mehr_gruppen() (KA_MEHR), ka_symbol() (KA_TK, 639zzzd), TK_AP / TK_KA (Farben Liste / Kacheln), TK_STIL_NAMEN, _ka_ms_gruppe() (Themen als Felder, von 639zzzg _ms_fill), _ka_knoepfe() (runde ttk-Knöpfe), _ka_spalten(), _ap_theme() (THEME_HOOKS), _ap_style() (TK_STYLE_HOOKS: ttk-Stile, Schrift, <Map>-Durchgang _ap_map), _lpk_tk_enum() (TK_ENUM_HOOKS), lpk_level(), _ap_kopf_row() (KOPF_GEN_HOOKS); Teile mit Apple-Zweig: 570 (Toggle, Seg, _panel, _card, _paint_tabs, _mwbar / _rbtn, Suchfeld), 639zzzg (_ms_tk_rows, _ms_fill, _ms_paint)
-- Entscheide (Kopf): Pi-Fenster zieht Leiste kompakt, LED-Punkte und Stil «Apple» nach (Besitzer 21.12.2026, Auftrag an Claude hier) – unten Stil «Kacheln» (Besitzer 25.12.2026, 00:17 / 00:20 / 00:22, Codewort): «Mir gefällt die Version F mit den Kacheln am besten … es gibt dann den alten Apple Stil … und diesen neuen Stil … ganz klar auch namentlich voneinander trennen … Apple muss nicht dabei sein.» Namen: «Kacheln», bisher «Apple» heisst sichtbar «Liste»; kein Milchglas (24.12., 23:54); «Klassisch» bleibt vorerst und ab Werk (fällt erst in Paket 5 weg). «“Mehr” am Pi auch als Kacheln bauen, gleich wie “Einstellungen”, und den zusammengedrückten Streifen beheben. Veröffentlicht wird erst, wenn du das neue Bild gesehen hast.» (Besitzer 25.12.2026, 10:01, Codewort). Texte in Feldern höchstens zwei Zeilen, ganz sichtbar (00:21). Im Fenster: Einstellungs-Seite eines Themas = EIN rundes Feld (nicht je Schalter ein Feld wie im Web-Entwurf), Auswahllisten / Regler eckig.
-- Funktionen: `_ap_theme`, `_ap_family`, `_ap_font`, `_ap_map`, `_ap_style`, `_ka_knoepfe`, `_ka_kontrast`, `_ka_spalten`, `_ka_ms_gruppe`, `ka_symbol`, `ka_mehr_gruppen`, `_ka_tipp`, `_ka_ziehen`, `_ka_mehr_seite`, `_ka_mehr_felder`, `_ka_wlan_zeigen`, `_ap_kopf_row`, `lpk_level`, `_lpk_tx`, `_lpk_tk_enum`, `tkap_selftest`
+- Entscheide (Kopf): Pi-Fenster zieht Leiste kompakt, LED-Punkte und Stil «Apple» nach (Besitzer 21.12.2026, Auftrag an Claude hier) – unten Stil «Kacheln» (Besitzer 25.12.2026, 00:17 / 00:20 / 00:22, Codewort): «Mir gefällt die Version F mit den Kacheln am besten … es gibt dann den alten Apple Stil … und diesen neuen Stil … ganz klar auch namentlich voneinander trennen … Apple muss nicht dabei sein.» Namen: «Kacheln», bisher «Apple» heisst sichtbar «Liste»; kein Milchglas (24.12., 23:54); «Klassisch» bleibt vorerst und ab Werk (fällt erst in Paket 5 weg). «“Mehr” am Pi auch als Kacheln bauen, gleich wie “Einstellungen”, und den zusammengedrückten Streifen beheben. Veröffentlicht wird erst, wenn du das neue Bild gesehen hast.» (Besitzer 25.12.2026, 10:01, Codewort). Texte in Feldern höchstens zwei Zeilen, ganz sichtbar (00:21). Variante A (25.12.2026, 11:17, Codewort): die Gruppen oben, darunter Wetter, Selbstprüfung, System; Reihenfolge wie im Bild, fest. Im Fenster: Einstellungs-Seite eines Themas = EIN rundes Feld (nicht je Schalter ein Feld wie im Web-Entwurf), Auswahllisten / Regler eckig.
+- Funktionen: `_ap_theme`, `_ap_family`, `_ap_font`, `_ap_map`, `_ap_style`, `_ka_knoepfe`, `_ka_kontrast`, `_ka_spalten`, `_ka_ms_gruppe`, `ka_symbol`, `ka_mehr_gruppen`, `_ka_tipp`, `_ka_ziehen`, `_ka_mehr_seite`, `_ka_ins_bild`, `_ka_mehr_felder`, `_ka_wlan_zeigen`, `_fz_bereit`, `_ap_kopf_row`, `lpk_level`, `_lpk_tx`, `_lpk_tk_enum`, `tkap_selftest`
 - trägt ein: `THEME_HOOKS` ← `_ap_theme`, `TK_STYLE_HOOKS` ← `_ap_style`, `KOPF_GEN_HOOKS` ← `_ap_kopf_row`, `TK_ENUM_HOOKS` ← `_lpk_tk_enum`
-- nutzt: 570_fenster (Tip, _tk_rgb, apply_theme, tk_apple …); 030_zonen_anwesenheit_zeitplaene (text_choice_pairs); 040_speichern_passwort (web_ui_update); 639zzzb_klar (unterwegs_order); 639zzzg_mehr_stil (ms_tk_title)
+- nutzt: 570_fenster (Tip, _tk_rgb, apply_theme, tk_apple …); 030_zonen_anwesenheit_zeitplaene (text_choice_pairs); 040_speichern_passwort (web_ui_update); 639zzzg_mehr_stil (ms_tk_title)
 - genutzt von: 2 Teilen
 - Themen (CI): fenster, programm
 - Tests: `werkzeuge/kacheln_fenster_test.py` · Selbsttest `tkap_selftest`
