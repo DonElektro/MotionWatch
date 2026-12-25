@@ -6,6 +6,7 @@ extends SceneTree
 ## danach die Karte, Ansicht, Tageszeit und Wetter wie vorher; Überspringen mit Leertaste, Esc (keine Pause), Tippen, Knopf und
 ## Controller; die Tür-Szene nie zu Fuss oder bei offener Karte; Pause und Beenden räumen auf; im Browser (Meta «hospiz_wie_web»)
 ## und mit «Bewegung reduzieren» keine Szene, die Karte sofort wie bisher.
+## CI: --fixed-fps 30
 ## Ende: «Hospiz-Filme-Test OK» oder «SCRIPT ERROR: Hospiz-Filme-Test: …».
 
 const PW := "test-hospiz-filme-1234"     # nur im Test-HOME

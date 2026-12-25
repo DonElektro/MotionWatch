@@ -7,6 +7,7 @@ extends SceneTree
 ##    die Laufrichtung bleibt, danach steht wieder die Folgekamera; er kommt nur einmal.
 ## 3  Eigenes Umschauen beendet ihn sofort (unter 0.5 s), ebenso ein Sprung; «Bewegung reduzieren»: keiner; Lite: nur nahe Ziele.
 ## 4  Ankunft: nur beim Hineingehen, 3 bis 4 s, nur beim ersten Besuch, der Ort steht da, abschaltbar, nicht im Hospiz.
+## CI: --fixed-fps 30
 ## Ende: «Ausblicke-Test OK» oder «SCRIPT ERROR: Ausblicke-Test: …».
 
 const A = preload("res://scripts/kit_ausblicke.gd")
