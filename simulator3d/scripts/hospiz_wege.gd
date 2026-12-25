@@ -84,6 +84,7 @@ var _k_kopf: PanelContainer = null
 var _k_fuss: Container = null
 var _k_tasten: Array = []              # [[▲, ▼], …]
 var _leiste_t := 0.0
+var _leiste_schmal := false
 
 
 class Haus extends Person.ParLeer:
@@ -193,7 +194,15 @@ func _fuss_aus() -> void:
 			hu.ki_haken.erase(_maggie_ki)
 	if _gestartet and h.spiel._geht():
 		h.spiel.zu_fuss(false)
+	_rand_weg()
 	_gestartet = false
+
+
+func _rand_weg() -> void:
+	"""Handy / iPad: die Knöpfe der Figur am Rand gehen mit ihr weg (sie prüfen das nur, solange jemand geht)"""
+	var ex = _ex()
+	if ex != null and ex.person != null and ex.person.get("touch") != null and not h.spiel._geht():
+		ex.person.touch.tick()
 
 
 func _weg_damit() -> void:
@@ -437,6 +446,7 @@ func kasten_start() -> bool:
 		return false
 	if h.spiel._geht():
 		h.spiel.zu_fuss(false)
+	_rand_weg()
 	h.phase = "raetsel"
 	h._clear_card()
 	_sicht_merken()
@@ -724,8 +734,13 @@ func _kasten_layout() -> void:
 	var s: Vector2 = h._ui.size if h._ui.size.x > 200.0 else get_viewport().get_visible_rect().size
 	var sk: Vector2 = s / get_viewport().get_visible_rect().size
 	var br := minf(560.0, s.x - 24.0)
+	var wo := Vector2((s.x - br) * 0.5, 84.0)
+	if s.y < 500.0:                                          # Handy quer: ganz oben neben der Leiste (Erkunden, Pause, Fenster)
+		var lk: float = h.spiel._bar.position.x + h.spiel._bar.size.x + 10.0
+		br = minf(520.0, s.x - lk - 86.0)
+		wo = Vector2(lk, 6.0)
 	_k_kopf.size = Vector2(br, 0)
-	_k_kopf.position = Vector2((s.x - br) * 0.5, minf(84.0, s.y * 0.14))
+	_k_kopf.position = wo.floor()
 	var unten := 0.0
 	for i in range(4):
 		var rw: Vector3 = _deckel.global_transform * Vector3(0.32 + (i - 1.5) * RAD_AB, 0, 0.03)
@@ -998,6 +1013,7 @@ func _tuer_grad(k: String) -> float:
 # =======================================================================================================================
 func _leiste_zeigen() -> void:
 	_leiste_weg()
+	_leiste_schmal = h._bild_b() < 760.0
 	_leiste = PanelContainer.new()
 	_leiste.name = "wege_leiste"
 	_leiste.add_theme_stylebox_override("panel", UI.box(Color(UI.BG, 0.92), UI.ORG, 10, 10, 1))
@@ -1013,7 +1029,7 @@ func _leiste_zeigen() -> void:
 	_leiste_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_leiste_lbl.add_theme_font_size_override("font_size", 14)
 	hb.add_child(_leiste_lbl)
-	_leiste_k = hb if h._bild_b() >= 760.0 else HBoxContainer.new()
+	_leiste_k = hb if not _leiste_schmal else HBoxContainer.new()
 	if _leiste_k != hb:
 		_leiste_k.add_theme_constant_override("separation", 8)
 		v.add_child(_leiste_k)
@@ -1053,15 +1069,27 @@ func _leiste_text() -> void:
 
 
 func _leiste_layout() -> void:
-	"""unten in der Mitte wie die Leiste der Schlüsselsuche; auf dem Handy über dem grünen Stick und den Knöpfen am Rand"""
+	"""unten in der Mitte über der Hund-Leiste; steht diese oben (Handy hochkant), unter ihr und neben den Knöpfen am Rand"""
 	var s: Vector2 = h._ui.size if h._ui.size.x > 200.0 else get_viewport().get_visible_rect().size
-	var br := minf(700.0, s.x - 24.0)
+	if (s.x < 760.0) != _leiste_schmal:                      # gedreht: neu bauen (eine oder zwei Zeilen)
+		_leiste_zeigen()
+		return
+	var hb: Control = null
+	var hu = _hund()
+	if hu != null and hu._bar != null and (hu._bar as Control).is_visible_in_tree():
+		hb = hu._bar
+	var links := 84.0 if _ex().person.touch.visible else 12.0
+	var br := minf(700.0, s.x - links - 12.0)
 	_leiste.size = Vector2(br, 0)
 	var hh: float = _leiste.get_combined_minimum_size().y
 	var y := s.y - 86.0 - hh
-	if s.x < 760.0:
-		y = maxf(96.0, s.y * 0.13)
-	_leiste.position = Vector2((s.x - br) * 0.5, y).floor()
+	if s.y > s.x and s.x < 760.0:
+		y = h.spiel._bar.position.y + h.spiel._bar.size.y + 8.0
+		if hb != null and hb.get_global_rect().end.y < s.y * 0.6:
+			y = maxf(y, hb.get_global_rect().end.y + 8.0)
+	elif hb != null and hb.get_global_rect().position.y > s.y * 0.4:
+		y = minf(y, hb.get_global_rect().position.y - hh - 6.0)
+	_leiste.position = Vector2(maxf(links, (s.x - br) * 0.5), y).floor()
 
 
 func _leiste_weg() -> void:
@@ -1183,8 +1211,8 @@ func _process(dt: float) -> void:
 		_leiste_t -= dt
 		if _leiste_t <= 0.0:
 			_leiste_t = 0.25
-			_leiste_text()
 			_leiste_layout()
+			_leiste_text()
 	_punkt_tick()
 	if modus == "spur":
 		if _flach(_wer(), tuer_welt()) < TUER_R or _flach(_wer(), h._hut.global_position) < 3.6:
