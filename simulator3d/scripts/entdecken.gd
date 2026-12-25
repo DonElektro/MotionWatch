@@ -808,6 +808,7 @@ func _show_found(id: String) -> void:
 	var vs := get_viewport().get_visible_rect().size
 	_found_box.position = Vector2(maxf(8.0, (_right_edge() - _found_box.size.x) / 2.0), vs.y - _found_box.size.y - 96.0)
 	if vs.x < 600.0 and main.explore != null and main.explore.person_on():
+		_found_box.position.x = maxf(4.0, vs.x - _found_box.size.x - 4.0)
 		_found_box.position.y = vs.y * 0.4         # phone, exploring as the figure: below are its buttons and the stick
 	_found_t = 5.0
 	_refresh_book()

@@ -124,6 +124,7 @@ func _ready() -> void:
 	_msg.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 	_msg.add_theme_constant_override("outline_size", 6)
 	_msg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_msg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_msg.visible = false
 	_hud.add_child(_msg)
@@ -180,7 +181,10 @@ func _ready() -> void:
 	_menu = PanelContainer.new()
 	_menu.add_theme_stylebox_override("panel", UI.box(Color(UI.PANEL.r, UI.PANEL.g, UI.PANEL.b, 0.95), UI.LINE, 12, 10, 1))
 	_menu.visible = false
-	_layer.add_child(_menu)
+	var ml := CanvasLayer.new()                                   # 24.12.2026: above the green stick and «☰ Menü» / «Camp» (they covered
+	ml.layer = 24                                                 # the title and buttons on the phone), below the window «Belegung» (25)
+	add_child(ml)
+	ml.add_child(_menu)
 	_menu_box = VBoxContainer.new()
 	_menu_box.add_theme_constant_override("separation", 6)
 	_menu_scroll = ScrollContainer.new()
@@ -817,8 +821,9 @@ func _process(dt: float) -> void:
 	_tour_l.text = tt
 	_tour_l.position = Vector2(_kompass.position.x, oben + 34.0 + (42.0 if _bars.visible else 0.0))
 	_tour_l.size = Vector2(kw - (70.0 if _uhr.visible and not _bars.visible else 0.0), 20)
-	_msg.position = Vector2(0, s.y * 0.3)
-	_msg.size = Vector2(s.x, 30)
+	var ml: float = 118.0 if s.x < 600.0 else 0.0               # phone: beside the column of the edge buttons, in lines
+	_msg.position = Vector2(ml, maxf(s.y * 0.3, _uhr.position.y + 26.0))
+	_msg.size = Vector2(s.x - ml - (8.0 if ml > 0.0 else 0.0), 30)
 	if _msg.visible and main.now() > _msg_bis:
 		_msg.visible = false
 	if _menu.visible:
