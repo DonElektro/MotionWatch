@@ -5660,7 +5660,6 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `werkzeuge/stimmen/` (Ordner)
 - `story_figuren_test.gd` – Test «Story-Figuren behalten ihr Aussehen» (Integrator 30.11.2026), ohne Bild, mit der echten Welt (main.tscn):
 - `story_karten_test.gd` – Test «Karten der Geschichten» (Besitzer 02.11.2026) ohne Bild, mit der echten Welt (main.tscn):
-- `striche_bilder.gd` – Bilder «Striche» (draw_line -> draw_polyline, 25.12.2026): Symbole, Karten, Rätsel, Menüs, Roboter-Labor, Handy-Leiste.
 - `swisstopo_karte_test.py` – MoveEye: Test der «swisstopo-Karte» (Idee 32, Teil 639zzq, werkzeuge/karten/swisstopo.py).
 - `symbole_tk.py` – Die Linien-Symbole des Kopfs (Teil 639zzzc, MWI) für das Pi-Fenster: Tk kann kein SVG zeichnen - darum Alpha-Masken
 - `tal_optik_test.gd` – Landschaft der Kapitel 1 und 3 (tal_optik.gd) ist NUR das Bild und nur der Blick des Spielers, ohne Bild geprüft:
