@@ -33,7 +33,11 @@ bei Widerspruch gilt `CLAUDE.md` (Kurzfassung oben dort).
     Datei im Test genannt, Teil (Landkarte, `#@ Tests`), Adresse, Kennung (id / Klasse / Funktion) und Titel aus den geänderten Zeilen,
     Tests, die die ganze Quelle lesen oder durch viele Seiten gehen. `--befehle` = Befehle zum lokalen Laufenlassen, `--warum WORT` = alle Gründe,
     `--basis <commit>` = nur seit diesem Stand (z. B. nach einem roten CI).
-  - `git push origin HEAD:vor-<name>` lässt auf GitHub genau diese laufen (Workflow «Vorlauf», `vorlauf.yml` ruft `ci.yml` auf, Art «vorlauf»);
+  - **Starten immer mit `python3 werkzeuge/vorlauf.py`** (Besitzer 25.12.2026, 01:51, Codewort: «Neues immer an einer Probe-Version prüfen.»),
+    im Arbeitsordner des Zweigs, alles committet; `--probe` zeigt nur, was es täte. Ist `quelle/` geändert, baut es in einem Wegwerf-Ordner eine
+    Probe-Version und legt sie nur auf `vor-<name>` ab (Commit «Nur Vorlauf: …», nie übernehmen); sonst pusht es ohne Bau. Der eigene Zweig
+    bleibt unverändert. Von Hand gepusht ohne Probe-Version: der Vorlauf ist gleich am Anfang rot und nennt diesen Befehl.
+  - Ein Push auf `vor-<name>` lässt auf GitHub genau diese laufen (Workflow «Vorlauf», `vorlauf.yml` ruft `ci.yml` auf, Art «vorlauf»);
     warten: `CI_NAME=Vorlauf werkzeuge/ci_status.sh vor-<name> --warten --fehler`. Eigener Workflow: `release.py`, `ci_status.sh` und die
     Auswahl auf main sehen ihn nicht, er zählt **nie** für eine Veröffentlichung.
   - Rückschau auf 8 rote Läufe vom 20. bis 23.12.2026: 21 von 22 roten Tests waren dabei; der fehlende war ein Zeitlimit unter Last. Bei
