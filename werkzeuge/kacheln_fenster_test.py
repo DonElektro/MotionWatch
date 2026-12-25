@@ -11,6 +11,10 @@ Echtes tkinter unter Xvfb (ohne tkinter / Xvfb: übersprungen, der Selbsttest tk
   2. Kacheln dunkel und hell: Farben, runde Felder, dieselben Themen in derselben Reihenfolge wie in Klassisch, in ≥ 2 Spalten,
      jede Kachel ≥ 44 px und im Fenster; Klick öffnet das Thema, «‹ Zurück» bringt alle Felder wieder; jeder Reiter lässt sich bauen
   3. zurück in Klassisch: keine Eckbilder mehr, die Knöpfe haben wieder ihr altes Layout
+  4. «Mehr» (Besitzer 25.12.2026, 10:01): in allen drei Stilen und fünf Sprachen dieselben Menüpunkte (MEHR_SOLL), Klassisch / Liste
+     weiter 3 Spalten Knöpfe; Kacheln 1360 × 900 und 1024 × 600: jeder Punkt genau ein rundes Feld mit Linien-Symbol in den Gruppen der
+     Webseite, Texte ganz sichtbar, höchstens zwei Zeilen, ohne «…»; Wetter, System, Selbstprüfung (≥ 8 Zeilen hoch) und «Fertig bestellen»
+     da; Rollen mit Maus-Rad und Finger bis zuunterst, Ziehen löst nichts aus, ein Tipp auf jedes Feld ruft genau seinen Befehl
 """
 import argparse
 import glob
@@ -27,6 +31,95 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 def neueste():
     return max(glob.glob(os.path.join(REPO, "webcam_bewegung_*_*_*.py")), key=lambda p: [int(x) for x in re.findall(r"(\d+)_(\d+)_(\d+)\.py$", p)[0]])
+
+
+# die Knöpfe von «Mehr» im Pi-Fenster, Stand vor den Kacheln (f2fc042, 24 Stück): keiner darf fehlen; kommt einer dazu, hier ergänzen
+MEHR_SOLL = ["Manual", "Game corner", "Play area", "Tools", "Feedback to the developer", "Overview", "About MoveEye", "Weather", "Follow me", "Build yourself",
+             "File exchange", "Examine", "Morse mode", "Radio", "Ask Blinki", "Blinki: rights and behaviour", "Chat with Claude", "Open claude.ai",
+             "Scan a sheet", "Cloud costs", "Claude guide", "Read aloud", "GoPro (Bluetooth)", "Tour video"]
+
+
+def mehr(ns, app, up, ok, bild):
+    """4. die Seite «Mehr» in den drei Stilen"""
+    from tkinter import font as tkf
+    import tkinter as tk
+    root, CFG, C, tr = app.root, ns["CFG"], ns["C"], ns["tr"]
+    gerufen, fbtn = [], app._fbtn
+    app._fbtn = lambda parent, text, cmd, *a, **k: fbtn(parent, text, lambda: gerufen.append(text), *a, **k)
+
+    def alle(w):
+        out = [w]
+        for c in w.winfo_children():
+            out += alle(c)
+        return out
+
+    def bauen(stil, lang="de", th="dark", geo="1360x900"):
+        CFG["web_ui"] = dict(CFG.get("web_ui") or {}, **{"mw-stil": stil}); CFG["lang"] = lang; CFG["theme"] = th
+        root.geometry(geo + "+0+0"); up(2); ns["apply_theme"](); app.tab = "more"; app._rebuild(); up(5)
+    name = lambda t: t.partition(" ")[2].replace(" ↗", "")
+    try:
+        for lang in ("de", "fr", "it", "rm", "en"):
+            CFG["lang"] = lang; soll = sorted(tr(x) for x in MEHR_SOLL)
+            for stil in ("classic", "apple"):
+                bauen(stil, lang)
+                kn = [w for w in app._g2_more_bar.grid_slaves() if hasattr(w, "_fb")]
+                ok(sorted(name(w._fb[0]) for w in kn) == soll, "Mehr, %s, %s: die %d Menüpunkte wie vorher" % (stil, lang, len(soll)))
+                ok(len({int(w.grid_info()["column"]) for w in kn}) == 3 and app.side_canvas is None, "Mehr, %s, %s: Knöpfe in 3 Spalten wie vorher" % (stil, lang))
+            for geo in ("1360x900", "1024x600"):
+                bauen("kacheln", lang, geo=geo); wo = "Mehr, Kacheln, %s, %s: " % (lang, geo)
+                ok(sorted(n for _g, n, _t, _l in app._ka_mehr) == soll, wo + "dieselben Menüpunkte, jeder genau einmal")
+                eng = []
+                for _g, n, t, l in app._ka_mehr:
+                    f = tkf.Font(root=root, font=l.cget("font")); zeilen = round((l.winfo_reqheight() - 2) / f.metrics("linespace"))
+                    if zeilen > 2 or l.winfo_reqwidth() > l.winfo_width() or l.winfo_reqheight() > l.winfo_height() or "…" in n \
+                            or max(f.measure(x) for x in n.split()) > int(str(l.cget("wraplength"))) or t.winfo_height() < 44:
+                        eng.append((n, zeilen))
+                ok(not eng, wo + "Texte ganz sichtbar, höchstens zwei Zeilen %s" % (eng or ""))
+                cv = app.side_canvas
+                aus = [str(w.cget("text"))[:40] for w in alle(app._ka_innen) if isinstance(w, tk.Label) and w.winfo_ismapped() and w.cget("text")
+                       and (w.winfo_rootx() + w.winfo_reqwidth() > cv.winfo_rootx() + cv.winfo_width() + 1 or w.winfo_reqwidth() > w.winfo_width() + 1)]
+                ok(not aus, wo + "kein Text ragt hinaus %s" % (aus or ""))
+        for th in ("dark", "light"):
+            bauen("kacheln", th=th); cv = app.side_canvas; wo = "Mehr, Kacheln, %s: " % th
+            ok([g for i, (g, *_r) in enumerate(app._ka_mehr) if i == 0 or app._ka_mehr[i - 1][0] != g] == ["travel", "ask", "play", "device"], wo + "Gruppen wie auf der Webseite")
+            ok(all(getattr(t, "_ka_ecken", None) and t.cget("bg") == ns["TK_KA"][th]["panel"] and t.winfo_children()[0].winfo_children()[0].cget("image")
+                   for _g, _n, t, _l in app._ka_mehr), wo + "jeder Punkt ein rundes deckendes Feld mit Linien-Symbol")
+            zeile = tkf.Font(root=root, font=app.h_text.cget("font")).metrics("linespace")
+            ok(app.h_text.winfo_height() >= 8 * zeile and app.h_text.get("1.0", "end").strip(), wo + "Selbstprüfung lesbar (%d px hoch)" % app.h_text.winfo_height())
+            ok(all(w is not None and w.winfo_ismapped() for w in (app.p_rain, app.p_wind, app.l_boost, app.l_cpu, app.p_cpu, app.cpu_canvas)), wo + "Wetter und System da")
+            ns["STATE"]["wifi"] = {"connected": True, "pct": 80, "dbm": -55, "ssid": ""}; app._update_wifi(); up(2)
+            ok(app.wifi_canvas.winfo_ismapped() and app.l_wifi.winfo_ismapped(), wo + "WLAN-Zeile und Kurve, sobald es Daten gibt")
+            ns["STATE"]["wifi"] = None; app._update_wifi(); up(2)
+            ok(not app.wifi_canvas.winfo_ismapped(), wo + "ohne WLAN-Daten kein leeres graues Feld")
+            ok(len({l.winfo_rooty() - t.winfo_rooty() for _g, _n, t, l in app._ka_mehr}) == 1, wo + "alle Titel auf gleicher Höhe im Feld")
+            ok(app.h_text.tag_cget("fx", "foreground") in ("", C["ka_akz"]), wo + "Hilfe-Links der Selbstprüfung in der gut lesbaren Farbe")
+            bild("fenster_more_" + ("hell" if th == "light" else "dunkel"))
+            t = app._ka_mehr[0][2]; gerufen.clear()
+            t.event_generate("<Button-5>", x=5, y=5); up(2); ok(cv.yview()[0] > 0, wo + "Rollen mit dem Maus-Rad")
+            cv.yview_moveto(0); up(2)
+            t.event_generate("<ButtonPress-1>", x=20, y=60); t.event_generate("<B1-Motion>", x=20, y=-60); up(2)
+            ok(cv.yview()[0] > 0, wo + "Rollen mit dem Finger")
+            t.event_generate("<ButtonRelease-1>", x=20, y=60); up(2); ok(not gerufen, wo + "Rollen löst kein Feld aus")
+            for _i in range(40):
+                app._ka_mehr[0][2].event_generate("<Button-5>", x=5, y=5)
+            up(2); fk = getattr(app, "_fk_more_row", None)
+            ok(cv.yview()[1] >= 0.999 and fk is not None and fk.winfo_ismapped() and fk.winfo_rooty() + fk.winfo_height() <= cv.winfo_rooty() + cv.winfo_height(),
+               wo + "«Fertig bestellen» zuunterst, ganz sichtbar")
+            falsch = []
+            for _g, n, t, l in app._ka_mehr:
+                gerufen.clear(); l.event_generate("<ButtonPress-1>", x=5, y=5); l.event_generate("<ButtonRelease-1>", x=5, y=5); root.update()
+                if [name(x) for x in gerufen] != [n]:
+                    falsch.append((n, list(gerufen)))
+            ok(not falsch, wo + "ein Tipp auf jedes Feld ruft genau seinen Befehl %s" % (falsch or ""))
+            kauf = [w for w in fk.winfo_children() if hasattr(w, "_fb")][0]; gerufen.clear()
+            kauf.event_generate("<ButtonPress-1>", x=5, y=5); kauf.event_generate("<ButtonRelease-1>", x=5, y=5); up(1)
+            ok(gerufen == [kauf._fb[0]], wo + "«Fertig bestellen» bedienbar")
+        app._tab("live"); up(3); app._tab("more"); up(4); ok(app.side_canvas is not None and len(app._ka_mehr) == len(MEHR_SOLL), "Mehr → Live → Mehr: wieder alle Felder")
+    finally:
+        app._fbtn = fbtn
+        CFG["lang"] = "de"; CFG["theme"] = "dark"; root.geometry("1360x900+0+0"); up(2)
+        CFG["web_ui"] = {k: v for k, v in CFG["web_ui"].items() if k != "mw-stil"}
+        ns["apply_theme"](); app._rebuild(); up(3)
 
 
 def innen(datei, bilder):
@@ -92,6 +185,7 @@ def innen(datei, bilder):
         ok(ns["_ap_kopf_row"](app)[1] == want, "%s: «%s»" % (lang, ns["_ap_kopf_row"](app)[1]))
         ok(ns["tr"]("Tiles") == {"fr": "Tuiles", "it": "Riquadri", "rm": "Quadrels", "en": "Tiles"}[lang], "%s: Kacheln = «%s»" % (lang, ns["tr"]("Tiles")))
     CFG["lang"] = "de"
+    mehr(ns, app, up, ok, bild)
     up(); app.tab = "settings"; app._rebuild(); up(6)
     ok(ecken(root) == 0 and ttk.Style(root).layout("TButton") == lay0 and "ka_an" not in C, "zurück in Klassisch: keine Eckbilder, Knöpfe wie vorher")
     return 1 if fehler else 0
@@ -112,7 +206,7 @@ def main():
         xv = subprocess.Popen(["Xvfb", ":%d" % n, "-screen", "0", "1360x900x24"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         time.sleep(1.0); env["DISPLAY"] = ":%d" % n
     try:
-        rc = subprocess.run([sys.executable, os.path.abspath(__file__), "--innen", "--datei", datei, "--bilder", a.bilder], env=env, timeout=420).returncode
+        rc = subprocess.run([sys.executable, os.path.abspath(__file__), "--innen", "--datei", datei, "--bilder", a.bilder], env=env, timeout=600).returncode
     finally:
         if xv:
             xv.terminate()

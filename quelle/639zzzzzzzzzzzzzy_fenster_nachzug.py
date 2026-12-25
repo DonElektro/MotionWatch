@@ -6,7 +6,9 @@
 #@   «Klassisch» / «Liste» (intern weiter «apple») / «Kacheln»; deckende runde Felder, Themen als Felder in 2–4 Spalten, runde Knöpfe.
 #@   Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: fenster, programm, hardware
-#@ Einstieg: TK_AP / TK_KA (Farben Liste / Kacheln), TK_STIL_NAMEN, _ka_ms_gruppe() (Themen als Felder, von 639zzzg _ms_fill), _ka_knoepfe()
+#@   «Mehr» in Kacheln (Besitzer 25.12.2026, 10:01): eine rollende Seite (Maus und Finger), jeder Knopf von App._tk_more_bar ein Feld mit
+#@   Linien-Symbol in den Gruppen der Webseite; Wetter, System und Selbstprüfung als volle Felder darüber, «Fertig bestellen» zuunterst.
+#@ Einstieg: _ka_mehr_seite() / _ka_mehr_felder() (570 _build_left), ka_mehr_gruppen() (KA_MEHR), ka_symbol() (KA_TK, 639zzzd), TK_AP / TK_KA (Farben Liste / Kacheln), TK_STIL_NAMEN, _ka_ms_gruppe() (Themen als Felder, von 639zzzg _ms_fill), _ka_knoepfe()
 #@   (runde ttk-Knöpfe), _ka_spalten(), _ap_theme() (THEME_HOOKS), _ap_style() (TK_STYLE_HOOKS: ttk-Stile, Schrift, <Map>-Durchgang _ap_map),
 #@   _lpk_tk_enum() (TK_ENUM_HOOKS), lpk_level(), _ap_kopf_row() (KOPF_GEN_HOOKS); Teile mit Apple-Zweig: 570 (Toggle, Seg, _panel,
 #@   _card, _paint_tabs, _mwbar / _rbtn, Suchfeld), 639zzzg (_ms_tk_rows, _ms_fill, _ms_paint)
@@ -17,6 +19,8 @@
 #@   Stil «Kacheln» (Besitzer 25.12.2026, 00:17 / 00:20 / 00:22, Codewort): «Mir gefällt die Version F mit den Kacheln am besten … es gibt dann den
 #@   alten Apple Stil … und diesen neuen Stil … ganz klar auch namentlich voneinander trennen … Apple muss nicht dabei sein.» Namen: «Kacheln»,
 #@   bisher «Apple» heisst sichtbar «Liste»; kein Milchglas (24.12., 23:54); «Klassisch» bleibt vorerst und ab Werk (fällt erst in Paket 5 weg).
+#@   «“Mehr” am Pi auch als Kacheln bauen, gleich wie “Einstellungen”, und den zusammengedrückten Streifen beheben. Veröffentlicht wird
+#@   erst, wenn du das neue Bild gesehen hast.» (Besitzer 25.12.2026, 10:01, Codewort). Texte in Feldern höchstens zwei Zeilen, ganz sichtbar (00:21).
 #@   Im Fenster: Einstellungs-Seite eines Themas = EIN rundes Feld (nicht je Schalter ein Feld wie im Web-Entwurf), Auswahllisten / Regler eckig.
 # ----------------------------------------------------------------------------
 # Auftrag (Besitzer 21.12.2026, freigegeben): «Das Pi-Fenster soll die Neuerungen der Webseite nachziehen, die bisher bewusst nur im
@@ -144,6 +148,8 @@ def _ap_style(app, s):
         app.root._ap_bound = True
         app.root.bind_all("<Map>", _ap_map, add="+")
     _ka_knoepfe(app, s)                                       # Kacheln: round buttons; every other style: the layout as before
+    # Kacheln: nothing to scroll -> the bar disappears in the ground (clam would draw it light grey); the other styles as before
+    s.map("Vertical.TScrollbar", **{k: ([("disabled", C["bg"])] if tk_kacheln() else s.map(".", k)) for k in ("background", "arrowcolor", "bordercolor", "lightcolor", "darkcolor")})
     if not on:
         return
     fam = _ap_family(app.root)
@@ -250,6 +256,197 @@ def _ka_ms_gruppe(app, box, gid, name, secs, hit, erste):
             except tk.TclError:
                 pass                                          # quiet: the field is already gone (window built again)
     grid.bind("<Configure>", breite, add="+")
+
+
+# ---- Kacheln: the page «Mehr» of the window (owner 25.12.2026, 10:01, Codewort: «“Mehr” am Pi auch als Kacheln bauen, gleich wie
+# “Einstellungen”, und den zusammengedrückten Streifen beheben») ------------------------------------------------------------------
+# The buttons still come from App._tk_more_bar (572 and the parts that add theirs): each one of them becomes a field, so nothing can get
+# lost - a button that is not in this list stands under «Weitere» with its own sign. Groups and their order = MORE_GROUPS of the web page
+# (639zzzb), «Unterwegs» in the order of unterwegs_order(). (group, ((English text, symbol in KA_TK, address on the web page), …))
+KA_MEHR = (
+    ("travel", (("File exchange", "rucksack", "/tausch"), ("Weather", "wetter", "/wetter"), ("Chat with Claude", "chat", "/claude"), ("Radio", "radio", "/radio"),
+                ("Build yourself", "bauen", "/build"), ("Morse mode", "morse", "/morse"), ("Tour video", "video", "/wandern/video"),
+                ("Follow me", "folge", "/folge"), ("Examine", "lupe", ""), ("GoPro (Bluetooth)", "kamera", ""))),
+    ("ask", (("Ask Blinki", "blinki", ""), ("Manual", "buch", ""), ("Blinki: rights and behaviour", "regler", ""), ("Open claude.ai", "welt", ""),
+             ("Claude guide", "roboter", ""), ("Show Claude guide", "roboter", ""), ("Cloud costs", "kosten", ""), ("Scan a sheet", "blatt", ""),
+             ("Read aloud", "ton", ""))),
+    ("play", (("Play area", "stern", ""), ("Game corner", "wuerfel", ""))),
+    ("help", ()),
+    ("device", (("Tools", "kasten", ""), ("Overview", "felder", ""), ("Feedback to the developer", "post", ""), ("About MoveEye", "info", ""))),
+)
+KA_MEHR_GSYM = {"travel": "kompass", "ask": "frage", "play": "spiel", "help": "bauen", "device": "schluessel", "other": "felder"}
+
+
+def ka_symbol(root, name, col):
+    """a line symbol of the web page (KA_TK, 639zzzd) as a picture in the colour «col» (kept at the root window); None = not there"""
+    m = KA_TK.get(name)
+    if not m:
+        return None
+    cache = root.winfo_toplevel().__dict__.setdefault("_ka_bilder", {})
+    key = ("sym", name, str(col).lower())
+    if key not in cache:
+        import base64, zlib
+        a, n, rgb = zlib.decompress(base64.b64decode(m)), KA_TK_SIZE, _tk_rgb(root, col)
+        cache[key] = tk.PhotoImage(master=root, data=base64.b64encode(tk_png(n, n, lambda x, y: rgb + (a[y * n + x],))).decode())
+    return cache[key]
+
+
+def ka_mehr_gruppen(knoepfe):
+    """[(text, cmd, tip)] of the buttons -> [(group id, English title, [(symbol or None, sign, title, arrow, cmd, tip, English)])] - every
+    button exactly once, empty groups are left out"""
+    wo = {}
+    for g, items in KA_MEHR:
+        for i, (en, sym, adr) in enumerate(items):
+            wo.setdefault(tr(en), (g, i, en, sym, adr))
+    reihe = {k: i for i, k in enumerate(unterwegs_order())}
+    titel = [(g, t) for g, t, _m in MORE_GROUPS] + [MORE_REST]
+    out = {g: [] for g, _t in titel}
+    for n, (text, cmd, tip) in enumerate(knoepfe):
+        z, _x, name = text.partition(" ")
+        pfeil = "↗" if name.endswith(" ↗") else "›"          # (the button said «opens in the browser»: the field says it too)
+        name = name[:-2] if pfeil == "↗" else name
+        g, i, en, sym, adr = wo.get(name, (MORE_REST[0], n, "", None, ""))
+        rang = (reihe.get(adr, len(reihe)), i) if g == "travel" else (0, i)
+        out[g].append((rang, n, (sym, z, name, pfeil, cmd, tip, en)))
+    return [(g, t, [x[2] for x in sorted(out[g], key=lambda x: x[:2])]) for g, t in titel if out[g]]
+
+
+def _ka_tipp(app, teile, cmd):
+    """a tap that is not the start of scrolling: when the finger / button is let go on the same field (and nothing was scrolled)"""
+    def los(e):
+        w = teile[0]
+        if not app._ka_zug.get("zog") and 0 <= e.x_root - w.winfo_rootx() < w.winfo_width() and 0 <= e.y_root - w.winfo_rooty() < w.winfo_height():
+            cmd()
+    for w in teile:
+        w.bind("<ButtonRelease-1>", los)
+
+
+def _ka_ziehen(app, w):
+    """scroll the page «Mehr» with the finger: press and move up / down on w and everything in it (10 px: before it is a tap). The
+    self-check scrolls itself first when it has more lines than it shows (Shift + mouse still marks its text)."""
+    z = app._ka_zug
+
+    def ab(e):
+        z.update(y=e.y_root, zog=False, wo=app.side_canvas.yview()[0], text=app.h_text.yview()[0] if e.widget is app.h_text else None)
+
+    def zieh(e):
+        if "y" not in z or (e.widget is app.h_text and e.state & 1):
+            return None
+        d = z["y"] - e.y_root
+        if not z["zog"] and abs(d) < 10:
+            return "break" if e.widget is app.h_text else None
+        z["zog"] = True
+        if z["text"] is not None and app.h_text.yview() != (0.0, 1.0):
+            a, b = app.h_text.yview()
+            app.h_text.yview_moveto(max(0.0, z["text"] + d * (b - a) / max(1, app.h_text.winfo_height())))
+        else:
+            h = max(1, app._ka_innen.winfo_height())
+            app.side_canvas.yview_moveto(max(0.0, z["wo"] + d / h))
+        return "break"
+    if not isinstance(w, ttk.Scrollbar):
+        w.bind("<ButtonPress-1>", ab, add="+"); w.bind("<B1-Motion>", zieh, add="+")
+    for c in w.winfo_children():
+        _ka_ziehen(app, c)
+
+
+def _ka_mehr_seite(app, left):
+    """570 _build_left, tab «Mehr» in Kacheln: the scrolling page - title, the fields Wetter / System / Selbstprüfung (frame returned, filled
+    by 570), under it every button of «Mehr» as a large field in the groups of the web page, last the hint «Fertig bestellen»"""
+    aussen = tk.Frame(left, bg=C["bg"]); aussen.grid(row=0, column=0, sticky="nsew")
+    cv = tk.Canvas(aussen, bg=C["bg"], bd=0, highlightthickness=0, width=200, height=120)
+    sb = ttk.Scrollbar(aussen, orient="vertical", command=cv.yview); cv.configure(yscrollcommand=sb.set)
+    sb.pack(side="right", fill="y"); cv.pack(side="left", fill="both", expand=True)
+    inner = tk.Frame(cv, bg=C["bg"]); win = cv.create_window((0, 0), window=inner, anchor="nw")
+    inner.bind("<Configure>", lambda e: cv.configure(scrollregion=(0, 0, e.width, e.height)))
+    cv.bind("<Configure>", lambda e: cv.itemconfigure(win, width=e.width))
+    app.right_f, app.side_canvas, app._ka_innen, app._ka_zug = aussen, cv, inner, {}
+    tk.Label(inner, text=tr("More"), bg=C["bg"], fg=C["txt"], font=("DejaVu Sans", 22, "bold"), anchor="w").pack(fill="x", padx=4, pady=(0, 4))
+    mid = tk.Frame(inner, bg=C["bg"]); mid.pack(fill="x", padx=(0, 10))
+    bar = app._tk_more_bar(inner)                             # the buttons of all parts; what is no button (639zj «Fertig bestellen») stays
+    kn = sorted((w for w in bar.grid_slaves() if hasattr(w, "_fb")), key=lambda w: (int(w.grid_info()["row"]), int(w.grid_info()["column"])))
+    app._ka_mehr = []
+    fg = C["mut"] if tk_icons() == "plain" else C["ka_sym"]
+    cols = _ka_spalten(app)
+    for g, titel, felder in ka_mehr_gruppen([w._fb for w in kn]):
+        hd = tk.Frame(inner, bg=C["bg"]); hd.pack(fill="x", padx=4, pady=(22, 0))
+        tk.Label(hd, image=ka_symbol(app.root, KA_MEHR_GSYM.get(g, "felder"), fg), bg=C["bg"]).pack(side="left", padx=(4, 0))
+        tk.Label(hd, text=tr(titel), bg=C["bg"], fg=C["txt"], font=("DejaVu Sans", 14, "bold"), anchor="w").pack(side="left", padx=(8, 0))
+        grid = tk.Frame(inner, bg=C["bg"]); grid.pack(fill="x", pady=(10, 0))
+        labs = []
+        for n, (sym, zeichen, name, pfeil, cmd, tip, en) in enumerate(felder):
+            t = tk.Frame(grid, bg=C["panel"], cursor="hand2", padx=16, pady=14)
+            t.grid(row=n // cols, column=n % cols, sticky="nsew", padx=(0, 10), pady=(0, 10))
+            grid.rowconfigure(n // cols, uniform="ka")
+            top = tk.Frame(t, bg=C["panel"], cursor="hand2", height=30); top.pack(fill="x"); top.pack_propagate(False)   # (› and ↗: the same height)
+            im = ka_symbol(app.root, sym, fg)
+            ic = tk.Label(top, image=im, bg=C["panel"], cursor="hand2") if im is not None else \
+                tk.Label(top, text=zeichen, bg=C["panel"], fg=fg, font=("DejaVu Sans", 15), cursor="hand2")
+            ar = tk.Label(top, text=pfeil, bg=C["panel"], fg=C["ap_chev"], font=("DejaVu Sans", 16 if pfeil == "›" else 13, "bold"), cursor="hand2")
+            ic.pack(side="left"); ar.pack(side="right")
+            tl = tk.Label(t, text=name, bg=C["panel"], fg=C["txt"], font=("DejaVu Sans", 12, "bold"), anchor="w", justify="left", wraplength=170, cursor="hand2")
+            tl.pack(fill="x", pady=(14, 0))
+            _ka_tipp(app, [t, top, ic, ar, tl], cmd)
+            if tip:
+                Tip(t, tip)
+            tk_rund(t, 16)
+            labs.append(tl); app._ka_mehr.append((g, name, t, tl))
+            if en == "Manual":                                # the tour of «Mehr» (585) shows this field
+                app._g2_more_bar = t
+                t._ins_bild = lambda t_=t: (cv.yview_moveto(max(0.0, (t_.winfo_rooty() - inner.winfo_rooty() - 60) / max(1, inner.winfo_height()))),
+                                            app.root.update_idletasks())
+        for c in range(cols):
+            grid.columnconfigure(c, weight=1, uniform="ka")
+
+        def breite(e, labs=labs):
+            for l in labs:
+                l.config(wraplength=max(90, e.width // cols - 44))
+        grid.bind("<Configure>", breite, add="+")
+    for w in kn:
+        w.destroy()
+    rest = bar.grid_slaves()
+    if rest:                                                  # «Fertig bestellen»: the same field, round, its text over the whole width
+        bar.pack(fill="x", padx=(0, 10), pady=(22, 10)); bar.columnconfigure(0, weight=1)
+        for row in rest:
+            row.config(highlightthickness=0, padx=8, pady=6); tk_rund(row, 14)
+            for w in row.winfo_children():
+                if hasattr(w, "_fb"):
+                    w.unbind("<Button-1>"); _ka_tipp(app, [w], w._fb[1])
+                else:
+                    row.bind("<Configure>", lambda e, w=w: w.config(wraplength=max(200, e.width - 330)), add="+")
+    return mid
+
+
+def _ka_mehr_felder(app, mid, wx, sysf, hf):
+    """the fields of 570 on the page «Mehr»: left Wetter and under it the Selbstprüfung (8 lines, more by scrolling), right System · CPU
+    over the same height, its curves fill the room - no empty surface. wx / sysf = None: hidden with ☰ «Ansicht»"""
+    if wx is not None:
+        wx.grid_configure(row=0, column=0, sticky="nsew", padx=0)
+    hf.grid(row=1, column=0, sticky="nsew", pady=(10 if wx is not None else 0, 0)); mid.rowconfigure(1, weight=1)
+    mid.columnconfigure(0, weight=1, uniform="ka")
+    if sysf is not None:
+        sysf.grid_configure(row=0, column=1, rowspan=2, sticky="nsew", padx=(10, 0)); mid.columnconfigure(1, weight=1, uniform="ka")
+        app.cpu_canvas.pack_configure(fill="both", expand=True); app.wifi_canvas.pack_configure(fill="both", expand=True)
+        sysf.bind("<Configure>", lambda e: [l.config(wraplength=max(200, e.width - 40)) for l in (app.l_cpu_info, app.l_wifi) if l is not None], add="+")
+        app.cpu_canvas.bind("<Configure>", lambda e: app._update_cpu(), add="+")
+    tx = app.h_text
+    tx.config(height=8)
+
+    def rollt(richtung):                                      # the mouse wheel over the text: the text until its end, then the page
+        a, b = tx.yview()
+        return a > 0.0 if richtung < 0 else b < 1.0
+    tx._ka_rollt = rollt
+    _ka_ziehen(app, app.side_canvas)
+
+
+def _ka_wlan_zeigen(app, an):
+    """Kacheln «Mehr»: the line and the curve of the Wi-Fi only while there are data (else an empty grey field)"""
+    c = app.wifi_canvas
+    if c is None or not c.winfo_exists() or bool(c.winfo_manager()) == an:
+        return
+    if an:
+        app.l_wifi.pack(anchor="w", pady=(6, 0)); c.pack(fill="both", expand=True, pady=(2, 0))
+    else:
+        app.l_wifi.pack_forget(); c.pack_forget()
 
 
 TK_STYLE_HOOKS.append(_ap_style)
@@ -393,6 +590,17 @@ def tkap_selftest():
         "639zzzzzzzzzzzzzy: the small PNG of the round corners"
     assert _ap_style in TK_STYLE_HOOKS and callable(_ka_ms_gruppe) and callable(tk_rund) and _ka_spalten(type("A", (), {"_win_w": lambda s: 1360})()) >= 2, \
         "639zzzzzzzzzzzzzy: Kacheln: fields in two or more columns"
+    # «Mehr» in Kacheln: every button exactly once, a button nobody knows under «Weitere», every symbol is there
+    alle = [en for _g, items in KA_MEHR for en, _s, _a in items]
+    assert len(set(alle)) == len(alle) and {s_ for _g, items in KA_MEHR for _e, s_, _a in items} | set(KA_MEHR_GSYM.values()) <= set(KA_TK), \
+        "639zzzzzzzzzzzzzy: Mehr: symbols (werkzeuge/symbole_tk.py)"
+    assert [g for g, _i in KA_MEHR] == [g for g, _t, _m in MORE_GROUPS], "639zzzzzzzzzzzzzy: Mehr: the groups of the web page"
+    kn = [("• " + tr(en) + (" ↗" if en == "Weather" else ""), None, None) for en in alle] + [("🆕 Something new", None, None)]
+    gr = ka_mehr_gruppen(kn)
+    namen = [f[2] for _g, _t, fs in gr for f in fs]
+    assert sorted(namen) == sorted([tr(en) for en in alle] + ["Something new"]) and gr[-1][0] == MORE_REST[0] and gr[-1][2][0][1] == "🆕", \
+        "639zzzzzzzzzzzzzy: Mehr: no button is lost"
+    assert [f[3] for _g, _t, fs in gr for f in fs if f[6] == "Weather"] == ["↗"], "639zzzzzzzzzzzzzy: Mehr: ↗ stays"
     assert _ap_font(None, ("DejaVu Sans Mono", 10)) is None, "639zzzzzzzzzzzzzy: Mono stays"
     return "Classic unchanged, Liste (apple) colours, Kacheln colours + contrast, LED dots in the window, ☰ «Stil» with three styles"
 

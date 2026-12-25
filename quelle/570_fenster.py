@@ -1326,6 +1326,7 @@ class App:
         tk_rund(b, 12)
         b.bind("<Enter>", lambda e: b.config(bg=hv)); b.bind("<Leave>", lambda e: b.config(bg=bg))
         b.bind("<Button-1>", lambda e: cmd())
+        b._fb = (text, cmd, tip)                          # (Kacheln: «Mehr» makes a large field of every button of its bar, _ka_mehr_knoepfe)
         if tip:
             Tip(b, tip)
         return b
@@ -1634,6 +1635,7 @@ class App:
         self.l_wifi = self.wifi_canvas = None
         self.l_pt = self.l_ctl_status = self.l_settings = None
         self.stick = None; self.qs_tiles = {}; self._last_ev = None
+        self.right_f = self.side_canvas = None            # (the scrolling page of «Mehr» in Kacheln is gone)
         self._build_left(self.left_f); self._paint_tabs(); self._refresh()
 
     def _build_left(self, left):
@@ -1692,9 +1694,13 @@ class App:
                 vb = tk.Label(vc, text="◫", bg=C["panel"], fg=C["txt"], font=("DejaVu Sans", 11), cursor="hand2")
                 vb.place(relx=1.0, x=-4, y=4, anchor="ne"); vb.bind("<Button-1>", lambda e: self._tkv_dialog())
         elif self.tab == "more":                          # 2.98.14: «Mehr» = weather, system, self-check + manual, tools …
-            self._tk_more_bar(left).grid(row=3, column=0, sticky="ew", pady=(10, 0))
-            mid = tk.Frame(left, bg=C["bg"]); mid.grid(row=0, column=0, sticky="new")
-            col = 0
+            ka = tk_kacheln()                             # Kacheln (owner 25.12.2026, 10:01): one scrolling page, the buttons as large fields
+            if ka:
+                mid = _ka_mehr_seite(self, left); left.rowconfigure(0, weight=1)
+            else:
+                self._tk_more_bar(left).grid(row=3, column=0, sticky="ew", pady=(10, 0))
+                mid = tk.Frame(left, bg=C["bg"]); mid.grid(row=0, column=0, sticky="new")
+            col, wx, sysf = 0, None, None
             if show("weather"):
                 wx = self._card(mid, tr("WEATHER")); wx.grid(row=0, column=col, sticky="nsew"); mid.columnconfigure(col, weight=1); col += 1
                 g = tk.Frame(wx, bg=C["panel"]); g.pack(fill="x"); g.columnconfigure(1, weight=1)
@@ -1718,7 +1724,9 @@ class App:
                 self.l_cpu_info = ttk.Label(sysf, text="", style="Mut.TLabel"); self.l_cpu_info.pack(anchor="w", pady=(4, 0))
                 self.l_wifi = ttk.Label(sysf, text="", style="Mut.TLabel", wraplength=420, justify="left"); self.l_wifi.pack(anchor="w", pady=(6, 0))
                 self.wifi_canvas = tk.Canvas(sysf, height=60, bg=C["field"], bd=0, highlightthickness=0); self.wifi_canvas.pack(fill="x", pady=(2, 0))
-            hf = self._card(left, tr("SELF-CHECK")); hf.grid(row=1, column=0, sticky="nsew", pady=(10, 0)); left.rowconfigure(1, weight=1)
+            hf = self._card(mid if ka else left, tr("SELF-CHECK"))
+            if not ka:
+                hf.grid(row=1, column=0, sticky="nsew", pady=(10, 0)); left.rowconfigure(1, weight=1)
             self.h_text = tk.Text(hf, bg=C["panel"], fg=C["txt"], bd=0, highlightthickness=0, height=12, font=("DejaVu Sans", 10),
                                   state="disabled", wrap="word", takefocus=0, spacing1=2, spacing3=1, cursor="arrow")
             hsb = ttk.Scrollbar(hf, orient="vertical", command=self.h_text.yview); self.h_text.configure(yscrollcommand=hsb.set)
@@ -1728,6 +1736,8 @@ class App:
             self.h_text.tag_configure("t", font=("DejaVu Sans", 10, "bold")); self.h_text.tag_configure("m", foreground=C["mut"])
             self.h_text.tag_configure("tip", foreground=C["txt"], lmargin1=26, lmargin2=26, font=("DejaVu Sans", 9))
             self._h_sig = None; self._update_health()
+            if ka:
+                _ka_mehr_felder(self, mid, wx, sysf, hf)
         elif self.tab == "play":                          # 639i: «Spielen» = adventures, badges, level, Blinki (from the simulator)
             self._tk_play_tab(left)
         else:                                             # 2.98.14: «Verlauf» = the event log + recordings, diary, messages
@@ -3229,6 +3239,9 @@ class App:
         if c is None or self.right_f is None or not c.winfo_exists():
             return
         if str(e.widget).startswith(str(self.right_f)):
+            eigen = getattr(e.widget, "_ka_rollt", None)      # Kacheln «Mehr»: the self-check scrolls itself until its end
+            if eigen is not None and eigen(direction):
+                return
             c.yview_scroll(direction, "units")
 
     def _reset_settings(self):
@@ -3972,6 +3985,8 @@ class App:
         if self.l_wifi is None:
             return
         w, n = STATE["wifi"], STATE["net"]
+        if tk_kacheln():
+            _ka_wlan_zeigen(self, bool(w))                    # (no Wi-Fi data: no empty grey field)
         if not w:
             self.l_wifi.config(text=""); return
         if w["connected"]:

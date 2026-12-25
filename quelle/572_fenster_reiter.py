@@ -30,6 +30,7 @@ def _tk_setup_again(self):
     g2_action({"action": "again"} if g_["finished"] or not g_["mode"] else {"action": "resume"}, "window"); self._g2_wizard()
 
 
+# (style «Kacheln»: _ka_mehr_seite in 639zzzzzzzzzzzzzy makes a large field of every button; a new one: its group and symbol in KA_MEHR there)
 TK_MORE_PAGES = []                                      # later parts: (symbol, English text, page or fn(app)) -> one more button «… ↗» under «Mehr»
 
 

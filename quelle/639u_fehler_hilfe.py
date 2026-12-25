@@ -2660,7 +2660,7 @@ def _fx_tk_update_health(self):
     self._h_sig = sig; y = self.h_text.yview()[0]
     tx = self.h_text; tx.config(state="normal"); tx.delete("1.0", "end")
     try:
-        tx.tag_configure("fx", foreground=C.get("acc", "#3b8cff"), underline=True, lmargin1=26, lmargin2=26, font=("DejaVu Sans", 9, "bold"))
+        tx.tag_configure("fx", foreground=C.get("ka_akz") or C.get("acc", "#3b8cff"), underline=True, lmargin1=26, lmargin2=26, font=("DejaVu Sans", 9, "bold"))
     except tk.TclError:
         pass
     for x in h["items"]:
