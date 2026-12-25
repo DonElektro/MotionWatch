@@ -304,8 +304,9 @@ def update_rundgang_gesehen(datei, br, a):
 def nichts_neues(datei, br, a):
     print("5) nichts Neues: der Rundgang auf «Mehr» wartet auf niemanden", flush=True)
     ver = ".".join(re.findall(r"(\d+)_(\d+)_(\d+)\.py$", datei)[0])
-    g = Geraet(datei, {"setup_done": True, "news_seen_web": ver, "news_seen_tk": ver, "heat_fus_seen": ["web"], "rec8_seen": ["web"], "tld_seen": ["web"]})
+    g = Geraet(datei, {"setup_done": True, "news_seen_web": ver, "news_seen_tk": ver})
     try:
+        g.op.open(urllib.request.Request(g.base + "/api/news", data=b'{"seen": true}', headers={"Content-Type": "application/json", "Origin": g.base}), timeout=15).read()   # OK getippt: auch die einmaligen Hinweise
         pruef(g.get("/api/news?lang=de").get("show") is False, "nichts Neues: das Gerät zeigt nichts")
         ctx, pg = seite(br)
         fragen = []
