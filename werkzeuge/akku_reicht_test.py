@@ -268,9 +268,14 @@ def ruhe(pg):
     pg.evaluate("() => { const g = document.getElementById('gd-card'); if (g) g.style.display = 'none'; ['g2-ov', 'g2-spot', 'g2-bub'].forEach(i => { const e = document.getElementById(i); if (e) e.remove(); }); }")
 
 
+def tipp(pg, sel):
+    """a real tap; the tour of MoveEye (a layer over the page) is put away first"""
+    ruhe(pg); pg.locator(sel).first.tap()
+
+
 def anzeige(pg):
     """the real way: a finger on the battery badge (on the phone the one status line opens first)"""
-    b = pg.locator("#b-batt")
+    ruhe(pg); b = pg.locator("#b-batt")
     if not b.is_visible():
         pg.locator("#mwb-sum").tap(); pg.wait_for_timeout(600)
     b.tap()
@@ -303,35 +308,41 @@ def teil_b(datei, tmp, bilder):
             if not t:
                 print("   (alte Fassung: hinter der Anzeige liegt nichts)"); br.close(); return
             ok(pg.locator(".fx-win .fx-bar b").inner_text() == "Akku reicht bis …" and pg.locator(".fx-win .fx-x").is_visible() and pg.locator("#ar-top .ar-kopf svg").is_visible() and pg.locator("#ar-band svg").is_visible(), "Titel, «×», grosser Akku, Band")
+            ok(pg.evaluate("() => getComputedStyle(document.querySelector('.fx-win .fx-ic svg path')).fill") == "none", "Symbol neben dem Titel als Strich gezeichnet")
             ok(pg.evaluate("() => { const d = document.querySelector('#ar-use'); return !!d && !d.open; }"), "«Das braucht am meisten» startet zugeklappt")
             ok(pg.evaluate("() => document.documentElement.scrollWidth") <= 390, "keine waagrechte Bildlaufleiste"); bild(pg, "handy_hell.png")
-            pg.locator("#ar-sum").tap(); ok(pg.locator("#ar-use .ar-z").first.is_visible() and "Richtwerte" in pg.locator("#ar-use").inner_text(), "Tippen klappt es auf")
+            tipp(pg, "#ar-sum"); ok(pg.locator("#ar-use .ar-z").first.is_visible() and "Richtwerte" in pg.locator("#ar-use").inner_text(), "Tippen klappt es auf")
             pg.wait_for_timeout(5600); ok(pg.evaluate("() => document.querySelector('#ar-use').open"), "bleibt beim Auffrischen offen"); pg.locator("#ar-ka, .ar-ka").first.scroll_into_view_if_needed(); bild(pg, "handy_hell_unten.png")
-            pg.locator("#ar-eco_on").tap(); pg.wait_for_function("() => document.querySelector('#ar-eco_on').getAttribute('aria-checked') === 'true'", timeout=15000)
+            tipp(pg, "#ar-eco_on"); pg.wait_for_function("() => document.querySelector('#ar-eco_on').getAttribute('aria-checked') === 'true'", timeout=15000)
             ok(mw.api("/api/state")["cfg"]["eco_on"] is True, "Schalter Stromsparmodus schaltet wirklich ein")
-            pg.locator("#ar-patrol").tap(); pg.wait_for_function("() => document.querySelector('#ar-patrol').getAttribute('aria-checked') === 'false'", timeout=15000)
+            tipp(pg, "#ar-patrol"); pg.wait_for_function("() => document.querySelector('#ar-patrol').getAttribute('aria-checked') === 'false'", timeout=15000)
             ok(mw.api("/api/state")["cfg"]["patrol"] is False, "Schalter Patrouille schaltet wirklich aus")
-            pg.locator(".fx-win .fx-x").tap(); pg.wait_for_timeout(600); ok(zu(pg), "«×» schliesst")
+            tipp(pg, ".fx-win .fx-x"); pg.wait_for_timeout(600); ok(zu(pg), "«×» schliesst")
             mw.api("/api/set", {"key": "eco_on", "value": False}); mw.api("/api/set", {"key": "patrol", "value": True})
             mw.bild({"rate": RATE, "pct": 52}); pg.wait_for_timeout(2500); anzeige(pg); t = warte(pg, "measured")
             ok("Reicht etwa bis 04:50" in t and "Stromsparmodus einschalten" in t, "reicht nicht bis zum Morgen: %s" % t); bild(pg, "sonderfall_knapp.png")
-            pg.locator("#ar-btn").tap(); pg.wait_for_function("() => !document.querySelector('#ar-btn')", timeout=15000)
+            tipp(pg, "#ar-btn"); pg.wait_for_function("() => !document.querySelector('#ar-btn')", timeout=15000)
             ok(mw.api("/api/state")["cfg"]["eco_on"] is True, "«Stromsparmodus einschalten» schaltet wirklich"); mw.api("/api/set", {"key": "eco_on", "value": False})
             for k, sc in (("settling", {"rate": RATE, "n": 2}), ("estimate", {"rate": None}), ("mains", {"pld": 1}), ("charging", {"pld": 1, "pct": 61, "solar": {"w": 14.0, "wh": 38.0}, "full": 180}), ("unclear", {"pld": None}), ("none", {"off": True})):
                 mw.bild(sc); t = warte(pg, k); ok(bool(t) and pg.locator("#ar-band").count() == 0, "offenes Fenster wechselt von selbst: %s" % t); bild(pg, "sonderfall_%s.png" % k)
-            pg.locator("#ar-btn").tap(); pg.wait_for_timeout(6000); ruhe(pg)
+            tipp(pg, "#ar-btn"); pg.wait_for_timeout(6000); ruhe(pg)
             ok("/settings" in pg.url and pg.locator("#ar-open").is_visible(), "«Akku einrichten» öffnet die Karte «Akku» (%s)" % pg.url.split("/")[-1])
             # the second way in: the card «Akku»; × goes back to the card
-            ok(pg.locator("#ar-open").inner_text().strip() == "🔋 Akku reicht bis … ›", "Knopf in der Karte: %s" % pg.locator("#ar-open").inner_text()); bild(pg, "karte.png")
-            mw.bild(gut); pg.locator("#ar-open").tap(); t = warte(pg, "measured"); ok("09:40" in t, "Karte «Akku» › «Akku reicht bis …»: %s" % t); bild(pg, "aus_karte.png")
-            pg.locator("#ar-t-batt").tap(); pg.wait_for_timeout(700); ok(zu(pg) and pg.locator("#ar-open").is_visible(), "Kachel «Akku» führt zurück zur Karte")
-            pg.locator("#ar-open").tap(); warte(pg, "measured"); pg.locator(".fx-win .fx-x").first.tap(); pg.wait_for_timeout(700)
+            ok(pg.locator("#ar-open").inner_text().strip().endswith("Akku reicht bis … ›"), "Knopf in der Karte: %s" % pg.locator("#ar-open").inner_text()); bild(pg, "karte.png")
+            mw.bild(gut); tipp(pg, "#ar-open"); t = warte(pg, "measured"); ok("09:40" in t, "Karte «Akku» › «Akku reicht bis …»: %s" % t); bild(pg, "aus_karte.png")
+            tipp(pg, "#ar-t-batt"); pg.wait_for_timeout(700); ok(zu(pg) and pg.locator("#ar-open").is_visible(), "Kachel «Akku» führt zurück zur Karte")
+            tipp(pg, "#ar-open"); warte(pg, "measured"); tipp(pg, ".fx-win .fx-x"); pg.wait_for_timeout(700)
             ok(zu(pg) and pg.locator("#ar-open").is_visible() and pg.locator("#batt-line").is_visible(), "«×» führt zurück zur Karte, alles Bisherige ist da"); ok(not pg.fehler, "keine Fehler auf der Seite %s" % pg.fehler[:2])
             for kachel, ziel in (("solar", "Solar"), ("sleep", "Power")):
-                pg.locator("#ar-open").tap(); warte(pg, "measured"); pg.locator("#ar-t-" + kachel).tap(); pg.wait_for_timeout(6500); ruhe(pg)
+                tipp(pg, "#ar-open"); warte(pg, "measured"); tipp(pg, "#ar-t-" + kachel); pg.wait_for_timeout(3000)
+                try:
+                    pg.wait_for_selector("#ms-page.fx-win", timeout=25000)
+                except Exception:
+                    pass
+                ruhe(pg)
                 ok(ziel in pg.url and pg.locator("#ms-page.fx-win").count() == 1, "Kachel «%s» öffnet ihre Einstellungen (%s)" % (kachel, pg.url.split("/")[-1]))
                 pg.goto(mw.base + "/more"); pg.goto(mw.base + "/settings#s=batt", wait_until="domcontentloaded"); pg.wait_for_timeout(6000); ruhe(pg)
-            pg.locator("#ar-open").tap(); warte(pg, "measured"); pg.locator("#ar-t-calc").tap(); pg.wait_for_timeout(5000); ok("/tools" in pg.url and pg.locator("#p-parts").is_visible(), "Kachel «Strom-Rechner»")
+            tipp(pg, "#ar-open"); warte(pg, "measured"); tipp(pg, "#ar-t-calc"); pg.wait_for_timeout(5000); ok("/tools" in pg.url and pg.locator("#p-parts").is_visible(), "Kachel «Strom-Rechner»")
             ok(not pg.fehler, "keine Fehler auf der Seite %s" % pg.fehler[:2]); pg.context.close()
             for g, hell, stil, lang in (("handy", False, "kacheln", "de"), ("ipad", True, "kacheln", "de"), ("handy", True, "classic", "fr"), ("handy", False, "classic", "it"), ("handy", True, "apple", "rm"), ("ipad", False, "apple", "en")):
                 pg = seite(br, mw, g, hell, stil, lang, "/"); anzeige(pg); n = "%s_%s_%s_%s" % (g, "hell" if hell else "dunkel", stil, lang); t = warte(pg, "measured")

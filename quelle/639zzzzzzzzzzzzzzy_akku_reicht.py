@@ -279,7 +279,7 @@ AR_JS = r"""<script id="ar-js">
     calc: "M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8.500 7h7M9 12v.1M12 12v.1M15 12v.1M9 16v.1M12 16v.1M15 16v.1", moon: "M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z", ab: "M5 9l7 7 7-7"};
   const NS = "http://www.w3.org/2000/svg", E = (tag, cls, tx) => { const e = document.createElement(tag); if (cls) e.className = cls; if (tx != null) e.textContent = tx; return e; };
   const S = (tag, a, tx) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (tx != null) e.textContent = tx; return e; };
-  const ic = k => { const s = S("svg", {viewBox: "0 0 24 24", "class": "i", "aria-hidden": "true"}); s.append(S("path", {d: P[k]})); return s; };
+  const ic = k => { const s = S("svg", {viewBox: "0 0 24 24", "class": "i", "aria-hidden": "true", fill: "none", stroke: "currentColor", "stroke-width": 1.8, "stroke-linecap": "round", "stroke-linejoin": "round"}); s.append(S("path", {d: P[k]})); return s; };
   const lang = () => (typeof LANG !== "undefined" && LANG) || "de", TT = /*ARTT*/{};
   const ttl = () => TT[lang()] || TT.en, say = m => { if (typeof toast === "function") toast(m); };
   let W = null;
@@ -412,7 +412,7 @@ def ar_tk_open(app):
             k.create_rectangle(X(q), 28, X(q + (B["c"] - B["b"]) / 12.0), 42, fill=app._mix(C["blu"], C["line"], (i + 0.5) / 12.0), outline="")
         if B["sun"] is not None:
             q = X(B["sun"]); k.create_oval(q - 11, 24, q + 11, 46, fill=P, outline=""); k.create_oval(q - 8, 27, q + 8, 43, fill=C["yel"], outline="")
-            k.create_text(max(72, min(W_ - 64, q)), 12, text=B["sunt"] + " " + s["tx"]["sunrise"], fill=C["txt"], font=F(9, True))
+            k.create_text(max(86, min(W_ - 78, q)), 12, text=B["sunt"] + " " + s["tx"]["sunrise"], fill=C["txt"], font=F(9, True))
         for i, (q, t) in enumerate(B["ticks"]):
             k.create_text(X(q), 62, text=t, fill=C["mut"], font=F(9), anchor="w" if not i else "e" if i == len(B["ticks"]) - 1 else "center")
         lg = tk.Frame(c, bg=P); lg.pack(anchor="w")
