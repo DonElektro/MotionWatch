@@ -1260,9 +1260,9 @@ func _skizze_draw() -> void:
 	for p in [[0.0, 0.48], [0.18, 0.4], [0.3, 0.3], [0.4, 0.36], [0.47, 0.22], [0.5, 0.3], [0.53, 0.21], [0.62, 0.34], [0.75, 0.28], [0.88, 0.38], [1.0, 0.45]]:
 		pts.append(Vector2(float(p[0]) * s.x, float(p[1]) * s.y))
 	_skizze.draw_polyline(pts, col, 4.0, true)
-	_skizze.draw_line(Vector2(0.5 * s.x, 0.29 * s.y), Vector2(0.5 * s.x, 0.62 * s.y), col, 2.0, true)   # the thin waterfall
+	_skizze.draw_polyline(PackedVector2Array([Vector2(0.5 * s.x, 0.29 * s.y), Vector2(0.5 * s.x, 0.62 * s.y)]), col, 2.0, true)   # the thin waterfall
 	_skizze.draw_arc(Vector2(0.14 * s.x, 0.82 * s.y), s.y * 0.15, PI, TAU, 24, col, 4.0, true)           # the big block, front left
-	_skizze.draw_line(Vector2(0.14 * s.x - s.y * 0.15, 0.82 * s.y), Vector2(0.14 * s.x + s.y * 0.15, 0.82 * s.y), col, 3.0)
+	_skizze.draw_polyline(PackedVector2Array([Vector2(0.14 * s.x - s.y * 0.15, 0.82 * s.y), Vector2(0.14 * s.x + s.y * 0.15, 0.82 * s.y)]), col, 3.0)
 	_skizze.draw_string(ThemeDB.fallback_font, Vector2(s.x * 0.04, s.y * 0.1), T.t("Skizze · Seite 4") + ("  ✓ " + T.t("passt!") if _skizze_gut >= 1.0 else ""),
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 22, col)
 

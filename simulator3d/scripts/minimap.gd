@@ -158,7 +158,7 @@ func _draw() -> void:
 	if g != null and g.open:
 		var gp := w2m(g.goal)
 		draw_arc(gp, 6, 0, TAU, 16, Color(1, 0.85, 0.2), 2.0)
-		draw_line(gp + Vector2(-4, -4), gp + Vector2(4, 4), Color(1, 0.85, 0.2), 2.0)
+		draw_polyline(PackedVector2Array([gp + Vector2(-4, -4), gp + Vector2(4, 4)]), Color(1, 0.85, 0.2), 2.0)
 		for pl in g.players:
 			if pl == null or not is_instance_valid(pl["actor"]):
 				continue
@@ -196,7 +196,7 @@ func _draw() -> void:
 		if cand * k > 30.0:
 			bar = cand
 			break
-	draw_line(Vector2(8, s - 10), Vector2(8 + bar * k, s - 10), Color(1, 1, 1, 0.9), 2.0)
+	draw_polyline(PackedVector2Array([Vector2(8, s - 10), Vector2(8 + bar * k, s - 10)]), Color(1, 1, 1, 0.9), 2.0)
 	var fg = _figur()
 	if fg != null:                                   # «Frei erkunden»: the figure (white arrow) and the marked place (red)
 		var fp := w2m(fg.global_position)
@@ -211,7 +211,7 @@ func _draw() -> void:
 	if not has_meta("fenster"):                     # in a window frame (fenster.gd) the frame draws the corner
 		for j in range(3):
 			var o2 := 4.0 + j * 4.0
-			draw_line(Vector2(s - o2, s - 2), Vector2(s - 2, s - o2), Color(1, 1, 1, 0.7), 1.0)
+			draw_polyline(PackedVector2Array([Vector2(s - o2, s - 2), Vector2(s - 2, s - o2)]), Color(1, 1, 1, 0.7), 1.0)
 
 
 func _gui_input(ev: InputEvent) -> void:

@@ -15,13 +15,13 @@ static func draw(d: CanvasItem, kind: String, c: Vector2, col: Color, w := 1.8) 
 			for i in range(3):
 				var x := -7.0 + i * 5.2
 				d.draw_rect(Rect2(c + Vector2(x - 2.0, -1.5), Vector2(4.0, 4.0)), col, false, w)
-				d.draw_line(c + Vector2(x - 1.0, 2.5), c + Vector2(x - 2.6, 7.0), col, w, true)
-				d.draw_line(c + Vector2(x + 1.0, 2.5), c + Vector2(x + 2.6, 7.0), col, w, true)
-			d.draw_line(c + Vector2(3.4, -1.5), c + Vector2(3.4, -6.0), col, w, true)
+				d.draw_polyline(PackedVector2Array([c + Vector2(x - 1.0, 2.5), c + Vector2(x - 2.6, 7.0)]), col, w, true)
+				d.draw_polyline(PackedVector2Array([c + Vector2(x + 1.0, 2.5), c + Vector2(x + 2.6, 7.0)]), col, w, true)
+			d.draw_polyline(PackedVector2Array([c + Vector2(3.4, -1.5), c + Vector2(3.4, -6.0)]), col, w, true)
 			d.draw_rect(Rect2(c + Vector2(2.0, -9.0), Vector2(5.0, 3.0)), col, true)
 		"wrench":                                     # real-gehaeuse: Werkstatt (Schraubenschlüssel)
 			var dd := Vector2(0.7071, 0.7071)
-			d.draw_line(c - dd * 3.0, c + dd * 7.5, col, w + 1.2, true)
+			d.draw_polyline(PackedVector2Array([c - dd * 3.0, c + dd * 7.5]), col, w + 1.2, true)
 			d.draw_arc(c - dd * 5.2, 4.2, deg_to_rad(80.0), deg_to_rad(370.0), 16, col, w, true)
 		"cart":                                       # Fertig kaufen: Einkaufswagen
 			d.draw_polyline(PackedVector2Array([c + Vector2(-9, -7), c + Vector2(-6, -7), c + Vector2(-3, 4), c + Vector2(7, 4),
@@ -30,23 +30,23 @@ static func draw(d: CanvasItem, kind: String, c: Vector2, col: Color, w := 1.8) 
 			d.draw_circle(c + Vector2(6, 7.5), 1.6, col)
 		"search":                                     # real-einzelteil-2: «Nur dieses Teil zeigen» (Lupe, wie 🔍 in MoveEye)
 			d.draw_arc(c + Vector2(-2, -2), 5.5, 0.0, TAU, 24, col, w, true)
-			d.draw_line(c + Vector2(2.2, 2.2), c + Vector2(7.5, 7.5), col, w + 1.0, true)
+			d.draw_polyline(PackedVector2Array([c + Vector2(2.2, 2.2), c + Vector2(7.5, 7.5)]), col, w + 1.0, true)
 		"pin":                                        # «Wo es hingehört» (Ortsnadel, wie 📍)
 			d.draw_arc(c + Vector2(0, -3), 5.5, PI * 0.8, PI * 2.2, 20, col, w, true)
 			d.draw_polyline(PackedVector2Array([c + Vector2(-4.4, -0.2), c + Vector2(0, 8), c + Vector2(4.4, -0.2)]), col, w, true)
 			d.draw_circle(c + Vector2(0, -3), 1.8, col)
 		"printer":                                    # «Druckplatten» (3D-Drucker, wie 🖨)
 			d.draw_rect(Rect2(c + Vector2(-8, -8), Vector2(16, 16)), col, false, w)
-			d.draw_line(c + Vector2(-8, -4), c + Vector2(8, -4), col, w, true)
+			d.draw_polyline(PackedVector2Array([c + Vector2(-8, -4), c + Vector2(8, -4)]), col, w, true)
 			d.draw_rect(Rect2(c + Vector2(-2, -4), Vector2(4, 3)), col, true)
-			d.draw_line(c + Vector2(-5, 5), c + Vector2(5, 5), col, w + 0.6, true)
+			d.draw_polyline(PackedVector2Array([c + Vector2(-5, 5), c + Vector2(5, 5)]), col, w + 0.6, true)
 		"more":                                       # ⋯
 			for x in [-6.0, 0.0, 6.0]:
 				d.draw_circle(c + Vector2(x, 0), 1.9, col)
 		"help":                                       # ? in a circle
 			d.draw_arc(c, 8.0, 0.0, TAU, 28, col, w, true)
 			d.draw_arc(c + Vector2(0, -2.6), 3.0, PI * 1.05, PI * 2.35, 12, col, w, true)
-			d.draw_line(c + Vector2(0.6, 0.2), c + Vector2(0, 2.4), col, w, true)
+			d.draw_polyline(PackedVector2Array([c + Vector2(0.6, 0.2), c + Vector2(0, 2.4)]), col, w, true)
 			d.draw_circle(c + Vector2(0, 5.0), 1.2, col)
 		"chat":                                       # speech bubble
 			d.draw_polyline(PackedVector2Array([c + Vector2(-8, -6), c + Vector2(8, -6), c + Vector2(8, 4), c + Vector2(-1, 4),
@@ -56,17 +56,17 @@ static func draw(d: CanvasItem, kind: String, c: Vector2, col: Color, w := 1.8) 
 		"info":
 			d.draw_arc(c, 8.0, 0.0, TAU, 28, col, w, true)
 			d.draw_circle(c + Vector2(0, -4), 1.3, col)
-			d.draw_line(c + Vector2(0, -1), c + Vector2(0, 5), col, 2.0, true)
+			d.draw_polyline(PackedVector2Array([c + Vector2(0, -1), c + Vector2(0, 5)]), col, 2.0, true)
 		"steth":                                      # stethoscope (Selbstdiagnose)
 			d.draw_arc(c + Vector2(-2, -4), 4.5, 0.0, PI, 12, col, w, true)
-			d.draw_line(c + Vector2(-6.5, -4), c + Vector2(-6.5, -8), col, w, true)
-			d.draw_line(c + Vector2(2.5, -4), c + Vector2(2.5, -8), col, w, true)
+			d.draw_polyline(PackedVector2Array([c + Vector2(-6.5, -4), c + Vector2(-6.5, -8)]), col, w, true)
+			d.draw_polyline(PackedVector2Array([c + Vector2(2.5, -4), c + Vector2(2.5, -8)]), col, w, true)
 			d.draw_polyline(PackedVector2Array([c + Vector2(-2, 0.5), c + Vector2(-2, 4), c + Vector2(1, 7.5), c + Vector2(5, 6), c + Vector2(6, 1.5)]), col, w, true)
 			d.draw_arc(c + Vector2(6, -1), 2.4, 0.0, TAU, 12, col, w, true)
 		"log":                                        # a page with lines
 			d.draw_rect(Rect2(c + Vector2(-6.5, -8), Vector2(13, 16)), col, false, w)
 			for y in [-4.0, -0.5, 3.0]:
-				d.draw_line(c + Vector2(-3.5, y), c + Vector2(3.5, y), col, 1.4, true)
+				d.draw_polyline(PackedVector2Array([c + Vector2(-3.5, y), c + Vector2(3.5, y)]), col, 1.4, true)
 		"update":                                     # circular arrow
 			d.draw_arc(c, 7.0, -PI * 0.15, PI * 1.55, 22, col, w, true)
 			var tip := c + Vector2(cos(-PI * 0.15), sin(-PI * 0.15)) * 7.0
@@ -82,7 +82,7 @@ static func draw(d: CanvasItem, kind: String, c: Vector2, col: Color, w := 1.8) 
 			d.draw_circle(c, 3.6, col)
 			for i in range(8):
 				var a := TAU * i / 8.0
-				d.draw_line(c + Vector2(cos(a), sin(a)) * 5.6, c + Vector2(cos(a), sin(a)) * 8.4, col, 1.6, true)
+				d.draw_polyline(PackedVector2Array([c + Vector2(cos(a), sin(a)) * 5.6, c + Vector2(cos(a), sin(a)) * 8.4]), col, 1.6, true)
 		"moon":
 			d.draw_arc(c, 7.0, PI * 0.35, PI * 1.65, 20, col, w, true)
 			d.draw_arc(c + Vector2(3.5, 0), 5.2, PI * 0.62, PI * 1.38, 14, col, w, true)
@@ -90,18 +90,18 @@ static func draw(d: CanvasItem, kind: String, c: Vector2, col: Color, w := 1.8) 
 			blinki(d, c + Vector2(-blinki_width(20.0) / 2.0, -10), 20.0, "normal", 0.0, 0.0, col)
 		"bug":
 			d.draw_arc(c + Vector2(0, 1.5), 5.5, 0.0, TAU, 20, col, w, true)
-			d.draw_line(c + Vector2(0, -4), c + Vector2(0, 7), col, 1.4, true)
+			d.draw_polyline(PackedVector2Array([c + Vector2(0, -4), c + Vector2(0, 7)]), col, 1.4, true)
 			d.draw_arc(c + Vector2(0, -5), 2.6, PI, TAU, 8, col, w, true)
 			for s in [-1.0, 1.0]:
-				d.draw_line(c + Vector2(5 * s, -1), c + Vector2(8.5 * s, -3), col, 1.4, true)
-				d.draw_line(c + Vector2(5.5 * s, 2.5), c + Vector2(9 * s, 2.5), col, 1.4, true)
-				d.draw_line(c + Vector2(5 * s, 5.5), c + Vector2(8 * s, 8), col, 1.4, true)
+				d.draw_polyline(PackedVector2Array([c + Vector2(5 * s, -1), c + Vector2(8.5 * s, -3)]), col, 1.4, true)
+				d.draw_polyline(PackedVector2Array([c + Vector2(5.5 * s, 2.5), c + Vector2(9 * s, 2.5)]), col, 1.4, true)
+				d.draw_polyline(PackedVector2Array([c + Vector2(5 * s, 5.5), c + Vector2(8 * s, 8)]), col, 1.4, true)
 		"bulb":
 			d.draw_arc(c + Vector2(0, -2.5), 5.5, PI * 0.8, PI * 2.2, 18, col, w, true)
-			d.draw_line(c + Vector2(-3, 2.2), c + Vector2(-2.5, 5), col, w, true)
-			d.draw_line(c + Vector2(3, 2.2), c + Vector2(2.5, 5), col, w, true)
-			d.draw_line(c + Vector2(-2.5, 6), c + Vector2(2.5, 6), col, w, true)
-			d.draw_line(c + Vector2(-1.5, 8.2), c + Vector2(1.5, 8.2), col, w, true)
+			d.draw_polyline(PackedVector2Array([c + Vector2(-3, 2.2), c + Vector2(-2.5, 5)]), col, w, true)
+			d.draw_polyline(PackedVector2Array([c + Vector2(3, 2.2), c + Vector2(2.5, 5)]), col, w, true)
+			d.draw_polyline(PackedVector2Array([c + Vector2(-2.5, 6), c + Vector2(2.5, 6)]), col, w, true)
+			d.draw_polyline(PackedVector2Array([c + Vector2(-1.5, 8.2), c + Vector2(1.5, 8.2)]), col, w, true)
 		"star", "star_on":
 			var sp := PackedVector2Array()
 			for i in range(11):
@@ -115,18 +115,18 @@ static func draw(d: CanvasItem, kind: String, c: Vector2, col: Color, w := 1.8) 
 				d.draw_polyline(sp, col, 1.5, true)
 		"question":
 			d.draw_arc(c + Vector2(0, -3.5), 4.2, PI * 1.0, PI * 2.4, 14, col, 2.0, true)
-			d.draw_line(c + Vector2(0.8, -0.2), c + Vector2(0, 3.0), col, 2.0, true)
+			d.draw_polyline(PackedVector2Array([c + Vector2(0.8, -0.2), c + Vector2(0, 3.0)]), col, 2.0, true)
 			d.draw_circle(c + Vector2(0, 6.6), 1.4, col)
 		"copy":
 			d.draw_rect(Rect2(c + Vector2(-7, -4), Vector2(10, 12)), col, false, w)
 			d.draw_polyline(PackedVector2Array([c + Vector2(-3, -4), c + Vector2(-3, -8), c + Vector2(7, -8), c + Vector2(7, 4), c + Vector2(3, 4)]), col, w, true)
 		"x":
-			d.draw_line(c + Vector2(-6, -6), c + Vector2(6, 6), col, 2.0, true)
-			d.draw_line(c + Vector2(6, -6), c + Vector2(-6, 6), col, 2.0, true)
+			d.draw_polyline(PackedVector2Array([c + Vector2(-6, -6), c + Vector2(6, 6)]), col, 2.0, true)
+			d.draw_polyline(PackedVector2Array([c + Vector2(6, -6), c + Vector2(-6, 6)]), col, 2.0, true)
 		"trash":
-			d.draw_line(c + Vector2(-7, -5), c + Vector2(7, -5), col, w, true)
+			d.draw_polyline(PackedVector2Array([c + Vector2(-7, -5), c + Vector2(7, -5)]), col, w, true)
 			d.draw_polyline(PackedVector2Array([c + Vector2(-5, -5), c + Vector2(-4, 8), c + Vector2(4, 8), c + Vector2(5, -5)]), col, w, true)
-			d.draw_line(c + Vector2(-2, -8), c + Vector2(2, -8), col, w, true)
+			d.draw_polyline(PackedVector2Array([c + Vector2(-2, -8), c + Vector2(2, -8)]), col, w, true)
 		"play":
 			d.draw_colored_polygon(PackedVector2Array([c + Vector2(-4, -7), c + Vector2(7, 0), c + Vector2(-4, 7)]), col)
 		_:

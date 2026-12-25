@@ -1679,4 +1679,4 @@ class Grip extends Control:
 		var s := size
 		for j in range(3):
 			var o := 4.0 + j * 4.0
-			draw_line(Vector2(s.x - o, s.y - 2), Vector2(s.x - 2, s.y - o), Color(1, 1, 1, 0.75), 1.5, true)
+			draw_polyline(PackedVector2Array([Vector2(s.x - o, s.y - 2), Vector2(s.x - 2, s.y - o)]), Color(1, 1, 1, 0.75), 1.5, true)

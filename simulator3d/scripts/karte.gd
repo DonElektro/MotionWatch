@@ -211,7 +211,7 @@ func _draw_map() -> void:
 			view.draw_rect(Rect2(p - Vector2(half, half), Vector2(half, half) * 2.0), Color(1.0, 0.55, 0.1, 0.12), true)
 		view.draw_circle(p, 9.0, Color(1, 1, 1))
 		view.draw_circle(p, 6.5, Color(0.95, 0.35, 0.1))
-		view.draw_line(p + Vector2(0, -16), p + Vector2(0, -30), Color(0.95, 0.35, 0.1), 3.0)   # north
+		view.draw_polyline(PackedVector2Array([p + Vector2(0, -16), p + Vector2(0, -30)]), Color(0.95, 0.35, 0.1), 3.0)   # north
 	# scale bar
 	var lat_c: float = geo.unmerc(geo.from_px(center, zoom)).x
 	var mpp2: float = 2.0 * PI * geo.ER * cos(deg_to_rad(lat_c)) / (256.0 * n)
@@ -223,7 +223,7 @@ func _draw_map() -> void:
 	var bl: float = bar_m / mpp2
 	var o := Vector2(12, sz.y - 16)
 	view.draw_rect(Rect2(o - Vector2(4, 18), Vector2(bl + 8, 26)), Color(1, 1, 1, 0.75))
-	view.draw_line(o, o + Vector2(bl, 0), Color(0, 0, 0), 2.0)
+	view.draw_polyline(PackedVector2Array([o, o + Vector2(bl, 0)]), Color(0, 0, 0), 2.0)
 	view.draw_string(ThemeDB.fallback_font, o + Vector2(0, -5), ("%d m" % bar_m) if bar_m < 1000 else ("%d km" % (bar_m / 1000)), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0, 0, 0))
 	if loading > 0:
 		view.draw_string(ThemeDB.fallback_font, Vector2(sz.x - 150, sz.y - 10), "Karte lädt …", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0, 0, 0))
