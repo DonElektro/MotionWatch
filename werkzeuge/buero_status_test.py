@@ -32,6 +32,7 @@ HIER = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HIER)
 FEHLER = []
 ABGEMACHT = ["schema", "t", "an", "version", "alarm", "person", "bewegung", "tier", "aufnahme", "akku", "temperatur"]
+GUTHABEN = ["guthaben", "guthaben_stufe", "guthaben_neu"]           # nur mit Monatsbudget (Besitzer 24.12.2026, 22:24)
 AUS = ["schema", "t", "an"]
 PRIVAT = {"device_name": "Geraetename-4711", "notify_url": "http://127.0.0.1:9/thema-4711", "web_password": "passwort-4711",
           "mqtt_host": "server-4711", "latitude": "12.4711", "longitude": "13.4711"}
@@ -66,7 +67,7 @@ def teil_inhalt(g):
     print("1) Inhalt", flush=True)
     S, C, A = g["STATE"], g["CFG"], g["ARM"]
     C.update({k: v for k, v in PRIVAT.items() if k in C})
-    C["mqtt_on"] = False
+    C["mqtt_on"] = False; C["cloud_budget_usd"] = 0
     A["pk_state"] = "armed"
     S.update(arm_state="disarmed", persons=0, present=[], recording=False, battery={"on": True, "pct": 86}, cpu_temp=52.34)
     vor = int(time.time() * 1000)
@@ -94,6 +95,24 @@ def teil_inhalt(g):
     A["pk_state"] = "armed"
     S.update(present=[], recording=False, battery={"on": True, "pct": 86}, cpu_temp=52.3)
     ok(list(g["buero_status"](False)) == AUS and g["buero_status"](False)["an"] is False, "aus: nur schema, t, an = false")
+    # Claude-Guthaben: Rest vom Monatsbudget in Prozent, Stufe, «wieder voll ab»; nie Beträge, ohne Budget gar nicht
+    summe = g["ck_sum"]
+    try:
+        C["cloud_budget_usd"] = 47.11
+        for verbraucht, soll in ((0.0, (100, "g")), (17.9018, (62, "g")), (34.0, (28, "y")), (44.0, (7, "r")), (99.0, (0, "r"))):
+            g["ck_sum"] = lambda a, b, v=verbraucht: {"chat": v, "blinki": 0.0, "code": 0.0, "unk": 0, "n": 1, "all": v}
+            d = g["buero_status"]()
+            ok(list(d) == ABGEMACHT + GUTHABEN and (d["guthaben"], d["guthaben_stufe"]) == soll and type(d["guthaben"]) is int, "Guthaben %d %%, Stufe %s" % soll)
+        ok(d["guthaben_neu"] == g["ck_status"]()["next"] and re.fullmatch(r"\d{4}-\d\d-\d\d", d["guthaben_neu"]), "«wieder voll ab» als JJJJ-MM-TT (%s)" % d["guthaben_neu"])
+        ok("47.1" not in json.dumps(d) and "99" not in json.dumps({k: d[k] for k in ("guthaben", "guthaben_stufe")}), "weder Budget noch Betrag in der Datei")
+        ok(list(g["buero_status"](False)) == AUS, "aus: auch mit Budget nur schema, t, an")
+        def kaputt(*a):
+            raise ValueError("Probe")
+        g["ck_sum"] = kaputt
+        ok(list(g["buero_status"]()) == ABGEMACHT, "Rechnung nicht möglich: Felder fehlen, der Rest steht da")
+    finally:
+        g["ck_sum"] = summe; C["cloud_budget_usd"] = 0
+    ok(list(g["buero_status"]()) == ABGEMACHT, "ohne Budget: die drei Felder fehlen")
 
 
 def teil_schreiben(g, heim):

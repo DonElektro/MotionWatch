@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Test Fenster «Neu in dieser Version» im Browser und im Pi-Fenster (Teile 137, 530, 550, 570; Besitzer 23.12.2026 15:24, Codewort).
 
-Entscheide: Zeile antippen = Menü geht auf, ✓ · kommt auf der Hauptseite wieder, bis alle ✓ oder OK · «Später» / daneben merkt nichts ·
+Entscheide: Zeile antippen = Menü geht auf, ✓ · kommt auf der Hauptseite wieder, bis alle ✓ oder OK · «Später» / daneben: Ruhe, bis die App neu geöffnet wird (Besitzer 25.12.2026 09:26) ·
 gemeinsam für alle Geräte · ältere Versionen zugeklappt · Tippflächen mindestens 44 px · Klassisch und Apple.
 
   python3 werkzeuge/neu_fenster_test.py [--datei X.py] [--bilder ORDNER] [--nur web|fenster]
 
   1. Handy 390 (Klassisch) und iPad 820 (Apple): Aufbau, 44 px, passt in den Bildschirm, höchstens 3 Bildschirme Inhalt
-  2. «Später» und daneben tippen: nach dem Laden wieder da, nichts gesehen; einmal pro Laden; nicht auf /settings
+  2. «Später» und daneben tippen: nach dem Laden Ruhe, App neu geöffnet wieder da, nichts gesehen; einmal pro Laden; auch auf /settings (Besitzer 25.12.2026 01:49)
   3. JEDER Link: antippen → Adresse stimmt, Seite geht auf (kein Fehler, kein leeres Bild), zurück → ✓ da; das zweite Gerät sieht denselben Stand
   4. alle ✓ → kommt nicht mehr; OK → weg, auf beiden Geräten; der Schalter in den Einstellungen ist auf der Webseite erreichbar
   5. Familie (darf nicht abhaken): Texte ohne Link, ihr OK gilt nur in ihrem Browser
@@ -22,6 +22,8 @@ import subprocess
 import sys
 import tempfile
 import time
+
+import ausgelassen
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HIER)
@@ -97,12 +99,19 @@ def web(datei, bilder):
             ok(hd.locator(".nws").count() == 0, "«Später»: zu")
             hd.wait_for_timeout(3000)
             ok(hd.locator(".nws").count() == 0, "im selben Laden kommt es nicht nochmals")
-            ok(haupt(hd), "neu geladen: wieder da")
+            auf = lambda: hd.evaluate("sessionStorage.clear()")       # die App neu geöffnet (Besitzer 25.12.2026 09:26)
+            ok(not haupt(hd, False), "neu geladen: «Später» gilt noch")
+            auf(); ok(haupt(hd), "App neu geöffnet: wieder da")
             hd.touchscreen.tap(195, 12); hd.wait_for_timeout(300)
-            ok(hd.locator(".nws").count() == 0 and haupt(hd), "daneben getippt: zu, nach dem Laden wieder da")
+            ok(hd.locator(".nws").count() == 0 and not haupt(hd, False), "daneben getippt: gilt gleich wie «Später»")
+            auf()
             ok(not any(r["ok"] for g in stand()["groups"] for r in g["rows"]), "nichts gilt als gesehen")
-            hd.goto(G.base + "/settings"); hd.wait_for_timeout(4000)
-            ok(hd.locator(".nws").count() == 0, "nicht auf «Einstellungen», nur auf der Hauptseite")
+            hd.goto(G.base + "/settings")
+            try:
+                hd.wait_for_selector(".nws", timeout=15000); auch = True
+            except Exception:
+                auch = False
+            ok(auch, "auch auf «Einstellungen» (jede Hauptseite, Besitzer 25.12.2026 01:49; alle Seiten: neu_in_test.py)")
 
             print("3) jeder Link", flush=True)
             zeilen = [(g["v"], r) for g in stand()["groups"] for r in g["rows"]]
@@ -190,6 +199,8 @@ def fenster_innen(datei, bilder):
     top = lambda: next((w for w in root.winfo_children() if isinstance(w, tk.Toplevel)), None)
     mit = lambda t: next((w for w in alle(top()) if w.winfo_class() in ("Label", "Button") and t in str(w.cget("text"))), None)
 
+    knopf = lambda t: next((w for w in alle(top()) if w.winfo_class() == "Button" and str(w.cget("text")) == t), None)   # eine Neuerung darf «Später» im Text nennen
+
     def foto(n):
         if bilder:
             from PIL import ImageGrab
@@ -199,13 +210,13 @@ def fenster_innen(datei, bilder):
     if not ok(top() is not None, "Pi-Fenster: «Neu in dieser Version» erscheint"):
         return 1
     g = ns["news_state"]("tk")["groups"]
-    ok(all(mit(r["n"] or r["t"]) and mit(r["l"]) for r in g[0]["rows"]) and (mit("Kleines und Korrekturen") if g[0]["rows"] else mit(g[0]["small"][0])) and mit("OK, alles gesehen") and mit("Später"), "Zeilen, Links, Kleines, Knöpfe")
+    ok(all(mit(r["n"] or r["t"]) and mit(r["l"]) for r in g[0]["rows"]) and (mit("Kleines und Korrekturen") if g[0]["rows"] else mit(g[0]["small"][0])) and knopf("OK, alles gesehen") and knopf("Später"), "Zeilen, Links, Kleines, Knöpfe")
     erste = lambda x: x["rows"][0]["n"] if x["rows"] else x["small"][0]   # Version «keine» (nur Kleines, z. B. 5.32.0) kann auch an zweiter Stelle stehen
     ok(len(g) < 2 or (mit("▸ MoveEye " + g[1]["v"]) and not mit(erste(g[1]))), "ältere Versionen zugeklappt")
     foto("pi_fenster")
     mit("▸ MoveEye " + g[1]["v"]).event_generate("<Button-1>"); root.update()
     ok(mit(erste(g[1])) is not None and top().winfo_height() <= 900, "aufgeklappt, Höhe %d" % top().winfo_height())
-    mit("Später").invoke(); root.update()
+    knopf("Später").invoke(); root.update()
     ok(top() is None and not CFG["news_ticks"] and ns["news_state"]("tk")["show"], "«Später»: zu, nichts gesehen")
     a._news(); root.update()
     gz = next(x for x in g if x["rows"]); z = gz["rows"][0]   # zuoberst «keine» (nur Kleines, z. B. 5.32.0): die erste Version mit Zeilen aufklappen
@@ -219,7 +230,7 @@ def fenster_innen(datei, bilder):
     while top() is not None and time.time() - t0 < 8:
         root.update(); time.sleep(0.05)
     ok(top() is None, "am Handy erledigt: das Pi-Fenster geht von selbst zu")
-    CFG.update(news_seen_web=ALT, news_seen_tk=ALT); a._news(); root.update(); mit("OK, alles gesehen").invoke(); root.update()
+    CFG.update(news_seen_web=ALT, news_seen_tk=ALT); a._news(); root.update(); knopf("OK, alles gesehen").invoke(); root.update()
     ok(top() is None and not ns["news_state"]("web")["show"], "OK: erledigt, auch im Browser")
     root.destroy()
     return 1 if FEHLER else 0
@@ -228,7 +239,7 @@ def fenster_innen(datei, bilder):
 def fenster(datei, bilder):
     print("6) Pi-Fenster", flush=True)
     if subprocess.run([sys.executable, "-c", "import tkinter"], capture_output=True).returncode or not (os.environ.get("DISPLAY") or shutil.which("Xvfb")):
-        print("  übersprungen: kein tkinter oder kein Xvfb"); return
+        print("  übersprungen: kein tkinter oder kein Xvfb"); ausgelassen.melden("Pi-Fenster", "tkinter oder Xvfb fehlt"); return
     env, xv = dict(os.environ), None
     if not env.get("DISPLAY"):
         n = 90 + os.getpid() % 30

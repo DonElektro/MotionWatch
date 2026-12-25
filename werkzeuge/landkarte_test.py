@@ -134,6 +134,15 @@ def main():
         os.remove(os.path.join(tmp, "quelle", "999_neu_test_teil.py"))
         run(tmp)
         ok("## werkzeuge/" in a and "`landkarte.py` – Test der" not in a and "`landkarte.py` –" in a and "## simulator3d/" in a, "Kurzübersicht werkzeuge/ und simulator3d/")
+        # a folder that Git ignores (simulator3d/anhang/ stopped the signing of 5.34.0, 25.12.2026) is not in the map, a real one is
+        subprocess.run(["git", "init", "-q", tmp], check=True, capture_output=True)
+        shutil.copy(os.path.join(REPO, ".gitignore"), tmp)
+        for d in ("anhang", "echt_neu"):
+            os.makedirs(os.path.join(tmp, "simulator3d", d)); open(os.path.join(tmp, "simulator3d", d, "x.txt"), "w").close()
+        neu = LK_neu(tmp)
+        ok("`anhang/`" not in neu and "`echt_neu/`" in neu, "ein von Git ignorierter Ordner (simulator3d/anhang/) steht nicht in der Landkarte, ein echter schon")
+        for d in ("anhang", "echt_neu"):
+            shutil.rmtree(os.path.join(tmp, "simulator3d", d))
         # an overview change only warns, a change in quelle/ is red
         open(os.path.join(tmp, "werkzeuge", "neu_test.py"), "w").write('"""Ein neues Werkzeug."""\n')
         rc, out = run(tmp, "--pruefen")

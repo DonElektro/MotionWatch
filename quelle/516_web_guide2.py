@@ -791,6 +791,8 @@ details.g2-tt ul{margin:0 0 12px;padding-left:20px}details.g2-tt li{margin:4px 0
     bt.append(start, rs); box.appendChild(bt);
     { const k = E("a", "btn sec", T(G2_SET_LINK)); k.href = "/settings?open=sec%3ADevice%20%26%20help"; const r0 = E("div", "btns"); r0.appendChild(k); box.appendChild(r0); }   // 3.23: tour / tip / Blinki only in Settings → System & updates
     const sysb = document.getElementById("g2-sys"); if (!sysb) return;
+    // 25.12.2026: ask first, then paint in one go - before, the second call emptied the card and the copies were gone until the answer came
+    const F = await J("/api/factory?lang=" + LG()); if (my !== moreCards._n) return;
     sysb.textContent = ""; sysb.className = "g2-card"; sysb.appendChild(E("h3", "", "⚙ " + T("System")));
     const sb = E("div", "btns"); sb.appendChild(BT(T("⚠ Reset to factory settings …"), "sec", g2Factory)); sysb.appendChild(sb);
     {                                                  // aufr: «Test-Feedback senden» lives here (before: a line of its own in Mehr; script of 584)
@@ -798,7 +800,6 @@ details.g2-tt ul{margin:0 0 12px;padding-left:20px}details.g2-tt li{margin:4px 0
       const fb = E("div", "btns"); const fbb = BT("🧪 " + T("Send a test feedback"), "sec", () => { if (window.mwFeedbackTest) mwFeedbackTest(fr); }); fbb.id = "m-fbtest"; fb.appendChild(fbb);
       sysb.append(fb, fr);
     }
-    const F = await J("/api/factory?lang=" + LG()); if (my !== moreCards._n) return;
     if (F && F.backups && F.backups.length) { sysb.appendChild(E("div", "mut", T("Copies of the old settings") + ":")); const ul = E("ul");
       F.backups.forEach(x => { const li = E("li"), a = E("a", "", "⬇ " + x.when + " (" + x.kb + " kB)"); a.href = "/api/factory/backup/" + encodeURIComponent(x.name); a.download = x.name; li.appendChild(a); ul.appendChild(li); });
       sysb.appendChild(ul); }

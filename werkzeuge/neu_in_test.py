@@ -21,11 +21,23 @@ Ab 5.27.0 (Besitzer 23.12.2026 15:24, Codewort: «Test wird rot, wenn einer gros
      (Wo man wirklich landet, prüft neu_fenster_test.py im Browser.)
   5. ✓ pro Zeile, letzte Zeile = erledigt, gemeinsam für Web und Fenster, unbekannte Kennung zählt nicht, einmalige Hinweise bleiben, bis
      gesehen, 5.27.1 bringt die Zeilen von 5.27.0 mit
+Ab 25.12.2026 (Besitzer 01:49, Codewort: «Das Fenster erscheint nach einem Update auf jeder Hauptseite, auch wenn du nur in die offene App
+zurückkehrst. Dazu kommt ein Test, der genau das prüft, damit es nicht ein drittes Mal passiert. «Gesehen» gilt weiter für alle Geräte
+zusammen.»), im Browser in Handy-Grösse (390 × 844) mit einem echten MoveEye:
+  6. Update aus den Einstellungen: die echte Wartefunktion der Seite (updWait) lädt neu, das Fenster erscheint dort, auch über einem offenen
+     Untermenü; es erscheint auf JEDER Seite der Reiter und Unterreiter; ein gezielter Sprung (?setting=, ?open=), «Platz einrichten»,
+     Unterseiten und Rahmen bleiben frei
+  7. Rückkehr in die offene App: die Seite ist älter als das Gerät (Nummer in der Seite ersetzt, Gerät neu gestartet) – das Fenster kommt ohne
+     Laden, nie während jemand tippt, auch wenn das Banner «Platz einrichten» offen ist; «Später» gilt, bis die App neu
+     geöffnet wird (Besitzer 25.12.2026 09:26): nicht bei jedem Reiterwechsel, eine neuere Version kommt trotzdem; OK gilt für alle Geräte
+  --nur kern | handy: nur Teil 1–5 bzw. 6–7
 """
 import argparse
 import glob
 import os
 import re
+import shutil
+import socket
 import sys
 import tempfile
 
@@ -98,12 +110,168 @@ def neueste():
                key=lambda p: [int(x) for x in re.findall(r"(\d+)_(\d+)_(\d+)\.py$", p)[0]])
 
 
+DA = "() => { const b = document.querySelector('.nws-card>button'); if (!b) return false; b.scrollIntoView({block: 'center'}); const r = b.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return r.height >= 44 && e === b; }"
+
+
+def handy(datei):
+    """6) und 7): ein echtes MoveEye, Handy 390 × 844 mit Touch"""
+    sys.path.insert(0, HIER)
+    from rechte_schutz_test import Geraet, PASSWORT           # (hier: rechte_schutz_test zieht nichts von diesem Test)
+    from playwright.sync_api import sync_playwright
+    cur = ".".join(re.findall(r"(\d+)_(\d+)_(\d+)\.py$", datei)[0])
+    with socket.socket() as sk:
+        sk.bind(("127.0.0.1", 0)); port = sk.getsockname()[1]
+    G = Geraet(datei, port)
+
+    def merker(v):                                            # zuletzt gesehen; einmalige Hinweise erledigt; «Experte» («Einfach» schaltet für «Updates» um und lädt neu)
+        G.einst_aendern(lambda c: c.update(news_seen_web=v, news_seen_tk=v, news_ticks=[], ui_simple=False, heat_fus_seen=["web"], rec8_seen=["web"], tld_seen=["web"]))
+    try:
+        merker("5.26.0"); G.start()
+        zeigt = lambda: G.req("/api/news?lang=de")[1]["show"]
+        ok(zeigt(), "Gerät: Stand 5.26.0 gesehen, %s läuft" % cur)
+        with sync_playwright() as pw:
+            br = pw.chromium.launch(args=["--no-proxy-server"])
+
+            def profil(alt=False):
+                """alt: die Seite trägt eine ältere Nummer (sie war schon vor dem Update offen)"""
+                ctx = br.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, device_scale_factor=2, locale="de-CH",
+                                     http_credentials={"username": "admin", "password": PASSWORT})
+                ctx.add_init_script("try{localStorage.setItem('mw-lang','de');localStorage.setItem('mw-tours-seen','[\"live\",\"settings\",\"protect\",\"history\",\"more\"]')}catch(e){}")
+                pg = ctx.new_page(); pg.js = []
+                pg.on("pageerror", lambda e: pg.js.append(pg.url + " " + str(e)[:200]))
+                if alt:
+                    def um(route):
+                        if route.request.resource_type != "document":
+                            return route.fallback()
+                        a = route.fetch(); t = a.text(); n = t.replace('const PAGEVER = "%s"' % cur, 'const PAGEVER = "0.0.1"')
+                        pg.ersetzt = n != t
+                        route.fulfill(response=a, body=n)
+                    pg.route("**/*", um)
+                return pg
+
+            def hin(pg, url):                                 # (das Live-Bild lädt ohne Ende: nicht auf «load» warten; belasteter Rechner)
+                pg.goto(url, wait_until="domcontentloaded", timeout=90000)
+
+            def da(pg, s=30):
+                try:
+                    pg.wait_for_selector(".nws", timeout=s * 1000); pg.wait_for_timeout(400)
+                    return bool(pg.evaluate(DA))              # und OK ist frei (nichts liegt darüber)
+                except Exception:
+                    return False
+
+            def zurueck(pg):
+                pg.evaluate("() => { const g = document.querySelector('#gd-card button.ok'); if (g) g.click(); document.dispatchEvent(new Event('visibilitychange')); }")
+
+            print("6) Update aus den Einstellungen (Handy)", flush=True)
+            pg = profil()
+            for wo in ("/settings", "/settings#s=sec%3AUpdates"):
+                pg.goto("about:blank"); hin(pg, G.base + wo); pg.wait_for_function("typeof updWait === 'function' && LANG"); pg.wait_for_timeout(1500)
+                pg.evaluate("v => { document.querySelectorAll('.nws').forEach(e => e.remove()); window.__vorher = 1; updWait(v); }", cur)
+                try:
+                    pg.wait_for_function("() => !window.__vorher", timeout=60000)
+                    neu = True
+                except Exception:
+                    neu = False
+                ok(neu and da(pg) and pg.evaluate("location.pathname") == "/settings", "Update aus %s: die Seite lädt dort neu, das Fenster ist da und frei" % wo)
+            pg.context.close(); pg = profil()
+            hin(pg, G.base + "/settings")
+            reiter = pg.evaluate("() => [...document.querySelectorAll('header nav.nav a[href]')].map(a => new URL(a.href).pathname)")
+            alle = list(reiter)
+            for r in reiter:
+                if r != "/":
+                    hin(pg, G.base + r)
+                    alle += [x for x in pg.evaluate("() => [...document.querySelectorAll('header nav.subnav a[href]')].map(a => new URL(a.href).pathname)") if x not in alle]
+            ohne = {"/place", "/party"}                       # «Platz einrichten» = Einrichtung; die Spielecke hat keine Reiter
+            soll = {"/", "/protect", "/settings", "/sim", "/more", "/recordings", "/timeline", "/diary", "/messages", "/log", "/zones", "/cams", "/tools"}
+            ok(soll <= set(alle), "alle Hauptseiten stehen in den Reitern (%d) %s" % (len(alle), sorted(soll - set(alle)) or ""))
+            for r in alle:
+                if r not in ohne:
+                    hin(pg, G.base + r)
+                    ok(da(pg), "nach dem Update auf %s: das Fenster erscheint" % r)
+            for r in ("/settings?setting=news_popup", "/settings?open=sec%3AUpdates", "/place", "/radio"):
+                hin(pg, G.base + r); pg.wait_for_timeout(5000)
+                ok(pg.locator(".nws").count() == 0, "%s bleibt frei (Sprung, Einrichtung, Unterseite)" % r)
+            hin(pg, G.base + "/place")
+            pg.evaluate("() => { const f = document.createElement('iframe'); f.src = '/settings'; f.style.cssText = 'width:380px;height:700px'; document.querySelector('main').prepend(f); }"); pg.wait_for_timeout(7000)
+            ok(all(f.locator(".nws").count() == 0 for f in pg.frames) and len(pg.frames) > 1, "im Rahmen erscheint es nicht")
+
+            print("7) Rückkehr in die offene App (Handy)", flush=True)
+            G.stop(); merker(cur); G.start()
+            live, ein, banner = profil(True), profil(True), profil(True)
+            for x in (live, ein, banner):                     # nach der Rückkehr-Probe erst: 510 fragt sonst alle 20 s von selbst
+                x.add_init_script("window.__si = window.setInterval; window.setInterval = (f, ms, ...a) => ms === 20000 && String(f).includes('PAGEVER') ? 0 : window.__si(f, ms, ...a)")
+            banner.route("**/api/place*", lambda r: r.fulfill(status=200, content_type="application/json", body='{"ok": true, "offer": "new"}') if r.request.method == "GET" else r.fallback())
+            hin(live, G.base + "/"); hin(ein, G.base + "/settings"); hin(banner, G.base + "/")
+            bb = True
+            try:
+                banner.wait_for_selector("#pl-offer", timeout=30000)
+            except Exception:
+                bb = False
+            ein.wait_for_timeout(3000)
+            ok(all(x.ersetzt and x.locator(".nws").count() == 0 for x in (live, ein, banner)) and not zeigt(), "vorher: alles gesehen, kein Fenster (Seiten offen)")
+            ok(bb, "das Banner «Platz einrichten» ist offen")
+            G.stop(); merker("5.26.0"); G.start()
+            for x in (live, ein, banner):
+                x.evaluate("window.__offen = 1")
+            zurueck(live); ok(da(live) and live.evaluate("window.__offen === 1"), "Live offen, zurück in die App: das Fenster kommt, ohne neu zu laden")
+            ein.evaluate("() => { const i = document.createElement('input'); i.id = 'tippt'; document.querySelector('main').prepend(i); i.focus(); i.value = 'halb'; }")
+            zurueck(ein); ein.wait_for_timeout(7000)
+            ok(ein.locator(".nws").count() == 0 and ein.evaluate("window.__offen === 1 && document.querySelector('#tippt').value === 'halb'"), "Einstellungen offen, jemand tippt: kein Fenster, nichts neu geladen")
+            ein.evaluate("document.querySelector('#tippt').blur()")
+            ok(da(ein) and ein.evaluate("window.__offen === 1"), "fertig getippt: das Fenster kommt")
+            zurueck(banner)
+            ok(da(banner) and not banner.locator("#pl-offer").is_visible(), "Banner offen: das Fenster kommt, das Banner tritt zurück (nie zwei)")
+            banner.locator(".nws button", has_text="Später").tap(); banner.wait_for_timeout(2500)
+            ok(zeigt() and banner.locator("#pl-offer").is_visible() and banner.locator(".nws").count() == 0, "«Später»: auf dem Gerät nichts gemerkt, das Banner ist wieder da")
+
+            def ruhig(pg, r):
+                hin(pg, G.base + r); pg.wait_for_timeout(5000)
+                return pg.locator(".nws").count() == 0
+            ok(all([ruhig(banner, r) for r in ("/settings", "/log", "/")]), "nach «Später» die Reiter wechseln: das Fenster kommt nicht wieder")
+            neu = banner.context.new_page(); neu.js = []          # gleiches Handy, die App neu geöffnet (neue Sitzung)
+            hin(neu, G.base + "/protect")
+            ok(da(neu), "App neu geöffnet: das Fenster kommt wieder")
+            neu.touchscreen.tap(195, 8); neu.wait_for_timeout(500)
+            ok(neu.locator(".nws").count() == 0 and ruhig(neu, "/settings") and zeigt(), "daneben getippt: gilt gleich wie «Später»")
+            neu.evaluate("sessionStorage.setItem('nws-later', '5.26.0')")     # «Später» galt einer älteren Version
+            hin(neu, G.base + "/settings")
+            ok(da(neu), "inzwischen eine neue Version: das Fenster kommt trotzdem")
+            neu.close(); neu = banner.context.new_page(); n = [0]
+
+            def einmal(route):
+                n[0] += 1
+                route.abort() if n[0] == 1 else route.fallback()
+            neu.route("**/api/news*", einmal); hin(neu, G.base + "/settings")
+            ok(da(neu) and n[0] == 2, "/api/news scheitert einmal: der zweite Versuch zeigt das Fenster (%d Abrufe)" % n[0])
+            live.locator(".nws button", has_text="OK, alles gesehen").tap(); live.wait_for_timeout(1000)
+            banner.evaluate("sessionStorage.clear()"); hin(banner, G.base + "/settings"); banner.wait_for_timeout(5000)
+            ok(not zeigt() and banner.locator(".nws").count() == 0, "OK auf einem Gerät: auf dem anderen auch erledigt")
+            js = [e for x in (pg, live, ein, banner) for e in x.js]
+            ok(not js, "keine JavaScript-Fehler %s" % js[:3])
+            br.close()
+    finally:
+        G.stop()
+        ok("Traceback (most recent call last)" not in G.log(), "kein Traceback im Protokoll")
+        shutil.rmtree(G.tmp, ignore_errors=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--datei", default="")
+    ap.add_argument("--nur", default="", choices=("", "kern", "handy"))
     a = ap.parse_args()
     datei = os.path.abspath(a.datei or neueste())
     print("«Neu in …» · " + os.path.basename(datei), flush=True)
+    if a.nur != "kern":
+        handy(datei)
+    if a.nur != "handy":
+        kern(datei)
+    print("\n%s" % ("OK" if not FEHLER else "FEHLER: %d\n  - %s" % (len(FEHLER), "\n  - ".join(FEHLER))))
+    return 1 if FEHLER else 0
+
+
+def kern(datei):
+    """1) bis 5) im Prozess"""
     os.environ["MOTIONWATCH_HOME"] = tempfile.mkdtemp(prefix="mw_neuin_")
     ns = {"__name__": "mw_neuin_test", "__file__": datei}
     exec(compile(open(datei, encoding="utf-8").read(), datei, "exec"), ns)
@@ -174,8 +342,6 @@ def main():
         ok(not st("web")["show"] and not st("web")["fresh"], "bisher nur das Pi-Fenster benutzt: im Browser nichts Altes")
     finally:
         ns["APP_VERSION"] = alt
-    print("\n%s" % ("OK" if not FEHLER else "FEHLER: %d\n  - %s" % (len(FEHLER), "\n  - ".join(FEHLER))))
-    return 1 if FEHLER else 0
 
 
 if __name__ == "__main__":

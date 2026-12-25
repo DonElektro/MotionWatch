@@ -741,6 +741,13 @@ def vorlauf(sha):
         print("::error title=Vorlauf::Basis %s nicht geholt" % basis[:10])
         return 1
     dateien, _mb = betroffen.aenderung(basis)
+    import vorlauf as vl                                     # quelle/ changed without a trial build: red at once (Besitzer 25.12.2026, 01:51)
+    r = subprocess.run(["git", "-C", REPO, "ls-tree", "--name-only", "HEAD"], capture_output=True, text=True)
+    rot = vl.wache(dateien, betroffen.lesen("quelle/010_grundlagen.py"), r.stdout.split("\n"))
+    if rot:
+        ausgeben(entscheidung_nur([], [], "vorlauf", "Vorlauf angehalten: keine Probe-Version", "keine Probe-Version dabei"))   # no other job
+        print("::error title=Vorlauf ohne Probe-Version::" + rot)
+        return 1
     tests = betroffen.inventar()
     gr, hinweise = betroffen.betroffene(dateien, tests)
     betroffen.zeigen(gr, hinweise, tests)

@@ -65,6 +65,8 @@ LAGE = """() => { const r = i => { const e = document.getElementById(i), b = e.g
  const s = document.getElementById('stage').getBoundingClientRect(); return {sim: r('ps'), me: r('pm'), split: r('split'), grip: r('grip'), size: r('size'), pill: r('pill'), swap: r('swap'),
  stage: [s.left, s.top, s.width, s.height].map(Math.round), sw: document.documentElement.scrollWidth, W: innerWidth, view: (document.querySelector('#seg [aria-pressed=true]') || {}).dataset?.v,
  seg: [...document.querySelectorAll('#seg button')].every(b => b.scrollWidth <= b.clientWidth + 1 && b.getBoundingClientRect().right <= innerWidth), x: document.getElementById('mw-back').getBoundingClientRect().right <= innerWidth}; }"""
+OBEN = """([o, z]) => { const s = document.getElementById('stage').getBoundingClientRect(), f = document.getElementById(o); let n = 0, m = 0;
+ for (let x = .15; x < 1; x += .175) for (let y = .15; y < 1; y += .175) { m++; const e = document.elementFromPoint(s.left + s.width * x, s.top + s.height * y); if (e && (e.id === o || f.contains(e))) n++; } return n === m; }"""
 KARTE = "() => { const c = document.getElementById('card'); return c.hidden ? null : [c.querySelector('h2').textContent, ...[...c.querySelectorAll('nav button')].map(b => b.textContent)]; }"
 
 
@@ -85,6 +87,21 @@ def ansichten(pg, name, bilder):
     ok(a["sw"] <= a["W"] and a["seg"] and a["x"], f"{name}: nichts ragt hinaus, Leiste ganz lesbar")
     zug("#split", 70 if quer else 0, 0 if quer else 70); b = lage()
     ok(abs((b["sim"][2] - a["sim"][2]) if quer else (b["sim"][3] - a["sim"][3])) in range(55, 86), f"{name}: Trennlinie verschoben")
+    st = b["stage"]; lang = st[2] if quer else st[3]
+    for wer, weg, taste in (("sim", -1, "Home"), ("me", 1, "End")):              # Fenster ganz zu (Besitzer 24.12.2026, 18:34)
+        offen, zu, k = ("me" if wer == "sim" else "sim"), {"sim": "ps", "me": "pm"}[wer], 0 if quer else 1
+        zug("#split", *((weg * lang, 0) if quer else (0, weg * lang))); c = lage(); bild("5_nur_" + offen)
+        g = c["split"]
+        ok(c[offen][2 + k] >= lang - 24 and c[offen][3 - k] == st[3 - k] and pg.evaluate(OBEN, [{"sim": "ps", "me": "pm"}[offen], zu]), f"{name}: Griff rastet am Rand ein, nur {offen} zu sehen")
+        ok(abs(g[k] - st[k]) <= 1 if weg < 0 else abs(g[k] + g[2 + k] - st[k] - lang) <= 1, f"{name}: Griff bleibt am Rand")
+        ok(c[wer][2] > 60 and c[wer][3] > 60 and pg.evaluate("i => document.getElementById(i).inert && getComputedStyle(document.getElementById(i)).display !== 'none'", zu),
+           f"{name}: {wer} behält seine Grösse {c[wer][2:]} (läuft weiter), nicht bedienbar")
+        x, y = g[0] + g[2] / 2, g[1] + g[3] / 2
+        pg.mouse.click(x + (12 * -weg if quer else 0), y + (0 if quer else 12 * -weg)); c = lage()
+        ok(abs(c["sim"][2 + k] - c["me"][2 + k]) <= 2 and not pg.evaluate("() => ['ps', 'pm'].some(i => document.getElementById(i).inert)"), f"{name}: Tippen neben den Griff (Finger) öffnet «Geteilt»")
+        pg.focus("#split"); pg.keyboard.press(taste); ok(pg.evaluate("i => document.getElementById(i).inert", zu), f"{name}: Taste {taste} schliesst {wer}")
+        zug("#split", *((-weg * lang * .5, 0) if quer else (0, -weg * lang * .5))); c = lage()
+        ok(abs(c["sim"][2 + k] / lang - .5) < .12, f"{name}: Ziehen öffnet wieder")
     pg.click("[data-v=phone]"); a = lage(); bild("2_handy")
     st = a["stage"]
     innen = lambda r: r[0] >= st[0] and r[1] >= st[1] and r[0] + r[2] <= st[0] + st[2] + 1 and r[1] + r[3] <= st[1] + st[3] + 1

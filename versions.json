@@ -1,7 +1,41 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-25 12:11",
+ "generated": "2026-12-25 16:58",
  "versions": [
+  {
+   "version": "5.35.0",
+   "file": "webcam_bewegung_5_35_0.py",
+   "url": "",
+   "sha256": "132a4c743e225cc6764f42d99172aed00b3a2e0574408e3a00d916d577181514",
+   "date": "2026-12-25 16:57",
+   "notes": "Neuer Stil «Kacheln» für die Webseite (Einstellungen › Darstellung › Stil): die Hauptmenüs als grosse runde Felder mit Linien-Symbolen und kurzen Texten; «Einstellungen» bleibt eine Liste. Der bisherige Stil «Apple» heisst neu «Liste», ab Werk bleibt «Klassisch». Akku X1206: Lässt sich die Stromquelle nicht lesen, steht «Netz oder Akku? Unklar»; sinkt der Akku dabei, gilt er als auf Akku (Warnung, Sparen, sauberes Ausschalten). Einstellungen: zwei Titel erschienen bei langsamem Laden englisch.",
+   "size": 3944046,
+   "sig": "2f5700fdc5e9f5b5102d30f4f63a53bc161b7d19b9d184462be7a20869decdb740cb4e983a140959ce4c678249bc5b4f7d07cd0fbe3143b9c55aedfbc9db210f",
+   "data": {
+    "file": "moveeye_daten_5_35_0.zip",
+    "url": "",
+    "sha256": "60f88daf44707848091030e755dc4dfb5ed9dfda5a2e2b6cd07a986e1920d6b3",
+    "size": 29563686,
+    "sig": "8ec7a7e28597aae08453975ffdec89aac34886f4256972c7ac7aef7c5a69c678617f97901ee1a6bb59933c20a29829fca9fe4c754ab9834da00c22f9e9c8390c"
+   }
+  },
+  {
+   "version": "5.34.0",
+   "file": "webcam_bewegung_5_34_0.py",
+   "url": "",
+   "sha256": "dd815f8352e085e62443096706e8e49e025179d75d553b9afee147b45ee80973",
+   "date": "2026-12-25 14:19",
+   "notes": "Status fürs Büro zeigt das restliche Claude-Guthaben in Prozent (nur mit Monatsbudget, nie Beträge). Spielesammlung GS-1.28: «Verschollen im Bergtal» mit Blinkzeichen, Wegwahl und Kletterstelle (in der Spielecke einmal «Installieren / aktualisieren»). Homepage «Testen»: ein Fenster lässt sich ganz zuschieben und läuft weiter. Das Fenster «Neu in dieser Version» erscheint nach einem Update auf jeder Hauptseite und bei der Rückkehr in die offene App; «Später» gilt, bis die App neu geöffnet wird.",
+   "size": 3938661,
+   "sig": "a6897f2e85d745a667ecc2a441f46c31870403c1a5a54d9bec12b0bd8ca9bf07029cb315e687dda6905e0fe24e51f38be625596424ea004f62422f7668420a08",
+   "data": {
+    "file": "moveeye_daten_5_34_0.zip",
+    "url": "",
+    "sha256": "f8525555c318d9dbfbe999b890b5b8c6f71d54e9cde209b18f7ded5298b16aca",
+    "size": 29511549,
+    "sig": "86bc5975816b93fd60f2f8bde021bb9fe05d7dca74787343923b2aa17028e13ac5ee4c84c607e1691bc9e024dd69902ce02af5201d092e31abeef04ed3585a09"
+   }
+  },
   {
    "version": "5.33.0",
    "file": "webcam_bewegung_5_33_0.py",

@@ -48,7 +48,7 @@ def stv_rot_plan(now, lang):
     sol = _stv_solar_w(b)
     clock = int(sim_now().timestamp() // (60 * max(1, int(CFG.get("stv_clock_min", 10) or 10))))
     key = ("batt", int(b.get("pct") or 0), None if sol is None else int(round(sol)), round(float(b.get("use_w") or 0) * 2) / 2,
-           None if b.get("hours") is None else round(float(b["hours"]) * 2) / 2, bool(b.get("charging")), bool(b.get("on_battery")),
+           None if b.get("hours") is None else round(float(b["hours"]) * 2) / 2, bool(b.get("charging")), bool(b.get("on_battery")), bool(b.get("unclear")),
            bool(b.get("sim")), b.get("full_min"), clock, lang)
     return "batt", key, lambda: stv_render_batt(lang)
 
@@ -215,6 +215,8 @@ def stv_render_batt(lang=None):
     if b.get("charging"):
         v_ = trf("full in {n} min", lang, n=int(b["full_min"])) if b.get("full_min") else tr("yes", lang)
         rows.append((tr("Charging", lang), v_))
+    elif b.get("unclear"):                                 # X1206: mains or battery not readable (100)
+        rows.append((tr("Power source", lang), tr("unclear", lang)))
     elif not b.get("on_battery", True):
         rows.append((tr("Charging", lang), tr("Mains power", lang)))
     if sol is not None:

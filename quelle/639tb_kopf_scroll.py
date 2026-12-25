@@ -71,6 +71,7 @@ KOPF_SCROLL_JS = r"""<script>
   const onScroll = e => {
     const t = e.target;
     let el, y, max;
+    onSize();                                     // 25.12.2026: now, not later - this event may come before the ResizeObserver reports the new header height
     if (t === document || t === R || t === B) { el = R; y = scrollY; max = R.scrollHeight - innerHeight; }
     else if (t.parentElement && t.parentElement.tagName === "MAIN" && t.parentElement.parentElement === B && t.clientHeight > innerHeight * .4) {
       el = t; y = t.scrollTop; max = t.scrollHeight - t.clientHeight;      // computer: a column of the main page scrolls by itself

@@ -19,7 +19,7 @@ Grenzwerte (grosszügig, mit Kommentar): werkzeuge/durchklicken_grenzen.json. Wa
   python3 werkzeuge/durchklicken.py                               # alle Seiten (Reiter, Unterreiter, Links in «Mehr» / Werkzeuge)
   python3 werkzeuge/durchklicken.py --html vorlage.html           # eine Vorlage von aussen (ohne MoveEye, ohne Hülle)
   weitere: --datei X.py (sonst die neueste webcam_bewegung_*.py) · --geraete handy,ipad,ipadquer · --ohne-huelle · --bilder ORDNER
-           · --stil classic|apple (Stil der Webseite)
+           · --stil classic|apple|kacheln (Stil der Webseite; apple = «Liste»)
 """
 import argparse
 import base64
@@ -293,7 +293,7 @@ def main():
     ap.add_argument("--ohne-huelle", action="store_true")
     ap.add_argument("--ohne-karten", action="store_true", help="(a) auslassen (schneller)")
     ap.add_argument("--bilder", default="/tmp/durchklicken")
-    ap.add_argument("--stil", default="", choices=["", "classic", "apple"], help="Stil der Webseite (Teil 639zzzzzzzzzzzzzv; leer = ab Werk)")
+    ap.add_argument("--stil", default="", choices=["", "classic", "apple", "kacheln"], help="Stil der Webseite (Teil 639zzzzzzzzzzzzzv: classic | apple = «Liste» | kacheln; leer = ab Werk)")
     ap.add_argument("--grenzen", default=os.path.join(HIER, "durchklicken_grenzen.json"))
     a = ap.parse_args()
     G = {k: v for k, v in json.load(open(a.grenzen, encoding="utf-8")).items() if not k.startswith("_")}

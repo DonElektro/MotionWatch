@@ -1375,6 +1375,7 @@ function paintExtras(s) {
   if (bfb) bfb.hidden = b.src === "ups";
   if (bl && b.src === "ups") bl.textContent = "🔋 " + (b.model === "x12" ? "Geekworm X1206" : t("UPS HAT") + (b.model === "e" ? " (E)" : "")) + ": " + b.pct + " % · " + b.volt + " V · "
     + (b.on_battery ? "⚡ " + t("on battery") + " · " + t("about") + " " + fmtH(b.hours) + " " + t("left") + " · " + b.watts + " W"
+       : b.unclear ? "❔ " + t("Mains or battery? Unclear")          // X1206: power source not readable (100 x12_source)
        : (b.charging ? "🔌 " + t(b.fast ? "fast charging" : "charging") + (b.full_min ? " · " + t("full in") + " " + fmtH(b.full_min / 60) : "") : "🔌 " + t("mains power")))
     + (b.cells ? "\n" + t("Cells") + ": " + b.cells.map(c => c.toFixed(2)).join(" / ") + " V" + (b.vbus ? " · USB-C " + b.vbus + " V" : "") : "");
   else if (bl) bl.textContent = !b.on ? (b.ups_err ? "⚠ " + upsErrText(b.ups_err) : t("Off – enter the capacity of the powerbank below."))
@@ -2770,8 +2771,9 @@ function tidyHeader(s, c) {
   hb("#b-hs", !!hs.on, "📡 " + (hs.ssid || t("Own Wi-Fi")) + (hs.clients ? " · " + hs.clients : ""), "grn");
   const bt = s.battery || {};
   const ups = bt.src === "ups";
-  hb("#b-batt", !!(bt.on && bt.pct != null), (ups && !bt.on_battery ? "🔌 " : "🔋 ") + bt.pct + " %" + (bt.hours != null ? " · " + fmtH(bt.hours) : "")
-     + (ups && bt.charging ? " · " + t("charging") : "") + (s.batt_save && s.batt_save.on ? " · 🐢 " + t("saver") : ""), ups && !bt.on_battery ? "grn" : (bt.pct <= 15 ? "red" : (bt.pct <= 30 ? "yel" : "grn")));
+  $("#b-batt").dataset.short = bt.unclear ? "🔋 " + bt.pct + " % ?" : "";     // the one-line status of the phone (639o) has no room for the text
+  hb("#b-batt", !!(bt.on && bt.pct != null), (ups && !bt.on_battery && !bt.unclear ? "🔌 " : "🔋 ") + bt.pct + " %" + (bt.hours != null ? " · " + fmtH(bt.hours) : "")
+     + (bt.unclear ? " · " + t("Mains or battery? Unclear") : "") + (ups && bt.charging ? " · " + t("charging") : "") + (s.batt_save && s.batt_save.on ? " · 🐢 " + t("saver") : ""), bt.unclear ? "" : ups && !bt.on_battery ? "grn" : (bt.pct <= 15 ? "red" : (bt.pct <= 30 ? "yel" : "grn")));
   const rem = s.remote || [];
   hb("#b-remote", rem.length > 0, "🌐 " + t("Remote") + ": " + rem.join(", ").slice(0, 30), "org");
   if (typeof s.fps === "number") badge("#b-fps", (s.eco === "saving" ? "💤 " : "") + Math.round(s.fps) + " FPS",   // 2.95.64: real pictures per second; power saving is slow on purpose
@@ -3157,6 +3159,7 @@ function solarText(c, s) {
   else if (!S.ok) L.push("☀️ " + t("no current meter found at this address"));
   else L.push("☀️ " + S.w + " W (" + S.v + " V · " + S.a + " A) · " + t("today") + " " + S.wh + " Wh · " + t("max.") + " " + S.max + " W");
   if (n && n.hold === "mains") L.push("🔌 " + t(n.charging ? "charging" : "mains power"));
+  else if (n && n.hold === "unclear") L.push("❔ " + t("Mains or battery? Unclear"));
   else if (n && !n.hold) L.push((n.enough ? "🌙 " + t("Battery lasts until sunrise") : "⚠ " + t("Battery probably too low until sunrise")) + " (" + n.sunrise + "): " + n.have_h + " h / " + n.need_h + " h");
   else if (n) L.push("🌙 …");                               // settling after the start: the estimate is not ready yet (as in the window, 570)
   else L.push("🌙 " + t("Night forecast: needs a battery value (Settings → Battery)"));
@@ -3978,9 +3981,8 @@ function modePaint(s) {
       + ".prt-what{margin-top:6px}.prt-amp{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04)}.prt-amp.green{border-left:4px solid #3fcf6b}.prt-amp.orange{border-left:4px solid #f2a33a}.prt-amp.red{border-left:4px solid #e5484d}.prt-it{margin-top:6px;gap:8px;font-size:13px}"
       + ".prt-dev{margin-top:8px;font-size:13px}.prt-things{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.prt-th{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;max-width:92px}.prt-th.miss span{color:#ff6b6b;font-weight:700}"
       + ".prt-img{width:84px;height:60px;border-radius:8px;background:#222 no-repeat;border:2px solid #3fcf6b}.prt-th.miss .prt-img{border-color:#e5484d}.prt-test{margin-top:8px;font-size:13px;line-height:1.6}"
-      + ".prt-wiz{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}.prt-card{background:var(--card,#161b22);border-radius:16px;padding:18px;width:min(420px,100%);display:flex;flex-direction:column;gap:8px;animation:prtin .2s ease-out}.nws-card{width:min(520px,100%);max-height:86vh;overflow:auto}.nws-card>*{flex:none}.nws-tag,.nws-n{font-size:13px;color:var(--mut)}.nws-card h3{margin:0}.nws-card .nws-tag+h3+.nws-n{margin-top:-4px}.nws-r{display:flex;gap:12px;align-items:flex-start;padding:10px 0;min-height:44px;box-sizing:border-box;color:inherit;text-decoration:none;border-top:1px solid var(--line)}.nws-o{flex:0 0 24px;height:24px;box-sizing:border-box;border:2px solid var(--mut);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;line-height:1}.nws-o.on{background:var(--grn);border-color:var(--grn);color:#fff}.nws-t{display:flex;flex-direction:column;gap:3px;min-width:0;font-size:14px;line-height:1.35}.nws-t b{font-size:16px}.nws-t .nws-go{color:var(--acc)}.nws-s{border-top:1px solid var(--line);padding-top:10px;font-size:14px;line-height:1.35}.nws-s p{margin:4px 0 0;color:var(--mut)}.nws-old{border-top:1px solid var(--line)}.nws-old>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:10px;font-weight:600;list-style:none}.nws-old>summary::-webkit-details-marker{display:none}.nws-old>summary::after{content:'›';margin-left:auto;font-size:20px;color:var(--mut)}.nws-old[open]>summary::after{transform:rotate(90deg)}.nws-card>button{width:100%;min-height:44px;flex:none}.nws-next{font-size:13px;opacity:.85;display:flex;flex-direction:column;gap:3px}.nws-card h4{margin:6px 0 0}"
       + "@keyframes mwhl{0%,100%{box-shadow:0 0 0 0 rgba(59,140,255,0)}50%{box-shadow:0 0 0 3px rgba(59,140,255,.85)}}.mw-hl{animation:mwhl 1s ease-in-out 3;border-radius:8px;background:rgba(59,140,255,.12)}"
-      + ".prt-opt{display:flex;align-items:center;gap:12px;padding:12px;font-size:15px;text-align:left}.prt-opt .ic{font-size:22px}.prt-opt.on{outline:2px solid var(--acc,#3b8cff)}@keyframes prtin{from{transform:scale(.95);opacity:0}to{transform:none;opacity:1}}";
+      + ".prt-opt{display:flex;align-items:center;gap:12px;padding:12px;font-size:15px;text-align:left}.prt-opt .ic{font-size:22px}.prt-opt.on{outline:2px solid var(--acc,#3b8cff)}";
     document.head.appendChild(c); }
   const all = M.list.filter(x => !x.after).concat([{id: "", icon: "⚙", name: "Own settings", info: M.own_info}], M.list.filter(x => x.after));   // 639zzzzzzw: «Wandern» after «Own settings»
   if (MD.built !== all.length) { g.textContent = ""; MD.built = all.length;
@@ -4110,42 +4112,6 @@ async function protectPin(has) {
   const r = await post("/api/protect", {action: "pin", new: nw, old: old, lang: LANG});
   toast(r.ok ? "✓ " + (nw ? t("PIN saved") : t("PIN removed")) : "⚠ " + (r.error || t("error"))); PRT.key = "";
 }
-const NEWS_HERE = document.body.dataset.tab === "live" && window === window.top && !location.search;   // only the main page itself, not a jump into it
-let newsShown = false;
-async function newsCheck(have) {                     // after an update - what is new (137): a row = a tap opens it and ticks it, for all devices
-  const Q = window.MWQ, skip = () => { if (Q) Q.skip("news"); };   // 639zzs: one thing at a time - the news wait for their turn
-  if (!NEWS_HERE || newsShown) return skip();
-  let r = have; if (!r) try { r = await (await fetch("/api/news?lang=" + LANG)).json(); } catch (e) { return skip(); }
-  if (!r || !r.show) return skip();
-  if (r.fresh) { if (r.can) post("/api/news", {seen: true}); return skip(); }   // a brand-new MoveEye: the setup / tour first, no news of a version
-  if (!r.can) try { if (localStorage.getItem("nws-ok") === r.version) return skip(); } catch (e) {}   // this user may not tick for all: the OK of this browser
-  if (Q && !Q.is("news")) { Q.add("news", ".nws", () => newsCheck(r)); return; }
-  newsShown = true;
-  const lt = r.lt || {}, ov = el("div", "prt-wiz nws"), c = el("div", "prt-card nws-card"); let busy = false;
-  const close = () => ov.remove(), cnt = g => (lt.gesehen || "").replace("{a}", g.rows.filter(x => x.ok).length).replace("{b}", g.rows.length), paint = [];
-  const row = x => { const a = el(x.href ? "a" : "div", "nws-r"), o = el("span", "nws-o"), b = el("span", "nws-t");
-    if (x.n) b.append(el("b", "", x.n)); b.append(el("span", "", x.t)); if (x.href) b.append(el("span", "nws-go", x.l)); if (x.href || x.ok) a.append(o); a.append(b);
-    paint.push(() => { o.classList.toggle("on", x.ok); o.textContent = x.ok ? "✓" : ""; });
-    if (x.href) { a.href = x.href; a.onclick = async e => { e.preventDefault(); if (busy) return; busy = true; x.ok = true; paint.forEach(f => f());
-      const n = await Promise.race([post("/api/news", {tick: x.id}).catch(() => null), new Promise(ok => setTimeout(ok, 2500))]);   // remembered first, then go
-      if (n && n.ok && !n.show) close(); setTimeout(() => { busy = false; }, 1500); newsGo(x.href); }; }
-    return a; };
-  const fill = (box, g) => { g.rows.forEach(x => box.append(row(x)));
-    const sm = g.small.filter(Boolean); if (sm.length) { const s = el("div", "nws-s"); if (g.rows.length) s.append(el("b", "", lt.klein)); sm.forEach(x => s.append(el("p", "", x))); box.append(s); } };
-  const top = r.groups[0], n0 = el("div", "nws-n"), links = g => g.rows.some(x => x.href);
-  c.append(el("div", "nws-tag", "MoveEye " + top.v), el("h3", "", lt.titel)); if (links(top)) { c.append(n0); paint.push(() => { n0.textContent = cnt(top); }); }
-  fill(c, top);
-  r.groups.slice(1).forEach(g => { const d = el("details", "nws-old"), s = el("summary", "", "MoveEye " + g.v), k = el("span", "nws-n"); d.append(s);
-    if (links(g)) { s.append(k); paint.push(() => { k.textContent = cnt(g); }); } fill(d, g); c.append(d); });   // left out versions: folded
-  if (r.next && r.next.length) { c.append(el("h4", "", "🔜 " + t("Next in the makeover") + " (" + r.done + "/" + r.total + ")"));
-    const nx = el("div", "nws-next"); r.next.forEach(x => nx.appendChild(el("div", "", x.n + ". " + x.t))); c.appendChild(nx); }
-  const ok = el("button", "", lt.ok), later = el("button", "sec", lt.spaeter); ok.type = later.type = "button";
-  ok.onclick = () => { close(); if (r.can) post("/api/news", {seen: true}); else try { localStorage.setItem("nws-ok", r.version); } catch (e) {} };
-  later.onclick = close; ov.onclick = e => { if (e.target === ov) close(); };     // «Später» / beside it: only closed, nothing counts as seen
-  c.append(ok, later); paint.forEach(f => f()); ov.appendChild(c); document.body.appendChild(ov);
-}
-if (window.MWQ) MWQ.expect("news");
-setTimeout(newsCheck, window.MWQ ? 700 : 2500);
 // Links zu Neuerungen: the same page = open in place (tab, group / topic, setting marked), otherwise go there
 function newsGo(href) {
   const u = new URL(href, location.href), here = u.pathname === location.pathname || (u.pathname === "/settings" && document.body.dataset.tab === "settings");

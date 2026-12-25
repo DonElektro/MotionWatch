@@ -15,6 +15,7 @@
      beendet hat, sieht das Schlussbild beim nächsten Öffnen einmal mit diesem Knopf. Oben ein Zähler «Sturm in N Tagen», im Reiter
      Tal die Meldung der Station, im Reiter MoveEye das Notizbuch (Seiten antippen = ansehen).
      .knoepfe()         alle sichtbaren Knöpfe mit Lage und Grösse (für den Test der Tipp-Flächen)
+     .loese()           die offene Karte beantworten wie der Test-Spieler (auch Blinkzeichen und Griffe: ein Antippen)
      .liste()           alles, was man gerade tun kann (K.liste)      .pausiert()  ⏸ gedrückt?
    SPIELTEMPO: Knopf «⏩ 1×» oben tippt 1× → 2× → 4× → 8× → 16× → 1× (S.tempo, im Spielstand); die Spieluhr läuft so viel schneller, alle
      Regeln gleich. Still steht die Zeit bei jeder Karte (Ereignis, Aufnahme, Entscheidung – sie sagt es), im Tagebuch / Menü,
@@ -285,7 +286,7 @@
     if (!c) { if (!el.hidden) { el.hidden = true; el.innerHTML = ''; merk.karte = null; } return; }
     if (merk.karte === c) return;
     merk.karte = c;
-    var h, bild, kn = '', titel, z, ueber = '', cls = 'kk';
+    var h, bild, kn = '', titel, z, ueber = '', cls = 'kk', mehr = '', probe = '', dazu = '', hoch = 0;
     if (c.art === 'clip') {
       var cl = K.CLIPS[c.id];
       cls += ' clip'; bild = BILD.clip(c.id); titel = cl.titel; z = cl.z;
@@ -299,16 +300,59 @@
     } else if (c.art === 'ende') { zeigeEnde(1); S.karten.shift(); S.ende = true; endeZu = false; sichern(); merk.karte = null; render(); return; }
     else if (c.art === 'ende2') { zeigeEnde(2); S.karten.shift(); S.ende2 = true; endeZu = false; sichern(); merk.karte = null; render(); return; }
     else {
-      bild = BILD.bild(c.bild || 'aussen', S); titel = c.titel; z = c.z || []; ueber = c.ueber || '';
-      if (c.art === 'wahl') {
-        ueber = 'Entscheidung';
-        kn = K.wahlTexte(c.id).map(function (t, i) { return '<button type="button" class="' + (i ? '' : 'haupt') + '" data-zu="' + i + '">' + esc(t) + '</button>'; }).join('');
+      bild = c.art === 'griff' ? BILD.wand(S, c.n) : BILD.bild(c.bild || 'aussen', S); titel = c.titel; z = c.z || []; ueber = c.ueber || '';
+      if (c.art === 'blink') {
+        ueber = 'Neustart der Station'; cls += ' blink'; probe = 'Das Lämpchen blinkt: dreimal kurz, einmal lang';
+        mehr = '<div class="felder" aria-hidden="true"><i></i><i></i><i></i><i></i></div><p class="antwort" role="status"></p>';
+        kn = '<div class="paar"><button type="button" class="tk" data-blink="k">kurz</button><button type="button" class="tl" data-blink="l">lang</button></div>';
+      } else if (c.art === 'griff') {
+        ueber = 'Felsturm · Livia sichert dich'; cls += ' griff'; hoch = 600;
+        dazu = K.GRIFFE.map(function (g, i) { return '<button type="button" class="gr" data-griff="' + i + '" style="left:' + g.x + '%;top:' + g.y + '%"></button>'; }).join('');
+        mehr = '<p class="antwort" role="status"></p>';
+        kn = '<button type="button" class="haupt" data-zu="0" hidden>Oben ankommen</button>';
+      } else if (c.art === 'wahl') {
+        ueber = c.ueber || 'Entscheidung';
+        kn = K.wahlListe(S, c.id).map(function (o, i) { return '<button type="button" class="' + (o.i ? 'weg' : i ? '' : 'haupt') + '" data-zu="' + i + '">' + (o.i ? '<b>' + esc(o.t) + '</b> <small>' + esc(o.i) + '</small>' : esc(o.t)) + '</button>'; }).join('');
       } else kn = '<button type="button" class="haupt" data-zu="0">Weiter</button>';
     }
-    h = '<div class="' + cls + '" role="dialog" aria-modal="true" aria-label="' + esc(titel) + '"><div class="bild">' + BILD.svg(bild, titel) + '</div><div class="txt">'
+    h = '<div class="' + cls + '" role="dialog" aria-modal="true" tabindex="-1" aria-label="' + esc(titel) + '"><div class="bild">' + BILD.svg(bild, probe || titel, hoch) + dazu + '</div><div class="txt">'
       + (ueber ? '<div class="ueber">' + esc(ueber) + '</div>' : '') + '<h2>' + esc(titel) + '</h2>'
-      + z.map(function (s, i) { return '<p class="z" style="animation-delay:' + (0.15 + i * 0.45) + 's">' + esc(s) + '</p>'; }).join('') + '</div><div class="kn">' + kn + '<div class="still">⏸ Die Zeit steht still, solange diese Karte offen ist' + (tempo() > 1 ? ' – danach läuft sie wieder ' + tempo() + '× so schnell.' : '.') + '</div></div></div>';
+      + z.map(function (s, i) { return '<p class="z" style="animation-delay:' + (0.15 + i * 0.45) + 's">' + esc(s) + '</p>'; }).join('') + mehr + '</div><div class="kn">' + kn + '<div class="still">⏸ Die Zeit steht still, solange diese Karte offen ist' + (tempo() > 1 ? ' – danach läuft sie wieder ' + tempo() + '× so schnell.' : '.') + '</div></div></div>';
     el.innerHTML = h; el.hidden = false;
+    if (c.art === 'blink') malBlink(c, '');
+    if (c.art === 'griff') malGriff(c, '');
+    if (c.art === 'blink' || c.art === 'griff' || c.id === 'weg') el.firstChild.focus({ preventScroll: true });      // Tastatur und Vorlesehilfe beginnen in der Karte
+  }
+  // Blinkzeichen: Felder, Antwort und Hilfe nachführen, ohne die Karte neu zu zeichnen (die Tasten behalten den Fokus)
+  function malBlink(c, erg) {
+    var fs = $('karte').querySelectorAll('.felder i'), a = $('karte').querySelector('.antwort'), hilfe = K.blinkHilfe(c), i, t;
+    for (i = 0; i < fs.length; i++) fs[i].className = c.ein.charAt(i);
+    var rest = K.ZEICHEN.length - c.ein.length, naechst = K.ZEICHEN.charAt(c.ein.length) === 'k' ? 'kurz' : 'lang';
+    if (hilfe) t = c.ein ? 'MoveEye: «Gut. Jetzt ' + naechst + '.»' : 'MoveEye: «Ich helfe dir: kurz, kurz, kurz, lang. Zuerst ' + naechst + '.»';
+    else if (erg === 'falsch') t = 'Das Lämpchen bleibt stumm. Schau noch einmal hin und beginne von vorne.';
+    else t = c.ein ? 'Das Lämpchen antwortet. Noch ' + rest + '.' : 'Lass dir Zeit.';
+    a.textContent = t; a.classList.toggle('me', hilfe);
+    $('karte').querySelectorAll('[data-blink]').forEach(function (b) { b.classList.toggle('hilf', hilfe && b.getAttribute('data-blink') === K.ZEICHEN.charAt(c.ein.length)); });
+  }
+  // Kletterstelle: Griffe, Livias Ansage und die Figur nachführen (sie gleitet über CSS zum Griff, bei «weniger Bewegung» springt sie)
+  function malGriff(c, erg) {
+    var k = $('karte'), a = k.querySelector('.antwort'), G = K.GRIFFE, l = BILD.wandLage(c.n), w = k.querySelector('[data-zu]'), fertig = c.n >= G.length;
+    k.querySelector('.kletterer').style.transform = l.du; k.querySelector('.seil').style.transform = l.seil;
+    k.querySelectorAll('[data-griff]').forEach(function (b, i) {
+      b.className = 'gr' + (i < c.n ? ' da' : '') + (c.hilf && i === c.n ? ' hilf' : '');
+      b.setAttribute('aria-label', 'Griff: ' + G[i].name + (i < c.n ? ', geschafft' : ''));
+      if (i < c.n) b.setAttribute('aria-disabled', 'true');
+    });
+    a.textContent = fertig ? 'Livia: «Geschafft! Gib mir die Hand.»' : erg === 'falsch' || c.hilf ? 'Livia: «Der ist noch zu weit. Keine Angst, ich halte dich. Nimm zuerst ' + akk(G[c.n].name) + '.»' : 'Livia: «' + G[c.n].ruf + '»';
+    if (fertig && w.hidden) { w.hidden = false; if (erg) w.focus({ preventScroll: true }); }
+  }
+  function akk(n) { return n.replace(/^der /, 'den '); }
+  function greife(i) { var c = S.karten[0], erg = K.griff(S, i); if (!erg) return; sichern(); malGriff(c, erg); }
+  function blinke(x) {
+    var c = S.karten[0], erg = K.blink(S, x);
+    if (!erg) return;
+    sichern();
+    if (erg === 'fertig') { merk.karte = null; render(); } else malBlink(c, erg);
   }
   function karteZu(i) {
     if (ansicht) { ansicht = null; merk.karte = null; zeigeKarte(); return; }
@@ -400,6 +444,8 @@
       return;
     }
     var z = t.closest('[data-zu]'); if (z) { karteZu(+z.getAttribute('data-zu')); return; }
+    var bz = t.closest('[data-blink]'); if (bz) { blinke(bz.getAttribute('data-blink')); return; }
+    var gz = t.closest('[data-griff]'); if (gz) { greife(+gz.getAttribute('data-griff')); return; }
     var sc = t.closest('[data-seite]'); if (sc) { var sid = sc.getAttribute('data-seite'); ansicht = { art: 'seite', id: sid, nr: S.k2.seiten.indexOf(sid) + 1 }; zeigeKarte(); return; }
     var cl = t.closest('[data-clip]'); if (cl) { ansicht = { art: 'clip', id: cl.getAttribute('data-clip'), nr: S.clips.indexOf(cl.getAttribute('data-clip')) + 1 }; zeigeKarte(); return; }
     if (t.closest('[data-blattzu]')) { $('blatt').hidden = true; return; }
@@ -496,6 +542,7 @@
       tun: function (id) { var r = K.tun(S, id); sichern(); render(); return r; },
       step: function (s) { K.step(S, s); sichern(); render(); },
       zu: function (i) { karteZu(i || 0); },
+      loese: function () { K.botKarte(S); merk.karte = null; sichern(); render(); },
       bot: function (o) { var r = K.bot(S, o || {}); merk.karte = null; sichern(); render(); return r; },
       liste: function () { return K.liste(S); },
       tab: function (t) { waehle(t); },
