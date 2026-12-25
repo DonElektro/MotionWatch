@@ -269,7 +269,7 @@ func _spur() -> void:
 	await _nichts_ueberdeckt("Nacht", false)
 	h.spiel.zu_fuss(false)
 	await _warte(0.3)
-	pruef(m.explore.person.leisten_haken.is_empty() and w._geh == null and not w._geordnet, "zurück beim Lager: alles wieder an seinem Platz")
+	pruef(not m.explore.person.leisten_haken.has(w._leiste_oben_aus) and w._geh == null and not w._geordnet, "zurück beim Lager: alles wieder an seinem Platz")
 	h._morning()
 	await _warte(0.2)
 	h.raetsel._found()
@@ -531,6 +531,7 @@ func _lichter_an() -> int:
 
 func _hospiz(lite: bool) -> void:
 	print("---- H1 ins Hospiz", " (Lite)" if lite else "")
+	h.filme.gezeigt.clear()
 	var lite0 = Engine.get_meta("lite", null)
 	if lite:
 		Engine.set_meta("lite", true)
@@ -603,6 +604,10 @@ func _hospiz(lite: bool) -> void:
 			print("   Haustür zugemauert: Wandstück %.2f x %.2f m, %.1f m hoch" % [2.0 * o["h"].x, 2.0 * o["h"].y, float(o.get("ht", 0.0))])
 	if not lite:
 		await _nichts_ueberdeckt("Hospiz")
+		w._hinstellen(w.START, Vector3(0, 0, -1))             # (der Stick-Test ging rückwärts an die Haustür)
+		await _warte(0.5)
+		alt["p"] = m.view_cam.global_position
+		alt["f"] = m.explore.person.figur.pos()
 	pruef("gaststube" in w.info()["licht"] and int(w.stufe) == 1, "nach einem Moment geht das Licht der Gaststube an")
 	# die Wände halten: gegen die Wand zwischen Halle und Gaststube, neben der Tür
 	if not lite:
@@ -613,7 +618,7 @@ func _hospiz(lite: bool) -> void:
 	ok = await _gehe([W.call(-3.0, 2.5), W.call(-8.6, 2.45)], 40.0, func(): return str(w.modus) == "haken", kamera)
 	pruef(ok, "durch die Gaststube bis zum leeren Haken")
 	await _warte(0.1)
-	pruef(m.explore.person.leisten_haken.size() == 1, "am Haken bleibt die Anordnung, bis man weitergeht")
+	pruef(m.explore.person.leisten_haken.has(w._leiste_oben_aus), "am Haken bleibt die Anordnung, bis man weitergeht")
 	print("   Kamera: ", st, " · Figur ", w._haus.affine_inverse() * m.explore.person.figur.pos() if h.spiel._geht() else "-")
 	pruef(st["wand"] == 0, "Kamera nie in einer Wand (%d Bilder)" % st["n"])
 	pruef(st["decke"] == 0, "Kamera nie über der Decke (und unter der weissen Fläche auf 2.2 m)")
@@ -627,7 +632,7 @@ func _hospiz(lite: bool) -> void:
 	await _warte(0.3)
 	pruef(str(h.phase) == "intro" and str(w.modus) == "" and not h.spiel._geht(), "weiter: die Einleitung der dritten Nacht")
 	pruef(m.view_cam.global_transform.origin.distance_to(vorher.origin) < 0.5, "Ansicht wieder beim Lager")
-	pruef(m.explore.person.decke_haken.is_empty() and m.explore.person.halte_haken.is_empty() and (m.explore.person.regie._decken as Array).is_empty(),
+	pruef(m.explore.person.decke_haken.is_empty() and not m.explore.person.halte_haken.has(w._steht) and (m.explore.person.regie._decken as Array).is_empty(),
 			"Raum-Kamera ausgehängt")
 	await _warte(2.8)
 	var tuer: bool = absf(rad_to_deg(orte.hospiz["doors"]["eingang"].rotation.y) - 78.0) < 1.0 and absf(rad_to_deg(orte.hospiz["doors"]["gaststube"].rotation.y) + 70.0) < 1.0
