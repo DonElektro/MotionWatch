@@ -30,7 +30,11 @@ zusammen.»), im Browser in Handy-Grösse (390 × 844) mit einem echten MoveEye:
   7. Rückkehr in die offene App: die Seite ist älter als das Gerät (Nummer in der Seite ersetzt, Gerät neu gestartet) – das Fenster kommt ohne
      Laden, nie während jemand tippt, auch wenn das Banner «Platz einrichten» offen ist; «Später» gilt, bis die App neu
      geöffnet wird (Besitzer 25.12.2026 09:26): nicht bei jedem Reiterwechsel, eine neuere Version kommt trotzdem; OK gilt für alle Geräte
-  --nur kern | handy: nur Teil 1–5 bzw. 6–7
+  8. Schon getippt oder gescrollt (Besitzer 25.12.2026 17:52, Codewort: «Hast du auf der Seite schon getippt oder gescrollt, bleibt das Fenster zu.
+     Es kommt dann auf der nächsten Hauptseite, die du öffnest. […] Verloren geht es nicht: Es kommt wieder, bis du «OK» tippst oder alles
+     abgehakt ist.»): echter Finger (wischen, antippen, tippen), solange das Gerät noch nicht geantwortet hat -> zu; der nächste Reiter
+     zeigt es; rollt die Seite von selbst (Anker, Position), kommt es trotzdem; Rückkehr in die App zählt neu, auch im offenen Untermenü
+  --nur kern | handy: nur Teil 1–5 bzw. 6–8
 """
 import argparse
 import glob
@@ -195,6 +199,55 @@ def handy(datei):
             pg.evaluate("() => { const f = document.createElement('iframe'); f.src = '/settings'; f.style.cssText = 'width:380px;height:700px'; document.querySelector('main').prepend(f); }"); pg.wait_for_timeout(7000)
             ok(all(f.locator(".nws").count() == 0 for f in pg.frames) and len(pg.frames) > 1, "im Rahmen erscheint es nicht")
 
+            print("8) schon getippt oder gescrollt (Handy, echter Finger)", flush=True)
+            pg.context.close(); pg = profil(); cdp = pg.context.new_cdp_session(pg)
+            LANGSAM = """(() => { const f = window.fetch; window.fetch = function (u, o) { const p = String(u && u.url || u); if (!p.includes('/api/news?') || window !== top) return f.apply(this, arguments);
+                window.__gefragt = (window.__gefragt || 0) + 1; return new Promise(r => setTimeout(r, 3000)).then(() => f.call(window, u, o)); }; })();"""
+            pg.add_init_script(LANGSAM)                       # a busy device: the answer comes after 3 s - time for the finger
+
+            def bereit(url):                                  # the page is there, the question about the news is on its way
+                hin(pg, G.base + url); pg.wait_for_function("window.__gefragt >= 1", timeout=30000)
+
+            def wischen():
+                cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": 195, "y": 600}]})
+                for y in range(570, 290, -30):
+                    cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": 195, "y": y}]}); pg.wait_for_timeout(16)
+                cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+
+            def zu(s=6500):
+                pg.wait_for_timeout(s)
+                return pg.locator(".nws").count() == 0
+
+            def reiter_auf(r):                                # really tap the tab at the top, like the owner
+                pg.evaluate("scrollTo(0, 0)"); pg.wait_for_timeout(300)
+                pg.locator('header nav.nav a[href="%s"]' % r).first.tap(); pg.wait_for_url(lambda u: re.split(r"[?#]", u)[0] == G.base + r, wait_until="domcontentloaded", timeout=60000)
+            bereit("/more"); y0 = pg.evaluate("scrollY"); wischen(); pg.wait_for_timeout(500)
+            ok(pg.evaluate("scrollY") > y0 + 50, "der Finger rollt die Seite wirklich (%d → %d)" % (y0, pg.evaluate("scrollY")))
+            ok(zu() and zeigt(), "/more gescrollt: das Fenster bleibt zu, nichts gilt als gesehen")
+            reiter_auf("/settings"); ok(da(pg), "nächste Hauptseite (Reiter «Einstellungen» angetippt): das Fenster kommt")
+            bereit("/settings"); pg.touchscreen.tap(195, 830); ok(zu() and zeigt(), "/settings nur angetippt: bleibt zu")
+            reiter_auf("/more"); ok(da(pg), "nächste Hauptseite («Mehr»): das Fenster kommt")
+            bereit("/settings"); pg.locator("#srch-in, #srch input, input[type=search]").first.tap(); pg.keyboard.type("ton"); pg.evaluate("document.activeElement.blur()")
+            ok(zu(7500) and zeigt(), "/settings im Suchfeld getippt: bleibt zu, auch wenn das Feld schon verlassen ist")
+            reiter_auf("/more"); ok(da(pg), "nächste Hauptseite: das Fenster kommt")
+            bereit("/more"); pg.evaluate("scrollTo(0, 400)"); pg.wait_for_timeout(200)
+            ok(pg.evaluate("scrollY") > 100 and da(pg), "die Seite rollt von selbst (Anker, Position): das Fenster kommt trotzdem")
+            bereit("/more"); wischen(); ok(zu(), "/more gescrollt: bleibt zu"); pg.evaluate("window.__offen = 1"); zurueck(pg)
+            ok(da(pg) and pg.evaluate("window.__offen === 1"), "danach zurück in die offene App: neu gezählt, das Fenster kommt ohne Laden")
+            bereit("/more"); wischen(); ok(zu(), "/more gescrollt: bleibt zu"); zurueck(pg); pg.wait_for_timeout(500); wischen()
+            ok(zu(), "zurück in der App gleich wieder gescrollt: bleibt zu")
+            bereit("/more"); pg.evaluate("scrollTo(0, 0)"); pg.locator("main a.mi[href]").first.tap()
+            rahmen = None
+            for _ in range(40):
+                rahmen = next((f for f in pg.frames if f != pg.main_frame and f.url.startswith(G.base)), None)
+                if rahmen:
+                    break
+                pg.wait_for_timeout(250)
+            if ok(rahmen is not None, "ein Untermenü ist offen (Rahmen)"):
+                pg.wait_for_timeout(3500); zurueck(pg); pg.wait_for_timeout(400); pg.touchscreen.tap(195, 500)
+                ok(zu(), "zurück in der App, im offenen Untermenü getippt: bleibt zu")
+            ok(pg.evaluate("sessionStorage.getItem('nws-later')") is None and zeigt(), "nichts gemerkt: weder «Später» noch gesehen")
+
             print("7) Rückkehr in die offene App (Handy)", flush=True)
             G.stop(); merker(cur); G.start()
             live, ein, banner = profil(True), profil(True), profil(True)
@@ -210,15 +263,16 @@ def handy(datei):
             ein.wait_for_timeout(3000)
             ok(all(x.ersetzt and x.locator(".nws").count() == 0 for x in (live, ein, banner)) and not zeigt(), "vorher: alles gesehen, kein Fenster (Seiten offen)")
             ok(bb, "das Banner «Platz einrichten» ist offen")
+            live.touchscreen.tap(195, 700); live.wait_for_timeout(200)     # vor der Rückkehr benutzt: zählt danach nicht mehr
             G.stop(); merker("5.26.0"); G.start()
             for x in (live, ein, banner):
                 x.evaluate("window.__offen = 1")
             zurueck(live); ok(da(live) and live.evaluate("window.__offen === 1"), "Live offen, zurück in die App: das Fenster kommt, ohne neu zu laden")
             ein.evaluate("() => { const i = document.createElement('input'); i.id = 'tippt'; document.querySelector('main').prepend(i); i.focus(); i.value = 'halb'; }")
             zurueck(ein); ein.wait_for_timeout(7000)
-            ok(ein.locator(".nws").count() == 0 and ein.evaluate("window.__offen === 1 && document.querySelector('#tippt').value === 'halb'"), "Einstellungen offen, jemand tippt: kein Fenster, nichts neu geladen")
+            ok(ein.locator(".nws").count() == 0 and ein.evaluate("window.__offen === 1 && document.querySelector('#tippt').value === 'halb'"), "Einstellungen offen, ein Feld ist noch aktiv: kein Fenster, nichts neu geladen")
             ein.evaluate("document.querySelector('#tippt').blur()")
-            ok(da(ein) and ein.evaluate("window.__offen === 1"), "fertig getippt: das Fenster kommt")
+            ok(da(ein) and ein.evaluate("window.__offen === 1"), "Feld verlassen, ohne die Seite zu berühren: das Fenster kommt")
             zurueck(banner)
             ok(da(banner) and not banner.locator("#pl-offer").is_visible(), "Banner offen: das Fenster kommt, das Banner tritt zurück (nie zwei)")
             banner.locator(".nws button", has_text="Später").tap(); banner.wait_for_timeout(2500)
