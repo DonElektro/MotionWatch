@@ -276,6 +276,8 @@ func _spur() -> void:
 	await _bis(func(): return w._hund() != null and w._hund().bereit(), 10.0)
 	pruef(h._hud_bilder.is_visible_in_tree(), "nachts: die zwei Bilder von MoveEye sind da")
 	await _nichts_ueberdeckt("Nacht", false)
+	await _drehen("Nacht", 0)
+	await _drehen("Nacht, 3 Bilder pro Sekunde", 330)
 	h.spiel.zu_fuss(false)
 	await _warte(0.3)
 	pruef(not m.explore.person.leisten_haken.has(w._leiste_oben_aus) and w._geh == null and not w._geordnet, "zurück beim Lager: alles wieder an seinem Platz")
@@ -307,6 +309,8 @@ func _spur() -> void:
 	pruef(w._weg_s(w._hund().gang.pos) < w._weg_s(m.explore.person.figur.pos()) + 6.5, "… und wartet, wenn man stehen bleibt")
 	_kein_tuerfilm("auf der Spur zur Hütte")
 	await _nichts_ueberdeckt("Spur")
+	await _drehen("Spur", 0)
+	await _drehen("Spur, 3 Bilder pro Sekunde", 330)
 	w.hinweis()
 	pruef(w._punkt_an and w._punkt.layers == 128, "Hinweis: Lichtpunkt nur im Fenster")
 	h._set_pause(true)
@@ -349,6 +353,7 @@ class Probe extends Node:
 	## sieht am Ende jedes Bilds, was wirklich gezeichnet wird (nach allen Teilen und nach _anordnen)
 	var t
 	var bilder: Array = []
+	var zeiten: Array = []
 	var ms := 0
 
 	func _ready() -> void:
@@ -361,6 +366,7 @@ class Probe extends Node:
 
 	func _sehen() -> void:
 		bilder.append(t._gezeichnet())
+		zeiten.append(Time.get_ticks_msec())
 
 
 static func _deckt(c: CanvasItem) -> float:
@@ -400,37 +406,68 @@ func _erste_bilder(wo: String, los: Callable, ms: int) -> void:
 		los.call()
 		for i in range(45):
 			await process_frame
-		var s: Vector2 = root.get_visible_rect().size
-		var schlecht := {}
-		var erstes := -1
-		var gehend := 0
-		var soll := "klein" if bool(m.handy.on) else "grün"
-		for b in pr.bilder:
-			if (b as Dictionary).is_empty():
-				continue
-			gehend += 1
-			var d: Dictionary = b["rechtecke"]
-			if d.is_empty() and (b["sticks"] as Array).is_empty():
-				continue
-			if erstes < 0:
-				erstes = gehend
-			if b["sticks"] != [soll]:
-				schlecht["Stick %s statt %s" % [b["sticks"], soll]] = gehend
-			var N: Array = d.keys()
-			for i in range(N.size()):
-				if not Rect2(Vector2.ZERO, s).grow(1.0).encloses(d[N[i]]):
-					schlecht["%s ragt hinaus" % N[i]] = gehend
-				for j in range(i):
-					if (d[N[i]] as Rect2).grow(-1.0).intersects((d[N[j]] as Rect2).grow(-1.0)):
-						schlecht["%s / %s" % [N[j], N[i]]] = gehend
+		var e := _auswerten(pr.bilder)
+		var erstes: int = e["erstes"]
+		var schlecht: Dictionary = e["schlecht"]
 		pr.queue_free()
-		pruef(erstes > 0 and erstes < 30, "%s bei %d × %d: sichtbar ab Bild %d" % [wo, gr.x, gr.y, erstes])
+		pruef(erstes > 0 and erstes <= 4, "%s bei %d × %d: sichtbar ab Bild %d" % [wo, gr.x, gr.y, erstes])
 		pruef(schlecht.is_empty(), "%s bei %d × %d: ab dem ersten sichtbaren Bild steht alles%s" % [wo, gr.x, gr.y, "" if schlecht.is_empty() else " - (letztes Bild) " + str(schlecht)])
 		h.spiel.zu_fuss(false)
 		await _warte(0.3)
 	m.explore.person.touch.forced = -1
 	root.size = Vector2i(1280, 720)
 	await _warte(0.3)
+
+
+func _drehen(wo: String, ms: int) -> void:
+	"""nach dem Drehen: in höchstens rund einer Sekunde Echtzeit wieder sichtbar, ab dem ersten sichtbaren Bild richtig"""
+	for gr in [Vector2i(390, 844), Vector2i(844, 390), Vector2i(390, 844), Vector2i(1280, 720)]:
+		m.explore.person.touch.forced = 1 if gr != Vector2i(1280, 720) else 0
+		var pr := Probe.new()
+		pr.t = self
+		pr.ms = ms
+		root.add_child(pr)
+		await process_frame
+		var ab: int = pr.bilder.size()
+		var t0 := Time.get_ticks_msec()
+		root.size = gr
+		for i in range(14):
+			await process_frame
+		var e := _auswerten(pr.bilder.slice(ab))
+		var zeit := -1
+		if int(e["erstes"]) > 0:
+			zeit = int(pr.zeiten[ab + int(e["erstes"]) - 1]) - t0
+		pr.queue_free()
+		pruef(zeit >= 0 and zeit <= 1300, "%s, gedreht auf %d × %d: sichtbar nach %d Bildern, %d ms" % [wo, gr.x, gr.y, e["erstes"], zeit])
+		pruef((e["schlecht"] as Dictionary).is_empty(), "%s, gedreht auf %d × %d: dann steht alles richtig %s" % [wo, gr.x, gr.y, e["schlecht"] if not (e["schlecht"] as Dictionary).is_empty() else ""])
+
+
+func _auswerten(bilder: Array) -> Dictionary:
+	"""{erstes: Nummer des ersten sichtbaren Bilds, schlecht: {was: letztes Bild}}"""
+	var s: Vector2 = root.get_visible_rect().size
+	var schlecht := {}
+	var erstes := -1
+	var gehend := 0
+	var soll := "klein" if bool(m.handy.on) else "grün"
+	for b in bilder:
+		if (b as Dictionary).is_empty():
+			continue
+		gehend += 1
+		var d: Dictionary = b["rechtecke"]
+		if d.is_empty() and (b["sticks"] as Array).is_empty():
+			continue
+		if erstes < 0:
+			erstes = gehend
+		if b["sticks"] != [soll]:
+			schlecht["Stick %s statt %s" % [b["sticks"], soll]] = gehend
+		var N: Array = d.keys()
+		for i in range(N.size()):
+			if not Rect2(Vector2.ZERO, s).grow(1.0).encloses(d[N[i]]):
+				schlecht["%s ragt hinaus" % N[i]] = gehend
+			for j in range(i):
+				if (d[N[i]] as Rect2).grow(-1.0).intersects((d[N[j]] as Rect2).grow(-1.0)):
+					schlecht["%s / %s" % [N[j], N[i]]] = gehend
+	return {"erstes": erstes, "schlecht": schlecht}
 
 
 func _kein_tuerfilm(wo: String) -> void:
@@ -551,22 +588,49 @@ func _kasten() -> void:
 	await _warte(0.2)
 	pruef(str(w.modus) == "kasten" and int(h.raetsel._tries) == 1 and str(w._k_lbl.text).begins_with("Falsch"), "falsch: das Schloss bleibt zu, man bleibt am Kasten")
 	# Finger / Maus: jeder Knopf mindestens 46 Punkte, keiner über dem anderen, alle im Bild
-	for gr in [Vector2i(1280, 720), Vector2i(390, 844), Vector2i(844, 390), Vector2i(1024, 1366)]:
-		root.size = gr
-		await _warte(0.25)
-		var s: Vector2 = root.get_visible_rect().size
-		var recht: Array = []
-		for n in w._k_ebene.find_children("*", "Button", true, false):
-			recht.append((n as Button).get_global_rect())
-		var gut: bool = recht.size() == 11
-		for i in range(recht.size()):
-			var r: Rect2 = recht[i]
-			gut = gut and r.size.x >= 44.0 and r.size.y >= 44.0 and Rect2(Vector2.ZERO, s).grow(1.0).encloses(r)
-			for j in range(i):
-				gut = gut and not r.grow(-1.0).intersects(recht[j])
-		pruef(gut, "Knöpfe am Kasten bei %d × %d: gross genug, im Bild, nichts übereinander" % [gr.x, gr.y])
-		if not gut:
-			print("   ", s, " ", recht)
+	for gr in [Vector2i(1280, 720), Vector2i(390, 844), Vector2i(844, 390), Vector2i(1024, 1366), Vector2i(820, 1180)]:
+		for blinki in [false, true]:
+			root.size = gr
+			h.spiel._sag.visible = false
+			if blinki:
+				h.spiel.sag("Die vier Ziffern stehen warm auf der Aufnahme «Zahlen an der Wand». «Karte mit Hilfe» zeigt sie.", 9.0)
+			await _warte(0.25)
+			var s: Vector2 = root.get_visible_rect().size
+			var ha = m.handy
+			var teile := {"Karte oben": w._k_kopf, "Leiste des Hospizes": h.spiel._bar, "Blinki": h.spiel._sag, "Schild «verbunden»": ha.top,
+					"Handy-Leiste": ha.bar, "Kreuz": ha.dpad}
+			for n in w._k_ebene.find_children("*", "Button", true, false):
+				if str(n.name) != "zu":
+					teile["Knopf %s %d" % [n.text, teile.size()]] = n
+			for id in ha.win_btns:
+				teile["Rund " + str(id)] = ha.win_btns[id]
+			var d := {}
+			for k in teile:
+				if teile[k] != null and (teile[k] as Control).is_visible_in_tree() and _deckt(teile[k]) > 0.05:
+					d[k] = (teile[k] as Control).get_global_rect()
+			var schlecht: Array = []
+			var N: Array = d.keys()
+			var knoepfe := 0
+			for i in range(N.size()):
+				if str(N[i]).begins_with("Knopf"):
+					knoepfe += 1
+					if (d[N[i]] as Rect2).size.x < 44.0 or (d[N[i]] as Rect2).size.y < 44.0:
+						schlecht.append("%s zu klein" % N[i])
+				if not Rect2(Vector2.ZERO, s).grow(1.0).encloses(d[N[i]]):
+					schlecht.append("%s ragt hinaus" % N[i])
+				for j in range(i):
+					if (d[N[i]] as Rect2).grow(-1.0).intersects((d[N[j]] as Rect2).grow(-1.0)):
+						schlecht.append("%s / %s" % [N[j], N[i]])
+			if knoepfe != 10 or not d.has("Karte oben") or not d.has("Leiste des Hospizes") or d.has("Blinki") != blinki:
+				schlecht.append("es fehlt etwas (%s)" % ", ".join(N))
+			if bool(ha.on) and not (d.has("Rund map") or d.size() > 14):
+				schlecht.append("die runden Knöpfe des Handys fehlen")
+			pruef(schlecht.is_empty(), "Kasten bei %d × %d%s: gross genug, im Bild, nichts übereinander%s" % [gr.x, gr.y, " mit Blinki" if blinki else "", "" if schlecht.is_empty() else " - " + ", ".join(schlecht)])
+			if not schlecht.is_empty():
+				print("   ", d)
+			if bool(ha.on):
+				pruef(str(w._k_lbl.text).find("▲") >= 0 and str(w._k_lbl.text).find("Enter") < 0, "Handy: der Text für den Finger, nicht für Tasten")
+	h.spiel._sag.visible = false
 	root.size = Vector2i(1280, 720)
 	await _warte(0.25)
 	w._k_tasten[3][0].pressed.emit()
