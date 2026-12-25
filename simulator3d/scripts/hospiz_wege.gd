@@ -151,6 +151,8 @@ static func _flach(a: Vector3, b: Vector3) -> float:
 func _sicht_merken() -> void:
 	if not _sicht.is_empty():
 		return
+	if h.filme != null:
+		h.filme.ende()                                       # nie die Ansicht einer Filmszene merken
 	var c: Camera3D = _main().view_cam
 	_sicht = {"xf": c.global_transform, "fov": c.fov, "near": c.near, "szene": str(_main().scene)}
 
@@ -179,6 +181,8 @@ func _los_zu_fuss() -> bool:
 	var p = _ex().person
 	if not p.halte_haken.has(_steht):
 		p.halte_haken.append(_steht)
+	if not p.leisten_haken.has(_leiste_oben_aus):
+		p.leisten_haken.append(_leiste_oben_aus)
 	var hu = _hund()
 	if hu != null and not hu.ki_haken.has(_maggie_ki):
 		hu.ki_haken.append(_maggie_ki)
@@ -194,6 +198,7 @@ func _fuss_aus() -> void:
 	var ex = _ex()
 	if ex != null and ex.person != null:
 		ex.person.halte_haken.erase(_steht)
+		ex.person.leisten_haken.erase(_leiste_oben_aus)
 		var hu = _hund()
 		if hu != null:
 			hu.ki_haken.erase(_maggie_ki)
@@ -1109,27 +1114,166 @@ func _leiste_text() -> void:
 
 
 func _leiste_layout() -> void:
-	"""unten in der Mitte über der Hund-Leiste; steht diese oben (Handy hochkant), unter ihr und neben den Knöpfen am Rand"""
-	var s: Vector2 = h._ui.size if h._ui.size.x > 200.0 else get_viewport().get_visible_rect().size
-	if (s.x < 760.0) != _leiste_schmal:                      # gedreht: neu bauen (eine oder zwei Zeilen)
+	"""gedreht: neu bauen (eine oder zwei Zeilen); den Platz bestimmt _anordnen()"""
+	if ((h._ui.size.x if h._ui.size.x > 200.0 else h._bild_b()) < 760.0) != _leiste_schmal:
 		_leiste_zeigen()
-		return
-	var hb: Control = null
+
+
+# ---- zu Fuss: alles an seinem Platz, nichts über dem anderen (Besitzer 25.12.2026) -------------------------------------------
+# Jeder Teil von «Erkunden» stellt sich jedes Bild selbst auf; am Ende des Bilds (call_deferred) ordnet das hier sie, solange im
+# Hospiz jemand zu Fuss ist. Handy und iPad: der Reihe nach von oben (Leiste der Wege, Auge, Kompass, Uhr), die Leiste oben mit
+# «Mover, Rennen, Figur» macht solange Platz, die Hund-Leiste ist auf dem Handy zugeklappt («Hund steuern» und das Trick-Rad
+# mit allen Tricks bleiben, T klappt sie auf). Danach wie vorher.
+const LUFT := 6.0
+var _geordnet := false
+var _hund_zu = null                    # wie die Hund-Leiste vorher war (null = nicht zugeklappt von hier)
+
+
+func _klein() -> bool:
+	var s: Vector2 = get_viewport().get_visible_rect().size
+	return s.x < 900.0 or s.y < 500.0
+
+
+func _leiste_oben_aus(was: String) -> bool:
+	"""explore_person.gd leisten_haken"""
+	return was == "leiste" and laeuft() and _klein()
+
+
+func _da(c) -> bool:
+	return c is Control and is_instance_valid(c) and (c as Control).is_visible_in_tree()
+
+
+func _stick() -> Control:
+	"""der sichtbare Stick zum Gehen: der grüne oder der runde auf dem Handy"""
+	var m = _main()
+	if m.get("handy") != null and _da(m.handy.dpad):
+		return m.handy.dpad
+	return m.rover_pad if _da(m.rover_pad) else null
+
+
+func _hund_klappen(zu: bool) -> void:
 	var hu = _hund()
-	if hu != null and hu._bar != null and (hu._bar as Control).is_visible_in_tree():
-		hb = hu._bar
-	var links := 84.0 if _ex().person.touch.visible else 12.0
-	var br := minf(700.0, s.x - links - 12.0)
-	_leiste.size = Vector2(br, 0)
-	var hh: float = _leiste.get_combined_minimum_size().y
-	var y := s.y - 86.0 - hh
-	if s.y > s.x and s.x < 760.0:
-		y = h.spiel._bar.position.y + h.spiel._bar.size.y + 8.0
-		if hb != null and hb.get_global_rect().end.y < s.y * 0.6:
-			y = maxf(y, hb.get_global_rect().end.y + 8.0)
-	elif hb != null and hb.get_global_rect().position.y > s.y * 0.4:
-		y = minf(y, hb.get_global_rect().position.y - hh - 6.0)
-	_leiste.position = Vector2(maxf(links, (s.x - br) * 0.5), y).floor()
+	if hu == null or hu._bar == null or zu == (_hund_zu != null):
+		return
+	if zu:
+		_hund_zu = bool(hu._bar.get_meta("zu", false))
+		hu._bar.set_meta("zu", true)
+	else:
+		hu._bar.set_meta("zu", bool(_hund_zu))
+		_hund_zu = null
+
+
+func _anordnen() -> void:
+	if not is_inside_tree() or not h.running or not h.spiel._geht():
+		return
+	_geordnet = true
+	var s: Vector2 = get_viewport().get_visible_rect().size
+	var p = _ex().person
+	var hoch := s.y > s.x and s.x < 600.0
+	var quer := s.y < 500.0
+	_hund_klappen(laeuft() and (hoch or quer))
+	# links die Knöpfe am Rand, unten rechts der Stick, oben rechts «Menü» und «Camp»
+	var links := 12.0
+	if p.touch.visible:
+		if quer:
+			_rand_quer(s)
+		links = (p.touch.knoepfe["haltung"] as Control).get_rect().end.x + LUFT
+	var stick := _stick()
+	var rechts := s.x - 12.0
+	var stick_y := s.y - LUFT
+	if stick != null:
+		rechts = stick.get_global_rect().position.x - LUFT
+		stick_y = stick.get_global_rect().position.y - LUFT
+	var oben_r := s.x - 12.0
+	var menu_r := links                                      # Handy hoch: «Menü» und «Camp» stehen links über den Knöpfen
+	for k in [p.ruhe.knopf, p.camp.knopf]:
+		if _da(k):
+			if (k as Control).position.x > s.x * 0.5:
+				oben_r = minf(oben_r, (k as Control).position.x - LUFT)
+			else:
+				menu_r = maxf(menu_r, (k as Control).get_rect().end.x + LUFT)
+	var lb: HBoxContainer = h.spiel._bar
+	lb.reset_size()
+	var hb: Control = p.hund._bar if p.hund != null and _da(p.hund._bar) else null
+	var unten := s.y - 10.0                                  # die Oberkante dessen, was unten steht
+	if laeuft() and _klein():
+		var y := 8.0
+		if _da(_leiste):
+			_leiste.size = Vector2(minf(700.0, oben_r - (12.0 if hoch or not quer else links)), 0)
+			_leiste.position = Vector2(12.0 if hoch or not quer else links, y).floor()
+			y = _leiste.position.y + _leiste.get_combined_minimum_size().y + LUFT
+		var x0 := 12.0 if hoch else (links if quer else 12.0)
+		if not hoch:
+			lb.position = Vector2(x0, y).floor()
+			x0 = lb.position.x + lb.size.x + 8.0
+		for e in [[p.begleiter.auge, 34.0], [p.sachen._kompass, 30.0]]:
+			var c: Control = e[0]
+			if _da(c):
+				c.position = Vector2(maxf(x0, (s.x - c.size.x) * 0.5), y).floor()
+				y += float(e[1]) + LUFT
+		if _da(p.sachen._uhr):
+			var u: Control = p.sachen._uhr
+			var k: Control = p.sachen._kompass
+			u.position = Vector2((k.position.x + k.size.x if _da(k) else x0 + 360.0) - 64.0, y - 2.0)
+			y += u.size.y + LUFT
+		if hoch:                                             # darunter, rechts von «Menü» und «Camp»
+			lb.position = Vector2(menu_r, y).floor()
+			y += lb.size.y + LUFT
+			if hb != null:
+				hb.position = Vector2(menu_r, y).floor()
+				hb = null
+	else:
+		lb.position.x = links if p.touch.visible else 16.0
+	if hb != null:
+		hb.position.x = clampf((s.x - hb.size.x) * 0.5, minf(links, 12.0) if not p.touch.visible else links, maxf(links, rechts - hb.size.x))
+		unten = hb.position.y - LUFT
+	if _da(_leiste) and not _klein():
+		var hh: float = _leiste.get_combined_minimum_size().y
+		var br := minf(700.0, rechts - links)
+		_leiste.size = Vector2(br, 0)
+		_leiste.position = Vector2(clampf((s.x - br) * 0.5, links, rechts - br), unten - hh).floor()
+		unten = _leiste.position.y - LUFT
+	var sg: Control = h.spiel._sag                           # Blinki: über allem, was unten steht
+	if _da(sg):
+		var r1 := rechts
+		if hoch:                                             # neben den Knöpfen am Rand, über dem Stick
+			r1 = s.x - 12.0
+			unten = stick_y
+		var b2 := minf(640.0, r1 - links)
+		h.spiel._sag_lbl.custom_minimum_size.x = 0.0
+		sg.size = Vector2(b2, 0)
+		sg.position = Vector2(clampf((s.x - b2) * 0.5, links, r1 - b2), unten - sg.get_combined_minimum_size().y).floor()
+
+
+func _rand_quer(s: Vector2) -> void:
+	"""Handy quer: die Reihe am linken Rand war höher als das Bild (der Rucksack ragte oben hinaus) – etwas kleinere Knöpfe"""
+	var K: Dictionary = _ex().person.touch.knoepfe
+	var hb: Control = K["haltung"]
+	var gr := hb.size.x
+	hb.position.y = s.y - gr - 8.0
+	var platz := (hb.position.y - 8.0) / 5.0
+	var kl := clampf(platz - 6.0, 44.0, gr * 0.78)
+	var i := 1
+	for id in ["sprung", "sitzen", "liegen", "ansicht", "rucksack"]:
+		var b: Control = K[id]
+		b.size = Vector2(kl, kl)
+		b.position = Vector2(hb.position.x + (gr - kl) * 0.5, hb.position.y - platz * i + 3.0)
+		i += 1
+
+
+func _ordnung_zurueck() -> void:
+	"""nicht mehr zu Fuss im Hospiz: jeder Teil wieder an seinem Platz (Auge, Kompass, Uhr, Menü tun das jedes Bild selbst)"""
+	if not _geordnet:
+		return
+	_geordnet = false
+	_hund_klappen(false)
+	var ex = _ex()
+	if ex != null and ex.person != null:
+		ex.person.touch._layout()
+		if ex.person.hund != null:
+			ex.person.hund._sig = ""
+	if h.spiel._sag != null:
+		h._anchor(h.spiel._sag, 0.5, 1.0, 0.5, 1.0, -320, -78, 320, -40)
 
 
 func _leiste_weg() -> void:
@@ -1222,7 +1366,13 @@ func _tuer_auf() -> void:
 # jedes Bild
 # =======================================================================================================================
 func _process(dt: float) -> void:
-	if h == null or not h.running:
+	if h == null or not an():
+		return
+	if h.running and h.spiel._geht():
+		_anordnen.call_deferred()
+	else:
+		_ordnung_zurueck()
+	if not h.running:
 		return
 	if _kasten_sicht and _kasten != null and is_instance_valid(_kasten):
 		_kamera_kasten()

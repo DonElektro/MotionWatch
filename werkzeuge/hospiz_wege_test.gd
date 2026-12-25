@@ -200,6 +200,9 @@ func _lauf() -> void:
 	pruef(w.an(), "PC / Handy-App: hospiz_wege.gd ist an")
 	h.command({"do": "start", "chapter": 1, "strength": 0.0})
 	await _bis(func(): return h.running and str(h.phase) == "intro", 60.0)
+	pruef(h.filme.laeuft() and h._card == null and str(w.modus) == "", "Nacht 1: zuerst der Film «Ankunft»")
+	h.filme.ueberspringen()
+	pruef(not h.filme.laeuft() and h._card != null, "danach die Karte der ersten Nacht")
 	if nur in ["", "spur"]:
 		await _spur()
 	if nur in ["", "kasten"]:
@@ -284,6 +287,7 @@ func _spur() -> void:
 	pruef(w._weg_s(w._hund().gang.pos) > w._weg_s(m.explore.person.figur.pos()) + 2.5, "Maggie läuft voraus")
 	await _warte(2.0)
 	pruef(w._weg_s(w._hund().gang.pos) < w._weg_s(m.explore.person.figur.pos()) + 6.5, "… und wartet, wenn man stehen bleibt")
+	_kein_tuerfilm("auf der Spur zur Hütte")
 	await _nichts_ueberdeckt("Spur")
 	w.hinweis()
 	pruef(w._punkt_an and w._punkt.layers == 128, "Hinweis: Lichtpunkt nur im Fenster")
@@ -323,6 +327,12 @@ func _spur() -> void:
 	pruef(str(h.choices.get("d1", "")) == "follow", "die Wahl ist gemerkt")
 
 
+func _kein_tuerfilm(wo: String) -> void:
+	var n: int = h.filme.gezeigt.size()
+	h.filme.zeigen("tuer")
+	pruef(not h.filme.laeuft() and h.filme.gezeigt.size() == n, "der Film an der Hüttentür läuft nicht " + wo)
+
+
 const GROESSEN := [Vector2i(390, 844), Vector2i(844, 390), Vector2i(820, 1180), Vector2i(1280, 720)]
 
 
@@ -332,7 +342,7 @@ func _rechtecke() -> Dictionary:
 	var d := {}
 	var was := {"Leiste der Wege": w._leiste, "Blinki": h.spiel._sag, "Leiste des Hospizes": h.spiel._bar, "Hund-Leiste": p.hund._bar,
 			"Kompass": p.sachen._kompass, "Uhr": p.sachen._uhr, "Auge": p.begleiter.auge, "Leiste oben": m.explore, "Menü": p.ruhe.knopf,
-			"Camp": p.camp.knopf, "Stick": m.rover_pad}
+			"Camp": p.camp.knopf, "Stick": m.handy.dpad if m.handy.dpad.is_visible_in_tree() else m.rover_pad}
 	for id in p.touch.knoepfe:
 		was["Rand " + str(id)] = p.touch.knoepfe[id]
 	for k in was:
@@ -380,6 +390,7 @@ func _kasten() -> void:
 	pruef(ok and h._card == null and str(h.raetsel.active) == "k2", "Morgen 2: man steht am Kasten")
 	await _warte(0.2)
 	pruef(_knopf(w._k_ebene, "zu") != null and _knopf(w._k_ebene, "zu").is_visible_in_tree(), "sichtbares × am Kasten")
+	_kein_tuerfilm("am Wandkasten")
 	var kp: Vector2 = m.view_cam.unproject_position(w._kasten.global_position)
 	pruef(not m.view_cam.is_position_behind(w._kasten.global_position), "der Kasten ist im Bild")
 	h.raetsel._part("k2")["code"] = "4071"
@@ -511,6 +522,7 @@ func _hospiz(lite: bool) -> void:
 		w.hospiz_karte()
 	_druck("Hineingehen")
 	ok = await _bis(func(): return h.spiel._geht(), 5.0)
+	pruef(not h.filme.laeuft() and not "morgen" in h.filme.gezeigt, "kein Film, solange man im Hospiz ist")
 	pruef(ok and str(w.modus) == "hospiz" and w.raum() == "halle", "zu Fuss in der Halle, hinter der Haustür")
 	pruef(w._leiste != null and _knopf(w._leiste, "zu") != null, "Leiste mit sichtbarem ×")
 	pruef("halle" in w.info()["licht"] and not "gaststube" in w.info()["licht"], "zuerst brennt das Licht in der Halle")
@@ -587,6 +599,15 @@ func _hospiz(lite: bool) -> void:
 	pruef(tuer, "Türen wie ab Werk")
 	pruef(orte.hospiz["lights"].values().all(func(l): return not l.visible), "Lichter im Hospiz wieder aus")
 	if not lite:
+		h._night_go()
+		h._morning()
+		pruef(h.filme.laeuft() and str(h.filme.name_) == "morgen" and str(w.modus) == "" and h._card == null, "nach der dritten Nacht: der Film «Morgen am Pass»")
+		await _warte(0.5)
+		h.filme.ueberspringen()
+		pruef(str(h.phase) == "ending" and h._card != null, "danach die Schlusskarte")
+		h.stop()
+		h.command({"do": "start", "chapter": 3, "strength": 0.0})
+		await _warte(1.0)
 		# mittendrin beenden: alles weg
 		w.hospiz_karte()
 		_druck("Hineingehen")

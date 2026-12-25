@@ -3,8 +3,8 @@ extends Node
 ## Geschichte, Rätsel und Karten bleiben. Die Kamera führt die vorhandene Regie der Kapitel (kit_regie.gd: Einstellungen,
 ## Zeitleiste, Sichtprüfung) auf einer kleinen Bühne (Buehne) statt auf dem Abenteuer-Kit.
 ##   * ankunft (vor der Karte der ersten Nacht): in der Dämmerung durch den Nebel zum Zelt, dann die Hütte im Grau, die Glocke.
-##   * tuer (zweite Nacht, wenn die Hüttentür von selbst aufgeht): nah auf die Tür zu. Nicht, wenn man gerade zu Fuss ist oder
-##     eine Karte offen ist: nie mitten im Spielen. Die Nacht läuft weiter.
+##   * tuer (zweite Nacht, wenn die Hüttentür von selbst aufgeht): nah auf die Tür zu. Nicht, wenn man gerade zu Fuss ist, am
+##     Wandkasten steht (hospiz_wege.gd) oder eine Karte offen ist: nie mitten im Spielen. Die Nacht läuft weiter.
 ##   * morgen (nach der dritten Nacht, vor der Schlusskarte): das Hospiz am Pass, der Nebel lichtet sich, der Blick ins Tal.
 ## Überspringen jederzeit: Esc, Leertaste, Enter · Controller A, B oder Start · irgendwohin tippen oder der Knopf «Überspringen ×».
 ## Danach alles wie vorher: Ansicht, Tageszeit, Wetter, Nebel (_merken / _zurueck).
@@ -104,7 +104,7 @@ func zeigen(nm: String, dann := Callable()) -> bool:
 	var geht: bool = an() and h.running and not h.paused and h.main.view_cam != null and h._hut != null and is_instance_valid(h._hut)
 	if geht and h.main.has_method("motion_reduced") and h.main.motion_reduced():
 		geht = false
-	if geht and nm == "tuer" and (_zu_fuss() or (h._card != null and is_instance_valid(h._card))):
+	if geht and nm == "tuer" and (_zu_fuss() or h.wege.modus != "" or h.wege._kasten_sicht or (h._card != null and is_instance_valid(h._card))):
 		geht = false
 	if not geht:
 		if dann.is_valid():
