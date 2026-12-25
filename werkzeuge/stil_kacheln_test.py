@@ -177,6 +177,26 @@ def kontrast(pg):
     return sorted(set(R))
 
 
+# the fields of a sub-page: texts that are cut or stick out of their field, and the colours of the line symbols in fields and rows
+# (probe: a much longer text in the first field must be found - the measuring itself is checked)
+FELD_U = """(probe) => { const vis = e => e.checkVisibility() && getComputedStyle(e).visibility !== 'hidden';
+  const K = [...document.querySelectorAll('.u-tile, .k-felder > *, main .mgl > .mi')].filter(vis);
+  const ab = () => { const o = []; K.forEach(k => [k, ...k.querySelectorAll('*')].forEach(e => { if (!vis(e) || e.closest('svg, select, [data-ks], .ks-t')) return;
+    if (![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) return; const c = getComputedStyle(e);
+    const zu = /hidden|clip/.test(c.overflowX + c.overflowY) && (e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1);
+    const r = document.createRange(); r.selectNodeContents(e); const a = r.getBoundingClientRect(), b = k.getBoundingClientRect();
+    if (zu || (a.width > 0 && (a.right > b.right + 1 || a.bottom > b.bottom + 1))) o.push(e.textContent.trim().slice(0, 60)); })); return o; };
+  if (probe) { const t = K.map(k => k.querySelector('.u-t, b')).find(Boolean); if (!t) return null; const h = t.innerHTML; t.textContent = 'Donaudampfschifffahrtsgesellschaftskapitaensmuetzen'; t.style.cssText = 'white-space:nowrap;overflow:hidden';
+    const r = ab().length > 0; t.innerHTML = h; t.style.cssText = ''; return r; }
+  const soll = document.createElement('i'); soll.style.color = 'var(--k-sym-farbe)'; document.body.append(soll); const f = getComputedStyle(soll).color; soll.remove();
+  const sym = [...document.querySelectorAll('.u-tile > [data-ks], .u-row > .u-ic[data-ks]')].filter(vis).filter(e => !e.closest('[aria-pressed=true], .red, :disabled'));
+  // lower lines of more than two lines (owner 25.12.2026: at most two)
+  const lang = K.map(k => k.querySelector('small, .u-v')).filter(s => s && vis(s) && (s.dataset.kurz || s.textContent.trim())).filter(s => {
+    const lh = parseFloat(getComputedStyle(s, s.dataset.kurz ? '::before' : null).lineHeight); return !(lh > 0) || s.getBoundingClientRect().height > lh * 2.4 || s.scrollWidth > s.clientWidth + 1; }).map(s => s.dataset.kurz || s.textContent.trim());
+  return {n: K.length, ab: ab().concat(lang.map(x => 'mehr als 2 Zeilen: ' + x)), sym: sym.length, farbe: sym.filter(e => getComputedStyle(e, '::before').backgroundColor !== f || parseFloat(getComputedStyle(e).opacity) < 1)
+    .map(e => (e.closest('.u-tile, .u-row').textContent || '').trim().slice(0, 24) + ' ' + getComputedStyle(e, '::before').backgroundColor)}; }"""
+
+
 def unterseiten(base, kontext, laden):
     """part 7: the sub-pages (own run: --teil unterseiten)"""
     print("7. Unterseiten")
@@ -198,6 +218,7 @@ def unterseiten(base, kontext, laden):
         pruef(z["klassen"] == [u not in OHNE_LISTE, False] and z["sym"] == 0, "Liste %s: %s wie bisher, kein Linien-Symbol" % (u, "klassisch" if u in OHNE_LISTE else "«Liste»"))
     ctx.close()
     setzen(base, **{"mw-stil": "kacheln"})
+    mit_feldern = []
     for n, w, h, hell in (("dunkel", 390, 1500, False), ("hell", 390, 1500, True), ("iPad", 820, 1180, False)):
         setzen(base, **{"mw-theme": "light" if hell else "dark"})
         ctx, pg, fe = kontext(w, h, hell=hell)
@@ -210,10 +231,28 @@ def unterseiten(base, kontext, laden):
                 if weg_:                                   # (a page that is still loading: once more)
                     pg.wait_for_timeout(2500); neu = pg.evaluate(WORTE_JS); weg_ = [x for x in worte[u] if x not in neu]
                 pruef(not weg_ and (len(neu) > 0 or not worte[u]), t + ": dieselben Titel, Zeilen und Knöpfe wie «Klassisch» (%d) %s" % (len(neu), weg_[:3]))
+            q = pg.evaluate(FELD_U, False)
+            pruef(not q["farbe"], t + ": %d Symbole in Feldern und Zeilen, alle in derselben Farbe %s" % (q["sym"], q["farbe"][:3]))
+            if n == "dunkel" and q["n"]:
+                mit_feldern.append(u)
             K = kontrast(pg)
             pruef(len(K) > 3 and K[0][0] >= 4.5, t + ": Kontrast mindestens 4,5 (%d Texte, kleinster %s)" % (len(K), K[:3]))
         ctx.close()
     setzen(base, **{"mw-theme": "dark"})
+    pruef(len(mit_feldern) >= 8, "%d Unterseiten mit Feldern: %s" % (len(mit_feldern), " ".join(mit_feldern)))
+    for L in TEXTE:                                            # nothing cut: five languages, 390 and 360 px (owner 25.12.2026)
+        setzen(base, **{"mw-lang": L})
+        ctx, pg, fe = kontext(lang=L); probe = False
+        for u in mit_feldern:
+            laden(pg, u, 1.4); ab = []
+            for w in (390, 360):
+                pg.set_viewport_size({"width": w, "height": 844}); pg.wait_for_timeout(300)
+                ab += ["%d px: %s" % (w, x) for x in pg.evaluate(FELD_U, False)["ab"]]
+            pruef(not ab, "%s %s: kein Text in den Feldern abgeschnitten, untere Zeile höchstens zweizeilig %s" % (L, u, ab[:4]))
+            probe = probe or pg.evaluate(FELD_U, True) is True
+        pruef(probe, "%s: Gegenprobe – ein zu langer Text wird erkannt" % L)
+        ctx.close()
+    setzen(base, **{"mw-lang": "de"})
     ctx, pg, fe = kontext()
     laden(pg, "/morse")
     z = pg.evaluate(UNTER_JS)
@@ -245,6 +284,8 @@ def main():
     if a.bilder:
         os.makedirs(a.bilder, exist_ok=True)
     tmp = tempfile.mkdtemp(prefix="mw_kacheln_")
+    # /vnc shows «Installieren» only while there is an X screen on this computer: always one here, so that the button is compared in every style
+    x11 = os.path.join(tmp, "x11"); os.makedirs(x11); open(os.path.join(x11, "X0"), "w").close(); os.environ["MW_TEST_VNC_X11"] = x11
     proc, base = dk.starten(datei, tmp, dk.freier_port())
     try:
         print("1. ohne Browser")

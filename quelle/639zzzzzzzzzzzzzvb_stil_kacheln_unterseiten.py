@@ -19,6 +19,51 @@
 KU_HEAD_JS = ("<script>(function(){try{if(localStorage.getItem('mw-stil')==='kacheln')document.documentElement.classList.add('mw-apple','mw-kacheln');}"
               "catch(e){}})();</script>")
 
+# the short lower line of a field («k:<id of the field>»: [en, de, fr, it, rm]; owner 25.12.2026: at most two lines, «dafür kürzere Texte») - only
+# for fields whose own text is longer on a phone (360 px), as «k:…» in ST_TX for the main pages; «Klassisch» and «Liste» keep the long text
+KU_TX_JS = r"""{
+"k:tz-pack": [
+"Pack together, tick off",
+"Gemeinsam packen, abhaken",
+"Préparer et cocher ensemble",
+"Preparare insieme, spuntare",
+"Pachetar ensemen"
+],
+"k:tz-bild": [
+"Hide a secret text",
+"Geheimen Text verstecken",
+"Cacher un texte secret",
+"Nascondere un testo segreto",
+"Zuppar in text secret"
+],
+"k:tz-versteck": [
+"Read and write a channel",
+"Kanal lesen und schreiben",
+"Lire et écrire un canal",
+"Leggere e scrivere un canale",
+"Leger e scriver en in chanal"
+],
+"k:tz-geheim": [
+"Open with a password",
+"Öffnen mit Passwort",
+"Ouvrir avec un mot de passe",
+"Aprire con la password",
+"Avrir cun il pled-clav"
+],
+"k:tz-tresor": [
+"Encrypted, owner only",
+"Verschlüsselt, nur Besitzer",
+"Chiffré, propriétaire seul",
+"Cifrata, solo proprietario",
+"Criptà, mo possessur"
+]
+}"""
+try:
+    KU_TX = {k: tuple(v) for k, v in json.loads(KU_TX_JS).items()}
+except ValueError:
+    KU_TX = {}
+hx_register({k: v[1:] for k, v in KU_TX.items() if len(v) == 5})
+
 KU_IC_JS = r"""{
 "🅰": "<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"3\"/><path d=\"M8.5 16.500L12 7.500l3.500 9M9.800 13.500h4.400\"/>",
 "✎": "<path d=\"M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19zM13.5 7l3.5 3.5\"/>",
@@ -92,7 +137,7 @@ KU_IC_JS = r"""{
 "💧": "<path d=\"M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z\"/>",
 "📈": "<path d=\"M4 4v16h16M7 15l4-4 3 3 6-7M16 7h4v4\"/>",
 "📊": "<path d=\"M4 20h16M6.5 20v-7M12 20V5M17.5 20V9.5\"/>",
-"🏔": "<path d=\"M2.5 19.5L9 7l3.5 5.5L15 9l6.5 10.5zM7 11l2 1.5 1.7-1.2\"/>",
+"🏔": "<path d=\"M2 20L9 4.5l4.2 7L15.5 8 22 20zM6.2 10.7l2.8 2 2.3-1.9\"/>",
 "⛰": "=🏔",
 "🎭": "<path d=\"M4 5c3 1.3 6 1.3 9 0v6c0 3-1.8 5-4.5 6C5.8 16 4 14 4 11zM7 9h.01M10 9h.01M7 12.5c1 .8 2 .8 3 0M15.5 8.5c1.5.3 3 .1 4.5-.5v6c0 3-1.8 5-4.5 6-1.5-.5-2.7-1.4-3.5-2.5M16.5 15c.7-.5 1.3-.5 2 0\"/>",
 "🌤": "=⛅",
@@ -183,6 +228,8 @@ html.mw-apple.mw-kacheln :is(#ui,.ui) .u-row{min-height:56px;padding:8px 14px}
 html.mw-apple.mw-kacheln :is(#ui,.ui) .u-tile{border-radius:var(--k-rund);min-height:124px;padding:14px}
 html.mw-apple.mw-kacheln :is(#ui,.ui) .u-tile>.u-t{font-size:var(--k-name);font-weight:600;line-height:1.2;letter-spacing:-.01em;overflow-wrap:break-word}
 html.mw-apple.mw-kacheln :is(#ui,.ui) .u-tile small{font-size:var(--k-unter);font-weight:400;line-height:1.3;margin-top:3px}
+html.mw-apple.mw-kacheln :is(#ui,.ui) .u-tile small[data-kurz]{font-size:0!important}
+html.mw-apple.mw-kacheln :is(#ui,.ui) .u-tile small[data-kurz]::before{content:attr(data-kurz);content:attr(data-kurz) / "";font-size:var(--k-unter);line-height:1.3}
 html.mw-apple.mw-kacheln :is(#ui,.ui) .u-pic{border-radius:var(--k-rund)}
 html.mw-apple.mw-kacheln :is(#ui,.ui) .u-btn{border-radius:22px;background:var(--k-akzent);color:#fff;font-weight:600}
 html.mw-apple.mw-kacheln :is(#ui,.ui) .u-btn.u-2{background:var(--k-feld);color:var(--k-text)}
@@ -351,9 +398,14 @@ KU_JS = r"""<script id="ku-js">
       [...g.children].forEach(x => { const n = menu && rest && x === V[V.length - 1] ? c - rest + 1 : 1, v = n > 1 ? String(n) : "";
         if (x.classList.contains("k-breit") !== (n > 1 && n === c)) x.classList.toggle("k-breit", n > 1 && n === c);
         if ((x.dataset.kspan || "") !== v) { if (v) { x.dataset.kspan = v; x.style.setProperty("--k-span", v); } else { delete x.dataset.kspan; x.style.removeProperty("--k-span"); } } }); }); }
-  let fT = 0; const fbald = () => { if (!fT) fT = setTimeout(() => { fT = 0; felder(); }, 60); };
+  // the short lower line of a field: only data-kurz, the CSS shows it - the long text stays in the page (as ST_JS kurz() on the main pages)
+  const KTX = /*KUTX*/{}, LNG = ["en", "de", "fr", "it", "rm"];
+  function kurz() { Object.keys(KTX).forEach(k => { const f = document.getElementById(k.slice(2)), s = f && f.matches(".u-tile") && f.querySelector("small"); if (!s) return;
+    let l = ""; try { l = localStorage.getItem("mw-lang") || ""; } catch (e) {} const v = on() ? KTX[k][Math.max(0, LNG.indexOf(l || D.lang || "de"))] : "";
+    if ((s.dataset.kurz || "") !== v) { if (v) s.dataset.kurz = v; else delete s.dataset.kurz; } const g = s.textContent.trim(); if (v && s.title !== g) s.title = g; }); }
+  let fT = 0; const fbald = () => { if (!fT) fT = setTimeout(() => { fT = 0; felder(); kurz(); }, 60); };
   let mo = null;
-  function los() { if (!document.body) return; malen(document.body); felder(); if (mo || !on()) return;
+  function los() { if (!document.body) return; malen(document.body); felder(); kurz(); if (mo || !on()) return;
     mo = new MutationObserver(L => { if (!on()) return; const S = new Set();
       L.forEach(m => { if (m.type === "attributes") return; const t = m.target.nodeType === 1 ? m.target : m.target.parentElement; if (!t || !t.isConnected) return; S.add(t.closest(TEXT + ", " + SLOT) || t); });
       S.forEach(e => { for (let p = e.parentElement; p; p = p.parentElement) if (S.has(p)) return; malen(e); }); fbald(); });
@@ -379,6 +431,7 @@ def ku_look(html, thema=False):
     fremd, haupt = "mw-kacheln" not in html.split("</head>", 1)[0], 'id="st-kcss"' in html
     head = (KU_HEAD_JS if fremd else "") + ("" if 'id="st-css"' in html else ST_CSS) + ("" if haupt else KA_CSS) + KU_CSS
     js = KU_JS.replace("/*KUKIC*/{}", "{}" if haupt else KA_IC_JS.replace("</", "<\\/"), 1).replace("/*KUEX*/{}", KU_IC_JS.replace("</", "<\\/"), 1)
+    js = js.replace("/*KUTX*/{}", json.dumps(KU_TX, ensure_ascii=False).replace("</", "<\\/"), 1)
     js = js.replace("/*KUFREMD*/false", "true" if fremd else "false", 1)
     html = html.replace("</head>", head + "</head>", 1)
     if thema:
@@ -410,6 +463,7 @@ def ku_selftest():
     for sel in re.findall(r"([^{}]+)\{", re.sub(r"@media\([^{]*\)\{", "", css)):
         assert sel.strip().startswith("html.mw-apple.mw-kacheln"), "639zzzzzzzzzzzzzvb: a rule outside of «Kacheln»: " + sel.strip()[:80]
     assert "blur(" not in css and "rgba(" not in css, "639zzzzzzzzzzzzzvb: plain surfaces only"
+    assert KU_TX and all(len(v) == 5 and all(v) for v in KU_TX.values()) and "/*KUTX*/" not in q, "639zzzzzzzzzzzzzvb: short texts in five languages"
     a, b = json.loads(KA_IC_JS), json.loads(KU_IC_JS)
     assert not set(a) & set(b) and all(v[1:] in a or v[1:] in b for v in b.values() if v[0] == "="), "639zzzzzzzzzzzzzvb: a symbol twice or without a drawing"
     return "%d line symbols, sub-pages follow the style" % (len(a) + len(b))
