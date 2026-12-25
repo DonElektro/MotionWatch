@@ -233,14 +233,14 @@ def teil_a(op, base, cl):
 
 
 
-def ruhig(pg, sel="#cgd-btn"):
-    """Lage des Knopfs, sobald sie sich 3× hintereinander (je 150 ms) nicht mehr ändert"""
+def ruhig(pg, sel="#cgd-btn", ruhe=3):
+    """Lage des Knopfs, sobald sie sich ruhe-mal hintereinander (je 150 ms) nicht mehr ändert"""
     b, n = None, 0
-    for _i in range(60):
+    for _i in range(max(60, 10 * ruhe)):
         x = pg.locator(sel).bounding_box()
         n = n + 1 if (b and x and abs(x["x"] - b["x"]) < 0.5 and abs(x["y"] - b["y"]) < 0.5) else 0
         b = x
-        if n >= 3:
+        if n >= ruhe:
             break
         pg.wait_for_timeout(150)
     return b
@@ -260,7 +260,7 @@ def teil_b(base, bilder):
             pg.goto(base + "/settings", wait_until="domcontentloaded")
             pg.wait_for_selector("#cgd-btn", state="visible", timeout=30000)
             K.weg(pg)
-            b = ruhig(pg)                                # die Seite kann den Knopf beim Laden noch setzen: erst messen, wenn er ruhig steht
+            b = ruhig(pg, ruhe=17)                       # die Seite setzt den Knopf beim Laden alle 1.2 s neu (dodge): 2.5 s ruhig, dann messen
             ok(b and b["x"] + b["width"] > vp["width"] - 40 and b["y"] + b["height"] > vp["height"] - 120, "%s: 🤖 unten rechts %s" % (name, b))
             pg.locator("#cgd-btn").click()
             pg.wait_for_selector("#cgd-win", state="visible", timeout=5000)
