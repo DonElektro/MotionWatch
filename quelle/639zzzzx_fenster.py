@@ -389,7 +389,7 @@ UF_JS = r"""<script>
     hide(n.win, () => park(n));
     if (/^#[fp]=/.test(location.hash)) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} }
   }
-  function rowTitle(a) { const [ic, t] = linkTitle(a); return {text: t, ic}; }
+  function rowTitle(a) { const [ic, t] = linkTitle(a); return {text: a.dataset.fxTitle ? tr(a.dataset.fxTitle) : t, ic}; }
   const ptitle = h => /^\/vorlesen/.test(h) ? ["📖", tr("Read aloud")] : ["📻", "Radio"];
   function radio(a, h) { h = h || "/radio"; const p = ptitle(h); openFrame(new URL(h, location.href), p[1], a || document.activeElement, true, "radio", p[0]); }
   // the rows that open a sub-menu (Mehr and its pages: Übersicht, Spielen, Werkzeuge, Rucksack …) and links one level deeper

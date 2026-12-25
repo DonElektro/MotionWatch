@@ -2538,8 +2538,8 @@ class App:
             bf3 = ttk.Frame(sbody)
             if not CFG["lock_on"]:
                 bf3.pack(fill="x", pady=(6, 0))
-            ttk.Button(bf3, text=tr("Own Wi-Fi ON"), command=lambda: (netauto_pause(), hotspot_switch_later(True, 0.2))).pack(side="left", expand=True, fill="x", padx=(0, 4))
-            ttk.Button(bf3, text=tr("Own Wi-Fi OFF"), command=lambda: (netauto_pause(), hotspot_switch_later(False, 0.2))).pack(side="left", expand=True, fill="x")
+            ttk.Button(bf3, text=tr("Own Wi-Fi ON"), command=lambda: cn_tk_own(self, True)).pack(side="left", expand=True, fill="x", padx=(0, 4))
+            ttk.Button(bf3, text=tr("Own Wi-Fi OFF"), command=lambda: cn_tk_own(self, False)).pack(side="left", expand=True, fill="x")
             bf4 = ttk.Frame(sbody)
             if not CFG["lock_on"]:
                 bf4.pack(fill="x", pady=(6, 0))
@@ -2789,6 +2789,8 @@ class App:
         err.pack(anchor="w", pady=(4, 0))
 
     def _text_set(self, key, value, err_label):
+        if key == "net_mode" and value != CFG[key] and not cn_tk_ask(self, "mode", value):      # «Verbindung»: ask before every change of the way
+            self._schedule_rebuild(); return
         with audit_as(AUDIT_PI):                    # 4.97.0 (639zzzzzzzzzzx)
             ok, msg = set_text(key, value)
         err_label.config(text="" if ok else "⚠ " + tr_err(msg))
@@ -3491,6 +3493,7 @@ class App:
     def _build_wifi_box(self, parent):
         ent_kw = dict(bg=C["field"], fg=C["txt"], insertbackground=C["txt"], relief="flat",
                       highlightthickness=1, highlightbackground=C["line"], highlightcolor=C["acc"])
+        cn_tk_top(self, parent)                              # 639zzzzzzzzzzzzzzx «Verbindung»: the way in use, the three ways, the automatic
         self.wf_btn = ttk.Button(parent, text=tr("Search networks"), command=self._wf_scan); self.wf_btn.pack(fill="x", pady=(6, 0))
         self.wf_cb = ttk.Combobox(parent, state="readonly"); self.wf_cb.pack(fill="x", pady=(6, 0))
         self.wf_cb.bind("<<ComboboxSelected>>", lambda e: self.root.focus_set())
@@ -3531,6 +3534,8 @@ class App:
         n = self._wf_selected()
         if n is None:
             self.wf_msg.config(text="⚠ " + tr("Search networks"), foreground=C["red"]); return
+        if action in ("connect", "forget") and not cn_tk_ask(self, action, n["ssid"]):
+            return
         if action == "connect":
             ok, err = wifi_connect(n["ssid"], self.wf_pw.get(), self.wf_pref.get())
         elif action == "save":

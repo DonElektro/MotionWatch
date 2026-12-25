@@ -301,54 +301,7 @@ def push_ssids():                                          # + 639zzzzy: the nam
     return sorted(out + [s], key=len, reverse=True) if len(s) >= 3 and s not in out and s not in _NOSSID_KEEP else out
 
 
-# ---- the page: in the card «Wi-Fi / hotspot» (switch, state) and a mark in the list of saved networks ----------------------------
-HSP_HTML = r"""
-<style id="hsp-css">
-#hsp-box{margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:rgba(80,140,255,.07);border-left:4px solid #4a8cff}
-#hsp-box .hsp-st{margin-top:6px;font-weight:600;overflow-wrap:anywhere}
-#hsp-box .hsp-st.ok{color:var(--grn)}
-.wf-saved .hsp-b{padding:3px 8px;margin-right:6px}
-.wf-saved .hsp-b.on{background:#4a8cff;color:#fff;border-color:#4a8cff}
-.wf-saved .hsp-tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:9px;background:rgba(74,140,255,.18);font-size:12px}
-</style>
-<script>
-try { Object.assign(I18N.de, {"Mark as my phone hotspot": "Als meinen Handy-Hotspot markieren", "tap again to remove the mark": "nochmals tippen entfernt die Markierung", "Mark one of the saved networks below with 📶.": "Eines der gespeicherten Netze unten mit 📶 markieren.", "As soon as it is in range, MoveEye switches to it by itself (checks every 30 s) - also from the own Wi-Fi or another network. Not during an alarm and not while a device is connected to the own Wi-Fi.": "Sobald er in Reichweite ist, wechselt MoveEye von selbst hin (prüft alle 30 s) – auch aus dem eigenen WLAN oder einem anderen Netz. Nicht während eines Alarms und nicht, solange ein Gerät mit dem eigenen WLAN verbunden ist."}); } catch (e) {}
-// 639zzzzy «Mein Handy-Hotspot bevorzugen»: a box in the Wi-Fi card, 📶 in the saved networks, painted after wfRender (530)
-(function () {
-  const tt = (k, o) => { let s = t(k); for (const n in (o || {})) s = s.split("{" + n + "}").join(o[n]); return s; };
-  window.hspText = function (h) {
-    if (!h || !h.on || h.state === "off") return "";
-    const st = tt(h.state, {n: h.n});
-    return h.ssid ? tt("📶 Hotspot «{name}»: {state}", {name: h.ssid, state: st}) : "📶 " + st;
-  };
-  async function set(o) { const r = await wfPost(Object.assign({action: "prefer"}, o)); if (r && r.ok) toast(t("Saved")); }
-  window.hspPaint = function (W) {
-    let box = $("#hsp-box"); const er = $("#wf-err"); if (!W || !er) return;
-    if (!box) { box = el("div", ""); box.id = "hsp-box"; er.after(box); }
-    const h = W.hsp; box.hidden = !h || !W.backend; if (box.hidden) return;
-    box.textContent = "";
-    const row = el("label", "row pr-sw"); const cb = document.createElement("input"); cb.type = "checkbox"; cb.className = "sw"; cb.id = "hsp-on"; cb.checked = !!h.on;
-    cb.onchange = () => set({on: cb.checked});
-    const lab = el("span", ""); lab.append(el("b", "", "📶 " + t("Prefer my phone hotspot")), el("br"),
-      el("span", "mut", t("As soon as it is in range, MoveEye switches to it by itself (checks every 30 s) - also from the own Wi-Fi or another network. Not during an alarm and not while a device is connected to the own Wi-Fi.")));
-    row.append(lab, cb); box.appendChild(row);
-    if (h.on) { const s = el("div", "hsp-st" + (h.state === "connected" ? " ok" : ""), hspText(h)); s.id = "hsp-st"; box.appendChild(s); }
-    if (!h.ssid) box.appendChild(el("div", "mut", "👉 " + t("Mark one of the saved networks below with 📶.")));
-    document.querySelectorAll("#wf-saved .wf-saved").forEach(r => {
-      const nm = r.querySelector("b"), x = r.querySelector("button:last-child"); if (!nm || !x || r.querySelector(".hsp-b")) return;
-      const ssid = nm.textContent, mine = ssid === h.ssid;
-      const b = el("button", "sec hsp-b" + (mine ? " on" : ""), "📶"); b.type = "button";
-      b.title = mine ? t("My phone hotspot") + " – " + t("tap again to remove the mark") : t("Mark as my phone hotspot");
-      b.onclick = () => set({ssid: mine ? "" : ssid});
-      r.insertBefore(b, x);
-      if (mine) nm.after(el("span", "hsp-tag", "📶 " + t("My phone hotspot")));
-    });
-  };
-  const base = wfRender;
-  wfRender = function () { base(); try { hspPaint(WF); } catch (e) {} };
-})();
-</script>
-"""
+# ---- the page: since «Verbindung» (639zzzzzzzzzzzzzzx) the switch, the state and the choice of the network are on its card «Handy-Hotspot» ----
 
 
 # ---- the Pi window: «Wi-Fi / hotspot» gets the switch, the choice of the network and the state ----------------------------------
@@ -361,12 +314,25 @@ def _hsp_tk_build_section(self, sec, sbody, settings_parent=None):
         return
     try:
         v = tk.BooleanVar(value=bool(CFG.get("hs_prefer")))
-        ttk.Checkbutton(sbody, text="📶 " + tr("Prefer my phone hotspot"), variable=v, command=lambda: hspref_set(v.get())).pack(anchor="w", pady=(10, 0))
+        ttk.Checkbutton(sbody, text="📶 " + tr("Prefer my phone hotspot"), variable=v, command=lambda: sw()).pack(anchor="w", pady=(10, 0))
+
+        def sw():                                             # on = MoveEye switches later by itself: ask first (639zzzzzzzzzzzzzzx)
+            if v.get() and CFG.get("hs_prefer_ssid") and not cn_tk_ask(self, "prefer", CFG["hs_prefer_ssid"]):
+                v.set(False); return
+            hspref_set(v.get())
+
+        def pick():
+            n = nm[cb.current()] if 0 <= cb.current() < len(nm) else ""
+            if n and n != CFG["hs_prefer_ssid"] and (not CFG.get("hs_prefer") or cn_tk_ask(self, "prefer", n)):
+                hspref_set(None, n)
+            elif n and CFG["hs_prefer_ssid"] in nm:
+                cb.current(nm.index(CFG["hs_prefer_ssid"]))
+            self.root.focus_set()
         cb = ttk.Combobox(sbody, state="readonly"); cb.pack(fill="x", pady=(4, 0))
         lab = ttk.Label(sbody, text="", style="Mut.TLabel", wraplength=380, justify="left"); lab.pack(anchor="w", pady=(4, 0))
         nm = []
         threading.Thread(target=lambda: nm.extend(s["ssid"] for s in _hsp_saved(True)), daemon=True).start()
-        cb.bind("<<ComboboxSelected>>", lambda _e: (hspref_set(None, nm[cb.current()]) if 0 <= cb.current() < len(nm) else None, self.root.focus_set()))
+        cb.bind("<<ComboboxSelected>>", lambda _e: pick())
 
         def paint():
             if not lab.winfo_exists():
@@ -422,9 +388,6 @@ _HX_HSP = {
     "the network is not saved": ("das Netz ist nicht gespeichert", "le réseau n'est pas enregistré", "la rete non è salvata", "la rait n'è betg memorisada"),
 }
 hx_register(_HX_HSP)
-if 'id="hsp-css"' not in WEB_PAGE:                          # the box and its script at the end of the main page (530)
-    WEB_PAGE = WEB_PAGE.replace("</body>", "<script>try { Object.assign(I18N.de, " + json.dumps({k: v[0] for k, v in _HX_HSP.items()}, ensure_ascii=False)
-                                + "); } catch (e) {}</script>" + HSP_HTML + "</body>", 1)
 TRX["fr"].update({'Mark as my phone hotspot': "Marquer comme point d'accès de mon portable", 'tap again to remove the mark': 'toucher encore pour enlever la marque', 'Mark one of the saved networks below with 📶.': 'Marque un des réseaux enregistrés ci-dessous avec 📶.', 'As soon as it is in range, MoveEye switches to it by itself (checks every 30 s) - also from the own Wi-Fi or another network. Not during an alarm and not while a device is connected to the own Wi-Fi.': "Dès qu'il est à portée, MoveEye s'y connecte tout seul (contrôle toutes les 30 s) – aussi depuis son propre Wi-Fi ou un autre réseau. Pas pendant une alarme ni tant qu'un appareil est connecté au Wi-Fi propre."})
 TRX["it"].update({'Mark as my phone hotspot': 'Segna come hotspot del mio cellulare', 'tap again to remove the mark': 'tocca di nuovo per togliere il segno', 'Mark one of the saved networks below with 📶.': 'Segna con 📶 una delle reti salvate qui sotto.', 'As soon as it is in range, MoveEye switches to it by itself (checks every 30 s) - also from the own Wi-Fi or another network. Not during an alarm and not while a device is connected to the own Wi-Fi.': "Appena è a portata, MoveEye ci passa da solo (controlla ogni 30 s) – anche dal proprio Wi-Fi o da un'altra rete. Non durante un allarme e non finché un dispositivo è collegato al Wi-Fi proprio."})
 TRX["rm"].update({'Mark as my phone hotspot': 'Marcar sco hotspot da mes telefonin', 'tap again to remove the mark': 'smatgar anc ina giada allontanescha la marca', 'Mark one of the saved networks below with 📶.': 'Marcar ina da las rets memorisadas sutvart cun 📶.', 'As soon as it is in range, MoveEye switches to it by itself (checks every 30 s) - also from the own Wi-Fi or another network. Not during an alarm and not while a device is connected to the own Wi-Fi.': "Uschespert ch'el è en la portada, mida MoveEye sez (controllescha mintga 30 s) – er ord l'agen WLAN u d'ina autra rait. Betg durant in alarm e betg uschè ditg ch'in apparat è collià cun l'agen WLAN."})
@@ -458,7 +421,7 @@ for _L in ("fr", "it", "rm"):
 
 # ---- self-test ------------------------------------------------------------------------------------------------------------------------
 def hspref_selftest():
-    assert 'id="hsp-css"' in WEB_PAGE and "hspPaint(WF)" in WEB_PAGE, "page hooks"
+    assert 'id="hsp-on"' in CN_PAGE and 'action: "prefer"' in CN_PAGE, "page «Verbindung»"
     assert HELP_PAGE.count('id="hsp-help"') == 2, "manual"
     assert NetAuto.step is _hsp_netauto_step and "hs_prefer" in FACTORY_KEEP and "hs_prefer_ssid" in LOCK_DENY_KEYS
     keep = ({k: CFG.get(k) for k in ("hs_prefer", "hs_prefer_ssid", "lang")}, dict(HSPREF))
