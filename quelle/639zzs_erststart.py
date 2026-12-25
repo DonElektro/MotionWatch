@@ -101,7 +101,8 @@ def _pf_erststart(out, active, page):
     """+ 639zzs: every page has the queue «one thing at a time» (first in the body: the scripts of the page ask it)"""
     if 'id="mw-queue"' in out:
         return out
-    i = out.find("<body")
+    m = re.search(r"</head>\s*<body", out)                    # 25.12.2026: the real one - on /claude a comment in the CSS names «<body>» before it
+    i = out.find("<body", m.start()) if m else out.find("<body")
     j = out.find(">", i) if i >= 0 else -1
     return out[:j + 1] + ERSTSTART_JS + out[j + 1:] if j >= 0 else out
 

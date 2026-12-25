@@ -94,6 +94,8 @@ def _news_page_selftest():
     assert "async function newsCheck" not in WEB_PAGE and ".prt-wiz{" not in WEB_PAGE, "639zzsa: only one copy"
     assert 'id="nws-js"' in render_page(TOOLS_PAGE if "TOOLS_PAGE" in globals() else MORE_PAGE, "tools"), "639zzsa: other tabs too"
     assert 'id="nws-js"' not in render_page("<html><head></head><body><main></main></body></html>", "guest"), "639zzsa: on a page without tabs"
+    cc_ = render_page(CLAUDE_CHAT_PAGE, "more")              # its CSS names «<body>» in a comment: the queue must not land in there
+    assert cc_.find("</head>") < cc_.find('id="mw-queue"') < cc_.find('id="nws-css"'), "639zzsa: the queue / the window inside the CSS of /claude"
     assert "mw-newver" in HEADER_JS, "639zzsa: 510 does not report a new version"
     return "every page with tabs"
 
