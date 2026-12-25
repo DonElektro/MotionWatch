@@ -1,0 +1,146 @@
+{
+ "Bleib auf den Spuren. Maggie läuft voraus und wartet auf dich, wenn sie dabei ist.": {
+  "en": "Stay on the tracks. Maggie runs ahead and waits for you if she is with you.",
+  "fr": "Reste sur les traces. Maggie court devant et t'attend, si elle est avec toi.",
+  "it": "Resta sulle tracce. Maggie corre avanti e ti aspetta, se è con te.",
+  "rm": "Resta sin ils fastizs. Maggie curra ordavant e spetga tai, sch'ella è cun tai."
+ },
+ "«Hinweis» zeigt einen Lichtpunkt auf dem Weg, «Direkt zur Hütte» bringt dich hin.": {
+  "en": "«Hint» shows a point of light on the way, «Straight to the hut» takes you there.",
+  "fr": "«Indice» montre un point lumineux sur le chemin, «Directement à la cabane» t'y amène.",
+  "it": "«Indizio» mostra un punto luminoso sul percorso, «Direttamente alla baita» ti porta lì.",
+  "rm": "«Indizi» mussa in punct da glisch sin la via, «Directamain a la chamona» ta maina là."
+ },
+ "Die vier Ziffern stehen warm auf der Aufnahme «Zahlen an der Wand». «Karte mit Hilfe» zeigt sie.": {
+  "en": "The four digits show up warm on the recording «Numbers on the wall». «Card with help» shows it.",
+  "fr": "Les quatre chiffres sont visibles, chauds, sur l'enregistrement «Chiffres sur le mur». «Fiche d'aide» le montre.",
+  "it": "Le quattro cifre si vedono, calde, nella registrazione «Numeri sul muro». «Scheda di aiuto» la mostra.",
+  "rm": "Las quatter cifras èn chaudas sin la registraziun «Cifras vi da la paraid». «Carta d'agid» la mussa."
+ },
+ "Kommst du nicht weiter? «Hinweis» auf der Karte gibt zuerst einen Tipp, dann die Lösung.": {
+  "en": "Stuck? «Hint» on the card first gives a tip, then the solution.",
+  "fr": "Tu es bloqué? «Indice» sur la fiche donne d'abord un conseil, puis la solution.",
+  "it": "Non riesci ad andare avanti? «Indizio» sulla scheda dà prima un consiglio, poi la soluzione.",
+  "rm": "Na vas ti betg vinavant? «Indizi» sin la carta dat l'emprim in cussegl, lura la soluziun."
+ },
+ "Folge dem Licht: durch die Halle, dann links in die Gaststube.": {
+  "en": "Follow the light: through the hall, then left into the dining room.",
+  "fr": "Suis la lumière: à travers le hall, puis à gauche dans la salle à manger.",
+  "it": "Segui la luce: attraverso l'atrio, poi a sinistra nella sala da pranzo.",
+  "rm": "Suonda la glisch: tras la halla, lura a sanestra en la stiva da giasts."
+ },
+ "«Hinweis» zeigt einen Lichtpunkt am Ziel, «Direkt zum Haken» bringt dich hin.": {
+  "en": "«Hint» shows a point of light at the goal, «Straight to the hook» takes you there.",
+  "fr": "«Indice» montre un point lumineux au but, «Directement au crochet» t'y amène.",
+  "it": "«Indizio» mostra un punto luminoso alla meta, «Direttamente al gancio» ti porta lì.",
+  "rm": "«Indizi» mussa in punct da glisch a la finamira, «Directamain al crutsch» ta maina là."
+ },
+ "Karte mit Hilfe": {
+  "en": "Card with help",
+  "fr": "Fiche d'aide",
+  "it": "Scheda di aiuto",
+  "rm": "Carta d'agid"
+ },
+ "Der Wandkasten in der Hütte: vier Ziffern öffnen ihn.": {
+  "en": "The wall box in the hut: four digits open it.",
+  "fr": "La boîte au mur de la cabane: quatre chiffres l'ouvrent.",
+  "it": "La cassetta sul muro della baita: quattro cifre la aprono.",
+  "rm": "La stgatla vi da la paraid da la chamona: quatter cifras l'avran."
+ },
+ "✚ stellt die Ziffern · A öffnet · B zeigt die Karte": {
+  "en": "✚ sets the digits · A opens · B shows the card",
+  "fr": "✚ règle les chiffres · A ouvre · B montre la fiche",
+  "it": "✚ imposta le cifre · A apre · B mostra la scheda",
+  "rm": "✚ drizza las cifras · A avra · B mussa la carta"
+ },
+ "Tippe auf ▲ und ▼, dann auf «Öffnen».": {
+  "en": "Tap ▲ and ▼, then «Open».",
+  "fr": "Touche ▲ et ▼, puis «Ouvrir».",
+  "it": "Tocca ▲ e ▼, poi «Apri».",
+  "rm": "Tutga ▲ e ▼, lura «Avrir»."
+ },
+ "Pfeile oder 0–9 stellen die Ziffern · Enter öffnet": {
+  "en": "Arrows or 0–9 set the digits · Enter opens",
+  "fr": "Les flèches ou 0–9 règlent les chiffres · Entrée ouvre",
+  "it": "Le frecce o 0–9 impostano le cifre · Invio apre",
+  "rm": "Las frizzas u 0–9 drizzan las cifras · Enter avra"
+ },
+ "Zum Kasten": {
+  "en": "To the box",
+  "fr": "À la boîte",
+  "it": "Alla cassetta",
+  "rm": "A la stgatla"
+ },
+ "Die Tür geht knarrend auf. Drinnen ist es kalt und still. In der Halle glimmt ein Licht.": {
+  "en": "The door creaks open. Inside it is cold and silent. A light glows in the hall.",
+  "fr": "La porte s'ouvre en grinçant. Dedans, il fait froid et tout est silencieux. Une lueur brille dans le hall.",
+  "it": "La porta si apre cigolando. Dentro è freddo e silenzioso. Nell'atrio c'è una luce fioca.",
+  "rm": "La porta s'avra cun sgrizchar. Dadens èsi fraid e quiet. En la halla splendura ina glischetta."
+ },
+ "Hineingehen": {
+  "en": "Go inside",
+  "fr": "Entrer",
+  "it": "Entrare",
+  "rm": "Ir en"
+ },
+ "Draussen bleiben": {
+  "en": "Stay outside",
+  "fr": "Rester dehors",
+  "it": "Restare fuori",
+  "rm": "Restar ordadora"
+ },
+ "Der leere Haken": {
+  "en": "The empty hook",
+  "fr": "Le crochet vide",
+  "it": "Il gancio vuoto",
+  "rm": "Il crutsch vid"
+ },
+ "An der Wand ein leerer Haken, darunter ein heller Fleck – hier hing die Glocke der Hospizwartin.": {
+  "en": "On the wall an empty hook, below it a pale patch – this is where the hospice keeper's bell hung.",
+  "fr": "Au mur, un crochet vide et, dessous, une tache claire – ici était suspendue la cloche de la gardienne de l'hospice.",
+  "it": "Alla parete un gancio vuoto e sotto una macchia chiara: qui era appesa la campana della custode dell'ospizio.",
+  "rm": "Vi da la paraid in crutsch vid, sutvart in tac cler – qua pendeva il zain da la guardiana da l'ospezi."
+ },
+ "Direkt zur Hütte": {
+  "en": "Straight to the hut",
+  "fr": "Directement à la cabane",
+  "it": "Direttamente alla baita",
+  "rm": "Directamain a la chamona"
+ },
+ "Direkt zum Haken": {
+  "en": "Straight to the hook",
+  "fr": "Directement au crochet",
+  "it": "Direttamente al gancio",
+  "rm": "Directamain al crutsch"
+ },
+ "Folge Maggie und den Spuren zur Hütte – noch {m} m.": {
+  "en": "Follow Maggie and the tracks to the hut – {m} m to go.",
+  "fr": "Suis Maggie et les traces jusqu'à la cabane – encore {m} m.",
+  "it": "Segui Maggie e le tracce fino alla baita – ancora {m} m.",
+  "rm": "Suonda a Maggie ed als fastizs a la chamona – anc {m} m."
+ },
+ "Folge den Spuren zur Hütte – noch {m} m.": {
+  "en": "Follow the tracks to the hut – {m} m to go.",
+  "fr": "Suis les traces jusqu'à la cabane – encore {m} m.",
+  "it": "Segui le tracce fino alla baita – ancora {m} m.",
+  "rm": "Suonda als fastizs a la chamona – anc {m} m."
+ },
+ "Du stehst in der Eingangshalle. Folge dem Licht.": {
+  "en": "You are in the entrance hall. Follow the light.",
+  "fr": "Tu es dans le hall d'entrée. Suis la lumière.",
+  "it": "Sei nell'atrio d'ingresso. Segui la luce.",
+  "rm": "Ti stas en la halla d'entrada. Suonda la glisch."
+ },
+ "Links in der Gaststube geht ein Licht an. Geh hinein.": {
+  "en": "On the left a light comes on in the dining room. Go in.",
+  "fr": "À gauche, une lumière s'allume dans la salle à manger. Entre.",
+  "it": "A sinistra, nella sala da pranzo, si accende una luce. Entra.",
+  "rm": "A sanestra en la stiva da giasts s'envida ina glisch. Va en."
+ },
+ "Ganz hinten an der Wand hängt etwas. Geh näher.": {
+  "en": "Something is hanging on the wall at the far end. Go closer.",
+  "fr": "Tout au fond, quelque chose pend au mur. Approche-toi.",
+  "it": "In fondo, alla parete, è appeso qualcosa. Avvicinati.",
+  "rm": "Tut davos penda insatge vi da la paraid. Va pli datiers."
+ }
+}

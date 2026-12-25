@@ -42,6 +42,7 @@ const SPIELZEUGE := ["ball", "stock", "seil"]
 
 var person
 var wechsel_haken: Array = []        # [Callable(v: bool) -> bool] (Liste statt Hülle): true = «Person ⇄ Hund» ist dort erledigt
+var ki_haken: Array = []             # [Callable(dt) -> bool] (Liste statt Hülle): true = sie führt den Hund in diesem Bild
 var main
 var steuert := false                 # true = man steuert den Hund
 const NAH := 25.0                    # m: weiter weg wird der Hund zuerst gerufen (Besitzer 29.11.2026, 17:39)
@@ -376,6 +377,9 @@ func _ki(dt: float) -> void:
 		var q: Vector2 = main.keep_out(Vector2(w.x, w.z), 0.25, true, true)
 		gang.setzen(Vector3(q.x, 0, q.y), ph)
 		return
+	for h in ki_haken:                                       # «Das Hospiz»: Maggie zeigt den Weg (hospiz_wege.gd)
+		if (h as Callable).is_valid() and bool((h as Callable).call(dt)):
+			return
 	var p_v := float(a.cur_speed)
 	gang.blick = pp + Vector3(0, 1.5, 0) if p_v < 0.3 else null
 	match modus:
