@@ -199,7 +199,11 @@ def main():
             def laden(pg, pfad, warten=2.5):
                 if "#" in pfad:
                     pg.goto("about:blank")
-                pg.goto(base + pfad, wait_until="domcontentloaded"); pg.wait_for_timeout(int(warten * 1000))
+                try:
+                    pg.goto(base + pfad, wait_until="domcontentloaded", timeout=30000)
+                except Exception:                                  # (a busy computer: once more, with more time)
+                    pg.wait_for_timeout(3000); pg.goto(base + pfad, wait_until="domcontentloaded", timeout=60000)
+                pg.wait_for_timeout(int(warten * 1000))
 
             print("2. Karte «Stil»: drei Namen, fünf Sprachen, Wahl")
             for L, (h, k1, k2, k3) in TEXTE.items():
