@@ -273,7 +273,7 @@ def drill_battery_tick(bm):
     el = time.time() - DRILL["t0"]
     pct = max(4, int(60 - el / DRILL_KINDS["battery"] * 60))
     hours = round(pct / 100.0 * 4.0, 1)
-    STATE["battery"] = {"on": True, "src": "drill", "pct": pct, "hours": hours, "on_battery": True, "charging": False, "watts": 4.2,
+    STATE["battery"] = {"on": True, "src": "drill", "pct": pct, "hours": hours, "rate": 25.0, "on_battery": True, "charging": False, "watts": 4.2,
                         "use_w": 4.2, "volt": round(6.0 + pct / 100.0 * 2.4, 2), "drill": True}
     bm.ups_events(6.0 + pct / 100.0 * 2.4, pct, hours, True, False)   # volt_ok False: never the real shutdown
 

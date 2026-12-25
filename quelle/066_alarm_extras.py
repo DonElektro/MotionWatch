@@ -523,16 +523,17 @@ def arm_forecast(lang=None):
         return {"text": trf("Battery {pct} %", L, pct=pct) + " · " + tr("Mains or battery? Unclear", L), "ok": True, "hint": "", "pct": pct}
     if b.get("on_battery") is False:
         return {"text": trf("Battery {pct} % · on mains power", L, pct=pct), "ok": True, "hint": "", "pct": pct}
-    cap, use = float(b.get("cap_wh") or 0), float(b.get("use_w") or 0)
-    if cap <= 0 or use <= 0:
+    have_h = batt_left_h(b)                                    # 100: the one forecast, down to the shutdown limit
+    if have_h is None:
         return {"text": trf("Battery {pct} %", L, pct=pct), "ok": pct >= 30, "hint": "", "pct": pct}
-    have_h = pct / 100.0 * cap / max(0.5, use)
+    if night_hold(b) == "settling":                            # just started: no time yet (as in every display, 280)
+        return {"text": trf("Battery {pct} %", L, pct=pct) + " · " + tr("still calculating …", L), "ok": True, "hint": "", "pct": pct}
     try:
         nf = night_forecast()
     except Exception:
         nf = None
     now = sim_now()                                            # (285)
-    until = now + timedelta(hours=have_h)
+    until = batt_until(have_h, now)
     if have_h >= 36:
         text = trf("Battery lasts {d} days at {level}", L, d=int(have_h // 24), level=lv)
     else:

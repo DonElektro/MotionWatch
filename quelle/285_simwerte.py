@@ -211,11 +211,10 @@ def sim_battery_tick(bm, sb):
     cap_wh = float(sb.get("cap_wh") or 0.0)
     use_w = float(sb.get("load_w") or 0.0)
     ml = sb.get("min_left")
-    hours = round(float(ml) / 60.0, 1) if on_batt and ml else (round(pct / 100.0 * cap_wh / max(0.8, use_w), 1) if on_batt and cap_wh else None)
-    STATE["battery"] = {"on": True, "src": "ups", "model": "sim", "sim": True, "pct": pct, "hours": hours, "cap_wh": round(cap_wh, 1),
+    hours = batt_put({"on": True, "src": "ups", "model": "sim", "sim": True, "pct": pct, "rate": pct * 60.0 / float(ml) if on_batt and ml else None, "cap_wh": round(cap_wh, 1),
                         "use_w": round(use_w, 1), "watts": round(use_w, 1), "volt": round(v, 2), "amps": round(a, 2), "on_battery": on_batt,
                         "charging": charging, "full": bool(sb.get("full")), "temp": sb.get("temp"), "solar_w": sb.get("solar_w"),
-                        "full_min": None}
+                        "full_min": None})
     if not getattr(bm, "_sim_seen", False):
         bm._sim_seen = True
         log_event("sys", f"Simulated UPS HAT (simulator): battery {v:.2f} V, {pct} %")

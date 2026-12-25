@@ -1439,6 +1439,8 @@ class App:
                 self.badges["b_count"].bind("<Button-1>", lambda e: self._reset_count())
             if "b_update" in self.badges:
                 self.badges["b_update"].bind("<Button-1>", lambda e: self._upd_new())
+            if "b_batt" in self.badges and "ar_tk_open" in globals():      # «Akku reicht bis …» (639zzzzzzzzzzzzzzy, zip)
+                self.badges["b_batt"].bind("<Button-1>", lambda e: ar_tk_open(self)); self.badges["b_batt"].config(cursor="hand2")
             if "b_fps" in self.badges and callable(getattr(self, "_rest_hint", None)):      # 4.46: tap on the status -> 😴 Ruhemodus
                 self.badges["b_fps"].bind("<Button-1>", lambda e: self._rest_hint()); self.badges["b_fps"].config(cursor="hand2")
             self.badge_f.bind("<Configure>", self._flow)
@@ -2281,6 +2283,8 @@ class App:
                            ).pack(side="left", expand=True, fill="x", padx=(0, 4))
                 ttk.Button(bf, text=tr("Open animal diary (browser)"), command=lambda: self._open_page("/diary")).pack(side="left", expand=True, fill="x")
             elif sec == "Battery":
+                if "ar_tk_open" in globals():
+                    ttk.Button(bf, text="🔋 " + tr("Battery lasts until …"), command=lambda: ar_tk_open(self)).pack(side="left", expand=True, fill="x", padx=(0, 4))
                 ttk.Button(bf, text=tr("Battery is full now"), command=battery_full).pack(side="left", expand=True, fill="x")
             else:
                 ttk.Button(bf, text=tr("Create link (24 h)"), command=lambda: self._guest("create", 24)).pack(side="left", expand=True, fill="x", padx=(0, 4))
