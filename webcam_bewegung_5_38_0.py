@@ -323,7 +323,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_5_38_0.zip"
-ZD_SHA256 = "fa34a20dbdfa1f6d8ae16789c6eec323f23966ef0872e48958523bcd7a787cd8"
+ZD_SHA256 = "29c0d5aa6ca51e90f5c7dde6ffec725bd62a446be14d859c097571ac471c70b4"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -70914,7 +70914,7 @@ false
 {
 "id":"nachtstart",
 "ziel":{
-"seite":"/protect"
+"seite":"/protect?nachtstart=1"
 },
 "name":{
 "de":"«Heute Nacht bewachen» mit Feuer und Wetter",
