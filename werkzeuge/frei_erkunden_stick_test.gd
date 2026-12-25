@@ -26,6 +26,7 @@ func _initialize() -> void:
 	var a := OS.get_cmdline_user_args()
 	if a.find("--bilder") >= 0:
 		bilder = a[a.find("--bilder") + 1]
+	root.size = Vector2i(1280, 720)                                # (headless starts tiny: a card of the start would be stretched later)
 	main = load("res://main.tscn").instantiate()
 	root.add_child(main)
 	current_scene = main
@@ -210,7 +211,13 @@ func _run() -> void:
 			root.size = gr
 			await wait(0.5)
 			var was := "%s %d × %d" % [sz, gr.x, gr.y]
-			ok("%s: Handy-Modus, vorher das Kreuz" % was, main.handy.on and main.handy.dpad.is_visible_in_tree())
+			var t := 0.0
+			while t < 12.0 and not main.handy.dpad.is_visible_in_tree():
+				if main.news != null and main.news.visible:       # «Neu in dieser Version» comes a few seconds after the first start
+					main.news.close(false)
+				await process_frame
+				t += root.get_process_delta_time()
+			ok("%s: Handy-Modus, vorher das Kreuz %s" % [was, "" if main.handy.dpad.is_visible_in_tree() else str([main.handy.on, main.waechter.big_open, main.ein_fenster.offen(), main.handy.panel_x.visible, main.handy.view_size()])], main.handy.on and main.handy.dpad.is_visible_in_tree())
 			main._control({"action": "spielbereich", "do": "frei"})
 			await wait(1.0)
 			var p = main.explore.person
