@@ -7,10 +7,12 @@
        Uhrzeit), Kopf bleibt stehen unter 45 s Countdown / bei Schutz aktiv / Referenz-Scan / Transport, ist rechtzeitig zurück.
      - Wetter: trocken, Regen, Frost, Böen ab 50 km/h, ohne Internet, nichts gespeichert, Lücken in den Daten, aus (nie eingeschaltet).
      - Texte in fünf Sprachen, Hinweis zur Glut unter der Asche immer dabei, Pi-Fenster (Ersatz-tkinter).
+  C) (mit A) Schutz aktiv, echte Kamera-Schleife und Servo-Planer, Kamera- und Wärmebild drehen mit dem Kopf: «Nochmals prüfen» fährt
+     hin und zurück, kein Fehlalarm (Gegenprobe ohne glut_own_warm löst aus), Alarm hält den Kopf an, danach geht er nach Hause.
   B) --browser: MoveEye (Demo) mit erfundenem Thermal-90, Handy 390 px und iPad: der Knopf wird WIRKLICH angetippt und das Ergebnis muss
      sichtbar sein (mit 5.37.0 und älter rot: die Liste lag in der versteckten Karte #pr-card), Sonderfälle, «×» und «Fertig».
 
-  python3 werkzeuge/nachtstart_test.py [--datei X.py] [--browser] [--nur-browser] [--bilder ORDNER]
+  python3 werkzeuge/nachtstart_test.py [--datei X.py] [--browser] [--nur-browser] [--nur-scharf] [--bilder ORDNER]
 """
 import argparse
 import base64
@@ -270,6 +272,87 @@ def teil_b(datei, tmp, bilder):
         mw.stop()
 
 
+# ---- C) armed: the real chain (camera loop, servo planner, thermal alarm) with a picture that turns with the head ----------------------
+SCHARF = r"""
+_rng = _np.random.default_rng(5)
+_PANO = cv2.resize(_rng.integers(40, 215, (45, 240, 3)).astype(_np.uint8), (3840, 540), interpolation=cv2.INTER_CUBIC)
+class _NsCam:
+    def __init__(self): self.fps = 15.0
+    def set_fps(self, f): self.fps = float(f or 15.0)
+    def read(self):
+        time.sleep(1.0 / max(1.0, self.fps)); x = int(float(servo_pos()[0]) / 100.0 * (3840 - 960))
+        im = _PANO[:, x:x + 960].copy()
+        return True, _np.clip(im + _np.random.normal(0, 2, im.shape), 0, 255).astype(_np.uint8)
+    def release(self): pass
+class _NsTh(_NsFake):                                  # a thermal picture that turns too: the embers sit at pan 60 %
+    def read(self):
+        time.sleep(0.07); f = _np.full((62, 80), 13.0, _np.float32) + _np.random.normal(0, 0.15, (62, 80)).astype(_np.float32)
+        x = 41 + int((60.0 - float(servo_pos()[0])) * 2.0)
+        if -4 < x < 84: f[26:38, max(0, x - 7):max(0, x + 8)] = _ns_sc().get("fire", 15)
+        return True, f
+def open_source(spec, thermal=False):
+    if thermal: return _NsTh(), spec, "Thermal-90 (Test)", ""
+    return _NsCam(), "demo", "Demo", ""
+_ns_spur = open(os.environ["MW_NS_SCENE"] + ".spur", "a", buffering=1)
+def _ns_schreib(k, *a): _ns_spur.write(json.dumps([round(time.time(), 3), k] + list(a), default=str) + chr(10))
+_ns_pa, _ns_sa = push_alert, siren_alarm
+def push_alert(kind, *a, **k): _ns_schreib("push", kind); return _ns_pa(kind, *a, **k)
+def siren_alarm(kind): _ns_schreib("sirene", kind); return _ns_sa(kind)
+if _ns_sc().get("ohne"): glut_own_warm = lambda b: b
+def _ns_folge():
+    while True:
+        sc = _ns_sc()
+        if sc.get("alarm_bei") and servo_pos()[0] > sc["alarm_bei"]: KOPF["tamper"] = True
+        elif sc.get("alarm_bei") is None: KOPF["tamper"] = False
+        _ns_schreib("pos", round(float(servo_pos()[0]), 2), is_armed(), int(STATE.get("warm") or 0), [x for x in STATE.get("present") or [] if x in ("person", "prealarm", "warm")])
+        time.sleep(0.02)
+threading.Thread(target=_ns_folge, daemon=True).start()
+"""
+
+
+def teil_c(datei, tmp):
+    print("C) Schutz aktiv: «Nochmals prüfen» mit echter Kamera-Schleife und Servo-Planer", flush=True)
+    global WRAP
+    alt = WRAP; WRAP = WRAP.replace('threading.Thread(target=_ns_halten, daemon=True).start()', 'threading.Thread(target=_ns_halten, daemon=True).start()' + SCHARF.replace("\\", "\\\\"))
+    cfg = {"arm_delay": 0, "thermal_source": "senxor", "thermal_alarm": True, "glut_spot": dict(SPOT), "pan": 20.0, "tilt": 50.0, "detection_on": True, "kopf_home_point": "",
+           "track_person": True, "siren_on": "all", "kopf_park": False, "refscan_on_arm": False, "lens_check": False}
+    try:
+        for name, ohne in (("mit", False), ("ohne", True)):
+            mw = MoveEye(datei, tmp, "c_" + name, cfg, {"fire": 180, "ohne": ohne})
+            lies = lambda t0: [z for z in (json.loads(x) for x in open(mw.scene + ".spur") if x.endswith("\n")) if z[0] >= t0]
+
+            def pruefen():
+                t0 = time.time(); j = mw.api("/api/nachtstart", {"lang": "de"})
+                while mw.api("/api/nachtstart?lang=de")["busy"] and time.time() - t0 < 60:
+                    time.sleep(0.2)
+                time.sleep(7); return j, mw.api("/api/nachtstart?lang=de")["fire"], lies(t0)
+            try:
+                mw.api("/api/arm", {"action": "arm"}); time.sleep(25)
+                j, fire, z = pruefen()
+                pos = [x for x in z if x[1] == "pos"]; weg = [x[0] for x in pos if abs(x[2] - 20.0) > 1.0]; warm = max(x[4] for x in pos); alarm = sorted({x[1] + ":" + x[2] for x in z if x[1] in ("push", "sirene")})
+                dauer = weg[-1] - weg[0] if weg else 0.0
+                if ohne:
+                    ok(any("warm" in a for a in alarm), "Gegenprobe ohne den Schutz vor der eigenen Fahrt: die Glut löst Wärme-Alarm aus (%s, warme Flecken %d)" % (alarm, warm)); continue
+                ok(all(x[3] for x in pos) and j["done"] and "kurz zum Feuer" in j["msg"], "der Schutz ist und bleibt an, Hinweis: %s" % j["msg"])
+                ok(fire["title"] == "Glut noch 180 °C" and max(x[2] for x in pos) >= 59, "Kopf fährt hin und misst (%s)" % fire["title"])
+                ok(abs(pos[-1][2] - 20.0) < 0.5, "Kopf steht wieder am alten Platz (%.1f %%)" % pos[-1][2])
+                ok(not alarm and not any(x[4] or "person" in x[5] for x in pos), "kein Fehlalarm durch die eigene Fahrt und die Glut %s" % alarm)
+                print("   gemessen: Kamera %.1f s weg (Fahrt 20 → 60 %% und zurück)" % dauer); ok(0.5 < dauer < 36, "kürzer als 36 s")
+                mw.bild({"fire": 180, "alarm_bei": 35}); t0 = time.time(); j = mw.api("/api/nachtstart", {"lang": "de"}); time.sleep(3)
+                m = max(x[2] for x in lies(t0) if x[1] == "pos")
+                ok(35 <= m < 55, "Alarm während der Fahrt: der Kopf hält an (%.1f %%)" % m)
+                j = mw.api("/api/nachtstart", {"lang": "de"}); ok(not j["done"] and "Alarm geht vor" in j["msg"], "Alarm: der Knopf startet nicht (%s)" % j["msg"])
+                mw.bild({"fire": 180, "alarm_bei": None}); time.sleep(45)
+                ok(abs(lies(time.time() - 1)[-1][2] - 20.0) < 1.0, "nach dem Alarm geht der Kopf nach Hause (%.1f %%)" % lies(time.time() - 1)[-1][2])
+                mw.bild({"fire": 14}); j, fire, z = pruefen(); ok(fire["title"] == "Feuer ist aus", "danach geht es wieder (%s)" % fire["title"])
+                mw.bild({"fire": 14, "persons": 1}); time.sleep(0.5); t0 = time.time(); j = mw.api("/api/nachtstart", {"lang": "de"}); time.sleep(3)
+                ok(not j["done"] and max(x[2] for x in lies(t0) if x[1] == "pos") < 21, "jemand im Bild: der Kopf bleibt (%s)" % j["msg"])
+            finally:
+                mw.stop()
+    finally:
+        WRAP = alt
+
+
 # ---- A) the logic in its own process ----------------------------------------------------------------------------------------------
 TEIL_A = r"""
 import json, os, sys, threading, time, types
@@ -340,9 +423,33 @@ out["person_unterwegs"] = [C["pan"], (G["good"] or {}).get("kind"), g["ns_state"
 # somebody for a moment only, the last chance of the countdown: says «Jemand ist im Bild» with the button, not a dead row
 frisch(arm_delay=47); _gc = g["glut_check"]; g["glut_check"] = lambda *a, **k: {"kind": "err", "err": "An alarm comes first - try again in a moment."}
 out["person_kurz"] = nacht(); g["glut_check"] = _gc
-# «Nochmals prüfen»: not while the protection is on
-frisch(arm_delay=0); SC["fire"] = 180.0; g["night_guard"]("de"); NS.update(t0=time.time() - 5); G["good"] = {"kind": "glow", "max": 180.0, "over": False, "t": time.time()}
-out["nochmals_aktiv"] = [g["ns_again"]("de"), list(moves), g["ns_state"]("de")["fire"]]
+# «Nochmals prüfen» by hand: below 45 s and while the protection is on; every other lock stays
+def hand(armed_s=None, **k):
+    frisch(**k); SC["fire"] = 30.0; C["armed"] = True; ARM["at"] = time.time() + (armed_s if armed_s is not None else -60)
+    return None
+def druck():
+    t0 = time.time(); a = g["ns_again"]("de")
+    while NS["phase"] and time.time() - t0 < 60: time.sleep(0.05)
+    return [a, g["ns_state"]("de")["fire"], len(moves), C["pan"], round(time.time() - t0, 1)]
+hand(20); out["hand_kurz"] = druck()
+hand(); out["hand_aktiv"] = druck()
+hand(); S["persons"] = 1; out["hand_person"] = druck()
+hand(); g["REFSCAN"]["busy"] = "scan"; out["hand_scan"] = druck()
+hand(kopf_transport=True); out["hand_transport"] = druck()
+hand(servo_estop=True); out["hand_notaus"] = druck()
+hand(); K["alarm"] = {"t": 0, "why": "x"}; out["hand_alarm"] = druck(); K["alarm"] = None
+hand(); g["WATCH_REF"]["w"] = types.SimpleNamespace(last_person_time=time.time() - 5); out["hand_alarm_eben"] = druck(); g["WATCH_REF"]["w"] = None
+hand(); g["PROTECT"]["esc_t"] = time.time() + 20; out["hand_eskalation"] = druck(); g["PROTECT"]["esc_t"] = 0.0
+hand(); _gf = g["glut_frames"]; g["glut_frames"] = lambda *a, **k: 1 / 0; out["hand_fehler"] = druck(); g["glut_frames"] = _gf
+hand(); SC["none"] = True; th.frame = None; out["hand_sensor"] = druck()
+# an alarm while the pictures are taken: stops at once, remembers the way home
+hand(kopf_on=True); K["back"] = None; g["glut_frames"] = lambda *a, **k: (K.update(alarm={"t": 0, "why": "x"}), _gf(*a, **k))[1]; out["hand_alarm_dabei"] = druck() + [K.get("back"), G["own_until"]]; g["glut_frames"] = _gf; K.update(alarm=None, back=None)
+# a reference scan takes the head: home when it is over
+hand(); g["glut_frames"] = lambda *a, **k: (g["REFSCAN"].update(busy="compare"), _gf(*a, **k))[1]; a = druck(); m1 = C["pan"]; g["glut_frames"] = _gf; g["REFSCAN"]["busy"] = ""; time.sleep(1); out["hand_scan_dabei"] = [m1, C["pan"]]
+# the longest case: the head never arrives, the return neither
+hand(); g["servo_goto"] = lambda p, t, who="", stop=None, timeout=60.0, wait=True, **k: (moves.append((p, 0)), [time.sleep(0.05) for _ in iter(lambda: time.time() < T1[0] and not (stop and stop()), False)], False)[2]
+T1 = [0]; _g2 = g["servo_goto"]; g["servo_goto"] = lambda p, t, who="", **k: (T1.__setitem__(0, time.time() + k.get("timeout", 60)), _g2(p, t, who, **k))[1]
+out["hand_laengste"] = druck(); g["servo_goto"] = goto
 frisch(); SC["fire"] = 180.0; nacht(); SC["fire"] = 30.0; a = g["ns_again"]("de")
 while NS["phase"]: time.sleep(0.05)
 out["nochmals"] = [a, g["ns_state"]("de")["fire"]]
@@ -375,7 +482,7 @@ g["weather_store"]({"daily": {"time": sorted({time.strftime("%Y-%m-%d", time.loc
 out["wx_tage"] = g["ns_weather"]("de")
 g["simval_live"] = lambda: True; g["sim_forecast"] = lambda: {"weather": "rain", "tmin": 5, "tmax": 9, "gust_kmh": 30}
 out["wx_sim"] = g["ns_weather"]("de"); g["simval_live"] = lambda: False
-out["sprachen"] = {}; NS.update(phase="", why="servo"); C["armed"] = True; ARM["at"] = time.time() + 20
+out["sprachen"] = {}; NS.update(phase="", why="servo"); C.update(armed=True, kopf_transport=True); ARM["at"] = time.time() + 20
 for L in ("de", "fr", "it", "rm", "en"):
     x = wetter(fc(regen=3, code=61), L=L); s = g["ns_state"](L); out["sprachen"][L] = [x["title"], s["fire"]["title"], s["hero"]["title"], s["tx"]["hint"], g["ns_again"](L)[1]]
 # the Pi window with a stand-in tkinter
@@ -417,7 +524,16 @@ def teil_a(datei, tmp):
     ok(f("person_kurz")[0] == "Jemand ist im Bild" and e["person_kurz"]["fire"]["again"], "Person nur kurz im Bild, Zeit um: Grund und Knopf")
     ok(f("person_weg")[0] == "Feuer ist aus", "Person geht weg: von selbst gemessen")
     u = e["person_unterwegs"]; ok(u[0] == 20.0 and u[1] is None and u[2] != "Feuer ist aus", "Person kommt während der Messung: Kopf zurück, Messung zählt nicht (%s)" % u)
-    n = e["nochmals_aktiv"]; ok(n[0][0] is False and "beim Schutz" in n[0][1] and not n[1] and n[2]["title"] == "Glut noch 180 °C", "nochmals bei aktivem Schutz: Kopf bleibt, klare Antwort")
+    for k in ("hand_kurz", "hand_aktiv"):
+        h = e[k]; ok(h[0][0] and h[1]["title"] == "Feuer ist aus" and h[2] == 2 and h[3] == 20.0, "%s: von Hand fährt der Kopf hin und zurück (%s, %.1f s)" % (k, h[1]["title"], h[4]))
+    ok(e["hand_aktiv"][0][1] == "Die Kamera schaut kurz zum Feuer, dann zurück.", "Hinweis: die Kamera schaut kurz weg")
+    for k, m in (("person", "Jemand ist im Bild"), ("scan", "Referenz-Scan"), ("transport", "fährt jetzt nicht"), ("notaus", "fährt jetzt nicht"), ("alarm", "Alarm geht vor"), ("alarm_eben", "Alarm geht vor"), ("eskalation", "Alarm geht vor")):
+        h = e["hand_" + k]; ok(h[0][0] is False and m in h[0][1] and h[2] == 0, "von Hand gesperrt, %s: %s" % (k, h[0][1]))
+    for k in ("fehler", "sensor"):
+        h = e["hand_" + k]; ok(h[3] == 20.0 and h[1]["title"] != "Feuer ist aus", "von Hand, %s: Kopf zurück, nie «aus» (%s)" % (k, h[1]["title"]))
+    h = e["hand_alarm_dabei"]; ok(h[2] == 1 and h[1]["title"] != "Feuer ist aus" and h[4] < 4 and h[5]["pos"][0] == 20.0 and h[6] == 0, "Alarm beim Messen: sofort Schluss, Heimweg gemerkt, Wärme-Alarm zählt wieder (%s)" % h[5])
+    ok(e["hand_scan_dabei"] == [60.0, 20.0], "Referenz-Scan übernimmt: danach geht der Kopf nach Hause")
+    print("   längster Fall im Code: %.1f s (davon 1 s vor der Fahrt)" % e["hand_laengste"][4]); ok(e["hand_laengste"][4] <= 37.5, "nie länger als rund 36 s weg")
     ok(e["nochmals"][0][0] is True and e["nochmals"][1]["title"] == "Feuer ist aus", "nochmals im Countdown: neu gemessen")
     ok(all(e["fehler_" + k]["fire"]["title"] != "Feuer ist aus" for k in ("ns_block", "ns_fire", "glut_check", "ns_begin")), "bei einem Fehler nie «Feuer ist aus»")
     ok(all(m[1] < -8 for k in ("normal", "glut", "person_weg") for m in e[k]["moves"]) and len(e["normal"]["moves"]) == 2, "Kopf rechtzeitig vor dem Ende zurück")
@@ -445,13 +561,17 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--datei", default=neueste())
     ap.add_argument("--browser", action="store_true")
+    ap.add_argument("--nur-scharf", action="store_true", help="nur Teil C")
     ap.add_argument("--nur-browser", action="store_true")
     ap.add_argument("--bilder", default="/tmp/nachtstart")
     a = ap.parse_args()
     tmp = tempfile.mkdtemp(prefix="nachtstart_")
     try:
-        if not a.nur_browser:
+        if a.nur_scharf:
+            teil_c(os.path.abspath(a.datei), tmp)
+        elif not a.nur_browser:
             teil_a(os.path.abspath(a.datei), tmp)
+            teil_c(os.path.abspath(a.datei), tmp)
         if a.browser or a.nur_browser:
             teil_b(os.path.abspath(a.datei), tmp, a.bilder)
     finally:

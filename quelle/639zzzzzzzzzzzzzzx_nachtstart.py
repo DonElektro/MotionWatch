@@ -12,7 +12,9 @@
 #   «Nochmals prüfen» · Hinweis zur Glut unter der Asche immer dabei · Wetter schaltet sich nie von selbst ein.
 # Darum:
 #   * night_guard() (130) läuft unverändert zuerst und ganz durch; dieser Teil kommt erst danach, jeder Schritt mit eigenem try.
-#   * Feuer: eigener Faden. Der Kopf fährt nur, wenn mindestens NS_MIN_S Countdown übrig sind und kein Referenz-Scan läuft; NS_BACK_S vor
+#   * Von Hand «Nochmals prüfen» (Besitzer 25.12.2026, haupt-7): der Kopf darf auch unter NS_MIN_S und bei laufendem Schutz hin und zurück;
+#     Alarm, Person, Referenz-Scan, Transport und Servo-Sperre gehen vor. Eigene Fahrt = kein Wärme-Alarm (glut_own_warm, 639zzzw).
+#   * Feuer: eigener Faden. Der Kopf fährt von selbst nur, wenn mindestens NS_MIN_S Countdown übrig sind und kein Referenz-Scan läuft; NS_BACK_S vor
 #     dem Ende bricht die Prüfung ab (glut_check(until=…), 639zzzw), damit der Kopf zurück ist. Jemand im Bild: neuer Versuch alle
 #     NS_TRY_S bis zu dieser Grenze.
 #   * «Feuer ist aus» steht nur da, wenn in DIESEM Lauf gemessen wurde (GLUT["good"], Zeit ab dem Antippen); eine ältere Messung heisst
@@ -21,6 +23,7 @@
 #     «Nacht wird trocken» nur, wenn für jede Stunde bis zum Ende der Nacht Werte da sind.
 # ----------------------------------------------------------------------------
 NS_MIN_S, NS_BACK_S, NS_TRY_S, NS_FIRST_S = 45.0, 12.0, 2.0, 1.0
+NS_HAND_S = 24.0                                          # «Nochmals prüfen»: so long for the way there and the pictures (+ 0.8 s rest + 10 s back)
 NS_GUST, NS_OLD_S = 50, 4 * 3600
 NS = {"lock": threading.Lock(), "run": 0, "phase": "", "why": "", "t0": 0.0, "total": 0.0, "at": 0.0}
 NS_RAIN = frozenset(list(range(51, 68)) + [80, 81, 82, 95, 96, 99])
@@ -34,8 +37,8 @@ def _ns_hm(t):
 
 
 # ---- the fire --------------------------------------------------------------------------------------------------------------------
-def ns_block(now=None):
-    """why the fire cannot be measured now: "" = it can, "person" / "alarm" = try again in a moment, other codes = not in this run"""
+def ns_block(now=None, hand=False):
+    """hand: the owner tapped «Nochmals prüfen» himself - then also below NS_MIN_S and while the protection is on (25.12.2026); why the fire cannot be measured now: "" = it can, "person" / "alarm" = try again in a moment, other codes = not in this run"""
     now = time.time() if now is None else now
     if not str(CFG.get("thermal_source") or ""):
         return "nothermal"
@@ -45,25 +48,25 @@ def ns_block(now=None):
         return "person"                                  # also when the head already looks there: somebody may stand in front of the fire
     if glut_at_spot(CFG["glut_spot"]):
         return ""                                        # nothing has to move
-    if not CFG.get("armed") or ARM["at"] - now < NS_MIN_S:
+    if not hand and (not CFG.get("armed") or ARM["at"] - now < NS_MIN_S):
         return "short"
     if REFSCAN["busy"] or (globals().get("PLACE") or {}).get("busy"):
         return "scan"
     if glut_transport() or servo_blocked():
         return "servo"
-    return "alarm" if glut_alarm_busy() or KOPF.get("glance") else ""
+    return "alarm" if glut_alarm_now() or KOPF.get("glance") or KOPF.get("back") else ""
 
 
-def _ns_worker(run):
+def _ns_worker(run, hand=False):
     time.sleep(NS_FIRST_S)
     why = ""
     try:
         while NS["run"] == run:
-            why = ns_block()
+            why = ns_block(hand=hand)
             if not why:
                 NS.update(phase="check", why="")
                 moving = not glut_at_spot(CFG["glut_spot"])
-                r = glut_check("Guard tonight", until=ARM["at"] - NS_BACK_S if moving else 0.0)
+                r = glut_check("Guard tonight", until=0.0 if not moving else time.time() + NS_HAND_S if hand else ARM["at"] - NS_BACK_S)
                 if NS["run"] != run:
                     return
                 if STATE.get("persons"):
@@ -73,7 +76,7 @@ def _ns_worker(run):
                 elif re.match(r"(No|The|This) thermal", r.get("err") or ""):
                     why = "nothermal"; return
                 else:
-                    why = ns_block() or "alarm"
+                    why = ns_block(hand=hand) or "alarm"
                     if why in ("alarm", "short") and str(r.get("err")).startswith("An alarm") and not (
                             STATE.get("tracking") or KOPF.get("alarm") or KOPF.get("tamper") or KOPF.get("turn_req")):
                         why = "person"                   # somebody was in the picture only for a moment: that stopped the head
@@ -98,28 +101,28 @@ def ns_begin(again=False):
             NS.update(phase="wait", why="", t0=now)
             if not again:
                 NS.update(at=ARM["at"], total=max(0.0, ARM["at"] - now))
-            why = ns_block(now)
+            why = ns_block(now, again)
             NS.update(why=why)
             if why not in ("", "person", "alarm"):       # nothing to wait for: say so at once
                 NS.update(phase="")
                 return
-        threading.Thread(target=_ns_worker, args=(run,), daemon=True, name="nachtstart").start()
+        threading.Thread(target=_ns_worker, args=(run, again), daemon=True, name="nachtstart").start()
     except Exception as e:
         NS.update(phase="", why="servo")
         log_quiet("nachtstart.begin", e)
 
 
 def ns_again(lang=None):
-    """«Nochmals prüfen» -> (ok, text): the same limits as at the start - the head never leaves the camp while the protection is on"""
+    """«Nochmals prüfen» -> (ok, text): the owner wants it - the head may drive below 45 s and while the protection is on (the camera looks
+    away for at most about 36 s); an alarm, a person, a reference scan, the transport mode and a servo lock still come first"""
     if NS["phase"]:
         return True, ""
-    why = ns_block()
-    if why in ("", "person", "alarm") and (not why or CFG.get("armed") and ARM["at"] - time.time() >= NS_MIN_S):
+    why = ns_block(hand=True)
+    if not why or why in ("person", "alarm") and CFG.get("armed") and ARM["at"] - time.time() >= NS_MIN_S:
         ns_begin(again=True)
-        return True, ""
-    if why == "person":
-        return False, tr("Someone is in the picture", lang)
-    return False, tr("The head stays with the protection. For a new measurement tap «Guard tonight» again.", lang)
+        return True, tr("The camera looks at the fire for a moment, then back.", lang) if not why and is_armed() else ""
+    return False, tr({"person": "Someone is in the picture", "alarm": "An alarm comes first - try again in a moment.", "scan": "The reference scan has the head - try again in a moment.",
+                      "nothermal": "No thermal picture", "nospot": "No fire spot remembered"}.get(why, "The head does not move now (transport mode, emergency stop or servo fault)."), lang)
 
 
 def _ns_last(L):
@@ -398,7 +401,7 @@ NS_JS = r"""<script id="ns-js">
     if (W !== w) return; if (S && S.ok) paint(S, at); else plan(); }
   async function again(e) { const b = e.currentTarget, w = W; b.disabled = true; let S = null; const at = performance.now();
     try { S = await (await fetch("/api/nachtstart", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({lang: lang()})})).json(); } catch (x) {}
-    b.disabled = false; if (W !== w) return; if (S && S.ok) { if (!S.done && S.msg && typeof toast === "function") toast(S.msg); paint(S, at); } else if (typeof toast === "function") toast("⚠ " + ((S && S.error) || "error")); }
+    b.disabled = false; if (W !== w) return; if (S && S.ok) { if (S.msg && typeof toast === "function") toast(S.msg); paint(S, at); } else if (typeof toast === "function") toast("⚠ " + ((S && S.error) || "error")); }
   function stop() { if (!W) return; clearInterval(W.iv); clearTimeout(W.poll); W = null; }
   window.mwNachtstart = function (r) {                          // r = the answer of /api/night -> true: shown
     const S = r && r.nacht; if (!S || !window.MWFX || !MWFX.panel) return false; stop();
@@ -521,11 +524,15 @@ _HX_NS = {
     "Remember it while the fire burns": ("Merken, solange das Feuer brennt", "Mémorise-le pendant que le feu brûle", "Memorizzalo mentre il fuoco arde", "Memorisar durant ch’il fieu arda"),
     "Someone is in the picture": ("Jemand ist im Bild", "Quelqu’un est dans l’image", "C’è qualcuno nell’immagine", "Insatgi è en il maletg"),
     "Fire not checked": ("Feuer nicht geprüft", "Feu non vérifié", "Fuoco non controllato", "Fieu betg controllà"),
-    "The head stays with the protection. For a new measurement tap «Guard tonight» again.": (
-        "Der Kopf bleibt beim Schutz. Für eine neue Messung «Heute Nacht bewachen» nochmals antippen.",
-        "La tête reste avec la protection. Pour une nouvelle mesure, touche encore une fois « Garder cette nuit ».",
-        "La testa resta con la protezione. Per una nuova misura tocca di nuovo «Sorvegliare stanotte».",
-        "Il chau resta tar la protecziun. Per ina nova mesiraziun tutga anc ina giada «Survegliar questa notg»."),
+    "The camera looks at the fire for a moment, then back.": (
+        "Die Kamera schaut kurz zum Feuer, dann zurück.", "La caméra regarde brièvement le feu, puis revient.",
+        "La telecamera guarda un attimo il fuoco, poi torna.", "La camera guarda curt vers il fieu, lura enavos."),
+    "The reference scan has the head - try again in a moment.": (
+        "Der Referenz-Scan braucht den Kopf – gleich nochmals versuchen.", "Le scan de référence utilise la tête – réessaie dans un instant.",
+        "La scansione di riferimento usa la testa – riprova tra poco.", "Il scan da referenza dovra il chau – emprova pli tard anc ina giada."),
+    "The head does not move now (transport mode, emergency stop or servo fault).": (
+        "Der Kopf fährt jetzt nicht (Transportmodus, Not-Aus oder Servo-Störung).", "La tête ne bouge pas maintenant (mode transport, arrêt d’urgence ou panne de servo).",
+        "La testa ora non si muove (modalità trasporto, arresto d’emergenza o guasto del servo).", "Il chau na sa mova ussa betg (modus da transport, stop d’urgenza u disturbi dal servo)."),
     "Only the surface is measured. Embers under the ash can be missed.": (
         "Gemessen wird nur die Oberfläche. Glut unter der Asche kann fehlen.", "Seule la surface est mesurée. Des braises sous la cendre peuvent échapper.",
         "Si misura solo la superficie. Le braci sotto la cenere possono sfuggire.", "I vegn mesirà mo la surfatscha. Brasa sut la tschendra po mancar."),
@@ -559,11 +566,11 @@ hx_register(_HX_NS)
 
 # ---- the manual: one paragraph at the end of «Alarm & Camping» -----------------------------------------------------------------------------
 _HELP_NS = {
-    "de": "<b>🌙 Heute Nacht bewachen – mit Feuer und Wetter (auch im Pi-Fenster):</b> Der Schutz startet immer sofort. Im Fenster steht der Countdown und unter «Vor dem Schlafen» zwei Zeilen. <b>Feuer:</b> Ist eine Feuerstelle gemerkt und ein Wärmebild da, schaut der Kopf während des Countdowns kurz hin: «Feuer ist aus» oder «Glut noch 180 °C». Er fährt nur, wenn noch mindestens 45 Sekunden Countdown übrig sind und niemand im Bild ist; sonst steht die letzte Messung mit Uhrzeit da. Gemessen wird nur die Oberfläche, Glut unter der Asche kann fehlen. <b>Wetter:</b> aus der gespeicherten Vorhersage bis zum Ende der Nacht, mit Warnung bei Regen, Schnee, Frost und Böen ab 50 km/h. Ohne Internet steht dabei, von wann sie ist. Ist das Wetter aus, bleibt es aus. Darunter steht, was noch fehlt.",
-    "en": "<b>🌙 Guard tonight – with fire and weather (also in the Pi window):</b> the protection always starts at once. The window shows the countdown and two rows under «Before you sleep». <b>Fire:</b> with a remembered fire spot and a thermal picture the head looks there for a moment during the countdown: «The fire is out» or «Embers still 180 °C». It only moves while at least 45 seconds of the countdown are left and nobody is in the picture; otherwise the last measurement is shown with its time. Only the surface is measured, embers under the ash can be missed. <b>Weather:</b> from the stored forecast until the end of the night, with a warning for rain, snow, frost and gusts from 50 km/h. Without internet it says how old it is. If the weather is off, it stays off. Below is what is still missing.",
-    "fr": "<b>🌙 Garder cette nuit – avec feu et météo (aussi dans la fenêtre du Pi) :</b> la protection démarre toujours tout de suite. La fenêtre montre le compte à rebours et deux lignes sous « Avant de dormir ». <b>Feu :</b> avec un foyer mémorisé et une image thermique, la tête y regarde brièvement pendant le compte à rebours : « Le feu est éteint » ou « Braises encore à 180 °C ». Elle ne bouge que s’il reste au moins 45 secondes et que personne n’est dans l’image ; sinon la dernière mesure est affichée avec l’heure. Seule la surface est mesurée, des braises sous la cendre peuvent échapper. <b>Météo :</b> selon la prévision enregistrée jusqu’à la fin de la nuit, avec avertissement pour pluie, neige, gel et rafales dès 50 km/h. Sans internet, son heure est indiquée. Si la météo est désactivée, elle le reste. Dessous : ce qui manque encore.",
-    "it": "<b>🌙 Sorvegliare stanotte – con fuoco e meteo (anche nella finestra del Pi):</b> la protezione parte sempre subito. La finestra mostra il conto alla rovescia e due righe sotto «Prima di dormire». <b>Fuoco:</b> con un focolare memorizzato e un’immagine termica la testa lo guarda un attimo durante il conto alla rovescia: «Il fuoco è spento» o «Braci ancora a 180 °C». Si muove solo se restano almeno 45 secondi e nessuno è nell’immagine; altrimenti c’è l’ultima misura con l’ora. Si misura solo la superficie, le braci sotto la cenere possono sfuggire. <b>Meteo:</b> dalla previsione salvata fino alla fine della notte, con avviso per pioggia, neve, gelo e raffiche da 50 km/h. Senza internet è indicata l’ora della previsione. Se il meteo è spento, resta spento. Sotto c’è ciò che manca ancora.",
-    "rm": "<b>🌙 Survegliar questa notg – cun fieu ed aura (er en la fanestra dal Pi):</b> la protecziun cumenza adina immediat. La fanestra mussa il countdown e duas lingias sut «Avant che durmir». <b>Fieu:</b> cun in fieu memorisà ed in maletg termic guarda il chau curt là durant il countdown: «Il fieu è stizzà» u «Brasa anc 180 °C». El sa mova mo sch’i restan almain 45 secundas e nagin è en il maletg; uschiglio stat là l’ultima mesiraziun cun l’ura. I vegn mesirà mo la surfatscha, brasa sut la tschendra po mancar. <b>Aura:</b> da la previsiun memorisada fin la fin da la notg, cun avertiment per plievgia, naiv, schelira e buffadas a partir da 50 km/h. Senza internet stat là da cura ch’ella è. Sche l’aura è deactivada, resta ella deactivada. Sutvart stat tge che manca anc.",
+    "de": "<b>🌙 Heute Nacht bewachen – mit Feuer und Wetter (auch im Pi-Fenster):</b> Der Schutz startet immer sofort. Im Fenster steht der Countdown und unter «Vor dem Schlafen» zwei Zeilen. <b>Feuer:</b> Ist eine Feuerstelle gemerkt und ein Wärmebild da, schaut der Kopf während des Countdowns kurz hin: «Feuer ist aus» oder «Glut noch 180 °C». Er fährt nur, wenn noch mindestens 45 Sekunden Countdown übrig sind und niemand im Bild ist; sonst steht die letzte Messung mit Uhrzeit da. Tippst du selbst auf «Nochmals prüfen», fährt er auch später und bei laufendem Schutz: Die Kamera schaut dann kurz weg (meist wenige Sekunden, höchstens rund 36), danach geht der Kopf zurück. Ein Alarm geht immer vor. Gemessen wird nur die Oberfläche, Glut unter der Asche kann fehlen. <b>Wetter:</b> aus der gespeicherten Vorhersage bis zum Ende der Nacht, mit Warnung bei Regen, Schnee, Frost und Böen ab 50 km/h. Ohne Internet steht dabei, von wann sie ist. Ist das Wetter aus, bleibt es aus. Darunter steht, was noch fehlt.",
+    "en": "<b>🌙 Guard tonight – with fire and weather (also in the Pi window):</b> the protection always starts at once. The window shows the countdown and two rows under «Before you sleep». <b>Fire:</b> with a remembered fire spot and a thermal picture the head looks there for a moment during the countdown: «The fire is out» or «Embers still 180 °C». It only moves while at least 45 seconds of the countdown are left and nobody is in the picture; otherwise the last measurement is shown with its time. If you tap «Check again» yourself, it also moves later and while the protection is on: the camera then looks away for a moment (mostly a few seconds, at most about 36), then the head goes back. An alarm always comes first. Only the surface is measured, embers under the ash can be missed. <b>Weather:</b> from the stored forecast until the end of the night, with a warning for rain, snow, frost and gusts from 50 km/h. Without internet it says how old it is. If the weather is off, it stays off. Below is what is still missing.",
+    "fr": "<b>🌙 Garder cette nuit – avec feu et météo (aussi dans la fenêtre du Pi) :</b> la protection démarre toujours tout de suite. La fenêtre montre le compte à rebours et deux lignes sous « Avant de dormir ». <b>Feu :</b> avec un foyer mémorisé et une image thermique, la tête y regarde brièvement pendant le compte à rebours : « Le feu est éteint » ou « Braises encore à 180 °C ». Elle ne bouge que s’il reste au moins 45 secondes et que personne n’est dans l’image ; sinon la dernière mesure est affichée avec l’heure. Si tu touches toi-même « Vérifier à nouveau », elle bouge aussi plus tard et quand la protection est active : la caméra regarde alors brièvement ailleurs (souvent quelques secondes, au plus env. 36), puis la tête revient. Une alarme passe toujours d’abord. Seule la surface est mesurée, des braises sous la cendre peuvent échapper. <b>Météo :</b> selon la prévision enregistrée jusqu’à la fin de la nuit, avec avertissement pour pluie, neige, gel et rafales dès 50 km/h. Sans internet, son heure est indiquée. Si la météo est désactivée, elle le reste. Dessous : ce qui manque encore.",
+    "it": "<b>🌙 Sorvegliare stanotte – con fuoco e meteo (anche nella finestra del Pi):</b> la protezione parte sempre subito. La finestra mostra il conto alla rovescia e due righe sotto «Prima di dormire». <b>Fuoco:</b> con un focolare memorizzato e un’immagine termica la testa lo guarda un attimo durante il conto alla rovescia: «Il fuoco è spento» o «Braci ancora a 180 °C». Si muove solo se restano almeno 45 secondi e nessuno è nell’immagine; altrimenti c’è l’ultima misura con l’ora. Se tocchi tu «Controlla di nuovo», si muove anche più tardi e con la protezione attiva: la telecamera guarda via un attimo (di solito pochi secondi, al massimo circa 36), poi la testa torna. Un allarme ha sempre la precedenza. Si misura solo la superficie, le braci sotto la cenere possono sfuggire. <b>Meteo:</b> dalla previsione salvata fino alla fine della notte, con avviso per pioggia, neve, gelo e raffiche da 50 km/h. Senza internet è indicata l’ora della previsione. Se il meteo è spento, resta spento. Sotto c’è ciò che manca ancora.",
+    "rm": "<b>🌙 Survegliar questa notg – cun fieu ed aura (er en la fanestra dal Pi):</b> la protecziun cumenza adina immediat. La fanestra mussa il countdown e duas lingias sut «Avant che durmir». <b>Fieu:</b> cun in fieu memorisà ed in maletg termic guarda il chau curt là durant il countdown: «Il fieu è stizzà» u «Brasa anc 180 °C». El sa mova mo sch’i restan almain 45 secundas e nagin è en il maletg; uschiglio stat là l’ultima mesiraziun cun l’ura. Sche ti tutgas sez «Controllar anc ina giada», sa mova el er pli tard e cun la protecziun activa: la camera guarda lura curt davent (per il pli paucas secundas, maximalmain radund 36), suenter va il chau enavos. In alarm ha adina la precedenza. I vegn mesirà mo la surfatscha, brasa sut la tschendra po mancar. <b>Aura:</b> da la previsiun memorisada fin la fin da la notg, cun avertiment per plievgia, naiv, schelira e buffadas a partir da 50 km/h. Senza internet stat là da cura ch’ella è. Sche l’aura è deactivada, resta ella deactivada. Sutvart stat tge che manca anc.",
 }
 
 

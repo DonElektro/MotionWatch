@@ -43,6 +43,7 @@ GLUT_RING = 2                     # px around the fire region that belong to it 
 GLUT_COOL_S = 600.0               # the same kind of alarm at most every 10 min
 GLUT_MAX_C = 400.0                # end of the range of the MI48
 GLUT = {"busy": False, "last": None, "jpg": None, "low": None, "next": 0.0, "need_until": 0.0, "note": "", "alarm": None, "cool": {},
+        "own_until": 0.0, "own_new": False,   # «Guard tonight» drives the head: no warm alarm from the own turn / the embers (glut_own_warm)
         "good": None}                     # good: the last real measurement (a failed check only replaces «last»), for 639zzzzzzzzzzzzzzx
 _GLUT_LOCK = threading.Lock()
 PERM_GET["arm"] = tuple(PERM_GET.get("arm", ())) + ("/api/glut",)        # /api/glut and /api/glut/bild.jpg
@@ -91,7 +92,7 @@ def _glut_wanted(self):
 ThermalCam.wanted = _glut_wanted
 
 
-def glut_frames(n=GLUT_FRAMES, timeout=10.0):
+def glut_frames(n=GLUT_FRAMES, timeout=10.0, stop=None):
     """-> ([float °C pictures], '') or ([], english reason). Waits for pictures taken after the call (the head stands)."""
     if not str(CFG.get("thermal_source") or ""):
         return [], "No thermal camera chosen (Settings → Thermal camera)."
@@ -100,6 +101,8 @@ def glut_frames(n=GLUT_FRAMES, timeout=10.0):
     out, last = [], 0.0
     try:
         while time.time() - t0 < timeout and len(out) < n:
+            if stop is not None and stop():
+                return [], "An alarm comes first - try again in a moment."
             th = THERMAL
             fr, ft = (getattr(th, "frame", None), float(getattr(th, "t", 0.0) or 0.0)) if th is not None else (None, 0.0)
             if fr is not None and ft > t0 + 0.3 and ft != last:
@@ -211,7 +214,48 @@ def glut_result_text(r, lang=None):
     return ("✅ " + trf("out – at most {t}", lang, t=t)) if r["kind"] == "out" else ("⚠️ " + trf("Embers still {t} – more water, stir", lang, t=t))
 
 
+# ---- the own turn is no alarm (owner 25.12.2026, «Nochmals prüfen» while armed) -------------------------------------------------------
+GLUT_OWN_S, GLUT_OWN_TAIL_S = 60.0, 3.0                      # never longer than this / so long after the head stands at home again
+
+
+def glut_own_warm(boxes):
+    """410: the warm bodies of this picture. While «Guard tonight» turns the head to the embers and back they are the fire (or the turned
+    picture), not a body in the zone. Persons of the camera, noise and sabotage alarm as always; the limit ends it by itself."""
+    if not GLUT["own_until"]:
+        return boxes
+    if GLUT["own_new"]:                                      # back home: learn the thermal scene again (scale and movement)
+        GLUT["own_new"] = False
+        th = THERMAL
+        if th is not None:
+            th.bgsub = None; th.lo = th.hi = None; th.hits.clear()
+        return []
+    if time.time() < GLUT["own_until"]:
+        return []
+    GLUT["own_until"] = 0.0
+    return boxes
+
+
 # ---- the head: to the fire spot and back -----------------------------------------------------------------------------------
+def glut_alarm_now():
+    """«Guard tonight»: like _glut_abort, and while armed also an alarm of the last 30 s, a running escalation or a loud noise"""
+    if _glut_abort():
+        return True
+    if not is_armed():
+        return False
+    w = WATCH_REF.get("w")
+    return bool(time.time() - float(getattr(w, "last_person_time", 0) or 0) < 30.0 or PROTECT.get("esc_t")
+                or (CFG.get("noise_alarm") and "noise" in (STATE.get("present") or [])))
+
+
+def _glut_home_later(old, at):
+    """a reference scan took the head on its way: it brings it back to where it was then - so go home when the scan is over"""
+    end = time.time() + 900
+    while REFSCAN["busy"] and time.time() < end:
+        time.sleep(0.3)
+    if not REFSCAN["busy"] and abs(float(CFG["pan"]) - at[0]) < 0.6 and abs(float(CFG["tilt"]) - at[1]) < 0.6 and not glut_transport():
+        servo_goto(old[0], old[1], "glut", wait=False)       # (nobody else moved it meanwhile)
+
+
 def _glut_abort():
     return glut_alarm_busy() or bool(servo_blocked())
 
@@ -230,8 +274,10 @@ def glut_head_to(s, until=0.0):
     if KOPF.get("glance"):
         return False, None, "The head is busy (quick look) - try again in a moment."
     old = servo_pos()
+    if until:
+        GLUT.update(own_until=time.time() + GLUT_OWN_S, own_new=False)
     KOPF["glance"] = "fire"                                  # the round / parking wait, an alarm (higher rank) takes over
-    if not servo_goto(float(s["pan"]), float(s["tilt"]), "glut", wait=True, stop=(lambda: _glut_abort() or time.time() >= until or bool(REFSCAN["busy"])) if until else _glut_abort, timeout=25.0):
+    if not servo_goto(float(s["pan"]), float(s["tilt"]), "glut", wait=True, stop=(lambda: glut_alarm_now() or time.time() >= until or bool(REFSCAN["busy"])) if until else _glut_abort, timeout=25.0):
         return True, old, "An alarm comes first - try again in a moment." if glut_alarm_busy() else "The head was interrupted."
     time.sleep(0.8)                                          # settle (the module filters over ~0.2 s)
     return True, old, ""
@@ -241,8 +287,16 @@ def _glut_head_back(moved, old, until=0.0):
     try:
         if until:                                             # «Guard tonight»: a person who walks away does not keep the head at the fire -
             stop = lambda: bool(REFSCAN["busy"] or STATE.get("tracking") or KOPF.get("alarm") or KOPF.get("tamper") or KOPF.get("turn_req") or servo_blocked())
-            if moved and old is not None and not stop() and not glut_transport():
-                servo_goto(old[0], old[1], "glut", wait=True, stop=stop, timeout=10.0)      # - it waits, so the next try starts from the right place
+            if moved and old is not None and not glut_transport():
+                home = not stop() and servo_goto(old[0], old[1], "glut", wait=True, stop=stop, timeout=10.0)   # - it waits, so the next try starts from the right place
+                if home:
+                    GLUT.update(own_new=True, own_until=time.time() + GLUT_OWN_TAIL_S)
+                elif REFSCAN["busy"]:
+                    threading.Thread(target=_glut_home_later, args=(old, (float(CFG["pan"]), float(CFG["tilt"]))), daemon=True, name="glut-home").start()
+                elif stop():                                  # an alarm has the head: it goes home after it (162), and every alarm counts again
+                    GLUT["own_until"] = 0.0
+                    if CFG.get("kopf_on") and not KOPF.get("back"):
+                        KOPF["back"] = {"pos": (float(old[0]), float(old[1])), "since": 0.0, "why": "after the alarm"}
         elif moved and old is not None and not _glut_abort() and not glut_transport():
             servo_goto(old[0], old[1], "glut", wait=False)
     finally:
@@ -296,7 +350,7 @@ def glut_check(who="web", auto=False, until=0.0):
             if why:
                 r = {"kind": "err", "err": why}
         if r is None:
-            fr, err = glut_frames(timeout=max(1.0, min(10.0, until - time.time())) if until else 10.0)
+            fr, err = glut_frames(timeout=max(1.0, min(10.0, until - time.time())), stop=glut_alarm_now) if until else glut_frames()
             if err:
                 r = {"kind": "err", "err": err}
             else:
