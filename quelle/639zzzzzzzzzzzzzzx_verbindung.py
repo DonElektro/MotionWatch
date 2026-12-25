@@ -20,6 +20,7 @@
 # ----------------------------------------------------------------------------
 LOCK_DENY_PATHS.add("/api/verbindung")
 APPKEY_DENY_PATHS.add("/api/verbindung")
+DEMO_BLOCK = tuple(DEMO_BLOCK) + ("/api/verbindung",)     # wraps: DEMO_BLOCK (like /api/wifi: the demo switches nothing)
 CN_OWN_IP = "10.42.0.1"
 CN_MODES = {"auto": ("Automatic", "known networks, otherwise own Wi-Fi"), "hotspot": ("Own Wi-Fi at boot", "own Wi-Fi at every start"),
             "client": ("Only known networks", "known networks, never the own Wi-Fi")}
