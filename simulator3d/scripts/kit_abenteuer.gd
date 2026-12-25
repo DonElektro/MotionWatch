@@ -1271,7 +1271,11 @@ func _process(dt: float) -> void:
 	if phase in ["pause", "ende"]:
 		ein = {}
 		if main.padmap != null:
-			main.padmap.karten_tick(hud._menu if phase == "pause" else hud._ende, main.padmap.devices(), func(): if phase == "pause": pause(false))
+			main.padmap.karten_tick(hud._menu if phase == "pause" else hud._ende, main.padmap.devices(), func():
+				if phase == "pause" and hud._fundbuch != null:            # B in the book: back to the pause menu (Besitzer 25.12.2026)
+					hud.fundbuch(false)
+				elif phase == "pause":
+					pause(false))
 	if k3 != null and phase != "pause":                      # Pause: Rätsel lesen die Tastatur selbst (Esc / Enter am Schloss) - alles ruht
 		ein = k3.tick(dt, ein)
 	if _wechsel_wunsch:
@@ -1350,6 +1354,8 @@ func spaet(dt: float, real_dt: float) -> void:
 	if not running or phase == "laden" or figur == null or not figur.ok():
 		return
 	var ein: Dictionary = get_meta("_ein", {})
+	if par.bruecke != null:
+		par.bruecke.tick(self, dt)
 	if not _wasser_frame():
 		figur.nach(dt, ein)
 	if not nach_klettern.is_empty() and figur.zustand == "boden":
@@ -1488,10 +1494,10 @@ func eingabe(dt: float) -> Dictionary:
 		else:
 			_test = {}
 	k = k.limit_length(1.0)
-	var cam: Camera3D = main.view_cam
-	var fw := -cam.global_transform.basis.z
+	var cb: Basis = regie.lauf_basis() if regie != null else main.view_cam.global_transform.basis   # (Ausblick: the direction stays)
+	var fw := -cb.z
 	if absf(fw.y) > 0.97:
-		fw = cam.global_transform.basis.y                      # the view from above: «up» on the screen is forward
+		fw = cb.y                      # the view from above: «up» on the screen is forward
 	fw.y = 0.0
 	fw = fw.normalized() if fw.length() > 0.01 else Vector3(0, 0, -1)
 	var rt := fw.cross(Vector3.UP).normalized()

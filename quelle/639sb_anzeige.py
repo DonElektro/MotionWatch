@@ -4,7 +4,8 @@
 #@ Überschreibt: App._build_header (639s)
 #@ Startet: –
 #@ Tests: werkzeuge/anzeige_logo_test.py, anzeige_selftest
-#@ Entscheide: 3× aufs Logo = Anzeige, im gleichen Tab (Besitzer 23.12.2026 23:26, Codewort); Besitzer und Familie ja, Kind / Freund / «Nur ansehen» / Gäste nein
+#@ Entscheide: 3× aufs Logo = Anzeige, im gleichen Tab (Besitzer 23.12.2026 23:26, Codewort); Besitzer und Familie ja, Kind / Freund / «Nur ansehen» / Gäste nein;
+#@   die Adresse steht auch im Pi-Fenster «Einfach» (Besitzer 24.12.2026 18:03, Codewort)
 # ----------------------------------------------------------------------------
 #   * 3 Tipper innerhalb ANZEIGE_TAP_MS, danach ANZEIGE_WAIT_MS Ruhe: ein 4. Tipper bricht ab (7 = Murmeltier, 510). Ein einzelner Tipper wird
 #     nie verzögert (die Tipper werden nur gezählt); langer Druck (639s) und Versionsnummer (584) bleiben.
@@ -19,7 +20,7 @@ TEXTS.append(("Device & help", "anzeige_url", "Address of the display page (3 qu
 TEXT_SPECS["anzeige_url"] = ("secret", None)
 USER_SETTINGS_DENY.add("anzeige_url"); APPKEY_DENY_KEYS.add("anzeige_url"); LOCK_DENY_KEYS.add("anzeige_url")
 AUDIT_SECRET_KEYS.add("anzeige_url")
-MENU_MAIN.add("anzeige_url")                              # «Simple» shows it too
+SIMPLE_KEYS.add("anzeige_url")                            # «Simple» shows it too (web and window; MENU_MAIN alone hides it in the window)
 APPKEY_DENY_PATHS.add("/api/anzeige")
 
 ANZEIGE_TAP_MS = 700                                      # the three taps

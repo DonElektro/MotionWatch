@@ -222,7 +222,8 @@ def testv_fixed(mode, data_dir, push, ackpin=""):
         d.update(email_on=False, sms_on=False, webpush_on=False, mqtt_on=False)
     if mode == "side":
         d.update(thermal_on=False, thermal_alarm=False, light_white="off", light_ir="off", patrol=False, track_person=False,
-                 btn_on=False, nightvision=False, nightvision_auto=False, siren_on=False, relays_on=False, noise_alarm=False, mqtt_on=False)
+                 btn_on=False, nightvision=False, nightvision_auto=False, siren_on=False, relays_on=False, noise_alarm=False, mqtt_on=False,
+                 buero_status_on=False)            # 639sc: the real MoveEye next to it writes the file
     if ackpin:
         d["btn_gpio_ack"] = ""                         # the watcher holds this button (5 s = back to normal)
     return {k: v for k, v in d.items() if k in CFG}

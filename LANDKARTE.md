@@ -54,7 +54,7 @@ Flask-App in `WebStream.start`; die Routen späterer Teile tragen sich mit einer
 1. Server, Anmeldung, die Routen – `WebStream.start` (550), `web_serve` (550), `web_make_server` (550)
 2. Rechte der Benutzer mit Rolle (alle ausser Administrator, `role_guard`): Liste der späteren Teile statt Hüllen (der zuletzt eingetragene fragt zuerst, `ROLE_NEXT` = weiter), sonst Teil 040 – `role_allows` (040), `ROLE_HOOKS` (040 (25 Einträge aus 25 Teilen, Liste unten)), `ROLE_NEXT` (040)
 3. Routen späterer Teile: Liste, in Teil-Reihenfolge aufgerufen (zuerst der SmallTV, 552) – `ROUTE_HOOKS` (550 (108 Einträge aus 107 Teilen, Liste unten)), `smalltv_routes` (552)
-4. Seiten-Vorlagen – `WEB_PAGE` (530 (+95 Teile ändern es)), `HELP_PAGE` (540 (+163 Teile ändern es))
+4. Seiten-Vorlagen – `WEB_PAGE` (530 (+95 Teile ändern es)), `HELP_PAGE` (540 (+164 Teile ändern es))
 5. gemeinsame Teile einer Seite (`/*COMMON*/`, `/*ALERTS*/`, `<!--NAV-->`) über render_page, danach die Filter der späteren Teile (Liste statt Hüllen) – `render_page` (510), `PAGE_FILTERS` (510 (61 Einträge aus 61 Teilen, Liste unten)), `COMMON_JS` (510 (+1 Teile ändern es)), `HEADER_JS` (510), `ALERT_JS` (510 (+1 Teile ändern es)), `nav_html` (470 → 639zzo → 639zzzc → **639zzzi_favoriten**)
 6. Unterseiten-Hülle «MWFX» (Mehr, Unterseiten) – `UF_JS` (639zzzzx)
 7. Texte und Sprachen (Schlüssel = englischer Text) – `tr` (560 → **639c**), `DE` (560), `TRX` (050), `hx_register` (560), `web_texts` (030 → **639c**)
@@ -431,13 +431,13 @@ Phase 2: ein späterer Teil hängt sich nicht mehr mit einer Hülle ein, sondern
 - `TK_ENUM_HOOKS` (570, 1 Einträge): 639zzzzzzzzzzzzzy `_lpk_tk_enum`
 - `TK_STYLE_HOOKS` (570, 1 Einträge): 639zzzzzzzzzzzzzy `_ap_style`
 
-## quelle/ – 466 Teile
+## quelle/ – 467 Teile
 
 Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klassen aus anderen Teilen (ohne die überall gebrauchten), «genutzt von» = so viele andere Teile rufen etwas aus diesem Teil auf. «überschreibt» = Namen, die ein früherer Teil schon definiert (in Klammern der direkte Vorgänger), «wird überschrieben von» = spätere Teile mit demselben Namen (ganze Kette oben unter «Ketten»), «ergänzt» = neue Methoden einer Klasse aus einem anderen Teil (`App._x = …`), «startet beim Laden» = Threads / atexit auf oberster Ebene. «Themen (CI)» = welche Tests eine Änderung hier auslöst (`werkzeuge/ci_auswahl.py`), «Tests» = Tests, die den Teil nennen (Datei, `ci_tests.txt`, Selbsttest).
 
 Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `hx_register`, `is_armed`, `log_event`, `log_quiet`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 2105 Zeilen
+### `000_kopf_aenderungen.py` · 2108 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 - Einstieg (Kopf): Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 - Entscheide (Kopf): Name MoveEye ab 2.96.0, interne Namen bleiben (CLAUDE.md); jede Änderung = neue Version (drei Spuren, 03.11.2026)
@@ -455,13 +455,13 @@ Importe, Version (APP_VERSION), Ordner für Einstellungen.
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/release_skript_test.py`, `werkzeuge/selbsttest_ordner_test.py`, `werkzeuge/sigterm_test.py`, `werkzeuge/sim_manifest_test.py`, `werkzeuge/testversion_test.py`, `werkzeuge/versionen_spuren_test.py`
 
-### `012_zusatzdaten.py` · 239 Zeilen
+### `012_zusatzdaten.py` · 241 Zeilen
 Zusatzdaten laden (moveeye_daten_X_Y_Z.zip neben dem Programm: grosse Web-Seiten, Bilder, Übersetzungen, ältere Änderungen).
 - Einstieg (Kopf): _zd() (Literal aus der ZIP), zd_exec() (Programmtext …_PY), _zd_fn() (Selbsttests), zd_source(), ZD_SHA256
 - Entscheide (Kopf): Zusatzdatei (Besitzer 31.10.2026): grosse Literale in moveeye_daten_X_Y_Z.zip, die Signatur der Hauptdatei bürgt über ZD_SHA256; ohne ZIP läuft der Kern
 - Funktionen: `_zd_read`, `_zd_open`, `_zd`, `zd_exec`, `_zd_fn`, `_zd_hx`, `_zd_hx_en`, `_zd_hxk`, `zd_source`
 - Klassen: `_ZDDict` (1 Methoden)
-- genutzt von: 114 Teilen
+- genutzt von: 115 Teilen
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/markier_karte_test.py`
 
@@ -473,7 +473,7 @@ CFG: alle Einstellungen mit Standardwerten.
 - Einstellungen: `detection_on`, `highlight_red`, `show_tracks`, `show_mask`, `show_hud`, `sensitivity`, `min_area`, `shadow_filter`, `shadow_ratio_max`, `shadow_ratio_min`, `walk_frames`, `walk_min_speed`, `walk_max_speed`, `speed_consistency`, `person_sticky`, `car_filter`, `car_aspect`, `car_speed`, `car_area_frac`, `rain_auto`, `rain_mode`, `rain_threshold`, `wind_auto`, `wind_threshold`, `wind_boost_max`, `ai_enabled`, `ai_require`, `ai_conf`, `ai_every`, `night_strict`, `size_check`, `ai_zoom`, `ai_model`, `ai_own_url`, `show_objects`, `object_conf`, `loop_on`, `loop_hours`, `loop_fps`, `ext_on`, `ext_token`, `rtsp_on`, `rtsp_port`, `storage_path`, `record`, `record_dir`, `record_tail`, `record_max_gb`, `snapshot_on_person`, `rec_marks`, `lowlight_auto`, `lowlight_threshold`, `lowlight_gap`, `lowlight_hold`, `lowlight_view`, `notify_url`, `notify_cooldown`, `proc_width`, `auto_tune`, `calib_seconds` … (+427)
 - wird überschrieben von: `log_event` → 163a; `push_alert` → 163a, 639zzzzv_vorlesen, 639zzzzzg
 - nutzt: 072_servo_planer (servo_blocked, servo_driver_note, servo_pos, srv_axis_limits); 120_eigenes_wlan_uhr_ort (gps_tag_jpg); 135_schutz (protect_on_alert); 141_makeover_uebungen (drill_note); 142_makeover_statistik_demo (rover_on_alarm); 390_protokoll_bedienermodus (log_rotate); 639zzzo_apple_home (homekit_on_alert)
-- genutzt von: 255 Teilen
+- genutzt von: 256 Teilen
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/stille_fehler_test.py` · Selbsttest `log_lock_selftest` (395), `log_quiet_selftest` (395)
 
@@ -1300,14 +1300,14 @@ Pi ausschalten / neu starten.
 - genutzt von: 7 Teilen
 - Themen (CI): hardware, pidienst, programm
 
-### `410_motionwatch_kern.py` · 1325 Zeilen
+### `410_motionwatch_kern.py` · 1327 Zeilen
 KERN: die Erkennungs-Schleife (Bewegung, Personen, Alarm).
 - Einstieg (Kopf): MotionWatch (run, _run_loop, handle_recording, foreground, classify), alarm_note() + ALARM_NOTE_HOOKS (Beobachter der Alarm-Entscheide, 5.23.0)
 - Entscheide (Kopf): Prüfstand vor und nach Änderungen an der Erkennung (CLAUDE.md «Prüfstand»)
 - Funktionen: `alarm_note`, `lowlight_selftest`
 - Klassen: `MotionWatch` (24 Methoden)
 - wird überschrieben von: `MotionWatch._eco` → 639zzz; `MotionWatch._lowlight_decide` → 639zzt, 639zzz; `MotionWatch.foreground` → 639zzt, 639zzz; `MotionWatch.no_camera_frame` → 639u; `MotionWatch.track` → 416
-- nutzt: 190_relais_wetter_tracker (AutoTuner, RelayManager, Tracker, WeatherAnalyzer …); 418_feste_fehlperson (animal_track_decide, fixp_animal_note, fixp_animal_of, fixp_draw …); 250_klatschen_bluetooth_ton (AudioMonitor, SoundEvents, bt_available, bt_keeper …); 060_sicherung_schutz_klima (Backup, EnvSensor, LensCheck, Notifier …); 030_zonen_anwesenheit_zeitplaene (PresenceMonitor, Scheduler, ZoneWatch, apply_privacy …); 162_kopf_auto (kopf_frame, kopf_motion_gain, kopf_track_blocked, kopf_wild_active …); 180_ki_tierarten_helfer_tunnel (AIDetector, alarm_track_begin, alarm_track_sample, species_for …); 120_eigenes_wlan_uhr_ort (gps_now, gps_tag_jpg, gps_tag_video, hotspot_password) · +44 Teile
+- nutzt: 190_relais_wetter_tracker (AutoTuner, RelayManager, Tracker, WeatherAnalyzer …); 418_feste_fehlperson (animal_track_decide, fixp_animal_note, fixp_animal_of, fixp_draw …); 250_klatschen_bluetooth_ton (AudioMonitor, SoundEvents, bt_available, bt_keeper …); 060_sicherung_schutz_klima (Backup, EnvSensor, LensCheck, Notifier …); 030_zonen_anwesenheit_zeitplaene (PresenceMonitor, Scheduler, ZoneWatch, apply_privacy …); 162_kopf_auto (kopf_frame, kopf_motion_gain, kopf_track_blocked, kopf_wild_active …); 180_ki_tierarten_helfer_tunnel (AIDetector, alarm_track_begin, alarm_track_sample, species_for …); 120_eigenes_wlan_uhr_ort (gps_now, gps_tag_jpg, gps_tag_video, hotspot_password) · +45 Teile
 - genutzt von: 8 Teilen
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/almanach_test.py` · Selbsttest `cleanup_stuck_selftest` (395), `lowlight_selftest`
@@ -1828,7 +1828,7 @@ Mithören im Simulator – aus dem Feld «mic» des 3D-Simulators (Pegel, Hinter
 - Einstieg (Kopf): tr(), trf(), tr_err(), hx_register(), DE, THEMES
 - Funktionen: `tl_status_text`, `tr_err`, `tr`, `trf`, `tr_status`, `hx_register`
 - wird überschrieben von: `tl_status_text` → 639zzzzzx; `tr` → 639c; `tr_err` → 639zx
-- genutzt von: 346 Teilen
+- genutzt von: 347 Teilen
 - Themen (CI): programm, web
 - Tests: `werkzeuge/stego_test.py`
 
@@ -2655,7 +2655,7 @@ Bedienleiste und einklappbarer Kopf (ein gemeinsamer Baustein für jede Web-Seit
 - Themen (CI): programm, web
 - Tests: `werkzeuge/joystick_klappen_test.py`, `werkzeuge/lange_seiten_klappen_test.py`, `werkzeuge/led_punkte_test.py`, `werkzeuge/leiste_test.py`, `werkzeuge/seiten_tempo_test.py`, `werkzeuge/wasdas_zoom_test.py` · Selbsttest `_mwb_selftest`
 
-### `639p_ui_gemeinsam.py` · 2977 Zeilen
+### `639p_ui_gemeinsam.py` · 3015 Zeilen
 gemeinsame Menü-Datei MoveEye ↔ MoveEye Sim (simulator3d/ui_gemeinsam.json, P1 «totale Integration», Besitzer 31.10.2026): Gruppen-IDs, Namen, Symbole, Reihenfolge, Texte der Leiste, geteilte Einstellungen; Selbsttest prüft beide Seiten dagegen.
 - Einstieg (Kopf): UI_GEMEINSAM (simulator3d/ui_gemeinsam.json, von bauen.py eingebettet – nicht von Hand ändern), ui_gem_tr(), ui_gem_gid(), ui_gem_groups(), sim_features(), ui_gem_check()
 - Entscheide (Kopf): eine Einfach/Experte-Wahl, eine Sprache, Auf-/Zuklappen nicht teilen, «Sensoren» → «Zusatzgeräte» (Besitzer 31.10.2026); Unterabschnitte und Gruppen der Einstellungen (06.12.2026); Theme bleibt pro Gerät (01.11.2026)
@@ -2701,10 +2701,10 @@ schneller Zugang zum Entwickler-Bereich – langer Druck (etwa 0,8 s) aufs MoveE
 - Themen (CI): pi-claude, programm, rechte
 - Tests: Selbsttest `_devz_selftest`
 
-### `639sb_anzeige.py` · 326 Zeilen
+### `639sb_anzeige.py` · 327 Zeilen
 «Anzeige» – 3× schnell auf das MoveEye-Logo tippen öffnet eine eigene Webseite des Besitzers (Adresse in den Einstellungen, leer ab Werk).
 - Einstieg (Kopf): _pf_anzeige() (in PAGE_FILTERS), ANZEIGE_JS, anzeige_url_ok() (auch für set_text, 030), anzeige_may(), _anzeige_routes() (ROUTE_HOOKS: GET /api/anzeige), App._build_header (Fenster), Einstellung anzeige_url
-- Entscheide (Kopf): 3× aufs Logo = Anzeige, im gleichen Tab (Besitzer 23.12.2026 23:26, Codewort); Besitzer und Familie ja, Kind / Freund / «Nur ansehen» / Gäste nein
+- Entscheide (Kopf): 3× aufs Logo = Anzeige, im gleichen Tab (Besitzer 23.12.2026 23:26, Codewort); Besitzer und Familie ja, Kind / Freund / «Nur ansehen» / Gäste nein; die Adresse steht auch im Pi-Fenster «Einfach» (Besitzer 24.12.2026 18:03, Codewort)
 - Funktionen: `anzeige_url_ok`, `anzeige_may`, `_ra_anzeige`, `_anzeige_routes`, `_pf_anzeige`, `_help_anzeige`, `_anzeige_tk_build_header`, `_anzeige_tap`, `_anzeige_open`, `anzeige_selftest`
 - Routen: `/api/anzeige`
 - Einstellungen: `anzeige_url`
@@ -2715,6 +2715,16 @@ schneller Zugang zum Entwickler-Bereich – langer Druck (etwa 0,8 s) aufs MoveE
 - genutzt von: 1 Teilen
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: `werkzeuge/anzeige_logo_test.py` · Selbsttest `anzeige_selftest`
+
+### `639sc_buero_status.py` · 195 Zeilen
+«Status fürs Büro ablegen» – der Zustand von MoveEye als kleine Datei ~/Public/moveeye-status.json (ab Werk aus).
+- Einstieg (Kopf): buero_status() (Inhalt der Datei), bst_write(), bst_tick(), bst_start() (Aufruf in 410, MotionWatch.__init__), Einstellung buero_status_on
+- Entscheide (Kopf): (Besitzer 24.12.2026, Codewort 17:03) ab Werk aus; nur für den eigenen Benutzer lesbar (0600); «ausgeloest» nur, solange eine Person im Bild und der Schutz scharf ist; beim Ausschalten einmal «an»: false; Schalter in Web und Pi-Fenster, nicht im Simulator
+- Funktionen: `_bst_num`, `buero_status`, `bst_write`, `bst_tick`, `bst_end`, `bst_loop`, `bst_start`, `_help_bst`, `bst_selftest`
+- Einstellungen: `buero_status_on`
+- genutzt von: 1 Teilen
+- Themen (CI): hardware, programm
+- Tests: `werkzeuge/buero_status_test.py` · Selbsttest `bst_selftest`
 
 ### `639t_kopf.py` · 658 Zeilen
 der gemeinsame Kopf (ein Baustein für jede Web-Seite, das Pi-Fenster und den Simulator): feste Knöpfe ? · 🔔 · ↻ · DE · ☰ · ⛶ · ▲ · 🛠 in fester Reihenfolge, seiteneigene Knöpfe im ☰-Menü («Diese Seite»), und die Ein-/Ausblenden-Listen als Chips mit Symbol in Gruppen.
@@ -4668,7 +4678,7 @@ echtes https-Zertifikat über Tailscale («tailscale cert <name>.ts.net») für 
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: `werkzeuge/claude_ordner_test.py`, `werkzeuge/dateimanager_test.py`, `werkzeuge/entwickler_kopie_test.py`, `werkzeuge/rollen_gleich_test.py`, `werkzeuge/schliessen_alle_test.py` · Selbsttest `dk_selftest` (639zzzzzzzt_entwickler_kopie), `dm_selftest` (639zzzzzzzt_dateimanager), `tsc_selftest`
 
-### `639zzzzzzzu_testversion.py` · 1605 Zeilen
+### `639zzzzzzzu_testversion.py` · 1606 Zeilen
 «Testversion» – die Entwickler-Kopie (639zzzzzzzt) bauen und NEBEN dem echten MoveEye starten (eigener Port, eigene Datenkopie, ohne Hardware, Standbild vom echten MoveEye), oder «Auf Testversion wechseln» (echtes MoveEye pausiert ganz, die Testversion läuft an seiner Stelle mit Hardware; ein Wächter im echten MoveEye bringt es zurück).
 - Einstieg (Kopf): _ra_639zzzzzzzu_testversion() (ROLE_HOOKS), _639zzzzzzzu_routes() (ROUTE_HOOKS: /api/testv_child (POST), /api/testversion (POST)), testv_base(), testv_state_file(), testv_back_file(), TestvStill
 - Entscheide (Kopf): Testversion neben dem echten MoveEye, ohne Hardware, Kamera als Standbild, Rückweg 10 Min. (Besitzer 05.12.2026)
@@ -5258,6 +5268,9 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `bergkarte_test.gd` – Test ohne Bild: das Kartenpaket «Bergtal» (MoveEye 639zzzzzt) passt zu den Daten des Simulators.
 - `bergkarte_test.py` – MoveEye: Test der Bergtal-Karte (Teil 639zzzzzt, werkzeuge/bergkarte/paket.py).
 - `bergtal_morgen_test.gd` – Test (ohne Bild): der Morgen im Bergtal in einer Welt (alte Szene als Ort im Tal, worlds.gd). Dort ist `spot` der Ort
+- `bergtal_stil_bilder.gd` – Vergleichsbilder «Bergtal im Stil von Kapitel 7» (bergtal_stil.gd): jede Stelle im selben Lauf mit und ohne Stil (gleiche Uhrzeit,
+- `bergtal_stil_hp.py` – Vergleichsbilder und Nachweis für bergtal_stil.gd auf dem HP (docs/regeln/Testen_CI.md «HP-Testweg»), eine Zeile in hp_test.txt je Lauf:
+- `bergtal_stil_test.gd` – Bergtal im Stil von Kapitel 7 (bergtal_stil.gd) ist NUR das Fenster des Spielers, ohne Bild geprüft:
 - `betroffen.py` – Welche Tests betrifft diese Änderung? – die betroffenen ZUERST, die grosse Prüfung einmal am Schluss (Besitzer 23.12.2026,
 - `bildstrom_test.py` – Test der Kamerabilder im Browser (3.55.2, Fehler «Bilder oft schwarz – noch kein Bild» am iPhone / iPad).
 - `bioclip_bauen.py` – BioCLIP-Dateien für «🌿 Bestimmen» im Datentausch (MoveEye Teil 639zzd) bauen – läuft im Workflow «BioCLIP»
@@ -5269,6 +5282,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `boden_halme.py` – Grafik Schritt 4 «Streuobjekte», Nahfeld: die Halm-Textur der Grasbüschel (simulator3d/texturen/boden_halme.png).
 - `boden_streu_test.gd` – Test Grafik Schritt 3 «Boden» + Schritt 4 «Streuobjekte» im Bergtal (Besitzer 21.12.2026), ohne Bild:
 - `boden_texturen.py` – Boden-Texturen (Grafik Schritt 3, 21.12.2026): CC0-Materialien von ambientCG klein machen für simulator3d/texturen/.
+- `buero_status_test.py` – Test «Status fürs Büro ablegen» (MoveEye Teil 639sc, Besitzer 24.12.2026, Codewort 17:03) – ohne Browser, ohne Netz:
 - `camping_bilder.gd` – Bilder und Messung der Szene «Camping-Platz» (Grafik), ohne Fenster unter Xvfb:
 - `camping_schoen_test.gd` – Test Grafik «Campingplatz» (Besitzer 22.12.2026), ohne Bild:
 - `camping_schoen_welten_test.gd` – Test Grafik «Campingplatz» Paket 2 (Freigabe 22.12.2026), ohne Bild: Wohnwagen, Velo, Fahne, Wäscheleine in allen Szenen und die
@@ -5437,6 +5451,9 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `kit_k7_spielbilder.gd` – Bilder aus dem laufenden Spiel von Kapitel 7 (Räuberleiter, Ringblick, Bellen, Lia unterwegs), dazu die Anzeige (<name>_ui.png).
 - `kit_k7_test.gd` – Kapitel 7 ohne Bild, das ganze Tal: die Figur läuft vom Spalt bis zum Rastplatz, macht jede Station (Stufe zu dritt, Trittsteine
 - `kit_kette_test.gd` – «Die Karte des Grossvaters»: Kapitel um Kapitel (22.11.2026), mit der echten Welt, ohne Bild:
+- `kit_klettern_test.gd` – Klettern und Brücke (Gameplay G1 / G3, Besitzer 24.12.2026), mit der echten Welt, ohne Bild:
+- `kit_land_bilder.gd` – Vergleichsbilder der Landschaft: die Kapitel 1 bis 7 der Grossvater-Geschichte, so wie sie ein Spieler sieht (Folgekamera),
+- `kit_land_test.gd` – Landschaft der Kapitel 2, 4 und 5 (schlucht_optik.gd) ist NUR das Bild, ohne Bild geprüft:
 - `kit_maggie_frei_test.gd` – Test «Kapitel: jederzeit Maggie steuern» (Besitzer 29.11.2026, 11:51), Kapitel 2, echte Welt, ohne Bild:
 - `kit_punkt_test.gd` – Leuchtender Punkt und «Zum nächsten Abschnitt springen» in allen Schritten der 6 Kapitel («Die Karte des Grossvaters»,
 - `kit_rollen_test.gd` – Test «Die eigene Spielfigur passt zur Rolle» (Besitzer 22.12.2026), ohne Bild, mit der echten Welt (main.tscn):
@@ -5459,6 +5476,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `kopf_scroll_test.py` – Test «Kopf fährt beim Scrollen als Ganzes weg» (Teil 639tb, Besitzer 12.12.2026, Variante B).
 - `kopf_selbst_test.gd` – Test «Kopf steuern ohne MoveEye» (scripts/kopf_selbst.gd) - ohne Bild, ohne Welt, mit einer Ersatz-Hauptszene:
 - `labor_feedback_test.py` – Test «Feedback aus dem Roboter-Labor» (Teil 639zzzzw_labor_feedback, Besitzer 29.11.2026): die Labor-Seite auf der
+- `land_bilder_hp.py` – Landschaftsbilder (kit_land_bilder.gd) über den HP-Testweg (docs/regeln/Testen_CI.md «HP-Testweg»), eine Zeile in hp_test.txt je Lauf:
 - `landkarte.py` – Code-Landkarte: schreibt LANDKARTE.md im Wurzelordner und quelle/THEMEN.md (Besitzer 05.12.2026 «mobile Entwicklung»,
 - `landkarte_test.py` – Test der Code-Landkarte (werkzeuge/landkarte.py -> LANDKARTE.md + quelle/THEMEN.md): deterministisch, aktuell, Inhalt pro Teil,
 - `lange_seiten_klappen_test.py` – Test «lange Seiten einklappbar» (Teil 639wl + 540 / 639zzz / 639zzzzk_blinki_zzz_steuern / 639zzzg / 639wd / 639o; Besitzer 15.12.2026).
@@ -5573,6 +5591,8 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `schach_fern_test.py` – Test «Schach zu zweit mit je einem Handy» (MoveEye Teil 639zzr + games/schach/fern.js).
 - `schliessen_alle_test.py` – Schliessen-Knopf überall (Besitzer 05.12.2026): am Handy läuft MoveEye oft in einem Vollbild-Browser OHNE Zurück-Taste.
 - `schliessen_test.py` – Test «jede Seite hat einen Weg zurück» (Besitzer 15.11.2026: «Fenster, das ich nicht mehr zukriege»).
+- `schlucht_bilder.gd` – Vergleichsbilder Kapitel 2, 4 und 5 (schlucht_optik.gd): jede Stelle «vorher» und «nachher» im gleichen Lauf (die Optik wird ab- und
+- `schlucht_bilder_hp.py` – Vergleichsbilder vorher / nachher für Kapitel 2, 4 und 5 (schlucht_bilder.gd) über den HP-Testweg, eine Zeile in hp_test.txt je Lauf:
 - `schriftzug_erzeugen.py` – –
 - `seiten_gleich_test.py` – Seiten gleich (Phase 2, P8b, 11.12.2026): render_page über die Liste PAGE_FILTERS statt über ~40 Hüllen.
 - `seiten_tempo_test.py` – Test Seiten-Tempo (Besitzer 18.12.2026 19:10): /settings und /protect schneller sichtbar, Verhalten gleich.
@@ -5597,6 +5617,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `sim_manifest_test.py` – Drei Spuren: MoveEye nimmt einen Simulator, dessen Prüfsumme NUR im signierten Block «sim» von versions.json steht.
 - `sim_mini_test.gd` – Test «Mini-Kästchen» (mini.gd, Fehler des Besitzers 29.11.2026, Sim 3.83.0, Windows): verkleinert im Roboter-Labor ragte
 - `sim_push_ruhe_test.py` – Test «Simulator verbinden ist kein Stromausfall» (4.17.1, Teil 639zzzzq + 100 BatteryMonitor.tick).
+- `sim_schutzanzeige_test.gd` – Test «Schutz-Anzeige im Handy-Modus» (Besitzer 24.12.2026: «● Aus» lag über «Tageszeit» in der Leiste): der echte Simulator in
 - `sim_servo_typ_test.gd` – Test «Servo-Typ pro Achse» im Simulator (Sim 3.101.0, wie MoveEye 4.89.0 Teil 639zzzzzzzzzzv) – ohne Bild, mit Ersatz-Hauptszene.
 - `sim_sprache_test.gd` – Test der Simulator-Sprachen (i18n.gd): Übersetzungen, Fallbacks, Platzhalter, Wahl / MoveEye-Sprache.
 - `sim_stil_test.gd` – Sim 3.118.0: Stil «Klassisch / Apple» im Simulator (wie MoveEye Teil 639zzzzzzzzzzzzzv, Besitzer 21.12.2026).
@@ -5632,6 +5653,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `story_karten_test.gd` – Test «Karten der Geschichten» (Besitzer 02.11.2026) ohne Bild, mit der echten Welt (main.tscn):
 - `swisstopo_karte_test.py` – MoveEye: Test der «swisstopo-Karte» (Idee 32, Teil 639zzq, werkzeuge/karten/swisstopo.py).
 - `symbole_tk.py` – Die Linien-Symbole des Kopfs (Teil 639zzzc, MWI) für das Pi-Fenster: Tk kann kein SVG zeichnen - darum Alpha-Masken
+- `tal_optik_test.gd` – Landschaft der Kapitel 1 und 3 (tal_optik.gd) ist NUR das Bild und nur der Blick des Spielers, ohne Bild geprüft:
 - `tasten_frei_test.py` – Test «Weitere Tasten» (MoveEye Teil 639zzzzzzzzzzt, 163a, 599c) – mit einem erfundenen gpiozero, nie mit echter Hardware.
 - `tasten_test.gd` – Test ohne Bild: Tasten statt Mausrad (simulator3d/scripts/tasten.gd, Touchpad ohne Scrollfunktion).
 - `tausch_test.py` – Test «📁 Datentausch» (Teil 639zzc) – ohne Kamera, ohne echten USB-Stick:
@@ -5765,6 +5787,8 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `bergtal_horror.gd` – Bergtal · Horror-Modus «Das Hospiz» (Besitzer, 31.10.2026 05:38 / 05:44): früher die 5. Stimmung des Bergtal-Abenteuers, ab dem
 - `bergtal_landschaft.gd` – «Bergtal wie auf den Fotos» (Besitzer, 31.10.2026, Vorlage: Fotos vom Stockhorn-Gebiet, Hinter-/Oberstockensee, Grat mit
 - `bergtal_orte.gd` – 3D-4.x «Bergtal · Orte zum Erkunden» (Besitzer, 31.10.2026, alles gewählt): begehbare Gebäude mit gestaltetem Innenraum und
+- `bergtal_stil.gd` – Bergtal frei, Maggie und Umgebung des Hospizes im Stil von Kapitel 7 (Besitzer 24.12.2026, 12:32; Plan docs/landschaft/PLAN_BERGTAL.md).
+- `bergtal_stil_flora.gd` – Mehr Blumen und Büschel im Bergtal für das Fenster des Spielers (bergtal_stil.gd, Besitzer 24.12.2026): Blumen in Flecken auf den Wiesen, Büschel in
 - `bergtal_texturen.gd` – Foto-Texturen im Bergtal (3.30): Texturen aus eigenen Fotos von Elektro, mit seiner Erlaubnis (LIZENZEN.md).
 - `bergtal_wegweiser.gd` – «Bergtal · Wegweiser» (Besitzer 31.10.2026, Paket real-berg-orte): die gelben Wegweiser der Schweizer Wanderwege an den
 - `bergtal_ziele.gd` – «Bergtal · Ziele» (Besitzer 31.10.2026, Paket real-berg-orte, Vorlage: Fotos des Besitzers): zwei neue Orte im Bergtal (bergtal.gd).
@@ -5881,6 +5905,11 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `inhalte.gd` – Fotorealismus F2 «echte Inhalte» (Besitzer 31.10.2026): freie Foto-Inhalte (CC0) für Boden, Wege, Zelt, Bäume und Himmel.
 - `inventar.gd` – 3D-3.86: das Inventar - alles, was die KI von MoveEye kennt (80 COCO-Klassen) und alle Besucher, in einem Fenster.
 - `jahreszeiten.gd` – «Jahreszeiten & Tageslauf» (Zweig real-jahreszeiten, 31.10.2026): das Jahr wie echt - Pflanzen, Tageslänge, Belegung.
+- `k1_optik.gd` – Kapitel 1 «Die Karte»: rund um die Hütte Alp Tschuggen stand im Kreis von 30 m kein Halm (bergtal._busy_pts). Jetzt Wiese mit Blumen bis
+- `k2_optik.gd` – Kapitel 2 «Wo der Bach zweimal fällt»: warmer, ockerfarbener Kalk mit Moos, Wiese und Farn am Boden, Kiesufer, Bach mit Tiefe,
+- `k3_optik.gd` – Kapitel 3 «Der Seeblock»: am Gumpisee dichte Wiese bis ans Ufer, Schilf in Gruppen, Ufersteine; Seeblock, Trittsteine, Blöcke und Stufen aus
+- `k4_optik.gd` – Kapitel 4 «Nebel im Couloir»: kühler, feuchter Kalk mit wenig Moos, Geröll und Schutt im Lauf, oben karger Rasen, das Biwak aus
+- `k5_optik.gd` – Kapitel 5 «Das Versprechen»: grauer, trockener Gratfels mit Flechten, Geröll in den Mulden, karger Alpenrasen am Gipfel, die Kammer
 - `k6_boden.gd` – «Die Karte des Grossvaters», Kapitel 6 «Das versteckte Tal»: der Boden für das Spiel. Baut die WELT des Tals von H6W
 - `k6_frei.gd` – «Frei erkunden» nach Kapitel 6 (Spielstand k6_tal_frei): das versteckte Tal bleibt geheim – nie auf der Karte, kein
 - `k7_boden.gd` – Kapitel 7 (Probestück): der Boden für das Spiel (gleiche Schnittstelle wie k6_boden.gd) – baut die Welt kit_k7_welt.gd VOR
@@ -5889,6 +5918,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `kids.gd` – 3D-3.69: the «Kinder» mode of the panel - big colourful buttons with pictures, short sentences in the «Du» form,
 - `kit_abenteuer.gd` – Abenteuer-Kit (Grossvater-Neubau «Die Karte des Grossvaters» im Uncharted-Stil, Besitzer 20.11.2026) – der Rahmen:
 - `kit_aussehen.gd` – Aussehen in «Die Karte des Grossvaters» mit der neuen Spielfigur (figur_kopf.gd, Besitzer 23.12.2026):
+- `kit_bruecke.gd` – Die Hängebrücke von Kapitel 2 stürzt ein, WÄHREND man rennt (G3, Besitzer 24.12.2026: «Bretter fallen hinter der Figur»).
 - `kit_figur.gd` – Abenteuer-Kit (Grossvater-Neubau, Besitzer 20.11.2026): die eigene Spielfigur in der dritten Person - gehen, rennen,
 - `kit_hud.gd` – Abenteuer-Kit (Grossvater-Neubau, Besitzer 20.11.2026): der schlanke Bildschirm statt der Seitenspalte – nur das Nötigste:
 - `kit_k1_daten.gd` – «Die Karte des Grossvaters» – Neubau Phase 2, Kapitel 1 «Die Karte» (Besitzer 21.11.2026: Vorschlag freigegeben): der Abend
@@ -6033,6 +6063,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `rover_pad.gd` – Driving the mover in the simulator itself (from 3D-3.15): a green stick at the bottom right (drag with the mouse:
 - `ruhebild.gd` – Ruhebild (MoveEye 639y): a calm background - dark gradient, two mountain ridges, a few faint stars - for the update window
 - `scenes.gd` – The scenes of the 3D simulator (from 3D-1.5): camping place, forest, car park, garden with house, a funny place and
+- `schlucht_optik.gd` – Landschaft (Besitzer 23.12.2026, 21:01 und 23:32): Kapitel 2 (Schlucht), 4 (Couloir) und 5 (Grat) im Stil von Kapitel 7 – NUR DAS BILD.
 - `schnittstelle.gd` – Schnittstelle zu MoveEye (Aufräumen 2, Besitzer 30.10.2026): eine Feldliste für beide Seiten (res://schnittstelle.json).
 - `schoen_netz.gd` – Grafik «Campingplatz» (Besitzer 22.12.2026): Baukasten für Dinge aus EINEM Netz (scripts/camping_schoen.gd). Alle Teile eines
 - `servo.gd` – «Servo-Mechanik» (Zweig real-servo, 31.10.2026): die beiden Kopf-Servos (Schwenken / Neigen) wie zwei echte MG90S - Teil
@@ -6048,9 +6079,15 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `statisten.gd` – Paket «Statisten (Hintergrund-Figuren)» (Zweig real-statisten, 31.10.2026): die Leute im Hintergrund ohne Story-Rolle –
 - `statusled.gd` – Status-LED und Tasten des Geräts (Entscheide des Besitzers 30.10.2026 21:55, MoveEye Teil 163a / 599c):
 - `stil_apple.gd` – Sim 3.118.0 (Besitzer 21.12.2026, wie MoveEye Teil 639zzzzzzzzzzzzzv): Stil «Klassisch / Apple» für das Bedienfeld und die Fenster.
+- `stil_fels.gd` – Stil «Landschaft» (Probestück 23.12.2026), Teil Fels: der bemooste, geschichtete Kalkfels von Kapitel 7 (shaders/k7_fels.gdshader)
+- `stil_krone.gd` – Stil «Landschaft», Teil Riesenarve (Besitzer 24.12.2026, 03:04: «feinere Blattbüschel, sichtbarer Stamm und Äste, Krone höher, Farbe
+- `stil_licht.gd` – Stil «Landschaft» (Probestück 23.12.2026, Optik von Kapitel 7 für die anderen Kapitel), Teil Licht: warme Sonne, klare, kühle
+- `stil_wasser.gd` – Stil «Landschaft» (Probestück 23.12.2026), Teil Wasser: Bäche mit Tiefe und Strömung, Wasserfälle mit Fäden und Gischt, kleine
+- `stil_wiese.gd` – Stil «Landschaft» (Probestück 23.12.2026), Teil Boden und Wiese, für offene Täler auf einem 4-m-Höhenraster (Kapitel 6):
 - `surprise.gd` – 3D-3.75: «Überraschungsnacht» - during the night, now and then something unexpected happens: a power cut (all lamps
 - `symbole.gd` – 3D-4.22 (Angleichen, Besitzer 30.10.2026): gezeichnete Symbole statt fehlender Emoji.
 - `szenenplus.gd` – 3D-4.x «Neue Szenen» (Besitzer, 30.10.2026): three scenes that train weak points of MoveEye,
+- `tal_optik.gd` – Landschaft (Besitzer 24.12.2026, 03:04): Kapitel 1 (Hütte Alp Tschuggen) und 3 (Gumpisee) im Stil von Kapitel 6 und 7 – NUR DAS BILD.
 - `tasten.gd` – Tasten statt Mausrad (Wunsch des Besitzers, 01.11.2026: Touchpad ohne Scrollfunktion am Linux-PC). Alles, was das Mausrad kann,
 - `templates.gd` – 3D-3.82: «Vorlagen» - every way to get a ready-made world into the simulator, in one window with four tabs:
 - `testkanal.gd` – Testkanal (Besitzer 21.11.2026: «Dateien schieben ist mühsam»): in Mehr → Updates (Karte System → Updates, nur «Experte», nie

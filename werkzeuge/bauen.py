@@ -39,6 +39,9 @@ Dritte Runde (14.11.2026): das Deutsch der Tabellen _HX… in die ZIP, die engli
 Push, Schutz, Sicherheit … behalten Deutsch: ZD_HX_DE_BLEIBT), und keine unnötigen Leerzeichen in eingerückten Anweisungen
 (ZD_LEERZEICHEN; die Plätze stehen in der ZIP, «luecken»). Die obere Ebene bleibt Zeichen für Zeichen.
 
+Vierte Runde (24.12.2026, Besitzer, Codewort 18:03): Tabellen _HX…, die nur mit hx_register(…) eingetragen werden, kommen samt
+den englischen Schlüsseln in die ZIP (ZD_HX_GANZ, hx_nur_eingetragen) - ohne ZIP zeigt tr() den englischen Text wie vorher.
+
 Den Schlüssel nie ins Repository legen.
 """
 import argparse
@@ -640,6 +643,44 @@ def _zd_hx_en_fallback(seg):
     return "_zd_hx_en((\n%s)%s)" % (rows, ", True" if isinstance(next(iter(d.values())), list) else "")
 
 
+# Hauptdatei kleiner, vierte Runde (Besitzer 24.12.2026 18:03, Codewort): die englischen Schlüssel dieser Tabellen waren noch rund
+# 180 KB der Hauptdatei - ohne ZIP trugen sie nur «Englisch = Englisch» ein, und genau das gibt tr() für einen Text, der gar nicht
+# eingetragen ist. Eine Tabelle, die das Programm NUR mit hx_register(NAME) auf oberster Ebene benutzt (hx_nur_eingetragen), kommt darum
+# ganz in die ZIP, der Ersatz ist {}. Jede andere (.items(), NAME[…], tuple(NAME), in einem Text genannt …) behält ihre Schlüssel.
+# Folge für quelle/: ein Text aus so einer Tabelle steht ohne ZIP nicht in DE - beim Laden immer DE.get(k, k), nie DE[k]
+# (hauptdatei_groesse_test.py lädt ohne ZIP und vergleicht die Texte). ZD_HX_DE_BLEIBT gilt weiter. ZD_HX_GANZ = False: wie vorher.
+ZD_HX_GANZ = True
+_HXN = {"namen": None}
+
+
+def hx_nur_eingetragen(neu=False):
+    """names of the tables _HX… that are set once on the top level and used exactly once, as «hx_register(NAME)» on the top level
+    (the Prüf-Code does not count: it is in the zip itself and never runs without it)"""
+    if _HXN["namen"] is not None and not neu:
+        return _HXN["namen"]
+    zuw, eintrag, nutz = {}, {}, {}
+    pruef = pruefcode_namen(neu) if ZD_PRUEFCODE else ()
+    for n in teile():
+        tree = ast.parse(lesen(n), n)
+        tree.body = [st for st in tree.body if not (isinstance(st, ast.FunctionDef) and st.name in pruef)]
+        for st in tree.body:
+            if (isinstance(st, ast.Expr) and isinstance(st.value, ast.Call) and ast.unparse(st.value.func) == "hx_register"
+                    and len(st.value.args) == 1 and not st.value.keywords and isinstance(st.value.args[0], ast.Name)):
+                eintrag[st.value.args[0].id] = eintrag.get(st.value.args[0].id, 0) + 1
+            if isinstance(st, ast.Assign) and len(st.targets) == 1 and isinstance(st.targets[0], ast.Name):
+                zuw[st.targets[0].id] = zuw.get(st.targets[0].id, 0) + 1
+        for x in ast.walk(tree):                           # every mention counts, also inside a text (globals()[…], …_PY)
+            if isinstance(x, ast.Name):
+                nutz[x.id] = nutz.get(x.id, 0) + 1
+            elif isinstance(x, ast.Attribute):
+                nutz[x.attr] = nutz.get(x.attr, 0) + 1
+            elif isinstance(x, ast.Constant) and isinstance(x.value, str) and "_HX" in x.value:
+                for w in re.findall(r"[A-Za-z_]\w+", x.value):
+                    nutz[w] = nutz.get(w, 0) + 1
+    _HXN["namen"] = frozenset(k for k, c in zuw.items() if k.startswith(ZD_KEEP_PREFIX) and c == 1 and eintrag.get(k) == 1 and nutz.get(k) == 2)
+    return _HXN["namen"]
+
+
 _ANL = {"namen": None}
 
 
@@ -816,7 +857,8 @@ def auslagern(name, text):
             ph = _zd_hxk_platzhalter(key, nd)
         else:
             if hx == 4 and ZD_HX_DE_ZIP and re.split(r"[.\[]", ctx, maxsplit=1)[0] not in ZD_HX_DE_BLEIBT:
-                fb = _zd_hx_en_fallback(b[a:e].decode())   # German too into the zip, English keys stay
+                fb = ("{}" if ZD_HX_GANZ and ctx in hx_nur_eingetragen() else   # only registered: the whole table into the zip
+                      _zd_hx_en_fallback(b[a:e].decode()))   # German too into the zip, English keys stay
             else:
                 fb = _zd_hx_fallback(b[a:e].decode()) if hx == 4 else _zd_fallback(nd, ctx)
             ph = "_zd(%r, %s)" % (key, fb)

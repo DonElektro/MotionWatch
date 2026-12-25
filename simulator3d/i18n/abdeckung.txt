@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 10178 (Stellen: 14207)
-Übersetzt: en 10178, fr 10178, it 10178, rm 10178
+Texte gesamt: 10226 (Stellen: 14271)
+Übersetzt: en 10226, fr 10226, it 10226, rm 10226
 Unsicher markiert: 1195
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 579 Stellen
 Nicht mehr im Code (noch in texte.json): 585
-HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 234 Stellen in roboter_symbole.gd 165, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 39283, schlüssel 30967, keine Wörter 20225, index 14199, technisch 5286, doc 3908, einheit 426, log 256, html 234, englisch 155, stringname 148, pfad 134, klasse 59, shader 11
+HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 236 Stellen in roboter_symbole.gd 165, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, bergtal_stil_flora.gd 1, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, schlucht_optik.gd 1, spieltest.gd 1, web_moveeye.gd 1
+Übersprungen (Grund: Anzahl): kennung 39848, schlüssel 31439, keine Wörter 20484, index 14417, technisch 5340, doc 4059, einheit 426, log 258, html 236, englisch 155, stringname 148, pfad 134, klasse 63, shader 18
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
@@ -22,7 +22,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   bergtal.gd               190     5
   bergtal_horror.gd        162     3
   kit_k7_daten.gd          155     0
-  kit_k5_daten.gd          148     0
+  kit_k5_daten.gd          154     0
   abenteuer_raetsel.gd     145     2
   roboter_steuerung.gd     131     0
   maggie_story.gd          116     2
@@ -32,18 +32,18 @@ Pro Datei (Texte / davon dynamische Stellen):
   bib_objekte.gd           108     0
   kit_k2_daten.gd          107     0
   main_menues.gd           105     2
+  kit_k3_daten.gd          102     0
   einbruch.gd              102     0
   spieltest.gd              99    20
   bergtal_aussicht.gd       99     4
-  kit_k3_daten.gd           96     0
   testrun.gd                95     4
   templates.gd              94     6
+  kit_k4_daten.gd           91     0
   toolbar.gd                89     3
   roboter_fahrzeug_seiten.gd    89     0
   ferienpark.gd             89     0
   mehr.gd                   87    13
   werkstatt.gd              85     1
-  kit_k4_daten.gd           85     0
   maggie_hund.gd            85     0
   abenteuer_action.gd       83     1
   gameplus.gd               83     5
@@ -59,9 +59,9 @@ Pro Datei (Texte / davon dynamische Stellen):
   explore.gd                73     4
   roboter_fahrzeug_wagen_seiten.gd    73     0
   pruefstand.gd             72     8
+  erkunden_gestalten.gd     69     3
   geschichten.gd            69     0
   feedback.gd               69    18
-  erkunden_gestalten.gd     68     3
   kit_abenteuer.gd          67     2
   abenteuer_zweit.gd        66     0
   bib_berg.gd               64     0
@@ -88,8 +88,8 @@ Pro Datei (Texte / davon dynamische Stellen):
   scenes.gd                 47     0
   maggie_zwei_team.gd       46     0
   mwpc.gd                   46    12
+  horror_raetsel.gd         45     0
   gamerules.gd              45     4
-  horror_raetsel.gd         44     0
   symbole.gd                44     1
   trailer_buehne.gd         44     0
   ferienpark_leben.gd       43     2
@@ -98,11 +98,11 @@ Pro Datei (Texte / davon dynamische Stellen):
   protokoll.gd              42    16
   update.gd                 42     4
   werkstatt_einzel.gd       42     5
+  kit_hud.gd                42     0
   sicherung.gd              42     1
   pir.gd                    41     0
   statisten.gd              41     7
   simint.gd                 41     6
-  kit_hud.gd                41     0
   inventar.gd               41     4
   ps5_bruecke.gd            40     4
   localplay.gd              40    13
@@ -128,6 +128,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   tour.gd                   31     1
   horror_spiel.gd           30     0
   bergtal_wegweiser.gd      30     0
+  hospiz_wege.gd            29     0
   b3d.gd                    29     5
   zwilling.gd               29     3
   roboter_ki_lernen.gd      29     0
@@ -171,13 +172,13 @@ Pro Datei (Texte / davon dynamische Stellen):
   thermsensor.gd            18     0
   gamelearn.gd              18     0
   planner.gd                18     0
+  kit_k4.gd                 17     3
   kompakt_hof.gd            17     0
   szenenplus.gd             17     1
   maggie_spiel.gd           17     0
   gameturnier.gd            17     0
   kit_figur.gd              17     0
   roboter_pro_modell.gd     17     0
-  kit_k4.gd                 16     3
   roboter_fahrzeug_wagen.gd    16     0
   servo_typ.gd              16     0
   weitwinkel.gd             16     0
@@ -242,6 +243,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   kit_k6_gelaende.gd         6     0
   autostart.gd               5     0
   visitlog.gd                5     0
+  kit_fundbuch.gd            5     0
   figur.gd                   5     0
   wege.gd                    5     0
   bergkarte.gd               4     0
@@ -259,6 +261,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   gelaende.gd                3     0
   wind_fx.gd                 3     0
   bergtal_ei.gd              3     0
+  hospiz_filme.gd            3     0
   hund_beissziele.gd         3     0
   erkunden_ruhe.gd           3     0
   kit_k7_ring.gd             3     0
@@ -286,6 +289,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   hund_rad.gd                1     0
   k6_frei.gd                 1     0
   kit_k7_bellen.gd           1     0
+  kit_bruecke.gd             1     0
   news.gd                    1     0
   markierkarte.gd            1     0
   minimap.gd                 1     0
@@ -1605,20 +1609,20 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   abenteuer_moveeye.gd:1307  'offen'
   abenteuer_moveeye.gd:1308  'offen'
   abenteuer_moveeye.gd:1308  'offen'
-  bergtal_horror.gd:53  'offen'
-  bergtal_horror.gd:72  'offen'
-  bergtal_horror.gd:1339  'Fertig'
-  erkunden_hund.gd:1108  'offen'
-  erkunden_hund.gd:1140  'offen'
+  bergtal_horror.gd:57  'offen'
+  bergtal_horror.gd:76  'offen'
+  bergtal_horror.gd:1369  'Fertig'
+  erkunden_hund.gd:1112  'offen'
+  erkunden_hund.gd:1144  'offen'
   abenteuer_raetsel.gd:880  'Neu: '
   abenteuer_raetsel.gd:889  'Gegenstände: '
   abenteuer_rucksack.gd:218  'keine Wunschliste: '
   abenteuer_rucksack.gd:424  ' und '
   abenteuer_rucksack.gd:480  'Fertig'
   quality.gd:115  ' und '
-  erkunden_gestalten.gd:151  'Fertig'
-  erkunden_gestalten.gd:214  'an'
-  erkunden_gestalten.gd:214  'aus'
+  erkunden_gestalten.gd:152  'Fertig'
+  erkunden_gestalten.gd:215  'an'
+  erkunden_gestalten.gd:215  'aus'
   fenster_waechter.gd:14  'Fertig'
   fenster_waechter.gd:14  'Zu'
   tour.gd:188  'Fertig'
@@ -1732,17 +1736,17 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   kit_k4.gd:412  'aus'
   kit_k4.gd:413  'aus'
   licht.gd:42  'aus'
-  main.gd:303  'heute'
-  main.gd:829  ' (Port %d)'
-  main.gd:1775  '  %.0f Mbit/s'
-  main.gd:2488  ' (von MoveEye)'
-  main.gd:2521  'Der Simulator ist belegt: '
-  main.gd:3401  'aus'
-  main.gd:3401  'ein'
-  main.gd:3478  'Sabotage-Test: '
-  main.gd:3478  'aus'
-  main.gd:3532  ' · letzter Vergleich: %d fehlt, %d neu, %d verändert'
-  main.gd:3535  '\n🚨 Bewacht und weg: '
+  main.gd:306  'heute'
+  main.gd:832  ' (Port %d)'
+  main.gd:1778  '  %.0f Mbit/s'
+  main.gd:2491  ' (von MoveEye)'
+  main.gd:2524  'Der Simulator ist belegt: '
+  main.gd:3404  'aus'
+  main.gd:3404  'ein'
+  main.gd:3481  'Sabotage-Test: '
+  main.gd:3481  'aus'
+  main.gd:3535  ' · letzter Vergleich: %d fehlt, %d neu, %d verändert'
+  main.gd:3538  '\n🚨 Bewacht und weg: '
   main_status.gd:14  'Echt-Abgleich: '
   main_status.gd:24  'Trainingspaket: '
   main_status.gd:33  ' · %d offen · %.1f MB'
@@ -1758,23 +1762,23 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   mini.gd:212  'aus'
   padmap.gd:65  ' – mehrere Controller: Bedienfeld Mover › Controller › «Controller zuteilen»'
   padmap.gd:87  'Browser'
-  padmap.gd:574  'Licht '
-  padmap.gd:574  'aus'
-  padmap.gd:574  'ein'
-  padmap.gd:578  'IR-Licht '
+  padmap.gd:578  'Licht '
   padmap.gd:578  'aus'
   padmap.gd:578  'ein'
-  padmap.gd:584  'Folgen '
-  padmap.gd:584  'aus'
-  padmap.gd:584  'ein'
-  padmap.gd:601  'Ansicht: '
-  padmap.gd:604  'Ansicht: '
-  padmap.gd:608  'Livebild '
-  padmap.gd:608  'aus'
-  padmap.gd:608  'ein'
-  padmap.gd:611  'Ansicht: '
-  padmap.gd:625  'Foto gespeichert: '
-  padmap.gd:683  'Zu'
+  padmap.gd:582  'IR-Licht '
+  padmap.gd:582  'aus'
+  padmap.gd:582  'ein'
+  padmap.gd:588  'Folgen '
+  padmap.gd:588  'aus'
+  padmap.gd:588  'ein'
+  padmap.gd:605  'Ansicht: '
+  padmap.gd:608  'Ansicht: '
+  padmap.gd:612  'Livebild '
+  padmap.gd:612  'aus'
+  padmap.gd:612  'ein'
+  padmap.gd:615  'Ansicht: '
+  padmap.gd:629  'Foto gespeichert: '
+  padmap.gd:687  'Zu'
   quick.gd:155  ' · Vorlagen'
   quick.gd:164  'aus'
   statisten.gd:37  'aus'
@@ -1794,8 +1798,8 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   bergtal.gd:267  'Aussicht: '
   bergtal.gd:276  'Schlafplatz: '
   bergtal.gd:278  'Aussicht: '
-  bergtal.gd:2681  'Schlafplatz: '
-  bergtal.gd:2683  'Aussicht: '
+  bergtal.gd:2682  'Schlafplatz: '
+  bergtal.gd:2684  'Aussicht: '
   diagnose.gd:32  ' · virtuelle Maschine'
   diagnose.gd:34  ' · Fenster klein / versteckt'
   diagnose.gd:72  ' · Ersatz-Port, 8765 war besetzt'
@@ -1947,8 +1951,8 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   inventar.gd:308  '\nKI: – = die KI von MoveEye kennt es nicht (Prüfstand: darf keinen Alarm auslösen)'
   inventar.gd:332  'KI: '
   kids.gd:338  ' Du hast jetzt %d Sterne.'
-  kit_abenteuer.gd:2896  'kein Knopf '
-  kit_abenteuer.gd:2932  'keine Szene '
+  kit_abenteuer.gd:2964  'kein Knopf '
+  kit_abenteuer.gd:3001  'keine Szene '
   kitrain.gd:93  '1/3 Paket: '
   kitrain.gd:157  'Ohne GitHub-Schlüssel: die ZIP liegt hier: %s\nSo kommt sie ins Training: 1. GitHub → Releases → «ki-daten» → Edit → ZIP hineinziehen → Update release '
   kitrain.gd:158  '(beim ersten Mal «Draft a new release», Tag ki-daten). 2. Actions → «KI-Modell» → Run workflow. MoveEye holt das neue Modell danach selbst.\n'

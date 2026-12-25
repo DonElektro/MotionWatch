@@ -248,7 +248,7 @@ const SZENEN := [
 			{"t": 0.3, "k": "sag", "wer": "figur", "text": "Eine Hängebrücke. Alt. Sehr alt."},
 			{"t": 2.6, "k": "sag", "wer": "blinki", "text": "Tragfähigkeit: unbekannt. Empfehlung: zügig gehen. Nicht hüpfen."}]},
 		{"musik": "spannung"},
-		{"ziel": "Geh über die Hängebrücke – zügig!", "bis": "ort:54.0,-0.3,1.0", "merke_halt": "bruecke",
+		{"ziel": "Geh über die Hängebrücke – zügig!", "bis": "ort:54.0,-0.3,1.0", "merke_halt": "bruecke", "einsturz": {"ab": 4.4},
 			"ueber": [[51.0, 6.3, 1.6], [53.9, 6.6, 1.1]],
 			"hinweise": [[10.0, "Der Brückenkopf ist rechts, bei den Pfosten mit den Laternen.", "blinki"],
 				[25.0, "Folge dem Plattenweg zur Laterne – nicht über die Kante zum Wasserfall.", "blinki"]]},

@@ -1438,6 +1438,12 @@
   "it": "%d di %d fatti",
   "rm": "%d da %d fatg"
  },
+ "%d von %d gefunden": {
+  "en": "%d of %d found",
+  "fr": "%d sur %d trouvés",
+  "it": "%d di %d trovati",
+  "rm": "%d da %d chattads"
+ },
  "%d von %d Kacheln gelesen, %d Häuser, %d Dreiecke, %.0f kB, %d ms entpackt (Draco %d ms, %d Teile aus dem Speicher)": {
   "en": "%d of %d tiles read, %d houses, %d triangles, %.0f kB, %d ms unpacked (Draco %d ms, %d parts from the cache)",
   "fr": "%d tuiles sur %d lues, %d maisons, %d triangles, %.0f ko, %d ms décompressé (Draco %d ms, %d parties du cache)",
@@ -5023,6 +5029,12 @@
   "it": "mostrato come blocco (nessun modello 3D proprio)",
   "rm": "mussà sco bloc (nagin agen model 3D)"
  },
+ "Alte Feldflasche": {
+  "en": "Old water bottle",
+  "fr": "Vieille gourde",
+  "it": "Vecchia borraccia",
+  "rm": "Veglia buttiglia da champ"
+ },
  "Alte KI-Daten löschen": {
   "en": "Delete old AI data",
   "fr": "Supprimer les anciennes données IA",
@@ -5082,6 +5094,12 @@
   "fr": "Âge",
   "it": "Età",
   "rm": "Vegliadetgna"
+ },
+ "Alter Fischköder": {
+  "en": "Old fishing lure",
+  "fr": "Vieux leurre de pêche",
+  "it": "Vecchia esca da pesca",
+  "rm": "Veglia estga da pestgar"
  },
  "Alter Holzski im Eis": {
   "en": "Old wooden ski in the ice",
@@ -5822,6 +5840,12 @@
   "it": "Al ponte di corda (ruscello)",
   "rm": "Tar la punt da suga (dutg)"
  },
+ "An der Wand ein leerer Haken, darunter ein heller Fleck – hier hing die Glocke der Hospizwartin.": {
+  "en": "On the wall an empty hook, below it a pale patch – this is where the hospice keeper's bell hung.",
+  "fr": "Au mur, un crochet vide et, dessous, une tache claire – ici était suspendue la cloche de la gardienne de l'hospice.",
+  "it": "Alla parete un gancio vuoto e sotto una macchia chiara: qui era appesa la campana della custode dell'ospizio.",
+  "rm": "Vi da la paraid in crutsch vid, sutvart in tac cler – qua pendeva il zain da la guardiana da l'ospezi."
+ },
  "An der Weggabelung leuchten Augen im Gebüsch. Hör auf Maggie!": {
   "en": "At the fork, eyes are glowing in the bushes. Listen to Maggie!",
   "fr": "À la bifurcation, des yeux brillent dans les buissons. Écoute Maggie !",
@@ -6499,6 +6523,12 @@
   "it": "C’è del bagaglio sul coperchio: per aprirlo caricare al massimo 35 kg.",
   "rm": "Sin il viertgel è bagascha: per avrir chargiar maximalmain 35 kg."
  },
+ "Auf dem Deckel: «Für den Kaffee. Ich war zuerst oben. – T.»": {
+  "en": "On the lid: «For the coffee. I was up first. – T.»",
+  "fr": "Sur le couvercle : «Pour le café. J’étais en haut le premier. – T.»",
+  "it": "Sul coperchio: «Per il caffè. Sono arrivato in cima per primo. – T.»",
+  "rm": "Sin il viertgel: «Per il caffè. Jau sun stà l’emprim sisum. – T.»"
+ },
  "Auf dem Eis liegt ein Stück Papier. Das Eis ist zu dünn für dich!": {
   "en": "A piece of paper lies on the ice. The ice is too thin for you!",
   "fr": "Un morceau de papier est sur la glace. La glace est trop fine pour toi !",
@@ -7029,6 +7059,18 @@
   "fr": "Le torrent laiteux jaillit d’une porte de glace bleue au bout du Wyssgletscher.",
   "it": "Il torrente lattiginoso esce da una porta di ghiaccio blu alla fine del Wyssgletscher.",
   "rm": "L’aual da glatscher lattin sbutta or d’ina porta da glatsch blaua a la fin dal Wyssgletscher."
+ },
+ "Aus Eisen, mit einem eingeritzten «T». So alt sieht sie gar nicht aus.": {
+  "en": "Made of iron, with a «T» scratched into it. It does not look that old.",
+  "fr": "En fer, avec un «T» gravé. Elle n’a pas l’air si vieille.",
+  "it": "Di ferro, con una «T» incisa. Non sembra poi così vecchia.",
+  "rm": "Da fier, cun in «T» engravà. Uschè vegl na para el betg."
+ },
+ "Aus Gras und Gämshaar. Die Jungen sind längst ausgeflogen.": {
+  "en": "Made of grass and chamois hair. The young ones flew off long ago.",
+  "fr": "Fait d’herbe et de poils de chamois. Les petits se sont envolés depuis longtemps.",
+  "it": "Fatto di erba e pelo di camoscio. I piccoli sono volati via da tempo.",
+  "rm": "Fatg d’erva e pail-chamutsch. Ils pitschens èn sgulads davent gia daditg."
  },
  "Aus jedem Loch der alten Mauer schaut das Hermelin heraus, immer schneller – und am Schluss vorne der Kopf und hinten aus einem anderen Loch die schwarze Schwanzspitze.": {
   "en": "The stoat peeks out of every hole in the old wall, faster and faster – and in the end its head at one end and the black tail tip out of another hole.",
@@ -9264,6 +9306,18 @@
   "it": "Scatola di latta",
   "rm": "Stgatla da tola",
   "?": "rm: Kapitel 1 21.11.2026 (Korrekturlesen)"
+ },
+ "Blechschachtel mit Zündhölzern": {
+  "en": "Tin box of matches",
+  "fr": "Boîte d’allumettes en fer-blanc",
+  "it": "Scatola di latta con fiammiferi",
+  "rm": "Stgatla da tola cun zulprins"
+ },
+ "Bleib auf den Spuren. Maggie läuft voraus und wartet auf dich, wenn sie dabei ist.": {
+  "en": "Stay on the tracks. Maggie runs ahead and waits for you if she is with you.",
+  "fr": "Reste sur les traces. Maggie court devant et t'attend, si elle est avec toi.",
+  "it": "Resta sulle tracce. Maggie corre avanti e ti aspetta, se è con te.",
+  "rm": "Resta sin ils fastizs. Maggie curra ordavant e spetga tai, sch'ella è cun tai."
  },
  "Bleib beim Haken und halte das Seil fest.": {
   "en": "Stay at the hook and hold the rope tight.",
@@ -13189,6 +13243,12 @@
   "rm": "Il test current vegn interrut. Quai ch’è gia calculà resta; il rest vegn fatg tar la proxima currida.",
   "?": "rm: Fachwörter (herunterfahren / BIOS / Browser) ohne Vorlage aus MoveEye übersetzt"
  },
+ "Der leere Haken": {
+  "en": "The empty hook",
+  "fr": "Le crochet vide",
+  "it": "Il gancio vuoto",
+  "rm": "Il crutsch vid"
+ },
  "Der letzte Start brach beim Einlesen der Foto-Inhalte ab – sie sind jetzt aus (System › Grafik › Experte: «Echte Oberflächen und Himmel»).": {
   "en": "The last start stopped while loading the photo contents – they are off now (System › Graphics › Expert: «Real surfaces and sky»).",
   "fr": "Le dernier démarrage s'est interrompu au chargement des contenus photo – ils sont désactivés (Système › Graphisme › Expert : «Surfaces et ciel réels»).",
@@ -13839,6 +13899,12 @@
   "it": "Lo gnomo viandante",
   "rm": "Il nanin viandant"
  },
+ "Der Wandkasten in der Hütte: vier Ziffern öffnen ihn.": {
+  "en": "The wall box in the hut: four digits open it.",
+  "fr": "La boîte au mur de la cabane: quatre chiffres l'ouvrent.",
+  "it": "La cassetta sul muro della baita: quattro cifre la aprono.",
+  "rm": "La stgatla vi da la paraid da la chamona: quatter cifras l'avran."
+ },
  "Der warme Fleck liegt knapp ausserhalb des Wärmebilds – ein paar Schritte vor dem Zelteingang. Geh hin – mit «Erkunden» oder mit der Ansicht – und such es.": {
   "en": "The warm spot lies just outside the thermal picture – a few steps in front of the tent entrance. Go there – with «Explore» or with the view – and look for it.",
   "fr": "La tache chaude est juste hors de l'image thermique – à quelques pas de l'entrée de la tente. Vas-y – avec «Explorer» ou avec la vue – et cherche-la.",
@@ -14165,6 +14231,12 @@
   "fr": "Bless ! Tu es un trésor. L'alpage te doit bien ça.",
   "it": "Bless! Sei un tesoro. L'alpe ti deve un favore.",
   "rm": "La Bless! Ti es in stgazi. L'alp ta è debitada insatge."
+ },
+ "Die Bretter brechen – renn!": {
+  "en": "The planks are breaking – run!",
+  "fr": "Les planches cèdent – cours !",
+  "it": "Le assi si rompono – corri!",
+  "rm": "Las aissas rumpan – curra!"
  },
  "Die Böe hat dich erwischt! Zieh dich hoch (Springen tippen)!": {
   "en": "The gust caught you! Pull yourself up (tap jump)!",
@@ -15155,6 +15227,12 @@
   "it": "Infilare il LED di stato RGB dall'interno nel foro del tetto della testa 06 v5.2 (colla a caldo), premere il diffusore 14 nell'incavo dall'esterno e mettere sopra l'anello pupilla 15. Avvitare la Thermal-90 (obiettivo a sinistra) e la Camera Module 3 NoIR dal lato aperto (Camera Module 3: 4 × M2 × 4, Thermal-90: 2 × M2 × 6). Inserire il servo tilt al centro, tutti i cavi (anche i 4 fili del LED) nella fessura dietro, chiudere il coperchio laterale con 3 × M3 × 10 ISO 7380.",
   "rm": "Stuschar la LED da status RGB da l'intern en la foura dal tetg dal chau 06 v5.2 (cola chauda), smatgar il diffusur 14 dad ora en l'enfossadira e metter si l'anel da la pupilla 15. Fixar la Thermal-90 (lentilla a sanestra) e la Camera Module 3 NoIR tras la vart averta (Camera Module 3: 4 × M2 × 4, Thermal-90: 2 × M2 × 6). Metter il servo tilt en il center, tut ils cabels (er ils 4 fils da la LED) tras la fessa davos, serrar il viertgel lateral cun 3 × M3 × 10 ISO 7380."
  },
+ "Die Riemen sind aufgeschnitten, als wäre der Knöchel darunter dick geworden.": {
+  "en": "The straps are cut open, as if the ankle underneath had swollen.",
+  "fr": "Les sangles sont coupées, comme si la cheville avait enflé dessous.",
+  "it": "Le cinghie sono tagliate, come se sotto la caviglia si fosse gonfiata.",
+  "rm": "Las curreias èn tagliadas si, sco sche la nusch dal pe sutvart fiss unflada."
+ },
  "Die Rinne über die Rüfi ist vereist.": {
   "en": "The gully over the Rüfi is icy.",
   "fr": "Le couloir au-dessus de la Rüfi est verglacé.",
@@ -15515,6 +15593,12 @@
   "it": "La porta si apre",
   "rm": "L'esch s'avra"
  },
+ "Die Tür geht knarrend auf. Drinnen ist es kalt und still. In der Halle glimmt ein Licht.": {
+  "en": "The door creaks open. Inside it is cold and silent. A light glows in the hall.",
+  "fr": "La porte s'ouvre en grinçant. Dedans, il fait froid et tout est silencieux. Une lueur brille dans le hall.",
+  "it": "La porta si apre cigolando. Dentro è freddo e silenzioso. Nell'atrio c'è una luce fioca.",
+  "rm": "La porta s'avra cun sgrizchar. Dadens èsi fraid e quiet. En la halla splendura ina glischetta."
+ },
  "Die Uhrzeit steht oben links auf der Aufnahme «Die Glocke, ganz nah» aus der zweiten Nacht.": {
   "en": "The time is at the top left of the recording «The bell, very close» from the second night.",
   "fr": "L’heure figure en haut à gauche de l’enregistrement «La cloche, tout près» de la deuxième nuit.",
@@ -15556,6 +15640,12 @@
   "fr": "Les quatre supports dans la partie inférieure (pièces 38–41, plateau K) : collés à l'intérieur et intégrés plus tard dans la partie inférieure.",
   "it": "I quattro supporti nella parte inferiore (pezzi 38–41, piatto K): incollati all'interno e più tardi integrati nella parte inferiore.",
   "rm": "Ils quatter tegniders en la part sutvart (parts 38–41, platta K): vegnan tschollads endadens e pli tard integrads fix en la part sutvart."
+ },
+ "Die vier Ziffern stehen warm auf der Aufnahme «Zahlen an der Wand». «Karte mit Hilfe» zeigt sie.": {
+  "en": "The four digits show up warm on the recording «Numbers on the wall». «Card with help» shows it.",
+  "fr": "Les quatre chiffres sont visibles, chauds, sur l'enregistrement «Chiffres sur le mur». «Fiche d'aide» le montre.",
+  "it": "Le quattro cifre si vedono, calde, nella registrazione «Numeri sul muro». «Scheda di aiuto» la mostra.",
+  "rm": "Las quatter cifras èn chaudas sin la registraziun «Cifras vi da la paraid». «Carta d'agid» la mussa."
  },
  "Die Vipern haben sich verkrochen. Das Sommertal ist geschafft!": {
   "en": "The vipers have crawled away. The summer valley is done!",
@@ -15945,6 +16035,18 @@
   "rm": "Direct davant la fora: acziun. Lura tramettas ti Lia a sanestra u a dretga.",
   "?": "rm: Kapitel 7 22.12.2026 (Korrekturlesen)"
  },
+ "Direkt zum Haken": {
+  "en": "Straight to the hook",
+  "fr": "Directement au crochet",
+  "it": "Direttamente al gancio",
+  "rm": "Directamain al crutsch"
+ },
+ "Direkt zur Hütte": {
+  "en": "Straight to the hut",
+  "fr": "Directement à la cabane",
+  "it": "Direttamente alla baita",
+  "rm": "Directamain a la chamona"
+ },
  "do: info | aktion (art, s) | sprechen (s) | stufe (x, z, h)": {
   "en": "do: info | aktion (art, s) | sprechen (s) | stufe (x, z, h)",
   "fr": "do: info | aktion (art, s) | sprechen (s) | stufe (x, z, h)",
@@ -16070,6 +16172,12 @@
   "fr": "Là : des phares, le klaxon à trois tons du premier car postal. Ouf, réussi.",
   "it": "Lì: fari, il clacson a tre toni del primo autopostale. Ce l'hai fatta.",
   "rm": "Là: cazzolas, il corn da trais tuns da l'emprim auto da posta. Fatg."
+ },
+ "Dose mit einem Fünfliber": {
+  "en": "Tin with a five-franc coin",
+  "fr": "Boîte avec une pièce de cinq francs",
+  "it": "Scatola con una moneta da cinque franchi",
+  "rm": "Stgatla cun in tschintgfrancs"
  },
  "Download abgebrochen (%s / %s).": {
   "en": "Download aborted (%s / %s).",
@@ -16395,6 +16503,12 @@
   "fr": "Dehors",
   "it": "All’aperto",
   "rm": "Ordaifer"
+ },
+ "Draussen bleiben": {
+  "en": "Stay outside",
+  "fr": "Rester dehors",
+  "it": "Restare fuori",
+  "rm": "Restar ordadora"
  },
  "Draussen sitzen (bringen Stühle mit, bleiben eine Weile)": {
   "en": "Sitting outside (bring chairs, stay a while)",
@@ -17113,6 +17227,12 @@
   "it": "Giochi: %s (%s)",
   "rm": "Ti gieuas: %s (%s)",
   "?": "rm: Neubau-Texte 22.11.2026 (Korrekturlesen)"
+ },
+ "Du stehst in der Eingangshalle. Folge dem Licht.": {
+  "en": "You are in the entrance hall. Follow the light.",
+  "fr": "Tu es dans le hall d'entrée. Suis la lumière.",
+  "it": "Sei nell'atrio d'ingresso. Segui la luce.",
+  "rm": "Ti stas en la halla d'entrada. Suonda la glisch."
  },
  "Du steigst in die Holzkiste. Ein Ruck - und es geht über die Schlucht.": {
   "en": "You climb into the wooden box. A jolt - and off it goes over the gorge.",
@@ -18254,6 +18374,12 @@
   "fr": "Un coureur s’arrête au panneau, trottine sur place, montre une flèche et attend une réponse. Il part – dans la mauvaise direction –, revient et remercie le panneau d’un signe de tête.",
   "it": "Un corridore si ferma al cartello, corricchia sul posto, indica una freccia e aspetta una risposta. Parte – dalla parte sbagliata –, torna e fa un cenno di ringraziamento al cartello.",
   "rm": "In currider sa ferma tar la tavla, trippla sin il lieu, mussa sin ina frizza e spetga ina resposta. El cumenza a currer – fallà –, turna e fa in segn d’engraziament a la tavla."
+ },
+ "Ein Löffelchen aus Blech, ganz matt. Darauf eingeritzt: «Wieder nichts. – T.»": {
+  "en": "A little tin spoon, quite dull. Scratched on it: «Nothing again. – T.»",
+  "fr": "Une petite cuillère en fer-blanc, toute terne. Gravé dessus : «Encore rien. – T.»",
+  "it": "Un cucchiaino di latta, tutto opaco. Inciso sopra: «Di nuovo niente. – T.»",
+  "rm": "In tschadunin da tola, tut mat. Engravà lasura: «Puspè nagut. – T.»"
  },
  "Ein Marder am Rucksack": {
   "en": "A marten at the backpack",
@@ -20256,6 +20382,12 @@
   "it": "Prima finisci di leggere la mappa",
   "rm": "L'emprim legia la charta fin la fin"
  },
+ "Erst einhängen! Aktion am Haken.": {
+  "en": "Clip in first! Action at the bolt.",
+  "fr": "Accroche-toi d'abord ! Action au piton.",
+  "it": "Prima aggancia la corda! Azione al chiodo.",
+  "rm": "L'emprim fixar la corda! Acziun tar il crutsch."
+ },
  "Erst festen Boden unter den Füssen": {
   "en": "First get firm ground under your feet",
   "fr": "D'abord un sol ferme sous les pieds",
@@ -21911,6 +22043,12 @@
   "rm": "Plat, sitg, senza vent. Là davant fiss in tal lieu.",
   "?": "rm: Kapitel 7 22.12.2026 (Korrekturlesen)"
  },
+ "Flachgedrückt vom Steinschlag. Sie riecht noch ein wenig nach Tee.": {
+  "en": "Squashed flat by falling rocks. It still smells a little of tea.",
+  "fr": "Aplatie par les chutes de pierres. Elle sent encore un peu le thé.",
+  "it": "Schiacciata dalla caduta di massi. Sa ancora un po’ di tè.",
+  "rm": "Smatgada platta da la crudada da crappa. Ella savura anc in pau da té."
+ },
  "Flachsicherung 5 A mit Halter (5,1-V-Ausgang XH des X1206 → Servos, Licht, Verstärker)": {
   "en": "Blade fuse 5 A with holder (5.1 V XH output of the X1206 → servos, light, amplifier)",
   "fr": "Fusible plat 5 A avec support (sortie XH 5,1 V du X1206 → servos, lumière, ampli)",
@@ -22124,6 +22262,12 @@
   "rm": "Suonda il punct che glischa.",
   "?": "rm: Neubau-Texte 21.11.2026 (Korrekturlesen)"
  },
+ "Folge dem Licht: durch die Halle, dann links in die Gaststube.": {
+  "en": "Follow the light: through the hall, then left into the dining room.",
+  "fr": "Suis la lumière: à travers le hall, puis à gauche dans la salle à manger.",
+  "it": "Segui la luce: attraverso l'atrio, poi a sinistra nella sala da pranzo.",
+  "rm": "Suonda la glisch: tras la halla, lura a sanestra en la stiva da giasts."
+ },
  "Folge dem Plattenweg zur Laterne – nicht über die Kante zum Wasserfall.": {
   "en": "Follow the stone path to the lantern – not over the edge by the waterfall.",
   "fr": "Suis le chemin de dalles jusqu’à la lanterne – pas par le bord vers la cascade.",
@@ -22137,6 +22281,12 @@
   "it": "Segui le boe: il punto luminoso indica la prossima.",
   "rm": "Suonda las buas: il punct glischant mussa la proxima.",
   "?": "rm: Neubau-Texte 22.11.2026 (Korrekturlesen)"
+ },
+ "Folge den Spuren zur Hütte – noch {m} m.": {
+  "en": "Follow the tracks to the hut – {m} m to go.",
+  "fr": "Suis les traces jusqu'à la cabane – encore {m} m.",
+  "it": "Segui le tracce fino alla baita – ancora {m} m.",
+  "rm": "Suonda als fastizs a la chamona – anc {m} m."
  },
  "Folge den Steinmannli dem Felsband entlang": {
   "en": "Follow the cairns along the rock ledge",
@@ -22164,6 +22314,12 @@
   "it": "Segui la traccia – salta oltre il varco (barra spaziatrice)",
   "rm": "Suonda il fastiz – siglir sur la largia (tasta da spazi)",
   "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
+ },
+ "Folge Maggie und den Spuren zur Hütte – noch {m} m.": {
+  "en": "Follow Maggie and the tracks to the hut – {m} m to go.",
+  "fr": "Suis Maggie et les traces jusqu'à la cabane – encore {m} m.",
+  "it": "Segui Maggie e le tracce fino alla baita – ancora {m} m.",
+  "rm": "Suonda a Maggie ed als fastizs a la chamona – anc {m} m."
  },
  "Folge Maggie! Sie hat etwas gerochen – dort, wo das Licht leuchtet.": {
   "en": "Follow Maggie! She has smelled something – over there where the light shines.",
@@ -22872,6 +23028,12 @@
   "it": "Una volpe ha preso le provviste",
   "rm": "Ina vulp ha prendì il provediment"
  },
+ "Fundbuch": {
+  "en": "Book of finds",
+  "fr": "Carnet de trouvailles",
+  "it": "Libro dei ritrovamenti",
+  "rm": "Cudesch dals chats"
+ },
  "Fundstück": {
   "en": "Find",
   "fr": "Trouvaille",
@@ -23311,6 +23473,12 @@
   "it": "Galoppo",
   "rm": "Galop"
  },
+ "Gamasche aus Leder": {
+  "en": "Leather gaiter",
+  "fr": "Guêtre en cuir",
+  "it": "Ghetta di cuoio",
+  "rm": "Gamascha da curom"
+ },
  "Gang zum WC / zur Dusche (nachts mit Taschenlampe)": {
   "en": "Walk to the toilet / shower (at night with a torch)",
   "fr": "Aller aux WC / à la douche (la nuit avec une lampe de poche)",
@@ -23382,6 +23550,12 @@
   "fr": "Allures – avec hauteur du corps, vitesse et virages (en avant + curseur «Virage» ou Q / E). Un clic court dans le monde fixe un but : le robot planifie lui-même – virage, de côté pour un petit décalage, tourner sur place quand le but est derrière.",
   "it": "Andature – con altezza del corpo, velocità e curve (avanti + cursore «Curva» o Q / E). Un breve clic nel mondo fissa una meta: il robot pianifica da solo – curva, di lato per un piccolo spostamento, girare sul posto quando la meta è dietro.",
   "rm": "Moda da chaminar – cun autezza dal corp, sveltezza e curvas (enavant + reglader «Curva» u Q / E). In clic curt en il mund fixescha ina finamira: il robot planisescha sez – curva, da la vart per ina pitschna distanza, sa volver al lieu, sche la finamira è davos."
+ },
+ "Ganz hinten an der Wand hängt etwas. Geh näher.": {
+  "en": "Something is hanging on the wall at the far end. Go closer.",
+  "fr": "Tout au fond, quelque chose pend au mur. Approche-toi.",
+  "it": "In fondo, alla parete, è appeso qualcosa. Avvicinati.",
+  "rm": "Tut davos penda insatge vi da la paraid. Va pli datiers."
  },
  "Ganz hinten im Seitental West stehen Mauern ohne Dach.": {
   "en": "At the very end of the west side valley stand walls without a roof.",
@@ -27446,6 +27620,12 @@
   "it": "Su alle rovine di Altstafel",
   "rm": "Ensi a la ruina Altstafel"
  },
+ "Hineingehen": {
+  "en": "Go inside",
+  "fr": "Entrer",
+  "it": "Entrare",
+  "rm": "Ir en"
+ },
  "Hinlegen": {
   "en": "Lie down",
   "fr": "Se coucher",
@@ -29091,6 +29271,12 @@
   "it": "Nel bivacco c'è un libro di capanna. Tra le ultime pagine: il quinto pezzo di mappa. Mostra un laghetto dietro la cresta e un sole esattamente in un varco nella roccia.",
   "rm": "En il bivac è in cudesch da chamona. Tranter las davosas paginas: il tschintgavel toc da charta. El mussa in pitschen lai davos la creesta ed in sulegl che stat exact en ina sfessa dal crap."
  },
+ "Im Boden ist «G+T {jahr_kurz}» eingeritzt. Hier hat jemand Kaffee gekocht.": {
+  "en": "«G+T {jahr_kurz}» is scratched into the bottom. Someone made coffee here.",
+  "fr": "«G+T {jahr_kurz}» est gravé au fond. Quelqu’un a fait du café ici.",
+  "it": "Sul fondo è inciso «G+T {jahr_kurz}». Qui qualcuno ha fatto il caffè.",
+  "rm": "En il funs è engravà «G+T {jahr_kurz}». Qua ha insatgi fatg caffè."
+ },
  "Im Browser http://<IP-des-Pi>:5000/ öffnen (eigenes WLAN des Pi: http://10.42.0.1:5000/) und gleich ein Web-Passwort festlegen. Der QR-Code unten führt auf diese Seite.": {
   "en": "Open http://<IP of the Pi>:5000/ in the browser (own Wi-Fi of the Pi: http://10.42.0.1:5000/) and set a web password at once. The QR code below leads to this page.",
   "fr": "Ouvrir http://<IP du Pi>:5000/ dans le navigateur (Wi-Fi propre du Pi : http://10.42.0.1:5000/) et définir tout de suite un mot de passe. Le code QR ci-dessous mène à cette page.",
@@ -30054,6 +30240,12 @@
   "it": "Cavo dentro, verde fuori. Età stimata: molta. Più precisi di così non si può.",
   "rm": "Chavortg endadens, verd ordadora. Vegliadetgna stimada: fitg. Pli exact na vai betg.",
   "?": "rm: Kapitel 7 22.12.2026 (Korrekturlesen)"
+ },
+ "Innen im Deckel steht: «Erst anzünden, wenn wir beide da sind. – G.»": {
+  "en": "Inside the lid it says: «Do not light until we are both here. – G.»",
+  "fr": "À l’intérieur du couvercle : «N’allumer que quand nous serons là tous les deux. – G.»",
+  "it": "All’interno del coperchio c’è scritto: «Accendere solo quando ci siamo tutti e due. – G.»",
+  "rm": "Endadens en il viertgel stat: «Envidar pir cura che nus essan qua tuts dus. – G.»"
  },
  "Innenleben zeigen": {
   "en": "Show the inside",
@@ -31172,6 +31364,12 @@
   "it": "Telecamera realistica: sfocatura di movimento (più forte di notte), colori del sensore, dominante rosa NoIR di giorno, esposizione più lenta",
   "rm": "Camera sco vaira: nunsclerezza da moviment (pli ferma da notg), colurs dal sensur, tun rosa NoIR dal di, exposiziun pli plauna"
  },
+ "Kamera zeigt neue Orte beim ersten Besuch": {
+  "en": "The camera shows new places on the first visit",
+  "fr": "La caméra montre les nouveaux lieux à la première visite",
+  "it": "La telecamera mostra i luoghi nuovi alla prima visita",
+  "rm": "La camera mussa novs lieus tar l’emprima visita"
+ },
  "Kamera, Wärmebild und PIR mit weichem Tuch reinigen (Tau, Spinnweben).": {
   "en": "clean camera, thermal and PIR with a soft cloth (dew, cobwebs).",
   "fr": "nettoyer caméra, thermique et PIR avec un chiffon doux (rosée, toiles).",
@@ -31765,6 +31963,12 @@
   "fr": "Lire la carte avec le soleil",
   "it": "Leggere la mappa con il sole",
   "rm": "Leger la charta cun il sulegl"
+ },
+ "Karte mit Hilfe": {
+  "en": "Card with help",
+  "fr": "Fiche d'aide",
+  "it": "Scheda di aiuto",
+  "rm": "Carta d'agid"
  },
  "Karte nach und nach aufdecken (Bergtal: Aussichtspunkte decken auf)": {
   "en": "Uncover the map bit by bit (mountain valley: viewpoints uncover it)",
@@ -33359,6 +33563,12 @@
   "rm": "Vegn, Maggie. Jau ta port.",
   "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
  },
+ "Kommst du nicht weiter? «Hinweis» auf der Karte gibt zuerst einen Tipp, dann die Lösung.": {
+  "en": "Stuck? «Hint» on the card first gives a tip, then the solution.",
+  "fr": "Tu es bloqué? «Indice» sur la fiche donne d'abord un conseil, puis la solution.",
+  "it": "Non riesci ad andare avanti? «Indizio» sulla scheda dà prima un consiglio, poi la soluzione.",
+  "rm": "Na vas ti betg vinavant? «Indizi» sin la carta dat l'emprim in cussegl, lura la soluziun."
+ },
  "Kommst du nicht weiter? «Hinweis» gibt zuerst einen Tipp, dann die Lösung.": {
   "en": "Stuck? «Hint» first gives a tip, then the solution.",
   "fr": "Tu bloques ? «Indice» donne d’abord une astuce, puis la solution.",
@@ -33824,6 +34034,12 @@
   "fr": "Grotte de cristaux derrière la cascade (seulement en basses eaux)",
   "it": "Grotta di cristalli dietro la cascata (solo con poca acqua)",
   "rm": "Cuvel da cristals davos la cascada (mo cun pauca aua)"
+ },
+ "Krumm geschlagen und nie herausgezogen. In der Öse ein kleines «G».": {
+  "en": "Hammered crooked and never pulled out. A small «G» in the eye.",
+  "fr": "Planté de travers et jamais retiré. Dans l’œillet, un petit «G».",
+  "it": "Piantato storto e mai tolto. Nell’occhiello una piccola «G».",
+  "rm": "Battì tort e mai tratg ora. En l’ögl in pitschen «G»."
  },
  "Kräfte an der Deichsel (blau = Zug, orange = Druck, gelb = Last)": {
   "en": "Forces at the drawbar (blue = pull, orange = push, yellow = load)",
@@ -34992,6 +35208,12 @@
   "it": "Svuota",
   "rm": "Svidar"
  },
+ "Leeres Vogelnest": {
+  "en": "Empty bird’s nest",
+  "fr": "Nid d’oiseau vide",
+  "it": "Nido d’uccello vuoto",
+  "rm": "Gnieu d’utschè vid"
+ },
  "Leeres Zelt": {
   "en": "Empty tent",
   "fr": "Tente vide",
@@ -35703,6 +35925,12 @@
   "fr": "gauche / droite",
   "it": "sinistra / destra",
   "rm": "sanester / dretg"
+ },
+ "Links in der Gaststube geht ein Licht an. Geh hinein.": {
+  "en": "On the left a light comes on in the dining room. Go in.",
+  "fr": "À gauche, une lumière s'allume dans la salle à manger. Entre.",
+  "it": "A sinistra, nella sala da pranzo, si accende una luce. Entra.",
+  "rm": "A sanestra en la stiva da giasts s'envida ina glisch. Va en."
  },
  "Links in der Rinne hinauf – die Äste an der Wand hat der {bezug} gebaut.": {
   "en": "Up the gully on the left – your {bezug} built the branches on the wall.",
@@ -42159,6 +42387,12 @@
   "it": "non ancora sbloccato",
   "rm": "anc betg liberà"
  },
+ "Noch nicht gefunden": {
+  "en": "Not found yet",
+  "fr": "Pas encore trouvé",
+  "it": "Non ancora trovato",
+  "rm": "Anc betg chattà"
+ },
  "Noch nicht geklärt – vor dem Löten prüfen:": {
   "en": "Not yet clarified – check before soldering:",
   "fr": "Pas encore clarifié – à vérifier avant de souder :",
@@ -43963,6 +44197,12 @@
   "fr": "Camp scout dans la forêt",
   "it": "Campo scout nel bosco",
   "rm": "Champ da scouts en il guaud"
+ },
+ "Pfeile oder 0–9 stellen die Ziffern · Enter öffnet": {
+  "en": "Arrows or 0–9 set the digits · Enter opens",
+  "fr": "Les flèches ou 0–9 règlent les chiffres · Entrée ouvre",
+  "it": "Le frecce o 0–9 impostano le cifre · Invio apre",
+  "rm": "Las frizzas u 0–9 drizzan las cifras · Enter avra"
  },
  "Pfeile zeigen den Weg und die richtige Antwort.": {
   "en": "Arrows show the way and the right answer.",
@@ -45954,6 +46194,12 @@
   "fr": "Rouillée, mais le verre est encore entier.",
   "it": "Arrugginita, ma il vetro è ancora intatto.",
   "rm": "Ruinada, ma il vaider è anc entir."
+ },
+ "Rostiger Felshaken": {
+  "en": "Rusty piton",
+  "fr": "Piton rouillé",
+  "it": "Chiodo da roccia arrugginito",
+  "rm": "Crutsch da grip ruginà"
  },
  "Rot": {
   "en": "Red",
@@ -50299,6 +50545,12 @@
   "it": "Ragnatela, notte con infrarossi",
   "rm": "Taila d’arogn, notg cun infracotschen"
  },
+ "Spitze eines Bergstocks": {
+  "en": "Tip of an alpenstock",
+  "fr": "Pointe d’un bâton de montagne",
+  "it": "Punta di un bastone da montagna",
+  "rm": "Piz d’in bastun da muntogna"
+ },
  "Sport & Gepäck": {
   "en": "Sport & luggage",
   "fr": "Sport et bagages",
@@ -53563,6 +53815,12 @@
   "it": "Tocca ciò che può partecipare (più scelte possibili). Ogni giocatore sceglie poi la sua esca sul telefonino.",
   "rm": "Tutga, tge che dastga far cun (plirs pussaivels). Mintga giugader tscherna lura sin il telefonin sia attrapa."
  },
+ "Tippe auf ▲ und ▼, dann auf «Öffnen».": {
+  "en": "Tap ▲ and ▼, then «Open».",
+  "fr": "Touche ▲ et ▼, puis «Ouvrir».",
+  "it": "Tocca ▲ e ▼, poi «Apri».",
+  "rm": "Tutga ▲ e ▼, lura «Avrir»."
+ },
  "Tippe ein Modul an: seine Verbindungen leuchten.": {
   "en": "Tap a module: its connections light up.",
   "fr": "Touche un module : ses liaisons s'allument.",
@@ -55585,6 +55843,12 @@
   "fr": "Support à vélos",
   "it": "Portabiciclette",
   "rm": "Tegnavelos"
+ },
+ "Verbeulte Blechtasse": {
+  "en": "Dented tin cup",
+  "fr": "Tasse en fer-blanc cabossée",
+  "it": "Tazza di latta ammaccata",
+  "rm": "Cuppina da tola sbuglida"
  },
  "Verbindung": {
   "en": "Connection",
@@ -61055,6 +61319,12 @@
   "rm": "Vers la cresta",
   "?": "rm: Neubau-Texte 22.11.2026 (Korrekturlesen)"
  },
+ "Zum Kasten": {
+  "en": "To the box",
+  "fr": "À la boîte",
+  "it": "Alla cassetta",
+  "rm": "A la stgatla"
+ },
  "Zum Kochen braucht es ein Feuer oder den Kocher": {
   "en": "To cook you need a fire or the stove",
   "fr": "Pour cuisiner, il faut un feu ou le réchaud",
@@ -62012,6 +62282,18 @@
   "it": "«Dietro l'acqua c'è un tale rumore che non si pensa più. A volte resto seduto qui un'ora. Ho pensato a Toni. Avrei tanto voluto mostrargli questa valle. Ma una promessa è una promessa – e un segreto è un segreto. Credo che avrebbe capito. Lo spero.»",
   "rm": "«Davos l'aua è quai uschè canerus ch'ins na pensa nagut pli. Qua sez jau mintgatant in'ura. Jau hai pensà a Toni. Jau al avess uschè gugent mussà questa val. Ma ina empermischun è ina empermischun – ed in secret è in secret. Jau crai ch'el avess chapì. Jau spér.»",
   "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
+ },
+ "«Hinweis» zeigt einen Lichtpunkt am Ziel, «Direkt zum Haken» bringt dich hin.": {
+  "en": "«Hint» shows a point of light at the goal, «Straight to the hook» takes you there.",
+  "fr": "«Indice» montre un point lumineux au but, «Directement au crochet» t'y amène.",
+  "it": "«Indizio» mostra un punto luminoso alla meta, «Direttamente al gancio» ti porta lì.",
+  "rm": "«Indizi» mussa in punct da glisch a la finamira, «Directamain al crutsch» ta maina là."
+ },
+ "«Hinweis» zeigt einen Lichtpunkt auf dem Weg, «Direkt zur Hütte» bringt dich hin.": {
+  "en": "«Hint» shows a point of light on the way, «Straight to the hut» takes you there.",
+  "fr": "«Indice» montre un point lumineux sur le chemin, «Directement à la cabane» t'y amène.",
+  "it": "«Indizio» mostra un punto luminoso sul percorso, «Direttamente alla baita» ti porta lì.",
+  "rm": "«Indizi» mussa in punct da glisch sin la via, «Directamain a la chamona» ta maina là."
  },
  "«Hoch» (und zurück von «Hoch») startet den Simulator neu. Automatisch, Lite und Normal wirken sofort.": {
   "en": "«High» (and back from «High») restarts the simulator. Automatic, Lite and Normal take effect at once.",
@@ -63584,6 +63866,12 @@
   "fr": "✗ Juste à côté – le cercle doit être sur Blinki (dans la manche, ce serait une fausse alarme)",
   "it": "✗ Di poco – il cerchio deve stare su Blinki (nel turno sarebbe un falso allarme)",
   "rm": "✗ Strusch sper – il rintg sto esser sin Blinki (en la runda fiss quai in fals alarm)"
+ },
+ "✚ stellt die Ziffern · A öffnet · B zeigt die Karte": {
+  "en": "✚ sets the digits · A opens · B shows the card",
+  "fr": "✚ règle les chiffres · A ouvre · B montre la fiche",
+  "it": "✚ imposta le cifre · A apre · B mostra la scheda",
+  "rm": "✚ drizza las cifras · A avra · B mussa la carta"
  },
  "✥ Ziehen zum Verschieben · H = Bedienfeld": {
   "en": "✥ Drag to move · H = control panel",
