@@ -226,7 +226,7 @@ html.mw-apple.mw-kacheln :is(#ui,.ui) .u-ic{width:28px;height:28px;border-radius
 html.mw-apple.mw-kacheln :is(#ui,.ui) .u-bl{border-radius:var(--k-rund)}
 html.mw-apple.mw-kacheln :is(#ui,.ui) .u-row{min-height:56px;padding:8px 14px}
 html.mw-apple.mw-kacheln :is(#ui,.ui) .u-tile{border-radius:var(--k-rund);min-height:124px;padding:14px}
-html.mw-apple.mw-kacheln :is(#ui,.ui) .u-tile>.u-t{font-size:var(--k-name);font-weight:600;line-height:1.2;letter-spacing:-.01em;overflow-wrap:break-word}
+html.mw-apple.mw-kacheln :is(#ui,.ui) .u-tile>.u-t{font-size:var(--k-name);font-weight:600;line-height:1.2;letter-spacing:-.01em;overflow-wrap:break-word;max-width:100%}
 html.mw-apple.mw-kacheln :is(#ui,.ui) .u-tile small{font-size:var(--k-unter);font-weight:400;line-height:1.3;margin-top:3px}
 html.mw-apple.mw-kacheln :is(#ui,.ui) .u-tile small[data-kurz]{font-size:0!important}
 html.mw-apple.mw-kacheln :is(#ui,.ui) .u-tile small[data-kurz]::before{content:attr(data-kurz);content:attr(data-kurz) / "";font-size:var(--k-unter);line-height:1.3}
