@@ -31274,6 +31274,12 @@
   "it": "Telecamera realistica: sfocatura di movimento (più forte di notte), colori del sensore, dominante rosa NoIR di giorno, esposizione più lenta",
   "rm": "Camera sco vaira: nunsclerezza da moviment (pli ferma da notg), colurs dal sensur, tun rosa NoIR dal di, exposiziun pli plauna"
  },
+ "Kamera zeigt neue Orte beim ersten Besuch": {
+  "en": "The camera shows new places on the first visit",
+  "fr": "La caméra montre les nouveaux lieux à la première visite",
+  "it": "La telecamera mostra i luoghi nuovi alla prima visita",
+  "rm": "La camera mussa novs lieus tar l’emprima visita"
+ },
  "Kamera, Wärmebild und PIR mit weichem Tuch reinigen (Tau, Spinnweben).": {
   "en": "clean camera, thermal and PIR with a soft cloth (dew, cobwebs).",
   "fr": "nettoyer caméra, thermique et PIR avec un chiffon doux (rosée, toiles).",
