@@ -5629,6 +5629,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `sim_servo_typ_test.gd` – Test «Servo-Typ pro Achse» im Simulator (Sim 3.101.0, wie MoveEye 4.89.0 Teil 639zzzzzzzzzzv) – ohne Bild, mit Ersatz-Hauptszene.
 - `sim_sprache_test.gd` – Test der Simulator-Sprachen (i18n.gd): Übersetzungen, Fallbacks, Platzhalter, Wahl / MoveEye-Sprache.
 - `sim_stil_test.gd` – Sim 3.118.0: Stil «Klassisch / Apple» im Simulator (wie MoveEye Teil 639zzzzzzzzzzzzzv, Besitzer 21.12.2026).
+- `sim_striche_test.py` – Keine «draw_line» im Simulator: auf dem Simulator-PC (Intel HD 4600, Mesa) zeichnet sie nichts, Symbole und Karten waren dort
 - `sim_texte.py` – Sim-Texte: die sichtbaren deutschen Texte des 3D-Simulators für die Übersetzung sammeln (Sprachen Phase 1, 30.10.2026).
 - `sim_wahl_test.py` – Test «Simulator von Hand gewählt» und «Freigeben» (MoveEye Teil 639zzzzzzzzzzzzzg, Besitzer 20.12.2026) – ohne echten Simulator.
 - `sim_web_handy_test.py` – Test «Browser-Demo auf dem Handy» (Besitzer 15.11.2026): ein fertiger Godot-Web-Export des Simulators in Chromium
@@ -5659,6 +5660,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `werkzeuge/stimmen/` (Ordner)
 - `story_figuren_test.gd` – Test «Story-Figuren behalten ihr Aussehen» (Integrator 30.11.2026), ohne Bild, mit der echten Welt (main.tscn):
 - `story_karten_test.gd` – Test «Karten der Geschichten» (Besitzer 02.11.2026) ohne Bild, mit der echten Welt (main.tscn):
+- `striche_bilder.gd` – Bilder «Striche» (draw_line -> draw_polyline, 25.12.2026): Symbole, Karten, Rätsel, Menüs, Roboter-Labor, Handy-Leiste.
 - `swisstopo_karte_test.py` – MoveEye: Test der «swisstopo-Karte» (Idee 32, Teil 639zzq, werkzeuge/karten/swisstopo.py).
 - `symbole_tk.py` – Die Linien-Symbole des Kopfs (Teil 639zzzc, MWI) für das Pi-Fenster: Tk kann kein SVG zeichnen - darum Alpha-Masken
 - `tal_optik_test.gd` – Landschaft der Kapitel 1 und 3 (tal_optik.gd) ist NUR das Bild und nur der Blick des Spielers, ohne Bild geprüft:
