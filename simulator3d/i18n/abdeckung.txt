@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 10178 (Stellen: 14207)
-Übersetzt: en 10178, fr 10178, it 10178, rm 10178
+Texte gesamt: 10181 (Stellen: 14212)
+Übersetzt: en 10181, fr 10181, it 10181, rm 10181
 Unsicher markiert: 1195
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 579 Stellen
 Nicht mehr im Code (noch in texte.json): 585
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 236 Stellen in roboter_symbole.gd 165, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, bergtal_stil_flora.gd 1, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, schlucht_optik.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 39590, schlüssel 31223, keine Wörter 20289, index 14345, technisch 5313, doc 3989, einheit 426, log 258, html 236, englisch 155, stringname 148, pfad 134, klasse 63, shader 18
+Übersprungen (Grund: Anzahl): kennung 39653, schlüssel 31245, keine Wörter 20325, index 14361, technisch 5315, doc 4003, einheit 426, log 258, html 236, englisch 155, stringname 148, pfad 134, klasse 63, shader 18
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
@@ -171,13 +171,13 @@ Pro Datei (Texte / davon dynamische Stellen):
   thermsensor.gd            18     0
   gamelearn.gd              18     0
   planner.gd                18     0
+  kit_k4.gd                 17     3
   kompakt_hof.gd            17     0
   szenenplus.gd             17     1
+  kit_figur.gd              17     0
   maggie_spiel.gd           17     0
   gameturnier.gd            17     0
-  kit_figur.gd              17     0
   roboter_pro_modell.gd     17     0
-  kit_k4.gd                 16     3
   roboter_fahrzeug_wagen.gd    16     0
   servo_typ.gd              16     0
   weitwinkel.gd             16     0
@@ -259,6 +259,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   gelaende.gd                3     0
   wind_fx.gd                 3     0
   bergtal_ei.gd              3     0
+  erkunden_hinweise.gd       3     0
   hund_beissziele.gd         3     0
   erkunden_ruhe.gd           3     0
   kit_k7_ring.gd             3     0
@@ -286,6 +287,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   hund_rad.gd                1     0
   k6_frei.gd                 1     0
   kit_k7_bellen.gd           1     0
+  kit_bruecke.gd             1     0
   news.gd                    1     0
   markierkarte.gd            1     0
   minimap.gd                 1     0
@@ -311,6 +313,7 @@ Unsicher:
   'Farben': rm: Sim 3.129.0 (Korrekturlesen)
   'Die neuen Figuren werden noch geladen. Bis dahin wirken viele Knöpfe nicht.': rm: Sim 3.129.0 (Korrekturlesen)
   'Die neuen Figuren fehlen noch (kein Internet?). Darum wirken viele Knöpfe nicht. Beim nächsten Start wird es nochmals versucht.': rm: Sim 3.129.0 (Korrekturlesen)
+  'Hochklettern': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   'Dieselbe Runde zweimal: zuerst bewacht ein Mensch (Wächter mit Auslöser – oder der Bot-Wächter), dann die echte Erkennung von MoveEye – mit genau denselben Wegen der Schleicher und denselben Kamerabildern. Am Schluss: Wer hat mehr erwischt? Was der Mensch sah und MoveEye verpasste, wird ein Lernbild und ein Prüfstand-Weg.': rm: Formulierung prüfen
   'Nachts: lass den Lichtkegel über den Platz wandern («Schwenken»).': rm: Sguazzar = schwenken?
   'Er schwebt auf Kopfhöhe. «Steigen» lässt ihn hochsteigen.': rm: Steigen
@@ -394,7 +397,6 @@ Unsicher:
   'kein Kapitel 3': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
   'keine Maggie': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   'Springen: von Stein zu Stein.': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
-  'Hochklettern': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   'Leiter': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   'Balancieren': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   'Seil packen': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
@@ -1947,8 +1949,8 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   inventar.gd:308  '\nKI: – = die KI von MoveEye kennt es nicht (Prüfstand: darf keinen Alarm auslösen)'
   inventar.gd:332  'KI: '
   kids.gd:338  ' Du hast jetzt %d Sterne.'
-  kit_abenteuer.gd:2958  'kein Knopf '
-  kit_abenteuer.gd:2995  'keine Szene '
+  kit_abenteuer.gd:2960  'kein Knopf '
+  kit_abenteuer.gd:2997  'keine Szene '
   kitrain.gd:93  '1/3 Paket: '
   kitrain.gd:157  'Ohne GitHub-Schlüssel: die ZIP liegt hier: %s\nSo kommt sie ins Training: 1. GitHub → Releases → «ki-daten» → Edit → ZIP hineinziehen → Update release '
   kitrain.gd:158  '(beim ersten Mal «Draft a new release», Tag ki-daten). 2. Actions → «KI-Modell» → Run workflow. MoveEye holt das neue Modell danach selbst.\n'

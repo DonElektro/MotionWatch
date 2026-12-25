@@ -3842,6 +3842,12 @@
   "it": "Calata (%d m)",
   "rm": "Laschar giu (%d m)"
  },
+ "Abseilen – dafür braucht es ein Seil": {
+  "en": "Abseil – you need a rope for this",
+  "fr": "Descente en rappel – il faut une corde",
+  "it": "Calata – serve una corda",
+  "rm": "Laschar giu cun la corda – i dovra ina corda"
+ },
  "Abseilen …": {
   "en": "Abseiling …",
   "fr": "Descente en rappel …",
@@ -14166,6 +14172,12 @@
   "it": "Bless! Sei un tesoro. L'alpe ti deve un favore.",
   "rm": "La Bless! Ti es in stgazi. L'alp ta è debitada insatge."
  },
+ "Die Bretter brechen – renn!": {
+  "en": "The planks are breaking – run!",
+  "fr": "Les planches cèdent – cours !",
+  "it": "Le assi si rompono – corri!",
+  "rm": "Las aissas rumpan – curra!"
+ },
  "Die Böe hat dich erwischt! Zieh dich hoch (Springen tippen)!": {
   "en": "The gust caught you! Pull yourself up (tap jump)!",
   "fr": "La rafale t'a eu ! Hisse-toi (appuie sur sauter) !",
@@ -20255,6 +20267,12 @@
   "fr": "Finis d'abord de lire la carte",
   "it": "Prima finisci di leggere la mappa",
   "rm": "L'emprim legia la charta fin la fin"
+ },
+ "Erst einhängen! Aktion am Haken.": {
+  "en": "Clip in first! Action at the bolt.",
+  "fr": "Accroche-toi d'abord ! Action au piton.",
+  "it": "Prima aggancia la corda! Azione al chiodo.",
+  "rm": "L'emprim fixar la corda! Acziun tar il crutsch."
  },
  "Erst festen Boden unter den Füssen": {
   "en": "First get firm ground under your feet",
