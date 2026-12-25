@@ -169,9 +169,8 @@ html.mw-apple.mw-kacheln:not(.sxnight) body.light{--k-grund:#e9e9ed;--k-karte:#f
 html.mw-apple.mw-kacheln:not(.sxnight) body,html.mw-apple.mw-kacheln:not(.sxnight) body.light{--bg:var(--k-grund);--panel:var(--k-karte);--panel2:var(--k-karte);--card:var(--k-karte);--txt:var(--k-text);
   --mut:var(--k-text2);--line:transparent;--acc:var(--k-akzent-t);--acc2:var(--k-akzent-t);--blu:var(--k-akzent-t);--hdr:var(--k-kopf);--ap-hdrs:var(--k-kopf);--ap-fill:var(--k-feld);--ap-sel:var(--k-karte);
   --ap-ic:var(--k-feld);--ap-chev:var(--k-pfeil);--ap-sw:var(--k-aus);--ap-tip:var(--k-karte);--field:var(--k-feld);--btn2:var(--k-feld);--r:var(--k-rund);background:var(--k-grund);color:var(--k-text)}
-/* (dark: a filled blue / red field carries white text - the darker tone; the light tones are for coloured text on the dark surfaces) */
+/* (dark: a filled blue field carries white text - the darker blue; the light blue is for blue text on the dark surfaces) */
 html.mw-apple.mw-kacheln:not(.sxnight) body:not(.light) :is(button:not(.sec),.btn:not(.sec),.chip,.subnav a){--acc:var(--k-akzent);--acc2:var(--k-akzent)}
-html.mw-apple.mw-kacheln:not(.sxnight) body:not(.light) .lv-chip{--red:#d92d20;--org:#b54708}
 html.mw-apple.mw-kacheln body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
 /* 2. header: translucent bar, hairline, the tabs without a filled box (the chosen one in blue) */
 html.mw-apple header{background:var(--hdr);border-bottom:.5px solid var(--line);box-shadow:none;-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
@@ -435,6 +434,7 @@ html.mw-apple.mw-kacheln main :is(.mgl,.kmc,.card,section.mg.lkc){box-shadow:non
 html.mw-apple.mw-kacheln main .card{border-radius:var(--k-rund)}
 html.mw-apple.mw-kacheln :is(button.sec,.btn.sec){background:var(--k-feld);color:var(--k-text);min-height:44px}
 html.mw-apple.mw-kacheln main .mg button.sec{border-radius:22px;min-width:44px;box-sizing:border-box}
+html.mw-apple.mw-kacheln .lv-chip.hot{background:#c62828}
 html.mw-apple.mw-kacheln input.sw{background:var(--k-aus)!important}
 html.mw-apple.mw-kacheln input.sw:checked{background:var(--k-akzent)!important}
 html.mw-apple.mw-kacheln input[type=range]{accent-color:var(--k-regler)}
@@ -449,8 +449,8 @@ html.mw-apple.mw-kacheln .mi>i,html.mw-apple.mw-kacheln .gi,html.mw-apple.mw-kac
 html.mw-apple.mw-kacheln [data-ks],html.mw-apple.mw-kacheln .ms-list .lkc .mgl>.mi>i[data-ks]{font-size:0!important;color:var(--k-sym-farbe);font-style:normal}
 html.mw-apple.mw-kacheln [data-ks]::before{content:"";display:block;flex:none;width:var(--k-sym);height:var(--k-sym);background:currentColor;-webkit-mask:var(--sym) center/contain no-repeat;mask:var(--sym) center/contain no-repeat}
 html.mw-apple.mw-kacheln :is(.mi>i,.gi)>svg{width:var(--k-sym)!important;height:var(--k-sym)!important;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-html.mw-apple.mw-kacheln button[data-ks]{color:var(--k-text)!important;display:inline-flex;align-items:center;justify-content:center}
-html.mw-apple.mw-kacheln button[data-ks]::before{width:22px;height:22px}
+html.mw-apple.mw-kacheln :is(button,.mwb-mt>.ic)[data-ks]{color:var(--k-text)!important;display:inline-flex;align-items:center;justify-content:center}
+html.mw-apple.mw-kacheln :is(button,.mwb-mt>.ic)[data-ks]::before{width:22px;height:22px}
 html.mw-apple.mw-kacheln :is(.gi,.mi>i).k-gi>.ie{display:inline-flex!important}
 html.mw-apple.mw-kacheln :is(.gi,.mi>i).k-gi>.is{display:none!important}
 /* k4. a menu: large round fields in columns - symbol on top, name, lower line cut after two lines (the whole text: tip of the line,
@@ -571,7 +571,7 @@ ST_JS = r"""<script>
   // The symbol slots keep their text (the emoji): only data-ks + the CSS variable --sym are set, the CSS draws the line symbol as a
   // mask (nothing is removed from the page, other scripts read and write the same text as before).
   const KIC = /*STKIC*/{}, KOV = {"m-folge": "k:folge", "m-fb": "k:post", "m-blinki": "k:blinki", "m-claude": "k:chat", "m-claude-ask": "k:chat", "m-qrk": "k:karten"};
-  const KSEL = ".mi > i, .mi > i > .ie, .mi > div > i, .gi > .ie, #ms-bar > .fx-ic, .fx-bar > .fx-ic, .fx-ic > .ie, #ms-find, #mwbar > button";
+  const KSEL = ".mi > i, .mi > i > .ie, .mi > div > i, .gi > .ie, #ms-bar > .fx-ic, .fx-bar > .fx-ic, .fx-ic > .ie, #ms-find, #mwbar > button, .mwb-mt > .ic";
   const kurl = {};
   const ksym = k => kurl[k] || (kurl[k] = 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" ' +
     'stroke="#000" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + KIC[k] + "</svg>") + '")');
