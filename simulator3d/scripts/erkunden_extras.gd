@@ -98,6 +98,17 @@ func kamera(cam: Camera3D, dt: float, d_or: float, d_pi: float, d_di: float) -> 
 	cam.global_transform = Transform3D(Basis.IDENTITY, at).looking_at(ziel, Vector3.UP)
 
 
+func foto_kamera(cam: Camera3D) -> void:
+	"""the saved photo looks like the view (Besitzer 25.12.2026): its light and colours, the plants of its style - but no helper
+	marks (HELPER_LAYER) and no thermal layer"""
+	cam.cull_mask = 1 | main.CASE_LAYERS | main.FOTO_LAYER
+	cam.environment = main.view_cam.environment                              # (null: the common one, as in the view)
+	cam.attributes = main.view_cam.attributes
+	cam.fov = main.view_cam.fov
+	cam.near = main.view_cam.near
+	cam.far = main.view_cam.far
+
+
 func foto() -> String:
 	"""a picture of the 3D view without any controls: an own camera at the place of the view, rendered once"""
 	if DisplayServer.get_name() == "headless":
@@ -110,9 +121,7 @@ func foto() -> String:
 	sv.own_world_3d = false
 	sv.render_target_update_mode = SubViewport.UPDATE_ONCE
 	var cam := Camera3D.new()
-	cam.cull_mask = 1 | main.CASE_LAYERS                                     # what MoveEye could see too: no helper marks, no thermal layer
-	cam.fov = main.view_cam.fov
-	cam.far = main.view_cam.far
+	foto_kamera(cam)
 	sv.add_child(cam)
 	add_child(sv)
 	cam.global_transform = main.view_cam.global_transform

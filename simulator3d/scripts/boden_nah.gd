@@ -33,6 +33,8 @@ var n_stones := 0
 var _wind := -1.0
 var stat := {}                   # Tests: warum Büschel wegfallen (Zählung je Grund)
 var _mat_s: ShaderMaterial
+var merk = null                  # tests: an Array -> every place planted (Vector2); without a graphics card a MultiMesh gives no transforms back
+var nichts_bei := Callable()     # (Vector2) -> bool: nothing of ours there (frei_halten)
 var focus_cam: Camera3D = null   # Bildwerkzeuge: diese Kamera statt der des Fensters
 
 static var _tuft: Array = []
@@ -114,6 +116,33 @@ func setup(bt_) -> void:
 	# the place of MoveEye: always there
 	for k in _wanted(bt.spot_xz, R_SPOT):
 		_build(k)
+
+
+func frei_halten(wo: Callable) -> void:
+	"""wo(Vector2 in the valley) -> true = nothing grows or lies there from now on; Callable() = everywhere again. Kapitel 4: its gorge is cut
+	into the valley, our flat stones and tufts were planted at the old height and hung in the air (24.12.2026)"""
+	var alt := nichts_bei
+	nichts_bei = wo
+	for k in cells.keys():
+		var trifft := false
+		for j in range(7):
+			for i in range(7):
+				var p := Vector2((k.x + i / 6.0) * CELL, (k.y + j / 6.0) * CELL)
+				trifft = trifft or (wo.is_valid() and wo.call(p)) or (alt.is_valid() and alt.call(p))
+		if trifft:
+			for n in cells[k]:
+				(n as Node).queue_free()
+			cells.erase(k)
+	_last = Vector2(1e9, 1e9)
+
+
+func _leer(x: float, z: float) -> bool:
+	"""asked right before something is planted at (x, z)"""
+	if nichts_bei.is_valid() and nichts_bei.call(Vector2(x, z)):
+		return true
+	if merk != null:
+		merk.append(Vector2(x, z))
+	return false
 
 
 func _wanted(c: Vector2, r: float) -> Array:
@@ -329,6 +358,8 @@ func _build(key: Vector2i) -> void:
 		var bz := bx.cross(nrm).normalized()
 		var bs := Basis(bx * sc, nrm * sc * rng.randf_range(0.8, 1.25), bz * sc)
 		var v := 1 if short else 0
+		if _leer(x, z):
+			continue
 		tufts[v].append(Transform3D(bs, Vector3(x, maxf(y, BT.H(x, z)) - 0.015, z)))
 		cols[v].append(Color(c.r, c.g, c.b, 1.0))
 	# small stones: on scree, in the boulder field, on shores, below the walls, in and along the streams
@@ -354,6 +385,8 @@ func _build(key: Vector2i) -> void:
 		if r1 > sp or bt._near_way(x, z, 1.0):
 			continue
 		var v := rng.randi() % 3
+		if _leer(x, z):
+			continue
 		if not stones.has(v):
 			stones[v] = []
 		stones[v].append(Transform3D(Basis(Vector3.UP, rot).scaled(Vector3(sc, sc * 0.9, sc)), Vector3(x, _h(x, z) - (0.07 if wet else 0.015) * sc, z)))
@@ -405,6 +438,8 @@ func _build(key: Vector2i) -> void:
 			if c.g - c.b < 0.13 or c.a < 0.5 or absf(_h(x + 1.5, z) - _h(x - 1.5, z)) + absf(_h(x, z + 1.5) - _h(x, z - 1.5)) > 2.0:
 				continue
 			var v := 3 if bt.season == "herbst" else (0 if p2 > 0.2 else (1 if float(info["h"]) < 300.0 else 2))
+			if _leer(x, z):
+				continue
 			if not fl.has(v):
 				fl[v] = []
 			fl[v].append(Transform3D(Basis(Vector3.UP, rot).scaled(Vector3.ONE * sc), Vector3(x, _h(x, z) - 0.02, z)))

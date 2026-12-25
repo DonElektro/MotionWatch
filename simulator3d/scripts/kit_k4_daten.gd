@@ -19,7 +19,7 @@ const START := {"wetter": "fog", "stunde": 9.5}
 
 # the couloir: floor (valley y) along s, half width of the floor, a cut across the floor for the traverse (only a strip on the
 # north side stays, along the wall with the steel cable)
-const SCHLUCHT := {"mitte": Vector2(138.0, -400.0), "achse": Vector2(1.0, 0.0), "s": [-2.0, 62.0], "q": 22.0,
+const SCHLUCHT := {"mitte": Vector2(138.0, -400.0), "achse": Vector2(1.0, 0.0), "s": [-2.0, 62.0], "q": 22.0, "nah_frei": true,
 		"boden": [[-2.0, 70.0], [0.0, 70.15], [12.0, 70.2], [16.0, 72.0], [20.0, 73.9], [24.0, 76.3], [28.0, 79.1], [32.0, 81.8],
 			[36.0, 84.7], [40.0, 87.7], [44.0, 90.9], [47.0, 93.8], [50.0, 96.6], [53.0, 98.8], [56.0, 99.3], [62.0, 99.4]],
 		"breite": [[-2.0, 5.5], [12.0, 4.6], [30.0, 4.3], [44.0, 4.6], [50.0, 8.0], [56.0, 12.0], [62.0, 12.0]],

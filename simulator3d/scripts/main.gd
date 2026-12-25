@@ -3,7 +3,7 @@ extends Node3D
 ## The world, the cameras for MoveEye (head camera on the pan / tilt head, fixed camera, thermal camera),
 ## day and night, weather, lights, visitors, sensors, the window on the PC and the connection (net.gd).
 
-const VERSION := "3.133.0"
+const VERSION := "3.134.0"
 const Versionen = preload("res://scripts/versionen.gd")   # Versionierung 3.0.0: from 3.0.0 VERSION = "X.Y.Z" like MoveEye (see there)
 const Stimme = preload("res://scripts/abenteuer_stimme.gd")   # 3.23: the one switch «Stimme» (an | aus | untertitel)
 const TestrunS := preload("res://scripts/testrun.gd")    # 3D-3.90: plan names and times for the card «Testen»
@@ -22,6 +22,7 @@ var th_fps := 15.0
 var th_noise := 0.125             # °C noise per pixel (NETD of the module)
 const HEAD_H := 1.6
 const HELPER_LAYER := 128         # 3D-3.64: marks for the operator only - the cameras of MoveEye do not see them
+const FOTO_LAYER := 1024          # the style of the window that belongs in a photo too (bergtal_stil.gd, haze): photo cameras see it, never MoveEye
 const CASE_LAYERS := 256 | 512    # sim-gehaeuse-ebene (Sim 3.111.0): Gehäuse Gerät 1 | Gerät 2 (gehaeuse.gd CASE_LAYER / CASE2_LAYER);
                                   # every camera sees both - only the head camera (cams[0]) leaves out its own case (256)
 
