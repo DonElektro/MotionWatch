@@ -122,8 +122,8 @@ def handy(datei):
         sk.bind(("127.0.0.1", 0)); port = sk.getsockname()[1]
     G = Geraet(datei, port)
 
-    def merker(v):                                            # zuletzt gesehen; die einmaligen Hinweise sind erledigt
-        G.einst_aendern(lambda c: c.update(news_seen_web=v, news_seen_tk=v, news_ticks=[], heat_fus_seen=["web"], rec8_seen=["web"], tld_seen=["web"]))
+    def merker(v):                                            # zuletzt gesehen; einmalige Hinweise erledigt; «Experte» («Einfach» schaltet für «Updates» um und lädt neu)
+        G.einst_aendern(lambda c: c.update(news_seen_web=v, news_seen_tk=v, news_ticks=[], ui_simple=False, heat_fus_seen=["web"], rec8_seen=["web"], tld_seen=["web"]))
     try:
         merker("5.26.0"); G.start()
         zeigt = lambda: G.req("/api/news?lang=de")[1]["show"]
@@ -187,8 +187,8 @@ def handy(datei):
             for r in ("/settings?setting=news_popup", "/settings?open=sec%3AUpdates", "/place", "/radio"):
                 pg.goto(G.base + r); pg.wait_for_timeout(5000)
                 ok(pg.locator(".nws").count() == 0, "%s bleibt frei (Sprung, Einrichtung, Unterseite)" % r)
-            pg.goto(G.base + "/radio")
-            pg.evaluate("() => { document.body.innerHTML = '<iframe src=\"/settings\" style=\"width:380px;height:700px\"></iframe>'; }"); pg.wait_for_timeout(6000)
+            pg.goto(G.base + "/place")
+            pg.evaluate("() => { const f = document.createElement('iframe'); f.src = '/settings'; f.style.cssText = 'width:380px;height:700px'; document.querySelector('main').prepend(f); }"); pg.wait_for_timeout(7000)
             ok(all(f.locator(".nws").count() == 0 for f in pg.frames) and len(pg.frames) > 1, "im Rahmen erscheint es nicht")
 
             print("7) Rückkehr in die offene App (Handy)", flush=True)
