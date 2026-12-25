@@ -827,7 +827,7 @@ func _kasten_stellen() -> void:
 		var sp := Vector2((s.x - sb) * 0.5, _k_fuss.position.y + fh + 10.0)
 		if quer:
 			sb = minf(rad_links, _k_fuss.position.x) - 20.0
-			sp = Vector2(12.0, maxf(lb.position.y + lb.size.y, ha.win_box.get_global_rect().end.y if handy and _da(ha.win_box) else 0.0) + 8.0)
+			sp = Vector2(12.0, maxf(maxf(lb.position.y + lb.size.y, kopf_unten), ha.win_box.get_global_rect().end.y if handy and _da(ha.win_box) else 0.0) + 8.0)
 		elif handy and _da(ha.dpad):
 			sb = ha.dpad.get_global_rect().position.x - 20.0
 			sp.x = 12.0

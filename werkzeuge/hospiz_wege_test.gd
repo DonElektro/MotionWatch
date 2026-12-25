@@ -588,8 +588,12 @@ func _kasten() -> void:
 	await _warte(0.2)
 	pruef(str(w.modus) == "kasten" and int(h.raetsel._tries) == 1 and str(w._k_lbl.text).begins_with("Falsch"), "falsch: das Schloss bleibt zu, man bleibt am Kasten")
 	# Finger / Maus: jeder Knopf mindestens 46 Punkte, keiner über dem anderen, alle im Bild
-	for gr in [Vector2i(1280, 720), Vector2i(390, 844), Vector2i(844, 390), Vector2i(1024, 1366), Vector2i(820, 1180)]:
+	var hm: String = m.handy.mode
+	for e in [[Vector2i(1280, 720), hm], [Vector2i(390, 844), hm], [Vector2i(844, 390), hm], [Vector2i(1024, 1366), hm], [Vector2i(820, 1180), hm],
+			[Vector2i(390, 844), "tablet"], [Vector2i(844, 390), "tablet"]]:   # («tablet»: Handy-Grösse ohne die runden Knöpfe)
 		for blinki in [false, true]:
+			var gr: Vector2i = e[0]
+			m.handy.mode = e[1]
 			root.size = gr
 			h.spiel._sag.visible = false
 			if blinki:
@@ -625,12 +629,13 @@ func _kasten() -> void:
 				schlecht.append("es fehlt etwas (%s)" % ", ".join(N))
 			if bool(ha.on) and not (d.has("Rund map") or d.size() > 14):
 				schlecht.append("die runden Knöpfe des Handys fehlen")
-			pruef(schlecht.is_empty(), "Kasten bei %d × %d%s: gross genug, im Bild, nichts übereinander%s" % [gr.x, gr.y, " mit Blinki" if blinki else "", "" if schlecht.is_empty() else " - " + ", ".join(schlecht)])
+			pruef(schlecht.is_empty(), "Kasten bei %d × %d%s%s: gross genug, im Bild, nichts übereinander%s" % [gr.x, gr.y, " mit Blinki" if blinki else "", "" if e[1] == hm else " ohne runde Knöpfe", "" if schlecht.is_empty() else " - " + ", ".join(schlecht)])
 			if not schlecht.is_empty():
 				print("   ", d)
 			if bool(ha.on):
 				pruef(str(w._k_lbl.text).find("▲") >= 0 and str(w._k_lbl.text).find("Enter") < 0, "Handy: der Text für den Finger, nicht für Tasten")
 	h.spiel._sag.visible = false
+	m.handy.mode = hm
 	root.size = Vector2i(1280, 720)
 	await _warte(0.25)
 	w._k_tasten[3][0].pressed.emit()
