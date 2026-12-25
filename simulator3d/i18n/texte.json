@@ -1076,6 +1076,12 @@
   "it": "%.1f kg · %d di %d L",
   "rm": "%.1f kg · %d da %d L"
  },
+ "%.1f km · %d m hinauf · %d Funde": {
+  "en": "%.1f km · %d m up · %d finds",
+  "fr": "%.1f km · %d m de montée · %d trouvailles",
+  "it": "%.1f km · %d m di salita · %d scoperte",
+  "rm": "%.1f km · %d m ensi · %d scuvertas"
+ },
  "%.1f s aus dem Bild (10 Punkte/s) · %.1f s verdeckt (5 Punkte/s) · %d× verloren (je 100)": {
   "en": "%.1f s out of the picture (10 points/s) · %.1f s hidden (5 points/s) · %d× lost (100 each)",
   "fr": "%.1f s hors de l’image (10 points/s) · %.1f s caché (5 points/s) · %d× perdu (100 chacun)",
@@ -10967,6 +10973,12 @@
   "it": "Serve il mini treppiede",
   "rm": "Per quai basegni il mini stativ"
  },
+ "Dafür braucht es den Kompass im Rucksack": {
+  "en": "You need the compass in your backpack for this",
+  "fr": "Il faut la boussole dans le sac à dos",
+  "it": "Serve la bussola nello zaino",
+  "rm": "Per quai dovri il cumpass en il satgados"
+ },
  "Dafür braucht es ein Zelt, ein Tarp oder einen Biwaksack": {
   "en": "This needs a tent, a tarp or a bivy bag",
   "fr": "Il faut une tente, une bâche ou un sac de bivouac",
@@ -12496,6 +12508,12 @@
   "rm": "Suonda la ramur da l'aua",
   "?": "rm: Kapitel 7 22.12.2026 (Korrekturlesen)"
  },
+ "Dem Tschuggenbach nach hinauf, an Obri Stafel vorbei bis zum Eis.": {
+  "en": "Up along the Tschuggenbach, past Obri Stafel to the ice.",
+  "fr": "En montant le long du Tschuggenbach, par Obri Stafel jusqu’à la glace.",
+  "it": "Su lungo il Tschuggenbach, passando per Obri Stafel fino al ghiaccio.",
+  "rm": "Ensi per lung dal Tschuggenbach, sper Obri Stafel vi fin tar il glatsch."
+ },
  "Dem weissen Steinbock nach": {
   "en": "Follow the white ibex",
   "fr": "Suis le bouquetin blanc",
@@ -13412,6 +13430,12 @@
   "fr": "le parcours est en cours",
   "it": "il percorso è in corso",
   "rm": "il parcurs è en cursa"
+ },
+ "Der Passweg zur Furgga: das alte Hospiz, die Aussicht und der Säumerweg.": {
+  "en": "The pass trail to the Furgga: the old hospice, the view and the mule track.",
+  "fr": "Le sentier du col vers la Furgga : le vieil hospice, la vue et le chemin muletier.",
+  "it": "Il sentiero del passo verso la Furgga: il vecchio ospizio, la vista e la mulattiera.",
+  "rm": "La senda dal pass a la Furgga: il vegl ospezi, la vista ed il traject da sumaders."
  },
  "Der PC fährt herunter …": {
   "en": "The PC is shutting down …",
@@ -17451,6 +17475,12 @@
   "it": "Su per il canale accanto alla scala di rami fino al gradino della valle",
   "rm": "Si per la foppa sper la stgala da roms sin il stgalim da la val",
   "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
+ },
+ "Durch die Schlucht zum Gumpifall und weiter zur Kapelle St. Jodern.": {
+  "en": "Through the gorge to the Gumpifall and on to the chapel of St. Jodern.",
+  "fr": "Par la gorge jusqu’à la Gumpifall, puis à la chapelle St-Jodern.",
+  "it": "Attraverso la gola fino alla Gumpifall e poi alla cappella di San Jodern.",
+  "rm": "Tras la chavorgia tar il Gumpifall e vinavant tar la chaplutta da Son Jodern."
  },
  "Durch die zweite Kamera schauen": {
   "en": "Look through the second camera",
@@ -22956,6 +22986,18 @@
   "it": "Una volpe ha preso le provviste",
   "rm": "Ina vulp ha prendì il provediment"
  },
+ "Fund": {
+  "en": "Find",
+  "fr": "Trouvaille",
+  "it": "Scoperta",
+  "rm": "Scuverta"
+ },
+ "Fund %d von %d: %s": {
+  "en": "Find %d of %d: %s",
+  "fr": "Trouvaille %d sur %d : %s",
+  "it": "Scoperta %d di %d: %s",
+  "rm": "Scuverta %d da %d: %s"
+ },
  "Fundbuch": {
   "en": "Book of finds",
   "fr": "Carnet de trouvailles",
@@ -25246,6 +25288,12 @@
   "fr": "Porte du Wyssgletscher",
   "it": "Porta del Wyssgletscher",
   "rm": "Porta dal Wyssgletscher"
+ },
+ "Gletschertour": {
+  "en": "Glacier tour",
+  "fr": "Tour du glacier",
+  "it": "Giro del ghiacciaio",
+  "rm": "Tura dal glatscher"
  },
  "Gletscherweg": {
   "en": "Glacier trail",
@@ -41909,6 +41957,12 @@
   "it": "Non più lontano dal gruppo (%d m)",
   "rm": "Betg pli lunsch davent da la gruppa (%d m)"
  },
+ "Nicht während der Geschichte": {
+  "en": "Not during the story",
+  "fr": "Pas pendant l’histoire",
+  "it": "Non durante la storia",
+  "rm": "Betg durant l’istorgia"
+ },
  "Nichts": {
   "en": "Nothing",
   "fr": "Rien",
@@ -43787,6 +43841,12 @@
   "it": "combacia!",
   "rm": "tutga!",
   "?": "rm: Neubau-Texte 21.11.2026 (Korrekturlesen)"
+ },
+ "Passwanderung": {
+  "en": "Pass hike",
+  "fr": "Randonnée du col",
+  "it": "Escursione al passo",
+  "rm": "Viandada sin il pass"
  },
  "Passweg": {
   "en": "Pass trail",
@@ -46485,6 +46545,12 @@
   "it": "Intorno a %s",
   "rm": "Enturn %s"
  },
+ "Rund um den Gumpisee und zurück zur Alp Tschuggen.": {
+  "en": "Around the Gumpisee and back to Alp Tschuggen.",
+  "fr": "Le tour du Gumpisee et retour à l’Alp Tschuggen.",
+  "it": "Intorno al Gumpisee e ritorno all’Alp Tschuggen.",
+  "rm": "Enturn il Gumpisee ed enavos a l’Alp Tschuggen."
+ },
  "Rund ums Zelt sind Spuren im feuchten Boden. Dein Rucksack liegt einen Meter weiter weg als gestern Abend.": {
   "en": "There are tracks in the damp ground all around the tent. Your backpack lies a metre further away than last night.",
   "fr": "Il y a des traces dans le sol humide tout autour de la tente. Ton sac à dos est un mètre plus loin qu'hier soir.",
@@ -48516,6 +48582,12 @@
   "it": "Articoli di stelo di crinoide",
   "rm": "Tocs da stgaffa da lilias da mar",
   "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
+ },
+ "Seerunde": {
+  "en": "Lake loop",
+  "fr": "Tour du lac",
+  "it": "Giro del lago",
+  "rm": "Gir dal lai"
  },
  "Seeufer": {
   "en": "Lake shore",
@@ -52617,6 +52689,18 @@
   "it": "Giornata di oggi (alba, tramonto, durata del giorno)",
   "rm": "Il di oz (levada, rendida dal sulegl, durada dal di)"
  },
+ "Tagestouren": {
+  "en": "Day tours",
+  "fr": "Randonnées d’un jour",
+  "it": "Escursioni di un giorno",
+  "rm": "Turas dal di"
+ },
+ "Tagestouren gibt es nur im Bergtal": {
+  "en": "Day tours are only in the mountain valley",
+  "fr": "Les randonnées d’un jour n’existent que dans la vallée de montagne",
+  "it": "Le escursioni di un giorno ci sono solo nella valle di montagna",
+  "rm": "Turas dal di datti mo en la val da muntogna"
+ },
  "Tageszeit": {
   "en": "Time of day",
   "fr": "Heure du jour",
@@ -53941,6 +54025,24 @@
   "it": "Touchpad",
   "rm": "Touchpad"
  },
+ "Tour beenden": {
+  "en": "End tour",
+  "fr": "Terminer la randonnée",
+  "it": "Termina l’escursione",
+  "rm": "Finir la tura"
+ },
+ "Tour beendet": {
+  "en": "Tour ended",
+  "fr": "Randonnée terminée",
+  "it": "Escursione terminata",
+  "rm": "Tura finida"
+ },
+ "Tour geschafft: %s": {
+  "en": "Tour completed: %s",
+  "fr": "Randonnée réussie : %s",
+  "it": "Escursione completata: %s",
+  "rm": "Tura reussida: %s"
+ },
  "Tour im Sim:": {
   "en": "Tour in the simulator:",
   "fr": "Randonnée dans le simulateur :",
@@ -53958,6 +54060,12 @@
   "fr": "Randonnée dans le simulateur : le mover ne peut pas aller plus loin ici",
   "it": "Escursione nel simulatore: il mover non può proseguire qui",
   "rm": "Tura en il simulatur: il mover na po betg ir vinavant qua"
+ },
+ "Tour «%s» – folge dem gelben Pfeil im Kompass": {
+  "en": "Tour “%s” – follow the yellow arrow in the compass",
+  "fr": "Randonnée « %s » – suis la flèche jaune de la boussole",
+  "it": "Escursione «%s» – segui la freccia gialla della bussola",
+  "rm": "Tura «%s» – suonda la frizza melna en il cumpass"
  },
  "TowerPro MG90S": {
   "en": "TowerPro MG90S",
@@ -60743,6 +60851,12 @@
   "fr": "Fermer",
   "it": "Chiudi",
   "rm": "Serrar"
+ },
+ "zu": {
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Zu breit zum Springen. Das Brett liegt drüben.": {
   "en": "Too wide to jump. The board is on the other side.",
