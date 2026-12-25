@@ -1101,14 +1101,14 @@ func _draw() -> void:
 			draw_arc(c + Vector2(-19, 5), 7.0, PI * 0.5, PI * 1.5, 10, w, 2.0)
 			draw_circle(c + Vector2(19, 5), 7.0, Color(0.05, 0.07, 0.09))
 			draw_arc(c + Vector2(19, 5), 7.0, -PI * 0.5, PI * 0.5, 10, w, 2.0)
-			draw_line(c + Vector2(-13, 0), c + Vector2(-5, 0), w, 2.0)
-			draw_line(c + Vector2(-9, -4), c + Vector2(-9, 4), w, 2.0)
+			draw_polyline(PackedVector2Array([c + Vector2(-13, 0), c + Vector2(-5, 0)]), w, 2.0)
+			draw_polyline(PackedVector2Array([c + Vector2(-9, -4), c + Vector2(-9, 4)]), w, 2.0)
 			draw_circle(c + Vector2(8, -2), 2.2, w)
 			draw_circle(c + Vector2(13, 3), 2.2, w)
 		"mouse":
 			draw_rect(Rect2(c + Vector2(-10, -16), Vector2(20, 32)), w, false, 2.0)
-			draw_line(c + Vector2(0, -16), c + Vector2(0, -4), w, 2.0)
-			draw_line(c + Vector2(-10, -4), c + Vector2(10, -4), w, 2.0)
+			draw_polyline(PackedVector2Array([c + Vector2(0, -16), c + Vector2(0, -4)]), w, 2.0)
+			draw_polyline(PackedVector2Array([c + Vector2(-10, -4), c + Vector2(10, -4)]), w, 2.0)
 		"touch":
 			draw_rect(Rect2(c + Vector2(-5, -16), Vector2(10, 22)), w, false, 2.0)
 			draw_rect(Rect2(c + Vector2(-11, 2), Vector2(22, 14)), w, false, 2.0)
@@ -1118,4 +1118,4 @@ func _draw() -> void:
 			for i in range(4):
 				draw_rect(Rect2(c + Vector2(-16 + i * 9, -8), Vector2(6, 5)), w)
 				draw_rect(Rect2(c + Vector2(-16 + i * 9, -1), Vector2(6, 5)), w)
-			draw_line(c + Vector2(-10, 8), c + Vector2(10, 8), w, 2.0)
+			draw_polyline(PackedVector2Array([c + Vector2(-10, 8), c + Vector2(10, 8)]), w, 2.0)

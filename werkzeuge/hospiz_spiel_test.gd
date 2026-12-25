@@ -82,6 +82,8 @@ func _lauf() -> void:
 	if not ok:
 		_ende()
 		return
+	pruef(h.filme.laeuft(), "zuerst die Filmszene «Ankunft» (hospiz_filme.gd)")
+	h.filme.ueberspringen()
 	await _warte(0.5)
 	pruef(sp.schlank and not m.ui_root.visible, "schlank: Bedienfeld weg")
 	pruef(int(sp.info()["versteckt"]) > 0, "schlank: %d Dinge ausgeblendet" % int(sp.info()["versteckt"]))

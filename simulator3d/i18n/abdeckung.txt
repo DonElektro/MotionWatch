@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 10221 (Stellen: 14272)
-Übersetzt: en 10221, fr 10221, it 10221, rm 10221
+Texte gesamt: 10245 (Stellen: 14310)
+Übersetzt: en 10245, fr 10245, it 10245, rm 10245
 Unsicher markiert: 1195
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 580 Stellen
 Nicht mehr im Code (noch in texte.json): 585
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 236 Stellen in roboter_symbole.gd 165, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, bergtal_stil_flora.gd 1, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, schlucht_optik.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 39799, schlüssel 31380, keine Wörter 20462, index 14396, technisch 5350, doc 4029, einheit 429, log 258, html 236, englisch 155, stringname 150, pfad 134, klasse 63, shader 18
+Übersprungen (Grund: Anzahl): kennung 39924, schlüssel 31461, keine Wörter 20552, index 14428, technisch 5352, doc 4079, einheit 429, log 258, html 236, englisch 155, stringname 150, pfad 134, klasse 63, shader 18
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
@@ -88,8 +88,8 @@ Pro Datei (Texte / davon dynamische Stellen):
   scenes.gd                 47     0
   maggie_zwei_team.gd       46     0
   mwpc.gd                   46    12
+  horror_raetsel.gd         45     0
   gamerules.gd              45     4
-  horror_raetsel.gd         44     0
   symbole.gd                44     1
   trailer_buehne.gd         44     0
   ferienpark_leben.gd       43     2
@@ -127,6 +127,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   fenster.gd                32     0
   padmap.gd                 31    19
   tour.gd                   31     1
+  hospiz_wege.gd            30     0
   horror_spiel.gd           30     0
   bergtal_wegweiser.gd      30     0
   b3d.gd                    29     5
@@ -261,6 +262,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   gelaende.gd                3     0
   wind_fx.gd                 3     0
   bergtal_ei.gd              3     0
+  hospiz_filme.gd            3     0
   erkunden_hinweise.gd       3     0
   hund_beissziele.gd         3     0
   erkunden_ruhe.gd           3     0
@@ -1609,11 +1611,11 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   abenteuer_moveeye.gd:1307  'offen'
   abenteuer_moveeye.gd:1308  'offen'
   abenteuer_moveeye.gd:1308  'offen'
-  bergtal_horror.gd:53  'offen'
-  bergtal_horror.gd:72  'offen'
-  bergtal_horror.gd:1339  'Fertig'
-  erkunden_hund.gd:1108  'offen'
-  erkunden_hund.gd:1140  'offen'
+  bergtal_horror.gd:57  'offen'
+  bergtal_horror.gd:76  'offen'
+  bergtal_horror.gd:1373  'Fertig'
+  erkunden_hund.gd:1112  'offen'
+  erkunden_hund.gd:1144  'offen'
   abenteuer_raetsel.gd:880  'Neu: '
   abenteuer_raetsel.gd:889  'Gegenstände: '
   abenteuer_rucksack.gd:218  'keine Wunschliste: '
@@ -1762,23 +1764,23 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   mini.gd:212  'aus'
   padmap.gd:65  ' – mehrere Controller: Bedienfeld Mover › Controller › «Controller zuteilen»'
   padmap.gd:87  'Browser'
-  padmap.gd:575  'Licht '
-  padmap.gd:575  'aus'
-  padmap.gd:575  'ein'
-  padmap.gd:579  'IR-Licht '
+  padmap.gd:579  'Licht '
   padmap.gd:579  'aus'
   padmap.gd:579  'ein'
-  padmap.gd:585  'Folgen '
-  padmap.gd:585  'aus'
-  padmap.gd:585  'ein'
-  padmap.gd:602  'Ansicht: '
-  padmap.gd:605  'Ansicht: '
-  padmap.gd:609  'Livebild '
-  padmap.gd:609  'aus'
-  padmap.gd:609  'ein'
-  padmap.gd:612  'Ansicht: '
-  padmap.gd:626  'Foto gespeichert: '
-  padmap.gd:684  'Zu'
+  padmap.gd:583  'IR-Licht '
+  padmap.gd:583  'aus'
+  padmap.gd:583  'ein'
+  padmap.gd:589  'Folgen '
+  padmap.gd:589  'aus'
+  padmap.gd:589  'ein'
+  padmap.gd:606  'Ansicht: '
+  padmap.gd:609  'Ansicht: '
+  padmap.gd:613  'Livebild '
+  padmap.gd:613  'aus'
+  padmap.gd:613  'ein'
+  padmap.gd:616  'Ansicht: '
+  padmap.gd:630  'Foto gespeichert: '
+  padmap.gd:688  'Zu'
   quick.gd:155  ' · Vorlagen'
   quick.gd:164  'aus'
   statisten.gd:37  'aus'

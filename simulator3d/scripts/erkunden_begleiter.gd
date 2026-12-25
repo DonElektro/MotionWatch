@@ -55,7 +55,7 @@ class Auge extends Control:
 		if zustand == "open":
 			draw_circle(c, r * 0.5, col)
 		if zustand == "off":
-			draw_line(c + Vector2(-r * 1.4, r * 1.1), c + Vector2(r * 1.4, -r * 1.1), Color(0.95, 0.4, 0.35), 2.5, true)
+			draw_polyline(PackedVector2Array([c + Vector2(-r * 1.4, r * 1.1), c + Vector2(r * 1.4, -r * 1.1)]), Color(0.95, 0.4, 0.35), 2.5, true)
 
 
 func _ready() -> void:

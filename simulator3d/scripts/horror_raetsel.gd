@@ -382,6 +382,8 @@ func _open(k: String, then: Callable) -> bool:
 	_then = then
 	_tries = 0
 	searching = false
+	if k == "k2" and h.wege.kasten_start():                      # wege: at the box itself, the card stays as help
+		return true
 	reshow()
 	return true
 
@@ -537,6 +539,7 @@ func _found() -> void:
 func _card_code(k: String) -> void:
 	h.phase = "raetsel"
 	_hide_bar()
+	h.wege.kasten_zur_karte()                                     # wege
 	var v: VBoxContainer
 	if k == "k2":
 		v = h._new_card(T.t("Rätsel: Die Zahlen an der Wand"), UI.ORG, 620)
@@ -563,6 +566,8 @@ func _card_code(k: String) -> void:
 	_entry.text_submitted.connect(func(_s): _try(k))
 	r.add_child(_entry)
 	h._button(r, T.t("Öffnen"), func(): _try(k), true)
+	if k == "k2" and h.wege.an():                                # wege: back to the four wheels
+		h._button(r, T.t("Zum Kasten"), func(): h.wege.kasten_start()).name = "zum_kasten"
 	_msg = h._text(v, "", 14, UI.RED)
 	var r2: Container = h._row(v)
 	h._button(r2, T.t("Hinweis"), _hint)
@@ -639,6 +644,7 @@ func _solved(k: String) -> void:
 	var s := _strength()
 	var v: VBoxContainer
 	if k == "k2":
+		h.wege.kasten_offen()                                    # wege
 		if s >= 0.25 and h._hut != null:
 			h._sound("creak", h._hut.global_position, -12.0, T.t("(der Kasten knarrt auf)"))
 		if s >= 0.5:
@@ -655,9 +661,20 @@ func _solved(k: String) -> void:
 			h._flash(0.4)
 		if s >= 0.75:
 			h._ui_play("sting", lerpf(-20.0, -8.0, s))
-		v = h._new_card(T.t("Das Hospiz ist offen"), UI.GRN, 600)
-		h._text(v, T.t("Drinnen ist es kalt und still. Neben der Tür ein leerer Haken – hier hing die Glocke der Hospizwartin."))
+		if not h.wege.hospiz_karte():                            # wege: go in yourself
+			_hospiz_offen_karte()
+		return
 	h._button(v, T.t("Weiter"), _done, true)
+
+
+func _hospiz_offen_karte() -> void:
+	var v: VBoxContainer = h._new_card(T.t("Das Hospiz ist offen"), UI.GRN, 600)
+	h._text(v, T.t("Drinnen ist es kalt und still. Neben der Tür ein leerer Haken – hier hing die Glocke der Hospizwartin."))
+	h._button(v, T.t("Weiter"), _done, true)
+
+
+func geloest(k: String) -> bool:
+	return bool(_part(k).get("solved", false))
 
 
 func _done() -> void:
@@ -666,6 +683,7 @@ func _done() -> void:
 	searching = false
 	_hide_bar()
 	h._clear_card()
+	h.wege.ende()                                                # wege: the box / the hospice behind us
 	var cb := _then
 	_then = Callable()
 	if cb.is_valid():

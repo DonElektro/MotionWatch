@@ -5401,6 +5401,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `werkzeuge/fotaq/` (Ordner)
 - `fotaq_iostest.py` – Tests für «Queen – iPhone-Test» (MoveEye Teil 639zzv, werkzeuge/fotaq/ios/): Test-Varianten der Engine von
 - `frei_erkunden_bilder.gd` – Bilder «Frei erkunden mit eigener Figur» (Etappe 1): geduckt, kriechen, sitzen, schwimmen - das ganze Fenster mit Bedienung
+- `frei_erkunden_stick_test.gd` – Test «Stick zum Gehen am Handy» beim Frei erkunden (Besitzer 25.12.2026): geh_stick.gd, handy.gd.
 - `frei_erkunden_test.gd` – CI: --fixed-fps 60
 - `funk_pwa.py` – Die Seite «Handy-Funkgerät» als PWA für GitHub Pages (Ordner funk/): eine HTML-Datei, Manifest, Service Worker, Symbole.
 - `funk_test.py` – Test «Eigenes Protokoll (2 Töne)» und «Handy-Funkgerät» (MoveEye Teil 639zzzf) - die Verträglichkeit mit der Seite des Besitzers.
@@ -5424,6 +5425,8 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `gopro_ble_test.py` – Test «GoPro über Bluetooth (Hero 9 und neuer, Open GoPro)» (Teil 639zzzzzzf) – ohne echtes Bluetooth, ohne Netz.
 - `gopro_hero8_test.py` – Test «GoPro Hero 8 über Bluetooth (inoffiziell)» (MoveEye Teil 639zzzzzzg) – ohne echte GoPro, ohne echtes Netz.
 - `gopro_test.py` – Test «GoPro als Zusatzkamera» (Teil 639zzzzzze_gopro_kern) am echten Programm – ohne echte GoPro.
+- `gp4_bilder.gd` – Bilder Hospiz (H1 bis H4): Filmszenen, Wege, zu Fuss auf dem Handy - nur für den HP-Testweg (gp4_bilder_hp.py).
+- `gp4_bilder_hp.py` – Bilder Hospiz (Filme, Wege, zu Fuss auf dem Handy) auf dem HP (HP-Testweg). Eine Zeile in hp_test.txt je Lauf:
 - `grafik_natur_test.gd` – Test (ohne Bild): «Grafik Wasser / Himmel / Ultra» (grafik_natur.gd, grafik_ultra.gd, Stufe «Ultra» in quality.gd / grafik_hoch.gd).
 - `gross_start.py` – Startschutz: die grosse Prüfung (volles CI) erst starten, wenn Vorlauf und Probe grün sind (Besitzer 24.12.2026, 22:35, Codewort:
 - `gross_start_test.py` – Test für werkzeuge/gross_start.py und ausgelassen.py (Startschutz, Besitzer 24.12.2026, 22:35) – ohne Netz.
@@ -5433,9 +5436,11 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `hoch_schutz_test.sh` – Prüfung «Hoch-Schutz» (grafik_hoch.gd, Besitzer 08.11.2026): Vulkan nur in Software -> sofort Normal; kein erstes Bild nach
 - `hoehle_labor_test.gd` – Test «Geheime Höhle mit Roboter-Labor im Bergtal» (Idee 48, Besitzer 20.12.2026), ohne Bild, mit der echten Welt (main.tscn):
 - `homepage_test.py` – Test «🌐 Homepage» (Teil 639zzzh) gegen einen falschen Webspace auf localhost – nie gegen den echten.
+- `hospiz_filme_test.gd` – Test der drei Filmszenen im Hospiz (hospiz_filme.gd, H2, 24.12.2026): echte Welt (Bergtal), ohne Bild.
 - `hospiz_spiel_test.gd` – Test «Das Hospiz» wie das erste Spiel (horror_spiel.gd, Besitzer 29.11.2026): echte Welt (Bergtal), ohne Bild.
 - `hospiz_test.gd` – Test «Das Hospiz»: eine Regel für alle Wege (Code-Prüfung H1) und der Knopf «Ohne Passwort starten» (31.10.2026).
 - `hospiz_test.py` – Live-Test «Das Hospiz» gegen einen laufenden 3D-Simulator (Code-Prüfung H1 + Knopf «Ohne Passwort starten», 31.10.2026).
+- `hospiz_wege_test.gd` – Test «Das Hospiz» – selbst gehen und öffnen (hospiz_wege.gd, Besitzer 24.12.2026: H1, H3, H4): echte Welt (Bergtal), ohne Bild.
 - `host_demo_test.py` – Test «Demo beim Host» (Teil 639zzzzw, --host-modus): Sperren, Pfad-Vorsilbe «/demo», WebSocket des Web-Simulators.
 - `host_testen_test.py` – Seite «Testen» auf der Homepage (Teil 639zzzzw_host_testen): Simulator und MoveEye in einem Fenster, im Browser durchgeklickt.
 - `hotspot_bevorzugen_test.py` – Test «📶 Mein Handy-Hotspot bevorzugen» (MoveEye Teil 639zzzzy) – mit erfundenem nmcli / iw / ip, nie mit dem echten Netz.
@@ -5920,6 +5925,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `gamewiz.gd` – The game wizard (from 3D-3.41): it lives here in the simulator. Step by step: game type -> goal -> difficulty (with
 - `gamexp.gd` – 3D-4.x: the level of a player (per name, over all evenings). Experience points (XP) come from the score of a round, the
 - `gameziele.gd` – «Abzeichen pro Szene» (Gameplay ausfeilen, Punkt 10, Besitzer 31.10.2026): small goals per scene («Unsichtbar im vollen
+- `geh_stick.gd` – Der kleine Stick zum Gehen am Handy (Besitzer 25.12.2026): im Handy-Modus sind alle Fenster ausgeblendet (handy.gd
 - `gehaeuse.gd` – Gehäuse v5.1 am Gerät (Paket «real-gehaeuse», 01.11.2026): statt des dunklen Kastens zeigt der Simulator die
 - `gelaende.gd` – 3D-4.x «Gelände & Pflanzen» (Zweig real-gelaende, 31.10.2026): leichte Hügel und Senken statt flachem Boden, Wege aus Kies
 - `geo.gd` – A real place in Switzerland as a scene (from 3D-3.3). On the map (karte.gd) the user picks the place where MoveEye
@@ -5937,6 +5943,8 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `home_editor.gd` – 3D-3.73: «Mein Zuhause bauen» - a little building kit. Choose a thing, click into the world to place it (fence, hedge,
 - `horror_raetsel.gd` – Bergtal · Horror-Modus «Das Hospiz» – Rätsel (Besitzer, 31.10.2026): in jedem der 3 Kapitel ein Rätsel, dessen Lösung nur auf
 - `horror_spiel.gd` – Bergtal · «Das Hospiz» – Spielweise wie im ersten Spiel «Die Karte des Grossvaters» (Besitzer 29.11.2026, 13:24).
+- `hospiz_filme.gd` – Bergtal · «Das Hospiz» – drei Filmszenen (H2, Freigabe des Besitzers 24.12.2026). Ein Kind von bergtal_horror.gd («filme»);
+- `hospiz_wege.gd` – Bergtal · «Das Hospiz» – selbst gehen und selbst öffnen (Besitzer 24.12.2026, 22:48: H1, H3, H4). Ein Kind von
 - `hp_kiosk.gd` – Karte «Simulator-PC» (Besitzer 12.11.2026): die Knöpfe, die es nur am Simulator-PC des Projekts gibt (HP im Kiosk):
 - `hund_beissziele.gd` – Festbeissen: weitere Ziele (Besitzer 29.11.2026, Fragebogen 09:07) - nur Bauen und Rechnen, den Ablauf hat erkunden_hund.gd.
 - `hund_gang.gd` – Hund-Gang (Besitzer 29.11.2026, Fragebogen «Hund steuern»): bewegt Maggie (actor.gd «dog» mit dem Körper aus
