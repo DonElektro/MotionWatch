@@ -473,7 +473,7 @@ CFG: alle Einstellungen mit Standardwerten.
 - Einstellungen: `detection_on`, `highlight_red`, `show_tracks`, `show_mask`, `show_hud`, `sensitivity`, `min_area`, `shadow_filter`, `shadow_ratio_max`, `shadow_ratio_min`, `walk_frames`, `walk_min_speed`, `walk_max_speed`, `speed_consistency`, `person_sticky`, `car_filter`, `car_aspect`, `car_speed`, `car_area_frac`, `rain_auto`, `rain_mode`, `rain_threshold`, `wind_auto`, `wind_threshold`, `wind_boost_max`, `ai_enabled`, `ai_require`, `ai_conf`, `ai_every`, `night_strict`, `size_check`, `ai_zoom`, `ai_model`, `ai_own_url`, `show_objects`, `object_conf`, `loop_on`, `loop_hours`, `loop_fps`, `ext_on`, `ext_token`, `rtsp_on`, `rtsp_port`, `storage_path`, `record`, `record_dir`, `record_tail`, `record_max_gb`, `snapshot_on_person`, `rec_marks`, `lowlight_auto`, `lowlight_threshold`, `lowlight_gap`, `lowlight_hold`, `lowlight_view`, `notify_url`, `notify_cooldown`, `proc_width`, `auto_tune`, `calib_seconds` … (+427)
 - wird überschrieben von: `log_event` → 163a; `push_alert` → 163a, 639zzzzv_vorlesen, 639zzzzzg
 - nutzt: 072_servo_planer (servo_blocked, servo_driver_note, servo_pos, srv_axis_limits); 120_eigenes_wlan_uhr_ort (gps_tag_jpg); 135_schutz (protect_on_alert); 141_makeover_uebungen (drill_note); 142_makeover_statistik_demo (rover_on_alarm); 390_protokoll_bedienermodus (log_rotate); 639zzzo_apple_home (homekit_on_alert)
-- genutzt von: 256 Teilen
+- genutzt von: 257 Teilen
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/stille_fehler_test.py` · Selbsttest `log_lock_selftest` (395), `log_quiet_selftest` (395)
 
@@ -713,7 +713,7 @@ Schutz (Schutz-Stufe, Assistent, Diebstahlschutz, Ampel, Abwesenheit, Eskalation
 - Entscheide (Kopf): 4.97.1 (Besitzer 15.12.2026 19:04): «Neu in …» nach Updates wieder da – eine gemeinsame Funktion für die Änderungsliste; grosse Neuerungen mit Link und ✓, wieder da bis alles gesehen oder OK, für alle Geräte gemeinsam (Besitzer 23.12.2026 15:24)
 - Funktionen: `_news_vt`, `changes_doc`, `news_entries`, `news_next`, `news_links_on`, `news_target`, `news_href`, `news_hint`, `news_link_item`, `news_last`, `news_points`, `_news_notes`, `_news_groups`, `news_state`, `news_tick`, `news_seen`
 - Einstellungen: `news_ticks`
-- genutzt von: 7 Teilen
+- genutzt von: 8 Teilen
 - Themen (CI): programm, web
 - Tests: `werkzeuge/neu_fenster_test.py`, `werkzeuge/neu_in_test.py`
 
@@ -1501,7 +1501,7 @@ Guide – Erklärungen beim ersten Öffnen, Markierungen «neu / noch nie geöff
 - genutzt von: 3 Teilen
 - Themen (CI): programm, web
 
-### `516_web_guide2.py` · 837 Zeilen
+### `516_web_guide2.py` · 838 Zeilen
 Web: Guide 2 – Einrichtung schnell / ausgiebig, Rundgänge mit Sprechblasen, Einfach/Experte pro Seite, «Tipps & Tricks», «?» bei Einstellungen, Tipp des Tages, Werkseinstellungen (Skript /g2/ui.js für alle Seiten).
 - Einstieg (Kopf): G2_JS (Skript /g2/ui.js), g2_js(), G2_TOURS, g2_page_key()
 - Entscheide (Kopf): Tipps-Karten ausblendbar (Besitzer 07.12.2026); keine Karte auf Live, Tipps unter «?» (Besitzer 30.11.2026)
@@ -3335,12 +3335,13 @@ Schach zu zweit mit je einem Handy (Vermittlung auf dem Pi).
 - Themen (CI): programm, web
 - Tests: `werkzeuge/erststart_test.py`, `werkzeuge/sicherheit_karte_test.py`
 
-### `639zzsa_neu_fenster_web.py` · 108 Zeilen
+### `639zzsa_neu_fenster_web.py` · 131 Zeilen
 Fenster «Neu in dieser Version» im Browser – auf jeder Hauptseite (alle Seiten der Reiter und Unterreiter) und bei der Rückkehr in die offene App.
 - Einstieg (Kopf): NEWS_JS (newsCheck, früher in WEB_PAGE 530), NEWS_CSS (auch .prt-wiz / .prt-card des Schutz-Assistenten 530), _pf_news() (PAGE_FILTERS)
 - Entscheide (Kopf): «Das Fenster erscheint nach einem Update auf jeder Hauptseite, auch wenn du nur in die offene App zurückkehrst … «Gesehen» gilt weiter für alle Geräte zusammen.» (Besitzer 25.12.2026 01:49, Codewort); «Später» gilt, bis er die App neu öffnet, nicht mehr bei jedem Reiterwechsel wieder (Besitzer 25.12.2026 09:26, Codewort)
-- Funktionen: `_pf_news`, `_news_page_selftest`
+- Funktionen: `news_page_state`, `_pf_news`, `_news_page_selftest`
 - trägt ein: `PAGE_FILTERS` ← `_pf_news`
+- nutzt: 137_neuigkeiten (_news_notes, _news_vt, news_last)
 - Themen (CI): fenster, programm, web
 - Tests: Selbsttest `_news_page_selftest`
 

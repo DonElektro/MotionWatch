@@ -332,7 +332,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_5_34_0.zip"
-ZD_SHA256 = "8d732e8ce19265f0853d4e903defe6b9e2d0351ad9a45049f0f026d6bd6ea473"
+ZD_SHA256 = "b277efd11f99306ce5fce61806ce67ba636145dc87850f75902c2c091ba122d0"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -90123,9 +90123,23 @@ PAGE_FILTERS.append(_pf_erststart)
 
 
 
+
+
 NEWS_CSS = _zd('639zzsa_neu_fenster_web/NEWS_CSS', "")
 
 NEWS_JS = _zd('639zzsa_neu_fenster_web/NEWS_JS', "")
+
+
+def news_page_state():
+	""
+	try:
+		last=news_last()
+		if not last:
+			return "2"
+		return "1"if CFG.get("news_popup",True)and(_news_vt(last)<_news_vt(APP_VERSION)or _news_notes())else "0"
+	except Exception as e:
+		log_quiet("news.page",e)
+		return "1"
 
 
 
@@ -90136,13 +90150,22 @@ def _pf_news(out, active, page):
 	if j<0 or '<nav class="nav">'not in out or 'id="nws-js"'in out:
 		return out
 	j+=len("</script>")
-	return out[:j]+NEWS_CSS+NEWS_JS+out[j:]
+	return out[:j]+NEWS_CSS+NEWS_JS.replace('id="nws-js"','id="nws-js" data-n="%s"'%news_page_state(),1)+out[j:]
 
 
 PAGE_FILTERS.append(_pf_news)
 
 
 _news_page_selftest = _zd_fn('639zzsa_neu_fenster_web/_news_page_selftest()')
+
+
+
+
+
+
+
+
+
 
 
 
