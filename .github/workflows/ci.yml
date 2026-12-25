@@ -72,7 +72,7 @@ jobs:
   auswahl:
     name: Auswahl · was läuft, was wird übersprungen
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 20
     permissions:
       contents: read
       actions: read                     # is the same commit already running on main?
@@ -95,10 +95,31 @@ jobs:
       gd_nur: ${{ steps.a.outputs.gd_nur }}           # Vorlauf: Godot-Tests (sonst leer)
       basis: ${{ steps.a.outputs.basis }}             # Vorlauf: false = keine Grundprüfung betroffen
     steps:
-      - uses: actions/checkout@v4
+      # Hängt das Holen (git fetch, 25.12.2026 viermal 20 bis 37 Min.): nach 6 Min. abbrechen, einmal wiederholen, erst dann rot.
+      # Normal 15 bis 125 s, höchstens 191 s (1219 gemessen). Gleich in allen Jobs, ci_auswahl.py --selbsttest prüft es.
+      - name: Quelltext holen
+        id: quelltext
+        uses: actions/checkout@v4
+        timeout-minutes: 6
+        continue-on-error: true
         with:
           # (Vorlauf: betroffen.py liest auch die Quelle und die Skripte des Simulators; ohne «cone», sonst kämen die grossen
           # ZIP-Dateien aus simulator3d/ mit: 4,5 Min. statt Sekunden, gemessen 23.12.2026)
+          sparse-checkout-cone-mode: ${{ !inputs.vorlauf }}
+          sparse-checkout: |
+            ${{ inputs.vorlauf && '/werkzeuge/' || 'werkzeuge' }}
+            ${{ inputs.vorlauf && '/quelle/' || 'werkzeuge' }}
+            ${{ inputs.vorlauf && '/simulator3d/scripts/' || 'werkzeuge' }}
+            ${{ inputs.vorlauf && '/druckstudio/' || 'werkzeuge' }}
+      - name: Hängendes git beenden (sonst schreibt es in den zweiten Versuch hinein)
+        if: steps.quelltext.outcome == 'failure'
+        shell: bash
+        run: pkill -9 '^git' || taskkill //F //T //IM 'git*' || true
+      - name: Quelltext nochmals holen (nur wenn das erste Mal hängt oder scheitert)
+        if: steps.quelltext.outcome == 'failure'
+        uses: actions/checkout@v4
+        timeout-minutes: 10
+        with:
           sparse-checkout-cone-mode: ${{ !inputs.vorlauf }}
           sparse-checkout: |
             ${{ inputs.vorlauf && '/werkzeuge/' || 'werkzeuge' }}
@@ -123,13 +144,25 @@ jobs:
     name: MoveEye · Grundprüfungen · ${{ matrix.gruppe }}
     if: ${{ !inputs.vorlauf }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
         gruppe: ["basis", "basis-2"]    # basis = ci_lauf.py IMMER (ci_auswahl.py --selbsttest prüft das)
     steps:
-      - uses: actions/checkout@v4
+      - name: Quelltext holen
+        id: quelltext
+        uses: actions/checkout@v4
+        timeout-minutes: 6
+        continue-on-error: true
+      - name: Hängendes git beenden (sonst schreibt es in den zweiten Versuch hinein)
+        if: steps.quelltext.outcome == 'failure'
+        shell: bash
+        run: pkill -9 '^git' || taskkill //F //T //IM 'git*' || true
+      - name: Quelltext nochmals holen (nur wenn das erste Mal hängt oder scheitert)
+        if: steps.quelltext.outcome == 'failure'
+        uses: actions/checkout@v4
+        timeout-minutes: 10
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -153,9 +186,21 @@ jobs:
     needs: auswahl
     if: ${{ inputs.vorlauf && needs.auswahl.outputs.basis == 'true' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
+      - name: Quelltext holen
+        id: quelltext
+        uses: actions/checkout@v4
+        timeout-minutes: 6
+        continue-on-error: true
+      - name: Hängendes git beenden (sonst schreibt es in den zweiten Versuch hinein)
+        if: steps.quelltext.outcome == 'failure'
+        shell: bash
+        run: pkill -9 '^git' || taskkill //F //T //IM 'git*' || true
+      - name: Quelltext nochmals holen (nur wenn das erste Mal hängt oder scheitert)
+        if: steps.quelltext.outcome == 'failure'
+        uses: actions/checkout@v4
+        timeout-minutes: 10
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -182,9 +227,21 @@ jobs:
     needs: auswahl
     if: ${{ !cancelled() && needs.auswahl.outputs.signatur == 'true' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
+      - name: Quelltext holen
+        id: quelltext
+        uses: actions/checkout@v4
+        timeout-minutes: 6
+        continue-on-error: true
+      - name: Hängendes git beenden (sonst schreibt es in den zweiten Versuch hinein)
+        if: steps.quelltext.outcome == 'failure'
+        shell: bash
+        run: pkill -9 '^git' || taskkill //F //T //IM 'git*' || true
+      - name: Quelltext nochmals holen (nur wenn das erste Mal hängt oder scheitert)
+        if: steps.quelltext.outcome == 'failure'
+        uses: actions/checkout@v4
+        timeout-minutes: 10
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -210,7 +267,7 @@ jobs:
     # (!cancelled: also runs when the selection itself broke - then with every group)
     if: ${{ !cancelled() && needs.auswahl.outputs.web != 'false' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 50
     strategy:
       fail-fast: false
       matrix:
@@ -218,7 +275,19 @@ jobs:
         # die Ersatzliste (Auswahl kaputt) = jede Gruppe ein Job wie vorher
         gruppe: ${{ fromJSON(needs.auswahl.outputs.web_jobs || '["kern","kern-2","kern-3","kern-4","kern-5","kern-6","kern-7","rechte","rechte-2","rechte-3","rechte-4","live","live-2","live-3","daten","daten-2","daten-3","daten-4","daten-5","spiele-1","spiele-2","spiele-3"]') }}
     steps:
-      - uses: actions/checkout@v4
+      - name: Quelltext holen
+        id: quelltext
+        uses: actions/checkout@v4
+        timeout-minutes: 6
+        continue-on-error: true
+      - name: Hängendes git beenden (sonst schreibt es in den zweiten Versuch hinein)
+        if: steps.quelltext.outcome == 'failure'
+        shell: bash
+        run: pkill -9 '^git' || taskkill //F //T //IM 'git*' || true
+      - name: Quelltext nochmals holen (nur wenn das erste Mal hängt oder scheitert)
+        if: steps.quelltext.outcome == 'failure'
+        uses: actions/checkout@v4
+        timeout-minutes: 10
       - uses: actions/setup-python@v5
         id: py
         with:
@@ -328,9 +397,25 @@ jobs:
   sim-texte:
     name: Simulator · sim_texte.py --pruefen
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - name: Quelltext holen
+        id: quelltext
+        uses: actions/checkout@v4
+        timeout-minutes: 6
+        continue-on-error: true
+        with:
+          sparse-checkout: |
+            simulator3d
+            werkzeuge
+      - name: Hängendes git beenden (sonst schreibt es in den zweiten Versuch hinein)
+        if: steps.quelltext.outcome == 'failure'
+        shell: bash
+        run: pkill -9 '^git' || taskkill //F //T //IM 'git*' || true
+      - name: Quelltext nochmals holen (nur wenn das erste Mal hängt oder scheitert)
+        if: steps.quelltext.outcome == 'failure'
+        uses: actions/checkout@v4
+        timeout-minutes: 10
         with:
           sparse-checkout: |
             simulator3d
@@ -347,7 +432,21 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - name: Quelltext holen
+        id: quelltext
+        uses: actions/checkout@v4
+        timeout-minutes: 6
+        continue-on-error: true
+        with:
+          sparse-checkout: werkzeuge/usb_installer
+      - name: Hängendes git beenden (sonst schreibt es in den zweiten Versuch hinein)
+        if: steps.quelltext.outcome == 'failure'
+        shell: bash
+        run: pkill -9 '^git' || taskkill //F //T //IM 'git*' || true
+      - name: Quelltext nochmals holen (nur wenn das erste Mal hängt oder scheitert)
+        if: steps.quelltext.outcome == 'failure'
+        uses: actions/checkout@v4
+        timeout-minutes: 10
         with:
           sparse-checkout: werkzeuge/usb_installer
       - uses: actions/setup-python@v5
@@ -382,9 +481,21 @@ jobs:
     needs: auswahl
     if: ${{ !cancelled() && needs.auswahl.outputs.pidienst != 'false' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - name: Quelltext holen
+        id: quelltext
+        uses: actions/checkout@v4
+        timeout-minutes: 6
+        continue-on-error: true
+      - name: Hängendes git beenden (sonst schreibt es in den zweiten Versuch hinein)
+        if: steps.quelltext.outcome == 'failure'
+        shell: bash
+        run: pkill -9 '^git' || taskkill //F //T //IM 'git*' || true
+      - name: Quelltext nochmals holen (nur wenn das erste Mal hängt oder scheitert)
+        if: steps.quelltext.outcome == 'failure'
+        uses: actions/checkout@v4
+        timeout-minutes: 10
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -418,9 +529,21 @@ jobs:
     needs: auswahl
     if: ${{ !cancelled() && needs.auswahl.outputs.hp != 'false' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
+      - name: Quelltext holen
+        id: quelltext
+        uses: actions/checkout@v4
+        timeout-minutes: 6
+        continue-on-error: true
+      - name: Hängendes git beenden (sonst schreibt es in den zweiten Versuch hinein)
+        if: steps.quelltext.outcome == 'failure'
+        shell: bash
+        run: pkill -9 '^git' || taskkill //F //T //IM 'git*' || true
+      - name: Quelltext nochmals holen (nur wenn das erste Mal hängt oder scheitert)
+        if: steps.quelltext.outcome == 'failure'
+        uses: actions/checkout@v4
+        timeout-minutes: 10
       - name: shellcheck
         run: |
           shellcheck -x hp werkzeuge/test_runner/*.sh werkzeuge/linux_paket.sh
@@ -443,11 +566,25 @@ jobs:
     needs: auswahl
     if: ${{ !cancelled() && needs.auswahl.outputs.sim != 'false' }}     # skipped -> the jobs «Simulator · <Paket>» are skipped with it
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 20
     outputs:
       pakete: ${{ steps.l.outputs.pakete }}
     steps:
-      - uses: actions/checkout@v4
+      - name: Quelltext holen
+        id: quelltext
+        uses: actions/checkout@v4
+        timeout-minutes: 6
+        continue-on-error: true
+        with:
+          sparse-checkout: werkzeuge
+      - name: Hängendes git beenden (sonst schreibt es in den zweiten Versuch hinein)
+        if: steps.quelltext.outcome == 'failure'
+        shell: bash
+        run: pkill -9 '^git' || taskkill //F //T //IM 'git*' || true
+      - name: Quelltext nochmals holen (nur wenn das erste Mal hängt oder scheitert)
+        if: steps.quelltext.outcome == 'failure'
+        uses: actions/checkout@v4
+        timeout-minutes: 10
         with:
           sparse-checkout: werkzeuge
       - id: l
@@ -469,7 +606,19 @@ jobs:
     steps:
       - name: Startzeit (Zeitbudget der Versuche)
         run: echo "T_JOB=$(date +%s)" >> "$GITHUB_ENV"
-      - uses: actions/checkout@v4
+      - name: Quelltext holen
+        id: quelltext
+        uses: actions/checkout@v4
+        timeout-minutes: 6
+        continue-on-error: true
+      - name: Hängendes git beenden (sonst schreibt es in den zweiten Versuch hinein)
+        if: steps.quelltext.outcome == 'failure'
+        shell: bash
+        run: pkill -9 '^git' || taskkill //F //T //IM 'git*' || true
+      - name: Quelltext nochmals holen (nur wenn das erste Mal hängt oder scheitert)
+        if: steps.quelltext.outcome == 'failure'
+        uses: actions/checkout@v4
+        timeout-minutes: 10
       - name: Godot 4.3 (Cache)
         id: gcache
         uses: actions/cache@v4
@@ -528,7 +677,19 @@ jobs:
     env:
       SIM: http://127.0.0.1:9461
     steps:
-      - uses: actions/checkout@v4
+      - name: Quelltext holen
+        id: quelltext
+        uses: actions/checkout@v4
+        timeout-minutes: 6
+        continue-on-error: true
+      - name: Hängendes git beenden (sonst schreibt es in den zweiten Versuch hinein)
+        if: steps.quelltext.outcome == 'failure'
+        shell: bash
+        run: pkill -9 '^git' || taskkill //F //T //IM 'git*' || true
+      - name: Quelltext nochmals holen (nur wenn das erste Mal hängt oder scheitert)
+        if: steps.quelltext.outcome == 'failure'
+        uses: actions/checkout@v4
+        timeout-minutes: 10
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -621,7 +782,19 @@ jobs:
           - preset: Linux Pi                 # Sim 3.57.0: Raspberry Pi 5 (arm64), «Simulator intern» (MoveEye Teil 639zx)
             datei: MoveEyeSim3D.arm64
     steps:
-      - uses: actions/checkout@v4
+      - name: Quelltext holen
+        id: quelltext
+        uses: actions/checkout@v4
+        timeout-minutes: 6
+        continue-on-error: true
+      - name: Hängendes git beenden (sonst schreibt es in den zweiten Versuch hinein)
+        if: steps.quelltext.outcome == 'failure'
+        shell: bash
+        run: pkill -9 '^git' || taskkill //F //T //IM 'git*' || true
+      - name: Quelltext nochmals holen (nur wenn das erste Mal hängt oder scheitert)
+        if: steps.quelltext.outcome == 'failure'
+        uses: actions/checkout@v4
+        timeout-minutes: 10
       - name: Godot 4.3 (Cache)
         id: gcache
         uses: actions/cache@v4
@@ -681,12 +854,26 @@ jobs:
     needs: [auswahl, moveeye, vor-basis, signatur, web, sim-texte, usb-installer, hp-update, pi-dienst, sim-liste, sim, sim-live, export]
     if: ${{ always() }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 20
     permissions:
       contents: read
       actions: read                     # times of the jobs of this run
     steps:
-      - uses: actions/checkout@v4
+      - name: Quelltext holen
+        id: quelltext
+        uses: actions/checkout@v4
+        timeout-minutes: 6
+        continue-on-error: true
+        with:
+          sparse-checkout: werkzeuge
+      - name: Hängendes git beenden (sonst schreibt es in den zweiten Versuch hinein)
+        if: steps.quelltext.outcome == 'failure'
+        shell: bash
+        run: pkill -9 '^git' || taskkill //F //T //IM 'git*' || true
+      - name: Quelltext nochmals holen (nur wenn das erste Mal hängt oder scheitert)
+        if: steps.quelltext.outcome == 'failure'
+        uses: actions/checkout@v4
+        timeout-minutes: 10
         with:
           sparse-checkout: werkzeuge
       - name: Ergebnis (rot, wenn ein Job rot ist oder fehlt – auf main auch, wenn etwas übersprungen wurde)

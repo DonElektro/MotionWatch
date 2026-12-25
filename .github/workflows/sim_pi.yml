@@ -111,7 +111,21 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 70
     steps:
-      - uses: actions/checkout@v4
+      - name: Quelltext holen
+        id: quelltext
+        uses: actions/checkout@v4
+        timeout-minutes: 6
+        continue-on-error: true
+        with:
+          ref: ${{ inputs.ref }}
+      - name: Hängendes git beenden (sonst schreibt es in den zweiten Versuch hinein)
+        if: steps.quelltext.outcome == 'failure'
+        shell: bash
+        run: pkill -9 '^git' || taskkill //F //T //IM 'git*' || true
+      - name: Quelltext nochmals holen (nur wenn das erste Mal hängt oder scheitert)
+        if: steps.quelltext.outcome == 'failure'
+        uses: actions/checkout@v4
+        timeout-minutes: 10
         with:
           ref: ${{ inputs.ref }}
       - name: Prüfen (Nummer, Zweig, Preset, Release noch nicht da)
@@ -413,7 +427,21 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - name: Quelltext holen
+        id: quelltext
+        uses: actions/checkout@v4
+        timeout-minutes: 6
+        continue-on-error: true
+        with:
+          ref: ${{ inputs.ref }}
+      - name: Hängendes git beenden (sonst schreibt es in den zweiten Versuch hinein)
+        if: steps.quelltext.outcome == 'failure'
+        shell: bash
+        run: pkill -9 '^git' || taskkill //F //T //IM 'git*' || true
+      - name: Quelltext nochmals holen (nur wenn das erste Mal hängt oder scheitert)
+        if: steps.quelltext.outcome == 'failure'
+        uses: actions/checkout@v4
+        timeout-minutes: 10
         with:
           ref: ${{ inputs.ref }}
       - name: Prüfen (sim-test ist eine Vorabversion oder fehlt)
@@ -576,9 +604,23 @@ jobs:
     name: Auftrag · ${{ inputs.auftrag }}
     if: github.repository == 'DonElektro/MotionWatch' && inputs.auftrag != '' && !inputs.testkanal
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 50
     steps:
-      - uses: actions/checkout@v4
+      - name: Quelltext holen
+        id: quelltext
+        uses: actions/checkout@v4
+        timeout-minutes: 6
+        continue-on-error: true
+        with:
+          ref: ${{ inputs.ref }}
+      - name: Hängendes git beenden (sonst schreibt es in den zweiten Versuch hinein)
+        if: steps.quelltext.outcome == 'failure'
+        shell: bash
+        run: pkill -9 '^git' || taskkill //F //T //IM 'git*' || true
+      - name: Quelltext nochmals holen (nur wenn das erste Mal hängt oder scheitert)
+        if: steps.quelltext.outcome == 'failure'
+        uses: actions/checkout@v4
+        timeout-minutes: 10
         with:
           ref: ${{ inputs.ref }}
       - name: Werkzeuge (ffmpeg)
@@ -628,9 +670,23 @@ jobs:
     name: Abruf-Probe (Ersatz-Asset über die öffentliche Adresse zurückholen)
     if: github.repository == 'DonElektro/MotionWatch' && inputs.auftrag == '' && !inputs.testkanal && inputs.loeschen == '' && inputs.abruf
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - name: Quelltext holen
+        id: quelltext
+        uses: actions/checkout@v4
+        timeout-minutes: 6
+        continue-on-error: true
+        with:
+          ref: ${{ inputs.ref }}
+      - name: Hängendes git beenden (sonst schreibt es in den zweiten Versuch hinein)
+        if: steps.quelltext.outcome == 'failure'
+        shell: bash
+        run: pkill -9 '^git' || taskkill //F //T //IM 'git*' || true
+      - name: Quelltext nochmals holen (nur wenn das erste Mal hängt oder scheitert)
+        if: steps.quelltext.outcome == 'failure'
+        uses: actions/checkout@v4
+        timeout-minutes: 10
         with:
           ref: ${{ inputs.ref }}
       - uses: actions/setup-python@v5
