@@ -26,8 +26,14 @@ import durchklicken as DK  # noqa: E402  (starts MoveEye in the test mode, the s
 
 FEHLER = []
 # address, data-view of the card
-LINKS = [("/settings#s=batt", "batt"), ("/settings#s=wifi", "wifi"), ("/settings#s=sec%3ALights", "sec:Lights"),
+LINKS = [("/settings#s=batt", "batt"), ("/settings#s=system", "system"), ("/settings#s=sec%3ALights", "sec:Lights"),
          ("/settings#sec:Recording", "sec:Recording"), ("/protect#sec:Notifications", "sec:Notifications")]
+
+# 5.39.0 (owner 25.12.2026, «Verbindung»): the row «WLAN / Hotspot» and its old link open the page «Verbindung» in the window of the page, no card any more
+WLAN = "/settings#s=wifi"
+RAHMEN = """() => { const w = [...document.querySelectorAll('.fx-win.fx-fr')].pop(), f = w && w.querySelector('iframe'); let n = 0, wo = '';
+  try { wo = f.contentWindow.location.pathname; n = [...f.contentDocument.querySelectorAll('body *')].filter(e => !e.children.length && e.textContent.trim() && e.checkVisibility() && e.getBoundingClientRect().height > 8).length; } catch (e) {}
+  return [((w && w.querySelector('.fx-bar b')) || {}).textContent || '', wo, n, document.body.classList.contains('ms-sub'), location.hash]; }"""
 
 # the answers of /api/triggers come later (sessionStorage «lahm» = ms); «rueckfall» = ms until MWBAU shows the page anyway
 LAHM = """(() => { let ms = 0; try { ms = +sessionStorage.getItem('lahm') || 0; window.MW_BAU_MAX_MS = +sessionStorage.getItem('rueckfall') || 0; } catch (e) {} if (!ms) return; const f0 = window.fetch.bind(window);
@@ -94,6 +100,17 @@ def main():
                     url, bremse, ", /api/triggers nach %.1f s" % (lahm / 1000) if lahm else "", z[1], "mit Inhalt" if z[3] else ("LEER" if z[0] else "NICHT OFFEN"), z[3], time.time() - t0))
                 return z[4]
 
+            def rahmen(was, n0=5):
+                t0 = time.time()
+                for _ in range(100):
+                    z = pg.evaluate(RAHMEN)
+                    if z[2] > n0:
+                        break
+                    pg.wait_for_timeout(300)
+                pg.wait_for_timeout(1500); z = pg.evaluate(RAHMEN)      # … and it stays
+                ok(z[0] == "Verbindung" and z[1] == "/settings/verbindung" and z[2] > n0 and not z[3] and z[4] == "#f=%2Fsettings%2Fverbindung",
+                   "%s: Seite «%s» im Fenster, %d Texte sichtbar, keine andere Karte offen (%.1f s) %s" % (was, z[0], z[2], time.time() - t0, z[1:2] + z[3:]))
+
             pg.goto(base + "/more"); pg.wait_for_timeout(1500)    # warm up (first request of the server)
             print("1./2. Prozessor gebremst", flush=True)
             unter = {}
@@ -101,6 +118,7 @@ def main():
                 for url, v in LINKS:
                     s = url.split("#")[0]; n = pruefen(url, v, b, 1500 if b > 1 else 0, unter.get(s, 1)); soll = unter.setdefault(s, n)
                     ok(n > 0 and n == soll, "%s, Bremse %dx: Unterabschnitte «Name ▸» da (%d, erwartet %d)" % (s, b, n, soll))
+                laden(WLAN, b, 1500 if b > 1 else 0); pg.wait_for_function(GEBAUT); rahmen("%s, Bremse %dx" % (WLAN, b))
             print("3. späte Antwort", flush=True)
             for url, v in (LINKS[0], LINKS[3]):
                 pruefen(url, v, 1, 8000)
@@ -118,8 +136,7 @@ def main():
                 pg.evaluate("() => { const r = document.querySelector('#ms-list .mi[data-ms=\"wifi\"]'); for (let p = r.parentElement; p; p = p.parentElement) if (p.tagName === 'DETAILS') p.open = true; }")
                 pg.tap('#ms-list .mi[data-ms="wifi"]')
                 pg.wait_for_function(GEBAUT); pg.wait_for_timeout(2500)
-                z = pg.evaluate("() => [document.body.classList.contains('ms-sub'), location.hash]")
-                ok(z == [True, "#s=wifi"], "das selbst geöffnete Fenster bleibt, «Akku» geht nicht mehr auf (%s)" % z)
+                rahmen("das selbst geöffnete Fenster bleibt, «Akku» geht nicht mehr auf")
             ok(not err, "keine JS-Fehler %s" % err[:2])
             br.close()
     finally:
