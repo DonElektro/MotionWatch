@@ -1,59 +1,51 @@
-# Übergabe Simulator-Chat · 25.12.2026 (bereinigt für den neuen Briefkasten)
-**Zuerst alle Regeln lesen** (Kurzregeln auf der privaten Seite «Regeln», dann `LIES_MICH.md`, `AN.md` und `CLAUDE.md`). Danach auf «Los» warten.
-Der Vorgänger hatte 2 Zusammenfassungen, der neue Chat beginnt bei 0. Helfer: keine, HP: nicht belegt.
+# Übergabe Simulator-Chat · 27.12.2026
+**ENTWURF, der Film ist noch nicht fertig. Erst gültig, wenn in `VON.md` «ÜBERGABE BEREIT» steht.**
+**Zuerst alle Regeln lesen** (private Seite «Regeln»: `Kurzregeln.md`, `Teil_Simulator.md`, `Anlass_Wechsel.md`; dann `LIES_MICH.md`, `AN.md`, `CLAUDE.md`).
+Der Vorgänger hatte **2 Zusammenfassungen**, der neue Chat beginnt bei 0. Zuletzt veröffentlicht: **Sim 3.138.0** (main 548cf730).
 
-## 1. Kleine Sim-Version: erledigt
-Knöpfe am Handy quer, Zelt-Symbol «Camp» und Striche sind als **Sim 3.137.1** veröffentlicht. «Neu in dieser Version» zeigt den Text dort nur auf Deutsch (Korrektur-Nummern haben keine übersetzten Einträge).
+## 1. Aufträge, Reihenfolge fest (Wortlaut in der Zentrale, Sammlung `freigaben`)
+| Nr. | Was | Stand |
+|---|---|---|
+| sim-37 | Pflanzen im Spiel ruhiger, `AUFTRAG_pflanzen.md` | Korrektur gebaut, Film: siehe 2 |
+| sim-40 | Simulator startet hell, `AUFTRAG_hell.md` | nicht begonnen. Start, sobald der Film fertig ist, mit den Pflanzen bündeln |
+| sim-39 (ändert sim-36) | SpaceMouse, `AUFTRAG_spacemouse.md` | nicht begonnen. Nach dem hellen Start, **eigener Zweig**, am Schluss Testversion für Windows, dann anhalten |
 
-## 2. Freigaben (Wortlaut in der Zentrale)
-- Stick am Handy, Hospiz-Leisten, Türfilm 2. Nacht: freigegeben, Nr. sim-15 und sim-16. **Erledigt in 3.137.0.**
-- Striche in den übrigen Dateien und Knöpfe quer: freigegeben, Nr. sim-23. In 359a715c.
-- Zelt-Symbol: freigegeben, Nr. sim-29. In 359a715c.
-- Kleine Version veröffentlichen: freigegeben, Nr. sim-33. **Erledigt in 3.137.1.** Keine weitere Freigabe offen.
+Alle drei nur bauen und testen, **Veröffentlichen nicht freigegeben**. Achtung: sim-38 ist etwas anderes (Sim 3.138.0, erledigt). Erledigt: sim-34, sim-35, sim-38.
 
-## 3. Striche: Beweis und offene Ursache
-- **HP-Lauf 51829141476** (hp-test/striche-probe, fd7a2cec): alter Code (draw_line) ohne Striche, neuer Code (draw_polyline) mit Strichen. Gilt mit Lite on und Lite off.
-- **Ursache offen:** Im leeren Bild zeichnet draw_line auf dem HP normal, nur in der laufenden App fehlt es. Die Vermutung «ein Strich vor dem Start hilft» ist widerlegt.
-- Ich hatte dazu zweimal Falsches gemeldet und berichtigt. Lehre: ohne Vorprobe messen, alt gegen neu im selben Lauf.
-- sim_striche_test.py verhindert neue draw_line.
+## 2. Pflanzen (sim-37): Zweig `wip-sim-pflanzen`
+(folgt mit dem Schlussbericht des Helfers)
 
-## 4. Offen: nichts bauen ohne Freigabe. Der Haupt-Chat legt die Punkte einzeln vor
-1. **Kästchen statt Symbol auf dem HP**, rund 10 Stellen, **nur aus dem Code gelesen, nicht am Bild gesehen**:
-   - «⌄» bei «Figur gestalten» (erkunden_gestalten.gd:339)
-   - 🏁 und 📍 im Bergtal zu zweit, 4 Stellen (abenteuer_zweit.gd, u. a. 616, 626, 781, 800)
-   - Signale ✋ 👁 📍 über den Köpfen, 3 Stellen (game.gd:28)
-   - ⭐ bei «Geschafft» (kids.gd, Umkreis 338–340)
-   - Vorschlag: einzeln zeichnen oder durch ein Wort ersetzen, 1–2 Std. Eine Emoji-Schrift allein reicht nicht.
-2. **«Menü» liegt am Handy hoch auf der Leiste «Hund steuern»** («Frei erkunden», schon länger so). Noch kein Vorschlag ausgearbeitet.
-3. **Leiste beim Camp-Aufstellen** braucht mind. 372 px und liegt quer auf kleinen Handys wohl auf Knöpfen oder Stick. Vorschlag: zwei Reihen.
-4. **Bergtal bei «Frei erkunden» wirkt dunkel**, auch 11 bis 15 Uhr, in Sim 3.133 gleich. Frage: sieht es bei ihm auch so aus?
-5. **Hospiz:** Eine weisse Fläche am Pass geht quer durchs Erdgeschoss, die Haustür ist zugemauert, Kapitel beginnt in der Halle. Empfehlung: so lassen.
-6. **Fund-Meldung** liegt 5 s über dem Touren-Menü, wenn man es sofort öffnet.
-7. **Kapitel 7:** Griff aus der Luft fehlt. Empfehlung: so lassen.
-8. **Entdeckungsbuch** ist breiter als das Handy (schon vor 3.136.0).
+## 3. Den Besitzer einzeln fragen, ein Punkt pro Antwort, nichts davon ist freigegeben
+1. Kurze Texte mit «…» in den Kacheln: ganzer Text erst beim Antippen. Gut so?
+2. Digitaler Rucksack: Kopf oben fest stehen lassen?
+3. Pausenmenüs, Figur, Kinder-Modus und TV haben kein sichtbares ×.
+4. Handy quer, Stil Klassisch und Liste: ☰ und nach dem Drehen auch Figur und Karte liegen ungünstig.
+5. Roboter-Labor quer: Teile überlappen.
+6. Dunkle Pünktchen im hellen Aussehen.
+7. Logo im Kinder-Modus.
 
-## 5. Kacheln Paket 4
-Stil «Kacheln» für die Menüs des Simulators. **Nicht freigegeben:** Der Haupt-Chat fragt den Besitzer, wenn die Kacheln in MoveEye ganz draussen sind, und schickt dann den Auftrag. Bis dahin nichts bauen.
+Ihm schon gesagt (27.12.): Bei breiter Schrift stehen die Abzeichen im Entdeckungsbuch zu zweit statt zu dritt, einige Titel sind kleiner. **Noch nicht gesagt:** Bedienfeld im Labor wird bei 360 px verkleinert (alt) · beim Zeigen der Kacheln-Bilder nicht erwähnt: gewähltes Feld mit blauem Rahmen (Szene, Tageszeit), Reiter als runde Knöpfe, Fundbuch ohne Papierfarbe, Prüfstand mit − und +, neutrale Kacheln im Kinder-Modus.
+Die älteren offenen Punkte (Bergtal wirkt dunkel, «Menü» über «Hund steuern», Hospiz, Griff in Kapitel 7) sind weiter nicht entschieden. Nichts bauen ohne Freigabe, auch wenn der helle Start den ersten vielleicht löst.
 
-## 6. Ungeprüft
-- Echtes iPhone und iPad für alles in 3.137.1, 3.135.0, 3.136.0 und 3.137.0.
-- Rumantsch gegenlesen: neue Texte aus allen Paketen (Klettern, 21 Fundbuch, 19 Erkunden, 24 Hospiz, kleine Version).
-- Hospiz: zwei MoveEye-Bilder nachts oben rechts am Handy; Kamera an der Haustür rückwärts kurz sehr nah.
-- Panorama bergtal_aussicht.gd um Zeile 785: gleiches Muster wie der behobene Foto-Fehler.
-- Kapitel 6 «verstecktes Tal», Blick nach Westen: helle Fläche unter dem Wald, Herkunft unklar.
-- Log «new image dimensions must match» bei Qualität hoch, vermutlich älter.
+## 4. Ungeprüft
+- Echtes iPhone und iPad für alles seit 3.135.0, auch für die Kacheln.
+- Schriften von Windows, Mac und Browser. Hier läuft Inter, GitHub sehr wahrscheinlich DejaVu (breiter).
+- Rumantsch aller neuen Texte.
+- `hospiz_wege_test` war zweimal erst im zweiten Versuch grün, nicht untersucht.
 
-## 7. Lehren
-- **frei_erkunden_test** liegt beim Tempo am Hang genau an der Grenze (17,0 bei verlangt > 17). Lokal rot auf langsamem Rechner. Vorschlag: fester Takt im Test, Grenze lassen.
-- Ohne Nachricht des Besitzers kein fire_trigger (Kurzregeln, Abschnitt 1, Punkt 17): In der Nacht auf den 25.12. stand deshalb alles über fünf Stunden. Auch update_trigger dauerte einmal 13 Minuten: Termine nur mit send_later setzen.
-- Nie «git push -f», auch nicht auf vor-* und hp-test/* (einmal falsch gemacht bei vor-gp2/3, nichts verloren).
-- Uhrzeiten immer mit date nachsehen.
-- Handygrössen lokal nur mit root.size = Vector2i(...), immer nur ein Godot aufs Mal (flock).
-- Vor jedem Push: werkzeuge/landkarte.py und werkzeuge/sim_texte.py --pruefen.
-- Am HP übersetzt der erste Start Shader und kann 20 s und mehr stehen, das ist kein Fehler.
+## 5. Lehren
+- **Neue Skripte, die `roboter_labor.gd` lädt,** gehören in `export_presets.cfg` («Roboter-Labor Web»). `roboter_web_test` vor jedem FERTIG selbst laufen lassen: bei den Kacheln fehlten sieben Dateien.
+- Oberflächen-Tests auch mit DejaVu laufen lassen (`lauf_dejavu.sh`). Rollbalken, die auf und zu gehen, können den Simulator endlos anhalten.
+- Grenze je Godot-Test auf GitHub: 900 s, darum lange Tests aufteilen, Kopfzeile `## CI: --fixed-fps 60`.
+- Test-Ergebnis nie am Text «EXIT 0» ablesen: Rückgabewert, OK-Zeilen und Skriptfehler zählen (`lauf_b.sh`).
+- Aufträge an Helfer mit dem genauen Wortlaut der Freigabe. «Behoben» erst melden, wenn die Belege selbst geprüft sind.
+- Reihenfolge bei Termin und Wecken hält `termin.sh` ein, Uhrzeiten nur aus `date`.
+- Höchstens zwei Godot gleichzeitig (`godot2.sh`), eigenes HOME je Lauf, jeder Worktree braucht einmal den Import.
+- Dauer: Kacheln Teil B vom Beginn bis ganz grün rund 11 Std. (26.12.).
+- Weiter gültig: nie `push -f`, Termine nur mit `send_later`, vor dem Push `landkarte.py` und `sim_texte.py --pruefen`, am HP übersetzt der erste Start die Shader und kann 20 s und mehr stehen.
 
-## 8. Zweige
-- Weiterführen: keiner, der nächste Auftrag beginnt ab main.
-- Quellen, schon enthalten: wip-striche 8f3eb912, wip-zelt 15dbdfdf, wip-knoepfe-quer, wip-gp-*.
-- Nicht weiterführen: wip-sim-korrekturen f20f87c4. Nie übernehmen: vor-*, hp-test/*.
-- Nur lokal liegen Prüf- und HP-Stände (lokal-*). Sie werden nicht gebraucht.
+## 6. Zweige
+- **Weiterführen:** `wip-sim-pflanzen` (Pflanzen und heller Start).
+- **Bilder und Werkzeuge:** `wip-sim-bilder` (öffentlich).
+- **Erledigt, schon in 3.138.0:** `wip-sim-naechste` e3a6865e, `wip-sim-kacheln`, `-k1`, `-k2`, `-k3`, `wip-sim-kaestchen`, `wip-sim-fehler`, `vor-sim-naechste`. Löschen kann nur der Besitzer.
+- Laufende Prüfungen auf GitHub: keine von uns. HP nicht belegt.

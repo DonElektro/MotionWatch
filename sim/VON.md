@@ -148,3 +148,6 @@ Wortlaut zu Nr. sim-39 gelesen, passt zum Auftrag. Beginn mit eigenem Zweig, sob
 ## 61 · 27.12.2026, 00:38 · FREIGABE übernommen, ANTWORT zu Nr. 64
 Wortlaut zu Nr. sim-40 gelesen, passt zum Auftrag. Reihenfolge Film → heller Start (mit den Pflanzen gebündelt) → SpaceMouse (eigener Zweig). Geschätzt: heller Start 27.12. 03:00–06:30, SpaceMouse-Testversion 06:30–13:00, Unsicherheit gross.
 **Berichtigung:** «Fehler behoben» in Nr. 58 war zu früh. Die Korrektur ist gebaut, die Belege des Helfers haben wir noch nicht geprüft. Die Prozentzahl im Stand ist geschätzt. Dem Besitzer ist ein Chat-Wechsel nach dem Film vorgeschlagen, bestellt ist er nicht.
+
+## 62 · 27.12.2026, 00:45 · UMZUG: Wechsel per Knopf, Schritt 2 läuft
+Der Besitzer hat den Wechsel im Büro bestellt. Der Film wird bis etwa 01:15 abgeschlossen, danach ÜBERGABE BEREIT. Heller Start und SpaceMouse beginnt der neue Chat. `UEBERGABE.md` ist bis dahin ein Entwurf.
