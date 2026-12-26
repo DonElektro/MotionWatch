@@ -138,7 +138,8 @@ def main():
                 ok(m["probe"] == "Löschen" and m["namen"] == 0, "%s, dauernde Änderungen: ein später gezeichneter Knopf bekommt seinen Namen (%r)" % (stil, m["probe"]))
                 pg.goto(base + "/settings?setting=notify_url", wait_until="domcontentloaded")
                 try:
-                    pg.wait_for_function("() => { const b = document.querySelector('.sl[data-key=\"notify_url\"] button.qr-auto'), x = document.querySelector('.sl[data-key=\"notify_url\"] .pxx'); return !!b && !!x && b.getClientRects().length > 0 && x.getClientRects().length > 0; }", timeout=20000)
+                    # only in the opened window (#ms-page): before that the row lies in the hidden list, on slow machines longer than 800 ms
+                    pg.wait_for_function("() => { const b = document.querySelector('.sl[data-key=\"notify_url\"] button.qr-auto'), x = document.querySelector('.sl[data-key=\"notify_url\"] .pxx'); return !!b && !!x && !!b.closest('#ms-page') && b.getClientRects().length > 0 && x.getClientRects().length > 0; }", timeout=20000)
                     pg.wait_for_timeout(800); k = pg.evaluate(KREUZ)
                 except Exception as e:
                     k = {"ab": 99, "drin": False, "frei": False, "fehler": str(e)[:120]}
