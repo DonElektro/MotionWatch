@@ -5,7 +5,8 @@
 #@ Überschreibt: –
 #@ Startet: –
 #@ Tests: werkzeuge/kopf_chip_test.py, werkzeuge/schliessen_alle_test.py, werkzeuge/sicherheit_karte_test.py, werkzeuge/ruhig_zeigen_test.py, werkzeuge/seiten_tempo_test.py, werkzeuge/ruhige_anzeige_test.py
-#@ Entscheide: 5.12.0 Ruhige Anzeige (Besitzer 20.12.2026, Codewort): Schnellschalter grau an ihrem Platz (QS_GONE / QS_WHY / qsSteady),
+#@ Entscheide: Powermodus in Akku & Strom › Stromsparen, Autostart in System & Updates › Pi-System (Besitzer 26.12.2026 «Umziehen», tabsArrange;
+#@   Test: verbindung_test.py) · 5.12.0 Ruhige Anzeige (Besitzer 20.12.2026, Codewort): Schnellschalter grau an ihrem Platz (QS_GONE / QS_WHY / qsSteady),
 #@   Chips oben erst nach 10 s weg (CHIP_HOLD_MS) – wörtlich in 639zzzzzzzzzzzzzg
 #@   eine oder zwei Einstellungen ohne eigene Klapp-Ebene (Besitzer, 3.88); «Einrichtung · Hilfe» und «System» aus Mehr hierher (Besitzer, 3.88 Klar Stufe 1)
 #@   5.1.0 (Besitzer 16.12.2026 23:47, Codewort, Entfernen A–G freigegeben): weg sind ☰ Schnell «▶ Einstellungsbereich», Chip «⚙ Einstellungs-
@@ -580,7 +581,7 @@ body[data-tab] #srch{padding-left:0!important}body[data-tab] #srch .ic{left:12px
         <input type="checkbox" class="sw" id="pr-eco"></label>
       <label class="row pr-sw"><span><b>🚀 <span data-i18n="Power mode">Power mode</span></b><br><span class="mut" id="pr-turbo-info"></span></span>
         <input type="checkbox" class="sw" id="pr-turbo"></label>
-      <label class="row pr-sw l-hide"><span><b>🔁 <span data-i18n="Autostart at boot">Autostart at boot</span></b><br><span class="mut" id="pr-as-info"></span></span>
+      <label class="row pr-sw l-hide"><span><b>🔁 <span data-i18n="Autostart at boot">Autostart at boot</span></b><br><span class="mut" id="pr-as-info"></span><span class="err" id="pr-as-err" style="display:block"></span></span>
         <input type="checkbox" class="sw" id="pr-as"></label>
       <div class="mut" id="pr-time" style="margin-top:6px"></div>
       <div class="mut" id="pr-gps" style="margin-top:4px"></div>
@@ -1987,8 +1988,13 @@ function tabsArrange() {
   const into = (gid, nodes) => { const G = document.querySelector('#settings [data-view="grp:' + gid + '"]'); if (!G) return;
     const box = el("div", "blk"); nodes.filter(Boolean).forEach(n => box.appendChild(n)); if (!box.children.length) return;
     const sm = G.querySelector(":scope > summary"); G.insertBefore(box, sm ? sm.nextSibling : G.firstChild); };
-  into("power", [row("#pr-eco"), row("#pr-turbo")]);
-  into("sys", [row("#pr-as")]);
+  into("power", [row("#pr-eco")]);                          // (the same switch as «Stromsparmodus» in the topic - only this block, never shown twice)
+  // 26.12.2026 (owner: «Umziehen»): Power mode and Autostart INSIDE a topic of «Akku & Strom» / «System & Updates» - the list (639zzzg) opens
+  // topics only, a loose block of the group was on no page any more. «Einfach» without the topic: the next one of the same group
+  const top = (views, n) => { const D = n && views.map(v => document.querySelector('#settings [data-view="' + v + '"], #settings details.grp[data-main="' + v + '"]')).find(Boolean); if (!D) return;
+    const box = el("div", "blk"); box.appendChild(n); const sm = D.querySelector(":scope > summary"); D.insertBefore(box, sm ? sm.nextSibling : D.firstChild); };
+  top(["sec:Power saving", "batt", "grp:power"], row("#pr-turbo"));
+  top(["system", "grp:sys"], row("#pr-as"));
   // 3.88 (Klar stage 1, owner): «Einrichtung · Hilfe» and «System» (factory settings) moved here from the page «Mehr»
   const sysg = document.querySelector('#settings [data-view="grp:sys"]');
   if (sysg && !$("#g2-more")) {
@@ -4180,8 +4186,9 @@ async function prAutostart(on) {
   PR.asUntil = Date.now() + 3000;
   const r = await post("/api/autostart", {on: on, lang: LANG});
   if (r && r.autostart) window.__autostart = r.autostart;
-  if (!r.ok) { $("#pr-err").textContent = "⚠ " + (r.error || "error"); $("#pr-as").checked = !on; }
-  else { $("#pr-err").textContent = r.autostart && r.autostart.msg ? "⚠ " + r.autostart.msg : ""; toast(on ? "🔁 " + t("Autostart on") : t("Autostart off")); }
+  const er = $("#pr-as-err"); er.textContent = !r.ok ? "⚠ " + (r.error || "error") : (r.autostart && r.autostart.msg ? "⚠ " + r.autostart.msg : "");   // next to the switch
+  if (!r.ok) $("#pr-as").checked = !on;
+  else { toast(on ? "🔁 " + t("Autostart on") : t("Autostart off")); }
 }
 function updateAutostart(s) {
   const a = s.autostart || {}, i = $("#pr-as-info"); if (!i) return;

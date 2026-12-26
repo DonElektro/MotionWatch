@@ -6,7 +6,9 @@
      einschalten», Rechte, nie ein Passwort im Zustand.
   B) Browser (MoveEye Demo): alte Wege (Einstellungen-Zeile, ?open=wifi, /tools#dual …, Schutz) führen auf die Seite, vor JEDEM
      Wechsel kommt die Rückfrage – «Abbrechen» schickt nichts und stellt den Schalter zurück, «Wechseln» genau eine Anfrage; jede
-     Funktion der alten Karten ist da; 3 Stile hell / dunkel ohne seitliches Scrollen. --bilder ORDNER: Bilder zum Ansehen.
+     Funktion der alten Karten ist da; 3 Stile hell / dunkel ohne seitliches Scrollen. «Powermodus» und «Autostart» (Besitzer
+     26.12.2026, «Umziehen»): je genau einmal, sichtbar unter Akku & Strom › Stromsparen und System & Updates › Pi-System, schalten,
+     die Suche findet sie, alte Links öffnen sie. --bilder ORDNER: Bilder zum Ansehen.
   C) Pi-Fenster (echtes tkinter unter Xvfb, sonst übersprungen): drei Karten, jede WLAN-Aktion fragt zuerst.
 
   python3 werkzeuge/verbindung_test.py [--datei X.py] [--teile abc] [--bilder ORDNER]
@@ -126,7 +128,14 @@ src = open(D, encoding="utf-8").read()
 i = src.rfind('\nif __name__ == "__main__":')
 patch = """
 # the demo blocks these paths (210); here nmcli / iw / ip are invented (PATH), so the test lets them through
-DEMO_BLOCK = tuple(x for x in DEMO_BLOCK if x not in ("/api/wifi", "/api/hotspot", "/api/verbindung"))
+DEMO_BLOCK = tuple(x for x in DEMO_BLOCK if x not in ("/api/wifi", "/api/hotspot", "/api/verbindung", "/api/autostart"))
+# Autostart / power mode: never the real systemd or the processor clock of the test computer
+autostart_refresh = lambda: STATE["autostart"]
+def autostart_set(on):
+    if os.path.exists(os.path.join(os.environ["MOTIONWATCH_HOME"], "as_fehler")): return False, "autostart needs systemd (Raspberry Pi OS)"
+    STATE["autostart"] = dict(AUTOSTART, on=bool(on), msg=""); return True, ""
+_governor = lambda want=None: ""
+STATE["autostart"] = dict(AUTOSTART, on=False, msg="")
 hspref_online = lambda secs=40: True
 HSPREF["state"] = "not in range"
 _wifi_ifaces = lambda: ["wlan0"]
@@ -174,6 +183,44 @@ def starten(datei, tb, **netz):
         except Exception:
             time.sleep(1)
     p.kill(); sys.exit("MoveEye antwortet nicht")
+
+
+def schalter(seite, base, cfg, bilder):
+    """«Powermodus» in Akku & Strom › Stromsparen, «Autostart» in System & Updates › Pi-System (in «Einfach» notfalls Akku)"""
+    for w, h in ((390, 844), (820, 1180)):
+        ctx, pg = seite("classic", "dark", w, h)
+        fehlt = False
+        auf = lambda ziel: (pg.goto("about:blank"), pg.goto(base + "/settings" + ziel), pg.wait_for_selector("#ms-list .mi", state="attached"), pg.wait_for_function("() => window.__lastState && window.msOpen"))
+        for kid, gruppe, thema, wort, pfad in (("pr-turbo", "Akku & Strom", "sec:Power saving", "Powermodus", "turbo"), ("pr-as", "System & Updates", "system", "Autostart", "autostart")):
+            auf(""); mi = '#ms-list .mi[data-ms="%s"]' % thema
+            pg.evaluate("m => { const d = document.querySelector(m).closest('details'); if (d) d.open = true; }", mi)
+            ok(gruppe in pg.evaluate("m => document.querySelector(m).closest('.mg').textContent", mi), "%d px %s: Thema in «%s»" % (w, wort, gruppe))
+            pg.click(mi); pg.wait_for_timeout(700)
+            da = pg.evaluate("k => { const e = document.querySelectorAll('#' + k), l = e[0] && e[0].closest('label'), r = l && l.getBoundingClientRect(); return [e.length, !!(l && l.closest('#ms-page') && l.checkVisibility({visibilityProperty: true}) && r.width > 100 && r.left >= 0 && r.right <= innerWidth)]; }", kid)
+            ok(da == [1, True], "%d px %s: genau einmal da und sichtbar %s" % (w, wort, da))
+            if da != [1, True]:
+                fehlt = True; continue
+            if bilder:
+                pg.screenshot(path=os.path.join(bilder, "schalter_%s_%d.png" % (kid, w)))
+            for an in (True, False):
+                with pg.expect_response(lambda r: r.url.endswith("/api/" + pfad) and r.request.method == "POST") as a:
+                    pg.click("#" + kid)
+                j = a.value.json(); pg.wait_for_timeout(3500)          # longer than the pause of the painter: the state of the device counts
+                ok(j.get("ok") and j[pfad]["on"] == an and pg.is_checked("#" + kid) == an, "%d px %s: %s, bleibt so" % (w, wort, "ein" if an else "aus"))
+        if w < 700 and not fehlt:
+            f = os.path.join(cfg, "as_fehler"); open(f, "w").close(); pg.click("#pr-as"); pg.wait_for_function("() => document.querySelector('#pr-as-err').textContent.length > 5")
+            ok(pg.is_visible("#pr-as-err") and not pg.is_checked("#pr-as"), "Autostart klappt nicht: Grund steht beim Schalter, Schalter zurück"); os.remove(f)
+            for wort, thema in (("Powermodus", "sec:Power saving"), ("Autostart", "system")):
+                auf(""); pg.click("#ms-find"); pg.fill("#ms-qi", wort); pg.wait_for_timeout(400)
+                tr_ = pg.evaluate("() => [...document.querySelectorAll('#ms-list .mi')].filter(m => !m.hidden).map(m => m.dataset.ms)"); ok(thema in tr_, "Suche «%s» findet das Thema %s" % (wort, tr_))
+            for ziel, kid in (("#s=pr-turbo", "pr-turbo"), ("#s=pr-as", "pr-as"), ("?open=system", "pr-as"), ("?open=sec%3APower%20saving", "pr-turbo")):
+                auf(ziel)
+                try:
+                    pg.wait_for_function("k => { const e = document.getElementById(k); return e && e.closest('#ms-page') && e.closest('label').checkVisibility({visibilityProperty: true}); }", arg=kid, timeout=20000); g = True
+                except Exception:
+                    g = False
+                ok(g, "Link /settings%s zeigt den Schalter" % ziel)
+        ok(not pg.fehler, "%d px Schalter: keine JS-Fehler %s" % (w, pg.fehler[:3])); ctx.close()
 
 
 def teil_b(datei, tmp, bilder):
@@ -314,6 +361,7 @@ def teil_b(datei, tmp, bilder):
             ok(pg.locator('#ms-page a[href="/settings/verbindung"]').count() == 1, "Schutz › Einschalten und eigenes WLAN: Weg zu «Verbindung»")
             ok(not pg.fehler, "keine JS-Fehler %s" % pg.fehler[:3]); ctx.close()
 
+            schalter(seite, base, os.path.join(tb, "mw"), bilder)
             # look: 3 styles, light / dark, phone and iPad; 5 languages without sideways scrolling
             for stil in ("classic", "apple", "kacheln"):
                 for th in ("light", "dark"):
