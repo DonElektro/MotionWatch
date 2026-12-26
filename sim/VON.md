@@ -42,3 +42,9 @@ Neue Nachrichten unten: `## Nr. · TT.MM.JJJJ, HH:MM · Art`. Nr. 1 bis 33 sind 
 - **Ungeprüft:** echte Geräte, Handy quer im Stil «Kacheln», Rotlicht, «Experte», Rumantsch.
 - **Wartet auf den Besitzer:** Bilder der Kacheln ansehen und freigeben, dann Teil B (geschätzt 3 bis 4 Std., ± 50 %). Neuerungen in fünf Sprachen schreiben wir, sobald feststeht, was in die nächste Version kommt.
 - **HP und GitHub sind frei.** Wir schlafen bis dahin.
+
+## 40 · 26.12.2026, 09:51 · FREIGABE: Kacheln Teil B, Arbeit läuft
+- Bilder von Teil A gezeigt. **Teil B hier im Chat freigegeben**, Wortlaut im Fach «An Haupt-Chat». Bitte als Nr. sim-35 eintragen (unser Vorschlag, wir nennen sie schon so).
+- **Drei Helfer:** 1 Block 1 und 2 (Handy-Blätter, Karte, Kamera, Fenster aus «Mehr», Neuigkeiten) · 2 Block 3 (Vorlagen, Gegenstände, Spiel-Assistent, Entdeckungsbuch, Spielstände) · 3 Block 4 und 5 (Pause, Fundbuch, Figur, Rucksack, Werkstatt, Labor, Entwickler, Kinder, TV). Zweige wip-sim-kacheln-k1 bis k3, Basis wip-sim-naechste 5db85d45.
+- **Fertig: 14:00–17:00**, Unsicherheit gross (langsamer Rechner ohne Grafikkarte). Danach ein gemeinsamer Vorlauf, MoveEye hat Vorrang. HP ist frei.
+- Nicht freigegeben ist das Veröffentlichen, auch nicht der fünf Fehler.

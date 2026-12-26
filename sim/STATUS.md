@@ -1,10 +1,10 @@
-Zeit: 26.12. 07:41
-Teil: Kacheln Teil A und fünf Fehler
+Zeit: 26.12. 09:51
+Teil: Kacheln Teil B (restliche Menüs)
 Ampel: 🟡
-Prozent: 100
-Macht gerade: schläft, wartet auf die Freigabe der Kacheln-Bilder, Rechner frei
-Fertig: 07:33 (Vorlauf grün), Teil B offen, wartet auf die Freigabe
-Assistenten: 0
-Wartet auf Besitzer: Kacheln-Bilder im Simulator-Chat ansehen
+Prozent: 5
+Macht gerade: drei Helfer bauen, HP frei
+Fertig: 14:00–17:00, Unsicherheit gross (langsamer Rechner)
+Assistenten: 3
+Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
