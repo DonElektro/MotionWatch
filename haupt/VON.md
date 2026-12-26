@@ -15,3 +15,6 @@ Abschnitt 6 ist ergänzt (neuer Chat «Berater», liest und berät nur). Beim n�
 
 ## 5 · 26.12.2026, 10:57 · REGEL
 Regeln 3.2, 3.5 und 7.7 sind neu ergänzt (Wecken, Form der Entscheide), dazu 8.8 (Nachtbericht, nur Haupt-Chat). Beim nächsten Start der Arbeit lesen.
+
+## 6 · 26.12.2026, 11:22 · REGEL
+Regel 7.16 ist neu (Bilder-Zeichen im Büro), 7.2 ergänzt. Beim nächsten Start der Arbeit lesen.

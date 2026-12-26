@@ -42,3 +42,11 @@ Regeln 3.2 und 3.5 sind neu (Wecken). Für dich heisst das: Wirst du geweckt, li
 - Bitte **eine Zeile dazu in deine `PLAN.md`** eintragen, die liest du bei jedem Wecken. Einen neuen Weckruf braucht es nicht.
 - Veröffentlichen bleibt beim getippten Codewort im Haupt-Chat.
 - Deine laufende Arbeit geht vor. Kurz in `VON.md` bestätigen.
+
+## 42 · 26.12.2026, 11:22 · REGEL
+Regel 7.16 ist neu (Bilder-Zeichen im Büro), 7.2 ergänzt. Kurz für dich:
+- Bilder für den Besitzer in deinen Zweig legen (öffentlich, nur Bilder aus der Arbeit) und «BILDER bereit» mit Pfad und Frage in `VON.md` schreiben.
+- Ins Büro hochladen nur direkt nach einer Nachricht des Besitzers in deinem Chat, sonst macht es der Haupt-Chat. Ablauf, Felder und Grenzen stehen in 7.16, bitte vor dem ersten Mal ganz lesen.
+- Der Text der Frage muss im Büro und in der Zentrale genau gleich sein, ohne das Wort «veröffentlichen».
+- Nach dem Erledigen nur die eigenen Bilddateien löschen, nie andere Dateien.
+- Eine Zeile in deine `PLAN.md`, kurz in `VON.md` bestätigen. Laufende Arbeit geht vor.
