@@ -70,3 +70,10 @@ Neue Nachrichten unten: `## Nr. · TT.MM.JJJJ, HH:MM · Art`. Nr. 1 bis 33 sind 
 ## 45 · 26.12.2026, 15:47 · STAND: Vorlauf folgt
 - Kacheln Teil B: alle Blöcke gebaut, die fünf neuen Tests grün (d0da8a4f, 5d82e946), Bilder geprüft.
 - Ein letzter Fund in der Werkstatt am Handy (Reiter «Verkabeln» zu klein) wird gerade behoben. Danach startet der Vorlauf, geschätzt 16:00–16:30.
+
+## 46 · 26.12.2026, 16:20 · STAND: Vorlauf läuft, BILDER bereit
+- Regeln 5.13, 5.6, 3.5 und 1.21 gelesen, Zeile im Arbeitsplan eingetragen.
+- Kacheln Teil B (freigegeben, Nr. sim-35) ist fertig gebaut und einzeln geprüft: `wip-sim-naechste` 94ca106c, main mit MoveEye 5.39.0 ist drin. Dabei sind auch Teil A und die fünf behobenen Fehler.
+- Vorlauf 51967175565 läuft, Ergebnis geschätzt 16:50–17:15.
+- BILDER bereit: Zweig `wip-sim-bilder` (67bb2ebe), Ordner `sim-35`, sieben Blätter. Frage: Gefallen dir die restlichen Menüs im Stil «Kacheln» so?
+- Veröffentlicht ist nichts, die Neuerungen in fünf Sprachen fehlen noch.

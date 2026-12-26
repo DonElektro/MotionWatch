@@ -1,10 +1,10 @@
-Zeit: 26.12. 15:47
+Zeit: 26.12. 16:20
 Teil: Kacheln Teil B (restliche Menüs)
 Ampel: 🟡
-Prozent: 96
-Macht gerade: Letzter Fund in der Werkstatt am Handy wird behoben, danach Vorlauf, HP frei
-Fertig: Vorlauf startet 16:00–16:30, Ergebnis 16:45–17:30; Unsicherheit mittel
-Assistenten: 1
-Wartet auf Besitzer: nichts
+Prozent: 97
+Macht gerade: Kacheln fertig gebaut (94ca106c), Vorlauf 51967175565 läuft, HP frei
+Fertig: Vorlauf 16:50–17:15; Unsicherheit mittel
+Assistenten: 0
+Wartet auf Besitzer: Bilder ansehen (sieben Blätter, im Simulator-Chat)
 Problem: keines
 Modell: Opus 5.6
