@@ -4,8 +4,9 @@
   Die gebaute Datei wird geladen, die Meldungen gehen über die echten Wege an einen eigenen Empfänger auf 127.0.0.1:
     A  Alarm mit Bild: langsames Netz / Bild abgelehnt -> der Text allein kommt sofort, genau EIN lauter Alarm, das Bild danach
        still (ntfy, Telegram); gutes Netz = wie immer eine Nachricht mit Bild; eigener Webhook = nie eine zweite Nachricht
-    B  Postausgang: Alarm mit Bild wartet -> später EIN Text («verspätet, von …») und das Bild still
-    C  «Strom weg», «Akku fast leer», «fährt herunter»: 3 Versuche, Postausgang, Uhrzeit dabei; das Ausschalten wartet nicht darauf
+    B  Postausgang: Alarm mit Bild wartet -> später EINE Nachricht mit Bild («verspätet, von …»); ist das Netz dann zu langsam
+       für das Bild, ein Text und das Bild still
+    C  «Strom weg», «Strom wieder da», «Akku fast leer», «fährt herunter»: 3 Versuche, Postausgang, Uhrzeit dabei; das Ausschalten wartet nicht darauf
     D  Wächter bei laufendem Schutz: KI lädt nicht, Uhr falsch (mit Ruhezeit / Zeitplan), Wärmebild gestört (mit Wärme-Bestätigung)
     E  Kein Platz auf der Karte: die letzten 20 Alarme warten im Arbeitsspeicher und kommen je einmal an
 
@@ -20,12 +21,15 @@ import os
 import re
 import shutil
 import socket
+import ssl
+import subprocess
 import sys
 import tempfile
 import threading
 import time
 import traceback
 import types
+import urllib.request
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HIER)
@@ -54,7 +58,8 @@ def warte(f, s):
 class Empfaenger:
     """small HTTP server; only messages that arrived completely count. plan: one word per picture message
     («slow» 8 KB/s, «413»), empty = accept. all: the same for every message («hang» no answer, «500»)"""
-    def __init__(self, port=0):
+    def __init__(self, port=0, tls=None):
+        self.tls = tls
         self.got, self.plan, self.all, self.n = [], [], "", 0
         self.s = socket.socket()
         self.s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -80,6 +85,8 @@ class Empfaenger:
 
     def eine(self, c):
         try:
+            if self.tls:
+                c = self.tls.wrap_socket(c, server_side=True)
             self.n += 1
             buf = b""
             while b"\r\n\r\n" not in buf:
@@ -155,8 +162,19 @@ class Lauf:
         self.box = ns["_outbox_dir"]()
 
     def an(self, e, art="ntfy"):
-        self.C.update(notify_type=art, notify_url="http://127.0.0.1:%d/probe" % e.port, telegram_token="1:x", telegram_chat="1")
+        self.C.update(notify_type=art, notify_url="http%s://127.0.0.1:%d/probe" % ("s" if e.tls else "", e.port), telegram_token="1:x", telegram_chat="1")
         self.ns["TELEGRAM_API"] = "http://127.0.0.1:%d" % e.port
+
+    def tls(self):
+        """a certificate of its own for 127.0.0.1, trusted only in this test"""
+        k, z = os.path.join(self.home, "t.key"), os.path.join(self.home, "t.crt")
+        subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", k, "-out", z, "-days", "2", "-subj", "/CN=127.0.0.1",
+                        "-addext", "subjectAltName=IP:127.0.0.1"], check=True, capture_output=True)
+        os.environ["SSL_CERT_FILE"] = z
+        urllib.request._opener = None                       # it remembers the old certificates
+        c = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        c.load_cert_chain(z, k)
+        return c
 
     def alarm(self, jpg=JPG, warten=False):
         p = {"event": "person", "persons": 1, "time": "2026-12-26T02:14:00", "snapshot": None, "rain": False, "wind": "", "source": "x", "link": ""}
@@ -181,17 +199,20 @@ class Lauf:
         e = Empfaenger(); self.an(e)
         self.alarm(warten=True)
         ok(len(e.got) == 1 and ist_bild(e.got[0]) and e.got[0]["h"].get("priority") == "high", "gutes Netz: eine Nachricht, laut, mit Bild")
-        for art in ("ntfy", "telegram"):
-            e = Empfaenger(); self.an(e, art); e.plan = ["slow"] * (4 if art == "ntfy" else 1)
+        for art, tls in (("ntfy", None), ("ntfy", self.tls()), ("telegram", None)):      # reads slowly, but all the time (every single step is quick)
+            e = Empfaenger(tls=tls); self.an(e, art); e.plan = ["slow"] * (4 if art == "ntfy" else 1)
             th = self.alarm()
+            art += " (https)" if tls else ""
             warte(lambda: e.got, 40)
             t = e.got[0]["t"] - th.t0 if e.got else 99
-            ok(e.got and not ist_bild(e.got[0]) and t < 12, "%s, langsames Netz: der Text ist nach %.1f s da (höchstens 12)" % (art, t))
+            ok(e.got and not ist_bild(e.got[0]) and t < 10, "%s, das Bild tröpfelt: der Text ist nach %.1f s da (höchstens 10)" % (art, t))
             th.join(60); time.sleep(6)                          # what still waited in the computer must not arrive any more
             laut = [x for x in e.got if not ist_still(x)]
             ok(len(laut) == 1, "%s: genau ein lauter Alarm (%d)" % (art, len(laut)))
             bild = [x for x in e.got if ist_bild(x)]
             ok(len(bild) == 1 and ist_still(bild[0]) and len(e.got) == 2, "%s: das Bild kommt danach still (%d Nachrichten)" % (art, len(e.got)))
+            if art == "ntfy (https)":
+                art = "ntfy"
             if art == "ntfy" and bild:
                 ok("Bild zum Alarm" in text_von(bild[0]) and "02:14" in text_von(bild[0]) and not bild[0]["h"].get("actions"), "Bild mit Uhrzeit, ohne Knöpfe (%s)" % text_von(bild[0]))
         e = Empfaenger(); self.an(e); e.plan = ["413", "413", "413"]
@@ -210,15 +231,26 @@ class Lauf:
 
     def b(self):
         print("B  Postausgang")
+        for langsam in (False, True):
+            self.b1(langsam)
+
+    def b1(self, langsam):
         shutil.rmtree(self.box, ignore_errors=True)
         e = Empfaenger(); self.an(e); e.zu()
         self.alarm(warten=True)
         ok(len(self.karte()) == 2, "ohne Netz: Alarm und Bild liegen auf der Karte (%s)" % len(self.karte()))
         e = Empfaenger(e.port)
+        if langsam:
+            e.plan = ["slow"]
         self.ausgang_an()
-        warte(lambda: len(e.got) >= 2, 15); time.sleep(3)
+        warte(lambda: len(e.got) >= (2 if langsam else 1), 25); time.sleep(3)
+        if not langsam:
+            ok(len(e.got) == 1 and ist_bild(e.got[0]) and not ist_still(e.got[0]) and "verspätet, von 02:14" in text_von(e.got[0]),
+               "später, gutes Netz: genau eine Nachricht, mit Bild und Uhrzeit (%d)" % len(e.got))
+            ok(not self.karte() and self.ns["outbox_count"]() == 0, "nichts bleibt liegen")
+            return
         laut = [x for x in e.got if not ist_still(x)]
-        ok(len(laut) == 1 and not ist_bild(laut[0]) and "verspätet, von 02:14" in text_von(laut[0]), "später: ein Text mit Uhrzeit (%s)" % [text_von(x)[:70] for x in laut])
+        ok(len(laut) == 1 and not ist_bild(laut[0]) and "verspätet, von 02:14" in text_von(laut[0]), "später, langsames Netz: ein Text mit Uhrzeit (%s)" % [text_von(x)[:70] for x in laut])
         ok(len(e.got) == 2 and ist_bild(e.got[1]) and ist_still(e.got[1]), "danach das Bild, still (%d Nachrichten)" % len(e.got))
         ok(not self.karte() and self.ns["outbox_count"]() == 0, "nichts bleibt liegen")
 
@@ -233,12 +265,14 @@ class Lauf:
         ns = self.ns
         ns["RUNGUARD"]["t0"] = time.time() - 9999
         ns["is_armed"] = lambda: False
-        for was, pct, wort in (("Strom weg", 60, "Stromausfall"), ("Akku fast leer", 12, "Akku 12 %")):
+        for was, pct, wort in (("Strom weg", 60, "Stromausfall"), ("Strom wieder da", 61, "Strom wieder da"), ("Akku fast leer", 12, "Akku 12 %")):
             e = Empfaenger(); self.an(e); e.all = "500"
             bm = self.akku()
             if pct < 20:
                 bm._on_batt = True
-            bm.ups_events(7.0, pct, 1.0, True, True)
+            if was == "Strom wieder da":
+                bm._on_batt = True
+            bm.ups_events(7.0, pct, 1.0, was != "Strom wieder da", True)
             ok(warte(lambda: len(e.got) >= 3, 5), "%s: 3 Versuche (%d)" % (was, len(e.got)))
             ok(warte(lambda: any(f.endswith(".json") for f in self.karte()), 3), "%s: wartet im Postausgang" % was)
             time.sleep(0.3); e.all = ""
@@ -264,7 +298,7 @@ class Lauf:
         lang = []
         for L in ("de", "fr", "it", "rm", "en"):
             self.C["lang"] = L
-            for k_, kw in (("Power cut – running on the battery ({pct} %)", {"pct": 100}), ("Battery empty – the Pi shuts down cleanly", {}),
+            for k_, kw in (("Power cut – running on the battery ({pct} %)", {"pct": 100}), ("Power back – battery {pct} %", {"pct": 100}), ("Battery empty – the Pi shuts down cleanly", {}),
                            ("Battery almost empty: about {pct} % ({hours:.1f} h) left – please charge or swap", {"pct": 20, "hours": 12.5})):
                 x = ns["push_short"]({"event": "info", "text": ns["trf"](k_, **kw), "info_title": "", "time": "2026-12-26T03:33:00", "late": True})["text"]
                 if not x.endswith("03:33"):

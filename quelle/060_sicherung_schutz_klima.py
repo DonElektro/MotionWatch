@@ -961,7 +961,7 @@ def outbox_count():
 
 def outbox_loop():
     """every minute (at once when the internet is back): send what is waiting, oldest first; given up after 24 h.
-    An alarm goes as text; its picture follows as a silent message when no other one is waiting"""
+    First with the picture; too slow or refused: the text alone, its picture follows silently when nothing else is waiting"""
     time.sleep(30)
     pics = []
     try:                                                 # left over from the last run: pictures whose message went out
@@ -1002,11 +1002,17 @@ def outbox_loop():
                         continue
                     if not real_ok:
                         continue
+                    p_, jpg, pic = dict(m["p"], late=True), _outbox_pic(pi), False
                     try:
-                        code, where = w.notifier._send_main(dict(m["p"], late=True), None, "")
-                    except Exception:
-                        break                            # still not possible - next round
-                    pic = os.path.isfile(pi)
+                        code, where = w.notifier._send_main(dict(p_, _limit=PUSH_PIC_S) if jpg else p_, jpg, m.get("fname") or "alarm.jpg")
+                    except Exception as e:
+                        if not (jpg and push_pic_failed(e)):
+                            break                        # still not possible - next round
+                        try:
+                            code, where = w.notifier._send_main(p_, None, "")
+                        except Exception:
+                            break
+                        pic = True
                     if pic:
                         pics.append((m, f))
                     _outbox_done(f, pic)
@@ -1057,7 +1063,7 @@ class _PushConn:
 
     def getresponse(self):
         try:
-            self.sock.settimeout(max(5.0, self.end - time.monotonic()))
+            self.sock.settimeout(max(2.0, self.end - time.monotonic()))
             return super().getresponse()
         except (OSError, _ph_http.HTTPException):
             self.drop()
@@ -1085,7 +1091,12 @@ def push_open(req, limit=0.0):
     class Https(urllib.request.HTTPSHandler):
         def https_open(self, r):
             return self.do_open(type("C", (_PushConn, _ph_http.HTTPSConnection), kind), r)
-    return urllib.request.build_opener(Http, Https).open(req, timeout=limit)
+    return urllib.request.build_opener(Http, Https).open(req, timeout=limit / 2)   # to connect: per address
+
+
+def push_pic_failed(e):
+    """the network is there, but too slow for the picture (or the server refused it): the text alone may work"""
+    return isinstance(e, urllib.error.HTTPError) or isinstance(getattr(e, "reason", e), (TimeoutError, ConnectionResetError, BrokenPipeError))
 
 
 PUSH_PIC_S = 8.0                                         # an alarm with its picture: after this the text goes alone
@@ -1306,7 +1317,7 @@ class Notifier:
                         WATCH_REF["w"].netmon.recheck = True
                     except Exception:
                         pass                             # quiet: only an earlier look at the network
-                    if pic and not k_ and (isinstance(e, urllib.error.HTTPError) or isinstance(getattr(e, "reason", e), (TimeoutError, ConnectionResetError, BrokenPipeError))):
+                    if pic and not k_ and push_pic_failed(e):
                         continue                         # too slow or refused: the text at once
                     if k_ + 1 < tries:
                         time.sleep(5 if k_ == 0 else 10)

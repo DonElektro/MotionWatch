@@ -443,9 +443,9 @@ class BatteryMonitor:
     def ups_events(self, v, pct, hours, on_batt, volt_ok):
         """Power cut / back, almost empty, clean shutdown - the same for every UPS HAT."""
         w = WATCH_REF["w"]; de = CFG["lang"] == "de"
-        def push(text_en, keep=True, **kw):              # keep: tried again and kept until it went out (060)
+        def push(text_en, **kw):              # keep: tried again and kept until it went out (060)
             if w is not None and CFG["ups_push"]:
-                w.notifier.info(trf(text_en, **kw), title="{name}: " + tr("power"), keep=keep)
+                w.notifier.info(trf(text_en, **kw), title="{name}: " + tr("power"), keep=True)
         was = getattr(self, "_on_batt", None)
         if was is not None and on_batt != was:
             if on_batt:
@@ -456,7 +456,7 @@ class BatteryMonitor:
                     push("Power cut – running on the battery ({pct} %)", pct=pct)
             else:
                 log_event("sys", f"Mains power back - battery {pct} %")
-                push("Power back – battery {pct} %", keep=False, pct=pct)
+                push("Power back – battery {pct} %", pct=pct)
                 CFG["batt_warned"] = False
         self._on_batt = on_batt
         if on_batt and pct <= BATT_LOW_PCT_UPS and not CFG["batt_warned"]:
