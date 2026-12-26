@@ -176,6 +176,8 @@ static func _an(main, win: Control, opt: Dictionary) -> void:
 		if n is Button:
 			_knopf(n, opt, flach)
 			_umbruch(n)
+		elif n is ItemList:
+			Kacheln.merk(n, "theme_override_styles/panel", UI.ka_box("panel", 12, 8))
 		elif n is PanelContainer and n != win:
 			_karte(n)
 	for n in Kacheln.alle(win):                              # a plain button between tiles (the blue main one): a row for itself

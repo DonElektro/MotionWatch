@@ -193,7 +193,7 @@ func aussehen(was: String, root_: Node, mind := 6) -> void:
 					errs.append("%s: durchsichtige Fläche %s %s %s" % [was, n.get_path(), sn, sb.bg_color])
 		var tx := str(n.text) if n is Label or n is Button else ""
 		if tx.strip_edges() != "" and not (n is Button and n.disabled):
-			var f: Color = n.get_theme_color("font_pressed_color" if n is Button and n.toggle_mode and n.button_pressed and not (n is CheckButton) else "font_color")
+			var f: Color = n.get_theme_color("font_pressed_color" if n is Button and n.toggle_mode and n.button_pressed and (not (n is CheckButton) or n.get_theme_stylebox("pressed") is StyleBoxFlat) else "font_color")
 			var g := grund(n)
 			if hell:
 				f = UI.vor(f)

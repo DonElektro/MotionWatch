@@ -130,7 +130,7 @@ func _ort() -> void:
 	var vs := get_viewport_rect().size
 	var hoch: bool = UI.kacheln and vs.x < 600.0
 	var klein: bool = hoch or (UI.kacheln and vs.y < 480.0)
-	side.anchor_left = 0.0 if hoch else 0.66
+	side.anchor_left = 0.0 if hoch else (0.42 if klein else 0.66)
 	side.anchor_top = 0.5 if hoch else 0.0
 	var h = main.get("handy")
 	var frei: Rect2 = h.free_rect() if klein and h != null and h.on else Rect2(Vector2.ZERO, vs)   # (beside the bar of the phone)
