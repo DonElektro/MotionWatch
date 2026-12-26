@@ -276,6 +276,13 @@ def akl_cap_wh():
     return float(c) if c and int(AKL["cap_n"] or 0) >= 2 else akl_nominal_wh()
 
 
+def akl_learned():
+    """%/h learned on the battery (also from the last night) or None - for the forecast of 100"""
+    akl_load()
+    r = float(AKL["rate_dis"] or 0)
+    return r if r > 0.05 else None
+
+
 def akl_learn(now, pct, on_batt, charging, watts, wsrc):
     A = AKL
     if pct is None:
@@ -369,8 +376,9 @@ def akl_more(bm, b, now, pct, on_batt, why):
                                      t=f"{float(ot):.1f}"), title="{name}: " + tr("Battery"))
     cap = akl_cap_wh(); rd = AKL["rate_dis"]
     if on_batt and rd and float(rd) > 0.05 and pct is not None:
-        b["hours"] = round(pct / float(rd), 1)
-        b["use_w"] = round(float(rd) / 100.0 * cap, 1); b["use_src"] = "learned"; b["cap_wh"] = round(cap, 1)
+        b.update(rate=float(rd), use_w=round(float(rd) / 100.0 * cap, 1), use_src="learned", cap_wh=round(cap, 1))
+        b["fresh"] = bool(AKL["rate_t"]) and now - AKL["rate_t"] < 5400       # learned in the last 1.5 h (not only the night before)
+        batt_put(b)
     elif rd and float(rd) > 0.05:
         b["learned_w"] = round(float(rd) / 100.0 * cap, 1)
     if b.get("charging") and AKL["rate_chg"] and pct is not None:

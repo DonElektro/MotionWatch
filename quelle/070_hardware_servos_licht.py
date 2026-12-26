@@ -467,7 +467,7 @@ def lights_tick():
 def light_set(name, mode):
     if name not in ("white", "ir") or mode not in LIGHT_MODES:
         return False, "invalid value"
-    CFG["light_" + name] = mode
+    CFG["light_" + name] = mode; safe_user("light_" + name)
     save_settings()
     return True, ""
 

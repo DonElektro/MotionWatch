@@ -216,6 +216,13 @@ def fenster_innen(datei, bilder):
     foto("pi_fenster")
     mit("▸ MoveEye " + g[1]["v"]).event_generate("<Button-1>"); root.update()
     ok(mit(erste(g[1])) is not None and top().winfo_height() <= 900, "aufgeklappt, Höhe %d" % top().winfo_height())
+    kn = knopf("Später"); ok(kn.winfo_rooty() + kn.winfo_height() <= top().winfo_rooty() + top().winfo_height(), "die Knöpfe bleiben im Fenster")
+    cv = next(w for w in alle(top()) if w.winfo_class() == "Canvas" and w.winfo_width() > 200)
+    inhalt = cv.winfo_children()[0]
+    if inhalt.winfo_height() > cv.winfo_height():            # longer than the screen: the wheel reaches the last line
+        for _ in range(80):
+            top().event_generate("<Button-5>"); root.update()
+        ok(inhalt.winfo_rooty() + inhalt.winfo_height() <= cv.winfo_rooty() + cv.winfo_height() + 20, "langer Inhalt rollt bis zur letzten Zeile")
     knopf("Später").invoke(); root.update()
     ok(top() is None and not CFG["news_ticks"] and ns["news_state"]("tk")["show"], "«Später»: zu, nichts gesehen")
     a._news(); root.update()

@@ -1585,13 +1585,13 @@ window.MWB_PAGE = {simplePage: () => "sim", simple: v => { if (window.scSetEx) w
 
 # 2.98.0: six tabs by goal (Live · Schutz · Verlauf · Einstellungen · Simulator · Mehr) instead of nine by technique.
 # The pages of a tab have a second line (sub tabs). [key, address, name, short name for the phone]
-NAV_ITEMS = [("live", "/", "Live", "Live"), ("protect", "/protect", "Protection", "Protection"), ("history", "/recordings", "History", "History"),
+NAV_ITEMS = [("live", "/", "Live", "Live"), ("protect", "/protect", "Protection", "Protection"), ("history", "/lastnight", "History", "History"),
              ("settings", "/settings", "Settings", "Sett."), ("sim", "/sim", "Simulator", "Sim"), ("more", "/more", "More", "More")]
 NAV_SUB = {"protect": [("protect", "/protect", "Protection"), ("zones", "/zones", "Zones")],
-           "history": [("rec", "/recordings", "Recordings"), ("tl", "/timeline", "Night timeline"), ("diary", "/diary", "Diary"), ("msgs", "/messages", "Message list"), ("log", "/log", "Log")],
+           "history": [("ln", "/lastnight", "Last night"), ("rec", "/recordings", "Recordings"), ("tl", "/timeline", "Night timeline"), ("diary", "/diary", "Diary"), ("msgs", "/messages", "Message list"), ("log", "/log", "Log")],
            "settings": [("settings", "/settings", "Settings"), ("cams", "/cams", "Cameras")],
            "more": [("more", "/more", "Overview"), ("help", "/help", "Manual"), ("party", "/party", "Game corner"), ("tools", "/tools", "Tools")]}
-NAV_OF = {"zones": "protect", "rec": "history", "tl": "history", "diary": "history", "msgs": "history", "log": "history", "cams": "settings", "help": "more",
+NAV_OF = {"zones": "protect", "ln": "history", "rec": "history", "tl": "history", "diary": "history", "msgs": "history", "log": "history", "cams": "settings", "help": "more",
           "party": "more", "tools": "more"}
 
 

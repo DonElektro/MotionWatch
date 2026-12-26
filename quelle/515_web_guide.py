@@ -223,7 +223,7 @@ GUIDE_JS = r"""
   // which key a link opens
   const HREF = {"/": "page:live", "/protect": "page:protect", "/recordings": "page:rec", "/settings": "page:settings", "/sim": "page:sim", "/more": "page:more",
     "/zones": "page:zones", "/diary": "page:diary", "/log": "page:log", "/cams": "page:cams", "/help": "page:help", "/party": "page:party", "/tools": "page:tools", "/dev": "page:dev"};
-  const TOP = {"/recordings": "page:history"};
+  const TOP = {"/lastnight": "page:history"};
   function mark(el, key) {
     if (!el) return; el.querySelectorAll(":scope > .gd-dot, :scope > .gd-new").forEach(e => e.remove());
     const x = tip[key]; if (!G.level || !x || seen.has(key)) return;

@@ -228,6 +228,9 @@ ZIEL_JS = r"""
     return {ok: ok(els), da: els.length > 0, ms: !!(window.msFind && window.msFind(h))};
   }
   if (t.kind === 'open') {
+    // /recordings?open=<file>&day=…: the jump opens the player - exactly this recording (the page falls back to the first one), not a topic
+    if (location.pathname === '/recordings') { const m = document.getElementById('modal'), it = typeof ML === 'object' && ML[modalIdx];
+      return {ok: !!(m && !m.hidden && m.getClientRects().length && it && it.name === t.v), da: typeof items === 'object' && items.some(x => x.name === t.v)}; }
     const els = [...document.querySelectorAll('[data-view]')].filter(e => e.dataset.view === t.v || e.dataset.secview === t.v);
     return {ok: ok(els), da: els.length > 0, ms: !!(window.msFind && window.msFind(t.v))};
   }

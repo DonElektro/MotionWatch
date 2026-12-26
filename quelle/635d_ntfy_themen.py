@@ -439,21 +439,24 @@ HELP_NT = {
           'bildet MoveEye selbst (Thema-info, Thema-geraet, Thema-claude); eigene Namen unter Push → ntfy. Abonnieren: Push → ntfy → '
           '«Themen abonnieren» – je Thema «In der App öffnen», QR-Code oder Kopieren, dann «Test an alle 4 Themen». Nur der Administrator '
           'sieht die Karte. <b>Tipp:</b> das bestehende Alarm-Thema in der App umbenennen (lange drücken → Anzeigename, z. B. «MoveEye 🚨 '
-          'Alarm»). Schalter «Pushes nach Themen sortieren» aus = alles wie bisher an ein Thema.</p>',
+          'Alarm»). Schalter «Pushes nach Themen sortieren» aus = alles wie bisher an ein Thema.</p>'
+          '<p><b>📶 Schwaches Netz:</b> Ein Alarm geht zuerst mit Bild hinaus. Klappt das nicht in 8 Sekunden, kommt sofort der Text allein, das Bild folgt ohne Ton. Ohne Netz warten Alarme und die Meldungen «Stromausfall», «Strom wieder da», «Akku fast leer» und «Akku leer» und kommen später mit «verspätet, von …». Bei laufendem Schutz meldet MoveEye auch, wenn die KI nicht lädt, die Uhr falsch ist (mit Ruhezeiten oder Zeitplan) oder das Wärmebild gestört ist (wenn nachts eine Person auch warm sein muss).</p>',
     "en": '<p id="nt-help"><b>📬 Push messages by topic (ntfy):</b> alarms (person, warm body, noise, sabotage, pre-alarm, test) stay in your topic. '
           'The other messages go to three more topics of the same server: <b>ℹ️ Info</b> (weather, daily report, notes, games), <b>🔋 Device</b> '
           '(battery, power, updates, errors, restart, memory) and <b>🛠 Claude</b> (Pi tasks, videos, cloud costs). MoveEye makes the names '
           '(topic-info, topic-geraet, topic-claude); own names under Push → ntfy. Subscribe: Push → ntfy → «Subscribe topics» – per topic '
           '«Open in the app», QR code or Copy, then «Test to all 4 topics». Only the administrator sees the card. <b>Tip:</b> rename the '
           'existing alarm topic in the app (long press → display name, e.g. «MoveEye 🚨 Alarm»). Switch «Sort push messages by topic» off = '
-          'everything to one topic as before.</p>',
+          'everything to one topic as before.</p>'
+          '<p><b>📶 Weak network:</b> An alarm first goes out with its picture. If that takes more than 8 seconds, the text comes alone at once and the picture follows without sound. Without a network, alarms and the messages «Power cut», «Power back», «Battery almost empty» and «Battery empty» wait and come later with «late, from …». While protection is on, MoveEye also tells you when the AI does not load, the clock is wrong (with quiet hours or a schedule) or the thermal picture fails (when a person must also be warm at night).</p>',
     "fr": '<p id="nt-help"><b>📬 Notifications par sujet (ntfy) :</b> les alarmes (personne, corps chaud, bruit, sabotage, pré-alarme, test) '
           'restent dans ton sujet. Les autres messages vont vers trois autres sujets du même serveur : <b>ℹ️ Info</b> (météo, rapport du jour, '
           'remarques, jeux), <b>🔋 Appareil</b> (batterie, courant, mises à jour, erreurs, redémarrage, mémoire) et <b>🛠 Claude</b> (tâches du Pi, '
           'vidéos, coûts cloud). MoveEye crée les noms (sujet-info, sujet-geraet, sujet-claude) ; noms propres sous Push → ntfy. S’abonner : '
           'Push → ntfy → « S’abonner aux sujets » – par sujet « Ouvrir dans l’app », code QR ou Copier, puis « Test vers les 4 sujets ». '
           'Seul l’administrateur voit la carte. <b>Astuce :</b> renomme le sujet d’alarme existant dans l’app (appui long → nom affiché, '
-          'p. ex. « MoveEye 🚨 Alarme »). Interrupteur « Trier les notifications par sujet » désactivé = tout vers un seul sujet comme avant.</p>',
+          'p. ex. « MoveEye 🚨 Alarme »). Interrupteur « Trier les notifications par sujet » désactivé = tout vers un seul sujet comme avant.</p>'
+          '<p><b>📶 Réseau faible :</b> une alarme part d’abord avec l’image. Si cela prend plus de 8 secondes, le texte arrive seul tout de suite et l’image suit sans son. Sans réseau, les alarmes et les messages de coupure et de retour du courant et de batterie presque vide ou vide attendent et arrivent plus tard avec « en retard, de … ». Quand la protection est active, MoveEye signale aussi si l’IA ne se charge pas, si l’horloge est fausse (avec heures calmes ou horaire) ou si l’image thermique est en panne (si une personne doit aussi être chaude la nuit).</p>',
     "it": '<p id="nt-help"><b>📬 Notifiche per argomento (ntfy):</b> gli allarmi (persona, corpo caldo, rumore, sabotaggio, preallarme, test) '
           'restano nel tuo argomento. Gli altri messaggi vanno a tre altri argomenti dello stesso server: <b>ℹ️ Info</b> (meteo, rapporto del '
           'giorno, avvisi, giochi), <b>🔋 Dispositivo</b> (batteria, corrente, aggiornamenti, errori, riavvio, memoria) e <b>🛠 Claude</b> '
@@ -461,14 +464,16 @@ HELP_NT = {
           'Push → ntfy. Iscriversi: Push → ntfy → «Iscriversi agli argomenti» – per argomento «Apri nell’app», codice QR o Copia, poi «Test a '
           'tutti e 4 gli argomenti». Solo l’amministratore vede la scheda. <b>Consiglio:</b> rinomina l’argomento d’allarme esistente nell’app '
           '(pressione lunga → nome visualizzato, p. es. «MoveEye 🚨 Allarme»). Interruttore «Ordinare le notifiche per argomento» spento = '
-          'tutto a un solo argomento come prima.</p>',
+          'tutto a un solo argomento come prima.</p>'
+          '<p><b>📶 Rete debole:</b> un allarme parte prima con l’immagine. Se ci vogliono più di 8 secondi, arriva subito il testo da solo e l’immagine segue senza suono. Senza rete, gli allarmi e i messaggi di interruzione e ritorno della corrente e di batteria quasi scarica o scarica aspettano e arrivano più tardi con «in ritardo, delle …». Con la protezione attiva MoveEye avvisa anche se l’IA non si carica, se l’orologio è sbagliato (con ore di silenzio o programma orario) o se l’immagine termica è guasta (se di notte una persona deve anche essere calda).</p>',
     "rm": '<p id="nt-help"><b>📬 Avis push tenor tema (ntfy):</b> ils alarms (persuna, corp chaud, canera, sabotascha, prealarm, test) restan en '
           'tes tema. Ils auters messadis van a trais ulteriurs temas dal medem server: <b>ℹ️ Info</b> (aura, rapport dal di, indicaziuns, gieus), '
           '<b>🔋 Apparat</b> (battaria, current, actualisaziuns, errurs, reaviar, memoria) e <b>🛠 Claude</b> (incumbensas dal Pi, videos, custs '
           'cloud). MoveEye fa ils nums (tema-info, tema-geraet, tema-claude); agens nums sut Push → ntfy. Abunar: Push → ntfy → «Abunar temas» '
           '– per tema «Avrir en l’app», code QR u Copiar, lura «Test a tuts 4 temas». Mo l’administratur vesa la carta. <b>Tip:</b> renumnar '
           'il tema d’alarm existent en l’app (smatgar ditg → num mussà, p.ex. «MoveEye 🚨 Alarm»). Cumutatur «Zavrar ils avis push tenor tema» '
-          'deactivà = tut sco fin qua ad in tema.</p>',
+          'deactivà = tut sco fin qua ad in tema.</p>'
+          '<p><b>📶 Rait flaivla:</b> in alarm va l’emprim cun il maletg. Sche quai dura pli che 8 secundas, vegn il text sulet immediat ed il maletg suonda senza tun. Senza rait spetgan ils alarms ed ils messadis d’interrupziun e return dal current e d’accu bunamain vid u vid e vegnan pli tard cun «tard, da las …». Cun la protecziun activa annunzia MoveEye era sche l’IA na sa chargia betg, sche l’ura è fallada (cun uras quietas u in urari) u sche il maletg termic ha in disturbi (sche ina persuna sto la notg era esser chauda).</p>',
 }
 
 

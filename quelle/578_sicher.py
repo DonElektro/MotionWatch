@@ -10,8 +10,8 @@
 #  1  «Aus» in der Push-Nachricht nur mit PIN: der Knopf öffnet eine kleine Seite mit dem PIN-Feld (Schutz-PIN; ohne PIN das
 #     Web-Passwort; ohne beides: «Bitte zuerst eine Schutz-PIN setzen», nichts wird ausgeschaltet). Falsche PINs: dieselbe Sperre
 #     wie beim Ausschalten im Web (5 in 10 Minuten, ab 3 Diebstahl-Alarm). «Fehlalarm» und «Sirene» bleiben ohne PIN. (066)
-#  2  Nach einem unsauberen Ende (Strom weg, Absturz) eine Info-Push «MoveEye war 14 Min. aus (Strom/Absturz) – jetzt wieder
-#     Wachsam». Nicht nach einem Update / Neustart (die enden sauber, 390 run_state.json «clean»).
+#  2  Nach einem unsauberen Ende (Strom weg, Absturz) eine Info-Push «MoveEye war aus von 02:14 bis 02:28 (14 Min., Strom/Absturz) –
+#     jetzt wieder Wachsam»; ohne richtige Uhr «Dauer unbekannt». Nicht nach einem Update / Neustart (die enden sauber, 390 run_state.json «clean»).
 #  3  Fehlermeldungen des Web-Servers in der eigenen Sprache als kleine Seite (Anmeldung, zu viele Versuche, fremde Seite,
 #     Gast-Link, unbekannte Adresse). Basic-Realm «MoveEye» (Gäste sehen ihn); das Vertrauens-Cookie bleibt gleich.
 #  4  «Rotlicht-Ansicht» (bis 2.98.22 «Nachtblick», 2.98.23 «Dunkle Ansicht»): ganze Seite sehr dunkel und rot, Livebild gedimmt – für
@@ -227,25 +227,33 @@ def sx_unclean_info(prev):
         return None
     if start <= 0:
         return None
+    if "clock" in prev:                                    # the last sign of life - only when the clock was right then
+        t = prev.get("t")
+        return {"t_end": float(t) if prev["clock"] and isinstance(t, (int, float)) else None, "ran_s": up}
     return {"t_end": start + up, "ran_s": up}
 
 
 def sx_unclean_text(info, now=None, lang=None, state=None):
-    """«MoveEye war 14 Min. aus (Strom/Absturz) – jetzt wieder Wachsam»; an implausible clock (no internet time yet) -> no duration"""
+    """«MoveEye war aus von 02:14 bis 02:28 (14 Min., Strom/Absturz) – jetzt wieder Wachsam»; now = when it was back. The clock was
+    or is not right -> «duration unknown», never an invented time"""
     now = time.time() if now is None else now
     st = state if state is not None else protect_label(STATE.get("arm_state"), STATE.get("arm_left", 0), lang)
     off = now - float(info.get("t_end") or 0)
     if 0 <= off < 400 * 86400:
-        return trf("MoveEye was off for {dur} (power cut / crash) – now {state} again", lang, dur=sx_fmt_dur(off, lang), state=st)
-    return trf("MoveEye was off (power cut / crash) – now {state} again", lang, state=st)
+        hm = lambda t: datetime.fromtimestamp(t).strftime("%H:%M" if off < 20 * 3600 else "%d.%m. %H:%M")
+        return trf("MoveEye was off from {a} to {b} ({dur}, power cut / crash) – now {state} again", lang, a=hm(now - off), b=hm(now),
+                   dur=sx_fmt_dur(off, lang), state=st)
+    return trf("MoveEye was off (power cut / crash, duration unknown) – now {state} again", lang, state=st)
 
 
 def _sx_unclean_tell(info):
-    """after the start: wait until the messages can go out and the clock is plausible (a Pi without a clock battery gets
-    the right time from the internet only after a while), then one info push"""
+    """after the start: wait until the messages can go out and the clock is right (a Pi without a clock battery gets the time
+    from the internet or a phone only after a while: at most 10 minutes with internet, a day without), then one info push"""
     time.sleep(45)
-    t0 = time.time()
-    while time.time() - float(info["t_end"]) < 0 and time.time() - t0 < 600:
+    t0 = on = time.monotonic()
+    while info["t_end"] and not clock_ok() and time.monotonic() - on < 600 and time.monotonic() - t0 < 86400:
+        if (STATE.get("net") or {}).get("online") is False:
+            on = time.monotonic()
         time.sleep(15)
     for _i in range(30):                                   # the camera loop (and its notifier) may need a moment
         w = WATCH_REF.get("w")
@@ -253,13 +261,14 @@ def _sx_unclean_tell(info):
             break
         time.sleep(5)
     w = WATCH_REF.get("w")
-    txt = sx_unclean_text(info)
+    back = time.time() - (time.monotonic() - RUNGUARD["m0"]) if clock_ok() else 0.0     # when this run started, by the right clock
+    txt = sx_unclean_text(info, back)
     SX["pc"] = {"text": txt, "t": time.time()}
-    log_event("sys", "Back after an unexpected end: " + sx_unclean_text(info, lang="en"))
+    log_event("sys", "Back after an unexpected end: " + sx_unclean_text(info, back, lang="en"))
     if w is None:
         return
     try:
-        w.notifier.info(txt, title="{name}: " + tr("Back on"))
+        w.notifier.info(txt, title="{name}: " + tr("Back on"), keep=True)
     except Exception as e:
         log_event("sys", f"Push after the unexpected end not sent: {e}"[:160])
 
@@ -268,8 +277,8 @@ _run_guard_start_before_sx = run_guard_start
 
 
 def run_guard_start():
-    """+ 2: the last run ended without a clean stop -> one info push with how long MoveEye was off (not with the safe start:
-    that one sends its own message)"""
+    """+ 2: the last run ended without a clean stop -> one info push with when MoveEye was off (also with the safe start, which
+    tells in its own message what is off now). Settings folder not writable: the note of the last run is old - no message"""
     prev = None
     if not DEMO["on"]:
         try:
@@ -279,8 +288,10 @@ def run_guard_start():
             prev = None
     _run_guard_start_before_sx()
     sx_housekeeping_start()
-    info = sx_unclean_info(prev) if not DEMO["on"] else None
-    if info and not RUNGUARD.get("safe"):
+    if not DEMO["on"]:
+        ln_prev_run(prev); ln_start()                       # «Letzte Nacht»: when was the protection on, the diary, MoveEye itself (639zzzzzzzzzzzzzzx)
+    info = sx_unclean_info(prev) if not (DEMO["on"] or DATA_RO["on"]) else None
+    if info:
         threading.Thread(target=_sx_unclean_tell, args=(info,), daemon=True, name="sx-back").start()
 
 
@@ -714,7 +725,10 @@ def sicher_selftest():
         inf = sx_unclean_info({"clean": False, "start": now - 3600, "up": 2760})
         assert inf and abs(inf["t_end"] - (now - 840)) < 1e-6
         tx = sx_unclean_text(inf, now, "de", "Wachsam")
-        assert "14 Min." in tx and "Wachsam" in tx and "aus" in tx, tx
+        assert "14 Min." in tx and "Wachsam" in tx and "aus von" in tx, tx
+        assert sx_unclean_info({"clean": False, "start": now - 3600, "up": 2760, "t": now - 60, "clock": True})["t_end"] == now - 60
+        un = sx_unclean_info({"clean": False, "start": now - 3600, "up": 2760, "t": now - 60, "clock": False})
+        assert un["t_end"] is None and "Dauer unbekannt" in sx_unclean_text(un, now, "de", "Aus"), "clock was wrong: no invented time"
         assert "(" in sx_unclean_text(inf, now - 5000, "de", "Aus") and "Min." not in sx_unclean_text(inf, now - 5000, "de", "Aus"), "clock behind: no duration"
         assert sx_fmt_dur(125 * 60, "en") == "2 h 5 min." and "2 Std. 5 Min." == sx_fmt_dur(125 * 60, "de")
         CFG["push_pics"] = "text"; assert sx_push_jpg(b"x") is None

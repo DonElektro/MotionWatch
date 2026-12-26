@@ -945,7 +945,7 @@ class App:
         self.watch = watch
         self.web = web or WebStream(watch)
         self.root = tk.Tk()
-        self.root.title("MoveEye 5.37.0")
+        self.root.title("MoveEye 5.39.0")
         try:                                             # window / taskbar icon = the app icon
             import base64
             self._icon = tk.PhotoImage(data=base64.b64encode(app_icon_png(64)).decode())
@@ -990,7 +990,27 @@ class App:
             if not st["show"]:
                 return
             top = tk.Toplevel(self.root); top.title("MoveEye " + st["version"]); top.configure(bg=C["panel"]); top.transient(self.root)
-            lt, bg, mut = st["lt"], C["panel"], C.get("mut", C["txt"]); box = tk.Frame(top, bg=bg); box.pack(fill="both", expand=True); opened = [""]
+            lt, bg, mut = st["lt"], C["panel"], C.get("mut", C["txt"]); opened = [""]
+            bf = tk.Frame(top, bg=bg); bf.pack(side="bottom", fill="x", padx=16, pady=12)      # first: the buttons stay on the screen, the text scrolls
+            cv = tk.Canvas(top, bg=bg, bd=0, highlightthickness=0); sb = ttk.Scrollbar(top, orient="vertical", command=cv.yview); cv.configure(yscrollcommand=sb.set)
+            cv.pack(side="left", fill="both", expand=True); box = tk.Frame(cv, bg=bg); win = cv.create_window(0, 0, anchor="nw", window=box)
+            cv.bind("<Configure>", lambda e: cv.itemconfigure(win, width=e.width))
+
+            def roll(e):
+                if sb.winfo_manager():
+                    cv.yview_scroll(-2 if e.num == 4 or e.delta > 0 else 2, "units")
+            for ev in ("<Button-4>", "<Button-5>", "<MouseWheel>"):
+                top.bind(ev, roll)
+
+            def fit():
+                """as high as the text, but never higher than the screen (or 880): then it scrolls"""
+                box.update_idletasks(); h, y = box.winfo_reqheight(), cv.yview()[0]
+                mx = min(880, top.winfo_screenheight() - 90) - bf.winfo_reqheight() - 24
+                cv.configure(width=box.winfo_reqwidth(), height=min(h, mx), scrollregion=(0, 0, 1, h), yscrollincrement=20)
+                if h > mx:
+                    sb.pack(side="right", fill="y", before=cv); cv.yview_moveto(y)
+                else:
+                    sb.pack_forget(); cv.yview_moveto(0)
 
             def lab(p, text, fg=C["txt"], font=("DejaVu Sans", 10), px=16, py=1, **k):
                 w = tk.Label(p, text=text, bg=bg, fg=fg, font=font, wraplength=470, justify="left", anchor="w", **k)
@@ -1047,6 +1067,7 @@ class App:
                     lab(box, "🔜 %s (%d/%d)" % (tr("Next in the makeover"), n["done"], n["total"]), font=("DejaVu Sans", 10, "bold"), py=(8, 0))
                     for x in n["next"]:
                         lab(box, "%d. %s" % (x["n"], x["t"]), fg=mut)
+                fit()
 
             def follow():                                  # ticked or done on the phone meanwhile
                 if not top.winfo_exists():
@@ -1056,7 +1077,6 @@ class App:
                     paint()
                 if top.winfo_exists():
                     top.after(5000, follow)
-            bf = tk.Frame(top, bg=bg); bf.pack(side="bottom", fill="x", padx=16, pady=12)
             tk.Button(bf, text=lt["ok"], command=lambda: (news_seen("tk"), top.destroy()), bg=C["acc"], fg="#ffffff", relief="flat", pady=8).pack(fill="x")
             tk.Button(bf, text=lt["spaeter"], command=top.destroy, bg=C["field"], fg=C["txt"], relief="flat", pady=8).pack(fill="x", pady=(6, 0))
             paint(); follow()
@@ -1402,7 +1422,7 @@ class App:
             if not small:
                 vl = tk.Label(tl, text=APP_VERSION, bg=C["bg"], fg=C["mut"], font=("DejaVu Sans", 8), cursor="hand2"); vl.pack(side="left", padx=(8, 0), pady=(5, 0))
                 vl.bind("<Button-1>", self._ver_tap, add="+"); Tip(vl, tr("About MoveEye"))       # 2.98.33: one tap = «About MoveEye» (584)
-            Tip(nm, f"{tr('Build')} 5.37.0 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
+            Tip(nm, f"{tr('Build')} 5.39.0 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
             self._egg_taps = []
             for w_ in tl.winfo_children():                # little extra
                 w_.bind("<Button-1>", self._egg_tap, add="+")
@@ -1439,6 +1459,8 @@ class App:
                 self.badges["b_count"].bind("<Button-1>", lambda e: self._reset_count())
             if "b_update" in self.badges:
                 self.badges["b_update"].bind("<Button-1>", lambda e: self._upd_new())
+            if "b_batt" in self.badges and "ar_tk_open" in globals():      # «Akku reicht bis …» (639zzzzzzzzzzzzzzy, zip)
+                self.badges["b_batt"].bind("<Button-1>", lambda e: ar_tk_open(self)); self.badges["b_batt"].config(cursor="hand2")
             if "b_fps" in self.badges and callable(getattr(self, "_rest_hint", None)):      # 4.46: tap on the status -> 😴 Ruhemodus
                 self.badges["b_fps"].bind("<Button-1>", lambda e: self._rest_hint()); self.badges["b_fps"].config(cursor="hand2")
             self.badge_f.bind("<Configure>", self._flow)
@@ -1623,6 +1645,7 @@ class App:
         """Switch the tab (2.98.14: the 6 tabs of the web page; another kind of tab = the window is built again)."""
         if tid == self.tab:
             return
+        self._ln_log = False                              # «Verlauf» starts with «Letzte Nacht» again
         panel = tid in TK_PANEL_TABS or self.tab in TK_PANEL_TABS or self.left_f is None or not self.left_f.winfo_exists()
         self.tab = tid; CFG["ui_tab"] = tid
         if panel:
@@ -1740,6 +1763,8 @@ class App:
                 _ka_mehr_felder(self, mid, wx, sysf, hf)
         elif self.tab == "play":                          # 639i: «Spielen» = adventures, badges, level, Blinki (from the simulator)
             self._tk_play_tab(left)
+        elif self.tab == "history" and ln_tk_seite(self, left):   # «Letzte Nacht» first (owner 25.12.2026); its fields lead on, «Protokoll» to the view below
+            pass
         else:                                             # 2.98.14: «Verlauf» = the event log + recordings, diary, messages
             self._tk_history_bar(left).grid(row=1, column=0, sticky="ew", pady=(10, 0))
             logf = self._card(left, tr("EVENT LOG") + " · " + tr("important")); logf.grid(row=0, column=0, sticky="nsew")
@@ -2060,6 +2085,8 @@ class App:
 
     def _night(self):
         r = night_guard()
+        if ns_tk_open(self, r):                            # with fire and weather (639zzzzzzzzzzzzzzx); otherwise the message box
+            return
         txt = "\n".join("✓ " + x for x in r["done"])
         if r["missing"]:
             txt += "\n\n" + tr("Still missing:") + "\n" + "\n".join("⚠ " + x["title"] + ": " + x["text"] + (("\n   → " + x["tip"]) if x["tip"] else "") for x in r["missing"])
@@ -2279,6 +2306,8 @@ class App:
                            ).pack(side="left", expand=True, fill="x", padx=(0, 4))
                 ttk.Button(bf, text=tr("Open animal diary (browser)"), command=lambda: self._open_page("/diary")).pack(side="left", expand=True, fill="x")
             elif sec == "Battery":
+                if "ar_tk_open" in globals():
+                    ttk.Button(bf, text="🔋 " + tr("Battery lasts until …"), command=lambda: ar_tk_open(self)).pack(side="left", expand=True, fill="x", padx=(0, 4))
                 ttk.Button(bf, text=tr("Battery is full now"), command=battery_full).pack(side="left", expand=True, fill="x")
             else:
                 ttk.Button(bf, text=tr("Create link (24 h)"), command=lambda: self._guest("create", 24)).pack(side="left", expand=True, fill="x", padx=(0, 4))
@@ -2538,8 +2567,8 @@ class App:
             bf3 = ttk.Frame(sbody)
             if not CFG["lock_on"]:
                 bf3.pack(fill="x", pady=(6, 0))
-            ttk.Button(bf3, text=tr("Own Wi-Fi ON"), command=lambda: (netauto_pause(), hotspot_switch_later(True, 0.2))).pack(side="left", expand=True, fill="x", padx=(0, 4))
-            ttk.Button(bf3, text=tr("Own Wi-Fi OFF"), command=lambda: (netauto_pause(), hotspot_switch_later(False, 0.2))).pack(side="left", expand=True, fill="x")
+            ttk.Button(bf3, text=tr("Own Wi-Fi ON"), command=lambda: cn_tk_own(self, True)).pack(side="left", expand=True, fill="x", padx=(0, 4))
+            ttk.Button(bf3, text=tr("Own Wi-Fi OFF"), command=lambda: cn_tk_own(self, False)).pack(side="left", expand=True, fill="x")
             bf4 = ttk.Frame(sbody)
             if not CFG["lock_on"]:
                 bf4.pack(fill="x", pady=(6, 0))
@@ -2789,6 +2818,8 @@ class App:
         err.pack(anchor="w", pady=(4, 0))
 
     def _text_set(self, key, value, err_label):
+        if key == "net_mode" and value != CFG[key] and not cn_tk_ask(self, "mode", value):      # «Verbindung»: ask before every change of the way
+            self._schedule_rebuild(); return
         with audit_as(AUDIT_PI):                    # 4.97.0 (639zzzzzzzzzzx)
             ok, msg = set_text(key, value)
         err_label.config(text="" if ok else "⚠ " + tr_err(msg))
@@ -2969,7 +3000,7 @@ class App:
         press = tr("Press 'Battery is full now' after charging.")
         if b.get("src") == "ups":
             self._status("Battery", f"🔋 {'Geekworm X1206' if b.get('model') == 'x12' else tr('UPS HAT')}{' (E)' if b.get('model') == 'e' else ''}: {b['pct']} % · {b['volt']} V · " + (
-                f"⚡ {tr('on battery')} · {b['hours'] or 0:.1f} h {tr('left')} · {b['watts']} W" if b.get("on_battery")
+                f"⚡ {tr('on battery')} · {b['hours'] or 0:.1f} h {tr('left')} · {b['watts']} W" + (f" ({tr('estimated')})" if b.get("est") else "") if b.get("on_battery")
                 else "❔ " + tr("Mains or battery? Unclear") if b.get("unclear")          # X1206: power source not readable (100)
                 else ("🔌 " + (tr("fast charging" if b.get("fast") else "charging") if b.get("charging") else tr("mains power"))))
                 + (("\n" + tr("Cells") + ": " + " / ".join(f"{c:.2f}" for c in b["cells"]) + " V") if b.get("cells") else ""))
@@ -2977,7 +3008,7 @@ class App:
           ue_ = ("⚠ " + ups_err_text(b["ups_err"])) if b.get("ups_err") else ""     # 4.78.3: the chosen board does not answer
           self._status("Battery", (ue_ or tr("Off - enter the capacity of the powerbank.")) if not b.get("on") else
                      (f"{press} · {b['watts']} W" if b.get("pct") is None else
-                      f"🔋 {b['pct']} % · {b['hours']:.1f} h {tr('left')} · {b['watts']} W" + (f" ({tr('estimated')})" if b.get("src") == "estimate" else ""))
+                      f"🔋 {b['pct']} % · {b['hours']:.1f} h {tr('left')} · {b['watts']} W" + (f" ({tr('estimated')})" if b.get("est") or b.get("src") == "estimate" else ""))
                      + (("\n" + ue_) if ue_ else ""))
         lb_ = (getattr(self, "slider_labels", None) or {}).get("ups_mah")
         if lb_ is not None:                               # 4.78.3: the cell of the chosen / found board (100 ups_cell_kind)
@@ -3446,6 +3477,7 @@ class App:
         with audit_as(AUDIT_PI):                    # 4.97.0: «am Pi: <setting> old → new» in the log (639zzzzzzzzzzx)
             with LOCK:
                 CFG[key] = type(CFG[key])(value) if not isinstance(CFG[key], bool) else bool(value)
+        safe_user(key)
         save_settings()
         if key == "web_stream" and value:
             self.web.start()
@@ -3491,6 +3523,7 @@ class App:
     def _build_wifi_box(self, parent):
         ent_kw = dict(bg=C["field"], fg=C["txt"], insertbackground=C["txt"], relief="flat",
                       highlightthickness=1, highlightbackground=C["line"], highlightcolor=C["acc"])
+        cn_tk_top(self, parent)                              # 639zzzzzzzzzzzzzzx «Verbindung»: the way in use, the three ways, the automatic
         self.wf_btn = ttk.Button(parent, text=tr("Search networks"), command=self._wf_scan); self.wf_btn.pack(fill="x", pady=(6, 0))
         self.wf_cb = ttk.Combobox(parent, state="readonly"); self.wf_cb.pack(fill="x", pady=(6, 0))
         self.wf_cb.bind("<<ComboboxSelected>>", lambda e: self.root.focus_set())
@@ -3531,6 +3564,8 @@ class App:
         n = self._wf_selected()
         if n is None:
             self.wf_msg.config(text="⚠ " + tr("Search networks"), foreground=C["red"]); return
+        if action in ("connect", "forget") and not cn_tk_ask(self, action, n["ssid"]):
+            return
         if action == "connect":
             ok, err = wifi_connect(n["ssid"], self.wf_pw.get(), self.wf_pref.get())
         elif action == "save":
@@ -3853,7 +3888,7 @@ class App:
         bt = st.get("battery") or {}
         unclear_ = bool(bt.get("unclear"))
         ups_mains = bt.get("src") == "ups" and not bt.get("on_battery") and not unclear_
-        self._sb("b_batt", ("🔌 " if ups_mains else "🔋 ") + f"{bt.get('pct')} %" + (f" · {bt['hours']:.1f} h" if bt.get("hours") is not None else "")
+        self._sb("b_batt", ("🔌 " if ups_mains else "🔋 ") + f"{bt.get('pct')} %" + ((" · " + (tr("estimated") if bt.get("est") else f"{bt['hours']:.1f} h")) if bt.get("hours") is not None else "")
                  + (" · " + tr("Mains or battery? Unclear") if unclear_ else "")
                  + (" · " + tr("charging") if bt.get("charging") else "") + (" · 🐢 " + tr("saver") if BATT_SAVE["on"] else ""),
                  C["acc"] if unclear_ else C["grn"] if ups_mains else (C["red"] if (bt.get("pct") or 0) <= 15 else (C["yel"] if (bt.get("pct") or 0) <= 30 else C["grn"])),

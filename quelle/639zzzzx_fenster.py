@@ -121,7 +121,7 @@ UF_JS = r"""<script>
   // where: the tabs Schutz, Verlauf, Einstellungen, Mehr (Live and the simulator page stay as they are)
   const navHrefs = () => [...document.querySelectorAll("header nav.nav a[href], header nav.subnav a[href]")].map(a => new URL(a.href, location.href).pathname);
   const topTab = () => { const a = document.querySelector("header nav.nav a.on"); return a ? new URL(a.href, location.href).pathname : ""; };
-  const here = () => ["/protect", "/recordings", "/settings", "/more", "/sim"].includes(topTab());
+  const here = () => ["/protect", "/recordings", "/settings", "/more", "/sim", "/lastnight"].includes(topTab());
   const on = () => here();                                     // 09.12.2026: also «Ganze Seite» opens the shell (the whole screen)
   const still = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } };
   let dim = null, cur = null;                                  // cur = {win, o, ret, done, timer}
@@ -389,7 +389,7 @@ UF_JS = r"""<script>
     hide(n.win, () => park(n));
     if (/^#[fp]=/.test(location.hash)) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} }
   }
-  function rowTitle(a) { const [ic, t] = linkTitle(a); return {text: t, ic}; }
+  function rowTitle(a) { const [ic, t] = linkTitle(a); return {text: a.dataset.fxTitle ? tr(a.dataset.fxTitle) : t, ic}; }
   const ptitle = h => /^\/vorlesen/.test(h) ? ["📖", tr("Read aloud")] : ["📻", "Radio"];
   function radio(a, h) { h = h || "/radio"; const p = ptitle(h); openFrame(new URL(h, location.href), p[1], a || document.activeElement, true, "radio", p[0]); }
   // the rows that open a sub-menu (Mehr and its pages: Übersicht, Spielen, Werkzeuge, Rucksack …) and links one level deeper
@@ -471,6 +471,13 @@ UF_TX_JS = r"""{
 "Fermer",
 "Chiudi",
 "Serrar"
+],
+"Connection": [
+"Connection",
+"Verbindung",
+"Connexion",
+"Connessione",
+"Connexiun"
 ],
 "Sub-pages": [
 "Sub-pages",

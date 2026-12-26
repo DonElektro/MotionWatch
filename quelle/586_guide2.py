@@ -512,7 +512,7 @@ def factory_reset(who="web"):
         RELAYS[:] = default_relays()
     except Exception:
         RELAYS[:] = []
-    SCHED["base"].clear(); SCHED["manual"].clear()
+    SCHED["base"].clear(); SCHED["manual"].clear(); RUNGUARD["base"].clear()
     _PW_OK.clear()
     # what is deleted: recordings (with diary pictures and timelapse), the diary list, the log, place / reference scan
     n_rec = _g2_rm_tree_files(rec_dir())

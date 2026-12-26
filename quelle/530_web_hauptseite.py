@@ -5,7 +5,8 @@
 #@ Überschreibt: –
 #@ Startet: –
 #@ Tests: werkzeuge/kopf_chip_test.py, werkzeuge/schliessen_alle_test.py, werkzeuge/sicherheit_karte_test.py, werkzeuge/ruhig_zeigen_test.py, werkzeuge/seiten_tempo_test.py, werkzeuge/ruhige_anzeige_test.py
-#@ Entscheide: 5.12.0 Ruhige Anzeige (Besitzer 20.12.2026, Codewort): Schnellschalter grau an ihrem Platz (QS_GONE / QS_WHY / qsSteady),
+#@ Entscheide: Powermodus in Akku & Strom › Stromsparen, Autostart in System & Updates › Pi-System (Besitzer 26.12.2026 «Umziehen», tabsArrange;
+#@   Test: verbindung_test.py) · 5.12.0 Ruhige Anzeige (Besitzer 20.12.2026, Codewort): Schnellschalter grau an ihrem Platz (QS_GONE / QS_WHY / qsSteady),
 #@   Chips oben erst nach 10 s weg (CHIP_HOLD_MS) – wörtlich in 639zzzzzzzzzzzzzg
 #@   eine oder zwei Einstellungen ohne eigene Klapp-Ebene (Besitzer, 3.88); «Einrichtung · Hilfe» und «System» aus Mehr hierher (Besitzer, 3.88 Klar Stufe 1)
 #@   5.1.0 (Besitzer 16.12.2026 23:47, Codewort, Entfernen A–G freigegeben): weg sind ☰ Schnell «▶ Einstellungsbereich», Chip «⚙ Einstellungs-
@@ -151,17 +152,6 @@ details.sblk>summary::before,details.sblk[open]>summary::before{content:none!imp
 @media(max-width:760px){.card{padding:12px}details.card>summary{font-size:15px}}
 .pr-sw{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);align-items:flex-start;cursor:pointer}
 .pr-sw input.sw{margin-top:2px}#b-arm{user-select:none}
-.wf-item{border:1px solid var(--line);border-radius:10px;margin-top:6px;background:var(--field);overflow:hidden}
-.wf-item.on{border-color:var(--grn)}
-.wf-head{display:flex;align-items:center;gap:8px;padding:8px 10px;cursor:pointer}
-.wf-head b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.wf-tags{display:flex;gap:6px;align-items:center}
-.wf-form,.wf-item>.mut{padding:0 10px 10px}.wf-item>input{margin:10px 10px 6px;width:calc(100% - 20px)!important}
-.wf-saved{padding:6px 0;border-bottom:1px solid var(--line)}.wf-saved:last-child{border-bottom:0}
-.wbars{display:inline-flex;align-items:flex-end;gap:1.5px;height:11px;margin-right:3px}
-.wbars i{display:block;width:3px;background:currentColor;opacity:.25;border-radius:1px}
-.wbars i:nth-child(1){height:3px}.wbars i:nth-child(2){height:5px}.wbars i:nth-child(3){height:8px}.wbars i:nth-child(4){height:11px}
-.wbars i.on{opacity:1}
 .qsw{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 6px;margin-top:12px;width:100%;max-width:300px;margin-left:auto;margin-right:auto}
 .qsw button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px 5px;border-radius:12px;background:var(--btn2);color:var(--txt);
   border:1px solid var(--line);font-size:19px;line-height:1.1;min-width:0}
@@ -591,17 +581,7 @@ body[data-tab] #srch{padding-left:0!important}body[data-tab] #srch .ic{left:12px
         <input type="checkbox" class="sw" id="pr-eco"></label>
       <label class="row pr-sw"><span><b>🚀 <span data-i18n="Power mode">Power mode</span></b><br><span class="mut" id="pr-turbo-info"></span></span>
         <input type="checkbox" class="sw" id="pr-turbo"></label>
-      <label class="row pr-sw l-hide"><span><b>📡 <span data-i18n="Own Wi-Fi (hotspot)">Own Wi-Fi (hotspot)</span></b><br><span class="mut" id="pr-hs-info"></span></span>
-        <input type="checkbox" class="sw" id="pr-hs"></label>
-      <div class="pr-sw l-hide" style="cursor:default"><b>📱 <span data-i18n="Internet from the phone (USB cable)">Internet from the phone (USB cable)</span></b><br><span class="mut" id="pr-teth"></span></div>
-      <div class="pr-sw l-hide" style="cursor:default"><b>🌐 <span data-i18n="Network">Network</span></b>
-        <select id="pr-net" style="width:100%;margin-top:6px">
-          <option value="auto" data-i18n="Automatic: phone hotspot / known networks, otherwise own Wi-Fi">Automatic: phone hotspot / known networks, otherwise own Wi-Fi</option>
-          <option value="hotspot" data-i18n="Own Wi-Fi at boot">Own Wi-Fi at boot</option>
-          <option value="client" data-i18n="Only known networks">Only known networks</option>
-        </select>
-        <div class="mut" id="pr-net-info" style="margin-top:4px"></div></div>
-      <label class="row pr-sw l-hide"><span><b>🔁 <span data-i18n="Autostart at boot">Autostart at boot</span></b><br><span class="mut" id="pr-as-info"></span></span>
+      <label class="row pr-sw l-hide"><span><b>🔁 <span data-i18n="Autostart at boot">Autostart at boot</span></b><br><span class="mut" id="pr-as-info"></span><span class="err" id="pr-as-err" style="display:block"></span></span>
         <input type="checkbox" class="sw" id="pr-as"></label>
       <div class="mut" id="pr-time" style="margin-top:6px"></div>
       <div class="mut" id="pr-gps" style="margin-top:4px"></div>
@@ -676,12 +656,8 @@ body[data-tab] #srch{padding-left:0!important}body[data-tab] #srch .ic{left:12px
     </details>
     <details class="card l-hide" data-view="wifi" data-vgroup="Panels" data-vlabel="Wi-Fi / hotspot" id="wf-card">
       <summary data-i18n="Wi-Fi / hotspot">Wi-Fi / hotspot</summary>
-      <div class="mut" id="wf-status">…</div>
-      <div class="btns"><button type="button" id="wf-scan" data-i18n="Search networks">Search networks</button></div>
-      <div class="err" id="wf-err"></div>
-      <div id="wf-list"></div>
-      <div class="mut" style="margin-top:12px;font-weight:700;letter-spacing:.06em;font-size:11px;text-transform:uppercase" data-i18n="Saved networks">Saved networks</div>
-      <div id="wf-saved"></div>
+      <a class="btn sec" style="display:block" href="/settings/verbindung" data-fx-title="Connection"><span data-i18n="Connection">Connection</span> ›</a>
+      <p class="mut"><span data-i18n="Wi-Fi">Wi-Fi</span> · <span data-i18n="Phone hotspot">Phone hotspot</span> · <span data-i18n="Own Wi-Fi">Own Wi-Fi</span> · <span data-i18n="Wi-Fi guard">Wi-Fi guard</span> · <span data-i18n="Internet test">Internet test</span> · <span data-i18n="Wi-Fi adapters and repeater">Wi-Fi adapters and repeater</span></p>
     </details>
     <details class="card" open data-view="source" data-vgroup="Panels" data-vlabel="Video source">
       <summary data-i18n="Video source">Video source</summary>
@@ -1374,13 +1350,13 @@ function paintExtras(s) {
   const b = s.battery || {}, bl = $("#batt-line"), bfb = $("#batt-full-btn");
   if (bfb) bfb.hidden = b.src === "ups";
   if (bl && b.src === "ups") bl.textContent = "🔋 " + (b.model === "x12" ? "Geekworm X1206" : t("UPS HAT") + (b.model === "e" ? " (E)" : "")) + ": " + b.pct + " % · " + b.volt + " V · "
-    + (b.on_battery ? "⚡ " + t("on battery") + " · " + t("about") + " " + fmtH(b.hours) + " " + t("left") + " · " + b.watts + " W"
+    + (b.on_battery ? "⚡ " + t("on battery") + " · " + t("about") + " " + fmtH(b.hours) + " " + t("left") + " · " + b.watts + " W" + (b.est ? " (" + t("estimated") + ")" : "")
        : b.unclear ? "❔ " + t("Mains or battery? Unclear")          // X1206: power source not readable (100 x12_source)
        : (b.charging ? "🔌 " + t(b.fast ? "fast charging" : "charging") + (b.full_min ? " · " + t("full in") + " " + fmtH(b.full_min / 60) : "") : "🔌 " + t("mains power")))
     + (b.cells ? "\n" + t("Cells") + ": " + b.cells.map(c => c.toFixed(2)).join(" / ") + " V" + (b.vbus ? " · USB-C " + b.vbus + " V" : "") : "");
   else if (bl) bl.textContent = !b.on ? (b.ups_err ? "⚠ " + upsErrText(b.ups_err) : t("Off – enter the capacity of the powerbank below."))
     : (b.pct == null ? t("Press «Battery is full now» after charging.") + " · " + b.watts + " W"
-       : "🔋 " + b.pct + " % · " + t("about") + " " + fmtH(b.hours) + " " + t("left") + " · " + b.watts + " W" + (b.src === "estimate" ? " (" + t("estimated") + ")" : ""))
+       : "🔋 " + b.pct + " % · " + t("about") + " " + fmtH(b.hours) + " " + t("left") + " · " + b.watts + " W" + (b.est || b.src === "estimate" ? " (" + t("estimated") + ")" : ""))
       + (b.ups_err ? "\n⚠ " + upsErrText(b.ups_err) : "");
   if (bl && s.batt_save && s.batt_save.on) bl.textContent += " · 🐢 " + t("Battery saver active: fewer pictures, the AI less often");   // 2.98.13 (105)
   if (window.upsUi) upsUi(s);                         // 4.78.3 (639zzzzu): cell text per model, address field only for the UPS HAT (A/B/C)
@@ -1638,7 +1614,8 @@ function textField(x) {
   inp.style.width = "100%"; inp.style.marginTop = "4px";
   const err = el("div", "err");
   const send = v => post("/api/text", {key: x.key, value: v, lang: LANG}).then(r => { err.textContent = r.ok ? "" : "⚠ " + (r.error || "error"); if (r.ok) toast(t("Saved")); return r; });
-  inp.onchange = () => { if (x.kind === "secret" && inp.value === "") return;
+  inp.onchange = async () => { if (x.kind === "secret" && inp.value === "") return;
+    if (x.key === "net_mode") { if (!(await cnFrage(inp.value))) { inp.value = x.value; return; } x.value = inp.value; }   // «Verbindung»: ask before every change of the way
     send(inp.value).then(r => { if (r.ok && x.kind === "secret") { inp.value = ""; inp.placeholder = "•••••• (" + t("set") + ")"; } }); };
   wrap.dataset.key = x.key;
   wrap.append(inp, err);
@@ -2011,9 +1988,13 @@ function tabsArrange() {
   const into = (gid, nodes) => { const G = document.querySelector('#settings [data-view="grp:' + gid + '"]'); if (!G) return;
     const box = el("div", "blk"); nodes.filter(Boolean).forEach(n => box.appendChild(n)); if (!box.children.length) return;
     const sm = G.querySelector(":scope > summary"); G.insertBefore(box, sm ? sm.nextSibling : G.firstChild); };
-  into("power", [row("#pr-eco"), row("#pr-turbo")]);
-  into("net", [row("#pr-hs"), $("#pr-teth") ? $("#pr-teth").closest(".pr-sw") : null, $("#pr-net") ? $("#pr-net").closest(".pr-sw") : null]);
-  into("sys", [row("#pr-as")]);
+  into("power", [row("#pr-eco")]);                          // (the same switch as «Stromsparmodus» in the topic - only this block, never shown twice)
+  // 26.12.2026 (owner: «Umziehen»): Power mode and Autostart INSIDE a topic of «Akku & Strom» / «System & Updates» - the list (639zzzg) opens
+  // topics only, a loose block of the group was on no page any more. «Einfach» without the topic: the next one of the same group
+  const top = (views, n) => { const D = n && views.map(v => document.querySelector('#settings [data-view="' + v + '"], #settings details.grp[data-main="' + v + '"]')).find(Boolean); if (!D) return;
+    const box = el("div", "blk"); box.appendChild(n); const sm = D.querySelector(":scope > summary"); D.insertBefore(box, sm ? sm.nextSibling : D.firstChild); };
+  top(["sec:Power saving", "batt", "grp:power"], row("#pr-turbo"));
+  top(["system", "grp:sys"], row("#pr-as"));
   // 3.88 (Klar stage 1, owner): «Einrichtung · Hilfe» and «System» (factory settings) moved here from the page «Mehr»
   const sysg = document.querySelector('#settings [data-view="grp:sys"]');
   if (sysg && !$("#g2-more")) {
@@ -2032,6 +2013,7 @@ function tabsArrange() {
 }
 // open a group / topic of the settings - on its own tab (another tab: go there, ?open= opens it after loading)
 function tabOpen(v) {
+  if (v === "wifi") { location.href = "/settings/verbindung"; return; }   // its card is the page «Verbindung» now (here only when the rows of 639zzzg do not stand yet)
   const al = !document.querySelector('[data-view="' + v + '"]') && document.querySelector('[data-secview="' + v + '"]');   // 4.x: topic shown in a card
   if (al) v = al.dataset.view;
   const d = document.querySelector('#settings [data-view="' + v + '"]'); if (!d) return;
@@ -2261,6 +2243,8 @@ async function build() {
   try { FEAT = (await feP).features || []; } catch (e) { FEAT = []; }
   let U = {on: true}; try { U = await uP; } catch (e) {}
   const sch = await preJson("/api/schema?lang=" + LANG + "&simple=" + (U.on ? 1 : 0));
+  // the parts at the end of the page hook into mnMark / mnFold (sub-sections «Name ▸», 639zzzzzzzzz): on a slow device the answers were here first
+  if (document.readyState === "loading") await new Promise(ok => document.addEventListener("DOMContentLoaded", ok, {once: true}));
   const box = $("#settings");
   sch.forEach(sec => {
     const d = el("details", "card");
@@ -2347,6 +2331,7 @@ async function build() {
       ctrl[s.key] = {type: "num", input: r, val: val};
     });
     if (sec.id === "AI detection") spGroup(d);              // aufr: after the sliders (species_conf is one)
+    if (sec.id === "Camping / protection") { const a = el("a", "btn sec l-hide", t("Connection") + " ›"); a.href = "/settings/verbindung"; a.style.cssText = "display:block;margin-top:8px;text-align:center"; d.appendChild(a); }
     if (sec.id === "Timelapse") tlExtras(d);
     if (sec.id === "Microphone") micExtras(d);
     if (sec.id === "Updates") updExtras(d);
@@ -2772,7 +2757,8 @@ function tidyHeader(s, c) {
   const bt = s.battery || {};
   const ups = bt.src === "ups";
   $("#b-batt").dataset.short = bt.unclear ? "🔋 " + bt.pct + " % ?" : "";     // the one-line status of the phone (639o) has no room for the text
-  hb("#b-batt", !!(bt.on && bt.pct != null), (ups && !bt.on_battery && !bt.unclear ? "🔌 " : "🔋 ") + bt.pct + " %" + (bt.hours != null ? " · " + fmtH(bt.hours) : "")
+  $("#b-batt").dataset.est = bt.est ? "1" : "";
+  hb("#b-batt", !!(bt.on && bt.pct != null), (ups && !bt.on_battery && !bt.unclear ? "🔌 " : "🔋 ") + bt.pct + " %" + (bt.hours != null ? " · " + (bt.est ? t("estimated") : fmtH(bt.hours)) : "")
      + (bt.unclear ? " · " + t("Mains or battery? Unclear") : "") + (ups && bt.charging ? " · " + t("charging") : "") + (s.batt_save && s.batt_save.on ? " · 🐢 " + t("saver") : ""), bt.unclear ? "" : ups && !bt.on_battery ? "grn" : (bt.pct <= 15 ? "red" : (bt.pct <= 30 ? "yel" : "grn")));
   const rem = s.remote || [];
   hb("#b-remote", rem.length > 0, "🌐 " + t("Remote") + ": " + rem.join(", ").slice(0, 30), "org");
@@ -3622,147 +3608,6 @@ function thExtras(d) {
     if (S.children.length > 1) d.appendChild(S);
   });
 }
-// ---- Wi-Fi / hotspot card: search, connect, save, forget ----
-let WF = null, wfOpenSsid = null, wfPoll = null, wfLost = false;
-function wfBars(n) { const b = el("span", "wbars"); for (let i = 1; i <= 4; i++) b.appendChild(el("i", i <= n ? "on" : "")); return b; }
-function wfErr(m) { const e = $("#wf-err"); e.textContent = m ? "⚠ " + m : ""; }
-async function wfLoad() {
-  let j;
-  try { const r_ = await fetch("/api/wifi"); if (r_.status === 403) return; j = await r_.json(); wfLost = false; }   // 403: a user without admin rights
-  catch (e) {
-    if (WF && WF.busy) { wfLost = true; wfRenderStatus(); }
-    return;
-  }
-  WF = j; wfRender();
-  if (!j.busy && wfPoll) { clearInterval(wfPoll); wfPoll = null; }
-}
-async function wfPost(body) {
-  body.lang = LANG; wfErr("");
-  let r;
-  try { r = await post("/api/wifi", body); } catch (e) { r = {ok: false, error: "connection"}; }
-  if (r && r.backend !== undefined) { WF = r; wfRender(); }
-  if (!r.ok) wfErr(r.error || "error");
-  return r;
-}
-function wfRenderStatus() {
-  const st = $("#wf-status"); if (!st || !WF) return;
-  st.textContent = "";
-  if (!WF.backend) { st.textContent = t("Wi-Fi management is not available on this system (NetworkManager or wpa_supplicant missing)."); return; }
-  const line1 = el("div", "", WF.connected ? t("Connected with") + " «" + (WF.ssid || "?") + "»" + (WF.ip ? " · IP " + WF.ip : "") : t("not connected"));
-  line1.style.fontWeight = "600"; line1.style.color = "var(--txt)";
-  st.appendChild(line1);
-  if (WF.address) {
-    const a = el("div", ""); a.append(document.createTextNode(t("Page address") + ": "));
-    const l1 = el("a", "", WF.address); l1.href = WF.address; l1.style.color = "var(--acc2)";
-    const alt = (WF.https ? "https" : "http") + "://" + WF.local_name + ":" + WF.port + "/";
-    const l2 = el("a", "", alt); l2.href = alt; l2.style.color = "var(--acc2)";
-    a.append(l1, document.createTextNode(" · " + t("or") + " "), l2); st.appendChild(a);
-  }
-  if (WF.job) {
-    const j = el("div", WF.job_ok === false ? "err" : "", wfJobText(WF.job)); j.style.marginTop = "4px";
-    if (WF.job_ok === true) j.style.color = "var(--grn)";
-    st.appendChild(j);
-  }
-  if (wfLost) {
-    const w = el("div", "err", t("The connection to this page was interrupted - normal while the Pi changes the network. Open the page in the new network:")
-      + " " + (WF.https ? "https" : "http") + "://" + WF.local_name + ":" + WF.port + "/ " + t("(or the address from the push message)."));
-    w.style.marginTop = "6px"; st.appendChild(w);
-  }
-}
-function wfJobText(s) {
-  let m = /^connecting to (.*)…$/.exec(s); if (m) return t("connecting to") + " " + m[1] + " …";
-  m = /^connected to (.*)$/.exec(s); if (m) return "✓ " + t("connected to") + " " + m[1];
-  m = /^failed: (.*)$/.exec(s); if (m) return t("failed") + ": " + m[1].replace(" - back on ", " - " + t("back on") + " ");
-  return s;
-}
-function wfForm(ssid0, secure, savedId, nameInput) {
-  const f = el("div", "wf-form");
-  const name = () => nameInput ? nameInput.value.trim() : ssid0;
-  let pw = null;
-  if (secure) {
-    const r = el("div", "row"); r.style.gap = "6px";
-    pw = el("input"); pw.type = "password"; pw.placeholder = savedId ? t("Password (empty = keep the saved one)") : t("Password"); pw.autocomplete = "off";
-    pw.style.flex = "1"; pw.style.minWidth = "0";
-    const eye = el("button", "sec", "👁"); eye.type = "button"; eye.style.padding = "4px 9px"; eye.title = t("show password");
-    eye.onclick = () => { pw.type = pw.type === "password" ? "text" : "password"; };
-    r.append(pw, eye); f.appendChild(r);
-  }
-  const pr = el("label", "row"); pr.style.marginTop = "6px";
-  const cb = el("input"); cb.type = "checkbox"; cb.className = "sw"; cb.checked = true;
-  pr.append(el("span", "mut", t("prefer this network (before other known networks)")), cb); f.appendChild(pr);
-  const b = el("div", "btns");
-  const go = el("button", "", t("Connect now")); go.type = "button";
-  go.onclick = async () => {
-    const ssid = name(); if (!ssid) { wfErr(t("Network name (SSID)") + "?"); return; }
-    const msg = t("The Pi now switches to the network") + " «" + ssid + "». " + t("This page will probably lose its connection. Afterwards open it in that network at") + " "
-      + (WF.https ? "https" : "http") + "://" + WF.local_name + ":" + WF.port + "/ " + t("or with the address from the push message. If it does not work, the Pi returns to the previous network after about a minute.");
-    if (!confirm(msg)) return;
-    const r = await wfPost({action: "connect", ssid: ssid, password: pw ? pw.value : "", preferred: cb.checked});
-    if (r.ok) { wfOpenSsid = null; if (!wfPoll) wfPoll = setInterval(wfLoad, 2000); }
-  };
-  const sv = el("button", "sec", t("Only save (connects automatically)")); sv.type = "button";
-  sv.onclick = async () => { const ssid = name(); if (!ssid) { wfErr(t("Network name (SSID)") + "?"); return; }
-    const r = await wfPost({action: "save", ssid: ssid, password: pw ? pw.value : "", preferred: cb.checked}); if (r.ok) { toast(t("Saved")); wfOpenSsid = null; wfRender(); } };
-  b.append(go, sv); f.appendChild(b);
-  if (savedId) {
-    const fg = el("button", "sec", t("Forget network")); fg.type = "button"; fg.style.marginTop = "6px"; fg.style.width = "100%";
-    fg.onclick = async () => { if (confirm(t("Forget this network?") + " «" + name() + "»")) { await wfPost({action: "forget", id: savedId}); wfOpenSsid = null; wfRender(); } };
-    f.appendChild(fg);
-  }
-  return f;
-}
-function wfRender() {
-  wfRenderStatus();
-  if (!WF) return;
-  const L = $("#wf-list"), S = $("#wf-saved");
-  const ae = document.activeElement;
-  if (ae && ae.tagName === "INPUT" && (L.contains(ae) || S.contains(ae))) return;     // do not disturb typing
-  L.textContent = ""; S.textContent = "";
-  const savedBy = {}; (WF.saved || []).forEach(s => savedBy[s.ssid] = s);
-  if (!WF.scan.length) L.appendChild(el("div", "mut", WF.scan_time ? t("no networks found") : t("Press 'Search networks'. Switch on the hotspot of the phone first.")));
-  WF.scan.forEach(n => {
-    const it = el("div", "wf-item" + (n.active ? " on" : ""));
-    const head = el("div", "wf-head");
-    head.append(wfBars(n.bars), el("b", "", n.ssid));
-    if (n.secure) head.appendChild(el("span", "mut", "🔒"));
-    const tags = el("span", "wf-tags");
-    if (n.active) tags.appendChild(el("span", "badge grn", t("connected")));
-    else if (savedBy[n.ssid]) tags.appendChild(el("span", "badge", t("saved")));
-    tags.appendChild(el("span", "mut", n.signal + " %"));
-    head.appendChild(tags);
-    head.onclick = () => { wfOpenSsid = wfOpenSsid === n.ssid ? null : n.ssid; wfRender(); };
-    it.appendChild(head);
-    if (wfOpenSsid === n.ssid && !n.active) it.appendChild(wfForm(n.ssid, n.secure, (savedBy[n.ssid] || {}).id));
-    if (wfOpenSsid === n.ssid && n.active) it.appendChild(el("div", "mut", t("The Pi is connected with this network.")));
-    L.appendChild(it);
-  });
-  const other = el("button", "sec", t("Other / hidden network …")); other.type = "button"; other.style.marginTop = "8px"; other.style.width = "100%";
-  other.onclick = () => { wfOpenSsid = wfOpenSsid === "\u0000other" ? null : "\u0000other"; wfRender(); };
-  L.appendChild(other);
-  if (wfOpenSsid === "\u0000other") {
-    const box = el("div", "wf-item"); const nm = el("input"); nm.type = "text"; nm.placeholder = t("Network name (SSID)"); nm.style.width = "100%";
-    box.appendChild(nm);
-    box.appendChild(wfForm("", true, null, nm)); L.appendChild(box);
-  }
-  if (!(WF.saved || []).length) S.appendChild(el("div", "mut", t("none")));
-  (WF.saved || []).sort((a, b) => b.prio - a.prio).forEach(s => {
-    const r = el("div", "row wf-saved");
-    const left = el("span", ""); left.append(el("b", "", s.ssid), document.createTextNode(s.active ? " · " + t("connected") : ""), el("span", "mut", (s.prio > 0 ? " · " + t("preferred") : "") + (s.auto ? "" : " · " + t("no auto connect"))));
-    const x = el("button", "sec", "✕"); x.type = "button"; x.title = t("Forget network"); x.style.padding = "3px 9px";
-    x.onclick = async () => { if (confirm(t("Forget this network?") + " «" + s.ssid + "»" + (s.active ? "\n" + t("The Pi is connected with it right now - the page may lose its connection.") : ""))) await wfPost({action: "forget", id: s.id}); };
-    r.append(left, x); S.appendChild(r);
-  });
-}
-
-$("#wf-scan").onclick = async () => {
-  const b = $("#wf-scan"); b.disabled = true; b.textContent = t("Searching …");
-  await wfPost({action: "scan"});
-  b.disabled = false; b.textContent = t("Search networks");
-};
-$("#wf-card").addEventListener("toggle", () => { if ($("#wf-card").open) wfLoad(); });
-setInterval(() => { if ($("#wf-card").open && !document.hidden) wfLoad(); }, 10000);
-setTimeout(() => { if ($("#wf-card").open) wfLoad(); }, 1500);
-
 // ---- camping / protection card + header badge ----
 let PR = {campUntil: 0, hsUntil: 0};
 function prText(s) {                                       // 2.98.0: one name for the state everywhere: Aus / Wachsam / Voll
@@ -3777,9 +3622,11 @@ async function prArm(action) {
   const r = await post("/api/arm", {action: action, lang: LANG});
   if (r && r.ok) toast((action === "disarm" ? t("Disarmed") : (r.left ? t("Armed in") + " " + r.left + " s" : t("Armed"))) + (r.forecast ? " · 🔋 " + r.forecast : ""));
 }
-function prHotspotMsg(r) {
-  return t("The Pi now switches on its own Wi-Fi") + " «" + r.ssid + "» (" + t("password") + ": " + r.password + "). "
-    + t("This page loses its connection. Connect the phone to") + " «" + r.ssid + "» " + t("and open") + " " + r.address;
+// «Verbindung» (639zzzzzzzzzzzzzzx): the question before a change comes from the device (it knows the networks and the way back)
+async function cnFrage(mode) {
+  let r = null; try { r = await post("/api/verbindung", {action: "ask", kind: "mode", value: mode, lang: LANG}); } catch (e) {}
+  if (!r || !r.ok) { toast("⚠ " + ((r && r.error) || "error")); return false; }
+  return confirm(r.ask.plain);
 }
 async function prCamp(on) {
   const s = window.__lastState || {};
@@ -3794,14 +3641,6 @@ async function prCamp(on) {
   const r = await post("/api/camping", {on: on, lang: LANG});
   if (!r.ok) { $("#pr-err").textContent = "⚠ " + (r.error || "error"); return; }
   toast(on ? "⛺ " + t("Camping profile ON") : t("Camping profile OFF"));
-}
-async function prHotspot(on) {
-  const s = window.__lastState || {}, hc = s.hotspot_cfg || {};
-  if (on && !confirm(prHotspotMsg(hc))) { $("#pr-hs").checked = false; return; }
-  if (!on && !confirm(t("Switch the own Wi-Fi off? This page loses its connection; the Pi goes back to the known networks."))) { $("#pr-hs").checked = true; return; }
-  PR.hsUntil = Date.now() + 2500;
-  const r = await post("/api/hotspot", {on: on, lang: LANG});
-  if (!r.ok) { $("#pr-err").textContent = "⚠ " + (r.error || "error"); $("#pr-hs").checked = !on; }
 }
 // «Team gegen MoveEye» (2.95.22): the guards sit here - turn the camera with the joystick and press «Erwischt!»
 // ---- iPhone shortcuts (2.95.27): keywords in the messages, e-mail as trigger, addresses back to MoveEye ----
@@ -4271,10 +4110,6 @@ function updateProtect(s) {
   if (Date.now() > PR.campUntil) $("#pr-camp").checked = !!s.camping;
   if (!(Date.now() < (PR.ecoUntil || 0))) $("#pr-eco").checked = s.eco !== "off";
   mwgPaint(s); simShootPaint(s); iconPick(); scPick(); modePaint(s); protectPaint(s.protect);
-  const TT = s.tether || {}, te = $("#pr-teth");
-  if (te) te.textContent = TT.on ? (TT.ready ? "✓ " + t("connected") + " · " + TT.kind + " · " + TT.iface + " · " + t("the own Wi-Fi gets this internet too")
-      : "⏳ " + t("phone found, connecting …") + " (" + TT.iface + ")")
-    : t("tether-hint");
   const TB = s.turbo || {};
   if (!(Date.now() < (PR.turboUntil || 0))) $("#pr-turbo").checked = !!TB.on;
   $("#pr-turbo-info").textContent = TB.on ? t("active: every picture through the AI, best picture, processor at full clock") + (TB.temp != null ? " · " + Math.round(TB.temp) + " °C" : "") + (TB.temp > 75 ? " ⚠ " + t("hot") : "")
@@ -4282,14 +4117,6 @@ function updateProtect(s) {
   const bt = $("#b-turbo"); if (bt) bt.hidden = !TB.on;
   $("#pr-eco-info").textContent = s.eco === "saving" ? t("active: few pictures, everything quiet") : (s.eco === "awake" ? t("full speed (something happened or somebody watches)")
     : t("off") + " · " + t("fewer pictures while all is quiet, full speed at the first movement or noise"));
-  if (Date.now() > PR.hsUntil && !hs.busy) $("#pr-hs").checked = !!hs.on;
-  $("#pr-hs").disabled = hs.available === false;
-  const info = $("#pr-hs-info");
-  if (hs.available === false) info.textContent = t("needs NetworkManager (Raspberry Pi OS Bookworm or newer)");
-  else if (hs.busy) info.textContent = t("switching …");
-  else if (hs.on) info.textContent = t("on") + " · «" + hs.ssid + "» · " + t("password") + " " + (hc.password || "–") + " · " + hs.clients + " "
-    + (hs.clients === 1 ? t("device") : t("devices")) + " · " + (hc.address || "");
-  else info.textContent = t("off") + " · " + t("name") + " «" + (hc.ssid || "") + "» · " + t("password") + " " + (hc.password || "–");
   $("#pr-err").textContent = hs.msg ? "⚠ " + hs.msg : "";
   $("#pr-time").textContent = s.time_status ? t("Clock") + ": " + tlTxt(s.time_status) : "";
   const pe = $("#pr-env");
@@ -4315,12 +4142,13 @@ async function nightGuard() {
   const b = $("#pr-night"); b.disabled = true;
   const r = await post("/api/night", {lang: LANG}); b.disabled = false;
   const box = $("#night-res"); box.textContent = ""; box.hidden = false;
-  if (!r || !r.ok) { box.textContent = "⚠ " + ((r && r.error) || "error"); return; }
+  if (!r || !r.ok) { box.textContent = "⚠ " + ((r && r.error) || "error"); toast(box.textContent); return; }   // (#pr-card is hidden in the menu style 639zzzg)
   (r.done || []).forEach(x => box.appendChild(el("div", "nr-ok", "✓ " + x)));
   if ((r.missing || []).length) { box.appendChild(el("div", "nr-h", t("Still missing:")));
     r.missing.forEach(x => { const d = el("div", "nr-miss"); d.append(el("b", "", "⚠ " + x.icon + " " + x.title), el("span", "mut", " " + (x.text || "")));
       if (x.tip) d.appendChild(el("div", "htip", "→ " + x.tip)); box.appendChild(d); }); }
   else box.appendChild(el("div", "nr-h", t("Everything ready - good night!")));
+  if (typeof mwNachtstart === "function" && mwNachtstart(r)) return;                // the window with countdown, fire and weather (639zzzzzzzzzzzzzzx)
   toast("🌙 " + t("Guard tonight"));
 }
 // ---- Simple / Expert, symbols, «On start: groups only», the three fold buttons: the bar under the tabs (639o, #mwbar) ----
@@ -4338,6 +4166,9 @@ async function healthLoad() {
       k.onclick = async () => { k.disabled = true; const r = await post("/api/ai_model", {}); if (!r.ok) { toast("⚠ " + (r.error || "error")); k.disabled = false; return; }
         toast("⬇ " + t("Download AI model")); const iv = setInterval(async () => { await healthLoad(); let j = {}; try { j = await (await fetch("/api/ai_model")).json(); } catch (e) {}
           if (!j.busy) { clearInterval(iv); toast(j.msg === "ready" ? "✓ " + t("AI ready") : "⚠ " + (j.msg || "")); healthLoad(); } }, 2000); };
+      b.appendChild(k); }
+    if (x.action === "safe_ok") { const k = el("button", "", "✓ " + x.btn); k.type = "button"; k.style.marginTop = "6px"; k.dataset.ack = x.id;
+      k.onclick = async () => { k.disabled = true; const r = await post("/api/health/ack", {}); if (!r.ok) toast("⚠ " + (r.error || "error")); healthLoad(); };
       b.appendChild(k); }
     if (x.action === "pdf_tools" || x.id === "pdf" && x.busy) { const k = el("button", "", x.busy ? "⏳ " + x.text : (x.btn || "📄 PDF")); k.type = "button"; k.style.marginTop = "6px"; k.disabled = !!x.busy;   // 639zzzzzzzp
       k.onclick = async () => { k.disabled = true; const r = await post("/api/pdf_tools", {action: "install", lang: LANG}); if (!r.ok) { toast("⚠ " + (r.error || "error")); k.disabled = false; return; }
@@ -4359,38 +4190,19 @@ async function prAutostart(on) {
   PR.asUntil = Date.now() + 3000;
   const r = await post("/api/autostart", {on: on, lang: LANG});
   if (r && r.autostart) window.__autostart = r.autostart;
-  if (!r.ok) { $("#pr-err").textContent = "⚠ " + (r.error || "error"); $("#pr-as").checked = !on; }
-  else { $("#pr-err").textContent = r.autostart && r.autostart.msg ? "⚠ " + r.autostart.msg : ""; toast(on ? "🔁 " + t("Autostart on") : t("Autostart off")); }
-}
-const NETTXT = () => ({"off": "", "needs NetworkManager": t("needs NetworkManager (Raspberry Pi OS Bookworm or newer)"),
-  "paused (switched by hand)": t("automatic paused (switched by hand) - choose «Automatic» again to resume"),
-  "own Wi-Fi on": t("own Wi-Fi on"), "searching known networks …": t("searching known networks …"),
-  "own Wi-Fi on - search postponed (a device is connected)": t("own Wi-Fi on - search postponed (a device is connected)")});
-function netTxt(x) {
-  if (!x) return "";
-  let m = /^connected with «(.*)»$/.exec(x); if (m) return "✓ " + t("connected with") + " «" + m[1] + "»";
-  m = /^no known network - own Wi-Fi in (\d+) s$/.exec(x); if (m) return t("no known network - own Wi-Fi in") + " " + m[1] + " s";
-  m = /^own Wi-Fi on \+ internet from «(.*)»$/.exec(x); if (m) return "✓ " + t("own Wi-Fi on + internet from") + " «" + m[1] + "» (" + t("repeater") + ")";
-  if (x === "own Wi-Fi on - the second adapter looks for known networks") return t(x);
-  m = /^own Wi-Fi on - next search in (\d+) min$/.exec(x); if (m) return t("own Wi-Fi on - next search for known networks in") + " " + m[1] + " min";
-  return NETTXT()[x] !== undefined ? NETTXT()[x] : x;
+  const er = $("#pr-as-err"); er.textContent = !r.ok ? "⚠ " + (r.error || "error") : (r.autostart && r.autostart.msg ? "⚠ " + r.autostart.msg : "");   // next to the switch
+  if (!r.ok) $("#pr-as").checked = !on;
+  else { toast(on ? "🔁 " + t("Autostart on") : t("Autostart off")); }
 }
 function updateAutostart(s) {
   const a = s.autostart || {}, i = $("#pr-as-info"); if (!i) return;
   if (!(Date.now() < (PR.asUntil || 0))) $("#pr-as").checked = !!a.on;
   const mode = s.net_mode || "auto";
-  if (document.activeElement !== $("#pr-net") && !(Date.now() < (PR.netUntil || 0))) $("#pr-net").value = mode;
   const what = {auto: t("tries the known networks (phone hotspot), otherwise switches the own Wi-Fi on"),
                 hotspot: t("switches the own Wi-Fi on"), client: t("joins the known networks")}[mode];
   i.textContent = a.on ? t("on: when the Pi boots, MoveEye starts by itself and") + " " + what
                        : t("off: nothing starts at boot, the Pi joins its known networks");
-  $("#pr-net-info").textContent = netTxt(s.netauto);
 }
-$("#pr-net").onchange = async e => {
-  PR.netUntil = Date.now() + 3000;
-  const r = await post("/api/text", {key: "net_mode", value: e.target.value, lang: LANG});
-  if (r.ok) toast(t("Saved")); else $("#pr-err").textContent = "⚠ " + (r.error || "error");
-};
 $("#pr-as").onchange = e => prAutostart(e.target.checked);
 $("#pr-arm").onclick = () => prArm("arm");
 $("#pr-armnow").onclick = () => prArm("arm_now");
@@ -4400,7 +4212,6 @@ $("#pr-eco").onchange = async e => { PR.ecoUntil = Date.now() + 2500; if (e.targ
   post("/api/set", {key: "eco_on", value: e.target.checked}); };
 $("#pr-turbo").onchange = async e => { PR.turboUntil = Date.now() + 2500; const r = await post("/api/turbo", {on: e.target.checked});
   toast(e.target.checked ? "🚀 " + t("Power mode on: everything on the highest performance") : "↩ " + t("Power mode off: your settings are back")); };
-$("#pr-hs").onchange = e => prHotspot(e.target.checked);
 $("#b-arm").addEventListener("click", () => { const s = window.__lastState || {}; prArm(s.arm_state === "disarmed" ? "arm" : "disarm"); });
 
 function drawWifi(hist) {

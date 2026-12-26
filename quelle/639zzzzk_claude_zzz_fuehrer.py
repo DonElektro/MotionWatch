@@ -166,7 +166,8 @@ html.cc-full #cgd-lp,html.cc-face-on #cgd-lp{display:none!important}
   function dodge() {
     if (LSg("mw-cgd-bpos", "")) return;
     let b = 18; const set = () => { btn.style.bottom = "calc(" + b + "px + env(safe-area-inset-bottom,0px))"; }; set();
-    for (let k = 0; k < 14 && covers(); k++) { b += 44; set(); }
+    let k = 0; for (; k < 14 && covers(); k++) { b += 44; set(); }
+    if (k === 14 && covers()) { b = 18; set(); }              // no free place at all (/settings on a PC: rows down to the edge): then at its usual place, not somewhere in the list
   }
   // a page of «Mehr» in the window has its own 🤖: only one at a time (23.12.2026)
   const two = () => btn.classList.toggle("cgd-2", [...document.querySelectorAll(".fx-win:not(.fx-park)>iframe")].some(f => { try { return !!f.contentDocument.getElementById("cgd-btn"); } catch (e) { return false; } }));

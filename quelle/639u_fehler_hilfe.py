@@ -2518,7 +2518,7 @@ def _fx_alert(self, title, text, frame=None, topic=""):
     return _alert_before_fx(self, title, text, frame, topic=topic)         # 635d: the ntfy topic goes along
 
 
-def _fx_info(self, text, link="", title="", jpg=None, fname="info.jpg", topic=""):
+def _fx_info(self, text, link="", title="", jpg=None, fname="info.jpg", topic="", keep=False):
     try:
         e = fx_for_text(title, text)
         if e is not None:
@@ -2526,7 +2526,7 @@ def _fx_info(self, text, link="", title="", jpg=None, fname="info.jpg", topic=""
             link = link or fx_url(e["id"])
     except Exception as _qe:
         log_quiet("push.fault_link_info", _qe)
-    return _info_before_fx(self, text, link, title, jpg, fname, topic=topic)
+    return _info_before_fx(self, text, link, title, jpg, fname, topic=topic, keep=keep)
 
 
 # wraps: Notifier.alert
@@ -2668,6 +2668,9 @@ def _fx_tk_update_health(self):
         tx.insert("end", "  " + x["title"], "t"); tx.insert("end", ("  " + x["text"]) if x["text"] else "", "m")
         if x["tip"] and x["level"] != "ok":
             tx.insert("end", "\n→ " + x["tip"], "tip")
+        if x.get("action") == "safe_ok":                    # 390: the hint «safe start» stays until it is confirmed
+            tx.insert("end", "\n✓ " + x["btn"], ("fx", "safe_ok"))
+            tx.tag_bind("safe_ok", "<Button-1>", lambda _ev: (health_ack(), self._update_health()))
         f = x.get("fehler")
         if f:
             tg = "fx_" + f["id"]

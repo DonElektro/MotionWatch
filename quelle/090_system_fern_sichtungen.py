@@ -352,6 +352,9 @@ def report_build(lang=None, start=None, end=None):
         ev = [dict(e) for e in SIGHT["list"] if a <= e["start"] < b]
     span = f"{start.strftime('%H')}–{end.strftime('%H')} " + tr("o'clock", lang)
     if not ev:
+        honest = ln_report_satz(start, end, a, b, lang)        # diary off, protection not on …: the sentence of the page «Letzte Nacht» (owner 26.12.2026)
+        if honest:
+            return {"text": f"{honest} ({span})", "honest": honest, "img": "", "count": 0, "from": a, "to": b}
         return {"text": trf("Quiet night – nothing detected ({span}).", lang, span=span),
                 "img": "", "count": 0, "from": a, "to": b}
     groups = {}

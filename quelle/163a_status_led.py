@@ -68,7 +68,7 @@ LED_TEST_STEP = 0.8
 LED_FAULT_RE = re.compile(r"UNDER-VOLTAGE|Battery almost empty|Battery empty|Camera stopped delivering|Servo error|Servo fault|"
                           r"Light error|PCA9685 .*(not|lost)|thermal camera lost|No picture from the camera")
 LED_ALARM_KINDS = ("person", "warm", "noise", "sensor", "tamper", "refscan", "theft")
-LED = {"alarm": False, "alarm_kind": "", "alarm_t": 0.0, "fault_t0": -1e9, "fault_until": 0.0, "fault_reason": "", "fault_seen": {},
+LED = {"alarm": False, "alarm_kind": "", "alarm_t": 0.0, "alarm_last": None, "fault_t0": -1e9, "fault_until": 0.0, "fault_reason": "", "fault_seen": {},
        "flash_t0": 0.0, "flash_until": 0.0, "flash_col": "white", "flash_hz": 0.0, "hb_n": 0, "hb_t": -1e9, "hb_wall": 0.0, "hb_next": None,
        "test_t0": -1e9, "det_prev": 0, "srv_fault_prev": "", "armed_prev": None, "last": None, "hw": "none", "presses": deque(maxlen=12),
        "frame": None, "sim": False, "ev": {}, "sig": {}, "sig_t0": {}, "seen_prev": 0, "tap": None}
@@ -174,9 +174,19 @@ def led_level():
 
 
 # ---- events -----------------------------------------------------------------------------------------------------------
+def led_alarm_real():
+    """a real alarm? not the simulation, a drill or the demo (they go to the test inbox, 141)"""
+    try:
+        return not sandbox_active()
+    except NameError:
+        return True                                      # quiet: part 141 missing
+
+
 def led_alarm(kind):
     """an alarm while protected: red blinking until acknowledged (button, web, window, or switching the protection off)"""
     with LED_LOCK:
+        if led_alarm_real():
+            LED["alarm_last"] = time.monotonic()         # the last real alarm, stays after acknowledging (639sc «letzter_alarm»)
         if not LED["alarm"]:
             LED.update(alarm=True, alarm_t=led_now(), alarm_kind=str(kind))
         else:

@@ -900,7 +900,8 @@ def next_sunrise(now=None):
 def night_forecast():
     """Does the battery last until the next sunrise? {sunrise, need_h, have_h, enough} or None (no battery / unknown)."""
     b = STATE.get("battery") or {}
-    if not b.get("on") or b.get("pct") is None or not b.get("cap_wh") or not b.get("use_w"):
+    have = batt_left_h(b)                                      # 100: the one forecast, down to the shutdown limit
+    if have is None:
         return None
     sr = next_sunrise()
     if sr is None:
@@ -912,7 +913,6 @@ def night_forecast():
         st = sun_times_here(now.date())
         ss = datetime(now.year, now.month, now.day) + timedelta(minutes=st[1]) if not isinstance(st, str) else now
         need = max(0.0, (sr - max(ss, now)).total_seconds() / 3600.0)
-    have = b["pct"] / 100.0 * float(b["cap_wh"]) / max(0.5, float(b["use_w"]))
     return {"sunrise": sr.strftime("%H:%M"), "need_h": round(need, 1), "have_h": round(have, 1), "enough": have >= need * 1.1, "night": dark,
             "hold": night_hold(b), "charging": bool(b.get("charging"))}      # hold: the displays show mains / nothing instead
 

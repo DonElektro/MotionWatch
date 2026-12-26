@@ -5,7 +5,8 @@
 #@ Startet: –
 #@ Tests: werkzeuge/glut_test.py, werkzeuge/karten_test.py, werkzeuge/live_sauber_test.py, werkzeuge/mehrstil_test.py,
 #@    werkzeuge/menue_faustregel_test.py, werkzeuge/menue_gruppen_test.py, ms_selftest, werkzeuge/lange_seiten_klappen_test.py,
-#@    werkzeuge/einst_karten_test.py, werkzeuge/ruhig_zeigen_test.py, werkzeuge/seiten_tempo_test.py
+#@    werkzeuge/einst_karten_test.py, werkzeuge/ruhig_zeigen_test.py, werkzeuge/seiten_tempo_test.py,
+#@    werkzeuge/direktlink_langsam_test.py (5.38.0: Links #s=… warten, bis die Seite gebaut ist – linkWarten, 530)
 #@ Entscheide: Nichts entfernen, Karten als Zeilen mit Unterseite #ms-page; Gehtest unter Einstellungen › Erkennung,
 #@    nicht mehr auf Live (Besitzer 30.11.2026); alle Untermenüs wie Radio (Besitzer 09.12.2026); Gruppen als Karten wie die Web-Seite
 #@    (Besitzer 15.12.2026, Skizze, 4.97.1; im Fenster ohne Einklappen)
@@ -1706,7 +1707,10 @@ MS_TEXT_JS = r"""{
 [
 "wifi",
 "d:wifi",
-"wifi"
+"wifi",
+"",
+"",
+"/settings/verbindung"
 ],
 [
 "sec:Web stream",
@@ -2227,7 +2231,8 @@ MS_JS = r"""<script>
   const byView = id => document.querySelector('[data-view="' + id + '"]') || document.querySelector('details.grp[data-main="' + id + '"]');
   const target = id => id.startsWith("?") ? $(id.slice(1)) : id.startsWith("[") ? $(id) : id.startsWith("#") ? $(id) : (id.startsWith("~") ? virtFine(id.slice(1)) : (id.startsWith("@") ? null : byView(id)));
   // a shortcut «→ …» (href, id «@<part>»): the part lives at its main place - here it counts as shown, nothing lands under «Weitere»
-  const covers = x => { try { return x.href ? (x.id.length > 1 && x.id[0] === "@" ? target(x.id.slice(1)) : null) : target(x.id); } catch (e) { return null; } };
+  const away = x => !!x.href && x.id[0] === "@";              // (a row with its own id AND an address, «wifi»: its part on this page only says whether it is shown)
+  const covers = x => { try { return x.href && x.id[0] === "@" ? (x.id.length > 1 ? target(x.id.slice(1)) : null) : target(x.id); } catch (e) { return null; } };
   function iconOf(el) {
     const sm = el && (el.querySelector(":scope > summary") || el.querySelector(":scope > h2, :scope > h3"));
     const ie = sm && sm.querySelector(".gi .ie, .ie, svg"); if (ie) return ie.cloneNode(true);
@@ -2259,7 +2264,7 @@ MS_JS = r"""<script>
     CONF.forEach(([gk, items]) => {
       const sec = E("section", "mg"); sec.append(E("h2", "mgh", tr(gk))); const box = E("div", "mgl"); sec.appendChild(box); list.appendChild(sec);
       items.forEach(([id, dk, sk, ic, ti, href]) => {
-        const r = E(href ? "a" : "button", "mi"); if (href) r.href = href; else r.type = "button"; r.dataset.ms = id;
+        const r = E(href ? "a" : "button", "mi"); if (href) r.href = href; else r.type = "button"; r.dataset.ms = id; if (id === "wifi") r.dataset.fxTitle = "Connection";
         const i = E("i"), sp = E("span"), b = E("b"); sp.append(b, E("small", "", dk ? tr(dk) : ""));
         const st = E("span", "ms-st"); r.append(i, sp, st, E("span", "ar", "›")); box.appendChild(r);
         const row = {id, dk, sk, ic, ti, href, r, i, b, st}; rows.push(row);
@@ -2292,7 +2297,7 @@ MS_JS = r"""<script>
   let none = null;
   function filter(v) {
     const w = v.trim().toLowerCase();
-    rows.forEach(x => { const el = x.href ? null : target(x.id);
+    rows.forEach(x => { const el = away(x) ? null : target(x.id);
       const txt = (x.b.textContent + " " + (x.dk ? tr(x.dk) : "") + " " + x.st.textContent + " " + (el ? el.textContent : "")).toLowerCase(); x.hit = !w || txt.includes(w); });
     paint(); let any = false;
     list.querySelectorAll(".mg").forEach(g => { const n = [...g.querySelectorAll(".mi")].some(m => !m.hidden); g.classList.toggle("ms-none", !n); if (n) any = true; });
@@ -2305,7 +2310,7 @@ MS_JS = r"""<script>
     const [c, s, j] = data();
     // Seiten-Tempo (18.12.2026): first read for every row whether its part is shown, then write - before, every row wrote between two
     // reads and the browser had to work out the styles of the long page again for each row (~200 ms on /settings)
-    const seen = rows.map(x => { const el = x.href ? null : target(x.id); return [el, (x.href ? true : (x === cur || shown(el))) && x.hit !== false]; });
+    const seen = rows.map(x => { const el = away(x) ? null : target(x.id); return [el, (away(x) ? true : (x === cur || shown(el))) && x.hit !== false]; });
     rows.forEach((x, i) => {
       const [el, vis] = seen[i];
       if (x.r.hidden !== !vis) x.r.hidden = !vis; if (!vis) return;
@@ -2322,6 +2327,7 @@ MS_JS = r"""<script>
   // «Ganze Seite» = the whole screen, also on the Sim tab - symbol + title top left, the round ✕ top right (Live: no rows)
   const fxOn = () => PAGE !== "live" && !!(window.MWFX && MWFX.on && MWFX.on());
   function open(row, push) {
+    if (row.href && !away(row)) { row.r.click(); return; }   // «Verbindung»: the row keeps its id (favourites, ?open=wifi), its page opens
     const el = row.href ? null : target(row.id); if (!el) return;
     const was = !!cur, fx = fxOn() || page.classList.contains("fx-win");
     if (cur) close(true);
@@ -2470,8 +2476,13 @@ MS_JS = r"""<script>
     if (sec) fetch("/api/schema?simple=0&lang=en", {cache: "no-store"}).then(r => r.json()).then(j => sw((j || []).some(x => x && x.id === sec))).catch(() => {});
     else if (z) fetch("/api/zentral", {cache: "no-store"}).then(r => r.json()).then(j => sw(!!(j && j.ok && (j.cards || []).some(c => c.id === z)))).catch(() => {});
   }
-  let started = false;
-  const go = () => { tick(); if (!list || started) return; started = true;
+  // 5.38.0: like ?open= / ?setting= (linkWarten, 530) - Einstellungen / Schutz: open the link only when the tab is built; before, on a slow device the
+  // card went into the window and regroup() took it out again (empty window «Akku»). Who opens something himself meanwhile keeps it
+  let started = false, wt = 0; const lw = (PAGE === "settings" || PAGE === "protect") && typeof linkWarten === "function" ? linkWarten() : () => 0;
+  const go = () => { tick(); link(); };
+  const link = () => { if (!list || started || wt) return; const w = lw();
+    if (w === 1) { wt = setTimeout(() => { wt = 0; link(); }, 200); return; }
+    started = true; if (w === 2) return;
     const h = decodeURIComponent((location.hash.match(/^#s=(.+)$/) || [])[1] || "");
     // 30.11.2026: a part made late by its script (#wt-card after the first /api/walktest) - try for a few seconds (links from Live / Mehr)
     if (h) { let n_ = 0; const tryS = () => { if (cur || openId(h, false) || ++n_ >= 12) return; if (n_ === 3) expertFor(h); setTimeout(tryS, 400); }; tryS(); return; }
@@ -2482,7 +2493,7 @@ MS_JS = r"""<script>
     const tryA = () => {                                   // the page may still build the part (push cards …): try for a few seconds
       if (cur || location.hash !== h0) return;             // the user went on meanwhile
       const r = rowFor(a_); paint();
-      if (r && !r.r.hidden && (r.href || target(r.id))) { openId(a_, false); try { history.replaceState({ms: r.id}, "", location.pathname + location.search + "#s=" + encodeURIComponent(r.id)); } catch (e) {} return; }
+      if (r && !r.r.hidden && (r.href || target(r.id))) { openId(a_, false); if (!r.href) try { history.replaceState({ms: r.id}, "", location.pathname + location.search + "#s=" + encodeURIComponent(r.id)); } catch (e) {} return; }
       if (++n < 12) { setTimeout(tryA, 400); return; }
       if (!r && (PAGE === "settings" || PAGE === "protect") && typeof tabOpen === "function" && viewEls(a_).length) tabOpen(a_); };
     tryA(); };
