@@ -181,7 +181,14 @@ func _abbilder() -> Dictionary:
 			await groesse(g)
 			for id in MENUES:
 				var w: Control = await oeffne(id)
-				d["%s %d %s" % [st, g.x, id]] = [abbild(w), punkte(w)]
+				var a := abbild(w)
+				for _i in 10:                                          # (until it stands still)
+					await pause(0.15)
+					var b := abbild(w)
+					if a == b:
+						break
+					a = b
+				d["%s %d %s" % [st, g.x, id]] = [a, punkte(w)]
 				zu()
 				await pause(0.1)
 	return d
@@ -483,6 +490,7 @@ func _einzeln() -> void:
 			n.pressed.emit()
 	eq("«+» zählt die Wiederholungen", main.pruef.reps.value, vor + 1)
 	main.pruef.reps.value = vor
+	main.templates._say("")
 	var cb: CheckBox = main.pruef.plan_cbs["hard"]
 	var war: bool = cb.button_pressed
 	for p in [true, false]:

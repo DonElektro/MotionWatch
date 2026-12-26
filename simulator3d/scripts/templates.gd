@@ -236,7 +236,7 @@ func _paint_scenes() -> void:
 			continue
 		var cur: bool = id == main.scene or (id == W.world_of(main.scene) and not W.is_place(id))
 		if UI.kacheln:                              # a world, and below it its places side by side
-			var w := "Orte " + str(W.world_of(id)) if W.is_place(id) else ("Welt " + id if not W.places_of(id).is_empty() else "")
+			var w := "o:" + str(W.world_of(id)) if W.is_place(id) else ("w:" + id if not W.places_of(id).is_empty() else "")
 			if g == null or w != in_:
 				g = Teile.gitter(_scene_box)
 			in_ = w
