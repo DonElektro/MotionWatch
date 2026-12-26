@@ -174,6 +174,12 @@ nacht(log="2026-12-25 07:00:31  [web]  Night report sent: Quiet night\n"); r = b
 nacht(seg=[], armed=False, log="2026-12-23 09:00:00  [sys]  Disarmed - no alarms\n"); r = bau(); ok(r["st"]["kind"] == "unarmed", "Protokoll: aus seit gestern (%s)" % z(r))
 nacht(seg=[], log="2026-12-24 21:00:00  [sys]  Armed\n2026-12-25 02:50:45  [sys]  Back after an unexpected end: MoveEye was off for 80 min. (power cut / crash) – now Watchful again\n")
 r = bau(); ok("MoveEye war 1 h 20 min aus" in z(r) and "01:30 bis 02:50" in z(r), "Protokoll: Absturz (%s)" % z(r))
+# ab 5.39.0 nennt die Zeile die Zeiten (578) und kann viel später kommen, wenn die Uhr zuerst falsch ging: es zählt «bis», nicht die Zeit der Zeile
+for zeile, soll in (("04:10:20  [sys]  Back after an unexpected end: MoveEye was off from 01:30 to 02:50 (80 min., power cut / crash) – now Watchful again", "01:30 bis 02:50"),
+                    ("04:10:20  [sys]  Back after an unexpected end: MoveEye was off from 24.12. 23:30 to 25.12. 02:45 (3 h 15 min., power cut / crash) – now Watchful again", "23:30 bis 02:45")):
+    nacht(seg=[], log="2026-12-24 21:00:00  [sys]  Armed\n2026-12-25 " + zeile + "\n"); r = bau(); ok(soll in z(r) and r["st"]["kind"] == "off", "Protokoll ab 5.39.0: %s (%s)" % (soll, z(r)))
+nacht(seg=[], log="2026-12-24 21:00:00  [sys]  Armed\n2026-12-25 04:10:20  [sys]  Back after an unexpected end: MoveEye was off (power cut / crash, duration unknown) – now Watchful again\n")
+r = bau(); ok("01:" not in z(r), "Protokoll ab 5.39.0: Dauer unbekannt, keine erfundene Zeit (%s)" % z(r))
 d = nacht(seg=[]); p = os.path.join(d, "climate", "2026-12-25.json"); json.dump([x for x in json.load(open(p)) if not "03:00" < x[0] < "04:30"], open(p, "w"))
 r = bau(); ok(r["st"]["kind"] == "off" and "ausgeschaltet" in z(r), "10-Minuten-Werte: Lücke ohne Protokoll = ausgeschaltet (%s)" % z(r))
 

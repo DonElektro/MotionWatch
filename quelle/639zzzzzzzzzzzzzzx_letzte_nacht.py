@@ -161,7 +161,25 @@ def _ln_log(a, b):
 
 
 _LN_ON = re.compile(r"^Armed(?: in (\d+) s)?(?: \(schedule .*\))?$|^Armed now - alarms are active$")
-_LN_BACK = re.compile(r"^Back after an unexpected end: MoveEye was off for (?:(\d+) h )?(?:(\d+) min\.|less than a minute)")
+_LN_BACK = re.compile(r"^Back after an unexpected end: MoveEye was off (?:for |from [\d. :]+ to (?:(\d\d)\.(\d\d)\. )?(\d\d):(\d\d) \()"
+                      r"(?:(\d+) h )?(?:(\d+) min\.|less than a minute)")
+
+
+def _ln_back(m, t):
+    """[from, to] of the «off» span of the line «Back after an unexpected end», or None. From 5.39.0 the line names the time when it was
+    back (578; it may come much later, when the clock was wrong at first), before only how long it was off"""
+    h, mi = int(m.group(5) or 0), int(m.group(6) or 0)
+    if not (h or mi):
+        return None
+    z = t - 45
+    if m.group(3):
+        d = datetime.fromtimestamp(t).replace(hour=int(m.group(3)), minute=int(m.group(4)), second=0, microsecond=0)
+        if m.group(1):
+            d = next((x for x in (d - timedelta(days=i) for i in range(3)) if (x.day, x.month) == (int(m.group(1)), int(m.group(2)))), d)
+        elif d.timestamp() > t:
+            d -= timedelta(days=1)
+        z = d.timestamp()
+    return [z - 3600 * h - 60 * mi, z]
 
 
 def ln_from_log(a, b):
@@ -175,8 +193,9 @@ def ln_from_log(a, b):
             new = False
         else:
             m = _LN_BACK.match(tx)
-            if m and (m.group(1) or m.group(2)):
-                off.append([t - 45 - 3600 * int(m.group(1) or 0) - 60 * int(m.group(2) or 0), t - 45, "cut"])
+            x = _ln_back(m, t) if m else None
+            if x:
+                off.append(x + ["cut"])
             continue
         if first is None:
             first = (t, new)
@@ -492,7 +511,7 @@ def ln_build(now=None, lang=None, admin=True):
                       "rec": trf("{n} videos" if vid > 1 else "{n} video", L, n=vid) if vid else (trf("{n} pictures" if img > 1 else "{n} picture", L, n=img) if img else tr("none this night", L))},
             "report": rtext}
 '''
-zd_exec(LN_BUILD_PY and "\n" * 413 + LN_BUILD_PY, "639zzzzzzzzzzzzzzx_letzte_nacht.py")
+zd_exec(LN_BUILD_PY and "\n" * 432 + LN_BUILD_PY, "639zzzzzzzzzzzzzzx_letzte_nacht.py")
 
 
 # ---- addresses --------------------------------------------------------------------------------------------------------------------------------

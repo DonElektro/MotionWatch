@@ -2668,6 +2668,9 @@ def _fx_tk_update_health(self):
         tx.insert("end", "  " + x["title"], "t"); tx.insert("end", ("  " + x["text"]) if x["text"] else "", "m")
         if x["tip"] and x["level"] != "ok":
             tx.insert("end", "\n→ " + x["tip"], "tip")
+        if x.get("action") == "safe_ok":                    # 390: the hint «safe start» stays until it is confirmed
+            tx.insert("end", "\n✓ " + x["btn"], ("fx", "safe_ok"))
+            tx.tag_bind("safe_ok", "<Button-1>", lambda _ev: (health_ack(), self._update_health()))
         f = x.get("fehler")
         if f:
             tg = "fx_" + f["id"]

@@ -255,7 +255,7 @@ def lock_restore():
     data = {"cfg": {k: v for k, v in snap.get("cfg", {}).items() if k not in LOCK_KEEP and k not in VOLATILE}}
     for part in ("waypoints", "relays", "schedules", "zones"):
         data[part] = snap.get(part, now.get(part))
-    keep = {k: CFG[k] for k in LOCK_KEEP if k in CFG}
+    keep = {**{k: CFG[k] for k in LOCK_KEEP if k in CFG}, **safe_held()}
     _asnap = audit_bulk_begin()                     # 4.97.0: one line «<who>: N settings changed (operator mode ended)» (639zzzzzzzzzzx)
     try:
         apply_settings(data)
@@ -316,7 +316,7 @@ def lock_set(action, pin="", new_pin="", source="web"):
 
 # operator mode: everything may be changed and is put back at unlocking - except what could lock the owner out
 LOCK_DENY_PATHS = {"/api/wifi", "/api/hotspot", "/api/password", "/api/settings/import", "/api/autostart", "/api/setup", "/api/ext",
-                   "/api/users", "/api/trusted", "/api/shortcut"}     # 2.95.34: users, trusted devices, shortcut keys too
+                   "/api/users", "/api/trusted", "/api/shortcut", "/api/health/ack"}     # 2.95.34: users, trusted devices, shortcut keys too
 LOCK_DENY_KEYS = {"net_mode", "hotspot_ssid", "hotspot_password", "hotspot_on", "update_url", "update_token", "update_unsigned",
                   "lock_on", "lock_pin", "autostart", "web_port"}
 
@@ -842,9 +842,73 @@ def _guard_file():
     return os.path.join(DATA_DIR, "update_guard.json")
 
 
-RUNGUARD = {"t0": time.time(), "m0": time.monotonic(), "safe": False, "last": None, "streak": 0, "changed": []}
+RUNGUARD = {"t0": time.time(), "m0": time.monotonic(), "safe": False, "last": None, "streak": 0, "changed": [],
+            "base": {}, "mine": {}}      # base: the own values of the heavy parts during a safe start, mine: changed by hand since then {key: time}
 SAFE_SET = {"ai_enabled": False, "thermal_on": False, "thermal_alarm": False, "nightvision": False, "nightvision_auto": False,
             "patrol": False, "track_person": False, "timelapse_on": False, "light_white": "off", "light_ir": "off"}
+
+
+# The safe start switches the heavy parts off for this run only: CFG has the values of SAFE_SET, everything that is saved gets the
+# own values from before (settings_data 040, the real settings beside the simulation 340). A switch changed by hand counts as chosen.
+def safe_user(key):
+    """a switch was changed by hand: during a safe start this choice counts from now on and is saved"""
+    if key in RUNGUARD["base"]:
+        RUNGUARD["mine"][key] = time.time()
+
+
+def safe_held():
+    """{key: value} of the parts that the safe start holds off now"""
+    return {k: SAFE_SET[k] for k in RUNGUARD["base"] if k not in RUNGUARD["mine"] and CFG.get(k) == SAFE_SET[k]}
+
+
+def safe_saved(cfg):
+    """the settings as they are saved: the own values instead of the ones of the safe start - also in what a mode / the camping
+    profile switched on during this run keeps to give back later"""
+    base, mine = RUNGUARD["base"], RUNGUARD["mine"]
+    if base:
+        cfg.update({k: v for k, v in base.items() if k in cfg and k not in mine and cfg[k] == SAFE_SET[k]})
+        for n in ("camping_prev", "mode_prev"):
+            p = cfg.get(n)
+            seq = float(p.get("_seq", 0) or 0) if isinstance(p, dict) else 0.0
+            if seq >= RUNGUARD["t0"]:
+                cfg[n] = dict(p, **{k: v for k, v in base.items() if k in p and p[k] == SAFE_SET[k] and mine.get(k, seq) >= seq})
+    return cfg
+
+
+def safe_hold(own):
+    """other own settings came back during a safe start (end of the simulation): keep them as the own values, the parts stay off"""
+    for k in RUNGUARD["base"]:
+        if k in own and k not in RUNGUARD["mine"]:
+            RUNGUARD["base"][k] = own[k]; CFG[k] = SAFE_SET[k]
+
+
+def health_ack():
+    """the hint «there was a safe start» is confirmed (web page, window)"""
+    CFG["safe_note"] = False
+    GUARD_WATCH["bad"].pop("lastrun", None); GUARD_WATCH["last_push"].pop("lastrun", None); GUARD_WATCH["told"].discard("lastrun")
+    save_settings()
+    log_event("sys", "Safe start: hint confirmed")
+
+
+def start_tell(key, title, text):
+    """a problem found at the start (key: line of the self-check): while armed the guard watch sends it as an alarm (140), otherwise
+    one info push goes out here. Never both: whoever sends first notes it in last_push (the brake of the guard watch, 6 h)"""
+    time.sleep(40)
+    end = time.monotonic() + 240
+    while is_armed() and time.monotonic() < end and key not in GUARD_WATCH["last_push"]:
+        time.sleep(5)
+    if key in GUARD_WATCH["last_push"]:
+        return
+    GUARD_WATCH["last_push"][key] = time.time(); GUARD_WATCH["told"].add(key)      # (told: «Fixed again» follows, 140)
+    w = WATCH_REF["w"]
+    if w is not None:
+        w.notifier.info(text, title=title, keep=True)
+
+
+SAFE_TEXT = ("Safe start: only this run without AI, thermal camera, night vision, IR light and patrol. The Pi went off twice shortly after "
+             "starting. After the next normal start everything is as before. Check the power supply (5 V / 5 A) and the cooling.")
+RO_TEXT = ("The memory card is full or can no longer be written. MoveEye runs on with your settings, but changes are lost at the next "
+           "restart. Make room or replace the card.")
 
 
 def _run_file():
@@ -871,6 +935,11 @@ def run_guard_start():
             prev = json.load(f)
     except (OSError, ValueError):
         prev = None
+    if DATA_RO["on"]:                                        # the note of the last run could not be written either: it tells nothing
+        prev = None
+        log_event("sys", f"Settings folder could not be written ({DATA_RO['why']}) - running read-only with the settings in it")
+        threading.Thread(target=start_tell, args=("datadir", "{name}: " + tr("Problem") + " – " + tr("Settings folder"), tr(RO_TEXT)),
+                         daemon=True, name="start-tell").start()
     streak = 0
     if isinstance(prev, dict) and not prev.get("clean") and START_WD.get("last_hung"):
         streak = int(prev.get("streak", 0))                  # 3.87.1: ended by the start watchdog (140) - no power loss, not counted
@@ -888,20 +957,15 @@ def run_guard_start():
     if streak >= 2:
         RUNGUARD["safe"] = True
         RUNGUARD["changed"] = [k for k, v in SAFE_SET.items() if k in CFG and CFG[k] != v]
-        for k in RUNGUARD["changed"]:
-            CFG[k] = SAFE_SET[k]
+        RUNGUARD["base"].update({k: CFG[k] for k in SAFE_SET if k in CFG})      # only for this run, never saved (safe_saved)
+        CFG.update({k: SAFE_SET[k] for k in RUNGUARD["changed"]})
+        CFG["safe_note"] = True                              # stays in the self-check until it is confirmed (health_ack)
         save_settings()
         log_event("sys", "Safe start: the Pi went off twice shortly after starting - AI, thermal camera, night vision, IR light "
-                         "and patrol are off. Check power supply (5 V / 5 A) and cooling, then switch them on again one by one.")
-
-        def tell():
-            time.sleep(40)
-            w = WATCH_REF["w"]
-            if w is not None:
-                w.notifier.info(tr("Safe start: the Pi went off twice shortly after starting. AI, thermal camera, night vision, "
-                                   "IR light and patrol are off - check power supply and cooling."), title="{name}: " + tr("safe start"))
-        threading.Thread(target=tell, daemon=True).start()
-    state = {"start": time.time(), "up": 0, "clean": False, "streak": streak, "ver": APP_VERSION}
+                         "and patrol are off for this run only. Check power supply (5 V / 5 A) and cooling.")
+        threading.Thread(target=start_tell, args=("lastrun", "{name}: " + tr("safe start"), tr(SAFE_TEXT)), daemon=True, name="start-tell").start()
+    # t / clock: the last sign of life and whether the clock was right then (578: «off from … to …»)
+    state = {"start": time.time(), "up": 0, "clean": False, "streak": streak, "ver": APP_VERSION, "t": time.time(), "clock": False}
     _run_write(state)
 
     def clean():
@@ -914,7 +978,7 @@ def run_guard_start():
             sup = STATE.get("supply") or {}
             up = int(time.monotonic() - RUNGUARD["m0"])
             # cpu_temp: the real Pi (not the simulated one, 285)
-            state.update(up=up, cpu_temp=STATE.get("cpu_temp_real", STATE.get("cpu_temp")), uv=bool(sup.get("uv_now") or sup.get("uv_boot")),
+            state.update(up=up, t=time.time(), clock=clock_ok(), cpu_temp=STATE.get("cpu_temp_real", STATE.get("cpu_temp")), uv=bool(sup.get("uv_now") or sup.get("uv_boot")),
                          throttled=bool(sup.get("throttled")), cpu=STATE.get("cpu"), ai=bool(CFG["ai_enabled"] and str(STATE.get("ai_status", "")).startswith("running")),
                          beat_txt=datetime.now().strftime("%Y-%m-%d %H:%M"))
             if up > 1800 and state.get("streak"):

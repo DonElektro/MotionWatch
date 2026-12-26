@@ -10,7 +10,7 @@ def follow_set(on, who="web"):
     animal the AI knows or something that really goes somewhere. (Before, «Folgen» only followed persons; «Bewegung folgen»
     was a separate switch.)"""
     on = bool(on)
-    CFG["track_person"] = on; CFG["track_motion"] = on
+    CFG["track_person"] = on; CFG["track_motion"] = on; safe_user("track_person")
     sched_user_changed("track_person"); sched_user_changed("track_motion")
     save_settings()
     log_event("servo", f"Following {'ON' if on else 'OFF'} ({who}): persons, animals and moving things are kept in the middle")

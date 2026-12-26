@@ -3457,6 +3457,7 @@ class App:
         with audit_as(AUDIT_PI):                    # 4.97.0: «am Pi: <setting> old → new» in the log (639zzzzzzzzzzx)
             with LOCK:
                 CFG[key] = type(CFG[key])(value) if not isinstance(CFG[key], bool) else bool(value)
+        safe_user(key)
         save_settings()
         if key == "web_stream" and value:
             self.web.start()

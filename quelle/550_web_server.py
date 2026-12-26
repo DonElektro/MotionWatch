@@ -2680,6 +2680,11 @@ class WebStream:
         def api_health():
             return reply(health_check(request.args.get("lang")))
 
+        @app.route("/api/health/ack", methods=["POST"])
+        def api_health_ack():                       # «Understood» under the hint «safe start» (390)
+            health_ack()
+            return reply({"ok": True})
+
         @app.route("/api/places", methods=["POST"])
         def api_places():
             d = body()

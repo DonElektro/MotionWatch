@@ -1328,7 +1328,7 @@ def set_cfg(key, value):
         CFG[key] = bool(value)
         if key == "update_unsigned":                     # 3.23: the 24 hours start now (380 update_unsigned_ok)
             CFG["update_unsigned_t"] = time.time() if CFG[key] else 0.0
-        sched_user_changed(key)
+        sched_user_changed(key); safe_user(key)
         save_settings()
         if key == "patrol":
             log_event("patrol", "Patrol switched ON (web)" if CFG[key] else "Patrol switched OFF (web)")

@@ -193,7 +193,7 @@ def clock_guard_loop():
 
 
 GUARD_WATCH = {"bad": {}, "last_push": {}, "told": set()}
-_GUARD_IDS = ("loop", "cam", "rec", "looprec", "bg", "disk", "push", "temp", "power", "batt", "store")
+_GUARD_IDS = ("loop", "cam", "rec", "looprec", "bg", "disk", "push", "temp", "power", "batt", "store", "lastrun", "datadir")
 
 
 # only when it matters for the protection; again after 6 h at the earliest, also when it was fine in between

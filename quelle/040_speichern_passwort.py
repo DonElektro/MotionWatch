@@ -435,9 +435,16 @@ def load_settings():
     used instead - otherwise password, users and messages would silently fall back to the defaults."""
     try:
         data = _read_settings_file(SETTINGS_FILE)
-    except OSError:
-        STATE["settings_status"] = "defaults (no file yet)"
-        return
+    except OSError as _qe:
+        try:
+            if not (DATA_RO["on"] or os.path.exists(SETTINGS_FILE)):
+                raise
+            data = _read_settings_file(os.path.join(DATA_DIR, BACKUP_NAME))    # the file is there, but the card cannot read it
+            STATE["settings_from_backup"] = True
+            log_event("sys", f"Settings file could not be read ({_qe.strerror or 'error'}) - the backup copy is used")
+        except (OSError, ValueError):
+            STATE["settings_status"] = "defaults (no file yet)"
+            return
     except ValueError:
         bad = SETTINGS_FILE + ".bad-" + datetime.now().strftime("%Y%m%d-%H%M%S")
         try:
@@ -445,7 +452,7 @@ def load_settings():
         except OSError as _qe:
             log_quiet("settings.bad_copy", _qe)
         try:
-            data = _read_settings_file(os.path.join(DATA_DIR, "motionwatch_settings.backup.json"))
+            data = _read_settings_file(os.path.join(DATA_DIR, BACKUP_NAME))
             STATE["settings_restored"] = bad; STATE["settings_from_backup"] = True
         except (OSError, ValueError):
             STATE["settings_status"] = "defaults (settings file damaged, no usable backup)"
@@ -460,7 +467,7 @@ def load_settings():
 
 def settings_data():
     """Everything that is saved (also used for "export settings")."""
-    return {"cfg": {k: SCHED["base"].get(k, v) for k, v in CFG.items() if k not in VOLATILE}, "waypoints": list(WAYPOINTS),
+    return {"cfg": safe_saved({k: SCHED["base"].get(k, v) for k, v in CFG.items() if k not in VOLATILE}), "waypoints": list(WAYPOINTS),
             "relays": [dict(r) for r in RELAYS], "schedules": [dict(x) for x in SCHEDULES], "zones": [dict(z) for z in ZONES],
             "saved": datetime.now().isoformat(timespec="seconds")}
 
@@ -482,6 +489,7 @@ def import_settings(data):
         apply_settings(data)
     finally:
         audit_bulk_end(_asnap, "backup restored")
+    RUNGUARD["base"].clear()                        # 390: the imported values count, not the ones from before the safe start
     save_settings_now()
     HW_REINIT["want"] = True; _PW_OK.clear(); SETTINGS_GEN["n"] += 1
     log_event("sys", "Settings imported (the previous ones are in motionwatch_settings.before_import.json)")
