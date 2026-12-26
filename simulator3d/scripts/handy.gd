@@ -550,14 +550,15 @@ func _layout() -> void:
 				big.position.y = y0
 				big.size.y = minf(big.size.y, vs.y - y0 - 10.0)
 	if panel_x.visible:
-		panel_x.position = Vector2(8, 8) if not UI.kacheln else Vector2(vs.x - 54.0, 8)
+		panel_x.position = Vector2(8, 8) if not UI.kacheln else Vector2(free_rect().size.x - 54.0, 8)
 	panel_t.visible = panel_x.visible and UI.kacheln
 	if panel_t.visible:
 		var p: Control = main.ui_root                    # (built anew while it was hidden: it kept a width from before)
-		if absf(p.size.x - vs.x) > 0.5 and p.get_combined_minimum_size().x <= vs.x:
+		var pw: float = free_rect().size.x               # (across: beside the bar, not below it)
+		if absf(p.size.x - pw) > 0.5 and p.get_combined_minimum_size().x <= pw:
 			p.scale = Vector2.ONE
 			p.offset_left = -vs.x
-			p.offset_right = 0.0
+			p.offset_right = pw - vs.x
 	if panel_t.visible:                                 # («MoveEye nicht verbunden» would lie over the title)
 		top.modulate.a = 0.0
 		top.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1039,6 +1040,7 @@ func _panel(v: bool) -> void:
 		main.ui_root.offset_bottom = free_rect().size.y - view_size().y if UI.kacheln else 0.0   # (above the bar: else the guard makes it smaller)
 		var vs := view_size()
 		main.ui_root.offset_left = -vs.x
+		main.ui_root.offset_right = free_rect().size.x - vs.x if UI.kacheln else 0.0
 		var mw: float = main.ui_root.get_combined_minimum_size().x
 		main.ui_root.scale = Vector2.ONE * minf(1.0, vs.x / maxf(mw, 1.0))
 		main.ui_root.pivot_offset = Vector2(0, 0)
@@ -1047,6 +1049,7 @@ func _panel(v: bool) -> void:
 		_panel_rand(10)
 		main.ui_root.offset_bottom = 0.0
 		main.ui_root.scale = Vector2.ONE
+		main.ui_root.offset_right = 0.0
 		main.ui_root.offset_left = -392
 		if on:
 			main.show_panel(false)

@@ -5661,6 +5661,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `sim_einst_karten_test.gd` – Sim 3.106.0: die Karten des Bedienfelds im Stil der Einstellungs-Karten von MoveEye 4.97.1 (Besitzer 15.12.2026, Codewort 21:28:
 - `sim_fenster_handy_test.gd` – Test «Handy-Modus und Fenster» (Besitzer 15.11.2026): der echte Simulator in 390 × 844 Punkten (Handy hoch) oder 844 × 390
 - `sim_intern_test.py` – Test «Simulator intern» (MoveEye Teil 639zx) mit einem gefälschten Pi-Paket - ohne echten Simulator, ohne Pi.
+- `sim_kacheln_k1_test.gd` – Nr. sim-35, Block 1 und 2: Stil «Kacheln» für die Blätter am Handy (Szene, Tageszeit, Besuch, Schutz), Karte / Gerät / Kamera gross, die
 - `sim_kaestchen_test.gd` – Keine leeren Kästchen auf Rechnern ohne Emoji-Schrift (Linux). Geprüft wird nur gegen die eigenen Schriften des Simulators (Open Sans
 - `sim_kamera_zurueck_test.py` – Test «Simulator aus – die echte Kamera kommt zurück» (Teile 340 sim_set, 440 Zusatzkameras, 210 open_source).
 - `sim_linien_test.py` – Test «zwei Simulator-Linien mit eigenem Code» (Besitzer 22.12.2026, Teile 180 / 639zzzzzzzzzzzzzh) gegen ein LAUFENDES MoveEye.
@@ -5974,6 +5975,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `k6_frei.gd` – «Frei erkunden» nach Kapitel 6 (Spielstand k6_tal_frei): das versteckte Tal bleibt geheim – nie auf der Karte, kein
 - `k7_boden.gd` – Kapitel 7 (Probestück): der Boden für das Spiel (gleiche Schnittstelle wie k6_boden.gd) – baut die Welt kit_k7_welt.gd VOR
 - `kachel_feld.gd` – Stil «Kacheln» (Nr. sim-34, wie MoveEye html.mw-kacheln): ein Feld. Das Skript hängt an einer gewöhnlichen HBox / VBox und tut in den
+- `kachel_fenster.gd` – Stil «Kacheln» (Nr. sim-35): Bausteine für die Blätter am Handy, die Fenster aus «Mehr» und die kleinen Menüs (☰, ?, Sprache). In den anderen
 - `kachel_gitter.gd` – Stil «Kacheln» (Nr. sim-34): Felder in Spalten wie MoveEye (main .mgl): 2 Spalten, ab 700 Punkten 3, ab 1100 Punkten 4; Lücke 10. Das
 - `kacheln.gd` – Stil «Kacheln» (Nr. sim-34, wie MoveEye ab 5.35.0, dort KA_CSS): der Umbau der Menüs – Farben und Kästen stehen in ui_style.gd (KA),
 - `karte.gd` – The map to choose a place in Switzerland (from 3D-3.4): swisstopo map or aerial picture, drag with the mouse, zoom with

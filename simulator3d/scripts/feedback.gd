@@ -364,8 +364,9 @@ func _kacheln_aus() -> void:
 	if liste:
 		for n in Kacheln.alle(_falt.get_meta("wrap")):
 			if n is Control:
-				if n.has_meta("ui_clc"):
-					n.remove_meta("ui_clc")
+				var alt: Dictionary = n.get_meta("ui_clc", {})
+				if alt.has("font_color") and n.get_theme_color("font_color").is_equal_approx(alt["font_color"]):
+					alt.erase("font_color")                       # (painted just now: colour it again)
 				preload("res://scripts/stil_apple.gd").restyle(n, true, {})
 	modulate.a = 1.0
 	var hd: Node = box.get_child(0)
@@ -377,6 +378,8 @@ func _kacheln_aus() -> void:
 		for l in Kacheln.alle(bt):
 			if l is Label:
 				l.remove_theme_color_override("font_color")
+			elif l.has_meta("col") and l.get_meta("col") != YEL:
+				l.set_meta("col", UI.TXT)
 
 
 func _haken(an: bool) -> ImageTexture:
@@ -403,6 +406,9 @@ func _faerben(b: Button, an: bool) -> void:
 	for l in Kacheln.alle(b):
 		if l is Label:
 			l.add_theme_color_override("font_color", UI.ka("akz_t" if an else "txt"))
+		elif l.has_meta("col") and l.get_meta("col") != YEL:
+			l.set_meta("col", UI.ka("akz_t" if an else "txt"))
+			l.queue_redraw()
 
 
 func _wrap(l: Label) -> Label:

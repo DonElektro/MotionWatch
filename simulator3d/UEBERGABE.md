@@ -15,6 +15,15 @@ Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weite
 - Unterzeilen höchstens zwei Zeilen: kurze Texte `KURZ` (mehr.gd, handy.gd), der ganze Text ist der Tipp des Felds.
 - Umschalten schneller: `fill_theme()`, `to_apple()`, `to_classic()` melden ihre Änderung nur noch einmal. Test `werkzeuge/sim_stil_test.gd`.
 
+### Teil B, Block 1 und 2 (Nr. sim-35): Blätter am Handy, Fenster aus «Mehr», kleine Menüs, Neuigkeiten
+
+- `kachel_fenster.gd` (neu): `knopf()` = ein Feld als Knopf, `einzeln()` / `reihe()` = Platz im Gitter, `karte()`, `titel()`, `text()`, `fuss()` (tun in den anderen
+  Stilen nichts Neues), `rahmen()` = Fenster mit rollendem Inhalt (der Knoten hält Breite, Höhe und Ort, auch nach dem Drehen; nichts wird verkleinert), `menue()` = ☰, ?, Sprache.
+- Umgebaut: Szene, Tageszeit, Besuch, Schutz, Karte / Gerät / Kamera gross (`handy.gd`), Anleitung, Selbstdiagnose, Hilfe zu einem Fehler, Protokoll, Über (`mehr.gd`, …),
+  Rückmeldung (`feedback.gd`: wird umgehängt und zurückgenommen, der Text bleibt), ☰ / Sprache (`kopf.gd`), Neuigkeiten (`news.gd`).
+- Beim Umschalten baut `handy.stil_neu()` → `mehr.stil_neu()` alles Offene neu. Karte und Kamerabilder behalten in «Hell» ihre Farben (Gruppe «kachel_bild»).
+- Rollbalken: `UI.KA_LUFT` = 8 px Luft vor dem Balken, im Theme, gilt überall. Test `werkzeuge/sim_kacheln_k1_test.gd`.
+
 ## NEU 3.137.1 (real-sim-klein, 25.12.2026): Korrekturen – Knöpfe quer, Zelt «Camp», feine Striche
 
 - **Freigabe:** Besitzer (25.12.2026, 19:46): alle drei Korrekturen zusammen, nur bei ganz grüner Prüfung und nach MoveEye 5.37.0; Stand `wip-sim-klein` 359a715c. Reine Fehlerkorrektur, darum dritte Zahl: kein Eintrag in `inhalte/neu_punkte.json` (nur X.Y.0), das Fenster «Neu in dieser Version» zeigt den Text aus «Lies mich».

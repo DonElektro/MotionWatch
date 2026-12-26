@@ -347,6 +347,14 @@ func _aussehen() -> void:
 				if m == "scene":
 					pruefe("Leiste %s %s" % [g, th], "", main.handy.bar)
 	main.mehr.set_theme("dark")
+	await groesse("quer")                                   # the whole panel beside the bar, not below it
+	await zu()
+	main.handy._panel(true)
+	await wait(0.5)
+	var fr: Rect2 = main.handy.free_rect()
+	for c in [main.ui_root, main.handy.panel_x, main.kopf.btns["menu"]]:
+		ok("quer: neben der Leiste %s" % c.get_global_rect(), c.get_global_rect().end.x <= fr.end.x + 0.5)
+	main.handy._panel(false)
 
 
 func _sprachen() -> void:
