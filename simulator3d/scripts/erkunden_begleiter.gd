@@ -285,6 +285,8 @@ func _process(dt: float) -> void:
 	_bl_box.visible = blinki.visible and main.now() < _bl_bis
 	if person.touch != null and person.touch.quer() and main.entdecken != null and main.entdecken._found_box.visible:
 		_bl_box.visible = false                              # (phone across: the message of a find has the same place)
+	if person.camp != null and person.camp.braucht_platz():
+		_bl_box.visible = false                              # (phone: the bar of «Camp aufstellen» has the same place)
 	blinki.mood = "point" if sieht else "normal"
 
 

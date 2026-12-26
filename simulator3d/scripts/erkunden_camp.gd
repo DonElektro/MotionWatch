@@ -62,6 +62,10 @@ var _box: VBoxContainer
 var _leiste: PanelContainer          # the bar while placing
 var _leiste_text: Label
 var _leiste_hinweis: Label
+var _leiste_rolle: ScrollContainer   # round the warnings: many of them on a phone can be pulled, they cover nothing
+var _leiste_reihe: HBoxContainer      # ⟲ text ⟳ (phone) - empty and hidden with one row
+var _leiste_knoepfe: HBoxContainer
+var _zwei := false                   # the bar in two rows (phone)
 var _dlg: PanelContainer
 var _dlg_box: VBoxContainer
 var dialog := ""                     # "" | nacht | ende | morgen | verbot
@@ -118,13 +122,23 @@ func _ready() -> void:
 	_leiste_text.add_theme_font_size_override("font_size", 16)
 	_leiste_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_leiste_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_leiste_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_leiste_text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	lv.add_child(_leiste_text)
+	_leiste_reihe = HBoxContainer.new()
+	_leiste_reihe.add_theme_constant_override("separation", 8)
+	_leiste_reihe.visible = false
+	lv.add_child(_leiste_reihe)
 	_leiste_hinweis = Label.new()
 	_leiste_hinweis.add_theme_font_size_override("font_size", 13)
 	_leiste_hinweis.add_theme_color_override("font_color", UI.ORG)
 	_leiste_hinweis.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_leiste_hinweis.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	lv.add_child(_leiste_hinweis)
+	_leiste_hinweis.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_leiste_rolle = ScrollContainer.new()
+	_leiste_rolle.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_leiste_rolle.add_child(_leiste_hinweis)
+	lv.add_child(_leiste_rolle)
 	var hb := HBoxContainer.new()
 	hb.alignment = BoxContainer.ALIGNMENT_CENTER
 	hb.add_theme_constant_override("separation", 8)
@@ -141,6 +155,7 @@ func _ready() -> void:
 		if id == "auf":
 			UI.primary(b)
 		hb.add_child(b)
+	_leiste_knoepfe = hb
 	_dlg = PanelContainer.new()
 	_dlg.name = "camp_dialog"
 	_dlg.add_theme_stylebox_override("panel", UI.box(Color(UI.PANEL.r, UI.PANEL.g, UI.PANEL.b, 0.97), UI.ACC, 14, 14, 2))
@@ -346,6 +361,7 @@ func _vorschau_tick(_dt: float, sofort := false) -> void:
 		var hw: Array = platz["hinweise"]
 		_leiste_hinweis.text = "⚠ " + " · ".join(hw) if not hw.is_empty() else ""
 		_leiste_hinweis.visible = not hw.is_empty()
+		_leiste_rolle.visible = not hw.is_empty()
 		for b in _leiste.find_children("*", "Button", true, false):
 			(b as Button).text = T.t(str(b.get_meta("t")))
 			if b.name == "auf":
@@ -1414,15 +1430,90 @@ func _layout() -> void:
 		(_panel.get_node("scroll") as ScrollContainer).custom_minimum_size = Vector2(mw - 24.0, minf(s.y * 0.7, 560.0) - 24.0)
 		_panel.position = Vector2((s.x - mw) * 0.5, maxf(oben + 56.0, s.y * 0.12))
 	if _leiste.visible:
-		var lw := minf(520.0, s.x - 16.0)
-		_leiste.custom_minimum_size = Vector2(lw, 0)
-		_leiste.size = Vector2(lw, 0)
-		_leiste.position = Vector2((s.x - lw) * 0.5, s.y - _leiste.get_combined_minimum_size().y - (s.y * 0.36 if schmal else 24.0))   # phone: above the stick
+		_leiste_layout(s, schmal)
 	if _dlg.visible:
 		var dw := minf(460.0, s.x - 24.0)
 		_dlg.custom_minimum_size = Vector2(dw, 0)
 		_dlg.size = Vector2(dw, 0)
 		_dlg.position = Vector2((s.x - dw) * 0.5, maxf(40.0, (s.y - _dlg.get_combined_minimum_size().y) * 0.4))
+
+
+func _leiste_reihen(zwei: bool) -> void:
+	"""phone (sim-34): two rows, «⟲ text ⟳» and below «Aufstellen» / «Abbrechen» - one row of four buttons needs 372 px"""
+	if zwei == _zwei:
+		return
+	_zwei = zwei
+	var l: Button = _leiste.find_child("links", true, false)
+	var r: Button = _leiste.find_child("rechts", true, false)
+	for n in [l, _leiste_text, r]:
+		n.get_parent().remove_child(n)
+	if zwei:
+		for n in [l, _leiste_text, r]:
+			_leiste_reihe.add_child(n)
+	else:
+		_leiste_reihe.get_parent().add_child(_leiste_text)
+		_leiste_reihe.get_parent().move_child(_leiste_text, 0)
+		for n in [r, l]:
+			_leiste_knoepfe.add_child(n)
+			_leiste_knoepfe.move_child(n, 0)
+	_leiste_reihe.visible = zwei
+	for b in [l, r, _leiste_knoepfe.get_node("auf"), _leiste_knoepfe.get_node("weg")]:
+		(b as Button).custom_minimum_size.y = 46.0 if zwei else 52.0
+		(b as Button).size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	for nm in ["auf", "weg"]:
+		(_leiste_knoepfe.get_node(nm) as Button).size_flags_horizontal = Control.SIZE_EXPAND_FILL if zwei else Control.SIZE_FILL
+
+
+func _leiste_layout(s: Vector2, schmal: bool) -> void:
+	_leiste_reihen(minf(s.x, s.y) < 600.0)
+	var x0 := 8.0
+	var x1 := s.x - 8.0
+	var unten := s.y - 24.0
+	var ha = main.get("handy")
+	if person.touch != null and person.touch.quer():                  # phone across: between the round buttons and the stick
+		var m: Rect2 = person.touch.mitte()
+		x0 = m.position.x
+		x1 = m.end.x
+		unten = m.end.y
+	elif schmal:                                                      # phone upright: above the stick
+		unten = s.y * 0.64
+		if ha != null and ha.get("geh") != null and ha.geh.visible:
+			unten = float(ha.geh.position.y) - 8.0
+	elif person.hund != null and person.hund._bar.visible:            # PC, iPad: above the bar of the dog (it lay on it)
+		unten = minf(unten, person.hund._bar.position.y - 8.0)
+	var lw := minf(520.0, x1 - x0)
+	var eng: bool = _zwei and lw < 340.0                               # (between the buttons and the stick of a small phone)
+	for nm in ["links", "rechts"]:
+		(_leiste.find_child(nm, true, false) as Button).custom_minimum_size.x = 46.0 if eng else 56.0
+	_leiste_text.add_theme_font_size_override("font_size", 14 if eng else 16)
+	if _leiste_rolle.visible:
+		var hoch: float = _leiste_hinweis.get_combined_minimum_size().y
+		if _zwei:
+			var rest: float = _leiste.get_combined_minimum_size().y - _leiste_rolle.custom_minimum_size.y
+			hoch = minf(hoch, maxf(20.0, unten - _leiste_oben(x0, x1, unten) - rest))
+		_leiste_rolle.custom_minimum_size.y = floorf(hoch)
+	_leiste.custom_minimum_size = Vector2(lw, 0)
+	_leiste.size = Vector2(lw, 0)
+	_leiste.position = Vector2((x0 + x1 - lw) * 0.5, unten - _leiste.get_combined_minimum_size().y)
+
+
+func _leiste_oben(x0: float, x1: float, unten: float) -> float:
+	"""phone: the bar may begin here - below the compass, the clock, the tour, the bar of the dog, «Camp» …"""
+	var y := 8.0
+	var L := [knopf, person.ruhe.knopf, person.begleiter.auge, person.begleiter.blinki, person.hund._bar, person.sachen._kompass,
+			person.sachen._uhr, person.sachen._tour_l, person.sachen._bars]
+	for c in L:
+		if c == null or not (c as Control).is_visible_in_tree():
+			continue
+		var r: Rect2 = (c as Control).get_global_rect()
+		if r.end.x > x0 and r.position.x < x1 and r.end.y < unten - 60.0:
+			y = maxf(y, r.end.y + 4.0)
+	return y
+
+
+func braucht_platz() -> bool:
+	"""while placing on a phone: the bar of the dog is small and the words of Blinki wait (sim-34)"""
+	return vorschau != "" and person != null and minf(knopf.get_viewport_rect().size.x, knopf.get_viewport_rect().size.y) < 600.0
 
 
 # ---- the control command and the state -----------------------------------------------------------------------------------------

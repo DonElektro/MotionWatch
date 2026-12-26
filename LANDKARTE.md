@@ -5295,6 +5295,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `bergkarte_test.gd` – Test ohne Bild: das Kartenpaket «Bergtal» (MoveEye 639zzzzzt) passt zu den Daten des Simulators.
 - `bergkarte_test.py` – MoveEye: Test der Bergtal-Karte (Teil 639zzzzzt, werkzeuge/bergkarte/paket.py).
 - `bergtal_morgen_test.gd` – Test (ohne Bild): der Morgen im Bergtal in einer Welt (alte Szene als Ort im Tal, worlds.gd). Dort ist `spot` der Ort
+- `bergtal_murmeltier_test.gd` – Test «Das Murmeltier, das zu spät kommt» (berg.murmeltier_zu_spaet, sim-34): die Entdeckung gelingt beim Zuschauen als Figur,
 - `bergtal_stil_bilder.gd` – Vergleichsbilder «Bergtal im Stil von Kapitel 7» (bergtal_stil.gd): jede Stelle im selben Lauf mit und ohne Stil (gleiche Uhrzeit,
 - `bergtal_stil_hp.py` – Vergleichsbilder und Nachweis für bergtal_stil.gd auf dem HP (docs/regeln/Testen_CI.md «HP-Testweg»), eine Zeile in hp_test.txt je Lauf:
 - `bergtal_stil_test.gd` – Bergtal im Stil von Kapitel 7 (bergtal_stil.gd) ist NUR das Fenster des Spielers, ohne Bild geprüft:
@@ -5362,13 +5363,16 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `einrichten.sh` – MoveEye auf einem frischen Raspberry Pi einrichten (Raspberry Pi OS Bookworm, Pi 5) - 2.98.18.
 - `einsendung_holen.py` – Ergebnis einer früheren Einsendung in die Arbeitskopie holen (für Ketten von Pi-Aufträgen).
 - `einst_karten_test.py` – Test MoveEye 4.97.1: Einstellungen als Gruppen-Karten, Gästeseite /info wieder offen (Teil 639wl + 639zzzg, Besitzer 15.12.2026).
+- `entdeckungsbuch_handy_test.gd` – Test «Entdeckungsbuch am Handy» (sim-34): entdecken.gd open_book / _book_w / _book_hoehe.
 - `entwickler_kopie_test.py` – Test «Entwickler-Kopie» (Teil 639zzzzzzzt): git clone des Repositorys für Claude Code, Auffrischen ohne Überschreiben.
 - `werkzeuge/erkennungstest/` (Ordner)
 - `erkunden_camp_bilder.gd` – Bilder «Camp aufstellen» beim Frei erkunden (Besitzer 22.11.2026): ruhiger Bildschirm vorher / nachher, Vorschau grün / rot,
+- `erkunden_camp_leiste_test.gd` – Test «Leiste beim Camp-Aufstellen» am Handy (sim-34): erkunden_camp.gd _layout.
 - `erkunden_camp_test.gd` – Test «Camp aufstellen» beim Frei erkunden (Fragebogen des Besitzers 22.11.2026): erkunden_camp.gd, erkunden_camp_daten.gd,
 - `erkunden_extras_test.gd` – Test «Frei erkunden mit eigener Figur», Etappe 4 (Besitzer 21.11.2026): Tageszeit und Wetter (Reiter «Welt»), Karte mit
 - `erkunden_figur_test.gd` – Test «Frei erkunden mit eigener Figur», Etappe 2 (Besitzer 21.11.2026), ohne Bild, mit der echten Welt (main.tscn):
 - `erkunden_flackern_test.gd` – Test «Anzeigen flackern» beim Frei erkunden (Fehler des Besitzers 29.11.2026, Sim 3.83.0) und die untere Menüleiste.
+- `erkunden_fund_menue_test.gd` – Test «Fund-Meldung und das Menü Rucksack / Tagestouren» (sim-34): entdecken.gd _found_warten.
 - `erkunden_hinweise_test.gd` – Test «Hinweise beim Frei erkunden» (E1, Freigabe des Besitzers 24.12.2026): Meldung bei Funden trotz ruhigem Bildschirm,
 - `erkunden_hund_test.gd` – Test «Frei erkunden: Person ODER Hund steuern» (Besitzer 29.11.2026), ohne Bild, mit der echten Welt (main.tscn):
 - `erkunden_sachen_test.gd` – Test «Frei erkunden mit eigener Figur», Etappe 3 (Besitzer 21.11.2026): Rucksack und Sachen, Kraft «Entspannt» / «Echt».

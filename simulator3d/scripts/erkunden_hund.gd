@@ -289,6 +289,7 @@ func _process(dt: float) -> void:
 	_bar.visible = not person.ruhig() and not (person.gestalten != null and person.gestalten.offen) and not person.leisten_aus("hund")   # (21.12.2026)
 	var sig := "%s|%s|%s|%s|%s|%s|%s|%s|%s" % [steuert, person_folgt, spielzeug_art(), gang.trick if bereit() else "", beissen.is_empty(),
 			hund_gewuenscht(), bool(_bar.get_meta("zu", false)), get_viewport().get_visible_rect().size, T.version]
+	sig += str(person.camp != null and person.camp.braucht_platz())   # (placing on a phone: the bar is small, see _layout)
 	if person.touch != null and person.touch.quer():           # phone across: it follows the stick and the bar of «Erkunden»
 		sig += "|%s|%s" % [person.touch.mitte(), main.handy.geh.position]
 	if sig != _sig:                                         # (nur wenn sich etwas geändert hat: Leistung auf dem Pi)
@@ -298,8 +299,7 @@ func _process(dt: float) -> void:
 		_nochmal = 2
 	elif _nochmal > 0:
 		_nochmal -= 1
-		if person.touch != null and person.touch.quer():
-			_layout()
+		_layout()                                             # (the wrapped rows know their height only after a frame)
 	_rad_tick()
 	_spielzeug_tick(dt)
 	if not bereit():
@@ -1209,6 +1209,8 @@ func _mit_taste(id: String, text: String) -> String:
 func _layout() -> void:
 	var s: Vector2 = get_viewport().get_visible_rect().size
 	var zu := bool(_bar.get_meta("zu", false)) or not hund_gewuenscht()   # ohne Hund: nur «Hund steuern» (und das Rad)
+	var camp: bool = person.camp != null and person.camp.braucht_platz()   # sim-34: Camp aufstellen am Handy: klein, danach wie vorher
+	zu = zu or camp
 	if zu:
 		for id2 in _knoepfe:
 			if not id2 in ["wechsel", "rad"]:
@@ -1236,7 +1238,7 @@ func _layout() -> void:
 		var bg = person.begleiter
 		if bg != null and bg.auge != null:
 			oben = bg.auge.position.y + bg.auge.size.y + 52.0
-		oben = maxf(oben, 262.0)                              # unter «Menü» und «Camp» (rechts oben)
+		oben = maxf(oben, 262.0 if not camp else 0.0)         # unter «Menü» und «Camp» (rechts oben; beim Aufstellen daneben)
 		_bar.position = Vector2(12.0, oben)
 
 

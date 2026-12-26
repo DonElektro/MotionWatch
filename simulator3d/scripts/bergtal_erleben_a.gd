@@ -1921,7 +1921,7 @@ func _register() -> void:
 	_reg(e, "berg.murmeltier_zu_spaet", T.t("Das Murmeltier, das zu spät kommt"),
 			T.t("Der Wächter pfeift, alle verschwinden im Bau – nur das dicke frisst weiter. Es rennt erst los, als die anderen schon wieder herausschauen."),
 			T.t("Unter der Blumenmatte frisst einer immer weiter, wenn die anderen pfeifen …"), "🐿", "tier", W(sp.c) + Vector3(0, 0.4, 0), Vector3(12, 1.2, 12), 25.0,
-			"day", {"active": func(): return sp.shown and sp.st in ["flee", "squeeze"] and sp.season_ok()})
+			"day", {"active": func(): return sp.shown and sp.st in ["flee", "squeeze"] and sp.when_ok()})
 	var ks: KuhSocke = V["kuh_socke"]
 	_reg(e, "berg.kuh_socke", T.t("Die Sockendiebin"),
 			T.t("Eine Kuh leckt am Zelt, holt sich die Socke vom Rucksack und schaut MoveEye an – mit der Socke im Maul. Fotografiert mit MoveEyes Kamera."),
