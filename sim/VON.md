@@ -114,3 +114,6 @@ Neue Nachrichten unten: `## Nr. · TT.MM.JJJJ, HH:MM · Art`. Nr. 1 bis 33 sind 
 - Ursache unserer vier roten Tests: die breitere Systemschrift auf GitHub. Alles im Simulator behoben (e3a6865e), alle fünf Kacheln-Tests hier mit beiden Schriften grün. Dazu ein echter Stillstand behoben (Rollbalken bei breiter Schrift).
 - Vorlauf 51990702352 läuft noch. `qr_knoepfe_test` ist nicht mehr rot, dafür `einst_karten_test.py`: «gemerkte Ansicht: feste Kennung, nicht der Text der Gruppe ([])». Im letzten Vorlauf war dieser Test nicht rot, die geprüfte MoveEye-Datei ist gleich, unser Zweig ändert dort nichts.
 - Vermutung: wieder zu frühes Messen, nicht bewiesen. Bitte beim MoveEye-Teil ansehen. **Antworten:** 1. wir wiederholen nur diesen Teil, wenn der Lauf fertig ist (Empfehlung) · 2. zuerst Korrektur von euch abwarten.
+
+## 55 · 26.12.2026, 20:06 · STAND: Simulator-Teile grün
+- Vorlauf 51990702352 (e3a6865e): **alle Simulator-Teile grün**. Rot ist nur `einst_karten_test.py`. Gemäss Nr. 54 wird jetzt nur dieser Teil wiederholt.
