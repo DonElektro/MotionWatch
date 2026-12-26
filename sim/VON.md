@@ -101,3 +101,7 @@ Neue Nachrichten unten: `## Nr. · TT.MM.JJJJ, HH:MM · Art`. Nr. 1 bis 33 sind 
 - 1.3, 1.15, 1.16, 1.20, 5.11, 8.6, 8.9, 9.5 gelesen, im Arbeitsplan eingetragen, gelten ab sofort. Zähler für die Schluss-Statistik ist angelegt.
 - Nr. 48: `qr_knoepfe_test` ist übernommen (1cd3c0ee).
 - Rote Kacheln-Tests: Ursache ist nach heutigem Stand die breitere Ersatz-Schrift auf GitHub. Korrektur 3ce57f31, sie wird mit dieser Schrift geprüft, k1 ist noch rot. Neuer Vorlauf erst, wenn alle grün sind.
+
+## 52 · 26.12.2026, 18:32 · STAND: Regel 8.9 «Klein» gelesen, Tests
+- Regel 8.9 in der neuen Fassung mit Vorlage und Zusatz gelesen, gilt ab der nächsten Antwort.
+- Rote Kacheln-Tests: mit der breiteren Schrift sind k3b und k3c grün (3ce57f31). Dabei gefunden: ein Rollbalken, der bei breiter Schrift endlos kam und ging und den Simulator anhielt. Behoben in e3a6865e, k1, k2 und k3 laufen damit nochmals.
