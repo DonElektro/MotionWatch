@@ -1,6 +1,7 @@
 #@ MoveEye – Teil 639zzzzzzzzzzzzzzxb: «Letzte Nacht» im Pi-Fenster (Besitzer 25.12.2026): erste Ansicht des Reiters «Verlauf», gleicher Aufbau und gleiche Sätze wie die Webseite (…xa), dazu der Selbsttest. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: fenster, medien, programm
-#@ Einstieg: ln_tk_seite() (570 _build_left, Reiter «Verlauf»), ln_tk_wahl() (hin und her zum Protokoll, 572), LN_TK (Symbole)
+#@ Einstieg: ln_tk_seite() (570 _build_left, Reiter «Verlauf»), ln_tk_wahl() (hin und her zum Protokoll, 572), LN_TK (Symbole);
+#@   Programmtext in der ZIP (LN_TK_PY, zd_exec)
 #@ Überschreibt: –
 #@ Startet: –
 #@ Tests: werkzeuge/letzte_nacht_fenster_test.py, letzte_nacht_selftest
@@ -10,6 +11,21 @@
 # Bild und Band nebeneinander, sonst untereinander - gleiche Reihenfolge. Das bisherige «Verlauf» (Protokoll + Knöpfe) ist das Feld «Protokoll»;
 # dort führt «🌙 Letzte Nacht» zurück. × führt auf «Live».
 # ----------------------------------------------------------------------------
+# Programmtext in der ZIP (Muster 343 / 639wa): das Zeichnen steht in EINEM Literal LN_TK_PY - bauen.py legt es in die Zusatz-ZIP (über ZD_SHA256
+# mit signiert), zd_exec führt es hier aus (Zeilennummern wie in dieser Datei). Nichts von Start, Schutz oder Alarm; Merker und Daten (…x) bleiben
+# in der Hauptdatei. Ohne ZIP zeigt der Reiter das bisherige «Verlauf» (Protokoll + Knöpfe), der Knopf «🌙 Letzte Nacht» fehlt dort (572).
+# ----------------------------------------------------------------------------
+def ln_tk_wahl(app, log):
+    """log=True: the view «Protokoll» of the tab, False: «Letzte Nacht»"""
+    app._ln_log = bool(log); app._schedule_rebuild()
+
+
+def ln_tk_seite(app, left):
+    """without the data zip: False = the event log as before (LN_TK_PY puts the real one here)"""
+    return False
+
+
+LN_TK_PY = r'''
 # the shapes of the page (IC in LN_PAGE), alpha masks 26 × 26: python3 werkzeuge/symbole_tk.py --letzte-nacht
 LN_TK = {
     "ln_ok": "eNpjYBgmQO+aGXYJ3Xf/U7BKaL/7302ahAGqhHgOH5Rl+Ol/K7LCpv8neMAMo0//a1CMkHv6/wgXkDZ+/78SzXT5B/8PczAYfPxfgmGx9N3/e82wSTAwSFz///9/BVbnil7+X44jtPg8h1DUAgAEDSsB",
@@ -26,11 +42,6 @@ LN_TK = {
     "ln_x": "eNrNktENgCAMBTuCAbTMyA7MpxNoI2GWJyYEUDuAfNFcXrk2EP3iTMH1Yg5TLwKOhlgQOrGC3TUgdmjHGeLqJfPjpYq+oCINEHnBmSBeUS8BLXGHNmBdtEjR7fLPXpmb/BsMc73BF9mEVHV9wmHGjQrrGzVxmIOj+cffoAsVukyN",
 }
 KA_TK.update(LN_TK)
-
-
-def ln_tk_wahl(app, log):
-    """log=True: the view «Protokoll» of the tab, False: «Letzte Nacht»"""
-    app._ln_log = bool(log); app._schedule_rebuild()
 
 
 def _ln_tk_farben():
@@ -283,6 +294,8 @@ def _ln_tk_bericht(app, d, lab):
     if d["report"]:
         t(lab["r_push"], C["mut"], 10, o=14); t(d["report"], C["txt"])
     b = app._fbtn(f, lab["r_set"] + " ›", lambda: (w.destroy(), setattr(app, "_ms_next", "Night report"), app._tab("settings"))); b.pack(anchor="w", pady=(16, 0))
+'''
+zd_exec(LN_TK_PY and "\n" * 27 + LN_TK_PY, "639zzzzzzzzzzzzzzxb_letzte_nacht_fenster.py")   # the first line of LN_TK_PY = line 29: the line numbers are those of this file
 
 
 # ---- self-test ---------------------------------------------------------------------------------------------------------------------------------

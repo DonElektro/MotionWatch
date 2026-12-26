@@ -19,8 +19,8 @@ def _tk_bar(self, parent, items):
 
 
 def _tk_history_bar(self, parent):
-    return self._tk_bar(parent, [("🌙 " + tr("Last night"), lambda: ln_tk_wahl(self, False)),
-                                 ("⏺ " + tr("Recordings"), lambda: self._open_page("/recordings")),
+    ln = [("🌙 " + tr("Last night"), lambda: ln_tk_wahl(self, False))] if LN_TK_PY else []      # (its drawing is in the data zip)
+    return self._tk_bar(parent, ln + [("⏺ " + tr("Recordings"), lambda: self._open_page("/recordings")),
                                  ("📔 " + tr("Diary"), lambda: self._open_page("/diary")),
                                  ("✉ " + tr("Messages"), self._messages_win)])
 
