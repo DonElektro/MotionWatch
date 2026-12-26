@@ -1,8 +1,14 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 25.12.2026 · Version **3.137.1** · MoveEye **5.37.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 26.12.2026 · Version **3.138.0** · MoveEye **5.39.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
+
+## NEU 3.138.0 (real-sim-31380, 26.12.2026): Stil «Kacheln» für alle Menüs, fünf Korrekturen
+
+- **Freigabe:** Besitzer, Nr. sim-34 (Teil A und fünf Fehler) und sim-35 (Teil B), Aussehen am 26.12.2026 bestätigt. Stand `wip-sim-naechste` e3a6865e, Vorlauf 51990702352 grün.
+- **Inhalt:** Stil «Kacheln» neben «Klassisch» (ab Werk) und «Liste», je Gerät; Camp-Leiste am Handy in zwei Reihen; Fund-Meldung wartet; Entdeckungsbuch am Handy; Entdeckung mit dem Murmeltier; gezeichnete Symbole statt leerer Kästchen. Einzelheiten in den Abschnitten darunter.
+- **Offen:** echtes Handy und iPad, Rumantsch nicht gegengelesen.
 
 ## NEU (Nr. sim-35, Teil B, Block 3): «Kacheln» in Vorlagen, Gegenständen, Karte, Aufstellen, Prüfstand, Assistent, Entdeckungsbuch, Spielständen
 

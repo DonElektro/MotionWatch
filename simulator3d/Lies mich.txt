@@ -494,6 +494,10 @@ MEHR SPIEL (ab 3D-3.25) – alles einzeln ein- und ausschaltbar (Spiel → Extra
 - 🏆 Rangliste des Abends über alle Runden, mit Rekorden; am nächsten Tag beginnt sie neu.
 - 🎯 Handicap für geübte Spieler (in MoveEye einstellbar, oder automatisch für den Ersten der Rangliste).
 
+NEU IN 3.138.0
+3.138.0: Neuer Stil «Kacheln» für alle Menüs: grosse Kacheln mit Symbol, hell oder dunkel, am Handy gut lesbar; «Klassisch» (ab Werk) und «Liste» bleiben, der Stil gilt je Gerät · Camp aufstellen am Handy: Die Leiste steht in zwei Reihen und verdeckt nichts mehr · Frei erkunden: Die Meldung bei einem Fund wartet, bis Rucksack oder Tagestouren zu sind · Entdeckungsbuch passt ganz aufs Handy · Bergtal: Die Entdeckung mit dem verspäteten Murmeltier gelingt wieder, nicht im Winter und bei Dunkelheit · Leere Kästchen auf manchen PCs sind jetzt gezeichnete Symbole.
+So testest du: System → Grafik → Stil «Kacheln» wählen → am Handy unten die fünf Knöpfe antippen, dann ☰ und ? → «Frei erkunden»: Rucksack öffnen, Camp und Einmannzelt aufstellen → «Mehr» → Werkstatt → «Verkabeln»: den Plan seitlich ziehen → zurück auf «Klassisch»: alles sieht aus wie vorher.
+
 NEU IN 3.137.1
 3.137.1: Handy quer, Frei erkunden: Die runden Knöpfe stehen in zwei Spalten, der Rucksack-Knopf ist ganz sichtbar; Kompass, Meldungen und Hunde-Leiste haben eigene Plätze · Knopf «Camp»: Das Zelt ist jetzt ein gezeichnetes Symbol statt eines Schriftzeichens, das auf manchen PCs als leeres Kästchen erschien · Feine Striche in Symbolen, Karten und Kompass fehlten auf manchen älteren PCs und sind jetzt da.
 So testest du: Handy quer halten, Camping → «Frei erkunden» → links alle sechs Knöpfe ansehen und den Rucksack antippen → mit × schliessen, mit dem grünen Stick gehen und springen → auf dem PC oben rechts den Knopf «Camp» ansehen: Links vom Wort steht ein Zelt, und in den runden Knöpfen sieht man ganze Figuren statt nur Köpfe.
