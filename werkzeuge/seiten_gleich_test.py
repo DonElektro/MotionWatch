@@ -24,7 +24,7 @@ REFERENZ = "webcam_bewegung_4_70_1.py"       # die letzte veröffentlichte Fassu
 VERGLEICH_BIS = (4, 73, 0)                   # neuere Nummern dürfen Seiten mit Absicht ändern: dann nur Teil 1
 
 ACTIVES = ("live", "more", "settings", "protect", "rec", "fav", "party", "guest", "info", "help", "sim", "tools", "tl",
-           "diary", "zones", "cams", "log", "dev", "msgs", "place", "play", "servo", "nacht", "")
+           "diary", "zones", "cams", "log", "dev", "msgs", "place", "play", "servo", "nacht", "ln", "")
 SYNTH = {   # kleine Seiten wie in den Selbsttests der Teile (Kopf, ohne Kopf, ohne <head> …)
     "S_NAV": "<html><head></head><body><header><h1>MoveEye</h1><!--NAV--></header><main></main></body></html>",
     "S_HDR": "<html><head></head><body><header><h1>MoveEye</h1></header></body></html>",

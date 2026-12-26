@@ -245,7 +245,7 @@ body.sv-on{overflow:hidden}body.sv-on #lv-side,body.sv-on #lv-tools,body.sv-on #
     add("🧪 " + T("Simulator (tab)"), () => { location.href = "/sim"; });
     add("📖 " + T("Stories and places"), () => { location.href = "/play"; });
     add("🛡 " + T("Protection"), () => { location.href = "/protect"; });
-    add("🕘 " + T("History"), () => { location.href = "/recordings"; });
+    add("🕘 " + T("History"), () => { location.href = "/lastnight"; });
     add("⚙ " + T("Settings"), () => { location.href = "/settings"; });
     add("☰ " + T("More (tab)"), () => { location.href = "/more"; });
     mB.append(E("div", "mut", T("Screens")), lk);

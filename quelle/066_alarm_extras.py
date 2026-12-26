@@ -742,6 +742,8 @@ def alx_morning(r, lang=None):
     except ValueError:
         span = ""
     sent = tr("Night", L) + (f" {span}" if span else "") + ": " + ", ".join(parts) + "."
+    if r.get("honest"):                                  # nobody can know «0 animals, 0 persons» (diary off, protection not on …): the sentence of «Letzte Nacht»
+        sent = r["honest"] + (f" ({span})" if span else "") + (" " + _ln_big(parts[2]) + "." if len(parts) > 2 else "")
     pics = [e for e in ev if e.get("img")]
     pics.sort(key=lambda e: (e.get("label") == "person", float(e.get("conf") or 0)), reverse=True)
     seen, pick = set(), []

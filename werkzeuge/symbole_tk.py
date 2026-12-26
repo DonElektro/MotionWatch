@@ -6,6 +6,7 @@ quelle/639zzzd_daten_symbole_tk.py (MWI_TK). Zur Laufzeit färbt tk_icon() (639z
 Dazu KA_TK: die Linien-Symbole der Felder von «Mehr» im Stil «Kacheln» (26 × 26, Strich 1.7), Formen aus KA_IC_JS der Webseite
 (Teil 639zzzzzzzzzzzzzv) und zwei eigene (KA_EIGEN). Fehlt KA_IC_JS in quelle/ (Zweig ohne die Web-Kacheln), bleibt KA_TK, wie es ist.
 
+  python3 werkzeuge/symbole_tk.py --letzte-nacht   # nur LN_TK («Letzte Nacht», Formen aus LN_PAGE)
   python3 werkzeuge/symbole_tk.py [--web DATEI]   # nach einer Änderung an MWI / KA_IC_JS, dann bauen (--web: anderer Ort von 639zzzzzzzzzzzzzv)
 """
 import ast
@@ -54,7 +55,29 @@ def ka_alt():
     raise SystemExit("KA_IC_JS fehlt in quelle/ und KA_TK ist noch leer: --web DATEI angeben")
 
 
+def letzte_nacht():
+    """«Letzte Nacht» im Fenster: dieselben Formen wie die Seite (IC in LN_PAGE) -> LN_TK in 639zzzzzzzzzzzzzzxb (nur dieser Block wird ersetzt)"""
+    from PIL import Image
+    from playwright.sync_api import sync_playwright
+    web = open(os.path.join(QUELLE, "639zzzzzzzzzzzzzzxa_letzte_nacht_seite.py"), encoding="utf-8").read()
+    formen = dict(re.findall(r'(\w+): "(M[^"]+)"', re.search(r"var IC = \{(.*?)\};", web, re.S).group(1)), x="M6 6l12 12M18 6L6 18")
+    zeilen = []
+    with sync_playwright() as pw:
+        br = pw.chromium.launch(); pg = br.new_page(viewport={"width": KA_N, "height": KA_N}, device_scale_factor=1)
+        for k, d in formen.items():
+            pg.set_content('<html><body style="margin:0;background:transparent"><svg width="%d" height="%d" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8" '
+                           'stroke-linecap="round" stroke-linejoin="round"><path d="%s"/></svg></body></html>' % (KA_N, KA_N, d))
+            im = Image.open(io.BytesIO(pg.screenshot(omit_background=True))).convert("RGBA")
+            zeilen.append('    "ln_%s": "%s",\n' % (k, base64.b64encode(zlib.compress(im.getchannel("A").tobytes(), 9)).decode()))
+        br.close()
+    ziel = os.path.join(QUELLE, "639zzzzzzzzzzzzzzxb_letzte_nacht_fenster.py"); t = open(ziel, encoding="utf-8").read()
+    t = re.sub(r"(?s)(\nLN_TK = \{\n).*?\n?\}\n", lambda m: m.group(1) + "".join(zeilen) + "}\n", t, count=1)
+    open(ziel, "w", encoding="utf-8").write(t); print("%d Symbole -> %s" % (len(zeilen), os.path.basename(ziel)))
+
+
 def main():
+    if "--letzte-nacht" in sys.argv:
+        return letzte_nacht()
     from PIL import Image
     from playwright.sync_api import sync_playwright
     web = sys.argv[sys.argv.index("--web") + 1] if "--web" in sys.argv else os.path.join(QUELLE, "639zzzzzzzzzzzzzv_stil_apple.py")

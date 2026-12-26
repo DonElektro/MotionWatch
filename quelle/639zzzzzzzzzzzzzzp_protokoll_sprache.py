@@ -2277,6 +2277,11 @@ de Tagebuch-Bild konnte nicht gespeichert werden: {0}
 fr Image du journal impossible à enregistrer : {0}
 it Immagine del diario non salvata: {0}
 rm Maletg dal diari betg memorisà: {0}
+= Diary switched on (window, «Last night»)
+de Tagebuch eingeschaltet (Fenster, «Letzte Nacht»)
+fr Journal activé (fenêtre, «La nuit dernière»)
+it Diario attivato (finestra, «La notte scorsa»)
+rm Diari activà (fanestra, «La notg passada»)
 = Diary: {0} ({1} s)
 de Tagebuch: {0} ({1} s)
 fr Journal : {0} ({1} s)
