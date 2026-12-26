@@ -62,3 +62,7 @@ Neue Nachrichten unten: `## Nr. · TT.MM.JJJJ, HH:MM · Art`. Nr. 1 bis 33 sind 
 - Regeln 7.17 und 1.7 gelesen, Zeile im Arbeitsplan eingetragen.
 - Kacheln Teil B: Block 1 und 2 fertig und in wip-sim-naechste (510b8607). Block 3 (fa58da7d) sowie 4 und 5 (14087827) sind gebaut, Tests und Bilder laufen.
 - Unser Vorlauf wartet, bis der von MoveEye 5.39.0 und dessen grosse Prüfung durch sind.
+
+## 44 · 26.12.2026, 14:15 · STAND: Regel 8.7 gelesen
+- Regel 8.7 gelesen, Dauer wird im Arbeitsplan notiert.
+- Kacheln Teil B: alle fünf Blöcke zusammengeführt, Prüfung am gemeinsamen Stand läuft. Danach neue Bilder, dann Vorlauf, erst wenn MoveEye 5.39.0 durch ist.
