@@ -35,6 +35,11 @@ static func zurueck(o: Object) -> void:
 static func feld(c: BoxContainer, art: String) -> void:
 	"""a box becomes a field (does nothing outside of «Kacheln»); call it while building"""
 	c.set_script(Feld)
+	feld_teil(c, art)
+
+
+static func feld_teil(c: BoxContainer, art: String) -> void:
+	"""the same for a box that already is a field (kacheln_fenster.gd, kachel_knopf.gd)"""
 	c.art = art
 	if art == "schalter":
 		c.set_meta("k_feld", true)

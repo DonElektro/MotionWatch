@@ -10,6 +10,7 @@ extends CanvasLayer
 
 const T = preload("res://scripts/i18n.gd")
 const UI = preload("res://scripts/ui_style.gd")
+const KF = preload("res://scripts/kacheln_fenster.gd")
 
 const SEPIA := """
 shader_type canvas_item;
@@ -266,6 +267,7 @@ func _bau_menu() -> void:
 	t.text = T.t("Pause")
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(t)
+	KF.titel(t)
 	_menu_gitter = GridContainer.new()                       # Handy quer (niedrig): zwei Spalten, sonst passt es nicht ins Bild
 	_menu_gitter.columns = 1
 	_menu_gitter.add_theme_constant_override("h_separation", 10)
@@ -288,12 +290,18 @@ func _bau_menu() -> void:
 			_fundbuch_btn.text = T.t("Fundbuch")
 			_fundbuch_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			_fundbuch_btn.pressed.connect(func(): fundbuch(true))
+			KF.kachel(b, "pad")
+			KF.kachel(_fundbuch_btn, "book")
 			b.custom_minimum_size = Vector2(120, 46)
 			_fundbuch_btn.custom_minimum_size = Vector2(120, 46)
 			zeile.add_child(b)
 			zeile.add_child(_fundbuch_btn)
 			continue
 		_menu_gitter.add_child(b)
+		if str(e[0]) == "Weiterspielen":
+			b.set_meta("k_blau", true)                         # («Kacheln»: the blue main button)
+		else:
+			KF.kachel(b, "flag")
 		if str(e[0]) == "Weiterspielen":                       # stuck in one step (kit_abenteuer.gd stecken_s(), 90 s or its «fest_s»): the way out
 			_abschnitt_btn = Button.new()
 			_abschnitt_btn.text = T.t("⏭ Zum nächsten Abschnitt springen")
@@ -320,6 +328,7 @@ func _bau_menu() -> void:
 	be.custom_minimum_size = Vector2(260, 46)
 	be.pressed.connect(func(): kit.zum_menue())
 	v.add_child(be)
+	KF.kachel(be, "power")
 	_hilfe = _label(14, Color(0.85, 0.9, 0.95))
 	_hilfe.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_hilfe.custom_minimum_size = Vector2(260, 0)
@@ -337,6 +346,8 @@ func _bau_menu() -> void:
 	hv.add_child(hilfe_griff)
 	hv.add_child(_hilfe)
 	_hilfe.visible = true
+	KF.fenster(kit.main, _menu, {"flach": func(): return KF.quer(_menu), "schalter2": true, "nach": _menu_ort, "bauen": _fundbuch_neu})
+	KF.fenster(kit.main, hilfe_panel, {"nach": _hilfe_ort})
 
 
 func fundbuch(on: bool) -> void:
@@ -349,6 +360,7 @@ func fundbuch(on: bool) -> void:
 		_fundbuch = preload("res://scripts/kit_fundbuch.gd").new(kit)
 		_fundbuch.zu = func(): fundbuch(false)
 		_menu.add_child(_fundbuch)
+		KF.neu(_menu)
 		_fundbuch.zu_btn.grab_focus()
 	else:
 		_menu.remove_child(_fundbuch)
@@ -359,10 +371,20 @@ func fundbuch(on: bool) -> void:
 	_menu_ort()
 
 
+func _fundbuch_neu() -> void:
+	"""the style was changed while the book is open: its pages are built for the new one"""
+	if _fundbuch != null:
+		fundbuch(false)
+		fundbuch(true)
+
+
 func _menu_ort() -> void:
-	_menu_gitter.columns = 2 if _vs().y < 480.0 and _vs().x >= 600.0 else 1
+	_menu_gitter.columns = 2 if _vs().y < 480.0 and _vs().x >= 600.0 and not UI.kacheln else 1
 	if _fundbuch != null:
 		_fundbuch.anpassen(_vs())
+	if UI.kacheln:
+		KF.mitte(_menu, 640.0 if _fundbuch != null or KF.quer(_menu) else 420.0)
+		return
 	_menu.size = Vector2.ZERO
 	_menu.position = (_vs() - _menu.get_combined_minimum_size()) * 0.5
 
@@ -843,6 +865,10 @@ func wahl(titel: String, optionen: Array, n: int, fertig: Callable) -> void:
 		_wahl_panel = null
 		fertig.call(gewaehlt.duplicate()))
 	v.add_child(ok)
+	KF.titel(t)
+	KF.fenster(kit.main, _wahl_panel, {"mitte": 440.0})
+	if UI.kacheln:
+		return
 	_wahl_panel.reset_size()
 	_wahl_panel.position = (_vs() - _wahl_panel.get_combined_minimum_size()) * 0.5
 
@@ -947,6 +973,10 @@ func ende(text: String, badges: Array, naechstes := -1, sek := 5.0) -> void:
 		b.custom_minimum_size = Vector2(240, 46)
 		b.pressed.connect(func(): kit.zum_menue())
 		v.add_child(b)
+	KF.titel(t)
+	KF.fenster(kit.main, _ende, {"mitte": 620.0})
+	if UI.kacheln:
+		return
 	_ende.position = (_vs() - _ende.get_combined_minimum_size()) * 0.5
 
 

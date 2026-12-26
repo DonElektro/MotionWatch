@@ -20,6 +20,7 @@ extends Node
 ##           gelaende (name | [names], ring) | anpassen (on)}   gang also takes strafe (+ links) and turn (+ links)
 
 const UI = preload("res://scripts/ui_style.gd")
+const KF = preload("res://scripts/kacheln_fenster.gd")
 const T = preload("res://scripts/i18n.gd")
 const MODELL = preload("res://scripts/roboter_modell.gd")
 const BEWEGUNG = preload("res://scripts/roboter_bewegung.gd")
@@ -998,6 +999,8 @@ func _build_ui() -> void:
 	panel.add_theme_stylebox_override("panel", UI.box(UI.PANEL, UI.LINE, 0, 10, 1))
 	row.add_child(panel)
 	_w["panel"] = panel
+	KF.fenster.call_deferred(main, panel, {"rund": 0, "rand": 12, "bauen": _stil_neu})   # (above «Hell» of the panel behind)
+	layer.layer = 63 if UI.kacheln else 62
 	var pv := VBoxContainer.new()
 	pv.add_theme_constant_override("separation", 8)
 	panel.add_child(pv)
@@ -1015,6 +1018,7 @@ func _build_ui() -> void:
 	tl.add_theme_color_override("font_color", AKZENT)
 	tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hd.add_child(tl)
+	KF.titel(tl)
 	_w["titel"] = tl
 	if feedback_on:                                   # Besitzer 29.11.2026: «Feedback» over MoveEye at the host (roboter_feedback.gd)
 		var fbb := Button.new()
@@ -1046,6 +1050,7 @@ func _build_ui() -> void:
 	_w["version"] = ver
 	var x := _close_btn(UI.TXT, T.t("Schliessen (Esc)"), close)
 	x.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	x.set_meta("k_x", true)
 	hd.add_child(x)
 	var akz := ColorRect.new()                        # a thin orange line under the head: the lab at a glance
 	akz.color = AKZENT
@@ -1261,6 +1266,10 @@ func _overlay(area: Control) -> void:
 	pip_cam.current = true
 	pip_vp.add_child(pip_cam)
 	add_child_pip()
+	KF.fenster.call_deferred(main, sp, {})
+	KF.fenster.call_deferred(main, vb, {"einzeln": true})
+	hint.set_meta("k_lassen", true)
+	sx.set_meta("k_x", true)
 	var box := PanelContainer.new()
 	box.add_theme_stylebox_override("panel", UI.box(UI.PANEL, UI.ACC, 8, 4, 2))
 	box.anchor_left = 1.0
@@ -1283,6 +1292,8 @@ func _overlay(area: Control) -> void:
 	cl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ch.add_child(cl)
 	ch.add_child(_close_btn(UI.TXT, T.t("Kamerabild ausblenden (K)"), func(): set_pip(false)))
+	ch.get_child(1).set_meta("k_x", true)
+	KF.fenster.call_deferred(main, box, {"rand": 8})
 	var tr := TextureRect.new()
 	tr.texture = pip_vp.get_texture()
 	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -1290,6 +1301,7 @@ func _overlay(area: Control) -> void:
 	tr.custom_minimum_size = Vector2(320, 200)
 	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bv.add_child(tr)
+	KF.bild(tr)
 	_w["pip_tex"] = tr
 	pip_box = box
 
@@ -1622,10 +1634,29 @@ func set_tab(t: String) -> void:
 	_sync_servo_sliders()
 
 
+func _stil_neu() -> void:
+	"""after «Stil» or light / dark changed: the parts the lab paints itself"""
+	if not is_open() or layer == null:
+		return
+	layer.layer = 63 if UI.kacheln else 62
+	for b in sym_knoepfe():
+		if b.has_meta("k_an"):
+			_paint_btn(b, bool(b.get_meta("k_an")[0]))
+	for tb in TABS:
+		if _w.get("tab_" + tb[0]) != null:
+			_paint_tab(_w["tab_" + tb[0]], tb[0] == tab and _such == "")
+	for x in VIEWS:
+		if _w.get("view_" + x[0]) != null:
+			_paint_btn(_w["view_" + x[0]], x[0] == view)
+	_paint_chips()
+
+
 func _paint_tab(b: Button, on: bool) -> void:
 	"""a tab: blue when active (like the active states in the simulator), symbol and name white"""
 	_paint_btn(b, on)
 	var col := Color.WHITE if on else UI.TXT
+	if UI.kacheln:
+		col = UI.ka("akz_t" if on else "txt")
 	var ic: Control = b.get_meta("icon", null)
 	if ic != null:
 		ic.set_meta("col", col)
@@ -1839,6 +1870,18 @@ func symbole_anwenden() -> void:
 
 
 func _paint_btn(b: Button, on: bool) -> void:
+	if UI.kacheln:                                    # the round parts of «Kacheln», blue while chosen
+		if b.has_meta("k_an") and b.get_meta("k_an") == [on, UI.theme_now] and b.get_theme_stylebox("normal").has_meta("k_fest"):
+			return
+		b.set_meta("k_an", [on, UI.theme_now])
+		for st in ["normal", "hover", "pressed", "focus"]:
+			var k := UI.ka_box("akz" if on else "fill")
+			for s in [[SIDE_LEFT, 12], [SIDE_RIGHT, 12], [SIDE_TOP, 6], [SIDE_BOTTOM, 6]]:
+				k.set_content_margin(s[0], s[1])
+			b.add_theme_stylebox_override(st, k)
+		b.add_theme_color_override("font_color", UI.ka("akz_t" if on else "txt"))
+		_sym_farbe(b, UI.ka("akz_t" if on else "txt"))
+		return
 	for st in ["normal", "hover", "pressed", "focus"]:
 		b.add_theme_stylebox_override(st, UI.box(UI.ACC if on else UI.FIELD, UI.ACC if on else UI.LINE, 8, 6, 1))
 	b.add_theme_color_override("font_color", Color.WHITE if on else UI.TXT)

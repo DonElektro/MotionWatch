@@ -6,6 +6,7 @@ extends Control
 ## Switched with the key T, from the panel (System), or from MoveEye (CONTROL action "tv").
 
 const UI = preload("res://scripts/ui_style.gd")
+const KF = preload("res://scripts/kacheln_fenster.gd")
 const Qr = preload("res://scripts/qr.gd")
 const Pics = preload("res://scripts/wizpics.gd")
 
@@ -98,6 +99,8 @@ func _ready() -> void:
 	var qbg := PanelContainer.new()
 	qbg.add_theme_stylebox_override("panel", UI.box(Color.WHITE, Color.WHITE, 12, 10, 0))
 	qrow.add_child(qbg)
+	qbg.set_meta("k_lassen", true)                       # («Kacheln»: the code stays black on white, also in «Hell»)
+	qbg.add_to_group("kachel_bild")
 	qr = TextureRect.new()
 	qr.custom_minimum_size = Vector2(200, 200)
 	qr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -118,6 +121,26 @@ func _ready() -> void:
 	feed.add_theme_color_override("font_color", UI.MUT)
 	feed.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(feed)
+	KF.fenster(main, topbar, {"rand": 14})
+	KF.fenster(main, side, {"rund": 0, "rand": 26, "bauen": _ort})
+
+
+func _ort() -> void:
+	"""«Kacheln» on a phone: the text below the picture (upright), smaller, so that no word breaks"""
+	var vs := get_viewport_rect().size
+	var hoch: bool = UI.kacheln and vs.x < 600.0
+	var klein: bool = hoch or (UI.kacheln and vs.y < 480.0)
+	side.anchor_left = 0.0 if hoch else (0.42 if klein else 0.66)
+	side.anchor_top = 0.5 if hoch else 0.0
+	var h = main.get("handy")
+	var frei: Rect2 = h.free_rect() if klein and h != null and h.on else Rect2(Vector2.ZERO, vs)   # (beside the bar of the phone)
+	side.offset_right = frei.end.x - vs.x
+	side.offset_bottom = frei.end.y - vs.y
+	big.add_theme_font_size_override("font_size", 28 if klein else 54)
+	sub.add_theme_font_size_override("font_size", 17 if klein else 24)
+	state_l.add_theme_font_size_override("font_size", 15 if klein else 22)
+	title.add_theme_font_size_override("font_size", 20 if klein else 30)
+	clock.add_theme_font_size_override("font_size", 20 if klein else 30)
 
 
 func set_on(v: bool, fullscreen := true) -> void:
@@ -127,6 +150,7 @@ func set_on(v: bool, fullscreen := true) -> void:
 	visible = v
 	position = Vector2.ZERO
 	size = get_viewport_rect().size
+	_ort()
 	if main.ui_layer != null:
 		main.ui_layer.visible = not v                    # all other buttons and pictures away
 	if v:
@@ -167,6 +191,7 @@ func _process(dt: float) -> void:
 	_t = 0.0
 	if size != get_viewport_rect().size:
 		size = get_viewport_rect().size
+		_ort()
 	var tm := Time.get_datetime_dict_from_system()
 	clock.text = "%02d:%02d" % [tm.hour, tm.minute]
 	var g = main.game
@@ -221,7 +246,9 @@ func _players(list: Array) -> void:
 		s.add_theme_font_size_override("font_size", 22)
 		s.add_theme_color_override("font_color", UI.MUT)
 		h.add_child(s)
+		KF.bild(dot)
 		plist.add_child(row)
+	KF.neu(side)
 
 
 func _clear_pics() -> void:
@@ -253,7 +280,9 @@ func _paint_wizard(m: Dictionary, g) -> void:
 				tr.custom_minimum_size = Vector2(320, 180)
 				tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 				tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+				KF.bild(tr)
 				pics.add_child(tr)
+		KF.neu(side)
 	pics.visible = not want.is_empty()
 	if g != null and g.open:
 		_set_qr(g.address(), "Mitspielen: QR-Code mit dem Handy scannen\n(gleiches WLAN)\n" + g.address())

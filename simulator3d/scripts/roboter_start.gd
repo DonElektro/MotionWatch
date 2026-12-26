@@ -8,6 +8,7 @@ extends RefCounted
 
 const T = preload("res://scripts/i18n.gd")
 const UI = preload("res://scripts/ui_style.gd")
+const KF = preload("res://scripts/kacheln_fenster.gd")
 const AUTOSTART_SEK := 3.0             # the start of the simulator first (scene, panel, news), then the lab
 const KLEIN_PT := 600.0
 
@@ -111,3 +112,5 @@ static func handy(r) -> void:
 	UI.primary(ok)
 	ok.pressed.connect(box.queue_free)
 	v.add_child(ok)
+	KF.titel(h)
+	KF.fenster(r.main, box, {})

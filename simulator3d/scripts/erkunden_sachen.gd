@@ -21,6 +21,7 @@ extends Node
 
 const T = preload("res://scripts/i18n.gd")
 const UI = preload("res://scripts/ui_style.gd")
+const KF = preload("res://scripts/kacheln_fenster.gd")
 const RS = preload("res://scripts/erkunden_rucksack.gd")
 const Welt = preload("res://scripts/erkunden_welt.gd")
 
@@ -192,6 +193,7 @@ func _ready() -> void:
 	_menu.add_child(_menu_scroll)
 	_menu_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_menu_scroll.add_child(_menu_box)
+	KF.fenster(main, _menu, {"rand": 12, "flach": func(): return KF.quer(_menu), "bauen": func(): if _menu.visible: _menu_bauen()})
 
 
 func rs() -> Dictionary:
@@ -594,6 +596,11 @@ func menu_offen() -> bool:
 	return _menu.visible
 
 
+const SYMBOL := {"lampe": "bulb", "feldstecher": "eye", "essen": "food", "kochen": "pot", "trinken": "drop", "auffuellen": "fill", "erste_hilfe": "aid",
+		"abseilen": "rope", "uebernachten": "tent", "moveeye": "scan", "ort": "pin", "uhr_zurueck": "zurueck", "uhr_vor": "vor", "fotomodus": "camera",
+		"touren": "weg"}                                       # («Kacheln»: the drawn symbol of each entry)
+
+
 func aktionen() -> Array:
 	"""[id, text, possible, why not] - what the menu offers now"""
 	var r := rs()
@@ -667,6 +674,7 @@ func _menu_bauen() -> void:
 		c.queue_free()
 	if seite == "touren" and person.touren != null and person.touren.warum_nicht() == "":
 		person.touren.seite_bauen(_menu_box)
+		KF.neu(_menu)
 		_wahl_zeigen()
 		return
 	seite = ""
@@ -678,6 +686,7 @@ func _menu_bauen() -> void:
 	ti.add_theme_font_size_override("font_size", 16)
 	ti.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	kopf.add_child(ti)
+	KF.titel(ti)
 	var zu := Button.new()
 	zu.text = "✕"
 	zu.name = "zu"
@@ -704,8 +713,10 @@ func _menu_bauen() -> void:
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		var id := str(e[0])
 		b.pressed.connect(func(): tu(id))
+		KF.kachel(b, str(SYMBOL.get(id, "star")))
 		g.add_child(b)
 	_menu_box.add_child(UI.small(T.t("PC: L Lampe · B Feldstecher · O Ort merken · , . Uhr · E abseilen · R dieses Menü"), UI.MUT))
+	KF.neu(_menu)
 	_wahl_zeigen()
 
 
@@ -732,9 +743,17 @@ func _wahl_zeigen() -> void:
 				break
 	for b in L:
 		if pad and str(b.name) == _wahl:
-			b.add_theme_stylebox_override("normal", UI.box(UI.FIELD, UI.ACC, 8, 6, 3))
+			if UI.kacheln:
+				var rk := UI.ka_box("panel" if b.has_meta("k_in") else "fill")
+				rk.border_color = UI.ka("acc")
+				rk.set_border_width_all(3)
+				b.add_theme_stylebox_override("normal", rk)
+			else:
+				b.add_theme_stylebox_override("normal", UI.box(UI.FIELD, UI.ACC, 8, 6, 3))
 			if b.is_inside_tree():
 				_menu_scroll.ensure_control_visible.call_deferred(b)
+		elif UI.kacheln and (b.has_meta("k_in") or b.name in [&"zu", &"zurueck"]):
+			b.add_theme_stylebox_override("normal", UI.ka_box("panel" if b.has_meta("k_in") else "fill"))
 		else:
 			b.remove_theme_stylebox_override("normal")
 
@@ -858,7 +877,7 @@ func _process(dt: float) -> void:
 			_menu.size = Vector2(mw, 0)
 			_menu.position = Vector2(m2.position.x, maxf(8.0, s.y - 8.0 - _menu.size.y))
 		for g in _menu_box.get_children():
-			if g is GridContainer:
+			if g is GridContainer and not UI.kacheln:
 				(g as GridContainer).columns = 1 if quer and mw < 372.0 else 2
 	if fernglas:
 		(_fg_maske.material as ShaderMaterial).set_shader_parameter("aspect", s.x / maxf(1.0, s.y))

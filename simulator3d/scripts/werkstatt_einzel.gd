@@ -547,6 +547,7 @@ func open_url(path: String, raw_name := "") -> void:
 
 
 func _side() -> void:
+	w.KF.neu.call_deferred(w.win)
 	var card = _ui.get("card")
 	if card == null or not is_instance_valid(card):
 		return

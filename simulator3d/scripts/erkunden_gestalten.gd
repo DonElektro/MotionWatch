@@ -10,6 +10,7 @@ extends CanvasLayer
 
 const T = preload("res://scripts/i18n.gd")
 const UI = preload("res://scripts/ui_style.gd")
+const KF = preload("res://scripts/kacheln_fenster.gd")
 const EF = preload("res://scripts/erkunden_figur.gd")
 const FK = preload("res://scripts/figur_kopf.gd")
 const RS = preload("res://scripts/erkunden_rucksack.gd")
@@ -64,6 +65,7 @@ func _ready() -> void:
 	ti.add_theme_font_size_override("font_size", 17)
 	ti.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	kopf.add_child(ti)
+	KF.titel(ti)
 	var fertig := Button.new()
 	fertig.name = "fertig"
 	fertig.focus_mode = Control.FOCUS_NONE
@@ -95,6 +97,7 @@ func _ready() -> void:
 		b.pressed.connect(func(): _wahl(_behalten(EF.zufall() if id == "zufall" else EF.DEFAULT.duplicate())))
 		unten.add_child(b)
 	get_viewport().size_changed.connect(_layout)
+	KF.fenster(main, panel, {"rand": 12, "bauen": func(): if offen: panel.custom_minimum_size = Vector2.ZERO; _bauen(); _layout()})
 
 
 func zeigen(on: bool) -> void:
@@ -127,6 +130,17 @@ func _layout() -> void:
 		var w := clampf(s.x * 0.36, 340.0, 460.0)
 		panel.position = Vector2(s.x - w - 10.0, 60.0)
 		panel.size = Vector2(w, s.y - 130.0)
+	if UI.kacheln:                                           # (bigger parts: a phone across needs the whole height; turned: smaller again)
+		var r := Rect2(panel.position, Vector2(panel.size.x, s.y * 0.54 - 70.0 if _handy() else s.y - 130.0))
+		if _handy():
+			r.size.x = s.x - 12.0
+		else:
+			r.size.x = clampf(s.x * 0.36, 340.0, 460.0)
+			if KF.quer(panel):
+				r = Rect2(s.x - r.size.x - 8.0, 8.0, r.size.x, s.y - 16.0)
+		panel.custom_minimum_size = Vector2.ZERO
+		panel.position = r.position
+		panel.size = r.size
 	panel.custom_minimum_size = panel.size
 
 
@@ -146,7 +160,21 @@ func setze(feld: String, wert) -> void:
 	_wahl(EF.setzen(person.figur_wahl(), feld, wert))
 
 
+func _gruppe() -> VBoxContainer:
+	"""«Kacheln»: what belongs together stands on one card; in the other styles straight on the page"""
+	if not UI.kacheln:
+		return _body
+	var v := UI.card(_body)
+	v.get_parent().add_theme_stylebox_override("panel", UI.ka_box("panel", UI.KA_RUND, 14))
+	return v
+
+
 func _bauen() -> void:
+	_bauen_teile()
+	KF.neu(panel)
+
+
+func _bauen_teile() -> void:
 	var ti: Label = panel.find_child("titel", true, false)
 	ti.text = T.t("Figur gestalten")
 	(panel.find_child("fertig", true, false) as Button).text = T.t("Fertig")
@@ -204,11 +232,12 @@ func _bauen() -> void:
 			_regler(feld, str(zeile[1]), float(fd[feld]), gross)
 			continue
 		var lb := UI.small(T.t(str(zeile[1])), UI.TXT)
-		_body.add_child(lb)
+		var karte := _gruppe()
+		karte.add_child(lb)
 		var fl := HFlowContainer.new()
 		fl.add_theme_constant_override("h_separation", 6)
 		fl.add_theme_constant_override("v_separation", 6)
-		_body.add_child(fl)
+		karte.add_child(fl)
 		if feld.begins_with("ex_") or feld in EF.SCHALTER:
 			var an: bool = bool(main.get(feld)) if feld.begins_with("ex_") else bool(fd[feld])
 			var gesperrt: bool = feld == "bart" and (str(fd["sex"]) != "m" or not str(fd["alter"]) in ["erw", "alt"])
@@ -220,7 +249,7 @@ func _bauen() -> void:
 				fl.add_child(b)
 				_knoepfe["%s=%s" % [feld, str(e[0]).to_lower()]] = b
 			if gesperrt:
-				_body.add_child(UI.small(T.t("Nur für erwachsene Männer"), UI.MUT))
+				karte.add_child(UI.small(T.t("Nur für erwachsene Männer"), UI.MUT))
 		elif EF.OPT.has(feld):
 			for o in EF.OPT[feld]:
 				var b2 := _chip(T.t(str(o[1])), str(fd[feld]) == str(o[0]), gross)
@@ -243,10 +272,11 @@ const WETTER := [["clear", "klar"], ["cloudy", "bewölkt"], ["rain", "Regen"], [
 
 func _welt_bauen(gross: bool) -> void:
 	"""Etappe 4: time of day, weather, remember the place, the photo mode"""
-	_body.add_child(UI.small(T.t("Tageszeit") + "  (" + person.sachen._zeit() + ")", UI.TXT))
+	var karte := _gruppe()
+	karte.add_child(UI.small(T.t("Tageszeit") + "  (" + person.sachen._zeit() + ")", UI.TXT))
 	var fl := HFlowContainer.new()
 	fl.add_theme_constant_override("h_separation", 6)
-	_body.add_child(fl)
+	karte.add_child(fl)
 	var h: float = float(main.hour())
 	for z in ZEITEN:
 		var b := _chip(T.t(str(z[1])), absf(h - float(z[0])) < 0.3, gross)
@@ -254,25 +284,29 @@ func _welt_bauen(gross: bool) -> void:
 		b.pressed.connect(func(): main.set_hour(w); _bauen())
 		fl.add_child(b)
 		_knoepfe["zeit=" + str(z[1])] = b
-	_body.add_child(UI.small(T.t("Wetter"), UI.TXT))
+	karte = _gruppe()
+	karte.add_child(UI.small(T.t("Wetter"), UI.TXT))
 	var fl2 := HFlowContainer.new()
 	fl2.add_theme_constant_override("h_separation", 6)
-	_body.add_child(fl2)
+	karte.add_child(fl2)
 	for wt in WETTER:
 		var b2 := _chip(T.t(str(wt[1])), str(main.weather) == str(wt[0]), gross)
 		var w2 := str(wt[0])
 		b2.pressed.connect(func(): main.weather = w2; main._settings_dirty = true; _bauen())
 		fl2.add_child(b2)
 		_knoepfe["wetter=" + w2] = b2
-	_body.add_child(UI.small(T.t("Ort"), UI.TXT))
+	karte = _gruppe()
+	karte.add_child(UI.small(T.t("Ort"), UI.TXT))
 	var o: Dictionary = person.extras.ort()
-	_body.add_child(UI.small(T.t("Gemerkt: %s") % str(o.get("name", "")) if not o.is_empty() else T.t("Noch kein Ort gemerkt"), UI.MUT))
+	karte.add_child(UI.small(T.t("Gemerkt: %s") % str(o.get("name", "")) if not o.is_empty() else T.t("Noch kein Ort gemerkt"), UI.MUT))
 	var b3 := _chip(T.t("Ort hier merken (nächstes Mal weiter hier)"), false, gross)
 	b3.pressed.connect(func(): person.extras.ort_merken(); _bauen())
+	KF.kachel(b3, "pin")
 	_body.add_child(b3)
 	_knoepfe["ort_merken"] = b3
 	var b4 := _chip(T.t("Fotomodus (P)"), false, gross)
 	b4.pressed.connect(func(): zeigen(false); person.extras.fotomodus(true))
+	KF.kachel(b4, "camera")
 	_body.add_child(b4)
 	_knoepfe["fotomodus"] = b4
 
@@ -280,10 +314,11 @@ func _welt_bauen(gross: bool) -> void:
 func _rucksack_bauen(gross: bool) -> void:
 	"""Etappe 3: pack like in the adventure - 30 / 50 / 70 L, every thing with − / +, weight and volume"""
 	var r: Dictionary = RS.norm(main.get("ex_rucksack"))
-	_body.add_child(UI.small(T.t("Rucksack"), UI.TXT))
+	var karte := _gruppe()
+	karte.add_child(UI.small(T.t("Rucksack"), UI.TXT))
 	var fl := HFlowContainer.new()
 	fl.add_theme_constant_override("h_separation", 6)
-	_body.add_child(fl)
+	karte.add_child(fl)
 	for pk in ["30", "50", "70"]:
 		var b := _chip(T.t(str(AbD.PACKS[pk][0])), str(r["pack"]) == pk, gross)
 		var w: String = pk
@@ -295,12 +330,13 @@ func _rucksack_bauen(gross: bool) -> void:
 	var sum := UI.small(T.t("%.1f kg (bequem bis %d kg) · %d von %d Liter") % [kg, int(RS.bequem(r)), int(RS.volumen(r)), int(RS.platz(r))],
 			UI.ORG if zu_schwer else UI.MUT)
 	sum.name = "summe"
-	_body.add_child(sum)
+	karte.add_child(sum)
+	karte = _gruppe()
 	for id in RS.ORDER:
 		var e: Array = RS.item(id)
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 6)
-		_body.add_child(row)
+		karte.add_child(row)
 		var lb := Label.new()
 		var n := RS.anzahl(r, id)
 		lb.text = "%s%s" % [T.t(str(e[0])), (" × %d" % n) if n > 1 else ""]
@@ -382,7 +418,7 @@ func _regler(feld: String, name_: String, wert: float, gross: bool) -> void:
 	"""Schieber -1..1: die Figur wird beim Loslassen neu gebaut"""
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
-	_body.add_child(row)
+	_gruppe().add_child(row)
 	var lb := UI.small(T.t(name_), UI.TXT)
 	lb.custom_minimum_size = Vector2(76, 0)
 	row.add_child(lb)

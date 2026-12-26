@@ -426,12 +426,12 @@ func springen() -> bool:
 func pause_knoepfe(row: Control, button: Callable) -> void:
 	"""maggie_story._pause: «Zum nächsten Ziel springen» (nach Stufe 3) und «Fenster zeigen / ausblenden»"""
 	if angebot:
-		button.call(row, T.t("Zum nächsten Ziel springen"), func():
+		story.KF.kachel(button.call(row, T.t("Zum nächsten Ziel springen"), func():
 			story._unpause()
-			springen())
-	button.call(row, T.t("Fenster ausblenden") if fenster_an else T.t("Fenster zeigen"), func():
+			springen()), "flag")
+	story.KF.kachel(button.call(row, T.t("Fenster ausblenden") if fenster_an else T.t("Fenster zeigen"), func():
 		fenster(not fenster_an)
-		story._unpause())
+		story._unpause()), "tv")
 
 
 func hilfe_text() -> String:

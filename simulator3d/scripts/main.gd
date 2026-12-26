@@ -4483,8 +4483,10 @@ func set_stil(v: String) -> void:
 	var war: bool = UI.kacheln
 	ui_stil = Stil.norm(v)
 	_settings_dirty = true
+	var KFen := preload("res://scripts/kacheln_fenster.gd")  # (menus over the game and own windows, Nr. sim-35)
 	if war:
 		Kach.bedienfeld(self, false)
+		KFen.stil(self, false)
 	Stil.apply(get_tree().root, ui_stil)
 	for b in fold_bodies + sub_bodies:
 		if is_instance_valid(b) and b.has_meta("paint"):
@@ -4497,6 +4499,8 @@ func set_stil(v: String) -> void:
 		mehr._paint_rows()
 	if UI.kacheln:
 		Kach.bedienfeld(self, true)
+		KFen.stil(self, true)
+	KFen.bauen()
 	if war or UI.kacheln:                                  # what is open now is built anew (sheet of the phone, «Spielen»)
 		if handy != null:
 			handy.stil_neu()

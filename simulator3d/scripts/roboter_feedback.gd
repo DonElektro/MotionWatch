@@ -11,6 +11,7 @@ extends PanelContainer
 
 const T = preload("res://scripts/i18n.gd")
 const UI = preload("res://scripts/ui_style.gd")
+const KF = preload("res://scripts/kacheln_fenster.gd")
 const Icons = preload("res://scripts/mehr_icons.gd")
 const PATH := "/demo/api/labor/feedback"
 const KINDS := [["bug", "Fehler", "bug"], ["idea", "Wunsch", "bulb"], ["praise", "Lob", "star"], ["question", "Frage", "question"]]
@@ -76,6 +77,10 @@ func _ready() -> void:
 	x.add_child(xi)
 	x.pressed.connect(close)
 	hd.add_child(x)
+	x.set_meta("k_x", true)
+	KF.titel(tl)
+	if labor != null and labor.get("main") != null:
+		KF.fenster.call_deferred(labor.main, self, {})
 	box.add_child(_wrap(UI.small(T.t("Fehler, Wünsche, Lob, Fragen – alles hilft. Die Nachricht geht über MoveEye anonym an den Entwickler: kein Name, keine Adresse, ausser du schreibst sie hinein."))))
 	var seg := GridContainer.new()                     # 4 in a row on the PC, 2 × 2 on a phone (_place)
 	seg.columns = 4

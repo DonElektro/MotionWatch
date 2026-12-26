@@ -15,6 +15,7 @@ extends RefCounted
 ## zuerst die Ansicht (werkstatt.gd). Tests: werkzeuge/werkstatt_unterlagen_test.gd.
 
 const UI = preload("res://scripts/ui_style.gd")
+const KF = preload("res://scripts/kacheln_fenster.gd")
 const WK = preload("res://scripts/werkstatt_klappen.gd")   # real-werkstatt-klappen: einklappbare Bereiche
 const T = preload("res://scripts/i18n.gd")
 const PFAD := "res://inhalte/gehaeuse/unterlagen.json"
@@ -537,6 +538,7 @@ func open(id: String) -> bool:
 	tl.add_theme_font_size_override("font_size", 17)
 	tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hd.add_child(tl)
+	KF.titel(tl)
 	_ui["titel"] = tl
 	var x := Button.new()
 	x.text = "✕"

@@ -509,10 +509,11 @@ func pause_knoepfe(r: Control) -> void:
 		h._set_pause(false)
 		h._set_pause(true))
 	b.name = "fenster"
+	h.KF.kachel(b, "tv")
 	if _geht():
-		h._button(r, T.t("Zurück zum Lager"), func():
+		h.KF.kachel(h._button(r, T.t("Zurück zum Lager"), func():
 			zu_fuss(false)
-			h._set_pause(false))
+			h._set_pause(false)), "house")
 
 
 func beginn() -> void:

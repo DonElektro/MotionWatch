@@ -17,6 +17,7 @@ extends RefCounted
 ## _process; /control {"action": "roboter", "do": "koerper", on, x, y, z, h, neigen, mitte} und {"do": "steuerung", profil}.
 
 const UI = preload("res://scripts/ui_style.gd")
+const KF = preload("res://scripts/kacheln_fenster.gd")
 const T = preload("res://scripts/i18n.gd")
 # roboter_bewegung.gd / roboter_anzeige.gd erst beim Gebrauch (nur das Labor): die Belegung von «Frei erkunden» und den Kapiteln
 # (erkunden_tasten.gd) braucht nur diese Datei und roboter_stick.gd - die Web-Ausgabe «Grossvater» lässt das Labor weg
@@ -1058,6 +1059,7 @@ func build(area: Control) -> void:
 	bar.mouse_filter = Control.MOUSE_FILTER_STOP
 	area.add_child(bar)
 	_ui["bar"] = bar
+	KF.fenster.call_deferred(lab.get("main"), bar, {"rand": 10})
 	var fl := HFlowContainer.new()
 	fl.add_theme_constant_override("h_separation", 10)
 	fl.add_theme_constant_override("v_separation", 6)
@@ -1489,6 +1491,9 @@ func open_map() -> void:
 	STICK.x_symbol(x, UI.TXT, 6.0)
 	x.pressed.connect(close_map)
 	hd.add_child(x)
+	KF.titel(tl)
+	x.set_meta("k_x", true)
+	KF.fenster.call_deferred(lab.get("main"), pc, {"rand": 12, "nach": _map_size})
 	var pl := UI.small("", UI.TXT)
 	v.add_child(pl)
 	_ui["map_pad"] = pl

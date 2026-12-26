@@ -484,6 +484,7 @@ static func heading(text: String) -> Label:
 	"""small spaced capitals, like the card titles on the page"""
 	var l := Label.new()
 	l.text = text.to_upper()
+	l.set_meta("k_roh", text)                          # («Kacheln»: a heading as it is written, kacheln_fenster.gd)
 	l.add_theme_font_override("font", heading_font())
 	l.add_theme_font_size_override("font_size", 11)
 	l.add_theme_color_override("font_color", MUT)
