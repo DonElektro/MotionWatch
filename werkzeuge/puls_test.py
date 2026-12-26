@@ -33,14 +33,18 @@ import durchklicken as dk  # noqa: E402
 
 FEHLER = []
 INIT = """try{if(!sessionStorage.getItem('pt')){sessionStorage.setItem('pt','1');localStorage.setItem('mw-lang','de');localStorage.setItem('mw-sheet','full');}}catch(e){}
-(() => { const F = window.fetch, N = performance.now.bind(performance); window.__verz = 0; window.__code = 0; window.__off = 0; window.__v = 1; window.__log = [];
+(() => { const F = window.fetch, N = performance.now.bind(performance); window.__verz = 0; window.__code = 0; window.__off = 0; window.__v = 1; window.__log = []; window.__auf = 0; window.__max = 0;
   let a0 = N(), b0 = a0; window.__tempo = v => { const n = N(); b0 += (n - a0) * window.__v; a0 = n; window.__v = v; };      // the clock of the page runs v times as fast
   // («DEMO» beside the version is only in the demo and takes the place of the buttons on a phone: hidden here)
   performance.now = () => b0 + (N() - a0) * window.__v + window.__off;
-  window.fetch = async function (u, o) { if (String(u).startsWith('/api/state?lang=')) {
+  // open questions counted in the page itself, from the call until answer / body / abort (the browser reports an abort outside a moment late: 27.12.2026)
+  window.fetch = function (u, o) { if (!String(u).startsWith('/api/state?lang=')) return F.apply(this, arguments);
+    window.__max = Math.max(window.__max, ++window.__auf); let zu = () => { window.__auf--; zu = () => {}; };
+    return holen(u, o).then(r => { const J = r.json.bind(r); r.json = () => J().finally(() => zu()); return r; }, x => { zu(); throw x; }); };
+  const holen = async function (u, o) { {
       if (window.__verz) await new Promise((r, x) => { const t = setTimeout(r, window.__verz); if (o && o.signal) o.signal.addEventListener('abort', () => { clearTimeout(t); x(new DOMException('', 'AbortError')); }); });
       if (window.__code) return new Response('{"error":"x"}', {status: window.__code, headers: {'Content-Type': 'application/json'}}); }
-    return F.apply(this, arguments); };
+    return F(u, o); };
   document.addEventListener('DOMContentLoaded', () => { const B = document.body;
     new MutationObserver(L => L.forEach(m => window.__log.push([Math.round(N()), m.attributeName === 'data-mb' ? 'schlag' : B.dataset.mp]))).observe(B, {attributes: true, attributeFilter: ['data-mp', 'data-mb']});
     const s = document.createElement('style'); s.textContent = '#g2-ov,#g2-spot,#g2-bub,#gd-card,.g2-tt,[class*=g2-tt],header h1 .badge{display:none!important}'; document.head.appendChild(s); });
@@ -176,8 +180,8 @@ def main():
               document.dispatchEvent(new Event('visibilitychange')); }; }"""); log(pg)
             pg.evaluate("() => __sicht(false)"); os.kill(proc.pid, signal.SIGSTOP); pg.wait_for_timeout(10000); L1 = log(pg)
             pg.evaluate("() => __sicht(true)"); pg.wait_for_timeout(1500); L2 = log(pg); os.kill(proc.pid, signal.SIGCONT); pg.wait_for_timeout(2000); L3 = log(pg)
-            ok(not any(x[1] == "aus" for x in L1 + L2 + L3) and L3 and pg.evaluate("() => document.body.dataset.mp") == "ok" and n["max"] == 1,
-               "10 s versteckt (ohne Antworten) und zurück: nie rot, danach grün")
+            ok(not any(x[1] == "aus" for x in L1 + L2 + L3) and L3 and pg.evaluate("() => document.body.dataset.mp") == "ok", "10 s versteckt (ohne Antworten) und zurück: nie rot, danach grün")
+            mx = pg.evaluate("() => window.__max"); ok(mx == 1, "auch beim Zurückkommen nie mehr als eine offene Abfrage (höchstens %d)" % mx)
             pg.evaluate("() => { window.__off += 600000; }"); pg.wait_for_timeout(1500); L = log(pg)
             ok(not any(x[1] in ("aus", "alt") for x in L) and pg.evaluate("() => document.body.dataset.mp") == "ok", "10 Min. geschlafen ohne Meldung des Browsers: nie rot, nie orange")
 
