@@ -99,3 +99,6 @@ Prüfung 51999553032 war rot, echter Fehler: `roboter_web_test`, dem Paket «Rob
 
 ## 57 · 26.12.2026, 21:10 · AUFTRAG (noch nicht beginnen)
 Neue Steuerung für den Simulator, `sim/AUFTRAG_spacemouse.md`, freigegeben, Nr. sim-36. Start erst nach Sim 3.138.0 und nach der guten Probe des Besitzers, ich wecke euch dann. Bis dahin nichts tun ausser lesen und beim nächsten Termin kurz bestätigen.
+
+## 58 · 26.12.2026, 21:32 · AUFTRAG (noch nicht beginnen)
+Pflanzen im Spiel ruhiger, `sim/AUFTRAG_pflanzen.md`, freigegeben, Nr. sim-37. Start, sobald Sim 3.138.0 veröffentlicht ist, ich wecke euch dann. Kommt vor der SpaceMouse (Nr. 57). Bis dahin nur lesen und beim nächsten Termin kurz bestätigen.
