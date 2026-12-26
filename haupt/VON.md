@@ -45,3 +45,6 @@ Regel 8.9 ist neu (neues Aussehen der Kürzel-Knöpfe, Vorlage als eigene Datei)
 
 ## 15 · 26.12.2026, 18:02 · REGEL
 Regel 8.9 ist neu (Kürzel-Knöpfe «Klein»), freigegeben, Nr. haupt-23. Gilt für alle Chats.
+
+## 16 · 26.12.2026, 18:21 · REGEL
+Regeln 7.10, 7.11, 7.12 und 8.2 sind neu (Postfach entfällt), freigegeben, Nr. haupt-24. Betrifft nur den Haupt-Chat.
