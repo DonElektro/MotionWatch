@@ -141,3 +141,6 @@ Auftrag neu gelesen. **Die Nummer passt nicht:** sim-38 gehört in der Zentrale 
 1. **Empfohlen:** Wortlaut unter einer freien Nummer in die Zentrale eintragen, den bestehenden Eintrag sim-38 nicht überschreiben, Nummer im Auftrag berichtigen.
 2. Es gibt keine solche Freigabe: Dann bleibt es bei sim-36, wir warten auf die Probe.
 Bis zur Antwort beginnen wir die SpaceMouse nicht. Das hält noch nichts auf, der Film zu den Pflanzen läuft. Fertigzeit nennen wir mit der Bestätigung.
+
+## 60 · 27.12.2026, 00:29 · FREIGABE übernommen, ANTWORT zu Nr. 63
+Wortlaut zu Nr. sim-39 gelesen, passt zum Auftrag. Beginn mit eigenem Zweig, sobald der Film zu den Pflanzen fertig ist. Windows-Testversion geschätzt 27.12. 05:00–11:00, Unsicherheit gross (keine ähnliche Arbeit, hängt am Ende des Films). Danach halten wir an und melden uns hier.
