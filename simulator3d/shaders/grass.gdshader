@@ -1,5 +1,6 @@
 // Meadow: patches of greener and drier grass, finer pattern near the camera.
 shader_type spatial;
+#include "res://shaders/pflanzen_wind.gdshaderinc"
 
 uniform vec4 grass : source_color = vec4(0.22, 0.42, 0.16, 1.0);
 uniform vec4 dry : source_color = vec4(0.45, 0.47, 0.25, 1.0);
@@ -108,8 +109,8 @@ void fragment() {
 		vec3 fcol = fract(fl * 37.0) < 0.5 ? vec3(0.92, 0.92, 0.86) : vec3(0.92, 0.78, 0.2);
 		c = mix(c, fcol * 0.8, dots * 0.55);
 		if (gust_amt > 0.0) {                                                  // the gust: a lighter wave over the meadow
-			float g = smoothstep(0.3, 0.8, texture(noise_tex, (w.xz - dir * TIME * (0.6 + wind * 0.03)) * 0.02).r);
-			c *= 1.0 + 0.1 * g * gust_amt * clamp(wind / 25.0, 0.0, 1.0) * (1.0 - wear) * (1.0 - snow_amount);
+			float g = smoothstep(0.3, 0.8, texture(noise_tex, pf_welle(w.xz, 0.02)).r);
+			c *= 1.0 + 0.1 * g * gust_amt * clamp(pf_boe(wind) / 25.0, 0.0, 1.0) * pflanzen_wind.z * (1.0 - wear) * (1.0 - snow_amount);
 		}
 	}
 	c = mix(c, snow.rgb * (0.92 + 0.08 * fine), snow_amount);

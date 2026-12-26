@@ -2,6 +2,7 @@
 // Licht, das durch die Blätter scheint. Vertex-Farbe (sRGB), Alpha = Höhe (Wind).
 shader_type spatial;
 render_mode cull_disabled;
+#include "res://shaders/pflanzen_wind.gdshaderinc"
 
 uniform sampler2D noise_tex : repeat_enable;
 uniform float hell = 1.0;
@@ -18,7 +19,7 @@ void vertex() {
 	float rnd = fract(sin(dot(w.xz, vec2(12.9898, 78.233))) * 43758.5453);
 	float th = smoothstep(fade_far - 18.0, fade_far, length(w - CAMERA_POSITION_WORLD));
 	VERTEX *= smoothstep(th * 1.25 - 0.2, th * 1.25 + 0.0001, rnd * 0.95 + 0.05);
-	float s = sin(TIME * (1.6 + 0.04 * wind) + w.x * 0.7 + w.z * 0.5) * (0.02 + 0.004 * wind) * h * 4.0;
+	float s = sin(1.6 * pf_t() + 0.04 * pf_w() + w.x * 0.7 + w.z * 0.5) * (0.02 + 0.004 * pf_ruhe(wind)) * h * 4.0 * pflanzen_wind.z;
 	VERTEX.x += s;
 	VERTEX.z += s * 0.6;
 }

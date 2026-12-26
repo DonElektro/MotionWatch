@@ -71,8 +71,8 @@ func _process(_dt: float) -> void:
 		return
 	if absf(float(m.wind) - _wind) > 0.5:
 		_wind = float(m.wind)
-		_mat.set_shader_parameter("wind", _wind)
-		_mat_h.set_shader_parameter("wind", _wind)
+		_mat.set_shader_parameter("wind", maxf(_wind, 0.01))
+		_mat_h.set_shader_parameter("wind", maxf(_wind, 0.01))
 	var lp: Vector3 = bt.tal.global_transform.affine_inverse() * m.view_cam.global_position
 	var c := Vector2(lp.x, lp.z)
 	if c.distance_to(_letzte) > 2.0:

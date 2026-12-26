@@ -5,6 +5,7 @@
 // Far away the cards shrink to nothing (the crown stays) - no shimmer, less to draw.
 shader_type spatial;
 render_mode cull_disabled, depth_draw_opaque;
+#include "res://shaders/pflanzen_wind.gdshaderinc"
 
 uniform sampler2D leaf_tex : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D noise_tex;
@@ -30,19 +31,22 @@ void vertex() {
 	float shrink = 1.0 - smoothstep(far * 0.7, far, d);
 	VERTEX *= shrink;
 	// sway like the crown (foliage.gdshader): origin of the part + height in it
-	float a = wind / 60.0 * (1.0 - 0.75 * bare);
+	float kb = (1.0 - 0.75 * bare) / 60.0;
+	float a = pf_boe(wind) * kb;
+	float aw = pf_w() * kb;
+	float st = pflanzen_wind.z;
 	float up = clamp(INSTANCE_CUSTOM.w, 0.0, 2.0);
-	float s = sin(TIME * (1.2 + a) + cw.x * 0.37 + cw.z * 0.21);
-	float f = sin(TIME * 4.3 + cw.z + (INSTANCE_CUSTOM.w - 1.0) * 3.0) * 0.25;
-	vec3 sway = vec3((s + f) * a * 0.35 * up * (1.0 - 0.5 * gust_amt), 0.0, (s * 0.4) * a * 0.2 * up * (1.0 - 0.5 * gust_amt));
+	float s = sin(1.2 * pf_t() + aw + cw.x * 0.37 + cw.z * 0.21);
+	float f = sin(4.3 * pf_t() + cw.z + (INSTANCE_CUSTOM.w - 1.0) * 3.0) * 0.25;
+	vec3 sway = vec3((s + f) * a * st * 0.35 * up * (1.0 - 0.5 * gust_amt), 0.0, (s * 0.4) * a * st * 0.2 * up * (1.0 - 0.5 * gust_amt));
 	vec3 vw0 = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vec3 vw = vw0;
 	if (gust_amt > 0.0) {
-		float g = smoothstep(0.3, 0.8, texture(noise_tex, (cw.xz - dir * TIME * (0.6 + wind * 0.03)) * 0.02).r);
-		float lean = (0.3 + 1.1 * g) * a + sin(TIME * (1.6 + a) + cw.x * 0.5) * 0.25 * a * g;
-		sway += vec3(dir.x, 0.0, dir.y) * lean * 0.3 * up * gust_amt;
+		float g = smoothstep(0.3, 0.8, texture(noise_tex, pf_welle(cw.xz, 0.02)).r);
+		float lean = (0.3 + 1.1 * g) * a + sin(1.6 * pf_t() + aw + cw.x * 0.5) * 0.25 * a * g;
+		sway += vec3(dir.x, 0.0, dir.y) * lean * st * 0.3 * up * gust_amt;
 	}
-	float flutter = sin(TIME * (6.0 + 6.0 * a) + vw.x * 5.0 + vw.y * 4.0 + vw.z * 6.0) * 0.03 * min(a * 2.0 + 0.15, 1.2);
+	float flutter = sin(6.0 * pf_t() + 6.0 * aw + vw.x * 5.0 + vw.y * 4.0 + vw.z * 6.0) * 0.03 * min(a * 2.0 + 0.15, 1.2) * pflanzen_wind.w;
 	vw += sway + vec3(flutter, flutter * 0.6, -flutter);
 	VERTEX += inverse(mat3(MODEL_MATRIX)) * (vw - vw0);
 	wpos = vw;

@@ -171,8 +171,8 @@ func _process(_dt: float) -> void:
 		return
 	if absf(float(m.wind) - _wind) > 0.5:                # wind for the tufts and flowers (gusts: wind_fx.gd blade_mats)
 		_wind = float(m.wind)
-		_mat_g.set_shader_parameter("wind", _wind)
-		Streu.flower_mat(m).set_shader_parameter("wind", _wind)
+		_mat_g.set_shader_parameter("wind", maxf(_wind, 0.01))
+		Streu.flower_mat(m).set_shader_parameter("wind", maxf(_wind, 0.01))
 	var lp: Vector3 = bt.tal.global_transform.affine_inverse() * cam.global_position
 	var c := Vector2(lp.x, lp.z)
 	if c.distance_to(_last) > 2.0:

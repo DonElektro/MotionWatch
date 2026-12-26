@@ -6,6 +6,7 @@
 // der Sichtweite werden die Büschel einzeln kleiner (kein Strich).
 shader_type spatial;
 render_mode cull_disabled;
+#include "res://shaders/pflanzen_wind.gdshaderinc"
 
 uniform sampler2D noise_tex : repeat_enable;
 uniform sampler2D t_halme : source_color, filter_linear_mipmap, repeat_disable;
@@ -36,13 +37,15 @@ void vertex() {
 	float big = 1.0 + 0.5 * smoothstep(10.0, 24.0, cd);                          // the ones that stay: wider (same cover)
 	VERTEX *= smoothstep(th * 1.25 - 0.2, th * 1.25 + 0.0001, rnd * 0.95 + 0.05) * vec3(big, 1.0, big);
 	// wind: the tips sway, gusts lean them (the same wave as gras_halme.gdshader / foliage)
-	float s = sin(TIME * (1.6 + wind / 30.0) + o.x * 0.45 + o.z * 0.3) + 0.35 * sin(TIME * 4.1 + o.x * 2.0);
-	vec3 bend = vec3(s * 0.09, 0.0, s * 0.04) * (0.1 + wind / 45.0) * hk;
+	float wd = pf_ruhe(wind);
+	float st = pflanzen_wind.z;
+	float s = sin(1.6 * pf_t() + pf_w() / 30.0 + o.x * 0.45 + o.z * 0.3) + 0.35 * sin(4.1 * pf_t() + o.x * 2.0);
+	vec3 bend = vec3(s * 0.09, 0.0, s * 0.04) * (0.1 + wd / 45.0) * hk * st;
 	v_gust = 0.0;
 	if (gust_amt > 0.0) {
-		float g = smoothstep(0.3, 0.8, textureLod(noise_tex, (o.xz - dir * TIME * (0.6 + wind * 0.03)) * 0.02, 0.0).r);
-		bend = bend * (1.0 - 0.4 * gust_amt) + vec3(dir.x, 0.0, dir.y) * (0.25 + 1.2 * g) * (0.08 + wind / 40.0) * 0.12 * hk * gust_amt;
-		v_gust = g * gust_amt * clamp(wind / 25.0, 0.0, 1.0);
+		float g = smoothstep(0.3, 0.8, textureLod(noise_tex, pf_welle(o.xz, 0.02), 0.0).r);
+		bend = bend * (1.0 - 0.4 * gust_amt) + vec3(dir.x, 0.0, dir.y) * (0.25 + 1.2 * g) * (0.08 + wd / 40.0) * 0.12 * hk * gust_amt * st;
+		v_gust = g * gust_amt * clamp(wd / 25.0, 0.0, 1.0) * st;
 	}
 	mat3 mb = mat3(MODEL_MATRIX);
 	VERTEX += (transpose(mb) * bend) / max(dot(mb[0], mb[0]), 0.0001);

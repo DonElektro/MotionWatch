@@ -50,3 +50,19 @@ limits/spatial_indexer/threaded_cull_minimum_instances.web=1000000
 [physics]
 
 common/physics_ticks_per_second=30
+
+[shader_globals]
+
+; gemeinsamer Wind aller Pflanzen (Nr. sim-37): shaders/pflanzen_wind.gdshaderinc, gesetzt von scripts/wind_fx.gd
+pflanzen_takt={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+pflanzen_wind={
+"type": "vec4",
+"value": Vector4(8, 8, 1, 1)
+}
+pflanzen_weg={
+"type": "vec2",
+"value": Vector2(0, 0)
+}

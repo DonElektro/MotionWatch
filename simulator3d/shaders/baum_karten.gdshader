@@ -12,6 +12,7 @@
 shader_type spatial;
 render_mode cull_disabled, depth_draw_opaque;
 
+#include "res://shaders/pflanzen_wind.gdshaderinc"
 #include "res://shaders/baum_wind.gdshaderinc"
 
 uniform sampler2D leaf_tex : filter_linear_mipmap, repeat_disable;
@@ -67,23 +68,26 @@ void vertex() {
 		VERTEX = vec3(0.0);                        // far away: the far picture; in autumn / winter the tufts fall one by one
 		wpos = cardw;
 	} else {
-		float a = wind / 60.0 * (1.0 - 0.75 * bare);
-		float s = sin(TIME * (1.2 + a) + cw.x * 0.37 + cw.z * 0.21);
-		float f = sin(TIME * 4.3 + cw.z + (up - 1.0) * 3.0) * 0.25;
-		vec3 sway = vec3((s + f) * a * 0.35 * up * (1.0 - 0.5 * gust_amt), 0.0, (s * 0.4) * a * 0.2 * up * (1.0 - 0.5 * gust_amt));
+		float kb = (1.0 - 0.75 * bare) / 60.0;
+		float a = pf_boe(wind) * kb;
+		float aw = pf_w() * kb;
+		float st = pflanzen_wind.z;
+		float s = sin(1.2 * pf_t() + aw + cw.x * 0.37 + cw.z * 0.21);
+		float f = sin(4.3 * pf_t() + cw.z + (up - 1.0) * 3.0) * 0.25;
+		vec3 sway = vec3((s + f) * a * st * 0.35 * up * (1.0 - 0.5 * gust_amt), 0.0, (s * 0.4) * a * st * 0.2 * up * (1.0 - 0.5 * gust_amt));
 		vec3 vw0 = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 		vec3 vw = vw0;
 		if (gust_amt > 0.0) {
-			float g = smoothstep(0.3, 0.8, texture(noise_tex, (cw.xz - dir * TIME * (0.6 + wind * 0.03)) * 0.02).r);
-			float lean = (0.3 + 1.1 * g) * a + sin(TIME * (1.6 + a) + cw.x * 0.5) * 0.25 * a * g;
-			sway += vec3(dir.x, 0.0, dir.y) * lean * 0.3 * up * gust_amt;
+			float g = smoothstep(0.3, 0.8, texture(noise_tex, pf_welle(cw.xz, 0.02)).r);
+			float lean = (0.3 + 1.1 * g) * a + sin(1.6 * pf_t() + aw + cw.x * 0.5) * 0.25 * a * g;
+			sway += vec3(dir.x, 0.0, dir.y) * lean * st * 0.3 * up * gust_amt;
 		}
 		// the branch the card sits on (continuous in space: the bark tube under it moves the same way)
-		sway += ast_sway(cardw, cw, a, dir, TIME);
+		sway += ast_sway(cardw, cw, a, dir, aw) * st;
 		// leaves flutter about their own twig (broad leaves much more than needles); gusts make it stronger
-		float fl_amp = 0.035 * min(a * 2.0 + 0.12, 1.3) * (1.0 - conifer * 0.75);
+		float fl_amp = 0.035 * min(a * 2.0 + 0.12, 1.3) * (1.0 - conifer * 0.75) * pflanzen_wind.w;
 		vec3 rel = vw0 - cardw;
-		float ph = drop * 6.2831 + TIME * (5.5 + 7.0 * a);
+		float ph = drop * 6.2831 + 5.5 * pf_t() + 7.0 * aw;
 		vec3 flutter = vec3(sin(ph), 0.6 * sin(ph * 1.37 + 1.0), -sin(ph * 0.83 + 2.0)) * fl_amp * (0.4 + length(rel));
 		vw += sway + flutter;
 		VERTEX += inverse(mat3(MODEL_MATRIX)) * (vw - vw0);

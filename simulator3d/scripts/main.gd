@@ -2720,7 +2720,7 @@ func _update_sky() -> void:
 		gm.set_shader_parameter("wet", 1.0 if weather == "rain" else 0.0)
 	var w_now := wind * gust()
 	for fm in foliage_mats:
-		fm.set_shader_parameter("wind", w_now)
+		fm.set_shader_parameter("wind", maxf(w_now, 0.01))   # (0 = still; Stärke und Takt: wind_fx.gd)
 	for cm in cloth_mats:
 		cm.set_shader_parameter("wind", w_now)
 	if fireflies != null:

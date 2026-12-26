@@ -14,6 +14,7 @@ shader_type spatial;
 // shadows_disabled (22.12.2026): the picture stands in the middle of its own shadow caster (cone / ball) - it would be black
 // between the near / far switch and the end of the shadows; the shading comes from the baked normals.
 render_mode cull_disabled, depth_draw_opaque, shadows_disabled;
+#include "res://shaders/pflanzen_wind.gdshaderinc"
 
 uniform sampler2D imp_tex : filter_linear_mipmap, repeat_disable;
 uniform sampler2D imp_nrm : filter_linear_mipmap, repeat_disable;
@@ -68,7 +69,8 @@ void vertex() {
 	// Round 2: with a band the picture is there in full from its beginning; the near tree in front of it thins out (dithered)
 	// - through its holes you see the picture, not the sky: no visible raster at the switch
 	v_fade = fade_band > 0.0 ? step(near_d - fade_band, dcam) : step(near_d, dcam);
-	float a = wind / 60.0;
+	float a = pf_boe(wind) / 60.0 * pflanzen_wind.z;
+	float aw = pf_w() / 60.0;
 	vec3 w;
 	if (imp > 0.5) {
 		vec3 ctr = foot + vec3(0.0, mid * sy, 0.0);
@@ -81,7 +83,7 @@ void vertex() {
 		vec3 hz = vec3(v.x, 0.0, v.z);
 		vec3 right = length(hz) > 0.001 ? normalize(cross(vec3(0.0, 1.0, 0.0), hz)) : vec3(1.0, 0.0, 0.0);
 		vec3 upv = normalize(cross(v, right));
-		float sway = sin(TIME * (1.2 + a) + foot.x * 0.37 + foot.z * 0.21) * a * 0.35 * VERTEX.y * VERTEX.y;
+		float sway = sin(1.2 * pf_t() + aw + foot.x * 0.37 + foot.z * 0.21) * a * 0.35 * VERTEX.y * VERTEX.y;
 		w = ctr + right * (VERTEX.x * size.x * sx + sway) + upv * ((VERTEX.y - 0.5) * size.y * sy);
 		// which frames: direction round the tree in its own space, height of the camera
 		float yaw = atan(-MODEL_MATRIX[0].z, MODEL_MATRIX[0].x);
@@ -97,7 +99,7 @@ void vertex() {
 		to_cam.y = 0.0;
 		to_cam = length(to_cam) > 0.01 ? normalize(to_cam) : vec3(0.0, 0.0, 1.0);
 		vec3 right = normalize(cross(vec3(0.0, 1.0, 0.0), to_cam));
-		float sway = sin(TIME * (1.2 + a) + foot.x * 0.37 + foot.z * 0.21) * a * 0.5 * VERTEX.y * VERTEX.y;
+		float sway = sin(1.2 * pf_t() + aw + foot.x * 0.37 + foot.z * 0.21) * a * 0.5 * VERTEX.y * VERTEX.y;
 		w = foot + right * (VERTEX.x * size.x * sx * flip) + vec3(0.0, VERTEX.y * size.y * sy, 0.0) + right * sway;
 		v_n = normalize(to_cam + right * VERTEX.x * 1.4 + vec3(0.0, 0.25, 0.0));
 		v_r = right;

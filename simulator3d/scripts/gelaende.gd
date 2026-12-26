@@ -410,7 +410,7 @@ func _process(dt: float) -> void:
 		var w_now: float = float(main.wind) * float(main.gust())
 		var tint = main.grass_mat.get_shader_parameter("grass")
 		for vm in veg_mats:
-			vm.set_shader_parameter("wind", w_now)
+			vm.set_shader_parameter("wind", maxf(w_now, 0.01))
 			if tint != null:
 				vm.set_shader_parameter("tint", tint)
 		_apply_cloud(false)

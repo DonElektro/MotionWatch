@@ -89,7 +89,7 @@ func _process(dt: float) -> void:
 	if _gras_mat != null:                                        # die Büschel folgen der Farbe der Wiese (Monat)
 		var g3 := _lin(m.grass_mat.get_shader_parameter("grass"))
 		_gras_mat.set_shader_parameter("grass_tint", g3 / _gras0 * GRAS_HELL)
-		_gras_mat.set_shader_parameter("wind", float(m.wind))
+		_gras_mat.set_shader_parameter("wind", maxf(float(m.wind), 0.01))
 
 
 static func _lin(c) -> Vector3:

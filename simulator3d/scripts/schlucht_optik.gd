@@ -900,12 +900,12 @@ func _pflanzen(w: Dictionary) -> void:
 	gm.set_shader_parameter("fade_far", weit)
 	gm.set_shader_parameter("tal_inv", bt.tal.global_transform.affine_inverse())
 	gm.set_shader_parameter("grass_tint", GRAS_TON)
-	gm.set_shader_parameter("wind", float(m.wind))
+	gm.set_shader_parameter("wind", maxf(float(m.wind), 0.01))
 	_merken(gm, true)
 	_gras_mt = gm
 	var fm: ShaderMaterial = Streu.flower_mat(m).duplicate()
 	fm.set_shader_parameter("fade_far", weit)
-	fm.set_shader_parameter("wind", float(m.wind))
+	fm.set_shader_parameter("wind", maxf(float(m.wind), 0.01))
 	fm.set_shader_parameter("snow_amount", 0.0)
 	_merken(fm, true)
 	var rng := RandomNumberGenerator.new()
@@ -967,7 +967,7 @@ func _pflanzen(w: Dictionary) -> void:
 	fa.shader = load("res://shaders/farn.gdshader")
 	fa.set_shader_parameter("noise_tex", m.noise_tex)
 	fa.set_shader_parameter("fade_far", weit)
-	fa.set_shader_parameter("wind", float(m.wind))
+	fa.set_shader_parameter("wind", maxf(float(m.wind), 0.01))
 	if int(w["farn"]) > 0:
 		_merken(fa, true)
 		_farn_mt = fa

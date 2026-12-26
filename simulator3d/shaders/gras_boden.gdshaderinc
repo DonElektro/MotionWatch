@@ -3,6 +3,7 @@
 //   - near (near_k > 0): the owner's close-up meadow photo on the green parts, tinted to the colour there (photo / its mean)
 //   - far ring: grass texture and flower speckles where no grass clumps stand
 //   - gust sheen: the same wave as grass blades and crowns (wind_fx.gd sets wind, gust_amt, dir)
+#include "res://shaders/pflanzen_wind.gdshaderinc"
 uniform float p2 = 0.0;
 uniform sampler2D p2_wiese : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float p2_scale = 0.3;
@@ -29,8 +30,8 @@ vec3 p2_boden(vec3 c, vec2 wxz, float dc, float green, float near_k, sampler2D n
 	vec3 fcol = fract(fl * 37.0) < 0.5 ? vec3(0.92, 0.92, 0.86) : vec3(0.92, 0.78, 0.2);
 	c = mix(c, fcol * 0.8, dots * 0.5);
 	if (gust_amt > 0.0) {
-		float g = smoothstep(0.3, 0.8, texture(nz, (wxz - dir * TIME * (0.6 + wind * 0.03)) * 0.02).r);
-		c *= 1.0 + 0.1 * g * gust_amt * clamp(wind / 25.0, 0.0, 1.0) * green;
+		float g = smoothstep(0.3, 0.8, texture(nz, pf_welle(wxz, 0.02)).r);
+		c *= 1.0 + 0.1 * g * gust_amt * clamp(pf_boe(wind) / 25.0, 0.0, 1.0) * pflanzen_wind.z * green;
 	}
 	return c;
 }

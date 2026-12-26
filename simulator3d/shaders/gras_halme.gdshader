@@ -2,6 +2,7 @@
 // clump (the tip sways in the wind, the root stays). Snow covers them partly, cloud shadows like the ground.
 shader_type spatial;
 render_mode cull_disabled;
+#include "res://shaders/pflanzen_wind.gdshaderinc"
 
 uniform float wind = 0.0;               // km/h
 uniform float stiff = 1.0;              // flowers a bit stiffer than grass
@@ -31,16 +32,18 @@ varying float v_gust;
 void vertex() {
 	vec3 wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	tip = clamp(VERTEX.y / 0.5, 0.0, 1.0);
-	float a = (0.15 + wind / 45.0) / stiff;
-	float s = sin(TIME * (1.6 + wind / 30.0) + wp.x * 0.45 + wp.z * 0.3) + 0.35 * sin(TIME * 4.1 + wp.x * 2.0);
+	float wd = pf_boe(wind);
+	float st = pflanzen_wind.z;
+	float a = (0.15 + wd / 45.0) / stiff * st;
+	float s = sin(1.6 * pf_t() + pf_w() / 30.0 + wp.x * 0.45 + wp.z * 0.3) + 0.35 * sin(4.1 * pf_t() + wp.x * 2.0);
 	vec3 bend = vec3(s * 0.09, 0.0, s * 0.04) * a * tip * tip;
 	vec3 o = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;            // the clump (MultiMesh instance)
 	v_gust = 0.0;
 	if (gust_amt > 0.0) {
-		float g = smoothstep(0.3, 0.8, texture(noise_tex, (o.xz - dir * TIME * (0.6 + wind * 0.03)) * 0.02).r);
-		float lean = (0.25 + 1.2 * g) * (0.08 + wind / 40.0) / stiff;
+		float g = smoothstep(0.3, 0.8, texture(noise_tex, pf_welle(o.xz, 0.02)).r);
+		float lean = (0.25 + 1.2 * g) * (0.08 + wd / 40.0) / stiff * st;
 		bend = bend * (1.0 - 0.4 * gust_amt) + vec3(dir.x, 0.0, dir.y) * lean * 0.12 * tip * tip * gust_amt;
-		v_gust = g * gust_amt * clamp(wind / 25.0, 0.0, 1.0);
+		v_gust = g * gust_amt * clamp(wd / 25.0, 0.0, 1.0) * st;
 	}
 	VERTEX += (inverse(MODEL_MATRIX) * vec4(bend, 0.0)).xyz;
 	wpos = wp;

@@ -220,7 +220,7 @@ func _wiese_() -> void:
 	var fa := ShaderMaterial.new()                              # matt: the flower material mirrors the sky, the ferns were blue-green
 	fa.shader = load("res://shaders/farn.gdshader")
 	fa.set_shader_parameter("noise_tex", m.noise_tex)
-	fa.set_shader_parameter("wind", float(m.wind))
+	fa.set_shader_parameter("wind", maxf(float(m.wind), 0.01))
 	_merken(fa, true)
 	wiese.farn_mat = fa
 	for mt in [wiese._mat, Streu.flower_mat(m), fa]:

@@ -1,6 +1,7 @@
 // Tree crowns that move in the wind.
 shader_type spatial;
 render_mode cull_disabled;
+#include "res://shaders/pflanzen_wind.gdshaderinc"
 
 uniform vec4 color : source_color = vec4(0.18, 0.4, 0.17, 1.0);
 uniform float wind = 0.0;      // km/h
@@ -32,18 +33,21 @@ void vertex() {
 	}
 	vec3 wp = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
 	v_hue = fract(sin(dot(floor(wp.xz * 0.5), vec2(12.9898, 78.233))) * 43758.5453);
-	float a = wind / 60.0 * (1.0 - 0.75 * bare);   // bare twigs hardly sway
-	float s = sin(TIME * (1.2 + a) + wp.x * 0.37 + wp.z * 0.21);
-	float f = sin(TIME * 4.3 + wp.z + VERTEX.y * 3.0) * 0.25;
+	float kb = (1.0 - 0.75 * bare) / 60.0;        // bare twigs hardly sway
+	float a = pf_boe(wind) * kb;                   // how strong
+	float aw = pf_w() * kb;                        // its beat, summed up
+	float st = pflanzen_wind.z;
+	float s = sin(1.2 * pf_t() + aw + wp.x * 0.37 + wp.z * 0.21);
+	float f = sin(4.3 * pf_t() + wp.z + VERTEX.y * 3.0) * 0.25;
 	float up = clamp(VERTEX.y + 1.0, 0.0, 2.0);
-	VERTEX.x += (s + f) * a * 0.35 * up * (1.0 - 0.5 * gust_amt);
-	VERTEX.z += (s * 0.4) * a * 0.2 * up * (1.0 - 0.5 * gust_amt);
+	VERTEX.x += (s + f) * a * st * 0.35 * up * (1.0 - 0.5 * gust_amt);
+	VERTEX.z += (s * 0.4) * a * st * 0.2 * up * (1.0 - 0.5 * gust_amt);
 	if (gust_amt > 0.0) {
-		float g = smoothstep(0.3, 0.8, texture(noise_tex, (wp.xz - dir * TIME * (0.6 + wind * 0.03)) * 0.02).r);
-		float lean = (0.3 + 1.1 * g) * a + sin(TIME * (1.6 + a) + wp.x * 0.5) * 0.25 * a * g;   // pushed downwind, swings back
-		vec3 off = vec3(dir.x, 0.0, dir.y) * lean * 0.3 * up;
+		float g = smoothstep(0.3, 0.8, texture(noise_tex, pf_welle(wp.xz, 0.02)).r);
+		float lean = (0.3 + 1.1 * g) * a + sin(1.6 * pf_t() + aw + wp.x * 0.5) * 0.25 * a * g;   // pushed downwind, swings back
+		vec3 off = vec3(dir.x, 0.0, dir.y) * lean * st * 0.3 * up;
 		vec3 wv = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-		float leaf = sin(TIME * (7.0 + 6.0 * a) + wv.x * 9.0 + wv.y * 7.0 + wv.z * 8.0) * 0.022 * min(a * 1.5, 1.2);   // fluttering leaves
+		float leaf = sin(7.0 * pf_t() + 6.0 * aw + wv.x * 9.0 + wv.y * 7.0 + wv.z * 8.0) * 0.022 * min(a * 1.5, 1.2) * pflanzen_wind.w;   // fluttering leaves
 		VERTEX += (inverse(mat3(MODEL_MATRIX)) * off + NORMAL * leaf * (0.4 + g)) * gust_amt;
 	}
 }
