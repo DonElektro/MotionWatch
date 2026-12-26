@@ -17,6 +17,8 @@ var _heads := []
 func kacheln() -> void:
 	"""style «Kacheln»: the headings like on the page (kacheln.gd puts the tiles into its grid and takes all of it back)"""
 	Kacheln.merk(self, "theme_override_constants/separation", 10)
+	Kacheln.merk(get_child(0), "custom_minimum_size", Vector2(0, 30))       # (room below «Kinder | Erwachsene»)
+	Kacheln.merk(get_child(0).get_child(0), "size_flags_vertical", Control.SIZE_SHRINK_END)
 	for h in _heads:
 		Kacheln.merk(h[0], "text", T.t(h[1]))
 		Kacheln.merk(h[0], "theme_override_font_sizes/font_size", 20)
