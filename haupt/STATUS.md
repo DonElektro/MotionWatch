@@ -1,10 +1,10 @@
-Zeit: 26.12. 15:32
+Zeit: 26.12. 16:01
 Teil: MoveEye 5.39.0
 Ampel: 🟢
-Prozent: 97
-Macht gerade: schläft, wartet auf die Freigabe von 5.39.0, grosse Prüfung ganz grün
-Fertig: rund 5 Min. nach der Freigabe
+Prozent: 100
+Macht gerade: MoveEye 5.39.0 veröffentlicht, Schlusskontrolle auf GitHub läuft
+Fertig: veröffentlicht 15:59
 Assistenten: 0
-Wartet auf Besitzer: MoveEye 5.39.0 freigeben
+Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
