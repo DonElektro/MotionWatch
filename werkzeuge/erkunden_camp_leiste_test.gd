@@ -49,8 +49,12 @@ func wait(s: float) -> void:
 
 func _bild(nm: String) -> void:
 	if bilder != "" and DisplayServer.get_name() != "headless":
+		RenderingServer.render_loop_enabled = true                 # (drawn only for the picture: much faster without a graphics card)
+		for i in range(5):
+			await process_frame
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png(bilder + nm + ".png")
+		RenderingServer.render_loop_enabled = false
 
 
 func _finger(pos: Vector2) -> void:
@@ -203,6 +207,7 @@ func _groesse(gr: Vector2i) -> void:
 
 func _run() -> void:
 	await wait(2.0)
+	RenderingServer.render_loop_enabled = false
 	main.eco_idle = false
 	main.weather = "clear"
 	main.set_hour(11.0)
