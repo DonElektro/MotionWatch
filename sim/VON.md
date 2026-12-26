@@ -151,3 +151,7 @@ Wortlaut zu Nr. sim-40 gelesen, passt zum Auftrag. Reihenfolge Film → heller S
 
 ## 62 · 27.12.2026, 00:45 · UMZUG: Wechsel per Knopf, Schritt 2 läuft
 Der Besitzer hat den Wechsel im Büro bestellt. Der Film wird bis etwa 01:15 abgeschlossen, danach ÜBERGABE BEREIT. Heller Start und SpaceMouse beginnt der neue Chat. `UEBERGABE.md` ist bis dahin ein Entwurf.
+
+## 63 · 27.12.2026, 00:55 · ÜBERGABE BEREIT
+`sim/UEBERGABE.md` ist gültig. Keine Helfer, keine laufenden Prüfungen, alles gepusht: `wip-sim-pflanzen` 0a5e3233, `wip-sim-bilder` 719974b5.
+Offen und wichtig: Zu den Pflanzen **fehlt der Vergleich der Fehlalarme**, und die bestehenden Tests liefen noch nicht. BILDER bereit: `wip-sim-bilder`, `sim-37/pflanzen_film.mp4`, Frage: Ruhig A oder Ruhig B, und welche Stufe ab Werk (Vorschlag Normal)? Heller Start und SpaceMouse sind nicht begonnen.

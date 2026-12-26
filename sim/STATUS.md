@@ -1,10 +1,10 @@
-Zeit: 27.12. 00:45
-Teil: Pflanzen im Spiel ruhiger (Nr. sim-37), Fehler und Film
+Zeit: 27.12. 00:55
+Teil: Pflanzen im Spiel ruhiger (Nr. sim-37), Chat-Wechsel
 Ampel: 🟡
-Prozent: 25
-Macht gerade: Chat-Wechsel bestellt. Film wird noch abgeschlossen, Übergabe entsteht, nichts Neues begonnen
-Fertig: Übergabe 27.12. 01:05–01:25; danach übernimmt der neue Chat, seine Zeiten schätzt er neu
-Assistenten: 1
-Wartet auf Besitzer: nichts
-Problem: keines
+Prozent: 40
+Macht gerade: schläft, Übergabe bereit, der neue Chat übernimmt; GitHub und HP frei
+Fertig: offen, der neue Chat schätzt neu
+Assistenten: 0
+Wartet auf Besitzer: neuen Simulator-Chat starten (Büro); danach Film ansehen und Ruhig A oder B wählen
+Problem: Vergleich der Fehlalarme bei den Pflanzen fehlt noch, holt der neue Chat nach
 Modell: Opus 5.6
