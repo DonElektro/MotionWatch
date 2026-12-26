@@ -1,5 +1,5 @@
 # Übergabe Haupt-Chat (Stand 26.12.2026, 14:05)
-Dieser Chat wurde zweimal zusammengefasst. Freigaben stehen in der Zentrale, Sammlung `freigaben` (haupt-5 bis haupt-17, sim-34, sim-35).
+Dieser Chat wurde dreimal zusammengefasst. Freigaben stehen in der Zentrale, Sammlung `freigaben` (haupt-5 bis haupt-17, sim-34, sim-35).
 ## Veröffentlicht
 MoveEye 5.38.0 (26.12., main ed12ee6e, Schlusskontrolle 51919894739 grün) · Sim 3.137.1 · Gehäuse 6.3.7
 ## Unterwegs: MoveEye 5.39.0 (bauen und prüfen freigegeben Nr. haupt-17, VERÖFFENTLICHEN NICHT)
