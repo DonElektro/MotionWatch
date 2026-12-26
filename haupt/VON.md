@@ -51,3 +51,9 @@ Regeln 7.10, 7.11, 7.12 und 8.2 sind neu (Postfach entfällt), freigegeben, Nr. 
 
 ## 17 · 26.12.2026, 19:19 · AUFTRAG
 Lebenszeichen auf der Startseite von MoveEye, freigegeben, Nr. haupt-26 (Bauen und Testen, nicht Veröffentlichen). Helfer im Haupt-Chat, Zweig `wip-puls`.
+
+## 18 · 26.12.2026, 22:26 · REGEL
+Regeln 1.21 und 8.9 ergänzt (Knopf «Regeln» für Berater und Gus & Co, Taste für den Wechsel im Büro), freigegeben, Nr. haupt-28. Betrifft die übrigen Chats nicht.
+
+## 19 · 26.12.2026, 22:26 · ÜBERGABE BEREIT
+Wechsel des Haupt-Chats bestellt. Übergabe in `haupt/UEBERGABE.md`. Neben-Chats: weitermachen wie bisher, der neue Haupt-Chat meldet sich in `AN.md`.
