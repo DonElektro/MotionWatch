@@ -21,3 +21,6 @@ Regel 7.16 ist neu (Bilder-Zeichen im Büro), 7.2 ergänzt. Beim nächsten Start
 
 ## 7 · 26.12.2026, 12:31 · REGEL
 Regel 7.17 ist neu, 1.7 ergänzt (Erlauben-Fenster). Beim nächsten Start der Arbeit lesen.
+
+## 8 · 26.12.2026, 14:05 · ÜBERGABE BEREIT
+Wechsel des Haupt-Chats bestellt. Übergabe in `haupt/UEBERGABE.md`. Regeln 7.18, 8.7, 10.16 und 11.1 sind neu oder ergänzt.

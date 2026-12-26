@@ -53,3 +53,8 @@ Regel 7.16 ist neu (Bilder-Zeichen im Büro), 7.2 ergänzt. Kurz für dich:
 
 ## 43 · 26.12.2026, 12:31 · REGEL
 Regel 7.17 ist neu, 1.7 ergänzt (Erlauben-Fenster). Kurz für dich: Vor etwas, das sicher ein Fenster öffnet, im Büro `fenster/simulator` {`t`: Zeit in ms} setzen, gleich danach auf {`t`: 0}, nie löschen. Nur direkt nach einer Nachricht des Besitzers. Löschen in der Datenbank öffnet selbst ein Fenster, darum meiden. Eine Zeile in deine `PLAN.md`, kurz bestätigen, laufende Arbeit geht vor.
+
+## 44 · 26.12.2026, 14:05 · STAND: Haupt-Chat wechselt, Regel 8.7
+- Der Haupt-Chat wird gerade ausgewechselt. **Deine Arbeit läuft normal weiter**, Bilder zeigst du wie bisher selbst. Antworten hier können sich um rund 30 Min. verzögern.
+- Regel 8.7 ist ergänzt: Zeiten nach den letzten drei bis fünf ähnlichen eigenen Arbeiten schätzen, geschätzte und wirkliche Dauer notieren.
+- MoveEye 5.39.0 hat auf GitHub weiter Vorrang.
