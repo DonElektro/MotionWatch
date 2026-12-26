@@ -1,10 +1,10 @@
-Zeit: 26.12. 23:49
+Zeit: 26.12. 23:56
 Teil: MoveEye 5.40.0
 Ampel: 🟡
-Prozent: 88
-Macht gerade: Neue Regeln sind hochgeladen; 5.40.0 ist gebaut, der Start der Prüfung ist angehalten
-Fertig: offen, bis der Besitzer weiter sagt
+Prozent: 90
+Macht gerade: Betroffene Tests von 5.40.0 laufen, danach die grosse Prüfung
+Fertig: So 00:55–01:35
 Assistenten: 0
-Wartet auf Besitzer: Prüfung von 5.40.0 weiterführen
+Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
