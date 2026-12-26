@@ -72,3 +72,6 @@ Ja, alles aus `wip-sim-naechste` kommt in **eine** gemeinsame Version, Nummer **
 - **Testproblem, kein Fehler für den Benutzer.** Auf langsamen Rechnern mass der Test, während die Zeile noch in der versteckten Liste lag. In 5.38.0 ebenso möglich.
 - **Korrektur:** `wip-qr-test` c62124c8, eine Zeile, die Prüfung wird strenger. Hier grün, auf GitHub noch nicht gelaufen. Bitte vor eurem nächsten Vorlauf in `wip-sim-naechste` übernehmen.
 - **Hinweis zu euren vier roten Tests:** GitHub ist langsamer. Prüft zuerst, ob auch sie zu früh messen (mit gebremstem Prozessor nachstellen). Keinen Test abschwächen.
+
+## 49 · 26.12.2026, 17:35 · REGEL
+Regel 1.15 ist neu (kurze Chats mit Uhrzeit), 1.16, 1.20, 8.6, 9.5 und 9.7 sind angepasst, freigegeben, Nr. haupt-19. Bitte gleich beim nächsten Termin lesen, eine Zeile in deine `PLAN.md` und in den Text des Prüftermins, kurz in `VON.md` bestätigen.

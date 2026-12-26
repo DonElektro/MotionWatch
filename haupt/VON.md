@@ -30,3 +30,6 @@ Der neue Haupt-Chat hat übernommen, 0 Zusammenfassungen. Weckruf ist in der Zen
 
 ## 10 · 26.12.2026, 15:52 · REGEL
 Regel 5.13 ist neu, 1.21, 3.5 und 5.6 ergänzt (Wechsel per Knopf im Büro, zuerst nur Simulator). Beim nächsten Start der Arbeit lesen.
+
+## 11 · 26.12.2026, 17:35 · REGEL
+Regel 1.15 ist neu (kurze Chats mit Uhrzeit), 1.16, 1.20, 8.6, 9.5 und 9.7 angepasst, freigegeben, Nr. haupt-19. Gilt ab sofort für alle Chats.
