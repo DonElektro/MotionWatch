@@ -286,6 +286,9 @@ func _art(n: Control) -> String:
 	return "Schalter" if n is CheckButton or n is CheckBox else ("Wahl" if n is OptionButton else ("Regler" if n is HSlider else ("Text" if n is LineEdit else "Knopf")))
 
 
+var _balken := 0                         # how many scroll bars were measured
+
+
 func _sauber(was: String, w: Control) -> void:
 	"""size, place, tap targets, contrast, lines of one open menu"""
 	var n0 := errs.size()
@@ -308,6 +311,7 @@ func _sauber(was: String, w: Control) -> void:
 			continue                                                 # (the tabs: one line to swipe)
 		if cr.position.x < r.position.x - 0.5 or cr.end.x > r.end.x + 0.5 or (sc == null and _in(n, w, func(p): return p is Control and p.clip_contents) == null and not r.grow(0.5).encloses(cr)):
 			errs.append("%s: ragt hinaus %s %s %s" % [was, n.get_class(), cr, str(n.get("text")).left(30)])
+	_balken += rollbalken(was, w)
 	_zeilen(was, w)
 	var x := schliessen(w)
 	ok("%s: × da und mindestens 44" % was, x != null and r.encloses(x.get_global_rect()) and x.size.x >= 43.9 and x.size.y >= 43.9)
@@ -548,6 +552,7 @@ func _run() -> void:
 	schritt("Beginn")
 	await _test()
 	if errs.is_empty():
+		print("Rollbalken gemessen: ", _balken)
 		print("Kacheln-K2-Test OK")
 	for e in errs:
 		printerr("SCRIPT ERROR: Kacheln-K2-Test: " + str(e).left(700))

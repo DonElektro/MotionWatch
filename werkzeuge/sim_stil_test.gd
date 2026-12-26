@@ -22,6 +22,35 @@ func eq(what: String, got, want) -> void:
 		errs.append("%s: %s statt %s" % [what, got, want])
 
 
+func rollbalken(was: String, w: Control) -> int:
+	"""«Kacheln»: 8 px room between the tiles and the bar of every list in the window (or around it); -> how many bars were measured"""
+	var zahl := 0
+	var listen := w.find_children("*", "ScrollContainer", true, false)
+	var p: Node = w.get_parent()
+	while p != null:
+		if p is ScrollContainer:
+			listen.append(p)
+		p = p.get_parent()
+	for l in listen:
+		var sc := l as ScrollContainer
+		var sb: VScrollBar = sc.get_v_scroll_bar()
+		if not sc.is_visible_in_tree() or not sb.is_visible_in_tree() or sc.get_child_count() == 0:
+			continue
+		zahl += 1
+		var st := sb.get_theme_stylebox("grabber") as StyleBoxFlat
+		var links: float = sb.global_position.x - (st.expand_margin_left if st != null else 0.0)
+		for n in Kacheln.alle(sc):
+			if not (n is Control) or n == sc or n is ScrollBar or n.get_parent() is ScrollBar or not n.is_visible_in_tree() or n.size.x < 1.0:
+				continue
+			var innen: Node = n.get_parent()                      # (what lies in a list of its own is measured there)
+			while innen != null and not (innen is ScrollContainer):
+				innen = innen.get_parent()
+			if innen == sc and links - n.get_global_rect().end.x < 7.5:
+				errs.append("%s: nur %.1f px vor dem Rollbalken, %s «%s»" % [was, links - n.get_global_rect().end.x, n.get_class(), str(n.get("text")).left(30)])
+				break
+	return zahl
+
+
 func ok(what: String, cond: bool) -> void:
 	if not cond:
 		errs.append(what)

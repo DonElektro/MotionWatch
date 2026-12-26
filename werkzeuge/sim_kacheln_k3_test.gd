@@ -19,6 +19,7 @@ const NUR_PC := ["dev"]                  # (floating windows are off on the phon
 var bilder := ""
 var nur: Array = []
 var zahl := {}
+var _balken := 0                         # how many scroll bars were measured
 
 
 func _initialize() -> void:
@@ -373,6 +374,7 @@ func menue(m: String) -> void:
 			_win = fenster_von(m)
 			aussehen("%s %s" % [was, th], _win, 5 if m in ["local", "tv"] else 6)      # (the smallest menus have five)
 			im_bild("%s %s" % [was, th], _win)
+			_balken += rollbalken("%s %s" % [was, th], _win)
 			zweizeilig("%s %s" % [was, th], _win)
 			kreuz(m, "%s %s" % [was, th], _win)
 		main.mehr.set_theme("dark")
@@ -428,6 +430,7 @@ func _run() -> void:
 			await menue(m)
 	main.set_stil("classic")
 	print("Punkte je Menü: ", zahl)
+	print("Rollbalken gemessen: ", _balken)
 	if errs.is_empty():
 		print("Kacheln-K3-Test OK")
 		quit(0)
