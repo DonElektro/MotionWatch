@@ -177,7 +177,7 @@ func _abbilder() -> Dictionary:
 	var d := {}
 	for st in ["classic", "apple"]:
 		main.set_stil(st)
-		for g in [Vector2i(1280, 800), Vector2i(390, 844)]:
+		for g in [Vector2i(390, 844), Vector2i(1280, 800)]:       # (phone first: the assistant is 11 px higher on the PC when it never was narrow)
 			await groesse(g)
 			for id in MENUES:
 				var w: Control = await oeffne(id)

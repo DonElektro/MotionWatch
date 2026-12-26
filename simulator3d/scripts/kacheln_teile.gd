@@ -256,6 +256,17 @@ static func zwei_zeilen(l: Label, voll: String) -> Label:
 	return l
 
 
+static func zwei_da(win: Control, l: Label) -> void:
+	"""the same for a label that is there in every style (zurueck() brings its text back)"""
+	var voll := l.text if not l.has_meta("k_alt") or not l.get_meta("k_alt").has("text") else str(l.get_meta("k_alt")["text"])
+	Kacheln.merk(l, "text", voll)
+	Kacheln.merk(l, "max_lines_visible", 2)
+	l.set_meta("voll", voll)
+	l.set_meta("k_w", 0.0)
+	horch(win, l.resized, func(): _anpassen(l))
+	_anpassen(l)
+
+
 static func name_von(t: String, sz: int, rolle: String) -> Label:
 	"""the name in a tile: at most two lines, smaller when a word is wider than the tile"""
 	var l := zwei_zeilen(text("", sz, rolle, true), t)

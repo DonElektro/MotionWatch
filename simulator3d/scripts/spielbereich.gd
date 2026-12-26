@@ -540,7 +540,10 @@ func badge_grid(W: float) -> Control:
 		var got := int(b.n) > 0
 		p.add_theme_stylebox_override("panel", UI.box(UI.PANEL2 if got else UI.FIELD, UI.ACC if got else UI.LINE, 10, 4, 1))
 		if UI.kacheln:                                   # Nr. sim-35: plain tiles, three on a phone
-			p.add_theme_stylebox_override("panel", UI.ka_box("panel", UI.KA_RUND, 4))
+			var ks := UI.ka_box("panel", UI.KA_RUND, 4)
+			ks.content_margin_left = 0
+			ks.content_margin_right = 0
+			p.add_theme_stylebox_override("panel", ks)
 			p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		p.custom_minimum_size = Vector2(80, 0)
 		p.tooltip_text = str(b.name) + (" × %d" % int(b.n) if got and b.kind == "game" else "") + ("" if got else " – " + T.t("noch nicht"))

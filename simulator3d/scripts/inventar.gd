@@ -143,7 +143,8 @@ func _kachel(b: Button) -> void:
 	Teile.bild(v.get_child(0))
 	Teile.als(v.get_child(1), 12, "txt", true)
 	Teile.als(v.get_child(2), 12, "mut")
-	Teile.Kacheln.merk(v.get_child(1), "max_lines_visible", 2)
+	Teile.zwei_da(self, v.get_child(1))
+	b.set_meta("k_name", str(v.get_child(1).get_meta("voll")))
 	Teile.Kacheln.merk(v.get_child(2), "autowrap_mode", TextServer.AUTOWRAP_OFF)
 	Teile.Kacheln.merk(v.get_child(2), "text_overrun_behavior", TextServer.OVERRUN_TRIM_ELLIPSIS)
 
