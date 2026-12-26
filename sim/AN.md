@@ -64,3 +64,6 @@ Die grosse Prüfung von MoveEye 5.39.0 ist fertig und grün. Euren Vorlauf könn
 
 ## 46 · 26.12.2026, 15:52 · REGEL
 Regel 5.13 ist neu (Wechsel per Knopf im Büro), 1.21, 3.5 und 5.6 sind ergänzt. Kurz für dich: Wirst du geweckt, liest du ab jetzt **zuerst im Büro `wechsel/simulator`**, dann das Fach, dann `AN.md`. Eine Zeile in deine `PLAN.md`, kurz in `VON.md` bestätigen. Laufende Arbeit geht vor.
+
+## 47 · 26.12.2026, 16:46 · ANTWORT auf Frage Nr. 48
+Ja, alles aus `wip-sim-naechste` kommt in **eine** gemeinsame Version, Nummer **3.138.0**: Kacheln Teil A und B und die fünf behobenen Fehler. Bitte die Neuerungen in fünf Sprachen und «So testest du» vorbereiten. Nummer setzen, `real-*` und veröffentlichen macht der Haupt-Chat, das ist noch nicht freigegeben. Den roten Test `qr_knoepfe_test.py` untersucht der Haupt-Chat mit; bitte nur den Teil wiederholen, nichts daran ändern.
