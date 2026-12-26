@@ -6,9 +6,10 @@
 #@ Tests: werkzeuge/buero_status_test.py, bst_selftest
 #@ Entscheide: (Besitzer 24.12.2026, Codewort 17:03) ab Werk aus; nur für den eigenen Benutzer lesbar (0600); «ausgeloest» nur, solange eine Person
 #@   im Bild und der Schutz scharf ist; Claude-Guthaben nur in Prozent, ohne Budget gar nicht (Codewort 24.12.2026, 22:24); beim Ausschalten einmal «an»: false; Schalter in Web und Pi-Fenster, nicht im Simulator;
-#@   dazu Stufe, Probleme (nur die Anzahl), letzter Alarm, freier Speicher, Strom, läuft seit (Codewort 26.12.2026, 02:18)
+#@   dazu Stufe, Probleme (nur die Anzahl), letzter Alarm, freier Speicher, Strom, läuft seit (Codewort 26.12.2026, 02:18);
+#@   der letzte echte Alarm bleibt über einen Neustart gemerkt (26.12.2026)
 # ----------------------------------------------------------------------------
-#   * Nur schreiben, nie lesen. Inhalt GENAU die Schlüssel BST_KEYS, mit Monatsbudget dazu BST_CREDIT (Rest in %, Stufe, «wieder voll
+#   * Die Datei fürs Büro: nur schreiben, nie lesen. Inhalt GENAU die Schlüssel BST_KEYS, mit Monatsbudget dazu BST_CREDIT (Rest in %, Stufe, «wieder voll
 #     ab»; nie Beträge, nie das Budget; Rechnung: 639zzzzk ck_brief) – nie Standort, Bilder, Namen, Adressen, Passwörter, ntfy-Themen.
 #   * Die Werte kommen aus STATE wie bei MQTT (270 MqttBridge.state), MQTT muss dafür nicht eingeschaltet sein. Unbekannt = null.
 #   * Eigener Faden: die Kamera wartet nie auf die Karte. Neu geschrieben wird alle BST_EVERY s und bei einer Änderung, höchstens alle
@@ -17,7 +18,10 @@
 #   * «probleme»: Zeilen der Selbstdiagnose (health_check 120) mit Problem oder Hinweis, nur die Anzahl. Einmal pro Minute und nur, wenn
 #     eingeschaltet, im eigenen Faden und ausserhalb von BST["lock"]: hängt ein Laufwerk, wartet das saubere Ende nicht darauf.
 #   * «letzter_alarm»: der Zeitpunkt, an dem die Status-LED zuletzt auf Alarm ging (163a led_alarm: nur bei scharfem Schutz; Person, Wärme,
-#     Geräusch, Sensor, Sabotage / Diebstahl, fehlende Wertsache; nicht Voralarm, erwartete Gäste). Nur im Speicher: nach einem Neustart 0.
+#     Geräusch, Sensor, Sabotage / Diebstahl, fehlende Wertsache; nicht Voralarm, erwartete Gäste, Übungen, Simulator / Test-Postfach). Dauerhaft (Besitzer 26.12.2026 «Dauerhaft merken»):
+#     letzter_alarm.json im Datenordner, nur {"t": ms}, geschrieben nur nach einem Alarm (höchstens einmal pro Minute und beim Beenden) oder
+#     wenn die Uhr gestellt wurde. Nicht aus Vorhandenem: die Nachrichtenliste (065) lässt sich leeren und kennt keinen Alarm ohne
+#     Nachricht, die Alarm-Spuren (180) nur Personen (gespeichert erst mit dem nächsten Bild danach). 0 = noch nie.
 #   * «seit» und «letzter_alarm» werden mit der Uhr gemessen, die nie springt, und wandern mit, wenn die Uhr des Pi gestellt wird.
 #   * Zuerst die Nachbardatei (0600, O_EXCL + O_NOFOLLOW), dann os.replace: wer liest, sieht nie eine halbe Datei, und ein Link am Ziel
 #     wird ersetzt, nicht verfolgt.
@@ -36,11 +40,12 @@ BST_FILE = ("~", "Public", "moveeye-status.json")
 BST_KEYS = ("schema", "t", "an", "version", "alarm", "person", "bewegung", "tier", "aufnahme", "akku", "temperatur",
             "stufe", "probleme", "letzter_alarm", "frei_gb", "strom", "seit")
 BST_QUIET = ("t", "akku", "temperatur", "guthaben", "frei_gb", "seit", "letzter_alarm")      # a change of these alone writes nothing
+BST_KEEP_GAP = 60.0                                       # s: the moment of the last alarm goes to the card at most this often
 BST_CREDIT = ("guthaben", "guthaben_stufe", "guthaben_neu")                            # only with a budget per month, else left out
 BST_ALARM = {"disarmed": "aus", "arming": "wird scharf", "armed": "scharf"}
 BST_LEVEL = {"watch": "wachsam", "full": "voll"}
 BST = {"on": False, "last": None, "last_t": 0.0, "started": False, "stop": False, "lock": threading.Lock(),
-       "probleme": None, "look_t": None, "ms": {}, "start": time.monotonic() - max(0.0, time.time() - START)}
+       "probleme": None, "look_t": None, "ms": {}, "kept": None, "kept_t": None, "start": time.monotonic() - max(0.0, time.time() - START)}
 
 TOGGLES.append(("Web stream", "buero_status_on", "Store the status for the office"))
 SIMPLE_KEYS.add("buero_status_on")                        # «Simple» shows it too (web and window)
@@ -112,6 +117,47 @@ def _bst_ms(name, mono):
     return old[1]
 
 
+def _bst_keep_file():
+    return os.path.join(DATA_DIR, "letzter_alarm.json")
+
+
+def bst_kept():
+    """the last real alarm of the runs before (ms), 0 = never; read once"""
+    if BST["kept"] is None:
+        BST["kept"] = 0
+        try:
+            with open(_bst_keep_file(), encoding="utf-8") as f:
+                v = json.load(f)["t"]
+            BST["kept"] = max(0, _bst_num(v) or 0)
+        except (OSError, ValueError, KeyError, TypeError) as e:
+            log_quiet("buero.alarm_load", e, gone_ok=True)
+    return BST["kept"]
+
+
+def bst_last_alarm():
+    """the last real alarm in ms: of this run, else the kept one; 0 = never"""
+    last = LED.get("alarm_last")
+    return bst_kept() if last is None else _bst_ms("alarm", last)
+
+
+def bst_keep(now, end=False):
+    """after an alarm: its moment to the card (own thread, small file, neighbour file first) - nothing without an alarm"""
+    ms = bst_last_alarm()
+    if abs(ms - bst_kept()) <= 5000 or (BST["kept_t"] is not None and now - BST["kept_t"] < BST_KEEP_GAP and not end):
+        return
+    BST["kept_t"] = now                                   # also after an error: again in a minute
+    p = _bst_keep_file()
+    try:
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p + ".neu", "w", encoding="utf-8") as f:
+            json.dump({"t": ms}, f)
+            f.flush(); os.fsync(f.fileno())
+        os.replace(p + ".neu", p)
+        BST["kept"] = ms
+    except OSError as e:
+        log_quiet("buero.alarm_save", e)
+
+
 def buero_status(on=True):
     """the content of the file; the values as MqttBridge.state (270), but true / false / number / null"""
     d = {"schema": 1, "t": int(time.time() * 1000), "an": bool(on)}
@@ -125,9 +171,9 @@ def buero_status(on=True):
              bewegung=None if present is None else "motion" in present, tier=None if present is None else "animal" in present,
              aufnahme=None if rec is None else bool(rec),
              akku=_bst_num((STATE.get("battery") or {}).get("pct")), temperatur=_bst_num(STATE.get("cpu_temp"), 1))
-    free, sup, last = (STATE.get("disk") or {}).get("free_mb"), STATE.get("supply") or {}, LED.get("alarm_last")
+    free, sup = (STATE.get("disk") or {}).get("free_mb"), STATE.get("supply") or {}
     d.update(stufe=BST_LEVEL.get(protect_level()) if alarm not in (None, "aus") else None, probleme=BST["probleme"],
-             letzter_alarm=0 if last is None else _bst_ms("alarm", last), frei_gb=None if _bst_num(free) is None else _bst_num(free / 1024, 1),
+             letzter_alarm=bst_last_alarm(), frei_gb=None if _bst_num(free) is None else _bst_num(free / 1024, 1),
              strom=not sup.get("uv_now") if sup.get("known") else None, seit=_bst_ms("start", BST["start"]))
     d.update(bst_credit())
     return d
@@ -163,6 +209,7 @@ def bst_tick(now=None):
     with BST["lock"]:
         if BST["stop"]:
             return
+        bst_keep(now)                                     # also while the switch is off: the office may come later
         since = now - BST["last_t"]
         if CFG.get("buero_status_on"):
             d = buero_status()
@@ -183,6 +230,7 @@ def bst_end():
     if BST["lock"].acquire(timeout=2.0):
         try:
             BST["stop"] = True
+            bst_keep(time.monotonic(), end=True)
             if BST["on"]:
                 BST["on"] = not bst_write(buero_status(False))
         finally:

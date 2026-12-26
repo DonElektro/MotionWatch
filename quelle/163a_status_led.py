@@ -174,10 +174,19 @@ def led_level():
 
 
 # ---- events -----------------------------------------------------------------------------------------------------------
+def led_alarm_real():
+    """a real alarm? not the simulation, a drill or the demo (they go to the test inbox, 141)"""
+    try:
+        return not sandbox_active()
+    except NameError:
+        return True                                      # quiet: part 141 missing
+
+
 def led_alarm(kind):
     """an alarm while protected: red blinking until acknowledged (button, web, window, or switching the protection off)"""
     with LED_LOCK:
-        LED["alarm_last"] = time.monotonic()             # the last alarm, stays after acknowledging (639sc «letzter_alarm»)
+        if led_alarm_real():
+            LED["alarm_last"] = time.monotonic()         # the last real alarm, stays after acknowledging (639sc «letzter_alarm»)
         if not LED["alarm"]:
             LED.update(alarm=True, alarm_t=led_now(), alarm_kind=str(kind))
         else:

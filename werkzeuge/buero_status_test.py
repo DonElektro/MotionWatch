@@ -178,6 +178,11 @@ def teil_neu(g):
         time.time = echt_zeit
         ok(abs(e["letzter_alarm"] - b - 7200000) < 1000 and abs(e["seit"] - d["seit"] - 7200000) < 1000, "Uhr um 2 h gestellt: letzter Alarm und «seit» stimmen weiter")
         st()
+        # Übung, Simulator, Test-Postfach: kein echter Alarm
+        g["SANDBOX"]["force"] += 1; time.sleep(0.05); g["push_alert"]("person", "Probe"); g["SANDBOX"]["force"] -= 1
+        ok(st()["letzter_alarm"] == b, "Test-Alarm (Test-Postfach) zählt nicht")
+        C["sim_on"] = True; g["push_alert"]("tamper", "Probe"); C["sim_on"] = False
+        ok(st()["letzter_alarm"] == b, "Alarm aus dem Simulator zählt nicht")
         # die bisherigen Felder sind unabhängig von den neuen
         S.update(arm_state="armed", persons=2, present=["motion"], recording=True, battery={"on": True, "pct": 86}, cpu_temp=52.34)
         soll = ["scharf und Person", None]
@@ -198,6 +203,58 @@ def teil_neu(g):
         g["health_check"] = echt_health; C.update(merk); C["armed"] = False
         L.update(alarm=False, alarm_last=None); B.update(probleme=None, look_t=None)
         S.update(arm_state="disarmed", persons=0, present=[], recording=False, disk={}, supply={})
+
+
+MERKEN = r"""
+import json, os, sys, time
+datei, was = sys.argv[1:3]
+g = {"__name__": "mw_merken", "__file__": datei}
+exec(compile(open(datei, encoding="utf-8").read(), datei, "exec"), g)
+g["save_settings"] = g["log_event"] = lambda *a, **k: None
+C, S = g["CFG"], g["STATE"]; C.update(sim_on=False, buero_status_on=False, armed=True, protect_level="watch", escalate_on=False); g["ARM"]["at"] = 0.0
+n = []; echt = os.replace
+os.replace = lambda a, b, *r, **k: (n.append(os.path.basename(str(b))), echt(a, b, *r, **k))[1]
+t = 1000.0
+for i in range(30): g["bst_tick"](t + i)
+start = g["buero_status"]()["letzter_alarm"]; ruhig = list(n)
+if was == "alarm":
+    g["push_alert"]("person", "Geheim-4711"); g["bst_tick"](t + 31)
+    for i in range(20): g["bst_tick"](t + 32 + i)
+elif was == "test":
+    g["SANDBOX"]["force"] += 1; g["push_alert"]("person", "x"); g["SANDBOX"]["force"] -= 1; C["sim_on"] = True; g["push_alert"]("person", "x"); C["sim_on"] = False
+    for i in range(100): g["bst_tick"](t + 31 + i)
+    g["bst_end"]()
+elif was == "viele":                                       # an alarm every 5 s for 3 minutes; the clock of the alarms runs with the ticks
+    for i in range(180):
+        if i % 5 == 0: g["LED"]["alarm_last"] = time.monotonic() - 3600 + i
+        g["bst_tick"](t + 31 + i)
+    zwischen = n.count("letzter_alarm.json"); g["bst_end"]()
+print("ERG " + json.dumps({"start": start, "ruhig": ruhig, "ende": g["buero_status"]()["letzter_alarm"], "n": n.count("letzter_alarm.json"), "jetzt": int(time.time() * 1000)}))
+sys.stdout.flush(); os._exit(0)
+"""
+
+
+def teil_merken(datei):
+    print("1c) der letzte Alarm bleibt über einen Neustart (je ein eigener Prozess)", flush=True)
+    d = tempfile.mkdtemp(prefix="mw_merken_")
+
+    def lauf(was):
+        r = subprocess.run([sys.executable, "-c", MERKEN, datei, was], capture_output=True, text=True, timeout=240, cwd=d, env=dict(os.environ, HOME=d, MOTIONWATCH_HOME=os.path.join(d, "mw")))
+        z = [x for x in r.stdout.splitlines() if x.startswith("ERG ")]
+        return json.loads(z[0][4:]) if z else sys.exit("Lauf brach ab:\n" + (r.stdout + r.stderr)[-2500:])
+    try:
+        e = lauf("nichts"); ok(e["start"] == e["ende"] == 0 and e["n"] == 0, "noch nie ein Alarm: 0, nichts geschrieben")
+        e = lauf("test"); ok(e["ende"] == 0 and e["n"] == 0, "Test-Alarm und Simulator: 0, nichts geschrieben")
+        a = lauf("alarm"); ok(a["start"] == 0 and 0 <= a["jetzt"] - a["ende"] < 60000 and a["n"] == 1, "Alarm: Zeitpunkt da, genau einmal geschrieben (%s)" % a["n"])
+        e = lauf("nichts"); ok(abs(e["start"] - a["ende"]) <= 5000 and e["start"] == e["ende"] and e["n"] == 0, "nach dem Neustart noch da, ohne neu zu schreiben (%s / %s)" % (a["ende"], e["start"]))
+        p = [os.path.join(w, f) for w, _d, fs in os.walk(d) for f in fs if f == "letzter_alarm.json"]
+        ok(len(p) == 1 and list(lesen(p[0])) == ["t"] and lesen(p[0])["t"] == e["start"], "die Datei enthält nur den Zeitpunkt")
+        e = lauf("viele"); ok(2 <= e["n"] <= 5, "Alarm alle 5 s, 3 Minuten lang: höchstens einmal pro Minute und beim Beenden geschrieben (%d)" % e["n"])
+        f = lauf("nichts"); ok(abs(f["start"] - e["ende"]) <= 5000, "beim Beenden steht der letzte darin")
+        if p:
+            open(p[0], "w").write('{"t": '); f = lauf("nichts"); ok(f["start"] == 0, "beschädigte Datei: 0, kein Absturz")
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
 
 
 def teil_schreiben(g, heim):
@@ -468,6 +525,7 @@ def main():
         ok(isinstance(g.get("bst_selftest", lambda: None)(), str), "bst_selftest")
         teil_inhalt(g)
         teil_neu(g)
+        teil_merken(datei)
         teil_schreiben(g, heim)
         teil_takt(g, heim)
         teil_schalter(datei, g, heim)
