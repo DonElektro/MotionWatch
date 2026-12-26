@@ -1002,15 +1002,13 @@ func _refresh_book() -> void:
 	grid.add_theme_constant_override("h_separation", 8)
 	grid.add_theme_constant_override("v_separation", 8)
 	_book_list.add_child(grid)
-	for e in L:
+	for e in (L if not UI.kacheln else []):
 		grid.add_child(_entry(e, minf(282.0, W)))
-	var others := []                                # the other scenes (as far as they were visited)
-	for s in data["scenes"]:
-		if s == main.scene:
-			continue
-		var S: Dictionary = data["scenes"][s]
-		if (S["known"] as Dictionary).size() > 0:
-			others.append("%s %d / %d" % [_scene_name(s), (S["found"] as Dictionary).size(), (S["known"] as Dictionary).size()])
+	if UI.kacheln:
+		_refresh_kacheln(L, W)
+		grid.queue_free()
+		return
+	var others := _others()                         # the other scenes (as far as they were visited)
 	if not others.is_empty():
 		_book_list.add_child(UI.heading(T.t("Andere Szenen")))
 		var o := UI.small(" · ".join(others))
@@ -1026,6 +1024,70 @@ func _refresh_book() -> void:
 		var lh := UI.heading(T.t("Entdeckungen"))
 		_book_list.add_child(lh)
 		_book_list.move_child(lh, 2)
+
+
+func _refresh_kacheln(L: Array, W: float) -> void:
+	"""«Kacheln»: the same badges, entries and other scenes as tiles; a tap on a tile shows its whole text"""
+	const Teile = preload("res://scripts/kacheln_teile.gd")
+	_book_list.add_theme_constant_override("separation", 10)
+	if main.spielbereich != null:
+		_book_list.add_child(Teile.ueberschrift(T.t("Abzeichen")))
+		_book_list.add_child(main.spielbereich.badge_grid(W))
+		_book_list.add_child(Teile.ueberschrift(T.t("Entdeckungen")))
+	var g := Teile.gitter(_book_list)
+	for e in L:
+		var titel := Teile.text(T.t(str(e.title)) if e.found else "???", 15, "txt" if e.found else "mut", true)
+		var tx := T.t(str(e.short)) if e.found else _entry_sub(e)
+		var teile := [titel, Teile.zwei_zeilen(Teile.text(""), tx)]
+		var zs := HBoxContainer.new()                # the signs: night, rain …, for a photo; «Demo»
+		zs.add_theme_constant_override("separation", 6)
+		zs.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		for w in e.when:
+			if WHEN_SYM.has(str(w)) and Sym.SHAPES.has(WHEN_SYM[str(w)]):
+				var ic := Sym.icon_rect(WHEN_SYM[str(w)], 18)
+				ic.tooltip_text = T.t(WHEN_NAME.get(str(w), ""))
+				ic.mouse_filter = Control.MOUSE_FILTER_PASS
+				zs.add_child(ic)
+		if e.photo:
+			var cm := Sym.icon_rect("camera", 18)
+			cm.tooltip_text = T.t("mit MoveEyes Kamera fotografieren")
+			cm.mouse_filter = Control.MOUSE_FILTER_PASS
+			zs.add_child(cm)
+		if e.demo:
+			zs.add_child(Teile.text(T.t("Demo"), 12, "mut"))
+		if zs.get_child_count() > 0:
+			teile.append(zs)
+		Teile.hinein(g, Teile.tafel(teile, _tex(str(e.pic)) if e.found else null, "·" if e.found else "?"))
+	var others := _others()
+	if not others.is_empty():
+		_book_list.add_child(Teile.ueberschrift(T.t("Andere Szenen")))
+		_book_list.add_child(Teile.text(" · ".join(others), 13, "mut"))
+
+
+func _entry_sub(e: Dictionary) -> String:
+	"""not found yet: what kind, when, with a photo"""
+	var sub := T.t(KIND_NAME.get(str(e.kind), "etwas"))
+	var wn := []
+	for w in e.when:
+		if WHEN_NAME.has(str(w)):
+			wn.append(T.t(WHEN_NAME[str(w)]))
+	if not wn.is_empty():
+		sub += " · " + ", ".join(wn)
+	if e.photo:
+		sub += " · " + T.t("Foto")
+	return sub
+
+
+func _others() -> Array:
+	"""the other scenes, as far as they were visited: name, found / known"""
+	var others := []
+	for s in data["scenes"]:
+		if s == main.scene:
+			continue
+		var S: Dictionary = data["scenes"][s]
+		if (S["known"] as Dictionary).size() > 0:
+			others.append("%s %d / %d" % [_scene_name(s), (S["found"] as Dictionary).size(), (S["known"] as Dictionary).size()])
+	return others
 
 
 func _scene_name(s: String) -> String:
@@ -1096,15 +1158,7 @@ func _entry(e: Dictionary, breit := 282.0) -> Control:
 	if e.found:
 		sub = T.t(str(e.short))
 	else:
-		sub = T.t(KIND_NAME.get(str(e.kind), "etwas"))
-		var wn := []
-		for w in e.when:
-			if WHEN_NAME.has(str(w)):
-				wn.append(T.t(WHEN_NAME[str(w)]))
-		if not wn.is_empty():
-			sub += " · " + ", ".join(wn)
-		if e.photo:
-			sub += " · " + T.t("Foto")
+		sub = _entry_sub(e)
 	var s := UI.small(sub, UI.TXT if e.found else UI.MUT)
 	s.custom_minimum_size = Vector2(150, 0)
 	v.add_child(s)

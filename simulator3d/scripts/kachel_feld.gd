@@ -158,7 +158,7 @@ func _ordnen() -> void:
 # ---- a switch field: bright while it is on, the whole field is the target -----------------------------------------------------
 func schalter() -> BaseButton:
 	for c in get_children():
-		if c is CheckButton:
+		if c is CheckButton or c is CheckBox:
 			return c
 	return null
 

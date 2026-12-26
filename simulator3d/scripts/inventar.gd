@@ -23,6 +23,7 @@ var _grids := {}                      # cat -> GridContainer
 var _tiles := {}                      # key -> Button
 var _list: VBoxContainer
 var _msg: Label
+var _kopf: Array = []                 # [title, ×, the box of the window] (stil_neu)
 var placed := {}                      # scene -> [{k, x, z, r}]
 var _nodes: Array = []                # the objects of this scene in the world
 var obj_thumbs := {}                  # kind -> Texture2D
@@ -42,6 +43,7 @@ const PLATZ_TILES := [["twin_tent", "", "Zelt", "dein Zelt – Hindernis, der PI
 		["twin_car", "", "Auto (parkiert)", "dein Auto, steht still"]]    # [key, -, name, what] (pictures: _make_thumbs)
 
 const UI = preload("res://scripts/ui_style.gd")
+const Teile = preload("res://scripts/kacheln_teile.gd")   # Stil «Kacheln» (Nr. sim-35)
 const FILE := "user://objekte.json"
 const ANIMAL_VISITORS := ["fox", "deer", "boar", "cat", "dog", "badger", "hare", "hedgehog", "wolf", "marten", "squirrel", "cow", "sheep", "horse",
 		"chamois", "ibex", "lynx"]
@@ -68,6 +70,7 @@ func _ready() -> void:
 	x.text = "✕"
 	x.pressed.connect(func(): close())
 	hd.add_child(x)
+	_kopf = [t, x, v]
 	tabs = TabContainer.new()
 	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(tabs)
@@ -83,6 +86,67 @@ func _ready() -> void:
 	_msg.custom_minimum_size = Vector2(600, 0)
 	v.add_child(_msg)
 	_load()
+
+
+func stil_neu() -> void:
+	"""after «Stil» changed (kacheln_teile.gd): search below the title, tabs as round buttons, bigger tiles"""
+	if UI.kacheln:
+		Teile.umzug(self, _search, _kopf[2], 1)
+		Teile.Kacheln.merk(_msg, "visible", true)
+		Teile.kopf(self, _kopf[0], "Gegenstände", _kopf[1])
+		Teile.reiter(self, main, tabs)
+		Teile.Kacheln.merk(_kopf[2], "theme_override_constants/separation", 10)
+		Teile.Kacheln.merk(_msg, "custom_minimum_size", Vector2.ZERO)
+		Teile.Kacheln.merk(_guard_box, "theme_override_constants/separation", 10)
+		for sid in _secs:
+			Teile.Kacheln.merk(_secs[sid][1], "theme_override_constants/separation", 10)
+			Teile.als(_secs[sid][1].get_child(0), 20, "txt", true)
+		for sid in _grids:
+			Teile.Kacheln.merk(_grids[sid], "theme_override_constants/h_separation", 10)
+			Teile.Kacheln.merk(_grids[sid], "theme_override_constants/v_separation", 10)
+			Teile.Kacheln.merk(_grids[sid], "size_flags_horizontal", SIZE_EXPAND_FILL)
+		for sid in _grids:                              # (all of them: a cyclist stands in two groups)
+			for b in _grids[sid].get_children():
+				_kachel(b)
+	for i in _chips:
+		_paint_chips(i)
+	_paint()
+	if _built:
+		_paint_list()
+		_paint_guard()
+	if main.zwilling != null:
+		main.zwilling._paint()
+
+
+func _flach(on: bool) -> void:
+	"""a phone held across: the search beside the title, no text below - room for the tiles"""
+	if (_search.get_parent() == _kopf[0].get_parent()) == on:
+		return
+	_search.get_parent().remove_child(_search)
+	var ziel: Node = _kopf[0].get_parent() if on else _kopf[2]
+	ziel.add_child(_search)
+	ziel.move_child(_search, 1)
+	_msg.visible = not on
+
+
+func _kachel(b: Button) -> void:
+	"""a tile of «Kacheln»: the picture, name and «KI: …» readable, as wide as its column"""
+	Teile.Kacheln.merk(b, "custom_minimum_size", Vector2(44, 138))
+	Teile.Kacheln.merk(b, "size_flags_horizontal", SIZE_EXPAND_FILL)
+	Teile.Kacheln.merk(b, "mouse_filter", MOUSE_FILTER_PASS)
+	for st in ["normal", "hover", "pressed"]:
+		Teile.Kacheln.merk(b, "theme_override_styles/" + st, UI.ka_box("akz" if st == "pressed" else "panel"))
+	var v := b.get_child(0)
+	for s in [["offset_left", 6.0], ["offset_right", -6.0], ["offset_top", 10.0], ["offset_bottom", -8.0]]:
+		Teile.Kacheln.merk(v, s[0], s[1])
+	Teile.Kacheln.merk(v.get_child(0), "material", null)
+	Teile.bild(v.get_child(0))
+	Teile.als(v.get_child(1), 12, "txt", true)
+	Teile.als(v.get_child(2), 12, "mut")
+	Teile.zwei_da(self, v.get_child(1))
+	b.set_meta("k_name", str(v.get_child(1).get_meta("voll")))
+	Teile.Kacheln.merk(v.get_child(2), "autowrap_mode", TextServer.AUTOWRAP_OFF)
+	Teile.Kacheln.merk(v.get_child(2), "text_overrun_behavior", TextServer.OVERRUN_TRIM_ELLIPSIS)
 
 
 static func group_of(sec: String) -> int:
@@ -170,6 +234,12 @@ func _paint_chips(gi: int) -> void:
 	for sid in _chips.get(gi, {}):
 		var b: Button = _chips[gi][sid]
 		var on: bool = str(_chip_on.get(gi, "")) == sid
+		if UI.kacheln:
+			Teile.gewaehlt(b, on)
+			continue
+		b.remove_theme_stylebox_override("pressed")
+		b.remove_theme_color_override("font_hover_color")
+		b.remove_theme_color_override("font_focus_color")
 		for n in ["normal", "hover"]:
 			if on:
 				b.add_theme_stylebox_override(n, UI.box(UI.ACC, UI.ACC, 10, 6))
@@ -222,7 +292,8 @@ func _paint_guard() -> void:
 		n += 1
 		var r := HBoxContainer.new()
 		r.add_theme_constant_override("separation", 8)
-		_guard_box.add_child(r)
+		if not UI.kacheln:
+			_guard_box.add_child(r)
 		var l := Label.new()
 		l.text = "%s – %s" % [guard_label(nm), "steht da" if nd.visible else "weggenommen"]
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -234,6 +305,10 @@ func _paint_guard() -> void:
 			var n2 = main.test_props.get(name_, null)
 			main.set_prop(name_, n2 == null or not is_instance_valid(n2) or not n2.visible)
 			_paint_guard())
+		if UI.kacheln:
+			Teile.zeile(_guard_box, l.text, [b])
+			r.free()
+			continue
 		r.add_child(b)
 	if n == 0:
 		_guard_box.add_child(UI.small("In «%s» gibt es nichts zum Wegnehmen (Szene «Camping-Platz»: Velo, Zelt, Tisch, Kühlbox, Grill)." % main.Scenes.name_of(main.scene)))
@@ -271,9 +346,18 @@ func toggle() -> void:
 func _process(_dt: float) -> void:
 	if not visible:
 		return
+	if UI.kacheln:
+		_flach(Teile.handy(main) and get_viewport_rect().size.y < 480.0)
+	if UI.kacheln:                                     # as many columns as there is room (phone: three)
+		var n := clampi(int((tabs.size.x + 10.0) / 116.0), 3, 7)
+		for sid in _grids:
+			if _grids[sid].columns != n:
+				Teile.Kacheln.merk(_grids[sid], "columns", n)
+	if Teile.einpassen(self, main):
+		return
 	var vs := get_viewport_rect().size
 	var w := minf(760.0, vs.x - (420.0 if main.ui_root.visible else 30.0))
-	size = Vector2(w, minf(470.0, vs.y - 160.0))
+	size = Vector2(w, minf(470.0 if not UI.kacheln else 620.0, vs.y - 160.0))
 	position = Vector2(14, vs.y - size.y - 110)
 
 
@@ -352,11 +436,19 @@ func _tile(cat: String, key: String, name_: String, coco: String, tex, how: Stri
 		return {"visitor": key}, func(_p, _d): return false, func(_p, _d): pass)
 	_grids[cat].add_child(b)
 	_tiles[key] = b
+	if UI.kacheln:
+		_kachel(b)
 
 
 func _paint() -> void:
 	for k in _tiles:
 		var on: bool = main.place_kind == k
+		if UI.kacheln:                                 # the chosen one blue
+			for st in ["normal", "hover", "pressed"]:
+				Teile.Kacheln.merk(_tiles[k], "theme_override_styles/" + st, UI.ka_box("akz" if on or st == "pressed" else "panel"))
+			for i in [1, 2]:
+				_tiles[k].get_child(0).get_child(i).add_theme_color_override("font_color", UI.ka("akz_t" if on else ("txt" if i == 1 else "mut")))
+			continue
 		_tiles[k].add_theme_stylebox_override("normal", UI.box(UI.ACC.darkened(0.5) if on else UI.BTN2, UI.ACC if on else UI.LINE, 10, 4, 2 if on else 1))
 
 
@@ -530,6 +622,10 @@ func _paint_list() -> void:
 	for c in _list.get_children():
 		c.queue_free()
 	var arr: Array = placed.get(main.scene, [])
+	if UI.kacheln:
+		_liste_kacheln(arr)
+		return
+	_list.remove_theme_constant_override("separation")
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 8)
 	_list.add_child(h)
@@ -565,6 +661,28 @@ func _paint_list() -> void:
 		x.text = "Weg"
 		x.pressed.connect(remove.bind(i))
 		r.add_child(x)
+
+
+func _liste_kacheln(arr: Array) -> void:
+	"""«Kacheln»: the same lines and buttons as in _paint_list, each line a field"""
+	_list.add_theme_constant_override("separation", 10)
+	_list.add_child(Teile.ueberschrift("%d Gegenstände in «%s»" % [arr.size(), main.Scenes.name_of(main.scene)]))
+	var kn := func(t: String, cb: Callable) -> Button:
+		var b := Button.new()
+		b.text = t
+		b.pressed.connect(cb)
+		return b
+	if not arr.is_empty():
+		var h := HFlowContainer.new()
+		_list.add_child(h)
+		h.add_child(kn.call("Alle entfernen", clear_scene))
+		Teile.Kacheln.masse(h)
+	var tw: Array = main.zwilling.cur().get("items", []) if main.zwilling != null else []
+	if not tw.is_empty():
+		Teile.zeile(_list, "Dein Zelt / Auto: %d" % tw.size(), [kn.call("Weg", func(): main.zwilling.clear_items(); _paint_list())])
+	for i in range(arr.size()):
+		var e: Dictionary = arr[i]
+		Teile.zeile(_list, "%s  ·  %.0f / %.0f m" % [Obj.def(str(e["k"])).get("n", e["k"]), float(e["x"]), float(e["z"])], [kn.call("Weg", remove.bind(i))])
 
 
 func _save() -> void:

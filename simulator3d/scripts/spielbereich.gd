@@ -532,13 +532,19 @@ func _head(t: String, fz: float) -> Label:
 func badge_grid(W: float) -> Control:
 	"""the badges (game and places) - shown in the Entdeckungsbuch (entdecken.gd), no longer on «Spielen»"""
 	var g := GridContainer.new()
-	g.columns = maxi(3, int(W / 86.0))
+	g.columns = maxi(3, int(W / (86.0 if not UI.kacheln else 108.0)))
 	g.add_theme_constant_override("h_separation", 6)
 	g.add_theme_constant_override("v_separation", 6)
 	for b in badges():
 		var p := PanelContainer.new()
 		var got := int(b.n) > 0
 		p.add_theme_stylebox_override("panel", UI.box(UI.PANEL2 if got else UI.FIELD, UI.ACC if got else UI.LINE, 10, 4, 1))
+		if UI.kacheln:                                   # Nr. sim-35: plain tiles, three on a phone
+			var ks := UI.ka_box("panel", UI.KA_RUND, 4)
+			ks.content_margin_left = 0
+			ks.content_margin_right = 0
+			p.add_theme_stylebox_override("panel", ks)
+			p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		p.custom_minimum_size = Vector2(80, 0)
 		p.tooltip_text = str(b.name) + (" × %d" % int(b.n) if got and b.kind == "game" else "") + ("" if got else " – " + T.t("noch nicht"))
 		var v := VBoxContainer.new()
@@ -549,11 +555,11 @@ func badge_grid(W: float) -> Control:
 		e.text = str(b.sym) if got else "?"
 		e.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		e.add_theme_font_size_override("font_size", 18)
-		e.add_theme_color_override("font_color", UI.TXT if got else Color(UI.MUT, 0.6))
+		e.add_theme_color_override("font_color", UI.TXT if got else (Color(UI.MUT, 0.6) if not UI.kacheln else UI.MUT))
 		v.add_child(e)
 		var n := UI.small(str(b.name), UI.TXT if got else UI.MUT)
 		n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		n.add_theme_font_size_override("font_size", 10)
+		n.add_theme_font_size_override("font_size", 10 if not UI.kacheln else 11)
 		n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # lange Namen auf zwei Zeilen statt abgeschnitten
 		n.custom_minimum_size = Vector2(72, 0)
 		v.add_child(n)

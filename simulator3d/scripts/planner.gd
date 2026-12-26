@@ -6,6 +6,7 @@ extends PanelContainer
 ## its page (Simulator → Aufstell-Planer) - CONTROL action "planner".
 
 const UI = preload("res://scripts/ui_style.gd")
+const Teile = preload("res://scripts/kacheln_teile.gd")   # Stil «Kacheln» (Nr. sim-35)
 
 var main
 var map: Control
@@ -23,6 +24,7 @@ var best := {}                  # {"pos", "yaw", "pct"}
 var busy := false
 var night := false
 var _drag := false
+var _teile := {}                 # the parts of the window (stil_neu)
 
 
 func _ready() -> void:
@@ -100,6 +102,47 @@ func _ready() -> void:
 		night = on
 		compute())
 	row.add_child(night_cb)
+	_teile = {"kopf": hd, "titel": t, "x": x, "box": v, "text": lead, "knoepfe": row}
+
+
+func stil_neu() -> void:
+	"""after «Stil» changed (kacheln_teile.gd): head, then map, text and buttons in one list to scroll (phone: nothing made smaller)"""
+	map.material = null
+	map.queue_redraw()
+	if not UI.kacheln:
+		return
+	Teile.kopf(self, _teile["titel"], "Aufstell-Planer: Wo soll MoveEye hin?", _teile["x"])
+	var sc := ScrollContainer.new()
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.size_flags_vertical = SIZE_EXPAND_FILL
+	Teile.dazu(self, sc, _teile["box"])
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = SIZE_EXPAND_FILL
+	v.size_flags_vertical = SIZE_EXPAND_FILL
+	v.add_theme_constant_override("separation", 10)
+	sc.add_child(v)
+	for c in [_teile["text"], map, info, _teile["knoepfe"]]:
+		Teile.umzug(self, c, v)
+	Teile.als(_teile["text"], 13, "mut")
+	Teile.als(info, 13, "txt")
+	Teile.haupt(best_b)
+	Teile.bild(map)
+	Teile._buch(self).append(["neu", Teile.ecken(map)])
+	Teile.Kacheln.merk(_teile["knoepfe"], "custom_minimum_size", Vector2.ZERO)
+	# the switch: a field over the whole width
+	var f := HBoxContainer.new()
+	f.add_child(Teile.text(night_cb.text, 15, "txt", true))
+	Teile.dazu(self, f, v)
+	Teile.umzug(self, night_cb, f)
+	night_cb.set_meta("k_name", night_cb.text)
+	Teile.Kacheln.merk(night_cb, "text", "")
+	Teile.Kacheln.feld(f, "schalter")
+	Teile.Kacheln.an(v)
+
+
+func _process(_dt: float) -> void:
+	if visible:
+		Teile.einpassen(self, main, [16.0, 16.0, -410.0, -16.0])
 
 
 func open(on: bool) -> void:

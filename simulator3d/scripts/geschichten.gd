@@ -754,6 +754,10 @@ func open_start(id: String, what := "neu", from := "spiel") -> void:
 		title = T.t("Spielstand wechseln")
 	_body = main.mehr._window(title, "pad")
 	main.mehr.win_id = "gstart"
+	if UI.kacheln:                                     # (a long title wraps on the phone)
+		for l in main.mehr.win.find_children("*", "Label", true, false):
+			if l.text == title:
+				l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_paint_start()
 
 
@@ -785,6 +789,9 @@ func _paint_start() -> void:
 		return
 	for c in _body.get_children():
 		c.queue_free()
+	if UI.kacheln:
+		_paint_kacheln()
+		return
 	var W := 600.0
 	var steps: Array = _fl["steps"]
 	if steps.size() > 1:                               # the steps, like a small bar: 1 Spielstand › 2 Figur › 3 …
@@ -835,6 +842,75 @@ func _paint_start() -> void:
 	nav.add_child(nx)
 
 
+func _paint_kacheln() -> void:
+	"""«Kacheln»: the same pages and buttons; the page scrolls between the steps and the buttons (phone), nothing is made smaller"""
+	var Teile = load("res://scripts/kacheln_teile.gd")
+	var aussen := _body
+	var h = main.get("handy")
+	var raum: Vector2 = h.free_rect().size if h != null and bool(h.on) else get_viewport().get_visible_rect().size
+	var W := clampf(raum.x - 68.0, 240.0, 600.0)
+	var steps: Array = _fl["steps"]
+	if steps.size() > 1:
+		var sr := HFlowContainer.new()
+		sr.add_theme_constant_override("h_separation", 6)
+		aussen.add_child(sr)
+		var names := {"slot": T.t("Spielstand"), "figur": T.t("Figur"), "level": T.t("Schwierigkeit & Jahreszeit") if bool(_def(_fl["id"])["level"]) else T.t("Jahreszeit")}
+		for i in range(steps.size()):
+			var l: Label = Teile.text("%d  %s" % [i + 1, names[steps[i]]] + ("   ›" if i < steps.size() - 1 else ""), fs(13), "acc" if i == int(_fl["i"]) else "mut")
+			l.autowrap_mode = TextServer.AUTOWRAP_OFF
+			l.size_flags_horizontal = Control.SIZE_FILL
+			sr.add_child(l)
+	var sc := ScrollContainer.new()
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	aussen.add_child(sc)
+	var seite := VBoxContainer.new()
+	seite.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	seite.add_theme_constant_override("separation", 10)
+	sc.add_child(seite)
+	_body = seite                                      # (the pages write into _body)
+	match _step():
+		"slot":
+			_page_slot(W)
+		"figur":
+			_page_figur(W)
+		"level":
+			_page_level(W)
+	_body = aussen
+	for c in seite.get_children():
+		if c is Label:
+			c.custom_minimum_size = Vector2.ZERO
+		elif c is HBoxContainer:
+			Teile.umbrechen(c)
+	if str(_fl["err"]) != "":
+		aussen.add_child(Teile.text("⚠ " + str(_fl["err"]), fs(13), "red"))
+	var nav := HFlowContainer.new()
+	nav.add_theme_constant_override("h_separation", 8)
+	nav.add_theme_constant_override("v_separation", 8)
+	nav.alignment = FlowContainer.ALIGNMENT_END
+	aussen.add_child(nav)
+	var letzte := int(_fl["i"]) >= steps.size() - 1
+	for e in [[T.t("‹ Zurück"), "back"], [T.t("Abbrechen"), "cancel"],
+			[(T.t("Übernehmen") if str(_fl["what"]) in ["slot", "level"] else T.t("Los geht's!")) if letzte else T.t("Weiter ›"), "next"]]:
+		if e[1] == "back" and int(_fl["i"]) == 0:
+			continue
+		var b := Button.new()
+		b.text = e[0]
+		b.add_theme_font_size_override("font_size", fs(14))
+		if e[1] == "next":
+			UI.primary(b)
+		b.pressed.connect(func(): gs({"k": e[1]}))
+		nav.add_child(b)
+	Teile.Kacheln.masse(aussen)
+	sc.custom_minimum_size = Vector2(W + 18.0, 80)
+	for i in range(3):                                 # as high as its page, at most what the window leaves
+		await get_tree().process_frame
+		if not is_instance_valid(sc) or not start_open() or main.mehr.win == null:
+			return
+		var rest: float = raum.y - 16.0 - ((main.mehr.win as Control).get_combined_minimum_size().y - sc.custom_minimum_size.y)
+		sc.custom_minimum_size.y = clampf(seite.get_combined_minimum_size().y, 80.0, maxf(80.0, rest))
+	main.mehr._place_win()
+
+
 func _say(t: String, sz := 14, col := UI.TXT) -> Label:
 	var l := UI.small(t, col)
 	l.add_theme_font_size_override("font_size", fs(sz))
@@ -849,11 +925,21 @@ func _page_slot(W: float) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	_body.add_child(row)
+	var kg: Container = null
+	if UI.kacheln:
+		kg = _teile().gitter(_body, 3 if W >= 560.0 else 2)
 	var title: String = _def(id)["title"]
 	for n in range(1, SS.N + 1):
 		var nm := SS.name_of(n) if SS.name_of(n) != "" else T.t("Spielstand %d", [n])
 		var pc := progress_of_slot(id, n)
 		var lv := SS.lv_of(n)
+		if kg != null:                                 # «Kacheln»: name, below it level and progress
+			if W < 560.0 and n > 1:
+				kg = _teile().gitter(_body)
+			var k := n
+			_teile().hinein(kg, _teile().kachel(nm, (T.t("Stufe %d", [lv]) if lv > 0 else T.t("noch leer")) + " · " + (T.t("%d %% geschafft", [pc]) if pc > 0 else T.t("noch nicht begonnen")),
+					"person", func(): gs({"k": "slot", "v": k}), n == int(_fl["slot"])))
+			continue
 		var b := Button.new()
 		b.custom_minimum_size = Vector2((W - 16.0) / 3.0, 86)
 		b.text = nm + "\n" + (T.t("Stufe %d", [lv]) if lv > 0 else T.t("noch leer")) + "\n" + (T.t("%d %% geschafft", [pc]) if pc > 0 else T.t("noch nicht begonnen"))
@@ -902,6 +988,8 @@ func _page_figur(W: float) -> void:
 		b.tooltip_text = T.t(Mg.COL_NAMES[c])
 		var on: bool = str(look.get("col", "")) == c
 		var st := UI.box(Figur.LOOK_COLS[c], Color.WHITE if on else UI.LINE, 8, 4, 3 if on else 1)
+		if UI.kacheln:
+			st = _teile().farbe_box(Figur.LOOK_COLS[c], on)
 		for k in ["normal", "hover", "pressed"]:
 			b.add_theme_stylebox_override(k, st)
 		var cc: String = c
@@ -916,6 +1004,10 @@ func _page_figur(W: float) -> void:
 	if str(_fl["id"]) == "maggie":
 		MZ.seite_figur(self, _fl)                         # 1 oder 2 Spieler, Rolle und Figur von Spieler 2
 	le.grab_focus.call_deferred()
+
+
+func _teile() -> GDScript:
+	return load("res://scripts/kacheln_teile.gd")
 
 
 func _row(label: String) -> HBoxContainer:
@@ -951,23 +1043,25 @@ func _page_level(W: float) -> void:
 		_say(T.t("Wie schwierig?"), 15)
 		if kid:
 			_say(T.t("Kinder-Modus: immer Leicht, keine Gefahren (Eis, Fels), kein Hunger, kurze Texte."), 13, UI.ORG)
-		var g := GridContainer.new()
-		g.columns = 3
+		var g: Container = GridContainer.new() if not UI.kacheln else _teile().gitter(null, 3 if W >= 560.0 else 2)
+		if g is GridContainer:
+			g.columns = 3
 		g.add_theme_constant_override("h_separation", 8)
 		g.add_theme_constant_override("v_separation", 8)
 		_body.add_child(g)
 		for k in AbD.LEVEL_ORDER:
 			var on: bool = (k == "leicht") if kid else str(_fl["level"]) == k
-			g.add_child(_pick_card(T.t(str(AbD.LEVELS[k][0])), _first(T.t(str(AbD.LEVELS[k][1]))), on, kid and k != "leicht", "level", k, (W - 16.0) / 3.0))
+			_dazu(g, _pick_card(T.t(str(AbD.LEVELS[k][0])), _first(T.t(str(AbD.LEVELS[k][1]))), on, kid and k != "leicht", "level", k, (W - 16.0) / 3.0))
 	if bool(d["season"]):
 		_say(T.t("Jahreszeit (gilt für die ganze Runde)"), 15)
-		var g2 := GridContainer.new()
-		g2.columns = 4
+		var g2: Container = GridContainer.new() if not UI.kacheln else _teile().gitter(null)
+		if g2 is GridContainer:
+			g2.columns = 4
 		g2.add_theme_constant_override("h_separation", 8)
 		g2.add_theme_constant_override("v_separation", 8)
 		_body.add_child(g2)
 		for sn in Ab.SEASONS:
-			g2.add_child(_pick_card(T.t(str(sn[1])), _first(T.t(str(sn[2]))), str(_fl["season"]) == str(sn[0]), false, "season", str(sn[0]), (W - 24.0) / 4.0, 104.0))
+			_dazu(g2, _pick_card(T.t(str(sn[1])), _first(T.t(str(sn[2]))), str(_fl["season"]) == str(sn[0]), false, "season", str(sn[0]), (W - 24.0) / 4.0, 104.0))
 
 
 static func _first(s: String) -> String:
@@ -975,7 +1069,16 @@ static func _first(s: String) -> String:
 	return s.substr(0, i + 1) if i > 0 else s
 
 
+func _dazu(g: Container, c: Control) -> void:
+	if UI.kacheln:
+		_teile().hinein(g, c)
+	else:
+		g.add_child(c)
+
+
 func _pick_card(title: String, text: String, on: bool, off: bool, key: String, val: String, w: float, h := 74.0) -> Control:
+	if UI.kacheln:
+		return _teile().wahl(title, text, func(): gs({"k": key, "v": val}), on, off)
 	var b := Button.new()
 	b.custom_minimum_size = Vector2(w, h * (1.2 if kids() else 1.0))
 	b.text = title + "\n" + text

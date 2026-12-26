@@ -875,7 +875,7 @@ class FotoCanvas extends Control:
 		var p: Dictionary = ps[idx]
 		tex = fm._tex(str(p["img"]))
 		var asp := maxf(0.3, float(p.get("aspect", 1.5)))
-		var w := 520.0
+		var w: float = 520.0 if not UI.kacheln else clampf(fm.main.inventar.tabs.size.x - 20.0, 240.0, 520.0)   # (Nr. sim-35: phone)
 		custom_minimum_size = Vector2(w, clampf(w / asp, 60.0, 420.0))
 		mouse_filter = Control.MOUSE_FILTER_STOP
 		mimg = fm.mask_img(idx, true)

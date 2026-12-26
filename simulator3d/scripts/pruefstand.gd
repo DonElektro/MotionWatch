@@ -12,6 +12,7 @@ extends PanelContainer
 ## zuletzt abgespielte Alarm-Spur als echte Nacht (simulator3d/pruefnaechte/), die der Prüfstand mit anderem Wetter nachspielt.
 
 const UI = preload("res://scripts/ui_style.gd")
+const Teile = preload("res://scripts/kacheln_teile.gd")   # Stil «Kacheln» (Nr. sim-35)
 const TR := preload("res://scripts/testrun.gd")         # 3D-3.90: names and times of the plans only there
 const PLANS := [["quick", "", true], ["night", "", true], ["standard", "", true], ["nacht", "", false], ["hard", "", false], ["wetter", "", false]]
 const PLAN_DAUER := TR.DAUER
@@ -29,6 +30,7 @@ var start_b: Button
 var stop_b: Button
 var token_le: LineEdit
 var result_box: VBoxContainer
+var _teile := {}                      # the parts of the window (stil_neu)
 var result_lbl: Label
 var send_b: Button
 var send_lbl: Label
@@ -212,7 +214,131 @@ func _ready() -> void:
 	send_lbl = UI.small("")
 	send_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	result_box.add_child(send_lbl)
+	_teile = {"kopf": hd, "titel": t, "x": x, "box": v, "sc": sc, "text": lead, "reps": rr, "reps_l": rl, "schl": tk, "schl_l": tl, "faelle": xr, "start": row, "erg": rp,
+			"erg_t": result_box.get_child(0), "datei": fr, "warnung": warn}
 	_paint()
+
+
+func stil_neu() -> void:
+	"""after «Stil» changed (kacheln_teile.gd): the title stays while scrolling, the test runs as switch fields"""
+	if not UI.kacheln:
+		return
+	var M: GDScript = Teile.Kacheln
+	var box: VBoxContainer = _teile["box"]
+	var aussen := VBoxContainer.new()
+	aussen.add_theme_constant_override("separation", 10)
+	Teile.dazu(self, aussen, self)
+	Teile.umzug(self, _teile["kopf"], aussen)
+	Teile.umzug(self, _teile["sc"], aussen)
+	M.merk(_teile["sc"], "size_flags_vertical", SIZE_EXPAND_FILL)
+	Teile.kopf(self, _teile["titel"], "Prüfstand: Erkennung messen", _teile["x"])
+	for l in [_teile["text"], _teile["warnung"], extra_lbl, file_lbl, send_lbl]:
+		Teile.als(l, 13, "mut")
+	for l in [info, result_lbl]:
+		Teile.als(l, 15, "txt")
+	for c in setup_box.get_children() + box.get_children():      # «1. Welches MoveEye …», «2. Welche Testläufe?», «Testfälle …»
+		if c is Label and not c in [_teile["text"], _teile["warnung"], extra_lbl, info]:
+			Teile.als(c, 20, "txt", true)
+	M.merk(setup_box, "theme_override_constants/separation", 10)
+	for k in ["datei", "faelle", "start"]:                       # rows that wrap
+		_umbruch(_teile[k])
+	for cbs in [plan_cbs.values(), [auto_cb]]:
+		var g := Teile.gitter(cbs[0].get_parent())
+		cbs[0].get_parent().move_child(g, cbs[0].get_index())
+		Teile._buch(self).append(["neu", g])
+		for cb in cbs:
+			_schalter(cb, g)
+	Teile.haupt(start_b)
+	Teile.haupt(send_b)
+	M.merk(src_seg, "text_overrun_behavior", TextServer.OVERRUN_TRIM_ELLIPSIS)
+	# «Jeden Testlauf so oft»: − 2 + instead of the small arrows
+	var f := _feld_zeile(_teile["reps"])
+	Teile.umzug(self, _teile["reps_l"], f)
+	Teile.als(_teile["reps_l"], 15, "txt")
+	M.merk(_teile["reps_l"], "size_flags_horizontal", SIZE_EXPAND_FILL)
+	M.merk(_teile["reps_l"], "size_flags_vertical", SIZE_SHRINK_CENTER)
+	var zahl := Teile.text(str(int(reps.value)), 17, "txt", true)
+	zahl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	zahl.size_flags_horizontal = SIZE_FILL
+	zahl.size_flags_vertical = SIZE_SHRINK_CENTER
+	zahl.custom_minimum_size = Vector2(32, 0)
+	for d in [-1, 1]:
+		var b := Button.new()
+		b.text = "−" if d < 0 else "+"
+		b.custom_minimum_size = Vector2(44, 44)
+		b.pressed.connect(func(): reps.value += d)
+		b.set_meta("k_zusatz", true)
+		f.add_child(b)
+		if d < 0:
+			f.add_child(zahl)
+	Teile.horch(self, reps.value_changed, func(x): zahl.text = str(int(x)))
+	M.merk(_teile["reps"], "visible", false)
+	# the key: its name above the field
+	var s := VBoxContainer.new()
+	s.add_theme_constant_override("separation", 6)
+	Teile.dazu(self, s, setup_box, _teile["schl"].get_index())
+	Teile.umzug(self, _teile["schl_l"], s)
+	Teile.als(_teile["schl_l"], 15, "txt")
+	Teile.umzug(self, token_le, s)
+	M.merk(_teile["schl"], "visible", false)
+	M.merk(_teile["erg"], "theme_override_styles/panel", UI.ka_box("panel", UI.KA_RUND, 14))
+	M.merk(_teile["erg"], "visible", result_box.visible)
+	Teile.horch(self, result_box.visibility_changed, func(): _teile["erg"].visible = result_box.is_visible())
+	Teile.als(_teile["erg_t"], 20, "txt", true)
+	M.merk(_teile["erg_t"], "text", "Messung fertig")
+
+
+func _feld_zeile(vor: Control) -> HBoxContainer:
+	"""a field over the whole width, in front of this row"""
+	var p := PanelContainer.new()
+	var sb := UI.ka_box("panel", UI.KA_RUND, 10)
+	sb.content_margin_left = 14
+	p.add_theme_stylebox_override("panel", sb)
+	Teile.dazu(self, p, vor.get_parent(), vor.get_index())
+	var f := HBoxContainer.new()
+	f.add_theme_constant_override("separation", 8)
+	p.add_child(f)
+	return f
+
+
+func _umbruch(h: HBoxContainer) -> void:
+	var f := HFlowContainer.new()
+	f.add_theme_constant_override("h_separation", 8)
+	f.add_theme_constant_override("v_separation", 8)
+	Teile.dazu(self, f, h.get_parent(), h.get_index())
+	for c in h.get_children():
+		Teile.umzug(self, c, f)
+	if file_lbl.get_parent() == f:
+		Teile.Kacheln.merk(file_lbl, "custom_minimum_size", Vector2(120, 0))
+		Teile.Kacheln.merk(file_lbl, "size_flags_vertical", SIZE_SHRINK_CENTER)
+	Teile.Kacheln.merk(h, "visible", false)
+
+
+func _schalter(cb: CheckBox, g: Container) -> void:
+	"""a box to tick becomes a switch field: the name, below it what stands in brackets (two lines); it stays the same control"""
+	var i := cb.text.find(" (")
+	var f := HBoxContainer.new()
+	f.tooltip_text = cb.text
+	Teile._buch(self).append(["neu", f])
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 0)
+	v.mouse_filter = MOUSE_FILTER_IGNORE
+	f.add_child(v)
+	var n := Teile.text(cb.text.left(i), 15, "txt", true)
+	v.add_child(n)
+	v.add_child(Teile.zwei_zeilen(Teile.text(""), cb.text.substr(i + 2).trim_suffix(")")))
+	cb.set_meta("k_name", cb.text)
+	Teile.umzug(self, cb, f)
+	Teile.Kacheln.merk(cb, "text", "")
+	for st in [["checked", true], ["unchecked", false], ["checked_disabled", true], ["unchecked_disabled", false]]:
+		Teile.Kacheln.merk(cb, "theme_override_icons/" + st[0], UI.switch_tex(st[1]))
+	Teile.Kacheln.feld(f, "schalter")
+	Teile.hinein(g, f)
+	var farbe := func(on: bool):
+		n.add_theme_color_override("font_color", UI.ka("an_t" if on else "txt"))
+		v.get_child(1).add_theme_color_override("font_color", UI.KA_HELL["mut"] if on and UI.theme_now != "light" else UI.ka("mut"))
+	Teile.horch(self, cb.toggled, farbe)
+	farbe.call(cb.button_pressed)
 
 
 func _auto_data() -> Dictionary:
@@ -368,6 +494,8 @@ func stop(why := "") -> void:
 
 
 func _process(_dt: float) -> void:
+	if visible:
+		Teile.einpassen(self, main, [16.0, 16.0, -410.0, -16.0])
 	if not running:
 		if main != null:
 			_auto_tick(main.now())

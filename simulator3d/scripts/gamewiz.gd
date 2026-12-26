@@ -796,6 +796,10 @@ var _pulse := 0.0
 var _last_step := -1
 var _slide: MarginContainer
 var _hover_tw := {}
+const UI = preload("res://scripts/ui_style.gd")
+const Teile = preload("res://scripts/kacheln_teile.gd")   # Stil «Kacheln» (Nr. sim-35)
+const Seite = preload("res://scripts/gamewiz_kacheln.gd")
+var _kopf: Array = []             # [title, ×] (stil_neu)
 const ACC := Color(0.23, 0.55, 1.0)
 const GRN := Color(0.3, 0.85, 0.45)
 const ORG := Color(1.0, 0.62, 0.26)
@@ -836,6 +840,7 @@ func _ready() -> void:
 	x.tooltip_text = "Schliessen (Esc)"
 	x.pressed.connect(close_wiz)
 	top.add_child(x)
+	_kopf = [t, x, logo]
 	prog = Control.new()
 	prog.custom_minimum_size = Vector2(0, 54)
 	prog.draw.connect(_draw_prog)
@@ -874,6 +879,17 @@ func _ready() -> void:
 		main.UI.primary(next_btn)
 	nav.add_child(next_btn)
 	visible = false
+
+
+func stil_neu() -> void:
+	"""after «Stil» changed (kacheln_teile.gd); the page itself: gamewiz_kacheln.gd"""
+	if UI.kacheln:
+		Teile.kopf(self, _kopf[0], "Spiel-Assistent", _kopf[1])
+		Teile.haupt(next_btn)
+		Teile.bild(_kopf[2])
+	else:
+		_kopf[2].material = null
+	_painted = -1
 
 
 func _unhandled_key_input(ev: InputEvent) -> void:
@@ -931,7 +947,7 @@ func _fit() -> void:
 	if vs.x < 64.0 or vs.y < 64.0:
 		return
 	var eng := 1 if schmal() else (2 if flach() else 0)
-	prog.custom_minimum_size.y = 36.0 if eng == 2 else 54.0
+	prog.custom_minimum_size.y = (36.0 if not UI.kacheln else 44.0) if eng == 2 else 54.0
 	if eng != _war_schmal:
 		_war_schmal = eng
 		_painted = -1
@@ -975,6 +991,9 @@ func _draw_prog() -> void:
 	var x0 := 40.0
 	var x1 := w - 40.0
 	var y := 16.0
+	if UI.kacheln:
+		Seite.fortschritt(self, x0, x1, y)
+		return
 	prog.draw_polyline(PackedVector2Array([Vector2(x0, y), Vector2(x1, y)]), Color(0.2, 0.25, 0.32), 4.0, true)
 	var xf := lerpf(x0, x1, _prog_f / float(n - 1))
 	prog.draw_polyline(PackedVector2Array([Vector2(x0, y), Vector2(xf, y)]), ACC, 4.0, true)
@@ -1138,6 +1157,10 @@ func _paint() -> void:
 	var M := model()
 	for c in body.get_children():
 		c.queue_free()
+	if UI.kacheln:
+		Seite.seite(self, M)
+		_seite_fertig(M)
+		return
 	if error != "":
 		body.add_child(_lab(error, 13, Color(1.0, 0.55, 0.45)))
 	body.add_child(_lab(M["title"], 22, Color(1, 1, 1)))
@@ -1282,6 +1305,11 @@ func _paint() -> void:
 		for r in M["rules"]:
 			rbox.add_child(_lab("• " + r, 13))
 		rb.pressed.connect(func(): rbox.visible = not rbox.visible; rb.text = ("▾" if rbox.visible else "▸") + " Regeln (%d)" % M["rules"].size())
+	_seite_fertig(M)
+
+
+func _seite_fertig(M: Dictionary) -> void:
+	"""the buttons below, and the new step slides in"""
 	back_btn.visible = M["back"]
 	next_btn.text = plain(M["next"])
 	if step != _last_step:                               # the new step slides in from the side

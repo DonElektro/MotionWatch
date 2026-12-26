@@ -40,6 +40,9 @@ var w_hide := 1
 var w_cars := true
 var w_forest := 1
 var w_camp := 0
+const UI = preload("res://scripts/ui_style.gd")
+const Teile = preload("res://scripts/kacheln_teile.gd")   # Stil «Kacheln» (Nr. sim-35)
+var _teile := {}                  # the parts of the window (stil_neu)
 
 
 func _ready() -> void:
@@ -134,6 +137,46 @@ func _ready() -> void:
 	attr.add_theme_font_size_override("font_size", 11)
 	attr.add_theme_color_override("font_color", Color(0.6, 0.64, 0.7))
 	v.add_child(attr)
+	_teile = {"box": v, "suchen": sbtn, "x": close, "fuss": bottom, "quelle": attr}
+
+
+func stil_neu() -> void:
+	"""after «Stil» changed (kacheln_teile.gd): the title alone with the ×, the search below it, the text above the buttons"""
+	view.material = null
+	if UI.kacheln:
+		Teile.kopf(self, title, title.text, _teile["x"])
+		var s := HFlowContainer.new()
+		s.add_theme_constant_override("h_separation", 8)
+		s.add_theme_constant_override("v_separation", 8)
+		Teile.dazu(self, s, _teile["box"], 1)
+		_teile["suche"] = s
+		for c in [search, _teile["suchen"], kind_btn]:
+			Teile.umzug(self, c, s)
+		Teile.Kacheln.merk(search, "custom_minimum_size", Vector2(180, 44))
+		var sb := UI.ka_box("panel", UI.KA_RUND, 8)
+		Teile.Kacheln.merk(results, "theme_override_styles/panel", sb)
+		Teile.Kacheln.merk(results, "theme_override_constants/v_separation", 24)       # (a line: 44 px)
+		Teile.Kacheln.merk(results, "theme_override_colors/font_color", UI.ka("txt"))
+		for n in ["selected", "selected_focus"]:
+			Teile.Kacheln.merk(results, "theme_override_styles/" + n, UI.ka_box("akz", 12))
+		Teile.Kacheln.merk(results, "theme_override_colors/font_selected_color", UI.ka("akz_t"))
+		Teile.Kacheln.merk(results, "custom_minimum_size", Vector2(0, 190))
+		Teile.bild(view)
+		Teile._buch(self).append(["neu", Teile.ecken(view)])
+		Teile.umzug(self, info, _teile["box"], _teile["fuss"].get_index())
+		Teile.als(info, 13, "mut")
+		Teile.haupt(load_btn)
+		Teile.als(_teile["quelle"], 12, "mut")
+		var pl := Control.new()                                 # the buttons at the right, like before
+		pl.size_flags_horizontal = SIZE_EXPAND_FILL
+		Teile.dazu(self, pl, _teile["fuss"], 0)
+	view.queue_redraw()
+	if visible or step > 1:
+		var t := info.text
+		_show_step(step)
+		info.text = t
+
+
 
 
 func open(la := 0.0, lo := 0.0, z := 0) -> void:
@@ -397,6 +440,8 @@ func _build() -> void:
 
 
 func _process(_dt: float) -> void:
+	if visible:
+		Teile.einpassen(self, main, [24.0, 24.0, -24.0, -24.0])
 	if not visible or not waiting:
 		return
 	if geo.busy:
@@ -417,7 +462,11 @@ func _show_step(n: int) -> void:
 	view.visible = on_map
 	for c in top_bar.get_children():
 		if c != title:
-			c.visible = on_map
+			c.visible = on_map or UI.kacheln           # («Kacheln»: only the title and the ×, always there)
+	for c in [search, _teile["suchen"], kind_btn]:
+		c.visible = on_map
+	if UI.kacheln:
+		_teile["suche"].visible = on_map
 	results.visible = on_map and not found.is_empty() and results.visible
 	wiz.visible = not on_map
 	back_btn.visible = not on_map
@@ -443,6 +492,11 @@ func _clear_wiz() -> void:
 
 
 func _text(t: String, sz := 14, col := Color(0.85, 0.88, 0.92)) -> Label:
+	if UI.kacheln:                                         # the same text in a role of «Kacheln»
+		var r: String = {Color(1, 1, 1): "txt", Color(0.55, 0.85, 1.0): "acc", Color(0.6, 0.9, 0.6): "grn", Color(1.0, 0.75, 0.4): "org"}.get(col, "mut")
+		var k := Teile.text(t, 20 if r == "txt" else 13, r, r == "txt")
+		wiz_box.add_child(k)
+		return k
 	var l := Label.new()
 	l.text = t
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -470,6 +524,11 @@ func _choice(head: String, opts: Array, cur, on_pick: Callable) -> void:
 		var key = o[0]
 		b.pressed.connect(func(): on_pick.call(key))
 		row.add_child(b)
+	if UI.kacheln:
+		row.add_theme_constant_override("h_separation", 8)
+		row.add_theme_constant_override("v_separation", 8)
+		for b in row.get_children():                       # (three side by side on a phone)
+			b.custom_minimum_size = Vector2(88, 44)
 
 
 func _page_env() -> void:

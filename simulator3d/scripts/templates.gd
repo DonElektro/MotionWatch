@@ -16,9 +16,13 @@ var _msg: Label
 var _scene_box: GridContainer
 var _search: LineEdit
 var _fd: FileDialog
+var _datei: Button
+var _kopf: Array = []              # [title, ×] (stil_neu)
+var _eintraege: Array = []         # «Kacheln»: [box, card, title, text, extra, button, function] of the tabs 2 and 3
 var placed: Array = []             # [{file, name, x, z, rot, scale, auto}]
 
 const UI = preload("res://scripts/ui_style.gd")
+const Teile = preload("res://scripts/kacheln_teile.gd")   # Stil «Kacheln» (Nr. sim-35)
 const DIR := "user://vorlagen"
 const MAX_OBST := 250
 
@@ -41,6 +45,10 @@ const SCENE_INFO := {
 	"bergdorf": "Kirche, Brunnen, Bäckerei, Bach mit Brücke, Seilbahn, Stellplatz am Dorfrand – 4 Standorte",
 	"festival": "Zeltstadt, zwei Bühnen, Foodtrucks, Eingang – sehr viele Menschen, bunte Lichter – 4 Standorte"}
 
+
+# «Kacheln»: the symbol of a scene (a place without one: a pin)
+const SYM := {"camping": "zelt", "bergtal": "globe", "ferienpark": "globe", "festival": "star", "daheim": "haus", "ort": "map", "zuhause": "wrench",
+		"vorlage": "box"}
 
 # [name, what, licence, link]
 const KITS := [
@@ -89,6 +97,7 @@ func _ready() -> void:
 	x.tooltip_text = T.t("Schliessen")
 	x.pressed.connect(func(): visible = false)
 	hd.add_child(x)
+	_kopf = [t, x]
 	tabs = TabContainer.new()
 	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(tabs)
@@ -106,6 +115,25 @@ func _ready() -> void:
 	get_window().files_dropped.connect(_on_drop)
 
 
+func stil_neu() -> void:
+	"""after «Stil» changed (kacheln_teile.gd): the tabs as round buttons, scenes, places and kits as tiles"""
+	if UI.kacheln:
+		Teile.kopf(self, _kopf[0], T.t("Vorlagen – fertige Welten und 3D-Modelle"), _kopf[1])
+		Teile.reiter(self, main, tabs)
+		Teile.Kacheln.merk(_scene_box, "columns", 1)
+		Teile.haupt(_datei)
+		Teile.Kacheln.merk(_msg, "visible", _msg.text != "")
+		var g: Container = null
+		for e in _eintraege:
+			if g == null or g.get_parent() != e[0]:
+				g = Teile.gitter(e[0])
+				Teile._buch(self).append(["neu", g])
+			Teile.Kacheln.merk(e[1], "visible", false)
+			Teile._buch(self).append(["neu", Teile.hinein(g, Teile.eintrag(T.t(e[2]), T.t(e[3]), T.t(e[4]) if e[4] != "" else "", T.t(e[5]), e[6]))])
+	_paint_scenes()
+	_paint_list()
+
+
 func toggle(tab := -1) -> void:
 	visible = not visible if tab < 0 else true
 	if tab >= 0:
@@ -116,13 +144,13 @@ func toggle(tab := -1) -> void:
 
 
 func _process(_dt: float) -> void:
-	if visible:
+	if visible and not Teile.einpassen(self, main):
 		var fr := Rect2(Vector2.ZERO, get_viewport_rect().size)
 		if main != null and main.get("handy") != null and main.handy.on:
 			fr = main.handy.free_rect()                 # Handy-Modus: über der Leiste
 		var narrow: bool = fr.size.x < 600.0
 		var cols := 1 if narrow else 2
-		if _scene_box != null and _scene_box.columns != cols:
+		if _scene_box != null and _scene_box.columns != cols and not UI.kacheln:
 			_scene_box.columns = cols
 		var m := 8.0 if narrow else 15.0
 		size = Vector2(minf(680, fr.size.x - 2.0 * m), minf(560, fr.size.y - (2.0 * m if narrow else 60.0)))
@@ -172,6 +200,7 @@ func _entry(parent: Control, title: String, text: String, extra: String, btn: St
 		bb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		bb.pressed.connect(cb)
 		h.add_child(bb)
+		_eintraege.append([parent, pc, title, text, extra, btn, cb])
 
 
 # ---- tab 1: the scenes ------------------------------------------------------------------------------------------------
@@ -192,6 +221,8 @@ func _paint_scenes() -> void:
 	for c in _scene_box.get_children():
 		c.queue_free()
 	var q := _search.text.strip_edges().to_lower()
+	var g: Container = null                         # «Kacheln»: the grid that is being filled
+	var in_ := ""                                   # … and its world
 	var W = preload("res://scripts/worlds.gd")
 	var L := []                                    # 3D-4.x Welten: the worlds and tools, then the places of each world
 	for w in W.SHOWN:
@@ -204,6 +235,13 @@ func _paint_scenes() -> void:
 		if q != "" and not (s[1].to_lower().contains(q) or info.to_lower().contains(q)):
 			continue
 		var cur: bool = id == main.scene or (id == W.world_of(main.scene) and not W.is_place(id))
+		if UI.kacheln:                              # a world, and below it its places side by side
+			var w := "o:" + str(W.world_of(id)) if W.is_place(id) else ("w:" + id if not W.places_of(id).is_empty() else "")
+			if g == null or w != in_:
+				g = Teile.gitter(_scene_box)
+			in_ = w
+			Teile.hinein(g, Teile.kachel(str(s[1]).strip_edges().trim_prefix("↳ "), info, SYM.get(id, "pin"), func(): _open_scene(id), cur, "grn" if id in NEW_SCENES else "txt"))
+			continue
 		_scene_box.add_child(scene_card(("● " if cur else "") + s[1], info, id in NEW_SCENES, func(): _open_scene(id)))
 
 
@@ -243,7 +281,7 @@ func _open_scene(id: String) -> void:
 		main.open_map()
 		return
 	main.set_scene(id)
-	_say(T.t("Szene «%s» geladen.", [id]))
+	_say(T.t("Szene «%s» geladen.", [id]) + ((" " + T.t(SCENE_INFO[id])) if UI.kacheln and SCENE_INFO.has(id) else ""))   # («Kacheln»: the whole text)
 	_paint_scenes()
 
 
@@ -276,6 +314,7 @@ func _tab_own() -> void:
 	var b := Button.new()
 	b.text = T.t("📂 Datei wählen …")
 	UI.primary(b)
+	_datei = b
 	b.pressed.connect(_pick_file)
 	h.add_child(b)
 	var o := Button.new()
@@ -483,20 +522,20 @@ func _paint_list() -> void:
 	if placed.is_empty():
 		var l := UI.small(T.t("Noch keine Datei geladen. Tipp: in «Bausätze» z. B. bei Kenney ein Haus herunterladen und hier hineinziehen."))
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.custom_minimum_size = Vector2(560, 0)
+		l.custom_minimum_size = Vector2(560 if not UI.kacheln else 0, 0)
 		_list.add_child(l)
 		return
 	for i in range(placed.size()):
 		var e: Dictionary = placed[i]
 		var pc := PanelContainer.new()
-		pc.add_theme_stylebox_override("panel", UI.box(UI.PANEL2, UI.LINE, 10, 8))
+		pc.add_theme_stylebox_override("panel", UI.box(UI.PANEL2, UI.LINE, 10, 8) if not UI.kacheln else UI.ka_box("panel", UI.KA_RUND, 14))
 		_list.add_child(pc)
 		var vv := VBoxContainer.new()
 		pc.add_child(vv)
 		var t := Label.new()
 		t.text = "%s   ·   %s" % [e["name"], _size_txt(e)]
 		vv.add_child(t)
-		var h := HBoxContainer.new()
+		var h: Container = HBoxContainer.new() if not UI.kacheln else HFlowContainer.new()
 		h.add_theme_constant_override("separation", 4)
 		vv.add_child(h)
 		for d in [["◀", "x", -2.0], ["▶", "x", 2.0], ["▲", "z", -2.0], ["▼", "z", 2.0], ["⟲", "rot", -15.0], ["⟳", "rot", 15.0], ["−", "scale", 0.8], ["+", "scale", 1.25]]:
@@ -516,6 +555,11 @@ func _paint_list() -> void:
 		x.tooltip_text = T.t("Entfernen")
 		x.pressed.connect(func(): remove(i))
 		h.add_child(x)
+		if UI.kacheln:
+			t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			for s in ["h_separation", "v_separation"]:
+				h.add_theme_constant_override(s, 8)
+			Teile.Kacheln.masse(h)
 
 
 func _adjust(i: int, key: String, d: float) -> void:
@@ -552,6 +596,8 @@ func remove(i: int) -> void:
 func _say(s: String) -> void:
 	if _msg != null:
 		_msg.text = s
+	if UI.kacheln:
+		_msg.visible = _msg.text != ""
 
 
 func _save_placed() -> void:
