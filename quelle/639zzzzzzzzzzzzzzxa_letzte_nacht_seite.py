@@ -306,6 +306,8 @@ main.ln>.ap-lt{display:none!important}
 
 
 def ln_page_html():
+    if LN_PAGE == ZD_PAGE:                                       # without the data zip: the note as it is (a page filter needs parts of the zip)
+        return ZD_PAGE
     return render_page(LN_PAGE, "ln").replace("__LNLAB__", json.dumps({x: ln_lab(x) for x in ("en", "de", "fr", "it", "rm")}, ensure_ascii=False).replace("</", "<\\/"), 1)
 
 
