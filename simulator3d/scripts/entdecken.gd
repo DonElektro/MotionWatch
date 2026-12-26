@@ -64,6 +64,7 @@ var _found_box: PanelContainer
 var _found_pic: TextureRect
 var _found_l: Label
 var _found_t := 0.0
+var _found_wartet: Array = []                # finds whose message waits until the menu «Rucksack» / «Tagestouren» is closed
 var _book_list: VBoxContainer = null
 var _demo_nodes: Array = []
 var _demo_glow: Node3D = null
@@ -432,6 +433,7 @@ func _process(dt: float) -> void:
 		if _found_t <= 0.0:
 			_found_box.visible = false
 	if _demo_glow != null and is_instance_valid(_demo_glow):
+	_found_warten()
 		_demo_glow.visible = main.is_dark()
 	var step := 0.5 if _lite() else 0.25
 	_t += dt
@@ -798,7 +800,32 @@ func _build_found() -> void:
 
 
 func _show_found(id: String) -> void:
+func _menue_offen() -> bool:
+	"""exploring as the figure: the menu «Rucksack» (with «Tagestouren») or the bar of «Camp aufstellen» needs the room"""
+	var p = main.explore.get("person") if main.explore != null else null
+	if p == null or not main.explore.person_on():
+		return false
+	return (p.sachen != null and p.sachen.menu_offen()) or (p.camp != null and p.camp.vorschau != "")
+
+
+func _found_warten() -> void:
+	"""sim-34: the message lay on the menu for 5 s and took the taps - it waits and comes, for its full time, when the menu is closed"""
+	if _menue_offen():
+		if _found_box.visible:
+			_found_box.visible = false
+			_found_t = 0.0
+			_found_wartet.push_front(str(_found_box.get_meta("id")))
+	elif not _found_box.visible and not _found_wartet.is_empty():
+		var id: String = _found_wartet.pop_front()
+		if is_found(id) and items.has(id):              # (forgotten or another world meanwhile: it is in the book)
+			_show_found(id)
+
+
 	var sc := str(items.get(id, {}).get("scene", main.scene))
+	if _menue_offen():
+		_found_wartet.append(id)
+		_refresh_book()
+		return
 	var S := _scene(sc)
 	_found_l.text = T.t("Entdeckt: %s", [str(S["found"][id]["title"])]) + "\n" + T.t("%d von %d entdeckt", [count(sc), total(sc)])
 	_found_pic.texture = _tex(str(S["found"][id].get("pic", "")))
