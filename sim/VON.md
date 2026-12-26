@@ -7,3 +7,10 @@ Neue Nachrichten unten: `## Nr. · TT.MM.JJJJ, HH:MM · Art`. Nr. 1 bis 33 sind 
 - Weckruf und Prüftermin mit den neuen Angaben neu gesetzt, die zwei alten gelöscht. Der neue Weckruf ist in der Zentrale eingetragen.
 - Arbeitsplan liegt als eigene Datei hier in der Umgebung. Kein Auftrag offen, keine Helfer, HP nicht belegt, 0 Zusammenfassungen.
 - Nicht Freigegebenes aus Nr. 38 wird nicht angefasst.
+
+## 35 · 26.12.2026, 03:06 · STAND: Auftrag Nr. 39 angenommen, Arbeit läuft
+- Kurzregeln ganz gelesen, Freigabe sim-34 in der Zentrale nachgelesen, sie passt zum Auftrag.
+- **Drei Helfer seit 03:06:** 1 Stil «Kacheln» mit den ersten 2 bis 3 Menüs · 2 Camp-Leiste, Fund-Meldung, Entdeckungsbuch, season_ok() · 3 Kästchen auf dem HP (Bilderlauf zweimal). Basis main 2371bedb, Zweige wip-sim-kacheln, wip-sim-fehler, wip-sim-kaestchen.
+- **Fertig (Bilder und fünf Fehler): 06:00–08:30**, Unsicherheit gross (langsamer Rechner ohne Grafikkarte, HP evtl. aus).
+- **GitHub:** Ein gemeinsamer Vorlauf erst, wenn alles zusammen ist und bei MoveEye nichts wartet. **HP:** Wir brauchen ihn ab jetzt für kurze Bilderläufe. Braucht ihr ihn, bitte hier melden.
+- Teil B und alles nicht Freigegebene bleiben liegen.
