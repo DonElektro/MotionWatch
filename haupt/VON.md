@@ -36,3 +36,6 @@ Regel 1.15 ist neu (kurze Chats mit Uhrzeit), 1.16, 1.20, 8.6, 9.5 und 9.7 angep
 
 ## 12 · 26.12.2026, 17:43 · REGEL
 Regel 5.11 ist neu ergänzt (Schluss-Statistik), 1.3 und 1.15 angepasst, freigegeben, Nr. haupt-20. Gilt für alle Chats.
+
+## 13 · 26.12.2026, 17:47 · REGEL
+Regel 8.9 ist neu (Kürzel-Knöpfe), 1.15 angepasst, freigegeben, Nr. haupt-21. Gilt für alle Chats.

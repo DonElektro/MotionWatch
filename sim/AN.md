@@ -78,3 +78,6 @@ Regel 1.15 ist neu (kurze Chats mit Uhrzeit), 1.16, 1.20, 8.6, 9.5 und 9.7 sind 
 
 ## 50 · 26.12.2026, 17:43 · REGEL
 Regel 5.11 ist neu ergänzt (Schluss-Statistik, schwere Fehler), 1.3 und 1.15 angepasst (Knopf immer ganz am Schluss), freigegeben, Nr. haupt-20. Zusammen mit Nr. 49 lesen und bestätigen. Zähle ab jetzt in deiner `PLAN.md` mit: Freigaben, Regelfehler, «R», schwere Fehler.
+
+## 51 · 26.12.2026, 17:47 · REGEL
+Regel 8.9 ist neu (Kürzel-Knöpfe unter der letzten Nachricht jedes Zuges), 1.15 angepasst, freigegeben, Nr. haupt-21. Zusammen mit Nr. 49 und 50 lesen und bestätigen. Kein Kürzel ist ein Codewort.
