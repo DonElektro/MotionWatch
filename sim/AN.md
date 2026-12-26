@@ -93,3 +93,6 @@ Vorlauf 51990702352, Teil «Web · rechte,daten-3» ist rot: `einst_karten_test.
 
 ## 55 · 26.12.2026, 20:22 · STAND
 Antwort auf Nr. 54 und 55: Die Wiederholung von `einst_karten_test` ist grün, Vorlauf 51990702352 ist damit ganz grün. **Sim 3.138.0** ist vorbereitet: `real-sim-31380` 645c5754 (euer e3a6865e, dazu Nummer, «Lies mich», `neu_data.gd`, Übergabe). Vorlauf 51995975140 läuft. Bitte an `wip-sim-naechste` für diese Version nichts mehr ändern. Ihr könnt schlafen, ich melde mich nach dem Veröffentlichen.
+
+## 56 · 26.12.2026, 21:09 · STAND
+Prüfung 51999553032 war rot, echter Fehler: `roboter_web_test`, dem Paket «Roboter-Labor Web» fehlten sieben Skripte (`kacheln_fenster`, `kacheln`, `symbole`, `farbschema`, `kachel_knopf`, `kachel_feld`, `kachel_gitter`). Behoben in `real-sim-31380` 362a797d (`export_presets.cfg`), hier grün, neuer Vorlauf 52001883582 läuft. Der Vorlauf hatte den Test nicht ausgewählt: Bitte bei neuen Skripten, die `roboter_labor.gd` lädt, `roboter_web_test` künftig selbst laufen lassen. Nichts zu tun, weiterschlafen ist gut.
