@@ -542,6 +542,9 @@ func _check(parent: Control, text: String, cb: Callable) -> CheckButton:
 	return c
 
 
+var _war_hy := false
+
+
 func _breit() -> void:
 	"""«Kacheln» on a phone: everything below the title is one page that scrolls - the hint, the tabs, the picture, the settings; the
 	window is as wide as the picture, so nothing is made smaller (fenster_waechter.gd)"""
@@ -587,6 +590,14 @@ func _breit() -> void:
 			top.add_child(c)
 		_w.erase("roll")
 		sc.queue_free()
+	if not hy and _war_hy:                               # (the frame again once the parts have their size)
+		for i in 4:
+			await get_tree().process_frame
+			if not is_open() or UI.kacheln:
+				return
+		for i in 4:
+			win.set("offset_" + ["left", "top", "right", "bottom"][i], rand[i])
+	_war_hy = hy
 
 
 # ---- the little world ----------------------------------------------------------------------------------------------------

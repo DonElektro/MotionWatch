@@ -87,8 +87,6 @@ func auf(m: String) -> Control:
 			if not main.kids_on:
 				main.kids_on = true
 				main._apply_kids()
-				await ruhe()
-				main.kids._build()                                # (as after every change of the style: built when the panel has its width)
 			if main.handy.on:
 				main.handy._panel(true)
 			return main.kids
@@ -300,6 +298,16 @@ func bild_von(m: String) -> Control:
 func aussen(m: String, g: String) -> Array:
 	"""the look as data. kinder on the phone: without places and sizes - the head of the panel is wider than the phone in «Klassisch» and
 	«Liste» and pushes it out by some points, more or less after each change (known, reported in sim-35; not this menu)"""
+	if m in ["rucksack", "touren"]:                           # (one long name wraps or not depending on the height the menu had before)
+		main.explore.person.sachen._menu_scroll.custom_minimum_size.y = 700.0
+		main.explore.person.sachen._menu_bauen()
+		await ruhe(14)
+	elif m == "kinder":                                       # (built while everything has its width)
+		main.kids._build()
+		await ruhe(14)
+	elif m in ["maggie", "hospiz"]:                          # (from «Klassisch» to «Liste» the card keeps some points of air: as small as it can)
+		_win.reset_size()
+		await ruhe(6)
 	var l := abbild(bild_von(m))
 	if m == "kinder" and g != "pc":
 		var re := RegEx.create_from_string(" (true|false) \\([-0-9., ]+\\) \\([-0-9., ]+\\)")
@@ -339,7 +347,7 @@ func menue(m: String) -> void:
 		if _win == null:
 			errs.append(m + ": geht nicht auf")
 			return
-		await ruhe(20)
+		await ruhe(90)                                       # (fenster_waechter.gd looks at a new window after a moment)
 		var was := "%s %s" % [m, g]
 		if bilder != "":
 			await fotos(m, g)
@@ -348,13 +356,13 @@ func menue(m: String) -> void:
 			continue
 		await stellen("apple")                               # (once there and back without «Kacheln»: what is built anew stands as after every change)
 		await stellen("classic")
-		var kl := aussen(m, g)
+		var kl: Array = await aussen(m, g)
 		var p0 := namen(punkte(_win))
 		var f0 := punkte(_win).map(func(t): return str(t).count(">"))
 		if g == "handy":
 			zahl[m] = p0.size()
 		await stellen("apple")
-		var li := aussen(m, g)
+		var li: Array = await aussen(m, g)
 		await stellen("kacheln")
 		gleich(was + ": dieselben Punkte", p0, namen(punkte(_win)))
 		eq(was + ": angeschlossene Funktionen", punkte(_win).map(func(t): return str(t).count(">")), f0)
@@ -369,9 +377,9 @@ func menue(m: String) -> void:
 		main.mehr.set_theme("dark")
 		await ruhe()
 		await stellen("apple")
-		gleich(was + ": Liste nach Kacheln", li, aussen(m, g))
+		gleich(was + ": Liste nach Kacheln", li, await aussen(m, g))
 		await stellen("classic")
-		gleich(was + ": Klassisch danach", kl, aussen(m, g))
+		gleich(was + ": Klassisch danach", kl, await aussen(m, g))
 		zu(m)
 		await ruhe()
 
