@@ -303,6 +303,7 @@ func _ready() -> void:
 	_build_photo_chip()
 	_build_found()
 	last_new_t = main.now()
+	get_viewport().size_changed.connect(_book_drehen, CONNECT_DEFERRED)
 	call_deferred("_late")
 
 
@@ -432,8 +433,8 @@ func _process(dt: float) -> void:
 		_found_t -= dt
 		if _found_t <= 0.0:
 			_found_box.visible = false
-	if _demo_glow != null and is_instance_valid(_demo_glow):
 	_found_warten()
+	if _demo_glow != null and is_instance_valid(_demo_glow):
 		_demo_glow.visible = main.is_dark()
 	var step := 0.5 if _lite() else 0.25
 	_t += dt
@@ -799,7 +800,6 @@ func _build_found() -> void:
 	h.add_child(_found_l)
 
 
-func _show_found(id: String) -> void:
 func _menue_offen() -> bool:
 	"""exploring as the figure: the menu «Rucksack» (with «Tagestouren») or the bar of «Camp aufstellen» needs the room"""
 	var p = main.explore.get("person") if main.explore != null else null
@@ -821,11 +821,12 @@ func _found_warten() -> void:
 			_show_found(id)
 
 
-	var sc := str(items.get(id, {}).get("scene", main.scene))
+func _show_found(id: String) -> void:
 	if _menue_offen():
 		_found_wartet.append(id)
 		_refresh_book()
 		return
+	var sc := str(items.get(id, {}).get("scene", main.scene))
 	var S := _scene(sc)
 	_found_l.text = T.t("Entdeckt: %s", [str(S["found"][id]["title"])]) + "\n" + T.t("%d von %d entdeckt", [count(sc), total(sc)])
 	_found_pic.texture = _tex(str(S["found"][id].get("pic", "")))
@@ -852,7 +853,7 @@ func _found_warten() -> void:
 
 func _found_getippt() -> void:
 	"""a tap on the message: the book. Exploring as the figure with the quiet screen (24.12.2026): the book the player opened
-	himself stays; on a phone (the book is wider than the screen) the tap only closes the message"""
+	himself stays; on a phone the tap only closes the message"""
 	var p = main.explore.get("person") if main.explore != null else null
 	var ru = p.get("ruhe") if p != null else null
 	var quiet: bool = ru != null and bool(ru.an) and not bool(ru.menu_zeigen)
@@ -879,28 +880,37 @@ func open_book() -> void:
 	main.mehr.close_menu()
 	var b: VBoxContainer = main.mehr._window(T.t("Entdeckungsbuch"), "book")
 	main.mehr.win_id = "book"
+	var W := _book_w()                                  # sim-34: on a phone as wide as the room (it was made smaller to fit)
+	if main.get("handy") != null and bool(main.handy.on):
+		_book_x()
 	var top := UI.small("", UI.TXT)
 	top.add_theme_font_size_override("font_size", 14)
 	top.set_meta("count", true)
 	b.add_child(top)
 	var bar := ProgressBar.new()
 	bar.show_percentage = false
-	bar.custom_minimum_size = Vector2(560, 6)
+	bar.custom_minimum_size = Vector2(W, 6)
 	b.add_child(bar)
 	var sc := ScrollContainer.new()
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	var rows := int(ceil(list().size() / 2.0))           # as high as needed, at most what the window allows
-	sc.custom_minimum_size = Vector2(580, clampf(rows * 120.0 + 240.0, 240.0, minf(460.0, get_viewport().get_visible_rect().size.y - 260.0)))
+	var hoechst := minf(460.0, get_viewport().get_visible_rect().size.y - 260.0)
+	if main.get("handy") != null and bool(main.handy.on):
+		hoechst = 460.0                                 # (phone: _book_hoehe measures what is really free)
+	sc.custom_minimum_size = Vector2(W + 20.0, clampf(rows * 120.0 + 240.0, 240.0, hoechst))
 	b.add_child(sc)
 	_book_list = VBoxContainer.new()
 	_book_list.add_theme_constant_override("separation", 8)
 	_book_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_book_list.set_meta("top", top)
 	_book_list.set_meta("bar", bar)
+	_book_list.set_meta("w", W)
+	_book_list.set_meta("raum", _book_raum())
 	sc.add_child(_book_list)
-	var bt := HBoxContainer.new()
-	bt.add_theme_constant_override("separation", 8)
-	bt.alignment = BoxContainer.ALIGNMENT_END
+	var bt := HFlowContainer.new()                      # (two lines when the words are long and the phone is narrow)
+	bt.add_theme_constant_override("h_separation", 8)
+	bt.add_theme_constant_override("v_separation", 8)
+	bt.alignment = FlowContainer.ALIGNMENT_END
 	b.add_child(bt)
 	var hb := Button.new()
 	hb.text = T.t("Blinki-Hinweis jetzt")
@@ -915,6 +925,45 @@ func open_book() -> void:
 	cl.pressed.connect(main.mehr.close_window)
 	bt.add_child(cl)
 	_refresh_book()
+	_book_hoehe(sc)
+
+
+func _book_raum() -> Vector2:
+	"""the free room for the book (phone: without the bar)"""
+	var h = main.get("handy")
+	return h.free_rect().size if h != null and bool(h.on) else get_viewport().get_visible_rect().size
+
+
+func _book_w() -> float:
+	"""the width of what is in the book: 560 as always, less when the room is smaller (frame, margins, scroll bar)"""
+	return clampf(_book_raum().x - 68.0, 240.0, 560.0)
+
+
+func _book_hoehe(sc: ScrollContainer) -> void:
+	"""low screen (phone across): the list gets what the title and the buttons leave, else the whole window was made smaller"""
+	var soll := sc.custom_minimum_size.y
+	for i in range(3):
+		await get_tree().process_frame                  # (the wrapped lines know their height only after a frame)
+		if not is_instance_valid(sc) or not book_open() or main.mehr.win == null or not is_instance_valid(main.mehr.win):
+			return
+		var rest: float = _book_raum().y - 16.0 - ((main.mehr.win as Control).get_combined_minimum_size().y - sc.custom_minimum_size.y)
+		sc.custom_minimum_size.y = clampf(rest, 80.0, maxf(80.0, soll))
+	main.mehr._place_win()
+
+
+func _book_x() -> void:
+	"""the × in the title: big enough for a finger, its cross in the middle"""
+	for x in main.mehr.win.find_children("*", "Button", true, false):
+		if (x as Button).text == "" and x.get_child_count() == 1:
+			(x as Button).custom_minimum_size = Vector2(44, 44)
+			(x.get_child(0) as Control).position = Vector2(14, 14)
+			return
+
+
+func _book_drehen() -> void:
+	"""the phone was turned while the book is open: build it again for the new room"""
+	if book_open() and _book_raum() != _book_list.get_meta("raum") and (_book_w() < 560.0 or float(_book_list.get_meta("w")) < 560.0):
+		open_book()
 
 
 func book_open() -> bool:
@@ -935,12 +984,13 @@ func _refresh_book() -> void:
 	if L.is_empty():
 		_book_list.add_child(UI.small(T.t("In dieser Szene gibt es (noch) nichts zu entdecken.")))
 	var grid := GridContainer.new()
-	grid.columns = 2
+	var W := float(_book_list.get_meta("w"))
+	grid.columns = 2 if W >= 560.0 else 1
 	grid.add_theme_constant_override("h_separation", 8)
 	grid.add_theme_constant_override("v_separation", 8)
 	_book_list.add_child(grid)
 	for e in L:
-		grid.add_child(_entry(e))
+		grid.add_child(_entry(e, minf(282.0, W)))
 	var others := []                                # the other scenes (as far as they were visited)
 	for s in data["scenes"]:
 		if s == main.scene:
@@ -951,11 +1001,11 @@ func _refresh_book() -> void:
 	if not others.is_empty():
 		_book_list.add_child(UI.heading(T.t("Andere Szenen")))
 		var o := UI.small(" · ".join(others))
-		o.custom_minimum_size = Vector2(560, 0)
+		o.custom_minimum_size = Vector2(W, 0)
 		_book_list.add_child(o)
 	if main.spielbereich != null:                   # Geschichten-Menü: the badges live here now (not on «Spielen») - on top
 		var bh := UI.heading(T.t("Abzeichen"))
-		var bg: Control = main.spielbereich.badge_grid(560.0)
+		var bg: Control = main.spielbereich.badge_grid(W)
 		_book_list.add_child(bh)
 		_book_list.add_child(bg)
 		_book_list.move_child(bh, 0)
@@ -969,9 +1019,9 @@ func _scene_name(s: String) -> String:
 	return T.t(str(main.Scenes.name_of(s))) if main.Scenes != null else s
 
 
-func _entry(e: Dictionary) -> Control:
+func _entry(e: Dictionary, breit := 282.0) -> Control:
 	var p := PanelContainer.new()
-	p.custom_minimum_size = Vector2(282, 0)
+	p.custom_minimum_size = Vector2(breit, 0)
 	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	p.add_theme_stylebox_override("panel", UI.box(UI.PANEL2 if e.found else UI.FIELD, UI.LINE, 12, 8, 1))
 	var h := HBoxContainer.new()
