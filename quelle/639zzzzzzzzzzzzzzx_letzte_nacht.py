@@ -1,6 +1,6 @@
 #@ MoveEye – Teil 639zzzzzzzzzzzzzzx: «Letzte Nacht» (Besitzer 25.12.2026) – die Startansicht des Reiters «Verlauf»: was in der Nacht war, in einem Satz, mit Bild, Zeitband und den Wegen zu allem anderen. Hier: Daten, Merker, Adressen und Rechte; die Webseite steht in …xa, das Pi-Fenster in …xb. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: medien, programm, web
-#@ Einstieg: ln_build() (alles für Seite und Fenster), ln_satz() (der Satz), ln_mark() (Merker), _639zzzzzzzzzzzzzzx_routes() (ROUTE_HOOKS: /lastnight, /api/lastnight)
+#@ Einstieg: ln_build() (alles für Seite und Fenster), ln_satz() (der Satz), ln_mark() (Merker), _ln_routes() (ROUTE_HOOKS: /lastnight, /api/lastnight)
 #@ Überschreibt: –
 #@ Startet: –
 #@ Tests: werkzeuge/letzte_nacht_test.py, letzte_nacht_selftest
@@ -472,7 +472,7 @@ def ln_build(now=None, lang=None, admin=True):
 
 
 # ---- addresses --------------------------------------------------------------------------------------------------------------------------------
-def _639zzzzzzzzzzzzzzx_routes(app, reply, body):
+def _ln_routes(app, reply, body):
     from flask import request, Response, g as g_
 
     @app.route("/lastnight")
@@ -487,4 +487,4 @@ def _639zzzzzzzzzzzzzzx_routes(app, reply, body):
         return reply(r)
 
 
-ROUTE_HOOKS.append(_639zzzzzzzzzzzzzzx_routes)
+ROUTE_HOOKS.append(_ln_routes)
