@@ -4,6 +4,14 @@ Stand: 25.12.2026 · Version **3.137.1** · MoveEye **5.37.0** · Gehäuse **6.3
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
+## NEU (Nr. sim-35, Teil B, Block 3): «Kacheln» in Vorlagen, Gegenständen, Karte, Aufstellen, Prüfstand, Assistent, Entdeckungsbuch, Spielständen
+
+- `kacheln_teile.gd`: Bausteine (`kachel`, `wahl`, `eintrag`, `zeile`, `reiter`, `kopf`, `haupt`) und der Umbau der sechs Fenster, die immer da sind. `kacheln.gd bedienfeld()`
+  ruft `aus()` / `an()`; jedes Fenster hat `stil_neu()`. `umzug()` / `dazu()` / `horch()` stehen in einem Buch, `zurueck()` macht es rückwärts genau rückgängig.
+- `kachel_bild.gd` = Kachel mit Bild oben, `gamewiz_kacheln.gd` = Seiten des Assistenten (gleiche Punkte, gleiche `op`). Bilder in «Hell»: `bild()` dreht sie vor.
+- Texte: höchstens zwei Zeilen, `kuerzen()` schneidet am Satzzeichen («…»); der ganze Text beim Antippen (Orte, Bausätze, Entdeckungen), unter der Auswahl (Assistent), als Tipp.
+- Am Handy füllen die Fenster den freien Platz (`einpassen()`), nichts wird mehr als Ganzes verkleinert. Test `werkzeuge/sim_kacheln_k2_test.gd` (auch Bilder: `--bilder`).
+
 ## NEU (Nr. sim-34, Teil A): dritter Stil «Kacheln» wie MoveEye; «Apple» heisst sichtbar «Liste»
 
 - `ui_stil` = classic (ab Werk) | apple («Liste») | kacheln. Bei «Kacheln» sind `UI.apple` UND `UI.kacheln` wahr (baut auf «Liste» auf). Werte `KA` / `KA_HELL` in

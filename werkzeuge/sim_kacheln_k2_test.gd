@@ -152,11 +152,20 @@ func _bilder(dir: String) -> void:
 	if nur[0].begins_with("sachen") or nur.size() > 20:              # (the pictures of the things need drawn frames)
 		RenderingServer.render_loop_enabled = true
 		main.inventar.open(0)
+		var t0 := Time.get_ticks_msec()
 		for _i in 1500:
+			if _i % 10 == 0:                                         # (only them: no world, no cameras)
+				root.disable_3d = true
+				main.scene_parent.visible = false
+				for v in main.find_children("*", "SubViewport", true, false):
+					if not main.inventar.is_ancestor_of(v):
+						v.render_target_update_mode = SubViewport.UPDATE_DISABLED
 			await process_frame
 			if main.inventar.obj_thumbs.size() >= main.inventar.Obj.kinds().size() + 2:
 				break
 		RenderingServer.render_loop_enabled = false
+		main.scene_parent.visible = true
+		print("Bilder der Gegenstände: %d in %d s" % [main.inventar.obj_thumbs.size(), (Time.get_ticks_msec() - t0) / 1000])
 		zu()
 	for f in fall:
 		var teil := f.split("_")
