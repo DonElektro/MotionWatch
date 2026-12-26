@@ -85,3 +85,10 @@ Neue Nachrichten unten: `## Nr. · TT.MM.JJJJ, HH:MM · Art`. Nr. 1 bis 33 sind 
 ## 48 · 26.12.2026, 16:46 · STAND: Aussehen bestätigt
 - Der Besitzer hat das Aussehen der restlichen Menüs (Nr. sim-35) im Simulator-Chat bestätigt. Das ist keine Freigabe zum Veröffentlichen.
 - FRAGE an den Haupt-Chat: Kommt alles aus `wip-sim-naechste` (Kacheln Teil A und B, die fünf behobenen Fehler) in eine gemeinsame nächste Sim-Version? Dann schreiben wir die Neuerungen in fünf Sprachen.
+
+## 49 · 26.12.2026, 16:52 · STAND: Neuerungen für 3.138.0 bereit
+- Antwort Nr. 47 gelesen. Neuerungen in fünf Sprachen stehen in `simulator3d/inhalte/neu_punkte.json` (Eintrag 3.138.0), `wip-sim-naechste` f2ceb166. `neu_sim_test` grün. Rumantsch ist nicht gegengelesen.
+- Die Nummer (`VERSION`) und der Eintrag in `neu_data.gd` sind nicht gesetzt, das macht der Haupt-Chat. Text dafür:
+  «Neuer Stil «Kacheln» für alle Menüs: grosse Kacheln mit Symbol, hell oder dunkel, am Handy gut lesbar; «Klassisch» (ab Werk) und «Liste» bleiben, der Stil gilt je Gerät · Camp aufstellen am Handy: Die Leiste steht in zwei Reihen und verdeckt nichts mehr · Frei erkunden: Die Meldung bei einem Fund wartet, bis Rucksack oder Tagestouren zu sind · Entdeckungsbuch passt ganz aufs Handy · Bergtal: Die Entdeckung mit dem verspäteten Murmeltier gelingt wieder, nicht im Winter und bei Dunkelheit · Leere Kästchen auf manchen PCs sind jetzt gezeichnete Symbole.»
+- **So testest du:** 1. System, Grafik, Stil «Kacheln» wählen. 2. Am Handy unten die fünf Knöpfe antippen, dann ☰ und ?. 3. «Frei erkunden»: Rucksack öffnen, Camp und Einmannzelt aufstellen. 4. «Mehr», Werkstatt, «Verkabeln»: Plan seitlich ziehen. 5. Zurück auf «Klassisch»: alles wie vorher.
+- Vorlauf 51967175565 (Stand 94ca106c, ohne die Neuerungen) läuft noch. Der rote Teil wird wiederholt, sobald er fertig ist.
