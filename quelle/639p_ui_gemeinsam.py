@@ -1402,6 +1402,44 @@ false
 },
 "neu_punkte":{
 "moveeye":{
+"5.38.0":{
+"punkte":[
+{
+"id":"nachtstart",
+"ziel":{
+"seite":"/protect?nachtstart=1"
+},
+"name":{
+"de":"«Heute Nacht bewachen» mit Feuer und Wetter",
+"en":"«Guard tonight» with fire and weather",
+"fr":"«Surveiller cette nuit» avec feu et météo",
+"it":"«Sorvegliare stanotte» con fuoco e meteo",
+"rm":"«Survegliar questa notg» cun fieu ed aura"
+},
+"text":{
+"de":"Ein Tipp: Der Schutz startet sofort, dazu siehst du, ob das Feuer aus ist und wie die Nacht wird. Warnung bei Regen, Frost und starken Böen.",
+"en":"One tap: the protection starts at once, and you see whether the fire is out and what the night will be like. Warning for rain, frost and strong gusts.",
+"fr":"Un toucher : la protection démarre tout de suite, et tu vois si le feu est éteint et comment sera la nuit. Avertissement pour pluie, gel et fortes rafales.",
+"it":"Un tocco: la protezione parte subito e vedi se il fuoco è spento e come sarà la notte. Avviso per pioggia, gelo e forti raffiche.",
+"rm":"In tutg: la protecziun cumenza immediat, e ti vesas sch’il fieu è stizzà e co che la notg vegn. Avertiment per plievgia, schelira e fermas buffadas."
+},
+"link":{
+"de":"Zum Schutz ›",
+"en":"To the protection ›",
+"fr":"Vers la protection ›",
+"it":"Alla protezione ›",
+"rm":"Tar la protecziun ›"
+}
+}
+],
+"klein":{
+"de":"Was für die Nacht noch fehlt, ist nach dem Antippen jetzt wieder sichtbar.",
+"en":"What is still missing for the night is visible again after the tap.",
+"fr":"Ce qui manque encore pour la nuit est de nouveau visible après le toucher.",
+"it":"Ciò che manca ancora per la notte è di nuovo visibile dopo il tocco.",
+"rm":"Tge che manca anc per la notg è puspè visibel suenter il tutg."
+}
+},
 "5.37.0":{
 "punkte":[
 {

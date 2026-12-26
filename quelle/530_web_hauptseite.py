@@ -2237,6 +2237,8 @@ async function build() {
   try { FEAT = (await feP).features || []; } catch (e) { FEAT = []; }
   let U = {on: true}; try { U = await uP; } catch (e) {}
   const sch = await preJson("/api/schema?lang=" + LANG + "&simple=" + (U.on ? 1 : 0));
+  // the parts at the end of the page hook into mnMark / mnFold (sub-sections «Name ▸», 639zzzzzzzzz): on a slow device the answers were here first
+  if (document.readyState === "loading") await new Promise(ok => document.addEventListener("DOMContentLoaded", ok, {once: true}));
   const box = $("#settings");
   sch.forEach(sec => {
     const d = el("details", "card");
@@ -4133,12 +4135,13 @@ async function nightGuard() {
   const b = $("#pr-night"); b.disabled = true;
   const r = await post("/api/night", {lang: LANG}); b.disabled = false;
   const box = $("#night-res"); box.textContent = ""; box.hidden = false;
-  if (!r || !r.ok) { box.textContent = "⚠ " + ((r && r.error) || "error"); return; }
+  if (!r || !r.ok) { box.textContent = "⚠ " + ((r && r.error) || "error"); toast(box.textContent); return; }   // (#pr-card is hidden in the menu style 639zzzg)
   (r.done || []).forEach(x => box.appendChild(el("div", "nr-ok", "✓ " + x)));
   if ((r.missing || []).length) { box.appendChild(el("div", "nr-h", t("Still missing:")));
     r.missing.forEach(x => { const d = el("div", "nr-miss"); d.append(el("b", "", "⚠ " + x.icon + " " + x.title), el("span", "mut", " " + (x.text || "")));
       if (x.tip) d.appendChild(el("div", "htip", "→ " + x.tip)); box.appendChild(d); }); }
   else box.appendChild(el("div", "nr-h", t("Everything ready - good night!")));
+  if (typeof mwNachtstart === "function" && mwNachtstart(r)) return;                // the window with countdown, fire and weather (639zzzzzzzzzzzzzzx)
   toast("🌙 " + t("Guard tonight"));
 }
 // ---- Simple / Expert, symbols, «On start: groups only», the three fold buttons: the bar under the tabs (639o, #mwbar) ----
