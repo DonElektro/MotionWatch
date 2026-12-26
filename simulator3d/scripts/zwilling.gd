@@ -363,6 +363,16 @@ func _paint() -> void:
 		_box.add_child(t)
 	if fm != null:
 		fm.paint_box(_box)                               # 3D-4.27: Foto-Modus (calibration, masks)
+	if UI.kacheln:                                       # Nr. sim-35: nothing wider than the window of a phone
+		var Teile = load("res://scripts/kacheln_teile.gd")
+		for c in _box.get_children():
+			if c.is_queued_for_deletion():
+				continue
+			if c is Label:
+				c.custom_minimum_size = Vector2.ZERO
+			elif c is HBoxContainer:
+				Teile.umbrechen(c)
+		Teile.Kacheln.masse(_box)
 
 
 func _say(s: String) -> void:

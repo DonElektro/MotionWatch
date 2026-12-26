@@ -163,7 +163,10 @@ static func bedienfeld(main, on: bool) -> void:
 	if main.ui_root == null or main.ui_box == null:
 		return
 	aus(main.ui_root)
+	if not on:
+		load("res://scripts/kacheln_teile.gd").aus(main)       # (Nr. sim-35: Vorlagen, Gegenstände, Karte, Aufstellen, Prüfstand, Assistent)
 	if on:
+		load("res://scripts/kacheln_teile.gd").an(main)
 		merk(main.ui_box, "theme_override_constants/separation", 0)
 		for b in main.fold_bodies + main.sub_bodies:
 			if is_instance_valid(b):

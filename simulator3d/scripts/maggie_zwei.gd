@@ -201,8 +201,13 @@ static func seite_figur(g, fl: Dictionary) -> void:
 	var gr := HBoxContainer.new()
 	gr.add_theme_constant_override("separation", 8)
 	g._body.add_child(gr)
+	var kg: Container = g._teile().gitter(g._body) if UI.kacheln else null    # Nr. sim-35
 	for e in [["wanderer", T.t("Zwei Wanderer"), T.t("Ihr wandert beide. Maggie folgt euch und hilft.")],
 			["maggie", T.t("Spieler 2 ist Maggie"), T.t("Spieler 2 steuert Maggie: laufen, riechen, graben, durchschlüpfen, warnen.")]]:
+		if kg != null:
+			var kr: String = e[0]
+			g._teile().hinein(kg, g._teile().wahl(str(e[1]), str(e[2]), func(): g.gs({"k": "rolle", "v": kr}), str(w["rolle"]) == str(e[0])))
+			continue
 		var b2 := Button.new()
 		b2.text = str(e[1]) + "\n" + str(e[2])
 		b2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -228,6 +233,8 @@ static func seite_figur(g, fl: Dictionary) -> void:
 			cb.custom_minimum_size = Vector2(38, 34)
 			var sel: bool = str(w["col2"]) == c
 			var st := UI.box(Figur.LOOK_COLS[c], Color.WHITE if sel else UI.LINE, 8, 4, 3 if sel else 1)
+			if UI.kacheln:
+				st = g._teile().farbe_box(Figur.LOOK_COLS[c], sel)
 			for k in ["normal", "hover", "pressed"]:
 				cb.add_theme_stylebox_override(k, st)
 			var cc: String = c

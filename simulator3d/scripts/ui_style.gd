@@ -877,6 +877,7 @@ static func _draw_group_icon(d: Control, kind: String) -> void:
 		col = ICON_COL.get(kind, Color.from_hsv(float(absi(hash(kind)) % 360) / 360.0, 0.55, 0.95))
 	if kacheln:                                         # one colour for all (--k-sym-farbe); «schlicht»: grey, green / orange = its state
 		col = ka("sym") if not icons_plain else ap(d.get_meta("col", ACC))
+		col = d.get_meta("k_col", col)                 # (a symbol on the blue of the chosen field: white)
 	var w := 1.4 if gross else 1.8                    # (--k: stroke 1.7 of 24)
 	var P := func(pts: Array) -> PackedVector2Array:
 		var out := PackedVector2Array()
