@@ -540,6 +540,13 @@ func picture(id: String, sz: Vector2, locked := false) -> Control:
 		d.set_anchors_preset(Control.PRESET_FULL_RECT)
 		d.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		c.add_child(d)
+	if UI.kacheln:                                     # the picture keeps its colours in «Hell» and gets the round corners of its card
+		c.add_to_group("kachel_bild")
+		var ek := Control.new()
+		ek.set_anchors_preset(Control.PRESET_FULL_RECT)
+		ek.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ek.draw.connect(func(): _ecken(ek))
+		c.add_child(ek)
 	if locked:                                         # a drawn lock (the emoji has no glyph in the default font)
 		var lk := Bild.new()
 		lk.kind = "lock"
@@ -547,6 +554,19 @@ func picture(id: String, sz: Vector2, locked := false) -> Control:
 		lk.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		c.add_child(lk)
 	return c
+
+
+static func _ecken(d: Control) -> void:
+	"""the two upper corners in the colour of the window (a clip mask would cost much on a slow device)"""
+	var r := float(UI.KA_RUND)
+	var col := UI.KA_HELL["bg"] as Color if UI.theme_now == "light" else UI.ka("bg")   # (the picture is not turned round in «Hell»)
+	for re in [false, true]:
+		var p := PackedVector2Array([Vector2(d.size.x if re else 0.0, 0.0)])
+		for i in 9:
+			var a := PI * 0.5 * i / 8.0
+			var x := r - r * cos(a)
+			p.append(Vector2(d.size.x - x if re else x, r - r * sin(a)))
+		d.draw_colored_polygon(p, col)
 
 
 class Bild extends Control:

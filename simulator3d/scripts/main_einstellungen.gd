@@ -8,6 +8,7 @@ const Kompakt := preload("res://scripts/kompakt.gd")
 const Quality := preload("res://scripts/quality.gd")
 const Stimme = preload("res://scripts/abenteuer_stimme.gd")
 const T := preload("res://scripts/i18n.gd")
+const Kacheln := preload("res://scripts/kacheln.gd")
 const Versionen = preload("res://scripts/versionen.gd")
 const Worlds := preload("res://scripts/worlds.gd")
 const UG := preload("res://scripts/ui_gemeinsam.gd")
@@ -559,11 +560,11 @@ func _register_controls() -> void:
 			func(v): if main.mehr != null: main.mehr.set_theme(str(v)), "System",
 			{"sub": "Grafik", "options": [["light", "Hell"], ["red", "Rotlicht"], ["dark", "Dunkel"]],
 			"tip": "Für das Bedienfeld und die Fenster – die 3D-Ansicht bleibt. Auch mit ◐ in der Leiste unten."})
-	# Sim 3.118.0 (Besitzer 21.12.2026): Stil «Klassisch / Apple» like MoveEye (Einstellungen › Darstellung › Stil, right after Hell / Dunkel);
+	# Sim 3.118.0 (Besitzer 21.12.2026): Stil «Klassisch / Liste / Kacheln» like MoveEye (Einstellungen › Darstellung › Stil, right after Hell / Dunkel);
 	# its own switch on this PC - MoveEye does not send its style to the simulator (yet)
 	main.add_control("select", "ui_stil", "Stil", func(): return main.ui_stil, func(v): main.set_stil(str(v)), "System",
-			{"sub": "Grafik", "options": [["classic", "Klassisch"], ["apple", "Apple"]],
-			"tip": "Klassisch ist das gewohnte Aussehen. «Apple» ist ruhiger und sieht aus wie die Einstellungen eines iPhones: Karten ohne Rahmen, runde Ecken, halbtransparente Flächen, die Symbole auf einem grauen Quadrat, Schalter wie am iPhone. Die Menüs bleiben gleich und am selben Ort."})
+			{"sub": "Grafik", "options": [["classic", "Klassisch"], ["apple", "Liste"], ["kacheln", "Kacheln"]],
+			"tip": "«Klassisch» ist das gewohnte Aussehen. «Liste» ist ruhiger: Karten ohne Rahmen, die Symbole auf einem grauen Quadrat. «Kacheln» zeigt die Menüs als grosse runde Felder mit Linien-Symbolen, zwei nebeneinander, auf ruhigen Flächen. Die Menüs bleiben gleich und am selben Ort."})
 	main.add_control("select", "quality", "Grafik-Details (Schatten, Leuchten, Wolken)", func(): return main.quality, func(v): main._set_quality(v), "Grafik",
 			{"expert": true, "options": [["simple", "einfach (schnell)"], ["medium", "mittel"], ["nice", "schön (Schatten, Leuchten, Wolken)"],
 						 ["ultra", "ultra (für starke Grafikkarten; mit Vulkan noch mehr Effekte)"]]})
@@ -805,9 +806,10 @@ func _ui_control(parent: Control, c: Dictionary) -> void:
 			cb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			row.add_child(cb)
 			tl.gui_input.connect(func(ev):
-				if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
-					cb.button_pressed = not cb.button_pressed)
+				if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT and not main.UI.kacheln:
+					cb.button_pressed = not cb.button_pressed)   # («Kacheln»: the whole field switches, kachel_feld.gd)
 			parent.add_child(row)
+			Kacheln.feld(row, "schalter")
 			main.ui_rows[c.id] = cb
 			main.ui_items.append([row, c.label, c.extra.get("expert", false), parent])
 		"select":
@@ -831,6 +833,7 @@ func _ui_control(parent: Control, c: Dictionary) -> void:
 			ob.item_selected.connect(func(idx): c["set"].call(ob.get_item_metadata(idx)))
 			hb.add_child(ob)
 			parent.add_child(hb)
+			Kacheln.feld(hb, "zeile")
 			main.ui_rows[c.id] = ob
 			main.ui_items.append([hb, c.label, c.extra.get("expert", false), parent])
 		"map":                                            # in the window: a button that opens the map (karte.gd)
@@ -855,6 +858,7 @@ func _ui_control(parent: Control, c: Dictionary) -> void:
 			le.text_submitted.connect(func(t): c["set"].call(t))
 			tb.add_child(le)
 			parent.add_child(tb)
+			Kacheln.feld(tb, "zeile")
 			main.ui_rows[c.id] = le
 			main.ui_items.append([tb, c.label, c.extra.get("expert", false), parent])
 		"slider":
@@ -886,6 +890,7 @@ func _ui_control(parent: Control, c: Dictionary) -> void:
 				vb.tooltip_text = str(c.extra["tip"])
 				hs.tooltip_text = str(c.extra["tip"])
 			parent.add_child(vb)
+			Kacheln.feld(vb, "zeile")
 			main.ui_rows[c.id] = hs
 			main.ui_items.append([vb, c.label, c.extra.get("expert", false), parent])
 

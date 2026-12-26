@@ -7,12 +7,13 @@ var main                              # main.gd
 const TestrunS := preload("res://scripts/testrun.gd")
 const T := preload("res://scripts/i18n.gd")
 const StilApple := preload("res://scripts/stil_apple.gd")
+const KachelGitter := preload("res://scripts/kachel_gitter.gd")
 
 
 func _build_ui() -> void:
 	"""the window: phone on the left, on the right the panel in the look of the web page of MoveEye (ui_style.gd):
 	toolbar (hide, search, groups only, expand all, collapse all), cards, at the bottom «Einfach | Experte»"""
-	main.UI.apple = StilApple.norm(main.ui_stil) == "apple"     # Sim 3.118.0: Stil «Klassisch / Apple» before anything is built
+	main.UI.apple = StilApple.norm(main.ui_stil) == "apple"     # Sim 3.118.0: «Liste» before anything is built («Kacheln»: at the end, from the classic values)
 	var layer := CanvasLayer.new()
 	main.add_child(layer)
 	main.ui_layer = layer
@@ -647,7 +648,11 @@ func _build_ui() -> void:
 	box_.add_child(main.kids)
 	box_.move_child(main.kids, 0)
 	main._apply_kids()
-	if main.UI.apple:                                        # Sim 3.118.0: the colours set by hand (labels, lines) in the Apple look too
+	if StilApple.norm(main.ui_stil) == "kacheln":            # Nr. sim-34: from the classic values, now that everything is there
+		var neu: bool = main._settings_dirty
+		main.set_stil("kacheln")
+		main._settings_dirty = neu
+	elif main.UI.apple:                                      # Sim 3.118.0: the colours set by hand (labels, lines) in the look of «Liste» too
 		StilApple.apply(main.get_tree().root, "apple")
 
 
@@ -1360,7 +1365,10 @@ func _card_subs() -> void:
 func _card_sub_text(b: Control, names: Dictionary) -> String:
 	var out := PackedStringArray()
 	var more := false
+	var teile := []
 	for ch in b.get_children():
+		teile.append_array(ch.get_children() if ch is KachelGitter else [ch])   # («Kacheln»: the fields stand in a grid)
+	for ch in teile:
 		if not (ch is Control) or not (ch as Control).visible:
 			continue
 		var n := ""

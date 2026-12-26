@@ -64,6 +64,20 @@ func in_row() -> Array:
 	return out
 
 
+func kacheln() -> void:
+	"""style «Kacheln»: plain symbols without a field (html.mw-kacheln .hdr-ctl), 44 px each, closer together"""
+	const Kach := preload("res://scripts/kacheln.gd")
+	Kach.merk(self, "theme_override_constants/separation", 0)
+	Kach.merk(get_parent(), "theme_override_constants/separation", 2)
+	for l in get_parent().get_children():                # («Simulator 3.x»: smaller, so the panel is not wider than a phone)
+		if l is Label:
+			Kach.merk(l, "theme_override_fonts/font", UI.ka_font(l.get_index() == 1))
+			Kach.merk(l, "theme_override_font_sizes/font_size", 12 if l.get_index() == 1 else 11)
+	for b in btns.values():
+		for st in ["normal", "hover"]:
+			Kach.merk(b, "theme_override_styles/" + st, StyleBoxEmpty.new() if st == "normal" else UI.ka_box("fill"))
+
+
 func dev_ok() -> bool:
 	return main != null and main.has_method("_dev_card_ok") and bool(main._dev_card_ok())
 
@@ -280,12 +294,12 @@ func state() -> Dictionary:
 # ---- the drawn symbols (stroke 2 like ui_style.gd: no emoji font needed) ----
 func _paint_icon(d: Control, id: String) -> void:
 	var c := d.size / 2.0
-	var col := UI.TXT
+	var col: Color = UI.ap(UI.TXT) if UI.kacheln else UI.TXT
 	var w := 2.0
 	match id:
 		"help":
 			# MoveEye 3.93 (Design «Klar» Etappe 2): «?» in a circle like the line symbol of the web header (639zzzc)
-			d.draw_arc(c + Vector2(0, 0.5), minf(d.size.x, d.size.y) * 0.42, 0, TAU, 40, col, w * 0.9, true)
+			d.draw_arc(c + Vector2(0, 0.5), 10.0 if UI.kacheln else minf(d.size.x, d.size.y) * 0.42, 0, TAU, 40, col, w * 0.9, true)
 			d.draw_arc(c + Vector2(0, -3), 4.5, PI, TAU + PI * 0.45, 14, col, w, true)
 			d.draw_polyline(PackedVector2Array([c + Vector2(1.6, 1.2), c + Vector2(0, 3.5)]), col, w, true)
 			d.draw_circle(c + Vector2(0, 7.5), 1.3, col)

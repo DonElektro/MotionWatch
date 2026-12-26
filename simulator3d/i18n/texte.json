@@ -11402,6 +11402,12 @@
   "it": "Il set da fonduta!",
   "rm": "Il set da fondue!"
  },
+ "Das ganze Bedienfeld": {
+  "en": "The whole panel",
+  "fr": "Tout le panneau",
+  "it": "Tutto il pannello",
+  "rm": "L’entir panel"
+ },
  "das ganze Bedienfeld (Einfach / Experte)": {
   "en": "the whole control panel (Simple / Expert)",
   "fr": "tout le panneau de commande (Simple / Expert)",
@@ -20196,6 +20202,12 @@
   "it": "Evento %d di %d · MoveEye ne ha segnalati %d",
   "rm": "Eveniment %d da %d · MoveEye ha annunzià %d"
  },
+ "Ereignisse und Fehler": {
+  "en": "Events and errors",
+  "fr": "Événements et erreurs",
+  "it": "Eventi ed errori",
+  "rm": "Eveniments e sbagls"
+ },
  "Erfahrung": {
   "en": "Experience",
   "fr": "Expérience",
@@ -21374,6 +21386,12 @@
   "it": "Errore, desiderio, lode o domanda – arriva in forma anonima allo sviluppatore tramite il MoveEye collegato.",
   "rm": "Errur, giavisch, laud u dumonda – va anonimamain al sviluppader sur il MoveEye collià."
  },
+ "Fehler, Wünsche, Lob": {
+  "en": "Errors, wishes, praise",
+  "fr": "Erreurs, souhaits, avis",
+  "it": "Errori, desideri, lodi",
+  "rm": "Sbagls, giavischs, laud"
+ },
  "Fehler, Wünsche, Lob, Fragen – alles hilft. Die Nachricht geht anonym weg: kein Name, keine Adresse, ausser du schreibst sie hinein.": {
   "en": "Errors, wishes, praise, questions - everything helps. The message is sent anonymously: no name, no address, unless you write one.",
   "fr": "Erreurs, souhaits, compliments, questions – tout aide. Le message part de façon anonyme : ni nom ni adresse, sauf si tu les écris.",
@@ -21754,6 +21772,12 @@
   "fr": "Scènes toutes prêtes",
   "it": "Scene pronte",
   "rm": "Scenas finidas"
+ },
+ "Fertige Szenen, eigene Datei": {
+  "en": "Ready scenes, own file",
+  "fr": "Scènes prêtes, fichier",
+  "it": "Scene pronte, file propri",
+  "rm": "Scenas prontas, datoteca"
  },
  "Fertige Szenen, ganze Orte, Bausätze, eigene Datei": {
   "en": "Ready scenes, whole places, kits, own file",
@@ -31216,6 +31240,12 @@
   "it": "Comando a riquadri del simulatore sul telefonino",
   "rm": "Manischament cun plattas dal simulatur sin il telefonin"
  },
+ "Kacheln": {
+  "en": "Tiles",
+  "fr": "Tuiles",
+  "it": "Riquadri",
+  "rm": "Quadrels"
+ },
  "Kacheln nicht geladen (": {
   "en": "Tiles not loaded (",
   "fr": "Tuiles non chargées (",
@@ -35085,6 +35115,12 @@
   "it": "Corri al braciere e premi A: Maggie abbaia e ricaccia i lupi nella tana.",
   "rm": "Curra tar la cuppa da fieu e smatga A: Maggie bauscha ils lufs en lur tana."
  },
+ "Laufroboter und Fahrzeuge": {
+  "en": "Walking robots, vehicles",
+  "fr": "Robots et véhicules",
+  "it": "Robot e veicoli",
+  "rm": "Robots e vehichels"
+ },
  "Laufroboter – Form, Gelenke und Physik ausprobieren": {
   "en": "Walking robot – try out shape, joints and physics",
   "fr": "Robot marcheur – essayer la forme, les articulations et la physique",
@@ -36062,6 +36098,12 @@
   "fr": "Objectifs et fenêtres",
   "it": "Obiettivi e finestre",
   "rm": "Lentillas e fanestras"
+ },
+ "Liste": {
+  "en": "List",
+  "fr": "Liste",
+  "it": "Elenco",
+  "rm": "Glista"
  },
  "Liste «gegen die KI» zurücksetzen": {
   "en": "Reset the list «against the AI»",
@@ -37630,6 +37672,12 @@
   "fr": "Glisser la souris / Q E : regarder autour · centre de l’image sur un joueur, puis espace, double-clic ou bouton rond : déclencheur · G lumière · V sirène · N scan · Z zoom · W S : tête haut / bas · Esc : menu",
   "it": "Trascinare il mouse / Q E: guardarsi intorno · centro dell’immagine su un giocatore, poi spazio, doppio clic o pulsante rotondo: scatto · G luce · V sirena · N scansione · Z zoom · W S: testa su / giù · Esc: menu",
   "rm": "Trair la mieur / Q E: guardar enturn · center dal maletg sin in giugader, lura spazi, dubel clic u buttun radund: sajet · G glisch · V sirena · N scan · Z zoom · W S: chau si / giu · Esc: menu"
+ },
+ "Maus, Tasten, Leiste": {
+  "en": "Mouse, keys, bar",
+  "fr": "Souris, touches, barre",
+  "it": "Mouse, tasti, barra",
+  "rm": "Mieur, tastas, trav"
  },
  "Maus, Tasten, Leiste – und die Anleitung von MoveEye": {
   "en": "Mouse, keys, bar – and the MoveEye manual",
@@ -42806,6 +42854,12 @@
   "it": "Solo roccia. Bella roccia. Ma solo roccia.",
   "rm": "Mo grip. Bel grip. Ma mo grip.",
   "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
+ },
+ "Nur für den Besitzer": {
+  "en": "Only for the owner",
+  "fr": "Seulement pour le propriétaire",
+  "it": "Solo per il proprietario",
+  "rm": "Mo per il proprietari"
  },
  "Nur für den Besitzer (nicht im Kinder-Modus). Das Passwort bleibt, die Warnung kommt trotzdem.": {
   "en": "Only for the owner (not in kids mode). The password stays, the warning still comes.",
@@ -48136,6 +48190,12 @@
   "it": "Tocca un passo: i suoi pezzi si illuminano in 3D.",
   "rm": "Tutgar in pass: sias parts glischan en 3D."
  },
+ "Schritt für Schritt": {
+  "en": "Step by step",
+  "fr": "Pas à pas",
+  "it": "Passo dopo passo",
+  "rm": "Pass per pass"
+ },
  "Schritt für Schritt, ganz langsam. Es knackt noch zweimal - dann bist du drüben.": {
   "en": "Step by step, very slowly. It cracks twice more - then you are across.",
   "fr": "Pas à pas, tout doucement. Ça craque encore deux fois - puis tu es de l'autre côté.",
@@ -53298,6 +53358,12 @@
   "it": "Stampare i pezzi",
   "rm": "Stampar las parts"
  },
+ "Teile, Drucken, Verkabeln": {
+  "en": "Parts, printing, wiring",
+  "fr": "Pièces, impression, câblage",
+  "it": "Pezzi, stampa, cablaggio",
+  "rm": "Parts, stampar, cablar"
+ },
  "Teilenummer": {
   "en": "Part number",
   "fr": "Référence",
@@ -53600,6 +53666,12 @@
   "fr": "Test terminé · ",
   "it": "Test finito · ",
   "rm": "Test finì · "
+ },
+ "Testlauf, blinde Flecken": {
+  "en": "Test run, blind spots",
+  "fr": "Essai, angles morts",
+  "it": "Prova, punti ciechi",
+  "rm": "Test, puncts tschorvs"
  },
  "Testlauf, Prüfstand, blinde Flecken": {
   "en": "Test run, test bench, blind spots",
@@ -57001,6 +57073,12 @@
   "it": "Dimostrazione «Maggie»: guarda la versione breve (15–20 min)",
   "rm": "Demonstraziun «Maggie»: guardar la versiun curta (15–20 min.)"
  },
+ "Vorher eine Kopie": {
+  "en": "A copy first",
+  "fr": "D’abord une copie",
+  "it": "Prima una copia",
+  "rm": "L’emprim ina copia"
+ },
  "vorher eine Kopie der alten Einstellungen – nur für den Besitzer": {
   "en": "first a copy of the old settings – only for the owner",
   "fr": "d’abord une copie des anciens réglages – seulement pour le propriétaire",
@@ -57737,6 +57815,12 @@
   "fr": "ce qui marche et ce qui manque – avec un conseil",
   "it": "cosa funziona e cosa manca – con un consiglio su cosa fare",
   "rm": "tge che va e tge che manca – cun in cussegl, tge far"
+ },
+ "Was läuft, was fehlt": {
+  "en": "What runs, what is missing",
+  "fr": "Ce qui marche, ce qui manque",
+  "it": "Cosa funziona, cosa manca",
+  "rm": "Tge che va, tge che manca"
  },
  "Was machst du mit der Laterne?": {
   "en": "What do you do with the lantern?",
@@ -62421,6 +62505,12 @@
   "it": "«Gliel’ho promesso.» – Che cosa ha promesso?",
   "rm": "«Jau al hai empermess quai.» – Tge ha el empermess?",
   "?": "rm: Neubau-Texte 21.11.2026 (Korrekturlesen)"
+ },
+ "«Klassisch» ist das gewohnte Aussehen. «Liste» ist ruhiger: Karten ohne Rahmen, die Symbole auf einem grauen Quadrat. «Kacheln» zeigt die Menüs als grosse runde Felder mit Linien-Symbolen, zwei nebeneinander, auf ruhigen Flächen. Die Menüs bleiben gleich und am selben Ort.": {
+  "en": "«Classic» is the familiar look. «List» is calmer: cards without a frame, the symbols on a grey square. «Tiles» shows the menus as large round fields with line symbols, two side by side, on plain surfaces. The menus stay the same and in the same places.",
+  "fr": "«Classique» est l’aspect habituel. «Liste» est plus calme : cartes sans cadre, les symboles sur un carré gris. «Tuiles» montre les menus en grands champs arrondis avec des symboles au trait, deux côte à côte, sur des surfaces unies. Les menus restent les mêmes et au même endroit.",
+  "it": "«Classico» è l’aspetto abituale. «Elenco» è più calmo: schede senza cornice, i simboli su un quadrato grigio. «Riquadri» mostra i menu come grandi campi arrotondati con simboli al tratto, due affiancati, su superfici uniformi. I menu restano uguali e allo stesso posto.",
+  "rm": "«Classic» è l’aspect usità. «Glista» è pli quiet: cartas senza rom, ils simbols sin in quadrat grisch. «Quadrels» mussa ils menus sco gronds champs radunds cun simbols da lingias, dus in sper l’auter, sin surfatschas quietas. Ils menus restan ils medems ed al medem lieu."
  },
  "«Lies die Karte mit der Sonne: am Morgen bekommt zuerst Licht, was hoch steht und gegen Osten frei ist.»": {
   "en": "«Read the map with the sun: in the morning, what stands high and open to the east gets light first.»",

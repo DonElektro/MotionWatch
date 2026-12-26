@@ -141,9 +141,9 @@ static func icon(kind: String, col: Color, size := 20.0) -> Control:
 	d.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	d.set_meta("col", col)
 	d.draw.connect(func():
-		var k := size / 20.0
+		var k: float = float(d.get_meta("px", size)) / 20.0   # («px»: another size in the style «Kacheln», mehr.gd)
 		d.draw_set_transform(Vector2.ZERO, 0.0, Vector2(k, k))
-		draw(d, kind, Vector2(10, 10), d.get_meta("col", col))
+		draw(d, kind, Vector2(10, 10), d.get_meta("col", col), 1.4 if d.has_meta("px") and k > 1.2 else 1.8)
 		d.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE))
 	return d
 

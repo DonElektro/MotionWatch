@@ -21,6 +21,8 @@ const Tpl = preload("res://scripts/templates.gd")
 const T = preload("res://scripts/i18n.gd")
 const GehStick = preload("res://scripts/geh_stick.gd")
 
+const Kacheln = preload("res://scripts/kacheln.gd")
+
 const FILE := "user://handy.json"
 const SHORT := 500.0                   # kürzere Seite unter so vielen Punkten = Handy
 const BAR_H := 66.0                    # Leiste unten (hoch)
@@ -66,6 +68,7 @@ var _t := 0.0
 var _search: LineEdit
 var _scene_list: VBoxContainer
 var _visit_l: Label
+var panel_t: Label                     # «Kacheln»: the title beside the × over the whole panel
 
 
 func _ready() -> void:
@@ -263,7 +266,15 @@ func _build() -> void:
 	panel_x = _close_btn(func(): _panel(false))
 	panel_x.visible = false
 	root.add_child(panel_x)
+	panel_t = Label.new()
+	panel_t.text = T.t("Alle Einstellungen")
+	panel_t.visible = false
+	panel_t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel_t.position = Vector2(16, 8)
+	root.add_child(panel_t)
 	_build_bar(false)
+	if UI.kacheln:
+		stil_neu.call_deferred()
 
 
 func _build_bar(side: bool) -> void:
@@ -518,7 +529,11 @@ func _layout() -> void:
 				big.position.y = y0
 				big.size.y = minf(big.size.y, vs.y - y0 - 10.0)
 	if panel_x.visible:
-		panel_x.position = Vector2(8, 8)
+		panel_x.position = Vector2(8, 8) if not UI.kacheln else Vector2(vs.x - 54.0, 8)
+	panel_t.visible = panel_x.visible and UI.kacheln
+	if panel_t.visible:                                 # («MoveEye nicht verbunden» would lie over the title)
+		top.modulate.a = 0.0
+		top.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
 func _bar_style(side: bool) -> StyleBoxFlat:
@@ -533,6 +548,10 @@ func _bar_style(side: bool) -> StyleBoxFlat:
 func _paint() -> void:
 	for k in bar_btns:
 		var a: bool = cur == k
+		if UI.kacheln:                                   # (like the tabs of the page: a grey field behind the chosen one)
+			for st in ["normal", "hover", "focus", "pressed"]:
+				bar_btns[k].add_theme_stylebox_override(st, UI.ka_box("fill", 14) if a else StyleBoxEmpty.new())
+			continue
 		_style_btn(bar_btns[k], UI.ACC.darkened(0.55) if a else Color(0, 0, 0, 0), 12, UI.ACC if a else Color(0, 0, 0, 0))
 	for k in win_btns:
 		var a: bool = big_id == k
@@ -588,6 +607,8 @@ func _sheet(id: String) -> void:
 			title = "Mehr"
 			_fill_more()
 	sheet_title.text = T.t(title)
+	if UI.kacheln:
+		Kacheln.an(sheet)
 	sheet.visible = true
 	dim.visible = true
 	sheet_scroll.scroll_vertical = 0
@@ -648,14 +669,89 @@ func _back() -> bool:
 	return true
 
 
+func stil_neu() -> void:
+	"""after «Stil» changed: what is open is built anew (main.gd set_stil)"""
+	for d in [sheet_title, panel_t]:
+		if UI.kacheln:
+			d.add_theme_font_override("font", UI.ka_font(true))
+			d.add_theme_font_size_override("font_size", 30)
+			d.add_theme_color_override("font_color", UI.ka("txt"))
+	if not UI.kacheln:
+		Kacheln.zurueck(sheet_title)
+		Kacheln.aus(sheet)
+		sheet_title.add_theme_font_override("font", UI.heading_font())
+		sheet_title.add_theme_font_size_override("font_size", 18)
+		sheet_title.add_theme_color_override("font_color", UI.farbe("mut"))
+	_anmelden()
+	if cur != "":
+		_sheet(cur)
+	if panel_x.visible:
+		_panel(true)
+	_paint()
+
+
+func _anmelden() -> void:
+	"""«Hell» on the phone: in «Kacheln» the sheet and the bar are light too (in the other styles as before: dark)"""
+	if main.mehr == null or main.mehr.farben == null:
+		return
+	for c in [sheet, bar, panel_x, top] + win_btns.values():
+		main.mehr.farben.register(c, "kacheln")
+
+
+func _feld(parent: Control, title: String, sub: String, icon: String, cb: Callable) -> Control:
+	"""«Kacheln»: the same entry as _row, as a field (symbol, name, lower line of at most two lines, ›)"""
+	var b := Button.new()
+	b.focus_mode = Control.FOCUS_NONE
+	b.mouse_filter = Control.MOUSE_FILTER_PASS           # (a swipe scrolls the list)
+	b.tooltip_text = T.t(sub)
+	b.add_theme_stylebox_override("normal", UI.ka_box("panel"))
+	b.add_theme_stylebox_override("hover", UI.ka_box("panel"))
+	b.add_theme_stylebox_override("pressed", UI.ka_box("fill"))
+	parent.add_child(b)
+	var h := HBoxContainer.new()
+	h.set_anchors_preset(Control.PRESET_FULL_RECT)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(h)
+	h.add_child(UI.group_icon(icon))
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 0)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_child(v)
+	for t in [title, KURZ.get(sub, sub)]:
+		var l := UI.small(T.t(t), UI.TXT if t == title else UI.MUT)
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		l.visible = t != ""
+		v.add_child(l)
+	var ar := Label.new()
+	ar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UI.chevron(ar, false, UI.ka("chev"))
+	h.add_child(ar)
+	Kacheln.feld(h, "kachel")
+	b.pressed.connect(cb)
+	return b
+
+
+# (at most two lines in a field: the shorter text; the whole one is its tooltip)
+const KURZ := {"Fertige Szenen, ganze Orte, Bausätze, eigene Datei": "Fertige Szenen, eigene Datei", "Testlauf, Prüfstand, blinde Flecken": "Testlauf, blinde Flecken",
+		"das ganze Bedienfeld (Einfach / Experte)": "Das ganze Bedienfeld"}
+
+
 func _section(t: String) -> void:
+	if UI.kacheln:
+		var k := UI.small(T.t(t), UI.TXT)
+		k.add_theme_font_override("font", UI.ka_font(true))
+		k.add_theme_font_size_override("font_size", 20)
+		sheet_body.add_child(k)
+		return
 	var l := UI.small(T.t(t).to_upper(), UI.MUT)
 	l.add_theme_font_size_override("font_size", 11)
 	sheet_body.add_child(l)
 
 
-func _row(parent: Control, title: String, sub: String, cb: Callable, mark := false, green := false) -> Control:
-	"""one entry of a list: full width, the text wraps; the whole card is the button (at least 52 high)"""
+func _row(parent: Control, title: String, sub: String, cb: Callable, mark := false, green := false, icon := "") -> Control:
+	"""one entry of a list: full width, the text wraps; the whole card is the button (at least 52 high); icon: in «Kacheln» a field"""
+	if UI.kacheln and icon != "":
+		return _feld(parent, title, sub, icon, cb)
 	var pc := PanelContainer.new()
 	var bg: Color = UI.PANEL2.lerp(UI.GRN, 0.10) if green else UI.PANEL2
 	pc.add_theme_stylebox_override("panel", UI.box(bg if not mark else UI.ACC.darkened(0.6), UI.ACC if mark else UI.LINE, 12, 12, 1 if not mark else 2))
@@ -833,17 +929,17 @@ func _fill_more() -> void:
 		st.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		sheet_body.add_child(st)
 	_section("Welt")
-	_row(sheet_body, "Gegenstände", "Zelt, Velo, 80 Dinge", func(): close(); main.inventar.toggle())
-	_row(sheet_body, "Echter Ort", "Karte der Welt", func(): close(); main.open_map())
-	_row(sheet_body, "Aufstellen", "wohin?", func(): close(); main.planner.open(true))
-	_row(sheet_body, "Vorlagen", "Fertige Szenen, ganze Orte, Bausätze, eigene Datei", func(): close(); main.templates.toggle(0))
+	_row(sheet_body, "Gegenstände", "Zelt, Velo, 80 Dinge", func(): close(); main.inventar.toggle(), false, false, "box")
+	_row(sheet_body, "Echter Ort", "Karte der Welt", func(): close(); main.open_map(), false, false, "map")
+	_row(sheet_body, "Aufstellen", "wohin?", func(): close(); main.planner.open(true), false, false, "plan")
+	_row(sheet_body, "Vorlagen", "Fertige Szenen, ganze Orte, Bausätze, eigene Datei", func(): close(); main.templates.toggle(0), false, false, "globe")
 	_section("Testen · Lernen · Spielen")
-	_row(sheet_body, "Testen", "Testlauf, Prüfstand, blinde Flecken", func(): close(); main.open_testen())
-	_row(sheet_body, "Trainingsbilder", "eigene KI", func(): close(); main.open_train())
+	_row(sheet_body, "Testen", "Testlauf, Prüfstand, blinde Flecken", func(): close(); main.open_testen(), false, false, "check")
+	_row(sheet_body, "Trainingsbilder", "eigene KI", func(): close(); main.open_train(), false, false, "lens")
 	if main.spielbereich != null:
-		_row(sheet_body, "Spielen", "", func(): close(); main.spielbereich.toggle())
+		_row(sheet_body, "Spielen", "", func(): close(); main.spielbereich.toggle(), false, false, "star")
 	_section("Alles")
-	_row(sheet_body, "Alle Einstellungen", "das ganze Bedienfeld (Einfach / Experte)", func(): close(); _panel(true))
+	_row(sheet_body, "Alle Einstellungen", "das ganze Bedienfeld (Einfach / Experte)", func(): close(); _panel(true), false, false, "gear")
 	_section("Darstellung")
 	var g := _grid(3)
 	for m in [["auto", "Automatisch"], ["phone", "Handy"], ["tablet", "Tablet-PC"]]:
@@ -864,6 +960,7 @@ func _panel(v: bool) -> void:
 	panel_x.visible = v
 	if v:
 		main.show_panel(true)
+		_panel_rand(56 if UI.kacheln else 10)
 		var vs := view_size()
 		main.ui_root.offset_left = -vs.x
 		var mw: float = main.ui_root.get_combined_minimum_size().x
@@ -871,10 +968,18 @@ func _panel(v: bool) -> void:
 		main.ui_root.pivot_offset = Vector2(0, 0)
 		main.ui_root.position.x = 0
 	else:
+		_panel_rand(10)
 		main.ui_root.scale = Vector2.ONE
 		main.ui_root.offset_left = -392
 		if on:
 			main.show_panel(false)
+
+
+func _panel_rand(px: int) -> void:
+	"""«Kacheln»: room for the title and the × above the panel (they covered its head)"""
+	var sb = main.ui_root.get_theme_stylebox("panel")
+	if sb is StyleBoxFlat and sb.content_margin_top != px:
+		sb.content_margin_top = px
 
 
 # ---- Karte · Gerät · Kamera gross -------------------------------------------------------------------------------------------
