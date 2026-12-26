@@ -1,7 +1,8 @@
 extends SceneTree
 ## Test «Das Murmeltier, das zu spät kommt» (berg.murmeltier_zu_spaet, sim-34): die Entdeckung gelingt beim Zuschauen als Figur,
 ## sobald der Wächter gepfiffen hat - vorher nicht, nachts nicht und im Winter nicht (Winterschlaf).
-##   cd simulator3d && HOME=<test-home> <godot> --headless --path . -s "$PWD/../werkzeuge/bergtal_murmeltier_test.gd" -- --no-update --no-tour
+##   cd simulator3d && HOME=<test-home> <godot> --headless --fixed-fps 30 --path . -s "$PWD/../werkzeuge/bergtal_murmeltier_test.gd" -- --no-update --no-tour
+## CI: --fixed-fps 30
 ## Ende: «Murmeltier-Test OK» oder «SCRIPT ERROR: Murmeltier-Test: …».
 
 const ID := "berg.murmeltier_zu_spaet"
