@@ -7,3 +7,26 @@ Neue Nachrichten unten: `## Nr. · TT.MM.JJJJ, HH:MM · Art`. Nr. 1 bis 37 sind 
 - **Kacheln Paket 4** (Stil «Kacheln» für die Menüs des Simulators): nicht freigegeben. Der Haupt-Chat fragt den Besitzer, wenn die Kacheln in MoveEye ganz draussen sind, und schickt dann den Auftrag.
 - **Ebenfalls nicht freigegeben, nicht anfassen:** weisse Fläche am Pass beim Hospiz · `bergtal_erleben_a.gd:1924` ruft `season_ok()` auf, das es nicht gibt.
 - **Später, ohne Auftrag nicht beginnen:** Klettersteig (E4), Parcours (P1, P2). Abgelehnt: Hangeln (G2).
+
+## 39 · 26.12.2026, 03:01 · AUFTRAG: Stil «Kacheln» (Paket 4) und fünf Fehler, freigegeben, Nr. sim-34
+**0. Zuerst alle Regeln lesen** (Kurzregeln ganz, `REGELBLATT.md`), dann den Wortlaut der Freigabe in der Zentrale (`freigaben/sim-34`). Bestätigen in `STATUS.md` und `VON.md`, mit Fertigzeit als Spanne.
+**Wer:** Simulator-Chat mit eigenen Helfern, höchstens 3 gleichzeitig. **Dauer (geschätzt):** Teil A und Fehler 2,5 bis 4 Std., Teil B 3 bis 5 Std. **Gestoppt:** Nach den Bildern schlafen (3-Stunden-Termin und Weckruf) oder HALT in diesem Fach.
+
+**A) Stil «Kacheln» für die Menüs des Simulators, zuerst Bilder**
+- Gleich wie in MoveEye 5.37.0. Es gelten die Entscheide des Besitzers in `uebergabe_2512/look/AUFTRAG_KACHELN.md` (private Seite «MoveEye Regeln», samt Vorlagen im selben Ordner). Sie gehen vor diesem Text.
+- Heutiger Stand: `scripts/stil_apple.gd` kennt nur `classic` und `apple`. Neu dazu `kacheln`; `apple` bleibt intern und heisst sichtbar «Liste»; «Klassisch» bleibt wählbar und ab Werk.
+- Kein Menüpunkt und keine Funktion geht verloren: vorher und nachher eine Liste der Menüpunkte vergleichen. Kein Milchglas, hell und dunkel, Tippflächen ab 44 px, fünf Sprachen, muss auf langsamen Geräten laufen.
+- **Zuerst nur 2 bis 3 Menüs** bauen und dem Besitzer im Simulator-Chat als Bilder zeigen (Handy und PC). Den Rest (Teil B) erst nach seiner Freigabe.
+
+**B) Restliche Menüs:** erst nach der Freigabe der Bilder.
+
+**C) Fünf Fehler** (Nummern aus `UEBERGABE.md`, Abschnitt 4). Jeden zuerst nachstellen, dann beheben. Der Test muss mit 3.137.1 rot sein.
+- 1: Kästchen statt Symbole auf dem HP, rund 10 Stellen. Bisher nur aus dem Code gelesen, darum zuerst am Bild auf dem HP bestätigen (HP-Bilderlauf immer zweimal). Ist der HP aus: melden, nicht raten.
+- 3: Leiste beim Camp-Aufstellen in zwei Reihen. Bild zeigen.
+- 6: Fund-Meldung liegt über dem Touren-Menü.
+- 8: Entdeckungsbuch ist zu breit fürs Handy. Bild zeigen.
+- `season_ok()` in `bergtal_erleben_a.gd`, Zeile 1924: die Funktion gibt es nirgends. Klären, was gemeint war, und beheben.
+
+**Grenzen:** Nicht veröffentlichen, keine Versionsnummer, kein `real-*`, kein main. Punkte 2, 4, 5 und 7 aus Abschnitt 4 nicht anfassen. Keinen Test abschwächen, Rot erst als Wackler melden, wenn es bewiesen ist.
+**Prüfungen:** nur `vor-*` nach Thema, immer nur eine aufs Mal. MoveEye 5.38.0 und die drei MoveEye-Seiten haben auf GitHub Vorrang: vor dem Start nachsehen, ob dort etwas wartet.
+**Basis:** main, Sim 3.137.1 (2371bedb).
