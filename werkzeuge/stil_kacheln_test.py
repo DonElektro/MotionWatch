@@ -45,7 +45,7 @@ import durchklicken as dk                                          # noqa: E402 
 FEHLER = []
 TOURS = '["live","protect","history","settings","sim","more","cams","tools","play"]'
 SEITEN = ["/more", "/tools", "/settings", "/cams", "/protect", "/zones", "/recordings", "/timeline", "/diary", "/messages", "/log", "/sim", "/fav", "/"]
-UNTER = ["/tausch", "/karte", "/wetter", "/radio", "/claude", "/build", "/help", "/play", "/protect/warum", "/blinki", "/blinki/steuern", "/claude/kosten", "/vorlesen",
+UNTER = ["/tausch", "/karte", "/wetter", "/radio", "/claude", "/build", "/help", "/play", "/protect/warum", "/settings/verbindung", "/blinki", "/blinki/steuern", "/claude/kosten", "/vorlesen",
          "/startbilder", "/folge", "/place", "/nacht", "/wandern", "/wandern/video", "/tausch/tresor", "/tausch/packlisten", "/tausch/versteck", "/tausch/geheim", "/morse",
          "/morse/funk", "/servo", "/thermal_align", "/gopro", "/qr", "/karten", "/homepage", "/hp-selbst", "/hp", "/vnc", "/terminal", "/produktbilder", "/sim/trailer",
          "/sim/vorfuehrung", "/party", "/hilfe/fehler/", "/almanach/"]

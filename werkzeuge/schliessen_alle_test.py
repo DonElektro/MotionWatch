@@ -95,6 +95,7 @@ OVERLAYS = {
     ".dm-sh": "‹ Zurück / ✕, Esc, daneben antippen (Dateimanager 639zzzzzzzt)", ".wu-solo": "× oben rechts (#wu-solo-x), Esc (Bauen › Unterlagen, nur wenn die Hülle ablehnt, 639we 5.1.0)", "#tz-drop": OVERLAY_OHNE["#tz-drop"], ".tz-drop": OVERLAY_OHNE["#tz-drop"],
     "#pnr-own": "× oben rechts, daneben antippen (Panorama-Fenster, nur wenn MWFX.panel nicht geht, 639zzzzzzzzzzzzzf)",
     "#sp-own": "× oben rechts, daneben antippen (Pop-up «Simulator wählen», nur wenn MWFX.panel nicht geht, 639zzzzzzzzzzzzzh)",
+    "#cn-dim": "Abbrechen, Esc, daneben antippen (Rückfrage vor jedem Wechsel, «Verbindung» 639zzzzzzzzzzzzzzx, Skizze Besitzer 25.12.2026)",
     "#pnv": "× oben rechts (#pnv-x), Esc (⛶ Vollbild-Ansicht Panorama / 360°, 639zzzzzzzzzzzzzf)",
 }
 # Vollbild-Overlays mit Stil im Programmtext (style.cssText) - Anzahl pro Teil; neu = rot, bis eingetragen

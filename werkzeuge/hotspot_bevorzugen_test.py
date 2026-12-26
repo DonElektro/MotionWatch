@@ -10,7 +10,8 @@
      WLAN = warten, Alarm / Update / Sicherung / Homepage = warten, Fehler = zurück + Pause 2 / 5 / 10 min, kein Internet =
      zurück, bald wieder weg = Fehler (kein Hin und Her), von Hand umgeschaltet = Ruhe, Name nie in Push, nie ein Passwort im
      Protokoll, Texte in 5 Sprachen.
-  B) --browser: MoveEye (Demo, eigener Daten-Ordner, erfundenes nmcli) – Karte «WLAN / Hotspot» 390 px dunkel, Bild nach --bilder.
+  B) --browser: MoveEye (Demo, eigener Daten-Ordner, erfundenes nmcli) – Karte «Handy-Hotspot» der Seite «Verbindung» (seit 25.12.2026,
+     639zzzzzzzzzzzzzzx) 390 px dunkel, Bild nach --bilder.
 
   python3 werkzeuge/hotspot_bevorzugen_test.py [--datei X.py] [--browser] [--bilder ORDNER]
 """
@@ -379,7 +380,9 @@ i = src.rfind('\nif __name__ == "__main__":')
 patch = """
 hspref_online = lambda secs=40: True
 # the demo blocks /api/wifi (210); here nmcli / iw / ip are invented (PATH), so the test lets it through
-DEMO_BLOCK = tuple(x for x in DEMO_BLOCK if x != "/api/wifi")
+DEMO_BLOCK = tuple(x for x in DEMO_BLOCK if x not in ("/api/wifi", "/api/verbindung"))
+_wifi_ifaces = lambda: ["wlan0"]
+_proc_wireless = lambda: {"wlan0": (60, -55)}
 def _hsp_test_loop():                                # the demo has no network automatic: the test runs the look itself
     while True:
         try:
@@ -397,7 +400,7 @@ PW = "hsp-test-pw-1"
 
 
 def teil_b(datei, tmp, bilder):
-    print("B) Karte «WLAN / Hotspot» 390 px dunkel (MoveEye Demo, erfundenes nmcli)", flush=True)
+    print("B) Seite «Verbindung», Karte «Handy-Hotspot» 390 px dunkel (MoveEye Demo, erfundenes nmcli)", flush=True)
     from playwright.sync_api import sync_playwright
     os.makedirs(bilder, exist_ok=True)
     tb = os.path.join(tmp, "b"); os.makedirs(tb)
@@ -449,60 +452,45 @@ def teil_b(datei, tmp, bilder):
             pg = ctx.new_page()
             errs = []
             pg.on("pageerror", lambda e: errs.append(str(e)))
-            pg.goto(base + "/settings?open=wifi", wait_until="domcontentloaded")
-            pg.wait_for_timeout(2500)
+            pg.goto(base + "/settings/verbindung", wait_until="domcontentloaded")
 
             def weg():
                 pg.evaluate("() => { const g = document.getElementById('gd-card'); if (g) g.style.display = 'none'; ['g2-ov', 'g2-spot', 'g2-bub'].forEach(i => { const e = document.getElementById(i); if (e) e.remove(); }); }")
-            weg()
-            # the page opens ?open=wifi by itself, but waits only about 4.5 s for its rows: on a busy computer they come later, the card then
-            # stays in the hidden old list (#settings.ms-hidebox). So open it once more the way the page does, as soon as the rows are there
-            pg.wait_for_function("""() => { const s = document.getElementById('hsp-st'), c = document.getElementById('wf-card');
-                const da = !!(s && c && c.open && s.getClientRects().length && getComputedStyle(s).visibility === 'visible');
-                if (da) return (window.__auf = (window.__auf || 0) + 1) >= 3;
-                window.__auf = 0;
-                if (window.MWBAU && MWBAU.wartet('ms')) return false;
-                if (c && getComputedStyle(c).visibility === 'visible') { if (!c.open) c.open = true; } else if (!window.__zu || Date.now() - window.__zu > 3000) { window.__zu = Date.now(); tabOpen('wifi'); }
-                return false; }""", timeout=60000, polling=500)
-            pg.wait_for_selector("#hsp-st", timeout=30000)
             pg.wait_for_function("() => ((document.getElementById('hsp-st') || {}).textContent || '').includes('wartet')", timeout=30000)
-            txt = pg.locator("#hsp-st").inner_text()
-            ok(txt == "📶 Hotspot «Elektros iPhone»: wartet, weil 1 Gerät verbunden ist", "Karte: «%s»" % txt)
-            mark = pg.locator("#wf-saved .hsp-b.on").count()
-            tag = pg.locator("#wf-saved .hsp-tag").inner_text() if pg.locator("#wf-saved .hsp-tag").count() else ""
-            ok(mark == 1 and "Mein Handy-Hotspot" in tag, "Liste: 📶 markiert (%d, «%s»)" % (mark, tag))
             weg()
-            card = pg.locator("#wf-card")
+            txt = pg.locator("#hsp-st").inner_text()
+            ok(txt == "wartet, weil 1 Gerät verbunden ist" and "«Elektros iPhone»" in pg.locator("#cn-phone > p").first.inner_text(), "Karte: «%s»" % txt)
+            pg.click("#cn-hb"); pg.wait_for_selector('#cn-hl [data-v="Elektros iPhone"]')
+            ok(pg.get_attribute('#cn-hl [data-v="Elektros iPhone"]', "aria-checked") == "true" and pg.locator("#cn-hl [aria-checked=true]").count() == 1, "«Hotspot ändern»: das gewählte Netz ist markiert")
+            pg.goto(base + "/settings/verbindung", wait_until="domcontentloaded"); pg.wait_for_function("() => (document.getElementById('hsp-st') || {}).textContent"); weg()
+            card = pg.locator("#cn-phone")
             card.scroll_into_view_if_needed(); pg.wait_for_timeout(500)
             card.screenshot(path=os.path.join(bilder, "hotspot_karte_wartet.png"))
             # nobody connected any more -> it switches; the card says «verbunden»
             netz_aendern(os.path.join(tb, "net.json"), clients=0, scan_in_ap=True)
-            # («wartet, weil 1 Gerät verbunden ist» also contains «verbunden»: wait for the end of the text)
             try:
-                pg.wait_for_function("() => /: verbunden$/.test(((document.getElementById('hsp-st') || {}).textContent || '').trim())", timeout=70000)
+                pg.wait_for_function("() => document.getElementById('cn-phone').classList.contains('on')", timeout=70000)
             except Exception:
                 pass
             weg(); card.screenshot(path=os.path.join(bilder, "hotspot_karte_verbunden.png"))
-            txt = pg.locator("#hsp-st").inner_text()
+            txt = pg.locator("#cn-phone .cn-p").inner_text()
             h = api()["hsp"]
-            ok(txt == "📶 Hotspot «Elektros iPhone»: verbunden" and h["state"] == "connected", "Karte nach dem Wechsel: «%s» (%s)" % (txt, h["state"]))
+            ok(txt.replace("✓", "").strip() == "aktiv" and h["state"] == "connected", "Karte nach dem Wechsel: «%s» (%s)" % (txt, h["state"]))
             # switch off from the page
-            pg.locator("#hsp-on").click(force=True)
-            pg.wait_for_function("() => !document.getElementById('hsp-st')", timeout=20000)
+            pg.locator("#hsp-on").click()
+            pg.wait_for_function("() => V && V.cards[1].auto === false", timeout=20000)
             ok(api()["hsp"]["on"] is False, "Schalter auf der Seite: aus")
             w = pg.evaluate("() => document.documentElement.scrollWidth")
             ok(w <= 390, "keine waagrechte Bildlaufleiste bei 390 px (%d)" % w)
-            for L, word in (("fr", "Préférer le point d'accès"), ("it", "Preferire l'hotspot"), ("rm", "Preferir il hotspot"), ("en", "Prefer my phone hotspot")):
+            for L, word in (("fr", "Changer tout seul"), ("it", "Cambiare da solo"), ("rm", "Midar da sez"), ("en", "Switch by itself")):
                 pg.evaluate("async l => { try { localStorage.setItem('mw-lang', l); } catch (e) {} await fetch('/api/ui', {method: 'POST', "
                             "headers: {'Content-Type': 'application/json'}, body: JSON.stringify({set: {'mw-lang': l}})}); }", L)
-                pg.goto(base + "/settings?open=wifi", wait_until="domcontentloaded")
-                pg.wait_for_timeout(1500)
-                pg.evaluate("() => { const c = document.getElementById('wf-card'); if (c) { c.open = true; c.dispatchEvent(new Event('toggle')); } }")
+                pg.goto(base + "/settings/verbindung", wait_until="domcontentloaded")
                 try:
-                    pg.wait_for_function("w => ((document.getElementById('hsp-box') || {}).textContent || '').includes(w)", arg=word, timeout=30000)
+                    pg.wait_for_function("w => ((document.getElementById('cn-phone') || {}).textContent || '').includes(w)", arg=word, timeout=30000)
                     ok(True, "%s: «%s»" % (L, word))
                 except Exception:
-                    ok(False, "%s: «%s» fehlt (%s)" % (L, word, pg.evaluate("() => (document.getElementById('hsp-box')||{}).textContent")[:160]))
+                    ok(False, "%s: «%s» fehlt (%s)" % (L, word, pg.evaluate("() => (document.getElementById('cn-phone')||{}).textContent")[:160]))
             ok(not errs, "keine JS-Fehler %s" % errs[:3])
             br.close()
     finally:

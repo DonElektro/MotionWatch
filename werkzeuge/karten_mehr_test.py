@@ -200,14 +200,15 @@ def browser(datei, bilder):
             ok(not errs, "keine JS-Fehler %s" % errs[:3])
             ctx.close()
 
+            # (25.12.2026: «WLAN-Umgebung» is a link to «Verbindung» now, so another tool in a folded card)
             # ---- iPad: the list beside the tool, the picked tool's card opens -----------------------------------------
             ctx = kontext(820, 1180, False)
             pg = ctx.new_page()
             pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
             pg.goto(base + "/tools", wait_until="domcontentloaded"); pg.wait_for_timeout(2500)
-            pg.evaluate("() => { const r = document.querySelector('.tli[data-k=\"wifi\"]'); if (typeof pick === 'function') pick('wifi'); }")
+            pg.evaluate("() => { const r = document.querySelector('.tli[data-k=\"audio\"]'); if (typeof pick === 'function') pick('audio'); }")
             pg.wait_for_timeout(600)
-            ok(pg.evaluate("() => { const r = document.querySelector('.tli[data-k=\"wifi\"]'); return !!r && r.closest('details').open && r.getClientRects().length > 0; }"),
+            ok(pg.evaluate("() => { const r = document.querySelector('.tli[data-k=\"audio\"]'); return !!r && r.closest('details').open && r.getClientRects().length > 0; }"),
                "iPad /tools: die Karte des gewählten Werkzeugs geht auf")
             pg.goto(base + "/more", wait_until="domcontentloaded"); pg.wait_for_timeout(2000)
             ok(pg.evaluate("() => getComputedStyle(document.querySelector('main > section.mg-travel > .mgl')).display === 'grid'"),
