@@ -188,6 +188,8 @@ func _abbilder() -> Dictionary:
 					if a == b:
 						break
 					a = b
+				if w == main.mehr.win:                                  # (its place: mehr.gd and fenster_waechter.gd take turns, 10 px by chance)
+					a[0] = RegEx.create_from_string(" \\(-?\\d+, -?\\d+\\) ").sub(a[0], " ")
 				d["%s %d %s" % [st, g.x, id]] = [a, punkte(w)]
 				zu()
 				await pause(0.1)
@@ -286,7 +288,7 @@ func _sauber(was: String, w: Control) -> void:
 
 func _zeilen(was: String, w: Control) -> void:
 	for n in Kacheln.alle(w):
-		if n is Label and n.is_visible_in_tree() and n.text != "" and _in(n, w, func(p): return p.has_meta("k_innen") or p is Feld) != null:
+		if n is Label and n.is_visible_in_tree() and n.text != "" and _in(n, w, func(p): return p.has_meta("k_innen") or p is Feld or (p is Button and p.get_child_count() > 0) or (p is PanelContainer and p.get_parent() is GridContainer)) != null:
 			var h: float = n.get_theme_font("font").get_multiline_string_size(n.text, HORIZONTAL_ALIGNMENT_LEFT, n.size.x if n.autowrap_mode != TextServer.AUTOWRAP_OFF else -1.0, n.get_theme_font_size("font_size")).y
 			if h > n.get_theme_font("font").get_height(n.get_theme_font_size("font_size")) * 2.5:
 				errs.append("%s: mehr als zwei Zeilen «%s» (%d breit)" % [was, n.text, n.size.x])

@@ -546,6 +546,8 @@ static func umbrechen(h: HBoxContainer) -> void:
 		else:
 			if c is LineEdit:
 				c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			elif c is Button:
+				c.custom_minimum_size.x = minf(c.custom_minimum_size.x, 88.0)   # (three side by side on a phone)
 			f.add_child(c)
 	p.add_child(f)
 	p.move_child(f, at)

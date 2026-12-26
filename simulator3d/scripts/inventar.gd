@@ -97,6 +97,7 @@ func stil_neu() -> void:
 		Teile.reiter(self, main, tabs)
 		Teile.Kacheln.merk(_kopf[2], "theme_override_constants/separation", 10)
 		Teile.Kacheln.merk(_msg, "custom_minimum_size", Vector2.ZERO)
+		Teile.Kacheln.merk(_guard_box, "theme_override_constants/separation", 10)
 		for sid in _secs:
 			Teile.Kacheln.merk(_secs[sid][1], "theme_override_constants/separation", 10)
 			Teile.als(_secs[sid][1].get_child(0), 20, "txt", true)
@@ -140,7 +141,7 @@ func _kachel(b: Button) -> void:
 		Teile.Kacheln.merk(v, s[0], s[1])
 	Teile.Kacheln.merk(v.get_child(0), "material", null)
 	Teile.bild(v.get_child(0))
-	Teile.als(v.get_child(1), 13, "txt", true)
+	Teile.als(v.get_child(1), 12, "txt", true)
 	Teile.als(v.get_child(2), 12, "mut")
 	Teile.Kacheln.merk(v.get_child(1), "max_lines_visible", 2)
 	Teile.Kacheln.merk(v.get_child(2), "autowrap_mode", TextServer.AUTOWRAP_OFF)

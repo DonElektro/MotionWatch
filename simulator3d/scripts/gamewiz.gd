@@ -889,7 +889,6 @@ func stil_neu() -> void:
 		Teile.bild(_kopf[2])
 	else:
 		_kopf[2].material = null
-	_war_schmal = -1
 	_painted = -1
 
 
