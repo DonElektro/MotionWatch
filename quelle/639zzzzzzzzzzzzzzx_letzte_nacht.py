@@ -1,6 +1,6 @@
 #@ MoveEye – Teil 639zzzzzzzzzzzzzzx: «Letzte Nacht» (Besitzer 25.12.2026) – die Startansicht des Reiters «Verlauf»: was in der Nacht war, in einem Satz, mit Bild, Zeitband und den Wegen zu allem anderen. Hier: Daten, Merker, Adressen und Rechte; die Webseite steht in …xa, das Pi-Fenster in …xb. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: medien, programm, web
-#@ Einstieg: ln_build() (alles für Seite und Fenster), ln_satz() (der Satz), ln_mark() (Merker), _ln_routes() (ROUTE_HOOKS: /lastnight, /api/lastnight)
+#@ Einstieg: ln_build() (alles für Seite und Fenster), ln_satz() (der Satz), ln_mark() (Merker), ln_report_satz() (derselbe Satz für den Nachtbericht 090 / 066, Besitzer 26.12.2026 «Angleichen»), _ln_routes() (ROUTE_HOOKS: /lastnight, /api/lastnight)
 #@ Überschreibt: –
 #@ Startet: –
 #@ Tests: werkzeuge/letzte_nacht_test.py, letzte_nacht_selftest
@@ -407,6 +407,26 @@ def ln_report(end, lang):
     return tr("not sent" if CFG["report_on"] else "is switched off", lang), ""
 
 
+def ln_facts(a, b, part):
+    """the facts of the night a … b for ln_satz() - one source for the page, the window and the night report"""
+    return {"a": a, "b": b, "part": part, "sp": ln_spans(a, b), "alarms": ln_alarms(a, b), "visits": ln_visits(a, b), "pic_e": None}
+
+
+def ln_report_satz(start, end, a, b, lang):
+    """the night report (090 report_build, 066 alx_morning) without a sighting: the sentence of «Letzte Nacht», when the night was not simply quiet
+    (diary off, protection not on, MoveEye off …); "" = quiet, the report keeps its own sentence. start / end: the night on the clock of the
+    report (simulator: its clock), a / b: the same in real time (ISO).
+    A night before the first look of the marker (day view of an old day): nothing is known, the report stays as it was"""
+    with LN["lock"]:
+        seg = _ln_segs()
+        if not seg or seg[0][0] >= datetime.fromisoformat(b).timestamp():
+            return ""
+    span = (int(CFG["report_hour"]) - int(CFG["report_from"])) % 24 or 24
+    d = ln_facts(datetime.fromisoformat(a).timestamp(), datetime.fromisoformat(b).timestamp(), end < start + timedelta(hours=span))
+    st = ln_satz(d, lang)
+    return "" if st["kind"] in ("quiet", "seen") else (st["title"] + ". " + st["sub"]).strip()
+
+
 def ln_build(now=None, lang=None, admin=True):
     """the night (report_window: until midnight the last one, then the one so far, after the report hour the finished one) for page and window"""
     L = norm_lang(lang) if lang else cur_lang()
@@ -415,7 +435,7 @@ def ln_build(now=None, lang=None, admin=True):
     span = (int(CFG["report_hour"]) - int(CFG["report_from"])) % 24 or 24
     full = s_ + timedelta(hours=span)
     a, b, z = s_.timestamp(), e_.timestamp(), full.timestamp()
-    d = {"a": a, "b": b, "part": now < full, "sp": ln_spans(a, b), "alarms": ln_alarms(a, b), "visits": ln_visits(a, b), "pic_e": None}
+    d = ln_facts(a, b, now < full)
     vis, al = d["visits"], d["alarms"]
     try:
         recs = _tl_recordings(s_, e_)

@@ -145,6 +145,25 @@ r = bau(); ok(r["alarms"] == 0 and r["st"]["kind"] == "quiet", "Test-Postfach, S
 nacht(seg=TAG, diary_on=False, msgs=[("person", 2, 41, "sent")]); r = bau(name="alarm3"); ok(r["st"]["kind"] == "alarm" and "Tagebuch war aus" in z(r), "Alarm geht auch dem Tagebuch vor (%s)" % z(r))
 nacht([(x, 1, i, 5, False) for i, x in enumerate(["fox", "cat", "person", "fox", "fox"])]); r = bau(name="viele"); ok("4 Tiere" in z(r) and "eine Person" in z(r), "viele Besuche gezählt (%s)" % z(r))
 
+# --- der Nachtbericht (Nachricht am Morgen) sagt dasselbe wie die Seite (Besitzer 26.12.2026 «Angleichen») --------------
+def bericht(lang="de"):
+    """(Text des Berichts, Satz der Nachricht aufs Handy) für dieselbe Nacht wie bau()"""
+    C["lang"] = lang; b = ns["report_build"](lang, datetime(2026, 12, 24, 20), datetime(2026, 12, 25, 7)); return b["text"].replace("\u00a0", " "), ns["alx_morning"](b, lang)[0].replace("\u00a0", " ")
+def gleich(was, **kw):
+    for L in ("de", "en", "fr", "it", "rm"):
+        nacht(**kw); r = bau(lang=L); satz = z(r).replace(" | ", ". "); b, h = bericht(L)
+        ok(b.startswith(satz + " (20–07 ") and h.startswith(satz + " (20–07 "), "Nachtbericht und Nachricht wie die Seite, %s, %s: %s || %s" % (was, L, b, h))
+gleich("Schutz nicht an", prot=(), armed=False)
+gleich("Tagebuch aus", seg=TAG, diary_on=False)
+gleich("Tagebuch war aus, am Morgen ein", seg=TAG)
+gleich("Schutz nicht an und Tagebuch aus", seg=[[T(18), T(9), 0, 1, 0, ""]], armed=False, diary_on=False)
+gleich("MoveEye war aus", seg=[[T(18), T(22, 4), 0, 1, 1, ""], [T(22, 4), T(1, 30), 1, 1, 1, "cut"], [T(2, 50), T(9), 1, 1, 1, ""]])
+S["battery"] = {"on": True, "pct": 71}; nacht(prot=(), armed=False); b, h = bericht(); ok(h.endswith("Uhr) Akku 71 %."), "der Akku steht weiter dabei (%s)" % h); S["battery"] = {"on": False}
+nacht(); b, h = bericht(); ok(b == "Ruhige Nacht – nichts erkannt (20–07 Uhr)." and h == "Nacht 20–07 Uhr: 0 Tiere, 0 Personen.", "wirklich ruhig: die Sätze bleiben (%s || %s)" % (b, h))
+nacht([FUCHS], prot=(), armed=False); b, h = bericht(); ok("1× (03:12)" in b and h == "Nacht 20–07 Uhr: 1 Tier, 0 Personen.", "Tagebuch hat etwas: Liste wie bisher (%s || %s)" % (b, h))
+nacht(seg=[[T(8), T(9), 0, 1, 1, ""]], armed=False); b, h = bericht(); ok(b.startswith("Ruhige Nacht"), "Nacht vor dem ersten Merker: wie bisher (%s)" % b)
+C["lang"] = "de"
+
 # --- vor dem Merker: das Protokoll ------------------------------------------------------------------------------------
 nacht(seg=[], log="2026-12-24 22:03:00  [sys]  Armed in 60 s\n2026-12-24 22:04:00  [sys]  Armed now - alarms are active\n2026-12-25 07:00:00  [sys]  Disarmed - no alarms\n")
 r = bau(); ok(z(r) == "Ruhige Nacht, nichts gesehen | Schutz war an von 22:04 bis 07:00.", "ohne Merker aus dem Protokoll (%s)" % z(r))
