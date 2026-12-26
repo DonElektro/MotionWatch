@@ -5458,6 +5458,8 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `k6_welt_bilder.gd` – Bilder der Welt von Kapitel 6 (H6W): jeder Abschnitt am Morgen, Mittag und Abend, dazu eine Übersicht – mit Bild (Xvfb):
 - `k6_welt_test.gd` – Kapitel 6 «Das versteckte Tal» – die Welt (H6W, 29.11.2026: kit_k6_gelaende.gd, kit_k6_welt.gd, kit_k6_schlucht.gd,
 - `kacheln_fenster_test.py` – Test Stil «Kacheln» im Pi-Fenster (Teile 570, 639zzzg, 639zzzzzzzzzzzzzy; Besitzer 25.12.2026, 00:17 / 00:20, Codewort).
+- `kaestchen_bilder.gd` – Leere Kästchen statt Symbolen: Bilder und Zeichen-Liste von einem Rechner ohne Emoji-Schrift (HP-Testweg, kaestchen_bilder_hp.py).
+- `kaestchen_bilder_hp.py` – Bilder zu den leeren Kästchen (kaestchen_bilder.gd) auf dem HP (docs/regeln/Testen_CI.md «HP-Testweg»), eine Zeile in hp_test.txt:
 - `kamera_assistent_test.py` – Test «🎥 Kamera-Assistent» (Teil 639zzzzzzzzzzzzzi) – ohne Kamera und ohne Servos: MW_KASSIST_TEST=1 gibt dem Kopf eine künstliche
 - `kamera_drehen_test.py` – Test «Bild drehen für jede Kamera» (Teil 639zzzzzzd) am echten Programm.
 - `kamerabild_bilder.gd` – Vergleich freie Ansicht / Kopfkamera / Weitwinkel / Wärmebild in derselben Szene und Zeit (Fehlerbericht 3.67.0 «Kamerabild»):
@@ -5655,6 +5657,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `sim_einst_karten_test.gd` – Sim 3.106.0: die Karten des Bedienfelds im Stil der Einstellungs-Karten von MoveEye 4.97.1 (Besitzer 15.12.2026, Codewort 21:28:
 - `sim_fenster_handy_test.gd` – Test «Handy-Modus und Fenster» (Besitzer 15.11.2026): der echte Simulator in 390 × 844 Punkten (Handy hoch) oder 844 × 390
 - `sim_intern_test.py` – Test «Simulator intern» (MoveEye Teil 639zx) mit einem gefälschten Pi-Paket - ohne echten Simulator, ohne Pi.
+- `sim_kaestchen_test.gd` – Keine leeren Kästchen auf Rechnern ohne Emoji-Schrift (Linux). Geprüft wird nur gegen die eigenen Schriften des Simulators (Open Sans
 - `sim_kamera_zurueck_test.py` – Test «Simulator aus – die echte Kamera kommt zurück» (Teile 340 sim_set, 440 Zusatzkameras, 210 open_source).
 - `sim_linien_test.py` – Test «zwei Simulator-Linien mit eigenem Code» (Besitzer 22.12.2026, Teile 180 / 639zzzzzzzzzzzzzh) gegen ein LAUFENDES MoveEye.
 - `sim_manifest_test.py` – Drei Spuren: MoveEye nimmt einen Simulator, dessen Prüfsumme NUR im signierten Block «sim» von versions.json steht.
