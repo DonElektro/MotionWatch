@@ -1749,7 +1749,7 @@ func _pause() -> void:
 	if _resume_phase in WALK:
 		_modules_pause(true)
 	var v := _new_card(T.t("Pause"), Color(0.62, 0.85, 1.0), 520)
-	KF.fenster.call_deferred(main, _card, {"flach": func(): return KF.quer(_ui), "nach": _center_card})
+	KF.fenster.call_deferred(main, _card, {"klein": true, "flach": func(): return KF.quer(_ui), "nach": _center_card})
 	_text(v, T.t("%d von 4 Jahreszeiten geschafft. Gespeichert wird an jedem Rastplatz.", [done_count()]), 15)
 	var row := _row(v)
 	_button(row, T.t("Weiterspielen"), _unpause, true)

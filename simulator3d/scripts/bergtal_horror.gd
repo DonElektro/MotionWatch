@@ -991,7 +991,7 @@ func _set_pause(on: bool) -> void:
 		if _ghost != null:
 			_ghost.visible = false
 		var v := _new_card(T.t("Pause"), UI.ACC, 520)
-		KF.fenster.call_deferred(main, _card, {"flach": func(): return KF.quer(_ui), "nach": _center_card})
+		KF.fenster.call_deferred(main, _card, {"klein": true, "flach": func(): return KF.quer(_ui), "nach": _center_card})
 		_text(v, T.t("Alles ist ruhig. Die Zeit steht still. Atme durch – es geht erst weiter, wenn du willst."), 15, UI.TXT)
 		var r := _row(v)
 		_button(r, T.t("Weiterspielen"), func(): _set_pause(false), true)

@@ -35,6 +35,7 @@ extends Node
 
 const T = preload("res://scripts/i18n.gd")
 const UI = preload("res://scripts/ui_style.gd")
+const KF = preload("res://scripts/kacheln_fenster.gd")
 const Worlds = preload("res://scripts/worlds.gd")
 const Bt = preload("res://scripts/bergtal.gd")
 const Orte = preload("res://scripts/bergtal_orte.gd")
@@ -581,6 +582,7 @@ func _build() -> void:
 	var mh = get_parent()
 	if mh != null and mh.get("farben") != null:
 		mh.farben.register(panel, "all")                     # Hell / Rotlicht / Dunkel like the other windows of «Mehr»
+	KF.fenster(main, panel, {"rund": 0, "rand": 10, "nach": func(): extra._fit()})
 	_paint()
 
 

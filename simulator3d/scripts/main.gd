@@ -4500,6 +4500,7 @@ func set_stil(v: String) -> void:
 	if UI.kacheln:
 		Kach.bedienfeld(self, true)
 		KFen.stil(self, true)
+	KFen.bauen()
 	if war or UI.kacheln:                                  # what is open now is built anew (sheet of the phone, «Spielen»)
 		if handy != null:
 			handy.stil_neu()

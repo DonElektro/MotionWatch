@@ -4,6 +4,7 @@ extends VBoxContainer
 ## Leaving to «Erwachsene» needs a little sum (main.ask_adult).
 
 const UI = preload("res://scripts/ui_style.gd")
+const KF = preload("res://scripts/kacheln_fenster.gd")
 const Scenes = preload("res://scripts/scenes.gd")
 const Sym = preload("res://scripts/symbole.gd")
 
@@ -33,12 +34,28 @@ const WILD := [["boar", "Wildschwein", "Ein Wildschwein wühlt im Boden!"], ["wo
 func _ready() -> void:
 	add_theme_constant_override("separation", 12)
 	_build()
+	KF.fenster(main, self, {"selbst": true, "bauen": _stil_neu})
 	_snd = AudioStreamPlayer.new()
 	_snd.volume_db = -8.0
 	add_child(_snd)
 
 
+var _fuer := ""                         # the style and light the panel is built for («Kacheln» has other tiles)
+
+
+func _stil_neu() -> void:
+	var jetzt: String = UI.theme_now if UI.kacheln else ""
+	if jetzt == _fuer:
+		return
+	var sagt: String = str(bubble.get_meta("sym_roh", bubble.text))
+	_build()
+	say(sagt)
+	if _m == "count":
+		_zahlen()
+
+
 func _build() -> void:
+	_fuer = UI.theme_now if UI.kacheln else ""
 	for c in get_children():
 		if c != _snd:
 			c.queue_free()
@@ -50,18 +67,21 @@ func _build() -> void:
 	marmot.custom_minimum_size = Vector2(76, 86)
 	marmot.draw.connect(_draw_marmot.bind(marmot))
 	marmot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	KF.bild_an(marmot)
 	top.add_child(marmot)
 	var bp := PanelContainer.new()
 	var bs := StyleBoxFlat.new()
 	bs.bg_color = Color.WHITE
 	bs.set_corner_radius_all(16)
 	bs.set_content_margin_all(10)
+	if UI.kacheln:
+		bs = UI.ka_box("an", UI.KA_RUND, 14)
 	bp.add_theme_stylebox_override("panel", bs)
 	bp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(bp)
 	bubble = Label.new()
 	bubble.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	bubble.add_theme_color_override("font_color", Color("#1b2430"))
+	bubble.add_theme_color_override("font_color", Color("#1b2430") if not UI.kacheln else UI.ka("an_t"))
 	bubble.add_theme_font_size_override("font_size", 15)
 	bubble.custom_minimum_size = Vector2(150, 0)
 	bp.add_child(bubble)
@@ -111,6 +131,10 @@ func _title(t: String) -> void:
 	l.add_theme_font_override("font", UI.heading_font())
 	l.add_theme_font_size_override("font_size", 19)
 	l.add_theme_color_override("font_color", Color("#ffd166"))
+	if UI.kacheln:                                       # a heading like on the page
+		l.add_theme_font_override("font", UI.ka_font(true))
+		l.add_theme_font_size_override("font_size", 20)
+		l.add_theme_color_override("font_color", UI.ka("txt"))
 	add_child(l)
 	Sym.setze(l, t)
 
@@ -139,6 +163,9 @@ func _tile(parent: Control, text: String, col: Color, thumb: String, icon: Strin
 		s.shadow_size = 4
 		s.shadow_offset = Vector2(0, 3)
 		b.add_theme_stylebox_override(st, s)
+	if UI.kacheln:                                       # a plain tile, the colour of the group stands behind the picture
+		for st in ["normal", "hover", "pressed"]:
+			b.add_theme_stylebox_override(st, UI.ka_box("fill" if st == "pressed" else "panel"))
 	parent.add_child(b)
 	var v := VBoxContainer.new()
 	v.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -146,6 +173,20 @@ func _tile(parent: Control, text: String, col: Color, thumb: String, icon: Strin
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_theme_constant_override("separation", 2)
 	b.add_child(v)
+	var bild: Control = v
+	if UI.kacheln:
+		v.add_theme_constant_override("separation", 6)
+		var fl := PanelContainer.new()
+		var fs := StyleBoxFlat.new()
+		fs.bg_color = col
+		fs.set_corner_radius_all(12)
+		fs.set_meta("k_fest", true)
+		fl.add_theme_stylebox_override("panel", fs)
+		fl.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		fl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		KF.bild_an(fl)
+		v.add_child(fl)
+		bild = fl
 	if thumb != "" and main.thumbs.has(thumb):
 		var tr := TextureRect.new()
 		tr.texture = main.thumbs[thumb]
@@ -153,13 +194,15 @@ func _tile(parent: Control, text: String, col: Color, thumb: String, icon: Strin
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		v.add_child(tr)
+		KF.bild_an(tr)
+		bild.add_child(tr)
 	else:
 		var d := Control.new()
 		d.custom_minimum_size = Vector2(80, 70)
 		d.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		d.draw.connect(_draw_icon.bind(d, icon if icon != "" else "star"))
-		v.add_child(d)
+		KF.bild_an(d)
+		bild.add_child(d)
 	var l := Label.new()
 	l.text = text
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -170,6 +213,10 @@ func _tile(parent: Control, text: String, col: Color, thumb: String, icon: Strin
 	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.45))
 	l.add_theme_constant_override("outline_size", 4)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if UI.kacheln:
+		l.add_theme_font_override("font", UI.ka_font(true))
+		l.add_theme_color_override("font_color", UI.ka("txt"))
+		l.add_theme_constant_override("outline_size", 0)
 	v.add_child(l)
 	b.mouse_entered.connect(func(): if tip != "": say(tip))
 	b.pressed.connect(func():
@@ -302,21 +349,26 @@ func _mission(k: String) -> void:
 			var an = main.spawn(["hare", "fox", "deer", "sheep", "cat", "hedgehog"][randi() % 6], p2, p2 + Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)))
 			an.speed = 0.05
 		main.set_live(true)
-		for c in _count_row.get_children():
-			c.queue_free()
-		for n in range(1, 7):
-			var b := Button.new()
-			b.text = str(n)
-			b.custom_minimum_size = Vector2(44, 44)
-			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			b.add_theme_font_size_override("font_size", 20)
-			b.pressed.connect(func():
-				if n == _m_n:
-					_won("Richtig, %d Tiere! Super gezählt!" % n, b)
-				else:
-					say("Hmm, nicht ganz. Schau nochmals genau hin!"))
-			_count_row.add_child(b)
-		_count_row.visible = true
+		_zahlen()
+
+
+func _zahlen() -> void:
+	"""the answers of «Tiere zählen»: 1 … 6"""
+	for c in _count_row.get_children():
+		c.queue_free()
+	for n in range(1, 7):
+		var b := Button.new()
+		b.text = str(n)
+		b.custom_minimum_size = Vector2(44, 44)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.add_theme_font_size_override("font_size", 20)
+		b.pressed.connect(func():
+			if n == _m_n:
+				_won("Richtig, %d Tiere! Super gezählt!" % n, b)
+			else:
+				say("Hmm, nicht ganz. Schau nochmals genau hin!"))
+		_count_row.add_child(b)
+	_count_row.visible = true
 
 
 func _mission_check() -> void:

@@ -178,7 +178,7 @@ func schritt(t: String) -> void:
 	print("  %.1f s  %s" % [Time.get_ticks_msec() / 1000.0, t])
 
 
-func aussehen(was: String, root_: Node) -> void:
+func aussehen(was: String, root_: Node, mind := 6) -> void:
 	"""contrast, plain surfaces and tap targets of everything visible under root_"""
 	schritt(was)
 	var hell: bool = UI.theme_now == "light"
@@ -205,7 +205,7 @@ func aussehen(was: String, root_: Node) -> void:
 			var t: Control = n.get_parent() if n is CheckButton and n.get_parent() is Feld else n
 			if t.size.y < 43.5 or (t.size.x < 43.5):
 				errs.append("%s: Tippfläche %s «%s» %s" % [was, t.size, str(n.get("text")).left(30), n.get_path()])
-	ok(was + ": Texte gefunden (%d)" % texte, texte > 5)
+	ok(was + ": Texte gefunden (%d)" % texte, texte >= mind)
 
 
 func _kacheln_test(punkte_kl: Array) -> void:

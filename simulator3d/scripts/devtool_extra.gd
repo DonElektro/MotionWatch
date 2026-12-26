@@ -77,7 +77,12 @@ func build(v: VBoxContainer) -> void:
 		(it[2]).build(body)
 		holder.add_child(body)
 		_bodies[id] = body
-	v.add_child(holder)
+	_roll = ScrollContainer.new()                        # («Kacheln»: the open part scrolls when the window would be higher than the screen)
+	_roll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_roll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_child(_roll)
+	_roll.add_child(holder)
 
 
 func body_width(w: float) -> void:
@@ -98,6 +103,7 @@ func show_tab(id: String) -> void:
 	call_deferred("_fit")
 
 
+var _roll: ScrollContainer = null
 var _fit_t := 0.0
 var _fit_vh := 0.0
 
@@ -112,6 +118,11 @@ func _fit() -> void:
 	var h: float = dev.map_h(rest) if dev.has_method("map_h") else 380.0   # Grösse klein / mittel / gross
 	if open_tab != "":
 		h = clampf(vh - 110.0 - rest, minf(140.0, h), h)
+	if _roll != null:
+		_roll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO if UI.kacheln else ScrollContainer.SCROLL_MODE_DISABLED
+		var voll: float = (_roll.get_child(0) as Control).get_combined_minimum_size().y
+		var platz: float = vh - 110.0 - h - (rest - (_roll.get_combined_minimum_size().y if _roll.visible else 0.0))
+		_roll.custom_minimum_size.y = minf(voll, maxf(120.0, platz)) if UI.kacheln else 0.0
 	if absf(dev._map.custom_minimum_size.y - h) > 1.0:
 		dev._map.custom_minimum_size.y = h
 		dev._list.custom_minimum_size.y = h

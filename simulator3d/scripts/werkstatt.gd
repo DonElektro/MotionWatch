@@ -27,6 +27,7 @@ extends Node
 ## «Bauen» und öffnet die Rückmeldung (feedback.gd open_order) mit Art «Bestellung fertiges Gerät» und dem Paket.
 
 const UI = preload("res://scripts/ui_style.gd")
+const KF = preload("res://scripts/kacheln_fenster.gd")
 const WK = preload("res://scripts/werkstatt_klappen.gd")   # real-werkstatt-klappen: einklappbare Bereiche
 const T = preload("res://scripts/i18n.gd")
 const DATA = preload("res://scripts/werkstatt_daten.gd")
@@ -126,6 +127,9 @@ func open() -> void:
 	set_gehaeuse(str(_vars().get("gehaeuse", "")))
 	v6.set_on(v6.on)
 	set_tab(tab)
+	if not win.get_viewport().size_changed.is_connected(_breit):
+		win.get_viewport().size_changed.connect(_breit)
+	KF.fenster(main, win, {"rand": 12, "nach": _breit})
 
 
 func close() -> void:
@@ -145,6 +149,7 @@ func close() -> void:
 
 # ---- the window ----------------------------------------------------------------------------------------------------------
 func _build_ui() -> void:
+	_w.erase("roll")
 	win = PanelContainer.new()
 	win.theme = main.ui_root.theme if main.ui_root != null else UI.theme()
 	win.add_theme_stylebox_override("panel", UI.box(Color(UI.PANEL, 0.99), UI.LINE, 16, 12, 1))
@@ -166,6 +171,7 @@ func _build_ui() -> void:
 	tl.add_theme_font_override("font", UI.heading_font())
 	tl.add_theme_font_size_override("font_size", 17)
 	hd.add_child(tl)
+	KF.titel(tl)
 	var pr := UI.small("")
 	pr.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hd.add_child(pr)
@@ -190,7 +196,7 @@ func _build_ui() -> void:
 		b.pressed.connect(func(): set_tab(tid))
 		tb.add_child(b)
 		_w["tab_" + tid] = b
-	var h := HBoxContainer.new()
+	var h := BoxContainer.new()                          # (side by side; «Kacheln» on a phone upright: one below the other, _breit)
 	h.add_theme_constant_override("separation", 12)
 	h.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	root.add_child(h)
@@ -237,6 +243,9 @@ func _build_ui() -> void:
 	side.custom_minimum_size = Vector2(350, 0)
 	side.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	h.add_child(side)
+	_w["side"] = side
+	_w["holder"] = holder
+	vpc.add_to_group("kachel_bild")                      # («Kacheln», Hell: the picture keeps its colours)
 	var v := VBoxContainer.new()
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.add_theme_constant_override("separation", 8)
@@ -507,6 +516,7 @@ func set_fertig(pid: String) -> void:
 	fertig_pkg = str(UG.fertig_paket(pid, T.lang()).get("id", fertig_pkg))
 	if is_open():
 		_paint_fertig()
+		KF.neu(win)
 
 
 func order(pid := "") -> Dictionary:
@@ -530,6 +540,53 @@ func _check(parent: Control, text: String, cb: Callable) -> CheckButton:
 	c.toggled.connect(cb)
 	parent.add_child(c)
 	return c
+
+
+func _breit() -> void:
+	"""«Kacheln» on a phone: everything below the title is one page that scrolls - the hint, the tabs, the picture, the settings; the
+	window is as wide as the picture, so nothing is made smaller (fenster_waechter.gd)"""
+	if not is_open():
+		return
+	var vs: Vector2 = win.get_viewport_rect().size
+	var hy: bool = UI.kacheln and (vs.x < 760.0 or vs.y < 480.0)
+	var h: BoxContainer = _w["body3d"]
+	var pg: ScrollContainer = _w["page"]
+	var top: Node = win.get_child(0)
+	h.vertical = hy
+	(_w["side"] as Control).custom_minimum_size.x = 0.0 if hy else 350.0
+	(_w["holder"] as Control).custom_minimum_size.x = 0.0 if hy else 320.0
+	vpc.custom_minimum_size.x = 0.0 if hy else 320.0
+	for sc in [_w["side"], pg, einzel._ui["card"]]:
+		(sc as ScrollContainer).vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED if hy else ScrollContainer.SCROLL_MODE_AUTO
+	(_w["title"] as Label).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if hy else TextServer.AUTOWRAP_OFF
+	(_w["title"] as Label).size_flags_horizontal = Control.SIZE_EXPAND_FILL if hy else Control.SIZE_FILL
+	(_w["prog"] as Control).visible = not hy or (_w["prog"] as Label).text != ""
+	var rand := [16.0, 16.0, -16.0, -16.0]
+	if hy:
+		var f: Rect2 = main.handy.free_rect() if main.get("handy") != null and main.handy.on else Rect2(Vector2.ZERO, vs)
+		rand = [f.position.x + 8.0, f.position.y + 8.0, f.end.x - vs.x - 8.0, f.end.y - vs.y - 8.0]
+	for i in 4:
+		win.set("offset_" + ["left", "top", "right", "bottom"][i], rand[i])
+	if hy and not _w.has("roll"):
+		var sc := ScrollContainer.new()
+		sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 8)
+		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		sc.add_child(v)
+		for c in top.get_children().slice(1):
+			top.remove_child(c)
+			v.add_child(c)
+		top.add_child(sc)
+		_w["roll"] = sc
+	elif not hy and _w.has("roll"):
+		var sc: Node = _w["roll"]
+		for c in sc.get_child(0).get_children():
+			sc.get_child(0).remove_child(c)
+			top.add_child(c)
+		_w.erase("roll")
+		sc.queue_free()
 
 
 # ---- the little world ----------------------------------------------------------------------------------------------------
@@ -1159,6 +1216,7 @@ func set_tab(id: String) -> void:
 	if not three:
 		_page()
 	_paint()
+	KF.neu(win)
 
 
 func _open_mw(path: String) -> void:
@@ -1224,6 +1282,7 @@ func _vname(w: String) -> String:
 
 
 func _page() -> void:
+	KF.neu.call_deferred(win)
 	var pv: VBoxContainer = _w["pv"]
 	for c in pv.get_children():
 		c.queue_free()

@@ -7,7 +7,7 @@ extends RefCounted
 ##   kachel(b, symbol)         beim Bauen: dieser Knopf ist in «Kacheln» eine Kachel. Der Knopf bleibt derselbe (Wirkung, Fokus, Name); sein
 ##                             Text steht dann im Feld: erste Zeile = Name, der Rest = Unterzeile (höchstens zwei Zeilen)
 ##   titel(l) · bild(c)        Titel des Fensters · ein Bild, das in «Hell» seine Farben behält
-## opt: "bauen" Callable: der Inhalt wird nach dem Umschalten des Stils neu gebaut · "bg" false = eigene Fläche lassen · "mitte" Breite: das Fenster steht in der Mitte · "flach" Callable -> bool:
+## opt: "bauen" Callable: der Inhalt wird nach dem Umschalten des Stils neu gebaut · "einzeln" true: eine Leiste ohne Fläche, jeder Knopf für sich · "klein" true: das Fenster ist so gross wie sein Inhalt · "selbst" true: nur «bauen» · "bg" false = eigene Fläche lassen · "mitte" Breite: das Fenster steht in der Mitte · "flach" Callable -> bool:
 ##      niedrige Kacheln (Handy quer), dazu "schalter2": die Schalter nebeneinander · "nach" Callable: danach (Platz neu rechnen)
 ## Hell / Rotlicht: farbschema.gd liegt auf Ebene 62; für Fenster darüber gibt es hier eine zweite, gleiche Schicht.
 
@@ -113,10 +113,28 @@ static func stil(main, on: bool) -> void:
 			_an(main, c, w[2])
 		else:
 			aus(c)
-			if w[2].has("nach"):
-				(w[2]["nach"] as Callable).call_deferred()
-		if c != null and w[2].has("bauen"):                 # («bauen»: the menu builds its content anew for the style in use)
+			_klein(c, w[2])
+
+
+static func bauen() -> void:
+	"""main.set_stil, at the end, for every style: menus with «bauen» build their content anew"""
+	for w in _wins:
+		if w[0].get_ref() != null and w[2].has("bauen"):
 			(w[2]["bauen"] as Callable).call_deferred()
+
+
+static func _klein(win: Control, opt: Dictionary) -> void:
+	"""back in another style: a window that finds its own size gets as small as before, at its place"""
+	var eigen: bool = opt.has("mitte") or bool(opt.get("klein", false))
+	for i in (8 if eigen else 0):                            # (wrapped lines know their height only after a frame)
+		await win.get_tree().process_frame
+		if not is_instance_valid(win) or not win.is_inside_tree() or UI.kacheln:
+			return
+		win.reset_size()
+		if opt.has("mitte"):
+			win.position = (win.get_viewport_rect().size - win.size) * 0.5
+	if opt.has("nach"):
+		(opt["nach"] as Callable).call_deferred()
 
 
 static func kachel(b: Button, symbol: String) -> Button:
@@ -135,7 +153,14 @@ static func bild(c: CanvasItem) -> void:
 
 # ---- on --------------------------------------------------------------------------------------------------------------------------
 static func _an(main, win: Control, opt: Dictionary) -> void:
-	_schicht(main, win)
+	if bool(opt.get("selbst", false)):                      # (the menu builds itself for each style, «bauen»)
+		return
+	if bool(opt.get("einzeln", false)):                     # (a bar over the picture: each button for itself)
+		for b in win.get_children():
+			if b is Button:
+				_schicht(main, b)
+	else:
+		_schicht(main, win)
 	if win is PanelContainer and bool(opt.get("bg", true)):
 		var p := UI.ka_box("bg", int(opt.get("rund", UI.KA_RUND)), int(opt.get("rand", 16)))
 		Kacheln.merk(win, "theme_override_styles/panel", p)
@@ -150,6 +175,7 @@ static func _an(main, win: Control, opt: Dictionary) -> void:
 			_bild(n)
 		if n is Button:
 			_knopf(n, opt, flach)
+			_umbruch(n)
 		elif n is PanelContainer and n != win:
 			_karte(n)
 	for n in Kacheln.alle(win):                              # a plain button between tiles (the blue main one): a row for itself
@@ -204,9 +230,17 @@ static func _knopf(b: Button, opt: Dictionary, flach: bool) -> void:
 		for st in [["normal", 0.0], ["hover", 0.0], ["pressed", 0.15 if not b.toggle_mode else 0.0], ["hover_pressed", 0.0]]:
 			var k := UI.ka_box("akz")
 			k.bg_color = k.bg_color.darkened(st[1])
+			_raender(k, b)
 			Kacheln.merk(b, "theme_override_styles/" + st[0], k)
 		for c in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
 			Kacheln.merk(b, "theme_override_colors/" + c, UI.ka("akz_t"))
+	elif _grau(b):
+		for st in ["normal", "hover", "pressed", "hover_pressed"]:
+			var an: bool = st in ["pressed", "hover_pressed"]
+			var k := UI.ka_box("akz" if an else "fill")
+			_raender(k, b)
+			Kacheln.merk(b, "theme_override_styles/" + st, k)
+		Kacheln.merk(b, "theme_override_styles/disabled", b.get("theme_override_styles/normal"))
 	elif b is CheckButton and b.text != "":
 		_schalter(b, 2 if flach and bool(opt.get("schalter2", false)) else 1)
 	elif b.text.strip_edges() in ["✕", "×", "‹"] or b.has_meta("k_x"):
@@ -214,8 +248,35 @@ static func _knopf(b: Button, opt: Dictionary, flach: bool) -> void:
 		Kacheln.merk(b, "custom_minimum_size", Vector2(44, 44))
 		Kacheln.merk(b, "size_flags_vertical", Control.SIZE_SHRINK_CENTER)
 		Kacheln.merk(b, "theme_override_font_sizes/font_size", 20)
+		for c in b.get_children():                          # (a drawn × of its own size: in the middle)
+			if c is Control and c.anchor_right == 0.0:
+				Kacheln.merk(c, "position", ((Vector2(44, 44) - c.custom_minimum_size) * 0.5).floor())
+			elif c is Control:
+				for o in [["offset_left", 13.0], ["offset_top", 13.0], ["offset_right", -13.0], ["offset_bottom", -13.0]]:
+					Kacheln.merk(c, o[0], o[1])
 		for st in ["normal", "hover", "pressed"]:
 			Kacheln.merk(b, "theme_override_styles/" + st, UI.ka_box("akz" if st == "pressed" else "fill"))
+
+
+static func _umbruch(b: Button) -> void:
+	"""a button as wide as its column: a long name breaks into two lines instead of making the window wider"""
+	var p := b.get_parent()
+	if b.text != "" and (p is VBoxContainer or (p is GridContainer and (b.size_flags_horizontal & Control.SIZE_EXPAND) != 0)) \
+			and (b.size_flags_horizontal & Control.SIZE_FILL) != 0:
+		Kacheln.merk(b, "autowrap_mode", TextServer.AUTOWRAP_WORD_SMART)
+
+
+static func _raender(k: StyleBoxFlat, b: Button) -> void:
+	"""the margins of the button as it was (room for its symbol), never less than those of «Kacheln»"""
+	var sb = b.get("theme_override_styles/normal")
+	for s in [[SIDE_LEFT, 12.0], [SIDE_RIGHT, 12.0], [SIDE_TOP, 6.0], [SIDE_BOTTOM, 6.0]]:
+		k.set_content_margin(s[0], maxf(s[1], sb.content_margin_left if s[0] == SIDE_LEFT and sb is StyleBoxFlat else 0.0))
+
+
+static func _grau(b: Button) -> bool:
+	"""the grey of an ordinary button, drawn by the menu itself (a part of a choice, a button with a symbol)"""
+	var sb = b.get("theme_override_styles/normal")
+	return sb is StyleBoxFlat and not b.flat and (UI._same(sb.bg_color, UI.BTN2) or UI._same(sb.bg_color, UI.FIELD) or UI._same(sb.bg_color, UI.ka("fill")))
 
 
 static func _blau(b: Button) -> bool:
@@ -237,9 +298,10 @@ static func _schalter(b: CheckButton, spalten: int) -> void:
 	for c in [["font_color", "txt"], ["font_hover_color", "txt"], ["font_focus_color", "txt"], ["font_pressed_color", "an_t"], ["font_hover_pressed_color", "an_t"]]:
 		Kacheln.merk(b, "theme_override_colors/" + c[0], UI.ka(c[1]))
 	Kacheln.merk(b, "theme_override_font_sizes/font_size", 15)
-	Kacheln.merk(b, "autowrap_mode", TextServer.AUTOWRAP_WORD_SMART)
-	Kacheln.merk(b, "size_flags_horizontal", Control.SIZE_EXPAND_FILL)
 	Kacheln.merk(b, "custom_minimum_size", Vector2(0, 56))
+	if b.get_parent() is VBoxContainer or b.get_parent() is Kacheln.Gitter:      # (in a row with others: as wide as its text)
+		Kacheln.merk(b, "autowrap_mode", TextServer.AUTOWRAP_WORD_SMART)
+		Kacheln.merk(b, "size_flags_horizontal", Control.SIZE_EXPAND_FILL)
 	if spalten > 1:
 		b.set_meta("k_feld", true)
 
@@ -273,11 +335,11 @@ static func rolle(c: Color) -> String:
 	for k in ["txt", "mut", "acc", "grn", "org", "red"]:
 		if UI._same(c, UI.CL[k]):
 			return k
-	if c.s > 0.42:
+	if c.s > 0.42 and c.v > 0.3:
 		if c.h < 0.045 or c.h > 0.92:
 			return "red"
 		return "org" if c.h < 0.19 else ("grn" if c.h < 0.45 else "acc")
-	return "txt" if c.get_luminance() > 0.72 else "mut"
+	return "txt" if c.get_luminance() > 0.72 or c.get_luminance() < 0.1 else "mut"      # (very dark: the text on a white field of the lab)
 
 
 # ---- a button as a tile ------------------------------------------------------------------------------------------------------------
@@ -433,8 +495,20 @@ static func _schicht(main, win: Control) -> void:
 
 
 static func _bild(c: CanvasItem) -> void:
+	Kacheln.merk(c, "material", _bild_material())
+
+
+static func _bild_material() -> ShaderMaterial:
+	if UI.theme_now != "light":
+		return null
 	if _bild_mat == null:
 		_bild_mat = ShaderMaterial.new()
 		_bild_mat.shader = Shader.new()
 		_bild_mat.shader.code = BILD_SH
-	Kacheln.merk(c, "material", _bild_mat if UI.theme_now == "light" else null)
+	return _bild_mat
+
+
+static func bild_an(c: CanvasItem) -> void:
+	"""a picture in a menu that builds itself for each style (kids.gd)"""
+	if UI.kacheln:
+		c.material = _bild_material()

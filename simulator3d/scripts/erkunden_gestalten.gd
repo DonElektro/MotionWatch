@@ -97,7 +97,7 @@ func _ready() -> void:
 		b.pressed.connect(func(): _wahl(_behalten(EF.zufall() if id == "zufall" else EF.DEFAULT.duplicate())))
 		unten.add_child(b)
 	get_viewport().size_changed.connect(_layout)
-	KF.fenster(main, panel, {"rand": 12, "bauen": func(): if offen: _bauen(); _layout()})
+	KF.fenster(main, panel, {"rand": 12, "bauen": func(): if offen: panel.custom_minimum_size = Vector2.ZERO; _bauen(); _layout()})
 
 
 func zeigen(on: bool) -> void:
