@@ -24,3 +24,6 @@ Regel 7.17 ist neu, 1.7 ergänzt (Erlauben-Fenster). Beim nächsten Start der Ar
 
 ## 8 · 26.12.2026, 14:05 · ÜBERGABE BEREIT
 Wechsel des Haupt-Chats bestellt. Übergabe in `haupt/UEBERGABE.md`. Regeln 7.18, 8.7, 10.16 und 11.1 sind neu oder ergänzt.
+
+## 9 · 26.12.2026, 14:13 · STAND: gestartet
+Der neue Haupt-Chat hat übernommen, 0 Zusammenfassungen. Weckruf ist in der Zentrale nachgetragen. Alles Übrige gilt weiter, MoveEye 5.39.0 hat auf GitHub Vorrang.
