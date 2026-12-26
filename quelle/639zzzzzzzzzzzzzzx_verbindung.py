@@ -2,8 +2,8 @@
 #@   eigenes WLAN als Karten (der aktive Weg blau umrandet), Automatik, WLAN-Wächter, Tests, Adapter und Repeater; vor jedem Wechsel eine
 #@   Rückfrage. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: hardware, web, fenster, programm
-#@ Einstieg: cn_view() (Zustand für Seite und Fenster), cn_ask() (Text der Rückfragen), _639zzzzzzzzzzzzzzx_routes() (ROUTE_HOOKS: /settings/verbindung,
-#@   /api/verbindung), _ra_639zzzzzzzzzzzzzzx() (ROLE_HOOKS: wie /api/wifi), CN_PAGE (UI_PAGES), cn_tk_top() / cn_tk_ask() (Pi-Fenster, 570 / 639zzzzy)
+#@ Einstieg: cn_view() (Zustand für Seite und Fenster), cn_ask() (Text der Rückfragen), _cn_routes() (ROUTE_HOOKS: /settings/verbindung,
+#@   /api/verbindung), _ra_cn() (ROLE_HOOKS: wie /api/wifi), CN_PAGE (UI_PAGES), cn_tk_top() / cn_tk_ask() (Pi-Fenster, 570 / 639zzzzy)
 #@ Überschreibt: –
 #@ Startet: –
 #@ Tests: werkzeuge/verbindung_test.py, werkzeuge/hotspot_bevorzugen_test.py, cn_selftest
@@ -185,7 +185,7 @@ def cn_resume():
 
 
 # ---- web ----------------------------------------------------------------------------------------------------------------------------
-def _639zzzzzzzzzzzzzzx_routes(app, reply, body):              # + /settings/verbindung (one level below /settings: opens in the shared shell), /api/verbindung
+def _cn_routes(app, reply, body):              # + /settings/verbindung (one level below /settings: opens in the shared shell), /api/verbindung
     from flask import request, Response
 
     @app.route("/settings/verbindung")
@@ -208,16 +208,16 @@ def _639zzzzzzzzzzzzzzx_routes(app, reply, body):              # + /settings/ver
         return reply({"ok": False, "error": tr_err("unknown action", L)}, 400)
 
 
-ROUTE_HOOKS.append(_639zzzzzzzzzzzzzzx_routes)
+ROUTE_HOOKS.append(_cn_routes)
 
 
-def _ra_639zzzzzzzzzzzzzzx(role, path, method, d, perms=None):   # who may not see /api/wifi does not see this page
+def _ra_cn(role, path, method, d, perms=None):   # who may not see /api/wifi does not see this page
     if path in ("/settings/verbindung", "/api/verbindung"):
         return role_allows(role, "/api/wifi", method, d, perms)
     return ROLE_NEXT
 
 
-ROLE_HOOKS.append(_ra_639zzzzzzzzzzzzzzx)
+ROLE_HOOKS.append(_ra_cn)
 
 _HX_CN = {
     "active": ("aktiv", "actif", "attivo", "activ"),
