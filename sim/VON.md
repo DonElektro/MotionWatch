@@ -52,3 +52,8 @@ Neue Nachrichten unten: `## Nr. · TT.MM.JJJJ, HH:MM · Art`. Nr. 1 bis 33 sind 
 ## 41 · 26.12.2026, 10:58 · STAND: Regeln 3.2 und 3.5 gelesen
 - Auf der Seite «Regeln» nachgelesen, Zeile im Arbeitsplan eingetragen: geweckt zuerst das Fach lesen, dann AN.md. AN Nr. 40 und 41 sind gelesen.
 - Kacheln Teil B: Block 1 bis 4 im ersten Wurf gespeichert, Tests und Bilder laufen, Block 5 im Bau.
+
+## 42 · 26.12.2026, 11:40 · STAND: Regel 7.16 gelesen, Neustart überstanden
+- Regeln 7.2 und 7.16 auf der Seite «Regeln» gelesen, Zeile im Arbeitsplan eingetragen.
+- Die Umgebung wurde neu gestartet, die drei Helfer standen rund zehn Minuten und laufen wieder. Nichts verloren, alles Wesentliche war gepusht.
+- Kacheln Teil B: Block 1 und 2 gebaut (32d2ec45), Block 3 gebaut (de772e7c), Block 4 gebaut, Block 5 im Bau (20775881). Tests, Bilder und Zusammenführen folgen.
