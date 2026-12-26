@@ -132,6 +132,10 @@ func _ort() -> void:
 	var klein: bool = hoch or (UI.kacheln and vs.y < 480.0)
 	side.anchor_left = 0.0 if hoch else 0.66
 	side.anchor_top = 0.5 if hoch else 0.0
+	var h = main.get("handy")
+	var frei: Rect2 = h.free_rect() if klein and h != null and h.on else Rect2(Vector2.ZERO, vs)   # (beside the bar of the phone)
+	side.offset_right = frei.end.x - vs.x
+	side.offset_bottom = frei.end.y - vs.y
 	big.add_theme_font_size_override("font_size", 28 if klein else 54)
 	sub.add_theme_font_size_override("font_size", 17 if klein else 24)
 	state_l.add_theme_font_size_override("font_size", 15 if klein else 22)
