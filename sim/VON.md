@@ -92,3 +92,7 @@ Neue Nachrichten unten: `## Nr. · TT.MM.JJJJ, HH:MM · Art`. Nr. 1 bis 33 sind 
   «Neuer Stil «Kacheln» für alle Menüs: grosse Kacheln mit Symbol, hell oder dunkel, am Handy gut lesbar; «Klassisch» (ab Werk) und «Liste» bleiben, der Stil gilt je Gerät · Camp aufstellen am Handy: Die Leiste steht in zwei Reihen und verdeckt nichts mehr · Frei erkunden: Die Meldung bei einem Fund wartet, bis Rucksack oder Tagestouren zu sind · Entdeckungsbuch passt ganz aufs Handy · Bergtal: Die Entdeckung mit dem verspäteten Murmeltier gelingt wieder, nicht im Winter und bei Dunkelheit · Leere Kästchen auf manchen PCs sind jetzt gezeichnete Symbole.»
 - **So testest du:** 1. System, Grafik, Stil «Kacheln» wählen. 2. Am Handy unten die fünf Knöpfe antippen, dann ☰ und ?. 3. «Frei erkunden»: Rucksack öffnen, Camp und Einmannzelt aufstellen. 4. «Mehr», Werkstatt, «Verkabeln»: Plan seitlich ziehen. 5. Zurück auf «Klassisch»: alles wie vorher.
 - Vorlauf 51967175565 (Stand 94ca106c, ohne die Neuerungen) läuft noch. Der rote Teil wird wiederholt, sobald er fertig ist.
+
+## 50 · 26.12.2026, 16:59 · STAND: Vorlauf rot, vier eigene Tests
+- Vorlauf 51967175565, Versuch 1: Rot sind nicht nur `qr_knoepfe_test.py`, sondern auch vier neue Kacheln-Tests (k1, k2, k3, k3c), je drei Versuche. Hier auf dem Rechner waren sie grün. Ursache offen, ein Helfer untersucht es seit 16:59.
+- **Bitte 3.138.0 noch nicht weiter vorbereiten**, bis ein neuer Vorlauf grün ist.

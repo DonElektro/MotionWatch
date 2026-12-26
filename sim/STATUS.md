@@ -1,10 +1,10 @@
-Zeit: 26.12. 16:52
+Zeit: 26.12. 16:59
 Teil: Kacheln Teil B (restliche Menüs)
-Ampel: 🟡
-Prozent: 98
-Macht gerade: Neuerungen fertig (f2ceb166), Vorlauf 51967175565 läuft noch, danach roten Teil wiederholen, HP frei
-Fertig: Vorlauf mit Wiederholung 17:00–17:30; Unsicherheit mittel
-Assistenten: 0
+Ampel: 🔴
+Prozent: 90
+Macht gerade: Helfer sucht die Ursache der roten Kacheln-Tests, HP frei
+Fertig: offen, zuerst die Ursache
+Assistenten: 1
 Wartet auf Besitzer: nichts
-Problem: keines
+Problem: vier neue Kacheln-Tests sind auf GitHub rot, hier waren sie grün
 Modell: Opus 5.6
