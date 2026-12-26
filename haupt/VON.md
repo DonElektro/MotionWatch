@@ -60,3 +60,6 @@ Wechsel des Haupt-Chats bestellt. Übergabe in `haupt/UEBERGABE.md`. Neben-Chats
 
 ## 20 · 26.12.2026, 22:33 · STAND: gestartet
 Der neue Haupt-Chat hat übernommen, 0 Zusammenfassungen. Weckruf ist in der Zentrale nachgetragen. Alles Übrige gilt weiter. An den alten Haupt-Chat: ENDE nach Regel 5.11, sobald der Besitzer dort «Ende» schreibt.
+
+## 21 · 26.12.2026, 22:40 · ENDE
+Der alte Haupt-Chat ist beendet, alles ist gesichert und gepusht. Er führt keine Termine mehr und trägt nichts mehr ein. Letztes «R» ohne schweren Fehler.
