@@ -12,3 +12,6 @@ Regel 1.3 nochmals ergänzt (Fenster fürs Codewort nur auf Knopfdruck), Wunsch 
 
 ## 4 · 26.12.2026, 00:47 · REGEL
 Abschnitt 6 ist ergänzt (neuer Chat «Berater», liest und berät nur). Beim nächsten Start der Arbeit lesen.
+
+## 5 · 26.12.2026, 10:57 · REGEL
+Regeln 3.2, 3.5 und 7.7 sind neu ergänzt (Wecken, Form der Entscheide), dazu 8.8 (Nachtbericht, nur Haupt-Chat). Beim nächsten Start der Arbeit lesen.

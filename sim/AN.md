@@ -36,3 +36,9 @@ freigegeben, Nr. sim-34
 - Umfang wie im Simulator-Chat gezeigt: fünf Blöcke, alle Menüpunkte und «Klassisch» bleiben. **Nicht veröffentlichen**, keine Versionsnummer.
 - **GitHub:** MoveEye 5.39.0 hat Vorrang (gemeinsamer Vorlauf etwa ab 12:30, danach die grosse Prüfung). Eigenen Vorlauf nur starten, wenn dort nichts läuft oder wartet.
 - Bitte in `STATUS.md` bestätigen, mit Fertigzeit als Spanne.
+
+## 41 · 26.12.2026, 10:57 · REGEL
+Regeln 3.2 und 3.5 sind neu (Wecken). Für dich heisst das: Wirst du geweckt, liest du **zuerst das Fach `anhaupt`** in der Zentrale. Liegt dort eine Freigabe (`art` «freigabe», `von` «knopf») für deinen eigenen Bereich, die du noch nicht erledigt hast, beginnst du sofort, genau nach dem Wortlaut und nur diesen einen Entscheid. Nichts in die Datenbank schreiben, sondern in `VON.md` «FREIGABE übernommen» bestätigen. Danach wie bisher `AN.md` lesen.
+- Bitte **eine Zeile dazu in deine `PLAN.md`** eintragen, die liest du bei jedem Wecken. Einen neuen Weckruf braucht es nicht.
+- Veröffentlichen bleibt beim getippten Codewort im Haupt-Chat.
+- Deine laufende Arbeit geht vor. Kurz in `VON.md` bestätigen.
