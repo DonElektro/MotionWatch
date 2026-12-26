@@ -990,7 +990,27 @@ class App:
             if not st["show"]:
                 return
             top = tk.Toplevel(self.root); top.title("MoveEye " + st["version"]); top.configure(bg=C["panel"]); top.transient(self.root)
-            lt, bg, mut = st["lt"], C["panel"], C.get("mut", C["txt"]); box = tk.Frame(top, bg=bg); box.pack(fill="both", expand=True); opened = [""]
+            lt, bg, mut = st["lt"], C["panel"], C.get("mut", C["txt"]); opened = [""]
+            bf = tk.Frame(top, bg=bg); bf.pack(side="bottom", fill="x", padx=16, pady=12)      # first: the buttons stay on the screen, the text scrolls
+            cv = tk.Canvas(top, bg=bg, bd=0, highlightthickness=0); sb = ttk.Scrollbar(top, orient="vertical", command=cv.yview); cv.configure(yscrollcommand=sb.set)
+            cv.pack(side="left", fill="both", expand=True); box = tk.Frame(cv, bg=bg); win = cv.create_window(0, 0, anchor="nw", window=box)
+            cv.bind("<Configure>", lambda e: cv.itemconfigure(win, width=e.width))
+
+            def roll(e):
+                if sb.winfo_manager():
+                    cv.yview_scroll(-2 if e.num == 4 or e.delta > 0 else 2, "units")
+            for ev in ("<Button-4>", "<Button-5>", "<MouseWheel>"):
+                top.bind(ev, roll)
+
+            def fit():
+                """as high as the text, but never higher than the screen (or 880): then it scrolls"""
+                box.update_idletasks(); h, y = box.winfo_reqheight(), cv.yview()[0]
+                mx = min(880, top.winfo_screenheight() - 90) - bf.winfo_reqheight() - 24
+                cv.configure(width=box.winfo_reqwidth(), height=min(h, mx), scrollregion=(0, 0, 1, h), yscrollincrement=20)
+                if h > mx:
+                    sb.pack(side="right", fill="y", before=cv); cv.yview_moveto(y)
+                else:
+                    sb.pack_forget(); cv.yview_moveto(0)
 
             def lab(p, text, fg=C["txt"], font=("DejaVu Sans", 10), px=16, py=1, **k):
                 w = tk.Label(p, text=text, bg=bg, fg=fg, font=font, wraplength=470, justify="left", anchor="w", **k)
@@ -1047,6 +1067,7 @@ class App:
                     lab(box, "🔜 %s (%d/%d)" % (tr("Next in the makeover"), n["done"], n["total"]), font=("DejaVu Sans", 10, "bold"), py=(8, 0))
                     for x in n["next"]:
                         lab(box, "%d. %s" % (x["n"], x["t"]), fg=mut)
+                fit()
 
             def follow():                                  # ticked or done on the phone meanwhile
                 if not top.winfo_exists():
@@ -1056,7 +1077,6 @@ class App:
                     paint()
                 if top.winfo_exists():
                     top.after(5000, follow)
-            bf = tk.Frame(top, bg=bg); bf.pack(side="bottom", fill="x", padx=16, pady=12)
             tk.Button(bf, text=lt["ok"], command=lambda: (news_seen("tk"), top.destroy()), bg=C["acc"], fg="#ffffff", relief="flat", pady=8).pack(fill="x")
             tk.Button(bf, text=lt["spaeter"], command=top.destroy, bg=C["field"], fg=C["txt"], relief="flat", pady=8).pack(fill="x", pady=(6, 0))
             paint(); follow()

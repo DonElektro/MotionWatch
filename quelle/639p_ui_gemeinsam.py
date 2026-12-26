@@ -1407,6 +1407,7 @@ false
 {
 "id":"meldungen",
 "ziel":{
+"seite":"/protect",
 "anker":"sec:Notifications"
 },
 "name":{
@@ -1417,11 +1418,11 @@ false
 "rm":"L’alarm arriva era cun rait flaivla"
 },
 "text":{
-"de":"Alarme kommen auch bei schwachem Netz schnell an: zuerst mit Bild, sonst sofort als Text. Strom- und Akku-Meldungen gehen nicht mehr verloren.",
-"en":"Alarms arrive quickly on a weak network too: first with a picture, otherwise at once as text. Power and battery messages no longer get lost.",
-"fr":"Les alarmes arrivent vite, même avec un réseau faible : d’abord avec image, sinon tout de suite en texte. Les messages de courant et de batterie ne se perdent plus.",
-"it":"Gli allarmi arrivano in fretta anche con rete debole: prima con immagine, altrimenti subito come testo. I messaggi su corrente e batteria non vanno più persi.",
-"rm":"Ils alarms arrivan svelt era cun rait flaivla: l’emprim cun maletg, uschiglio immediat sco text. Ils messadis da current ed accu na van betg pli a perder."
+"de":"Zuerst mit Bild, sonst sofort als Text. Strom- und Akku-Meldungen warten, bis das Netz da ist.",
+"en":"First with a picture, otherwise at once as text. Power and battery messages wait until the network is there.",
+"fr":"D’abord avec image, sinon tout de suite en texte. Les messages de courant et de batterie attendent que le réseau soit là.",
+"it":"Prima con immagine, altrimenti subito come testo. I messaggi su corrente e batteria aspettano che ci sia la rete.",
+"rm":"L’emprim cun maletg, uschiglio immediat sco text. Ils messadis da current ed accu spetgan fin che la rait è qua."
 },
 "link":{
 "de":"Zu den Nachrichten ›",
@@ -1444,11 +1445,11 @@ false
 "rm":"Suenter in’interrupziun dal current è tut sco avant"
 },
 "text":{
-"de":"MoveEye startet von selbst mit deinen Einstellungen, auch wenn die Speicherkarte voll ist.",
-"en":"MoveEye starts by itself with your settings, even when the memory card is full.",
-"fr":"MoveEye démarre tout seul avec tes réglages, même si la carte mémoire est pleine.",
-"it":"MoveEye si avvia da solo con le tue impostazioni, anche se la scheda di memoria è piena.",
-"rm":"MoveEye s’avvia da sez cun tes parameters, era sche la carta da memoria è plaina."
+"de":"MoveEye startet von selbst mit deinen Einstellungen, auch mit voller Speicherkarte. Dein Handy zeigt, von wann bis wann es aus war.",
+"en":"MoveEye starts by itself with your settings, even with a full memory card. Your phone shows from when to when it was off.",
+"fr":"MoveEye démarre tout seul avec tes réglages, même si la carte mémoire est pleine. Ton portable indique de quand à quand il était éteint.",
+"it":"MoveEye si avvia da solo con le tue impostazioni, anche con la scheda di memoria piena. Il cellulare mostra da quando a quando era spento.",
+"rm":"MoveEye s’avvia da sez cun tes parameters, era cun ina carta da memoria plaina. Tes telefonin mussa, da cura fin cura ch’el era stizzà."
 },
 "link":{
 "de":"Zum Selbstcheck ›",
@@ -1456,33 +1457,6 @@ false
 "fr":"Vers l’autodiagnostic ›",
 "it":"All’autodiagnosi ›",
 "rm":"Tar l’autocontroll ›"
-}
-},
-{
-"id":"waraus",
-"ziel":{
-"seite":"/messages"
-},
-"name":{
-"de":"Meldung, wenn MoveEye aus war",
-"en":"Message when MoveEye was off",
-"fr":"Message si MoveEye était éteint",
-"it":"Messaggio se MoveEye era spento",
-"rm":"Messadi sche MoveEye era stizzà"
-},
-"text":{
-"de":"Nach einem Stromunterbruch steht auf deinem Handy, von wann bis wann MoveEye aus war.",
-"en":"After a power cut your phone shows from when to when MoveEye was off.",
-"fr":"Après une coupure de courant, ton portable indique de quand à quand MoveEye était éteint.",
-"it":"Dopo un’interruzione di corrente il cellulare mostra da quando a quando MoveEye era spento.",
-"rm":"Suenter in’interrupziun dal current mussa tes telefonin, da cura fin cura che MoveEye era stizzà."
-},
-"link":{
-"de":"Zu den Nachrichten ›",
-"en":"To the messages ›",
-"fr":"Vers les messages ›",
-"it":"Ai messaggi ›",
-"rm":"Tar ils messadis ›"
 }
 },
 {
@@ -1498,11 +1472,11 @@ false
 "rm":"Nova pagina «La notg passada»"
 },
 "text":{
-"de":"Was in der Nacht war, in einem Satz und mit Bild. «Verlauf» beginnt jetzt damit, Aufnahmen und alles andere sind einen Tipp weiter.",
-"en":"What happened at night, in one sentence and with a picture. «History» now starts with it; recordings and the rest are one tap further.",
-"fr":"Ce qui s’est passé la nuit, en une phrase et avec une image. «Historique» commence désormais par là ; les enregistrements et le reste sont à un toucher.",
-"it":"Che cosa è successo di notte, in una frase e con un’immagine. «Cronologia» ora comincia da qui; registrazioni e tutto il resto sono a un tocco.",
-"rm":"Tge ch’è capità la notg, en ina frasa e cun maletg. «Cronologia» cumenza ussa cun quai; registraziuns e tut l’auter èn in tutg pli lunsch."
+"de":"Was war, in einem Satz und mit Bild. «Verlauf» beginnt jetzt damit, Aufnahmen und der Rest sind einen Tipp weiter.",
+"en":"What happened, in one sentence and with a picture. «History» now starts with it; recordings and the rest are one tap further.",
+"fr":"Ce qui s’est passé, en une phrase et avec une image. «Historique» commence désormais par là ; les enregistrements et le reste sont à un toucher.",
+"it":"Che cosa è successo, in una frase e con un’immagine. «Cronologia» ora comincia da qui; registrazioni e il resto sono a un tocco.",
+"rm":"Tge ch’è capità, en ina frasa e cun maletg. «Cronologia» cumenza ussa cun quai; registraziuns ed il rest èn in tutg pli lunsch."
 },
 "link":{
 "de":"Zur letzten Nacht ›",

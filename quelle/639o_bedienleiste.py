@@ -172,7 +172,7 @@ header>.chips>#mwbar{order:99}
   .mwb-sum .mws-msg{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mut)}
   .mwb-sum .mws-msg.red{color:var(--red)}.mwb-sum .mws-msg.yel{color:var(--yel)}
   .mwb-sum .mws-bat{white-space:nowrap;color:var(--mut)}
-  .mwb-sum .mws-bat.est{font-size:.8em;letter-spacing:-.01em}   /* «geschätzt» is longer than the hours: the problems beside it keep their place */
+  .mwb-sum .mws-bat.est{font-size:.8em;line-height:1.2;white-space:pre;text-align:right}   /* «geschätzt» is longer than the hours: on a second line, the problems beside it keep their place with every font */
   .mwb-sum .mws-ch{display:none}                                       /* 4.77: the one fold knob (#mwb-g-chips) - no second arrow */
   /* 4.77 (owner 12.12.2026): open = only the chips, no line on top that repeats them; the knob ▴ first in the same line, ⇕ right of it */
   body.mwb-sum-open header>.chips>.mwb-sum{display:none!important}
@@ -293,8 +293,8 @@ MWB_JS = r"""<script>
     const m = SUM.querySelector(".mws-msg"), mt = parts.join(" · ");
     if (m.textContent !== mt) m.textContent = mt;
     m.className = "mws-msg" + (red.length ? " red" : yel.length ? " yel" : "");
-    const bt = SUM.querySelector(".mws-bat"), btt = bat ? bat.dataset.short || T(bat) : ""; if (bt.textContent !== btt) bt.textContent = btt;
-    bt.classList.toggle("est", !!(bat && bat.dataset.est));
+    const bt = SUM.querySelector(".mws-bat"), btt = bat ? bat.dataset.short || T(bat) : "", est = !!(bat && bat.dataset.est), btz = est ? btt.replace(" · ", "\n") : btt; if (bt.textContent !== btz) bt.textContent = btz;
+    bt.classList.toggle("est", est);
     SUM.title = tr("Status – tap: show all values");
     SUM.setAttribute("aria-label", [st.textContent, mt, btt].filter(Boolean).join(", ") + " – " + SUM.title);
   }

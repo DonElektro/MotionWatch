@@ -364,7 +364,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_5_39_0.zip"
-ZD_SHA256 = "c907b3b03f80b2b254c99c56c702315f131d7775cff1800585d20fd6c5dfd424"
+ZD_SHA256 = "f37a489f82dfd690117ddfc121c6b30046a2e574b6d6de7aabf6871a4870dad9"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -53832,7 +53832,27 @@ class App:
 			if not st["show"]:
 				return
 			top=tk.Toplevel(self.root);top.title("MoveEye "+st["version"]);top.configure(bg=C["panel"]);top.transient(self.root)
-			lt,bg,mut=st["lt"],C["panel"],C.get("mut",C["txt"]);box=tk.Frame(top,bg=bg);box.pack(fill="both",expand=True);opened=[""]
+			lt,bg,mut=st["lt"],C["panel"],C.get("mut",C["txt"]);opened=[""]
+			bf=tk.Frame(top,bg=bg);bf.pack(side="bottom",fill="x",padx=16,pady=12)
+			cv=tk.Canvas(top,bg=bg,bd=0,highlightthickness=0);sb=ttk.Scrollbar(top,orient="vertical",command=cv.yview);cv.configure(yscrollcommand=sb.set)
+			cv.pack(side="left",fill="both",expand=True);box=tk.Frame(cv,bg=bg);win=cv.create_window(0,0,anchor="nw",window=box)
+			cv.bind("<Configure>",lambda e:cv.itemconfigure(win,width=e.width))
+
+			def roll(e):
+				if sb.winfo_manager():
+					cv.yview_scroll(-2 if e.num==4 or e.delta>0 else 2,"units")
+			for ev in("<Button-4>","<Button-5>","<MouseWheel>"):
+				top.bind(ev,roll)
+
+			def fit():
+				""
+				box.update_idletasks();h,y=box.winfo_reqheight(),cv.yview()[0]
+				mx=min(880,top.winfo_screenheight()-90)-bf.winfo_reqheight()-24
+				cv.configure(width=box.winfo_reqwidth(),height=min(h,mx),scrollregion=(0,0,1,h),yscrollincrement=20)
+				if h>mx:
+					sb.pack(side="right",fill="y",before=cv);cv.yview_moveto(y)
+				else:
+					sb.pack_forget();cv.yview_moveto(0)
 
 			def lab(p,text,fg=C["txt"],font=("DejaVu Sans",10),px=16,py=1,**k):
 				w=tk.Label(p,text=text,bg=bg,fg=fg,font=font,wraplength=470,justify="left",anchor="w",**k)
@@ -53889,6 +53909,7 @@ class App:
 					lab(box,"🔜 %s (%d/%d)"%(tr("Next in the makeover"),n["done"],n["total"]),font=("DejaVu Sans",10,"bold"),py=(8,0))
 					for x in n["next"]:
 						lab(box,"%d. %s"%(x["n"],x["t"]),fg=mut)
+				fit()
 
 			def follow():
 				if not top.winfo_exists():
@@ -53898,7 +53919,6 @@ class App:
 					paint()
 				if top.winfo_exists():
 					top.after(5000,follow)
-			bf=tk.Frame(top,bg=bg);bf.pack(side="bottom",fill="x",padx=16,pady=12)
 			tk.Button(bf,text=lt["ok"],command=lambda:(news_seen("tk"),top.destroy()),bg=C["acc"],fg="#ffffff",relief="flat",pady=8).pack(fill="x")
 			tk.Button(bf,text=lt["spaeter"],command=top.destroy,bg=C["field"],fg=C["txt"],relief="flat",pady=8).pack(fill="x",pady=(6,0))
 			paint();follow()
@@ -71351,6 +71371,7 @@ false
 {
 "id":"meldungen",
 "ziel":{
+"seite":"/protect",
 "anker":"sec:Notifications"
 },
 "name":{
@@ -71361,11 +71382,11 @@ false
 "rm":"L’alarm arriva era cun rait flaivla"
 },
 "text":{
-"de":"Alarme kommen auch bei schwachem Netz schnell an: zuerst mit Bild, sonst sofort als Text. Strom- und Akku-Meldungen gehen nicht mehr verloren.",
-"en":"Alarms arrive quickly on a weak network too: first with a picture, otherwise at once as text. Power and battery messages no longer get lost.",
-"fr":"Les alarmes arrivent vite, même avec un réseau faible : d’abord avec image, sinon tout de suite en texte. Les messages de courant et de batterie ne se perdent plus.",
-"it":"Gli allarmi arrivano in fretta anche con rete debole: prima con immagine, altrimenti subito come testo. I messaggi su corrente e batteria non vanno più persi.",
-"rm":"Ils alarms arrivan svelt era cun rait flaivla: l’emprim cun maletg, uschiglio immediat sco text. Ils messadis da current ed accu na van betg pli a perder."
+"de":"Zuerst mit Bild, sonst sofort als Text. Strom- und Akku-Meldungen warten, bis das Netz da ist.",
+"en":"First with a picture, otherwise at once as text. Power and battery messages wait until the network is there.",
+"fr":"D’abord avec image, sinon tout de suite en texte. Les messages de courant et de batterie attendent que le réseau soit là.",
+"it":"Prima con immagine, altrimenti subito come testo. I messaggi su corrente e batteria aspettano che ci sia la rete.",
+"rm":"L’emprim cun maletg, uschiglio immediat sco text. Ils messadis da current ed accu spetgan fin che la rait è qua."
 },
 "link":{
 "de":"Zu den Nachrichten ›",
@@ -71388,11 +71409,11 @@ false
 "rm":"Suenter in’interrupziun dal current è tut sco avant"
 },
 "text":{
-"de":"MoveEye startet von selbst mit deinen Einstellungen, auch wenn die Speicherkarte voll ist.",
-"en":"MoveEye starts by itself with your settings, even when the memory card is full.",
-"fr":"MoveEye démarre tout seul avec tes réglages, même si la carte mémoire est pleine.",
-"it":"MoveEye si avvia da solo con le tue impostazioni, anche se la scheda di memoria è piena.",
-"rm":"MoveEye s’avvia da sez cun tes parameters, era sche la carta da memoria è plaina."
+"de":"MoveEye startet von selbst mit deinen Einstellungen, auch mit voller Speicherkarte. Dein Handy zeigt, von wann bis wann es aus war.",
+"en":"MoveEye starts by itself with your settings, even with a full memory card. Your phone shows from when to when it was off.",
+"fr":"MoveEye démarre tout seul avec tes réglages, même si la carte mémoire est pleine. Ton portable indique de quand à quand il était éteint.",
+"it":"MoveEye si avvia da solo con le tue impostazioni, anche con la scheda di memoria piena. Il cellulare mostra da quando a quando era spento.",
+"rm":"MoveEye s’avvia da sez cun tes parameters, era cun ina carta da memoria plaina. Tes telefonin mussa, da cura fin cura ch’el era stizzà."
 },
 "link":{
 "de":"Zum Selbstcheck ›",
@@ -71400,33 +71421,6 @@ false
 "fr":"Vers l’autodiagnostic ›",
 "it":"All’autodiagnosi ›",
 "rm":"Tar l’autocontroll ›"
-}
-},
-{
-"id":"waraus",
-"ziel":{
-"seite":"/messages"
-},
-"name":{
-"de":"Meldung, wenn MoveEye aus war",
-"en":"Message when MoveEye was off",
-"fr":"Message si MoveEye était éteint",
-"it":"Messaggio se MoveEye era spento",
-"rm":"Messadi sche MoveEye era stizzà"
-},
-"text":{
-"de":"Nach einem Stromunterbruch steht auf deinem Handy, von wann bis wann MoveEye aus war.",
-"en":"After a power cut your phone shows from when to when MoveEye was off.",
-"fr":"Après une coupure de courant, ton portable indique de quand à quand MoveEye était éteint.",
-"it":"Dopo un’interruzione di corrente il cellulare mostra da quando a quando MoveEye era spento.",
-"rm":"Suenter in’interrupziun dal current mussa tes telefonin, da cura fin cura che MoveEye era stizzà."
-},
-"link":{
-"de":"Zu den Nachrichten ›",
-"en":"To the messages ›",
-"fr":"Vers les messages ›",
-"it":"Ai messaggi ›",
-"rm":"Tar ils messadis ›"
 }
 },
 {
@@ -71442,11 +71436,11 @@ false
 "rm":"Nova pagina «La notg passada»"
 },
 "text":{
-"de":"Was in der Nacht war, in einem Satz und mit Bild. «Verlauf» beginnt jetzt damit, Aufnahmen und alles andere sind einen Tipp weiter.",
-"en":"What happened at night, in one sentence and with a picture. «History» now starts with it; recordings and the rest are one tap further.",
-"fr":"Ce qui s’est passé la nuit, en une phrase et avec une image. «Historique» commence désormais par là ; les enregistrements et le reste sont à un toucher.",
-"it":"Che cosa è successo di notte, in una frase e con un’immagine. «Cronologia» ora comincia da qui; registrazioni e tutto il resto sono a un tocco.",
-"rm":"Tge ch’è capità la notg, en ina frasa e cun maletg. «Cronologia» cumenza ussa cun quai; registraziuns e tut l’auter èn in tutg pli lunsch."
+"de":"Was war, in einem Satz und mit Bild. «Verlauf» beginnt jetzt damit, Aufnahmen und der Rest sind einen Tipp weiter.",
+"en":"What happened, in one sentence and with a picture. «History» now starts with it; recordings and the rest are one tap further.",
+"fr":"Ce qui s’est passé, en une phrase et avec une image. «Historique» commence désormais par là ; les enregistrements et le reste sont à un toucher.",
+"it":"Che cosa è successo, in una frase e con un’immagine. «Cronologia» ora comincia da qui; registrazioni e il resto sono a un tocco.",
+"rm":"Tge ch’è capità, en ina frasa e cun maletg. «Cronologia» cumenza ussa cun quai; registraziuns ed il rest èn in tutg pli lunsch."
 },
 "link":{
 "de":"Zur letzten Nacht ›",
@@ -91098,6 +91092,7 @@ def _pf_erststart(out, active, page):
 
 
 PAGE_FILTERS.append(_pf_erststart)
+
 
 
 
@@ -121692,167 +121687,10 @@ SELFTEST_EXTRA.append(("«Guard tonight» with fire and weather (639zzzzzzzzzzzz
 LOCK_DENY_PATHS.add("/api/verbindung")
 APPKEY_DENY_PATHS.add("/api/verbindung")
 DEMO_BLOCK = tuple(DEMO_BLOCK) + ("/api/verbindung",)
-CN_OWN_IP = "10.42.0.1"
-CN_MODES = {"auto": ("Automatic", "known networks, otherwise own Wi-Fi"), "hotspot": ("Own Wi-Fi at boot", "own Wi-Fi at every start"),
-			"client": ("Only known networks", "known networks, never the own Wi-Fi")}
 
 
-def cn_addr():
-	""
-	import socket
-	return "%s://%s.local:%s"%("https"if WEB_OPTS.get("https")else "http",socket.gethostname(),CFG["web_port"])
-
-
-def cn_own_addr():
-	return page_address(CN_OWN_IP).rstrip("/")
-
-
-def cn_way():
-	""
-	w,hs,te=STATE.get("wifi")or{},STATE.get("hotspot")or{},STATE.get("tether")or{}
-	own,usb=bool(hs.get("on")),bool(te.get("on")and te.get("ready"))
-	joined=bool(w.get("connected"))and not w.get("ap")
-	ssid=str(w.get("ssid")or "?")if joined else ""
-	phone=str(CFG.get("hs_prefer_ssid")or "")
-	way="phone"if usb or(joined and phone and ssid==phone)else "wifi"if joined else "own"if own else ""
-	return way,ssid,usb,own
-
-
-def _cn_signal(w, L):
-	p=int(w.get("pct")or 0)
-	return trf("Signal good, {p} %"if p>=70 else "Signal fair, {p} %"if p>=50 else "Signal weak, {p} %",L,p=p)
-
-
-def cn_view(lang=None):
-	""
-	L=norm_lang(lang or CFG.get("lang"))
-	way,ssid,usb,own=cn_way()
-	w,hs,te,net=STATE.get("wifi")or{},STATE.get("hotspot")or{},STATE.get("tether")or{},STATE.get("net")or{}
-	on,busy=net.get("online"),bool(WIFI.get("busy")or WIFI.get("hs_busy"))
-	name,phone=str(CFG.get("hotspot_ssid")or "MoveEye"),str(CFG.get("hs_prefer_ssid")or "")
-	nm=hs.get("available")is not False
-
-	if way=="phone"and usb:
-		say=tr("MoveEye has internet from the phone over the USB cable."if on is not False else "The phone is on the USB cable, but there is no internet.",L)
-	elif way in("wifi","phone"):
-		say=trf("MoveEye is in the Wi-Fi «{n}» and has internet."if on else "MoveEye is in the Wi-Fi «{n}», but has no internet."if on is False
-				  else "MoveEye is in the Wi-Fi «{n}».",L,n=ssid)
-	elif way=="own":
-		say=trf("MoveEye makes its own Wi-Fi «{n}» and has internet."if on else "MoveEye makes its own Wi-Fi «{n}», without internet.",L,n=name)
-	else:
-		say=tr("No Wi-Fi, internet works."if on else "MoveEye is in no network.",L)
-	dot="ok"if on else("mid"if way else "bad")
-
-	k1={"id":"wifi","on":way=="wifi","pill":tr("active"if way=="wifi"else "connected"if ssid and ssid!=phone else "not joined",L),
-		  "txt":"«%s» · %s"%(ssid,_cn_signal(w,L))if ssid and ssid!=phone else tr("not connected with a Wi-Fi",L)}
-
-	h=hspref_state();st=h["state"]if h["on"]else "off"
-	seen={n.get("ssid")for n in WIFI.get("scan")or[]}if time.time()-float(WIFI.get("scan_time")or 0)<120 else None
-	if way=="phone":
-		near,pill=None,"active"
-	elif not phone:
-		near,pill=False,"not chosen"
-	elif st==HSP_AWAY or(st=="off"and seen is not None and phone not in seen):
-		near,pill=False,"not in range"
-	elif st.startswith(("found","waiting"))or(seen is not None and phone in seen):
-		near,pill=True,"in range"
-	else:
-		near,pill=None,"saved"
-	say2=""
-	if te.get("on")and not te.get("ready"):
-		say2=tr("phone found, connecting …",L)+" ("+str(te.get("iface")or "")+")"
-	elif h["on"]and phone and st not in("off",HSP_OK,HSP_AWAY):
-		say2=trf(st,L,n=h["n"])
-	k2={"id":"phone","on":way=="phone","pill":tr(pill,L),"ssid":phone,"auto":bool(h["on"]),"st":say2,
-		  "txt":(tr("USB cable",L)+" · "+str(te.get("kind")or "")+(" · «%s» · %s"%(ssid,_cn_signal(w,L))if ssid else ""))if usb
-		  else "«%s» · %s"%(ssid,_cn_signal(w,L))if way=="phone"
-		  else("«%s» · "%phone if phone else "")+tr("internet from the phone, also over the USB cable",L),
-		  "go":bool(phone and near is not False and way!="phone"and not busy and nm)}
-
-	n=int(hs.get("clients")or 0)
-	k3={"id":"own","on":way=="own","pill":tr("switching …"if WIFI.get("hs_busy")else "active"if way=="own"else "on"if own else "off",L),"is":own,
-		  "txt":tr("needs NetworkManager (Raspberry Pi OS Bookworm or newer)",L)if not nm else
-		  "«%s» · "%name+(trf("{n} device connected"if n==1 else "{n} devices connected",L,n=n)if own
-							  else tr("the phone connects directly, also without internet",L)),
-		  "st":tr_err(str(WIFI.get("hs_msg")or ""),L)if WIFI.get("hs_msg")else "","go":bool(nm and not busy)}
-	mode=str(CFG.get("net_mode")or "auto");mode=mode if mode in CN_MODES else "auto"
-	ads=len(DUAL.get("adapters")or[])
-	g_=WGUARD.get("state")or "off"
-	return{"ok":True,"way":way,"say":say,"dot":dot,"cards":[k1,k2,k3],"busy":busy,"addr":cn_own_addr()if way=="own"else cn_addr(),
-			"mode":mode,"mode_txt":tr(CN_MODES[mode][1],L),"netauto":str(STATE.get("netauto")or ""),
-			"paused":bool(mode=="auto"and NETAUTO.get("paused")),"wait":CFG.get("auto_wait"),"retry":CFG.get("auto_retry"),
-			"guard":tr({"listening":"listening","off":"off"}.get(g_,"not possible"),L)if CFG.get("wifi_guard")else tr("off",L),
-			"ads":tr("one Wi-Fi adapter",L)if ads<2 else trf("{n} Wi-Fi adapters",L,n=ads),"job":WIFI.get("job")or "","job_ok":WIFI.get("job_ok")}
-
-
-
-CN_KINDS = ("connect", "own_on", "own_off", "mode", "prefer", "repeater_on", "repeater_off", "swap_on", "swap_off", "forget")
-
-
-def cn_ask(kind, value="", lang=None):
-	"""
-"""
-	L=norm_lang(lang or CFG.get("lang"));value=str(value or "")[:64]
-	T=lambda s,**kw:trf(s,L,**kw)
-	way,ssid,_usb,own=cn_way()
-	name=str(CFG.get("hotspot_ssid")or "MoveEye")
-	q={"ic":"📶","bold":T("You could lose the connection to MoveEye."),"text":T("Afterwards: bring the phone into the same network and open this address:"),
-		 "pw":"","addr":cn_addr(),"tail":"","go":T("Switch")}
-	how_own=lambda:q.update(text=T("How to get in again: connect the phone to «{n}» and open this address:",n=name),pw=hotspot_password(),addr=cn_own_addr())
-	if kind=="connect"and value:
-		q["title"]=T("Switch to «{n}»?",n=value)
-		q["tail"]=(T("If it does not work, MoveEye goes back to «{n}» after about a minute.",n=ssid)if ssid and ssid not in(value,"?")else
-					 T("If it does not work, MoveEye switches its own Wi-Fi on again.")if own else
-					 T("There is no network to go back to: if it does not work, MoveEye has no Wi-Fi."))
-	elif kind=="own_on":
-		q.update(ic="📡",title=T("Switch the own Wi-Fi on?"),go=T("Switch on"));how_own()
-		q["tail"]=T("MoveEye does not surely switch back by itself. To go back, open this page again and tap «Switch off».")
-	elif kind=="own_off":
-		q.update(ic="📡",title=T("Switch the own Wi-Fi off?"),go=T("Switch off"))
-		q["tail"]=T("MoveEye then looks for the known networks. If none is near, you cannot reach it: it does not surely switch the own Wi-Fi on again by itself.")
-	elif kind=="mode"and value in CN_MODES:
-		q.update(ic="🔄",title=T("When no network is there: «{n}»?",n=T(CN_MODES[value][0])),go=T("Take over"))
-		if value=="client":
-			q["tail"]=T("MoveEye then never switches its own Wi-Fi on by itself. If no known network is near, you cannot reach it.")
-		else:
-			how_own()
-			q["tail"]=T("Without a known network MoveEye switches its own Wi-Fi on by itself. In it, MoveEye looks for known networks now and then, when no device is connected."
-						  if value=="auto"else "MoveEye switches its own Wi-Fi on at every start and does not go back to a known network by itself.")
-	elif kind=="prefer"and value:
-		q.update(ic="📱",title=T("Switch to «{n}» by itself?",n=value),go=T("Switch on"))
-		q["tail"]=T("MoveEye switches as soon as «{n}» is in range, not during an alarm and not while a device is connected to the own Wi-Fi. If it does not work, it goes back.",n=value)
-	elif kind=="repeater_on":
-		q.update(ic="🔌",title=T("Switch the repeater on?"),go=T("Switch on"));how_own()
-		q["tail"]=T("One adapter then makes the own Wi-Fi, the other one gets the internet. If there is no connection after 2½ minutes, MoveEye switches the repeater off again.")
-	elif kind=="repeater_off":
-		q.update(ic="🔌",title=T("Switch the repeater off?"),go=T("Switch off"))
-		if own:
-			how_own()
-		q["tail"]=T("The own Wi-Fi goes on with one adapter and may have no internet. MoveEye does not switch the repeater on again by itself."if own else
-					  "MoveEye does not switch the repeater on again by itself.")
-	elif kind in("swap_on","swap_off"):
-		q.update(ic="🔌",title=T("Get the internet over the USB stick?"if kind=="swap_on"else "No longer get the internet over the USB stick?"))
-		if own:
-			how_own()
-		q["tail"]=T("The two adapters change their tasks, this interrupts the connection for a moment. MoveEye does not switch back by itself.")
-	elif kind=="forget"and value:
-		q.update(title=T("Forget «{n}»?",n=value),go=T("Forget"))
-		if value==ssid:
-			q["tail"]=T("MoveEye is connected with it right now and does not go back to it by itself.")
-		else:
-			q.update(bold="",text=T("MoveEye then does not connect with it any more by itself. For a new connection you need the password again."),addr="")
-	else:
-		return None
-	q["plain"]="\n\n".join(x for x in(q["title"],q["bold"],q["text"]+("\n"+q["addr"]if q["addr"]else "")
-										 +("\n"+T("Password")+": "+q["pw"]if q["pw"]else ""),q["tail"])if x)
-	return q
-
-
-def cn_resume():
-	""
-	NETAUTO["paused"]=False
-	HSPREF.update(hand=-1e9,tick=0.0)
-	log_event("sys","Network automatic switched on again")
+CN_PY = _zd('639zzzzzzzzzzzzzzx_verbindung/CN_PY', "")
+zd_exec(CN_PY and "\n" * 25 + CN_PY, "639zzzzzzzzzzzzzzx_verbindung.py")
 
 
 
@@ -121865,6 +121703,8 @@ def _cn_routes(app, reply, body):
 
 	@app.route("/api/verbindung",methods=["GET","POST"])
 	def api_connection():
+		if "cn_view"not in globals():
+			return reply({"ok":False,"error":tr_err("not available",norm_lang(request.args.get("lang")))},503)
 		if request.method=="GET":
 			return reply(cn_view(request.args.get("lang")))
 		d=body();a=d.get("action");L=norm_lang(d.get("lang"))
@@ -121896,6 +121736,7 @@ hx_register(_HX_CN)
 _CN_DE = _zd('639zzzzzzzzzzzzzzx_verbindung/CN_DE', _ZDDict())
 for _k, _v in _CN_DE.items():
 	DE.setdefault(_k,_v)
+DE.setdefault("You could lose the connection to MoveEye.", "Du könntest die Verbindung zu MoveEye verlieren.")
 CN_EN = {
 	"guard-note": "Listens with a suitable USB stick whether somebody jams the Wi-Fi (disconnect attack, as burglars use it against Wi-Fi cameras).",
 	"speed-warn": "Needs about 6 MB of data - with a small mobile plan start it only rarely.",
@@ -121931,7 +121772,10 @@ PAGE_FILTERS.append(_pf_cn)
 def cn_tk_ask(app, kind, value=""):
 	""
 	from tkinter import messagebox
-	q=cn_ask(kind,value)
+	if "cn_ask"in globals():
+		q=cn_ask(kind,value)
+	else:
+		q={"title":"MoveEye","plain":"\n\n"+(str(value)+"\n"if kind in("connect","forget","prefer")else "")+tr("You could lose the connection to MoveEye.")}
 	return bool(q)and bool(messagebox.askyesno(q["title"],q["plain"].split("\n\n",1)[1],parent=app.root))
 
 
@@ -121941,57 +121785,9 @@ def cn_tk_own(app, on):
 		hotspot_password();netauto_pause();hotspot_switch_later(on,0.2)
 
 
-def cn_tk_phone(app):
-	n=str(CFG.get("hs_prefer_ssid")or "")
-	if n and cn_tk_ask(app,"connect",n):
-		ok,err=wifi_connect(n,"",True)
-		app.wf_msg.config(text=""if ok else "⚠ "+tr_err(err))
-
-
 def cn_tk_top(app, parent):
-	import tkinter as tk
-	from tkinter import ttk
-	say=ttk.Label(parent,text="",wraplength=330,justify="left");say.pack(anchor="w",pady=(4,2))
-	ttk.Label(parent,text=tr("Way into the network"),style="Mut.TLabel").pack(anchor="w",pady=(4,0))
-	box={}
-	for kid,nm in(("wifi","Wi-Fi"),("phone","Phone hotspot"),("own","Own Wi-Fi")):
-		f=tk.Frame(parent,bg=C["panel"],highlightthickness=2,highlightbackground=C["line"],padx=8,pady=6);f.pack(fill="x",pady=(4,0))
-		hd=tk.Label(f,text=tr(nm),bg=C["panel"],fg=C["txt"],font=("DejaVu Sans",10,"bold"),anchor="w");hd.pack(fill="x")
-		tx=ttk.Label(f,text="",style="Mut.TLabel",wraplength=310,justify="left");tx.pack(anchor="w")
-		bt=None
-		if kid=="phone":
-			bt=ttk.Button(f,text=tr("Switch now"),command=lambda:cn_tk_phone(app))
-		elif kid=="own":
-			bt=ttk.Button(f,text=tr("Switch on"),command=lambda:cn_tk_own(app,not(STATE.get("hotspot")or{}).get("on")))
-		if bt:
-			bt.pack(fill="x",pady=(4,0))
-		box[kid]=(f,hd,tx,bt,nm)
-	auto=ttk.Label(parent,text="",style="Mut.TLabel",wraplength=330,justify="left");auto.pack(anchor="w",pady=(6,0))
-	res=ttk.Button(parent,text=tr("Switch on again"),command=lambda:(cn_resume(),paint(False)))
-	ttk.Button(parent,text=tr("Guard and tests (browser)"),command=lambda:app._open_page("/settings/verbindung")).pack(fill="x",pady=(6,0))
-
-	def paint(again=True):
-		if not say.winfo_exists():
-			return
-		v=cn_view()
-		say.config(text=v["say"])
-		for k in v["cards"]:
-			f,hd,tx,bt,nm=box[k["id"]]
-			f.config(highlightbackground=C["acc"]if k["on"]else C["line"])
-			hd.config(text=tr(nm)+" · "+k["pill"])
-			tx.config(text=k["txt"]+("\n"+k["st"]if k.get("st")else "")+("\n"+v["addr"]if k["on"]else ""))
-			if bt:
-				bt.config(state="normal"if k["go"]else "disabled")
-				if k["id"]=="own":
-					bt.config(text=tr("Switch off"if k["is"]else "Switch on"))
-		auto.config(text=tr("When no network is there")+": "+v["mode_txt"]+("\n"+tr("The automatic pauses because you switched by hand.")if v["paused"]else ""))
-		if v["paused"]:
-			res.pack(fill="x",pady=(2,0),after=auto)
-		else:
-			res.pack_forget()
-		if again:
-			say.after(2000,paint)
-	paint()
+	if "cn_tk_fill"in globals():
+		cn_tk_fill(app,parent)
 
 
 

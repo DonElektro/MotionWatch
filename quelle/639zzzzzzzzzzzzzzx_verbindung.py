@@ -21,7 +21,9 @@
 LOCK_DENY_PATHS.add("/api/verbindung")
 APPKEY_DENY_PATHS.add("/api/verbindung")
 DEMO_BLOCK = tuple(DEMO_BLOCK) + ("/api/verbindung",)     # wraps: DEMO_BLOCK (like /api/wifi: the demo switches nothing)
-CN_OWN_IP = "10.42.0.1"
+# Zustand, Rückfragen und Karten des Pi-Fensters stehen als Programmtext in der Zusatz-ZIP (Platz in der Hauptdatei). Ohne ZIP: die Seite meldet
+# «Zusatzdaten fehlen», das Pi-Fenster zeigt die bisherigen Zeilen und fragt vor jedem Wechsel mit einem kurzen Satz (cn_tk_ask).
+CN_PY = r'''CN_OWN_IP = "10.42.0.1"
 CN_MODES = {"auto": ("Automatic", "known networks, otherwise own Wi-Fi"), "hotspot": ("Own Wi-Fi at boot", "own Wi-Fi at every start"),
             "client": ("Only known networks", "known networks, never the own Wi-Fi")}
 
@@ -184,6 +186,62 @@ def cn_resume():
     log_event("sys", "Network automatic switched on again")
 
 
+# ---- Pi window: the sentence, the three ways, the automatic (called by cn_tk_top) ---------------------------------------------------
+def cn_tk_phone(app):
+    n = str(CFG.get("hs_prefer_ssid") or "")
+    if n and cn_tk_ask(app, "connect", n):
+        ok, err = wifi_connect(n, "", True)
+        app.wf_msg.config(text="" if ok else "⚠ " + tr_err(err))
+
+
+def cn_tk_fill(app, parent):
+    import tkinter as tk
+    from tkinter import ttk
+    say = ttk.Label(parent, text="", wraplength=330, justify="left"); say.pack(anchor="w", pady=(4, 2))
+    ttk.Label(parent, text=tr("Way into the network"), style="Mut.TLabel").pack(anchor="w", pady=(4, 0))
+    box = {}
+    for kid, nm in (("wifi", "Wi-Fi"), ("phone", "Phone hotspot"), ("own", "Own Wi-Fi")):
+        f = tk.Frame(parent, bg=C["panel"], highlightthickness=2, highlightbackground=C["line"], padx=8, pady=6); f.pack(fill="x", pady=(4, 0))
+        hd = tk.Label(f, text=tr(nm), bg=C["panel"], fg=C["txt"], font=("DejaVu Sans", 10, "bold"), anchor="w"); hd.pack(fill="x")
+        tx = ttk.Label(f, text="", style="Mut.TLabel", wraplength=310, justify="left"); tx.pack(anchor="w")
+        bt = None
+        if kid == "phone":
+            bt = ttk.Button(f, text=tr("Switch now"), command=lambda: cn_tk_phone(app))
+        elif kid == "own":
+            bt = ttk.Button(f, text=tr("Switch on"), command=lambda: cn_tk_own(app, not (STATE.get("hotspot") or {}).get("on")))
+        if bt:
+            bt.pack(fill="x", pady=(4, 0))
+        box[kid] = (f, hd, tx, bt, nm)
+    auto = ttk.Label(parent, text="", style="Mut.TLabel", wraplength=330, justify="left"); auto.pack(anchor="w", pady=(6, 0))
+    res = ttk.Button(parent, text=tr("Switch on again"), command=lambda: (cn_resume(), paint(False)))
+    ttk.Button(parent, text=tr("Guard and tests (browser)"), command=lambda: app._open_page("/settings/verbindung")).pack(fill="x", pady=(6, 0))
+
+    def paint(again=True):
+        if not say.winfo_exists():
+            return
+        v = cn_view()
+        say.config(text=v["say"])
+        for k in v["cards"]:
+            f, hd, tx, bt, nm = box[k["id"]]
+            f.config(highlightbackground=C["acc"] if k["on"] else C["line"])
+            hd.config(text=tr(nm) + " · " + k["pill"])
+            tx.config(text=k["txt"] + ("\n" + k["st"] if k.get("st") else "") + ("\n" + v["addr"] if k["on"] else ""))
+            if bt:
+                bt.config(state="normal" if k["go"] else "disabled")
+                if k["id"] == "own":
+                    bt.config(text=tr("Switch off" if k["is"] else "Switch on"))
+        auto.config(text=tr("When no network is there") + ": " + v["mode_txt"] + ("\n" + tr("The automatic pauses because you switched by hand.") if v["paused"] else ""))
+        if v["paused"]:
+            res.pack(fill="x", pady=(2, 0), after=auto)
+        else:
+            res.pack_forget()
+        if again:
+            say.after(2000, paint)
+    paint()
+'''
+zd_exec(CN_PY and "\n" * 25 + CN_PY, "639zzzzzzzzzzzzzzx_verbindung.py")   # the line numbers are those of this file
+
+
 # ---- web ----------------------------------------------------------------------------------------------------------------------------
 def _cn_routes(app, reply, body):              # + /settings/verbindung (one level below /settings: opens in the shared shell), /api/verbindung
     from flask import request, Response
@@ -194,6 +252,8 @@ def _cn_routes(app, reply, body):              # + /settings/verbindung (one lev
 
     @app.route("/api/verbindung", methods=["GET", "POST"])
     def api_connection():
+        if "cn_view" not in globals():                          # no zip: the page itself says so
+            return reply({"ok": False, "error": tr_err("not available", norm_lang(request.args.get("lang")))}, 503)
         if request.method == "GET":
             return reply(cn_view(request.args.get("lang")))
         d = body(); a = d.get("action"); L = norm_lang(d.get("lang"))
@@ -478,6 +538,7 @@ _CN_DE = {
 }
 for _k, _v in _CN_DE.items():
     DE.setdefault(_k, _v)
+DE.setdefault("You could lose the connection to MoveEye.", "Du könntest die Verbindung zu MoveEye verlieren.")      # also without the zip (cn_tk_ask)
 CN_EN = {
     "guard-note": "Listens with a suitable USB stick whether somebody jams the Wi-Fi (disconnect attack, as burglars use it against Wi-Fi cameras).",
     "speed-warn": "Needs about 6 MB of data - with a small mobile plan start it only rarely.",
@@ -1007,7 +1068,10 @@ PAGE_FILTERS.append(_pf_cn)
 def cn_tk_ask(app, kind, value=""):
     """the question before a change in the Pi window -> True = go on"""
     from tkinter import messagebox
-    q = cn_ask(kind, value)
+    if "cn_ask" in globals():
+        q = cn_ask(kind, value)
+    else:                                                      # no zip: a short question, never a change without one
+        q = {"title": "MoveEye", "plain": "\n\n" + (str(value) + "\n" if kind in ("connect", "forget", "prefer") else "") + tr("You could lose the connection to MoveEye.")}
     return bool(q) and bool(messagebox.askyesno(q["title"], q["plain"].split("\n\n", 1)[1], parent=app.root))
 
 
@@ -1017,57 +1081,9 @@ def cn_tk_own(app, on):
         hotspot_password(); netauto_pause(); hotspot_switch_later(on, 0.2)
 
 
-def cn_tk_phone(app):
-    n = str(CFG.get("hs_prefer_ssid") or "")
-    if n and cn_tk_ask(app, "connect", n):
-        ok, err = wifi_connect(n, "", True)
-        app.wf_msg.config(text="" if ok else "⚠ " + tr_err(err))
-
-
 def cn_tk_top(app, parent):
-    import tkinter as tk
-    from tkinter import ttk
-    say = ttk.Label(parent, text="", wraplength=330, justify="left"); say.pack(anchor="w", pady=(4, 2))
-    ttk.Label(parent, text=tr("Way into the network"), style="Mut.TLabel").pack(anchor="w", pady=(4, 0))
-    box = {}
-    for kid, nm in (("wifi", "Wi-Fi"), ("phone", "Phone hotspot"), ("own", "Own Wi-Fi")):
-        f = tk.Frame(parent, bg=C["panel"], highlightthickness=2, highlightbackground=C["line"], padx=8, pady=6); f.pack(fill="x", pady=(4, 0))
-        hd = tk.Label(f, text=tr(nm), bg=C["panel"], fg=C["txt"], font=("DejaVu Sans", 10, "bold"), anchor="w"); hd.pack(fill="x")
-        tx = ttk.Label(f, text="", style="Mut.TLabel", wraplength=310, justify="left"); tx.pack(anchor="w")
-        bt = None
-        if kid == "phone":
-            bt = ttk.Button(f, text=tr("Switch now"), command=lambda: cn_tk_phone(app))
-        elif kid == "own":
-            bt = ttk.Button(f, text=tr("Switch on"), command=lambda: cn_tk_own(app, not (STATE.get("hotspot") or {}).get("on")))
-        if bt:
-            bt.pack(fill="x", pady=(4, 0))
-        box[kid] = (f, hd, tx, bt, nm)
-    auto = ttk.Label(parent, text="", style="Mut.TLabel", wraplength=330, justify="left"); auto.pack(anchor="w", pady=(6, 0))
-    res = ttk.Button(parent, text=tr("Switch on again"), command=lambda: (cn_resume(), paint(False)))
-    ttk.Button(parent, text=tr("Guard and tests (browser)"), command=lambda: app._open_page("/settings/verbindung")).pack(fill="x", pady=(6, 0))
-
-    def paint(again=True):
-        if not say.winfo_exists():
-            return
-        v = cn_view()
-        say.config(text=v["say"])
-        for k in v["cards"]:
-            f, hd, tx, bt, nm = box[k["id"]]
-            f.config(highlightbackground=C["acc"] if k["on"] else C["line"])
-            hd.config(text=tr(nm) + " · " + k["pill"])
-            tx.config(text=k["txt"] + ("\n" + k["st"] if k.get("st") else "") + ("\n" + v["addr"] if k["on"] else ""))
-            if bt:
-                bt.config(state="normal" if k["go"] else "disabled")
-                if k["id"] == "own":
-                    bt.config(text=tr("Switch off" if k["is"] else "Switch on"))
-        auto.config(text=tr("When no network is there") + ": " + v["mode_txt"] + ("\n" + tr("The automatic pauses because you switched by hand.") if v["paused"] else ""))
-        if v["paused"]:
-            res.pack(fill="x", pady=(2, 0), after=auto)
-        else:
-            res.pack_forget()
-        if again:
-            say.after(2000, paint)
-    paint()
+    if "cn_tk_fill" in globals():                              # (without the zip: the rows below it, as before)
+        cn_tk_fill(app, parent)
 
 
 # ---- the manual: one paragraph in «System & network», before the one about the phone hotspot (639zzzzy) -----------------------------------------

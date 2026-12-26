@@ -797,6 +797,7 @@ def hk_mtx_install():
     ok, err = f()
     if not ok:
         return ok, err
+    HK["mtx_n"] = nr = HK.get("mtx_n", 0) + 1                 # tried again after a failure: only the last one goes on (Homebridge restarted twice)
 
     def after():
         t0 = time.time()
@@ -804,7 +805,7 @@ def hk_mtx_install():
             time.sleep(1)
         while HK["busy"] and time.time() - t0 < 1800:   # Homebridge still installing: its own hk_apply comes after
             time.sleep(2)
-        if not _mediamtx_bin():
+        if nr != HK["mtx_n"] or not _mediamtx_bin():
             return
         log_event("sys", "Apple Home: mediamtx installed - «Copy the stream» possible")
         if CFG.get("hk_on") and hk_state().get("installed") and CFG.get("hk_quality", "copy") == "copy":

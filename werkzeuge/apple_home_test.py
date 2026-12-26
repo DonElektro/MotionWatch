@@ -265,7 +265,7 @@ def teil_a_mtx(ns, api, cp, RS):
     gleiche Funktion und gleiche Pins wie die GoPro-Seite), nur Admin, nie während Alarm, nie auf dem Host"""
     print("A8b) mediamtx: gemeinsame Suche, Knopf auf der Karte, Installation nachgestellt", flush=True)
     import tarfile
-    CFG, RX, MTX = ns["CFG"], ns["RX"], ns["MTX"]
+    CFG, RX, MTX, HK_ = ns["CFG"], ns["RX"], ns["MTX"], ns["HK"]
     D = ns["DATA_DIR"]
     exe = os.path.join(D, "gopro", "bin", "mediamtx")
     andere = [p for p in ("/usr/local/bin/mediamtx", os.path.expanduser("~/mediamtx/mediamtx")) if os.path.exists(p)]
@@ -327,6 +327,8 @@ def teil_a_mtx(ns, api, cp, RS):
             ok(not os.path.exists(exe) and "checksum" in RX["install"]["msg"], f"falsche Prüfsumme: nicht installiert ({RX['install']['msg']})")
             MTX["pins"][arch] = {"sha256": hashlib.sha256(data).hexdigest(), "size": len(data)}
             n0 = RS["n"]
+            laeufe, echt = [], ns["hk_apply"]
+            ns["hk_apply"] = lambda why="": (laeufe.append(why), echt(why))[1]
             code, j = api("admin", {"action": "mtx_install"})
             ok(code == 200, f"Installieren gestartet ({code} {j.get('error')})")
             t0 = time.time()
@@ -335,6 +337,11 @@ def teil_a_mtx(ns, api, cp, RS):
                 time.sleep(0.05)
             ok(os.access(exe, os.X_OK) and ns["_mediamtx_bin"]() == exe and ns["rx_mtx_exe"]() == exe,
                "nach der Installation: Apple Home und GoPro finden dasselbe Programm")
+            time.sleep(1.5)                                      # the first try (wrong checksum) waited in the background too: it must not restart Homebridge once more
+            while HK_["busy"] and time.time() - t0 < 30:
+                time.sleep(0.05)
+            ns["hk_apply"] = echt
+            ok(len([w for w in laeufe if "mediamtx installed" in w]) == 1, f"nach dem zweiten Versuch wird Homebridge genau einmal neu gestartet ({len(laeufe)})")
             code, j = api()
             m = j.get("mtx") or {}
             ok(j.get("quality_eff") == "copy" and m.get("have") is True and m.get("can") is False, f"Videostrom kopieren möglich, Hinweis weg: {m}")

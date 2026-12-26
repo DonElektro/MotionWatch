@@ -461,7 +461,7 @@ Zusatzdaten laden (moveeye_daten_X_Y_Z.zip neben dem Programm: grosse Web-Seiten
 - Entscheide (Kopf): Zusatzdatei (Besitzer 31.10.2026): grosse Literale in moveeye_daten_X_Y_Z.zip, die Signatur der Hauptdatei bürgt über ZD_SHA256; ohne ZIP läuft der Kern
 - Funktionen: `_zd_read`, `_zd_open`, `_zd`, `zd_exec`, `_zd_fn`, `_zd_hx`, `_zd_hx_en`, `_zd_hxk`, `zd_source`
 - Klassen: `_ZDDict` (1 Methoden)
-- genutzt von: 118 Teilen
+- genutzt von: 119 Teilen
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/markier_karte_test.py`
 
@@ -1873,7 +1873,7 @@ die Übungen «Akku leer» und «WLAN / Internet weg» (141) spielen mit den Wer
 - Einstieg (Kopf): _HX_parc (hx_register), Anleitung in HELP_PAGE
 - Themen (CI): erkennung, programm, web
 
-### `570_fenster.py` · 4133 Zeilen
+### `570_fenster.py` · 4153 Zeilen
 Fenster auf dem Pi / PC (Tkinter).
 - Einstieg (Kopf): App (das Fenster: _build, _build_section, _refresh), TOGGLES, SLIDERS, SECTIONS, TK_GROUPS, apply_theme(), TK_HIDE_IF / TK_REBUILD_KEYS / tk_hidden_by() (Zeilen nur bei Bedarf, 4.89.0)
 - Entscheide (Kopf): 5.12.0 Ruhige Anzeige (Besitzer 20.12.2026): Abzeichen erst nach 10 s weg (CHIP_HOLD_S, _sb / _flow), grauer Schnellschalter sagt beim Antippen warum (_qs_why, QS_WHY) – wörtlich in 639zzzzzzzzzzzzzg ein Kopf ? · ♪ · ↻ · DE · ☰ · ⇱ · ▲ · ⚒ wie auf jeder Webseite (Besitzer 01.11.2026, 639t) 5.1.0 (Besitzer 16.12.2026, Codewort): Chip «📜 Ereignisprotokoll» und side_open weg; das alte ☰-Menü _view_menu bleibt vorerst (enthält «Symbole» – leiste_test.py verlangt es; Rückfrage an den Besitzer) 5.18.0 (Auftrag Besitzer 21.12.2026): Listen THEME_HOOKS / TK_STYLE_HOOKS / TK_ENUM_HOOKS, tk_apple(); 🎓 / 🔍 rund (_rbtn); Apple-Zweige in Toggle, Seg, _panel, _card, _paint_tabs (Klassisch unverändert) – Stil «Apple» in 639zzzzzzzzzzzzzy Stil «Kacheln» (Besitzer 25.12.2026, Codewort; Vorlage F): tk_stil() = classic | apple (sichtbar «Liste») | kacheln, tk_kacheln(); tk_apple() gilt für Liste UND Kacheln (Kacheln baut auf dem flachen Aussehen auf); runde Felder mit vier kleinen Eckbildern (tk_rund, tk_rund_bild, tk_png – Tk kann keine runden Rahmen) in _panel, _card, _fbtn, Suchfeld, gewählter Reiter; Schalter blau 5.18.0: _news nutzte die Farbe C["fg"], die es nicht gibt – das Fenster «Neu in dieser Version» erschien nie (jetzt C["txt"])
@@ -2656,7 +2656,7 @@ Bedienleiste und einklappbarer Kopf (ein gemeinsamer Baustein für jede Web-Seit
 - Themen (CI): programm, web
 - Tests: `werkzeuge/joystick_klappen_test.py`, `werkzeuge/lange_seiten_klappen_test.py`, `werkzeuge/led_punkte_test.py`, `werkzeuge/leiste_test.py`, `werkzeuge/seiten_tempo_test.py`, `werkzeuge/wasdas_zoom_test.py` · Selbsttest `_mwb_selftest`
 
-### `639p_ui_gemeinsam.py` · 3452 Zeilen
+### `639p_ui_gemeinsam.py` · 3426 Zeilen
 gemeinsame Menü-Datei MoveEye ↔ MoveEye Sim (simulator3d/ui_gemeinsam.json, P1 «totale Integration», Besitzer 31.10.2026): Gruppen-IDs, Namen, Symbole, Reihenfolge, Texte der Leiste, geteilte Einstellungen; Selbsttest prüft beide Seiten dagegen.
 - Einstieg (Kopf): UI_GEMEINSAM (simulator3d/ui_gemeinsam.json, von bauen.py eingebettet – nicht von Hand ändern), ui_gem_tr(), ui_gem_gid(), ui_gem_groups(), sim_features(), ui_gem_check()
 - Entscheide (Kopf): eine Einfach/Experte-Wahl, eine Sprache, Auf-/Zuklappen nicht teilen, «Sensoren» → «Zusatzgeräte» (Besitzer 31.10.2026); Unterabschnitte und Gruppen der Einstellungen (06.12.2026); Theme bleibt pro Gerät (01.11.2026)
@@ -3336,7 +3336,7 @@ Schach zu zweit mit je einem Handy (Vermittlung auf dem Pi).
 - Themen (CI): programm, web
 - Tests: `werkzeuge/erststart_test.py`, `werkzeuge/sicherheit_karte_test.py`
 
-### `639zzsa_neu_fenster_web.py` · 146 Zeilen
+### `639zzsa_neu_fenster_web.py` · 149 Zeilen
 Fenster «Neu in dieser Version» im Browser – auf jeder Hauptseite (alle Seiten der Reiter und Unterreiter) und bei der Rückkehr in die offene App.
 - Einstieg (Kopf): NEWS_JS (newsCheck, früher in WEB_PAGE 530), NEWS_CSS (auch .prt-wiz / .prt-card des Schutz-Assistenten 530), _pf_news() (PAGE_FILTERS)
 - Entscheide (Kopf): «Das Fenster erscheint nach einem Update auf jeder Hauptseite, auch wenn du nur in die offene App zurückkehrst … «Gesehen» gilt weiter für alle Geräte zusammen.» (Besitzer 25.12.2026 01:49, Codewort); «Später» gilt, bis er die App neu öffnet, nicht mehr bei jedem Reiterwechsel wieder (Besitzer 25.12.2026 09:26, Codewort); «Hast du auf der Seite schon getippt oder gescrollt, bleibt das Fenster zu. Es kommt dann auf der nächsten Hauptseite, die du öffnest.» (Besitzer 25.12.2026 17:52, Codewort)
@@ -3625,7 +3625,7 @@ ein Sensor = ein Eintrag – nach Simulator aus kommt genau die Kamera-Liste von
 - Themen (CI): hardware, programm, rucksack
 - Tests: `werkzeuge/rucksack_smb_test.py` · Selbsttest `rucksack_smb_selftest`
 
-### `639zzzo_apple_home.py` · 1554 Zeilen
+### `639zzzo_apple_home.py` · 1555 Zeilen
 «🏠 Apple Home» – Homebridge auf dem Pi als eigener Dienst: Kamera (Live-Bild aus dem RTSP-Strom, Foto), Bewegungsmelder bei Alarm, Schalter «Schutz», Kopf-Positionen und -Taster, «Patrouille», «Folgen», Licht weiss / Infrarot. Nur der Admin, ab Werk aus.
 - Einstieg (Kopf): _639zzzo_routes() (ROUTE_HOOKS: /k/hk/<action> (POST), /api/homekit (POST)), homekit_on_alert()
 - Entscheide (Kopf): MoveEye in der Home-App des iPhones, ab Werk aus, nur der Administrator; als «Beta» freigegeben (Besitzer 15.11.2026)
@@ -5269,11 +5269,11 @@ Protokoll in der gewählten Sprache (Besitzer 22.12.2026) – die Protokoll-Seit
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: `werkzeuge/hotspot_bevorzugen_test.py`, `werkzeuge/letzte_nacht_test.py`, `werkzeuge/nachtstart_test.py`, `werkzeuge/schliessen_alle_test.py`, `werkzeuge/verbindung_test.py` · Selbsttest `cn_selftest` (639zzzzzzzzzzzzzzx_verbindung), `letzte_nacht_selftest` (639zzzzzzzzzzzzzzxb), `nachtstart_selftest`
 
-### `639zzzzzzzzzzzzzzx_verbindung.py` · 1117 Zeilen
+### `639zzzzzzzzzzzzzzx_verbindung.py` · 1133 Zeilen
 Seite «Verbindung» (Besitzer 25.12.2026): zuoberst der aktuelle Weg ins Netz, darunter WLAN, Handy-Hotspot und
 - Einstieg (Kopf): cn_view() (Zustand für Seite und Fenster), cn_ask() (Text der Rückfragen), _cn_routes() (ROUTE_HOOKS: /settings/verbindung, /api/verbindung), _ra_cn() (ROLE_HOOKS: wie /api/wifi), CN_PAGE (UI_PAGES), cn_tk_top() / cn_tk_ask() (Pi-Fenster, 570 / 639zzzzy)
 - Entscheide (Kopf): Eine Seite für WLAN, eigenes WLAN, Handy-Hotspot und WLAN-Wächter, zuoberst der aktuelle Weg ins Netz; keine Funktion und kein Menüpunkt geht verloren (Besitzer 25.12.2026, 11:13, Codewort); Skizze B: drei Wege als Karten, vor jedem Wechsel eine Rückfrage, alte Menüpunkte bleiben und führen hierher, beim eigenen WLAN steht, wie man wieder hineinkommt (Besitzer 25.12.2026, 11:22)
-- Funktionen: `cn_addr`, `cn_own_addr`, `cn_way`, `_cn_signal`, `cn_view`, `cn_ask`, `cn_resume`, `_cn_routes`, `_ra_cn`, `_cn_keys`, `_pf_cn`, `cn_tk_ask`, `cn_tk_own`, `cn_tk_phone`, `cn_tk_top`, `_help_cn`, `cn_selftest`
+- Funktionen: `_cn_routes`, `_ra_cn`, `_cn_keys`, `_pf_cn`, `cn_tk_ask`, `cn_tk_own`, `cn_tk_top`, `_help_cn`, `cn_selftest`, `cn_addr`, `cn_own_addr`, `cn_way`, `_cn_signal`, `cn_view`, `cn_ask`, `cn_resume`, `cn_tk_phone`, `cn_tk_fill`
 - Routen: `/settings/verbindung`, `/api/verbindung (POST)`
 - trägt ein: `ROUTE_HOOKS` ← `_cn_routes`, `ROLE_HOOKS` ← `_ra_cn`, `PAGE_FILTERS` ← `_pf_cn`
 - nutzt: 110_netz_wlan (page_address, wifi_connect); 120_eigenes_wlan_uhr_ort (hotspot_password, hotspot_switch_later); 160_netzautomatik_patrouille (netauto_pause); 639zzzzy_hotspot_bevorzugen (hspref_state)

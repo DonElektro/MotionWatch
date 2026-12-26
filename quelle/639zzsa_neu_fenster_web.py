@@ -15,7 +15,8 @@
 #     Browsers, das Gerät merkt sich nichts); eine neuere Version zeigt sich trotzdem.
 #   * Hauptseite = ihre Adresse steht in den Reitern / Unterreitern oben (nav.nav, nav.subnav). Neue Reiter gehören so von selbst dazu;
 #     Unterseiten (/radio, /karte, /tausch …) nicht, «Platz einrichten» (/place) auch nicht, nie in einem Rahmen (639zzzzx).
-#   * Eine Adresse mit ?… ist ein gezielter Sprung (?setting=, ?open=): beim Laden nicht zudecken.
+#   * Eine Adresse mit ?… ist ein gezielter Sprung (?setting=, ?open=): beim Laden nicht zudecken. Ebenso die Seite, auf die eine angetippte
+#     Zeile führt (/lastnight ohne ?…; sessionStorage «nws-go», gilt für genau ein Laden).
 #   * Rückkehr: 510 fragt schon heute nach der Version, sobald die Seite wieder sichtbar ist, und meldet eine neue als «mw-newver» –
 #     hier kommt keine Anfrage dazu. Es wird nie neu geladen; wer gerade tippt oder im Vollbild ist, bekommt das Fenster danach.
 #   * Schon getippt, angetippt oder gescrollt (ab dem Laden, bei der Rückkehr in die App neu gezählt): das Fenster bleibt zu, nichts wird
@@ -35,7 +36,9 @@ NEWS_CSS = """<style id="nws-css">
 
 NEWS_JS = r"""<script id="nws-js">
 (function () {                                       // 639zzsa: «Neu in dieser Version» on every main page
-  const jump = !!location.search, N = (document.currentScript || {dataset: {}}).dataset.n || "1"; let shown = false, held = false, used = false;   // N: 0 nothing new, 1 ask, 2 a brand-new device
+  let went = "";                                       // the tap on a row led here: like ?..., do not cover the page (it comes on the next main page)
+  if (window === window.top) try { went = sessionStorage.getItem("nws-go") || ""; sessionStorage.removeItem("nws-go"); } catch (e) {}
+  const jump = !!location.search || went === location.pathname, N = (document.currentScript || {dataset: {}}).dataset.n || "1"; let shown = false, held = false, used = false;   // N: 0 nothing new, 1 ask, 2 a brand-new device
   const here = back => { if (window !== window.top || (jump && !back) || /\/place$/.test(location.pathname)) return false;
     return [...document.querySelectorAll("header nav.nav a[href], header nav.subnav a[href]")].some(a => new URL(a.href, location.href).pathname === location.pathname); };
   const later_ = () => { const e = document.activeElement;      // somebody types or looks at the full screen: wait
@@ -70,7 +73,7 @@ async function newsCheck(have, back) {               // after an update - what i
     paint.push(() => { o.classList.toggle("on", x.ok); o.textContent = x.ok ? "✓" : ""; });
     if (x.href) { a.href = x.href; a.onclick = async e => { e.preventDefault(); if (busy) return; busy = true; x.ok = true; paint.forEach(f => f());
       const n = await Promise.race([post("/api/news", {tick: x.id}).catch(() => null), new Promise(ok => setTimeout(ok, 2500))]);   // remembered first, then go
-      if (n && n.ok && !n.show) close(); setTimeout(() => { busy = false; }, 1500); typeof newsGo === "function" ? newsGo(x.href) : (location.href = x.href); }; }
+      if (n && n.ok && !n.show) close(); setTimeout(() => { busy = false; }, 1500); try { sessionStorage.setItem("nws-go", new URL(x.href, location.href).pathname); } catch (e) {} typeof newsGo === "function" ? newsGo(x.href) : (location.href = x.href); }; }
     return a; };
   const fill = (box, g) => { g.rows.forEach(x => box.append(row(x)));
     const sm = g.small.filter(Boolean); if (sm.length) { const s = el("div", "nws-s"); if (g.rows.length) s.append(el("b", "", lt.klein)); sm.forEach(x => s.append(el("p", "", x))); box.append(s); } };
