@@ -744,7 +744,7 @@ func _anmelden() -> void:
 func _feld(parent: Control, title: String, sub: String, icon: String, cb: Callable, an := false, green := false) -> Control:
 	"""«Kacheln»: the same entry as _row, as a field (symbol, name, lower line of at most two lines, ›)"""
 	var n := ("● " if an else "") + T.t(title)
-	var u := T.t(KURZ.get(sub, sub))
+	var u := T.t(KURZ.get(sub, KURZ_SZENE.get(sub, sub)))
 	var tipp := T.t(sub)
 	if parent.get_parent() == _scene_list:               # (a list of places, some with long names)
 		var w: float = _blatt_breite() - 28.0 - 10.0 - 2.0 * UI.KA_LUFT - 28.0 - 70.0
@@ -761,8 +761,8 @@ func _feld(parent: Control, title: String, sub: String, icon: String, cb: Callab
 
 # (at most two lines in a field: the shorter text; the whole one is its tooltip)
 const KURZ := {"Fertige Szenen, ganze Orte, Bausätze, eigene Datei": "Fertige Szenen, eigene Datei", "Testlauf, Prüfstand, blinde Flecken": "Testlauf, blinde Flecken",
-		"das ganze Bedienfeld (Einfach / Experte)": "Das ganze Bedienfeld",
-		"Wiese mit Distanzmarken, Busch, Zelt, Auto, Baum – Verfolgen üben": "Wiese mit Distanzmarken – Verfolgen üben",
+		"das ganze Bedienfeld (Einfach / Experte)": "Das ganze Bedienfeld"}
+const KURZ_SZENE := {"Wiese mit Distanzmarken, Busch, Zelt, Auto, Baum – Verfolgen üben": "Wiese mit Distanzmarken – Verfolgen üben",
 		"Grosser Campingplatz am See: Terrassen, Strand, Steg, Wald – 5 Standorte, 5 Orte": "Grosser Campingplatz am See, 5 Orte",
 		"Einsames Bergtal 2 × 2 km: Alp, Bergsee, Pass, Gletscher – Schlafplatz frei wählbar, 7 Orte": "Alp, Bergsee, Pass und Gletscher, 7 Orte",
 		"Sarasani, Jurten, Lagerfeuer, Bach mit Seilbrücke – dunkel, eng, viele Kinder – 4 Standorte": "Lagerfeuer, Bach, viele Kinder – 4 Standorte",
