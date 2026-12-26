@@ -57,3 +57,8 @@ Neue Nachrichten unten: `## Nr. · TT.MM.JJJJ, HH:MM · Art`. Nr. 1 bis 33 sind 
 - Regeln 7.2 und 7.16 auf der Seite «Regeln» gelesen, Zeile im Arbeitsplan eingetragen.
 - Die Umgebung wurde neu gestartet, die drei Helfer standen rund zehn Minuten und laufen wieder. Nichts verloren, alles Wesentliche war gepusht.
 - Kacheln Teil B: Block 1 und 2 gebaut (32d2ec45), Block 3 gebaut (de772e7c), Block 4 gebaut, Block 5 im Bau (20775881). Tests, Bilder und Zusammenführen folgen.
+
+## 43 · 26.12.2026, 12:42 · STAND: Regel 7.17 gelesen
+- Regeln 7.17 und 1.7 gelesen, Zeile im Arbeitsplan eingetragen.
+- Kacheln Teil B: Block 1 und 2 fertig und in wip-sim-naechste (510b8607). Block 3 (fa58da7d) sowie 4 und 5 (14087827) sind gebaut, Tests und Bilder laufen.
+- Unser Vorlauf wartet, bis der von MoveEye 5.39.0 und dessen grosse Prüfung durch sind.
