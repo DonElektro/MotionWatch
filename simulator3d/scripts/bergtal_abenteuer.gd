@@ -1952,8 +1952,8 @@ func _draw_prog() -> void:
 	var x0 := 50.0
 	var x1 := w - 50.0
 	var y := 16.0
-	prog.draw_line(Vector2(x0, y), Vector2(x1, y), Color(0.2, 0.25, 0.32), 4.0, true)
-	prog.draw_line(Vector2(x0, y), Vector2(lerpf(x0, x1, _prog_f / float(n - 1)), y), ACC, 4.0, true)
+	prog.draw_polyline(PackedVector2Array([Vector2(x0, y), Vector2(x1, y)]), Color(0.2, 0.25, 0.32), 4.0, true)
+	prog.draw_polyline(PackedVector2Array([Vector2(x0, y), Vector2(lerpf(x0, x1, _prog_f / float(n - 1)), y)]), ACC, 4.0, true)
 	var font := get_theme_default_font()
 	var narrow := w < 600.0
 	for i in range(n):

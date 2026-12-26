@@ -333,8 +333,8 @@ func map_draw(m: Control) -> void:
 	if wp != null and str(spot.get("world", "")) == str(dev.world):     # the place marked for the next note
 		var q: Vector2 = m.S(wp)
 		m.draw_arc(q, 7.0, 0.0, TAU, 16, Color("#f59a4a"), 2.0)
-		m.draw_line(q - Vector2(11, 0), q + Vector2(11, 0), Color("#f59a4a"), 1.5)
-		m.draw_line(q - Vector2(0, 11), q + Vector2(0, 11), Color("#f59a4a"), 1.5)
+		m.draw_polyline(PackedVector2Array([q - Vector2(11, 0), q + Vector2(11, 0)]), Color("#f59a4a"), 1.5)
+		m.draw_polyline(PackedVector2Array([q - Vector2(0, 11), q + Vector2(0, 11)]), Color("#f59a4a"), 1.5)
 
 
 # =============================================================================================================================

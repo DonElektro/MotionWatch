@@ -91,7 +91,7 @@ func _draw() -> void:
 	if achsen == "x":
 		var r := Rect2(Vector2(2, mid.y - 13.0), Vector2(size.x - 4.0, 26.0))
 		draw_style_box(UI.box(UI.FIELD, UI.LINE, 13, 0, 1), r)
-		draw_line(Vector2(mid.x, r.position.y + 4.0), Vector2(mid.x, r.end.y - 4.0), UI.LINE, 1.0)
+		draw_polyline(PackedVector2Array([Vector2(mid.x, r.position.y + 4.0), Vector2(mid.x, r.end.y - 4.0)]), UI.LINE, 1.0)
 		for sd in [-1.0, 1.0]:                             # curved arrows: turn left / right (drawn, no font)
 			var c := Vector2(mid.x + sd * (mid.x - 20.0), mid.y)
 			var a0 := PI * 1.15 if sd < 0.0 else -PI * 0.15
@@ -99,8 +99,8 @@ func _draw() -> void:
 			draw_arc(c, 6.0, a0, a1, 12, UI.MUT, 1.5, true)
 			var tip := c + Vector2(cos(a1), sin(a1)) * 6.0
 			var tg := Vector2(-sin(a1), cos(a1)) * (1.0 if a1 > a0 else -1.0)
-			draw_line(tip, tip - tg * 4.0 + tg.orthogonal() * 3.0, UI.MUT, 1.5, true)
-			draw_line(tip, tip - tg * 4.0 - tg.orthogonal() * 3.0, UI.MUT, 1.5, true)
+			draw_polyline(PackedVector2Array([tip, tip - tg * 4.0 + tg.orthogonal() * 3.0]), UI.MUT, 1.5, true)
+			draw_polyline(PackedVector2Array([tip, tip - tg * 4.0 - tg.orthogonal() * 3.0]), UI.MUT, 1.5, true)
 		var kx := mid.x + v.x * (mid.x - KNOPF - 4.0)
 		draw_circle(Vector2(kx, mid.y), KNOPF + 1.0, UI.ACC if aktiv else UI.BTN2)
 		draw_arc(Vector2(kx, mid.y), KNOPF + 1.0, 0.0, TAU, 20, UI.TXT if _zieh else UI.LINE, 1.0, true)
@@ -108,8 +108,8 @@ func _draw() -> void:
 	var rad := minf(size.x, size.y) * 0.5 - 2.0
 	draw_circle(mid, rad, UI.FIELD)
 	draw_arc(mid, rad, 0.0, TAU, 48, UI.LINE, 1.5, true)
-	draw_line(mid - Vector2(rad * 0.6, 0), mid + Vector2(rad * 0.6, 0), UI.LINE, 1.0)
-	draw_line(mid - Vector2(0, rad * 0.6), mid + Vector2(0, rad * 0.6), UI.LINE, 1.0)
+	draw_polyline(PackedVector2Array([mid - Vector2(rad * 0.6, 0), mid + Vector2(rad * 0.6, 0)]), UI.LINE, 1.0)
+	draw_polyline(PackedVector2Array([mid - Vector2(0, rad * 0.6), mid + Vector2(0, rad * 0.6)]), UI.LINE, 1.0)
 	var k := mid + Vector2(v.x, -v.y) * (rad - KNOPF)
 	var kr := KNOPF * (1.0 if rad < 45.0 else 1.5)
 	draw_circle(k, kr, UI.ACC if aktiv else UI.BTN2)
@@ -125,8 +125,8 @@ static func x_symbol(b: Button, col: Color, groesse := 5.0) -> Button:
 	b.add_child(d)
 	d.draw.connect(func():
 		var c := d.size * 0.5
-		d.draw_line(c + Vector2(-groesse, -groesse), c + Vector2(groesse, groesse), col, 1.8, true)
-		d.draw_line(c + Vector2(groesse, -groesse), c + Vector2(-groesse, groesse), col, 1.8, true))
+		d.draw_polyline(PackedVector2Array([c + Vector2(-groesse, -groesse), c + Vector2(groesse, groesse)]), col, 1.8, true)
+		d.draw_polyline(PackedVector2Array([c + Vector2(groesse, -groesse), c + Vector2(-groesse, groesse)]), col, 1.8, true))
 	if b.custom_minimum_size.x < 22.0:
 		b.custom_minimum_size = Vector2(maxf(22.0, b.custom_minimum_size.x), maxf(20.0, b.custom_minimum_size.y))
 	return b

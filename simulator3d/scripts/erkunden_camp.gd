@@ -25,11 +25,13 @@ const D = preload("res://scripts/erkunden_camp_daten.gd")
 const RS = preload("res://scripts/erkunden_rucksack.gd")
 const Welt = preload("res://scripts/erkunden_welt.gd")
 const Bt = preload("res://scripts/bergtal.gd")
+const Touch = preload("res://scripts/erkunden_touch.gd")      # the drawn symbols of the round buttons
 const BibBerg = preload("res://scripts/bib_berg.gd")
 
 const DATEI := "user://erkunden_camp.json"
 const BAU_S := {"kuppelzelt": 4.0, "einmannzelt": 3.5, "tarp": 3.5, "biwaksack": 2.5, "isomatte": 2.0, "feuerstelle": 3.0}
 const BAU_KLEIN_S := 1.5
+const ZELT_B := 21.0                 # px: the room of the tent left of «Camp» (as wide as the emoji and its space were)
 const SCHLAF_NAH := 2.6              # m: so nah am eigenen Schlafplatz zählt «hinlegen» als «schlafen gehen»
 const VOR_FREI := 2.0               # m frei zwischen der Figur und dem Rand der Vorschau
 const WAERME_NAH := 3.5              # m: so nah am Feuer wird es warm («Echt»)
@@ -54,7 +56,7 @@ var _ghost_mat: StandardMaterial3D
 var _fl: Dictionary = {}             # the fire: {flammen: Node3D, glut: MeshInstance3D, licht: OmniLight3D, th: MeshInstance3D, temp}
 var _mw_alt := {}                    # MoveEye before it went on the mini tripod: {pos, rot, mast, chassis}
 var _layer: CanvasLayer
-var knopf: Button                    # «Camp» (all devices)
+var knopf: Button                    # «Camp» (all devices), with a drawn tent (_zelt_malen)
 var _panel: PanelContainer
 var _box: VBoxContainer
 var _leiste: PanelContainer          # the bar while placing
@@ -88,6 +90,8 @@ func _ready() -> void:
 	knopf.pressed.connect(func(): menu(not _panel.visible))
 	preload("res://scripts/erkunden_ruhe.gd").pille(knopf)
 	knopf.visible = false
+	knopf.alignment = HORIZONTAL_ALIGNMENT_RIGHT                  # (left of the word: the tent)
+	knopf.draw.connect(_zelt_malen)
 	_layer.add_child(knopf)
 	_panel = PanelContainer.new()
 	_panel.name = "camp_menu"
@@ -1379,11 +1383,20 @@ func _process(dt: float) -> void:
 	_layout()
 
 
+func _zelt_malen() -> void:
+	"""the tent left of «Camp», drawn with lines like the round buttons (Besitzer 25.12.2026: the emoji was an empty box on the
+	simulator PC, its font has no tent)"""
+	var f := knopf.get_theme_font("font")
+	var rechts := knopf.get_theme_stylebox("normal").get_margin(SIDE_RIGHT)
+	var wort := f.get_string_size(knopf.text, HORIZONTAL_ALIGNMENT_LEFT, -1, knopf.get_theme_font_size("font_size")).x
+	Touch.Knopf.figur(knopf, "zelt", Vector2(knopf.size.x - rechts - wort - 13.0, knopf.size.y * 0.5), 9.0, Color(0.9, 0.93, 0.96, 0.95))
+
+
 func _layout() -> void:
 	var s: Vector2 = get_viewport().get_visible_rect().size
 	var schmal := s.x < 600.0
-	knopf.text = "⛺ " + T.t("Camp")
-	var kg := knopf.get_combined_minimum_size()
+	knopf.text = T.t("Camp")
+	var kg := Vector2(maxf(96.0, knopf.get_minimum_size().x + ZELT_B), knopf.get_combined_minimum_size().y)
 	knopf.size = kg
 	var oben := 8.0
 	var ruhe = person.get("ruhe")

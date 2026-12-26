@@ -70,9 +70,9 @@ func _draw() -> void:
 	# folds of the old paper
 	for k in range(1, 4):
 		var x := r.position.x + r.size.x * k / 4.0
-		draw_line(Vector2(x, r.position.y), Vector2(x, r.end.y), Color(INK, 0.12), 1.0)
+		draw_polyline(PackedVector2Array([Vector2(x, r.position.y), Vector2(x, r.end.y)]), Color(INK, 0.12), 1.0)
 		var y := r.position.y + r.size.y * k / 4.0
-		draw_line(Vector2(r.position.x, y), Vector2(r.end.x, y), Color(INK, 0.12), 1.0)
+		draw_polyline(PackedVector2Array([Vector2(r.position.x, y), Vector2(r.end.x, y)]), Color(INK, 0.12), 1.0)
 	draw_rect(r, INK, false, 2.0)
 	for sy in symbols:
 		_symbol(str(sy[0]), to_px(sy[1]))
@@ -104,7 +104,7 @@ func _draw() -> void:
 		draw_circle(sp, 8.0, col)
 		for k in range(8):
 			var a2 := TAU * k / 8.0
-			draw_line(sp + Vector2(cos(a2), sin(a2)) * 10.0, sp + Vector2(cos(a2), sin(a2)) * 14.0, col, 2.0)
+			draw_polyline(PackedVector2Array([sp + Vector2(cos(a2), sin(a2)) * 10.0, sp + Vector2(cos(a2), sin(a2)) * 14.0]), col, 2.0)
 		_dashed(c, sp - d * 16.0, Color(col, 0.6))
 
 
@@ -112,7 +112,7 @@ func _dashed(a: Vector2, b: Vector2, col: Color) -> void:
 	var L := a.distance_to(b)
 	var n := int(L / 6.0)
 	for i in range(0, n, 2):
-		draw_line(a.lerp(b, float(i) / maxf(1, n)), a.lerp(b, float(i + 1) / maxf(1, n)), col, 2.0)
+		draw_polyline(PackedVector2Array([a.lerp(b, float(i) / maxf(1, n)), a.lerp(b, float(i + 1) / maxf(1, n))]), col, 2.0)
 
 
 func _compass(c: Vector2) -> void:
@@ -128,9 +128,9 @@ func _symbol(kind: String, p: Vector2) -> void:
 	match kind:
 		"glocke":
 			draw_arc(p + Vector2(0, -2), 7.0, PI, TAU, 12, INK, 2.0)
-			draw_line(p + Vector2(-7, -2), p + Vector2(-9, 6), INK, 2.0)
-			draw_line(p + Vector2(7, -2), p + Vector2(9, 6), INK, 2.0)
-			draw_line(p + Vector2(-9, 6), p + Vector2(9, 6), INK, 2.0)
+			draw_polyline(PackedVector2Array([p + Vector2(-7, -2), p + Vector2(-9, 6)]), INK, 2.0)
+			draw_polyline(PackedVector2Array([p + Vector2(7, -2), p + Vector2(9, 6)]), INK, 2.0)
+			draw_polyline(PackedVector2Array([p + Vector2(-9, 6), p + Vector2(9, 6)]), INK, 2.0)
 			draw_circle(p + Vector2(0, 9), 2.0, INK)
 			draw_rect(Rect2(p + Vector2(-8, 13), Vector2(16, 5)), INK, false, 1.5)    # the well below
 		"wellen":
@@ -140,12 +140,12 @@ func _symbol(kind: String, p: Vector2) -> void:
 				for i in range(9):
 					pts.append(p + Vector2(-10 + i * 2.5, y + sin(i * 1.2) * 2.5))
 				draw_polyline(pts, Color(0.15, 0.3, 0.6), 2.0)
-			draw_line(p + Vector2(-10, 10), p + Vector2(10, 10), INK, 2.0)
+			draw_polyline(PackedVector2Array([p + Vector2(-10, 10), p + Vector2(10, 10)]), INK, 2.0)
 		"sonne":
 			draw_circle(p + Vector2(0, -6), 5.0, Color(0.9, 0.55, 0.1))
 			draw_polyline(PackedVector2Array([p + Vector2(-12, 2), p + Vector2(-5, -4), p + Vector2(0, 1), p + Vector2(5, -5), p + Vector2(12, 2)]), INK, 1.5)
 			draw_rect(Rect2(p + Vector2(-3, 4), Vector2(6, 5)), INK)
-			draw_line(p + Vector2(-3, 9), p + Vector2(-14, 9), Color(INK, 0.6), 2.0)
+			draw_polyline(PackedVector2Array([p + Vector2(-3, 9), p + Vector2(-14, 9)]), Color(INK, 0.6), 2.0)
 		"steinmann":
 			for k in range(3):
 				draw_circle(p + Vector2(0, 6 - k * 6), 4.5 - k, INK)
@@ -153,13 +153,13 @@ func _symbol(kind: String, p: Vector2) -> void:
 			draw_circle(p + Vector2(1.5, -6), 0.9, PAPER)
 		"see":
 			draw_arc(p, 9.0, 0.0, TAU, 20, Color(0.15, 0.3, 0.6), 2.0)
-			draw_line(p + Vector2(-3, -18), p + Vector2(3, -18), INK, 2.0)
-			draw_line(p + Vector2(0, -21), p + Vector2(0, -12), INK, 2.0)
+			draw_polyline(PackedVector2Array([p + Vector2(-3, -18), p + Vector2(3, -18)]), INK, 2.0)
+			draw_polyline(PackedVector2Array([p + Vector2(0, -21), p + Vector2(0, -12)]), INK, 2.0)
 		"kapelle", "kapelle_kerze":                    # Roter Faden (geschichten_faden.gd): Maggies Bergkapelle
 			preload("res://scripts/geschichten_faden.gd").zeichne_kapelle(self, p, kind == "kapelle_kerze")
 		"kreuz":
-			draw_line(p + Vector2(-6, -6), p + Vector2(6, 6), RED, 3.0)
-			draw_line(p + Vector2(6, -6), p + Vector2(-6, 6), RED, 3.0)
+			draw_polyline(PackedVector2Array([p + Vector2(-6, -6), p + Vector2(6, 6)]), RED, 3.0)
+			draw_polyline(PackedVector2Array([p + Vector2(6, -6), p + Vector2(-6, 6)]), RED, 3.0)
 		_:
 			draw_circle(p, 4.0, INK)
 

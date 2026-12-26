@@ -1155,7 +1155,7 @@ class MotionWatch:
             # false «person» in the picture must not hide a crawling one, 418k)
             th_crawl = THERMAL is not None and bool(person_boxes) and thermal_person_active() and _foot_night()
             if (CFG["thermal_alarm"] or th_pers or th_crawl) and CFG["detection_on"] and THERMAL is not None:
-                warm_boxes = THERMAL.detect()                 # (x, y, w, h) 0..1 of the picture, already checked against the zones
+                warm_boxes = glut_own_warm(THERMAL.detect())  # (x, y, w, h) 0..1 of the picture, already checked against the zones
             maybe_ = []
             veto_ = []
             if not person_boxes and CFG["detection_on"]:      # real-erk-e1: where the camera / AI sees an animal or a vehicle (418)

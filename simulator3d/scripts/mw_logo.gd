@@ -63,12 +63,12 @@ func _draw() -> void:
 	var Wc := BOT
 	var lw: float = max(1.0, 3.5 * k * 1.1)
 	draw_circle(P.call(hx + 1.1, 40 - 16.5), 5.5 * k, Wc)                      # head
-	draw_line(P.call(hx, 40 - 9.9), P.call(hx - 1.1, 40 + 3.3), Wc, max(1.5, 7.7 * k), true)   # body
+	draw_polyline(PackedVector2Array([P.call(hx, 40 - 9.9), P.call(hx - 1.1, 40 + 3.3)]), Wc, max(1.5, 7.7 * k), true)   # body
 	var sw := sin(ph) * 4.5
-	draw_line(P.call(hx - 1.1, 43.3), P.call(hx - 1.1 - 5.0 - sw * 0.6, 54.3), Wc, lw, true)    # legs
-	draw_line(P.call(hx - 1.1, 43.3), P.call(hx - 1.1 + 5.0 + sw * 0.6, 53.2), Wc, lw, true)
-	draw_line(P.call(hx, 33.4), P.call(hx - 6.6 + sw * 0.4, 40), Wc, max(1.0, 3.3 * k), true)   # arms
-	draw_line(P.call(hx, 33.4), P.call(hx + 6.6 - sw * 0.4, 38.9), Wc, max(1.0, 3.3 * k), true)
+	draw_polyline(PackedVector2Array([P.call(hx - 1.1, 43.3), P.call(hx - 1.1 - 5.0 - sw * 0.6, 54.3)]), Wc, lw, true)    # legs
+	draw_polyline(PackedVector2Array([P.call(hx - 1.1, 43.3), P.call(hx - 1.1 + 5.0 + sw * 0.6, 53.2)]), Wc, lw, true)
+	draw_polyline(PackedVector2Array([P.call(hx, 33.4), P.call(hx - 6.6 + sw * 0.4, 40)]), Wc, max(1.0, 3.3 * k), true)   # arms
+	draw_polyline(PackedVector2Array([P.call(hx, 33.4), P.call(hx + 6.6 - sw * 0.4, 38.9)]), Wc, max(1.0, 3.3 * k), true)
 	var cw: float = max(1.0, 2.5 * k)                      # the detection corners move with the person
 	var x0 := 48.0 + dx
 	var x1 := 72.0 + dx

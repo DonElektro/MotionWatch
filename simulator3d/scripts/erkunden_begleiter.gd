@@ -245,6 +245,13 @@ func _layout() -> void:
 		blinki.position = Vector2(s.x - 58.0, unten + 2.0)
 		_bl_box.position = Vector2(maxf(66.0, s.x - 58.0 - 232.0), unten + 44.0)
 	_bl_txt.custom_minimum_size = Vector2(minf(220.0, s.x - 140.0), 0)
+	if person.touch != null and person.touch.quer():          # phone across: Blinki below «Camp», what it says at the bottom
+		var m: Rect2 = person.touch.mitte()
+		auge.position = m.position
+		blinki.position = Vector2(s.x - 54.0, person.camp.knopf.position.y + person.camp.knopf.size.y + 6.0)
+		_bl_txt.custom_minimum_size = Vector2(m.size.x - 16.0, 0)
+		_bl_box.reset_size()
+		_bl_box.position = Vector2(m.position.x, s.y - 8.0 - _bl_box.size.y)
 
 
 func _process(dt: float) -> void:
@@ -276,6 +283,8 @@ func _process(dt: float) -> void:
 		auge.queue_redraw()
 	blinki.visible = bool(main.get("ex_blinki")) and not ruhig and not person.leisten_aus("blinki")   # (21.12.2026: Roboter der Höhle)
 	_bl_box.visible = blinki.visible and main.now() < _bl_bis
+	if person.touch != null and person.touch.quer() and main.entdecken != null and main.entdecken._found_box.visible:
+		_bl_box.visible = false                              # (phone across: the message of a find has the same place)
 	blinki.mood = "point" if sieht else "normal"
 
 

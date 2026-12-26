@@ -952,7 +952,7 @@ class FotoCanvas extends Control:
 			var head := foot + Vector3(0, 1.75, 0)
 			var a := _to_px(c)
 			var b := _to_px(_project(po, head))
-			draw_line(a, b, Color(1, 0.85, 0.2), 3.0)
+			draw_polyline(PackedVector2Array([a, b]), Color(1, 0.85, 0.2), 3.0)
 			draw_circle(b + Vector2(0, (a.y - b.y) * 0.07), maxf(2.0, (a.y - b.y) * 0.07), Color(1, 0.85, 0.2))
 			if font != null:
 				draw_string(font, a + Vector2(5, -2), "1.75 m · %.1f m" % Vector2(foot.x, foot.z).length(), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1, 0.9, 0.4))

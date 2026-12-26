@@ -652,7 +652,7 @@ func _draw_hl() -> void:
 		for e in rows[i][1]:
 			var q3: Vector2 = to.call(Vector2(e[1], e[2]))
 			if last.has(int(e[0])):
-				mapc.draw_line(last[int(e[0])], q3, Color(1, 0.3, 0.25) if int(e[4]) == 1 else cols.get(int(e[0]), Color.WHITE), 3.0 if int(e[4]) == 1 else 2.0)
+				mapc.draw_polyline(PackedVector2Array([last[int(e[0])], q3]), Color(1, 0.3, 0.25) if int(e[4]) == 1 else cols.get(int(e[0]), Color.WHITE), 3.0 if int(e[4]) == 1 else 2.0)
 			last[int(e[0])] = q3
 	for s_ in last:
 		mapc.draw_circle(last[s_], 6, cols.get(s_, Color.WHITE))
