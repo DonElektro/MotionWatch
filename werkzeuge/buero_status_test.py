@@ -5,7 +5,10 @@
      nichts Privates (Gerätename, Ort, Adressen, Passwort, ntfy-Thema) in der Datei, MQTT aus und nie benutzt
   2. Schreiben: Rechte 0600 (auch bei umask 0), Umbenennen statt Überschreiben, Ordner angelegt, ein Link am Ziel wird nicht verfolgt,
      Reste bleiben nicht liegen; kein Schreibrecht / volle Karte = still (eine Zeile im Protokoll), der alte Stand bleibt ganz
-  3. Takt: jede Minute, bei Änderung sofort, nie öfter als der Schreibabstand; Akku / Temperatur allein schreiben nicht
+     dazu Stufe, Probleme (nur die Anzahl), letzter Alarm, freier Speicher, Strom, läuft seit (Besitzer 26.12.2026, 02:18); die elf
+     bisherigen Felder bleiben gleich, egal was in den neuen steht
+  3. Takt: jede Minute, bei Änderung sofort, nie öfter als der Schreibabstand; Akku, Temperatur, freier Speicher, letzter Alarm und
+     «seit» allein schreiben nicht; die Selbstdiagnose läuft einmal pro Minute, nur wenn eingeschaltet, und hält das Ende nicht auf
   4. ab Werk aus (nichts wird angelegt), Ausschalten genau einmal «an»: false, sauberes Ende auch, Testversion daneben und Host aus
   5. Schalter in Web (Schema, 5 Sprachen) und Pi-Fenster (Ersatz-tkinter)
   6. echter Lauf ohne Fenster: über die Webseite ein, aus, wieder ein, sauber beenden
@@ -31,7 +34,9 @@ import urllib.request
 HIER = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HIER)
 FEHLER = []
-ABGEMACHT = ["schema", "t", "an", "version", "alarm", "person", "bewegung", "tier", "aufnahme", "akku", "temperatur"]
+BISHER = ["schema", "t", "an", "version", "alarm", "person", "bewegung", "tier", "aufnahme", "akku", "temperatur"]
+NEU = ["stufe", "probleme", "letzter_alarm", "frei_gb", "strom", "seit"]                   # Besitzer 26.12.2026, 02:18
+ABGEMACHT = BISHER + NEU
 GUTHABEN = ["guthaben", "guthaben_stufe", "guthaben_neu"]           # nur mit Monatsbudget (Besitzer 24.12.2026, 22:24)
 AUS = ["schema", "t", "an"]
 PRIVAT = {"device_name": "Geraetename-4711", "notify_url": "http://127.0.0.1:9/thema-4711", "web_password": "passwort-4711",
@@ -87,7 +92,7 @@ def teil_inhalt(g):
     ok(d["bewegung"] is True and d["tier"] is True and d["aufnahme"] is True, "Bewegung, Tier, Aufnahme = echte true")
     S.update(arm_state=None, persons=None, present=None, recording=None, battery={"on": False}, cpu_temp=None)
     d = g["buero_status"]()
-    ok(list(d) == ABGEMACHT and all(d[k] is None for k in ABGEMACHT[4:]), "Unbekanntes = null, der Schlüssel bleibt (%s)" % json.dumps(d))
+    ok(list(d) == ABGEMACHT and all(d[k] is None for k in BISHER[4:]), "Unbekanntes = null, der Schlüssel bleibt (%s)" % json.dumps(d))
     S.update(battery=None, cpu_temp=float("nan"))
     ok(g["buero_status"]()["temperatur"] is None and g["buero_status"]()["akku"] is None, "ohne Akku-Eintrag und mit ungültiger Temperatur: null")
     A.pop("pk_state"); S.update(arm_state="armed", persons=0)
@@ -113,6 +118,86 @@ def teil_inhalt(g):
     finally:
         g["ck_sum"] = summe; C["cloud_budget_usd"] = 0
     ok(list(g["buero_status"]()) == ABGEMACHT, "ohne Budget: die drei Felder fehlen")
+
+
+def teil_neu(g):
+    print("1b) Stufe, Probleme, letzter Alarm, freier Speicher, Strom, läuft seit", flush=True)
+    S, C, B, L, st = g["STATE"], g["CFG"], g["BST"], g["LED"], g["buero_status"]
+    merk = {k: C[k] for k in ("armed", "protect_level")}
+    echt_health, echt_zeit = g["health_check"], time.time
+    try:
+        B["probleme"] = None; L["alarm_last"] = None
+        S.update(arm_state="disarmed", persons=0, disk={}, supply={"known": False, "uv_now": False}); C["armed"] = False
+        d = st()
+        ok([d[k] for k in ("stufe", "probleme", "frei_gb", "strom")] == [None] * 4, "Unbekanntes = null (Stufe, Probleme, Speicher, Strom)")
+        ok(d["letzter_alarm"] == 0 and type(d["letzter_alarm"]) is int, "letzter Alarm: 0 = noch keiner")
+        # Stufe
+        for armed, arm, wahl, soll in ((False, "disarmed", "full", None), (True, "arming", "watch", "wachsam"), (True, "arming", "full", "voll"),
+                                       (True, "armed", "watch", "wachsam"), (True, "armed", "full", "voll"), (True, "armed", "off", "wachsam")):
+            C.update(armed=armed, protect_level=wahl); S["arm_state"] = arm
+            ok(st()["stufe"] == soll, "Stufe: %s, gewählt %s = %s" % (arm, wahl, soll))
+        C["protect_level"] = "full"; S["persons"] = 1
+        ok((st()["alarm"], st()["stufe"]) == ("ausgeloest", "voll"), "Stufe steht auch bei «ausgeloest»")
+        S["persons"] = 0
+        # Probleme: nur die Anzahl, nie Texte
+        g["health_check"] = lambda lang=None: {"items": [{"id": "x", "level": lv, "text": "geheim-4711"} for lv in ("bad", "warn", "warn", "ok", "off")]}
+        B["look_t"] = None; g["bst_look"](50.0); d = st()
+        ok(d["probleme"] == 3 and type(d["probleme"]) is int and "4711" not in json.dumps(d), "Probleme und Hinweise zählen, nur die Zahl (3)")
+        g["health_check"] = lambda lang=None: {"items": [{"id": "x", "level": "ok"}, {"id": "y", "level": "off"}]}
+        g["bst_look"](109.0); ok(st()["probleme"] == 3, "vor Ablauf der Minute wird nicht neu geschaut")
+        g["bst_look"](110.0); ok(st()["probleme"] == 0 and st()["probleme"] is not False, "alles ok = 0")
+
+        def kaputt(lang=None):
+            raise RuntimeError("Probe")
+        g["health_check"] = kaputt; g["bst_look"](170.0)
+        ok(st()["probleme"] is None and list(st()) == ABGEMACHT, "Selbstdiagnose geht nicht: null, der Rest steht da")
+        # freier Speicher, Strom
+        S["disk"] = {"free_mb": 52326}
+        ok(st()["frei_gb"] == 51.1, "freier Speicher in GB, eine Stelle (%s)" % st()["frei_gb"])
+        S["disk"] = {"free_mb": 0}; ok(st()["frei_gb"] == 0.0 and st()["frei_gb"] is not None, "Karte voll = 0, nicht null")
+        for sup, soll in (({"known": True, "uv_now": False, "uv_boot": True}, True), ({"known": True, "uv_now": True}, False), (None, None)):
+            S["supply"] = sup; ok(st()["strom"] is soll, "Strom %s = %s" % (sup, soll))
+        # läuft seit
+        d = st()
+        ok(type(d["seit"]) is int and abs(d["seit"] - g["START"] * 1000) < 1000 and st()["seit"] == d["seit"], "läuft seit = Start von MoveEye, bleibt gleich")
+        # letzter Alarm über den echten Weg (push_alert -> Status-LED)
+        C.update(armed=False); g["ARM"]["at"] = 0.0
+        g["push_alert"]("person", "Probe"); ok(st()["letzter_alarm"] == 0, "Schutz aus: eine Person ist kein Alarm")
+        C.update(armed=True, protect_level="watch", escalate_on=False)
+        g["push_alert"]("prealarm", "Probe"); g["push_alert"]("armed", "armed")
+        ok(st()["letzter_alarm"] == 0, "Voralarm und «Schutz an» zählen nicht")
+        vor = int(time.time() * 1000); g["push_alert"]("person", "Probe"); a = st()["letzter_alarm"]
+        ok(type(a) is int and vor - 50 <= a <= time.time() * 1000 + 50, "Person bei scharfem Schutz: Zeit in ms")
+        g["led_ack"]("test"); time.sleep(0.05)
+        ok(st()["letzter_alarm"] == a, "nach dem Quittieren bleibt die Zeit, ohne zu wandern")
+        g["push_alert"]("noise", "Probe"); b = st()["letzter_alarm"]
+        ok(b >= a + 40, "der nächste Alarm rückt sie nach")
+        # die Uhr des Pi wird gestellt (keine Uhrenbatterie): beide Zeiten wandern mit
+        time.time = lambda: echt_zeit() + 7200.0
+        e = st()
+        time.time = echt_zeit
+        ok(abs(e["letzter_alarm"] - b - 7200000) < 1000 and abs(e["seit"] - d["seit"] - 7200000) < 1000, "Uhr um 2 h gestellt: letzter Alarm und «seit» stimmen weiter")
+        st()
+        # die bisherigen Felder sind unabhängig von den neuen
+        S.update(arm_state="armed", persons=2, present=["motion"], recording=True, battery={"on": True, "pct": 86}, cpu_temp=52.34)
+        soll = ["scharf und Person", None]
+        for i, (disk, sup, pr, la) in enumerate((({}, {}, None, None), ({"free_mb": 100}, {"known": True, "uv_now": True}, 9, time.monotonic()))):
+            S.update(disk=disk, supply=sup); B["probleme"] = pr; L["alarm_last"] = la
+            d = st(); soll[i] = {k: d[k] for k in BISHER if k != "t"}
+        ok(list(d)[:len(BISHER)] == BISHER and soll[0] == soll[1] == {"schema": 1, "an": True, "version": g["APP_VERSION"], "alarm": "ausgeloest", "person": True,
+           "bewegung": True, "tier": False, "aufnahme": True, "akku": 86, "temperatur": 52.3}, "die elf bisherigen Felder: gleiche Reihenfolge, gleiche Werte")
+        # die echte Selbstdiagnose
+        g["health_check"] = echt_health
+        zeiten = []
+        for _i in range(3):
+            B["look_t"] = None; t0 = time.monotonic(); g["bst_look"](0.0); zeiten.append(time.monotonic() - t0)
+        ok(type(B["probleme"]) is int and B["probleme"] == sum(1 for x in echt_health("fr")["items"] if x["level"] in ("bad", "warn")),
+           "echte Selbstdiagnose: %s Probleme / Hinweise, Dauer %s ms" % (B["probleme"], " / ".join("%.0f" % (z * 1000) for z in zeiten)))
+    finally:
+        time.time = echt_zeit
+        g["health_check"] = echt_health; C.update(merk); C["armed"] = False
+        L.update(alarm=False, alarm_last=None); B.update(probleme=None, look_t=None)
+        S.update(arm_state="disarmed", persons=0, present=[], recording=False, disk={}, supply={})
 
 
 def teil_schreiben(g, heim):
@@ -189,27 +274,40 @@ def teil_takt(g, heim):
     print("3) Takt und 4) ab Werk aus, Ausschalten, Ende", flush=True)
     C, S, B, tick = g["CFG"], g["STATE"], g["BST"], g["bst_tick"]
     ziel = os.path.join(heim, "Public", "moveeye-status.json")
-    n = []
-    echt = g["bst_write"]
+    n = []; schau = []; fund = [0]
+    echt, echt_health = g["bst_write"], g["health_check"]
+    g["health_check"] = lambda lang=None: (schau.append(B["lock"].locked()), {"items": [{"level": "warn"}] * fund[0]})[1]
+    S.update(arm_state="armed"); B.update(look_t=None)
     g["bst_write"] = lambda d: (n.append(d), echt(d))[1]
     ok(g["DEFAULTS"]["buero_status_on"] is False and C["buero_status_on"] is False, "ab Werk aus")
     t = 1000.0
     for i in range(200):
         tick(t + i)
     ok(n == [] and not os.path.exists(os.path.dirname(ziel)), "aus: nichts geschrieben, kein Ordner angelegt")
+    ok(schau == [], "aus: auch die Selbstdiagnose wird nicht gerufen")
     C["buero_status_on"] = True
     t = 2000.0
     for i in range(180):
         S["battery"] = {"on": True, "pct": 80 - i // 10}; S["cpu_temp"] = 50.0 + i / 10
+        S["disk"] = {"free_mb": 50000 - i * 200}; g["LED"]["alarm_last"] = time.monotonic(); B["start"] -= 10.0
         tick(t + i)
-    ok(len(n) == 3, "ruhig: jede Minute einmal, Akku und Temperatur allein schreiben nicht (%d in 3 Minuten)" % len(n))
+    ok(len(n) == 3, "ruhig: jede Minute einmal, Akku, Temperatur, freier Speicher, letzter Alarm und «seit» allein schreiben nicht (%d in 3 Minuten)" % len(n))
+    ok(len({(x["frei_gb"], x["letzter_alarm"], x["seit"]) for x in n}) == 3, "… stehen aber jede Minute neu darin")
+    ok(len(schau) == 3 and not any(schau), "Selbstdiagnose: einmal pro Minute und nie in der Sperre (%d in 3 Minuten)" % len(schau))
     n.clear(); S["persons"] = 1; tick(t + 185)
     ok(len(n) == 1 and lesen(ziel)["alarm"] == "ausgeloest" and lesen(ziel)["person"] is True, "Änderung: sofort geschrieben")
     n.clear()
     for i in range(60):
         S["persons"] = i % 2; tick(t + 186 + i)
     ok(2 <= len(n) <= 60 / g["BST_GAP"] + 1, "flackernde Erkennung: höchstens alle %g s (%d in 60 s)" % (g["BST_GAP"], len(n)))
-    S["persons"] = 0; tick(t + 300)
+    S["persons"] = 0; tick(t + 260)
+    n.clear(); S["supply"] = {"known": True, "uv_now": True}; tick(t + 266)
+    ok(len(n) == 1 and lesen(ziel)["strom"] is False, "Unterspannung: sofort geschrieben")
+    n.clear(); g["CFG"].update(armed=True, protect_level="full"); tick(t + 272); g["CFG"].update(armed=False)
+    ok(len(n) == 1 and lesen(ziel)["stufe"] == "voll", "andere Stufe: sofort geschrieben")
+    fund[0] = 2; tick(t + 278); tick(t + 300); tick(t + 330)
+    ok(lesen(ziel)["probleme"] == 2, "neue Probleme: beim nächsten Blick darin")
+    S.update(supply={}, disk={}); g["LED"]["alarm_last"] = None
     n.clear(); C["buero_status_on"] = False
     for i in range(200):
         tick(t + 301 + i)
@@ -234,7 +332,7 @@ def teil_takt(g, heim):
     B.update(stop=False, on=False, last=None); n.clear(); C["buero_status_on"] = False
     g["bst_end"]()
     ok(n == [], "sauberes Ende mit ausgeschaltetem Status: nichts geschrieben")
-    B["stop"] = False
+    B["stop"] = False; g["health_check"] = echt_health; S.update(arm_state="disarmed")
     g["DEMO"]["on"] = True; g["bst_start"](); a = B["started"]; g["DEMO"]["on"] = False
     ok(a is False, "Demo: der Ablauf startet nicht")
     side = g["testv_fixed"]("side", heim, False) if "testv_fixed" in g else {}
@@ -329,6 +427,8 @@ def teil_lauf(datei):
         ok(schalte(True) is not False, "über die Webseite eingeschaltet")
         d = warte(lambda x: x["an"] and x.get("alarm") is not None)
         ok(d is not None and list(d) == ABGEMACHT and d["alarm"] == "aus", "Datei da, genau die Schlüssel, Schutz aus (%s)" % json.dumps(d))
+        ok(d is not None and d["stufe"] is None and type(d["probleme"]) is int and d["letzter_alarm"] == 0 and type(d["frei_gb"]) is float
+           and 0 <= d["t"] - d["seit"] < 600000, "die neuen Felder im echten Lauf (Schutz aus: Stufe null)")
         ok(d is not None and stat.S_IMODE(os.stat(ziel).st_mode) == 0o600 and "4711" not in open(ziel).read(), "0600, kein Gerätename")
         schalte(False)
         d = warte(lambda x: not x["an"])
@@ -367,6 +467,7 @@ def main():
         g = lade(datei, heim)
         ok(isinstance(g.get("bst_selftest", lambda: None)(), str), "bst_selftest")
         teil_inhalt(g)
+        teil_neu(g)
         teil_schreiben(g, heim)
         teil_takt(g, heim)
         teil_schalter(datei, g, heim)
