@@ -529,6 +529,9 @@ func _layout() -> void:
 			bw = vs.x - 20.0
 			bh = minf(fr.size.y - 74.0, bw * 1.4)
 			big.position = Vector2(10, 64)
+		if UI.kacheln:
+			var kopf_: Control = big_title.get_parent()
+			KF.titel_passt(big_title, bw - _big_rand() - (kopf_.get_combined_minimum_size().x - big_title.get_minimum_size().x))
 		var inner: float = 0.0
 		if big_scroll.get_child_count() > 0:
 			inner = (big_scroll.get_child(0) as Control).get_combined_minimum_size().y

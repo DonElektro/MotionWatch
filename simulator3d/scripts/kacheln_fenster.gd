@@ -112,6 +112,8 @@ static func stil(main, on: bool) -> void:
 		if c == null:
 			_wins.erase(w)
 		elif on:
+			if not c.has_meta("k_ort"):                      # (Kacheln -> Kacheln, light / dark: the place from before stays the one)
+				c.set_meta("k_ort", [c.get_viewport_rect().size, Kacheln.alle(c).size(), c.offset_left, c.offset_top, c.offset_right, c.offset_bottom])
 			_an(main, c, w[2])
 		else:
 			aus(c)
@@ -137,6 +139,23 @@ static func _klein(win: Control, opt: Dictionary) -> void:
 			win.position = (win.get_viewport_rect().size - win.size) * 0.5
 	if opt.has("nach"):
 		(opt["nach"] as Callable).call_deferred()
+	if not win.is_inside_tree():
+		return
+	for i in (0 if eigen else 8):
+		await win.get_tree().process_frame
+		if not is_instance_valid(win) or not win.is_inside_tree() or UI.kacheln:
+			return
+	for b in Kacheln.alle(win):                              # (a button with wrapped text keeps the height of its two lines from «Kacheln»)
+		if b is Button and b.autowrap_mode != TextServer.AUTOWRAP_OFF:
+			b.update_minimum_size()
+	if win.has_meta("k_ort"):                                # (mitte(): the place and the width it had before - else it stays as wide as «Liste» needs)
+		var o: Array = win.get_meta("k_ort")
+		win.remove_meta("k_ort")
+		if win.has_meta("k_mitte") and o[0] == win.get_viewport_rect().size and o[1] == Kacheln.alle(win).size():
+			win.offset_left = o[2]
+			win.offset_top = o[3]
+			win.offset_right = o[4]
+			win.offset_bottom = o[5]
 
 
 static func kachel(b: Button, symbol: String) -> Button:

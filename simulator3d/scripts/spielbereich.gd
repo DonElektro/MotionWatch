@@ -533,6 +533,9 @@ func badge_grid(W: float) -> Control:
 	"""the badges (game and places) - shown in the Entdeckungsbuch (entdecken.gd), no longer on «Spielen»"""
 	var g := GridContainer.new()
 	g.columns = maxi(3, int(W / (86.0 if not UI.kacheln else 108.0)))
+	if UI.kacheln:                                       # (a wide font of the computer: fewer in a row, every name in two lines)
+		while g.columns > 2 and not _badges_passen(floorf((W - 6.0 * (g.columns - 1)) / g.columns)):
+			g.columns -= 1
 	g.add_theme_constant_override("h_separation", 6)
 	g.add_theme_constant_override("v_separation", 6)
 	for b in badges():
@@ -565,6 +568,14 @@ func badge_grid(W: float) -> Control:
 		v.add_child(n)
 		g.add_child(p)
 	return g
+
+
+func _badges_passen(w: float) -> bool:
+	var f := UI.apple_font()
+	for b in badges():
+		if f.get_multiline_string_size(str(b.name), HORIZONTAL_ALIGNMENT_CENTER, w, 11).y > f.get_height(11) * 2.5:
+			return false
+	return true
 
 
 func _chapter_row(c: Dictionary, W: float) -> Control:

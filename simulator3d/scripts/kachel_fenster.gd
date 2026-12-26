@@ -174,6 +174,16 @@ static func titel(t: String) -> Label:
 	return l
 
 
+static func titel_passt(l: Label, w: float) -> void:
+	"""the title of a window in one line: 22 px, smaller when the font of the computer is wider (else the window leaves the phone)"""
+	var f := l.get_theme_font("font")
+	var px := 22
+	while px > 15 and f.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > w:
+		px -= 1
+	if l.get_theme_font_size("font_size") != px:
+		l.add_theme_font_size_override("font_size", px)
+
+
 static func text(l: Label, w: float) -> void:
 	"""a text over the whole width of its card (the other styles: at least w wide, as before)"""
 	if not UI.kacheln:

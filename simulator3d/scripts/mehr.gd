@@ -444,6 +444,9 @@ func _window(title: String, icon: String, rollt := false) -> VBoxContainer:
 		tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		ic.set_meta("col", UI.ka("sym"))
 		return KF.rahmen(main, win, v)
+	if UI.kacheln:                                       # (the whole window in the picture, 4 px at each side)
+		KF.titel_passt(tl, win.get_viewport_rect().size.x - 8.0 - win.get_theme_stylebox("panel").get_minimum_size().x
+				- (hd.get_combined_minimum_size().x - tl.get_minimum_size().x))
 	var body := VBoxContainer.new()
 	body.add_theme_constant_override("separation", 8)
 	v.add_child(body)

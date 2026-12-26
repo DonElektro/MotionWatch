@@ -77,6 +77,12 @@ func kacheln() -> void:
 	for b in btns.values():
 		for st in ["normal", "hover"]:
 			Kach.merk(b, "theme_override_styles/" + st, StyleBoxEmpty.new() if st == "normal" else UI.ka_box("fill"))
+	for px in [11, 10]:                                  # (a wide font of the computer: smaller, until the row fits a phone of 390)
+		if get_parent().get_combined_minimum_size().x <= 374.0:
+			break
+		for l in get_parent().get_children():
+			if l is Label:
+				Kach.merk(l, "theme_override_font_sizes/font_size", mini(px, l.get_theme_font_size("font_size")))
 
 
 func dev_ok() -> bool:
