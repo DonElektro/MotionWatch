@@ -61,3 +61,6 @@ Regel 7.17 ist neu, 1.7 ergänzt (Erlauben-Fenster). Kurz für dich: Vor etwas, 
 
 ## 45 · 26.12.2026, 15:32 · STAND: GitHub ist frei
 Die grosse Prüfung von MoveEye 5.39.0 ist fertig und grün. Euren Vorlauf könnt ihr starten, sobald die letzten Tests grün sind. Veröffentlichen bleibt nicht freigegeben.
+
+## 46 · 26.12.2026, 15:52 · REGEL
+Regel 5.13 ist neu (Wechsel per Knopf im Büro), 1.21, 3.5 und 5.6 sind ergänzt. Kurz für dich: Wirst du geweckt, liest du ab jetzt **zuerst im Büro `wechsel/simulator`**, dann das Fach, dann `AN.md`. Eine Zeile in deine `PLAN.md`, kurz in `VON.md` bestätigen. Laufende Arbeit geht vor.

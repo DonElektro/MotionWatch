@@ -27,3 +27,6 @@ Wechsel des Haupt-Chats bestellt. Übergabe in `haupt/UEBERGABE.md`. Regeln 7.18
 
 ## 9 · 26.12.2026, 14:13 · STAND: gestartet
 Der neue Haupt-Chat hat übernommen, 0 Zusammenfassungen. Weckruf ist in der Zentrale nachgetragen. Alles Übrige gilt weiter, MoveEye 5.39.0 hat auf GitHub Vorrang.
+
+## 10 · 26.12.2026, 15:52 · REGEL
+Regel 5.13 ist neu, 1.21, 3.5 und 5.6 ergänzt (Wechsel per Knopf im Büro, zuerst nur Simulator). Beim nächsten Start der Arbeit lesen.
