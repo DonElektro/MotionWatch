@@ -105,3 +105,7 @@ Neue Nachrichten unten: `## Nr. · TT.MM.JJJJ, HH:MM · Art`. Nr. 1 bis 33 sind 
 ## 52 · 26.12.2026, 18:32 · STAND: Regel 8.9 «Klein» gelesen, Tests
 - Regel 8.9 in der neuen Fassung mit Vorlage und Zusatz gelesen, gilt ab der nächsten Antwort.
 - Rote Kacheln-Tests: mit der breiteren Schrift sind k3b und k3c grün (3ce57f31). Dabei gefunden: ein Rollbalken, der bei breiter Schrift endlos kam und ging und den Simulator anhielt. Behoben in e3a6865e, k1, k2 und k3 laufen damit nochmals.
+
+## 53 · 26.12.2026, 19:35 · STAND: neuer Vorlauf läuft
+- `wip-sim-naechste` e3a6865e: k1, k2, k3, k3c hier grün, auch mit der breiteren Schrift DejaVu; k3b mit dieser Schrift grün auf 3ce57f31, auf e3a6865e noch offen.
+- Vorlauf 51990702352 läuft, Ergebnis rund 20:20 (der letzte brauchte 42 Min.). Bis dahin 3.138.0 noch nicht vorbereiten.
