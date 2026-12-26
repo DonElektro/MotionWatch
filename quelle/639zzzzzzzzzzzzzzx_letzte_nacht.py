@@ -1,6 +1,6 @@
 #@ MoveEye – Teil 639zzzzzzzzzzzzzzx: «Letzte Nacht» (Besitzer 25.12.2026) – die Startansicht des Reiters «Verlauf»: was in der Nacht war, in einem Satz, mit Bild, Zeitband und den Wegen zu allem anderen. Hier: Daten, Merker, Adressen und Rechte; die Webseite steht in …xa, das Pi-Fenster in …xb. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: medien, programm, web
-#@ Einstieg: ln_build() (alles für Seite und Fenster), ln_satz() (der Satz), ln_mark() (Merker), ln_report_satz() (derselbe Satz für den Nachtbericht 090 / 066, Besitzer 26.12.2026 «Angleichen»), _ln_routes() (ROUTE_HOOKS: /lastnight, /api/lastnight)
+#@ Einstieg: ln_build() (alles für Seite und Fenster; Programmtext LN_BUILD_PY in der Zusatz-ZIP), ln_satz() (der Satz), ln_mark() (Merker), ln_report_satz() (derselbe Satz für den Nachtbericht 090 / 066, Besitzer 26.12.2026 «Angleichen»), _ln_routes() (ROUTE_HOOKS: /lastnight, /api/lastnight)
 #@ Überschreibt: –
 #@ Startet: –
 #@ Tests: werkzeuge/letzte_nacht_test.py, letzte_nacht_selftest
@@ -388,25 +388,7 @@ def ln_satz(d, lang):
     return {"kind": "quiet", "icon": "moon" if d["part"] else "ok", "tone": "gry" if d["part"] else "grn", "title": head, "sub": " ".join(sub + wo), "more": " ".join(wo)}
 
 
-# ---- everything for the page and the window ---------------------------------------------------------------------------------------------------
-def ln_report(end, lang):
-    """the tile «Nachtbericht»: (short line, text of the report that went out this morning or "")"""
-    h = f"{int(CFG['report_hour']) % 24:02d}:00"
-    L = STATE.get("report_last") or {}
-    try:
-        t = datetime.fromisoformat(L["t"]).timestamp() if L.get("t") else 0.0
-    except ValueError:
-        t = 0.0                                              # quiet: no usable time - as if none was sent
-    if t >= end - 60 and L.get("sent"):
-        return trf("came at {t}", lang, t=_ln_hm(t)), str(L.get("text") or "")
-    if time.time() < end + 60:
-        return (trf("comes at {t}", lang, t=h) if CFG["report_on"] else tr("is switched off", lang)), ""
-    for t, tx in reversed(_ln_log(end - 60, time.time())):       # after a restart the last report is only in the log
-        if tx.startswith("Night report sent"):
-            return trf("came at {t}", lang, t=_ln_hm(t)), ""
-    return tr("not sent" if CFG["report_on"] else "is switched off", lang), ""
-
-
+# ---- facts and the sentence for the night report (090, 066): also without the data zip ---------------------------------------------------------
 def ln_facts(a, b, part):
     """the facts of the night a … b for ln_satz() - one source for the page, the window and the night report"""
     return {"a": a, "b": b, "part": part, "sp": ln_spans(a, b), "alarms": ln_alarms(a, b), "visits": ln_visits(a, b), "pic_e": None}
@@ -425,6 +407,26 @@ def ln_report_satz(start, end, a, b, lang):
     d = ln_facts(datetime.fromisoformat(a).timestamp(), datetime.fromisoformat(b).timestamp(), end < start + timedelta(hours=span))
     st = ln_satz(d, lang)
     return "" if st["kind"] in ("quiet", "seen") else (st["title"] + ". " + st["sub"]).strip()
+
+
+# ---- everything for the page and the window ---------------------------------------------------------------------------------------------------
+# (program text in the data zip, docs/regeln/Versionierung.md «Zusatzdatei»: only the page and the window use it, without the zip both are missing)
+LN_BUILD_PY = r'''def ln_report(end, lang):
+    """the tile «Nachtbericht»: (short line, text of the report that went out this morning or "")"""
+    h = f"{int(CFG['report_hour']) % 24:02d}:00"
+    L = STATE.get("report_last") or {}
+    try:
+        t = datetime.fromisoformat(L["t"]).timestamp() if L.get("t") else 0.0
+    except ValueError:
+        t = 0.0                                              # quiet: no usable time - as if none was sent
+    if t >= end - 60 and L.get("sent"):
+        return trf("came at {t}", lang, t=_ln_hm(t)), str(L.get("text") or "")
+    if time.time() < end + 60:
+        return (trf("comes at {t}", lang, t=h) if CFG["report_on"] else tr("is switched off", lang)), ""
+    for t, tx in reversed(_ln_log(end - 60, time.time())):       # after a restart the last report is only in the log
+        if tx.startswith("Night report sent"):
+            return trf("came at {t}", lang, t=_ln_hm(t)), ""
+    return tr("not sent" if CFG["report_on"] else "is switched off", lang), ""
 
 
 def ln_build(now=None, lang=None, admin=True):
@@ -489,6 +491,8 @@ def ln_build(now=None, lang=None, admin=True):
                       "tl": tr("everything in order", L), "log": tr("all entries", L), "msgs": tr("Messages to the phone", L),
                       "rec": trf("{n} videos" if vid > 1 else "{n} video", L, n=vid) if vid else (trf("{n} pictures" if img > 1 else "{n} picture", L, n=img) if img else tr("none this night", L))},
             "report": rtext}
+'''
+zd_exec(LN_BUILD_PY and "\n" * 413 + LN_BUILD_PY, "639zzzzzzzzzzzzzzx_letzte_nacht.py")
 
 
 # ---- addresses --------------------------------------------------------------------------------------------------------------------------------
@@ -501,6 +505,8 @@ def _ln_routes(app, reply, body):
 
     @app.route("/api/lastnight")
     def api_lastnight():
+        if not LN_BUILD_PY:                                    # without the data zip the page itself says what is missing
+            return reply({"ok": False}, 503)
         r = ln_build(lang=request.args.get("lang"), admin=getattr(g_, "role", "admin") == "admin")
         if r["pic"]:
             r["pic"] = {k: v for k, v in r["pic"].items() if k != "file"}          # no path of the device in the answer
