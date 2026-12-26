@@ -17,6 +17,8 @@ const H_BREIT := 64.0
 var art := "zeile"
 var _press := Vector2.INF
 var _an := false
+var _gefaerbt := false                  # (the text colour is set once per state: every change of it asks for a new layout)
+static var laeufe := 0                  # layouts done (test: nothing moves any more once it stands)
 
 
 func _notification(what: int) -> void:
@@ -88,6 +90,7 @@ func _zeile_h(c: Control, w: float) -> float:
 
 
 func _ordnen() -> void:
+	laeufe += 1
 	var t := _sicht()
 	if t.is_empty():
 		return
@@ -113,7 +116,8 @@ func _ordnen() -> void:
 			fit_child_in_rect(t[1], Rect2(10, g.y - 10.0 - a - b, g.x - 20.0, a))
 			fit_child_in_rect(t[2], Rect2(10, g.y - 10.0 - b, g.x - 20.0, b))
 	elif art == "schalter":
-		_farbe()
+		if not _gefaerbt or (schalter() != null and schalter().button_pressed != _an):
+			_farbe()
 		var sw: Control = t.back()
 		var tx: Control = t[t.size() - 2]
 		var ss := sw.get_combined_minimum_size()
@@ -164,6 +168,7 @@ func _farbe() -> void:
 	if s == null:
 		return
 	_an = s.button_pressed
+	_gefaerbt = true
 	for c in get_children():
 		if c is Label:
 			c.add_theme_color_override("font_color", UI.farbe("an_t" if _an else "txt"))

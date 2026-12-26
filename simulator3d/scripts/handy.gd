@@ -809,6 +809,9 @@ func _big_btn(parent: Control, text: String, cb: Callable, active := false) -> B
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.add_theme_font_size_override("font_size", 15)
 	_style_btn(b, UI.ACC.darkened(0.55) if active else UI.BTN2, 12, UI.ACC if active else UI.LINE)
+	if active and UI.kacheln:                            # (white on blue, dark and light)
+		for fc in ["font_color", "font_hover_color", "font_pressed_color"]:
+			b.add_theme_color_override(fc, UI.ka("akz_t"))
 	b.pressed.connect(cb)
 	parent.add_child(b)
 	return b
@@ -961,6 +964,7 @@ func _panel(v: bool) -> void:
 	if v:
 		main.show_panel(true)
 		_panel_rand(56 if UI.kacheln else 10)
+		main.ui_root.offset_bottom = free_rect().size.y - view_size().y if UI.kacheln else 0.0   # (above the bar: else the guard makes it smaller)
 		var vs := view_size()
 		main.ui_root.offset_left = -vs.x
 		var mw: float = main.ui_root.get_combined_minimum_size().x
@@ -969,6 +973,7 @@ func _panel(v: bool) -> void:
 		main.ui_root.position.x = 0
 	else:
 		_panel_rand(10)
+		main.ui_root.offset_bottom = 0.0
 		main.ui_root.scale = Vector2.ONE
 		main.ui_root.offset_left = -392
 		if on:

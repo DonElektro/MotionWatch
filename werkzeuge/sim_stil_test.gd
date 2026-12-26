@@ -96,7 +96,7 @@ func punkte(n: Node, out := []) -> Array:
 
 func namen(l: Array) -> Array:
 	"""only kind and name (a window is built anew: the names of its functions are the same, a phone field has more texts)"""
-	return l.map(func(t): return str(t).get_slice(" pressed>", 0))
+	return l.map(func(t): return " ".join(main.no_emoji(str(t).get_slice(" pressed>", 0)).split(" ", false)))
 
 
 func abbild(root_: Node) -> Array:
@@ -111,7 +111,7 @@ func abbild(root_: Node) -> Array:
 		for sn in ["normal", "hover", "pressed", "focus", "panel"]:
 			var sb = n.get("theme_override_styles/" + sn)
 			if sb is StyleBoxFlat:
-				z += " %s:%s/%s/%d/%d/%.0f/%.0f" % [sn, sb.bg_color.to_html(), sb.border_color.to_html(), sb.border_width_left, sb.corner_radius_top_left,
+				z += " %s:%s/%s/%d/%d/%.0f/%.0f" % [sn, sb.bg_color.to_html(), sb.border_color.to_html() if sb.border_width_left > 0 else "-", sb.border_width_left, sb.corner_radius_top_left,
 						sb.content_margin_top, sb.expand_margin_top]
 			elif sb != null:
 				z += " %s:%s" % [sn, sb.get_class()]
@@ -127,6 +127,7 @@ func abbild(root_: Node) -> Array:
 
 
 func gleich(was: String, a: Array, b: Array) -> void:
+	schritt(was)
 	eq(was + ": Anzahl", b.size(), a.size())
 	var n := 0
 	for i in mini(a.size(), b.size()):
@@ -169,8 +170,13 @@ func grund(n: Node) -> Color:
 	return UI.ka("bg")
 
 
+func schritt(t: String) -> void:
+	print("  %.1f s  %s" % [Time.get_ticks_msec() / 1000.0, t])
+
+
 func aussehen(was: String, root_: Node) -> void:
 	"""contrast, plain surfaces and tap targets of everything visible under root_"""
+	schritt(was)
 	var hell: bool = UI.theme_now == "light"
 	var texte := 0
 	for n in Kacheln.alle(root_):
@@ -202,8 +208,10 @@ func _kacheln_test(punkte_kl: Array) -> void:
 	main._fold_all("close", true)
 	await wait(0.6)
 	var bild_li := abbild(main.ui_root)
+	schritt("Kacheln setzen")
 	ok("Kacheln setzen", bool(main.control({"action": "set", "id": "ui_stil", "value": "kacheln"}).get("ok", true)))
 	await wait(0.8)
+	schritt("Kacheln gesetzt")
 	eq("Kacheln: Wert", main.ui_stil, "kacheln")
 	ok("Kacheln: UI", UI.kacheln and UI.apple)
 	# the values of MoveEye (639zzzzzzzzzzzzzv, --k-…)
@@ -213,12 +221,17 @@ func _kacheln_test(punkte_kl: Array) -> void:
 		eq("Wert hell " + w[0], UI.KA_HELL[w[0]].to_html(false), w[2])
 		var c: Color = UI.KA_HELL[w[0]]
 		ok("hell: zweimal umgedreht = gleich " + w[0], UI.vor(UI.vor(c)).is_equal_approx(c))
-	eq("Kacheln: dieselben Menüpunkte im Bedienfeld", JSON.stringify(punkte(main.ui_root)), JSON.stringify(punkte_kl))
+	gleich("Kacheln: dieselben Menüpunkte im Bedienfeld", punkte_kl, punkte(main.ui_root))
 	var felder := 0
 	for n in Kacheln.alle(main.ui_root):
 		if n is Gitter:
 			felder += n.get_child_count()
 	ok("Kacheln: Felder im Gitter (%d)" % felder, felder > 60)
+	var l0: int = Feld.laeufe
+	var t0 := Time.get_ticks_msec()
+	for _i in 10:
+		await process_frame
+	ok("Kacheln: das Bedienfeld steht still (%d Anordnungen in 10 Bildern, %d ms)" % [Feld.laeufe - l0, Time.get_ticks_msec() - t0], Feld.laeufe - l0 < 30)
 	eq("Karte rund 22", UI.ka_box("panel").corner_radius_top_left, 22)
 	for th in ["dark", "light"]:
 		main.mehr.set_theme(th)
@@ -294,8 +307,8 @@ func _kacheln_test(punkte_kl: Array) -> void:
 	for t in listen["classic"][1]:
 		if not main.handy.KURZ.has(t) and not t.to_upper() == t:
 			ok("Handy Mehr: «%s» fehlt" % t, t in listen["kacheln"][1])
-	eq("Spielen: dieselben Knöpfe", JSON.stringify(listen["kacheln"][2]), JSON.stringify(listen["classic"][2]))
-	main.handy.set_mode("auto")
+	gleich("Spielen: dieselben Knöpfe", listen["classic"][2], listen["kacheln"][2])
+	main.handy.set_mode("tablet")
 	root.size = alt
 	await wait(1.0)
 	main._fold_all("close", true)
@@ -307,11 +320,24 @@ func _kacheln_test(punkte_kl: Array) -> void:
 
 func _run() -> void:
 	for _i in 600:
-		if main.get("ui_root") != null and main.get("conn_body") != null and main.get("mehr") != null:
+		if main.get("ui_root") != null and main.get("conn_body") != null and main.get("mehr") != null and main.get("handy") != null:
 			break
 		await wait(0.1)
+	if main.get("mini_box") != null:                       # (headless counts as minimized: no small box, the real window)
+		main.mini_box.auto = false
+		if main.mini_box.mini:
+			main.mini_box.leave()
+	root.size = Vector2i(1280, 800)
+	main.handy.set_mode("tablet")
 	await wait(4.0)
 	main.eco_idle = false
+	main.show_panel(true)
+	for _i in 600:                                         # (the children's panel comes last, after the pictures of the visitors)
+		if main.kids != null:
+			break
+		await wait(0.1)
+	await wait(1.0)
+	eq("Fenstergrösse", root.size, Vector2i(1280, 800))
 	# 1. ab Werk Klassisch, genau die alten Werte
 	eq("ab Werk", main.ui_stil, "classic")
 	eq("UI.apple ab Werk", UI.apple, false)
@@ -340,6 +366,7 @@ func _run() -> void:
 	main._fold_all("close", true)
 	main.UI.set_open(main.conn_body, true)
 	await wait(0.6)
+	schritt("Klassisch")
 	var bild_kl := abbild(main.ui_root)
 	var punkte_kl := punkte(main.ui_root)
 	ok("Menüliste gefüllt (%d)" % punkte_kl.size(), punkte_kl.size() > 200)

@@ -152,6 +152,7 @@ static func aus(root: Node) -> void:
 	for n in alle(root):
 		zurueck(n)
 		if n is Feld:
+			n._gefaerbt = false
 			n.queue_sort()
 			n.queue_redraw()
 

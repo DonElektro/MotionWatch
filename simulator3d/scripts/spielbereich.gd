@@ -467,6 +467,8 @@ func _paint() -> void:
 	cl.text = T.t("Schliessen")
 	cl.pressed.connect(close)
 	bt.add_child(cl)
+	if UI.kacheln:
+		preload("res://scripts/kacheln.gd").masse(_body)     # (before the height of the list is worked out)
 
 
 func _hoehe_einpassen(sc: ScrollContainer) -> void:
