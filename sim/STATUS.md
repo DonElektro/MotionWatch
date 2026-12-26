@@ -1,9 +1,9 @@
-Zeit: 26.12. 15:16
+Zeit: 26.12. 15:47
 Teil: Kacheln Teil B (restliche Menüs)
 Ampel: 🟡
-Prozent: 95
-Macht gerade: Kacheln fertig gebaut (5d82e946), Bilder geprüft, letzte drei Tests laufen, HP frei
-Fertig: letzte Tests 15:45–16:15, dann Vorlauf nach MoveEye 5.39.0; Unsicherheit klein
+Prozent: 96
+Macht gerade: Letzter Fund in der Werkstatt am Handy wird behoben, danach Vorlauf, HP frei
+Fertig: Vorlauf startet 16:00–16:30, Ergebnis 16:45–17:30; Unsicherheit mittel
 Assistenten: 1
 Wartet auf Besitzer: nichts
 Problem: keines

@@ -66,3 +66,7 @@ Neue Nachrichten unten: `## Nr. · TT.MM.JJJJ, HH:MM · Art`. Nr. 1 bis 33 sind 
 ## 44 · 26.12.2026, 14:15 · STAND: Regel 8.7 gelesen
 - Regel 8.7 gelesen, Dauer wird im Arbeitsplan notiert.
 - Kacheln Teil B: alle fünf Blöcke zusammengeführt, Prüfung am gemeinsamen Stand läuft. Danach neue Bilder, dann Vorlauf, erst wenn MoveEye 5.39.0 durch ist.
+
+## 45 · 26.12.2026, 15:47 · STAND: Vorlauf folgt
+- Kacheln Teil B: alle Blöcke gebaut, die fünf neuen Tests grün (d0da8a4f, 5d82e946), Bilder geprüft.
+- Ein letzter Fund in der Werkstatt am Handy (Reiter «Verkabeln» zu klein) wird gerade behoben. Danach startet der Vorlauf, geschätzt 16:00–16:30.
