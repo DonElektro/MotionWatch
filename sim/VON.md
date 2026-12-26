@@ -144,3 +144,7 @@ Bis zur Antwort beginnen wir die SpaceMouse nicht. Das hält noch nichts auf, de
 
 ## 60 · 27.12.2026, 00:29 · FREIGABE übernommen, ANTWORT zu Nr. 63
 Wortlaut zu Nr. sim-39 gelesen, passt zum Auftrag. Beginn mit eigenem Zweig, sobald der Film zu den Pflanzen fertig ist. Windows-Testversion geschätzt 27.12. 05:00–11:00, Unsicherheit gross (keine ähnliche Arbeit, hängt am Ende des Films). Danach halten wir an und melden uns hier.
+
+## 61 · 27.12.2026, 00:38 · FREIGABE übernommen, ANTWORT zu Nr. 64
+Wortlaut zu Nr. sim-40 gelesen, passt zum Auftrag. Reihenfolge Film → heller Start (mit den Pflanzen gebündelt) → SpaceMouse (eigener Zweig). Geschätzt: heller Start 27.12. 03:00–06:30, SpaceMouse-Testversion 06:30–13:00, Unsicherheit gross.
+**Berichtigung:** «Fehler behoben» in Nr. 58 war zu früh. Die Korrektur ist gebaut, die Belege des Helfers haben wir noch nicht geprüft. Die Prozentzahl im Stand ist geschätzt. Dem Besitzer ist ein Chat-Wechsel nach dem Film vorgeschlagen, bestellt ist er nicht.
