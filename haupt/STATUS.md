@@ -1,10 +1,10 @@
-Zeit: 26.12. 22:44
+Zeit: 26.12. 23:03
 Teil: Sim 3.138.0
-Ampel: 🟡
-Prozent: 97
-Macht gerade: wartet, Probe zum Veröffentlichen ohne Rot
-Fertig: offen, wartet nach der Probe auf die Freigabe
+Ampel: 🟢
+Prozent: 100
+Macht gerade: Sim 3.138.0 ist veröffentlicht, Schlusskontrolle auf main läuft
+Fertig: 23:03
 Assistenten: 0
-Wartet auf Besitzer: Freigabe Sim 3.138.0, Probe Eingabegerät, Test Lebenszeichen
+Wartet auf Besitzer: Probe Eingabegerät, Test Lebenszeichen
 Problem: keines
 Modell: Opus 5.6

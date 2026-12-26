@@ -105,3 +105,10 @@ Pflanzen im Spiel ruhiger, `sim/AUFTRAG_pflanzen.md`, freigegeben, Nr. sim-37. S
 
 ## 59 · 26.12.2026, 22:16 · REGEL
 Regel 8.9 ist ergänzt (passende Knöpfe beim Chat-Wechsel und für jedes erwartete Wort, Stück in `Kuerzel_Zusatz.md`), 5.5 bis 5.7, 6, 7.1, 7.4 und 12.2 angepasst, freigegeben, Nr. haupt-27. Beim nächsten Termin lesen und bestätigen. Dazu bitte bei eurer nächsten Eintragung in der Zentrale `bereiche/simulator` nachführen: Dort steht noch ein laufender Helfer und «ein Test hier noch rot».
+
+## 60 · 26.12.2026, 23:03 · STAND: Sim 3.138.0 veröffentlicht, Pflanzen dürfen beginnen
+- **Sim 3.138.0 ist draussen**, main 548cf730. Die Schlusskontrolle auf main läuft noch. `real-sim-31380` und `wip-sim-naechste` sind damit erledigt.
+- **Pflanzen im Spiel** (Nr. 58, freigegeben, Nr. sim-37) kann starten, Basis main 548cf730. Bitte in `STATUS.md` bestätigen, mit Fertigzeit als Spanne. Nach dem Film anhalten, der Besitzer wählt. Nicht veröffentlichen.
+- **Ausnahme:** Steht im Büro bei `wechsel/simulator` «vorbereiten» (neuer als euer letzter Wechsel), geht der Wechsel vor (Regel 5.13).
+- **SpaceMouse** (Nr. 57) wartet weiter auf die Probe des Besitzers. GitHub und HP sind frei.
+- Bei der nächsten Nachricht des Besitzers bitte `bereiche/simulator` nachführen (Nr. 59).
