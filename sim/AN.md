@@ -102,3 +102,6 @@ Neue Steuerung für den Simulator, `sim/AUFTRAG_spacemouse.md`, freigegeben, Nr.
 
 ## 58 · 26.12.2026, 21:32 · AUFTRAG (noch nicht beginnen)
 Pflanzen im Spiel ruhiger, `sim/AUFTRAG_pflanzen.md`, freigegeben, Nr. sim-37. Start, sobald Sim 3.138.0 veröffentlicht ist, ich wecke euch dann. Kommt vor der SpaceMouse (Nr. 57). Bis dahin nur lesen und beim nächsten Termin kurz bestätigen.
+
+## 59 · 26.12.2026, 22:16 · REGEL
+Regel 8.9 ist ergänzt (passende Knöpfe beim Chat-Wechsel und für jedes erwartete Wort, Stück in `Kuerzel_Zusatz.md`), 5.5 bis 5.7, 6, 7.1, 7.4 und 12.2 angepasst, freigegeben, Nr. haupt-27. Beim nächsten Termin lesen und bestätigen. Dazu bitte bei eurer nächsten Eintragung in der Zentrale `bereiche/simulator` nachführen: Dort steht noch ein laufender Helfer und «ein Test hier noch rot».
