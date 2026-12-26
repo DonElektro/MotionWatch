@@ -1,6 +1,44 @@
 {
- "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0 bis 3.137.0: zum Korrekturlesen.",
+ "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0 bis 3.138.0: zum Korrekturlesen.",
  "sim": {
+  "3.138.0": {
+   "punkte": [
+    {
+     "id": "stil_kacheln",
+     "ziel": {
+      "sim_einstellung": "ui_stil"
+     },
+     "name": {
+      "de": "Neuer Stil «Kacheln» für alle Menüs",
+      "en": "New “Tiles” style for all menus",
+      "fr": "Nouveau style «Tuiles» pour tous les menus",
+      "it": "Nuovo stile «Riquadri» per tutti i menu",
+      "rm": "Nov stil «Quadrels» per tut ils menus"
+     },
+     "text": {
+      "de": "Grosse Kacheln mit Symbol, hell oder dunkel, am Handy gut lesbar. Einschalten unter System → Grafik → Stil. «Klassisch» und «Liste» bleiben, ab Werk gilt «Klassisch».",
+      "en": "Large tiles with a symbol, light or dark, easy to read on the phone. Switch it on under System → Graphics → Style. “Classic” and “List” remain, the default is “Classic”.",
+      "fr": "De grandes tuiles avec un symbole, claires ou sombres, bien lisibles sur téléphone. À activer sous Système → Graphisme → Style. «Classique» et «Liste» restent, «Classique» est le réglage d’origine.",
+      "it": "Grandi riquadri con un simbolo, chiari o scuri, ben leggibili sul telefono. Si attiva sotto Sistema → Grafica → Stile. «Classico» ed «Elenco» restano, di fabbrica vale «Classico».",
+      "rm": "Gronds quadrels cun in simbol, cler u stgir, bain legibels sin il telefonin. Activar sut Sistem → Grafica → Stil. «Classic» e «Glista» restan, da fabrica vala «Classic»."
+     },
+     "link": {
+      "de": "Zum Stil ›",
+      "en": "To the style ›",
+      "fr": "Vers le style ›",
+      "it": "Allo stile ›",
+      "rm": "Tar il stil ›"
+     }
+    }
+   ],
+   "klein": {
+    "de": "Camp aufstellen am Handy: Die Leiste steht in zwei Reihen und verdeckt nichts mehr.\nFrei erkunden: Die Meldung bei einem Fund wartet, bis Rucksack oder Tagestouren zu sind.\nEntdeckungsbuch: Es passt jetzt ganz aufs Handy.\nBergtal: Die Entdeckung mit dem verspäteten Murmeltier gelingt wieder, nur nicht im Winter und bei Dunkelheit.\nSymbole: Auf manchen PCs erschienen leere Kästchen, jetzt sind die Symbole gezeichnet.",
+    "en": "Setting up camp on the phone: the bar has two rows and no longer covers anything.\nFree exploring: the message for a find waits until the backpack or day tours are closed.\nDiscovery book: it now fits the phone completely.\nMountain valley: the discovery with the late marmot works again, except in winter and in the dark.\nSymbols: some PCs showed empty boxes, now the symbols are drawn.",
+    "fr": "Monter le camp sur téléphone : la barre a deux rangées et ne cache plus rien.\nExploration libre : le message d’une trouvaille attend que le sac à dos ou les randonnées soient fermés.\nLivre des découvertes : il tient maintenant en entier sur le téléphone.\nVallée : la découverte de la marmotte en retard fonctionne de nouveau, sauf en hiver et dans l’obscurité.\nSymboles : certains PC affichaient des cases vides, les symboles sont maintenant dessinés.",
+    "it": "Montare il campo sul telefono: la barra ha due file e non copre più nulla.\nEsplorazione libera: il messaggio di un ritrovamento aspetta che lo zaino o le escursioni siano chiusi.\nLibro delle scoperte: ora ci sta tutto sul telefono.\nValle: la scoperta della marmotta in ritardo riesce di nuovo, tranne in inverno e al buio.\nSimboli: su alcuni PC apparivano caselle vuote, ora i simboli sono disegnati.",
+    "rm": "Installar il champ sin il telefonin: la trav ha duas retschas e na cuvra nagut pli.\nExplorar libramain: il messadi tar in chat spetga fin che la tastga u las turas dal di èn serradas.\nCudesch da scuvertas: el ha uss tut plazza sin il telefonin.\nVal: la scuverta cun la muntanella tardiva reussescha puspè, danor l’enviern ed en la stgiradetgna.\nSimbols: sin intgins PCs cumparivan chaschas vidas, uss èn ils simbols dissegnads."
+   }
+  },
   "3.137.0": {
    "punkte": [
     {
