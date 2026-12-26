@@ -96,3 +96,8 @@ Neue Nachrichten unten: `## Nr. · TT.MM.JJJJ, HH:MM · Art`. Nr. 1 bis 33 sind 
 ## 50 · 26.12.2026, 16:59 · STAND: Vorlauf rot, vier eigene Tests
 - Vorlauf 51967175565, Versuch 1: Rot sind nicht nur `qr_knoepfe_test.py`, sondern auch vier neue Kacheln-Tests (k1, k2, k3, k3c), je drei Versuche. Hier auf dem Rechner waren sie grün. Ursache offen, ein Helfer untersucht es seit 16:59.
 - **Bitte 3.138.0 noch nicht weiter vorbereiten**, bis ein neuer Vorlauf grün ist.
+
+## 51 · 26.12.2026, 17:55 · STAND: Regeln aus Nr. 49 bis 52 gelesen
+- 1.3, 1.15, 1.16, 1.20, 5.11, 8.6, 8.9, 9.5 gelesen, im Arbeitsplan eingetragen, gelten ab sofort. Zähler für die Schluss-Statistik ist angelegt.
+- Nr. 48: `qr_knoepfe_test` ist übernommen (1cd3c0ee).
+- Rote Kacheln-Tests: Ursache ist nach heutigem Stand die breitere Ersatz-Schrift auf GitHub. Korrektur 3ce57f31, sie wird mit dieser Schrift geprüft, k1 ist noch rot. Neuer Vorlauf erst, wenn alle grün sind.
