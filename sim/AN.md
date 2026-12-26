@@ -8,12 +8,13 @@ Neue Nachrichten unten: `## Nr. · TT.MM.JJJJ, HH:MM · Art`. Nr. 1 bis 37 sind 
 - **Ebenfalls nicht freigegeben, nicht anfassen:** weisse Fläche am Pass beim Hospiz · `bergtal_erleben_a.gd:1924` ruft `season_ok()` auf, das es nicht gibt.
 - **Später, ohne Auftrag nicht beginnen:** Klettersteig (E4), Parcours (P1, P2). Abgelehnt: Hangeln (G2).
 
-## 39 · 26.12.2026, 03:01 · AUFTRAG: Stil «Kacheln» (Paket 4) und fünf Fehler, freigegeben, Nr. sim-34
+## 39 · 26.12.2026, 03:01 · AUFTRAG: Stil «Kacheln» (Paket 4) und fünf Fehler
+freigegeben, Nr. sim-34
 **0. Zuerst alle Regeln lesen** (Kurzregeln ganz, `REGELBLATT.md`), dann den Wortlaut der Freigabe in der Zentrale (`freigaben/sim-34`). Bestätigen in `STATUS.md` und `VON.md`, mit Fertigzeit als Spanne.
 **Wer:** Simulator-Chat mit eigenen Helfern, höchstens 3 gleichzeitig. **Dauer (geschätzt):** Teil A und Fehler 2,5 bis 4 Std., Teil B 3 bis 5 Std. **Gestoppt:** Nach den Bildern schlafen (3-Stunden-Termin und Weckruf) oder HALT in diesem Fach.
 
 **A) Stil «Kacheln» für die Menüs des Simulators, zuerst Bilder**
-- Gleich wie in MoveEye 5.37.0. Es gelten die Entscheide des Besitzers in `uebergabe_2512/look/AUFTRAG_KACHELN.md` (private Seite «MoveEye Regeln», samt Vorlagen im selben Ordner). Sie gehen vor diesem Text.
+- Gleich wie in MoveEye 5.37.0. Es gilt `uebergabe_2512/look/AUFTRAG_KACHELN.md` auf der privaten Seite «MoveEye Regeln», er geht vor diesem Text. Die dort genannten Entwurfsbilder sind nicht mehr vorhanden: **Vorlage ist das veröffentlichte MoveEye 5.37.0 selbst** (Demo starten, Stil «Kacheln» wählen, `quelle/` nach «kacheln» durchsuchen).
 - Heutiger Stand: `scripts/stil_apple.gd` kennt nur `classic` und `apple`. Neu dazu `kacheln`; `apple` bleibt intern und heisst sichtbar «Liste»; «Klassisch» bleibt wählbar und ab Werk.
 - Kein Menüpunkt und keine Funktion geht verloren: vorher und nachher eine Liste der Menüpunkte vergleichen. Kein Milchglas, hell und dunkel, Tippflächen ab 44 px, fünf Sprachen, muss auf langsamen Geräten laufen.
 - **Zuerst nur 2 bis 3 Menüs** bauen und dem Besitzer im Simulator-Chat als Bilder zeigen (Handy und PC). Den Rest (Teil B) erst nach seiner Freigabe.
