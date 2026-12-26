@@ -191,12 +191,13 @@ def warte_k(pg, wo, k, was, s=40):
 
 
 def vorhersage(regen_in=None, tmin=8, boen=22, got=None):
-    """a stored forecast (Open-Meteo form) for 48 hours; regen_in: rain from that hour on"""
+    """a stored forecast (Open-Meteo form) for 48 hours; regen_in: rain from that hour on. The coldest / windiest hour is the next one (i = 1):
+    from 4 to 7 o'clock the night has only 1-3 hours left, before that the test was red then (26.12.2026)"""
     t0 = int(time.time() // 3600) * 3600
     T = [t0 + 3600 * i for i in range(48)]
     return {"got": int(got or time.time() - 600), "utc_offset_seconds": 0, "hourly": {
-        "time": [time.strftime("%Y-%m-%dT%H:%M", time.gmtime(t)) for t in T], "temperature_2m": [tmin + (i % 3) for i in range(48)],
-        "precipitation": [1.2 if regen_in is not None and i > regen_in else 0.0 for i in range(48)], "wind_gusts_10m": [boen - (i % 4) for i in range(48)],
+        "time": [time.strftime("%Y-%m-%dT%H:%M", time.gmtime(t)) for t in T], "temperature_2m": [tmin + (i + 2) % 3 for i in range(48)],
+        "precipitation": [1.2 if regen_in is not None and i > regen_in else 0.0 for i in range(48)], "wind_gusts_10m": [boen - (i + 3) % 4 for i in range(48)],
         "weather_code": [61 if regen_in is not None and i > regen_in else 2 for i in range(48)]}}
 
 

@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-25 22:29",
+ "generated": "2026-12-26 09:07",
  "versions": [
+  {
+   "version": "5.38.0",
+   "file": "webcam_bewegung_5_38_0.py",
+   "url": "",
+   "sha256": "edeea8dc927c9d4683574805b2bfa752c6845805f0369dafa15d92bb440b8963",
+   "date": "2026-12-26 09:07",
+   "notes": "«Heute Nacht bewachen» zeigt nach dem Antippen ein Fenster mit Countdown, «Ist das Feuer aus?» und dem Nachtwetter (Warnung bei Regen, Schnee, Frost und Böen ab 50 km/h) und wieder sichtbar, was noch fehlt; der Schutz startet immer sofort. «Nochmals prüfen» von Hand geht auch bei laufendem Schutz. Web und Pi-Fenster, fünf Sprachen.",
+   "size": 3986202,
+   "sig": "d48b82e1a51aac0427de2dd48eb3a75bce6fed0e2a88e2a84ab7e4fcf33dcec759d33ca8f812865be08ec5838c977c214392c0b516e5bc810d1e492a8a6df309",
+   "data": {
+    "file": "moveeye_daten_5_38_0.zip",
+    "url": "",
+    "sha256": "294f8bb1fe85d9057ae66cd2433c32126000f5ac74fa2e399d658b54730340a0",
+    "size": 29680422,
+    "sig": "e1e7179bd22326404fb6ad0bb7b42a969105338696a875e2274dccd2f82049cc6ba51dc33792f18bc3d80d376842cbaf9a22cd36c272df0730f1e1190cc34a0f"
+   }
+  },
   {
    "version": "5.37.0",
    "file": "webcam_bewegung_5_37_0.py",

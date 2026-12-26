@@ -6,7 +6,7 @@
 #@   Zeilen baut), 639wl («lk»: Klappen / Karten), 639wm («km»: Karten Mehr)
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/ruhig_zeigen_test.py, werkzeuge/untermenues_wie_radio_test.py
+#@ Tests: werkzeuge/ruhig_zeigen_test.py, werkzeuge/untermenues_wie_radio_test.py, werkzeuge/direktlink_langsam_test.py
 #@ Entscheide: «Einfachste Lösung, für alle Seiten» (Besitzer 17.12.2026 13:44, Codewort): im gemeinsamen Seitenkopf jede Seite unsichtbar,
 #@   bis ihr Umbau fertig ist, Rückfall spätestens nach 2 s (auch bei JS-Fehler); die Umbau-Teile melden «fertig», Seiten ohne Umbau
 #@   gleich nach dem Laden zeigen; nur den Inhalt verstecken, Kopfzeile / × sofort sichtbar; Drucken / PDF unverändert; kein Verhalten
@@ -29,6 +29,8 @@
 #      <main>, pointer-events:none). Das Fenster deckt die Seite darunter ab (Ganze Seite) bzw. dunkelt sie ab.
 #   4. Rückfall: 2 s nach dem Seitenanfang wird immer gezeigt (ein Teil meldet nie «fertig», JS-Fehler). Nur für Tests:
 #      window.MW_BAU_MAX_MS (vor der Seite gesetzt, z. B. Playwright add_init_script) ändert die 2 s.
+#      Ein Hauptteil, der sich erst nach dem Rückfall meldet (langsames Gerät: die Seite lädt länger als 2 s), hält nichts mehr auf, aber
+#      wartet(name) sagt es richtig (5.38.0: Links ?open= / ?setting= / #s=… warten darauf, linkWarten in 530).
 #   <html data-mw-bau="fertig|rueckfall" data-mw-bau-offen="wer noch wartete"> und MWBAU.ms (ms seit Seitenanfang) für Tests. Jedes fertig() schickt das Ereignis
 #   «mwbau» (detail = name) an document: ist «seite» fertig, baut / malt der Mehr-Stil gleich, statt auf seinen Takt (0,7 / 1 s) zu warten.
 # ----------------------------------------------------------------------------
@@ -41,7 +43,7 @@ RZ_HEAD = ("<style id=\"mw-bau-css\">@media screen{html.mw-bau body:not(.fx-open
            "if(o.length)H.setAttribute('data-mw-bau-offen',o.join(' '));B.ms=Date.now()-t0;}"
            "function pr(){if(an||!dcl)return;var k=++n;setTimeout(function(){if(k!==n||an)return;var x;"
            "for(x in w)if(w[x]===1)return;end=1;for(x in w)if(w[x])return;zeig('fertig');},0);}"
-           "var B=window.MWBAU={warte:function(x,nach){if(an||(nach&&end&&(!kt||nd[x])))return;if(nach&&end)nd[x]=1;if(w[x]!==1)w[x]=nach?2:1;},"
+           "var B=window.MWBAU={warte:function(x,nach){if((an&&nach)||(nach&&end&&(!kt||nd[x])))return;if(nach&&end)nd[x]=1;if(w[x]!==1)w[x]=nach?2:1;},"
            "fertig:function(x){w[x]=0;if(!an){kt=1;setTimeout(function(){kt=0;},0);try{D.dispatchEvent(new CustomEvent('mwbau',{detail:x}));}catch(e){}}pr();},"
            "wartet:function(x){return !!w[x];},ms:0};"
            "H.classList.add('mw-bau');"
