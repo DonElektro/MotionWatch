@@ -124,6 +124,9 @@ func _process(dt: float) -> void:
 	if quer:                                                 # phone across: between the edge buttons and the stick, below the compass
 		var m: Rect2 = person.touch.mitte()
 		knopf.position = Vector2(m.position.x + maxf(0.0, (m.size.x - knopf.size.x) * 0.5), m.position.y + 94.0)
+	var c = person.camp
+	if c != null and c.vorschau != "" and c._leiste.get_global_rect().intersects(Rect2(knopf.position, knopf.size)):
+		knopf.visible = false                                 # (sim-34: it waits like the edge buttons while the bar of «Camp» needs the room)
 
 
 func info() -> Dictionary:
