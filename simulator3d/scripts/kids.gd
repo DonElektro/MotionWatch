@@ -124,6 +124,8 @@ func _build() -> void:
 	_count_row.add_theme_constant_override("separation", 6)
 	_count_row.visible = false
 	add_child(_count_row)
+	if _snd != null:                                     # built again: the sound player stays behind the rest, like the first time
+		move_child(_snd, -1)
 
 
 func _title(t: String) -> void:
