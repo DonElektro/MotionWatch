@@ -999,7 +999,7 @@ func _build_ui() -> void:
 	panel.add_theme_stylebox_override("panel", UI.box(UI.PANEL, UI.LINE, 0, 10, 1))
 	row.add_child(panel)
 	_w["panel"] = panel
-	KF.fenster.call_deferred(main, panel, {"rund": 0, "rand": 12, "bauen": func(): if layer != null: layer.layer = 63 if UI.kacheln else 62})   # (above «Hell» of the panel behind)
+	KF.fenster.call_deferred(main, panel, {"rund": 0, "rand": 12, "bauen": _stil_neu})   # (above «Hell» of the panel behind)
 	layer.layer = 63 if UI.kacheln else 62
 	var pv := VBoxContainer.new()
 	pv.add_theme_constant_override("separation", 8)
@@ -1632,6 +1632,23 @@ func set_tab(t: String) -> void:
 	if grp != "" and _gruppen.has(grp):
 		UI.set_open(_gruppen[grp], true)
 	_sync_servo_sliders()
+
+
+func _stil_neu() -> void:
+	"""after «Stil» or light / dark changed: the parts the lab paints itself"""
+	if not is_open() or layer == null:
+		return
+	layer.layer = 63 if UI.kacheln else 62
+	for b in sym_knoepfe():
+		if b.has_meta("k_an"):
+			_paint_btn(b, bool(b.get_meta("k_an")[0]))
+	for tb in TABS:
+		if _w.get("tab_" + tb[0]) != null:
+			_paint_tab(_w["tab_" + tb[0]], tb[0] == tab and _such == "")
+	for x in VIEWS:
+		if _w.get("view_" + x[0]) != null:
+			_paint_btn(_w["view_" + x[0]], x[0] == view)
+	_paint_chips()
 
 
 func _paint_tab(b: Button, on: bool) -> void:

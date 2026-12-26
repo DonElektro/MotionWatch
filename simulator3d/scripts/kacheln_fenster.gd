@@ -248,7 +248,12 @@ static func _knopf(b: Button, opt: Dictionary, flach: bool) -> void:
 		Kacheln.merk(b, "custom_minimum_size", Vector2(44, 44))
 		Kacheln.merk(b, "size_flags_vertical", Control.SIZE_SHRINK_CENTER)
 		Kacheln.merk(b, "theme_override_font_sizes/font_size", 20)
-		for c in b.get_children():                          # (a drawn × of its own size: in the middle)
+		for c in b.get_children():                          # (a drawn × of its own size: in the middle, in the colour of the text)
+			if c.has_meta("col"):
+				if not c.has_meta("k_col"):
+					c.set_meta("k_col", c.get_meta("col"))
+				c.set_meta("col", UI.ka("txt"))
+				c.queue_redraw()
 			if c is Control and c.anchor_right == 0.0:
 				Kacheln.merk(c, "position", ((Vector2(44, 44) - c.custom_minimum_size) * 0.5).floor())
 			elif c is Control:
@@ -261,7 +266,7 @@ static func _knopf(b: Button, opt: Dictionary, flach: bool) -> void:
 static func _umbruch(b: Button) -> void:
 	"""a button as wide as its column: a long name breaks into two lines instead of making the window wider"""
 	var p := b.get_parent()
-	if b.text != "" and (p is VBoxContainer or (p is GridContainer and (b.size_flags_horizontal & Control.SIZE_EXPAND) != 0)) \
+	if b.text != "" and not (b is OptionButton) and (p is VBoxContainer or (p is GridContainer and (b.size_flags_horizontal & Control.SIZE_EXPAND) != 0)) \
 			and (b.size_flags_horizontal & Control.SIZE_FILL) != 0:
 		Kacheln.merk(b, "autowrap_mode", TextServer.AUTOWRAP_WORD_SMART)
 
@@ -462,6 +467,10 @@ static func aus(win: Control) -> void:
 	for n in Kacheln.alle(win):
 		if not is_instance_valid(n):
 			continue
+		if n.has_meta("k_col"):
+			n.set_meta("col", n.get_meta("k_col"))
+			n.remove_meta("k_col")
+			n.queue_redraw()
 		if not n.has_meta("k_in"):
 			if n is Button and n.has_meta("k_feld") and not n.has_meta("k_innen"):
 				n.remove_meta("k_feld")
