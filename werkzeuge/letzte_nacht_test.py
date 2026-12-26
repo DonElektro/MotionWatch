@@ -153,6 +153,8 @@ def gleich(was, **kw):
     for L in ("de", "en", "fr", "it", "rm"):
         nacht(**kw); r = bau(lang=L); satz = z(r).replace(" | ", ". "); b, h = bericht(L)
         ok(b.startswith(satz + " (20–07 ") and h.startswith(satz + " (20–07 "), "Nachtbericht und Nachricht wie die Seite, %s, %s: %s || %s" % (was, L, b, h))
+        kurz = ns["push_short"]({"event": "info", "text": h, "info_title": "{name}: " + ns["tr"]("night report")})["text"]      # the phone shows one line: the title of the page
+        ok(kurz == r["st"]["title"].replace("\u00a0", " "), "Zeile auf dem Handy = Titel der Seite, %s, %s: %s" % (was, L, kurz))
 gleich("Schutz nicht an", prot=(), armed=False)
 gleich("Tagebuch aus", seg=TAG, diary_on=False)
 gleich("Tagebuch war aus, am Morgen ein", seg=TAG)
