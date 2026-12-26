@@ -893,12 +893,14 @@ def health_ack():
 
 def start_tell(key, title, text):
     """a problem found at the start (key: line of the self-check): while armed the guard watch sends it as an alarm (140), otherwise
-    one info push goes out here"""
+    one info push goes out here. Never both: whoever sends first notes it in last_push (the brake of the guard watch, 6 h)"""
     time.sleep(40)
-    if is_armed():
-        time.sleep(150)
-        if key in GUARD_WATCH["last_push"]:
-            return
+    end = time.monotonic() + 240
+    while is_armed() and time.monotonic() < end and key not in GUARD_WATCH["last_push"]:
+        time.sleep(5)
+    if key in GUARD_WATCH["last_push"]:
+        return
+    GUARD_WATCH["last_push"][key] = time.time()
     w = WATCH_REF["w"]
     if w is not None:
         w.notifier.info(text, title=title, keep=True)

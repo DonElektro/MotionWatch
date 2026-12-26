@@ -143,10 +143,10 @@ class Geraet:
         while time.time() - self.t0 < 180:
             if self.p.poll() is not None:
                 break
-            try:
-                self.web("/manifest.webmanifest", pw=False); return True
-            except urllib.error.HTTPError:
-                return True
+            try:                                           # the very first answer: never open without the password
+                self.web("/api/state", pw=False); self.erste = 200; return True
+            except urllib.error.HTTPError as e:
+                self.erste = e.code; return True
             except OSError:
                 time.sleep(0.5)
         print("".join(self.log)[-3000:])
@@ -200,6 +200,10 @@ class Geraet:
             if time.time() > ende:
                 return ""
             time.sleep(0.3)
+
+    def zahl(self):
+        """how many messages about this start arrived"""
+        return sum(1 for _t, x in list(self.srv.got) if re.search("Sicherer Start|Letzter Lauf|Wieder da|Einstellungs-Ordner", x))
 
     def ende(self, sig=signal.SIGTERM):
         if self.p and self.p.poll() is None:
@@ -255,7 +259,7 @@ def t_sicher(datei):
         ok(not falsch, "gespeichert sind die eigenen Werte, nicht die des sicheren Starts (anders: %s)" % falsch)
         ok(c.get("timelapse_on") is False, "von Hand Geschaltetes gilt (Zeitraffer aus)")
         g.json("/api/arm", {"action": "arm_now"})
-        ok(bool(g.push("Problem.*(Letzter Lauf|Last run)", 110)), "Schutz an: der Wächter meldet den sicheren Start als Problem")
+        ok(not g.push("Problem.*Letzter Lauf", 90) and g.zahl() == 2, "Schutz danach ein: nichts doppelt, zusammen zwei Meldungen (%d)" % g.zahl())
         ok(g.ende(), "kein Absturz im Protokoll")
 
         g.start()                                          # a normal start after a clean end
@@ -269,6 +273,15 @@ def t_sicher(datei):
         ok(g.json("/api/health/ack", {}).get("ok") is True and g.punkt("lastrun") is None, "«Verstanden»: der Hinweis ist weg")
         ok(not g.push(r"Wieder da|Sicherer Start", 25), "nach sauberem Ausschalten keine Meldung «war aus»")
         ok(g.ende() and g.lies()["cfg"].get("safe_note") is False, "Bestätigung gespeichert, kein Absturz")
+
+        g.einstellungen(armed=True)                        # the same with the protection on
+        g.schreib("run_state.json", {"start": aus - 60, "up": 60, "clean": False, "streak": 1, "t": aus, "clock": True})
+        g.start()
+        x = g.push("Problem.*Letzter Lauf", 110)
+        ok("sicherer Start" in x, "Schutz an: der Wächter meldet den sicheren Start (%s)" % x)
+        time.sleep(15)
+        ok(g.zahl() == 2 and not g.push("INFO.*Sicherer Start", 0) and bool(g.push("Wieder da", 0)), "auch mit Schutz zusammen zwei Meldungen (%d)" % g.zahl())
+        ok(g.ende(), "kein Absturz im Protokoll")
     finally:
         g.weg()
 
@@ -299,7 +312,7 @@ def t_uhr(datei):
 def t_ordner_zu(datei, voll):
     g = Geraet(datei, "voll" if voll else "nurlese")
     try:
-        g.einstellungen(notify_cooldown=65, https_extra=True)
+        g.einstellungen(notify_cooldown=65, https_extra=True, armed=True)
         g.schreib("run_state.json", {"start": time.time() - 4000, "up": 60, "clean": False, "streak": 1})
         vorher = open(os.path.join(g.daten, NAME)).read()
         nobody = os.geteuid() == 0 and not voll               # root may write everywhere
@@ -312,13 +325,15 @@ def t_ordner_zu(datei, voll):
                 os.chmod(os.path.join(g.daten, f), 0o444)
             os.chmod(g.daten, 0o555)
         g.start(voll=voll, nobody=nobody)
-        ok(g.code("/api/state", False) == 401 and g.code("/api/state", True) == 200, "das eigene Passwort gilt (ohne Anmeldung 401, mit 200)")
+        ok(g.erste == 401 and g.code("/api/state", False) == 401 and g.code("/api/state", True) == 200, "das eigene Passwort gilt ab der ersten Antwort (ohne Anmeldung 401, mit 200)")
         ok(g.jetzt().get("notify_cooldown") == 65, "die eigenen Einstellungen sind geladen")
+        s = g.json("/api/state").get("state") or {}
+        ok(s.get("armed") is True or s.get("arm_state") == "armed", "der Schutz ist an, wie vor dem Start (%s)" % s.get("arm_state"))
         ok(not os.path.exists(os.path.join(g.prog, NAME)), "keine neue Einstellungsdatei im Programm-Ordner")
         p = g.punkt("datadir")
         ok(bool(p) and p["level"] == "bad", "Selbstdiagnose: roter Punkt «Einstellungs-Ordner» (%s)" % (p or {}).get("text"))
-        x = g.push("Problem.*Einstellungs-Ordner", 60)
-        ok(bool(x), "Meldung aufs Handy (%s)" % x)
+        x = g.push("Problem.*Einstellungs-Ordner", 110); time.sleep(12)
+        ok(bool(x) and g.zahl() == 1, "genau eine Meldung aufs Handy (%s)" % x)
         ok(g.jetzt().get("nightvision_auto") is True and not g.push(r"Wieder da|Sicherer Start", 8), "kein sicherer Start und keine erfundene Zeit aus einer alten Notiz")
         if not voll:                                       # «voll» here also means the memory: no certificate at all
             ok((g.punkt("https") or {}).get("level") == "ok", "sichere Seite (https) geht auch ohne beschreibbaren Ordner")

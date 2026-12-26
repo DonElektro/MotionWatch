@@ -522,7 +522,7 @@ def health_check(lang=None):
         add("backup", "☁", "Backup", "bad" if bs.startswith("⚠") else "ok", bt + (" · " + bs[:80] if bs else ""),
             "Check the backup settings and send a test." if bs.startswith("⚠") else "")
     if data_ro_check():
-        add("datadir", "🗂", "Settings folder", "bad", T("cannot be written - read-only operation"), RO_TEXT)
+        add("datadir", "🗂", "Settings folder", "bad", T("cannot be written, read-only operation"), RO_TEXT)
     lr, note, safe = RUNGUARD.get("last") or {}, bool(CFG.get("safe_note")), RUNGUARD["safe"]
     if lr or note:                                         # note: a safe start stays here until it is confirmed, also after the next start
         det = [T("safe start")] if note or safe else []
