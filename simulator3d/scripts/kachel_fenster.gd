@@ -182,6 +182,7 @@ static func titel_passt(l: Label, w: float) -> void:
 		px -= 1
 	if l.get_theme_font_size("font_size") != px:
 		l.add_theme_font_size_override("font_size", px)
+		l.update_minimum_size()                          # (at once: the window measures itself right after this)
 
 
 static func text(l: Label, w: float) -> void:
@@ -261,6 +262,7 @@ static func rahmen(main_, w: PanelContainer, v: VBoxContainer, breit_ := BREIT, 
 	k.sc = ScrollContainer.new()
 	k.sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	k.sc.follow_focus = true
+	Kacheln.ruhig(k.sc)
 	v.add_child(k.sc)
 	var b := VBoxContainer.new()
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL

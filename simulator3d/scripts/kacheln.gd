@@ -138,6 +138,29 @@ static func masse(root: Node) -> void:
 			merk(n, "custom_minimum_size", Vector2(n.custom_minimum_size.x, maxf(n.custom_minimum_size.y, TIPP)))
 		elif n is BaseButton and not (n.get_parent() is Feld and n is CheckButton):
 			merk(n, "custom_minimum_size", Vector2(maxf(n.custom_minimum_size.x, TIPP), maxf(n.custom_minimum_size.y, TIPP)))
+		elif n is ScrollContainer:
+			ruhig(n)
+
+
+static func ruhig(sc: ScrollContainer) -> void:
+	"""a list whose bar comes and goes without end: without the bar the tiles are wider, their names larger, the list too high, the bar comes, the
+	names smaller, the bar goes … all in one frame (the program stood still). After a few changes the bar stays"""
+	if sc.has_meta("k_ruhig"):
+		return
+	sc.set_meta("k_ruhig", [0, 0])                       # changes, since which frame
+	sc.get_v_scroll_bar().visibility_changed.connect(_balken_wechsel.bind(sc))
+
+
+static func _balken_wechsel(sc: ScrollContainer) -> void:
+	if not UI.kacheln or sc.vertical_scroll_mode != ScrollContainer.SCROLL_MODE_AUTO or not sc.is_visible_in_tree():
+		return
+	var z: Array = sc.get_meta("k_ruhig")
+	if Engine.get_process_frames() - z[1] > 30:
+		z[0] = 0
+		z[1] = Engine.get_process_frames()
+	z[0] += 1
+	if z[0] > 8:
+		merk(sc, "vertical_scroll_mode", ScrollContainer.SCROLL_MODE_SHOW_ALWAYS)
 
 
 static func aus(root: Node) -> void:

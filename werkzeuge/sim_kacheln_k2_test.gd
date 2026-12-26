@@ -317,6 +317,14 @@ func _sauber(was: String, w: Control) -> void:
 	ok("%s: × da und mindestens 44" % was, x != null and r.encloses(x.get_global_rect()) and x.size.x >= 43.9 and x.size.y >= 43.9)
 
 
+var _wechsel := 0                        # how often a scroll bar came or went
+
+
+func _zaehle(n: Node) -> void:
+	if n is ScrollContainer:
+		(n as ScrollContainer).get_v_scroll_bar().visibility_changed.connect(func(): _wechsel += 1)
+
+
 func _zeilen(was: String, w: Control) -> void:
 	for n in Kacheln.alle(w):
 		if n is Label and n.is_visible_in_tree() and n.text != "" and _in(n, w, func(p): return p.has_meta("k_innen") or p is Feld or (p is Button and p.get_child_count() > 0) or (p is PanelContainer and p.get_parent() is GridContainer)) != null:
@@ -441,15 +449,19 @@ func _test() -> void:
 	schritt("fünf Sprachen am Handy")
 	var alt: String = T.lang()
 	await groesse(Vector2i(360, 740))
-	for l in ["fr", "it", "rm", "en"]:
+	node_added.connect(_zaehle)                                      # (a bar that came and went without end: with a wide font the program stood
+	for l in ["fr", "it", "rm", "en"]:                               # still for a minute in «level» fr, 17 000 changes in one frame)
 		T.set_lang(l)
 		main.set_stil("kacheln")
 		for id in ["vorlagen0", "vorlagen1", "vorlagen2", "buch", "slot", "figur", "level"]:
+			_wechsel = 0
 			var w: Control = await oeffne(id)
+			ok("%s %s: Rollbalken kommt zur Ruhe (%d Wechsel)" % [id, l, _wechsel], _wechsel < 60)
 			_zeilen("%s %s" % [id, l], w)
 			ok("%s %s: nicht verkleinert" % [id, l], w.scale.x > 0.999)
 			zu()
 	T.set_lang(alt)
+	node_added.disconnect(_zaehle)
 	schritt("Klassisch und Liste nachher")
 	var nachher := await _abbilder()
 	for k in vorher:
