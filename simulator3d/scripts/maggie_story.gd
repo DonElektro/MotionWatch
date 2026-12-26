@@ -65,6 +65,7 @@ extends Node
 const AnimKamera = preload("res://scripts/anim_kamera.gd")
 const T = preload("res://scripts/i18n.gd")
 const UI = preload("res://scripts/ui_style.gd")
+const KF = preload("res://scripts/kacheln_fenster.gd")
 const Welt = preload("res://scripts/maggie_welt.gd")
 const Spieltest = preload("res://scripts/spieltest.gd")   # Haken für den Spieltest-Assistenten (nichts, solange er aus ist)
 const ActorS = preload("res://scripts/actor.gd")
@@ -1748,11 +1749,12 @@ func _pause() -> void:
 	if _resume_phase in WALK:
 		_modules_pause(true)
 	var v := _new_card(T.t("Pause"), Color(0.62, 0.85, 1.0), 520)
+	KF.fenster.call_deferred(main, _card, {"flach": func(): return KF.quer(_ui), "nach": _center_card})
 	_text(v, T.t("%d von 4 Jahreszeiten geschafft. Gespeichert wird an jedem Rastplatz.", [done_count()]), 15)
 	var row := _row(v)
 	_button(row, T.t("Weiterspielen"), _unpause, true)
 	if region != "":
-		_button(row, T.t("Zur Auswahl"), func():
+		KF.kachel(_button(row, T.t("Zur Auswahl"), func():
 			_drop_resume_card()
 			_modules_pause(false)
 			region_beendet.emit(region)
@@ -1760,7 +1762,7 @@ func _pause() -> void:
 			S["region"] = ""
 			_save()
 			_clear_stage_things()
-			_choose_card())
+			_choose_card()), "map")
 	var sp = _spiel()
 	if sp != null and _resume_phase in WALK:
 		sp.pause_knoepfe(row, _button)                    # «Zum nächsten Ziel springen» (Hilfe Stufe 3), «Fenster zeigen»
@@ -2057,6 +2059,7 @@ func _new_card(title: String, accent := UI.ACC, width := 600) -> VBoxContainer:
 	h.add_theme_font_size_override("font_size", 24)
 	h.add_theme_color_override("font_color", UI.TXT)
 	hr.add_child(h)
+	KF.titel(h)
 	var x := Button.new()
 	x.name = "Beenden"
 	x.text = T.t("× Beenden")

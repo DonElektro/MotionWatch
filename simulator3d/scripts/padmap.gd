@@ -35,6 +35,7 @@ var _nav_dir := Vector2.ZERO
 var _seen_t := 0.0
 
 const T := preload("res://scripts/i18n.gd")
+const KF = preload("res://scripts/kacheln_fenster.gd")
 const WEB := 99                       # the controller at the browser of MoveEye's simulator page (explore.rp_ax / rp_bt)
 const GB := {"a": JOY_BUTTON_A, "b": JOY_BUTTON_B, "x": JOY_BUTTON_X, "y": JOY_BUTTON_Y, "l1": JOY_BUTTON_LEFT_SHOULDER,
 		"r1": JOY_BUTTON_RIGHT_SHOULDER, "select": JOY_BUTTON_BACK, "start": JOY_BUTTON_START, "l3": JOY_BUTTON_LEFT_STICK,
@@ -248,10 +249,12 @@ func pause_schluss(v: Control, knopf: Callable, text: Callable, ende: Callable) 
 		hl.text = str(text.call())
 		hl.visible = not hl.visible)
 	b.name = "steuerung"
+	KF.kachel(b, "pad")
 	v.add_child(hl)
 	v.add_child(y_schalter())
 	var e: Button = knopf.call(v, T.t("Beenden"), ende)
 	e.name = "beenden"
+	KF.kachel(e, "power")
 
 
 func karten_tick(root: Control, devs: Array, zurueck: Callable) -> void:

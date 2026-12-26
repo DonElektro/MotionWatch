@@ -46,7 +46,10 @@ func _ordnen() -> void:
 	var y := 0.0
 	var i := 0
 	while i < fs.size():
-		var reihe := fs.slice(i, i + n)
+		var m := 1                                          # (Meta «k_voll»: a whole row for itself, e.g. the blue main button)
+		while m < n and i + m < fs.size() and not fs[i].has_meta("k_voll") and not fs[i + m].has_meta("k_voll"):
+			m += 1
+		var reihe := fs.slice(i, i + m)
 		var x := 0.0
 		var rh := 0.0
 		var ws := []
@@ -65,7 +68,7 @@ func _ordnen() -> void:
 				(innen2 as Container).queue_sort()
 			x += ws[k] + LUECKE
 		y += rh + LUECKE
-		i += n
+		i += m
 	y = maxf(0.0, y - LUECKE)
 	if absf(y - _h) > 0.5:
 		_h = y

@@ -1,0 +1,386 @@
+extends "sim_stil_test.gd"
+## Stil «Kacheln», Teil B, Block 4 und 5 (Nr. sim-35): Pausenmenüs der Spiele, Fundbuch, Figur, Rucksack mit Tagestouren · Werkstatt,
+## Roboter-Labor, Entwickler, Kinder-Modus, TV (kacheln_fenster.gd, kachel_knopf.gd). Hilfen: sim_stil_test.gd.
+##   cd simulator3d && HOME=<test-home> <godot> --headless --path . -s "$PWD/../werkzeuge/sim_kacheln_k3_test.gd" -- --no-update --no-tour
+##   nur einige: --nur kit,fundbuch · Bilder (nicht headless): --bilder ORDNER [--stile apple,kacheln]
+## Je Menü, während es offen ist: Klassisch -> Liste -> Kacheln -> Liste -> Klassisch; dieselben Punkte in derselben Reihenfolge mit denselben
+## Funktionen; Klassisch und Liste danach genau wie vorher; in Kacheln bei 390 × 844, 844 × 390 und 1280 × 800, dunkel und hell: Tippflächen
+## ab 44 px, Kontrast ab 4,5 : 1, nichts durchsichtig, Texte in Kacheln höchstens zwei Zeilen, sichtbares ×, nichts ragt aus dem Bild.
+## Ende: «Kacheln-K3-Test OK» oder «SCRIPT ERROR: Kacheln-K3-Test: …».
+
+const GR := {"handy": Vector2i(390, 844), "quer": Vector2i(844, 390), "pc": Vector2i(1280, 800)}
+const MENUES := ["kinder", "tv", "dev", "werkstatt", "werkseite", "labor", "figur", "figur_sack", "rucksack", "touren", "local", "maggie", "hospiz", "kit", "fundbuch"]
+# menus that have no × today (reported, not added): what closes them instead
+const OHNE_X := {"kinder": "Umschalter Erwachsene", "tv": "Taste T", "dev": "× der Fensterleiste", "figur": "Fertig", "figur_sack": "Fertig",
+		"local": "Weiterspielen", "kit": "Weiterspielen"}
+const NUR_PC := []
+
+var bilder := ""
+var nur: Array = []
+var zahl := {}
+
+
+func schritt(t: String) -> void:
+	print("  %.1f s  %s" % [Time.get_ticks_msec() / 1000.0, t])
+
+
+func ruhe(n := 12) -> void:
+	for i in n:
+		await process_frame
+
+
+func bis(f: Callable, secs: float) -> bool:
+	var t := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t < secs * 1000.0:
+		if f.call():
+			return true
+		await process_frame
+	return bool(f.call())
+
+
+func punkte(n: Node, out := []) -> Array:
+	"""like sim_stil_test.gd, a tile keeps its whole text in «k_text»"""
+	if n is Button and n.has_meta("k_text"):
+		var t := "Button " + str(n.get_meta("k_text"))
+		for c in n.get_signal_connection_list("pressed"):
+			t += " pressed>" + str((c.callable as Callable).get_method())
+		out.append(t)
+		return out
+	if n is Control and not n.visible and not (n is BaseButton):
+		return out
+	if n is BaseButton:
+		var nm := str(n.get("text"))
+		if nm == "":
+			nm = main._mod("menues")._first_label(n)
+		var t2 := n.get_class() + " " + nm
+		if n is OptionButton:
+			t2 = n.get_class()
+			for i in n.item_count:
+				t2 += "|" + n.get_item_text(i)
+		for sg in ["pressed", "toggled", "item_selected"]:
+			if n.has_signal(sg):
+				for c in n.get_signal_connection_list(sg):
+					t2 += " " + sg + ">" + str((c.callable as Callable).get_method())
+		out.append(t2)
+	elif n is HSlider or n is LineEdit:
+		out.append(n.get_class() + " " + str(n.get("placeholder_text")))
+	for c in n.get_children():
+		punkte(c, out)
+	return out
+
+
+# ---- the menus: open and give back [the window, …] ------------------------------------------------------------------------------------
+func auf(m: String) -> Control:
+	match m:
+		"kinder":
+			main.show_panel(true)
+			if not main.kids_on:
+				main.kids_on = true
+				main._apply_kids()
+			if main.handy.on:
+				main.handy._panel(true)
+			return main.kids
+		"tv":
+			main.tv.set_on(true, false)
+			await wait(0.8)
+			return main.tv
+		"dev":
+			main.mehr.dev.open()
+			return main.mehr.dev.panel
+		"werkstatt", "werkseite":
+			main.werkstatt.mehr = main.mehr
+			main.werkstatt.open()
+			main.werkstatt.set_tab("montage" if m == "werkstatt" else "teile")
+			await wait(0.5)
+			return main.werkstatt.win
+		"labor":
+			main.roboter.mehr = main.mehr
+			main.roboter.open()
+			await wait(0.5)
+			main.roboter.set_panel(true)
+			return main.roboter._w["panel"]
+		"figur", "figur_sack":
+			var g = main.explore.person.gestalten
+			g.reiter = "gesicht" if m == "figur" else "rucksack"
+			g._auf = {"Regler": true}
+			g.zeigen(true)
+			return g.panel
+		"rucksack":
+			main.explore.person.sachen.menu(true)
+			return main.explore.person.sachen._menu
+		"touren":
+			main.explore.person.sachen.menu(true)
+			main.explore.person.sachen.tu("touren")
+			return main.explore.person.sachen._menu
+		"local":
+			main.localplay._open_menu()
+			return main.localplay.menu_box
+		"maggie":
+			main.maggie._pause()
+			return main.maggie._card
+		"hospiz":
+			main.horror._set_pause(true)
+			return main.horror._card
+		"kit":
+			main.kit.pause(true)
+			return main.kit.hud._menu
+		"fundbuch":
+			main.kit.pause(true)
+			main.kit.hud.fundbuch(true)
+			return main.kit.hud._menu
+	return null
+
+
+func fenster_von(m: String) -> Control:
+	"""the window now (a pause card is built anew by some switches)"""
+	match m:
+		"maggie":
+			return main.maggie._card
+		"hospiz":
+			return main.horror._card
+	return _win
+
+
+func zu(m: String) -> void:
+	match m:
+		"kinder":
+			main.kids_on = false
+			main._apply_kids()
+			main.handy._panel(false)
+		"tv":
+			main.tv.set_on(false, false)
+		"dev":
+			main.mehr.dev.close()
+		"werkstatt", "werkseite":
+			main.werkstatt.close()
+		"labor":
+			main.roboter.close()
+		"figur", "figur_sack":
+			main.explore.person.gestalten.zeigen(false)
+		"rucksack", "touren":
+			main.explore.person.sachen.menu(false)
+		"local":
+			main.localplay._close_menu()
+		"maggie":
+			main.maggie._unpause()
+		"hospiz":
+			main.horror._set_pause(false)
+		"kit":
+			main.kit.pause(false)
+		"fundbuch":
+			main.kit.hud.fundbuch(false)
+			main.kit.pause(false)
+
+
+func vorher(m: String) -> bool:
+	"""the game the menu belongs to runs (once for all its menus)"""
+	if m in ["figur", "figur_sack", "rucksack", "touren"]:
+		if main.explore.on and main.explore.person_on():
+			return true
+		main.set_scene("bergtal")
+		await wait(1.0)
+		main.explore.frei_erkunden()
+		var da: bool = await bis(func(): return main.explore.person != null and main.explore.person.ok() and bool(main.explore.person.active), 90.0)
+		await wait(1.0)
+		return da
+	match m:
+		"local":
+			main.explore.set_on(false)
+			main.gamewiz.apply_preset("kids_pc")
+			main.game.set_bots(2)
+			main.localplay.start("runner")
+			await wait(1.5)
+			return main.localplay.on if "on" in main.localplay else true
+		"maggie":
+			main.localplay.stop()
+			main.maggie.control({"do": "reset"})
+			main.maggie.control({"do": "region", "id": "herbst"})
+			var da: bool = await bis(func(): return main.maggie.running and str(main.maggie.phase) in main.maggie.WALK, 120.0)
+			return da
+		"hospiz":
+			main.maggie.stop()
+			await wait(1.0)
+			DirAccess.remove_absolute(OS.get_user_data_dir().path_join("bergtal_horror.json"))
+			main.horror.set_password("nur-ein-test-1")
+			main.horror.command({"do": "start", "chapter": 1, "strength": 0.0})
+			var da: bool = await bis(func(): return main.horror.running and str(main.horror.phase) == "intro", 90.0)
+			main.horror.filme.ueberspringen()
+			await wait(0.5)
+			main.horror.command({"do": "go"})
+			await wait(0.5)
+			return da
+		"kit":
+			main.horror.stop()
+			await wait(0.5)
+		"fundbuch":
+			if main.kit != null and main.kit.running:
+				return true
+	if m in ["kit", "fundbuch"]:
+		preload("res://scripts/spielstand.gd").set_setting("k_stand", [{"fertig": [1], "funde": {"1": ["dose", "stamm1"]}}])
+		main.control({"action": "kit", "do": "start", "kapitel": 1, "rolle": "enkelin", "name": "Test", "touch": false, "kette": false})
+		var da: bool = await bis(func(): return main.kit != null and main.kit.running and main.kit.phase in ["film", "spiel"], 120.0)
+		for i in 8:
+			if main.kit.phase == "film":
+				main.control({"action": "kit", "do": "skip"})
+				await wait(0.5)
+		return da
+	return true
+
+
+# ---- one menu ----------------------------------------------------------------------------------------------------------------------
+var _win: Control = null
+
+
+func groesse(g: String) -> void:
+	root.size = GR[g]
+	if DisplayServer.get_name() != "headless":
+		DisplayServer.window_set_size(GR[g])
+	await ruhe(8)
+	main.handy.set_mode("tablet" if g == "pc" else "phone")
+	await ruhe(8)
+
+
+func im_bild(was: String, w: Control) -> void:
+	var vs := root.get_visible_rect().grow(1.0)
+	ok("%s: Fenster im Bild %s" % [was, w.get_global_rect()], vs.encloses(w.get_global_rect()))
+	for n in Kacheln.alle(w):
+		if n is Control and n.is_visible_in_tree() and (n is BaseButton or n is Label or n is HSlider or n is LineEdit) and n.size.x > 1.0:
+			var r: Rect2 = n.get_global_rect()
+			if r.position.x < -1.0 or r.end.x > vs.size.x:
+				errs.append("%s: ragt seitlich hinaus %s «%s» %s" % [was, n.get_class(), str(n.get("text")).left(30), r])
+				continue
+			var p: Node = n.get_parent()                         # (cut by a list that does not scroll sideways = not readable)
+			while p != null and p != w and not (p is ScrollContainer):
+				p = p.get_parent()
+			if p is ScrollContainer and (r.position.x < p.get_global_rect().position.x - 1.5 or r.end.x > p.get_global_rect().end.x + 1.5):
+				errs.append("%s: von der Liste abgeschnitten %s «%s» %s in %s" % [was, n.get_class(), str(n.get("text")).left(30), r, p.get_global_rect()])
+
+
+func zweizeilig(was: String, w: Control) -> void:
+	for n in Kacheln.alle(w):
+		if n is Label and n.is_visible_in_tree() and n.text != "" and not n.has_meta("chev_hook"):
+			var p: Node = n.get_parent()
+			while p != null and not (p is Feld):
+				p = p.get_parent()
+			if p != null and p.art in ["kachel", "kurz", "schalter"]:
+				ok("%s: «%s» hat %d Zeilen" % [was, n.text.left(40), n.get_line_count()], n.get_line_count() <= 2)
+		elif n is CheckButton and n.is_visible_in_tree() and n.text != "" and n.size.y > 72.0:
+			errs.append("%s: Schalter «%s» braucht mehr als zwei Zeilen (%s)" % [was, n.text, n.size])
+
+
+func kreuz(m: String, was: String, w: Control) -> void:
+	var da := false
+	for n in Kacheln.alle(w):
+		if n is Button and n.is_visible_in_tree() and (str(n.text).strip_edges().left(1) in ["×", "✕"] or n.has_meta("k_x")):
+			da = true
+	ok("%s: sichtbares ×" % was, da or OHNE_X.has(m))
+	if OHNE_X.has(m):
+		ok("%s: × ist jetzt da, OHNE_X nachführen" % was, not da)
+
+
+func stellen(v: String) -> Control:
+	main.set_stil(v)
+	await ruhe(14)
+	_win = fenster_von(_m)
+	return _win
+
+
+var _m := ""
+
+
+func menue(m: String) -> void:
+	_m = m
+	schritt("== " + m)
+	if not await vorher(m):
+		errs.append(m + ": das Spiel dazu startet nicht")
+		return
+	for g in GR:
+		main.set_stil("classic")
+		main.mehr.set_theme("dark")
+		await groesse(g)
+		_win = await auf(m)
+		if _win == null:
+			errs.append(m + ": geht nicht auf")
+			return
+		await ruhe(20)
+		var was := "%s %s" % [m, g]
+		if bilder != "":
+			await fotos(m, g)
+			zu(m)
+			await ruhe()
+			continue
+		var kl := abbild(_win)
+		var p0 := namen(punkte(_win))
+		var f0 := punkte(_win).map(func(t): return str(t).count(">"))
+		if g == "handy":
+			zahl[m] = p0.size()
+		var li := abbild(await stellen("apple"))
+		await stellen("kacheln")
+		gleich(was + ": dieselben Punkte", p0, namen(punkte(_win)))
+		eq(was + ": angeschlossene Funktionen", punkte(_win).map(func(t): return str(t).count(">")), f0)
+		for th in ["dark", "light"]:
+			main.mehr.set_theme(th)
+			await ruhe(20)
+			_win = fenster_von(m)
+			aussehen("%s %s" % [was, th], _win)
+			im_bild("%s %s" % [was, th], _win)
+			zweizeilig("%s %s" % [was, th], _win)
+			kreuz(m, "%s %s" % [was, th], _win)
+		main.mehr.set_theme("dark")
+		await ruhe()
+		gleich(was + ": Liste nach Kacheln", li, abbild(await stellen("apple")))
+		gleich(was + ": Klassisch danach", kl, abbild(await stellen("classic")))
+		zu(m)
+		await ruhe()
+
+
+func fotos(m: String, g: String) -> void:
+	for st in _arg("--stile", "apple,kacheln").split(","):
+		for th in (["dark", "light"] if st == "kacheln" else ["dark"]):
+			main.mehr.set_theme(th)
+			await stellen(st)
+			await ruhe(20)
+			RenderingServer.render_loop_enabled = true
+			for i in 4:
+				await process_frame
+			await RenderingServer.frame_post_draw
+			var nm := "%s_%s_%s_%s" % [m, g, {"apple": "liste"}.get(st, st), {"dark": "dunkel", "light": "hell"}[th]]
+			root.get_texture().get_image().save_png(bilder.path_join(nm + ".png"))
+			print("Bild ", nm, " ", _win.get_global_rect())
+			RenderingServer.render_loop_enabled = false
+	main.mehr.set_theme("dark")
+
+
+func wait(s: float) -> void:
+	await create_timer(s).timeout
+
+
+func _run() -> void:
+	bilder = _arg("--bilder", "")
+	nur = Array(_arg("--nur", ",".join(MENUES)).split(","))
+	if bilder != "":
+		DirAccess.make_dir_recursive_absolute(bilder)
+		RenderingServer.render_loop_enabled = false
+	for _i in 900:
+		if main.get("ui_root") != null and main.get("mehr") != null and main.get("handy") != null and main.get("kids") != null and main.get("localplay") != null:
+			break
+		await wait(0.1)
+	main.mini_box.auto = false
+	if main.mini_box.mini:
+		main.mini_box.leave()
+	main.eco_idle = false
+	await wait(2.0)
+	if main.get("news") != null:
+		main.news.visible = false
+	for m in MENUES:
+		if m in nur:
+			await menue(m)
+	main.set_stil("classic")
+	print("Punkte je Menü: ", zahl)
+	if errs.is_empty():
+		print("Kacheln-K3-Test OK")
+		quit(0)
+	else:
+		for e in errs:
+			printerr("SCRIPT ERROR: Kacheln-K3-Test: " + str(e))
+		quit(1)

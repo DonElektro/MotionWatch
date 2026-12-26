@@ -49,6 +49,7 @@ extends Node
 
 const T = preload("res://scripts/i18n.gd")
 const UI = preload("res://scripts/ui_style.gd")
+const KF = preload("res://scripts/kacheln_fenster.gd")
 const Bergtal = preload("res://scripts/bergtal.gd")
 const Dev = preload("res://scripts/devtool.gd")
 
@@ -548,6 +549,7 @@ func _new_card(title: String, accent := UI.ORG, width := 600) -> VBoxContainer:
 	h.add_theme_font_size_override("font_size", 22)
 	h.add_theme_color_override("font_color", UI.TXT)
 	hr.add_child(h)
+	KF.titel(h)
 	var x := Button.new()
 	x.name = "Beenden"
 	x.text = T.t("× Beenden")
@@ -989,15 +991,16 @@ func _set_pause(on: bool) -> void:
 		if _ghost != null:
 			_ghost.visible = false
 		var v := _new_card(T.t("Pause"), UI.ACC, 520)
+		KF.fenster.call_deferred(main, _card, {"flach": func(): return KF.quer(_ui), "nach": _center_card})
 		_text(v, T.t("Alles ist ruhig. Die Zeit steht still. Atme durch – es geht erst weiter, wenn du willst."), 15, UI.TXT)
 		var r := _row(v)
 		_button(r, T.t("Weiterspielen"), func(): _set_pause(false), true)
 		if phase == "night":
-			_button(r, T.t("Zum Morgen springen"), func():
+			KF.kachel(_button(r, T.t("Zum Morgen springen"), func():
 				_set_pause(false)
-				_morning())
+				_morning()), "dawn")
 		if not clips.is_empty():
-			_button(r, T.t("Aufnahmen"), func(): _show_clips(func(): _set_pause(true)))
+			KF.kachel(_button(r, T.t("Aufnahmen"), func(): _show_clips(func(): _set_pause(true))), "camera")
 		spiel.pause_knoepfe(r)                                  # spiel
 		wege.pause_knoepfe(r)                                   # wege
 		_strength_row(v)

@@ -13,6 +13,7 @@ extends Node
 
 const T = preload("res://scripts/i18n.gd")
 const UI = preload("res://scripts/ui_style.gd")
+const KF = preload("res://scripts/kacheln_fenster.gd")
 const SS = preload("res://scripts/spielstand.gd")
 
 const VORAUS := 20.0                 # m: so weit voraus zeigt der Pfeil auf dem Weg
@@ -355,6 +356,7 @@ func seite_bauen(box: VBoxContainer) -> void:
 	ti.add_theme_font_size_override("font_size", 16)
 	ti.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	kopf.add_child(ti)
+	KF.titel(ti)
 	var zu := Button.new()
 	zu.text = "✕"
 	zu.name = "zu"
@@ -378,6 +380,7 @@ func seite_bauen(box: VBoxContainer) -> void:
 		b.pressed.connect(func():
 			if starten(id):
 				person.sachen.menu(false))
+		KF.kachel(b, "weg")
 		box.add_child(b)
 		box.add_child(UI.small(T.t(str(e[2])), UI.MUT))
 	if aktiv != "":
@@ -389,6 +392,7 @@ func seite_bauen(box: VBoxContainer) -> void:
 		en.pressed.connect(func():
 			beenden()
 			person.sachen.menu(false))
+		KF.kachel(en, "x")
 		box.add_child(en)
 
 

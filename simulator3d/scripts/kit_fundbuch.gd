@@ -34,6 +34,7 @@ func _ready() -> void:
 	var titel := _text(T.t("Fundbuch"), 22, Color(1, 0.9, 0.7))
 	titel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	kopf.add_child(titel)
+	preload("res://scripts/kacheln_fenster.gd").titel(titel)
 	var zahl := _text("", 15, Color(0.85, 0.88, 0.92))
 	kopf.add_child(zahl)
 	zu_btn = Button.new()
@@ -82,6 +83,7 @@ func _fuellen() -> void:
 			kopf += " · " + kit.tx(str(K.get("TITEL", "")))
 		var h := _text(kopf, 17, Color(1, 0.86, 0.55))
 		h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		h.set_meta("k_roh", kopf)                              # («Kacheln»: a heading like on the page)
 		liste.add_child(h)
 		for id in F:
 			gesamt += 1
@@ -107,22 +109,27 @@ func _eintrag(id: String, f: Array, lang: Array, gef: bool) -> void:
 	p.mouse_filter = Control.MOUSE_FILTER_PASS                # (a finger on it still scrolls)
 	var ruhig := UI.box(PAPIER, Color(0.45, 0.3, 0.18, 0.9), 6, 12, 1) if gef else UI.box(Color(1, 1, 1, 0.05), Color(1, 1, 1, 0.16), 6, 10, 1)
 	var fokus := UI.box(ruhig.bg_color, Color(1, 0.75, 0.3), 6, 12 if gef else 10, 3)
+	if UI.kacheln:                                            # (kit_hud.gd builds the pages anew when the style changes)
+		ruhig = UI.ka_box("panel", UI.KA_RUND, 14)
+		fokus = UI.ka_box("panel", UI.KA_RUND, 14)
+		fokus.border_color = UI.ka("acc")
+		fokus.set_border_width_all(2)
 	p.add_theme_stylebox_override("panel", ruhig)
 	liste.add_child(p)
 	if not gef:
-		var fehlt := _text(T.t("Noch nicht gefunden"), 14, Color(0.72, 0.75, 0.8))
+		var fehlt := _text(T.t("Noch nicht gefunden"), 14, Color(0.72, 0.75, 0.8) if not UI.kacheln else UI.ka("mut"))
 		p.add_child(fehlt)
 		_blaettern(fehlt, p, ruhig, fokus)
 		return
 	var v := VBoxContainer.new()
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	p.add_child(v)
-	var titel := _text(kit.tx(str(f[0])), 17, Color(0.45, 0.22, 0.08))
+	var titel := _text(kit.tx(str(f[0])), 17, Color(0.45, 0.22, 0.08) if not UI.kacheln else UI.ka("txt"))
 	titel.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(titel)
 	for s in [str(f[1])] + lang:
 		for teil in _teile(kit.tx(str(s))):
-			var l := _text(teil, 15, TINTE)
+			var l := _text(teil, 15, TINTE if not UI.kacheln else UI.ka("mut"))
 			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			v.add_child(l)
 			_blaettern(l, p, ruhig, fokus)
@@ -151,6 +158,8 @@ func _teile(s: String) -> Array:
 func anpassen(vs: Vector2) -> void:
 	"""as big as the picture allows (phone upright and across, iPad, PC)"""
 	rolle.custom_minimum_size = Vector2(minf(vs.x - 56.0, 620.0), maxf(120.0, minf(vs.y - 130.0, 640.0)))
+	if UI.kacheln:                                            # (the window has its width from kit_hud.gd)
+		rolle.custom_minimum_size.x = 0.0
 
 
 func _input(ev: InputEvent) -> void:

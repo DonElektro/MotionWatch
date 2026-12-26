@@ -803,7 +803,7 @@ func stop() -> void:
 
 func _layers_aus() -> void:
 	for n in get_tree().root.find_children("*", "CanvasLayer", true, false):
-		if n == hud or not (n as CanvasLayer).visible:
+		if n == hud or n.is_in_group("k_schicht") or not (n as CanvasLayer).visible:   # (kacheln_fenster.gd: «Hell» of the pause menu)
 			continue
 		_layers[n] = true
 		(n as CanvasLayer).visible = false

@@ -41,6 +41,7 @@ var _rp_play := true
 var _rp_only := []                    # 3D-4.x: only this part of the replay [t0, t1] (the closest moment, gamerules.gd)
 
 const UI = preload("res://scripts/ui_style.gd")
+const KF = preload("res://scripts/kacheln_fenster.gd")
 
 
 func _ready() -> void:
@@ -705,6 +706,7 @@ func _paint_card() -> void:
 	lv.text = "Verlassen"
 	lv.pressed.connect(stop)
 	row.add_child(lv)
+	KF.fenster(main, card, {"nach": func(): _center(card)})
 	card.reset_size()
 	card.modulate.a = 0.0
 	create_tween().tween_property(card, "modulate:a", 1.0, 0.25)
@@ -727,6 +729,7 @@ func _open_menu() -> void:
 	for d in [["Weiterspielen", _close_menu]]:
 		var b := Button.new()
 		b.text = d[0]
+		b.set_meta("k_blau", true)
 		b.custom_minimum_size = Vector2(260, 40)
 		b.pressed.connect(d[1])
 		v.add_child(b)
@@ -741,6 +744,7 @@ func _open_menu() -> void:
 		return b, func(): return help_l.text, stop)            # Steuerung · Y umkehren · Beenden, überall gleich
 	card.visible = false
 	_center.call_deferred(menu_box)
+	KF.fenster(main, menu_box, {"mitte": 420.0})
 
 
 func _close_menu() -> void:

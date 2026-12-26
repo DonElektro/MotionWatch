@@ -1584,15 +1584,15 @@ func pause_knoepfe(r: Control) -> void:
 	"""bergtal_horror._set_pause: dasselbe wie die Leiste – so erreicht es auch der Controller"""
 	if not laeuft():
 		return
-	h._button(r, T.t("Hinweis"), func():
+	h.KF.kachel(h._button(r, T.t("Hinweis"), func():
 		h._set_pause(false)
-		hinweis())
-	h._button(r, _direkt_text(), func():
+		hinweis()), "bulb")
+	h.KF.kachel(h._button(r, _direkt_text(), func():
 		h._set_pause(false)
-		direkt())
-	h._button(r, T.t("Zurück"), func():
+		direkt()), "flag")
+	h.KF.kachel(h._button(r, T.t("Zurück"), func():
 		h._set_pause(false)
-		_abbruch())
+		_abbruch()), "back")
 
 
 func hinweis() -> void:
