@@ -354,6 +354,11 @@ func _aussehen() -> void:
 	var fr: Rect2 = main.handy.free_rect()
 	for c in [main.ui_root, main.handy.panel_x, main.kopf.btns["menu"]]:
 		ok("quer: neben der Leiste %s" % c.get_global_rect(), c.get_global_rect().end.x <= fr.end.x + 0.5)
+	main.kopf.press("menu", main.kopf.btns["menu"])
+	await wait(0.3)
+	var pt := knoepfe(main.kopf._pop).map(func(b): return name_von(b))
+	ok("quer: ☰ mit allen Punkten %s" % [pt], "Sprache" in pt and "Vollbild" in pt and "Kopf einklappen" in pt)
+	main.kopf.close_pop()
 	main.handy._panel(false)
 
 

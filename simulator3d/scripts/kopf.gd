@@ -267,7 +267,7 @@ func open_menu(anchor: Control) -> void:
 		close_pop()
 		return
 	var v := _popup(anchor, "menu", text("menu"))
-	var row := in_row()
+	var row: Array = in_row() if not UI.kacheln else btns.keys()   # (a phone held across: the panel is wide, the row still the short one)
 	var over := []
 	for b in knoepfe():
 		var id := str(b.get("id"))
