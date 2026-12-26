@@ -1,9 +1,9 @@
-Zeit: 26.12. 14:13
+Zeit: 26.12. 14:43
 Teil: MoveEye 5.39.0
 Ampel: 🟡
-Prozent: 85
-Macht gerade: Neuer Haupt-Chat hat übernommen, zweiter Vorlauf von 5.39.0 läuft auf GitHub
-Fertig: 15:30–17:00, bei Rot später
+Prozent: 90
+Macht gerade: Vorlauf von 5.39.0 grün, grosse Prüfung läuft auf GitHub seit 14:43
+Fertig: 15:25–16:15, bei Rot später
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
