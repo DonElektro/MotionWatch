@@ -6,6 +6,7 @@ extends "sim_stil_test.gd"
 ## Je Menü, während es offen ist: Klassisch -> Liste -> Kacheln -> Liste -> Klassisch; dieselben Punkte in derselben Reihenfolge mit denselben
 ## Funktionen; Klassisch und Liste danach genau wie vorher; in Kacheln bei 390 × 844, 844 × 390 und 1280 × 800, dunkel und hell: Tippflächen
 ## ab 44 px, Kontrast ab 4,5 : 1, nichts durchsichtig, Texte in Kacheln höchstens zwei Zeilen, sichtbares ×, nichts ragt aus dem Bild.
+## CI: --fixed-fps 60
 ## Ende: «Kacheln-K3-Test OK» oder «SCRIPT ERROR: Kacheln-K3-Test: …».
 
 const GR := {"handy": Vector2i(390, 844), "quer": Vector2i(844, 390), "pc": Vector2i(1280, 800)}
