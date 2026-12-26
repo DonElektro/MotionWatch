@@ -75,3 +75,6 @@ Ja, alles aus `wip-sim-naechste` kommt in **eine** gemeinsame Version, Nummer **
 
 ## 49 · 26.12.2026, 17:35 · REGEL
 Regel 1.15 ist neu (kurze Chats mit Uhrzeit), 1.16, 1.20, 8.6, 9.5 und 9.7 sind angepasst, freigegeben, Nr. haupt-19. Bitte gleich beim nächsten Termin lesen, eine Zeile in deine `PLAN.md` und in den Text des Prüftermins, kurz in `VON.md` bestätigen.
+
+## 50 · 26.12.2026, 17:43 · REGEL
+Regel 5.11 ist neu ergänzt (Schluss-Statistik, schwere Fehler), 1.3 und 1.15 angepasst (Knopf immer ganz am Schluss), freigegeben, Nr. haupt-20. Zusammen mit Nr. 49 lesen und bestätigen. Zähle ab jetzt in deiner `PLAN.md` mit: Freigaben, Regelfehler, «R», schwere Fehler.

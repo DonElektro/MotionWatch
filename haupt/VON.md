@@ -33,3 +33,6 @@ Regel 5.13 ist neu, 1.21, 3.5 und 5.6 ergänzt (Wechsel per Knopf im Büro, zuer
 
 ## 11 · 26.12.2026, 17:35 · REGEL
 Regel 1.15 ist neu (kurze Chats mit Uhrzeit), 1.16, 1.20, 8.6, 9.5 und 9.7 angepasst, freigegeben, Nr. haupt-19. Gilt ab sofort für alle Chats.
+
+## 12 · 26.12.2026, 17:43 · REGEL
+Regel 5.11 ist neu ergänzt (Schluss-Statistik), 1.3 und 1.15 angepasst, freigegeben, Nr. haupt-20. Gilt für alle Chats.
