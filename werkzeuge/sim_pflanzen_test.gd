@@ -108,8 +108,8 @@ func _takt() -> void:
 	pruef(_abstand(wf.takt[2], 24000.0, wf.RUND_W) < 1.0, "gleicher Wind: Wiese ebenso (%.1f)" % wf.takt[2])
 	var d := Vector2(cos(wf.dir_a), sin(wf.dir_a))
 	var soll := d * 1200.0 * 1.2
-	pruef(_abstand(wf.weg[0], soll.x, 200.0) < 0.1 and _abstand(wf.weg[1], soll.y, 200.0) < 0.1, "gleicher Wind: Weg der Böen wie früher (%s)" % wf.weg)
-	pruef(is_equal_approx(wf._ist.x, 20.0) and is_equal_approx(wf._ist.z, 1.0) and is_equal_approx(wf._ist.w, 1.0), "gleicher Wind: gleiche Stärke wie früher (%s)" % wf._ist)
+	pruef(_abstand(wf.weg[0], soll.x, 200.0) < 0.1 and _abstand(wf.weg[1], soll.y, 200.0) < 0.1, "gleicher Wind: Weg der Böen wie früher (%s)" % str(wf.weg))
+	pruef(is_equal_approx(wf._ist.x, 20.0) and is_equal_approx(wf._ist.z, 1.0) and is_equal_approx(wf._ist.w, 1.0), "gleicher Wind: gleiche Stärke wie früher (%s)" % str(wf._ist))
 	# nach langer Laufzeit: Böen, Sturm, Windstille, Richtung, Stärke, Tempo
 	for fall in [["Böe", func(): welt.boe = 1.5], ["Böe vorbei", func(): welt.boe = 0.6], ["Sturm 75 km/h", func(): welt.wind = 75.0], ["Richtung", func(): wf.dir_a += 0.35],
 			["Windstille", func(): welt.wind = 0.0], ["120 km/h", func(): welt.wind = 120.0], ["kleiner und langsamer", func(): wf.staerke = 0.3; wf.tempo = 0.4; wf.flattern = 0.0],

@@ -4,6 +4,16 @@ Stand: 26.12.2026 · Version **3.138.0** · MoveEye **5.39.0** · Gehäuse **6.3
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
+## NEU (Nr. sim-37, erster Teil): Pflanzen springen nicht mehr bei Wind
+- **Ursache:** alle Pflanzen-Shader rechneten `TIME * (x + wind / 60)`: neuer Wind → die Phase sprang um TIME × Änderung (nach 20 Min. bei
+  jeder Böe), dazu ein Sprung beim Überlauf von TIME nach 3600 s. Gemessen mit `werkzeuge/sim_pflanzen_test.gd` (mit Bild).
+- **Jetzt:** ein gemeinsamer, aufsummierter Takt: `wind_fx.gd _takt()` → `global uniform` pflanzen_takt / _wind / _weg (project.godot
+  [shader_globals]) → `shaders/pflanzen_wind.gdshaderinc`. In Pflanzen-Shadern **nie TIME**, sondern `x * pf_t() + k * pf_w()`; neue Tempi
+  müssen ganze Vielfache von 1 / 200 (Zeit) bzw. 1 / 24000 (Wind) sein, sonst springt es, wenn der Takt von vorn beginnt (der Test prüft es).
+- «wind» am Material heisst nur noch: 0 = steht still, sonst bewegt. Stärke kommt für alle weich aus `wind_fx.gd` (`TRAEGE`).
+- **Vorbereitet, ohne Schalter:** `wind_fx.staerke`, `tempo`, `flattern` (1 = normal, 0 = still), wechseln weich.
+- Zelte, Tücher, Fahnen, Wasser, Wetter: unverändert (tent_wind und zeltstoff rechnen weiter mit TIME × Wind).
+
 ## NEU 3.138.0 (real-sim-31380, 26.12.2026): Stil «Kacheln» für alle Menüs, fünf Korrekturen
 
 - **Freigabe:** Besitzer, Nr. sim-34 (Teil A und fünf Fehler) und sim-35 (Teil B), Aussehen am 26.12.2026 bestätigt. Stand `wip-sim-naechste` e3a6865e, Vorlauf 51990702352 grün.
