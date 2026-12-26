@@ -1,10 +1,10 @@
 #@ MoveEye – Teil 100: Akku / USV, Systemüberwachung. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: hardware, programm
-#@ Einstieg: UPS / Akku-Erkennung (0x2D → 0x36 → 0x42), ups_x12_pins(), BatteryMonitor.x12_source() (Netz / Akku / unklar), battery_full(), batt_left_h() / batt_until() / batt_floor() (die eine Prognose, bis zur Abschaltgrenze), UPS_READ_ERR / ups_err_text() (Platine antwortet nicht), ups_cell_kind(), ups_addr_shown()
+#@ Einstieg: UPS / Akku-Erkennung (0x2D → 0x36 → 0x42), ups_x12_pins(), BatteryMonitor.x12_source() (Netz / Akku / unklar), battery_full(), batt_left_h() / batt_until() / batt_floor() (die eine Prognose, bis zur Abschaltgrenze), batt_measured() / batt_est() (gemessen oder erst geschätzt, eine Regel für alle Anzeigen), UPS_READ_ERR / ups_err_text() (Platine antwortet nicht), ups_cell_kind(), ups_addr_shown()
 #@ Überschreibt: –
 #@ Startet: –
 #@ Tests: werkzeuge/akku_nacht_test.py, werkzeuge/x1206_test.py, werkzeuge/akku_reicht_test.py
-#@ Entscheide: Akku Geekworm X1206 1S4P (Besitzer 16.11.2026); GPIO 6 / 16 gehören der Platine, MoveEye liest nur (21.11.2026); Akku-Einstellungen: Zellen-Text je Modell, Platine antwortet nicht = eigene Meldung (12.12.2026); X1206: Stromquelle nicht lesbar = «Netz oder Akku? Unklar», sinkt der Akku dabei, gilt «auf Akku» (Warnung, Sparen, Ausschalten; Besitzer 25.12.2026)
+#@ Entscheide: Akku Geekworm X1206 1S4P (Besitzer 16.11.2026); GPIO 6 / 16 gehören der Platine, MoveEye liest nur (21.11.2026); Akku-Einstellungen: Zellen-Text je Modell, Platine antwortet nicht = eigene Meldung (12.12.2026); X1206: Stromquelle nicht lesbar = «Netz oder Akku? Unklar», sinkt der Akku dabei, gilt «auf Akku» (Warnung, Sparen, Ausschalten; Besitzer 25.12.2026); erst geschätzt = «geschätzt» statt Uhrzeit / Stunden (Besitzer 26.12.2026 «Angleichen»)
 # ----------------------------------------------------------------------------
 # UPS HAT (Waveshare, 2 x 18650 in series = 2S, 6.0 ... 8.4 V): an INA219 on I2C (0x42) measures the battery voltage and
 # the current (shunt 0.1 ohm). Only reads - nothing is written to the chip. Negative current = the battery delivers.
@@ -43,10 +43,22 @@ def batt_until(h, now=None):
     return max(now.replace(second=0, microsecond=0), t.replace(minute=t.minute // 10 * 10, second=0, microsecond=0))
 
 
+def batt_measured(b):
+    """is the consumption behind the forecast measured (learned, or a board that measures the current)? One rule for every display"""
+    return bool(b.get("use_src") == "learned" or b.get("sim") or b.get("drill") or (b.get("src") != "estimate" and b.get("model") in ("e", "ina")))
+
+
+def batt_est(b):
+    """only estimated so far (or just started): every short display says «estimated» instead of a time or hours (Besitzer 26.12.2026)"""
+    b = b or {}
+    return not batt_measured(b) or night_hold(b) == "settling"
+
+
 def batt_put(b):
     """STATE["battery"] of a board, with the time left -> hours (None at the mains)"""
     h = batt_left_h(b) if b.get("on_battery") else None
     b["hours"] = None if h is None else round(h, 1)
+    b["est"] = b["hours"] is not None and batt_est(b)          # for the web pages
     STATE["battery"] = b
     return b["hours"]
 
@@ -543,6 +555,7 @@ class BatteryMonitor:
         hours = None if left is None else left / max(0.5, avg)                   # (a powerbank has no shutdown limit: batt_left_h gives the same)
         STATE["battery"] = {"on": True, "watts": round(avg, 1), "use_w": round(avg, 1), "src": src, "pct": pct,
                             "hours": None if hours is None else round(hours, 1), "since": CFG["batt_full_t"], "cap_wh": round(cap_wh, 1)}
+        STATE["battery"]["est"] = hours is not None and batt_est(STATE["battery"])
         if uerr:
             STATE["battery"]["ups_err"] = uerr
         if now - self._save_t > 300:

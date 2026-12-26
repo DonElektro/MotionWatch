@@ -2975,7 +2975,7 @@ class App:
         press = tr("Press 'Battery is full now' after charging.")
         if b.get("src") == "ups":
             self._status("Battery", f"🔋 {'Geekworm X1206' if b.get('model') == 'x12' else tr('UPS HAT')}{' (E)' if b.get('model') == 'e' else ''}: {b['pct']} % · {b['volt']} V · " + (
-                f"⚡ {tr('on battery')} · {b['hours'] or 0:.1f} h {tr('left')} · {b['watts']} W" if b.get("on_battery")
+                f"⚡ {tr('on battery')} · {b['hours'] or 0:.1f} h {tr('left')} · {b['watts']} W" + (f" ({tr('estimated')})" if b.get("est") else "") if b.get("on_battery")
                 else "❔ " + tr("Mains or battery? Unclear") if b.get("unclear")          # X1206: power source not readable (100)
                 else ("🔌 " + (tr("fast charging" if b.get("fast") else "charging") if b.get("charging") else tr("mains power"))))
                 + (("\n" + tr("Cells") + ": " + " / ".join(f"{c:.2f}" for c in b["cells"]) + " V") if b.get("cells") else ""))
@@ -2983,7 +2983,7 @@ class App:
           ue_ = ("⚠ " + ups_err_text(b["ups_err"])) if b.get("ups_err") else ""     # 4.78.3: the chosen board does not answer
           self._status("Battery", (ue_ or tr("Off - enter the capacity of the powerbank.")) if not b.get("on") else
                      (f"{press} · {b['watts']} W" if b.get("pct") is None else
-                      f"🔋 {b['pct']} % · {b['hours']:.1f} h {tr('left')} · {b['watts']} W" + (f" ({tr('estimated')})" if b.get("src") == "estimate" else ""))
+                      f"🔋 {b['pct']} % · {b['hours']:.1f} h {tr('left')} · {b['watts']} W" + (f" ({tr('estimated')})" if b.get("est") or b.get("src") == "estimate" else ""))
                      + (("\n" + ue_) if ue_ else ""))
         lb_ = (getattr(self, "slider_labels", None) or {}).get("ups_mah")
         if lb_ is not None:                               # 4.78.3: the cell of the chosen / found board (100 ups_cell_kind)
@@ -3859,7 +3859,7 @@ class App:
         bt = st.get("battery") or {}
         unclear_ = bool(bt.get("unclear"))
         ups_mains = bt.get("src") == "ups" and not bt.get("on_battery") and not unclear_
-        self._sb("b_batt", ("🔌 " if ups_mains else "🔋 ") + f"{bt.get('pct')} %" + (f" · {bt['hours']:.1f} h" if bt.get("hours") is not None else "")
+        self._sb("b_batt", ("🔌 " if ups_mains else "🔋 ") + f"{bt.get('pct')} %" + ((" · " + (tr("estimated") if bt.get("est") else f"{bt['hours']:.1f} h")) if bt.get("hours") is not None else "")
                  + (" · " + tr("Mains or battery? Unclear") if unclear_ else "")
                  + (" · " + tr("charging") if bt.get("charging") else "") + (" · 🐢 " + tr("saver") if BATT_SAVE["on"] else ""),
                  C["acc"] if unclear_ else C["grn"] if ups_mains else (C["red"] if (bt.get("pct") or 0) <= 15 else (C["yel"] if (bt.get("pct") or 0) <= 30 else C["grn"])),

@@ -73,7 +73,7 @@ def ar_kind(b):
         return "settling"
     if h < 1 / 3.0:
         return "low"
-    return "measured" if b.get("use_src") == "learned" or (b.get("src") != "estimate" and b.get("model") in ("e", "ina", "sim")) or b.get("drill") else "estimate"
+    return "measured" if batt_measured(b) else "estimate"      # 100: the same rule as «Protection», the badge and the SmallTV
 
 
 def ar_sun(now, h):

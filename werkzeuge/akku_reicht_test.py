@@ -15,6 +15,7 @@
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -68,11 +69,18 @@ C.update(lang="de", eco_on=False, patrol=True, ai_enabled=True, thermal_on=True,
 S["lights"] = {"ir": True}
 RATE = 4.5 / 64.8 * 100                                   # %/h: 4,5 W out of 64,8 Wh
 out = {"f": {}, "alt": {}}
+def stv(lang):
+    """the words on the SmallTV page «Battery and power»"""
+    w = []; f = G["_stv_fit"]; G["_stv_fit"] = lambda d, t, *a: (w.append(str(t)), f(d, t, *a))[1]
+    try: G["stv_render_batt"](lang)
+    finally: G["_stv_fit"] = f
+    return " | ".join(w)
 def fall(name, lang="de", **sc):
     eco = sc.pop("eco", False); pat = sc.pop("patrol", True); C["eco_on"], C["patrol"] = eco, pat
     _ar_stellen(G, sc)
     b = S["battery"]; nf = G["night_forecast"](); a = G["arm_forecast"](lang) or {}
-    out["alt"][name] = {"hours": b.get("hours"), "arm": a.get("text"), "arm_ok": a.get("ok"), "have": (nf or {}).get("have_h"), "enough": (nf or {}).get("enough"), "hold": (nf or {}).get("hold")}
+    out["alt"][name] = {"hours": b.get("hours"), "arm": a.get("text"), "arm_ok": a.get("ok"), "have": (nf or {}).get("have_h"), "enough": (nf or {}).get("enough"), "hold": (nf or {}).get("hold"),
+                        "est": b.get("est"), "stv": stv(lang), "arm5": [G["arm_forecast_text"](L) for L in ("de", "fr", "it", "rm", "en")]}
     if "ar_state" in G: out["f"][name] = G["ar_state"](lang)
 fall("gut", rate=RATE)
 fall("knapp", rate=RATE, pct=52)
@@ -180,6 +188,13 @@ def teil_a(datei, tmp, bilder):
     ok(a["start"]["arm"] == "Akku 86 % · rechnet noch …" and a["start"]["arm_ok"], "«Schutz» kurz nach dem Start ohne Uhrzeit: %s" % a["start"]["arm"])
     ok(a["ohne_grenze"]["hours"] == 12.4, "Grenze 0 %% (nie ausschalten): bis 0 %% (%s h)" % a["ohne_grenze"]["hours"])
     ok(a["zellen"]["hours"] == 11.2, "gemessen geht vor dem Verbrauch des Augenblicks (%s h)" % a["zellen"]["hours"])
+    # ---- only estimated: «geschätzt» instead of a time (Besitzer 26.12.2026; red before)
+    ok(a["geschaetzt"]["arm"] == "Akku 86 % · geschätzt" and a["geschaetzt"]["arm_ok"], "«Schutz» erst geschätzt: %s" % a["geschaetzt"]["arm"])
+    ok(a["geschaetzt_knapp"]["arm"] == "Akku 40 % · geschätzt · Besser jetzt laden" and a["geschaetzt_knapp"]["arm5"][0].startswith("⚠ ") and not a["geschaetzt_knapp"]["arm_ok"], "geschätzt und zu knapp: die Warnung bleibt: %s" % a["geschaetzt_knapp"]["arm5"][0])
+    ok(all(a[n]["est"] is True for n in ("geschaetzt", "geschaetzt_knapp", "start")) and all(a[n]["est"] is False for n in ("gut", "knapp", "netz", "unklar", "tage")), "Plakette: «geschätzt» nur, solange nicht gemessen ist (%s)" % {n: a[n]["est"] for n in a})
+    ok(all("geschätzt" in a[n]["stv"] and " h " not in a[n]["stv"] for n in ("geschaetzt", "start")) and "11 h 12 min" in a["gut"]["stv"] and "geschätzt" not in a["gut"]["stv"], "SmallTV: %s || %s" % (a["geschaetzt"]["stv"], a["gut"]["stv"]))
+    for n in ("geschaetzt", "geschaetzt_knapp"):
+        ok(len(set(a[n]["arm5"])) == 5 and not any(re.search(r"\d\d:\d\d|\d ?h\b|\{", x) for x in a[n]["arm5"]), "«Schutz» in fünf Sprachen ohne Uhrzeit: %s" % a[n]["arm5"])
     p, h = e["push"]; ok(h == 4.0 and len(p) == 1 and "4.0 h" in p[0], "Push «fast leer» = Plakette (%s h): %s" % (h, p))
     if not f:
         ok(False, "das Fenster «Akku reicht bis …» fehlt in dieser Datei"); return
@@ -344,6 +359,20 @@ def teil_b(datei, tmp, bilder):
                 pg.goto(mw.base + "/more"); pg.goto(mw.base + "/settings#s=batt", wait_until="domcontentloaded"); pg.wait_for_timeout(6000); ruhe(pg)
             tipp(pg, "#ar-open"); warte(pg, "measured"); tipp(pg, "#ar-t-calc"); pg.wait_for_timeout(5000); ok("/tools" in pg.url and pg.locator("#p-parts").is_visible(), "Kachel «Strom-Rechner»")
             ok(not pg.fehler, "keine Fehler auf der Seite %s" % pg.fehler[:2]); pg.context.close()
+            # the badge while only estimated: «geschätzt», no hours; measured: the hours again
+            for lang, w in (("de", "geschätzt"), ("fr", "estimé"), ("it", "stimato"), ("rm", "stimà"), ("en", "estimated")):
+                mw.bild({"rate": None}); pg = seite(br, mw, "handy", False, "classic", lang, "/")
+                try:
+                    pg.wait_for_function("w => document.querySelector('#b-batt').textContent.includes(w)", arg=w, timeout=15000)
+                except Exception:
+                    pass
+                t = pg.evaluate("() => document.querySelector('#b-batt').textContent"); z = pg.evaluate("() => { const e = document.querySelector('#mwb-sum'); return [e ? e.innerText.replace(/\\s+/g, ' ') : '', document.documentElement.scrollWidth]; }")
+                ok(t == "🔋 86 % · " + w and z[1] <= 390, "Plakette %s: «%s», Zeile am Handy «%s»" % (lang, t, z[0]))
+                if lang == "de":
+                    bild(pg, "plakette_geschaetzt.png"); mw.bild(gut)
+                    pg.wait_for_function("() => document.querySelector('#b-batt').textContent.includes('11 h')", timeout=15000); ok(True, "gemessen: Plakette zeigt wieder die Stunden")
+                pg.context.close()
+            mw.bild(gut)
             for g, hell, stil, lang in (("handy", False, "kacheln", "de"), ("ipad", True, "kacheln", "de"), ("handy", True, "classic", "fr"), ("handy", False, "classic", "it"), ("handy", True, "apple", "rm"), ("ipad", False, "apple", "en")):
                 pg = seite(br, mw, g, hell, stil, lang, "/"); anzeige(pg); n = "%s_%s_%s_%s" % (g, "hell" if hell else "dunkel", stil, lang); t = warte(pg, "measured")
                 ok(TITEL[lang] in t, n + ": " + t[:90])

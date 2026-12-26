@@ -1374,13 +1374,13 @@ function paintExtras(s) {
   const b = s.battery || {}, bl = $("#batt-line"), bfb = $("#batt-full-btn");
   if (bfb) bfb.hidden = b.src === "ups";
   if (bl && b.src === "ups") bl.textContent = "🔋 " + (b.model === "x12" ? "Geekworm X1206" : t("UPS HAT") + (b.model === "e" ? " (E)" : "")) + ": " + b.pct + " % · " + b.volt + " V · "
-    + (b.on_battery ? "⚡ " + t("on battery") + " · " + t("about") + " " + fmtH(b.hours) + " " + t("left") + " · " + b.watts + " W"
+    + (b.on_battery ? "⚡ " + t("on battery") + " · " + t("about") + " " + fmtH(b.hours) + " " + t("left") + " · " + b.watts + " W" + (b.est ? " (" + t("estimated") + ")" : "")
        : b.unclear ? "❔ " + t("Mains or battery? Unclear")          // X1206: power source not readable (100 x12_source)
        : (b.charging ? "🔌 " + t(b.fast ? "fast charging" : "charging") + (b.full_min ? " · " + t("full in") + " " + fmtH(b.full_min / 60) : "") : "🔌 " + t("mains power")))
     + (b.cells ? "\n" + t("Cells") + ": " + b.cells.map(c => c.toFixed(2)).join(" / ") + " V" + (b.vbus ? " · USB-C " + b.vbus + " V" : "") : "");
   else if (bl) bl.textContent = !b.on ? (b.ups_err ? "⚠ " + upsErrText(b.ups_err) : t("Off – enter the capacity of the powerbank below."))
     : (b.pct == null ? t("Press «Battery is full now» after charging.") + " · " + b.watts + " W"
-       : "🔋 " + b.pct + " % · " + t("about") + " " + fmtH(b.hours) + " " + t("left") + " · " + b.watts + " W" + (b.src === "estimate" ? " (" + t("estimated") + ")" : ""))
+       : "🔋 " + b.pct + " % · " + t("about") + " " + fmtH(b.hours) + " " + t("left") + " · " + b.watts + " W" + (b.est || b.src === "estimate" ? " (" + t("estimated") + ")" : ""))
       + (b.ups_err ? "\n⚠ " + upsErrText(b.ups_err) : "");
   if (bl && s.batt_save && s.batt_save.on) bl.textContent += " · 🐢 " + t("Battery saver active: fewer pictures, the AI less often");   // 2.98.13 (105)
   if (window.upsUi) upsUi(s);                         // 4.78.3 (639zzzzu): cell text per model, address field only for the UPS HAT (A/B/C)
@@ -2774,7 +2774,7 @@ function tidyHeader(s, c) {
   const bt = s.battery || {};
   const ups = bt.src === "ups";
   $("#b-batt").dataset.short = bt.unclear ? "🔋 " + bt.pct + " % ?" : "";     // the one-line status of the phone (639o) has no room for the text
-  hb("#b-batt", !!(bt.on && bt.pct != null), (ups && !bt.on_battery && !bt.unclear ? "🔌 " : "🔋 ") + bt.pct + " %" + (bt.hours != null ? " · " + fmtH(bt.hours) : "")
+  hb("#b-batt", !!(bt.on && bt.pct != null), (ups && !bt.on_battery && !bt.unclear ? "🔌 " : "🔋 ") + bt.pct + " %" + (bt.hours != null ? " · " + (bt.est ? t("estimated") : fmtH(bt.hours)) : "")
      + (bt.unclear ? " · " + t("Mains or battery? Unclear") : "") + (ups && bt.charging ? " · " + t("charging") : "") + (s.batt_save && s.batt_save.on ? " · 🐢 " + t("saver") : ""), bt.unclear ? "" : ups && !bt.on_battery ? "grn" : (bt.pct <= 15 ? "red" : (bt.pct <= 30 ? "yel" : "grn")));
   const rem = s.remote || [];
   hb("#b-remote", rem.length > 0, "🌐 " + t("Remote") + ": " + rem.join(", ").slice(0, 30), "org");

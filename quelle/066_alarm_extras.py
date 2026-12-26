@@ -534,7 +534,10 @@ def arm_forecast(lang=None):
         nf = None
     now = sim_now()                                            # (285)
     until = batt_until(have_h, now)
-    if have_h >= 36:
+    est = batt_est(b)                                          # not measured yet: no time (Besitzer 26.12.2026), the warning stays
+    if est:
+        text = trf("Battery {pct} %", L, pct=pct) + " · " + tr("estimated", L)
+    elif have_h >= 36:
         text = trf("Battery lasts {d} days at {level}", L, d=int(have_h // 24), level=lv)
     else:
         hm = until.strftime("%H:%M")
@@ -542,7 +545,9 @@ def arm_forecast(lang=None):
             hm = tr("tomorrow", L) + " " + hm
         text = trf("Battery lasts until {t} at {level}", L, t=hm, level=lv)
     ok = bool(nf["enough"]) if nf else have_h >= 8
-    if not ok and nf:
+    if not ok and est:
+        text += " · " + tr("Better charge now.", L).rstrip(".")
+    elif not ok and nf:
         text += " · " + trf("sunrise {t}", L, t=nf["sunrise"])
     hint = "" if ok or CFG.get("eco_on") else tr("Tip: switch on power saving (Settings → Device & battery) - it lasts longer.", L)
     return {"text": text, "ok": ok, "hint": hint, "pct": pct}
