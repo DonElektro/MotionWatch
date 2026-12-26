@@ -5,7 +5,8 @@
 #@ Startet: –
 #@ Tests: werkzeuge/glut_test.py, werkzeuge/karten_test.py, werkzeuge/live_sauber_test.py, werkzeuge/mehrstil_test.py,
 #@    werkzeuge/menue_faustregel_test.py, werkzeuge/menue_gruppen_test.py, ms_selftest, werkzeuge/lange_seiten_klappen_test.py,
-#@    werkzeuge/einst_karten_test.py, werkzeuge/ruhig_zeigen_test.py, werkzeuge/seiten_tempo_test.py
+#@    werkzeuge/einst_karten_test.py, werkzeuge/ruhig_zeigen_test.py, werkzeuge/seiten_tempo_test.py,
+#@    werkzeuge/direktlink_langsam_test.py (5.38.0: Links #s=… warten, bis die Seite gebaut ist – linkWarten, 530)
 #@ Entscheide: Nichts entfernen, Karten als Zeilen mit Unterseite #ms-page; Gehtest unter Einstellungen › Erkennung,
 #@    nicht mehr auf Live (Besitzer 30.11.2026); alle Untermenüs wie Radio (Besitzer 09.12.2026); Gruppen als Karten wie die Web-Seite
 #@    (Besitzer 15.12.2026, Skizze, 4.97.1; im Fenster ohne Einklappen)
@@ -2470,8 +2471,13 @@ MS_JS = r"""<script>
     if (sec) fetch("/api/schema?simple=0&lang=en", {cache: "no-store"}).then(r => r.json()).then(j => sw((j || []).some(x => x && x.id === sec))).catch(() => {});
     else if (z) fetch("/api/zentral", {cache: "no-store"}).then(r => r.json()).then(j => sw(!!(j && j.ok && (j.cards || []).some(c => c.id === z)))).catch(() => {});
   }
-  let started = false;
-  const go = () => { tick(); if (!list || started) return; started = true;
+  // 5.38.0: like ?open= / ?setting= (linkWarten, 530) - Einstellungen / Schutz: open the link only when the tab is built; before, on a slow device the
+  // card went into the window and regroup() took it out again (empty window «Akku»). Who opens something himself meanwhile keeps it
+  let started = false, wt = 0; const lw = (PAGE === "settings" || PAGE === "protect") && typeof linkWarten === "function" ? linkWarten() : () => 0;
+  const go = () => { tick(); link(); };
+  const link = () => { if (!list || started || wt) return; const w = lw();
+    if (w === 1) { wt = setTimeout(() => { wt = 0; link(); }, 200); return; }
+    started = true; if (w === 2) return;
     const h = decodeURIComponent((location.hash.match(/^#s=(.+)$/) || [])[1] || "");
     // 30.11.2026: a part made late by its script (#wt-card after the first /api/walktest) - try for a few seconds (links from Live / Mehr)
     if (h) { let n_ = 0; const tryS = () => { if (cur || openId(h, false) || ++n_ >= 12) return; if (n_ === 3) expertFor(h); setTimeout(tryS, 400); }; tryS(); return; }
