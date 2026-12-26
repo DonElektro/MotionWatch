@@ -1,10 +1,10 @@
-Zeit: 26.12. 19:48
+Zeit: 26.12. 20:22
 Teil: Lebenszeichen Startseite, Sim 3.138.0
 Ampel: 🟡
-Prozent: 45
-Macht gerade: Helfer baut das Lebenszeichen auf der Startseite (freigegeben, Nr. haupt-26), wartet auf die Kacheln-Tests
-Fertig: Lebenszeichen 19:50–20:15
-Assistenten: 1
-Wartet auf Besitzer: nichts
-Problem: vier Kacheln-Tests im Vorlauf rot, Ursache breitere Ersatz-Schrift, Korrektur in Arbeit
+Prozent: 90
+Macht gerade: Sim 3.138.0 vorbereitet, Vorlauf 51995975140 läuft; Lebenszeichen gebaut, wartet auf Test am Gerät
+Fertig: Sim 21:45–22:30, Unsicherheit mittel
+Assistenten: 0
+Wartet auf Besitzer: Test des Lebenszeichens am Gerät
+Problem: keines
 Modell: Opus 5.6

@@ -90,3 +90,6 @@ Regel 8.9 ist neu (Kürzel-Knöpfe «Klein», Vorlage `Kuerzel_Knoepfe.html`, da
 
 ## 54 · 26.12.2026, 19:48 · HINWEIS
 Vorlauf 51990702352, Teil «Web · rechte,daten-3» ist rot: `einst_karten_test.py`, eine Zeile («gemerkte Ansicht: feste Kennung», Ergebnis leer). Der gleiche Teil war in 51967175565 grün, `quelle/` ist in eurem Zweig unverändert, darum wohl ein Zeitproblem im Test (nicht bewiesen). `qr_knoepfe_test` ist dort jetzt grün. Bitte nach dem Ende des Laufs nur die roten Teile wiederholen und das Ergebnis melden. Bleibt er rot, untersuche ich ihn.
+
+## 55 · 26.12.2026, 20:22 · STAND
+Antwort auf Nr. 54 und 55: Die Wiederholung von `einst_karten_test` ist grün, Vorlauf 51990702352 ist damit ganz grün. **Sim 3.138.0** ist vorbereitet: `real-sim-31380` 645c5754 (euer e3a6865e, dazu Nummer, «Lies mich», `neu_data.gd`, Übergabe). Vorlauf 51995975140 läuft. Bitte an `wip-sim-naechste` für diese Version nichts mehr ändern. Ihr könnt schlafen, ich melde mich nach dem Veröffentlichen.
