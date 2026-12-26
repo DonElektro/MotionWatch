@@ -1544,7 +1544,7 @@ Seite «Mehr» (2.98.0) – Anleitung, Spielecke, Werkzeuge, Gäste-Infoseite, A
 - genutzt von: 3 Teilen
 - Themen (CI): programm, web
 
-### `530_web_hauptseite.py` · 5007 Zeilen
+### `530_web_hauptseite.py` · 5009 Zeilen
 Web: Hauptseite.
 - Einstieg (Kopf): WEB_PAGE (Hauptseite; 5.1.1: meldet MWBAU «seite» auf Einstellungen / Schutz – gebaut + erster Zustand gemalt, 639zzzzzzzzzzz; Seiten-Tempo 18.12.2026: build() fragt /api/triggers, /api/schedule, /api/ui_simple gleichzeitig – preJson()), SIMTOOLS_JS, SIMTUN_JS
 - Entscheide (Kopf): 5.12.0 Ruhige Anzeige (Besitzer 20.12.2026, Codewort): Schnellschalter grau an ihrem Platz (QS_GONE / QS_WHY / qsSteady), Chips oben erst nach 10 s weg (CHIP_HOLD_MS) – wörtlich in 639zzzzzzzzzzzzzg eine oder zwei Einstellungen ohne eigene Klapp-Ebene (Besitzer, 3.88); «Einrichtung · Hilfe» und «System» aus Mehr hierher (Besitzer, 3.88 Klar Stufe 1) 5.1.0 (Besitzer 16.12.2026 23:47, Codewort, Entfernen A–G freigegeben): weg sind ☰ Schnell «▶ Einstellungsbereich», Chip «⚙ Einstellungs- bereich», #btn-side / #side-open / #side-close (der Bereich selbst bleibt, Rechte wie bisher), Chips «🎮 Bedienelemente» / «🧪 Simulator- Steuerung» auf Schutz / Einstellungen, toter Ersatz (Hell/Dunkel, Sprache, Kopfzeile, alte Häkchen-Liste), Karte «Ereignisprotokoll (wichtig)» (Protokoll bleibt unter Verlauf › Log), Chip «⛺ Camping / Schutz», Live «⚙ Einstellungen» unter dem Stick (#set-foot); «◫ Ansicht der Live-Seite …» bleibt; «Schnell» nur mit Inhalt
@@ -4025,7 +4025,7 @@ Kostenkontrolle für die Cloud (Chatten mit Claude UND Blinki-Cloud, derselbe Sc
 - Themen (CI): blinki, programm
 - Tests: `werkzeuge/claude_guthaben_test.py`, `werkzeuge/claude_kosten_test.py`, `werkzeuge/dateimanager_test.py`, `werkzeuge/schliessen_alle_test.py` · Selbsttest `bkfrag_selftest` (639zzzzk_blinki_texte), `bks_selftest` (639zzzzk_blinki_zzz_steuern), `ck_selftest`
 
-### `639zzzzk_claude_zzz_fuehrer.py` · 1304 Zeilen
+### `639zzzzk_claude_zzz_fuehrer.py` · 1305 Zeilen
 «Claude-Führer» 🤖 – schwebender Knopf auf jeder Web-Seite (nur Administrator, nur mit Cloud), kleines verschiebbares Fenster: Claude sucht in der Menü-Landkarte und zeigt den Weg (Seite öffnen, Gruppe aufklappen, Element hervorheben, «Weiter ›») oder stellt eine Einstellung ein (Rechteliste von Blinki + «So sei es»).
 - Einstieg (Kopf): _pf_fue() (PAGE_FILTERS), _639zzzzk_claude_zzz_fuehrer_routes() (ROUTE_HOOKS: /fuehrer/ui.js, /api/fuehrer/state, /api/fuehrer/ask (POST) …), fue_ready(), fue_may(), fue_phrase()
 - Entscheide (Kopf): Eigenes Claude-Fenster zusätzlich zu Blinki, nur Administrator, überall ein × (Besitzer, Fragebogen 05.12.2026)
@@ -5243,7 +5243,7 @@ Protokoll in der gewählten Sprache (Besitzer 22.12.2026) – die Protokoll-Seit
 - Themen (CI): programm, push
 - Tests: `werkzeuge/warum_test.py` · Selbsttest `warum_selftest`
 
-### `639zzzzzzzzzzzzzzx_nachtstart.py` · 604 Zeilen
+### `639zzzzzzzzzzzzzzx_nachtstart.py` · 607 Zeilen
 «Heute Nacht bewachen» zeigt auch Feuer und Nachtwetter (Besitzer 25.12.2026) – nach dem Antippen ein Fenster: Schutz mit Countdown, «Vor dem Schlafen» (ist das Feuer aus? wie wird die Nacht?), was noch fehlt, was eingeschaltet wurde.
 - Einstieg (Kopf): ns_reply() (Route /api/night, 550), ns_tk_open() (App._night, 570), ns_state(), ns_fire(), ns_weather(), ns_again(), _639zzzzzzzzzzzzzzx_routes() (ROUTE_HOOKS: /api/nachtstart), _ra_639zzzzzzzzzzzzzzx() (ROLE_HOOKS), _pf_ns() (PAGE_FILTERS), window.mwNachtstart (Seite)
 - Entscheide (Kopf): Nachtstart mit Feuer und Wetter, Skizze Variante A (Besitzer 25.12.2026, 11:13 und 11:50, Codewort)

@@ -2261,6 +2261,8 @@ async function build() {
   try { FEAT = (await feP).features || []; } catch (e) { FEAT = []; }
   let U = {on: true}; try { U = await uP; } catch (e) {}
   const sch = await preJson("/api/schema?lang=" + LANG + "&simple=" + (U.on ? 1 : 0));
+  // the parts at the end of the page hook into mnMark / mnFold (sub-sections «Name ▸», 639zzzzzzzzz): on a slow device the answers were here first
+  if (document.readyState === "loading") await new Promise(ok => document.addEventListener("DOMContentLoaded", ok, {once: true}));
   const box = $("#settings");
   sch.forEach(sec => {
     const d = el("details", "card");

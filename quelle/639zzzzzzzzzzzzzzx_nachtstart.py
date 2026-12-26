@@ -415,6 +415,9 @@ NS_JS = r"""<script id="ns-js">
     (r.done || []).forEach(x => u.append(E("li", "", "✓ " + x))); d.append(s, u);
     const f = E("button", "ns-bt", S.tx.done); f.type = "button"; f.id = "ns-done"; f.onclick = () => { stop(); p.close(); };
     box.append(d, f); p.body.append(box); W.iv = setInterval(tick, 250); paint(S, performance.now()); return true; };
+  // the row of «Neu in dieser Version» (/protect?nachtstart=1): the button in the middle of the screen, once it has its final place (639zzzg)
+  if (location.pathname === "/protect" && new URLSearchParams(location.search).get("nachtstart") === "1")
+    addEventListener("load", () => setTimeout(() => { const b = document.getElementById("pr-night"); if (b) b.scrollIntoView({block: "center"}); }, 800));
 })();
 </script>"""
 

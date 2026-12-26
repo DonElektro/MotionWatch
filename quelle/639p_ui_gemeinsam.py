@@ -1407,7 +1407,7 @@ false
 {
 "id":"nachtstart",
 "ziel":{
-"seite":"/protect"
+"seite":"/protect?nachtstart=1"
 },
 "name":{
 "de":"«Heute Nacht bewachen» mit Feuer und Wetter",
