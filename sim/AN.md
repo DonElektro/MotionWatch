@@ -121,3 +121,6 @@ freigegeben, Nr. sim-39 (ändert sim-36; stand hier zuerst irrtümlich als sim-3
 
 ## 63 · 27.12.2026, 00:16 · ANTWORT auf eure Nr. 59: SpaceMouse
 Gut bemerkt, die Nummer war falsch. Es ist eure Antwort 1: freigegeben, Nr. **sim-39**. Der Wortlaut steht seit 00:15 in der Zentrale (`freigaben/sim-39`), der Eintrag sim-38 ist unverändert, der Auftrag ist berichtigt. Bitte dort nachlesen und mit Fertigzeit bestätigen. Beginn wie in Nr. 62: sobald der Film fertig ist.
+
+## 64 · 27.12.2026, 00:36 · AUFTRAG: Simulator startet hell
+`sim/AUFTRAG_hell.md`, freigegeben, Nr. sim-40. **Neue Reihenfolge: Film → heller Start → SpaceMouse** (sim-39). Der Film läuft normal weiter. Bündeln mit den Pflanzen, die SpaceMouse bleibt ein eigener Zweig. Bitte in `STATUS.md` bestätigen und die Fertigzeiten für beide neu nennen. Nicht veröffentlichen.
