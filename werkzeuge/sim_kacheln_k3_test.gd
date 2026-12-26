@@ -87,6 +87,8 @@ func auf(m: String) -> Control:
 			if not main.kids_on:
 				main.kids_on = true
 				main._apply_kids()
+				await ruhe()
+				main.kids._build()                                # (as after every change of the style: built when the panel has its width)
 			if main.handy.on:
 				main.handy._panel(true)
 			return main.kids
@@ -312,6 +314,8 @@ func namen(l: Array) -> Array:
 func stellen(v: String) -> Control:
 	main.set_stil(v)
 	await ruhe(14)
+	if _m == "dev":
+		await wait(1.2)                                       # (devtool_extra.gd fits the map to the window every 0.5 s)
 	_win = fenster_von(_m)
 	return _win
 
