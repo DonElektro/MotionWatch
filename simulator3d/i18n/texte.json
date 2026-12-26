@@ -4932,6 +4932,12 @@
   "it": "Alp Tschuggen – dormitorio (interno)",
   "rm": "Alp Tschuggen – dormitori (endadens)"
  },
+ "Alp, Bergsee, Pass und Gletscher, 7 Orte": {
+  "en": "Alp, mountain lake, pass and glacier, 7 places",
+  "fr": "Alpage, lac, col et glacier, 7 lieux",
+  "it": "Alpe, lago, passo e ghiacciaio, 7 luoghi",
+  "rm": "Alp, lai, pass e glatscher, 7 lieus"
+ },
  "Alp, See und Pass – einsam und wild.": {
   "en": "Alp, lake and pass – lonely and wild.",
   "fr": "Alpage, lac et col – solitaire et sauvage.",
@@ -25886,6 +25892,12 @@
   "it": "Grande e alto – quasi come una persona? Prova.",
   "rm": "Grond ed aut – quasi sco in uman? Emprova."
  },
+ "Grosser Campingplatz am See, 5 Orte": {
+  "en": "Large campsite by the lake, 5 places",
+  "fr": "Grand camping au bord du lac, 5 lieux",
+  "it": "Grande campeggio sul lago, 5 luoghi",
+  "rm": "Grond campadi al lai, 5 lieus"
+ },
  "Grosser Campingplatz am See: Terrassen, Strand, Steg, Wald – 5 Standorte": {
   "en": "Big campsite by the lake: terraces, beach, jetty, forest – 5 positions",
   "fr": "Grand camping au bord du lac : terrasses, plage, ponton, forêt – 5 emplacements",
@@ -33146,6 +33158,12 @@
   "it": "Chiesa",
   "rm": "Baselgia"
  },
+ "Kirche, Bach, Seilbahn – 4 Standorte": {
+  "en": "Church, creek, cable car – 4 positions",
+  "fr": "Église, ruisseau, téléphérique – 4 emplacements",
+  "it": "Chiesa, ruscello, funivia – 4 posizioni",
+  "rm": "Baselgia, dutg, pendiculara – 4 lieus"
+ },
  "Kirche, Brunnen, Bäckerei, Bach mit Brücke, Seilbahn, Stellplatz am Dorfrand – 4 Standorte": {
   "en": "Church, fountain, bakery, creek with bridge, cable car, camper pitch at the edge of the village – 4 positions",
   "fr": "Église, fontaine, boulangerie, ruisseau avec pont, téléphérique, aire en bordure du village – 4 emplacements",
@@ -34834,6 +34852,12 @@
   "fr": "Feu de camp (vacille, étincelles)",
   "it": "Falò (tremola, scintille)",
   "rm": "Fieu da campadi (sbrigliescha, sbrinzlas)"
+ },
+ "Lagerfeuer, Bach, viele Kinder – 4 Standorte": {
+  "en": "Campfire, creek, many children – 4 positions",
+  "fr": "Feu de camp, ruisseau, enfants – 4 emplacements",
+  "it": "Fuoco, ruscello, molti bambini – 4 posizioni",
+  "rm": "Fieu, dutg, blers uffants – 4 lieus"
  },
  "Lagesensor MPU-6050": {
   "en": "Motion sensor MPU-6050",
@@ -50970,6 +50994,12 @@
   "it": "Stalla",
   "rm": "Stalla"
  },
+ "Stall, Tiere, Hofladen – 4 Standorte": {
+  "en": "Shed, animals, farm shop – 4 positions",
+  "fr": "Étable, animaux, magasin – 4 emplacements",
+  "it": "Stalla, animali, spaccio – 4 posizioni",
+  "rm": "Nuegl, animals, butia – 4 lieus"
+ },
  "Stampf mit dem Wanderstock auf den Boden (B). Dann kriechen die Schlangen weg.": {
   "en": "Stamp the walking stick on the ground (B). Then the snakes crawl away.",
   "fr": "Frappe le sol avec le bâton (B). Alors les serpents s'en vont.",
@@ -59469,6 +59499,12 @@
   "it": "Prato",
   "rm": "Prà"
  },
+ "Wiese mit Distanzmarken – Verfolgen üben": {
+  "en": "Meadow with distance markers – practise tracking",
+  "fr": "Pré avec repères de distance – s’exercer au suivi",
+  "it": "Prato con segni di distanza – esercitare l’inseguimento",
+  "rm": "Prà cun marcas da distanza – exercitar il suandar"
+ },
  "Wiese mit Distanzmarken, Busch, Zelt, Auto, Baum – Verfolgen üben": {
   "en": "Meadow with distance markers, bush, tent, car, tree – practise tracking",
   "fr": "Pré avec repères de distance, buisson, tente, voiture, arbre – s’exercer au suivi",
@@ -60752,6 +60788,12 @@
   "fr": "Ville de tentes",
   "it": "Città di tende",
   "rm": "Citad da tendas"
+ },
+ "Zeltstadt, zwei Bühnen – 4 Standorte": {
+  "en": "Tent city, two stages – 4 positions",
+  "fr": "Ville de tentes, deux scènes – 4 emplacements",
+  "it": "Città di tende, due palchi – 4 posizioni",
+  "rm": "Citad da tendas, duas tribunas – 4 lieus"
  },
  "Zeltstadt, zwei Bühnen, Foodtrucks, Eingang – sehr viele Menschen, bunte Lichter – 4 Standorte": {
   "en": "Tent city, two stages, food trucks, entrance – very many people, coloured lights – 4 positions",

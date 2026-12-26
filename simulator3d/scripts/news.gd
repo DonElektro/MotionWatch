@@ -40,6 +40,7 @@ const UG = preload("res://scripts/ui_gemeinsam.gd")
 const AB = preload("res://scripts/abgleich.gd")
 const V = preload("res://scripts/versionen.gd")
 const T = preload("res://scripts/i18n.gd")
+const KF = preload("res://scripts/kachel_fenster.gd")
 const EIGENE := "res://inhalte/neu_punkte.json"   # only in the simulator, not embedded in MoveEye
 const SIM_KEYS := ["sim_einstellung", "sim_menue", "sim_aktion"]
 const MAX := 6                         # so viele Versionen X.Y höchstens
@@ -391,6 +392,36 @@ func _ready() -> void:
 	get_parent().add_child.call_deferred(_bg)
 
 
+var _gezeigt := []                     # the groups shown now
+
+
+func stil_neu() -> void:
+	"""after «Stil» or Hell / Dunkel changed: the open window again, in the style of now"""
+	add_theme_stylebox_override("panel", UI.ka_box("bg", UI.KA_RUND, 14) if UI.kacheln else UI.box(Color(UI.BG, 0.98), UI.LINE, 16, 14, 1))
+	if main.mehr != null:
+		main.mehr.farben.register(self, "kacheln")
+	if visible:
+		show_news(_gezeigt)
+
+
+func _kopf_kacheln() -> void:
+	"""«Kacheln»: the title with the round × («Später») beside it"""
+	var hd := HBoxContainer.new()
+	hd.name = "neu_kopf"
+	var l := KF.titel(AB.txt("neu_titel"))
+	l.add_theme_font_size_override("font_size", 22)
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	hd.add_child(l)
+	hd.add_child(KF.zu_knopf(func(): close(false)))
+	_box.add_child(hd)
+
+
+func _balken() -> float:
+	"""the room the scroll bar of the list takes"""
+	return 14.0 + (UI.KA_LUFT if UI.kacheln else 0.0)
+
+
 func show_news(gs := []) -> void:
 	"""gs empty: what is not done yet, otherwise (button «Was ist neu?») this version"""
 	if gs.is_empty():
@@ -399,6 +430,7 @@ func show_news(gs := []) -> void:
 		gs = groups("")
 	if gs.is_empty():
 		return
+	_gezeigt = gs
 	_wartet = false
 	_sprache = T.version
 	for c in _box.get_children():
@@ -409,13 +441,16 @@ func show_news(gs := []) -> void:
 	_breit = []
 	_hoch = []
 	_reihe = []
+	if UI.kacheln:
+		_kopf_kacheln()
 	_box.add_child(UI.small(T.t("Simulator") + " " + str(gs[0]["v"])))
-	var t := Label.new()
-	t.text = AB.txt("neu_titel")
-	t.add_theme_font_override("font", UI.heading_font())
-	t.add_theme_font_size_override("font_size", 20)
-	_text(t, 0.0)
-	_box.add_child(t)
+	if not UI.kacheln:
+		var t := Label.new()
+		t.text = AB.txt("neu_titel")
+		t.add_theme_font_override("font", UI.heading_font())
+		t.add_theme_font_size_override("font_size", 20)
+		_text(t, 0.0)
+		_box.add_child(t)
 	if _hat_links(gs[0]):
 		var n := UI.small(_zaehler(gs[0]))
 		n.name = "neu_zaehler"
@@ -478,12 +513,12 @@ func _gruppe(in_: Control, g: Dictionary) -> void:
 	if not g["small"].is_empty():
 		if not g["rows"].is_empty():
 			var h := UI.small(AB.txt("neu_klein"))
-			_text(h, 14.0)
+			_text(h, _balken())
 			in_.add_child(h)
 		for x in g["small"]:
 			var l := UI.small(x, UI.TXT)
 			l.add_theme_font_size_override("font_size", 13)
-			_text(l, 14.0)
+			_text(l, _balken())
 			in_.add_child(l)
 
 
@@ -506,8 +541,8 @@ func _zeile(r: Dictionary) -> Control:
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_theme_constant_override("separation", 2)
 	hb.add_child(col)
-	var ab := 14.0 + 24.0 + (38.0 if link else 0.0)
-	for e in [[r["name"], 16, UI.TXT, true], [r["text"], 13, UI.MUT, false], [r["link"] if link else "", 14, UI.ACC, false]]:
+	var ab := _balken() + 24.0 + (38.0 if link else 0.0)
+	for e in [[r["name"], 16 if not UI.kacheln else 17, UI.TXT, true], [r["text"], 13, UI.MUT, false], [r["link"] if link else "", 14, UI.ACC, false]]:
 		if str(e[0]) == "":
 			continue
 		var l := Label.new()
@@ -516,7 +551,7 @@ func _zeile(r: Dictionary) -> Control:
 		l.add_theme_font_size_override("font_size", int(e[1]))
 		l.add_theme_color_override("font_color", e[2])
 		if e[3]:
-			l.add_theme_font_override("font", UI.heading_font())
+			l.add_theme_font_override("font", UI.heading_font() if not UI.kacheln else UI.ka_font(true))
 		_text(l, ab)
 		col.add_child(l)
 	if not link:

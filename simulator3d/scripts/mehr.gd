@@ -39,6 +39,7 @@ const UI = preload("res://scripts/ui_style.gd")
 const T = preload("res://scripts/i18n.gd")
 const Icons = preload("res://scripts/mehr_icons.gd")
 const Kacheln = preload("res://scripts/kacheln.gd")
+const KF = preload("res://scripts/kachel_fenster.gd")
 const Diagnose = preload("res://scripts/diagnose.gd")
 # ★5 (ui_gemeinsam.json «more» / «more_order»): the entries both programs have in the same order and with the same names as
 # MoveEye's «Mehr» - Anleitung · Werkstatt (Gehäuse & Bau) · Rückmeldung · Über … · Werkseinstellungen; the own ones in between
@@ -395,7 +396,8 @@ func _open_sys_part(part: String, msg_missing: String, msg_expert: String) -> vo
 
 
 # ---- one window at a time (the look of the feedback window of MoveEye) --------------------------------------------------------
-func _window(title: String, icon: String) -> VBoxContainer:
+func _window(title: String, icon: String, rollt := false) -> VBoxContainer:
+	"""rollt: in «Kacheln» the content scrolls between the title and the buttons (kachel_fenster.gd holds size and place)"""
 	close_window()
 	win = PanelContainer.new()
 	win.theme = feedback.theme
@@ -436,6 +438,12 @@ func _window(title: String, icon: String) -> VBoxContainer:
 	x.add_child(xi)
 	x.pressed.connect(close_window)
 	hd.add_child(x)
+	if UI.kacheln and rollt:
+		tl.add_theme_font_override("font", UI.ka_font(true))
+		tl.add_theme_color_override("font_color", UI.ka("txt"))
+		tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		ic.set_meta("col", UI.ka("sym"))
+		return KF.rahmen(main, win, v)
 	var body := VBoxContainer.new()
 	body.add_theme_constant_override("separation", 8)
 	v.add_child(body)
@@ -446,6 +454,8 @@ func _window(title: String, icon: String) -> VBoxContainer:
 func _place_win() -> void:
 	await get_tree().process_frame
 	if win == null or not is_instance_valid(win):
+		return
+	if win.has_meta("k_rahmen"):                         # (kachel_fenster.gd)
 		return
 	if UI.kacheln:
 		Kacheln.masse(win)
@@ -471,25 +481,27 @@ func close_window() -> void:
 func open_window(id: String) -> void:
 	match id:
 		"help":
-			var b := _window("Anleitung", "help")
+			var b := _window("Anleitung", "help", true)
 			_help(b)
 		"about":
-			var b := _window("Über den Simulator", "info")
+			var b := _window("Über den Simulator", "info", true)
 			_about(b)
 		"diag":
-			var b := _window("Selbstdiagnose", "steth")
+			var b := _window("Selbstdiagnose", "steth", true)
 			Diagnose.build(main, b, self)
 		"log":
-			var b := _window("Protokoll", "log")
+			var b := _window("Protokoll", "log", true)
 			protokoll.build(b, self)
 		_:
 			if not id.begins_with("fehler:"):            # Fehler-QR: Hilfe zu einem Fehler (fehler_hilfe.gd)
 				return
 			var FH = load("res://scripts/fehler_hilfe.gd")
 			var fid := id.substr(7)
-			var b := _window(FH.ui("help") + " · " + str(FH.tx(FH.entry(fid).get("titel", {"de": fid}))), "steth")
+			var b := _window(FH.ui("help") + " · " + str(FH.tx(FH.entry(fid).get("titel", {"de": fid}))), "steth", true)
 			FH.build(main, b, self, fid)
 	win_id = id
+	if UI.kacheln:
+		Kacheln.masse(win)
 
 
 func _help(b: VBoxContainer) -> void:
@@ -499,19 +511,15 @@ func _help(b: VBoxContainer) -> void:
 	for part in [["Ansicht und Tasten", tx], ["Alle Tasten", str(main.info_label.text) if main.info_label != null else ""]]:
 		if str(part[1]) == "":
 			continue
-		var h := UI.heading(part[0])
-		b.add_child(h)
+		b.add_child(KF.titel(part[0]))
 		var l := UI.small(str(part[1]), UI.TXT)
-		l.custom_minimum_size = Vector2(520, 0)
-		b.add_child(l)
-	b.add_child(UI.heading("Weiter"))
+		KF.text(l, 520)
+		KF.karte(b).add_child(l)
+	b.add_child(KF.titel("Weiter"))
 	var tips := UI.small("· Die Kacheln oben (Welt · Testen · Lernen · Spielen) tun das Häufigste mit einem Klick.\n· «Einfach» zeigt das Wichtigste, «Experte» alles; das Suchfeld findet jede Einstellung.\n· Die ganze Anleitung steht in MoveEye: Reiter Mehr → Anleitung (Kapitel 3D-Simulator).", UI.TXT)
-	tips.custom_minimum_size = Vector2(520, 0)
-	b.add_child(tips)
-	var bt := HBoxContainer.new()
-	bt.add_theme_constant_override("separation", 8)
-	bt.alignment = BoxContainer.ALIGNMENT_END
-	b.add_child(bt)
+	KF.text(tips, 520)
+	KF.karte(b).add_child(tips)
+	var bt := KF.fuss(b)
 	var t := Button.new()
 	t.text = "Rundgang mit Blinki"
 	t.pressed.connect(func(): act("tour"))
@@ -558,22 +566,25 @@ func _about(b: VBoxContainer) -> void:
 	hv.add_child(t1)
 	hv.add_child(UI.small("Version %s · Elektro · Schweiz" % main.VERSION))
 	var st := UI.small("Der 3D-Simulator baut den Platz von MoveEye nach – Personen, Tiere, Wetter, Nacht –, damit MoveEye üben kann, ohne echte Nächte. Der Prüfstand misst jede Version von MoveEye damit, und am Lagerfeuer wird er zum Spiel «Team gegen MoveEye». Gebaut mit Godot 4 – von Elektro zusammen mit Claude (einer KI von Anthropic).", UI.TXT)
-	st.custom_minimum_size = Vector2(520, 0)
 	st.add_theme_font_size_override("font_size", 13)
+	KF.text(st, 520)
 	b.add_child(st)
 	var ps := UI.small(T.t("Psst … es gibt ein verstecktes Easter Egg."))   # like MoveEye «Über MoveEye» (584) - nothing more
-	ps.add_theme_font_size_override("font_size", 11)
+	ps.add_theme_font_size_override("font_size", 11 if not UI.kacheln else 13)
 	b.add_child(ps)
 	# «Version und Status» (like the part of the card System of MoveEye)
 	var vc := PanelContainer.new()
-	vc.add_theme_stylebox_override("panel", UI.box(UI.PANEL2, UI.LINE, 12, 10, 1))
+	vc.add_theme_stylebox_override("panel", UI.box(UI.PANEL2, UI.LINE, 12, 10, 1) if not UI.kacheln else UI.ka_box("panel", UI.KA_RUND, 14))
+	if UI.kacheln:
+		b.add_child(KF.titel("Version und Status"))
 	b.add_child(vc)
 	var vv := VBoxContainer.new()
 	vv.add_theme_constant_override("separation", 6)
 	vc.add_child(vv)
-	vv.add_child(UI.heading("Version und Status"))
+	if not UI.kacheln:
+		vv.add_child(UI.heading("Version und Status"))
 	var g := GridContainer.new()
-	g.columns = 2
+	g.columns = 2 if not UI.kacheln else 1               # (the name above its value: long values keep the whole width)
 	g.add_theme_constant_override("h_separation", 14)
 	g.add_theme_constant_override("v_separation", 4)
 	vv.add_child(g)
@@ -582,17 +593,16 @@ func _about(b: VBoxContainer) -> void:
 		var kl := UI.small(k)
 		kl.autowrap_mode = TextServer.AUTOWRAP_OFF
 		kl.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		if UI.kacheln:
+			kl.add_theme_font_size_override("font_size", 13)
 		g.add_child(kl)
 		var vl := UI.small("", UI.TXT)
-		vl.custom_minimum_size = Vector2(380, 0)
+		KF.text(vl, 380)
 		g.add_child(vl)
 		_about_vals[k] = vl
 	_about_paint()
-	_about_quellen(vv)
-	var bt := HBoxContainer.new()
-	bt.add_theme_constant_override("separation", 8)
-	bt.alignment = BoxContainer.ALIGNMENT_END
-	b.add_child(bt)
+	_about_quellen(vv if not UI.kacheln else b)
+	var bt := KF.fuss(b)
 	var cp := Button.new()
 	cp.text = "Kopieren"
 	cp.tooltip_text = "Version und Status als Text in die Zwischenablage"
@@ -627,11 +637,11 @@ func _about_quellen(vv: VBoxContainer) -> void:
 		zeilen.append(T.t("Stimmen: Piper (MIT) mit den Stimmen «Thorsten» (Thorsten-Voice, CC0) und «Kerstin» (CC0)"))
 	if zeilen.is_empty():
 		return
-	vv.add_child(UI.heading(T.t("Musik und Stimmen")))
+	vv.add_child(KF.titel(T.t("Musik und Stimmen")))
 	var l := UI.small("\n".join(zeilen), UI.TXT)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.custom_minimum_size = Vector2(520, 0)
-	vv.add_child(l)
+	KF.text(l, 520)
+	KF.karte(vv).add_child(l)
 
 
 func about_status() -> Dictionary:
@@ -672,6 +682,10 @@ func _about_paint() -> void:
 			_about_vals[k].text = str(s.get(k, ""))
 
 
+const HILFE_MENUE := [["tour", "tour", "Rundgang mit Blinki"], ["help", "help", "Hilfe"], ["diag", "steth", "Selbstdiagnose"], ["log", "log", "Protokoll"],
+		["about", "info", "Über den Simulator"], ["mehr", "more", "Alles unter «Mehr» im Bedienfeld"]]   # Menüs A: «Rückmeldung» only in «Mehr»
+
+
 # ---- the menu of «?» in the bar at the bottom ---------------------------------------------------------------------------------
 func help_menu(anchor: Control) -> void:
 	if _menu != null and is_instance_valid(_menu):
@@ -682,6 +696,9 @@ func help_menu(anchor: Control) -> void:
 	_menu.add_theme_stylebox_override("panel", UI.box(Color(0.05, 0.07, 0.09, 0.96), Color(1, 1, 1, 0.14), 14, 8, 1))
 	layer.add_child(_menu)
 	farben.register(_menu, "all")
+	if UI.kacheln:
+		_help_menu_kacheln(anchor)
+		return
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 2)
 	_menu.add_child(v)
@@ -692,8 +709,7 @@ func help_menu(anchor: Control) -> void:
 	sep.color = Color(1, 1, 1, 0.12)
 	sep.custom_minimum_size = Vector2(0, 1)
 	v.add_child(sep)
-	for it in [["tour", "tour", "Rundgang mit Blinki"], ["help", "help", "Hilfe"], ["diag", "steth", "Selbstdiagnose"], ["log", "log", "Protokoll"],
-			["about", "info", "Über den Simulator"], ["mehr", "more", "Alles unter «Mehr» im Bedienfeld"]]:   # Menüs A: «Rückmeldung» only in «Mehr»
+	for it in HILFE_MENUE:
 		var b := Button.new()
 		b.flat = true
 		b.focus_mode = Control.FOCUS_ALL
@@ -711,6 +727,31 @@ func help_menu(anchor: Control) -> void:
 	var ar := anchor.get_global_rect()
 	_menu.position = Vector2(clampf(ar.end.x - _menu.size.x, 4.0, vs.x - _menu.size.x - 4.0), ar.position.y - _menu.size.y - 14.0)
 	_menu_out = 0.8
+
+
+func _help_menu_kacheln(anchor: Control) -> void:
+	var b := KF.menue(main, _menu, T.t("Hilfe"), close_menu, anchor)
+	var hl := UI.small(main.toolbar._help_text() if main.toolbar != null and main.toolbar.has_method("_help_text") else "", UI.TXT)
+	KF.text(hl, 360)
+	hl.add_theme_font_size_override("font_size", 13)
+	KF.karte(b).add_child(hl)
+	var g := KF.reihe(b, 2)
+	for it in HILFE_MENUE:
+		KF.knopf(g, "kurz", T.t(it[2]), "", KF.symbol(it[1]), func(): act(it[0]))
+	Kacheln.an(b)
+	_menu_out = 0.8
+
+
+func stil_neu() -> void:
+	"""after «Stil» or Hell / Dunkel changed (handy.gd stil_neu): what is open here is built anew in the style of now"""
+	close_menu()
+	if win != null and is_instance_valid(win) and (win_id in ["help", "about", "diag", "log"] or win_id.begins_with("fehler:")):
+		open_window(win_id)
+	feedback.stil_neu()
+	if main.kopf != null:
+		main.kopf.stil_neu()
+	if main.news != null:
+		main.news.stil_neu()
 
 
 func menu_open() -> bool:

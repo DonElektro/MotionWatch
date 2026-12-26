@@ -13,6 +13,7 @@ const KINDS := [["", "Alle"], ["fehler", "Fehler"], ["verbindung", "Verbindung"]
 const KIND_OF := {"fehler": "fehler", "warnung": "fehler", "verbindung": "verbindung", "szene": "szene", "test": "test",
 		"spiel": "spiel", "start": "system", "update": "system", "info": "system", "grafik": "system", "rueckmeldung": "system"}
 const UI = preload("res://scripts/ui_style.gd")
+const KF = preload("res://scripts/kachel_fenster.gd")
 
 var _t := 0.0
 var _st := {}
@@ -147,8 +148,12 @@ var _info: Label
 
 func build(body: VBoxContainer, mehr) -> void:
 	_shown = -1
-	var seg := HBoxContainer.new()
-	seg.add_theme_constant_override("separation", 4)
+	var seg: Container = HBoxContainer.new() if not UI.kacheln else HFlowContainer.new()
+	if UI.kacheln:
+		seg.add_theme_constant_override("h_separation", 8)
+		seg.add_theme_constant_override("v_separation", 8)
+	else:
+		seg.add_theme_constant_override("separation", 4)
 	body.add_child(seg)
 	_seg_btns = {}
 	for k in KINDS:
@@ -156,25 +161,27 @@ func build(body: VBoxContainer, mehr) -> void:
 		b.text = k[1]
 		b.toggle_mode = true
 		b.focus_mode = Control.FOCUS_NONE
-		b.add_theme_font_size_override("font_size", 12)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.add_theme_font_size_override("font_size", 12 if not UI.kacheln else 14)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL if not UI.kacheln else Control.SIZE_FILL
 		b.pressed.connect(func(): _filter = k[0]; _shown = -1; refresh())
 		seg.add_child(b)
 		_seg_btns[k[0]] = b
-	var sc := ScrollContainer.new()
-	sc.custom_minimum_size = Vector2(560, 360)
-	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	body.add_child(sc)
 	_list = VBoxContainer.new()
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_list.add_theme_constant_override("separation", 3)
-	sc.add_child(_list)
+	_list.add_theme_constant_override("separation", 3 if not UI.kacheln else 10)
+	if UI.kacheln:                                         # (the window itself scrolls)
+		KF.karte(body).add_child(_list)
+	else:
+		var sc := ScrollContainer.new()
+		sc.custom_minimum_size = Vector2(560, 360)
+		sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		body.add_child(sc)
+		sc.add_child(_list)
 	_info = UI.small("")
+	if UI.kacheln:
+		_info.add_theme_font_size_override("font_size", 13)
 	body.add_child(_info)
-	var bt := HBoxContainer.new()
-	bt.alignment = BoxContainer.ALIGNMENT_END
-	bt.add_theme_constant_override("separation", 8)
-	body.add_child(bt)
+	var bt := KF.fuss(body)
 	var cp := Button.new()
 	cp.text = "Kopieren"
 	cp.tooltip_text = "Die angezeigten Einträge als Text in die Zwischenablage (z. B. für eine Rückmeldung)"
@@ -236,7 +243,13 @@ func refresh() -> void:
 		r.add_child(tl)
 		var xl := UI.small(str(e["x"]), UI.RED.lightened(0.25) if str(e["k"]) == "fehler" else UI.TXT)
 		xl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		xl.custom_minimum_size = Vector2(420, 0)
+		KF.text(xl, 420)
+		if UI.kacheln:
+			tl.add_theme_font_size_override("font_size", 13)
+			tl.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+			xl.add_theme_font_size_override("font_size", 13)
+			if str(e["k"]) == "fehler":
+				xl.add_theme_color_override("font_color", UI.ka("red"))
 		r.add_child(xl)
 		_list.add_child(r)
 	if rows.is_empty():

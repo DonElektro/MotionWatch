@@ -67,7 +67,7 @@ func hoehe(w: float) -> float:
 		"kurz":
 			if breit():
 				return 56.0
-			return maxf(88.0, 20.0 + 22.0 + 6.0 + text_h(t[1], w - 20.0) + text_h(t[2], w - 20.0))
+			return maxf(88.0, 20.0 + 22.0 + 6.0 + text_h(t[1], w - 20.0) + (text_h(t[2], w - 20.0) if t[2].text != "" else 0.0))
 	var h := 2 * RAND - 4.0
 	for c in t:
 		h += _zeile_h(c, w - 2 * RAND) + 4.0
@@ -106,7 +106,7 @@ func _ordnen() -> void:
 			y += ch + 4.0
 	elif art == "kurz":
 		var a := text_h(t[1], g.x - (64.0 if breit() else 20.0))
-		var b := text_h(t[2], g.x - (64.0 if breit() else 20.0))
+		var b := text_h(t[2], g.x - (64.0 if breit() else 20.0)) if t[2].text != "" else 0.0
 		if breit():
 			fit_child_in_rect(t[0], Rect2(RAND, (g.y - 22.0) / 2.0, 22, 22))
 			fit_child_in_rect(t[1], Rect2(50, (g.y - a - b) / 2.0, g.x - 64.0, a))

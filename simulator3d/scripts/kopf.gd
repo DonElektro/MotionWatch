@@ -13,6 +13,7 @@ extends HBoxContainer
 const UI = preload("res://scripts/ui_style.gd")
 const T = preload("res://scripts/i18n.gd")
 const UG = preload("res://scripts/ui_gemeinsam.gd")
+const KF = preload("res://scripts/kachel_fenster.gd")
 
 var main
 var btns := {}                         # id -> Button (only the ones in the row)
@@ -176,13 +177,34 @@ func _toast(t: String) -> void:
 
 
 # ---- the ☰ menu: header buttons that did not fit (same order), general ----
-func _popup(anchor: Control) -> VBoxContainer:
+var _pop_wahl := ""                     # which small menu is open: "menu" | "lang"
+
+
+func stil_neu() -> void:
+	"""the open menu again in the style of now («Hell / Dunkel / Rotlicht» is switched from it)"""
+	if _pop == null or not is_instance_valid(_pop) or _anchor == null or not is_instance_valid(_anchor):
+		return
+	var a := _anchor
+	var w := _pop_wahl
+	close_pop()
+	if w == "lang":
+		_lang_menu(a)
+	else:
+		open_menu(a)
+
+
+func _popup(anchor: Control, wahl: String, titel: String) -> VBoxContainer:
 	close_pop()
 	_pop = PanelContainer.new()
 	_pop.theme = main.ui_root.theme if main.ui_root != null else null
 	_pop.add_theme_stylebox_override("panel", UI.box(Color(UI.PANEL, 0.98), UI.LINE, 12, 10, 1))
 	var lay: Node = main.mehr.layer if main.mehr != null and main.mehr.get("layer") != null else main.ui_layer
 	lay.add_child(_pop)
+	_pop_wahl = wahl
+	if UI.kacheln:
+		_anchor = anchor
+		_pop_out = 1.0
+		return KF.menue(main, _pop, titel, close_pop, anchor)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 4)
 	_pop.add_child(v)
@@ -194,6 +216,9 @@ func _popup(anchor: Control) -> VBoxContainer:
 func _place() -> void:
 	if _pop == null or _anchor == null:
 		return
+	if UI.kacheln:                                       # (kachel_fenster.gd holds size and place)
+		preload("res://scripts/kacheln.gd").an(_pop)
+		return
 	_pop.reset_size()
 	var vs: Vector2 = _pop.get_viewport_rect().size
 	var r := _anchor.get_global_rect()
@@ -201,12 +226,26 @@ func _place() -> void:
 
 
 func _h3(v: VBoxContainer, t: String) -> void:
+	if UI.kacheln:
+		v.add_child(KF.titel(t))
+		_felder = KF.reihe(v, 2)
+		return
 	var l := UI.small(t.to_upper(), UI.MUT)
 	l.add_theme_font_size_override("font_size", 11)
 	v.add_child(l)
 
 
+var _felder: Control = null              # «Kacheln»: the fields below the last heading
+
+
 func _row(v: Control, id: String, label: String, fn: Callable) -> void:
+	if UI.kacheln:
+		var s := Control.new()
+		s.custom_minimum_size = Vector2(22, 22)
+		s.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		s.draw.connect(func(): _paint_icon(s, id, UI.ka("sym")))
+		KF.knopf(_felder, "kurz", label, "", s, fn)
+		return
 	var b := Button.new()
 	b.custom_minimum_size = Vector2(250, 36)
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -227,7 +266,7 @@ func open_menu(anchor: Control) -> void:
 	if _pop != null and is_instance_valid(_pop) and _anchor == anchor:
 		close_pop()
 		return
-	var v := _popup(anchor)
+	var v := _popup(anchor, "menu", text("menu"))
 	var row := in_row()
 	var over := []
 	for b in knoepfe():
@@ -247,8 +286,9 @@ func open_menu(anchor: Control) -> void:
 
 
 func _lang_menu(anchor: Control) -> void:
-	var v := _popup(anchor)
-	_h3(v, text("lang"))
+	var v := _popup(anchor, "lang", text("lang"))
+	if not UI.kacheln:
+		_h3(v, text("lang"))
 	var cur := T.choice()
 	for l in [["auto", T.t("wie MoveEye")]] + T.langs():
 		var code := str(l[0])
@@ -264,6 +304,10 @@ func _lang_menu(anchor: Control) -> void:
 			_redraw()
 			_toast(text("lang") + ": " + str(l[1])))
 		v.add_child(b)
+		if UI.kacheln:                                   # (the buttons side by side, 44 px)
+			b.set_meta("k_feld", true)
+			b.custom_minimum_size = Vector2(0, 44)
+			KF.auswahl(b, b.button_pressed)
 	_place()
 
 
@@ -292,9 +336,9 @@ func state() -> Dictionary:
 
 
 # ---- the drawn symbols (stroke 2 like ui_style.gd: no emoji font needed) ----
-func _paint_icon(d: Control, id: String) -> void:
+func _paint_icon(d: Control, id: String, farbe := Color.TRANSPARENT) -> void:
 	var c := d.size / 2.0
-	var col: Color = UI.ap(UI.TXT) if UI.kacheln else UI.TXT
+	var col: Color = farbe if farbe.a > 0.0 else (UI.ap(UI.TXT) if UI.kacheln else UI.TXT)
 	var w := 2.0
 	match id:
 		"help":

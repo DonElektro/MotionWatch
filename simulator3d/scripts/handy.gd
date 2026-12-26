@@ -22,6 +22,7 @@ const T = preload("res://scripts/i18n.gd")
 const GehStick = preload("res://scripts/geh_stick.gd")
 
 const Kacheln = preload("res://scripts/kacheln.gd")
+const KF = preload("res://scripts/kachel_fenster.gd")
 
 const FILE := "user://handy.json"
 const SHORT := 500.0                   # kürzere Seite unter so vielen Punkten = Handy
@@ -515,9 +516,9 @@ func _layout() -> void:
 		if big_scroll.get_child_count() > 0:
 			inner_w = (big_scroll.get_child(0) as Control).get_combined_minimum_size().x
 		if ls and inner_w > 0.0:
-			bw = minf(bw, maxf(inner_w + 22.0, 260.0))
-		var sb_h: float = 14.0 if inner_w > bw - 22.0 else 0.0   # Platz für den Schiebebalken unten
-		big.size = Vector2(bw, minf(bh, 44.0 + 6.0 + inner + 22.0 + sb_h) if inner > 0.0 else bh)
+			bw = minf(bw, maxf(inner_w + _big_rand(), 260.0))
+		var sb_h: float = 14.0 if inner_w > bw - _big_rand() else 0.0   # Platz für den Schiebebalken unten
+		big.size = Vector2(bw, minf(bh, 44.0 + 6.0 + inner + _big_rand() + sb_h) if inner > 0.0 else bh)
 		if not ls:                                       # hoch: die runden Knöpfe rücken unter das grosse Fenster
 			win_box.position = Vector2(10, big.position.y + big.size.y + 10)
 		else:                                            # quer: der Hinweis oben («MoveEye (Demo) · Wachsam») bleibt lesbar
@@ -561,6 +562,10 @@ func _paint() -> void:
 		_style_btn(bar_btns[k], UI.ACC.darkened(0.55) if a else Color(0, 0, 0, 0), 12, UI.ACC if a else Color(0, 0, 0, 0))
 	for k in win_btns:
 		var a: bool = big_id == k
+		if UI.kacheln:                                   # (the chosen one grey, like in the bar)
+			for st in ["normal", "hover", "focus", "pressed"]:
+				win_btns[k].add_theme_stylebox_override(st, UI.ka_box("fill" if a else "bg", 24))
+			continue
 		_style_btn(win_btns[k], UI.ACC.darkened(0.45) if a else Color(UI.BG, 0.8), 24, UI.ACC if a else UI.LINE)
 	var st := _state()
 	top_l.text = st[0]
@@ -682,6 +687,10 @@ func stil_neu() -> void:
 			d.add_theme_font_override("font", UI.ka_font(true))
 			d.add_theme_font_size_override("font_size", 30)
 			d.add_theme_color_override("font_color", UI.ka("txt"))
+	big_title.add_theme_font_override("font", UI.ka_font(true) if UI.kacheln else UI.heading_font())
+	big_title.add_theme_font_size_override("font_size", 22 if UI.kacheln else 18)
+	big_title.add_theme_color_override("font_color", UI.farbe("txt" if UI.kacheln else "mut"))
+	big.add_theme_stylebox_override("panel", UI.ka_box("bg", UI.KA_RUND, 14) if UI.kacheln else UI.box(Color(UI.PANEL, 0.97), UI.LINE, 16, 10, 1))
 	if not UI.kacheln:
 		Kacheln.zurueck(sheet_title)
 		Kacheln.aus(sheet)
@@ -693,53 +702,42 @@ func stil_neu() -> void:
 		_sheet(cur)
 	if panel_x.visible:
 		_panel(true)
+	if big_id != "":                                     # (Karte, Gerät, Kamera: put back and shown again in the new style)
+		var gross := big_id
+		show_win(gross, false)
+		show_win(gross, true)
 	_paint()
+	if main.mehr != null:                                # the windows of «Mehr», the small menus and the news
+		main.mehr.stil_neu()
 
 
 func _anmelden() -> void:
 	"""«Hell» on the phone: in «Kacheln» the sheet and the bar are light too (in the other styles as before: dark)"""
 	if main.mehr == null or main.mehr.farben == null:
 		return
-	for c in [sheet, bar, panel_x, top] + win_btns.values():
+	for c in [sheet, bar, panel_x, top, big] + win_btns.values():
 		main.mehr.farben.register(c, "kacheln")
 
 
-func _feld(parent: Control, title: String, sub: String, icon: String, cb: Callable) -> Control:
+func _feld(parent: Control, title: String, sub: String, icon: String, cb: Callable, an := false, green := false) -> Control:
 	"""«Kacheln»: the same entry as _row, as a field (symbol, name, lower line of at most two lines, ›)"""
-	var b := Button.new()
-	b.focus_mode = Control.FOCUS_NONE
-	b.mouse_filter = Control.MOUSE_FILTER_PASS           # (a swipe scrolls the list)
-	b.tooltip_text = T.t(sub)
-	b.add_theme_stylebox_override("normal", UI.ka_box("panel"))
-	b.add_theme_stylebox_override("hover", UI.ka_box("panel"))
-	b.add_theme_stylebox_override("pressed", UI.ka_box("fill"))
-	parent.add_child(b)
-	var h := HBoxContainer.new()
-	h.set_anchors_preset(Control.PRESET_FULL_RECT)
-	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	b.add_child(h)
-	h.add_child(UI.group_icon(icon))
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 0)
-	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	h.add_child(v)
-	for t in [title, KURZ.get(sub, sub)]:
-		var l := UI.small(T.t(t), UI.TXT if t == title else UI.MUT)
-		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		l.visible = t != ""
-		v.add_child(l)
-	var ar := Label.new()
-	ar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UI.chevron(ar, false, UI.ka("chev"))
-	h.add_child(ar)
-	Kacheln.feld(h, "kachel")
-	b.pressed.connect(cb)
+	var b := KF.knopf(parent, "kachel", ("● " if an else "") + T.t(title), T.t(KURZ.get(sub, sub)), KF.symbol(icon), cb, an, T.t(sub))
+	if green:
+		var l: Label = b.get_child(0).get_child(1).get_child(0)
+		l.add_theme_color_override("font_color", UI.ka("grn"))
 	return b
 
 
 # (at most two lines in a field: the shorter text; the whole one is its tooltip)
 const KURZ := {"Fertige Szenen, ganze Orte, Bausätze, eigene Datei": "Fertige Szenen, eigene Datei", "Testlauf, Prüfstand, blinde Flecken": "Testlauf, blinde Flecken",
-		"das ganze Bedienfeld (Einfach / Experte)": "Das ganze Bedienfeld"}
+		"das ganze Bedienfeld (Einfach / Experte)": "Das ganze Bedienfeld",
+		"Wiese mit Distanzmarken, Busch, Zelt, Auto, Baum – Verfolgen üben": "Wiese mit Distanzmarken – Verfolgen üben",
+		"Grosser Campingplatz am See: Terrassen, Strand, Steg, Wald – 5 Standorte, 5 Orte": "Grosser Campingplatz am See, 5 Orte",
+		"Einsames Bergtal 2 × 2 km: Alp, Bergsee, Pass, Gletscher – Schlafplatz frei wählbar, 7 Orte": "Alp, Bergsee, Pass und Gletscher, 7 Orte",
+		"Sarasani, Jurten, Lagerfeuer, Bach mit Seilbrücke – dunkel, eng, viele Kinder – 4 Standorte": "Lagerfeuer, Bach, viele Kinder – 4 Standorte",
+		"Scheune, Stall mit Kühen, Hühner, Traktor, Hofhund, Hofladen, 5 Wohnmobil-Plätze – viel Wärme – 4 Standorte": "Stall, Tiere, Hofladen – 4 Standorte",
+		"Kirche, Brunnen, Bäckerei, Bach mit Brücke, Seilbahn, Stellplatz am Dorfrand – 4 Standorte": "Kirche, Bach, Seilbahn – 4 Standorte",
+		"Zeltstadt, zwei Bühnen, Foodtrucks, Eingang – sehr viele Menschen, bunte Lichter – 4 Standorte": "Zeltstadt, zwei Bühnen – 4 Standorte"}
 
 
 func _section(t: String) -> void:
@@ -757,7 +755,7 @@ func _section(t: String) -> void:
 func _row(parent: Control, title: String, sub: String, cb: Callable, mark := false, green := false, icon := "") -> Control:
 	"""one entry of a list: full width, the text wraps; the whole card is the button (at least 52 high); icon: in «Kacheln» a field"""
 	if UI.kacheln and icon != "":
-		return _feld(parent, title, sub, icon, cb)
+		return _feld(parent, title, sub, icon, cb, mark, green)
 	var pc := PanelContainer.new()
 	var bg: Color = UI.PANEL2.lerp(UI.GRN, 0.10) if green else UI.PANEL2
 	pc.add_theme_stylebox_override("panel", UI.box(bg if not mark else UI.ACC.darkened(0.6), UI.ACC if mark else UI.LINE, 12, 12, 1 if not mark else 2))
@@ -823,9 +821,30 @@ func _big_btn(parent: Control, text: String, cb: Callable, active := false) -> B
 	return b
 
 
+const BILD := {"Morgen 07:00": "sun", "Mittag 13:00": "sun", "Abend 19:30": "sun", "Dämmerung 21:00": "theme", "Nacht 23:00": "moon", "Tiefe Nacht 03:00": "moon",
+		"clear": "sun", "cloudy": "cloudy", "rain": "rain", "fog": "fog", "snow": "snow", "dogwalk": "paw", "cyclist": "bike", "car": "car",
+		"fox": "paw", "deer": "paw", "cat": "paw", "boar": "paw", "hedgehog": "paw"}
+
+
+func _wahl(parent: Control, text: String, cb: Callable, active: bool, icon: String) -> Button:
+	"""a small choice: a button, in «Kacheln» a small field with a symbol"""
+	if not UI.kacheln:
+		return _big_btn(parent, text, cb, active)
+	return KF.knopf(parent, "kurz", T.t(text), "", KF.symbol(icon if text != "Alle wegschicken" else "x"), cb, active)
+
+
+func _tat(parent: Control, text: String, cb: Callable, icon: String) -> Control:
+	"""an action over the whole width"""
+	if not UI.kacheln:
+		return _big_btn(parent, text, cb)
+	return KF.knopf(KF.einzeln(parent), "kachel", T.t(text), "", KF.symbol(icon), cb)
+
+
 func _fill_scene() -> void:
 	var l := UI.small(T.t("Tippen = Szene laden (Besucher kommen von selbst). Grün = neu."))
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if UI.kacheln:
+		l.add_theme_font_size_override("font_size", 13)
 	sheet_body.add_child(l)
 	_search = UI.search_field(T.t("Szene suchen …"))
 	_search.custom_minimum_size.y = TAP
@@ -836,7 +855,7 @@ func _fill_scene() -> void:
 	_scene_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sheet_body.add_child(_scene_list)
 	_paint_scenes()
-	_big_btn(sheet_body, "Vorlagen, echte Orte, eigene 3D-Datei …", func(): close(); main.templates.toggle(0))
+	_tat(sheet_body, "Vorlagen, echte Orte, eigene 3D-Datei …", func(): close(); main.templates.toggle(0), "box")
 
 
 func _paint_scenes() -> void:
@@ -853,7 +872,10 @@ func _paint_scenes() -> void:
 			if q != "" and not (T.t(str(s[1])).to_lower().contains(q) or T.t(info).to_lower().contains(q) or str(s[1]).to_lower().contains(q)):
 				continue
 			var cur_s: bool = id == main.scene or (id == W.world_of(main.scene) and not W.is_place(id))
-			_row(_scene_list, ("↳ " if s[2] else "") + T.t(str(s[1])), info, func(): _pick_scene(id), cur_s, id in Tpl.NEW_SCENES)   # «↳ » vor dem Übersetzen fände nichts
+			_row(KF.einzeln(_scene_list) if UI.kacheln else _scene_list, ("↳ " if s[2] else "") + T.t(str(s[1])), info, func(): _pick_scene(id), cur_s, id in Tpl.NEW_SCENES,
+					"plan" if s[2] else "globe")               # «↳ » vor dem Übersetzen fände nichts
+	if UI.kacheln:
+		Kacheln.an(_scene_list)
 
 
 func _pick_scene(id: String) -> void:
@@ -867,23 +889,35 @@ func _pick_scene(id: String) -> void:
 func _fill_time() -> void:
 	_section("Tageszeit")
 	var h: float = main.hour()
+	var zeiten: Control = KF.reihe(sheet_body, 3) if UI.kacheln else sheet_body
 	for t in Q.TIMES:
 		var hv: float = t[1]
-		_row(sheet_body, t[0], "", func(): main.set_hour(hv); main._settings_dirty = true; _sheet("time"), absf(fmod(h - hv + 24.0, 24.0)) < 0.5)
+		var tun := func(): main.set_hour(hv); main._settings_dirty = true; _sheet("time")
+		var jetzt: bool = absf(fmod(h - hv + 24.0, 24.0)) < 0.5
+		if UI.kacheln:                                   # («Morgen 07:00»: the name, below it the time)
+			var n: String = T.t(t[0])
+			KF.knopf(zeiten, "kurz", n.get_slice(n.right(6), 0), n.right(5), KF.symbol(BILD.get(t[0], "clock")), tun, jetzt, n)
+			continue
+		_row(sheet_body, t[0], "", tun, jetzt)
 	_section("Wetter")
 	var g := _grid(3)
+	if UI.kacheln:
+		g.set_meta("k_spalten", 3)
 	for wd in Q.WEATHER:
 		var k: String = wd[1]
-		_big_btn(g, wd[0], func(): main.weather = k; main._update_sky(); main._sync_ui(); main._settings_dirty = true; _sheet("time"), main.weather == k)
+		_wahl(g, wd[0], func(): main.weather = k; main._update_sky(); main._sync_ui(); main._settings_dirty = true; _sheet("time"), main.weather == k, BILD.get(k, "cloudy"))
 
 
 func _fill_visit() -> void:
 	_visit_l = UI.small("")
 	sheet_body.add_child(_visit_l)
 	var g := _grid(2)
+	if UI.kacheln:
+		_visit_l.add_theme_font_size_override("font_size", 13)
+		g.set_meta("k_spalten", 3)
 	for vd in Q.VISITS:
 		var k: String = vd[1]
-		_big_btn(g, vd[0], func(): _visit(k))
+		_wahl(g, vd[0], func(): _visit(k), false, BILD.get(k, "person"))
 	_paint()
 
 
@@ -905,13 +939,15 @@ func _fill_protect() -> void:
 	l.text = st[0]
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.add_theme_font_size_override("font_size", 16)
-	sheet_body.add_child(l)
+	KF.karte(sheet_body).add_child(l)
 	var sl = main.statusled
-	_big_btn(sheet_body, "Schutz: Wachsam ↔ Aus (kurz)", func(): _press("protect", 0.2))
-	_big_btn(sheet_body, "Schutz: Voll (lang, 1,5 s)", func(): _press("protect", 1.8))
-	_big_btn(sheet_body, "Alarm quittieren", func(): _press("ack", 0.2))
+	_tat(sheet_body, "Schutz: Wachsam ↔ Aus (kurz)", func(): _press("protect", 0.2), "shield")
+	_tat(sheet_body, "Schutz: Voll (lang, 1,5 s)", func(): _press("protect", 1.8), "shield")
+	_tat(sheet_body, "Alarm quittieren", func(): _press("ack", 0.2), "bell")
 	var h := UI.small(T.t("Die Tasten gehen wie die echten Tasten am Gerät an MoveEye.") if sl != null else T.t("Ohne Gerät-Fenster nicht verfügbar."))
 	h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if UI.kacheln:
+		h.add_theme_font_size_override("font_size", 13)
 	sheet_body.add_child(h)
 
 
@@ -993,6 +1029,30 @@ func _panel_rand(px: int) -> void:
 		sb.content_margin_top = px
 
 
+func _big_rand() -> float:
+	return big.get_theme_stylebox("panel").get_minimum_size().x if UI.kacheln else 22.0
+
+
+func _big_kacheln(c: Control, id: String) -> void:
+	"""«Kacheln»: 44 px for the buttons of the device, readable lines; the map and the pictures keep their own colours in «Hell»"""
+	var bilder: Array = [c] if id == "map" or main.get("web_demo") != null else []
+	if id == "kameras":
+		bilder = [main.prev0, main.prev1, main.prevt] if bilder.is_empty() else bilder
+	elif id == "geraet":
+		bilder = [main.statusled._dot, main.statusled._cdot]
+	for b in bilder:
+		if b != null and not b.is_in_group("kachel_bild"):
+			b.add_to_group("kachel_bild")
+			b.add_to_group("k1_bild")
+	if id == "geraet":
+		big.set_meta("k_masse", true)
+		for l in Kacheln.alle(c):
+			if l is Label and l.get_theme_font_size("font_size") < 13:
+				Kacheln.merk(l, "theme_override_font_sizes/font_size", 13)
+				Kacheln.merk(l, "autowrap_mode", TextServer.AUTOWRAP_WORD_SMART)
+		Kacheln.masse(c)
+
+
 # ---- Karte · Gerät · Kamera gross -------------------------------------------------------------------------------------------
 func show_win(id: String, v: bool) -> void:
 	if id == "":
@@ -1020,7 +1080,9 @@ func show_win(id: String, v: bool) -> void:
 		big_title.text = w.title() if w != null else T.t("Kamera von MoveEye")
 		big.visible = true
 		_layout()
-		var cw: float = big.size.x - 22.0
+		if UI.kacheln:
+			_big_kacheln(c, id)
+		var cw: float = big.size.x - _big_rand()
 		if id == "map":                                  # quadratisch: quer passt sie in die Höhe
 			cw = minf(cw, view_size().y - (100.0 if landscape() else 160.0))
 		if pip != null:                                  # 16:9 (das Bild der Kopfkamera); quer: in die Höhe
@@ -1030,7 +1092,7 @@ func show_win(id: String, v: bool) -> void:
 			c.custom_minimum_size = Vector2(cw, cw * asp)
 		elif w.opts.has("set_size"):
 			(w.opts["set_size"] as Callable).call(cw, 0.0)
-			var over := c.get_combined_minimum_size().x - (big.size.x - 22.0)   # Rahmen des Inhalts: noch einmal kleiner
+			var over := c.get_combined_minimum_size().x - (big.size.x - _big_rand())   # Rahmen des Inhalts: noch einmal kleiner
 			if over > 0.5:
 				(w.opts["set_size"] as Callable).call(cw - over, 0.0)
 		else:
@@ -1039,6 +1101,12 @@ func show_win(id: String, v: bool) -> void:
 		if big_id != id:
 			return
 		big_scroll.remove_child(c)
+		for b in get_tree().get_nodes_in_group("k1_bild"):
+			b.remove_from_group("k1_bild")
+			b.remove_from_group("kachel_bild")
+		if big.has_meta("k_masse"):
+			big.remove_meta("k_masse")
+			Kacheln.aus(c)
 		var p: Node = _big_home.get("parent")
 		if p != null and is_instance_valid(p):
 			p.add_child(c)

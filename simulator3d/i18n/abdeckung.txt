@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 10258 (Stellen: 14337)
-Übersetzt: en 10243, fr 10243, it 10243, rm 10243
+Texte gesamt: 10265 (Stellen: 14360)
+Übersetzt: en 10265, fr 10265, it 10265, rm 10265
 Unsicher markiert: 1195
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 581 Stellen
 Nicht mehr im Code (noch in texte.json): 587
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 236 Stellen in roboter_symbole.gd 165, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, bergtal_stil_flora.gd 1, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, schlucht_optik.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 40226, schlüssel 31531, keine Wörter 20573, index 14425, technisch 5405, doc 4110, einheit 430, log 258, html 236, englisch 155, stringname 150, pfad 134, klasse 67, shader 18
+Übersprungen (Grund: Anzahl): kennung 40480, schlüssel 31557, keine Wörter 20603, index 14426, technisch 5460, doc 4144, einheit 430, log 258, html 236, englisch 155, stringname 150, pfad 134, klasse 67, shader 18
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
@@ -50,6 +50,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   erkunden_camp.gd          83     3
   kit_k1_daten.gd           82     0
   objects.gd                81     0
+  handy.gd                  80     2
   objekte_neu.gd            80     0
   maggie_gefahr.gd          79     0
   maggie_zwei.gd            78     0
@@ -71,7 +72,6 @@ Pro Datei (Texte / davon dynamische Stellen):
   bergtal_erleben_a.gd      62     0
   erlebniswelt.gd           62     0
   abenteuer_geheim.gd       60     0
-  handy.gd                  60     2
   abenteuer_figuren.gd      58     5
   abenteuer_zwei_team.gd    57     0
   entdecken.gd              57     0
@@ -289,6 +289,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   blindmap.gd                1     0
   devtool_kamera.gd          1     0
   devzugang.gd               1     0
+  kachel_fenster.gd          1     0
   gaeste.gd                  1     0
   hund_rad.gd                1     0
   k6_frei.gd                 1     0
@@ -1518,22 +1519,22 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   maggie_vorfuehrung.gd:1514  'nein'
   maggie_vorfuehrung.gd:1549  'Vorführung «Maggie und der Bergkristall» – %s – %s\n'
   maggie_vorfuehrung.gd:1552  '\nBLOCKIERT:\n'
-  protokoll.gd:72  'aus'
-  protokoll.gd:73  'Tunnel: '
   protokoll.gd:73  'aus'
-  protokoll.gd:75  'Szene: '
-  protokoll.gd:77  'Wetter: '
-  protokoll.gd:79  'Testlauf zu Ende · '
-  protokoll.gd:84  'Spielrunde: '
-  protokoll.gd:84  'fertig'
-  protokoll.gd:84  'läuft'
-  protokoll.gd:86  'Update: '
-  protokoll.gd:90  'Grafik: '
-  protokoll.gd:92  'Kinder-Modus '
-  protokoll.gd:92  'aus'
-  protokoll.gd:92  'ein'
-  protokoll.gd:128  'Godot: '
-  protokoll.gd:131  'Godot: '
+  protokoll.gd:74  'Tunnel: '
+  protokoll.gd:74  'aus'
+  protokoll.gd:76  'Szene: '
+  protokoll.gd:78  'Wetter: '
+  protokoll.gd:80  'Testlauf zu Ende · '
+  protokoll.gd:85  'Spielrunde: '
+  protokoll.gd:85  'fertig'
+  protokoll.gd:85  'läuft'
+  protokoll.gd:87  'Update: '
+  protokoll.gd:91  'Grafik: '
+  protokoll.gd:93  'Kinder-Modus '
+  protokoll.gd:93  'aus'
+  protokoll.gd:93  'ein'
+  protokoll.gd:129  'Godot: '
+  protokoll.gd:132  'Godot: '
   ps5_bruecke.gd:404  'aus'
   ps5_bruecke.gd:412  'aus'
   ps5_bruecke.gd:412  'aus'
@@ -1662,9 +1663,9 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   inhalte.gd:329  ' · Godot: %s / HTTP %s'
   inhalte.gd:371  'Paket: '
   inhalte.gd:901  'an'
-  kachel_feld.gd:28  'an'
-  kopf.gd:120  'an'
-  kopf.gd:120  'aus'
+  kachel_feld.gd:30  'an'
+  kopf.gd:135  'an'
+  kopf.gd:135  'aus'
   main_einstellungen.gd:398  'heute'
   main_einstellungen.gd:407  'an'
   main_einstellungen.gd:407  'an'
@@ -1691,19 +1692,19 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   main_einstellungen.gd:659  'aus'
   main_einstellungen.gd:663  'aus'
   main_einstellungen.gd:841  'Karte öffnen: '
-  mehr.gd:269  ' · Leistung: %d Bilder/s, Lite %s'
-  mehr.gd:269  'an'
-  mehr.gd:269  'aus'
-  mehr.gd:333  'Hell / Dunkel / Rotlicht: '
-  mehr.gd:644  'aus'
-  mehr.gd:644  'ein'
-  mehr.gd:646  ' · Tunnel %s:%d (%s)'
-  mehr.gd:647  ' · Update: '
-  mehr.gd:649  ' · virtuelle Maschine'
-  mehr.gd:653  'Simulator '
-  mehr.gd:653  'frei %s von %s · '
-  mehr.gd:654  ' (zuletzt %s)'
-  mehr.gd:654  'nicht verbunden'
+  mehr.gd:270  ' · Leistung: %d Bilder/s, Lite %s'
+  mehr.gd:270  'an'
+  mehr.gd:270  'aus'
+  mehr.gd:334  'Hell / Dunkel / Rotlicht: '
+  mehr.gd:654  'aus'
+  mehr.gd:654  'ein'
+  mehr.gd:656  ' · Tunnel %s:%d (%s)'
+  mehr.gd:657  ' · Update: '
+  mehr.gd:659  ' · virtuelle Maschine'
+  mehr.gd:663  'Simulator '
+  mehr.gd:663  'frei %s von %s · '
+  mehr.gd:664  ' (zuletzt %s)'
+  mehr.gd:664  'nicht verbunden'
   schnittstelle.gd:69  'Schnittstelle: '
   schnittstelle.gd:113  ' · Schutz '
   schnittstelle.gd:113  'an'
@@ -1718,9 +1719,9 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   bergtal_abenteuer.gd:2518  'keine'
   bergtal_abenteuer.gd:2573  '  · %.1f kg'
   bergtal_abenteuer.gd:2669  ' - Bank'
-  erkunden_camp.gd:723  'aus'
-  erkunden_camp.gd:815  'aus'
-  erkunden_camp.gd:1259  'aus'
+  erkunden_camp.gd:739  'aus'
+  erkunden_camp.gd:831  'aus'
+  erkunden_camp.gd:1275  'aus'
   erkunden_camp_daten.gd:138  'aus'
   erkunden_camp_daten.gd:168  'aus'
   erkunden_camp_daten.gd:206  'aus'
@@ -1784,8 +1785,8 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   padmap.gd:616  'Ansicht: '
   padmap.gd:630  'Foto gespeichert: '
   padmap.gd:688  'Zu'
-  quick.gd:172  ' · Vorlagen'
-  quick.gd:181  'aus'
+  quick.gd:174  ' · Vorlagen'
+  quick.gd:183  'aus'
   statisten.gd:37  'aus'
   statisten.gd:38  'aus'
   statisten.gd:38  'aus'
@@ -1805,16 +1806,16 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   bergtal.gd:278  'Aussicht: '
   bergtal.gd:2682  'Schlafplatz: '
   bergtal.gd:2684  'Aussicht: '
-  diagnose.gd:32  ' · virtuelle Maschine'
-  diagnose.gd:34  ' · Fenster klein / versteckt'
-  diagnose.gd:72  ' · Ersatz-Port, 8765 war besetzt'
-  diagnose.gd:76  'wartet auf MoveEye · '
-  diagnose.gd:107  'unbekannt · '
-  diagnose.gd:128  'keine'
-  diagnose.gd:141  'kein'
-  diagnose.gd:146  ' · Version '
-  diagnose.gd:158  'MoveEye: '
-  diagnose.gd:217  ' · QR'
+  diagnose.gd:33  ' · virtuelle Maschine'
+  diagnose.gd:35  ' · Fenster klein / versteckt'
+  diagnose.gd:73  ' · Ersatz-Port, 8765 war besetzt'
+  diagnose.gd:77  'wartet auf MoveEye · '
+  diagnose.gd:108  'unbekannt · '
+  diagnose.gd:129  'keine'
+  diagnose.gd:142  'kein'
+  diagnose.gd:147  ' · Version '
+  diagnose.gd:159  'MoveEye: '
+  diagnose.gd:228  ' · QR'
   werkstatt.gd:1322  'keine'
   werkstatt_einzel.gd:481  ': PETG'
   werkstatt_einzel.gd:485  '  ·  Brim: '
@@ -1848,24 +1849,24 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   fahrzeuge.gd:90  'nie'
   jahreszeiten.gd:52  'nie'
   roboter_labor.gd:1688  'nie'
-  feedback.gd:386  ' · TESTMODUS: geht nur an '
-  feedback.gd:402  '\nLetzter Fehler · %s: %s'
-  feedback.gd:437  '\n\nPaket: %s (%s) · Preis auf Anfrage'
-  feedback.gd:440  '\n\nKontakt: '
-  feedback.gd:442  '\n\nZufriedenheit: '
-  feedback.gd:443  '\n\n— 3D-Simulator %s · ohne MoveEye · Seite: %s'
-  feedback.gd:446  '\n\n--- Technik ---\nSimulator %s · Godot %s · %s · %s · Grafik %s · Laufzeit %d h'
-  feedback.gd:457  'MoveEye – '
-  feedback.gd:469  '\n\n+ ein Bild als zweite Nachricht (JPEG, höchstens 350 KB)'
-  feedback.gd:509  ' (Testmodus)'
-  feedback.gd:606  '=?UTF-8?B?'
-  feedback.gd:652  'Tags: '
-  feedback.gd:652  'Title: '
-  feedback.gd:663  ' · Bildschirmfoto'
-  feedback.gd:663  'Title: '
-  feedback.gd:664  'Bildschirmfoto zur Rückmeldung von '
-  feedback.gd:664  'Message: '
-  feedback.gd:679  ' – Testmodus: '
+  feedback.gd:531  ' · TESTMODUS: geht nur an '
+  feedback.gd:547  '\nLetzter Fehler · %s: %s'
+  feedback.gd:584  '\n\nPaket: %s (%s) · Preis auf Anfrage'
+  feedback.gd:587  '\n\nKontakt: '
+  feedback.gd:589  '\n\nZufriedenheit: '
+  feedback.gd:590  '\n\n— 3D-Simulator %s · ohne MoveEye · Seite: %s'
+  feedback.gd:593  '\n\n--- Technik ---\nSimulator %s · Godot %s · %s · %s · Grafik %s · Laufzeit %d h'
+  feedback.gd:604  'MoveEye – '
+  feedback.gd:616  '\n\n+ ein Bild als zweite Nachricht (JPEG, höchstens 350 KB)'
+  feedback.gd:656  ' (Testmodus)'
+  feedback.gd:753  '=?UTF-8?B?'
+  feedback.gd:799  'Tags: '
+  feedback.gd:799  'Title: '
+  feedback.gd:810  ' · Bildschirmfoto'
+  feedback.gd:810  'Title: '
+  feedback.gd:811  'Bildschirmfoto zur Rückmeldung von '
+  feedback.gd:811  'Message: '
+  feedback.gd:826  ' – Testmodus: '
   smalltv.gd:276  ' · Macken'
   smalltv.gd:276  ' · vor %d s'
   smalltv.gd:360  ' · Uhr (kein Fotoalbum)'
@@ -1946,8 +1947,8 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   geo.gd:1681  'Ort: %s (%.5f, %.5f)\n%s\n'
   grafik_hoch.gd:333  'Hoch gewählt, aber aus: '
   grafik_hoch.gd:333  'Ultra gewählt, aber aus: '
-  handy.gd:573  '● MoveEye (Demo) · '
-  handy.gd:577  '● MoveEye · '
+  handy.gd:584  '● MoveEye (Demo) · '
+  handy.gd:588  '● MoveEye · '
   headpad.gd:117  '\nAuslöser: Bildmitte (Kreis) auf einen Spieler, dann der runde Knopf im Bild oder R2 am Controller.'
   headpad.gd:119  '\nController: '
   toolbar.gd:188  '\nController: '
@@ -1956,7 +1957,7 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   home_editor.gd:103  ' – Anfang'
   home_editor.gd:103  ' – Ende'
   home_editor.gd:103  '. Rechtsklick auf ein Ding = weg. Nochmals drücken = nichts setzen.'
-  kids.gd:338  ' Du hast jetzt %d Sterne.'
+  kids.gd:339  ' Du hast jetzt %d Sterne.'
   kit_abenteuer.gd:2964  'kein Knopf '
   kit_abenteuer.gd:3001  'keine Szene '
   kitrain.gd:93  '1/3 Paket: '
@@ -1995,7 +1996,7 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   tier_modell.gd:123  'Modell fehlt: '
   mover_folge.gd:200  'heute'
   main_menues.gd:334  'Blinde Flecken: '
-  main_menues.gd:901  ': in die Welt ziehen, oder anklicken und in die Welt klicken'
+  main_menues.gd:902  ': in die Welt ziehen, oder anklicken und in die Welt klicken'
   main_start.gd:406  'Autostart: '
   main_start.gd:417  'Autologon: '
   main_steuerung.gd:459  'Dein Platz: '
@@ -2011,7 +2012,7 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   mwpc.gd:331  'Für MoveEye fehlen Python-Pakete: '
   mwpc.gd:340  'Die Pakete liessen sich nicht installieren: '
   mwpc.gd:365  'Unerwartete Datei in versions.json: '
-  symbole.gd:27  'Aus'
+  symbole.gd:28  'Aus'
   net.gd:452  '--%s\r\nContent-Type: image/jpeg\r\nContent-Length: %d\r\n\r\n'
   padroles.gd:154  'Spiel am PC – '
   padtest.gd:44  '  roh %.2f / %.2f'

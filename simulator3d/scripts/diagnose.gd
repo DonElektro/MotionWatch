@@ -7,6 +7,7 @@ const UI = preload("res://scripts/ui_style.gd")
 const Icons = preload("res://scripts/mehr_icons.gd")
 const Quality = preload("res://scripts/quality.gd")   # 3D-4.25: «Leistung» (Lite, Renderer)
 const FehlerHilfe = preload("res://scripts/fehler_hilfe.gd")   # Fehler-QR: Knopf «Hilfe & Beheben» unter jedem Problem
+const KF = preload("res://scripts/kachel_fenster.gd")
 const QNAMES := {"simple": "einfach", "medium": "mittel", "nice": "schön", "ultra": "ultra"}
 
 
@@ -174,14 +175,18 @@ static func build(main, body: VBoxContainer, mehr) -> void:
 	var sum := UI.small(summary(items), UI.TXT)
 	sum.add_theme_font_size_override("font_size", 13)
 	body.add_child(sum)
-	var sc := ScrollContainer.new()
-	sc.custom_minimum_size = Vector2(540, 380)
-	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	body.add_child(sc)
 	var list := VBoxContainer.new()
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list.add_theme_constant_override("separation", 8)
-	sc.add_child(list)
+	list.add_theme_constant_override("separation", 8 if not UI.kacheln else 10)
+	if UI.kacheln:                                       # (the window itself scrolls)
+		KF.text(sum, 0)
+		body.add_child(list)
+	else:
+		var sc := ScrollContainer.new()
+		sc.custom_minimum_size = Vector2(540, 380)
+		sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		body.add_child(sc)
+		sc.add_child(list)
 	for x in items:
 		var r := HBoxContainer.new()
 		r.add_theme_constant_override("separation", 10)
@@ -190,7 +195,7 @@ static func build(main, body: VBoxContainer, mehr) -> void:
 		var col: Color = {"ok": UI.GRN, "warn": UI.ORG, "bad": UI.RED}.get(str(x["level"]), UI.MUT.darkened(0.2))
 		dot.draw.connect(func(): dot.draw_circle(Vector2(6, 10), 5.0, col))
 		r.add_child(dot)
-		var ic := Icons.icon(str(x["icon"]), UI.MUT, 18.0)
+		var ic := Icons.icon(str(x["icon"]), UI.MUT if not UI.kacheln else UI.ka("sym"), 18.0)
 		if not Icons.KINDS.has(str(x["icon"])):
 			ic = UI.group_icon(str(x["icon"]))
 			ic.set_meta("col", UI.MUT)
@@ -204,11 +209,17 @@ static func build(main, body: VBoxContainer, mehr) -> void:
 		tl.add_theme_font_size_override("font_size", 13)
 		b.add_child(tl)
 		var vl := UI.small(str(x["text"]))
-		vl.custom_minimum_size = Vector2(440, 0)
+		KF.text(vl, 440)
+		if UI.kacheln:                                   # (like the fields: name 17, below it 13)
+			tl.add_theme_font_override("font", UI.ka_font(true))
+			tl.add_theme_font_size_override("font_size", 17)
+			tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			vl.add_theme_font_size_override("font_size", 13)
+			b.add_theme_constant_override("separation", 6)
 		b.add_child(vl)
 		if str(x["tip"]) != "" and str(x["level"]) != "ok":
 			var tp := UI.small("→ " + str(x["tip"]), UI.TXT)
-			tp.custom_minimum_size = Vector2(440, 0)
+			KF.text(tp, 440)
 			b.add_child(tp)
 		var fe: Dictionary = FehlerHilfe.for_diag(x)         # Fehler-QR: Hilfe & Beheben (fehler_katalog.json)
 		if not fe.is_empty() and mehr != null:
@@ -221,11 +232,8 @@ static func build(main, body: VBoxContainer, mehr) -> void:
 			fb.pressed.connect(func(): mehr.open_window("fehler:" + fid))
 			b.add_child(fb)
 		r.add_child(b)
-		list.add_child(r)
-	var bt := HBoxContainer.new()
-	bt.alignment = BoxContainer.ALIGNMENT_END
-	bt.add_theme_constant_override("separation", 8)
-	body.add_child(bt)
+		KF.karte(list).add_child(r)
+	var bt := KF.fuss(body)
 	var cp := Button.new()
 	cp.text = "Kopieren"
 	cp.tooltip_text = "Das Ergebnis als Text in die Zwischenablage"

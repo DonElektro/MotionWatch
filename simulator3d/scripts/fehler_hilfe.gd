@@ -13,6 +13,7 @@ extends RefCounted
 
 const FILE := "res://fehler_katalog.json"
 const UI = preload("res://scripts/ui_style.gd")
+const KF = preload("res://scripts/kachel_fenster.gd")
 const I18N = preload("res://scripts/i18n.gd")
 const SIM_ACTIONS := ["sim_verbinden", "sim_neustart", "sim_notfall"]
 
@@ -124,14 +125,15 @@ static func build(main, body: VBoxContainer, mehr, id: String) -> void:
 	codel.autowrap_mode = TextServer.AUTOWRAP_OFF
 	top.add_child(codel)
 	var t1 := UI.small(str(tx(e["text"], l)), UI.TXT)
-	t1.custom_minimum_size = Vector2(520, 0)
+	KF.text(t1, 520)
 	body.add_child(t1)
-	body.add_child(UI.heading(ui("steps", l)))
+	body.add_child(KF.titel(ui("steps", l)))
+	var schritte := KF.karte(body)
 	var st: Array = tx(e.get("schritte", {}), l) if typeof(tx(e.get("schritte", {}), l)) == TYPE_ARRAY else []
 	for i in range(st.size()):
 		var s := UI.small("%d. %s" % [i + 1, str(st[i])], UI.TXT)
-		s.custom_minimum_size = Vector2(520, 0)
-		body.add_child(s)
+		KF.text(s, 520)
+		schritte.add_child(s)
 	var u := url(main, id)
 	if u != "":
 		var row := HBoxContainer.new()
@@ -139,19 +141,16 @@ static func build(main, body: VBoxContainer, mehr, id: String) -> void:
 		body.add_child(row)
 		row.add_child(qr_view(u, 168.0))
 		var ul := UI.small(ui("scan", l) + "\n" + u, UI.TXT)
-		ul.custom_minimum_size = Vector2(330, 0)
+		KF.text(ul, 330)
 		ul.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(ul)
 	else:
 		var off := UI.small(ui("offline", l))
-		off.custom_minimum_size = Vector2(520, 0)
+		KF.text(off, 520)
 		body.add_child(off)
 	var res := UI.small("")
 	body.add_child(res)
-	var bt := HBoxContainer.new()
-	bt.add_theme_constant_override("separation", 8)
-	bt.alignment = BoxContainer.ALIGNMENT_END
-	body.add_child(bt)
+	var bt := KF.fuss(body)
 	var a := str(e.get("aktion", ""))
 	if a in SIM_ACTIONS:
 		var fx := Button.new()
@@ -169,7 +168,7 @@ static func build(main, body: VBoxContainer, mehr, id: String) -> void:
 		bt.add_child(op)
 	elif a == "":
 		var mn := UI.small(ui("manual", l))
-		mn.custom_minimum_size = Vector2(520, 0)
+		KF.text(mn, 520)
 		body.add_child(mn)
 	if mehr != null:
 		var back := Button.new()

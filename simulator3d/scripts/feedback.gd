@@ -55,6 +55,8 @@ const UG = preload("res://scripts/ui_gemeinsam.gd")
 const T = preload("res://scripts/i18n.gd")
 const UI = preload("res://scripts/ui_style.gd")
 const Icons = preload("res://scripts/mehr_icons.gd")
+const Kacheln = preload("res://scripts/kacheln.gd")
+const KF = preload("res://scripts/kachel_fenster.gd")
 const YEL := Color("#f5c542")
 
 var test_url := ""                     # tests: a local address instead of the developer channel
@@ -119,6 +121,7 @@ func _ready() -> void:
 		h.add_child(l)
 		b.add_child(h)
 		b.pressed.connect(func(): _kind = k[0]; _paint_kind(); _peek_update())
+		b.set_meta("k_feld", true)                           # («Kacheln»: two columns)
 		seg.add_child(b)
 		_kind_btns[k[0]] = b
 	# «Fertig kaufen»: the fifth kind (only when opened from «Bauen»), the packages and the price note
@@ -139,6 +142,7 @@ func _ready() -> void:
 	oh.add_child(ol)
 	ob.add_child(oh)
 	ob.pressed.connect(func(): _kind = "order"; _paint_kind(); _peek_update())
+	ob.set_meta("k_feld", true)
 	seg.add_child(ob)
 	_kind_btns["order"] = ob
 	_pkg_box = VBoxContainer.new()
@@ -158,6 +162,7 @@ func _ready() -> void:
 		pb.focus_mode = Control.FOCUS_NONE
 		pb.add_theme_font_size_override("font_size", 13)
 		pb.pressed.connect(func(): set_pkg(pid))
+		pb.set_meta("k_feld", true)
 		pr.add_child(pb)
 		_pkg_btns[pid] = pb
 	var sr := HBoxContainer.new()
@@ -225,6 +230,7 @@ func _ready() -> void:
 	_route = _wrap(UI.small(""))
 	box.add_child(_route)
 	var pk := UI.sub_fold(box, "Was wird gesendet?", false)
+	_falt = pk
 	_peek = _wrap(UI.small("", UI.TXT))
 	_peek.custom_minimum_size = Vector2(460, 0)
 	pk.add_child(_peek)
@@ -264,6 +270,139 @@ func _ready() -> void:
 	_set_stars(0)
 
 
+# ---- Stil «Kacheln» (Nr. sim-35): the same parts, the content scrolls between title and buttons; stil_neu() takes all of it back ------
+var _roll: ScrollContainer = null
+var _halter: Node = null
+var _falt: Control                     # the part «Was wird gesendet?»
+
+
+func stil_neu() -> void:
+	"""after «Stil» or Hell / Dunkel changed (mehr.gd)"""
+	if _roll != null:
+		_kacheln_aus()
+	if UI.kacheln:
+		_kacheln_an()
+		_falt.get_meta("paint").call()
+	_paint_kind()
+	if visible and not UI.kacheln:
+		_place()
+
+
+func _kacheln_an() -> void:
+	var box: VBoxContainer = get_child(0)
+	var inhalt := box.get_children()
+	Kacheln.merk(self, "custom_minimum_size", Vector2.ZERO)
+	Kacheln.merk(self, "theme_override_styles/panel", UI.ka_box("bg", UI.KA_RUND, 14))
+	var b := KF.rahmen(main, self, box)
+	_roll = b.get_parent()
+	_halter = get_meta("k_rahmen")
+	for c in inhalt.slice(1, inhalt.size() - 1):          # (the title stays above, the last row = the buttons below)
+		box.remove_child(c)
+		b.add_child(c)
+	box.move_child(inhalt.back(), -1)
+	Kacheln.an(self)
+	var hd: Node = inhalt[0]
+	(hd.get_child(0) as Control).set_meta("col", UI.ka("sym"))
+	Kacheln.merk(hd.get_child(0), "size_flags_vertical", Control.SIZE_SHRINK_CENTER)
+	for w in [["theme_override_fonts/font", UI.ka_font(true)], ["theme_override_font_sizes/font_size", 22], ["autowrap_mode", TextServer.AUTOWRAP_WORD_SMART],
+			["theme_override_colors/font_color", UI.ka("txt")]]:
+		Kacheln.merk(hd.get_child(1), w[0], w[1])
+	Kacheln.merk(hd.get_child(2), "flat", false)
+	Kacheln.merk(hd.get_child(2), "size_flags_vertical", Control.SIZE_SHRINK_BEGIN)
+	Kacheln.merk(hd.get_child(2).get_child(0), "position", Vector2(14, 14))
+	hd.get_child(2).get_child(0).set_meta("col", UI.ka("txt"))
+	for n in Kacheln.alle(b):
+		if n is Label:
+			if n.custom_minimum_size.x > 0.0:                 # (the texts take the width of the window)
+				Kacheln.merk(n, "custom_minimum_size", Vector2.ZERO)
+				Kacheln.merk(n, "size_flags_horizontal", Control.SIZE_EXPAND_FILL)
+			if n.get_theme_font_size("font_size") < 13:
+				Kacheln.merk(n, "theme_override_font_sizes/font_size", 13)
+		elif n is TextEdit or n is CheckBox:
+			Kacheln.merk(n, "custom_minimum_size", Vector2(0, maxf(44.0, n.custom_minimum_size.y)))
+	for st in ["normal", "focus"]:
+		var s := UI.ka_box("fill", 12, 12)
+		s.border_color = UI.ka("acc")
+		s.set_border_width_all(2 if st == "focus" else 0)
+		s.draw_center = st == "normal"
+		Kacheln.merk(_text, "theme_override_styles/" + st, s)
+	Kacheln.merk(_text, "theme_override_colors/font_color", UI.ka("txt"))
+	Kacheln.merk(_text, "theme_override_colors/font_placeholder_color", UI.ka("mut"))
+	for c in [_shot, _diag]:
+		Kacheln.merk(c, "theme_override_icons/checked", _haken(true))
+		Kacheln.merk(c, "theme_override_icons/unchecked", _haken(false))
+	var sterne: Label = _star_ics[0].get_parent().get_parent().get_child(0)
+	Kacheln.merk(sterne, "autowrap_mode", TextServer.AUTOWRAP_WORD_SMART)
+	Kacheln.merk(sterne, "size_flags_horizontal", Control.SIZE_EXPAND_FILL)
+	for ic in _star_ics:
+		Kacheln.merk(ic, "position", Vector2(11, 11))
+
+
+func _kacheln_aus() -> void:
+	var box: VBoxContainer = get_child(0)
+	Kacheln.aus(self)
+	var sb := get_theme_stylebox("panel") as StyleBoxFlat    # (its own frame: not there while stil_apple.gd coloured the rest)
+	UI.to_classic(sb)
+	if UI.apple:
+		UI.to_apple(sb)
+	var b: Node = _roll.get_child(0)
+	var at := 1
+	for c in b.get_children():
+		b.remove_child(c)
+		box.add_child(c)
+		box.move_child(c, at)
+		at += 1
+	for n in [b.get_meta("k_unten"), _roll, _halter]:         # (freed later: stil_apple.gd may still have to look at them)
+		(n as Node).get_parent().remove_child(n)
+		n.queue_free()
+	_roll = null
+	remove_meta("k_rahmen")
+	var liste := UI.apple                                    # (this part was painted once, in the look of «Klassisch»)
+	UI.apple = false
+	_falt.get_meta("paint").call()
+	UI.apple = liste
+	if liste:
+		for n in Kacheln.alle(_falt.get_meta("wrap")):
+			if n is Control:
+				preload("res://scripts/stil_apple.gd").restyle(n, true, {})
+	modulate.a = 1.0
+	var hd: Node = box.get_child(0)
+	hd.get_child(0).set_meta("col", UI.TXT)
+	hd.get_child(2).get_child(0).set_meta("col", UI.MUT)
+	for bt in _kind_btns.values() + _pkg_btns.values():     # (_faerben)
+		for c in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
+			bt.remove_theme_color_override(c)
+		for l in Kacheln.alle(bt):
+			if l is Label:
+				l.remove_theme_color_override("font_color")
+
+
+func _haken(an: bool) -> ImageTexture:
+	"""a check box 24 px: a grey field, chosen = blue with a white tick"""
+	var img := Image.create(24, 24, false, Image.FORMAT_RGBA8)
+	for y in 24:
+		for x in 24:
+			var p := Vector2(x + 0.5, y + 0.5)
+			var q := (p - Vector2(12, 12)).abs() - Vector2(6, 6)
+			var f := UI.ka("akz" if an else "sw")
+			if an:
+				var d := minf(p.distance_to(Geometry2D.get_closest_point_to_segment(p, Vector2(6.5, 12.5), Vector2(10.5, 16.5))),
+						p.distance_to(Geometry2D.get_closest_point_to_segment(p, Vector2(10.5, 16.5), Vector2(17.5, 8))))
+				f = f.lerp(UI.ka("akz_t"), clampf(1.8 - d, 0.0, 1.0))
+			elif maxf(q.x, q.y) < 4.0 and q.max(Vector2.ZERO).length() < 4.0:
+				f = UI.ka("bg")
+			f.a = clampf(6.5 - q.max(Vector2.ZERO).length(), 0.0, 1.0)
+			img.set_pixel(x, y, f)
+	return ImageTexture.create_from_image(img)
+
+
+func _faerben(b: Button, an: bool) -> void:
+	KF.auswahl(b, an)
+	for l in Kacheln.alle(b):
+		if l is Label:
+			l.add_theme_color_override("font_color", UI.ka("akz_t" if an else "txt"))
+
+
 func _wrap(l: Label) -> Label:
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.custom_minimum_size = Vector2(480, 0)
@@ -274,6 +413,9 @@ func _paint_kind() -> void:
 	for k in _kind_btns:
 		var b: Button = _kind_btns[k]
 		var on: bool = k == _kind
+		if UI.kacheln:
+			_faerben(b, on)
+			continue
 		var st := UI.box(UI.ORG.darkened(0.72) if on else UI.BTN2, UI.ORG if on else UI.LINE, 10, 8, 1)
 		for s in ["normal", "hover", "pressed", "focus"]:
 			b.add_theme_stylebox_override(s, st)
@@ -301,6 +443,9 @@ func _paint_order() -> void:
 		pb.text = str(pk.get("name", pid))
 		pb.tooltip_text = str(pk.get("desc", ""))
 		var on: bool = str(pid) == _pkg
+		if UI.kacheln:
+			_faerben(pb, on)
+			continue
 		var st := UI.box(UI.ORG.darkened(0.72) if on else UI.BTN2, UI.ORG if on else UI.LINE, 10, 8, 1)
 		for s_ in ["normal", "hover", "pressed", "focus"]:
 			pb.add_theme_stylebox_override(s_, st)
@@ -405,6 +550,8 @@ func _paint_wait() -> void:
 
 func _place() -> void:
 	"""in the middle of the window, as small as the content allows"""
+	if _roll != null:                                        # (kachel_fenster.gd)
+		return
 	await get_tree().process_frame
 	reset_size()
 	await get_tree().process_frame
