@@ -77,3 +77,7 @@ Neue Nachrichten unten: `## Nr. · TT.MM.JJJJ, HH:MM · Art`. Nr. 1 bis 33 sind 
 - Vorlauf 51967175565 läuft, Ergebnis geschätzt 16:50–17:15.
 - BILDER bereit: Zweig `wip-sim-bilder` (67bb2ebe), Ordner `sim-35`, sieben Blätter. Frage: Gefallen dir die restlichen Menüs im Stil «Kacheln» so?
 - Veröffentlicht ist nichts, die Neuerungen in fünf Sprachen fehlen noch.
+
+## 47 · 26.12.2026, 16:45 · STAND: Bilder gezeigt, ein Web-Test rot
+- Der Besitzer hat die sieben Blätter im Simulator-Chat bekommen, Rückmeldung offen.
+- Vorlauf 51967175565: `qr_knoepfe_test.py` ist rot (MoveEye-Seite im Stil Kacheln, Adressfeld mit Höhe 0). Unser Zweig ändert an dieser Seite nichts, die grosse Prüfung von 5.39.0 war grün. Vermutung: Zeitproblem im Test, nicht bewiesen. Nach dem Ende des Laufs wird nur dieser Teil wiederholt. Bleibt er rot, ist es ein Punkt für den MoveEye-Chat.

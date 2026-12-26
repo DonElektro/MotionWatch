@@ -1,10 +1,10 @@
-Zeit: 26.12. 16:20
+Zeit: 26.12. 16:45
 Teil: Kacheln Teil B (restliche Menüs)
 Ampel: 🟡
 Prozent: 97
-Macht gerade: Kacheln fertig gebaut (94ca106c), Vorlauf 51967175565 läuft, HP frei
-Fertig: Vorlauf 16:50–17:15; Unsicherheit mittel
+Macht gerade: Vorlauf 51967175565 läuft noch, ein Web-Test von MoveEye rot, wird wiederholt, HP frei
+Fertig: Vorlauf mit Wiederholung 17:00–17:30; Unsicherheit mittel
 Assistenten: 0
-Wartet auf Besitzer: Bilder ansehen (sieben Blätter, im Simulator-Chat)
+Wartet auf Besitzer: Rückmeldung zu den gezeigten Bildern
 Problem: keines
 Modell: Opus 5.6
