@@ -2774,6 +2774,7 @@ function tidyHeader(s, c) {
   const bt = s.battery || {};
   const ups = bt.src === "ups";
   $("#b-batt").dataset.short = bt.unclear ? "🔋 " + bt.pct + " % ?" : "";     // the one-line status of the phone (639o) has no room for the text
+  $("#b-batt").dataset.est = bt.est ? "1" : "";
   hb("#b-batt", !!(bt.on && bt.pct != null), (ups && !bt.on_battery && !bt.unclear ? "🔌 " : "🔋 ") + bt.pct + " %" + (bt.hours != null ? " · " + (bt.est ? t("estimated") : fmtH(bt.hours)) : "")
      + (bt.unclear ? " · " + t("Mains or battery? Unclear") : "") + (ups && bt.charging ? " · " + t("charging") : "") + (s.batt_save && s.batt_save.on ? " · 🐢 " + t("saver") : ""), bt.unclear ? "" : ups && !bt.on_battery ? "grn" : (bt.pct <= 15 ? "red" : (bt.pct <= 30 ? "yel" : "grn")));
   const rem = s.remote || [];

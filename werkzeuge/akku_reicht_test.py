@@ -366,7 +366,8 @@ def teil_b(datei, tmp, bilder):
                     pg.wait_for_function("w => document.querySelector('#b-batt').textContent.includes(w)", arg=w, timeout=15000)
                 except Exception:
                     pass
-                t = pg.evaluate("() => document.querySelector('#b-batt').textContent"); z = pg.evaluate("() => { const e = document.querySelector('#mwb-sum'); return [e ? e.innerText.replace(/\\s+/g, ' ') : '', document.documentElement.scrollWidth]; }")
+                t = pg.evaluate("() => document.querySelector('#b-batt').textContent"); z = pg.evaluate("() => { const e = document.querySelector('#mwb-sum'); return [e ? e.innerText.replace(/\\s+/g, ' ') : '', document.documentElement.scrollWidth, e ? e.querySelector('.mws-msg').clientWidth : 0]; }")
+                ok(z[2] >= 74 or lang != "de", "Handyzeile: «3 Probleme» daneben bleibt lesbar (%d px)" % z[2])
                 ok(t == "🔋 86 % · " + w and z[1] <= 390, "Plakette %s: «%s», Zeile am Handy «%s»" % (lang, t, z[0]))
                 if lang == "de":
                     bild(pg, "plakette_geschaetzt.png"); mw.bild(gut)
