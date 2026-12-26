@@ -1549,7 +1549,7 @@ Web: Hauptseite.
 - Einstieg (Kopf): WEB_PAGE (Hauptseite; 5.1.1: meldet MWBAU «seite» auf Einstellungen / Schutz – gebaut + erster Zustand gemalt, 639zzzzzzzzzzz; Seiten-Tempo 18.12.2026: build() fragt /api/triggers, /api/schedule, /api/ui_simple gleichzeitig – preJson()), SIMTOOLS_JS, SIMTUN_JS
 - Entscheide (Kopf): 5.12.0 Ruhige Anzeige (Besitzer 20.12.2026, Codewort): Schnellschalter grau an ihrem Platz (QS_GONE / QS_WHY / qsSteady), Chips oben erst nach 10 s weg (CHIP_HOLD_MS) – wörtlich in 639zzzzzzzzzzzzzg eine oder zwei Einstellungen ohne eigene Klapp-Ebene (Besitzer, 3.88); «Einrichtung · Hilfe» und «System» aus Mehr hierher (Besitzer, 3.88 Klar Stufe 1) 5.1.0 (Besitzer 16.12.2026 23:47, Codewort, Entfernen A–G freigegeben): weg sind ☰ Schnell «▶ Einstellungsbereich», Chip «⚙ Einstellungs- bereich», #btn-side / #side-open / #side-close (der Bereich selbst bleibt, Rechte wie bisher), Chips «🎮 Bedienelemente» / «🧪 Simulator- Steuerung» auf Schutz / Einstellungen, toter Ersatz (Hell/Dunkel, Sprache, Kopfzeile, alte Häkchen-Liste), Karte «Ereignisprotokoll (wichtig)» (Protokoll bleibt unter Verlauf › Log), Chip «⛺ Camping / Schutz», Live «⚙ Einstellungen» unter dem Stick (#set-foot); «◫ Ansicht der Live-Seite …» bleibt; «Schnell» nur mit Inhalt
 - Themen (CI): programm, web
-- Tests: `werkzeuge/kopf_chip_test.py`, `werkzeuge/schliessen_alle_test.py`, `werkzeuge/seiten_tempo_test.py`, `werkzeuge/sicherheit_karte_test.py`
+- Tests: `werkzeuge/direktlink_langsam_test.py`, `werkzeuge/kopf_chip_test.py`, `werkzeuge/schliessen_alle_test.py`, `werkzeuge/seiten_tempo_test.py`, `werkzeuge/sicherheit_karte_test.py`
 
 ### `531a_web_push_karten.py` · 290 Zeilen
 Web-Seite «Push-Nachrichten» als Karten (Kopf · Wohin · Was · Wann · Erweitert) – baut die Felder des Abschnitts Benachrichtigungen um (530 ruft pushPanel).
@@ -3527,7 +3527,7 @@ Animationen (Besitzer 2026-11, leicht, nur CSS / wenige Zeilen) und der CPU-Chip
 - Themen (CI): funk, programm
 - Tests: `werkzeuge/funk_test.py`, `werkzeuge/schliessen_alle_test.py`, `werkzeuge/stego_test.py`, `werkzeuge/zusatzdaten_test.py` · Selbsttest `funk_selftest`
 
-### `639zzzg_mehr_stil.py` · 2844 Zeilen
+### `639zzzg_mehr_stil.py` · 2850 Zeilen
 «Mehr-Stil» auf allen Seiten (Besitzer 2026-11) – Gruppen-Titel ausserhalb der Karten, Zeilen mit Symbol, Titel, einer kurzen Zeile darunter, dem Zustand und ›; ein Tipp öffnet die eigene Unterseite mit «‹ Zurück». Dazu «Schutz klar» (oben Aus / Wachsam / Voll mit einer Statuszeile, Modus-Kacheln).
 - Einstieg (Kopf): _pf_639zzzg() (PAGE_FILTERS), ms_tx() (5.1.1: meldet MWBAU «ms», baut gleich nach «seite», 639zzzzzzzzzzz; Seiten-Tempo 18.12.2026: paint() liest erst alle Zeilen, schreibt dann); Fenster: App._ms_fill (4.97.1: jede Gruppe eine Karte mit Symbol MS_TK_GIC, Titel, grauer Zeile)
 - Entscheide (Kopf): Nichts entfernen, Karten als Zeilen mit Unterseite #ms-page; Gehtest unter Einstellungen › Erkennung, nicht mehr auf Live (Besitzer 30.11.2026); alle Untermenüs wie Radio (Besitzer 09.12.2026); Gruppen als Karten wie die Web-Seite (Besitzer 15.12.2026, Skizze, 4.97.1; im Fenster ohne Einklappen) Gruppen-Umbau (Besitzer 21.12.2026, Codewort 18:38): neue Gruppe «⏺ Aufnahme» nach Kamera & Kopf; QR-/Markier-Karten zu «Bedienung & Anzeigen» (früher «Anzeigen & Tasten»); Mover zu Zusatzgeräte; Pi-System, Warnungen, Ort & Uhr zu System & Updates; «Darstellung» Schutz › «Schutz-Werkzeuge» ohne die Verweise Gehtest, Platz einrichten, Uhrzeit/Standort/Temperatur, Selbstdiagnose (Besitzer 21.12.2026) 5.18.0: im Stil «Apple» (tk_apple) die Zeilen des Fensters in Blöcken wie ST_BREAKS, Symbole auf grauem Quadrat, grosser Seitentitel (639zzzzzzzzzzzzzy) Stil «Kacheln» (Besitzer 25.12.2026): die Themen des Fensters als runde Felder in Spalten (_ka_ms_gruppe in 639zzzzzzzzzzzzzy)
@@ -3536,7 +3536,7 @@ Animationen (Besitzer 2026-11, leicht, nur CSS / wenige Zeilen) und der CPU-Chip
 - nutzt: 570_fenster (tk_apple, tk_icons, tk_kacheln); 130_scharf_profile_modi (simple_hidden); 639zzzzzzzzzzzzzy_fenster_nachzug (_ka_ms_gruppe)
 - genutzt von: 2 Teilen
 - Themen (CI): programm, web
-- Tests: `werkzeuge/einst_karten_test.py`, `werkzeuge/glut_test.py`, `werkzeuge/kacheln_fenster_test.py`, `werkzeuge/karten_test.py`, `werkzeuge/lange_seiten_klappen_test.py`, `werkzeuge/live_sauber_test.py`, `werkzeuge/mehrstil_test.py`, `werkzeuge/menue_faustregel_test.py`, `werkzeuge/menue_gruppen_test.py`, `werkzeuge/qr_karten_test.py`, `werkzeuge/seiten_tempo_test.py`, `werkzeuge/sicherheit_karte_test.py` … (+1) · Selbsttest `ms_selftest`
+- Tests: `werkzeuge/direktlink_langsam_test.py`, `werkzeuge/einst_karten_test.py`, `werkzeuge/glut_test.py`, `werkzeuge/kacheln_fenster_test.py`, `werkzeuge/karten_test.py`, `werkzeuge/lange_seiten_klappen_test.py`, `werkzeuge/live_sauber_test.py`, `werkzeuge/mehrstil_test.py`, `werkzeuge/menue_faustregel_test.py`, `werkzeuge/menue_gruppen_test.py`, `werkzeuge/qr_karten_test.py`, `werkzeuge/seiten_tempo_test.py` … (+2) · Selbsttest `ms_selftest`
 
 ### `639zzzh_homepage.py` · 1972 Zeilen
 «🌐 Homepage» (Einstellungen › System & Updates › Entwickler, nur der Admin, ab 19.12.2026 – vorher Mehr → Homepage): die öffentlichen Seiten des Besitzers auf seinen Webspace hochladen – Startseite, Handy-Funkgerät (Funk/), Simulator im Browser (Sim/, Release-Asset sim-web.zip, signiert) und die Test-Seite; nur Geändertes, im Hintergrund, nie während eines Alarms; danach jede öffentliche Adresse…
@@ -4794,7 +4794,7 @@ Menü-Umbau Web (Besitzer 06.12.2026) – alle Einstellungen zentral unter «Ein
 - nutzt: 639zzzh_homepage (hp_action, hp_part_on); 540_web_anleitung_aufnahmen (web_schema); 574_anmelden_verschluesselt (seclogin_plain); 586_guide2 (ui_simple_now); 639zzzzea_produktseite_abstimmung (info_v1_set); 639zzzzk_blinki_web (blinki_set); 639zzzzk_blinki_zzz_steuern (bks_set_texts); 639zzzzk_claude_zz_kosten (ck_set)
 - genutzt von: 4 Teilen
 - Themen (CI): alle (keine sichere Zuordnung)
-- Tests: `werkzeuge/gaesteseite_v2_test.py`, `werkzeuge/seiten_tempo_test.py`, `werkzeuge/videos_holen_test.py` · Selbsttest `mz_selftest`
+- Tests: `werkzeuge/direktlink_langsam_test.py`, `werkzeuge/gaesteseite_v2_test.py`, `werkzeuge/seiten_tempo_test.py`, `werkzeuge/videos_holen_test.py` · Selbsttest `mz_selftest`
 
 ### `639zzzzzzzzzz_menue_fenster.py` · 349 Zeilen
 Menü-Umbau Fenster (Besitzer 06.12.2026, Auftrag menue-fenster) – das Pi-Fenster zeigt unter «Einstellungen» dieselben Gruppen, Reihenfolge, Namen und Zeilen wie die Web-Seite, aus EINER Quelle (simulator3d/ui_gemeinsam.json «einstellungen» / «subs»); «Fragen & Assistenten» (Blinki, Blinki steuern, Claude, Cloud & Modell) und Homepage mit den Setzern von /api/zentral, «Darstellung & Sprache», Web…
@@ -4916,14 +4916,14 @@ Karte «📨 Pi-Aufträge» auf der Entwickler-Seite (Besitzer 15.12.2026 20:33)
 - Themen (CI): karte, pi-claude, programm
 - Tests: `werkzeuge/pi_auftraege_karte_test.py` · Selbsttest `pa_karte_selftest`
 
-### `639zzzzzzzzzzz_ruhig_zeigen.py` · 59 Zeilen
+### `639zzzzzzzzzzz_ruhig_zeigen.py` · 61 Zeilen
 Seiten ruhig zeigen (Besitzer 17.12.2026 13:44) – jede Seite von render_page hält ihren Inhalt (body > main) unsichtbar, bis ihr Umbau fertig ist (Karten, Klappen, Mehr-Stil …), dann erscheint sie auf einmal ohne Flackern; Kopfzeile und × bleiben sofort sichtbar; Rückfall: spätestens 2 s nach dem Seitenanfang trotzdem zeigen (auch bei JS-Fehler). Drucken / PDF unverändert.
 - Einstieg (Kopf): _pf_rz() (PAGE_FILTERS: als erstes in <head>), RZ_HEAD (window.MWBAU: warte(name[, nach]) / fertig(name) / wartet(name)); 18.12.2026: offenes Untermenü-Fenster (body.fx-open) = Inhalt sofort sichtbar / antippbar; Wetter 639zzzzzzzzzzw meldet «seite»; melden: 530 («seite»: Einstellungen / Schutz gebaut + erster Zustand), 540 («seite»: Anleitung gebaut), 639zzzg («ms»: Mehr-Stil, nur wo er Zeilen baut), 639wl («lk»: Klappen / Karten), 639wm («km»: Karten Mehr)
 - Entscheide (Kopf): «Einfachste Lösung, für alle Seiten» (Besitzer 17.12.2026 13:44, Codewort): im gemeinsamen Seitenkopf jede Seite unsichtbar, bis ihr Umbau fertig ist, Rückfall spätestens nach 2 s (auch bei JS-Fehler); die Umbau-Teile melden «fertig», Seiten ohne Umbau gleich nach dem Laden zeigen; nur den Inhalt verstecken, Kopfzeile / × sofort sichtbar; Drucken / PDF unverändert; kein Verhalten ändern, nichts entfernen; Pi-Fenster (Tk) nicht betroffen
 - Funktionen: `_pf_rz`
 - trägt ein: `PAGE_FILTERS` ← `_pf_rz`
 - Themen (CI): alle (keine sichere Zuordnung)
-- Tests: `werkzeuge/ruhig_zeigen_test.py`, `werkzeuge/seiten_tempo_test.py`
+- Tests: `werkzeuge/direktlink_langsam_test.py`, `werkzeuge/ruhig_zeigen_test.py`, `werkzeuge/seiten_tempo_test.py`
 
 ### `639zzzzzzzzzzzp_pakete_nachladen.py` · 985 Zeilen
 «📦 Pakete» – eine zentrale Liste aller optionalen Pakete (Karten, Stimmen, KI, Spiele) unter Einstellungen › System & Updates (Web + Fenster, nur Administrator): Grösse und Stand je Paket, «Alle laden» / «Ausgewählte laden» nacheinander mit Gesamtfortschritt, vorher Summe + Platzprüfung, Pause während eines Alarms; geladen wird mit den bestehenden Download-Funktionen; einmal nach der Erst-Einrich…
@@ -5368,6 +5368,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `dateimanager_test.py` – Test Dateimanager im Digitalen Rucksack (Teil 639zzzzzzzt) – ohne Kamera, ohne echten USB-Stick:
 - `demo_start_test.py` – Test für demo_start.py («MoveEye beim Host», Teil 639zzzzw) – ohne Netz, ohne Browser, mit einem Wegwerf-Schlüssel.
 - `deutsch_luecken_test.py` – Test «deutsche Lücken» (Teil 639zzl): keine englischen Texte im deutschen Web, wo es den deutschen Text gibt.
+- `direktlink_langsam_test.py` – Direktlinks auf langsamen Geräten (MoveEye 5.38.0, Teile 530 / 639zzzg / 639zzzzzzzzzzz): /settings#s=batt öffnete ein leeres Fenster «Akku».
 - `druck_lage.py` – Druck-Lage: wie jedes Druckteil auf der Druckplatte liegt (Einzelteil-Vorschau «Bauen», Paket real-einzelteil-vorschau, 01.11.2026).
 - `durchklicken.py` – Rundgang: das gemeinsame Prüf-Skript vor «fertig» (Besitzer 13.12.2026, CLAUDE.md Regel 12).
 - `durchklicken_laenge_test.py` – Test der Längen-Grenze im Rundgang (werkzeuge/durchklicken.py, Prüfung (g); Besitzer 15.12.2026 09:49 / 09:51).
