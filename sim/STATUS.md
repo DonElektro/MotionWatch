@@ -1,9 +1,9 @@
-Zeit: 26.12. 15:00
+Zeit: 26.12. 15:16
 Teil: Kacheln Teil B (restliche Menüs)
 Ampel: 🟡
-Prozent: 93
-Macht gerade: Alle Blöcke fertig gebaut (d0da8a4f), letzte Tests und neue Bilder laufen, HP frei
-Fertig: Bilder 15:30–16:15, dann Vorlauf (nach MoveEye 5.39.0); Unsicherheit mittel
+Prozent: 95
+Macht gerade: Kacheln fertig gebaut (5d82e946), Bilder geprüft, letzte drei Tests laufen, HP frei
+Fertig: letzte Tests 15:45–16:15, dann Vorlauf nach MoveEye 5.39.0; Unsicherheit klein
 Assistenten: 1
 Wartet auf Besitzer: nichts
 Problem: keines
