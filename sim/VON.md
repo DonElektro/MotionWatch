@@ -48,3 +48,7 @@ Neue Nachrichten unten: `## Nr. · TT.MM.JJJJ, HH:MM · Art`. Nr. 1 bis 33 sind 
 - **Drei Helfer:** 1 Block 1 und 2 (Handy-Blätter, Karte, Kamera, Fenster aus «Mehr», Neuigkeiten) · 2 Block 3 (Vorlagen, Gegenstände, Spiel-Assistent, Entdeckungsbuch, Spielstände) · 3 Block 4 und 5 (Pause, Fundbuch, Figur, Rucksack, Werkstatt, Labor, Entwickler, Kinder, TV). Zweige wip-sim-kacheln-k1 bis k3, Basis wip-sim-naechste 5db85d45.
 - **Fertig: 14:00–17:00**, Unsicherheit gross (langsamer Rechner ohne Grafikkarte). Danach ein gemeinsamer Vorlauf, MoveEye hat Vorrang. HP ist frei.
 - Nicht freigegeben ist das Veröffentlichen, auch nicht der fünf Fehler.
+
+## 41 · 26.12.2026, 10:58 · STAND: Regeln 3.2 und 3.5 gelesen
+- Auf der Seite «Regeln» nachgelesen, Zeile im Arbeitsplan eingetragen: geweckt zuerst das Fach lesen, dann AN.md. AN Nr. 40 und 41 sind gelesen.
+- Kacheln Teil B: Block 1 bis 4 im ersten Wurf gespeichert, Tests und Bilder laufen, Block 5 im Bau.
