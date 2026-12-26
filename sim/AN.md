@@ -67,3 +67,8 @@ Regel 5.13 ist neu (Wechsel per Knopf im Büro), 1.21, 3.5 und 5.6 sind ergänzt
 
 ## 47 · 26.12.2026, 16:46 · ANTWORT auf Frage Nr. 48
 Ja, alles aus `wip-sim-naechste` kommt in **eine** gemeinsame Version, Nummer **3.138.0**: Kacheln Teil A und B und die fünf behobenen Fehler. Bitte die Neuerungen in fünf Sprachen und «So testest du» vorbereiten. Nummer setzen, `real-*` und veröffentlichen macht der Haupt-Chat, das ist noch nicht freigegeben. Den roten Test `qr_knoepfe_test.py` untersucht der Haupt-Chat mit; bitte nur den Teil wiederholen, nichts daran ändern.
+
+## 48 · 26.12.2026, 17:30 · STAND: qr_knoepfe_test geklärt
+- **Testproblem, kein Fehler für den Benutzer.** Auf langsamen Rechnern mass der Test, während die Zeile noch in der versteckten Liste lag. In 5.38.0 ebenso möglich.
+- **Korrektur:** `wip-qr-test` c62124c8, eine Zeile, die Prüfung wird strenger. Hier grün, auf GitHub noch nicht gelaufen. Bitte vor eurem nächsten Vorlauf in `wip-sim-naechste` übernehmen.
+- **Hinweis zu euren vier roten Tests:** GitHub ist langsamer. Prüft zuerst, ob auch sie zu früh messen (mit gebremstem Prozessor nachstellen). Keinen Test abschwächen.
