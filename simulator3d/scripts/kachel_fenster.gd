@@ -115,6 +115,25 @@ static func knopf(parent: Control, art: String, titel_: String, sub: String, sym
 	return b
 
 
+static func passend(t: String, w: float, px: int, fett := false) -> String:
+	"""the text in at most two lines of this width: longer ones end at a comma, a dash or a bracket (the whole text: tooltip)"""
+	var f := UI.ka_font(fett)
+	var hoch := f.get_height(px) * 2.5
+	if f.get_multiline_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, w, px).y < hoch:
+		return t
+	var teil := t
+	while true:
+		var i := maxi(maxi(teil.rfind(" ("), teil.rfind(" –")), teil.rfind(", "))
+		if i < 1:
+			i = teil.rfind(" ")
+		if i < 1:
+			return t
+		teil = teil.left(i)
+		if f.get_multiline_string_size(teil + " …", HORIZONTAL_ALIGNMENT_LEFT, w, px).y < hoch:
+			return teil + " …"
+	return t
+
+
 static func einzeln(parent: Control) -> VBoxContainer:
 	var v := VBoxContainer.new()
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL

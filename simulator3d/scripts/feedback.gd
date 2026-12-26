@@ -364,6 +364,8 @@ func _kacheln_aus() -> void:
 	if liste:
 		for n in Kacheln.alle(_falt.get_meta("wrap")):
 			if n is Control:
+				if n.has_meta("ui_clc"):
+					n.remove_meta("ui_clc")
 				preload("res://scripts/stil_apple.gd").restyle(n, true, {})
 	modulate.a = 1.0
 	var hd: Node = box.get_child(0)

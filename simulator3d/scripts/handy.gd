@@ -427,8 +427,11 @@ func _process(dt: float) -> void:
 			(c as CanvasItem).visible = false
 	var vs := view_size()
 	if vs != _vs:
+		var gedreht: bool = (_vs.x > _vs.y) != (vs.x > vs.y)
 		_vs = vs
 		_build_bar(landscape())
+		if UI.kacheln and gedreht and cur != "":         # (the fields choose their columns and texts by the width)
+			_sheet(cur)
 	_layout()
 	if _hold != "":
 		_hold_t -= dt
@@ -453,6 +456,23 @@ func free_rect() -> Rect2:
 	if landscape():
 		return Rect2(Vector2.ZERO, Vector2(vs.x - BAR_W, vs.y))
 	return Rect2(Vector2.ZERO, Vector2(vs.x, vs.y - BAR_H))
+
+
+func _blatt_breite() -> float:
+	return view_size().x if not landscape() else minf(560.0, free_rect().size.x - 20.0)
+
+
+func _spalten() -> int:
+	"""small fields side by side (a phone 360 wide: two, else long words do not fit)"""
+	return 3 if _blatt_breite() >= 380.0 else 2
+
+
+func _titel_gross() -> void:
+	"""«Kacheln»: the title 30 px, smaller if it has no room beside the ×"""
+	if not UI.kacheln:
+		return
+	var w: float = UI.ka_font(true).get_string_size(sheet_title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
+	sheet_title.add_theme_font_size_override("font_size", clampi(int(30.0 * (_blatt_breite() - 28.0 - TAP - 8.0) / maxf(w, 1.0)), 18, 30))
 
 
 func _layout() -> void:
@@ -491,7 +511,7 @@ func _layout() -> void:
 		(b as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE if other or panel_x.visible else Control.MOUSE_FILTER_STOP
 	# Blatt von unten
 	if sheet.visible:
-		var sw: float = vs.x if not ls else minf(560.0, fr.size.x - 20.0)
+		var sw: float = _blatt_breite()
 		var maxh: float = vs.y * (0.86 if not ls else 0.94)
 		var want: float = 22 + 50 + sheet_body.get_combined_minimum_size().y + 26
 		var h: float = minf(maxh, maxf(want, 220.0)) if cur not in ["scene", "more"] else maxh
@@ -618,6 +638,7 @@ func _sheet(id: String) -> void:
 			title = "Mehr"
 			_fill_more()
 	sheet_title.text = T.t(title)
+	_titel_gross()
 	if UI.kacheln:
 		Kacheln.an(sheet)
 	sheet.visible = true
@@ -721,7 +742,16 @@ func _anmelden() -> void:
 
 func _feld(parent: Control, title: String, sub: String, icon: String, cb: Callable, an := false, green := false) -> Control:
 	"""«Kacheln»: the same entry as _row, as a field (symbol, name, lower line of at most two lines, ›)"""
-	var b := KF.knopf(parent, "kachel", ("● " if an else "") + T.t(title), T.t(KURZ.get(sub, sub)), KF.symbol(icon), cb, an, T.t(sub))
+	var n := ("● " if an else "") + T.t(title)
+	var u := T.t(KURZ.get(sub, sub))
+	var tipp := T.t(sub)
+	if parent.get_parent() == _scene_list:               # (a list of places, some with long names)
+		var w: float = _blatt_breite() - 28.0 - 10.0 - 2.0 * UI.KA_LUFT - 28.0 - 70.0
+		var ganz := n
+		n = KF.passend(n, w, 17, true)
+		u = KF.passend(u, w, 13)
+		tipp = ganz.trim_prefix("● ") + (": " + T.t(sub) if sub != "" else "")
+	var b := KF.knopf(parent, "kachel", n, u, KF.symbol(icon), cb, an, tipp)
 	if green:
 		var l: Label = b.get_child(0).get_child(1).get_child(0)
 		l.add_theme_color_override("font_color", UI.ka("grn"))
@@ -889,7 +919,7 @@ func _pick_scene(id: String) -> void:
 func _fill_time() -> void:
 	_section("Tageszeit")
 	var h: float = main.hour()
-	var zeiten: Control = KF.reihe(sheet_body, 3) if UI.kacheln else sheet_body
+	var zeiten: Control = KF.reihe(sheet_body, _spalten()) if UI.kacheln else sheet_body
 	for t in Q.TIMES:
 		var hv: float = t[1]
 		var tun := func(): main.set_hour(hv); main._settings_dirty = true; _sheet("time")
@@ -902,7 +932,7 @@ func _fill_time() -> void:
 	_section("Wetter")
 	var g := _grid(3)
 	if UI.kacheln:
-		g.set_meta("k_spalten", 3)
+		g.set_meta("k_spalten", _spalten())
 	for wd in Q.WEATHER:
 		var k: String = wd[1]
 		_wahl(g, wd[0], func(): main.weather = k; main._update_sky(); main._sync_ui(); main._settings_dirty = true; _sheet("time"), main.weather == k, BILD.get(k, "cloudy"))
@@ -914,7 +944,7 @@ func _fill_visit() -> void:
 	var g := _grid(2)
 	if UI.kacheln:
 		_visit_l.add_theme_font_size_override("font_size", 13)
-		g.set_meta("k_spalten", 3)
+		g.set_meta("k_spalten", _spalten())
 	for vd in Q.VISITS:
 		var k: String = vd[1]
 		_wahl(g, vd[0], func(): _visit(k), false, BILD.get(k, "person"))
@@ -1038,8 +1068,6 @@ func _big_kacheln(c: Control, id: String) -> void:
 	var bilder: Array = [c] if id == "map" or main.get("web_demo") != null else []
 	if id == "kameras":
 		bilder = [main.prev0, main.prev1, main.prevt] if bilder.is_empty() else bilder
-	elif id == "geraet":
-		bilder = [main.statusled._dot, main.statusled._cdot]
 	for b in bilder:
 		if b != null and not b.is_in_group("kachel_bild"):
 			b.add_to_group("kachel_bild")

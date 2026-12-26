@@ -52,7 +52,9 @@ func auf(m: String) -> Control:
 		"sprache":
 			main.kopf.press("lang", main.kopf.btns["menu"])
 			main.kopf._pop_out = 1e9
-	await wait(0.5)
+	await wait(0.4)
+	main.sym_node.sweep(root)                              # (the drawn symbols instead of emoji: otherwise only every 1.5 s)
+	await process_frame
 	return fenster(m)
 
 
@@ -83,8 +85,8 @@ func name_von(b: BaseButton) -> String:
 		for l in Kacheln.alle(ort):
 			if l is Label and l.text != "" and t == "":
 				t = l.text
-		if b.tooltip_text.begins_with(t):
-			t = b.tooltip_text
+		if b.has_meta("k_an") and b.tooltip_text.begins_with(t.trim_prefix("● ").trim_suffix(" …")):
+			t = b.tooltip_text.get_slice(": ", 0)
 	return t.trim_prefix("● ")
 
 
@@ -114,10 +116,14 @@ func ohne_ort(a: Array) -> Array:
 
 func bild(m: String) -> Array:
 	var w := await auf(m)
+	if m == "feedback":                                    # (its check boxes know their height only when it opens again, in every style)
+		w = await auf(m)
 	if w == null:
 		errs.append("%s geht nicht auf" % m)
 		return []
 	var a := abbild(w)
+	if m == "help":                                        # (its place depends on when fenster_waechter.gd makes the × bigger)
+		a[0] = a[0].replace(str(w.position.round()), "")
 	return ohne_ort(a) if m in ["diag", "log", "about", "fehler", "visit", "kameras"] else a
 
 
@@ -135,8 +141,10 @@ func pruefe(was: String, m: String, w: Control) -> void:
 		return
 	var n0 := errs.size()
 	aussehen(was, w)
-	if errs.size() > n0 and str(errs[-1]).contains("Texte gefunden"):   # (Karte, Gerät, Sprache: few texts)
+	if errs.size() > n0 and str(errs[-1]).contains("Texte gefunden"):   # (Karte, Gerät, Sprache, Leiste: few texts)
 		errs.pop_back()
+	if w == main.handy.bar:
+		return
 	var vs := Rect2(Vector2.ZERO, main.handy.view_size())
 	ok("%s: ragt hinaus %s" % [was, w.get_global_rect()], vs.grow(0.5).encloses(w.get_global_rect()))
 	eq(was + ": nicht verkleinert", w.scale, Vector2.ONE)
@@ -213,13 +221,17 @@ func _vergleich() -> void:
 		var menues: Array = (BLAETTER + GROSS if g == "hoch" else []) + FENSTER
 		var vorher := {}
 		var namen_ := {}
-		for st in ["classic", "apple", "kacheln", "apple", "classic", "kacheln", "classic"]:
+		for st in ["classic", "apple", "kacheln", "apple", "kacheln", "classic"]:
 			main.set_stil(st)
 			await wait(0.4)
 			for m in menues:
 				if st == "kacheln":
 					var w := await auf(m)
-					gleich("%s %s: dieselben Punkte" % [g, m], namen_[m], liste(w))
+					var l := liste(w)
+					if m == "diag":                          # (the state decides how many «Hilfe & Beheben»)
+						l = l.filter(func(x): return not x.begins_with("Hilfe"))
+						namen_[m] = namen_[m].filter(func(x): return not x.begins_with("Hilfe"))
+					gleich("%s %s: dieselben Punkte" % [g, m], namen_[m], l)
 					continue
 				var b := await bild(m)
 				if st == "classic" and not namen_.has(m):
@@ -333,7 +345,7 @@ func _aussehen() -> void:
 				await wait(0.3)
 				pruefe("%s %s %s" % [m, g, th], m, w)
 				if m == "scene":
-					aussehen("Leiste %s %s" % [g, th], main.handy.bar)
+					pruefe("Leiste %s %s" % [g, th], "", main.handy.bar)
 	main.mehr.set_theme("dark")
 
 

@@ -555,7 +555,18 @@ func _about(b: VBoxContainer) -> void:
 	b.add_child(hd)
 	var logo: Control = load("res://scripts/mw_logo.gd").new()
 	logo.custom_minimum_size = Vector2(52, 52)
-	hd.add_child(logo)
+	if UI.kacheln:                                       # (it keeps its colours in «Hell», with the light ground of the page behind its corners)
+		var lg := PanelContainer.new()
+		var grund := UI.ka_box("bg", 0)
+		if UI.theme_now == "light":
+			grund.bg_color = UI.KA_HELL["bg"]
+		lg.add_theme_stylebox_override("panel", grund)
+		lg.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		lg.add_to_group("kachel_bild")
+		lg.add_child(logo)
+		hd.add_child(lg)
+	else:
+		hd.add_child(logo)
 	var hv := VBoxContainer.new()
 	hv.alignment = BoxContainer.ALIGNMENT_CENTER
 	hd.add_child(hv)
@@ -737,7 +748,7 @@ func _help_menu_kacheln(anchor: Control) -> void:
 	KF.karte(b).add_child(hl)
 	var g := KF.reihe(b, 2)
 	for it in HILFE_MENUE:
-		KF.knopf(g, "kurz", T.t(it[2]), "", KF.symbol(it[1]), func(): act(it[0]))
+		KF.knopf(g if it[0] != "mehr" else KF.einzeln(b), "kurz", T.t(it[2]), "", KF.symbol(it[1]), func(): act(it[0]))
 	Kacheln.an(b)
 	_menu_out = 0.8
 
