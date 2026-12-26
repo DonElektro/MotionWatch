@@ -144,6 +144,8 @@ func bild(pfad: String) -> void:
 
 func _bilder(dir: String) -> void:
 	DirAccess.make_dir_recursive_absolute(dir)
+	if "--nacht" in OS.get_cmdline_user_args():
+		main.set_hour(23.0)
 	root.disable_3d = "--schnell" in OS.get_cmdline_user_args()      # (only the menus: much faster without a graphics card)
 	var nur := _arg("--nur", ",".join(MENUES)).split(",")
 	var fall := _arg("--fall", "liste_handy,kacheln_handy,hell_handy,kacheln_pc,hell_pc,kacheln_quer").split(",")
@@ -172,7 +174,7 @@ func oben(id: String) -> Control:
 			else main.planner if id == "planer" else main.pruef if id == "pruef" else main.gamewiz if id.begins_with("wiz") else main.mehr.win
 
 
-func _abbilder() -> Dictionary:
+func _abbilder(warten := 0.0) -> Dictionary:
 	"""Klassisch and Liste of every menu, PC and phone, as data"""
 	var d := {}
 	for st in ["classic", "apple"]:
@@ -181,6 +183,10 @@ func _abbilder() -> Dictionary:
 			await groesse(g)
 			for id in MENUES:
 				var w: Control = await oeffne(id)
+				await pause(warten)
+				if id.begins_with("wiz"):                              # (drawn once more at its final width: a wrapped button keeps the height it
+					w._painted = -1                                    # had in the first frame, which depends on the window before)
+					await pause(0.2)
 				var a := abbild(w)
 				for _i in 10:                                          # (until it stands still)
 					await pause(0.15)
@@ -368,7 +374,9 @@ func _punkte_aller() -> Dictionary:
 
 func _test() -> void:
 	schritt("Klassisch und Liste vorher")
-	await _abbilder()                                                # (once through: after it nothing changes any more by itself, e.g. the × gets
+	if main.gamewiz.get("_kopf") != null:
+		main.gamewiz._kopf[1].custom_minimum_size = Vector2(44, 44)        # (fenster_waechter.gd does it at some time while it pops up, in every style)
+	await _abbilder(0.4)                                             # (once through: after it nothing changes any more by itself, e.g. the × gets
 	                                                                 # 44 px and fenster_waechter.gd has moved the windows on the phone)
 	var vorher := await _abbilder()
 	main.set_stil("classic")
