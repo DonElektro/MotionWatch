@@ -156,7 +156,7 @@ def simnet_hold(nf, p, jpg, fname):
     STATE["notify_status"] = "error: " + ("no Wi-Fi" if why == "wifi" else "no internet") + " (simulator)"
     log_event("web", f"Notification not sent - {'Wi-Fi' if why == 'wifi' else 'internet'} gone (simulator test)")
     msglog_add(nf._title(p), push_with_map(nf._text(p), p, " · "), ev, jpg, "failed", "🧪 " + ("no Wi-Fi" if why == "wifi" else "no internet"))
-    if alarm and not p.get("late"):
+    if (alarm or p.get("keep")) and not p.get("late"):
         outbox_add(dict(p, sandbox=bool(sandbox_active() or p.get("_test"))), jpg, fname)
 
 
@@ -226,7 +226,7 @@ def sim_battery_tick(bm, sb):
         log_event("sys", f"Battery empty ({pct} %, {v:.2f} V) - the Pi would shut down now (simulator: this computer stays on)")
         w = WATCH_REF.get("w")
         if w is not None and CFG["ups_push"]:
-            w.notifier.info(tr("Battery empty – the Pi shuts down cleanly") + " (🧪 " + tr("simulator") + ")", title="{name}: " + tr("power"))
+            w.notifier.info(tr("Battery empty – the Pi shuts down cleanly") + " (🧪 " + tr("simulator") + ")", title="{name}: " + tr("power"), keep=True)
     elif SIMVAL["off"] and (pct >= lim + 10 or not on_batt):
         SIMVAL["off"] = False
         log_event("sys", f"Battery charged again ({pct} %) - the Pi would start again (simulator)")

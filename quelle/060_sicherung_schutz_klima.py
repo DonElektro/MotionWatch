@@ -1,9 +1,9 @@
 #@ MoveEye – Teil 060: Sicherung, Diebstahlschutz, Linse, Klima, Wetter, Postausgang, Notifier. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: alle (Kern)
-#@ Einstieg: Notifier (person, prealarm, _dispatch, _send_main), outbox_add(), outbox_loop(), Backup, TamperGuard
+#@ Einstieg: Notifier (person, prealarm, _dispatch, _send_main, _send_pic), push_open(), outbox_add(), outbox_loop(), Backup, TamperGuard
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: –
+#@ Tests: werkzeuge/meldungen_ankommen_test.py, outbox_once_selftest (395)
 #@ Entscheide: –
 # ----------------------------------------------------------------------------
 # Backup: copy finished alarm recordings away from the device (if it is stolen or broken the clips are safe):
@@ -867,33 +867,52 @@ def _url_host(u):
 
 
 # ---- outbox (2.95.35): alarms that could not be sent are kept on the card and sent later (also after a restart) ----
-OUTBOX = {"n": 0, "lock": threading.Lock(), "sent": None}
+OUTBOX = {"n": 0, "lock": threading.Lock(), "sent": None, "mem": {}, "busy": set()}   # mem: no room on the card; busy: _dispatch is at it
 
 
 def _outbox_dir():
     return os.path.join(DATA_DIR, "outbox")
 
 
-def outbox_add(p, jpg, fname):
+def outbox_add(p, jpg, fname, busy=False):
+    """keeps a message until it could be sent -> its name. No room on the card: the last 20 stay in memory, without the picture.
+    busy: _dispatch is still trying itself - outbox_loop leaves it alone until then"""
+    f = f"{time.time():.3f}.json"; d = _outbox_dir(); pj = os.path.join(d, f)
+    meta = {"p": {x: v for x, v in p.items() if isinstance(v, (str, int, float, bool, type(None)))}, "fname": fname, "t": time.time(), "tries": 0}
+    if busy:
+        OUTBOX["busy"].add(f)
     try:
-        d = _outbox_dir(); os.makedirs(d, exist_ok=True)
-        files = sorted(f for f in os.listdir(d) if f.endswith(".json"))
-        for f in files[:max(0, len(files) - 49)]:        # at most 50 waiting
-            for e in (".json", ".jpg"):
-                try:
-                    os.remove(os.path.join(d, f[:-5] + e))
-                except OSError:
-                    pass                                 # quiet: oldest waiting ones, limit 50
-        k = f"{time.time():.3f}"
-        meta = {"p": {x: v for x, v in p.items() if isinstance(v, (str, int, float, bool, type(None)))}, "fname": fname, "t": time.time(), "tries": 0}
+        os.makedirs(d, exist_ok=True)
+        files = sorted(x for x in os.listdir(d) if x.endswith(".json"))
+        for x in files[:max(0, len(files) - 49)]:        # at most 50 waiting
+            _outbox_rm(x[:-5] + ".json", x[:-5] + ".jpg")
         if jpg:
-            with open(os.path.join(d, k + ".jpg"), "wb") as f:
-                f.write(jpg)
-        with open(os.path.join(d, k + ".json"), "w") as f:
-            json.dump(meta, f)
-        log_event("web", "Alarm message kept in the outbox - it is sent as soon as the connection works")
+            try:
+                with open(pj[:-5] + ".jpg", "wb") as fh:
+                    fh.write(jpg)
+            except OSError as _qe:                       # the text needs little room: it is kept without the picture
+                log_quiet("push.outbox_pic", _qe); _outbox_rm(f[:-5] + ".jpg")
+        with open(pj + ".part", "w") as fh:
+            json.dump(meta, fh)
+        os.replace(pj + ".part", pj)                     # complete or not there at all
+        if not busy:
+            log_event("web", "Alarm message kept in the outbox - it is sent as soon as the connection works")
     except OSError as e:
+        _outbox_rm(f + ".part", f[:-5] + ".jpg")
+        with OUTBOX["lock"]:
+            OUTBOX["mem"][f] = meta
+            for x in sorted(OUTBOX["mem"])[:-20]:
+                OUTBOX["mem"].pop(x)
         log_event("web", f"Outbox: {e}"[:160])
+    return f
+
+
+def _outbox_rm(*names):
+    for x in names:
+        try:
+            os.remove(os.path.join(_outbox_dir(), x))
+        except OSError as _qe:
+            log_quiet("push.outbox_drop", _qe, gone_ok=True)
 
 
 def _outbox_sent():
@@ -907,15 +926,14 @@ def _outbox_sent():
     return OUTBOX["sent"]
 
 
-def _outbox_done(f):
-    """the message f (….json) went out: remember it first, then delete it; only what cannot be deleted stays remembered"""
+def _outbox_done(f, pic=False):
+    """the message f (….json) went out: remember it first, then delete it; only what cannot be deleted stays remembered.
+    pic: its picture stays for now (it follows as a message of its own)"""
+    if OUTBOX["mem"].pop(f, None) is not None:
+        return
     sent = _outbox_sent(); new = f not in sent; sent.add(f)
     pj = os.path.join(_outbox_dir(), f)
-    for x in (pj, pj[:-5] + ".jpg"):
-        try:
-            os.remove(x)
-        except OSError as _qe:
-            log_quiet("push.outbox_sent", _qe, gone_ok=True)
+    _outbox_rm(f, *([] if pic else [f[:-5] + ".jpg"]))
     if not os.path.exists(pj):
         sent.discard(f)
     if new == (f in sent):                               # the list changed: newly stuck, or an old one is gone at last
@@ -928,44 +946,54 @@ def _outbox_done(f):
             log_quiet("push.outbox_sent_save", _qe)
 
 
-def outbox_count():
+def _outbox_files():
+    """what waits, oldest first (card and memory) - without what _dispatch is sending right now"""
     try:
-        return sum(1 for f in os.listdir(_outbox_dir()) if f.endswith(".json") and f not in _outbox_sent())
+        files = [f for f in os.listdir(_outbox_dir()) if f.endswith(".json")]
     except OSError:
-        return 0
+        files = []
+    return sorted(f for f in files + list(OUTBOX["mem"]) if f not in OUTBOX["busy"])
+
+
+def outbox_count():
+    return sum(1 for f in _outbox_files() if f not in _outbox_sent())
 
 
 def outbox_loop():
-    """every minute (at once when the internet is back): send what is waiting, oldest first; given up after 24 h"""
+    """every minute (at once when the internet is back): send what is waiting, oldest first; given up after 24 h.
+    First with the picture; too slow or refused: the text alone, its picture follows silently when nothing else is waiting"""
     time.sleep(30)
+    pics = []
+    try:                                                 # left over from the last run: pictures whose message went out
+        for x in os.listdir(_outbox_dir()):
+            if not x.endswith(".json") and not os.path.exists(os.path.join(_outbox_dir(), x.split(".j")[0] + ".json")) \
+                    and time.time() - os.path.getmtime(os.path.join(_outbox_dir(), x)) > 3600:
+                _outbox_rm(x)
+    except OSError as _qe:
+        log_quiet("push.outbox_left", _qe, gone_ok=True)
     while True:
         try:
             w = WATCH_REF.get("w"); d = _outbox_dir()
-            files = sorted(f for f in os.listdir(d) if f.endswith(".json")) if os.path.isdir(d) else []
+            files = _outbox_files()
             for f in [f for f in files if f in _outbox_sent()]:      # went out already: only try to delete it again
-                _outbox_done(f); files.remove(f)
+                _outbox_done(f, any(x[1] == f for x in pics)); files.remove(f)
             OUTBOX["n"] = len(files)
             real_ok = Notifier.main_configured() and STATE.get("net", {}).get("online") is not False
             if files and w is not None and not sim_net_down():
                 for f in files:
                     pj = os.path.join(d, f); pi = pj[:-5] + ".jpg"
-                    try:
-                        with open(pj) as fh:
-                            m = json.load(fh)
-                    except (OSError, ValueError):
-                        m = None
+                    m = OUTBOX["mem"].get(f)
+                    if m is None:
+                        try:
+                            with open(pj) as fh:
+                                m = json.load(fh)
+                        except (OSError, ValueError):
+                            m = None
                     if not m or time.time() - float(m.get("t", 0)) > 86400:
-                        for x in (pj, pi):
-                            try:
-                                os.remove(x)
-                            except OSError as _qe:
-                                log_quiet("push.outbox_drop", _qe, gone_ok=True)
+                        OUTBOX["mem"].pop(f, None); _outbox_rm(f, f[:-5] + ".jpg")
                         continue
-                    jpg = None
-                    if os.path.isfile(pi):
-                        with open(pi, "rb") as fh:
-                            jpg = fh.read()
                     if m["p"].get("sandbox"):                # kept during a network test of the simulator: into the test inbox (285)
+                        jpg = _outbox_pic(pi)
                         p_ = dict(m["p"], late=True)
                         sandbox_add(w.notifier._title(p_), w.notifier._text(p_), jpg, w.notifier._event(p_))
                         _outbox_done(f)
@@ -974,12 +1002,27 @@ def outbox_loop():
                         continue
                     if not real_ok:
                         continue
+                    p_, jpg, pic = dict(m["p"], late=True), _outbox_pic(pi), False
                     try:
-                        code, where = w.notifier._send_main(dict(m["p"], late=True), jpg, m.get("fname") or "alarm.jpg")
-                        _outbox_done(f)
-                        log_event("web", f"Alarm from the outbox sent to {where} (HTTP {code})")
-                    except Exception:
-                        break                            # still not possible - next round
+                        code, where = w.notifier._send_main(dict(p_, _limit=PUSH_PIC_S) if jpg else p_, jpg, m.get("fname") or "alarm.jpg")
+                    except Exception as e:
+                        if not (jpg and push_pic_failed(e)):
+                            break                        # still not possible - next round
+                        try:
+                            code, where = w.notifier._send_main(p_, None, "")
+                        except Exception:
+                            break
+                        pic = True
+                    if pic:
+                        pics.append((m, f))
+                    _outbox_done(f, pic)
+                    log_event("web", f"Alarm from the outbox sent to {where} (HTTP {code})")
+            while pics and w is not None and real_ok and not sim_net_down() and not outbox_count():
+                m, f = pics.pop(0); jpg = _outbox_pic(os.path.join(d, f[:-5] + ".jpg"))
+                _outbox_rm(f[:-5] + ".jpg")
+                beat("outbox", 600, "Message outbox")
+                if jpg and not w.notifier._send_pic(m["p"], jpg, m.get("fname")):
+                    break                                # the next one in the next round
             beat("outbox", 600, "Message outbox")
         except Exception as e:
             print(f"outbox: {e}")
@@ -988,6 +1031,76 @@ def outbox_loop():
                 break
             time.sleep(1.0)
         OUTBOX["kick"] = False
+
+
+def _outbox_pic(path):
+    try:
+        with open(path, "rb") as fh:
+            return fh.read()
+    except OSError:
+        return None
+
+
+# ---- a picture over a weak network: a limit for the whole message ----
+import http.client as _ph_http, socket as _ph_sock, struct as _ph_struct
+
+
+class _PushConn:
+    """http(s) connection with one time limit for everything (the normal time limit counts for every little piece again).
+    Given up: the rest that still waits in the computer is thrown away - it must not arrive later as a second alarm"""
+    def send(self, data):
+        try:
+            if self.sock is None:
+                self.connect()
+            for i in range(0, len(data), 8192):
+                left = self.end - time.monotonic()
+                if left <= 0:
+                    raise TimeoutError("network too slow for the picture")
+                self.sock.settimeout(left); self.sock.sendall(data[i:i + 8192])
+        except OSError:
+            self.drop()
+            raise
+
+    def getresponse(self):
+        try:
+            self.sock.settimeout(max(2.0, self.end - time.monotonic()))
+            return super().getresponse()
+        except (OSError, _ph_http.HTTPException):
+            self.drop()
+            raise
+
+    def drop(self):
+        try:
+            if self.sock is not None:
+                self.sock.setsockopt(_ph_sock.SOL_SOCKET, _ph_sock.SO_LINGER, _ph_struct.pack("ii", 1, 0))
+        except OSError as _qe:
+            log_quiet("push.conn_drop", _qe)
+        self.close()
+
+
+def push_open(req, limit=0.0):
+    """urlopen for a push message; limit > 0: seconds for the whole message (an alarm with its picture)"""
+    if not limit:
+        return urllib.request.urlopen(req, timeout=15)
+    kind = {"end": time.monotonic() + limit}
+
+    class Http(urllib.request.HTTPHandler):
+        def http_open(self, r):
+            return self.do_open(type("C", (_PushConn, _ph_http.HTTPConnection), kind), r)
+
+    class Https(urllib.request.HTTPSHandler):
+        def https_open(self, r):
+            return self.do_open(type("C", (_PushConn, _ph_http.HTTPSConnection), kind), r)
+    return urllib.request.build_opener(Http, Https).open(req, timeout=limit / 2)   # to connect: per address
+
+
+def push_pic_failed(e):
+    """the network is there, but too slow for the picture (or the server refused it): the text alone may work"""
+    return isinstance(e, urllib.error.HTTPError) or isinstance(getattr(e, "reason", e), (TimeoutError, ConnectionResetError, BrokenPipeError))
+
+
+PUSH_PIC_S = 8.0                                         # an alarm with its picture: after this the text goes alone
+_PUSH_PIC_LOCK = threading.Lock()                        # pictures that follow: one after the other
 
 
 class Notifier:
@@ -1115,9 +1228,10 @@ class Notifier:
         threading.Thread(target=self._dispatch, args=(payload, jpg, "alarm.jpg"), daemon=True).start()
         return True
 
-    def info(self, text, link="", title="", jpg=None, fname="info.jpg", topic=""):
+    def info(self, text, link="", title="", jpg=None, fname="info.jpg", topic="", keep=False):
         """Short information message (e.g. the new address of the page, the night report). Not limited by the alarm cooldown.
-        topic: the ntfy topic (635d: "alarm" / "info" / "geraet" / "claude"), empty = sorted by title and text"""
+        topic: the ntfy topic (635d: "alarm" / "info" / "geraet" / "claude"), empty = sorted by title and text
+        keep: tried 3 times and kept in the outbox like an alarm (power cut, battery almost empty) - still an info"""
         if not (self.configured() and CFG["notify_on"]):
             return False
         if jpg is None and push_kind({"event": "info", "text": text, "info_title": title}).get("pic"):
@@ -1126,6 +1240,8 @@ class Notifier:
                    "snapshot": None, "rain": False, "wind": "", "source": STATE["source_label"], "link": link}
         if topic:
             payload["topic"] = topic
+        if keep:
+            payload["keep"] = True
         threading.Thread(target=self._dispatch, args=(payload, jpg, fname if jpg else ""), daemon=True).start()
         return True
 
@@ -1181,26 +1297,41 @@ class Notifier:
             return
         kind, secret = CFG["notify_type"], CFG["telegram_token"]
         alarm = ev in ("person", "tamper", "warm", "noise")
-        tries = 3 if alarm else 1                       # 2.95.33: an alarm is tried 3 times (now, after 5 s, after 15 s)
-        for k_ in range(tries):
-            try:
-                code, where = self._send_main(p, jpg, fname)
-                STATE["notify_status"] = f"sent {datetime.now().strftime('%H:%M:%S')} (HTTP {code})"
-                log_event("web", f"Notification sent to {where} (HTTP {code})" + (f" - attempt {k_ + 1}" if k_ else ""))
-                msglog_add(self._title(p), push_with_map(self._text(p), p, " · "), ev, jpg, "sent", where.split(" ")[0])
-                return
-            except Exception as e:
-                msg = str(e).replace(secret, "***") if secret else str(e)
-                msg = msg.replace(CFG["notify_url"].strip(), _url_host(CFG["notify_url"])) if CFG["notify_url"].strip() else msg
-                msg = ntfy_mask(msg)                     # 635d: never the name of a topic in the log
-                STATE["notify_status"] = f"error: {msg}"[:200]
-                log_event("web", f"Notification failed (attempt {k_ + 1}/{tries}): {msg}"[:200])
+        keep = bool(p.get("keep")) and not p.get("late")
+        tries = 3 if alarm or keep else 1               # 2.95.33: an alarm is tried 3 times (now, after 5 s, after 15 s)
+        pic = alarm and self._takes_pic(jpg)            # only the first time with the picture, then the text alone
+        held = outbox_add(p, None, "", busy=True) if keep else ""    # first on the card: the Pi may be off before it went out
+        done = None
+        try:
+            for k_ in range(tries):
                 try:
-                    WATCH_REF["w"].netmon.recheck = True
-                except Exception:
-                    pass                                 # quiet: only an earlier look at the network
-                if k_ + 1 < tries:
-                    time.sleep(5 if k_ == 0 else 10)
+                    code, where = done = self._send_main(*((p, None, "") if pic and k_ else (dict(p, _limit=PUSH_PIC_S) if pic else p, jpg, fname)))
+                    break
+                except Exception as e:
+                    msg = str(e).replace(secret, "***") if secret else str(e)
+                    msg = msg.replace(CFG["notify_url"].strip(), _url_host(CFG["notify_url"])) if CFG["notify_url"].strip() else msg
+                    msg = ntfy_mask(msg)                 # 635d: never the name of a topic in the log
+                    STATE["notify_status"] = f"error: {msg}"[:200]
+                    log_event("web", f"Notification failed (attempt {k_ + 1}/{tries}): {msg}"[:200])
+                    try:
+                        WATCH_REF["w"].netmon.recheck = True
+                    except Exception:
+                        pass                             # quiet: only an earlier look at the network
+                    if pic and not k_ and push_pic_failed(e):
+                        continue                         # too slow or refused: the text at once
+                    if k_ + 1 < tries:
+                        time.sleep(5 if k_ == 0 else 10)
+            if done and held:
+                _outbox_done(held)
+        finally:
+            OUTBOX["busy"].discard(held)                 # not sent: from now on outbox_loop does it
+        if done:
+            STATE["notify_status"] = f"sent {datetime.now().strftime('%H:%M:%S')} (HTTP {code})"
+            log_event("web", f"Notification sent to {where} (HTTP {code})" + (f" - attempt {k_ + 1}" if k_ else ""))
+            msglog_add(self._title(p), push_with_map(self._text(p), p, " · "), ev, jpg, "sent", where.split(" ")[0])
+            if pic and k_:
+                self._send_pic(p, jpg, fname)
+            return
         msglog_add(self._title(p), push_with_map(self._text(p), p, " · "), ev, jpg, "failed", kind)
         # all attempts failed: the SMS (if it was held back for "only when offline") goes out now
         if alarm and CFG["sms_on"] and CFG["sms_only_offline"] and sms_numbers() and STATE.get("net", {}).get("online") is not False:
@@ -1208,6 +1339,27 @@ class Notifier:
             sms_send(self._sms(p))
         if alarm and not p.get("late"):
             outbox_add(p, jpg, fname)                    # 2.95.35: kept on the card and sent as soon as it works
+
+    @staticmethod
+    def _takes_pic(jpg):
+        """does the picture go along on the main channel? (not to an own webhook, not with «text only»)"""
+        return bool(jpg and (CFG["notify_type"] in ("telegram", "ntfy") or push_url_is_ntfy(CFG["notify_url"].strip())) and sx_push_jpg(jpg))
+
+    def _send_pic(self, p, jpg, fname):
+        """the picture of an alarm that went out as text: a silent message of its own, one try -> False = did not work"""
+        if not self._takes_pic(jpg):
+            return True
+        if not _PUSH_PIC_LOCK.acquire(timeout=90):
+            return False
+        try:
+            self._send_main(dict(p, pic_only=True, _limit=90.0), jpg, fname or "alarm.jpg")
+            log_event("web", "Picture of the alarm sent afterwards (without sound)")
+            return True
+        except Exception as e:
+            log_event("web", f"Picture of the alarm not sent: {type(e).__name__}")
+            return False
+        finally:
+            _PUSH_PIC_LOCK.release()
 
     def _send_main(self, p, jpg, fname):
         """the main channel (ntfy / Telegram / webhook) once; raises on failure; returns (HTTP code, where)"""
@@ -1341,17 +1493,26 @@ class Notifier:
         text = self._text(p)
         if mp_:                                          # 635b: + a short line «📍 Open map» (in the header: one line, « · »)
             text += (" · " if jpg else "\n") + push_map_line()
+        if p.get("pic_only"):                            # follows the text: no sound, no buttons
+            h.pop("Actions", None)
+            h.update(Title=_hdr(self._title(p) + " · 📷"), Priority="low"); text = self._pic_text(p)
         url = ntfy_topic_url(p)                          # 635d: Alarm / Info / Gerät / Claude (switch off = notify_url as before)
         if jpg:
             h["Filename"] = fname; h["Message"] = _hdr(text); h["Content-Type"] = "image/jpeg"
             req = urllib.request.Request(url, data=jpg, headers=h, method="PUT")
         else:
             req = urllib.request.Request(url, data=text.encode(), headers=h, method="POST")
-        with urllib.request.urlopen(req, timeout=15) as r:
+        with push_open(req, p.get("_limit")) as r:
             return r.status
+
+    @staticmethod
+    def _pic_text(p):
+        return pk_tr("Picture of the alarm") + " · " + str(p.get("time") or "")[11:16]
 
     def _telegram(self, p, jpg, fname):
         base = f"{TELEGRAM_API}/bot{CFG['telegram_token']}"
+        if p.get("pic_only"):
+            return self._telegram_send(base, p, jpg, fname, self._title(p) + "\n" + self._pic_text(p), None)
         body_txt = push_with_map(self._text(p), p)        # 635b: the complete map link of a message with a position
         text = self._title(p) + "\n" + body_txt + (("\n" + p["link"]) if p["link"] and p["link"] not in body_txt else "")
         try:
@@ -1371,7 +1532,8 @@ class Notifier:
         if jpg:
             b = uuid.uuid4().hex
             parts = []
-            for k, v in (("chat_id", CFG["telegram_chat"]), ("caption", text)) + ((("reply_markup", json.dumps(mk)),) if mk else ()):
+            for k, v in (("chat_id", CFG["telegram_chat"]), ("caption", text)) + ((("reply_markup", json.dumps(mk)),) if mk else ()) \
+                    + ((("disable_notification", "true"),) if p.get("pic_only") else ()):
                 parts.append(f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode())
             parts.append((f'--{b}\r\nContent-Disposition: form-data; name="photo"; filename="{fname}"\r\n'
                           f'Content-Type: image/jpeg\r\n\r\n').encode() + jpg + b"\r\n")
@@ -1380,7 +1542,7 @@ class Notifier:
         else:
             req = urllib.request.Request(base + "/sendMessage", data=json.dumps(dict({"chat_id": CFG["telegram_chat"], "text": text}, **({"reply_markup": mk} if mk else {}))).encode(),
                                          headers={"Content-Type": "application/json"})
-        with urllib.request.urlopen(req, timeout=15) as r:
+        with push_open(req, p.get("_limit")) as r:
             return r.status
 
 

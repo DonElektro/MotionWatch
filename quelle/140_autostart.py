@@ -3,7 +3,7 @@
 #@ Einstieg: instance_lock(), start_watchdog_arm(), clock_guard_loop(), autostart_refresh(), sd_notify()
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/update_neustart_test.py, werkzeuge/pi_dienst_test.py, dienst_selftest
+#@ Tests: werkzeuge/update_neustart_test.py, werkzeuge/pi_dienst_test.py, dienst_selftest, werkzeuge/meldungen_ankommen_test.py
 #@ Entscheide: Start-Wächter: die Webseite muss nach einem Update kommen (Besitzer 13.11.2026); eine Unit für Benutzer- und System-Dienst (14.11.2026)
 # ----------------------------------------------------------------------------
 # Autostart: when switched on, the Pi starts MoveEye when it boots (no screen needed) and switches the own Wi-Fi on.
@@ -192,8 +192,28 @@ def clock_guard_loop():
             w0, m0 = time.time(), time.monotonic()
 
 
-GUARD_WATCH = {"bad": {}, "last_push": {}}
+GUARD_WATCH = {"bad": {}, "last_push": {}, "told": set()}
 _GUARD_IDS = ("loop", "cam", "rec", "looprec", "bg", "disk", "push", "temp", "power", "batt", "store")
+
+
+# only when it matters for the protection; again after 6 h at the earliest, also when it was fine in between
+_GUARD_IF = ("ai", "clock", "thermal")
+
+
+def guard_counts(x):
+    """AI not loaded (downloading is no fault) · clock wrong while quiet hours or a schedule use it · no thermal picture although
+    a person must also be warm"""
+    if x["id"] == "ai":
+        return not AI_MODEL["busy"] and STATE.get("ai_status") in ("load error", "no model files")
+    if x["id"] == "clock":
+        return x["level"] == "bad" and bool(CFG.get("quiet_on") or any(s.get("enabled") for s in SCHEDULES)) and not _ntp_synced()
+    th = str(STATE.get("thermal") or "off")
+    if not (CFG.get("alarm_heat_fusion") and CFG.get("thermal_source")) or th.startswith(("connected", "off", "no thermal camera", "same camera")):
+        return False
+    if th.startswith("connecting"):                      # between two tries: the reason of the last one
+        x["text"] = GUARD_WATCH.get("th") or tr("no picture")
+    GUARD_WATCH["th"] = x["text"]
+    return True
 
 
 def guard_watch_loop():
@@ -204,17 +224,20 @@ def guard_watch_loop():
         try:
             h = health_check()
             now = time.time(); w = WATCH_REF.get("w")
-            bad = {x["id"]: x for x in h["items"] if x["level"] == "bad" and x["id"] in _GUARD_IDS}
+            bad = {x["id"]: x for x in h["items"] if (x["level"] == "bad" and x["id"] in _GUARD_IDS) or (x["id"] in _GUARD_IF and guard_counts(x))}
             for k, x in bad.items():
                 if k not in GUARD_WATCH["bad"]:
                     GUARD_WATCH["bad"][k] = now
                     log_event("sys", f"Health: {x['title']} - {x['text']}"[:200])
                 if is_armed() and now - GUARD_WATCH["bad"][k] > 60 and now - GUARD_WATCH["last_push"].get(k, 0) > 6 * 3600 and w is not None:
-                    GUARD_WATCH["last_push"][k] = now
+                    GUARD_WATCH["last_push"][k] = now; GUARD_WATCH["told"].add(k)
                     w.notifier.alert("{name}: " + tr("Problem") + " – " + x["title"], (x["text"] + (" · " + x["tip"] if x.get("tip") else ""))[:300], None)
             for k in [k for k in GUARD_WATCH["bad"] if k not in bad]:
                 GUARD_WATCH["bad"].pop(k, None)
-                if GUARD_WATCH["last_push"].pop(k, None) and w is not None:
+                if k not in _GUARD_IF:
+                    GUARD_WATCH["last_push"].pop(k, None)
+                if k in GUARD_WATCH["told"] and w is not None:
+                    GUARD_WATCH["told"].discard(k)
                     w.notifier.info(tr("Fixed again") + ": " + k)
         except Exception as e:
             print(f"guard watch: {e}")

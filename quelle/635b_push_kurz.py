@@ -446,6 +446,7 @@ _HX_PK = {
     "pre-alarm": ("Voralarm", "pré-alarme", "preallarme", "prealarm"),
     "thermal camera": ("Wärmebild", "caméra thermique", "termocamera", "camera termica"),
     "+{n} more": ("+{n} weitere", "+{n} autres", "+{n} altri", "+{n} ulteriurs"),
+    "Picture of the alarm": ("Bild zum Alarm", "Image de l’alarme", "Immagine dell’allarme", "Maletg da l’alarm"),
     "late, from {t}": ("verspätet, von {t}", "en retard, de {t}", "in ritardo, delle {t}", "tard, da las {t}"),
     "Protection on": ("Schutz ein", "Protection activée", "Protezione attiva", "Protecziun activada"),
     "Protection on - alarms are active": ("Schutz ein – Alarme aktiv", "Protection activée – alarmes actives",
@@ -672,7 +673,7 @@ def push_map_selftest():
             "notify_on", "public_url", "email_on", "gpsmod_on", "gps_theft", "gps_theft_m", "push_pics", "main_push_on")
     keep = {k: CFG.get(k) for k in keys}
     names = ("sms_send", "webpush_all", "webpush_subs", "users_push_dispatch", "pushover_ready", "email_ready", "outbox_add",
-             "sandbox_active", "sim_net_down", "msglog_add", "siren_alarm", "log_event", "alx_ntfy_actions", "alx_telegram_markup")
+             "sandbox_active", "sim_net_down", "msglog_add", "siren_alarm", "log_event", "alx_ntfy_actions", "alx_telegram_markup", "push_open")
     keep_f = {n: globals().get(n) for n in names}
     keep_open = _ur.urlopen
     keep_g = dict(GPSMOD)
@@ -700,7 +701,8 @@ def push_map_selftest():
             users_push_dispatch=lambda title, text, cat, click="": sent.append(("user", title, text, click)),
             outbox_add=lambda *a, **k: None, sandbox_active=lambda: False, sim_net_down=lambda: False,
             msglog_add=lambda title, text, *a, **k: sent.append(("log", title, text)), siren_alarm=lambda *a, **k: None,
-            log_event=lambda *a, **k: None, alx_ntfy_actions=lambda p: "", alx_telegram_markup=lambda p: None)
+            log_event=lambda *a, **k: None, alx_ntfy_actions=lambda p: "", alx_telegram_markup=lambda p: None,
+            push_open=lambda req, limit=0: _open(req))
         _ur.urlopen = _open
         n = Notifier.__new__(Notifier)
         def P(**kw):
