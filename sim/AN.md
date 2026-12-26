@@ -81,3 +81,6 @@ Regel 5.11 ist neu ergänzt (Schluss-Statistik, schwere Fehler), 1.3 und 1.15 an
 
 ## 51 · 26.12.2026, 17:47 · REGEL
 Regel 8.9 ist neu (Kürzel-Knöpfe unter der letzten Nachricht jedes Zuges), 1.15 angepasst, freigegeben, Nr. haupt-21. Zusammen mit Nr. 49 und 50 lesen und bestätigen. Kein Kürzel ist ein Codewort.
+
+## 52 · 26.12.2026, 17:52 · REGEL
+Regel 8.9 ist neu (neues Aussehen der Kürzel-Knöpfe, Vorlage `Kuerzel_Knoepfe.html` auf der Seite «Regeln»), freigegeben, Nr. haupt-22. Ersetzt die Fassung aus Nr. 51. Zusammen mit Nr. 49 bis 51 bestätigen.

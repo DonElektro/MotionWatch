@@ -1,4 +1,4 @@
-Zeit: 26.12. 17:47
+Zeit: 26.12. 17:52
 Teil: Sim 3.138.0
 Ampel: 🟡
 Prozent: 90

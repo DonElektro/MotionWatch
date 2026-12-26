@@ -39,3 +39,6 @@ Regel 5.11 ist neu ergänzt (Schluss-Statistik), 1.3 und 1.15 angepasst, freigeg
 
 ## 13 · 26.12.2026, 17:47 · REGEL
 Regel 8.9 ist neu (Kürzel-Knöpfe), 1.15 angepasst, freigegeben, Nr. haupt-21. Gilt für alle Chats.
+
+## 14 · 26.12.2026, 17:52 · REGEL
+Regel 8.9 ist neu (neues Aussehen der Kürzel-Knöpfe, Vorlage als eigene Datei), freigegeben, Nr. haupt-22. Gilt für alle Chats.
