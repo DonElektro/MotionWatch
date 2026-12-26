@@ -154,6 +154,8 @@ func _abzeichen() -> void:
 	v.position = Vector2(40, 40)
 	bg.add_child(v)
 	main.horror.spiel.abzeichen_zeile(v)
+	for c in v.get_children():                                # (die Breite kommt sonst vom Fenster des Hospizes)
+		(c as Control).custom_minimum_size.x = 560.0
 	await process_frame
 	await process_frame
 	await _foto("abzeichen_sofort")

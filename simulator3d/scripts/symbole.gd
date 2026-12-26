@@ -270,8 +270,12 @@ static func _male(l: Label) -> void:
 		var r := l.get_character_bounds(int(m[0]))
 		if r.size.y > 0.0:
 			var c = l.get_meta("sym_col")
-			l.draw_texture_rect(tex(str(m[1]), px * 2, c if c != null else COL.get(m[1], l.get_theme_color("font_color"))),
-					Rect2(r.position + Vector2(1.0, (r.size.y - px) * 0.5), Vector2(px, px)), false)
+			var wo := Rect2(r.position + Vector2(1.0, (r.size.y - px) * 0.5), Vector2(px, px))
+			if l.get_theme_constant("outline_size") > 0:   # Schrift mit Rand (über der Landschaft): das Symbol auch
+				var rand := tex(str(m[1]), px * 2, l.get_theme_color("font_outline_color"))
+				for d in [Vector2(-1.2, 0), Vector2(1.2, 0), Vector2(0, -1.2), Vector2(0, 1.2)]:
+					l.draw_texture_rect(rand, Rect2(wo.position + d, wo.size), false)
+			l.draw_texture_rect(tex(str(m[1]), px * 2, c if c != null else COL.get(m[1], l.get_theme_color("font_color"))), wo, false)
 
 
 static func icon_rect(kind: String, px := 18) -> TextureRect:

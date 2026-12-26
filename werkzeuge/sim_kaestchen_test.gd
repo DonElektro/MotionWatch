@@ -9,6 +9,8 @@ extends SceneTree
 ## Beschriftungen in der 3D-Welt (Label3D) malen für ein fehlendes Zeichen nichts, kein Kästchen: hier nicht geprüft.
 ## Ende: «Kästchentest OK» oder «SCRIPT ERROR: Kästchentest: …» (Exit 0 / 1).
 
+# Ausnahmen, einzeln begründet: Zeichen, die nicht im Fenster des Simulators stehen
+const NUR_BROWSER := {"parcours.gd": "〰"}                    # (ICONS geht nur als «icon» an die Seite von MoveEye)
 const Sym = preload("res://scripts/symbole.gd")
 var main
 var errs := []
@@ -65,7 +67,7 @@ func _run() -> void:
 		var q := FileAccess.get_file_as_string("res://scripts/" + f)
 		for e in _texte(q):
 			for ch in ohne(e[1]):
-				if not Sym.is_emo(ch.unicode_at(0)):
+				if not Sym.is_emo(ch.unicode_at(0)) and not str(NUR_BROWSER.get(f, "")).contains(ch):
 					ok("%s:%d «%s» (U+%X) ohne Schrift und ohne Ersatz" % [f, q.left(e[0]).count("\n") + 1, ch, ch.unicode_at(0)], false)
 	ok("%d Skripte gelesen" % n, n > 50)
 	# ---- 2. Figur gestalten ----
