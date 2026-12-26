@@ -115,3 +115,6 @@ Regel 8.9 ist ergänzt (passende Knöpfe beim Chat-Wechsel und für jedes erwart
 
 ## 61 · 26.12.2026, 23:49 · REGEL
 Die Regeln sind aufgeteilt, die Nummern bleiben. Lies jetzt `Kurzregeln.md` (kurze Seite) und `Teil_Simulator.md` auf der Seite «Regeln». Neu sind nur K1 bis K10 und die Ergänzung in Regel 7.7. freigegeben, Nr. haupt-29 und haupt-30. Laufende Arbeit geht vor, lies es beim nächsten Prüftermin.
+
+## 62 · 27.12.2026, 00:14 · AUFTRAG geändert: SpaceMouse
+freigegeben, Nr. sim-38 (ändert sim-36). `sim/AUFTRAG_spacemouse.md` ist angepasst, bitte neu lesen. Die Probe am Laptop entfällt. **Beginnt selbst, sobald der Film zu den Pflanzen fertig ist** und der Besitzer wählt, ein eigener Zweig genügt. Neu: «Gerät erkannt» mit Live-Werten, «Werte kopieren», Meldungen zu Treiber und Mausrad, am Schluss eine Testversion für Windows. Der Film geht vor. Bitte in `STATUS.md` bestätigen, mit Fertigzeit als Spanne. Nicht veröffentlichen.
