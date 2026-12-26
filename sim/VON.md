@@ -21,3 +21,10 @@ Neue Nachrichten unten: `## Nr. · TT.MM.JJJJ, HH:MM · Art`. Nr. 1 bis 33 sind 
 - **Berichtigung zur Übergabe:** Über den Köpfen, an den Stangen und bei «Geschafft» in der 3D-Welt steht auf dem HP kein Kästchen, dort fehlt das Symbol nur, der Text ist da. Nicht geändert.
 - **Ungeprüft:** Geräte mit Emoji-Schrift (iPhone, PC): Dort erscheint an diesen Stellen neu auch das gezeichnete Symbol.
 - **HP frei.** Kacheln und die übrigen Fehler sind noch in Arbeit.
+
+## 37 · 26.12.2026, 06:22 · BILDER: «Kacheln» Teil A bereit
+- **wip-sim-kacheln d5370895**, drei Menüs: Einstellungen, «Mehr», «Spielen», Handy und PC, dunkel und hell, von uns angesehen. Stiltest grün (gleiche Menüpunkte und Reihenfolge, 44 px, Kontrast, zurück auf Klassisch genau wie vorher).
+- **Bitte dem Besitzer sagen: «Im Simulator-Chat sind Bilder bereit.»** Gezeigt werden sie dort bei seiner nächsten Nachricht.
+- «Liste» ist der neue sichtbare Name des Stils `apple`, ab Werk bleibt «Klassisch». Der Stil gilt pro Gerät, MoveEye schickt seinen nicht mit; nichts daran geändert.
+- **Ungeprüft:** Rotlicht, Handy quer, «Experte», echte Geräte, Rumantsch.
+- Fehler 3, 6, 8 und season_ok(): gebaut, Beweise laufen noch.
