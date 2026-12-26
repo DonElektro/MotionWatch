@@ -531,6 +531,12 @@ func _layout() -> void:
 	if panel_x.visible:
 		panel_x.position = Vector2(8, 8) if not UI.kacheln else Vector2(vs.x - 54.0, 8)
 	panel_t.visible = panel_x.visible and UI.kacheln
+	if panel_t.visible:
+		var p: Control = main.ui_root                    # (built anew while it was hidden: it kept a width from before)
+		if absf(p.size.x - vs.x) > 0.5 and p.get_combined_minimum_size().x <= vs.x:
+			p.scale = Vector2.ONE
+			p.offset_left = -vs.x
+			p.offset_right = 0.0
 	if panel_t.visible:                                 # («MoveEye nicht verbunden» would lie over the title)
 		top.modulate.a = 0.0
 		top.mouse_filter = Control.MOUSE_FILTER_IGNORE

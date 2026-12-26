@@ -100,6 +100,8 @@ func _process(_dt: float) -> void:
 		var c: Control = t[0]
 		if rs.size() >= MAXR or not c.is_visible_in_tree() or (t[1] == "red" and mode != "red") or (t[1] == "kacheln" and not UI.kacheln):
 			continue
+		if t[1] == "kacheln" and (c.modulate.a < 0.5 or (c.get_parent() is Control and (c.get_parent() as Control).modulate.a < 0.5)):
+			continue                                       # (handy.gd fades it out: nothing there to turn round)
 		var r := c.get_global_rect()
 		if r.size.x < 2.0 or r.size.y < 2.0:
 			continue

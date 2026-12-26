@@ -79,7 +79,8 @@ func punkte(n: Node, out := []) -> Array:
 				if c is Label:
 					nm = c.text
 		var t := n.get_class() + " " + nm
-		if n is OptionButton:
+		if n is OptionButton:                                # (its text is only the choice of the moment)
+			t = n.get_class()
 			for i in n.item_count:
 				t += "|" + n.get_item_text(i)
 		for sg in ["pressed", "toggled", "item_selected"]:
@@ -129,6 +130,9 @@ func abbild(root_: Node) -> Array:
 func gleich(was: String, a: Array, b: Array) -> void:
 	schritt(was)
 	eq(was + ": Anzahl", b.size(), a.size())
+	if a.size() != b.size():
+		errs.append("%s: weg %s" % [was, str(a.filter(func(x): return a.count(x) > b.count(x)).slice(0, 6))])
+		errs.append("%s: neu %s" % [was, str(b.filter(func(x): return b.count(x) > a.count(x)).slice(0, 6))])
 	var n := 0
 	for i in mini(a.size(), b.size()):
 		if a[i] != b[i]:
@@ -272,6 +276,14 @@ func _kacheln_test(punkte_kl: Array) -> void:
 				ev.global_position = Vector2(100, 100 if p else 100 + weg[0])
 				f._gui_input(ev)
 			eq("Schalter nach Weg %s" % weg[0], f.schalter().button_pressed, weg[1])
+	main._fold_all("close", true)
+	main.set_stil("apple")
+	await wait(0.8)
+	eq("zurück auf Liste: UI", [UI.apple, UI.kacheln], [true, false])
+	gleich("Liste nach Kacheln", bild_li, abbild(main.ui_root))
+
+
+func _handy_test() -> void:
 	# the phone: the sheet «Mehr» and the start screen «Spielen», the same entries as in «Klassisch»
 	var alt := root.size
 	var listen := {}
@@ -311,11 +323,8 @@ func _kacheln_test(punkte_kl: Array) -> void:
 	main.handy.set_mode("tablet")
 	root.size = alt
 	await wait(1.0)
-	main._fold_all("close", true)
-	main.set_stil("apple")
-	await wait(0.8)
-	eq("zurück auf Liste: UI", [UI.apple, UI.kacheln], [true, false])
-	gleich("Liste nach Kacheln", bild_li, abbild(main.ui_root))
+	main.set_stil("classic")
+	main.show_panel(true)
 
 
 func _run() -> void:
@@ -425,6 +434,7 @@ func _run() -> void:
 	main.set_stil("classic")
 	await wait(0.6)
 	gleich("Klassisch nach Kacheln", bild_kl, abbild(main.ui_root))
+	await _handy_test()
 	# 5. gespeichert
 	main.set_stil("apple")
 	main._save_settings()

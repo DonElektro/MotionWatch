@@ -161,6 +161,7 @@ static func to_apple(s: StyleBoxFlat) -> void:
 	s.set_meta("ui_cl", [s.bg_color, s.border_color, [s.border_width_left, s.border_width_top, s.border_width_right, s.border_width_bottom],
 			[s.corner_radius_top_left, s.corner_radius_top_right, s.corner_radius_bottom_right, s.corner_radius_bottom_left]])
 	s.set_meta("ap", true)
+	s.set_block_signals(true)                          # (one message at the end, not one per value)
 	var frame := _same(s.border_color, LINE) or _same(s.border_color, LINE.lightened(0.25))
 	s.bg_color = _ka_ton(s.bg_color, true) if kacheln else ap(s.bg_color)
 	s.border_color = ap(s.border_color)
@@ -175,12 +176,15 @@ static func to_apple(s: StyleBoxFlat) -> void:
 			s.set_corner_radius(i, 12)
 		elif r >= 8:
 			s.set_corner_radius(i, 10)
+	s.set_block_signals(false)
+	s.emit_changed()
 
 
 static func to_classic(s: StyleBoxFlat) -> void:
 	if s == null or not s.has_meta("ap"):
 		return
 	var o: Array = s.get_meta("ui_cl")
+	s.set_block_signals(true)
 	s.bg_color = o[0]
 	s.border_color = o[1]
 	s.border_width_left = o[2][0]
@@ -191,6 +195,8 @@ static func to_classic(s: StyleBoxFlat) -> void:
 		s.set_corner_radius(i, o[3][i])
 	s.remove_meta("ap")
 	s.remove_meta("ui_cl")
+	s.set_block_signals(false)
+	s.emit_changed()
 
 
 static var _font: Font = null
@@ -291,7 +297,15 @@ static func theme() -> Theme:
 
 
 static func fill_theme(t: Theme) -> void:
-	"""the content of theme() in the style in use (Sim 3.118.0: also to fill a theme again after «Stil» changed)"""
+	"""the content of theme() in the style in use (Sim 3.118.0: also to fill a theme again after «Stil» changed);
+	everything that uses it hears of it ONCE, at the end (before: at each of the ~100 values)"""
+	t.set_block_signals(true)
+	_theme_werte(t)
+	t.set_block_signals(false)
+	t.emit_changed()
+
+
+static func _theme_werte(t: Theme) -> void:
 	t.clear()
 	t.default_font_size = 14
 	t.default_font = apple_font() if apple else null
@@ -813,7 +827,6 @@ static func sub_fold(parent: Control, title: String, open: bool) -> VBoxContaine
 			hdr.custom_minimum_size.y = 50 if kacheln else 0
 			hdr.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if kacheln else TextServer.AUTOWRAP_OFF
 			hdr.add_theme_font_size_override("font_size", 15 if kacheln else 13)
-			hdr.add_theme_color_override("font_hover_color", ka("txt") if kacheln else TXT)
 			arr.offset_left = -32 if kacheln else -18
 			arr.offset_right = -14 if kacheln else -4
 			sep.custom_minimum_size.y = 0 if kacheln else 1
