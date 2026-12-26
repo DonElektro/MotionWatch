@@ -11,7 +11,8 @@ extends SceneTree
 
 # Ausnahmen, einzeln begründet: Zeichen, die nicht im Fenster des Simulators stehen
 const NUR_BROWSER := {"parcours.gd": "〰"}                    # (ICONS geht nur als «icon» an die Seite von MoveEye)
-# gemeldet, noch nicht am Bild vom HP bestätigt und darum nicht geändert: zählt nicht als rot, steht aber als «OFFEN» in der Ausgabe
+# am Bild vom HP geprüft: dort hat das System die Schrift dafür, kein Kästchen. Nur ein Rechner ganz ohne solche Schrift (Handy, Browser)
+# zeigte eines. Gemeldet, nicht geändert: zählt nicht als rot, steht aber als «OFFEN» in der Ausgabe
 const OFFEN := {"erkunden_sachen.gd": "◷", "horror_spiel.gd": "◻"}
 const Sym = preload("res://scripts/symbole.gd")
 var main

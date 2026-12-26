@@ -113,6 +113,11 @@ func _run() -> void:
 	main.weather = "clear"
 	main.set_hour(14.0)
 	print("SYSTEM ", OS.get_name(), " ", RenderingServer.get_video_adapter_name())
+	if "--nur-kinder" in OS.get_cmdline_user_args():
+		await _kinder()
+		print("BILDER FERTIG")
+		quit(0)
+		return
 	await _zeichen()
 	await _figur()
 	await _kinder()
@@ -175,6 +180,11 @@ func _kinder() -> void:
 	main.kids_on = true
 	main._apply_kids()
 	await wait(1.0)
+	(main.ui_box.get_parent() as ScrollContainer).scroll_vertical = 0
+	main.kids._won("Geschafft! Der Mover steht beim Velo.", main.kids)
+	await process_frame
+	await process_frame
+	await _foto("kinder_murmli_sofort")
 	main.kids._won("Geschafft! Der Mover steht beim Velo.", main.kids)
 	await _zu_titel()
 	await _foto("kinder_leiste_sofort")

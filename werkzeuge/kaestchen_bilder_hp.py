@@ -17,6 +17,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--name", default="bild")
     p.add_argument("--alt", default="", help="Ordner mit alten Skripten (*.gd): liegen nur für diesen Lauf in simulator3d/scripts")
+    p.add_argument("--nur-kinder", action="store_true")
     p.add_argument("--max-s", type=int, default=900)
     a = p.parse_args()
     godot = os.environ.get("GODOT", "")
@@ -59,7 +60,7 @@ def laeufe(a, godot, aus, env, vor):
         print("DURCHGANG", was or "zählt", flush=True)
         argv = vor + [godot, "--path", ".", "--windowed", "--resolution", "1280x720", "-s",
                       os.path.join(R, "werkzeuge", "kaestchen_bilder.gd"), "--", "--no-update", "--no-tour",
-                      "--aus", os.path.join(aus, a.name + "_" + was)]
+                      "--aus", os.path.join(aus, a.name + "_" + was)] + (["--nur-kinder"] if a.nur_kinder else [])
         try:
             rc = subprocess.run(argv, cwd=os.path.join(R, "simulator3d"), env=env, timeout=a.max_s).returncode
         except subprocess.TimeoutExpired:
@@ -67,7 +68,7 @@ def laeufe(a, godot, aus, env, vor):
             rc = 1
     n = sorted(f for f in os.listdir(aus) if f.startswith(a.name + "_") and "_kalt_" not in f and f.endswith(".png"))
     print(len(n), "Bilder:", ", ".join(n))
-    return rc if rc else (0 if len(n) >= 19 else 1)
+    return rc if rc else (0 if len(n) >= (4 if a.nur_kinder else 20) else 1)
 
 
 if __name__ == "__main__":
