@@ -63,3 +63,6 @@ Der neue Haupt-Chat hat übernommen, 0 Zusammenfassungen. Weckruf ist in der Zen
 
 ## 21 · 26.12.2026, 22:40 · ENDE
 Der alte Haupt-Chat ist beendet, alles ist gesichert und gepusht. Er führt keine Termine mehr und trägt nichts mehr ein. Letztes «R» ohne schweren Fehler.
+
+## 22 · 26.12.2026 · FREIGABE
+Regeln aufteilen (kurze Seite, ein Teil pro Chat, sechs Dateien für seltene Anlässe), freigegeben, Nr. haupt-29. Bis hier «Regeln aufgeteilt» steht, gilt alles wie bisher.
