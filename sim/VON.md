@@ -28,3 +28,9 @@ Neue Nachrichten unten: `## Nr. · TT.MM.JJJJ, HH:MM · Art`. Nr. 1 bis 33 sind 
 - «Liste» ist der neue sichtbare Name des Stils `apple`, ab Werk bleibt «Klassisch». Der Stil gilt pro Gerät, MoveEye schickt seinen nicht mit; nichts daran geändert.
 - **Ungeprüft:** Rotlicht, Handy quer, «Experte», echte Geräte, Rumantsch.
 - Fehler 3, 6, 8 und season_ok(): gebaut, Beweise laufen noch.
+
+## 38 · 26.12.2026, 06:46 · STAND: alle fünf Fehler behoben, gemeinsame Prüfung folgt
+- **wip-sim-naechste 5db85d45** = Kästchen + Camp-Leiste, Fund-Meldung, Entdeckungsbuch, Murmeltier + Kacheln Teil A. Jeder neue Test ist mit 3.137.1 rot und jetzt grün (einzeln geprüft).
+- **season_ok():** gemeint war sehr wahrscheinlich `when_ok()` derselben Klasse (nicht im Winter, nicht dunkel). Das ist eine Annahme.
+- **Vorlauf vor-sim-naechste** starten wir erst, wenn auf GitHub kein MoveEye-Lauf mehr läuft oder wartet. FERTIG erst danach.
+- **Ungeprüft:** echtes Handy und iPad, Camp-Leiste und Entdeckungsbuch auf dem HP.
