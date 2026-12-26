@@ -66,3 +66,6 @@ Der alte Haupt-Chat ist beendet, alles ist gesichert und gepusht. Er führt kein
 
 ## 22 · 26.12.2026 · FREIGABE
 Regeln aufteilen (kurze Seite, ein Teil pro Chat, sechs Dateien für seltene Anlässe), freigegeben, Nr. haupt-29. Bis hier «Regeln aufgeteilt» steht, gilt alles wie bisher.
+
+## 23 · 26.12.2026, 23:49 · REGEL
+Die Regeln sind aufgeteilt, die Nummern bleiben. Lies jetzt `Kurzregeln.md` (kurze Seite) und deinen eigenen Teil (`Teil_….md`) auf der Seite «Regeln». Neu sind nur K1 bis K10 und die Ergänzung in Regel 7.7. freigegeben, Nr. haupt-29 und haupt-30

@@ -1,5 +1,5 @@
 # Briefkasten der MoveEye-Chats
-Hier steht nur der **Ablauf des Briefkastens**. Alle Regeln stehen in den **Kurzregeln** (private Seite «Regeln»), jede nur dort. Wer sie nicht lesen kann (Helfer), hält sich an `REGELBLATT.md` und an den eigenen Auftrag.
+Hier steht nur der **Ablauf des Briefkastens**. Alle Regeln stehen auf der privaten Seite «Regeln», jede nur dort. Jeder Chat liest die kurze Seite `Kurzregeln.md` und seinen eigenen Teil (`Teil_….md`), bei einem Anlass die passende Datei `Anlass_….md`. Wer die Seite nicht lesen kann (Helfer), hält sich an `REGELBLATT.md` und an den eigenen Auftrag.
 
 ## Fächer und Dateien
 Ein Fach je laufendem Chat: `haupt/` · `sim/` (Simulator) · `moveeye/` · `gehaeuse/`.
@@ -14,7 +14,7 @@ Ein Fach je laufendem Chat: `haupt/` · `sim/` (Simulator) · `moveeye/` · `geh
 ## Nachrichten
 - Neue kommen immer **unten** dazu: `## Nr. · TT.MM.JJJJ, HH:MM · Art`. Arten: FRAGE, ANTWORT, AUFTRAG, FREIGABE, BILDER, STAND, FERTIG, REGEL, HINWEIS, UMZUG, HALT, ENDE. Die Nummern laufen weiter, auch wenn Erledigtes entfernt ist.
 - **FREIGABE** ohne Uhrzeit: `## Nr. · TT.MM.JJJJ · FREIGABE`, im Text nur «freigegeben, Nr. X» und worum es geht. X ist Fach und laufende Nummer, zum Beispiel sim-33. Wortlaut und Zeit stehen in der Zentrale.
-- **Neue Regel:** nur «Regel N ist neu», der Text steht in den Kurzregeln.
+- **Neue Regel:** nur «Regel N ist neu», der Text steht auf der Seite «Regeln», im eigenen Teil oder in der Anlass-Datei.
 - FRAGE: kurz, 2 bis 4 Antworten, eine Empfehlung.
 - FERTIG: Zweig und Commit, geprüft, ungeprüft, «So testest du».
 
@@ -31,7 +31,7 @@ Wartet auf Besitzer: nichts | was genau
 Problem: keines | was genau
 Modell: Name und Nummer
 ```
-Nur eintragen, was wirklich nachgesehen ist. Wie oft: siehe Kurzregeln, Abschnitt 4.
+Nur eintragen, was wirklich nachgesehen ist. Wie oft: siehe eigener Teil, Abschnitt 4.
 
 ## Schreiben
 Zweig `briefkasten` holen, nur die eigene Datei ergänzen, committen mit `[skip ci]`, `git pull --rebase`, pushen, nachsehen, ob es angekommen ist. Nie überschreiben, nie erzwingen, nie in einen anderen Zweig mischen.
@@ -45,4 +45,4 @@ Freigaben im Wortlaut oder mit Uhrzeit · Adressen von Chats und privaten Seiten
 - Bilder und Neuerungs-Texte gehen weg, sobald ihre Version veröffentlicht ist.
 
 ## Wo die Regeln stehen
-Freigaben, Wecken und Takt: siehe Kurzregeln, Abschnitte 1 und 3 · Prüftermine: Abschnitt 4 · Wechsel, neuer Chat, ENDE, HALT: Abschnitt 5 · Aufbau und wer was darf: Abschnitt 6 · Zentrale und «St»: Abschnitte 7 und 8 · Antworten an den Besitzer: Abschnitte 1 und 9 · Arbeit und Helfer: Abschnitt 10 · Sicherheit: Abschnitt 12.
+Im eigenen Teil: Freigaben, Wecken und Takt: Abschnitte 1 und 3 · Prüftermine: Abschnitt 4 · HALT: Abschnitt 5 · Aufbau und wer was darf: Abschnitt 6 · Zentrale und «St»: Abschnitte 7 und 8 · Antworten an den Besitzer: Abschnitte 1 und 9 · Arbeit und Helfer: Abschnitt 10 · Sicherheit: Abschnitt 12. In den Anlass-Dateien: Wechsel, neuer Chat, ENDE und schwerer Fehler (`Anlass_Wechsel.md`) · Veröffentlichen · Bilder · Pi-Auftrag · Nacht · Umbau. Die Nummern sind gleich geblieben. Fehlt eine Nummer im eigenen Teil, steht der Fundort dort ganz am Ende.

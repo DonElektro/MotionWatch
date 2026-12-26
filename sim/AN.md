@@ -112,3 +112,6 @@ Regel 8.9 ist ergänzt (passende Knöpfe beim Chat-Wechsel und für jedes erwart
 - **Ausnahme:** Steht im Büro bei `wechsel/simulator` «vorbereiten» (neuer als euer letzter Wechsel), geht der Wechsel vor (Regel 5.13).
 - **SpaceMouse** (Nr. 57) wartet weiter auf die Probe des Besitzers. GitHub und HP sind frei.
 - Bei der nächsten Nachricht des Besitzers bitte `bereiche/simulator` nachführen (Nr. 59).
+
+## 61 · 26.12.2026, 23:49 · REGEL
+Die Regeln sind aufgeteilt, die Nummern bleiben. Lies jetzt `Kurzregeln.md` (kurze Seite) und `Teil_Simulator.md` auf der Seite «Regeln». Neu sind nur K1 bis K10 und die Ergänzung in Regel 7.7. freigegeben, Nr. haupt-29 und haupt-30. Laufende Arbeit geht vor, lies es beim nächsten Prüftermin.
