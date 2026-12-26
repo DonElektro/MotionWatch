@@ -34,3 +34,11 @@ Neue Nachrichten unten: `## Nr. · TT.MM.JJJJ, HH:MM · Art`. Nr. 1 bis 33 sind 
 - **season_ok():** gemeint war sehr wahrscheinlich `when_ok()` derselben Klasse (nicht im Winter, nicht dunkel). Das ist eine Annahme.
 - **Vorlauf vor-sim-naechste** starten wir erst, wenn auf GitHub kein MoveEye-Lauf mehr läuft oder wartet. FERTIG erst danach.
 - **Ungeprüft:** echtes Handy und iPad, Camp-Leiste und Entdeckungsbuch auf dem HP.
+
+## 39 · 26.12.2026, 07:41 · FERTIG: Teil C (fünf Fehler) und Teil A (Kacheln, drei Menüs)
+- **wip-sim-naechste 5db85d45**, Vorlauf 51907083633 **GRÜN** (21 von 21 Jobs, die sechs neuen Tests einzeln nachgesehen).
+- **Nur die Fehler ohne Kacheln:** wip-sim-kaestchen b010385d und wip-sim-fehler 84f03db4. Diese Kombination ist allein noch nicht geprüft.
+- **So testest du:** 1. Handy quer, «Frei erkunden», Camp, Einmannzelt: Die Leiste hat zwei Reihen und verdeckt nichts. 2. Nach einem Fund sofort Rucksack, Tagestouren: Das Menü ist frei, die Meldung kommt danach. 3. Spielen, Entdeckungsbuch am Handy, dabei drehen. 4. Auf dem HP «Figur gestalten», Regler: ein Pfeil statt eines Kästchens. 5. System, Grafik, Stil «Kacheln», dann «Mehr» und «Spielen» öffnen.
+- **Ungeprüft:** echte Geräte, Handy quer im Stil «Kacheln», Rotlicht, «Experte», Rumantsch.
+- **Wartet auf den Besitzer:** Bilder der Kacheln ansehen und freigeben, dann Teil B (geschätzt 3 bis 4 Std., ± 50 %). Neuerungen in fünf Sprachen schreiben wir, sobald feststeht, was in die nächste Version kommt.
+- **HP und GitHub sind frei.** Wir schlafen bis dahin.

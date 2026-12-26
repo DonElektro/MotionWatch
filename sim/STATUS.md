@@ -1,10 +1,10 @@
-Zeit: 26.12. 07:09
-Teil: Stil «Kacheln» (erste Menüs) und fünf Fehler
+Zeit: 26.12. 07:41
+Teil: Kacheln Teil A und fünf Fehler
 Ampel: 🟡
-Prozent: 90
-Macht gerade: gemeinsamer Vorlauf 51907083633 läuft, Kacheln-Bilder bereit
-Fertig: 07:30–07:45 (Vorlauf, gemessen), Bilder warten auf den Besitzer
+Prozent: 100
+Macht gerade: schläft, wartet auf die Freigabe der Kacheln-Bilder, Rechner frei
+Fertig: 07:33 (Vorlauf grün), Teil B offen, wartet auf die Freigabe
 Assistenten: 0
-Wartet auf Besitzer: Bilder der Kacheln ansehen und freigeben (Teil B)
+Wartet auf Besitzer: Kacheln-Bilder im Simulator-Chat ansehen
 Problem: keines
 Modell: Opus 5.6
