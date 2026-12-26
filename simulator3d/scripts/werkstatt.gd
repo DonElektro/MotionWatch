@@ -129,7 +129,7 @@ func open() -> void:
 	set_tab(tab)
 	if not win.get_viewport().size_changed.is_connected(_breit):
 		win.get_viewport().size_changed.connect(_breit)
-	KF.fenster(main, win, {"rand": 12, "nach": _breit})
+	KF.fenster(main, win, {"rand": 12, "nach": _breit, "bauen": _stil_neu})
 
 
 func close() -> void:
@@ -543,6 +543,7 @@ func _check(parent: Control, text: String, cb: Callable) -> CheckButton:
 
 
 var _war_hy := false
+var _plan_x := 0                         # how far the wiring plan is scrolled (phone, «Kacheln»)
 
 
 func _breit() -> void:
@@ -559,6 +560,8 @@ func _breit() -> void:
 	(_w["side"] as Control).custom_minimum_size.x = 0.0 if hy else 350.0
 	(_w["holder"] as Control).custom_minimum_size.x = 0.0 if hy else 320.0
 	vpc.custom_minimum_size.x = 0.0 if hy else 320.0
+	if _w.has("fertig_text"):                            # (8 px air left and right of the window, its frame, the card, the scroll bar)
+		(_w["fertig_text"] as Control).custom_minimum_size.x = minf(320.0, vs.x - 16.0 - 24.0 - 24.0 - 10.0 - UI.KA_LUFT) if hy else 320.0
 	for sc in [_w["side"], pg, einzel._ui["card"]]:
 		(sc as ScrollContainer).vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED if hy else ScrollContainer.SCROLL_MODE_AUTO
 	(_w["title"] as Label).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if hy else TextServer.AUTOWRAP_OFF
@@ -590,6 +593,7 @@ func _breit() -> void:
 			top.add_child(c)
 		_w.erase("roll")
 		sc.queue_free()
+	_passend()
 	if not hy and _war_hy:                               # (the frame again once the parts have their size)
 		for i in 4:
 			await get_tree().process_frame
@@ -598,6 +602,52 @@ func _breit() -> void:
 		for i in 4:
 			win.set("offset_" + ["left", "top", "right", "bottom"][i], rand[i])
 	_war_hy = hy
+
+
+func _stil_neu() -> void:
+	"""after «Stil» changed: a page built in another style is built anew (its fold lines kept their height)"""
+	if is_open() and (_w["page"] as Control).visible:
+		_page()
+
+
+func _passend() -> void:
+	"""«Kacheln» on a phone: no tab is wider than the window (it was made smaller as a whole, down to 39 %): the wiring plan scrolls
+	sideways in its place, a long button breaks its line. In the other styles the plan stands in the page as before"""
+	if not is_open():
+		return
+	var hy: bool = UI.kacheln and _w.has("roll")
+	var p = _w.get("plan")
+	if p != null and is_instance_valid(p) and not (p as Node).is_queued_for_deletion():
+		var pl: Control = p
+		var eltern: Node = pl.get_parent()
+		if hy and not (eltern is ScrollContainer):
+			var sc := ScrollContainer.new()
+			sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+			sc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			var i := pl.get_index()
+			eltern.remove_child(pl)
+			sc.add_child(pl)
+			eltern.add_child(sc)
+			eltern.move_child(sc, i)
+			pl.mouse_filter = Control.MOUSE_FILTER_PASS      # (a finger drags the plan)
+			sc.set_deferred("scroll_horizontal", _plan_x)    # (a tap on a part builds the page anew: the plan stays where it was)
+			sc.get_h_scroll_bar().value_changed.connect(func(x: float): if sc.is_visible_in_tree(): _plan_x = int(x))
+		elif not hy and eltern is ScrollContainer:
+			var i := eltern.get_index()
+			var seite: Node = eltern.get_parent()
+			eltern.remove_child(pl)
+			seite.add_child(pl)
+			seite.move_child(pl, i)
+			seite.remove_child(eltern)
+			eltern.queue_free()
+			pl.mouse_filter = Control.MOUSE_FILTER_STOP
+	if not hy:
+		return
+	var platz: float = win.get_viewport_rect().size.x - 16.0 - 24.0 - 24.0 - 10.0 - UI.KA_LUFT
+	for b in (_w["pv"] as Control).find_children("*", "Button", true, false):
+		if not (b is OptionButton) and b.autowrap_mode == TextServer.AUTOWRAP_OFF and b.get_combined_minimum_size().x > platz * 0.9:
+			KF.Kacheln.merk(b, "autowrap_mode", TextServer.AUTOWRAP_WORD_SMART)
+			KF.Kacheln.merk(b, "size_flags_horizontal", Control.SIZE_EXPAND_FILL)
 
 
 # ---- the little world ----------------------------------------------------------------------------------------------------
@@ -1294,12 +1344,14 @@ func _vname(w: String) -> String:
 
 func _page() -> void:
 	KF.neu.call_deferred(win)
+	_passend.call_deferred()
 	var pv: VBoxContainer = _w["pv"]
 	for c in pv.get_children():
 		c.queue_free()
 	if v6 != null and v6.on:                          # mw-werkstatt-v6-beta: the hint, and Teile / Einkauf / Drucken of v6
 		v6.banner(pv)
 		if v6.page(pv, tab):
+			_passend()
 			if tab == "drucken":
 				wu.nachruesten(pv)                       # «Nachrüsten (provisorisch)» at the end of Drucken (like MoveEye #wu-nr)
 			return
@@ -1400,7 +1452,9 @@ func _page() -> void:
 			wu.buttons(pv, "verkabeln")                  # real-werkstatt-unterlagen: «Pin-Belegung», «Stromlaufplan», then «Offen»
 			_lbl(pv, T.t("Pins und Kanäle stammen aus dem Code von MoveEye und aus der Doku. Unklares ist markiert."), UI.MUT)
 			_lbl(pv, T.t("Tippe ein Modul an: seine Verbindungen leuchten."), UI.MUT)
-			pv.add_child(_plan())
+			_w["plan"] = _plan()
+			pv.add_child(_w["plan"])
+			_passend()                                   # (at once: not one picture with the window too wide)
 			var ab := Button.new()
 			ab.text = T.t("Alle Verbindungen")
 			ab.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN

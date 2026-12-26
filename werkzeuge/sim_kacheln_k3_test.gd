@@ -302,6 +302,17 @@ func kreuz(m: String, was: String, w: Control) -> void:
 		ok("%s: × ist jetzt da, OHNE_X nachführen" % was, not da)
 
 
+func reiter(was: String) -> void:
+	"""every tab of the workshop fits the phone (the wiring plan, 960 px wide, made the whole window small)"""
+	for t in main.werkstatt.TABS:
+		main.werkstatt.set_tab(t[0])
+		await ruhe(60)                                       # (fenster_waechter.gd looks every half second)
+		im_bild("%s Reiter %s" % [was, t[0]], _win)
+		_balken += rollbalken("%s Reiter %s" % [was, t[0]], _win)
+	main.werkstatt.set_tab("teile")
+	await ruhe(60)
+
+
 func labor_rand(was: String, schmal: bool) -> void:
 	"""upright phone: nothing of the view looks out beside the panel, and its own chip leads back to the view"""
 	var chip: Button = main.roboter._w["chip_schmal"]
@@ -401,6 +412,9 @@ func menue(m: String) -> void:
 			_balken += rollbalken("%s %s" % [was, th], _win)
 			zweizeilig("%s %s" % [was, th], _win)
 			kreuz(m, "%s %s" % [was, th], _win)
+			if m in ["werkstatt", "werkseite"] and g == "handy":
+				var r: Rect2 = _win.get_global_rect()
+				ok("%s %s: Fenster mit Luft links und rechts %s" % [was, th, r], r.position.x > 7.5 and r.end.x < root.get_visible_rect().size.x - 7.5)
 			if m == "labor":
 				await labor_rand("%s %s" % [was, th], g == "handy")
 		main.mehr.set_theme("dark")
@@ -409,6 +423,10 @@ func menue(m: String) -> void:
 		gleich(was + ": Liste nach Kacheln", li, await aussen(m, g))
 		await stellen("classic")
 		gleich(was + ": Klassisch danach", kl, await aussen(m, g))
+		if m == "werkseite" and g != "pc":                   # (after the comparisons: a tab seen once keeps its state)
+			await stellen("kacheln")
+			await reiter(was)
+			await stellen("classic")
 		zu(m)
 		await ruhe()
 
