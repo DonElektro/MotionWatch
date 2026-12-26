@@ -43,6 +43,7 @@ const FORMEN := {
 
 static var _wins: Array = []            # [WeakRef, main, opt]
 static var _oben: CanvasLayer = null
+static var _kasten := {}                # colour -> the empty box
 static var _bild_mat: ShaderMaterial = null
 
 
@@ -61,6 +62,7 @@ static func _ende() -> void:
 	_wins = []
 	_oben = null
 	_bild_mat = null
+	_kasten = {}
 
 
 static func neu(win: Control) -> void:
@@ -176,6 +178,9 @@ static func _an(main, win: Control, opt: Dictionary) -> void:
 		if n is Button:
 			_knopf(n, opt, flach)
 			_umbruch(n)
+			if n is CheckBox:                                # (the frame of an empty box was hardly to be seen on these surfaces)
+				for st in [["unchecked", false], ["checked", true], ["unchecked_disabled", false], ["checked_disabled", true]]:
+					Kacheln.merk(n, "theme_override_icons/" + st[0], _haken(st[1], st[0].ends_with("disabled")))
 		elif n is ItemList:
 			Kacheln.merk(n, "theme_override_styles/panel", UI.ka_box("panel", 12, 8))
 		elif n is PanelContainer and n != win:
@@ -271,6 +276,23 @@ static func _umbruch(b: Button) -> void:
 	if b.text != "" and not (b is OptionButton) and (p is VBoxContainer or (p is GridContainer and (b.size_flags_horizontal & Control.SIZE_EXPAND) != 0)) \
 			and (b.size_flags_horizontal & Control.SIZE_FILL) != 0:
 		Kacheln.merk(b, "autowrap_mode", TextServer.AUTOWRAP_WORD_SMART)
+
+
+static func _haken(an: bool, zu: bool) -> Texture2D:
+	"""the box to tick, 22 px: an empty frame, or blue with the tick"""
+	var c := UI.ka("chev" if zu else ("acc" if an else "mut"))
+	if an:
+		return Sym.tex("check", 22, c)
+	var key := c.to_html()
+	if not _kasten.has(key):
+		var img := Image.create(22, 22, false, Image.FORMAT_RGBA8)
+		for y in 22:
+			for x in 22:
+				var d := maxf(absf(x - 10.5), absf(y - 10.5))
+				if d >= 6.6 and d <= 8.6:
+					img.set_pixel(x, y, c)
+		_kasten[key] = ImageTexture.create_from_image(img)
+	return _kasten[key]
 
 
 static func _raender(k: StyleBoxFlat, b: Button) -> void:
