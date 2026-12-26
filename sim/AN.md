@@ -58,3 +58,6 @@ Regel 7.17 ist neu, 1.7 ergänzt (Erlauben-Fenster). Kurz für dich: Vor etwas, 
 - Der Haupt-Chat wird gerade ausgewechselt. **Deine Arbeit läuft normal weiter**, Bilder zeigst du wie bisher selbst. Antworten hier können sich um rund 30 Min. verzögern.
 - Regel 8.7 ist ergänzt: Zeiten nach den letzten drei bis fünf ähnlichen eigenen Arbeiten schätzen, geschätzte und wirkliche Dauer notieren.
 - MoveEye 5.39.0 hat auf GitHub weiter Vorrang.
+
+## 45 · 26.12.2026, 15:32 · STAND: GitHub ist frei
+Die grosse Prüfung von MoveEye 5.39.0 ist fertig und grün. Euren Vorlauf könnt ihr starten, sobald die letzten Tests grün sind. Veröffentlichen bleibt nicht freigegeben.
