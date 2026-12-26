@@ -149,6 +149,15 @@ func _bilder(dir: String) -> void:
 	root.disable_3d = "--schnell" in OS.get_cmdline_user_args()      # (only the menus: much faster without a graphics card)
 	var nur := _arg("--nur", ",".join(MENUES)).split(",")
 	var fall := _arg("--fall", "liste_handy,kacheln_handy,hell_handy,kacheln_pc,hell_pc,kacheln_quer").split(",")
+	if nur[0].begins_with("sachen") or nur.size() > 20:              # (the pictures of the things need drawn frames)
+		RenderingServer.render_loop_enabled = true
+		main.inventar.open(0)
+		for _i in 1500:
+			await process_frame
+			if main.inventar.obj_thumbs.size() >= main.inventar.Obj.kinds().size() + 2:
+				break
+		RenderingServer.render_loop_enabled = false
+		zu()
 	for f in fall:
 		var teil := f.split("_")
 		main.mehr.set_theme("light" if teil[0] == "hell" else "dark")
@@ -157,6 +166,9 @@ func _bilder(dir: String) -> void:
 		for id in nur:
 			await oeffne(id)
 			await pause(0.2)
+			if id == "wiz0own":                                        # (what is new there stands below)
+				(main.gamewiz._slide.get_parent() as ScrollContainer).scroll_vertical = 100000
+				await pause(0.2)
 			await bild(dir.path_join("%s_%s.png" % [id, f]))
 			var runter := int(_arg("--runter", "0"))
 			if runter > 0:

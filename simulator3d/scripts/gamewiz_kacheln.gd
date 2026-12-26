@@ -23,8 +23,9 @@ static func fortschritt(w, x0: float, x1: float, y: float) -> void:
 		p.draw_string(f, Vector2(x - 12, y + 5), "✓" if i < w.step else str(i + 1), HORIZONTAL_ALIGNMENT_CENTER, 24, 13, UI.ka("akz_t" if i <= w.step else "txt"))
 		if w.flach() or (w.schmal() and i != w.step):
 			continue
-		var b: float = p.size.x if w.schmal() else 140.0
-		p.draw_string(f, Vector2(0.0 if w.schmal() else x - 70.0, y + 34), st[i], HORIZONTAL_ALIGNMENT_CENTER, b, 13, UI.ka("txt" if i == w.step else "mut"))
+		var b := f.get_string_size(st[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+		var bx: float = (p.size.x - b) / 2.0 if w.schmal() else clampf(x - b / 2.0, 0.0, p.size.x - b)      # (never beyond the edge)
+		p.draw_string(f, Vector2(bx, y + 34), st[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, UI.ka("txt" if i == w.step else "mut"))
 
 
 static func _bild(w, v: String) -> Texture2D:

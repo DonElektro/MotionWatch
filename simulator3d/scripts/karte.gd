@@ -527,7 +527,8 @@ func _choice(head: String, opts: Array, cur, on_pick: Callable) -> void:
 	if UI.kacheln:
 		row.add_theme_constant_override("h_separation", 8)
 		row.add_theme_constant_override("v_separation", 8)
-		Teile.Kacheln.masse(row)
+		for b in row.get_children():                       # (three side by side on a phone)
+			b.custom_minimum_size = Vector2(88, 44)
 
 
 func _page_env() -> void:
