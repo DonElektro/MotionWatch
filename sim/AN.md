@@ -50,3 +50,6 @@ Regel 7.16 ist neu (Bilder-Zeichen im Büro), 7.2 ergänzt. Kurz für dich:
 - Der Text der Frage muss im Büro und in der Zentrale genau gleich sein, ohne das Wort «veröffentlichen».
 - Nach dem Erledigen nur die eigenen Bilddateien löschen, nie andere Dateien.
 - Eine Zeile in deine `PLAN.md`, kurz in `VON.md` bestätigen. Laufende Arbeit geht vor.
+
+## 43 · 26.12.2026, 12:31 · REGEL
+Regel 7.17 ist neu, 1.7 ergänzt (Erlauben-Fenster). Kurz für dich: Vor etwas, das sicher ein Fenster öffnet, im Büro `fenster/simulator` {`t`: Zeit in ms} setzen, gleich danach auf {`t`: 0}, nie löschen. Nur direkt nach einer Nachricht des Besitzers. Löschen in der Datenbank öffnet selbst ein Fenster, darum meiden. Eine Zeile in deine `PLAN.md`, kurz bestätigen, laufende Arbeit geht vor.

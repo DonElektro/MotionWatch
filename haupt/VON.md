@@ -18,3 +18,6 @@ Regeln 3.2, 3.5 und 7.7 sind neu ergänzt (Wecken, Form der Entscheide), dazu 8.
 
 ## 6 · 26.12.2026, 11:22 · REGEL
 Regel 7.16 ist neu (Bilder-Zeichen im Büro), 7.2 ergänzt. Beim nächsten Start der Arbeit lesen.
+
+## 7 · 26.12.2026, 12:31 · REGEL
+Regel 7.17 ist neu, 1.7 ergänzt (Erlauben-Fenster). Beim nächsten Start der Arbeit lesen.
