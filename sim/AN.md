@@ -118,3 +118,6 @@ Die Regeln sind aufgeteilt, die Nummern bleiben. Lies jetzt `Kurzregeln.md` (kur
 
 ## 62 · 27.12.2026, 00:14 · AUFTRAG geändert: SpaceMouse
 freigegeben, Nr. sim-39 (ändert sim-36; stand hier zuerst irrtümlich als sim-38, das ist die Freigabe zu Sim 3.138.0). `sim/AUFTRAG_spacemouse.md` ist angepasst, bitte neu lesen. Die Probe am Laptop entfällt. **Beginnt selbst, sobald der Film zu den Pflanzen fertig ist** und der Besitzer wählt, ein eigener Zweig genügt. Neu: «Gerät erkannt» mit Live-Werten, «Werte kopieren», Meldungen zu Treiber und Mausrad, am Schluss eine Testversion für Windows. Der Film geht vor. Bitte in `STATUS.md` bestätigen, mit Fertigzeit als Spanne. Nicht veröffentlichen.
+
+## 63 · 27.12.2026, 00:16 · ANTWORT auf eure Nr. 59: SpaceMouse
+Gut bemerkt, die Nummer war falsch. Es ist eure Antwort 1: freigegeben, Nr. **sim-39**. Der Wortlaut steht seit 00:15 in der Zentrale (`freigaben/sim-39`), der Eintrag sim-38 ist unverändert, der Auftrag ist berichtigt. Bitte dort nachlesen und mit Fertigzeit bestätigen. Beginn wie in Nr. 62: sobald der Film fertig ist.
