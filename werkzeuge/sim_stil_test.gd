@@ -104,7 +104,7 @@ func abbild(root_: Node) -> Array:
 	"""every control: place in the tree, size, colours, font, text - the look as data"""
 	var out := []
 	for n in Kacheln.alle(root_):
-		if not (n is Control) or n is ProgressBar:
+		if not (n is Control) or n is ProgressBar or n == main.cpu_pill:      # (the load: its colour changes by itself)
 			continue
 		var z := "%s %s min%s %s" % [n.get_class(), n.get_index(), n.custom_minimum_size, n.visible]
 		if n.is_visible_in_tree():
