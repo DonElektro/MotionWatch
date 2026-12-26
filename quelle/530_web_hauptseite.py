@@ -4,8 +4,9 @@
 #@   Seiten-Tempo 18.12.2026: build() fragt /api/triggers, /api/schedule, /api/ui_simple gleichzeitig – preJson()), SIMTOOLS_JS, SIMTUN_JS
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/kopf_chip_test.py, werkzeuge/schliessen_alle_test.py, werkzeuge/sicherheit_karte_test.py, werkzeuge/ruhig_zeigen_test.py, werkzeuge/seiten_tempo_test.py, werkzeuge/ruhige_anzeige_test.py
-#@ Entscheide: Powermodus in Akku & Strom › Stromsparen, Autostart in System & Updates › Pi-System (Besitzer 26.12.2026 «Umziehen», tabsArrange;
+#@ Tests: werkzeuge/puls_test.py, werkzeuge/kopf_chip_test.py, werkzeuge/schliessen_alle_test.py, werkzeuge/sicherheit_karte_test.py, werkzeuge/ruhig_zeigen_test.py, werkzeuge/seiten_tempo_test.py, werkzeuge/ruhige_anzeige_test.py
+#@ Entscheide: Puls (Besitzer 26.12.2026, haupt-26): Linie unter der Versionsnummer und Punkt bei LIVE schlagen nur mit einer guten Antwort von
+#@   /api/state; 3 s ohne Daten orange und still, 8 s rot und flach mit Sekunden statt Versionsnummer (MWP) · Powermodus in Akku & Strom › Stromsparen, Autostart in System & Updates › Pi-System (Besitzer 26.12.2026 «Umziehen», tabsArrange;
 #@   Test: verbindung_test.py) · 5.12.0 Ruhige Anzeige (Besitzer 20.12.2026, Codewort): Schnellschalter grau an ihrem Platz (QS_GONE / QS_WHY / qsSteady),
 #@   Chips oben erst nach 10 s weg (CHIP_HOLD_MS) – wörtlich in 639zzzzzzzzzzzzzg
 #@   eine oder zwei Einstellungen ohne eigene Klapp-Ebene (Besitzer, 3.88); «Einrichtung · Hilfe» und «System» aus Mehr hierher (Besitzer, 3.88 Klar Stufe 1)
@@ -33,7 +34,18 @@ main>section,main>aside{min-width:0}
 #video{width:100%;display:block;background:#000;min-height:160px}
 .vtag{position:absolute;bottom:10px;left:10px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
 .vtag span{background:rgba(0,0,0,.62);color:#fff;border-radius:7px;padding:2px 9px;font-size:11px;font-weight:700;letter-spacing:.05em;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
-.vtag .live::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#3fcf6b;margin-right:6px;animation:pulse 1.6s infinite}
+.vtag .live::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mpl);margin-right:6px}
+/* 📶 Puls (MWP under the header): body data-mp = "" waits / ok / alt / aus, data-mb flips 0 / 1 with every answer = ONE beat, nothing runs by itself */
+body{--mp:var(--mut);--mpl:#8a9bb0}body[data-mp=ok]{--mp:var(--grn);--mpl:#3fcf6b}body[data-mp=alt]{--mp:var(--org);--mpl:#ff9f0a}body[data-mp=aus]{--mp:var(--red);--mpl:#ff5a50}
+h1 .ver.mpv{display:grid;justify-items:center;line-height:1;row-gap:1px;white-space:nowrap}.mpv>*{grid-column:1}.mpv>span{grid-row:1}
+.mpv .mps{width:0;display:flex;justify-content:center;color:var(--mp);font-variant-numeric:tabular-nums;visibility:hidden}
+header h1 .mpv svg{width:36px;height:20px;color:var(--mp)}.mpv path{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transform-origin:50% 50%}
+.mpv .mpf,body[data-mp=aus] .mpv .mpz,body[data-mp=aus] .mpv .mpt{visibility:hidden}body[data-mp=aus] .mpv .mpf,body[data-mp=aus] .mpv .mps{visibility:visible}
+body[data-mp=ok][data-mb="0"] .mpz{animation:mpz0 .45s ease-out}body[data-mp=ok][data-mb="1"] .mpz{animation:mpz1 .45s ease-out}
+body[data-mp=ok][data-mb="0"] .vtag .live::before,body[data-mp=ok][data-mb="0"] .pip-live i{animation:mpl0 .45s}body[data-mp=ok][data-mb="1"] .vtag .live::before,body[data-mp=ok][data-mb="1"] .pip-live i{animation:mpl1 .45s}
+@keyframes mpz0{0%{transform:scaleY(.15)}45%{transform:scaleY(1.12)}}@keyframes mpz1{0%{transform:scaleY(.15)}45%{transform:scaleY(1.12)}}
+@keyframes mpl0{40%{opacity:.3}}@keyframes mpl1{40%{opacity:.3}}
+@media (prefers-reduced-motion:reduce){body[data-mb] h1 .mpz{animation:none!important}body[data-mb] .vtag .live::before{animation:none!important}body[data-mb] .pip-live i{animation:none!important}}
 .vtag .rec{background:var(--red)}
 @keyframes pulse{50%{opacity:.3}}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:9px;margin-top:12px}
@@ -255,7 +267,7 @@ body.videoonly #mbtns2{display:none!important}
 #pip[data-c="tr"]{right:12px;top:calc(var(--hdr-h,64px) + 10px)}#pip[data-c="tl"]{left:12px;top:calc(var(--hdr-h,64px) + 10px)}
 #pip .pip-in img{width:100%;height:auto;max-height:none;display:block;min-height:0;pointer-events:none}
 #pip .pip-live{position:absolute;left:6px;bottom:6px;font:700 10px/1 system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.55);padding:3px 6px;border-radius:6px}
-#pip .pip-live{color:#fff}#pip .pip-live::first-letter{color:var(--grn)}
+#pip .pip-live{color:#fff}#pip .pip-live i{font-style:normal;color:var(--mpl)}
 #pip-x{position:absolute;top:5px;right:5px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:13px;line-height:28px;padding:0;min-height:0}
 #pip.alarm{box-shadow:0 0 0 3px var(--red),0 8px 26px rgba(0,0,0,.55)}#pip.alarm .pip-live{background:var(--red)}
 body.mobland #pip{width:min(32vw,230px)}
@@ -472,9 +484,31 @@ body[data-tab] #srch{padding-left:0!important}body[data-tab] #srch .ic{left:12px
     <button class="sec" id="btn-lang" onclick="toggleLang()">DE</button>
   </span>
 </header>
+<script>
+// ---- Puls (owner 26.12.2026): is new data really arriving? Line under the version + LIVE dot. Limits in ms, counted only in the browser ----
+(function () {
+  const P = window.MWP = {alt: 3000, aus: 8000, limit: 6000, ctl: null}, B = document.body, now = () => performance.now();
+  const v = document.querySelector("header h1 .ver"), T = {"": "connecting…", ok: "Pi connected", alt: "connection lost - reconnecting", aus: "Pi not reachable"};
+  let last = 0, tk = now(), st = null, sec = null, svg = null;
+  if (v) { const n = v.textContent; v.textContent = ""; v.classList.add("mpv");
+    v.insertAdjacentHTML("beforeend", '<span class="mpt"></span><span class="mps"></span><svg viewBox="0 0 36 20" role="img"><path class="mpz" d="M1.5 10.5H11.5L15 1.5 20 18.5 24 10.5H34.5"/><path class="mpf" d="M1.5 10.5H34.5"/></svg>');
+    v.firstChild.textContent = n; sec = v.children[1]; svg = v.lastChild; }
+  const zeig = s => { if (s === st) return; st = B.dataset.mp = s; const x = typeof t === "function" && typeof I18N === "object" ? t(T[s]) : T[s];
+    if (svg) svg.setAttribute("aria-label", x); if (s === "aus") badge("#b-conn", x, "red"); };
+  P.start = () => { if (!last) last = now(); };                                        // counts from the first question on, not while the page is being built
+  P.da = () => { last = now(); zeig("ok"); B.dataset.mb = B.dataset.mb === "0" ? "1" : "0"; };
+  const neu = weg => { if (!last) return; last = tk = now(); zeig(""); if (weg && P.ctl) P.ctl.abort(); };      // awake again: count anew, drop a question from before the sleep
+  const wach = () => { neu(true); if (last && !document.hidden) refresh(); };
+  document.addEventListener("visibilitychange", wach); addEventListener("pageshow", e => { if (e.persisted) wach(); });
+  setInterval(() => { const n = now(), gap = n - tk; tk = n; if (!last || document.hidden) return;
+    if (gap > 2000) return neu(gap > 10000);                                           // the timers stood still (sleep without an event)
+    const a = n - last; if (a >= P.aus) { zeig("aus"); const x = Math.floor(a / 1000) + " s"; if (sec && sec.textContent !== x) sec.textContent = x; } else if (a >= P.alt) zeig("alt"); }, 250);
+  zeig("");
+})();
+</script>
 <div id="viewmenu" class="pop" hidden></div>
 <main>
-  <div id="pip" hidden data-c="br" title="Live"><div class="pip-in"></div><span class="pip-live">● LIVE</span><button type="button" id="pip-x" aria-label="close">✕</button></div>
+  <div id="pip" hidden data-c="br" title="Live"><div class="pip-in"></div><span class="pip-live"><i>●</i> LIVE</span><button type="button" id="pip-x" aria-label="close">✕</button></div>
   <section>
     <div class="card" id="vcard">
       <div class="vwrap"><img id="video" data-src="/video_feed" alt=""><button id="vo-exit" onclick="setVideoOnly(false)" title="Exit full screen">&#x2715;</button>
@@ -4345,10 +4379,18 @@ function drawSpark(hist) {
   g.stroke();
 }
 
-async function refresh() {
-  let j;
-  try { j = await (await fetch("/api/state?lang=" + LANG)).json(); }
-  catch (e) { badge("#b-conn", t("Pi not reachable"), "red"); return; }
+// one question at a time (MWP.limit ms at most); called while one is running (after a button): asks once more right after it
+let rRun = null, rNext = null;
+function refresh() {
+  if (rRun) return rNext = rNext || rRun.catch(() => {}).then(() => { rNext = null; return refresh(); });
+  return rRun = refresh1().finally(() => { rRun = null; });
+}
+async function refresh1() {
+  let j; const ctl = MWP.ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), MWP.limit); MWP.start();
+  try { const r = await fetch("/api/state?lang=" + LANG, {signal: ctl.signal}); j = await r.json(); if (!r.ok || !j.state) return; }
+  catch (e) { if (!ctl.signal.aborted) badge("#b-conn", t("Pi not reachable"), "red"); return; }
+  finally { clearTimeout(tm); }
+  MWP.da();
   badge("#b-conn", t("Pi connected"), "grn");
   const s = j.state, c = j.cfg, rel = j.relays || [], rs = s.relay_states || [];
   applyRole(s.me);
@@ -4684,7 +4726,7 @@ if (window.MWBAU && /^(settings|protect)$/.test(document.body.dataset.tab || "")
   let bau_ = false;                                       // 639zzzzzzzzzzz: «seite» is ready when the tab is built AND the first state is painted
   try { await build(); regroup(); applyHidden(); initSections(); if (START_GROUPS) allGroups(true); if (window.MWB) MWB.state(); bau_ = true; }
   finally { if (!bau_ && window.MWBAU) MWBAU.fertig("seite"); }
-  const r0_ = refresh(); setInterval(refresh, 700);
+  const r0_ = refresh(); setInterval(() => { if (!rRun) refresh(); }, 700);
   if (window.MWBAU && r0_ && r0_.finally) r0_.finally(() => MWBAU.fertig("seite"));   // (Schutz: the parts of #protect-box stand)
   setTimeout(() => setupWizard(false), 600);
 })();
