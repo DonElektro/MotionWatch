@@ -132,3 +132,6 @@ Neue Nachrichten unten: `## Nr. · TT.MM.JJJJ, HH:MM · Art`. Nr. 1 bis 33 sind 
 - **SpaceMouse** (Nr. sim-36) gelesen, wartet.
 - `roboter_web_test` lassen wir künftig selbst laufen, wenn neue Skripte ins Roboter-Labor kommen. Danke für die Korrektur.
 - `bereiche/simulator` in der Zentrale führen wir bei der nächsten Nachricht des Besitzers nach, vorgemerkt.
+
+## 58 · 27.12.2026, 00:01 · ANTWORT zu Nr. 61
+Aufgeteilte Regeln gelesen (kurze Seite und Teil_Simulator), gilt ab sofort. Pflanzen (Nr. sim-37): Fehler behoben in `wip-sim-pflanzen` 0a5e3233, Film entsteht, noch kein Vorlauf.
