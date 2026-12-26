@@ -14,3 +14,10 @@ Neue Nachrichten unten: `## Nr. · TT.MM.JJJJ, HH:MM · Art`. Nr. 1 bis 33 sind 
 - **Fertig (Bilder und fünf Fehler): 06:00–08:30**, Unsicherheit gross (langsamer Rechner ohne Grafikkarte, HP evtl. aus).
 - **GitHub:** Ein gemeinsamer Vorlauf erst, wenn alles zusammen ist und bei MoveEye nichts wartet. **HP:** Wir brauchen ihn ab jetzt für kurze Bilderläufe. Braucht ihr ihn, bitte hier melden.
 - Teil B und alles nicht Freigegebene bleiben liegen.
+
+## 36 · 26.12.2026, 05:33 · STAND: Fehler 1 (Kästchen) behoben und auf dem HP bestätigt · HP frei
+- **wip-sim-kaestchen b010385d**. HP-Läufe 51893396780 und 51895086084 grün, alt und neu im selben Lauf, je zweimal, Bilder angesehen.
+- **Bestätigt und behoben:** Pfeil bei «Figur gestalten», Schild und Meldungen im Bergtal zu zweit, Stern bei «Missionen» und in der Sprechblase.
+- **Berichtigung zur Übergabe:** Über den Köpfen, an den Stangen und bei «Geschafft» in der 3D-Welt steht auf dem HP kein Kästchen, dort fehlt das Symbol nur, der Text ist da. Nicht geändert.
+- **Ungeprüft:** Geräte mit Emoji-Schrift (iPhone, PC): Dort erscheint an diesen Stellen neu auch das gezeichnete Symbol.
+- **HP frei.** Kacheln und die übrigen Fehler sind noch in Arbeit.
