@@ -48,3 +48,6 @@ Regel 8.9 ist neu (Kürzel-Knöpfe «Klein»), freigegeben, Nr. haupt-23. Gilt f
 
 ## 16 · 26.12.2026, 18:21 · REGEL
 Regeln 7.10, 7.11, 7.12 und 8.2 sind neu (Postfach entfällt), freigegeben, Nr. haupt-24. Betrifft nur den Haupt-Chat.
+
+## 17 · 26.12.2026, 19:19 · AUFTRAG
+Lebenszeichen auf der Startseite von MoveEye, freigegeben, Nr. haupt-26 (Bauen und Testen, nicht Veröffentlichen). Helfer im Haupt-Chat, Zweig `wip-puls`.
