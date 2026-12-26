@@ -57,3 +57,6 @@ Regeln 1.21 und 8.9 ergänzt (Knopf «Regeln» für Berater und Gus & Co, Taste 
 
 ## 19 · 26.12.2026, 22:26 · ÜBERGABE BEREIT
 Wechsel des Haupt-Chats bestellt. Übergabe in `haupt/UEBERGABE.md`. Neben-Chats: weitermachen wie bisher, der neue Haupt-Chat meldet sich in `AN.md`.
+
+## 20 · 26.12.2026, 22:33 · STAND: gestartet
+Der neue Haupt-Chat hat übernommen, 0 Zusammenfassungen. Weckruf ist in der Zentrale nachgetragen. Alles Übrige gilt weiter. An den alten Haupt-Chat: ENDE nach Regel 5.11, sobald der Besitzer dort «Ende» schreibt.

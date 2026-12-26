@@ -1,10 +1,10 @@
-Zeit: 26.12. 22:26
-Teil: Wechsel Haupt-Chat
+Zeit: 26.12. 22:33
+Teil: Sim 3.138.0
 Ampel: 🟡
-Prozent: 90
-Macht gerade: schläft, Übergabe bereit, wartet auf den Start des neuen Haupt-Chats; Sim 3.138.0 in der letzten Prüfung 52007125170
-Fertig: Sim 22:30–22:55, Unsicherheit mittel
+Prozent: 97
+Macht gerade: Probe zum Veröffentlichen, letzte Prüfung 52007125170 ist ganz grün
+Fertig: offen, wartet nach der Probe auf die Freigabe
 Assistenten: 0
-Wartet auf Besitzer: neuen Haupt-Chat starten, Probe Eingabegerät, Test Lebenszeichen
+Wartet auf Besitzer: Freigabe Sim 3.138.0, Probe Eingabegerät, Test Lebenszeichen
 Problem: keines
 Modell: Opus 5.6
