@@ -1,6 +1,6 @@
 #@ MoveEye – Teil 010: Importe, Version (APP_VERSION), Ordner für Einstellungen. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: alle (Kern)
-#@ Einstieg: APP_VERSION, set_data_dir(), prepare_settings_file(), _on_sigterm(), SELFTEST_MODE
+#@ Einstieg: APP_VERSION, set_data_dir(), data_ro_check(), prepare_settings_file(), _on_sigterm(), SELFTEST_MODE
 #@ Überschreibt: –
 #@ Startet: _term_exit0
 #@ Tests: werkzeuge/release_skript_test.py, werkzeuge/sigterm_test.py, werkzeuge/sim_manifest_test.py, werkzeuge/testversion_test.py,
@@ -44,6 +44,10 @@ import cv2
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+try:
+    tempfile.gettempdir()
+except OSError:                                          # card full or read-only: no folder for temporary files - take the memory
+    tempfile.tempdir = next((d for d in ("/dev/shm", "/run/user/%d" % getattr(os, "getuid", int)()) if os.access(d, os.W_OK)), HERE)
 APP_VERSION = "5.38.0"
 
 
@@ -71,17 +75,45 @@ SETTINGS_FILE = os.path.join(DATA_DIR, SETTINGS_NAME)
 LOG_FILE = os.path.join(DATA_DIR, "motionwatch.log")
 
 
-def set_data_dir(path):
-    """Use this folder for settings / log / certificate (creates it). Falls back to the script folder if it cannot be written."""
-    global DATA_DIR, SETTINGS_FILE, LOG_FILE
-    path = os.path.abspath(os.path.expanduser(path))
+BACKUP_NAME = "motionwatch_settings.backup.json"
+DATA_RO = {"on": False, "why": "", "t": 0.0}             # the settings folder cannot be written (card full or read-only): MoveEye runs on with it
+
+
+def _data_dir_probe(path):
+    """None = a file can be written in this folder, else the error"""
+    probe = os.path.join(path, ".write_test")
     try:
         os.makedirs(path, exist_ok=True)
-        probe = os.path.join(path, ".write_test")
         with open(probe, "w") as f:
             f.write("ok")
         os.remove(probe)
+        return None
     except OSError as e:
+        try:
+            os.remove(probe)                             # full card: the empty file is there already
+        except OSError:
+            pass                                         # quiet: nothing was written
+        return e
+
+
+def _data_dir_keep(path):
+    """a folder that cannot be written: stay with it, because settings are in it? (Only when nothing in it can be read and the
+    script folder has settings of its own, the script folder is used as before.)"""
+    fs = [os.path.join(path, n) for n in (SETTINGS_NAME, BACKUP_NAME)]
+    return any(os.path.isfile(p) for p in fs) and (any(_settings_saved_time(p) for p in fs) or not os.path.isfile(os.path.join(HERE, SETTINGS_NAME)))
+
+
+def set_data_dir(path):
+    """Use this folder for settings / log / certificate (creates it). A folder with settings is kept also when it cannot be
+    written (DATA_RO: read-only operation); without settings in it: the script folder."""
+    global DATA_DIR, SETTINGS_FILE, LOG_FILE
+    path = os.path.abspath(os.path.expanduser(path))
+    e = _data_dir_probe(path)
+    DATA_RO.update(on=False, why="")
+    if e is not None and _data_dir_keep(path):
+        DATA_RO.update(on=True, why=str(e.strerror or e)[:80], t=time.monotonic())
+        print(f"Settings folder {path} is not writable ({e}) - running read-only with the settings in it")
+    elif e is not None:
         print(f"Settings folder {path} is not writable ({e}) - using the script folder instead")
         path = HERE
     DATA_DIR = path
@@ -90,6 +122,17 @@ def set_data_dir(path):
     _LOGDAY["d"] = ""                                    # check the (new) log file for an old day at the next line
     _DATA_DIR_SET["on"] = True
     return path
+
+
+def data_ro_check():
+    """True while the settings folder cannot be written. Tried again every 30 s at most: writable again -> save what changed meanwhile"""
+    if DATA_RO["on"] and time.monotonic() - DATA_RO["t"] >= 30:
+        DATA_RO["t"] = time.monotonic()
+        if _data_dir_probe(DATA_DIR) is None:
+            DATA_RO["on"] = False
+            log_event("sys", "Settings folder can be written again - settings saved")
+            save_settings()
+    return DATA_RO["on"]
 
 
 _DATA_DIR_SET = {"on": False}                            # 4.71.0: set_data_dir was called (--config, demo, the self-test)
@@ -150,7 +193,7 @@ def prepare_settings_file():
     """Called once at start: take over the settings of an older version (first start of 1.5.3 or newer), keep a backup copy
     of the last good settings, move the HTTPS certificate along. Returns a short message for the log."""
     msg = ""
-    if not os.path.isfile(SETTINGS_FILE):
+    if not DATA_RO["on"] and not os.path.isfile(SETTINGS_FILE):
         old = find_old_settings()
         if old:
             try:
@@ -159,9 +202,9 @@ def prepare_settings_file():
                 msg = f"Settings taken over from the older version: {old[0]}"
             except OSError as e:
                 msg = f"Could not take over old settings from {old[0]}: {e}"
-    if os.path.isfile(SETTINGS_FILE) and _settings_saved_time(SETTINGS_FILE):
+    if not DATA_RO["on"] and os.path.isfile(SETTINGS_FILE) and _settings_saved_time(SETTINGS_FILE):   # full card: keep the old copy
         try:                                             # backup of the last good file (before this version changes it)
-            shutil.copy2(SETTINGS_FILE, os.path.join(DATA_DIR, "motionwatch_settings.backup.json"))
+            shutil.copy2(SETTINGS_FILE, os.path.join(DATA_DIR, BACKUP_NAME))
         except OSError:
             pass
     for name in ("motionwatch_cert.pem", "motionwatch_key.pem"):

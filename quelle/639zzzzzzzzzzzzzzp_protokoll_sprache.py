@@ -5592,6 +5592,16 @@ de SABOTAGE: {0}{a}{b}
 fr SABOTAGE : {0}{a}{b}
 it SABOTAGGIO: {0}{a}{b}
 rm SABOTASCHA: {0}{a}{b}
+= Safe start: hint confirmed
+de Sicherer Start: Hinweis bestätigt
+fr Démarrage sûr : indication confirmée
+it Avvio sicuro: avviso confermato
+rm Start segir: avis confermà
+= Safe start: the Pi went off twice shortly after starting - AI, thermal camera, night vision, IR light and patrol are off for this run only. Check power supply (5 V / 5 A) and cooling.
+de Sicherer Start: der Pi ging kurz nach dem Start zweimal aus – KI, Wärmebild, Nachtsicht, IR-Licht und Patrouille sind nur für diesen Lauf aus. Netzteil (5 V / 5 A) und Kühlung prüfen.
+fr Démarrage sûr : le Pi s'est éteint deux fois juste après le démarrage – IA, caméra thermique, vision nocturne, lumière IR et patrouille sont coupées pour cette session seulement. Vérifier l'alimentation (5 V / 5 A) et le refroidissement.
+it Avvio sicuro: il Pi si è spento due volte poco dopo l'avvio – IA, termocamera, visione notturna, luce IR e pattuglia sono spente solo per questa sessione. Controllare alimentatore (5 V / 5 A) e raffreddamento.
+rm Start segir: il Pi è sa stizzà duas giadas curt suenter il start – IA, camera termica, vista da notg, glisch IR e patruglia èn deactivadas mo per questa giada. Controllar il provediment da current (5 V / 5 A) ed il sfradentar.
 = Safe start: the Pi went off twice shortly after starting - AI, thermal camera, night vision, IR light and patrol are off. Check power supply (5 V / 5 A) and cooling, then switch them on again one by one.
 de Sicherer Start: der Pi ging kurz nach dem Start zweimal aus – KI, Wärmebild, Nachtsicht, IR-Licht und Patrouille sind aus. Netzteil (5 V / 5 A) und Kühlung prüfen, dann eins nach dem andern wieder einschalten.
 fr Démarrage sûr : le Pi s'est éteint deux fois juste après le démarrage – IA, caméra thermique, vision nocturne, lumière IR et patrouille sont désactivées. Vérifier l'alimentation (5 V / 5 A) et le refroidissement, puis les réactiver une à une.
@@ -5822,6 +5832,21 @@ de Einstellung «{0}» {1} → {2} (Claude-Führer · {a})
 fr Réglage «{0}» {1} → {2} (guide Claude · {a})
 it Impostazione «{0}» {1} → {2} (guida Claude · {a})
 rm Parameter «{0}» {1} → {2} (guid da Claude · {a})
+= Settings file could not be read ({a}) - the backup copy is used
+de Einstellungsdatei nicht lesbar ({a}) – die Sicherungskopie wird benutzt
+fr Fichier des réglages illisible ({a}) – la copie de sauvegarde est utilisée
+it File delle impostazioni non leggibile ({a}) – si usa la copia di sicurezza
+rm Datoteca da las configuraziuns betg legibla ({a}) – la copia da segirezza vegn duvrada
+= Settings folder can be written again - settings saved
+de Einstellungs-Ordner wieder beschreibbar – Einstellungen gespeichert
+fr Dossier des réglages de nouveau accessible en écriture – réglages enregistrés
+it Cartella delle impostazioni di nuovo scrivibile – impostazioni salvate
+rm Ordinatur da las configuraziuns puspè scrivibel – configuraziuns memorisadas
+= Settings folder could not be written ({a}) - running read-only with the settings in it
+de Einstellungs-Ordner nicht beschreibbar ({a}) – Nur-Lese-Betrieb mit den vorhandenen Einstellungen
+fr Dossier des réglages non accessible en écriture ({a}) – mode lecture seule avec les réglages présents
+it Cartella delle impostazioni non scrivibile ({a}) – modalità sola lettura con le impostazioni presenti
+rm Ordinatur da las configuraziuns betg scrivibel ({a}) – mo leger, cun las configuraziuns avant maun
 = Settings imported (the previous ones are in motionwatch_settings.before_import.json)
 de Einstellungen geladen (die vorherigen stehen in motionwatch_settings.before_import.json)
 fr Réglages importés (les anciens sont dans motionwatch_settings.before_import.json)

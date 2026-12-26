@@ -193,7 +193,7 @@ def clock_guard_loop():
 
 
 GUARD_WATCH = {"bad": {}, "last_push": {}}
-_GUARD_IDS = ("loop", "cam", "rec", "looprec", "bg", "disk", "push", "temp", "power", "batt", "store")
+_GUARD_IDS = ("loop", "cam", "rec", "looprec", "bg", "disk", "push", "temp", "power", "batt", "store", "lastrun", "datadir")
 
 
 def guard_watch_loop():

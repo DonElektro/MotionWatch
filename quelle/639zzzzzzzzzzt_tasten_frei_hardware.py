@@ -514,7 +514,7 @@ def xbtn_do(act, src="GPIO"):
         ok = move_camera("center", who="button")
         return bool(ok), "head to the home position" if ok else "the servos are stopped"
     if act == "patrol":
-        CFG["patrol"] = not CFG.get("patrol")
+        CFG["patrol"] = not CFG.get("patrol"); safe_user("patrol")
         save_settings()
         log_event("patrol", f"Patrol {'ON' if CFG['patrol'] else 'switched OFF'} (button)")
         return True, "patrol " + ("on" if CFG["patrol"] else "off")

@@ -244,6 +244,7 @@ CFG = {
     "protect_level": "off", "protect_pin": "", "escalate_on": False, "escalate_siren_s": 30,   # 2.95.105: protection (135)
     "protect_auto": ["?"],       # fix 3: what the level «Voll» switched on itself (escalate_on, siren_on) - taken back by «Wachsam»; ["?"] = older file (135)
     "sched_manual": {},          # fix 11: «switched by hand while a schedule forces it» survives a restart: {key: {"v": forced value, "t": time}} (030)
+    "safe_note": False,          # there was a safe start (390) and the owner has not confirmed the hint yet
     "tamper_on": True,           # sabotage: camera covered or turned away (picture check)
     "tamper_motion": True,       # motion sensor MPU-6050 (I2C 0x68), if fitted: device moved / knocked over
     "tamper_power": True,        # power cut while armed = alarm (needs the UPS HAT)

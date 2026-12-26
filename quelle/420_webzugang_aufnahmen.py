@@ -19,6 +19,9 @@ def ensure_cert():
     cert, key = os.path.join(DATA_DIR, "motionwatch_cert.pem"), os.path.join(DATA_DIR, "motionwatch_key.pem")
     if os.path.isfile(cert) and os.path.isfile(key):
         return cert, key
+    if DATA_RO["on"]:                                     # the folder cannot be written: one for this run only
+        d = tempfile.mkdtemp(prefix="moveeye_cert_")
+        cert, key = os.path.join(d, "cert.pem"), os.path.join(d, "key.pem")
     import socket
     host = socket.gethostname()
     if shutil.which("openssl") is None:

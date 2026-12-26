@@ -4342,6 +4342,9 @@ async function healthLoad() {
         toast("⬇ " + t("Download AI model")); const iv = setInterval(async () => { await healthLoad(); let j = {}; try { j = await (await fetch("/api/ai_model")).json(); } catch (e) {}
           if (!j.busy) { clearInterval(iv); toast(j.msg === "ready" ? "✓ " + t("AI ready") : "⚠ " + (j.msg || "")); healthLoad(); } }, 2000); };
       b.appendChild(k); }
+    if (x.action === "safe_ok") { const k = el("button", "", "✓ " + x.btn); k.type = "button"; k.style.marginTop = "6px"; k.dataset.ack = x.id;
+      k.onclick = async () => { k.disabled = true; const r = await post("/api/health/ack", {}); if (!r.ok) toast("⚠ " + (r.error || "error")); healthLoad(); };
+      b.appendChild(k); }
     if (x.action === "pdf_tools" || x.id === "pdf" && x.busy) { const k = el("button", "", x.busy ? "⏳ " + x.text : (x.btn || "📄 PDF")); k.type = "button"; k.style.marginTop = "6px"; k.disabled = !!x.busy;   // 639zzzzzzzp
       k.onclick = async () => { k.disabled = true; const r = await post("/api/pdf_tools", {action: "install", lang: LANG}); if (!r.ok) { toast("⚠ " + (r.error || "error")); k.disabled = false; return; }
         toast("⏳ " + (r.text || "")); const iv = setInterval(async () => { let j = {}; try { j = await (await fetch("/api/pdf_tools?lang=" + LANG, {cache: "no-store"})).json(); } catch (e) {}

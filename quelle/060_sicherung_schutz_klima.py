@@ -1115,8 +1115,9 @@ class Notifier:
         threading.Thread(target=self._dispatch, args=(payload, jpg, "alarm.jpg"), daemon=True).start()
         return True
 
-    def info(self, text, link="", title="", jpg=None, fname="info.jpg", topic=""):
+    def info(self, text, link="", title="", jpg=None, fname="info.jpg", topic="", keep=False):
         """Short information message (e.g. the new address of the page, the night report). Not limited by the alarm cooldown.
+        keep: 3 attempts and the outbox, like an alarm (messages of the start, 390 / 578)
         topic: the ntfy topic (635d: "alarm" / "info" / "geraet" / "claude"), empty = sorted by title and text"""
         if not (self.configured() and CFG["notify_on"]):
             return False
@@ -1126,6 +1127,8 @@ class Notifier:
                    "snapshot": None, "rain": False, "wind": "", "source": STATE["source_label"], "link": link}
         if topic:
             payload["topic"] = topic
+        if keep:
+            payload["keep"] = True
         threading.Thread(target=self._dispatch, args=(payload, jpg, fname if jpg else ""), daemon=True).start()
         return True
 
@@ -1181,7 +1184,7 @@ class Notifier:
             return
         kind, secret = CFG["notify_type"], CFG["telegram_token"]
         alarm = ev in ("person", "tamper", "warm", "noise")
-        tries = 3 if alarm else 1                       # 2.95.33: an alarm is tried 3 times (now, after 5 s, after 15 s)
+        tries = 3 if alarm or p.get("keep") else 1                       # 2.95.33: an alarm is tried 3 times (now, after 5 s, after 15 s)
         for k_ in range(tries):
             try:
                 code, where = self._send_main(p, jpg, fname)
@@ -1206,7 +1209,7 @@ class Notifier:
         if alarm and CFG["sms_on"] and CFG["sms_only_offline"] and sms_numbers() and STATE.get("net", {}).get("online") is not False:
             log_event("web", "Push message could not be sent - SMS instead")
             sms_send(self._sms(p))
-        if alarm and not p.get("late"):
+        if (alarm or p.get("keep")) and not p.get("late"):
             outbox_add(p, jpg, fname)                    # 2.95.35: kept on the card and sent as soon as it works
 
     def _send_main(self, p, jpg, fname):

@@ -1029,7 +1029,7 @@ def hk_do(d):
             if b:
                 return dict(hk_refuse(nm, "srv:" + b), on=False)
         if i == "patrol":
-            CFG["patrol"] = on
+            CFG["patrol"] = on; safe_user("patrol")
             if on and CFG.get("patrol_mode") not in ("pendulum", "loop"):
                 CFG["patrol_mode"] = "pendulum"
             save_settings()

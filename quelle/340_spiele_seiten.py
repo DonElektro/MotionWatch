@@ -839,7 +839,7 @@ def _simprof_load(which):
 def simprof_on():
     """simulation on: the real settings aside, the ones of the last simulation back (3.23: always - the switch sim_separate is gone)"""
     keys = simprof_keys()
-    _simprof_save("real", {k: CFG[k] for k in keys})
+    _simprof_save("real", safe_saved({k: CFG[k] for k in keys}))
     SIMPROF["q"] = None
     for k, v in _simprof_load("sim").items():
         if k in keys and type(v) == type(CFG[k]):
@@ -867,6 +867,7 @@ def simprof_off():
             elif k not in _SIMPROF_AUTO_KEYS and k not in (CFG.get("simprof_ignore") or []) and (k not in start or start[k] != simv[k]):
                 ch.append({"key": k, "label": label, "real": real[k], "sim": simv[k]})
             CFG[k] = real[k]
+    safe_hold(real)                                          # 390: in a safe start the heavy parts stay off for this run
     CFG["simprof_opt"] = {}
     SIMPROF["q"] = {"t": time.time(), "changes": ch[:80]} if ch else None
     if ch:

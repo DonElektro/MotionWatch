@@ -1,6 +1,6 @@
 #@ MoveEye – Teil 120: eigenes WLAN, Uhr vom Handy, Ort (GPS) vom Handy. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: alle (Kern)
-#@ Einstieg: health_check(), gps_now(), gps_tag_jpg()
+#@ Einstieg: health_check(), clock_ok(), gps_now(), gps_tag_jpg()
 #@ Überschreibt: –
 #@ Startet: –
 #@ Tests: –
@@ -105,6 +105,22 @@ TIME = {"last": 0.0}
 def _ntp_synced():
     code, out, _e = _run(["timedatectl", "show", "-p", "NTPSynchronized", "--value"], 5)
     return code == 0 and out.strip() == "yes"
+
+
+CLOCK = {"ok": False, "t": -1e9}
+
+
+def clock_ok():
+    """is the time right (internet or phone)? A Pi without a clock battery starts with an old time. Right once = right for this run;
+    until then asked every 30 s at most. A computer that cannot tell counts as right, a Pi does not."""
+    if not CLOCK["ok"] and time.monotonic() - CLOCK["t"] >= 30:
+        CLOCK["t"] = time.monotonic()
+        if str(STATE.get("time_status") or "").startswith(("ok", "set by", "taken from")):
+            CLOCK["ok"] = True
+        else:
+            code, out, _e = _run(["timedatectl", "show", "-p", "NTPSynchronized", "--value"], 5)
+            CLOCK["ok"] = out.strip() == "yes" if code == 0 else not _is_pi()
+    return CLOCK["ok"]
 
 
 def _set_timezone(tz):
@@ -505,19 +521,25 @@ def health_check(lang=None):
         bs = str(STATE.get("backup_status") or "")
         add("backup", "☁", "Backup", "bad" if bs.startswith("⚠") else "ok", bt + (" · " + bs[:80] if bs else ""),
             "Check the backup settings and send a test." if bs.startswith("⚠") else "")
-    lr = RUNGUARD.get("last")
-    if lr:
-        det = [T("ended unexpectedly after") + f" {lr['ran_s'] // 60} min"]
+    if data_ro_check():
+        add("datadir", "🗂", "Settings folder", "bad", T("cannot be written - read-only operation"), RO_TEXT)
+    lr, note, safe = RUNGUARD.get("last") or {}, bool(CFG.get("safe_note")), RUNGUARD["safe"]
+    if lr or note:                                         # note: a safe start stays here until it is confirmed, also after the next start
+        det = [T("safe start")] if note or safe else []
+        if lr:
+            det.append(T("ended unexpectedly after") + f" {lr['ran_s'] // 60} min")
         if isinstance(lr.get("cpu_temp"), (int, float)):
             det.append(f"CPU {lr['cpu_temp']:.0f} °C")
         if lr.get("uv"):
             det.append(T("under-voltage"))
         if lr.get("ai"):
             det.append(T("AI was running"))
-        tip = ("Safe start: AI, thermal camera, night vision, IR light and patrol were switched off. Use a 5 V / 5 A power supply and "
-               "cooling (heat sink / fan), then switch them on again one by one." if RUNGUARD["safe"] else
+        tip = (SAFE_TEXT if safe else "There was a safe start because the Pi went off twice shortly after starting. Everything is as before "
+               "again. Check the power supply (5 V / 5 A) and the cooling." if note else
                "Power cut, power supply too weak (Pi 5: 5 V / 5 A) or too hot. If it happens again, switch the AI off for a test.")
-        add("lastrun", "🔌", "Last run", "bad" if RUNGUARD["safe"] else "warn", " · ".join(det), tip)
+        add("lastrun", "🔌", "Last run", "bad" if safe and note else "warn", " · ".join(det), tip)
+        if note:
+            out[-1].update(action="safe_ok", btn=T("Understood"))
     for a_, b_, ad in i2c_conflicts():
         add("i2c_" + ad, "🔌", "I2C address conflict", "bad", f"{ad}: {T(I2C_KEYS[a_])} + {T(I2C_KEYS[b_])}", "Settings → hardware: give one of them another address.")
     hb = time.time() - HEART["t"]                          # 2.95.35: the detection itself

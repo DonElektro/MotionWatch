@@ -21,8 +21,14 @@ _HX_SICHER = {
     'too many wrong passwords - try again in 10 minutes': ('zu viele falsche Passwörter – in 10 Minuten nochmals', 'trop de mots de passe erronés – réessaie dans 10 minutes', 'troppe password errate – riprova tra 10 minuti', 'memia bleras pleds-clav sbagliads – empruvar danovamain en 10 minutas'),
     'wrong password': ('falsches Passwort', 'mot de passe erroné', 'password errata', 'pled-clav sbaglià'),
     # 2: after a power cut
-    'MoveEye was off for {dur} (power cut / crash) – now {state} again': ('MoveEye war {dur} aus (Strom/Absturz) – jetzt wieder {state}', 'MoveEye était éteint pendant {dur} (courant / plantage) – maintenant de nouveau {state}', 'MoveEye è stato spento per {dur} (corrente / arresto) – ora di nuovo {state}', 'MoveEye era {dur} stizzà (current / collaps) – ussa puspè {state}'),
-    'MoveEye was off (power cut / crash) – now {state} again': ('MoveEye war aus (Strom/Absturz) – jetzt wieder {state}', 'MoveEye était éteint (courant / plantage) – maintenant de nouveau {state}', 'MoveEye era spento (corrente / arresto) – ora di nuovo {state}', 'MoveEye era stizzà (current / collaps) – ussa puspè {state}'),
+    'MoveEye was off from {a} to {b} ({dur}, power cut / crash) – now {state} again': ('MoveEye war aus von {a} bis {b} ({dur}, Strom/Absturz) – jetzt wieder {state}', 'MoveEye était éteint de {a} à {b} ({dur}, courant / plantage) – maintenant de nouveau {state}', 'MoveEye è stato spento dalle {a} alle {b} ({dur}, corrente / arresto) – ora di nuovo {state}', 'MoveEye era stizzà da {a} fin {b} ({dur}, current / collaps) – ussa puspè {state}'),
+    'MoveEye was off (power cut / crash, duration unknown) – now {state} again': ('MoveEye war aus (Strom/Absturz, Dauer unbekannt) – jetzt wieder {state}', 'MoveEye était éteint (courant / plantage, durée inconnue) – maintenant de nouveau {state}', 'MoveEye era spento (corrente / arresto, durata sconosciuta) – ora di nuovo {state}', 'MoveEye era stizzà (current / collaps, durada nunenconuschenta) – ussa puspè {state}'),
+    # 390: safe start (only for one run), settings folder that cannot be written
+    SAFE_TEXT: ('Sicherer Start: Nur dieser Lauf ohne KI, Wärmebild, Nachtsicht, IR-Licht, Patrouille. Der Pi ist zweimal kurz nach dem Start ausgefallen. Nach dem nächsten normalen Start ist alles wie vorher. Netzteil (5 V / 5 A) und Kühlung prüfen.', 'Démarrage sûr : cette session seulement sans IA, caméra thermique, vision nocturne, lumière IR, patrouille. Le Pi s’est éteint deux fois peu après le démarrage. Après le prochain démarrage normal, tout est comme avant. Vérifier l’alimentation (5 V / 5 A) et le refroidissement.', 'Avvio sicuro: solo questa sessione senza IA, termocamera, visione notturna, luce IR, pattuglia. Il Pi si è spento due volte poco dopo l’avvio. Dopo il prossimo avvio normale tutto è come prima. Controllare l’alimentatore (5 V / 5 A) e il raffreddamento.', 'Start segir: mo questa giada senza IA, camera termica, vista da notg, glisch IR, patruglia. Il Pi è crudà ora duas giadas curt suenter il start. Suenter il proxim start normal è tut sco avant. Controllar l’alimentader (5 V / 5 A) e la refridaziun.'),
+    'There was a safe start because the Pi went off twice shortly after starting. Everything is as before again. Check the power supply (5 V / 5 A) and the cooling.': ('Es gab einen sicheren Start, weil der Pi zweimal kurz nach dem Start ausgefallen ist. Jetzt ist alles wieder wie vorher. Netzteil (5 V / 5 A) und Kühlung prüfen.', 'Il y a eu un démarrage sûr, car le Pi s’est éteint deux fois peu après le démarrage. Tout est de nouveau comme avant. Vérifier l’alimentation (5 V / 5 A) et le refroidissement.', 'C’è stato un avvio sicuro perché il Pi si è spento due volte poco dopo l’avvio. Ora tutto è di nuovo come prima. Controllare l’alimentatore (5 V / 5 A) e il raffreddamento.', 'I ha dà in start segir, perquai ch’il Pi è crudà ora duas giadas curt suenter il start. Ussa è tut puspè sco avant. Controllar l’alimentader (5 V / 5 A) e la refridaziun.'),
+    'Settings folder': ('Einstellungs-Ordner', 'Dossier des réglages', 'Cartella delle impostazioni', 'Ordinatur da las configuraziuns'),
+    'cannot be written - read-only operation': ('nicht beschreibbar – Nur-Lese-Betrieb', 'écriture impossible – mode lecture seule', 'non scrivibile – modalità sola lettura', 'betg scrivibel – mo leger'),
+    RO_TEXT: ('Die Speicherkarte ist voll oder lässt sich nicht mehr beschreiben. MoveEye läuft mit deinen Einstellungen weiter, Änderungen sind aber nach dem nächsten Neustart weg. Platz schaffen oder die Karte ersetzen.', 'La carte mémoire est pleine ou ne peut plus être écrite. MoveEye continue avec tes réglages, mais les modifications sont perdues au prochain redémarrage. Libérer de la place ou remplacer la carte.', 'La scheda di memoria è piena o non è più scrivibile. MoveEye continua con le tue impostazioni, ma le modifiche vanno perse al prossimo riavvio. Liberare spazio o sostituire la scheda.', 'La carta da memoria è plaina u na sa lascha betg pli scriver. MoveEye cuntinuescha cun tias configuraziuns, ma las midadas èn persas tar il proxim reaviament. Far plaz u remplazzar la carta.'),
     'Back on': ('Wieder da', 'De retour', 'Di nuovo attivo', 'Puspè cò'),
     'less than a minute': ('weniger als eine Minute', 'moins d’une minute', 'meno di un minuto', 'main ch’ina minuta'),
     '{m} min.': ('{m} Min.', '{m} min', '{m} min', '{m} min.'),
@@ -125,7 +131,10 @@ _HELP_SICHER = {
           '(ohne PIN mit dem Web-Passwort). Ist beides nicht gesetzt, geht «Aus» nur auf der Seite von MoveEye. Falsche PINs sperren wie im Web '
           '(ab 3 kommt ein Diebstahl-Alarm). «Fehlalarm» und «Sirene» gehen weiterhin mit einem Tipp.</li>'
           '<li><b>Nach einem Stromausfall oder Absturz</b> kommt eine Push-Nachricht, wie lange MoveEye aus war und ob der Schutz wieder läuft. '
-          'Nach einem Update oder Neustart nicht.</li>'
+          'Nach einem Update oder Neustart nicht. Mit «von … bis …», sobald die Uhr stimmt (Internet oder Handy), sonst «Dauer unbekannt».</li>'
+          '<li><b>Sicherer Start:</b> Fällt der Pi zweimal kurz nach dem Start aus, schaltet MoveEye die schweren Teile (KI, Wärmebild, Nachtsicht, IR-Licht, Patrouille) nur für diesen Lauf aus. '
+          'Was du dabei selbst schaltest, bleibt; alles andere ist nach dem nächsten normalen Start wie vorher. Der Hinweis steht unter 🩺 Selbstdiagnose, bis du «Verstanden» antippst.</li>'
+          '<li><b>Speicherkarte voll oder nur lesbar:</b> MoveEye startet trotzdem mit deinen Einstellungen, Passwort und Push und meldet es rot (🩺 Selbstdiagnose, Push). Änderungen sind nach einem Neustart weg, bis wieder Platz ist.</li>'
           '<li><b>◉ Rotlicht-Ansicht</b> (die 3. Stufe des Knopfs «Hell / dunkel» oben: Hell → Rotlicht → Dunkel): die ganze Seite sehr dunkel und rot, das Livebild gedimmt – für einen kurzen Blick '
           'im Zelt, ohne die Augen zu blenden. Jeder Browser merkt es sich selbst. Im Fenster derselbe Knopf ◐.</li>'
           '<li><b>Aufnahmen nach … Tagen löschen</b> (Einstellungen → Aufnahme, 0 = nie) – zusätzlich zur Grössen-Grenze. '
@@ -136,7 +145,10 @@ _HELP_SICHER = {
           '<li><b>«Off» in the push message</b> opens a small page with a PIN field: the protection goes off only with the protection PIN '
           '(without a PIN: the web password). With neither, «Off» works only on the page of MoveEye. Wrong PINs lock as on the web page '
           '(from 3 on a theft alarm). «False alarm» and «Siren» still work with one tap.</li>'
-          '<li><b>After a power cut or a crash</b> a push message says how long MoveEye was off and whether the protection runs again. Not after an update or restart.</li>'
+          '<li><b>After a power cut or a crash</b> a push message says how long MoveEye was off and whether the protection runs again. Not after an update or restart. With «from … to …» as soon as the clock is right (internet or phone), otherwise «duration unknown».</li>'
+          '<li><b>Safe start:</b> if the Pi goes off twice shortly after starting, MoveEye switches the heavy parts (AI, thermal camera, night vision, IR light, patrol) off for this run only. '
+          'What you switch yourself stays; everything else is as before after the next normal start. The hint stays under 🩺 self-check until you tap «Understood».</li>'
+          '<li><b>Memory card full or read-only:</b> MoveEye still starts with your settings, password and push messages and reports it in red (🩺 self-check, push). Changes are lost at a restart until there is room again.</li>'
           '<li><b>◉ Red light view</b> (the 3rd step of the button «light / dark» at the top: light → red light → dark): the whole page very dark and red, the live picture dimmed – for a short look in the tent '
           'without dazzling your eyes. Every browser remembers it itself. In the window the same button ◐.</li>'
           '<li><b>Delete recordings after … days</b> (Settings → Recording, 0 = never) – in addition to the size limit. '
@@ -147,7 +159,10 @@ _HELP_SICHER = {
           '<li><b>«Arrêt» dans la notification</b> ouvre une petite page avec un champ PIN : la protection ne s’arrête qu’avec le PIN de protection '
           '(sans PIN : le mot de passe web). Sans les deux, «Arrêt» ne marche que sur la page de MoveEye. Les PIN erronés bloquent comme sur la page web '
           '(dès 3, alarme vol). «Fausse alarme» et «Sirène» marchent toujours d’un toucher.</li>'
-          '<li><b>Après une coupure de courant ou un plantage</b>, une notification dit combien de temps MoveEye était éteint et si la protection tourne à nouveau. Pas après une mise à jour ou un redémarrage.</li>'
+          '<li><b>Après une coupure de courant ou un plantage</b>, une notification dit combien de temps MoveEye était éteint et si la protection tourne à nouveau. Pas après une mise à jour ou un redémarrage. Avec «de … à …» dès que l’heure est juste (Internet ou téléphone), sinon «durée inconnue».</li>'
+          '<li><b>Démarrage sûr :</b> si le Pi s’éteint deux fois peu après le démarrage, MoveEye coupe les parties lourdes (IA, caméra thermique, vision nocturne, lumière IR, patrouille) pour cette session seulement. '
+          'Ce que tu changes toi-même reste ; tout le reste est comme avant après le prochain démarrage normal. L’indication reste sous 🩺 autodiagnostic jusqu’à ce que tu touches «Compris».</li>'
+          '<li><b>Carte mémoire pleine ou en lecture seule :</b> MoveEye démarre quand même avec tes réglages, le mot de passe et les notifications, et le signale en rouge (🩺 autodiagnostic, notification). Les modifications sont perdues au redémarrage tant qu’il n’y a pas de place.</li>'
           '<li><b>◉ Vue lumière rouge</b> (3e étape du bouton «clair / sombre» en haut : clair → lumière rouge → sombre) : toute la page très sombre et rouge, l’image en direct atténuée – pour un bref coup d’œil dans la tente. '
           'Chaque navigateur s’en souvient. Dans la fenêtre le même bouton ◐.</li>'
           '<li><b>Supprimer les enregistrements après … jours</b> (Réglages → Enregistrement, 0 = jamais) – en plus de la limite de taille. '
@@ -158,7 +173,10 @@ _HELP_SICHER = {
           '<li><b>«Spento» nella notifica</b> apre una piccola pagina con il campo PIN: la protezione si spegne solo con il PIN di protezione '
           '(senza PIN: la password web). Senza entrambi, «Spento» funziona solo sulla pagina di MoveEye. I PIN errati bloccano come sulla pagina web '
           '(da 3 allarme furto). «Falso allarme» e «Sirena» funzionano sempre con un tocco.</li>'
-          '<li><b>Dopo un’interruzione di corrente o un arresto</b> una notifica dice per quanto tempo MoveEye è stato spento e se la protezione è di nuovo attiva. Non dopo un aggiornamento o un riavvio.</li>'
+          '<li><b>Dopo un’interruzione di corrente o un arresto</b> una notifica dice per quanto tempo MoveEye è stato spento e se la protezione è di nuovo attiva. Non dopo un aggiornamento o un riavvio. Con «dalle … alle …» appena l’ora è giusta (Internet o telefono), altrimenti «durata sconosciuta».</li>'
+          '<li><b>Avvio sicuro:</b> se il Pi si spegne due volte poco dopo l’avvio, MoveEye spegne le parti pesanti (IA, termocamera, visione notturna, luce IR, pattuglia) solo per questa sessione. '
+          'Ciò che cambi tu resta; tutto il resto è come prima dopo il prossimo avvio normale. L’avviso resta sotto 🩺 autodiagnosi finché tocchi «Capito».</li>'
+          '<li><b>Scheda di memoria piena o di sola lettura:</b> MoveEye si avvia comunque con le tue impostazioni, la password e le notifiche e lo segnala in rosso (🩺 autodiagnosi, notifica). Le modifiche vanno perse al riavvio finché non c’è spazio.</li>'
           '<li><b>◉ Vista luce rossa</b> (3° passo del pulsante «chiaro / scuro» in alto: chiaro → luce rossa → scuro): tutta la pagina molto scura e rossa, l’immagine live attenuata – per un breve sguardo nella tenda. '
           'Ogni browser se lo ricorda. Nella finestra lo stesso pulsante ◐.</li>'
           '<li><b>Eliminare le registrazioni dopo … giorni</b> (Impostazioni → Registrazione, 0 = mai) – oltre al limite di dimensione. '
@@ -169,7 +187,10 @@ _HELP_SICHER = {
           '<li><b>«Ora» en l’avis push</b> avra ina pitschna pagina cun il champ PIN: la protecziun vegn stizzada mo cun il PIN da protecziun '
           '(senza PIN: il pled-clav web). Senza omadus funcziuna «Ora» mo sin la pagina da MoveEye. PINs sbagliads bloccan sco en il web '
           '(a partir da 3 in alarm da ladranaria). «Fauss alarm» e «Sirena» funcziunan vinavant cun in tip.</li>'
-          '<li><b>Suenter ina interrupziun da current u in collaps</b> di in avis push quant ditg che MoveEye era stizzà e sche la protecziun funcziuna puspè. Betg suenter in update u in restart.</li>'
+          '<li><b>Suenter ina interrupziun da current u in collaps</b> di in avis push quant ditg che MoveEye era stizzà e sche la protecziun funcziuna puspè. Betg suenter in update u in restart. Cun «da … fin …» uschespert che l’ura constat (internet u telefonin), uschiglio «durada nunenconuschenta».</li>'
+          '<li><b>Start segir:</b> sch’il Pi croda ora duas giadas curt suenter il start, deactivescha MoveEye las parts grevas (IA, camera termica, vista da notg, glisch IR, patruglia) mo per questa giada. '
+          'Quai che ti midas sez resta; tut il rest è sco avant suenter il proxim start normal. L’avis resta sut 🩺 autodiagnosa fin che ti smatgas «Chapì».</li>'
+          '<li><b>Carta da memoria plaina u mo da leger:</b> MoveEye parta tuttina cun tias configuraziuns, il pled-clav ed ils avis push ed annunzia quai en cotschen (🩺 autodiagnosa, push). Las midadas èn persas tar in reaviament fin ch’i dat puspè plaz.</li>'
           '<li><b>◉ Vista glisch cotschna</b> (3. stgalim dal buttun «cler / stgir» sisura: cler → stgir → glisch cotschna): tut la pagina fitg stgira e cotschna, il maletg live stgirentà – per in curt sguard en la tenda. '
           'Mintga navigatur sa regorda sez. En la fanestra il medem buttun ◐.</li>'
           '<li><b>Stizzar las registraziuns suenter … dis</b> (Parameters → Registraziun, 0 = mai) – ultra dal limit da grondezza. '
