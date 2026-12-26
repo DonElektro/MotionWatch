@@ -4877,6 +4877,16 @@ de Pi-System aktualisieren: «Prüfen» vom Administrator
 fr Mise à jour du système Pi : «Contrôler» par l'administrateur
 it Aggiornamento sistema Pi: «Controlla» dall'amministratore
 rm Actualisar il sistem dal Pi: «Controllar» da l'administratur
+= Picture of the alarm not sent: {0}
+de Bild zum Alarm nicht gesendet: {0}
+fr Image de l'alarme non envoyée : {0}
+it Immagine dell'allarme non inviata: {0}
+rm Maletg da l'alarm betg tramess: {0}
+= Picture of the alarm sent afterwards (without sound)
+de Bild zum Alarm nachgereicht (ohne Ton)
+fr Image de l'alarme envoyée ensuite (sans son)
+it Immagine dell'allarme inviata dopo (senza suono)
+rm Maletg da l'alarm tramess suenter (senza tun)
 = Picture of the message not kept: {0}
 de Bild der Nachricht nicht behalten: {0}
 fr Image du message non gardée : {0}

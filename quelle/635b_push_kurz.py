@@ -446,6 +446,7 @@ _HX_PK = {
     "pre-alarm": ("Voralarm", "pré-alarme", "preallarme", "prealarm"),
     "thermal camera": ("Wärmebild", "caméra thermique", "termocamera", "camera termica"),
     "+{n} more": ("+{n} weitere", "+{n} autres", "+{n} altri", "+{n} ulteriurs"),
+    "Picture of the alarm": ("Bild zum Alarm", "Image de l’alarme", "Immagine dell’allarme", "Maletg da l’alarm"),
     "late, from {t}": ("verspätet, von {t}", "en retard, de {t}", "in ritardo, delle {t}", "tard, da las {t}"),
     "Protection on": ("Schutz ein", "Protection activée", "Protezione attiva", "Protecziun activada"),
     "Protection on - alarms are active": ("Schutz ein – Alarme aktiv", "Protection activée – alarmes actives",

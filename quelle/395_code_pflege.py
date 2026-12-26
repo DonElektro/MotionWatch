@@ -166,11 +166,14 @@ def outbox_once_selftest():
     class _Stop(BaseException):
         pass
 
-    sent, rounds = [], {"n": 0}
+    sent, pics, rounds = [], [], {"n": 0}
 
     class N:
         def _send_main(self, p, jpg, fname):
             sent.append(p["title"]); return 200, "test"
+
+        def _send_pic(self, p, jpg, fname):               # the picture follows on its own, once
+            pics.append((p["title"], jpg)); return True
 
     class W:
         notifier = N()
@@ -198,7 +201,7 @@ def outbox_once_selftest():
         assert outbox_count() == 1
         os.remove = rm
         run()
-        assert sent == ["one"], sent                      # three rounds, the file is still there
+        assert sent == ["one"] and pics == [("one", b"x")], (sent, pics)     # three rounds, the file is still there
         assert len([f for f in os.listdir(_outbox_dir()) if f.endswith(".json")]) == 1 and outbox_count() == 0
         OUTBOX["sent"] = None                             # restart: only the file knows
         run()
@@ -209,7 +212,7 @@ def outbox_once_selftest():
         with open(os.path.join(d, "outbox_sent.json")) as f:
             assert json.load(f) == []
         slp(0.002); outbox_add({"title": "two"}, None, "b.jpg"); run()
-        assert sent == ["one", "two"] and not os.listdir(_outbox_dir())      # the normal way as before
+        assert sent == ["one", "two"] and len(pics) == 1 and not os.listdir(_outbox_dir())      # the normal way as before
         return "sent once although the file stays, also after a restart; normal messages as before"
     finally:
         os.remove, time.sleep = real, slp
