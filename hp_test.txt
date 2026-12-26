@@ -1,0 +1,3 @@
+godot werkzeuge/hp_kiosk_test.gd
+python3 werkzeuge/kaestchen_bilder_hp.py --name alt --alt werkzeuge/kaestchen_alt --max-s 600
+python3 werkzeuge/kaestchen_bilder_hp.py --name neu --max-s 600
