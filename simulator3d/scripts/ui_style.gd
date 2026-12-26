@@ -50,6 +50,7 @@ const KA_HELL := {"bg": Color("#e9e9ed"), "panel": Color("#ffffff"), "karte_aus"
 		"fill": Color("#dadade"), "chev": Color("#66666c"), "sw": Color("#85858d"), "akz": Color("#1f6feb"), "akz_t": Color("#ffffff"),
 		"acc": Color("#1250b5"), "regler": Color("#1f6feb"), "sym": Color("#b34a00"), "an": Color("#ffffff"), "an_t": Color("#111113"),
 		"red": Color("#a3121c"), "grn": Color("#0d5c26"), "org": Color("#8a3800"), "line": Color(0, 0, 0, 0)}
+const KA_LUFT := 8.0                   # free room between a list and its scroll bar
 const KA_RUND := 22                    # --k-rund (Felder, Karten, Knöpfe); kleinere Teile 12
 
 
@@ -370,6 +371,11 @@ static func _theme_werte(t: Theme) -> void:
 		t.set_stylebox("grabber", kind, scroll_box(ka("sw") if kacheln else (Color(AP["mut"], 0.55) if apple else MUT.darkened(0.3)), kind == "VScrollBar"))
 		t.set_stylebox("grabber_highlight", kind, scroll_box(farbe("mut"), kind == "VScrollBar"))
 		t.set_stylebox("grabber_pressed", kind, scroll_box(farbe("acc"), kind == "VScrollBar"))
+	if kacheln:                                        # room between the list and its bar (the bar touched the right fields)
+		for st in ["scroll", "scroll_focus", "grabber", "grabber_highlight", "grabber_pressed"]:
+			var luft := t.get_stylebox(st, "VScrollBar") as StyleBoxFlat
+			luft.content_margin_left += KA_LUFT                   # (the bar takes 8 px more ...)
+			luft.expand_margin_left = -KA_LUFT                    # (... and is drawn as wide as before, at the right)
 
 
 static func scroll_box(col: Color, vertical: bool) -> StyleBoxFlat:
