@@ -46,8 +46,12 @@ func wait(s: float) -> void:
 
 func _bild(nm: String) -> void:
 	if bilder != "" and DisplayServer.get_name() != "headless":
+		RenderingServer.render_loop_enabled = true                 # (drawn only for the picture: much faster without a graphics card)
+		for i in range(5):
+			await process_frame
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png(bilder + nm + ".png")
+		RenderingServer.render_loop_enabled = false
 
 
 func _finger(pos: Vector2) -> void:
@@ -83,6 +87,14 @@ func _fund(id: String, titel: String) -> void:
 	main.entdecken.mark_found(id)
 
 
+func _rucksack() -> void:
+	"""(known, reported in sim-34: the menu opens over the finger, the button misses its release and ignores the next tap - not what
+	is tested here)"""
+	var k = p.touch.knoepfe["rucksack"]
+	k._down = false
+	await _finger(k.get_global_rect().get_center())
+
+
 func _groesse(gr: Vector2i) -> void:
 	var was := "%d × %d" % [gr.x, gr.y]
 	var nm := "%dx%d" % [gr.x, gr.y]
@@ -102,9 +114,13 @@ func _groesse(gr: Vector2i) -> void:
 	await wait(0.3)
 	ok("%s: die Fund-Meldung ist da" % was, box.is_visible_in_tree())
 	var lag := box.get_global_rect()
-	await _finger(p.touch.knoepfe["rucksack"].get_global_rect().get_center())
+	var drauf: Array = p.touch.knoepfe.keys().filter(func(k): return (p.touch.knoepfe[k] as Control).get_global_rect().grow(-0.5).intersects(lag))
+	ok("%s: sie liegt auf keinem runden Knopf %s und ist ganz im Bild %s" % [was, drauf, lag], drauf.is_empty() and root.get_visible_rect().encloses(lag))
+	await _rucksack()
 	await wait(0.2)
 	ok("%s: Finger auf den Rucksack öffnet ihn" % was, p.sachen.menu_offen())
+	if not p.sachen.menu_offen():
+		print("    Rucksack ", p.touch.knoepfe["rucksack"].get_global_rect(), " Meldung ", lag, " unter dem Finger: ", root.gui_get_hovered_control())
 	var tb: Button = p.sachen._menu_box.find_child("touren", true, false)
 	(p.sachen._menu_scroll as ScrollContainer).ensure_control_visible(tb)
 	await wait(0.1)
@@ -136,7 +152,7 @@ func _groesse(gr: Vector2i) -> void:
 	ok("%s: … und bleibt ihre Zeit" % was, box.is_visible_in_tree())
 	ok("%s: … und geht dann von selbst" % was, await _bis(func(): return not box.visible, 4.0))
 	# two finds while the menu is open
-	await _finger(p.touch.knoepfe["rucksack"].get_global_rect().get_center())
+	await _rucksack()
 	await wait(0.2)
 	_fund("test.b", "Fund B")
 	_fund("test.c", "Fund C")
@@ -158,6 +174,7 @@ func _groesse(gr: Vector2i) -> void:
 
 func _run() -> void:
 	await wait(2.0)
+	RenderingServer.render_loop_enabled = false
 	main.eco_idle = false
 	main.weather = "clear"
 	main.bt_season = "sommer"

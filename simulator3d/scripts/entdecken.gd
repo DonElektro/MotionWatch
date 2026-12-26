@@ -832,14 +832,27 @@ func _show_found(id: String) -> void:
 	_found_pic.texture = _tex(str(S["found"][id].get("pic", "")))
 	_found_box.set_meta("id", id)
 	_found_box.visible = true
+	_found_l.custom_minimum_size.x = 0.0
+	_found_l.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_found_l.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	_found_box.reset_size()
 	var vs := get_viewport().get_visible_rect().size
 	_found_box.position = Vector2(maxf(8.0, (_right_edge() - _found_box.size.x) / 2.0), vs.y - _found_box.size.y - 96.0)
 	if vs.x < 600.0 and main.explore != null and main.explore.person_on():
-		_found_box.position.x = maxf(4.0, vs.x - _found_box.size.x - 4.0)
+		var links := 4.0
+		var tk = main.explore.person.touch
+		if tk.visible:                                 # sim-34: beside the edge buttons - a long name lay on the backpack: in more lines
+			var rb: Control = tk.knoepfe["rucksack"]
+			links = rb.position.x + rb.size.x + 8.0
+			if _found_box.size.x > vs.x - 4.0 - links:
+				var w: float = _found_l.size.x - (_found_box.size.x - (vs.x - 4.0 - links))
+				_found_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				_found_l.custom_minimum_size.x = maxf(80.0, w)
+				_found_l.size = Vector2(maxf(80.0, w), 0)
+				_found_box.reset_size()
+				_found_box.reset_size.call_deferred()     # (the wrapped lines know their height only later)
+		_found_box.position.x = maxf(links, vs.x - _found_box.size.x - 4.0)
 		_found_box.position.y = vs.y * 0.4         # phone, exploring as the figure: below are its buttons and the stick
-	_found_l.custom_minimum_size.x = 0.0
-	_found_l.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	if main.explore != null and main.explore.person_on() and main.explore.person.touch.quer():   # phone across: at the bottom, between them
 		var m: Rect2 = main.explore.person.touch.mitte()
 		if _found_box.size.x > m.size.x:                # (a long name is cut with «…», the book has it whole)
