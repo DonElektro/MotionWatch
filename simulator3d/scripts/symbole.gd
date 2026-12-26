@@ -6,6 +6,7 @@ extends Node
 ##     auf Knöpfen als Button.icon, vor Schaltern / Reglern als TextureRect (main.gd _ui_control)
 ##   * lead(text): steht vorne ein bekanntes Emoji, kommt [Symbol, Rest des Textes] zurück
 ##   * clean(text): reiner Text - Emoji weg (ohne Lücke vor Satzzeichen); steht nur ein Emoji da, ein kurzes Wort
+##   * setze(label, text): wie clean, aber sofort und mit dem gezeichneten Symbol an der Stelle des Emoji
 ##   * als Knoten (main.gd fügt ihn ein): schaut alle 1.5 s die sichtbaren Knöpfe, Beschriftungen und Hinweise durch und
 ##     ersetzt, was noch Emoji enthält (auch Texte, die erst später gesetzt werden, z. B. Statuszeilen)
 ## Die Seiten von MoveEye (Browser) behalten ihre Emoji - es geht nur um das Fenster des Simulators.
@@ -228,6 +229,51 @@ static func tex(kind: String, px := 18, col = null) -> Texture2D:
 	return t
 
 
+static func setze(l: Label, t: String, col = null) -> void:
+	"""für Beschriftungen, die der Aufräumer unten zu spät oder nie erwischt (jedes Bild neu gesetzt, nur kurz da): der Text steht
+	sofort ohne fehlende Zeichen da, ein bekanntes Emoji wird an seiner Stelle gezeichnet (auch mitten im Text, zentriert, umbrochen)"""
+	if str(l.get_meta("sym_roh", "")) == t and l.text == str(l.get_meta("sym_text", "")):
+		return
+	var font := l.get_theme_font("font")
+	var fs := l.get_theme_font_size("font_size")
+	var px := int(round(fs * 1.15))
+	var platz := String.chr(0xA0).repeat(int(ceil((px + 2.0) / maxf(1.0, font.get_string_size(String.chr(0xA0), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x))))
+	var o := ""
+	var marken := []                                 # [Stelle im Text, Symbol]
+	var i := 0
+	while i < t.length():
+		var u := t.unicode_at(i)
+		if not is_emo(u):
+			o += t[i]
+		elif ICON.has(t[i]):
+			marken.append([o.length(), ICON[t[i]]])
+			o += platz
+		elif font.has_char(u) and u < 0xFE00:         # ⬆ ⬅ ➡ ⬇: hat die Rückfallschrift (schrift/symbole.ttf)
+			o += t[i]
+		i += 1
+	if not l.has_meta("sym_roh"):
+		l.draw.connect(func(): _male(l))
+	l.set_meta("sym_roh", t)
+	l.set_meta("sym_text", o)
+	l.set_meta("sym_marken", marken)
+	l.set_meta("sym_px", px)
+	l.set_meta("sym_col", col)
+	l.text = o
+	l.queue_redraw()
+
+
+static func _male(l: Label) -> void:
+	if l.text != str(l.get_meta("sym_text", "")):
+		return                                       # inzwischen von anderswo neu beschriftet
+	var px := int(l.get_meta("sym_px"))
+	for m in l.get_meta("sym_marken"):
+		var r := l.get_character_bounds(int(m[0]))
+		if r.size.y > 0.0:
+			var c = l.get_meta("sym_col")
+			l.draw_texture_rect(tex(str(m[1]), px * 2, c if c != null else COL.get(m[1], l.get_theme_color("font_color"))),
+					Rect2(r.position + Vector2(1.0, (r.size.y - px) * 0.5), Vector2(px, px)), false)
+
+
 static func icon_rect(kind: String, px := 18) -> TextureRect:
 	var tr := TextureRect.new()
 	tr.texture = tex(kind, px)
@@ -286,7 +332,7 @@ func sweep(n: Node) -> void:
 						fixed += 1
 		elif ch is Label:
 			var l := ch as Label
-			if has_emo(l.text):
+			if has_emo(l.text) and l.text != str(l.get_meta("sym_text", "")):   # (setze() hat ihn schon richtig gesetzt)
 				l.text = clean(l.text)
 				fixed += 1
 			if has_emo(l.tooltip_text):

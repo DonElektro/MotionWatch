@@ -16,7 +16,7 @@ R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--name", default="bild")
-    p.add_argument("--projekt", default="simulator3d", help="Ordner des Simulators (relativ zum Stand)")
+    p.add_argument("--alt", default="", help="Ordner mit alten Skripten (*.gd): liegen nur für diesen Lauf in simulator3d/scripts")
     p.add_argument("--max-s", type=int, default=900)
     a = p.parse_args()
     godot = os.environ.get("GODOT", "")
@@ -39,6 +39,21 @@ def main():
             print("xvfb-run fehlt")
             return 1
         vor = ["xvfb-run", "-a", "-s", "-screen 0 1280x720x24"]
+    skripte, neu = os.path.join(R, "simulator3d", "scripts"), {}
+    for f in sorted(os.listdir(os.path.join(R, a.alt))) if a.alt else []:
+        if f.endswith(".gd"):
+            with open(os.path.join(skripte, f), "rb") as h:
+                neu[f] = h.read()
+            shutil.copyfile(os.path.join(R, a.alt, f), os.path.join(skripte, f))
+    try:
+        return laeufe(a, godot, aus, env, vor)
+    finally:
+        for f, inhalt in neu.items():
+            with open(os.path.join(skripte, f), "wb") as h:
+                h.write(inhalt)
+
+
+def laeufe(a, godot, aus, env, vor):
     rc = 1
     for was in ("kalt_", ""):
         print("DURCHGANG", was or "zählt", flush=True)
@@ -46,13 +61,13 @@ def main():
                       os.path.join(R, "werkzeuge", "kaestchen_bilder.gd"), "--", "--no-update", "--no-tour",
                       "--aus", os.path.join(aus, a.name + "_" + was)]
         try:
-            rc = subprocess.run(argv, cwd=os.path.join(R, a.projekt), env=env, timeout=a.max_s).returncode
+            rc = subprocess.run(argv, cwd=os.path.join(R, "simulator3d"), env=env, timeout=a.max_s).returncode
         except subprocess.TimeoutExpired:
             print("Zeit um (%d s)" % a.max_s)
             rc = 1
     n = sorted(f for f in os.listdir(aus) if f.startswith(a.name + "_") and "_kalt_" not in f and f.endswith(".png"))
     print(len(n), "Bilder:", ", ".join(n))
-    return rc if rc else (0 if len(n) >= 16 else 1)
+    return rc if rc else (0 if len(n) >= 19 else 1)
 
 
 if __name__ == "__main__":

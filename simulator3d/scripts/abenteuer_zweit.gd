@@ -37,6 +37,7 @@ const Board = preload("res://scripts/abenteuer_bestenliste.gd")
 const Karte = preload("res://scripts/bergtal_abenteuer_karte.gd")
 const Quality = preload("res://scripts/quality.gd")
 const Qr = preload("res://scripts/qr.gd")
+const Sym = preload("res://scripts/symbole.gd")       # gezeichnete Symbole statt fehlender Emoji
 const ZB = preload("res://scripts/zweit_bild.gd")      # der gemeinsame Teil «Bildschirm wechselnd» (auch maggie_zwei.gd)
 
 const MODES := ["allein", "gemeinsam", "rollen", "wettrennen"]
@@ -626,7 +627,7 @@ func _hud() -> void:
 			tx += "   📍 %d m %s" % [int((pl[i]["pos"] as Vector2).distance_to(q)), _arrow(i, q)]
 		var dv := int(pl[i]["dev"])
 		tx += "   " + (T.t("Controller") if dv >= 0 else (T.t("Tastatur") + (" W A S D" if i == 0 else " I J K L")))   # Text statt 🎮 / ⌨ (die Schrift hat sie nicht, wie maggie_zwei)
-		c.text = tx
+		Sym.setze(c, tx)                                     # 🏁 / 📍 gezeichnet: der Text kommt jedes Bild neu
 	if mode == "rollen" and _role_box != null:
 		var dv2 := int(pl[1]["dev"])
 		_role_lab.text = "2 · %s - %s\n%s" % [names[1], T.t("MoveEye und Karte"), (T.t("Controller: Linker Stick = Kopf drehen · A Licht · X Foto (Belegung «Wächter»)") if dv2 >= 0 else T.t("Kein zweiter Controller: MoveEye mit der Maus im Bedienfeld bedienen"))]
@@ -871,7 +872,7 @@ func _pending_tick() -> void:
 func _say(t: String) -> void:
 	main.start_info = t
 	if _msg != null:
-		_msg.text = t
+		Sym.setze(_msg, t)
 		_msg_t = now() + 4.0
 
 

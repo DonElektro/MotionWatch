@@ -336,7 +336,9 @@ func _rucksack_bauen(gross: bool) -> void:
 func _klapp_kopf(name_: String, gross: bool) -> void:
 	var b := Button.new()
 	b.name = "klapp_" + name_
-	b.text = T.t(name_) + ("  ⌄" if bool(_auf.get(name_, false)) else "  ›")
+	b.text = T.t(name_) + ("" if bool(_auf.get(name_, false)) else "  ›")
+	if bool(_auf.get(name_, false)):
+		b.draw.connect(_pfeil_offen.bind(b))                  # «⌄» gezeichnet: das Zeichen fehlt in der Schrift (leeres Kästchen)
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.focus_mode = Control.FOCUS_NONE
 	b.custom_minimum_size = Vector2(0, 44 if gross else 34)
@@ -344,6 +346,13 @@ func _klapp_kopf(name_: String, gross: bool) -> void:
 	b.pressed.connect(func(): _klappe(name_))
 	_body.add_child(b)
 	_knoepfe["klapp:" + name_] = b
+
+
+func _pfeil_offen(b: Button) -> void:
+	var fs := b.get_theme_font_size("font_size")
+	var x := b.get_theme_stylebox("normal").get_margin(SIDE_LEFT) + b.get_theme_font("font").get_string_size(b.text + "  ", HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var m := Vector2(x + 5.0, b.size.y * 0.5 + 1.0)
+	b.draw_polyline(PackedVector2Array([m + Vector2(-4, -2), m + Vector2(0, 2), m + Vector2(4, -2)]), b.get_theme_color("font_color"), 1.8, true)
 
 
 func _klappe(name_: String) -> void:

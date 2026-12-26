@@ -5,6 +5,7 @@ extends VBoxContainer
 
 const UI = preload("res://scripts/ui_style.gd")
 const Scenes = preload("res://scripts/scenes.gd")
+const Sym = preload("res://scripts/symbole.gd")
 
 var main
 var bubble: Label
@@ -107,11 +108,11 @@ func _build() -> void:
 
 func _title(t: String) -> void:
 	var l := Label.new()
-	l.text = t
 	l.add_theme_font_override("font", UI.heading_font())
 	l.add_theme_font_size_override("font_size", 19)
 	l.add_theme_color_override("font_color", Color("#ffd166"))
 	add_child(l)
+	Sym.setze(l, t)
 
 
 func _grid() -> GridContainer:
@@ -180,7 +181,7 @@ func _tile(parent: Control, text: String, col: Color, thumb: String, icon: Strin
 
 func say(t: String) -> void:
 	if bubble != null:
-		bubble.text = t
+		Sym.setze(bubble, t)
 
 
 func _kids_game() -> void:
@@ -339,7 +340,7 @@ func _won(text: String, at: Control) -> void:
 	if not is_visible_in_tree():                          # exploring: the panel is hidden, so say it in the world
 		main._say("⭐ " + text, main.rig.global_position + Vector3(0, 1.5, 0), Color("#ffd166"), main.HELPER_LAYER)
 	if _mtitle != null and is_instance_valid(_mtitle):
-		_mtitle.text = "Missionen  ⭐ %d" % main.kids_stars
+		Sym.setze(_mtitle, "Missionen  ⭐ %d" % main.kids_stars)
 	for i in range(3):
 		_fun(at if at != self else marmot, Color("#ffd166"))
 		await get_tree().create_timer(0.25).timeout

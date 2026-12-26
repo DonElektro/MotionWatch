@@ -88,7 +88,7 @@ func _zeichen() -> void:
 	bg.size = Vector2(1280, 720)
 	l.add_child(bg)
 	var x := 0
-	for ch in "⌄›✋👁📍🏁⭐★☆▶⬆↖⬅↙⬇↘➡↗⟲⟳▲▼▾▸●✓✗✕↻⛶":
+	for ch in "⌄›✋👁📍🏁⭐★☆▶⬆↖⬅↙⬇↘➡↗⟲⟳▲▼▾▸●✓✗✕↻⛶◷◻〰":
 		var lb := Label.new()
 		lb.text = "%s\nU+%X\n%s" % [ch, ch.unicode_at(0), "ohne" if ohne_form(ch) else "da"]
 		lb.add_theme_font_size_override("font_size", 26)
@@ -125,7 +125,8 @@ func _run() -> void:
 func _figur() -> void:
 	var ex = main.explore
 	ex.frei_erkunden()
-	await wait(2.0)
+	await wait(4.0)
+	await _foto("uhr")
 	ex.figur_gestalten(true)
 	var g = ex.person.gestalten
 	g.druecke("reiter:gesicht")
@@ -137,6 +138,28 @@ func _figur() -> void:
 	ex.figur_gestalten(false)
 	ex.set_on(false)
 	await wait(1.0)
+	await _abzeichen()
+
+
+func _abzeichen() -> void:
+	"""die Liste vom Schluss des Hospizes, allein auf dunklem Grund"""
+	var l := CanvasLayer.new()
+	l.layer = 120
+	root.add_child(l)
+	var bg := ColorRect.new()
+	bg.color = Color("#111822")
+	bg.size = Vector2(1280, 720)
+	l.add_child(bg)
+	var v := VBoxContainer.new()
+	v.position = Vector2(40, 40)
+	bg.add_child(v)
+	main.horror.spiel.abzeichen_zeile(v)
+	await process_frame
+	await process_frame
+	await _foto("abzeichen_sofort")
+	await wait(2.0)
+	await _foto("abzeichen_2s")
+	l.queue_free()
 
 
 func _kinder() -> void:
