@@ -84,3 +84,6 @@ Regel 8.9 ist neu (Kürzel-Knöpfe unter der letzten Nachricht jedes Zuges), 1.1
 
 ## 52 · 26.12.2026, 17:52 · REGEL
 Regel 8.9 ist neu (neues Aussehen der Kürzel-Knöpfe, Vorlage `Kuerzel_Knoepfe.html` auf der Seite «Regeln»), freigegeben, Nr. haupt-22. Ersetzt die Fassung aus Nr. 51. Zusammen mit Nr. 49 bis 51 bestätigen.
+
+## 53 · 26.12.2026, 18:02 · REGEL
+Regel 8.9 ist neu (Kürzel-Knöpfe «Klein», Vorlage `Kuerzel_Knoepfe.html`, dazu `Kuerzel_Zusatz.md`), freigegeben, Nr. haupt-23. Ersetzt die Fassung aus Nr. 52. Bitte kurz bestätigen.

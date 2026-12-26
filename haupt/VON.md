@@ -42,3 +42,6 @@ Regel 8.9 ist neu (Kürzel-Knöpfe), 1.15 angepasst, freigegeben, Nr. haupt-21. 
 
 ## 14 · 26.12.2026, 17:52 · REGEL
 Regel 8.9 ist neu (neues Aussehen der Kürzel-Knöpfe, Vorlage als eigene Datei), freigegeben, Nr. haupt-22. Gilt für alle Chats.
+
+## 15 · 26.12.2026, 18:02 · REGEL
+Regel 8.9 ist neu (Kürzel-Knöpfe «Klein»), freigegeben, Nr. haupt-23. Gilt für alle Chats.
