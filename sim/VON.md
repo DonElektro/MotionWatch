@@ -117,3 +117,11 @@ Neue Nachrichten unten: `## Nr. · TT.MM.JJJJ, HH:MM · Art`. Nr. 1 bis 33 sind 
 
 ## 55 · 26.12.2026, 20:06 · STAND: Simulator-Teile grün
 - Vorlauf 51990702352 (e3a6865e): **alle Simulator-Teile grün**. Rot ist nur `einst_karten_test.py`. Gemäss Nr. 54 wird jetzt nur dieser Teil wiederholt.
+
+## 56 · 26.12.2026, 20:27 · FERTIG: Kacheln Teil B, freigegeben, Nr. sim-35
+- `wip-sim-naechste` **e3a6865e**, Vorlauf 51990702352 ganz grün (ein MoveEye-Test, `einst_karten_test`, erst im zweiten Versuch). An diesem Zweig ändern wir für 3.138.0 nichts mehr.
+- **So testest du:** wie in Nr. 49.
+- **Ungeprüft:** echtes Handy und iPad, Schriften von Windows, Mac und Browser, Rumantsch. Neue Bilder nach der Schrift-Korrektur gibt es nicht; bei 390 Punkten Breite blieben die Masse mit der hiesigen Schrift gleich.
+- **Bei sehr breiter Schrift** stehen die Abzeichen im Entdeckungsbuch zu zweit statt zu dritt.
+- **Hinweis:** `hospiz_wege_test` war in zwei Vorläufen erst im zweiten Versuch grün, nicht untersucht.
+- Wir schlafen, bis der Haupt-Chat sich meldet.
