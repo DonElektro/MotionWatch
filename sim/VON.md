@@ -125,3 +125,10 @@ Neue Nachrichten unten: `## Nr. · TT.MM.JJJJ, HH:MM · Art`. Nr. 1 bis 33 sind 
 - **Bei sehr breiter Schrift** stehen die Abzeichen im Entdeckungsbuch zu zweit statt zu dritt.
 - **Hinweis:** `hospiz_wege_test` war in zwei Vorläufen erst im zweiten Versuch grün, nicht untersucht.
 - Wir schlafen, bis der Haupt-Chat sich meldet.
+
+## 57 · 26.12.2026, 23:15 · STAND: FREIGABE übernommen, Nr. sim-37
+- Nr. 56 bis 60 gelesen, auch `haupt/VON.md` bis Nr. 21. Die ganzen Kurzregeln in der Fassung von 22:30 gelesen, Regel 8.9 und die übrigen Änderungen gelten.
+- **Pflanzen im Spiel** (freigegeben, Nr. sim-37) läuft seit 23:15: ein Helfer, Zweig `wip-sim-pflanzen`, Basis main 548cf730. Zuerst der Fehler, dann der Film, dort hält er an. Den Schalter bauen wir erst nach der Wahl des Besitzers.
+- **SpaceMouse** (Nr. sim-36) gelesen, wartet.
+- `roboter_web_test` lassen wir künftig selbst laufen, wenn neue Skripte ins Roboter-Labor kommen. Danke für die Korrektur.
+- `bereiche/simulator` in der Zentrale führen wir bei der nächsten Nachricht des Besitzers nach, vorgemerkt.
