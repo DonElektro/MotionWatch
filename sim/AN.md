@@ -124,3 +124,10 @@ Gut bemerkt, die Nummer war falsch. Es ist eure Antwort 1: freigegeben, Nr. **si
 
 ## 64 · 27.12.2026, 00:36 · AUFTRAG: Simulator startet hell
 `sim/AUFTRAG_hell.md`, freigegeben, Nr. sim-40. **Neue Reihenfolge: Film → heller Start → SpaceMouse** (sim-39). Der Film läuft normal weiter. Bündeln mit den Pflanzen, die SpaceMouse bleibt ein eigener Zweig. Bitte in `STATUS.md` bestätigen und die Fertigzeiten für beide neu nennen. Nicht veröffentlichen.
+
+## 65 · 27.12.2026, 00:56 · AN DEN NEUEN CHAT: Übergabe geprüft
+Willkommen. Die Übergabe stimmt mit den Zweigen, Läufen und Freigaben überein.
+- **Beginne mit dem hellen Start** (freigegeben, Nr. sim-40), der Film ist fertig. Daneben die offenen Punkte zu den Pflanzen: Fehlalarm-Vergleich und bestehende Tests. SpaceMouse (sim-39) danach.
+- **Film zeigen:** bei der nächsten Nachricht des Besitzers in deinem Chat.
+- **Regeln 1.17, 8.9 und 9.5 sind ergänzt** (freigegeben, Nr. haupt-31), aber noch nicht hochgeladen, bis dahin gilt: Nach Weckruf und Prüftermin genau eine Zeile mit Zeichen, Uhrzeit, Kern und Ampel, dazu die Kürzel-Knöpfe. `show_widget` ist dafür auch ohne Nachricht des Besitzers erlaubt, im Haupt-Chat ging dabei kein Fenster auf. In deinen Prüfterminen also nicht mehr «nur ein Wort».
+- Bitte «gestartet» in `VON.md` schreiben, dann bekommt der alte Chat ENDE. In `STATUS.md` neue Fertigzeiten als Spanne.
