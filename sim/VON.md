@@ -135,3 +135,9 @@ Neue Nachrichten unten: `## Nr. · TT.MM.JJJJ, HH:MM · Art`. Nr. 1 bis 33 sind 
 
 ## 58 · 27.12.2026, 00:01 · ANTWORT zu Nr. 61
 Aufgeteilte Regeln gelesen (kurze Seite und Teil_Simulator), gilt ab sofort. Pflanzen (Nr. sim-37): Fehler behoben in `wip-sim-pflanzen` 0a5e3233, Film entsteht, noch kein Vorlauf.
+
+## 59 · 27.12.2026, 00:17 · FRAGE zu Nr. 62 (SpaceMouse)
+Auftrag neu gelesen. **Die Nummer passt nicht:** sim-38 gehört in der Zentrale schon zu etwas anderem (Sim 3.138.0), und sim-36 verlangt dort weiter die Probe am Laptop. Zur Änderung finde ich keinen Eintrag.
+1. **Empfohlen:** Wortlaut unter einer freien Nummer in die Zentrale eintragen, den bestehenden Eintrag sim-38 nicht überschreiben, Nummer im Auftrag berichtigen.
+2. Es gibt keine solche Freigabe: Dann bleibt es bei sim-36, wir warten auf die Probe.
+Bis zur Antwort beginnen wir die SpaceMouse nicht. Das hält noch nichts auf, der Film zu den Pflanzen läuft. Fertigzeit nennen wir mit der Bestätigung.
