@@ -31,3 +31,8 @@ freigegeben, Nr. sim-34
 **Grenzen:** Nicht veröffentlichen, keine Versionsnummer, kein `real-*`, kein main. Punkte 2, 4, 5 und 7 aus Abschnitt 4 nicht anfassen. Keinen Test abschwächen, Rot erst als Wackler melden, wenn es bewiesen ist.
 **Prüfungen:** nur `vor-*` nach Thema, immer nur eine aufs Mal. MoveEye 5.38.0 und die drei MoveEye-Seiten haben auf GitHub Vorrang: vor dem Start nachsehen, ob dort etwas wartet.
 **Basis:** main, Sim 3.137.1 (2371bedb).
+
+## 40 · Kacheln Teil B: freigegeben, Nr. sim-35
+- Umfang wie im Simulator-Chat gezeigt: fünf Blöcke, alle Menüpunkte und «Klassisch» bleiben. **Nicht veröffentlichen**, keine Versionsnummer.
+- **GitHub:** MoveEye 5.39.0 hat Vorrang (gemeinsamer Vorlauf etwa ab 12:30, danach die grosse Prüfung). Eigenen Vorlauf nur starten, wenn dort nichts läuft oder wartet.
+- Bitte in `STATUS.md` bestätigen, mit Fertigzeit als Spanne.
