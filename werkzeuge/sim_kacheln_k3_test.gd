@@ -2,6 +2,7 @@ extends "sim_stil_test.gd"
 ## Stil «Kacheln», Teil B, Block 4 und 5 (Nr. sim-35): Pausenmenüs der Spiele, Fundbuch, Figur, Rucksack mit Tagestouren · Werkstatt,
 ## Roboter-Labor, Entwickler, Kinder-Modus, TV (kacheln_fenster.gd, kachel_knopf.gd). Hilfen: sim_stil_test.gd.
 ##   cd simulator3d && HOME=<test-home> <godot> --headless --path . -s "$PWD/../werkzeuge/sim_kacheln_k3_test.gd" -- --no-update --no-tour
+## Dieser Teil: Kinder, TV, Entwickler, Werkstatt; dazu sim_kacheln_k3b_test.gd und sim_kacheln_k3c_test.gd (gemeinsamer Code nur hier).
 ##   nur einige: --nur kit,fundbuch · Bilder (nicht headless): --bilder ORDNER [--stile apple,kacheln]
 ## Je Menü, während es offen ist: Klassisch -> Liste -> Kacheln -> Liste -> Klassisch; dieselben Punkte in derselben Reihenfolge mit denselben
 ## Funktionen; Klassisch und Liste danach genau wie vorher; in Kacheln bei 390 × 844, 844 × 390 und 1280 × 800, dunkel und hell: Tippflächen
@@ -11,6 +12,9 @@ extends "sim_stil_test.gd"
 
 const GR := {"handy": Vector2i(390, 844), "quer": Vector2i(844, 390), "pc": Vector2i(1280, 800)}
 const MENUES := ["kinder", "tv", "dev", "werkstatt", "werkseite", "labor", "figur", "figur_sack", "rucksack", "touren", "local", "maggie", "hospiz", "kit", "fundbuch"]
+# three files, about five minutes each (all fifteen in one were too long for the CI): this one, …_k3b_test.gd and …_k3c_test.gd
+const TEILE := {"K3": ["kinder", "tv", "dev", "werkstatt", "werkseite"], "K3b": ["labor", "figur", "figur_sack", "rucksack", "touren"],
+		"K3c": ["local", "maggie", "hospiz", "kit", "fundbuch"]}
 # menus that have no × today (reported, not added): what closes them instead
 const OHNE_X := {"kinder": "Umschalter Erwachsene", "tv": "Taste T", "dev": "× der Fensterleiste", "figur": "Fertig", "figur_sack": "Fertig",
 		"local": "Weiterspielen", "kit": "Weiterspielen"}
@@ -20,6 +24,11 @@ var bilder := ""
 var nur: Array = []
 var zahl := {}
 var _balken := 0                         # how many scroll bars were measured
+
+
+func teil() -> String:
+	"""which part of TEILE this file tests"""
+	return "K3"
 
 
 func _initialize() -> void:
@@ -410,7 +419,13 @@ func wait(s: float) -> void:
 
 func _run() -> void:
 	bilder = _arg("--bilder", "")
-	nur = Array(_arg("--nur", ",".join(MENUES)).split(","))
+	var alle := []
+	for t in TEILE:
+		alle.append_array(TEILE[t])
+	eq("jedes Menü steht genau einmal in den drei Teilen", alle, MENUES)
+	nur = Array(_arg("--nur", ",".join(TEILE[teil()])).split(","))     # (--nur: any of the fifteen, in every file)
+	for m in nur:
+		ok("Menü «%s» gibt es" % m, m in MENUES)
 	if bilder != "":
 		DirAccess.make_dir_recursive_absolute(bilder)
 		RenderingServer.render_loop_enabled = false
@@ -432,9 +447,9 @@ func _run() -> void:
 	print("Punkte je Menü: ", zahl)
 	print("Rollbalken gemessen: ", _balken)
 	if errs.is_empty():
-		print("Kacheln-K3-Test OK")
+		print("Kacheln-%s-Test OK" % teil())
 		quit(0)
 	else:
 		for e in errs:
-			printerr("SCRIPT ERROR: Kacheln-K3-Test: " + str(e))
+			printerr("SCRIPT ERROR: Kacheln-%s-Test: " % teil() + str(e))
 		quit(1)

@@ -5664,6 +5664,8 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `sim_kacheln_k1_test.gd` – Nr. sim-35, Block 1 und 2: Stil «Kacheln» für die Blätter am Handy (Szene, Tageszeit, Besuch, Schutz), Karte / Gerät / Kamera gross, die
 - `sim_kacheln_k2_test.gd` – Nr. sim-35: Stil «Kacheln» in Vorlagen, Gegenstände, Karte (Ort wählen), Aufstellen, Prüfstand, Spiel-Assistent, Entdeckungsbuch, Spielstände.
 - `sim_kacheln_k3_test.gd` – Stil «Kacheln», Teil B, Block 4 und 5 (Nr. sim-35): Pausenmenüs der Spiele, Fundbuch, Figur, Rucksack mit Tagestouren · Werkstatt,
+- `sim_kacheln_k3b_test.gd` – Stil «Kacheln», Teil B, Block 4 und 5 (Nr. sim-35), Teil «K3b»: Roboter-Labor, Figur gestalten, Rucksack, Tagestouren.
+- `sim_kacheln_k3c_test.gd` – Stil «Kacheln», Teil B, Block 4 und 5 (Nr. sim-35), Teil «K3c»: Pausenmenüs (Spiel am PC, Maggie, Hospiz, Karte des Grossvaters), Fundbuch.
 - `sim_kaestchen_test.gd` – Keine leeren Kästchen auf Rechnern ohne Emoji-Schrift (Linux). Geprüft wird nur gegen die eigenen Schriften des Simulators (Open Sans
 - `sim_kamera_zurueck_test.py` – Test «Simulator aus – die echte Kamera kommt zurück» (Teile 340 sim_set, 440 Zusatzkameras, 210 open_source).
 - `sim_linien_test.py` – Test «zwei Simulator-Linien mit eigenem Code» (Besitzer 22.12.2026, Teile 180 / 639zzzzzzzzzzzzzh) gegen ein LAUFENDES MoveEye.
