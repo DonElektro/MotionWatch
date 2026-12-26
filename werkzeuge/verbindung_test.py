@@ -223,6 +223,30 @@ def schalter(seite, base, cfg, bilder):
         ok(not pg.fehler, "%d px Schalter: keine JS-Fehler %s" % (w, pg.fehler[:3])); ctx.close()
 
 
+def teil_ohne(datei, tmp):
+    """ohne Zusatz-ZIP (Zustand, Rückfragen und Karten stehen darin): das Pi-Fenster fragt trotzdem vor jedem Wechsel, nichts stürzt ab"""
+    print("A2) ohne Zusatz-ZIP", flush=True)
+    import types
+    os.environ["MOTIONWATCH_HOME"] = os.path.join(tmp, "ohne"); d = os.path.join(tmp, "nur_py"); os.makedirs(d)
+    ns = laden(shutil.copy(datei, d)); ns["CFG"]["lang"] = "de"
+    ok("cn_view" not in ns and "cn_ask" not in ns, "die ausgelagerten Funktionen fehlen wirklich")
+    fragen, getan, ja = [], [], [False]
+    mb = types.ModuleType("tkinter.messagebox"); mb.askyesno = lambda t, x, parent=None: (fragen.append(x), ja[0])[1]
+    tk = types.ModuleType("tkinter"); tk.messagebox = mb
+    ns.update(hotspot_password=lambda *a: "", netauto_pause=lambda *a: None, hotspot_switch_later=lambda *a: getan.append(a))
+    alt = {k: sys.modules.get(k) for k in ("tkinter", "tkinter.messagebox")}
+    sys.modules.update({"tkinter": tk, "tkinter.messagebox": mb})
+    try:
+        app = types.SimpleNamespace(root=None)
+        ns["cn_tk_own"](app, True); ok(len(fragen) == 1 and not getan, "«Nein»: nichts geschaltet")
+        ja[0] = True; ns["cn_tk_own"](app, False); ok([a[0] for a in getan] == [False], "«Ja»: geschaltet")
+        ok(ns["cn_tk_ask"](app, "connect", "Netz-7") and "Netz-7" in fragen[-1] and "Du könntest die Verbindung zu MoveEye verlieren." in fragen[-1], "die Frage ist verständlich, auf Deutsch: %r" % fragen[-1])
+        ns["cn_tk_top"](app, None); ok(True, "Karten im Pi-Fenster: ausgelassen, kein Absturz")
+    finally:
+        for k, v in alt.items():
+            sys.modules.pop(k, None) if v is None else sys.modules.__setitem__(k, v)
+
+
 def teil_b(datei, tmp, bilder):
     print("B) Seite im Browser (Demo, erfundenes nmcli)", flush=True)
     from playwright.sync_api import sync_playwright
@@ -482,7 +506,7 @@ def main():
             return innen(datei, a.bilder)
         print("Verbindung-Test · " + os.path.basename(datei), flush=True)
         if "a" in a.teile:
-            teil_a(datei, tmp)
+            teil_a(datei, tmp); teil_ohne(datei, tmp)
         if "b" in a.teile:
             teil_b(datei, tmp, a.bilder)
         if "c" in a.teile:

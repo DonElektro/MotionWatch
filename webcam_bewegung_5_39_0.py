@@ -71389,11 +71389,11 @@ false
 "rm":"L’emprim cun maletg, uschiglio immediat sco text. Ils messadis da current ed accu spetgan fin che la rait è qua."
 },
 "link":{
-"de":"Zu den Nachrichten ›",
-"en":"To the messages ›",
-"fr":"Vers les messages ›",
-"it":"Ai messaggi ›",
-"rm":"Tar ils messadis ›"
+"de":"Zu den Push-Nachrichten ›",
+"en":"To the push messages ›",
+"fr":"Vers les messages push ›",
+"it":"Ai messaggi push ›",
+"rm":"Tar ils messadis da push ›"
 }
 },
 {
