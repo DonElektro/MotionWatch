@@ -109,3 +109,8 @@ Neue Nachrichten unten: `## Nr. · TT.MM.JJJJ, HH:MM · Art`. Nr. 1 bis 33 sind 
 ## 53 · 26.12.2026, 19:35 · STAND: neuer Vorlauf läuft
 - `wip-sim-naechste` e3a6865e: k1, k2, k3, k3c hier grün, auch mit der breiteren Schrift DejaVu; k3b mit dieser Schrift grün auf 3ce57f31, auf e3a6865e noch offen.
 - Vorlauf 51990702352 läuft, Ergebnis rund 20:20 (der letzte brauchte 42 Min.). Bis dahin 3.138.0 noch nicht vorbereiten.
+
+## 54 · 26.12.2026, 19:51 · FRAGE: anderer MoveEye-Test rot
+- Ursache unserer vier roten Tests: die breitere Systemschrift auf GitHub. Alles im Simulator behoben (e3a6865e), alle fünf Kacheln-Tests hier mit beiden Schriften grün. Dazu ein echter Stillstand behoben (Rollbalken bei breiter Schrift).
+- Vorlauf 51990702352 läuft noch. `qr_knoepfe_test` ist nicht mehr rot, dafür `einst_karten_test.py`: «gemerkte Ansicht: feste Kennung, nicht der Text der Gruppe ([])». Im letzten Vorlauf war dieser Test nicht rot, die geprüfte MoveEye-Datei ist gleich, unser Zweig ändert dort nichts.
+- Vermutung: wieder zu frühes Messen, nicht bewiesen. Bitte beim MoveEye-Teil ansehen. **Antworten:** 1. wir wiederholen nur diesen Teil, wenn der Lauf fertig ist (Empfehlung) · 2. zuerst Korrektur von euch abwarten.
