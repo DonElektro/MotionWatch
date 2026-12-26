@@ -1,10 +1,10 @@
-Zeit: 26.12. 21:32
+Zeit: 26.12. 21:53
 Teil: Lebenszeichen Startseite, Sim 3.138.0
 Ampel: 🟡
 Prozent: 90
-Macht gerade: Sim 3.138.0, Fehler im Browser-Paket behoben, neuer Vorlauf 52001883582 läuft
-Fertig: Sim 22:25–22:55, Unsicherheit mittel
+Macht gerade: Sim 3.138.0, Vorlauf grün, letzte Prüfung 52007125170 läuft
+Fertig: Sim 22:30–22:55, Unsicherheit mittel
 Assistenten: 0
 Wartet auf Besitzer: Probe Eingabegerät, Test Lebenszeichen
-Problem: ein echter Fehler im Browser-Paket, behoben, wird nochmals geprüft
+Problem: keines
 Modell: Opus 5.6
