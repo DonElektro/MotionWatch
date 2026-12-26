@@ -247,7 +247,7 @@ SS_JS = r"""<script>
       rows: () => { const b = ST().battery || {}; if (!b.on || !num(b.pct)) return [[null, T("MoveEye knows no battery value yet (Settings → Battery).")]];
         const uc = !!b.unclear, net = b.src === "ups" && !b.on_battery && !uc;     // uc: mains or battery not readable (100)
         return [[T("Charge"), Math.round(b.pct) + " %" + (b.src === "estimate" ? " (" + T("estimated") + ")" : "")],
-          b.charging || net || uc ? null : row(T("Enough for about"), num(b.hours) ? fh(b.hours) : null),
+          b.charging || net || uc ? null : row(T("Enough for about"), num(b.hours) ? (b.est ? T("estimated") : fh(b.hours)) : null),
           [T("Power source"), uc ? "❔ " + T("Mains or battery? Unclear") : b.charging ? "🔌 " + T("charging ") : net ? "🔌 " + T("from the mains") : "🔋 " + T("from the battery")],
           b.charging && num(b.full_min) && b.full_min ? [T("full in"), fh(b.full_min / 60)] : null, row(T("Power draw"), num(b.watts) ? b.watts + " W" : null), simRow()]; }},
     temp: {ic: "🌤", n: "Temperature and weather", face: () => { const e = ST().env, x = e && num(e.t) ? e.t : WX && num(WX.now) ? WX.now : WX && num(WX.tmax) ? WX.tmax : null;

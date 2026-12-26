@@ -72,6 +72,7 @@ _HX_ALARM = {
         'Las respostas vegnan memorisadas sco maletgs da trenament (maletg + rom); «Nagut» quinta sco fals alarm.'),
     # battery forecast
     'Battery {pct} % · on mains power': ('Akku {pct} % · am Strom', 'Batterie {pct} % · sur secteur', 'Batteria {pct} % · alla rete', 'Accu {pct} % · vi da la current'),
+    'still calculating …': ('rechnet noch …', 'calcul en cours …', 'sto ancora calcolando …', 'quinta anc …'),
     'Battery {pct} %': ('Akku {pct} %', 'Batterie {pct} %', 'Batteria {pct} %', 'Accu {pct} %'),
     'Battery lasts {d} days at {level}': ('Akku reicht {d} Tage bei {level}', 'La batterie tient {d} jours en {level}',
                                           'La batteria dura {d} giorni in {level}', 'L’accu tegna {d} dis cun {level}'),

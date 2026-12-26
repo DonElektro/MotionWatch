@@ -1439,6 +1439,8 @@ class App:
                 self.badges["b_count"].bind("<Button-1>", lambda e: self._reset_count())
             if "b_update" in self.badges:
                 self.badges["b_update"].bind("<Button-1>", lambda e: self._upd_new())
+            if "b_batt" in self.badges and "ar_tk_open" in globals():      # «Akku reicht bis …» (639zzzzzzzzzzzzzzy, zip)
+                self.badges["b_batt"].bind("<Button-1>", lambda e: ar_tk_open(self)); self.badges["b_batt"].config(cursor="hand2")
             if "b_fps" in self.badges and callable(getattr(self, "_rest_hint", None)):      # 4.46: tap on the status -> 😴 Ruhemodus
                 self.badges["b_fps"].bind("<Button-1>", lambda e: self._rest_hint()); self.badges["b_fps"].config(cursor="hand2")
             self.badge_f.bind("<Configure>", self._flow)
@@ -2284,6 +2286,8 @@ class App:
                            ).pack(side="left", expand=True, fill="x", padx=(0, 4))
                 ttk.Button(bf, text=tr("Open animal diary (browser)"), command=lambda: self._open_page("/diary")).pack(side="left", expand=True, fill="x")
             elif sec == "Battery":
+                if "ar_tk_open" in globals():
+                    ttk.Button(bf, text="🔋 " + tr("Battery lasts until …"), command=lambda: ar_tk_open(self)).pack(side="left", expand=True, fill="x", padx=(0, 4))
                 ttk.Button(bf, text=tr("Battery is full now"), command=battery_full).pack(side="left", expand=True, fill="x")
             else:
                 ttk.Button(bf, text=tr("Create link (24 h)"), command=lambda: self._guest("create", 24)).pack(side="left", expand=True, fill="x", padx=(0, 4))
@@ -2976,7 +2980,7 @@ class App:
         press = tr("Press 'Battery is full now' after charging.")
         if b.get("src") == "ups":
             self._status("Battery", f"🔋 {'Geekworm X1206' if b.get('model') == 'x12' else tr('UPS HAT')}{' (E)' if b.get('model') == 'e' else ''}: {b['pct']} % · {b['volt']} V · " + (
-                f"⚡ {tr('on battery')} · {b['hours'] or 0:.1f} h {tr('left')} · {b['watts']} W" if b.get("on_battery")
+                f"⚡ {tr('on battery')} · {b['hours'] or 0:.1f} h {tr('left')} · {b['watts']} W" + (f" ({tr('estimated')})" if b.get("est") else "") if b.get("on_battery")
                 else "❔ " + tr("Mains or battery? Unclear") if b.get("unclear")          # X1206: power source not readable (100)
                 else ("🔌 " + (tr("fast charging" if b.get("fast") else "charging") if b.get("charging") else tr("mains power"))))
                 + (("\n" + tr("Cells") + ": " + " / ".join(f"{c:.2f}" for c in b["cells"]) + " V") if b.get("cells") else ""))
@@ -2984,7 +2988,7 @@ class App:
           ue_ = ("⚠ " + ups_err_text(b["ups_err"])) if b.get("ups_err") else ""     # 4.78.3: the chosen board does not answer
           self._status("Battery", (ue_ or tr("Off - enter the capacity of the powerbank.")) if not b.get("on") else
                      (f"{press} · {b['watts']} W" if b.get("pct") is None else
-                      f"🔋 {b['pct']} % · {b['hours']:.1f} h {tr('left')} · {b['watts']} W" + (f" ({tr('estimated')})" if b.get("src") == "estimate" else ""))
+                      f"🔋 {b['pct']} % · {b['hours']:.1f} h {tr('left')} · {b['watts']} W" + (f" ({tr('estimated')})" if b.get("est") or b.get("src") == "estimate" else ""))
                      + (("\n" + ue_) if ue_ else ""))
         lb_ = (getattr(self, "slider_labels", None) or {}).get("ups_mah")
         if lb_ is not None:                               # 4.78.3: the cell of the chosen / found board (100 ups_cell_kind)
@@ -3863,7 +3867,7 @@ class App:
         bt = st.get("battery") or {}
         unclear_ = bool(bt.get("unclear"))
         ups_mains = bt.get("src") == "ups" and not bt.get("on_battery") and not unclear_
-        self._sb("b_batt", ("🔌 " if ups_mains else "🔋 ") + f"{bt.get('pct')} %" + (f" · {bt['hours']:.1f} h" if bt.get("hours") is not None else "")
+        self._sb("b_batt", ("🔌 " if ups_mains else "🔋 ") + f"{bt.get('pct')} %" + ((" · " + (tr("estimated") if bt.get("est") else f"{bt['hours']:.1f} h")) if bt.get("hours") is not None else "")
                  + (" · " + tr("Mains or battery? Unclear") if unclear_ else "")
                  + (" · " + tr("charging") if bt.get("charging") else "") + (" · 🐢 " + tr("saver") if BATT_SAVE["on"] else ""),
                  C["acc"] if unclear_ else C["grn"] if ups_mains else (C["red"] if (bt.get("pct") or 0) <= 15 else (C["yel"] if (bt.get("pct") or 0) <= 30 else C["grn"])),

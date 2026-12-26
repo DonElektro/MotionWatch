@@ -1,10 +1,10 @@
 #@ MoveEye – Teil 100: Akku / USV, Systemüberwachung. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: hardware, programm
-#@ Einstieg: UPS / Akku-Erkennung (0x2D → 0x36 → 0x42), ups_x12_pins(), BatteryMonitor.x12_source() (Netz / Akku / unklar), battery_full(), UPS_READ_ERR / ups_err_text() (Platine antwortet nicht), ups_cell_kind(), ups_addr_shown()
+#@ Einstieg: UPS / Akku-Erkennung (0x2D → 0x36 → 0x42), ups_x12_pins(), BatteryMonitor.x12_source() (Netz / Akku / unklar), battery_full(), batt_left_h() / batt_until() / batt_floor() (die eine Prognose, bis zur Abschaltgrenze), batt_measured() / batt_est() (gemessen oder erst geschätzt, eine Regel für alle Anzeigen), UPS_READ_ERR / ups_err_text() (Platine antwortet nicht), ups_cell_kind(), ups_addr_shown()
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/akku_nacht_test.py, werkzeuge/x1206_test.py
-#@ Entscheide: Akku Geekworm X1206 1S4P (Besitzer 16.11.2026); GPIO 6 / 16 gehören der Platine, MoveEye liest nur (21.11.2026); Akku-Einstellungen: Zellen-Text je Modell, Platine antwortet nicht = eigene Meldung (12.12.2026); X1206: Stromquelle nicht lesbar = «Netz oder Akku? Unklar», sinkt der Akku dabei, gilt «auf Akku» (Warnung, Sparen, Ausschalten; Besitzer 25.12.2026)
+#@ Tests: werkzeuge/akku_nacht_test.py, werkzeuge/x1206_test.py, werkzeuge/akku_reicht_test.py
+#@ Entscheide: Akku Geekworm X1206 1S4P (Besitzer 16.11.2026); GPIO 6 / 16 gehören der Platine, MoveEye liest nur (21.11.2026); Akku-Einstellungen: Zellen-Text je Modell, Platine antwortet nicht = eigene Meldung (12.12.2026); X1206: Stromquelle nicht lesbar = «Netz oder Akku? Unklar», sinkt der Akku dabei, gilt «auf Akku» (Warnung, Sparen, Ausschalten; Besitzer 25.12.2026); erst geschätzt = «geschätzt» statt Uhrzeit / Stunden (Besitzer 26.12.2026 «Angleichen»)
 # ----------------------------------------------------------------------------
 # UPS HAT (Waveshare, 2 x 18650 in series = 2S, 6.0 ... 8.4 V): an INA219 on I2C (0x42) measures the battery voltage and
 # the current (shunt 0.1 ohm). Only reads - nothing is written to the chip. Negative current = the battery delivers.
@@ -15,6 +15,54 @@ BATT_LOW_PCT_UPS, BATT_LOW_PCT_BANK = 20, 15
 # (BatteryMonitor: UPS uhist = one minute, powerbank hist = ten minutes). The night forecast (280 night_warn_reason) does not
 # warn before that window is full - until then the estimate mostly shows the load of the start itself.
 BATT_N = {"n": 0, "ups": 6, "bank": 60}
+
+
+def batt_floor(b):
+    """the charge (%) at which MoveEye switches itself off: with a battery board «ups_shutdown_pct», a powerbank runs down to 0"""
+    return max(0, int(CFG.get("ups_shutdown_pct") or 0)) if (b or {}).get("src") == "ups" else 0
+
+
+def batt_left_h(b, less=0.0):
+    """The ONE forecast (Besitzer 25.12.2026) for the page «Battery lasts until», «Protection», the badge, the night and the push:
+    hours until MoveEye switches itself off (batt_floor) or None. b["rate"] = measured % per hour (learned 639zzzzz, battery chip)
+    goes before capacity / consumption; less = W saved (power saving, no patrol)."""
+    b = b or {}
+    if not b.get("on") or b.get("pct") is None:
+        return None
+    p, rate = max(0.0, float(b["pct"]) - batt_floor(b)), float(b.get("rate") or 0)
+    cap, use, low = float(b.get("cap_wh") or 0), float(b.get("learned_w") or b.get("use_w") or 0), 0.8 if b.get("src") == "ups" else 0.5
+    if rate <= 0 and (cap <= 0 or use <= 0):
+        return None
+    h = p / rate if rate > 0 else p / 100.0 * cap / max(low, use)
+    return h * max(low, use) / max(low, use - less) if less and use > 0 else h
+
+
+def batt_until(h, now=None):
+    """the moment the battery is used up, rounded to 10 minutes (everywhere the same time)"""
+    now = now or sim_now(); t = now + timedelta(hours=h, minutes=5)
+    return max(now.replace(second=0, microsecond=0), t.replace(minute=t.minute // 10 * 10, second=0, microsecond=0))
+
+
+def batt_measured(b):
+    """is the consumption behind the forecast measured (learned, or a board that measures the current)? One rule for every display"""
+    return bool(b.get("use_src") == "learned" or b.get("sim") or b.get("drill") or (b.get("src") != "estimate" and b.get("model") in ("e", "ina")))
+
+
+def batt_est(b):
+    """only estimated so far (or just started): every short display says «estimated» instead of a time or hours (Besitzer 26.12.2026)"""
+    b = b or {}
+    return not batt_measured(b) or night_hold(b) == "settling"
+
+
+def batt_put(b):
+    """STATE["battery"] of a board, with the time left -> hours (None at the mains)"""
+    h = batt_left_h(b) if b.get("on_battery") else None
+    b["hours"] = None if h is None else round(h, 1)
+    b["est"] = b["hours"] is not None and batt_est(b)          # for the web pages
+    STATE["battery"] = b
+    return b["hours"]
+
+
 _CELL_CURVE = [(3.00, 0), (3.30, 5), (3.50, 15), (3.60, 28), (3.70, 45), (3.80, 60), (3.90, 72), (4.00, 83), (4.10, 93), (4.20, 100)]
 
 
@@ -339,10 +387,9 @@ class BatteryMonitor:
         pct = cell_pct(v / 2.0)
         watts = v * abs(a)
         cap_wh = float(CFG["ups_mah"]) / 1000.0 * 7.4 * 0.9
-        hours = (pct / 100.0 * cap_wh / max(0.8, watts)) if on_batt else None
-        STATE["battery"] = {"on": True, "src": "ups", "model": "ina", "pct": pct, "hours": None if hours is None else round(hours, 1),
+        hours = batt_put({"on": True, "src": "ups", "model": "ina", "pct": pct,
                             "cap_wh": round(cap_wh, 1), "use_w": round(watts if on_batt else self.watts()[0], 1), "watts": round(watts, 1), "volt": round(v, 2), "amps": round(a, 2), "on_battery": on_batt,
-                            "charging": charging}
+                            "charging": charging})
         return self.ups_events(v, pct, hours, on_batt, 5.5 <= v <= 8.9)
 
     def ups_e(self, r):
@@ -358,13 +405,12 @@ class BatteryMonitor:
         v, a, pct = r["v"], r["a"], int(r["pct"])
         watts = v * abs(a)
         cap_wh = (r["mah"] / max(1.0, pct) * 100.0 / 1000.0 * v * 0.9) if r["mah"] and pct else 0.0
-        hours = round(r["min_left"] / 60.0, 1) if on_batt and r["min_left"] and r["min_left"] < 0xFFFF else (
-            round(pct / 100.0 * cap_wh / max(0.8, watts), 1) if on_batt and cap_wh else None)
-        STATE["battery"] = {"on": True, "src": "ups", "model": "e", "pct": pct, "hours": hours, "cap_wh": round(cap_wh, 1),
+        rate = pct * 60.0 / r["min_left"] if on_batt and r["min_left"] and r["min_left"] < 0xFFFF else None      # the chip counts down to 0 %
+        hours = batt_put({"on": True, "src": "ups", "model": "e", "pct": pct, "rate": rate, "cap_wh": round(cap_wh, 1),
                             "use_w": round(watts if on_batt else self.watts()[0], 1), "watts": round(watts, 1), "volt": round(v, 2),
                             "amps": round(a, 2), "on_battery": on_batt, "charging": charging, "fast": bool(st & 0x40), "full": (st & 0x07) == 5,
                             "cells": [round(c, 2) for c in r["cells"]], "vbus": round(r["vbus"], 2), "mah": r["mah"],
-                            "full_min": r["min_full"] if charging and r["min_full"] < 0xFFFF else None}
+                            "full_min": r["min_full"] if charging and r["min_full"] < 0xFFFF else None})
         cl = [c for c in r["cells"] if c > 0.5]
         if cl and max(cl) - min(cl) > 0.3 and not getattr(self, "_cell_warn", False):
             self._cell_warn = True
@@ -432,10 +478,11 @@ class BatteryMonitor:
         full = not on_batt and (pct >= 98 or v >= 4.18)
         p = self.watts()[0]
         cap_wh = float(CFG["ups_mah"]) * 4 * 3.6 * 0.9 / 1000.0
-        hours = round(pct / 100.0 * cap_wh / max(0.8, p), 1) if on_batt else None
-        STATE["battery"] = {"on": True, "src": "ups", "model": "x12", "pct": pct, "hours": hours, "cap_wh": round(cap_wh, 1),
+        # the learned rate already here: ups_events (log, push «almost empty») says the same time as the displays
+        rate = akl_learned() if on_batt and "akl_learned" in globals() else None
+        hours = batt_put({"on": True, "src": "ups", "model": "x12", "pct": pct, "rate": rate, "cap_wh": round(cap_wh, 1),
                             "use_w": round(p, 1), "watts": round(p, 1), "volt": round(v, 2), "on_battery": on_batt,
-                            "charging": not on_batt and not unclear and not chg_off and not full, "full": full}
+                            "charging": not on_batt and not unclear and not chg_off and not full, "full": full})
         if unclear:                                       # only then: on_battery stays False (nothing reacts), the displays say «unclear»
             STATE["battery"]["unclear"] = True
         return self.ups_events(v, pct, hours, on_batt, 2.8 <= v <= 4.4)
@@ -505,9 +552,10 @@ class BatteryMonitor:
         avg = sum(self.hist) / len(self.hist)
         left = max(0.0, cap_wh - float(CFG["batt_used_wh"])) if CFG["batt_full_t"] else None
         pct = None if left is None else int(round(100.0 * left / cap_wh))
-        hours = None if left is None else left / max(0.5, avg)
+        hours = None if left is None else left / max(0.5, avg)                   # (a powerbank has no shutdown limit: batt_left_h gives the same)
         STATE["battery"] = {"on": True, "watts": round(avg, 1), "use_w": round(avg, 1), "src": src, "pct": pct,
                             "hours": None if hours is None else round(hours, 1), "since": CFG["batt_full_t"], "cap_wh": round(cap_wh, 1)}
+        STATE["battery"]["est"] = hours is not None and batt_est(STATE["battery"])
         if uerr:
             STATE["battery"]["ups_err"] = uerr
         if now - self._save_t > 300:

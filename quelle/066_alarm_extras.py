@@ -523,17 +523,21 @@ def arm_forecast(lang=None):
         return {"text": trf("Battery {pct} %", L, pct=pct) + " · " + tr("Mains or battery? Unclear", L), "ok": True, "hint": "", "pct": pct}
     if b.get("on_battery") is False:
         return {"text": trf("Battery {pct} % · on mains power", L, pct=pct), "ok": True, "hint": "", "pct": pct}
-    cap, use = float(b.get("cap_wh") or 0), float(b.get("use_w") or 0)
-    if cap <= 0 or use <= 0:
+    have_h = batt_left_h(b)                                    # 100: the one forecast, down to the shutdown limit
+    if have_h is None:
         return {"text": trf("Battery {pct} %", L, pct=pct), "ok": pct >= 30, "hint": "", "pct": pct}
-    have_h = pct / 100.0 * cap / max(0.5, use)
+    if night_hold(b) == "settling":                            # just started: no time yet (as in every display, 280)
+        return {"text": trf("Battery {pct} %", L, pct=pct) + " · " + tr("still calculating …", L), "ok": True, "hint": "", "pct": pct}
     try:
         nf = night_forecast()
     except Exception:
         nf = None
     now = sim_now()                                            # (285)
-    until = now + timedelta(hours=have_h)
-    if have_h >= 36:
+    until = batt_until(have_h, now)
+    est = batt_est(b)                                          # not measured yet: no time (Besitzer 26.12.2026), the warning stays
+    if est:
+        text = trf("Battery {pct} %", L, pct=pct) + " · " + tr("estimated", L)
+    elif have_h >= 36:
         text = trf("Battery lasts {d} days at {level}", L, d=int(have_h // 24), level=lv)
     else:
         hm = until.strftime("%H:%M")
@@ -541,7 +545,9 @@ def arm_forecast(lang=None):
             hm = tr("tomorrow", L) + " " + hm
         text = trf("Battery lasts until {t} at {level}", L, t=hm, level=lv)
     ok = bool(nf["enough"]) if nf else have_h >= 8
-    if not ok and nf:
+    if not ok and est:
+        text += " · " + tr("Better charge now.", L).rstrip(".")
+    elif not ok and nf:
         text += " · " + trf("sunrise {t}", L, t=nf["sunrise"])
     hint = "" if ok or CFG.get("eco_on") else tr("Tip: switch on power saving (Settings → Device & battery) - it lasts longer.", L)
     return {"text": text, "ok": ok, "hint": hint, "pct": pct}

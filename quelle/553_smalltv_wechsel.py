@@ -48,7 +48,7 @@ def stv_rot_plan(now, lang):
     sol = _stv_solar_w(b)
     clock = int(sim_now().timestamp() // (60 * max(1, int(CFG.get("stv_clock_min", 10) or 10))))
     key = ("batt", int(b.get("pct") or 0), None if sol is None else int(round(sol)), round(float(b.get("use_w") or 0) * 2) / 2,
-           None if b.get("hours") is None else round(float(b["hours"]) * 2) / 2, bool(b.get("charging")), bool(b.get("on_battery")), bool(b.get("unclear")),
+           None if b.get("hours") is None else ("est" if b.get("est") else round(float(b["hours"]) * 2) / 2), bool(b.get("charging")), bool(b.get("on_battery")), bool(b.get("unclear")),
            bool(b.get("sim")), b.get("full_min"), clock, lang)
     return "batt", key, lambda: stv_render_batt(lang)
 
@@ -223,7 +223,7 @@ def stv_render_batt(lang=None):
         rows.append((tr("Solar", lang), f"{sol:.1f} W"))
     if b.get("use_w") is not None:
         rows.append((tr("Consumption", lang), f"{float(b['use_w']):.1f} W"))
-    rows.append((tr("Runtime left", lang), _stv_hours(b.get("hours")) if b.get("on_battery", True) and not b.get("charging") else "–"))
+    rows.append((tr("Runtime left", lang), (tr("estimated", lang) if b.get("est") and b.get("hours") is not None else _stv_hours(b.get("hours"))) if b.get("on_battery", True) and not b.get("charging") else "–"))
     yy = 128
     f1, f2 = _font(16, False), _font(17)
     for lb, v_ in rows[:4]:
