@@ -101,9 +101,10 @@ static func handy(main) -> bool:
 	return main != null and main.get("handy") != null and bool(main.handy.on)
 
 
-static func einpassen(win: Control, main) -> bool:
-	"""«Kacheln» on the phone: the window fills the free room; true = done here"""
-	if not UI.kacheln or not handy(main):
+static func einpassen(win: Control, main, pc := []) -> bool:
+	"""«Kacheln» on the phone: the window fills the free room; true = done here. pc: the offsets of a window with anchors on the PC
+	(kept: fenster_waechter.gd moves it while the picture turns from phone to PC, and it stayed too wide)"""
+	if not UI.kacheln or not (handy(main) or not pc.is_empty()):
 		_platz_zurueck(win)
 		return false
 	if not win.has_meta("k_platz"):
@@ -111,6 +112,8 @@ static func einpassen(win: Control, main) -> bool:
 	var fr: Rect2 = main.handy.free_rect().grow(-RAND)
 	var vs := win.get_viewport_rect().size
 	var o := [fr.position.x - win.anchor_left * vs.x, fr.position.y - win.anchor_top * vs.y, fr.end.x - win.anchor_right * vs.x, fr.end.y - win.anchor_bottom * vs.y]
+	if not handy(main):
+		o = pc
 	if absf(win.offset_left - o[0]) + absf(win.offset_top - o[1]) + absf(win.offset_right - o[2]) + absf(win.offset_bottom - o[3]) > 0.5:
 		win.offset_left = o[0]
 		win.offset_top = o[1]
@@ -279,7 +282,7 @@ static func _anpassen(l: Label) -> void:
 		while sz > 13 and not _wort_passt(str(l.get_meta("voll")), l.size.x, sz):
 			sz -= 2
 		l.add_theme_font_size_override("font_size", sz)
-	var t := kuerzen(str(l.get_meta("voll")), l.size.x, sz, l.has_meta("k_sz"))
+	var t := kuerzen(str(l.get_meta("voll")), l.size.x, sz, l.get_theme_font("font"))
 	if t != l.text:
 		l.text = t
 
@@ -292,8 +295,7 @@ static func _wort_passt(t: String, w: float, sz: int) -> bool:
 	return f.get_multiline_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, w, sz).y < f.get_height(sz) * 2.5
 
 
-static func kuerzen(t: String, w: float, sz: int, fett := false) -> String:
-	var f := UI.ka_font(fett)
+static func kuerzen(t: String, w: float, sz: int, f: Font) -> String:
 	var passt := func(s: String) -> bool:
 		return f.get_multiline_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, w, sz).y < f.get_height(sz) * 2.5
 	if passt.call(t):
@@ -493,13 +495,14 @@ static func eintrag(titel: String, tx: String, extra: String, knopf: String, cb:
 	var b := Button.new()
 	b.text = knopf
 	b.custom_minimum_size = Vector2(44, 44)
-	b.set_meta("k_name", titel)
 	b.pressed.connect(cb)
 	var ge := geteilt(titel, tx)
 	var teile := [name_von(ge[0], 17, "txt"), zwei_zeilen(text(""), ge[1])]
 	if extra != "":
 		teile.append(zwei_zeilen(text("", 13, "grn"), extra))
-	return tafel(teile + [b])
+	var p := tafel(teile + [b])
+	p.set_meta("k_name", titel)
+	return p
 
 
 static func zeile(parent: Node, tx: String, knoepfe: Array) -> Control:

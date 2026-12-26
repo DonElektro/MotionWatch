@@ -441,7 +441,7 @@ func _build() -> void:
 
 func _process(_dt: float) -> void:
 	if visible:
-		Teile.einpassen(self, main)
+		Teile.einpassen(self, main, [24.0, 24.0, -24.0, -24.0])
 	if not visible or not waiting:
 		return
 	if geo.busy:

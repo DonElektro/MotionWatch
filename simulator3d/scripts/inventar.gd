@@ -305,7 +305,6 @@ func _paint_guard() -> void:
 			_paint_guard())
 		if UI.kacheln:
 			Teile.zeile(_guard_box, l.text, [b])
-			r.add_child(l)
 			r.free()
 			continue
 		r.add_child(b)

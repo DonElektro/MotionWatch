@@ -134,6 +134,7 @@ func stil_neu() -> void:
 	f.add_child(Teile.text(night_cb.text, 15, "txt", true))
 	Teile.dazu(self, f, v)
 	Teile.umzug(self, night_cb, f)
+	night_cb.set_meta("k_name", night_cb.text)
 	Teile.Kacheln.merk(night_cb, "text", "")
 	Teile.Kacheln.feld(f, "schalter")
 	Teile.Kacheln.an(v)
@@ -141,7 +142,7 @@ func stil_neu() -> void:
 
 func _process(_dt: float) -> void:
 	if visible:
-		Teile.einpassen(self, main)
+		Teile.einpassen(self, main, [16.0, 16.0, -410.0, -16.0])
 
 
 func open(on: bool) -> void:

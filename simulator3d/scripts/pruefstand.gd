@@ -267,6 +267,7 @@ func stil_neu() -> void:
 		b.text = "−" if d < 0 else "+"
 		b.custom_minimum_size = Vector2(44, 44)
 		b.pressed.connect(func(): reps.value += d)
+		b.set_meta("k_zusatz", true)
 		f.add_child(b)
 		if d < 0:
 			f.add_child(zahl)
@@ -494,7 +495,7 @@ func stop(why := "") -> void:
 
 func _process(_dt: float) -> void:
 	if visible:
-		Teile.einpassen(self, main)
+		Teile.einpassen(self, main, [16.0, 16.0, -410.0, -16.0])
 	if not running:
 		if main != null:
 			_auto_tick(main.now())
