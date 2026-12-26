@@ -323,7 +323,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_5_38_0.zip"
-ZD_SHA256 = "fb45a7eec347edd66971d75690a1fce0f5662a7177fce72fa74681dddd3646a1"
+ZD_SHA256 = "294f8bb1fe85d9057ae66cd2433c32126000f5ac74fa2e399d658b54730340a0"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -112001,6 +112001,8 @@ zd_exec(PAK_PY and "\n" * 16 + PAK_PY, "639zzzzzzzzzzy_pi_auftraege_karte.py")
 
 
 
+
+
 RZ_WARTE_MS = 2000
 
 RZ_HEAD = ("<style id=\"mw-bau-css\">@media screen{html.mw-bau body:not(.fx-open)>main{opacity:0!important;pointer-events:none!important}}</style>"
@@ -112010,7 +112012,7 @@ RZ_HEAD = ("<style id=\"mw-bau-css\">@media screen{html.mw-bau body:not(.fx-open
 		   "if(o.length)H.setAttribute('data-mw-bau-offen',o.join(' '));B.ms=Date.now()-t0;}"
 		   "function pr(){if(an||!dcl)return;var k=++n;setTimeout(function(){if(k!==n||an)return;var x;"
 		   "for(x in w)if(w[x]===1)return;end=1;for(x in w)if(w[x])return;zeig('fertig');},0);}"
-		   "var B=window.MWBAU={warte:function(x,nach){if(an||(nach&&end&&(!kt||nd[x])))return;if(nach&&end)nd[x]=1;if(w[x]!==1)w[x]=nach?2:1;},"
+		   "var B=window.MWBAU={warte:function(x,nach){if((an&&nach)||(nach&&end&&(!kt||nd[x])))return;if(nach&&end)nd[x]=1;if(w[x]!==1)w[x]=nach?2:1;},"
 		   "fertig:function(x){w[x]=0;if(!an){kt=1;setTimeout(function(){kt=0;},0);try{D.dispatchEvent(new CustomEvent('mwbau',{detail:x}));}catch(e){}}pr();},"
 		   "wartet:function(x){return !!w[x];},ms:0};"
 		   "H.classList.add('mw-bau');"
