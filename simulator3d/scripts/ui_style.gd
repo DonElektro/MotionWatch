@@ -37,8 +37,84 @@ const CL := {"bg": BG, "panel": PANEL, "panel2": PANEL2, "line": LINE, "txt": TX
 		"red": RED, "field": FIELD, "btn2": BTN2}
 
 
+# ---- Stil «Kacheln» (Nr. sim-34, wie MoveEye ab 5.35.0: html.mw-apple.mw-kacheln, Werte --k-… dunkel / hell) --------------------------
+# «Kacheln» baut auf dem Weg von «Liste» (intern «apple») auf: apple UND kacheln sind wahr. Alle Flächen decken, keine Unschärfe.
+# Hell: farbschema.gd dreht die Helligkeit des fertigen Bildes um; ka() gibt darum die Farbe, die NACH dem Umdrehen genau der helle Wert
+# von MoveEye ist (vor() ist seine eigene Umkehrung). acc = blaue Schrift, akz = blaue Fläche mit weisser Schrift (akz_t).
+static var kacheln := false
+const KA := {"bg": Color("#0b0b0c"), "panel": Color("#232326"), "karte_aus": Color("#232326"), "txt": Color("#ffffff"), "mut": Color("#b1b1b7"),
+		"fill": Color("#38383c"), "chev": Color("#8e8e95"), "sw": Color("#66666d"), "akz": Color("#1f6feb"), "akz_t": Color("#ffffff"),
+		"acc": Color("#74b3ff"), "regler": Color("#3b8cff"), "sym": Color("#ffb469"), "an": Color("#f4f4f6"), "an_t": Color("#111113"),
+		"red": Color("#ff9a94"), "grn": Color("#6ee08f"), "org": Color("#ffb057"), "line": Color(0, 0, 0, 0)}
+const KA_HELL := {"bg": Color("#e9e9ed"), "panel": Color("#ffffff"), "karte_aus": Color("#d9d9de"), "txt": Color("#111113"), "mut": Color("#56565d"),
+		"fill": Color("#dadade"), "chev": Color("#66666c"), "sw": Color("#85858d"), "akz": Color("#1f6feb"), "akz_t": Color("#ffffff"),
+		"acc": Color("#1250b5"), "regler": Color("#1f6feb"), "sym": Color("#b34a00"), "an": Color("#ffffff"), "an_t": Color("#111113"),
+		"red": Color("#a3121c"), "grn": Color("#0d5c26"), "org": Color("#8a3800"), "line": Color(0, 0, 0, 0)}
+const KA_RUND := 22                    # --k-rund (Felder, Karten, Knöpfe); kleinere Teile 12
+
+
+static func vor(c: Color) -> Color:
+	"""the lightness turned round (HSL), hue and chroma stay - what the shader of farbschema.gd does for «Hell»"""
+	var l := (maxf(c.r, maxf(c.g, c.b)) + minf(c.r, minf(c.g, c.b))) * 0.5
+	return Color(c.r + 1.0 - 2.0 * l, c.g + 1.0 - 2.0 * l, c.b + 1.0 - 2.0 * l, c.a)
+
+
+static func ka(k: String) -> Color:
+	k = {"panel2": "panel", "field": "fill", "btn2": "fill", "ic": "fill", "sel": "akz"}.get(k, k)
+	if theme_now == "light":
+		var h: Color = KA_HELL.get(k, KA_HELL["txt"])
+		return h if h.a == 0.0 else vor(h)
+	return KA.get(k, KA["txt"])
+
+
+static func av(k: String) -> Color:
+	"""a value of «Liste» (AP) or, in «Kacheln», of KA"""
+	return ka(k) if kacheln else AP[k]
+
+
+static func ka_box(k: String, r := KA_RUND, pad := 0) -> StyleBoxFlat:
+	"""a plain round surface of «Kacheln» (its colour is final: to_apple leaves it alone)"""
+	var s := StyleBoxFlat.new()
+	s.bg_color = ka(k)
+	s.set_corner_radius_all(r)
+	s.set_content_margin_all(pad)
+	s.anti_aliasing = true
+	s.set_meta("k_fest", true)
+	return s
+
+
+static func ka_font(fett := false) -> Font:
+	if not fett:
+		return apple_font()
+	var fv := FontVariation.new()
+	fv.base_font = apple_font()
+	fv.variation_embolden = 0.5
+	return fv
+
+
+static func _ka_ton(c: Color, flaeche: bool) -> Color:
+	"""a colour of the classic look -> its role in «Kacheln»; surfaces are never translucent (a faint tint = no surface)"""
+	var m := c
+	for k in ["bg", "panel", "panel2", "line", "txt", "mut", "acc", "grn", "org", "red", "field", "btn2"]:
+		if _same(c, CL[k]):
+			m = ka("akz" if k == "acc" and flaeche else k)
+			break
+	if _same(c, Color("#2a3542")):
+		m = ka("sw")
+	if flaeche:
+		for d in [0.15, 0.2, 0.25, 0.3, 0.45, 0.55, 0.6]:         # (the darkened blue of a chosen / pressed part)
+			if _same(c, ACC.darkened(d)):
+				m = ka("akz")
+		m.a = 0.0 if c.a < 0.35 or m.a == 0.0 else 1.0
+	elif m.a > 0.0:
+		m.a = c.a
+	return m
+
+
 static func farbe(k: String) -> Color:
 	"""a colour of the style in use: bg panel panel2 line txt mut acc grn org red field btn2 (+ Apple only: fill ic chev sel sw)"""
+	if kacheln:
+		return ka(k)
 	if apple:
 		match k:
 			"bg":
@@ -57,6 +133,8 @@ static func _same(a: Color, b: Color) -> bool:
 
 static func ap(c: Color) -> Color:
 	"""a colour of the classic look -> the same role in the Apple look (alpha kept); any other colour stays"""
+	if kacheln:
+		return _ka_ton(c, false)
 	for k in ["bg", "panel", "panel2", "line", "txt", "mut", "acc", "grn", "org", "red", "field", "btn2"]:
 		if _same(c, CL[k]):
 			var m: Color
@@ -78,28 +156,35 @@ static func ap(c: Color) -> Color:
 
 static func to_apple(s: StyleBoxFlat) -> void:
 	"""a box of the classic look in the Apple look (keeps the classic values in the box, to_classic brings them back)"""
-	if s == null or s.has_meta("ap"):
+	if s == null or s.has_meta("ap") or s.has_meta("k_fest"):
 		return
 	s.set_meta("ui_cl", [s.bg_color, s.border_color, [s.border_width_left, s.border_width_top, s.border_width_right, s.border_width_bottom],
 			[s.corner_radius_top_left, s.corner_radius_top_right, s.corner_radius_bottom_right, s.corner_radius_bottom_left]])
 	s.set_meta("ap", true)
+	s.set_block_signals(true)                          # (one message at the end, not one per value)
 	var frame := _same(s.border_color, LINE) or _same(s.border_color, LINE.lightened(0.25))
-	s.bg_color = ap(s.bg_color)
+	s.bg_color = _ka_ton(s.bg_color, true) if kacheln else ap(s.bg_color)
 	s.border_color = ap(s.border_color)
 	if frame:                                          # Apple: surfaces without a frame (hairlines only between rows)
 		s.set_border_width_all(0)
 	for i in 4:
 		var r := s.get_corner_radius(i)
-		if r >= 12:
+		if kacheln:
+			if r >= 8:
+				s.set_corner_radius(i, KA_RUND if r >= 12 else 12)
+		elif r >= 12:
 			s.set_corner_radius(i, 12)
 		elif r >= 8:
 			s.set_corner_radius(i, 10)
+	s.set_block_signals(false)
+	s.emit_changed()
 
 
 static func to_classic(s: StyleBoxFlat) -> void:
 	if s == null or not s.has_meta("ap"):
 		return
 	var o: Array = s.get_meta("ui_cl")
+	s.set_block_signals(true)
 	s.bg_color = o[0]
 	s.border_color = o[1]
 	s.border_width_left = o[2][0]
@@ -110,6 +195,8 @@ static func to_classic(s: StyleBoxFlat) -> void:
 		s.set_corner_radius(i, o[3][i])
 	s.remove_meta("ap")
 	s.remove_meta("ui_cl")
+	s.set_block_signals(false)
+	s.emit_changed()
 
 
 static var _font: Font = null
@@ -149,6 +236,26 @@ static func box(bg: Color, border := LINE, r := 10, pad := 8, bw := 1) -> StyleB
 
 
 static func _buttons(t: Theme, kind: String) -> void:
+	if kacheln:                                        # «Kacheln»: round grey fields, pressed / chosen = blue with white text
+		var rr := KA_RUND if kind == "Button" else 12
+		for st in [["normal", "fill"], ["hover", "fill"], ["pressed", "akz"], ["hover_pressed", "akz"], ["disabled", "fill"]]:
+			var kb := ka_box(st[1], rr)
+			if st[0] == "hover":
+				kb.bg_color = kb.bg_color.lightened(0.06)
+			kb.content_margin_left = 12
+			kb.content_margin_right = 12
+			kb.content_margin_top = 6
+			kb.content_margin_bottom = 6
+			t.set_stylebox(st[0], kind, kb)
+		var fk := ka_box("fill", rr)
+		fk.draw_center = false
+		fk.border_color = ka("acc")
+		fk.set_border_width_all(2)
+		t.set_stylebox("focus", kind, fk)
+		for st in [["font_color", "txt"], ["font_hover_color", "txt"], ["font_focus_color", "txt"], ["font_pressed_color", "akz_t"],
+				["font_hover_pressed_color", "akz_t"], ["font_disabled_color", "chev"]]:
+			t.set_color(st[0], kind, ka(st[1]))
+		return
 	if apple:                                          # Apple: grey filled, no frame, pressed / chosen = blue
 		var fill: Color = AP["fill"]
 		t.set_stylebox("normal", kind, box(BTN2))
@@ -190,7 +297,15 @@ static func theme() -> Theme:
 
 
 static func fill_theme(t: Theme) -> void:
-	"""the content of theme() in the style in use (Sim 3.118.0: also to fill a theme again after «Stil» changed)"""
+	"""the content of theme() in the style in use (Sim 3.118.0: also to fill a theme again after «Stil» changed);
+	everything that uses it hears of it ONCE, at the end (before: at each of the ~100 values)"""
+	t.set_block_signals(true)
+	_theme_werte(t)
+	t.set_block_signals(false)
+	t.emit_changed()
+
+
+static func _theme_werte(t: Theme) -> void:
 	t.clear()
 	t.default_font_size = 14
 	t.default_font = apple_font() if apple else null
@@ -232,12 +347,27 @@ static func fill_theme(t: Theme) -> void:
 		t.set_constant("v_separation", "PopupMenu", 8)
 	t.set_color("font_hover_color", "PopupMenu", Color.WHITE)
 	t.set_stylebox("panel", "PanelContainer", box(PANEL2, LINE, 14, 12))
+	if kacheln:
+		for kind in ["CheckBox", "CheckButton"]:
+			t.set_color("font_hover_color", kind, ka("txt"))
+			t.set_color("font_hover_pressed_color", kind, ka("txt"))
+		t.set_color("font_hover_color", "PopupMenu", ka("akz_t"))
+		for st in [["slider", "sw"], ["grabber_area", "regler"], ["grabber_area_highlight", "regler"]]:
+			var sl := ka_box(st[1], 4)
+			sl.content_margin_top = 4
+			sl.content_margin_bottom = 4
+			t.set_stylebox(st[0], "HSlider", sl)
+		for st in ["grabber", "grabber_highlight"]:
+			t.set_icon(st, "HSlider", _punkt(22, ka("regler")))
+		t.set_stylebox("background", "ProgressBar", ka_box("fill", 3))
+		t.set_stylebox("fill", "ProgressBar", ka_box("regler", 3))
 	# tasten.gd (Touchpad ohne Mausrad): the scroll bars are visible and wide enough to drag with the mouse (were 4 px, #1f2b3a
 	# on #111822 - hardly to see): a faint track 10 px wide, a grey grabber, lighter on hover, blue while dragged
 	for kind in ["VScrollBar", "HScrollBar"]:
-		t.set_stylebox("scroll", kind, scroll_box(Color(1, 1, 1, 0.05), kind == "VScrollBar"))
-		t.set_stylebox("scroll_focus", kind, scroll_box(Color(1, 1, 1, 0.05), kind == "VScrollBar"))
-		t.set_stylebox("grabber", kind, scroll_box(Color(AP["mut"], 0.55) if apple else MUT.darkened(0.3), kind == "VScrollBar"))
+		var bahn := Color(1, 1, 1, 0.0 if kacheln else 0.05)
+		t.set_stylebox("scroll", kind, scroll_box(bahn, kind == "VScrollBar"))
+		t.set_stylebox("scroll_focus", kind, scroll_box(bahn, kind == "VScrollBar"))
+		t.set_stylebox("grabber", kind, scroll_box(ka("sw") if kacheln else (Color(AP["mut"], 0.55) if apple else MUT.darkened(0.3)), kind == "VScrollBar"))
 		t.set_stylebox("grabber_highlight", kind, scroll_box(farbe("mut"), kind == "VScrollBar"))
 		t.set_stylebox("grabber_pressed", kind, scroll_box(farbe("acc"), kind == "VScrollBar"))
 
@@ -255,16 +385,31 @@ static func scroll_box(col: Color, vertical: bool) -> StyleBoxFlat:
 	return s
 
 
+static func _punkt(d: int, col: Color) -> ImageTexture:
+	"""a filled circle (the handle of a slider in «Kacheln»)"""
+	var img := Image.create(d, d, false, Image.FORMAT_RGBA8)
+	for y in d:
+		for x in d:
+			img.set_pixel(x, y, Color(col, clampf(d / 2.0 - Vector2(x + 0.5 - d / 2.0, y + 0.5 - d / 2.0).length(), 0.0, 1.0)))
+	return ImageTexture.create_from_image(img)
+
+
 static func switch_tex(on: bool, alpha := 1.0) -> ImageTexture:
 	"""a drawn switch 44 × 24 (no font, the same on every PC) - the colours of MoveEye; Apple (Sim 3.118.0): like on the iPhone,
 	46 × 28, green when on, knob white"""
 	var w := 46 if apple else 44
 	var h := 28 if apple else 24
+	if kacheln:                                        # «Kacheln»: 51 × 31, blue when on (like html.mw-kacheln input.sw)
+		w = 51
+		h = 31
 	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
 	img.fill(Color(0, 0, 0, 0))
 	var bg: Color = ACC if on else Color("#2a3542")
 	if apple:
 		bg = AP["grn"] if on else AP["sw"]
+	if kacheln:
+		bg = ka("akz") if on else ka("sw")
+	var knopf := ka("akz_t") if kacheln else Color.WHITE
 	var r := h / 2.0 - 1.0
 	var cy := h / 2.0
 	var kr := r - 2.0 if apple else 8.5
@@ -282,7 +427,7 @@ static func switch_tex(on: bool, alpha := 1.0) -> ImageTexture:
 			var a_k := clampf(kr - dk, 0.0, 1.0)
 			if a_bg <= 0.0:
 				continue
-			var c := bg.lerp(Color.WHITE, a_k)
+			var c := bg.lerp(knopf, a_k)
 			c.a = a_bg * alpha
 			img.set_pixel(x, y, c)
 	return ImageTexture.create_from_image(img)
@@ -302,6 +447,16 @@ static func short(label: String) -> Array:
 
 static func primary(b: Button) -> void:
 	"""the blue main button of a card (like «Simulation ausschalten» on the page)"""
+	if kacheln:                                        # (to_classic gets the classic values back from the meta «ui_cl»)
+		for st in [["normal", ACC, 0.0], ["hover", ACC.lightened(0.12), 0.0], ["pressed", ACC.darkened(0.2), 0.15], ["disabled", ACC.darkened(0.5), -1.0]]:
+			var kb := box(st[1], ACC if st[0] == "pressed" else st[1])
+			kb.bg_color = ka("fill") if st[2] < 0.0 else ka("akz").darkened(st[2])
+			kb.border_color = kb.bg_color
+			kb.set_corner_radius_all(KA_RUND)
+			b.add_theme_stylebox_override(st[0], kb)
+		b.add_theme_color_override("font_color", Color.WHITE)
+		b.add_theme_color_override("font_disabled_color", ka("chev"))
+		return
 	var a := farbe("acc")
 	b.add_theme_stylebox_override("normal", box(ACC, ACC))
 	b.add_theme_stylebox_override("hover", box(a.lightened(0.12), a.lightened(0.12)))
@@ -315,7 +470,7 @@ static func heading_font() -> FontVariation:
 	var fv := FontVariation.new()
 	fv.base_font = base_font()                         # Sim 3.118.0: Apple = the system font
 	fv.variation_embolden = 0.4 if apple else 0.7
-	fv.spacing_glyph = 1
+	fv.spacing_glyph = 0 if kacheln else 1
 	return fv
 
 
@@ -433,8 +588,36 @@ static func fold_card(parent: Control, title: String, open: bool, icon := "") ->
 			if body.visible and sbb != null and not apple:   # Sim 3.118.0: Apple = the rows right on the card (no own area)
 				body.draw_style_box(sbb, Rect2(Vector2(-KO_PAD, -KO_TOP), body.size + Vector2(KO_PAD * 2 - 2, KO_TOP + KO_BOT))))
 		body.resized.connect(func(): body.queue_redraw())
+	var hf: Font = h.get_theme_font("font")
+	var hs: int = h.get_theme_font_size("font_size")
+	var kopf := [null]                                 # «Kacheln»: the head of an open card is its own field
+	if karte:
+		hdr.draw.connect(func(): if kacheln and body.visible and kopf[0] != null: hdr.draw_style_box(kopf[0], Rect2(Vector2.ZERO, hdr.size)))
+		body.set_meta("k_block", func(oben, unten):       # kacheln.gd bloecke(): [first, last] card of its block (null = as it is)
+			var ab := 0
+			if oben != null:
+				ab = 12 if oben else 0
+				if sbk.expand_margin_top != -ab:            # the gap above a block: inside the card, not drawn
+					sbk.content_margin_top = ab
+					sbk.expand_margin_top = -ab
+				for i in [0, 1]:
+					if sbk.get_corner_radius(i) != (KA_RUND if oben else 0):
+						sbk.set_corner_radius(i, KA_RUND if oben else 0)
+			for i in [2, 3]:
+				if sbk.get_corner_radius(i) != (KA_RUND if unten else 0):
+					sbk.set_corner_radius(i, KA_RUND if unten else 0))
 	var paint := func():
 		arrow.text = "▾" if body.visible else "▸"
+		if karte:
+			h.add_theme_font_override("font", ka_font() if kacheln else hf)
+			h.add_theme_font_size_override("font_size", 17 if kacheln else hs)
+			sub.add_theme_font_size_override("font_size", 13 if kacheln else 12)
+			hdr.custom_minimum_size.y = 56 if kacheln else 36
+			ic.custom_minimum_size = Vector2(26, 26) if kacheln else Vector2(20, 20)
+			hdr.queue_redraw()
+			if not kacheln:
+				sbk.expand_margin_top = 0
+				sbk.content_margin_top = 5
 		# 3D-3.50: the arrow is green while the function of the card is on (not when it is open), orange = to watch
 		arrow.add_theme_color_override("font_color", [MUT, GRN, ORG][clampi(int(body.get_meta("act", 0)), 0, 2)])
 		chevron(arrow, false, Color.TRANSPARENT, false)
@@ -447,8 +630,21 @@ static func fold_card(parent: Control, title: String, open: bool, icon := "") ->
 			# Titel bleibt weiss, eine feine Linie unter dem Kopf; die Zeilen direkt auf der Karte (kein eigener Bereich)
 			var op2 := body.visible
 			var st2 := clampi(int(body.get_meta("act", 0)), 0, 2)
-			chevron(arrow, op2, AP["acc"] if op2 else [AP["chev"], AP["grn"], AP["org"]][st2])
-			if karte:
+			chevron(arrow, op2, av("acc") if op2 else [av("chev"), av("grn"), av("org")][st2])
+			if karte and kacheln:                       # «Kacheln»: a row of its block; open = the head alone, the fields on the ground
+				sbk.bg_color = Color(0, 0, 0, 0) if op2 else ka("panel")
+				sbk.set_border_width_all(0)
+				sbk.content_margin_left = 0
+				sbk.content_margin_right = 0
+				sbk.content_margin_bottom = 0
+				kopf[0] = ka_box("panel")
+				row.offset_left = 14
+				row.offset_right = -14
+				line.color = ka("line")
+				line.visible = false
+				v.add_theme_constant_override("separation", 10 if op2 else 0)
+				h.add_theme_color_override("font_color", ka("txt"))
+			elif karte:
 				sbk.bg_color = farbe("panel2")
 				sbk.set_border_width_all(0)
 				sbk.set_corner_radius_all(12)
@@ -462,7 +658,7 @@ static func fold_card(parent: Control, title: String, open: bool, icon := "") ->
 				line.offset_right = 10
 				line.offset_bottom = 4.5 if op2 else 5
 				v.add_theme_constant_override("separation", 12 if op2 else 8)
-				h.add_theme_color_override("font_color", AP["txt"])
+				h.add_theme_color_override("font_color", av("txt"))
 				body.queue_redraw()
 			return
 		if line != null:
@@ -528,7 +724,7 @@ static func chevron(l: Label, down: bool, c: Color, on := true) -> void:
 			if k == "":
 				return
 			var m := l.size / 2.0
-			var cc: Color = l.get_meta("chev_col", AP["chev"])
+			var cc: Color = l.get_meta("chev_col", av("chev"))
 			var pts := PackedVector2Array([m + Vector2(-3, -6), m + Vector2(3, 0), m + Vector2(-3, 6)]) if k == "r" else \
 					PackedVector2Array([m + Vector2(-6, -3), m + Vector2(0, 3), m + Vector2(6, -3)])
 			l.draw_polyline(pts, cc, 2.2, true))
@@ -614,8 +810,28 @@ static func sub_fold(parent: Control, title: String, open: bool) -> VBoxContaine
 		chevron(arr, false, Color.TRANSPARENT, false)
 		sep.color = farbe("line")
 		if apple:                                     # Sim 3.118.0 Stil «Apple»: Name weiss, › grau, offen ⌄ blau
-			hdr.add_theme_color_override("font_color", AP["txt"])
-			chevron(arr, mc.visible, AP["acc"] if mc.visible else AP["chev"])
+			hdr.add_theme_color_override("font_color", av("txt"))
+			chevron(arr, mc.visible, av("acc") if mc.visible else av("chev"))
+		if kacheln != hdr.has_meta("k_sub") or kacheln:  # «Kacheln»: the name is a field over the whole width, the settings below it
+			var hb: StyleBox = e
+			if kacheln:
+				hb = ka_box("panel")
+				hb.content_margin_left = 14
+				hb.content_margin_right = 38
+				hdr.set_meta("k_sub", true)
+			else:
+				hdr.remove_meta("k_sub")
+			for st in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
+				hdr.add_theme_stylebox_override(st, hb)
+			hdr.flat = not kacheln
+			hdr.custom_minimum_size.y = 50 if kacheln else 0
+			hdr.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if kacheln else TextServer.AUTOWRAP_OFF
+			hdr.add_theme_font_size_override("font_size", 15 if kacheln else 13)
+			arr.offset_left = -32 if kacheln else -18
+			arr.offset_right = -14 if kacheln else -4
+			sep.custom_minimum_size.y = 0 if kacheln else 1
+			mc.add_theme_constant_override("margin_left", 0 if kacheln else 10)
+			wrap.add_theme_constant_override("separation", 10 if kacheln and mc.visible else (0 if kacheln else 4))
 	mc.visible = open
 	paint.call()
 	hdr.pressed.connect(func():
@@ -645,7 +861,10 @@ static func group_icon(kind: String) -> Control:
 
 static func _draw_group_icon(d: Control, kind: String) -> void:
 	var c := Vector2(10, 10)
-	if apple:                                           # Sim 3.118.0 Stil «Apple»: the symbol on a calm grey square (MoveEye «B», 7 px round)
+	var gross := kacheln and d.size.x > 20.0 and d.size.x < 27.0
+	if gross:                                          # «Kacheln»: line symbols 26 px, no square
+		d.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * d.size.x / 20.0)
+	if apple and not kacheln:                                           # Sim 3.118.0 Stil «Apple»: the symbol on a calm grey square (MoveEye «B», 7 px round)
 		var sq := StyleBoxFlat.new()
 		sq.bg_color = AP["ic"]
 		sq.set_corner_radius_all(7)
@@ -654,9 +873,11 @@ static func _draw_group_icon(d: Control, kind: String) -> void:
 	var col: Color = d.get_meta("col", ACC)             # a symbol can change its colour (connection: green)
 	if not icons_plain:                                 # «farbig»: own colour, the state as a dot in the corner
 		if col == GRN or col == ORG:
-			d.draw_circle(Vector2(18, 3), 3.0, col)
+			d.draw_circle(Vector2(18, 3), 3.0, ap(col))
 		col = ICON_COL.get(kind, Color.from_hsv(float(absi(hash(kind)) % 360) / 360.0, 0.55, 0.95))
-	var w := 1.8
+	if kacheln:                                         # one colour for all (--k-sym-farbe); «schlicht»: grey, green / orange = its state
+		col = ka("sym") if not icons_plain else ap(d.get_meta("col", ACC))
+	var w := 1.4 if gross else 1.8                    # (--k: stroke 1.7 of 24)
 	var P := func(pts: Array) -> PackedVector2Array:
 		var out := PackedVector2Array()
 		for q in pts:
@@ -822,7 +1043,7 @@ static func icon_button(kind: String, tip: String) -> Button:
 
 static func _draw_icon(d: Control, kind: String) -> void:
 	var c := d.size / 2.0
-	var col := TXT
+	var col := ap(TXT) if kacheln else TXT
 	var w := 2.0
 	if kind == "hide":
 		d.draw_polyline(PackedVector2Array([c + Vector2(-3, -8), c + Vector2(4, 0), c + Vector2(-3, 8)]), col, w, true)
@@ -872,8 +1093,11 @@ static func search_field(placeholder: String) -> LineEdit:
 	d.size = Vector2(20, 20)
 	e.add_child(d)
 	d.draw.connect(func():
-		d.draw_arc(Vector2(8, 8), 5.5, 0, TAU, 24, MUT, 2.0, true)
-		d.draw_polyline(PackedVector2Array([Vector2(12, 12), Vector2(17, 17)]), MUT, 2.2, true))
+		var lc := ka("mut") if kacheln else MUT
+		if kacheln:
+			d.draw_set_transform(Vector2(0, (e.size.y - 38.0) / 2.0))
+		d.draw_arc(Vector2(8, 8), 5.5, 0, TAU, 24, lc, 2.0, true)
+		d.draw_polyline(PackedVector2Array([Vector2(12, 12), Vector2(17, 17)]), lc, 2.2, true))
 	return e
 
 
@@ -897,9 +1121,9 @@ static func segment(left: String, right: String, right_on: bool, on_change: Call
 		var on_box := box(ACC, ACC, 10)
 		var off_box := box(FIELD, LINE, 10)
 		if apple:                                       # Sim 3.118.0 Stil «Apple»: segmented control - the chosen one light grey
-			on_box.bg_color = AP["sel"]
+			on_box.bg_color = av("sel")
 			on_box.set_border_width_all(0)
-			off_box.bg_color = AP["fill"]
+			off_box.bg_color = av("fill")
 		if compact:
 			for bx in [on_box, off_box]:
 				bx.content_margin_top = 2
@@ -920,6 +1144,10 @@ static func segment(left: String, right: String, right_on: bool, on_change: Call
 		b.add_theme_color_override("font_color", Color.WHITE if r_on else MUT)
 		a.add_theme_color_override("font_hover_color", Color.WHITE)
 		b.add_theme_color_override("font_hover_color", Color.WHITE)
+		if kacheln:                                     # (white only on the blue half)
+			for x in [[a, not r_on], [b, r_on]]:
+				for fc in ["font_color", "font_hover_color"]:
+					x[0].add_theme_color_override(fc, ka("akz_t" if x[1] else "txt"))
 	paint.call(right_on)
 	h.set_meta("paint", paint)              # 3D-3.69: to show the other side again from outside
 	a.pressed.connect(func():

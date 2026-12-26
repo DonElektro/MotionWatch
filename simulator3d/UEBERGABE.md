@@ -4,6 +4,17 @@ Stand: 25.12.2026 · Version **3.137.1** · MoveEye **5.37.0** · Gehäuse **6.3
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
+## NEU (Nr. sim-34, Teil A): dritter Stil «Kacheln» wie MoveEye; «Apple» heisst sichtbar «Liste»
+
+- `ui_stil` = classic (ab Werk) | apple («Liste») | kacheln. Bei «Kacheln» sind `UI.apple` UND `UI.kacheln` wahr (baut auf «Liste» auf). Werte `KA` / `KA_HELL` in
+  `ui_style.gd` = die Werte `--k-…` von MoveEye (Teil 639zzzzzzzzzzzzzv). «Hell»: farbschema.gd dreht die Helligkeit des Bildes um, darum gibt `ka()` die
+  vorgedrehte Farbe (`vor()`); beim Wechsel Hell / Dunkel ruft mehr.gd darum `main.set_stil()` nochmals auf.
+- `kacheln.gd`: `feld(box, art)` beim Bauen (tut in den anderen Stilen nichts), `an()` / `aus()` setzen Felder ins Gitter (`kachel_gitter.gd`) und genau zurück
+  (`merk()` / `zurueck()`), `masse()` = 44 px, `bloecke()` = Karten als Blöcke. `kachel_feld.gd`: schalter | zeile | kachel | kurz.
+- Umgebaut: Bedienfeld mit allen Karten, «Mehr» (Karte und Blatt am Handy), «Spielen». Der Rest hat Farben, Rundungen und Knöpfe von «Kacheln», Aufbau wie «Liste».
+- Unterzeilen höchstens zwei Zeilen: kurze Texte `KURZ` (mehr.gd, handy.gd), der ganze Text ist der Tipp des Felds.
+- Umschalten schneller: `fill_theme()`, `to_apple()`, `to_classic()` melden ihre Änderung nur noch einmal. Test `werkzeuge/sim_stil_test.gd`.
+
 ## NEU 3.137.1 (real-sim-klein, 25.12.2026): Korrekturen – Knöpfe quer, Zelt «Camp», feine Striche
 
 - **Freigabe:** Besitzer (25.12.2026, 19:46): alle drei Korrekturen zusammen, nur bei ganz grüner Prüfung und nach MoveEye 5.37.0; Stand `wip-sim-klein` 359a715c. Reine Fehlerkorrektur, darum dritte Zahl: kein Eintrag in `inhalte/neu_punkte.json` (nur X.Y.0), das Fenster «Neu in dieser Version» zeigt den Text aus «Lies mich».

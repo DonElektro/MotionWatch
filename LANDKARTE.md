@@ -5801,7 +5801,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 
 ## simulator3d/ – MoveEye Sim (Godot)
 
-Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, `modelle/`, `pakete/`, `pruefnaechte/`, `schrift/`, `scripts/`, `shaders/`, `spielwege/`, `texturen/`
+Ordner: `3D/`, `Sim/`, `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, `modelle/`, `pakete/`, `pruefnaechte/`, `schrift/`, `scripts/`, `shaders/`, `spielwege/`, `texturen/`
 
 ### simulator3d/scripts/
 
@@ -5973,6 +5973,9 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `k6_boden.gd` – «Die Karte des Grossvaters», Kapitel 6 «Das versteckte Tal»: der Boden für das Spiel. Baut die WELT des Tals von H6W
 - `k6_frei.gd` – «Frei erkunden» nach Kapitel 6 (Spielstand k6_tal_frei): das versteckte Tal bleibt geheim – nie auf der Karte, kein
 - `k7_boden.gd` – Kapitel 7 (Probestück): der Boden für das Spiel (gleiche Schnittstelle wie k6_boden.gd) – baut die Welt kit_k7_welt.gd VOR
+- `kachel_feld.gd` – Stil «Kacheln» (Nr. sim-34, wie MoveEye html.mw-kacheln): ein Feld. Das Skript hängt an einer gewöhnlichen HBox / VBox und tut in den
+- `kachel_gitter.gd` – Stil «Kacheln» (Nr. sim-34): Felder in Spalten wie MoveEye (main .mgl): 2 Spalten, ab 700 Punkten 3, ab 1100 Punkten 4; Lücke 10. Das
+- `kacheln.gd` – Stil «Kacheln» (Nr. sim-34, wie MoveEye ab 5.35.0, dort KA_CSS): der Umbau der Menüs – Farben und Kästen stehen in ui_style.gd (KA),
 - `karte.gd` – The map to choose a place in Switzerland (from 3D-3.4): swisstopo map or aerial picture, drag with the mouse, zoom with
 - `kidaten.gd` – «KI-Daten aufräumen» (Wunsch des Besitzers, 29.10.2026): die Trainingspakete (dataset.gd) brauchen viel Platz – jedes liegt als
 - `kids.gd` – 3D-3.69: the «Kinder» mode of the panel - big colourful buttons with pictures, short sentences in the «Du» form,

@@ -4243,7 +4243,7 @@ var devzugang = null                   # devzugang.gd: long press on the logo / 
 var leiste: Node                       # real-layout-leiste: the bar (bedienleiste.gd), the same as on every page of MoveEye
 var ui_icons := "color"                # «Symbole farbig | schlicht» ("color" | "plain", saved); 3.23: «farbig» is the standard (like MoveEye)
 var ui_icons_pick := false             # 3.23: true once somebody chose with the switch (then the saved choice counts)
-var ui_stil := "classic"               # Sim 3.118.0: Stil «Klassisch / Apple» like MoveEye (classic | apple, saved; ab Werk Klassisch)
+var ui_stil := "classic"               # Stil «Klassisch / Liste / Kacheln» like MoveEye (classic | apple = «Liste» | kacheln, saved; ab Werk Klassisch)
 var ui_tb: Control
 var fold_bodies: Array = []           # every card that opens / closes
 var setting_bodies: Array = []        # the cards of the settings groups
@@ -4476,11 +4476,15 @@ func set_icons(v: String) -> void:
 
 
 func set_stil(v: String) -> void:
-	"""Sim 3.118.0 (Besitzer 21.12.2026, wie MoveEye Einstellungen › Darstellung › Stil): «classic» | «apple» - gilt sofort,
+	"""Sim 3.118.0 (Besitzer 21.12.2026, wie MoveEye Einstellungen › Darstellung › Stil): «classic» | «apple» (= «Liste») | «kacheln» - gilt sofort,
 	ohne Neustart (stil_apple.gd färbt das Offene um, die Karten zeichnen ihren Kopf neu)"""
 	var Stil := preload("res://scripts/stil_apple.gd")
+	var Kach := preload("res://scripts/kacheln.gd")        # Nr. sim-34: die Felder zuerst zurück, dann färben, dann neu setzen
+	var war: bool = UI.kacheln
 	ui_stil = Stil.norm(v)
 	_settings_dirty = true
+	if war:
+		Kach.bedienfeld(self, false)
 	Stil.apply(get_tree().root, ui_stil)
 	for b in fold_bodies + sub_bodies:
 		if is_instance_valid(b) and b.has_meta("paint"):
@@ -4491,6 +4495,13 @@ func set_stil(v: String) -> void:
 		kids_seg.get_meta("paint").call(not kids_on)
 	if mehr != null and mehr.has_method("_paint_rows"):
 		mehr._paint_rows()
+	if UI.kacheln:
+		Kach.bedienfeld(self, true)
+	if war or UI.kacheln:                                  # what is open now is built anew (sheet of the phone, «Spielen»)
+		if handy != null:
+			handy.stil_neu()
+		if spielbereich != null and spielbereich.is_open():
+			spielbereich.open.call_deferred()
 
 
 func set_simple(on: bool) -> void:

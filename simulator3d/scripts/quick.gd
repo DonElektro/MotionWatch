@@ -9,6 +9,22 @@ var _subs := {}
 var _t := 0.0
 
 const UI = preload("res://scripts/ui_style.gd")
+const Kacheln = preload("res://scripts/kacheln.gd")
+const T = preload("res://scripts/i18n.gd")
+var _heads := []
+
+
+func kacheln() -> void:
+	"""style «Kacheln»: the headings like on the page (kacheln.gd puts the tiles into its grid and takes all of it back)"""
+	Kacheln.merk(self, "theme_override_constants/separation", 10)
+	Kacheln.merk(get_child(0), "custom_minimum_size", Vector2(0, 30))       # (room below «Kinder | Erwachsene»)
+	Kacheln.merk(get_child(0).get_child(0), "size_flags_vertical", Control.SIZE_SHRINK_END)
+	for h in _heads:
+		Kacheln.merk(h[0], "text", T.t(h[1]))
+		Kacheln.merk(h[0], "theme_override_font_sizes/font_size", 20)
+		Kacheln.merk(h[0], "theme_override_fonts/font", UI.ka_font(true))
+		Kacheln.merk(h[0], "theme_override_colors/font_color", UI.ka("txt"))
+	_paint()
 
 # [id, symbol, name]
 const TILES := [["scene", "globe", "Szene"], ["time", "clock", "Tageszeit"], ["weather", "cloud", "Wetter"], ["visit", "person", "Besuch"],
@@ -36,10 +52,12 @@ func _ready() -> void:
 	var grids := {}
 	for hd in HEADS:
 		var hl := UI.small(str(hd[0]).to_upper(), UI.MUT)
+		_heads.append([hl, str(hd[0])])
 		hl.add_theme_font_size_override("font_size", 10)
 		add_child(hl)
 		var g := GridContainer.new()
 		g.columns = 4
+		g.set_meta("k_spalten", 3)
 		g.add_theme_constant_override("h_separation", 6)
 		g.add_theme_constant_override("v_separation", 6)
 		add_child(g)
@@ -74,6 +92,7 @@ func _ready() -> void:
 		s.custom_minimum_size = Vector2(78, 0)
 		s.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		v.add_child(s)
+		Kacheln.feld(v, "kurz")
 		_subs[d[0]] = s
 		var id: String = d[0]
 		b.pressed.connect(func(): _press(id, b))
@@ -176,4 +195,13 @@ func _paint() -> void:
 			"play": main.spielbereich != null and main.spielbereich.is_open()}
 	for k in _tiles:
 		var a: bool = on.get(k, false)
+		if UI.kacheln:
+			var kb := UI.ka_box("panel", 18)
+			kb.border_color = UI.ka("acc")
+			kb.set_border_width_all(2 if a else 0)
+			for st in ["normal", "hover"]:
+				_tiles[k].add_theme_stylebox_override(st, kb)
+			continue
+		if _tiles[k].has_theme_stylebox_override("hover"):
+			_tiles[k].remove_theme_stylebox_override("hover")
 		_tiles[k].add_theme_stylebox_override("normal", UI.box(UI.ACC.darkened(0.55) if a else UI.BTN2, UI.ACC if a else UI.LINE, 10, 4, 2 if a else 1))

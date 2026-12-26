@@ -6,7 +6,7 @@ extends RefCounted
 ##   * StyleBoxFlat der Bedienelemente (theme_override_styles/…): Apple-Farben, kein Rahmen, runder; zurück genau wie vorher
 ##   * Schriftfarben (theme_override_colors/…) und Linien (ColorRect): die Farben von Klassisch -> Apple und zurück
 ## Danach zeichnen die Karten und Teile ihren Kopf neu (paint). Solange «Apple» gilt, bekommen neue Bedienelemente dieselbe Behandlung
-## (node_added). Die 3D-Ansicht bleibt, wie sie ist; Hell / Rotlicht (farbschema.gd) liegt weiter darüber.
+## (node_added). Nr. sim-34: dritter Stil «Kacheln» (UI.kacheln, Werte KA; Umbau der Menüs: kacheln.gd). Die 3D-Ansicht bleibt, wie sie ist; Hell / Rotlicht (farbschema.gd) liegt weiter darüber.
 
 const UI = preload("res://scripts/ui_style.gd")
 const STYLES := ["normal", "hover", "pressed", "hover_pressed", "focus", "disabled", "panel", "read_only", "slider", "grabber_area",
@@ -14,8 +14,8 @@ const STYLES := ["normal", "hover", "pressed", "hover_pressed", "focus", "disabl
 		"tab_unselected", "tab_hovered", "tabbar_background", "embedded_border", "normal_mirrored", "hover_mirrored", "pressed_mirrored"]
 const COLORS := ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color",
 		"font_disabled_color", "font_placeholder_color", "default_color", "font_uneditable_color", "font_selected_color"]
-const VALUES := ["classic", "apple"]
-const NAMES := {"classic": "Klassisch", "apple": "Apple"}
+const VALUES := ["classic", "apple", "kacheln"]     # Nr. sim-34: «apple» heisst sichtbar «Liste» (gespeicherte Werte bleiben gültig)
+const NAMES := {"classic": "Klassisch", "apple": "Liste", "kacheln": "Kacheln"}
 
 static var _hooked: SceneTree = null
 
@@ -26,8 +26,16 @@ static func norm(v) -> String:
 
 static func apply(root: Node, stil: String) -> int:
 	"""set the style and colour what is open now; returns the number of controls looked at"""
-	var on := norm(stil) == "apple"
+	var on := norm(stil) != "classic"
+	if UI.kacheln or norm(stil) == "kacheln":            # from / to «Kacheln» (also dark <-> light): first back to the classic values
+		if UI.apple:
+			_lauf(root, false)
 	UI.apple = on
+	UI.kacheln = norm(stil) == "kacheln"
+	return _lauf(root, on)
+
+
+static func _lauf(root: Node, on: bool) -> int:
 	var seen := {}
 	var n := 0
 	var stack: Array = [root]
@@ -78,6 +86,8 @@ static func restyle(c: Control, on: bool, seen: Dictionary) -> void:
 		if on:
 			var cur: Color = c.get_theme_color(nm)
 			var m := UI.ap(cur)
+			if UI.kacheln and cur == Color.WHITE:            # white text: on the blue surface it stays white, else the text colour
+				m = UI.ka("akz_t") if _auf_blau(c) else UI.ka("txt")
 			if m != cur and not keep.has(nm):
 				keep[nm] = cur
 				c.add_theme_color_override(nm, m)
@@ -98,3 +108,8 @@ static func restyle(c: Control, on: bool, seen: Dictionary) -> void:
 			r.color = r.get_meta("ui_clr")
 			r.remove_meta("ui_clr")
 	c.queue_redraw()
+
+
+static func _auf_blau(c: Control) -> bool:
+	var sb = c.get("theme_override_styles/normal")
+	return sb is StyleBoxFlat and (sb as StyleBoxFlat).bg_color.is_equal_approx(UI.ka("akz"))

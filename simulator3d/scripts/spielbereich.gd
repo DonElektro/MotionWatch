@@ -467,6 +467,8 @@ func _paint() -> void:
 	cl.text = T.t("Schliessen")
 	cl.pressed.connect(close)
 	bt.add_child(cl)
+	if UI.kacheln:
+		preload("res://scripts/kacheln.gd").masse(_body)     # (before the height of the list is worked out)
 
 
 func _hoehe_einpassen(sc: ScrollContainer) -> void:
@@ -519,6 +521,11 @@ func frei_erkunden() -> bool:
 func _head(t: String, fz: float) -> Label:
 	var h := UI.heading(t)
 	h.add_theme_font_size_override("font_size", int(12 * fz))
+	if UI.kacheln:                                       # a heading like on the page
+		h.text = t
+		h.add_theme_font_override("font", UI.ka_font(true))
+		h.add_theme_font_size_override("font_size", int(20 * fz))
+		h.add_theme_color_override("font_color", UI.ka("txt"))
 	return h
 
 

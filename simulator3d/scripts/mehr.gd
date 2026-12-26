@@ -38,6 +38,7 @@ var _werk_row: Control = null
 const UI = preload("res://scripts/ui_style.gd")
 const T = preload("res://scripts/i18n.gd")
 const Icons = preload("res://scripts/mehr_icons.gd")
+const Kacheln = preload("res://scripts/kacheln.gd")
 const Diagnose = preload("res://scripts/diagnose.gd")
 # ★5 (ui_gemeinsam.json «more» / «more_order»): the entries both programs have in the same order and with the same names as
 # MoveEye's «Mehr» - Anleitung · Werkstatt (Gehäuse & Bau) · Rückmeldung · Über … · Werkseinstellungen; the own ones in between
@@ -53,6 +54,13 @@ const ITEMS := [["werkstatt", "wrench", "Bauen", "Alles zum Selberbauen: 3D, Tei
 		["dev", "bug", "Entwickler", "Karte aller Orte, Flugkamera, Prüfstand, Störungen, Spieltest – nur für den Besitzer"],
 		["about", "info", "Über den Simulator", "Version und Status, Geschichte, Entwickler"],
 		["werk", "trash", "⚠ Auf Werkseinstellungen zurücksetzen …", "vorher eine Kopie der alten Einstellungen – nur für den Besitzer"]]
+
+
+# Stil «Kacheln» (Nr. sim-34): the lower line of a field has at most two lines - a shorter text where the usual one is longer (the
+# whole text: tooltip of the field, and the window it opens)
+const KURZ := {"werkstatt": "Teile, Drucken, Verkabeln", "help": "Maus, Tasten, Leiste", "diag": "Was läuft, was fehlt", "log": "Ereignisse und Fehler",
+		"tour": "Schritt für Schritt", "updates": "→ System › Updates", "roboter": "Laufroboter und Fahrzeuge", "feedback": "Fehler, Wünsche, Lob",
+		"dev": "Nur für den Besitzer", "about": "Version und Status", "werk": "Vorher eine Kopie"}
 
 
 func _ready() -> void:
@@ -187,8 +195,12 @@ func _row(id: String, icon: String, title: String, sub: String) -> Button:
 	ar.add_theme_font_size_override("font_size", 18)
 	ar.add_theme_color_override("font_color", UI.MUT)
 	h.add_child(ar)
+	Kacheln.feld(h, "kachel")
+	ar.set_meta("chev_hook", true)                      # (a sign, no text of the field)
 	b.pressed.connect(func(): act(id))
 	_rows[id] = sl
+	sl.set_meta("voll", T.t(sub))
+	sl.set_meta("knopf", b)
 	return b
 
 
@@ -255,6 +267,22 @@ func _paint_rows() -> void:
 		var its := Diagnose.check(main)
 		var pf: Dictionary = main.perf_info()            # 3D-4.25: «Leistung» right on the card (to test on the Raspberry Pi)
 		_rows["diag"].text = Diagnose.summary(its) + " · Leistung: %d Bilder/s, Lite %s" % [int(pf["fps"]), "an" if pf["lite"] else "aus"]
+	for id in _rows:                                     # «Kacheln»: the short line, the whole one as the tooltip
+		var sl: Label = _rows[id]
+		var kn: Button = sl.get_meta("knopf")
+		var ki: Control = kn.get_child(0).get_child(0)
+		ki.set_meta("col", UI.ka("sym") if UI.kacheln else UI.TXT)
+		ki.set_meta("px", 26.0 if UI.kacheln else 22.0)
+		ki.queue_redraw()
+		if UI.kacheln and KURZ.has(id):
+			kn.tooltip_text = sl.text if id in ["updates", "tour", "diag"] else str(sl.get_meta("voll"))
+			sl.text = T.t(KURZ[id])
+			kn.set_meta("k_kurz", true)
+		elif kn.has_meta("k_kurz"):
+			kn.remove_meta("k_kurz")
+			kn.tooltip_text = ""
+			if not (id in ["updates", "tour", "diag"]):
+				sl.text = str(sl.get_meta("voll"))
 
 
 # ---- what a row does ------------------------------------------------------------------------------------------------------------
@@ -295,6 +323,8 @@ func act(id: String) -> void:
 func set_theme(k: String) -> void:
 	theme_name = k if k in UI.THEMES else "dark"
 	farben.set_mode(theme_name)
+	if UI.kacheln:                                       # (its light colours are other ones, not the dark ones turned round)
+		main.set_stil(main.ui_stil)
 	_paint_rows()
 	main._settings_dirty = true
 	if main.toolbar != null and main.toolbar.get("_items") != null and main.toolbar._items.has("theme"):
@@ -369,7 +399,7 @@ func _window(title: String, icon: String) -> VBoxContainer:
 	close_window()
 	win = PanelContainer.new()
 	win.theme = feedback.theme
-	win.add_theme_stylebox_override("panel", UI.box(Color(UI.PANEL, 0.99), UI.LINE, 16, 16, 1))
+	win.add_theme_stylebox_override("panel", UI.box(UI.BG if UI.kacheln else Color(UI.PANEL, 0.99), UI.LINE, 16, 16, 1))
 	layer.add_child(win)
 	farben.register(win, "all")
 	var v := VBoxContainer.new()
@@ -386,7 +416,9 @@ func _window(title: String, icon: String) -> VBoxContainer:
 	var tl := Label.new()
 	tl.text = title
 	tl.add_theme_font_override("font", UI.heading_font())
-	tl.add_theme_font_size_override("font_size", 17)
+	tl.add_theme_font_size_override("font_size", 17 if not UI.kacheln else 22)
+	if UI.kacheln:
+		ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hd.add_child(tl)
 	var x := Button.new()
@@ -395,6 +427,12 @@ func _window(title: String, icon: String) -> VBoxContainer:
 	x.tooltip_text = "Schliessen (Esc)"
 	var xi := Icons.icon("x", UI.MUT, 16.0)
 	xi.position = Vector2(7, 7)
+	if UI.kacheln:                                       # the round × of «Kacheln», 44 px
+		x.custom_minimum_size = Vector2(44, 44)
+		x.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		x.flat = false
+		xi.position = Vector2(14, 14)
+		xi.set_meta("col", UI.ka("txt"))
 	x.add_child(xi)
 	x.pressed.connect(close_window)
 	hd.add_child(x)
@@ -409,6 +447,8 @@ func _place_win() -> void:
 	await get_tree().process_frame
 	if win == null or not is_instance_valid(win):
 		return
+	if UI.kacheln:
+		Kacheln.masse(win)
 	win.reset_size()
 	await get_tree().process_frame
 	if win == null or not is_instance_valid(win):
