@@ -48,7 +48,7 @@ try:
     tempfile.gettempdir()
 except OSError:                                          # card full or read-only: no folder for temporary files - take the memory
     tempfile.tempdir = next((d for d in ("/dev/shm", "/run/user/%d" % getattr(os, "getuid", int)()) if os.access(d, os.W_OK)), HERE)
-APP_VERSION = "5.38.0"
+APP_VERSION = "5.39.0"
 
 
 def default_data_dir():

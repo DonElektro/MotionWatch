@@ -1402,6 +1402,206 @@ false
 },
 "neu_punkte":{
 "moveeye":{
+"5.39.0":{
+"punkte":[
+{
+"id":"meldungen",
+"ziel":{
+"anker":"sec:Notifications"
+},
+"name":{
+"de":"Alarm kommt auch bei schwachem Netz an",
+"en":"Alarms arrive on a weak network too",
+"fr":"L’alarme arrive aussi avec un réseau faible",
+"it":"L’allarme arriva anche con rete debole",
+"rm":"L’alarm arriva era cun rait flaivla"
+},
+"text":{
+"de":"Alarme kommen auch bei schwachem Netz schnell an: zuerst mit Bild, sonst sofort als Text. Strom- und Akku-Meldungen gehen nicht mehr verloren.",
+"en":"Alarms arrive quickly on a weak network too: first with a picture, otherwise at once as text. Power and battery messages no longer get lost.",
+"fr":"Les alarmes arrivent vite, même avec un réseau faible : d’abord avec image, sinon tout de suite en texte. Les messages de courant et de batterie ne se perdent plus.",
+"it":"Gli allarmi arrivano in fretta anche con rete debole: prima con immagine, altrimenti subito come testo. I messaggi su corrente e batteria non vanno più persi.",
+"rm":"Ils alarms arrivan svelt era cun rait flaivla: l’emprim cun maletg, uschiglio immediat sco text. Ils messadis da current ed accu na van betg pli a perder."
+},
+"link":{
+"de":"Zu den Nachrichten ›",
+"en":"To the messages ›",
+"fr":"Vers les messages ›",
+"it":"Ai messaggi ›",
+"rm":"Tar ils messadis ›"
+}
+},
+{
+"id":"stromweg",
+"ziel":{
+"seite":"/settings?health=1"
+},
+"name":{
+"de":"Nach einem Stromunterbruch ist alles wieder wie vorher",
+"en":"After a power cut everything is as before",
+"fr":"Après une coupure de courant, tout est comme avant",
+"it":"Dopo un’interruzione di corrente tutto è come prima",
+"rm":"Suenter in’interrupziun dal current è tut sco avant"
+},
+"text":{
+"de":"MoveEye startet von selbst mit deinen Einstellungen, auch wenn die Speicherkarte voll ist.",
+"en":"MoveEye starts by itself with your settings, even when the memory card is full.",
+"fr":"MoveEye démarre tout seul avec tes réglages, même si la carte mémoire est pleine.",
+"it":"MoveEye si avvia da solo con le tue impostazioni, anche se la scheda di memoria è piena.",
+"rm":"MoveEye s’avvia da sez cun tes parameters, era sche la carta da memoria è plaina."
+},
+"link":{
+"de":"Zum Selbstcheck ›",
+"en":"To the self-check ›",
+"fr":"Vers l’autodiagnostic ›",
+"it":"All’autodiagnosi ›",
+"rm":"Tar l’autocontroll ›"
+}
+},
+{
+"id":"waraus",
+"ziel":{
+"seite":"/messages"
+},
+"name":{
+"de":"Meldung, wenn MoveEye aus war",
+"en":"Message when MoveEye was off",
+"fr":"Message si MoveEye était éteint",
+"it":"Messaggio se MoveEye era spento",
+"rm":"Messadi sche MoveEye era stizzà"
+},
+"text":{
+"de":"Nach einem Stromunterbruch steht auf deinem Handy, von wann bis wann MoveEye aus war.",
+"en":"After a power cut your phone shows from when to when MoveEye was off.",
+"fr":"Après une coupure de courant, ton portable indique de quand à quand MoveEye était éteint.",
+"it":"Dopo un’interruzione di corrente il cellulare mostra da quando a quando MoveEye era spento.",
+"rm":"Suenter in’interrupziun dal current mussa tes telefonin, da cura fin cura che MoveEye era stizzà."
+},
+"link":{
+"de":"Zu den Nachrichten ›",
+"en":"To the messages ›",
+"fr":"Vers les messages ›",
+"it":"Ai messaggi ›",
+"rm":"Tar ils messadis ›"
+}
+},
+{
+"id":"letztenacht",
+"ziel":{
+"seite":"/lastnight"
+},
+"name":{
+"de":"Neue Seite «Letzte Nacht»",
+"en":"New page «Last night»",
+"fr":"Nouvelle page «La nuit dernière»",
+"it":"Nuova pagina «La notte scorsa»",
+"rm":"Nova pagina «La notg passada»"
+},
+"text":{
+"de":"Was in der Nacht war, in einem Satz und mit Bild. «Verlauf» beginnt jetzt damit, Aufnahmen und alles andere sind einen Tipp weiter.",
+"en":"What happened at night, in one sentence and with a picture. «History» now starts with it; recordings and the rest are one tap further.",
+"fr":"Ce qui s’est passé la nuit, en une phrase et avec une image. «Historique» commence désormais par là ; les enregistrements et le reste sont à un toucher.",
+"it":"Che cosa è successo di notte, in una frase e con un’immagine. «Cronologia» ora comincia da qui; registrazioni e tutto il resto sono a un tocco.",
+"rm":"Tge ch’è capità la notg, en ina frasa e cun maletg. «Cronologia» cumenza ussa cun quai; registraziuns e tut l’auter èn in tutg pli lunsch."
+},
+"link":{
+"de":"Zur letzten Nacht ›",
+"en":"To last night ›",
+"fr":"Vers la nuit dernière ›",
+"it":"Alla notte scorsa ›",
+"rm":"Tar la notg passada ›"
+}
+},
+{
+"id":"akkureicht",
+"ziel":{
+"seite":"/settings?akku=1"
+},
+"name":{
+"de":"«Akku reicht bis …»",
+"en":"«Battery lasts until …»",
+"fr":"«La batterie tient jusqu’à …»",
+"it":"«La batteria dura fino a …»",
+"rm":"«L’accu tegna fin …»"
+},
+"text":{
+"de":"Tippe auf die Akku-Anzeige: Du siehst, ob der Akku bis Sonnenaufgang reicht und wie er länger hält.",
+"en":"Tap the battery display: you see whether the battery lasts until sunrise and how to make it last longer.",
+"fr":"Touche l’affichage de la batterie : tu vois si elle tient jusqu’au lever du soleil et comment la faire durer plus longtemps.",
+"it":"Tocca l’indicatore della batteria: vedi se dura fino all’alba e come farla durare di più.",
+"rm":"Tutga l’indicaziun da l’accu: ti vesas sch’el tanscha fin la levada dal sulegl e co ch’el tegna pli ditg."
+},
+"link":{
+"de":"Zum Akku ›",
+"en":"To the battery ›",
+"fr":"Vers la batterie ›",
+"it":"Alla batteria ›",
+"rm":"Tar l’accu ›"
+}
+},
+{
+"id":"verbindung",
+"ziel":{
+"seite":"/settings/verbindung"
+},
+"name":{
+"de":"Neue Seite «Verbindung»",
+"en":"New page «Connection»",
+"fr":"Nouvelle page «Connexion»",
+"it":"Nuova pagina «Connessione»",
+"rm":"Nova pagina «Connexiun»"
+},
+"text":{
+"de":"WLAN, Handy-Hotspot und eigenes WLAN auf einer Seite. Vor jedem Wechsel sagt MoveEye, wie du danach wieder hineinkommst.",
+"en":"Wi-Fi, phone hotspot and own Wi-Fi on one page. Before every change MoveEye tells you how to get in again.",
+"fr":"Wi-Fi, point d’accès du portable et propre Wi-Fi sur une page. Avant chaque changement, MoveEye dit comment revenir.",
+"it":"Wi-Fi, hotspot del cellulare e Wi-Fi proprio in una pagina. Prima di ogni cambio MoveEye dice come rientrare.",
+"rm":"WLAN, hotspot dal telefonin ed agen WLAN sin ina pagina. Avant mintga midada di MoveEye, co che ti vegns puspè en."
+},
+"link":{
+"de":"Zur Verbindung ›",
+"en":"To the connection ›",
+"fr":"Vers la connexion ›",
+"it":"Alla connessione ›",
+"rm":"Tar la connexiun ›"
+}
+},
+{
+"id":"buerostatus",
+"ziel":{
+"einstellung":"buero_status_on"
+},
+"name":{
+"de":"Status fürs Büro mit letztem Alarm",
+"en":"Status for the office with the last alarm",
+"fr":"État pour le bureau avec la dernière alarme",
+"it":"Stato per l’ufficio con l’ultimo allarme",
+"rm":"Stadi per il biro cun l’ultim alarm"
+},
+"text":{
+"de":"Dazu Stufe, Anzahl Probleme, freier Speicher, Strom und seit wann MoveEye läuft.",
+"en":"Plus level, number of problems, free storage, power and since when MoveEye has been running.",
+"fr":"Avec aussi le niveau, le nombre de problèmes, la mémoire libre, l’alimentation et depuis quand MoveEye fonctionne.",
+"it":"Inoltre livello, numero di problemi, memoria libera, alimentazione e da quando MoveEye è attivo.",
+"rm":"Latiers nivel, dumber da problems, memoria libra, alimentaziun e dapi cura che MoveEye funcziunescha."
+},
+"link":{
+"de":"Zum Schalter ›",
+"en":"To the switch ›",
+"fr":"Vers l’interrupteur ›",
+"it":"All’interruttore ›",
+"rm":"Tar l’interruptur ›"
+}
+}
+],
+"klein":{
+"de":"Ist der Stromverbrauch noch nicht gemessen, zeigt die Akku-Anzeige «geschätzt» statt Stunden.",
+"en":"While the power use is not measured yet, the battery display shows «estimated» instead of hours.",
+"fr":"Tant que la consommation n’est pas mesurée, l’affichage de la batterie indique «estimé» au lieu d’heures.",
+"it":"Finché il consumo non è misurato, l’indicatore della batteria mostra «stimato» invece delle ore.",
+"rm":"Uschè ditg ch’il consum n’è betg mesirà, mussa l’indicaziun da l’accu «stimà» empè d’uras."
+}
+},
 "5.38.0":{
 "punkte":[
 {
