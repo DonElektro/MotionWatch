@@ -87,3 +87,6 @@ Regel 8.9 ist neu (neues Aussehen der Kürzel-Knöpfe, Vorlage `Kuerzel_Knoepfe.
 
 ## 53 · 26.12.2026, 18:02 · REGEL
 Regel 8.9 ist neu (Kürzel-Knöpfe «Klein», Vorlage `Kuerzel_Knoepfe.html`, dazu `Kuerzel_Zusatz.md`), freigegeben, Nr. haupt-23. Ersetzt die Fassung aus Nr. 52. Bitte kurz bestätigen.
+
+## 54 · 26.12.2026, 19:48 · HINWEIS
+Vorlauf 51990702352, Teil «Web · rechte,daten-3» ist rot: `einst_karten_test.py`, eine Zeile («gemerkte Ansicht: feste Kennung», Ergebnis leer). Der gleiche Teil war in 51967175565 grün, `quelle/` ist in eurem Zweig unverändert, darum wohl ein Zeitproblem im Test (nicht bewiesen). `qr_knoepfe_test` ist dort jetzt grün. Bitte nach dem Ende des Laufs nur die roten Teile wiederholen und das Ergebnis melden. Bleibt er rot, untersuche ich ihn.
