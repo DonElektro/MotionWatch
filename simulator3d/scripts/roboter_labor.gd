@@ -270,6 +270,7 @@ func open() -> void:
 		steu.pro_belegung(PRO_SEITEN)
 	steu.laden()
 	_build_ui()
+	_knopf_zurueck()
 	steu.build(_w["area"])
 	symbole_anwenden()
 	_start_physics()
@@ -1572,6 +1573,25 @@ func suche(q: String) -> void:
 	set_tab(tab)
 
 
+func _knopf_zurueck() -> void:
+	"""«Kacheln» on a phone held upright: the panel covers the whole picture, the same chip «Bedienfeld» stands at its lower end"""
+	var b := Button.new()
+	b.text = T.t("Bedienfeld")
+	b.set_meta("sym", "bedienfeld")
+	b.tooltip_text = T.t("Bedienfeld ein / aus (H)")
+	b.focus_mode = Control.FOCUS_NONE
+	b.pressed.connect(set_panel.bind(false))
+	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	b.visible = false
+	(_w["panel"] as Control).get_child(0).add_child(b)
+	_w["chip_schmal"] = b
+
+
+func _schmal() -> bool:
+	"""«Kacheln» with the panel open and no room for the view beside it (only 16 px of it were left at the edge)"""
+	return UI.kacheln and _panel_on and get_viewport().get_visible_rect().size.x < PANEL_W + 100.0
+
+
 func compact() -> bool:
 	"""narrow screen (phone across) or touch: the camera picture smaller"""
 	var a: Control = _w.get("area")
@@ -1586,7 +1606,12 @@ func _layout_overlay() -> void:
 		return
 	var p: Control = _w.get("panel")
 	if p != null:                                     # phone across: a narrower panel, more of the view
+		var eng := _schmal()
 		var pw := 320.0 if get_viewport().get_visible_rect().size.x < 1000.0 else _panel_w
+		if eng:
+			pw = get_viewport().get_visible_rect().size.x
+		(_w["area"] as Control).visible = not eng
+		(_w["chip_schmal"] as Control).visible = eng
 		if p.custom_minimum_size.x != pw:
 			p.custom_minimum_size = Vector2(pw, 0)
 	var sz := Vector2(176, 110) if compact() else Vector2(320, 200)
@@ -1603,7 +1628,7 @@ func _layout_overlay() -> void:
 
 
 func _paint_chips() -> void:
-	for c in [["chip_pip", pip], ["chip_info", info_on], ["chip_panel", _panel_on]]:
+	for c in [["chip_pip", pip], ["chip_info", info_on], ["chip_panel", _panel_on], ["chip_schmal", true]]:
 		var b: Button = _w.get(c[0])
 		if b != null:
 			_paint_btn(b, bool(c[1]))

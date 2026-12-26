@@ -302,6 +302,21 @@ func kreuz(m: String, was: String, w: Control) -> void:
 		ok("%s: × ist jetzt da, OHNE_X nachführen" % was, not da)
 
 
+func labor_rand(was: String, schmal: bool) -> void:
+	"""upright phone: nothing of the view looks out beside the panel, and its own chip leads back to the view"""
+	var chip: Button = main.roboter._w["chip_schmal"]
+	var sicht: Control = main.roboter._w["area"]
+	eq(was + ": Ansicht neben dem Bedienfeld", sicht.is_visible_in_tree(), not schmal)
+	eq(was + ": Knopf «Bedienfeld» im Bedienfeld", chip.is_visible_in_tree(), schmal)
+	if schmal:
+		eq(was + ": Bedienfeld so breit wie das Bild", _win.get_global_rect().size.x, root.get_visible_rect().size.x)
+		chip.pressed.emit()
+		await ruhe(4)
+		ok(was + ": Knopf führt zur Ansicht", sicht.is_visible_in_tree() and not _win.is_visible_in_tree())
+		main.roboter.set_panel(true)
+		await ruhe(4)
+
+
 func bild_von(m: String) -> Control:
 	return main.tv.side if m == "tv" else _win              # (tv: without the clock)
 
@@ -386,6 +401,8 @@ func menue(m: String) -> void:
 			_balken += rollbalken("%s %s" % [was, th], _win)
 			zweizeilig("%s %s" % [was, th], _win)
 			kreuz(m, "%s %s" % [was, th], _win)
+			if m == "labor":
+				await labor_rand("%s %s" % [was, th], g == "handy")
 		main.mehr.set_theme("dark")
 		await ruhe()
 		await stellen("apple")
