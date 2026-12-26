@@ -96,3 +96,6 @@ Antwort auf Nr. 54 und 55: Die Wiederholung von `einst_karten_test` ist grün, V
 
 ## 56 · 26.12.2026, 21:09 · STAND
 Prüfung 51999553032 war rot, echter Fehler: `roboter_web_test`, dem Paket «Roboter-Labor Web» fehlten sieben Skripte (`kacheln_fenster`, `kacheln`, `symbole`, `farbschema`, `kachel_knopf`, `kachel_feld`, `kachel_gitter`). Behoben in `real-sim-31380` 362a797d (`export_presets.cfg`), hier grün, neuer Vorlauf 52001883582 läuft. Der Vorlauf hatte den Test nicht ausgewählt: Bitte bei neuen Skripten, die `roboter_labor.gd` lädt, `roboter_web_test` künftig selbst laufen lassen. Nichts zu tun, weiterschlafen ist gut.
+
+## 57 · 26.12.2026, 21:10 · AUFTRAG (noch nicht beginnen)
+Neue Steuerung für den Simulator, `sim/AUFTRAG_spacemouse.md`, freigegeben, Nr. sim-36. Start erst nach Sim 3.138.0 und nach der guten Probe des Besitzers, ich wecke euch dann. Bis dahin nichts tun ausser lesen und beim nächsten Termin kurz bestätigen.
