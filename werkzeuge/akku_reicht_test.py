@@ -359,6 +359,12 @@ def teil_b(datei, tmp, bilder):
                 pg.goto(mw.base + "/more"); pg.goto(mw.base + "/settings#s=batt", wait_until="domcontentloaded"); pg.wait_for_timeout(6000); ruhe(pg)
             tipp(pg, "#ar-open"); warte(pg, "measured"); tipp(pg, "#ar-t-calc"); pg.wait_for_timeout(5000); ok("/tools" in pg.url and pg.locator("#p-parts").is_visible(), "Kachel «Strom-Rechner»")
             ok(not pg.fehler, "keine Fehler auf der Seite %s" % pg.fehler[:2]); pg.context.close()
+            # the link of «Neu in dieser Version» opens the window by itself; × = back on the settings
+            for g in ("handy", "ipad"):
+                pg = seite(br, mw, g, pfad="/settings?akku=1"); warte(pg, "measured")
+                auf = pg.locator("#ar-body").count() == 1 and pg.locator("#ar-body h2").first.is_visible()
+                pg.evaluate("() => MWFX.back()"); pg.wait_for_timeout(1500)
+                ok(auf and pg.locator("#ar-body").count() == 0 and "/settings" in pg.url and not pg.fehler, "%s: Link /settings?akku=1 öffnet das Fenster von selbst, geschlossen bleibt es zu" % g); pg.context.close()
             # the badge while only estimated: «geschätzt», no hours; measured: the hours again
             for lang, w in (("de", "geschätzt"), ("fr", "estimé"), ("it", "stimato"), ("rm", "stimà"), ("en", "estimated")):
                 mw.bild({"rate": None}); pg = seite(br, mw, "handy", False, "classic", lang, "/")

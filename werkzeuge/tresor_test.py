@@ -724,6 +724,16 @@ def teil_pruefung(datei):
     zu(A); shutil.rmtree(m.home, ignore_errors=True)
 
 
+# 4 s nach dem Herunterladen der Sicherung holt die Seite die Liste neu, und jede Antwort des Tresors stellt die 5 Minuten neu. Fällt das mit dem
+# Uhrsprung des Tests zusammen, bleibt der Tresor zu Recht offen. Darum merkt sich der Test genau dieses Nachladen: __nachgeladen ist wahr, sobald die
+# Seite die Antwort verarbeitet hat (oder nichts mehr holt, weil der Tresor schon zu ist).
+NACHLADEN = """() => { const st = window.setTimeout, fe = window.fetch; window.__nachgeladen = false;
+  window.setTimeout = (fn, ms, ...a) => { if (ms !== 4000) return st(fn, ms, ...a); window.setTimeout = st;
+    return st(() => { let geholt = false; const fertig = () => st(() => { window.__nachgeladen = true; }, 0);
+      window.fetch = (...x) => { geholt = true; const p = fe(...x); p.then(r => { const js = r.json.bind(r); r.json = () => { const j = js(); j.then(fertig, fertig); return j; }; }, fertig); return p; };
+      try { fn(...a); } finally { window.fetch = fe; } if (!geholt) fertig(); }, ms); }; }"""
+
+
 def teil_9(datei, bilder):
     from playwright.sync_api import sync_playwright
     import karten_test as KA
@@ -824,6 +834,7 @@ def teil_9(datei, bilder):
                 ok(pg.evaluate("() => document.querySelector('#tr-lvl').innerText.length > 30") and pg.evaluate(breit), "Unterseite «%s»" % tx)
                 pg.screenshot(path=os.path.join(bilder, "5_%s.png" % tx.split()[0])); zu()
             pg.locator("#tr-open .u-row", has_text="Sicherungsdatei").first.click(); pg.wait_for_timeout(300)
+            pg.evaluate(NACHLADEN)
             with pg.expect_download() as dl:
                 kn("Sicherungsdatei herunterladen").click()
             sich = os.path.join(tmp, "s.tar"); dl.value.save_as(sich)
@@ -836,6 +847,7 @@ def teil_9(datei, bilder):
             pg.wait_for_function("() => /Falsches Passwort/.test(document.querySelector('#tr-shut').innerText)"); ok(True, "falsches Passwort: Meldung")
             kn("Notfall").click(); pg.locator("#tr-shut input[placeholder^=XXXX]").fill(code.lower()); kn("Tresor öffnen").click()
             pg.wait_for_selector("#tr-open .u-warn"); ok("Notfall-Code geöffnet" in pg.inner_text("#tr-open .u-warn"), "Notfall-Code öffnet, Hinweis auf neues Papier")
+            pg.wait_for_function("() => window.__nachgeladen", timeout=60000)      # erst dann springt die Uhr (siehe NACHLADEN)
             pg.evaluate("() => { const o = Date.now; Date.now = () => o() + 301000; }"); pg.wait_for_selector("#tr-shut input[type=password]", timeout=10000)
             ok("5 Minuten" in pg.inner_text("#tr-shut"), "nach 5 Minuten von selbst zu, mit Hinweis")
             pg.reload(); pg.wait_for_selector("#tr-shut input[type=password]"); pg.locator("#tr-shut input[type=password]").fill(PW); kn("Tresor öffnen").click(); pg.wait_for_selector(".tr-bar")

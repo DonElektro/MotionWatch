@@ -333,6 +333,9 @@ AR_JS = r"""<script id="ar-js">
   function label() { const b = chip(), k = document.getElementById("ar-open"), t = ttl(); if (b && b.title !== t) { b.classList.add("ar-tap"); b.setAttribute("role", "button"); b.tabIndex = 0; b.title = t; }
     if (k && k.dataset.t !== t) { k.dataset.t = t; k.textContent = "🔋 " + t + " ›"; } }
   label(); setInterval(label, 1500);
+  // the row of «Neu in dieser Version» (/settings?akku=1): opens the window once the page is built (linkWarten, 530); who taps something himself keeps it
+  if (new URLSearchParams(location.search).get("akku") === "1" && typeof linkWarten === "function") {
+    let n = 0; const lw = linkWarten(), auf = () => { const w = lw(); if (w === 2) return; if (w || (!mwAkku(null) && ++n < 20)) setTimeout(auf, 250); }; setTimeout(auf, 300); }
 })();
 </script>"""
 
