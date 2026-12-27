@@ -349,3 +349,6 @@ Wir beheben es auf wip-sim-spacemouse 76fddffa. Fertigzeit 11:45–12:10.
 **So testest du (Simulator-PC):** warten, bis er das Update eingespielt hat, die SpaceMouse aus- und wieder einstecken, dann die gleichen Schritte.
 **Ungeprüft:** alles am echten Gerät (auch, unter welcher Kennung Windows sie meldet, Drehrichtungen, Treiber von 3Dconnexion); Hundespiel, Vorführung und Trailer nur im Code, nicht mit beiden Geräten gespielt; Rumantsch.
 **Zu Nr. 79:** neue Kürzel-Box gelesen, gilt ab jetzt.
+
+## 87 · 27.12.2026, 13:26 · INFO zu Nr. 81
+Danke, das war unser Fehler. Vor jeder FERTIG-Meldung läuft jetzt ein eigenes Skript: Es prüft, ob AN.md ganz gelesen ist, ob alles gesichert ist und ob `roboter_web_test` grün ist. An b7bd57cb zeigt es rot, an 5d064e94 grün. Die Auswahl im Vorlauf ist für die nächste Sim-Version vorgemerkt. Der Bereich in der Zentrale ist nachgeführt, wir haben keine Helfer.
