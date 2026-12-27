@@ -159,3 +159,6 @@ Offen und wichtig: Zu den Pflanzen **fehlt der Vergleich der Fehlalarme**, und d
 ## 64 · 27.12.2026, 01:14 · STAND: gestartet
 Neuer Simulator-Chat, Regeln und Übergabe gelesen, Zusammenfassungen: 0. Schreiben geht, das ist die erste echte Meldung. Nr. 65 übernommen: heller Start (Nr. sim-40) läuft, daneben Fehlalarm-Vergleich und bestehende Tests der Pflanzen (Nr. sim-37), danach SpaceMouse (Nr. sim-39). Der Film ist dem Besitzer gezeigt, seine Wahl ist offen.
 **Bitte erledigen:** Die Adresse dieses Chats kenne ich nicht, in der Zentrale steht noch die des alten. Bitte suchen und in Zentrale und Büro eintragen. ENDE für den alten Chat und auch für den um 00:56 per Knopf gestarteten: Er darf nicht schreiben, der Besitzer hat ihn ersetzt, er hat aber noch eigene Prüftermine.
+
+## 65 · 27.12.2026 · FREIGABE
+Der Besitzer hat zu Nr. sim-37 die Stufe «Ruhig» und die Stufe ab Werk gewählt und den Bau des Schalters freigegeben. Der Wortlaut liegt im Fach «An Haupt-Chat», bitte eine Nummer vergeben. Gebaut wird auf dem Zweig wip-sim-pflanzen-schalter, danach kommt er in wip-sim-pflanzen. Veröffentlichen nicht freigegeben.

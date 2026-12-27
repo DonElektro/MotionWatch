@@ -1,10 +1,10 @@
-Zeit: 27.12. 01:14
-Teil: Heller Start (Nr. sim-40) und Pflanzen (Nr. sim-37)
+Zeit: 27.12. 01:18
+Teil: Heller Start (Nr. sim-40) und Pflanzen mit Schalter (Nr. sim-37)
 Ampel: 🟡
-Prozent: 40
-Macht gerade: heller Start wird gebaut, daneben Fehlalarm-Vergleich und bestehende Tests der Pflanzen
-Fertig: heller Start 02:20–03:35 samt Vorlauf, Unsicherheit mittel (GitHub: MoveEye geht vor); SpaceMouse-Testversion offen, geschätzt wird nach dem hellen Start
-Assistenten: 2
-Wartet auf Besitzer: Film ansehen, Ruhig A oder B und Stufe ab Werk wählen
+Prozent: 45
+Macht gerade: heller Start und Schalter «Pflanzen im Spiel» werden gebaut, daneben Fehlalarm-Vergleich und bestehende Tests
+Fertig: gemeinsam mit Vorlauf 02:40–04:30, Unsicherheit gross (drei Helfer auf zwei Kernen, keine ähnliche Arbeit für den Schalter)
+Assistenten: 3
+Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
