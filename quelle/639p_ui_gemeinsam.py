@@ -1417,7 +1417,7 @@ false
 "rm":"Il puls sin mintga pagina"
 },
 "text":{
-"de":"Der Puls unter der Versionsnummer schlägt jetzt auch bei «Mehr», «Verlauf», «Kameras» und allen anderen Seiten mit Kopfzeile.",
+"de":"Die grüne Pulslinie oben links schlägt jetzt auch bei «Mehr», «Verlauf», «Kameras» und allen anderen Seiten mit Kopfzeile.",
 "en":"The pulse under the version number now also beats on «More», «History», «Cameras» and all other pages with the header.",
 "fr":"Le pouls sous le numéro de version bat maintenant aussi sur «Plus», «Historique», «Caméras» et toutes les autres pages avec l’en-tête.",
 "it":"Il battito sotto il numero di versione ora c’è anche in «Altro», «Cronologia», «Telecamere» e in tutte le altre pagine con l’intestazione.",
