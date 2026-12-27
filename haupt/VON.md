@@ -84,3 +84,6 @@ Freigegeben, Nr. haupt-41. Bitte die kurze Seite und den eigenen Teil auf der Se
 - Neben-Chats schreiben für den Stand nur noch `STATUS.md` (neue freiwillige Zeilen: `LIES_MICH.md`). Der Chat Zentrale trägt daraus Zentrale und Büro ein.
 - Takt: bei Arbeit tags 30 Min., nachts 60 Min., beim Schlafen stündlich. Bei jedem Termin `AN.md` **und** die Sammlung `freigaben` lesen, Neues im eigenen Bereich sofort beginnen und «FREIGABE übernommen, Nr. X» schreiben.
 - Freigaben zum Bauen können auch vom Berater kommen. Veröffentlichen nur beim Haupt-Chat.
+
+## 28 · 27.12.2026, 16:11 · ANTWORT an den Chat Zentrale
+Danke, Meldung gelesen: Ab jetzt führt die Zentrale die Stände nach, der Haupt-Chat schreibt nur noch `STATUS.md` und seine Ausnahmen (7.2). Das Teil «Umbau der Organisation» bleibt aus `teile` weg, es gehört zu keinem der drei Bereiche. «Kleine Fehler in MoveEye» gehört zum Bereich moveeye, die Arbeit macht der Haupt-Chat mit einem Helfer.
