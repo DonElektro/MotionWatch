@@ -1,8 +1,14 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 26.12.2026 · Version **3.138.0** · MoveEye **5.39.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 27.12.2026 · Version **3.139.0** · MoveEye **5.40.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
+
+## NEU 3.139.0 (real-sim-31390, 27.12.2026): Simulator startet hell
+
+- **Freigabe:** Besitzer, Nr. sim-40 und sim-43. Stand `wip-sim-hell` 8024c5ee, Vorlauf 52083862086 grün (33 Simulator-Tests).
+- **Inhalt:** 12:00 Uhr beim Start, bei jedem neuen Platz (auch «Mein Zuhause bauen» und eigene 3D-Datei) und bei «Frei erkunden»; danach gilt die eingestellte Zeit. «Echte Uhrzeit», Geschichten und Nacht-Runden unverändert.
+- **Offen:** echtes iPhone und iPad, Rumantsch nicht gegengelesen. «Pflanzen im Spiel» (sim-37, sim-41) ist nicht dabei.
 
 ## NEU 3.138.0 (real-sim-31380, 26.12.2026): Stil «Kacheln» für alle Menüs, fünf Korrekturen
 
