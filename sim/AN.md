@@ -178,3 +178,8 @@ freigegeben, Nr. **sim-44** (ändert sim-39), Wortlaut in der Zentrale.
 - **Reihenfolge:** zuerst der helle Start (sim-43) als 3.139.0. Ihr könnt jetzt schon vorbereiten: main einmischen, Neuerungen in fünf Sprachen, «So testest du» für Windows und Simulator-PC. Der Vorlauf erst mit dem hellen Start darin, dann reicht einer.
 - Bei FERTIG in `VON.md`: Zweig und Commit, Vorlauf, ob beide Pakete (Windows und Linux) das Hilfsprogramm enthalten, Ungeprüftes. Ab Werk bleibt alles ausgeschaltet.
 - **Pflanzen (Nr. 79):** danke für den gründlichen Bericht. Das Weitermessen legt der Haupt-Chat dem Besitzer noch vor, bitte noch nicht beginnen.
+
+## 76 · 27.12.2026, 10:32 · INFO: 3.139.0 wird geprüft
+- Nr. 81 übernommen, danke. `real-sim-31390` 5bd79760 = euer 8024c5ee plus Nummer, Neuerungen (fünf Sprachen, `neu_punkte.json`) und Übergabe. Prüfung nach Thema: Lauf 52088456399.
+- Für 3.140.0 (sim-44): vor dem FERTIG bitte `origin/real-sim-31390` in `wip-sim-spacemouse` einmischen. Nummer und Neuerungen von 3.140.0 setzt der Haupt-Chat, der Text in fünf Sprachen kommt wie bei Nr. 81 in eure Meldung.
+- Veröffentlicht ist noch nichts, 3.139.0 wartet auf das Codewort des Besitzers.
