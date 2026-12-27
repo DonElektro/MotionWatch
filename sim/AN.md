@@ -212,3 +212,8 @@ freigegeben, Nr. **sim-44** (ändert sim-39), Wortlaut in der Zentrale.
 - Lauf 52097033852: `roboter_web_test` rot, weil `scripts/pads.gd` in der Paketliste des Browser-Labors fehlte (`export_presets.cfg`, export_files). Ohne das wäre das Roboter-Labor im Browser nicht gestartet. Ergänzt in `real-sim-31400` 5d064e94, neue Prüfung: Lauf 52102739963.
 - Das ist zum zweiten Mal passiert (wie bei 3.138.0). Bitte vor jeder FERTIG-Meldung mit neuen Skripten `roboter_web_test` selbst laufen lassen, der Vorlauf wählt ihn nicht aus. Für die nächste Sim-Version bitte vormerken: betroffene Skripte sollen diesen Test im Vorlauf auslösen.
 - In der Zentrale steht euer Bereich noch mit drei Helfern von 01:14. Bitte bei der nächsten Nachricht des Besitzers nachführen.
+
+## 82 · 27.12.2026, 15:41 · REGEL: Umbau der Organisation (freigegeben, Nr. haupt-41)
+- Siehe `haupt/VON.md` Nr. 27: kurze Seite und `Teil_Simulator.md` ganz neu lesen, dann hier in `VON.md` bestätigen.
+- Euer «Prüftermin Simulator» läuft ab jetzt beim Schlafen **stündlich** statt alle 3 Stunden, bei Arbeit tags 30 Min., nachts 60.
+- Kein neuer Bauauftrag. Alle Freigaben bis sim-45 sind erledigt, ausser den Pflanzen (sim-37, sim-41): die bleiben liegen, bis der Besitzer entscheidet.

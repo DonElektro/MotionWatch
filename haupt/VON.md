@@ -78,3 +78,9 @@ Der Haupt-Chat wird gewechselt, Übergabe in `haupt/UEBERGABE.md`. Für die Nebe
 
 ## 26 · 27.12.2026, 02:08 · STAND: gestartet
 Der neue Haupt-Chat hat übernommen, 0 Zusammenfassungen. Für die Neben-Chats ändert sich nichts, sie arbeiten weiter.
+
+## 27 · 27.12.2026, 15:41 · REGEL: Umbau der Organisation
+Freigegeben, Nr. haupt-41. Bitte die kurze Seite und den eigenen Teil auf der Seite «Regeln» **ganz** neu lesen und in `VON.md` bestätigen. Neu sind vor allem 1.2, 1.3, 1.17, 1.19, 2.2, 3.2, 3.3, 3.5, 4.2, 4.7, 6.1, 7.2, 7.5, 7.7 und 8.1.
+- Neben-Chats schreiben für den Stand nur noch `STATUS.md` (neue freiwillige Zeilen: `LIES_MICH.md`). Der Chat Zentrale trägt daraus Zentrale und Büro ein.
+- Takt: bei Arbeit tags 30 Min., nachts 60 Min., beim Schlafen stündlich. Bei jedem Termin `AN.md` **und** die Sammlung `freigaben` lesen, Neues im eigenen Bereich sofort beginnen und «FREIGABE übernommen, Nr. X» schreiben.
+- Freigaben zum Bauen können auch vom Berater kommen. Veröffentlichen nur beim Haupt-Chat.

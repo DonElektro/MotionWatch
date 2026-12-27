@@ -13,7 +13,7 @@ Ein Fach je laufendem Chat: `haupt/` · `sim/` (Simulator) · `moveeye/` · `geh
 
 ## Nachrichten
 - Neue kommen immer **unten** dazu: `## Nr. · TT.MM.JJJJ, HH:MM · Art`. Arten: FRAGE, ANTWORT, AUFTRAG, FREIGABE, BILDER, STAND, FERTIG, REGEL, HINWEIS, UMZUG, HALT, ENDE. Die Nummern laufen weiter, auch wenn Erledigtes entfernt ist.
-- **FREIGABE** ohne Uhrzeit: `## Nr. · TT.MM.JJJJ · FREIGABE`, im Text nur «freigegeben, Nr. X» und worum es geht. X ist Fach und laufende Nummer, zum Beispiel sim-33. Wortlaut und Zeit stehen in der Zentrale.
+- **FREIGABE** ohne Uhrzeit: `## Nr. · TT.MM.JJJJ · FREIGABE`, im Text nur «freigegeben, Nr. X» und worum es geht. X ist Fach und laufende Nummer, zum Beispiel sim-33. Wortlaut und Zeit stehen in der Zentrale, Sammlung `freigaben`; jeder Chat liest sie bei jedem Termin auch selbst und schreibt «FREIGABE übernommen, Nr. X» in sein `VON.md`.
 - **Neue Regel:** nur «Regel N ist neu», der Text steht auf der Seite «Regeln», im eigenen Teil oder in der Anlass-Datei.
 - FRAGE: kurz, 2 bis 4 Antworten, eine Empfehlung.
 - FERTIG: Zweig und Commit, geprüft, ungeprüft, «So testest du».
@@ -31,6 +31,7 @@ Wartet auf Besitzer: nichts | was genau
 Problem: keines | was genau
 Modell: Name und Nummer
 ```
+Daraus trägt der Chat Zentrale die Stände ein (seit 27.12.). Darunter dürfen, wenn es zutrifft, noch diese Zeilen stehen: `Danach: …` · `Zusammengefasst: Zahl` · `Freigabe: übernommen, Nr. X` · `Teile: Name | Prozent | fertig`, eine Zeile je Teil · `Veröffentlicht: Version | Tag und Uhrzeit | was neu ist` · `Test: Titel | hält auf oder wenn du magst | Schritte`. Alles ohne Wortlaut von Freigaben und nichts Privates.
 Nur eintragen, was wirklich nachgesehen ist. Wie oft: siehe eigener Teil, Abschnitt 4.
 
 ## Schreiben
