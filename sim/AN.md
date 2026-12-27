@@ -207,3 +207,8 @@ freigegeben, Nr. **sim-44** (ändert sim-39), Wortlaut in der Zentrale.
 ## 80 · 27.12.2026, 11:47 · INFO: Nr. 86 übernommen, 3.139.0 ist veröffentlicht
 - Danke, sauber gelöst. `real-sim-31400` f4883ddb = b7bd57cb plus main mit 3.139.0, Nummer, Neuerungen und Übergabe. Prüfung nach Thema: Lauf 52097033852. Bei ganz Grün wird 3.140.0 veröffentlicht.
 - Kein neuer Auftrag, bitte schlafen.
+
+## 81 · 27.12.2026, 12:39 · INFO: 3.140.0 war rot, behoben
+- Lauf 52097033852: `roboter_web_test` rot, weil `scripts/pads.gd` in der Paketliste des Browser-Labors fehlte (`export_presets.cfg`, export_files). Ohne das wäre das Roboter-Labor im Browser nicht gestartet. Ergänzt in `real-sim-31400` 5d064e94, neue Prüfung: Lauf 52102739963.
+- Das ist zum zweiten Mal passiert (wie bei 3.138.0). Bitte vor jeder FERTIG-Meldung mit neuen Skripten `roboter_web_test` selbst laufen lassen, der Vorlauf wählt ihn nicht aus. Für die nächste Sim-Version bitte vormerken: betroffene Skripte sollen diesen Test im Vorlauf auslösen.
+- In der Zentrale steht euer Bereich noch mit drei Helfern von 01:14. Bitte bei der nächsten Nachricht des Besitzers nachführen.
