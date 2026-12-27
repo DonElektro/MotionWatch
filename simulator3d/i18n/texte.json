@@ -66344,5 +66344,26 @@
   "fr": "Règles (%d)",
   "it": "Regole (%d)",
   "rm": "Reglas (%d)"
+ },
+ "Pflanzen im Spiel": {
+  "en": "Plants in the game",
+  "fr": "Plantes en jeu",
+  "it": "Piante nel gioco",
+  "rm": "Plantas en il gieu",
+  "?": "rm: Nr. sim-37 (Korrekturlesen)"
+ },
+ "Wie stark sich Gras, Büsche und Bäume im Wind bewegen, solange du spielst (auch bei «Frei erkunden»). «Aus»: ganz still. «Ruhig»: kleiner und langsamer. Ausserhalb der Spiele und bei der Patrouille mit der echten Erkennung bewegen sie sich immer normal.": {
+  "en": "How much grass, bushes and trees move in the wind while you play (also in «Explore freely»). «Off»: completely still. «Quiet»: smaller and slower. Outside the games and on patrol with the real detection they always move normally.",
+  "fr": "À quel point l’herbe, les buissons et les arbres bougent dans le vent pendant que tu joues (aussi en exploration libre). « Désactivé » : tout à fait immobiles. « Calme » : plus petit et plus lent. En dehors des jeux et lors de la patrouille avec la vraie détection, ils bougent toujours normalement.",
+  "it": "Quanto si muovono nel vento erba, cespugli e alberi mentre giochi (anche nell’esplorazione libera). «Spento»: del tutto fermi. «Tranquillo»: meno e più lentamente. Fuori dai giochi e nella pattuglia con il vero rilevamento si muovono sempre normalmente.",
+  "rm": "Quant che erva, chaglias e plantas sa movan en il vent entant che ti giogas (er cun explorar libramain). «Deactivà»: dal tut ruassaivlas. «Quiet»: pli pitschen e pli plaun. Ordaifer ils gieus e tar la patrulla cun la vaira identificaziun sa movan ellas adina normalmain.",
+  "?": "rm: Nr. sim-37 (Korrekturlesen)"
+ },
+ "Bei der Patrouille mit der echten Erkennung bewegen sich die Pflanzen immer normal.": {
+  "en": "On patrol with the real detection the plants always move normally.",
+  "fr": "Lors de la patrouille avec la vraie détection, les plantes bougent toujours normalement.",
+  "it": "Nella pattuglia con il vero rilevamento le piante si muovono sempre normalmente.",
+  "rm": "Tar la patrulla cun la vaira identificaziun sa movan las plantas adina normalmain.",
+  "?": "rm: Nr. sim-37 (Korrekturlesen)"
  }
 }

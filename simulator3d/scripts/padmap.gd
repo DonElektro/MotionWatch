@@ -238,7 +238,7 @@ func zuletzt_pad() -> bool:
 
 
 func pause_schluss(v: Control, knopf: Callable, text: Callable, ende: Callable) -> void:
-	"""der gleiche Schluss für jedes Pausenmenü (Besitzer 23.12.2026): Steuerung · Y umkehren · Beenden"""
+	"""der gleiche Schluss für jedes Pausenmenü (Besitzer 23.12.2026): Steuerung · Y umkehren · Pflanzen im Spiel · Beenden"""
 	var hl := Label.new()
 	hl.name = "steuerung_text"
 	hl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -252,6 +252,7 @@ func pause_schluss(v: Control, knopf: Callable, text: Callable, ende: Callable) 
 	KF.kachel(b, "pad")
 	v.add_child(hl)
 	v.add_child(y_schalter())
+	v.add_child(preload("res://scripts/pflanzen_spiel.gd").wahl(main))   # Nr. sim-37
 	var e: Button = knopf.call(v, T.t("Beenden"), ende)
 	e.name = "beenden"
 	KF.kachel(e, "power")

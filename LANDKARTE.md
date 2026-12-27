@@ -5650,6 +5650,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `panorama_test.py` – Test «📸 Panorama / 360°-Foto» (Teil 639zzzzzzzzzzzzzf) – ohne Kamera und ohne Servos: MW_PANO_TEST=1 gibt dem Kopf eine
 - `pdf_einrichten_test.py` – Test «PDF lesen einrichten» (Teil 639zzzzzzzp): pdftotext / poppler-utils für Claude und «Vorlesen».
 - `person_tempo_test.gd` – Test «Als Person gehen» und «schneller Mover» (Besitzer 13.11.2026), ohne Bild, mit der echten Welt (main.tscn):
+- `pflanzen_schalter_test.gd` – CI: --fixed-fps 60
 - `pi_asset.py` – Pi-Paket (Sim 3.57.0+, «Simulator intern», Teil 639zx) vom Release holen und prüfen - Schritt 3 nach dem Workflow
 - `pi_auftraege_karte_test.py` – Test Karte «📨 Pi-Aufträge» auf der Entwickler-Seite (Teil 639zzzzzzzzzzy, Besitzer 15.12.2026 20:33) – ohne Netz.
 - `pi_claude_install_test.py` – Test «⬇ Claude Code installieren» und die Suche nach `claude` (Teil 639zzzzzzzt_pi_claude).
@@ -6173,6 +6174,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `padview.gd` – «Controller-Ansicht» of MoveEye (MoveEye part 538, wish of the owner 29.10.2026): a phone / tablet shows the live picture
 - `parcours.gd` – 3D-4.18 (Entwurf; Plan des Besitzers 30.10.2026, docs/Verfolgungs_Parcours.md): «Verfolgungs-Parcours» - the following mode of
 - `patrol.gd` – 3D-3.61: «Patrouille» - the mover drives MoveEye round a fixed route (points set with the mouse) or to random
+- `pflanzen_spiel.gd` – «Pflanzen im Spiel» (Nr. sim-37): Aus · Ruhig · Normal (main.pflanzen_spiel, gespeichert, ab Werk Normal). Umschaltbar im
 - `phone.gd` – Phone / tablet simulator inside the simulator: the real web page of MoveEye, as on a phone or a tablet, upright or
 - `pir.gd` – Paket «PIR, Mikrofon & Umgebungsgeräusche» (Zweig real-pir-ton, 31.10.2026): der Bewegungsmelder AM GERÄT wie echt.
 - `planner.gd` – Aufstell-Planer (3D-3.44): where should MoveEye stand? A map from above of the place: what the head camera can see

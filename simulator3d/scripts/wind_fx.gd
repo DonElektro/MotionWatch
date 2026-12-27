@@ -11,6 +11,7 @@ extends Node
 
 const Quality = preload("res://scripts/quality.gd")
 const Flora = preload("res://scripts/flora.gd")      # «Flora und Fauna» Paket 2: one gust wave for grass, ground, trees
+const Pflanzen = preload("res://scripts/pflanzen_spiel.gd")   # Nr. sim-37: «Pflanzen im Spiel»
 const SAVE := "user://wind_fx.json"
 
 var main
@@ -25,7 +26,7 @@ const TRAEGE := 0.4                    # s: ein neuer Wind (Regler, Sturm) kommt
 const RUND_T := 400.0 * PI             # hier beginnt der Takt von vorn, ohne dass man es sieht: alle Tempi der Shader sind
 const RUND_W := 48000.0 * PI           # ganze Vielfache von 1 / 200 (Zeit) und 1 / 24000 (Wind × Zeit)
 const RUND_WEG := 200.0                # m: 4 bzw. 7 ganze Kacheln des Rauschens (0.02, 0.035 pro m)
-var staerke := 1.0                     # wie weit sich Pflanzen bewegen, 1 = normal, 0 = still (noch ohne Schalter)
+var staerke := 1.0                     # wie weit sich Pflanzen bewegen, 1 = normal, 0 = still (pflanzen_spiel.gd)
 var tempo := 1.0                       # wie schnell, 1 = normal, 0 = still
 var flattern := 1.0                    # wie stark einzelne Blätter flattern
 var takt := [0.0, 0.0, 0.0]             # Sekunden, Wind × Zeit, dasselbe bis höchstens 80 km/h (Zahlen in GDScript sind doppelt so
@@ -123,6 +124,7 @@ func _apply_one(m: ShaderMaterial, w: float, grass: bool) -> void:
 
 func _process(dt: float) -> void:
 	if main != null:
+		Pflanzen.setzen(self)
 		_takt(dt)
 	_t -= dt
 	if _t > 0.0 or main == null:
