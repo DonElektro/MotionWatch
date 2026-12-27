@@ -19,6 +19,8 @@ Ab 5.27.0 (Besitzer 23.12.2026 15:24, Codewort: «Test wird rot, wenn einer gros
   4. ui_gemeinsam.json «neu_punkte» / «moveeye»: jede X.Y.0 ab 5.26.0 in der Änderungsliste hat grosse Neuerungen mit Link oder ausdrücklich
      «keine» mit Grund; jedes Ziel gibt es (Seite, Abschnitt, Einstellung), alle Texte in 5 Sprachen. Gegenprobe mit kaputten Einträgen.
      (Wo man wirklich landet, prüft neu_fenster_test.py im Browser.)
+     Dazu (27.12.2026): kein deutscher Titel der letzten zwei Versionen steht in Titel, Text oder Änderungsliste der anderen – das Pi-Fenster
+     zeigt die Änderungsliste, neu_fenster_test.py verwechselt sonst die Zeilen
   5. ✓ pro Zeile, letzte Zeile = erledigt, gemeinsam für Web und Fenster, unbekannte Kennung zählt nicht, einmalige Hinweise bleiben, bis
      gesehen, 5.27.1 bringt die Zeilen von 5.27.0 mit
 Ab 25.12.2026 (Besitzer 01:49, Codewort: «Das Fenster erscheint nach einem Update auf jeder Hauptseite, auch wenn du nur in die offene App
@@ -106,6 +108,22 @@ def punkte_fehler(tab, versionen, keys, abschnitte, routen, code=""):
                 out.append(o + ": Einstellung %s gibt es nicht" % k)
             if a.startswith("sec:") and a[4:] not in abschnitte:
                 out.append(o + ": Abschnitt %s gibt es nicht" % a)
+    return out
+
+
+def aenderungen(doc):
+    """{Version: Text} aus der Änderungsliste (Zeilen «  * X.Y.Z: …»)"""
+    return {m[1]: " ".join(m[2].split()) for m in re.finditer(r"^  \* (\d+\.\d+\.\d+): (.*(?:\n    .*\S.*)*)", doc, re.M)}
+
+
+def titel_doppelt(tab, liste):
+    """deutsche Titel der letzten zwei Versionen, die in Titel, Text oder Änderungsliste der anderen stehen (leer = gut)"""
+    klar = lambda t: " ".join(str(t or "").split()).casefold()
+    zwei = sorted((v for v in tab if tab[v].get("punkte")), key=lambda v: [int(x) for x in v.split(".")])[-2:]
+    out = []
+    for v, w in (zwei, zwei[::-1]) if len(zwei) == 2 else ():
+        wo = [("Änderungsliste", liste.get(w, ""))] + [(k, p[f]["de"]) for p in tab[w]["punkte"] for k, f in (("Titel", "name"), ("Text", "text"))]
+        out += ["%s «%s» steht in %s von %s" % (v, p["name"]["de"], k, w) for p in tab[v]["punkte"] for k, t in wo if klar(p["name"]["de"]) in klar(t)]
     return out
 
 
@@ -362,6 +380,11 @@ def kern(datei):
     f = punkte_fehler(tab, soll, keys, secs, routen, code)
     ok(not f, "jede X.Y.0 ab %d.%d.0 hat ihre grossen Neuerungen, jeder Link ein Ziel (%d Versionen) %s" % (AB + (len(tab), f or "")))
     gut = tab["5.26.0"]["punkte"][0]
+    liste = aenderungen(open(os.path.join(REPO, "quelle", "000_kopf_aenderungen.py"), encoding="utf-8").read())
+    d = titel_doppelt(tab, liste)
+    ok(not d and max(tab, key=lambda v: [int(x) for x in v.split(".")]) in liste, "kein Titel der letzten zwei Versionen steht bei der anderen %s" % (d or ""))
+    pr = {"5.26.0": {"punkte": [gut]}, "5.27.0": {"punkte": [dict(gut, name=dict(gut["name"], de="Etwas ganz anderes"), text=dict(gut["text"], de="Nichts davon"))]}}
+    ok(not titel_doppelt(pr, {}) and titel_doppelt(pr, {"5.27.0": "Neu: " + gut["name"]["de"] + "."}), "Gegenprobe: Titel in der Änderungsliste der anderen Version → rot")
     for was, kaputt in (("Eintrag fehlt", {}), ("Link fehlt", {"5.26.0": {"punkte": [dict(gut, ziel={})]}}), ("Seite gibt es nicht", {"5.26.0": {"punkte": [dict(gut, ziel={"seite": "/gibtesnicht"})]}}),
                         ("Einstellung gibt es nicht", {"5.26.0": {"punkte": [dict(gut, ziel={"einstellung": "gibtesnicht"})]}}), ("Zusatz der Adresse gibt es nicht", {"5.26.0": {"punkte": [dict(gut, ziel={"seite": "/karte?gibtesnicht=1"})]}}), ("ohne Grund", {"5.26.0": {"keine": ""}}),
                         ("Romanisch fehlt", {"5.26.0": {"punkte": [dict(gut, name=dict(gut["name"], rm=""))]}})):

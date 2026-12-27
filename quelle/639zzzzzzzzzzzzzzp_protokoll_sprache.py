@@ -4472,6 +4472,16 @@ de Eigene Orte: eine Datei konnte nicht gelesen werden ({0})
 fr Lieux personnels : un fichier n'a pas pu être lu ({0})
 it Luoghi propri: un file non è leggibile ({0})
 rm Agens lieus: ina datoteca na po betg vegnir legida ({0})
+= Own view: deleted
+de Eigene Ansicht: gelöscht
+fr Vue personnelle : supprimée
+it Vista personale: eliminata
+rm Atgna vista: stizzada
+= Own view: saved
+de Eigene Ansicht: gespeichert
+fr Vue personnelle : enregistrée
+it Vista personale: salvata
+rm Atgna vista: memorisada
 = Own Wi-Fi could not be switched on again
 de Eigenes WLAN liess sich nicht wieder einschalten
 fr Impossible de réactiver le propre Wi-Fi

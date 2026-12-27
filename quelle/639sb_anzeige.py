@@ -223,7 +223,7 @@ ROLE_HOOKS.append(_ra_anzeige)
 
 
 # the frame around the view: only code of MoveEye. frame-src 'self' holds for every address the view goes to; a second load = it left its page
-ANZEIGE_RAHMEN = """<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+ANZEIGE_RAHMEN_HTML = """<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer"><title>MoveEye</title><style>html,body{margin:0;height:100%;background:#fff}body{display:flex;flex-direction:column}
 iframe{flex:1;width:100%;min-height:0;border:0;display:block;background:#fff}
 #top{display:flex;justify-content:flex-end;background:#17202b;padding:env(safe-area-inset-top,0px) 6px 0}#top[hidden]{display:none}
@@ -266,7 +266,7 @@ def _anzeige_routes(app, reply, body):
 
     def rahmen():
         L = lang_()
-        return html(ANZEIGE_RAHMEN.replace("__CLOSE__", html_escape(tr("Close", L), quote=True)).replace("__TITLE__", html_escape(tr("Own view", L), quote=True)).encode(),
+        return html(ANZEIGE_RAHMEN_HTML.replace("__CLOSE__", html_escape(tr("Close", L), quote=True)).replace("__TITLE__", html_escape(tr("Own view", L), quote=True)).encode(),
                     ANZEIGE_CSP_RAHMEN)
 
     @app.route("/api/anzeige/rahmen")
@@ -337,10 +337,11 @@ border-radius:16px;border:1px solid #2c3a4a;background:#17202b;color:#e8eef5;box
 body.videoonly #anz-win{display:none}
 #anz-win>div{flex:none;display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 2px 0 4px;background:#17202b}
 #anz-win button{min-width:44px;height:44px;min-height:44px;margin:0;padding:0 12px;border:0;border-radius:12px;background:transparent;box-shadow:none;color:#e8eef5;font:600 15px/1 system-ui,sans-serif;cursor:pointer}
+#anz-win button:focus-visible{outline:2px solid #7db4ff;outline-offset:-4px}
 #anz-win button.anz-x{margin-left:auto;padding:0;width:44px;border-radius:50%;font-size:24px;font-weight:400}
 #anz-win iframe{flex:1;width:100%;min-height:0;border:0;display:block;background:#fff}
 #anz-view{margin-top:14px}#anz-view .anz-b{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}#anz-view .anz-b button{flex:1 1 130px;min-height:44px;margin:0}
-#anz-view textarea{width:100%;box-sizing:border-box;height:110px;font:12px/1.4 ui-monospace,monospace}#anz-view [hidden]{display:none!important}</style>
+#anz-view textarea{width:100%;box-sizing:border-box;height:110px;margin-top:6px;padding:8px;font:12px/1.4 ui-monospace,monospace;background:var(--field,#0f1620);color:var(--txt,#e8eef5);border:1px solid var(--line,#2c3a4a);border-radius:10px}#anz-view [hidden]{display:none!important}</style>
 <script>
 (function () {
   if (window._anz) return; window._anz = true;
@@ -594,8 +595,8 @@ def anzeige_selftest():
         for raw, want in ((page, True), (b"\xef\xbb\xbf <!-- a -->\n<html lang=de><body></body></html>", True), (b"", False), (b" \n", False), (b"hello", False),
                           (b"<p>x</p>", False), (b"<!doctype html><html><body>", False), (b"\xff\xfe<html></html>", False), (page + b" " * ANZEIGE_MAX, False)):
             assert (anzeige_view_check(raw) == "") is want, "639sb: view check %r" % raw[:30]
-        assert ANZEIGE_CSP.startswith("sandbox allow-scripts; default-src 'none';") and "same-origin" not in ANZEIGE_CSP + ANZEIGE_RAHMEN, "639sb: the view is not sealed off"
-        assert 'sandbox="allow-scripts"' in ANZEIGE_RAHMEN and "frame-src 'self';" in ANZEIGE_CSP_RAHMEN, "639sb: the frame of the view"
+        assert ANZEIGE_CSP.startswith("sandbox allow-scripts; default-src 'none';") and "same-origin" not in ANZEIGE_CSP + ANZEIGE_RAHMEN_HTML, "639sb: the view is not sealed off"
+        assert 'sandbox="allow-scripts"' in ANZEIGE_RAHMEN_HTML and "frame-src 'self';" in ANZEIGE_CSP_RAHMEN, "639sb: the frame of the view"
         assert ANZEIGE_FILE in TESTV_SKIP and ANZEIGE_FILE in FACTORY_DATA, "639sb: the view in the test version / after a factory reset"
         assert "z-index:29;" in ANZEIGE_JS and "/*ANZOWN*/" in ANZEIGE_JS, "639sb: the window must stay below the header and every alarm"
         try:

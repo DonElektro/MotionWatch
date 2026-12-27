@@ -1402,6 +1402,38 @@ false
 },
 "neu_punkte":{
 "moveeye":{
+"5.42.0":{
+"punkte":[
+{
+"id":"ansichtfenster",
+"ziel":{
+"seite":"/settings",
+"einstellung":"anzeige_url"
+},
+"name":{
+"de":"Eigene Ansicht im kleinen Fenster",
+"en":"Your own view in a small window",
+"fr":"Ta vue dans une petite fenêtre",
+"it":"La tua vista in una piccola finestra",
+"rm":"Tia vista en ina pitschna fanestra"
+},
+"text":{
+"de":"3× aufs Logo tippen öffnet sie unten auf der Seite, auch ohne Internet. MoveEye läuft dahinter weiter, ein Alarm liegt immer darüber.",
+"en":"3 taps on the logo open it at the bottom of the page, also without internet. MoveEye keeps running behind it, an alarm always lies on top.",
+"fr":"3 touchers sur le logo l’ouvrent en bas de la page, même sans internet. MoveEye continue derrière, une alarme est toujours au-dessus.",
+"it":"3 tocchi sul logo la aprono in basso nella pagina, anche senza internet. MoveEye continua dietro, un allarme sta sempre sopra.",
+"rm":"3 smatgs sin il logo l’avran giudim sin la pagina, er senza internet. MoveEye curra vinavant davostiers, in alarm è adina survart."
+},
+"link":{
+"de":"Ansicht hinterlegen ›",
+"en":"Store a view ›",
+"fr":"Déposer une vue ›",
+"it":"Depositare una vista ›",
+"rm":"Deponer ina vista ›"
+}
+}
+]
+},
 "5.41.0":{
 "punkte":[
 {
