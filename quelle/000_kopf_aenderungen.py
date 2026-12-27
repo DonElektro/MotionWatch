@@ -656,7 +656,7 @@ Features
     share buttons). 3D simulator 3D-3.32: the mover stick sits next to the control panel instead of under it.
   * 2.95.37: 3D simulator 3D-3.33 (new sky with clouds, stars and moon, four graphics levels, lightning, realistic
     infrared night picture - persons near the camera are now seen at night).
-  * 5.41.0: Der Puls unter der Versionsnummer ist jetzt auf jeder Seite mit Kopfzeile, auch bei Mehr, Verlauf, Kameras und
+  * 5.41.0: Die grüne Pulslinie oben links ist jetzt auf jeder Seite mit Kopfzeile, auch bei Mehr, Verlauf, Kameras und
     Anleitung. Seiten ohne eigene laufende Abfrage fragen den Pi jede Sekunde kurz (nur solange man sie sieht, immer nur einmal
     aufs Mal, Zeitlimit 6 s). Anleitung in fünf Sprachen.
   * 5.40.0: Startseite: Puls unter der Versionsnummer. Er schlägt grün mit jeder neuen Antwort des Pi, nach 3 s ohne Daten

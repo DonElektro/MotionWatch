@@ -23,7 +23,7 @@ Features
   * Native desktop app (Tkinter) + web page (Flask, port 5000) with live stream, pan/tilt pad,
     all settings, snapshot, CPU graph and event log  ->  http://<pi-ip>:5000/
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
-  * 5.41.0: Der Puls unter der Versionsnummer ist jetzt auf jeder Seite mit Kopfzeile, auch bei Mehr, Verlauf, Kameras und
+  * 5.41.0: Die grüne Pulslinie oben links ist jetzt auf jeder Seite mit Kopfzeile, auch bei Mehr, Verlauf, Kameras und
     Anleitung. Seiten ohne eigene laufende Abfrage fragen den Pi jede Sekunde kurz (nur solange man sie sieht, immer nur einmal
     aufs Mal, Zeitlimit 6 s). Anleitung in fünf Sprachen.
   * 5.40.0: Startseite: Puls unter der Versionsnummer. Er schlägt grün mit jeder neuen Antwort des Pi, nach 3 s ohne Daten
@@ -362,7 +362,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_5_41_0.zip"
-ZD_SHA256 = "83dbeda8c755484f2a771d7ccbf928b4e9375b02ba8d246cabe2ab6c69658f40"
+ZD_SHA256 = "99dd45c69de8d556b824ef4889d5fa45c583dbae296d9dc05707f8cb953a8079"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
