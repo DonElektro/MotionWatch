@@ -5762,6 +5762,8 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `sim_web_speicher.py` – Simulator im Browser: Grafikspeicher auf iPhone / iPad (Besitzer 23.11.2026, iPad Pro 12.9": beim Laden «WebGL context
 - `sim_web_speicher_test.py` – Test für sim_web_speicher.py (Grafikspeicher iPhone / iPad, Besitzer 23.11.2026: iPad Pro 12.9" «WebGL context lost»):
 - `smalltv_test.py` – Test des Zusatz-Bildschirms SmallTV (MoveEye Teil 552) gegen den virtuellen SmallTV des 3D-Simulators (ab 3D-4.19).
+- `spacemouse_test.gd` – Test «SpaceMouse» im Simulator (scripts/spacemouse.gd, Nr. sim-39), echte Welt, ohne Bild, ohne Gerät:
+- `spacemouse_test.py` – Test des SpaceMouse-Hilfsprogramms (simulator3d/beilagen/spacemouse/spacemouse.py) mit nachgeahmtem Gerät, nur 127.0.0.1:
 - `sparmodus_test.gd` – Test Paket Linux (ohne Bild): Sparmodus für schwache PCs (quality.gd weak_pc), das Update-Paket für Linux in
 - `spiel_einbauen.py` – Ein eigenes Spiel aus einem Ordner (z. B. games/wasnun/) in die Spielesammlung (GAMES_PKG in quelle/320_spielecke.py) einbauen.
 - `spiel_kamera_test.gd` – Kameraführung der Spielfigur in «Die Karte des Grossvaters» (Besitzer 22.12.2026, Paket C: «Kein Springen an der Tür, kein
@@ -6227,6 +6229,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `simreal.gd` – 3D-4.4 «simreal»: the simulator closer to the real device (Pi 5 + Camera Module 3 NoIR + Thermal-90) - every part can
 - `sleeper.gd` – 3D-3.96: the person in the bed of the bedroom scene - to test the wake-up alarm of MoveEye 2.98.9 (gestures at the
 - `smalltv.gd` – Virtueller Zusatz-Bildschirm «GeekMagic SmallTV Ultra» (Plan des Besitzers 30.10.2026, docs/SmallTV_Anzeige_Plan.md):
+- `spacemouse.gd` – SpaceMouse Pro als zusätzliche Steuerung (Freigabe Nr. sim-39). Der normale Controller bleibt, wie er ist, und geht daneben weiter.
 - `spielbereich.gd` – Spielbereich (Besitzer 31.10.2026, Paket «Spielbereich»): ein eigener Startbildschirm «Spielen» – wie der Reiter «Spielen»
 - `spielstand.gd` – Spielstand (Paket A6, Besitzer 31.10.2026): drei Spielstand-Plätze für die Familie, ein Level für alles, automatisches
 - `spieltest.gd` – Spieltest-Assistent (Besitzer 31.10.2026, Paket «Spieltest-Assistent»): beobachtet die Spielmodi, notiert, was passiert, und

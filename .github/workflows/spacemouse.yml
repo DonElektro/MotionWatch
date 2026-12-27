@@ -1,0 +1,317 @@
+# SpaceMouse (simulator3d/beilagen/spacemouse/, Freigabe Nr. sim-39): spacemouse.exe (Windows) und spacemouse (Linux) bauen.
+#  - nur bauen, nichts veröffentlichen: Artefakte «spacemouse» und «spacemouse_linux»; «Sim-Pakete» (sim_pi.yml) ruft sie wie die
+#    PS5-Brücke auf und legt sie mit SPACEMOUSE_EXE / SPACEMOUSE_LINUX in die Pakete
+#  - Testpaket für Windows: Push auf «sm-paket/<name>» (oder von Hand mit «paket») baut dazu den ganzen Simulator als Artefakt
+#    «MoveEyeSim3D_Windows_Test» (nicht signiert, kein Release, kein Tag). Der letzte Commit darf kein «[skip ci]» tragen.
+#  - feste Fassungen mit Prüfsumme (requirements_*.txt, pip --require-hashes); keine Geheimnisse; ohne echtes Gerät
+name: SpaceMouse
+on:
+  push:
+    branches: ["sm-paket/**"]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Zweig / Commit"
+        default: main
+      art:
+        description: "beide | windows | linux"
+        default: beide
+      paket:
+        description: "dazu das ganze Windows-Paket als Artefakt (nur zum Testen)"
+        type: boolean
+        default: false
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        default: main
+      art:
+        type: string
+        default: beide
+      paket:
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  GODOT_BIN: /home/runner/godot/Godot_v4.3-stable_linux.x86_64
+
+jobs:
+  test:
+    name: SpaceMouse · Test mit nachgeahmtem Gerät (Linux)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Quelltext holen
+        id: quelltext
+        uses: actions/checkout@v4
+        timeout-minutes: 6
+        continue-on-error: true
+        with:
+          ref: ${{ inputs.ref }}
+      - name: Hängendes git beenden (sonst schreibt es in den zweiten Versuch hinein)
+        if: steps.quelltext.outcome == 'failure'
+        shell: bash
+        run: pkill -9 '^git' || taskkill //F //T //IM 'git*' || true
+      - name: Quelltext nochmals holen (nur wenn das erste Mal hängt oder scheitert)
+        if: steps.quelltext.outcome == 'failure'
+        uses: actions/checkout@v4
+        timeout-minutes: 10
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 werkzeuge/spacemouse_test.py
+
+  windows:
+    name: SpaceMouse · spacemouse.exe
+    needs: test
+    if: inputs.art != 'linux'
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - name: Quelltext holen
+        id: quelltext
+        uses: actions/checkout@v4
+        timeout-minutes: 6
+        continue-on-error: true
+        with:
+          ref: ${{ inputs.ref }}
+      - name: Hängendes git beenden (sonst schreibt es in den zweiten Versuch hinein)
+        if: steps.quelltext.outcome == 'failure'
+        shell: bash
+        run: pkill -9 '^git' || taskkill //F //T //IM 'git*' || true
+      - name: Quelltext nochmals holen (nur wenn das erste Mal hängt oder scheitert)
+        if: steps.quelltext.outcome == 'failure'
+        uses: actions/checkout@v4
+        timeout-minutes: 10
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Pakete (feste Fassungen, Prüfsummen)
+        run: pip install -q --no-deps --require-hashes -r simulator3d/beilagen/spacemouse/requirements_windows.txt
+      - name: Bauen (PyInstaller)
+        working-directory: simulator3d/beilagen/spacemouse
+        run: pyinstaller --noconfirm --onefile --console --name spacemouse --hidden-import hid spacemouse.py
+      - name: Kurzprüfung der .exe (kein Gerät am Runner)
+        env:
+          PYTHONUTF8: "1"
+        run: python werkzeuge/spacemouse_test.py --kurz simulator3d/beilagen/spacemouse/dist/spacemouse.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: spacemouse
+          path: simulator3d/beilagen/spacemouse/dist/spacemouse.exe
+          if-no-files-found: error
+          retention-days: 14
+
+  linux:
+    name: SpaceMouse · spacemouse (Linux)
+    needs: test
+    if: inputs.art != 'windows'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    steps:
+      - name: Quelltext holen
+        id: quelltext
+        uses: actions/checkout@v4
+        timeout-minutes: 6
+        continue-on-error: true
+        with:
+          ref: ${{ inputs.ref }}
+      - name: Hängendes git beenden (sonst schreibt es in den zweiten Versuch hinein)
+        if: steps.quelltext.outcome == 'failure'
+        shell: bash
+        run: pkill -9 '^git' || taskkill //F //T //IM 'git*' || true
+      - name: Quelltext nochmals holen (nur wenn das erste Mal hängt oder scheitert)
+        if: steps.quelltext.outcome == 'failure'
+        uses: actions/checkout@v4
+        timeout-minutes: 10
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Pakete (feste Fassungen, Prüfsummen)
+        run: pip install -q --no-deps --require-hashes -r simulator3d/beilagen/spacemouse/requirements_linux.txt
+      - name: Bauen (PyInstaller)
+        working-directory: simulator3d/beilagen/spacemouse
+        run: pyinstaller --noconfirm --onefile --console --name spacemouse spacemouse.py
+      - name: Prüfung des gebauten Programms (nachgeahmtes Gerät)
+        run: python3 werkzeuge/spacemouse_test.py --binaer simulator3d/beilagen/spacemouse/dist/spacemouse
+      - uses: actions/upload-artifact@v4
+        with:
+          name: spacemouse_linux
+          path: simulator3d/beilagen/spacemouse/dist/spacemouse
+          if-no-files-found: error
+          retention-days: 14
+
+  ps5_bruecke:
+    name: PS5-Brücke für das Testpaket
+    if: github.event_name == 'push' || inputs.paket
+    uses: ./.github/workflows/ps5_bruecke.yml
+    with:
+      ref: ${{ inputs.ref || github.sha }}
+      art: windows
+
+  paket:
+    name: SpaceMouse · Windows-Testpaket
+    needs: [windows, ps5_bruecke]
+    if: github.event_name == 'push' || inputs.paket
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Quelltext holen
+        id: quelltext
+        uses: actions/checkout@v4
+        timeout-minutes: 6
+        continue-on-error: true
+        with:
+          ref: ${{ inputs.ref }}
+      - name: Hängendes git beenden (sonst schreibt es in den zweiten Versuch hinein)
+        if: steps.quelltext.outcome == 'failure'
+        shell: bash
+        run: pkill -9 '^git' || taskkill //F //T //IM 'git*' || true
+      - name: Quelltext nochmals holen (nur wenn das erste Mal hängt oder scheitert)
+        if: steps.quelltext.outcome == 'failure'
+        uses: actions/checkout@v4
+        timeout-minutes: 10
+        with:
+          ref: ${{ inputs.ref }}
+      - name: Godot 4.3 (Cache)
+        id: gcache
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-4.3-stable-linux
+      - name: Godot 4.3 herunterladen
+        if: steps.gcache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot && cd ~/godot
+          curl -fsSL -o g.zip https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          unzip -q g.zip && rm g.zip && chmod +x Godot_v4.3-stable_linux.x86_64
+      # Eigener Satz (nicht der des CI): dazu die Konsolen-Vorlagen von Windows - ohne sie schreibt Godot keine
+      # MoveEyeSim3D.console.exe (export_console_wrapper=2), und Notfall-Start.bat braucht sie (Probelauf 12.11.2026).
+      - name: Export-Vorlagen 4.3 (Linux, Windows mit Konsolen-Fassung, Linux arm64)
+        id: tcache
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/godot/export_templates/4.3.stable
+          key: godot-templates-4.3-stable-linux-windows-konsole-arm64
+      - name: Export-Vorlagen herunterladen
+        if: steps.tcache.outputs.cache-hit != 'true'
+        run: |
+          d=~/.local/share/godot/export_templates/4.3.stable; mkdir -p "$d" "$RUNNER_TEMP/t" && cd "$RUNNER_TEMP/t"
+          curl -fsSL -o t.tpz https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
+          unzip -q t.tpz templates/version.txt templates/linux_release.x86_64 templates/linux_debug.x86_64 \
+            templates/windows_release_x86_64.exe templates/windows_debug_x86_64.exe \
+            templates/windows_release_x86_64_console.exe templates/windows_debug_x86_64_console.exe \
+            templates/linux_release.arm64 templates/linux_debug.arm64
+          mv templates/* "$d"/ && rm -rf "$RUNNER_TEMP/t" && ls -la "$d"
+      # Web (ohne Threads): nur die zwei offiziellen Vorlagen aus demselben Godot-Release, eigener Cache (der Satz oben bleibt
+      # gleich); die .tpz wird gegen SHA512-SUMS.txt desselben Releases geprüft.
+      - name: Export-Vorlagen 4.3 Web (Cache)
+        id: wcache
+        if: (contains(format(',{0},', steps.v.outputs.pakete), ',web,') || contains(format(',{0},', steps.v.outputs.pakete), ',roboter,') || contains(format(',{0},', steps.v.outputs.pakete), ',grossvater,'))
+        uses: actions/cache@v4
+        with:
+          path: ~/godot_web_tpl
+          key: godot-templates-4.3-stable-web-nothreads
+      - name: Export-Vorlagen Web herunterladen
+        if: (contains(format(',{0},', steps.v.outputs.pakete), ',web,') || contains(format(',{0},', steps.v.outputs.pakete), ',roboter,') || contains(format(',{0},', steps.v.outputs.pakete), ',grossvater,')) && steps.wcache.outputs.cache-hit != 'true'
+        run: |
+          set -e
+          mkdir -p ~/godot_web_tpl "$RUNNER_TEMP/tw" && cd "$RUNNER_TEMP/tw"
+          u=https://github.com/godotengine/godot/releases/download/4.3-stable
+          curl -fsSL -o Godot_v4.3-stable_export_templates.tpz "$u/Godot_v4.3-stable_export_templates.tpz"
+          curl -fsSL -o SHA512-SUMS.txt "$u/SHA512-SUMS.txt"
+          grep ' Godot_v4.3-stable_export_templates.tpz$' SHA512-SUMS.txt | sha512sum -c -
+          unzip -q Godot_v4.3-stable_export_templates.tpz templates/web_nothreads_release.zip templates/web_nothreads_debug.zip
+          mv templates/web_nothreads_*.zip ~/godot_web_tpl/ && cd / && rm -rf "$RUNNER_TEMP/tw" && ls -la ~/godot_web_tpl
+      - name: Export-Vorlagen Web einsetzen
+        if: (contains(format(',{0},', steps.v.outputs.pakete), ',web,') || contains(format(',{0},', steps.v.outputs.pakete), ',roboter,') || contains(format(',{0},', steps.v.outputs.pakete), ',grossvater,'))
+        run: |
+          d=~/.local/share/godot/export_templates/4.3.stable; mkdir -p "$d"
+          cp ~/godot_web_tpl/web_nothreads_release.zip ~/godot_web_tpl/web_nothreads_debug.zip "$d"/
+          [ -f "$d/version.txt" ] || echo "4.3.stable" > "$d/version.txt"
+      - name: Import (Cache simulator3d/.godot)
+        uses: actions/cache@v4
+        with:
+          path: simulator3d/.godot
+          key: godot-import-${{ hashFiles('simulator3d/**/*.png', 'simulator3d/**/*.glb', 'simulator3d/**/*.ogg', 'simulator3d/**/*.wav', 'simulator3d/**/*.mp3', 'simulator3d/**/*.jpg', 'simulator3d/**/*.gdshader', 'simulator3d/project.godot') }}
+          restore-keys: godot-import-
+      - name: Projekt importieren
+        run: timeout 900 "$GODOT_BIN" --headless --import --path simulator3d > "$RUNNER_TEMP/import.log" 2>&1 || true
+      - name: Exportieren «Linux Pi» (arm64) und packen
+        if: contains(format(',{0},', steps.v.outputs.pakete), ',pi,')
+        run: |
+          set -e
+          out="$RUNNER_TEMP/build"; mkdir -p "$out"
+          timeout 1500 "$GODOT_BIN" --headless --path simulator3d --export-release "Linux Pi" "$out/MoveEyeSim3D.arm64" 2>&1 | tail -30
+          test -s "$out/MoveEyeSim3D.arm64" || { echo "::error::Export «Linux Pi» fehlgeschlagen"; exit 1; }
+          bash werkzeuge/linux_paket.sh --pi "$out/MoveEyeSim3D.arm64" "$out/MoveEyeSim3D_Pi.zip"
+          rm -f "$out/MoveEyeSim3D.arm64"
+          python3 - "$out/MoveEyeSim3D_Pi.zip" "${{ inputs.ver }}" <<'PY'
+          import sys, zipfile
+          p, v = sys.argv[1:]
+          with zipfile.ZipFile(p) as z:
+              n = z.namelist()
+              lies = z.read("MoveEyeSim3D/Lies mich.txt").decode("utf-8", "replace")
+              b = z.read("MoveEyeSim3D/MoveEyeSim3D.arm64")[:20]
+              mode = (z.getinfo("MoveEyeSim3D/MoveEyeSim3D.arm64").external_attr >> 16) & 0o777
+          assert "MoveEyeSim3D/installieren.sh" in n, "installieren.sh fehlt"
+          assert not any(x.startswith("MoveEyeSim3D/hp/") for x in n), "hp/ gehört nicht ins Pi-Paket"
+          assert b[:6] == b"\x7fELF\x02\x01" and b[18:20] == b"\xb7\x00", "keine arm64-ELF-Datei"
+          assert mode & 0o100, "nicht ausführbar"
+          assert "NEU IN %s\n" % v in lies, "Lies mich ohne NEU IN %s" % v
+          print("Pi-Paket ok:", len(n), "Dateien")
+          PY
+      - name: PS5-Brücke Linux holen (ps5_bruecke aus dem Job «PS5-Brücke für das Linux-Paket»)
+        if: needs.ps5_bruecke_linux.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: ps5_bruecke_linux
+          path: ${{ runner.temp }}/ps5_bruecke_linux
+      - name: Exportieren «Linux» (x86_64) und packen (mit dem HP-Teil)
+        if: contains(format(',{0},', steps.v.outputs.pakete), ',linux,')
+        run: |
+          set -e
+          if grep -q 'class UinputPad' simulator3d/beilagen/ps5_bruecke/ps5_bruecke.py 2>/dev/null; then
+            export PS5_BRUECKE_LINUX="$RUNNER_TEMP/ps5_bruecke_linux/ps5_bruecke"
+            test -s "$PS5_BRUECKE_LINUX" || { echo "::error::ps5_bruecke (Linux) fehlt (Job «PS5-Brücke für das Linux-Paket» rot?)"; exit 1; }
+          fi
+          out="$RUNNER_TEMP/build"; mkdir -p "$out"
+          timeout 1500 "$GODOT_BIN" --headless --path simulator3d --export-release "Linux" "$out/MoveEyeSim3D.x86_64" 2>&1 | tail -30
+          test -s "$out/MoveEyeSim3D.x86_64" || { echo "::error::Export «Linux» fehlgeschlagen"; exit 1; }
+          bash werkzeuge/linux_paket.sh "$out/MoveEyeSim3D.x86_64" "$out/MoveEyeSim3D_Linux.zip"
+          rm -f "$out/MoveEyeSim3D.x86_64"
+          python3 -c 'import sys; sys.path.insert(0, "werkzeuge"); import versionen; f = versionen.paket_inhalt(sys.argv[1], "linux", sys.argv[2]); print("Linux-Paket:", f or "ok"); sys.exit(1 if f else 0)' \
+            "$out/MoveEyeSim3D_Linux.zip" "${{ inputs.ver }}"
+      - uses: actions/download-artifact@v4
+        with:
+          name: spacemouse
+          path: ${{ runner.temp }}/spacemouse
+      - uses: actions/download-artifact@v4
+        with:
+          name: ps5_bruecke
+          path: ${{ runner.temp }}/ps5_bruecke
+      - name: Exportieren «Windows Desktop» und packen
+        run: |
+          set -e
+          export SPACEMOUSE_EXE="$RUNNER_TEMP/spacemouse/spacemouse.exe" PS5_BRUECKE_EXE="$RUNNER_TEMP/ps5_bruecke/ps5_bruecke.exe"
+          out="$RUNNER_TEMP/build"; mkdir -p "$out/win"
+          timeout 1500 "$GODOT_BIN" --headless --path simulator3d --export-release "Windows Desktop" "$out/win/MoveEyeSim3D.exe" 2>&1 | tail -30
+          test -s "$out/win/MoveEyeSim3D.exe" || { echo "::error::Export «Windows Desktop» fehlgeschlagen"; exit 1; }
+          bash werkzeuge/windows_paket.sh "$out/win/MoveEyeSim3D.exe" "$out/MoveEyeSim_Test_Windows.zip"
+          mkdir "$out/paket" && unzip -q "$out/MoveEyeSim_Test_Windows.zip" -d "$out/paket"
+          test -s "$out/paket/MoveEyeSim3D/spacemouse/spacemouse.exe"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MoveEyeSim3D_Windows_Test
+          path: ${{ runner.temp }}/build/paket
+          if-no-files-found: error
+          retention-days: 14

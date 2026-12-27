@@ -104,9 +104,26 @@ jobs:
       ref: ${{ inputs.ref }}
       art: linux
 
+  # SpaceMouse (Freigabe Nr. sim-39): gleiches Muster wie die PS5-Brücke, je Paket ein eigener Aufruf.
+  spacemouse:
+    name: SpaceMouse für das Windows-Paket
+    if: github.repository == 'DonElektro/MotionWatch' && (inputs.testkanal || (inputs.auftrag == '' && inputs.loeschen == '' && !inputs.abruf))
+    uses: ./.github/workflows/spacemouse.yml
+    with:
+      ref: ${{ inputs.ref }}
+      art: windows
+
+  spacemouse_linux:
+    name: SpaceMouse für das Linux-Paket
+    if: github.repository == 'DonElektro/MotionWatch' && (inputs.testkanal || (inputs.auftrag == '' && inputs.loeschen == '' && !inputs.abruf))
+    uses: ./.github/workflows/spacemouse.yml
+    with:
+      ref: ${{ inputs.ref }}
+      art: linux
+
   pi:
     name: Sim-Pakete · ${{ inputs.ver }}${{ inputs.probe && ' (Probe)' || '' }}
-    needs: [ps5_bruecke, ps5_bruecke_linux]
+    needs: [ps5_bruecke, ps5_bruecke_linux, spacemouse, spacemouse_linux]
     if: ${{ !cancelled() && github.repository == 'DonElektro/MotionWatch' && inputs.auftrag == '' && !inputs.testkanal && inputs.loeschen == '' && !inputs.abruf }}
     runs-on: ubuntu-24.04
     timeout-minutes: 70
@@ -285,10 +302,20 @@ jobs:
         with:
           name: ps5_bruecke_linux
           path: ${{ runner.temp }}/ps5_bruecke_linux
+      - name: SpaceMouse Linux holen (Jobs «SpaceMouse für …»)
+        if: needs.spacemouse_linux.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: spacemouse_linux
+          path: ${{ runner.temp }}/spacemouse_linux
       - name: Exportieren «Linux» (x86_64) und packen (mit dem HP-Teil)
         if: contains(format(',{0},', steps.v.outputs.pakete), ',linux,')
         run: |
           set -e
+          if [ -f simulator3d/beilagen/spacemouse/spacemouse.py ]; then
+            export SPACEMOUSE_LINUX="$RUNNER_TEMP/spacemouse_linux/spacemouse"
+            test -s "$SPACEMOUSE_LINUX" || { echo "::error::spacemouse (Linux) fehlt (Job «SpaceMouse für das Linux-Paket» rot?)"; exit 1; }
+          fi
           if grep -q 'class UinputPad' simulator3d/beilagen/ps5_bruecke/ps5_bruecke.py 2>/dev/null; then
             export PS5_BRUECKE_LINUX="$RUNNER_TEMP/ps5_bruecke_linux/ps5_bruecke"
             test -s "$PS5_BRUECKE_LINUX" || { echo "::error::ps5_bruecke (Linux) fehlt (Job «PS5-Brücke für das Linux-Paket» rot?)"; exit 1; }
@@ -306,10 +333,20 @@ jobs:
         with:
           name: ps5_bruecke
           path: ${{ runner.temp }}/ps5_bruecke
+      - name: SpaceMouse holen (Jobs «SpaceMouse für …»)
+        if: needs.spacemouse.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: spacemouse
+          path: ${{ runner.temp }}/spacemouse
       - name: Exportieren «Windows Desktop» und packen
         if: contains(format(',{0},', steps.v.outputs.pakete), ',win,')
         run: |
           set -e
+          if [ -f simulator3d/beilagen/spacemouse/spacemouse.py ]; then
+            export SPACEMOUSE_EXE="$RUNNER_TEMP/spacemouse/spacemouse.exe"
+            test -s "$SPACEMOUSE_EXE" || { echo "::error::spacemouse.exe fehlt (Job «SpaceMouse für das Windows-Paket» rot?)"; exit 1; }
+          fi
           if [ -f simulator3d/beilagen/ps5_bruecke/ps5_bruecke.py ]; then
             export PS5_BRUECKE_EXE="$RUNNER_TEMP/ps5_bruecke/ps5_bruecke.exe"
             test -s "$PS5_BRUECKE_EXE" || { echo "::error::ps5_bruecke.exe fehlt (Job «PS5-Brücke» rot?)"; exit 1; }
@@ -422,7 +459,7 @@ jobs:
 
   testkanal:
     name: Testkanal sim-test · ${{ inputs.ref }}
-    needs: [ps5_bruecke, ps5_bruecke_linux]
+    needs: [ps5_bruecke, ps5_bruecke_linux, spacemouse, spacemouse_linux]
     if: ${{ !cancelled() && github.repository == 'DonElektro/MotionWatch' && inputs.testkanal }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -510,9 +547,29 @@ jobs:
         with:
           name: ps5_bruecke_linux
           path: ${{ runner.temp }}/ps5_bruecke_linux
+      - name: SpaceMouse holen (Jobs «SpaceMouse für …»)
+        if: needs.spacemouse.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: spacemouse
+          path: ${{ runner.temp }}/spacemouse
+      - name: SpaceMouse Linux holen (Jobs «SpaceMouse für …»)
+        if: needs.spacemouse_linux.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: spacemouse_linux
+          path: ${{ runner.temp }}/spacemouse_linux
       - name: Exportieren Windows + Linux und packen
         run: |
           set -e
+          if [ -f simulator3d/beilagen/spacemouse/spacemouse.py ]; then
+            export SPACEMOUSE_EXE="$RUNNER_TEMP/spacemouse/spacemouse.exe"
+            test -s "$SPACEMOUSE_EXE" || { echo "::error::spacemouse.exe fehlt (Job «SpaceMouse für das Windows-Paket» rot?)"; exit 1; }
+          fi
+          if [ -f simulator3d/beilagen/spacemouse/spacemouse.py ]; then
+            export SPACEMOUSE_LINUX="$RUNNER_TEMP/spacemouse_linux/spacemouse"
+            test -s "$SPACEMOUSE_LINUX" || { echo "::error::spacemouse (Linux) fehlt (Job «SpaceMouse für das Linux-Paket» rot?)"; exit 1; }
+          fi
           if [ -f simulator3d/beilagen/ps5_bruecke/ps5_bruecke.py ]; then
             export PS5_BRUECKE_EXE="$RUNNER_TEMP/ps5_bruecke/ps5_bruecke.exe"
             test -s "$PS5_BRUECKE_EXE" || { echo "::error::ps5_bruecke.exe fehlt (Job «PS5-Brücke» rot?)"; exit 1; }
