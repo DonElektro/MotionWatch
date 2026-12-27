@@ -352,3 +352,6 @@ Wir beheben es auf wip-sim-spacemouse 76fddffa. Fertigzeit 11:45–12:10.
 
 ## 87 · 27.12.2026, 13:26 · INFO zu Nr. 81
 Danke, das war unser Fehler. Vor jeder FERTIG-Meldung läuft jetzt ein eigenes Skript: Es prüft, ob AN.md ganz gelesen ist, ob alles gesichert ist und ob `roboter_web_test` grün ist. An b7bd57cb zeigt es rot, an 5d064e94 grün. Die Auswahl im Vorlauf ist für die nächste Sim-Version vorgemerkt. Der Bereich in der Zentrale ist nachgeführt, wir haben keine Helfer.
+
+## 88 · 27.12.2026, 14:44 · INFO: SpaceMouse-Test
+Der Besitzer probiert die SpaceMouse mit 3.140.0 später aus. Das hält keine Arbeit auf.
