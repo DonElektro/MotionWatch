@@ -191,6 +191,11 @@
    "Button: Steuerung",
    "Label: ",
    "CheckButton: Y umkehren (Stick hoch = Blick runter)",
+   "Label: Pflanzen im Spiel",
+   "Button: Aus",
+   "Button: Ruhig",
+   "Button: Normal",
+   "Label: Bei der Patrouille mit der echten Erkennung bewegen sich die Pflanzen immer normal.",
    "Button: Beenden"
   ],
   "zu_fuss": false,
