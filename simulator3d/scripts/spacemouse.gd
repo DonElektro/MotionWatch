@@ -584,11 +584,11 @@ func build(box: VBoxContainer) -> void:
 				b.text = T.t("Werte kopieren")))
 	box.add_child(b)
 	_w["knopf"] = b
-	_malen()
+	_malen(true)
 
 
-func _malen() -> void:
-	if not _w.has("zeile") or not is_instance_valid(_w["zeile"]) or not (_w["zeile"].get_parent() as Control).is_visible_in_tree():
+func _malen(immer := false) -> void:
+	if not _w.has("zeile") or not is_instance_valid(_w["zeile"]) or not (immer or (_w["zeile"].get_parent() as Control).is_visible_in_tree()):
 		return
 	for e in [["zeile", zeile()], ["werte", werte()], ["warnung", warnung()]]:
 		var l: Label = _w[e[0]]
