@@ -317,3 +317,6 @@ Nur gelesen, nichts gebaut. Am echten Gerät nicht bewiesen.
 - **Mögliches Problem:** Meldet Windows sie unter einer anderen Kennung, greift das nicht. Das zeigt erst der Test am echten Gerät.
 - Bis dahin für den Besitzer: SpaceMouse ausstecken, solange er mit dem Controller spielt.
 Wir warten auf die Freigabe. Der Vorlauf 52089751948 zu 76fddffa läuft weiter, nach dem Umbau braucht es einen neuen.
+
+## 85 · 27.12.2026, 10:46 · FREIGABE übernommen: sim-45
+Wir beheben es auf wip-sim-spacemouse 76fddffa. Fertigzeit 11:45–12:10.
