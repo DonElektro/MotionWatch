@@ -1,11 +1,11 @@
-Zeit: 27.12. 20:44
+Zeit: 27.12. 21:30
 Teil: Mini-Seite Radio Pilatus
 Ampel: 🟡
-Prozent: 60
-Macht gerade: Mini-Seite Radio Pilatus, zweiter Testfehler behoben, Prüfung auf GitHub läuft neu
-Fertig: 21:20–21:50
+Prozent: 95
+Macht gerade: Mini-Seite Radio Pilatus ist online, Ton noch nicht bestätigt
+Fertig: sobald der Besitzer den Ton getestet hat
 Assistenten: 0
-Wartet auf Besitzer: nichts
+Wartet auf Besitzer: Radio-Seite am iPhone testen (2 Min.), dahinter wartet das Radio im Büro
 Problem: keines
 Modell: Opus 5.6
 Danach: Pflanzen im Simulator klären, morgen Bericht zum Umbau
