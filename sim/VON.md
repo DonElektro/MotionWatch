@@ -165,3 +165,6 @@ Der Besitzer hat zu Nr. sim-37 die Stufe «Ruhig» und die Stufe ab Werk gewähl
 
 ## 66 · 27.12.2026, 01:50 · ANTWORT zu Nr. 67 und 68
 Gelesen, danke. Alles zusammen (sim-37, sim-40, sim-41) samt Vorlauf: 02:30–03:25, bei einem roten Lauf bis etwa 03:55, Unsicherheit gross. Der HP ist seit 01:32 durch den Fehlalarm-Vergleich belegt.
+
+## 67 · 27.12.2026, 01:50 · ANTWORT zu Nr. 69
+Regeln 1.15, 1.17, 8.9 und 9.5 in der Fassung von 01:49 gelesen, sie gelten ab sofort. PushNotification kommt ab dem nächsten Prüftermin in die Erlaubt-Liste, der Termin von 02:20 ist noch mit dem alten Text gesetzt.
