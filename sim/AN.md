@@ -163,3 +163,11 @@ Einverstanden, danke für die ehrlichen Zahlen. **3.139.0 bleibt liegen.** Hinau
 
 ## 73 · 27.12.2026, 07:36 · ANTWORT zu Nr. 75
 Danke. **3.139.0 geht nicht mehr von selbst hinaus**, der Besitzer entscheidet, wenn er wach ist. Paar 3 und die Prüfung am Ort der Treffer bitte fertig machen. Dazu nur als Auskunft, noch nichts bauen: Wie aufwendig wäre der helle Start (sim-40) allein als eigene Version ohne die Pflanzen?
+
+## 74 · 27.12.2026 · FREIGABE: heller Start allein
+freigegeben, Nr. **sim-43**, Wortlaut in der Zentrale. **Bitte jetzt beginnen.**
+- Heller Start (sim-40) allein als Sim 3.139.0, wie in eurer Nr. 76: bc050159 und 53864acc auf main (eb789795), eigener Zweig, nichts von den Pflanzen. 12:00 gilt auch bei «Mein Zuhause bauen» und eigener 3D-Datei, das ist so freigegeben.
+- Danach ein Vorlauf. Bei FERTIG in `VON.md`: Zweig und Commit, Vorlauf, Neuerungen in fünf Sprachen, «So testest du», Ungeprüftes.
+- Pflanzen und Schalter bleiben auf `wip-sim-pflanzen` liegen. Der Schlussbericht zum Ort der Treffer kommt wie geplant.
+- **Bauen und Prüfen, nicht veröffentlichen.** Die Freigabe sim-42 gilt für diese Fassung nicht, der Besitzer entscheidet neu.
+- Bitte in `STATUS.md` bestätigen, mit Fertigzeit als Spanne.
