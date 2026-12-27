@@ -1,10 +1,10 @@
-Zeit: 27.12. 08:06
+Zeit: 27.12. 08:37
 Teil: Heller Start (sim-40), Pflanzen (sim-37), Schalter (sim-41), SpaceMouse (sim-39)
 Ampel: 🟡
 Prozent: 90
-Macht gerade: Paar 2 fertig, Paar 3 rechnet seit 07:29; gesucht wird, warum die neue Fassung weniger Personen erkennt
-Fertig: Vergleich 08:55–10:20, Unsicherheit gross (allenfalls ein Lauf mehr)
+Macht gerade: Paar 3 alt rechnet seit 08:16 und schreibt den Ort der Treffer mit, danach ein Zusatzlauf der neuen Fassung
+Fertig: Vergleich mit Ort der Treffer 09:40–10:20, Unsicherheit mittel
 Assistenten: 1
 Wartet auf Besitzer: SpaceMouse am Laptop testen (rund 10 Min.), dahinter wartet ihre Veröffentlichung
-Problem: neue Fassung erkennt in zwei Paaren weniger Personen (20 von 36, alt 33 von 37), Bedingung für 3.139.0 so nicht erfüllt
+Problem: neue Fassung erkennt weniger Personen (bisher 35 von 54, alt 33 von 37), 3.139.0 liegt
 Modell: Opus 5.6
