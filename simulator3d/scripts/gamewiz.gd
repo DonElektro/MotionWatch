@@ -672,7 +672,7 @@ func op(d: Dictionary) -> Dictionary:
 				return model()
 			if qv == "frei_erkunden" and main.explore != null:   # 21.11.2026: Erkunden as the own figure
 				close_wiz()
-				main.explore.frei_erkunden()
+				main.explore.hell_beginnen()
 				return model()
 			if qv == "escape_quick":                       # 3D-4.20: «Entkomme der Kamera» from the quick start of the parcours
 				W["game_mode"] = "escape"

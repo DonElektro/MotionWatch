@@ -3,7 +3,7 @@ extends Node3D
 ## The world, the cameras for MoveEye (head camera on the pan / tilt head, fixed camera, thermal camera),
 ## day and night, weather, lights, visitors, sensors, the window on the PC and the connection (net.gd).
 
-const VERSION := "3.138.0"
+const VERSION := "3.139.0"
 const Versionen = preload("res://scripts/versionen.gd")   # Versionierung 3.0.0: from 3.0.0 VERSION = "X.Y.Z" like MoveEye (see there)
 const Stimme = preload("res://scripts/abenteuer_stimme.gd")   # 3.23: the one switch «Stimme» (an | aus | untertitel)
 const TestrunS := preload("res://scripts/testrun.gd")    # 3D-3.90: plan names and times for the card «Testen»
@@ -532,6 +532,8 @@ func _ready() -> void:
 	if k >= 0 and k + 1 < args.size():
 		update_url = args[k + 1]
 	_load_settings()
+	if not "--hour" in args and not real_time:
+		set_hour(12.0)                          # sim-40: jeder Start beginnt am Mittag (nach _load_settings: das Tempo der Uhr bleibt)
 	hoch = GrafikHoch.new()                    # F1 «Grafikstufe Hoch» (own setting file user://grafik_stufe.json)
 	hoch.main = self
 	add_child(hoch)
@@ -1321,6 +1323,7 @@ func _build_scene() -> void:
 	if zimmertiere != null:
 		zimmertiere.on_scene()                   # Erlebniswelt «mehr Tiere drinnen»: hamster, budgie, spider (bedroom only)
 	if scene == "ort" and not geo.loaded and not geo.busy and ort_lat != 0.0:
+		_ort_neu = false                                # sim-40: von selbst geladen (Start, Neuaufbau) - die Zeit bleibt
 		geo.load_place(ort_lat, ort_lon, ort_name)      # from the cache or the internet; then place_loaded()
 	if scene == "wild":
 		rifle_on = true                          # wildlife watching: the rifle is on by itself
@@ -1329,6 +1332,9 @@ func _build_scene() -> void:
 	preload("res://scripts/flora.gd").ground(self)   # «Flora und Fauna»: meadow from the owner's photos (if F2 did not)
 	if Quality.lite():
 		_lite_scene.call_deferred(true)          # 3D-4.25: Lite - thin grass, far small things not drawn
+
+
+var _ort_neu := false                  # sim-40: der Ort der Karte ist neu gewählt (place_loaded: 12:00 Uhr)
 
 
 func place_loaded() -> void:
@@ -1340,6 +1346,9 @@ func place_loaded() -> void:
 	ort_name = geo.place_name
 	_sun_cache = [-1.0, Vector2.ZERO]
 	_settings_dirty = true
+	if _ort_neu:                                         # sim-40: selbst gewählt (Karte, Ortsfeld)
+		mittag()
+	_ort_neu = false
 	set_scene("ort")
 
 
@@ -1350,6 +1359,7 @@ func choose_place(la: float, lo: float, nm: String) -> void:
 		return
 	if not (is_equal_approx(la, ort_lat) and is_equal_approx(lo, ort_lon)):
 		ort_env = "auto"                                 # another place (from the page of MoveEye): look what it is
+	_ort_neu = true
 	geo.load_place(la, lo, nm)
 
 
@@ -1419,6 +1429,26 @@ func ground_hit(from: Vector3, d: Vector3):
 			return hi
 		prev = p
 	return null
+
+
+func mittag() -> void:
+	"""sim-40: ein neu gewählter Platz und «Frei erkunden» beginnen um 12:00 Uhr. Nicht mit «Echte Uhrzeit» und nicht, solange
+	etwas die Uhr selbst führt (busy_with: Geschichte, Spielrunde, Nacht-Testlauf …; Zeitraffer der Nacht)"""
+	if real_time or busy_with() != "" or (stories != null and stories.lapse):
+		return
+	set_hour(12.0)
+	_settings_dirty = true
+
+
+func platz_laden(id: String) -> bool:
+	"""sim-40: der Benutzer wählt einen Platz (Auswahl, Handy, Vorlagen, Kinder, Seite von MoveEye): 12:00 Uhr, dann laden.
+	Neuaufbau, Geschichten und Spiele rufen weiter set_scene() - dort bleibt die Zeit."""
+	var da := false
+	for s in Scenes.LIST:
+		da = da or s[0] == Worlds.default_place(id)
+	if da:
+		mittag()
+	return set_scene(id)
 
 
 func set_scene(id: String) -> bool:

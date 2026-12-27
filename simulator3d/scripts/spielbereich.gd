@@ -284,7 +284,7 @@ func start_adventure(id: String) -> Dictionary:
 	preload("res://scripts/klang.gd").erleben(id)      # Spielton: this place is a game now (music, sounds) until the next scene
 	if adventure_hooks.has(id) and (adventure_hooks[id] as Callable).is_valid():
 		(adventure_hooks[id] as Callable).call()
-	elif main.scene != id and not main.set_scene(id):
+	elif main.scene != id and not main.platz_laden(id):
 		return {"ok": false, "error": "scene"}
 	if not (id in data["visited"]):
 		data["visited"].append(id)
@@ -407,7 +407,7 @@ func _paint() -> void:
 		wb.custom_minimum_size = Vector2(W, 40 if fz <= 1.0 else 48)
 		wb.add_theme_font_size_override("font_size", int(13 * fz))
 		var wid: String = str(e[0])
-		wb.pressed.connect(func(): close(); main.explore.frei_ab(wid))
+		wb.pressed.connect(func(): close(); main.explore.hell_beginnen(wid))
 		list.add_child(wb)
 	# discovering: the places one after the other, with Blinki's tip
 	list.add_child(_head(T.t("Entdecken"), fz))
@@ -515,7 +515,7 @@ func _frei_weiter() -> Array:
 
 func frei_erkunden() -> bool:
 	close()
-	return main.explore != null and main.explore.frei_erkunden()
+	return main.explore != null and main.explore.hell_beginnen()
 
 
 func _head(t: String, fz: float) -> Label:
@@ -673,7 +673,7 @@ func control(d: Dictionary) -> Dictionary:
 			close()
 		"frei_ab":                                     # Etappe 4: «ort» or a start point
 			close()
-			var ok2: bool = main.explore != null and main.explore.frei_ab(str(d.get("id", "ort")))
+			var ok2: bool = main.explore != null and main.explore.hell_beginnen(str(d.get("id", "ort")))
 			return {"ok": ok2, "explore": main.explore.state() if main.explore != null else {}}
 		"frei":                                        # «🥾 Frei erkunden» (explore_person.gd)
 			var ok_ := frei_erkunden()

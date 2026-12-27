@@ -960,7 +960,7 @@ func laden() -> bool:
 	feuer = c["feuer"]
 	var weg_s := maxf(0.0, Time.get_unix_time_from_system() - float(c.get("zeit", 0.0)))
 	if weg_s > 0.0 and float(c.get("zeit", 0.0)) > 0.0:
-		feuer = D.ticken(feuer, weg_s, float(main.hour()))
+		feuer = D.ticken(feuer, weg_s, float(c["uhr"]))      # sim-40: die Uhr beim Weggehen («aus seit»), nicht die von jetzt
 	if hat("feuerstelle"):
 		for e in stehen:
 			if str(e["id"]) == "feuerstelle":
