@@ -1,6 +1,6 @@
 #@ MoveEye – Teil 622: Übersetzungen zu 584 (Rückmeldung von überall, «Über MoveEye»). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: programm, web
-#@ Einstieg: _HX_INFO (über hx_register (560): Deutsch + TRX fr / it / rm), _HELP_INFO (Zeilen in HELP_X)
+#@ Einstieg: _HX_INFO (über hx_register (560): Deutsch + TRX fr / it / rm), HELP_INFO (Zeilen in HELP_X)
 #@ Überschreibt: –
 #@ Startet: –
 #@ Tests: i18n_selftest
@@ -143,12 +143,12 @@ hx_register(_HX_INFO)
 
 
 # ---- manual (fr / it / rm): at the end of the chapter «System» (de / en: 540) ----
-_HELP_INFO = {
+HELP_INFO = {
     "fr": '<li>💬 <b>Retour au développeur :</b> le 💬 en haut de chaque page (aussi dans la fenêtre et le simulateur 3D) ou Plus → «Retour au développeur». Type (erreur / souhait / compliment / question), en option 1–5 étoiles et «Joindre une capture» (l’image en direct, visages floutés). Version et page sont toujours jointes. Anonyme.</li><li>ℹ️ <b>À propos de MoveEye :</b> toucher le numéro de version à côté du logo ou Plus → «À propos de MoveEye» : l’histoire, le développeur, une chronologie et quelques chiffres.</li>',
     "it": '<li>💬 <b>Feedback allo sviluppatore:</b> il 💬 in alto su ogni pagina (anche nella finestra e nel simulatore 3D) o Altro → «Feedback allo sviluppatore». Tipo (errore / desiderio / lode / domanda), a scelta 1–5 stelle e «Allegare uno screenshot» (l’immagine live, volti pixelati). Versione e pagina sono sempre incluse. Anonimo.</li><li>ℹ️ <b>Informazioni su MoveEye:</b> toccare il numero di versione accanto al logo o Altro → «Informazioni su MoveEye»: la storia, lo sviluppatore, una cronologia e qualche numero.</li>',
     "rm": '<li>💬 <b>Resposta al svilupader:</b> il 💬 sisum mintga pagina (er en la fanestra ed en il simulatur 3D) u Dapli → «Resposta al svilupader». Gener (sbagl / giavisch / laud / dumonda), sin giavisch 1–5 stailas e «Agiuntar in maletg dal visur» (il maletg live, fatschas pixeladas). Versiun e pagina van adina cun. Anonim.</li><li>ℹ️ <b>Davart MoveEye:</b> tutgar il numer da versiun sper il logo u Dapli → «Davart MoveEye»: l’istorgia, il svilupader, ina cronologia e intginas cifras.</li>',
 }
-for _L, _li in _HELP_INFO.items():
+for _L, _li in HELP_INFO.items():
     _d = HELP_X.get(_L) or ""
     _i = _d.find('<section id="system"')
     _j = _d.find("</ul>", _i) if _i >= 0 else -1

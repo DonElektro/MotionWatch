@@ -161,7 +161,7 @@ App._update_cpu = _sv_update_cpu
 App._update_wifi = _sv_update_wifi
 
 # ---- the manual (HELP_PAGE of 540): one paragraph in the section about the simulator, German and English ----------------
-_SV_HELP = {
+HELP_SV = {
     "de": "<p><b>🧪 Werte aus dem Simulator (ab 2.98.47):</b> Ist MoveEye mit dem 3D-Simulator verbunden, kommen die «Hardware»-Werte "
           "aus der simulierten Welt: Akku (ein simulierter UPS HAT (E) mit 4 × 21700 – entlädt sich mit Pi, Servos, Licht und Sirene, lädt mit "
           "dem Solarpanel oder dem Netzteil, Kälte senkt die Kapazität), Uhrzeit und Datum (Zeitpläne, Nachtbericht, «Heute Nacht bewachen», "
@@ -178,7 +178,7 @@ _SV_HELP = {
           "temperature, wind, sounds, thermal camera and sensors came from the simulator before. Every such value carries «🧪». The controls "
           "are in the simulator under Sensors → «Strom» and «Netz». Log, file names, signatures and updates stay on "
           "the real clock. When the simulator does not answer for 10 seconds the real values apply again.</p>"}
-for _a, _b in (('<section id="system" data-icon="⚙"><h2>System &amp; Netz</h2>', _SV_HELP["de"]),
-               ('<section id="system" data-icon="⚙"><h2>System &amp; network</h2>', _SV_HELP["en"])):
+for _a, _b in (('<section id="system" data-icon="⚙"><h2>System &amp; Netz</h2>', HELP_SV["de"]),
+               ('<section id="system" data-icon="⚙"><h2>System &amp; network</h2>', HELP_SV["en"])):
     if _a in HELP_PAGE:
         HELP_PAGE = HELP_PAGE.replace(_a, _a + _b, 1)

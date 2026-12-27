@@ -675,7 +675,7 @@ EN_SHOW.setdefault("release-note", "Release: MoveEye takes the other simulator a
 
 
 # Anleitung: ein Punkt im Kapitel «Sim-Ansicht und Spielen» (639zt), alle Sprachen
-_HELP_SIMWAHL = {
+HELP_SIMWAHL = {
     "de": '<li><b>✋ Simulator von Hand gewählt (ab MoveEye 5.13.0):</b> laufen zwei Simulatoren, bleibt der mit «Verwenden» gewählte in Gebrauch, '
           'auch wenn er kurz nicht antwortet – bis du neu wählst. Fällt er aus, meldet MoveEye es nur. «Freigeben» beim benutzten: '
           'MoveEye nimmt sofort den anderen, der Tunnel bleibt offen.</li>',
@@ -699,7 +699,7 @@ def _help_simwahl(doc, lang):
     if i < 0 or "✋ Simulat" in doc[i:i + 9000]:
         return doc
     j = doc.find("</ul></section>", i)
-    return doc[:j] + _HELP_SIMWAHL[lang] + doc[j:] if j > 0 else doc
+    return doc[:j] + HELP_SIMWAHL[lang] + doc[j:] if j > 0 else doc
 
 
 _hp_en_simwahl = HELP_PAGE.find('<div lang="en">')
@@ -860,7 +860,7 @@ if "</body>" in SIM_PAGE and "mwSimPick" not in SIM_PAGE:
     SIM_PAGE = SIM_PAGE.replace("</body>", SIMPOP_JS.replace("/*SPDE*/{}", json.dumps({k: v[0] for k, v in _HX_SIMPOP.items()}, ensure_ascii=False))
                                 .replace("/*SPEN*/{}", json.dumps(_EN_SIMPOP, ensure_ascii=False)) + "</body>", 1)
 
-_HELP_SIMPOP = {
+HELP_SIMPOP = {
     "de": '<li><b>🖥 Simulator wählen (ab MoveEye 5.18.0):</b> Reiter Sim → «Verbindung» öffnet zuerst ein kleines Fenster mit allen gefundenen '
           'Simulatoren (Name, PC, Version, Zustand: in Gebrauch / bereit / nicht erreichbar). Antippen = verwenden, beim '
           'gewählten «Freigeben»; unten «Alle Verbindungs-Einstellungen ›». Kommt ein Simulator direkt und über den Tunnel, ist er eine Zeile. '
@@ -884,7 +884,7 @@ _HELP_SIMPOP = {
 }
 
 
-_HELP_LINIEN = {
+HELP_LINIEN = {
     "de": '<li><b>🔀 Zwei Simulatoren, zwei Linien (ab MoveEye 5.22.0):</b> am Tunnel haben zwei Simulatoren Platz. Jede Linie hat einen eigenen Code '
           '(Reiter Sim → «Verbindung»); trage in jedem Simulator einen anderen ein. Beide sind dann verbunden, MoveEye benutzt aber immer nur einen – '
           'antippen wechselt. Oben auf der Hauptseite steht, welcher es ist, z. B. «LAPTOP · Linie 1» (⚠ = kein Bild). Fällt er aus, meldet MoveEye '
@@ -910,10 +910,10 @@ _HELP_LINIEN = {
 
 def _help_simpop(doc, lang):
     i = doc.find('<section id="simview"')
-    if i < 0 or _HELP_SIMPOP[lang][:40] in doc:
+    if i < 0 or HELP_SIMPOP[lang][:40] in doc:
         return doc
     j = doc.find("</ul></section>", i)
-    return doc[:j] + _HELP_SIMPOP[lang] + _HELP_LINIEN[lang] + doc[j:] if j > 0 else doc
+    return doc[:j] + HELP_SIMPOP[lang] + HELP_LINIEN[lang] + doc[j:] if j > 0 else doc
 
 
 _hp_en_simpop = HELP_PAGE.find('<div lang="en">')
@@ -989,11 +989,11 @@ def simwahl_selftest():
             assert tr(k, L_) != k or (L_ == "en" and _EN_SIMPOP[k] == k), "sp text " + k + " " + L_
     assert SIM_PAGE.count("window.mwSimPick = {") == 1 and '"sp-title": "Simulator wählen"' in SIM_PAGE and "Choose the simulator" in SIM_PAGE, "page Simulator: pop-up"
     assert HELP_PAGE.count("🖥 Simulator wählen") == 1 and HELP_PAGE.count("🖥 Choose the simulator") == 1, "manual pop-up de / en"
-    assert all(_HELP_SIMPOP[L_][:40] in HELP_X.get(L_, _HELP_SIMPOP[L_]) for L_ in ("fr", "it", "rm")), "manual pop-up fr / it / rm"
+    assert all(HELP_SIMPOP[L_][:40] in HELP_X.get(L_, HELP_SIMPOP[L_]) for L_ in ("fr", "it", "rm")), "manual pop-up fr / it / rm"
     assert SIM_PAGE.count("/*mwSimDupe*/") == 1 and WEB_PAGE.count("/*mwSimDupe*/") == 1 and "Zwei Simulatoren" in WEB_PAGE, "second simulator window: warning on both pages"
     assert tunnel_code(1) != tunnel_code(2) and len(tunnel_code(1)) == len(tunnel_code(2)) == 6, "two lines, two codes"
     for L_ in ("de", "fr", "it", "rm", "en"):
-        assert _HELP_LINIEN[L_][:30] in (HELP_PAGE if L_ in ("de", "en") else HELP_X.get(L_, _HELP_LINIEN[L_])), "manual: two lines " + L_
+        assert HELP_LINIEN[L_][:30] in (HELP_PAGE if L_ in ("de", "en") else HELP_X.get(L_, HELP_LINIEN[L_])), "manual: two lines " + L_
         assert sim_title_text(L_, {"host": "PC", "line": 2}) == "PC · " + tr("sl-line", L_) + " 2", "name + line " + L_
     _tl = simwahl_tk_lines()                               # die Zeilen des Pi-Fensters: jede unbenutzte Linie mit Code
     assert not CFG.get("tunnel_on") or sum(tunnel_code(n) in x[0] for n in TUNS for x in _tl) == 2, _tl

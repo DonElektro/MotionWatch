@@ -179,7 +179,7 @@ PAGE_FILTERS.append(_pf_639zzzzzzh)
 
 
 # ---- the manual: one point after the offline map (5 languages) ---------------------------------------------------------------------
-_HELP_HOEHE = {
+HELP_HOEHE = {
     "de": ("🌈 Karte «Höhe»", "(Mehr → 🗺 Karte, Kartenwahl «Höhe»; Schweiz mit Topo-Karte und Bergtal): die Farbe zeigt die Höhe, als farbige Höhenlinien («Linien») oder als eingefärbtes Gelände («Fläche»). Die Farben von Grün (tief) bis Violett (hoch) verteilen sich auf das Gelände, das gerade zu sehen ist – auch bei kleinen Höhenunterschieden; die Skala unten auf der Karte nennt die Zahlen dazu. Dieselbe Farbe heisst darum nicht überall dieselbe Höhe: Antippen zeigt oben links die Höhe des Punkts (auf spitzen Gipfeln einige Meter zu tief). Schutzgebiete sind in dieser Ansicht grau gestrichelt."),
     "en": ("🌈 Map “Height”", "(More → 🗺 Map, map choice “Height”; Switzerland with the topo map, and the Bergtal): the colour shows the height, as coloured contour lines (“Lines”) or as coloured terrain (“Areas”). The colours from green (low) to violet (high) spread over the terrain in view – also with small differences in height; the scale at the bottom of the map gives the numbers. So the same colour is not the same height everywhere: a tap shows the height of the point top left (on sharp peaks a few metres too low). Protected areas are dashed grey in this view."),
     "fr": ("🌈 Carte « Altitude »", "(Plus → 🗺 Carte, choix de carte « Altitude » ; Suisse avec la carte topo, et Bergtal) : la couleur indique l’altitude, en courbes de niveau colorées (« Lignes ») ou en terrain coloré (« Surfaces »). Les couleurs du vert (bas) au violet (haut) se répartissent sur le terrain visible, même avec de petites différences d’altitude ; l’échelle en bas de la carte donne les chiffres. La même couleur n’est donc pas partout la même altitude : toucher la carte indique l’altitude du point en haut à gauche (quelques mètres trop bas sur les sommets pointus). Les zones protégées sont en gris, en traitillé."),
@@ -189,7 +189,7 @@ _HELP_HOEHE = {
 
 
 def _help_hoehe(doc, lang):
-    h_, x_ = _HELP_HOEHE[lang]
+    h_, x_ = HELP_HOEHE[lang]
     anchor = _HELP_KQ[lang][0]
     if h_ in doc or anchor not in doc:
         return doc
@@ -207,7 +207,7 @@ for _L in ("fr", "it", "rm"):
 
 
 def hoehe_selftest():
-    assert _HELP_HOEHE["de"][0] in HELP_PAGE and _HELP_HOEHE["en"][0] in HELP_PAGE
+    assert HELP_HOEHE["de"][0] in HELP_PAGE and HELP_HOEHE["en"][0] in HELP_PAGE
     assert all(len(v) == 4 and all(v) and "ß" not in v[0] for v in _HX_HOEHE.values())
     pg = kq_page()
     assert pg.count("K.hoeheArt =") == 1 and "/*KQHTX*/" not in pg and pg.find("window.KQ =") < pg.find("K.hoeheArt =")

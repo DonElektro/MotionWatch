@@ -74,7 +74,7 @@ if _mf_sp:
 
 
 # the manual: one line in the chapter «Einstellungen: alles an einem Ort» (639zzzzzzzzz, de / en in HELP_PAGE, fr / it / rm in HELP_X)
-_HELP_MF = {
+HELP_MF = {
     "de": "<li><b>Pi-Fenster:</b> die Einstellungen im Fenster haben dieselben Gruppen, Zeilen und Unterabschnitte «Name ▸» wie die Web-Seite. Blinki, "
           "Blinki steuern, Claude, Cloud &amp; Modell und Homepage stellst du dort auch ein (nur der Administrator); was nur im Browser geht (z. B. Rechte von "
           "Blinki, Preisliste, Apple Home), hat «🌐 Im Browser öffnen». Das Fenster «Blinki fragen» hat unten «⚙ Einstellungen».</li>",
@@ -93,9 +93,9 @@ _HELP_MF = {
 def _help_mf(doc, lang):
     i = doc.find('<section id="einstellungen-ort"')
     j = doc.find("</ul></section>", i) if i >= 0 else -1
-    if j < 0 or _HELP_MF[lang][:30] in doc[i:j]:
+    if j < 0 or HELP_MF[lang][:30] in doc[i:j]:
         return doc
-    return doc[:j] + _HELP_MF[lang] + doc[j:]
+    return doc[:j] + HELP_MF[lang] + doc[j:]
 
 
 _hp_en_mf = HELP_PAGE.find('<div lang="en">')
@@ -339,8 +339,8 @@ def mf_selftest():
     assert tk_sub_of("led_col_off") == "colours" and tk_sub_of("chg_care") == "charging" and tk_sub_name("colours", "de") == "Farben", "sub-sections"
     assert "ai_model" in TK_AI_MODEL_KEYS and "species_on" in TK_SPECIES_KEYS, "KI-Modell / Tierart from «subs»"
     if 'id="einstellungen-ort"' in HELP_PAGE:
-        assert _HELP_MF["de"][:30] in HELP_PAGE and _HELP_MF["en"][:30] in HELP_PAGE, "manual de / en: the window"
-        assert all(_HELP_MF[L][:30] in HELP_X.get(L, "") for L in ("fr", "it", "rm") if 'id="einstellungen-ort"' in HELP_X.get(L, "")), "manual fr / it / rm"
+        assert HELP_MF["de"][:30] in HELP_PAGE and HELP_MF["en"][:30] in HELP_PAGE, "manual de / en: the window"
+        assert all(HELP_MF[L][:30] in HELP_X.get(L, "") for L in ("fr", "it", "rm") if 'id="einstellungen-ort"' in HELP_X.get(L, "")), "manual fr / it / rm"
     for k in _HX_MF:
         assert DE.get(k) and all(TRX[L].get(k) for L in ("fr", "it", "rm")), "text " + k
     return "%d groups, %d rows in the window (same as the web page), %d sub-sections" % (len(G), len(placed), len(tk_subs()))

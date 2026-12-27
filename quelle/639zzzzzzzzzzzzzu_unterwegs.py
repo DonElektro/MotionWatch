@@ -218,7 +218,7 @@ def _pf_mo(out, active, page):
 PAGE_FILTERS.append(_pf_mo)
 
 # the manual (HELP_PAGE 540 + HELP_X): one paragraph in the chapter «Schnellstart» (start)
-_HELP_MO = {
+HELP_MO = {
     "de": "<b>Unterwegs ordnen:</b> Unter Mehr steht «Unterwegs» ab Werk so: 🎒 Digitaler Rucksack, Karte, Wetter, Chatten mit Claude, Radio, "
           "Bauen, Almanach, Morse-Modus, Tour-Video. Der Administrator tippt auf «✎ Reihenfolge», verschiebt die Einträge mit ↑ ↓ und tippt "
           "«Fertig» – die Reihenfolge gilt auf diesem Gerät für alle. «Zurücksetzen» stellt sie ab Werk her, × bricht ab. Ausgeblendete Einträge "
@@ -247,7 +247,7 @@ def _help_mo(doc, lang):
     if i < 0 or 'id="start-mo"' in doc[i:]:
         return doc
     j = doc.find("</section>", i)
-    return doc[:j] + '<p id="start-mo">' + _HELP_MO[lang] + "</p>" + doc[j:] if j > 0 else doc
+    return doc[:j] + '<p id="start-mo">' + HELP_MO[lang] + "</p>" + doc[j:] if j > 0 else doc
 
 
 _hp_en_mo = HELP_PAGE.find('<div lang="en">')
