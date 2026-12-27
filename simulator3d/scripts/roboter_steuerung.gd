@@ -524,6 +524,9 @@ func input(ev: InputEvent) -> bool:
 				aktion(a[0])
 				return true
 		return _haelt_taste(code)
+	if (ev is InputEventJoypadButton or ev is InputEventJoypadMotion) and lab.main != null and lab.main.get("spacemouse") != null \
+			and lab.main.spacemouse.ist_joypad(ev.device):
+		return true                                        # die SpaceMouse steuert nie den Roboter (spacemouse.gd: nur die Ansicht)
 	if ev is InputEventJoypadButton:
 		var jb := ev as InputEventJoypadButton
 		if jb.pressed:

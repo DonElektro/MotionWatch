@@ -74,6 +74,8 @@ func rp_on() -> bool:
 
 func devices() -> Array:
 	var L: Array = Input.get_connected_joypads().duplicate()
+	if main.get("spacemouse") != null:
+		L = L.filter(func(d): return not main.spacemouse.ist_joypad(d))   # die SpaceMouse steuert nur über ihre eigenen Funktionen
 	if rp_on():
 		L.append(WEB)
 	return L

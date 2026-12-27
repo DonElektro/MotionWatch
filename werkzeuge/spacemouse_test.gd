@@ -1,0 +1,451 @@
+extends SceneTree
+## Test «SpaceMouse» im Simulator (scripts/spacemouse.gd, Nr. sim-39), echte Welt, ohne Bild, ohne Gerät:
+##   cd simulator3d && HOME=<test-home> <godot> --headless --path . -s "$PWD/../werkzeuge/spacemouse_test.gd" -- --no-update --no-tour
+## Ein nachgeahmtes Hilfsprogramm (Python, über MWSIM_SPACEMOUSE) schickt, was in soll.json steht. Geprüft: ab Werk aus = kein Prozess
+## und keine Wirkung; Ansicht fliegen (alle Achsen), Totzone, Tempo, Umkehren, FIT; MENU mit Überspringen; Kopf, Rover, Tasten 1–4;
+## Person und Roboter nicht gesteuert; Labor: kreisen, verschieben, Folgen erst nach FIT, auch im Modus «Kopf und Rover»; abziehen,
+## wieder einstecken, Hilfsprogramm verstummt = alles steht; kein Zugriff, Treiber blockiert, Mausrad gleichzeitig; «Werte kopieren»
+## ohne Schlüssel; Controller daneben; Gruppe im Bedienfeld; Einstellungen gemerkt; Texte in fünf Sprachen; Ende beendet den Prozess.
+## Mit SM_BILDER=<Ordner> (und Bildschirm) entstehen dazu Bilder der Gruppe. Ende: «SpaceMouse-Test OK» oder «SCRIPT ERROR: SpaceMouse-Test: …».
+
+const T = preload("res://scripts/i18n.gd")
+const SM = preload("res://scripts/spacemouse.gd")
+const ATTRAPPE := """import json, os, socket, sys, time
+D = os.path.dirname(os.path.abspath(__file__))
+a = sys.argv[1:]
+port, k = int(a[a.index('--port') + 1]), a[a.index('--schluessel') + 1]
+open(os.path.join(D, 'lief_%d' % os.getpid()), 'w').close()
+s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+s.connect(('127.0.0.1', port))
+s.setblocking(False)
+n, t0 = 0, time.time()
+while time.time() - t0 < 900:
+    try:
+        d = json.load(open(os.path.join(D, 'soll.json')))
+    except (OSError, ValueError):
+        time.sleep(0.005)
+        continue
+    n += 1
+    p = {'v': 1, 'k': k, 'n': n, 'z': 'ok', 'a': [0] * 6, 'mn': [-350] * 6, 'mx': [350] * 6, 'b': 0, 'bg': 4099, 'id': '046d:c62b', 'fw': '4.37',
+         'treiber': False, 'arten': {'1': 5, '2': 5, '3': 2}, 'rep': 12, 'sys': 'Test 1', 'fassung': '1.0.0', 'fehler': ''}
+    p.update(d)
+    try:
+        if not d.get('stumm'):
+            s.send(json.dumps(p).encode())
+        while True:
+            if json.loads(s.recv(512)).get('op') == 'ende':
+                sys.exit(0)
+    except OSError:
+        pass
+    time.sleep(0.01)
+"""
+
+var main
+var sm
+var errs := []
+var n_ok := 0
+var dir := ""
+var soll := {}
+
+
+func ok(was: String, gut: bool) -> void:
+	if gut:
+		n_ok += 1
+		print("  ok ", was)
+	else:
+		errs.append(was)
+		print("  FEHLER ", was)
+
+
+func wait(s: float) -> void:
+	await create_timer(s, true, false, true).timeout
+
+
+func bis(c: Callable, s := 5.0) -> bool:
+	var e := Time.get_ticks_msec() + int(s * 1000.0)
+	while Time.get_ticks_msec() < e and not c.call():
+		await process_frame
+	return c.call()
+
+
+func setz(d: Dictionary) -> void:
+	"""was das nachgeahmte Gerät ab jetzt meldet; wartet, bis es im Simulator ist"""
+	soll = d
+	var f := FileAccess.open(dir + "/soll.neu", FileAccess.WRITE)
+	f.store_string(JSON.stringify(d))
+	f.close()
+	DirAccess.rename_absolute(dir + "/soll.neu", dir + "/soll.json")
+	if d.get("stumm", false):
+		return
+	await bis(func(): return _da(d))
+
+
+func _da(d: Dictionary) -> bool:
+	if sm.p.is_empty():
+		return false
+	var a: Array = d.get("a", [0, 0, 0, 0, 0, 0])
+	return sm.p["z"] == d.get("z", "ok") and sm.p["b"] == int(d.get("b", 0)) and sm.p["rep"] == int(d.get("rep", 12)) and sm.p["treiber"] == d.get("treiber", false) \
+			and range(6).all(func(i): return sm.p["a"][i] == int(a[i]))
+
+
+func kappe(i: int, v: int, s := 0.4) -> void:
+	var a := [0, 0, 0, 0, 0, 0]
+	a[i] = v
+	await setz({"a": a})
+	await wait(s)
+	await setz({})
+
+
+func druck(bit: int) -> void:
+	await setz({"b": 1 << bit})
+	await setz({})
+
+
+func _initialize() -> void:
+	dir = "/tmp/mw_spacemouse_test_%d" % OS.get_process_id()
+	DirAccess.make_dir_recursive_absolute(dir)
+	var f := FileAccess.open(dir + "/helfer.py", FileAccess.WRITE)
+	f.store_string(ATTRAPPE)
+	f.close()
+	OS.set_environment("MWSIM_SPACEMOUSE", dir + "/helfer.py")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://simulator_settings.json"))      # ab Werk
+	main = load("res://main.tscn").instantiate()
+	main.news_popup = false                                     # ein offenes grosses Fenster hält die SpaceMouse an (unten geprüft)
+	root.add_child(main)
+	current_scene = main
+	_run.call_deferred()
+
+
+func liefen() -> int:
+	return Array(DirAccess.get_files_at(dir)).filter(func(x): return str(x).begins_with("lief_")).size()
+
+
+func _kleine_teile() -> void:
+	ok("Totzone: innen 0, Rand weich, Anschlag 1", SM.kurve(34, 0.1) == 0.0 and SM.kurve(40, 0.1) > 0.0 and SM.kurve(40, 0.1) < 0.05
+			and SM.kurve(350, 0.1) == 1.0 and SM.kurve(-900, 0.3) == -1.0)
+	ok("kaputte Pakete werden abgelehnt", SM.norm(null).is_empty() and SM.norm({"v": 1, "z": "ok", "a": [1, 2]}).is_empty()
+			and SM.norm({"v": 2, "z": "ok"}).is_empty() and SM.norm({"v": 1, "z": "böse"}).is_empty())
+	ok("SpaceMouse als Joypad erkannt, DualSense nicht", SM.ist_guid("030000006D0400002BC6000000000000") and not SM.ist_guid("030000004c050000e60c000000000000"))
+
+
+func _ansicht() -> void:
+	var cam: Camera3D = main.view_cam
+	main.set_view(0)
+	main._view_preset("free")
+	await bis(func(): return not main.fly_tw.is_running())
+	var B := cam.global_transform.basis
+	for e in [[0, 350, B.x, "rechts"], [0, -350, -B.x, "links"], [1, -350, -B.z, "vor"], [1, 350, B.z, "zurück"], [2, -350, B.y, "hoch"]]:
+		var p0 := cam.global_position
+		await kappe(e[0], e[1], 0.3)
+		var d := cam.global_position - p0
+		ok("Ansicht: Kappe %s bewegt die Ansicht %s (%.2f m)" % [e[3], e[3], d.length()], d.length() > 0.3 and d.normalized().dot(e[2]) > 0.95)
+	main._view_preset("free")
+	await bis(func(): return not main.fly_tw.is_running())
+	var r0 := cam.rotation
+	await kappe(5, 350, 0.3)
+	ok("drehen im Uhrzeigersinn: Blick nach rechts", wrapf(cam.rotation.y - r0.y, -PI, PI) < -0.1)
+	r0 = cam.rotation
+	await kappe(3, -350, 0.3)
+	var runter := cam.rotation.x - r0.x
+	ok("nach vorn kippen: Blick nach unten (%.2f)" % runter, runter < -0.05)
+	main.sm_ansicht_um = true
+	r0 = cam.rotation
+	await kappe(3, -350, 0.3)
+	ok("umgekehrt: Blick nach oben", cam.rotation.x - r0.x > 0.05)
+	main.sm_ansicht_um = false
+	var t0 := cam.global_transform
+	await kappe(4, 350, 0.3)
+	await kappe(0, 30, 0.3)
+	ok("seitlich kippen und Bewegung in der Totzone: nichts", cam.global_transform.is_equal_approx(t0))
+	main.sm_ansicht_tot = 0.02
+	await kappe(0, 30, 0.3)
+	ok("kleinere Totzone: jetzt bewegt es sich", not cam.global_transform.is_equal_approx(t0))
+	main.sm_ansicht_tot = 0.1
+	sm.p = sm.p.merged({"a": [350, 0, 0, 0, 0, 0]}, true)
+	sm.p_t = SM.uhr()
+	sm.pid = maxi(sm.pid, 1)
+	var weg := []
+	for k in [0.5, 2.0]:                                      # Tempo genau: zwei gleich lange Schritte
+		main.sm_ansicht_tempo = k
+		var p1 := cam.global_position
+		sm._ansicht(0.05)
+		weg.append(cam.global_position.distance_to(p1))
+	main.sm_ansicht_tempo = 1.0
+	ok("Tempo wirkt (%.3f / %.3f m)" % weg, absf(weg[1] / maxf(weg[0], 0.0001) - 4.0) < 0.05)
+	await setz({})
+	await druck(1)
+	await bis(func(): return main.fly_tw.is_valid() and not main.fly_tw.is_running())
+	ok("FIT: Ansicht zurück", cam.global_position.distance_to(Vector3(0.0, main.ground_y(0, 4) + 3.2, 5.0)) < 0.2)
+	var ex = main.explore
+	ex.set_on(true)
+	await wait(0.3)
+	var o0: float = ex.orbit
+	await kappe(5, 350, 0.3)
+	ok("beim Erkunden: kreist um den Mover", absf(ex.orbit - o0) > 0.1)
+	await kappe(1, -350, 0.3)
+	ok("beim Erkunden: vor = näher", ex.dist < 6.0)
+	await druck(1)
+	ok("beim Erkunden: FIT", ex.orbit == 0.0 and ex.dist == 6.0)
+	ex.set_on(false)
+
+
+func _menu_und_kopf() -> void:
+	main.sm_kopf_an = false
+	await druck(0)
+	ok("MENU: Ausgeschaltetes wird übersprungen", sm.aktiv() == "ansicht" and sm._hinweis.visible)
+	main.sm_kopf_an = true
+	await druck(0)
+	ok("MENU: Kopf und Rover, kurz angezeigt", sm.aktiv() == "kopf" and sm._hinweis.visible and T.t("Kopf und Rover") in sm._hinweis_l.text)
+	await wait(2.4)
+	ok("die Anzeige geht wieder weg", not sm._hinweis.visible)
+	main.sm_ansicht_an = false
+	await druck(0)
+	ok("MENU ohne «Ansicht»: bleibt", sm.aktiv() == "kopf")
+	main.sm_ansicht_an = true
+	main.kopf_selbst = null                                     # die Schritte sollen an MoveEye gehen (mw_cmd)
+	var t0: Transform3D = main.view_cam.global_transform
+	for e in [[5, 350, "right"], [5, -350, "left"], [3, 350, "up"], [3, -350, "down"]]:
+		main.mw_cmd = {}
+		await kappe(e[0], e[1], 0.25)
+		ok("Kopf: %s" % e[2], str(main.mw_cmd.get("op", "")) == "look" and str(main.mw_cmd.get("dir", "")) == e[2])
+	main.sm_kopf_um = true
+	await kappe(3, 350, 0.25)
+	ok("Kopf umgekehrt: runter", str(main.mw_cmd.get("dir", "")) == "down")
+	main.sm_kopf_um = false
+	ok("dabei bleibt die Ansicht stehen", main.view_cam.global_transform.is_equal_approx(t0))
+	main.set_mover(true)
+	await wait(0.2)
+	var p0: Vector3 = main.rig.global_position
+	var vor: Vector3 = Vector3(-sin(main.rig.rotation.y), 0, -cos(main.rig.rotation.y))
+	await kappe(1, -350, 1.0)
+	var d: Vector3 = main.rig.global_position - p0
+	ok("Rover: vor (%.2f m)" % d.length(), Vector2(d.x, d.z).dot(Vector2(vor.x, vor.z)) > 0.1)
+	await wait(0.6)
+	var y0: float = main.rig.rotation.y
+	await kappe(0, 350, 0.6)
+	ok("Rover: seitlich = nach rechts drehen", wrapf(main.rig.rotation.y - y0, -PI, PI) < -0.05)
+	for e in [[12, "Licht"], [13, "IR"], [14, "Foto"], [15, "Folgen"]]:
+		var l0: bool = main.padmap.light_on
+		var i0: bool = main.padmap.ir_on
+		main.mw_cmd = {}
+		main.padmap.info = ""
+		await druck(e[0])
+		await process_frame
+		var gut: bool = {"Licht": main.padmap.light_on != l0, "IR": main.padmap.ir_on != i0, "Foto": "Foto" in main.padmap.info,
+				"Folgen": str(main.mw_cmd.get("op", "")) == "track"}[e[1]]
+		ok("Taste %d: %s" % [int(e[0]) - 11, e[1]], gut)
+	main.explore.set_person(true)
+	await wait(0.3)
+	if main.explore.person_on():
+		await setz({"a": [0, -350, 0, 0, 0, 0]})
+		ok("als Person: die SpaceMouse steuert die Figur nicht", sm.fahren() == Vector2.ZERO and main.rover_pad.command() == Vector2.ZERO)
+		await setz({})
+	else:
+		ok("Testaufbau: als Person unterwegs", false)
+	main.explore.set_on(false)
+	main.set_mover(true)
+
+
+func _controller() -> void:
+	"""der Controller (hier: im Browser) geht daneben weiter"""
+	var ex = main.explore
+	var bt := []
+	bt.resize(18)
+	bt.fill(0.0)
+	var e := Time.get_ticks_msec() + 500
+	while Time.get_ticks_msec() < e:
+		ex.rp_ax = [0.0, 0.0, 0.0, -1.0]
+		ex.rp_bt = bt
+		ex.rp_t = main.now()
+		await process_frame
+	ok("Controller daneben: der rechte Stick fährt weiter", main.padmap.drive_cmd().x > 0.8 and main.rover_pad.command().x > 0.8)
+	ex.rp_t = -100.0
+	ex.rp_ax = []
+	await process_frame
+
+
+func _labor() -> void:
+	main.roboter.open()
+	await wait(0.6)
+	var l = main.roboter
+	ok("Labor: immer die Ansicht, auch wenn «Kopf und Rover» gewählt ist", sm.modus == "kopf" and sm.aktiv() == "ansicht")
+	var y0: float = l.yaw
+	await kappe(5, 350, 0.3)
+	ok("Labor: drehen = kreisen, die Kamera folgt weiter", absf(l.yaw - y0) > 3.0 and l.follow)
+	var z0: Vector3 = l.target
+	await kappe(0, 350, 0.3)
+	ok("Labor: schieben = verschieben, die Kamera folgt nicht mehr", l.target.distance_to(z0) > 0.05 and not l.follow)
+	var d0: float = l.dist
+	await kappe(1, -350, 0.3)
+	ok("Labor: vor = näher", l.dist < d0)
+	await setz({"a": [350, -350, -350, 350, 350, 350]})
+	await wait(0.3)
+	ok("Labor: der Roboter wird nicht gesteuert", l.manual == Vector3.ZERO and l.steu.out == Vector3.ZERO and not l.steu.koerper)
+	await setz({})
+	await druck(0)
+	ok("Labor: MENU schaltet nicht um", sm.modus == "kopf")
+	await druck(1)
+	ok("Labor: FIT, die Kamera folgt wieder", l.follow and l.yaw == -35.0 and l.pitch == 22.0)
+	main.sm_ansicht_an = false
+	y0 = l.yaw
+	await kappe(5, 350, 0.2)
+	ok("Labor mit «Ansicht» aus: nichts", l.yaw == y0)
+	main.sm_ansicht_an = true
+	l.close()
+	await wait(0.2)
+
+
+func _stoerungen() -> void:
+	sm.modus = "ansicht"
+	var cam: Camera3D = main.view_cam
+	main.set_mover(false)
+	main.set_view(0)
+	await setz({"a": [350, 0, 0, 0, 0, 0]})
+	await wait(0.2)
+	await setz({"z": "kein_geraet"})
+	await process_frame
+	var t0 := cam.global_transform
+	await wait(0.4)
+	ok("abgezogen: nichts läuft weiter", cam.global_transform.is_equal_approx(t0) and sm.zeile().begins_with(T.t("Keine SpaceMouse Pro gefunden.").left(8)))
+	main.open_map()
+	await setz({"a": [350, 0, 0, 0, 0, 0]})
+	t0 = cam.global_transform
+	await wait(0.3)
+	ok("unter einem grossen Fenster (Karte) bewegt sich nichts", main.karte.visible and cam.global_transform.is_equal_approx(t0))
+	main.karte.visible = false
+	await kappe(0, 350, 0.2)
+	ok("wieder eingesteckt: geht weiter", not cam.global_transform.is_equal_approx(t0))
+	await setz({"a": [350, 0, 0, 0, 0, 0]})
+	await setz({"stumm": true})
+	await wait(0.9)
+	t0 = cam.global_transform
+	await wait(0.3)
+	ok("Hilfsprogramm verstummt: nach 0,5 s steht alles", cam.global_transform.is_equal_approx(t0) and not sm.da())
+	await setz({"rep": 0, "treiber": true})
+	ok("Treiber blockiert: Meldung mit Abhilfe", "blockiert der Treiber" in sm.warnung() and "3Dx" in sm.warnung())
+	await setz({"rep": 0})
+	ok("noch nichts gekommen, kein Treiber: nur «Kappe bewegen»", sm.warnung() == T.t("Bitte Kappe bewegen."))
+	await setz({"z": "kein_zugriff"})
+	await process_frame
+	ok("kein Zugriff: Meldung, auch kurz auf dem Bildschirm", sm.warnung() != "" and sm._hinweis.visible)
+	await setz({})
+	_rad(4)
+	await process_frame
+	ok("Mausrad allein: gezählt, keine Meldung", sm.rad_n == 4 and sm.rad_mit == 0 and sm.warnung() == "")
+	await setz({"a": [0, 0, 0, 200, 0, 0]})
+	for i in range(4):
+		_rad(1)
+		await process_frame
+	ok("Mausrad gleichzeitig mit der Kappe: Meldung", sm.rad_mit >= 3 and "Mausrad" in sm.warnung())
+	await setz({"a": [12, -34, 0, 0, 0, 0], "b": 4097, "bg": 4099, "treiber": true})
+	var k: String = sm.kopie()
+	ok("Werte kopieren: Kennung, Achsen mit Bereich, Tasten, Treiber, Mausrad, Paketarten, Fassung, System", ["046d:c62b", "X=12 min=-350 max=350", "RZ=0",
+			"T=MENU, 1", "T_alle=MENU, FIT, 1", "3Dx=ja", "Rad=8 Rad_mit_Kappe=4", "\"3\":2", "Hilfe=1.0.0", "FW=4.37", "Test 1", str(main.VERSION)].all(func(x): return x in k))
+	ok("… ohne Schlüssel und Rechnername", not sm._k in k and (OS.get_environment("HOSTNAME") == "" or not OS.get_environment("HOSTNAME") in k))
+	await setz({})
+
+
+func _rad(n: int) -> void:
+	for i in range(n):
+		var ev := InputEventMouseButton.new()
+		ev.button_index = MOUSE_BUTTON_WHEEL_UP
+		ev.pressed = true
+		sm._input(ev)
+
+
+func _einstellungen() -> void:
+	var ids := ["sm_ansicht_an", "sm_ansicht_tempo", "sm_ansicht_tot", "sm_ansicht_um", "sm_kopf_an", "sm_kopf_tempo", "sm_kopf_tot", "sm_kopf_um"]
+	var C: Array = main.controls.filter(func(c): return c.id in ids)
+	ok("acht Regler in Mover › Controller › SpaceMouse", C.size() == 8 and C.all(func(c): return c.group == "Mover" and c.extra["sub"] == "Controller" and c.extra["usub"] == "SpaceMouse"))
+	ok("alle werden gespeichert", ids.all(func(i): return i in main.KEEP))
+	var z: Label = sm._w["zeile"]
+	var gleich := true
+	for e in main.ui_items:
+		if e[1] in ["Ansicht: Tempo", "Kopf und Rover: Totzone"]:
+			gleich = gleich and e[-1] == z.get_parent()
+	ok("Zeile «Gerät erkannt» und «Werte kopieren» stehen in derselben Gruppe", gleich and sm._w["knopf"].get_parent() == z.get_parent())
+	var texte := ["Aus: Schalte oben eine Funktion ein.", "Das Hilfsprogramm für die SpaceMouse fehlt im Simulator-Ordner.", "Hilfsprogramm startet …",
+			"Das Hilfsprogramm startet nicht, neuer Versuch folgt.", "Keine SpaceMouse Pro gefunden. Bitte mit dem USB-Kabel anschliessen.", "Gerät erkannt: %s",
+			"Schieben", "Drehen", "Tasten:", "Aktiv: %s", "Ansicht", "Kopf und Rover", "Bitte Kappe bewegen.",
+			"Bitte Kappe bewegen. Bleibt alles auf 0, blockiert der Treiber.", "Werte kopieren", "Kopiert"]
+	texte.append_array(C.map(func(c): return c.label))
+	for lng in ["fr", "it", "rm", "en"]:
+		var fehlt := texte.filter(func(x): return T.lookup(x, lng) == "" or (T.lookup(x, lng) == x and x.length() > 12))
+		ok("Texte %s: %s" % [lng, str(fehlt)], fehlt.is_empty())
+
+
+func _bilder() -> void:
+	var o := OS.get_environment("SM_BILDER")
+	if o == "":
+		return
+	DirAccess.make_dir_recursive_absolute(o)
+	main._apply_simple()
+	await setz({"a": [12, -180, 0, 0, 40, 210], "b": 4096, "treiber": true})
+	for i in range(4):
+		_rad(1)
+	var z: Label = sm._w["zeile"]
+	for g in [["pc", Vector2i(1600, 900)], ["handy", Vector2i(390, 844)]]:
+		root.size = g[1]
+		for stil in ["classic", "apple", "kacheln"]:
+			main.set_stil(stil)
+			main.show_panel(true)
+			var n: Node = z                                       # alle Hüllen darüber aufklappen
+			while n != null and n != main.ui_root:
+				if n is Control:
+					n.visible = true
+				n = n.get_parent()
+			await wait(0.8)
+			n = z
+			while n != null:
+				if n is ScrollContainer:
+					n.ensure_control_visible(sm._w["knopf"])
+				n = n.get_parent()
+			sm.zeigen("SpaceMouse: " + sm.name_von("kopf"), 5.0)
+			await wait(0.6)
+			RenderingServer.force_draw()
+			root.get_texture().get_image().save_png("%s/%s_%s.png" % [o, g[0], stil])
+			print("  Bild ", g[0], " ", stil)
+	await setz({})
+
+
+func _run() -> void:
+	setz({"stumm": true})
+	root.size = Vector2i(1280, 800)
+	await wait(2.0)
+	main.eco_idle = false
+	await bis(func(): return main.spacemouse != null, 60.0)
+	sm = main.spacemouse
+	main.set_scene("camping")
+	await wait(2.0)
+	main.clear_obstacles()
+	_kleine_teile()
+	ok("ab Werk: beide aus, kein Hilfsprogramm, keine Wirkung", not main.sm_ansicht_an and not main.sm_kopf_an and liefen() == 0 and not sm.laeuft()
+			and sm.fahren() == Vector2.ZERO and sm.aktiv() == "")
+	_einstellungen()
+	main.sm_ansicht_an = true
+	await setz({})
+	ok("eingeschaltet: Hilfsprogramm läuft, Gerät erkannt", await bis(func(): return sm.da(), 15.0) and "046d:c62b" in sm.zeile())
+	await _ansicht()
+	await _menu_und_kopf()
+	await _controller()
+	await _labor()
+	await _stoerungen()
+	await _bilder()
+	var pid: int = sm.pid
+	main.sm_ansicht_an = false
+	main.sm_kopf_an = false
+	ok("beide aus: Hilfsprogramm beendet", await bis(func(): return not OS.is_process_running(pid) and not sm.laeuft(), 4.0))
+	main.sm_kopf_an = true
+	sm._retry_t = -100.0
+	await bis(func(): return sm.da(), 15.0)
+	pid = sm.pid
+	sm.ende()
+	ok("der Simulator endet: Hilfsprogramm beendet, kein neuer Start", await bis(func(): return not OS.is_process_running(pid), 3.0) and not sm.gewollt())
+	for f in DirAccess.get_files_at(dir):
+		DirAccess.remove_absolute(dir + "/" + f)
+	DirAccess.remove_absolute(dir)
+	if errs.is_empty():
+		print("SpaceMouse-Test OK (%d)" % n_ok)
+	else:
+		print("SCRIPT ERROR: SpaceMouse-Test: " + " | ".join(errs))
+	quit(0 if errs.is_empty() else 1)

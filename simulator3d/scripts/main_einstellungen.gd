@@ -20,7 +20,9 @@ const SIM_SUBS := {"lamp_share": "Menschen", "look_at_light": "Menschen", "m_rea
 		"st_spiel": "Statisten", "st_abenteuer": "Statisten", "st_aufgabe": "Statisten", "st_maggie": "Statisten",
 		# 3.101.0: «Servo-Typ ▸» like MoveEye (ui_gemeinsam.json «subs» servotype; ui_gemeinsam.json stays as it is - embedded in MoveEye)
 		"pan_servo_type": "Servo-Typ", "tilt_servo_type": "Servo-Typ", "pan_servo_deg": "Servo-Typ", "pan_servo_min_us": "Servo-Typ",
-		"pan_servo_max_us": "Servo-Typ", "tilt_servo_deg": "Servo-Typ", "tilt_servo_min_us": "Servo-Typ", "tilt_servo_max_us": "Servo-Typ"}
+		"pan_servo_max_us": "Servo-Typ", "tilt_servo_deg": "Servo-Typ", "tilt_servo_min_us": "Servo-Typ", "tilt_servo_max_us": "Servo-Typ",
+		"sm_ansicht_an": "SpaceMouse", "sm_ansicht_tempo": "SpaceMouse", "sm_ansicht_tot": "SpaceMouse", "sm_ansicht_um": "SpaceMouse",
+		"sm_kopf_an": "SpaceMouse", "sm_kopf_tempo": "SpaceMouse", "sm_kopf_tot": "SpaceMouse", "sm_kopf_um": "SpaceMouse"}
 const SIM_SUB_BERGTAL := "Bergtal"
 # Menü-Umbau 4/4: also in «Einfach» (was always visible in «Mehr»)
 const SIMPLE_MORE := ["ui_theme", "ui_stil"]
@@ -388,6 +390,14 @@ func _register_controls() -> void:
 	main.add_control("toggle", "legende_an", "Controller-Legende zeigen (verschiebbar, ✕ = hier ausblenden)", func(): return main.legende_an, _legende_setzen, "Mover", {"sub": "Controller"})
 	main.add_control("toggle", "pad_swap", "Sticks tauschen (links Mover / gehen, rechts Kopf / schauen)", func(): return main.pad_swap, func(v): main.pad_swap = bool(v), "Mover", {"sub": "Controller"})
 	main.add_control("toggle", "pad_rumble", "Vibration (erwischt, Treffer, Alarm, die Kamera sieht dich)", func(): return main.pad_rumble, func(v): main.pad_rumble = bool(v), "Mover", {"sub": "Controller"})
+	if not OS.has_feature("web"):                          # SpaceMouse (spacemouse.gd): im Browser gibt es kein Hilfsprogramm
+		for f in [["ansicht", "Ansicht bewegen (auch im Roboter-Labor)", "Ansicht: Tempo", "Ansicht: Totzone", "Ansicht: hoch / runter umkehren"],
+				["kopf", "Kopf und Rover bewegen", "Kopf und Rover: Tempo", "Kopf und Rover: Totzone", "Kopf: hoch / runter umkehren"]]:
+			var k := "sm_" + str(f[0])
+			main.add_control("toggle", k + "_an", f[1], func(): return main.get(k + "_an"), func(v): main.set(k + "_an", bool(v)), "Mover", {"sub": "Controller"})
+			main.add_control("slider", k + "_tempo", f[2], func(): return main.get(k + "_tempo"), func(v): main.set(k + "_tempo", clampf(float(v), 0.2, 3.0)), "Mover", {"min": 0.2, "max": 3.0, "step": 0.1, "sub": "Controller"})
+			main.add_control("slider", k + "_tot", f[3], func(): return main.get(k + "_tot"), func(v): main.set(k + "_tot", clampf(float(v), 0.02, 0.5)), "Mover", {"min": 0.02, "max": 0.5, "step": 0.01, "sub": "Controller"})
+			main.add_control("toggle", k + "_um", f[4], func(): return main.get(k + "_um"), func(v): main.set(k + "_um", bool(v)), "Mover", {"sub": "Controller"})
 	main.add_control("slider", "explore_speed", "Tempo beim Erkunden (Shift / A = schneller)", func(): return main.ex_speed, func(v): if main.explore != null: main.explore.set_speed(v), "Mover", {"min": 0.5, "max": 10.0, "step": 0.1, "unit": "m/s"})   # 13.11.2026: bis 10 m/s, bleibt gespeichert (main.ex_speed)
 	main.add_control("slider", "mover_max", "Höchstgeschwindigkeit des Movers", func(): return main.mover_max, func(v): main.mover_max = v, "Mover", {"min": 0.2, "max": 2.0, "step": 0.1, "unit": "m/s"})
 	main.add_control("select", "fahrwerk", "Fahrwerk des Movers", func(): return main.fahrwerk, func(v): main.set_fahrwerk(str(v)), "Mover",
