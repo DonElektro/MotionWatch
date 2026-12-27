@@ -77,6 +77,11 @@ func kein_spiel(wo: String) -> void:
 func _run() -> void:
 	await create_timer(1.0, true, false, true).timeout
 	main.eco_idle = false
+	root.size = Vector2i(1280, 800)
+	if main.mini_box != null:                              # ohne Bild gilt das Fenster als verkleinert: aus der kleinen Ansicht heraus
+		main.mini_box.set_process(false)
+		if main.mini_box.mini:
+			main.mini_box.leave()
 	ok("Einstellung «Pflanzen im Spiel» gibt es", main.get("pflanzen_spiel") != null)
 	if errs.is_empty():
 		P = load("res://scripts/pflanzen_spiel.gd")
@@ -190,6 +195,17 @@ func _tippen(b: Control) -> void:
 		await bilder(2)
 
 
+func _drueber() -> String:
+	"""was liegt unter dem Finger (Pfad, Texte)?"""
+	var c := root.gui_get_hovered_control()
+	if c == null:
+		return "nichts"
+	var t := ""
+	for l in c.find_children("*", "Label", true, false) + c.find_children("*", "Button", true, false):
+		t += str(l.text).left(40) + " | "
+	return "%s %s %s" % [c.get_path(), c.get_global_rect(), t.left(300)]
+
+
 func _taste(i: int) -> void:
 	for an in [1.0, 0.0]:
 		bt[i] = an
@@ -214,7 +230,7 @@ func _menue(name_: String, fenster: Callable, pad: bool) -> void:
 		ok("Pausenmenü %s: «%s» mindestens 44 px hoch" % [name_, st], b[st].size.y >= 44.0 and b[st].size.x >= 44.0, b[st].size)
 	for st in ["ruhig", "aus", "normal", "ruhig"]:
 		await _tippen(b[st])
-		ok("Pausenmenü %s: Finger auf «%s»" % [name_, st], main.pflanzen_spiel == st and b[st].button_pressed and gilt(st), werte())
+		ok("Pausenmenü %s: Finger auf «%s»" % [name_, st], main.pflanzen_spiel == st and b[st].button_pressed and gilt(st), [werte(), b[st].get_global_rect(), _drueber(), root.size])
 	if not pad:
 		return
 	b["ruhig"].grab_focus()
@@ -295,9 +311,11 @@ func _sprung() -> void:
 func _parcours() -> void:
 	main.set_scene("parcours")
 	await bilder(30)
+	main.parcours.set_process(false)                       # (nur der Zustand, ohne Lektion)
 	main.parcours.running = true
 	await kein_spiel("Verfolgungs-Parcours, Messung")
 	main.parcours.running = false
+	main.parcours.set_process(true)
 	main.parcours.game_start("Test")
 	await bilder(3)
 	await im_spiel("Entkomme der Kamera", "parcours")
