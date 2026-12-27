@@ -2362,8 +2362,9 @@ MS_JS = r"""<script>
   // haupt-42 (owner 27.12.2026): a row tapped before the tab was built (slow device) - regroup() (530) took the card out of the open window and left
   // it empty. Now the card goes home first and the window gets the finished one; a part that is gone closes the window
   if ((PAGE === "settings" || PAGE === "protect") && typeof regroup === "function") { const rg = regroup; regroup = function () {
-    const was = cur; if (was) shut(true); const r = rg.apply(this, arguments); if (!was) return r;
-    open(was, false); if (!cur) { cur = was; close(); } return r; }; }
+    const was = cur; if (was) shut(true); const r = rg.apply(this, arguments);
+    if (was) queueMicrotask(() => { if (cur) return; open(was, false); if (!cur) { cur = was; close(); } });   // after initSections() (it folds the cards), before the next picture
+    return r; }; }
   // old links: ?open=<view> and #s=<id> open the subpage (also when the view sits inside a row's part)
   // 4.x (tote Links, 29.11.2026): a jump finds its row also by id (#c-hub, c-<tool>), by the topic name of a card (data-secview)
   // and by an element inside the row's part (a setting, a sub-topic) - before, ?setting=… and #anchors scrolled to the hidden list

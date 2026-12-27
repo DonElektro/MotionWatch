@@ -325,11 +325,22 @@ res = {"ok": ns["ZD"]["ok"], "err": ns["ZD"]["err"], "de": ns["DE"].get("Tour of
        "health": [x.get("id") for x in (lambda h: h.get("items") if isinstance(h, dict) else h)(ns["health_check"]("de"))
                   if isinstance(x, dict) and x.get("id") == "zusatz"],
        "cfg": len(ns["CFG"]), "de_n": len(ns["DE"]), "alm": (lambda r: [r.status_code, r.get_data(as_text=True)])(c.get("/almanach"))}
+# haupt-42 (27.12.2026): the pages without the zip gave error 500 (kq_role was only in the zip)
+ws.app.testing = False; ws.app.config["PROPAGATE_EXCEPTIONS"] = False
+res["seiten"] = {p: c.get(p).status_code for p in ("/diary", "/more", "/messages", "/log", "/cams", "/zones", "/help", "/tools", "/tausch", "/settings", "/protect", "/recordings")}
+ns["sight_load"]()
+res["leer"] = [c.get("/diary?lang=" + x).get_data(as_text=True) for x in ("de", "fr", "it", "rm", "en")]
+ns["SIGHT"]["list"].append({"id": "x1", "kind": "animal", "label": "cat", "img": "a_1.jpg", "start": "2026-12-01T20:00:00", "dur": 3})
+res["voll"] = c.get("/diary?lang=de").get_data(as_text=True)
 print("KERN " + json.dumps(res, ensure_ascii=False))
 '''
         rc, out = im_programm(prog, code, os.path.join(tmp, "h5"))
         r = zeile(out, "KERN") or {}
         ok(rc == 0 and r.get("ok") is False and r.get("err") == "missing", "lädt ohne ZIP, kein Absturz (%s)" % (r.get("err") if r else out[-1200:]))
+        ok(r.get("seiten") and set(r["seiten"].values()) == {200}, "ohne ZIP keine Seite mit Fehler 500 (%s)" % r.get("seiten"))
+        ok([w in x and "Zusatzdaten fehlen" in x for w, x in zip(("Noch keine Einträge", "Pas encore d’entrées", "Ancora nessuna voce", "Anc naginas endataziuns", "No entries yet"),
+                                                               r.get("leer") or [])] == [True] * 5, "/diary ohne ZIP: «Noch keine Einträge» (5 Sprachen) und der Hinweis")
+        ok("Zusatzdaten fehlen" in r.get("voll", "") and "Noch keine Einträge" not in r.get("voll", ""), "/diary ohne ZIP mit einem Eintrag: nur der Hinweis, nie «keine Einträge»")
         alm = r.get("alm") or [0, ""]
         ok(alm[0] == 200 and "Notrufnummern" in alm[1] and "Zusatzdaten fehlen" in alm[1] and "ALMANAC_WEITER" not in alm[1],
            "/almanach ohne ZIP: das Kapitel «Notfall» als einfache Seite mit dem Hinweis (%s)" % alm[0])
