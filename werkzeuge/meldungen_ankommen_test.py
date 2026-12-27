@@ -155,7 +155,8 @@ class Lauf:
         self.C, self.S = ns["CFG"], ns["STATE"]
         self.C.update(lang="de", notify_on=True, main_push_on=True, notify_type="ntfy", push_pics="with", push_home_pics=False, sim_on=False,
                       quiet_on=False, webpush_on=False, sms_on=False, email_on=False, pushover_on=False, users=[], public_url="", push_pause={},
-                      ntfy_topics_on=False, msg_icons=True, push_clip=False, ups_push=True, tamper_power=False, ups_shutdown_pct=8)
+                      ntfy_topics_on=False, msg_icons=True, push_clip=False, ups_push=True, tamper_power=False, ups_shutdown_pct=8,
+                      weekrep_on=False)                      # the weekly report (Sunday from 18:00) would count as a second message
         self.S["net"] = {"online": True}
         self.n = ns["Notifier"]()
         ns["WATCH_REF"]["w"] = types.SimpleNamespace(notifier=self.n, netmon=types.SimpleNamespace(recheck=False), frame_out=None, writer=None)
