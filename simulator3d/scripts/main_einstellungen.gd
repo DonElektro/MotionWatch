@@ -23,7 +23,8 @@ const SIM_SUBS := {"lamp_share": "Menschen", "look_at_light": "Menschen", "m_rea
 		"pan_servo_max_us": "Servo-Typ", "tilt_servo_deg": "Servo-Typ", "tilt_servo_min_us": "Servo-Typ", "tilt_servo_max_us": "Servo-Typ"}
 const SIM_SUB_BERGTAL := "Bergtal"
 # Menü-Umbau 4/4: also in «Einfach» (was always visible in «Mehr»)
-const SIMPLE_MORE := ["ui_theme", "ui_stil"]
+const SIMPLE_MORE := ["ui_theme", "ui_stil", "pflanzen_spiel"]
+const Pflanzen = preload("res://scripts/pflanzen_spiel.gd")
 var _ug_map := {}                     # sim control id -> {id, name, x} of a sub-section of ui_gemeinsam.json «subs»
 var _ug_ready := false
 
@@ -565,6 +566,9 @@ func _register_controls() -> void:
 	main.add_control("select", "ui_stil", "Stil", func(): return main.ui_stil, func(v): main.set_stil(str(v)), "System",
 			{"sub": "Grafik", "options": [["classic", "Klassisch"], ["apple", "Liste"], ["kacheln", "Kacheln"]],
 			"tip": "«Klassisch» ist das gewohnte Aussehen. «Liste» ist ruhiger: Karten ohne Rahmen, die Symbole auf einem grauen Quadrat. «Kacheln» zeigt die Menüs als grosse runde Felder mit Linien-Symbolen, zwei nebeneinander, auf ruhigen Flächen. Die Menüs bleiben gleich und am selben Ort."})
+	# Nr. sim-37: gilt nur beim Spielen (pflanzen_spiel.gd), dieselbe Wahl wie in den Pausenmenüs
+	main.add_control("select", "pflanzen_spiel", "Pflanzen im Spiel", func(): return main.pflanzen_spiel, func(v): Pflanzen.waehlen(main, v), "System",
+			{"sub": "Grafik", "options": Pflanzen.NAMEN, "tip": Pflanzen.TIPP})
 	main.add_control("select", "quality", "Grafik-Details (Schatten, Leuchten, Wolken)", func(): return main.quality, func(v): main._set_quality(v), "Grafik",
 			{"expert": true, "options": [["simple", "einfach (schnell)"], ["medium", "mittel"], ["nice", "schön (Schatten, Leuchten, Wolken)"],
 						 ["ultra", "ultra (für starke Grafikkarten; mit Vulkan noch mehr Effekte)"]]})

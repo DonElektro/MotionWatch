@@ -63,6 +63,8 @@ var _fundbuch = null                    # kit_fundbuch.gd, nur solange es offen 
 var _fundbuch_btn: Button
 var _funde_n := 0                       # so viele Funde sind schon ins Fundbuch gemerkt (kit_stand.gd)
 var _kinder_schalter: CheckButton = null
+const Pflanzen = preload("res://scripts/pflanzen_spiel.gd")
+var _pflanzen_wahl: Control = null       # «Pflanzen im Spiel» im Pausenmenü (Nr. sim-37)
 var _y_schalter: CheckButton                # «Y umkehren» im Pausenmenü (padmap.y_schalter)
 var _hilfe: Label
 var hilfe_panel: PanelContainer = null  # 29.11.2026: «Steuerung» als eigenes Feld neben dem Menü (wuchs vorher unten aus dem Bild)
@@ -314,6 +316,8 @@ func _bau_menu() -> void:
 	if kit.main.get("padmap") != null:                         # 23.12.2026: derselbe Schalter wie Mover › Controller
 		_y_schalter = kit.main.padmap.y_schalter()
 		v.add_child(_y_schalter)
+		_pflanzen_wahl = Pflanzen.wahl(kit.main)               # Nr. sim-37: Aus · Ruhig · Normal
+		v.add_child(_pflanzen_wahl)
 	_kinder_schalter = CheckButton.new()                       # ein Schalter: man sieht, was gerade gilt
 	_kinder_schalter.name = "kindermodus"
 	_kinder_schalter.text = T.t("Kindermodus")
@@ -698,6 +702,8 @@ func menu(on: bool) -> void:
 		_abschnitt_btn.visible = on and bool(kit.abschnitt_angebot)
 	if _y_schalter != null:
 		_y_schalter.set_pressed_no_signal(bool(kit.main.pad_inv_y))
+	if _pflanzen_wahl != null:
+		Pflanzen.zeigen(_pflanzen_wahl, kit.main)
 	hilfe_panel.visible = false
 	_menu_ort()
 
