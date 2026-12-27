@@ -1,6 +1,44 @@
 {
  "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0 bis 3.138.0: zum Korrekturlesen.",
  "sim": {
+  "3.139.0": {
+   "punkte": [
+    {
+     "id": "start_hell",
+     "ziel": {
+      "sim_einstellung": "hour"
+     },
+     "name": {
+      "de": "Der Simulator startet hell",
+      "en": "The simulator starts in daylight",
+      "fr": "Le simulateur démarre de jour",
+      "it": "Il simulatore si avvia di giorno",
+      "rm": "Il simulatur cumenza da di"
+     },
+     "text": {
+      "de": "Der Simulator startet hell: Beim Start, bei jedem neuen Platz und bei «Frei erkunden» ist es 12:00 Uhr. Danach gilt die Zeit, die du einstellst.",
+      "en": "The simulator starts in daylight: at the start, at every new place and with “Explore freely” it is 12:00. After that, the time you set stays.",
+      "fr": "Le simulateur démarre de jour : au démarrage, à chaque nouveau lieu et avec «Exploration libre», il est 12 h 00. Ensuite, l’heure que tu règles est conservée.",
+      "it": "Il simulatore si avvia di giorno: all’avvio, in ogni nuovo luogo e con «Esplorazione libera» sono le 12:00. Poi resta l’ora che imposti.",
+      "rm": "Il simulatur cumenza da di: a l’avrir, tar mintga nov lieu e tar «Explorar liber» èsi las 12:00. Suenter vala l’ura che ti tschernas."
+     },
+     "link": {
+      "de": "Zur Uhrzeit ›",
+      "en": "To the time ›",
+      "fr": "Vers l’heure ›",
+      "it": "All’ora ›",
+      "rm": "Tar l’ura ›"
+     }
+    }
+   ],
+   "klein": {
+    "de": "Echte Uhrzeit: Ist der Schalter an, gilt weiter die echte Zeit.",
+    "en": "Real time: when the switch is on, the real time still applies.",
+    "fr": "Heure réelle : si l’interrupteur est activé, l’heure réelle reste valable.",
+    "it": "Ora reale: se l’interruttore è attivo, vale ancora l’ora reale.",
+    "rm": "Ura reala: sche l’interruptur è activ, vala vinavant l’ura reala."
+   }
+  },
   "3.138.0": {
    "punkte": [
     {
