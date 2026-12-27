@@ -3,8 +3,8 @@
 #@ Einstieg: _639zzzw_routes() (ROUTE_HOOKS: /api/glut (POST), /api/glut/bild.jpg), glut_taught(), glut_transport(), glut_alarm_busy()
 #@ Überschreibt: App._build_section (639zzzt), ThermalCam.overlay (230), ThermalCam.wanted (639zzi), mode_state (130), mode_tick (130)
 #@ Startet: –
-#@ Tests: werkzeuge/glut_test.py, glut_selftest
-#@ Entscheide: Glutwächter: Feuerstelle merken und prüfen «Ist das Feuer aus?» (Besitzer 14.11.2026)
+#@ Tests: werkzeuge/glut_test.py, werkzeuge/glut_scharf_test.py, glut_selftest
+#@ Entscheide: Glutwächter: Feuerstelle merken und prüfen «Ist das Feuer aus?» (Besitzer 14.11.2026); die Glut löst bei keiner Prüfung einen Wärme-Alarm aus (Besitzer 27.12.2026)
 # ----------------------------------------------------------------------------
 # Wunsch des Besitzers (14.11.2026, freigegeben):
 #  Merken      «Feuerstelle merken» (Schutz → Modus, sichtbar bei Camping / Lagerfeuer oder wenn die Wache läuft; Pi-Fenster im
@@ -43,7 +43,7 @@ GLUT_RING = 2                     # px around the fire region that belong to it 
 GLUT_COOL_S = 600.0               # the same kind of alarm at most every 10 min
 GLUT_MAX_C = 400.0                # end of the range of the MI48
 GLUT = {"busy": False, "last": None, "jpg": None, "low": None, "next": 0.0, "need_until": 0.0, "note": "", "alarm": None, "cool": {},
-        "own_until": 0.0, "own_new": False,   # «Guard tonight» drives the head: no warm alarm from the own turn / the embers (glut_own_warm)
+        "own_until": 0.0, "own_new": False,   # a check drives the head: no warm alarm from the own turn / the embers (glut_own_warm)
         "good": None}                     # good: the last real measurement (a failed check only replaces «last»), for 639zzzzzzzzzzzzzzx
 _GLUT_LOCK = threading.Lock()
 PERM_GET["arm"] = tuple(PERM_GET.get("arm", ())) + ("/api/glut",)        # /api/glut and /api/glut/bild.jpg
@@ -214,12 +214,12 @@ def glut_result_text(r, lang=None):
     return ("✅ " + trf("out – at most {t}", lang, t=t)) if r["kind"] == "out" else ("⚠️ " + trf("Embers still {t} – more water, stir", lang, t=t))
 
 
-# ---- the own turn is no alarm (owner 25.12.2026, «Nochmals prüfen» while armed) -------------------------------------------------------
+# ---- the own turn is no alarm (owner 25.12.2026, «Nochmals prüfen» while armed; 27.12.2026: every check of the fire) -------------------------------------------------------
 GLUT_OWN_S, GLUT_OWN_TAIL_S = 60.0, 3.0                      # never longer than this / so long after the head stands at home again
 
 
 def glut_own_warm(boxes):
-    """410: the warm bodies of this picture. While «Guard tonight» turns the head to the embers and back they are the fire (or the turned
+    """410: the warm bodies of this picture. While «Guard tonight», «Is the fire out?» or the watch turns the head to the embers and back they are the fire (or the turned
     picture), not a body in the zone. Persons of the camera, noise and sabotage alarm as always; the limit ends it by itself."""
     if not GLUT["own_until"]:
         return boxes
@@ -256,6 +256,17 @@ def _glut_home_later(old, at):
         servo_goto(old[0], old[1], "glut", wait=False)       # (nobody else moved it meanwhile)
 
 
+def _glut_home(old, mine):
+    """after «Is the fire out?» / a check of the watch: back to the old place; there the warm bodies count again (glut_own_warm).
+    mine: own_until of this turn - a newer check has its own"""
+    servo_goto(old[0], old[1], "glut", wait=True, stop=_glut_abort, timeout=25.0)
+    if GLUT["own_until"] == mine:
+        if _glut_abort():
+            GLUT["own_until"] = 0.0
+        else:
+            GLUT.update(own_new=True, own_until=time.time() + GLUT_OWN_TAIL_S)
+
+
 def _glut_abort():
     return glut_alarm_busy() or bool(servo_blocked())
 
@@ -274,8 +285,7 @@ def glut_head_to(s, until=0.0):
     if KOPF.get("glance"):
         return False, None, "The head is busy (quick look) - try again in a moment."
     old = servo_pos()
-    if until:
-        GLUT.update(own_until=time.time() + GLUT_OWN_S, own_new=False)
+    GLUT.update(own_until=time.time() + GLUT_OWN_S, own_new=False)     # (haupt-42, 27.12.2026: also «Is the fire out?» and the watch)
     KOPF["glance"] = "fire"                                  # the round / parking wait, an alarm (higher rank) takes over
     if not servo_goto(float(s["pan"]), float(s["tilt"]), "glut", wait=True, stop=(lambda: glut_alarm_now() or time.time() >= until or bool(REFSCAN["busy"])) if until else _glut_abort, timeout=25.0):
         return True, old, "An alarm comes first - try again in a moment." if glut_alarm_busy() else "The head was interrupted."
@@ -298,7 +308,9 @@ def _glut_head_back(moved, old, until=0.0):
                     if CFG.get("kopf_on") and not KOPF.get("back"):
                         KOPF["back"] = {"pos": (float(old[0]), float(old[1])), "since": 0.0, "why": "after the alarm"}
         elif moved and old is not None and not _glut_abort() and not glut_transport():
-            servo_goto(old[0], old[1], "glut", wait=False)
+            threading.Thread(target=_glut_home, args=(old, GLUT["own_until"]), daemon=True, name="glut-home").start()   # the answer does not wait for it
+        elif moved:                                           # an alarm has the head (or it must not move): every warm body counts again
+            GLUT["own_until"] = 0.0
     finally:
         if KOPF.get("glance") == "fire":
             KOPF["glance"] = ""
