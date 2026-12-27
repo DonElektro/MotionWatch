@@ -591,6 +591,17 @@ def paket_inhalt(pfad, key, v):
             for n in ("MoveEyeSim3D/ps5_bruecke_LIESMICH.md", "MoveEyeSim3D/60-moveeye-ps5-bruecke.rules"):
                 if n not in names:
                     out.append("%s fehlt (gehört zur PS5-Brücke)" % n.split("/", 1)[1])
+        sl = "MoveEyeSim3D/spacemouse.x86_64"                   # SpaceMouse Linux, wenn dabei: gleich geprüft
+        if sl in names:
+            with zipfile.ZipFile(pfad) as z:
+                with z.open(sl) as f:
+                    bk = f.read(20)
+                bm = (z.getinfo(sl).external_attr >> 16) & 0o777
+            if not (bk[:6] == b"\x7fELF\x02\x01" and bk[18:20] == b"\x3e\x00") or not bm & 0o100:
+                out.append("spacemouse.x86_64 ist keine ausführbare x86_64-ELF-Datei")
+            for n in ("MoveEyeSim3D/spacemouse_LIESMICH.md", "MoveEyeSim3D/70-moveeye-spacemouse.rules"):
+                if n not in names:
+                    out.append("%s fehlt (gehört zur SpaceMouse)" % n.split("/", 1)[1])
     return out
 
 
