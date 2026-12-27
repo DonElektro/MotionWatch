@@ -437,7 +437,7 @@ Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klasse
 
 Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `hx_register`, `is_armed`, `log_event`, `log_quiet`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 2145 Zeilen
+### `000_kopf_aenderungen.py` · 2146 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 - Einstieg (Kopf): Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 - Entscheide (Kopf): Name MoveEye ab 2.96.0, interne Namen bleiben (CLAUDE.md); jede Änderung = neue Version (drei Spuren, 03.11.2026)
@@ -629,10 +629,11 @@ Treiber Wärmebild-Modul, Klasse Hardware.
 - Themen (CI): erkennung, programm
 - Tests: `werkzeuge/waermebild_pruefen_test.py` · Selbsttest `hardware_loop_selftest` (395)
 
-### `090_system_fern_sichtungen.py` · 531 Zeilen
+### `090_system_fern_sichtungen.py` · 541 Zeilen
 System, Fernzugriff, Sichtungen, Nachtbericht, Gast-Zugang.
-- Einstieg (Kopf): tailscale_status(), diary_dir(), sight_load()
-- Funktionen: `is_remote_ip`, `remote_touch`, `remote_stream`, `tailscale_status`, `diary_dir`, `_sight_file`, `sight_kind`, `sight_load`, `_sight_save`, `sight_purge`, `diary_items`, `diary_action`, `diary_thumb`, `report_window`, `report_build`, `morning_add`, `morning_wait`, `report_send`, `guest_ok`, `guest_info`, `guest_set`, `_pmic_watts`
+- Einstieg (Kopf): tailscale_status(), diary_dir(), sight_load(), diary_ohne_zip() (/diary ohne Zusatzdatei, 550)
+- Entscheide (Kopf): Tagebuch ohne Zusatzdatei: «Noch keine Einträge» statt Fehler (Besitzer 27.12.2026)
+- Funktionen: `is_remote_ip`, `remote_touch`, `remote_stream`, `tailscale_status`, `diary_dir`, `_sight_file`, `sight_kind`, `sight_load`, `_sight_save`, `sight_purge`, `diary_items`, `diary_ohne_zip`, `diary_action`, `diary_thumb`, `report_window`, `report_build`, `morning_add`, `morning_wait`, `report_send`, `guest_ok`, `guest_info`, `guest_set`, `_pmic_watts`
 - Klassen: `RemoteMonitor` (3 Methoden), `SightingTracker` (4 Methoden), `ReportScheduler` (2 Methoden)
 - nutzt: 120_eigenes_wlan_uhr_ort (gps_now, gps_tag_jpg); 285_simwerte (sim_now, sim_to_real); 042_geraete_fernzugriff (remote_who_label); 060_sicherung_schutz_klima (Notifier); 066_alarm_extras (alx_morning); 110_netz_wlan (_run); 190_relais_wetter_tracker (tr_trigger); 370_rueckmeldung_teilen_abschreckung (brand_image) · +2 Teile
 - genutzt von: 25 Teilen
@@ -1690,7 +1691,7 @@ Live-Seite «Sim-Kompakt»: mit verbundenem Simulator das Simulator-Bild gross, 
 - Entscheide (Kopf): Sim-Kompakt (Wunsch Besitzer 30.10.2026); Bild im Bild, Variante C des Besitzers (2.98.53)
 - Themen (CI): programm, simulator, web
 
-### `550_web_server.py` · 3461 Zeilen
+### `550_web_server.py` · 3462 Zeilen
 Web: der Server (alle Adressen).
 - Einstieg (Kopf): WebStream.start() (alle Adressen), ROUTE_HOOKS (spätere Teile hängen ihre Routen ein), web_serve(), web_make_server()
 - Entscheide (Kopf): Web-Wächter (Besitzer 01.12.2026, «zwei- bis dreimal nicht erreichbar»); Routen über die Liste ROUTE_HOOKS statt Hüllen (Phase 2, P8a)
@@ -1698,7 +1699,7 @@ Web: der Server (alle Adressen).
 - Klassen: `WebStream` (5 Methoden)
 - Routen: `/api/seclogin`, `/api/trusted (POST)`, `/api/species (POST)`, `/api/sim (POST)`, `/api/qs (POST)`, `/api/simtest (POST)`, `/p/<key>/`, `/p/<key>/join (POST)`, `/p/<key>/s`, `/p/<key>/a (POST)`, `/p/<key>/g/<game>/`, `/p/<key>/g/<game>/<path:fn>`, `/api/usb`, `/api/dataset.zip`, `/almanach`, `/almanach/`, `/api/refscan (POST)`, `/refscan`, `/refscan/file/<path:fp>`, `/api/helper (POST)`, `/info`, `/info/`, `/info/ask (POST)`, `/api/info (POST)`, `/nt/`, `/nt/walk/`, `/nt/walk/points`, `/nt/walk/point (POST)`, `/nt/ping`, `/nt/down`, `/nt/up (POST)`, `/nt/report (POST)`, `/api/nettest (POST)`, `/tv/<key>/`, `/tv/<key>/data`, `/tv/<key>/view.jpg`, `/api/tv (POST)`, `/spiele`, `/spiele/`, `/spiele/g/<game>/` … (+187)
 - wird überschrieben von: `WebStream._serve` → 639zzzzw_host_demo
-- nutzt: 180_ki_tierarten_helfer_tunnel (_tun_drop, alarm_tracks_list, alarm_tracks_load, dset_run …); 300_werkzeuge_simulator3d (diag_zip, focus_value, net_known_set, net_scan …); 250_klatschen_bluetooth_ton (bt_available, bt_connect, bt_disconnect, bt_scan …); 340_spiele_seiten (games_file, games_inject_back, games_install, games_installed_version …); 150_zweites_wlan_tv_netzcheck (dual_roles, dual_set, nettest_open, nettest_report …); 390_protokoll_bedienermodus (health_ack, lock_allows, lock_info, lock_set …); 430_pdf_bericht (_cache_path, fa_apply, fa_suggestions, list_recordings …); 040_speichern_passwort (_trust_hash, import_settings, save_settings_now, settings_data …) · +85 Teile
+- nutzt: 180_ki_tierarten_helfer_tunnel (_tun_drop, alarm_tracks_list, alarm_tracks_load, dset_run …); 300_werkzeuge_simulator3d (diag_zip, focus_value, net_known_set, net_scan …); 250_klatschen_bluetooth_ton (bt_available, bt_connect, bt_disconnect, bt_scan …); 340_spiele_seiten (games_file, games_inject_back, games_install, games_installed_version …); 150_zweites_wlan_tv_netzcheck (dual_roles, dual_set, nettest_open, nettest_report …); 390_protokoll_bedienermodus (health_ack, lock_allows, lock_info, lock_set …); 430_pdf_bericht (_cache_path, fa_apply, fa_suggestions, list_recordings …); 090_system_fern_sichtungen (diary_action, diary_dir, diary_items, diary_ohne_zip …) · +85 Teile
 - genutzt von: 4 Teilen
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/routen_gleich_test.py`, `werkzeuge/state_haenger_test.py`
@@ -1852,7 +1853,7 @@ Mithören im Simulator – aus dem Feld «mic» des 3D-Simulators (Pegel, Hinter
 
 ### `564_uebersetzungen_aufr2.py` · 63 Zeilen
 Übersetzungen (DE / FR / IT / RM) zum Aufräumen 2 (Schnittstelle, Übungen mit dem Simulator, Akku-Grösse von MoveEye, Spiel-Anzeigen, «In 3D nachspielen»).
-- Einstieg (Kopf): _HX_AUFR2, _HX_PORT (hx_register), _AUFR2_HELP (HELP_PAGE)
+- Einstieg (Kopf): _HX_AUFR2, _HX_PORT (hx_register), HELP_AUFR2 (HELP_PAGE)
 - Themen (CI): programm, web
 
 ### `565_uebungen_sim.py` · 112 Zeilen
@@ -2401,7 +2402,7 @@ Daten: Gästeseite v2 (/info/, neue Fassung «MoveEye Gästeseite v2», Besitzer
 
 ### `622_uebersetzungen_info.py` · 156 Zeilen
 Übersetzungen zu 584 (Rückmeldung von überall, «Über MoveEye»).
-- Einstieg (Kopf): _HX_INFO (über hx_register (560): Deutsch + TRX fr / it / rm), _HELP_INFO (Zeilen in HELP_X)
+- Einstieg (Kopf): _HX_INFO (über hx_register (560): Deutsch + TRX fr / it / rm), HELP_INFO (Zeilen in HELP_X)
 - Themen (CI): programm, web
 
 ### `623_uebersetzungen_pad2.py` · 79 Zeilen
@@ -2657,7 +2658,7 @@ Bedienleiste und einklappbarer Kopf (ein gemeinsamer Baustein für jede Web-Seit
 - Themen (CI): programm, web
 - Tests: `werkzeuge/joystick_klappen_test.py`, `werkzeuge/lange_seiten_klappen_test.py`, `werkzeuge/led_punkte_test.py`, `werkzeuge/leiste_test.py`, `werkzeuge/seiten_tempo_test.py`, `werkzeuge/wasdas_zoom_test.py` · Selbsttest `_mwb_selftest`
 
-### `639p_ui_gemeinsam.py` · 3520 Zeilen
+### `639p_ui_gemeinsam.py` · 3530 Zeilen
 gemeinsame Menü-Datei MoveEye ↔ MoveEye Sim (simulator3d/ui_gemeinsam.json, P1 «totale Integration», Besitzer 31.10.2026): Gruppen-IDs, Namen, Symbole, Reihenfolge, Texte der Leiste, geteilte Einstellungen; Selbsttest prüft beide Seiten dagegen.
 - Einstieg (Kopf): UI_GEMEINSAM (simulator3d/ui_gemeinsam.json, von bauen.py eingebettet – nicht von Hand ändern), ui_gem_tr(), ui_gem_gid(), ui_gem_groups(), sim_features(), ui_gem_check()
 - Entscheide (Kopf): eine Einfach/Experte-Wahl, eine Sprache, Auf-/Zuklappen nicht teilen, «Sensoren» → «Zusatzgeräte» (Besitzer 31.10.2026); Unterabschnitte und Gruppen der Einstellungen (06.12.2026); Theme bleibt pro Gerät (01.11.2026)
@@ -3290,11 +3291,11 @@ Spiele unter «Mehr» aufgeräumt – EIN Einstieg: Unterreiter «Spielen», dor
 - Themen (CI): karte, programm, rechte
 - Tests: `werkzeuge/qr_karten_test.py` · Selbsttest `qrk_selftest`
 
-### `639zzq_offline_karten.py` · 1759 Zeilen
+### `639zzq_offline_karten.py` · 1760 Zeilen
 Offline-Karte Schweiz – Vektorkarte (PMTiles) + Ortssuche einmal laden (Admin, Release-Asset, Grösse + sha256, freier Platz), Kacheln lokal aus der Datei (Python liest nur die nötigen Bytes), MapLibre GL JS lokal; Karte beim Standort, bei den Aufnahmen, auf /karte und bei «Ort von der Karte» des Simulators.
-- Einstieg (Kopf): kq_page() (/karte), kq_state() (/api/karte), kq_search() (/api/karte/suche), KqPMTiles, kq_download(), _639zzq_routes() (in ROUTE_HOOKS), _pf_639zzq() (in PAGE_FILTERS); Programmtext in der ZIP (KQ_PY, zd_exec)
+- Einstieg (Kopf): kq_page() (/karte), kq_state() (/api/karte), kq_search() (/api/karte/suche), KqPMTiles, kq_download(), _639zzq_routes() (in ROUTE_HOOKS), _pf_639zzq() (in PAGE_FILTERS); Programmtext in der ZIP (KQ_PY, zd_exec); kq_role() ausserhalb (auch ohne ZIP)
 - Entscheide (Kopf): Idee 12 «Offline-Karten Schweiz» (Besitzer 09.11.2026); Topo-Karte, Option c (15.11.2026); Vollbild der Karten (22.11.2026); Idee 32 «Karte im echten swisstopo-App-Look» – «Umsetzen», wählbar auf allen Karten (21.12.2026)
-- Funktionen: `kq_dir`, `kq_dl_dir`, `kq_tag`, `kq_url`, `kq_key`, `kq_pinned`, `kq_total`, `kq_need_disk`, `kq_have`, `kq_installed`, `kq_on`, `kq_styles`, `kq_topo_on`, `kq_close`, `kq_tileid`, `kq_pm`, `kq_norm`, `kq_db`, `kq_search`, `_kq_unzip`, `_kq_gunzip`, `kq_free`, `kq_space_ok`, `_kq_keep`, `kq_download`, `kq_cancel`, `kq_delete`, `ks_dir`, `ks_dl_dir`, `ks_url`, `ks_key`, `ks_pinned`, `ks_have`, `ks_installed`, `ks_on`, `ks_total`, `ks_need_disk`, `ks_space_ok`, `ks_close`, `ks_pm`, `ks_meta`, `ks_layers`, `ks_download`, `ks_cancel`, `ks_delete`, `kq_role`, `kq_sim_ok`, `kq_maxzoom`, `kq_layers`, `kq_state`, `_639zzq_routes`, `kq_tx`, `kq_head`, `_pf_639zzq`, `kq_page`, `_help_kq`, `kq_selftest`
+- Funktionen: `kq_role`, `kq_dir`, `kq_dl_dir`, `kq_tag`, `kq_url`, `kq_key`, `kq_pinned`, `kq_total`, `kq_need_disk`, `kq_have`, `kq_installed`, `kq_on`, `kq_styles`, `kq_topo_on`, `kq_close`, `kq_tileid`, `kq_pm`, `kq_norm`, `kq_db`, `kq_search`, `_kq_unzip`, `_kq_gunzip`, `kq_free`, `kq_space_ok`, `_kq_keep`, `kq_download`, `kq_cancel`, `kq_delete`, `ks_dir`, `ks_dl_dir`, `ks_url`, `ks_key`, `ks_pinned`, `ks_have`, `ks_installed`, `ks_on`, `ks_total`, `ks_need_disk`, `ks_space_ok`, `ks_close`, `ks_pm`, `ks_meta`, `ks_layers`, `ks_download`, `ks_cancel`, `ks_delete`, `kq_sim_ok`, `kq_maxzoom`, `kq_layers`, `kq_state`, `_639zzq_routes`, `kq_tx`, `kq_head`, `_pf_639zzq`, `kq_page`, `_help_kq`, `kq_selftest`
 - Klassen: `KqPMTiles` (6 Methoden)
 - Routen: `/karte`, `/karte/t/<tag>/<int:z>/<int:x>/<int:y>.mvt`, `/karte/t/<key>/<sch>/<int:z>/<int:x>/<int:y>.<ext>`, `/karte/s/<key>/<sch>/<int:z>/<int:x>/<int:y>.<ext>`, `/karte/sw/<path:fp>`, `/karte/fonts/<path:fp>`, `/karte/web/<path:fp>`, `/api/karte/suche`, `/api/karte (POST)`
 - Einstellungen: `map_topo`, `map_swisstopo`
@@ -3528,7 +3529,7 @@ Animationen (Besitzer 2026-11, leicht, nur CSS / wenige Zeilen) und der CPU-Chip
 - Themen (CI): funk, programm
 - Tests: `werkzeuge/funk_test.py`, `werkzeuge/schliessen_alle_test.py`, `werkzeuge/stego_test.py`, `werkzeuge/zusatzdaten_test.py` · Selbsttest `funk_selftest`
 
-### `639zzzg_mehr_stil.py` · 2855 Zeilen
+### `639zzzg_mehr_stil.py` · 2864 Zeilen
 «Mehr-Stil» auf allen Seiten (Besitzer 2026-11) – Gruppen-Titel ausserhalb der Karten, Zeilen mit Symbol, Titel, einer kurzen Zeile darunter, dem Zustand und ›; ein Tipp öffnet die eigene Unterseite mit «‹ Zurück». Dazu «Schutz klar» (oben Aus / Wachsam / Voll mit einer Statuszeile, Modus-Kacheln).
 - Einstieg (Kopf): _pf_639zzzg() (PAGE_FILTERS), ms_tx() (5.1.1: meldet MWBAU «ms», baut gleich nach «seite», 639zzzzzzzzzzz; Seiten-Tempo 18.12.2026: paint() liest erst alle Zeilen, schreibt dann); Fenster: App._ms_fill (4.97.1: jede Gruppe eine Karte mit Symbol MS_TK_GIC, Titel, grauer Zeile)
 - Entscheide (Kopf): Nichts entfernen, Karten als Zeilen mit Unterseite #ms-page; Gehtest unter Einstellungen › Erkennung, nicht mehr auf Live (Besitzer 30.11.2026); alle Untermenüs wie Radio (Besitzer 09.12.2026); Gruppen als Karten wie die Web-Seite (Besitzer 15.12.2026, Skizze, 4.97.1; im Fenster ohne Einklappen) Gruppen-Umbau (Besitzer 21.12.2026, Codewort 18:38): neue Gruppe «⏺ Aufnahme» nach Kamera & Kopf; QR-/Markier-Karten zu «Bedienung & Anzeigen» (früher «Anzeigen & Tasten»); Mover zu Zusatzgeräte; Pi-System, Warnungen, Ort & Uhr zu System & Updates; «Darstellung» Schutz › «Schutz-Werkzeuge» ohne die Verweise Gehtest, Platz einrichten, Uhrzeit/Standort/Temperatur, Selbstdiagnose (Besitzer 21.12.2026) 5.18.0: im Stil «Apple» (tk_apple) die Zeilen des Fensters in Blöcken wie ST_BREAKS, Symbole auf grauem Quadrat, grosser Seitentitel (639zzzzzzzzzzzzzy) Stil «Kacheln» (Besitzer 25.12.2026): die Themen des Fensters als runde Felder in Spalten (_ka_ms_gruppe in 639zzzzzzzzzzzzzy)
@@ -3668,11 +3669,11 @@ Zeitraffer – jeden Tag automatisch ein Video (kurz nach Mitternacht aus den Fo
 - Themen (CI): medien, programm
 - Tests: `werkzeuge/zeitraffer_taeglich_test.py` · Selbsttest `tld_selftest`
 
-### `639zzzw_glutwaechter.py` · 829 Zeilen
+### `639zzzw_glutwaechter.py` · 841 Zeilen
 «🔥 Glut-Wächter» – Feuerstelle einmal merken (Kopf + heisser Bereich im Wärmebild), «Ist das Feuer aus?» (Kopf dreht hin, ein paar Wärmebilder, höchste Temperatur der Feuerstelle), Nachtwache «Feuer überwachen» (wieder heiss / neuer heisser Punkt daneben → leiser steigender Ton + Push).
 - Einstieg (Kopf): _639zzzw_routes() (ROUTE_HOOKS: /api/glut (POST), /api/glut/bild.jpg), glut_taught(), glut_transport(), glut_alarm_busy()
-- Entscheide (Kopf): Glutwächter: Feuerstelle merken und prüfen «Ist das Feuer aus?» (Besitzer 14.11.2026)
-- Funktionen: `glut_taught`, `glut_transport`, `glut_alarm_busy`, `glut_at_spot`, `glut_alm_link`, `_glut_wanted`, `glut_frames`, `glut_find`, `glut_px`, `glut_measure`, `_glut_put`, `glut_temp_txt`, `glut_image`, `glut_err_tr`, `glut_result_text`, `glut_own_warm`, `glut_alarm_now`, `_glut_home_later`, `_glut_abort`, `glut_head_to`, `_glut_head_back`, `glut_teach`, `glut_check`, `glut_watch_eval`, `glut_alarm`, `glut_set_watch`, `glut_tick`, `mode_tick`, `glut_state`, `mode_state`, `glut_shown_box`, `_glut_overlay`, `_639zzzw_routes`, `glut_page_hooks`, `_glut_tk_build_section`, `_help_glut`, `glut_selftest`
+- Entscheide (Kopf): Glutwächter: Feuerstelle merken und prüfen «Ist das Feuer aus?» (Besitzer 14.11.2026); die Glut löst bei keiner Prüfung einen Wärme-Alarm aus (Besitzer 27.12.2026)
+- Funktionen: `glut_taught`, `glut_transport`, `glut_alarm_busy`, `glut_at_spot`, `glut_alm_link`, `_glut_wanted`, `glut_frames`, `glut_find`, `glut_px`, `glut_measure`, `_glut_put`, `glut_temp_txt`, `glut_image`, `glut_err_tr`, `glut_result_text`, `glut_own_warm`, `glut_alarm_now`, `_glut_home_later`, `_glut_home`, `_glut_abort`, `glut_head_to`, `_glut_head_back`, `glut_teach`, `glut_check`, `glut_watch_eval`, `glut_alarm`, `glut_set_watch`, `glut_tick`, `mode_tick`, `glut_state`, `mode_state`, `glut_shown_box`, `_glut_overlay`, `_639zzzw_routes`, `glut_page_hooks`, `_glut_tk_build_section`, `_help_glut`, `glut_selftest`
 - Routen: `/api/glut (POST)`, `/api/glut/bild.jpg`
 - Einstellungen: `glut_spot`, `glut_off_c`, `glut_watch`, `glut_every_min`, `glut_rise_k`, `glut_new_c`
 - überschreibt: `App._build_section` (639zzzt); `ThermalCam.overlay` (230); `ThermalCam.wanted` (639zzi); `mode_state` (130); `mode_tick` (130)
@@ -3681,7 +3682,7 @@ Zeitraffer – jeden Tag automatisch ein Video (kurz nach Mitternacht aus den Fo
 - nutzt: 072_servo_planer (servo_blocked, servo_goto, servo_pos); 130_scharf_profile_modi (mode_state, mode_tick); 162_kopf_auto (kopf_may); 230_waermebild (ThermalCam); 250_klatschen_bluetooth_ton (sound_play); 541_web_servo (servo_client)
 - genutzt von: 2 Teilen
 - Themen (CI): erkennung, programm
-- Tests: `werkzeuge/glut_test.py` · Selbsttest `glut_selftest`
+- Tests: `werkzeuge/glut_scharf_test.py`, `werkzeuge/glut_test.py` · Selbsttest `glut_selftest`
 
 ### `639zzzz_zeitfenster.py` · 982 Zeilen
 «⏪ Zeitfenster» im Live-Bild – Damals / Jetzt pro Blickrichtung mit Trennbalken, Änderungen markieren, «wann hat sich das geändert?» (binäre Suche) mit Sprung in die Zeitleiste, tägliches Ausdünnen mit Obergrenze.
@@ -5500,6 +5501,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `gfx_himmel_bilder.gd` – Vorher-/Nachher-Bilder «Grafik Wasser / Himmel / Ultra» (Bergtal, Sommer): gleiche Stellen, gleiche Zeiten, nur die 3D-Ansicht
 - `gipfeltreffen_fern_test.py` – Test «Gipfeltreffen» mit zwei Handys (MoveEye Teil 639zzra + games/gipfeltreffen/), immer gegen die ECHTE Vermittlung.
 - `gleichheit_pruefen.py` – Vorher/nachher-Vergleich beim Zusammenführen von Wrappern (2.98.18): schreibt das Ergebnis der zusammengeführten Funktionen
+- `glut_scharf_test.py` – «Ist das Feuer aus?» und «Feuer überwachen» bei laufendem Schutz (MoveEye Teil 639zzzw, Besitzer 27.12.2026, haupt-42).
 - `glut_test.py` – Test «🔥 Glut-Wächter» (MoveEye Teil 639zzzw) – mit erfundenen Wärmebildern (80 × 62, °C pro Pixel), ohne Hardware.
 - `gopro_ble_test.py` – Test «GoPro über Bluetooth (Hero 9 und neuer, Open GoPro)» (Teil 639zzzzzzf) – ohne echtes Bluetooth, ohne Netz.
 - `gopro_hero8_test.py` – Test «GoPro Hero 8 über Bluetooth (inoffiziell)» (MoveEye Teil 639zzzzzzg) – ohne echte GoPro, ohne echtes Netz.
