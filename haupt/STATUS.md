@@ -1,8 +1,8 @@
-Zeit: 28.12. 00:25
+Zeit: 28.12. 00:51
 Teil: MoveEye 5.42.1
 Ampel: 🟢
 Prozent: 100
-Macht gerade: MoveEye 5.42.1 ist veröffentlicht, Schlusskontrolle auf GitHub läuft
+Macht gerade: schläft, wartet auf den Besitzer; MoveEye 5.42.1 ist veröffentlicht, Schlusskontrolle grün
 Fertig: 28.12. 00:25 veröffentlicht
 Assistenten: 0
 Wartet auf Besitzer: nichts
