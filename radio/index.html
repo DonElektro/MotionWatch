@@ -23,6 +23,7 @@ button{width:64px;height:64px;border:0;border-radius:50%;background:#ffc83d;colo
 button:active{background:#e5af22}
 button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 button svg{width:30px;height:30px;fill:currentColor}
+@media(max-width:350px){body{padding:8px}main{padding:12px;gap:10px;grid-template-columns:44px minmax(0,1fr) 60px}main>svg{width:44px;height:44px}button{width:60px;height:60px}h1{font-size:18px}}
 </style>
 </head>
 <body>
@@ -39,7 +40,7 @@ button svg{width:30px;height:30px;fill:currentColor}
   var PLAY = "M7 4v16l13-8z", PAUSE = "M6 4h4v16H6zM14 4h4v16h-4z";
   var z = document.getElementById("z"), k = document.getElementById("k"), f = document.getElementById("f");
   var ms = "mediaSession" in navigator ? navigator.mediaSession : null;
-  var ton = new Audio(), adressen = [RESERVE], an = false, nr = 0, uhr = 0;
+  var ton = new Audio(), adressen = [RESERVE], an = false, nr = 0, uhr = 0, versuch = 0;
   ton.preload = "none";
 
   function zeige(text) {
@@ -50,13 +51,14 @@ button svg{width:30px;height:30px;fill:currentColor}
   }
   function trennen() {                 // ends the stream, nothing keeps loading
     clearTimeout(uhr);
+    versuch += 1;
     ton.pause();
     if (ton.hasAttribute("src")) { ton.removeAttribute("src"); ton.load(); }
   }
   function aus(text) { an = false; trennen(); zeige(text || "aus"); }
   function weiter() {                  // this address failed: next one, then «geht nicht»
     if (!an) { return; }
-    nr += 1;
+    nr += 1; versuch += 1;             // an error is reported twice (play() and «error»): count it once
     if (nr < adressen.length) { verbinde(); } else { aus("geht nicht"); }
   }
   function warte() { clearTimeout(uhr); uhr = setTimeout(weiter, WARTEN); }
@@ -64,8 +66,8 @@ button svg{width:30px;height:30px;fill:currentColor}
     zeige("verbindet");
     warte();
     ton.src = adressen[nr];
-    var url = ton.src, p = ton.play();
-    if (p) { p.catch(function (e) { if (an && ton.src === url && e.name !== "AbortError") { weiter(); } }); }
+    var v = ++versuch, p = ton.play();
+    if (p) { p.catch(function (e) { if (v === versuch && e.name !== "AbortError") { weiter(); } }); }
   }
   function start() {
     if (an) { return; }
@@ -76,6 +78,7 @@ button svg{width:30px;height:30px;fill:currentColor}
   ton.addEventListener("playing", function () { if (an) { clearTimeout(uhr); nr = 0; zeige("spielt"); } });
   ton.addEventListener("waiting", function () { if (an) { zeige("verbindet"); warte(); } });
   ton.addEventListener("ended", weiter);
+  ton.addEventListener("error", function () { if (an && ton.hasAttribute("src") && ton.error && z.textContent === "spielt") { weiter(); } });
   // paused from outside (phone call, headphones): also end the stream
   ton.addEventListener("pause", function () { if (an && z.textContent === "spielt" && !ton.ended && !ton.error) { aus(); } });
   k.addEventListener("click", function () { if (an) { aus(); } else { start(); } });
