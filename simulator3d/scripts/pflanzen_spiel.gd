@@ -86,12 +86,12 @@ static func wahl(main) -> VBoxContainer:
 	v.name = "pflanzen_spiel"
 	v.add_theme_constant_override("separation", 2)
 	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 6)
+	h.add_theme_constant_override("separation", 4)
 	v.add_child(h)
 	var l := Label.new()
 	l.text = T.t(NAME)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.custom_minimum_size = Vector2(84, 0)
+	l.custom_minimum_size = Vector2(56, 0)
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(l)
@@ -102,7 +102,7 @@ static func wahl(main) -> VBoxContainer:
 		b.text = T.t(str(n[1]))
 		b.toggle_mode = true
 		b.button_group = gruppe
-		b.custom_minimum_size = Vector2(64, 44)
+		b.custom_minimum_size = Vector2(56, 44)
 		for st in [["normal", UI.FIELD, UI.LINE], ["hover", UI.FIELD, UI.ACC], ["pressed", UI.ACC, UI.ACC], ["hover_pressed", UI.ACC, UI.ACC]]:
 			b.add_theme_stylebox_override(st[0], UI.box(st[1], st[2], 10))
 		b.pressed.connect(func(): waehlen(main, n[0]))

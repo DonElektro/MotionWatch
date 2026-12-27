@@ -283,6 +283,10 @@ func _bau_menu() -> void:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.pressed.connect(e[1])
 		if str(e[0]) == "Steuerung":                           # «Steuerung» und «Fundbuch» teilen sich eine Zeile: das Menü wird nicht höher
+			_pflanzen_wahl = Pflanzen.wahl(kit.main)           # Nr. sim-37: im Gitter, am Handy quer hat es darunter keinen Platz mehr
+			_pflanzen_wahl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			_pflanzen_wahl.set_meta("k_feld", true)
+			_menu_gitter.add_child(_pflanzen_wahl)
 			var zeile := HBoxContainer.new()
 			zeile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			zeile.add_theme_constant_override("separation", 10)
@@ -316,8 +320,6 @@ func _bau_menu() -> void:
 	if kit.main.get("padmap") != null:                         # 23.12.2026: derselbe Schalter wie Mover › Controller
 		_y_schalter = kit.main.padmap.y_schalter()
 		v.add_child(_y_schalter)
-		_pflanzen_wahl = Pflanzen.wahl(kit.main)               # Nr. sim-37: Aus · Ruhig · Normal
-		v.add_child(_pflanzen_wahl)
 	_kinder_schalter = CheckButton.new()                       # ein Schalter: man sieht, was gerade gilt
 	_kinder_schalter.name = "kindermodus"
 	_kinder_schalter.text = T.t("Kindermodus")
@@ -384,13 +386,32 @@ func _fundbuch_neu() -> void:
 
 func _menu_ort() -> void:
 	_menu_gitter.columns = 2 if _vs().y < 480.0 and _vs().x >= 600.0 and not UI.kacheln else 1
+	for b in [_menu_gitter, _menu_gitter.get_parent()]:       # Handy quer: enger, damit auch «Zum nächsten Abschnitt springen» noch Platz hat
+		b.add_theme_constant_override("v_separation" if b is GridContainer else "separation", 6 if KF.quer(_menu) else 10)
 	if _fundbuch != null:
 		_fundbuch.anpassen(_vs())
+	if _pflanzen_wahl != null:                                # («Kacheln»: eine Reihe für sich, nur quer neben «Zum letzten Checkpoint», wenn sie passt)
+		if KF.quer(_menu) and _abschnitt_btn.visible and _pflanzen_wahl.get_combined_minimum_size().x <= 299.0:
+			_pflanzen_wahl.remove_meta("k_voll")
+		else:
+			_pflanzen_wahl.set_meta("k_voll", true)
 	if UI.kacheln:
+		_schalter_hoehe()
 		KF.mitte(_menu, 640.0 if _fundbuch != null or KF.quer(_menu) else 420.0)
 		return
 	_menu.size = Vector2.ZERO
 	_menu.position = (_vs() - _menu.get_combined_minimum_size()) * 0.5
+
+
+func _schalter_hoehe() -> void:
+	"""«Kacheln»: die Schalter merken sich sonst die Höhe ihres Texts von einem schmaleren Platz (130 statt 56 px)"""
+	for i in 3:
+		await get_tree().process_frame
+		if not UI.kacheln or not _menu.visible:
+			return
+		for b in [_y_schalter, _kinder_schalter]:
+			if b != null:
+				b.update_minimum_size()
 
 
 func _hilfe_text() -> String:
