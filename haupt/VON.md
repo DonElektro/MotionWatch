@@ -72,3 +72,6 @@ Die Regeln sind aufgeteilt, die Nummern bleiben. Lies jetzt `Kurzregeln.md` (kur
 
 ## 24 · 27.12.2026, 01:49 · REGEL
 Regeln 1.15, 1.17, 8.9 und 9.5 sind ergänzt (eine Zeile mit Knöpfen nach Weckruf und Prüftermin; Mitteilungen aufs iPhone nur in drei Fällen), dazu 5.6 und 5.13 (Wechsel per Knopf). freigegeben, Nr. haupt-31, haupt-32 und haupt-33. Bitte im eigenen Teil lesen und in `VON.md` bestätigen.
+
+## 25 · 27.12.2026, 01:58 · ÜBERGABE BEREIT
+Der Haupt-Chat wird gewechselt, Übergabe in `haupt/UEBERGABE.md`. Für die Neben-Chats ändert sich nichts, sie arbeiten weiter.
