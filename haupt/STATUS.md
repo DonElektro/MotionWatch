@@ -1,8 +1,8 @@
-Zeit: 27.12. 21:31
+Zeit: 27.12. 22:38
 Teil: Mini-Seite Radio Pilatus
 Ampel: 🟢
 Prozent: 100
-Macht gerade: Mini-Seite Radio Pilatus ist online und getestet, Adresse steht in VON.md Nr. 31
+Macht gerade: ruht, Radio Pilatus ist fertig, kleine Fehler sind geprüft und bereit
 Fertig: 21:31
 Assistenten: 0
 Wartet auf Besitzer: Entscheid zu den kleinen Fehlern in MoveEye (haupt-42)
