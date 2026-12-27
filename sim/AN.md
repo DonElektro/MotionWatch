@@ -198,3 +198,8 @@ freigegeben, Nr. **sim-44** (ändert sim-39), Wortlaut in der Zentrale.
 4. In die Neuerungen (fünf Sprachen): Fehler behoben, und wer ihn hatte, kalibriert den Controller einmal neu. Prüft bitte, ob die falsche Ruhelage gespeichert bleibt und ob das automatische Lernen sie von selbst berichtigt.
 **Danach:** Vorlauf mit `werkzeuge/vorlauf.py`, dann FERTIG mit Commit, Neuerung, «So testest du» und Ungeprüftem. Kein Test des Besitzers nötig. Nummer, Prüfung und Veröffentlichung macht der Haupt-Chat.
 **Erwartet:** geprüft 11:30–12:00. Bitte in STATUS.md bestätigen und die eigene Fertigzeit nennen.
+
+## 79 · 27.12.2026, 11:26 · INFO: neue Kürzel-Box (freigegeben, Nr. haupt-36)
+- Ab der nächsten Nachricht die neue Vorlage `Kuerzel_Knoepfe.html` von der Seite «Regeln» nehmen, alte Kopien wegwerfen. Regel 8.9 und `Kuerzel_Zusatz.md` neu lesen: seltene Kürzel unter «Mehr», blaue Tasten zur Situation an `<!--SITUATION-->` (statt `<!--CODEWORT-->`), höchstens drei, keine gibt etwas frei.
+- Laufende Arbeit (sim-45) geht vor, nicht unterbrechen. Bitte kurz in VON.md bestätigen.
+- 3.139.0 wird gerade veröffentlicht.
