@@ -1,15 +1,15 @@
-Zeit: 27.12. 23:48
+Zeit: 28.12. 00:56
 Teil: Pflanzen-Schalter (sim-46)
 Ampel: 🟡
-Prozent: 60
-Macht gerade: bringt Pflanzen und Schalter in den heutigen Simulator; GitHub erst nach MoveEye 5.42.1
-Fertig: offen, die Prüfung wartet auf MoveEye 5.42.1
+Prozent: 80
+Macht gerade: Schalter ist im heutigen Simulator, gesichert und hochgeladen; Einzeltests und Vorlauf laufen
+Fertig: heute Nacht, wenn alles grün ist
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
 Danach: nichts geplant
-Zusammengefasst: 1
+Zusammengefasst: 2
 Freigabe: übernommen, Nr. sim-46
 Veröffentlicht: Sim 3.139.0 | 27.12. 11:37 | Simulator startet hell
 Veröffentlicht: Sim 3.140.0 | 27.12. 13:51 | SpaceMouse, und sie stört den Controller nicht mehr
