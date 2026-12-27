@@ -1,10 +1,10 @@
-Zeit: 27.12. 15:35
+Zeit: 27.12. 15:38
 Teil: Umbau der Organisation
 Ampel: 🟡
-Prozent: 20
-Macht gerade: Plan für den Umbau vorgelegt; MoveEye 5.42.0 (Nr. haupt-40) ist veröffentlicht, Nachkontrolle läuft
-Fertig: rund 30–50 Min. nach der Freigabe
+Prozent: 25
+Macht gerade: ändert die Regeln (freigegeben, Nr. haupt-41); Nachkontrolle von MoveEye 5.42.0 läuft
+Fertig: 16:10–16:30
 Assistenten: 0
-Wartet auf Besitzer: Codewort zum Plan für den Umbau
+Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
