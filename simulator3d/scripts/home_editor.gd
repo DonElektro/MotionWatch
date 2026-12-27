@@ -78,7 +78,7 @@ func open(on: bool) -> void:
 	sel = -1
 	_start = null
 	if on and main.scene != "zuhause":
-		main.set_scene("zuhause")
+		main.platz_laden("zuhause")               # sim-40: ein anderer Platz, 12:00 Uhr
 	if on and main.home_items.is_empty():
 		main.home_items = Scenes.HOME_DEFAULT.duplicate(true)       # start from the example - easier than an empty meadow
 		main.home_save()

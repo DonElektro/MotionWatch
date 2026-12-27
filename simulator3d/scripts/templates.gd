@@ -354,12 +354,20 @@ func _on_drop(files: PackedStringArray) -> void:
 			if import_file(p, false):
 				n += 1
 	if n > 0:
-		main.set_scene("vorlage")
+		_zeigen()
 		visible = true
 		tabs.current_tab = 3
 		get_parent().move_child(self, -1)
 	elif files.size() > 0:
 		_say(T.t("Nur .glb- und .gltf-Dateien gehen (andere Formate in Blender öffnen und als glTF 2.0 exportieren)."))
+
+
+func _zeigen() -> void:
+	"""«Meine Vorlage» nach dem Laden einer Datei: von einem anderen Platz her um 12:00 Uhr (sim-40), sonst nur neu gebaut"""
+	if main.scene == "vorlage":
+		main.set_scene("vorlage")
+	else:
+		main.platz_laden("vorlage")
 
 
 func import_file(path: String, show := true) -> bool:
@@ -413,7 +421,7 @@ func import_file(path: String, show := true) -> bool:
 	_paint_list()
 	_say(T.t("«%s» geladen (%s).", [path.get_file(), _size_txt(e)]))
 	if show:
-		main.set_scene("vorlage")
+		_zeigen()
 	elif main.scene == "vorlage":
 		main.set_scene("vorlage")
 	return true

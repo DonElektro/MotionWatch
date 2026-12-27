@@ -5,7 +5,8 @@ extends SceneTree
 ## Prüft (nur über die Wege des Benutzers, darum läuft er auch mit einer alten Fassung – und ist dort rot):
 ##   1. Start (eigener Prozess): 12:00 Uhr trotz gespeicherter Nacht, auch ohne Einstellungen; das Tempo der Uhr bleibt; «--hour» und
 ##      «Echte Uhrzeit» gehen vor
-##   2. neuer Platz = 12:00 Uhr: Auswahl «Szene», «Ort in dieser Welt», Handy, Vorlagen, Kinder, Seite von MoveEye, «Hinreisen», Karte
+##   2. neuer Platz = 12:00 Uhr: Auswahl «Szene», «Ort in dieser Welt», Handy, Vorlagen, Kinder, Seite von MoveEye, «Hinreisen», Karte,
+##      «Mein Zuhause bauen», eigene 3D-Datei
 ##   3. eingestellte Zeit bleibt: Neuaufbau, Jahreszeit, Schlafplatz, Standort, von selbst geladener Ort, Übung («solo»), unbekannter Platz
 ##   4. «Frei erkunden» (Spielen, Spielassistent, Steuerbefehl) und «Weiter am gemerkten Ort» = 12:00 Uhr
 ##   5. «Echte Uhrzeit» an: kein Sprung
@@ -123,6 +124,21 @@ func _bleibt(was: String, tun: Callable, h := 21.0) -> void:
 	await wait(0.3)
 
 
+func _glb() -> String:
+	"""eine kleine 3D-Datei (ein Würfel) zum Laden"""
+	var m := Node3D.new()                                 # (mit einem Knoten darüber, wie aus Blender)
+	var w := MeshInstance3D.new()
+	w.mesh = BoxMesh.new()
+	m.add_child(w)
+	w.owner = m
+	var d := GLTFDocument.new()
+	var s := GLTFState.new()
+	var weg := OS.get_user_data_dir() + "/start_hell_wuerfel.glb"
+	ok("Test-Datei geschrieben", d.append_from_scene(m, s) == OK and d.write_to_filesystem(s, weg) == OK)
+	m.free()
+	return weg
+
+
 func _plaetze() -> void:
 	print("2. neuer Platz")
 	await _neu("Auswahl «Szene»", func(): main.control_set("scene", "ferienpark"), "ferienpark")
@@ -130,6 +146,13 @@ func _plaetze() -> void:
 	await _neu("Seite von MoveEye", func(): _ctl({"action": "scenario", "id": "camping"}), "camping")
 	await _neu("Handy", func(): main.handy._pick_scene("stellplatz"), "stellplatz")
 	await _neu("Vorlagen", func(): main.templates._open_scene("camping"), "camping")
+	await _neu("«Mein Zuhause bauen»", func(): main.home_editor.open(true), "zuhause")
+	await _bleibt("«Mein Zuhause bauen» nochmals geöffnet", func(): main.home_editor.open(true))
+	main.home_editor.open(false)
+	var glb := _glb()
+	await _neu("eigene 3D-Datei geladen", func(): main.templates.import_file(glb), "vorlage")
+	await _bleibt("zweite 3D-Datei im gleichen Platz", func(): main.templates.import_file(glb))
+	main.templates.visible = false
 	await _neu("Kinder, nächste Welt", func(): main.kids._next_world())
 	await _neu("«Ort in dieser Welt»", func(): main.control_set("welt_ort_bergtal", "seeufer"), "seeufer")
 	await _neu("«Ort in dieser Welt», zurück", func(): main.control_set("welt_ort_bergtal", ""), "bergtal")
