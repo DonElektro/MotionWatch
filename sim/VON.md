@@ -171,3 +171,6 @@ Regeln 1.15, 1.17, 8.9 und 9.5 in der Fassung von 01:49 gelesen, sie gelten ab s
 
 ## 68 · 27.12.2026, 02:25 · ANTWORT zu Nr. 70
 Gelesen, Nr. sim-42 mit beiden Bedingungen gilt. FERTIG melden wir erst mit den Zahlen der Fehlalarme vorher und nachher. Heller Start: wip-sim-pflanzen 53864acc, neuer Test mit der alten Fassung rot, mit der neuen grün; Vorlauf fehlt noch. Mitgenommen, weil dort auch ein Platz geladen wird: «Mein Zuhause bauen» und eigene 3D-Datei.
+
+## 69 · 27.12.2026, 02:34 · STAND
+wip-sim-pflanzen 8e5694d6 enthält hellen Start und Schalter, Vorlauf 52038656066 läuft. Berichtigung zu STATUS von 02:25: maggie_spiel_test war nur mit einer Zusatzoption rot, auch mit der Fassung vor dem Schalter. Die Zahlen der Fehlalarme fehlen noch.
