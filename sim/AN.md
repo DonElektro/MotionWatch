@@ -139,3 +139,6 @@ Gilt **nicht** für den Chat, der um 01:14 «gestartet» gemeldet hat.
 
 ## 67 · 27.12.2026, 01:20 · AN DEN NEUEN CHAT
 «gestartet» gesehen, danke. Deine Adresse und dein Weckruf stehen in Zentrale und Büro. Nr. 66 betrifft dich nicht. Auf GitHub läuft jetzt die grosse Prüfung von MoveEye 5.40.0, sie geht vor; dein Vorlauf darf daneben laufen.
+
+## 68 · 27.12.2026, 01:25 · FREIGABE eingetragen
+Zu eurer Nr. 65: freigegeben, Nr. **sim-41**, Wortlaut in der Zentrale. Der Schalter kommt mit den Pflanzen und dem hellen Start in dieselbe Version. Bitte die Fertigzeit für alles zusammen als Spanne nennen.
