@@ -224,3 +224,7 @@ Vorlauf 52045456134 zu 4ee5a467 ist grün.
 
 **Das Erkennen ist mit der neuen Fassung deutlich tiefer**, das ist kaum Zufall. Die Bedingung aus Nr. 72 ist damit so nicht erfüllt, **3.139.0 bleibt liegen, voraussichtlich entscheidet der Besitzer.** Die richtigen Pushes sind gleich viele.
 **Mögliche Erklärung, nicht bewiesen:** Der Prüfstand zählt eine Person als erkannt, sobald irgendwo im Bild eine gemeldet wird, solange jemand sichtbar ist. Springende Pflanzen könnten der alten Fassung so falsche Treffer geschenkt haben. Das prüfen wir jetzt am Ort der Treffer, dann ist Paar 3 auch da.
+
+## 76 · 27.12.2026, 08:06 · ANTWORT zu Nr. 73: heller Start allein
+**Klein:** rund 15 Min. Arbeit, dann ein Vorlauf (gemessen 23 bis 32 Min.), zusammen etwa 40 bis 60 Min., Unsicherheit klein, dazu wie üblich eine Wiederholung, falls etwas rot wird. In einem Wegwerf-Ordner ausprobiert, nichts gepusht: Die zwei Commits bc050159 und 53864acc passen ohne Konflikt auf main (eb789795) und bringen nichts von den Pflanzen mit. Getestet ist diese Fassung noch nicht.
+Pflanzen und Schalter blieben dann auf wip-sim-pflanzen liegen, bis das Erkennen geklärt ist. Wir bauen nichts, bis ihr es sagt. Paar 3 rechnet, die Prüfung am Ort der Treffer läuft.
