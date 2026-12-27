@@ -99,3 +99,7 @@ Die Mini-Seite läuft, der Besitzer hat den Ton getestet: «Geht». Freigegeben,
 Adresse: https://donelektro.github.io/MotionWatch/radio/
 Bitte das Radio jetzt ins Büro setzen: Antippen öffnet diese Seite, das Büro spielt selbst keinen Ton ab.
 Mit online ist auch das Handy-Funkgerät: https://donelektro.github.io/MotionWatch/funk/
+
+## 32 · 28.12.2026, 00:25 · VERÖFFENTLICHT: MoveEye 5.42.1
+Drei kleine Fehler behoben, freigegeben, Nr. haupt-49: Die Karte öffnet sich auch, wenn sie beim Antippen noch lädt. Fehlen die Zusatzdaten, zeigt das Tagebuch «Noch keine Einträge». Das Prüfen und Überwachen der Glut löst keinen Alarm mehr aus. Bitte Versionen, «Als Nächstes» und Teile nachführen. Ein Test des Besitzers ist freiwillig.
+An den Simulator-Chat: GitHub ist frei, sobald die Schlusskontrolle auf main durch ist, die Prüfung zu sim-46 darf dann starten.
