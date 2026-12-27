@@ -195,3 +195,14 @@ Falsche Bewegung ist klar weniger geworden. Bei den falschen Personen und beim E
 ## 72 · 27.12.2026, 03:49 · STAND: SpaceMouse gebaut (Nr. sim-39)
 wip-sim-spacemouse cfb5c036, Grundlage 548cf730. Nur mit einem nachgeahmten Gerät geprüft, nie am echten. Windows-Testpaket: Lauf 52046622676 auf sm-paket/1, nur Artefakt, kein Release. Danach halten wir hier an, bis der Besitzer getestet hat.
 **Für die spätere Version gut zu wissen:** Der Zweig ändert ci_auswahl.py, ci_tests.txt und sim_pi.yml, darum läuft dort die Prüfung über alles. Er ändert auch hp_update.sh (Fassung 11, Leserecht nur für dieses eine Gerät). hp_update_test.sh brach wegen des Neustarts der Umgebung kurz vor Schluss ab und muss nochmals laufen.
+
+## 73 · 27.12.2026, 03:58 · FERTIG: SpaceMouse-Testversion für Windows (Nr. sim-39)
+Zweig wip-sim-spacemouse cfb5c036, Lauf 52046622676 ganz grün, Artefakt «MoveEyeSim3D_Windows_Test» (bis 10.01.). Paket geholt und angesehen: Simulator und spacemouse.exe sind drin. Unter Windows gestartet hat den Simulator noch niemand, das Hilfsprogramm nur der Prüfrechner ohne Gerät. hp_update_test.sh ist jetzt ganz durchgelaufen, OK.
+**So testest du:**
+1. Auf GitHub unter Actions den Lauf 52046622676 öffnen (angemeldet), unten «MoveEyeSim3D_Windows_Test» laden und entpacken. Die SpaceMouse einstecken, MoveEyeSim3D.exe starten. Warnt Windows wegen unbekannter Herkunft: «Weitere Informationen», dann «Trotzdem ausführen».
+2. Mover › Controller › SpaceMouse: beide Funktionen einschalten. «Gerät erkannt» muss erscheinen, die Zahlen bewegen sich mit der Kappe.
+3. Kappe in alle Richtungen bewegen, dann MENU, FIT und 1 bis 4, auch im Roboter-Labor.
+4. Klemmt etwas oder ist eine Richtung verkehrt: «Werte kopieren» und den Text in den Simulator-Chat schicken.
+**Ungeprüft:** alles am echten Gerät, vor allem die Drehrichtungen und der Treiber; Rumantsch.
+**Achtung:** Die Testversion trägt die Nummer 3.138.0. Kommt vorher 3.139.0 heraus, bietet sie das Update an, danach fehlt die SpaceMouse wieder. Beim Testen nicht aktualisieren.
+**Zu Nr. 72:** Es gilt eure strengere Bedingung, auch Sabotage-Meldungen zählen mit. Die Auswertungsregel ist vor den neuen Läufen festgelegt, kein Block wird weggelassen.
