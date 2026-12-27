@@ -1,6 +1,7 @@
 # Die Seite «Handy-Funkgerät» (Ordner funk/, erzeugt von werkzeuge/funk_pwa.py) auf GitHub Pages: für ein Handy ohne MoveEye,
 # das Internet hat. https -> das Mikrofon geht; nach dem ersten Laden geht die Seite ohne Internet (Service Worker).
 # Adresse: https://donelektro.github.io/MotionWatch/funk/
+# Dazu die Mini-Seite «Radio Pilatus» (Ordner radio/, eine Datei): https://donelektro.github.io/MotionWatch/radio/
 # EINMAL von Hand (Besitzer): Settings -> Pages -> Build and deployment -> Source: «GitHub Actions». Vorher bricht der Schritt
 # «configure-pages» ab (Pages ist aus) - darum prüft der Schritt «Ist GitHub Pages an?» das zuerst: ist Pages aus, bleibt der
 # Lauf grün mit einem Hinweis und veröffentlicht nichts (main wird nie rot).
@@ -10,7 +11,7 @@ name: Funk-Seite (GitHub Pages)
 on:
   push:
     branches: [main]
-    paths: ["funk/**", ".github/workflows/funk_pages.yml"]
+    paths: ["funk/**", "radio/**", ".github/workflows/funk_pages.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -28,7 +29,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: funk
+          sparse-checkout: |
+            funk
+            radio
           sparse-checkout-cone-mode: true
       - name: Seite zusammenstellen und prüfen
         run: |
@@ -40,6 +43,9 @@ jobs:
           ! grep -q "window.MW_FUNK=" _site/funk/index.html
           ! grep -Eo "(src|href)=\"https?://" _site/funk/index.html
           ls -l _site/funk
+          mkdir -p _site/radio
+          cp radio/index.html _site/radio/
+          ls -l _site/radio
       - name: Ist GitHub Pages an?
         # solange der Besitzer Pages nicht eingeschaltet hat: nur ein Hinweis, der Lauf bleibt grün (main wird nie rot)
         id: pages

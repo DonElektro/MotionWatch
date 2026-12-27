@@ -5679,6 +5679,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `push_pause_test.py` – Test «Mitteilungen pausieren» (MoveEye Teil 639zzzzp) – ohne echtes Netz, ohne Hardware, nur mit Temp-Ordnern.
 - `qr_karten_test.py` – Test «▦ QR-Befehls-Karten» (MoveEye Teil 639zzp) – ohne echte Kamera:
 - `qr_knoepfe_test.py` – Test: die zwei Knöpfe «QR-Code zeigen» in den Einstellungen (Push-Adresse, Adresse für Links) sind bei JEDEM Aufruf da (Teil 587).
+- `radio_seite_test.py` – Mini-Seite «Radio Pilatus» (radio/index.html) im Browser prüfen, ohne echtes Internet: Sender und Verzeichnis sind nachgebaut.
 - `radio_test.py` – Test «📻 Radio» (MoveEye Teil 639zzzzd) – ohne das echte Internet, ohne Lautsprecher.
 - `rechte_schutz_test.py` – Test «Rechte und Schutz» (Korrekturen der Prüfung vom 10.11.2026; Teile 040, 135, 130, 030, 550, 586, 639zzk).
 - `release.py` – Veröffentlichen – der EINZIGE Weg für jede Spur (📷 MoveEye, 🎮 Sim, 🧩 Gehäuse). Besitzer 09.12.2026 17:30: «Veröffentlichen
