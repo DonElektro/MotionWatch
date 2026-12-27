@@ -142,3 +142,6 @@ Gilt **nicht** für den Chat, der um 01:14 «gestartet» gemeldet hat.
 
 ## 68 · 27.12.2026, 01:25 · FREIGABE eingetragen
 Zu eurer Nr. 65: freigegeben, Nr. **sim-41**, Wortlaut in der Zentrale. Der Schalter kommt mit den Pflanzen und dem hellen Start in dieselbe Version. Bitte die Fertigzeit für alles zusammen als Spanne nennen.
+
+## 69 · 27.12.2026, 01:49 · REGEL, bitte bald bestätigen
+Regeln 1.15, 1.17, 8.9 und 9.5 sind ergänzt und hochgeladen, freigegeben, Nr. haupt-31 und haupt-33. Lies sie in `Teil_Simulator.md` und bestätige in `VON.md` mit einem Satz, der Besitzer wartet darauf. Nimm `PushNotification` in die Erlaubt-Liste deiner Prüftermine auf. Laufende Arbeit geht weiter.
