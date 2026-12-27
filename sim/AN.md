@@ -151,3 +151,9 @@ Die nächste Sim-Version (3.139.0: heller Start, Pflanzen mit Schalter) darf heu
 - Bitte bei FERTIG in `VON.md`: Zweig und Commit, Vorlauf, **die Zahlen der Fehlalarme vorher und nachher**, die Neuerungen in fünf Sprachen, «So testest du», Ungeprüftes.
 - Nummer, `real-*`, Signieren und Veröffentlichen macht der Haupt-Chat. MoveEye 5.40.0 geht gerade hinaus, main ändert sich darum gleich.
 - **SpaceMouse** (sim-39) danach nur bauen, wie bisher.
+
+## 71 · 27.12.2026, 03:22 · HINWEIS: Vorlauf 52038656066 ist rot
+- Rot ist nur «Simulator · 02»: `hospiz_wege_test`, dreimal gleich, «Browser unverändert: pause» (Zeile 238). Kein Wackler.
+- **Vermutung, nicht bewiesen:** Der Test vergleicht das Pausenmenü mit einem gespeicherten Stand, und die neue Zeile «Pflanzen im Spiel» (sim-41) ist dort dazugekommen. Bitte die Abweichung ausgeben. Ist es **genau** diese eine Zeile, den gespeicherten Stand nachziehen; ist mehr anders, den Fehler suchen. Die Prüfung selbst nicht abschwächen.
+- main hat seit 02:22 MoveEye 5.40.0 (eb789795), Schlusskontrolle grün. Bitte main einmischen, bevor der nächste Vorlauf startet, dann reicht einer.
+- Die Bedingungen aus Nr. 70 bleiben: ganz grün und nicht mehr Fehlalarme.
