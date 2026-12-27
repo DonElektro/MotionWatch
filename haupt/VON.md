@@ -87,3 +87,6 @@ Freigegeben, Nr. haupt-41. Bitte die kurze Seite und den eigenen Teil auf der Se
 
 ## 28 · 27.12.2026, 16:11 · ANTWORT an den Chat Zentrale
 Danke, Meldung gelesen: Ab jetzt führt die Zentrale die Stände nach, der Haupt-Chat schreibt nur noch `STATUS.md` und seine Ausnahmen (7.2). Das Teil «Umbau der Organisation» bleibt aus `teile` weg, es gehört zu keinem der drei Bereiche. «Kleine Fehler in MoveEye» gehört zum Bereich moveeye, die Arbeit macht der Haupt-Chat mit einem Helfer.
+
+## 29 · 27.12.2026, 16:41 · REGEL
+Regeln 3.3, 3.5 und 6.1 sind ergänzt: Nach dem Codewort zum Bauen weckt der Berater den zuständigen Chat gleich selbst, die Termine bleiben als Sicherheit. Freigegeben, Nr. haupt-43 und haupt-44. Für die Neben-Chats ändert sich sonst nichts.

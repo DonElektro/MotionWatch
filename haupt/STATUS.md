@@ -1,12 +1,12 @@
-Zeit: 27.12. 16:38
+Zeit: 27.12. 16:41
 Teil: Kleine Fehler in MoveEye
 Ampel: 🟡
 Prozent: 50
-Macht gerade: drei kleine Fehler (haupt-42) sind im Code behoben, der Helfer prüft; neue Regel zum Wecken (haupt-43) ist vorbereitet
+Macht gerade: der Helfer prüft die drei kleinen Fehler (haupt-42); Regel zum Wecken (haupt-43, haupt-44) ist hochgeladen
 Fertig: offen, Dauer steht nach dem Nachstellen fest
 Assistenten: 1
-Wartet auf Besitzer: eine Nachricht im Haupt-Chat, damit die neue Regel hochgeladen wird
-Problem: Weckruf ohne Computer geht nicht (haupt-44, Punkt 1), es gilt Punkt 3
+Wartet auf Besitzer: nichts
+Problem: keines
 Modell: Opus 5.6
 Danach: Pflanzen im Simulator klären, morgen Bericht zum Umbau
 Zusammengefasst: 2
