@@ -1,6 +1,44 @@
 {
  "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0 bis 3.138.0: zum Korrekturlesen.",
  "sim": {
+  "3.140.0": {
+   "punkte": [
+    {
+     "id": "spacemouse",
+     "ziel": {
+      "sim_einstellung": "sm_ansicht_an"
+     },
+     "name": {
+      "de": "SpaceMouse Pro als zusätzliche Steuerung",
+      "en": "SpaceMouse Pro as an additional control",
+      "fr": "SpaceMouse Pro comme commande supplémentaire",
+      "it": "SpaceMouse Pro come comando supplementare",
+      "rm": "SpaceMouse Pro sco cumond supplementar"
+     },
+     "text": {
+      "de": "SpaceMouse Pro als zusätzliche Steuerung (Windows und Simulator-PC, nicht im Browser): Du bewegst damit die Ansicht, auch im Roboter-Labor, oder den Kopf und den Rover. Beides ist ab Werk aus und einzeln einschaltbar. Der Controller geht daneben weiter.",
+      "en": "SpaceMouse Pro as an additional control (Windows and the simulator PC, not in the browser): it moves the view, also in the robot lab, or the head and the rover. Both are off by default and can be switched on separately. The controller keeps working alongside.",
+      "fr": "SpaceMouse Pro comme commande supplémentaire (Windows et PC du simulateur, pas dans le navigateur) : elle déplace la vue, aussi dans le labo du robot, ou la tête et le rover. Les deux sont désactivés au départ et s’activent séparément. La manette continue de fonctionner à côté.",
+      "it": "SpaceMouse Pro come comando supplementare (Windows e PC del simulatore, non nel browser): muove la vista, anche nel laboratorio robot, oppure la testa e il rover. Entrambe le funzioni sono spente all’inizio e si attivano separatamente. Il controller continua a funzionare.",
+      "rm": "SpaceMouse Pro sco cumond supplementar (Windows e PC dal simulatur, betg en il navigatur): Ella mova la vista, era en il labor dal robot, u il chau ed il rover. Omadus èn deactivads al cumenzament e s’activeschan separadamain. Il controller funcziuna vinavant."
+     },
+     "link": {
+      "de": "Zur SpaceMouse ›",
+      "en": "To the SpaceMouse ›",
+      "fr": "Vers la SpaceMouse ›",
+      "it": "Alla SpaceMouse ›",
+      "rm": "Tar la SpaceMouse ›"
+     }
+    }
+   ],
+   "klein": {
+    "de": "Fehler behoben: Mit eingesteckter SpaceMouse wirkte der Controller, als hätte er Drift, und der Wagen fuhr von selbst. Die SpaceMouse zählt jetzt nirgends mehr als Controller. Wer den Fehler hatte, kalibriert den Controller am besten einmal neu.",
+    "en": "Bug fixed: with a SpaceMouse plugged in, the controller seemed to drift and the rover drove by itself. The SpaceMouse no longer counts as a controller anywhere. If you had this problem, recalibrate the controller once.",
+    "fr": "Erreur corrigée : avec une SpaceMouse branchée, la manette semblait dériver et le rover roulait tout seul. La SpaceMouse ne compte plus nulle part comme manette. Si tu as eu ce problème, recalibre une fois la manette.",
+    "it": "Errore corretto: con una SpaceMouse collegata, il controller sembrava avere una deriva e il rover si muoveva da solo. Ora la SpaceMouse non conta più da nessuna parte come controller. Se hai avuto questo problema, ricalibra una volta il controller.",
+    "rm": "Sbagl curregì: Cun ina SpaceMouse colliada pareva il controller da derivar ed il rover charrava da sasez. La SpaceMouse na quinta uss nagliur pli sco controller. Sche ti has gì quest problem, calibrescha ina giada da nov il controller."
+   }
+  },
   "3.139.0": {
    "punkte": [
     {

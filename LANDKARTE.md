@@ -5646,6 +5646,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `werkzeuge/osm_pakete/` (Ordner)
 - `packlisten_test.py` – Test «🎒 Packlisten» im Datentausch (Teil 639zzw) – ohne Kamera, ohne echten USB-Stick:
 - `pad_ps5_test.gd` – Test «PS5-Standard» (Besitzer 29.11.2026, 18:10), ohne Bild, echte Welt, mit dem Controller im Browser (padmap.gd WEB,
+- `pads_test.gd` – Test «Controller und SpaceMouse zusammen» (Nr. sim-45), echte Welt, ohne Bild, ohne Gerät:
 - `pakete_test.py` – Test «📦 Pakete» (Teil 639zzzzzzzzzzzp): zentrale Liste aller optionalen Pakete, «Alle laden» / «Ausgewählte laden».
 - `panorama_test.py` – Test «📸 Panorama / 360°-Foto» (Teil 639zzzzzzzzzzzzzf) – ohne Kamera und ohne Servos: MW_PANO_TEST=1 gibt dem Kopf eine
 - `pdf_einrichten_test.py` – Test «PDF lesen einrichten» (Teil 639zzzzzzzp): pdftotext / poppler-utils für Claude und «Vorlesen».
@@ -6171,6 +6172,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `padhud.gd` – 3D-4.13: what the game controller shows on the screen (padmap.gd), drawn the same in the window and in the game at the PC:
 - `padmap.gd` – 3D-4.13 «Ein Controller-Konzept» (wish of Elektro 30.10.2026): ONE mapping of the game controller for the whole simulator
 - `padroles.gd` – 3D-4.13 «Controller zuteilen» (padmap.gd): every controller presses A to join and chooses its role with ◀ ▶ - Wächter
+- `pads.gd` – Die eine Liste der angeschlossenen Controller (Nr. sim-45): alle Stellen fragen hier, keine fragt Godot direkt. Eine SpaceMouse meldet
 - `padtest.gd` – 3D-3.97: «Controller testen» - both sticks as circles: grey dot = what the stick sends, ring = rest position + dead zone,
 - `padview.gd` – «Controller-Ansicht» of MoveEye (MoveEye part 538, wish of the owner 29.10.2026): a phone / tablet shows the live picture
 - `parcours.gd` – 3D-4.18 (Entwurf; Plan des Besitzers 30.10.2026, docs/Verfolgungs_Parcours.md): «Verfolgungs-Parcours» - the following mode of

@@ -1,8 +1,14 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 27.12.2026 · Version **3.139.0** · MoveEye **5.40.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 27.12.2026 · Version **3.140.0** · MoveEye **5.40.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
+
+## NEU 3.140.0 (real-sim-31400, 27.12.2026): SpaceMouse Pro, SpaceMouse nie als Controller
+
+- **Freigabe:** Besitzer, Nr. sim-39, sim-44 und sim-45. Stand `wip-sim-spacemouse` b7bd57cb, Vorlauf 52090915798 grün.
+- **Inhalt:** SpaceMouse Pro für Ansicht oder Kopf und Rover (`scripts/spacemouse.gd`, Hilfsprogramm `beilagen/spacemouse/`), ab Werk aus. Alle Stellen fragen Controller über `scripts/pads.gd` ab, die SpaceMouse steht nie darin (Test `pads_test.gd`).
+- **Offen:** alles am echten Gerät (Kennung unter Windows, Drehrichtungen, Treiber), Rumantsch nicht gegengelesen.
 
 ## NEU 3.139.0 (real-sim-31390, 27.12.2026): Simulator startet hell
 
