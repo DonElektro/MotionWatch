@@ -1402,6 +1402,37 @@ false
 },
 "neu_punkte":{
 "moveeye":{
+"5.40.0":{
+"punkte":[
+{
+"id":"puls",
+"ziel":{
+"seite":"/help#live"
+},
+"name":{
+"de":"Puls unter der Versionsnummer",
+"en":"Pulse under the version number",
+"fr":"Pouls sous le numéro de version",
+"it":"Battito sotto il numero di versione",
+"rm":"Puls sut il numer da versiun"
+},
+"text":{
+"de":"Er schlägt grün, solange neue Daten vom Pi kommen. Orange heisst seit 3 s nichts Neues, rot seit 8 s, mit den Sekunden. LIVE macht mit.",
+"en":"It beats green while new data arrives from the Pi. Orange means nothing new for 3 s, red for 8 s, with the seconds. LIVE joins in.",
+"fr":"Il bat en vert tant que de nouvelles données arrivent du Pi. Orange: rien de nouveau depuis 3 s, rouge: depuis 8 s, avec les secondes. LIVE suit.",
+"it":"Batte in verde finché arrivano nuovi dati dal Pi. Arancione: niente di nuovo da 3 s, rosso: da 8 s, con i secondi. Anche LIVE lo segue.",
+"rm":"El batta verd uschè ditg che novas datas arrivan dal Pi. Oransch: nagut nov dapi 3 s, cotschen: dapi 8 s, cun las secundas. Er LIVE fa quai."
+},
+"link":{
+"de":"Zur Erklärung ›",
+"en":"To the explanation ›",
+"fr":"Vers l’explication ›",
+"it":"Alla spiegazione ›",
+"rm":"Tar la declaraziun ›"
+}
+}
+]
+},
 "5.39.0":{
 "punkte":[
 {

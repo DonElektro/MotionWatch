@@ -436,6 +436,7 @@ func _build() -> void:
 	main.ort_camp = w_camp
 	main._settings_dirty = true
 	visible = false
+	main._ort_neu = true                       # sim-40: 12:00 Uhr
 	main.place_loaded()
 
 

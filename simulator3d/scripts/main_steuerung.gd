@@ -13,7 +13,7 @@ func _control(d: Dictionary) -> Dictionary:
 	var cid := str(d.get("id", ""))
 	if a == "scenario":
 		main.solo_scene = cid if bool(d.get("solo", false)) else ""   # 3D-4.x: this scene alone, without its world (training night)
-		if not main.set_scene(cid):
+		if not (main.set_scene(cid) if bool(d.get("solo", false)) else main.platz_laden(cid)):   # sim-40: solo = Übung, eigene Uhrzeit
 			return {"ok": false, "error": "unknown scenario"}
 	elif a == "welt":                                  # 3D-4.x Welten: the worlds, their places and what is loaded (worlds.gd)
 		return Worlds.info(main)
@@ -730,9 +730,9 @@ func _explore_person(d: Dictionary) -> void:
 	klettern, pview, ptempo, schnell; Etappe 2: figur {…}, gestalten, gtaste, maggie, blinki, mw_sieht, auge"""
 	var ex = main.explore
 	if d.has("frei") and bool(d["frei"]):
-		ex.frei_erkunden()
+		ex.hell_beginnen()
 	if d.has("frei_ab"):                                 # Etappe 4: «ort» or the id of a start point
-		ex.frei_ab(str(d["frei_ab"]))
+		ex.hell_beginnen(str(d["frei_ab"]))
 	if d.has("person"):
 		ex.set_person(bool(d["person"]))
 	if d.has("schnell"):

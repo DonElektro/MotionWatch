@@ -917,7 +917,7 @@ func _pick_scene(id: String) -> void:
 	if id == "ort":
 		main.open_map()
 		return
-	main.set_scene(id)
+	main.platz_laden(id)
 
 
 func _fill_time() -> void:

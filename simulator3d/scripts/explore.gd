@@ -252,6 +252,14 @@ func frei_erkunden() -> bool:
 	return person_on()
 
 
+func hell_beginnen(ab := "") -> bool:
+	"""sim-40: die Knöpfe «Frei erkunden» («»), «Weiter am gemerkten Ort» («ort») und die Startpunkte: es ist 12:00 Uhr.
+	Spiele rufen frei_erkunden() direkt - dort bleibt ihre Zeit"""
+	if Person.why_not(main) == "" and (ab == "" or ab != "ort" and person.extras.startpunkte().has(ab) or ab == "ort" and not person.extras.ort().is_empty()):
+		main.mittag()
+	return frei_ab(ab) if ab != "" else frei_erkunden()
+
+
 func startpunkt_melden(id: String, name: String, scene: String, w: Vector3, heading := 0.0) -> void:
 	"""Etappe 4, for other games (Grossvater K1: the ridge at sunrise, once the story is finished):
 	main.explore.startpunkt_melden("grossvater_grat", T.t("Grat beim Sonnenaufgang"), "bergtal", welt_pos, heading)

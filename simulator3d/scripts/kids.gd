@@ -253,7 +253,7 @@ func _next_world() -> void:
 		if L[k][0] == main.scene:
 			i = k
 	var n: Array = L[(i + 1) % L.size()]
-	main.set_scene(n[0])
+	main.platz_laden(n[0])
 	say("Willkommen in der Welt «%s»!" % n[1])
 
 

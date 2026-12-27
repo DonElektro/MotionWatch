@@ -10,7 +10,7 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 |---|---:|---:|
 | Kern (jede Änderung = alle Tests) | 34 | alle |
 | [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 404 | 19 |
-| [web](#thema-web) – Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen | 141 | 73 |
+| [web](#thema-web) – Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen | 141 | 74 |
 | [fenster](#thema-fenster) – Pi-Fenster (Tkinter): jeder Test, der das Fenster (auch mit Ersatz-tkinter) prüft | 22 | 33 |
 | [erkennung](#thema-erkennung) – Kamera, Live-Bild, Erkennung, Wärmebild, Zonen | 85 | 32 |
 | [hardware](#thema-hardware) – Akku, Servos, Licht, LEDs, Netz, Transport | 49 | 30 |
@@ -254,6 +254,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema web):
 - `werkzeuge/sprachen_tour_test.py` (Gruppe kern) – Sprachen-Rundgang (Französisch, Italienisch, Rätoromanisch: die Seiten im Browser, keine englisch gebliebenen Texte)
 - `werkzeuge/rucksack_test.py` (Gruppe kern) – «Digitaler Rucksack» statt «Datentausch» (5 Sprachen am Handy: neuer Name an jeder Stelle, kein alter Name sichtbar, Platz, alte Adressen g…
 - `werkzeuge/kopf_chip_test.py` (Gruppe kern) – Kopf-Chip «N Hinweise» statt «alles ok», wenn etwas gemeldet wird
+- `werkzeuge/puls_test.py` (Gruppe kern) – Puls unter der Versionsnummer und Punkt bei LIVE: schlagen nur mit neuen Daten, 3 s orange, 8 s rot mit Sekunden (Programm echt angehalten)…
 - `werkzeuge/kopf_scroll_test.py` (Gruppe kern) – Kopf fährt beim Scrollen als Ganzes weg und beim kleinsten Hochscrollen zurück (Handy, PC, Bewegung reduzieren)
 - `werkzeuge/werkskopie_test.py` (Gruppe kern) – Werkseinstellungen - Liste der Kopien mit Datum
 - `werkzeuge/deutsch_luecken_test.py` (Gruppe kern) – Deutsche Lücken (keine englischen Texte im deutschen Web, /messages übersetzt)
