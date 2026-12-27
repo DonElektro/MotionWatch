@@ -1,11 +1,11 @@
-Zeit: 27.12. 16:49
+Zeit: 27.12. 16:52
 Teil: Kleine Fehler in MoveEye
 Ampel: 🟡
 Prozent: 60
-Macht gerade: der Helfer prüft die drei kleinen Fehler (haupt-42); Ein-Knopf-Wechsel für den Berater (haupt-45) ist vorbereitet
+Macht gerade: der Helfer prüft die drei kleinen Fehler (haupt-42); Ein-Knopf-Wechsel für den Berater (haupt-45) ist angelegt, ungetestet
 Fertig: 17:00–17:30
 Assistenten: 1
-Wartet auf Besitzer: eine Nachricht im Haupt-Chat, damit der Ein-Knopf-Wechsel angelegt wird
+Wartet auf Besitzer: Ein-Knopf-Wechsel im Berater ausprobieren
 Problem: keines
 Modell: Opus 5.6
 Danach: Pflanzen im Simulator klären, morgen Bericht zum Umbau
