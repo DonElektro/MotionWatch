@@ -48,7 +48,7 @@ STAND = """v => { const b = document.querySelector('#ms-page>.ms-body'), k = b &
 
 
 # 5: page, row (data-ms)
-FRUEH = [("/settings", "source"), ("/settings", "batt"), ("/settings", "guest"), ("/settings", "system"), ("/protect", "report"), ("/protect", "schedule"),
+FRUEH = [("/settings", "source"), ("/settings", "batt"), ("/settings", "guest"), ("/settings", "system"), ("/settings", "#fx-card"), ("/protect", "report"), ("/protect", "schedule"),
          ("/protect", "#sk-v-tools"), ("/protect", "#sk-v-siren")]
 # the window: [open, title, characters to be seen, visible parts of the card]
 INHALT = """() => { const k = document.querySelector('#ms-page>.ms-body>*'); return [document.body.classList.contains('ms-sub'), (document.querySelector('#ms-bar b') || {}).textContent || '',

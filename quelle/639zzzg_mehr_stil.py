@@ -2360,10 +2360,11 @@ MS_JS = r"""<script>
   }
   window.addEventListener("popstate", e => { const id = e.state && e.state.ms; if (id) { const r = rows.find(x => x.id === id); if (r) open(r, false); } else close(); });
   // haupt-42 (owner 27.12.2026): a row tapped before the tab was built (slow device) - regroup() (530) took the card out of the open window and left
-  // it empty. Now the card goes home first and the window gets the finished one; a part that is gone closes the window
+  // it empty. Now the window gets the finished card, after initSections() (it folds the cards) and before the next picture; a part that is gone closes it.
+  // Cards that regroup() leaves alone (Symbole, Unterseiten, Stil) stay where they are
   if ((PAGE === "settings" || PAGE === "protect") && typeof regroup === "function") { const rg = regroup; regroup = function () {
-    const was = cur; if (was) shut(true); const r = rg.apply(this, arguments);
-    if (was) queueMicrotask(() => { if (cur) return; open(was, false); if (!cur) { cur = was; close(); } });   // after initSections() (it folds the cards), before the next picture
+    const r = rg.apply(this, arguments);
+    if (cur) queueMicrotask(() => { if (!cur || page.lastChild.firstChild) return; const was = cur; if (mark) mark.remove(); open(was, false); if (cur && !page.lastChild.firstChild) close(); });
     return r; }; }
   // old links: ?open=<view> and #s=<id> open the subpage (also when the view sits inside a row's part)
   // 4.x (tote Links, 29.11.2026): a jump finds its row also by id (#c-hub, c-<tool>), by the topic name of a card (data-secview)
