@@ -6,7 +6,7 @@ extends SceneTree
 ## Person und Roboter nicht gesteuert; Labor: kreisen, verschieben, Folgen erst nach FIT, auch im Modus «Kopf und Rover»; abziehen,
 ## wieder einstecken, Hilfsprogramm verstummt = alles steht; kein Zugriff, Treiber blockiert, Mausrad gleichzeitig; «Werte kopieren»
 ## ohne Schlüssel; Controller daneben; Gruppe im Bedienfeld; Einstellungen gemerkt; Texte in fünf Sprachen; Ende beendet den Prozess.
-## Mit SM_BILDER=<Ordner> (und Bildschirm) entstehen dazu Bilder der Gruppe. Ende: «SpaceMouse-Test OK» oder «SCRIPT ERROR: SpaceMouse-Test: …».
+## Mit SM_BILDER=<Ordner> (und Bildschirm) entstehen statt der Bewegungs-Prüfungen Bilder der Gruppe. Ende: «SpaceMouse-Test OK» oder «SCRIPT ERROR: SpaceMouse-Test: …».
 
 const T = preload("res://scripts/i18n.gd")
 const SM = preload("res://scripts/spacemouse.gd")
@@ -376,8 +376,6 @@ func _einstellungen() -> void:
 
 func _bilder() -> void:
 	var o := OS.get_environment("SM_BILDER")
-	if o == "":
-		return
 	DirAccess.make_dir_recursive_absolute(o)
 	main._apply_simple()
 	await setz({"a": [12, -180, 0, 0, 40, 210], "b": 4096, "treiber": true})
@@ -425,12 +423,14 @@ func _run() -> void:
 	main.sm_ansicht_an = true
 	await setz({})
 	ok("eingeschaltet: Hilfsprogramm läuft, Gerät erkannt", await bis(func(): return sm.da(), 15.0) and "046d:c62b" in sm.zeile())
-	await _ansicht()
-	await _menu_und_kopf()
-	await _controller()
-	await _labor()
-	await _stoerungen()
-	await _bilder()
+	if OS.get_environment("SM_BILDER") != "":                    # nur Bilder (von Hand, mit Bildschirm)
+		await _bilder()
+	else:
+		await _ansicht()
+		await _menu_und_kopf()
+		await _controller()
+		await _labor()
+		await _stoerungen()
 	var pid: int = sm.pid
 	main.sm_ansicht_an = false
 	main.sm_kopf_an = false
