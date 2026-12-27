@@ -1,10 +1,14 @@
 #@ MoveEye – Teil 510: Web: Service Worker, Kopf, Alarm, gemeinsames JavaScript. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: alle (Kern)
-#@ Einstieg: render_page(), PAGE_FILTERS (spätere Teile hängen fn(html, active, page) an), i18n_loader(), HEADER_JS, ALERT_JS, COMMON_JS
+#@ Einstieg: render_page(), PAGE_FILTERS (spätere Teile hängen fn(html, active, page) an), i18n_loader(), HEADER_JS, ALERT_JS, COMMON_JS,
+#@   _pf_puls() / PULS_CSS / PULS_JS (Puls unter der Versionsnummer, window.MWP)
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/seiten_gleich_test.py, werkzeuge/schliessen_alle_test.py, werkzeuge/web_rauchtest.py
+#@ Tests: werkzeuge/puls_test.py, werkzeuge/seiten_gleich_test.py, werkzeuge/schliessen_alle_test.py, werkzeuge/web_rauchtest.py
 #@ Entscheide: Phase 2 «Erweitern über Listen statt Hüllen-Ketten»: render_page über PAGE_FILTERS (Besitzer, Phase 2, Paket P8b)
+#@   Puls auf jeder Seite mit Versionsnummer (Besitzer 27.12.2026, haupt-35; zuerst nur Startseite, haupt-26): schlägt nur mit einer guten Antwort,
+#@   3 s ohne Daten orange und still, 8 s rot und flach mit Sekunden; Seiten ohne /api/state fragen /api/version jede Sekunde (nur sichtbar,
+#@   eine aufs Mal, Zeitlimit 6 s); Vollbild-Spiele ohne Kopf bleiben ohne
 SW_JS = r"""// MoveEye service worker: shows web push messages (alarm) and opens the page on a tap
 self.addEventListener("install", e => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
@@ -54,6 +58,73 @@ def i18n_js(lang, help_=False):
 # template as given to render_page. render_page calls them after its own part, in the order they were added (= part order;
 # entries in a «…_PY» literal are added when zd_exec runs it, still in the order of the parts). werkzeuge/seiten_gleich_test.py
 PAGE_FILTERS = []
+
+
+# Puls (Besitzer 26.12.2026, haupt-26 / haupt-35): under the version number of every page with the shared head. The code was in 530 (5.40.0).
+PULS_CSS = r"""<style id="mwp-css">
+/* 📶 Puls (MWP under the header): body data-mp = "" waits / ok / alt / aus, data-mb flips 0 / 1 with every answer = ONE beat, nothing runs by itself */
+body{--mp:var(--mut);--mpl:#8a9bb0}body[data-mp=ok]{--mp:var(--grn);--mpl:#3fcf6b}body[data-mp=alt]{--mp:var(--org);--mpl:#ff9f0a}body[data-mp=aus]{--mp:var(--red);--mpl:#ff5a50}
+h1 .ver.mpv{display:grid;justify-items:center;line-height:1;row-gap:1px;white-space:nowrap}.mpv>*{grid-column:1}.mpv>span{grid-row:1}
+.mpv .mps{width:0;display:flex;justify-content:center;color:var(--mp);font-variant-numeric:tabular-nums;visibility:hidden}
+header h1 .mpv svg{width:36px;height:20px;color:var(--mp)}.mpv path{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transform-origin:50% 50%}
+.mpv .mpf,body[data-mp=aus] .mpv .mpz,body[data-mp=aus] .mpv .mpt{visibility:hidden}body[data-mp=aus] .mpv .mpf,body[data-mp=aus] .mpv .mps{visibility:visible}
+body[data-mp=ok][data-mb="0"] .mpz{animation:mpz0 .45s ease-out}body[data-mp=ok][data-mb="1"] .mpz{animation:mpz1 .45s ease-out}
+@keyframes mpz0{0%{transform:scaleY(.15)}45%{transform:scaleY(1.12)}}@keyframes mpz1{0%{transform:scaleY(.15)}45%{transform:scaleY(1.12)}}
+@media (prefers-reduced-motion:reduce){body[data-mb] h1 .mpz{animation:none!important}}
+</style>"""
+
+PULS_JS = r"""<script>
+// ---- Puls (owner 26.12.2026): is new data really arriving? Line under the version + LIVE dot. Limits in ms, counted only in the browser ----
+// 5.41.0 (haupt-35): on every page with the version in its head. MWP.frag = how the page asks: Live / Schutz / Einstellungen set refresh()
+// (530, /api/state); a page that sets nothing asks /api/version once a second here - one question at a time, only while the pulse can be seen
+(function () {
+  const P = window.MWP = {alt: 3000, aus: 8000, limit: 6000, takt: 1000, ctl: null, frag: null}, B = document.body, now = () => performance.now();
+  const v = document.querySelector("header h1 .ver"), T = {"": "connecting…", ok: "Pi connected", alt: "connection lost - reconnecting", aus: "Pi not reachable"};
+  const DE = {"connecting…": "verbinde …", "Pi connected": "Pi verbunden", "connection lost - reconnecting": "Verbindung verloren - verbinde neu", "Pi not reachable": "Pi nicht erreichbar"};
+  let last = 0, tk = now(), st = null, sec = null, svg = null, run = false, tq = -1e9, zu = false;
+  if (v) { const n = v.textContent; v.textContent = ""; v.classList.add("mpv");
+    v.insertAdjacentHTML("beforeend", '<span class="mpt"></span><span class="mps"></span><svg viewBox="0 0 36 20" role="img"><path class="mpz" d="M1.5 10.5H11.5L15 1.5 20 18.5 24 10.5H34.5"/><path class="mpf" d="M1.5 10.5H34.5"/></svg>');
+    v.firstChild.textContent = n; sec = v.children[1]; svg = v.lastChild; }
+  const wort = k => { const x = typeof t === "function" && typeof I18N === "object" ? t(k) : k; return x === k && typeof LANG !== "undefined" && LANG === "de" ? DE[k] : x; };
+  const zeig = s => { if (s === st) return; st = B.dataset.mp = s; const x = wort(T[s]);
+    if (svg) svg.setAttribute("aria-label", x); if (s === "aus" && document.getElementById("b-conn")) badge("#b-conn", x, "red"); };
+  P.start = () => { if (!last) last = now(); };                                        // counts from the first question on, not while the page is being built
+  P.da = () => { last = now(); zeig("ok"); B.dataset.mb = B.dataset.mb === "0" ? "1" : "0"; };
+  const neu = weg => { if (!last) return; last = tk = now(); zeig(""); if (weg && P.ctl) P.ctl.abort(); };      // awake again: count anew, drop a question from before the sleep
+  const wach = () => { neu(true); if (last && !document.hidden) P.frag(); };
+  document.addEventListener("visibilitychange", wach); addEventListener("pageshow", e => { if (e.persisted) wach(); });
+  // seen? not in a window of «Mehr» (its head is hidden there) and not below a window over the whole screen
+  const zuSehen = () => !!svg && svg.getClientRects().length > 0 && !document.querySelector(".fx-win.fx-full");
+  // the own question of the pages without /api/state: small, changes nothing on the Pi (no viewer, no log); 401 / 403 / 500 are no data
+  async function selbst() {
+    if (run || document.hidden || !zuSehen()) return;
+    run = true; tq = now(); const c = P.ctl = new AbortController(), tm = setTimeout(() => c.abort(), P.limit); P.start();
+    try { const r = await fetch("/api/version", {signal: c.signal, cache: "no-store"}), j = r.ok ? await r.json() : null; if (j && j.version && !c.signal.aborted) P.da(); }
+    catch (e) {} finally { clearTimeout(tm); run = false; }
+  }
+  document.addEventListener("DOMContentLoaded", () => { if (!P.frag && svg) { P.frag = selbst; if (zuSehen()) selbst(); else zu = true; } });
+  setInterval(() => { const n = now(), gap = n - tk; tk = n; if (document.hidden) return;
+    if (P.frag === selbst) { if (!zuSehen()) { if (!zu && P.ctl) P.ctl.abort(); zu = true; return; } if (zu) { zu = false; neu(false); } }
+    if (last && gap > 2000) return neu(gap > 10000);                                   // the timers stood still (sleep without an event)
+    if (P.frag === selbst && n - tq >= P.takt) selbst();
+    if (!last) return;
+    const a = n - last; if (a >= P.aus) { zeig("aus"); const x = Math.floor(a / 1000) + " s"; if (sec && sec.textContent !== x) sec.textContent = x; } else if (a >= P.alt) zeig("alt"); }, 250);
+  zeig("");
+})();
+</script>"""
+
+
+def _pf_puls(html, active, page):
+    """PAGE_FILTERS: the pulse on every page that shows the version in its head (full-screen games have none: they stay without)"""
+    i = html.find('<span class="ver">')
+    h, k = html.rfind("<header", 0, i) if i >= 0 else -1, html.find("</header>", i) if i >= 0 else -1
+    if h < 0 or k < 0 or html.find("</header>", h) != k or "</head>" not in html or 'id="mwp-css"' in html:
+        return html
+    k += len("</header>")
+    return (html[:k] + "\n" + PULS_JS + html[k:]).replace("</head>", PULS_CSS + "</head>", 1)
+
+
+PAGE_FILTERS.append(_pf_puls)
 
 
 def render_page(page, active):

@@ -1402,6 +1402,37 @@ false
 },
 "neu_punkte":{
 "moveeye":{
+"5.41.0":{
+"punkte":[
+{
+"id":"pulsueberall",
+"ziel":{
+"seite":"/help#live"
+},
+"name":{
+"de":"Puls auf jeder Seite",
+"en":"Pulse on every page",
+"fr":"Le pouls sur chaque page",
+"it":"Il battito su ogni pagina",
+"rm":"Il puls sin mintga pagina"
+},
+"text":{
+"de":"Der Puls unter der Versionsnummer schlägt jetzt auch bei «Mehr», «Verlauf», «Kameras» und allen anderen Seiten mit Kopfzeile.",
+"en":"The pulse under the version number now also beats on «More», «History», «Cameras» and all other pages with the header.",
+"fr":"Le pouls sous le numéro de version bat maintenant aussi sur «Plus», «Historique», «Caméras» et toutes les autres pages avec l’en-tête.",
+"it":"Il battito sotto il numero di versione ora c’è anche in «Altro», «Cronologia», «Telecamere» e in tutte le altre pagine con l’intestazione.",
+"rm":"Il puls sut il numer da versiun batta ussa er tar «Dapli», «Cronologia», «Cameras» e tut las autras paginas cun chau-pagina."
+},
+"link":{
+"de":"Zur Erklärung ›",
+"en":"To the explanation ›",
+"fr":"Vers l’explication ›",
+"it":"Alla spiegazione ›",
+"rm":"Tar la declaraziun ›"
+}
+}
+]
+},
 "5.40.0":{
 "punkte":[
 {
