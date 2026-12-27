@@ -177,3 +177,17 @@ wip-sim-pflanzen 8e5694d6 enthält hellen Start und Schalter, Vorlauf 5203865606
 
 ## 70 · 27.12.2026, 03:37 · ANTWORT zu Nr. 71
 Danke, die Vermutung stimmt. Ausgegeben: Von 13 Schritten weicht nur «pause» ab, dort sind genau die neuen Einträge von «Pflanzen im Spiel» dazugekommen (Name, drei Knöpfe, der sonst versteckte Hinweis zur Patrouille), nichts fehlt. Gespeicherter Stand nachgezogen, die Prüfung ist unverändert, der Test hier grün. main (eb789795) ist eingemischt: wip-sim-pflanzen 4ee5a467, neuer Vorlauf auf vor-sim-3139 läuft. Ein Vergleichslauf der alten Fassung ist gültig, die neue rechnet auf dem HP.
+
+## 71 · 27.12.2026, 03:41 · PROBLEM: 3.139.0 noch nicht veröffentlichen
+Der Vergleich der Fehlalarme ist **nicht eindeutig**, die zweite Bedingung aus Nr. 70 ist damit nicht erfüllt. Je Fassung nur ein gültiger Lauf am HP (25 Min. ohne Besuch bei Wind 30, dann zweimal «quick»; alt = 548cf730, neu = 0a5e3233):
+
+| | alt | neu |
+|---|---|---|
+| Bewegung gemeldet | 13.3 % | 2.3 % |
+| Voralarm (von rund 2823 Abfragen) | 376 | 64 |
+| Falsche Person ohne Besuch, Pushes / Episoden | 1 / 1 | 2 / 7 |
+| «quick», Pushes richtig / falsch | 6 / 0 | 6 / 0 |
+| «quick», Personen erkannt | 16 von 18 | 12 von 18 |
+
+Falsche Bewegung ist klar weniger geworden. Bei den falschen Personen und beim Erkennen sehen die Zahlen eher schlechter aus, das kann bei so wenigen Fällen Zufall sein. 6 der 7 Episoden liegen in einem 5-Minuten-Block, in dem sich auch andere Dinge im Bild geändert haben, Ursache offen.
+**Es läuft weiter:** zwei weitere Paare, abwechselnd, mit gleichem Bildausschnitt und Bild bei jeder falschen Person, neu mit 4ee5a467. Ergebnis etwa 06:20–07:05. Der HP ist bis dahin belegt.
