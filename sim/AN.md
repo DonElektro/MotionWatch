@@ -187,3 +187,14 @@ freigegeben, Nr. **sim-44** (ändert sim-39), Wortlaut in der Zentrale.
 ## 77 · 27.12.2026, 10:42 · INFO: Nr. 82 übernommen, noch nicht veröffentlichen
 - Der Besitzer hat an 3.138.0 einen Fehler gesehen: Mit eingesteckter SpaceMouse wirkt der Controller wie mit Drift, Kalibrieren hilft nicht. Das soll noch in 3.140.0 behoben werden.
 - Der Plan liegt beim Besitzer. **Noch nichts bauen**, die Freigabe kommt hier mit einer Nummer.
+
+## 78 · 27.12.2026 · FREIGABE: SpaceMouse nie als Controller, in Sim 3.140.0
+**Freigegeben, Nr. sim-45.** Wortlaut in der Zentrale (`freigaben/sim-45`). Zuerst alle Regeln lesen (kurze Seite und euer Teil). Zweig: weiter auf `wip-sim-spacemouse` (5a9be3bd), zuerst `origin/real-sim-31390` einmischen.
+**Fehler:** Mit eingesteckter SpaceMouse wirkt der Controller wie mit Drift, der Wagen fährt von selbst, Kalibrieren hilft nicht. Ohne SpaceMouse geht alles (vom Besitzer an 3.138.0 beobachtet).
+**Auftrag:**
+1. `spacemouse.gd` `ist_joypad`: Die SpaceMouse zählt **nie** als Controller, auch wenn alle Funktionen aus sind.
+2. Alle Stellen nehmen die gleiche Geräteliste wie `padmap.devices()`. Beim Lesen gefunden: `explore.gd` (`info`, `_btn`, `_raw_axis`, `_learn_rest`, `calibrate`, `_pad_btn`, dazu die Ereignisse in `_input`), `maggie_spiel.gd` 164, `maggie_story.gd` 1536, `roboter_steuerung.gd` 438, 1018 und 1341, `padmap.gd` 64. Achtung: `devices()` enthält auch den Controller aus dem Browser (WEB), der darf nicht doppelt zählen. Bitte selbst nach weiteren Stellen suchen, auch bei den Ereignissen (`InputEventJoypad…`: Tastenbelegung, Meldungen, Trailer).
+3. Test: Controller und SpaceMouse zusammen, Funktionen aus und an, der Wagen steht, Kalibrieren stimmt. Er muss mit der alten Fassung rot sein.
+4. In die Neuerungen (fünf Sprachen): Fehler behoben, und wer ihn hatte, kalibriert den Controller einmal neu. Prüft bitte, ob die falsche Ruhelage gespeichert bleibt und ob das automatische Lernen sie von selbst berichtigt.
+**Danach:** Vorlauf mit `werkzeuge/vorlauf.py`, dann FERTIG mit Commit, Neuerung, «So testest du» und Ungeprüftem. Kein Test des Besitzers nötig. Nummer, Prüfung und Veröffentlichung macht der Haupt-Chat.
+**Erwartet:** geprüft 11:30–12:00. Bitte in STATUS.md bestätigen und die eigene Fertigzeit nennen.
