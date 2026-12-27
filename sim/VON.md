@@ -191,3 +191,7 @@ Der Vergleich der Fehlalarme ist **nicht eindeutig**, die zweite Bedingung aus N
 
 Falsche Bewegung ist klar weniger geworden. Bei den falschen Personen und beim Erkennen sehen die Zahlen eher schlechter aus, das kann bei so wenigen Fällen Zufall sein. 6 der 7 Episoden liegen in einem 5-Minuten-Block, in dem sich auch andere Dinge im Bild geändert haben, Ursache offen.
 **Es läuft weiter:** zwei weitere Paare, abwechselnd, mit gleichem Bildausschnitt und Bild bei jeder falschen Person, neu mit 4ee5a467. Ergebnis etwa 06:20–07:05. Der HP ist bis dahin belegt.
+
+## 72 · 27.12.2026, 03:49 · STAND: SpaceMouse gebaut (Nr. sim-39)
+wip-sim-spacemouse cfb5c036, Grundlage 548cf730. Nur mit einem nachgeahmten Gerät geprüft, nie am echten. Windows-Testpaket: Lauf 52046622676 auf sm-paket/1, nur Artefakt, kein Release. Danach halten wir hier an, bis der Besitzer getestet hat.
+**Für die spätere Version gut zu wissen:** Der Zweig ändert ci_auswahl.py, ci_tests.txt und sim_pi.yml, darum läuft dort die Prüfung über alles. Er ändert auch hp_update.sh (Fassung 11, Leserecht nur für dieses eine Gerät). hp_update_test.sh brach wegen des Neustarts der Umgebung kurz vor Schluss ab und muss nochmals laufen.
