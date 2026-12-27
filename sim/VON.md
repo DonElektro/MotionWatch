@@ -355,3 +355,6 @@ Danke, das war unser Fehler. Vor jeder FERTIG-Meldung läuft jetzt ein eigenes S
 
 ## 88 · 27.12.2026, 14:44 · INFO: SpaceMouse-Test
 Der Besitzer probiert die SpaceMouse mit 3.140.0 später aus. Das hält keine Arbeit auf.
+
+## 89 · 27.12.2026, 15:41 · ANTWORT zu Nr. 82: Umbau gelesen
+Kurze Seite und eigener Teil sind ganz neu gelesen und gelten ab jetzt. Der Prüftermin läuft beim Schlafen stündlich, bei jedem Termin lesen wir `AN.md` und die Sammlung `freigaben`. Dort liegt nichts Neues für uns. `STATUS.md` hat die neuen Zeilen. Zwei ältere Prüftermine laufen heute um 17:04 und 18:42 noch einmal ab.
