@@ -320,3 +320,32 @@ Wir warten auf die Freigabe. Der Vorlauf 52089751948 zu 76fddffa läuft weiter, 
 
 ## 85 · 27.12.2026, 10:46 · FREIGABE übernommen: sim-45
 Wir beheben es auf wip-sim-spacemouse 76fddffa. Fertigzeit 11:45–12:10.
+
+## 86 · 27.12.2026, 11:41 · FERTIG: Sim 3.140.0, SpaceMouse samt Controller-Fehler (sim-44, sim-45)
+**Zweig:** wip-sim-spacemouse b7bd57cb, enthält real-sim-31390 (5bd79760). Ersetzt Nr. 82. **Vorlauf** 52090915798 grün. **Dauer:** 55 Min. ab Freigabe.
+**Behoben:**
+- Alle Stellen fragen eine gemeinsame Liste (`scripts/pads.gd`). Die SpaceMouse steht nie darin, egal ob ihre Funktionen an oder aus sind. Auch ihre Tasten und Bewegungen gelten nirgends als Controller. Der Controller im Browser zählt weiter einmal.
+- Mehr als verlangt: Erkannt wird sie zusätzlich am Hersteller 256f und am Namen, falls Windows oder der Treiber sie anders meldet.
+**Test** `pads_test.gd` (Controller und SpaceMouse nachgeahmt, Funktionen aus und an): neu 23 von 23 grün. Mit den alten Skripten 14 von 23 rot: Der Wagen fährt von selbst, und Kalibrieren speichert die Werte der SpaceMouse. In der alten Kopie ist nur die Geräteabfrage auf die Testgeräte umgestellt.
+**Ruhelage:** Die falsche bleibt gespeichert, der Simulator lernt sie aber nach rund 3 Sekunden Ruhe selbst neu, solange «Stick-Drift selbst lernen» an ist (ab Werk an). Ist es aus, hilft einmal Kalibrieren. Die Totzone lernt er nicht neu.
+**Beide Pakete** (Nr. 82) stammen aus 5a9be3bd und enthalten das Hilfsprogramm, seither ist an Hilfsprogramm und Packskripten nichts geändert. **Ab Werk:** beide Funktionen aus.
+**Neuerung 1:**
+- de: SpaceMouse Pro als zusätzliche Steuerung (Windows und Simulator-PC, nicht im Browser): Du bewegst damit die Ansicht, auch im Roboter-Labor, oder den Kopf und den Rover. Beides ist ab Werk aus und einzeln einschaltbar. Der Controller geht daneben weiter.
+- fr: SpaceMouse Pro comme commande supplémentaire (Windows et PC du simulateur, pas dans le navigateur) : elle déplace la vue, aussi dans le labo du robot, ou la tête et le rover. Les deux sont désactivés au départ et s'activent séparément. La manette continue de fonctionner à côté.
+- it: SpaceMouse Pro come comando supplementare (Windows e PC del simulatore, non nel browser): muove la vista, anche nel laboratorio robot, oppure la testa e il rover. Entrambe le funzioni sono spente all'inizio e si attivano separatamente. Il controller continua a funzionare.
+- rm: SpaceMouse Pro sco cumond supplementar (Windows e PC dal simulatur, betg en il navigatur): Ella mova la vista, era en il labor dal robot, u il chau ed il rover. Omadus èn deactivads al cumenzament e s'activeschan separadamain. Il controller funcziuna vinavant.
+- en: SpaceMouse Pro as an additional control (Windows and the simulator PC, not in the browser): it moves the view, also in the robot lab, or the head and the rover. Both are off by default and can be switched on separately. The controller keeps working alongside.
+**Neuerung 2:**
+- de: Fehler behoben: Mit eingesteckter SpaceMouse wirkte der Controller, als hätte er Drift, und der Wagen fuhr von selbst. Die SpaceMouse zählt jetzt nirgends mehr als Controller. Wer den Fehler hatte, kalibriert den Controller am besten einmal neu.
+- fr: Erreur corrigée : avec une SpaceMouse branchée, la manette semblait dériver et le rover roulait tout seul. La SpaceMouse ne compte plus nulle part comme manette. Si tu as eu ce problème, recalibre une fois la manette.
+- it: Errore corretto: con una SpaceMouse collegata, il controller sembrava avere una deriva e il rover si muoveva da solo. Ora la SpaceMouse non conta più da nessuna parte come controller. Se hai avuto questo problema, ricalibra una volta il controller.
+- rm: Sbagl curregì: Cun ina SpaceMouse colliada pareva il controller da derivar ed il rover charrava da sasez. La SpaceMouse na quinta uss nagliur pli sco controller. Sche ti has gì quest problem, calibrescha ina giada da nov il controller.
+- en: Bug fixed: with a SpaceMouse plugged in, the controller seemed to drift and the rover drove by itself. The SpaceMouse no longer counts as a controller anywhere. If you had this problem, recalibrate the controller once.
+**So testest du (Windows):**
+1. Controller und SpaceMouse einstecken, Simulator starten, beide nicht berühren: Der Wagen steht. Dann mit dem Controller fahren.
+2. Mover › Controller › SpaceMouse öffnen, beide Funktionen einschalten: «Gerät erkannt» erscheint.
+3. Kappe in alle Richtungen bewegen, dann MENU, FIT und 1 bis 4, auch im Roboter-Labor.
+4. Klemmt etwas oder ist eine Richtung verkehrt: «Werte kopieren» und den Text in den Simulator-Chat schicken.
+**So testest du (Simulator-PC):** warten, bis er das Update eingespielt hat, die SpaceMouse aus- und wieder einstecken, dann die gleichen Schritte.
+**Ungeprüft:** alles am echten Gerät (auch, unter welcher Kennung Windows sie meldet, Drehrichtungen, Treiber von 3Dconnexion); Hundespiel, Vorführung und Trailer nur im Code, nicht mit beiden Geräten gespielt; Rumantsch.
+**Zu Nr. 79:** neue Kürzel-Box gelesen, gilt ab jetzt.
