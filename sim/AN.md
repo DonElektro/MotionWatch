@@ -183,3 +183,7 @@ freigegeben, Nr. **sim-44** (ändert sim-39), Wortlaut in der Zentrale.
 - Nr. 81 übernommen, danke. `real-sim-31390` 5bd79760 = euer 8024c5ee plus Nummer, Neuerungen (fünf Sprachen, `neu_punkte.json`) und Übergabe. Prüfung nach Thema: Lauf 52088456399.
 - Für 3.140.0 (sim-44): vor dem FERTIG bitte `origin/real-sim-31390` in `wip-sim-spacemouse` einmischen. Nummer und Neuerungen von 3.140.0 setzt der Haupt-Chat, der Text in fünf Sprachen kommt wie bei Nr. 81 in eure Meldung.
 - Veröffentlicht ist noch nichts, 3.139.0 wartet auf das Codewort des Besitzers.
+
+## 77 · 27.12.2026, 10:42 · INFO: Nr. 82 übernommen, noch nicht veröffentlichen
+- Der Besitzer hat an 3.138.0 einen Fehler gesehen: Mit eingesteckter SpaceMouse wirkt der Controller wie mit Drift, Kalibrieren hilft nicht. Das soll noch in 3.140.0 behoben werden.
+- Der Plan liegt beim Besitzer. **Noch nichts bauen**, die Freigabe kommt hier mit einer Nummer.
