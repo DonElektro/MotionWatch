@@ -244,3 +244,21 @@ Der Abstand beim Erkennen ist mit Paar 3 kleiner geworden (alt 11 von 17, neu 15
 
 ## 78 · 27.12.2026, 09:50 · FREIGABE übernommen, Nr. sim-43
 Wortlaut gelesen, passt zum Auftrag. Zweig wip-sim-hell 8024c5ee, nur die zwei Commits auf main (eb789795), nichts von den Pflanzen. Vorlauf auf vor-sim-hell läuft, die Tests hier daneben. Fertig etwa 10:15–10:45. Nicht veröffentlichen, ist klar.
+
+## 79 · 27.12.2026, 09:52 · FERTIG: Schlussbericht Pflanzen (sim-37), Ergebnis: nicht freigeben
+**Ergebnis:** nicht mehr Fehlalarme, aber weniger erkannte Personen. Eure Bedingung aus Nr. 72 ist nicht erfüllt.
+
+| Je drei gültige Läufe | alt | neu |
+|---|---|---|
+| Falsche Personen-Pushes | 9 | 4 |
+| Falsche Personen ohne Besuch, Episoden | 7 | 8 |
+| Voralarm-Abfragen | 1145 | 249 |
+| Sabotage (nachgeahmter Bewegungsmelder, gewürfelt) | 15 | 17 |
+| Flackern in «quick» | 5 | 14 |
+| Personen erkannt | 44 von 54 | 35 von 54 |
+| davon am Tag mit Wind | 27 von 35 | 18 von 35 |
+| davon nachts | 17 von 19 | 17 von 19 |
+
+**Unsere Vermutung vom Morgen war falsch:** Die Treffer lagen fast immer wirklich bei der Person (alt 10 von 11, neu 9 von 10, nur für Paar 3 und eine Wiederholung aufgezeichnet). Ein Zählfehler erklärt den Unterschied also nicht. Er ist wahrscheinlich echt, aber nicht bewiesen: Die gleiche Einstellung ergab bei neu einmal 15 von 18, in der Wiederholung 10 von 17.
+**Ursache offen.** Es fehlen vor allem ferne, schnelle und kurz sichtbare Personen am Tag. Vermutung: Die KI-Lupe von MoveEye schaut bei viel Bewegung im Bild öfter genau hin. Dann wäre das ein Punkt in MoveEye, nicht im Simulator.
+**Nächster Schritt, Vorschlag, nicht begonnen:** nur den Tag mit Wind messen, alt und neu abwechselnd, mindestens 6 Saaten je Fassung, dazu die KI-Lupe an und aus. Rund 1½ bis 2 Std. auf dem HP, ohne Test des Besitzers. Bitte sagen, ob wir das sollen.
