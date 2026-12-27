@@ -1,11 +1,11 @@
-Zeit: 27.12. 15:41
+Zeit: 27.12. 23:37
 Teil: Sim 3.140.0
 Ampel: 🟢
 Prozent: 100
 Macht gerade: schläft, wartet auf neue Aufträge; HP und GitHub von uns nicht belegt
 Fertig: 13:51 veröffentlicht
 Assistenten: 0
-Wartet auf Besitzer: nichts
+Wartet auf Besitzer: Pflanzen weiter messen oder liegen lassen, eilt nicht und hält nichts auf
 Problem: Pflanzen und Schalter liegen, damit wurden weniger Personen erkannt (Nr. 79)
 Modell: Opus 5.6
 Danach: Pflanzen, sobald der Besitzer entscheidet
