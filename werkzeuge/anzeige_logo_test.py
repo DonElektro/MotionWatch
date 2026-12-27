@@ -12,12 +12,18 @@ Startet MoveEye mit der Demo-Kamera und prüft mit Playwright; die Zielseite ist
   6. die Adresse steht in keiner Seite, nicht in /api/schema, /api/state, Diagnose-Paket, Protokoll und Ausgabe
   7. Pi-Fenster (Zählen und Öffnen mit Ersatz-Fenster und Ersatz-Browser); das Feld «Adresse der Anzeige» steht in «Einfach» und
      «Experte» genau einmal, in der Webseite in beiden als Hauptzeile (nicht unter «Feineinstellungen»)
+  8. ab 5.42.0 eigene Ansicht (Besitzer 27.12.2026, haupt-37): Einfügen (Zwischenablage oder Feld) und Löschen in den Einstellungen, klare
+     Meldungen; 3× = kleines Fenster unten auf jeder Seite mit Logo, auch ohne Internet, nie doppelt, × / Esc / «Ganz öffnen»; Seite dahinter
+     bedienbar; Kopf, Meldung, Wecker, Untermenü liegen darüber; Handy hoch und quer, iPad, PC ganz im Bild
+  9. Abschottung: kein Zugriff auf die Seite / Cookies / Speicher, kein Abruf, kein Wegnavigieren (Fenster geht zu), auch im Tab;
+     Rollen, Grösse, fremde Seiten, nicht in Seiten / Diagnose-Paket / Protokoll / Testversion
 
   python3 werkzeuge/anzeige_logo_test.py [--datei X.py] [--bilder ORDNER]
 """
 import argparse
 import base64
 import glob
+import http.server
 import io
 import json
 import os
@@ -37,6 +43,20 @@ HIER = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HIER)
 ZIEL = "https://example.org/anzeige-probe-4711"
 FEHLER = []
+MARKE = "ansicht-probe-0815"
+ANSICHT = """<!doctype html><html lang="de"><head><meta charset="utf-8"><style>body{font:16px sans-serif;margin:12px}</style></head><body>
+<h1>%s</h1><label><input type="checkbox" id="h"> Haken</label> <a id="weg" href="https://weg.example/link?d=1">weg</a> <a id="oben" target="_top" href="https://weg.example/top">oben</a>
+<img alt="" src="https://weg.example/bild.png"><link rel="stylesheet" href="https://weg.example/a.css"><script src="https://weg.example/a.js"></script>
+<script>window.lief = 1;</script></body></html>""" % MARKE
+
+# wie die Taste «Ansicht kopieren» sie liefert: eigenes CSP-Meta, ein Skript setzt gespeicherte Feldwerte ein und meldet Änderungen per postMessage
+KOPIE = """<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; font-src data:">
+<title>Kopie</title></head><body><h1>Kopie</h1><input id="a"><input type="checkbox" id="b"><select id="c"><option>eins</option><option>zwei</option></select><textarea id="d"></textarea>
+<script>(function () { var z = ["Wert A", true, "zwei", "Zeile 1\\nZeile 2"], f = [].slice.call(document.querySelectorAll("input,select,textarea"));
+  f.forEach(function (e, i) { if (e.type === "checkbox") e.checked = z[i]; else e.value = z[i]; });
+  addEventListener("input", function () { window.gemeldet = (window.gemeldet || 0) + 1;
+    parent.postMessage({zustand: f.map(function (e) { return e.type === "checkbox" ? e.checked : e.value; })}, "*"); }); window.lief = 1; })();</script></body></html>"""
 
 
 def ok(b, text):
@@ -176,6 +196,202 @@ def feld(datei):
         ok(n[1:] == [1, False], "Webseite «%s»: eine Hauptzeile (%s)" % (w, n[1:]))
 
 
+ZU = r"""async () => { const o = {}, zu = async (n, f) => { try { const v = await f(); o[n] = v === undefined ? "offen" : "offen: " + String(v).slice(0, 60); } catch (e) { o[n] = "zu"; } };
+  await zu("Seite", () => parent.document.title); await zu("oberste Seite", () => top.document.body.innerHTML); await zu("Cookies", () => document.cookie);
+  await zu("localStorage", () => localStorage.length); await zu("sessionStorage", () => sessionStorage.length);
+  await zu("Abruf MoveEye", () => fetch("/api/state").then(r => r.status)); await zu("Abruf aussen", () => fetch("https://weg.example/f", {mode: "no-cors"}).then(() => 1));
+  await zu("Bild aussen", () => new Promise((a, b) => { const i = new Image(); i.onload = () => a(1); i.onerror = b; i.src = "https://weg.example/i.png"; }));
+  await zu("neuer Tab", () => { if (!window.open("https://weg.example/t")) throw 0; return 1; }); await zu("oberste Adresse", () => { top.location.href = "https://weg.example/top2"; });
+  return [o, window.lief, origin]; }"""
+OBEN = r"""(sel) => { const e = document.querySelector(sel), w = document.getElementById("anz-win"); if (!e || !w) return "fehlt: " + sel; const alt = e.style.pointerEvents; e.style.pointerEvents = "auto";
+  const a = e.getBoundingClientRect(), b = w.getBoundingClientRect(), l = Math.max(a.left, b.left), r = Math.min(a.right, b.right), t = Math.max(a.top, b.top), u = Math.min(a.bottom, b.bottom);
+  if (r - l < 2 || u - t < 2) { e.style.pointerEvents = alt; return "kein Überlapp"; }
+  const x = document.elementFromPoint((l + r) / 2, (t + u) / 2); e.style.pointerEvents = alt; return !!x && (e === x || e.contains(x)); }"""
+LAGE = r"""() => { const r = document.getElementById("anz-win").getBoundingClientRect(), h = document.querySelector("header").getBoundingClientRect(), k = [...document.querySelectorAll("#anz-win button")].map(b => b.getBoundingClientRect());
+  const g = [...document.querySelectorAll("#anz-win button")].every(b => { const q = b.getBoundingClientRect(), x = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); return x === b; });
+  return {l: r.left, r: innerWidth - r.right, u: innerHeight - r.bottom, w: r.width, h: r.height, frei: r.top >= h.bottom - 1, tipp: Math.min(...k.map(q => Math.min(q.width, q.height))), antippbar: g}; }"""
+
+
+def ansicht(p):
+    """8) und 9): die eigene Ansicht im kleinen Fenster (p = die Helfer aus web())"""
+    hole, seite, auf, leute, base, bilder, admin = (p[k] for k in ("http", "seite", "auf", "leute", "base", "bilder", "admin"))
+    sende = lambda text, wer=admin, kopf=None, pfad="/api/anzeige/ansicht": p["roh"](pfad, wer, text.encode() if isinstance(text, str) else text, kopf)
+    rahmen = lambda pg: next((f for f in pg.frames if f.url.endswith("/api/anzeige/ansicht")), None)
+
+    def fenster_auf(pg):
+        tipp(pg, 3); pg.wait_for_selector("#anz-win", timeout=20000)
+        for _ in range(100):
+            f = rahmen(pg)
+            try:
+                if f and f.evaluate("() => window.lief") == 1:
+                    return f
+            except Exception:                              # der Rahmen lädt noch
+                pass
+            pg.wait_for_timeout(100)
+        return None
+    print("8) eigene Ansicht: einfügen", flush=True)
+    ctx, pg = seite(); raus = []
+
+    class Fremd(http.server.BaseHTTPRequestHandler):       # ein echter fremder Server zählt, was wirklich ankommt (Browser-Ereignisse melden auch Gesperrtes)
+        def do_GET(self):
+            raus.append(self.path); self.send_response(200); self.send_header("Content-Type", "text/html"); self.end_headers(); self.wfile.write(b"weg")
+
+        def log_message(self, *a):
+            pass
+    fremd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Fremd); threading.Thread(target=fremd.serve_forever, daemon=True).start()
+    FREMD = "http://127.0.0.1:%d" % fremd.server_address[1]
+    ANSICHT, ZU = (x.replace("https://weg.example", FREMD) for x in (globals()["ANSICHT"], globals()["ZU"]))
+    urllib.request.build_opener(urllib.request.ProxyHandler({})).open(FREMD + "/kontrolle", timeout=20).read()
+    ok(raus == ["/kontrolle"], "Kontrolle: der fremde Server zählt mit")
+    pg.on("dialog", lambda d: d.accept())
+
+    def einst():
+        pg.goto(base + "/settings?setting=anzeige_url", wait_until="domcontentloaded")
+        pg.wait_for_function("() => window.msFind && msFind('sec:Device & help')", timeout=90000); pg.wait_for_timeout(800)
+        pg.evaluate("() => keyOpen('anzeige_url')"); pg.wait_for_selector("#anz-view .anz-in", state="visible", timeout=20000)
+    try:
+        einst(); da = True
+    except Exception:
+        da = False
+    if not ok(da, "«Ansicht einfügen» steht bei der Adresse der Anzeige"):
+        ctx.close(); return
+    ok("Keine Ansicht" in pg.inner_text(".anz-st") and pg.is_disabled(".anz-del"), "noch keine gespeichert, «Löschen» gesperrt")
+    pg.click(".anz-in"); pg.wait_for_selector(".anz-f textarea", state="visible", timeout=20000)
+    ok(True, "Zwischenablage nicht freigegeben: Feld zum Einsetzen")
+    for text, soll in (("", "nichts da"), ("nur Text", "keine ganze HTML-Seite"), (ANSICHT + " " * 300 * 1024, "höchstens 300 KB")):
+        pg.fill(".anz-f textarea", text); pg.click(".anz-f button")
+        pg.wait_for_function("(t) => document.querySelector('#anz-view .err').textContent.includes(t)", arg=soll, timeout=20000)
+    ok(json.loads(hole("/api/anzeige")[1])["view"] is None, "leer, falsch, zu gross: verständliche Meldung, nichts gespeichert")
+    if bilder:
+        pg.screenshot(path=os.path.join(bilder, "ansicht_feld.png"))
+    pg.fill(".anz-f textarea", ANSICHT); pg.click(".anz-f button")
+    pg.wait_for_function("() => /Gespeichert: \\d\\d\\.\\d\\d\\.\\d{4}, \\d\\d:\\d\\d, \\d+ KB/.test(document.querySelector('.anz-st').textContent)", timeout=20000)
+    ok(pg.is_hidden(".anz-f") and pg.is_enabled(".anz-del"), "gespeichert: «%s»" % pg.inner_text(".anz-st"))
+    r = pg.evaluate("() => ['.anz-in', '.anz-del'].map(s => { const q = document.querySelector(s).getBoundingClientRect(); return [Math.round(q.top), q.height, q.right <= innerWidth]; })")
+    ok(r[0][0] == r[1][0] and min(r[0][1], r[1][1]) >= 44 and r[0][2] and r[1][2], "beide Tasten nebeneinander, mindestens 44 px (%s)" % r)
+    if bilder:
+        pg.locator("#anz-view").scroll_into_view_if_needed(); pg.wait_for_timeout(2500); pg.screenshot(path=os.path.join(bilder, "ansicht_einstellung.png"))
+    ctx.grant_permissions(["clipboard-read", "clipboard-write"], origin=base)
+    pg.evaluate("(t) => navigator.clipboard.writeText(t)", ANSICHT + "<!-- zwei -->"); pg.click(".anz-in")
+    for _ in range(100):
+        if b"zwei" in hole("/api/anzeige/ansicht")[1]:
+            break
+        pg.wait_for_timeout(100)
+    ok(hole("/api/anzeige/ansicht")[1] == (ANSICHT + "<!-- zwei -->").encode(), "Zwischenablage freigegeben: ein Tipp genügt, der Inhalt bleibt Byte für Byte gleich")
+
+    print("   Fenster", flush=True)
+    for pfad in ("/", "/settings", "/more", "/recordings", "/help", "/radio"):
+        auf(pg, pfad); f = fenster_auf(pg); g = pg.evaluate(LAGE)
+        ok(f and pg.url.split("#")[0] == base + pfad and abs(g["l"] - 8) < 1 and abs(g["r"] - 8) < 1 and abs(g["u"] - 8) < 1 and abs(g["h"] - 422) < 2 and g["tipp"] >= 44 and g["antippbar"],
+           "%s: Fenster unten, halbe Höhe, MoveEye bleibt offen %s" % (pfad, g))
+    auf(pg, "/more"); f = fenster_auf(pg); f.check("#h"); tipp(pg, 3); pg.wait_for_timeout(1500)
+    ok(pg.locator("#anz-win").count() == 1 and rahmen(pg).is_checked("#h"), "nochmals 3×: bleibt ein Fenster, nichts neu geladen")
+    if bilder:
+        pg.screenshot(path=os.path.join(bilder, "ansicht_handy.png"))
+    vor = pg.evaluate("() => scrollY"); pg.mouse.move(195, 250); pg.mouse.wheel(0, 300); pg.wait_for_timeout(500)
+    ok(pg.evaluate("() => scrollY") > vor and pg.evaluate("() => { const a = [...document.querySelectorAll('main a[href]')].find(x => { const r = x.getBoundingClientRect(); return r.height && r.top > 150 && r.bottom < 400; }); if (!a) return false; const r = a.getBoundingClientRect(); return a.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); }"),
+       "Seite dahinter rollt und lässt sich antippen")
+    pg.click("#anz-win .anz-x"); ok(pg.locator("#anz-win").count() == 0 and pg.evaluate("() => document.activeElement === document.querySelector('header h1')"), "× schliesst, Fokus zurück")
+    f = fenster_auf(pg); ok(not f.is_checked("#h"), "Eingaben sind nach dem Schliessen weg")
+    pg.keyboard.press("Escape"); ok(pg.locator("#anz-win").count() == 0, "Esc schliesst")
+    pg.evaluate("() => Object.defineProperty(navigator, 'onLine', {get: () => false, configurable: true})")
+    ok(fenster_auf(pg) and pg.locator("#anz-msg").count() == 0, "Gerät ohne Internet: die Ansicht kommt vom Pi")
+    pg.click("#anz-win .anz-o"); ok("kein Netz" in pg.inner_text("#anz-msg") and pg.locator("#anz-win").count() == 1, "«Ganz öffnen» ohne Netz: Meldung wie bisher")
+    auf(pg, "/more"); fenster_auf(pg); pg.click("#anz-win .anz-o"); pg.wait_for_url(ZIEL, timeout=20000); ok(True, "«Ganz öffnen»: die Adresse im gleichen Tab")
+
+    print("   Alarm liegt darüber", flush=True)
+    auf(pg, "/"); fenster_auf(pg)
+    probe = "document.body.classList.add('alarmflash'); toast('🔔 Person erkannt'); wakePaint({wake: {state: 'ring', text: 'Probe'}});"
+    a, b = pg.evaluate("() => { const oben = %s; %s const a = oben('#wk-ban'); document.getElementById('wk-ban').remove(); return [a, oben('#toast')]; }" % (OBEN, probe))   # (in einem Zug: der nächste Stand vom Gerät räumt den Wecker weg)
+    if bilder:
+        pg.evaluate("() => { %s }" % probe); pg.wait_for_timeout(300); pg.screenshot(path=os.path.join(bilder, "ansicht_alarm.png"))
+    ok(a is True and b is True, "Wecker (%s) und Alarm-Meldung (%s) liegen über dem Fenster" % (a, b))
+    z = pg.evaluate("""() => { const zi = e => +getComputedStyle(e).zIndex || 0, w = zi(document.getElementById('anz-win')), d = (id, c) => { const e = document.createElement('div'); e.id = id || ''; e.className = c || ''; document.body.appendChild(e); const v = zi(e); e.remove(); return v; };
+      return [w, zi(document.querySelector('header')), zi(document.getElementById('pip')), d('', 'sndpop'), d('fx-dim'), d('updbar'), d('langmenu')]; }""")
+    ok(all(x > z[0] for x in z[1:]), "tiefer als Kopf, kleines Live-Bild, Glocke, Untermenüs, Update, Sprache %s" % z)
+    pg.evaluate("() => document.body.classList.add('videoonly')"); ok(pg.is_hidden("#anz-win"), "Vollbild: das Fenster deckt nichts zu")
+
+    print("9) Abschottung", flush=True)
+    auf(pg, "/more"); raus.clear(); f = fenster_auf(pg); o, lief, urspr = f.evaluate(ZU)
+    ok(lief == 1 and urspr == "null" and all(v == "zu" for k, v in o.items() if k != "oberste Adresse"), "alles zu: %s" % o)
+    pg.wait_for_timeout(700); ok(not raus and pg.url == base + "/more", "nichts nach aussen geladen, MoveEye bleibt stehen %s" % raus)
+    pg.evaluate("() => { window.__n = 0; addEventListener('message', () => { window.__n++; }); }"); f.evaluate("() => { top.postMessage({a: 1}, '*'); parent.postMessage('anzWeg', '*'); }"); pg.wait_for_timeout(500)
+    ok(pg.evaluate("() => window.__n") == 1 and pg.locator("#anz-win").count() == 1, "Nachrichten aus der Ansicht bewirken nichts")
+    for was, js in (("location", "() => { setTimeout(() => { location.href = '%s/raus?d=geheim'; }, 0); }" % FREMD), ("Link", "() => { setTimeout(() => document.getElementById('weg').click(), 0); }"),
+                    ("meta refresh", "() => { const m = document.createElement('meta'); m.httpEquiv = 'refresh'; m.content = '0;url=%s/meta?d=geheim'; document.head.appendChild(m); }" % FREMD),
+                    ("Formular", "() => { const f = document.createElement('form'); f.action = '%s/form'; document.body.appendChild(f); setTimeout(() => f.submit(), 0); }" % FREMD),
+                    ("MoveEye im Rahmen", "() => { setTimeout(() => { location.href = '/more'; }, 0); }")):
+        if pg.locator("#anz-win").count():
+            pg.click("#anz-win .anz-x")
+        raus.clear(); f = fenster_auf(pg); f.evaluate(js); pg.wait_for_timeout(2500); weg = pg.locator("#anz-win").count() == 0
+        ok(not raus and pg.url == base + "/more" and (weg or was == "Formular"), "Wegnavigieren (%s): nichts geht hinaus%s %s" % (was, ", Fenster zu" if weg else "", raus))
+    tab = ctx.new_page(); raus.clear(); tab.goto(base + "/api/anzeige/ansicht"); tab.wait_for_timeout(1000); f = next((x for x in tab.frames if x != tab.main_frame), None)
+    ok(f and MARKE in f.inner_text("body") and f.evaluate("() => origin") == "null" and tab.is_visible("#top a") and not raus, "im Tab ebenso abgeschottet, mit ×")
+    f.evaluate("() => { setTimeout(() => { location.href = '%s/tab?d=geheim'; }, 0); }" % FREMD); tab.wait_for_timeout(2000)
+    ok(not raus and tab.url.startswith(base), "im Tab: auch von dort geht nichts hinaus"); tab.close()
+
+    print("   Dokument von «Ansicht kopieren»", flush=True)
+    ok(sende(KOPIE)[0] == 200, "mit eigenem CSP-Meta angenommen"); auf(pg, "/more"); f = fenster_auf(pg)
+    werte = "() => [a.value, b.checked, c.value, d.value]"; soll = ["Wert A", True, "zwei", "Zeile 1\nZeile 2"]; zust = "() => JSON.stringify([Object.entries(localStorage).filter(e => /anz|zustand|ansicht/i.test(e[0])), Object.keys(sessionStorage)])"
+    ok(f and f.evaluate(werte) == soll and f.evaluate("() => origin") == "null", "gespeicherte Feldwerte erscheinen im abgeschotteten Rahmen %s" % (f and f.evaluate(werte)))
+    if bilder:
+        pg.screenshot(path=os.path.join(bilder, "ansicht_kopie.png"))
+    vor = pg.evaluate(zust), hole("/api/anzeige/ansicht")[1]; f.fill("#a", "geändert"); f.uncheck("#b"); pg.wait_for_timeout(500)
+    ok(f.evaluate("() => window.gemeldet") >= 2 and (pg.evaluate(zust), hole("/api/anzeige/ansicht")[1]) == vor and pg.locator("#anz-win").count() == 1 and pg.url == base + "/more", "Meldungen {zustand: […]} wertet MoveEye nicht aus")
+    pg.click("#anz-win .anz-x"); f = fenster_auf(pg); ok(f and f.evaluate(werte) == soll, "nach dem Schliessen gelten wieder die gespeicherten Werte"); pg.click("#anz-win .anz-x")
+    sende(ANSICHT + "<!-- zwei -->")
+
+    print("   Rollen, Grösse, privat", flush=True)
+    s_, t_, k_ = p["roh"]("/api/anzeige/ansicht", admin)
+    csp = k_.get("Content-Security-Policy", "")
+    ok(s_ == 200 and csp.startswith("sandbox allow-scripts; default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; font-src data:; media-src data:; form-action 'none'; base-uri 'none'; frame-ancestors 'self'")
+       and "same-origin" not in csp and k_.get("X-Frame-Options") == "SAMEORIGIN" and k_.get("Cache-Control") == "no-store" and k_.get("X-Content-Type-Options") == "nosniff", "Kopfzeilen der Ansicht")
+    s_, t_, k_ = p["roh"]("/api/anzeige/ansicht", leute["family"])
+    ok(s_ == 200 and t_ == (ANSICHT + "<!-- zwei -->").encode(), "Familie bekommt sie unverändert (keine Einschübe von MoveEye)")
+    ok(sende(ANSICHT, leute["family"])[0] == 403 and sende("", leute["family"], pfad="/api/anzeige/loeschen")[0] == 403, "Familie: einfügen und löschen abgelehnt")
+    for r in ("kid", "friend", "view", "custom"):
+        c = [hole(q, leute[r]) for q in ("/api/anzeige/ansicht", "/api/anzeige/rahmen")] + [sende(ANSICHT, leute[r]), sende("", leute[r], pfad="/api/anzeige/loeschen")]
+        ok(all(x[0] == 403 and MARKE.encode() not in x[1] for x in c), "%s: nichts lesen, nichts ändern" % r)
+    ok([hole(q, None)[0] for q in ("/api/anzeige/ansicht", "/api/anzeige/rahmen")] == [401, 401] and sende(ANSICHT, None)[0] == 401, "ohne Anmeldung: nichts")
+    ok(sende(ANSICHT, kopf={"Origin": "https://fremd.example"})[0] == 403 and sende("", kopf={"Origin": "null"}, pfad="/api/anzeige/loeschen")[0] == 403, "fremde Seite (auch die Ansicht selbst): abgelehnt")
+    ok(p["nur_kopf"](50 * 1024 * 1024) == 413 and p["nur_kopf"](None) in (411, 413), "zu gross oder ohne Länge: abgelehnt, bevor etwas gelesen ist")
+    ok(sende(b"\xff\xfe<html></html>")[0] == 400 and hole("/api/anzeige/ansicht")[1].endswith(b"<!-- zwei -->"), "kein Text: abgelehnt, die alte Ansicht bleibt")
+    ctx2, p2 = seite(leute["family"]); auf(p2, "/more"); ok(fenster_auf(p2) and "anz-in" not in p2.content(), "Familie: Fenster ja, Einfügen nein"); ctx2.close()
+    funde = [q for q in ("/", "/settings", "/more", "/help", "/api/schema?lang=de", "/api/state", "/api/ui", "/api/zentral", "/api/anzeige", "/info/", "/spiele/") if MARKE.encode() in hole(q)[1]]
+    z = zipfile.ZipFile(io.BytesIO(hole("/tools/diag.zip")[1]))
+    ok(not funde and not [n for n in z.namelist() if MARKE.encode() in z.read(n) or "ansicht" in n], "in keiner anderen Antwort und nicht im Diagnose-Paket %s" % funde)
+    orte = [(n, oct(os.stat(os.path.join(o, n)).st_mode & 0o777)) for o, _d, nn in os.walk(p["tmp"]) for n in nn if MARKE.encode() in open(os.path.join(o, n), "rb").read()]
+    ok(orte == [("anzeige_ansicht.html", "0o600")], "auf der Karte nur in der eigenen Datei, nur für MoveEye lesbar %s" % orte)
+
+    print("   Grössen und Stile", flush=True)
+    for name, w, h, soll in (("handyquer", 844, 390, (420, None)), ("handyklein", 667, 375, (420, None)), ("ipad", 820, 1180, (420, 520)), ("pc", 1440, 900, (420, 520))):
+        ctx2, p2 = seite(w=w, h=h); auf(p2, "/more"); f = fenster_auf(p2); g = p2.evaluate(LAGE)
+        ok(f and abs(g["r"] - 8) < 1 and abs(g["u"] - 8) < 1 and g["l"] >= 0 and g["w"] == soll[0] and (g["h"] == soll[1] if soll[1] else 150 <= g["h"] <= 520) and g["frei"] and g["antippbar"], "%s: unten rechts, ganz im Bild %s" % (name, g))
+        if bilder:
+            p2.screenshot(path=os.path.join(bilder, "ansicht_%s.png" % name))
+        ctx2.close()
+    farben = set()
+    for stil in ("classic", "apple", "kacheln"):
+        for hell in ("light", "dark"):
+            pg.goto(base + "/more", wait_until="domcontentloaded"); pg.evaluate("([s, h]) => { localStorage.setItem('mw-stil', s); localStorage.setItem('mw-theme', h); }", [stil, hell])
+            auf(pg, "/more"); f = fenster_auf(pg); g = pg.evaluate(LAGE); farben.add(pg.evaluate("() => { const c = getComputedStyle(document.querySelector('#anz-win .anz-x')), k = getComputedStyle(document.querySelector('#anz-win>div')); return c.color + ' / ' + k.backgroundColor; }"))
+            if not (f and g["antippbar"] and g["tipp"] >= 44 and g["frei"]):
+                ok(False, "Stil %s %s: %s" % (stil, hell, g))
+            if bilder:
+                pg.screenshot(path=os.path.join(bilder, "ansicht_stil_%s_%s.png" % (stil, hell)))
+    ok(len(farben) == 1, "drei Stile, hell und dunkel: Kopfzeile immer dunkel, Tasten 44 px %s" % farben)
+
+    print("   löschen", flush=True)
+    hole("/api/text", daten={"key": "anzeige_url", "value": " ", "lang": "de"}); auf(pg, "/more"); fenster_auf(pg)
+    ok(pg.locator("#anz-win .anz-o").count() == 0 and pg.locator("#anz-win .anz-x").count() == 1, "ohne Adresse: kein «Ganz öffnen»")
+    hole("/api/text", daten={"key": "anzeige_url", "value": ZIEL, "lang": "de"})
+    einst(); pg.click(".anz-del"); pg.wait_for_function("() => /Keine Ansicht/.test(document.querySelector('.anz-st').textContent)", timeout=20000)
+    ok(hole("/api/anzeige/ansicht")[0] == 404 and not os.path.exists(os.path.join(p["cfg"], "anzeige_ansicht.html")), "«Löschen» (mit Rückfrage): Datei weg")
+    auf(pg, "/more"); tipp(pg, 3); pg.wait_for_url(ZIEL, timeout=20000); ok(True, "ohne Ansicht: 3× öffnet die Adresse wie bisher"); ctx.close()
+    log = json.dumps(json.loads(hole("/api/log?lang=de")[1]), ensure_ascii=False) if hole("/api/log?lang=de")[0] == 200 else ""
+    ok(MARKE not in log, "Protokoll ohne Inhalt")
+
+
 def web(datei, bilder):
     from playwright.sync_api import sync_playwright
     with socket.socket() as s:
@@ -202,6 +418,23 @@ def web(datei, bilder):
             return r.status, r.read()
         except urllib.error.HTTPError as e:
             return e.code, e.read()
+    def roh(pfad, wer=None, daten=None, kopf=None):
+        """wie http, der Körper geht unverändert hinaus (HTML); (Zahl, Inhalt, Kopfzeilen)"""
+        h = dict({"Content-Type": "text/html; charset=utf-8"} if daten is not None else {}, **(kopf or {}))
+        if wer:
+            h["Authorization"] = "Basic " + base64.b64encode(("%s:%s" % wer).encode()).decode()
+        try:
+            r = op.open(urllib.request.Request(base + pfad, data=daten, headers=h, method="GET" if daten is None else "POST"), timeout=60)
+            return r.status, r.read(), dict(r.headers)
+        except urllib.error.HTTPError as e:
+            return e.code, e.read(), dict(e.headers)
+
+    def nur_kopf(laenge):
+        """nur die Kopfzeilen eines POST senden: kommt die Antwort, ohne dass der Körper je da war?"""
+        with socket.create_connection(("127.0.0.1", port), 20) as c:
+            c.sendall(("POST /api/anzeige/ansicht HTTP/1.1\r\nHost: 127.0.0.1:%d\r\nAuthorization: Basic %s\r\nContent-Type: text/html\r\n%s\r\n" % (
+                port, base64.b64encode(("admin:" + pw_).encode()).decode(), "Transfer-Encoding: chunked\r\n" if laenge is None else "Content-Length: %d\r\n" % laenge)).encode())
+            return int(c.recv(200).split()[1])
     setze = lambda v, wer=("admin", pw_): http("/api/text", wer, {"key": "anzeige_url", "value": v, "lang": "de"})
     try:
         for _i in range(240):
@@ -324,6 +557,7 @@ def web(datei, bilder):
             ok(s_ == 200 and not [n for n in z.namelist() if b"anzeige-probe" in z.read(n)] and '"anzeige_url": "***"' in z.read("settings_without_secrets.json").decode(), "Diagnose-Paket: «***»")
             rest = [os.path.relpath(os.path.join(o, n), tmp) for o, _d, nn in os.walk(tmp) for n in nn if b"anzeige-probe" in open(os.path.join(o, n), "rb").read()]
             ok(all("settings" in n for n in rest), "auf der Karte nur in den Einstellungen: %s" % rest)
+            ansicht({"http": http, "roh": roh, "nur_kopf": nur_kopf, "seite": seite, "auf": auf, "leute": leute, "base": base, "bilder": bilder, "admin": ("admin", pw_), "tmp": tmp, "cfg": cfg})
             ok(not jsf, "keine JavaScript-Fehler %s" % jsf[:3])
             br.close()
     finally:

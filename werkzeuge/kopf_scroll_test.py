@@ -173,6 +173,9 @@ def ende(pg, a, pruef, base, name, pfad, spalte):
     pruef(warte(pg, "() => !!window.MWKS && !!document.querySelector('header')"), "%s: Kopf-Scroll geladen" % name)
     pg.wait_for_timeout(1500)
     pg.evaluate(WEG)
+    # the guided tour (g2, first visit) moves its target into view by itself - sometimes to the very end before the test turns the wheel:
+    # then nothing scrolls any more. Start at the top, as the test means it (27.12.2026)
+    pg.evaluate("() => scrollTo(0, 0)"); pg.wait_for_timeout(400)
     if spalte:
         pruef(warte(pg, """() => { const k = [...document.querySelectorAll('main>section,main>aside')].filter(e => e.clientHeight > 100)
             .sort((x, y) => (y.scrollHeight - y.clientHeight) - (x.scrollHeight - x.clientHeight))[0];

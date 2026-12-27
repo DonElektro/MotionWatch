@@ -10,6 +10,7 @@ extends Node
 ## sticks), the menus with the controller (focus navigation, A = select, B = back), vibration, several controllers with a
 ## role each (padroles.gd) and the controller of the browser (explore.remote_pad, device WEB).
 
+const Pads = preload("res://scripts/pads.gd")   # die eine Controller-Liste, ohne SpaceMouse
 var main
 var MAP := {}
 var roles := {}                       # device -> {"role": all | guard | runner | rover, "n": 1 …}; empty = every controller does everything
@@ -61,8 +62,10 @@ func _on_joy(dev: int, connected: bool) -> void:
 		roles.erase(dev)
 		_renumber()
 		return
-	var n := Input.get_connected_joypads().size()
-	main.start_info = "Controller %d verbunden: %s%s" % [n, Input.get_joy_name(dev).left(30),
+	if Pads.ist_spacemouse(dev):
+		return                                            # kein Controller: keine Meldung, keine Zuteilung
+	var n := Pads.geraete().size()
+	main.start_info = "Controller %d verbunden: %s%s" % [n, Pads.geraete_name(dev).left(30),
 			" – mehrere Controller: Bedienfeld Mover › Controller › «Controller zuteilen»" if n > 1 else ""]
 
 
@@ -73,7 +76,7 @@ func rp_on() -> bool:
 
 
 func devices() -> Array:
-	var L: Array = Input.get_connected_joypads().duplicate()
+	var L: Array = Pads.geraete()                         # ohne SpaceMouse: sie steuert nur über ihre eigenen Funktionen
 	if rp_on():
 		L.append(WEB)
 	return L
@@ -86,7 +89,7 @@ func any() -> bool:
 func dev_name(d: int) -> String:
 	if d == WEB:
 		return "Browser" + ((": " + str(main.explore.rp_name).left(24)) if main.explore != null and str(main.explore.rp_name) != "" else "")
-	return Input.get_joy_name(d).left(28)
+	return Pads.geraete_name(d).left(28)
 
 
 func raw_btn(k: String, d: int) -> bool:

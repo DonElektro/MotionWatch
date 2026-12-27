@@ -32,6 +32,7 @@ extends Node
 ## /control {"action": "vorfuehrung", "do": "start" (len: kurz | ganz, tempo 1–4 = nur für Tests schneller, stimme, vollbild, knoepfe = Spiel-Knöpfe zeigen)
 ##   | "pause" | "weiter" | "kapitel" (n) | "stop" | "info"}
 
+const Pads = preload("res://scripts/pads.gd")   # die eine Controller-Liste, ohne SpaceMouse
 const T = preload("res://scripts/i18n.gd")
 const UI = preload("res://scripts/ui_style.gd")
 const Quality = preload("res://scripts/quality.gd")
@@ -1305,7 +1306,7 @@ func taste(ev: InputEvent) -> bool:
 				kapitel(maxi(0, kapitel_jetzt()) + 1)
 			KEY_LEFT, KEY_PAGEUP:
 				kapitel(maxi(0, kapitel_jetzt() - 1))
-	return ev is InputEventKey or ev is InputEventMouseButton or ev is InputEventJoypadButton
+	return ev is InputEventKey or ev is InputEventMouseButton or (ev is InputEventJoypadButton and not Pads.fremd(ev))
 
 
 # =======================================================================================================================

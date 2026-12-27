@@ -30,6 +30,15 @@ if [ -n "${PS5_BRUECKE_EXE:-}" ]; then
 else
 	echo "Hinweis: ohne ps5_bruecke.exe (PS5_BRUECKE_EXE nicht gesetzt)"
 fi
+# SpaceMouse (Freigabe Nr. sim-39): gleiches Muster, die .exe baut der Workflow «SpaceMouse» (SPACEMOUSE_EXE) -> MoveEyeSim3D/spacemouse/
+if [ -n "${SPACEMOUSE_EXE:-}" ]; then
+	[ -s "$SPACEMOUSE_EXE" ] && [ "$(head -c 2 "$SPACEMOUSE_EXE")" = "MZ" ] || { echo "SPACEMOUSE_EXE fehlt oder ist keine Windows-Datei: $SPACEMOUSE_EXE"; exit 1; }
+	mkdir -p "$W/MoveEyeSim3D/spacemouse"
+	cp "$SPACEMOUSE_EXE" "$W/MoveEyeSim3D/spacemouse/spacemouse.exe"
+	cp "$R/simulator3d/beilagen/spacemouse/LIESMICH.md" "$R/simulator3d/beilagen/spacemouse/LIZENZ_hidapi.txt" "$W/MoveEyeSim3D/spacemouse/"
+else
+	echo "Hinweis: ohne spacemouse.exe (SPACEMOUSE_EXE nicht gesetzt)"
+fi
 case "$OUT" in /*) ;; *) OUT="$PWD/$OUT" ;; esac
 rm -f "$OUT"
 (cd "$W" && zip -q -9 -r "$OUT" MoveEyeSim3D)

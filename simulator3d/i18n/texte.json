@@ -66345,6 +66345,258 @@
   "it": "Regole (%d)",
   "rm": "Reglas (%d)"
  },
+ "Abhilfe: den Treiber von 3Dconnexion beenden (Task-Manager, Programme mit «3Dx» am Anfang), dann die SpaceMouse neu einstecken.": {
+  "en": "To fix it: quit the 3Dconnexion driver (Task Manager, programs starting with «3Dx»), then plug the SpaceMouse in again.",
+  "fr": "Solution : fermer le pilote 3Dconnexion (Gestionnaire des tâches, programmes commençant par «3Dx»), puis rebrancher la SpaceMouse.",
+  "it": "Rimedio: chiudere il driver 3Dconnexion (Gestione attività, programmi che iniziano con «3Dx»), poi ricollegare la SpaceMouse.",
+  "rm": "Remedi: terminar il driver da 3Dconnexion (Task Manager, programs che cumenzan cun «3Dx»), lura colliar danovamain la SpaceMouse."
+ },
+ "Aktiv: %s": {
+  "en": "Active: %s",
+  "fr": "Actif : %s",
+  "it": "Attivo: %s",
+  "rm": "Activ: %s"
+ },
+ "Ansicht bewegen (auch im Roboter-Labor)": {
+  "en": "Move the view (also in the robot lab)",
+  "fr": "Déplacer la vue (aussi dans le labo de robots)",
+  "it": "Muovere la vista (anche nel laboratorio robot)",
+  "rm": "Mover la vista (era en il labor da robots)"
+ },
+ "Ansicht: hoch / runter umkehren": {
+  "en": "View: invert up / down",
+  "fr": "Vue : inverser haut / bas",
+  "it": "Vista: invertire su / giù",
+  "rm": "Vista: invertir si / giu"
+ },
+ "Ansicht: Tempo": {
+  "en": "View: speed",
+  "fr": "Vue : vitesse",
+  "it": "Vista: velocità",
+  "rm": "Vista: tempo"
+ },
+ "Ansicht: Totzone": {
+  "en": "View: dead zone",
+  "fr": "Vue : zone morte",
+  "it": "Vista: zona morta",
+  "rm": "Vista: zona morta"
+ },
+ "Aus: Schalte oben eine Funktion ein.": {
+  "en": "Off: switch on a function above.",
+  "fr": "Désactivé : active une fonction ci-dessus.",
+  "it": "Spento: attiva una funzione qui sopra.",
+  "rm": "Deactivà: activescha ina funcziun survart."
+ },
+ "Bitte Kappe bewegen.": {
+  "en": "Please move the cap.",
+  "fr": "Bouge le capuchon.",
+  "it": "Muovi la manopola.",
+  "rm": "Mova il chapitsch."
+ },
+ "Bitte Kappe bewegen. Bleibt alles auf 0, blockiert der Treiber.": {
+  "en": "Please move the cap. If everything stays at 0, the driver is blocking it.",
+  "fr": "Bouge le capuchon. Si tout reste à 0, le pilote bloque.",
+  "it": "Muovi la manopola. Se tutto resta a 0, il driver blocca.",
+  "rm": "Mova il chapitsch. Sche tut resta sin 0, blochescha il driver."
+ },
+ "Das Hilfsprogramm für die SpaceMouse fehlt im Simulator-Ordner.": {
+  "en": "The helper program for the SpaceMouse is missing in the simulator folder.",
+  "fr": "Le programme auxiliaire de la SpaceMouse manque dans le dossier du simulateur.",
+  "it": "Il programma ausiliario della SpaceMouse manca nella cartella del simulatore.",
+  "rm": "Il program auxiliar per la SpaceMouse manca en l'ordinatur dal simulatur."
+ },
+ "Das Hilfsprogramm startet nicht, neuer Versuch folgt.": {
+  "en": "The helper program does not start, trying again soon.",
+  "fr": "Le programme auxiliaire ne démarre pas, nouvel essai bientôt.",
+  "it": "Il programma ausiliario non si avvia, nuovo tentativo tra poco.",
+  "rm": "Il program auxiliar na parta betg, in nov emprov suonda."
+ },
+ "Das Mausrad meldet sich gleichzeitig mit der Kappe. Das macht der Treiber von 3Dconnexion: dort das Mausrad für dieses Programm ausschalten oder den Treiber beenden.": {
+  "en": "The mouse wheel reacts at the same time as the cap. The 3Dconnexion driver does this: switch off the mouse wheel for this program there, or quit the driver.",
+  "fr": "La molette réagit en même temps que le capuchon. C'est le pilote 3Dconnexion : y désactiver la molette pour ce programme ou fermer le pilote.",
+  "it": "La rotellina reagisce insieme alla manopola. È il driver 3Dconnexion: disattivare lì la rotellina per questo programma o chiudere il driver.",
+  "rm": "La roda da la mieur reagescha a medem temp sco il chapitsch. Quai fa il driver da 3Dconnexion: deactivar là la roda per quest program u terminar il driver."
+ },
+ "Die SpaceMouse ist da, aber das Leserecht fehlt. Es kommt mit dem nächsten Update, danach die SpaceMouse neu einstecken.": {
+  "en": "The SpaceMouse is there, but the read permission is missing. It comes with the next update, then plug the SpaceMouse in again.",
+  "fr": "La SpaceMouse est là, mais le droit de lecture manque. Il arrive avec la prochaine mise à jour, puis rebrancher la SpaceMouse.",
+  "it": "La SpaceMouse c'è, ma manca il permesso di lettura. Arriva con il prossimo aggiornamento, poi ricollegare la SpaceMouse.",
+  "rm": "La SpaceMouse è qua, ma il dretg da leger manca. El vegn cun il proxim update, lura colliar danovamain la SpaceMouse."
+ },
+ "Die SpaceMouse ist da, lässt sich aber nicht öffnen. Ein anderes Programm hält sie fest: den Treiber von 3Dconnexion beenden und die SpaceMouse neu einstecken.": {
+  "en": "The SpaceMouse is there but cannot be opened. Another program is holding it: quit the 3Dconnexion driver and plug the SpaceMouse in again.",
+  "fr": "La SpaceMouse est là, mais ne s'ouvre pas. Un autre programme la retient : fermer le pilote 3Dconnexion et rebrancher la SpaceMouse.",
+  "it": "La SpaceMouse c'è, ma non si apre. Un altro programma la tiene occupata: chiudere il driver 3Dconnexion e ricollegare la SpaceMouse.",
+  "rm": "La SpaceMouse è qua, ma na sa lascha betg avrir. In auter program la tegna: terminar il driver da 3Dconnexion e colliar danovamain la SpaceMouse."
+ },
+ "Drehen": {
+  "en": "Turn",
+  "fr": "Tourner",
+  "it": "Ruotare",
+  "rm": "Volver"
+ },
+ "Gerät erkannt: %s": {
+  "en": "Device found: %s",
+  "fr": "Appareil reconnu : %s",
+  "it": "Dispositivo riconosciuto: %s",
+  "rm": "Apparat enconuschì: %s"
+ },
+ "Hilfsprogramm startet …": {
+  "en": "Helper program starting …",
+  "fr": "Le programme auxiliaire démarre …",
+  "it": "Il programma ausiliario si avvia …",
+  "rm": "Il program auxiliar parta …"
+ },
+ "Keine SpaceMouse Pro gefunden. Bitte mit dem USB-Kabel anschliessen.": {
+  "en": "No SpaceMouse Pro found. Please connect it with the USB cable.",
+  "fr": "Aucune SpaceMouse Pro trouvée. La brancher avec le câble USB.",
+  "it": "Nessuna SpaceMouse Pro trovata. Collegarla con il cavo USB.",
+  "rm": "Chattà nagina SpaceMouse Pro. Colliar ella cun il cabel USB."
+ },
+ "Kopf und Rover": {
+  "en": "Head and rover",
+  "fr": "Tête et rover",
+  "it": "Testa e rover",
+  "rm": "Chau e rover"
+ },
+ "Kopf und Rover bewegen": {
+  "en": "Move head and rover",
+  "fr": "Déplacer la tête et le rover",
+  "it": "Muovere testa e rover",
+  "rm": "Mover il chau ed il rover"
+ },
+ "Kopf und Rover: Tempo": {
+  "en": "Head and rover: speed",
+  "fr": "Tête et rover : vitesse",
+  "it": "Testa e rover: velocità",
+  "rm": "Chau e rover: tempo"
+ },
+ "Kopf und Rover: Totzone": {
+  "en": "Head and rover: dead zone",
+  "fr": "Tête et rover : zone morte",
+  "it": "Testa e rover: zona morta",
+  "rm": "Chau e rover: zona morta"
+ },
+ "Kopf: hoch / runter umkehren": {
+  "en": "Head: invert up / down",
+  "fr": "Tête : inverser haut / bas",
+  "it": "Testa: invertire su / giù",
+  "rm": "Chau: invertir si / giu"
+ },
+ "Kopiert": {
+  "en": "Copied",
+  "fr": "Copié",
+  "it": "Copiato",
+  "rm": "Copià"
+ },
+ "Kopiert die Werte als Text, ohne Namen. Klemmt etwas, diesen Text schicken.": {
+  "en": "Copies the values as text, without names. If something does not work, send this text.",
+  "fr": "Copie les valeurs en texte, sans noms. En cas de problème, envoyer ce texte.",
+  "it": "Copia i valori come testo, senza nomi. Se qualcosa non va, inviare questo testo.",
+  "rm": "Copiescha las valurs sco text, senza nums. Sch'insatge na funcziunescha betg, trametter quest text."
+ },
+ "Schieben": {
+  "en": "Push",
+  "fr": "Pousser",
+  "it": "Spingere",
+  "rm": "Stuschar"
+ },
+ "Tasten:": {
+  "en": "Buttons:",
+  "fr": "Touches :",
+  "it": "Tasti:",
+  "rm": "Tastas:"
+ },
+ "Werte kopieren": {
+  "en": "Copy values",
+  "fr": "Copier les valeurs",
+  "it": "Copiare i valori",
+  "rm": "Copiar las valurs"
+ },
+ "%s=%d min=%d max=%d": {
+  "en": "%s=%d min=%d max=%d",
+  "fr": "%s=%d min=%d max=%d",
+  "it": "%s=%d min=%d max=%d",
+  "rm": "%s=%d min=%d max=%d"
+ },
+ "ALT": {
+  "en": "ALT",
+  "fr": "ALT",
+  "it": "ALT",
+  "rm": "ALT"
+ },
+ "CTRL": {
+  "en": "CTRL",
+  "fr": "CTRL",
+  "it": "CTRL",
+  "rm": "CTRL"
+ },
+ "ESC": {
+  "en": "ESC",
+  "fr": "ESC",
+  "it": "ESC",
+  "rm": "ESC"
+ },
+ "FIT": {
+  "en": "FIT",
+  "fr": "FIT",
+  "it": "FIT",
+  "rm": "FIT"
+ },
+ "MENU": {
+  "en": "MENU",
+  "fr": "MENU",
+  "it": "MENU",
+  "rm": "MENU"
+ },
+ "ROLL": {
+  "en": "ROLL",
+  "fr": "ROLL",
+  "it": "ROLL",
+  "rm": "ROLL"
+ },
+ "ROT": {
+  "en": "ROT",
+  "fr": "ROT",
+  "it": "ROT",
+  "rm": "ROT"
+ },
+ "RX": {
+  "en": "RX",
+  "fr": "RX",
+  "it": "RX",
+  "rm": "RX"
+ },
+ "RY": {
+  "en": "RY",
+  "fr": "RY",
+  "it": "RY",
+  "rm": "RY"
+ },
+ "RZ": {
+  "en": "RZ",
+  "fr": "RZ",
+  "it": "RZ",
+  "rm": "RZ"
+ },
+ "SHIFT": {
+  "en": "SHIFT",
+  "fr": "SHIFT",
+  "it": "SHIFT",
+  "rm": "SHIFT"
+ },
+ "SpaceMouse Pro (%s)": {
+  "en": "SpaceMouse Pro (%s)",
+  "fr": "SpaceMouse Pro (%s)",
+  "it": "SpaceMouse Pro (%s)",
+  "rm": "SpaceMouse Pro (%s)"
+ },
+ "SpaceMouse: ": {
+  "en": "SpaceMouse: ",
+  "fr": "SpaceMouse: ",
+  "it": "SpaceMouse: ",
+  "rm": "SpaceMouse: "
+ },
  "Pflanzen im Spiel": {
   "en": "Plants in the game",
   "fr": "Plantes en jeu",

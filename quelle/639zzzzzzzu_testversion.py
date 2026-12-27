@@ -64,7 +64,8 @@ LOCK_DENY_PATHS.update(TESTV_PATHS)
 TESTV_SKIP = {"motionwatch.log", "update_guard.json", "update_bad.json", "run_state.json", "start_hang.txt", "start_hang.txt.old",
            "restart_time.json", "zusatz_restart.json", "entwickler_kopie.json", "testversion.json", "testversion_zurueck.json",
            "testversion_zurueck.json.old", "feedback_outbox.json", "motionwatch_settings.backup.json",
-           "motionwatch_settings.before_import.json", "motionwatch_settings.json"}
+           "motionwatch_settings.before_import.json", "motionwatch_settings.json",
+           "anzeige_ansicht.html"}                             # the own view of the owner (ANZEIGE_FILE, 639sb)
 TESTV_LOGIN_KEYS = {"web_pw_hash", "users", "trusted", "app_keys", "guest_token", "ext_token", "shortcut_token", "lock_pin", "protect_pin"}
 TESTV_PUSH_KEYS = {"telegram_token", "pushover_token", "email_password", "notify_url", "ntfy_topic_info", "ntfy_topic_geraet", "ntfy_topic_claude"}
 TESTV_SECRET_RE = re.compile(r"(token|api_key|apikey|cloud_key|secret|password|_pass$|_pw$|(^|_)key$)")

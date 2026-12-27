@@ -1,10 +1,10 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 26.12.2026 · Version **3.138.0** · MoveEye **5.39.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 27.12.2026 · Version **3.140.0** · MoveEye **5.40.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
-## NEU (Nr. sim-37, erster Teil): Pflanzen springen nicht mehr bei Wind
+## NEU (Nr. sim-46, vorher sim-37 / sim-41): Pflanzen springen nicht mehr bei Wind, Schalter «Pflanzen im Spiel»
 - **Ursache:** alle Pflanzen-Shader rechneten `TIME * (x + wind / 60)`: neuer Wind → die Phase sprang um TIME × Änderung (nach 20 Min. bei
   jeder Böe), dazu ein Sprung beim Überlauf von TIME nach 3600 s. Gemessen mit `werkzeuge/sim_pflanzen_test.gd` (mit Bild).
 - **Jetzt:** ein gemeinsamer, aufsummierter Takt: `wind_fx.gd _takt()` → `global uniform` pflanzen_takt / _wind / _weg (project.godot
@@ -17,6 +17,21 @@ Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weite
   echter Erkennung gilt immer Normal. Test `werkzeuge/pflanzen_schalter_test.gd`.
 - Kein Pausenmenü haben «Frei erkunden», die frühere Tour, die Ferienpark-Aufgaben und «Entkomme der Kamera»: dort nur System → Grafik.
 - Zelte, Tücher, Fahnen, Wasser, Wetter: unverändert (tent_wind und zeltstoff rechnen weiter mit TIME × Wind).
+- **Vergleichswerte ab jetzt** (Fehlalarm-Vergleich mit echter Erkennung, 3 Läufe je Fassung, HP): Personen erkannt **35 von 54** (vorher 44 von 54; Tag mit
+  Wind 18 von 35, Nacht 17 von 19), falsche Personen-Meldungen 4 (vorher 9). Ursache des Unterschieds offen. Der Besitzer hat es so angenommen (sim-46):
+  Spätere Fassungen werden mit diesen Werten verglichen, nicht mit den alten.
+
+## NEU 3.140.0 (real-sim-31400, 27.12.2026): SpaceMouse Pro, SpaceMouse nie als Controller
+
+- **Freigabe:** Besitzer, Nr. sim-39, sim-44 und sim-45. Stand `wip-sim-spacemouse` b7bd57cb, Vorlauf 52090915798 grün.
+- **Inhalt:** SpaceMouse Pro für Ansicht oder Kopf und Rover (`scripts/spacemouse.gd`, Hilfsprogramm `beilagen/spacemouse/`), ab Werk aus. Alle Stellen fragen Controller über `scripts/pads.gd` ab, die SpaceMouse steht nie darin (Test `pads_test.gd`).
+- **Offen:** alles am echten Gerät (Kennung unter Windows, Drehrichtungen, Treiber), Rumantsch nicht gegengelesen.
+
+## NEU 3.139.0 (real-sim-31390, 27.12.2026): Simulator startet hell
+
+- **Freigabe:** Besitzer, Nr. sim-40 und sim-43. Stand `wip-sim-hell` 8024c5ee, Vorlauf 52083862086 grün (33 Simulator-Tests).
+- **Inhalt:** 12:00 Uhr beim Start, bei jedem neuen Platz (auch «Mein Zuhause bauen» und eigene 3D-Datei) und bei «Frei erkunden»; danach gilt die eingestellte Zeit. «Echte Uhrzeit», Geschichten und Nacht-Runden unverändert.
+- **Offen:** echtes iPhone und iPad, Rumantsch nicht gegengelesen. «Pflanzen im Spiel» (sim-37, sim-41) ist nicht dabei.
 
 ## NEU 3.138.0 (real-sim-31380, 26.12.2026): Stil «Kacheln» für alle Menüs, fünf Korrekturen
 

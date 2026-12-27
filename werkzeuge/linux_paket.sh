@@ -76,6 +76,21 @@ if [ -n "${PS5_BRUECKE_LINUX:-}" ]; then
 else
 	echo "Hinweis: ohne PS5-Brücke für Linux (PS5_BRUECKE_LINUX nicht gesetzt)"
 fi
+# SpaceMouse Linux (Freigabe Nr. sim-39): gleiches Muster (Workflow «SpaceMouse», SPACEMOUSE_LINUX), auch oben im Ordner; die Regel
+# 70-moveeye-spacemouse.rules richtet moveeye-hp-update ein (HP_FASSUNG 11, streng geprüft).
+if [ -n "${SPACEMOUSE_LINUX:-}" ]; then
+	if ! { [ -s "$SPACEMOUSE_LINUX" ] && head -c 20 "$SPACEMOUSE_LINUX" | od -An -tx1 | tr -d ' \n' | grep -q '^7f454c460201' &&
+			[ "$(od -An -tx1 -j18 -N2 "$SPACEMOUSE_LINUX" | tr -d ' \n')" = "3e00" ]; }; then
+		echo "SPACEMOUSE_LINUX fehlt oder ist keine x86_64-ELF-Datei: $SPACEMOUSE_LINUX"; exit 1
+	fi
+	cp "$SPACEMOUSE_LINUX" "$W/MoveEyeSim3D/spacemouse.x86_64"
+	cp "$R/simulator3d/beilagen/spacemouse/LIESMICH.md" "$W/MoveEyeSim3D/spacemouse_LIESMICH.md"
+	cp "$R/simulator3d/beilagen/spacemouse/70-moveeye-spacemouse.rules" "$W/MoveEyeSim3D/"
+	chmod 755 "$W/MoveEyeSim3D/spacemouse.x86_64"
+	chmod 644 "$W/MoveEyeSim3D/spacemouse_LIESMICH.md" "$W/MoveEyeSim3D/70-moveeye-spacemouse.rules"
+else
+	echo "Hinweis: ohne SpaceMouse für Linux (SPACEMOUSE_LINUX nicht gesetzt)"
+fi
 chmod 755 "$W/MoveEyeSim3D/MoveEyeSim3D.x86_64" "$W/MoveEyeSim3D/installieren.sh" "$W/MoveEyeSim3D/kiosk_ein.sh" \
 	"$W/MoveEyeSim3D/kiosk_aus.sh" "$W/MoveEyeSim3D/kiosk_sitzung.sh" "$W/MoveEyeSim3D/controller_koppeln.sh" \
 	"$W/MoveEyeSim3D/hp_knoepfe.sh" "$W/MoveEyeSim3D/hp_aus.sh" "$W/MoveEyeSim3D/hp_chiaki.sh"

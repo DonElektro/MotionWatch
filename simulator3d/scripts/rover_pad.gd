@@ -79,6 +79,8 @@ func command() -> Vector2:
 	if main.explore != null and main.explore.on:          # 3D-3.55: exploring - also W A S D and the game controller
 		k += main.explore.command()
 	k += pd
+	if main.get("spacemouse") != null:
+		k += main.spacemouse.fahren()                         # SpaceMouse «Kopf und Rover» (nur der Mover, nie eine Figur)
 	if dragging:
 		k = Vector2(-knob.y, knob.x)
 	if k == Vector2.ZERO and main.patrol != null and main.patrol.active:   # 3D-3.61: the patrol drives (a hand on the stick wins)

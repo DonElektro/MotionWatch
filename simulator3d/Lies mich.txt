@@ -494,6 +494,14 @@ MEHR SPIEL (ab 3D-3.25) – alles einzeln ein- und ausschaltbar (Spiel → Extra
 - 🏆 Rangliste des Abends über alle Runden, mit Rekorden; am nächsten Tag beginnt sie neu.
 - 🎯 Handicap für geübte Spieler (in MoveEye einstellbar, oder automatisch für den Ersten der Rangliste).
 
+NEU IN 3.140.0
+3.140.0: SpaceMouse Pro als zusätzliche Steuerung (Windows und Simulator-PC, nicht im Browser): Du bewegst damit die Ansicht, auch im Roboter-Labor, oder den Kopf und den Rover. Beides ist ab Werk aus und einzeln einschaltbar. Der Controller geht daneben weiter. · Fehler behoben: Mit eingesteckter SpaceMouse wirkte der Controller, als hätte er Drift, und der Wagen fuhr von selbst. Die SpaceMouse zählt jetzt nirgends mehr als Controller. Wer den Fehler hatte, kalibriert den Controller am besten einmal neu.
+So testest du: Controller und SpaceMouse einstecken, Simulator starten, beide nicht berühren: Der Wagen steht → Mover → Controller → SpaceMouse: beide Funktionen einschalten, «Gerät erkannt» erscheint → Kappe in alle Richtungen bewegen, dann MENU, FIT und 1 bis 4, auch im Roboter-Labor → klemmt etwas: «Werte kopieren».
+
+NEU IN 3.139.0
+3.139.0: Der Simulator startet hell: Beim Start, bei jedem neuen Platz und bei «Frei erkunden» ist es 12:00 Uhr. Danach gilt die Zeit, die du einstellst. Ist «Echte Uhrzeit» eingeschaltet, gilt weiter die echte Zeit; Geschichten und Nacht-Runden behalten ihre eigene Uhrzeit.
+So testest du: Uhr auf Nacht stellen und den Simulator neu starten: Es ist 12:00 → Nacht einstellen und einen anderen Schlafplatz wählen: Es bleibt Nacht → einen anderen Platz wählen oder «Frei erkunden» antippen: Es ist 12:00.
+
 NEU IN 3.138.0
 3.138.0: Neuer Stil «Kacheln» für alle Menüs: grosse Kacheln mit Symbol, hell oder dunkel, am Handy gut lesbar; «Klassisch» (ab Werk) und «Liste» bleiben, der Stil gilt je Gerät · Camp aufstellen am Handy: Die Leiste steht in zwei Reihen und verdeckt nichts mehr · Frei erkunden: Die Meldung bei einem Fund wartet, bis Rucksack oder Tagestouren zu sind · Entdeckungsbuch passt ganz aufs Handy · Bergtal: Die Entdeckung mit dem verspäteten Murmeltier gelingt wieder, nicht im Winter und bei Dunkelheit · Leere Kästchen auf manchen PCs sind jetzt gezeichnete Symbole.
 So testest du: System → Grafik → Stil «Kacheln» wählen → am Handy unten die fünf Knöpfe antippen, dann ☰ und ? → «Frei erkunden»: Rucksack öffnen, Camp und Einmannzelt aufstellen → «Mehr» → Werkstatt → «Verkabeln»: den Plan seitlich ziehen → zurück auf «Klassisch»: alles sieht aus wie vorher.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Test «Puls»: Linie unter der Versionsnummer und Punkt bei LIVE (Teil 530, Besitzer 26.12.2026).
+"""Test «Puls»: Linie unter der Versionsnummer und Punkt bei LIVE (Teile 510 / 530, Besitzer 26. / 27.12.2026).
 
 Der Puls schlägt nur, wenn wirklich neue Daten ankommen (gute Antwort von /api/state); nichts läuft von selbst weiter.
 Startet MoveEye ohne Fenster mit der Demo und prüft im Browser (Handy 390 × 844), das Programm wird dafür echt angehalten (SIGSTOP):
@@ -11,9 +11,13 @@ Startet MoveEye ohne Fenster mit der Demo und prüft im Browser (Handy 390 × 84
   4. Tab versteckt und zurück, Handy geschlafen (Zeitsprung): nie kurz rot
   5. «Bewegung reduzieren»: nur die Farbe
   6. 390 und 393 px: eine Zeile mit und ohne Radio in Klassisch, Liste, Kacheln, hell und dunkel; «120 s» verschiebt nichts;
-     andere Seiten ohne Puls
+  8. ab 5.41.0 (haupt-35): jede Seite mit der Versionsnummer im Kopf hat den Puls – alle Reiter und Unterreiter (aus der Leiste gelesen) in
+     drei Stilen, 390 und 393 px, mit und ohne Radio, dazu jede Seite aus «Mehr» und «Werkzeuge» im HTML
+  9. eine Seite ohne /api/state (Mehr): Schlag je Antwort von /api/version, rund eine Abfrage pro Sekunde, nie zwei zugleich, auch bei
+     langsamen Antworten; angehalten orange / rot mit Sekunden; 401 / 500 sind keine Daten; versteckt, im Fenster von «Mehr» und unter
+     einem Fenster über den ganzen Schirm keine Abfrage
 
-  python3 werkzeuge/puls_test.py [--datei X.py] [--bilder ORDNER] [--ohne-messung]
+  python3 werkzeuge/puls_test.py [--datei X.py] [--bilder ORDNER] [--ohne-messung] [--nur start|seiten]
 """
 import argparse
 import glob
@@ -38,7 +42,12 @@ INIT = """try{if(!sessionStorage.getItem('pt')){sessionStorage.setItem('pt','1')
   // («DEMO» beside the version is only in the demo and takes the place of the buttons on a phone: hidden here)
   performance.now = () => b0 + (N() - a0) * window.__v + window.__off;
   // open questions counted in the page itself, from the call until answer / body / abort (the browser reports an abort outside a moment late: 27.12.2026)
-  window.fetch = function (u, o) { if (!String(u).startsWith('/api/state?lang=')) return F.apply(this, arguments);
+  // the question of the pulse on the pages without /api/state: /api/version with a time limit (the check for a new version has none)
+  window.__vn = 0; window.__vauf = 0; window.__vmax = 0;
+  window.fetch = function (u, o) { if (String(u) === '/api/version' && o && o.signal) {
+      window.__vn++; window.__vmax = Math.max(window.__vmax, ++window.__vauf); let zu = () => { window.__vauf--; zu = () => {}; };
+      return holen(u, o).then(r => { if (!r.ok) zu(); const J = r.json.bind(r); r.json = () => J().finally(() => zu()); return r; }, x => { zu(); throw x; }); }
+    if (!String(u).startsWith('/api/state?lang=')) return F.apply(this, arguments);
     window.__max = Math.max(window.__max, ++window.__auf); let zu = () => { window.__auf--; zu = () => {}; };
     return holen(u, o).then(r => { const J = r.json.bind(r); r.json = () => J().finally(() => zu()); return r; }, x => { zu(); throw x; }); };
   const holen = async function (u, o) { {
@@ -47,7 +56,7 @@ INIT = """try{if(!sessionStorage.getItem('pt')){sessionStorage.setItem('pt','1')
     return F(u, o); };
   document.addEventListener('DOMContentLoaded', () => { const B = document.body;
     new MutationObserver(L => L.forEach(m => window.__log.push([Math.round(N()), m.attributeName === 'data-mb' ? 'schlag' : B.dataset.mp]))).observe(B, {attributes: true, attributeFilter: ['data-mp', 'data-mb']});
-    const s = document.createElement('style'); s.textContent = '#g2-ov,#g2-spot,#g2-bub,#gd-card,.g2-tt,[class*=g2-tt],header h1 .badge{display:none!important}'; document.head.appendChild(s); });
+    const s = document.createElement('style'); s.textContent = '#g2-ov,#g2-spot,#g2-bub,#gd-card,.g2-tt,[class*=g2-tt],header h1 .badge,header h1 .mwk-chips{display:none!important}'; document.head.appendChild(s); });
 })();"""
 LAGE = """() => { const q = s => document.querySelector(s), r = e => { if (!e || !e.getClientRects().length) return null; const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom].map(x => Math.round(x * 10) / 10); };
   const v = q('header h1 .ver'), L = q('.vtag .live'), P = L && getComputedStyle(L, '::before'), sv = q('.mpv svg'), S = q('.mpv .mps'), T = q('.mpv .mpt'), z = q('.mpz'), f = q('.mpf');
@@ -69,13 +78,105 @@ def farbe(s):
     return "gruen" if g > r * 1.3 and g > b * 1.2 else "rot" if r > g * 1.6 and r > b * 1.5 and g < r * .66 and g - b < r * .2 else "orange" if r > g > b else "grau"
 
 
-def eine_zeile(z):
-    """the pulse sits under the number, the buttons stand beside it on the same line, nothing overlaps or sticks out"""
+ZWEI_ZEILEN = {"/sim"}         # the symbols of the bar stand among the buttons there: two lines since before the pulse (measured with 5.40.0, 27.12.2026)
+
+
+def eine_zeile(z, zwei=False):
+    """the pulse sits under the number, the buttons stand beside it on the same line, nothing overlaps or sticks out
+    (zwei: the buttons stand on their own line below)"""
     if not (z["ver"] and z["svg"] and z["knoepfe"]):
         return False
     v, m = z["ver"], (z["h1"][1] + z["h1"][3]) / 2
+    if zwei:
+        m, v = (z["knoepfe"][0][1] + z["knoepfe"][0][3]) / 2, [v[0], v[1], 0, v[3]]
+        if any(k[1] < v[3] for k in z["knoepfe"]):
+            return False
     return (z["breit"] <= 0 and all(abs((k[1] + k[3]) / 2 - m) < 12 and k[0] >= v[2] - .5 and k[2] <= 394 for k in z["knoepfe"])
-            and z["svg"][0] >= v[0] - 1 and z["svg"][2] <= v[2] + 1 and v[1] >= z["kopf"][1] and v[3] <= z["kopf"][3])
+            and z["svg"][0] >= v[0] - 1 and z["svg"][2] <= z["ver"][2] + 1 and v[1] >= z["kopf"][1] and v[3] <= z["kopf"][3])
+
+
+RADIO = "h => { const r = document.querySelector('#mwk-radio'); if (r) { Object.defineProperty(r, 'hidden', {configurable: true, get: () => !h, set: () => {}}); r.toggleAttribute('hidden', !h); } }"
+SICHT = """() => { window.__sicht = v => { Object.defineProperty(document, 'hidden', {configurable: true, get: () => !v}); Object.defineProperty(document, 'visibilityState', {configurable: true, get: () => v ? 'visible' : 'hidden'});
+  document.dispatchEvent(new Event('visibilitychange')); }; }"""
+
+
+def andere_seiten(seite, setzen, op, base, proc, bild):
+    """8. and 9.: the pages besides Live / Schutz / Einstellungen"""
+    def holen(p):
+        try:
+            with op.open(base + p, timeout=60) as r:
+                return r.read().decode("utf-8", "replace") if "text/html" in (r.headers.get("Content-Type") or "") else ""
+        except Exception as e:
+            print("     (%s: %s)" % (p, str(e)[:80])); return ""
+
+    print("8. alle Seiten mit der Versionsnummer")
+    leiste, html = ["/"], {"/": holen("/")}
+    for p in leiste:                                             # the tabs and their sub tabs, read from the bar itself
+        html.setdefault(p, holen(p))
+        for nav in re.findall(r'<nav class="(?:sub)?nav">.*?</nav>', html[p], re.S):
+            leiste += [h for h in dict.fromkeys(re.findall(r'<a href="(/[a-z0-9_/-]*)"', nav)) if h not in leiste]
+    ok(len(leiste) >= 12 and {"/zones", "/cams", "/more", "/help", "/lastnight"} <= set(leiste), "%d Reiter und Unterreiter: %s" % (len(leiste), " ".join(leiste)))
+    mehr = [h for q in ("/more", "/tools") for h in re.findall(r'href="(/[a-z0-9_/-]+)"', html.get(q) or holen(q)) if not re.match(r"/(api|tv|k|g|p|x|na|l|game|static|i18n|app-icon|logout)(/|$)", h)]
+    for p in dict.fromkeys(mehr):
+        html.setdefault(p, holen(p))
+    kopf = [p for p, h in html.items() if '<span class="ver">' in h]; ohne = [p for p in kopf if html[p].count("window.MWP = {") != 1]
+    ok(len(kopf) >= len(leiste) and not ohne, "%d Seiten zeigen die Versionsnummer, jede hat den Puls genau einmal%s" % (len(kopf), ", ohne: " + " ".join(ohne) if ohne else ""))
+    for stil, th in (("classic", "dark"), ("apple", "light"), ("kacheln", "dark")):
+        setzen(**{"mw-stil": stil, "mw-theme": th}); ctx, pg = seite("/more")
+        for p in leiste:
+            if p in ("/", "/protect", "/settings"):
+                continue                                         # (parts 1 to 7)
+            pg.goto(base + p, wait_until="domcontentloaded"); fehlt = []
+            try:
+                pg.wait_for_function("() => document.body.dataset.mp === 'ok'", timeout=3000 if ohne else 15000)
+            except Exception:
+                ok(False, "%s, %s: %s kein Puls" % (stil, th, p)); continue
+            pg.wait_for_timeout(700)
+            for w in (390, 393):
+                pg.set_viewport_size({"width": w, "height": 844})
+                for radio in (False, True):
+                    pg.evaluate(RADIO, radio); pg.wait_for_timeout(120); z = pg.evaluate(LAGE)
+                    if not (eine_zeile(z, p in ZWEI_ZEILEN) and bool(z["radio"]) == radio and farbe(z["farbe"]) == "gruen" and z["puls"] and z["label"] == "Pi verbunden"):
+                        fehlt.append("%d px %s Radio %s" % (w, "mit" if radio else "ohne", json.dumps({k: z[k] for k in ("ver", "svg", "h1", "kopf", "radio", "knoepfe", "breit", "farbe", "label")})))
+            bild(pg, "seite_%s_%s" % (stil, p.strip("/").replace("/", "_"))); ok(not fehlt, "%s, %s: %s %s, grün %s" % (stil, th, p, "Knöpfe wie bisher in der zweiten Zeile" if p in ZWEI_ZEILEN else "eine Zeile", "; ".join(fehlt)))
+        ctx.close()
+    setzen(**{"mw-stil": "classic", "mw-theme": "dark"})
+
+    print("9. Mehr: fragt selbst")
+    ctx, pg = seite("/more"); log = lambda: pg.evaluate("() => window.__log.splice(0)"); vn = lambda: pg.evaluate("() => window.__vn")
+    try:
+        pg.wait_for_function("() => document.body.dataset.mp === 'ok'", timeout=15000)
+    except Exception:
+        ok(False, "Mehr: kein Puls"); ctx.close(); return
+    pg.wait_for_timeout(2500); log(); a0 = vn(); pg.wait_for_timeout(10000); S, k = sum(x[1] == "schlag" for x in log()), vn() - a0; z = pg.evaluate(LAGE)
+    ok(7 <= k <= 11 and abs(S - k) <= 1 and "none" not in z["anim"][1], "rund eine Abfrage pro Sekunde, ein Schlag je Antwort (%d Abfragen, %d Schläge in 10 s)" % (k, S))
+    pg.wait_for_timeout(3000); os.kill(proc.pid, signal.SIGSTOP)
+    try:
+        pg.wait_for_timeout(5500); zo = pg.evaluate(LAGE); pg.wait_for_timeout(6500); zr = pg.evaluate(LAGE); L = log(); bild(pg, "mehr_rot")
+    finally:
+        os.kill(proc.pid, signal.SIGCONT)
+    letzte = max([x[0] for x in L if x[1] == "schlag"] or [0]); t = {k: next((x[0] - letzte for x in L if x[1] == k and x[0] >= letzte), -1) for k in ("alt", "aus")}
+    print("     MESSWERT: orange nach %d ms, rot nach %d ms seit den letzten Daten" % (t["alt"], t["aus"]))
+    ok(2900 <= t["alt"] <= 3700 and 7900 <= t["aus"] <= 8700 and zo["mp"] == "alt" and farbe(zo["farbe"]) == "orange" and zo["zahl"] == z["zahl"], "angehalten: orange nach rund 3 s, rot nach rund 8 s")
+    ok(zr["mp"] == "aus" and farbe(zr["farbe"]) == "rot" and zr["flach"] and not zr["puls"] and not zr["zahl"] and re.match(r"^1[0-3] s$", zr["sek"]) and zr["ver"] == z["ver"], "rot, flach, «%s» statt der Versionsnummer, nichts verschoben" % zr["sek"])
+    pg.wait_for_timeout(3000); ok(pg.evaluate(LAGE)["mp"] == "ok", "weiter: wieder grün")
+    pg.evaluate("() => { window.__verz = 1500; }"); pg.wait_for_timeout(3000); log(); pg.wait_for_timeout(9000); L = log()
+    ok(not any(x[1] in ("alt", "aus") for x in L) and sum(x[1] == "schlag" for x in L) >= 4, "1,5 s Verzögerung: bleibt grün")
+    pg.evaluate("() => { window.__verz = 9000; }"); pg.wait_for_timeout(14000); pg.evaluate("() => { window.__verz = 0; }"); pg.wait_for_timeout(7000)
+    for c in (401, 500):
+        pg.evaluate("c => { window.__code = c; }", c); pg.wait_for_timeout(1000); log(); pg.wait_for_timeout(3500)
+        ok(pg.evaluate("() => document.body.dataset.mp") == "alt" and not any(x[1] == "schlag" for x in log()), "Antwort %d zählt nicht als Daten" % c)
+        pg.evaluate("() => { window.__code = 0; }"); pg.wait_for_timeout(2500)
+    pg.evaluate(SICHT); pg.evaluate("() => __sicht(false)"); pg.wait_for_timeout(300); a0 = vn(); log(); pg.wait_for_timeout(10000); k = vn() - a0; L = log()
+    pg.evaluate("() => __sicht(true)"); pg.wait_for_timeout(2500); L += log()
+    ok(k == 0, "versteckt: keine Abfrage in 10 s (%d)" % k)
+    ok(not any(x[1] in ("alt", "aus") for x in L) and pg.evaluate("() => document.body.dataset.mp") == "ok", "zurück: nie rot, nie orange, gleich wieder grün")
+    pg.evaluate("() => MWFX.openFrame('/radio', 'Radio')"); pg.wait_for_timeout(4000); a0 = vn(); log(); pg.wait_for_timeout(4000)
+    f = pg.evaluate("() => { const w = document.querySelector('#fx-frame iframe'); return w && w.contentWindow.__vn; }")
+    ok(vn() == a0 and f == 0, "Fenster über dem ganzen Schirm: weder die Seite dahinter noch die im Fenster fragt (%s, %s)" % (vn() - a0, f))
+    pg.go_back(); pg.wait_for_timeout(3000); L = log()
+    ok(not any(x[1] in ("alt", "aus") for x in L) and pg.evaluate("() => document.body.dataset.mp") == "ok", "Fenster zu: gleich wieder grün")
+    mx = pg.evaluate("() => window.__vmax"); ok(mx == 1, "nie mehr als eine offene Abfrage (höchstens %d)" % mx); ctx.close()
 
 
 def main():
@@ -83,6 +184,7 @@ def main():
     ap.add_argument("--datei", default="")
     ap.add_argument("--bilder", default="")
     ap.add_argument("--ohne-messung", action="store_true", help="die Messung mit 2 bis 5 s Verzögerung auslassen")
+    ap.add_argument("--nur", choices=("start", "seiten"), default="", help="nur die Startseite (1–7) oder nur die übrigen Seiten (8–9)")
     a = ap.parse_args()
     datei = os.path.abspath(a.datei or os.environ.get("MW") or max(glob.glob(os.path.join(REPO, "webcam_bewegung_*_*_*.py")),
                             key=lambda p: [int(x) for x in re.findall(r"(\d+)_(\d+)_(\d+)\.py$", p)[0]]))
@@ -116,6 +218,9 @@ def main():
                     pg.screenshot(path=os.path.join(a.bilder, name + ".png"), clip={"x": 0, "y": 0, "width": 390, "height": 150})
             log = lambda pg: pg.evaluate("() => window.__log.splice(0)")
             setzen(**{"mw-stil": "classic", "mw-lang": "de", "mw-theme": "dark"})
+            if a.nur == "seiten":
+                andere_seiten(seite, setzen, op, base, proc, bild); br.close()
+                ok(not js, "keine JavaScript-Fehler %s" % js[:3]); return schluss()
             ctx, pg = seite()
             n = {"max": 0, "alle": 0}; offen = set()
 
@@ -213,8 +318,9 @@ def main():
                     ok(f == {"alt": "orange", "aus": "rot"}, "%s, %s: Farben %s" % (stil, th, f))
                     ctx.close()
             setzen(**{"mw-stil": "classic", "mw-theme": "dark"})
-            ctx, pg = seite("/help"); pg.wait_for_timeout(1500)
-            ok(pg.evaluate("() => !document.querySelector('.mpv') && !!document.querySelector('header h1 .ver')"), "Anleitung: Kopf ohne Puls"); ctx.close(); br.close()
+            if a.nur != "start":
+                andere_seiten(seite, setzen, op, base, proc, bild)
+            br.close()
             ok(not js, "keine JavaScript-Fehler %s" % js[:3])
         return schluss()
     finally:

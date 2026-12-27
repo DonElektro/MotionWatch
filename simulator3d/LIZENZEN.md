@@ -20,6 +20,12 @@ Geprüft und **nicht** verwendet (30.10.2026):
 Wer später ein fertiges CC0-Modell (glTF/GLB) einbauen will: hier mit Quelle, Autor und Lizenz eintragen;
 bei CC-BY zusätzlich den Namensnachweis in «Über MoveEye» und «Lies mich» aufnehmen.
 
+## SpaceMouse-Hilfsprogramm (Windows) – `beilagen/spacemouse/`
+
+Die Windows-Fassung enthält das Paket **hidapi 0.16.0** (Cython-Anbindung an HIDAPI, github.com/trezor/cython-hidapi), wahlweise BSD, GPLv3
+oder HIDAPI-Lizenz, hier unter **BSD**; der Lizenztext liegt als `LIZENZ_hidapi.txt` im Paket. Die Linux-Fassung braucht kein fremdes
+Paket. Die Tabelle der Achsen und Tasten ist nach pyspacemouse 2.2.0 (MIT) nachgeschlagen, kein Code übernommen.
+
 ## Klänge der Trailer (ab 01.11.2026) – `klang/`, `scripts/trailer_ton.gd`
 
 Musik und Geräusche der beiden Trailer sind aus freien Aufnahmen gebaut (`werkzeuge/klang_bauen.py`): Streicher, Pauken,

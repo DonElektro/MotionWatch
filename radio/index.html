@@ -1,0 +1,110 @@
+<!doctype html>
+<!-- Mini-Seite «Radio Pilatus»: ein Knopf für Play und Pause. Öffentlich über GitHub Pages (.github/workflows/funk_pages.yml).
+     Die Adresse des Senders kommt aus dem offenen Verzeichnis radio-browser.info (gleiche Suche wie in MoveEye), sonst RESERVE.
+     Das Berg-Symbol ist eine eigene Zeichnung, nicht das Logo des Senders. Test: werkzeuge/radio_seite_test.py -->
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#14161a">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; media-src https:; connect-src https://*.api.radio-browser.info; base-uri 'none'; form-action 'none'">
+<title>Radio Pilatus</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 52'%3E%3Crect width='52' height='52' rx='13' fill='%237d131b'/%3E%3Ccircle cx='38' cy='15' r='5' fill='%23ffc83d'/%3E%3Cpath d='M6 41 20 19l7 10 5-6 14 18z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+html,body{height:100%;margin:0}
+body{background:#14161a;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;color-scheme:dark}
+main{box-sizing:border-box;width:100%;max-width:400px;background:#b3202a;border-radius:20px;padding:16px;display:grid;grid-template-columns:52px minmax(0,1fr) 64px;gap:14px;align-items:center}
+main>svg{display:block;width:52px;height:52px}
+h1{margin:0;font-size:20px;font-weight:600;line-height:1.25}
+p{margin:2px 0 0;font-size:15px;line-height:1.3}
+button{width:64px;height:64px;border:0;border-radius:50%;background:#ffc83d;color:#2b1d00;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:active{background:#e5af22}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button svg{width:30px;height:30px;fill:currentColor}
+@media(max-width:350px){body{padding:8px}main{padding:12px;gap:10px;grid-template-columns:44px minmax(0,1fr) 60px}main>svg{width:44px;height:44px}button{width:60px;height:60px}h1{font-size:18px}}
+</style>
+</head>
+<body>
+<main>
+<svg viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="13" fill="#7d131b"/><circle cx="38" cy="15" r="5" fill="#ffc83d"/><path d="M6 41 20 19l7 10 5-6 14 18z" fill="#fff"/><path d="m20 19-5 8 4-2 3 3 3-2z" fill="#b9c4d0"/></svg>
+<div><h1>Radio Pilatus</h1><p id="z" aria-live="polite">aus</p></div>
+<button id="k" type="button" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="f" d="M7 4v16l13-8z"/></svg></button>
+</main>
+<script>
+(function () {
+  "use strict";
+  var NAME = "Radio Pilatus", RESERVE = "https://stream.streambase.ch/radiopilatus/mp3-192/direct/";
+  var SERVER = ["de1", "de2", "all"], WARTEN = 15000;
+  var PLAY = "M7 4v16l13-8z", PAUSE = "M6 4h4v16H6zM14 4h4v16h-4z";
+  var z = document.getElementById("z"), k = document.getElementById("k"), f = document.getElementById("f");
+  var ms = "mediaSession" in navigator ? navigator.mediaSession : null;
+  var ton = new Audio(), adressen = [RESERVE], an = false, nr = 0, uhr = 0, versuch = 0;
+  ton.preload = "none";
+
+  function zeige(text) {
+    z.textContent = text;
+    f.setAttribute("d", an ? PAUSE : PLAY);
+    k.setAttribute("aria-label", an ? "Pause" : "Play");
+    if (ms) { ms.playbackState = an ? "playing" : "paused"; }
+  }
+  function trennen() {                 // ends the stream, nothing keeps loading
+    clearTimeout(uhr);
+    versuch += 1;
+    ton.pause();
+    if (ton.hasAttribute("src")) { ton.removeAttribute("src"); ton.load(); }
+  }
+  function aus(text) { an = false; trennen(); zeige(text || "aus"); }
+  function weiter() {                  // this address failed: next one, then «geht nicht»
+    if (!an) { return; }
+    nr += 1; versuch += 1;             // an error is reported twice (play() and «error»): count it once
+    if (nr < adressen.length) { verbinde(); } else { aus("geht nicht"); }
+  }
+  function warte() { clearTimeout(uhr); uhr = setTimeout(weiter, WARTEN); }
+  function verbinde() {
+    zeige("verbindet");
+    warte();
+    ton.src = adressen[nr];
+    var v = ++versuch, p = ton.play();
+    if (p) { p.catch(function (e) { if (v === versuch && e.name !== "AbortError") { weiter(); } }); }
+  }
+  function start() {
+    if (an) { return; }
+    an = true; nr = 0;
+    if (ms && window.MediaMetadata) { ms.metadata = new MediaMetadata({title: NAME, artist: "Live"}); }
+    verbinde();
+  }
+  ton.addEventListener("playing", function () { if (an) { clearTimeout(uhr); nr = 0; zeige("spielt"); } });
+  ton.addEventListener("waiting", function () { if (an) { zeige("verbindet"); warte(); } });
+  ton.addEventListener("ended", weiter);
+  ton.addEventListener("error", function () { if (an && ton.hasAttribute("src") && ton.error && z.textContent === "spielt") { weiter(); } });
+  // paused from outside (phone call, headphones): also end the stream
+  ton.addEventListener("pause", function () { if (an && z.textContent === "spielt" && !ton.ended && !ton.error) { aus(); } });
+  k.addEventListener("click", function () { if (an) { aus(); } else { start(); } });
+  if (ms) {
+    [["play", start], ["pause", function () { aus(); }], ["stop", function () { aus(); }]].forEach(function (a) {
+      try { ms.setActionHandler(a[0], a[1]); } catch (e) { /* not supported */ }
+    });
+  }
+  window.addEventListener("pagehide", function (e) { if (!e.persisted) { trennen(); } });
+
+  // Asked when the page opens, not when tapping: iPhone only allows sound directly after the tap.
+  function suche(i) {
+    if (i >= SERVER.length || !window.fetch) { return; }
+    fetch("https://" + SERVER[i] + ".api.radio-browser.info/json/stations/search?name=" + encodeURIComponent(NAME) +
+          "&countrycode=CH&hidebroken=true&order=votes&reverse=true&limit=10")
+      .then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); })
+      .then(function (l) {
+        var neu = l.filter(function (s) { return String(s.name).trim().toLowerCase() === NAME.toLowerCase(); })
+          .map(function (s) { return String(s.url_resolved || s.url || ""); })
+          .filter(function (u) { return /^https:\/\//.test(u); }).slice(0, 2);
+        if (neu.length && !an) { adressen = neu.concat(neu.indexOf(RESERVE) < 0 ? [RESERVE] : []); }
+      })
+      .catch(function () { suche(i + 1); });
+  }
+  suche(0);
+}());
+</script>
+</body>
+</html>

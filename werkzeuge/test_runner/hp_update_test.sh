@@ -167,7 +167,7 @@ export MOVEEYE_HP_XAUTH="$W/xauth"
 printf '#!/bin/sh\necho neu\n' > "$W/sim.x86_64"
 # PS5-Brücke Linux (HP_FASSUNG 10): eine Ersatz-Programmdatei mit dem Kopf einer x86_64-ELF, damit die Regel ins Paket kommt
 { printf '\x7fELF\x02\x01\x01\x00'; head -c 10 /dev/zero; printf '\x3e\x00'; head -c 44 /dev/zero; } > "$W/ps5_bruecke.x86_64"
-PS5_BRUECKE_LINUX="$W/ps5_bruecke.x86_64" bash "$R/werkzeuge/linux_paket.sh" "$W/sim.x86_64" "$W/q/main/simulator3d/MoveEyeSim3D_Linux.zip" > /dev/null || fehler "linux_paket.sh"
+PS5_BRUECKE_LINUX="$W/ps5_bruecke.x86_64" SPACEMOUSE_LINUX="$W/ps5_bruecke.x86_64" bash "$R/werkzeuge/linux_paket.sh" "$W/sim.x86_64" "$W/q/main/simulator3d/MoveEyeSim3D_Linux.zip" > /dev/null || fehler "linux_paket.sh"
 python3 - "$R/quelle/380_updates.py" "$W" <<'EOF'
 import hashlib, json, os, re, sys
 src, w = sys.argv[1:]
@@ -263,7 +263,7 @@ grep -q "systemctl enable bluetooth.service" "$W/aufrufe.txt" && ! grep -q "syst
 	&& ok "bluetooth.service eingeschaltet, nicht gestartet (startet nur mit Adapter)" || fehler "bluetooth.service"
 if compgen -G '/sys/class/bluetooth/hci*' >/dev/null; then echo "  (dieser Rechner hat einen Bluetooth-Adapter: «ohne Adapter» hier nicht prüfbar)"
 else ! grep -q "systemctl start --no-block moveeye-controller-koppeln.service" "$W/aufrufe.txt" && ok "ohne Bluetooth-Adapter: der Dienst wird nicht gestartet (kein Fehler, keine Wartezeit)" || fehler "Dienst ohne Adapter gestartet"; fi
-grep -q "^HP_FASSUNG=10 " "$U" && [ "$(cat "$X/var/lib/moveeye-hp-update/fassung")" = 10 ] && ok "HP_FASSUNG 10 gemerkt" || fehler "HP_FASSUNG"
+grep -q "^HP_FASSUNG=11 " "$U" && [ "$(cat "$X/var/lib/moveeye-hp-update/fassung")" = 11 ] && ok "HP_FASSUNG 11 gemerkt" || fehler "HP_FASSUNG"
 # 4c. Knöpfe des Simulator-PCs (HP_FASSUNG 8): Ausschalten, Browser
 [ "$(stat -c %U:%a "$KL/hp_knoepfe.sh")" = root:755 ] && [ "$(stat -c %U:%a "$KL/hp_aus.sh")" = root:755 ] && [ "$(stat -c %U:%a "$KL/browser_leiste.py")" = root:644 ] \
 	&& cmp -s "$KL/hp_aus.sh" "$R/simulator3d/beilagen_linux/hp_aus.sh" && cmp -s "$KL/hp_knoepfe.sh" "$R/simulator3d/beilagen_linux/hp_knoepfe.sh" \
@@ -340,6 +340,26 @@ ps5_teil
 rm -f "$W/pr/60-moveeye-ps5-bruecke.rules"
 ps5_teil
 [ ! -e "$W/pz/regel" ] && [ ! -s "$W/pz.log" ] && ok "Sim-Fassung ohne PS5-Brücke: nichts, keine Meldung" || fehler "ohne Regel"
+# 4e. SpaceMouse (HP_FASSUNG 11): Regel aus dem signierten Paket, streng geprüft wie die der PS5-Brücke
+SMQ="$R/simulator3d/beilagen/spacemouse/70-moveeye-spacemouse.rules"
+SMZ="$X/etc/udev/rules.d/70-moveeye-spacemouse.rules"
+cmp -s "$SMZ" "$SMQ" && [ "$(stat -c %U:%a "$SMZ")" = root:644 ] && ok "SpaceMouse: Regel aus dem signierten Paket eingerichtet (root, 644, unverändert)" || { fehler "SpaceMouse-Regel"; ls -la "$X/etc/udev/rules.d"; }
+sed -n '/^SM_REGEL_ZEILE=/p; /^neu_ist() {/,/^}/p; /^einspielen() {/,/^}/p; /^spacemouse_udev() {/,/^}/p' "$T" > "$W/sm_teil.sh"
+sm_probe() {   # sm_probe ja|nein BESCHREIBUNG: $W/pr/70-moveeye-spacemouse.rules wurde vorher geschrieben
+	local da=nein
+	rm -rf "$W/pz"; mkdir -p "$W/pz"; : > "$W/aufrufe.txt"
+	PATH="$B:$PATH" bash -c 'log() { echo "$*"; }; GEAENDERT=0; source "$2"; SM_REGEL="$1/regel"; spacemouse_udev "$3"' _ "$W/pz" "$W/sm_teil.sh" "$W/pr" > "$W/pz.log" 2>&1
+	[ -e "$W/pz/regel" ] && grep -qx "udevadm trigger --subsystem-match=hidraw" "$W/aufrufe.txt" && da=ja
+	[ "$da" = "$1" ] && { [ "$1" = ja ] || [ ! -s "$W/aufrufe.txt" ]; } && ok "SpaceMouse-Regel: $2" || { fehler "SpaceMouse-Regel: $2"; cat "$W/pz.log"; }
+}
+SMP="$W/pr/70-moveeye-spacemouse.rules"
+cp "$SMQ" "$SMP"; sm_probe ja "Gegenprobe, die echte geht durch"
+sed 's/ATTRS{idProduct}=="c62b", //' "$SMQ" > "$SMP"; sm_probe nein "alle Geräte des Herstellers abgelehnt"
+sed 's/TAG+="uaccess"/MODE="0666"/' "$SMQ" > "$SMP"; sm_probe nein "MODE=0666 abgelehnt"
+{ cat "$SMQ"; echo 'KERNEL=="hidraw*", RUN+="/bin/true"'; } > "$SMP"; sm_probe nein "zweite Zeile mit RUN+= abgelehnt"
+sed 's/$/\r/' "$SMQ" > "$SMP"; sm_probe nein "Windows-Zeilenenden abgelehnt"
+rm -f "$SMP"; ln -s "$SMQ" "$SMP"; sm_probe nein "Verknüpfung ohne Wirkung"
+rm -f "$SMP"; sm_probe nein "Sim-Fassung ohne SpaceMouse: nichts"
 : > "$W/aufrufe.txt"
 # 5. Bildschirm für Tests
 KT="$X/etc/moveeye-kiosk-test.conf"

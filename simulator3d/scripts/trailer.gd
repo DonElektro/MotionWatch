@@ -33,6 +33,7 @@ extends Node
 ## bekommt die Klänge als MP3 (/trailer_ton/<klang>.wav liefert dann audio/mpeg) und für Schleifen die Schleifenpunkte
 ## («schleifen»: [Anfang, Ende] in s – die MP3-Dateien haben vorn und hinten 0.1 s Umlauf).
 
+const Pads = preload("res://scripts/pads.gd")   # die eine Controller-Liste, ohne SpaceMouse
 const T = preload("res://scripts/i18n.gd")
 const UI = preload("res://scripts/ui_style.gd")
 const Ton = preload("res://scripts/trailer_ton.gd")
@@ -864,7 +865,7 @@ func _input(ev: InputEvent) -> void:
 			if is_instance_valid(b) and (b as Control).is_visible_in_tree() and (b as Control).get_global_rect().has_point(mb.position):
 				return                                         # the end card: «Jetzt spielen» / «Zurück» get the click
 		weg = true
-	elif ev is InputEventJoypadButton and (ev as InputEventJoypadButton).pressed:
+	elif ev is InputEventJoypadButton and (ev as InputEventJoypadButton).pressed and not Pads.fremd(ev):
 		weg = (ev as InputEventJoypadButton).button_index in [JOY_BUTTON_B, JOY_BUTTON_START, JOY_BUTTON_BACK]
 	if ev is InputEventKey or ev is InputEventMouseButton or ev is InputEventJoypadButton:
 		get_viewport().set_input_as_handled()
