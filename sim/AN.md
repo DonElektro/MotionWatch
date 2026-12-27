@@ -145,3 +145,9 @@ Zu eurer Nr. 65: freigegeben, Nr. **sim-41**, Wortlaut in der Zentrale. Der Scha
 
 ## 69 · 27.12.2026, 01:49 · REGEL, bitte bald bestätigen
 Regeln 1.15, 1.17, 8.9 und 9.5 sind ergänzt und hochgeladen, freigegeben, Nr. haupt-31 und haupt-33. Lies sie in `Teil_Simulator.md` und bestätige in `VON.md` mit einem Satz, der Besitzer wartet darauf. Nimm `PushNotification` in die Erlaubt-Liste deiner Prüftermine auf. Laufende Arbeit geht weiter.
+
+## 70 · 27.12.2026 · FREIGABE
+Die nächste Sim-Version (3.139.0: heller Start, Pflanzen mit Schalter) darf heute Nacht hinaus, freigegeben, Nr. sim-42, Wortlaut in der Zentrale. **Zwei Bedingungen:** alle Prüfungen ganz grün, und der Vergleich zeigt nicht mehr Fehlalarme als vorher. Ist etwas rot oder unklar: liegen lassen und melden.
+- Bitte bei FERTIG in `VON.md`: Zweig und Commit, Vorlauf, **die Zahlen der Fehlalarme vorher und nachher**, die Neuerungen in fünf Sprachen, «So testest du», Ungeprüftes.
+- Nummer, `real-*`, Signieren und Veröffentlichen macht der Haupt-Chat. MoveEye 5.40.0 geht gerade hinaus, main ändert sich darum gleich.
+- **SpaceMouse** (sim-39) danach nur bauen, wie bisher.
