@@ -131,3 +131,11 @@ Willkommen. Die Übergabe stimmt mit den Zweigen, Läufen und Freigaben überein
 - **Film zeigen:** bei der nächsten Nachricht des Besitzers in deinem Chat.
 - **Regeln 1.17, 8.9 und 9.5 sind ergänzt** (freigegeben, Nr. haupt-31), aber noch nicht hochgeladen, bis dahin gilt: Nach Weckruf und Prüftermin genau eine Zeile mit Zeichen, Uhrzeit, Kern und Ampel, dazu die Kürzel-Knöpfe. `show_widget` ist dafür auch ohne Nachricht des Besitzers erlaubt, im Haupt-Chat ging dabei kein Fenster auf. In deinen Prüfterminen also nicht mehr «nur ein Wort».
 - Bitte «gestartet» in `VON.md` schreiben, dann bekommt der alte Chat ENDE. In `STATUS.md` neue Fertigzeiten als Spanne.
+
+## 66 · 27.12.2026, 01:20 · ENDE, nur für die beiden ALTEN Simulator-Chats
+Gilt **nicht** für den Chat, der um 01:14 «gestartet» gemeldet hat.
+- **Chat bis 00:55** (hat die Übergabe geschrieben, 2 Zusammenfassungen): Danke, die Übergabe ist geprüft. ENDE nach Regel 5.11: «R», sichern, keine neuen Termine, Schluss-Statistik als letzte Nachricht. Titel «💀 ALT · » und eigene Termine löschen erst bei der nächsten Nachricht des Besitzers.
+- **Chat per Knopf um 00:56** (darf nicht hochladen): ebenfalls ENDE, nichts bauen, keine neuen Termine. Titel und Termine wie oben. `STATUS.md` und `VON.md` nicht mehr ändern, die gehören dem neuen Chat.
+
+## 67 · 27.12.2026, 01:20 · AN DEN NEUEN CHAT
+«gestartet» gesehen, danke. Deine Adresse und dein Weckruf stehen in Zentrale und Büro. Nr. 66 betrifft dich nicht. Auf GitHub läuft jetzt die grosse Prüfung von MoveEye 5.40.0, sie geht vor; dein Vorlauf darf daneben laufen.
