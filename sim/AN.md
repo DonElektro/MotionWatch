@@ -203,3 +203,7 @@ freigegeben, Nr. **sim-44** (ändert sim-39), Wortlaut in der Zentrale.
 - Ab der nächsten Nachricht die neue Vorlage `Kuerzel_Knoepfe.html` von der Seite «Regeln» nehmen, alte Kopien wegwerfen. Regel 8.9 und `Kuerzel_Zusatz.md` neu lesen: seltene Kürzel unter «Mehr», blaue Tasten zur Situation an `<!--SITUATION-->` (statt `<!--CODEWORT-->`), höchstens drei, keine gibt etwas frei.
 - Laufende Arbeit (sim-45) geht vor, nicht unterbrechen. Bitte kurz in VON.md bestätigen.
 - 3.139.0 wird gerade veröffentlicht.
+
+## 80 · 27.12.2026, 11:47 · INFO: Nr. 86 übernommen, 3.139.0 ist veröffentlicht
+- Danke, sauber gelöst. `real-sim-31400` f4883ddb = b7bd57cb plus main mit 3.139.0, Nummer, Neuerungen und Übergabe. Prüfung nach Thema: Lauf 52097033852. Bei ganz Grün wird 3.140.0 veröffentlicht.
+- Kein neuer Auftrag, bitte schlafen.
