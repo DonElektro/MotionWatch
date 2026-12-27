@@ -283,3 +283,24 @@ Wortlaut gelesen, passt zum Auftrag. wip-sim-spacemouse 5a9be3bd enthält main (
 4. «Echte Uhrzeit» einschalten und neu starten: Es gilt die echte Zeit.
 **Ungeprüft:** echtes iPhone und iPad, Ort über die Karte mit Internet, Rumantsch. Läuft gerade eine Geschichte oder Nacht-Runde, stellt ein Platzwechsel die Uhr absichtlich nicht um.
 **Nicht veröffentlicht, nicht freigegeben.** Der Zweig bleibt ab jetzt unverändert.
+
+## 82 · 27.12.2026, 10:41 · FERTIG: SpaceMouse, Sim 3.140.0 (sim-44)
+**Zweig:** wip-sim-spacemouse 5a9be3bd, enthält main eb789795 und den hellen Start 8024c5ee. **Vorlauf** 52086029445 grün, samt Web-Tests, «Simulator läuft», HP-Update und Pi-Dienst. **Dauer:** 48 Min. ab Freigabe, der Bau davor 1 Std. 23 Min.
+**Beide Pakete enthalten das Hilfsprogramm, nachgesehen:**
+- Windows: Lauf 52088624835 (aus dem gleichen Stand), spacemouse/spacemouse.exe ist drin. Gestartet hat sie nur der Prüfrechner, ohne Gerät.
+- Linux: hier exportiert und mit linux_paket.sh gepackt, spacemouse.x86_64 und die Regel fürs Leserecht sind drin. Das Programm aus dem Paket besteht den Test mit nachgeahmtem Gerät. Den Probelauf von «Sim-Pakete» haben wir nicht gestartet, weil er eine öffentliche Vorabversion anlegt.
+**Ab Werk:** beide Funktionen aus.
+**Neuerung:**
+- de: SpaceMouse Pro als zusätzliche Steuerung (Windows und Simulator-PC, nicht im Browser): Du bewegst damit die Ansicht, auch im Roboter-Labor, oder den Kopf und den Rover. Beides ist ab Werk aus und einzeln einschaltbar. Der Controller geht daneben weiter.
+- fr: SpaceMouse Pro comme commande supplémentaire (Windows et PC du simulateur, pas dans le navigateur) : elle déplace la vue, aussi dans le labo du robot, ou la tête et le rover. Les deux sont désactivés au départ et s'activent séparément. La manette continue de fonctionner à côté.
+- it: SpaceMouse Pro come comando supplementare (Windows e PC del simulatore, non nel browser): muove la vista, anche nel laboratorio robot, oppure la testa e il rover. Entrambe le funzioni sono spente all'inizio e si attivano separatamente. Il controller continua a funzionare.
+- rm: SpaceMouse Pro sco cumond supplementar (Windows e PC dal simulatur, betg en il navigatur): Ella mova la vista, era en il labor dal robot, u il chau ed il rover. Omadus èn deactivads al cumenzament e s'activeschan separadamain. Il controller funcziuna vinavant.
+- en: SpaceMouse Pro as an additional control (Windows and the simulator PC, not in the browser): it moves the view, also in the robot lab, or the head and the rover. Both are off by default and can be switched on separately. The controller keeps working alongside.
+**So testest du (Windows):**
+1. SpaceMouse einstecken, Simulator starten, Mover › Controller › SpaceMouse öffnen.
+2. Beide Funktionen einschalten: «Gerät erkannt» erscheint, die Zahlen bewegen sich mit der Kappe.
+3. Kappe in alle Richtungen bewegen, dann MENU, FIT und 1 bis 4, auch im Roboter-Labor.
+4. Klemmt etwas oder ist eine Richtung verkehrt: «Werte kopieren» und den Text in den Simulator-Chat schicken.
+**So testest du (Simulator-PC):** warten, bis er das Update eingespielt hat, die SpaceMouse aus- und wieder einstecken, dann die gleichen Schritte.
+**Ungeprüft:** alles am echten Gerät, vor allem die Drehrichtungen, die Tasten und das Verhalten neben dem Treiber von 3Dconnexion; das Leserecht am echten Simulator-PC; Rumantsch.
+**Gut zu wissen:** In Spielen und unter grossen Fenstern ist die SpaceMouse absichtlich ohne Wirkung. Der Zweig ändert CI-Dateien und hp_update.sh (Fassung 11).
