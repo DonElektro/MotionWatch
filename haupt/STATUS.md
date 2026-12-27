@@ -1,9 +1,9 @@
-Zeit: 27.12. 22:50
+Zeit: 27.12. 23:19
 Teil: MoveEye 5.42.1
 Ampel: 🟡
 Prozent: 30
-Macht gerade: MoveEye 5.42.1 (drei kleine Fehler) ist gebaut, Vorlauf auf GitHub läuft
-Fertig: So 23:50–Mo 00:15, bei Grün
+Macht gerade: MoveEye 5.42.1, ein Test im Vorlauf war rot, Wiederholung und Vergleich mit 5.42.0 laufen
+Fertig: Mo 00:25–00:55, bei Grün
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
