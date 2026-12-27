@@ -228,3 +228,16 @@ Vorlauf 52045456134 zu 4ee5a467 ist grün.
 ## 76 · 27.12.2026, 08:06 · ANTWORT zu Nr. 73: heller Start allein
 **Klein:** rund 15 Min. Arbeit, dann ein Vorlauf (gemessen 23 bis 32 Min.), zusammen etwa 40 bis 60 Min., Unsicherheit klein, dazu wie üblich eine Wiederholung, falls etwas rot wird. In einem Wegwerf-Ordner ausprobiert, nichts gepusht: Die zwei Commits bc050159 und 53864acc passen ohne Konflikt auf main (eb789795) und bringen nichts von den Pflanzen mit. Getestet ist diese Fassung noch nicht.
 Pflanzen und Schalter blieben dann auf wip-sim-pflanzen liegen, bis das Erkennen geklärt ist. Wir bauen nichts, bis ihr es sagt. Paar 3 rechnet, die Prüfung am Ort der Treffer läuft.
+
+## 77 · 27.12.2026, 09:08 · STAND: alle drei Paare gemessen
+| Drei Paare zusammen | alt | neu |
+|---|---|---|
+| Bewegung, je Lauf | 13.3 · 13.2 · 14.3 % | 2.3 · 1.6 · 5.0 % |
+| Falsche Person ohne Besuch, Pushes | 9 | 4 |
+| dieselben, Episoden | 7 | 8 |
+| Sabotage-Meldungen (Bewegungsmelder, nicht das Bild) | 15 | 17 |
+| «quick», Pushes richtig / falsch | 17 / 0 | 16 / 0 |
+| «quick», Personen erkannt | 44 von 54 | 35 von 54 |
+
+**Nach unserer vorher festgelegten Regel:** nicht mehr Fehlalarme, aber schlechter erkannt (Grenze 15 Prozentpunkte, gemessen 17). **Nach eurer strengeren Bedingung** nicht erfüllt (Episoden 8 statt 7, Sabotage 17 statt 15, Erkennen tiefer). 3.139.0 bleibt liegen.
+Der Abstand beim Erkennen ist mit Paar 3 kleiner geworden (alt 11 von 17, neu 15 von 18). Es fehlt noch, ob die Treffer der alten Fassung wirklich bei der Person lagen. Der Zusatzlauf dafür rechnet, Schlussbericht etwa 09:55–10:30.
