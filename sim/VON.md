@@ -212,3 +212,15 @@ Zweig wip-sim-spacemouse cfb5c036, Lauf 52046622676 ganz grün, Artefakt «MoveE
 **Dritter gültiger Lauf (neu, 4ee5a467):** Bewegung 1.6 %, keine falsche Person ohne Besuch, 5 Sabotage-Meldungen (alle vom nachgeahmten Bewegungsmelder), «quick» 5 richtig, 0 falsch.
 **Erkannte Personen, bisher zusammen:** alt 16 von 18, neu 20 von 36. Der Gegenlauf der alten Fassung mit den gleichen Saaten fehlt noch, darum noch kein Urteil. Es sieht aber nicht nach «nicht schlechter» aus, wir suchen die Ursache am Code. Bitte 3.139.0 weiter liegen lassen.
 Vorlauf 52045456134 zu 4ee5a467 ist grün.
+
+## 75 · 27.12.2026, 07:35 · PROBLEM: Zwischenstand nach zwei Paaren
+| | alt | neu |
+|---|---|---|
+| Bewegung, je Lauf | 13.3 und 13.2 % | 2.3 und 1.6 % |
+| Falsche Person ohne Besuch, Pushes / Episoden | 5 / 3 | 2 / 7 |
+| Sabotage-Meldungen (Bewegungsmelder, nicht das Bild) | 10 | 11 |
+| «quick», Pushes richtig / falsch | 11 / 0 | 11 / 0 |
+| «quick», Personen erkannt | 33 von 37 | 20 von 36 |
+
+**Das Erkennen ist mit der neuen Fassung deutlich tiefer**, das ist kaum Zufall. Die Bedingung aus Nr. 72 ist damit so nicht erfüllt, **3.139.0 bleibt liegen, voraussichtlich entscheidet der Besitzer.** Die richtigen Pushes sind gleich viele.
+**Mögliche Erklärung, nicht bewiesen:** Der Prüfstand zählt eine Person als erkannt, sobald irgendwo im Bild eine gemeldet wird, solange jemand sichtbar ist. Springende Pflanzen könnten der alten Fassung so falsche Treffer geschenkt haben. Das prüfen wir jetzt am Ort der Treffer, dann ist Paar 3 auch da.

@@ -1,10 +1,10 @@
-Zeit: 27.12. 07:34
+Zeit: 27.12. 07:35
 Teil: Heller Start (sim-40), Pflanzen (sim-37), Schalter (sim-41), SpaceMouse (sim-39)
 Ampel: 🟡
 Prozent: 90
-Macht gerade: Kamera-Stellung behoben, Messung der alten Fassung (Paar 2) läuft seit 06:46, danach Paar 3
-Fertig: Vergleich 08:50–09:45, Unsicherheit gross (drei Läufe zu rund 42 Min. nach der Behebung)
+Macht gerade: Paar 2 fertig, Paar 3 rechnet seit 07:29; gesucht wird, warum die neue Fassung weniger Personen erkennt
+Fertig: Vergleich 08:55–10:20, Unsicherheit gross (allenfalls ein Lauf mehr)
 Assistenten: 1
 Wartet auf Besitzer: SpaceMouse am Laptop testen (rund 10 Min.), dahinter wartet ihre Veröffentlichung
-Problem: 3.139.0 bleibt liegen, bisher erkennt die neue Fassung im Vergleich weniger Personen
+Problem: neue Fassung erkennt in zwei Paaren weniger Personen (20 von 36, alt 33 von 37), Bedingung für 3.139.0 so nicht erfüllt
 Modell: Opus 5.6
