@@ -5775,6 +5775,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `sprache_handy_test.py` – Test Vorlesen am Handy (iPhone / Safari) und «Jetzt am Gerät zuhören (Test)» ohne Popup – Besitzer 03.12.2026 (MoveEye 4.37.0).
 - `sprachen_tour_test.py` – Test «Sprachen-Rundgang» (Teil 639zzm): Französisch, Italienisch und Romanisch am Handy.
 - `stand.py` – Zeiten für den «St»: gemessen statt geschätzt (Besitzer 23.12.2026: «Zeiten im St rechnet ein Skript»).
+- `start_hell_test.gd` – CI: --fixed-fps 60
 - `start_sicher_test.py` – Test «Start nach Stromausfall» (Teile 010, 040, 390, 578, 120, 140) – das echte Programm mit eigenem Ordner, eigenem Port und einem
 - `startbilder_test.py` – Test «🏞 Startseite: Bilder» (MoveEye Teil 639zzzzf) – eigene Fotos für die Startseite der Homepage, gegen einen falschen
 - `state_haenger_test.py` – /api/state darf nie hängen (5.23.0, Teile 550 / 020): Funktionen, die /api/state ruft, schreiben ins Protokoll, und

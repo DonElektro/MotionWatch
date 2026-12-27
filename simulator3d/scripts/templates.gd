@@ -280,7 +280,7 @@ func _open_scene(id: String) -> void:
 		visible = false
 		main.open_map()
 		return
-	main.set_scene(id)
+	main.platz_laden(id)
 	_say(T.t("Szene «%s» geladen.", [id]) + ((" " + T.t(SCENE_INFO[id])) if UI.kacheln and SCENE_INFO.has(id) else ""))   # («Kacheln»: the whole text)
 	_paint_scenes()
 
@@ -319,7 +319,7 @@ func _tab_own() -> void:
 	h.add_child(b)
 	var o := Button.new()
 	o.text = T.t("Szene «Meine Vorlage» zeigen")
-	o.pressed.connect(func(): main.set_scene("vorlage"); _say(T.t("Szene «Meine Vorlage» geladen.")))
+	o.pressed.connect(func(): main.platz_laden("vorlage"); _say(T.t("Szene «Meine Vorlage» geladen.")))
 	h.add_child(o)
 	var f := Button.new()
 	f.text = T.t("Ordner öffnen")

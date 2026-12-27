@@ -170,10 +170,10 @@ func _register_controls() -> void:
 	for s in Worlds.SHOWN:                        # 3D-4.x Welten: only the worlds and the tools (the old scenes are places in them)
 		sc.append([s, main.Scenes.name_of(s)])
 	var ex := {"expert": true}
-	main.add_control("select", "scene", "Szene", func(): return Worlds.world_of(main.scene), func(v): main.set_scene(v), "Szene", {"options": sc})
+	main.add_control("select", "scene", "Szene", func(): return Worlds.world_of(main.scene), func(v): main.platz_laden(v), "Szene", {"options": sc})
 	for w in Worlds.WORLDS:                       # «Ort in dieser Welt»: the old scenes of this world (one select per world)
 		main.add_control("select", "welt_ort_" + w, "Ort in dieser Welt", func(): return main.scene if Worlds.is_place(main.scene) else "",
-				func(v): main.set_scene(str(v) if str(v) != "" else w), "Szene", {"options": Worlds.place_options(w)})
+				func(v): main.platz_laden(str(v) if str(v) != "" else w), "Szene", {"options": Worlds.place_options(w)})
 		main.controls[-1]["only"] = func(): return Worlds.world_of(main.scene) == w
 	main.add_control("toggle", "welt_solo", "Alte Szenen allein laden (ohne Welt drumherum – für Prüfstand-Vergleiche)", func(): return main.welt_solo,
 			func(v): main.welt_solo = bool(v); main.set_scene(main.scene), "Szene", {"expert": true})
@@ -728,10 +728,7 @@ func _load_settings() -> void:
 	for k in ["ex_maggie", "ex_blinki", "ex_mw_sieht", "ex_auge", "ex_kraft_echt", "ex_ankunft"]:
 		main.set(k, bool(main.get(k)))
 	if d.has("hour_now") and not "--hour" in OS.get_cmdline_user_args() and not "--hour" in OS.get_cmdline_args() and not main.real_time:
-		# 3D-3.76: the time as it was set; a short break (update, restart) - the clock went on meanwhile, like outside
-		main.speed = clampf(float(d.get("speed_now", 1.0)), 1.0, 120.0)
-		var gap: float = Time.get_unix_time_from_system() - float(d.get("hour_at", 0))
-		main.set_hour(float(d["hour_now"]) + (gap * main.speed / 3600.0 if gap >= 0.0 and gap < 1800.0 else 0.0))
+		main.speed = clampf(float(d.get("speed_now", 1.0)), 1.0, 120.0)   # sim-40: nur das Tempo - die Uhr beginnt bei jedem Start um 12:00 (main._ready)
 
 
 func _save_settings() -> void:
@@ -742,7 +739,7 @@ func _save_settings() -> void:
 		d[k] = main._perf_orig[k]
 	if main._grafik_keep != "":
 		d["grafik_mode"] = main._grafik_keep
-	d["hour_now"] = snappedf(main.hour(), 0.001)               # 3D-3.76: the time of the scene stays after a restart
+	d["hour_now"] = snappedf(main.hour(), 0.001)               # (sim-40: nur noch zum Nachsehen, der Start beginnt um 12:00)
 	d["hour_at"] = int(Time.get_unix_time_from_system())
 	d["speed_now"] = main.speed
 	d["pad_inv_y_werk"] = 1                                    # der Umzug von «Y umkehren» ist gemacht (_load_settings)
