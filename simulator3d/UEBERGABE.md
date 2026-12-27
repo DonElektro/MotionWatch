@@ -11,7 +11,11 @@ Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weite
   [shader_globals]) → `shaders/pflanzen_wind.gdshaderinc`. In Pflanzen-Shadern **nie TIME**, sondern `x * pf_t() + k * pf_w()`; neue Tempi
   müssen ganze Vielfache von 1 / 200 (Zeit) bzw. 1 / 24000 (Wind) sein, sonst springt es, wenn der Takt von vorn beginnt (der Test prüft es).
 - «wind» am Material heisst nur noch: 0 = steht still, sonst bewegt. Stärke kommt für alle weich aus `wind_fx.gd` (`TRAEGE`).
-- **Vorbereitet, ohne Schalter:** `wind_fx.staerke`, `tempo`, `flattern` (1 = normal, 0 = still), wechseln weich.
+- **Schalter «Pflanzen im Spiel»** (`pflanzen_spiel.gd`, `main.pflanzen_spiel`, ab Werk Normal): Aus 0 / 0 / 0 · Ruhig 0.2 / 0.25 / 0 · Normal 1 / 1 / 1
+  (`wind_fx.staerke`, `tempo`, `flattern`, wechseln weich). In jedem Pausenmenü (`padmap.pause_schluss`, `kit_hud.gd`) und bei System → Grafik.
+- `pflanzen_spiel.spiel(main)` = die gemeinsame Abfrage «wird gespielt»: **ein neues Spiel braucht dort eine Zeile**. Ohne Spiel und bei der Patrouille mit
+  echter Erkennung gilt immer Normal. Test `werkzeuge/pflanzen_schalter_test.gd`.
+- Kein Pausenmenü haben «Frei erkunden», die frühere Tour, die Ferienpark-Aufgaben und «Entkomme der Kamera»: dort nur System → Grafik.
 - Zelte, Tücher, Fahnen, Wasser, Wetter: unverändert (tent_wind und zeltstoff rechnen weiter mit TIME × Wind).
 
 ## NEU 3.138.0 (real-sim-31380, 26.12.2026): Stil «Kacheln» für alle Menüs, fünf Korrekturen
