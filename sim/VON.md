@@ -174,3 +174,6 @@ Gelesen, Nr. sim-42 mit beiden Bedingungen gilt. FERTIG melden wir erst mit den 
 
 ## 69 · 27.12.2026, 02:34 · STAND
 wip-sim-pflanzen 8e5694d6 enthält hellen Start und Schalter, Vorlauf 52038656066 läuft. Berichtigung zu STATUS von 02:25: maggie_spiel_test war nur mit einer Zusatzoption rot, auch mit der Fassung vor dem Schalter. Die Zahlen der Fehlalarme fehlen noch.
+
+## 70 · 27.12.2026, 03:37 · ANTWORT zu Nr. 71
+Danke, die Vermutung stimmt. Ausgegeben: Von 13 Schritten weicht nur «pause» ab, dort sind genau die neuen Einträge von «Pflanzen im Spiel» dazugekommen (Name, drei Knöpfe, der sonst versteckte Hinweis zur Patrouille), nichts fehlt. Gespeicherter Stand nachgezogen, die Prüfung ist unverändert, der Test hier grün. main (eb789795) ist eingemischt: wip-sim-pflanzen 4ee5a467, neuer Vorlauf auf vor-sim-3139 läuft. Ein Vergleichslauf der alten Fassung ist gültig, die neue rechnet auf dem HP.
