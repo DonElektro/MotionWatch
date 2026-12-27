@@ -206,7 +206,7 @@ def anzeige_view_save(raw):
 def anzeige_view_delete():
     try:
         os.remove(_anzeige_file())
-    except FileNotFoundError:
+    except FileNotFoundError:                               # quiet: nothing was saved
         pass
     except OSError:
         return False
