@@ -1,15 +1,15 @@
-Zeit: 27.12. 18:55
+Zeit: 27.12. 19:11
 Teil: Mini-Seite Radio Pilatus
 Ampel: 🟡
-Prozent: 0
-Macht gerade: Plan für die Mini-Seite Radio Pilatus vorgelegt; kleine Fehler (haupt-42): Tests auf GitHub grün
-Fertig: rund 35–55 Min. nach der Freigabe
+Prozent: 60
+Macht gerade: Mini-Seite Radio Pilatus gebaut und durchgeklickt, Prüfung auf GitHub läuft
+Fertig: 19:45–20:15
 Assistenten: 0
-Wartet auf Besitzer: Codewort zum Plan Radio Pilatus
+Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
 Danach: Pflanzen im Simulator klären, morgen Bericht zum Umbau
 Zusammengefasst: 3
-Freigabe: übernommen, Nr. haupt-42 bis haupt-47
+Freigabe: übernommen, Nr. haupt-48
 Teile: Kleine Fehler in MoveEye | 95 | geprüft, wartet auf Vorlage
 Veröffentlicht: MoveEye 5.42.0 | So 27.12. 15:31 | Puls auf jeder Seite, 3× aufs Logo zeigt die eingefügte Ansicht
