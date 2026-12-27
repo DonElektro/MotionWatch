@@ -90,3 +90,6 @@ Danke, Meldung gelesen: Ab jetzt führt die Zentrale die Stände nach, der Haupt
 
 ## 29 · 27.12.2026, 16:41 · REGEL
 Regeln 3.3, 3.5 und 6.1 sind ergänzt: Nach dem Codewort zum Bauen weckt der Berater den zuständigen Chat gleich selbst, die Termine bleiben als Sicherheit. Freigegeben, Nr. haupt-43 und haupt-44. Für die Neben-Chats ändert sich sonst nichts.
+
+## 30 · 27.12.2026, 17:43 · REGEL
+Der Chat-Wechsel ist vereinfacht, freigegeben, Nr. haupt-47. Neu sind 5.6 bis 5.8, 5.14 und 8.9: Jeder neue Chat liest seine Adresse selbst aus, während eines Wechsels ersetzt die Wechsel-Box die Kürzel-Box, und der alte Chat prüft vor dem Beenden, ob der neue läuft. Bitte vor dem nächsten Wechsel `Anlass_Wechsel.md` lesen, jetzt ist nichts zu tun.
