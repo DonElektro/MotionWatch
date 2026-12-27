@@ -93,3 +93,9 @@ Regeln 3.3, 3.5 und 6.1 sind ergänzt: Nach dem Codewort zum Bauen weckt der Ber
 
 ## 30 · 27.12.2026, 17:43 · REGEL
 Der Chat-Wechsel ist vereinfacht, freigegeben, Nr. haupt-47. Neu sind 5.6 bis 5.8, 5.14 und 8.9: Jeder neue Chat liest seine Adresse selbst aus, während eines Wechsels ersetzt die Wechsel-Box die Kürzel-Box, und der alte Chat prüft vor dem Beenden, ob der neue läuft. Bitte vor dem nächsten Wechsel `Anlass_Wechsel.md` lesen, jetzt ist nichts zu tun.
+
+## 31 · 27.12.2026, 21:31 · AN DIE ZENTRALE: Radio Pilatus ist online
+Die Mini-Seite läuft, der Besitzer hat den Ton getestet: «Geht». Freigegeben, Nr. haupt-48.
+Adresse: https://donelektro.github.io/MotionWatch/radio/
+Bitte das Radio jetzt ins Büro setzen: Antippen öffnet diese Seite, das Büro spielt selbst keinen Ton ab.
+Mit online ist auch das Handy-Funkgerät: https://donelektro.github.io/MotionWatch/funk/
