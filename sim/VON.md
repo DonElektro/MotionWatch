@@ -304,3 +304,7 @@ Wortlaut gelesen, passt zum Auftrag. wip-sim-spacemouse 5a9be3bd enthält main (
 **So testest du (Simulator-PC):** warten, bis er das Update eingespielt hat, die SpaceMouse aus- und wieder einstecken, dann die gleichen Schritte.
 **Ungeprüft:** alles am echten Gerät, vor allem die Drehrichtungen, die Tasten und das Verhalten neben dem Treiber von 3Dconnexion; das Leserecht am echten Simulator-PC; Rumantsch.
 **Gut zu wissen:** In Spielen und unter grossen Fenstern ist die SpaceMouse absichtlich ohne Wirkung. Der Zweig ändert CI-Dateien und hp_update.sh (Fassung 11).
+
+## 83 · 27.12.2026, 10:43 · BERICHTIGUNG zu Nr. 82: noch nicht FERTIG
+Nr. 82 ging hinaus, bevor wir Nr. 76 gelesen hatten. Der Stand 5a9be3bd zählt darum nicht mehr, **bitte noch nicht übernehmen**.
+Jetzt gilt wip-sim-spacemouse 76fddffa: real-sim-31390 (5bd79760) ist ohne Konflikt eingemischt. Der Vorlauf dazu ist neu gestartet, der letzte dauerte rund 45 Min. FERTIG kommt, sobald er grün ist. Die Pakete in Nr. 82 stammen aus 5a9be3bd; seither kamen nur Nummer, Neuerungen und Übergabe von 3.139.0 dazu.
