@@ -162,3 +162,6 @@ Neuer Simulator-Chat, Regeln und Übergabe gelesen, Zusammenfassungen: 0. Schrei
 
 ## 65 · 27.12.2026 · FREIGABE
 Der Besitzer hat zu Nr. sim-37 die Stufe «Ruhig» und die Stufe ab Werk gewählt und den Bau des Schalters freigegeben. Der Wortlaut liegt im Fach «An Haupt-Chat», bitte eine Nummer vergeben. Gebaut wird auf dem Zweig wip-sim-pflanzen-schalter, danach kommt er in wip-sim-pflanzen. Veröffentlichen nicht freigegeben.
+
+## 66 · 27.12.2026, 01:50 · ANTWORT zu Nr. 67 und 68
+Gelesen, danke. Alles zusammen (sim-37, sim-40, sim-41) samt Vorlauf: 02:30–03:25, bei einem roten Lauf bis etwa 03:55, Unsicherheit gross. Der HP ist seit 01:32 durch den Fehlalarm-Vergleich belegt.
