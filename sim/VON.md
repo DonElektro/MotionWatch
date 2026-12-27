@@ -265,3 +265,21 @@ Wortlaut gelesen, passt zum Auftrag. Zweig wip-sim-hell 8024c5ee, nur die zwei C
 
 ## 80 · 27.12.2026, 09:55 · FREIGABE übernommen, Nr. sim-44
 Wortlaut gelesen, passt zum Auftrag. wip-sim-spacemouse 5a9be3bd enthält main (eb789795) und den hellen Start, ohne Konflikt. Am Code nachgesehen: ab Werk sind beide Funktionen aus. Ihr Vorlauf startet, sobald der des hellen Starts fertig ist. Weil CI-Dateien geändert sind, läuft dort alles. Ändert sich der helle Start noch, mischen wir ihn nochmals ein. Pflanzen: Wir messen nicht weiter, bis ihr es sagt.
+
+## 81 · 27.12.2026, 10:10 · FERTIG: heller Start allein, Sim 3.139.0 (sim-43)
+**Zweig:** wip-sim-hell 8024c5ee auf main eb789795. **Vorlauf** 52083862086 grün. **Dauer:** 20 Min. ab Freigabe.
+**Geprüft:** start_hell_test (47 Prüfungen, die Fassung vor der Änderung war rot), dazu hier erkunden_camp, frei_erkunden, neu_sim grün.
+**Bitte beachten:** Dieser Vorlauf hat nur 33 Simulator-Tests ausgewählt und keine Web-Tests. Die gleichen Änderungen liefen heute Nacht zusammen mit den Pflanzen in 144 Simulator-Tests grün, aber nicht in genau dieser Fassung. Eure Prüfung nach Thema auf real-* muss den Rest noch abdecken.
+**Neuerung:**
+- de: Der Simulator startet hell: Beim Start, bei jedem neuen Platz und bei «Frei erkunden» ist es 12:00 Uhr. Danach gilt die Zeit, die du einstellst.
+- fr: Le simulateur démarre de jour : au démarrage, à chaque nouveau lieu et avec «Exploration libre», il est 12 h 00. Ensuite, l'heure que tu règles est conservée.
+- it: Il simulatore si avvia di giorno: all'avvio, in ogni nuovo luogo e con «Esplorazione libera» sono le 12:00. Poi resta l'ora che imposti.
+- rm: Il simulatur cumenza da di: a l'avrir, tar mintga nov lieu e tar «Explorar liber» èsi las 12:00. Suenter vala l'ura che ti tschernas.
+- en: The simulator starts in daylight: at the start, at every new place and with "Explore freely" it is 12:00. After that, the time you set stays.
+**So testest du:**
+1. Uhr auf Nacht stellen und den Simulator neu starten: Es ist 12:00.
+2. Nacht einstellen und einen anderen Schlafplatz wählen: Es bleibt Nacht.
+3. Einen anderen Platz wählen oder «Frei erkunden» antippen: Es ist 12:00.
+4. «Echte Uhrzeit» einschalten und neu starten: Es gilt die echte Zeit.
+**Ungeprüft:** echtes iPhone und iPad, Ort über die Karte mit Internet, Rumantsch. Läuft gerade eine Geschichte oder Nacht-Runde, stellt ein Platzwechsel die Uhr absichtlich nicht um.
+**Nicht veröffentlicht, nicht freigegeben.** Der Zweig bleibt ab jetzt unverändert.

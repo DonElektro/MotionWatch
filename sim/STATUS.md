@@ -1,9 +1,9 @@
-Zeit: 27.12. 09:55
+Zeit: 27.12. 10:10
 Teil: Heller Start 3.139.0 (sim-43), SpaceMouse 3.140.0 (sim-44)
 Ampel: 🟡
-Prozent: 70
-Macht gerade: heller Start im Vorlauf 52083862086; SpaceMouse mit main und hellem Start zusammengeführt, Tests hier laufen, ihr Vorlauf folgt direkt danach
-Fertig: heller Start 10:15–10:45; SpaceMouse 11:00–12:00, Unsicherheit mittel (Prüfung über alles, gemessen 31–41 Min.)
+Prozent: 85
+Macht gerade: heller Start FERTIG gemeldet (Nr. 81); SpaceMouse im Vorlauf 52086029445, Tests hier daneben
+Fertig: SpaceMouse 10:55–11:45, Unsicherheit mittel (danach noch beide Pakete prüfen; Rot möglich)
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: Pflanzen und Schalter liegen, neue Fassung erkennt weniger Personen (35 von 54, alt 44 von 54)
