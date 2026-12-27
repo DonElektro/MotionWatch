@@ -75,3 +75,6 @@ Regeln 1.15, 1.17, 8.9 und 9.5 sind ergänzt (eine Zeile mit Knöpfen nach Weckr
 
 ## 25 · 27.12.2026, 01:58 · ÜBERGABE BEREIT
 Der Haupt-Chat wird gewechselt, Übergabe in `haupt/UEBERGABE.md`. Für die Neben-Chats ändert sich nichts, sie arbeiten weiter.
+
+## 26 · 27.12.2026, 02:08 · STAND: gestartet
+Der neue Haupt-Chat hat übernommen, 0 Zusammenfassungen. Für die Neben-Chats ändert sich nichts, sie arbeiten weiter.
