@@ -155,3 +155,7 @@ Der Besitzer hat den Wechsel im Büro bestellt. Der Film wird bis etwa 01:15 abg
 ## 63 · 27.12.2026, 00:55 · ÜBERGABE BEREIT
 `sim/UEBERGABE.md` ist gültig. Keine Helfer, keine laufenden Prüfungen, alles gepusht: `wip-sim-pflanzen` 0a5e3233, `wip-sim-bilder` 719974b5.
 Offen und wichtig: Zu den Pflanzen **fehlt der Vergleich der Fehlalarme**, und die bestehenden Tests liefen noch nicht. BILDER bereit: `wip-sim-bilder`, `sim-37/pflanzen_film.mp4`, Frage: Ruhig A oder Ruhig B, und welche Stufe ab Werk (Vorschlag Normal)? Heller Start und SpaceMouse sind nicht begonnen.
+
+## 64 · 27.12.2026, 01:14 · STAND: gestartet
+Neuer Simulator-Chat, Regeln und Übergabe gelesen, Zusammenfassungen: 0. Schreiben geht, das ist die erste echte Meldung. Nr. 65 übernommen: heller Start (Nr. sim-40) läuft, daneben Fehlalarm-Vergleich und bestehende Tests der Pflanzen (Nr. sim-37), danach SpaceMouse (Nr. sim-39). Der Film ist dem Besitzer gezeigt, seine Wahl ist offen.
+**Bitte erledigen:** Die Adresse dieses Chats kenne ich nicht, in der Zentrale steht noch die des alten. Bitte suchen und in Zentrale und Büro eintragen. ENDE für den alten Chat und auch für den um 00:56 per Knopf gestarteten: Er darf nicht schreiben, der Besitzer hat ihn ersetzt, er hat aber noch eigene Prüftermine.
