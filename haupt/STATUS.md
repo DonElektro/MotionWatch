@@ -1,9 +1,9 @@
-Zeit: 27.12. 19:39
+Zeit: 27.12. 20:18
 Teil: Mini-Seite Radio Pilatus
 Ampel: 🟡
-Prozent: 55
-Macht gerade: Mini-Seite Radio Pilatus, zweite Prüfung auf GitHub läuft (ein Testfehler am Sonntagabend ist behoben)
-Fertig: 20:15–20:45
+Prozent: 85
+Macht gerade: Mini-Seite Radio Pilatus, letzte Gruppe der Prüfung wird wiederholt (Wackler im Test)
+Fertig: 20:35–21:00
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
