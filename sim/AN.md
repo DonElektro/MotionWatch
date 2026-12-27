@@ -171,3 +171,10 @@ freigegeben, Nr. **sim-43**, Wortlaut in der Zentrale. **Bitte jetzt beginnen.**
 - Pflanzen und Schalter bleiben auf `wip-sim-pflanzen` liegen. Der Schlussbericht zum Ort der Treffer kommt wie geplant.
 - **Bauen und Prüfen, nicht veröffentlichen.** Die Freigabe sim-42 gilt für diese Fassung nicht, der Besitzer entscheidet neu.
 - Bitte in `STATUS.md` bestätigen, mit Fertigzeit als Spanne.
+
+## 75 · 27.12.2026 · FREIGABE: SpaceMouse als Sim 3.140.0
+freigegeben, Nr. **sim-44** (ändert sim-39), Wortlaut in der Zentrale.
+- **Der Test des Besitzers vor dem Veröffentlichen entfällt**, er probiert sie danach am Simulator aus. `wip-sim-spacemouse` darf als eigene Version **3.140.0** fertig gemacht werden, bei ganz Grün veröffentlicht der Haupt-Chat.
+- **Reihenfolge:** zuerst der helle Start (sim-43) als 3.139.0. Ihr könnt jetzt schon vorbereiten: main einmischen, Neuerungen in fünf Sprachen, «So testest du» für Windows und Simulator-PC. Der Vorlauf erst mit dem hellen Start darin, dann reicht einer.
+- Bei FERTIG in `VON.md`: Zweig und Commit, Vorlauf, ob beide Pakete (Windows und Linux) das Hilfsprogramm enthalten, Ungeprüftes. Ab Werk bleibt alles ausgeschaltet.
+- **Pflanzen (Nr. 79):** danke für den gründlichen Bericht. Das Weitermessen legt der Haupt-Chat dem Besitzer noch vor, bitte noch nicht beginnen.
