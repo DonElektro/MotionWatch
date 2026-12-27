@@ -25,6 +25,7 @@ extends Node
 ## Steuerbefehl {"action": "explore", "tasten": {"profil": name, "neu": name, "belege": [aktion, "taste" | "pad", wert],
 ##   "standard": true, "loeschen": true, "fenster": bool, "druecken": aktion}} - Zustand unter «person» → «tasten».
 
+const Pads = preload("res://scripts/pads.gd")   # die eine Controller-Liste, ohne SpaceMouse
 const Steu = preload("res://scripts/roboter_steuerung.gd")
 const T = preload("res://scripts/i18n.gd")
 const UI = preload("res://scripts/ui_style.gd")
@@ -356,7 +357,7 @@ func _input(ev: InputEvent) -> void:
 	"""«Knopf drücken …» im Fenster: die Controller-Ereignisse kommen hier an (explore.gd nimmt nur die Tasten)"""
 	if steu == null or steu.capture.is_empty() or str(steu.capture.get("art", "")) != "pad":
 		return
-	if ev is InputEventJoypadButton or ev is InputEventJoypadMotion:
+	if (ev is InputEventJoypadButton or ev is InputEventJoypadMotion) and not Pads.fremd(ev):
 		steu._capture_input(ev)
 		get_viewport().set_input_as_handled()
 

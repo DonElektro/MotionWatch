@@ -19,6 +19,7 @@ extends Node
 ##     «Zum nächsten Ziel springen» im Pausenmenü. Kindermodus (main.kids_on): früher (20 / 35 / 60 s).
 ## Steuerbefehl: {"action": "maggie", "do": "spiel", "k": info | wechsel (on) | hilfe (stufe) | springen | fenster (on)}
 
+const Pads = preload("res://scripts/pads.gd")   # die eine Controller-Liste, ohne SpaceMouse
 const T = preload("res://scripts/i18n.gd")
 const UI = preload("res://scripts/ui_style.gd")
 const ETasten = preload("res://scripts/erkunden_tasten.gd")   # dieselbe Belegung wie «Frei erkunden» und das Kit
@@ -161,7 +162,7 @@ func _pad_wechsel() -> bool:
 	var b: Dictionary = (belegung().prof()["pad"] as Dictionary).get("wechsel", {})
 	if b.is_empty():
 		return false
-	for j in Input.get_connected_joypads():
+	for j in Pads.geraete():
 		if story != null and story.has_method("_zwei_eigen") and story._zwei_eigen(j):
 			continue
 		if str(b.get("t", "")) == "knopf":

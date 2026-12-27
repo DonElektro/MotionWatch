@@ -17,6 +17,7 @@ const Person = preload("res://scripts/explore_person.gd")
 const ENV_PFAD := "MWSIM_SPACEMOUSE"      # Tests: ein anderes Programm (ganzer Pfad; .py = mit python3)
 const VOLL := 350.0                      # grösster Achsenwert (Quelle: LIESMICH der Beilage)
 const FRISCH_S := 0.5
+const Pads = preload("res://scripts/pads.gd")
 const GUID := "6d0400002bc60000"          # 046d:c62b, wie Godot es in der Kennung eines Joypads schreibt
 const TASTEN := {0: "MENU", 1: "FIT", 2: "T", 4: "R", 5: "F", 8: "ROLL", 12: "1", 13: "2", 14: "3", 15: "4", 22: "ESC", 23: "ALT", 24: "SHIFT", 25: "CTRL", 26: "ROT"}
 const AKTION := {12: "light", 13: "ir", 14: "photo", 15: "follow"}
@@ -450,8 +451,8 @@ func _input(ev: InputEvent) -> void:
 
 
 func ist_joypad(dev: int) -> bool:
-	"""zeigt Godot die SpaceMouse selbst auch als Controller? Dann zählt sie dort nicht mit, solange eine Funktion an ist"""
-	return gewollt() and ist_guid(Input.get_joy_guid(dev))
+	"""zeigt Godot die SpaceMouse selbst auch als Controller? Dann zählt sie dort nie mit, auch wenn beide Funktionen aus sind (pads.gd)"""
+	return Pads.ist_spacemouse(dev)
 
 
 static func ist_guid(g: String) -> bool:

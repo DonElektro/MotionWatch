@@ -21,6 +21,7 @@ extends Control
 ## frei_erkunden() startet Erkunden gleich als Figur (Menüpunkt «🥾 Frei erkunden»). Als Figur: C = Haltung (der Beobachter
 ## bleibt beim Mover auf C), der Knopf «Tempo» stellt das Rennen der Figur (1,8 … 40 m/s, nur mit «Schnelllauf» im Entwickler-Bereich).
 
+const Pads = preload("res://scripts/pads.gd")   # die eine Controller-Liste, ohne SpaceMouse
 const T = preload("res://scripts/i18n.gd")
 const Person = preload("res://scripts/explore_person.gd")
 const Sym = preload("res://scripts/symbole.gd")
@@ -508,8 +509,8 @@ func state() -> Dictionary:
 	return {"ok": true, "mast": main.mast_h, "on": on, "fly": fly, "fly_speed": fly_speed, "view": view, "auto_top": auto_top, "device": device, "speed": main.ex_speed, "turbo": turbo,
 			"drive_max": drive_speed(), "speeds": SPEEDS, "person": person.state() if person != null else {}, "btn_person": _btn_person != null and _btn_person.visible,
 			"ptempi": Person.TEMPI, "btn_speed": _btn_speed != null and _btn_speed.visible, "btn_speed_text": _btn_speed.text if _btn_speed != null else "",
-			"x": snappedf(r.position.x, 0.01), "z": snappedf(r.position.z, 0.01), "pads": Input.get_connected_joypads().size(),
-			"pad_name": Input.get_joy_name(Input.get_connected_joypads()[0]) if not Input.get_connected_joypads().is_empty() else ""}
+			"x": snappedf(r.position.x, 0.01), "z": snappedf(r.position.z, 0.01), "pads": Pads.geraete().size(),
+			"pad_name": Pads.geraete_name(Pads.geraete()[0]) if not Pads.geraete().is_empty() else ""}
 
 
 func _set_device(d: String) -> void:
@@ -521,6 +522,8 @@ func _set_device(d: String) -> void:
 
 func _input(ev: InputEvent) -> void:
 	# which device steers - also when exploring is off (the controller's Start switches it on)
+	if Pads.fremd(ev):
+		return                                           # die SpaceMouse als Controller: zählt nirgends (pads.gd)
 	if fly:
 		_fly_input(ev)                                   # Entwicklertool 1: the fly camera
 		return
@@ -695,7 +698,7 @@ func _btn(gb: int, bi: int) -> bool:
 	"""a button of the controller at the PC (Godot number) or at the browser (standard mapping number)"""
 	if _rp_on() and bi < rp_bt.size() and float(rp_bt[bi]) > 0.5:
 		return true
-	for d in Input.get_connected_joypads():
+	for d in Pads.geraete():
 		if Input.is_joy_button_pressed(d, gb):
 			return true
 	return false
@@ -721,7 +724,7 @@ func _rp_axis(a: int) -> float:
 
 func _raw_axis(a: int) -> float:
 	var v := _rp_axis(a)
-	for d in Input.get_connected_joypads():
+	for d in Pads.geraete():
 		var x := Input.get_joy_axis(d, a)
 		if abs(x) > abs(v):
 			v = x
@@ -763,7 +766,7 @@ func _learn_rest() -> void:
 	for st in range(2):
 		var r := stick_raw(st)
 		var R: Dictionary = _rest[st]
-		if r.distance_to(R["v"]) > 0.02 or any_btn or r.length() > 0.4 or (Input.get_connected_joypads().is_empty() and not _rp_on()):
+		if r.distance_to(R["v"]) > 0.02 or any_btn or r.length() > 0.4 or (Pads.geraete().is_empty() and not _rp_on()):
 			R["v"] = r
 			R["t"] = t
 			continue
@@ -781,7 +784,7 @@ var _cal := {}
 
 func calibrate() -> String:
 	"""measure the rest position of both sticks for 2 s (do not touch them)"""
-	if Input.get_connected_joypads().is_empty() and not _rp_on():
+	if Pads.geraete().is_empty() and not _rp_on():
 		return "Kein Controller gefunden"
 	_cal = {"t": main.now(), "sum": [0.0, 0.0, 0.0, 0.0], "max": [0.0, 0.0, 0.0, 0.0], "n": 0}
 	return "Sticks nicht berühren – messe 2 s …"
@@ -817,7 +820,7 @@ func _cal_tick() -> void:
 func _pad_btn(b: int) -> bool:
 	if _rp_on() and b == JOY_BUTTON_A and rp_bt.size() > 0 and int(rp_bt[0]) == 1:
 		return true
-	for d in Input.get_connected_joypads():
+	for d in Pads.geraete():
 		if Input.is_joy_button_pressed(d, b):
 			return true
 	return false

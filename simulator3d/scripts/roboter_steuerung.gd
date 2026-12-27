@@ -16,6 +16,7 @@ extends RefCounted
 ## Eingang: roboter_labor.gd ruft input(ev) aus _input, tick(dt) / koerper_step(dt) aus _physics_process, process(dt) aus
 ## _process; /control {"action": "roboter", "do": "koerper", on, x, y, z, h, neigen, mitte} und {"do": "steuerung", profil}.
 
+const Pads = preload("res://scripts/pads.gd")   # die eine Controller-Liste, ohne SpaceMouse
 const UI = preload("res://scripts/ui_style.gd")
 const KF = preload("res://scripts/kacheln_fenster.gd")
 const T = preload("res://scripts/i18n.gd")
@@ -435,8 +436,8 @@ const PS_NAMEN := ["✕", "○", "□", "△", "Create", "PS", "Options", "L3", 
 static func ps_erkannt(main = null) -> bool:
 	"""ist ein PlayStation-Controller verbunden (Godot-Name, auch der Controller im Browser)? Dann PS-Symbole statt Xbox-Namen"""
 	var namen := []
-	for d in Input.get_connected_joypads():
-		namen.append(Input.get_joy_name(d))
+	for d in Pads.geraete():
+		namen.append(Pads.geraete_name(d))
 	if main != null and main.get("explore") != null and main.explore.get("rp_name") != null and main.padmap != null and main.padmap.rp_on():
 		namen.append(str(main.explore.rp_name))
 	for n in namen:
@@ -524,8 +525,7 @@ func input(ev: InputEvent) -> bool:
 				aktion(a[0])
 				return true
 		return _haelt_taste(code)
-	if (ev is InputEventJoypadButton or ev is InputEventJoypadMotion) and lab.main != null and lab.main.get("spacemouse") != null \
-			and lab.main.spacemouse.ist_joypad(ev.device):
+	if Pads.fremd(ev):
 		return true                                        # die SpaceMouse steuert nie den Roboter (spacemouse.gd: nur die Ansicht)
 	if ev is InputEventJoypadButton:
 		var jb := ev as InputEventJoypadButton
@@ -578,6 +578,8 @@ func start_capture(akt: String, art: String) -> void:
 
 
 func _capture_input(ev: InputEvent) -> bool:
+	if Pads.fremd(ev):
+		return true                                        # «Knopf drücken …»: die SpaceMouse gilt nicht
 	var art: String = capture["art"]
 	var akt: String = capture["akt"]
 	if ev is InputEventKey and (ev as InputEventKey).pressed and not (ev as InputEventKey).echo:
@@ -1015,8 +1017,8 @@ func koerper_info() -> Dictionary:
 
 func info() -> Dictionary:
 	var pads := []
-	for id in Input.get_connected_joypads():
-		pads.append(Input.get_joy_name(id))
+	for id in Pads.geraete():
+		pads.append(Pads.geraete_name(id))
 	return {"profil": aktiv, "profile": namen(), "cmd": [out.x, out.y, out.z], "tempo_k": tempo_k, "controller": pads,
 			"doppelt": doppelt(), "leiste": leiste, "koerper": koerper_info()}
 
@@ -1338,8 +1340,8 @@ func refresh() -> void:
 	(_ui["zur_mitte"] as CheckButton).set_pressed_no_signal(zur_mitte)
 	_regler_texte()
 	var pads := []
-	for id in Input.get_connected_joypads():
-		pads.append(Input.get_joy_name(id))
+	for id in Pads.geraete():
+		pads.append(Pads.geraete_name(id))
 	(_ui["pad"] as Label).text = (T.t("Controller: %s") % ", ".join(pads) if not pads.is_empty() else T.t("Kein Controller verbunden")) \
 			+ "\n" + T.t("Profil: %s") % (T.t("Standard") if aktiv == STANDARD else aktiv)
 	var mt := meldung if _meldung_t > 0.0 else ""

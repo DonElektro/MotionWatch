@@ -62,6 +62,7 @@ extends Node
 ##   "aufgabe" (id, text) | "erledigt" (id) | "fertig" | "erwischt" (von) | "zukunft" | "finale" | "rast" (i) | "gehe" (x, z
 ##   = Welt) | "pause" | "weiter" | "stop" | "reset"}
 
+const Pads = preload("res://scripts/pads.gd")   # die eine Controller-Liste, ohne SpaceMouse
 const AnimKamera = preload("res://scripts/anim_kamera.gd")
 const T = preload("res://scripts/i18n.gd")
 const UI = preload("res://scripts/ui_style.gd")
@@ -1533,7 +1534,7 @@ func _steer(dt: float) -> void:
 		if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
 			k.y -= 1.0
 	var run := Input.is_key_pressed(KEY_SHIFT)
-	for j in Input.get_connected_joypads():
+	for j in Pads.geraete():
 		if _zwei_eigen(j):
 			continue                                      # der Controller von Spieler 2 (maggie_zwei.gd)
 		var lx := Input.get_joy_axis(j, JOY_AXIS_LEFT_X)
@@ -1719,7 +1720,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 		elif ev.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			cam_dist = clampf(cam_dist + 0.6, 2.5, 16.0)
 		get_viewport().set_input_as_handled()
-	elif ev is InputEventJoypadButton and ev.pressed:
+	elif ev is InputEventJoypadButton and ev.pressed and not Pads.fremd(ev):
 		if ev.button_index == JOY_BUTTON_START:
 			if phase == "pause":
 				_unpause()
