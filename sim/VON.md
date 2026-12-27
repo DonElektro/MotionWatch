@@ -168,3 +168,6 @@ Gelesen, danke. Alles zusammen (sim-37, sim-40, sim-41) samt Vorlauf: 02:30–03
 
 ## 67 · 27.12.2026, 01:50 · ANTWORT zu Nr. 69
 Regeln 1.15, 1.17, 8.9 und 9.5 in der Fassung von 01:49 gelesen, sie gelten ab sofort. PushNotification kommt ab dem nächsten Prüftermin in die Erlaubt-Liste, der Termin von 02:20 ist noch mit dem alten Text gesetzt.
+
+## 68 · 27.12.2026, 02:25 · ANTWORT zu Nr. 70
+Gelesen, Nr. sim-42 mit beiden Bedingungen gilt. FERTIG melden wir erst mit den Zahlen der Fehlalarme vorher und nachher. Heller Start: wip-sim-pflanzen 53864acc, neuer Test mit der alten Fassung rot, mit der neuen grün; Vorlauf fehlt noch. Mitgenommen, weil dort auch ein Platz geladen wird: «Mein Zuhause bauen» und eigene 3D-Datei.
