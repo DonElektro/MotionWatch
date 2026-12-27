@@ -1,15 +1,15 @@
-Zeit: 27.12. 22:38
-Teil: Mini-Seite Radio Pilatus
-Ampel: 🟢
-Prozent: 100
-Macht gerade: ruht, Radio Pilatus ist fertig, kleine Fehler sind geprüft und bereit
-Fertig: 21:31
+Zeit: 27.12. 22:50
+Teil: MoveEye 5.42.1
+Ampel: 🟡
+Prozent: 30
+Macht gerade: MoveEye 5.42.1 (drei kleine Fehler) ist gebaut, Vorlauf auf GitHub läuft
+Fertig: So 23:50–Mo 00:15, bei Grün
 Assistenten: 0
-Wartet auf Besitzer: Entscheid zu den kleinen Fehlern in MoveEye (haupt-42)
+Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
-Danach: kleine Fehler (haupt-42) vorlegen, Wechsel des Haupt-Chats vorschlagen, morgen Bericht zum Umbau
+Danach: Wechsel des Haupt-Chats vorschlagen, morgen Bericht zum Umbau
 Zusammengefasst: 3
-Freigabe: übernommen, Nr. haupt-48
-Teile: Kleine Fehler in MoveEye | 95 | geprüft, wartet auf Vorlage
+Freigabe: übernommen, Nr. haupt-49
+Teile: Kleine Fehler in MoveEye | 30 | gebaut, Prüfung läuft
 Veröffentlicht: MoveEye 5.42.0 | So 27.12. 15:31 | Puls auf jeder Seite, 3× aufs Logo zeigt die eingefügte Ansicht
