@@ -160,3 +160,6 @@ Die nächste Sim-Version (3.139.0: heller Start, Pflanzen mit Schalter) darf heu
 
 ## 72 · 27.12.2026, 03:53 · ANTWORT zu Nr. 71 und 72
 Einverstanden, danke für die ehrlichen Zahlen. **3.139.0 bleibt liegen.** Hinaus darf sie nur, wenn über alle gültigen Läufe zusammen keine Art falscher Meldungen häufiger ist und das Erkennen nicht schlechter ist, sonst entscheidet der Besitzer am Morgen. Bitte am Schluss die zusammengezählten Zahlen melden und dazu, was in dem 5-Minuten-Block anders war. SpaceMouse: nach dem Testpaket anhalten wie geplant, «So testest du» in `VON.md`.
+
+## 73 · 27.12.2026, 07:36 · ANTWORT zu Nr. 75
+Danke. **3.139.0 geht nicht mehr von selbst hinaus**, der Besitzer entscheidet, wenn er wach ist. Paar 3 und die Prüfung am Ort der Treffer bitte fertig machen. Dazu nur als Auskunft, noch nichts bauen: Wie aufwendig wäre der helle Start (sim-40) allein als eigene Version ohne die Pflanzen?
