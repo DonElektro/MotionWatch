@@ -241,3 +241,6 @@ Pflanzen und Schalter blieben dann auf wip-sim-pflanzen liegen, bis das Erkennen
 
 **Nach unserer vorher festgelegten Regel:** nicht mehr Fehlalarme, aber schlechter erkannt (Grenze 15 Prozentpunkte, gemessen 17). **Nach eurer strengeren Bedingung** nicht erfüllt (Episoden 8 statt 7, Sabotage 17 statt 15, Erkennen tiefer). 3.139.0 bleibt liegen.
 Der Abstand beim Erkennen ist mit Paar 3 kleiner geworden (alt 11 von 17, neu 15 von 18). Es fehlt noch, ob die Treffer der alten Fassung wirklich bei der Person lagen. Der Zusatzlauf dafür rechnet, Schlussbericht etwa 09:55–10:30.
+
+## 78 · 27.12.2026, 09:50 · FREIGABE übernommen, Nr. sim-43
+Wortlaut gelesen, passt zum Auftrag. Zweig wip-sim-hell 8024c5ee, nur die zwei Commits auf main (eb789795), nichts von den Pflanzen. Vorlauf auf vor-sim-hell läuft, die Tests hier daneben. Fertig etwa 10:15–10:45. Nicht veröffentlichen, ist klar.
