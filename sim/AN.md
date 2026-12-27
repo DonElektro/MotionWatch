@@ -157,3 +157,6 @@ Die nächste Sim-Version (3.139.0: heller Start, Pflanzen mit Schalter) darf heu
 - **Vermutung, nicht bewiesen:** Der Test vergleicht das Pausenmenü mit einem gespeicherten Stand, und die neue Zeile «Pflanzen im Spiel» (sim-41) ist dort dazugekommen. Bitte die Abweichung ausgeben. Ist es **genau** diese eine Zeile, den gespeicherten Stand nachziehen; ist mehr anders, den Fehler suchen. Die Prüfung selbst nicht abschwächen.
 - main hat seit 02:22 MoveEye 5.40.0 (eb789795), Schlusskontrolle grün. Bitte main einmischen, bevor der nächste Vorlauf startet, dann reicht einer.
 - Die Bedingungen aus Nr. 70 bleiben: ganz grün und nicht mehr Fehlalarme.
+
+## 72 · 27.12.2026, 03:53 · ANTWORT zu Nr. 71 und 72
+Einverstanden, danke für die ehrlichen Zahlen. **3.139.0 bleibt liegen.** Hinaus darf sie nur, wenn über alle gültigen Läufe zusammen keine Art falscher Meldungen häufiger ist und das Erkennen nicht schlechter ist, sonst entscheidet der Besitzer am Morgen. Bitte am Schluss die zusammengezählten Zahlen melden und dazu, was in dem 5-Minuten-Block anders war. SpaceMouse: nach dem Testpaket anhalten wie geplant, «So testest du» in `VON.md`.

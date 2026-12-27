@@ -1,10 +1,10 @@
-Zeit: 27.12. 03:22
+Zeit: 27.12. 03:53
 Teil: Sim 3.139.0
 Ampel: 🟡
-Prozent: 85
-Macht gerade: 5.40.0 ist draussen, Schlusskontrolle grün; wartet auf FERTIG vom Simulator-Chat (sim-42)
-Fertig: offen, der Vorlauf hat einen roten Test und der Vergleich der Fehlalarme läuft noch
+Prozent: 90
+Macht gerade: 5.40.0 ist draussen; 3.139.0 bleibt liegen, bis der Vergleich der Fehlalarme eindeutig ist
+Fertig: offen, weitere Vergleichsläufe bis 06:20–07:05
 Assistenten: 0
 Wartet auf Besitzer: nichts
-Problem: Vorlauf 52038656066 rot, ein Test, dem Simulator-Chat gemeldet
+Problem: Vergleich der Fehlalarme noch nicht eindeutig
 Modell: Opus 5.6
