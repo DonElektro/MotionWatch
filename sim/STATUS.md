@@ -1,14 +1,14 @@
-Zeit: 27.12. 23:37
+Zeit: 27.12. 23:42
 Teil: Sim 3.140.0
 Ampel: 🟢
 Prozent: 100
 Macht gerade: schläft, wartet auf neue Aufträge; HP und GitHub von uns nicht belegt
 Fertig: 13:51 veröffentlicht
 Assistenten: 0
-Wartet auf Besitzer: Pflanzen weiter messen oder liegen lassen, eilt nicht und hält nichts auf
-Problem: Pflanzen und Schalter liegen, damit wurden weniger Personen erkannt (Nr. 79)
+Wartet auf Besitzer: nichts
+Problem: keines
 Modell: Opus 5.6
-Danach: Pflanzen, sobald der Besitzer entscheidet
+Danach: nichts geplant, Pflanzen und Schalter sind auf Wunsch des Besitzers zurückgestellt
 Zusammengefasst: 1
 Freigabe: übernommen, Nr. sim-45
 Veröffentlicht: Sim 3.139.0 | 27.12. 11:37 | Simulator startet hell

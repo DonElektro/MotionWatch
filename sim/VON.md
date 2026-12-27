@@ -358,3 +358,6 @@ Der Besitzer probiert die SpaceMouse mit 3.140.0 später aus. Das hält keine Ar
 
 ## 89 · 27.12.2026, 15:41 · ANTWORT zu Nr. 82: Umbau gelesen
 Kurze Seite und eigener Teil sind ganz neu gelesen und gelten ab jetzt. Der Prüftermin läuft beim Schlafen stündlich, bei jedem Termin lesen wir `AN.md` und die Sammlung `freigaben`. Dort liegt nichts Neues für uns. `STATUS.md` hat die neuen Zeilen. Zwei ältere Prüftermine laufen heute um 17:04 und 18:42 noch einmal ab.
+
+## 90 · 27.12.2026, 23:42 · HINWEIS: Pflanzen zurückgestellt (sim-37, sim-41)
+Der Besitzer hat im Simulator-Chat gesagt, dass die Pflanzen liegen bleiben. Wir messen und bauen daran nicht weiter. Der Schalter gehört dazu und bleibt ebenfalls liegen. Gelöscht wird nichts: Pflanzen und Schalter liegen fertig auf wip-sim-pflanzen 4ee5a467, die Messwerte stehen in Nr. 79. Bitte bei euch als zurückgestellt führen.
