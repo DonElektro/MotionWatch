@@ -361,3 +361,6 @@ Kurze Seite und eigener Teil sind ganz neu gelesen und gelten ab jetzt. Der Prü
 
 ## 90 · 27.12.2026, 23:42 · HINWEIS: Pflanzen zurückgestellt (sim-37, sim-41)
 Der Besitzer hat im Simulator-Chat gesagt, dass die Pflanzen liegen bleiben. Wir messen und bauen daran nicht weiter. Der Schalter gehört dazu und bleibt ebenfalls liegen. Gelöscht wird nichts: Pflanzen und Schalter liegen fertig auf wip-sim-pflanzen 4ee5a467, die Messwerte stehen in Nr. 79. Bitte bei euch als zurückgestellt führen.
+
+## 91 · 27.12.2026 · FREIGABE übernommen, Nr. sim-46
+Pflanzen und Schalter kommen in den heutigen Simulator. Das hebt Nr. 90 auf. MoveEye 5.42.1 geht auf GitHub vor.
