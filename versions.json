@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-27 13:50",
+ "generated": "2026-12-27 15:29",
  "versions": [
+  {
+   "version": "5.42.0",
+   "file": "webcam_bewegung_5_42_0.py",
+   "url": "",
+   "sha256": "e6bfc1d0a81814eb9c0a326853841c36063d4678d3f4ebe4e33b8d88721fa4b5",
+   "date": "2026-12-27 15:29",
+   "notes": "3× aufs Logo tippen zeigt auf Wunsch eine selbst eingefügte HTML-Seite unten auf dem Bildschirm, auch ohne Internet. Einfügen und Löschen bei der Adresse der Anzeige (nur der Besitzer, höchstens 300 KB), sehen können sie Besitzer und Familie. Sie ist abgeschottet (kein Zugriff auf MoveEye, kein Abruf nach aussen), MoveEye bleibt bedienbar und jeder Alarm liegt darüber. Ohne eingefügte Seite bleibt alles wie bisher. Anleitung in fünf Sprachen.",
+   "size": 4040248,
+   "sig": "bc54c8b753ced169fedc176f7d20ffdce2635127dffac44c6640fb7b3853a6368b9b22454c7a7e1b487a65874fc773aba2b6b624b50f5151b402688cc5f60a0c",
+   "data": {
+    "file": "moveeye_daten_5_42_0.zip",
+    "url": "",
+    "sha256": "1b7064074c1fea3d60c8f59fb0173dab8cf4b0ba2a6316bd5a862130f96dc988",
+    "size": 29979089,
+    "sig": "c1d5554488c5b654d0060fb3d5511cf61fd754ccc2d4208b65355e4e79f182927f65e4cbf2d0d7ab5ff50fa1c05c5d75545860d5fc2766d6d3c0cd03fb547d09"
+   }
+  },
   {
    "version": "5.40.0",
    "file": "webcam_bewegung_5_40_0.py",
