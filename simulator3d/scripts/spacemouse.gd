@@ -422,8 +422,10 @@ func _process(dt: float) -> void:
 					_ansicht(minf(dt, 0.1))
 				"kopf":
 					_kopf()
-	if _hinweis != null and _hinweis.visible and t > _hinweis_bis:
-		_hinweis.visible = false
+	if _hinweis != null and _hinweis.visible:
+		_hinweis.reset_size()                                 # die Höhe steht erst fest, wenn der Text umgebrochen ist
+		if t > _hinweis_bis:
+			_hinweis.visible = false
 	_ui_t -= dt
 	if _ui_t <= 0.0:
 		_ui_t = 0.15
@@ -483,6 +485,8 @@ func zeigen(text: String, s: float) -> void:
 		cl.add_child(_hinweis)
 	_hinweis_l.text = text
 	var vw: float = get_viewport().get_visible_rect().size.x
+	if labor() == null and main.ui_root != null and main.ui_root.visible and vw - main.ui_root.size.x > 480.0:
+		vw -= main.ui_root.size.x                             # Mitte der Ansicht, neben dem Bedienfeld
 	var b := minf(vw - 24.0, 260.0 if text.length() < 40 else 460.0)
 	_hinweis_l.custom_minimum_size = Vector2(b - 24.0, 0)
 	_hinweis.reset_size()

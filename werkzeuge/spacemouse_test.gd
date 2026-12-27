@@ -379,19 +379,33 @@ func _bilder() -> void:
 	DirAccess.make_dir_recursive_absolute(o)
 	main._apply_simple()
 	await setz({"a": [12, -180, 0, 0, 40, 210], "b": 4096, "treiber": true})
-	for i in range(4):
-		_rad(1)
+	RenderingServer.render_loop_enabled = false                  # nur die Bilder selbst zeichnen (mit --fixed-fps 60)
+	main.set_hour(12.0) if main.has_method("set_hour") else null
+	await wait(0.5)
+	_rad(4)
 	var z: Label = sm._w["zeile"]
 	for g in [["pc", Vector2i(1600, 900)], ["handy", Vector2i(390, 844)]]:
 		root.size = g[1]
 		for stil in ["classic", "apple", "kacheln"]:
 			main.set_stil(stil)
-			main.show_panel(true)
-			var n: Node = z                                       # alle Hüllen darüber aufklappen
+			await wait(0.4)
+			if g[0] == "handy":
+				main.handy._panel(true)                       # Mehr › Alle Einstellungen
+			else:
+				main.show_panel(true)
+			await wait(0.4)
+			var zu: Array = []                                    # Karte, Teil und Gruppe darüber aufklappen, von aussen nach innen
+			var n: Node = z
 			while n != null and n != main.ui_root:
-				if n is Control:
-					n.visible = true
+				if n is Control and not n.visible:
+					zu.push_front(n)
 				n = n.get_parent()
+			for x in zu:
+				var kn: Array = x.get_parent().get_children().filter(func(c): return c is Button)
+				if not x.visible and not kn.is_empty():
+					kn[0].pressed.emit()
+				x.visible = true
+				await wait(0.2)
 			await wait(0.8)
 			n = z
 			while n != null:
@@ -400,14 +414,18 @@ func _bilder() -> void:
 				n = n.get_parent()
 			sm.zeigen("SpaceMouse: " + sm.name_von("kopf"), 5.0)
 			await wait(0.6)
-			RenderingServer.force_draw()
+			RenderingServer.render_loop_enabled = true
+			for i in range(5):
+				await process_frame
 			root.get_texture().get_image().save_png("%s/%s_%s.png" % [o, g[0], stil])
+			RenderingServer.render_loop_enabled = false
 			print("  Bild ", g[0], " ", stil)
 	await setz({})
 
 
 func _run() -> void:
 	setz({"stumm": true})
+	RenderingServer.render_loop_enabled = OS.get_environment("SM_BILDER") == ""
 	root.size = Vector2i(1280, 800)
 	await wait(2.0)
 	main.eco_idle = false
