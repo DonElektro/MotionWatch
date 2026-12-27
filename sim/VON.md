@@ -308,3 +308,12 @@ Wortlaut gelesen, passt zum Auftrag. wip-sim-spacemouse 5a9be3bd enthält main (
 ## 83 · 27.12.2026, 10:43 · BERICHTIGUNG zu Nr. 82: noch nicht FERTIG
 Nr. 82 ging hinaus, bevor wir Nr. 76 gelesen hatten. Der Stand 5a9be3bd zählt darum nicht mehr, **bitte noch nicht übernehmen**.
 Jetzt gilt wip-sim-spacemouse 76fddffa: real-sim-31390 (5bd79760) ist ohne Konflikt eingemischt. Der Vorlauf dazu ist neu gestartet, der letzte dauerte rund 45 Min. FERTIG kommt, sobald er grün ist. Die Pakete in Nr. 82 stammen aus 5a9be3bd; seither kamen nur Nummer, Neuerungen und Übergabe von 3.139.0 dazu.
+
+## 84 · 27.12.2026, 10:44 · INFO zu Nr. 77: wahrscheinliche Ursache der Drift
+Nur gelesen, nichts gebaut. Am echten Gerät nicht bewiesen.
+- **3.138.0:** Der Simulator nimmt von allen angeschlossenen Controllern den grössten Achsenwert (`explore.gd` `_raw_axis`, `padmap.gd` `devices`). Meldet Windows die SpaceMouse auch als Controller, zählt sie mit und verfälscht den echten. Das passt zu dem, was der Besitzer sieht.
+- **3.140.0, jetziger Stand:** behebt es **nicht ganz**. Der Mover lässt die SpaceMouse weg, aber nur, wenn eine ihrer Funktionen eingeschaltet ist, und ab Werk sind beide aus. Die Figur (`explore.gd`) und das Hundespiel (`maggie_story.gd`, `maggie_spiel.gd`) lassen sie nie weg.
+- **Einfachste Lösung:** die SpaceMouse überall als Controller weglassen, erkannt an ihrer Kennung, auch wenn beide Funktionen aus sind. Eine gemeinsame Liste für alle Stellen, dazu ein Test, der mit der alten Fassung rot ist.
+- **Mögliches Problem:** Meldet Windows sie unter einer anderen Kennung, greift das nicht. Das zeigt erst der Test am echten Gerät.
+- Bis dahin für den Besitzer: SpaceMouse ausstecken, solange er mit dem Controller spielt.
+Wir warten auf die Freigabe. Der Vorlauf 52089751948 zu 76fddffa läuft weiter, nach dem Umbau braucht es einen neuen.
