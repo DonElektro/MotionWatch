@@ -206,3 +206,9 @@ Zweig wip-sim-spacemouse cfb5c036, Lauf 52046622676 ganz grün, Artefakt «MoveE
 **Ungeprüft:** alles am echten Gerät, vor allem die Drehrichtungen und der Treiber; Rumantsch.
 **Achtung:** Die Testversion trägt die Nummer 3.138.0. Kommt vorher 3.139.0 heraus, bietet sie das Update an, danach fehlt die SpaceMouse wieder. Beim Testen nicht aktualisieren.
 **Zu Nr. 72:** Es gilt eure strengere Bedingung, auch Sabotage-Meldungen zählen mit. Die Auswertungsregel ist vor den neuen Läufen festgelegt, kein Block wird weggelassen.
+
+## 74 · 27.12.2026, 05:00 · STAND: Vergleich verzögert, Zwischenzahlen
+**Verzögerung:** Der HP rechnet seit 04:29 den Wochenlauf «Erkennung (HP)» (52046728848, nach Zeitplan). Unsere restlichen drei Läufe warten, Ergebnis darum erst etwa 09:00–09:45. Wir brechen ihn nicht ab. Wollt ihr ihn verschieben, ist das eure Sache, Empfehlung: laufen lassen.
+**Dritter gültiger Lauf (neu, 4ee5a467):** Bewegung 1.6 %, keine falsche Person ohne Besuch, 5 Sabotage-Meldungen (alle vom nachgeahmten Bewegungsmelder), «quick» 5 richtig, 0 falsch.
+**Erkannte Personen, bisher zusammen:** alt 16 von 18, neu 20 von 36. Der Gegenlauf der alten Fassung mit den gleichen Saaten fehlt noch, darum noch kein Urteil. Es sieht aber nicht nach «nicht schlechter» aus, wir suchen die Ursache am Code. Bitte 3.139.0 weiter liegen lassen.
+Vorlauf 52045456134 zu 4ee5a467 ist grün.
