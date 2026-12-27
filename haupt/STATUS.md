@@ -1,10 +1,10 @@
-Zeit: 27.12. 09:54
-Teil: Sim 3.139.0 und 3.140.0
+Zeit: 27.12. 10:06
+Teil: Sim 3.139.0, 3.140.0 und Puls auf allen Seiten
 Ampel: 🟡
-Prozent: 90
-Macht gerade: überwacht den hellen Start (sim-43) und die SpaceMouse (sim-44) beim Simulator-Chat
-Fertig: heller Start 10:15–10:45, SpaceMouse 12:30–13:20
+Prozent: 80
+Macht gerade: überwacht den hellen Start und die SpaceMouse; Plan «Puls überall» liegt beim Besitzer
+Fertig: heller Start 10:15–10:45, SpaceMouse geprüft 11:00–12:00
 Assistenten: 0
-Wartet auf Besitzer: nichts
-Problem: die neuen Pflanzen verschlechtern das Erkennen, Ursache offen
+Wartet auf Besitzer: Codewort für «Puls überall»
+Problem: der Puls von 5.40.0 fehlt auf mehreren Seiten
 Modell: Opus 5.6
