@@ -8,6 +8,7 @@ extends PanelContainer
 ## stays as the keeper of the states and shows itself only when the dock is hidden (kids mode, building kit, game at the PC).
 ## «?» opens the mouse help of the view on hover. Light on the CPU: tweens only on hover, the state is read 3 times a second.
 
+const Pads = preload("res://scripts/pads.gd")   # die eine Controller-Liste, ohne SpaceMouse
 var main
 var folded := false                    # (kept for older calls - the dock does not fold any more)
 var _row: HBoxContainer
@@ -549,6 +550,8 @@ func _input(ev: InputEvent) -> void:
 		_dev = "touch"
 	elif ev is InputEventMouseButton or (ev is InputEventMouseMotion and (ev as InputEventMouseMotion).relative.length() > 0.5):
 		_dev = "mouse"
+	elif Pads.fremd(ev):
+		pass                                             # die SpaceMouse als Controller zählt nicht (pads.gd)
 	elif ev is InputEventKey or ev is InputEventAction or ev is InputEventJoypadButton or (ev is InputEventJoypadMotion and absf((ev as InputEventJoypadMotion).axis_value) > 0.5):
 		_dev = "pad"
 	if not _sub.visible or not visible:

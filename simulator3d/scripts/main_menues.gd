@@ -611,6 +611,11 @@ func _build_ui() -> void:
 		main.ps5.main = main
 		main.add_child(main.ps5)
 		main.ps5.build(box_)
+		main.spacemouse = preload("res://scripts/spacemouse.gd").new()   # SpaceMouse: Live-Werte unter ihre Regler (Mover › Controller)
+		main.spacemouse.name = "SpaceMouse"
+		main.spacemouse.main = main
+		main.add_child(main.spacemouse)
+		main.spacemouse.build(main.ui_items.filter(func(e): return e[1] == "Kopf: hoch / runter umkehren")[0][-1])
 	var keys = main.UI.fold_card(box_, "Tasten", false, "keys")
 	main.fold_bodies.append(keys)
 	main.info_label = main.UI.small("Maus: links ziehen = verschieben · rechts ziehen = drehen · Rad = zoomen (Shift + Rad: Tempo von W A S D) · mittlere Taste oder Alt + rechts = umschauen · Doppelklick = hinfliegen · Besucher anklicken = auswählen, ziehen = tragen.  Tasten: W A S D Q E fliegen (Shift schneller) · 1 / 2 Kamera · 3 Wärmebild · 0 frei · F folgen · Entf entfernen · Esc abwählen · H Bedienfeld · P Handy / Tablet · K Karte · G Gewehr (Linksklick = Schuss)")

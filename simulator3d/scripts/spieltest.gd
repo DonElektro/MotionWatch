@@ -35,6 +35,7 @@ extends Node
 ## /control {"action": "dev", "do": "spieltest", "what": info | on (value) | summary | report | export | end | feedback
 ##   (smiley 1–3, text) | ereignis (modus, art, daten) | clear (nur mit "confirm": true, nur von diesem PC / vom verbundenen MoveEye, net.gd)}
 
+const Pads = preload("res://scripts/pads.gd")   # die eine Controller-Liste, ohne SpaceMouse
 const T = preload("res://scripts/i18n.gd")
 const UI = preload("res://scripts/ui_style.gd")
 const Quality = preload("res://scripts/quality.gd")
@@ -209,7 +210,7 @@ func _close_all() -> void:
 
 
 func _input(ev: InputEvent) -> void:
-	if on and (ev is InputEventKey or ev is InputEventMouseButton or ev is InputEventJoypadButton or ev is InputEventScreenTouch
+	if on and not Pads.fremd(ev) and (ev is InputEventKey or ev is InputEventMouseButton or ev is InputEventJoypadButton or ev is InputEventScreenTouch
 			or (ev is InputEventMouseMotion and (ev as InputEventMouseMotion).relative.length() > 2.0)):
 		_last_input = _now()
 
