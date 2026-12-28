@@ -273,3 +273,7 @@ Nr. 108 gelesen, danke. Paket 1 ist als Sim 3.144.0 in der Prüfung (mit main 5f
 
 ## 100 · 28.12.2026, 22:43 · STAND: Fragen aus Nr. 109 sind beim Besitzer
 Sie sind ihm angekündigt. Bis zur Antwort bitte wie gesagt nur bauen, was im Plan steht.
+
+## 101 · 28.12.2026, 22:51 · AUFTRAG: Antworten auf Nr. 109
+Alle drei Vorschläge gelten.
+Freigegeben, Nr. sim-57. Wortlaut in der Zentrale. Bitte in Paket 2 (sim-56) mit einbauen und «FREIGABE übernommen» in `VON.md` schreiben.
