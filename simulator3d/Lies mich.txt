@@ -494,6 +494,10 @@ MEHR SPIEL (ab 3D-3.25) – alles einzeln ein- und ausschaltbar (Spiel → Extra
 - 🏆 Rangliste des Abends über alle Runden, mit Rekorden; am nächsten Tag beginnt sie neu.
 - 🎯 Handicap für geübte Spieler (in MoveEye einstellbar, oder automatisch für den Ersten der Rangliste).
 
+NEU IN 3.143.0
+3.143.0: Simulator-PC: Neuer Knopf «Tests erlaubt: Ein / Aus» auf der Karte «Simulator-PC». Der Schalter bleibt, bis du ihn umstellst; beim Ausschalten bricht ein laufender Test ab.
+So testest du: Am Simulator-PC die Karte «Simulator-PC» öffnen → «Tests erlaubt» antippen: Es steht «Aus» → den Simulator neu starten: Es steht immer noch «Aus» → nochmals antippen: «Ein».
+
 NEU IN 3.142.0
 3.142.0: SpaceMouse unter Linux ohne Terminal: Fehlt das Leserecht, fragt der Simulator und richtet es nach deinem Klick ein. · Die SpaceMouse bewegt unter Linux den Mauszeiger nicht mehr.
 So testest du: SpaceMouse am Linux-PC einstecken und den Simulator starten → bei Mover › Controller › SpaceMouse «Ansicht» einschalten → im Fenster «SpaceMouse einrichten?» auf «Einrichten» und das Passwort im Fenster von Linux eingeben → die Kappe bewegen: Die Ansicht fliegt, der Mauszeiger bleibt stehen (sonst einmal neu einstecken) → neu starten: Es fragt nicht mehr.

@@ -1,6 +1,16 @@
 {
- "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0 bis 3.142.0: zum Korrekturlesen.",
+ "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0 bis 3.143.0: zum Korrekturlesen.",
  "sim": {
+  "3.143.0": {
+   "keine": "der neue Knopf steht nur am Simulator-PC, anderswo gäbe es kein Ziel für den Link",
+   "klein": {
+    "de": "Simulator-PC: neuer Knopf «Tests erlaubt: Ein / Aus» auf der Karte «Simulator-PC».",
+    "en": "Simulator PC: new button “Tests allowed: On / Off” on the PC card.",
+    "fr": "PC du simulateur : nouveau bouton «Tests autorisés : oui / non» sur la carte du PC.",
+    "it": "PC del simulatore: nuovo pulsante «Test permessi: sì / no» sulla scheda del PC.",
+    "rm": "PC dal simulatur: nov buttun «Tests permess: En / Or» sin la carta dal PC."
+   }
+  },
   "3.142.0": {
    "punkte": [
     {

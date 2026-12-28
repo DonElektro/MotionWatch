@@ -1,10 +1,10 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 28.12.2026 · Version **3.142.0** · MoveEye **5.42.1** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 28.12.2026 · Version **3.143.0** · MoveEye **5.42.1** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
-## NÄCHSTE VERSION (wip-sim-testrechner, 28.12.2026; Nr. sim-51): drei Testrechner, Schalter «Tests erlaubt»
+## NEU 3.143.0 (real-sim-31430, 28.12.2026; Nr. sim-51): drei Testrechner, Schalter «Tests erlaubt»
 - Karte «Simulator-PC» (`scripts/hp_kiosk.gd`): Knopf «Tests erlaubt: Ein / Aus», nur wenn der PC den Schalter hat (`hp_knoepfe.sh info` → `tests`; `hp_knoepfe.sh tests ein|aus`).
 - Der Schalter selbst: `werkzeuge/test_runner/tests_schalter.sh`, Dienst `moveeye-tests`, kommt mit HP_FASSUNG 13. Alles Weitere: `werkzeuge/test_runner/ANLEITUNG.md`.
 - **Ungeprüft:** der Schalter am echten Simulator-PC, Linux Mint, Tablet; Rumantsch nicht gegengelesen.
