@@ -1,13 +1,34 @@
 #!/usr/bin/env python3
-"""Mini-Seite «Radio Pilatus» (radio/index.html) im Browser prüfen, ohne echtes Internet: Sender und Verzeichnis sind nachgebaut.
+"""Mini-Seite «Radio Pilatus» (radio/index.html) im Browser prüfen, ohne echtes Internet: Sender, Verzeichnis und der MoveEye-Stand
+(STATUS.md im Zweig briefkasten, Nr. haupt-70) sind nachgebaut.
 Aufruf: python3 werkzeuge/radio_seite_test.py [--bild DATEI.png]"""
-import argparse, io, math, pathlib, struct, wave
+import argparse, datetime, io, math, pathlib, struct, wave
+from zoneinfo import ZoneInfo
 from playwright.sync_api import sync_playwright
 
 WURZEL = pathlib.Path(__file__).resolve().parent.parent
 SEITE = (WURZEL / "radio" / "index.html").read_text(encoding="utf-8")
 RESERVE = "https://stream.streambase.ch/radiopilatus/mp3-192/direct/"
+STAND = "https://raw.githubusercontent.com/DonElektro/MotionWatch/briefkasten/"
 fehler = []
+
+
+def zeit(minuten=0):
+    return (datetime.datetime.now(ZoneInfo("Europe/Zurich")) - datetime.timedelta(minutes=minuten)).strftime("%d.%m. %H:%M")
+
+
+def status(alter=5, **w):
+    f = {"Zeit": zeit(alter), "Teil": "Stand im Radiofenster (haupt-70)", "Prozent": "60", "Macht gerade": "baut die Radio-Seite um", "Fertig": "19:50–20:20",
+         "Wartet auf Besitzer": "nichts", "Problem": "keines", **w}
+    return "\n".join("%s: %s" % (k, x) for k, x in f.items() if k != "mehr") + "\n" + f.get("mehr", "")
+
+
+RUHT = status(6000, Teil="noch nicht gestartet", Prozent="0", Fertig="offen", **{"Macht gerade": "nicht gestartet, wartet"})
+NORMAL = {"haupt": status(mehr="Veröffentlicht: MoveEye 5.43.0 | 28.12. 19:04 | Spurlos\nVeröffentlicht: MoveEye 5.42.1 | 28.12. 00:25 | Fehler\n"
+                               "Veröffentlicht: Gehäuse 6.3.7 | 14.12. 14:50 | Servo\nTest: Pflanzen im Spiel | wenn du magst | x\n"),
+          "sim": status(30, Teil="Testrechner im Organigramm", Prozent="100", **{"Macht gerade": "schläft, fertig", "Wartet auf Besitzer": "nichts, ein Wechsel ist vorgeschlagen"},
+                        mehr="Veröffentlicht: Sim 3.99.0 | 27.12. 11:37 | alt\nVeröffentlicht: Sim 3.143.0 | 28.12. 16:45 | Tests\nTest: Pflanzen im Spiel | wenn du magst | y\n"),
+          "moveeye": RUHT, "gehaeuse": RUHT}
 
 
 def pruefe(gut, text):
@@ -31,9 +52,9 @@ def main():
     with sync_playwright() as p:
         b = p.chromium.launch(args=["--autoplay-policy=user-gesture-required"])
 
-        def oeffnen(treffer, kaputt=(), breite=390):
-            lage.clear(); lage.update(abrufe=[], verzeichnis=0)
-            s = b.new_page(viewport={"width": breite, "height": 700})
+        def oeffnen(treffer, kaputt=(), breite=390, stand=NORMAL, hoehe=700):
+            lage.clear(); lage.update(abrufe=[], verzeichnis=0, stand=0, fach=dict(stand or {}))
+            s = b.new_page(viewport={"width": breite, "height": hoehe})
             s.on("pageerror", lambda e: fehler.append("Skriptfehler: %s" % e))
 
             def weg(r):
@@ -45,6 +66,10 @@ def main():
                     if treffer is None:
                         return r.abort()
                     return r.fulfill(json=treffer, headers={"access-control-allow-origin": "*"})
+                if u.startswith(STAND):
+                    lage["stand"] += 1
+                    t = lage["fach"].get(u[len(STAND):].split("/")[0])
+                    return r.fulfill(body=t, content_type="text/plain; charset=utf-8", headers={"access-control-allow-origin": "*"}) if t else r.abort()
                 lage["abrufe"].append(u)
                 if u in kaputt:
                     return r.fulfill(status=404, body="")
@@ -94,6 +119,49 @@ def main():
             pruefe(s.evaluate("document.documentElement.scrollWidth <= innerWidth && document.querySelector('h1').getClientRects().length === 1"
                               " && document.querySelector('h1').offsetHeight < 30"), "%d px: passt, Name auf einer Zeile" % w)
             s.close()
+        # MoveEye-Stand unter dem Radio (Nr. haupt-70)
+        text = lambda s: s.inner_text("#s")
+        s = oeffnen(gut, hoehe=664)
+        t = text(s)
+        pruefe("Du: nichts zu tun" in t and "keine Probleme" in t and s.locator("#s .gut").count() == 1, "Stand: nichts zu tun, keine Probleme")
+        pruefe(s.locator("#s .b").count() == 1 and "60 %" in t and "fertig 19:50–20:20" in t, "nur die laufende Arbeit, mit Prozent und Ende")
+        pruefe("Offene Tests\n1" in t and t.count("Pflanzen im Spiel") == 1, "offene Tests, doppelte nur einmal")
+        pruefe("Draussen: MoveEye 5.43.0 (28.12. 19:04) · Sim 3.143.0 (28.12. 16:45) · Gehäuse 6.3.7 (14.12. 14:50)" in t, "letzte Versionen mit Uhrzeit, die höchste Nummer gilt")
+        pruefe(t.strip().splitlines()[-1].startswith("Stand ") and ":" in t.strip().splitlines()[-1], "unten «Stand HH:MM»")
+        pruefe(s.evaluate("document.documentElement.scrollHeight <= innerHeight"), "iPhone (390 × 664): ohne Scrollen")
+        s.click("#k"); stand(s, "spielt")
+        pruefe(s.evaluate("navigator.mediaSession.metadata.artist") == "Du: nichts zu tun · Stand im Radiofenster 60 %", "wichtigste Zeile beim Radio (Sperrbildschirm)")
+        if a.bild:
+            s.screenshot(path=a.bild.replace(".png", "_stand.png"))
+        lage["fach"]["haupt"] = status(**{"Wartet auf Besitzer": "Codewort zu <img src=x onerror=alert(1)>", "Problem": "Prüfung rot"}); n = lage["stand"]
+        s.evaluate("Date.now = (d => () => d() + 120000)(Date.now); document.dispatchEvent(new Event('visibilitychange'))"); s.wait_for_timeout(500)
+        t = text(s)
+        pruefe(lage["stand"] == n + 4 and "Du: Codewort zu <img src=x" in t and s.locator("#s img").count() == 0 and s.locator("#s .du").count() == 1, "zurück auf der Seite: neu geholt, Fremdes nur als Text")
+        pruefe("Prüfung rot" in t and s.locator("#s .rot").count() == 1 and "keine Probleme" not in t, "Problem sichtbar")
+        pruefe(s.evaluate("navigator.mediaSession.metadata.artist").startswith("Du: Codewort") and s.inner_text("#z") == "spielt", "Zeile beim Radio nachgeführt, es spielt weiter")
+        s.close()
+        s = oeffnen(gut, stand={**NORMAL, "haupt": status(200)})
+        pruefe(s.locator("#s .t.alt").count() == 1 and "Stand " + zeit(200)[:6] in text(s), "alter Stand grau, mit seiner Zeit")
+        s.close()
+        s = oeffnen(gut, stand=None)
+        pruefe("nicht erreichbar" in text(s), "Stand weg: Hinweis"); s.click("#k")
+        pruefe(stand(s, "spielt") and s.evaluate("navigator.mediaSession.metadata.artist") == "Live", "Stand weg: das Radio spielt trotzdem")
+        s.close()
+        s = oeffnen(gut, stand={k: "Unsinn\n::::\nProzent: abc\nMacht gerade: x\n" for k in NORMAL}); s.click("#k")
+        pruefe(stand(s, "spielt") and "0 %" in text(s), "Unsinn im Stand: kein Skriptfehler, Radio spielt")
+        s.close()
+        voll = status(Teil="Ein sehr langer Name für eine laufende Arbeit mit allem Drum und Dran", **{"Macht gerade": "macht gerade etwas mit einer langen Beschreibung " * 3,
+                      "Wartet auf Besitzer": "Veröffentlichen von MoveEye 5.44.0, getippt im Haupt-Chat"})
+        for w in (320, 390):
+            s = oeffnen(gut, breite=w, stand={k: voll for k in NORMAL})
+            pruefe(s.evaluate("document.documentElement.scrollWidth <= innerWidth"), "%d px: lange Texte bleiben in der Breite" % w)
+            s.close()
+        s = b.new_page(viewport={"width": 390, "height": 700}); s.clock.install(); takt = []
+        s.route("**/*", lambda r: (takt.append(1) if r.request.url.startswith(STAND) else 0, r.fulfill(body=SEITE if "seite.test" in r.request.url else NORMAL["haupt"],
+                content_type="text/html; charset=utf-8", headers={"access-control-allow-origin": "*"}))[-1])
+        s.goto("https://seite.test/radio/"); s.wait_for_timeout(300); n = len(takt); s.clock.fast_forward(5 * 60000 + 1000); s.wait_for_timeout(500)
+        pruefe(n == 4 and len(takt) == 8, "holt den Stand alle 5 Min. selbst")
+        s.close()
         b.close()
     print("radio_seite_test: " + ("ROT, %d Fehler" % len(fehler) if fehler else "alles grün"))
     return 1 if fehler else 0

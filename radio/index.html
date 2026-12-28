@@ -1,7 +1,8 @@
 <!doctype html>
 <!-- Mini-Seite «Radio Pilatus»: ein Knopf für Play und Pause. Öffentlich über GitHub Pages (.github/workflows/funk_pages.yml).
      Die Adresse des Senders kommt aus dem offenen Verzeichnis radio-browser.info (gleiche Suche wie in MoveEye), sonst RESERVE.
-     Das Berg-Symbol ist eine eigene Zeichnung, nicht das Logo des Senders. Test: werkzeuge/radio_seite_test.py -->
+     Darunter der MoveEye-Stand (Nr. haupt-70) aus den öffentlichen STATUS.md im Zweig briefkasten, alle 5 Min. neu, nur als Text.
+     Er steht in einem eigenen Skript: Klemmt er, spielt das Radio trotzdem. Das Berg-Symbol ist eine eigene Zeichnung, nicht das Logo des Senders. Test: werkzeuge/radio_seite_test.py -->
 <html lang="de-CH">
 <head>
 <meta charset="utf-8">
@@ -9,12 +10,12 @@
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#14161a">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; media-src https:; connect-src https://*.api.radio-browser.info; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; media-src https:; connect-src https://*.api.radio-browser.info https://raw.githubusercontent.com/DonElektro/MotionWatch/briefkasten/; base-uri 'none'; form-action 'none'">
 <title>Radio Pilatus</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 52'%3E%3Crect width='52' height='52' rx='13' fill='%237d131b'/%3E%3Ccircle cx='38' cy='15' r='5' fill='%23ffc83d'/%3E%3Cpath d='M6 41 20 19l7 10 5-6 14 18z' fill='%23fff'/%3E%3C/svg%3E">
 <style>
-html,body{height:100%;margin:0}
-body{background:#14161a;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;color-scheme:dark}
+html{height:100%}body{min-height:100%;margin:0}
+body{background:#14161a;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;box-sizing:border-box;color-scheme:dark}
 main{box-sizing:border-box;width:100%;max-width:400px;background:#b3202a;border-radius:20px;padding:16px;display:grid;grid-template-columns:52px minmax(0,1fr) 64px;gap:14px;align-items:center}
 main>svg{display:block;width:52px;height:52px}
 h1{margin:0;font-size:20px;font-weight:600;line-height:1.25}
@@ -23,6 +24,15 @@ button{width:64px;height:64px;border:0;border-radius:50%;background:#ffc83d;colo
 button:active{background:#e5af22}
 button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 button svg{width:30px;height:30px;fill:currentColor}
+#s{box-sizing:border-box;width:100%;max-width:400px;display:grid;gap:8px}
+#s[hidden]{display:none}
+.t{background:#22252b;border-radius:14px;padding:10px 12px;border:1.5px solid transparent;min-width:0}
+.t p{margin:3px 0 0;font-size:14px;color:#c3c8d0;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.o{display:flex;justify-content:space-between;gap:10px;font-size:16px;font-weight:600;line-height:1.3}
+.o span:first-child{min-width:0;overflow-wrap:anywhere}.o span:last-child{flex:none;font-weight:400;color:#c3c8d0}
+.gut{border-color:#30d158}.du{border-color:#ffc83d}.rot{border-color:#ff6b60}.alt{opacity:.5}
+.b{height:5px;border-radius:3px;background:#3a3e46;margin-top:8px;overflow:hidden}.b i{display:block;height:100%;background:#30d158}
+.v,.w{margin:0;font-size:13px;color:#a9b0ba;line-height:1.4}.w{text-align:right}
 @media(max-width:350px){body{padding:8px}main{padding:12px;gap:10px;grid-template-columns:44px minmax(0,1fr) 60px}main>svg{width:44px;height:44px}button{width:60px;height:60px}h1{font-size:18px}}
 </style>
 </head>
@@ -32,6 +42,7 @@ button svg{width:30px;height:30px;fill:currentColor}
 <div><h1>Radio Pilatus</h1><p id="z" aria-live="polite">aus</p></div>
 <button id="k" type="button" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="f" d="M7 4v16l13-8z"/></svg></button>
 </main>
+<section id="s" aria-label="MoveEye-Stand" hidden></section>
 <script>
 (function () {
   "use strict";
@@ -72,7 +83,7 @@ button svg{width:30px;height:30px;fill:currentColor}
   function start() {
     if (an) { return; }
     an = true; nr = 0;
-    if (ms && window.MediaMetadata) { ms.metadata = new MediaMetadata({title: NAME, artist: "Live"}); }
+    if (ms && window.MediaMetadata) { ms.metadata = new MediaMetadata({title: NAME, artist: window.radioZeile || "Live"}); }
     verbinde();
   }
   ton.addEventListener("playing", function () { if (an) { clearTimeout(uhr); nr = 0; zeige("spielt"); } });
@@ -87,6 +98,10 @@ button svg{width:30px;height:30px;fill:currentColor}
       try { ms.setActionHandler(a[0], a[1]); } catch (e) { /* not supported */ }
     });
   }
+  // the MoveEye line on the lock screen (second script): only while playing, never touches the sound
+  window.radioSperre = function () {
+    if (an && ms && window.MediaMetadata) { ms.metadata = new MediaMetadata({title: NAME, artist: window.radioZeile || "Live"}); }
+  };
   window.addEventListener("pagehide", function (e) { if (!e.persisted) { trennen(); } });
 
   // Asked when the page opens, not when tapping: iPhone only allows sound directly after the tap.
@@ -104,6 +119,101 @@ button svg{width:30px;height:30px;fill:currentColor}
       .catch(function () { suche(i + 1); });
   }
   suche(0);
+}());
+</script>
+<script>
+// MoveEye-Stand: liest die STATUS.md der vier Fächer (Zeilen «Name: Wert») und zeigt sie als Text. Fehlt etwas, bleibt es weg.
+(function () {
+  "use strict";
+  var ORT = "https://raw.githubusercontent.com/DonElektro/MotionWatch/briefkasten/", FACH = ["haupt", "moveeye", "sim", "gehaeuse"];
+  var TAKT = 5 * 60000, STILL = 90, SPUREN = ["MoveEye", "Sim", "Gehäuse"];
+  var s = document.getElementById("s"), letzte = {}, geholt = 0, laeuft = false;
+
+  function el(art, klasse, text) {
+    var e = document.createElement(art);
+    if (klasse) { e.className = klasse; }
+    if (text !== undefined) { e.textContent = text; }
+    return e;
+  }
+  function kachel(klasse, links, rechts, unten) {
+    var t = el("div", "t" + (klasse ? " " + klasse : "")), o = el("div", "o");
+    o.appendChild(el("span", "", links)); o.appendChild(el("span", "", rechts || ""));
+    t.appendChild(o);
+    if (unten) { t.appendChild(el("p", "", unten)); }
+    return t;
+  }
+  function lies(text) {                                  // «Name: Wert», «Veröffentlicht» und «Test» mehrfach
+    var o = {neu: [], test: []};
+    String(text).slice(0, 20000).split("\n").forEach(function (z) {
+      var m = /^([^:]{2,30}): *(.+?) *$/.exec(z);
+      if (!m) { return; }
+      if (m[1] === "Veröffentlicht") { o.neu.push(m[2]); } else if (m[1] === "Test") { o.test.push(m[2]); } else if (!(m[1] in o)) { o[m[1]] = m[2]; }
+    });
+    if (o.Teil) { o.Teil = o.Teil.replace(/\s*\([^()]*-\d+[^()]*\)$/, "") || o.Teil; }     // «Radio (haupt-70)» -> «Radio»
+    return o;
+  }
+  function leer(w) { return !w || /^(noch )?(nichts|keine?s?|–|-)(\W|$)/i.test(w); }
+  function minuten(zeit) {                               // Alter von «28.12. 18:41» (Schweizer Zeit) in Minuten
+    var m = /^(\d\d?)\.(\d\d?)\. (\d\d?):(\d\d)/.exec(zeit || ""), j = {};
+    if (!m) { return Infinity; }
+    new Intl.DateTimeFormat("en-GB", {timeZone: "Europe/Zurich", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", hourCycle: "h23"})
+      .formatToParts(new Date()).forEach(function (p) { j[p.type] = +p.value; });
+    var jetzt = Date.UTC(j.year, j.month - 1, j.day, j.hour, j.minute), dann = Date.UTC(j.year, m[2] - 1, +m[1], +m[3], +m[4]);
+    if (dann - jetzt > 864e5) { dann = Date.UTC(j.year - 1, m[2] - 1, +m[1], +m[3], +m[4]); }
+    return (jetzt - dann) / 60000;
+  }
+  function nummer(a) { return a.split(".").reduce(function (x, y) { return x * 1000 + (+y); }, 0); }
+
+  function zeichne() {
+    var F = FACH.map(function (f) { return letzte[f]; }).filter(Boolean), du = [], probleme = [], arbeit = [], tests = [], best = {};
+    if (!F.length) { s.textContent = ""; s.appendChild(el("p", "w", "MoveEye-Stand nicht erreichbar")); s.hidden = false; return; }
+    F.forEach(function (o) {
+      if (!leer(o["Wartet auf Besitzer"])) { du.push(o["Wartet auf Besitzer"]); }
+      if (!leer(o.Problem)) { probleme.push(o.Problem); }
+      if (o["Macht gerade"] && !/^(schläft|nicht gestartet|nichts|beendet)/i.test(o["Macht gerade"])) { arbeit.push(o); }
+      o.test.forEach(function (t) { var n = t.split("|")[0].trim(); if (n && tests.indexOf(n) < 0) { tests.push(n); } });
+      o.neu.forEach(function (n) {
+        var m = /^(MoveEye|Sim|Gehäuse) (\d+\.\d+\.\d+) *(?:\| *([^|]*))?/.exec(n);
+        if (m && (!best[m[1]] || nummer(m[2]) > nummer(best[m[1]][0]))) { best[m[1]] = [m[2], (m[3] || "").trim()]; }
+      });
+    });
+    s.textContent = "";
+    s.appendChild(du.length ? kachel("du", "Du: " + du[0], du.length > 1 ? "+ " + (du.length - 1) : "") :
+      kachel("gut", "Du: nichts zu tun", probleme.length ? "" : "keine Probleme"));
+    probleme.slice(0, 2).forEach(function (p) { s.appendChild(kachel("rot", "Problem", "", p)); });
+    arbeit.slice(0, 3).forEach(function (o) {
+      var p = Math.max(0, Math.min(100, parseInt(o.Prozent, 10) || 0)), alt = minuten(o.Zeit) > STILL;
+      var ende = o.Fertig && /^\d/.test(o.Fertig) ? "fertig " + o.Fertig : o.Fertig || "";
+      var k = kachel(alt ? "alt" : "", o.Teil || "Arbeit", p + " %", o["Macht gerade"] + (alt ? " · Stand " + o.Zeit : ende ? " · " + ende : ""));
+      var b = el("div", "b"), i = el("i"); i.style.width = p + "%"; b.appendChild(i); k.appendChild(b); s.appendChild(k);
+    });
+    if (tests.length) { s.appendChild(kachel("", "Offene Tests", String(tests.length), tests.join(" · "))); }
+    var v = SPUREN.filter(function (n) { return best[n]; }).map(function (n) { return n + " " + best[n][0] + (best[n][1] ? " (" + best[n][1] + ")" : ""); });
+    if (v.length) { s.appendChild(el("p", "v", "Draussen: " + v.join(" · "))); }
+    s.appendChild(el("p", "w", "Stand " + new Date(geholt).toLocaleTimeString("de-CH", {timeZone: "Europe/Zurich", hour: "2-digit", minute: "2-digit"})));
+    s.className = Date.now() - geholt > 3 * TAKT ? "alt" : "";
+    s.hidden = false;
+    var a = arbeit[0];
+    window.radioZeile = (du.length ? "Du: " + du[0] : probleme.length ? "Problem: " + probleme[0] : "Du: nichts zu tun" + (a ? " · " + a.Teil + " " + parseInt(a.Prozent, 10) + " %" : "")).slice(0, 90);
+    if (window.radioSperre) { window.radioSperre(); }
+  }
+  function hole() {
+    if (laeuft || !window.fetch) { return; }
+    laeuft = true;
+    Promise.all(FACH.map(function (f) {
+      var c = window.AbortController ? new AbortController() : null, u = c && setTimeout(function () { c.abort(); }, 15000);
+      return fetch(ORT + f + "/STATUS.md", {cache: "no-cache", signal: c ? c.signal : undefined})
+        .then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.text(); })
+        .then(function (t) { letzte[f] = lies(t); return true; })
+        .catch(function () { return false; })
+        .then(function (gut) { clearTimeout(u); return gut; });
+    })).then(function (l) { if (l.every(Boolean) || (!geholt && l.some(Boolean))) { geholt = Date.now(); } zeichne(); })
+      .catch(function () { /* never disturb the radio */ })
+      .then(function () { laeuft = false; });
+  }
+  hole();
+  setInterval(hole, TAKT);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && Date.now() - geholt > 60000) { hole(); } });
 }());
 </script>
 </body>
