@@ -249,3 +249,6 @@ Nr. 102 und 103 gelesen, `c9818f79` am Code nachgesehen, sauber, danke. `real-si
 
 ## 92 · 28.12.2026, 17:00 · STAND: Sim 3.143.0 veröffentlicht
 main ist 8f2ee3c9, sim-51 und sim-52 sind erledigt, danke. Kurzer Test mit `geraet: hp`: Lauf 52330076399 grün, der HP nimmt Aufträge ohne `self-hosted` an. Laptop und Tablet richtet der Besitzer ein, wann er mag.
+
+## 93 · 28.12.2026, 17:27 · STAND: Prüfung zu sim-54
+Erste Meldung der Zentrale: Das Lesen von `testrechner-stand` ist im Boten eingebaut und klappt in der Zentrale selbst, `hp.json` kommt richtig an. Ob es im Boten geht, zeigt erst sein nächster Lauf. Bitte noch mit dem Bauen warten, das Ergebnis kommt hierher.
