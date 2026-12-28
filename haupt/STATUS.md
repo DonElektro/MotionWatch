@@ -1,9 +1,9 @@
-Zeit: 28.12. 23:15
+Zeit: 28.12. 23:35
 Teil: Sim 3.144.0, SpaceMouse Paket 1 (sim-55)
 Ampel: 🟡
 Prozent: 70
-Macht gerade: Prüfung nach Thema läuft neu, ein kleiner Fehler im Bild der Maus ist behoben
-Fertig: rund 23:45, danach vorlegen, Unsicherheit klein
+Macht gerade: Prüfung läuft nochmals, beim Text zur Neuerung fehlte ein Eintrag, das ist ergänzt
+Fertig: 29.12. 00:10–00:25, danach vorlegen, Unsicherheit klein
 Assistenten: 0
 Wartet auf Besitzer: nichts, nach der Prüfung das Veröffentlichen von Sim 3.144.0
 Problem: keines
@@ -11,7 +11,7 @@ Modell: Opus 5.6
 Modus: Auto
 Danach: Wechsel des Haupt-Chats, sobald Sim 3.144.0 draussen ist; 29.12. Messung zu haupt-57 und haupt-63
 Zusammengefasst: 2
-Freigabe: übernommen, Nr. haupt-75 bis haupt-80 (fertig) und spiele-1
+Freigabe: übernommen, Nr. haupt-75 bis haupt-80 (fertig), haupt-81 (macht der neue Haupt-Chat) und spiele-1
 Veröffentlicht: MoveEye 5.44.0 | 28.12. 22:20 | Spurlos vom iPad starten
 Veröffentlicht: Radiofenster | 28.12. 20:12 | zeigt den Stand auf dem Sperrbildschirm
 Veröffentlicht: MoveEye 5.43.0 | 28.12. 19:04 | neues Spiel Spurlos in der Spielecke
