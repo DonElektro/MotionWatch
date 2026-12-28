@@ -1,16 +1,16 @@
-Zeit: 28.12. 13:53
+Zeit: 28.12. 14:16
 Teil: Drei Testrechner (sim-51)
 Ampel: 🟡
-Prozent: 85
-Macht gerade: gebaut, Prüfung auf GitHub läuft
-Fertig: 14:15–14:45, Unsicherheit mittel
+Prozent: 100
+Macht gerade: schläft, sim-51 ist fertig (VON.md Nr. 101)
+Fertig: gebaut und geprüft 14:16
 Assistenten: 0
-Wartet auf Besitzer: nichts
+Wartet auf Besitzer: Codewort fürs Veröffentlichen von sim-51 beim Haupt-Chat, davor 1 Min. Labels am alten HP
 Problem: keines
 Modell: Opus 5.6
-Danach: Prüfung auf GitHub, dann richtet der Besitzer Laptop und Tablet ein
+Danach: der Besitzer richtet Laptop und Tablet ein, je rund 15 Min.
 Zusammengefasst: 1
-Freigabe: übernommen, Nr. sim-51
+Freigabe: erledigt, Nr. sim-51
 Veröffentlicht: Sim 3.142.0 | 28.12. 11:40 | SpaceMouse unter Linux ohne Terminal
 Veröffentlicht: Sim 3.139.0 | 27.12. 11:37 | Simulator startet hell
 Veröffentlicht: Sim 3.141.0 | 28.12. | Schalter «Pflanzen im Spiel», Pflanzen springen nicht mehr

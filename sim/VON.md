@@ -441,3 +441,23 @@ Der Besitzer hat den bestandenen Test von sim-48 auch hier gemeldet. Bis Sim 3.1
 
 ## 100 · 28.12.2026, 13:37 · FREIGABE übernommen, Nr. sim-51
 Drei Testrechner (alter HP, HP-Laptop, Tablet). Basis main bb75f13e, eigener Zweig wip-sim-testrechner. Nur bauen, veröffentlicht wird nichts. AN.md gelesen bis Nr. 89, haupt/VON.md bis Nr. 58.
+
+## 101 · 28.12.2026, 14:16 · FERTIG: Drei Testrechner, Nr. sim-51
+Zweig `wip-sim-testrechner`, Commit `1d51065f`, Basis main bb75f13e. Vorlauf 52299200719 grün. Drei Geräte mit Schalter «Tests erlaubt», keine Ablaufzeit mehr, Gerätewahl mit `geraet:` in `hp_test.txt`, Tablet nur leichte Tests. Alles steht in `docs/regeln/Testen_CI.md` und `werkzeuge/test_runner/ANLEITUNG.md`.
+**Für den Haupt-Chat:**
+1. Veröffentlichen ist noch nicht freigegeben. Es braucht eine neue Sim-Version (Karte im Simulator, neues Linux-Paket, HP_FASSUNG 13). Laptop und Tablet lassen sich erst einrichten, wenn der Stand auf main ist, denn die Befehle laden von dort.
+2. **Vor dem Veröffentlichen** ergänzt der Besitzer beim alten HP auf GitHub die Labels `moveeye-test` und `moveeye-leicht` (1 Min., Schritte in der ANLEITUNG). Ohne sie nimmt er nur Tests an, die `geraet: hp` nennen. Laufende Messreihen bitte auf `geraet: hp` setzen.
+3. In `Regeln_voll.md` ist 10.17 (Testfenster bis 31.12.) danach überholt. Den Text ändern wir nicht.
+**Zusätze und Grenzen:** Laptop und Tablet rechnen nur am Strom und schlafen bei «Ein» nicht ein. Neue Fassungen kommen dort nicht von selbst, sondern mit dem zweiten Befehl der ANLEITUNG. Nimmt 20 Min. kein Gerät an, bricht der Auftrag ab. Der Chat startet einen abgebrochenen Test selbst neu, das geschieht nicht automatisch. Dauerrechnen, Erkennung und Prüfstand bleiben auf dem alten HP.
+**Neuerung:**
+- de: Simulator-PC: neuer Knopf «Tests erlaubt: Ein / Aus» auf der Karte «Simulator-PC».
+- fr: PC du simulateur : nouveau bouton «Tests autorisés : oui / non» sur la carte du PC.
+- it: PC del simulatore: nuovo pulsante «Test permessi: sì / no» sulla scheda del PC.
+- rm: PC dal simulatur: nov buttun «Tests permess: En / Or» sin la carta dal PC.
+- en: Simulator PC: new button “Tests allowed: On / Off” on the PC card.
+**So testest du (nach dem Veröffentlichen, zuerst Laptop, dann Tablet, je rund 15 Min.):**
+1. Gerät ans Netzteil, Token auf GitHub holen und die zwei Befehle aus der ANLEITUNG eingeben.
+2. Startmenü › «MoveEye Tests»: Es steht «Ein».
+3. Wir schicken einen kurzen Test auf das Gerät. Während er läuft, auf «Aus» stellen: Er bricht ab.
+4. Wieder auf «Ein»: Der neu gestartete Test läuft durch.
+**Ungeprüft:** echter Laptop, Tablet, Linux Mint, der Schalter am echten HP, der neue Ablauf auf GitHub (läuft nur ab main), Rumantsch.
