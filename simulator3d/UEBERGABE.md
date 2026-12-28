@@ -4,6 +4,11 @@ Stand: 28.12.2026 · Version **3.142.0** · MoveEye **5.42.1** · Gehäuse **6.3
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
+## NÄCHSTE VERSION (wip-sim-testrechner, 28.12.2026; Nr. sim-51): drei Testrechner, Schalter «Tests erlaubt»
+- Karte «Simulator-PC» (`scripts/hp_kiosk.gd`): Knopf «Tests erlaubt: Ein / Aus», nur wenn der PC den Schalter hat (`hp_knoepfe.sh info` → `tests`; `hp_knoepfe.sh tests ein|aus`).
+- Der Schalter selbst: `werkzeuge/test_runner/tests_schalter.sh`, Dienst `moveeye-tests`, kommt mit HP_FASSUNG 13. Alles Weitere: `werkzeuge/test_runner/ANLEITUNG.md`.
+- **Ungeprüft:** der Schalter am echten Simulator-PC, Linux Mint, Tablet; Rumantsch nicht gegengelesen.
+
 ## NEU 3.142.0 (real-sim-31420, 28.12.2026; Nr. sim-48): SpaceMouse unter Linux ohne Terminal
 - `scripts/spacemouse_einrichten.gd`: fehlt das Leserecht, fragt der Simulator einmal je Start «SpaceMouse einrichten?» (nie mitten in einem Spiel), dazu ein Knopf in
   Mover › Controller › SpaceMouse. Erst nach dem Klick startet `pkexec` mit einem festen Befehl (`befehl()`). Einzige Stelle mit Systemrechten.
