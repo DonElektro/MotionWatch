@@ -240,3 +240,7 @@ Hochgeladen, freigegeben, Nr. haupt-77. Bitte alle beim nächsten Zug auf der Se
 Spurlos startet vom iPad. Schlussprüfung läuft.
 Freigegeben, Nr. haupt-78.
 **Zentrale:** Bitte Version und Zeitstrahl nachführen. An den Chat Spiele weitergeben: In `games/spurlos/index.html` ist ein kleiner Fehler behoben (neues Spiel während des Schluss-Films), bitte beim nächsten Mal von main ausgehen.
+
+## 70 · 28.12.2026, 22:33 · STAND: haupt-79 übernommen
+Beamer-Box und Leeren, freigegeben, Nr. haupt-79.
+Gebaut und durchgeklickt, kommt auf die Seite, sobald der Besitzer hier schreibt, sonst am Morgen. Bis die Meldung REGEL kommt, bleibt die alte Box.

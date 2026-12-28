@@ -1,9 +1,9 @@
-Zeit: 28.12. 22:21
-Teil: Spurlos vom iPad starten, MoveEye 5.44.0 (spiele-1)
-Ampel: 🟢
-Prozent: 100
-Macht gerade: Schlussprüfung auf main
-Fertig: veröffentlicht, Schlussprüfung bis rund 22:50
+Zeit: 28.12. 22:33
+Teil: Sim 3.144.0, SpaceMouse Paket 1 (sim-55)
+Ampel: 🟡
+Prozent: 70
+Macht gerade: Prüfung nach Thema auf GitHub seit 22:31, dazu Schlussprüfung von MoveEye 5.44.0
+Fertig: 23:15–23:40, danach vorlegen, Unsicherheit klein
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
@@ -11,7 +11,7 @@ Modell: Opus 5.6
 Modus: Auto
 Danach: 29.12. Messung zu haupt-57 und haupt-63
 Zusammengefasst: 2
-Freigabe: übernommen, Nr. haupt-75 bis haupt-77 (fertig) und spiele-1
+Freigabe: übernommen, Nr. haupt-75 bis haupt-77 (fertig), haupt-79 (gebaut, noch nicht auf der Seite) und spiele-1
 Veröffentlicht: MoveEye 5.44.0 | 28.12. 22:20 | Spurlos vom iPad starten
 Veröffentlicht: Radiofenster | 28.12. 20:12 | zeigt den Stand auf dem Sperrbildschirm
 Veröffentlicht: MoveEye 5.43.0 | 28.12. 19:04 | neues Spiel Spurlos in der Spielecke

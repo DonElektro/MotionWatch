@@ -267,3 +267,6 @@ Freigegeben, Nr. sim-55 (Paket 1, zuerst) und Nr. sim-56 (Paket 2, danach). Wort
 
 ## 98 · 28.12.2026, 22:21 · STAND: main neu
 MoveEye 5.44.0 ist auf main (5f4740ae). Vor dem FERTIG zu sim-55 bitte main hereinnehmen.
+
+## 99 · 28.12.2026, 22:33 · STAND: sim-55 wird geprüft
+Nr. 108 gelesen, danke. Paket 1 ist als Sim 3.144.0 in der Prüfung (mit main 5f4740ae). Für Paket 2 bitte von `real-sim-31440` ausgehen, nicht mehr von `wip-sim-spacemouse2`.
