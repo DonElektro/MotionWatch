@@ -147,6 +147,9 @@ func _lauf() -> void:
 	# 5 the backpack
 	ok = await _bis(func(): return k.hud.wahl_offen(), 8.0)
 	pruef(ok, "Rucksack-Karte offen")
+	await pad_druck(JOY_BUTTON_DPAD_DOWN)
+	var fo := root.gui_get_focus_owner()
+	pruef(fo != null and k.hud._wahl_panel.is_ancestor_of(fo), "Entscheidung mit dem Controller: ✚ wählt einen Knopf")
 	c({"do": "wahl", "ids": ["seil", "kompass", "fernglas"]})
 	await _warte(0.4)
 	pruef(k.merker.has("rucksack_seil") and k.merker.has("rucksack_fernglas"), "Rucksack gepackt (Seil, Kompass, Fernglas)")
@@ -316,3 +319,17 @@ func _ende() -> void:
 		for e in errs:
 			push_error("K1-Test: " + str(e))
 		quit(1)
+
+
+func pad_druck(b: int) -> void:
+	"""ein Knopf eines Controllers (Nr. sim-56: auch die SpaceMouse kommt so an)"""
+	var P = load("res://scripts/pads.gd")
+	P.gedacht = 90
+	for an in [true, false]:
+		var e := InputEventJoypadButton.new()
+		e.device = 90
+		e.button_index = b
+		e.pressed = an
+		Input.parse_input_event(e)
+		await _warte(0.15)
+	P.gedacht = -1

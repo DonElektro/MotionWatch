@@ -242,6 +242,10 @@ func _lauf() -> void:
 	await aktion()
 	ok = await _bis(func(): return k.k3._schloss != null, 2.0)
 	pruef(ok and zustand() == "steuern", "Schloss offen: drei Rädchen")
+	var sel0: int = k.k3.schloss_sel
+	await pad_druck(JOY_BUTTON_DPAD_RIGHT)
+	pruef(k.k3.schloss_sel == posmod(sel0 + 1, 3), "Schloss mit dem Controller: ✚ rechts wählt das nächste Rädchen")
+	await pad_druck(JOY_BUTTON_DPAD_LEFT)
 	c({"do": "k3", "was": "schloss", "zeichen": ["T", "+", "G"]})
 	await _warte(0.3)
 	pruef(not k.erledigt.has("schloss") and k.k3.schloss_falsch == 1 and k.k3._schloss != null, "falsche Reihenfolge: bleibt zu")
@@ -358,3 +362,17 @@ func _ende() -> void:
 		for e in errs:
 			push_error("K3-Test: " + str(e))
 		quit(1)
+
+
+func pad_druck(b: int) -> void:
+	"""ein Knopf eines Controllers (Nr. sim-56: auch die SpaceMouse kommt so an)"""
+	var P = load("res://scripts/pads.gd")
+	P.gedacht = 90
+	for an in [true, false]:
+		var e := InputEventJoypadButton.new()
+		e.device = 90
+		e.button_index = b
+		e.pressed = an
+		Input.parse_input_event(e)
+		await _warte(0.15)
+	P.gedacht = -1
