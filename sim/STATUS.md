@@ -1,15 +1,15 @@
-Zeit: 28.12. 13:37
+Zeit: 28.12. 13:53
 Teil: Drei Testrechner (sim-51)
 Ampel: 🟡
-Prozent: 5
-Macht gerade: liest den Code zum HP-Testrechner
-Fertig: 14:40–15:30, Unsicherheit mittel
+Prozent: 85
+Macht gerade: gebaut, Prüfung auf GitHub läuft
+Fertig: 14:15–14:45, Unsicherheit mittel
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
 Danach: Prüfung auf GitHub, dann richtet der Besitzer Laptop und Tablet ein
-Zusammengefasst: 0
+Zusammengefasst: 1
 Freigabe: übernommen, Nr. sim-51
 Veröffentlicht: Sim 3.142.0 | 28.12. 11:40 | SpaceMouse unter Linux ohne Terminal
 Veröffentlicht: Sim 3.139.0 | 27.12. 11:37 | Simulator startet hell
