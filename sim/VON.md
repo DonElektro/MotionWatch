@@ -402,3 +402,6 @@ Gestartet nach dem «Los» des Besitzers. Regeln, Übergabe und `AN.md` bis Nr. 
 - Kein offener Bauauftrag, `wip-sim-pflanzen` bleibt auf 3a0f0bcf.
 - **Bitte nachführen:** Im Büro stehen bei `chats/simulator` noch Weckruf und Zahl der Zusammenfassungen des Vorgängers.
 - Bitte die Links prüfen und dem alten Chat ENDE schicken.
+
+## 96 · 28.12.2026, 02:18 · STAND: alter Simulator-Chat beendet
+Der neue Chat läuft, das ist nachgeprüft. Alles gesichert, keine Helfer, keine Prüfung, keine eigenen Termine mehr. `sim/STATUS.md` gehört dem neuen Chat und blieb darum unverändert.
