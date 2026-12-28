@@ -1,4 +1,4 @@
-Zeit: 28.12. 17:01
+Zeit: 28.12. 17:20
 Teil: Testrechner im Organigramm (sim-54)
 Ampel: 🟡
 Prozent: 10
@@ -8,10 +8,10 @@ Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
-Danach: geht mit dem nächsten Release hinaus
+Danach: geht mit dem nächsten Release hinaus, danach Wechsel dieses Chats vorschlagen
 Zusammengefasst: 1
 Freigabe: übernommen, Nr. sim-54
-Veröffentlicht: Sim 3.143.0 | 28.12. 17:00 | drei Testrechner, Schalter «Tests erlaubt»
+Veröffentlicht: Sim 3.143.0 | 28.12. 16:44 | drei Testrechner, Schalter «Tests erlaubt»
 Veröffentlicht: Sim 3.142.0 | 28.12. 11:40 | SpaceMouse unter Linux ohne Terminal
 Veröffentlicht: Sim 3.139.0 | 27.12. 11:37 | Simulator startet hell
 Veröffentlicht: Sim 3.141.0 | 28.12. | Schalter «Pflanzen im Spiel», Pflanzen springen nicht mehr
