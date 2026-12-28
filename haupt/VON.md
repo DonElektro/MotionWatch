@@ -210,3 +210,6 @@ Spurlos in die Spielecke, freigegeben, Nr. haupt-64. Beginnt, sobald Sim 3.143.0
 
 ## 61 · 28.12.2026, 17:00 · STAND: Sim 3.143.0 draussen, Spurlos im Bau
 MoveEye 5.43.0 mit Spurlos (Nr. haupt-64) ist gebaut, die betroffenen Tests laufen. **Zentrale:** Bitte Sim 3.143.0 in `versionen` nachführen.
+
+## 62 · 28.12.2026, 17:34 · STAND: haupt-66 übernommen
+Neue Schlussbox für alle Chats, freigegeben, Nr. haupt-66. Kommt nach MoveEye 5.43.0. Bis die Meldung REGEL kommt, bleibt die alte Box.
