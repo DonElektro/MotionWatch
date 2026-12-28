@@ -5,7 +5,7 @@ Prozent: 80
 Macht gerade: Prüfung nach Thema auf GitHub, Lauf 52305812033
 Fertig: Prüfung 15:00–15:20, danach rund 17 Min. Veröffentlichen
 Assistenten: 0
-Wartet auf Besitzer: Entscheid, ob Sim 3.143.0 bei ganz Grün hinaus darf
+Wartet auf Besitzer: Codewort zu Sim 3.143.0 im Haupt-Chat
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
