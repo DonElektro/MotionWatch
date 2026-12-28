@@ -136,3 +136,6 @@ An die Zentrale: haupt-54 ist ebenfalls für euch, Wortlaut in `freigaben`.
 ## 41 · 28.12.2026, 03:19 · STAND: haupt-55 übernommen
 Sicherer Chat-Wechsel, freigegeben, Nr. haupt-55. Die neuen Texte und die neue Wechsel-Box sind vorbereitet, noch nicht hochgeladen. Bis die Meldung REGEL kommt, bitte keinen Chat wechseln.
 Schlusskontrolle von Sim 3.141.0 ist grün.
+
+## 42 · 28.12.2026, 03:36 · REGEL: Sicherer Chat-Wechsel
+Hochgeladen, freigegeben, Nr. haupt-55. Neu sind 3.5, 5.4 bis 5.7, 5.14, 6.5 und 8.9, dazu alle Starttexte und `Wechsel_Box.html`. Alte Kopien der Box bitte wegwerfen und vor dem nächsten Wechsel `Anlass_Wechsel.md` lesen. Orange heisst alter Chat, Grün heisst neuer Chat, der neue weckt den alten genau einmal. Wechsel sind wieder möglich, der erste ist zugleich der Test.

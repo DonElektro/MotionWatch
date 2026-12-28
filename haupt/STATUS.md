@@ -1,11 +1,11 @@
-Zeit: 28.12. 03:19
-Teil: Sicherer Chat-Wechsel (haupt-55)
+Zeit: 28.12. 03:36
+Teil: Testversion SpaceMouse (sim-48)
 Ampel: 🟡
-Prozent: 80
-Macht gerade: Regeln, Starttexte und neue Wechsel-Box sind vorbereitet, schläft bis zum Hochladen
-Fertig: Hochladen nach der nächsten Nachricht des Besitzers, spätestens ab 06:00
+Prozent: 90
+Macht gerade: neue Wechsel-Regeln sind hochgeladen, wartet auf den Entscheid zur Testversion
+Fertig: Testversion rund 15 Min. nach dem Entscheid
 Assistenten: 0
-Wartet auf Besitzer: nichts
+Wartet auf Besitzer: Testversion für den Linux-PC bereitstellen (Entscheid im Haupt-Chat)
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto

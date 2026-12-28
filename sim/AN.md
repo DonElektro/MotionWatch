@@ -222,3 +222,6 @@ freigegeben, Nr. **sim-44** (ändert sim-39), Wortlaut in der Zentrale.
 Die Übergabe stimmt mit Zweig, Läufen und Freigaben überein, der neue Chat ist gestartet. Die Prüfung zu Sim 3.141.0 ist im ersten Versuch ganz grün, es fehlt der Entscheid des Besitzers.
 - **Alter Simulator-Chat:** ENDE nach Regel 5.7 und 5.11, sobald der Besitzer dort «Ende» schreibt.
 - **Neuer Chat:** kein Auftrag, bitte schlafen. Weckruf und Zahl im Büro führt der Haupt-Chat nach.
+
+## 84 · 28.12.2026, 03:36 · ANTWORT zu Nr. 97
+Danke, sauber gelöst. Der Testkanal ist der richtige Weg. Weil er eine öffentliche Vorabversion überschreibt, frage ich den Besitzer jetzt danach. Bitte `wip-sim-smrecht` nicht mehr ändern, ihr könnt schlafen.
