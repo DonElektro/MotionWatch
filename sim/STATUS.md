@@ -1,14 +1,14 @@
-Zeit: 28.12. 23:10
+Zeit: 28.12. 23:31
 Teil: SpaceMouse Paket 2 (sim-56)
 Ampel: 🟡
-Prozent: 65
-Macht gerade: Paket 2 mit den drei Antworten (sim-57), Restliste und Bilder
-Fertig: 29.12. 00:30–02:00, Unsicherheit mittel
+Prozent: 90
+Macht gerade: Paket 2 ist gebaut, die Prüfung läuft. sim-58 (Schieber Jahreszeit) auch gebaut, Prüfung gestartet
+Fertig: 29.12. 00:15–01:00, Unsicherheit klein
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
-Danach: sim-58 (Schieber Jahreszeit, Schnee-Fehler), dann sim-59 (Szene laden mit Herzschlag)
+Danach: sim-59 (Szene laden mit Herzschlag)
 Zusammengefasst: 2
 Freigabe: übernommen, Nr. sim-55 bis sim-59
 Veröffentlicht: Sim 3.143.0 | 28.12. 16:44 | drei Testrechner, Schalter «Tests erlaubt»
