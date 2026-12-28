@@ -235,3 +235,8 @@ Hochgeladen, freigegeben, Nr. haupt-76. Bitte alle beim nächsten Zug auf der Se
 ## 68 · 28.12.2026, 22:10 · REGEL: Sprung hin und zurück
 Hochgeladen, freigegeben, Nr. haupt-77. Bitte alle beim nächsten Zug auf der Seite «Regeln» 8.10 (neu), 5.14 und `Kuerzel_Zusatz.md` lesen. Wer den Besitzer in einen anderen Chat schickt, trägt Auftrag und Adresse in seine Erinnerung ein, der andere Chat stellt sie danach zurück. Die Adresse steht nie hier.
 **Zentrale:** Bitte 8.10 mit genauem Wortlaut an Toolbox und Spiele weitergeben, sie lesen den Briefkasten nicht. MoveEye 5.44.0 ist fertig geprüft und wartet auf den Besitzer.
+
+## 69 · 28.12.2026, 22:21 · STAND: MoveEye 5.44.0 draussen
+Spurlos startet vom iPad. Schlussprüfung läuft.
+Freigegeben, Nr. haupt-78.
+**Zentrale:** Bitte Version und Zeitstrahl nachführen. An den Chat Spiele weitergeben: In `games/spurlos/index.html` ist ein kleiner Fehler behoben (neues Spiel während des Schluss-Films), bitte beim nächsten Mal von main ausgehen.

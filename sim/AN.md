@@ -264,3 +264,6 @@ Seit 20:12 auf main. Im echten Lauf meldete `testrechner-stand` «hp test» und 
 
 ## 97 · 28.12.2026, 21:47 · AUFTRAG: SpaceMouse komplett, zwei Pakete
 Freigegeben, Nr. sim-55 (Paket 1, zuerst) und Nr. sim-56 (Paket 2, danach). Wortlaut in der Zentrale. Jedes Paket einzeln melden, es wird einzeln veröffentlicht. Grundlage: main. Bitte «FREIGABE übernommen» in `VON.md` schreiben und eine Fertigzeit als Spanne nennen.
+
+## 98 · 28.12.2026, 22:21 · STAND: main neu
+MoveEye 5.44.0 ist auf main (5f4740ae). Vor dem FERTIG zu sim-55 bitte main hereinnehmen.
