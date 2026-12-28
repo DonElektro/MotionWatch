@@ -437,7 +437,7 @@ Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klasse
 
 Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `hx_register`, `is_armed`, `log_event`, `log_quiet`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 2148 Zeilen
+### `000_kopf_aenderungen.py` · 2149 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 - Einstieg (Kopf): Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 - Entscheide (Kopf): Name MoveEye ab 2.96.0, interne Namen bleiben (CLAUDE.md); jede Änderung = neue Version (drei Spuren, 03.11.2026)
@@ -2658,7 +2658,7 @@ Bedienleiste und einklappbarer Kopf (ein gemeinsamer Baustein für jede Web-Seit
 - Themen (CI): programm, web
 - Tests: `werkzeuge/joystick_klappen_test.py`, `werkzeuge/lange_seiten_klappen_test.py`, `werkzeuge/led_punkte_test.py`, `werkzeuge/leiste_test.py`, `werkzeuge/seiten_tempo_test.py`, `werkzeuge/wasdas_zoom_test.py` · Selbsttest `_mwb_selftest`
 
-### `639p_ui_gemeinsam.py` · 3551 Zeilen
+### `639p_ui_gemeinsam.py` · 3582 Zeilen
 gemeinsame Menü-Datei MoveEye ↔ MoveEye Sim (simulator3d/ui_gemeinsam.json, P1 «totale Integration», Besitzer 31.10.2026): Gruppen-IDs, Namen, Symbole, Reihenfolge, Texte der Leiste, geteilte Einstellungen; Selbsttest prüft beide Seiten dagegen.
 - Einstieg (Kopf): UI_GEMEINSAM (simulator3d/ui_gemeinsam.json, von bauen.py eingebettet – nicht von Hand ändern), ui_gem_tr(), ui_gem_gid(), ui_gem_groups(), sim_features(), ui_gem_check()
 - Entscheide (Kopf): eine Einfach/Experte-Wahl, eine Sprache, Auf-/Zuklappen nicht teilen, «Sensoren» → «Zusatzgeräte» (Besitzer 31.10.2026); Unterabschnitte und Gruppen der Einstellungen (06.12.2026); Theme bleibt pro Gerät (01.11.2026)
@@ -3329,7 +3329,7 @@ Schach zu zweit mit je einem Handy (Vermittlung auf dem Pi).
 - Themen (CI): programm, spiele
 - Tests: `werkzeuge/gipfeltreffen_fern_test.py` · Selbsttest `gf_selftest`
 
-### `639zzrb_spurlos_fern.py` · 284 Zeilen
+### `639zzrb_spurlos_fern.py` · 293 Zeilen
 «Spurlos» mit bis zu 4 Handys und einem Monitor (Vermittlung auf dem Pi, Muster 639zzra «Gipfeltreffen»).
 - Einstieg (Kopf): _639zzrb_routes() (ROUTE_HOOKS: /spurlosfern/<op>, /spiele/spurlosfern/<op>), sl_api(), sl_spieleport()
 - Entscheide (Kopf): «Spurlos» in die Spielecke, der Pi vermittelt nur (Besitzer 28.12.2026); Texte vorerst nur Deutsch (im Spiel)
@@ -5340,9 +5340,11 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `games/MoveEye_Spiele_GS1_27.zip`
 - `games/MoveEye_Spiele_GS1_28.zip`
 - `games/MoveEye_Spiele_GS1_29.zip`
+- `games/MoveEye_Spiele_GS1_30.zip`
 - `games/MoveEye_Spiele_Web.zip`
 - `games/MoveEye_Spiele_Web_GS1_28.zip`
 - `games/MoveEye_Spiele_Web_GS1_29.zip`
+- `games/MoveEye_Spiele_Web_GS1_30.zip`
 - `games/gipfeltreffen/` (3 Einträge)
 - `games/kacheltexte.json`
 - `games/schach/` (11 Einträge)

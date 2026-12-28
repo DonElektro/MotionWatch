@@ -1957,7 +1957,7 @@ def spurlos_pruefen(br, base, fehler, bilder):
         klein = pg.evaluate("[...document.querySelectorAll('button, a, summary')].filter(b => { const r = b.getBoundingClientRect(); return r.width && (r.width < 44 || r.height < 44); }).map(b => b.id || b.textContent)")
         if klein:
             f(name, f"Knöpfe kleiner als 44 px: {klein[:4]}")
-        if pg.is_visible("#mehr"):
+        if pg.is_visible("#mehr") or pg.is_visible("#monS"):
             f(name, "«Mit mehreren Geräten» ist sichtbar, obwohl keine Leitung da ist")
         if bilder:
             pg.screenshot(path=os.path.join(bilder, f"spurlos_{name.replace(' ', '_')}.png"))
