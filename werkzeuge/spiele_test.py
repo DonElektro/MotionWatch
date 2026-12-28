@@ -1982,9 +1982,15 @@ def spurlos_pruefen(br, base, fehler, bilder):
             pg.wait_for_timeout(60)
         if pg.evaluate("!SP.S || SP.S.ph !== 'ende' || Number(SP.g) !== %d" % gross):
             f(name, f"Partie nicht fertig: «{pg.inner_text('#frage')}»")
-        elif bilder:
-            pg.wait_for_timeout(800)
-            pg.screenshot(path=os.path.join(bilder, f"spurlos_{name.replace(' ', '_')}_ende.png"))
+        else:
+            if bilder:
+                pg.wait_for_timeout(800)
+                pg.screenshot(path=os.path.join(bilder, f"spurlos_{name.replace(' ', '_')}_ende.png"))
+            # der Schluss-Film läuft noch, das neue Spiel (ohne Fluchtweg) ist schon da: ein Bild malen darf nicht stolpern (28.12.2026)
+            pg.wait_for_function("(() => { try { SP.film = 100; return true; } catch (e) { return false; } })()", timeout=8000)
+            g = pg.evaluate("(() => { const w = SP.P.weg; SP.film = 100; SP.P.weg = null; try { SP.messe(1); return ''; } catch (e) { return String(e); } finally { SP.P.weg = w; } })()")
+            if g:
+                f(name, f"neues Spiel während des Schluss-Films: {g}")
         ctx.close()
         if aussen:
             f(name, f"Anfrage nach aussen: {aussen[:2]}")

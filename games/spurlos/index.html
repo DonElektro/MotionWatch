@@ -643,7 +643,7 @@ function zeichne(t) {
   seile.forEach(i => kante(i, ruhig ? "#5d4670" : "#7a6250", 2));
   s.wege.forEach(i => { kante(i, FARBE[KAN[i].v], 5, KAN[i].v === "b" ? [1, 9] : null); });
   if (s.sperr >= 0) { kante(s.sperr, "#fff", 8); cx.lineCap = "butt"; kante(s.sperr, "#ff5468", 8, [7, 7]); cx.lineCap = "round"; }
-  const F = film && s.ende ? filmBild(t) : null, gr = s.rot.size > 12 ? .3 : s.rot.size > 6 ? .55 : .85;
+  const F = film && s.ende && P && P.weg ? filmBild(t) : null, gr = s.rot.size > 12 ? .3 : s.rot.size > 6 ? .55 : .85;
   if (s.ende && P.weg) { const w = P.weg.slice(0, F ? F.r + 1 : 99).map(i => P3(...ORT[i])); if (F) w.push(P3(F.ag.x, F.ag.y)); if (w.length > 1) zug(w, "#ff5468", 4.5); }
   if (blass) { const f = (t - blass.t0) / 1800; if (f >= 1 || still()) blass = null; else blass.o.forEach(i => { cx.globalAlpha = .8 * (1 - f); scheibe(P3(...ORT[i]), 18 + 8 * f, null, "#ff5468", 4); }); cx.globalAlpha = 1; }
   ORT.forEach((o, i) => { const p = P3(...o), an = s.menge.has(i), gew = wahl === i || sperrA === i;
