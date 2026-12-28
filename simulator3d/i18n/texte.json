@@ -67028,5 +67028,41 @@
   "fr": "déplacer seul",
   "it": "solo spostare",
   "rm": "mo spustar"
+ },
+ "OK, Aktion": {
+  "en": "OK, action",
+  "fr": "OK, action",
+  "it": "OK, azione",
+  "rm": "OK, acziun"
+ },
+ "Umschauen": {
+  "en": "Look around",
+  "fr": "Regarder autour",
+  "it": "Guardarsi intorno",
+  "rm": "Guardar enturn"
+ },
+ "Gehen, wählen": {
+  "en": "Walk, select",
+  "fr": "Marcher, choisir",
+  "it": "Camminare, scegliere",
+  "rm": "Ir, tscherner"
+ },
+ "Controller (3D-Maus)": {
+  "en": "Controller (3D mouse)",
+  "fr": "Manette (souris 3D)",
+  "it": "Controller (mouse 3D)",
+  "rm": "Controller (mieur 3D)"
+ },
+ "Runter": {
+  "en": "Down",
+  "fr": "Bas",
+  "it": "Giù",
+  "rm": "Giu"
+ },
+ "Select": {
+  "en": "Select",
+  "fr": "Select",
+  "it": "Select",
+  "rm": "Select"
  }
 }

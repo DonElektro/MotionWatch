@@ -72,7 +72,7 @@ func zeigen_ob(an: bool) -> void:
 
 
 func auffrischen() -> void:
-	var s := "%s|%s|%s|%s|%s|%s|%s|%s" % [belegung(), sm.labor() != null and sm.labor().pro(), sm._seit.keys(), sm.stick(), sm.sperre, sm.main.sm_tasten, gewaehlt, T.version]
+	var s := "%s|%s|%s|%s|%s|%s|%s|%s|%s" % [belegung(), sm.labor() != null and sm.labor().pro(), sm._seit.keys(), sm.stick_name(), sm.spiel.antworten().size() if belegung() == "spiel" else 0, sm.sperre, sm.main.sm_tasten, gewaehlt, T.version]
 	if s != _stand:
 		_stand = s
 		queue_redraw()
@@ -85,6 +85,8 @@ func belegung() -> String:
 func text_von(taste: String) -> String:
 	"""die Funktion, wie sie auf der Taste steht"""
 	var b := belegung()
+	if b == "spiel":
+		return sm.spiel.text(taste)
 	if taste == "MENU":
 		return T.t("Wechseln")
 	if taste == "ESC":

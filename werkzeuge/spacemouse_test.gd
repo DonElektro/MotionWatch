@@ -464,6 +464,77 @@ func _eigene() -> void:
 	ok("jede Standard-Funktion steht in der Liste %s" % str(fehlt), fehlt.is_empty())
 
 
+func _spiel() -> void:
+	"""Nr. sim-56: in Menüs, Spielen und Geschichten wie ein normaler Controller"""
+	var G: int = SM.Spiel.GERAET
+	sm.modus = "ansicht"
+	main.set_mover(true)
+	await setz({})
+	ok("ohne Spiel: kein gedachter Controller", not sm.spiel.aktiv() and not G in SM.Pads.geraete())
+	main.padmap.set_menu(true)
+	await wait(0.2)
+	ok("Menü offen: Belegung «Spiel», der Controller erscheint noch nicht von selbst", sm.belegung() == "spiel" and not G in SM.Pads.geraete())
+	var f0 := root.gui_get_focus_owner()
+	await setz({"a": [0, 350, 0, 0, 0, 0]})
+	await wait(0.3)
+	ok("Kappe schieben: wählt im Menü", G in SM.Pads.geraete() and root.gui_get_focus_owner() != null and root.gui_get_focus_owner() != f0)
+	await setz({"a": [0, 350, 0, 0, 0, 200]})
+	await wait(0.1)
+	ok("schieben und etwas drehen: nur der linke Stick", Input.get_joy_axis(G, JOY_AXIS_LEFT_Y) > 0.5 and Input.get_joy_axis(G, JOY_AXIS_RIGHT_X) == 0.0)
+	await setz({"a": [0, 0, 0, 0, 0, 350]})
+	await wait(0.1)
+	ok("drehen: nur der rechte Stick, nach rechts", Input.get_joy_axis(G, JOY_AXIS_RIGHT_X) > 0.5 and Input.get_joy_axis(G, JOY_AXIS_LEFT_Y) == 0.0)
+	await setz({"b": 1 << 14})
+	await wait(0.1)
+	ok("3 = L2", main.padmap.raw_btn("l2", G))
+	await setz({})
+	await wait(0.1)
+	var kb := Button.new()                                     # FIT drückt den gewählten Knopf
+	kb.text = "x"
+	var zahl := [0, 0, 0]
+	kb.pressed.connect(func(): zahl[0] += 1)
+	main.ui_root.add_child(kb)
+	await wait(0.1)
+	kb.grab_focus()
+	await setz({"b": 1 << 1})
+	await wait(0.2)
+	await setz({})
+	ok("FIT = OK: der gewählte Knopf wird genau einmal gedrückt", zahl[0] == 1)
+	kb.queue_free()
+	var karte := VBoxContainer.new()                           # eine Karte mit zwei Antworten
+	for i in [1, 2]:
+		var b := Button.new()
+		b.text = "Antwort"
+		b.pressed.connect(func(): zahl[i] += 1)
+		karte.add_child(b)
+	main.ui_layer.add_child(karte)
+	var zeigt := func(): main.padmap.karten_tick(karte, [], Callable())
+	process_frame.connect(zeigt)
+	await wait(0.2)
+	await setz({"b": 1 << 13})
+	await wait(0.2)
+	ok("bei einer Entscheidung: 2 = Antwort 2, nicht auch noch Y", zahl == [1, 0, 1] and not main.padmap.raw_btn("y", G))
+	await setz({})
+	process_frame.disconnect(zeigt)
+	karte.queue_free()
+	await wait(0.2)
+	await setz({"b": 1 << 13})
+	await wait(0.1)
+	ok("ohne Karte: 2 = Y", main.padmap.raw_btn("y", G))
+	await setz({"stumm": true})
+	await bis(func(): return not sm.da(), 5.0)
+	await wait(0.1)
+	ok("Unterbruch: alles losgelassen, der Controller ist weg", not Input.is_joy_button_pressed(G, JOY_BUTTON_Y) and not G in SM.Pads.geraete())
+	await setz({})
+	await druck(22)
+	await wait(0.2)
+	if main.padmap.menu:
+		await setz({"b": 1 << 22})
+		await wait(0.2)
+		await setz({})
+	ok("ESC = zurück: Menü zu, danach wieder die Ansicht", await bis(func(): return not main.padmap.menu) and sm.belegung() == "ansicht" and not G in SM.Pads.geraete())
+
+
 func _roboter() -> void:
 	"""Nr. sim-55: Laufroboter, Vierbeiner Pro und Fahrzeug im Labor"""
 	main.roboter.open()
@@ -743,7 +814,7 @@ func _einstellungen() -> void:
 			"Das Hilfsprogramm startet nicht, neuer Versuch folgt.", "Keine SpaceMouse Pro gefunden. Bitte mit dem USB-Kabel anschliessen.", "Gerät erkannt: %s",
 			"Schieben", "Drehen", "Tasten:", "Aktiv: %s", "Ansicht", "Kopf und Rover", "Bitte Kappe bewegen.",
 			"Bitte Kappe bewegen. Bleibt alles auf 0, blockiert der Treiber.", "Werte kopieren", "Kopiert"]
-	for dat in ["spacemouse_einrichten", "spacemouse_belegung", "spacemouse_bild", "spacemouse_fenster"]:
+	for dat in ["spacemouse_einrichten", "spacemouse_belegung", "spacemouse_bild", "spacemouse_fenster", "spacemouse_spiel"]:
 		for tx in FileAccess.get_file_as_string("res://scripts/%s.gd" % dat).split("T.t(\"").slice(1):
 			texte.append(tx.get_slice("\"", 0))
 	for b in sm.bel.FUNKTIONEN:
@@ -871,6 +942,7 @@ func _run() -> void:
 		await _belegung_ansicht()
 		await _eigene()
 		await _roboter()
+		await _spiel()
 		await _stoerungen()
 	var pid: int = sm.pid
 	main.sm_ansicht_an = false

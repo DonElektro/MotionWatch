@@ -907,20 +907,25 @@ func _taste_neu(k: int) -> bool:
 	return on and not alt
 
 
+func _pad_neu(k: String) -> bool:
+	"""Controller (und SpaceMouse): ✚ wählt und dreht, A prüft, B schliesst"""
+	return main.padmap != null and main.padmap.hit(k)
+
+
 func _schloss_tick(ein: Dictionary) -> Dictionary:
-	if _taste_neu(KEY_LEFT) or _taste_neu(KEY_A):
+	if _taste_neu(KEY_LEFT) or _taste_neu(KEY_A) or _pad_neu("left"):
 		schloss_sel = posmod(schloss_sel - 1, 3)
 		_schloss_zeigen()
-	if _taste_neu(KEY_RIGHT) or _taste_neu(KEY_D):
+	if _taste_neu(KEY_RIGHT) or _taste_neu(KEY_D) or _pad_neu("right"):
 		schloss_sel = posmod(schloss_sel + 1, 3)
 		_schloss_zeigen()
-	if _taste_neu(KEY_UP) or _taste_neu(KEY_W):
+	if _taste_neu(KEY_UP) or _taste_neu(KEY_W) or _pad_neu("up"):
 		_rad(schloss_sel, -1)
-	if _taste_neu(KEY_DOWN) or _taste_neu(KEY_S):
+	if _taste_neu(KEY_DOWN) or _taste_neu(KEY_S) or _pad_neu("down"):
 		_rad(schloss_sel, 1)
-	if _taste_neu(KEY_ENTER) or _taste_neu(KEY_KP_ENTER) or _taste_neu(KEY_E):
+	if _taste_neu(KEY_ENTER) or _taste_neu(KEY_KP_ENTER) or _taste_neu(KEY_E) or _pad_neu("a"):
 		_schloss_pruefen()
-	elif _taste_neu(KEY_ESCAPE):
+	elif _taste_neu(KEY_ESCAPE) or _pad_neu("b"):
 		_schloss_schliessen()
 	ein = ein.duplicate()
 	ein["mv"] = Vector2.ZERO

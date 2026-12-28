@@ -23,7 +23,7 @@ func offen() -> bool:
 
 func open() -> void:
 	close()
-	bel = sm.belegung()
+	bel = sm.belegung() if sm.belegung() != "spiel" else "ansicht"
 	platz = "1"
 	_layer = CanvasLayer.new()
 	_layer.layer = 72

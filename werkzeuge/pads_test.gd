@@ -156,7 +156,7 @@ func _quelle() -> void:
 		for w in ["Input.get_connected_joypads", "Input.get_joy_name", "Input.get_joy_guid"]:
 			if w in s:
 				direkt.append(f + ": " + w)
-		if "InputEventJoypad" in s and not "Pads.fremd(" in s and f != "main.gd":      # main.gd räumt nur die Aktionen ui_* auf
+		if "InputEventJoypad" in s and not "Pads.fremd(" in s and not f in ["main.gd", "spacemouse_spiel.gd"]:      # main.gd räumt nur die Aktionen ui_* auf, spacemouse_spiel.gd schickt nur Ereignisse und liest keine
 			ohne.append(f)
 	ok("jede Stelle nimmt die gemeinsame Liste (%s)" % str(direkt), direkt.is_empty())
 	ok("jede Stelle mit Controller-Ereignissen prüft die SpaceMouse (%s)" % str(ohne), ohne.is_empty())

@@ -34,6 +34,8 @@ var _head_ax := 0
 var _nav_t := 0.0
 var _nav_dir := Vector2.ZERO
 var _seen_t := 0.0
+var _karte: WeakRef = null
+var _karte_t := -100
 
 const T := preload("res://scripts/i18n.gd")
 const KF = preload("res://scripts/kacheln_fenster.gd")
@@ -261,9 +263,19 @@ func pause_schluss(v: Control, knopf: Callable, text: Callable, ende: Callable) 
 	KF.kachel(e, "power")
 
 
+func karte() -> Control:
+	"""die Karte, die gerade eine Antwort verlangt (karten_tick in den letzten Bildern), sonst null"""
+	var k = _karte.get_ref() if _karte != null and Engine.get_process_frames() - _karte_t < 4 else null
+	return k if k != null and k.is_visible_in_tree() else null
+
+
 func karten_tick(root: Control, devs: Array, zurueck: Callable) -> void:
 	"""eine Karte / ein Pausenmenü in einem Spiel mit dem Controller: ✚ oder linker Stick wählen, A drücken, B = zurueck"""
-	if root == null or not root.is_visible_in_tree() or devs.is_empty():
+	if root == null or not root.is_visible_in_tree():
+		return
+	_karte = weakref(root)
+	_karte_t = Engine.get_process_frames()
+	if devs.is_empty():
 		return
 	var fo := get_viewport().gui_get_focus_owner()
 	if (fo == null or not root.is_ancestor_of(fo)) and (dpad(devs) != Vector2.ZERO or _strongest(0, devs).length() > 0.5 or hit("a", devs)):

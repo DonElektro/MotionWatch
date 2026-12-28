@@ -30,6 +30,7 @@ const TASTEN := {0: "MENU", 1: "FIT", 2: "T", 4: "R", 5: "F", 8: "ROLL", 12: "1"
 const Belegung = preload("res://scripts/spacemouse_belegung.gd")
 const Bild = preload("res://scripts/spacemouse_bild.gd")
 const Fenster = preload("res://scripts/spacemouse_fenster.gd")
+const Spiel = preload("res://scripts/spacemouse_spiel.gd")
 const LANG_S := 0.5                      # so lange gedrückt = lang
 const KURZ_S := 0.4                      # ALT, CTRL, SHIFT: kürzer und ohne Bewegung der Kappe = kurz gedrückt
 const STANGE_AB := 0.45                  # Hochziehen / Runterdrücken erst ab hier: leichtes Drücken aus Versehen zählt nicht
@@ -62,6 +63,7 @@ var labor_ansicht := false               # im Labor mit MENU auf «Ansicht» ges
 var bel                                  # spacemouse_belegung.gd
 var bild                                 # spacemouse_bild.gd
 var fenster                              # spacemouse_fenster.gd
+var spiel                                # spacemouse_spiel.gd
 var _tipp_t := -100.0
 var _da_t := -100.0
 var _retry_t := -100.0
@@ -90,6 +92,9 @@ func _ready() -> void:
 	bel = Belegung.new()
 	bel.main = main
 	bel.sm = self
+	spiel = Spiel.new()
+	spiel.main = main
+	spiel.sm = self
 	fenster = Fenster.new()
 	fenster.name = "belegung"
 	fenster.main = main
@@ -362,6 +367,8 @@ func haelt(n: String) -> bool:
 
 func _wartet(n: String) -> bool:
 	"""wirkt diese Taste erst beim Loslassen? (sie hat auch «lang» oder ist zum Halten da)"""
+	if spiel.aktiv():
+		return n == "MENU"
 	return n in HALTE or n == "MENU" or (bel.hat_lang(belegung(), n) and not bel.funktion(belegung(), n) in Belegung.HALTEN)
 
 
@@ -369,6 +376,8 @@ func _gedrueckt(n: String) -> void:
 	if fenster.offen():
 		fenster.waehle(n)                                     # «Eigene Belegung» ist offen: die Taste wählt nur ihren Platz
 		_fertig[n] = true
+	elif spiel.aktiv():
+		spiel.gedrueckt(n)
 	elif n == "ESC":
 		if frei():
 			_stopp()
@@ -380,7 +389,10 @@ func _gedrueckt(n: String) -> void:
 
 func _los(n: String, s: float) -> void:
 	if n == "MENU":
-		wechseln()
+		if spiel.aktiv():
+			spiel.pause()
+		else:
+			wechseln()
 	elif _wartet(n) and frei() and (s < KURZ_S or not n in HALTE):
 		bel.tun(bel.funktion(belegung(), n))
 
@@ -390,6 +402,8 @@ func _gehalten(dt: float) -> void:
 	for n in _seit.keys():
 		if _fertig.has(n):
 			continue
+		if spiel.aktiv() and n != "MENU":
+			continue                                      # spacemouse_spiel.gd liest die gehaltenen Tasten selbst
 		if n in HALTE:
 			if _bewegt_t > float(_seit[n]):
 				_fertig[n] = true
@@ -417,7 +431,9 @@ func _stopp() -> void:
 
 
 func belegung() -> String:
-	"""ansicht | laufroboter | fahrzeug"""
+	"""ansicht | laufroboter | fahrzeug | spiel"""
+	if spiel.aktiv():
+		return "spiel"
 	var l = labor()
 	if l == null or labor_ansicht:
 		return "ansicht"
@@ -448,6 +464,8 @@ func stick() -> String:
 
 
 func stick_name() -> String:
+	if spiel.aktiv():
+		return spiel.stick_name()
 	return {"ansicht": T.t("Ansicht"), "kopf": T.t("Kopf und Rover"), "nur_kopf": T.t("Kopf und Stange"), "blick": T.t("Blick und Arm"),
 			"fahren": T.t("Fahren"), "koerper": T.t("Körper")}.get(stick(), "–")
 
@@ -493,7 +511,7 @@ func _wechsel_halten() -> void:
 
 
 func name_von(m: String) -> String:
-	return {"ansicht": T.t("Ansicht"), "kopf": T.t("Kopf und Rover"), "laufroboter": T.t("Laufroboter"), "fahrzeug": T.t("Fahrzeug")}.get(m, T.t("aus"))
+	return {"ansicht": T.t("Ansicht"), "kopf": T.t("Kopf und Rover"), "laufroboter": T.t("Laufroboter"), "fahrzeug": T.t("Fahrzeug"), "spiel": T.t("Spiel")}.get(m, T.t("aus"))
 
 
 func wechseln() -> void:
@@ -678,8 +696,9 @@ func _process(dt: float) -> void:
 				_stange(minf(dt, 0.1))
 			"":
 				_tipp()
+	spiel.tick()
 	_wechsel_halten()
-	bild.zeigen_ob(main.sm_bild_an and da() and frei())
+	bild.zeigen_ob(main.sm_bild_an and da() and (frei() or spiel.aktiv()))
 	if _hinweis != null and _hinweis.visible:
 		_hinweis.reset_size()                                 # die Höhe steht erst fest, wenn der Text umgebrochen ist
 		if t > _hinweis_bis:
