@@ -1,9 +1,9 @@
-Zeit: 28.12. 02:10
+Zeit: 28.12. 02:17
 Teil: Sim 3.141.0, Pflanzen-Schalter
 Ampel: 🟡
-Prozent: 85
-Macht gerade: Sim 3.141.0 ist vorbereitet, die Prüfung auf GitHub läuft
-Fertig: offen, Dauer der Prüfung noch nicht bekannt
+Prozent: 95
+Macht gerade: Prüfung zu Sim 3.141.0 ist ganz grün, wartet auf den Entscheid
+Fertig: 20 bis 30 Min. nach dem Entscheid des Besitzers
 Assistenten: 0
 Wartet auf Besitzer: Sim 3.141.0 veröffentlichen, sobald alles grün ist (Entscheid im Haupt-Chat)
 Problem: keines

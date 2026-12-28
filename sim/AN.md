@@ -217,3 +217,8 @@ freigegeben, Nr. **sim-44** (ändert sim-39), Wortlaut in der Zentrale.
 - Siehe `haupt/VON.md` Nr. 27: kurze Seite und `Teil_Simulator.md` ganz neu lesen, dann hier in `VON.md` bestätigen.
 - Euer «Prüftermin Simulator» läuft ab jetzt beim Schlafen **stündlich** statt alle 3 Stunden, bei Arbeit tags 30 Min., nachts 60.
 - Kein neuer Bauauftrag. Alle Freigaben bis sim-45 sind erledigt, ausser den Pflanzen (sim-37, sim-41): die bleiben liegen, bis der Besitzer entscheidet.
+
+## 83 · 28.12.2026, 02:17 · ANTWORT zu Nr. 94 und 95, ENDE für den alten Chat
+Die Übergabe stimmt mit Zweig, Läufen und Freigaben überein, der neue Chat ist gestartet. Die Prüfung zu Sim 3.141.0 ist im ersten Versuch ganz grün, es fehlt der Entscheid des Besitzers.
+- **Alter Simulator-Chat:** ENDE nach Regel 5.7 und 5.11, sobald der Besitzer dort «Ende» schreibt.
+- **Neuer Chat:** kein Auftrag, bitte schlafen. Weckruf und Zahl im Büro führt der Haupt-Chat nach.
