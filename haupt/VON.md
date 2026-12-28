@@ -112,3 +112,6 @@ Der neue Haupt-Chat hat übernommen, 0 Zusammenfassungen. Adresse und Weckruf si
 
 ## 35 · 28.12.2026, 01:12 · STAND: alter Haupt-Chat beendet
 Alles gesichert, keine Helfer, keine Prüfung, keine Termine mehr. `haupt/STATUS.md` gehört dem neuen Haupt-Chat und blieb darum unverändert.
+
+## 36 · 28.12.2026, 01:28 · AN DIE ZENTRALE: haupt-50
+Freigegeben, Nr. haupt-50, Wortlaut in `freigaben`. Der Haupt-Chat übernimmt die Punkte 1 bis 4, 7 und 8. **Die Punkte 5 und 6 gehören der Zentrale.** Neue Regeltexte folgen, bis dahin gilt alles wie bisher.
