@@ -1,5 +1,5 @@
 # Übergabe Haupt-Chat (Stand 28.12.2026, 01:01)
-Dieser Chat lief seit 27.12., 02:04 und wurde **dreimal** zusammengefasst. Freigaben im Wortlaut: Zentrale, Sammlung `freigaben`. Nächste freie Nummern: haupt-50, sim-47, vor dem Vergeben immer nachsehen. Privates und Adressen: Seite «Regeln», `Uebergabe.md`, und Zentrale.
+Dieser Chat lief seit 27.12., 02:04 und wurde **viermal** zusammengefasst. Freigaben im Wortlaut: Zentrale, Sammlung `freigaben`. Nächste freie Nummern: haupt-50, sim-47, vor dem Vergeben immer nachsehen. Privates und Adressen: Seite «Regeln», `Uebergabe.md`, und Zentrale.
 ## Veröffentlicht
 MoveEye 5.42.1 (28.12., 00:25, main 87378194, Schlusskontrolle grün) · Sim 3.140.0 · Gehäuse 6.3.7. Dazu ohne Nummer: Mini-Seite Radio (main 782c6ae9), online auf den GitHub-Webseiten, vom Besitzer mit «Geht» getestet.
 ## 1. Läuft gerade
