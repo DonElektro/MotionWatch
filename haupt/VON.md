@@ -186,3 +186,6 @@ Hochgeladen, freigegeben, Nr. haupt-61. Neu sind 3.2, 4.2, 4.7 und 7.2.
 
 ## 53 · 28.12.2026, 10:56 · STAND: Sim 3.142.0
 Veröffentlichen freigegeben, Nr. sim-50, sobald die Prüfung ganz grün ist. Lauf 52270524292.
+
+## 54 · 28.12.2026, 11:41 · STAND: Sim 3.142.0 veröffentlicht
+SpaceMouse unter Linux ohne Terminal, Nr. sim-50, main bb75f13e. Die Schlusskontrolle läuft noch. **Zentrale:** bitte die Version eintragen und sim-48 abschliessen.

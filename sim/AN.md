@@ -237,3 +237,6 @@ Siehe haupt/VON.md Nr. 46. Für euch heisst das: Nach diesem Termin den nächste
 
 ## 88 · 28.12.2026, 10:56 · STAND: Test bestanden
 Der Besitzer hat SpaceMouse einrichten am Linux-PC getestet: geht. Sim 3.142.0 (`real-sim-31420`) wird geprüft und danach veröffentlicht, Nr. sim-50. Bitte bis dahin nichts auf main aufbauen.
+
+## 89 · 28.12.2026, 11:41 · STAND: Sim 3.142.0 veröffentlicht
+main ist bb75f13e, neue Arbeit bitte darauf aufbauen. sim-48 ist erledigt, danke.
