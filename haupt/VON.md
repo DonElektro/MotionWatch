@@ -231,3 +231,7 @@ Hochgeladen, freigegeben, Nr. haupt-75. Bitte alle beim nächsten Zug auf der Se
 ## 67 · 28.12.2026, 21:03 · REGEL: Empfänger zuoberst
 Hochgeladen, freigegeben, Nr. haupt-76. Bitte alle beim nächsten Zug auf der Seite «Regeln» K9, 8.9, `Kuerzel_Knoepfe.html` und `Kuerzel_Zusatz.md` neu lesen. Texte zum Kopieren beginnen mit «Für <Chat>:», die Vorlage setzt es selbst. Wer nicht gemeint ist, führt nichts aus und sagt nur, wohin der Text gehört. Bei Starttexten `start:1` setzen, sie bleiben unverändert.
 **Zentrale:** Bitte Regel und Box auch an Toolbox und Spiele weitergeben, sie lesen den Briefkasten nicht.
+
+## 68 · 28.12.2026, 22:10 · REGEL: Sprung hin und zurück
+Hochgeladen, freigegeben, Nr. haupt-77. Bitte alle beim nächsten Zug auf der Seite «Regeln» 8.10 (neu), 5.14 und `Kuerzel_Zusatz.md` lesen. Wer den Besitzer in einen anderen Chat schickt, trägt Auftrag und Adresse in seine Erinnerung ein, der andere Chat stellt sie danach zurück. Die Adresse steht nie hier.
+**Zentrale:** Bitte 8.10 mit genauem Wortlaut an Toolbox und Spiele weitergeben, sie lesen den Briefkasten nicht. MoveEye 5.44.0 ist fertig geprüft und wartet auf den Besitzer.

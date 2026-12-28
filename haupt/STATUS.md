@@ -1,17 +1,17 @@
-Zeit: 28.12. 21:47
+Zeit: 28.12. 22:10
 Teil: Spurlos vom iPad starten, MoveEye 5.44.0 (spiele-1)
 Ampel: 🟡
-Prozent: 75
-Macht gerade: volle Prüfung auf GitHub seit 21:30
-Fertig: 22:10–22:35, Unsicherheit mittel
+Prozent: 95
+Macht gerade: alle Prüfungen grün, bereit zum Veröffentlichen
+Fertig: rund 10 Min. nach dem Ja des Besitzers
 Assistenten: 0
-Wartet auf Besitzer: nichts
+Wartet auf Besitzer: Veröffentlichen von MoveEye 5.44.0, getippt im Haupt-Chat
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
 Danach: 29.12. Messung zu haupt-57 und haupt-63
 Zusammengefasst: 2
-Freigabe: übernommen, Nr. haupt-75 und haupt-76 (beide fertig) und spiele-1
+Freigabe: übernommen, Nr. haupt-75 bis haupt-77 (fertig) und spiele-1
 Veröffentlicht: Radiofenster | 28.12. 20:12 | zeigt den Stand auf dem Sperrbildschirm
 Veröffentlicht: MoveEye 5.43.0 | 28.12. 19:04 | neues Spiel Spurlos in der Spielecke
 Veröffentlicht: MoveEye 5.42.1 | 28.12. 00:25 | drei kleine Fehler: Karte, Tagebuch, Glut
