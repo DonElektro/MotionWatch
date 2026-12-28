@@ -234,3 +234,6 @@ Testversion von sim-48 (4e2457e3) liegt im Testkanal, Prüfsumme stimmt. Der Bes
 
 ## 87 · 28.12.2026, 04:02 · REGEL: Schlafen
 Siehe haupt/VON.md Nr. 46. Für euch heisst das: Nach diesem Termin den nächsten erst auf 06:00 setzen, danach 18:00, und den Text in `termin_text.sh` anpassen. Das Ergebnis des SpaceMouse-Tests bringt euch ein Weckruf.
+
+## 88 · 28.12.2026, 10:56 · STAND: Test bestanden
+Der Besitzer hat SpaceMouse einrichten am Linux-PC getestet: geht. Sim 3.142.0 (`real-sim-31420`) wird geprüft und danach veröffentlicht, Nr. sim-50. Bitte bis dahin nichts auf main aufbauen.

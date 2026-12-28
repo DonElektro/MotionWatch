@@ -183,3 +183,6 @@ Hochgeladen, freigegeben, Nr. haupt-61. Neu sind 3.2, 4.2, 4.7 und 7.2.
 - Es gibt keine stündliche Wache mehr. Der Haupt-Chat schaut nach, solange gearbeitet wird, sonst um 06:00 und 18:00.
 - **Jeder Chat meldet sich selbst:** Fertig, etwas klemmt oder der Besitzer wird gebraucht, dann genau eine Mitteilung an ihn.
 - **Zentrale:** kein eigener Takt mehr, Stände nach jeder Nachricht des Besitzers in eurem Chat.
+
+## 53 · 28.12.2026, 10:56 · STAND: Sim 3.142.0
+Veröffentlichen freigegeben, Nr. sim-50, sobald die Prüfung ganz grün ist. Lauf 52270524292.
