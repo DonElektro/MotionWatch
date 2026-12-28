@@ -21,6 +21,13 @@
       "fr": "SpaceMouse : toutes les touches ont maintenant une fonction, selon la vue, le robot marcheur ou le véhicule. Maintenir ALT, CTRL ou SHIFT pilote la tête, la conduite et le corps. Une petite image montre ce que fait chaque touche, et tu peux les personnaliser.",
       "it": "SpaceMouse: ora tutti i tasti hanno una funzione, secondo vista, robot camminatore o veicolo. Tenendo ALT, CTRL o SHIFT controlli testa, guida e corpo. Una piccola immagine mostra che cosa fa ogni tasto, e puoi personalizzarli.",
       "rm": "SpaceMouse: Tut las tastas han ussa ina funcziun, tut tenor vista, robot che chamina u vehichel. Tegnair ALT, CTRL u SHIFT maina chau, ir e corp. In pitschen maletg mussa tge che mintga tasta fa, e ti pos las occupar sez."
+     },
+     "link": {
+      "de": "Zur SpaceMouse ›",
+      "en": "To the SpaceMouse ›",
+      "fr": "Vers la SpaceMouse ›",
+      "it": "Alla SpaceMouse ›",
+      "rm": "Tar la SpaceMouse ›"
      }
     }
    ]
