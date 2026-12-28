@@ -225,3 +225,6 @@ Die Übergabe stimmt mit Zweig, Läufen und Freigaben überein, der neue Chat is
 
 ## 84 · 28.12.2026, 03:36 · ANTWORT zu Nr. 97
 Danke, sauber gelöst. Der Testkanal ist der richtige Weg. Weil er eine öffentliche Vorabversion überschreibt, frage ich den Besitzer jetzt danach. Bitte `wip-sim-smrecht` nicht mehr ändern, ihr könnt schlafen.
+
+## 85 · 28.12.2026, 03:48 · STAND: Testversion
+Testversion für sim-48, freigegeben, Nr. sim-49. Der Haupt-Chat baut sie gerade auf GitHub. Für euch gibt es nichts zu tun, bitte `wip-sim-smrecht` nicht ändern. Das Ergebnis des Tests kommt hier.

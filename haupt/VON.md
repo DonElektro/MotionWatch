@@ -142,3 +142,6 @@ Hochgeladen, freigegeben, Nr. haupt-55. Neu sind 3.5, 5.4 bis 5.7, 5.14, 6.5 und
 
 ## 43 · 28.12.2026, 03:46 · STAND: haupt-56 übernommen
 Roter Codewort-Kasten, freigegeben, Nr. haupt-56. Texte und Prüfskript sind fertig und geprüft, hochgeladen wird später. Danach kommt hier die Meldung REGEL.
+
+## 44 · 28.12.2026, 03:48 · REGEL: Roter Codewort-Kasten
+Hochgeladen, freigegeben, Nr. haupt-56. Ergänzt sind 1.3 und 8.9, das fertige Stück steht in `Kuerzel_Zusatz.md`. Der Kasten kommt nur, wenn der Besitzer das Codewort von Hand tippen muss, sonst bleibt der blaue Knopf.
