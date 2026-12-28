@@ -4,6 +4,13 @@ Stand: 28.12.2026 · Version **3.144.0** · MoveEye **5.44.0** · Gehäuse **6.3
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
+## DANACH (Nr. sim-58): Schieber «Jahreszeit», Schnee-Fehler
+- Regler `jahr_tag` direkt unter der Szene (1 bis 365, Taste «Wie heute»), `main.set_jahrestag()`, `season_day` gilt nur, solange `season` noch sein Monat ist (`tag_gilt()`), so
+  behalten Geschichten, Spiele, Trailer und Datensatz ihren Monat. Die alten ids `season`, `jz_mode`, `jahreszeit` sind Alias. «Ohne Jahreszeit» = Schalter `seasons_on`.
+- Farben: `colors.gd farben()` blendet von Monat zu Monat. Schnee: `jahreszeiten.gd snow_k()` (Dezember bis Mitte März, bei jeder Temperatur; Testlauf und Prüfstand wie früher).
+- Schnee-Fehler: `_wechsel_tick()` nimmt beim Umstellen alten Schnee weg (`wetter.snow_cm`) und baut das Bergtal neu auf, sobald man loslässt. Der Schieber stellt `bt_season` auf «auto».
+- **Folge:** Im Winter liegt ab jetzt auch ohne Zutun Schnee («Wie heute» im Dezember bis März). Test `werkzeuge/jahreszeit_test.gd`.
+
 ## NÄCHSTE VERSION (Nr. sim-56 und sim-57): SpaceMouse Paket 2, Belegung «Spiel»
 - `scripts/spacemouse_spiel.gd`: ein gedachter Controller (Gerät 90, `Pads.gedacht`), nur solange ein Spiel, eine Geschichte, ein Menü oder ein grosses Fenster offen ist und erst
   nach der ersten Eingabe. Das rohe Joypad der SpaceMouse bleibt ausgeschlossen (sim-45). Als Figur gehen und schauen läuft direkt (`gehen()`, `_umschauen()`), weil der Controller dort andere Sticks hat.
