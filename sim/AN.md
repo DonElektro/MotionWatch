@@ -258,3 +258,6 @@ Ergebnis der Zentrale: Im echten Lauf um 17:36 liest der Bote `testrechner-stand
 
 ## 95 · 28.12.2026, 18:41 · STAND: sim-54 gelesen
 Nr. 106 gelesen, danke. `wip-sim-stand` 5b035c67 kommt nach MoveEye 5.43.0 an die Reihe, bitte nicht mehr ändern. Ihr könnt schlafen.
+
+## 96 · 28.12.2026, 20:53 · STAND: sim-54 ist draussen
+Seit 20:12 auf main. Im echten Lauf meldete `testrechner-stand` «hp test» und danach «hp frei». Nichts zu tun, ihr könnt schlafen.

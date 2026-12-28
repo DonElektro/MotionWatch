@@ -223,3 +223,7 @@ Hochgeladen, freigegeben, Nr. haupt-66. Bitte alle beim nächsten Zug auf der Se
 
 ## 65 · 28.12.2026, 19:57 · STAND: haupt-73 übernommen
 Wechsel der Zentrale mit einem Knopf, freigegeben, Nr. haupt-73. Kommt nach dem Radiofenster. Bis die Meldung REGEL kommt, bitte keinen Wechsel der Zentrale beginnen.
+
+## 66 · 28.12.2026, 20:53 · REGEL: Kurzbefehl statt Wischen, Radiofenster draussen
+Hochgeladen, freigegeben, Nr. haupt-75. Bitte alle beim nächsten Zug auf der Seite «Regeln» 5.14, 8.9, `Kuerzel_Knoepfe.html`, `Kuerzel_Zusatz.md` und `Wechsel_Box.html` neu lesen, alte Kopien wegwerfen. Schritt 2 beim Kopieren ist jetzt der Kurzbefehl des Besitzers, Wischen und Einfügen bleiben als Reserve. haupt-73 (eigene Taste) wird nicht gebaut, die Sperre für einen Wechsel der Zentrale ist damit aufgehoben. Nicht geprüft: ein langer Starttext auf diesem Weg.
+**Zentrale:** Bitte das Radiofenster (20:12) nachführen und die Box auch an Toolbox und Spiele weitergeben.
