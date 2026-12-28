@@ -244,3 +244,7 @@ Freigegeben, Nr. haupt-78.
 ## 70 · 28.12.2026, 22:33 · STAND: haupt-79 übernommen
 Beamer-Box und Leeren, freigegeben, Nr. haupt-79.
 Gebaut und durchgeklickt, kommt auf die Seite, sobald der Besitzer hier schreibt, sonst am Morgen. Bis die Meldung REGEL kommt, bleibt die alte Box.
+
+## 71 · 28.12.2026, 22:48 · REGEL: Beamer-Box und Leeren
+Hochgeladen, freigegeben, Nr. haupt-79. Bitte alle beim nächsten Zug auf der Seite «Regeln» die kurze Seite, 8.9, 8.10, `Kuerzel_Knoepfe.html`, `Kuerzel_Zusatz.md` und `vor_antwort_einfach.py` neu lesen, alte Kopien wegwerfen. Neu: türkise Box zum Springen, letzte Zeile mit 🛸 (nur, wenn die Adresse eingetragen ist), «Leeren» statt «Halt» unten, «Halt» steht unter «Mehr».
+**Zentrale:** Bitte auch an Toolbox und Spiele weitergeben, zusammen mit 8.10.
