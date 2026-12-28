@@ -1,9 +1,9 @@
-Zeit: 28.12. 17:54
+Zeit: 28.12. 18:01
 Teil: MoveEye 5.43.0, Spurlos (haupt-64)
 Ampel: 🟡
-Prozent: 50
-Macht gerade: betroffene Tests laufen, bisher ohne Rot
-Fertig: 18:30–19:00, Unsicherheit mittel
+Prozent: 75
+Macht gerade: volle Prüfung auf GitHub läuft
+Fertig: Prüfung 18:35–18:50, danach rund 10–20 Min. Veröffentlichen
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
