@@ -8,6 +8,9 @@ extends RefCounted
 ##   * 1 bis 4: steht eine Karte mit Knöpfen da, drücken sie den 1. bis 4. Knopf, sonst X, Y, L2, R2.
 ##   * Zeiger: Wo man auf eine Stelle klicken oder zeichnen muss (ZEIGER_FENSTER, Patrouille, Rätselkarte), bewegt die Kappe einen Zeiger:
 ##     schieben = Zeiger, FIT = Klick (halten = ziehen), hochziehen / runterdrücken = Mausrad, ESC = Fenster zu.
+##   * Als Figur in «Frei erkunden» (Nr. sim-57): schieben = gehen (über spacemouse.gd fahren(), der normale Controller hat dort andere Sticks),
+##     drehen = umschauen, FIT = springen, 1 = Aktion, 4 = Camp, ESC = Erkunden beenden. Camp aufstellen: FIT = hier, 1 / 2 = drehen, ESC = nein.
+##   * Rundgang: FIT oder nach rechts = weiter, nach links = zurück, ESC = später.
 ##   * ROT kurz = R3, lang = L3.
 ## Test: werkzeuge/spacemouse_test.gd _spiel().
 
@@ -31,6 +34,9 @@ var _druck := false
 var _drin := false
 var _rad_t := 0.0
 var _marke: Control = null
+var _ei = null                           # ein Ort, an dem man etwas zeichnen kann: ALT schaltet dort den Zeiger ein und aus
+var _kreuz := {}                         # im Rucksack: das Schieben als Steuerkreuz
+var _rund_t := 0.0
 var teil := ""                           # schieben | drehen
 var _menue := false                      # das Menü nur wegen eines grossen Fensters geöffnet: es geht mit dem Fenster wieder zu
 var _kn := {}                            # Knopf -> gedrückt
@@ -42,11 +48,51 @@ func aktiv() -> bool:
 	return sm.da() and not sm.fenster.offen() and sm.labor() == null and not sm.frei()
 
 
+func figur():
+	"""explore_person.gd, wenn man in «Frei erkunden» als Figur unterwegs ist, sonst null (in der Höhle mit einem Roboter: Ansicht wie bisher)"""
+	var ex = main.get("explore")
+	if ex == null or not ex.on or ex.fly or not ex.person_on() or sm.hoehlen_roboter() != null:
+		return null
+	return ex.person
+
+
+func _rucksack() -> bool:
+	var f = figur()
+	return f != null and f.sachen != null and f.sachen.menu_offen()
+
+
+func _camp() -> String:
+	"""«» | knopf (das Camp-Menü lässt sich öffnen) | fenster | vorschau"""
+	var f = figur()
+	var c = f.camp if f != null else null
+	if c == null:
+		return ""
+	if c.vorschau != "":
+		return "vorschau"
+	if c.dialog != "" or c._panel.visible:
+		return "fenster"
+	return "knopf" if c.knopf.visible else ""
+
+
+func _rundgang() -> bool:
+	return main.get("mehr") != null and main.mehr.tour != null and bool(main.mehr.tour.active)
+
+
 func text(taste: String) -> String:
+	if _rundgang():
+		return {"FIT": T.t("Weiter"), "ESC": T.t("Später")}.get(taste, "–")
+	if _camp() == "vorschau":
+		return {"FIT": T.t("Hier aufstellen"), "1": T.t("Links drehen"), "2": T.t("Rechts drehen"), "ESC": T.t("Abbrechen")}.get(taste, "–")
 	if zeiger_noetig():
 		return {"FIT": T.t("Klicken, ziehen"), "ESC": T.t("Zurück")}.get(taste, "–")
 	if taste in ["1", "2", "3", "4"] and not antworten().is_empty():
 		return T.t("Antwort %s", [taste])
+	if figur() != null and not _rucksack() and not main.padmap.menu:
+		var t: String = {"MENU": T.t("Menü"), "FIT": T.t("Springen"), "1": T.t("Aktion"), "ESC": T.t("Beenden")}.get(taste, "")
+		if taste == "4" and _camp() == "knopf":
+			t = T.t("Camp")
+		if t != "":
+			return t
 	return {"MENU": T.t("Pause"), "FIT": T.t("OK, Aktion") + " (A)", "ESC": T.t("Zurück") + " (B)", "1": "X", "2": "Y", "3": "L2", "4": "R2", "SHIFT": "L1", "CTRL": "R1",
 			"ALT": "Select", "ROT": "R3\n" + T.t("lang: %s", ["L3"]), "T": T.t("Hoch"), "F": T.t("Runter"), "ROLL": T.t("Links"), "R": T.t("Rechts")}.get(taste, "–")
 
@@ -60,6 +106,10 @@ func stick_name() -> String:
 func zeiger_noetig() -> bool:
 	"""ist gerade etwas offen, wo man eine Stelle antippen oder zeichnen muss?"""
 	if main.patrol != null and str(main.patrol.edit) != "":
+		return true
+	if _ei != null and is_instance_valid(_ei) and _ei.can_heart():
+		return true
+	if _camp() == "fenster" or (figur() != null and figur().gestalten != null and figur().gestalten.offen):
 		return true
 	var ef = main.get("ein_fenster")
 	if ef != null and ef.oben() != null and ef.oben_id() in ZEIGER_FENSTER:
@@ -163,14 +213,66 @@ func _knoepfe(n: Node, o: Array) -> void:
 
 
 func gedrueckt(n: String) -> void:
+	if _rundgang():
+		sm._fertig[n] = true
+		if n == "FIT":
+			main.mehr.tour.go(1)
+		elif n == "ESC":
+			main.mehr.tour.stop("later")
+		return
+	if n == "ALT" and main.scene == "bergtal":
+		if _ei != null:
+			_ei = null
+			sm._fertig[n] = true
+			return
+		var ei = main.find_child("bergtal_ei", true, false)
+		if ei != null and ei.can_heart():
+			_ei = ei
+			sm._fertig[n] = true
+			return
 	if zeiger_noetig():
-		if n == "ESC":
-			if str(main.patrol.edit if main.patrol != null else "") != "":
+		if n == "ESC" and _ei != null:
+			_ei = null
+		elif n == "ESC":
+			if _camp() == "fenster":
+				if figur().camp.dialog != "":
+					figur().camp._dlg_zu()
+				else:
+					figur().camp.menu(false)
+			elif figur() != null and figur().gestalten != null and figur().gestalten.offen:
+				_taste(KEY_ESCAPE)
+			elif str(main.patrol.edit if main.patrol != null else "") != "":
 				main.patrol.edit = ""
 			elif main.ein_fenster != null and main.ein_fenster.oben() != null:
 				main.ein_fenster.zu_oben()
 		if n != "FIT":
 			sm._fertig[n] = true
+		return
+	if _camp() == "vorschau":
+		sm._fertig[n] = true
+		var c = figur().camp
+		match n:
+			"FIT":
+				c.aufstellen()
+			"1":
+				c.drehen(-PI / 8.0)
+			"2":
+				c.drehen(PI / 8.0)
+			"ESC":
+				c.vorschau_ende()
+		return
+	if figur() != null and not _rucksack() and not main.padmap.menu and (n in ["FIT", "1", "ESC"] or (n == "4" and _camp() == "knopf")):
+		sm._fertig[n] = true
+		match n:
+			"FIT":
+				figur().tasten.aktion("sprung", "pad")
+			"1":
+				figur().tasten.aktion("klettern", "pad")
+			"4":
+				figur().camp.menu(true)
+			"ESC":
+				if main.ein_fenster == null or not main.ein_fenster.zu_oben():
+					main.padmap.do_sim("exit")
 		return
 	if not n in ["1", "2", "3", "4"]:
 		return
@@ -178,6 +280,29 @@ func gedrueckt(n: String) -> void:
 	if a.size() >= int(n):
 		sm._fertig[n] = true                                  # diese Taste ist verbraucht, nicht auch noch X, Y …
 		(a[int(n) - 1] as Button).pressed.emit()
+
+
+func _taste(k: int) -> void:
+	for p in [true, false]:
+		var e := InputEventKey.new()
+		e.keycode = k
+		e.physical_keycode = k
+		e.pressed = p
+		Input.parse_input_event(e)
+
+
+func gehen() -> Vector2:
+	"""als Figur: (vorwärts, rechts) für rover_pad.gd"""
+	if not aktiv() or teil != "schieben" or figur() == null or _rucksack() or main.padmap.menu or zeiger_noetig():
+		return Vector2.ZERO
+	var a: Dictionary = sm.achsen("ansicht")
+	return Vector2(a["vor"], a["rechts"]).limit_length(1.0)
+
+
+func _umschauen(a: Dictionary, dt: float) -> void:
+	var k := clampf(float(main.sm_ansicht_tempo), 0.1, 3.0) * dt
+	main.explore.orbit += a["links"] * 2.2 * k
+	main.explore.pitch = clampf(main.explore.pitch - a["auf"] * 1.2 * k, 0.05, 1.3)
 
 
 func pause() -> void:
@@ -222,6 +347,22 @@ func tick(dt: float) -> void:
 		if teil == "" and not sm._seit.keys().any(func(n): return KNOPF.has(n) or ZUG.has(n)):
 			return
 		_da(true)
+	if _rundgang():
+		if teil == "schieben" and absf(s.x) > 0.6 and main.now() > _rund_t:
+			_rund_t = main.now() + 0.7
+			main.mehr.tour.go(1 if s.x > 0.0 else -1)
+		return
+	if figur() != null and not main.padmap.menu:                # gehen: gehen(), umschauen: hier; im Rucksack wählt das Schieben wie das Steuerkreuz
+		if _rucksack():
+			var w := Vector2.ZERO if s.length() < 0.5 else (Vector2(signf(s.x), 0) if absf(s.x) > absf(s.y) else Vector2(0, signf(s.y)))
+			for e in [["ROLL", w.x < 0.0], ["R", w.x > 0.0], ["T", w.y < 0.0], ["F", w.y > 0.0]]:
+				_kreuz[e[0]] = e[1]
+		elif teil == "drehen":
+			_umschauen(a, dt)
+		s = Vector2.ZERO
+		d = Vector2.ZERO
+	else:
+		_kreuz = {}
 	if teil != "schieben":
 		s = Vector2.ZERO
 	if teil != "drehen":
@@ -231,7 +372,7 @@ func tick(dt: float) -> void:
 	_achse(JOY_AXIS_RIGHT_X, d.x)
 	_achse(JOY_AXIS_RIGHT_Y, d.y)
 	for n in KNOPF:
-		_knopf(KNOPF[n], sm.haelt(n) and not sm._fertig.has(n))
+		_knopf(KNOPF[n], (sm.haelt(n) and not sm._fertig.has(n)) or bool(_kreuz.get(n, false)))
 	for n in ZUG:
 		_achse(ZUG[n], 1.0 if sm.haelt(n) and not sm._fertig.has(n) else 0.0)
 
@@ -245,6 +386,7 @@ func _da(ja: bool) -> void:
 			main.padmap.set_menu(true)                           # ein grosses Fenster ist offen: gleich darin wählen, ohne zuerst Start zu drücken
 		return
 	teil = ""
+	_kreuz = {}
 	for k in _kn.keys():
 		_knopf(k, false)
 	for x in _ax.keys():

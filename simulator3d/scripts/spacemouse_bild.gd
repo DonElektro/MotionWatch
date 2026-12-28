@@ -61,6 +61,8 @@ func zeigen_ob(an: bool) -> void:
 	var vs := get_viewport().get_visible_rect().size
 	var kn := clampf(minf(vs.x * 0.36 / GR.x, vs.y * 0.36 / GR.y), 0.6, 1.5)
 	var oben := vs.y * 0.42 if vs.x < 600.0 else vs.y - GR.y * kn - 84.0      # (Handy: über dem Steuerkreuz)
+	if sm.spiel.figur() != null:                             # als Figur: über dem kleinen Kompass
+		oben = vs.y * 0.36
 	if l != null:                                            # im Labor zwischen der Info und der Knopfreihe
 		var ib: Control = l._w["info_box"]
 		oben = ib.get_global_rect().end.y + 6.0 if ib.visible else 12.0
@@ -90,7 +92,7 @@ func text_von(taste: String) -> String:
 	if taste == "MENU":
 		return T.t("Wechseln")
 	if taste == "ESC":
-		return T.t("Beenden") if b == "ansicht" and sm.labor() == null else T.t("Stopp")
+		return (T.t("Beenden, Menü") if b == "ansicht" and sm.labor() == null else T.t("Stopp"))
 	var kurz: String = sm.bel.name_von(b, sm.bel.funktion(b, taste))
 	if taste in sm.HALTE:
 		var h: String = {"ALT": T.t("Kopf") if b == "ansicht" else (T.t("Blick") if b == "laufroboter" and (gross or (sm.labor() != null and sm.labor().pro())) else ""), "CTRL": T.t("Fahren"),
@@ -160,7 +162,14 @@ func _farbe(n: String) -> Color:
 	return Color("#f59a4a") if sm.haelt(n) else (Color("#2f6fd0") if n == gewaehlt else Color("#414d5a"))
 
 
+func _leer(n: String) -> bool:
+	"""im Spiel ohne Aufgabe: keine Zeile, sonst verdeckt das Bild zu viel"""
+	return belegung() == "spiel" and text_von(n) == "–"
+
+
 func _linie(n: String) -> void:
+	if _leer(n):
+		return
 	var r := zeile_rect(n)
 	var a := Vector2(r.end.x if n in ZEILEN["links"] else r.position.x, r.get_center().y)
 	draw_polyline(PackedVector2Array([a, mitte_von(n)]), Color(_farbe(n).lightened(0.35), 0.75), 1.0, true)
@@ -181,6 +190,8 @@ func _taste(n: String) -> void:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(k, k))
 	else:
 		draw_string(fo, mitte_von(n) + Vector2(-br * 0.5, 3.0), n, HORIZONTAL_ALIGNMENT_LEFT, -1, gs, f)
+	if _leer(n):
+		return
 	var r := zeile_rect(n)
 	var b := StyleBoxFlat.new()
 	b.set_corner_radius_all(6)

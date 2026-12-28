@@ -39,6 +39,25 @@ Dafür muss **Kopf, Rover und Roboter steuern** eingeschaltet sein.
 **MENU** kurz wechselt: ausserhalb des Labors Ansicht / Kopf und Rover, im Labor Roboter / Ansicht. **MENU lang** blendet das kleine
 Bild der Maus ein und aus. Mit **Eigene Belegung** (gleiche Gruppe) bekommt jede Taste ausser MENU und ESC eine andere Funktion.
 
+**Spiele, Geschichten, Menüs und grosse Fenster:** Die SpaceMouse meldet sich von selbst wie ein normaler Controller.
+
+| SpaceMouse | Controller |
+|---|---|
+| Kappe schieben | linker Stick: gehen, in Menüs wählen |
+| Kappe drehen, kippen | rechter Stick: umschauen (es gilt immer nur die stärkere Bewegung) |
+| FIT · ESC | A (OK, springen) · B (zurück) |
+| 1 · 2 · 3 · 4 | bei einer Entscheidung Antwort 1 bis 4, sonst X · Y · L2 · R2 |
+| SHIFT · CTRL · ALT | L1 · R1 · Select |
+| ROT kurz · lang | R3 · L3 |
+| T · F · ROLL · R | Steuerkreuz hoch · runter · links · rechts |
+| MENU | Start (Pause) |
+
+- **Als Figur in «Frei erkunden»:** schieben = gehen, drehen = umschauen, FIT = springen, 1 = Aktion, 4 = Camp, ESC = Erkunden beenden.
+- **Zeiger:** Auf der Karte, im Planer, bei «Bauen», der Patrouille, der Rätselkarte und im Camp-Fenster bewegt die Kappe einen Zeiger. FIT klickt,
+  gehalten zieht es, hochziehen und runterdrücken zoomt, ESC schliesst.
+- **ESC** öffnet draussen das Menü, wenn gerade nichts zu beenden ist.
+- Texte eintippen geht nur mit der Tastatur.
+
 ## Mögliche Probleme
 
 - **Alles bleibt auf 0:** Läuft der Treiber von 3Dconnexion (3DxWare), kann er das Gerät für sich behalten. Treiber beenden

@@ -80,7 +80,7 @@ func command() -> Vector2:
 		k += main.explore.command()
 	k += pd
 	if main.get("spacemouse") != null:
-		k += main.spacemouse.fahren()                         # SpaceMouse «Kopf und Rover» oder CTRL gehalten (nie eine Figur)
+		k += main.spacemouse.fahren()                         # SpaceMouse «Kopf und Rover» oder CTRL gehalten, als Figur: gehen
 	if dragging:
 		k = Vector2(-knob.y, knob.x)
 	if k == Vector2.ZERO and main.patrol != null and main.patrol.active:   # 3D-3.61: the patrol drives (a hand on the stick wins)

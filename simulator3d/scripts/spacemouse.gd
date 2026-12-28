@@ -304,6 +304,8 @@ func frei() -> bool:
 		return false
 	if labor() != null:
 		return true
+	if spiel.figur() != null or spiel._rundgang():                   # als Figur unterwegs, Rundgang (Nr. sim-57)
+		return false
 	if main.patrol != null and str(main.patrol.edit) != "":         # die Route antippen: spacemouse_spiel.gd (Zeiger)
 		return false
 	if Person.why_not(main) != "" or main.spectate or (main.padmap != null and main.padmap.menu):
@@ -353,7 +355,10 @@ func _tasten(b: int) -> void:
 			if b & ~_b & (1 << i):
 				_seit[n] = uhr()
 				_fertig.erase(n)
+				var war: bool = spiel.aktiv()
 				_gedrueckt(n)
+				if not war and spiel.aktiv():
+					_fertig[n] = true                         # diese Taste hat das Menü geöffnet: sie gilt darin nicht nochmals
 			elif _b & ~b & (1 << i) and _seit.has(n):
 				var s: float = uhr() - _seit[n]
 				_seit.erase(n)
@@ -427,13 +432,15 @@ func _gehalten(dt: float) -> void:
 
 
 func _stopp() -> void:
-	"""ESC, fest: im Labor Stopp, sonst Erkunden oder Flug beenden"""
+	"""ESC, fest: im Labor Stopp, sonst Erkunden oder Flug beenden, sonst das Menü"""
 	var l = labor()
 	if l != null:
 		if l.steu != null:
 			l.steu.aktion("stopp")
 	elif main.padmap != null and main.explore != null and (main.explore.on or main.explore.fly):
 		main.padmap.do_sim("exit")
+	elif main.padmap != null:
+		main.padmap.set_menu(true)                              # nichts zu beenden: das Menü (Nr. sim-57)
 
 
 func belegung() -> String:
@@ -488,7 +495,7 @@ func _tipp() -> void:
 		elif haelt("ALT"):
 			t = T.t("Den Kamera-Blick gibt es nur beim Vierbeiner Pro.") if l != null else ""
 		elif haelt("CTRL") and l == null and hoehlen_roboter() == null:
-			t = T.t("Fahren geht nur mit dem Mover, nicht als Figur.") if main.mover_on else T.t("Zum Fahren zuerst den Mover einschalten.")
+			t = T.t("Zum Fahren zuerst den Mover einschalten.") if not main.mover_on else ""
 	if t != "":
 		_tipp_t = uhr()
 		zeigen(t, 4.0)
@@ -562,7 +569,9 @@ func zurueck() -> void:
 
 # ---- bewegen --------------------------------------------------------------------------------------------------------------
 func fahren() -> Vector2:
-	"""(vorwärts, rechts drehen) für den Mover (rover_pad.gd), mit CTRL auch für den Roboter in der Höhle; nie für eine Figur"""
+	"""(vorwärts, rechts drehen) für den Mover (rover_pad.gd), mit CTRL auch für den Roboter in der Höhle; als Figur: gehen"""
+	if labor() == null and spiel.figur() != null:
+		return spiel.gehen()
 	var s := stick()
 	if labor() != null or not s in ["kopf", "fahren"]:
 		return Vector2.ZERO

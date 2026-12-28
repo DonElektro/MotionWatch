@@ -239,9 +239,48 @@ func _menu_und_kopf() -> void:
 	main.explore.set_person(true)
 	await wait(0.3)
 	if main.explore.person_on():
+		var f = main.explore.person                             # Nr. sim-57: als Figur von selbst die Belegung «Spiel»
+		var q0: Vector3 = f.figur.pos()
 		await setz({"a": [0, -350, 0, 0, 0, 0]})
-		ok("als Person: die SpaceMouse steuert die Figur nicht", sm.fahren() == Vector2.ZERO and main.rover_pad.command() == Vector2.ZERO)
+		await wait(1.0)
+		ok("als Figur: Belegung «Spiel», schieben = gehen (%.2f m)" % f.figur.pos().distance_to(q0), sm.belegung() == "spiel" and main.rover_pad.command().x > 0.8 and f.figur.pos().distance_to(q0) > 0.3)
 		await setz({})
+		await wait(0.5)
+		ok("als Figur: das Bild der Maus ist da", sm.bild.is_visible_in_tree() and sm.bild.text_von("FIT") == T.t("Springen"))
+		var g0: float = f.regie.yaw
+		await setz({"a": [0, 0, 0, 0, 0, 350]})
+		await wait(0.4)
+		ok("als Figur: drehen = umschauen, sie bleibt stehen", absf(wrapf(f.regie.yaw - g0, -PI, PI)) > 0.1 and main.rover_pad.command() == Vector2.ZERO)
+		await setz({})
+		var akt0: String = f.tasten.letzte
+		await druck(1)
+		ok("als Figur: FIT = springen, kein Licht am MoveEye", f.tasten.letzte == "sprung" and akt0 != "sprung")
+		await druck(12)
+		ok("als Figur: 1 = Aktion", f.tasten.letzte == "klettern")
+		f.sachen.menu(true)
+		await wait(0.2)
+		var w0: String = f.sachen._wahl
+		await setz({"a": [0, 350, 0, 0, 0, 0]})
+		await wait(0.3)
+		ok("Rucksack offen: schieben wählt, sie geht nicht", (f.sachen._wahl != w0) and main.rover_pad.command() == Vector2.ZERO)
+		await setz({})
+		await setz({"b": 1 << 22})
+		await wait(0.2)
+		await setz({})
+		ok("Rucksack: ESC = zurück", not f.sachen.menu_offen() and main.explore.on)
+		if f.camp.knopf.visible:
+			await druck(15)
+			await wait(0.2)
+			ok("als Figur: 4 = Camp, mit dem Zeiger", f.camp._panel.visible and sm.spiel.zeiger)
+			await druck(22)
+			await wait(0.1)
+			ok("Camp: ESC = zu", not f.camp._panel.visible and main.explore.on)
+			f.camp.vorschau_an("zelt") if f.camp.has_method("vorschau_an") else null
+		else:
+			print("  (hier kein Camp möglich)")
+		await druck(22)
+		await wait(0.2)
+		ok("als Figur: ESC beendet das Erkunden", not main.explore.on)
 	else:
 		ok("Testaufbau: als Person unterwegs", false)
 	main.explore.set_on(false)
@@ -410,6 +449,24 @@ func _belegung_ansicht() -> void:
 	ok("beim Erkunden: FIT = wieder dahinter", main.explore.view == "chase" and main.explore.orbit == 0.0)
 	await druck(22)
 	ok("ESC: Erkunden beendet", not main.explore.on)
+	await druck(22)
+	await wait(0.2)
+	ok("ESC, wenn nichts zu beenden ist: das Menü", main.padmap.menu and sm.belegung() == "spiel")
+	await setz({"b": 1 << 22})
+	await wait(0.2)
+	await setz({})
+	ok("ESC im Menü: zu", await bis(func(): return not main.padmap.menu, 2.0))
+	main.mehr.tour.start()
+	await wait(0.3)
+	if main.mehr.tour.active:
+		var s0: int = main.mehr.tour.i
+		await druck(1)
+		ok("Rundgang: FIT = weiter", main.mehr.tour.i == s0 + 1)
+		await druck(22)
+		await wait(0.1)
+		ok("Rundgang: ESC = später", not main.mehr.tour.active)
+	else:
+		ok("Testaufbau: Rundgang läuft", false)
 	ok("Bild der Maus: sichtbar ab Werk", sm.bild.visible)
 	await lang(0)
 	ok("MENU lang: Bild aus, gemerkt, kein Wechsel", not sm.bild.visible and not main.sm_bild_an and sm.modus == "ansicht" and "sm_bild_an" in main.KEEP)
@@ -877,6 +934,9 @@ func _bilder() -> void:
 	RenderingServer.render_loop_enabled = false                  # nur die Bilder selbst zeichnen (mit --fixed-fps 60)
 	main.set_hour(12.0) if main.has_method("set_hour") else null
 	await wait(0.5)
+	if OS.get_environment("SM_NUR") == "spiel":
+		await _bilder_spiel(o)
+		return
 	if OS.get_environment("SM_NUR") == "maus":
 		await _bilder_maus(o)
 		return
@@ -920,6 +980,25 @@ func _bilder() -> void:
 			print("  Bild ", g[0], " ", stil)
 	await setz({})
 	await _bilder_maus(o)
+
+
+func _bilder_spiel(o: String) -> void:
+	"""Nr. sim-56 und sim-57: die Belegung «Spiel» im Menü und als Figur, der Zeiger auf der Karte"""
+	root.size = Vector2i(1600, 900)
+	main.set_stil("kacheln")
+	await wait(1.0)
+	main.padmap.set_menu(true)
+	await _foto(o + "/spiel_menue.png")
+	main.padmap.set_menu(false)
+	main.explore.set_person(true)
+	await wait(1.0)
+	await _foto(o + "/spiel_figur.png")
+	main.explore.set_on(false)
+	main.open_map()
+	await wait(0.6)
+	await kappe(0, 200, 0.3)
+	await _foto(o + "/spiel_karte.png")
+	main.karte.visible = false
 
 
 func _foto(datei: String) -> void:

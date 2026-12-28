@@ -67076,5 +67076,29 @@
   "fr": "Pointeur",
   "it": "Puntatore",
   "rm": "Indicatur"
+ },
+ "Beenden, Menü": {
+  "en": "End, menu",
+  "fr": "Quitter, menu",
+  "it": "Termina, menu",
+  "rm": "Finir, menu"
+ },
+ "Hier aufstellen": {
+  "en": "Set up here",
+  "fr": "Installer ici",
+  "it": "Monta qui",
+  "rm": "Metter si qua"
+ },
+ "Links drehen": {
+  "en": "Turn left",
+  "fr": "Tourner à gauche",
+  "it": "Gira a sinistra",
+  "rm": "Vieuter a sanestra"
+ },
+ "Rechts drehen": {
+  "en": "Turn right",
+  "fr": "Tourner à droite",
+  "it": "Gira a destra",
+  "rm": "Vieuter a dretga"
  }
 }

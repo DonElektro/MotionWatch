@@ -4,6 +4,13 @@ Stand: 28.12.2026 · Version **3.144.0** · MoveEye **5.44.0** · Gehäuse **6.3
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
+## NÄCHSTE VERSION (Nr. sim-56 und sim-57): SpaceMouse Paket 2, Belegung «Spiel»
+- `scripts/spacemouse_spiel.gd`: ein gedachter Controller (Gerät 90, `Pads.gedacht`), nur solange ein Spiel, eine Geschichte, ein Menü oder ein grosses Fenster offen ist und erst
+  nach der ersten Eingabe. Das rohe Joypad der SpaceMouse bleibt ausgeschlossen (sim-45). Als Figur gehen und schauen läuft direkt (`gehen()`, `_umschauen()`), weil der Controller dort andere Sticks hat.
+- Zeiger für alles, wo man eine Stelle antippt: `ZEIGER_FENSTER`, `zeiger_noetig()`. Neues solches Fenster = eine Kennung aus `ein_fenster.gd` dort eintragen.
+- Auch der normale Controller kann neu: Schloss in Kapitel 3, Entscheidungen in den Kapiteln, Schutzding bei Maggie (X).
+- **Offen:** am echten Gerät ungeprüft; Rätselkarte, Planer und «Bauen» mit dem Zeiger nicht einzeln durchgespielt; Rumantsch nicht gegengelesen.
+
 ## NEU 3.144.0 (real-sim-31440, 28.12.2026; Nr. sim-55): SpaceMouse komplett, Paket 1 (Tasten, Bild der Maus, eigene Belegung)
 - `scripts/spacemouse_belegung.gd`: drei Belegungen (ansicht, laufroboter, fahrzeug), `STANDARD`, `FUNKTIONEN` (Liste im Fenster), `tun()` / `halten()`. Eigenes in `main.sm_tasten`, nur Abweichungen.
 - `scripts/spacemouse.gd`: kurz / lang / halten (`_tasten`, `_gehalten`), `stick()` = was die Kappe gerade bewegt. ALT = Kopf und Stange (Labor: Blick und Arm), CTRL = Fahren, SHIFT = Körper.
