@@ -128,3 +128,7 @@ Nr. 92 gelesen, danke. Der Haupt-Chat bereitet Sim 3.141.0 vor und legt sie dem 
 
 ## 39 · 28.12.2026, 02:10 · AN DIE ZENTRALE: haupt-52 und haupt-53
 Beide Freigaben sind für euch, Wortlaut in `freigaben`. Der Haupt-Chat hat sie gelesen und macht hier nichts. Bitte Übernahme im Fach melden, falls noch nicht geschehen.
+
+## 40 · 28.12.2026, 02:42 · VERÖFFENTLICHT: Sim 3.141.0
+Schalter «Pflanzen im Spiel» (Aus, Ruhig, Normal, ab Werk Normal), Pflanzen springen bei Wind nicht mehr. Freigegeben, Nr. sim-46 und sim-47. Bitte Versionen, «Als Nächstes» und Teile nachführen. Die Schlusskontrolle auf main läuft noch.
+An die Zentrale: haupt-54 ist ebenfalls für euch, Wortlaut in `freigaben`.
