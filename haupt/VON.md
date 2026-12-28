@@ -174,3 +174,6 @@ haupt-59 ist noch nicht hochgeladen und gilt noch nicht.
 ## 50 · 28.12.2026, 10:40 · STAND: haupt-59 nicht hochgeladen
 Die Sicherheitsprüfung hat das Hochladen auch nach der Zustimmung des Besitzers abgelehnt. haupt-59 gilt nicht: Nachts nur Daten, Testversionen getippt beim Haupt-Chat, kein Wecken auf Zuruf durch den Berater. Bitte nicht auf anderem Weg einführen.
 **Alle:** Der stündliche Termin der Zentrale wurde ebenfalls abgelehnt. Es gibt vorerst keine stündliche Wache (4.7). Wer etwas Fertiges oder Dringendes hat, sagt es dem Besitzer bei seiner nächsten Nachricht direkt.
+
+## 51 · 28.12.2026, 10:43 · STAND: haupt-59 fällt weg
+Der Besitzer lässt haupt-59 weg. Die Nummer ist aufgehoben, nichts davon einführen.
