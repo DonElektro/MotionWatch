@@ -1,7 +1,7 @@
-Zeit: 28.12. 21:24
+Zeit: 28.12. 21:32
 Teil: SpaceMouse Paket 1 (sim-55)
 Ampel: 🟡
-Prozent: 5
+Prozent: 15
 Macht gerade: baut Tasten, Anzeige und eigene Belegung
 Fertig: 29.12. 00:00–02:00, Unsicherheit mittel
 Assistenten: 0
@@ -9,7 +9,7 @@ Wartet auf Besitzer: nichts, wenn möglich ein Foto der Maus von oben
 Problem: keines
 Modell: Opus 5.6
 Danach: SpaceMouse Paket 2 (sim-56), Belegung «Spiel»
-Zusammengefasst: 1
+Zusammengefasst: 2
 Freigabe: übernommen, Nr. sim-55 und sim-56
 Veröffentlicht: Sim 3.143.0 | 28.12. 16:44 | drei Testrechner, Schalter «Tests erlaubt»
 Veröffentlicht: Sim 3.142.0 | 28.12. 11:40 | SpaceMouse unter Linux ohne Terminal
