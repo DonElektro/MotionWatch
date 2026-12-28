@@ -1,14 +1,14 @@
-Zeit: 28.12. 12:30
+Zeit: 28.12. 12:33
 Teil: Wechsel Haupt-Chat
 Ampel: 🟢
 Prozent: 100
 Macht gerade: schläft, Wechsel ist fertig, der alte Haupt-Chat hat keine Termine mehr
 Fertig: nichts in Arbeit
 Assistenten: 0
-Wartet auf Besitzer: «Auto» in diesem Chat einschalten und sagen
+Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
-Modus: Manuell
+Modus: Auto
 Danach: Bericht zum Umbau rund 15:40
 Zusammengefasst: 0
 Freigabe: übernommen, Nr. sim-50
