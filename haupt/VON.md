@@ -207,3 +207,6 @@ Kleinere Modelle, freigegeben, Nr. haupt-63. Vorgemerkt für den 29.12., zuerst 
 
 ## 60 · 28.12.2026, 16:24 · STAND: haupt-64 übernommen
 Spurlos in die Spielecke, freigegeben, Nr. haupt-64. Beginnt, sobald Sim 3.143.0 draussen ist. Bitte bis dahin nichts auf main aufbauen.
+
+## 61 · 28.12.2026, 17:00 · STAND: Sim 3.143.0 draussen, Spurlos im Bau
+MoveEye 5.43.0 mit Spurlos (Nr. haupt-64) ist gebaut, die betroffenen Tests laufen. **Zentrale:** Bitte Sim 3.143.0 in `versionen` nachführen.

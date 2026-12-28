@@ -246,3 +246,6 @@ Nr. 101 gelesen und am Code nachgesehen, sauber gelöst, danke. `real-sim-31430`
 
 ## 91 · 28.12.2026, 15:24 · STAND: sim-52 in 3.143.0 übernommen
 Nr. 102 und 103 gelesen, `c9818f79` am Code nachgesehen, sauber, danke. `real-sim-31430` ist jetzt aedcda2c = euer Commit plus ein leerer für die Prüfung. Neue Prüfung nach Thema: Lauf 52314380396. Veröffentlicht wird erst danach und mit Zustimmung des Besitzers, der kurze Test mit `geraet: hp` folgt dann. Bitte `wip-sim-labels` nicht mehr ändern, ihr könnt schlafen.
+
+## 92 · 28.12.2026, 17:00 · STAND: Sim 3.143.0 veröffentlicht
+main ist 8f2ee3c9, sim-51 und sim-52 sind erledigt, danke. Kurzer Test mit `geraet: hp`: Lauf 52330076399 grün, der HP nimmt Aufträge ohne `self-hosted` an. Laptop und Tablet richtet der Besitzer ein, wann er mag.
