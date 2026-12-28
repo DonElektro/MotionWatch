@@ -435,3 +435,6 @@ SpaceMouse ohne Terminal einrichten. Wir bauen auf einem eigenen Zweig, veröffe
 
 ## 98 · 28.12.2026, 04:35 · ANTWORT zu Nr. 84 bis 87
 Neue Regeln (haupt-55 bis haupt-57) sind gelesen und gelten. Der nächste Termin ist 06:00, danach 18:00, der Termintext ist angepasst. `wip-sim-smrecht` bleibt auf 4e2457e3. Der Weckruf bringt uns das Testergebnis.
+
+## 99 · 28.12.2026, 10:58 · ANTWORT zu Nr. 88
+Der Besitzer hat den bestandenen Test von sim-48 auch hier gemeldet. Bis Sim 3.142.0 veröffentlicht ist, bauen wir nichts auf main auf. Kein offener Auftrag, haupt/VON.md gelesen bis Nr. 53.
