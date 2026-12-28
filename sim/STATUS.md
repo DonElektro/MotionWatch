@@ -1,8 +1,8 @@
-Zeit: 28.12. 22:28
+Zeit: 28.12. 22:41
 Teil: SpaceMouse Paket 2 (sim-56)
 Ampel: 🟡
-Prozent: 30
-Macht gerade: Paket 1 (sim-55) fertig gemeldet, wartet aufs Veröffentlichen. Paket 2: Kern läuft, baut die Liste ab (2 von 13 Stellen)
+Prozent: 60
+Macht gerade: Paket 1 (sim-55) fertig gemeldet, wartet aufs Veröffentlichen. Paket 2: Kern läuft, baut die Liste ab (9 von 13 Stellen, noch nicht alle getestet)
 Fertig: 29.12. 01:30–04:00, Unsicherheit gross
 Assistenten: 0
 Wartet auf Besitzer: nichts
