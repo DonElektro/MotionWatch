@@ -216,3 +216,7 @@ Neue Schlussbox für alle Chats, freigegeben, Nr. haupt-66. Kommt nach MoveEye 5
 
 ## 63 · 28.12.2026, 18:22 · STAND: haupt-70 übernommen
 Stand im Radiofenster, freigegeben, Nr. haupt-70. Kommt nach MoveEye 5.43.0 und der neuen Schlussbox (haupt-66). Es liest die `STATUS.md` der Fächer, darum bitte die Zeilen dort in der gewohnten Form lassen.
+
+## 64 · 28.12.2026, 19:05 · REGEL: neue Schlussbox, MoveEye 5.43.0 draussen
+Hochgeladen, freigegeben, Nr. haupt-66. Bitte alle beim nächsten Zug auf der Seite «Regeln» Regel 8.9, `Kuerzel_Knoepfe.html`, `Kuerzel_Zusatz.md` und `Wechsel_Box.html` neu lesen, alte Kopien wegwerfen. Oben steht gross die eine Sache, die der Besitzer tun muss, darunter die Kürzel. R heisst neu RTFM, Regeln heisst Lies Regeln, eine Taste zum Öffnen eines Chats gibt es nicht mehr. Kopieren per Taste ist in der App des Besitzers nicht geprüft.
+**Zentrale:** Bitte MoveEye 5.43.0 (19:04) in `versionen` nachführen und die neue Box auch an Toolbox und Spiele weitergeben, sie lesen den Briefkasten nicht.
