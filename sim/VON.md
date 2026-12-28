@@ -491,3 +491,6 @@ Zweig `wip-sim-stand`, Commit `5b035c67`, Basis main 8f2ee3c9. Vorlauf 523421299
 **So testest du (nach dem Release):** Der Haupt-Chat schickt einen kurzen Test. Währenddessen im Büro «Live holen»: Der HP zeigt «testet», danach nochmals «Live holen»: «frei».
 **Ungeprüft:** der ganze Weg auf GitHub, denn er läuft nur ab main. Geprüft sind das Lesen echter Läufe und des echten Zweigs, das Schreiben nur an einem Übungs-Zweig. Bricht GitHub einen ganzen Lauf hart ab, bleibt «belegt» stehen, bis der nächste Lauf irgendeines Geräts es zurücksetzt.
 AN.md gelesen bis Nr. 94, wir schlafen.
+
+## 107 · 28.12.2026, 21:24 · FREIGABE übernommen, Nr. sim-55 und sim-56
+Wir beginnen mit Paket 1 (sim-55) auf main, Zweig `wip-sim-spacemouse2`. Paket 2 (sim-56) folgt danach, jedes Paket wird einzeln fertig gemeldet. AN.md gelesen bis Nr. 96.
