@@ -15,51 +15,51 @@
  },
  "pi": {
   "file": "simulator3d/MoveEyeSim3D_Pi.zip",
-  "ver": "3.141.0",
-  "size": 66827639,
-  "sha256": "5dd0b5922017d896bd1c9da1774d23ca6f3db9f98cedd7f75b9173cb140e8516",
-  "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.141.0/MoveEyeSim3D_Pi.zip"
+  "ver": "3.142.0",
+  "size": 66845110,
+  "sha256": "dc87511531698d5f1ffb4506931742bf4703f8a9d30b29ea17a552db1338498b",
+  "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.142.0/MoveEyeSim3D_Pi.zip"
  },
  "anhang": {
-  "ver": "3.141.0",
-  "version": "3D-5.141.0",
-  "name": "MoveEye Sim 3.141.0",
-  "notes": "Pflanzen im Spiel: Aus, Ruhig oder Normal · Gras, Büsche und Bäume springen nicht mehr, wenn der Wind wechselt",
+  "ver": "3.142.0",
+  "version": "3D-5.142.0",
+  "name": "MoveEye Sim 3.142.0",
+  "notes": "SpaceMouse unter Linux ohne Terminal: Der Simulator fragt und richtet sie nach deinem Klick ein · Die SpaceMouse bewegt den Mauszeiger nicht mehr",
   "mw_min": "3.55.0",
   "win": {
    "file": "simulator3d/anhang/MotionWatch3D_Simulator.zip",
-   "ver": "3.141.0",
-   "size": 186143962,
-   "sha256": "bb4b7b69fd23109c4d46ba9946effe566dc2a3c968cf2420d52132d4186c1cf3",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.141.0/MotionWatch3D_Simulator.zip"
+   "ver": "3.142.0",
+   "size": 186153076,
+   "sha256": "5825c6b4e1af0532e39b00bf64e11a0b19c60ac92cfb1bde356df4ef1704e94f",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.142.0/MotionWatch3D_Simulator.zip"
   },
   "linux": {
    "file": "simulator3d/anhang/MoveEyeSim3D_Linux.zip",
-   "ver": "3.141.0",
-   "size": 205487697,
-   "sha256": "b87dbeb0de930b2f2656d0825745fa9fe1e2f6530b7a7351f3c392efe4be000b",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.141.0/MoveEyeSim3D_Linux.zip"
+   "ver": "3.142.0",
+   "size": 205502064,
+   "sha256": "832b6c5924b4d337ae8b1424d055d9dc33b526716f51656e0dfa672050fce928",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.142.0/MoveEyeSim3D_Linux.zip"
   },
   "web": {
    "file": "simulator3d/anhang/sim-web.zip",
-   "ver": "3.141.0",
-   "size": 136086267,
-   "sha256": "08f7bebd60f404a917504966a23f8bc538f77ebde0431907d31a94c9f7e15abb",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.141.0/sim-web.zip"
+   "ver": "3.142.0",
+   "size": 136108521,
+   "sha256": "80e87864d671e4e334ade06813547c7ceae190540830a129221f0735a9d41a9b",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.142.0/sim-web.zip"
   },
   "roboter": {
    "file": "simulator3d/anhang/roboter-web.zip",
-   "ver": "3.141.0",
-   "size": 13241526,
-   "sha256": "a2bf3cfcaa6904ae1aacb50762fa164eec21c08d46a904174a8de96e35cb9f34",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.141.0/roboter-web.zip"
+   "ver": "3.142.0",
+   "size": 13243248,
+   "sha256": "9be7f73022016c20b544aaf8de550ab5307c554b0c3f482d8f688eed54ec46cd",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.142.0/roboter-web.zip"
   },
   "grossvater": {
    "file": "simulator3d/anhang/grossvater-web.zip",
-   "ver": "3.141.0",
-   "size": 127007392,
-   "sha256": "90659ee50e470528824195cfc58e434f790a1714c11cc4c9f10b53dc381f5f69",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.141.0/grossvater-web.zip"
+   "ver": "3.142.0",
+   "size": 127025711,
+   "sha256": "f5438b1dde04cf10947fb94e8b514094c60dfd8a112bcdea9d15cc8ef18be1e0",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.142.0/grossvater-web.zip"
   }
  }
 }
