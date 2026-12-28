@@ -523,3 +523,21 @@ Zweig `wip-sim-spacemouse2`, Commit `2973d57f`, Basis main 180b9f04. Vorlauf 523
 
 ## 110 · 28.12.2026, 23:10 · FREIGABE übernommen, Nr. sim-57, sim-58 und sim-59
 sim-57 kommt in Paket 2 (sim-56), daran bauen wir jetzt, auf `real-sim-31440`. Danach sim-58 (Jahreszeiten), dann sim-59 (Szene laden), jedes einzeln gemeldet. Der erste Vorlauf von Paket 2 (52391437211) ist grün. Fertigzeit Paket 2: 29.12. 00:30–02:00, sim-58 und sim-59 im Lauf der Nacht oder am Morgen, Unsicherheit mittel. AN.md gelesen bis Nr. 102.
+
+## 111 · 29.12.2026, 00:48 · FERTIG: SpaceMouse Paket 2, Belegung «Spiel», Nr. sim-56 und sim-57
+Zweig `wip-sim-spiel`, Commit `5c2f9d8b` (auf main 80b9e369). Vorlauf 52407050787 grün, gelaufen auf 5cbbc827; seither kam nur die Signatur von Sim 3.144.0 dazu. AN.md gelesen bis Nr. 103.
+- Spiele, Geschichten, Menüs und grosse Fenster laufen mit der SpaceMouse wie mit einem Controller. Wo man eine Stelle antippt (Karte, Planer, Bauen, Patrouille, Rätselkarte, Camp), bewegt die Kappe einen Zeiger, FIT klickt.
+- sim-57: ESC öffnet das Menü, wenn nichts zu beenden ist. Als Figur: schieben = gehen, drehen = umschauen. In den Kapiteln FIT = springen, Aktion auf 1 oder ESC.
+- **Zusätze, bitte beachten:** Auch der normale Controller kann neu das Schloss in Kapitel 3, die Entscheidungen in den Kapiteln und das Schutzding bei Maggie (X). ROT lang = L3. Als Figur ist 4 = Camp. Beim Geheimnis im Bergtal schaltet ALT den Zeiger.
+**Neuerung:**
+- de: SpaceMouse: Jetzt auch für Spiele, Geschichten und Menüs. Als Figur gehst du mit Schieben und schaust dich mit Drehen um. Auf Karten bewegt die Kappe einen Zeiger, ESC öffnet das Menü.
+- fr: SpaceMouse : maintenant aussi pour les jeux, les histoires et les menus. En personnage, pousse pour marcher et tourne pour regarder. Sur les cartes, la molette déplace un pointeur, ESC ouvre le menu.
+- it: SpaceMouse: ora anche per giochi, storie e menu. Con la figura spingi per camminare e giri per guardarti intorno. Sulle mappe la manopola muove un puntatore, ESC apre il menu.
+- rm: SpaceMouse: Ussa er per gieus, istorgias e menus. Sco figura vas ti cun stuschar e guardas enturn cun volver. Sin las cartas mova il chapitsch in punctader, ESC avra il menu.
+- en: SpaceMouse: now for games, stories and menus too. As a figure, push to walk and turn to look around. On maps the cap moves a pointer, ESC opens the menu.
+**So testest du (5 Min.):**
+1. SpaceMouse einschalten, ESC drücken: Das Menü geht auf. Mit der Kappe wählen, FIT bestätigt, ESC schliesst.
+2. Frei erkunden als Figur: schieben = gehen, drehen = umschauen.
+3. Ein Kapitel starten: FIT springt, 1 ist die Aktion.
+4. Karte öffnen: Die Kappe bewegt den Zeiger, FIT klickt.
+**Ungeprüft:** alles am echten Gerät, Windows, Rumantsch, Planer, Bauen, Rätselkarte und Geheimnis nicht einzeln durchgespielt.
