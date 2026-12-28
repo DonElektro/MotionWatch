@@ -1,8 +1,8 @@
-Zeit: 28.12. 04:08
+Zeit: 28.12. 05:03
 Teil: Klar sehen (haupt-60)
 Ampel: 🟡
 Prozent: 90
-Macht gerade: Regeln zu haupt-60 sind fertig, Hochladen bei der nächsten Nachricht oder ab 06:00; Prüfungen des Tages werden gemessen
+Macht gerade: schläft bis 06:00; dann werden die Regeln zu haupt-60 hochgeladen
 Fertig: offen, wartet auf den Besitzer
 Assistenten: 0
 Wartet auf Besitzer: Antwort zum Hochladen von haupt-59; SpaceMouse einrichten testen (2 Min.), hält auf
