@@ -66617,5 +66617,128 @@
   "it": "Nella pattuglia con il vero rilevamento le piante si muovono sempre normalmente.",
   "rm": "Tar la patrulla cun la vaira identificaziun sa movan las plantas adina normalmain.",
   "?": "rm: Nr. sim-37 (Korrekturlesen)"
+ },
+ "'# MoveEye: SpaceMouse Pro, vom Simulator eingerichtet. Entfernen: diese Datei loeschen.'": {
+  "en": "'# MoveEye: SpaceMouse Pro, vom Simulator eingerichtet. Entfernen: diese Datei loeschen.'",
+  "fr": "'# MoveEye: SpaceMouse Pro, vom Simulator eingerichtet. Entfernen: diese Datei loeschen.'",
+  "it": "'# MoveEye: SpaceMouse Pro, vom Simulator eingerichtet. Entfernen: diese Datei loeschen.'",
+  "rm": "'# MoveEye: SpaceMouse Pro, vom Simulator eingerichtet. Entfernen: diese Datei loeschen.'",
+  "?": "technisch – nicht umhüllen"
+ },
+ "Abgebrochen. Es wurde nichts geändert.": {
+  "en": "Cancelled. Nothing was changed.",
+  "fr": "Annulé. Rien n'a été modifié.",
+  "it": "Annullato. Non è stato modificato nulla.",
+  "rm": "Interrut. I n'è vegnì midà nagut."
+ },
+ "Bitte das Passwort im Fenster von Linux eingeben.": {
+  "en": "Please enter the password in the Linux window.",
+  "fr": "Saisis le mot de passe dans la fenêtre de Linux.",
+  "it": "Inserisci la password nella finestra di Linux.",
+  "rm": "Endatescha il pled-clav en la fanestra da Linux."
+ },
+ "Bitte die SpaceMouse einmal aus- und wieder einstecken.": {
+  "en": "Please unplug the SpaceMouse and plug it in again once.",
+  "fr": "Débranche la SpaceMouse et rebranche-la une fois.",
+  "it": "Scollega la SpaceMouse e ricollegala una volta.",
+  "rm": "Tira ora la SpaceMouse ina giada e colliescha ella danovamain."
+ },
+ "Damit die SpaceMouse den Mauszeiger nicht mehr bewegt: einmal auf «SpaceMouse einrichten» tippen.": {
+  "en": "So that the SpaceMouse no longer moves the mouse pointer: tap “Set up SpaceMouse” once.",
+  "fr": "Pour que la SpaceMouse ne déplace plus le pointeur : touche une fois « Configurer la SpaceMouse ».",
+  "it": "Perché la SpaceMouse non muova più il puntatore: tocca una volta «Configura SpaceMouse».",
+  "rm": "Per che la SpaceMouse na movia betg pli il punctader da la mieur: tutgar ina giada «Installar la SpaceMouse»."
+ },
+ "Das Einrichten hat nicht geklappt. Bitte «Werte kopieren» antippen und den Text schicken.": {
+  "en": "Setting up did not work. Please tap “Copy values” and send the text.",
+  "fr": "La configuration n'a pas fonctionné. Touche « Copier les valeurs » et envoie le texte.",
+  "it": "La configurazione non è riuscita. Tocca «Copiare i valori» e invia il testo.",
+  "rm": "L'installaziun n'ha betg funcziunà. Tutga «Copiar las valurs» e trametta il text."
+ },
+ "Die SpaceMouse bewegt danach den Mauszeiger nicht mehr.": {
+  "en": "After that, the SpaceMouse no longer moves the mouse pointer.",
+  "fr": "Ensuite, la SpaceMouse ne déplace plus le pointeur de la souris.",
+  "it": "Dopo, la SpaceMouse non muove più il puntatore del mouse.",
+  "rm": "Suenter na mova la SpaceMouse betg pli il punctader da la mieur."
+ },
+ "Die SpaceMouse ist da, aber das Leserecht fehlt. Auf diesem PC fehlt das Passwort-Fenster (pkexec). Die Anleitung steht in spacemouse_LIESMICH.md im Simulator-Ordner.": {
+  "en": "The SpaceMouse is there, but the read permission is missing. This PC has no password window (pkexec). The instructions are in spacemouse_LIESMICH.md in the simulator folder.",
+  "fr": "La SpaceMouse est là, mais le droit de lecture manque. Ce PC n'a pas de fenêtre de mot de passe (pkexec). Les instructions sont dans spacemouse_LIESMICH.md, dans le dossier du simulateur.",
+  "it": "La SpaceMouse c'è, ma manca il permesso di lettura. Su questo PC manca la finestra della password (pkexec). Le istruzioni sono in spacemouse_LIESMICH.md nella cartella del simulatore.",
+  "rm": "La SpaceMouse è qua, ma il dretg da leger manca. Sin quest PC manca la fanestra dal pled-clav (pkexec). Las instrucziuns èn en spacemouse_LIESMICH.md en l'ordinatur dal simulatur."
+ },
+ "Die SpaceMouse ist da, aber das Leserecht fehlt. Tippe auf «SpaceMouse einrichten».": {
+  "en": "The SpaceMouse is there, but the read permission is missing. Tap “Set up SpaceMouse”.",
+  "fr": "La SpaceMouse est là, mais le droit de lecture manque. Touche « Configurer la SpaceMouse ».",
+  "it": "La SpaceMouse c'è, ma manca il permesso di lettura. Tocca «Configura SpaceMouse».",
+  "rm": "La SpaceMouse è qua, ma il dretg da leger manca. Tutga «Installar la SpaceMouse»."
+ },
+ "Die SpaceMouse ist eingerichtet. Bitte einmal aus- und wieder einstecken.": {
+  "en": "The SpaceMouse is set up. Please unplug it and plug it in again once.",
+  "fr": "La SpaceMouse est configurée. Débranche-la et rebranche-la une fois.",
+  "it": "La SpaceMouse è configurata. Scollegala e ricollegala una volta.",
+  "rm": "La SpaceMouse è installada. Tira ora ella ina giada e colliescha ella danovamain."
+ },
+ "Einrichten": {
+  "en": "Set up",
+  "fr": "Configurer",
+  "it": "Configura",
+  "rm": "Installar"
+ },
+ "Gibt dem Simulator das Leserecht für die SpaceMouse. Linux fragt dafür nach dem Passwort.": {
+  "en": "Lets the simulator read the SpaceMouse. Linux asks for the password for this.",
+  "fr": "Donne au simulateur le droit de lire la SpaceMouse. Linux demande pour cela le mot de passe.",
+  "it": "Permette al simulatore di leggere la SpaceMouse. Per questo Linux chiede la password.",
+  "rm": "Dat al simulatur il dretg da leger la SpaceMouse. Linux dumonda persuenter il pled-clav."
+ },
+ "Linux gibt dem Simulator noch kein Leserecht für die SpaceMouse. Nach «Einrichten» fragt Linux nach deinem Passwort. Der Simulator sieht es nicht und bekommt nur dieses eine Recht.": {
+  "en": "Linux does not yet let the simulator read the SpaceMouse. After “Set up”, Linux asks for your password. The simulator does not see it and gets only this one permission.",
+  "fr": "Linux ne laisse pas encore le simulateur lire la SpaceMouse. Après « Configurer », Linux demande ton mot de passe. Le simulateur ne le voit pas et n'obtient que ce seul droit.",
+  "it": "Linux non permette ancora al simulatore di leggere la SpaceMouse. Dopo «Configura», Linux chiede la tua password. Il simulatore non la vede e riceve solo questo permesso.",
+  "rm": "Linux na lascha anc betg leger il simulatur la SpaceMouse. Suenter «Installar» dumonda Linux tes pled-clav. Il simulatur na vesa betg el e survegn mo quest sulet dretg."
+ },
+ "Nicht eingerichtet": {
+  "en": "Not set up",
+  "fr": "Pas configurée",
+  "it": "Non configurata",
+  "rm": "Betg installada"
+ },
+ "printf '%s\\n' ": {
+  "en": "printf '%s\\n' ",
+  "fr": "printf '%s\\n' ",
+  "it": "printf '%s\\n' ",
+  "rm": "printf '%s\\n' ",
+  "?": "technisch – nicht umhüllen"
+ },
+ "set -eu": {
+  "en": "set -eu",
+  "fr": "set -eu",
+  "it": "set -eu",
+  "rm": "set -eu",
+  "?": "technisch – nicht umhüllen"
+ },
+ "Sie geht jetzt. Bewegt sie noch den Mauszeiger, einmal aus- und wieder einstecken.": {
+  "en": "It works now. If it still moves the mouse pointer, unplug it and plug it in again once.",
+  "fr": "Elle fonctionne maintenant. Si elle déplace encore le pointeur, débranche-la et rebranche-la une fois.",
+  "it": "Ora funziona. Se muove ancora il puntatore, scollegala e ricollegala una volta.",
+  "rm": "Ella funcziuna ussa. Sch'ella mova anc il punctader, tira ora ella ina giada e colliescha ella danovamain."
+ },
+ "SpaceMouse eingerichtet": {
+  "en": "SpaceMouse set up",
+  "fr": "SpaceMouse configurée",
+  "it": "SpaceMouse configurata",
+  "rm": "SpaceMouse installada"
+ },
+ "SpaceMouse einrichten": {
+  "en": "Set up SpaceMouse",
+  "fr": "Configurer la SpaceMouse",
+  "it": "Configura SpaceMouse",
+  "rm": "Installar la SpaceMouse"
+ },
+ "SpaceMouse einrichten?": {
+  "en": "Set up SpaceMouse?",
+  "fr": "Configurer la SpaceMouse ?",
+  "it": "Configurare la SpaceMouse?",
+  "rm": "Installar la SpaceMouse?"
  }
 }

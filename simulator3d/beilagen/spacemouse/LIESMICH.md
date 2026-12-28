@@ -24,8 +24,11 @@ nicht gesteuert.
   (Task-Manager, Programme mit «3Dx» am Anfang), dann die SpaceMouse aus- und wieder einstecken.
 - **Es scrollt oder zoomt zusätzlich:** Der Treiber kann beim Bewegen der Kappe auch Mausrad auslösen. In den Einstellungen von
   3Dconnexion das Mausrad für dieses Programm ausschalten oder den Treiber beenden.
-- **Linux, «kein Zugriff»:** Die Regel `70-moveeye-spacemouse.rules` fehlt. Am Simulator-PC kommt sie mit dem Update, sonst steht
-  in der Datei, wie man sie einrichtet.
+- **Linux, das Leserecht fehlt:** Der Simulator fragt «SpaceMouse einrichten?». Nach dem Klick kommt das Passwort-Fenster von Linux, der
+  Rest geht von selbst, höchstens einmal neu einstecken. Er legt dafür genau eine Datei an
+  (`/etc/udev/rules.d/70-moveeye-spacemouse.rules`), sie bleibt auch nach Updates. Fehlt das Passwort-Fenster (`pkexec`), steht in
+  `70-moveeye-spacemouse.rules`, wie es von Hand geht. Am Simulator-PC kommt die Regel mit dem Update.
+- **Linux, die Kappe bewegt den Mauszeiger:** Das schaltet dieselbe Regel ab (nur für dieses Gerät).
 - Klemmt etwas: «Werte kopieren» in der Gruppe «SpaceMouse» und den Text schicken (ohne Namen).
 
 ## Woher das Format stammt

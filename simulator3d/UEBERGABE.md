@@ -4,6 +4,14 @@ Stand: 28.12.2026 · Version **3.141.0** · MoveEye **5.42.1** · Gehäuse **6.3
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
+## NÄCHSTE VERSION (wip-sim-smrecht, Nr. sim-48): SpaceMouse unter Linux ohne Terminal
+- `scripts/spacemouse_einrichten.gd`: fehlt das Leserecht, fragt der Simulator einmal je Start «SpaceMouse einrichten?» (nie mitten in einem Spiel), dazu ein Knopf in
+  Mover › Controller › SpaceMouse. Erst nach dem Klick startet `pkexec` mit einem festen Befehl (`befehl()`). Einzige Stelle mit Systemrechten.
+- Die Regel hat neu **zwei Zeilen** (Leserecht und `LIBINPUT_IGNORE_DEVICE`: kein Mauszeiger mehr). Sie steht an drei Orten gleich: dort `REGEL`, in der Beilage
+  `70-moveeye-spacemouse.rules` und in `hp_update.sh` `SM_REGEL_ZEILEN` (HP_FASSUNG 12). `spacemouse_test.py` vergleicht sie.
+- Der Simulator-PC (HP): Sein altes Skript lehnt die neue Regel beim ersten Lauf einmal ab («unerwarteter Inhalt» im Protokoll), danach spielt Fassung 12 sie ein.
+- **Offen:** echtes Gerät am Linux-PC, das Passwort-Fenster, ob ein Neu-Einstecken nötig ist, Wayland; Rumantsch nicht gegengelesen.
+
 ## NEU 3.141.0 (real-sim-31410, 28.12.2026; Nr. sim-46, vorher sim-37 / sim-41): Pflanzen springen nicht mehr bei Wind, Schalter «Pflanzen im Spiel»
 - **Ursache:** alle Pflanzen-Shader rechneten `TIME * (x + wind / 60)`: neuer Wind → die Phase sprang um TIME × Änderung (nach 20 Min. bei
   jeder Böe), dazu ein Sprung beim Überlauf von TIME nach 3600 s. Gemessen mit `werkzeuge/sim_pflanzen_test.gd` (mit Bild).

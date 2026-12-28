@@ -1,8 +1,10 @@
 # MoveEye: SpaceMouse Pro (Linux). Das Hilfsprogramm liest das Gerät über /dev/hidraw*, dafür braucht es ein Leserecht.
 # Diese Regel gibt es dem Benutzer, der gerade am Bildschirm angemeldet ist (uaccess), und nur für dieses eine Gerät (046d:c62b).
-# Am Simulator-PC des Projekts richtet moveeye-hp-update sie beim Update selbst ein (HP_FASSUNG 11, nur aus dem signierten Paket).
-# Sonst einrichten (einmal, mit sudo; MoveEye selbst macht das nie):
+# Am Simulator-PC des Projekts richtet moveeye-hp-update sie beim Update selbst ein (ab HP_FASSUNG 11, nur aus dem signierten Paket).
+# Auf anderen Linux-PCs fragt der Simulator «SpaceMouse einrichten?» (scripts/spacemouse_einrichten.gd). Von Hand geht es so:
 #   sudo cp 70-moveeye-spacemouse.rules /etc/udev/rules.d/ && sudo udevadm control --reload-rules
 # Danach die SpaceMouse aus- und wieder einstecken. Entfernen: die Datei wieder löschen.
 # Die Nummer 70 muss kleiner als 73 sein (73-seat-late.rules setzt die Rechte für uaccess).
 KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c62b", TAG+="uaccess"
+# Die Kappe soll den Mauszeiger nicht bewegen: libinput lässt dieses eine Gerät aus.
+SUBSYSTEM=="input", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c62b", ENV{LIBINPUT_IGNORE_DEVICE}="1"

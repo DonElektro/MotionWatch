@@ -329,6 +329,7 @@ func _stoerungen() -> void:
 	await process_frame
 	ok("kein Zugriff: Meldung, auch kurz auf dem Bildschirm", sm.warnung() != "" and sm._hinweis.visible)
 	await setz({})
+	await _einrichten()
 	_rad(4)
 	await process_frame
 	ok("Mausrad allein: gezählt, keine Meldung", sm.rad_n == 4 and sm.rad_mit == 0 and sm.warnung() == "")
@@ -342,6 +343,128 @@ func _stoerungen() -> void:
 	ok("Werte kopieren: Kennung, Achsen mit Bereich, Tasten, Treiber, Mausrad, Paketarten, Fassung, System", ["046d:c62b", "X=12 min=-350 max=350", "RZ=0",
 			"T=MENU, 1", "T_alle=MENU, FIT, 1", "3Dx=ja", "Rad=8 Rad_mit_Kappe=4", "\"3\":2", "Hilfe=1.0.0", "FW=4.37", "Test 1", str(main.VERSION)].all(func(x): return x in k))
 	ok("… ohne Schlüssel und Rechnername", not sm._k in k and (OS.get_environment("HOSTNAME") == "" or not OS.get_environment("HOSTNAME") in k))
+	await setz({})
+
+
+func _knopf(text: String) -> Button:
+	var e = sm.einr
+	for b in e.win.find_children("*", "Button", true, false) if e.win != null else []:
+		if b.text == T.t(text):
+			return b
+	return null
+
+
+func _neu(regel := "") -> void:
+	"""von vorn: keine Regel (oder diese), noch nicht gefragt"""
+	var e = sm.einr
+	e.close()
+	e.gefragt = false
+	e._offen = false
+	e._stand_t = -100.0
+	DirAccess.remove_absolute(e.datei)
+	if regel != "":
+		var f := FileAccess.open(e.datei, FileAccess.WRITE)
+		f.store_string(regel)
+		f.close()
+
+
+func _einrichten() -> void:
+	"""Linux ohne Leserecht (Nr. sim-48): ein Ersatz für pkexec schreibt nur auf, was verlangt wurde"""
+	var e = sm.einr
+	e.linux = true
+	e.datei = dir + "/regel"
+	e.pkexec = dir + "/pkexec"
+	e.projekt_pc = dir + "/gibt_es_nicht"
+	var gut := "# x\n" + "\n".join(PackedStringArray(e.REGEL)) + "\n"
+	var f := FileAccess.open(e.pkexec, FileAccess.WRITE)
+	f.store_string("#!/bin/sh\nd=%s\nprintf '%%s\\n' \"$#\" \"$1\" \"$2\" > $d/arg\nprintf '%%s' \"$3\" > $d/befehl\nread c < $d/code\nif [ $c = 0 ]; then cp $d/gut $d/regel; fi\nexit $c\n" % dir)
+	f.close()
+	OS.execute("chmod", ["755", e.pkexec])
+	f = FileAccess.open(dir + "/gut", FileAccess.WRITE)
+	f.store_string(gut)
+	f.close()
+	var code := func(c: int):
+		var g := FileAccess.open(dir + "/code", FileAccess.WRITE)
+		g.store_string("%d\n" % c)
+		g.close()
+	_neu()
+	await setz({"z": "kein_zugriff"})
+	ok("Einrichten: das Fenster fragt von selbst", await bis(func(): return e.win_id == "frage") and _knopf("Einrichten") != null and _knopf("Später") != null and _knopf("×") != null)
+	ok("Einrichten: ohne Klick passiert nichts", not FileAccess.file_exists(dir + "/arg") and e.pid < 0)
+	ok("Einrichten: die falsche Meldung «nächstes Update» ist weg", not "Update" in sm.warnung() and "einrichten" in sm.warnung())
+	_knopf("Später").pressed.emit()
+	await setz({})
+	await setz({"z": "kein_zugriff"})
+	await wait(0.3)
+	ok("Später: Fenster zu, fragt in diesem Start nicht nochmals, der Knopf in der Gruppe bleibt", e.win_id == "" and not FileAccess.file_exists(dir + "/arg") and e.noetig())
+	sm._malen(true)
+	ok("Knopf «SpaceMouse einrichten» in der Gruppe", sm._w["einrichten"].visible)
+	code.call(126)
+	sm._w["einrichten"].pressed.emit()
+	_knopf("Einrichten").pressed.emit()
+	ok("abgebrochen: Meldung, nichts geändert", await bis(func(): return e.win_id == "ergebnis") and not FileAccess.file_exists(e.datei) and e.noetig())
+	var arg := FileAccess.get_file_as_string(dir + "/arg").split("\n")
+	ok("verlangt wird genau der feste Befehl", arg[0] == "3" and arg[1] == "/bin/sh" and arg[2] == "-c" and FileAccess.get_file_as_string(dir + "/befehl") == e.befehl())
+	var ziel := dir + "/rules.d"                                 # der feste Befehl wirklich ausgeführt, nur an einem anderen Ort
+	DirAccess.make_dir_recursive_absolute(dir + "/bin")
+	f = FileAccess.open(dir + "/bin/udevadm", FileAccess.WRITE)
+	f.store_string("#!/bin/sh\necho \"$*\" >> %s/udev\n" % dir)
+	f.close()
+	OS.execute("chmod", ["755", dir + "/bin/udevadm"])
+	var bf: String = e.befehl().replace("/etc/udev/rules.d", ziel)
+	var aus := []
+	f = FileAccess.open(dir + "/befehl.sh", FileAccess.WRITE)      # (OS.execute geht über eine Shell und würde $ ersetzen, create_process nicht)
+	f.store_string("PATH=%s/bin:$PATH\n%s" % [dir, bf])
+	f.close()
+	var rc := OS.execute("/bin/sh", [dir + "/befehl.sh"], aus, true)
+	ok("der Befehl läuft durch (%d %s)" % [rc, " ".join(PackedStringArray(aus))], bf != e.befehl() and rc == 0)
+	e.datei = ziel + "/70-moveeye-spacemouse.rules"
+	e._stand_t = -100.0
+	aus = []
+	OS.execute("stat", ["-c", "%a", e.datei], aus)
+	ok("er schreibt genau eine Datei mit der richtigen Regel (644) und meldet nur die SpaceMouse neu", e.stand() == "gut" and DirAccess.get_files_at(ziel).size() == 1
+			and str(aus[0]).strip_edges() == "644" and FileAccess.get_file_as_string(dir + "/udev") == "control --reload-rules\ntrigger --subsystem-match=hidraw\ntrigger --subsystem-match=input --property-match=ID_MODEL_ID=c62b\n")
+	OS.execute("rm", ["-r", "--", ziel, dir + "/bin"])
+	e.datei = dir + "/regel"
+	_neu()
+	code.call(1)
+	e.fragen()
+	_knopf("Einrichten").pressed.emit()
+	await wait(0.1)
+	ok("misslungen: Meldung", await bis(func(): return e.win_id == "ergebnis") and e.noetig())
+	code.call(0)
+	e.fragen()
+	_knopf("Einrichten").pressed.emit()
+	ok("während Linux fragt: Hinweis aufs Passwort-Fenster", e.win_id == "laeuft")
+	await bis(func(): return e._fertig_t > 0.0)
+	await setz({})
+	ok("eingerichtet: die SpaceMouse geht, Knopf weg", await bis(func(): return e.win_id == "ergebnis") and not e.noetig() and sm.warnung() == "")
+	_neu(gut)
+	await setz({"z": "kein_zugriff"})
+	await wait(0.3)
+	ok("eingerichtet, noch kein Recht: nur neu einstecken, kein Fenster", e.win_id == "" and "einstecken" in sm.warnung() and not e.noetig())
+	_neu(e.REGEL[0])
+	await setz({})
+	await wait(0.3)
+	ok("alte Regel von Hand: Knopf für den Mauszeiger, kein Fenster von selbst", e.noetig() and e.win_id == "" and "Mauszeiger" in sm.warnung())
+	_neu()
+	e.projekt_pc = e.pkexec
+	await setz({"z": "kein_zugriff"})
+	await wait(0.3)
+	ok("Simulator-PC des Projekts: kein Fenster, es kommt mit dem Update", e.win_id == "" and not e.noetig() and "Update" in sm.warnung())
+	await setz({})
+	_neu()
+	e.projekt_pc = dir + "/gibt_es_nicht"
+	e.pkexec = dir + "/fehlt"
+	await setz({"z": "kein_zugriff"})
+	await wait(0.3)
+	ok("ohne pkexec: kein Fenster, Verweis auf die Anleitung", e.win_id == "" and "LIESMICH" in sm.warnung())
+	await setz({})
+	_neu()
+	e.linux = false
+	await setz({"z": "kein_zugriff"})
+	await wait(0.3)
+	ok("Windows: wie bisher", e.win_id == "" and "3Dconnexion" in sm.warnung() and not sm._w["einrichten"].is_visible_in_tree())
 	await setz({})
 
 
@@ -368,6 +491,8 @@ func _einstellungen() -> void:
 			"Das Hilfsprogramm startet nicht, neuer Versuch folgt.", "Keine SpaceMouse Pro gefunden. Bitte mit dem USB-Kabel anschliessen.", "Gerät erkannt: %s",
 			"Schieben", "Drehen", "Tasten:", "Aktiv: %s", "Ansicht", "Kopf und Rover", "Bitte Kappe bewegen.",
 			"Bitte Kappe bewegen. Bleibt alles auf 0, blockiert der Treiber.", "Werte kopieren", "Kopiert"]
+	for tx in FileAccess.get_file_as_string("res://scripts/spacemouse_einrichten.gd").split("T.t(\"").slice(1):
+		texte.append(tx.get_slice("\"", 0))
 	texte.append_array(C.map(func(c): return c.label))
 	for lng in ["fr", "it", "rm", "en"]:
 		var fehlt := texte.filter(func(x): return T.lookup(x, lng) == "" or (T.lookup(x, lng) == x and x.length() > 12))

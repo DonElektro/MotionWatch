@@ -252,11 +252,20 @@ def teil_c(m):
     t.join(3)
 
 
+REGEL = ['KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c62b", TAG+="uaccess"',
+         'SUBSYSTEM=="input", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c62b", ENV{LIBINPUT_IGNORE_DEVICE}="1"']
+
+
 def teil_d():
     print("D Regel, Fassungen, Pakete")
     with open(os.path.join(B, "70-moveeye-spacemouse.rules"), encoding="utf-8") as f:
         z = [x for x in f.read().splitlines() if x and not x.startswith("#")]
-    ok("Regel: genau ein Gerät, nur uaccess", z == ['KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c62b", TAG+="uaccess"'], z)
+    ok("Regel: Leserecht und kein Mauszeiger, beides nur für dieses Gerät", z == REGEL, z)
+    with open(os.path.join(R, "simulator3d", "scripts", "spacemouse_einrichten.gd"), encoding="utf-8") as f:
+        gd = f.read()
+    ok("gleiche Regel im Simulator", re.findall(r"^\t'(.+)'[,\]]", gd.split("const REGEL := [", 1)[1].split("const WARTEN_S", 1)[0], re.M) == REGEL)
+    with open(os.path.join(R, "werkzeuge", "test_runner", "hp_update.sh"), encoding="utf-8") as f:
+        ok("gleiche Regel im HP-Update", "SM_REGEL_ZEILEN='" + "\n".join(REGEL) + "'" in f.read())
     for n in ("windows", "linux"):
         with open(os.path.join(B, "requirements_%s.txt" % n), encoding="utf-8") as f:
             L = [x for x in f.read().splitlines() if x and not x.startswith("#")]

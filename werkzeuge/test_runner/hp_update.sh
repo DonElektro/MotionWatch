@@ -88,7 +88,7 @@ PAUSE="/run/moveeye-test/kiosk_pause"
 SPIEL="/run/moveeye-spiel/spielen"
 SPIEL_TMPFILES="/etc/tmpfiles.d/moveeye-spiel.conf"
 KIOSK_TEST="/etc/moveeye-kiosk-test.conf"   # von runner_einrichten.sh (Pause-Datei, TEST_BENUTZER); runner_entfernen.sh nimmt sie weg
-HP_FASSUNG=11                    # 11 = SpaceMouse: udev-Regel (nur 046d:c62b, hidraw, uaccess); 10 = PS5-Brücke: udev-Regel für /dev/uinput, Modul uinput; Knopf «chiaki-ng installieren» (moveeye-chiaki); 9 = Pakete für die Tests des Runners (ffmpeg, nodejs, fehlende Bibliotheken von Chromium); 8 = Knöpfe des Simulator-PCs (Ausschalten, Browser; moveeye-aus, openbox.xml); 7 = Controller verwalten (Liste, Trennen, Vergessen, udev-Regel, Adapter einstecken genügt); 6 = Zeitplan prüft jedes Mal kurz, Neues wartet höchstens 6 Std. auf eine Pause (Marke «wartet»); 5 = Bildschirm für die Testläufe (TEST_BENUTZER, xhost), 4 = Controller koppeln (Bluetooth), 3 = drei Spuren (Sim aus versions.json «sim»); erhöhen, wenn dieses Skript bei gleicher Version mehr einspielt als die Fassung davor
+HP_FASSUNG=12                    # 12 = SpaceMouse bewegt den Mauszeiger nicht mehr (zweite Zeile der udev-Regel); 11 = SpaceMouse: udev-Regel (nur 046d:c62b, hidraw, uaccess); 10 = PS5-Brücke: udev-Regel für /dev/uinput, Modul uinput; Knopf «chiaki-ng installieren» (moveeye-chiaki); 9 = Pakete für die Tests des Runners (ffmpeg, nodejs, fehlende Bibliotheken von Chromium); 8 = Knöpfe des Simulator-PCs (Ausschalten, Browser; moveeye-aus, openbox.xml); 7 = Controller verwalten (Liste, Trennen, Vergessen, udev-Regel, Adapter einstecken genügt); 6 = Zeitplan prüft jedes Mal kurz, Neues wartet höchstens 6 Std. auf eine Pause (Marke «wartet»); 5 = Bildschirm für die Testläufe (TEST_BENUTZER, xhost), 4 = Controller koppeln (Bluetooth), 3 = drei Spuren (Sim aus versions.json «sim»); erhöhen, wenn dieses Skript bei gleicher Version mehr einspielt als die Fassung davor
 STATUS_PORT=8761
 # Pakete, die Kiosk und Testbild brauchen (nur fehlende werden installiert, nichts wird entfernt)
 PAKETE="python3-tk x11-xserver-utils libxss1 unzip curl bluez rfkill usbutils pciutils"   # bluez, rfkill: Controller per Bluetooth koppeln; usbutils, pciutils: HP-Diagnose (lsusb, lspci)
@@ -105,7 +105,8 @@ PS5_REGEL="/etc/udev/rules.d/60-moveeye-ps5-bruecke.rules"         # HP_FASSUNG 
 UINPUT_CONF="/etc/modules-load.d/moveeye-uinput.conf"
 PS5_REGEL_ZEILE='KERNEL=="uinput", SUBSYSTEM=="misc", OPTIONS+="static_node=uinput", TAG+="uaccess"'
 SM_REGEL="/etc/udev/rules.d/70-moveeye-spacemouse.rules"         # HP_FASSUNG 11
-SM_REGEL_ZEILE='KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c62b", TAG+="uaccess"'
+SM_REGEL_ZEILEN='KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c62b", TAG+="uaccess"
+SUBSYSTEM=="input", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c62b", ENV{LIBINPUT_IGNORE_DEVICE}="1"'   # ab HP_FASSUNG 12 zwei Zeilen
 CHIAKI_DIENST="/etc/systemd/system/moveeye-chiaki.service"
 CHIAKI_PFAD="/etc/systemd/system/moveeye-chiaki.path"
 MUSTER='^([^ ]*/)?MoveEyeSim3D\.x86_64( |$)'
@@ -701,15 +702,16 @@ spacemouse_udev() {   # HP_FASSUNG 11: SpaceMouse Pro - Leserecht für den Benut
 	local src="$1/70-moveeye-spacemouse.rules" zeilen
 	{ [ -f "$src" ] && [ ! -L "$src" ]; } || return 0                   # Sim-Fassung ohne SpaceMouse: nichts
 	if [ "$(stat -c %s "$src")" -gt 4096 ]; then log "FEHLER: 70-moveeye-spacemouse.rules zu gross - nicht eingerichtet"; return 0; fi
-	# streng wie ps5_uinput: ausser Kommentaren und Leerzeilen genau die erwartete Zeile, keine Wagenrückläufe
+	# streng wie ps5_uinput: ausser Kommentaren und Leerzeilen genau die erwarteten Zeilen, keine Wagenrückläufe
 	zeilen="$(grep -v -e '^[[:space:]]*#' -e '^[[:space:]]*$' "$src")"
-	if [ "$zeilen" != "$SM_REGEL_ZEILE" ] || grep -q $'\r' "$src"; then
+	if [ "$zeilen" != "$SM_REGEL_ZEILEN" ] || grep -q $'\r' "$src"; then
 		log "FEHLER: 70-moveeye-spacemouse.rules hat einen unerwarteten Inhalt - nicht eingerichtet"; return 0
 	fi
 	einspielen "$src" "$SM_REGEL" 644 "SpaceMouse: Leserecht für den Benutzer am Bildschirm" || return 0
 	command -v udevadm >/dev/null 2>&1 || return 0
 	udevadm control --reload-rules >/dev/null 2>&1 || log "Hinweis: udev nicht neu geladen (gilt nach dem nächsten Start)"
 	udevadm trigger --subsystem-match=hidraw >/dev/null 2>&1 || log "Hinweis: udevadm trigger ging nicht (SpaceMouse neu einstecken)"
+	udevadm trigger --subsystem-match=input --property-match=ID_MODEL_ID=c62b >/dev/null 2>&1 || true   # nur dieses Gerät, nie alle Mäuse
 	return 0
 }
 

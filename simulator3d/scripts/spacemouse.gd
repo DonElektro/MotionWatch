@@ -9,6 +9,7 @@ extends Node
 ##   * MENU wechselt (Ausgeschaltetes übersprungen). In den beiden Roboter-Laboren gilt immer die Ansicht, kein Roboter wird gesteuert.
 ##   * Kommt 0,5 s nichts vom Hilfsprogramm oder ist das Gerät weg: alles steht.
 ##   * Gruppe «SpaceMouse» in Mover › Controller: Zeile «Gerät erkannt» mit Live-Werten, Warnungen (Treiber, Mausrad), «Werte kopieren».
+##   * Linux ohne Leserecht: spacemouse_einrichten.gd fragt «SpaceMouse einrichten?» (Nr. sim-48).
 ## Test: werkzeuge/spacemouse_test.gd (nachgeahmtes Hilfsprogramm über MWSIM_SPACEMOUSE), werkzeuge/spacemouse_test.py (Hilfsprogramm).
 
 const T = preload("res://scripts/i18n.gd")
@@ -18,6 +19,7 @@ const ENV_PFAD := "MWSIM_SPACEMOUSE"      # Tests: ein anderes Programm (ganzer 
 const VOLL := 350.0                      # grösster Achsenwert (Quelle: LIESMICH der Beilage)
 const FRISCH_S := 0.5
 const Pads = preload("res://scripts/pads.gd")
+const Einrichten = preload("res://scripts/spacemouse_einrichten.gd")
 const GUID := "6d0400002bc60000"          # 046d:c62b, wie Godot es in der Kennung eines Joypads schreibt
 const TASTEN := {0: "MENU", 1: "FIT", 2: "T", 4: "R", 5: "F", 8: "ROLL", 12: "1", 13: "2", 14: "3", 15: "4", 22: "ESC", 23: "ALT", 24: "SHIFT", 25: "CTRL", 26: "ROT"}
 const AKTION := {12: "light", 13: "ir", 14: "photo", 15: "follow"}
@@ -47,6 +49,7 @@ var _z_alt := ""
 var _beendet := false
 var _w := {}
 var _ui_t := 0.0
+var einr                                 # spacemouse_einrichten.gd
 var _hinweis: PanelContainer = null
 var _hinweis_l: Label
 var _hinweis_bis := -100.0
@@ -54,6 +57,14 @@ var _hinweis_bis := -100.0
 
 static func uhr() -> float:
 	return Time.get_ticks_msec() / 1000.0
+
+
+func _ready() -> void:
+	einr = Einrichten.new()
+	einr.name = "einrichten"
+	einr.main = main
+	einr.sm = self
+	add_child(einr)
 
 
 # ---- Hilfsprogramm --------------------------------------------------------------------------------------------------------
@@ -189,6 +200,7 @@ func _empfangen() -> void:
 			_z_alt = z
 			if z == "kein_zugriff":
 				zeigen(warnung(), 6.0)
+				einr.anbieten()
 
 
 static func _zahl(v) -> int:
@@ -533,15 +545,17 @@ func warnung() -> String:
 		return ""
 	var z := PackedStringArray()
 	if str(p["z"]) == "kein_zugriff":
-		if OS.get_name() == "Windows":
+		if not einr.linux:
 			z.append(T.t("Die SpaceMouse ist da, lässt sich aber nicht öffnen. Ein anderes Programm hält sie fest: den Treiber von 3Dconnexion beenden und die SpaceMouse neu einstecken."))
 		else:
-			z.append(T.t("Die SpaceMouse ist da, aber das Leserecht fehlt. Es kommt mit dem nächsten Update, danach die SpaceMouse neu einstecken."))
+			z.append(einr.warnung())
 	elif str(p["z"]) == "ok" and int(p["rep"]) == 0:
 		if p["treiber"] == true:
 			z.append(T.t("Bitte Kappe bewegen. Bleibt alles auf 0, blockiert der Treiber.") + " " + T.t("Abhilfe: den Treiber von 3Dconnexion beenden (Task-Manager, Programme mit «3Dx» am Anfang), dann die SpaceMouse neu einstecken."))
 		else:
 			z.append(T.t("Bitte Kappe bewegen."))
+	if str(p["z"]) == "ok" and einr.warnung() != "":
+		z.append(einr.warnung())
 	if uhr() - rad_t < 60.0:
 		z.append(T.t("Das Mausrad meldet sich gleichzeitig mit der Kappe. Das macht der Treiber von 3Dconnexion: dort das Mausrad für dieses Programm ausschalten oder den Treiber beenden."))
 	return "\n".join(z)
@@ -560,6 +574,8 @@ func kopie() -> String:
 		z.append("3Dx=%s" % {true: "ja", false: "nein"}.get(p["treiber"], "?"))
 		z.append("Pakete=%d Arten=%s" % [int(p["rep"]), JSON.stringify(p["arten"])])
 		z.append("Hilfe=%s OS=%s Fehler=%s" % [p["fassung"], p["sys"], p["fehler"] if str(p["fehler"]) != "" else "-"])
+	if einr.linux:
+		z.append("Regel=%s pkexec=%s" % [einr.stand() if einr.stand() != "" else "keine", "ja" if FileAccess.file_exists(einr.pkexec) else "nein"])
 	z.append("Rad=%d Rad_mit_Kappe=%d" % [rad_n, rad_mit])
 	return "\n".join(z)
 
@@ -572,6 +588,15 @@ func build(box: VBoxContainer) -> void:
 	for k in ["zeile", "werte", "warnung"]:
 		_w[k].name = "sm_" + k
 		box.add_child(_w[k])
+	var e := Button.new()
+	e.name = "sm_einrichten"
+	e.text = T.t("SpaceMouse einrichten")
+	e.tooltip_text = T.t("Gibt dem Simulator das Leserecht für die SpaceMouse. Linux fragt dafür nach dem Passwort.")
+	e.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	e.visible = false
+	e.pressed.connect(func(): einr.fragen())
+	box.add_child(e)
+	_w["einrichten"] = e
 	var b := Button.new()
 	b.name = "sm_kopieren"
 	b.text = T.t("Werte kopieren")
@@ -597,3 +622,6 @@ func _malen(immer := false) -> void:
 			l.text = e[1]
 		if l.visible != (e[1] != ""):
 			l.visible = e[1] != ""
+	var n: bool = einr != null and einr.noetig()
+	if _w["einrichten"].visible != n:
+		_w["einrichten"].visible = n

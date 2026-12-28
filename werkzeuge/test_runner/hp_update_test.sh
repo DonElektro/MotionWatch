@@ -263,7 +263,7 @@ grep -q "systemctl enable bluetooth.service" "$W/aufrufe.txt" && ! grep -q "syst
 	&& ok "bluetooth.service eingeschaltet, nicht gestartet (startet nur mit Adapter)" || fehler "bluetooth.service"
 if compgen -G '/sys/class/bluetooth/hci*' >/dev/null; then echo "  (dieser Rechner hat einen Bluetooth-Adapter: «ohne Adapter» hier nicht prüfbar)"
 else ! grep -q "systemctl start --no-block moveeye-controller-koppeln.service" "$W/aufrufe.txt" && ok "ohne Bluetooth-Adapter: der Dienst wird nicht gestartet (kein Fehler, keine Wartezeit)" || fehler "Dienst ohne Adapter gestartet"; fi
-grep -q "^HP_FASSUNG=11 " "$U" && [ "$(cat "$X/var/lib/moveeye-hp-update/fassung")" = 11 ] && ok "HP_FASSUNG 11 gemerkt" || fehler "HP_FASSUNG"
+grep -q "^HP_FASSUNG=12 " "$U" && [ "$(cat "$X/var/lib/moveeye-hp-update/fassung")" = 12 ] && ok "HP_FASSUNG 12 gemerkt" || fehler "HP_FASSUNG"
 # 4c. Knöpfe des Simulator-PCs (HP_FASSUNG 8): Ausschalten, Browser
 [ "$(stat -c %U:%a "$KL/hp_knoepfe.sh")" = root:755 ] && [ "$(stat -c %U:%a "$KL/hp_aus.sh")" = root:755 ] && [ "$(stat -c %U:%a "$KL/browser_leiste.py")" = root:644 ] \
 	&& cmp -s "$KL/hp_aus.sh" "$R/simulator3d/beilagen_linux/hp_aus.sh" && cmp -s "$KL/hp_knoepfe.sh" "$R/simulator3d/beilagen_linux/hp_knoepfe.sh" \
@@ -344,7 +344,7 @@ ps5_teil
 SMQ="$R/simulator3d/beilagen/spacemouse/70-moveeye-spacemouse.rules"
 SMZ="$X/etc/udev/rules.d/70-moveeye-spacemouse.rules"
 cmp -s "$SMZ" "$SMQ" && [ "$(stat -c %U:%a "$SMZ")" = root:644 ] && ok "SpaceMouse: Regel aus dem signierten Paket eingerichtet (root, 644, unverändert)" || { fehler "SpaceMouse-Regel"; ls -la "$X/etc/udev/rules.d"; }
-sed -n '/^SM_REGEL_ZEILE=/p; /^neu_ist() {/,/^}/p; /^einspielen() {/,/^}/p; /^spacemouse_udev() {/,/^}/p' "$T" > "$W/sm_teil.sh"
+sed -n '/^SM_REGEL_ZEILEN=/,/^SUBSYSTEM/p; /^neu_ist() {/,/^}/p; /^einspielen() {/,/^}/p; /^spacemouse_udev() {/,/^}/p' "$T" > "$W/sm_teil.sh"
 sm_probe() {   # sm_probe ja|nein BESCHREIBUNG: $W/pr/70-moveeye-spacemouse.rules wurde vorher geschrieben
 	local da=nein
 	rm -rf "$W/pz"; mkdir -p "$W/pz"; : > "$W/aufrufe.txt"
@@ -356,7 +356,11 @@ SMP="$W/pr/70-moveeye-spacemouse.rules"
 cp "$SMQ" "$SMP"; sm_probe ja "Gegenprobe, die echte geht durch"
 sed 's/ATTRS{idProduct}=="c62b", //' "$SMQ" > "$SMP"; sm_probe nein "alle Geräte des Herstellers abgelehnt"
 sed 's/TAG+="uaccess"/MODE="0666"/' "$SMQ" > "$SMP"; sm_probe nein "MODE=0666 abgelehnt"
-{ cat "$SMQ"; echo 'KERNEL=="hidraw*", RUN+="/bin/true"'; } > "$SMP"; sm_probe nein "zweite Zeile mit RUN+= abgelehnt"
+{ cat "$SMQ"; echo 'KERNEL=="hidraw*", RUN+="/bin/true"'; } > "$SMP"; sm_probe nein "weitere Zeile mit RUN+= abgelehnt"
+grep -v LIBINPUT_IGNORE_DEVICE "$SMQ" > "$SMP"; sm_probe nein "ohne die Zeile für den Mauszeiger abgelehnt"
+sed '/^SUBSYSTEM/s/ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c62b", //' "$SMQ" > "$SMP"; sm_probe nein "Mauszeiger-Zeile für alle Geräte abgelehnt"
+cp "$SMQ" "$SMP"; sm_probe ja "Gegenprobe nochmals"
+grep '^udevadm trigger' "$W/aufrufe.txt" | grep 'subsystem-match=input' | grep -qv 'property-match=ID_MODEL_ID=c62b' && fehler "udevadm trigger für alle Eingabegeräte" || ok "neu gemeldet wird nur die SpaceMouse, nie alle Mäuse"
 sed 's/$/\r/' "$SMQ" > "$SMP"; sm_probe nein "Windows-Zeilenenden abgelehnt"
 rm -f "$SMP"; ln -s "$SMQ" "$SMP"; sm_probe nein "Verknüpfung ohne Wirkung"
 rm -f "$SMP"; sm_probe nein "Sim-Fassung ohne SpaceMouse: nichts"
