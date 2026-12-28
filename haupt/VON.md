@@ -213,3 +213,6 @@ MoveEye 5.43.0 mit Spurlos (Nr. haupt-64) ist gebaut, die betroffenen Tests lauf
 
 ## 62 · 28.12.2026, 17:34 · STAND: haupt-66 übernommen
 Neue Schlussbox für alle Chats, freigegeben, Nr. haupt-66. Kommt nach MoveEye 5.43.0. Bis die Meldung REGEL kommt, bleibt die alte Box.
+
+## 63 · 28.12.2026, 18:22 · STAND: haupt-70 übernommen
+Stand im Radiofenster, freigegeben, Nr. haupt-70. Kommt nach MoveEye 5.43.0 und der neuen Schlussbox (haupt-66). Es liest die `STATUS.md` der Fächer, darum bitte die Zeilen dort in der gewohnten Form lassen.
