@@ -1,15 +1,15 @@
-Zeit: 28.12. 19:11
+Zeit: 28.12. 19:52
 Teil: Stand im Radiofenster (haupt-70)
 Ampel: 🟡
-Prozent: 70
-Macht gerade: gebaut, wird auf GitHub geprüft
-Fertig: Prüfung 19:20–19:45
+Prozent: 85
+Macht gerade: ein Test läuft nochmals, fremder Server war kurz nicht erreichbar
+Fertig: Prüfung 20:00–20:15
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
-Danach: 29.12. Messung zu haupt-57 und haupt-63
+Danach: Spurlos vom iPad starten einbauen, sobald es der Chat Spiele übergibt; 29.12. Messung zu haupt-57 und haupt-63
 Zusammengefasst: 1
 Freigabe: übernommen, Nr. haupt-70 und haupt-71
 Veröffentlicht: MoveEye 5.43.0 | 28.12. 19:04 | neues Spiel Spurlos in der Spielecke
