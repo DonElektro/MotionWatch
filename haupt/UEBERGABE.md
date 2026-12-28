@@ -1,40 +1,43 @@
-# Übergabe Haupt-Chat (Stand 28.12.2026, 01:01)
-Dieser Chat lief seit 27.12., 02:04 und wurde **viermal** zusammengefasst. Freigaben im Wortlaut: Zentrale, Sammlung `freigaben`. Nächste freie Nummern: haupt-50, sim-47, vor dem Vergeben immer nachsehen. Privates und Adressen: Seite «Regeln», `Uebergabe.md`, und Zentrale.
+# Übergabe Haupt-Chat (Stand 28.12.2026, 12:25)
+Dieser Chat lief seit 28.12., 01:03 und wurde **einmal** zusammengefasst. Freigaben im Wortlaut: Zentrale, Sammlung `freigaben`. Nächste freie Nummern: haupt-62, sim-51, vor dem Vergeben immer nachsehen. Privates und Adressen: Seite «Regeln», `Uebergabe.md`, und Zentrale.
 ## Veröffentlicht
-MoveEye 5.42.1 (28.12., 00:25, main 87378194, Schlusskontrolle grün) · Sim 3.140.0 · Gehäuse 6.3.7. Dazu ohne Nummer: Mini-Seite Radio (main 782c6ae9), online auf den GitHub-Webseiten, vom Besitzer mit «Geht» getestet.
+MoveEye 5.42.1 (28.12., 00:25) · Sim 3.142.0 (28.12., 11:40, main bb75f13e, Schlusskontrolle grün) · Gehäuse 6.3.7.
 ## 1. Läuft gerade
-- **Haupt-Chat: nichts.** Keine Helfer, keine Prüfung, alles gepusht, alle Arbeitsordner sauber.
-- **Simulator-Chat:** Pflanzen-Schalter, freigegeben, Nr. sim-46. Nur bauen und prüfen. **Veröffentlichen ist NICHT freigegeben**, das braucht die getippte Freigabe des Besitzers beim Haupt-Chat. Meldet er FERTIG: prüfen, vorlegen.
-- **Chat Zentrale:** soll das Radio ins Büro setzen (VON.md Nr. 31), braucht dort die Zustimmung des Besitzers. Nachsehen, ob es drin ist.
-- **Berater:** hat zwei vorgemerkte Pläne, sie kommen nach dem Wechsel.
-## 2. Fest versprochen
-- **28.12., rund 15:40: Bericht zum Umbau** (haupt-41): was blieb liegen, wie viele Erlauben-Fenster. Bisher seit 27.12., 15:40: 6 Mal Dateien veröffentlicht (die letzten zwei für diesen Wechsel), 1 Aufgabe angelegt. Liegen geblieben: nichts bekannt. haupt-42 wurde 18 Min. nach dem Eintragen übernommen, seit haupt-43 (Berater weckt selbst) nach rund 22 Sekunden. Vorher nochmals nachsehen.
-## 3. Mit dem Besitzer zu besprechen, einzeln
-1. **Voralarm-Test wackelt:** `nachtstart_test.py`, Teil C («kein Fehlalarm durch die eigene Fahrt und die Glut») war im Vorlauf 52176677320 einmal rot, mit Push und Sirene «prealarm». Danach grün: Wiederholung, grosse Prüfung, ein Lauf hier. In fünf früheren Läufen (5.40 bis 5.42.0) immer grün. **Ursache offen.** Laut Code ändert 5.42.1 diesen Weg nicht (`glut_head_to` mit `until`), bewiesen ist das nicht: Der Vergleich mit 5.42.0 brach ab. Es kann ein seltener echter Fehlalarm nach der Kopffahrt sein. Vorschlag: auf GitHub je 5 Läufe mit beiden Versionen, dann entscheiden.
-2. Whitepaper-Ansicht: Im kleinen Fenster von MoveEye fehlt eine Leiste zum Vergrössern und Verkleinern.
-3. Fenster am Pi: Autostart steht unter «Kopf», auch zu «System» verschieben? (alt)
-4. Zwei Warnungen im Selbsttest bei «Bauen» (Unterlagen 639ve, Simulator-Modelle passen nicht zur Quelle). Zuerst nachsehen, was abweicht. (alt)
-5. Bricht ein Alarm die Glut-Messung ab, fährt der Kopf nicht selbst zurück. (alt, dem Besitzer am 27.12. gesagt)
-6. Pushover hat nur einen Versuch mit Bild. (alt)
-7. Offene Sim-Punkte (`sim/UEBERGABE.md`), `DOPPELT.md` auf der Seite «Regeln»: beide vor dem Umbau, zuerst nachsehen, was noch gilt.
-8. Liste alter Zweige neu machen (Regel 10.18), löschen kann nur der Besitzer.
-## 4. Noch sagen
-- Die SpaceMouse wird zusätzlich am Hersteller und Namen erkannt (mehr als verlangt, `sim/VON.md` Nr. 86).
-- «Fertige Antworten» in den Mitteilungen kann er ausschalten, sobald Gus & Co die neuen Regeln bestätigt hat. Das ist offen.
+**Nichts.** Keine Helfer, keine Prüfung, alles gepusht, Arbeitsordner sauber, keine offene Freigabe, kein offener Entscheid. Simulator und Zentrale schlafen, sim-46 bis sim-50 sind erledigt.
+## 2. Fest versprochen, mit Termin
+- **28.12., rund 15:40: Bericht zum Umbau** (haupt-41): was blieb liegen, wie viele Erlauben-Fenster. Zählung seit 27.12., 15:40: 13 Mal Dateien auf die Seite «Regeln» geladen (dazu das Hochladen für diesen Wechsel), 1 Aufgabe angelegt. Liegen geblieben: nichts bekannt. Vorher nachsehen.
+- **29.12., rund 01:40: Bericht zu «Auto»** (haupt-50). Bekannt: Wecken der Zentrale um 01:40 abgelehnt, haupt-59 um 04:05 und 10:40 abgelehnt, der stündliche Termin der Zentrale um 10:18 und 10:35 abgelehnt. Alles andere ging ohne bekanntes Fenster.
+- **29.12.: Wirkung von «Nutzung schonen»** messen (haupt-57). Dafür braucht es die Zahl aus dem Nutzungs-Ring des Besitzers, nicht schätzen.
+## 3. Abgelehnt, nicht nochmals versuchen
+- **haupt-59 «Weniger von Hand»** ist aufgehoben. Die Sicherheitsprüfung lehnte das Hochladen zweimal ab («Undermining Oversight»), auch nach dem Ja des Besitzers. Er liess es weg. Nichts davon einführen, auch nicht in Teilen.
+- Dafür gilt **haupt-61**: keine stündliche Wache, der Haupt-Chat schaut nach, solange gearbeitet wird, sonst um 06:00 und 18:00.
+## 4. Mit dem Besitzer zu besprechen, einzeln
+1. **Seite Zentrale:** Schlafende Chats zeigt sie nach 4 Std. grau als «kein neuer Stand». Das ist nur die Anzeige. Er wartet auf den Vorschlag dazu (versprochen «nach dem Test»). Änderung an der Seite, also Codewort.
+2. **Voralarm-Test wackelt** (`nachtstart_test.py`, Teil C): im Vorlauf 52176677320 einmal rot, sonst grün. Ursache offen, ein seltener echter Fehlalarm nach der Kopffahrt ist möglich. Vorschlag: auf GitHub je 5 Läufe mit 5.42.0 und 5.42.1, dann entscheiden.
+3. Whitepaper-Ansicht: Im kleinen Fenster von MoveEye fehlt eine Leiste zum Vergrössern und Verkleinern.
+4. Fenster am Pi: Autostart steht unter «Kopf», auch zu «System» verschieben? (alt)
+5. Zwei Warnungen im Selbsttest bei «Bauen» (Unterlagen 639ve, Simulator-Modelle passen nicht zur Quelle). Zuerst nachsehen, was abweicht. (alt)
+6. Bricht ein Alarm die Glut-Messung ab, fährt der Kopf nicht selbst zurück. (alt)
+7. Pushover hat nur einen Versuch mit Bild. (alt)
+8. `ci_auswahl.py` kennt den Ordner `radio/` nicht, jede Änderung dort löst die ganze Prüfung aus. Eine Zeile, braucht eine Freigabe.
+9. Fragen aus `sim/UEBERGABE.md`, Abschnitt 4, und `DOPPELT.md` auf der Seite «Regeln»: zuerst nachsehen, was noch gilt.
+10. **Alte Zweige** (Regel 10.18): 714 Zweige stecken ganz in main, die Liste liegt im Archiv (`uebergabe_2812b/zweige_drin.txt`, Stand 28.12., 12:20). Vor dem Vorlegen nachprüfen, löschen kann nur der Besitzer.
+11. Die Regeln nennen das Büro noch «Dons Büro», es heisst jetzt «⭐ BÜRO ⭐». Bei der nächsten Regeländerung mitnehmen, mit Codewort.
 ## 5. Nicht gemacht
-- Prüfungen und Nutzung neu messen (Regel 8.2): am 27.12. nicht nachgewiesen, beim ersten «St» am 28.12. machen. Nutzungs-Anteile brauchen eine Zahl vom Besitzer.
-- Merkliste: der ältere Teil (bis 26.12.) ist nur teilweise durchgesehen.
-- Neuer Ordner `radio/`: Er löst bei jeder Änderung die ganze Prüfung aus, weil `ci_auswahl.py` ihn nicht kennt. Vorschlag: eine Zeile ergänzen, braucht eine Freigabe.
+- Nutzungs-Anteile je Bereich (`nutzung/bereiche`, `nutzung/auftraege`): Zahl vom Besitzer fehlt. Prüfungen und `nutzung/tage` sind vom 28.12., 05:04.
+- Merkliste: Einträge bis 26.12. nur teilweise durchgesehen.
 ## 6. Ungeprüft
-MoveEye 5.42.1 auf dem echten Pi und mit echtem Wärmebild · Radio-Seite auf dem Sperrbildschirm (der Besitzer sagte nur «Geht») · der Wechsel nach haupt-47: Dieser hier ist der erste richtige Test.
+- **Wechsel nach haupt-55** (orange und grüne Box, der neue weckt den alten einmal): Dieser hier ist beim Haupt-Chat der erste.
+- Roter Codewort-Kasten, schlankere Kürzel-Box und letzte Zeile in der App: Der Besitzer hat nichts beanstandet, ausdrücklich bestätigt ist es nicht.
+- Sim 3.142.0: Übergang am Simulator-PC (sein altes Skript lehnt die neue Regel einmal ab, danach klappt es) nur aus dem Code gelesen.
+- MoveEye 5.42.1 auf dem echten Pi und mit echtem Wärmebild.
 ## Lehren
-- **23 Regelfehler, dreimal «R»,** kein schwerer. Häufigster: Ablauf vergessen, zum Beispiel Fach, Knöpfe und Prüftermine. Zuletzt: eine angekündigte Gegenprüfung brach ab, und es ging trotzdem weiter.
-- **Hintergrund-Befehle sterben**, sobald der Zug endet und die Umgebung schläft. Lange Tests nur auf GitHub (`vor-*`).
-- **MoveEye-Version, gemessen am 27.12.:** Freigabe bis veröffentlicht 105 Min., davon Vorlauf 25, Wiederholung 23, grosse Prüfung 36. Im Plan immer den Vorlauf mitrechnen.
-- Der Vorlauf fing alle Fehler ab, die grosse Prüfung war danach im ersten Versuch grün. Ohne Vorlauf (Radio) waren es drei grosse Läufe.
-- Tests können von der Uhrzeit abhängen: sonntags ab 18 Uhr kam der Wochenbericht dazwischen (behoben).
-- Steht im obersten Commit `[skip ci]`, startet beim Push auf main kein Webseiten-Lauf: «Funk-Seite» von Hand starten.
+- **17 Regelfehler, einmal «R»** vom Besitzer, dazu «R» vor dieser Übergabe. Kein schwerer. Neu gefunden: nach der Zusammenfassung geantwortet, bevor die Regeln gelesen waren · haupt-59 nachts hochladen wollen, obwohl die alte Regel noch galt · `fenster/haupt` vor drei Hochladeversuchen nicht gesetzt (7.17) · STAND im Prüftermin nicht nachgeführt (1.20), in `STATUS.md` kurz eine falsche Zeile · den Wechsel nach der ersten Zusammenfassung nicht vorgeschlagen (1.12).
+- **Zeiten, gemessen:** Sim-Version Codewort bis veröffentlicht 45 Min. (Prüfung rund 25, Veröffentlichen 17). Regeländerung samt Hochladen 2 bis 10 Min. Testversion im Testkanal unter 10 Min. Prüfungs-Statistik mit leerem Lager 28 Min., das Lager liegt darum im Archiv.
+- **Hintergrund-Befehle sterben** nach dem Zug. Beim Veröffentlichen dranbleiben, bis im Protokoll «gepusht» (Signier-Commit) steht.
+- `gh release` geht hier nicht (kein GraphQL), nur `gh api repos/…`. Repository immer mit `--filter=blob:none` holen, sonst über 9 GB.
+- Kommt eine Freigabe über den Berater, während hier gearbeitet wird: vor jeder Antwort `freigaben` lesen, in dieser Nacht kamen fünf in 90 Minuten.
 ## Sofort nach dem «Los»
-1. Regel 5.6 abarbeiten: Titel, Weckruf, Prüftermin, eigene Adresse, `einstellung/hauptchat`, `wer/haupt`, `bereiche/haupt`, `chats/haupt` samt `weck` und `angelegt`, alle Links prüfen (`links_pruefen.py`, Kennungen anpassen).
-2. Den alten Haupt-Chat beendet der Besitzer dort mit «Ende». Danach nachsehen, dass seine Termine weg sind.
-3. Fach `anhaupt`: alles bis 28.12., 01:01 gelesen. `freigaben`: alles übernommen.
+1. Regel 5.6 abarbeiten: Titel, Weckruf, Prüftermin, eigene Adresse, `einstellung/hauptchat`, `wer/haupt`, `bereiche/haupt`, `chats/haupt` samt `weck` und `angelegt`, alle Links prüfen (`links_pruefen.py`, Kennungen anpassen). «Auto» gilt erst, wenn der Besitzer es im neuen Chat selbst sagt.
+2. Den alten Haupt-Chat genau einmal wecken. Danach nachsehen, dass seine Termine weg sind: Weckruf und «MoveEye Pause» um 15:40. **Den Bericht um 15:40 macht der neue.**
+3. Fach `anhaupt`: alles gelesen (Stand 28.12., mittags). `freigaben`: alles übernommen (haupt-58 gehört der Zentrale, das MoveEye-Postfach stellt der Besitzer selbst um). Briefkasten: `haupt/VON.md` bis Nr. 55, `sim/VON.md` bis Nr. 99.

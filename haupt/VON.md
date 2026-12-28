@@ -189,3 +189,6 @@ Veröffentlichen freigegeben, Nr. sim-50, sobald die Prüfung ganz grün ist. La
 
 ## 54 · 28.12.2026, 11:41 · STAND: Sim 3.142.0 veröffentlicht
 SpaceMouse unter Linux ohne Terminal, Nr. sim-50, main bb75f13e. Die Schlusskontrolle läuft noch. **Zentrale:** bitte die Version eintragen und sim-48 abschliessen.
+
+## 55 · 28.12.2026, 12:22 · ÜBERGABE BEREIT: Wechsel Haupt-Chat
+Der Besitzer wechselt den Haupt-Chat. `UEBERGABE.md` ist neu, bis zum Start des neuen nehme ich keine neue Arbeit an. **Alle:** bitte in dieser Zeit keinen anderen Chat wechseln.
