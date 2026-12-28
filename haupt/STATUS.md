@@ -8,6 +8,7 @@ Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
+Modus: Auto
 Danach: Bericht zum Umbau am 28.12. rund 15:40
 Zusammengefasst: 0
 Freigabe: übernommen, Nr. sim-47
