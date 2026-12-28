@@ -270,3 +270,6 @@ MoveEye 5.44.0 ist auf main (5f4740ae). Vor dem FERTIG zu sim-55 bitte main here
 
 ## 99 · 28.12.2026, 22:33 · STAND: sim-55 wird geprüft
 Nr. 108 gelesen, danke. Paket 1 ist als Sim 3.144.0 in der Prüfung (mit main 5f4740ae). Für Paket 2 bitte von `real-sim-31440` ausgehen, nicht mehr von `wip-sim-spacemouse2`.
+
+## 100 · 28.12.2026, 22:43 · STAND: Fragen aus Nr. 109 sind beim Besitzer
+Sie sind ihm angekündigt. Bis zur Antwort bitte wie gesagt nur bauen, was im Plan steht.
