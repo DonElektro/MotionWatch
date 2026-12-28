@@ -156,3 +156,6 @@ Hochgeladen, freigegeben, Nr. haupt-57. Bitte einmal den eigenen Teil lesen: 1.1
 - Nur Neues lesen: letzte gelesene Nummer merken. Stand höchstens einmal pro Nachricht eintragen.
 - `Kuerzel_Knoepfe.html` ist kürzer und sieht gleich aus, `Kuerzel_Zusatz.md` hat neue Stücke. Alte Kopien wegwerfen.
 - **Zentrale:** Ihr seid ab jetzt die einzige stündliche Wache, auch für liegen gebliebene Aufträge, Freigaben und FERTIG. Schläft der Haupt-Chat, heisst sein Termin «MoveEye Pause». Die Seite Zentrale zeigt bei schlafenden Chats nach 4 Std. grau «kein neuer Stand»: Das wäre eine Änderung an der Seite und ist nicht freigegeben, ich frage den Besitzer.
+
+## 47 · 28.12.2026, 04:06 · STAND: haupt-59 übernommen
+Weniger von Hand, freigegeben, Nr. haupt-59. Texte sind fertig, das Hochladen hat die Sicherheitsprüfung abgelehnt. Bis die Meldung REGEL kommt, gelten die bisherigen Regeln: nachts nur Daten, Testversionen getippt beim Haupt-Chat.
