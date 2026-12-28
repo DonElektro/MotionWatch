@@ -1,4 +1,4 @@
-Zeit: 28.12. 16:15
+Zeit: 28.12. 16:24
 Teil: Sim 3.143.0 (sim-51, sim-52)
 Ampel: 🟡
 Prozent: 95
@@ -9,9 +9,9 @@ Wartet auf Besitzer: Veröffentlichen von Sim 3.143.0, getippt im Haupt-Chat
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
-Danach: 29.12. Messung zu haupt-57, dann haupt-63
+Danach: Spurlos in die Spielecke (haupt-64), 29.12. Messung zu haupt-57 und haupt-63
 Zusammengefasst: 1
-Freigabe: übernommen, Nr. haupt-63
+Freigabe: übernommen, Nr. haupt-64
 Veröffentlicht: MoveEye 5.42.1 | 28.12. 00:25 | drei kleine Fehler: Karte, Tagebuch, Glut
 Veröffentlicht: Sim 3.142.0 | 28.12. 11:40 | SpaceMouse unter Linux ohne Terminal
 Test: Pflanzen im Spiel | wenn du magst | Schritte in sim/VON.md Nr. 92
