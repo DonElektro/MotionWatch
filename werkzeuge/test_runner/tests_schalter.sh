@@ -112,7 +112,7 @@ status() {
 	else echo "ein, startet"; fi
 }
 umstellen() {
-	[ -d "$ORT" ] && [ -w "$ORT" ] || { echo "Dieser Rechner ist nicht eingerichtet, oder der Schalter gehört einem anderen Benutzer."; return 1; }
+	if [ ! -d "$ORT" ] || [ ! -w "$ORT" ]; then echo "Dieser Rechner ist nicht eingerichtet, oder der Schalter gehört einem anderen Benutzer."; return 1; fi
 	[ -L "$SCHALTER" ] && rm -f -- "$SCHALTER"
 	echo "$1" > "$SCHALTER" && echo "Tests erlaubt: $1"
 }
