@@ -23,8 +23,12 @@ Erkennung schreibt nichts ins Repository.
 neu gestartet. Laptop und Tablet rechnen nur am Strom (nach 1 Min. ohne Strom hält der Test an) und schlafen nicht ein, solange der Schalter auf
 «Ein» steht. Im Terminal: `/usr/local/lib/moveeye-runner/tests_schalter.sh ein | aus | status`.
 
-**Alter HP, einmal auf GitHub (1 Min.):** Settings → Actions → Runners → `moveeye-hp` → Labels (Zahnrad) → `moveeye-test` und `moveeye-leicht`
-dazunehmen. Ohne sie nimmt er nur Tests an, die ihn beim Namen nennen. Den Schalter bekommt er mit dem automatischen Update.
+**Alter HP:** Er braucht auf GitHub (Settings → Actions → Runners → `moveeye-hp`) die drei Labels `moveeye-hp`, `moveeye-test` und `moveeye-leicht`
+(vom Besitzer ergänzt am 28.12.2026). Den Schalter bekommt er mit dem automatischen Update.
+
+**⚠️ Labels auf GitHub ändern:** Dabei verschwinden die Standard-Labels `self-hosted`, `linux` und `x64` und lassen sich nicht wieder anlegen. Das
+macht nichts: Die Abläufe verlangen nur die `moveeye-…`-Labels, und diese müssen alle stehen bleiben. In einem Workflow darum nie `self-hosted`
+verlangen (`hp_helfer.py --selbsttest` prüft das).
 
 **Laptop oder Tablet einrichten (rund 15 Min., am Strom):**
 1. GitHub → Settings → Actions → Runners → **New self-hosted runner** → Linux, x64: den Token aus der Zeile `--token …` kopieren (gilt 1 Std.).

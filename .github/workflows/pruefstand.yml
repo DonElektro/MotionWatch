@@ -84,7 +84,7 @@ concurrency:
 jobs:
   pruefstand:
     if: github.repository_owner == 'DonElektro'
-    runs-on: ${{ (github.event_name == 'workflow_dispatch' && github.event.inputs.rechner == 'hp') && fromJSON('["self-hosted","moveeye-hp"]') || 'ubuntu-24.04' }}
+    runs-on: ${{ (github.event_name == 'workflow_dispatch' && github.event.inputs.rechner == 'hp') && fromJSON('["moveeye-hp"]') || 'ubuntu-24.04' }}
     timeout-minutes: 300
     env:
       HP: ${{ (github.event_name == 'workflow_dispatch' && github.event.inputs.rechner == 'hp') && '1' || '' }}

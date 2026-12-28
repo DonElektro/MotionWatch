@@ -23,7 +23,7 @@ concurrency:
 jobs:
   messen:
     if: github.repository_owner == 'DonElektro'
-    runs-on: [self-hosted, moveeye-hp]
+    runs-on: [moveeye-hp]
     timeout-minutes: 120
     env:
       ANZEIGE: ${{ github.event.inputs.anzeige }}

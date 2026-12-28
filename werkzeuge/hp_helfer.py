@@ -108,7 +108,8 @@ def labels(geraet, befehle):
     l = leicht(befehle)
     if geraet == "tablet" and not l:
         return None, "Das Tablet rechnet nur leichte Tests (Grundprüfungen ohne Bilder) - geraet: frei, hp oder laptop"
-    return ["self-hosted"] + (["moveeye-leicht"] if geraet == "frei" and l else GERAETE[geraet]), None
+    # nur die eigenen Labels, nie «self-hosted» / «linux» / «x64»: GitHub nimmt sie weg, sobald jemand Labels von Hand ändert (Nr. sim-52)
+    return (["moveeye-leicht"] if geraet == "frei" and l else list(GERAETE[geraet])), None
 
 
 # ------------------------------------------------------------------ Testliste prüfen
@@ -515,11 +516,18 @@ def selbsttest():
         if leicht(leichte + [z]):
             print("FEHLER: zu schwer fürs Tablet: " + z)
             fehler += 1
-    if labels("frei", leichte)[0] != ["self-hosted", "moveeye-leicht"] or labels("frei", schwer)[0] != ["self-hosted", "moveeye-test"] \
-            or labels("laptop", schwer)[0] != ["self-hosted", "moveeye-laptop"] or labels("tablet", leichte)[0] != ["self-hosted", "moveeye-tablet"] \
+    if labels("frei", leichte)[0] != ["moveeye-leicht"] or labels("frei", schwer)[0] != ["moveeye-test"] \
+            or labels("laptop", schwer)[0] != ["moveeye-laptop"] or labels("tablet", leichte)[0] != ["moveeye-tablet"] \
             or not labels("tablet", schwer)[1] or leicht([]):
         print("FEHLER: labels")
         fehler += 1
+    wf = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".github", "workflows")
+    for n in sorted(os.listdir(wf)) if os.path.isdir(wf) else []:
+        with open(os.path.join(wf, n), encoding="utf-8") as f:
+            for nr, ln in enumerate(f, 1):
+                if ln.strip().startswith("runs-on:") and "self-hosted" in ln:
+                    print("FEHLER: %s Zeile %d verlangt «self-hosted» - nur moveeye-… (Nr. sim-52)" % (n, nr))
+                    fehler += 1
     if geraet_lesen("python3 werkzeuge/a.py\n") != ("frei", None) or geraet_lesen(" geraet: laptop\n") != ("laptop", None) \
             or not geraet_lesen("geraet: pi\n")[1] or not geraet_lesen("geraet: hp\ngeraet: laptop\n")[1] or not geraet_lesen("geraet hp\n")[1]:
         print("FEHLER: geraet_lesen")

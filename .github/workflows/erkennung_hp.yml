@@ -124,7 +124,7 @@ jobs:
     name: Erkennungstest auf dem HP
     needs: vorpruefung
     if: github.repository_owner == 'DonElektro'
-    runs-on: [self-hosted, moveeye-hp]
+    runs-on: [moveeye-hp]
     timeout-minutes: 840
     env:
       SHA: ${{ needs.vorpruefung.outputs.sha }}

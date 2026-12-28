@@ -154,7 +154,7 @@ jobs:
     name: Rechnen auf dem HP
     needs: vorpruefung
     if: github.repository_owner == 'DonElektro' && needs.vorpruefung.outputs.los == '1'
-    runs-on: [self-hosted, moveeye-hp]
+    runs-on: [moveeye-hp]
     timeout-minutes: 900
     outputs:
       weiter: ${{ steps.r.outputs.weiter }}

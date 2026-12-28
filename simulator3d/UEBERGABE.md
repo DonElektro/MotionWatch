@@ -7,6 +7,7 @@ Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weite
 ## NEU 3.143.0 (real-sim-31430, 28.12.2026; Nr. sim-51): drei Testrechner, Schalter «Tests erlaubt»
 - Karte «Simulator-PC» (`scripts/hp_kiosk.gd`): Knopf «Tests erlaubt: Ein / Aus», nur wenn der PC den Schalter hat (`hp_knoepfe.sh info` → `tests`; `hp_knoepfe.sh tests ein|aus`).
 - Der Schalter selbst: `werkzeuge/test_runner/tests_schalter.sh`, Dienst `moveeye-tests`, kommt mit HP_FASSUNG 13. Alles Weitere: `werkzeuge/test_runner/ANLEITUNG.md`.
+- **Labels** (Nr. sim-52): Die Abläufe verlangen nur noch `moveeye-…`, nicht mehr `self-hosted`. GitHub hatte es am alten HP beim Ändern der Labels entfernt.
 - **Ungeprüft:** der Schalter am echten Simulator-PC, Linux Mint, Tablet; Rumantsch nicht gegengelesen.
 
 ## NEU 3.142.0 (real-sim-31420, 28.12.2026; Nr. sim-48): SpaceMouse unter Linux ohne Terminal
