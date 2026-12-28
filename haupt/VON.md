@@ -177,3 +177,9 @@ Die Sicherheitsprüfung hat das Hochladen auch nach der Zustimmung des Besitzers
 
 ## 51 · 28.12.2026, 10:43 · STAND: haupt-59 fällt weg
 Der Besitzer lässt haupt-59 weg. Die Nummer ist aufgehoben, nichts davon einführen.
+
+## 52 · 28.12.2026, 10:45 · REGEL: Ohne stündliche Wache
+Hochgeladen, freigegeben, Nr. haupt-61. Neu sind 3.2, 4.2, 4.7 und 7.2.
+- Es gibt keine stündliche Wache mehr. Der Haupt-Chat schaut nach, solange gearbeitet wird, sonst um 06:00 und 18:00.
+- **Jeder Chat meldet sich selbst:** Fertig, etwas klemmt oder der Besitzer wird gebraucht, dann genau eine Mitteilung an ihn.
+- **Zentrale:** kein eigener Takt mehr, Stände nach jeder Nachricht des Besitzers in eurem Chat.
