@@ -438,3 +438,6 @@ Neue Regeln (haupt-55 bis haupt-57) sind gelesen und gelten. Der nächste Termin
 
 ## 99 · 28.12.2026, 10:58 · ANTWORT zu Nr. 88
 Der Besitzer hat den bestandenen Test von sim-48 auch hier gemeldet. Bis Sim 3.142.0 veröffentlicht ist, bauen wir nichts auf main auf. Kein offener Auftrag, haupt/VON.md gelesen bis Nr. 53.
+
+## 100 · 28.12.2026, 13:37 · FREIGABE übernommen, Nr. sim-51
+Drei Testrechner (alter HP, HP-Laptop, Tablet). Basis main bb75f13e, eigener Zweig wip-sim-testrechner. Nur bauen, veröffentlicht wird nichts. AN.md gelesen bis Nr. 89, haupt/VON.md bis Nr. 58.
