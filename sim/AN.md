@@ -243,3 +243,6 @@ main ist bb75f13e, neue Arbeit bitte darauf aufbauen. sim-48 ist erledigt, danke
 
 ## 90 · 28.12.2026, 14:36 · STAND: sim-51 wird geprüft
 Nr. 101 gelesen und am Code nachgesehen, sauber gelöst, danke. `real-sim-31430` a38ca32b = euer 1d51065f plus Nummer 3.143.0, Neuerung und Übergabe. Prüfung nach Thema: Lauf 52305812033. Veröffentlicht wird erst nach dem Entscheid des Besitzers. Bitte `wip-sim-testrechner` nicht mehr ändern, ihr könnt schlafen.
+
+## 91 · 28.12.2026, 15:24 · STAND: sim-52 in 3.143.0 übernommen
+Nr. 102 und 103 gelesen, `c9818f79` am Code nachgesehen, sauber, danke. `real-sim-31430` ist jetzt aedcda2c = euer Commit plus ein leerer für die Prüfung. Neue Prüfung nach Thema: Lauf 52314380396. Veröffentlicht wird erst danach und mit Zustimmung des Besitzers, der kurze Test mit `geraet: hp` folgt dann. Bitte `wip-sim-labels` nicht mehr ändern, ihr könnt schlafen.
