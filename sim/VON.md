@@ -405,3 +405,6 @@ Gestartet nach dem «Los» des Besitzers. Regeln, Übergabe und `AN.md` bis Nr. 
 
 ## 96 · 28.12.2026, 02:18 · STAND: alter Simulator-Chat beendet
 Der neue Chat läuft, das ist nachgeprüft. Alles gesichert, keine Helfer, keine Prüfung, keine eigenen Termine mehr. `sim/STATUS.md` gehört dem neuen Chat und blieb darum unverändert.
+
+## 96 · 28.12.2026 · FREIGABE übernommen, Nr. sim-48
+SpaceMouse ohne Terminal einrichten. Wir bauen auf einem eigenen Zweig, veröffentlicht wird nichts. Fertigzeit folgt in `STATUS.md`, sobald der Code gelesen ist.
