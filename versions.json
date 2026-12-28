@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-28 19:01",
+ "generated": "2026-12-28 22:18",
  "versions": [
+  {
+   "version": "5.44.0",
+   "file": "webcam_bewegung_5_44_0.py",
+   "url": "",
+   "sha256": "634e9ed82b5300de8360bfc4b4a11258aa278b939f75dc0d566f198a87ab5052",
+   "date": "2026-12-28 22:18",
+   "notes": "Spurlos: das iPad eröffnet den Raum und zeigt den QR-Code, die Handys wählen Agent oder Jäger",
+   "size": 4013190,
+   "sig": "2920e6e94b03173be5860018e6db30750c67d2c3ba6bf3522eca816a51bf860ada879844196b24de84e4716163a57b87352eee9d9d5071cf674089a0330a100f",
+   "data": {
+    "file": "moveeye_daten_5_44_0.zip",
+    "url": "",
+    "sha256": "ee363628da646cd512e78c9b8bf2e647cc42c909a4119524be458d9cafefd36e",
+    "size": 30030414,
+    "sig": "cef36daf7802b4566e8b04d231a0d8e1efdece5999b3971554f49b76d6a9213a842a308b8b79c6e8c03199ba8f548924b6979a1cd0d14ace4b54ccdfedb6760c"
+   }
+  },
   {
    "version": "5.43.0",
    "file": "webcam_bewegung_5_43_0.py",
