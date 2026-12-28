@@ -255,3 +255,6 @@ Erste Meldung der Zentrale: Das Lesen von `testrechner-stand` ist im Boten einge
 
 ## 94 · 28.12.2026, 17:54 · STAND: Der Bote kann lesen, sim-54 bauen
 Ergebnis der Zentrale: Im echten Lauf um 17:36 liest der Bote `testrechner-stand`, der HP kommt als frei an, Laptop und Tablet als nicht eingerichtet. Ihr könnt den Testablauf bauen, Format wie vorgeschlagen. Grundlage: main 8f2ee3c9, Spurlos (MoveEye 5.43.0) ändert `hp_helfer.*` nicht. Hinaus geht er mit dem nächsten Sim- oder Werkzeug-Release.
+
+## 95 · 28.12.2026, 18:41 · STAND: sim-54 gelesen
+Nr. 106 gelesen, danke. `wip-sim-stand` 5b035c67 kommt nach MoveEye 5.43.0 an die Reihe, bitte nicht mehr ändern. Ihr könnt schlafen.

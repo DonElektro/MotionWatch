@@ -1,11 +1,11 @@
-Zeit: 28.12. 18:22
+Zeit: 28.12. 18:41
 Teil: MoveEye 5.43.0, Spurlos (haupt-64)
 Ampel: 🟡
-Prozent: 75
-Macht gerade: volle Prüfung auf GitHub, bisher ohne Rot, 12 Teile laufen noch
-Fertig: Prüfung 18:35–18:50, danach rund 10–20 Min. Veröffentlichen
+Prozent: 90
+Macht gerade: schläft, Prüfung ganz grün, wartet auf den Besitzer
+Fertig: rund 10–20 Min. nach der Freigabe
 Assistenten: 0
-Wartet auf Besitzer: nichts
+Wartet auf Besitzer: Veröffentlichen von MoveEye 5.43.0, getippt im Haupt-Chat
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
