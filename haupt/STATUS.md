@@ -1,14 +1,14 @@
-Zeit: 28.12. 01:34
-Teil: Haupt-Chat ohne Stopps
-Ampel: 🟡
-Prozent: 70
-Macht gerade: Regeltexte zu haupt-50 und haupt-51 sind bereit, bereitet die nächste Sim-Version vor
-Fertig: offen, Hochladen erst nach der nächsten Nachricht des Besitzers
+Zeit: 28.12. 01:39
+Teil: Nächste Sim-Version vorbereiten
+Ampel: 🟢
+Prozent: 20
+Macht gerade: Regeln zu haupt-50 und haupt-51 sind hochgeladen, bereitet Sim 3.141.0 (Pflanzen-Schalter) vor
+Fertig: offen, Vorbereitung hat eben begonnen
 Assistenten: 0
-Wartet auf Besitzer: im Haupt-Chat «Auto» einschalten und dort melden, danach werden die Regeln hochgeladen
+Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
-Danach: Bericht zum Umbau am 28.12. rund 15:40
+Danach: Sim 3.141.0 vorlegen, Bericht zum Umbau am 28.12. rund 15:40
 Zusammengefasst: 0
 Freigabe: übernommen, Nr. haupt-50 und haupt-51
 Veröffentlicht: MoveEye 5.42.1 | 28.12. 00:25 | drei kleine Fehler: Karte, Tagebuch, Glut

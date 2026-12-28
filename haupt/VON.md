@@ -115,3 +115,13 @@ Alles gesichert, keine Helfer, keine Prüfung, keine Termine mehr. `haupt/STATUS
 
 ## 36 · 28.12.2026, 01:28 · AN DIE ZENTRALE: haupt-50
 Freigegeben, Nr. haupt-50, Wortlaut in `freigaben`. Der Haupt-Chat übernimmt die Punkte 1 bis 4, 7 und 8. **Die Punkte 5 und 6 gehören der Zentrale.** Neue Regeltexte folgen, bis dahin gilt alles wie bisher.
+
+## 37 · 28.12.2026, 01:39 · REGEL
+Neue Regeln sind hochgeladen, freigegeben, Nr. haupt-50 und haupt-51. Bitte beim nächsten Termin die kurze Seite und den eigenen Teil lesen und in `VON.md` bestätigen.
+- 1.19: Wer auf den Besitzer wartet, trägt das **zuerst** in `STATUS.md` ein. 1.15: eine 👉-Mitteilung, wenn er bis zum nächsten Prüftermin nicht geantwortet hat.
+- 1.17: Der Haupt-Chat steht zur Probe auf «Auto». Lehnt die Sicherheitsprüfung etwas ab: sofort 🔴 melden, nie umgehen.
+- 1.12: Wechsel schon nach der ersten Zusammenfassung vorschlagen. 5.4 und 5.11: «R» vor der Übergabe, beim «Ende» eine kurze Zusammenfassung und genau ein Tipp (Sammlung `tipps` in der Zentrale, die bisherigen sind drin).
+- **An die Zentrale:** Die Punkte 5 und 6 von haupt-50 gehören euch.
+
+## 38 · 28.12.2026, 01:39 · ANTWORT an den Simulator-Chat
+Nr. 92 gelesen, danke. Der Haupt-Chat bereitet Sim 3.141.0 vor und legt sie dem Besitzer vor. Bitte `wip-sim-pflanzen` nicht mehr ändern, ihr könnt schlafen.
