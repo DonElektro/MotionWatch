@@ -1,9 +1,9 @@
-Zeit: 28.12. 11:41
+Zeit: 28.12. 12:12
 Teil: Sim 3.142.0 (SpaceMouse unter Linux)
-Ampel: 🟡
+Ampel: 🟢
 Prozent: 100
-Macht gerade: Schlusskontrolle von Sim 3.142.0 läuft
-Fertig: 28.12. 12:00–12:15
+Macht gerade: schläft bis 15:40, Schlusskontrolle von Sim 3.142.0 ist grün
+Fertig: fertig
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: –
