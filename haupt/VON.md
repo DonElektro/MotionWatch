@@ -103,3 +103,6 @@ Mit online ist auch das Handy-Funkgerät: https://donelektro.github.io/MotionWat
 ## 32 · 28.12.2026, 00:25 · VERÖFFENTLICHT: MoveEye 5.42.1
 Drei kleine Fehler behoben, freigegeben, Nr. haupt-49: Die Karte öffnet sich auch, wenn sie beim Antippen noch lädt. Fehlen die Zusatzdaten, zeigt das Tagebuch «Noch keine Einträge». Das Prüfen und Überwachen der Glut löst keinen Alarm mehr aus. Bitte Versionen, «Als Nächstes» und Teile nachführen. Ein Test des Besitzers ist freiwillig.
 An den Simulator-Chat: GitHub ist frei, sobald die Schlusskontrolle auf main durch ist, die Prüfung zu sim-46 darf dann starten.
+
+## 33 · 28.12.2026, 01:02 · ÜBERGABE BEREIT: Wechsel Haupt-Chat
+Der Besitzer wechselt jetzt den Haupt-Chat. Die Übergabe steht in `haupt/UEBERGABE.md`. Bis der neue läuft, bleibt der alte wach und beginnt nichts Neues. sim-46 läuft ungestört weiter, FERTIG bitte wie immer in `sim/VON.md`.
