@@ -1,6 +1,37 @@
 {
- "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0 bis 3.141.0: zum Korrekturlesen.",
+ "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0 bis 3.142.0: zum Korrekturlesen.",
  "sim": {
+  "3.142.0": {
+   "punkte": [
+    {
+     "id": "spacemouse_linux",
+     "ziel": {
+      "sim_einstellung": "sm_ansicht_an"
+     },
+     "name": {
+      "de": "SpaceMouse unter Linux ohne Terminal",
+      "en": "SpaceMouse on Linux without a terminal",
+      "fr": "SpaceMouse sous Linux sans terminal",
+      "it": "SpaceMouse su Linux senza terminale",
+      "rm": "SpaceMouse sut Linux senza terminal"
+     },
+     "text": {
+      "de": "SpaceMouse unter Linux ohne Terminal: Fehlt das Leserecht, fragt der Simulator und richtet es nach deinem Klick ein. Die SpaceMouse bewegt den Mauszeiger dann nicht mehr.",
+      "en": "SpaceMouse on Linux without a terminal: if the read permission is missing, the simulator asks and sets it up after your click. The SpaceMouse then no longer moves the mouse pointer.",
+      "fr": "SpaceMouse sous Linux sans terminal : si le droit de lecture manque, le simulateur demande et le configure après ton clic. La SpaceMouse ne déplace alors plus le pointeur.",
+      "it": "SpaceMouse su Linux senza terminale: se manca il permesso di lettura, il simulatore chiede e lo configura dopo il tuo clic. La SpaceMouse poi non muove più il puntatore.",
+      "rm": "SpaceMouse sut Linux senza terminal: Sch’il dretg da leger manca, dumonda il simulatur ed installescha el suenter tes clic. La SpaceMouse na mova lura betg pli il punctader."
+     },
+     "link": {
+      "de": "Zur SpaceMouse ›",
+      "en": "To the SpaceMouse ›",
+      "fr": "Vers la SpaceMouse ›",
+      "it": "Alla SpaceMouse ›",
+      "rm": "Tar la SpaceMouse ›"
+     }
+    }
+   ]
+  },
   "3.141.0": {
    "klein": {
     "de": "Gras, Büsche und Bäume springen nicht mehr, wenn der Wind wechselt.",

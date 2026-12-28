@@ -1,16 +1,16 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 28.12.2026 · Version **3.141.0** · MoveEye **5.42.1** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 28.12.2026 · Version **3.142.0** · MoveEye **5.42.1** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
-## NÄCHSTE VERSION (wip-sim-smrecht, Nr. sim-48): SpaceMouse unter Linux ohne Terminal
+## NEU 3.142.0 (real-sim-31420, 28.12.2026; Nr. sim-48): SpaceMouse unter Linux ohne Terminal
 - `scripts/spacemouse_einrichten.gd`: fehlt das Leserecht, fragt der Simulator einmal je Start «SpaceMouse einrichten?» (nie mitten in einem Spiel), dazu ein Knopf in
   Mover › Controller › SpaceMouse. Erst nach dem Klick startet `pkexec` mit einem festen Befehl (`befehl()`). Einzige Stelle mit Systemrechten.
 - Die Regel hat neu **zwei Zeilen** (Leserecht und `LIBINPUT_IGNORE_DEVICE`: kein Mauszeiger mehr). Sie steht an drei Orten gleich: dort `REGEL`, in der Beilage
   `70-moveeye-spacemouse.rules` und in `hp_update.sh` `SM_REGEL_ZEILEN` (HP_FASSUNG 12). `spacemouse_test.py` vergleicht sie.
 - Der Simulator-PC (HP): Sein altes Skript lehnt die neue Regel beim ersten Lauf einmal ab («unerwarteter Inhalt» im Protokoll), danach spielt Fassung 12 sie ein.
-- **Offen:** echtes Gerät am Linux-PC, das Passwort-Fenster, ob ein Neu-Einstecken nötig ist, Wayland; Rumantsch nicht gegengelesen.
+- **Test des Besitzers** am Linux-PC mit der Testversion 4e2457e3 am 28.12.2026: geht. **Offen:** der Übergang am Simulator-PC (nur aus dem Code gelesen), Wayland; Rumantsch nicht gegengelesen.
 
 ## NEU 3.141.0 (real-sim-31410, 28.12.2026; Nr. sim-46, vorher sim-37 / sim-41): Pflanzen springen nicht mehr bei Wind, Schalter «Pflanzen im Spiel»
 - **Ursache:** alle Pflanzen-Shader rechneten `TIME * (x + wind / 60)`: neuer Wind → die Phase sprang um TIME × Änderung (nach 20 Min. bei
