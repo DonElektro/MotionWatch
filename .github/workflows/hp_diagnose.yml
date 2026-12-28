@@ -108,3 +108,24 @@ jobs:
           U="$(systemctl list-units --type=service --no-legend 'actions.runner.*' | awk '{print $1}' | head -1)"
           systemctl show "$U" -p ProtectSystem -p ProtectHome -p SystemCallFilter -p SystemCallErrorNumber -p RestrictFileSystems -p ReadOnlyPaths -p ReadWritePaths -p PrivateTmp -p RestrictNamespaces 2>&1 | cut -c1-200
           ls /etc/systemd/system/"$U".d/ 2>&1
+
+  # Stand für das Büro (Nr. sim-54, testrechner_stand.yml): welches Gerät rechnet, auf GitHubs Rechnern
+  stand_beginn:
+    name: Stand (Beginn)
+    if: github.repository_owner == 'DonElektro'
+    permissions:
+      contents: write
+      actions: read
+    uses: ./.github/workflows/testrechner_stand.yml
+    with:
+      phase: beginn
+  stand_ende:
+    name: Stand (Ende)
+    needs: [diagnose]
+    if: always() && github.repository_owner == 'DonElektro'
+    permissions:
+      contents: write
+      actions: read
+    uses: ./.github/workflows/testrechner_stand.yml
+    with:
+      phase: ende

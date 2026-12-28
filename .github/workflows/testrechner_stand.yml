@@ -1,0 +1,35 @@
+# Stand der Testrechner für das Büro (Nr. sim-54): schreibt auf den Zweig «testrechner-stand», welches Gerät gerade rechnet.
+# Eingebunden von jedem Ablauf mit einem Testrechner, zweimal: phase «beginn» (wartet, bis ein Gerät übernommen hat) und «ende»
+# (immer, auch nach einem Abbruch). Läuft nur auf GitHubs Rechnern - die Testrechner bekommen kein Schreibrecht. Ein Fehler hier
+# macht nie einen Test rot (werkzeuge/testrechner_stand.py meldet nur eine Warnung). Der Push mit github.token startet kein CI.
+name: Stand der Testrechner
+on:
+  workflow_call:
+    inputs:
+      phase:
+        description: "beginn oder ende"
+        type: string
+        required: true
+permissions:
+  contents: write                       # nur der Zweig testrechner-stand
+  actions: read                         # welcher Job läuft auf welchem Gerät
+jobs:
+  melden:
+    name: melden
+    if: github.repository_owner == 'DonElektro' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    steps:
+      - name: Werkzeug (Stand main)
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: werkzeuge/testrechner_stand.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Stand melden
+        env:
+          GH_TOKEN: ${{ github.token }}
+          R: ${{ github.repository }}
+          LAUF: ${{ github.run_id }}
+          PHASE: ${{ inputs.phase }}
+        run: python3 werkzeuge/testrechner_stand.py melden --repo "$R" --lauf "$LAUF" --phase "$PHASE"
