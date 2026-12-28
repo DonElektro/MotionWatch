@@ -67100,5 +67100,23 @@
   "fr": "Tourner à droite",
   "it": "Gira a destra",
   "rm": "Vieuter a dretga"
+ },
+ "Wie heute": {
+  "en": "Like today",
+  "fr": "Comme aujourd’hui",
+  "it": "Come oggi",
+  "rm": "Sco oz"
+ },
+ "Sonne, Tageslänge, Pflanzen, Schnee und Belegung": {
+  "en": "Sun, length of day, plants, snow and occupancy",
+  "fr": "Soleil, durée du jour, plantes, neige et occupation",
+  "it": "Sole, durata del giorno, piante, neve e occupazione",
+  "rm": "Sulegl, lunghezza dal di, plantas, naiv ed occupaziun"
+ },
+ "automatisch (Dezember bis März)": {
+  "en": "automatic (December to March)",
+  "fr": "automatique (décembre à mars)",
+  "it": "automatico (da dicembre a marzo)",
+  "rm": "automatic (december fin mars)"
  }
 }

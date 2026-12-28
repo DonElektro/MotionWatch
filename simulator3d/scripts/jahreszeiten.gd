@@ -17,8 +17,10 @@ extends Node
 ##     Drittel der Laubbäume blüht weiss-rosa.
 ##   - Herbst: fallende Blätter (Partikel um die Kamera, mehr bei Wind - bewegte Dinge im Bild wie echt), Bodennebel an
 ##     ruhigen Herbstmorgen (Mitte Sept. - Nov.: von 2 h vor bis 2,5 h nach Sonnenaufgang, über colors.gd ground_fog).
-##   - Winter: Schnee liegt (auch ohne Schneefall), wenn es kalt ist (Aussentemperatur <= 1 °C) - «Schnee im Winter»
-##     automatisch / immer / nie.
+##   - Winter: Schnee liegt (auch ohne Schneefall, bei jeder Temperatur; Nr. sim-58): er kommt im Dezember allmählich und taut
+##     gegen März, snow_k() - «Schnee im Winter» automatisch / immer / nie. Testlauf und Prüfstand: wie früher nur bis 1 °C.
+##   - Wechselt die Jahreszeit (Schieber, Liste, /control), verschwindet alter Schnee ausserhalb des Winters (wetter.gd snow_cm), und das
+##     Bergtal baut sich neu auf, sobald man loslässt (_wechsel_tick); nie in Geschichten und Spielen.
 ##  Tageslauf: Sonnenaufgang, -untergang, bürgerliche Dämmerung, Tageslänge für Datum und Ort (Sonne aus licht.gd ephem /
 ##   ecl_to_altaz, Horizont -0,833° wie üblich: Refraktion + Sonnenradius). Bern 21. Juni ~15 h 59 min, 21. Dez. ~8 h 25 min.
 ##  Belegung (Campingplätze: camping, camping_voll, ferienpark, stellplatz, seeufer): «Wie oft Besuch kommt» bekommt den
@@ -49,7 +51,7 @@ const NAME_DE := {"fruehling": "Frühling", "sommer": "Sommer", "herbst": "Herbs
 const MODE_OPTS := [["auto", "automatisch (nach Datum / Monat)"], ["fruehling", "Frühling (frisches Grün, Blüten)"],
 		["sommer", "Sommer (lange Tage, Hochsaison)"], ["herbst", "Herbst (bunte Blätter, Nebel am Morgen)"],
 		["winter", "Winter (kahle Bäume, kurze Tage)"]]
-const SNOW_OPTS := [["auto", "automatisch (wenn kalt, bis 1 °C)"], ["on", "immer im Winter"], ["off", "nie"]]
+const SNOW_OPTS := [["auto", "automatisch (Dezember bis März)"], ["on", "immer im Winter"], ["off", "nie"]]
 const CAMP_SCENES := ["camping", "camping_voll", "ferienpark", "stellplatz", "seeufer"]
 # Belegung eines Campingplatzes im Mittelland / an einem See pro Monat (1 = voll). Grob nach den Logiernächten der
 # Campingplätze (BFS Parahotellerie: Juli / August ~45 % der Jahresnächte, November - März zusammen < 5 %).
@@ -60,6 +62,8 @@ const SNOW_C := 1.0               # bis zu dieser Aussentemperatur bleibt Schnee
 var _leaves: CPUParticles3D = null
 var _leaf_level := -1
 var _sun_cache := {}              # "doy|lat|lon" -> sun_times()
+var _wahl := ""                   # was zuletzt eingestellt war (_wechsel_tick)
+var _wahl_t := -1.0
 var _now := {}                    # state() zuletzt
 
 
@@ -267,6 +271,7 @@ func update() -> void:
 	if main == null or main.env == null:
 		return
 	var d := doy()
+	_wechsel_tick(d)
 	var on: bool = main.seasons_on
 	var bare := bare_k(d) if on else 0.0
 	var bl := blossom_k(d) if on else 0.0
@@ -302,11 +307,45 @@ func snow_now() -> float:
 	if snow_mode == "off" or not main.seasons_on or Worlds.world_of(main.scene) == "bergtal":
 		return 0.0
 	var s := season()
-	if s != "winter":
-		return 0.0
-	if snow_mode == "on" or float(main.ambient) <= SNOW_C:
-		return 0.8
-	return 0.0
+	if _testing():
+		return 0.8 if s == "winter" and (snow_mode == "on" or float(main.ambient) <= SNOW_C) else 0.0
+	if snow_mode == "on":
+		return 0.8 if s == "winter" else 0.0
+	return snappedf(0.8 * snow_k(float(doy())), 0.01)
+
+
+static func snow_k(d: float) -> float:
+	"""wie viel Schnee liegt: 0 bis Ende November, voll an Weihnachten, ab Mitte Februar taut er, weg Mitte März"""
+	return smoothstep(335.0, 358.0, d) if d > 200.0 else 1.0 - smoothstep(41.0, 74.0, d)
+
+
+func tag_text(d: int) -> String:
+	"""«28. Dezember · Winter»"""
+	var mo := _month_of(d)
+	var cum := [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334]
+	var mn := ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"]
+	return "%d. %s · %s" % [d - int(cum[mo - 1]), T.t(mn[mo - 1]), T.t(NAME_DE[season_of_doy(d)])]
+
+
+func _wechsel_tick(d: int) -> void:
+	"""die Jahreszeit wurde umgestellt: alten Schnee wegnehmen, das Bergtal neu aufbauen (erst nach dem Loslassen)"""
+	var jetzt := "%s|%d|%s" % [main.season, main.season_day if main.tag_gilt() else 0, main.bt_season]
+	if _wahl == "":
+		_wahl = jetzt
+	if jetzt != _wahl:
+		_wahl = jetzt
+		_wahl_t = main.now()
+		if season_of_doy(d) != "winter" and main.weather != "snow" and main.wetter != null and main.wetter.snow_cm > 0.0 and not _testing():
+			main.wetter.snow_cm = 0.0
+			main.wetter.save()
+	if _wahl_t < 0.0 or main.now() - _wahl_t < 0.6 or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		return
+	_wahl_t = -1.0
+	var bt = main.scenes.data.get("bergtal", null) if main.scenes != null else null
+	if bt == null or Worlds.world_of(main.scene) != "bergtal" or str(bt.season) == str(bt.season_of(main)):
+		return
+	if load("res://scripts/explore_person.gd").why_not(main) == "":
+		main.set_scene(main.scene)
 
 
 func fog_want(h: float, el: float, calm: bool) -> float:
