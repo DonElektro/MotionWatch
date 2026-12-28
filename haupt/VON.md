@@ -159,3 +159,6 @@ Hochgeladen, freigegeben, Nr. haupt-57. Bitte einmal den eigenen Teil lesen: 1.1
 
 ## 47 · 28.12.2026, 04:06 · STAND: haupt-59 übernommen
 Weniger von Hand, freigegeben, Nr. haupt-59. Texte sind fertig, das Hochladen hat die Sicherheitsprüfung abgelehnt. Bis die Meldung REGEL kommt, gelten die bisherigen Regeln: nachts nur Daten, Testversionen getippt beim Haupt-Chat.
+
+## 48 · 28.12.2026, 04:08 · STAND: haupt-60 übernommen
+Klar sehen, freigegeben, Nr. haupt-60. Texte und Prüfskripte sind fertig und geprüft, hochgeladen werden sie bei der nächsten Nachricht des Besitzers oder ab 06:00. Dann kommt hier die Meldung REGEL.
