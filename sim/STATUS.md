@@ -1,9 +1,9 @@
-Zeit: 28.12. 00:56
+Zeit: 28.12. 01:31
 Teil: Pflanzen-Schalter (sim-46)
-Ampel: 🟡
-Prozent: 80
-Macht gerade: Schalter ist im heutigen Simulator, gesichert und hochgeladen; Einzeltests und Vorlauf laufen
-Fertig: heute Nacht, wenn alles grün ist
+Ampel: 🟢
+Prozent: 100
+Macht gerade: schläft, Pflanzen-Schalter ist fertig gebaut und geprüft (VON.md Nr. 92), Veröffentlichen nicht freigegeben
+Fertig: fertig, wartet auf den Haupt-Chat
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
@@ -14,3 +14,4 @@ Freigabe: übernommen, Nr. sim-46
 Veröffentlicht: Sim 3.139.0 | 27.12. 11:37 | Simulator startet hell
 Veröffentlicht: Sim 3.140.0 | 27.12. 13:51 | SpaceMouse, und sie stört den Controller nicht mehr
 Test: Sim 3.140.0 SpaceMouse und Controller | wenn du magst | Schritte in VON.md Nr. 86, der Besitzer macht es später
+Test: Pflanzen im Spiel | wenn du magst | erst nach der Veröffentlichung, Schritte in VON.md Nr. 92

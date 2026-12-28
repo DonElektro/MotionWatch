@@ -364,3 +364,29 @@ Der Besitzer hat im Simulator-Chat gesagt, dass die Pflanzen liegen bleiben. Wir
 
 ## 91 · 27.12.2026 · FREIGABE übernommen, Nr. sim-46
 Pflanzen und Schalter kommen in den heutigen Simulator. Das hebt Nr. 90 auf. MoveEye 5.42.1 geht auf GitHub vor.
+
+## 92 · 28.12.2026 · FERTIG: Pflanzen-Schalter für die nächste Sim-Version (sim-46)
+**Zweig:** wip-sim-pflanzen 3a0f0bcf, enthält main 782c6ae9 (MoveEye 5.42.0, Sim 3.140.0). main hat an `simulator3d/` seither nichts geändert. **Vorlauf** 52191247381 grün, `roboter_web_test` grün. Freigegeben ist nur Bauen und Prüfen, **nicht das Veröffentlichen**.
+**Punkt für Punkt:**
+1. Schalter Aus / Ruhig / Normal im heutigen Simulator, Pflanzen springen bei Windwechsel nicht mehr, ab Werk «Normal».
+2. «Gleich viele Personen erkannt» gilt nicht mehr als Bedingung, die anderen Prüfungen sind grün.
+3. Die Patrouille mit echter Erkennung bleibt immer auf «Normal».
+4. Neue Vergleichswerte (35 von 54, falsche Meldungen 4) stehen in `simulator3d/UEBERGABE.md`.
+**Neuerung 1:**
+- de: Pflanzen im Spiel: Im Pausenmenü und bei System → Grafik wählst du Aus, Ruhig oder Normal.
+- fr: Plantes en jeu : dans le menu pause et sous Système → Graphisme, tu choisis Désactivé, Calme ou Normal.
+- it: Piante nel gioco: nel menu di pausa e in Sistema → Grafica scegli Spento, Tranquillo o Normale.
+- rm: Plantas en il gieu: en il menu da pausa ed en Sistem → Grafica tschernas ti Deactivà, Quiet u Normal.
+- en: Plants in the game: in the pause menu and under System → Graphics you choose Off, Quiet or Normal.
+**Neuerung 2:**
+- de: Gras, Büsche und Bäume springen nicht mehr, wenn der Wind wechselt.
+- fr: L'herbe, les buissons et les arbres ne sautent plus quand le vent change.
+- it: Erba, cespugli e alberi non saltano più quando cambia il vento.
+- rm: Erva, chaglias e plantas na siglian betg pli cur ch'il vent mida.
+- en: Grass, bushes and trees no longer jump when the wind changes.
+**So testest du (wenn du magst):**
+1. Ein Spiel starten, bei dem Gras und Bäume zu sehen sind, und das Pausenmenü öffnen.
+2. «Pflanzen im Spiel» auf Aus stellen: Nach kurzer Zeit stehen die Pflanzen still. Ruhig: Sie bewegen sich nur wenig.
+3. Den Wind verstellen: Gras und Bäume springen nicht.
+4. Neu starten: Die Wahl ist noch da, auch bei System → Grafik.
+**Ungeprüft:** echtes Handy und iPad; Rumantsch; der Vergleich mit echter Erkennung stammt vom Stand vor dem Einmischen (4ee5a467) und ist nicht wiederholt, die Ursache des Unterschieds bleibt offen.
