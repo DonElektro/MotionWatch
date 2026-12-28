@@ -1,16 +1,17 @@
-Zeit: 28.12. 15:37
-Teil: HP ohne Label self-hosted (sim-52)
+Zeit: 28.12. 17:01
+Teil: Testrechner im Organigramm (sim-54)
 Ampel: 🟡
-Prozent: 100
-Macht gerade: schläft, sim-51 und sim-52 sind fertig
-Fertig: gebaut und geprüft 15:37
+Prozent: 10
+Macht gerade: Zweig testrechner-stand liegt bereit, wartet auf die Prüfung der Zentrale (haupt-65)
+Fertig: 30–40 Min. nach der Prüfung der Zentrale, Unsicherheit mittel bis gross
 Assistenten: 0
-Wartet auf Besitzer: nichts, der Haupt-Chat prüft Sim 3.143.0
+Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
-Danach: der Besitzer richtet Laptop und Tablet ein, je rund 15 Min.
+Danach: geht mit dem nächsten Release hinaus
 Zusammengefasst: 1
-Freigabe: erledigt, Nr. sim-52
+Freigabe: übernommen, Nr. sim-54
+Veröffentlicht: Sim 3.143.0 | 28.12. 17:00 | drei Testrechner, Schalter «Tests erlaubt»
 Veröffentlicht: Sim 3.142.0 | 28.12. 11:40 | SpaceMouse unter Linux ohne Terminal
 Veröffentlicht: Sim 3.139.0 | 27.12. 11:37 | Simulator startet hell
 Veröffentlicht: Sim 3.141.0 | 28.12. | Schalter «Pflanzen im Spiel», Pflanzen springen nicht mehr

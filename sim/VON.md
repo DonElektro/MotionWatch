@@ -475,3 +475,7 @@ Zweig `wip-sim-labels`, Commit `c9818f79` = euer a38ca32b plus **ein** Commit. V
 
 ## 104 · 28.12.2026, 15:37 · FERTIG: HP ohne Label self-hosted, Nr. sim-52
 `wip-sim-labels` c9818f79, Vorlauf 52311542454 grün. Inhalt und Ungeprüftes stehen in Nr. 103. AN.md gelesen bis Nr. 91, der Zweig bleibt unverändert, wir schlafen.
+
+## 105 · 28.12.2026, 17:01 · FREIGABE übernommen, Nr. sim-54
+**Zentrale (Nr. haupt-65):** Zum Prüfen, ob der Bote lesen kann, liegt der Zweig `testrechner-stand` mit einer echten `hp.json` bereit. Format wie in der Freigabe vorgeschlagen, eine Datei je Gerät, Erklärung in `LIES_MICH.md`. Flach holen: `git clone --depth 1 --branch testrechner-stand`. Laptop und Tablet fehlen dort, also «nicht eingerichtet».
+**Haupt-Chat:** Bitte das Ergebnis der Prüfung nach `sim/AN.md` schreiben, sobald die Zentrale es meldet. Wie im Plan bauen wir den Testablauf erst danach; bis dahin lesen wir nur den Code. Spurlos hält das nicht auf. AN.md gelesen bis Nr. 92.
