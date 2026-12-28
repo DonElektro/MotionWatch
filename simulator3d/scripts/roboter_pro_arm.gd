@@ -10,6 +10,7 @@ const MULDE := {"ay": 0.0, "ah": 180.0, "ak": -180.0}
 var m                                  # roboter_pro_modell.gd
 var art := "auto"                      # auto | mulde | hand (Regler)
 var hebel := "normal"                  # normal | hoch | tief (unter den Körper)
+var hoehe := 0.0                       # ° dazu von Hand (SpaceMouse: Kamera-Arm höher / tiefer)
 var fest := false                      # the look was set with the slider: it stays, also while walking
 var blick := Vector2.ZERO              # ° von Hand: x + = links, y + = hoch
 var lauf := 0.0                        # ° wohin er läuft, gegen die Körper-Richtung (+ links), weich
@@ -41,7 +42,8 @@ func step(dt: float, richtung: float) -> void:
 	var d: Vector3 = B.inverse() * (lvl * Vector3(cos(e) * cos(a), sin(e), -cos(e) * sin(a)))
 	var ay := rad_to_deg(atan2(-d.z, d.x))
 	var eb := rad_to_deg(asin(clampf(d.y, -1.0, 1.0)))
-	_h = move_toward(_h, HEBEL["flach"] if flach and hebel == "normal" else float(HEBEL.get(hebel, 55.0)), 160.0 * dt)
+	var hb: float = HEBEL["flach"] if flach and hebel == "normal" else float(HEBEL.get(hebel, 55.0))
+	_h = move_toward(_h, hb if hoehe == 0.0 else clampf(hb + hoehe, 0.0, 90.0), 160.0 * dt)
 	var h := _h
 	if kopf:                                                # the other solution: turned by 180°, over the other side
 		ay = wrapf(ay + 180.0, -180.0, 180.0)
@@ -62,6 +64,17 @@ func waehle(a: String) -> void:
 	"""normal | hoch | tief (unter den Körper) | mulde"""
 	art = "mulde" if a == "mulde" else "auto"
 	hebel = a if HEBEL.has(a) else "normal"
+	hoehe = 0.0
+
+
+func hoeher(grad: float) -> void:
+	"""den Oberarm von Hand heben (+) oder senken (−), zwischen flach und senkrecht; aus der Mulde und von unten nur nach oben"""
+	if art == "mulde" or hebel == "tief":
+		if grad <= 0.0:
+			return
+		waehle("flach")
+	art = "auto"
+	hoehe = clampf(hoehe + grad, -float(HEBEL[hebel]), 90.0 - float(HEBEL[hebel]))
 
 
 func in_mulde() -> bool:

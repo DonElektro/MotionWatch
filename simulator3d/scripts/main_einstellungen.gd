@@ -393,7 +393,7 @@ func _register_controls() -> void:
 	main.add_control("toggle", "pad_rumble", "Vibration (erwischt, Treffer, Alarm, die Kamera sieht dich)", func(): return main.pad_rumble, func(v): main.pad_rumble = bool(v), "Mover", {"sub": "Controller"})
 	if not OS.has_feature("web"):                          # SpaceMouse (spacemouse.gd): im Browser gibt es kein Hilfsprogramm
 		for f in [["ansicht", "Ansicht bewegen (auch im Roboter-Labor)", "Ansicht: Tempo", "Ansicht: Totzone", "Ansicht: hoch / runter umkehren"],
-				["kopf", "Kopf und Rover bewegen", "Kopf und Rover: Tempo", "Kopf und Rover: Totzone", "Kopf: hoch / runter umkehren"]]:
+				["kopf", "Kopf, Rover und Roboter steuern", "Kopf und Rover: Tempo", "Kopf und Rover: Totzone", "Kopf: hoch / runter umkehren"]]:
 			var k := "sm_" + str(f[0])
 			main.add_control("toggle", k + "_an", f[1], func(): return main.get(k + "_an"), func(v): main.set(k + "_an", bool(v)), "Mover", {"sub": "Controller"})
 			main.add_control("slider", k + "_tempo", f[2], func(): return main.get(k + "_tempo"), func(v): main.set(k + "_tempo", clampf(float(v), 0.2, 3.0)), "Mover", {"min": 0.2, "max": 3.0, "step": 0.1, "sub": "Controller"})

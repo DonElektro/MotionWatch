@@ -224,6 +224,7 @@ func _menu_und_kopf() -> void:
 	var y0: float = main.rig.rotation.y
 	await kappe(0, 350, 0.6)
 	ok("Rover: seitlich = nach rechts drehen", wrapf(main.rig.rotation.y - y0, -PI, PI) < -0.05)
+	sm.modus = "ansicht"                                        # Nr. sim-55: 1–4 gehen immer, nicht nur bei «Kopf»
 	for e in [[12, "Licht"], [13, "IR"], [14, "Foto"], [15, "Folgen"]]:
 		var l0: bool = main.padmap.light_on
 		var i0: bool = main.padmap.ir_on
@@ -234,6 +235,7 @@ func _menu_und_kopf() -> void:
 		var gut: bool = {"Licht": main.padmap.light_on != l0, "IR": main.padmap.ir_on != i0, "Foto": "Foto" in main.padmap.info,
 				"Folgen": str(main.mw_cmd.get("op", "")) == "track"}[e[1]]
 		ok("Taste %d: %s" % [int(e[0]) - 11, e[1]], gut)
+	sm.modus = "kopf"
 	main.explore.set_person(true)
 	await wait(0.3)
 	if main.explore.person_on():
@@ -280,10 +282,12 @@ func _labor() -> void:
 	ok("Labor: vor = näher", l.dist < d0)
 	await setz({"a": [350, -350, -350, 350, 350, 350]})
 	await wait(0.3)
-	ok("Labor: der Roboter wird nicht gesteuert", l.manual == Vector3.ZERO and l.steu.out == Vector3.ZERO and not l.steu.koerper)
+	ok("Labor: ohne CTRL oder SHIFT wird der Roboter nicht gesteuert", l.manual == Vector3.ZERO and l.steu.out == Vector3.ZERO and not l.steu.koerper)
 	await setz({})
 	await druck(0)
-	ok("Labor: MENU schaltet nicht um", sm.modus == "kopf")
+	ok("Labor: MENU wechselt zwischen Roboter und Ansicht", sm.modus == "kopf" and sm.belegung() == "ansicht")
+	await druck(0)
+	ok("Labor: MENU nochmals: wieder Laufroboter", sm.belegung() == "laufroboter")
 	await druck(1)
 	ok("Labor: FIT, die Kamera folgt wieder", l.follow and l.yaw == -35.0 and l.pitch == 22.0)
 	main.sm_ansicht_an = false
@@ -291,6 +295,253 @@ func _labor() -> void:
 	await kappe(5, 350, 0.2)
 	ok("Labor mit «Ansicht» aus: nichts", l.yaw == y0)
 	main.sm_ansicht_an = true
+	l.close()
+	await wait(0.2)
+
+
+func halte(bits: Array, a: Array, s: float) -> void:
+	"""Tasten halten und dazu die Kappe bewegen, danach alles loslassen"""
+	var b := 0
+	for i in bits:
+		b |= 1 << i
+	await setz({"b": b})
+	await setz({"b": b, "a": a})
+	await wait(s)
+	await setz({})
+
+
+func lang(bit: int) -> void:
+	await setz({"b": 1 << bit})
+	await wait(0.7)
+	await setz({})
+
+
+func _ruhig() -> void:
+	await bis(func(): return main.fly_tw == null or not main.fly_tw.is_valid() or not main.fly_tw.is_running(), 3.0)
+
+
+func _von() -> Vector2:
+	"""wo die Ansicht steht, vom Mover aus: (nach rechts, nach vorn), Länge 1"""
+	var d: Vector3 = main.view_cam.global_position - main.rig.global_position
+	var g: float = main.rig.rotation.y
+	return Vector2(Vector3(cos(g), 0, -sin(g)).dot(d), Vector3(-sin(g), 0, -cos(g)).dot(d)).normalized()
+
+
+func _belegung_ansicht() -> void:
+	"""Nr. sim-55: T, F, R, ROLL, ROT, ALT, CTRL, ESC, MENU lang, Unterbruch"""
+	sm.modus = "ansicht"
+	main.explore.set_on(false)
+	main.set_mover(true)
+	main.set_view(0)
+	await wait(0.3)
+	var cam: Camera3D = main.view_cam
+	for e in [[5, false, Vector2(0, 1), "F: von vorne"], [5, true, Vector2(0, -1), "F lang: von hinten"], [4, false, Vector2(1, 0), "R: von rechts"], [4, true, Vector2(-1, 0), "R lang: von links"]]:
+		if e[1]:
+			await lang(e[0])
+		else:
+			await druck(e[0])
+		await _ruhig()
+		var blick: Vector3 = (main.rig.global_position - cam.global_position).normalized()
+		ok("%s (%s)" % [e[3], _von()], _von().dot(e[2]) > 0.99 and (-cam.global_transform.basis.z).dot(blick) > 0.9)
+	await druck(8)
+	await _ruhig()
+	ok("ROLL: 90° weiter (%s)" % _von(), absf(_von().y) > 0.95)
+	await druck(2)
+	await _ruhig()
+	ok("T: von oben", (-cam.global_transform.basis.z).y < -0.98)
+	await druck(1)
+	await _ruhig()
+	await druck(26)
+	var r0 := cam.rotation
+	await kappe(5, 350, 0.3)
+	ok("ROT: Drehen gesperrt", sm.sperre and cam.rotation.is_equal_approx(r0))
+	var p0 := cam.global_position
+	await kappe(0, 350, 0.3)
+	ok("ROT: schieben geht weiter", cam.global_position.distance_to(p0) > 0.2)
+	await druck(26)
+	ok("ROT nochmals: wieder frei", not sm.sperre)
+	await druck(23)
+	ok("ALT kurz: Kopfkamera", main.view_mode == 1)
+	await druck(23)
+	ok("ALT nochmals: freie Ansicht", main.view_mode == 0)
+	main.kopf_selbst = null
+	main.mw_cmd = {}
+	var h0: float = main.mast_h
+	var t0 := cam.global_transform
+	await halte([23], [0, 0, 0, 0, 0, 350], 0.3)
+	ok("ALT halten: der Kopf dreht, die Ansicht bleibt, kein Wechsel der Kamera", str(main.mw_cmd.get("dir", "")) == "right" and cam.global_transform.is_equal_approx(t0) and main.view_mode == 0 and main.mast_h == h0)
+	await halte([23], [0, 0, 120, 0, 0, 0], 0.4)
+	ok("ALT und leichtes Drücken: die Stange bleibt", main.mast_h == h0)
+	main.set_mast(1.5)
+	await halte([23], [0, 0, -350, 0, 0, 0], 0.5)
+	var h1: float = main.mast_h
+	ok("ALT und hochziehen: Stange höher (%.2f m)" % h1, h1 > 1.6)
+	await halte([23], [0, 0, 350, 0, 0, 0], 0.5)
+	ok("ALT und runterdrücken: Stange tiefer (%.2f m)" % main.mast_h, main.mast_h < h1 - 0.1)
+	main.set_mast(h0)
+	p0 = main.rig.global_position
+	t0 = cam.global_transform
+	await setz({"b": 1 << 25})
+	await setz({"b": 1 << 25, "a": [0, -350, 0, 0, 0, 0]})
+	await wait(0.6)
+	ok("CTRL halten: der Mover fährt, die Ansicht bleibt", main.rig.global_position.distance_to(p0) > 0.05 and cam.global_transform.is_equal_approx(t0) and sm.stick_name() == T.t("Fahren"))
+	await setz({"a": [0, -350, 0, 0, 0, 0]})
+	ok("CTRL losgelassen, Kappe noch vorn: er steht, die Ansicht fliegt", sm.fahren() == Vector2.ZERO and sm.stick() == "ansicht")
+	await setz({})
+	await halte([25], [0, 0, 0, 0, 0, 0], 0.1)
+	await setz({"b": 1 << 25, "a": [0, -350, 0, 0, 0, 0]})
+	await setz({"stumm": true})
+	await wait(0.8)
+	ok("CTRL gehalten und das Hilfsprogramm verstummt: steht", sm.fahren() == Vector2.ZERO and sm._seit.is_empty())
+	await setz({"b": 1 << 25, "a": [0, -350, 0, 0, 0, 0]})
+	ok("… und wieder da: CTRL zählt erst neu gedrückt", sm.fahren() == Vector2.ZERO)
+	await setz({})
+	main.sm_kopf_an = false
+	await halte([25], [0, -350, 0, 0, 0, 0], 0.3)
+	ok("CTRL ohne den Schalter: Hinweis, nichts fährt", sm._hinweis.visible and "einschalten" in sm._hinweis_l.text)
+	main.sm_kopf_an = true
+	main.explore.set_on(true)
+	await wait(0.2)
+	await druck(5)
+	ok("beim Erkunden: F = von vorne", absf(absf(main.explore.orbit) - PI) < 0.1)
+	await druck(2)
+	ok("beim Erkunden: T = von oben", main.explore.view == "top")
+	await druck(1)
+	ok("beim Erkunden: FIT = wieder dahinter", main.explore.view == "chase" and main.explore.orbit == 0.0)
+	await druck(22)
+	ok("ESC: Erkunden beendet", not main.explore.on)
+	ok("Bild der Maus: sichtbar ab Werk", sm.bild.visible)
+	await lang(0)
+	ok("MENU lang: Bild aus, gemerkt, kein Wechsel", not sm.bild.visible and not main.sm_bild_an and sm.modus == "ansicht" and "sm_bild_an" in main.KEEP)
+	await lang(0)
+	ok("MENU lang: Bild wieder an", sm.bild.visible)
+
+
+func _eigene() -> void:
+	var f = sm.fenster
+	sm._w["belegung"].pressed.emit()
+	await wait(0.2)
+	ok("Fenster «Eigene Belegung» offen", f.offen() and f.bel == "ansicht")
+	var t0: Transform3D = main.view_cam.global_transform
+	var l0: bool = main.padmap.light_on
+	await druck(13)
+	await kappe(0, 350, 0.2)
+	ok("Fenster offen: die Taste wählt nur ihren Platz, die Kappe bewegt nichts", f.platz == "2" and main.padmap.light_on == l0 and main.view_cam.global_transform.is_equal_approx(t0))
+	f.setze("stange_hoch")
+	ok("Funktion gewählt, gespeichert", main.sm_tasten == {"ansicht": {"2": "stange_hoch"}} and "sm_tasten" in main.KEEP and sm.bel.funktion("laufroboter", "2") == "gang")
+	f.waehle("MENU")
+	ok("MENU ist fest", f._w["liste"].get_child_count() == 0)
+	f.waehle("R")
+	f.platz = "R lang"
+	f.setze("")
+	ok("lang auf «nichts»: die Taste wirkt sofort", not sm.bel.hat_lang("ansicht", "R"))
+	var ev := InputEventMouseButton.new()
+	ev.button_index = MOUSE_BUTTON_LEFT
+	ev.pressed = true
+	ev.position = f.maus.mitte_von("FIT") * f.maus.k
+	f.maus._gui_input(ev)
+	ok("Taste im Bild angetippt", f.platz == "FIT")
+	f.close()
+	await wait(0.1)
+	main.set_mast(1.0)
+	await setz({"b": 1 << 13})
+	await wait(0.4)
+	await setz({})
+	ok("eigene Belegung wirkt: Stange höher, solange gedrückt (%.2f m)" % main.mast_h, main.mast_h > 1.15)
+	main.sm_tasten = {"ansicht": {"2": "quatsch"}}
+	ok("Unbekanntes in den Einstellungen: Standard", sm.bel.funktion("ansicht", "2") == "ir")
+	f.open()
+	f.setze("foto")
+	f._w["standard"].pressed.emit()
+	ok("Zurück auf Standard", main.sm_tasten.is_empty())
+	f.close()
+	await wait(0.1)
+	var fehlt := []
+	for b in sm.bel.STANDARD:
+		for p in sm.bel.STANDARD[b]:
+			if not p in sm.bel.PLAETZE or not sm.bel.gibt_es(b, sm.bel.STANDARD[b][p]):
+				fehlt.append(b + " " + p)
+	ok("jede Standard-Funktion steht in der Liste %s" % str(fehlt), fehlt.is_empty())
+
+
+func _roboter() -> void:
+	"""Nr. sim-55: Laufroboter, Vierbeiner Pro und Fahrzeug im Labor"""
+	main.roboter.open()
+	var l = main.roboter
+	l.set_variante("k4")
+	await wait(1.5)
+	ok("Laufroboter: Belegung von selbst", sm.belegung() == "laufroboter")
+	await druck(12)
+	await wait(0.5)
+	ok("1: Gehen ein", l.bew.mode == "gang" and l.manual.y > 0.0)
+	await druck(12)
+	ok("1: Gehen aus", l.bew.mode != "gang" and l.manual == Vector3.ZERO)
+	var g0: String = l.bew.gang
+	await druck(13)
+	ok("2: nächste Gangart", l.bew.gang != g0)
+	for e in [[2, "oben"], [4, "seite"], [5, "frei"], [8, "roboter"], [8, "frei"]]:
+		await druck(e[0])
+		ok("Ansicht «%s»" % e[1], l.view == e[1])
+	await druck(23)
+	ok("ALT kurz: Pause", l.paused)
+	await druck(23)
+	ok("ALT nochmals: weiter", not l.paused)
+	await druck(15)
+	await wait(1.0)
+	var c0: Vector3 = l.model.com()
+	await setz({"b": 1 << 25})
+	await setz({"b": 1 << 25, "a": [0, -350, 0, 0, 0, 0]})
+	await wait(2.5)
+	ok("CTRL: er läuft vor (%.2f m)" % l.model.com().distance_to(c0), l.steu.out.y > 0.5 and l.bew.mode == "gang" and l.model.com().distance_to(c0) > 0.05)
+	await setz({"a": [0, -350, 0, 0, 0, 0]})
+	await wait(1.0)
+	ok("CTRL losgelassen: er steht, die Kappe bewegt die Ansicht", l.steu.out == Vector3.ZERO and l.bew.mode != "gang" and sm.stick() == "ansicht")
+	await setz({})
+	await setz({"b": 1 << 24})
+	await setz({"b": 1 << 24, "a": [0, 0, -350, 0, 0, 0]})
+	await wait(2.0)
+	ok("SHIFT: der Körper hebt sich (%s)" % l.steu.k_off, l.steu.koerper and l.steu.k_off.y > 0.005)
+	await setz({"b": 1 << 24, "a": [0, 0, 0, 350, 0, 0]})
+	await wait(1.0)
+	ok("SHIFT und kippen: der Körper neigt sich (%s)" % l.steu.k_rot, l.steu.k_rot.y < -1.0)
+	await setz({})
+	ok("SHIFT losgelassen: zurück zur Mitte und aus", await bis(func(): return not l.steu.koerper, 6.0))
+	await druck(14)
+	ok("3: Körper verschieben ein", l.steu.koerper)
+	await druck(22)
+	ok("ESC: Stopp", await bis(func(): return not l.steu.koerper, 6.0))
+	l.set_variante("kp")
+	await wait(2.0)
+	var arm = l.bew.arm
+	var b0: Vector2 = arm.blick
+	await halte([23], [0, 0, 0, 0, 0, -350], 0.5)
+	ok("Vierbeiner Pro, ALT: Blick nach links (%s)" % arm.blick, arm.blick.x > b0.x + 5.0 and not l.paused)
+	var ah0: float = float(arm._sv("ah")["cmd"])
+	await halte([23], [0, 0, -350, 0, 0, 0], 0.8)
+	ok("Vierbeiner Pro, ALT und hochziehen: Arm höher (%.0f° → %.0f°)" % [ah0, float(arm._sv("ah")["cmd"])], float(arm._sv("ah")["cmd"]) > ah0 + 10.0)
+	l.set_variante("q4")
+	await wait(1.5)
+	ok("Fahrzeug: Belegung von selbst", sm.belegung() == "fahrzeug")
+	g0 = l.bew.gang
+	await druck(12)
+	ok("1: nächste Lenkart", l.bew.gang != g0)
+	var v0: float = l.bew.tempo
+	await druck(13)
+	var v1: float = l.bew.tempo
+	await druck(14)
+	ok("2 und 3: Tempo höher und tiefer (%.2f, %.2f, %.2f)" % [v0, v1, l.bew.tempo], v1 > v0 and l.bew.tempo < v1)
+	c0 = l.model.com()
+	await halte([25], [0, -350, 0, 0, 0, 0], 1.5)
+	ok("CTRL: das Fahrzeug fährt (%.2f m)" % l.model.com().distance_to(c0), l.model.com().distance_to(c0) > 0.2)
+	await wait(1.5)
+	c0 = l.model.com()
+	await wait(0.5)
+	ok("losgelassen: es steht (%.3f m)" % l.model.com().distance_to(c0), l.model.com().distance_to(c0) < 0.02)
+	await druck(15)
+	await wait(0.3)
+	ok("4: neu hingestellt", l.model.com().distance_to(c0) > 0.1)
+	l.set_variante("8")
+	await wait(1.0)
 	l.close()
 	await wait(0.2)
 
@@ -491,8 +742,11 @@ func _einstellungen() -> void:
 			"Das Hilfsprogramm startet nicht, neuer Versuch folgt.", "Keine SpaceMouse Pro gefunden. Bitte mit dem USB-Kabel anschliessen.", "Gerät erkannt: %s",
 			"Schieben", "Drehen", "Tasten:", "Aktiv: %s", "Ansicht", "Kopf und Rover", "Bitte Kappe bewegen.",
 			"Bitte Kappe bewegen. Bleibt alles auf 0, blockiert der Treiber.", "Werte kopieren", "Kopiert"]
-	for tx in FileAccess.get_file_as_string("res://scripts/spacemouse_einrichten.gd").split("T.t(\"").slice(1):
-		texte.append(tx.get_slice("\"", 0))
+	for dat in ["spacemouse_einrichten", "spacemouse_belegung", "spacemouse_bild", "spacemouse_fenster"]:
+		for tx in FileAccess.get_file_as_string("res://scripts/%s.gd" % dat).split("T.t(\"").slice(1):
+			texte.append(tx.get_slice("\"", 0))
+	for b in sm.bel.FUNKTIONEN:
+		texte.append_array(sm.bel.FUNKTIONEN[b].map(func(x): return x[1]))
 	texte.append_array(C.map(func(c): return c.label))
 	for lng in ["fr", "it", "rm", "en"]:
 		var fehlt := texte.filter(func(x): return T.lookup(x, lng) == "" or (T.lookup(x, lng) == x and x.length() > 12))
@@ -546,6 +800,43 @@ func _bilder() -> void:
 			RenderingServer.render_loop_enabled = false
 			print("  Bild ", g[0], " ", stil)
 	await setz({})
+	await _bilder_maus(o)
+
+
+func _foto(datei: String) -> void:
+	await wait(0.5)
+	RenderingServer.render_loop_enabled = true
+	for i in range(5):
+		await process_frame
+	root.get_texture().get_image().save_png(datei)
+	RenderingServer.render_loop_enabled = false
+	print("  Bild ", datei.get_file())
+
+
+func _bilder_maus(o: String) -> void:
+	"""Nr. sim-55: das Bild der Maus über der Ansicht und im Labor, das Fenster «Eigene Belegung»"""
+	main.sm_kopf_an = true
+	sm._hinweis_bis = 0.0
+	sm.rad_t = -100.0
+	for g in [["pc", Vector2i(1600, 900)], ["klein", Vector2i(1024, 700)], ["handy", Vector2i(390, 844)]]:
+		root.size = g[1]
+		main.set_stil("kacheln")
+		if main.handy != null and main.handy.has_method("_panel"):
+			main.handy._panel(false)
+		await wait(1.0)
+		await _foto("%s/maus_%s.png" % [o, g[0]])
+		sm.fenster.open()
+		sm.fenster.waehle("R")
+		await _foto("%s/fenster_%s.png" % [o, g[0]])
+		sm.fenster.close()
+		await wait(0.2)
+		main.roboter.open()
+		await wait(0.8)
+		await setz({"b": 1 << 25})
+		await _foto("%s/labor_%s.png" % [o, g[0]])
+		await setz({})
+		main.roboter.close()
+		await wait(0.3)
 
 
 func _run() -> void:
@@ -573,6 +864,9 @@ func _run() -> void:
 		await _menu_und_kopf()
 		await _controller()
 		await _labor()
+		await _belegung_ansicht()
+		await _eigene()
+		await _roboter()
 		await _stoerungen()
 	var pid: int = sm.pid
 	main.sm_ansicht_an = false

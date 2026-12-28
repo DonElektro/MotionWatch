@@ -45,6 +45,7 @@ func _gross() -> Array:
 		["assistent", func(): return _an(main.gamewiz != null and main.gamewiz.shown and not _tv()), _assistent_zu],
 		["grossvater", func(): return _an(main.abenteuer != null and main.abenteuer.shown and not int(main.abenteuer.step) in [4, 6]),
 				func(): main.abenteuer.close_ab()],          # (Schritt 4 / 6 = die Tour läuft: das ist das Spiel, kein Fenster)
+		["spacemouse", func(): return _an(main.get("spacemouse") != null and main.spacemouse.fenster.offen()), func(): main.spacemouse.fenster.close()],
 		["karte", func(): return _sichtbar("karte"), func(): _weg("karte")],
 		["vorlagen", func(): return _sichtbar("templates"), func(): _weg("templates")],
 		["gegenstaende", func(): return _sichtbar("inventar"), func(): main.inventar.close()],

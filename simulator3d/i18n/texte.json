@@ -66770,5 +66770,263 @@
   "fr": "Plus de tests sur ce PC. Un test en cours est interrompu.",
   "it": "Nessun altro test su questo PC. Un test in corso viene interrotto.",
   "rm": "Nagins tests pli sin quest PC. In test current vegn interrut."
+ },
+ "Bild der SpaceMouse aus": {
+  "en": "Picture of the SpaceMouse off",
+  "fr": "Image de la SpaceMouse masquée",
+  "it": "Immagine della SpaceMouse disattivata",
+  "rm": "Maletg da la SpaceMouse ora"
+ },
+ "Bild der SpaceMouse ein": {
+  "en": "Picture of the SpaceMouse on",
+  "fr": "Image de la SpaceMouse affichée",
+  "it": "Immagine della SpaceMouse attivata",
+  "rm": "Maletg da la SpaceMouse en"
+ },
+ "Blick": {
+  "en": "Gaze",
+  "fr": "Regard",
+  "it": "Sguardo",
+  "rm": "Egliada"
+ },
+ "Blick und Arm": {
+  "en": "Gaze and arm",
+  "fr": "Regard et bras",
+  "it": "Sguardo e braccio",
+  "rm": "Egliada e bratsch"
+ },
+ "Dafür zuerst «Kopf, Rover und Roboter steuern» einschalten (Mover › Controller › SpaceMouse).": {
+  "en": "First switch on «Control head, rover and robots» (Mover › Controller › SpaceMouse).",
+  "fr": "Active d’abord «Piloter tête, rover et robots» (Mover › Controller › SpaceMouse).",
+  "it": "Prima attiva «Controllare testa, rover e robot» (Mover › Controller › SpaceMouse).",
+  "rm": "L’emprim activar «Manar chau, rover e robots» (Mover › Controller › SpaceMouse)."
+ },
+ "Das gilt für kurzes Drücken, Halten bleibt fest.": {
+  "en": "This applies to a short press, holding stays fixed.",
+  "fr": "Cela vaut pour un appui court, le maintien reste fixe.",
+  "it": "Vale per la pressione breve, tenere premuto resta fisso.",
+  "rm": "Quai vala per smatgar curt, tegnair smatgà resta fix."
+ },
+ "Den Kamera-Blick gibt es nur beim Vierbeiner Pro.": {
+  "en": "Only the quadruped Pro can move its camera gaze.",
+  "fr": "Seul le quadrupède Pro peut orienter sa caméra.",
+  "it": "Solo il quadrupede Pro può orientare la camera.",
+  "rm": "Mo il quadruped Pro po mover l’egliada da la camera."
+ },
+ "Diese Taste ist fest.": {
+  "en": "This key is fixed.",
+  "fr": "Cette touche est fixe.",
+  "it": "Questo tasto è fisso.",
+  "rm": "Questa tasta è fixa."
+ },
+ "Drehen gesperrt, nur schieben": {
+  "en": "Rotation locked, shifting only",
+  "fr": "Rotation bloquée, déplacement seul",
+  "it": "Rotazione bloccata, solo spostamento",
+  "rm": "Rotaziun bloccada, mo spustar"
+ },
+ "Drehen sperren": {
+  "en": "Lock rotation",
+  "fr": "Bloquer la rotation",
+  "it": "Blocca rotazione",
+  "rm": "Bloccar la rotaziun"
+ },
+ "Drehen wieder frei": {
+  "en": "Rotation free again",
+  "fr": "Rotation de nouveau libre",
+  "it": "Rotazione di nuovo libera",
+  "rm": "Rotaziun puspè libra"
+ },
+ "Eigene Belegung": {
+  "en": "Own key assignment",
+  "fr": "Touches personnalisées",
+  "it": "Tasti personalizzati",
+  "rm": "Atgna occupaziun da las tastas"
+ },
+ "Fahren geht nur mit dem Mover, nicht als Figur.": {
+  "en": "Driving only works with the mover, not as a figure.",
+  "fr": "On ne conduit qu’avec le mover, pas comme personnage.",
+  "it": "Si guida solo con il mover, non come personaggio.",
+  "rm": "Ir vai mo cun il mover, betg sco figura."
+ },
+ "Fahrzeug": {
+  "en": "Vehicle",
+  "fr": "Véhicule",
+  "it": "Veicolo",
+  "rm": "Vehichel"
+ },
+ "Freie Ansicht": {
+  "en": "Free view",
+  "fr": "Vue libre",
+  "it": "Vista libera",
+  "rm": "Vista libra"
+ },
+ "Gehen ein / aus": {
+  "en": "Walking on / off",
+  "fr": "Marche oui / non",
+  "it": "Camminata sì / no",
+  "rm": "Ir en / ora"
+ },
+ "IR-Licht": {
+  "en": "IR light",
+  "fr": "Lumière IR",
+  "it": "Luce IR",
+  "rm": "Glisch IR"
+ },
+ "Kamera-Arm höher": {
+  "en": "Camera arm higher",
+  "fr": "Bras caméra plus haut",
+  "it": "Braccio camera più alto",
+  "rm": "Bratsch da camera pli aut"
+ },
+ "Kamera-Arm tiefer": {
+  "en": "Camera arm lower",
+  "fr": "Bras caméra plus bas",
+  "it": "Braccio camera più basso",
+  "rm": "Bratsch da camera pli bass"
+ },
+ "Kappe": {
+  "en": "Cap",
+  "fr": "Capuchon",
+  "it": "Manopola",
+  "rm": "Chapitscha"
+ },
+ "Kopf und Stange": {
+  "en": "Head and pole",
+  "fr": "Tête et mât",
+  "it": "Testa e asta",
+  "rm": "Chau e pal"
+ },
+ "Kopf, Rover und Roboter steuern": {
+  "en": "Control head, rover and robots",
+  "fr": "Piloter tête, rover et robots",
+  "it": "Controllare testa, rover e robot",
+  "rm": "Manar chau, rover e robots"
+ },
+ "Körper": {
+  "en": "Body",
+  "fr": "Corps",
+  "it": "Corpo",
+  "rm": "Corp"
+ },
+ "Laufroboter": {
+  "en": "Walking robot",
+  "fr": "Robot marcheur",
+  "it": "Robot camminatore",
+  "rm": "Robot che chamina"
+ },
+ "Stange höher": {
+  "en": "Pole higher",
+  "fr": "Mât plus haut",
+  "it": "Asta più alta",
+  "rm": "Pal pli aut"
+ },
+ "Stange tiefer": {
+  "en": "Pole lower",
+  "fr": "Mât plus bas",
+  "it": "Asta più bassa",
+  "rm": "Pal pli bass"
+ },
+ "Taste %s": {
+  "en": "Key %s",
+  "fr": "Touche %s",
+  "it": "Tasto %s",
+  "rm": "Tasta %s"
+ },
+ "Tempo höher": {
+  "en": "Speed up",
+  "fr": "Vitesse plus haute",
+  "it": "Più veloce",
+  "rm": "Pli spert"
+ },
+ "Tempo tiefer": {
+  "en": "Speed down",
+  "fr": "Vitesse plus basse",
+  "it": "Più lento",
+  "rm": "Pli plaun"
+ },
+ "Um 90° drehen": {
+  "en": "Turn by 90°",
+  "fr": "Tourner de 90°",
+  "it": "Ruota di 90°",
+  "rm": "Vieuter per 90°"
+ },
+ "Von der Seite": {
+  "en": "From the side",
+  "fr": "De côté",
+  "it": "Di lato",
+  "rm": "Da la vart"
+ },
+ "Von hinten": {
+  "en": "From behind",
+  "fr": "De derrière",
+  "it": "Da dietro",
+  "rm": "Da davos"
+ },
+ "Von links": {
+  "en": "From the left",
+  "fr": "De gauche",
+  "it": "Da sinistra",
+  "rm": "Da sanestra"
+ },
+ "Von oben geht beim Roboter in der Höhle nicht.": {
+  "en": "From above does not work with the robot in the cave.",
+  "fr": "La vue de dessus ne va pas avec le robot dans la grotte.",
+  "it": "La vista dall’alto non funziona con il robot nella grotta.",
+  "rm": "Da surengiu na va betg cun il robot en la cavorgia."
+ },
+ "Von rechts": {
+  "en": "From the right",
+  "fr": "De droite",
+  "it": "Da destra",
+  "rm": "Da dretga"
+ },
+ "Was jede Taste der SpaceMouse tut": {
+  "en": "What each key of the SpaceMouse does",
+  "fr": "Ce que fait chaque touche de la SpaceMouse",
+  "it": "Che cosa fa ogni tasto della SpaceMouse",
+  "rm": "Tge che mintga tasta da la SpaceMouse fa"
+ },
+ "Zum Fahren zuerst den Mover einschalten.": {
+  "en": "To drive, switch on the mover first.",
+  "fr": "Pour conduire, active d’abord le mover.",
+  "it": "Per guidare attiva prima il mover.",
+  "rm": "Per ir l’emprim activar il mover."
+ },
+ "Zurück auf Standard": {
+  "en": "Back to standard",
+  "fr": "Retour au standard",
+  "it": "Torna allo standard",
+  "rm": "Enavos al standard"
+ },
+ "halten: %s": {
+  "en": "hold: %s",
+  "fr": "maintenir : %s",
+  "it": "tenere: %s",
+  "rm": "tegnair: %s"
+ },
+ "lang": {
+  "en": "long",
+  "fr": "long",
+  "it": "lungo",
+  "rm": "lung"
+ },
+ "lang: %s": {
+  "en": "long: %s",
+  "fr": "long : %s",
+  "it": "lungo: %s",
+  "rm": "lung: %s"
+ },
+ "nichts": {
+  "en": "nothing",
+  "fr": "rien",
+  "it": "niente",
+  "rm": "nagut"
+ },
+ "nur schieben": {
+  "en": "shift only",
+  "fr": "déplacer seul",
+  "it": "solo spostare",
+  "rm": "mo spustar"
  }
 }

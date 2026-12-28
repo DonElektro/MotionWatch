@@ -5,9 +5,14 @@ extends Node
 ##   * Zwei Funktionen, einzeln schaltbar, je mit Tempo, Totzone, hoch / runter umkehren (main.gd sm_*; ab Werk beide aus):
 ##     «ansicht»: freie Ansicht fliegen (main.view_cam), beim Erkunden um Mover / Figur kreisen (explore.gd orbit, pitch, dist), im
 ##     Roboter-Labor kreisen und verschieben (danach folgt die Kamera erst wieder nach FIT). FIT = Ansicht zurück.
-##     «kopf»: drehen und kippen = Kopf von MoveEye, schieben = Mover, Tasten 1–4 = Licht, IR, Foto, Folgen (padmap.do_sim).
-##   * MENU wechselt (Ausgeschaltetes übersprungen). In den beiden Roboter-Laboren gilt immer die Ansicht, kein Roboter wird gesteuert.
-##   * Kommt 0,5 s nichts vom Hilfsprogramm oder ist das Gerät weg: alles steht.
+##     «kopf»: drehen und kippen = Kopf von MoveEye, schieben = Mover.
+##   * Tasten (Nr. sim-55): drei Belegungen «ansicht», «laufroboter», «fahrzeug» (spacemouse_belegung.gd), sie wechseln von selbst. MENU kurz:
+##     ausserhalb des Labors Ansicht / Kopf (Ausgeschaltetes übersprungen), im Labor Roboter / Ansicht. MENU lang: das Bild ein / aus.
+##   * Halten und die Kappe bewegen (stick()): ALT = Kopf und Stange, im Labor Blick und Kamera-Arm (Vierbeiner Pro) · CTRL = Fahren
+##     (Mover, Fahrzeug, Laufroboter) · SHIFT = Körper des Laufroboters. Loslassen = Ansicht, was fährt, bleibt stehen. Dafür muss
+##     «Kopf, Rover und Roboter steuern» an sein. Ohne CTRL oder SHIFT steuert die Kappe im Labor keinen Roboter (Nr. sim-39).
+##   * spacemouse_bild.gd = das kleine Bild der Maus, spacemouse_fenster.gd = «Eigene Belegung».
+##   * Kommt 0,5 s nichts vom Hilfsprogramm oder ist das Gerät weg: alles steht, wie losgelassen.
 ##   * Gruppe «SpaceMouse» in Mover › Controller: Zeile «Gerät erkannt» mit Live-Werten, Warnungen (Treiber, Mausrad), «Werte kopieren».
 ##   * Linux ohne Leserecht: spacemouse_einrichten.gd fragt «SpaceMouse einrichten?» (Nr. sim-48).
 ## Test: werkzeuge/spacemouse_test.gd (nachgeahmtes Hilfsprogramm über MWSIM_SPACEMOUSE), werkzeuge/spacemouse_test.py (Hilfsprogramm).
@@ -22,7 +27,13 @@ const Pads = preload("res://scripts/pads.gd")
 const Einrichten = preload("res://scripts/spacemouse_einrichten.gd")
 const GUID := "6d0400002bc60000"          # 046d:c62b, wie Godot es in der Kennung eines Joypads schreibt
 const TASTEN := {0: "MENU", 1: "FIT", 2: "T", 4: "R", 5: "F", 8: "ROLL", 12: "1", 13: "2", 14: "3", 15: "4", 22: "ESC", 23: "ALT", 24: "SHIFT", 25: "CTRL", 26: "ROT"}
-const AKTION := {12: "light", 13: "ir", 14: "photo", 15: "follow"}
+const Belegung = preload("res://scripts/spacemouse_belegung.gd")
+const Bild = preload("res://scripts/spacemouse_bild.gd")
+const Fenster = preload("res://scripts/spacemouse_fenster.gd")
+const LANG_S := 0.5                      # so lange gedrückt = lang
+const KURZ_S := 0.4                      # ALT, CTRL, SHIFT: kürzer und ohne Bewegung der Kappe = kurz gedrückt
+const STANGE_AB := 0.45                  # Hochziehen / Runterdrücken erst ab hier: leichtes Drücken aus Versehen zählt nicht
+const HALTE := ["ALT", "CTRL", "SHIFT"]
 const RAD_FENSTER_S := 0.2               # Mausrad so kurz nach einer Bewegung der Kappe = gleichzeitig
 const RAD_ANZAHL := 3
 
@@ -41,6 +52,17 @@ var _udp: PacketPeerUDP = null
 var _k := ""
 var _n := 0
 var _b := 0
+var _neu := true                         # nach einem Unterbruch zählen gehaltene Tasten erst, wenn sie neu gedrückt werden
+var _seit := {}                          # gedrückte Taste (Name) -> seit wann
+var _fertig := {}                        # diese Tasten haben schon gewirkt (lang, oder die Kappe wurde bewegt)
+var _stick := ""                         # was die Kappe im letzten Bild bewegt hat
+var _koerper_sm := false                 # SHIFT hat «Körper verschieben» eingeschaltet
+var sperre := false                      # ROT: Drehen gesperrt
+var labor_ansicht := false               # im Labor mit MENU auf «Ansicht» gestellt
+var bel                                  # spacemouse_belegung.gd
+var bild                                 # spacemouse_bild.gd
+var fenster                              # spacemouse_fenster.gd
+var _tipp_t := -100.0
 var _da_t := -100.0
 var _retry_t := -100.0
 var _kopf_t := -100.0
@@ -65,6 +87,22 @@ func _ready() -> void:
 	einr.main = main
 	einr.sm = self
 	add_child(einr)
+	bel = Belegung.new()
+	bel.main = main
+	bel.sm = self
+	fenster = Fenster.new()
+	fenster.name = "belegung"
+	fenster.main = main
+	fenster.sm = self
+	add_child(fenster)
+	var cl := CanvasLayer.new()
+	cl.layer = 69
+	add_child(cl)
+	bild = Bild.new()
+	bild.name = "spacemouse_bild"
+	bild.sm = self
+	bild.visible = false
+	cl.add_child(bild)
 
 
 # ---- Hilfsprogramm --------------------------------------------------------------------------------------------------------
@@ -123,7 +161,7 @@ func _leeren() -> void:
 	p = {}
 	p_t = -100.0
 	_n = 0
-	_b = 0
+	_verloren()
 	_z_alt = ""
 	rad_n = 0
 	rad_mit = 0
@@ -190,11 +228,8 @@ func _empfangen() -> void:
 		for i in range(6):
 			if absf(float(d["a"][i])) > VOLL * 0.1:
 				_bewegt_t = p_t
-		var neu: int = int(d["b"]) & ~_b
-		_b = int(d["b"])
-		for i in TASTEN:
-			if neu & (1 << i):
-				taste(i)
+		if str(d["z"]) == "ok":
+			_tasten(int(d["b"]))
 		var z := str(d["z"])
 		if z != _z_alt:
 			_z_alt = z
@@ -260,6 +295,8 @@ func aktiv() -> String:
 
 func frei() -> bool:
 	"""darf die SpaceMouse gerade etwas bewegen? (nicht in Spielen, Geschichten, Menüs und unter grossen Fenstern)"""
+	if fenster.offen():
+		return false
 	if labor() != null:
 		return true
 	if Person.why_not(main) != "" or main.spectate or (main.padmap != null and main.padmap.menu):
@@ -294,25 +331,178 @@ func achsen(fuer: String) -> Dictionary:
 
 
 # ---- Tasten ---------------------------------------------------------------------------------------------------------------
-func taste(i: int) -> void:
-	if not gewollt():
-		return
-	var name_: String = TASTEN.get(i, "")
-	if name_ == "MENU":
+func _verloren() -> void:
+	"""kein Gerät mehr oder nichts mehr gekommen: wie alle Tasten losgelassen, ohne dass eine wirkt"""
+	_b = 0
+	_seit = {}
+	_fertig = {}
+	_neu = true
+
+
+func _tasten(b: int) -> void:
+	if not _neu:
+		for i in TASTEN:
+			var n: String = TASTEN[i]
+			if b & ~_b & (1 << i):
+				_seit[n] = uhr()
+				_fertig.erase(n)
+				_gedrueckt(n)
+			elif _b & ~b & (1 << i) and _seit.has(n):
+				var s: float = uhr() - _seit[n]
+				_seit.erase(n)
+				if not _fertig.has(n):
+					_los(n, s)
+	_neu = false
+	_b = b
+
+
+func haelt(n: String) -> bool:
+	return _seit.has(n)
+
+
+func _wartet(n: String) -> bool:
+	"""wirkt diese Taste erst beim Loslassen? (sie hat auch «lang» oder ist zum Halten da)"""
+	return n in HALTE or n == "MENU" or (bel.hat_lang(belegung(), n) and not bel.funktion(belegung(), n) in Belegung.HALTEN)
+
+
+func _gedrueckt(n: String) -> void:
+	if fenster.offen():
+		fenster.waehle(n)                                     # «Eigene Belegung» ist offen: die Taste wählt nur ihren Platz
+		_fertig[n] = true
+	elif n == "ESC":
+		if frei():
+			_stopp()
+	elif not _wartet(n) and frei():
+		var f: String = bel.funktion(belegung(), n)
+		if not f in Belegung.HALTEN:
+			bel.tun(f)
+
+
+func _los(n: String, s: float) -> void:
+	if n == "MENU":
 		wechseln()
-	elif name_ == "FIT":
-		if aktiv() == "ansicht" and frei():
-			zurueck()
-	elif AKTION.has(i) and aktiv() == "kopf" and frei() and main.padmap != null:
-		main.padmap.do_sim(AKTION[i])
+	elif _wartet(n) and frei() and (s < KURZ_S or not n in HALTE):
+		bel.tun(bel.funktion(belegung(), n))
+
+
+func _gehalten(dt: float) -> void:
+	"""jedes Bild: lange gedrückt, und Funktionen, die wirken, solange die Taste gedrückt ist"""
+	for n in _seit.keys():
+		if _fertig.has(n):
+			continue
+		if n in HALTE:
+			if _bewegt_t > float(_seit[n]):
+				_fertig[n] = true
+		elif not _wartet(n):
+			if n != "ESC" and frei():
+				bel.halten(bel.funktion(belegung(), n), dt)
+		elif uhr() - float(_seit[n]) >= LANG_S:
+			_fertig[n] = true
+			if n == "MENU":
+				main.sm_bild_an = not main.sm_bild_an
+				main._settings_dirty = true
+				zeigen(T.t("Bild der SpaceMouse ein") if main.sm_bild_an else T.t("Bild der SpaceMouse aus"), 2.0)
+			elif frei():
+				bel.tun(bel.funktion(belegung(), n + " lang"))
+
+
+func _stopp() -> void:
+	"""ESC, fest: im Labor Stopp, sonst Erkunden oder Flug beenden"""
+	var l = labor()
+	if l != null:
+		if l.steu != null:
+			l.steu.aktion("stopp")
+	elif main.padmap != null and main.explore != null and (main.explore.on or main.explore.fly):
+		main.padmap.do_sim("exit")
+
+
+func belegung() -> String:
+	"""ansicht | laufroboter | fahrzeug"""
+	var l = labor()
+	if l == null or labor_ansicht:
+		return "ansicht"
+	return "fahrzeug" if l.fahrzeug() else "laufroboter"
+
+
+func stick() -> String:
+	"""was die Kappe gerade bewegt: ansicht | kopf (mit MENU: Kopf und Mover) | blick | nur_kopf | fahren | koerper | «» = nichts"""
+	if not da() or not frei():
+		return ""
+	var l = labor()
+	var h = hoehlen_roboter()
+	var was := aktiv()
+	if haelt("ALT") and h == null:
+		was = "nur_kopf" if l == null else ("blick" if l.pro() else "")
+	elif haelt("CTRL"):
+		if l != null:
+			was = "fahren"
+		elif h != null:
+			was = "fahren" if h.get_parent() != null and str(main.explore.get_node("hoehle_labor").modus) == "fahren" else ""
+		else:
+			was = "fahren" if main.mover_on and not (main.explore != null and main.explore.person_on()) else ""
+	elif haelt("SHIFT") and l != null and not l.fahrzeug():
+		was = "koerper"
+	else:
+		return was
+	return was if main.sm_kopf_an else ""
+
+
+func stick_name() -> String:
+	return {"ansicht": T.t("Ansicht"), "kopf": T.t("Kopf und Rover"), "nur_kopf": T.t("Kopf und Stange"), "blick": T.t("Blick und Arm"),
+			"fahren": T.t("Fahren"), "koerper": T.t("Körper")}.get(stick(), "–")
+
+
+func _tipp() -> void:
+	"""ALT, CTRL oder SHIFT gehalten und die Kappe bewegt, aber es geht gerade nicht: sagen, warum"""
+	var l = labor()
+	if stick() != "" or not frei() or uhr() - _bewegt_t > 0.1 or uhr() - _tipp_t < 4.0:
+		return
+	var t := ""
+	if haelt("ALT") or haelt("CTRL") or haelt("SHIFT"):
+		if not main.sm_kopf_an:
+			t = T.t("Dafür zuerst «Kopf, Rover und Roboter steuern» einschalten (Mover › Controller › SpaceMouse).")
+		elif haelt("ALT"):
+			t = T.t("Den Kamera-Blick gibt es nur beim Vierbeiner Pro.") if l != null else ""
+		elif haelt("CTRL") and l == null and hoehlen_roboter() == null:
+			t = T.t("Fahren geht nur mit dem Mover, nicht als Figur.") if main.mover_on else T.t("Zum Fahren zuerst den Mover einschalten.")
+	if t != "":
+		_tipp_t = uhr()
+		zeigen(t, 4.0)
+
+
+func _wechsel_halten() -> void:
+	"""CTRL oder SHIFT gedrückt oder losgelassen: Körper ein / aus, losgelassen bleibt stehen, was fährt"""
+	var neu := stick()
+	if neu == _stick:
+		return
+	var l = labor()
+	if l != null and l.steu != null:
+		if _stick == "fahren":
+			l.steu.out = Vector3.ZERO                           # (sonst liefe die weiche Rampe den Gang gleich wieder an)
+			l.stop_all()
+		elif _stick == "koerper" and _koerper_sm:
+			l.steu.koerper_aus()
+		if neu == "koerper":
+			_koerper_sm = not l.steu.koerper
+			if _koerper_sm:
+				l.steu.koerper_an()
+			elif l.steu.k_phase == "zurueck":                   # gleich wieder gedrückt: von vorn
+				l.steu._k_ende()
+				_koerper_sm = l.steu.koerper_an()
+	_stick = neu
 
 
 func name_von(m: String) -> String:
-	return {"ansicht": T.t("Ansicht"), "kopf": T.t("Kopf und Rover")}.get(m, T.t("aus"))
+	return {"ansicht": T.t("Ansicht"), "kopf": T.t("Kopf und Rover"), "laufroboter": T.t("Laufroboter"), "fahrzeug": T.t("Fahrzeug")}.get(m, T.t("aus"))
 
 
 func wechseln() -> void:
-	if labor() == null and hoehlen_roboter() == null and main.sm_ansicht_an and main.sm_kopf_an:
+	"""MENU kurz"""
+	if labor() != null:
+		labor_ansicht = not labor_ansicht
+		zeigen("SpaceMouse: " + name_von(belegung()), 2.0)
+		return
+	if hoehlen_roboter() == null and main.sm_ansicht_an and main.sm_kopf_an:
 		modus = "kopf" if modus == "ansicht" else "ansicht"
 	zeigen("SpaceMouse: " + name_von(aktiv()), 2.0)
 
@@ -321,6 +511,7 @@ func zurueck() -> void:
 	"""FIT: die Ansicht zurücksetzen"""
 	var l = labor()
 	if l != null:
+		l.set_view("frei")
 		l.yaw = -35.0
 		l.pitch = 22.0
 		l.dist = 3.2 if l.fahrzeug() else 1.9
@@ -335,6 +526,9 @@ func zurueck() -> void:
 			h._cam_dist = 0.0
 		elif ex.person_on():
 			ex.person.regie.hinter_figur()
+		if ex.view == "top":                                  # von T
+			ex.view = "chase"
+			ex.queue_redraw()
 		ex.orbit = 0.0
 		ex.pitch = 0.5
 		ex.dist = 6.0
@@ -344,8 +538,14 @@ func zurueck() -> void:
 
 # ---- bewegen --------------------------------------------------------------------------------------------------------------
 func fahren() -> Vector2:
-	"""(vorwärts, rechts drehen) für den Mover (rover_pad.gd); nie für eine Figur oder einen Roboter"""
-	if not main.mover_on or not da() or aktiv() != "kopf" or labor() != null or not frei():
+	"""(vorwärts, rechts drehen) für den Mover (rover_pad.gd), mit CTRL auch für den Roboter in der Höhle; nie für eine Figur"""
+	var s := stick()
+	if labor() != null or not s in ["kopf", "fahren"]:
+		return Vector2.ZERO
+	if s == "fahren":
+		var c := achsen("kopf")
+		return (Vector2(c["vor"], clampf(c["rechts"] - c["links"], -1.0, 1.0)) * float(main.sm_kopf_tempo)).limit_length(1.0)
+	if not main.mover_on:
 		return Vector2.ZERO
 	if main.explore != null and main.explore.person_on():
 		return Vector2.ZERO
@@ -353,10 +553,41 @@ func fahren() -> Vector2:
 	return (Vector2(a["vor"], a["rechts"]) * float(main.sm_kopf_tempo)).limit_length(1.0)
 
 
+func roboter() -> Dictionary:
+	"""für roboter_steuerung.gd tick(): {} oder r = (links, vor, nach links drehen), h = höher, n = Kopf runter (alles −1 … 1)"""
+	var s := stick()
+	if labor() == null or not s in ["fahren", "koerper"]:
+		return {}
+	var a := achsen("kopf")
+	var k := float(main.sm_kopf_tempo)
+	var r := (Vector3(-a["rechts"], a["vor"], a["links"]) * k).clamp(-Vector3.ONE, Vector3.ONE)
+	if s == "fahren":
+		return {"r": r}
+	return {"r": r, "h": clampf(a["hoch"] * k, -1.0, 1.0), "n": clampf(-a["auf"] * k, -1.0, 1.0)}
+
+
+func _blick(dt: float) -> void:
+	"""ALT im Labor: der Blick des Vierbeiners Pro"""
+	var l = labor()
+	if l.pro_seiten == null or l.bew.arm == null:
+		return
+	var a := achsen("kopf")
+	var v := Vector2(a["links"], a["auf"]) * float(main.sm_kopf_tempo)
+	if v != Vector2.ZERO:
+		l.pro_seiten.blicken(l.bew.arm, v, dt, false)
+
+
+func _stange(dt: float) -> void:
+	"""ALT: Hochziehen / Runterdrücken = Stange mit dem Kamerakopf, im Labor der Kamera-Arm"""
+	var h: float = achsen("kopf")["hoch"]
+	if absf(h) > STANGE_AB:
+		bel.stange(signf(h) * (absf(h) - STANGE_AB) / (1.0 - STANGE_AB) * float(main.sm_kopf_tempo) * dt)
+
+
 func _ansicht(dt: float) -> void:
 	var a := achsen("ansicht")
 	var schub := Vector3(a["rechts"], a["hoch"], -a["vor"])
-	var dreh := Vector2(a["links"], a["auf"])
+	var dreh := Vector2(a["links"], a["auf"]) if not sperre else Vector2.ZERO
 	if schub == Vector3.ZERO and dreh == Vector2.ZERO:
 		return
 	var k: float = clampf(float(main.sm_ansicht_tempo), 0.1, 3.0) * dt
@@ -429,12 +660,26 @@ func _process(dt: float) -> void:
 		if t - _da_t >= 1.0:
 			_da_t = t
 			_sende("da")
-		if da() and frei():
-			match aktiv():
-				"ansicht":
-					_ansicht(minf(dt, 0.1))
-				"kopf":
-					_kopf()
+		if not da():
+			_verloren()
+		if labor() == null:
+			labor_ansicht = false
+		_gehalten(minf(dt, 0.1))
+		match stick():
+			"ansicht":
+				_ansicht(minf(dt, 0.1))
+			"kopf":
+				_kopf()
+			"nur_kopf":
+				_kopf()
+				_stange(minf(dt, 0.1))
+			"blick":
+				_blick(minf(dt, 0.1))
+				_stange(minf(dt, 0.1))
+			"":
+				_tipp()
+	_wechsel_halten()
+	bild.zeigen_ob(main.sm_bild_an and da() and frei())
 	if _hinweis != null and _hinweis.visible:
 		_hinweis.reset_size()                                 # die Höhe steht erst fest, wenn der Text umgebrochen ist
 		if t > _hinweis_bis:
@@ -529,7 +774,7 @@ func werte() -> String:
 		return ""
 	var a: Array = p["a"]
 	return "%s  X %d · Y %d · Z %d\n%s  X %d · Y %d · Z %d\n%s %s\n%s" % [T.t("Schieben"), a[0], a[1], a[2], T.t("Drehen"), a[3], a[4], a[5],
-			T.t("Tasten:"), tasten_text(int(p["b"])), T.t("Aktiv: %s", [name_von(aktiv())])]
+			T.t("Tasten:"), tasten_text(int(p["b"])), T.t("Aktiv: %s", [name_von(aktiv()) if stick() in ["", aktiv()] else stick_name()])]
 
 
 static func tasten_text(b: int) -> String:
@@ -597,6 +842,14 @@ func build(box: VBoxContainer) -> void:
 	e.pressed.connect(func(): einr.fragen())
 	box.add_child(e)
 	_w["einrichten"] = e
+	var g := Button.new()
+	g.name = "sm_belegung"
+	g.text = T.t("Eigene Belegung")
+	g.tooltip_text = T.t("Was jede Taste der SpaceMouse tut")
+	g.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	g.pressed.connect(func(): fenster.open())
+	box.add_child(g)
+	_w["belegung"] = g
 	var b := Button.new()
 	b.name = "sm_kopieren"
 	b.text = T.t("Werte kopieren")

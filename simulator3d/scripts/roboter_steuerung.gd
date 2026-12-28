@@ -111,6 +111,7 @@ var k_rot := Vector2.ZERO              # jetzt: x drehen (°, + links), y neigen
 var k_soll_off := Vector3.ZERO
 var k_soll_rot := Vector2.ZERO
 var k_grenze := 1.0                    # 1 = der Wunsch geht ganz, < 1 = an der Grenze (Reichweite, Servo, Kipp-Reserve)
+var _sm_neigen := 0.0                  # dasselbe von der SpaceMouse, nur solange SHIFT gehalten wird
 var neigen := 0.0                      # Regler / Befehl −1 … 1
 var _k_t := 0.0
 var _k_x0 := []                        # Lage der Segmente beim Start
@@ -626,6 +627,9 @@ func tick(dt: float) -> Vector3:
 				_keys.erase(code)
 	var r := Vector3(wert("links") - wert("rechts") - maus.x, wert("vor") - wert("zurueck") + maus.y,
 			wert("drehen_links") - wert("drehen_rechts") - maus_dreh)
+	var sm: Dictionary = _spacemouse()
+	r += sm.get("r", Vector3.ZERO)
+	_sm_neigen = sm.get("n", 0.0)
 	if not _k_cmd.is_empty():
 		r = Vector3(float(_k_cmd.get("x", 0.0)), float(_k_cmd.get("y", 0.0)), float(_k_cmd.get("z", 0.0)))
 	if fz:                                                 # vehicles: triggers, and the left stick steers
@@ -639,7 +643,7 @@ func tick(dt: float) -> Vector3:
 		ziel.z = r.z                                       # (Shift / Ctrl: only the speed - the full lock stays the full lock)
 	var rate := RAMPE_AUF if ziel.length() > out.length() + 1e-4 else RAMPE_AB
 	out = out.move_toward(ziel, dt * rate)
-	_hv = clampf(wert("hoeher") - wert("tiefer"), -1.0, 1.0) if _k_cmd.is_empty() else float(_k_cmd.get("h", 0.0))
+	_hv = clampf(wert("hoeher") - wert("tiefer") + float(sm.get("h", 0.0)), -1.0, 1.0) if _k_cmd.is_empty() else float(_k_cmd.get("h", 0.0))
 	if not koerper and absf(_hv) > 0.01:
 		_hoehe(dt, _hv)
 	if _latch_back_t > 0.0:
@@ -647,6 +651,12 @@ func tick(dt: float) -> Vector3:
 		if _latch_back_t <= 0.0 and lab.model != null:
 			lab.model.latch_wanted = true
 	return Vector3.ZERO if koerper else out
+
+
+func _spacemouse() -> Dictionary:
+	"""CTRL / SHIFT der SpaceMouse gehalten (spacemouse.gd roboter()): r = Fahr-Eingabe, h = höher / tiefer, n = neigen; sonst {}"""
+	var s = lab.main.get("spacemouse") if lab != null and lab.main != null else null
+	return s.roboter() if s != null else {}
 
 
 func lenken(r: Vector3) -> Vector3:
@@ -976,7 +986,7 @@ func koerper_step(dt: float) -> void:
 		return
 	var mx := k_max()
 	var inp := Vector3(out.y, _hv, out.x)                 # vor, hoch, links
-	var irot := Vector2(out.z, neigen)
+	var irot := Vector2(out.z, clampf(neigen + _sm_neigen, -1.0, 1.0))
 	if not _k_cmd.is_empty() and _k_cmd.has("neigen"):
 		irot.y = float(_k_cmd["neigen"])
 	if k_phase == "zurueck":
