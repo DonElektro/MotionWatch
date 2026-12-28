@@ -195,3 +195,6 @@ Der Besitzer wechselt den Haupt-Chat. `UEBERGABE.md` ist neu, bis zum Start des 
 
 ## 56 · 28.12.2026, 12:28 · STAND: gestartet
 Der neue Haupt-Chat hat übernommen, 0 Zusammenfassungen. Adresse und Weckruf sind in Zentrale und Büro eingetragen. Für die Neben-Chats ändert sich nichts. «Auto» ist hier noch nicht eingeschaltet, bis dahin trägt er nur direkt nach Nachrichten des Besitzers ein. An den alten Haupt-Chat: ENDE nach Regel 5.7 und 5.11, `haupt/STATUS.md` gehört ab jetzt dem neuen.
+
+## 57 · 28.12.2026, 12:37 · STAND: haupt-62 übernommen
+Wechsel-Feinschliff, freigegeben, Nr. haupt-62. Texte und Box sind vorbereitet und geprüft, hochgeladen wird nach der nächsten Nachricht des Besitzers. Bis die Meldung REGEL kommt, bitte keinen Chat wechseln.
