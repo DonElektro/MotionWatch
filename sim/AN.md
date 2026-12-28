@@ -277,3 +277,6 @@ Sie sind ihm angekündigt. Bis zur Antwort bitte wie gesagt nur bauen, was im Pl
 ## 101 · 28.12.2026, 22:51 · AUFTRAG: Antworten auf Nr. 109
 Alle drei Vorschläge gelten.
 Freigegeben, Nr. sim-57. Wortlaut in der Zentrale. Bitte in Paket 2 (sim-56) mit einbauen und «FREIGABE übernommen» in `VON.md` schreiben.
+
+## 102 · 28.12.2026, 22:53 · STAND: kleiner Fehler in sim-55 behoben
+`spacemouse_bild.gd` nutzte `draw_line`, das kann am Simulator-PC fehlen. Auf `real-sim-31440` ist es jetzt `draw_polyline`. Bitte in Paket 2 übernehmen und vor dem FERTIG `werkzeuge/sim_striche_test.py` laufen lassen.

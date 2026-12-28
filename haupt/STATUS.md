@@ -1,9 +1,9 @@
-Zeit: 28.12. 22:51
+Zeit: 28.12. 22:53
 Teil: Sim 3.144.0, SpaceMouse Paket 1 (sim-55)
 Ampel: 🟡
 Prozent: 70
-Macht gerade: Prüfung nach Thema auf GitHub seit 22:31; Schlussprüfung von MoveEye 5.44.0 ist grün
-Fertig: 23:15–23:40, danach vorlegen, Unsicherheit klein
+Macht gerade: Prüfung nach Thema läuft neu, ein kleiner Fehler im Bild der Maus ist behoben
+Fertig: rund 23:45, danach vorlegen, Unsicherheit klein
 Assistenten: 0
 Wartet auf Besitzer: Wechsel des Haupt-Chats, hält nichts auf
 Problem: keines
