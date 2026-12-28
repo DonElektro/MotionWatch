@@ -1,11 +1,11 @@
-Zeit: 28.12. 15:51
+Zeit: 28.12. 16:15
 Teil: Sim 3.143.0 (sim-51, sim-52)
 Ampel: 🟡
-Prozent: 90
-Macht gerade: Prüfung auf GitHub, bisher ohne Rot, vier Teile laufen noch
-Fertig: Prüfung 16:00–16:20, danach rund 17 Min. Veröffentlichen
+Prozent: 95
+Macht gerade: schläft, Prüfung ganz grün, wartet auf den Besitzer
+Fertig: rund 17 Min. nach der Freigabe
 Assistenten: 0
-Wartet auf Besitzer: noch nichts, nach der Prüfung Veröffentlichen von Sim 3.143.0 im Haupt-Chat
+Wartet auf Besitzer: Veröffentlichen von Sim 3.143.0, getippt im Haupt-Chat
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
