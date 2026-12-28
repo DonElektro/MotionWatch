@@ -161,7 +161,7 @@ func _farbe(n: String) -> Color:
 func _linie(n: String) -> void:
 	var r := zeile_rect(n)
 	var a := Vector2(r.end.x if n in ZEILEN["links"] else r.position.x, r.get_center().y)
-	draw_line(a, mitte_von(n), Color(_farbe(n).lightened(0.35), 0.75), 1.0, true)
+	draw_polyline(PackedVector2Array([a, mitte_von(n)]), Color(_farbe(n).lightened(0.35), 0.75), 1.0, true)
 
 
 func _taste(n: String) -> void:
