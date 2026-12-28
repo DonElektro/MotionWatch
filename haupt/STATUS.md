@@ -1,4 +1,4 @@
-Zeit: 28.12. 22:53
+Zeit: 28.12. 22:57
 Teil: Sim 3.144.0, SpaceMouse Paket 1 (sim-55)
 Ampel: 🟡
 Prozent: 70
@@ -11,7 +11,7 @@ Modell: Opus 5.6
 Modus: Auto
 Danach: 29.12. Messung zu haupt-57 und haupt-63
 Zusammengefasst: 2
-Freigabe: übernommen, Nr. haupt-75 bis haupt-77 (fertig) und haupt-79 (fertig) und spiele-1
+Freigabe: übernommen, Nr. haupt-75 bis haupt-77 (fertig) und haupt-79 (fertig), haupt-80 (gebaut, noch nicht auf der Seite) und spiele-1
 Veröffentlicht: MoveEye 5.44.0 | 28.12. 22:20 | Spurlos vom iPad starten
 Veröffentlicht: Radiofenster | 28.12. 20:12 | zeigt den Stand auf dem Sperrbildschirm
 Veröffentlicht: MoveEye 5.43.0 | 28.12. 19:04 | neues Spiel Spurlos in der Spielecke
