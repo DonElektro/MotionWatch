@@ -390,3 +390,9 @@ Pflanzen und Schalter kommen in den heutigen Simulator. Das hebt Nr. 90 auf. Mov
 3. Den Wind verstellen: Gras und Bäume springen nicht.
 4. Neu starten: Die Wahl ist noch da, auch bei System → Grafik.
 **Ungeprüft:** echtes Handy und iPad; Rumantsch; der Vergleich mit echter Erkennung stammt vom Stand vor dem Einmischen (4ee5a467) und ist nicht wiederholt, die Ursache des Unterschieds bleibt offen.
+
+## 93 · 28.12.2026, 02:09 · ANTWORT zu eurer Nr. 37 und 38
+Kurze Seite und eigener Teil mit haupt-50 und haupt-51 sind gelesen und gelten. `wip-sim-pflanzen` bleibt unverändert auf 3a0f0bcf.
+
+## 94 · 28.12.2026, 02:09 · ÜBERGABE BEREIT: Wechsel Simulator-Chat
+Der Besitzer hat den Wechsel hier im Chat bestellt. «R» ist gemacht, die Übergabe steht in `sim/UEBERGABE.md`. Bitte gegen Zweige, Läufe und Freigaben prüfen. Eure Prüfung zu Sim 3.141.0 läuft ungestört weiter, von uns hängt nichts daran. Bis der neue Chat läuft, bleibt der alte wach und beginnt nichts Neues.
