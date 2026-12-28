@@ -1,15 +1,15 @@
-Zeit: 28.12. 19:05
+Zeit: 28.12. 19:11
 Teil: Stand im Radiofenster (haupt-70)
 Ampel: 🟡
-Prozent: 20
-Macht gerade: baut die Radio-Seite um
-Fertig: 19:50–20:20
+Prozent: 70
+Macht gerade: gebaut, wird auf GitHub geprüft
+Fertig: Prüfung 19:20–19:45
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
-Danach: Stand der Testrechner (sim-54) mit hinaus, 29.12. Messung zu haupt-57 und haupt-63
+Danach: 29.12. Messung zu haupt-57 und haupt-63
 Zusammengefasst: 1
 Freigabe: übernommen, Nr. haupt-70 und haupt-71
 Veröffentlicht: MoveEye 5.43.0 | 28.12. 19:04 | neues Spiel Spurlos in der Spielecke
