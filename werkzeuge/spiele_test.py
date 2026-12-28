@@ -118,6 +118,7 @@ import shutil
 import socketserver
 import sys
 import tempfile
+import time
 import threading
 import zipfile
 
@@ -1931,6 +1932,62 @@ def verschollen_pruefen(br, pw, base, fehler, bilder, balance=None):
     if an not in ("none", "kein Feuer"):
         f(name, f"«Bewegung reduzieren»: das Feuer flackert trotzdem ({an})")
     ctx.close()
+
+
+# «Spurlos» (GS-1.29, Quelle games/spurlos/, Test-Haken window.SP). Mehrere Handys und Monitor: werkzeuge/spurlos_fern_test.py
+def spurlos_pruefen(br, base, fehler, bilder):
+    """Agent gegen drei Jäger, allein gegen den Computer: Titel ohne Überbreite, Knöpfe gross genug, «Mit mehreren Geräten» ausgeblendet
+    (kein MoveEye hinter diesem Server), je eine ganze Partie als Agent (kleine Stadt) und als Jäger (grosse Stadt) nur mit Antippen,
+    nie mehr als zwei Knöpfe; keine Anfrage nach aussen, keine JavaScript-Fehler"""
+    d, url = "spurlos", f"{base}/g/spurlos/index.html"
+
+    def f(name, text):
+        fehler.append(f"{d} {name}: {text}")
+    for name, vp, mobil, gross in (("iPhone Agent", {"width": 390, "height": 844}, True, 0), ("iPad Jäger", {"width": 1180, "height": 820}, True, 1)):
+        ctx = br.new_context(viewport=vp, is_mobile=mobil, has_touch=True)
+        aussen = []
+        ctx.route("**/*", lambda r: r.continue_() if r.request.url.startswith((base, "data:", "blob:")) else (aussen.append(r.request.url[:100]), r.abort()))
+        ctx.add_init_script("localStorage.setItem('spurlos-ich', JSON.stringify({tipps: true, av: -1}))")
+        pg = ctx.new_page()
+        pg.on("pageerror", lambda e, n=name: f(n, f"JavaScript: {str(e)[:300]}"))
+        pg.goto(url, wait_until="load", timeout=30000)
+        pg.wait_for_timeout(1500)
+        if pg.evaluate("document.documentElement.scrollWidth") > vp["width"]:
+            f(name, "Titel breiter als der Bildschirm")
+        klein = pg.evaluate("[...document.querySelectorAll('button, a, summary')].filter(b => { const r = b.getBoundingClientRect(); return r.width && (r.width < 44 || r.height < 44); }).map(b => b.id || b.textContent)")
+        if klein:
+            f(name, f"Knöpfe kleiner als 44 px: {klein[:4]}")
+        if pg.is_visible("#mehr"):
+            f(name, "«Mit mehreren Geräten» ist sichtbar, obwohl keine Leitung da ist")
+        if bilder:
+            pg.screenshot(path=os.path.join(bilder, f"spurlos_{name.replace(' ', '_')}.png"))
+        if gross:
+            pg.locator("#wahl .stadtw button").nth(1).tap()
+        pg.tap("#soloJ" if gross else "#soloA")
+        ende = time.time() + 150
+        while time.time() < ende and pg.evaluate("!SP.S || SP.S.ph !== 'ende'"):
+            t, k = pg.inner_text("#frage"), pg.locator("#kn button")
+            n = k.count()
+            if n > 2:
+                f(name, f"mehr als zwei Knöpfe bei «{t}»")
+                break
+            z = pg.evaluate("SP.ziele") if any(w in t for w in ("Wohin", "beginnt", "Bis wohin")) else []
+            if z:
+                pg.wait_for_function("SP.ruht")
+                pg.touchscreen.tap(*pg.evaluate("i => SP.px(i)", z[len(z) // 2]))
+                pg.wait_for_timeout(100)
+                k, n = pg.locator("#kn button"), pg.locator("#kn button").count()
+            if n and "beginnt" not in t:
+                k.first.tap()
+            pg.wait_for_timeout(60)
+        if pg.evaluate("!SP.S || SP.S.ph !== 'ende' || Number(SP.g) !== %d" % gross):
+            f(name, f"Partie nicht fertig: «{pg.inner_text('#frage')}»")
+        elif bilder:
+            pg.wait_for_timeout(800)
+            pg.screenshot(path=os.path.join(bilder, f"spurlos_{name.replace(' ', '_')}_ende.png"))
+        ctx.close()
+        if aussen:
+            f(name, f"Anfrage nach aussen: {aussen[:2]}")
 
 
 # «Gipfeltreffen» (GS-1.23, Quelle games/gipfeltreffen/, Test-Haken window.GT, siehe Ende von index.html)
@@ -3771,6 +3828,8 @@ def main():
                     verschollen_pruefen(br, pw, base, fehler, a.bilder)     # GS-1.19: eigenes Aufbau-Abenteuer, Kapitel 1
                 if any(g["dir"] == "schach" for g in spiele):
                     schach_pruefen(br, pw, base, fehler, a.bilder)
+                if any(g["dir"] == "spurlos" for g in spiele):
+                    spurlos_pruefen(br, base, fehler, a.bilder)            # GS-1.29: mehrere Handys prüft spurlos_fern_test.py
                 if any(g["dir"] == "gipfeltreffen" for g in spiele):
                     gipfeltreffen_pruefen(br, base, fehler, a.bilder)      # GS-1.26: Koop-Spiel, drei Levels, auch mit zwei Handys
                 if any(g["dir"] == "adarkroom" for g in gj["games"]) and (not nur or "adarkroom" in nur) and "adarkroom" not in ohne \

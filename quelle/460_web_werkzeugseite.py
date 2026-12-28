@@ -520,7 +520,7 @@ function gcParty(P) {
       if (!p.host) s.appendChild(k("👑", t("Make host"), "host")); s.appendChild(k("✕", t("Remove"), "kick")); w.appendChild(s); l.appendChild(w); }); bx.appendChild(l); }
 }
 // the collection (54 games and the ones loaded later): search, groups, large pictures; long = the first 12 and «Show all»
-const GC_GROUP = {b: "schach gipfeltreffen memory kv-goofy-golf", k: "2048 minen sudoku wasnun hextris adarkroom verschollen tetris astray kv-block-drop kv-merge-it kv-boom-field qg-superposition qg-entangled qg-merge qg-blocks qg-box qg-stack qg-mirrors qg-clicker qg-mines fotaq angst"};
+const GC_GROUP = {b: "schach gipfeltreffen spurlos memory kv-goofy-golf", k: "2048 minen sudoku wasnun hextris adarkroom verschollen tetris astray kv-block-drop kv-merge-it kv-boom-field qg-superposition qg-entangled qg-merge qg-blocks qg-box qg-stack qg-mirrors qg-clicker qg-mines fotaq angst"};
 const gcGroup = d => { for (const g in GC_GROUP) if ((" " + GC_GROUP[g] + " ").includes(" " + d + " ")) return g; return "a"; };
 const GC_COL = {b: "#5a4632", k: "#4a3b66", a: "#2b5566"};
 let GCV = {q: "", g: "", all: false};

@@ -6542,6 +6542,11 @@ de Spezialteile: {0} nicht geholt ({1})
 fr Pièces spéciales : {0} non récupéré ({1})
 it Pezzi speciali: {0} non scaricato ({1})
 rm Parts spezialas: {0} betg chargià giu ({1})
+= Spurlos (mehrere Handys): {0}
+de Spurlos (mehrere Handys): {0}
+fr Spurlos (plusieurs téléphones) : {0}
+it Spurlos (più telefoni): {0}
+rm Spurlos (plirs telefonins): {0}
 = Start page pictures: {0}
 de Bilder der Startseite: {0}
 fr Images de la page d'accueil : {0}

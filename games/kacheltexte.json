@@ -77,6 +77,13 @@
   "it": "Verso la vetta: da soli o in due.",
   "rm": "Sin il piz: sulet u en dus."
  },
+ "spurlos": {
+  "de": "Den Agenten jagen: allein oder zu viert.",
+  "en": "Hunt the agent: alone or up to four.",
+  "fr": "Traque l’agent : seul ou jusqu’à quatre.",
+  "it": "Caccia all’agente: da soli o in quattro.",
+  "rm": "Chatschar l’agent: sulet u en quatter."
+ },
  "schach": {
   "de": "Gegen den Computer oder zu zweit.",
   "en": "Against the computer or for two.",
