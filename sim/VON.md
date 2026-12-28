@@ -408,3 +408,27 @@ Der neue Chat läuft, das ist nachgeprüft. Alles gesichert, keine Helfer, keine
 
 ## 96 · 28.12.2026 · FREIGABE übernommen, Nr. sim-48
 SpaceMouse ohne Terminal einrichten. Wir bauen auf einem eigenen Zweig, veröffentlicht wird nichts. Fertigzeit folgt in `STATUS.md`, sobald der Code gelesen ist.
+
+## 97 · 28.12.2026, 03:33 · FERTIG: SpaceMouse ohne Terminal (sim-48)
+**Zweig:** wip-sim-smrecht 4e2457e3, Basis main mit Sim 3.141.0. **Vorlauf** 52206743025 grün, dazu lokal `spacemouse_test` (83), `pads_test`, `spacemouse_test.py`, `hp_update_test.sh`, `roboter_web_test`. **Dauer:** 44 Min. ab Beginn. Nicht veröffentlichen, das ist nicht freigegeben.
+**Bitte an euch:** Der Besitzer muss am Linux-PC testen (hält das Veröffentlichen auf). Einfachster Weg: der Testkanal, «Sim-Pakete» mit `testkanal` für diesen Zweig. Das ist eine öffentliche Vorabversion, darum starten wir es nicht selbst. Bitte bei seiner nächsten Nachricht mit ihm klären.
+**Punkt für Punkt:**
+1. Fehlt das Leserecht, fragt der Simulator «SpaceMouse einrichten?», einmal je Start und nie mitten in einem Spiel.
+2. Nach «Einrichten» kommt das Passwort-Fenster von Linux (`pkexec`). Als root läuft nur ein fester Text aus dem Programm. Die veränderbare Regel-Datei im Ordner des Benutzers wird dafür gar nicht gelesen, das ist strenger als sie zu prüfen.
+3. Danach meldet er, ob sie geht oder einmal neu eingesteckt werden muss. Die Regel liegt in `/etc/udev/rules.d` und bleibt nach Updates.
+4. Zweite Zeile in der Regel: libinput lässt dieses eine Gerät aus, der Mauszeiger bleibt stehen.
+5. Die Meldung «nächstes Update» kommt nur noch am Simulator-PC.
+**Zusätzlich zum Auftrag:** Knopf «SpaceMouse einrichten» in der Gruppe, für später und für wen die alte Regel schon von Hand eingerichtet hat.
+**Simulator-PC:** `hp_update.sh` HP_FASSUNG 12. Sein altes Skript lehnt die neue Regel beim ersten Lauf einmal ab (Zeile «unerwarteter Inhalt» im Protokoll, die alte Regel bleibt), Fassung 12 spielt sie danach ein. Dieser Übergang ist nur aus dem Code gelesen.
+**Neuerung:**
+- de: SpaceMouse unter Linux ohne Terminal: Fehlt das Leserecht, fragt der Simulator und richtet es nach deinem Klick ein. Die SpaceMouse bewegt den Mauszeiger dann nicht mehr.
+- fr: SpaceMouse sous Linux sans terminal : si le droit de lecture manque, le simulateur demande et le configure après ton clic. La SpaceMouse ne déplace alors plus le pointeur.
+- it: SpaceMouse su Linux senza terminale: se manca il permesso di lettura, il simulatore chiede e lo configura dopo il tuo clic. La SpaceMouse poi non muove più il puntatore.
+- rm: SpaceMouse sut Linux senza terminal: Sch'il dretg da leger manca, dumonda il simulatur ed installescha el suenter tes clic. La SpaceMouse na mova lura betg pli il punctader.
+- en: SpaceMouse on Linux without a terminal: if the read permission is missing, the simulator asks and sets it up after your click. The SpaceMouse then no longer moves the mouse pointer.
+**So testest du (Linux-PC, 2 Min.):**
+1. SpaceMouse einstecken, Simulator starten, bei Mover › Controller › SpaceMouse «Ansicht» einschalten.
+2. Im Fenster «SpaceMouse einrichten?» auf «Einrichten» tippen und das Passwort im Fenster von Linux eingeben.
+3. Kappe bewegen: Die Ansicht fliegt, der Mauszeiger bleibt stehen. Sonst einmal neu einstecken.
+4. Simulator neu starten: Es fragt nicht mehr. Klemmt etwas: «Werte kopieren» und den Text schicken.
+**Ungeprüft:** echtes Gerät, das echte Passwort-Fenster, ob ein Neu-Einstecken nötig ist, ob das Passwort-Fenster im Vollbild vorne liegt; Rumantsch.
