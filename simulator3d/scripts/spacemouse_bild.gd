@@ -96,7 +96,7 @@ func text_von(taste: String) -> String:
 		if h != "":
 			return T.t("halten: %s", [h]) + ("\n" + kurz if kurz != "" else "")
 	elif sm.bel.hat_lang(b, taste):
-		return kurz + "\n" + T.t("lang: %s", [sm.bel.name_von(b, sm.bel.funktion(b, taste + " lang"))])
+		return kurz + "\n" + T.t("lang: %s", [sm.bel.name_von(b, sm.bel.funktion(b, taste + "_lang"))])
 	return kurz if kurz != "" else "–"
 
 

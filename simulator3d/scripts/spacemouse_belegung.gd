@@ -1,16 +1,16 @@
 extends RefCounted
 ## SpaceMouse Pro: was die Tasten tun (Freigabe Nr. sim-55). Drei Belegungen: «ansicht» (überall ausserhalb des Labors), «laufroboter» und
 ## «fahrzeug» (Roboter-Labor, von selbst je nach Modell). spacemouse.gd entscheidet, wann eine Taste gilt, hier steht nur, was sie auslöst.
-##   * Platz = Name der Taste, «F lang» / «R lang» = lange gedrückt. MENU (wechseln, lang: Bild ein / aus) und ESC (Stopp) sind fest.
+##   * Platz = Name der Taste, «F_lang» / «R_lang» = lange gedrückt. MENU (wechseln, lang: Bild ein / aus) und ESC (Stopp) sind fest.
 ##   * ALT, CTRL, SHIFT: kurz = ihr Platz hier, halten und die Kappe bewegen = Kopf / Fahren / Körper (spacemouse.gd stick()).
 ##   * Eigenes steht in main.sm_tasten {Belegung: {Platz: Funktion}}, nur was vom Standard abweicht («» = nichts).
 ## Test: werkzeuge/spacemouse_test.gd.
 
 const T = preload("res://scripts/i18n.gd")
 const BELEGUNGEN := [["ansicht", "Ansicht"], ["laufroboter", "Laufroboter"], ["fahrzeug", "Fahrzeug"]]
-const PLAETZE := ["1", "2", "3", "4", "T", "F", "F lang", "R", "R lang", "ROLL", "ROT", "FIT", "ALT", "CTRL", "SHIFT"]
+const PLAETZE := ["1", "2", "3", "4", "T", "F", "F_lang", "R", "R_lang", "ROLL", "ROT", "FIT", "ALT", "CTRL", "SHIFT"]
 const STANDARD := {
-	"ansicht": {"FIT": "zurueck", "T": "oben", "F": "vorne", "F lang": "hinten", "R": "rechts", "R lang": "links", "ROLL": "drehen90", "ROT": "sperre",
+	"ansicht": {"FIT": "zurueck", "T": "oben", "F": "vorne", "F_lang": "hinten", "R": "rechts", "R_lang": "links", "ROLL": "drehen90", "ROT": "sperre",
 		"1": "licht", "2": "ir", "3": "foto", "4": "folgen", "ALT": "wechsel"},
 	"laufroboter": {"FIT": "zurueck", "T": "oben", "F": "frei", "R": "seite", "ROLL": "robokamera", "ROT": "sperre",
 		"1": "gehen", "2": "gang", "3": "koerper", "4": "neu", "ALT": "pause"},
@@ -76,7 +76,7 @@ func name_von(bel: String, f: String) -> String:
 
 
 func hat_lang(bel: String, taste: String) -> bool:
-	return funktion(bel, taste + " lang") != "" if (taste + " lang") in PLAETZE else false
+	return funktion(bel, taste + "_lang") != "" if (taste + "_lang") in PLAETZE else false
 
 
 # ---- auslösen -------------------------------------------------------------------------------------------------------------

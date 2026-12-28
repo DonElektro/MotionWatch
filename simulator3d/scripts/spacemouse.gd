@@ -403,7 +403,7 @@ func _gehalten(dt: float) -> void:
 				main._settings_dirty = true
 				zeigen(T.t("Bild der SpaceMouse ein") if main.sm_bild_an else T.t("Bild der SpaceMouse aus"), 2.0)
 			elif frei():
-				bel.tun(bel.funktion(belegung(), n + " lang"))
+				bel.tun(bel.funktion(belegung(), n + "_lang"))
 
 
 func _stopp() -> void:

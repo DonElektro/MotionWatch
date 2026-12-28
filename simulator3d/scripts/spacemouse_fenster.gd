@@ -89,7 +89,7 @@ func open() -> void:
 		ka.set_meta("id", a)
 		ka.custom_minimum_size = Vector2(80, 40)
 		ka.pressed.connect(func():
-			platz = platz.trim_suffix(" lang") + (" lang" if a == "lang" else "")
+			platz = platz.trim_suffix("_lang") + ("_lang" if a == "lang" else "")
 			fuellen())
 		_w["art"].add_child(ka)
 	var sc := ScrollContainer.new()
@@ -132,7 +132,7 @@ func _gross() -> void:
 func waehle(taste: String) -> void:
 	if not offen():
 		return
-	if platz.trim_suffix(" lang") != taste:
+	if platz.trim_suffix("_lang") != taste:
 		platz = taste
 	fuellen()
 
@@ -147,21 +147,21 @@ func fuellen() -> void:
 		return
 	for b in _w["bel"].get_children():
 		b.set_pressed_no_signal(b.get_meta("id") == bel)
-	var t := platz.trim_suffix(" lang")
+	var t := platz.trim_suffix("_lang")
 	var fest := t in ["MENU", "ESC"]
 	maus.bel = bel
 	maus.gewaehlt = t
 	maus.queue_redraw()
-	var lang_da: bool = (t + " lang") in sm.bel.PLAETZE
+	var lang_da: bool = (t + "_lang") in sm.bel.PLAETZE
 	_w["art"].visible = lang_da
 	for b in _w["art"].get_children():
-		b.set_pressed_no_signal((b.get_meta("id") == "lang") == platz.ends_with(" lang"))
+		b.set_pressed_no_signal((b.get_meta("id") == "lang") == platz.ends_with("_lang"))
 	var s := T.t("Taste %s", [t]) + ": "
 	if fest:
 		s += T.t("Diese Taste ist fest.")
 	else:
 		var n: String = sm.bel.name_von(bel, sm.bel.funktion(bel, platz))
-		s += (T.t("lang") + ": " if platz.ends_with(" lang") else "") + (n if n != "" else T.t("nichts"))
+		s += (T.t("lang") + ": " if platz.ends_with("_lang") else "") + (n if n != "" else T.t("nichts"))
 		if t in sm.HALTE:
 			s += ". " + T.t("Das gilt für kurzes Drücken, Halten bleibt fest.")
 	_w["taste"].text = s

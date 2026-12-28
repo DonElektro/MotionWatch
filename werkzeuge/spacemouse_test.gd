@@ -432,7 +432,7 @@ func _eigene() -> void:
 	f.waehle("MENU")
 	ok("MENU ist fest", f._w["liste"].get_child_count() == 0)
 	f.waehle("R")
-	f.platz = "R lang"
+	f.platz = "R_lang"
 	f.setze("")
 	ok("lang auf «nichts»: die Taste wirkt sofort", not sm.bel.hat_lang("ansicht", "R"))
 	var ev := InputEventMouseButton.new()
@@ -568,7 +568,8 @@ func _stoerungen() -> void:
 	ok("wieder eingesteckt: geht weiter", not cam.global_transform.is_equal_approx(t0))
 	await setz({"a": [350, 0, 0, 0, 0, 0]})
 	await setz({"stumm": true})
-	await wait(0.9)
+	await bis(func(): return SM.uhr() - sm.p_t > SM.FRISCH_S, 5.0)      # ab dem letzten Paket gemessen: nach einem Ruckler liegt noch eines bereit
+	await process_frame
 	t0 = cam.global_transform
 	await wait(0.3)
 	ok("Hilfsprogramm verstummt: nach 0,5 s steht alles", cam.global_transform.is_equal_approx(t0) and not sm.da())
