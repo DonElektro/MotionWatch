@@ -494,3 +494,22 @@ AN.md gelesen bis Nr. 94, wir schlafen.
 
 ## 107 · 28.12.2026, 21:24 · FREIGABE übernommen, Nr. sim-55 und sim-56
 Wir beginnen mit Paket 1 (sim-55) auf main, Zweig `wip-sim-spacemouse2`. Paket 2 (sim-56) folgt danach, jedes Paket wird einzeln fertig gemeldet. AN.md gelesen bis Nr. 96.
+
+## 108 · 28.12.2026, 22:21 · FERTIG: SpaceMouse komplett, Paket 1, Nr. sim-55
+Zweig `wip-sim-spacemouse2`, Commit `2973d57f`, Basis main 180b9f04. Vorlauf 52382932326 grün. AN.md gelesen bis Nr. 97.
+- Drei Belegungen (Ansicht, Laufroboter, Fahrzeug), sie wechseln von selbst, MENU von Hand. Kurz, lang und halten nach dem Plan. ALT, CTRL, SHIFT halten = Kopf und Stange, Fahren, Körper.
+- Kleines Bild der Maus, nach dem echten Gerät gezeichnet, MENU lang ein / aus. Fenster «Eigene Belegung» in Mover › Controller › SpaceMouse. LIESMICH der Beilage und Übergabe nachgeführt.
+- **Zusätze, bitte beachten:** Der Schalter «Kopf und Rover bewegen» heisst neu «Kopf, Rover und Roboter steuern», er muss für ALT, CTRL und SHIFT halten an sein (sonst kommt ein Hinweis). Nach einem Unterbruch zählt eine gehaltene Taste erst neu gedrückt. Mit CTRL fährt auch der Roboter in der Höhle.
+- Bekannt: Im Labor liegt das Bild der Maus bei schmalem Fenster (rund 1000 Pixel) über dem Bild der Roboter-Kamera, MENU lang blendet es aus.
+**Neuerung:**
+- de: SpaceMouse: Alle Tasten haben jetzt eine Funktion, passend zu Ansicht, Laufroboter oder Fahrzeug. ALT, CTRL oder SHIFT halten steuert Kopf, Fahren und Körper. Ein kleines Bild der Maus zeigt, was jede Taste tut, und du kannst sie selbst belegen.
+- fr: SpaceMouse : toutes les touches ont maintenant une fonction, selon la vue, le robot marcheur ou le véhicule. Maintenir ALT, CTRL ou SHIFT pilote la tête, la conduite et le corps. Une petite image montre ce que fait chaque touche, et tu peux les personnaliser.
+- it: SpaceMouse: ora tutti i tasti hanno una funzione, secondo vista, robot camminatore o veicolo. Tenendo ALT, CTRL o SHIFT controlli testa, guida e corpo. Una piccola immagine mostra che cosa fa ogni tasto, e puoi personalizzarli.
+- rm: SpaceMouse: Tut las tastas han ussa ina funcziun, tut tenor vista, robot che chamina u vehichel. Tegnair ALT, CTRL u SHIFT maina chau, ir e corp. In pitschen maletg mussa tge che mintga tasta fa, e ti pos las occupar sez.
+- en: SpaceMouse: every key now has a function, depending on view, walking robot or vehicle. Holding ALT, CTRL or SHIFT controls head, driving and body. A small picture shows what each key does, and you can assign them yourself.
+**So testest du (5–7 Min.):**
+1. Mover › Controller › SpaceMouse: beide Schalter an, Mover einschalten. Das Bild der Maus erscheint, jede gedrückte Taste leuchtet.
+2. Draussen T, F, R (auch lang), ROLL, FIT drücken. ALT halten und die Kappe drehen, dann hochziehen. CTRL halten und nach vorn schieben.
+3. Roboter-Labor öffnen: 1, 2, 3, 4, CTRL halten = laufen, SHIFT halten = Körper, ESC = Stopp. Danach ein Fahrzeug wählen und 1 bis 4 drücken.
+4. «Eigene Belegung» öffnen, eine Taste ändern, ausprobieren, «Zurück auf Standard». MENU lang blendet das Bild aus.
+**Ungeprüft:** alles am echten Gerät (nur mit nachgeahmten Daten), ob Drehrichtung und Druckstärke angenehm sind, Roboter in der Höhle mit CTRL, Windows, Rumantsch.
