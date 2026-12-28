@@ -1,12 +1,12 @@
-Zeit: 28.12. 06:01
+Zeit: 28.12. 10:40
 Teil: Weniger von Hand (haupt-59)
 Ampel: 🟡
 Prozent: 90
-Macht gerade: schläft bis 15:40, dann Bericht zum Umbau; haupt-60 ist hochgeladen
+Macht gerade: haupt-59 zum zweiten Mal abgelehnt, die alten Regeln gelten weiter
 Fertig: offen, wartet auf den Besitzer
 Assistenten: 0
-Wartet auf Besitzer: Antwort zum Hochladen von haupt-59; SpaceMouse einrichten testen (2 Min.), hält auf
-Problem: Hochladen der Regeln zu haupt-59 von der Sicherheitsprüfung abgelehnt
+Wartet auf Besitzer: Entscheid, ob haupt-59 wegfällt; SpaceMouse einrichten testen (2 Min.), hält auf
+Problem: Sicherheitsprüfung lehnt haupt-59 ab, auch mit Zustimmung; keine stündliche Wache durch die Zentrale
 Modell: Opus 5.6
 Modus: Auto
 Danach: Bericht zum Umbau am 28.12. rund 15:40
