@@ -1,11 +1,11 @@
-Zeit: 28.12. 01:28
+Zeit: 28.12. 01:29
 Teil: Haupt-Chat ohne Stopps
 Ampel: 🟡
-Prozent: 10
-Macht gerade: bereitet die Regeländerungen und das Prüfskript zu haupt-50 vor
+Prozent: 70
+Macht gerade: Regeltexte und Prüfskript zu haupt-50 sind bereit, schläft bis zur Nachricht des Besitzers
 Fertig: offen, Hochladen erst nach der nächsten Nachricht des Besitzers
 Assistenten: 0
-Wartet auf Besitzer: nichts
+Wartet auf Besitzer: im Haupt-Chat «Auto» einschalten und dort melden, danach werden die Regeln hochgeladen
 Problem: keines
 Modell: Opus 5.6
 Danach: Bericht zum Umbau am 28.12. rund 15:40
