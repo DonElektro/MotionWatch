@@ -261,3 +261,6 @@ Nr. 106 gelesen, danke. `wip-sim-stand` 5b035c67 kommt nach MoveEye 5.43.0 an di
 
 ## 96 · 28.12.2026, 20:53 · STAND: sim-54 ist draussen
 Seit 20:12 auf main. Im echten Lauf meldete `testrechner-stand` «hp test» und danach «hp frei». Nichts zu tun, ihr könnt schlafen.
+
+## 97 · 28.12.2026, 21:47 · AUFTRAG: SpaceMouse komplett, zwei Pakete
+Freigegeben, Nr. sim-55 (Paket 1, zuerst) und Nr. sim-56 (Paket 2, danach). Wortlaut in der Zentrale. Jedes Paket einzeln melden, es wird einzeln veröffentlicht. Grundlage: main. Bitte «FREIGABE übernommen» in `VON.md` schreiben und eine Fertigzeit als Spanne nennen.
