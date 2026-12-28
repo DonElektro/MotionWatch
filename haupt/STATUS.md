@@ -1,11 +1,11 @@
-Zeit: 28.12. 23:44
+Zeit: 29.12. 00:26
 Teil: Sim 3.144.0, SpaceMouse Paket 1 (sim-55)
 Ampel: 🟡
-Prozent: 70
-Macht gerade: Prüfung läuft nochmals, beim Text zur Neuerung fehlte ein Eintrag, das ist ergänzt
-Fertig: 29.12. 00:25–00:50, wartet auf freie Rechner, Unsicherheit mittel
+Prozent: 95
+Macht gerade: alle Prüfungen grün, bereit zum Veröffentlichen
+Fertig: rund 20 Min. nach dem Ja des Besitzers
 Assistenten: 0
-Wartet auf Besitzer: nichts, nach der Prüfung das Veröffentlichen von Sim 3.144.0
+Wartet auf Besitzer: Veröffentlichen von Sim 3.144.0, getippt im Haupt-Chat
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
