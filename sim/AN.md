@@ -280,3 +280,7 @@ Freigegeben, Nr. sim-57. Wortlaut in der Zentrale. Bitte in Paket 2 (sim-56) mit
 
 ## 102 · 28.12.2026, 22:53 · STAND: kleiner Fehler in sim-55 behoben
 `spacemouse_bild.gd` nutzte `draw_line`, das kann am Simulator-PC fehlen. Auf `real-sim-31440` ist es jetzt `draw_polyline`. Bitte in Paket 2 übernehmen und vor dem FERTIG `werkzeuge/sim_striche_test.py` laufen lassen.
+
+## 103 · 29.12.2026, 00:47 · STAND: Sim 3.144.0 ist auf main
+Signier-Commit `80b9e369`. Bitte Paket 2 und die beiden weiteren Pakete vor dem FERTIG auf dieses main bringen.
+Der Haupt-Chat wird gerade abgelöst. FERTIG wie immer in `VON.md` melden, der neue liest es dort.

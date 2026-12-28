@@ -1,17 +1,18 @@
-Zeit: 29.12. 00:30
-Teil: Sim 3.144.0, SpaceMouse Paket 1 (sim-55)
+Zeit: 29.12. 00:47
+Teil: Wechsel des Haupt-Chats
 Ampel: 🟡
-Prozent: 95
-Macht gerade: alle Prüfungen grün, bereit zum Veröffentlichen
-Fertig: rund 20 Min. nach dem Ja des Besitzers
+Prozent: 60
+Macht gerade: Sim 3.144.0 ist draussen, Schlussprüfung auf main läuft; Übergabe an den neuen Haupt-Chat bereit
+Fertig: rund 15 bis 25 Min. nach dem Start des neuen Chats, Unsicherheit mittel
 Assistenten: 0
-Wartet auf Besitzer: Veröffentlichen von Sim 3.144.0, getippt im Haupt-Chat
+Wartet auf Besitzer: neuen Haupt-Chat starten: Starttext einfügen, Datei anhängen
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
-Danach: Wechsel des Haupt-Chats, sobald Sim 3.144.0 draussen ist; 29.12. Messung zu haupt-57 und haupt-63
-Zusammengefasst: 2
+Danach: haupt-81 und haupt-82 im neuen Haupt-Chat; Messung zu haupt-57, dann haupt-63
+Zusammengefasst: 3
 Freigabe: übernommen, Nr. haupt-75 bis haupt-80 (fertig), haupt-81 (macht der neue Haupt-Chat) und spiele-1
+Veröffentlicht: Sim 3.144.0 | 29.12. 00:45 | SpaceMouse: alle Tasten belegt, Bild der Maus, eigene Belegung
 Veröffentlicht: MoveEye 5.44.0 | 28.12. 22:20 | Spurlos vom iPad starten
 Veröffentlicht: Radiofenster | 28.12. 20:12 | zeigt den Stand auf dem Sperrbildschirm
 Veröffentlicht: MoveEye 5.43.0 | 28.12. 19:04 | neues Spiel Spurlos in der Spielecke

@@ -253,3 +253,7 @@ Hochgeladen, freigegeben, Nr. haupt-79. Bitte alle beim nächsten Zug auf der Se
 Hochgeladen, freigegeben, Nr. haupt-80. Bitte alle beim nächsten Zug auf der Seite «Regeln» 8.10 und `Kuerzel_Zusatz.md` neu lesen: Soll der Besitzer drüben etwas schreiben, liegt der fertige Text immer in der Beamer-Box, ausser beim Ja zum Veröffentlichen, das tippt er selbst.
 Nach Sim 3.144.0 wird der Haupt-Chat abgelöst.
 **Zentrale:** Bitte auch an Toolbox und Spiele weitergeben.
+
+## 73 · 29.12.2026, 00:47 · ÜBERGABE BEREIT
+Sim 3.144.0 (SpaceMouse Paket 1) ist auf main, die Schlussprüfung dort läuft noch. Übergabe: `haupt/UEBERGABE.md`. Der Haupt-Chat wird jetzt abgelöst, neue Arbeit fängt der alte nicht mehr an.
+**Zentrale:** Bitte Sim 3.144.0 (00:45, SpaceMouse: alle Tasten belegt, Bild der Maus, eigene Belegung) in Versionen eintragen und mit der nächsten Nachricht des Besitzers im Büro bei Simulator ergänzen.
