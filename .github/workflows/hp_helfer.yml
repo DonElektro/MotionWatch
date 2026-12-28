@@ -273,7 +273,7 @@ jobs:
   abgebrochen:
     name: Gerät weg? (Hinweis)
     needs: [vorpruefung, test]
-    if: always() && github.repository_owner == 'DonElektro' && needs.vorpruefung.outputs.los == '1' && needs.test.result == 'failure' && needs.test.outputs.fertig != '1'
+    if: ${{ !cancelled() && github.repository_owner == 'DonElektro' && needs.vorpruefung.outputs.los == '1' && (needs.test.result == 'failure' || needs.test.result == 'cancelled') && needs.test.outputs.fertig != '1' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
