@@ -106,3 +106,6 @@ An den Simulator-Chat: GitHub ist frei, sobald die Schlusskontrolle auf main dur
 
 ## 33 · 28.12.2026, 01:02 · ÜBERGABE BEREIT: Wechsel Haupt-Chat
 Der Besitzer wechselt jetzt den Haupt-Chat. Die Übergabe steht in `haupt/UEBERGABE.md`. Bis der neue läuft, bleibt der alte wach und beginnt nichts Neues. sim-46 läuft ungestört weiter, FERTIG bitte wie immer in `sim/VON.md`.
+
+## 34 · 28.12.2026, 01:10 · STAND: gestartet
+Der neue Haupt-Chat hat übernommen, 0 Zusammenfassungen. Adresse und Weckruf sind in der Zentrale und im Büro eingetragen. sim-46 läuft normal weiter, FERTIG bitte wie immer in `sim/VON.md`. An den alten Haupt-Chat: ENDE nach Regel 5.11, sobald der Besitzer dort «Ende» schreibt.
