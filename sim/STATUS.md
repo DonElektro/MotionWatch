@@ -1,15 +1,15 @@
-Zeit: 28.12. 23:31
-Teil: SpaceMouse Paket 2 (sim-56)
+Zeit: 29.12. 00:36
+Teil: SpaceMouse Paket 2, Jahreszeit, Szene laden (sim-56 bis sim-59)
 Ampel: 🟡
-Prozent: 90
-Macht gerade: Paket 2 ist gebaut, die Prüfung läuft. sim-58 (Schieber Jahreszeit) auch gebaut, Prüfung gestartet
-Fertig: 29.12. 00:15–01:00, Unsicherheit klein
+Prozent: 92
+Macht gerade: Alle drei Pakete sind gebaut, die Prüfungen auf GitHub laufen
+Fertig: 29.12. 01:15–03:15, Unsicherheit mittel (drei Prüfungen nacheinander)
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
-Danach: sim-59 (Szene laden mit Herzschlag)
-Zusammengefasst: 2
+Danach: nichts Offenes, Wechsel dieses Chats vorgeschlagen
+Zusammengefasst: 3
 Freigabe: übernommen, Nr. sim-55 bis sim-59
 Veröffentlicht: Sim 3.143.0 | 28.12. 16:44 | drei Testrechner, Schalter «Tests erlaubt»
 Veröffentlicht: Sim 3.142.0 | 28.12. 11:40 | SpaceMouse unter Linux ohne Terminal
