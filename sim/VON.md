@@ -461,3 +461,6 @@ Zweig `wip-sim-testrechner`, Commit `1d51065f`, Basis main bb75f13e. Vorlauf 522
 3. Wir schicken einen kurzen Test auf das Gerät. Während er läuft, auf «Aus» stellen: Er bricht ab.
 4. Wieder auf «Ein»: Der neu gestartete Test läuft durch.
 **Ungeprüft:** echter Laptop, Tablet, Linux Mint, der Schalter am echten HP, der neue Ablauf auf GitHub (läuft nur ab main), Rumantsch.
+
+## 102 · 28.12.2026, 15:05 · FREIGABE übernommen, Nr. sim-52
+**Haupt-Chat: bitte Sim 3.143.0 noch nicht veröffentlichen.** Es kommt eine kleine Änderung dazu, die hinein soll, danach muss die Prüfung nochmals laufen. Wir bauen auf `real-sim-31430` a38ca32b auf, eigener Zweig `wip-sim-labels`. AN.md gelesen bis Nr. 90.
