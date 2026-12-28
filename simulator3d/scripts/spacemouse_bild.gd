@@ -51,20 +51,28 @@ func setze_k(neu: float) -> void:
 
 func zeigen_ob(an: bool) -> void:
 	"""jedes Bild von spacemouse.gd: sichtbar, am Platz, neu gezeichnet nur bei Änderungen"""
+	var l = sm.labor()
+	if an and l != null and not (l._w["area"] as Control).is_visible_in_tree():
+		an = false                                            # Labor am Handy: das Bedienfeld füllt den Bildschirm
 	if visible != an:
 		visible = an
 	if not an:
 		return
 	var vs := get_viewport().get_visible_rect().size
 	var kn := clampf(minf(vs.x * 0.36 / GR.x, vs.y * 0.36 / GR.y), 0.6, 1.5)
+	var oben := vs.y * 0.42 if vs.x < 600.0 else vs.y - GR.y * kn - 84.0      # (Handy: über dem Steuerkreuz)
+	if l != null:                                            # im Labor zwischen der Info und der Knopfreihe
+		var ib: Control = l._w["info_box"]
+		oben = ib.get_global_rect().end.y + 6.0 if ib.visible else 12.0
+		kn = clampf(minf(kn, ((l._w["viewbar"] as Control).get_global_rect().position.y - oben - 6.0) / GR.y), 0.5, 1.5)
 	if kn != k or size != GR * kn:
 		setze_k(kn)
-	position = Vector2(12.0, maxf(8.0, vs.y - size.y - 84.0))
+	position = Vector2(12.0, maxf(8.0, oben))
 	auffrischen()
 
 
 func auffrischen() -> void:
-	var s := "%s|%s|%s|%s|%s|%s|%s" % [belegung(), sm._seit.keys(), sm.stick(), sm.sperre, sm.main.sm_tasten, gewaehlt, T.version]
+	var s := "%s|%s|%s|%s|%s|%s|%s|%s" % [belegung(), sm.labor() != null and sm.labor().pro(), sm._seit.keys(), sm.stick(), sm.sperre, sm.main.sm_tasten, gewaehlt, T.version]
 	if s != _stand:
 		_stand = s
 		queue_redraw()
@@ -83,7 +91,7 @@ func text_von(taste: String) -> String:
 		return T.t("Beenden") if b == "ansicht" and sm.labor() == null else T.t("Stopp")
 	var kurz: String = sm.bel.name_von(b, sm.bel.funktion(b, taste))
 	if taste in sm.HALTE:
-		var h: String = {"ALT": T.t("Kopf") if b == "ansicht" else (T.t("Blick") if b == "laufroboter" else ""), "CTRL": T.t("Fahren"),
+		var h: String = {"ALT": T.t("Kopf") if b == "ansicht" else (T.t("Blick") if b == "laufroboter" and (gross or (sm.labor() != null and sm.labor().pro())) else ""), "CTRL": T.t("Fahren"),
 				"SHIFT": T.t("Körper") if b == "laufroboter" else ""}[taste]
 		if h != "":
 			return T.t("halten: %s", [h]) + ("\n" + kurz if kurz != "" else "")
@@ -163,8 +171,14 @@ func _taste(n: String) -> void:
 	draw_colored_polygon(p, _farbe(n))
 	draw_polyline(p + PackedVector2Array([p[0]]), Color("#0c1015"), 1.0, true)
 	var fo := UI.heading_font()
-	var br := fo.get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
-	draw_string(fo, mitte_von(n) + Vector2(-br * 0.5, 3.0), n, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, f)
+	var gs := 7 if n.length() > 2 else 9
+	var br := fo.get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, gs).x
+	if n == "SHIFT":                                              # steht auf dem Gerät hochkant
+		draw_set_transform(mitte_von(n) * k, -PI * 0.5 - 0.12, Vector2(k, k))
+		draw_string(fo, Vector2(-br * 0.5, 2.5), n, HORIZONTAL_ALIGNMENT_LEFT, -1, gs, f)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(k, k))
+	else:
+		draw_string(fo, mitte_von(n) + Vector2(-br * 0.5, 3.0), n, HORIZONTAL_ALIGNMENT_LEFT, -1, gs, f)
 	var r := zeile_rect(n)
 	var b := StyleBoxFlat.new()
 	b.set_corner_radius_all(6)

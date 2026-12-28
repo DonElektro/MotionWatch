@@ -4,6 +4,14 @@ Stand: 28.12.2026 · Version **3.143.0** · MoveEye **5.42.1** · Gehäuse **6.3
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
+## NÄCHSTE VERSION (Nr. sim-55): SpaceMouse komplett, Paket 1 (Tasten, Bild der Maus, eigene Belegung)
+- `scripts/spacemouse_belegung.gd`: drei Belegungen (ansicht, laufroboter, fahrzeug), `STANDARD`, `FUNKTIONEN` (Liste im Fenster), `tun()` / `halten()`. Eigenes in `main.sm_tasten`, nur Abweichungen.
+- `scripts/spacemouse.gd`: kurz / lang / halten (`_tasten`, `_gehalten`), `stick()` = was die Kappe gerade bewegt. ALT = Kopf und Stange (Labor: Blick und Arm), CTRL = Fahren, SHIFT = Körper.
+  **Geändert gegenüber sim-39:** Im Labor steuert die SpaceMouse jetzt Roboter, aber nur, solange CTRL oder SHIFT (oder ALT für den Blick) gehalten wird. Unterbruch über 0,5 s = losgelassen, danach zählt eine Taste erst neu gedrückt.
+- `scripts/spacemouse_bild.gd` (nach dem echten Gerät gezeichnet, Punkte in `UMRISS` / `FORM`) und `scripts/spacemouse_fenster.gd` («Eigene Belegung»).
+- Anschluss: `roboter_steuerung.gd _spacemouse()`, `roboter_pro_arm.gd hoeher()`, `rover_pad.gd`. Der Schalter heisst neu «Kopf, Rover und Roboter steuern».
+- **Offen:** am echten Gerät ungeprüft; Rumantsch nicht gegengelesen; Paket 2 (Belegung «Spiel», Nr. sim-56).
+
 ## NEU 3.143.0 (real-sim-31430, 28.12.2026; Nr. sim-51): drei Testrechner, Schalter «Tests erlaubt»
 - Karte «Simulator-PC» (`scripts/hp_kiosk.gd`): Knopf «Tests erlaubt: Ein / Aus», nur wenn der PC den Schalter hat (`hp_knoepfe.sh info` → `tests`; `hp_knoepfe.sh tests ein|aus`).
 - Der Schalter selbst: `werkzeuge/test_runner/tests_schalter.sh`, Dienst `moveeye-tests`, kommt mit HP_FASSUNG 13. Alles Weitere: `werkzeuge/test_runner/ANLEITUNG.md`.

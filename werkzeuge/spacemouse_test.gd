@@ -761,6 +761,9 @@ func _bilder() -> void:
 	RenderingServer.render_loop_enabled = false                  # nur die Bilder selbst zeichnen (mit --fixed-fps 60)
 	main.set_hour(12.0) if main.has_method("set_hour") else null
 	await wait(0.5)
+	if OS.get_environment("SM_NUR") == "maus":
+		await _bilder_maus(o)
+		return
 	_rad(4)
 	var z: Label = sm._w["zeile"]
 	for g in [["pc", Vector2i(1600, 900)], ["handy", Vector2i(390, 844)]]:

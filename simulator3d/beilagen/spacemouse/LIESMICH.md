@@ -8,15 +8,36 @@ Im Paket: `MoveEyeSim3D/spacemouse/spacemouse.exe` (Windows) bzw. `MoveEyeSim3D/
 
 ## Bedienung
 
-| | Ansicht | Kopf und Rover |
-|---|---|---|
-| Kappe schieben | Ansicht verschieben | vor / zurück fahren, seitlich = drehen |
-| Kappe drehen und kippen | Ansicht drehen und neigen | Kopf von MoveEye drehen und neigen |
-| FIT | Ansicht zurücksetzen | – |
-| 1 · 2 · 3 · 4 | – | Licht · IR · Foto · Folgen |
+**Kappe:** Ohne gehaltene Taste bewegt sie die Ansicht. Halten und die Kappe bewegen, Loslassen heisst immer zurück zur Ansicht, und
+was fährt, bleibt stehen:
 
-**MENU** wechselt zwischen beiden (ausgeschaltete werden übersprungen). Im Roboter-Labor gilt immer die Ansicht; der Roboter wird
-nicht gesteuert.
+| Halten | Kappe bewegt |
+|---|---|
+| ALT | Kopf von MoveEye, hochziehen / runterdrücken = Stange höher / tiefer. Im Roboter-Labor Blick und Kamera-Arm (Vierbeiner Pro) |
+| CTRL | Fahren: Rover, Fahrzeug oder Laufroboter |
+| SHIFT | Körper des Laufroboters verschieben und neigen |
+
+Dafür muss **Kopf, Rover und Roboter steuern** eingeschaltet sein.
+
+**Tasten:** drei Belegungen, sie wechseln von selbst.
+
+| Taste | Ansicht | Laufroboter (Labor) | Fahrzeug (Labor) |
+|---|---|---|---|
+| 1 | Licht | Gehen ein / aus | nächste Lenkart |
+| 2 | IR-Licht | nächste Gangart | Tempo höher |
+| 3 | Foto | Körper verschieben | Tempo tiefer |
+| 4 | Folgen | neu aufstellen | neu hinstellen |
+| T | von oben | von oben | von oben |
+| F | von vorne, lang: hinten | freie Ansicht | freie Ansicht |
+| R | von rechts, lang: links | von der Seite | von der Seite |
+| ROLL | um 90° drehen | Roboter-Kamera | Roboter-Kamera |
+| ROT | Drehen sperren | Drehen sperren | Drehen sperren |
+| FIT | Ansicht zurück | Ansicht zurück | Ansicht zurück |
+| ALT kurz | Kopfkamera / frei | Pause | Pause |
+| ESC | Erkunden oder Flug beenden | Stopp | Stopp |
+
+**MENU** kurz wechselt: ausserhalb des Labors Ansicht / Kopf und Rover, im Labor Roboter / Ansicht. **MENU lang** blendet das kleine
+Bild der Maus ein und aus. Mit **Eigene Belegung** (gleiche Gruppe) bekommt jede Taste ausser MENU und ESC eine andere Funktion.
 
 ## Mögliche Probleme
 
