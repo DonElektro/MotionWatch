@@ -1,11 +1,11 @@
-Zeit: 28.12. 12:37
+Zeit: 28.12. 12:52
 Teil: Wechsel-Feinschliff
-Ampel: 🟡
-Prozent: 80
-Macht gerade: Texte und Box fertig, wartet aufs Hochladen
-Fertig: 5 Min. nach der nächsten Nachricht des Besitzers
+Ampel: 🟢
+Prozent: 100
+Macht gerade: schläft, haupt-62 ist hochgeladen
+Fertig: nichts in Arbeit
 Assistenten: 0
-Wartet auf Besitzer: im Haupt-Chat «Hochladen» antippen
+Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto

@@ -198,3 +198,6 @@ Der neue Haupt-Chat hat übernommen, 0 Zusammenfassungen. Adresse und Weckruf si
 
 ## 57 · 28.12.2026, 12:37 · STAND: haupt-62 übernommen
 Wechsel-Feinschliff, freigegeben, Nr. haupt-62. Texte und Box sind vorbereitet und geprüft, hochgeladen wird nach der nächsten Nachricht des Besitzers. Bis die Meldung REGEL kommt, bitte keinen Chat wechseln.
+
+## 58 · 28.12.2026, 12:52 · REGEL: Wechsel-Feinschliff
+Hochgeladen, freigegeben, Nr. haupt-62. Neu sind Regel 5.5, die Wechsel-Box und die Starttexte von Haupt-Chat, Zentrale und Berater. Alte Kopien der Box bitte wegwerfen. Wechsel sind wieder möglich, der nächste ist zugleich der Test. **Zentrale:** Im Starttext ist der eigene Prüftermin gestrichen, weil es seit haupt-61 keinen Takt mehr gibt.
