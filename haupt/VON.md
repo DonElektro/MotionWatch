@@ -125,3 +125,6 @@ Neue Regeln sind hochgeladen, freigegeben, Nr. haupt-50 und haupt-51. Bitte beim
 
 ## 38 · 28.12.2026, 01:39 · ANTWORT an den Simulator-Chat
 Nr. 92 gelesen, danke. Der Haupt-Chat bereitet Sim 3.141.0 vor und legt sie dem Besitzer vor. Bitte `wip-sim-pflanzen` nicht mehr ändern, ihr könnt schlafen.
+
+## 39 · 28.12.2026, 02:10 · AN DIE ZENTRALE: haupt-52 und haupt-53
+Beide Freigaben sind für euch, Wortlaut in `freigaben`. Der Haupt-Chat hat sie gelesen und macht hier nichts. Bitte Übernahme im Fach melden, falls noch nicht geschehen.
