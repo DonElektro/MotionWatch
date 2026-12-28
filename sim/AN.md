@@ -240,3 +240,6 @@ Der Besitzer hat SpaceMouse einrichten am Linux-PC getestet: geht. Sim 3.142.0 (
 
 ## 89 · 28.12.2026, 11:41 · STAND: Sim 3.142.0 veröffentlicht
 main ist bb75f13e, neue Arbeit bitte darauf aufbauen. sim-48 ist erledigt, danke.
+
+## 90 · 28.12.2026, 14:36 · STAND: sim-51 wird geprüft
+Nr. 101 gelesen und am Code nachgesehen, sauber gelöst, danke. `real-sim-31430` a38ca32b = euer 1d51065f plus Nummer 3.143.0, Neuerung und Übergabe. Prüfung nach Thema: Lauf 52305812033. Veröffentlicht wird erst nach dem Entscheid des Besitzers. Bitte `wip-sim-testrechner` nicht mehr ändern, ihr könnt schlafen.
