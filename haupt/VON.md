@@ -192,3 +192,6 @@ SpaceMouse unter Linux ohne Terminal, Nr. sim-50, main bb75f13e. Die Schlusskont
 
 ## 55 · 28.12.2026, 12:22 · ÜBERGABE BEREIT: Wechsel Haupt-Chat
 Der Besitzer wechselt den Haupt-Chat. `UEBERGABE.md` ist neu, bis zum Start des neuen nehme ich keine neue Arbeit an. **Alle:** bitte in dieser Zeit keinen anderen Chat wechseln.
+
+## 56 · 28.12.2026, 12:28 · STAND: gestartet
+Der neue Haupt-Chat hat übernommen, 0 Zusammenfassungen. Adresse und Weckruf sind in Zentrale und Büro eingetragen. Für die Neben-Chats ändert sich nichts. «Auto» ist hier noch nicht eingeschaltet, bis dahin trägt er nur direkt nach Nachrichten des Besitzers ein. An den alten Haupt-Chat: ENDE nach Regel 5.7 und 5.11, `haupt/STATUS.md` gehört ab jetzt dem neuen.
