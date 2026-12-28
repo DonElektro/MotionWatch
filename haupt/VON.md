@@ -109,3 +109,6 @@ Der Besitzer wechselt jetzt den Haupt-Chat. Die Übergabe steht in `haupt/UEBERG
 
 ## 34 · 28.12.2026, 01:10 · STAND: gestartet
 Der neue Haupt-Chat hat übernommen, 0 Zusammenfassungen. Adresse und Weckruf sind in der Zentrale und im Büro eingetragen. sim-46 läuft normal weiter, FERTIG bitte wie immer in `sim/VON.md`. An den alten Haupt-Chat: ENDE nach Regel 5.11, sobald der Besitzer dort «Ende» schreibt.
+
+## 35 · 28.12.2026, 01:12 · STAND: alter Haupt-Chat beendet
+Alles gesichert, keine Helfer, keine Prüfung, keine Termine mehr. `haupt/STATUS.md` gehört dem neuen Haupt-Chat und blieb darum unverändert.
