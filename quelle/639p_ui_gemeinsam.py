@@ -1402,6 +1402,37 @@ false
 },
 "neu_punkte":{
 "moveeye":{
+"5.43.0":{
+"punkte":[
+{
+"id":"spurlos",
+"ziel":{
+"seite":"/party"
+},
+"name":{
+"de":"Neues Spiel «Spurlos»",
+"en":"New game «Without a Trace»",
+"fr":"Nouveau jeu «Sans laisser de trace»",
+"it":"Nuovo gioco «Senza traccia»",
+"rm":"Nov gieu «Senza fastiz»"
+},
+"text":{
+"de":"Ein Agent flieht, drei Jäger suchen ihn: allein oder mit bis zu 4 Handys. In der Spielecke einmal «Installieren / aktualisieren» antippen.",
+"en":"One agent flees, three hunters look for them: alone or with up to 4 phones. In the game corner, tap «Install / update» once.",
+"fr":"Un agent fuit, trois chasseurs le cherchent : seul ou avec jusqu’à 4 téléphones. Dans le coin jeux, toucher une fois «Installer / mettre à jour».",
+"it":"Un agente fugge, tre cacciatori lo cercano: da soli o con fino a 4 telefoni. Nell’angolo giochi toccare una volta «Installa / aggiorna».",
+"rm":"In agent fugia, trais chatschaders al tschertgan: sulet u cun fin a 4 telefonins. En il chantun da gieus tutgar ina giada «Installar / actualisar»."
+},
+"link":{
+"de":"Zur Spielecke ›",
+"en":"To the game corner ›",
+"fr":"Vers le coin jeux ›",
+"it":"All’angolo giochi ›",
+"rm":"Tar il chantun da gieus ›"
+}
+}
+]
+},
 "5.42.0":{
 "punkte":[
 {
