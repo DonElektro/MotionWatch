@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-28 16:43",
+ "generated": "2026-12-28 19:01",
  "versions": [
+  {
+   "version": "5.43.0",
+   "file": "webcam_bewegung_5_43_0.py",
+   "url": "",
+   "sha256": "494f879e3ffe682d738a04dcc50451b50a32c76e6d73c943f083084ca6827d2d",
+   "date": "2026-12-28 19:01",
+   "notes": "Spielecke: neues Spiel «Spurlos», allein oder mit bis zu 4 Handys und Monitor",
+   "size": 4012339,
+   "sig": "b73327e0bef2e976f66d7307d70a6f230173fcba204c83ebae175386402d4036d21cea8188fa43d6fe19afd13feee9aee6f86177cb4bb756d621734e6d9d7c05",
+   "data": {
+    "file": "moveeye_daten_5_43_0.zip",
+    "url": "",
+    "sha256": "59851def8e6037bfbcb57fde0f2808154c377b23004c51360a4d3048b5b4b270",
+    "size": 30029194,
+    "sig": "023818541ded22a066c39ec4d5f6b1f9e90ead5aacd27f780dd4178ef19994e8e50db20e677a620afb77806bbb2fa18d8d77f0e1054e9a5efe9398442242c605"
+   }
+  },
   {
    "version": "5.42.1",
    "file": "webcam_bewegung_5_42_1.py",
