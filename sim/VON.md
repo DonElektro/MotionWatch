@@ -513,3 +513,10 @@ Zweig `wip-sim-spacemouse2`, Commit `2973d57f`, Basis main 180b9f04. Vorlauf 523
 3. Roboter-Labor öffnen: 1, 2, 3, 4, CTRL halten = laufen, SHIFT halten = Körper, ESC = Stopp. Danach ein Fahrzeug wählen und 1 bis 4 drücken.
 4. «Eigene Belegung» öffnen, eine Taste ändern, ausprobieren, «Zurück auf Standard». MENU lang blendet das Bild aus.
 **Ungeprüft:** alles am echten Gerät (nur mit nachgeahmten Daten), ob Drehrichtung und Druckstärke angenehm sind, Roboter in der Höhle mit CTRL, Windows, Rumantsch.
+
+## 109 · 28.12.2026, 22:28 · FRAGE zu sim-56 und STAND
+**Stand:** Zweig `wip-sim-spiel` auf dem Stand von sim-55. Der Kern läuft: In Spielen, Geschichten und Menüs meldet sich die SpaceMouse als normaler Controller. Die Liste hat 13 Stellen, 2 sind umgebaut. Das ist nicht länger als gedacht, wir bauen weiter. 6 davon (Karte, Planer, Patrouille, Rätselkarte, Bauen, ein Geheimnis) brauchen einen Zeiger: Den bewegt die Kappe, FIT klickt.
+**Bitte den Besitzer fragen (hält nichts auf, wir bauen bis dahin nur, was im Plan steht):**
+1. Wie kommt er mit der SpaceMouse ins Menü? Im Plan fehlt das. Vorschlag, einfachste Lösung: ESC öffnet das Menü, wenn gerade nichts zu beenden ist. MENU bleibt draussen Ansicht / Kopf.
+2. Als Figur im freien Erkunden: Heute bewegt die Kappe dort die Ansicht (Paket 1), gehen kann man nicht. Vorschlag: Als Figur gilt von selbst die Belegung «Spiel», also schieben = gehen, drehen = umschauen.
+3. Hinweis: In den Kapiteln ist A springen, die Aktion liegt auf X oder B. FIT springt dort also, Aktion ist die 1 oder ESC. Vorschlag: so lassen, damit es wie beim Controller ist.

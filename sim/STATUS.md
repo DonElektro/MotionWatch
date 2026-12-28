@@ -1,9 +1,9 @@
-Zeit: 28.12. 22:21
+Zeit: 28.12. 22:28
 Teil: SpaceMouse Paket 2 (sim-56)
 Ampel: 🟡
-Prozent: 3
-Macht gerade: Paket 1 (sim-55) fertig gemeldet, wartet aufs Veröffentlichen. Paket 2: schreibt die Liste, was heute nur mit Maus oder Tastatur geht
-Fertig: 29.12. 02:00–06:00, Unsicherheit gross bis die Liste da ist
+Prozent: 30
+Macht gerade: Paket 1 (sim-55) fertig gemeldet, wartet aufs Veröffentlichen. Paket 2: Kern läuft, baut die Liste ab (2 von 13 Stellen)
+Fertig: 29.12. 01:30–04:00, Unsicherheit gross
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
