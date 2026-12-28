@@ -1,6 +1,6 @@
 Zeit: 28.12. 02:07
 Teil: Pflanzen-Schalter (sim-46)
-Ampel: 🟢
+Ampel: 🟡
 Prozent: 100
 Macht gerade: schläft, Pflanzen-Schalter ist fertig gebaut und geprüft (VON.md Nr. 92), Veröffentlichen nicht freigegeben
 Fertig: fertig, wartet auf den Haupt-Chat
