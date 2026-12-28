@@ -1402,6 +1402,37 @@ false
 },
 "neu_punkte":{
 "moveeye":{
+"5.44.0":{
+"punkte":[
+{
+"id":"spurlospad",
+"ziel":{
+"seite":"/party"
+},
+"name":{
+"de":"Spurlos: das iPad zeigt den QR-Code",
+"en":"Without a Trace: the iPad shows the QR code",
+"fr":"Sans laisser de trace : l’iPad montre le code QR",
+"it":"Senza traccia: l’iPad mostra il codice QR",
+"rm":"Senza fastiz: l’iPad mussa il code QR"
+},
+"text":{
+"de":"Am iPad «Raum als Monitor öffnen» tippen, die Handys scannen und wählen Agent oder Jäger. In der Spielecke einmal «Installieren / aktualisieren» antippen.",
+"en":"On the iPad tap «Raum als Monitor öffnen», the phones scan and choose agent or hunter. In the game corner, tap «Install / update» once.",
+"fr":"Sur l’iPad, toucher «Raum als Monitor öffnen», les téléphones scannent et choisissent agent ou chasseur. Dans le coin jeux, toucher une fois «Installer / mettre à jour».",
+"it":"Sull’iPad toccare «Raum als Monitor öffnen», i telefoni scansionano e scelgono agente o cacciatore. Nell’angolo giochi toccare una volta «Installa / aggiorna».",
+"rm":"Sin l’iPad tutgar «Raum als Monitor öffnen», ils telefonins scannan e tschernan agent u chatschader. En il chantun da gieus tutgar ina giada «Installar / actualisar»."
+},
+"link":{
+"de":"Zur Spielecke ›",
+"en":"To the game corner ›",
+"fr":"Vers le coin jeux ›",
+"it":"All’angolo giochi ›",
+"rm":"Tar il chantun da gieus ›"
+}
+}
+]
+},
 "5.43.0":{
 "punkte":[
 {

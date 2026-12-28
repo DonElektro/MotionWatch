@@ -5,6 +5,8 @@
      (nur der Wirt sendet «bild», die Markierungen der Jäger gehen nie an ihn), wartende Anfragen begrenzt.
   2. Browser (Playwright) gegen ein echtes MoveEye (--headless --demo): 4 Handys und ein Monitor spielen ganze Partien in der
      kleinen und der grossen Stadt, dazwischen laden zwei neu und kommen zurück; ein Handy tritt über die QR-Adresse bei.
+     Danach dasselbe mit dem Monitor als Wirt («Raum als Monitor öffnen»): zwei tippen gleichzeitig auf «Agent», gestartet wird am Handy des
+     Agenten und am Monitor, Monitor und Handy des Agenten laden mitten im Spiel neu; sein Ort stimmt immer und bleibt für die anderen geheim.
   3. Sicherheit: ein veränderter Wirt schickt HTML und Unsinn in allen Feldern, ebenso ein veränderter Gast -> nichts davon läuft
      oder erscheint, kein JavaScript-Fehler; der Ort des Agenten steht nie zu früh im Bild.
 
@@ -91,6 +93,11 @@ def vermittlung_pruefen(ns):
     t0 = time.time(); ok(api("info")[0] == 200 and time.time() - t0 < 1, "andere Anfragen antworten dabei sofort")
     api("senden", {"code": code, "token": B["token"], "t": "bef", "d": {}}); fs[-1].join(3)
     ok(len(fertig) == 10 and SL["warter"] == 0, "eine Nachricht weckt die wartende Anfrage")
+    st, C = api("neu", {}); gs = [api("beitreten", {"code": C["code"]})[1]["token"] for _ in range(2)]
+    api("senden", {"code": C["code"], "token": gs[0], "t": "mark", "d": {"m": [1]}}); api("senden", {"code": C["code"], "token": C["token"], "t": "bild", "d": {"agp": "g2"}})
+    sicht = [[m[1] for m in api("holen", args={"code": C["code"], "token": t, "nr": 0})[1]["m"]] for t in gs]
+    ok(sicht == [["bild"], ["bild"]], "Monitor als Wirt: der Agent an seinem Handy bekommt keine Markierungen")
+    ok(all(api("senden", {"code": C["code"], "token": C["token"], "t": "bild", "d": {"agp": x}})[0] == 200 for x in (["g2"], {}, 5, "a", "g99")), "Unsinn als Platz des Agenten stört nicht")
     lan = lan_ip()
     if not lan:
         ns["lan_guest_ip"] = lambda ip, fwd="": not fwd
@@ -159,6 +166,71 @@ def partie(handys, monitor, gross, rnd, neu_laden):
     ok(not leck, "der Ort des Agenten steht nie zu früh im Bild")
 
 
+def monitor_partie(m, h, rnd, neu_laden):
+    """Monitor ist der Wirt, h[0] das Handy des Agenten. Rückgabe: Mal, wo der Ort falsch oder bei anderen sichtbar war"""
+    alle = [m] + h; schlecht = []; ende = time.time() + 300; n = 0
+    for pg in alle:
+        pg.wait_for_function("SP.P && SP.P.ph !== 'lobby' && (SP.rolle !== 'agent' || SP.S)", timeout=15000)
+    while time.time() < ende and m.evaluate("SP.S.ph") != "ende":
+        for i, pg in enumerate(h):
+            pg.bring_to_front()
+            if i or m.evaluate("SP.S.ph") == "agent":
+                zug(pg, rnd)
+            if m.evaluate("SP.S.ph") == "ende":
+                break
+            w = m.evaluate("[SP.S.r, SP.S.via.length, SP.hier(SP.S)]"); a = h[0].evaluate("SP.S && [SP.S.r, SP.S.via.length, SP.hier(SP.S)]")
+            if a and a[:2] == w[:2] and a[2] != w[2]:
+                schlecht.append("Agent sieht den falschen Ort")
+            for pg2 in h[1:] + [m]:
+                x = pg2.evaluate("[SP.P.weg, SP.P.zeig, SP.P.via.length, SP.szene && SP.szene.agent, SP.P.ph, SP.rolle, SP.ZEIGT]")
+                if x[4] != "ende" and (x[0] is not None or (x[3] is not None and x[2] not in x[6]) or any(int(r) > x[2] for r in x[1])) or x[5] == "agent":
+                    schlecht.append("Ort zu früh sichtbar")
+            if any(pg2.evaluate("SP.S !== null || SP.ks !== ''") for pg2 in h[1:]):
+                schlecht.append("Jäger hat Geheimes")
+        n += 1
+        if n == 3 and neu_laden and m.evaluate("SP.S.ph") != "ende":
+            neu_laden = False
+            for pg in (h[0], m, h[1]):
+                pg.bring_to_front(); vor = pg.evaluate("SP.S && SP.hier(SP.S)"); pg.reload(); pg.tap("#weiter")
+                pg.wait_for_function("SP.P && SP.P.ph !== 'lobby' && (SP.rolle !== 'agent' || SP.S)", timeout=15000)
+                if vor is not None and pg.evaluate("SP.hier(SP.S)") != vor:
+                    schlecht.append("nach dem Neuladen ist der Ort anders")
+    m.wait_for_timeout(1500)
+    e = [pg.evaluate("SP.P.ph + SP.P.grund + SP.P.r + SP.P.weg") for pg in alle]
+    ok(len(set(e)) == 1 and e[0].startswith("ende"), f"Monitor als Wirt: Partie fertig, auf allen fünf Geräten gleich ({e[0][:16]})")
+    ok(not schlecht, "Ort des Agenten: an seinem Handy richtig, bei allen anderen geheim " + " · ".join(sorted(set(schlecht))))
+    return neu_laden
+
+
+def monitor_wirt_pruefen(seite, spiele, haupt, rnd):
+    m = seite("iPad", spiele, (1180, 820)); ok(m.is_visible("#neuM"), "«Raum als Monitor öffnen» steht gleich auf der Startseite")
+    m.tap("#neuM"); m.wait_for_selector("#lQr svg"); code = m.inner_text("#code"); adr = m.evaluate("c => SP.raumAdresse(c)", code)
+    ok(adr == spiele + "#raum-" + code.lower() + "-m" and m.evaluate("document.querySelector('#lQr').getBoundingClientRect().width") > 300, f"iPad: grosser QR-Code {adr}")
+    m.tap("#los"); ok("kein Agent" in m.inner_text("#info"), "Start ohne Agent: Hinweis")
+    h = [seite(f"Handy {i + 1}", adr) for i in range(4)]
+    ok(h[0].is_visible("#raumAg") and h[0].is_visible("#raumJa") and not h[0].is_visible("#raumM"), "nach dem Scannen: «Ich bin der Agent» oder «Ich bin Jäger»")
+    for pg in h[:2]:                                                      # zwei wollen Agent sein
+        pg.evaluate("document.querySelector('#raumAg').click()")
+    for pg in h[2:]:
+        pg.bring_to_front(); pg.tap("#raumJa"); pg.wait_for_function("SP.P")
+    for pg in h[:2]:
+        pg.bring_to_front(); pg.wait_for_function("SP.P && SP.P.agda && (SP.rolle === 'agent' || SP.ks === '')")
+    r = [pg.evaluate("SP.rolle") for pg in h]; ok(sorted(r) == ["agent", "jaeger", "jaeger", "jaeger"], f"zwei tippen «Agent»: genau einer ist es ({r[:2]})")
+    zweiter = h[r[:2].index("jaeger")]; ok("schon jemand" in zweiter.inner_text("#info"), "der andere erfährt es und ist Jäger")
+    h.sort(key=lambda pg: pg.evaluate("SP.rolle") != "agent"); m.bring_to_front(); m.wait_for_function("SP.P.jz === 3")
+    ok("4 von 4" in m.inner_text("#lDa"), "iPad zeigt «Schon da: 4 von 4»")
+    h[0].bring_to_front(); h[0].tap("#rollen button"); h[0].wait_for_function("SP.rolle === 'jaeger'"); h[0].locator("#rollen button").first.tap(); h[0].wait_for_function("SP.rolle === 'agent'")
+    ok(True, "Agent gibt die Rolle ab und nimmt sie wieder")
+    h[0].tap("#los"); rest = monitor_partie(m, h, rnd, True)               # gestartet am Handy des Agenten
+    m.bring_to_front(); m.locator("#mKn button").nth(1).tap(); m.wait_for_selector("#lobby:not([hidden])"); m.locator("#lobby .stadtw button").nth(1).tap(); m.wait_for_timeout(300); m.tap("#los")
+    rest = monitor_partie(m, h, rnd, rest); ok(not rest, "Agent, Monitor und Jäger laden mitten im Spiel neu und spielen weiter")
+    h[0].bring_to_front(); h[0].locator("#kn button").first.tap(); m.wait_for_function("SP.P.ph === 'agent' && SP.P.r === 1"); ok(True, "«Nochmals» am Handy des Agenten")
+    m.bring_to_front(); m.tap("#menue2"); m.tap("#mRollen"); m.tap("#mRollen"); m.wait_for_selector("#lobby:not([hidden])"); h[0].wait_for_function("SP.P.ph === 'lobby'"); ok(True, "am Monitor abbrechen: alle sind wieder bei den Rollen")
+    f = [x for p in h + [m] for x in p.fehler]; ok(not f, "Monitor als Wirt: keine JavaScript-Fehler" + "".join(" " + x for x in f[:3]))
+    for p in h + [m]:
+        p.context.close()
+
+
 def browser_pruefen(datei, ms):
     print(f"2. Vier Handys und ein Monitor gegen ein echtes MoveEye (--headless --demo), {ms} ms Verzögerung", flush=True)
     from rechte_schutz_test import Geraet, PASSWORT
@@ -199,6 +271,9 @@ def browser_pruefen(datei, ms):
             a.bring_to_front(); a.locator("#kn button").nth(1).tap(); a.wait_for_selector("#lobby:not([hidden])")
             partie(h, m, True, rnd, True)
             f = [x for p in h + [m] for x in p.fehler]; ok(not f, "keine JavaScript-Fehler" + "".join(" " + x for x in f[:3]))
+            for p in h + [m]:
+                p.context.close()
+            print("   Monitor als Wirt", flush=True); monitor_wirt_pruefen(seite, spiele, haupt, rnd)
             # 3. veränderte Geräte
             print("3. Sicherheit", flush=True)
             st, A = g.req("/spurlosfern/neu", {}); opfer = seite("Opfer", haupt + "#raum-" + A["code"].lower()); opfer.tap("#raumJ"); opfer.wait_for_timeout(500)
@@ -211,6 +286,23 @@ def browser_pruefen(datei, ms):
             for d in ({"id": BOESE}, {"id": "hunter01", "sid": "", "name": BOESE, "av": BOESE, "bef": [{"a": "nimm", "i": BOESE, "n": 1}, {"a": "nimm", "i": 0, "n": 2}, {"a": "zug", "z": BOESE, "i": 0, "n": 3}, BOESE, None]}):
                 g.req("/spurlosfern/senden", {"code": w.inner_text("#code"), "token": B["token"], "t": "bef", "d": d}); w.wait_for_timeout(300)
             ok(not w.fehler and not w.evaluate("window.__xss || document.querySelectorAll('.eingeschleust, img[src=x]').length") and "<" not in w.inner_text("#rollen"), "veränderter Jäger: beim Wirt läuft nichts Fremdes" + "".join(" " + x for x in w.fehler[:2]))
+            w = seite("Wirt-Monitor", haupt, (1180, 820)); w.tap("#neuM"); w.wait_for_selector("#lQr svg"); c = w.inner_text("#code"); KS, MK = "ab" * 16, "kennzei1"
+            def gast(**d):
+                g.req("/spurlosfern/senden", {"code": c, "token": T, "t": "bef", "d": d}); w.wait_for_timeout(300)
+            T = g.req("/spurlosfern/beitreten", {"code": c})[1]["token"]; gast(id="agent001", sid="", ks=KS, bef=[{"a": "nimm", "i": 3, "mk": MK, "n": 1}])
+            T = g.req("/spurlosfern/beitreten", {"code": c})[1]["token"]; gast(id="hunter01", sid="", ks="cd" * 16, bef=[{"a": "nimm", "i": 3, "mk": "kennzei2", "n": 1}])
+            ok(w.evaluate("SP.P.ag") == MK, "veränderter Jäger kann dem Agenten die Rolle nicht wegnehmen")
+            w.tap("#los"); w.wait_for_function("SP.S.ph === 'agent'"); z = w.evaluate("SP.agentZuege(SP.S)[0]")
+            for k in ({}, {"ks": "cd" * 16}, {"ks": BOESE}):              # fremder Zug unter dem Namen des Agenten
+                gast(id="agent001", sid="", bef=[{"a": "flieh", "z": z["z"], "v": z["v"], "n": 50}], **k)
+            gast(id="hunter01", sid="", bef=[{"a": "flieh", "z": z["z"], "v": z["v"], "n": 51}, {"a": "nimm", "i": 3, "mk": "kennzei2", "n": 52}, {"a": "lobby", "n": 53}, {"a": "start", "n": 54}], ks="cd" * 16)
+            ok(w.evaluate("SP.S.ph === 'agent' && SP.S.via.length === 0 && SP.P.r === 1") and w.evaluate("SP.P.ag") == MK, "ohne den Schlüssel des Agenten geht kein Zug in seinem Namen")
+            gast(id="agent001", sid="", ks=KS, bef=[{"a": "flieh", "z": BOESE, "v": BOESE, "n": 60}, {"a": "flieh", "z": 999, "v": "f", "n": 61}, {"a": "flieh", "z": z["z"], "v": [z["v"]], "n": 62}])
+            ok(w.evaluate("SP.S.via.length") == 0, "unmögliche Züge des Agenten werden abgelehnt")
+            gast(id="agent001", sid="", ks=KS, bef=[{"a": "flieh", "z": z["z"], "v": z["v"], "n": 63}])
+            ok(w.evaluate("SP.S.via.length") == 1 and not w.fehler, "der echte Agent zieht" + "".join(" " + x for x in w.fehler[:2]))
+            import hashlib
+            ok(all(w.evaluate("t => SP.sha256(t).map(x => x.toString(16).padStart(8, '0')).join('')", t) == hashlib.sha256(t.encode()).hexdigest() for t in ("", "abc", "x" * 55, "y" * 56, "z" * 130)), "Schlüsselstrom: SHA-256 rechnet richtig")
             br.close()
         ok(g.log().lower().count("spurlos") <= 3, "Protokoll sparsam")
     finally:

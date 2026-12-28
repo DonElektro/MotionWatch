@@ -6,18 +6,20 @@
 #@ Tests: werkzeuge/spurlos_fern_test.py, sl_selftest
 #@ Entscheide: «Spurlos» in die Spielecke, der Pi vermittelt nur (Besitzer 28.12.2026); Texte vorerst nur Deutsch (im Spiel)
 # ----------------------------------------------------------------------------
-# Der Pi rechnet das Spiel NICHT: das Gerät, das den Raum eröffnet (Platz «a», meist der Agent), rechnet; die anderen schicken Befehle.
+# Der Pi rechnet das Spiel NICHT: das Gerät, das den Raum eröffnet (Platz «a»: der Monitor oder das Handy des Agenten), rechnet; die anderen schicken Befehle.
 # Je Platz und Thema liegt hier nur die NEUSTE Nachricht (kein Verlauf, nichts auf der Platte). Wer was sendet und bekommt, prüft der Pi:
-#   bild  nur von «a», an alle anderen     (öffentlicher Stand; der Ort des Agenten steht erst drin, wenn er sich zeigen muss)
-#   bef   nur von den anderen, nur an «a»  (Befehle der Jäger, Lebenszeichen des Monitors)
-#   mark  nur von den anderen, nie an «a»  (Markierungen der Jäger: das Gerät des Agenten bekommt sie gar nicht)
+#   bild  nur von «a», an alle anderen     (öffentlicher Stand; der Ort des Agenten steht erst offen drin, wenn er sich zeigen muss)
+#         Ist der Monitor der Wirt, steht der Ort für das Handy des Agenten verschlüsselt drin («geh»; den Schlüssel schickt es selbst mit «bef», also nur
+#         an «a»), und «agp» nennt seinen Platz: dorthin gehen keine Markierungen.
+#   bef   nur von den anderen, nur an «a»  (Befehle der Jäger und des Agenten, Lebenszeichen eines Monitors)
+#   mark  nur von den anderen, nie an «a»  (Markierungen der Jäger: und nie an den Platz des Agenten)
 # Der Inhalt «d» ist für den Pi undurchsichtig – jede Seite prüft im Spiel selbst alles, was von der anderen kommt (pruefeBild, wirtHoert).
 #   POST neu                           -> {ok, code, token}                 Raum eröffnen (Platz a)
 #   POST beitreten {code[, token]}     -> {ok, token} | besetzt | weg       mit Token: zurück auf den eigenen Platz
 #   POST senden {code, token, t, d}    -> {ok}                              t = Thema, d = JSON-Objekt, höchstens 8 KiB
 #   GET  holen ?code&token&nr          -> {ok, nr, m: [[platz, t, d], …]}   alles Neuere als nr; wartet bis 15 s, wenn es nichts gibt
 #   GET  info                          -> {ok, offen, max, port}            port = Spiele-Port (dort braucht es im WLAN keine Anmeldung)
-# Wege, Grössen und Prüfungen wie 639zzra. Den QR-Code zeichnet das Spiel selbst (Adresse + #raum-CODE, nie ein Token).
+# Wege, Grössen und Prüfungen wie 639zzra. Den QR-Code zeichnet das Spiel selbst (Adresse + #raum-CODE, beim Monitor als Wirt #raum-CODE-m, nie ein Token).
 # Fäden: je Platz wartet nur die neuste Anfrage, zusammen höchstens SL_GRENZEN["warter"] – sonst kommt die Antwort sofort.
 # ----------------------------------------------------------------------------
 SPURLOS_PY = r'''import hmac
@@ -78,7 +80,8 @@ def _sl_neues(R, ich, nr):
         if p == ich:
             continue
         for t, (n, d) in P["post"].items():
-            if n > nr and ((ich == "a") == (t == "bef")):          # «bef» nur an a; «bild» und «mark» nur an die anderen
+            if n > nr and ((ich == "a") == (t == "bef")) and not (t == "mark" and ich == R.get("agent")):
+                # «bef» nur an a; «bild» und «mark» nur an die anderen, die Markierungen der Jäger nie an den Agenten
                 m.append((n, p, t, d))
     m.sort(key=lambda x: x[0])
     return [[p, t, d] for _n, p, t, d in m]
@@ -145,6 +148,9 @@ def sl_api(op, methode, args, d, ip="?", warten=True):
                 return 400, {"ok": False, "fehler": "daten"}
             if len(json.dumps(d["d"])) > SL_GRENZEN["gross"]:
                 return 413, {"ok": False, "fehler": "gross"}
+            if t == "bild":                                                # der Monitor als Wirt nennt den Platz des Agenten
+                p = d["d"].get("agp")
+                R["agent"] = p if isinstance(p, str) and p in R["plaetze"] and p != "a" else None
             R["nr"] += 1
             P["post"][t] = (R["nr"], d["d"])
             SL["cond"].notify_all()
@@ -262,6 +268,9 @@ def sl_selftest():
         z = G(c, g[2])[1]; assert z["m"] == [["a", "bild", {"n": 1}], ["g1", "mark", {"m": [3]}]] and G(c, g[2], z["nr"])[1]["m"] == []
         t0 = time.time(); threading.Timer(.2, lambda: P("senden", {"code": c, "token": a, "t": "bild", "d": {"n": 2}})).start()
         y = G(c, g[2], z["nr"], True)[1]; assert y["m"] == [["a", "bild", {"n": 2}]] and .1 < time.time() - t0 < 3
+        assert P("senden", {"code": c, "token": a, "t": "bild", "d": {"n": 3, "agp": "g3"}})[0] == 200 and [m[1] for m in G(c, g[2])[1]["m"]] == ["bild"]
+        assert [m[1] for m in G(c, g[3])[1]["m"]] == ["mark", "bild"]       # Agent am eigenen Handy (Platz g3): keine Markierungen, die Jäger schon
+        assert P("senden", {"code": c, "token": a, "t": "bild", "d": {"agp": ["g3"]}})[0] == 200 and len(G(c, g[2])[1]["m"]) == 2
         assert G(c, "falsch")[0] == 403 and G("AAAA", a)[0] == 404
         assert P("senden", {"code": c, "token": a, "t": "bild", "d": {"x": "y" * 9000}})[0] == 413 and sl_api("neu", "GET", {}, {}, "t")[0] == 404
         SL["raeume"][c]["plaetze"]["g1"]["t"] -= 100
