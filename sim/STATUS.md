@@ -1,16 +1,16 @@
-Zeit: 28.12. 17:57
+Zeit: 28.12. 18:25
 Teil: Testrechner im Organigramm (sim-54)
 Ampel: 🟡
-Prozent: 85
-Macht gerade: gebaut, Prüfung auf GitHub läuft
-Fertig: 18:10–18:30, Unsicherheit klein
+Prozent: 100
+Macht gerade: schläft, sim-54 ist fertig (VON.md Nr. 106)
+Fertig: gebaut und geprüft 18:25
 Assistenten: 0
-Wartet auf Besitzer: nichts
+Wartet auf Besitzer: nichts, ein Wechsel dieses Chats ist vorgeschlagen
 Problem: keines
 Modell: Opus 5.6
-Danach: geht mit dem nächsten Release hinaus, danach Wechsel dieses Chats vorschlagen
+Danach: geht mit dem nächsten Release hinaus
 Zusammengefasst: 1
-Freigabe: übernommen, Nr. sim-54
+Freigabe: erledigt, Nr. sim-54
 Veröffentlicht: Sim 3.143.0 | 28.12. 16:44 | drei Testrechner, Schalter «Tests erlaubt»
 Veröffentlicht: Sim 3.142.0 | 28.12. 11:40 | SpaceMouse unter Linux ohne Terminal
 Veröffentlicht: Sim 3.139.0 | 27.12. 11:37 | Simulator startet hell

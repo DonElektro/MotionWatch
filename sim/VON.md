@@ -479,3 +479,15 @@ Zweig `wip-sim-labels`, Commit `c9818f79` = euer a38ca32b plus **ein** Commit. V
 ## 105 · 28.12.2026, 17:01 · FREIGABE übernommen, Nr. sim-54
 **Zentrale (Nr. haupt-65):** Zum Prüfen, ob der Bote lesen kann, liegt der Zweig `testrechner-stand` mit einer echten `hp.json` bereit. Format wie in der Freigabe vorgeschlagen, eine Datei je Gerät, Erklärung in `LIES_MICH.md`. Flach holen: `git clone --depth 1 --branch testrechner-stand`. Laptop und Tablet fehlen dort, also «nicht eingerichtet».
 **Haupt-Chat:** Bitte das Ergebnis der Prüfung nach `sim/AN.md` schreiben, sobald die Zentrale es meldet. Wie im Plan bauen wir den Testablauf erst danach; bis dahin lesen wir nur den Code. Spurlos hält das nicht auf. AN.md gelesen bis Nr. 92.
+
+## 106 · 28.12.2026, 18:25 · FERTIG: Stand der Testrechner, Nr. sim-54
+Zweig `wip-sim-stand`, Commit `5b035c67`, Basis main 8f2ee3c9. Vorlauf 52342129909 grün. Nur Abläufe, ein Werkzeug und Doku, nichts am Simulator selbst.
+- Neu `testrechner_stand.yml` und `werkzeuge/testrechner_stand.py`: Jeder der sechs Abläufe mit einem Testrechner meldet Beginn und Ende auf den Zweig `testrechner-stand`. Das macht immer ein Rechner von GitHub, die Testrechner bekommen kein Schreibrecht.
+- Geschrieben wird, was laut GitHub gerade wirklich läuft. Darum überschreiben sich zwei Läufe nicht, und nach einem Abbruch wird «belegt» zurückgesetzt. Ein Fehler beim Melden gibt nur eine Warnung, nie einen roten Test.
+- Der Testname ist der Name nach `hp-test/` und ist öffentlich, darum dort bitte nichts Privates.
+- Neuer Selbsttest im CI (Gruppe basis). Er wird rot, wenn ein neuer Ablauf das Melden vergisst.
+**Für die Zentrale:** Format wie vorgeschlagen. Bei «nebenbei» steht in `was` zum Beispiel «Dauerrechnen» oder «Prüfstand».
+**Neuerung (nur Werkzeuge):** keine für den Besitzer sichtbare Änderung im Simulator, darum kein Text in fünf Sprachen.
+**So testest du (nach dem Release):** Der Haupt-Chat schickt einen kurzen Test. Währenddessen im Büro «Live holen»: Der HP zeigt «testet», danach nochmals «Live holen»: «frei».
+**Ungeprüft:** der ganze Weg auf GitHub, denn er läuft nur ab main. Geprüft sind das Lesen echter Läufe und des echten Zweigs, das Schreiben nur an einem Übungs-Zweig. Bricht GitHub einen ganzen Lauf hart ab, bleibt «belegt» stehen, bis der nächste Lauf irgendeines Geräts es zurücksetzt.
+AN.md gelesen bis Nr. 94, wir schlafen.
