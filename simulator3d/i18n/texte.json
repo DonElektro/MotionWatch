@@ -67118,5 +67118,11 @@
   "fr": "automatique (décembre à mars)",
   "it": "automatico (da dicembre a marzo)",
   "rm": "automatic (december fin mars)"
+ },
+ "Fenster nach dem Laden schliessen": {
+  "en": "Close the window after loading",
+  "fr": "Fermer la fenêtre après le chargement",
+  "it": "Chiudi la finestra dopo il caricamento",
+  "rm": "Serrar la fanestra suenter chargiar"
  }
 }

@@ -11,6 +11,7 @@ extends RefCounted
 ## die richtige Richtung schaut (Park-Knoten, Transform W). Park-Koordinaten: x = Osten, z = Süden (bergauf), der See im Norden.
 ## Gelände: main.ground_fn (Höhe in Weltkoordinaten) - Besucher gehen die Terrassen hinauf, Dinge stehen auf dem Boden.
 
+const Laden = preload("res://scripts/laden.gd")       # der Herzschlag beim Laden (Nr. sim-59)
 const Wege = preload("res://scripts/wege.gd")      # «Wege und Strassen» 2b: Asphalt, Kies (Normal / Hoch)
 const Bib = preload("res://scripts/bib_objekte.gd")
 const Szenen = preload("res://scripts/szenenplus.gd")
@@ -103,6 +104,7 @@ static var pad: Array = []                   # 3D-4.x Welten: the flat area of t
 
 
 static func H(px: float, pz: float) -> float:
+	Laden.oft()
 	var h := _H(px, pz)
 	if not pad.is_empty():
 		var w := 1.0 - smoothstep(float(pad[2]), float(pad[2]) + 14.0, Vector2(px - float(pad[0]), pz - float(pad[1])).length())
@@ -203,35 +205,57 @@ func _build(sc) -> void:
 	if place != "":
 		bib.clear = [[place_c, place_r + 10.0]]     # nothing of the park on the place
 	_ground()
+	Laden.puls()
 	_water()
+	Laden.puls()
 	var t1 := Time.get_ticks_msec()
 	_lake_and_beach()
+	Laden.puls()
 	_terrace0()
+	Laden.puls()
 	_terrace1()
+	Laden.puls()
 	_terrace2()
+	Laden.puls()
 	_terrace3()
+	Laden.puls()
 	_terrace4()
+	Laden.puls()
 	_terrace5()
+	Laden.puls()
 	_ways()
+	Laden.puls()
 	if Wege.an(m):
 		_strassen_neu()                                  # «Wege und Strassen» 2b (Normal / Hoch)
+		Laden.puls()
 	_forest()
+	Laden.puls()
 	_village()
+	Laden.puls()
 	if place == "":
 		_own_spot()
+		Laden.puls()
 	_erlebnis()
+	Laden.puls()
 	bib.finish()
+	Laden.puls()
 	_lights_and_fx()
+	Laden.puls()
 	if place == "":
 		_hiding()
+		Laden.puls()
 	_signs()
+	Laden.puls()
 	s.meadow(220 if lite else 520, 3.0, 40.0, func(p: Vector3):
 		var q := inv * p
 		return H(q.x, q.z) < 0.6 or q.z > 112.0 or _on_way(q.x, q.z) or (place != "" and Vector2(q.x, q.z).distance_to(place_c) < place_r))
 	_data()
+	Laden.puls()
 	_erleben()
+	Laden.puls()
 	if place == "":
 		_leben()
+		Laden.puls()
 	info.merge({"ms": Time.get_ticks_msec() - t0, "ground_ms": t1 - t0, "spot": spot, "lite": lite, "lib": bib.stats.duplicate(),
 			"lamps": bib.lamps.size()}, true)
 	print("Ferienpark: %s, %d ms (Gelände %d ms), %s" % [spot, info["ms"], info["ground_ms"], str(bib.stats)])

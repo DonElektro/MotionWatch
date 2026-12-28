@@ -4,6 +4,13 @@ Stand: 28.12.2026 · Version **3.144.0** · MoveEye **5.44.0** · Gehäuse **6.3
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
+## DANACH (Nr. sim-59): «… wird geladen» mit Herzschlag, das Fenster schliesst danach
+- `scripts/laden.gd` (`main.laden`): `platz_laden()` zeigt die Anzeige, baut wie bisher in einem Stück und nimmt sie weg, sobald drei Bilder der neuen Welt da sind. `set_scene()` allein
+  (Geschichten, Spiele, Trailer, Tests) bleibt ohne Anzeige und liefert weiter eine fertige Szene.
+- Der Herzschlag läuft, weil oft gerufene Stellen `Laden.puls()` / `Laden.oft()` aufrufen (höchstens alle 40 ms ein Bild, nur 2D). **Neue grosse Bauteile:** zwischen den Teilen
+  `Laden.puls()` einfügen, sonst stockt das Herz dort. Signale des RenderingServers sind solange gesperrt: niemand, der auf ein Bild wartet, läuft mitten im Aufbau weiter.
+- Haken `laden_zu` («Fenster nach dem Laden schliessen», von Haus aus an) unter der Szene; gilt nur für eine Wahl im Fenster am PC (`am_pc_gewaehlt`). Test `werkzeuge/laden_test.gd`.
+
 ## DANACH (Nr. sim-58): Schieber «Jahreszeit», Schnee-Fehler
 - Regler `jahr_tag` direkt unter der Szene (1 bis 365, Taste «Wie heute»), `main.set_jahrestag()`, `season_day` gilt nur, solange `season` noch sein Monat ist (`tag_gilt()`), so
   behalten Geschichten, Spiele, Trailer und Datensatz ihren Monat. Die alten ids `season`, `jz_mode`, `jahreszeit` sind Alias. «Ohne Jahreszeit» = Schalter `seasons_on`.
