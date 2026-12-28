@@ -1,9 +1,9 @@
-Zeit: 28.12. 23:35
+Zeit: 28.12. 23:44
 Teil: Sim 3.144.0, SpaceMouse Paket 1 (sim-55)
 Ampel: 🟡
 Prozent: 70
 Macht gerade: Prüfung läuft nochmals, beim Text zur Neuerung fehlte ein Eintrag, das ist ergänzt
-Fertig: 29.12. 00:10–00:25, danach vorlegen, Unsicherheit klein
+Fertig: 29.12. 00:25–00:50, wartet auf freie Rechner, Unsicherheit mittel
 Assistenten: 0
 Wartet auf Besitzer: nichts, nach der Prüfung das Veröffentlichen von Sim 3.144.0
 Problem: keines
