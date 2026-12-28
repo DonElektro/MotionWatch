@@ -532,6 +532,50 @@ func _spiel() -> void:
 		await setz({"b": 1 << 22})
 		await wait(0.2)
 		await setz({})
+	if main.mini_box != null:                                  # ohne Bildschirm gilt das Fenster als minimiert: aus dem kleinen Fenster heraus
+		main.mini_box.set_process(false)
+		if main.mini_box.mini:
+			main.mini_box.leave()
+	root.size = Vector2i(1280, 800)
+	await wait(0.3)
+	main.open_map()
+	await wait(0.4)
+	ok("Karte offen: die Kappe bewegt einen Zeiger", sm.spiel.zeiger_noetig() and sm.spiel.zeiger and not G in SM.Pads.geraete() and not main.padmap.menu)
+	var o0: Vector2 = sm.spiel.ort
+	await kappe(0, 350, 0.2)
+	ok("Zeiger nach rechts", sm.spiel.ort.x > o0.x + 40.0 and absf(sm.spiel.ort.y - o0.y) < 1.0)
+	var kx: Button = null                                      # auf das × der Karte zeigen und klicken
+	for b in main.karte.find_children("*", "Button", true, false):
+		if b.is_visible_in_tree() and str(b.text) in ["×", "✕"]:
+			kx = b
+	ok("Testaufbau: die Karte hat ein ×", kx != null)
+	if kx != null:
+		sm.spiel.ort = kx.get_global_rect().get_center() - Vector2(6, 0)
+		await kappe(0, 60, 0.05)
+		await setz({"b": 1 << 1})
+		await wait(0.1)
+		await setz({})
+		await wait(0.1)
+	ok("FIT klickt dort, wo der Zeiger steht", not main.karte.visible and not sm.spiel.zeiger)
+	main.open_map()
+	await wait(0.2)
+	await druck(22)
+	await wait(0.2)
+	ok("ESC schliesst die Karte", not main.karte.visible)
+	main.patrol.edit = "points"
+	await wait(0.1)
+	var n0: int = main.patrol.points.size()
+	main._view_preset("top")
+	await _ruhig()
+	sm.spiel.ort = Vector2(500, 400)
+	await setz({"b": 1 << 1})
+	await wait(0.1)
+	await setz({})
+	await wait(0.2)
+	ok("Patrouille: FIT setzt einen Punkt (%d → %d)" % [n0, main.patrol.points.size()], main.patrol.points.size() == n0 + 1)
+	await druck(22)
+	ok("Patrouille: ESC beendet das Setzen", main.patrol.edit == "")
+	main.patrol.points.resize(n0)
 	ok("ESC = zurück: Menü zu, danach wieder die Ansicht", await bis(func(): return not main.padmap.menu) and sm.belegung() == "ansicht" and not G in SM.Pads.geraete())
 
 

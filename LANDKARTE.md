@@ -6261,6 +6261,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `spacemouse_bild.gd` – Die SpaceMouse Pro von oben, gezeichnet (Nr. sim-55). Zwei Orte: klein und halb durchsichtig über dem Bild (spacemouse.gd, MENU lang = ein /
 - `spacemouse_einrichten.gd` – SpaceMouse unter Linux ohne Terminal einrichten (Freigabe Nr. sim-48). Fehlt das Leserecht, fragt der Simulator «SpaceMouse einrichten?».
 - `spacemouse_fenster.gd` – «Eigene Belegung» der SpaceMouse (Nr. sim-55): oben die Belegung wählen, im Bild der Maus eine Taste antippen (oder an der SpaceMouse
+- `spacemouse_spiel.gd` – SpaceMouse, vierte Belegung «Spiel» (Nr. sim-56): in Spielen, Geschichten und Menüs meldet sich die SpaceMouse wie ein normaler Controller.
 - `spielbereich.gd` – Spielbereich (Besitzer 31.10.2026, Paket «Spielbereich»): ein eigener Startbildschirm «Spielen» – wie der Reiter «Spielen»
 - `spielstand.gd` – Spielstand (Paket A6, Besitzer 31.10.2026): drei Spielstand-Plätze für die Familie, ein Level für alles, automatisches
 - `spieltest.gd` – Spieltest-Assistent (Besitzer 31.10.2026, Paket «Spieltest-Assistent»): beobachtet die Spielmodi, notiert, was passiert, und

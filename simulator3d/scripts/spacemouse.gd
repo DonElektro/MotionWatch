@@ -304,6 +304,8 @@ func frei() -> bool:
 		return false
 	if labor() != null:
 		return true
+	if main.patrol != null and str(main.patrol.edit) != "":         # die Route antippen: spacemouse_spiel.gd (Zeiger)
+		return false
 	if Person.why_not(main) != "" or main.spectate or (main.padmap != null and main.padmap.menu):
 		return false
 	if main.get("horror") != null and bool(main.horror.running):
@@ -368,7 +370,7 @@ func haelt(n: String) -> bool:
 func _wartet(n: String) -> bool:
 	"""wirkt diese Taste erst beim Loslassen? (sie hat auch «lang» oder ist zum Halten da)"""
 	if spiel.aktiv():
-		return n == "MENU"
+		return n in ["MENU", "ROT"]
 	return n in HALTE or n == "MENU" or (bel.hat_lang(belegung(), n) and not bel.funktion(belegung(), n) in Belegung.HALTEN)
 
 
@@ -393,6 +395,8 @@ func _los(n: String, s: float) -> void:
 			spiel.pause()
 		else:
 			wechseln()
+	elif n == "ROT" and spiel.aktiv():
+		spiel.tippe(JOY_BUTTON_RIGHT_STICK)
 	elif _wartet(n) and frei() and (s < KURZ_S or not n in HALTE):
 		bel.tun(bel.funktion(belegung(), n))
 
@@ -402,7 +406,7 @@ func _gehalten(dt: float) -> void:
 	for n in _seit.keys():
 		if _fertig.has(n):
 			continue
-		if spiel.aktiv() and n != "MENU":
+		if spiel.aktiv() and not n in ["MENU", "ROT"]:
 			continue                                      # spacemouse_spiel.gd liest die gehaltenen Tasten selbst
 		if n in HALTE:
 			if _bewegt_t > float(_seit[n]):
@@ -416,6 +420,8 @@ func _gehalten(dt: float) -> void:
 				main.sm_bild_an = not main.sm_bild_an
 				main._settings_dirty = true
 				zeigen(T.t("Bild der SpaceMouse ein") if main.sm_bild_an else T.t("Bild der SpaceMouse aus"), 2.0)
+			elif spiel.aktiv():
+				spiel.tippe(JOY_BUTTON_LEFT_STICK)              # ROT lang
 			elif frei():
 				bel.tun(bel.funktion(belegung(), n + "_lang"))
 
@@ -696,7 +702,7 @@ func _process(dt: float) -> void:
 				_stange(minf(dt, 0.1))
 			"":
 				_tipp()
-	spiel.tick()
+	spiel.tick(minf(dt, 0.1))
 	_wechsel_halten()
 	bild.zeigen_ob(main.sm_bild_an and da() and (frei() or spiel.aktiv()))
 	if _hinweis != null and _hinweis.visible:

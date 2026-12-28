@@ -67064,5 +67064,17 @@
   "fr": "Select",
   "it": "Select",
   "rm": "Select"
+ },
+ "Klicken, ziehen": {
+  "en": "Click, drag",
+  "fr": "Cliquer, tirer",
+  "it": "Clic, trascinare",
+  "rm": "Cliccar, trair"
+ },
+ "Zeiger": {
+  "en": "Pointer",
+  "fr": "Pointeur",
+  "it": "Puntatore",
+  "rm": "Indicatur"
  }
 }

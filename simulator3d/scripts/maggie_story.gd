@@ -1726,6 +1726,10 @@ func _unhandled_input(ev: InputEvent) -> void:
 				_unpause()
 			elif phase in WALK or _card_open():
 				_pause()
+		elif ev.button_index == JOY_BUTTON_X and phase in WALK:          # Nr. sim-56: das Schutzding, wie die Taste B (maggie_gefahr.gd)
+			for m in _modules:
+				if is_instance_valid(m) and m.has_method("benutze") and str(m.get("region")) != "":
+					m.benutze()
 		get_viewport().set_input_as_handled()
 
 

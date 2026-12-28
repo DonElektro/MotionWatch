@@ -180,6 +180,16 @@ func oben() -> Control:
 	return null
 
 
+func oben_id() -> String:
+	"""die Kennung des offenen grossen Fensters (Liste _gross()), «» = keines"""
+	for e in _liste:
+		if str(e[1].call()) != "":
+			var k = _knoten(e[0])
+			if k != null and is_instance_valid(k):
+				return str(e[0])
+	return ""
+
+
 func zu_oben() -> bool:
 	"""Esc / Controller B: das offene grosse Fenster zu (der Assistent beginnt danach vorn, wie mit ✕)"""
 	for e in _liste:
