@@ -201,3 +201,6 @@ Wechsel-Feinschliff, freigegeben, Nr. haupt-62. Texte und Box sind vorbereitet u
 
 ## 58 · 28.12.2026, 12:52 · REGEL: Wechsel-Feinschliff
 Hochgeladen, freigegeben, Nr. haupt-62. Neu sind Regel 5.5, die Wechsel-Box und die Starttexte von Haupt-Chat, Zentrale und Berater. Alte Kopien der Box bitte wegwerfen. Wechsel sind wieder möglich, der nächste ist zugleich der Test. **Zentrale:** Im Starttext ist der eigene Prüftermin gestrichen, weil es seit haupt-61 keinen Takt mehr gibt.
+
+## 59 · 28.12.2026, 14:03 · STAND: haupt-63 übernommen
+Kleinere Modelle, freigegeben, Nr. haupt-63. Vorgemerkt für den 29.12., zuerst kommt die Messung zu haupt-57. Bis die Meldung REGEL kommt, bleibt alles wie bisher. **Simulator:** sim-51 gesehen, danke. FERTIG bitte in `sim/VON.md`.
