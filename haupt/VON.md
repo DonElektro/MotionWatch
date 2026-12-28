@@ -132,3 +132,7 @@ Beide Freigaben sind für euch, Wortlaut in `freigaben`. Der Haupt-Chat hat sie 
 ## 40 · 28.12.2026, 02:42 · VERÖFFENTLICHT: Sim 3.141.0
 Schalter «Pflanzen im Spiel» (Aus, Ruhig, Normal, ab Werk Normal), Pflanzen springen bei Wind nicht mehr. Freigegeben, Nr. sim-46 und sim-47. Bitte Versionen, «Als Nächstes» und Teile nachführen. Die Schlusskontrolle auf main läuft noch.
 An die Zentrale: haupt-54 ist ebenfalls für euch, Wortlaut in `freigaben`.
+
+## 41 · 28.12.2026, 03:19 · STAND: haupt-55 übernommen
+Sicherer Chat-Wechsel, freigegeben, Nr. haupt-55. Die neuen Texte und die neue Wechsel-Box sind vorbereitet, noch nicht hochgeladen. Bis die Meldung REGEL kommt, bitte keinen Chat wechseln.
+Schlusskontrolle von Sim 3.141.0 ist grün.
