@@ -46,6 +46,10 @@ input{width:100%;min-height:48px;font-size:22px;text-align:center;letter-spacing
 .figw button[aria-pressed=true]{background:#fff6fb;color:#1d1126;outline:4px solid var(--rot);outline-offset:-4px}
 input.klein{text-transform:none;letter-spacing:0;font-size:18px}
 summary{min-height:46px;padding:10px 4px;margin-top:14px;font-weight:600;cursor:pointer}
+#lDa{text-align:center;font-size:20px;font-weight:700;margin:6px 0}
+body.mlobby #bild,body.mlobby #bild~p:not(#info),body.mlobby h1{display:none}body.mlobby #zurSpiele{position:static}body.mlobby #lobby>.reihe{position:sticky;bottom:0;background:var(--bg);padding:10px 0 14px}
+@media(min-width:700px){body.mlobby #titel{max-width:900px}body.mlobby #lRaum{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:0 24px;align-items:center}body.mlobby #lRaum>*{grid-column:1}body.mlobby #lQr{grid-column:2;grid-row:1/5;width:100%;max-width:none;margin:0}body.mlobby #ltext{font-size:24px;color:var(--ink);font-weight:700}body.mlobby #lDa{font-size:28px}}
+#mKn{display:flex;gap:8px}#mKn:empty{display:none}#mKn button{flex:1 1 0;min-height:56px;font-size:18px}
 #info{color:#ffd0d6;font-weight:600;min-height:1.4em;margin:10px 0 0}
 </style>
 <main id="titel">
@@ -55,21 +59,22 @@ summary{min-height:46px;padding:10px 4px;margin-top:14px;font-weight:600;cursor:
  <p style="font-size:18px">Der Agent flieht unsichtbar durch die Stadt. Du siehst nur, <b>womit</b> er fuhr. Kreist ihn ein, bevor die Zeit um ist!</p>
  <section id="tippF" hidden><h2>Möchtest du Tipps?</h2><p class="leise">Ein guter Zug bekommt einen Stern ★. Du kannst es später im Menü ändern.</p><div class="reihe"><button class="h" id="tJa">Ja, mit Tipps ★</button><button id="tNein">Nein, ohne</button></div></section>
  <div id="wahl">
-  <section id="raumS" hidden><h2 id="raumT"></h2><p class="leise">Wie machst du mit?</p><div class="reihe"><button class="h" id="raumJ">Als Jäger</button><button id="raumM">Als Monitor</button></div></section>
+  <section id="raumS" hidden><h2 id="raumT"></h2><p class="leise">Wie machst du mit?</p><div class="reihe" id="raumA" hidden><button class="h" id="raumAg">Ich bin der Agent</button><button class="h" id="raumJa">Ich bin Jäger</button></div><div class="reihe" id="raumN"><button class="h" id="raumJ">Als Jäger</button><button id="raumM">Als Monitor</button></div></section>
   <section id="wsec" hidden><button id="weiter" style="width:100%"></button></section>
+  <section id="monS" hidden><h2>Zusammen spielen</h2><p class="leise">Wie macht dieses Gerät mit?</p><button class="h" id="neuM" style="width:100%;min-height:60px;font-size:19px">Raum als Monitor öffnen</button><p class="leise" style="margin:6px 0 12px">Das ist der Monitor für alle, zum Beispiel ein iPad. Die Handys scannen dort den QR-Code.</p><div class="reihe"><button id="zuJ">Jäger</button><button id="zuA">Agent</button></div></section>
   <section><h2>Welche Stadt?</h2><div class="stadtw" role="group" aria-label="Stadt wählen"><button data-g="0">Klein</button><button data-g="1">Gross</button></div><p class="leise stadtt"></p></section>
   <section><h2>Allein spielen</h2><p class="leise">Die erste Runde erklärt dir jeden Schritt.</p><div class="reihe"><button class="h" id="soloJ">Jäger sein</button><button id="soloA">Agent sein</button></div></section>
   <section><h2>Deine Figur</h2><div class="figw" role="group" aria-label="Figur wählen"></div></section>
   <details id="mehr"><summary>Mit mehreren Geräten spielen</summary>
    <section><label for="name"><b>Dein Name</b> <span class="leise">(freiwillig, höchstens 10 Zeichen)</span></label><input id="name" class="klein" maxlength="10" autocomplete="off" spellcheck="false" style="margin-top:6px"></section>
-   <section><h2>Ich bin der Agent</h2><p class="leise">Du öffnest den Raum. Die anderen geben deinen Code ein.</p><button id="neu" style="width:100%">Raum öffnen</button></section>
-   <section><h2>Einem Raum beitreten</h2><label class="leise" for="ein">Code vom Agenten</label><input id="ein" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="info" style="margin:6px 0 8px"><div class="reihe"><button id="bei">Als Jäger</button><button id="beiM">Als Monitor</button></div><p class="leise" style="margin:10px 0 0">Der Monitor liegt offen für alle, zum Beispiel ein iPad.</p></section>
+   <section><h2>Ich bin der Agent</h2><p class="leise">Ohne Monitor: Du öffnest den Raum auf deinem Handy, die anderen scannen bei dir.</p><button id="neu" style="width:100%">Raum öffnen</button></section>
+   <section><h2>Einem Raum beitreten</h2><label class="leise" for="ein">Code vom Monitor oder vom Agenten</label><input id="ein" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="info" style="margin:6px 0 8px"><div class="reihe"><button id="bei">Als Jäger</button><button id="beiA">Als Agent</button></div><button id="beiM" style="width:100%;margin-top:8px">Als Monitor</button><p class="leise" style="margin:10px 0 0">Der Monitor liegt offen für alle, zum Beispiel ein iPad.</p></section>
   </details>
  </div>
  <div id="lobby" hidden>
-  <section><p class="leise" id="ltext" style="text-align:center"></p><p id="code"></p><div class="qr" id="lQr" hidden></div><p class="leise" id="lQrT" hidden style="text-align:center;margin:8px 0 0">Mit der Kamera scannen. <span class="nurClaude">Das Handy muss bei Claude angemeldet sein.</span></p></section>
+  <section id="lRaum"><p class="leise" id="ltext" style="text-align:center"></p><p id="code"></p><p id="lDa" aria-live="polite" hidden></p><div class="qr" id="lQr" hidden></div><p class="leise" id="lQrT" hidden style="text-align:center;margin:8px 0 0">Mit der Kamera scannen. <span class="nurClaude">Das Handy muss bei Claude angemeldet sein.</span></p></section>
   <section><h2>Die Stadt</h2><div class="stadtw" role="group" aria-label="Stadt wählen"><button data-g="0">Klein</button><button data-g="1">Gross</button></div><p class="leise stadtt"></p></section>
-  <section><h2>Die Jäger</h2><div id="rollen"></div></section>
+  <section><h2 id="lWer">Die Jäger</h2><div id="rollen"></div></section>
   <section id="lFig"><h2>Deine Figur</h2><p class="leise" id="figInfo"></p><div class="figw" role="group" aria-label="Figur wählen"></div></section>
   <div class="reihe" style="margin-top:14px"><button id="raus">Verlassen</button><button class="h" id="los">Spiel starten</button></div>
  </div>
@@ -124,7 +129,7 @@ body.mon #mon{display:flex;flex-direction:column;gap:12px;flex:none;padding:14px
 <div id="spiel" hidden>
  <div id="oben"><div class="z"><div id="schritt" aria-hidden="true"></div><span id="runde"></span><button id="menue" aria-label="Menü">☰</button></div>
   <div aria-live="polite"><p id="frage"></p><p id="hinweis"></p><div id="vorschau" hidden></div><p id="rat" hidden></p></div></div>
- <div id="mon"><div class="z"><span id="mRunde"></span><button id="menue2" aria-label="Menü">☰</button></div><p id="mFrage" aria-live="polite"></p><p id="mHin"></p><div id="mJ"></div><div id="mSpur"></div></div>
+ <div id="mon"><div class="z"><span id="mRunde"></span><button id="menue2" aria-label="Menü">☰</button></div><p id="mFrage" aria-live="polite"></p><p id="mHin"></p><div id="mJ"></div><div id="mSpur"></div><div id="mKn"></div></div>
  <div id="feld"><canvas id="karte" role="img" aria-label="Stadtkarte"></canvas><p id="tip" hidden>Ziehen dreht die Karte, zwei Finger zoomen</p><button id="ganz" hidden></button><button id="zurueck" hidden aria-label="Ansicht zurücksetzen">⟲</button><div id="liste" class="vor"></div></div>
  <div id="leg"></div>
  <div id="kn"></div>
@@ -136,7 +141,7 @@ body.mon #mon{display:flex;flex-direction:column;gap:12px;flex:none;padding:14px
  <section><h3>Meine Ansicht</h3><p class="leise" style="margin:0">Gilt nur für dieses Gerät.</p><button id="vSchraeg"></button><button id="vRuhig"></button><button id="vDreh" hidden></button><button id="vNull">Ansicht zurücksetzen</button></section>
  <section id="mVerb" hidden><h3>Monitor</h3><p class="leise" id="mText" style="margin:0"></p><div class="qr" id="mQr" hidden></div><button id="mAn">Monitor verbinden</button></section>
  <section><h3>So geht’s</h3><p>In jeder Runde flieht zuerst der Agent, dann ziehen Spürhund, Funkerin und Wächter. Nach dem Zug darf jede Figur ihre Fähigkeit nutzen.</p><p>In den Runden <span id="zRunden"></span> zeigt sich der Agent. Steht ein Jäger auf seinem Feld, ist er gefasst. Nach Runde <span id="lRunde"></span> ist er entkommen.</p><p style="margin:0">Wege: <b style="color:var(--weg)">zu Fuss</b>, <b style="color:var(--tram)">Tram</b>, <b style="color:var(--seil)">Seilbahn</b>, <b style="color:var(--boot)">Kanalboot</b> (nur der Agent).</p></section>
- <section><button id="gehen" style="margin:0">Spiel verlassen</button></section>
+ <section><button id="mRollen" style="margin:0 0 8px" hidden>Spiel abbrechen, Rollen neu wählen</button><button id="gehen" style="margin:0">Spiel verlassen</button></section>
 </div>
 
 <script>
@@ -175,7 +180,7 @@ const nr = (v, n) => Number.isInteger(v) && v >= 0 && v < n;
 const strecke = (a, b) => KAN.some(k => k.v !== "b" && (k.a === a && k.b === b || k.a === b && k.b === a));
 const weit = (a, b) => D[a][b];
 
-/* ================= Regeln (rechnet nur das Handy des Agenten) ================= */
+/* ================= Regeln (rechnet nur der Wirt: der Monitor, der den Raum öffnet, sonst das Handy des Agenten) ================= */
 const zufall = n => Math.floor(Math.random() * n);
 function neuesSpiel(wer) {
   const jp = []; while (jp.length < 3) { const x = zufall(NAMEN.length); if (jp.every(j => weit(j, x) >= 2)) jp.push(x); }
@@ -259,7 +264,8 @@ function kiJaeger(S) {                    // genau ein Schritt der nächsten Com
 }
 
 /* ================= Verbindung =================
-   Der Agent («Wirt») rechnet und schickt das öffentliche Bild, die Jäger schicken Befehle. Der Ort des Agenten steht nie im Bild, ausser wenn er sich zeigt
+   Der Wirt (Monitor oder Handy des Agenten) rechnet und schickt das öffentliche Bild, die anderen schicken Befehle. Ist der Monitor der Wirt, bekommt das Handy
+   des Agenten seinen Ort verschlüsselt im Bild («geh», Schlüssel ks kennt nur es und der Wirt). Der Ort des Agenten steht nie im Bild, ausser wenn er sich zeigt
    oder das Spiel fertig ist. Eine Leitung braucht nur sende(thema, daten) · hoert(thema, daten) · zu(). Themen: bild, bef, mark. */
 const ABC = "ACDEFHJKMNPQRTUVWXY3479", THEMEN = ["bild", "bef", "mark"];
 const TAB = /[?&]tab=1/.test(location.search);
@@ -307,7 +313,7 @@ function pruefeBild(b) {
   const vo = obj(b.vor), vjp = drei(vo.jp, v => nr(v, NAMEN.length) ? v : -1), vsp = Array.isArray(vo.sperr) && nr(vo.sperr[0], NAMEN.length) && nr(vo.sperr[1], NAMEN.length) ? [vo.sperr[0], vo.sperr[1]] : null;
   const jh = b.ph === "ende" && Array.isArray(b.jh) ? b.jh.slice(0, RUNDEN).map(z => drei(z, v => nr(v, NAMEN.length) ? v : -1)).filter(z => !z.includes(-1)) : [];
   const av = [0, 1, 2, 3].map(i => Array.isArray(b.av) && nr(b.av[i], 8) ? b.av[i] : -1);
-  return {jh, av, na: [0, 1, 2, 3].map(i => sauberName(Array.isArray(b.na) ? b.na[i] : "")), mon: b.mon === true, vor: vjp.includes(-1) ? null : {jp: vjp, sperr: vsp}, ph: b.ph, sid: b.sid, n: zahl(b.n, 1e9), r: Math.max(1, zahl(b.r, RUNDEN)), jp, via, zeig, sperr: sp, gez: drei(b.gez, v => v === true), fertig: drei(b.fertig, v => v === true), ab: drei(b.ab, v => zahl(v, 4)), nebel: zahl(b.nebel, 3), boot: zahl(b.boot, 3), g: GR,
+  return {jh, av, na: [0, 1, 2, 3].map(i => sauberName(Array.isArray(b.na) ? b.na[i] : "")), mon: b.mon === true, mw: b.mw === true, ag: kenn(b.ag), agda: b.agda === true, jz: zahl(b.jz, 12), sp: zahl(b.sp, 1e6), geh: nr(b.geh, NAMEN.length) ? b.geh : -1, vor: vjp.includes(-1) ? null : {jp: vjp, sperr: vsp}, ph: b.ph, sid: b.sid, n: zahl(b.n, 1e9), r: Math.max(1, zahl(b.r, RUNDEN)), jp, via, zeig, sperr: sp, gez: drei(b.gez, v => v === true), fertig: drei(b.fertig, v => v === true), ab: drei(b.ab, v => zahl(v, 4)), nebel: zahl(b.nebel, 3), boot: zahl(b.boot, 3), g: GR,
     ans: drei(b.ans, v => { v = obj(v); return nr(v.o, NAMEN.length) && zahl(v.r, RUNDEN) ? {r: v.r, o: v.o, ja: v.ja === true} : null; }), wer: drei(b.wer, kenn), da: drei(b.da, v => v === true), q: zahl(obj(b.q)[ich], 1e14),
     sieg: b.sieg === "a" || b.sieg === "j" ? b.sieg : null, grund: ["zeit", "umzingelt", "gefasst"].includes(b.grund) ? b.grund : null, weg: b.ph === "ende" && Array.isArray(b.weg) ? b.weg.slice(0, RUNDEN + 1).filter(v => nr(v, NAMEN.length)) : null};
 }
@@ -316,6 +322,19 @@ const LAGER = "spurlos-probe", kasten = () => TAB ? sessionStorage : localStorag
 const lies = () => { try { return obj(JSON.parse(kasten().getItem(LAGER))); } catch (e) { return {}; } };
 const merke = o => { try { o ? kasten().setItem(LAGER, JSON.stringify(o)) : kasten().removeItem(LAGER); } catch (e) {} };
 const neueKennung = () => { let s = ""; while (s.length < 8) s += Math.random().toString(36).slice(2); return s.slice(0, 8); };
+
+/* ================= Geheimer Ort: ein Schlüsselstrom (SHA-256, selbst gerechnet, denn crypto.subtle fehlt auf http im WLAN) =================
+   Je Spiel und Runde ein eigener Wert, nur einmal gebraucht: ohne ks verrät «geh» nichts über den Ort. */
+const SHAK = (() => { const K = [], H = []; for (let i = 2; K.length < 64; i++) { let p = true; for (let j = 2; j * j <= i; j++) if (i % j === 0) { p = false; break; } if (!p) continue; const f = x => (x - Math.floor(x)) * 4294967296 >>> 0; if (H.length < 8) H.push(f(Math.sqrt(i))); K.push(f(Math.cbrt(i))); } return {K, H}; })();
+function sha256(t) {                      // nur ASCII, Ergebnis: 8 Zahlen zu 32 Bit
+  const l = t.length, n = (l + 9 + 63 >> 6) * 16, M = new Array(n).fill(0), h = SHAK.H.slice(), dr = (x, k) => x >>> k | x << 32 - k; for (let i = 0; i < l; i++) M[i >> 2] |= (t.charCodeAt(i) & 127) << 24 - i % 4 * 8; M[l >> 2] |= 128 << 24 - l % 4 * 8; M[n - 1] = l * 8;
+  for (let o = 0; o < n; o += 16) { const w = M.slice(o, o + 16); let [a, b, c, d, e, f, g, i] = h; for (let k = 0; k < 64; k++) { if (k > 15) { const x = w[k - 15], y = w[k - 2]; w[k] = w[k - 16] + (dr(x, 7) ^ dr(x, 18) ^ x >>> 3) + w[k - 7] + (dr(y, 17) ^ dr(y, 19) ^ y >>> 10) | 0; }
+    const u = i + (dr(e, 6) ^ dr(e, 11) ^ dr(e, 25)) + (e & f ^ ~e & g) + SHAK.K[k] + w[k] | 0, v = (dr(a, 2) ^ dr(a, 13) ^ dr(a, 22)) + (a & b ^ a & c ^ b & c) | 0; i = g; g = f; f = e; e = d + u | 0; d = c; c = b; b = a; a = u + v | 0; } [a, b, c, d, e, f, g, i].forEach((x, k) => { h[k] = h[k] + x | 0; }); }
+  return h.map(x => x >>> 0);
+}
+const geheimWert = (ks, sid, sp, i) => sha256("spurlos|" + ks + "|" + sid + "|" + sp + "|" + i)[0] % NAMEN.length;
+const neuerSchluessel = () => [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, "0")).join("");
+const schluessel = v => typeof v === "string" && /^[0-9a-f]{32}$/.test(v) ? v : null;
 
 /* ================= QR-Code: selbst gerechnet (Byte-Modus, Fehlerkorrektur M, Fassungen 1–6), braucht kein Internet ================= */
 const QRF = [[16, 10, 1], [28, 16, 1], [44, 26, 1], [64, 18, 2], [86, 24, 2], [108, 16, 4]];      // Datenbytes, Korrekturbytes je Block, Blöcke
@@ -343,42 +362,46 @@ function eigeneSeite() {      // im eigenen WLAN lieber der Spiele-Port von Move
   const h = location.hostname, lan = /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(h) || /\.local$/.test(h); if (art === "pi" && piInfo && lan && Number.isInteger(piInfo.port) && piInfo.port > 0 && piInfo.port < 65536) return "http://" + h + ":" + piInfo.port + "/g/spurlos/";
   return location.origin + location.pathname.replace(/index\.html$/, "") + location.search;
 }
-const raumAdresse = c => (art === "claude" ? SPIELSEITE : eigeneSeite()) + "#raum-" + c.toLowerCase();
+const raumAdresse = c => (art === "claude" ? SPIELSEITE : eigeneSeite()) + "#raum-" + c.toLowerCase() + (wirt && rolle === "monitor" ? "-m" : "");
 function qrMalen(wo, c) {
   const E = $(wo); if (E.dataset.c === c) return E.hidden = !c || !E.firstChild; E.dataset.c = c; E.textContent = ""; const Q = c && qrMatrix(raumAdresse(c)); E.hidden = !Q; if (!Q) return;
   E.innerHTML = `<svg viewBox="-4 -4 ${Q.length + 8} ${Q.length + 8}" role="img" aria-label="QR-Code für Raum ${c}" shape-rendering="crispEdges"><path d="${Q.map((z, y) => z.map((b, x) => b ? `M${x} ${y}h1v1h-1z` : "").join("")).join("")}"/></svg>`;
 }
 
 /* ================= Zustand dieser Seite ================= */
-let ich = neueKennung(), rolle = null, code = "", L = null, S = null, P = null;       // S nur beim Agenten, P = öffentliches Bild
+let ich = neueKennung(), rolle = null, code = "", L = null, S = null, P = null;       // S beim Wirt und (ohne fremde Geheimnisse) beim Agenten, P = öffentliches Bild
+let wirt = false, ag = null, sp = 0, mk = "", ks = "", willAg = false;                  // dieses Gerät rechnet · Monitor als Wirt: wer ist der Agent {id, mk, ks, von} und das wievielte Spiel · Handy des Agenten: Kennzeichen (öffentlich) und Schlüssel (geheim)
 let figuren = {}, namen = {}, meinName = "", monDa = 0, monL = false;                              // Namen je Gerät · wann sich der Monitor zuletzt gemeldet hat · Monitor im Allein-Modus
 let solo = false, kiUhr = 0;                                                      // solo: der Computer spielt die andere Seite, S liegt dann auch beim Jäger
 let sid = "", n = 0, q = {}, gesehen = {}, bef = [], befN = Date.now(), wirtDa = 0, wirtVon = null, takt = 0, gesendet = 0;
 let marken = new Set(), markV = 0, markZ = 0, aktiv = 0, wahl = null, modus = "zug", sperrA = null, altPh = "";
 
 function gesichter() {                    // jedes Gesicht nur einmal; wer mehrere Jäger führt, trägt es beim ersten
-  const g = [-1, -1, -1, rolle === "agent" ? meinAv : -1], hat = new Set(); if (solo) { if (rolle === "jaeger") g[0] = meinAv; return g; }
+  const g = [-1, -1, -1, rolle === "agent" ? meinAv : ag ? figuren[ag.id] ?? -1 : -1], hat = new Set(); if (solo) { if (rolle === "jaeger") g[0] = meinAv; return g; }
   S.wer.forEach((w, i) => { if (!w || hat.has(w)) return; hat.add(w); const a = figuren[w] ?? -1; if (a >= 0 && !g.includes(a)) g[i] = a; }); return g;
 }
 function bildVon() {
-  const jetzt = Date.now(), da = S.wer.map(w => solo || !!w && jetzt - (gesehen[w] || 0) < 7000), b = {ph: S.ph, sid, g: GR, n: ++n, wer: S.wer, da, q, na: solo ? [] : [...S.wer.map(w => namen[w] || ""), meinName], mon: jetzt - monDa < 7000, av: gesichter()};
+  const jetzt = Date.now(), da = S.wer.map(w => solo || !!w && jetzt - (gesehen[w] || 0) < 7000), b = {ph: S.ph, sid, g: GR, n: ++n, wer: S.wer, da, q, na: solo ? [] : [...S.wer.map(w => namen[w] || ""), rolle === "monitor" ? ag && namen[ag.id] || "" : meinName], mon: jetzt - monDa < 7000, av: gesichter()};
+  if (wirt && rolle === "monitor") { Object.assign(b, {mw: true, sp, ag: ag ? ag.mk : null, agda: agDa(), jz: jaegerDa().length}); if (ag && ag.von) b.agp = ag.von; }
   if (S.ph === "lobby") return b;
+  if (b.mw && ag) b.geh = (hier(S) + geheimWert(ag.ks, sid, sp, S.pos.length - 1)) % NAMEN.length;
   const zeig = {}; for (const r of ZEIGT) if (S.pos.length > r) zeig[r] = S.pos[r];
   Object.assign(b, {r: S.r, jp: S.jp, via: S.via, zeig, vor: S.vor || null, sperr: S.sperr, gez: S.gez, fertig: S.fertig, ab: S.ab, nebel: S.nebel, boot: S.boot, ans: S.ans, sieg: S.sieg, grund: S.grund});
   if (S.ph === "ende") { b.weg = S.pos; b.jh = S.jh; } return b;
 }
-function wirtNeu() { const b = bildVon(); P = sauberBild(JSON.parse(JSON.stringify(b))); verfolge(P); L.sende("bild", b); gesendet = Date.now(); merke({solo, rolle, code, ich, sid, n, q, S, W, namen, figuren, token: L.token}); male(); kiWeiter(); }
+const istDa = id => Date.now() - (gesehen[id] || 0) < 7000, agDa = () => !!ag && istDa(ag.id), jaegerDa = () => Object.keys(gesehen).filter(i => istDa(i) && !(ag && ag.id === i));
+function wirtNeu() { const b = bildVon(); P = sauberBild(JSON.parse(JSON.stringify(b))); verfolge(P); L.sende("bild", b); gesendet = Date.now(); merke({solo, wirt, ag, sp, rolle, code, ich, sid, n, q, S, W, namen, figuren, token: L.token}); male(); kiWeiter(); }
 let blass = null, W = null, karten = [], hilfe = true, menueAuf = false;       // W = was dieser Jäger weiss, karten = Meldungen, die er noch lesen soll
 function verfolge(b) {
-  if (rolle === "agent" || !b || b.ph === "lobby") return; const ende = b.ph === "ende";
+  if (rolle === "agent" && (wirt || solo) || !b || b.ph === "lobby") return; const ende = b.ph === "ende";
   if (!W || W.sid !== b.sid || b.via.length < W.v || b.ph === "agent" && !b.via.length && W.start !== b.jp.join()) {
     karten = []; W = {sid: b.sid, v: b.via.length, start: b.jp.join(), a: [0, 0, 0], H: b.via.length ? NAMEN.map((_, i) => [i]) : NAMEN.map((_, i) => i).filter(i => b.jp.every(j => D[i][j] >= 2)).map(i => [i])};
     if (b.via.length) W.a = b.ans.map(a => a ? a.r : 0);
   }
   const letzt = h => h[h.length - 1], enden = () => new Set(W.H.map(letzt));
-  [0, 1].forEach(i => { const A = b.ans[i]; if (!A || b.wer[i] !== ich || A.r <= W.a[i]) return; W.a[i] = A.r; const vor = enden();
+  [0, 1].forEach(i => { const A = b.ans[i]; if (!A || b.wer[i] !== ich && rolle !== "agent" || A.r <= W.a[i]) return; W.a[i] = A.r; const vor = enden();
     if (A.r === W.v) W.H = W.H.filter(h => i === 0 ? h.length < 4 && h.length <= A.r && !h.includes(A.o) && A.ja ? true : h.includes(A.o) === A.ja : (D[A.o][letzt(h)] <= 2) === A.ja);
-    const nach = enden(); if (!ende) { karten.push({fig: i, t: i === 0 ? (A.ja ? "Ja, er war hier!" : "Nein, keine Spur.") : A.ja ? "Ja, er ist nahe!" : "Nein, er ist weit weg.", h: !hilfe ? "" : vor.size === nach.size ? "Es bleiben " + nach.size + " rote Felder." : "Vorher " + vor.size + " rote Felder, jetzt " + nach.size + "."}); blass = {o: [...vor].filter(o => !nach.has(o)), t0: performance.now()}; }
+    const nach = enden(); if (!ende && rolle !== "agent") { karten.push({fig: i, t: i === 0 ? (A.ja ? "Ja, er war hier!" : "Nein, keine Spur.") : A.ja ? "Ja, er ist nahe!" : "Nein, er ist weit weg.", h: !hilfe ? "" : vor.size === nach.size ? "Es bleiben " + nach.size + " rote Felder." : "Vorher " + vor.size + " rote Felder, jetzt " + nach.size + "."}); blass = {o: [...vor].filter(o => !nach.has(o)), t0: performance.now()}; }
   });
   if (b.via.length > W.v) {
     const v = b.via[b.via.length - 1], r = b.via.length; W.H = r === W.v + 1 && b.vor ? weiterH(W.H, b.vor, v) : NAMEN.map((_, i) => [i]); W.v = r;
@@ -395,7 +418,7 @@ function kiWeiter() {
   if (rolle === "agent" && S.ph === "jagd") kiUhr = setTimeout(() => { kiJaeger(S); wirtNeu(); }, 1000);
 }
 function alleinStart(r, alt) {
-  solo = true; rolle = r; if (!monL) { code = ""; L = {sende() {}, zu() {}}; } P = null; bef = []; q = {}; gesehen = {}; marken.clear(); markV = 0; altPh = "lobby"; wahl = null; modus = "zug"; info("");
+  solo = true; wirt = false; ag = null; rolle = r; if (!monL) { code = ""; L = {sende() {}, zu() {}}; } P = null; bef = []; q = {}; gesehen = {}; marken.clear(); markV = 0; altPh = "lobby"; wahl = null; modus = "zug"; info("");
   karten = []; menueAuf = false; W = alt && obj(alt.W).H ? alt.W : null;
   if (!alt && !monL) stadt(grossWahl); if (alt) { ({ich, sid, n, S} = alt); stadt(S.g); if (/^[A-Z0-9]{4}$/.test(alt.code)) monitorAn(alt.code, art === "pi" || alt.token ? alt : null); } else { if (!monL) { sid = neueKennung(); n = 0; } const w = r === "jaeger" ? ich : "computer"; S = kiAnfang(neuesSpiel([w, w, w])); }
   wirtNeu();
@@ -404,12 +427,28 @@ async function monitorAn(c, alt) {           // Allein-Modus: einen Monitor dazu
   $("#mText").textContent = "Verbinde …"; $("#mAn").hidden = true; let l; try { l = await leitung(c, !alt, alt && alt.token); } catch (e) { $("#mText").textContent = "Hier ist keine Verbindung möglich."; $("#mAn").hidden = false; return; }
   if (!solo || monL) return l.zu(); L = l; monL = true; code = l.code; l.weg = () => { monL = false; L = {sende() {}, zu() {}}; code = ""; $("#mAn").hidden = false; male(); }; L.hoert = wirtHoert; clearInterval(takt); takt = setInterval(uhr, 300); wirtNeu();
 }
-function wirtHoert(t, d) {
+function wirtHoert(t, d, von) {
   if (t !== "bef") return; d = obj(d); const id = kenn(d.id); if (d.m === true) { const neu = Date.now() - monDa > 7000; monDa = Date.now(); if (neu) wirtNeu(); return; } if (solo || !id || d.sid !== sid && d.sid !== "") return;
   if (!(id in gesehen) && Object.keys(gesehen).length >= 12) return;
+  if (ag && id === ag.id) { if (d.ks !== ag.ks) return; if (von) ag.von = von; }      // für den Agenten spricht nur, wer seinen Schlüssel hat
   const neu = !gesehen[id] || Date.now() - gesehen[id] > 7000; gesehen[id] = Date.now(); let was = neu; const nm = sauberName(d.name); if (nm !== (namen[id] || "")) { namen[id] = nm; was = true; } const av = nr(d.av, 8) ? d.av : -1; if (av !== (figuren[id] ?? -1)) { figuren[id] = av; was = true; }
-  for (const b0 of (Array.isArray(d.bef) ? d.bef : []).slice(0, 8)) { const b = obj(b0); if (!Number.isInteger(b.n) || b.n <= (q[id] || 0) || b.n > 1e14) continue; q[id] = b.n; was = true; fuehre(id, b); }
+  for (const b0 of (Array.isArray(d.bef) ? d.bef : []).slice(0, 8)) { const b = obj(b0); if (!Number.isInteger(b.n) || b.n <= (q[id] || 0) || b.n > 1e14) continue; q[id] = b.n; was = true; if (wirt && rolle === "monitor" && agentWill(id, b, d.ks, von)) continue; fuehre(id, b); }
   if (was) wirtNeu();
+}
+/* Monitor als Wirt: was das Handy des Agenten will. true = erledigt oder abgelehnt, nichts für fuehre(). */
+function agentWill(id, b, k, von) {
+  const er = !!ag && ag.id === id;
+  if (b.i === 3) {
+    if (S.ph !== "lobby") return true;
+    if (b.a === "nimm" && (!agDa() || er) && kenn(b.mk) && schluessel(k)) { ag = {id, mk: b.mk, ks: k, von: von || null}; S.wer = S.wer.map(w => w === id ? null : w); }
+    else if (b.a === "lass" && er) ag = null;
+    return true;
+  }
+  if (!er) return ["flieh", "start", "lobby"].includes(b.a);
+  if (b.a === "flieh") { if (S.ph === "agent" && nr(b.z, NAMEN.length) && typeof b.v === "string" && /^[ftsb]$/.test(b.v)) agentZug(S, b.z, b.v, b.nebel === true); }
+  else if (b.a === "start") { if (S.ph === "lobby" || S.ph === "ende") starte(true); }
+  else if (b.a === "lobby" && S.ph === "ende") S = {ph: "lobby", wer: S.wer, g: GR};
+  return true;
 }
 function fuehre(id, b) {
   if (!nr(b.i, 3)) return; const w = S.wer[b.i], fort = !w || Date.now() - (gesehen[w] || 0) > 7000;
@@ -418,42 +457,52 @@ function fuehre(id, b) {
   else if (b.a === "lass") { if (S.ph === "lobby") S.wer[b.i] = null; }
   else if (S.ph !== "lobby") { jaegerTut(S, b.i, b); if (S.ki) S.ki.H = S.ki.H.filter(h => !S.jp.includes(h[h.length - 1]) || S.ph === "ende"); }
 }
-function gastSendet() { L.sende("bef", rolle === "monitor" ? {id: ich, sid, m: true} : {id: ich, sid, bef, name: meinName, av: meinAv}); gesendet = Date.now(); }
+function gastSendet() { L.sende("bef", rolle === "monitor" ? {id: ich, sid, m: true} : {id: ich, sid, bef, name: meinName, av: meinAv, ...(ks ? {ks} : {})}); gesendet = Date.now(); }
+const agentWerden = () => { mk = neueKennung(); ks = neuerSchluessel(); willAg = true; info(""); befehl({a: "nimm", i: 3, mk}); };
 function befehl(b) { if (solo) { wahl = null; sperrA = null; modus = "zug"; if (jaegerTut(S, b.i, b)) wirtNeu(); else male(); return; } bef.push({...b, n: ++befN}); if (bef.length > 8) bef.shift(); wahl = null; sperrA = null; modus = "zug"; gastSendet(); male(); }
 function gastHoert(t, d, von) {
   if (t === "bild") {
     if (von && wirtVon && von !== wirtVon && Date.now() - wirtDa < 3500) return;      // nur das Gerät, das den Raum führt
     if (sid && obj(d).sid !== sid || !kenn(obj(d).sid)) return; const b = sauberBild(d); if (!b || P && b.n < P.n) return; const erst = !sid; sid = b.sid; wirtDa = Date.now(); wirtVon = von || null;
-    bef = bef.filter(x => x.n > b.q); const vorher = P; P = b; verfolge(b); merke({rolle, code, ich, W, token: L.token}); if (erst) gastSendet();
+    bef = bef.filter(x => x.n > b.q); const vorher = P; P = b; rolleGast(b); verfolge(b); S = rolle === "agent" ? agentSicht(b) : null; merke({rolle, code, ich, W, mk, ks, token: L.token}); if (erst) gastSendet();
     if (b.ph === "agent" && vorher && vorher.ph === "lobby" || b.ph === "agent" && b.r === 1 && vorher && vorher.ph === "ende") { marken.clear(); markV++; }
     if (vorher && JSON.stringify({...vorher, n: 0}) === JSON.stringify({...b, n: 0})) return; male();
-  } else if (t === "mark") {
+  } else if (t === "mark" && rolle !== "agent") {
     d = obj(d); if (!kenn(d.id) || d.sid !== sid || !Number.isInteger(d.v) || d.v <= markV || d.v > markV + 1000 && markV || !Array.isArray(d.m)) return;
     markV = d.v; marken = new Set(d.m.slice(0, NAMEN.length).filter(x => nr(x, NAMEN.length))); male();
   }
 }
+/* Bin ich der Agent? Das sagt nur das Bild des Monitors (mein Kennzeichen steht darin). */
+function rolleGast(b) {
+  if (rolle === "monitor") return; const bin = b.mw && !!mk && b.ag === mk;
+  if (bin) { willAg = false; if (rolle !== "agent") { rolle = "agent"; W = null; karten = []; } return; }
+  if (rolle === "agent") { rolle = "jaeger"; ks = mk = ""; W = null; karten = []; }
+  if (willAg && !bef.length) { willAg = false; ks = mk = ""; info(!b.mw ? "In diesem Raum spielt das andere Handy den Agenten. Du bist Jäger." : b.ph === "lobby" ? "Den Agenten spielt schon jemand. Du bist Jäger." : "Das Spiel läuft schon. Du bist Jäger."); }
+}
+const agentSicht = b => b.ph === "lobby" ? null : {...b, pos: [b.ph === "ende" && b.weg && b.weg.length ? b.weg[b.weg.length - 1] : (b.geh + NAMEN.length - geheimWert(ks, b.sid, b.sp, b.via.length)) % NAMEN.length], ki: W && {H: W.H}};
 const markSende = () => { L.sende("mark", {id: ich, sid, v: markV, m: [...marken]}); markZ = Date.now(); };
 function uhr() {
   const t = Date.now(); if (!L) return;
-  if (rolle === "agent" || solo) { if (t - gesendet > (L.langsam ? 2600 : 1300)) { const da = JSON.stringify([P && P.da, P && P.mon]); const b = bildVon(); L.sende("bild", b); gesendet = t; if (JSON.stringify([b.da, b.mon]) !== da) { P = sauberBild(JSON.parse(JSON.stringify(b))); male(); } } }
+  if (wirt || solo) { if (t - gesendet > (L.langsam ? 2600 : 1300)) { const da = JSON.stringify([P && P.da, P && P.mon, P && P.agda, P && P.jz]); const b = bildVon(); L.sende("bild", b); gesendet = t; if (JSON.stringify([b.da, b.mon, !!b.agda, b.jz || 0]) !== da) { P = sauberBild(JSON.parse(JSON.stringify(b))); male(); } } }
   else { if (t - gesendet > (L.langsam ? 2600 : 1500)) gastSendet(); if (marken.size && t - markZ > 4000) markSende(); const weg = t - wirtDa > 7000; if (weg !== uhr.weg) { uhr.weg = weg; male(); } }
 }
 function info(s) { $("#info").textContent = s || ""; }
-async function verbinde(r, c, alt) {
-  info("Verbinde …"); $("#neu").disabled = $("#bei").disabled = true;
-  try { L = await leitung(c, r === "agent" && !alt, alt && alt.token); } catch (e) { L = null; info(typeof e === "string" ? e : "Keine Verbindung möglich."); return; } finally { $("#neu").disabled = $("#bei").disabled = false; }
-  info(""); rolle = r; code = L.code; L.weg = () => { verlasse(); info("Der Raum ist geschlossen."); }; P = null; bef = []; gesehen = {}; marken.clear(); markV = 0; menueAuf = false; wirtVon = null; altPh = ""; uhr.weg = null;
-  if (r === "agent") { L.hoert = wirtHoert; if (alt) { ({ich, sid, n, q, S} = alt); stadt(S.g); namen = obj(alt.namen); figuren = obj(alt.figuren); } else { namen = {}; figuren = {}; sid = neueKennung(); n = 0; q = {}; stadt(grossWahl); S = {ph: "lobby", wer: [null, null, null], g: GR}; } wirtNeu(); }
-  else { L.hoert = gastHoert; sid = ""; karten = []; W = alt && obj(alt.W).H ? alt.W : null; if (alt) ich = alt.ich; wirtDa = Date.now(); gastSendet(); male(); }
+async function verbinde(r, c, alt, w) {       // w: dieses Gerät ist der Wirt (öffnet und rechnet)
+  const KN = ["#neu", "#neuM", "#bei", "#beiA", "#beiM"]; info("Verbinde …"); KN.forEach(k => { $(k).disabled = true; }); const will = r === "agent" && !w; if (will) r = "jaeger";
+  try { L = await leitung(c, w && !alt, alt && alt.token); } catch (e) { L = null; info(typeof e === "string" ? e : "Keine Verbindung möglich."); return; } finally { KN.forEach(k => { $(k).disabled = false; }); }
+  info(""); rolle = r; wirt = !!w; ag = null; sp = 0; mk = ks = ""; willAg = false; S = null; code = L.code; L.weg = () => { verlasse(); info("Der Raum ist geschlossen."); }; P = null; bef = []; gesehen = {}; marken.clear(); markV = 0; menueAuf = false; wirtVon = null; altPh = ""; uhr.weg = null;
+  if (wirt) { L.hoert = wirtHoert; W = null; karten = []; wirtDa = Infinity; if (alt) { ({ich, sid, n, q, S} = alt); if (r === "monitor") { W = obj(alt.W).H ? alt.W : null; sp = zahl(alt.sp, 1e6); const a = obj(alt.ag); ag = kenn(a.id) && kenn(a.mk) && schluessel(a.ks) ? {id: a.id, mk: a.mk, ks: a.ks, von: typeof a.von === "string" ? a.von : null} : null; } stadt(S.g); namen = obj(alt.namen); figuren = obj(alt.figuren); } else { namen = {}; figuren = {}; sid = neueKennung(); n = 0; q = {}; stadt(grossWahl); S = {ph: "lobby", wer: [null, null, null], g: GR}; } wirtNeu(); }
+  else { L.hoert = gastHoert; sid = ""; karten = []; W = alt && obj(alt.W).H ? alt.W : null; if (alt) { ich = alt.ich; if (kenn(alt.mk) && schluessel(alt.ks)) { mk = alt.mk; ks = alt.ks; if (r === "jaeger" && !will) rolle = "agent"; } } wirtDa = Date.now(); if (will) agentWerden(); else { gastSendet(); male(); } }
   clearInterval(takt); takt = setInterval(uhr, 300);
 }
-function verlasse() { clearInterval(takt); clearTimeout(kiUhr); solo = monL = false; monDa = 0; $("#mAn").hidden = false; if (L) L.zu(); L = null; S = P = null; rolle = null; merke(null); menueAuf = false; karten = []; W = null; ich = neueKennung(); szene = null; male(); }
-function starte() {
-  const da = Object.keys(gesehen).filter(i => Date.now() - gesehen[i] < 7000); if (!da.length) return info("Es ist noch kein Jäger da.");
+function verlasse() { clearInterval(takt); clearTimeout(kiUhr); solo = monL = wirt = willAg = false; ag = null; mk = ks = ""; monDa = 0; $("#mAn").hidden = false; if (L) L.zu(); L = null; S = P = null; rolle = null; merke(null); menueAuf = false; karten = []; W = null; ich = neueKennung(); szene = null; male(); }
+function starte(fern) {                   // fern: das Handy des Agenten hat es gewünscht, wirtHoert() schickt danach das Bild
+  if (!S || S.ph !== "lobby" && S.ph !== "ende") return; const M = rolle === "monitor", da = jaegerDa(); if (M && !agDa()) return info("Es ist noch kein Agent da."); if (!da.length) return info("Es ist noch kein Jäger da.");
   const wer = S.wer.map(w => da.includes(w) ? w : null);
   for (let i = 0; i < 3; i++) if (!wer[i]) wer[i] = da.slice().sort((a, b) => wer.filter(w => w === a).length - wer.filter(w => w === b).length)[0];
-  S = kiAnfang(neuesSpiel(wer)); wahl = null; info(""); wirtNeu();
+  sp++; S = kiAnfang(neuesSpiel(wer)); wahl = null; info(""); if (fern !== true) wirtNeu();
 }
+const zurRolle = () => { S = {ph: "lobby", wer: S.wer, g: GR}; menueAuf = false; wirtNeu(); };
 
 /* ================= Zeichnen ================= */
 const kopf = (f, d) => `<circle r="14" fill="${f}" stroke="#1d1126" stroke-width="2"/>${d}`;
@@ -486,7 +535,7 @@ const letztes = () => { const r = ZEIGT.filter(r => r in P.zeig).pop(); return r
 function dran() { const m = meine(); return P.ph === "jagd" ? m.find(i => !P.fertig[i]) : undefined; }      // fester Ablauf: Spürhund, Funkerin, Wächter
 function ziele() {
   if (karten.length) return [];
-  if (rolle === "agent") return S.ph === "agent" ? agentZuege(S) : [];
+  if (rolle === "agent") return S.ph === "agent" && !bef.length ? agentZuege(S) : [];
   if (P.ph !== "jagd" || bef.length || dran() === undefined || modus === "mark") return [];
   if (modus === "sperr") return sperrA === null ? NAMEN.map((_, z) => ({z, v: "-"})) : NB[sperrA].filter(x => x.v !== "b");
   return P.gez[aktiv] ? [] : jaegerZuege(P.jp, aktiv);
@@ -594,7 +643,7 @@ function zeichne(t) {
   seile.forEach(i => kante(i, ruhig ? "#5d4670" : "#7a6250", 2));
   s.wege.forEach(i => { kante(i, FARBE[KAN[i].v], 5, KAN[i].v === "b" ? [1, 9] : null); });
   if (s.sperr >= 0) { kante(s.sperr, "#fff", 8); cx.lineCap = "butt"; kante(s.sperr, "#ff5468", 8, [7, 7]); cx.lineCap = "round"; }
-  const F = film && s.ende ? filmBild(t) : null, gr = s.rot.size > 12 ? .3 : s.rot.size > 6 ? .55 : .85;
+  const F = film && s.ende && P && P.weg ? filmBild(t) : null, gr = s.rot.size > 12 ? .3 : s.rot.size > 6 ? .55 : .85;
   if (s.ende && P.weg) { const w = P.weg.slice(0, F ? F.r + 1 : 99).map(i => P3(...ORT[i])); if (F) w.push(P3(F.ag.x, F.ag.y)); if (w.length > 1) zug(w, "#ff5468", 4.5); }
   if (blass) { const f = (t - blass.t0) / 1800; if (f >= 1 || still()) blass = null; else blass.o.forEach(i => { cx.globalAlpha = .8 * (1 - f); scheibe(P3(...ORT[i]), 18 + 8 * f, null, "#ff5468", 4); }); cx.globalAlpha = 1; }
   ORT.forEach((o, i) => { const p = P3(...o), an = s.menge.has(i), gew = wahl === i || sperrA === i;
@@ -645,11 +694,12 @@ cv.addEventListener("wheel", e => { e.preventDefault(); V.z *= Math.exp(-e.delta
 const ansichtNull = () => { V = VNULL(); bewegt = false; schmutz = true; $("#zurueck").hidden = true; ansichtMerken(); };
 $("#zurueck").onclick = () => { ansichtNull(); kamera = null; karteMalen.kam = ""; male(); }; $("#ganz").onclick = () => { ganz = !ganz; male(); };
 function monMalen() {
-  const M = rolle === "monitor"; document.body.classList.toggle("mon", M); if (!M) return; const ende = P.ph === "ende", weg = Date.now() - wirtDa > 7000;
+  const M = rolle === "monitor"; document.body.classList.toggle("mon", M); if (!M) return; const ende = P.ph === "ende", weg = !wirt && Date.now() - wirtDa > 7000, ohne = P.mw && !ende && !P.agda, fehlt = P.ph === "jagd" ? [0, 1, 2].find(i => !P.fertig[i] && !P.da[i]) : undefined;
   $("#mRunde").textContent = "Runde " + P.r + " von " + RUNDEN;
   $("#mFrage").textContent = weg ? "Keine Verbindung" : ende ? (P.grund === "zeit" ? "Der Agent ist entkommen!" : P.grund === "umzingelt" ? "Umzingelt!" : "Gefasst!") : P.ph === "agent" ? "Der Agent flieht …" : "Die Jäger ziehen";
-  $("#mHin").textContent = weg ? "Das Spiel wartet auf das andere Gerät." : ende ? "So lief die Flucht." : P.via.length && W ? (P.ph === "agent" ? "" : W.txt || "") : "";
+  $("#mHin").textContent = weg ? "Das Spiel wartet auf das andere Gerät." : ohne ? "Das Handy des Agenten ist nicht verbunden." : fehlt !== undefined && P.mw ? JAEGER[fehlt][0] + " ist nicht verbunden. Ein anderer Jäger kann übernehmen." : ende ? "So lief die Flucht." : P.via.length && W ? (P.ph === "agent" ? "" : W.txt || "") : "";
   const J = $("#mJ"); J.innerHTML = FIG.map((_, i) => `<div><svg viewBox="-16 -16 32 32" aria-hidden="true">${kopfJetzt(i)}</svg><b></b><span></span></div>`).join(""); [...J.children].forEach((d, i) => { d.children[1].textContent = P.na[i] || JAEGER[i][0]; d.children[2].textContent = NAMEN[P.jp[i]] + (P.ph === "jagd" ? (P.fertig[i] ? " ✓" : " …") : ""); });
+  const MK = $("#mKn"); MK.textContent = ""; if (wirt && ende) { knopf(MK, "Nochmals", () => starte(), "h"); knopf(MK, "Rollen ändern", zurRolle); if ($("#info").textContent) $("#mHin").textContent = $("#info").textContent; } else if (wirt && ohne) knopf(MK, "Rollen neu wählen", zurRolle);
   $("#mSpur").classList.toggle("zw", GR);
   $("#mSpur").innerHTML = Array.from({length: RUNDEN}, (_, i) => `<span class="${P.via[i] || ""}">${P.via[i] ? (P.via[i] === "n" ? "?" : P.via[i].toUpperCase()) : i + 1}</span>`).join("");
 }
@@ -669,25 +719,28 @@ function frageMalen() {
     const gut = (P.sieg === "a") === (rolle === "agent"); fig = P.sieg === "a" ? 3 : -1;
     t = P.grund === "zeit" ? "Der Agent ist entkommen!" : P.grund === "umzingelt" ? "Umzingelt!" : "Gefasst!"; h = (gut ? "Gewonnen. " : "Verloren. ") + (P.grund === "zeit" ? RUNDEN + " Runden sind um." : P.grund === "umzingelt" ? "Der Agent konnte nicht mehr weg." : "Ein Jäger steht auf seinem Feld.");
     if (solo) { ja("Nochmals", () => alleinStart(rolle)); nein("Seite wechseln", () => { ich = neueKennung(); alleinStart(rolle === "agent" ? "jaeger" : "agent"); }); }
-    else if (rolle === "agent") { ja("Nochmals", starte); nein("Rollen ändern", () => { S = {ph: "lobby", wer: S.wer, g: GR}; wirtNeu(); }); } else h += " Der Agent kann ein neues Spiel starten.";
+    else if (rolle === "agent" && !wirt) { if (bef.length) h += " Moment …"; else { ja("Nochmals", () => befehl({a: "start"})); nein("Rollen ändern", () => befehl({a: "lobby"})); if (!P.jz) h += " Es ist kein Jäger verbunden."; } }
+    else if (rolle === "agent") { ja("Nochmals", () => starte()); nein("Rollen ändern", () => { S = {ph: "lobby", wer: S.wer, g: GR}; wirtNeu(); }); } else h += P.mw ? " Neu starten könnt ihr am Monitor." : " Der Agent kann ein neues Spiel starten.";
   } else if (modus === "mark") {
     t = "Welche Felder markieren?"; h = solo ? "Tippe sie an." : "Tippe sie an. Nur die Jäger sehen die Fähnchen."; ja("Fertig", () => { modus = "zug"; male(); }); if (marken.size) nein("Alle weg", () => { marken.clear(); markV++; markSende(); male(); });
   } else if (karten.length) {
     const k = karten[0]; t = k.t; h = k.h; fig = k.fig; ja("Weiter", () => { karten.shift(); male(); kiWeiter(); });
-  } else if (rolle === "agent") {
-    if (P.ph === "agent") {
-      fig = 3; const zz = wahl === null ? [] : agentZuege(S).filter(z => z.z === wahl), z = zz[0], tu = nebel => { if (agentZug(S, z.z, z.v, nebel)) { wahl = null; wirtNeu(); } }; t = "Wohin fliehst du?";
+  } else if (!solo && !wirt && Date.now() - wirtDa > 7000) { t = "Keine Verbindung"; h = P.mw ? "Das Spiel wartet auf den Monitor." : "Das Spiel wartet auf das Handy des Agenten."; }
+  else if (rolle === "agent") {
+    if (P.ph === "agent" && bef.length) { fig = 3; t = "Moment …"; }
+    else if (P.ph === "agent") {
+      fig = 3; const zz = wahl === null ? [] : agentZuege(S).filter(z => z.z === wahl), z = zz[0], tu = nebel => { if (!wirt && !solo) return befehl({a: "flieh", z: z.z, v: z.v, nebel}); if (agentZug(S, z.z, z.v, nebel)) { wahl = null; wirtNeu(); } }; t = "Wohin fliehst du?";
       h = z ? (S.nebel ? "Nebel: Die Jäger sehen dann nicht, womit du fährst." : "") : ZEIGT.includes(S.r) ? "Achtung: Nach diesem Zug sehen dich alle!" : lern ? (tipps ? "Tippe auf ein Feld. ★ ist gut, bei «Gefahr» ist ein Jäger nahe." : "Tippe auf ein weisses Feld. Halte " + RUNDEN + " Runden durch!") : S.boot ? "Tippe ein weisses Feld an. Kanalboot: noch " + S.boot + " ×." : "Tippe ein weisses Feld an.";
       if (z) { ja({f: "Zu Fuss gehen", t: "Tram nehmen", s: "Seilbahn nehmen", b: "Boot nehmen"}[z.v], () => tu(false)); if (S.nebel) nein("Mit Nebel · " + S.nebel + " ×", () => tu(true)); }
     } else {
       fig = P.fertig.indexOf(false); t = "Die Jäger suchen dich."; h = lern ? "Rot heisst: Hier vermuten sie dich." : "";
       const w = [0, 1, 2].find(i => !P.fertig[i] && !P.da[i]); if (w !== undefined) h = JAEGER[w][0] + " ist nicht verbunden. Ein anderer Jäger kann übernehmen.";
     }
-  } else if (!solo && Date.now() - wirtDa > 7000) { t = "Keine Verbindung"; h = "Das Spiel wartet auf das Handy des Agenten."; }
+  }
   else if (!m.length) {
     const w = [0, 1, 2].find(j => !P.da[j]); t = "Du schaust zu."; if (w !== undefined) ja(JAEGER[w][0] + " übernehmen", () => befehl({a: "nimm", i: w}));
   } else if (bef.length) t = "Moment …";
-  else if (P.ph === "agent") { fig = 3; t = "Der Agent flieht …"; h = solo ? "" : "Besprecht euch in der Zwischenzeit."; }
+  else if (P.ph === "agent") { fig = 3; t = "Der Agent flieht …"; h = solo ? "" : P.mw && !P.agda ? "Sein Handy ist nicht verbunden." : "Besprecht euch in der Zwischenzeit."; }
   else if (dran() === undefined) {
     const w = [0, 1, 2].find(j => !P.fertig[j] && !P.da[j]); t = "Warte auf die anderen Jäger."; if (w !== undefined) { t = JAEGER[w][0] + " ist nicht verbunden."; ja("Übernehmen", () => befehl({a: "nimm", i: w})); }
   } else {
@@ -718,23 +771,26 @@ function blattMalen() {
   $("#spur").innerHTML = Array.from({length: RUNDEN}, (_, i) => `<div class="${P.via[i] || ""}">Runde ${i + 1}<br>${P.via[i] ? (P.via[i] === "n" ? "Nebel" : P.via[i] === "b" ? "Boot" : ART[P.via[i]]) : ZEIGT.includes(i + 1) ? "zeigt sich" : "–"}</div>`).join("");
   $("#vSchraeg").textContent = "Karte: " + (V.k > .95 ? "von oben" : "schräg"); $("#vSchraeg").hidden = ruhig; $("#vRuhig").textContent = "Ruhige Karte: " + (ruhig ? "an" : "aus"); $("#vDreh").hidden = rolle !== "monitor"; $("#vDreh").textContent = "Langsam drehen: " + (dreht ? "an" : "aus");
   $("#mVerb").hidden = !solo; if (monL || !$("#mAn").hidden) { $("#mText").textContent = monL ? "Code " + code + (P.mon ? " · Monitor ist verbunden." : ": auf dem iPad scannen oder bei «Als Monitor» eingeben.") : "Zeigt das Spiel zusätzlich auf einem iPad."; $("#mAn").hidden = monL; }
-  $("#hilfeK").textContent = hilfe ? "Rote Felder: an" : "Rote Felder: aus"; $("#tippK").textContent = "Tipps mit Stern: " + (tipps ? "an" : "aus"); $("#tippK").hidden = rolle === "monitor"; $("#hilfeK").setAttribute("aria-pressed", hilfe); $("#markK").hidden = rolle !== "jaeger" || P.ph === "ende";
+  $("#hilfeK").textContent = hilfe ? "Rote Felder: an" : "Rote Felder: aus"; $("#tippK").textContent = "Tipps mit Stern: " + (tipps ? "an" : "aus"); $("#tippK").hidden = rolle === "monitor"; $("#hilfeK").setAttribute("aria-pressed", hilfe); $("#markK").hidden = rolle !== "jaeger" || P.ph === "ende"; $("#mRollen").hidden = !wirt || rolle !== "monitor";
 }
 function stadtMalen() {
-  const g = rolle ? GR : grossWahl, darf = !rolle || rolle === "agent"; document.querySelectorAll(".stadtw button").forEach(b => { b.setAttribute("aria-pressed", (b.dataset.g === "1") === g); b.disabled = !darf && (b.dataset.g === "1") !== g; });
-  document.querySelectorAll(".stadtt").forEach(p => { p.textContent = (g ? "54 Haltestellen, 12 Runden. Für lange Jagden." : "24 Haltestellen, 10 Runden. Gut zum Lernen.") + (darf ? "" : " Der Agent wählt die Stadt."); });
+  const g = rolle ? GR : grossWahl, darf = !rolle || wirt; document.querySelectorAll(".stadtw button").forEach(b => { b.setAttribute("aria-pressed", (b.dataset.g === "1") === g); b.disabled = !darf && (b.dataset.g === "1") !== g; });
+  document.querySelectorAll(".stadtt").forEach(p => { p.textContent = (g ? "54 Haltestellen, 12 Runden. Für lange Jagden." : "24 Haltestellen, 10 Runden. Gut zum Lernen.") + (darf ? "" : P && P.mw ? " Die Stadt wählt ihr am Monitor." : " Der Agent wählt die Stadt."); });
 }
 function figurenMalen() { stadtMalen();
   const g = P && rolle ? P.av : [], meins = rolle === "agent" ? [3] : meine(), weg = new Set(g.filter((a, i) => a >= 0 && !meins.includes(i)));
-  document.querySelectorAll(".figw").forEach(F => { F.textContent = ""; GESICHT.forEach(([n, svg], a) => { const b = knopf(F, "", () => { meinAv = meinAv === a ? -1 : a; ichMerken(); if (rolle === "agent") wirtNeu(); else { if (rolle) gastSendet(); male(); } }); b.innerHTML = `<svg viewBox="-21 -23 42 44" aria-hidden="true">${svg}</svg><span>${n}</span>`; b.setAttribute("aria-pressed", meinAv === a); if (weg.has(a)) { b.disabled = true; b.lastChild.textContent = "vergeben"; } }); });
+  document.querySelectorAll(".figw").forEach(F => { F.textContent = ""; GESICHT.forEach(([n, svg], a) => { const b = knopf(F, "", () => { meinAv = meinAv === a ? -1 : a; ichMerken(); if (wirt) wirtNeu(); else { if (rolle) gastSendet(); male(); } }); b.innerHTML = `<svg viewBox="-21 -23 42 44" aria-hidden="true">${svg}</svg><span>${n}</span>`; b.setAttribute("aria-pressed", meinAv === a); if (weg.has(a)) { b.disabled = true; b.lastChild.textContent = "vergeben"; } }); });
   $("#figInfo").textContent = meinAv >= 0 && weg.has(meinAv) ? "Deine Figur hat schon jemand. Nimm eine andere." : meinAv < 0 ? "Tippe auf dein Gesicht für dieses Spiel." : ""; $("#lFig").hidden = rolle === "monitor";
 }
 function lobbyMalen() {
-  const ag = rolle === "agent"; $("#ltext").textContent = ag ? "Dein Raum. Diesen Code geben die anderen ein:" + (P && P.mon ? " (Monitor ist da ✓)" : "") : P && rolle === "monitor" ? "Monitor bereit. Der Agent startet das Spiel." : P ? "Du bist im Raum. Wähl deine Figur, der Agent startet." : Date.now() - wirtDa > 6500 ? "Diesen Raum finde ich nicht. Stimmt der Code?" : "Suche den Raum …"; $("#code").textContent = code; qrMalen("#lQr", ag ? code : ""); $("#lQrT").hidden = $("#lQr").hidden; $("#los").hidden = !ag;
+  const host = wirt, ag = wirt && rolle === "agent", M = wirt && rolle === "monitor", mw = !!P && P.mw, leute = mw ? P.jz + (P.agda ? 1 : 0) : 0; document.body.classList.toggle("mlobby", M);
+  $("#lDa").hidden = !mw; $("#lDa").textContent = "Schon da: " + leute + (leute > 4 ? "" : " von 4"); $("#lWer").textContent = mw ? "Wer spielt was?" : "Die Jäger"; $("#ltext").textContent = M ? "Alle scannen hier" : mw ? (rolle === "agent" ? "Du bist der Agent. Starten könnt ihr hier oder am Monitor." : rolle === "monitor" ? "Monitor bereit." : "Du bist Jäger. Wähl deine Figur, gestartet wird am Monitor.") : ag ? "Dein Raum. Diesen Code geben die anderen ein:" + (P && P.mon ? " (Monitor ist da ✓)" : "") : P && rolle === "monitor" ? "Monitor bereit. Der Agent startet das Spiel." : P ? "Du bist im Raum. Wähl deine Figur, der Agent startet." : Date.now() - wirtDa > 6500 ? "Diesen Raum finde ich nicht. Stimmt der Code?" : "Suche den Raum …"; $("#code").textContent = code; qrMalen("#lQr", host ? code : ""); $("#lQrT").hidden = $("#lQr").hidden; $("#los").hidden = !host && (rolle !== "agent" || !P); $("#los").disabled = !host && bef.length > 0;
   const R = $("#rollen"); R.textContent = "";
+  if (mw) { const z = document.createElement("div"), ich3 = rolle === "agent"; z.className = "rolle"; z.innerHTML = `<svg viewBox="-16 -16 32 32" aria-hidden="true">${kopfJetzt(3)}</svg><span><b>Agent</b><small>Flieht unsichtbar durch die Stadt.</small></span>`;
+    if (rolle === "monitor" || P.agda && !ich3) { const e = document.createElement("small"); e.textContent = P.agda ? P.na[3] || "besetzt" : "frei"; z.append(e); } else knopf(z, ich3 ? "Du ✓" : "Nehmen", () => ich3 ? befehl({a: "lass", i: 3}) : agentWerden(), ich3 ? "h" : "").disabled = bef.length > 0; R.append(z); }
   JAEGER.forEach(([name, text], i) => { const z = document.createElement("div"); z.className = "rolle"; z.innerHTML = `<svg viewBox="-16 -16 32 32" aria-hidden="true">${kopfJetzt(i)}</svg><span><b>${name}</b><small>${text}</small></span>`;
     const w = P && P.wer[i], mein = !!w && w === ich;
-    if (ag || rolle === "monitor" || !P || w && !mein && P.da[i]) { const e = document.createElement("small"); e.textContent = w && P.da[i] ? P.na[i] || "besetzt" : "frei"; z.append(e); } else { const b = knopf(z, mein ? "Du ✓" : "Nehmen", () => befehl({a: mein ? "lass" : "nimm", i}), mein ? "h" : ""); b.disabled = bef.length > 0; }
+    if (ag || rolle === "agent" || rolle === "monitor" || !P || w && !mein && P.da[i]) { const e = document.createElement("small"); e.textContent = w && P.da[i] ? P.na[i] || "besetzt" : "frei"; z.append(e); } else { const b = knopf(z, mein ? "Du ✓" : "Nehmen", () => befehl({a: mein ? "lass" : "nimm", i}), mein ? "h" : ""); b.disabled = bef.length > 0; }
     R.append(z); });
 }
 /* Solange ein Finger drückt, wird nicht neu gezeichnet: sonst verschwindet der Knopf unter dem Finger und der Tipp geht verloren. */
@@ -745,7 +801,7 @@ function male() {
   if (druck && Date.now() - druck < 1500 && !male.jetzt) { offen = true; return; } offen = false;
   const imSpiel = !!P && P.ph !== "lobby"; $("#spiel").hidden = !imSpiel || menueAuf; $("#blatt").hidden = !imSpiel || !menueAuf; $("#titel").hidden = imSpiel; $("#wahl").hidden = !!rolle; $("#lobby").hidden = !rolle || imSpiel;
   const a = lies(); $("#wsec").hidden = !!rolle || !a.rolle || !a.solo && !/^[A-Z0-9]{4}$/.test(a.code); if (!$("#wsec").hidden) $("#weiter").textContent = a.solo ? "Angefangenes Spiel fortsetzen" : "Weiter in Raum " + a.code;
-  if (!imSpiel) { document.body.classList.remove("mon"); altO = null; } if (!imSpiel) figurenMalen(); if (!rolle) return; if (!imSpiel) { altPh = "lobby"; return lobbyMalen(); }
+  if (!rolle || imSpiel) document.body.classList.remove("mlobby"); if (!imSpiel) { document.body.classList.remove("mon"); altO = null; } if (!imSpiel) figurenMalen(); if (!rolle) return; if (!imSpiel) { altPh = "lobby"; return lobbyMalen(); }
   const ph = P.ph + P.r + dran(); if (ph !== altPh) { if (altPh === "lobby") scrollTo(0, 0); altPh = ph; wahl = sperrA = null; if (modus === "sperr") modus = "zug"; }
   const d = dran(); if (d !== undefined) aktiv = d; $("#runde").textContent = "Runde " + P.r + " von " + RUNDEN;
   karteMalen(); frageMalen(); blattMalen(); monMalen();
@@ -756,21 +812,24 @@ function tippe(i) {
   const Z = ziele().map(z => z.z); if (!Z.includes(i)) { wahl = null; return male(); }
   if (modus === "sperr" && sperrA === null) sperrA = i; else wahl = i; male();
 }
-document.querySelectorAll(".stadtw button").forEach(b => { b.onclick = () => { if (rolle && rolle !== "agent") return; grossWahl = b.dataset.g === "1"; ichMerken(); if (rolle) { stadt(grossWahl); S.g = GR; wirtNeu(); } else male(); }; });
-$("#neu").onclick = () => mitTipps(() => verbinde("agent", Array.from({length: 4}, () => ABC[zufall(ABC.length)]).join("")))();
+document.querySelectorAll(".stadtw button").forEach(b => { b.onclick = () => { if (rolle && !wirt) return; grossWahl = b.dataset.g === "1"; ichMerken(); if (rolle) { stadt(grossWahl); S.g = GR; wirtNeu(); } else male(); }; });
+const neuerCode = () => Array.from({length: 4}, () => ABC[zufall(ABC.length)]).join(""), wachBleiben = () => { try { navigator.wakeLock.request("screen").catch(() => {}); } catch (e) {} };
+$("#neu").onclick = () => mitTipps(() => verbinde("agent", neuerCode(), null, true))(); $("#neuM").onclick = () => { verbinde("monitor", neuerCode(), null, true); wachBleiben(); };
+$("#zuJ").onclick = () => { $("#mehr").open = true; $("#ein").scrollIntoView({block: "center"}); $("#ein").focus({preventScroll: true}); }; $("#zuA").onclick = () => { $("#mehr").open = true; $("#neu").scrollIntoView({block: "center"}); $("#neu").focus({preventScroll: true}); };
 const beitreten = als => { const c = $("#ein").value.toUpperCase().replace(/[^A-Z0-9]/g, ""); if (c.length !== 4) return info("Der Code hat 4 Zeichen."); $("#ein").blur(); verbinde(als, c); };
-$("#bei").onclick = () => mitTipps(() => beitreten("jaeger"))(); $("#beiM").onclick = () => { beitreten("monitor"); try { navigator.wakeLock.request("screen").catch(() => {}); } catch (e) {} }; $("#ein").onkeydown = e => { if (e.key === "Enter") beitreten("jaeger"); }; $("#ein").oninput = () => info("");
-$("#weiter").onclick = () => { const a = lies(); if (a.solo) { if (obj(a.S).ph && obj(a.S).ki && kenn(a.sid) && kenn(a.ich)) alleinStart(a.rolle === "agent" ? "agent" : "jaeger", a); } else if (a.rolle === "agent" && obj(a.S).ph && kenn(a.sid)) verbinde("agent", a.code, a); else if (kenn(a.ich)) verbinde(a.rolle === "monitor" ? "monitor" : "jaeger", a.code, a); };
+$("#bei").onclick = () => mitTipps(() => beitreten("jaeger"))(); $("#beiA").onclick = () => mitTipps(() => beitreten("agent"))(); $("#beiM").onclick = () => { beitreten("monitor"); wachBleiben(); }; $("#ein").onkeydown = e => { if (e.key === "Enter") beitreten("jaeger"); }; $("#ein").oninput = () => info("");
+$("#weiter").onclick = () => { const a = lies(); if (a.solo) { if (obj(a.S).ph && obj(a.S).ki && kenn(a.sid) && kenn(a.ich)) alleinStart(a.rolle === "agent" ? "agent" : "jaeger", a); } else if ((a.wirt === true || a.rolle === "agent" && a.wirt === undefined) && obj(a.S).ph && kenn(a.sid)) { verbinde(a.rolle === "monitor" ? "monitor" : "agent", a.code, a, true); if (a.rolle === "monitor") wachBleiben(); } else if (kenn(a.ich)) verbinde(a.rolle === "monitor" ? "monitor" : "jaeger", a.code, a); };
 $("#name").value = meinName; $("#name").onchange = () => { meinName = sauberName($("#name").value); $("#name").value = meinName; ichMerken(); };
 let danach = null; const mitTipps = f => () => { if (tipps !== null) return f(); danach = f; $("#wahl").hidden = true; $("#tippF").hidden = false; scrollTo(0, 0); $("#tJa").focus(); };
 const tippWahl = j => () => { tipps = j; ichMerken(); $("#tippF").hidden = true; $("#wahl").hidden = false; danach(); }; $("#tJa").onclick = tippWahl(true); $("#tNein").onclick = tippWahl(false);
 $("#soloJ").onclick = mitTipps(() => alleinStart("jaeger")); $("#soloA").onclick = mitTipps(() => alleinStart("agent"));
 let gescannt = "";      // Raum aus dem QR-Code (…#raum-abcd)
-function raumAusAdresse() { const m = /^#raum-([a-z0-9]{4})$/i.exec(location.hash); if (!m || rolle) return; gescannt = m[1].toUpperCase(); $("#raumT").textContent = "Du kommst in Raum " + gescannt; $("#raumS").hidden = false; $("#ein").value = gescannt; scrollTo(0, 0); }
+function raumAusAdresse() { const m = /^#raum-([a-z0-9]{4})(-m)?$/i.exec(location.hash); if (!m || rolle) return; $("#raumA").hidden = !m[2]; $("#raumN").hidden = !!m[2]; $("#monS").hidden = true; gescannt = m[1].toUpperCase(); $("#raumT").textContent = "Du kommst in Raum " + gescannt; $("#raumS").hidden = false; $("#ein").value = gescannt; scrollTo(0, 0); }
 const scanStart = als => () => { $("#ein").value = gescannt; $("#raumS").hidden = true; beitreten(als); };
-$("#raumJ").onclick = () => mitTipps(scanStart("jaeger"))(); $("#raumM").onclick = scanStart("monitor"); addEventListener("hashchange", raumAusAdresse); raumAusAdresse();
-$("#raus").onclick = verlasse; $("#los").onclick = starte;
-const menue = auf => { menueAuf = auf; $("#gehen").textContent = "Spiel verlassen"; male(); scrollTo(0, 0); if (!auf) kiWeiter(); };
+$("#raumJ").onclick = $("#raumJa").onclick = () => mitTipps(scanStart("jaeger"))(); $("#raumAg").onclick = () => mitTipps(scanStart("agent"))(); $("#raumM").onclick = scanStart("monitor"); addEventListener("hashchange", raumAusAdresse); raumAusAdresse();
+$("#raus").onclick = verlasse; $("#los").onclick = () => { if (wirt) return starte(); if (!P.jz) return info("Es ist noch kein Jäger da."); info(""); befehl({a: "start"}); };
+$("#mRollen").onclick = e => { if (P.ph !== "ende" && e.target.textContent !== "Wirklich abbrechen?") e.target.textContent = "Wirklich abbrechen?"; else zurRolle(); };
+const menue = auf => { menueAuf = auf; $("#gehen").textContent = "Spiel verlassen"; $("#mRollen").textContent = "Spiel abbrechen, Rollen neu wählen"; male(); scrollTo(0, 0); if (!auf) kiWeiter(); };
 $("#menue").onclick = $("#menue2").onclick = () => menue(true);
 $("#vSchraeg").onclick = () => { V.k = V.k > .95 ? .7 : 1; bewegt = true; ansichtMerken(); male(); }; $("#vRuhig").onclick = () => { ruhig = !ruhig; ansichtMerken(); male(); }; $("#vDreh").onclick = () => { dreht = !dreht; male(); }; $("#vNull").onclick = () => { ansichtNull(); menue(false); };
 $("#mAn").onclick = () => monitorAn(Array.from({length: 4}, () => ABC[zufall(ABC.length)]).join("")); $("#blattZu").onclick = () => menue(false); $("#hilfeK").onclick = () => { hilfe = !hilfe; male(); }; $("#tippK").onclick = () => { tipps = !tipps; ichMerken(); male(); }; $("#markK").onclick = () => { modus = "mark"; wahl = null; menue(false); };
@@ -778,10 +837,10 @@ $("#gehen").onclick = e => { if (e.target.textContent !== "Wirklich verlassen?" 
 addEventListener("click", () => { male.jetzt = true; }, true); addEventListener("click", () => { male.jetzt = false; });
 document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("a"); if (!a || a.closest("#mw-back") || a.getAttribute("href") !== "../") return;   // «‹ Spiele» geht wie «✕ Zurück» von MoveEye
   const b = document.querySelector("#mw-back a"); if (b) { e.preventDefault(); b.click(); } });
-artDa.then(a => { document.querySelectorAll(".nurClaude").forEach(e => { e.hidden = a !== "claude"; }); const geht = !!a; $("#mehr").hidden = !geht; $("#mAn").disabled = !geht; $("#zurSpiele").hidden = !/\/(g|games)\/spurlos\//.test(location.pathname); male(); });
+artDa.then(a => { document.querySelectorAll(".nurClaude").forEach(e => { e.hidden = a !== "claude"; }); const geht = !!a; $("#mehr").hidden = !geht; $("#monS").hidden = !geht || !!gescannt; $("#mAn").disabled = !geht; $("#zurSpiele").hidden = !/\/(g|games)\/spurlos\//.test(location.pathname); male(); });
 festMalen(); male(); requestAnimationFrame(kartenTakt);
 if (TAB || piBasis()) window.SP = {      // Test-Haken (Playwright)
-  get art() { return art; }, raumAdresse,get S() { return S; }, get P() { return P; }, get ich() { return ich; }, get code() { return code; }, neuesSpiel, agentZuege, agentZieht, jaegerZuege, jaegerTut, hier, weit, get NB() { return NB; }, get KAN() { return KAN; }, get ZEIGT() { return ZEIGT; }, sauberBild, sauberName, px(i) { mass(); const p = P3(...ORT[i]), b = cv.getBoundingClientRect(); return [p[0] + b.left, p[1] + b.top]; }, get V() { return V; }, get ruht() { return !kamera; }, stadt, get g() { return GR; }, get ziele() { return ziele().map(z => z.z); }, set film(t) { film.t0 = performance.now() - t; schmutz = true; }, messe(n) { const t = performance.now(); for (let i = 0; i < n; i++) zeichne(t + i * 16); return (performance.now() - t) / n; }, get W() { return W; }, qrMatrix, folgen, get tipps() { return tipps; }, get szene() { return szene; }, jaegerGut, jaegerTut, jaegerZuege, sperreGut, agentGut, wissen, KIF, kiAnfang, kiAgent, kiJaeger, endeH};
+  get art() { return art; }, raumAdresse,get S() { return S; }, get P() { return P; }, get ich() { return ich; }, get code() { return code; }, get rolle() { return rolle; }, get wirt() { return wirt; }, get ks() { return ks; }, sha256, neuesSpiel, agentZuege, agentZieht, jaegerZuege, jaegerTut, hier, weit, get NB() { return NB; }, get KAN() { return KAN; }, get ZEIGT() { return ZEIGT; }, sauberBild, sauberName, px(i) { mass(); const p = P3(...ORT[i]), b = cv.getBoundingClientRect(); return [p[0] + b.left, p[1] + b.top]; }, get V() { return V; }, get ruht() { return !kamera; }, stadt, get g() { return GR; }, get ziele() { return ziele().map(z => z.z); }, set film(t) { film.t0 = performance.now() - t; schmutz = true; }, messe(n) { const t = performance.now(); for (let i = 0; i < n; i++) zeichne(t + i * 16); return (performance.now() - t) / n; }, get W() { return W; }, qrMatrix, folgen, get tipps() { return tipps; }, get szene() { return szene; }, jaegerGut, jaegerTut, jaegerZuege, sperreGut, agentGut, wissen, KIF, kiAnfang, kiAgent, kiJaeger, endeH};
 }
 </script>
 </body>
