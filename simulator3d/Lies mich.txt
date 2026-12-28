@@ -494,6 +494,10 @@ MEHR SPIEL (ab 3D-3.25) – alles einzeln ein- und ausschaltbar (Spiel → Extra
 - 🏆 Rangliste des Abends über alle Runden, mit Rekorden; am nächsten Tag beginnt sie neu.
 - 🎯 Handicap für geübte Spieler (in MoveEye einstellbar, oder automatisch für den Ersten der Rangliste).
 
+NEU IN 3.141.0
+3.141.0: Pflanzen im Spiel: Im Pausenmenü und bei System → Grafik wählst du Aus, Ruhig oder Normal (ab Werk Normal). · Gras, Büsche und Bäume springen nicht mehr, wenn der Wind wechselt.
+So testest du: Ein Spiel mit Gras und Bäumen starten und das Pausenmenü öffnen → «Pflanzen im Spiel» auf Aus: Nach kurzer Zeit stehen die Pflanzen still, bei Ruhig bewegen sie sich nur wenig → den Wind verstellen: Gras und Bäume springen nicht → neu starten: Die Wahl ist noch da.
+
 NEU IN 3.140.0
 3.140.0: SpaceMouse Pro als zusätzliche Steuerung (Windows und Simulator-PC, nicht im Browser): Du bewegst damit die Ansicht, auch im Roboter-Labor, oder den Kopf und den Rover. Beides ist ab Werk aus und einzeln einschaltbar. Der Controller geht daneben weiter. · Fehler behoben: Mit eingesteckter SpaceMouse wirkte der Controller, als hätte er Drift, und der Wagen fuhr von selbst. Die SpaceMouse zählt jetzt nirgends mehr als Controller. Wer den Fehler hatte, kalibriert den Controller am besten einmal neu.
 So testest du: Controller und SpaceMouse einstecken, Simulator starten, beide nicht berühren: Der Wagen steht → Mover → Controller → SpaceMouse: beide Funktionen einschalten, «Gerät erkannt» erscheint → Kappe in alle Richtungen bewegen, dann MENU, FIT und 1 bis 4, auch im Roboter-Labor → klemmt etwas: «Werte kopieren».

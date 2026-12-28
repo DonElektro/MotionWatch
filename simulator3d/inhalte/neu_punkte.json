@@ -1,6 +1,44 @@
 {
- "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0 bis 3.138.0: zum Korrekturlesen.",
+ "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0 bis 3.141.0: zum Korrekturlesen.",
  "sim": {
+  "3.141.0": {
+   "klein": {
+    "de": "Gras, Büsche und Bäume springen nicht mehr, wenn der Wind wechselt.",
+    "en": "Grass, bushes and trees no longer jump when the wind changes.",
+    "fr": "L’herbe, les buissons et les arbres ne sautent plus quand le vent change.",
+    "it": "Erba, cespugli e alberi non saltano più quando cambia il vento.",
+    "rm": "Erva, chaglias e plantas na siglian betg pli cur ch’il vent mida."
+   },
+   "punkte": [
+    {
+     "id": "pflanzen_spiel",
+     "ziel": {
+      "sim_einstellung": "pflanzen_spiel"
+     },
+     "name": {
+      "de": "Pflanzen im Spiel: Aus, Ruhig oder Normal",
+      "en": "Plants in the game: Off, Quiet or Normal",
+      "fr": "Plantes en jeu : Désactivé, Calme ou Normal",
+      "it": "Piante nel gioco: Spento, Tranquillo o Normale",
+      "rm": "Plantas en il gieu: Deactivà, Quiet u Normal"
+     },
+     "text": {
+      "de": "Pflanzen im Spiel: Im Pausenmenü und bei System → Grafik wählst du Aus, Ruhig oder Normal.",
+      "en": "Plants in the game: in the pause menu and under System → Graphics you choose Off, Quiet or Normal.",
+      "fr": "Plantes en jeu : dans le menu pause et sous Système → Graphisme, tu choisis Désactivé, Calme ou Normal.",
+      "it": "Piante nel gioco: nel menu di pausa e in Sistema → Grafica scegli Spento, Tranquillo o Normale.",
+      "rm": "Plantas en il gieu: en il menu da pausa ed en Sistem → Grafica tschernas ti Deactivà, Quiet u Normal."
+     },
+     "link": {
+      "de": "Zur Einstellung ›",
+      "en": "To the setting ›",
+      "fr": "Vers le réglage ›",
+      "it": "All’impostazione ›",
+      "rm": "Tar il parameter ›"
+     }
+    }
+   ]
+  },
   "3.140.0": {
    "punkte": [
     {

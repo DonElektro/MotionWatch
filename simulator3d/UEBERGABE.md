@@ -1,10 +1,10 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 27.12.2026 · Version **3.140.0** · MoveEye **5.40.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 28.12.2026 · Version **3.141.0** · MoveEye **5.42.1** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
-## NEU (Nr. sim-46, vorher sim-37 / sim-41): Pflanzen springen nicht mehr bei Wind, Schalter «Pflanzen im Spiel»
+## NEU 3.141.0 (real-sim-31410, 28.12.2026; Nr. sim-46, vorher sim-37 / sim-41): Pflanzen springen nicht mehr bei Wind, Schalter «Pflanzen im Spiel»
 - **Ursache:** alle Pflanzen-Shader rechneten `TIME * (x + wind / 60)`: neuer Wind → die Phase sprang um TIME × Änderung (nach 20 Min. bei
   jeder Böe), dazu ein Sprung beim Überlauf von TIME nach 3600 s. Gemessen mit `werkzeuge/sim_pflanzen_test.gd` (mit Bild).
 - **Jetzt:** ein gemeinsamer, aufsummierter Takt: `wind_fx.gd _takt()` → `global uniform` pflanzen_takt / _wind / _weg (project.godot
