@@ -1,11 +1,11 @@
-Zeit: 28.12. 02:49
+Zeit: 28.12. 03:05
 Teil: SpaceMouse einrichten (sim-48)
 Ampel: 🟡
-Prozent: 5
-Macht gerade: liest den Code zur SpaceMouse unter Linux
-Fertig: offen, Code wird gerade gelesen
+Prozent: 80
+Macht gerade: Vorlauf 52206743025 auf GitHub läuft, lokale Tests sind grün
+Fertig: 03:20–03:50, danach fehlt der Test am Linux-PC
 Assistenten: 0
-Wartet auf Besitzer: nichts
+Wartet auf Besitzer: nichts, der Test am Linux-PC kommt nach dem Vorlauf
 Problem: keines
 Modell: Opus 5.6
 Danach: Prüfung auf GitHub, dann Test des Besitzers am Laptop
