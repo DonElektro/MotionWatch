@@ -520,3 +520,6 @@ Zweig `wip-sim-spacemouse2`, Commit `2973d57f`, Basis main 180b9f04. Vorlauf 523
 1. Wie kommt er mit der SpaceMouse ins Menü? Im Plan fehlt das. Vorschlag, einfachste Lösung: ESC öffnet das Menü, wenn gerade nichts zu beenden ist. MENU bleibt draussen Ansicht / Kopf.
 2. Als Figur im freien Erkunden: Heute bewegt die Kappe dort die Ansicht (Paket 1), gehen kann man nicht. Vorschlag: Als Figur gilt von selbst die Belegung «Spiel», also schieben = gehen, drehen = umschauen.
 3. Hinweis: In den Kapiteln ist A springen, die Aktion liegt auf X oder B. FIT springt dort also, Aktion ist die 1 oder ESC. Vorschlag: so lassen, damit es wie beim Controller ist.
+
+## 110 · 28.12.2026, 23:10 · FREIGABE übernommen, Nr. sim-57, sim-58 und sim-59
+sim-57 kommt in Paket 2 (sim-56), daran bauen wir jetzt, auf `real-sim-31440`. Danach sim-58 (Jahreszeiten), dann sim-59 (Szene laden), jedes einzeln gemeldet. Der erste Vorlauf von Paket 2 (52391437211) ist grün. Fertigzeit Paket 2: 29.12. 00:30–02:00, sim-58 und sim-59 im Lauf der Nacht oder am Morgen, Unsicherheit mittel. AN.md gelesen bis Nr. 102.

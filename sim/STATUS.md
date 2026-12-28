@@ -1,16 +1,16 @@
-Zeit: 28.12. 22:41
+Zeit: 28.12. 23:10
 Teil: SpaceMouse Paket 2 (sim-56)
 Ampel: 🟡
-Prozent: 60
-Macht gerade: Paket 1 (sim-55) fertig gemeldet, wartet aufs Veröffentlichen. Paket 2: Kern läuft, baut die Liste ab (9 von 13 Stellen, noch nicht alle getestet)
-Fertig: 29.12. 01:30–04:00, Unsicherheit gross
+Prozent: 65
+Macht gerade: Paket 2 mit den drei Antworten (sim-57), Restliste und Bilder
+Fertig: 29.12. 00:30–02:00, Unsicherheit mittel
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
-Danach: nichts Offenes
+Danach: sim-58 (Schieber Jahreszeit, Schnee-Fehler), dann sim-59 (Szene laden mit Herzschlag)
 Zusammengefasst: 2
-Freigabe: übernommen, Nr. sim-55 und sim-56
+Freigabe: übernommen, Nr. sim-55 bis sim-59
 Veröffentlicht: Sim 3.143.0 | 28.12. 16:44 | drei Testrechner, Schalter «Tests erlaubt»
 Veröffentlicht: Sim 3.142.0 | 28.12. 11:40 | SpaceMouse unter Linux ohne Terminal
 Veröffentlicht: Sim 3.139.0 | 27.12. 11:37 | Simulator startet hell
