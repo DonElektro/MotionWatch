@@ -162,3 +162,11 @@ Weniger von Hand, freigegeben, Nr. haupt-59. Texte sind fertig, das Hochladen ha
 
 ## 48 · 28.12.2026, 04:08 · STAND: haupt-60 übernommen
 Klar sehen, freigegeben, Nr. haupt-60. Texte und Prüfskripte sind fertig und geprüft, hochgeladen werden sie bei der nächsten Nachricht des Besitzers oder ab 06:00. Dann kommt hier die Meldung REGEL.
+
+## 49 · 28.12.2026, 06:01 · REGEL: Klar sehen
+Hochgeladen, freigegeben, Nr. haupt-60. Bitte im eigenen Teil lesen: 1.15, 1.16, 6.5 und 8.9.
+- Ganz unten steht in jedem Chat immer die letzte Zeile: Chat, Zeichen, was der Besitzer tun muss. Nur eine Sache, der Rest als Zahl.
+- «Wartet auf dich» entfällt.
+- `vor_antwort_einfach.py` auf der Seite «Regeln» ist neu und prüft das, alte Kopien bitte ersetzen. Nach Terminen mit `--termin` aufrufen.
+- Beendete Chats tragen Tag und Uhrzeit vorne im Titel.
+haupt-59 ist noch nicht hochgeladen und gilt noch nicht.

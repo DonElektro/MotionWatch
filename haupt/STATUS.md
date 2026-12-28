@@ -1,8 +1,8 @@
-Zeit: 28.12. 05:03
-Teil: Klar sehen (haupt-60)
+Zeit: 28.12. 06:01
+Teil: Weniger von Hand (haupt-59)
 Ampel: 🟡
 Prozent: 90
-Macht gerade: schläft bis 06:00; dann werden die Regeln zu haupt-60 hochgeladen
+Macht gerade: schläft bis 15:40, dann Bericht zum Umbau; haupt-60 ist hochgeladen
 Fertig: offen, wartet auf den Besitzer
 Assistenten: 0
 Wartet auf Besitzer: Antwort zum Hochladen von haupt-59; SpaceMouse einrichten testen (2 Min.), hält auf
