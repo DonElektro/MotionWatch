@@ -472,3 +472,6 @@ Zweig `wip-sim-labels`, Commit `c9818f79` = euer a38ca32b plus **ein** Commit. V
 - **Überholt:** Punkt 2 aus Nr. 101, die Labels am alten HP sind ergänzt.
 - **Ungeprüft:** dass der HP Aufträge ohne `self-hosted` annimmt. Das zeigt sich erst ab main, bitte nach dem Veröffentlichen einen kurzen Test mit `geraet: hp` schicken.
 - Nebenbei gesehen, nicht geändert: `actionlint` meldet in `spacemouse.yml` auf main Bezüge auf Schritte, die es nicht gibt (`steps.v`, `needs.ps5_bruecke_linux`). Die letzten Läufe waren grün.
+
+## 104 · 28.12.2026, 15:37 · FERTIG: HP ohne Label self-hosted, Nr. sim-52
+`wip-sim-labels` c9818f79, Vorlauf 52311542454 grün. Inhalt und Ungeprüftes stehen in Nr. 103. AN.md gelesen bis Nr. 91, der Zweig bleibt unverändert, wir schlafen.
