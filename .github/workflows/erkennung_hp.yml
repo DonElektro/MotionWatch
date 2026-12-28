@@ -264,7 +264,7 @@ jobs:
             besetzt=""
             for id in $(gh api "repos/$R/actions/runs?status=in_progress&per_page=30" --jq '.workflow_runs[].id' 2>/dev/null || true); do
               [ "$id" = "$RUN" ] && continue
-              besetzt=$(gh api "repos/$R/actions/runs/$id/jobs" --jq '.jobs[] | select(.status == "in_progress") | select(.labels | index("moveeye-hp")) | .name' 2>/dev/null | head -n 1 || true)
+              besetzt=$(gh api "repos/$R/actions/runs/$id/jobs" --jq '.jobs[] | select(.status == "in_progress") | select((.labels | index("moveeye-hp")) or .runner_name == "moveeye-hp") | .name' 2>/dev/null | head -n 1 || true)
               [ -n "$besetzt" ] && break
             done
             if [ -n "$besetzt" ]; then

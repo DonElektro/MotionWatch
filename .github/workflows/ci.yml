@@ -554,6 +554,8 @@ jobs:
         run: bash werkzeuge/test_runner/dauer_test.sh
       - name: controller_test.sh (PS5-Controller koppeln mit Ersatz-bluetoothctl)
         run: bash werkzeuge/test_runner/controller_test.sh
+      - name: tests_schalter_test.sh (Schalter «Tests erlaubt» mit Ersatz-systemctl)
+        run: sudo bash werkzeuge/test_runner/tests_schalter_test.sh
       - name: hp_update_test.sh (echte Signaturen, Verfälschungen, Einspielen mit Test-Schlüssel)
         run: sudo bash werkzeuge/test_runner/hp_update_test.sh
 

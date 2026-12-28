@@ -1,11 +1,12 @@
 #!/bin/bash
-# MoveEye Test-Runner EINRICHTEN - der Simulator-PC rechnet die langen Tests (Erkennung, Prüfstand) für GitHub Actions.
+# MoveEye Test-Runner EINRICHTEN - dieser PC rechnet Tests für GitHub Actions (Simulator-PC «hp», HP-Laptop, Tablet; Nr. sim-51).
+#   sudo bash runner_einrichten.sh --geraet laptop | tablet   ein weiterer Testrechner (ohne Kiosk); ohne --geraet: der Simulator-PC
 #   sudo bash runner_einrichten.sh               fragt einmal «Fortfahren? (j/n)» und den Registrierungs-Token, richtet alles ein
 #   sudo bash runner_einrichten.sh --bildschirm  dazu: Tests dürfen den Bildschirm (Grafikkarte) benutzen, solange sie laufen
-#   Optionen: --ja (ohne Rückfrage), --name NAME (Standard moveeye-hp), --zweig ZWEIG (woher kiosk_sitzung.sh und
+#   Optionen: --ja (ohne Rückfrage), --name NAME (Standard moveeye-<gerät>), --zweig ZWEIG (woher kiosk_sitzung.sh und
 #   runner_entfernen.sh kommen, Standard main), --hilfe
 # Was passiert: eigener Benutzer «mwrunner» (ohne sudo), GitHub-Runner (actions-runner, Linux x64) in /var/lib/mwrunner,
-# als systemd-Dienst; Labels self-hosted, linux, x64, moveeye-hp; Pakete für die Tests (Python wie im CI, Xvfb); Haken vor /
+# als systemd-Dienst; Labels self-hosted, linux, x64, moveeye-<gerät>, moveeye-leicht, (ausser Tablet) moveeye-test; Pakete für die Tests (Python wie im CI, Xvfb); Haken vor /
 # nach jedem Job (Kiosk-Simulator pausieren, Testbild, Arbeitsordner aufräumen); dazu das automatische, signierte Update
 # moveeye-hp-update (hp_update.sh, nachts). Der Token wird nie gespeichert.
 # Rückgängig: sudo bash /usr/local/lib/moveeye-runner/runner_entfernen.sh   Anleitung: werkzeuge/test_runner/ANLEITUNG.md
@@ -22,8 +23,8 @@ PAUSE="$PAUSE_DIR/kiosk_pause"
 TMPFILES="/etc/tmpfiles.d/moveeye-test.conf"
 KIOSK_LIB="/usr/local/lib/moveeye-kiosk"
 KIOSK_TEST="/etc/moveeye-kiosk-test.conf"
-LABELS="self-hosted,linux,x64,moveeye-hp"
-NAME="moveeye-hp"
+GERAET="hp"
+NAME=""
 ZWEIG="main"
 JA=0 BILDSCHIRM=0
 HIER="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
@@ -32,13 +33,21 @@ while [ $# -gt 0 ]; do
 	case "$1" in
 		--ja|-y) JA=1 ;;
 		--bildschirm) BILDSCHIRM=1 ;;
+		--geraet) shift; GERAET="${1:-}" ;;
 		--name) shift; NAME="${1:-}" ;;
 		--zweig) shift; ZWEIG="${1:-main}" ;;
-		-h|--hilfe|--help) sed -n '2,10p' "$0"; exit 0 ;;
-		*) echo "Unbekannte Option: $1 (--ja, --bildschirm, --name, --zweig, --hilfe)"; exit 2 ;;
+		-h|--hilfe|--help) sed -n '2,11p' "$0"; exit 0 ;;
+		*) echo "Unbekannte Option: $1 (--ja, --bildschirm, --geraet, --name, --zweig, --hilfe)"; exit 2 ;;
 	esac
 	shift
 done
+# moveeye-<gerät>: genau dieses Gerät · moveeye-test: das nächste freie · moveeye-leicht: das nächste freie, auch das Tablet
+case "$GERAET" in
+	hp|laptop) LABELS="self-hosted,linux,x64,moveeye-$GERAET,moveeye-test,moveeye-leicht" ;;
+	tablet) LABELS="self-hosted,linux,x64,moveeye-tablet,moveeye-leicht" ;;
+	*) echo "Unbekanntes Gerät: $GERAET (hp, laptop, tablet)"; exit 2 ;;
+esac
+NAME="${NAME:-moveeye-$GERAET}"
 [[ "$NAME" =~ ^[A-Za-z0-9._-]{1,64}$ ]] || { echo "Ungültiger Name: $NAME"; exit 2; }
 [[ "$ZWEIG" =~ ^[A-Za-z0-9._/-]{1,100}$ ]] || { echo "Ungültiger Zweig: $ZWEIG"; exit 2; }
 RAW="https://raw.githubusercontent.com/$REPO/$ZWEIG"
@@ -47,6 +56,8 @@ if [ "$(id -u)" -ne 0 ]; then echo "Bitte mit sudo starten: sudo bash $0"; exit 
 [ "$(uname -m)" = x86_64 ] || { echo "Nur für Linux x64 (dieser PC: $(uname -m))"; exit 1; }
 command -v systemctl >/dev/null || { echo "systemd fehlt - abgebrochen."; exit 1; }
 WER="${SUDO_USER:-root}"
+if [ "$GERAET" != hp ] && [ -d "$KIOSK_LIB" ]; then echo "Dieser PC ist der Simulator-PC (Kiosk) - ohne --geraet starten."; exit 2; fi
+if [ "$WER" = root ] && [ "$GERAET" != hp ]; then echo "Bitte als Benutzer dieses Geräts mit sudo starten (ihm gehört der Schalter «Tests erlaubt»)."; exit 1; fi
 
 cat <<EOF
 === MoveEye Test-Runner EINRICHTEN ===
@@ -58,7 +69,9 @@ Das passiert:
  4. Haken vor / nach jedem Job: Kiosk-Simulator pausieren und wieder starten, Arbeitsordner aufräumen ($LIB)
  5. Kiosk: Pause-Funktion mit Testbild (kiosk_sitzung.sh, testbild.py neu)$( [ $BILDSCHIRM -eq 1 ] && echo ", Bildschirm für $RU freigegeben (Grafikkarte)" )
  6. Token abfragen (wird nicht gespeichert), Runner bei GitHub anmelden, Dienst einrichten und starten
- 7. Automatisches Update moveeye-hp-update (nachts, nur signierte Versionen; fasst die Anmeldung nie an)
+$(if [ "$GERAET" = hp ]; then echo " 7. Automatisches Update moveeye-hp-update (nachts, nur signierte Versionen; fasst die Anmeldung nie an)"
+else echo " 7. Kein automatisches Update (nur am Simulator-PC): Neues kommt, wenn dieses Skript nochmals läuft"; fi)
+ 8. Schalter «Tests erlaubt: Ein / Aus» für $WER (steht zuerst auf Ein)
 Nur Jobs aus Workflow-Läufen von Hand, nach Zeitplan oder Push auf main (Stand main) laufen hier - nie Pull-Requests.
 Rückgängig: sudo bash $LIB/runner_entfernen.sh
 EOF
@@ -96,6 +109,10 @@ libxrandr2 libxi6 libasound2t64 ffmpeg nodejs"   # ffmpeg, nodejs (22.11.2026): 
 # (fehlen dem Chromium des HP-Testwegs später Bibliotheken, zieht moveeye-hp-update sie nach - test_pakete, HP_FASSUNG 9)
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -q || warn "apt-get update"
+if [ "$GERAET" != hp ]; then            # am Simulator-PC zieht moveeye-hp-update diese Bibliotheken (Chromium) nach
+	PAKETE="$PAKETE zenity libatk-bridge2.0-0t64 libatk1.0-0t64 libatspi2.0-0t64 libcairo2 libcups2t64 libdbus-1-3 libdrm2 libgbm1
+libglib2.0-0t64 libnspr4 libnss3 libpango-1.0-0 libx11-6 libxcb1 libxcomposite1 libxdamage1 libxext6 libxfixes3 libxkbcommon0"
+fi
 # shellcheck disable=SC2086
 if ! apt-get install -y -q --no-install-recommends $PAKETE; then
 	echo "  einzeln versuchen …"
@@ -272,6 +289,10 @@ UNIT="$(cat "$RD/.service" 2>/dev/null)"
 install -d -m 755 "/etc/systemd/system/$UNIT.d"
 beilage "/etc/systemd/system/$UNIT.d/moveeye.conf" werkzeuge/test_runner/runner_dienst.conf 644 datei || \
 	{ echo "Dienst-Einstellungen fehlen - abgebrochen"; exit 1; }
+if [ "$GERAET" != hp ]; then            # die Grenzen oben sind für die 4 GB des Simulator-PCs: hier nach dem Speicher des Geräts
+	printf '# MoveEye Test-Runner (runner_einrichten.sh --geraet %s): der Rest bleibt für den Benutzer\n[Service]\nMemoryHigh=60%%\nMemoryMax=70%%\nNice=10\n' \
+		"$GERAET" > "/etc/systemd/system/$UNIT.d/moveeye-speicher.conf"
+fi
 systemctl daemon-reload
 systemctl enable "$UNIT" >/dev/null 2>&1
 systemctl restart "$UNIT" || warn "Dienst startet nicht (journalctl -u $UNIT)"
@@ -280,18 +301,28 @@ if systemctl is-active -q "$UNIT"; then echo "  Dienst $UNIT läuft"; else warn 
 
 schritt "7. Automatisches Update (moveeye-hp-update)"
 HPU="$(mktemp)"
-if beilage "$HPU" werkzeuge/test_runner/hp_update.sh 755 >/dev/null; then
+if [ "$GERAET" != hp ]; then
+	echo "  nur am Simulator-PC"
+elif beilage "$HPU" werkzeuge/test_runner/hp_update.sh 755 >/dev/null; then
 	bash "$HPU" --einrichten --ohne-lauf || warn "moveeye-hp-update nicht eingerichtet"
 fi
 rm -f "$HPU"
+
+schritt "8. Schalter «Tests erlaubt»"
+if [ "$WER" = root ]; then
+	echo "  am Simulator-PC richtet ihn moveeye-hp-update ein"
+elif beilage "$LIB/tests_schalter.sh" werkzeuge/test_runner/tests_schalter.sh 755; then
+	bash "$LIB/tests_schalter.sh" einrichten "$WER" || warn "Schalter nicht eingerichtet"
+fi
 
 schritt "Fertig"
 [ "$FEHLER" -gt 0 ] && echo "ACHTUNG: $FEHLER Warnung(en) - siehe oben."
 cat <<EOF
 Prüfen: GitHub → Settings → Actions → Runners: «$NAME» steht dort als «Idle» (grün).
 Hier:   systemctl status $UNIT
-Kiosk:  einmal neu starten (sudo reboot), damit die Pause-Funktion im Kiosk gilt.
-Update: sudo moveeye-hp-update --status   (nachts von selbst, nur signierte Versionen)
+$(if [ "$GERAET" = hp ]; then echo "Kiosk:  einmal neu starten (sudo reboot), damit die Pause-Funktion im Kiosk gilt."
+echo "Update: sudo moveeye-hp-update --status   (nachts von selbst, nur signierte Versionen)"
+else echo "Schalter: im Startmenü «MoveEye Tests» (oder: $LIB/tests_schalter.sh aus)"; fi)
 Sicherheit: in den Repository-Einstellungen Actions → General → «Fork pull request workflows from outside collaborators»
         auf «Require approval for all outside collaborators» stellen (ANLEITUNG.md).
 Rückgängig: sudo bash $LIB/runner_entfernen.sh   (eingerichtet von $WER)

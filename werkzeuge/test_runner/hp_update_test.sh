@@ -128,6 +128,7 @@ fi
 echo "--- 2. Einspielen (Ersatz-Wurzel, Test-Schlüssel)"
 X="$W/wurzel"
 B="$W/bin"
+export MW_TESTS_WURZEL="$X"   # tests_schalter.sh (HP_FASSUNG 13)
 mkdir -p "$X/usr/local/lib/moveeye-kiosk" "$X/usr/local/lib/moveeye-runner" "$X/var/lib/mwrunner/runner" "$X/etc" \
 	"$X/run/moveeye-test" "$X/usr/local/sbin" "$B"
 echo "actions.runner.Test-Repo.moveeye-hp.service" > "$X/var/lib/mwrunner/runner/.service"
@@ -230,7 +231,7 @@ grep -q '^echo neu' "$SIMD/MoveEyeSim3D.x86_64" && [ "$(stat -c %U "$SIMD/MoveEy
 [ -e "$SIMD/hp_update.sh" ] && fehler "hp/ in den Simulator-Ordner kopiert"
 [ "$(cat "$X/var/lib/mwrunner/runner/.credentials")" = '{"geheim": "bleibt"}' ] && ok "Anmeldung des Runners unberührt" || fehler ".credentials verändert"
 grep -q "apt-get install .*python3-tk" "$W/aufrufe.txt" && ok "fehlende Pakete nachinstalliert" || echo "  (python3-tk war schon da)"
-grep -q "systemctl restart actions.runner.Test-Repo.moveeye-hp.service" "$W/aufrufe.txt" && ok "Runner-Dienst neu gestartet" || fehler "Runner-Dienst nicht neu gestartet"
+grep -q "systemctl try-restart actions.runner.Test-Repo.moveeye-hp.service" "$W/aufrufe.txt" && ok "Runner-Dienst neu gestartet" || fehler "Runner-Dienst nicht neu gestartet"
 grep -q "systemctl restart display-manager" "$W/aufrufe.txt" && ok "Kiosk neu gestartet" || fehler "Kiosk nicht neu gestartet"
 # 4. Controller koppeln
 KL="$X/usr/local/lib/moveeye-kiosk"
@@ -263,7 +264,12 @@ grep -q "systemctl enable bluetooth.service" "$W/aufrufe.txt" && ! grep -q "syst
 	&& ok "bluetooth.service eingeschaltet, nicht gestartet (startet nur mit Adapter)" || fehler "bluetooth.service"
 if compgen -G '/sys/class/bluetooth/hci*' >/dev/null; then echo "  (dieser Rechner hat einen Bluetooth-Adapter: «ohne Adapter» hier nicht prüfbar)"
 else ! grep -q "systemctl start --no-block moveeye-controller-koppeln.service" "$W/aufrufe.txt" && ok "ohne Bluetooth-Adapter: der Dienst wird nicht gestartet (kein Fehler, keine Wartezeit)" || fehler "Dienst ohne Adapter gestartet"; fi
-grep -q "^HP_FASSUNG=12 " "$U" && [ "$(cat "$X/var/lib/moveeye-hp-update/fassung")" = 12 ] && ok "HP_FASSUNG 12 gemerkt" || fehler "HP_FASSUNG"
+grep -q "^HP_FASSUNG=13 " "$U" && [ "$(cat "$X/var/lib/moveeye-hp-update/fassung")" = 13 ] && ok "HP_FASSUNG 13 gemerkt" || fehler "HP_FASSUNG"
+# 4b2. Schalter «Tests erlaubt» (HP_FASSUNG 13)
+TS="$X/usr/local/lib/moveeye-runner/tests_schalter.sh"; TO="$X/var/lib/moveeye-tests"
+cmp -s "$TS" "$HIER/tests_schalter.sh" && [ "$(stat -c %U:%a "$TS")" = root:755 ] && [ "$(cat "$TO/schalter")" = ein ] && [ "$(stat -c %U "$TO/schalter")" = "$(stat -c %U "$SIMD/MoveEyeSim3D.x86_64")" ] \
+	&& grep -q "systemctl enable moveeye-tests.service" "$W/aufrufe.txt" && [ -f "$X/etc/systemd/system/moveeye-tests.service" ] \
+	&& ok "Schalter «Tests erlaubt» eingerichtet: steht auf Ein, gehört dem Benutzer des Kiosks" || { fehler "Schalter «Tests erlaubt»"; ls -l "$TO"; }
 # 4c. Knöpfe des Simulator-PCs (HP_FASSUNG 8): Ausschalten, Browser
 [ "$(stat -c %U:%a "$KL/hp_knoepfe.sh")" = root:755 ] && [ "$(stat -c %U:%a "$KL/hp_aus.sh")" = root:755 ] && [ "$(stat -c %U:%a "$KL/browser_leiste.py")" = root:644 ] \
 	&& cmp -s "$KL/hp_aus.sh" "$R/simulator3d/beilagen_linux/hp_aus.sh" && cmp -s "$KL/hp_knoepfe.sh" "$R/simulator3d/beilagen_linux/hp_knoepfe.sh" \

@@ -214,7 +214,7 @@ SIM_OHNE = ("simulator3d/version.json", "simulator3d/MotionWatch3D_Simulator.zip
 
 
 SIM_HP = ["werkzeuge/test_runner/" + f for f in ("hp_update.sh", "job_start.sh", "job_ende.sh", "runner_dienst.conf",
-                                                 "runner_entfernen.sh")] + ["werkzeuge/linux_paket.sh"]
+                                                 "runner_entfernen.sh", "tests_schalter.sh")] + ["werkzeuge/linux_paket.sh"]
 
 
 def geh_basis(cur):

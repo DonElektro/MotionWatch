@@ -148,21 +148,31 @@ bei Widerspruch gilt `CLAUDE.md` (Kurzfassung oben dort).
 - Echte Prozess-Tests für Neustart/Pause/Update (`os.execv`, gleiche PID).
 - Fenster ohne Bildschirm: Xvfb, oder notfalls ein Tkinter-Ersatz (nur Rauchtest).
 
-## HP-Testweg (nur bis Donnerstag 31.12.2026, 22:00 Uhr Schweizer Zeit)
+## HP-Testweg (drei Testrechner)
 
-Der lokale Container ist mit allen Helfern überlastet: Tests dürfen bis Donnerstag 31.12.2026, 22:00 auf dem HP rechnen (Besitzer, 15.11.2026, verlängert 21.11., 22.11., 23.11. und wieder geöffnet 07.12.2026, verlängert 12.12.2026, verlängert 20.12.2026 bis 31.12.2026 22:00;
-Workflow `.github/workflows/hp_helfer.yml`, Fenster `HP_HELFER_BIS` dort auf main; danach hört jeder Lauf sofort auf).
+Tests dürfen auf drei Geräten rechnen: alter HP (`hp`), HP-Laptop (`laptop`), Tablet (`tablet`). Workflow `.github/workflows/hp_helfer.yml`
+(Besitzer 15.11.2026; drei Geräte und **ohne Ablaufzeit** seit 28.12.2026, Nr. sim-51).
+- **Schalter:** auf jedem Gerät «Tests erlaubt: Ein / Aus». Er bleibt, bis der Besitzer ihn umstellt, und er allein entscheidet. Bei «Aus» ist
+  das Gerät für Tests nicht da; ein laufender Test bricht ab («Gerät weg?») und wird vom Chat **neu gestartet** (`ci_status.sh hp-test/<name> --start`).
+  Laptop und Tablet rechnen nur am Strom.
+- **Gerät wählen:** eine Zeile `geraet: hp | laptop | tablet | frei` in `hp_test.txt`; ohne sie `frei` = das nächste freie. Ein Test pro Gerät,
+  weitere warten. Nimmt 20 Min. lang keines an, bricht der Wächter ab.
+- **Tablet nur leichte Tests:** Gruppen `basis`, `basis-2` und ihre einzelnen Skripte, nie Bilder, Browser, Godot oder Langzeit (`leicht()` in
+  `hp_helfer.py`). `frei` gibt ihm von selbst nur solche.
+- **Vergleiche alt gegen neu immer auf demselben Gerät:** beide Messungen in EINE `hp_test.txt` oder beide Male dasselbe `geraet:` nennen. Das Gerät
+  steht in der Zusammenfassung des Laufs («Gerechnet auf …»). Messreihen, die schon laufen, bleiben auf `geraet: hp`.
+- Dauerrechnen, Erkennungstest, Prüfstand und Bilder/s laufen weiter nur auf dem alten HP. Die grosse Prüfung vor dem Veröffentlichen bleibt bei GitHub.
 - **Starten:** der Zweig muss main mit `hp_helfer.yml` enthalten (`git merge origin/main`), dann
   `git push origin HEAD:hp-test/<name>` (`<name>`: A-Z a-z 0-9 . _ -). Was läuft: `hp_test.txt` im Wurzelordner des Zweigs
   (eine Zeile pro Befehl, nur `python3 werkzeuge/….py …`, `python3 werkzeuge/ci_lauf.py --gruppe X`, `godot werkzeuge/…_test.gd`,
   keine Shell – Regeln im Kopf von `werkzeuge/hp_helfer.py`); ohne die Datei die Gruppen wie im CI (`ci_auswahl.py`: basis +
   was die Änderung betrifft). Höchstens 50 Min. pro Lauf – lieber gezielt wenige Gruppen / Tests.
 - **Ergebnis:** `werkzeuge/ci_status.sh hp-test/<name> --warten --fehler` (Exit 0 = grün; Protokolle und Bildschirmfotos als
-  Artefakt «hp-test-<name>-<nr>»). Der HP rechnet einen Job aufs Mal: Warten in der Schlange ist normal. Kein Lauf nach
+  Artefakt «hp-test-<name>-<nr>»). Ein Gerät rechnet einen Job aufs Mal: Warten in der Schlange ist normal. Kein Lauf nach
   dem Push? `werkzeuge/ci_status.sh hp-test/<name> --start`.
 - **PS5-Brücke Linux** (Sim 3.110.0): `python3 werkzeuge/ps5_bruecke_hp_check.py` in `hp_test.txt` meldet Sitzungsart (X11 / Wayland),
   ob `/dev/uinput` beschreibbar ist, mss / Xlib / evdev / gi, chiaki-ng und ob die Brücke startet und `/frame.jpg` liefert (Exit 0 = Bild kommt).
 - `hp-test/*`-Zweige werden **nie gemergt** (auch `hp_test.txt` nicht in den Arbeitszweig übernehmen); der Integrator
   löscht sie danach (`git push origin --delete hp-test/<name>`). **Ab 22.11.2026 automatisch:** Workflow «Zweige aufräumen» (`aufraeumen.yml`) löscht jede Nacht
   `hp-test/*`-Zweige ohne laufenden Lauf, deren letzter Commit älter als 6 h ist; von Hand (Actions → «Zweige aufräumen» →
-  «Run workflow») auch `auftrag-*` und – angehakt – erledigte `einsendung/*` (nur mit `eingang/erledigt/<name>` auf main, 12.12.2026), mit Alter in Stunden und «nur anzeigen». Grün auf dem HP ersetzt nicht das CI auf GitHub.
+  «Run workflow») auch `auftrag-*` und – angehakt – erledigte `einsendung/*` (nur mit `eingang/erledigt/<name>` auf main, 12.12.2026), mit Alter in Stunden und «nur anzeigen». Grün auf einem Testrechner ersetzt nicht das CI auf GitHub.

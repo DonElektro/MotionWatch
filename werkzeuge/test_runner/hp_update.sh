@@ -88,7 +88,7 @@ PAUSE="/run/moveeye-test/kiosk_pause"
 SPIEL="/run/moveeye-spiel/spielen"
 SPIEL_TMPFILES="/etc/tmpfiles.d/moveeye-spiel.conf"
 KIOSK_TEST="/etc/moveeye-kiosk-test.conf"   # von runner_einrichten.sh (Pause-Datei, TEST_BENUTZER); runner_entfernen.sh nimmt sie weg
-HP_FASSUNG=12                    # 12 = SpaceMouse bewegt den Mauszeiger nicht mehr (zweite Zeile der udev-Regel); 11 = SpaceMouse: udev-Regel (nur 046d:c62b, hidraw, uaccess); 10 = PS5-Brücke: udev-Regel für /dev/uinput, Modul uinput; Knopf «chiaki-ng installieren» (moveeye-chiaki); 9 = Pakete für die Tests des Runners (ffmpeg, nodejs, fehlende Bibliotheken von Chromium); 8 = Knöpfe des Simulator-PCs (Ausschalten, Browser; moveeye-aus, openbox.xml); 7 = Controller verwalten (Liste, Trennen, Vergessen, udev-Regel, Adapter einstecken genügt); 6 = Zeitplan prüft jedes Mal kurz, Neues wartet höchstens 6 Std. auf eine Pause (Marke «wartet»); 5 = Bildschirm für die Testläufe (TEST_BENUTZER, xhost), 4 = Controller koppeln (Bluetooth), 3 = drei Spuren (Sim aus versions.json «sim»); erhöhen, wenn dieses Skript bei gleicher Version mehr einspielt als die Fassung davor
+HP_FASSUNG=13                    # 13 = Schalter «Tests erlaubt» (tests_schalter.sh, Dienst moveeye-tests); 12 = SpaceMouse bewegt den Mauszeiger nicht mehr (zweite Zeile der udev-Regel); 11 = SpaceMouse: udev-Regel (nur 046d:c62b, hidraw, uaccess); 10 = PS5-Brücke: udev-Regel für /dev/uinput, Modul uinput; Knopf «chiaki-ng installieren» (moveeye-chiaki); 9 = Pakete für die Tests des Runners (ffmpeg, nodejs, fehlende Bibliotheken von Chromium); 8 = Knöpfe des Simulator-PCs (Ausschalten, Browser; moveeye-aus, openbox.xml); 7 = Controller verwalten (Liste, Trennen, Vergessen, udev-Regel, Adapter einstecken genügt); 6 = Zeitplan prüft jedes Mal kurz, Neues wartet höchstens 6 Std. auf eine Pause (Marke «wartet»); 5 = Bildschirm für die Testläufe (TEST_BENUTZER, xhost), 4 = Controller koppeln (Bluetooth), 3 = drei Spuren (Sim aus versions.json «sim»); erhöhen, wenn dieses Skript bei gleicher Version mehr einspielt als die Fassung davor
 STATUS_PORT=8761
 # Pakete, die Kiosk und Testbild brauchen (nur fehlende werden installiert, nichts wird entfernt)
 PAKETE="python3-tk x11-xserver-utils libxss1 unzip curl bluez rfkill usbutils pciutils"   # bluez, rfkill: Controller per Bluetooth koppeln; usbutils, pciutils: HP-Diagnose (lsusb, lspci)
@@ -863,6 +863,15 @@ runner() {   # runner ORDNER -> setzt RUNNER_NEU
 	einspielen "$d/job_start.sh" "$RUNNER_LIB/job_start.sh" 755
 	einspielen "$d/job_ende.sh" "$RUNNER_LIB/job_ende.sh" 755
 	einspielen "$d/runner_entfernen.sh" "$RUNNER_LIB/runner_entfernen.sh" 755
+	if [ -f "$d/tests_schalter.sh" ]; then                              # HP_FASSUNG 13: Schalter «Tests erlaubt» (gehört dem Benutzer des Kiosks)
+		local b neu=0
+		einspielen "$d/tests_schalter.sh" "$RUNNER_LIB/tests_schalter.sh" 755 && neu=1
+		b="$(kiosk_benutzer)"
+		if [ -n "$b" ] && { [ $neu -eq 1 ] || ! systemctl is-enabled -q moveeye-tests.service 2>/dev/null; }; then
+			if bash "$RUNNER_LIB/tests_schalter.sh" einrichten "$b" >/dev/null; then log "Schalter «Tests erlaubt» eingerichtet"
+			else log "FEHLER: Schalter «Tests erlaubt» nicht eingerichtet"; fi
+		fi
+	fi
 	u="$(runner_dienst)"
 	if [ -n "$u" ]; then
 		einspielen "$d/runner_dienst.conf" "/etc/systemd/system/$u.d/moveeye.conf" 644 "Dienst $u" && RUNNER_NEU=1
@@ -1078,7 +1087,7 @@ lauf() {   # einmal: laden, prüfen, einspielen
 	else
 		if [ "${RUNNER_NEU:-0}" -eq 1 ] && u="$(runner_dienst)" && [ -n "$u" ]; then
 			systemctl daemon-reload
-			if systemctl restart "$u"; then log "Dienst $u neu gestartet (neue Einstellungen)"; else log "FEHLER: $u startet nicht"; fi
+			if systemctl try-restart "$u"; then log "Dienst $u neu gestartet (neue Einstellungen)"; else log "FEHLER: $u startet nicht"; fi
 		fi
 		if [ "${KIOSK_NEU:-0}" -eq 1 ] && systemctl is-active -q display-manager 2>/dev/null; then
 			if cinnamon_offen; then

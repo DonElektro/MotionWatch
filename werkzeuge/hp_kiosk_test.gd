@@ -130,6 +130,20 @@ func _initialize() -> void:
 			all.to_upper().contains(T.t("Simulator-PC").to_upper()) and all.contains(T.t("🎮 Controller koppeln")) and all.contains(T.t("🌐 Browser")) and all.contains(T.t("⏻ Ausschalten …")))
 	ok("Karte in der Liste der Karten", m.fold_bodies.size() == 1 and m.top_cards.size() == 1)
 
+	# 2b. «Tests erlaubt» (Nr. sim-51)
+	ok("ohne Schalter am PC: kein Knopf «Tests erlaubt»", not h._tests_btn.visible)
+	for wert in ["ein", "aus"]:
+		var fi := FileAccess.open(dir + "/info.json", FileAccess.WRITE)
+		fi.store_string("{\"fassung\": 13, \"tests\": \"%s\"}\n" % wert)
+		fi.close()
+		h._tests_zeigen(str(h.info()["tests"]))
+		_clear()
+		ok("Knopf zeigt den Stand «%s»" % wert, h._tests_btn.visible and h._tests_btn.text == (T.t("🧪 Tests erlaubt: Ein") if wert == "ein" else T.t("🧪 Tests erlaubt: Aus")))
+		h._tests_btn.pressed.emit()
+		var andere := "aus" if wert == "ein" else "ein"
+		ok("Antippen stellt um: " + _calls(), _calls().contains("tests " + andere) and h._tests_btn.text == (T.t("🧪 Tests erlaubt: Ein") if andere == "ein" else T.t("🧪 Tests erlaubt: Aus")))
+	_clear()
+
 	# 3. Auskunft: nur bekannte Werte
 	_info(true, true, true, "firefox")
 	var d: Dictionary = h.info()

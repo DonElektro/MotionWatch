@@ -48,7 +48,7 @@ printf '#!/bin/bash\n# Ersatz-Simulator\nwhile :; do sleep 0.2; done\n' > "$W/bi
 chmod 755 "$W/bin/"*
 kn() {   # hp_knoepfe.sh mit Ersatz-Umgebung
 	PATH="$W/bin:$PATH" HOME="$W/home" XDG_RUNTIME_DIR="$W" MW_HPK_LIB="$BL" MW_HPK_SPIEL_DIR="$W/spiel" MW_HPK_PAUSE="$W/test/kiosk_pause" \
-		MW_HPK_RUNNER="gibt-es-nicht" MW_HPK_BROWSER_DIR="$W/home/MoveEye-Browser" MW_HPK_EFI="$W/efi" MW_HPK_LOGDIR="$W/log" \
+		MW_HPK_RUNNER="gibt-es-nicht" MW_HPK_SCHALTER="$W/schalter/schalter" MW_HPK_BROWSER_DIR="$W/home/MoveEye-Browser" MW_HPK_EFI="$W/efi" MW_HPK_LOGDIR="$W/log" \
 		MW_HPK_SIM_MUSTER="$W/bin/MoveEyeSim3D\\.x86_64\$" bash "$K" "$@"
 }
 feld() { python3 -c 'import json, sys; print(json.loads(sys.argv[1])[sys.argv[2]])' "$1" "$2" 2>/dev/null; }
@@ -63,11 +63,14 @@ python3 -m py_compile "$BL/browser_leiste.py" && ok "py_compile browser_leiste.p
 echo "--- 1. hp_knoepfe.sh info"
 echo challenge > "$W/bios"
 I="$(kn info)"
-[ "$(feld "$I" test)" = False ] && [ "$(feld "$I" aus)" = True ] && [ "$(feld "$I" bios)" = True ] && [ "$(feld "$I" browser)" = firefox ] && [ "$(feld "$I" fassung)" = 8 ] \
+[ "$(feld "$I" test)" = False ] && [ "$(feld "$I" aus)" = True ] && [ "$(feld "$I" bios)" = True ] && [ "$(feld "$I" browser)" = firefox ] && [ "$(feld "$I" fassung)" = 13 ] && [ -z "$(feld "$I" tests)" ] \
 	&& ok "frei, Browser da, UEFI + logind «challenge»: $I" || fehler "info: $I"
 touch "$W/test/kiosk_pause"; I="$(kn info)"; [ "$(feld "$I" test)" = True ] && ok "Pause-Datei des Test-Runners: «test»: true" || fehler "info test: $I"
 touch -d '8 hours ago' "$W/test/kiosk_pause"; I="$(kn info)"; [ "$(feld "$I" test)" = False ] && ok "vergessene Pause-Datei (über 7 Std.): kein Test" || fehler "alte Pause: $I"
 rm -f "$W/test/kiosk_pause"
+kn tests aus >/dev/null && fehler "tests ohne Schalter" || ok "Tests erlaubt: ohne eingerichteten Schalter geht nichts"
+mkdir "$W/schalter"; echo ein > "$W/schalter/schalter"; [ "$(feld "$(kn info)" tests)" = ein ] && kn tests aus >/dev/null && [ "$(cat "$W/schalter/schalter")" = aus ] \
+	&& [ "$(feld "$(kn info)" tests)" = aus ] && ! kn tests kaputt >/dev/null && [ "$(cat "$W/schalter/schalter")" = aus ] && ok "Tests erlaubt: ein / aus, nur diese Wörter" || fehler "tests ein / aus"
 echo na > "$W/bios"; I="$(kn info)"; [ "$(feld "$I" bios)" = False ] && ok "logind «na» (Firmware kann es nicht): «bios»: false" || fehler "bios na: $I"
 echo yes > "$W/bios"; rmdir "$W/efi"; I="$(kn info)"; [ "$(feld "$I" bios)" = False ] && ok "kein UEFI-Start (/sys/firmware/efi fehlt): «bios»: false" || fehler "bios ohne efi: $I"
 mkdir "$W/efi"

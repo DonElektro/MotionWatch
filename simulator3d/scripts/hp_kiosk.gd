@@ -1,10 +1,12 @@
 extends Node
 ## Karte «Simulator-PC» (Besitzer 12.11.2026): die Knöpfe, die es nur am Simulator-PC des Projekts gibt (HP im Kiosk):
-##   «🎮 Controller koppeln» · «🌐 Browser» · «⏻ Ausschalten …» (Herunterfahren, Neu starten, Neu starten ins BIOS).
+##   «🎮 Controller koppeln» · «🌐 Browser» · «⏻ Ausschalten …» (Herunterfahren, Neu starten, Neu starten ins BIOS)
+##   · «Tests erlaubt: Ein / Aus» (Nr. sim-51; nur wenn der PC den Schalter hat; Aus bricht einen laufenden Test ab).
 ## Die Karte gibt es nur, wenn der Kiosk es sagt: kiosk_sitzung.sh setzt MOVEEYE_HP_KIOSK auf das Hilfsprogramm
 ## hp_knoepfe.sh (beilagen_linux). Auf jedem anderen PC (Windows, Linux ohne Kiosk, Raspberry Pi) ist nichts davon zu sehen.
 ## Der Simulator selbst hat dafür keine Rechte und führt nichts anderes aus als dieses eine Programm mit festen Wörtern:
-##   info                               -> eine Zeile JSON {"test", "aus", "bios", "browser", "koppeln"}
+##   info                               -> eine Zeile JSON {"test", "aus", "bios", "browser", "koppeln", "tests"}
+##   tests ein|aus                      -> der Schalter «Tests erlaubt» (tests_schalter.sh, Dienst moveeye-tests)
 ##   aus herunterfahren|neustart|bios   -> leere Wunsch-Datei, der Dienst moveeye-aus (root) schaltet aus (hp_aus.sh)
 ##   browser                            -> Browser über dem Kiosk; der Simulator wird solange angehalten (SIGSTOP) und läuft
 ##                                         danach weiter; zählt als «Spielen» (hp_wache.py). Läuft ein Test: öffnet nicht.
@@ -26,6 +28,7 @@ var win_id := ""                       # "" | aus | frage:<was> | hinweis
 var last := {}                         # die letzte Auskunft von «info»
 var note: Label
 var _browser_btn: Button
+var _tests_btn: Button
 var _toast_t := 0.0
 
 
@@ -56,7 +59,7 @@ func kids() -> bool:
 # ---- das Hilfsprogramm ------------------------------------------------------------------------------------------------------
 func info() -> Dictionary:
 	"""fragt das Hilfsprogramm (kurz, wartet darauf): {"test": bool, "aus": bool, "bios": bool, "browser": "firefox" | "", "koppeln": bool}"""
-	var d := {"test": false, "aus": false, "bios": false, "browser": "", "koppeln": false, "ok": false}
+	var d := {"test": false, "aus": false, "bios": false, "browser": "", "koppeln": false, "tests": "", "ok": false}
 	if helper == "":
 		return d
 	var out := []
@@ -71,6 +74,8 @@ func info() -> Dictionary:
 			d[k] = typeof(x) == TYPE_BOOL and x
 		var b := str(j.get("browser", ""))
 		d["browser"] = b if b in ["firefox", "firefox-esr", "chromium", "chromium-browser"] else ""
+		var s := str(j.get("tests", ""))
+		d["tests"] = s if s in ["ein", "aus"] else ""
 		d["ok"] = true
 	last = d
 	return d
@@ -95,6 +100,11 @@ func build(box_: VBoxContainer) -> void:
 	_knopf(body, T.t("🎮 Controller koppeln"), T.t("PS5-Controller per Bluetooth koppeln, Liste mit Akku, Trennen, Vergessen"), koppeln)
 	_browser_btn = _knopf(body, T.t("🌐 Browser"), T.t("Öffnet den Browser über dem Simulator. Der Simulator hält solange an. Zurück: Leiste oben oder Ctrl+Alt+Z"), browser)
 	_knopf(body, T.t("⏻ Ausschalten …"), T.t("Herunterfahren, neu starten oder neu starten ins BIOS – mit Rückfrage"), open_aus)
+	_tests_btn = _knopf(body, "", T.t("Dürfen Tests auf diesem PC rechnen? Der Schalter bleibt, bis du ihn umstellst. Beim Ausschalten bricht ein laufender Test ab."), tests)
+	_tests_zeigen(str(info()["tests"]))
+	body.visibility_changed.connect(func():
+		if body.is_visible_in_tree():
+			_tests_zeigen(str(info()["tests"])))
 	note = UI.small(T.t("Nur an diesem Simulator-PC."))
 	body.add_child(note)
 
@@ -149,6 +159,21 @@ func browser() -> void:
 	else:
 		say(T.t("Der Browser öffnet … Zurück: Leiste oben oder Ctrl+Alt+Z"))
 		run(["browser"])
+
+
+# ---- Tests erlaubt ----------------------------------------------------------------------------------------------------------
+func _tests_zeigen(s: String) -> void:
+	_tests_btn.visible = s != ""
+	_tests_btn.text = T.t("🧪 Tests erlaubt: Ein") if s == "ein" else T.t("🧪 Tests erlaubt: Aus")
+
+
+func tests() -> void:
+	var neu := "aus" if str(info()["tests"]) == "ein" else "ein"
+	if helper == "" or OS.execute(helper, ["tests", neu]) != 0:
+		say(T.t("Das geht an diesem PC nicht."))
+		return
+	_tests_zeigen(neu)
+	say(T.t("Tests dürfen auf diesem PC rechnen.") if neu == "ein" else T.t("Keine Tests mehr auf diesem PC. Ein laufender Test wird abgebrochen."))
 
 
 # ---- Ausschalten ------------------------------------------------------------------------------------------------------------

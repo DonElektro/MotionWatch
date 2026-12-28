@@ -66740,5 +66740,35 @@
   "fr": "Configurer la SpaceMouse ?",
   "it": "Configurare la SpaceMouse?",
   "rm": "Installar la SpaceMouse?"
+ },
+ "🧪 Tests erlaubt: Ein": {
+  "en": "🧪 Tests allowed: On",
+  "fr": "🧪 Tests autorisés : oui",
+  "it": "🧪 Test permessi: sì",
+  "rm": "🧪 Tests permess: En"
+ },
+ "🧪 Tests erlaubt: Aus": {
+  "en": "🧪 Tests allowed: Off",
+  "fr": "🧪 Tests autorisés : non",
+  "it": "🧪 Test permessi: no",
+  "rm": "🧪 Tests permess: Or"
+ },
+ "Dürfen Tests auf diesem PC rechnen? Der Schalter bleibt, bis du ihn umstellst. Beim Ausschalten bricht ein laufender Test ab.": {
+  "en": "May tests run on this PC? The switch stays as it is until you change it. Switching it off stops a running test.",
+  "fr": "Les tests peuvent-ils tourner sur ce PC ? Le réglage reste jusqu'à ce que tu le changes. Le désactiver interrompt un test en cours.",
+  "it": "I test possono girare su questo PC? L'impostazione resta finché non la cambi. Disattivandola, un test in corso si interrompe.",
+  "rm": "Dastgan tests currer sin quest PC? Il interruptur resta, enfin che ti al midas. Cun metter or vegn in test current interrut."
+ },
+ "Tests dürfen auf diesem PC rechnen.": {
+  "en": "Tests may run on this PC.",
+  "fr": "Les tests peuvent tourner sur ce PC.",
+  "it": "I test possono girare su questo PC.",
+  "rm": "Tests dastgan currer sin quest PC."
+ },
+ "Keine Tests mehr auf diesem PC. Ein laufender Test wird abgebrochen.": {
+  "en": "No more tests on this PC. A running test is stopped.",
+  "fr": "Plus de tests sur ce PC. Un test en cours est interrompu.",
+  "it": "Nessun altro test su questo PC. Un test in corso viene interrotto.",
+  "rm": "Nagins tests pli sin quest PC. In test current vegn interrut."
  }
 }

@@ -52,7 +52,7 @@ for f in installieren.sh kiosk_ein.sh kiosk_aus.sh kiosk_sitzung.sh testbild.py 
 	cp "$R/simulator3d/beilagen_linux/$f" "$W/MoveEyeSim3D/"
 done
 mkdir -p "$W/MoveEyeSim3D/hp"
-for f in hp_update.sh job_start.sh job_ende.sh runner_dienst.conf runner_entfernen.sh; do
+for f in hp_update.sh job_start.sh job_ende.sh runner_dienst.conf runner_entfernen.sh tests_schalter.sh; do
 	cp "$R/werkzeuge/test_runner/$f" "$W/MoveEyeSim3D/hp/"
 done
 cp "$R/simulator3d/icon_sim3d.png" "$W/MoveEyeSim3D/moveeye-sim.png"

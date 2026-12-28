@@ -56,6 +56,7 @@ jobs:
       arbeit: ${{ steps.p.outputs.arbeit }}
       stunden: ${{ steps.p.outputs.stunden }}
       frist: ${{ steps.p.outputs.frist }}
+      seit: ${{ steps.p.outputs.seit }}
       anzeige: ${{ steps.p.outputs.anzeige }}
       varianten: ${{ steps.p.outputs.varianten }}
     steps:
@@ -83,7 +84,7 @@ jobs:
           for st in queued in_progress waiting; do
             for id in $(gh api "repos/$R/actions/runs?status=$st&per_page=50" --jq '.workflow_runs[].id' 2>/dev/null || true); do
               [ "$id" = "$RUN" ] && continue
-              j=$(gh api "repos/$R/actions/runs/$id/jobs" --jq '.jobs[] | select(.status != "completed") | select(.labels | index("moveeye-hp")) | .name' 2>/dev/null | head -n 1 || true)
+              j=$(gh api "repos/$R/actions/runs/$id/jobs" --jq '.jobs[] | select(.status != "completed") | select((.labels | index("moveeye-hp")) or .runner_name == "moveeye-hp" or (.status != "in_progress" and (.labels | any(. == "moveeye-test" or . == "moveeye-leicht")))) | .name' 2>/dev/null | head -n 1 || true)
               if [ -n "$j" ]; then los=0; grund="der HP rechnet schon bzw. ein Auftrag wartet: «$j»"; break 2; fi
             done
           done
@@ -100,7 +101,7 @@ jobs:
           if [ "$los" = 1 ] && python3 -c "import sys; sys.exit(0 if float(sys.argv[1]) < 0.1 else 1)" "$FRIST"; then
             los=0; grund="Rechenfenster endet gleich (06:00)"
           fi
-          echo "frist=$FRIST" >> "$GITHUB_OUTPUT"
+          echo "frist=$FRIST" >> "$GITHUB_OUTPUT"; echo "seit=$(date +%s)" >> "$GITHUB_OUTPUT"
           # Stände: main, die Version davor (Tag), aktive Erkennungs-Zweige (letzte 14 Tage, höchstens 2)
           python3 - "$R" > kand.json <<'PY'
           import json, re, subprocess, sys, time
@@ -161,6 +162,7 @@ jobs:
       KAND: ${{ needs.vorpruefung.outputs.kandidaten }}
       ARBEIT: ${{ needs.vorpruefung.outputs.arbeit }}
       STUNDEN: ${{ needs.vorpruefung.outputs.frist }}
+      SEIT: ${{ needs.vorpruefung.outputs.seit }}
       ANZEIGE: ${{ needs.vorpruefung.outputs.anzeige }}
       VARIANTEN: ${{ needs.vorpruefung.outputs.varianten }}
       PYTHONUNBUFFERED: "1"
@@ -183,6 +185,10 @@ jobs:
       - name: Arbeit wählen
         id: w
         run: |
+          # Schalter «Tests erlaubt» stand auf Aus, der Auftrag lag in der Warteschlange: nicht zu einer anderen Tageszeit nachholen
+          if [ $(( $(date +%s) - SEIT )) -gt 5400 ]; then
+            echo "art=nichts" >> "$GITHUB_OUTPUT"; echo "### Zu spät übernommen (der HP war aus) - nichts gerechnet, der Zeitplan startet neu" >> "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
           "$PY" werkzeug/werkzeuge/test_runner/dauer.py waehlen --kandidaten "$KAND" --arbeit "$ARBEIT" \
             ${VARIANTEN:+--varianten "$VARIANTEN" --nur-varianten}
           G="$(sed -n 's/^grund=//p' "$GITHUB_OUTPUT" | tail -n 1)"; N="$(sed -n 's/^name=//p' "$GITHUB_OUTPUT" | tail -n 1)"

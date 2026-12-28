@@ -5525,7 +5525,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `host_demo_test.py` – Test «Demo beim Host» (Teil 639zzzzw, --host-modus): Sperren, Pfad-Vorsilbe «/demo», WebSocket des Web-Simulators.
 - `host_testen_test.py` – Seite «Testen» auf der Homepage (Teil 639zzzzw_host_testen): Simulator und MoveEye in einem Fenster, im Browser durchgeklickt.
 - `hotspot_bevorzugen_test.py` – Test «📶 Mein Handy-Hotspot bevorzugen» (MoveEye Teil 639zzzzy) – mit erfundenem nmcli / iw / ip, nie mit dem echten Netz.
-- `hp_helfer.py` – HP-Testweg: Helfer lassen ihre Tests auf dem HP (self-hosted Runner «moveeye-hp») rechnen statt im lokalen Container.
+- `hp_helfer.py` – HP-Testweg: Tests auf einem der drei Testrechner (alter HP, HP-Laptop, Tablet; self-hosted Runner) statt im lokalen Container.
 - `hp_kiosk_test.gd` – Test Karte «Simulator-PC» (scripts/hp_kiosk.gd: Controller koppeln, Browser, Ausschalten) - ohne Bild, ohne den HP:
 - `hp_nur_text_test.py` – Test: die Startseite der Homepage zeigt nur die Ansicht «Text» (Besitzer 30.11.2026, Teil 639zzzh).
 - `hp_ordner_test.py` – Test «🔄 Homepage (Host)» – den Homepage-Ordner selbst finden (Teil 639zzzzw_hp_selbst, hs_scan / hs_resolve / hs_pick).

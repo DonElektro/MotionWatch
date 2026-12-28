@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-"""HP-Testweg: Helfer lassen ihre Tests auf dem HP (self-hosted Runner «moveeye-hp») rechnen statt im lokalen Container.
+"""HP-Testweg: Tests auf einem der drei Testrechner (alter HP, HP-Laptop, Tablet; self-hosted Runner) statt im lokalen Container.
 Workflow .github/workflows/hp_helfer.yml (Push auf hp-test/** -> Lauf vom Stand main). Nur Standardbibliothek.
 
-  hp_helfer.py frist --bis 2026-11-20T17:00+01:00      # Exit 0 = im erlaubten Fenster (zeigt die Rest-Minuten), sonst 1
-  hp_helfer.py plan --datei hp_test.txt                # Testliste des Zweigs prüfen -> JSON {"befehle": [...], "godot": bool}
+  hp_helfer.py plan --datei hp_test.txt                # Testliste des Zweigs prüfen -> JSON {"befehle", "godot", "geraet", "labels"}
   hp_helfer.py plan --auswahl AUSGABE                  # ohne hp_test.txt: Gruppen aus ci_auswahl.py --auswahl (GITHUB_OUTPUT-Datei)
-  hp_helfer.py laufen --befehle JSON --stand DIR --aus DIR --bis ISO [--godot BIN] [--max-min 52]
+  hp_helfer.py laufen --befehle JSON --stand DIR --aus DIR [--godot BIN] [--max-min 52]
   hp_helfer.py aufraeumen --marke M --pfad P [--bilder-aus DIR --bilder-nach DIR]
   hp_helfer.py --selbsttest
 
@@ -16,10 +15,12 @@ ist NUR (keine Shell - die Zeile wird in Wörter zerlegt und ohne Shell gestarte
   python3 [-W ignore] [-u] werkzeuge/<pfad>.py [Argumente]       (nicht werkzeuge/test_runner/)
   godot werkzeuge/<name>_test.gd                                  (Godot 4.3 headless wie im CI, Import vorher)
   davor erlaubt: Variablen MW_…=…, CI_…=…, SIM_…=…, TEST_…=…
+Dazu höchstens eine Zeile «geraet: hp | laptop | tablet | frei» (Nr. sim-51; ohne sie: frei = das nächste freie Gerät). Das Tablet
+rechnet nur leichte Tests (leicht(): Grundprüfungen ohne Bilder); «frei» gibt ihm nur solche. Vergleiche alt gegen neu: beide in
+EINE hp_test.txt, oder beide Male dasselbe Gerät nennen. Ob ein Gerät darf, sagt allein sein Schalter «Tests erlaubt».
 Argumente und Werte nur aus  A-Z a-z 0-9 _ . , = : / + @ % -  (keine Anführungszeichen, kein $, ;, |, &, >, <, `, *, ~).
 """
 import argparse
-import datetime
 import json
 import os
 import re
@@ -56,39 +57,58 @@ def zusammenfassung(text):
             f.write(text + "\n")
 
 
-# ------------------------------------------------------------------ Zeitfenster
-def zeit_lesen(s):
-    s = (s or "").strip()
-    for fmt in ("%Y-%m-%dT%H:%M%z", "%Y-%m-%dT%H:%M:%S%z"):
-        try:
-            return datetime.datetime.strptime(s, fmt)
-        except ValueError:
-            pass
-    d = datetime.datetime.fromisoformat(s)                  # raises on garbage - never «no limit»
-    if d.tzinfo is None:
-        raise ValueError("Zeit ohne Zeitzone: %s" % s)
-    return d
+# ------------------------------------------------------------------ Geräte (Nr. sim-51)
+GERAETE = {"hp": ["moveeye-hp"], "laptop": ["moveeye-laptop"], "tablet": ["moveeye-tablet"], "frei": ["moveeye-test"]}
+GERAET = re.compile(r"geraet:\s*([a-z]{1,20})")
 
 
-def rest_sekunden(bis, jetzt=None):
-    jetzt = jetzt or datetime.datetime.now(datetime.timezone.utc)
-    return (zeit_lesen(bis) - jetzt).total_seconds()
-
-
-def frist(a):
+def leichte_skripte():
+    """scripts of the basic checks (group basis / basis-2 of ci_tests.txt): no browser, no pictures, minutes at most"""
+    out = {"werkzeuge/bauen.py"}
     try:
-        r = rest_sekunden(a.bis)
-    except ValueError as e:
-        print("::error::HP_HELFER_BIS unlesbar (%s) - nichts gestartet" % e)
-        return 1
-    if r < a.mindestens * 60:
-        msg = ("HP-Testweg geschlossen: erlaubt nur bis %s (HP_HELFER_BIS in .github/workflows/hp_helfer.yml auf main). "
-               "Nichts gestartet - bitte lokal testen oder den Integrator fragen." % a.bis)
-        print("::error title=HP-Testweg geschlossen::" + msg)
-        zusammenfassung("### ⛔ " + msg)
-        return 1
-    print("HP-Testweg offen: noch %d Min. (bis %s)" % (r // 60, a.bis))
-    return 0
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci_tests.txt"), encoding="utf-8") as f:
+            for ln in f:
+                t = [x.strip() for x in ln.split(" | ")]
+                if len(t) > 4 and t[0] in BASIS:
+                    out.update(re.findall(r"python3 (werkzeuge/[A-Za-z0-9_/-]+\.py)", t[4]))
+    except OSError:
+        pass
+    return out
+
+
+def leicht(befehle):
+    """may the tablet run this list? only basic checks, never Godot, browser groups or long runs"""
+    skripte = leichte_skripte()
+    for b in befehle:
+        w = [x for x in b.split() if not VAR.fullmatch(x)]
+        sk = next((x for x in w if SKRIPT.fullmatch(x)), "")
+        if w[:1] != ["python3"] or "--browser" in w:
+            return False
+        if sk == "werkzeuge/ci_lauf.py":
+            if "--gruppe" in w and w[w.index("--gruppe") + 1] not in BASIS:
+                return False
+        elif sk not in skripte:
+            return False
+    return bool(befehle)
+
+
+def geraet_lesen(text):
+    """-> (device, error): the line «geraet: …» of hp_test.txt, without one «frei»"""
+    z = [ln.strip() for ln in text.splitlines() if ln.strip().startswith("geraet")]
+    if not z:
+        return "frei", None
+    m = GERAET.fullmatch(z[0])
+    if len(z) > 1 or not m or m.group(1) not in GERAETE:
+        return "frei", "hp_test.txt: höchstens eine Zeile «geraet: %s»" % " | ".join(GERAETE)
+    return m.group(1), None
+
+
+def labels(geraet, befehle):
+    """-> (labels for runs-on, error)"""
+    l = leicht(befehle)
+    if geraet == "tablet" and not l:
+        return None, "Das Tablet rechnet nur leichte Tests (Grundprüfungen ohne Bilder) - geraet: frei, hp oder laptop"
+    return ["self-hosted"] + (["moveeye-leicht"] if geraet == "frei" and l else GERAETE[geraet]), None
 
 
 # ------------------------------------------------------------------ Testliste prüfen
@@ -147,7 +167,7 @@ def liste_pruefen(text):
     befehle, fehler = [], []
     for nr, ln in enumerate(text.splitlines(), 1):
         ln = ln.strip()
-        if not ln or ln.startswith("#"):
+        if not ln or ln.startswith("#") or ln.startswith("geraet"):    # the device line: geraet_lesen()
             continue
         argv, grund = zeile_pruefen(ln)
         if grund:
@@ -181,7 +201,11 @@ def aus_auswahl(text):
 def plan(a):
     if a.datei:
         with open(a.datei, encoding="utf-8", errors="replace") as f:
-            befehle, fehler = liste_pruefen(f.read(64 * 1024))
+            text = f.read(64 * 1024)
+        befehle, fehler = liste_pruefen(text)
+        geraet, g = geraet_lesen(text)
+        lab, g2 = labels(geraet, befehle)
+        fehler += [x for x in (g, g2 if befehle else None) if x]
         for x in fehler:
             print("::error title=hp_test.txt abgelehnt::" + x, file=sys.stderr)
         if fehler:
@@ -193,8 +217,10 @@ def plan(a):
         with open(a.auswahl, encoding="utf-8") as f:
             befehle = aus_auswahl(f.read())
         quelle = "Standard (Gruppen nach ci_auswahl.py)"
+        geraet = "frei"
+        lab, _g = labels(geraet, befehle)
     godot = any(ist_godot(b) for b in befehle)
-    print(json.dumps({"befehle": befehle, "godot": godot, "quelle": quelle}, ensure_ascii=False, separators=(",", ":")))
+    print(json.dumps({"befehle": befehle, "godot": godot, "quelle": quelle, "geraet": geraet, "labels": lab}, ensure_ascii=False, separators=(",", ":")))
     return 0
 
 
@@ -243,14 +269,14 @@ def argv_fuer(befehl, py, godot, stand):
 def laufen(a):
     befehle = json.loads(a.befehle)
     os.makedirs(os.path.join(a.aus, "logs"), exist_ok=True)
-    ende = min(time.time() + a.max_min * 60, time.time() + rest_sekunden(a.bis) - 30)
+    ende = time.time() + a.max_min * 60
     basis_env = dict(os.environ, PYTHONUNBUFFERED="1", CI_STRENG="", HP_HELFER_MARKE=a.marke)
     zeilen, rot, abbruch = [], 0, ""
     for n, b in enumerate(befehle, 1):
         if not abbruch and spielt():
             abbruch = "am HP wird gespielt (der Besitzer hat Vorrang)"
         if not abbruch and time.time() > ende - 20:
-            abbruch = "Zeit um (Job-Limit bzw. Fenster bis %s)" % a.bis
+            abbruch = "Zeit um (Job-Limit)"
         if abbruch:
             zeilen.append((b, 0, "⏭️ nicht gelaufen (%s)" % abbruch))
             continue
@@ -303,7 +329,7 @@ def laufen(a):
         if erg.startswith("❌") and gh():
             print("::error title=HP-Test rot::%s - %s (Protokoll im Artefakt: logs/%s)" % (b[:120], erg[2:], os.path.basename(log)), flush=True)
         zeilen.append((b, sek, erg))
-    kopf = "HP-Testweg: %d Befehle, %d rot%s" % (len(zeilen), rot, (" – " + abbruch) if abbruch else "")
+    kopf = "%s: %d Befehle, %d rot%s" % (os.environ.get("RUNNER_NAME") or "HP-Testweg", len(zeilen), rot, (" – " + abbruch) if abbruch else "")
     print("\n" + kopf)
     tab = ["### %s" % kopf, "", "| # | Befehl | Dauer | Ergebnis |", "|---:|---|---:|---|"]
     for i, (b, sek, erg) in enumerate(zeilen, 1):
@@ -477,17 +503,27 @@ def selbsttest():
         if zeile_pruefen(z)[1]:
             print("FEHLER: Standard-Befehl nicht erlaubt: " + z)
             fehler += 1
-    j = datetime.datetime(2026, 11, 16, 4, 59, tzinfo=datetime.timezone.utc)
-    if not (rest_sekunden("2026-11-16T06:00+01:00", j) == 60 and rest_sekunden("2026-11-16T06:00+01:00", j + datetime.timedelta(minutes=2)) < 0):
-        print("FEHLER: Zeitfenster")
-        fehler += 1
-    for kaputt in ("", "morgen", "2026-11-16T06:00"):
-        try:
-            rest_sekunden(kaputt)
-            print("FEHLER: Zeit «%s» angenommen" % kaputt)
+    leichte = ["python3 werkzeuge/ci_lauf.py --pruefen", "python3 werkzeuge/ci_lauf.py --gruppe basis-2", "python3 werkzeuge/bauen.py --pruefen",
+               "MW_X=1 python3 -W ignore werkzeuge/sigterm_test.py --datei x.py"]
+    schwer = ["python3 werkzeuge/ci_lauf.py --gruppe kern", "godot werkzeuge/gelenke_test.gd", "python3 werkzeuge/web_rauchtest.py --browser",
+              "python3 werkzeuge/erkennungstest/bericht.py"]
+    for z in leichte:
+        if not leicht([z]):
+            print("FEHLER: sollte leicht sein: " + z)
             fehler += 1
-        except ValueError:
-            pass
+    for z in schwer:
+        if leicht(leichte + [z]):
+            print("FEHLER: zu schwer fürs Tablet: " + z)
+            fehler += 1
+    if labels("frei", leichte)[0] != ["self-hosted", "moveeye-leicht"] or labels("frei", schwer)[0] != ["self-hosted", "moveeye-test"] \
+            or labels("laptop", schwer)[0] != ["self-hosted", "moveeye-laptop"] or labels("tablet", leichte)[0] != ["self-hosted", "moveeye-tablet"] \
+            or not labels("tablet", schwer)[1] or leicht([]):
+        print("FEHLER: labels")
+        fehler += 1
+    if geraet_lesen("python3 werkzeuge/a.py\n") != ("frei", None) or geraet_lesen(" geraet: laptop\n") != ("laptop", None) \
+            or not geraet_lesen("geraet: pi\n")[1] or not geraet_lesen("geraet: hp\ngeraet: laptop\n")[1] or not geraet_lesen("geraet hp\n")[1]:
+        print("FEHLER: geraet_lesen")
+        fehler += 1
     argv, env, cwd = argv_fuer("MW_X=1 python3 -W ignore werkzeuge/a.py --b", "/v/bin/python", "", "/s")
     if argv != ["/v/bin/python", "-W", "ignore", "werkzeuge/a.py", "--b"] or env != {"MW_X": "1"} or cwd != "/s":
         print("FEHLER: argv_fuer", argv, env, cwd)
@@ -504,9 +540,6 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--selbsttest", action="store_true")
     sub = ap.add_subparsers(dest="cmd")
-    f = sub.add_parser("frist")
-    f.add_argument("--bis", required=True)
-    f.add_argument("--mindestens", type=int, default=3, help="so viele Minuten müssen noch übrig sein")
     p = sub.add_parser("plan")
     g = p.add_mutually_exclusive_group(required=True)
     g.add_argument("--datei")
@@ -515,7 +548,6 @@ def main():
     l.add_argument("--befehle", required=True, help="JSON-Liste")
     l.add_argument("--stand", required=True)
     l.add_argument("--aus", required=True)
-    l.add_argument("--bis", required=True)
     l.add_argument("--python", default=sys.executable)
     l.add_argument("--godot", default="")
     l.add_argument("--max-min", type=int, default=52)
@@ -537,7 +569,7 @@ def main():
         if schlecht or len(liste) > MAX_ZEILEN:
             print("::error::Befehlsliste enthält Unerlaubtes: %s" % schlecht[:3])
             return 1
-    return {"frist": frist, "plan": plan, "laufen": laufen, "aufraeumen": aufraeumen}.get(a.cmd, lambda _a: ap.print_help() or 2)(a)
+    return {"plan": plan, "laufen": laufen, "aufraeumen": aufraeumen}.get(a.cmd, lambda _a: ap.print_help() or 2)(a)
 
 
 if __name__ == "__main__":

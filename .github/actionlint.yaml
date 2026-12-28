@@ -1,4 +1,8 @@
-# actionlint: Labels des eigenen Runners (Simulator-PC, werkzeuge/test_runner/)
+# actionlint: Labels des eigenen Runners (Testrechner, werkzeuge/test_runner/)
 self-hosted-runner:
   labels:
     - moveeye-hp
+    - moveeye-laptop
+    - moveeye-tablet
+    - moveeye-test
+    - moveeye-leicht

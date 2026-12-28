@@ -42,10 +42,11 @@ schritt() { echo; echo "--- $*"; }
 weg() { if [ -e "$1" ]; then rm -f -- "$1" && echo "  entfernt: $1"; else echo "  $1: schon weg"; fi; }
 
 schritt "1. Dienst"
+[ -f "$LIB/tests_schalter.sh" ] && bash "$LIB/tests_schalter.sh" entfernen
 UNIT="$(cat "$RD/.service" 2>/dev/null)"
 if [ -n "$UNIT" ] && [ -x "$RD/svc.sh" ]; then
 	(cd "$RD" && ./svc.sh stop; ./svc.sh uninstall) || { echo "  (svc.sh meldet Fehler)"; FEHLER=$((FEHLER + 1)); }
-	rm -f -- "/etc/systemd/system/$UNIT.d/moveeye.conf"
+	rm -f -- "/etc/systemd/system/$UNIT.d/moveeye.conf" "/etc/systemd/system/$UNIT.d/moveeye-speicher.conf"
 	rmdir --ignore-fail-on-non-empty -- "/etc/systemd/system/$UNIT.d" 2>/dev/null
 	systemctl daemon-reload
 else

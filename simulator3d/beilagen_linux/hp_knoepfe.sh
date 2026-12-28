@@ -2,7 +2,8 @@
 # MoveEye Kiosk - die Knöpfe des Simulator-PCs (HP_FASSUNG 8, Besitzer 12.11.2026): «Ausschalten», «Browser», «Controller
 # koppeln». Läuft als Benutzer des Kiosks in seiner Sitzung, OHNE Rechte: der Simulator (Karte «Simulator-PC», hp_kiosk.gd)
 # und Openbox (Ctrl+Alt+Z) rufen es auf. kiosk_sitzung.sh sagt dem Simulator über MOVEEYE_HP_KIOSK, wo es liegt.
-#   hp_knoepfe.sh info                 eine Zeile JSON: {"fassung", "test", "aus", "bios", "browser", "koppeln"}
+#   hp_knoepfe.sh info                 eine Zeile JSON: {"fassung", "test", "aus", "bios", "browser", "koppeln", "tests"}
+#   hp_knoepfe.sh tests ein | aus      Schalter «Tests erlaubt» umstellen (HP_FASSUNG 13, tests_schalter.sh; «tests» oben: ein | aus | leer = fehlt)
 #   hp_knoepfe.sh aus herunterfahren | neustart | bios
 #                                      legt nur die leere Wunsch-Datei /run/moveeye-spiel/aus_<was> an; der Dienst
 #                                      moveeye-aus (root, hp_aus.sh, feste Befehle) schaltet aus. Kein sudo, keine polkit-Regel.
@@ -22,6 +23,7 @@ LIB="${MW_HPK_LIB:-/usr/local/lib/moveeye-kiosk}"
 SPIEL_DIR="${MW_HPK_SPIEL_DIR:-/run/moveeye-spiel}"
 PAUSE_DATEI="/run/moveeye-test/kiosk_pause"
 PAUSE_MAX_S=25200
+SCHALTER="${MW_HPK_SCHALTER:-/var/lib/moveeye-tests/schalter}"
 # shellcheck source=/dev/null
 [ -z "${MW_HPK_PAUSE:-}" ] && [ -r /etc/moveeye-kiosk-test.conf ] && . /etc/moveeye-kiosk-test.conf
 PAUSE_DATEI="${MW_HPK_PAUSE:-$PAUSE_DATEI}"
@@ -32,7 +34,7 @@ LOGDIR="${MW_HPK_LOGDIR:-$HOME/.moveeye_kiosk}"
 RUN="${XDG_RUNTIME_DIR:-/tmp}/moveeye-kiosk-$(id -u)"
 MUSTER="${MW_HPK_SIM_MUSTER:-^([^ ]*/)?MoveEyeSim3D\\.x86_64( |\$)}"   # der Simulator des Kiosks (wie kiosk_sitzung.sh)
 BROWSER_LISTE="${MW_HPK_BROWSER:-firefox firefox-esr chromium chromium-browser}"
-HP_FASSUNG=8
+HP_FASSUNG=13
 MARKE="$SPIEL_DIR/browser_offen"
 ZU="$SPIEL_DIR/browser_zu"
 STATUS="$SPIEL_DIR/browser_status.json"
@@ -63,6 +65,16 @@ bios_geht() {   # kann dieser PC direkt ins BIOS neu starten? (UEFI gestartet un
 		| grep -qE '"(yes|challenge)"'
 }
 aus_bereit() { [ -d "$SPIEL_DIR" ] && [ -w "$SPIEL_DIR" ] && systemctl is-active -q moveeye-aus.path 2>/dev/null; }
+tests_stand() {   # ein | aus, leer = an diesem PC nicht eingerichtet
+	[ -d "$(dirname "$SCHALTER")" ] && [ -w "$(dirname "$SCHALTER")" ] || return 0
+	if [ -f "$SCHALTER" ] && [ "$(head -c 8 "$SCHALTER" | tr -d '[:space:]')" = ein ]; then printf ein; else printf aus; fi
+}
+tests() {
+	case "${1:-}" in ein|aus) ;; *) echo "tests: ein oder aus"; return 2 ;; esac
+	[ -n "$(tests_stand)" ] || { echo "Schalter fehlt (moveeye-hp-update)"; return 1; }
+	[ -L "$SCHALTER" ] && rm -f -- "$SCHALTER"
+	echo "$1" > "$SCHALTER" && log "Tests erlaubt: $1" && echo ok
+}
 ja() { if "$@"; then printf true; else printf false; fi; }
 status() { printf '{"schritt": "%s", "t": %d}\n' "$1" "$(date +%s)" > "$STATUS.neu" 2>/dev/null && mv -f "$STATUS.neu" "$STATUS" 2>/dev/null; }
 sim_signal() { pkill "-$1" -u "$(id -u)" -f "$MUSTER" 2>/dev/null; return 0; }
@@ -70,8 +82,8 @@ sim_signal() { pkill "-$1" -u "$(id -u)" -f "$MUSTER" 2>/dev/null; return 0; }
 info() {
 	local b
 	b="$(browser_finden)" || b=""
-	printf '{"fassung": %d, "test": %s, "aus": %s, "bios": %s, "browser": "%s", "koppeln": %s}\n' "$HP_FASSUNG" "$(ja test_laeuft)" \
-		"$(ja aus_bereit)" "$(ja bios_geht)" "$(basename "${b:-}" | tr -cd 'a-z-')" "$(ja test -r "$LIB/controller_fenster.py")"
+	printf '{"fassung": %d, "test": %s, "aus": %s, "bios": %s, "browser": "%s", "koppeln": %s, "tests": "%s"}\n' "$HP_FASSUNG" "$(ja test_laeuft)" \
+		"$(ja aus_bereit)" "$(ja bios_geht)" "$(basename "${b:-}" | tr -cd 'a-z-')" "$(ja test -r "$LIB/controller_fenster.py")" "$(tests_stand)"
 }
 
 aus() {   # nur die leere Wunsch-Datei; ausgeschaltet wird vom Dienst moveeye-aus
@@ -175,6 +187,7 @@ browser() {
 case "${1:-}" in
 	info) info ;;
 	aus) aus "${2:-}" ;;
+	tests) tests "${2:-}" ;;
 	browser) browser ;;
 	zurueck) [ -e "$MARKE" ] && : > "$ZU"; sim_signal CONT ;;
 	koppeln)
@@ -183,5 +196,5 @@ case "${1:-}" in
 		else
 			echo "controller_fenster.py fehlt"; exit 1
 		fi ;;
-	*) sed -n '2,20p' "$0"; exit 2 ;;
+	*) sed -n '2,21p' "$0"; exit 2 ;;
 esac

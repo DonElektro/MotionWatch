@@ -15,7 +15,7 @@
 #   werkzeuge/ci_status.sh --start --voll     # dasselbe, aber ALLES (Haken «alles»; von Hand auf main immer alles)
 #   Auf main nach einer Veröffentlichung (13.12.2026): Signier-Commit = Grundprüfungen + «Signatur», schon grün geprüfter
 #   Commit = Grundprüfungen; «--warten» wartet auf genau diesen Lauf (sein «Ergebnis» ist dann grün, ohne dass alles lief).
-#   werkzeuge/ci_status.sh hp-test/<name> --warten --fehler   # HP-Testweg (hp_helfer.yml): Weiterreichen + Tests auf dem HP
+#   werkzeuge/ci_status.sh hp-test/<name> --warten --fehler   # HP-Testweg (hp_helfer.yml): Weiterreichen + Tests auf einem Testrechner
 # Braucht gh (angemeldet). Repository: DonElektro/MotionWatch (CI_REPO überschreibt).
 set -u
 REPO="${CI_REPO:-DonElektro/MotionWatch}"
@@ -81,13 +81,13 @@ if [[ "$ziel" == hp-test/* ]]; then
     done
     [ -n "$id" ] || { echo "Testlauf (vom Stand main) nicht gefunden"; exit 2; }
   fi
-  echo "warte auf HP-Test #$id  (https://github.com/$REPO/actions/runs/$id) - der HP rechnet einen Job aufs Mal, Warten ist normal"
+  echo "warte auf HP-Test #$id  (https://github.com/$REPO/actions/runs/$id) - ein Gerät rechnet einen Job aufs Mal, Warten ist normal"
   gh run watch "$id" -R "$REPO" -i 30 > /dev/null 2>&1
   gh run view "$id" -R "$REPO" --json jobs,conclusion \
     -t '{{range .jobs}}{{printf "  %-9s %s\n" .conclusion .name}}{{end}}Ergebnis: {{.conclusion}}{{"\n"}}'
-  ok=$(gh run view "$id" -R "$REPO" --json jobs -q '[.jobs[] | select(.name == "Tests auf dem HP") | .conclusion][0] // "fehlt"')
+  ok=$(gh run view "$id" -R "$REPO" --json jobs -q '[.jobs[] | select(.name == "Tests auf dem Testrechner") | .conclusion][0] // "fehlt"')
   [ "$ok" = success ] && { echo "HP-Test grün"; exit 0; }
-  echo "HP-Test nicht grün (Tests auf dem HP: ${ok:-übersprungen}) - Zusammenfassung und Artefakt: https://github.com/$REPO/actions/runs/$id"
+  echo "HP-Test nicht grün (Tests auf dem Testrechner: ${ok:-übersprungen}) - Zusammenfassung und Artefakt: https://github.com/$REPO/actions/runs/$id"
   [ $fehler -eq 1 ] && gh run view "$id" -R "$REPO" --log-failed | tail -150
   exit 1
 fi

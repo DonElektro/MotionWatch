@@ -11,6 +11,33 @@ Der HP (EliteDesk 800 G1 DM, Ubuntu-Kiosk mit MoveEye Sim) wird ein **eigener Gi
 Ergebnisse kommen als **Actions-Artefakt** (JSON und kurzer Bericht) und stehen in der Zusammenfassung des Laufs. Die
 Erkennung schreibt nichts ins Repository.
 
+## Drei Testrechner und der Schalter «Tests erlaubt» (Nr. sim-51)
+
+| Gerät | Name / Label | Tests | Schalter |
+|---|---|---|---|
+| alter HP (Simulator-PC) | `moveeye-hp`, dazu `moveeye-test`, `moveeye-leicht` | alle, dazu Dauerrechnen | Simulator → Menü → Karte «Simulator-PC» |
+| HP-Laptop (Linux Mint) | `moveeye-laptop`, dazu `moveeye-test`, `moveeye-leicht` | alle über den HP-Testweg | Startmenü → «MoveEye Tests» |
+| Tablet (Linux Mint) | `moveeye-tablet`, dazu `moveeye-leicht` | nur leichte | Startmenü → «MoveEye Tests» |
+
+**Schalter:** Er bleibt, wie er steht, auch nach einem Neustart. **Aus** hält den Runner sofort an, ein laufender Test bricht ab und wird vom Chat
+neu gestartet. Laptop und Tablet rechnen nur am Strom (nach 1 Min. ohne Strom hält der Test an) und schlafen nicht ein, solange der Schalter auf
+«Ein» steht. Im Terminal: `/usr/local/lib/moveeye-runner/tests_schalter.sh ein | aus | status`.
+
+**Alter HP, einmal auf GitHub (1 Min.):** Settings → Actions → Runners → `moveeye-hp` → Labels (Zahnrad) → `moveeye-test` und `moveeye-leicht`
+dazunehmen. Ohne sie nimmt er nur Tests an, die ihn beim Namen nennen. Den Schalter bekommt er mit dem automatischen Update.
+
+**Laptop oder Tablet einrichten (rund 15 Min., am Strom):**
+1. GitHub → Settings → Actions → Runners → **New self-hosted runner** → Linux, x64: den Token aus der Zeile `--token …` kopieren (gilt 1 Std.).
+2. Am Gerät im Terminal (beim Tablet `tablet` statt `laptop`), «j» und den Token eingeben:
+   ```
+   curl -fsSLO https://raw.githubusercontent.com/DonElektro/MotionWatch/main/werkzeuge/test_runner/runner_einrichten.sh
+   sudo bash runner_einrichten.sh --geraet laptop
+   ```
+3. Startmenü → «MoveEye Tests»: Es steht «Ein». Einmal aus- und wieder einschalten.
+
+Neue Fassungen der Hilfsprogramme kommen auf Laptop und Tablet, wenn der zweite Befehl nochmals läuft (kein nächtliches Update wie am HP).
+Entfernen: `sudo bash /usr/local/lib/moveeye-runner/runner_entfernen.sh`. Ungetestet (Stand 28.12.2026): Linux Mint und das Tablet.
+
 ## So arbeiten Kiosk und Tests zusammen
 
 Während eines Jobs **pausiert der Kiosk-Simulator**: der Runner legt vor dem Job die Datei `/run/moveeye-test/kiosk_pause`
@@ -364,5 +391,5 @@ Ein eigener Runner an einem öffentlichen Repository führt Code aus GitHub auf 
   `NoNewPrivileges`, ohne Zugriff auf `/home` (`ProtectHome`), `/usr` und `/etc` nur lesend, höchstens etwa 3,4 GB RAM.
 - Nach jedem Job wird der Arbeitsordner geleert; der Token wird nie gespeichert (nur der Runner selbst hält seine eigenen
   Zugangsdaten in `/var/lib/mwrunner/runner`, lesbar nur für `mwrunner`).
-- Keine Geheimnisse in diesen Workflows: der Signierschlüssel kommt nie auf den HP.
+- Keine Geheimnisse in diesen Workflows: der Signierschlüssel kommt nie auf einen Testrechner.
 - Nicht mehr gebraucht? Entfernen (Abschnitt 4) oder auf GitHub den Runner löschen – dann läuft dort nichts mehr.
