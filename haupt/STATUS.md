@@ -1,11 +1,11 @@
-Zeit: 28.12. 12:28
+Zeit: 28.12. 12:30
 Teil: Wechsel Haupt-Chat
-Ampel: 🟡
-Prozent: 90
-Macht gerade: neuer Haupt-Chat ist eingerichtet, beendet den alten
-Fertig: 12:35–12:45
+Ampel: 🟢
+Prozent: 100
+Macht gerade: schläft, Wechsel ist fertig, der alte Haupt-Chat hat keine Termine mehr
+Fertig: nichts in Arbeit
 Assistenten: 0
-Wartet auf Besitzer: im neuen Chat «Weiter hier» antippen
+Wartet auf Besitzer: «Auto» in diesem Chat einschalten und sagen
 Problem: keines
 Modell: Opus 5.6
 Modus: Manuell
