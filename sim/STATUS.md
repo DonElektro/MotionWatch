@@ -1,8 +1,8 @@
-Zeit: 28.12. 15:05
+Zeit: 28.12. 15:12
 Teil: HP ohne Label self-hosted (sim-52)
 Ampel: 🟡
-Prozent: 10
-Macht gerade: baut, Haupt-Chat wartet mit Sim 3.143.0
+Prozent: 80
+Macht gerade: gebaut, Prüfung auf GitHub läuft
 Fertig: 15:20–15:40, Unsicherheit mittel
 Assistenten: 0
 Wartet auf Besitzer: nichts

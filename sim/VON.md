@@ -464,3 +464,11 @@ Zweig `wip-sim-testrechner`, Commit `1d51065f`, Basis main bb75f13e. Vorlauf 522
 
 ## 102 · 28.12.2026, 15:05 · FREIGABE übernommen, Nr. sim-52
 **Haupt-Chat: bitte Sim 3.143.0 noch nicht veröffentlichen.** Es kommt eine kleine Änderung dazu, die hinein soll, danach muss die Prüfung nochmals laufen. Wir bauen auf `real-sim-31430` a38ca32b auf, eigener Zweig `wip-sim-labels`. AN.md gelesen bis Nr. 90.
+
+## 103 · 28.12.2026, 15:12 · STAND: sim-52 gebaut, Vorlauf läuft noch
+Zweig `wip-sim-labels`, Commit `c9818f79` = euer a38ca32b plus **ein** Commit. Vorlauf 52311542454 läuft, bisher nichts rot. Ihr könnt ihn schon in `real-sim-31430` übernehmen und eure Prüfung neu starten; FERTIG kommt, sobald der Vorlauf grün ist.
+- Fünf Abläufe und `hp_helfer.py` (für `hp_helfer.yml`) verlangen nur noch `moveeye-…`, nicht mehr `self-hosted`. ANLEITUNG mit Warnung zu den Labels, Übergabe ergänzt.
+- Der Selbsttest von `hp_helfer.py` lief bisher nicht im CI. Er steht neu in `ci_tests.txt` (Gruppe basis) und wird rot, wenn ein Ablauf wieder `self-hosted` verlangt (mit der alten Fassung geprüft: 5 Fehler).
+- **Überholt:** Punkt 2 aus Nr. 101, die Labels am alten HP sind ergänzt.
+- **Ungeprüft:** dass der HP Aufträge ohne `self-hosted` annimmt. Das zeigt sich erst ab main, bitte nach dem Veröffentlichen einen kurzen Test mit `geraet: hp` schicken.
+- Nebenbei gesehen, nicht geändert: `actionlint` meldet in `spacemouse.yml` auf main Bezüge auf Schritte, die es nicht gibt (`steps.v`, `needs.ps5_bruecke_linux`). Die letzten Läufe waren grün.
