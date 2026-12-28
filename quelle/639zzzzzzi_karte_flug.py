@@ -486,7 +486,7 @@ precision highp float; uniform float u_px; uniform vec3 u_c; in vec2 p; out vec4
 """
 
 
-_HELP_FLUG = {
+HELP_FLUG = {
     "de": ("▶ Tour abspielen", "(Mehr → 🗺 Karte → Touren, eine Tour antippen): Die Kamera fliegt auf der 3D-Karte schräg von hinten der Tour nach, je nach Länge 1 bis 3 Minuten. Die Farben der Linie zeigen das Tempo, blau = langsam, rot = schnell; oben rechts stehen Tempo, Höhe und Kilometer, unten das Höhenprofil: antippen oder ziehen zum Spulen. Die Knöpfe verschwinden nach 3 Sekunden, Antippen holt sie zurück: Pause, Tempo des Flugs (½× bis 4×), Vollbild, × schliesst. Orte, Gipfel, Seen und Hütten erscheinen beim Vorbeifliegen; Schutzgebiete sind so lange ausgeblendet. Das Tempo gibt es nur, wenn die GPX- oder KML-Datei Uhrzeiten enthält; früher importierte Touren dafür neu importieren, sonst ist die Linie rot. Pausen werden übersprungen. Braucht 3D-Höhendaten der Gegend."),
     "en": ("▶ Play the tour", "(More → 🗺 Map → Tours, tap a tour): the camera follows the tour on the 3D map from behind and above, 1 to 3 minutes depending on its length. The colours of the line show the speed, blue = slow, red = fast; speed, height and kilometres are at the top right, the height profile at the bottom: tap or drag to jump. The buttons disappear after 3 seconds, a tap brings them back: pause, flight speed (½× to 4×), full screen, × closes. Places, peaks, lakes and huts appear while flying past; protected areas are hidden during the flight. The speed is only there if the GPX or KML file has times; import older tours again for it, otherwise the line is red. Rests are skipped. Needs 3D heights of the area."),
     "fr": ("▶ Lire la randonnée", "(Plus → 🗺 Carte → Randonnées, toucher une randonnée) : la caméra suit le parcours sur la carte 3D, de derrière et d’en haut, 1 à 3 minutes selon la longueur. Les couleurs de la ligne montrent la vitesse, bleu = lent, rouge = rapide ; en haut à droite vitesse, altitude et kilomètres, en bas le profil d’altitude : toucher ou glisser pour avancer. Les boutons disparaissent après 3 secondes, un toucher les ramène : pause, vitesse du vol (½× à 4×), plein écran, × ferme. Lieux, sommets, lacs et cabanes apparaissent au passage ; les zones protégées sont masquées pendant le vol. La vitesse n’existe que si le fichier GPX ou KML contient des heures ; réimporter les anciennes randonnées, sinon la ligne est rouge. Les pauses sont sautées. Nécessite les altitudes 3D de la région."),
@@ -496,7 +496,7 @@ _HELP_FLUG = {
 
 
 def _help_flug(doc, lang):
-    h_, x_ = _HELP_FLUG[lang]
+    h_, x_ = HELP_FLUG[lang]
     anchor = _HELP_KT[lang][0]
     if h_ in doc or anchor not in doc:
         return doc
@@ -549,7 +549,7 @@ def flug_selftest():
     ly = fl(1, 2, b"pois") + fl(2, 2, ft) + fl(3, 2, b"name") + fl(3, 2, b"kind") + fl(4, 2, fl(1, 2, b"H")) + fl(4, 2, fl(1, 2, b"alpine_hut")) + fl(5, 0, 64)
     po = _kf_pois(fl(3, 2, ly), 1, 1, 0)
     assert len(po) == 1 and po[0][:2] == ("H", "alpine_hut") and abs(po[0][3] - 90) < 1e-6 and 60 < po[0][2] < 70, po
-    assert _HELP_FLUG["de"][0] in HELP_PAGE and _HELP_FLUG["en"][0] in HELP_PAGE and all(_HELP_FLUG[L_][0] in HELP_X[L_] for L_ in ("fr", "it", "rm") if HELP_X.get(L_))
+    assert HELP_FLUG["de"][0] in HELP_PAGE and HELP_FLUG["en"][0] in HELP_PAGE and all(HELP_FLUG[L_][0] in HELP_X[L_] for L_ in ("fr", "it", "rm") if HELP_X.get(L_))
     return "way, times, rest, scale, huts, texts, manual"
 
 

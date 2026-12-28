@@ -1,6 +1,6 @@
 #@ MoveEye – Teil 564: Übersetzungen (DE / FR / IT / RM) zum Aufräumen 2 (Schnittstelle, Übungen mit dem Simulator, Akku-Grösse von MoveEye, Spiel-Anzeigen, «In 3D nachspielen»). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: programm, web
-#@ Einstieg: _HX_AUFR2, _HX_PORT (hx_register), _AUFR2_HELP (HELP_PAGE)
+#@ Einstieg: _HX_AUFR2, _HX_PORT (hx_register), HELP_AUFR2 (HELP_PAGE)
 #@ Überschreibt: –
 #@ Startet: –
 #@ Tests: –
@@ -35,7 +35,7 @@ _HX_PORT["a program of another user"] = ("ein Programm eines anderen Benutzers",
 hx_register(_HX_PORT)
 
 # ---- the manual (HELP_PAGE of 540): one paragraph in «System & network» (after the one of 598), German and English ----
-_AUFR2_HELP = {
+HELP_AUFR2 = {
     "de": "<p><b>🧪 Simulator: ein Weg für jeden Wert (Aufräumen 2):</b> Die Übungen «Akku leer» und «WLAN / Internet weg» stellen bei "
           "verbundenem Simulator nur noch dessen Regler (Ladung, Netzteil, «Internet weg») – MoveEye liest die Werte wie sonst; ohne diese "
           "Werte rechnet die Übung wie bisher selbst. Die <b>Akku-Grösse</b> kommt aus MoveEye (Einstellung «USV-Akku: eine Zelle» – 21700 beim UPS HAT (E) und beim Geekworm X1206, 18650 beim UPS HAT A/B/C; bis 6000 mAh): "
@@ -57,7 +57,7 @@ _AUFR2_HELP = {
           "developers: every field between MoveEye and the simulator is listed in <code>simulator3d/schnittstelle.json</code>; the self-test "
           "and the simulator check at the start that both sides match.</p>",
 }
-for _a, _b in (('<section id="system" data-icon="⚙"><h2>System &amp; Netz</h2>', _AUFR2_HELP["de"]),
-               ('<section id="system" data-icon="⚙"><h2>System &amp; network</h2>', _AUFR2_HELP["en"])):
+for _a, _b in (('<section id="system" data-icon="⚙"><h2>System &amp; Netz</h2>', HELP_AUFR2["de"]),
+               ('<section id="system" data-icon="⚙"><h2>System &amp; network</h2>', HELP_AUFR2["en"])):
     if _a in HELP_PAGE:
         HELP_PAGE = HELP_PAGE.replace(_a, _a + _b, 1)

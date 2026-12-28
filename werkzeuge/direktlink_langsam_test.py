@@ -10,6 +10,8 @@ Browser (Handy 390 px), Prozessor mit CDP Emulation.setCPUThrottlingRate gebrems
   3. ohne Bremse, aber /api/triggers antwortet erst nach 8 s: Inhalt sichtbar (Karten, die build() erst macht, gingen gar nicht auf)
      ebenso, wenn die Seite schon vor dem Bau gezeigt wurde (Rückfall von MWBAU, sonst 2 s, hier 50 ms): wartet() stimmt auch dann
   4. wer während des Wartens selbst etwas antippt, behält es: der Link geht danach nicht mehr auf
+  5. (haupt-42, Besitzer 27.12.2026) eine Karte antippen, bevor die Seite gebaut ist: nie ein leeres Fenster - sofort etwas zu sehen, nach dem
+     Bau der Inhalt da, «×» schliesst, nochmals antippen zeigt ihn wieder (mit 5.42.0 rot)
 Mit dem Stand vor der Behebung rot (1, 3 und 4).
 
   python3 werkzeuge/direktlink_langsam_test.py --datei webcam_bewegung_X_Y_Z.py [--bremsen 1,3,6]"""
@@ -43,6 +45,14 @@ GEBAUT = "() => document.readyState === 'complete' && !!document.querySelector('
 STAND = """v => { const b = document.querySelector('#ms-page>.ms-body'), k = b && b.querySelector('[data-view="' + CSS.escape(v) + '"]');
   const n = k ? [...k.querySelectorAll(':scope>:not(summary)')].filter(e => e.checkVisibility() && e.getBoundingClientRect().height > 8 && e.innerText.trim()).length : 0;
   return [document.body.classList.contains('ms-sub'), ((document.querySelector('#ms-bar b') || {}).textContent || ''), !!k, n, document.querySelectorAll('details.msub').length]; }"""
+
+
+# 5: page, row (data-ms)
+FRUEH = [("/settings", "source"), ("/settings", "batt"), ("/settings", "guest"), ("/settings", "system"), ("/settings", "#fx-card"), ("/protect", "report"), ("/protect", "schedule"),
+         ("/protect", "#sk-v-tools"), ("/protect", "#sk-v-siren")]
+# the window: [open, title, characters to be seen, visible parts of the card]
+INHALT = """() => { const k = document.querySelector('#ms-page>.ms-body>*'); return [document.body.classList.contains('ms-sub'), (document.querySelector('#ms-bar b') || {}).textContent || '',
+  k ? k.innerText.trim().length : 0, k ? [...k.querySelectorAll(':scope>:not(summary)')].filter(e => e.checkVisibility() && e.getBoundingClientRect().height > 8 && e.innerText.trim()).length : 0]; }"""
 
 
 def ok(c, was):
@@ -137,6 +147,20 @@ def main():
                 pg.tap('#ms-list .mi[data-ms="wifi"]')
                 pg.wait_for_function(GEBAUT); pg.wait_for_timeout(2500)
                 rahmen("das selbst geöffnete Fenster bleibt, «Akku» geht nicht mehr auf")
+            print("5. Karte angetippt, bevor die Seite gebaut ist", flush=True)
+            for url, v in FRUEH:
+                pg.evaluate("sessionStorage.setItem('rueckfall', 50)"); laden(url, 1, 3000)
+                q = '#ms-list .mi[data-ms="%s"]' % v
+                pg.wait_for_selector(q, state="attached"); pg.wait_for_function("() => !document.documentElement.classList.contains('mw-bau')"); pg.wait_for_timeout(200)
+                auf = "q => { for (let p = document.querySelector(q).parentElement; p; p = p.parentElement) if (p.tagName === 'DETAILS') p.open = true; }"
+                pg.evaluate(auf, q); frueh = pg.evaluate("() => MWBAU.wartet('seite')"); pg.tap(q); a0 = pg.evaluate(INHALT)
+                ok(frueh and a0[0] and a0[2] > 0, "%s «%s» zu früh angetippt: Fenster offen, sofort etwas zu sehen (%d Zeichen)" % (url, a0[1] or v, a0[2]))
+                pg.wait_for_function(GEBAUT); pg.wait_for_timeout(2000); z = pg.evaluate(INHALT)
+                ok(z[0] and z[3] > 0 and z[1] == a0[1], "%s «%s»: Seite gebaut, Fenster %s, %d Teile sichtbar" % (url, z[1], "mit Inhalt" if z[3] else "LEER", z[3]))
+                pg.tap("#ms-page .fx-x, #ms-back >> visible=true"); pg.wait_for_timeout(900); zu = not pg.evaluate(INHALT)[0]
+                pg.evaluate(auf, q); pg.tap(q); pg.wait_for_timeout(600); z = pg.evaluate(INHALT)
+                ok(zu and z[0] and z[3] > 0, "%s «%s»: «×» schliesst, nochmals angetippt wieder mit Inhalt" % (url, z[1]))
+            pg.evaluate("sessionStorage.removeItem('rueckfall')")
             ok(not err, "keine JS-Fehler %s" % err[:2])
             br.close()
     finally:

@@ -1554,7 +1554,7 @@ _HELP_VK = {
     "it": ("🔏 Nascosto nel canale", "(Altro → 🎒 Zaino digitale, solo l’amministratore): mostra i messaggi di un canale ntfy che il server ha ancora (di solito circa 12 ore) e legge il luogo che il comando rapido dell’iPhone nasconde in modo invisibile nella frase – con un punto sulla mappa offline. «📋 Incollare un messaggio copiato» legge anche senza canale. I tuoi pulsanti inviano la loro frase con un tocco e avviano così un’automazione sull’iPhone; MoveEye attende la risposta circa 2 minuti (luogo, 🔋 batteria o 💬 testo fisso). «✍️ Scrivere un messaggio»: una frase con un luogo (mappa, posizione di MoveEye, con https anche il telefono) o un testo segreto (password, cifratura forte), sempre con anteprima. «📱 Configurare sull’iPhone» mostra i passi. Mai comandare così le serrature: chi conosce il canale può attivare. Canale, numeri, pulsanti e password sono solo in questo browser: da inserire una volta su ogni dispositivo. Il luogo è ben nascosto, ma non è una cifratura forte. In alto scegli il canale: «Il mio canale» o i quattro temi push 🚨 Allarme, ℹ️ Info, 🔋 Dispositivo e 🛠 Claude (solo da guardare, li preleva MoveEye). Prima vedi i tre messaggi più recenti, «Mostra altro» / «Mostra meno» apre e chiude il resto. «Nascondi» toglie un singolo messaggio dall’elenco – solo in MoveEye e solo su questo dispositivo, sul server resta; per 6 secondi si può annullare. Tutto il resto è nei gruppi Invia, Leggi e Configurare."),
     "rm": ("🔏 Zuppà en il chanal", "(Dapli → 🎒 Satgados digital, mo l’administratur): mussa ils messadis d’in chanal ntfy ch’il server ha anc (per ordinari var 12 uras) e legia il lieu ch’il cumond curt da l’iPhone zuppa nunvisiblamain en la frasa – cun in punct sin la charta offline. «📋 Encollar in messadi copià» legia era senza chanal. Tes agens buttuns tramettan lur frasa cun in tutg e lantschan uschia in’automatisaziun sin l’iPhone; MoveEye spetga la resposta var 2 minutas (lieu, 🔋 accu u 💬 text fix). «✍️ Scriver in messadi»: ina frasa cun in lieu (charta, lieu da MoveEye, cun https era il telefonin) u in text secret (pled-clav, criptadi ferma), adina cun prevista. «📱 Endrizzar sin l’iPhone» mussa ils pass. Mai cumandar uschia serras: tgi che enconuscha il chanal po lantschar. Il chanal, ils numers, ils buttuns ed il pled-clav èn mo en quest navigatur: endatar ina giada sin mintga apparat. Il lieu è bain zuppà, ma betg ina criptadi ferma. Sura tschernas ti il chanal: «Mes chanal» u ils quatter temas push 🚨 Alarm, ℹ️ Info, 🔋 Apparat e 🛠 Claude (mo per guardar, MoveEye als retira). L’emprim vesas ti ils trais messadis ils pli novs, «Mussar dapli» / «Mussar damain» avra e serra il rest. «Zuppentar» prenda in singul messadi or da la glista – mo en MoveEye e mo sin quest apparat, sin il server resta el; durant 6 secundas pos ti revocar. Tut l’auter è en las gruppas Trametter, Leger e Configurar."),
 }
-_HELP_VK_READ = {
+HELP_VK_READ = {
     "de": ("🔑 Geheimen Text lesen", "(Mehr → 🎒 Digitaler Rucksack, Administrator und Familie): die ganze Nachricht einfügen, Passwort eingeben, lesen. Ohne Kanal und ohne Orte; Text und Passwort bleiben auf dem Gerät."),
     "en": ("🔑 Read a secret text", "(More → 🎒 Digital backpack, administrator and family): paste the whole message, enter the password, read. Without the channel and without places; text and password stay on the device."),
     "fr": ("🔑 Lire un texte secret", "(Plus → 🎒 Sac à dos numérique, administrateur et famille) : coller tout le message, saisir le mot de passe, lire. Sans canal et sans lieux ; le texte et le mot de passe restent sur l’appareil."),
@@ -1576,10 +1576,10 @@ def _help_vk(doc, lang, tab=None):
 
 _hp_en_vk = HELP_PAGE.find('<div lang="en">')
 if _hp_en_vk > 0:
-    HELP_PAGE = (_help_vk(_help_vk(HELP_PAGE[:_hp_en_vk], "de"), "de", _HELP_VK_READ) + _help_vk(_help_vk(HELP_PAGE[_hp_en_vk:], "en"), "en", _HELP_VK_READ))
+    HELP_PAGE = (_help_vk(_help_vk(HELP_PAGE[:_hp_en_vk], "de"), "de", HELP_VK_READ) + _help_vk(_help_vk(HELP_PAGE[_hp_en_vk:], "en"), "en", HELP_VK_READ))
 for _L in ("fr", "it", "rm"):
     if HELP_X.get(_L):
-        HELP_X[_L] = _help_vk(_help_vk(HELP_X[_L], _L), _L, _HELP_VK_READ)
+        HELP_X[_L] = _help_vk(_help_vk(HELP_X[_L], _L), _L, HELP_VK_READ)
 
 
 def vk_selftest():

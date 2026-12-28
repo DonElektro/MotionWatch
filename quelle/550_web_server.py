@@ -2980,7 +2980,8 @@ class WebStream:
         # ---- animal diary + night report ----
         @app.route("/diary")
         def diary_page():
-            return Response(render_page(DIARY_PAGE, "diary"), mimetype="text/html")
+            out = render_page(DIARY_PAGE, "diary")
+            return Response(diary_ohne_zip(out, norm_lang(request.args.get("lang") or CFG["lang"])) if DIARY_PAGE == ZD_PAGE else out, mimetype="text/html")
 
         @app.route("/api/diary")
         def api_diary():

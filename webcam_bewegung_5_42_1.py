@@ -23,6 +23,8 @@ Features
   * Native desktop app (Tkinter) + web page (Flask, port 5000) with live stream, pan/tilt pad,
     all settings, snapshot, CPU graph and event log  ->  http://<pi-ip>:5000/
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
+  * 5.42.1: Drei kleine Fehler behoben: Die Karte öffnet sich auch, wenn sie beim Antippen noch lädt. Fehlen die Zusatzdaten,
+    zeigt das Tagebuch «Noch keine Einträge» statt eines Fehlers. Das Prüfen und Überwachen der Glut löst keinen Alarm mehr aus.
   * 5.42.0: 3× aufs Logo tippen zeigt auf Wunsch eine selbst eingefügte HTML-Seite unten auf dem Bildschirm, auch ohne Internet.
     Einfügen und Löschen bei der Adresse der Anzeige (nur der Besitzer, höchstens 300 KB), sehen können sie Besitzer und
     Familie. Sie ist abgeschottet (kein Zugriff auf MoveEye, kein Abruf nach aussen), MoveEye bleibt bedienbar und jeder Alarm
@@ -101,13 +103,6 @@ Features
     Spielesammlung GS-1.27: «Racer» entfernt, Hextris behält die Punkte auf dem Gerät. Wichtig: Ältere MoveEye-Versionen können
     die Spielesammlung erst nach dem Update auf 5.24.0 neu installieren; bereits installierte Spiele bleiben (ausser «Racer») ·
     🔧 Homepage: Der Upload-Schlüssel lässt sich wieder setzen · Hängt MoveEye beim Beenden, endet der Start-Wächter sauber
-  * 5.23.0: ❓ «Warum kein Alarm?» (Schutz › Bei Alarm): zeigt, ob jetzt eine Nachricht käme und was sie verhindert, und bei den
-    letzten Anlässen, ob gesendet wurde oder warum nicht · 📜 Protokoll in deiner Sprache (Deutsch, Französisch, Italienisch,
-    Rätoromanisch, Englisch); gespeichert bleibt das Original · 🔧 Zuverlässiger: Fehler, die bisher still blieben, stehen im
-    Protokoll; die Webseite bleibt nicht mehr hängen; wartende Nachrichten werden nie doppelt gesendet; Löschen meldet ehrlich,
-    was nicht ging, und eine volle Karte überspringt klemmende Dateien · 🙈 Bilder und Videos werden nur noch mit unkenntlichen
-    Gesichtern geteilt: Fehlt der Gesichts-Erkenner, ist Teilen gesperrt («KI-Modell herunterladen» im Selbstcheck) · 📷 Kleine Kamera-Bilder im
-    Live-Bild: eine Kamera, die beim Start noch nicht bereit war, erscheint jetzt von selbst wieder
 
 Install:  sudo apt install python3-pil.imagetk python3-tk python3-gpiozero ffmpeg python3-picamera2 alsa-utils
           pip install opencv-python numpy pillow flask psutil
@@ -116,10 +111,10 @@ AI model (optional, put next to the script):
           tar xzf ssd_mobilenet_v2_coco_2018_03_29.tar.gz
           cp ssd_mobilenet_v2_coco_2018_03_29/frozen_inference_graph.pb .
           wget https://raw.githubusercontent.com/opencv/opencv_extra/master/testdata/dnn/ssd_mobilenet_v2_coco_2018_03_29.pbtxt -O ssd_mobilenet_v2_coco.pbtxt
-Run:      python3 webcam_bewegung_5_42_0.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
+Run:      python3 webcam_bewegung_5_42_1.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
                                             [--web-password SECRET] [--bind 127.0.0.1] [--https [--cert F --key F]]
-Autostart: python3 webcam_bewegung_5_42_0.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
-           sudo python3 webcam_bewegung_5_42_0.py --headless --web-password SECRET --https --install-service
+Autostart: python3 webcam_bewegung_5_42_1.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
+           sudo python3 webcam_bewegung_5_42_1.py --headless --web-password SECRET --https --install-service
 Web pages: /  live + settings   /cams  all cameras   /recordings  preview   /zones  zone editor
             --web        start the web page right away      --headless   no desktop window (web only)
             --web-password  protect the web page (user name: anything)
@@ -170,7 +165,7 @@ try:
 	tempfile.gettempdir()
 except OSError:
 	tempfile.tempdir=next((d for d in("/dev/shm","/run/user/%d"%getattr(os,"getuid",int)())if os.access(d,os.W_OK)),HERE)
-APP_VERSION = "5.42.0"
+APP_VERSION = "5.42.1"
 
 
 def default_data_dir():
@@ -363,8 +358,8 @@ def prepare_settings_file():
 
 
 
-ZD_FILE = "moveeye_daten_5_42_0.zip"
-ZD_SHA256 = "1b7064074c1fea3d60c8f59fb0173dab8cf4b0ba2a6316bd5a862130f96dc988"
+ZD_FILE = "moveeye_daten_5_42_1.zip"
+ZD_SHA256 = "cb139a9dcb91e1883de63792fdcf47c7290aaaf11fdf58c0c8975540ebfb21de"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -9404,6 +9399,16 @@ def diary_items(label="", lang="en", fav=False):
 		e["name"]=tr_trigger(e["label"],lang)
 	labels=sorted(({"key":k,"label":tr_trigger(k,lang),"count":c}for k,c in counts.items()),key=lambda x:-x["count"])
 	return{"items":lst[:600],"labels":labels,"total":sum(counts.values())}
+
+
+
+DIARY_LEER = {"de": "Noch keine Einträge", "fr": "Pas encore d’entrées", "it": "Ancora nessuna voce", "rm": "Anc naginas endataziuns", "en": "No entries yet"}
+
+
+def diary_ohne_zip(html, lang):
+	if diary_items()["total"]:
+		return html
+	return html.replace('<div class="t">','<div class="t" id="d-leer">📔 '+DIARY_LEER.get(lang,DIARY_LEER["en"])+'</div><div class="t" style="font-size:16px">',1)
 
 
 def diary_action(action, eid, value=None):
@@ -48149,7 +48154,8 @@ class WebStream:
 
 		@app.route("/diary")
 		def diary_page():
-			return Response(render_page(DIARY_PAGE,"diary"),mimetype="text/html")
+			out=render_page(DIARY_PAGE,"diary")
+			return Response(diary_ohne_zip(out,norm_lang(request.args.get("lang")or CFG["lang"]))if DIARY_PAGE==ZD_PAGE else out,mimetype="text/html")
 
 		@app.route("/api/diary")
 		def api_diary():
@@ -52729,30 +52735,9 @@ _HX_PORT["a program of another user"] = ("ein Programm eines anderen Benutzers",
 hx_register(_HX_PORT)
 
 
-_AUFR2_HELP = {
-	"de": "<p><b>🧪 Simulator: ein Weg für jeden Wert (Aufräumen 2):</b> Die Übungen «Akku leer» und «WLAN / Internet weg» stellen bei "
-		  "verbundenem Simulator nur noch dessen Regler (Ladung, Netzteil, «Internet weg») – MoveEye liest die Werte wie sonst; ohne diese "
-		  "Werte rechnet die Übung wie bisher selbst. Die <b>Akku-Grösse</b> kommt aus MoveEye (Einstellung «USV-Akku: eine Zelle» – 21700 beim UPS HAT (E) und beim Geekworm X1206, 18650 beim UPS HAT A/B/C; bis 6000 mAh): "
-		  "der Simulator zeigt sie bei Verbindung nur an («von MoveEye»). <b>Einfach / Experte</b> der Simulator-Steuerung gilt jetzt für alle "
-		  "Geräte (in den Einstellungen von MoveEye gespeichert, wie auf der Hauptseite). Die Luftfeuchtigkeit der Szene geht in den Klima-Sensor; "
-		  "Schutz an / aus und die Relais von MoveEye stehen in der Statuszeile des Simulators. <b>Spiel-Anzeigen:</b> TV-Anzeige am HDMI, "
-		  "TV-Modus des Simulators und die SmallTV-Seite «Spiel» zeigen dieselben Zahlen aus einer Quelle (Runde, Zeit, Spieler, Punkte, "
-		  "Rangliste, Sieger). <b>⏪ In 3D nachspielen</b> gibt es jetzt auch in der Zeitleiste und bei den Aufnahmen, wenn zum Alarm eine Spur "
-		  "gespeichert ist. Für Entwickler: alle Felder zwischen MoveEye und Simulator stehen in <code>simulator3d/schnittstelle.json</code>; "
-		  "der Selbsttest und der Simulator prüfen beim Start, dass beide Seiten dazu passen.</p>",
-	"en": "<p><b>🧪 Simulator: one way for every value (clean-up 2):</b> with the simulator connected, the drills «battery empty» and "
-		  "«Wi-Fi / internet gone» only set its controls (charge, mains adapter, «internet gone») – MoveEye reads the values as usual; without "
-		  "these values the drill calculates by itself as before. The <b>battery size</b> comes from MoveEye (setting «UPS battery: one cell» – 21700 "
-		  "for the UPS HAT (E) and the Geekworm X1206, 18650 for the UPS HAT A/B/C; up to 6000 mAh): the simulator only shows it while connected («von MoveEye»). <b>Simple / Expert</b> of the simulator control now counts for "
-		  "every device (stored in the settings of MoveEye, like on the main page). The humidity of the scene goes into the climate sensor; "
-		  "protection on / off and the relays of MoveEye are in the status line of the simulator. <b>Game displays:</b> the TV view on the HDMI, "
-		  "the TV mode of the simulator and the SmallTV page «Game» show the same numbers from one source (round, time, players, points, "
-		  "ranking, winner). <b>⏪ Replay in 3D</b> is now also in the timeline and the recordings when a track was saved for the alarm. For "
-		  "developers: every field between MoveEye and the simulator is listed in <code>simulator3d/schnittstelle.json</code>; the self-test "
-		  "and the simulator check at the start that both sides match.</p>",
-}
-for _a, _b in (('<section id="system" data-icon="⚙"><h2>System &amp; Netz</h2>', _AUFR2_HELP["de"]),
-			   ('<section id="system" data-icon="⚙"><h2>System &amp; network</h2>', _AUFR2_HELP["en"])):
+HELP_AUFR2 = _zd('564_uebersetzungen_aufr2/HELP_AUFR2', _ZDDict())
+for _a, _b in (('<section id="system" data-icon="⚙"><h2>System &amp; Netz</h2>', HELP_AUFR2["de"]),
+			   ('<section id="system" data-icon="⚙"><h2>System &amp; network</h2>', HELP_AUFR2["en"])):
 	if _a in HELP_PAGE:
 		HELP_PAGE=HELP_PAGE.replace(_a,_a+_b,1)
 
@@ -53806,7 +53791,7 @@ class App:
 		self.watch=watch
 		self.web=web or WebStream(watch)
 		self.root=tk.Tk()
-		self.root.title("MoveEye 5.42.0")
+		self.root.title("MoveEye 5.42.1")
 		try:
 			import base64
 			self._icon=tk.PhotoImage(data=base64.b64encode(app_icon_png(64)).decode())
@@ -54283,7 +54268,7 @@ class App:
 			if not small:
 				vl=tk.Label(tl,text=APP_VERSION,bg=C["bg"],fg=C["mut"],font=("DejaVu Sans",8),cursor="hand2");vl.pack(side="left",padx=(8,0),pady=(5,0))
 				vl.bind("<Button-1>",self._ver_tap,add="+");Tip(vl,tr("About MoveEye"))
-			Tip(nm,f"{tr('Build')} 5.42.0 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
+			Tip(nm,f"{tr('Build')} 5.42.1 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
 			self._egg_taps=[]
 			for w_ in tl.winfo_children():
 				w_.bind("<Button-1>",self._egg_tap,add="+")
@@ -63972,25 +63957,9 @@ App._update_cpu = _sv_update_cpu
 App._update_wifi = _sv_update_wifi
 
 
-_SV_HELP = {
-	"de": "<p><b>🧪 Werte aus dem Simulator (ab 2.98.47):</b> Ist MoveEye mit dem 3D-Simulator verbunden, kommen die «Hardware»-Werte "
-		  "aus der simulierten Welt: Akku (ein simulierter UPS HAT (E) mit 4 × 21700 – entlädt sich mit Pi, Servos, Licht und Sirene, lädt mit "
-		  "dem Solarpanel oder dem Netzteil, Kälte senkt die Kapazität), Uhrzeit und Datum (Zeitpläne, Nachtbericht, «Heute Nacht bewachen», "
-		  "Nacht-Prognose – auch im Zeitraffer), Ort (Sonnenauf- und -untergang), Wetter und Böen-Prognose (kein Internet-Wetter), die "
-		  "Temperatur des Pi (Hitze-Warnung, KI langsamer) und der Test «WLAN weg» / «Internet weg» (Alarme warten und werden nachgeschickt). "
-		  "Solar, GPS, Aussentemperatur, Wind, Geräusche, Wärmebild und Sensoren kamen schon vorher vom Simulator. Jeder solche Wert trägt "
-		  "«🧪». Die Regler sind im Simulator unter Sensoren → «Strom» und «Netz». Protokoll, Dateinamen, Signaturen "
-		  "und Updates bleiben auf der echten Uhr. Antwortet der Simulator 10 Sekunden nicht, gelten wieder die echten Werte.</p>",
-	"en": "<p><b>🧪 Values from the simulator (from 2.98.47):</b> while MoveEye is connected to the 3D simulator its «hardware» values come "
-		  "from the simulated world: battery (a simulated UPS HAT (E) with 4 × 21700 – drained by the Pi, servos, light and siren, charged by the "
-		  "solar panel or a mains adapter, cold lowers the capacity), time and date (schedules, night report, «Guard tonight», night forecast – "
-		  "also in the time-lapse), place (sunrise and sunset), weather and gust forecast (no internet weather), the temperature of the Pi "
-		  "(heat warning, AI slower) and the test «Wi-Fi gone» / «Internet gone» (alarms wait and are sent later). Solar, GPS, outside "
-		  "temperature, wind, sounds, thermal camera and sensors came from the simulator before. Every such value carries «🧪». The controls "
-		  "are in the simulator under Sensors → «Strom» and «Netz». Log, file names, signatures and updates stay on "
-		  "the real clock. When the simulator does not answer for 10 seconds the real values apply again.</p>"}
-for _a, _b in (('<section id="system" data-icon="⚙"><h2>System &amp; Netz</h2>', _SV_HELP["de"]),
-			   ('<section id="system" data-icon="⚙"><h2>System &amp; network</h2>', _SV_HELP["en"])):
+HELP_SV = _zd('598_simwerte_anzeige/HELP_SV', _ZDDict())
+for _a, _b in (('<section id="system" data-icon="⚙"><h2>System &amp; Netz</h2>', HELP_SV["de"]),
+			   ('<section id="system" data-icon="⚙"><h2>System &amp; network</h2>', HELP_SV["en"])):
 	if _a in HELP_PAGE:
 		HELP_PAGE=HELP_PAGE.replace(_a,_a+_b,1)
 
@@ -66510,12 +66479,8 @@ hx_register(_HX_INFO)
 
 
 
-_HELP_INFO = {
-	"fr": '<li>💬 <b>Retour au développeur :</b> le 💬 en haut de chaque page (aussi dans la fenêtre et le simulateur 3D) ou Plus → «Retour au développeur». Type (erreur / souhait / compliment / question), en option 1–5 étoiles et «Joindre une capture» (l’image en direct, visages floutés). Version et page sont toujours jointes. Anonyme.</li><li>ℹ️ <b>À propos de MoveEye :</b> toucher le numéro de version à côté du logo ou Plus → «À propos de MoveEye» : l’histoire, le développeur, une chronologie et quelques chiffres.</li>',
-	"it": '<li>💬 <b>Feedback allo sviluppatore:</b> il 💬 in alto su ogni pagina (anche nella finestra e nel simulatore 3D) o Altro → «Feedback allo sviluppatore». Tipo (errore / desiderio / lode / domanda), a scelta 1–5 stelle e «Allegare uno screenshot» (l’immagine live, volti pixelati). Versione e pagina sono sempre incluse. Anonimo.</li><li>ℹ️ <b>Informazioni su MoveEye:</b> toccare il numero di versione accanto al logo o Altro → «Informazioni su MoveEye»: la storia, lo sviluppatore, una cronologia e qualche numero.</li>',
-	"rm": '<li>💬 <b>Resposta al svilupader:</b> il 💬 sisum mintga pagina (er en la fanestra ed en il simulatur 3D) u Dapli → «Resposta al svilupader». Gener (sbagl / giavisch / laud / dumonda), sin giavisch 1–5 stailas e «Agiuntar in maletg dal visur» (il maletg live, fatschas pixeladas). Versiun e pagina van adina cun. Anonim.</li><li>ℹ️ <b>Davart MoveEye:</b> tutgar il numer da versiun sper il logo u Dapli → «Davart MoveEye»: l’istorgia, il svilupader, ina cronologia e intginas cifras.</li>',
-}
-for _L, _li in _HELP_INFO.items():
+HELP_INFO = _zd('622_uebersetzungen_info/HELP_INFO', _ZDDict())
+for _L, _li in HELP_INFO.items():
 	_d=HELP_X.get(_L)or ""
 	_i=_d.find('<section id="system"')
 	_j=_d.find("</ul>",_i)if _i>=0 else-1
@@ -91304,6 +91269,15 @@ zd_exec(KQ_PY and "\n" * 120 + KQ_PY, "639zzq_offline_karten.py")
 
 
 
+def kq_role():
+	try:
+		from flask import g as _g,has_request_context
+		return getattr(_g,"role","admin")if has_request_context()else "admin"
+	except Exception:
+		return "admin"
+
+
+
 
 
 
@@ -98811,6 +98785,17 @@ def _glut_home_later(old, at):
 		servo_goto(old[0],old[1],"glut",wait=False)
 
 
+def _glut_home(old, mine):
+	"""
+"""
+	servo_goto(old[0],old[1],"glut",wait=True,stop=_glut_abort,timeout=25.0)
+	if GLUT["own_until"]==mine:
+		if _glut_abort():
+			GLUT["own_until"]=0.0
+		else:
+			GLUT.update(own_new=True,own_until=time.time()+GLUT_OWN_TAIL_S)
+
+
 def _glut_abort():
 	return glut_alarm_busy()or bool(servo_blocked())
 
@@ -98829,8 +98814,7 @@ def glut_head_to(s, until=0.0):
 	if KOPF.get("glance"):
 		return False,None,"The head is busy (quick look) - try again in a moment."
 	old=servo_pos()
-	if until:
-		GLUT.update(own_until=time.time()+GLUT_OWN_S,own_new=False)
+	GLUT.update(own_until=time.time()+GLUT_OWN_S,own_new=False)
 	KOPF["glance"]="fire"
 	if not servo_goto(float(s["pan"]),float(s["tilt"]),"glut",wait=True,stop=(lambda:glut_alarm_now()or time.time()>=until or bool(REFSCAN["busy"]))if until else _glut_abort,timeout=25.0):
 		return True,old,"An alarm comes first - try again in a moment."if glut_alarm_busy()else "The head was interrupted."
@@ -98853,7 +98837,9 @@ def _glut_head_back(moved, old, until=0.0):
 					if CFG.get("kopf_on")and not KOPF.get("back"):
 						KOPF["back"]={"pos":(float(old[0]),float(old[1])),"since":0.0,"why":"after the alarm"}
 		elif moved and old is not None and not _glut_abort()and not glut_transport():
-			servo_goto(old[0],old[1],"glut",wait=False)
+			threading.Thread(target=_glut_home,args=(old,GLUT["own_until"]),daemon=True,name="glut-home").start()
+		elif moved:
+			GLUT["own_until"]=0.0
 	finally:
 		if KOPF.get("glance")=="fire":
 			KOPF["glance"]=""
@@ -103452,28 +103438,7 @@ _HX_ALMVL = _zd('639zzzzv_vorlesen_almanach/HX_ALMVL', {})
 hx_register(_HX_ALMVL)
 
 
-_HELP_ALMVL = {
-	"de": "<li><b>Almanach:</b> Der Überlebens-Almanach erscheint in der Sprache von MoveEye (Deutsch, Französisch, Italienisch, Rätoromanisch, Englisch; "
-		  "die Übersetzungen sind nicht von Fachleuten geprüft – im Zweifel gilt die deutsche Fassung, Link unten auf jeder Seite). 🔊 liest den Artikel "
-		  "mit der Piper-Stimme dieser Sprache (Leiste unten: ⏸ / ▶, ⏹ Stopp). Rätoromanisch hat keine eigene Stimme: dort liest 🔊 den deutschen Text. "
-		  "Ist keine passende Piper-Stimme geladen (Italienisch: noch keine freigegeben) oder antwortet sie nicht, liest die Browser-Stimme (mit Hinweis).</li>",
-	"en": "<li><b>Almanac:</b> the survival almanac appears in MoveEye’s language (German, French, Italian, Romansh, English; the translations "
-		  "are not checked by experts – if in doubt the German version applies, link at the bottom of every page). 🔊 reads the article with the Piper "
-		  "voice of that language (bar at the bottom: ⏸ / ▶, ⏹ Stop). Romansh has no voice of its own: there 🔊 reads the German text. Without a suitable "
-		  "Piper voice (Italian: none released yet), or when it does not answer, the browser voice reads (with a hint).</li>",
-	"fr": "<li><b>Almanach :</b> l’almanach de survie s’affiche dans la langue de MoveEye (allemand, français, italien, romanche, anglais ; les traductions "
-		  "ne sont pas vérifiées par des spécialistes – en cas de doute, la version allemande fait foi, lien en bas de chaque page). 🔊 lit l’article avec "
-		  "la voix Piper de cette langue (barre en bas : ⏸ / ▶, ⏹ Stop). Le romanche n’a pas de voix propre : 🔊 y lit le texte allemand. Sans voix Piper "
-		  "adaptée (italien : aucune encore autorisée), ou si elle ne répond pas, la voix du navigateur lit (avec un avis).</li>",
-	"it": "<li><b>Almanacco:</b> l’almanacco di sopravvivenza appare nella lingua di MoveEye (tedesco, francese, italiano, romancio, inglese; le traduzioni "
-		  "non sono verificate da specialisti – in caso di dubbio vale la versione tedesca, link in fondo a ogni pagina). 🔊 legge l’articolo con la voce "
-		  "Piper di quella lingua (barra in basso: ⏸ / ▶, ⏹ Stop). Il romancio non ha una voce propria: lì 🔊 legge il testo tedesco. Senza una voce Piper "
-		  "adatta (italiano: nessuna ancora approvata), o se non risponde, legge la voce del browser (con un avviso).</li>",
-	"rm": "<li><b>Almanac:</b> l’almanac da survivenza cumpara en la lingua da MoveEye (tudestg, franzos, talian, rumantsch, englais; las translaziuns "
-		  "n’èn betg controlladas da spezialists – en cas da dubi vala la versiun tudestga, link giudim mintga pagina). 🔊 legia l’artitgel cun la vusch "
-		  "Piper da questa lingua (trav sutvart: ⏸ / ▶, ⏹ Stop). Il rumantsch n’ha nagina atgna vusch: là legia 🔊 il text tudestg. Senza vusch Piper "
-		  "adattada (talian: anc nagina approvada), u sch’ella na respunda betg, legia la vusch dal navigatur (cun ina indicaziun).</li>",
-}
+HELP_ALMVL = _zd('639zzzzv_vorlesen_almanach/HELP_ALMVL', _ZDDict())
 
 
 def _help_almvl(doc, lang):
@@ -103481,7 +103446,7 @@ def _help_almvl(doc, lang):
 	if i<0 or "<b>Almanach:</b>"in doc or "<b>Almanac:</b>"in doc or "<b>Almanach :</b>"in doc or "<b>Almanacco:</b>"in doc:
 		return doc
 	j=doc.find("</ul></section>",i)
-	return doc[:j]+_HELP_ALMVL[lang]+doc[j:]if j>0 else doc
+	return doc[:j]+HELP_ALMVL[lang]+doc[j:]if j>0 else doc
 
 
 _hp_en_almvl = HELP_PAGE.find('<div lang="en">')
@@ -105449,17 +105414,11 @@ PAGE_FILTERS.append(_pf_639zzzzzzh)
 
 
 
-_HELP_HOEHE = {
-	"de": ("🌈 Karte «Höhe»", "(Mehr → 🗺 Karte, Kartenwahl «Höhe»; Schweiz mit Topo-Karte und Bergtal): die Farbe zeigt die Höhe, als farbige Höhenlinien («Linien») oder als eingefärbtes Gelände («Fläche»). Die Farben von Grün (tief) bis Violett (hoch) verteilen sich auf das Gelände, das gerade zu sehen ist – auch bei kleinen Höhenunterschieden; die Skala unten auf der Karte nennt die Zahlen dazu. Dieselbe Farbe heisst darum nicht überall dieselbe Höhe: Antippen zeigt oben links die Höhe des Punkts (auf spitzen Gipfeln einige Meter zu tief). Schutzgebiete sind in dieser Ansicht grau gestrichelt."),
-	"en": ("🌈 Map “Height”", "(More → 🗺 Map, map choice “Height”; Switzerland with the topo map, and the Bergtal): the colour shows the height, as coloured contour lines (“Lines”) or as coloured terrain (“Areas”). The colours from green (low) to violet (high) spread over the terrain in view – also with small differences in height; the scale at the bottom of the map gives the numbers. So the same colour is not the same height everywhere: a tap shows the height of the point top left (on sharp peaks a few metres too low). Protected areas are dashed grey in this view."),
-	"fr": ("🌈 Carte « Altitude »", "(Plus → 🗺 Carte, choix de carte « Altitude » ; Suisse avec la carte topo, et Bergtal) : la couleur indique l’altitude, en courbes de niveau colorées (« Lignes ») ou en terrain coloré (« Surfaces »). Les couleurs du vert (bas) au violet (haut) se répartissent sur le terrain visible, même avec de petites différences d’altitude ; l’échelle en bas de la carte donne les chiffres. La même couleur n’est donc pas partout la même altitude : toucher la carte indique l’altitude du point en haut à gauche (quelques mètres trop bas sur les sommets pointus). Les zones protégées sont en gris, en traitillé."),
-	"it": ("🌈 Mappa «Quota»", "(Altro → 🗺 Mappa, scelta della mappa «Quota»; Svizzera con la mappa topo, e Bergtal): il colore indica la quota, come curve di livello colorate («Linee») o come terreno colorato («Superfici»). I colori dal verde (basso) al viola (alto) si distribuiscono sul terreno visibile, anche con piccole differenze di quota; la scala in basso sulla mappa indica i numeri. Lo stesso colore non è quindi ovunque la stessa quota: toccando la mappa appare in alto a sinistra la quota del punto (qualche metro troppo bassa sulle cime appuntite). Le zone protette sono grigie tratteggiate."),
-	"rm": ("🌈 Charta «Autezza»", "(Dapli → 🗺 Charta, tscherna da la charta «Autezza»; Svizra cun la charta topo, e Bergtal): la colur mussa l’autezza, sco lingias d’autezza coluradas («Lingias») u sco terren colurà («Surfatschas»). Las colurs da verd (bass) fin violet (aut) sa repartan sin il terren visibel, er cun pitschnas differenzas d’autezza; la scala giudim la charta mussa ils dumbers. La medema colur n’è pia betg dapertut la medema autezza: tutgar la charta mussa sura a sanestra l’autezza dal punct (insaquants meters memia bass sin pizs gizs). Ils territoris protegids èn grischs."),
-}
+HELP_HOEHE = _zd('639zzzzzzh_karte_hoehe/HELP_HOEHE', _ZDDict())
 
 
 def _help_hoehe(doc, lang):
-	h_,x_=_HELP_HOEHE[lang]
+	h_,x_=HELP_HOEHE[lang]
 	anchor=_HELP_KQ[lang][0]
 	if h_ in doc or anchor not in doc:
 		return doc
@@ -105517,17 +105476,11 @@ FLUG_CSS = _zd('639zzzzzzi_karte_flug/FLUG_CSS', "")
 FLUG_JS = _zd('639zzzzzzi_karte_flug/FLUG_JS', "")
 
 
-_HELP_FLUG = {
-	"de": ("▶ Tour abspielen", "(Mehr → 🗺 Karte → Touren, eine Tour antippen): Die Kamera fliegt auf der 3D-Karte schräg von hinten der Tour nach, je nach Länge 1 bis 3 Minuten. Die Farben der Linie zeigen das Tempo, blau = langsam, rot = schnell; oben rechts stehen Tempo, Höhe und Kilometer, unten das Höhenprofil: antippen oder ziehen zum Spulen. Die Knöpfe verschwinden nach 3 Sekunden, Antippen holt sie zurück: Pause, Tempo des Flugs (½× bis 4×), Vollbild, × schliesst. Orte, Gipfel, Seen und Hütten erscheinen beim Vorbeifliegen; Schutzgebiete sind so lange ausgeblendet. Das Tempo gibt es nur, wenn die GPX- oder KML-Datei Uhrzeiten enthält; früher importierte Touren dafür neu importieren, sonst ist die Linie rot. Pausen werden übersprungen. Braucht 3D-Höhendaten der Gegend."),
-	"en": ("▶ Play the tour", "(More → 🗺 Map → Tours, tap a tour): the camera follows the tour on the 3D map from behind and above, 1 to 3 minutes depending on its length. The colours of the line show the speed, blue = slow, red = fast; speed, height and kilometres are at the top right, the height profile at the bottom: tap or drag to jump. The buttons disappear after 3 seconds, a tap brings them back: pause, flight speed (½× to 4×), full screen, × closes. Places, peaks, lakes and huts appear while flying past; protected areas are hidden during the flight. The speed is only there if the GPX or KML file has times; import older tours again for it, otherwise the line is red. Rests are skipped. Needs 3D heights of the area."),
-	"fr": ("▶ Lire la randonnée", "(Plus → 🗺 Carte → Randonnées, toucher une randonnée) : la caméra suit le parcours sur la carte 3D, de derrière et d’en haut, 1 à 3 minutes selon la longueur. Les couleurs de la ligne montrent la vitesse, bleu = lent, rouge = rapide ; en haut à droite vitesse, altitude et kilomètres, en bas le profil d’altitude : toucher ou glisser pour avancer. Les boutons disparaissent après 3 secondes, un toucher les ramène : pause, vitesse du vol (½× à 4×), plein écran, × ferme. Lieux, sommets, lacs et cabanes apparaissent au passage ; les zones protégées sont masquées pendant le vol. La vitesse n’existe que si le fichier GPX ou KML contient des heures ; réimporter les anciennes randonnées, sinon la ligne est rouge. Les pauses sont sautées. Nécessite les altitudes 3D de la région."),
-	"it": ("▶ Riproduci l’escursione", "(Altro → 🗺 Mappa → Escursioni, toccare un’escursione): la telecamera segue il percorso sulla mappa 3D, da dietro e dall’alto, da 1 a 3 minuti secondo la lunghezza. I colori della linea mostrano la velocità, blu = lento, rosso = veloce; in alto a destra velocità, quota e chilometri, in basso il profilo altimetrico: toccare o trascinare per spostarsi. I pulsanti spariscono dopo 3 secondi, un tocco li riporta: pausa, velocità del volo (da ½× a 4×), schermo intero, × chiude. Località, cime, laghi e capanne appaiono al passaggio; le zone protette sono nascoste durante il volo. La velocità c’è solo se il file GPX o KML contiene gli orari; reimportare le escursioni più vecchie, altrimenti la linea è rossa. Le pause vengono saltate. Servono le quote 3D della zona."),
-	"rm": ("▶ Far ir la tura", "(Dapli → 🗺 Charta → Turas, tutgar ina tura): la camera suonda la tura sin la charta 3D, da davos e da surengiu, 1 fin 3 minutas tenor la lunghezza. Las colurs da la lingia mussan la sveltezza, blau = plaun, cotschen = spert; sura a dretga sveltezza, autezza e kilometers, giudim il profil d’autezza: tutgar u trair per siglir. Ils buttuns svaneschan suenter 3 secundas, tutgar als porta enavos: pausa, sveltezza dal sgol (½× fin 4×), maletg entir, × serra. Lieus, pizs, lais e chamonas cumparan en il passar; las zonas protegidas èn zuppadas durant il sgol. La sveltezza datti mo, sche la datoteca GPX u KML cuntegna uras; importar danovamain las turas pli veglias, uschiglio è la lingia cotschna. Las pausas vegnan sigliadas. Basegna las autezzas 3D da la regiun."),
-}
+HELP_FLUG = _zd('639zzzzzzi_karte_flug/HELP_FLUG', _ZDDict())
 
 
 def _help_flug(doc, lang):
-	h_,x_=_HELP_FLUG[lang]
+	h_,x_=HELP_FLUG[lang]
 	anchor=_HELP_KT[lang][0]
 	if h_ in doc or anchor not in doc:
 		return doc
@@ -111003,28 +110956,15 @@ if _mf_sp:
 
 
 
-_HELP_MF = {
-	"de": "<li><b>Pi-Fenster:</b> die Einstellungen im Fenster haben dieselben Gruppen, Zeilen und Unterabschnitte «Name ▸» wie die Web-Seite. Blinki, "
-		  "Blinki steuern, Claude, Cloud &amp; Modell und Homepage stellst du dort auch ein (nur der Administrator); was nur im Browser geht (z. B. Rechte von "
-		  "Blinki, Preisliste, Apple Home), hat «🌐 Im Browser öffnen». Das Fenster «Blinki fragen» hat unten «⚙ Einstellungen».</li>",
-	"en": "<li><b>Pi window:</b> the settings in the window have the same groups, rows and sub-sections «Name ▸» as the web page. Blinki, Blinki control, "
-		  "Claude, cloud &amp; model and homepage can be set there too (only the administrator); what only works in the browser (e.g. the rights of Blinki, "
-		  "the price list, Apple Home) has «🌐 Open in the browser». The window «Ask Blinki» has «⚙ Settings» at the bottom.</li>",
-	"fr": "<li><b>Fenêtre du Pi :</b> les réglages de la fenêtre ont les mêmes groupes, lignes et sous-sections «Nom ▸» que la page web. Blinki, Claude, "
-		  "cloud et modèle et le site web s’y règlent aussi (seulement l’administrateur) ; ce qui ne marche que dans le navigateur a «🌐 Ouvrir dans le navigateur».</li>",
-	"it": "<li><b>Finestra del Pi:</b> le impostazioni nella finestra hanno gli stessi gruppi, righe e sottosezioni «Nome ▸» della pagina web. Blinki, Claude, "
-		  "cloud e modello e sito web si impostano anche lì (solo l’amministratore); ciò che funziona solo nel browser ha «🌐 Apri nel browser».</li>",
-	"rm": "<li><b>Fanestra dal Pi:</b> ils parameters en la fanestra han las medemas gruppas, lingias e sutsecziuns «Num ▸» sco la pagina web. Blinki, Claude, "
-		  "cloud e model e la pagina d’internet pon ins er reglar là (mo l’administratur); quai che va mo en il navigatur ha «🌐 Avrir en il navigatur».</li>",
-}
+HELP_MF = _zd('639zzzzzzzzzz_menue_fenster/HELP_MF', _ZDDict())
 
 
 def _help_mf(doc, lang):
 	i=doc.find('<section id="einstellungen-ort"')
 	j=doc.find("</ul></section>",i)if i>=0 else-1
-	if j<0 or _HELP_MF[lang][:30]in doc[i:j]:
+	if j<0 or HELP_MF[lang][:30]in doc[i:j]:
 		return doc
-	return doc[:j]+_HELP_MF[lang]+doc[j:]
+	return doc[:j]+HELP_MF[lang]+doc[j:]
 
 
 _hp_en_mf = HELP_PAGE.find('<div lang="en">')
@@ -116744,23 +116684,7 @@ EN_SHOW.setdefault("release-note", "Release: MoveEye takes the other simulator a
 
 
 
-_HELP_SIMWAHL = {
-	"de": '<li><b>✋ Simulator von Hand gewählt (ab MoveEye 5.13.0):</b> laufen zwei Simulatoren, bleibt der mit «Verwenden» gewählte in Gebrauch, '
-		  'auch wenn er kurz nicht antwortet – bis du neu wählst. Fällt er aus, meldet MoveEye es nur. «Freigeben» beim benutzten: '
-		  'MoveEye nimmt sofort den anderen, der Tunnel bleibt offen.</li>',
-	"en": '<li><b>✋ Simulator chosen by hand (from MoveEye 5.13.0):</b> with two simulators running, the one chosen with «Use» stays in use, '
-		  'also when it does not answer for a moment – until you choose again. When it is gone, MoveEye only tells you. «Release» on the one in '
-		  'use: MoveEye takes the other one at once, the tunnel stays open.</li>',
-	"fr": '<li><b>✋ Simulateur choisi à la main (dès MoveEye 5.13.0) :</b> avec deux simulateurs, celui choisi avec « Utiliser » reste utilisé, '
-		  'même s’il ne répond pas un moment – jusqu’à un nouveau choix. S’il disparaît, MoveEye le signale seulement. « Libérer » sur '
-		  'celui utilisé : MoveEye prend tout de suite l’autre, le tunnel reste ouvert.</li>',
-	"it": '<li><b>✋ Simulatore scelto a mano (da MoveEye 5.13.0):</b> con due simulatori, quello scelto con «Usa» resta in uso, anche se per un '
-		  'momento non risponde – finché ne scegli un altro. Se sparisce, MoveEye lo segnala soltanto. «Rilascia» su quello in '
-		  'uso: MoveEye prende subito l’altro, il tunnel resta aperto.</li>',
-	"rm": '<li><b>✋ Simulatur tschernì a maun (a partir da MoveEye 5.13.0):</b> cun dus simulaturs resta quel tschernì cun «Duvrar» en diever, '
-		  'er sch’el na respunda betg per in mument – fin che ti tschernas da nov. Sch’el croda ora, annunzia MoveEye mo quai. «Liberar» sin quel '
-		  'en diever: MoveEye piglia immediatamain l’auter, il tunnel resta avert.</li>',
-}
+HELP_SIMWAHL = _zd('639zzzzzzzzzzzzzh_sim_wahl/HELP_SIMWAHL', _ZDDict())
 
 
 def _help_simwahl(doc, lang):
@@ -116768,7 +116692,7 @@ def _help_simwahl(doc, lang):
 	if i<0 or "✋ Simulat"in doc[i:i+9000]:
 		return doc
 	j=doc.find("</ul></section>",i)
-	return doc[:j]+_HELP_SIMWAHL[lang]+doc[j:]if j>0 else doc
+	return doc[:j]+HELP_SIMWAHL[lang]+doc[j:]if j>0 else doc
 
 
 _hp_en_simwahl = HELP_PAGE.find('<div lang="en">')
@@ -116827,60 +116751,18 @@ if "</body>" in SIM_PAGE and "mwSimPick" not in SIM_PAGE:
 	SIM_PAGE=SIM_PAGE.replace("</body>",SIMPOP_JS.replace("/*SPDE*/{}",json.dumps({k:v[0]for k,v in _HX_SIMPOP.items()},ensure_ascii=False))
 								.replace("/*SPEN*/{}",json.dumps(_EN_SIMPOP,ensure_ascii=False))+"</body>",1)
 
-_HELP_SIMPOP = {
-	"de": '<li><b>🖥 Simulator wählen (ab MoveEye 5.18.0):</b> Reiter Sim → «Verbindung» öffnet zuerst ein kleines Fenster mit allen gefundenen '
-		  'Simulatoren (Name, PC, Version, Zustand: in Gebrauch / bereit / nicht erreichbar). Antippen = verwenden, beim '
-		  'gewählten «Freigeben»; unten «Alle Verbindungs-Einstellungen ›». Kommt ein Simulator direkt und über den Tunnel, ist er eine Zeile. '
-		  'Den Weg wählt MoveEye selbst: direkt, wenn er dort antwortet, sonst über den Tunnel – der gewählte Simulator bleibt.</li>',
-	"en": '<li><b>🖥 Choose the simulator (from MoveEye 5.18.0):</b> tab Sim → «Connection» first opens a small window with all simulators found '
-		  '(name, PC, version, state: in use / ready / not reachable). Tap = use, on the chosen one «Release»; '
-		  'below «All connection settings ›». A simulator that comes directly and through the tunnel is one row. MoveEye picks the way itself: '
-		  'directly when it answers there, else through the tunnel – the chosen simulator stays.</li>',
-	"fr": '<li><b>🖥 Choisir le simulateur (dès MoveEye 5.18.0) :</b> onglet Sim → « Connexion » ouvre d’abord une petite fenêtre avec tous les '
-		  'simulateurs trouvés (nom, PC, version, état : utilisé / prêt / injoignable). Toucher = utiliser, sur '
-		  'celui choisi « Libérer » ; en bas « Tous les réglages de connexion › ». Un simulateur qui vient en direct et par le tunnel est une '
-		  'seule ligne. MoveEye choisit lui-même le chemin : en direct s’il y répond, sinon par le tunnel – le simulateur choisi reste.</li>',
-	"it": '<li><b>🖥 Scegli il simulatore (da MoveEye 5.18.0):</b> scheda Sim → «Connessione» apre prima una piccola finestra con tutti i '
-		  'simulatori trovati (nome, PC, versione, stato: in uso / pronto / non raggiungibile). Tocca = usa, '
-		  'su quello scelto «Rilascia»; in basso «Tutte le impostazioni di connessione ›». Un simulatore che arriva diretto e tramite il tunnel '
-		  'è una sola riga. MoveEye sceglie da sé la via: diretta se lì risponde, altrimenti tramite il tunnel – il simulatore scelto resta.</li>',
-	"rm": '<li><b>🖥 Tscherner il simulatur (a partir da MoveEye 5.18.0):</b> register Sim → «Connexiun» avra l’emprim ina pitschna fanestra cun '
-		  'tut ils simulaturs chattads (num, PC, versiun, stadi: en diever / pront / betg cuntanschibel). Tutgar = '
-		  'duvrar, sin quel tschernì «Liberar»; giudim «Tut ils parameters da la connexiun ›». In simulatur che vegn direct e tras il tunnel è '
-		  'ina suletta lingia. MoveEye tscherna sez la via: direct, sch’el respunda là, uschiglio tras il tunnel – il simulatur tschernì resta.</li>',
-}
+HELP_SIMPOP = _zd('639zzzzzzzzzzzzzh_sim_wahl/HELP_SIMPOP', _ZDDict())
 
 
-_HELP_LINIEN = {
-	"de": '<li><b>🔀 Zwei Simulatoren, zwei Linien (ab MoveEye 5.22.0):</b> am Tunnel haben zwei Simulatoren Platz. Jede Linie hat einen eigenen Code '
-		  '(Reiter Sim → «Verbindung»); trage in jedem Simulator einen anderen ein. Beide sind dann verbunden, MoveEye benutzt aber immer nur einen – '
-		  'antippen wechselt. Oben auf der Hauptseite steht, welcher es ist, z. B. «LAPTOP · Linie 1» (⚠ = kein Bild). Fällt er aus, meldet MoveEye '
-		  'es und bleibt bei ihm; von selbst wechselt es nie.</li>',
-	"en": '<li><b>🔀 Two simulators, two lines (from MoveEye 5.22.0):</b> the tunnel has room for two simulators. Every line has its own code (tab Sim → '
-		  '«Connection»); enter a different one in each simulator. Both are connected then, but MoveEye always uses only one – tap to change. The top of '
-		  'the main page shows which one, e.g. «LAPTOP · Line 1» (⚠ = no picture). When it is gone, MoveEye tells you and stays with it; it never '
-		  'changes by itself.</li>',
-	"fr": '<li><b>🔀 Deux simulateurs, deux lignes (dès MoveEye 5.22.0) :</b> le tunnel accepte deux simulateurs. Chaque ligne a son propre code (onglet '
-		  'Sim → « Connexion ») ; saisis-en un différent dans chaque simulateur. Les deux sont alors connectés, mais MoveEye n’en utilise toujours '
-		  'qu’un – touche pour changer. En haut de la page principale : lequel, p. ex. « LAPTOP · Ligne 1 » (⚠ = pas d’image). S’il disparaît, MoveEye '
-		  'le signale et le garde ; il ne change jamais de lui-même.</li>',
-	"it": '<li><b>🔀 Due simulatori, due linee (da MoveEye 5.22.0):</b> il tunnel accetta due simulatori. Ogni linea ha il suo codice (scheda Sim → '
-		  '«Connessione»); inseriscine uno diverso in ogni simulatore. Entrambi sono collegati, ma MoveEye ne usa sempre solo uno – tocca per cambiare. '
-		  'In alto nella pagina principale c’è quale, p. es. «LAPTOP · Linea 1» (⚠ = nessuna immagine). Se sparisce, MoveEye lo segnala e resta su '
-		  'quello; non cambia mai da solo.</li>',
-	"rm": '<li><b>🔀 Dus simulaturs, duas lingias (a partir da MoveEye 5.22.0):</b> il tunnel ha plaz per dus simulaturs. Mintga lingia ha ses agen code '
-		  '(register Sim → «Connexiun»); endatescha en mintga simulatur in auter. Omadus èn lura colliads, ma MoveEye dovra adina mo in – tutgar mida. '
-		  'Sisum sin la pagina principala stat tgenin, p.ex. «LAPTOP · Lingia 1» (⚠ = nagin maletg). Sch’el croda ora, annunzia MoveEye quai e resta tar '
-		  'el; da sez na mida el mai.</li>',
-}
+HELP_LINIEN = _zd('639zzzzzzzzzzzzzh_sim_wahl/HELP_LINIEN', _ZDDict())
 
 
 def _help_simpop(doc, lang):
 	i=doc.find('<section id="simview"')
-	if i<0 or _HELP_SIMPOP[lang][:40]in doc:
+	if i<0 or HELP_SIMPOP[lang][:40]in doc:
 		return doc
 	j=doc.find("</ul></section>",i)
-	return doc[:j]+_HELP_SIMPOP[lang]+_HELP_LINIEN[lang]+doc[j:]if j>0 else doc
+	return doc[:j]+HELP_SIMPOP[lang]+HELP_LINIEN[lang]+doc[j:]if j>0 else doc
 
 
 _hp_en_simpop = HELP_PAGE.find('<div lang="en">')
@@ -118587,13 +118469,7 @@ PAGE_FILTERS.append(_pf_639zzzzzzzzzzzzzm)
 
 
 _HELP_VK = _zd('639zzzzzzzzzzzzzm_rucksack_versteck/HELP_VK', _ZDDict())
-_HELP_VK_READ = {
-	"de": ("🔑 Geheimen Text lesen", "(Mehr → 🎒 Digitaler Rucksack, Administrator und Familie): die ganze Nachricht einfügen, Passwort eingeben, lesen. Ohne Kanal und ohne Orte; Text und Passwort bleiben auf dem Gerät."),
-	"en": ("🔑 Read a secret text", "(More → 🎒 Digital backpack, administrator and family): paste the whole message, enter the password, read. Without the channel and without places; text and password stay on the device."),
-	"fr": ("🔑 Lire un texte secret", "(Plus → 🎒 Sac à dos numérique, administrateur et famille) : coller tout le message, saisir le mot de passe, lire. Sans canal et sans lieux ; le texte et le mot de passe restent sur l’appareil."),
-	"it": ("🔑 Leggere un testo segreto", "(Altro → 🎒 Zaino digitale, amministratore e famiglia): incollare tutto il messaggio, inserire la password, leggere. Senza canale e senza luoghi; testo e password restano sul dispositivo."),
-	"rm": ("🔑 Leger in text secret", "(Dapli → 🎒 Satgados digital, administratur e famiglia): encollar l’entir messadi, endatar il pled-clav, leger. Senza chanal e senza lieus; text e pled-clav restan sin l’apparat."),
-}
+HELP_VK_READ = _zd('639zzzzzzzzzzzzzm_rucksack_versteck/HELP_VK_READ', _ZDDict())
 
 
 def _help_vk(doc, lang, tab=None):
@@ -118609,10 +118485,10 @@ def _help_vk(doc, lang, tab=None):
 
 _hp_en_vk = HELP_PAGE.find('<div lang="en">')
 if _hp_en_vk > 0:
-	HELP_PAGE=(_help_vk(_help_vk(HELP_PAGE[:_hp_en_vk],"de"),"de",_HELP_VK_READ)+_help_vk(_help_vk(HELP_PAGE[_hp_en_vk:],"en"),"en",_HELP_VK_READ))
+	HELP_PAGE=(_help_vk(_help_vk(HELP_PAGE[:_hp_en_vk],"de"),"de",HELP_VK_READ)+_help_vk(_help_vk(HELP_PAGE[_hp_en_vk:],"en"),"en",HELP_VK_READ))
 for _L in ("fr", "it", "rm"):
 	if HELP_X.get(_L):
-		HELP_X[_L]=_help_vk(_help_vk(HELP_X[_L],_L),_L,_HELP_VK_READ)
+		HELP_X[_L]=_help_vk(_help_vk(HELP_X[_L],_L),_L,HELP_VK_READ)
 
 
 vk_selftest = _zd_fn('639zzzzzzzzzzzzzm_rucksack_versteck/vk_selftest()')
@@ -119159,28 +119035,7 @@ def _pf_mo(out, active, page):
 PAGE_FILTERS.append(_pf_mo)
 
 
-_HELP_MO = {
-	"de": "<b>Unterwegs ordnen:</b> Unter Mehr steht «Unterwegs» ab Werk so: 🎒 Digitaler Rucksack, Karte, Wetter, Chatten mit Claude, Radio, "
-		  "Bauen, Almanach, Morse-Modus, Tour-Video. Der Administrator tippt auf «✎ Reihenfolge», verschiebt die Einträge mit ↑ ↓ und tippt "
-		  "«Fertig» – die Reihenfolge gilt auf diesem Gerät für alle. «Zurücksetzen» stellt sie ab Werk her, × bricht ab. Ausgeblendete Einträge "
-		  "behalten ihren Platz, neue kommen ans Ende.",
-	"en": "<b>Arrange «On the go»:</b> under More, «On the go» comes by default as: 🎒 Digital backpack, Map, Weather, Chat with Claude, Radio, "
-		  "Build yourself, Almanac, Morse mode, Tour video. The administrator taps «✎ Reorder», moves the entries with ↑ ↓ and taps «Done» – the "
-		  "order counts on this device for everyone. «Reset» brings back the factory order, × cancels. Hidden entries keep their place, new ones "
-		  "come at the end.",
-	"fr": "<b>Ordonner « En route » :</b> sous Plus, « En route » est d’usine dans cet ordre : 🎒 Sac à dos numérique, Carte, Météo, Discuter "
-		  "avec Claude, Radio, Construire, Almanach, Mode morse, Vidéo de randonnée. L’administrateur touche « ✎ Ordre », déplace les entrées avec "
-		  "↑ ↓ et touche « Terminé » – l’ordre vaut sur cet appareil pour tous. « Réinitialiser » rétablit l’ordre d’usine, × annule. Les entrées "
-		  "masquées gardent leur place, les nouvelles viennent à la fin.",
-	"it": "<b>Ordinare «In viaggio»:</b> in Altro, «In viaggio» di fabbrica è così: 🎒 Zaino digitale, Mappa, Meteo, Chattare con Claude, "
-		  "Radio, Costruire, Almanacco, Modalità Morse, Video del giro. L’amministratore tocca «✎ Ordine», sposta le voci con ↑ ↓ e tocca «Fatto» – "
-		  "l’ordine vale su questo apparecchio per tutti. «Ripristina» riporta l’ordine di fabbrica, × annulla. Le voci nascoste mantengono il loro "
-		  "posto, quelle nuove vanno alla fine.",
-	"rm": "<b>Ordinar «Sin viadi»:</b> sut Dapli è «Sin viadi» da fabrica uschia: 🎒 Satgados digital, Charta, Aura, Chattar cun Claude, "
-		  "Radio, Construir, Almanac, Modus morse, Video da la tura. L’administratur tutga «✎ Urden», spustar las endataziuns cun ↑ ↓ e tutga "
-		  "«Finì» – l’urden vala sin quest apparat per tuts. «Reinizialisar» restabilescha l’urden da fabrica, × interrumpa. Endataziuns zuppadas "
-		  "tegnan lur plazza, novas vegnan a la fin.",
-}
+HELP_MO = _zd('639zzzzzzzzzzzzzu_unterwegs/HELP_MO', _ZDDict())
 
 
 def _help_mo(doc, lang):
@@ -119188,7 +119043,7 @@ def _help_mo(doc, lang):
 	if i<0 or 'id="start-mo"'in doc[i:]:
 		return doc
 	j=doc.find("</section>",i)
-	return doc[:j]+'<p id="start-mo">'+_HELP_MO[lang]+"</p>"+doc[j:]if j>0 else doc
+	return doc[:j]+'<p id="start-mo">'+HELP_MO[lang]+"</p>"+doc[j:]if j>0 else doc
 
 
 _hp_en_mo = HELP_PAGE.find('<div lang="en">')

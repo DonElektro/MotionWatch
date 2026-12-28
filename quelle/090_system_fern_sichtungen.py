@@ -1,10 +1,10 @@
 #@ MoveEye – Teil 090: System, Fernzugriff, Sichtungen, Nachtbericht, Gast-Zugang. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: alle (Kern)
-#@ Einstieg: tailscale_status(), diary_dir(), sight_load()
+#@ Einstieg: tailscale_status(), diary_dir(), sight_load(), diary_ohne_zip() (/diary ohne Zusatzdatei, 550)
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/fernzugriff_geraete_test.py
-#@ Entscheide: –
+#@ Tests: werkzeuge/fernzugriff_geraete_test.py, werkzeuge/zusatzdaten_test.py
+#@ Entscheide: Tagebuch ohne Zusatzdatei: «Noch keine Einträge» statt Fehler (Besitzer 27.12.2026)
 # ----------------------------------------------------------------------------
 # System monitor: CPU load (+ temperature) sampled once per second
 # ----------------------------------------------------------------------------
@@ -281,6 +281,16 @@ def diary_items(label="", lang="en", fav=False):
         e["name"] = tr_trigger(e["label"], lang)
     labels = sorted(({"key": k, "label": tr_trigger(k, lang), "count": c} for k, c in counts.items()), key=lambda x: -x["count"])
     return {"items": lst[:600], "labels": labels, "total": sum(counts.values())}
+
+
+# without the data zip (012) the page of the diary is only the note «Zusatzdaten fehlen»: an empty diary says so first (owner 27.12.2026)
+DIARY_LEER = {"de": "Noch keine Einträge", "fr": "Pas encore d’entrées", "it": "Ancora nessuna voce", "rm": "Anc naginas endataziuns", "en": "No entries yet"}
+
+
+def diary_ohne_zip(html, lang):
+    if diary_items()["total"]:                              # there are entries: never say «none», only the note
+        return html
+    return html.replace('<div class="t">', '<div class="t" id="d-leer">📔 ' + DIARY_LEER.get(lang, DIARY_LEER["en"]) + '</div><div class="t" style="font-size:16px">', 1)
 
 
 def diary_action(action, eid, value=None):

@@ -312,7 +312,7 @@ _HX_ALMVL = {
 hx_register(_HX_ALMVL)
 
 # ---- the manual: one point in «Vorlesen und Datei-Ansicht» -------------------------------------------------------------------------------
-_HELP_ALMVL = {          # 5.2.0: the almanac in the language of MoveEye, read in that language (Romansh: the German text)
+HELP_ALMVL = {          # 5.2.0: the almanac in the language of MoveEye, read in that language (Romansh: the German text)
     "de": "<li><b>Almanach:</b> Der Überlebens-Almanach erscheint in der Sprache von MoveEye (Deutsch, Französisch, Italienisch, Rätoromanisch, Englisch; "
           "die Übersetzungen sind nicht von Fachleuten geprüft – im Zweifel gilt die deutsche Fassung, Link unten auf jeder Seite). 🔊 liest den Artikel "
           "mit der Piper-Stimme dieser Sprache (Leiste unten: ⏸ / ▶, ⏹ Stopp). Rätoromanisch hat keine eigene Stimme: dort liest 🔊 den deutschen Text. "
@@ -341,7 +341,7 @@ def _help_almvl(doc, lang):
     if i < 0 or "<b>Almanach:</b>" in doc or "<b>Almanac:</b>" in doc or "<b>Almanach :</b>" in doc or "<b>Almanacco:</b>" in doc:
         return doc
     j = doc.find("</ul></section>", i)
-    return doc[:j] + _HELP_ALMVL[lang] + doc[j:] if j > 0 else doc
+    return doc[:j] + HELP_ALMVL[lang] + doc[j:] if j > 0 else doc
 
 
 _hp_en_almvl = HELP_PAGE.find('<div lang="en">')

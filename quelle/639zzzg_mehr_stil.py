@@ -6,7 +6,8 @@
 #@ Tests: werkzeuge/glut_test.py, werkzeuge/karten_test.py, werkzeuge/live_sauber_test.py, werkzeuge/mehrstil_test.py,
 #@    werkzeuge/menue_faustregel_test.py, werkzeuge/menue_gruppen_test.py, ms_selftest, werkzeuge/lange_seiten_klappen_test.py,
 #@    werkzeuge/einst_karten_test.py, werkzeuge/ruhig_zeigen_test.py, werkzeuge/seiten_tempo_test.py,
-#@    werkzeuge/direktlink_langsam_test.py (5.38.0: Links #s=… warten, bis die Seite gebaut ist – linkWarten, 530)
+#@    werkzeuge/direktlink_langsam_test.py (5.38.0: Links #s=… warten, bis die Seite gebaut ist – linkWarten, 530;
+#@    zu früh angetippte Karte behält ihren Inhalt: Hülle um regroup(), Besitzer 27.12.2026)
 #@ Entscheide: Nichts entfernen, Karten als Zeilen mit Unterseite #ms-page; Gehtest unter Einstellungen › Erkennung,
 #@    nicht mehr auf Live (Besitzer 30.11.2026); alle Untermenüs wie Radio (Besitzer 09.12.2026); Gruppen als Karten wie die Web-Seite
 #@    (Besitzer 15.12.2026, Skizze, 4.97.1; im Fenster ohne Einklappen)
@@ -2358,6 +2359,13 @@ MS_JS = r"""<script>
       if (location.hash.startsWith("#s=")) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} } }
   }
   window.addEventListener("popstate", e => { const id = e.state && e.state.ms; if (id) { const r = rows.find(x => x.id === id); if (r) open(r, false); } else close(); });
+  // haupt-42 (owner 27.12.2026): a row tapped before the tab was built (slow device) - regroup() (530) took the card out of the open window and left
+  // it empty. Now the window gets the finished card, after initSections() (it folds the cards) and before the next picture; a part that is gone closes it.
+  // Cards that regroup() leaves alone (Symbole, Unterseiten, Stil) stay where they are
+  if ((PAGE === "settings" || PAGE === "protect") && typeof regroup === "function") { const rg = regroup; regroup = function () {
+    const r = rg.apply(this, arguments);
+    if (cur) queueMicrotask(() => { if (!cur || page.lastChild.firstChild) return; const was = cur; if (mark) mark.remove(); open(was, false); if (cur && !page.lastChild.firstChild) close(); });
+    return r; }; }
   // old links: ?open=<view> and #s=<id> open the subpage (also when the view sits inside a row's part)
   // 4.x (tote Links, 29.11.2026): a jump finds its row also by id (#c-hub, c-<tool>), by the topic name of a card (data-secview)
   // and by an element inside the row's part (a setting, a sub-topic) - before, ?setting=… and #anchors scrolled to the hidden list
@@ -2427,7 +2435,7 @@ MS_JS = r"""<script>
       mode = E("div", "card sk-card"); mode.id = "sk-mode";
       // 5.18.0 (owner 21.12.2026): «Schutz-Werkzeuge» without the shortcuts Gehtest, Platz einrichten, Uhrzeit/Standort/Temperatur and
       // Selbstdiagnose (main places: Einst. › Erkennung, sub tab «Platz einrichten», Einst. › Ort & Uhr, Einstellungen / 🩺) - «where» has no row now
-      ["tools", "siren", "dev", "where"].forEach(k => { const v = E("div", "card"); v.id = "sk-v-" + k; v.style.padding = "12px 14px"; hideBox.appendChild(v); virt[k] = v; });
+      ["tools", "siren", "dev", "where"].forEach(k => { const v = E("div", "card"); v.id = "sk-v-" + k; v.style.padding = "12px 14px"; v.textContent = "⏳ …"; hideBox.appendChild(v); virt[k] = v; });   // «⏳ …» until its parts are there (below)
       const q = $("#ms-q"); (q || list).before(top, mode); }
     const keep = (box, el) => { if (el && el.parentNode !== box) box.appendChild(el); };
     keep(top, pb); keep(top, stl); keep(top, probs); keep(top, $("#pr-night")); keep(top, $("#pr-err")); keep(mode, $("#mode-box"));
@@ -2436,6 +2444,7 @@ MS_JS = r"""<script>
     if ([".btns", ".prt-test", "details.more", ".prt-dev", ".prt-things"].some(q => pb.querySelector(":scope > " + q)))
       Object.entries(parts).forEach(([k, qs]) => { virt[k].textContent = "";
         qs.forEach(q => { const x = pb.querySelector(":scope > " + q); if (x) { virt[k].appendChild(x); if (x.tagName === "DETAILS") { x.open = true; x.firstChild.style.display = "none"; } } }); });
+    if (virt.where.firstChild && virt.where.firstChild.nodeType === 3) virt.where.textContent = "";
     const ps = $("#pr-state"); [ps && ps.parentNode, $("#pr-disarm") && $("#pr-disarm").parentNode, $("#pr-time"), $("#pr-gps"), $("#pr-env")]
       .forEach(x => { if (x && x.closest("#pr-card")) virt.where.appendChild(x); });
     if (!$("#sk-to-setup")) { const a = E("a", "btn sec", "⚙ " + tr("d:to:setup")); a.id = "sk-to-setup"; a.href = "/settings#s=sec%3ASetup";   // 06.12.2026: one main place

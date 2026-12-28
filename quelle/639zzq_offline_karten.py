@@ -1,7 +1,7 @@
 #@ MoveEye – Teil 639zzq: Offline-Karte Schweiz – Vektorkarte (PMTiles) + Ortssuche einmal laden (Admin, Release-Asset, Grösse + sha256, freier Platz), Kacheln lokal aus der Datei (Python liest nur die nötigen Bytes), MapLibre GL JS lokal; Karte beim Standort, bei den Aufnahmen, auf /karte und bei «Ort von der Karte» des Simulators. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: karte, programm
 #@ Einstieg: kq_page() (/karte), kq_state() (/api/karte), kq_search() (/api/karte/suche), KqPMTiles, kq_download(), _639zzq_routes() (in ROUTE_HOOKS),
-#@   _pf_639zzq() (in PAGE_FILTERS); Programmtext in der ZIP (KQ_PY, zd_exec)
+#@   _pf_639zzq() (in PAGE_FILTERS); Programmtext in der ZIP (KQ_PY, zd_exec); kq_role() ausserhalb (auch ohne ZIP)
 #@ Überschreibt: –
 #@ Startet: –
 #@ Tests: werkzeuge/bergkarte_test.py, werkzeuge/karte_vollbild_test.py, werkzeuge/karten_test.py, werkzeuge/orte_test.py, werkzeuge/swisstopo_karte_test.py,
@@ -851,14 +851,6 @@ def ks_delete():
     KS_RT["ok_t"] = 0.0
     log_event("sys", "swisstopo map deleted")
     return True, ""
-
-
-def kq_role():
-    try:
-        from flask import g as _g, has_request_context
-        return getattr(_g, "role", "admin") if has_request_context() else "admin"
-    except Exception:
-        return "admin"
 
 
 def kq_sim_ok():
@@ -1757,3 +1749,12 @@ def kq_selftest():
 SELFTEST_EXTRA.append(("Offline map of Switzerland (639zzq)", kq_selftest))
 '''
 zd_exec(KQ_PY and "\n" * 120 + KQ_PY, "639zzq_offline_karten.py")   # without the 10 #@ lines (removed by bauen.py) the literal starts at line 120: the line numbers are those of the built file
+
+
+# outside the literal (haupt-42, 27.12.2026): the page filter of 639zzzzzzzzzzzzzm asks for it on every page, also without the zip (before: /diary, /more … error 500)
+def kq_role():
+    try:
+        from flask import g as _g, has_request_context
+        return getattr(_g, "role", "admin") if has_request_context() else "admin"
+    except Exception:
+        return "admin"
