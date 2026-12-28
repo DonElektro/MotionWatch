@@ -1,11 +1,11 @@
-Zeit: 28.12. 17:20
+Zeit: 28.12. 17:22
 Teil: Testrechner im Organigramm (sim-54)
 Ampel: 🟡
 Prozent: 10
-Macht gerade: Zweig testrechner-stand liegt bereit, wartet auf die Prüfung der Zentrale (haupt-65)
+Macht gerade: wartet auf den ersten Lauf des Boten (haupt-65), danach Bau
 Fertig: 30–40 Min. nach der Prüfung der Zentrale, Unsicherheit mittel bis gross
 Assistenten: 0
-Wartet auf Besitzer: nichts
+Wartet auf Besitzer: im Büro einmal «Live holen» tippen, erst dann zeigt sich, ob der Bote die Datei lesen kann (1 Min.)
 Problem: keines
 Modell: Opus 5.6
 Danach: geht mit dem nächsten Release hinaus, danach Wechsel dieses Chats vorschlagen
