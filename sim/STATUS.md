@@ -1,11 +1,11 @@
-Zeit: 28.12. 21:32
+Zeit: 28.12. 21:50
 Teil: SpaceMouse Paket 1 (sim-55)
 Ampel: 🟡
-Prozent: 15
-Macht gerade: baut Tasten, Anzeige und eigene Belegung
-Fertig: 29.12. 00:00–02:00, Unsicherheit mittel
+Prozent: 85
+Macht gerade: Paket 1 gebaut, Test am eigenen Rechner grün, Prüfung auf GitHub läuft
+Fertig: 28.12. 22:15–23:15, Unsicherheit klein
 Assistenten: 0
-Wartet auf Besitzer: nichts, wenn möglich ein Foto der Maus von oben
+Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
 Danach: SpaceMouse Paket 2 (sim-56), Belegung «Spiel»
