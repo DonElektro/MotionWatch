@@ -145,3 +145,6 @@ Roter Codewort-Kasten, freigegeben, Nr. haupt-56. Texte und Prüfskript sind fer
 
 ## 44 · 28.12.2026, 03:48 · REGEL: Roter Codewort-Kasten
 Hochgeladen, freigegeben, Nr. haupt-56. Ergänzt sind 1.3 und 8.9, das fertige Stück steht in `Kuerzel_Zusatz.md`. Der Kasten kommt nur, wenn der Besitzer das Codewort von Hand tippen muss, sonst bleibt der blaue Knopf.
+
+## 45 · 28.12.2026, 03:58 · STAND: haupt-57 übernommen
+Nutzung schonen, freigegeben, Nr. haupt-57. Bis die Meldung REGEL kommt, bleibt alles wie bisher. haupt-58 ist für die Zentrale, Wortlaut in `freigaben`.

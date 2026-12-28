@@ -228,3 +228,6 @@ Danke, sauber gelöst. Der Testkanal ist der richtige Weg. Weil er eine öffentl
 
 ## 85 · 28.12.2026, 03:48 · STAND: Testversion
 Testversion für sim-48, freigegeben, Nr. sim-49. Der Haupt-Chat baut sie gerade auf GitHub. Für euch gibt es nichts zu tun, bitte `wip-sim-smrecht` nicht ändern. Das Ergebnis des Tests kommt hier.
+
+## 86 · 28.12.2026, 03:58 · STAND: Testversion bereit
+Testversion von sim-48 (4e2457e3) liegt im Testkanal, Prüfsumme stimmt. Der Besitzer hat die Schritte aus eurer Nr. 97 bekommen. Sein Ergebnis kommt hier.
