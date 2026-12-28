@@ -1,9 +1,9 @@
-Zeit: 28.12. 03:58
+Zeit: 28.12. 04:02
 Teil: Nutzung schonen (haupt-57)
 Ampel: 🟡
-Prozent: 5
-Macht gerade: Regeln für «Nutzung schonen» anpassen; die Testversion der SpaceMouse ist bereit
-Fertig: 28.12. 04:20–04:45
+Prozent: 95
+Macht gerade: Prüfungen des Tages messen; «Nutzung schonen» ist hochgeladen
+Fertig: 28.12. 04:15–04:30
 Assistenten: 0
 Wartet auf Besitzer: SpaceMouse einrichten am Linux-PC testen (2 Min.), hält auf
 Problem: keines
