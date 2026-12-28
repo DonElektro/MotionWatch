@@ -1,17 +1,17 @@
-Zeit: 28.12. 19:52
+Zeit: 28.12. 19:57
 Teil: Stand im Radiofenster (haupt-70)
 Ampel: 🟡
-Prozent: 85
-Macht gerade: ein Test läuft nochmals, fremder Server war kurz nicht erreichbar
-Fertig: Prüfung 20:00–20:15
+Prozent: 95
+Macht gerade: schläft, Prüfung ganz grün, wartet auf den Besitzer
+Fertig: rund 5–10 Min. nach der Freigabe
 Assistenten: 0
-Wartet auf Besitzer: nichts
+Wartet auf Besitzer: Veröffentlichen des Radiofensters, getippt im Haupt-Chat
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
-Danach: Spurlos vom iPad starten einbauen, sobald es der Chat Spiele übergibt; 29.12. Messung zu haupt-57 und haupt-63
+Danach: Wechsel der Zentrale mit einem Knopf (haupt-73), dann Spurlos vom iPad einbauen; 29.12. Messung zu haupt-57 und haupt-63
 Zusammengefasst: 1
-Freigabe: übernommen, Nr. haupt-70 und haupt-71
+Freigabe: übernommen, Nr. haupt-73
 Veröffentlicht: MoveEye 5.43.0 | 28.12. 19:04 | neues Spiel Spurlos in der Spielecke
 Veröffentlicht: MoveEye 5.42.1 | 28.12. 00:25 | drei kleine Fehler: Karte, Tagebuch, Glut
 Veröffentlicht: Sim 3.143.0 | 28.12. 16:45 | Knopf «Tests erlaubt», drei Testrechner
