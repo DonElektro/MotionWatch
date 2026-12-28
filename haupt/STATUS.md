@@ -1,12 +1,12 @@
-Zeit: 28.12. 21:03
+Zeit: 28.12. 21:31
 Teil: Spurlos vom iPad starten, MoveEye 5.44.0 (spiele-1)
 Ampel: 🟡
-Prozent: 55
-Macht gerade: betroffene Tests auf GitHub, danach die volle Prüfung
-Fertig: 22:05–22:40, Unsicherheit mittel
+Prozent: 75
+Macht gerade: volle Prüfung auf GitHub seit 21:30
+Fertig: 22:10–22:35, Unsicherheit mittel
 Assistenten: 0
 Wartet auf Besitzer: nichts
-Problem: ein kleiner Fehler im Spiel gefunden und behoben, Prüfung läuft nochmals
+Problem: keines
 Modell: Opus 5.6
 Modus: Auto
 Danach: 29.12. Messung zu haupt-57 und haupt-63
