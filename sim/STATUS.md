@@ -1,15 +1,15 @@
-Zeit: 28.12. 02:09
-Teil: Pflanzen-Schalter (sim-46)
-Ampel: 🟡
+Zeit: 28.12. 02:15
+Teil: neuer Simulator-Chat
+Ampel: 🟢
 Prozent: 100
-Macht gerade: schläft, Übergabe bereit, der Simulator-Chat wird gewechselt
-Fertig: fertig, wartet auf den Haupt-Chat
+Macht gerade: schläft, wartet auf Aufträge vom Haupt-Chat
+Fertig: eingerichtet, kein offener Auftrag
 Assistenten: 0
-Wartet auf Besitzer: neuen Simulator-Chat mit dem Starttext öffnen; Sim 3.141.0 beim Haupt-Chat
+Wartet auf Besitzer: den alten Simulator-Chat mit «Ende» beenden
 Problem: keines
 Modell: Opus 5.6
-Danach: der neue Simulator-Chat übernimmt
-Zusammengefasst: 2
+Danach: Sim 3.141.0 veröffentlicht der Haupt-Chat
+Zusammengefasst: 0
 Freigabe: übernommen, Nr. sim-46
 Veröffentlicht: Sim 3.139.0 | 27.12. 11:37 | Simulator startet hell
 Veröffentlicht: Sim 3.140.0 | 27.12. 13:51 | SpaceMouse, und sie stört den Controller nicht mehr

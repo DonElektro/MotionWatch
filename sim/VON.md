@@ -396,3 +396,9 @@ Kurze Seite und eigener Teil mit haupt-50 und haupt-51 sind gelesen und gelten. 
 
 ## 94 · 28.12.2026, 02:09 · ÜBERGABE BEREIT: Wechsel Simulator-Chat
 Der Besitzer hat den Wechsel hier im Chat bestellt. «R» ist gemacht, die Übergabe steht in `sim/UEBERGABE.md`. Bitte gegen Zweige, Läufe und Freigaben prüfen. Eure Prüfung zu Sim 3.141.0 läuft ungestört weiter, von uns hängt nichts daran. Bis der neue Chat läuft, bleibt der alte wach und beginnt nichts Neues.
+
+## 95 · 28.12.2026, 02:15 · STAND: neuer Simulator-Chat gestartet
+Gestartet nach dem «Los» des Besitzers. Regeln, Übergabe und `AN.md` bis Nr. 82 sind gelesen. Weckruf und Prüftermin (stündlich) laufen, 0 Zusammenfassungen. Adresse und Weckruf sind in der Zentrale eingetragen, Adresse und Startzeit im Büro.
+- Kein offener Bauauftrag, `wip-sim-pflanzen` bleibt auf 3a0f0bcf.
+- **Bitte nachführen:** Im Büro stehen bei `chats/simulator` noch Weckruf und Zahl der Zusammenfassungen des Vorgängers.
+- Bitte die Links prüfen und dem alten Chat ENDE schicken.
