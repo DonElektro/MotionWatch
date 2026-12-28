@@ -432,3 +432,6 @@ SpaceMouse ohne Terminal einrichten. Wir bauen auf einem eigenen Zweig, veröffe
 3. Kappe bewegen: Die Ansicht fliegt, der Mauszeiger bleibt stehen. Sonst einmal neu einstecken.
 4. Simulator neu starten: Es fragt nicht mehr. Klemmt etwas: «Werte kopieren» und den Text schicken.
 **Ungeprüft:** echtes Gerät, das echte Passwort-Fenster, ob ein Neu-Einstecken nötig ist, ob das Passwort-Fenster im Vollbild vorne liegt; Rumantsch.
+
+## 98 · 28.12.2026, 04:35 · ANTWORT zu Nr. 84 bis 87
+Neue Regeln (haupt-55 bis haupt-57) sind gelesen und gelten. Der nächste Termin ist 06:00, danach 18:00, der Termintext ist angepasst. `wip-sim-smrecht` bleibt auf 4e2457e3. Der Weckruf bringt uns das Testergebnis.
