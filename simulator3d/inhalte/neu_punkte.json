@@ -1,6 +1,30 @@
 {
- "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0 bis 3.143.0: zum Korrekturlesen.",
+ "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0 bis 3.144.0: zum Korrekturlesen.",
  "sim": {
+  "3.144.0": {
+   "punkte": [
+    {
+     "id": "spacemouse_tasten",
+     "ziel": {
+      "sim_einstellung": "sm_ansicht_an"
+     },
+     "name": {
+      "de": "SpaceMouse: alle Tasten belegt",
+      "en": "SpaceMouse: all keys assigned",
+      "fr": "SpaceMouse : toutes les touches utilisées",
+      "it": "SpaceMouse: tutti i tasti assegnati",
+      "rm": "SpaceMouse: tut las tastas occupadas"
+     },
+     "text": {
+      "de": "SpaceMouse: Alle Tasten haben jetzt eine Funktion, passend zu Ansicht, Laufroboter oder Fahrzeug. ALT, CTRL oder SHIFT halten steuert Kopf, Fahren und Körper. Ein kleines Bild der Maus zeigt, was jede Taste tut, und du kannst sie selbst belegen.",
+      "en": "SpaceMouse: every key now has a function, depending on view, walking robot or vehicle. Holding ALT, CTRL or SHIFT controls head, driving and body. A small picture shows what each key does, and you can assign them yourself.",
+      "fr": "SpaceMouse : toutes les touches ont maintenant une fonction, selon la vue, le robot marcheur ou le véhicule. Maintenir ALT, CTRL ou SHIFT pilote la tête, la conduite et le corps. Une petite image montre ce que fait chaque touche, et tu peux les personnaliser.",
+      "it": "SpaceMouse: ora tutti i tasti hanno una funzione, secondo vista, robot camminatore o veicolo. Tenendo ALT, CTRL o SHIFT controlli testa, guida e corpo. Una piccola immagine mostra che cosa fa ogni tasto, e puoi personalizzarli.",
+      "rm": "SpaceMouse: Tut las tastas han ussa ina funcziun, tut tenor vista, robot che chamina u vehichel. Tegnair ALT, CTRL u SHIFT maina chau, ir e corp. In pitschen maletg mussa tge che mintga tasta fa, e ti pos las occupar sez."
+     }
+    }
+   ]
+  },
   "3.143.0": {
    "keine": "der neue Knopf steht nur am Simulator-PC, anderswo gäbe es kein Ziel für den Link",
    "klein": {

@@ -1,10 +1,10 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 28.12.2026 · Version **3.143.0** · MoveEye **5.42.1** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 28.12.2026 · Version **3.144.0** · MoveEye **5.44.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
-## NÄCHSTE VERSION (Nr. sim-55): SpaceMouse komplett, Paket 1 (Tasten, Bild der Maus, eigene Belegung)
+## NEU 3.144.0 (real-sim-31440, 28.12.2026; Nr. sim-55): SpaceMouse komplett, Paket 1 (Tasten, Bild der Maus, eigene Belegung)
 - `scripts/spacemouse_belegung.gd`: drei Belegungen (ansicht, laufroboter, fahrzeug), `STANDARD`, `FUNKTIONEN` (Liste im Fenster), `tun()` / `halten()`. Eigenes in `main.sm_tasten`, nur Abweichungen.
 - `scripts/spacemouse.gd`: kurz / lang / halten (`_tasten`, `_gehalten`), `stick()` = was die Kappe gerade bewegt. ALT = Kopf und Stange (Labor: Blick und Arm), CTRL = Fahren, SHIFT = Körper.
   **Geändert gegenüber sim-39:** Im Labor steuert die SpaceMouse jetzt Roboter, aber nur, solange CTRL oder SHIFT (oder ALT für den Blick) gehalten wird. Unterbruch über 0,5 s = losgelassen, danach zählt eine Taste erst neu gedrückt.
