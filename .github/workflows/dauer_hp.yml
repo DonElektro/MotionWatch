@@ -278,3 +278,25 @@ jobs:
           ANZ: ${{ needs.vorpruefung.outputs.anzeige }}
           VAR: ${{ needs.vorpruefung.outputs.varianten }}
         run: gh workflow run dauer_hp.yml -R "$R" --ref main -f arbeit="$ARBEIT" -f stunden="$STUNDEN" -f anzeige="$ANZ" -f grund=weiter -f varianten="$VAR"
+
+  # Stand für das Büro (Nr. sim-54, testrechner_stand.yml): welches Gerät rechnet, auf GitHubs Rechnern
+  stand_beginn:
+    name: Stand (Beginn)
+    needs: vorpruefung
+    if: github.repository_owner == 'DonElektro' && needs.vorpruefung.outputs.los == '1'
+    permissions:
+      contents: write
+      actions: read
+    uses: ./.github/workflows/testrechner_stand.yml
+    with:
+      phase: beginn
+  stand_ende:
+    name: Stand (Ende)
+    needs: [vorpruefung, rechnen]
+    if: always() && github.repository_owner == 'DonElektro' && needs.vorpruefung.outputs.los == '1'
+    permissions:
+      contents: write
+      actions: read
+    uses: ./.github/workflows/testrechner_stand.yml
+    with:
+      phase: ende

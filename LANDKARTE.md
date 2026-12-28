@@ -5822,6 +5822,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `werkzeuge/test_runner/` (Ordner)
 - `werkzeuge/testdaten/` (Ordner)
 - `testkanal_test.gd` – Test ohne Bild für den Testkanal (testkanal.gd, 21.11.2026): ein kleiner HTTP-Server hier steht für GitHub
+- `testrechner_stand.py` – Stand der Testrechner für das Büro (Nr. sim-54): eine kleine Datei je Gerät auf dem Zweig «testrechner-stand».
 - `testversion_test.py` – «Testversion» (Teil 639zzzzzzzu) mit echten Prozessen: neben dem echten MoveEye und «Auf Testversion wechseln» mit Rückweg.
 - `textpaare_gleich_test.py` – Textpaare gleich (Phase 2, P8d, 11.12.2026): die Auswahl-Paare der Text-Einstellungen (enum) über die Listen
 - `texturen_bauen.py` – Foto-Texturen für den 3D-Simulator (Bergtal) aufbereiten – Texturen aus eigenen Fotos von Elektro.

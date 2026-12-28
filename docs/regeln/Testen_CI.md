@@ -161,6 +161,9 @@ Tests dürfen auf drei Geräten rechnen: alter HP (`hp`), HP-Laptop (`laptop`), 
   `hp_helfer.py`). `frei` gibt ihm von selbst nur solche.
 - **Vergleiche alt gegen neu immer auf demselben Gerät:** beide Messungen in EINE `hp_test.txt` oder beide Male dasselbe `geraet:` nennen. Das Gerät
   steht in der Zusammenfassung des Laufs («Gerechnet auf …»). Messreihen, die schon laufen, bleiben auf `geraet: hp`.
+- **Stand fürs Büro** (Nr. sim-54): Jeder Ablauf mit einem Testrechner bindet `testrechner_stand.yml` zweimal ein (`phase: beginn` und `ende`). Ein Rechner
+  von GitHub schreibt dann `hp.json` / `laptop.json` / `tablet.json` auf den Zweig `testrechner-stand` (frei, test, nebenbei). Der Zweig ist öffentlich:
+  Der Testname ist der Name nach `hp-test/`, darum dort nichts Privates. Ein neuer Ablauf ohne die beiden Aufrufe macht `testrechner_stand.py --selbsttest` rot.
 - Dauerrechnen, Erkennungstest, Prüfstand und Bilder/s laufen weiter nur auf dem alten HP. Die grosse Prüfung vor dem Veröffentlichen bleibt bei GitHub.
 - **Starten:** der Zweig muss main mit `hp_helfer.yml` enthalten (`git merge origin/main`), dann
   `git push origin HEAD:hp-test/<name>` (`<name>`: A-Z a-z 0-9 . _ -). Was läuft: `hp_test.txt` im Wurzelordner des Zweigs
