@@ -1,12 +1,15 @@
 extends VBoxContainer
-## 3D-3.86: «Schnellzugriff» - ganz oben im Bedienfeld: grosse Kacheln für das, was man oft braucht. Ein Klick tut es oder
-## öffnet ein kleines Menü direkt an der Kachel (Tageszeit, Wetter, Besuch). Alles andere bleibt in den Karten darunter.
+## 3D-3.86: «Schnellzugriff» - seit Nr. sim-63 (Besitzer 29.12.2026) die Seite der ersten Zeile im Bedienfeld: grosse Kacheln für das, was man oft braucht. Ein Klick tut es oder
+## öffnet ein kleines Menü direkt an der Kachel (Tageszeit, Wetter, Besuch). Alles andere bleibt in den Menüs darunter.
 
 var main
 var _grid: GridContainer
 var _tiles := {}
 var _subs := {}
 var _t := 0.0
+var _names := {}                       # id -> Label
+var _stand := []                       # language and style of what is shown now
+var _da := false
 
 const UI = preload("res://scripts/ui_style.gd")
 const Kacheln = preload("res://scripts/kacheln.gd")
@@ -17,10 +20,7 @@ var _heads := []
 func kacheln() -> void:
 	"""style «Kacheln»: the headings like on the page (kacheln.gd puts the tiles into its grid and takes all of it back)"""
 	Kacheln.merk(self, "theme_override_constants/separation", 10)
-	Kacheln.merk(get_child(0), "custom_minimum_size", Vector2(0, 30))       # (room below «Kinder | Erwachsene»)
-	Kacheln.merk(get_child(0).get_child(0), "size_flags_vertical", Control.SIZE_SHRINK_END)
 	for h in _heads:
-		Kacheln.merk(h[0], "text", T.t(h[1]))
 		Kacheln.merk(h[0], "theme_override_font_sizes/font_size", 20)
 		Kacheln.merk(h[0], "theme_override_fonts/font", UI.ka_font(true))
 		Kacheln.merk(h[0], "theme_override_colors/font_color", UI.ka("txt"))
@@ -44,11 +44,6 @@ const VISITS := [["Person", "person"], ["Dieb (Velo, Tür)", "thief"], ["Kind", 
 
 func _ready() -> void:
 	add_theme_constant_override("separation", 6)
-	var h := HBoxContainer.new()
-	add_child(h)
-	var t := UI.small("SCHNELLZUGRIFF", UI.MUT)
-	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	h.add_child(t)
 	var grids := {}
 	for hd in HEADS:
 		var hl := UI.small(str(hd[0]).to_upper(), UI.MUT)
@@ -66,9 +61,8 @@ func _ready() -> void:
 	_grid = grids["scene"]
 	for d in TILES:
 		var b := Button.new()
-		b.custom_minimum_size = Vector2(84, 58)
+		b.custom_minimum_size = Vector2(84, 74)              # (a name of two lines, e.g. «Images d’entraînement»)
 		b.focus_mode = Control.FOCUS_NONE
-		b.tooltip_text = d[2]
 		var v := VBoxContainer.new()
 		v.set_anchors_preset(Control.PRESET_FULL_RECT)
 		v.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -79,7 +73,9 @@ func _ready() -> void:
 		ic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		v.add_child(ic)
 		var l := Label.new()
-		l.text = d[2]
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size = Vector2(78, 0)
+		_names[d[0]] = l
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.add_theme_font_size_override("font_size", 11)
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -99,13 +95,14 @@ func _ready() -> void:
 		b.pressed.connect(func(): _press(id, b))
 		(grids.get(id, _grid) as GridContainer).add_child(b)
 		_tiles[id] = b
+	_texte()
 
 
 func _menu(b: Button, items: Array, cb: Callable) -> void:
 	var pm := PopupMenu.new()
 	pm.theme = main.ui_root.theme
 	for i in range(items.size()):
-		pm.add_item(items[i][0], i)
+		pm.add_item(T.t(items[i][0]), i)
 	pm.id_pressed.connect(func(i): cb.call(items[i][1]); pm.queue_free())
 	pm.popup_hide.connect(func(): pm.queue_free.call_deferred())
 	add_child(pm)
@@ -164,32 +161,50 @@ func _press(id: String, b: Button) -> void:
 
 func _process(dt: float) -> void:
 	_t -= dt
-	if _t > 0.0 or not is_visible_in_tree():
+	var da := is_visible_in_tree()
+	if _stand == _jetzt() and da == _da and (_t > 0.0 or not da):   # a page that opens, a new style or language: at once, not up to 0.5 s later
 		return
+	_da = da
 	_t = 0.5
 	_paint()
 
 
+func _jetzt() -> Array:
+	return [T.version, UI.kacheln, UI.apple, UI.theme_now]
+
+
+func _texte() -> void:
+	"""the names in the language of the simulator (also after a change of it)"""
+	for h in _heads:
+		h[0].text = T.t(h[1]) if UI.kacheln else T.t(h[1]).to_upper()
+	for d in TILES:
+		_names[d[0]].text = T.t(d[2])
+		_tiles[d[0]].tooltip_text = T.t(d[2])
+
+
 func _paint() -> void:
+	if _stand != _jetzt():
+		_stand = _jetzt()
+		_texte()
 	var h: float = main.hour()
-	_subs["scene"].text = main.Scenes.name_of(main.scene) + " · Vorlagen"
-	_subs["time"].text = "%02d:%02d %s" % [int(h), int(fmod(h, 1.0) * 60), "Nacht" if main.is_dark() else "Tag"]
-	_subs["weather"].text = {"clear": "klar", "cloudy": "bewölkt", "rain": "Regen", "fog": "Nebel", "snow": "Schnee"}.get(main.weather, main.weather)
-	_subs["visit"].text = "%d da" % main.visitors.get_child_count()
-	_subs["inventar"].text = "Zelt, Velo, 80 Dinge"
-	_subs["learn"].text = "eigene KI"
-	_subs["test"].text = "Testlauf läuft" if main.testrun.running else ("Blinde Flecken" if main.blindmap != null and main.blindmap.busy else "Karte öffnen")
-	_subs["game"].text = (main.game.status() if main.game != null and main.game.status() != "" else "einrichten")
+	_subs["scene"].text = T.t(main.Scenes.name_of(main.scene)) + " · " + T.t("Vorlagen")
+	_subs["time"].text = "%02d:%02d %s" % [int(h), int(fmod(h, 1.0) * 60), T.t("Nacht") if main.is_dark() else T.t("Tag")]
+	_subs["weather"].text = T.t({"clear": "klar", "cloudy": "bewölkt", "rain": "Regen", "fog": "Nebel", "snow": "Schnee"}.get(main.weather, main.weather))
+	_subs["visit"].text = T.t("%d da", [main.visitors.get_child_count()])
+	_subs["inventar"].text = T.t("Zelt, Velo, 80 Dinge")
+	_subs["learn"].text = T.t("eigene KI")
+	_subs["test"].text = T.t("Testlauf läuft") if main.testrun.running else (T.t("Blinde Flecken") if main.blindmap != null and main.blindmap.busy else T.t("Karte öffnen"))
+	_subs["game"].text = (main.game.status() if main.game != null and main.game.status() != "" else T.t("einrichten"))
 	if _subs.has("patrol"):
-		_subs["patrol"].text = "fährt" if main.patrol.active else "aus"
+		_subs["patrol"].text = T.t("fährt") if main.patrol.active else T.t("aus")
 	if _subs.has("head"):
-		_subs["head"].text = "Pfeile, Licht"
-	_subs["map"].text = "Karte der Welt"
+		_subs["head"].text = T.t("Pfeile, Licht")
+	_subs["map"].text = T.t("Karte der Welt")
 	if main.entdecken != null:
-		_subs["disc"].text = "%d von %d" % [main.entdecken.count(), main.entdecken.total()]
+		_subs["disc"].text = T.t("%d von %d", [main.entdecken.count(), main.entdecken.total()])
 	if main.spielbereich != null:
 		_subs["play"].text = main.spielbereich.tile_text()
-	_subs["planner"].text = "wohin?"
+	_subs["planner"].text = T.t("wohin?")
 	var on := {"inventar": main.inventar != null and main.inventar.visible, "test": main.testrun.running,
 			"patrol": main.patrol.active, "head": main.headpad != null and main.headpad.visible, "map": main.karte.visible,
 			"planner": main.planner.visible, "game": main.gamewiz.visible,

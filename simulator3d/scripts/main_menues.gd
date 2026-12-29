@@ -423,7 +423,7 @@ func _build_ui() -> void:
 		sg.add_child(sb_)
 	main.refscan_label = main.UI.small("")
 	tl.add_child(main.refscan_label)
-	tl.add_child(main.UI.small("Überraschung jetzt auslösen (bewertet MoveEye; nachts von selbst: Wetter → Überraschungsnacht):"))
+	tl.add_child(main.UI.small("Überraschung jetzt auslösen (bewertet MoveEye; nachts von selbst: Wetter → Mehr Wetter → Überraschungsnacht):"))
 	var sug := GridContainer.new()                   # 3D-3.75
 	sug.columns = 3
 	sug.add_theme_constant_override("h_separation", 6)

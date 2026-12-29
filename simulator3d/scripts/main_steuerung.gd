@@ -43,7 +43,9 @@ func _control(d: Dictionary) -> Dictionary:
 					if mw_ > 330.0:
 						wide.append("%s %s %d" % [ch.get_class(), str(ch.get("text")).left(30), int(mw_)])
 					stack.append(ch)
-		return {"ok": true, "content_min": w, "panel": main.ui_root.size.x, "scroll_space": main.ui_box.get_parent().size.x, "wide": wide}
+		var erg := {"ok": true, "content_min": w, "panel": main.ui_root.size.x, "scroll_space": main.ui_box.get_parent().size.x, "wide": wide}
+		main._fold_all("close")                            # Nr. sim-63: danach wieder Seiten
+		return erg
 	elif a == "world":                                 # for tests: life in the world
 		var sm := []
 		for n in main.get_tree().get_nodes_in_group("smoke"):
@@ -88,11 +90,14 @@ func _control(d: Dictionary) -> Dictionary:
 		p2["actor"].position = main.free_spot(Vector3(float(d.get("x", 0.0)), 0, float(d.get("z", 0.0))), 0.4, true)
 		return {"ok": true}
 	elif a == "ui_scroll":                             # for tests: fold the cards (open / close / groups) and scroll the panel
+		# Nr. sim-63: {"seite": "Wetter"} / {"seite": "System/Grafik"} opens a page like a tap, {"seite": ""} = the overview
 		if d.has("fold"):
 			main._fold_all(str(d["fold"]))
 		if d.has("simple"):
 			main.set_simple(bool(d["simple"]))
-		if d.has("open"):                                  # one card open, with all its parts
+		if d.has("open"):                                  # one card open, with all its parts (at its place, like before the pages)
+			if main.get("seiten") != null:
+				main.seiten.flach = true
 			for b in main.fold_bodies:
 				if str(b.get_meta("title", "")) == str(d["open"]):
 					main.UI.set_open(b, true)
@@ -100,13 +105,29 @@ func _control(d: Dictionary) -> Dictionary:
 						if b.is_ancestor_of(sb):
 							main.UI.set_sub_open(sb, true)
 		main.show_panel(true)
+		var weg: PackedStringArray = str(d.get("seite", "")).split("/", false)
+		if d.has("seite"):
+			if main.seiten.flach:
+				main._fold_all("close")
+			main.seiten.heim()
+			for b in main.fold_bodies:
+				if weg.size() > 0 and str(b.get_meta("title", "")) == weg[0]:
+					var ziel: Control = b
+					for sb in main.sub_bodies:
+						if weg.size() > 1 and b.is_ancestor_of(sb) and str(sb.get_meta("title", "")) == weg[-1]:
+							ziel = sb
+					if ziel == b:
+						main.UI.set_open(b, true)
+					else:
+						main.UI.set_sub_open(ziel, true)
+					break
 		if d.has("y"):
 			main._test_scroll(float(d["y"]))
 		elif d.has("open") and d.get("top", false):        # P1 ui_gemeinsam (tests, Bildschirmfotos): die geöffnete Karte nach oben
 			for b in main.fold_bodies:
 				if str(b.get_meta("title", "")) == str(d["open"]) and b.get_parent() != null:
 					main._test_scroll_to(b.get_parent())
-		return {"ok": true, "max": (main.ui_box.get_parent() as ScrollContainer).get_v_scroll_bar().max_value}
+		return {"ok": main.seiten.pfad().size() == weg.size() or not d.has("seite"), "max": main.seiten.rollfeld().get_v_scroll_bar().max_value, "pfad": main.seiten.pfad()}
 	elif a == "tunnel":                                # 3D-3.45: for tests / remote: {"host", "code", "on"}
 		if d.has("host"):
 			main.tunnel_host = str(d["host"])
