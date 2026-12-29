@@ -63,7 +63,7 @@ static func ordnen(main) -> void:
 		if stand[0] != T.version:
 			stand[0] = T.version
 			namen(main)
-			main._card_subs())
+			main._mod("menues")._card_subs())
 	main.add_child(uhr)
 
 

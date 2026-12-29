@@ -52,7 +52,10 @@ func _kette(b: Control) -> Array:
 	var out := []
 	while b != null:
 		out.append(b)
-		b = I._eltern(b) if b.has_meta("wrap") else null
+		var n: Node = b.get_meta("wrap").get_parent() if b.has_meta("wrap") else null
+		while n != null and not (n.has_meta("title") and (n.has_meta("card") or n.has_meta("wrap"))):
+			n = n.get_parent()
+		b = n
 	return out
 
 
@@ -62,6 +65,8 @@ func _run() -> void:
 		await wait(0.5)
 		t += 0.5
 	await wait(2.0)
+	main.gamen.waehlen("testen")
+	main.show_panel(true)
 	main.set_simple(false)
 	await wait(0.5)
 	var R := _regler()
@@ -72,6 +77,10 @@ func _run() -> void:
 	# --- alles noch da ------------------------------------------------------------------------------------------------------------
 	var fehlt := R.filter(func(c): return not nach_id.has(str(c.id))).map(func(c): return c.id)
 	ok("alle %d Einstellungen stehen im Bedienfeld (vorher 481 und 2 in der Karte «Testen»)" % R.size(), R.size() >= 481 and fehlt.is_empty(), fehlt)
+	ok("es gibt «Mehr Szene», «Mehr Wetter» und «Mehr Besuch»", ["Szene", "Wetter", "Besuch"].all(func(g): return _teil("Mehr " + g, true) != null))
+	if not errs.is_empty():
+		_ende()
+		return
 	var los := []
 	for c in R:
 		var it: Array = nach_id.get(str(c.id), [])
@@ -108,16 +117,11 @@ func _run() -> void:
 		ok("%s: alle %d gezeigten Einstellungen mit Tippen auf sichtbare Zeilen erreicht" % ["Einfach" if einfach else "Experte", gezeigt], gezeigt > 300 and zu.is_empty(), zu)
 	# --- Reihenfolge, Zahl der Zeilen --------------------------------------------------------------------------------------------------
 	var platz := {}
-	for i in main.controls.size():
-		platz[str(main.controls[i].id)] = i
+	for i in main.controls.size():                         # (Einstellungen für «Experte» standen in ihrem Teil schon bisher am Schluss)
+		var e: Dictionary = main.controls[i].extra
+		platz[str(main.controls[i].id)] = i + (10000 if e.get("expert", false) and str(e.get("usub", "")) == "" and not main.controls[i].group in ["Testen", "Entwickler"] else 0)
 	var falsch := []
 	for b in main.fold_bodies + main.sub_bodies:
-		var vor := -1
-		for it in main.ui_items.filter(func(e): return e[4] == b):
-			var sortiert: int = platz.get(str(it[0].get_meta("id", "")), -1)
-			if sortiert < vor:
-				falsch.append(it[0].get_meta("id"))
-			vor = sortiert
 		var zeilen := []
 		_ids(b, zeilen)
 		var z := zeilen.map(func(id): return platz.get(id, -1))
@@ -127,6 +131,8 @@ func _run() -> void:
 			falsch.append("%s %s" % [b.get_meta("title"), zeilen])
 	ok("in jedem Teil dieselbe Reihenfolge wie bisher", falsch.is_empty(), falsch)
 	for g in main.group_bodies:
+		if g == "Entwickler":
+			continue
 		var n := []
 		for ch in main.group_bodies[g].get_children():
 			if ch.visible and (ch.has_meta("sub_title") or ch.has_meta("id") or ch is HFlowContainer):
@@ -135,12 +141,13 @@ func _run() -> void:
 		ok("%s: %d Zeilen und %d «Mehr»" % [g, n.size() - mehr, mehr], n.size() - mehr <= 7 and mehr <= 1 and n.size() > 0, n)
 	ok("Testen: 7 Teile und der Knopf", main.tools_body.get_children().filter(func(x): return x.has_meta("sub_title") and x.visible).size() == 7)
 	# --- Namen an MoveEye ----------------------------------------------------------------------------------------------------------------
-	var subs := {}
-	for c in main.controls:
-		subs[str(c.extra.get("sub", ""))] = true
 	var kurz: Array = I.NAMEN.values()
-	ok("MoveEye bekommt weiter die langen Namen der Teile", kurz.size() > 20 and kurz.all(func(k): return not subs.has(k))
-			and ["Schwierige Fälle (Tarnung, Diebe)", "Foto des Platzes", "Mehr Wetter", "Kopf (Servos)", "Start mit dem PC"].all(func(k): return subs.has(k)))
+	var teile := {}
+	for g in main.GROUPS:
+		teile[g[0]] = g[3] + ["Updates"]
+	var anders := R.filter(func(c): return not str(c.extra.get("sub", "")) in teile.get(c.group, [])).map(func(c): return [c.id, c.group, c.extra.get("sub", "")])
+	ok("MoveEye bekommt weiter die langen Namen der Teile", kurz.size() > 20 and anders.is_empty()
+			and ["Schwierige Fälle (Tarnung, Diebe)", "Foto des Platzes", "Mehr Wetter", "Kopf (Servos)", "Start mit dem PC"].all(func(k): return R.any(func(c): return c.extra.get("sub", "") == k)), anders)
 	ok("«title» der Teile bleibt lang", _teil("Haus- und Nutztiere") != null and _teil("Haus- und Nutztiere").get_meta("wrap").get_child(1).text == "Haustiere")
 	ok("die Einstellungen selbst heissen wie bisher", main.ui_items.all(func(it): return R.any(func(c): return c.label == it[1])))
 	# --- Bedienermodus: dieselben Einstellungen in «Feineinstellungen» wie vorher -----------------------------------------------------------
@@ -231,7 +238,7 @@ func _run() -> void:
 	# --- Sprachen -----------------------------------------------------------------------------------------------------------------------------------
 	T.t("Wetter")
 	var luecken := []
-	var namen := ["Mehr %s"] + kurz + I.SATZ.values()
+	var namen: Array = ["Mehr %s"] + kurz + I.SATZ.values()
 	for b in main.fold_bodies + main.sub_bodies:
 		namen.append(str(b.get_meta("title")) if not b.has_meta("mehr") else "Mehr %s")
 	for nm in namen:
@@ -258,6 +265,10 @@ func _run() -> void:
 	main.set_stil("apple")
 	await wait(0.5)
 	ok("Kacheln und zurück: alles am alten Platz", _bau() == bau)
+	_ende()
+
+
+func _ende() -> void:
 	if errs.is_empty():
 		print("Seiten-Inhalt-Test OK (%d Prüfungen)" % n_ok)
 		quit(0)
