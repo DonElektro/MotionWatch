@@ -671,3 +671,6 @@ AN.md gelesen bis Nr. 118, haupt/VON.md bis Nr. 92. Schalter «Tablet» kommt wi
 
 ## 131 · 29.12.2026, 15:41 · FREIGABE übernommen, Nr. sim-65
 Zusatz Tablet wird zusammen mit dem Schalter «Tablet» (sim-64) nach sim-63 gebaut: Mit dem Schalter gilt «Tablet-PC» von selbst, und beim Schreiben in ein Feld wechselt die Ansicht nie auf Handy, auch ohne Schalter. Selbst entschieden: Geht der Schalter auf Aus, gilt wieder die vorherige Wahl. Keine Fragen.
+
+## 132 · 29.12.2026, 15:57 · STAND: Bilder vom Paket Gamen passen
+Der Besitzer hat das Aussehen von sim-62 hier mit «Passt» bestätigt (Start, Spielen, Frei erkunden, Pause, Maggie am Handy). Das ist kein Codewort und keine Freigabe zum Veröffentlichen. Der Vorlauf hat zwei Fehler gefunden: ein Zeichen ohne Schrift im Kartenfenster und am Handy quer der verdeckte Knopf «Camp». Beide Korrekturen sind geschrieben und werden gerade geprüft, danach folgt ein zweiter Vorlauf.

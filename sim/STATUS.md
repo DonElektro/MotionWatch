@@ -1,11 +1,11 @@
-Zeit: 29.12. 15:46
+Zeit: 29.12. 15:57
 Teil: Knopf Gamen (sim-62)
 Ampel: 🟡
 Prozent: 80
 Macht gerade: Paket Gamen wird auf GitHub geprüft, Menüs als Seiten im Bau (Rahmen, Inhalt, Umfeld)
 Fertig: 29.12. 16:00–18:00, Unsicherheit gross
 Assistenten: 3
-Wartet auf Besitzer: Paket Gamen, Bilder sind gezeigt, «Passt» oder Änderung im Simulator-Chat, 2 Min., hält noch nichts auf
+Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
 Modus: Manuell
