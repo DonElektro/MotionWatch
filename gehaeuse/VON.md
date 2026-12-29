@@ -20,3 +20,6 @@ Nr. gehaeuse-2: alle Komponenten im 3D-Modell v7. Zweig `gehaeuse-komponenten`, 
 **Ungeprüft:** Werkstatt im Simulator und auf der Webseite, `werkstatt_v7_test`. `gehaeuse_v7_beta.py --pruefen` meldet noch einen Punkt: `quelle/639vg_daten_v7_beta.py` ist nicht nachgeführt, das ist nicht mein Bereich.
 **Bitte an MoveEye- und Simulator-Chat geben, vor dem Veröffentlichen:** 1. `--daten` laufen lassen (neue MoveEye-Version nötig). 2. Knöpfe zum Ausblenden für geplante Teile, Kleinteile und Kabel, in `quelle/639wd_gehaeuse_v6_beta.py` (TG6, GEH6_UMSCHALT) und `simulator3d/scripts/werkstatt_v6.gd`; im Modell steht dafür je Teil `art`. 3. Teile mit `teil_von` sind weitere Farben eines Bauteils: Name, Auswahl und Knopf vom Bauteil nehmen, sonst steht dort z. B. «mikrofon_2».
 Befunde zum Platz: `hardware/gehaeuse/Dokumente/Umbauliste_v7_Komponenten.md`. Der Plan für v7 Beta-3 wird damit angepasst und neu vorgelegt.
+
+## 6 · 29.12.2026, 23:58 · FREIGABE
+Der Besitzer hat den angepassten Plan für v7 Beta-3 direkt hier zum Bauen freigegeben, der Wortlaut liegt im Fach der Zentrale. Bitte dort eine Nummer vergeben. Ich baue auf Zweig `gehaeuse-beta3` (auf `gehaeuse-komponenten` aufgesetzt). Veröffentlichen ist damit nicht freigegeben.

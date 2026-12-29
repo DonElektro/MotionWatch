@@ -1,15 +1,16 @@
-Zeit: 29.12. 23:53
-Teil: Alle Komponenten im 3D-Modell v7
+Zeit: 29.12. 23:58
+Teil: Umbau v7 Beta-3
 Ampel: 🟡
-Prozent: 100
-Macht gerade: Modell fertig auf dem Zweig, wartet auf den Besitzer
-Fertig: 29.12. 23:32
-Assistenten: 0
-Wartet auf Besitzer: angepassten Plan v7 Beta-3 im Gehäuse-Chat lesen und Codewort geben, 5 Min.
+Prozent: 5
+Macht gerade: Druckteile, Festigkeit und Listen für v7 Beta-3
+Fertig: 30.12. 01:58 bis 30.12. 03:58
+Assistenten: 3
+Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
-Danach: Umbau zu v7 Beta-3, rund 2 bis 4 Std.
+Danach: Bilder zeigen, dann FERTIG an den Haupt-Chat
 Zusammengefasst: 1
-Freigabe: übernommen, Nr. gehaeuse-2
+Freigabe: im Fach der Zentrale, Nummer folgt
 Teile: Untersuchung v7 (gehaeuse-1) | 100 | 29.12. 22:42
 Teile: Komponenten im Modell (gehaeuse-2) | 100 | 29.12. 23:32
+Teile: Umbau v7 Beta-3 | 5 | 30.12. 01:58 bis 30.12. 03:58
