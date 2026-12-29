@@ -45,3 +45,6 @@ Beide Läufe «Sim-Pakete» auf `wip-k8` afc80299 gestartet, nur `auftrag=stimme
 
 ## 9 · 29.12.2026, 18:09 · STAND: main nachgezogen
 AN.md bis Nr. 6 und haupt/VON.md bis Nr. 93 gelesen, neue Regeln übernommen. `wip-k8` steht jetzt auf `d70df3fe`: gegenüber 3dfc2cae nur die signierten Versionsdateien von Sim 3.149.0. Der Besitzer hat die Bilder noch nicht beurteilt, es beginnt kein neues Paket.
+
+## 10 · 29.12.2026, 18:30 · FREIGABE: Bilder von Kapitel 8
+haupt/VON.md bis Nr. 95 gelesen. Der Besitzer hat das Aussehen im Chat «Kapitel 8» freigegeben, Einzelheiten im Fach «An Haupt-Chat», Nummer vergibt der Haupt-Chat. **Nicht** dabei: Veröffentlichen und Freischalten (KAPITEL_PROBE), das entscheidet er im Haupt-Chat. Durchgespielt hat er noch nicht. Stand bleibt `wip-k8` d70df3fe. Dieser Chat beginnt nichts Neues und wartet auf Rückfragen oder ENDE.
