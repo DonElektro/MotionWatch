@@ -479,11 +479,21 @@ func start_ablauf(name: String) -> void:
 						return d},
 					{"t": 1.5, "pose": pose(open_to)}]
 		"aufstehen":
+			# Nr. sim-67: die Füsse stehen beim Hochdrücken weit aussen; liegt er auf dem Rücken oder auf der Seite, dreht er sich zuerst um
 			var low := {}
+			var halb := {}
+			var weit := Vector3(0, 0, 0.5 * float(m.bp["massstab"]))
 			for i in range(N):
-				_legs(low, i, stand_foot(-1, 0.4), stand_foot(1, 0.4))
+				_legs(low, i, stand_foot(-1, 0.4) - weit, stand_foot(1, 0.4) + weit)
+				_legs(halb, i, stand_foot(-1) - weit, stand_foot(1) + weit)
 			low.merge(straight)
-			seq = [{"t": 1.5, "pose": pose("eingeklappt")}, {"t": 1.5, "pose": low}, {"t": 2.0, "pose": pose("gerade")}]
+			halb.merge(straight)
+			seq = []
+			if _oben() < 0.6:
+				_um_seite = 1 if m.segment_xf(int(N / 2)).basis.z.y >= 0.0 else -1
+				seq.append({"t": 1.2, "fn": func(_t: float) -> Dictionary: return _umdrehen(0.0)})
+				seq.append({"t": 5.0, "fn": func(t: float) -> Dictionary: return _umdrehen(t), "bis": func() -> bool: return _oben() > 0.75})
+			seq += [{"t": 1.5, "pose": pose("eingeklappt")}, {"t": 1.5, "pose": low}, {"t": 1.6, "pose": halb}, {"t": 1.0, "pose": pose("gerade")}]
 		_:
 			return
 	seq_name = name
@@ -569,7 +579,7 @@ func _seq_step(dt: float) -> void:
 		if bool(e.get("level", false)):
 			_legs_level_targets(d2, hoehe)
 		apply(d2)
-	if seq_t >= dur:
+	if seq_t >= dur or (e.has("bis") and bool((e["bis"] as Callable).call())):
 		seq_i += 1
 		seq_t = 0.0
 		_seq_from = m.targets()
@@ -578,6 +588,45 @@ func _seq_step(dt: float) -> void:
 # ==== Stufe 3: im Ring rollen (Besitzer: «die Füsse stossen ihn vorwärts, den Ring kippen = Kurve») ======================
 # Nur bei verriegeltem Ring. Die Beine der Segmente unten hinten (in Rollrichtung gesehen) greifen seitlich neben dem Ring
 # auf den Boden und stossen nach hinten-unten → der Ring rollt vorwärts. Die anderen Beine stehen als Speichen seitlich ab.
+var _um_seite := 1                     # Aufstehen vom Rücken: die Beine dieser Seite drücken
+
+
+func _oben() -> float:
+	"""1 = he stands / lies on his belly, 0 = on his side, −1 = on his back (mean of the segments)"""
+	var s := 0.0
+	for i in range(m.n()):
+		s += (m.segment_xf(i).basis.y as Vector3).y
+	return s / float(m.n())
+
+
+var um_bogen := 16.0                   # ° je Segmentgelenk
+var um_heben := 45.0                   # ° so weit zeigt die Innenseite des Bogens nach oben
+
+
+func _umdrehen(t: float) -> Dictionary:
+	"""Aufstehen vom Rücken / von der Seite: he rolls over like a snake. The body bends into a C whose inner side points sideways and
+	up; it falls flat, and because the bend is turned on all the time against the body it keeps rolling about its long axis.
+	The legs lie along the body, out of the way. t = 0: get ready"""
+	var d := {}
+	var N: int = m.n()
+	var mitte: Transform3D = m.segment_xf(int(N / 2))
+	var b := mitte.basis.orthonormalized()
+	var quer := b.x.cross(Vector3.UP)
+	quer.y = 0.0
+	quer = quer.normalized() * float(_um_seite) if quer.length() > 0.1 else Vector3.BACK
+	var c := quer * cos(deg_to_rad(um_heben)) + Vector3.UP * sin(deg_to_rad(um_heben))
+	var a := um_bogen * smoothstep(0.0, 1.2, t)
+	for i in range(N - 1):
+		d["sp%d" % i] = a * b.y.dot(c)
+		d["sy%d" % i] = a * b.z.dot(c)
+	for i in range(N):
+		for sd in ["l", "r"]:
+			d["hy%d%s" % [i, sd]] = -80.0
+			d["hp%d%s" % [i, sd]] = 0.0
+			d["kn%d%s" % [i, sd]] = 0.0
+	return d
+
+
 # Lenken: der Ring neigt sich wie eine rollende Münze und fährt dann eine Kurve; die Füsse einer Seite drücken dafür tiefer.
 # Ohne Fahrbefehl stützen die unteren Beine beidseits (der Ring bleibt stehen und aufrecht).
 var ring_lean := 0.0                   # measured lean (°, + = top to the left)
@@ -632,6 +681,14 @@ var c_kh := 0.6                        # c: share of the height error corrected
 var c_kv := 0.6                        # c: share of the speed error corrected
 var c_win := 100.0                     # c: ° around the bottom where legs stand on the ground
 var c_tilt := -0.5                     # c: share of the lean error the wanted pose corrects (sign tested)
+var c_weit := 0.0                      # c: 1 = the feet go out level (not along the tilted axle) and follow the lean (8er, Nr. sim-67)
+var c_quer := 0.3                      # c: m further out per sin(lean) on the side it leans to
+var c_quer_v := 0.0                    # c: … and per rad/s of tipping
+var _ring_lv := 0.0                    # rad/s: how fast it tips (smooth)
+var _ring_la := 0.0
+var _ring_fang := 0.0                  # 0 … 1: it is just being caught
+var c_fang := 0.30                     # c: rad of lean (soon) from which it is caught
+var c_fang_weit := 0.10                # c: m further out then
 var c_speed := 2.0                     # c: wanted roll speed = tempo × this (at least 8 cm/s)
 var _latch_ft := {}                    # c: planted feet (leg key -> world point), the ring rolls over them
 var _tip_t := 0
@@ -927,6 +984,8 @@ func _ring_c(dt: float, rs: Dictionary, lean_err: float) -> void:
 	var lat := ring_lat()
 	var ht := ring_target()
 	var vt := drive * maxf(tempo * flott * c_speed, 0.08)
+	if c_weit > 0.5:
+		vt *= 1.0 - _ring_fang                              # (first upright again, then on)
 	var dx := vt * c_lead + c_kv * (vt - _ring_v) * c_lead
 	var dy := c_kh * (ht - (c.y - gy))
 	var pivot := c
@@ -935,6 +994,17 @@ func _ring_c(dt: float, rs: Dictionary, lean_err: float) -> void:
 	var press := 0.004 + (0.006 if m.ground_contacts() < 3 else 0.0)
 	var d := {}
 	var planted := 0
+	var aus := ax
+	var weiter := 0.0
+	if c_weit > 0.5:
+		aus = Vector3(ax.x, 0.0, ax.z).normalized()
+		var la := asin(clampf(ax.y, -1.0, 1.0))
+		_ring_lv = lerpf(_ring_lv, (la - _ring_la) / maxf(dt, 1.0e-4), clampf(dt * 15.0, 0.0, 1.0))
+		_ring_la = la
+		weiter = c_quer * sin(la) + c_quer_v * _ring_lv
+		var bald := la + _ring_lv * 0.15                       # about to fall: that side goes far out and catches it
+		_ring_fang = clampf(_ring_fang + (dt * 8.0 if absf(bald) > c_fang else -dt * 1.0), 0.0, 1.0)
+		weiter = lerpf(weiter, c_fang_weit * signf(la), _ring_fang)
 	for i in range(N):
 		var xf: Transform3D = m.segment_xf(i)
 		var dxf: Transform3D = des * xf
@@ -944,7 +1014,7 @@ func _ring_c(dt: float, rs: Dictionary, lean_err: float) -> void:
 			var key := "%d%d" % [i, s]
 			var sd := "l" if s < 0 else "r"
 			var hip: Vector3 = xf * Vector3(0, 0, s * w)
-			var want: Vector3 = hip + ax * float(s) * lat
+			var want: Vector3 = hip + aus * float(s) * maxf(0.02, lat - float(s) * weiter)
 			var g := _ground_at(want, hip.y + 0.05, gy)
 			var ok := absf(ang) < c_win and hip.y - g < reach * 0.95
 			if ok and not _latch_ft.has(key):

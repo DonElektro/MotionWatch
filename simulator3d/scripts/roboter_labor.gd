@@ -69,7 +69,11 @@ const BEW_KEYS := ["hoehe", "spreiz", "tempo", "schritt_laenge", "schritt_hoehe"
 #   6er: C, Höhe 7.1 cm, Spur 24.7 cm: ± 0.6 cm, Tempo ± 6 %, Kontakte min 2 / Ø 3.5 (60 cm/s); Höhe 0: ± 0.6 … 0.9 cm,
 #        Tempo ± 11 … 22 % (zwei Messreihen - die Streuung ist gross); Nur stossen ± 0.4 cm, aber Tempo ± 39 %, min 1
 #   B (Speichen) rollt bei keiner Variante ganz herum (zu langsam); A ist beim 6er / 8er unruhig (± 2.4 … 3.4 cm)
-const RUND_START := {"8": {"ring_methode": "c", "ring_hoehe": 0.0, "spur_rollen": 0.247},
+# 8er ab 29.12.2026 (Nr. sim-67, gemessen je 4 … 6 Läufe): Füsse 35.8 cm auseinander und waagrecht nach aussen gestellt - volle Kurve und
+#   Stoss 4 von 4 aufrecht (vorher Kurve 0 von 2), quer am Hang mit 8° 5 von 6 (vorher 1 von 4), mit 15° 3 von 6
+const SPUR_8 := 0.358
+const SPUR_8_ALT := 0.247              # (gespeicherter alter Startwert: wird durch den neuen ersetzt)
+const RUND_START := {"8": {"ring_methode": "c", "ring_hoehe": 0.0, "spur_rollen": SPUR_8, "c_weit": 1.0, "c_tilt": -1.0, "c_quer": -0.3, "ring_lean_max": 6.0},   # 29.12.2026, Nr. sim-67: Beine weit aussen
 		"4": {"ring_methode": "c", "ring_hoehe": 0.139, "spur_rollen": 0.336},
 		"6": {"ring_methode": "c", "ring_hoehe": 0.071, "spur_rollen": 0.247}}
 const RUND_VERSUCHE := 3
@@ -416,6 +420,8 @@ static func roboter_bauen(v: String, store: Dictionary, ziel: Node3D, labor, mit
 	for k in BEW_KEYS:
 		if sb.has(k):
 			bew.set(k, sb[k])
+	if v == "8" and is_equal_approx(bew.spur_rollen, SPUR_8_ALT):
+		bew.spur_rollen = SPUR_8
 	var anz = ANZEIGE.new()
 	anz.name = "anzeige"
 	anz.m = model
