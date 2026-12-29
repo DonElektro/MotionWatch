@@ -54,7 +54,7 @@ func _foto(name: String) -> void:
 func _offen() -> Array:
 	var out := []
 	for b in main.fold_bodies + main.sub_bodies:
-		if is_instance_valid(b) and main._fold_is_open(b):
+		if is_instance_valid(b) and main._fold_is_open(b) and not b.has_meta("immer_offen"):   # Nr. sim-63: «immer_offen» = kein eigenes Menü, sein Inhalt steht in dem darüber
 			out.append(main._fold_key(b))
 	return out
 

@@ -128,8 +128,8 @@ func _make_steps() -> Array:
 	return [
 		[[], "Hallo, ich bin Blinki!", "Ich bin das Auge von MoveEye. Ich zeige dir das Bedienfeld des Simulators Schritt für Schritt – und wenn ich blinzle, ist alles gut.", "normal"],
 		[[tb] if tb != null else [], "Die Leiste unten", "Bewegen und Ansicht: Erkunden mit dem Mover, Patrouille, Folgen, Kopf drehen, Versetzen, Höhe der Kamera, Mitspieler, Ansicht, Bedienfeld ein / aus, Hell / Rotlicht / Dunkel und «?». Mit der Maus über ein Symbol: sein Name.", "point"],
-		[[_card("Schnellzugriff")] if _card("Schnellzugriff") != null else [], T.t("Die Menüs"), T.t("Jede Zeile öffnet ihr Menü als eigene Seite. «‹ Zurück» führt wieder hierher. Die erste Zeile ist der «Schnellzugriff»: Kacheln für das, was man oft braucht."), "point"],
-		[_quick_part("Welt"), "Welt", T.t("Im «Schnellzugriff»: Szene, Tageszeit, Wetter, Besuch, Gegenstände, echter Ort und Aufstellen – ein Klick, oder ein kleines Menü direkt an der Kachel."), "point", q],
+		[[_card("Schnellzugriff")] if _card("Schnellzugriff") != null else [], "Die Menüs", "Jede Zeile öffnet ihr Menü als eigene Seite. «‹ Zurück» führt wieder hierher. Die erste Zeile ist der «Schnellzugriff»: Kacheln für das, was man oft braucht.", "point"],
+		[_quick_part("Welt"), "Welt", "Im «Schnellzugriff»: Szene, Tageszeit, Wetter, Besuch, Gegenstände, echter Ort und Aufstellen – ein Klick, oder ein kleines Menü direkt an der Kachel.", "point", q],
 		[_quick_part("Testen"), "Testen", "Testlauf und Prüfstand messen mit festen Abläufen, wie gut MoveEye Personen und Tiere erkennt – auch nachts und bei Regen.", "point", q],
 		[_quick_part("Lernen"), "Lernen", "Trainingsbilder sammeln: damit lernt MoveEye ein eigenes KI-Modell – ohne echte Nächte.", "point", q],
 		[_quick_part("Spielen"), "Spielen und Spiel-Assistent", "Der Spiel-Assistent führt durch ein Spiel: «Team gegen MoveEye», «Entkomme der Kamera» … – mit Handys als Controller (QR-Code).", "point", q],
@@ -187,14 +187,17 @@ func go(d: int) -> void:
 
 func _paint(d: int) -> void:
 	var s: Array = _steps[i]
-	_title.text = s[1]
-	_text.text = s[2]
+	_title.text = T.t(s[1])                           # (Nr. sim-63: in the language of the simulator, like the pages)
+	_text.text = T.t(s[2])
 	_bk.visible = bool(main.get("blinki_on")) if main.get("blinki_on") != null else true   # 3.23: «Blinki zeigen» (System → Gerät & Hilfe)
 	_bk.mood = s[3]
 	_bk.talk()
 	if d > 0 and i > 0:
 		_bk.hop()
-	_next.text = "Fertig" if i == _steps.size() - 1 else "Weiter ›"
+	for k in 3:
+		_btns[k + 1].text = T.t(["Später", "Überspringen", "Weiter ›"][k])
+	if i == _steps.size() - 1:
+		_next.text = T.t("Fertig")
 	_back.disabled = i == 0
 	_style()
 	_seite(s[4] if s.size() > 4 else null)
