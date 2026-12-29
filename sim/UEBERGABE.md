@@ -9,11 +9,13 @@ Der Vorgänger hatte **3 Zusammenfassungen**, der neue Chat beginnt bei 0. Zulet
 | sim-58 | Schieber Jahreszeit, Schnee-Fehler | `wip-sim-jahr` 11011381 | FERTIG, `VON.md` Nr. 112 und 115, Vorlauf 52409625474 grün (Stand vor 3.145.0) |
 | sim-59 | Szene laden mit Herzschlag | `wip-sim-laden` 5f3eb65d | FERTIG, `VON.md` Nr. 113 und 115, Vorlauf 52409599559 grün (Stand vor 3.145.0) |
 
-sim-56 und sim-57 prüft der Haupt-Chat als Sim 3.145.0 (`real-sim-31450`, Lauf 52415468573). Die drei Zweige bauen aufeinander auf (spiel, jahr, laden) und werden **einzeln** gemeldet und veröffentlicht, das macht nur der Haupt-Chat. Erledigt: sim-48 bis sim-55.
+sim-56 und sim-57 prüft der Haupt-Chat als Sim 3.145.0 (`real-sim-31450`, 437fa6ef, Lauf 52420555777). Die drei Zweige bauen aufeinander auf (spiel, jahr, laden) und werden **einzeln** gemeldet und veröffentlicht, das macht nur der Haupt-Chat. Erledigt: sim-48 bis sim-55.
 
-**Kein offener Bauauftrag.** Die drei Pakete liegen beim Haupt-Chat, die Zweige bitte nicht mehr ändern, ausser er meldet Rotes in `AN.md`.
+**Offener Auftrag: sim-60, SpaceMouse nachbessern**, freigegeben, Nr. sim-60, Wortlaut in der Zentrale, Angaben in `AN.md` Nr. 108. Der alte Chat hat daran nichts gebaut. Grundlage `real-sim-31450` 437fa6ef, sobald veröffentlicht `main`. Zuerst «FREIGABE übernommen» in `VON.md` mit Fertigzeit als Spanne, einzeln melden.
 
-**Als Erstes nach dem «Los»:** einrichten, `AN.md` ab Nr. 106, `haupt/VON.md` ab Nr. 76 und die Sammlung `freigaben` lesen (bis sim-59 übernommen). Dem Besitzer bei seiner nächsten Nachricht die zwei Bilder aus Abschnitt 2 zeigen, eines nach dem anderen. Danach schlafen, nur 06:00 und 18:00.
+Die drei Pakete liegen beim Haupt-Chat, die Zweige bitte nicht mehr ändern, ausser er meldet Rotes in `AN.md`.
+
+**Als Erstes nach dem «Los»:** einrichten, `AN.md` ab Nr. 108, `haupt/VON.md` ab Nr. 78 und die Sammlung `freigaben` lesen (bis sim-59 übernommen), dann sim-60 beginnen. Dem Besitzer bei seiner nächsten Nachricht die zwei Bilder aus Abschnitt 2 zeigen, eines nach dem anderen. Ohne Arbeit schlafen, nur 06:00 und 18:00.
 
 ## 2. Was man wissen muss
 - Einzelheiten zu allen drei Paketen: `simulator3d/UEBERGABE.md` im Zweig `wip-sim-laden`, zuoberst.
@@ -44,6 +46,7 @@ sim-56 und sim-57 prüft der Haupt-Chat als Sim 3.145.0 (`real-sim-31450`, Lauf 
 - Echtes iPhone und iPad für alles seit 3.135.0. Rumantsch aller neuen Texte.
 
 ## 5. Lehren
+- **Fehler aus Paket 2, vom Haupt-Chat behoben** (`AN.md` Nr. 106 und 107): Die Entscheidungs-Karte in `kit_abenteuer.gd` sperrte auch «Aktion». Unser Vorlauf war grün, weil `kit_spielpruefung_test` dort nicht ausgewählt war. **Bei jeder Änderung an Kapiteln diesen Test selbst laufen lassen.** Dass der Vorlauf ihn selbst auslöst, ist vorgemerkt, noch kein Auftrag.
 - **Regeln sofort nach einer Zusammenfassung lesen.** Das ging auch diesmal schief: Nach der dritten wurde zuerst rund 5 Min. gebaut, dann gelesen.
 - **Vor jedem FERTIG** `vor_fertig.sh` und `werkzeuge/sim_striche_test.py` (nie `draw_line`, immer `draw_polyline`).
 - Termintext nur aus `termin_text.sh`, Uhrzeiten nur aus `date`. Hintergrund-Befehle enden, wenn die Umgebung schläft; Langes auf GitHub (`werkzeuge/vorlauf.py`).

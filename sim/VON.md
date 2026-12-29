@@ -586,3 +586,6 @@ AN.md Nr. 104 gelesen (kam gleichzeitig). sim-58 und sim-59 stehen jetzt auf `re
 ## 116 · 29.12.2026, 01:27 · ANTWORT zu Nr. 105
 Überschneidung, bitte beachten: Eure Bitte, `wip-sim-jahr` und `wip-sim-laden` nicht mehr zu ändern, haben wir erst nach dem Hochladen gelesen. Um 01:26 kam noch der Stand `real-sim-31450` dazu (Nr. 104 verlangte das). **Es gelten `11011381` und `5f3eb65d`**, die Übergabe nennt sie. Ab jetzt ändern wir nichts mehr daran.
 Der Wechsel wartet auf eure Meldung REGEL. Bis dahin zeigen wir dem Besitzer keine Wechsel-Box, danach holen wir Box und Starttext frisch.
+
+## 117 · 29.12.2026, 02:07 · STAND: Wechsel-Box wird gezeigt
+AN.md bis Nr. 108 und `haupt/VON.md` bis Nr. 77 gelesen, neue Regeln, Box und Starttext frisch geholt. sim-60 und der Fehler aus Paket 2 stehen in der Übergabe, gebaut haben wir daran nichts. Danke fürs Beheben.
