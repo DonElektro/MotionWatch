@@ -494,6 +494,10 @@ MEHR SPIEL (ab 3D-3.25) – alles einzeln ein- und ausschaltbar (Spiel → Extra
 - 🏆 Rangliste des Abends über alle Runden, mit Rekorden; am nächsten Tag beginnt sie neu.
 - 🎯 Handicap für geübte Spieler (in MoveEye einstellbar, oder automatisch für den Ersten der Rangliste).
 
+NEU IN 3.145.0
+3.145.0: SpaceMouse: Jetzt auch für Spiele, Geschichten und Menüs. Als Figur gehst du mit Schieben und schaust dich mit Drehen um. Auf Karten bewegt die Kappe einen Zeiger, ESC öffnet das Menü.
+So testest du: SpaceMouse einschalten und ESC drücken: Das Menü geht auf, mit der Kappe wählen, FIT bestätigt → Frei erkunden als Figur: schieben = gehen, drehen = umschauen → ein Kapitel starten: FIT springt, 1 ist die Aktion → Karte öffnen: Die Kappe bewegt den Zeiger, FIT klickt.
+
 NEU IN 3.144.0
 3.144.0: SpaceMouse: Alle Tasten haben jetzt eine Funktion, passend zu Ansicht, Laufroboter oder Fahrzeug. ALT, CTRL oder SHIFT halten steuert Kopf, Fahren und Körper. Ein kleines Bild der Maus zeigt, was jede Taste tut, und du kannst sie selbst belegen.
 So testest du: Mover › Controller › SpaceMouse: beide Schalter an, Mover einschalten → Das Bild der Maus erscheint, jede gedrückte Taste leuchtet → ALT halten und die Kappe drehen: Der Kopf bewegt sich → «Eigene Belegung» öffnen, eine Taste ändern, dann «Zurück auf Standard».

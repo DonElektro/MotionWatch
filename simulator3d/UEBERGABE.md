@@ -1,6 +1,6 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 28.12.2026 · Version **3.144.0** · MoveEye **5.44.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 29.12.2026 · Version **3.145.0** · MoveEye **5.44.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
@@ -18,7 +18,7 @@ Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weite
 - Schnee-Fehler: `_wechsel_tick()` nimmt beim Umstellen alten Schnee weg (`wetter.snow_cm`) und baut das Bergtal neu auf, sobald man loslässt. Der Schieber stellt `bt_season` auf «auto».
 - **Folge:** Im Winter liegt ab jetzt auch ohne Zutun Schnee («Wie heute» im Dezember bis März). Test `werkzeuge/jahreszeit_test.gd`.
 
-## NÄCHSTE VERSION (Nr. sim-56 und sim-57): SpaceMouse Paket 2, Belegung «Spiel»
+## NEU 3.145.0 (real-sim-31450, 29.12.2026; Nr. sim-56 und sim-57): SpaceMouse Paket 2, Belegung «Spiel»
 - `scripts/spacemouse_spiel.gd`: ein gedachter Controller (Gerät 90, `Pads.gedacht`), nur solange ein Spiel, eine Geschichte, ein Menü oder ein grosses Fenster offen ist und erst
   nach der ersten Eingabe. Das rohe Joypad der SpaceMouse bleibt ausgeschlossen (sim-45). Als Figur gehen und schauen läuft direkt (`gehen()`, `_umschauen()`), weil der Controller dort andere Sticks hat.
 - Zeiger für alles, wo man eine Stelle antippt: `ZEIGER_FENSTER`, `zeiger_noetig()`. Neues solches Fenster = eine Kennung aus `ein_fenster.gd` dort eintragen.
