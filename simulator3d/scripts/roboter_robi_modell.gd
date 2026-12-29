@@ -13,7 +13,9 @@ extends "res://scripts/roboter_klassisch_modell.gd"
 ##   «lage»   der Motor des Scharniers fährt zum Winkel (Schwungbein, wie bei den anderen Robotern)
 ##   «moment» der Antrieb gibt genau das Moment, das roboter_robi_bewegung.gd rechnet (Standbein), begrenzt auf das Motor-Moment.
 ##            Das Moment wirkt auf beide Teile gegengleich (innere Kraft). Es gibt KEINE Kraft von aussen, die ihn hält.
+## Das Aussehen (nur Bild) steht in roboter_robi_form.gd; die Roboterkamera sitzt im Kopf in der grossen Linse.
 
+const Form = preload("res://scripts/roboter_robi_form.gd")
 const START_R := {
 	"beine": 4, "massstab": 1.0,
 	"huefte_z": 0.105, "oberschenkel": 0.41, "unterschenkel": 0.41, "fuss_hoehe": 0.085, "fuss_vorne": 0.17, "fuss_hinten": 0.09,
@@ -39,6 +41,7 @@ var si_von := {}                       # Kennung -> Antrieb
 var becken := -1
 var rumpf := -1
 var kopf_bi := -1
+var netze := {}                        # Bild: Netze und Material von roboter_robi_form.gd (bleiben beim Neuaufbau)
 
 
 func _init() -> void:
@@ -179,12 +182,25 @@ func _teil(kind: String, s: int, mass: float, g: Vector3, mitte: Vector3, arm: f
 	cs.shape = sh
 	cs.position = mitte
 	rb.add_child(cs)
-	var bm := BoxMesh.new()
-	bm.size = g
-	var mi := _mesh(rb, bm, Transform3D(Basis(), mitte), Color("#6b7a4b"))
+	var mi := Form.netz(self, rb, kind, s)
+	if kind == "kopf":
+		_kamera(rb)
 	rb.inertia = Vector3(g.y * g.y + g.z * g.z, g.x * g.x + g.z * g.z, g.x * g.x + g.y * g.y) * (mass / 12.0) + Vector3.ONE * arm
 	bodies.append({"rb": rb, "kind": kind, "seg": 0, "side": s, "off": Transform3D(), "mis": [mi], "col": Color("#6b7a4b"), "cs": cs, "g": g, "mitte": mitte})
 	return bodies.size() - 1
+
+
+func _kamera(rb: RigidBody3D) -> void:
+	"""only markers: the cameras of the lab copy the place of robot_cam (looks along -Z, the head along +X)"""
+	cam_head = Node3D.new()
+	cam_head.name = "kamerakopf"
+	cam_head.position = Vector3(0, Form.LINSE.y, 0)
+	rb.add_child(cam_head)
+	robot_cam = Node3D.new()
+	robot_cam.name = "roboterkamera"
+	robot_cam.position = Vector3(Form.LINSE.x + 0.002, 0, 0)
+	robot_cam.rotation = Vector3(0, -PI * 0.5, 0)
+	cam_head.add_child(robot_cam)
 
 
 func _low_points(bi: int) -> Array:
