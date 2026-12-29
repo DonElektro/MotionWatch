@@ -2,45 +2,24 @@ extends SceneTree
 ## Bilder und Messung von Kapitel 8, so wie sie ein Spieler sieht (Folgekamera), ohne Grafikkarte unter Xvfb:
 ##   cd simulator3d && HOME=<test-home> flock /tmp/godot_render2.lock xvfb-run -a -s "-screen 0 1280x720x24" <godot> --path . \
 ##     --fixed-fps 20 -s "$PWD/../werkzeuge/kit_k8_bilder.gd" -- --no-update --no-tour --grafik normal --qual medium --aus <prefix_>
-##     [--nur blick,wiese] [--messen 8] [--kapitel6]
-## Schreibt <prefix><name>.png und druckt Rechenzeit pro Bild (CPU aller Fäden), Draw Calls, Dreiecke. --kapitel6: dieselbe
-## Messung an fünf Stellen von Kapitel 6 (Vergleich).
+##     [--nur wiese,bruecke] [--messen 8]
+## Schreibt <prefix><name>.png und druckt Rechenzeit pro Bild (CPU aller Fäden), Draw Calls, Dreiecke. 
 
 const G = preload("res://scripts/kit_k8_gelaende.gd")
-# name, figure at [s, q of the axis], looking at [s, q] - the camera is the follow camera of the game; "frei": [x, y over ground, z, to x, y, z]
-const VIEWS := [
-	["blick", [31.0, 0.0], [60.0, -3.0]],
-	["steinbock", [61.5, 2.0], [76.0, 0.2]],
-	["bach", [73.0, 1.5], [58.0, -9.0]],
-	["biegung", [84.0, 2.0], [101.0, 1.0]],
-	["biegung2", [118.0, 2.0], [140.0, 0.0]],
-	["tal3", [168.0, 2.0], [186.0, -1.0]],
-	["wiese", [196.0, 3.0], [221.0, -2.0]],
-	["wiese2", [222.0, 5.0], [204.0, -6.0]],
-	["nische", [0.0, 0.0], [0.0, 0.0]],
-	["nische_eingang", [103.0, 3.0], [0.0, 0.0]],
-	["zurueck", [50.0, 1.0], [27.0, 0.0]],
-	["gang", [15.0, 0.0], [24.0, 0.0]],
-	["oben", [], []]]
-# the places of the chapter: name, [figure x, z], [looking at x, z] (names of kit_k8_orte.gd or numbers), hour (0 = as it is), look up (deg)
+# the places of the chapter: name, [figure x, z], [looking at x, z] (names of kit_k8_orte.gd or numbers), hour (0 = 9.2)
 const ORTE := [
-	["o_bock", [-1427.0, 921.6], [-1436.0, 925.0]], ["o_bock2", [-1423.0, 919.5], [-1432.1, 924.7]],
-	["o_gischt", "stufe_unten", "stufe_oben"], ["o_gischt2", "band_1", "band_2"], ["o_kante", [-1531.0, 587.0], [-1521.0, 587.0]], ["o_kante2", [-1283.5, 73.5], [-1293.0, 74.5]], ["o_band2", [-1296.5, 77.5], [-1287.0, 72.5]],
-	["o_stufe", [-1545.5, 842.0], "stufe"], ["o_stufe_oben", "stufe_oben", [-1557.0, 806.0]], ["o_stufe_zurueck", [-1557.5, 822.0], "stufe_unten"],
-	["o_lichtung", [-1534.0, 780.0], [-1540.0, 752.0]], ["o_nische2", [-1504.8, 770.8], [-1498.0, 772.6]], ["o_bogen", [-1572.0, 753.5], [-1595.0, 746.0]],
-	["o_steine", [-1618.2, 712.4], "steine_3"], ["o_steine2", "steine_ufer2", [-1614.0, 681.0]], ["o_nische3", [-1612.0, 583.6], [-1614.6, 578.0]],
-	["o_platte1", [-1589.5, 604.0], [-1574.0, 591.0]], ["o_gabel1", [-1553.0, 597.0], [-1536.0, 584.0]], ["o_band1", [-1530.5, 588.0], [-1520.0, 587.0]],
-	["o_unten1", [-1549.0, 568.0], [-1569.0, 548.0]], ["o_unten2", [-1575.0, 513.0], [-1589.0, 492.0]], ["o_aussicht1", "aussicht1", "aussicht1_blick"],
-	["o_gabel1_ende", [-1579.0, 446.0], [-1586.0, 424.0]], ["o_nische4", [-1541.5, 419.5], "arve"], ["o_blumen", [-1545.0, 400.5], [-1516.0, 410.0]],
-	["o_ring", [-1488.0, 402.5], [-1483.4, 392.0]], ["o_ring2", [-1486.4, 389.0], "stein_c"], ["o_durchgang5", [-1479.6, 363.0], "durchgang5"],
-	["o_nische5", [-1500.5, 321.5], "geissen"], ["o_golden", [-1453.0, 303.0], [-1457.0, 283.0]], ["o_golden2", [-1476.0, 262.0], [-1470.0, 241.0]],
-	["o_gabel2", [-1424.0, 235.0], [-1404.0, 238.0]], ["o_gang", [-1383.0, 243.6], "gang_ein"], ["o_gang_aus", [-1349.5, 227.0], "gang_aus"],
-	["o_hoch", [-1393.0, 212.5], [-1370.0, 213.0]], ["o_durchgang6", [-1373.0, 213.4], "durchgang6"], ["o_gabel2_ende", [-1343.0, 199.0], [-1339.0, 180.0]],
-	["o_wasserfall", [-1319.0, 152.0], [-1309.0, 142.0]], ["o_nische6", [-1297.6, 101.0], [-1293.0, 107.0]], ["o_band", [-1305.0, 74.0], [-1286.0, 77.0]],
-	["o_band_oben", [-1280.5, 76.0], [-1300.0, 77.0]], ["o_abend", [-1238.0, 46.0], [-1224.0, 24.0], 18.8], ["o_zeichen", [-1226.0, 24.0], "zeichen", 18.8],
-	["o_rast", [-1222.0, 24.0], [-1238.0, 44.0], 18.8], ["o_uralt", [-1447.0, 872.0], [-1442.8, 874.0]]]
-const K6 := [["k6_urwald", [-1155, 432], [-1168, 458]], ["k6_schlucht", [-1202.5, 532.3], [-1210.8, 550.5]], ["k6_wiese", [-1292, 705], [-1330, 755]],
-	["k6_talende", [-1388, 818], [-1404, 880]], ["k6_band", [-1024, 430], [-1075, 400]]]
+	["rast", [-1229.0, 38.0], "zeichen", 8.2], ["durchgang", [-1220.5, 25.5], [-1213.0, 14.0], 8.3], ["huette", [-1213.0, -29.0], [-1200.0, -34.6]],
+	["mauern", [-1235.0, -45.0], [-1247.0, -49.5]], ["mauer_zeichen", [-1257.0, -65.0], [-1249.0, -73.0]], ["pferch", [-1254.0, -80.0], "pferch"], ["murmel", [-1192.0, -106.0], [-1181.0, -104.0]],
+	["stamm", [-1187.0, -154.5], "stamm_unten"], ["stamm_nah", [-1180.5, -160.0], "stamm_b"], ["wald", [-1142.0, -213.0], [-1158.0, -219.0]],
+	["nische3", [-1148.0, -249.0], [-1150.5, -260.0]], ["gabel1", [-1196.0, -256.0], [-1208.0, -270.0]], ["kristalle", [-1186.0, -296.0], [-1193.0, -303.0]], ["kristalle_aus", [-1160.0, -336.0], [-1163.0, -349.0]],
+	["wiese", [-1230.0, -278.0], [-1240.0, -298.0]], ["horst", [-1116.0, -351.5], "horst"], ["rutsch_oben", [-1133.0, -409.5], [-1150.0, -424.0]], ["rutsche", "rutsch_fels_1", [-1166.0, -449.0]], ["rutsch_unten", "rutsch_unten", "rutsch_fels_3"],
+	["salamander", "nische5", [-1151.5, -524.5]], ["band", [-1208.0, -536.0], [-1194.0, -546.0]], ["band_oben", "band_zu", "band_maggie"], ["nische6", [-1114.5, -545.5], [-1116.0, -536.0]],
+	["ritz_1", [-1109.0, -582.0], "ritz_1"], ["gabel2", [-1103.0, -588.0], [-1097.0, -605.0]], ["pfad2", [-1079.0, -622.0], [-1086.0, -640.0]], ["bach", [-1120.0, -624.0], [-1117.0, -640.0]], ["ritz_2", [-1100.0, -693.0], [-1090.0, -693.5]],
+	["tor", [-1080.0, -735.5], "ritz_tor"], ["drehsteine", [-1072.5, -734.5], "drehstein_2"], ["griffe", [-1016.0, -731.0], "griffe_oben"], ["griffe_nah", [-1004.5, -734.0], "griffe_3"], ["griffe_oben", [-994.0, -737.5], [-978.0, -748.0]],
+	["regenbogen", [-908.0, -739.0], [-898.0, -737.0]], ["bruecke", [-931.0, -808.0], "bruecke_unten"], ["bruecke_mitte", [-917.0, -823.0], "bruecke_b"], ["bruecke_seite", [-928.0, -820.0], [-906.0, -833.0]],
+	["hoehle", [-765.0, -813.0], [-748.0, -823.0]], ["hoehle_innen", [-737.0, -829.0], "wandkarte"], ["hoehle_zeichen", [-728.0, -831.0], "hoehle_zeichen"], ["oben_bruecke", [], []], ["oben_tor", [], []]]
+# seen from the air: [from x, over the ground, z, to x, y over the ground, z]
+const OBEN := {"oben_bruecke": [-955.0, 34.0, -800.0, -908.0, 0.0, -832.0], "oben_tor": [-1100.0, 40.0, -770.0, -1062.0, 0.0, -735.0]}
 
 var m
 var vp: SubViewport
@@ -50,6 +29,7 @@ var aus := "/tmp/k8_"
 
 func _initialize() -> void:
 	aus = _arg("--aus", aus)
+	RenderingServer.render_loop_enabled = false              # draw only the frames we keep (needs --fixed-fps)
 	root.disable_3d = true
 	DisplayServer.window_set_size(Vector2i(320, 180))
 	m = load("res://main.tscn").instantiate()
@@ -62,6 +42,10 @@ func _arg(k: String, d := "") -> String:
 	var a := OS.get_cmdline_user_args()
 	var i := a.find(k)
 	return a[i + 1] if i >= 0 and i + 1 < a.size() else d
+
+
+func kit_holder() -> Node:
+	return m.kit.par.boden.welt.holder
 
 
 func _ort(a) -> Vector2:
@@ -94,8 +78,7 @@ func _lauf() -> void:
 	if m.get("handy") != null:
 		m.handy.on = false
 	m._set_quality(_arg("--qual", "medium"))
-	var k6 := "--kapitel6" in OS.get_cmdline_user_args()
-	c({"do": "start", "kapitel": 6 if k6 else 7, "rolle": "tochter", "name": "Nina", "touch": false, "kette": false, "speichern": false})
+	c({"do": "start", "kapitel": 8, "rolle": "tochter", "name": "Nina", "touch": false, "kette": false, "speichern": false})
 	for i in range(3000):
 		await process_frame
 		if m.kit != null and m.kit.running and m.kit.phase in ["spiel", "film"]:
@@ -105,15 +88,28 @@ func _lauf() -> void:
 		if m.kit.phase == "film":
 			c({"do": "skip"})
 		await _frames(4)
-	# sex and hair of the figure come by chance in the game (also for «Tochter»): here one of the possible ones that fits the role
-	for i in range(30):
-		var f = m.kit.figur.a
-		if str(f.sex) == "f" and f.fig != null and str(f.fig.get("hair_key")) in ["lang", "dutt"]:
-			break
-		m.kit.figur.bauen("tochter", m.kit.figur.pos(), 0.0)
-		await _frames(2)
 	m.control({"action": "set", "id": "auto", "value": false})
 	m.wind = 3.0
+	if "--fremd" in OS.get_cmdline_user_args():                # what else is drawn: the biggest visible meshes that are not ours
+		var L := {}
+		for n in root.find_children("*", "GeometryInstance3D", true, false):
+			if not (n as Node3D).is_visible_in_tree() or kit_holder().is_ancestor_of(n):
+				continue
+			var t := 0
+			if n is MeshInstance3D and n.mesh != null:
+				t = n.mesh.get_faces().size() / 3
+			elif n is MultiMeshInstance3D and n.multimesh != null and n.multimesh.mesh != null:
+				t = n.multimesh.mesh.get_faces().size() / 3 * n.multimesh.instance_count
+			var k := str(n.get_path()).get_slice("/", 3) + "/" + str(n.get_path()).get_slice("/", 4) + "/" + str(n.get_path()).get_slice("/", 5) + " " + n.get_class() + " weit %d Ebenen %d" % [int(n.visibility_range_end), n.layers]
+			if not L.has(k):
+				L[k] = [0, 0, ""]
+			L[k][0] += t
+			L[k][1] += 1
+			L[k][2] = str(m.bt.V(n.global_position).round()) if m.get("bt") != null else str(n.global_position)
+		var ks := L.keys()
+		ks.sort_custom(func(a, b): return L[a][0] > L[b][0])
+		for k in ks.slice(0, 40):
+			print("K8FREMD ", k, " ", L[k])
 	print(Time.get_ticks_msec(), " K8 bereit, qualität ", m.quality, " grafik ", m.grafik_mode, " ", c({"do": "info"}).get("kit", {}).get("phase"))
 	vp = SubViewport.new()
 	var g := _arg("--groesse", "1280x720")
@@ -129,47 +125,29 @@ func _lauf() -> void:
 	# ohne «flora_licht» (Farbstimmung): deren Ebene liest das Bild im eigenen SubViewport hier als schwarz; sie ändert nur ~3 % Farbton
 	var nur := _arg("--nur")
 	var kit = m.kit
-	for v in (K6 if k6 else VIEWS + ORTE):
+	for v in ORTE:
 		var nm := str(v[0])
 		if nur != "" and not nm in nur.split(","):
 			continue
-		var at := Vector2.ZERO
-		var zu := Vector2.ZERO
-		if k6:
-			at = Vector2(v[1][0], v[1][1])
-			zu = Vector2(v[2][0], v[2][1])
-		elif nm.begins_with("nische"):
-			var L: Array = G.NISCHEN[0]
-			zu = Vector2(L[-1][0], L[-1][1])
-			at = Vector2(L[-2][0], L[-2][1]).lerp(zu, 0.55) if nm == "nische" else G.punkt(v[1][0], v[1][1])
-			if nm == "nische":
-				zu += (zu - at).orthogonal().normalized() * 1.6     # the crystals beside the figure, not behind it
-			else:
-				zu = Vector2(L[1][0], L[1][1])
-		elif nm.begins_with("o_"):
-			at = _ort(v[1])
-			zu = _ort(v[2])
-			m.set_hour(float(v[3]) if v.size() > 3 else 9.7)
-		elif nm != "oben":
-			at = G.punkt(v[1][0], v[1][1])
-			zu = G.punkt(v[2][0], v[2][1])
-		if nm != "oben":
-			var h := atan2(-(zu.x - at.x), -(zu.y - at.y))
-			c({"do": "setzen", "tal": [at.x, at.y], "blick": h})
+		m.set_hour(float(v[3]) if v.size() > 3 else 9.6)
+		if OBEN.has(nm):
+			var e: Array = OBEN[nm]
+			cam.cull_mask = 1
+			cam.fov = 60.0
+			c({"do": "setzen", "tal": [e[3] - 14.0, e[5] + 14.0], "blick": 0.0})
+			await _frames(6)
+			cam.look_at_from_position(kit.par.W(Vector3(e[0], 697.0 + e[1], e[2])), kit.par.W(Vector3(e[3], 697.0 + e[4], e[5])), Vector3.UP)
+		else:
+			var at := _ort(v[1])
+			var zu := _ort(v[2])
+			c({"do": "setzen", "tal": [at.x, at.y], "blick": atan2(-(zu.x - at.x), -(zu.y - at.y))})
 			await _frames(16)
 			cam.global_transform = m.view_cam.global_transform
 			cam.fov = m.view_cam.fov
-			if nm.begins_with("o_"):                             # a step to the side: the figure does not hide the place
-				cam.global_position += cam.global_transform.basis.x * 1.1
+			cam.global_position += cam.global_transform.basis.x * 0.9    # a step to the side: the figure does not hide the place
 			cam.cull_mask = m.view_cam.cull_mask
-		else:
-			cam.cull_mask = 1
-			cam.fov = 50.0
-			cam.look_at_from_position(kit.par.W(Vector3(-1475, 900, 1010)), kit.par.W(Vector3(-1487, 680, 908)), Vector3.UP)
-		if nm.begins_with("o_gischt"):                          # from above onto the foot of the little falls
-			var fuss := Vector3(-1557.0, 674.6, 835.0) if nm == "o_gischt" else Vector3(-1288.3, 687.2, 84.3)
-			cam.look_at_from_position(kit.par.W(fuss + (Vector3(5.5, 4.6, 3.6) if nm == "o_gischt" else Vector3(-6.0, 4.2, -4.0))), kit.par.W(fuss), Vector3.UP)
 		vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		RenderingServer.render_loop_enabled = true
 		var ms := []
 		for i in range(3 + int(_arg("--messen", "0"))):
 			var t0 := _cpu()
@@ -178,10 +156,24 @@ func _lauf() -> void:
 				ms.append(_cpu() - t0)
 		ms.sort()
 		vp.get_texture().get_image().save_png(aus + nm + ".png")
-		var bo = kit.par.boden.welt.steinbock
-		if nm.begins_with("o_bock") and bo != null and is_instance_valid(bo):
-			print("K8 Steinbock im Bild: ", cam.is_position_in_frustum(bo.global_position), " bei ", cam.unproject_position(bo.global_position), " Abstand ", bo.global_position.distance_to(cam.global_position))
 		print("K8BILD ", nm, " ms ", ms[ms.size() / 2] if not ms.is_empty() else -1, " draw ", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
 				" dreiecke ", Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), " sonne ", m.sun_pos())
+		if "--teile" in OS.get_cmdline_user_args():             # what costs how much: without the valley, then without each kind of mesh
+			for was in ["alles", "MultiMeshInstance3D", "MeshInstance3D"]:
+				var weg := []
+				for n in kit.par.boden.welt.holder.find_children("*", "" if was == "alles" else was, true, false):
+					if n is Node3D and (n as Node3D).visible:
+						weg.append(n)
+						(n as Node3D).visible = false
+				for i in range(3):
+					await RenderingServer.frame_post_draw
+				print("K8TEIL ohne ", was, ": ", Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
+				for n in weg:
+					(n as Node3D).visible = true
 		vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		for i in range(2):
+			await RenderingServer.frame_post_draw
+		if "--teile" in OS.get_cmdline_user_args():
+			print("K8TEIL andere Fenster: ", Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
+		RenderingServer.render_loop_enabled = false
 	quit(0)
