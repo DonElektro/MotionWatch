@@ -249,7 +249,7 @@ const SZENEN := [
 		{"film": [
 			{"t": 0.0, "k": "balken", "an": true},
 			{"t": 0.0, "k": "zeit", "h": 10.2},
-			{"t": 0.0, "k": "shot", "art": "schulter", "d": 13.8, "blende": 0.8},
+			{"t": 0.0, "k": "shot", "art": "fix", "tal": [-1199.5, -255.5], "h": 2.4, "blick_tal": [-1200.9, -261.5, 1.8], "d": 13.8, "blende": 0.8},
 			{"t": 0.6, "k": "sag", "wer": "lia", "text": "Durch den Berg oder über die Wiese?"},
 			{"t": 4.1, "k": "sag", "wer": "blinki", "text": "Im Berg: Kristalle, und Tropfen, die genau in den Kragen fallen. Auf der Wiese: Sonne und Schmetterlinge. Beides endet am gleichen Ort."}]},
 		{"ziel": "Durch die Höhle oder über die Blumenwiese – wie du willst", "bis": "ort:%s,%s,6.0" % A["gabel1_ende"], "fest_s": 150.0, "hoehe_tol": 4.0,
@@ -365,7 +365,7 @@ const SZENEN := [
 			{"t": 0.0, "k": "balken", "an": true},
 			{"t": 0.0, "k": "zeit", "h": 14.0},
 			{"t": 0.0, "k": "musik", "z": "spannung"},
-			{"t": 0.0, "k": "shot", "art": "schulter", "blick": [A["griffe_oben"][0], A["griffe_oben"][1], 0.5], "d": 19.9, "blende": 0.8},
+			{"t": 0.0, "k": "shot", "art": "fix", "tal": [-1010.5, -731.8], "h": 1.8, "blick_tal": [A["griffe_unten"][0], A["griffe_unten"][1], 4.2], "d": 19.9, "blende": 0.8},
 			{"t": 0.6, "k": "sag", "wer": "erzaehler", "text": "Neun Meter Fels. Griffe gibt es genug. Sie bleiben nur nicht lange."},
 			{"t": 6.1, "k": "sag", "wer": "lia", "text": "Du zuerst, mit dem Seil. Maggie und ich kommen gesichert nach."},
 			{"t": 11.2, "k": "sag", "wer": "lia", "text": "Greifen, weiter, greifen. Ausruhen nur auf den Absätzen."},
