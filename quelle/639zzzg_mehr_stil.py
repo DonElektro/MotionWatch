@@ -2356,10 +2356,11 @@ MS_JS = r"""<script>
   const MERGE = {"sec:Thermal camera": {ids: ["th:alarm", "th:view", "th:cam"]},                     // (these three lie inside its card)
     "sec:Rain": {ids: ["sec:Wind", "sec:Low light"], ti: "Rain, wind, night", dk: "d:wetter"}, "sec:Status LED": {ids: ["sec:Charge LED"], ti: "Status & charge LED", dk: "d:leds"}};
   // the main switch of a topic (what stays when it is off) and its neighbours that work without it (they stay too while they are on)
+  // («Lautsprecher» is not in the list: its voices also speak in the browser, without a loudspeaker at the device)
   const HS = {"sec:Automatic head movement": [["kopf_on"]], "sec:Patrol": [["patrol"]], "sec:Recording": [["record"], ["loop_on", "snapshot_on_person"]], "sec:Timelapse": [["timelapse_on"]],
     "sec:Window to the past": [["zf_on"]], "sec:Detection": [["detection_on"]], "sec:AI detection": [["ai_enabled"]], "sec:Thermal camera": [["thermal_alarm", "thermal_on"]],
     "sec:Vehicle filter": [["car_filter"]], "sec:Rain": [["rain_auto", "rain_mode"]], "sec:Wind": [["wind_auto"]], "sec:Low light": [["lowlight_auto", "nightvision", "nightvision_auto"]],
-    "sec:Auto-tune": [["auto_tune"]], "sec:Loudspeaker": [["audio_out"]], "sec:Microphone": [["audio_in"]], "sec:Clap switch": [["clap_on"]], "sec:Bless you": [["sneeze_on"]],
+    "sec:Auto-tune": [["auto_tune"]], "sec:Microphone": [["audio_in"]], "sec:Clap switch": [["clap_on"]], "sec:Bless you": [["sneeze_on"]],
     "sec:Wake-up alarm": [["wake_on"]], "sec:Status LED": [["led_on"]], "sec:Charge LED": [["cled_on"]], "sec:Extra display": [["stv_on"]],
     "sec:Buttons": [["btn_on"], ["xbtn1_on", "xbtn2_on", "xbtn3_on", "xbtn4_on"]], "sec:QR command cards": [["qrk_on"]], "sec:Marker cards": [["mk_on"]], relayset: [["relays_on"]],
     "sec:Extra sensors": [["sens_on"]], "sec:Storm warning": [["storm_on"]], "sec:GPS module": [["gpsmod_on"]], "sec:Flipper Zero": [["flipper_on"]], "sec:Power saving": [["eco_on"], ["sleep_mode"]],
@@ -2751,8 +2752,8 @@ def ms_hk_ok():
         def ask():
             try:
                 hk_active()
-            except Exception:
-                pass
+            except Exception as e:
+                log_quiet("ms-hk", e)
             finally:
                 MS_HK["run"] = False
         threading.Thread(target=ask, daemon=True, name="ms-hk").start()
@@ -2766,8 +2767,10 @@ def ms_zst(admin=True):
     def put(k, f):
         try:
             out[k] = f()
-        except Exception:                                      # (a part of the program that is not there: the row shows no guess)
+        except KeyError:                                       # quiet: this part of the program is not there (no zip) - the row shows no guess
             pass
+        except Exception as e:
+            log_quiet("ms-zst " + k, e)
     put("esc", lambda: bool(CFG.get("escalate_on")))
     put("stv", lambda: any((G["STV"]["devs"].get(e["id"]) is not None and G["STV"]["devs"][e["id"]].h.get("ok") is not False) for e in G["stv_entries"]()))
     put("btn", lambda: not str(G["LEDBTN"].get("msg") or "").startswith(("no GPIO", "error")))
