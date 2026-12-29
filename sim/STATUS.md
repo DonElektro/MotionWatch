@@ -1,9 +1,9 @@
-Zeit: 29.12. 15:57
+Zeit: 29.12. 16:19
 Teil: Knopf Gamen (sim-62)
 Ampel: 🟡
 Prozent: 80
-Macht gerade: Paket Gamen wird auf GitHub geprüft, Menüs als Seiten im Bau (Rahmen, Inhalt, Umfeld)
-Fertig: 29.12. 16:00–18:00, Unsicherheit gross
+Macht gerade: Paket Gamen in zweiter Prüfung auf GitHub, Menüs als Seiten im Bau
+Fertig: 29.12. 17:30–19:00, Unsicherheit mittel
 Assistenten: 3
 Wartet auf Besitzer: nichts
 Problem: keines
@@ -13,8 +13,8 @@ Danach: Menüs als Seiten (sim-63), dann Schalter «Tablet» mit Zusatz (sim-64,
 Zusammengefasst: 2
 Freigabe: übernommen, Nr. sim-61, sim-62, sim-63, sim-64, sim-65
 Teile: Start (sim-61) | 100 | 29.12. 14:17
-Teile: Knopf Gamen (sim-62) | 92 | 29.12. 16:00–18:00
-Teile: Menüs als Seiten (sim-63) | 45 | offen
+Teile: Knopf Gamen (sim-62) | 94 | 29.12. 17:30–19:00
+Teile: Menüs als Seiten (sim-63) | 55 | offen
 Veröffentlicht: Sim 3.148.0 | 29.12. 12:09 | SpaceMouse nachgebessert
 Veröffentlicht: Sim 3.144.0 | 29.12. 00:45 | SpaceMouse: alle Tasten belegt, Bild der Maus, eigene Belegung
 Veröffentlicht: Sim 3.143.0 | 28.12. 16:44 | drei Testrechner, Schalter «Tests erlaubt»
