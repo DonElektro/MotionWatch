@@ -116,8 +116,9 @@ func zeilen() -> void:
 	"""alles zum Tippen in Listen höher"""
 	_malen()
 	if main.tablet_an:
-		for n in get_tree().root.find_children("*", "Control", true, false):
-			_hoch(n)
+		for n in preload("res://scripts/kacheln.gd").alle(get_tree().root):
+			if n is Control:
+				_hoch(n)
 
 
 func _hoch(n: Control) -> void:

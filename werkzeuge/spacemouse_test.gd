@@ -318,6 +318,107 @@ func _gross() -> void:
 	root.size = Vector2i(1280, 800)
 
 
+func _foto_g(name: String) -> void:
+	"""nur von Hand: SM_FOTO=<ordner> mit xvfb-run"""
+	var o := OS.get_environment("SM_FOTO")
+	if o == "" or DisplayServer.get_name() == "headless":
+		return
+	DirAccess.make_dir_recursive_absolute(o)
+	RenderingServer.render_loop_enabled = true
+	for i in range(6):
+		await process_frame
+	root.get_texture().get_image().save_png(o + "/" + name + ".png")
+	RenderingServer.render_loop_enabled = false
+
+
+func _geschichten() -> void:
+	"""Nr. sim-66: in den Geschichten bleibt das Bild der Maus da, MENU lang schaltet es, ESC öffnet die Pause, wenn es nichts zum Zurückgehen gibt"""
+	_gross()
+	main.sm_bild_an = true
+	main.gamen.waehlen("gamen")                                  # so spielt der Besitzer: der Rahmen des Simulators ist weg
+	main.spiel_anzeigen = "auto"
+	await wait(0.5)
+	# Grossvater, Kapitel 1
+	var kit = load("res://scripts/kit_abenteuer.gd").ensure(main)
+	kit.start({"kapitel": 1, "name": "Test"})
+	ok("Grossvater läuft", await bis(func(): return kit.running and kit.phase != "laden", 120.0))
+	for i in range(40):                                          # Filme überspringen, bis man selbst spielt
+		if kit.phase == "spiel":
+			break
+		if kit.phase == "film":
+			kit.ueberspringen()
+		await wait(0.5)
+	await wait(1.0)
+	ok("Grossvater: man spielt (%s)" % kit.phase, kit.phase == "spiel")
+	ok("Grossvater: das Bild der Maus ist da, unter den Anzeigen", sm.bild.is_visible_in_tree() and (sm.bild.get_parent() as CanvasLayer).visible and (sm.bild.get_parent() as CanvasLayer).layer < kit.hud.layer)
+	ok("Grossvater: auf ESC steht «Pause»", sm.spiel.text("ESC") == T.t("Pause") and sm.bild._stand.ends_with("|" + T.t("Pause")))
+	await _foto_g("grossvater")
+	await setz({"b": 1})
+	await wait(1.2)
+	await setz({})
+	ok("Grossvater: MENU lang = Bild aus, mit Hinweis, keine Pause", not sm.bild.visible and not main.sm_bild_an and kit.phase == "spiel" and sm._hinweis.is_visible_in_tree() and (sm._hinweis.get_parent() as CanvasLayer).visible)
+	await setz({"b": 1})
+	await wait(1.2)
+	await setz({})
+	ok("Grossvater: MENU lang = Bild wieder da", sm.bild.is_visible_in_tree() and main.sm_bild_an)
+	await druck(22)
+	ok("Grossvater: ESC = Pause (%s)" % kit.phase, await bis(func(): return kit.phase == "pause", 3.0))
+	await wait(0.5)
+	await _foto_g("grossvater_pause")
+	await druck(22)
+	ok("Grossvater: ESC in der Pause = zurück ins Spiel (%s)" % kit.phase, await bis(func(): return kit.phase == "spiel", 3.0))
+	await wait(0.4)
+	await _escape()
+	ok("Grossvater: Taste ESC der Tastatur = Pause", await bis(func(): return kit.phase == "pause", 3.0))
+	await _escape()
+	ok("Grossvater: Taste ESC nochmals = weiter", await bis(func(): return kit.phase == "spiel", 3.0))
+	kit.stop()
+	await bis(func(): return not kit.running, 20.0)
+	await wait(1.0)
+	# Maggie
+	var st = main.maggie
+	st.control({"do": "reset"})
+	st.control({"do": "region", "id": "herbst"})
+	ok("Maggie läuft (%s)" % st.phase, await bis(func(): return str(st.phase) == "region" and st.spieler() != null, 200.0))
+	await wait(1.5)
+	for i in range(40):                                          # Film überspringen, «Los!» wie der Spieler
+		if str(st.phase) == "film":
+			st._film_skip()
+		elif st._card_open():
+			for b in st._card.find_children("*", "Button", true, false):
+				if b.text == T.t("Los!"):
+					b.pressed.emit()
+					break
+		elif str(st.phase) in st.WALK and i > 4:
+			break
+		await wait(0.5)
+	st._safe_until = main.now() + 100000.0
+	ok("Maggie: man spielt (%s)" % st.phase, str(st.phase) in st.WALK and not st._card_open())
+	ok("Maggie: das Bild der Maus ist da, unter den Anzeigen", sm.bild.is_visible_in_tree() and (sm.bild.get_parent() as CanvasLayer).visible and (sm.bild.get_parent() as CanvasLayer).layer < 60)
+	await _foto_g("maggie")
+	await druck(22)
+	ok("Maggie: ESC = Pause (%s)" % st.phase, await bis(func(): return str(st.phase) == "pause", 3.0))
+	await wait(0.5)
+	await druck(22)
+	ok("Maggie: ESC in der Pause = zurück ins Spiel (%s)" % st.phase, await bis(func(): return str(st.phase) in st.WALK, 3.0))
+	st.stop()
+	await wait(1.0)
+	main.gamen.waehlen("testen")
+	await wait(0.5)
+	ok("danach steht das Bild wieder auf seiner alten Ebene", (sm.bild.get_parent() as CanvasLayer).layer == 69 or not sm.bild.visible)
+
+
+func _escape() -> void:
+	for an in [true, false]:
+		var e := InputEventKey.new()
+		e.keycode = KEY_ESCAPE
+		e.physical_keycode = KEY_ESCAPE
+		e.pressed = an
+		Input.parse_input_event(e)
+		await process_frame
+		await process_frame
+
+
 func _flackern() -> void:
 	"""Nr. sim-60: als Figur blendete der ruhige Bildschirm (erkunden_ruhe.gd) das Bild der Maus alle 0,25 s für ein Bild aus. Gezählt wird
 	nach allen anderen Teilen, was in jedem Bild wirklich gezeichnet würde: ab dem Wechsel zur Figur, mit und ohne Bewegung"""
@@ -1128,6 +1229,8 @@ func _run() -> void:
 	ok("eingeschaltet: Hilfsprogramm läuft, Gerät erkannt", await bis(func(): return sm.da(), 15.0) and "046d:c62b" in sm.zeile())
 	if OS.get_environment("SM_BILDER") != "":                    # nur Bilder (von Hand, mit Bildschirm)
 		await _bilder()
+	elif OS.get_environment("SM_NUR") == "geschichten":
+		await _geschichten()
 	else:
 		await _ansicht()
 		await _menu_und_kopf()
@@ -1138,6 +1241,7 @@ func _run() -> void:
 		await _roboter()
 		await _spiel()
 		await _flackern()
+		await _geschichten()
 		await _stoerungen()
 	var pid: int = sm.pid
 	main.sm_ansicht_an = false

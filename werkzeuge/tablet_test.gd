@@ -143,6 +143,8 @@ func _run() -> void:
 				klein.append(b)
 		ok(stil + ": Zeilen in der Liste hoch (%d kleine %s)" % [klein.size(), str(klein.slice(0, 3).map(func(b): return [b.size, str(b.get("text"))]))], klein.is_empty())
 		ok(stil + ": das Bedienfeld passt ins Bild", main.ui_root.get_global_rect().position.x >= 0.0 and main.ui_root.size.x <= main.get_viewport().get_visible_rect().size.x * 0.62)
+		var lr: Rect2 = main.toolbar.get_global_rect()
+		ok(stil + ": die Leiste unten passt neben das Bedienfeld", not main.toolbar.visible or (lr.position.x >= 0.0 and lr.end.x <= main.ui_root.get_global_rect().position.x + 1.0))
 		await _foto("ein_" + stil)
 		# wischen über einer Kopfzeile: rollt, nichts geht auf
 		rolle.scroll_vertical = 0

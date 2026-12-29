@@ -79,6 +79,8 @@ func zeigen_ob(an: bool) -> void:
 
 func auffrischen() -> void:
 	var s := "%s|%s|%s|%s|%s|%s|%s|%s|%s" % [belegung(), sm.labor() != null and sm.labor().pro(), sm._seit.keys(), sm.stick_name(), sm.spiel.antworten().size() if belegung() == "spiel" else 0, sm.sperre, sm.main.sm_tasten, gewaehlt, T.version]
+	if belegung() == "spiel" and not gross:
+		s += "|" + sm.spiel.text("ESC")                        # (Nr. sim-66: Pause oder Zurück)
 	if s != _stand:
 		_stand = s
 		queue_redraw()
