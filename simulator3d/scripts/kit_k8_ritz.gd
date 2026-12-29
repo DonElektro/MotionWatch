@@ -21,7 +21,6 @@ const HILFE_2 := 50.0
 const SEITE := TAU / 3.0               # one third of a turn: the next sign
 const DREH_S := 0.55                   # s for one turn
 const TOR_S := 3.4                     # s the gate needs
-const NAMEN := ["Kreis", "Punkte", "Strich"]
 const START := [1, 2, 0]               # the sign each stone shows at the beginning (none is right)
 
 var regeln
