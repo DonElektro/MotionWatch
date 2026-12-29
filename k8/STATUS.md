@@ -1,13 +1,13 @@
-Zeit: 29.12. 13:48
+Zeit: 29.12. 14:20
 Teil: Kapitel 8
 Ampel: 🟡
-Prozent: 75
-Macht gerade: alle Teile zusammengeführt, ein Fehler am Rätsel-Tor wird behoben, Stimmen zur Hälfte drin
-Fertig: 29.12. 19:00–01:00, Unsicherheit gross (erste Schätzung, noch keine eigenen Messwerte)
+Prozent: 85
+Macht gerade: alles gebaut, alle Stimmen drin, Vorlauf auf GitHub und unabhängige Gegenprüfung laufen
+Fertig: 29.12. 16:00–18:30, Unsicherheit mittel, hängt vom Vorlauf ab
 Assistenten: 1
 Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
-Danach: ganz durchspielen, Stimmen erzeugen, Bilder zeigen
+Danach: Funde beheben, Bilder zeigen, FERTIG melden
 Zusammengefasst: 0
 Freigabe: übernommen, Nr. k8-1
