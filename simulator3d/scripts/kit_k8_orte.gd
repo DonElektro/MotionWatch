@@ -1,0 +1,140 @@
+extends RefCounted
+## Kapitel 8: die Orte des Ablaufs in Tal-Koordinaten [x, z] (x = Osten, z = Süden), Schnittstelle für H2 bis H4. Höhen: O.boden(name)
+## oder G.boden(x, z) / G.hoehe(x, z) (kit_k8_gelaende.gd). Geprüft mit werkzeuge/kit_k8_karte.gd -- --orte.
+## Namen bleiben, Zahlen werden feiner. s in den Kommentaren = m ab Rastplatz.
+## Kletterkanten in KANTEN steigen genau in Richtung +x, auch die grosse Wand («griffe»: Wand bei x = -1000, man schaut nach +x).
+
+const ANKER := {
+	# 1 Morgen am Rastplatz
+	"rast": [-1226.0, 32.0],
+	"rast_feuer": [-1227.5, 30.0],
+	"zeichen": [-1225.0, 18.6],             # davor stehen (wie Kapitel 7)
+	"rast_aus": [-1217.0, 21.0],            # vor dem schmalen Durchgang rechts neben dem Zeichen
+	"durchgang1_aus": [-1218.0, -15.0],     # drüben
+	"nische1": [-1203.0, -33.0],            # Hirtenhütte
+	# 2 Trockenmauern
+	"mauern": [-1254.0, -62.0],
+	"mauer_zeichen": [-1252.0, -71.0],      # Figur steht vor dem ersten Ritzzeichen
+	"pferch": [-1262.0, -76.0],             # Mitte des Steinpferchs
+	"gaemsen": [-1240.0, -84.0],
+	"nische2": [-1201.0, -110.0],           # Murmeltierkolonie
+	# 3 Baumstamm über die Schlucht; Richtung a → b = (0.707, -0.707)
+	"stamm_a": [-1180.0, -162.0],
+	"stamm_b": [-1172.0, -170.0],
+	"stamm_unten": [-1176.0, -166.0],       # Grund der Schlucht unter dem Stamm (8 m tiefer)
+	"nische3": [-1143.0, -254.0],           # Tropfsteinhöhle
+	# 4 erste Gabelung
+	"gabel1": [-1207.0, -265.0],
+	"gabel1_hoehle": [-1194.0, -276.0],     # Mund der Höhle (rechts)
+	"gabel1_kristalle": [-1190.0, -304.0],  # grosse Kristallkammer
+	"gabel1_hoehle_aus": [-1164.0, -354.0], # anderer Mund
+	"gabel1_wiese": [-1225.0, -298.0],      # Mitte der Blumenwiese (links)
+	"gabel1_ende": [-1170.0, -366.0],
+	"nische4": [-1120.0, -364.0],           # Blick hinauf zum Horst
+	"horst": [-1112.0, -370.0],
+	# 5 Geröllrutsche
+	"rutsch_oben": [-1140.7, -423.2],
+	"rutsch_fels_1": [-1148.3, -437.8], "rutsch_fels_2": [-1158.6, -442.2], "rutsch_fels_3": [-1161.5, -453.5],
+	"rutsch_fels_4": [-1171.2, -461.1], "rutsch_fels_5": [-1171.9, -472.7],
+	"rutsch_unten": [-1178.0, -486.0],
+	"nische5": [-1161.5, -526.0],           # Salamander-Tümpel
+	# 6 Maggie auf dem Felsband (rechte Wand, 4,5 m hoch; drei Kanten, siehe KANTEN.band_1 … 3)
+	"band_auf": [-1201.0, -539.0],          # unten vor der ersten Kante
+	"band_zu": [-1196.0, -544.0],           # oben, hier beginnt das ruhige Nähern
+	"band_maggie": [-1196.5, -554.0],       # hier sitzt Maggie
+	"band_lia": [-1200.5, -553.5],          # Lia unten, fängt sie auf
+	"nische6": [-1129.0, -545.0],           # Höhle mit Handabdrücken
+	# 7 zweite Gabelung und das Tor
+	"ritz_1": [-1104.0, -588.0],            # vor der Gabelung (für beide Wege)
+	"gabel2": [-1102.0, -599.0],
+	"gabel2_pfad": [-1086.0, -616.0],       # rechts hinauf, Hirtenpfad
+	"gabel2_bach": [-1112.0, -617.0],       # links dem Bach nach
+	"ritz_2": [-1094.0, -677.0],            # im Durchlass zwischen beiden Wegen (von beiden erreichbar)
+	"ritz_3": [-1088.0, -733.0],            # beide Wege wieder zusammen
+	"gabel2_ende": [-1078.0, -736.0],
+	"drehstein_1": [-1072.5, -735.0], "drehstein_2": [-1071.5, -736.8], "drehstein_3": [-1070.5, -738.6],
+	"ritz_tor": [-1066.0, -742.0],          # der verschlossene Durchgang (G.sperren["ritz_tor"])
+	"ritz_tor_aus": [-1052.0, -744.0],
+	# 8 die Wand mit den Griffen (9 m, Richtung +x)
+	"griffe_unten": [-1001.8, -735.0],
+	"griffe_1": [-1000.4, -735.4], "griffe_2": [-1000.4, -734.5], "griffe_3": [-1000.4, -735.3], "griffe_4": [-1000.4, -736.2], "griffe_5": [-1000.4, -735.4],
+	"griffe_6": [-1000.4, -734.5], "griffe_7": [-1000.4, -733.8], "griffe_8": [-1000.4, -734.7], "griffe_9": [-1000.4, -735.4],
+	"griffe_oben": [-997.6, -735.0],
+	"nische7": [-912.0, -747.0],            # Wasserfall mit Regenbogen
+	# 9 die Felsbrücke; Richtung a → b = (0.707, -0.707), 34 m
+	"bruecke_a": [-924.7, -815.3],
+	"bruecke_b": [-899.3, -840.7],
+	"bruecke_griff": [-900.0, -840.0],      # Kante drüben, an der man hängt
+	"bruecke_unten": [-912.0, -828.0],      # Grund der Schlucht (22 m tiefer)
+	# 10 uralte Höhle
+	"hoehle_ein": [-751.0, -821.5],
+	"hoehle_zeichen": [-731.0, -838.0],     # vor dem grossen Zeichen
+	"wandkarte": [-722.0, -832.0]}          # vor der Karte
+
+## Kletterkanten, alle in Richtung +x: x der Kante, z von … bis, Boden unten / oben (absolut), wie Kapitel 7
+const KANTEN := {
+	"band_1": {"x": -1199.5, "z": [-541.5, -536.5], "unten": 684.4, "oben": 685.9},
+	"band_2": {"x": -1198.0, "z": [-541.5, -536.5], "unten": 685.9, "oben": 687.4},
+	"band_3": {"x": -1196.6, "z": [-546.0, -536.5], "unten": 687.4, "oben": 688.9},
+	"griffe": {"x": -1000.0, "z": [-742.0, -728.0], "unten": 688.0, "oben": 697.0}}
+
+## Höhe der Griffe über O.boden("griffe_unten"); nach Griff 3 und 6 je ein kurzer sicherer Absatz
+const GRIFF_H := [1.5, 2.4, 3.3, 4.2, 5.1, 6.0, 6.9, 7.8, 8.6]
+const GRIFF_ABSATZ := [2.2, 4.9]            # Standhöhe der beiden Absätze (Mitte auf der Linie der Griffe 3 / 6)
+
+## Felsbrücke: Segmente bruecke_1 … n von a nach b; Oberkante aller Segmente = O.bruecke(i).y
+const BRUECKE := {"n": 14, "breit": 3.2}
+const STAMM := {"lang": 12.0, "dick": 0.42}  # Halbmesser 0.42; Mitte über stamm_unten, Oberkante = O.stamm_y()
+const HOEHEN := {"schlucht1": 8.0, "schlucht2": 22.0, "griffe": 9.0}
+
+static var _g = null
+
+
+static func _gel():
+	if _g == null and ResourceLoader.exists("res://scripts/kit_k8_gelaende.gd"):
+		_g = load("res://scripts/kit_k8_gelaende.gd")
+		_g.generate()
+	return _g
+
+
+static func ort(name: String) -> Vector2:
+	if not ANKER.has(name):
+		push_error("kit_k8_orte: kein Ort «%s»" % name)
+		return Vector2.ZERO
+	return Vector2(ANKER[name][0], ANKER[name][1])
+
+
+static func boden(name: String) -> float:
+	"""the floor at a place (absolute, valley height)"""
+	var p := ort(name)
+	return _gel().boden(p.x, p.y) if _gel() != null else 690.0
+
+
+static func reihe(praefix: String) -> Array:
+	"""griffe_1, griffe_2 … as Vector2"""
+	var out := []
+	var i := 1
+	while ANKER.has("%s_%d" % [praefix, i]):
+		out.append(ort("%s_%d" % [praefix, i]))
+		i += 1
+	return out
+
+
+static func griff(i: int) -> Vector3:
+	"""hold i (1 … 9) in the wall: valley x, absolute height, z"""
+	var p := ort("griffe_%d" % i)
+	return Vector3(p.x, boden("griffe_unten") + float(GRIFF_H[i - 1]), p.y)
+
+
+static func bruecke(i: int) -> Vector3:
+	"""the middle of the upper side of segment i (1 … n) of the rock bridge; 0 and n + 1: the ground on both ends"""
+	var a := ort("bruecke_a")
+	var b := ort("bruecke_b")
+	var t := (i - 0.5) / float(BRUECKE["n"])
+	var p := a.lerp(b, clampf(t, 0.0, 1.0))
+	return Vector3(p.x, lerpf(boden("bruecke_a"), boden("bruecke_b"), clampf(t, 0.0, 1.0)) + 0.7 * sin(PI * clampf(t, 0.0, 1.0)), p.y)
+
+
+static func stamm_y() -> float:
+	"""the upper side of the trunk"""
+	return maxf(boden("stamm_a"), boden("stamm_b")) + 0.35
