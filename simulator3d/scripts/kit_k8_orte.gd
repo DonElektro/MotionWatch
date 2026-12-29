@@ -13,54 +13,54 @@ const ANKER := {
 	"durchgang1_aus": [-1218.0, -15.0],     # drüben
 	"nische1": [-1203.0, -33.0],            # Hirtenhütte
 	# 2 Trockenmauern
-	"mauern": [-1254.0, -62.0],
-	"mauer_zeichen": [-1252.0, -71.0],      # Figur steht vor dem ersten Ritzzeichen
-	"pferch": [-1262.0, -76.0],             # Mitte des Steinpferchs
-	"gaemsen": [-1240.0, -84.0],
-	"nische2": [-1201.0, -110.0],           # Murmeltierkolonie
+	"mauern": [-1254.5, -62.0],
+	"mauer_zeichen": [-1252.5, -71.0],      # Figur steht vor dem ersten Ritzzeichen
+	"pferch": [-1264.5, -73.0],             # Mitte des Steinpferchs
+	"gaemsen": [-1243.0, -93.0],
+	"nische2": [-1186.0, -105.0],           # Murmeltierkolonie
 	# 3 Baumstamm über die Schlucht; Richtung a → b = (0.707, -0.707)
 	"stamm_a": [-1180.0, -162.0],
 	"stamm_b": [-1172.0, -170.0],
 	"stamm_unten": [-1176.0, -166.0],       # Grund der Schlucht unter dem Stamm (8 m tiefer)
-	"nische3": [-1143.0, -254.0],           # Tropfsteinhöhle
+	"nische3": [-1149.0, -254.0],           # Tropfsteinhöhle
 	# 4 erste Gabelung
-	"gabel1": [-1207.0, -265.0],
-	"gabel1_hoehle": [-1194.0, -276.0],     # Mund der Höhle (rechts)
-	"gabel1_kristalle": [-1190.0, -304.0],  # grosse Kristallkammer
-	"gabel1_hoehle_aus": [-1164.0, -354.0], # anderer Mund
-	"gabel1_wiese": [-1225.0, -298.0],      # Mitte der Blumenwiese (links)
-	"gabel1_ende": [-1170.0, -366.0],
-	"nische4": [-1120.0, -364.0],           # Blick hinauf zum Horst
-	"horst": [-1112.0, -370.0],
+	"gabel1": [-1208.0, -261.5],
+	"gabel1_hoehle": [-1194.5, -273.5],     # Mund der Höhle (rechts)
+	"gabel1_kristalle": [-1190.0, -301.0],  # grosse Kristallkammer
+	"gabel1_hoehle_aus": [-1163.0, -349.0], # anderer Mund
+	"gabel1_wiese": [-1237.0, -297.0],      # Mitte der Blumenwiese (links)
+	"gabel1_ende": [-1170.0, -362.0],
+	"nische4": [-1110.0, -354.0],           # Blick hinauf zum Horst
+	"horst": [-1100.0, -360.5],
 	# 5 Geröllrutsche
-	"rutsch_oben": [-1140.7, -423.2],
-	"rutsch_fels_1": [-1148.3, -437.8], "rutsch_fels_2": [-1158.6, -442.2], "rutsch_fels_3": [-1161.5, -453.5],
-	"rutsch_fels_4": [-1171.2, -461.1], "rutsch_fels_5": [-1171.9, -472.7],
-	"rutsch_unten": [-1178.0, -486.0],
-	"nische5": [-1161.5, -526.0],           # Salamander-Tümpel
+	"rutsch_oben": [-1139.2, -413.0],
+	"rutsch_fels_1": [-1149.2, -425.6], "rutsch_fels_2": [-1157.0, -435.4], "rutsch_fels_3": [-1162.2, -446.3],
+	"rutsch_fels_4": [-1172.5, -453.5], "rutsch_fels_5": [-1169.8, -466.2],
+	"rutsch_unten": [-1182.0, -485.0],
+	"nische5": [-1154.5, -519.5],           # Salamander-Tümpel
 	# 6 Maggie auf dem Felsband (rechte Wand, 4,5 m hoch; drei Kanten, siehe KANTEN.band_1 … 3)
-	"band_auf": [-1201.0, -539.0],          # unten vor der ersten Kante
-	"band_zu": [-1196.0, -544.0],           # oben, hier beginnt das ruhige Nähern
-	"band_maggie": [-1196.5, -554.0],       # hier sitzt Maggie
-	"band_lia": [-1200.5, -553.5],          # Lia unten, fängt sie auf
-	"nische6": [-1129.0, -545.0],           # Höhle mit Handabdrücken
+	"band_auf": [-1200.9, -538.5],          # unten vor der ersten Kante
+	"band_zu": [-1194.3, -543.5],           # oben, hier beginnt das ruhige Nähern
+	"band_maggie": [-1194.2, -553.0],       # hier sitzt Maggie
+	"band_lia": [-1198.6, -553.5],          # Lia unten, fängt sie auf
+	"nische6": [-1115.0, -541.0],           # Höhle mit Handabdrücken
 	# 7 zweite Gabelung und das Tor
-	"ritz_1": [-1104.0, -588.0],            # vor der Gabelung (für beide Wege)
-	"gabel2": [-1102.0, -599.0],
-	"gabel2_pfad": [-1086.0, -616.0],       # rechts hinauf, Hirtenpfad
-	"gabel2_bach": [-1112.0, -617.0],       # links dem Bach nach
-	"ritz_2": [-1094.0, -677.0],            # im Durchlass zwischen beiden Wegen (von beiden erreichbar)
-	"ritz_3": [-1088.0, -733.0],            # beide Wege wieder zusammen
+	"ritz_1": [-1104.0, -583.5],            # vor der Gabelung (für beide Wege)
+	"gabel2": [-1100.0, -593.0],
+	"gabel2_pfad": [-1084.0, -611.0],       # rechts hinauf, Hirtenpfad
+	"gabel2_bach": [-1109.0, -610.5],       # links dem Bach nach
+	"ritz_2": [-1091.0, -693.3],            # im Durchlass zwischen beiden Wegen (von beiden erreichbar)
+	"ritz_3": [-1090.0, -737.0],            # beide Wege wieder zusammen
 	"gabel2_ende": [-1078.0, -736.0],
 	"drehstein_1": [-1072.5, -735.0], "drehstein_2": [-1071.5, -736.8], "drehstein_3": [-1070.5, -738.6],
 	"ritz_tor": [-1066.0, -742.0],          # der verschlossene Durchgang (G.sperren["ritz_tor"])
 	"ritz_tor_aus": [-1052.0, -744.0],
 	# 8 die Wand mit den Griffen (9 m, Richtung +x)
-	"griffe_unten": [-1001.8, -735.0],
-	"griffe_1": [-1000.4, -735.4], "griffe_2": [-1000.4, -734.5], "griffe_3": [-1000.4, -735.3], "griffe_4": [-1000.4, -736.2], "griffe_5": [-1000.4, -735.4],
-	"griffe_6": [-1000.4, -734.5], "griffe_7": [-1000.4, -733.8], "griffe_8": [-1000.4, -734.7], "griffe_9": [-1000.4, -735.4],
+	"griffe_unten": [-1002.1, -735.0],
+	"griffe_1": [-1001.1, -735.4], "griffe_2": [-1001.0, -734.5], "griffe_3": [-1000.9, -735.3], "griffe_4": [-1000.8, -736.2], "griffe_5": [-1000.6, -735.4],
+	"griffe_6": [-1000.5, -734.5], "griffe_7": [-1000.4, -733.8], "griffe_8": [-1000.3, -734.7], "griffe_9": [-1000.2, -735.4],
 	"griffe_oben": [-997.6, -735.0],
-	"nische7": [-912.0, -747.0],            # Wasserfall mit Regenbogen
+	"nische7": [-902.5, -740.5],            # Wasserfall mit Regenbogen
 	# 9 die Felsbrücke; Richtung a → b = (0.707, -0.707), 34 m
 	"bruecke_a": [-924.7, -815.3],
 	"bruecke_b": [-899.3, -840.7],
@@ -73,10 +73,10 @@ const ANKER := {
 
 ## Kletterkanten, alle in Richtung +x: x der Kante, z von … bis, Boden unten / oben (absolut), wie Kapitel 7
 const KANTEN := {
-	"band_1": {"x": -1199.5, "z": [-541.5, -536.5], "unten": 684.4, "oben": 685.9},
-	"band_2": {"x": -1198.0, "z": [-541.5, -536.5], "unten": 685.9, "oben": 687.4},
-	"band_3": {"x": -1196.6, "z": [-546.0, -536.5], "unten": 687.4, "oben": 688.9},
-	"griffe": {"x": -1000.0, "z": [-742.0, -728.0], "unten": 688.0, "oben": 697.0}}
+	"band_1": {"x": -1199.5, "z": [-541.5, -535.5], "unten": 684.1, "oben": 685.6},
+	"band_2": {"x": -1197.5, "z": [-541.5, -535.5], "unten": 685.6, "oben": 687.2},
+	"band_3": {"x": -1195.5, "z": [-547.0, -535.5], "unten": 687.2, "oben": 688.8},
+	"griffe": {"x": -1000.0, "z": [-742.0, -728.0], "unten": 688.4, "oben": 697.1}}
 
 ## Höhe der Griffe über O.boden("griffe_unten"); nach Griff 3 und 6 je ein kurzer sicherer Absatz
 const GRIFF_H := [1.5, 2.4, 3.3, 4.2, 5.1, 6.0, 6.9, 7.8, 8.6]
