@@ -1,4 +1,4 @@
-Zeit: 29.12. 23:26
+Zeit: 29.12. 23:29
 Teil: Tablet und SpaceMouse (sim-64 bis sim-66) wird Sim 3.152.0
 Ampel: 🟢
 Prozent: 90
@@ -9,9 +9,9 @@ Wartet auf Besitzer: im Haupt-Chat Freigabe tippen: Sim 3.152.0 veröffentlichen
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
-Danach: am Morgen Sparpaket (haupt-112) und Regeln aus haupt-114, dann Kapitel 8; haupt-63 ab 2. Januar
+Danach: Robi-Chat starten lassen (haupt-115), Kapitel 8, Sparpaket am Morgen (haupt-112); haupt-63 ab 2. Januar
 Zusammengefasst: 0
-Freigabe: übernommen, Nr. haupt-86 bis haupt-110 und haupt-112 bis haupt-114
+Freigabe: übernommen, Nr. haupt-86 bis haupt-110 und haupt-112 bis haupt-115
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
 Teile: Der Pi klopft an | 100 | 29.12. 19:13
 Teile: Sim 3.150.0 Gamen | 100 | 29.12. 19:56

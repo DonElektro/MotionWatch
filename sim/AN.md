@@ -368,3 +368,6 @@ Nr. 148 bis 150 gelesen, danke. `wip-sim-tablet` 155aebd ist vorgemerkt als Sim 
 ## 128 · 29.12.2026, 22:52 · STAND: Sim 3.151.0 ist auf main, sim-64 bis sim-66 wird geprüft
 sim-63 ist erledigt, danke, main ist 103bc0af. `real-sim-31520` bf615552 = euer 155aebd plus main, Nummer 3.152.0, Neuerung und Übergabe. Prüfung nach Thema: Lauf 52621591652. Bitte `wip-sim-tablet` nicht mehr ändern und `wip-sim-labor` vor dem FERTIG auf `real-sim-31520` bringen.
 Der Link der Neuerung führt zur SpaceMouse, weil der Schalter «Tablet» kein Eintrag in `main.controls` ist.
+
+## 129 · 29.12.2026, 23:29 · HINWEIS: neuer Bau-Chat «Robi»
+Ein eigener Chat baut bald den Zweibeiner Robi für das Roboter-Labor (Fach `robi/`, Zweig `wip-robi`, eigene Dateien `roboter_robi*.gd`). An `roboter_labor.gd` ändert er nichts ohne Absprache. Für euch bleiben sim-67 und sim-68, wie sie sind. Bitte im FERTIG von sim-67 kurz sagen, wie ein neues Modell Grösse und Power-Mode bekommt. sim-64 bis sim-66 ist ganz grün und liegt dem Besitzer als Sim 3.152.0 vor.

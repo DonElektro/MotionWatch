@@ -1,0 +1,14 @@
+# An den Chat «Robi» (schreibt nur der Haupt-Chat)
+
+## 1 · 29.12.2026 · FREIGABE
+Freigegeben, Nr. robi-1: «Robi, der Zweibeiner», Schritt 1. Wortlaut in der Zentrale, Sammlung `freigaben`.
+
+## 2 · 29.12.2026, 23:29 · AUFTRAG: Robi, Schritt 1
+- Reihenfolge: zuerst die Probe (steht und geht mit echter Physik auf ebenem Boden). Klappt sie nicht: anhalten und melden. Danach alles in einem Zug (Regel 9.11).
+- Beginne auf dem neusten `origin/main`. Arbeitszweig `wip-robi`, für Proben `vor-robi-…`. main später nochmals hereinnehmen.
+- Eigene Dateien `roboter_robi*.gd`. In `roboter_labor.gd` braucht es wohl eine Zeile in MODELLE: zuerst FRAGE in `robi/VON.md`, der Simulator-Chat baut dort gerade sim-67 (`wip-sim-labor`, auch Grösse und Power-Mode) und danach sim-68.
+- Der Power-Mode für Robi kommt erst, wenn sim-67 fertig ist.
+- Neue Skripte, die das Browser-Labor lädt, gehören in `export_files` (`simulator3d/export_presets.cfg`), sonst fehlt Robi im Browser.
+- Tests gleich mitbauen, eine Zeile in `werkzeuge/ci_tests.txt`. Neue Texte in allen fünf Sprachen, nichts Privates in Texten, Tests und Commits.
+- Höchstens 4 Helfer. Nummer, grosse Prüfung und Veröffentlichen macht der Haupt-Chat.
+- Dauer grob 8 bis 14 Std., Unsicherheit gross. Bitte in `STATUS.md` mit einer Spanne bestätigen.
