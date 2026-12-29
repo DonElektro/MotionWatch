@@ -11,6 +11,8 @@ extends CanvasLayer
 const T = preload("res://scripts/i18n.gd")
 const UI = preload("res://scripts/ui_style.gd")
 const KF = preload("res://scripts/kacheln_fenster.gd")
+const KPause = preload("res://scripts/kit_pause.gd")            # Nr. sim-62: was in der Pause steht
+const Anzeigen = preload("res://scripts/spiel_anzeigen.gd")
 
 const SEPIA := """
 shader_type canvas_item;
@@ -57,13 +59,11 @@ var _meter_lab: Label
 var _toast: Label
 var _toast_bis := 0.0
 var _menu: PanelContainer
-var _menu_gitter: GridContainer
 var _menu_inhalt: VBoxContainer         # das Pausenmenü selbst; das Fundbuch ersetzt es im gleichen Fenster
 var _fundbuch = null                    # kit_fundbuch.gd, nur solange es offen ist
 var _fundbuch_btn: Button
 var _funde_n := 0                       # so viele Funde sind schon ins Fundbuch gemerkt (kit_stand.gd)
 var _kinder_schalter: CheckButton = null
-const Pflanzen = preload("res://scripts/pflanzen_spiel.gd")
 var _pflanzen_wahl: Control = null       # «Pflanzen im Spiel» im Pausenmenü (Nr. sim-37)
 var _y_schalter: CheckButton                # «Y umkehren» im Pausenmenü (padmap.y_schalter)
 var _hilfe: Label
@@ -257,84 +257,11 @@ func _rund(text: String, col: Color) -> Button:
 
 
 func _bau_menu() -> void:
-	_menu = PanelContainer.new()
-	_menu.add_theme_stylebox_override("panel", UI.box(Color(0.05, 0.07, 0.1, 0.94), Color(1, 0.8, 0.45, 0.6), 16, 18, 1))
+	_menu = preload("res://scripts/spiel_pause.gd").bauen(kit.main, KPause.angaben(kit))   # Nr. sim-62: überall dieselbe Pause
 	_menu.visible = false
 	root.add_child(_menu)
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 10)
-	_menu.add_child(v)
-	_menu_inhalt = v
-	var t := _label(22, Color(1, 0.9, 0.7))
-	t.text = T.t("Pause")
-	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(t)
-	KF.titel(t)
-	_menu_gitter = GridContainer.new()                       # Handy quer (niedrig): zwei Spalten, sonst passt es nicht ins Bild
-	_menu_gitter.columns = 1
-	_menu_gitter.add_theme_constant_override("h_separation", 10)
-	_menu_gitter.add_theme_constant_override("v_separation", 10)
-	v.add_child(_menu_gitter)
-	for e in [["Weiterspielen", func(): kit.pause(false)], ["Zum letzten Checkpoint", func(): kit.pause(false); kit.figur.zurueck()],
-			["Steuerung", func(): hilfe_zeigen(not hilfe_panel.visible)]]:
-		var b := Button.new()
-		b.text = T.t(str(e[0]))
-		b.custom_minimum_size = Vector2(260, 46)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.pressed.connect(e[1])
-		if str(e[0]) == "Steuerung":                           # «Steuerung» und «Fundbuch» teilen sich eine Zeile: das Menü wird nicht höher
-			_pflanzen_wahl = Pflanzen.wahl(kit.main)           # Nr. sim-37: im Gitter, am Handy quer hat es darunter keinen Platz mehr
-			_pflanzen_wahl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			_pflanzen_wahl.set_meta("k_feld", true)
-			_menu_gitter.add_child(_pflanzen_wahl)
-			var zeile := HBoxContainer.new()
-			zeile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			zeile.add_theme_constant_override("separation", 10)
-			_menu_gitter.add_child(zeile)
-			_fundbuch_btn = Button.new()
-			_fundbuch_btn.name = "fundbuch_auf"
-			_fundbuch_btn.text = T.t("Fundbuch")
-			_fundbuch_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			_fundbuch_btn.pressed.connect(func(): fundbuch(true))
-			KF.kachel(b, "pad")
-			KF.kachel(_fundbuch_btn, "book")
-			b.custom_minimum_size = Vector2(120, 46)
-			_fundbuch_btn.custom_minimum_size = Vector2(120, 46)
-			zeile.add_child(b)
-			zeile.add_child(_fundbuch_btn)
-			continue
-		_menu_gitter.add_child(b)
-		if str(e[0]) == "Weiterspielen":
-			b.set_meta("k_blau", true)                         # («Kacheln»: the blue main button)
-		else:
-			KF.kachel(b, "flag")
-		if str(e[0]) == "Weiterspielen":                       # stuck in one step (kit_abenteuer.gd stecken_s(), 90 s or its «fest_s»): the way out
-			_abschnitt_btn = Button.new()
-			_abschnitt_btn.text = T.t("⏭ Zum nächsten Abschnitt springen")
-			_abschnitt_btn.custom_minimum_size = Vector2(260, 46)
-			_abschnitt_btn.pressed.connect(func(): kit.abschnitt_springen())
-			_abschnitt_btn.visible = false
-			UI.primary(_abschnitt_btn)
-			_abschnitt_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			_menu_gitter.add_child(_abschnitt_btn)
-	if kit.main.get("padmap") != null:                         # 23.12.2026: derselbe Schalter wie Mover › Controller
-		_y_schalter = kit.main.padmap.y_schalter()
-		v.add_child(_y_schalter)
-	_kinder_schalter = CheckButton.new()                       # ein Schalter: man sieht, was gerade gilt
-	_kinder_schalter.name = "kindermodus"
-	_kinder_schalter.text = T.t("Kindermodus")
-	_kinder_schalter.custom_minimum_size = Vector2(0, 44)
-	_kinder_schalter.toggled.connect(func(on: bool):
-		if on != bool(kit.kinder):
-			kit.kinder_umschalten())
-	v.add_child(_kinder_schalter)
-	var be := Button.new()                                     # Pausenmenüs überall gleich: zuunterst «Beenden», danach «Spielen»
-	be.name = "beenden"
-	be.text = T.t("Beenden")
-	be.custom_minimum_size = Vector2(260, 46)
-	be.pressed.connect(func(): kit.zum_menue())
-	v.add_child(be)
-	KF.kachel(be, "power")
+	_menu_inhalt = _menu.inhalt
+	_menu_zeiger()
 	_hilfe = _label(14, Color(0.85, 0.9, 0.95))
 	_hilfe.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_hilfe.custom_minimum_size = Vector2(260, 0)
@@ -352,8 +279,24 @@ func _bau_menu() -> void:
 	hv.add_child(hilfe_griff)
 	hv.add_child(_hilfe)
 	_hilfe.visible = true
-	KF.fenster(kit.main, _menu, {"flach": func(): return KF.quer(_menu), "schalter2": true, "nach": _menu_ort, "bauen": _fundbuch_neu})
 	KF.fenster(kit.main, hilfe_panel, {"nach": _hilfe_ort})
+
+
+func _menu_zeiger() -> void:
+	"""die Knöpfe der Pause, nach denen andere fragen"""
+	_y_schalter = _menu.find_child("y_umkehren", true, false)
+	_kinder_schalter = _menu.find_child("kindermodus", true, false)
+	_pflanzen_wahl = _menu.find_child("pflanzen_spiel", true, false)
+	_fundbuch_btn = _menu.find_child("fundbuch_auf", true, false)
+	_abschnitt_btn = _menu.find_child("abschnitt", true, false)      # (nur mit Angebot, sonst null)
+
+
+func zurueck() -> bool:
+	"""B am Controller: das Fundbuch oder eine Seite der Pause zu; false = schon im Hauptmenü"""
+	if _fundbuch != null:
+		fundbuch(false)
+		return true
+	return _menu.zurueck()
 
 
 func fundbuch(on: bool) -> void:
@@ -385,33 +328,11 @@ func _fundbuch_neu() -> void:
 
 
 func _menu_ort() -> void:
-	_menu_gitter.columns = 2 if _vs().y < 480.0 and _vs().x >= 600.0 and not UI.kacheln else 1
-	for b in [_menu_gitter, _menu_gitter.get_parent()]:       # Handy quer: enger, damit auch «Zum nächsten Abschnitt springen» noch Platz hat
-		b.add_theme_constant_override("v_separation" if b is GridContainer else "separation", 6 if KF.quer(_menu) else 10)
+	"""den Platz rechnet spiel_pause.gd; das Fundbuch im selben Feld sagt seine Grösse selbst"""
 	if _fundbuch != null:
 		_fundbuch.anpassen(_vs())
-	if _pflanzen_wahl != null:                                # («Kacheln»: eine Reihe für sich, nur quer neben «Zum letzten Checkpoint», wenn sie passt)
-		if KF.quer(_menu) and _abschnitt_btn.visible and _pflanzen_wahl.get_combined_minimum_size().x <= 299.0:
-			_pflanzen_wahl.remove_meta("k_voll")
-		else:
-			_pflanzen_wahl.set_meta("k_voll", true)
-	if UI.kacheln:
-		_schalter_hoehe()
-		KF.mitte(_menu, 640.0 if _fundbuch != null or KF.quer(_menu) else 420.0)
-		return
-	_menu.size = Vector2.ZERO
-	_menu.position = (_vs() - _menu.get_combined_minimum_size()) * 0.5
-
-
-func _schalter_hoehe() -> void:
-	"""«Kacheln»: die Schalter merken sich sonst die Höhe ihres Texts von einem schmaleren Platz (130 statt 56 px)"""
-	for i in 3:
-		await get_tree().process_frame
-		if not UI.kacheln or not _menu.visible:
-			return
-		for b in [_y_schalter, _kinder_schalter]:
-			if b != null:
-				b.update_minimum_size()
+		_fundbuch.rolle.custom_minimum_size.x = minf(_vs().x - 56.0, 620.0)
+	_menu._ort()
 
 
 func _hilfe_text() -> String:
@@ -597,9 +518,9 @@ func tick(real_dt: float) -> void:
 	(_bars[1] as ColorRect).position = Vector2(0, s.y - bh)
 	var film: bool = kit.regie.film_an
 	var spiel: bool = kit.spielt() and not film
-	_setz("ziel_v", spiel and kit.ziel_text != "", func(v): _ziel_box.visible = v)
+	_setz("ziel_v", spiel and kit.ziel_text != "" and Anzeigen.an(kit.main, "ziel", KPause.lage(kit)), func(v): _ziel_box.visible = v)
 	_setz("ziel", kit.ziel_text, func(v): _ziel.text = v; _ziel_box.size = Vector2.ZERO)
-	_kompass.visible = spiel
+	_kompass.visible = spiel and Anzeigen.an(kit.main, "kompass", KPause.lage(kit))
 	if spiel:
 		_kompass.queue_redraw()
 	_pause_btn.visible = not film and not _menu.visible
@@ -713,18 +634,15 @@ func _karten_weg(weg: bool) -> void:
 func menu(on: bool) -> void:
 	if on != _menu.visible:
 		_karten_weg(on)
+	_menu.angaben["zeile"] = kit.ziel_text                    # (beim Gamen ist das Ziel nicht immer im Bild)
 	_menu.visible = on
 	fundbuch(false)
 	if on:
 		_hilfe.text = _hilfe_text()
+		_menu.auffrischen()
 	if _kinder_schalter != null:
 		_kinder_schalter.set_pressed_no_signal(bool(kit.kinder))
-	if _abschnitt_btn != null:
-		_abschnitt_btn.visible = on and bool(kit.abschnitt_angebot)
-	if _y_schalter != null:
-		_y_schalter.set_pressed_no_signal(bool(kit.main.pad_inv_y))
-	if _pflanzen_wahl != null:
-		Pflanzen.zeigen(_pflanzen_wahl, kit.main)
+	_menu_zeiger()
 	hilfe_panel.visible = false
 	_menu_ort()
 

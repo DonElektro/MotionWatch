@@ -198,6 +198,11 @@ func person_on() -> bool:
 	return on and person != null and bool(person.active)
 
 
+func pause_umschalten() -> void:
+	"""Start am Controller (padmap.gd erkunden_pause): die Pause beim Gamen (erkunden_pause.gd)"""
+	person.pause.umschalten()
+
+
 func person_ok() -> bool:
 	"""may the button be shown (no measurement, no game round …)?"""
 	return Person.why_not(main) == ""

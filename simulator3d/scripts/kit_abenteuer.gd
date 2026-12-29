@@ -1272,9 +1272,7 @@ func _process(dt: float) -> void:
 		ein = {}
 		if main.padmap != null:
 			main.padmap.karten_tick(hud._menu if phase == "pause" else hud._ende, main.padmap.devices(), func():
-				if phase == "pause" and hud._fundbuch != null:            # B in the book: back to the pause menu (Besitzer 25.12.2026)
-					hud.fundbuch(false)
-				elif phase == "pause":
+				if phase == "pause" and not hud.zurueck():                # B in the book or on a page: back to the pause menu first (25.12.2026)
 					pause(false))
 	elif hud != null and hud.wahl_offen() and main.padmap != null:      # Nr. sim-56: eine Entscheidung im Kapitel auch mit dem Controller
 		main.padmap.karten_tick(hud._wahl_panel, main.padmap.devices(), Callable())

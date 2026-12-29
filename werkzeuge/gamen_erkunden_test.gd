@@ -154,6 +154,7 @@ func _run() -> void:
 	await _pause_frei()
 	await _mover()
 	await _handy()
+	await _kapitel()
 	main.gamen.waehlen("testen")
 	main.explore.set_on(false)
 	if errs.is_empty():
@@ -259,9 +260,12 @@ func _pause_frei() -> void:
 	await taste(KEY_W, false)
 	ok("in der Pause steht die Figur", a.distance_to(p.figur.pos()) < 0.1)
 	var f: Control = p.pause.fenster
-	for n in ["weiter", "karte", "optionen", "beenden", "steuerung", "y_umkehren", "pflanzen_spiel", "tempo", "belegung", "ex_blinki", "ex_kraft_echt"]:
-		if n != "tempo" or ex.Person.schnell_an(main):
-			ok("Pause: «%s» ist da" % n, finde(f, n) != null)
+	for n in ["weiter", "karte", "optionen", "beenden", "steuerung", "y_umkehren", "pflanzen_spiel", "belegung", "ex_blinki", "ex_kraft_echt", "fenster_zeigen",
+			"camp", "rucksack", "figur", "wechsel", "hund"]:
+		ok("Pause: «%s» ist da" % n, finde(f, n) != null)
+	f.zeige("optionen")
+	await tippen(KEY_ESCAPE)
+	ok("Esc auf einer Seite: nur eine Seite zurück", p.pause.offen() and f.seite == "haupt")
 	await tippen(KEY_ESCAPE)
 	ok("Esc: weiter", not p.pause.offen() and ex.on)
 	p.ruhe.knopf.pressed.emit()
@@ -396,6 +400,71 @@ func _handy() -> void:
 	await gross(PC)
 
 
+# ---- Karte des Grossvaters -------------------------------------------------------------------------------------------------------
+func _kapitel_los() -> bool:
+	main.control({"action": "kit", "do": "start", "kapitel": 1, "rolle": "tochter", "name": "Nina", "touch": false, "kette": false, "speichern": false})
+	await bis(func(): return main.kit != null and main.kit.running and main.kit.phase in ["spiel", "film"])
+	for i in 60:
+		if main.kit.phase == "film":
+			main.control({"action": "kit", "do": "skip"})
+		await wait(0.2)
+		if main.kit.phase == "spiel" and i > 8:
+			return true
+	return false
+
+
+func _kapitel() -> void:
+	print("Gamen, Kapitel 1")
+	main.explore.set_on(false)
+	ok("Kapitel 1 läuft", await _kapitel_los())
+	var k = main.kit
+	var h = k.hud
+	main.spiel_anzeigen = "aus"
+	await wait(0.3)
+	ok("Anzeigen «Aus»: Ziel und Kompass weg, Pause da", not h._ziel_box.visible and not h._kompass.visible and h._pause_btn.visible)
+	main.spiel_anzeigen = "immer"
+	await wait(0.3)
+	ok("Anzeigen «Immer»: Ziel links oben, Kompass Mitte, Pause rechts", h._ziel_box.visible and h._kompass.visible and h._ziel_box.get_global_rect().end.x < h._kompass.position.x
+			and h._kompass.get_global_rect().end.x < h._pause_btn.position.x)
+	main.spiel_anzeigen = "aus"
+	main.gamen.waehlen("testen")
+	await wait(0.3)
+	ok("«MoveEye testen»: Ziel und Kompass wie immer da", h._ziel_box.visible and h._kompass.visible)
+	main.gamen.waehlen("gamen")
+	main.spiel_anzeigen = "auto"
+	await tippen(KEY_ESCAPE)
+	ok("Esc: Pause", k.phase == "pause" and h._menu.visible)
+	for n in ["weiter", "karte", "spielstand", "optionen", "beenden", "checkpoint", "fundbuch_auf", "steuerung", "y_umkehren", "pflanzen_spiel", "kindermodus"]:
+		ok("Pause im Kapitel: «%s» ist da" % n, finde(h._menu, n) != null)
+	ok("ohne Angebot kein «Zum nächsten Abschnitt springen»", h._abschnitt_btn == null)
+	ok("die Steuerung steht unter Optionen", str(finde(h._menu, "steuerung_text").text) == h._hilfe_text())
+	h._menu.zeige("steuerung")
+	await tippen(KEY_ESCAPE)
+	ok("Esc auf einer Seite: eine Seite zurück, die Pause bleibt", k.phase == "pause" and h._menu.seite == "optionen")
+	ok("B: zuerst die Seite", h.zurueck() and h._menu.seite == "haupt" and not h.zurueck())
+	var ki: bool = k.kinder
+	(finde(h._menu, "kindermodus") as CheckButton).button_pressed = not ki
+	ok("Kindermodus schaltet", bool(k.kinder) != ki)
+	(finde(h._menu, "kindermodus") as CheckButton).button_pressed = ki
+	(finde(h._menu, "fundbuch_auf") as Button).pressed.emit()
+	await wait(0.3)
+	ok("Fundbuch im selben Feld, B schliesst es", h._fundbuch != null and not h._menu_inhalt.visible and h.zurueck() and h._fundbuch == null and h._menu_inhalt.visible)
+	(finde(h._menu, "weiter") as Button).pressed.emit()
+	await wait(0.2)
+	ok("Weiter", k.phase == "spiel" and not h._menu.visible)
+	k.abschnitt_angebot = true
+	k.pause(true)
+	await wait(0.2)
+	ok("steckt man fest: «Zum nächsten Abschnitt springen» zuoberst", h._abschnitt_btn != null and h._abschnitt_btn.is_visible_in_tree() and h._abschnitt_btn.get_index() == 0)
+	for g in [HANDY, QUER, PC]:
+		await gross(g)
+		var r: Rect2 = h._menu.get_global_rect()
+		ok("%s: die Pause passt ins Bild %s" % [g, Rect2i(r)], Rect2(Vector2.ZERO, Vector2(g)).encloses(r))
+	k.pause(false)
+	k.stop()
+	await wait(1.0)
+
+
 # ---- Bilder ------------------------------------------------------------------------------------------------------------------------
 func _foto(datei: String) -> void:
 	await wait(0.5)
@@ -429,14 +498,7 @@ func _bilder(o: String) -> void:
 
 
 func _bilder_kapitel(o: String) -> void:
-	main.control({"action": "kit", "do": "start", "kapitel": 1, "rolle": "tochter", "name": "Nina", "touch": false, "kette": false, "speichern": false})
-	await bis(func(): return main.kit != null and main.kit.running and main.kit.phase in ["spiel", "film"])
-	for i in 40:
-		if main.kit.phase == "film":
-			main.control({"action": "kit", "do": "skip"})
-		await wait(0.5)
-		if main.kit.phase == "spiel" and i > 8:
-			break
+	await _kapitel_los()
 	for g in [["pc", PC], ["handy", HANDY]]:
 		await gross(g[1])
 		main.kit.hud.touch = g[0] == "handy"

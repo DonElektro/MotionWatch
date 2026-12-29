@@ -9,7 +9,7 @@ extends Node
 const T = preload("res://scripts/i18n.gd")
 const Anzeigen = preload("res://scripts/spiel_anzeigen.gd")
 const Pause = preload("res://scripts/spiel_pause.gd")
-const AUGE_S := 3.0                  # s: so lange steht «Nicht im Bild von MoveEye» nach einem Wechsel
+const Karte = preload("res://scripts/spiel_karte.gd")
 const KNAPP := 30.0                  # %: darunter erscheinen die Balken (Kraft, Hunger, Durst, Wärme)
 const ERLAUBT := ["ui_up", "ui_down", "ui_left", "ui_right", "ui_accept", "ui_focus_next", "ui_focus_prev"]
 
@@ -18,8 +18,6 @@ var main
 var fenster: Control = null          # spiel_pause.gd, nur solange die Pause offen ist
 var _layer: CanvasLayer
 var _dunkel: ColorRect
-var _auge_alt := ""
-var _auge_t := -100.0
 
 
 func _ready() -> void:
@@ -73,26 +71,22 @@ func leiste(was: String) -> bool:
 		"stick_bild", "camp":
 			return not finger()
 	var st := Anzeigen.stufe(main)
-	if st != "auto":
-		return st == "aus" and not (was == "hund" and person.hund_steuert())
 	var sa = person.sachen
 	match was:
-		"kompass", "uhr":
+		"kompass", "uhr":                                     # (die Uhr geht mit dem Kompass)
 			return not Anzeigen.an(main, "kompass", {"wert": _ziel(), "steht": _steht()})
 		"ziel":
 			return not Anzeigen.an(main, "ziel", {"wert": _ziel(), "steht": _steht()})
 		"kraft":
-			return minf(minf(sa.kraft, sa.hunger), minf(sa.durst, sa.waerme)) >= KNAPP and not sa.verletzt
+			var knapp: bool = minf(minf(sa.kraft, sa.hunger), minf(sa.durst, sa.waerme)) < KNAPP or sa.verletzt
+			return st == "aus" or st == "auto" and not knapp
 		"auge":
 			var z := str(person.begleiter.auge.zustand)
-			if z != _auge_alt:
-				_auge_alt = z
-				_auge_t = main.now()
-			return z != "open" and main.now() - _auge_t > AUGE_S
-		"blinki":
-			return main.now() >= float(person.begleiter._bl_bis)   # nur mit einem Satz
-		"hund":
-			return not person.hund_steuert() and main.now() >= float(person.hund.zeig_bis)
+			return not Anzeigen.an(main, "auge", {"wert": z, "wichtig": z == "open" and st == "auto"})
+		"blinki":                                             # nur mit einem Satz
+			return not Anzeigen.an(main, "blinki", {"wert": person.begleiter._bl_txt.text if main.now() < float(person.begleiter._bl_bis) else ""})
+		"hund":                                               # als Hund oder kurz nach T
+			return not Anzeigen.an(main, "hund", {"wert": "T" if main.now() < float(person.hund.zeig_bis) else "", "wichtig": person.hund_steuert()})
 	return false
 
 
@@ -123,7 +117,6 @@ func zeigen(v: bool) -> void:
 		person.camp.menu(false)
 		fenster = Pause.bauen(main, _angaben())
 		_layer.add_child(fenster)
-		fenster.auffrischen()
 	else:
 		fenster.queue_free()
 		fenster = null
@@ -131,7 +124,7 @@ func zeigen(v: bool) -> void:
 
 
 func zurueck() -> void:
-	"""Esc / B: zuerst die offene Unterseite, dann die Pause"""
+	"""Esc: zuerst die offene Unterseite, dann die Pause"""
 	if offen() and not fenster.zurueck():
 		zeigen(false)
 
@@ -157,52 +150,53 @@ func _ende() -> void:
 
 func _angaben() -> Dictionary:
 	var ex = person.ex
+	var als_figur: bool = ex.person_on()
 	var extras := []
-	if ex.person_on():
-		extras = [[T.t("Camp"), "tree", _dann(func(): person.camp.menu(true)), false],
-				[T.t("Rucksack"), "box", _dann(func(): person.sachen.menu(true)), false],
-				[T.t("Figur gestalten"), "person", _dann(func(): ex.figur_gestalten(true)), false],
-				[T.t("Mover"), "car", _dann(func(): ex.set_person(false)), false],
+	if als_figur:
+		extras = [[T.t("Camp"), "tree", _dann(func(): person.camp.menu(true)), false, "camp"],
+				[T.t("Rucksack"), "box", _dann(func(): person.sachen.menu(true)), false, "rucksack"],
+				[T.t("Figur gestalten"), "person", _dann(func(): ex.figur_gestalten(true)), false, "figur"],
+				[T.t("Mover"), "car", _dann(func(): ex.set_person(false)), false, "wechsel"],
 				[T.t("Person steuern") if person.hund.steuert else T.t("Hund steuern"), "person",
-						_dann(func(): person.hund.umschalten(not person.hund.steuert)), false]]
+						_dann(func(): person.hund.umschalten(not person.hund.steuert)), false, "hund"]]
 	elif ex.person_ok():
-		extras = [[T.t("Person"), "person", _dann(func(): ex.set_person(true)), false]]
-	return {"spiel": "erkunden", "zeile": person.touren.zeile() if ex.person_on() and person.touren != null else "",
-			"weiter": func(): zeigen(false), "ende": beenden, "text": func(): return ex._help(),
-			"extras": extras, "karte": null, "spielstand": false, "optionen": {"spiel": _optionen(), "anzeigen": []}}
+		extras = [[T.t("Person"), "person", _dann(func(): ex.set_person(true)), false, "wechsel"]]
+	var a := {"spiel": "erkunden", "zeile": person.touren.zeile() if als_figur and person.touren != null else "",
+			"weiter": func(): zeigen(false), "ende": beenden, "text": func(): return ex._help(), "extras": extras, "spielstand": false,
+			"optionen": {"spiel": [] if als_figur else [_tempo()], "steuerung": [_belegung()] if als_figur else []}}
+	if not als_figur:
+		a["karte"] = _karte_mover
+	return a
 
 
-func _optionen() -> Array:
-	var ex = person.ex
-	var out := []
-	if not ex.person_on() or ex.Person.schnell_an(main):      # «Tempo» / «Rennen» der Leiste, mit denselben Texten
-		var b := Button.new()
-		b.name = "tempo"
-		b.custom_minimum_size = Vector2(0, 46)
-		b.text = ex._btn_speed.text
-		b.pressed.connect(func():
-			ex._btn_speed.pressed.emit()
-			b.text = ex._btn_speed.text)
-		out.append(b)
-	if ex.person_on():
-		var t := Button.new()
-		t.name = "belegung"
-		t.custom_minimum_size = Vector2(0, 46)
-		t.text = T.t("Belegung …")
-		t.pressed.connect(_dann(func(): person.tasten.belegung(true)))
-		out.append(t)
-	for e in [["ex_kraft_echt", "Kraft, Hunger, Durst, Kälte: «Echt» (aus = «Entspannt»)"], ["ex_blinki", "Blinki kommt mit"]]:
-		var id := str(e[0])
-		var c := CheckButton.new()
-		c.name = id
-		c.text = T.t(str(e[1]))
-		c.custom_minimum_size = Vector2(0, 44)
-		c.button_pressed = bool(main.get(id))
-		c.toggled.connect(func(v: bool):
-			main.set(id, v)
-			main._settings_dirty = true)
-		out.append(c)
-	return out
+func _karte_mover():
+	var p: Vector3 = main.rig.global_position
+	var grund := Karte._grund(main, p)
+	var y: float = main.rig.rotation.y
+	return {"ort": p, "blick": Vector2(-sin(y), -cos(y)), "ziel": null} if grund == "" else grund
+
+
+func _knopf(name_: String, text: String, f: Callable) -> Button:
+	var b := Button.new()
+	b.name = name_
+	b.text = text
+	b.custom_minimum_size = Vector2(0, 46)
+	b.pressed.connect(f)
+	return b
+
+
+func _tempo() -> Button:
+	"""«Tempo» der Leiste (im Mover)"""
+	var b: Button = person.ex._btn_speed
+	var t := _knopf("tempo", b.text, func(): pass)
+	t.pressed.connect(func():
+		b.pressed.emit()
+		t.text = b.text)
+	return t
+
+
+func _belegung() -> Button:
+	return _knopf("belegung", T.t("Belegung …"), _dann(func(): person.tasten.belegung(true)))
 
 
 func _process(_dt: float) -> void:
@@ -210,9 +204,6 @@ func _process(_dt: float) -> void:
 		return
 	if not an():
 		zeigen(false)                                         # eine Messung, der TV-Modus … hat das Erkunden beendet
-		return
-	if main.padmap != null and not bool(main.padmap.menu):
-		main.padmap.karten_tick(fenster, main.padmap.devices(), zurueck)
 
 
 func _input(ev: InputEvent) -> void:
