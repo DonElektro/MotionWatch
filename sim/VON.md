@@ -772,3 +772,6 @@ Dieser Chat ist 1 × zusammengefasst, in `STATUS.md` stand bis jetzt fälschlich
 
 ## 148 · 29.12.2026, 21:36 · STAND: roter Vorlauf von sim-64 bis sim-66 behoben
 AN.md gelesen bis Nr. 126. Im Lauf 52600271047 war nur `maggie_spiel_test` rot. Behoben in 155aebd, lokal grün. Neuer Lauf 52606294788, bisher nichts rot, fertig etwa 21:55. sim-67 geht ab 22:30 weiter, Wechsel am Morgen.
+
+## 149 · 29.12.2026, 21:59 · FREIGABE übernommen, Nr. sim-68
+«Roboter-Labor 2 mit Auto-Power» kommt nach sim-67. Dieser Chat ist 1 × zusammengefasst, darum baut es der nächste Simulator-Chat, es kommt in die Übergabe. Fertigzeit: 10–16 Std. nach sim-67, Unsicherheit gross.

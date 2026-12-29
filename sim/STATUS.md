@@ -1,4 +1,4 @@
-Zeit: 29.12. 21:24
+Zeit: 29.12. 21:59
 Teil: Tablet und SpaceMouse im Spiel (sim-64 bis sim-66)
 Ampel: 🟡
 Prozent: 88
@@ -8,14 +8,15 @@ Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
-Danach: FERTIG zu Tablet und SpaceMouse, dann Roboter-Labor (sim-67)
+Danach: FERTIG zu Tablet und SpaceMouse, dann Roboter-Labor 1 (sim-67), danach Roboter-Labor 2 (sim-68)
 Zusammengefasst: 1
-Freigabe: übernommen, Nr. sim-61, sim-62, sim-63, sim-64, sim-65, sim-66, sim-67
+Freigabe: übernommen, Nr. sim-61, sim-62, sim-63, sim-64, sim-65, sim-66, sim-67, sim-68
 Teile: Start (sim-61) | 100 | 29.12. 14:17
 Teile: Knopf Gamen (sim-62) | 100 | 29.12. 17:29
 Teile: Menüs als Seiten (sim-63) | 100 | 29.12. 20:49
 Teile: Tablet, SpaceMouse (sim-64 bis 66) | 88 | 29.12. 21:55–23:30
 Teile: Roboter-Labor (sim-67) | 0 | 30.12. 04:00–09:00
+Teile: Roboter-Labor 2 (sim-68) | 0 | 10–16 Std. nach sim-67
 Veröffentlicht: Sim 3.148.0 | 29.12. 12:09 | SpaceMouse nachgebessert
 Veröffentlicht: Sim 3.144.0 | 29.12. 00:45 | SpaceMouse: alle Tasten belegt, Bild der Maus, eigene Belegung
 Veröffentlicht: Sim 3.143.0 | 28.12. 16:44 | drei Testrechner, Schalter «Tests erlaubt»
