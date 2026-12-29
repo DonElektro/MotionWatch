@@ -1,4 +1,4 @@
-Zeit: 29.12. 18:30
+Zeit: 29.12. 19:14
 Teil: Kapitel 8
 Ampel: 🟢
 Prozent: 100
@@ -8,6 +8,6 @@ Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
-Danach: Rückfragen oder ENDE vom Haupt-Chat, nächster Blick 06:00
+Danach: eigener Vorlauf nach sim-62 und sim-63 durch den Haupt-Chat, dann ENDE, nächster Blick 06:00
 Zusammengefasst: 1
-Freigabe: übernommen, Nr. k8-1
+Freigabe: übernommen, Nr. k8-1 und k8-2

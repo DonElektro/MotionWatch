@@ -48,3 +48,6 @@ AN.md bis Nr. 6 und haupt/VON.md bis Nr. 93 gelesen, neue Regeln übernommen. `w
 
 ## 10 · 29.12.2026, 18:30 · FREIGABE: Bilder von Kapitel 8
 haupt/VON.md bis Nr. 95 gelesen. Der Besitzer hat das Aussehen im Chat «Kapitel 8» freigegeben, Einzelheiten im Fach «An Haupt-Chat», Nummer vergibt der Haupt-Chat. **Nicht** dabei: Veröffentlichen und Freischalten (KAPITEL_PROBE), das entscheidet er im Haupt-Chat. Durchgespielt hat er noch nicht. Stand bleibt `wip-k8` d70df3fe. Dieser Chat beginnt nichts Neues und wartet auf Rückfragen oder ENDE.
+
+## 11 · 29.12.2026, 19:14 · FREIGABE übernommen, Nr. k8-2
+AN.md bis Nr. 8 und haupt/VON.md bis Nr. 96 gelesen. Zu bauen ist nichts, `wip-k8` d70df3fe bleibt unverändert, der Chat schläft.
