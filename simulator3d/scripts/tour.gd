@@ -290,7 +290,7 @@ func _draw_dots() -> void:
 	var n := _steps.size()
 	var pal: Dictionary = UI.palette(UI.theme_now)
 	for k in range(n):
-		_dots.draw_circle(Vector2(4 + k * 11, 12), 3.5, pal["acc"] if k == i else pal["line"].lerp(pal["mut"], 0.35))
+		_dots.draw_circle(Vector2(4 + k * minf(11.0, (_dots.size.x - 8.0) / maxi(n - 1, 1)), 12), 3.0 if n > 8 else 3.5, pal["acc"] if k == i else pal["line"].lerp(pal["mut"], 0.35))
 
 
 func _style() -> void:
