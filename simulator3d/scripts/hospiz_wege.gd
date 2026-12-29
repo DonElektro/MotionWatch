@@ -1508,11 +1508,13 @@ func _stellen() -> Control:
 		_hud_bilder_setzen(hoch, quer, oben_r, stick_y)
 		lb.position.x = links if p.touch.visible else 16.0
 		if _gamen():
+			var lbr := minf(360.0, s.x * 0.5 - 200.0)
+			h._hud_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			h._hud_title.size = Vector2(lbr, 0)
 			h._hud_title.position = Vector2(12, 10)
 			if _leiste_oben and _da(_leiste):                    # das Ziel oben links, unter dem Titel
-				var lbr := minf(360.0, s.x * 0.5 - 200.0)
 				_leiste.size = Vector2(lbr, 0)
-				_leiste.position = Vector2(8.0, 36.0 if h._hud.visible else 8.0)
+				_leiste.position = Vector2(8.0, 16.0 + h._hud_title.get_combined_minimum_size().y if h._hud.visible else 8.0)
 			var ko: Control = p.sachen._kompass                  # der Kompass ganz oben, die Uhr daneben, darunter das Auge
 			if _da(ko):
 				ko.position = Vector2((s.x - ko.size.x) * 0.5, 8.0).floor()
