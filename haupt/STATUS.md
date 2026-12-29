@@ -1,11 +1,11 @@
-Zeit: 29.12. 21:38
+Zeit: 29.12. 22:02
 Teil: Menüs als Seiten (sim-63) wird Sim 3.151.0
-Ampel: 🟡
-Prozent: 40
-Macht gerade: Sim 3.151.0 wird auf GitHub geprüft
-Fertig: 29.12. 22:05–22:45, danach wird es dem Besitzer vorgelegt
+Ampel: 🟢
+Prozent: 90
+Macht gerade: Sim 3.151.0 ist ganz grün geprüft und liegt dem Besitzer vor
+Fertig: rund 10 bis 20 Min. nach seiner Zustimmung
 Assistenten: 0
-Wartet auf Besitzer: nichts
+Wartet auf Besitzer: im Haupt-Chat Freigabe tippen: Sim 3.151.0 veröffentlichen, 1 Min.
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
