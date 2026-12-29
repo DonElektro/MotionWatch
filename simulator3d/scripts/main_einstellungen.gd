@@ -743,7 +743,9 @@ func _load_settings() -> void:
 	main.ruhig_umzug = not d.has("ruhig_start_werk")
 	if main.ruhig_umzug:                                       # Nr. sim-61 (Besitzer 29.12.2026): EINMAL «Liste» und «Ruhig», danach gilt die eigene Wahl
 		main.ui_stil = "apple"                                 # (die Statisten zieht statisten.gd _ready nach, sie haben eine eigene Datei)
+		var besuch: bool = main.auto_visitors                      # wer «Besuch von selbst» ausgeschaltet hat, behält das
 		Stufe.setzen(main, Stufe.WERK)
+		main.auto_visitors = besuch
 	if typeof(d.get("fold_mem")) == TYPE_DICTIONARY:      # nurgruppen: the own open / closed state of the cards and parts
 		main.fold_mem = preload("res://scripts/ui_gemeinsam.gd").migrate_fold(d["fold_mem"])   # P1: «Sensoren» -> «Zusatzgeräte» …
 	main.grafik_mode = Quality.mode_id(main.grafik_mode)            # 3D-4.25: unknown / older names -> «Automatisch»

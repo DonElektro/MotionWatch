@@ -15,51 +15,51 @@
  },
  "pi": {
   "file": "simulator3d/MoveEyeSim3D_Pi.zip",
-  "ver": "3.145.0",
-  "size": 66891602,
-  "sha256": "2810dba467ca2a8b411bdaf0a7a0092f86db79def7db4dd348a11b5e5ecce0ce",
-  "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.145.0/MoveEyeSim3D_Pi.zip"
+  "ver": "3.147.0",
+  "size": 66906000,
+  "sha256": "6ee47b283e1dfee439e698707ec70026d2d120e78018c4a06f3d0440970bdc4f",
+  "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.147.0/MoveEyeSim3D_Pi.zip"
  },
  "anhang": {
-  "ver": "3.145.0",
-  "version": "3D-5.145.0",
-  "name": "MoveEye Sim 3.145.0",
-  "notes": "SpaceMouse auch für Spiele, Geschichten und Menüs",
+  "ver": "3.147.0",
+  "version": "3D-5.147.0",
+  "name": "MoveEye Sim 3.147.0",
+  "notes": "Szene laden mit Herzschlag, Fenster schliesst danach",
   "mw_min": "3.55.0",
   "win": {
    "file": "simulator3d/anhang/MotionWatch3D_Simulator.zip",
-   "ver": "3.145.0",
-   "size": 186210197,
-   "sha256": "045c4b4ee65d13824be3c091f4f0179471d6585bdbed97107bb3fd473b997862",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.145.0/MotionWatch3D_Simulator.zip"
+   "ver": "3.147.0",
+   "size": 186219735,
+   "sha256": "ef3b60a559dee99579fc8c0183167ffcad3b555fdab9cfdccead83a746010ad2",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.147.0/MotionWatch3D_Simulator.zip"
   },
   "linux": {
    "file": "simulator3d/anhang/MoveEyeSim3D_Linux.zip",
-   "ver": "3.145.0",
-   "size": 205561273,
-   "sha256": "359a810df18a76286eae38eacbb7eeeb7ac8b9a40539f6301f7ca20e98ab316b",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.145.0/MoveEyeSim3D_Linux.zip"
+   "ver": "3.147.0",
+   "size": 205571423,
+   "sha256": "5d0d2feb88da398bce08eeb0614fa0d28ced85601d312a65c148e5bcbdd22b3e",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.147.0/MoveEyeSim3D_Linux.zip"
   },
   "web": {
    "file": "simulator3d/anhang/sim-web.zip",
-   "ver": "3.145.0",
-   "size": 136215978,
-   "sha256": "ee12d39ee6670707de77a87e55818f98bde2205467bc3a45c6c9172b5d4fecdb",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.145.0/sim-web.zip"
+   "ver": "3.147.0",
+   "size": 136231139,
+   "sha256": "49c7a69d2f43f494514fe8df975b515f6481df69a019cd2ee2bb0e95cc58bcfe",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.147.0/sim-web.zip"
   },
   "roboter": {
    "file": "simulator3d/anhang/roboter-web.zip",
-   "ver": "3.145.0",
-   "size": 13252406,
-   "sha256": "b82adf08d784715759c915028c2644d524b9f6979c686699040bb55447b25667",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.145.0/roboter-web.zip"
+   "ver": "3.147.0",
+   "size": 13253180,
+   "sha256": "577ff46430f5a777f3b5aaa595fc0aa9eb26e64b2b13fd5fc08aee65c4e47a33",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.147.0/roboter-web.zip"
   },
   "grossvater": {
    "file": "simulator3d/anhang/grossvater-web.zip",
-   "ver": "3.145.0",
-   "size": 127135559,
-   "sha256": "7dee0f8a6aab6ce410d67a02817a63ee589846da535229ee47311433ce3ab0a8",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.145.0/grossvater-web.zip"
+   "ver": "3.147.0",
+   "size": 127154135,
+   "sha256": "3313eab78cf117f847e89f47a78e497718793c959f9ed19c8f4a6d55124bd483",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.147.0/grossvater-web.zip"
   }
  }
 }
