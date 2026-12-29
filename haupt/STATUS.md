@@ -1,18 +1,19 @@
-Zeit: 29.12. 10:54
-Teil: Sim 3.147.0, Szene laden
+Zeit: 29.12. 11:10
+Teil: Sim 3.148.0, SpaceMouse nachbessern
 Ampel: 🟡
-Prozent: 97
-Macht gerade: Sim 3.147.0 wird veröffentlicht
-Fertig: rund 11:10–11:20, Unsicherheit klein
+Prozent: 85
+Macht gerade: Sim 3.148.0 in der Prüfung
+Fertig: rund 11:45–12:00, Unsicherheit mittel
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
-Danach: SpaceMouse nachbessern (Sim 3.148.0, vorbereitet), dann sim-61 bis sim-63; haupt-63 ab 2. Januar; Wechsel des Haupt-Chats bei der nächsten Pause
+Danach: sim-61 bis sim-63, Kapitel 8; haupt-63 ab 2. Januar; Wechsel des Haupt-Chats bei der nächsten Pause
 Zusammengefasst: 1
-Freigabe: übernommen, Nr. haupt-86 bis haupt-91 (alle fertig) und haupt-92
-Teile: Sim 3.147.0 Szene laden | 97 | wird veröffentlicht
+Freigabe: übernommen, Nr. haupt-86 bis haupt-92 (alle fertig)
+Teile: Sim 3.148.0 SpaceMouse | 85 | Prüfung läuft
+Veröffentlicht: Sim 3.147.0 | 29.12. 11:08 | Szene laden mit Herzschlag, das Fenster schliesst danach
 Veröffentlicht: Sim 3.146.0 | 29.12. 10:14 | Jahreszeiten mit einem Schieber, im Winter liegt von selbst Schnee
 Veröffentlicht: Sim 3.145.0 | 29.12. 02:43 | SpaceMouse auch für Spiele, Geschichten und Menüs
 Veröffentlicht: Sim 3.144.0 | 29.12. 00:45 | SpaceMouse: alle Tasten belegt, Bild der Maus, eigene Belegung
@@ -22,6 +23,7 @@ Veröffentlicht: MoveEye 5.43.0 | 28.12. 19:04 | neues Spiel Spurlos in der Spie
 Veröffentlicht: MoveEye 5.42.1 | 28.12. 00:25 | drei kleine Fehler: Karte, Tagebuch, Glut
 Veröffentlicht: Sim 3.143.0 | 28.12. 16:45 | Knopf «Tests erlaubt», drei Testrechner
 Veröffentlicht: Gehäuse 6.3.7 | 14.12. 14:50 | Hinweis zum Servo-Typ
+Test: Szene laden | wenn du magst | Schritte in sim/VON.md Nr. 113, 2 Min.
 Test: Schieber Jahreszeit | wenn du magst | Schritte in sim/VON.md Nr. 112, 3 Min.
 Test: SpaceMouse in Spielen und Menüs | wenn du magst | Schritte in sim/VON.md Nr. 111, 5 Min.
 Test: Text absichtlich an den falschen Chat senden | wenn du magst | er sagt nur, wohin er gehört, 1 Min.

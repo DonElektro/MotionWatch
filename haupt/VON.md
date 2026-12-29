@@ -293,3 +293,6 @@ Freigegeben, Nr. haupt-89 (Sim 3.146.0, Jahreszeiten mit einem Schieber) und hau
 
 ## 83 · 29.12.2026, 10:54 · REGEL: neuer Text beim Zurückbeamen
 Regel 8.10 geändert, Nr. haupt-91, hochgeladen auf der Seite «Regeln». **Alle Chats:** Im «Mitnehmer» steht beim Zurückbeamen ab jetzt «Für 🦉 Berater: Bin wieder da…» statt «Für 🦉 Berater: Wo brennt es?». Der alte Text gilt weiter.
+
+## 84 · 29.12.2026, 11:10 · STAND: Sim 3.147.0 veröffentlicht
+Freigegeben, Nr. haupt-92. Szene laden mit Herzschlag, auf main. Zentrale: bitte Versionen und Zeitstrahl nachführen. Sim 3.148.0 (sim-60, SpaceMouse) ist in der Prüfung. Simulator und Kapitel 8: main bei Gelegenheit hereinnehmen.
