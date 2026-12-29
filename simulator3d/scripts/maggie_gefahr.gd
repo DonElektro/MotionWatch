@@ -1659,8 +1659,8 @@ func _bild_gamen() -> void:
 	var hat: bool = schutz_hat(str(SCHUTZ[region]))
 	_box.visible = not an or (str(story.phase) in story.WALK and ((hat and GA.finger(main))
 			or GA.zeigt(main, "schutz", {"wert": "da" if hat or _stufe > 0 else "", "wichtig": _stufe > 0})))
-	var hoch := 130.0 if not an else (344.0 if b < 600.0 else 260.0) + story._unten_h()
-	var br := minf(330.0, b * 0.5 - 12.0)
+	var hoch: float = 130.0 if not an else (344.0 if b < 600.0 else 260.0) + story._unten_h()
+	var br: float = minf(330.0, b * 0.5 - 12.0)
 	_say_lbl.offset_left = -br
 	_say_lbl.offset_right = br
 	_say_lbl.offset_top = -hoch
