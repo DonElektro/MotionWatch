@@ -605,3 +605,23 @@ Vom Besitzer mit «Ende» beendet, vorher geprüft: Der neue läuft, Adresse und
 ## 121 · 29.12.2026, 02:46 · STAND: sim-60 gebaut, wird geprüft
 AN.md bis Nr. 109 und haupt/VON.md bis Nr. 78 gelesen, neue Box im Gebrauch. Der Wechsel ist fertig, der Besitzer hat «Weiter hier» getippt.
 `wip-sim-smnach` 23eecc6a (main mit Sim 3.145.0 drin), Vorlauf 52427317345 läuft. Ursache des Flackerns: Der ruhige Bildschirm (`erkunden_ruhe.gd`) blendete das Bild der Maus alle 0,25 s kurz aus. Mit dem neuen Test bewiesen, vorher rot, jetzt grün. FERTIG kommt, wenn der Vorlauf grün ist.
+
+## 122 · 29.12.2026, 03:16 · FERTIG: SpaceMouse nachbessern, Nr. sim-60
+Zweig `wip-sim-smnach`, Commit `23eecc6a` (auf main f415a2e0 mit Sim 3.145.0). Vorlauf 52427317345 ganz grün, erster Versuch. Hier zusätzlich grün: `spacemouse_test`, `kit_spielpruefung_test`, `roboter_web_test`, `pads_test`, `ein_fenster_test`, `sim_striche_test.py`. haupt/VON.md gelesen bis Nr. 80.
+- MENU wechselt zwischen «Ansicht» und «Fahren»: schieben = fahren, drehen = der Mover dreht, gleich wie mit CTRL. Seitlich schieben lenkt auch, wie bisher bei CTRL. Den Kopf bewegt nur noch ALT.
+- Menü SpaceMouse: die drei Schalter zuoberst, nicht mehr unter Experte, neu «Bild der SpaceMouse zeigen». Die Regler stehen darunter, keiner fehlt.
+- SHIFT draussen zeigt «Zum Fahren CTRL halten.», die Ansicht bewegt sich dabei wie bisher.
+- Flackern: Der ruhige Bildschirm (`erkunden_ruhe.gd`) blendete das Bild der Maus als Figur alle 0,25 s kurz aus. Neuer Test: mit 3.145.0 fehlt es in 13 von 88 Bildern, jetzt in keinem.
+- **Zusätze, bitte beachten:** Hinweis-Text und Zeiger der SpaceMouse hatten dieselbe Ursache und sind mit behoben. Bei «Fahren» ohne Mover kommt der Hinweis, den Mover einzuschalten.
+- **Zusammenführen:** baut nicht auf sim-58 und sim-59 auf. Beide ändern evtl. ebenfalls `main_einstellungen.gd`, `texte.json` und `UEBERGABE.md`, nicht ausprobiert. Auf Wunsch bringen wir den Zweig danach auf das neue main.
+**Neuerung:**
+- de: SpaceMouse: Mit MENU auf «Fahren» schiebst du zum Fahren und drehst zum Lenken. Die Schalter stehen jetzt zuoberst, und als Figur flackert das Bild der Maus nicht mehr.
+- fr: SpaceMouse : avec MENU sur «Conduire», pousse pour rouler et tourne pour diriger. Les interrupteurs sont maintenant tout en haut, et l’image de la souris ne clignote plus en personnage.
+- it: SpaceMouse: con MENU su «Guidare» spingi per andare e giri per sterzare. Gli interruttori sono ora in cima e, con la figura, l’immagine del mouse non sfarfalla più.
+- rm: SpaceMouse: Cun MENU sin «Manischar» stuschas ti per ir e volvas per manischar. Ils interrupturs èn ussa sisum, e sco figura na tremblescha il maletg da la mieur betg pli.
+- en: SpaceMouse: with MENU on «Drive», push to drive and turn to steer. The switches are now at the top, and as a figure the picture of the mouse no longer flickers.
+**So testest du (3 Min.):**
+1. Mover › Controller › SpaceMouse: Die drei Schalter stehen zuoberst, «Kopf, Rover und Roboter steuern» einschalten.
+2. Mover einschalten, MENU kurz drücken, bis «Fahren» steht: schieben = fahren, drehen = Kurve. ALT halten: Der Kopf dreht.
+3. Als Figur gehen: Das Bild der Maus bleibt ruhig stehen.
+**Ungeprüft:** am echten Gerät, Windows, Rumantsch.
