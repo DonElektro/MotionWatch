@@ -275,10 +275,10 @@ func _kacheln_test(punkte_kl: Array) -> void:
 		main._fold_all("open", true)
 		await wait(1.0)
 		aussehen("Bedienfeld " + th, main.ui_root)
-		main._fold_all("close", true)                        # Nr. sim-63: jede Karte und jeder Teil als eigene Seite
+		main._fold_all("close", true)                        # Nr. sim-63: jede Karte und jeder Teil als eigene Seite (hell nur die Karten: am Platz sind oben alle schon geprüft)
 		main.set_simple(false)
 		var n_seiten := 0
-		for k in main.fold_bodies + main.sub_bodies:
+		for k in main.fold_bodies + (main.sub_bodies if th == "dark" else []):
 			if not main.seiten._zeile(k).visible or k.has_meta("immer_offen"):
 				continue
 			if k.has_meta("wrap"):
@@ -290,7 +290,7 @@ func _kacheln_test(punkte_kl: Array) -> void:
 			ok("Seite %s offen" % k.get_meta("title"), main.seiten.offen(k) and k.is_visible_in_tree())
 			aussehen("Seite %s %s" % [k.get_meta("title"), th], main.ui_root, 1)
 			n_seiten += 1
-		ok("Seiten in Kacheln angesehen (%d)" % n_seiten, n_seiten > 60)
+		ok("Seiten in Kacheln angesehen (%d)" % n_seiten, n_seiten > (60 if th == "dark" else 12))
 		main.set_simple(true)
 		main.seiten.heim()
 		main.spielbereich.open()
