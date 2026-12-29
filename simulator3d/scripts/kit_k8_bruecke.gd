@@ -1,6 +1,6 @@
 extends "res://scripts/kit_k8_szene.gd"
 ## Kapitel 8, Station 9, die grosse Szene: die natürliche Felsbrücke (O.BRUECKE.n Segmente, rund 36 m) bricht hinter einem ein.
-## hinaus (frei gehen; Lia und Maggie rennen voraus) → rennt (ab BRICHT_AB m stürzt Segment um Segment ab, die Front kommt näher,
+## hinaus (frei gehen; Lia und Maggie sind seit dem Film schon drüben) → rennt (ab BRICHT_AB m stürzt Segment um Segment ab, die Front kommt näher,
 ## bleibt aber höchstens VORSPRUNG m zurück) → zwei Lücken, die VOR einem wegbrechen (springen) → der letzte Sprung reicht knapp
 ## nicht: man hängt an der Kante, die eine Hand rutscht, Lia packt zu → hochziehen (tippen / halten), oben.
 ## Der Spieler steuert immer selbst (laufen, Seite, springen, hochziehen); die Kamera schneidet nie, sie gleitet.
@@ -27,7 +27,7 @@ const BREIT := 1.1                     # m to the side
 const ZITTERN_M := 3.2                 # m before the front the rock trembles
 const HAND_S := 1.5                    # s hanging until Lia has the hand
 const ZIEHT := 0.16                    # 1/s she pulls all by herself
-const LIA_V := 5.0
+const LIA_V := 4.0                     # m/s to the edge
 
 var a := Vector3.ZERO
 var b := Vector3.ZERO
@@ -57,7 +57,6 @@ var _st_t := 0.0
 var _rutsch := false
 var _gesprungen := 0
 var _gerufen := {}
-var _drueben := false                  # Lia and Maggie are over
 var _zurueck_t := 0.0
 var _hand := 0.0
 
@@ -149,8 +148,7 @@ func start() -> void:
 	_nehmen()
 	_phase("hinaus")
 	kit.musik("spannung")
-	if not _drueben:
-		_andere_hinueber()
+	_andere_hinueber()
 
 
 func _alles_steht() -> void:
@@ -169,34 +167,30 @@ func _alles_steht() -> void:
 
 
 func _andere_hinueber() -> void:
-	"""first Maggie and Lia, they are lighter"""
-	_drueben = true
-	var weg := func(ab: float, quer: float, bis: float) -> PackedVector3Array:
-		var o := PackedVector3Array()
-		var m := ab
-		while m < L:
-			o.append(_punkt(m, quer))
-			m += 1.5
-		o.append(_punkt(L + bis, quer * 1.6))
-		return o
-	if lia_skript():
-		r.lia._stelle(tal(_punkt(maxf(s + 3.0, 1.0), 0.6)), _punkt(maxf(s + 3.0, 1.0)).y)
-		zug_start("lia", weg.call(maxf(s + 3.0, 1.0), 0.6, 1.4), LIA_V, "", func(): _lia_dreht())
-	if hund_da():
-		zug_start("maggie", weg.call(maxf(s + 4.2, 2.0), -0.6, 2.4), LIA_V + 0.4, "", func(): _hund_dreht())
-
-
-func _lia_dreht() -> void:
+	"""Lia and Maggie went first (the film before): they stand over there and look back"""
+	if not _lia_ist_da() and lia_skript():
+		r.lia.setzen(tal(_punkt(L + 1.4, 0.7)))
 	if lia_ok():
 		r.lia.modus = "skript"
 		r.lia.a.heading = atan2(d.x, d.z)
 		r.lia.a.rotation.y = r.lia.a.heading
-
-
-func _hund_dreht() -> void:
 	if hund_da():
-		maggie_an(_punkt(L + 2.4, -0.96), -d, 0.0, 10.0)
-		bellen(2)
+		maggie_an(_punkt(L + 2.2, -0.9), -d, 0.0, 10.0)
+
+
+func vorbereiten() -> void:
+	_masse()
+
+
+func ruhe(_dt: float) -> void:
+	"""kit_k8.gd, every picture while the scene does not run: after the film both are over there and stay"""
+	if not r.dran(id) or kit.steuer_maggie:
+		return
+	_masse()
+	if lia_ok() and (str(r.lia.modus) != "skript" or not _lia_ist_da()):
+		_andere_hinueber()
+	elif hund_da() and str(kit.hund.modus) != "gesteuert":
+		_andere_hinueber()
 
 
 func _lia_ist_da() -> bool:
@@ -530,7 +524,7 @@ func _lia_am_rand(dt: float) -> void:
 		z = z.lerp(weg, smoothstep(0.2, 1.0, t))
 	if flach(z - p).length() > 7.0:
 		p = z + d * 5.0
-	var m := p.move_toward(z, LIA_V * 0.8 * dt)
+	var m := p.move_toward(z, LIA_V * dt)
 	m.y = boden(m)
 	var da := flach(z - m).length() < 0.08
 	lia_an(m, (g - m) if da else z - m, 0.0 if da else 3.5, dt)
@@ -596,7 +590,6 @@ func sofort() -> void:
 	kit.regie.zeitlupe_aus()
 	_regie_zurueck()
 	_zug.clear()
-	_drueben = true
 	for i in range(n):
 		if hat[i]:
 			hat[i] = false
@@ -632,7 +625,6 @@ func zurueck() -> void:
 func abbrechen() -> void:
 	super()
 	kit.regie.zeitlupe_aus()
-	_drueben = false
 	if not segs.is_empty():
 		_alles_steht()
 
@@ -640,5 +632,5 @@ func abbrechen() -> void:
 func info() -> Dictionary:
 	var o := super()
 	o.merge({"s": snappedf(s, 0.01), "L": snappedf(L, 0.1), "v": snappedf(v, 0.1), "front": snappedf(front, 0.1), "spruenge": _gesprungen,
-		"kante": snappedf(minf(ende_ab(s - 0.4), 999.0), 0.01), "hand": snappedf(_hand, 0.01), "steht": hat.count(true)})
+		"kante": snappedf(minf(ende_ab(s - 0.4) if not hat.is_empty() else INF, 999.0), 0.01), "hand": snappedf(_hand, 0.01), "steht": hat.count(true)})
 	return o
