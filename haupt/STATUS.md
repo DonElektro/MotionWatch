@@ -1,4 +1,4 @@
-Zeit: 29.12. 13:09
+Zeit: 29.12. 13:13
 Teil: Sim 3.149.0, Start (sim-61)
 Ampel: 🟡
 Prozent: 10
@@ -11,7 +11,7 @@ Modell: Opus 5.6
 Modus: Auto
 Danach: sim-62, sim-63, Kapitel 8; haupt-63 ab 2. Januar; Wechsel des Haupt-Chats bei der nächsten Pause
 Zusammengefasst: 2
-Freigabe: übernommen, Nr. haupt-86 bis haupt-93 (alle fertig), haupt-94 und haupt-95 (Regel fertig, Pi-Skript in Arbeit)
+Freigabe: übernommen, Nr. haupt-86 bis haupt-93 (alle fertig), haupt-94, haupt-95 (Pi-Skript in Prüfung), haupt-96 (bei der Zentrale), haupt-97 (gebaut, noch nicht hochgeladen)
 Teile: Sim 3.149.0 Start | 10 | wartet auf den Simulator-Chat
 Teile: Der Pi klopft an | 80 | Prüfung auf GitHub läuft, danach entscheidet der Besitzer
 Veröffentlicht: Sim 3.148.0 | 29.12. 12:07 | SpaceMouse: Fahren mit MENU, Schalter zuoberst, kein Flackern
