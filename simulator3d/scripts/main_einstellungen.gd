@@ -8,6 +8,7 @@ const Kompakt := preload("res://scripts/kompakt.gd")
 const Quality := preload("res://scripts/quality.gd")
 const Stimme = preload("res://scripts/abenteuer_stimme.gd")
 const T := preload("res://scripts/i18n.gd")
+const Stufe := preload("res://scripts/besuch_stufe.gd")
 const Kacheln := preload("res://scripts/kacheln.gd")
 const Versionen = preload("res://scripts/versionen.gd")
 const Worlds := preload("res://scripts/worlds.gd")
@@ -175,6 +176,8 @@ func _register_controls() -> void:
 		sc.append([s, main.Scenes.name_of(s)])
 	var ex := {"expert": true}
 	main.add_control("select", "scene", "Szene", func(): return Worlds.world_of(main.scene), func(v): main.platz_laden(v), "Szene", {"options": sc})
+	main.add_control("select", "besuch_stufe", Stufe.TITEL, func(): return Stufe.anzeige(main), func(v): Stufe.setzen(main, str(v)), "Szene",
+			{"options": Stufe.NAMEN, "tip": Stufe.TIPP})             # Nr. sim-61: Ruhig, Normal, Belebt
 	main.add_control("toggle", "laden_zu", "Fenster nach dem Laden schliessen", func(): return main.laden_zu, func(v): main.laden_zu = bool(v), "Szene")   # Nr. sim-59
 	main.add_control("slider", "jahr_tag", "Jahreszeit", func(): return clampi(main.day_of_year(), 1, 365), func(v): main.set_jahrestag(int(v)), "Szene",
 			{"min": 1, "max": 365, "step": 1, "tip": "Sonne, Tageslänge, Pflanzen, Schnee und Belegung"})   # Nr. sim-58, ersetzt die Monatsliste
@@ -306,7 +309,7 @@ func _register_controls() -> void:
 	main.add_control("toggle", "daily_life", "Tagesablauf: jeder kommt zu seiner Zeit (Fuchs nachts, Reh in der Dämmerung, Briefträger um 10 Uhr …)", func(): return main.daily_life, func(v): main.daily_life = v, "Besuch")
 	main.add_control("select", "mix", "Wer kommt", func(): return main.mix, func(v): main.mix = v, "Besuch",
 			{"options": [["mixed", "Tiere und Menschen"], ["more_animals", "mehr Tiere"], ["more_people", "mehr Menschen"], ["animals", "nur Tiere"], ["people", "nur Menschen"]]})
-	main.add_control("slider", "visit_rate", "Wie oft Besuch kommt", func(): return main.visit_rate, func(v): main.visit_rate = v, "Besuch", {"min": 0.25, "max": 4.0, "step": 0.25, "unit": "×"})
+	main.add_control("slider", "visit_rate", "Wie oft Besuch kommt", func(): return main.visit_rate, func(v): main.visit_rate = v, "Besuch", {"min": 0.25, "max": 4.0, "step": 0.05, "unit": "×"})   # (0.05: «Ruhig» = 0.6)
 	main.add_control("slider", "max_visitors", "Höchstens gleichzeitig", func(): return main.max_visitors, func(v): main.max_visitors = int(v); main._perf_orig.erase("max_visitors"), "Besuch", {"min": 1, "max": 30, "step": 1, "expert": true})
 	main.add_control("slider", "visitor_speed", "Tempo der Besucher", func(): return main.visitor_speed, func(v): main.visitor_speed = v, "Besuch", {"min": 0.25, "max": 2.5, "step": 0.05, "unit": "×", "expert": true})
 	main.add_control("toggle", "flee_light", "Tiere flüchten nachts vor dem weissen Licht", func(): return main.flee_light, func(v): main.flee_light = v, "Besuch", ex)
@@ -710,6 +713,7 @@ func control_set(id: String, v) -> Dictionary:
 
 func _load_settings() -> void:
 	"""the settings of the last time (simulator_settings.json in the user folder)"""
+	main.ruhig_umzug = true                                    # (bis der Merker «ruhig_start_werk» gelesen ist)
 	if not FileAccess.file_exists(main.SETTINGS_FILE):
 		return
 	var d = JSON.parse_string(FileAccess.get_file_as_string(main.SETTINGS_FILE))
@@ -736,6 +740,12 @@ func _load_settings() -> void:
 	if not d.has("pad_inv_y_werk"):                        # Besitzer 23.12.2026: ab jetzt gilt überall «Stick hoch = Blick hoch» (vorher waren
 		main.pad_inv_y = false                                 # die Grossvater-Kapitel verkehrt): EINMAL auf aus, danach gilt die eigene Wahl
 		main._settings_dirty = true
+	main.ruhig_umzug = not d.has("ruhig_start_werk")
+	if main.ruhig_umzug:                                       # Nr. sim-61 (Besitzer 29.12.2026): EINMAL «Liste» und «Ruhig», danach gilt die eigene Wahl
+		main.ui_stil = "apple"                                 # (die Statisten zieht statisten.gd _ready nach, sie haben eine eigene Datei)
+		var besuch: bool = main.auto_visitors                      # wer «Besuch von selbst» ausgeschaltet hat, behält das
+		Stufe.setzen(main, Stufe.WERK)
+		main.auto_visitors = besuch
 	if typeof(d.get("fold_mem")) == TYPE_DICTIONARY:      # nurgruppen: the own open / closed state of the cards and parts
 		main.fold_mem = preload("res://scripts/ui_gemeinsam.gd").migrate_fold(d["fold_mem"])   # P1: «Sensoren» -> «Zusatzgeräte» …
 	main.grafik_mode = Quality.mode_id(main.grafik_mode)            # 3D-4.25: unknown / older names -> «Automatisch»
@@ -765,6 +775,7 @@ func _save_settings() -> void:
 	d["hour_at"] = int(Time.get_unix_time_from_system())
 	d["speed_now"] = main.speed
 	d["pad_inv_y_werk"] = 1                                    # der Umzug von «Y umkehren» ist gemacht (_load_settings)
+	d["ruhig_start_werk"] = 1                                  # «Liste» und «Ruhig» sind einmal eingestellt (_load_settings)
 	d["fold_mem"] = main.fold_mem                              # nurgruppen
 	if main.mehr != null:
 		d.merge(main.mehr.keep(), true)                        # 3D-4.2x: look (Hell / Rotlicht / Dunkel) and the tour

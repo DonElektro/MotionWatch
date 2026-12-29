@@ -16,6 +16,7 @@ extends RefCounted
 ## (Fenster UND MoveEye-Kameras) nach Entfernung; dahinter ein Ring ferner Berge als Silhouette. Bäume, Felsen, Zäune als
 ## MultiMesh in 128-m-Gruppen mit Sichtweite (Wald 480 m, Lite 220 m).
 
+const Stufe := preload("res://scripts/besuch_stufe.gd")
 const Laden = preload("res://scripts/laden.gd")       # der Herzschlag beim Laden (Nr. sim-59): puls() zwischen den Teilen des Aufbaus
 const Bib = preload("res://scripts/bib_berg.gd")
 const T = preload("res://scripts/i18n.gd")
@@ -3445,8 +3446,9 @@ func _tick(dt: float, _t: float) -> bool:
 		_discover("berg.sterne." + spot, "Sternennacht am Schlafplatz", "Klare Nacht, weiter Himmel – die Milchstrasse über dem Bergtal.")
 	_was_dark = dark
 	if bool(m.get("bt_events")) and m.now() > _ev_next and m.busy_with() in ["", "Testlauf"]:
-		_ev_next = m.now() + randf_range(60.0, 160.0) / maxf(0.2, float(m.visit_rate))
-		_random_event(dark)
+		_ev_next = m.now() + randf_range(60.0, 160.0) / maxf(0.2, Stufe.tempo(m))
+		if Stufe.passt(m):
+			_random_event(dark)
 	return false
 
 
@@ -3836,6 +3838,8 @@ func _residents_spawn() -> void:
 	if season != "winter" and not m.is_dark():
 		for b2 in _burrows.slice(0, 2):
 			_marmot(b2)
+	for v in _residents:
+		v.set_meta("bleibt", true)                            # wohnt hier, zählt in «Ruhig» nicht als Besuch (besuch_stufe.gd)
 	info["edge_guards"] = edge_guard()
 	for pl in all_places():                                   # what you see from the spot counts as visited
 		if Vector2(pl[1], pl[2]).distance_to(spot_xz) < 300.0 and not str(pl[0]) in m.bt_visited:

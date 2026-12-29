@@ -494,6 +494,10 @@ MEHR SPIEL (ab 3D-3.25) – alles einzeln ein- und ausschaltbar (Spiel → Extra
 - 🏆 Rangliste des Abends über alle Runden, mit Rekorden; am nächsten Tag beginnt sie neu.
 - 🎯 Handicap für geübte Spieler (in MoveEye einstellbar, oder automatisch für den Ersten der Rangliste).
 
+NEU IN 3.149.0
+3.149.0: Der Simulator startet aufgeräumt im Stil «Liste» und mit ruhigen Szenen. Direkt unter der Szene wählst du Ruhig, Normal oder Belebt. Der Ton ist auch im Browser wieder da.
+So testest du: Simulator starten: Stil «Liste», wenige Besucher, leise Naturgeräusche → Szene › «Wie viel los ist» auf «Belebt», kurz warten: mehr Leute → «Klassisch» und «Normal» wählen, neu starten: beides bleibt.
+
 NEU IN 3.148.0
 3.148.0: SpaceMouse: Mit MENU auf «Fahren» schiebst du zum Fahren und drehst zum Lenken. Die Schalter stehen jetzt zuoberst, und als Figur flackert das Bild der Maus nicht mehr.
 So testest du: Mover › Controller › SpaceMouse: Die drei Schalter stehen zuoberst → Mover einschalten, MENU kurz drücken, bis «Fahren» steht: schieben = fahren, drehen = Kurve, mit ALT dreht der Kopf → als Figur gehen: Das Bild der Maus bleibt ruhig stehen.

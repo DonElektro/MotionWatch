@@ -4,6 +4,7 @@ extends Node
 ## with the dog in the morning, the postman, children in the afternoon, a jogger in the evening. MoveEye can learn
 ## what is «normal». Also: the real weather and the real time of the place (Open-Meteo, no key needed).
 
+const Stufe := preload("res://scripts/besuch_stufe.gd")
 var main
 var info := ""
 var _prev_h := -1.0
@@ -130,7 +131,7 @@ func _process(_dt: float) -> void:
 	var h: float = main.hour()
 	if main.daily_life and main.auto_visitors and not _quiet():
 		for e in EVENTS:
-			if _crossed(_prev_h, h, float(e[0])):
+			if _crossed(_prev_h, h, float(e[0])) and Stufe.passt(main, "children" if str(e[1]) in ["children", "neighbour"] else ""):
 				_event(str(e[1]), str(e[2]))
 	_prev_h = h
 	if main.real_time and main.busy_with() == "":       # 3D-3.88: a test sets its own time

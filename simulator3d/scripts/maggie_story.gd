@@ -2236,7 +2236,7 @@ func _press_primary() -> void:
 	var st: Array = [_card]
 	while not st.is_empty():
 		var n: Node = st.pop_back()
-		if n is Button and not (n as Button).disabled and (n as Button).has_theme_stylebox_override("normal") and (n as Button).get_theme_stylebox("normal").bg_color == UI.ACC:
+		if UI.ist_haupt(n) and not (n as Button).disabled:
 			(n as Button).pressed.emit()
 			return
 		for c in n.get_children():
