@@ -1,11 +1,11 @@
-Zeit: 29.12. 17:58
+Zeit: 29.12. 18:08
 Teil: Der Pi klopft an (haupt-94, haupt-95, haupt-105)
 Ampel: 🟡
 Prozent: 85
 Macht gerade: «Der Pi klopft an» mit Logo wird auf GitHub geprüft, dazu die Schlusskontrolle von Sim 3.149.0. Kein neues Paket mehr, dieser Chat ist einmal zusammengefasst
-Fertig: 18:50–19:20 geprüft, Unsicherheit mittel
+Fertig: 19:00–19:40 geprüft, Unsicherheit mittel
 Assistenten: 0
-Wartet auf Besitzer: Chat wechseln: zuerst Simulator, danach Haupt-Chat, je rund 3–7 Min.
+Wartet auf Besitzer: Chat wechseln, Haupt-Chat, rund 7 Min., sobald der neue Simulator-Chat läuft
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
@@ -13,7 +13,7 @@ Danach: im neuen Haupt-Chat: Pi-Skript vorlegen, sim-62 und sim-63 veröffentlic
 Zusammengefasst: 1
 Freigabe: übernommen, Nr. haupt-86 bis haupt-108 (haupt-103 machte die Zentrale; haupt-104 bis haupt-106 und haupt-108 sind auf der Seite «Regeln», der Pi-Teil von haupt-105 ist in Prüfung)
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
-Teile: Der Pi klopft an | 85 | 18:50–19:20 geprüft
+Teile: Der Pi klopft an | 85 | 19:00–19:40 geprüft
 Veröffentlicht: Sim 3.149.0 | 29.12. 17:52 | Start im Stil «Liste», ruhige Szenen, Ton im Browser
 Veröffentlicht: Sim 3.148.0 | 29.12. 12:07 | SpaceMouse: Fahren mit MENU, Schalter zuoberst, kein Flackern
 Veröffentlicht: Sim 3.147.0 | 29.12. 11:08 | Szene laden mit Herzschlag, das Fenster schliesst danach
