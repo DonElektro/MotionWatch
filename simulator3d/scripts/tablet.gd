@@ -28,6 +28,7 @@ var _tempo := 0.0
 var _achse := 1                          # 0 = seitlich, 1 = hoch und runter
 var _selbst := false
 var _neu: Array = []
+var _gestellt := false                   # der Massstab des Fensters ist von hier
 
 
 func _ready() -> void:
@@ -40,7 +41,7 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	UI.tablet = false
-	if main.get("web_demo") == null:
+	if _gestellt:
 		get_tree().root.content_scale_factor = 1.0
 
 
@@ -99,9 +100,12 @@ func _massstab() -> void:
 	if main.get("web_demo") != null or OS.has_feature("web"):
 		return                                              # im Browser rechnet web_demo.gd _rescale()
 	var w := get_tree().root
-	var f := mass(Vector2(w.size))
-	if not is_equal_approx(w.content_scale_factor, f):
-		w.content_scale_factor = f
+	if main.tablet_an:
+		w.content_scale_factor = mass(Vector2(w.size))
+		_gestellt = true
+	elif _gestellt:                                         # nie eingeschaltet: nichts anfassen
+		w.content_scale_factor = 1.0
+		_gestellt = false
 
 
 func zurueck() -> void:
