@@ -320,7 +320,7 @@ const SZENEN := [
 			{"t": 0.6, "k": "setzen", "s": A["band_auf"][0], "q": A["band_auf"][1]},
 			{"t": 0.6, "k": "lia8", "ort": "band_auf"},
 			{"t": 0.6, "k": "shot", "art": "fix", "tal": [-1205.2, -541.8], "h": 1.5, "blick_tal": [-1201.3, -538.6, 1.0], "d": 24.7},
-			{"t": 1.0, "k": "sag", "wer": "erzaehler", "text": "Lia hat den ganzen Hund im Arm und eine nasse Nase im Ohr."},
+			{"t": 1.0, "k": "sag", "wer": "erzaehler", "text": "Maggie hat wieder Boden unter den Pfoten. Und Lia eine nasse Wange."},
 			{"t": 5.9, "k": "sag", "wer": "lia", "text": "Sie ist schwerer, als sie aussieht. Und sie zittert gar nicht. Das bin ich."},
 			{"t": 11.9, "k": "sag", "wer": "figur", "text": "Maggie. Nächstes Mal rutschst du mit uns."},
 			{"t": 15.7, "k": "sag", "wer": "maggie", "text": "(Maggie wedelt. Dann schüttelt sie den ganzen Schreck aus dem Fell.)"},
@@ -381,7 +381,7 @@ const SZENEN := [
 			{"t": 0.6, "k": "sag", "wer": "blinki", "text": "Griffe vorher: neun. Griffe jetzt: Ansichtssache."},
 			{"t": 4.9, "k": "sag", "wer": "lia", "text": "Hier sind sie jeden Sommer hinauf. Mit allen Tieren."},
 			{"t": 9.4, "k": "sag", "wer": "figur", "text": "Damals gab es bestimmt noch einen Weg. Der liegt jetzt unten in Stücken."},
-			{"t": 15.2, "k": "sag", "wer": "erzaehler", "text": "Eine Weile sitzen sie nur da und lassen die Beine baumeln. Irgendwo vorne rauscht Wasser."}]}]},
+			{"t": 15.2, "k": "sag", "wer": "erzaehler", "text": "Eine Weile stehen sie nur da und verschnaufen. Irgendwo vorne rauscht Wasser."}]}]},
 	# ---- 9 the bridge of rock: the great scene -------------------------------------------------------------------------------
 	{"id": "s09_bruecke", "titel": "Die Felsbrücke", "start": A["griffe_oben"], "schritte": [
 		{"ziel": "Dem Rauschen nach, weiter nach Norden", "bis": "ort:%s,%s,4.0" % A["bruecke_a"], "hoehe_tol": 3.0, "ueber": [[-971.0, -761.0, 9.0], [-936.0, -788.0, 9.0]],
@@ -452,7 +452,7 @@ const SZENEN := [
 			{"t": 30.0, "k": "zeit", "h": 16.0},
 			{"t": 30.0, "k": "lia8", "ort": "wandkarte"},
 			{"t": 30.0, "k": "shot", "art": "fix", "tal": [-731.8, -831.2], "h": 1.7, "blick_tal": [A["wandkarte"][0], A["wandkarte"][1], 1.7], "d": 12.4},
-			{"t": 30.6, "k": "sag", "wer": "maggie", "text": "(Maggie legt sich in den Lichtfleck und macht die Augen zu.)"},
+			{"t": 30.6, "k": "sag", "wer": "maggie", "text": "(Maggie steht im Lichtfleck und macht die Augen zu.)"},
 			{"t": 35.6, "k": "sag", "wer": "erzaehler", "text": "Das Licht wandert langsam über die Wand, von Kreis zu Kreis. Bei keinem bleibt es stehen."},
 			{"t": 42.4, "k": "ende", "text": "Ende von Kapitel 8 – Fortsetzung folgt."}]}]},
 ]

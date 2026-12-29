@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 10621 (Stellen: 14951)
-Übersetzt: en 10621, fr 10621, it 10621, rm 10621
-Unsicher markiert: 1431
+Texte gesamt: 10622 (Stellen: 14953)
+Übersetzt: en 10622, fr 10622, it 10622, rm 10622
+Unsicher markiert: 1432
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 603 Stellen
 Nicht mehr im Code (noch in texte.json): 596
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 236 Stellen in roboter_symbole.gd 165, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, bergtal_stil_flora.gd 1, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, schlucht_optik.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 42703, schlüssel 32876, keine Wörter 21894, index 14909, technisch 5993, doc 4523, einheit 436, log 263, html 236, englisch 156, stringname 152, pfad 134, klasse 68, shader 20
+Übersprungen (Grund: Anzahl): kennung 42732, schlüssel 32899, keine Wörter 21919, index 14907, technisch 6000, doc 4528, einheit 436, log 263, html 236, englisch 156, stringname 154, pfad 134, klasse 69, shader 20
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
@@ -227,6 +227,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   padroles.gd               10     1
   headpad.gd                10     2
   spacemouse_fenster.gd      9     1
+  kit_k8_ritz.gd             9     0
   kit_k6_bib.gd              9     0
   fassaden.gd                9     0
   tier_modell.gd             9     1
@@ -234,7 +235,6 @@ Pro Datei (Texte / davon dynamische Stellen):
   gamekiwaechter.gd          8     4
   realism.gd                 8     0
   roboter_fahrzeug_gelaende.gd     8     0
-  kit_k8_ritz.gd             8     0
   camphys.gd                 8     1
   maggie_helfer.gd           8     0
   web_moveeye.gd             7     5
@@ -308,6 +308,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   gaeste.gd                  1     0
   hund_rad.gd                1     0
   k6_frei.gd                 1     0
+  kit_k8_griffe.gd           1     0
   kit_k7_bellen.gd           1     0
   kit_bruecke.gd             1     0
   kit_k8_stamm.gd            1     0
@@ -1509,7 +1510,7 @@ Unsicher:
   'Der Fels hat unten eine helle Kante. Davor: Aktion.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
   'Geh langsam zu Maggie – nicht rennen': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
   'Schritt für Schritt. Wird sie unruhig, bleib stehen und warte.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
-  'Lia hat den ganzen Hund im Arm und eine nasse Nase im Ohr.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Maggie hat wieder Boden unter den Pfoten. Und Lia eine nasse Wange.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
   'Sie ist schwerer, als sie aussieht. Und sie zittert gar nicht. Das bin ich.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
   'Maggie. Nächstes Mal rutschst du mit uns.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
   '(Maggie wedelt. Dann schüttelt sie den ganzen Schreck aus dem Fell.)': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
@@ -1541,7 +1542,7 @@ Unsicher:
   'Griffe vorher: neun. Griffe jetzt: Ansichtssache.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
   'Hier sind sie jeden Sommer hinauf. Mit allen Tieren.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
   'Damals gab es bestimmt noch einen Weg. Der liegt jetzt unten in Stücken.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
-  'Eine Weile sitzen sie nur da und lassen die Beine baumeln. Irgendwo vorne rauscht Wasser.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Eine Weile stehen sie nur da und verschnaufen. Irgendwo vorne rauscht Wasser.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
   'Die Felsbrücke': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
   'Dem Rauschen nach, weiter nach Norden': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
   'Wasser in der Luft, Sonne dahinter. Wer jetzt um die Ecke schaut, wird belohnt.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
@@ -1580,12 +1581,13 @@ Unsicher:
   'Versteckte Täler auf dieser Karte: mehrere. Auf meiner: keines. Ich brauche eine neue Karte.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
   'Welches zuerst?': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
   'Heute keines mehr. Heute schauen wir nur.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
-  '(Maggie legt sich in den Lichtfleck und macht die Augen zu.)': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  '(Maggie steht im Lichtfleck und macht die Augen zu.)': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
   'Das Licht wandert langsam über die Wand, von Kreis zu Kreis. Bei keinem bleibt es stehen.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
   'Die Drehsteine drehen': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
   'Drei Steine, drei Zeichen. Links der Kreis, in der Mitte die Punkte, rechts der Strich.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
   'Jedes Zeichen kommt genau einmal vor. Unterwegs sind sie in den Fels geritzt, der Reihe nach.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
   'Gelesen – stell die Steine genauso': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Unterwegs sind drei Zeichen in den Fels geritzt': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
   'Das Tor geht auf': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
   '<%d Bytes %s>': technisch (Log)
   'request %d': technisch (Log)

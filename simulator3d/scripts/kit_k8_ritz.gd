@@ -542,7 +542,7 @@ func _ui_tick() -> void:
 		z.position = Vector2(vs.x * 0.5 + (i - 1) * 62.0 - 27.0, 82.0 if vs.x >= 520.0 else 160.0)
 		z.setze(i if gelesen.has(i) or _hilfe >= 2 else -1, Color(1, 1, 1, 0.9))
 	var sp: String = kit.taste_text("sprung")
-	_zeile.text = T.t("Gelesen – stell die Steine genauso") if t_ein < 0.0 else T.t("Das Tor geht auf")
+	_zeile.text = (T.t("Gelesen – stell die Steine genauso") if gelesen.size() >= 3 or _hilfe >= 2 else T.t("Unterwegs sind drei Zeichen in den Fels geritzt")) if t_ein < 0.0 else T.t("Das Tor geht auf")
 	if sp != "" and t_ein < 0.0:
 		_zeile.text += " · " + sp + ": " + T.t("Zurück")
 	_zeile.size = Vector2(vs.x, 26)

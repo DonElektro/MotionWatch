@@ -2374,19 +2374,19 @@
   "rm": "(Maggie metta il chau sin tes schanuglias.)",
   "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
  },
- "(Maggie legt sich in den Lichtfleck und macht die Augen zu.)": {
-  "en": "(Maggie lies down in the patch of light and closes her eyes.)",
-  "fr": "(Maggie se couche dans la tache de lumière et ferme les yeux.)",
-  "it": "(Maggie si sdraia nella macchia di luce e chiude gli occhi.)",
-  "rm": "(Maggie sa metta en la tatgla da glisch e serra ils egls.)",
-  "?": "rm: Kapitel 8 29.12.2026 (Korrekturlesen)"
- },
  "(Maggie schnuppert am Efeu. Die Blätter bewegen sich.)": {
   "en": "(Maggie sniffs at the ivy. The leaves are moving.)",
   "fr": "(Maggie renifle le lierre. Les feuilles bougent.)",
   "it": "(Maggie annusa l'edera. Le foglie si muovono.)",
   "rm": "(Maggie savura vi da l'edera. Las feglias sa movan.)",
   "?": "rm: Kapitel 7 22.12.2026 (Korrekturlesen)"
+ },
+ "(Maggie steht im Lichtfleck und macht die Augen zu.)": {
+  "en": "(Maggie stands in the patch of light and closes her eyes.)",
+  "fr": "(Maggie se tient dans la tache de lumière et ferme les yeux.)",
+  "it": "(Maggie sta nella macchia di luce e chiude gli occhi.)",
+  "rm": "(Maggie stat en il flatg da glisch e serra ils egls.)",
+  "?": "rm: Kapitel 8 29.12.2026 (Korrekturlesen)"
  },
  "(Maggie stellt eine Pfote auf den Stamm. Und nimmt sie wieder weg.)": {
   "en": "(Maggie puts one paw on the trunk. And takes it off again.)",
@@ -20284,11 +20284,11 @@
   "it": "Un'escursionista con il cane",
   "rm": "Ina viandanta cun chaun"
  },
- "Eine Weile sitzen sie nur da und lassen die Beine baumeln. Irgendwo vorne rauscht Wasser.": {
-  "en": "For a while they just sit there and let their legs dangle. Somewhere ahead, water is rushing.",
-  "fr": "Un moment, ils restent assis là, les jambes dans le vide. Quelque part devant, de l'eau gronde.",
-  "it": "Per un po' restano seduti lì, con le gambe a penzoloni. Da qualche parte, davanti, scroscia l'acqua.",
-  "rm": "In'urella sesan els mo là e laschan pender las chommas. Insanua davant ramur'aua.",
+ "Eine Weile stehen sie nur da und verschnaufen. Irgendwo vorne rauscht Wasser.": {
+  "en": "For a while they just stand there and catch their breath. Somewhere ahead, water is rushing.",
+  "fr": "Un moment, ils restent là, simplement, à reprendre leur souffle. Quelque part devant, de l’eau gronde.",
+  "it": "Per un po’ restano lì a riprendere fiato. Da qualche parte, più avanti, scroscia dell’acqua.",
+  "rm": "In mument stattan els mo là e prendan flad. Insanua davantvart rampluna aua.",
   "?": "rm: Kapitel 8 29.12.2026 (Korrekturlesen)"
  },
  "Eine Wiese, die noch nie gemäht wurde. Murmeltiere. Gämsen ganz nah. Hinten der Talschluss, ein dünner Wasserfall aus grosser Höhe.": {
@@ -37178,13 +37178,6 @@
   "rm": "Dar il maun a Lia",
   "?": "rm: Kapitel 7 22.12.2026 (Korrekturlesen)"
  },
- "Lia hat den ganzen Hund im Arm und eine nasse Nase im Ohr.": {
-  "en": "Lia has the whole dog in her arms and a wet nose in her ear.",
-  "fr": "Lia a le chien tout entier dans les bras et une truffe mouillée dans l'oreille.",
-  "it": "Lia ha tutto il cane in braccio e un naso bagnato nell'orecchio.",
-  "rm": "Lia ha l'entir chaun en bratsch ed in nas bletsch en l'ureglia.",
-  "?": "rm: Kapitel 8 29.12.2026 (Korrekturlesen)"
- },
  "Lia packt zu": {
   "en": "Lia grabs hold",
   "fr": "Lia attrape",
@@ -38540,6 +38533,13 @@
   "it": "Maggie ha l'odore di Lia. Segui le nuvole di odore – svaniscono in fretta!",
   "rm": "Maggie ha l'odur da Lia. Suonda ils nivels d'odur – els svaneschan svelt!",
   "?": "rm: Neubau-Texte 22.11.2026 (Korrekturlesen)"
+ },
+ "Maggie hat wieder Boden unter den Pfoten. Und Lia eine nasse Wange.": {
+  "en": "Maggie has ground under her paws again. And Lia has a wet cheek.",
+  "fr": "Maggie a de nouveau le sol sous les pattes. Et Lia une joue mouillée.",
+  "it": "Maggie ha di nuovo la terra sotto le zampe. E Lia una guancia bagnata.",
+  "rm": "Maggie ha puspè terren sut las tschattas. E Lia ina vista bletscha.",
+  "?": "rm: Kapitel 8 29.12.2026 (Korrekturlesen)"
  },
  "Maggie hebt die Nase: Von der Alp Tschuggen her riecht es nach Vrenis Alpkäse.": {
   "en": "Maggie lifts her nose: from Alp Tschuggen comes the smell of Vreni's alpine cheese.",
@@ -57695,6 +57695,13 @@
   "fr": "En route",
   "it": "In cammino",
   "rm": "Sin via"
+ },
+ "Unterwegs sind drei Zeichen in den Fels geritzt": {
+  "en": "Three marks are carved into the rock along the way",
+  "fr": "Trois signes sont gravés dans la roche en chemin",
+  "it": "Lungo la via tre segni sono incisi nella roccia",
+  "rm": "Per via èn trais segns engravads en il grip",
+  "?": "rm: Kapitel 8 29.12.2026 (Korrekturlesen)"
  },
  "Unterwegs zu zweit (Controller): A = Team (Räuberleiter, Seil, High-Five) · B = weitergeben · X = Fähigkeit · Y = Foto · ◀ ▶ = Ding im Rucksack wählen. Tastatur: Spieler 1 F / G / R / T (V wählen), Spieler 2 N / M / P / , (. wählen).": {
   "en": "On the way as two (controller): A = team (leg-up, rope, high five) · B = hand over · X = ability · Y = photo · ◀ ▶ = choose a thing in the backpack. Keyboard: player 1 F / G / R / T (V choose), player 2 N / M / P / , (. choose).",
