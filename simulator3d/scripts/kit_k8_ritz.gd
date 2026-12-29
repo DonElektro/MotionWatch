@@ -547,6 +547,7 @@ func _merk_zeigen(i: int) -> void:
 		_merk = PanelContainer.new()
 		_merk.add_theme_stylebox_override("panel", UI.box(Color(0.04, 0.06, 0.08, 0.78), Color(1, 0.8, 0.45, 0.8), 18, 10, 2))
 		_merk.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_merk.set_meta("waechter_aus", true)                # (a note that goes by itself, no window)
 		var h := HBoxContainer.new()
 		_merk.add_child(h)
 		_merk_z = []

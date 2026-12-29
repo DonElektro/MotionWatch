@@ -244,7 +244,7 @@ func _spur_tick(dt: float) -> void:
 		var war := _nische
 		_nische = regeln.in_nische(p)
 		if _nische and not war:                             # she waits at the trail: the last bit of the track does not count
-			while spur.size() > 1 and G.pfad_d(spur[-1][0]) > 3.0:
+			while spur.size() > 1 and regeln.weg_d(spur[-1][0]) > 3.0:
 				spur.pop_back()
 	if f.zustand != "boden":
 		if not f.zustand in ["film", "steuern"]:
@@ -433,6 +433,13 @@ func _platz_suchen(fp: Vector2) -> Vector2:
 			var g := p.distance_to(q) + (2.5 if um else 0.0) + absf(float(r) - 2.0)
 			if g < bw:
 				bw = g
+				best = q
+	if best == Vector2.INF:                                 # a narrow place: further on or back along the trail
+		var i: int = regeln.pfad_i(fp)
+		for n in [3, -3, 4, -4, 5, -5, 6, -6, 7, -7]:
+			var q: Vector2 = G.pfad[clampi(i + int(n), 0, G.pfad.size() - 1)]
+			if frei(q, 0.4) and not stoert(q, fp) and eben(p, q, 0.3) and p.distance_to(q) < bw:
+				bw = p.distance_to(q)
 				best = q
 	return best
 

@@ -14,7 +14,7 @@ extends Node
 ##   zurueck()               die Figur steht nach einem Sturz wieder am Checkpoint: die Szene fängt von vorne an
 ##   info() · aufraeumen()
 ##   wahlweise: bedingung(id) -> bool · vorbereiten() (Beginn ihrer Station, noch vor dem Film) · prompt() -> String · film(e, sprung)
-##   · nachkommen() (gleich nach der Szene: Lia und Maggie holen selbst auf)
+##   · ruhe(dt) (jedes Bild, solange KEINE Szene läuft) · nachkommen() (gleich nach der Szene: Lia und Maggie holen selbst auf)
 ## Was sie hier brauchen: kit, par, main, welt, lia, ort(), hoehe(), teil(name) (Knoten aus welt.teile oder null), fertig(id),
 ##   sturz(text) (Blende, letzter Checkpoint, dann zurueck()), schauen_nur(ein) (Eingabe ohne Bewegung), kante(), kit.kinder.
 ##   Lia steht beim Start auf modus «wartet»; will die Szene sie bewegen: lia.modus = "skript", lia.gehen / setzen / weg_welt /
@@ -156,7 +156,11 @@ func bauen() -> void:
 	for n in SZENEN_TEILE:
 		var pf := "res://scripts/kit_k8_%s.gd" % n
 		if ResourceLoader.exists(pf):
-			var s = load(pf).new(self)
+			var sk = load(pf)
+			if sk == null or not sk.can_instantiate():
+				push_error("Kapitel 8: %s lässt sich nicht laden" % pf)
+				continue
+			var s = sk.new(self)
 			s.name = "szene_" + str(n)
 			szenen[n] = s
 			add_child(s)
@@ -213,13 +217,18 @@ func pfad_i(p: Vector2) -> int:
 	return b
 
 
+func weg_d(p: Vector2) -> float:
+	"""distance to the trail (G.pfad_d also counts the paths into the side places)"""
+	return p.distance_to(G.pfad[pfad_i(p)])
+
+
 func in_nische(p: Vector2) -> bool:
 	"""is the figure in a side place (not on the trail beside its mouth)?"""
 	for ps in _nischen:
 		if p.distance_to(ps[ps.size() / 2][0]) > 34.0:
 			continue
 		for i in range(6, ps.size()):
-			if p.distance_to(ps[i][0]) < float(ps[i][1]) and G.pfad_d(p) > 5.0:
+			if p.distance_to(ps[i][0]) < float(ps[i][1]) and p.distance_to(G.pfad[naechst_auf(G.pfad, p)]) > 5.0:
 				return true
 	return false
 
@@ -559,6 +568,9 @@ func tick(dt: float, ein: Dictionary) -> Dictionary:
 	if s != null:
 		_steh = 0.0
 		return s.tick(dt, ein)
+	for n in szenen:
+		if szenen[n].has_method("ruhe"):
+			szenen[n].ruhe(dt)
 	_sturz_tick()
 	_selbst_tick(dt)
 	_lampe_tick()
