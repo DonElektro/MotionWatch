@@ -1,8 +1,8 @@
-Zeit: 29.12. 11:46
+Zeit: 29.12. 12:17
 Teil: Kapitel 8
 Ampel: 🟡
-Prozent: 40
-Macht gerade: Tal steht mit ersten Bildern, Szenen sind spielbar, Tests und Nachbesserungen laufen
+Prozent: 45
+Macht gerade: Szenen und Tal werden nachgebessert und im Test durchgespielt
 Fertig: 29.12. 19:00–01:00, Unsicherheit gross (erste Schätzung, noch keine eigenen Messwerte)
 Assistenten: 3
 Wartet auf Besitzer: nichts
