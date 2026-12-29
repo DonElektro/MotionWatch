@@ -12322,6 +12322,13 @@
   "rm": "La porta dals pasturs",
   "?": "rm: Kapitel 8 29.12.2026 (Korrekturlesen)"
  },
+ "Das Tor geht auf": {
+  "en": "The gate is opening",
+  "fr": "Le portail s'ouvre",
+  "it": "Il portale si apre",
+  "rm": "La porta s'avra",
+  "?": "rm: Kapitel 8 29.12.2026 (Korrekturlesen)"
+ },
  "Das Update hat nicht geklappt: %s\n\nDie bisherige Version startet. Du kannst den Simulator auch von Hand neu herunterladen.": {
   "en": "The update did not work: %s\n\nThe previous version starts. You can also download the simulator again by hand.",
   "fr": "La mise à jour n’a pas fonctionné : %s\n\nL’ancienne version démarre. Tu peux aussi retélécharger le simulateur à la main.",
@@ -14898,6 +14905,13 @@
   "rm": "La stgatla sut l'um da crap, tut davant sin la chanzla.",
   "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
  },
+ "Die Drehsteine drehen": {
+  "en": "Turn the turning stones",
+  "fr": "Tourner les pierres tournantes",
+  "it": "Girare le pietre girevoli",
+  "rm": "Volver ils craps che giran",
+  "?": "rm: Kapitel 8 29.12.2026 (Korrekturlesen)"
+ },
  "Die Drehsteine stellen": {
   "en": "Set the turning stones",
   "fr": "Régler les pierres tournantes",
@@ -16370,6 +16384,13 @@
   "it": "Sterzano le ruote anteriori (come un’auto) – curve solo in marcia",
   "rm": "Las rodas davant manischan (sco in auto) – curvas mo cun ir"
  },
+ "Die Wand hinauf": {
+  "en": "Up the wall",
+  "fr": "Grimper la paroi",
+  "it": "Su per la parete",
+  "rm": "Si per la paraid",
+  "?": "rm: Kapitel 8 29.12.2026 (Korrekturlesen)"
+ },
  "Die Wand hinauf – die Griffe halten nur kurz": {
   "en": "Up the wall – the holds only last a moment",
   "fr": "Grimpe la paroi – les prises ne tiennent qu'un instant",
@@ -17424,6 +17445,13 @@
   "it": "Per tre notti MoveEye sorveglia il tuo campo nella valle. Quello che registra lo trovi al mattino nella sua cronologia.",
   "rm": "Trais notgs ditg surveglia MoveEye tes campament en la val. Tge ch'el registrescha, chattas ti la damaun en ses decurs."
  },
+ "Drei Punkte, schön in einer Reihe.": {
+  "en": "Three dots, neatly in a row.",
+  "fr": "Trois points, bien alignés.",
+  "it": "Tre punti, belli in fila.",
+  "rm": "Trais puncts, bain en ina retscha.",
+  "?": "rm: Kapitel 8 29.12.2026 (Korrekturlesen)"
+ },
  "Drei Risse, alle gleich dunkel. Aber nur einer führt irgendwohin.": {
   "en": "Three cracks, all equally dark. But only one leads anywhere.",
   "fr": "Trois fissures, toutes aussi sombres. Mais une seule mène quelque part.",
@@ -17479,6 +17507,13 @@
   "it": "Tre pietre, ma dovresti vederne solo una. La prima deve nascondere le altre.",
   "rm": "Trais craps, ma ti duessas vesair mo in. Quel davantvart sto zuppentar ils auters.",
   "?": "rm: Kapitel 7 22.12.2026 (Korrekturlesen)"
+ },
+ "Drei Steine, drei Zeichen. Links der Kreis, in der Mitte die Punkte, rechts der Strich.": {
+  "en": "Three stones, three signs. The circle on the left, the dots in the middle, the line on the right.",
+  "fr": "Trois pierres, trois signes. À gauche le cercle, au milieu les points, à droite le trait.",
+  "it": "Tre pietre, tre segni. A sinistra il cerchio, in mezzo i punti, a destra la linea.",
+  "rm": "Trais craps, trais segns. A sanestra il rudè, amez ils puncts, a dretga la lingia.",
+  "?": "rm: Kapitel 8 29.12.2026 (Korrekturlesen)"
  },
  "Drei Steinhaufen. Nur einer ist von ihm.": {
   "en": "Three piles of stones. Only one is his.",
@@ -19205,6 +19240,13 @@
   "rm": "In rudè. Trais puncts. Sco sin la paraid.",
   "?": "rm: Kapitel 7 22.12.2026 (Korrekturlesen)"
  },
+ "Ein Kreis. Sonst nichts.": {
+  "en": "A circle. Nothing else.",
+  "fr": "Un cercle. Rien d'autre.",
+  "it": "Un cerchio. Nient'altro.",
+  "rm": "In rudè. Nagut auter.",
+  "?": "rm: Kapitel 8 29.12.2026 (Korrekturlesen)"
+ },
  "Ein Kästchen unter Felsblöcken, hoch oben - das ist eine Biwakschachtel.": {
   "en": "A little box under boulders, high up - that's a bivouac hut.",
   "fr": "Une petite boîte sous des blocs, tout en haut - c'est un bivouac.",
@@ -19538,6 +19580,13 @@
   "fr": "Un cristallier au rocher",
   "it": "Un cercatore di cristalli alla roccia",
   "rm": "In cristallier al crap"
+ },
+ "Ein Strich. Er zeigt nach oben.": {
+  "en": "A line. It points upwards.",
+  "fr": "Un trait. Il montre vers le haut.",
+  "it": "Una linea. Punta verso l'alto.",
+  "rm": "Ina lingia. Ella mussa ensi.",
+  "?": "rm: Kapitel 8 29.12.2026 (Korrekturlesen)"
  },
  "Ein Stück Alpkäse - kräftig und gut.": {
   "en": "A piece of alpine cheese - strong and good.",
@@ -21562,6 +21611,13 @@
   "fr": "Ça craque sous vos pieds …",
   "it": "Scricchiola sotto i vostri piedi …",
   "rm": "I sgrizcha sut voss pes …"
+ },
+ "Es knirscht, aber es geht nicht auf. Einer steht noch falsch.": {
+  "en": "It grinds, but it won't open. One of them is still wrong.",
+  "fr": "Ça crisse, mais ça ne s'ouvre pas. Il y en a encore une de travers.",
+  "it": "Stride, ma non si apre. Una è ancora sbagliata.",
+  "rm": "I sgrizcha, ma i na s'avra betg. In stat anc fallà.",
+  "?": "rm: Kapitel 8 29.12.2026 (Korrekturlesen)"
  },
  "Es läuft schon ein Einbruch-Ablauf.": {
   "en": "A break-in run is already running.",
@@ -25384,6 +25440,13 @@
   "fr": "Articulations",
   "it": "Giunti",
   "rm": "Artitgels"
+ },
+ "Gelesen – stell die Steine genauso": {
+  "en": "Read – set the stones the same way",
+  "fr": "Déchiffré – règle les pierres de la même façon",
+  "it": "Letto – disponi le pietre allo stesso modo",
+  "rm": "Legì – drizza ils craps medemamain",
+  "?": "rm: Kapitel 8 29.12.2026 (Korrekturlesen)"
  },
  "Gelände": {
   "en": "Terrain",
@@ -29551,6 +29614,13 @@
   "rm": "Oha! Anc ina giada, Maggie – puspè si sin la cengia.",
   "?": "rm: Neubau-Texte 22.11.2026 (Korrekturlesen)"
  },
+ "Hoppla. Weich gelandet. Nochmals von vorne.": {
+  "en": "Whoops. A soft landing. Once more from the start.",
+  "fr": "Oups. Atterrissage en douceur. On reprend du début.",
+  "it": "Ops. Atterraggio morbido. Di nuovo dall'inizio.",
+  "rm": "Ops. Atterrà lom. Anc ina giada da l'entschatta.",
+  "?": "rm: Kapitel 8 29.12.2026 (Korrekturlesen)"
+ },
  "Horizont": {
   "en": "Horizon",
   "fr": "Horizon",
@@ -32129,6 +32199,13 @@
   "fr": "Chaque vallée a ses histoires.",
   "it": "Ogni valle ha le sue storie.",
   "rm": "Mintga val ha sias istorgias."
+ },
+ "Jedes Zeichen kommt genau einmal vor. Unterwegs sind sie in den Fels geritzt, der Reihe nach.": {
+  "en": "Each sign appears exactly once. On the way they are carved into the rock, in the right order.",
+  "fr": "Chaque signe apparaît exactement une fois. En route, ils sont gravés dans la roche, dans l'ordre.",
+  "it": "Ogni segno compare esattamente una volta. Lungo la via sono incisi nella roccia, in ordine.",
+  "rm": "Mintga segn cumpara exact ina giada. Sin via èn els sgrattads en il grip, in suenter l'auter.",
+  "?": "rm: Kapitel 8 29.12.2026 (Korrekturlesen)"
  },
  "Jemand anderes trägt es schon – lenk die Kamera ab!": {
   "en": "Somebody else carries it already – distract the camera!",
@@ -35393,6 +35470,13 @@
   "fr": "Cravate (sur la corde à linge)",
   "it": "Cravatta (sulla corda)",
   "rm": "Cravatta (sin la corda)"
+ },
+ "Kreis": {
+  "en": "Circle",
+  "fr": "Cercle",
+  "it": "Cerchio",
+  "rm": "Rudè",
+  "?": "rm: Kapitel 8 29.12.2026 (Korrekturlesen)"
  },
  "Kreis, drei Punkte, Strich. Und der Strich zeigt nach Norden.": {
   "en": "Circle, three dots, line. And the line points north.",
@@ -54031,6 +54115,13 @@
   "it": "Ctrl + clic in esplorazione · mettere il rover altrove",
   "rm": "Ctrl + clic cun explorar · metter il rover in auter lieu"
  },
+ "Strich": {
+  "en": "Line",
+  "fr": "Trait",
+  "it": "Linea",
+  "rm": "Lingia",
+  "?": "rm: Kapitel 8 29.12.2026 (Korrekturlesen)"
+ },
  "Strom": {
   "en": "Power",
   "fr": "Courant",
@@ -65260,6 +65351,13 @@
   "fr": "À propos du simulateur",
   "it": "Informazioni sul simulatore",
   "rm": "Davart il simulatur"
+ },
+ "Über den Stamm": {
+  "en": "Across the trunk",
+  "fr": "Traverser le tronc",
+  "it": "Oltre il tronco",
+  "rm": "Sur il bist",
+  "?": "rm: Kapitel 8 29.12.2026 (Korrekturlesen)"
  },
  "Über den Stamm gekommen, ohne einmal hinunterzufallen.": {
   "en": "Across the trunk without falling off once.",

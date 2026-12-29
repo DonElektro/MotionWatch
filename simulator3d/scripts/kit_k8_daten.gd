@@ -112,7 +112,7 @@ const FOTOS := [
 	["nische7", -912.0, -747.0, "aussicht", "Der Regenbogen", "Wasser, Sonne, richtiger Winkel. Ich könnte es erklären. Ich lasse es.", "", 3.0],
 ]
 
-# short calls in the fast scenes: the game never stops for them [text, who] (the scratched signs: kit_k8_ritz.gd)
+# short calls in the fast scenes: the game never stops for them [text, who]
 const ZURUFE := {
 	# 3 the trunk
 	"stamm_1": ["Er dreht sich! Halt dagegen!", "lia"],
@@ -131,6 +131,11 @@ const ZURUFE := {
 	"maggie_zu_schnell": ["Zu schnell. Bleib kurz stehen, bis sie wieder ruhig ist.", "blinki"],
 	"maggie_sprung": ["Spring, Maggie! Ich fange dich!", "lia"],
 	"maggie_gefangen": ["Hab sie!", "lia"],
+	# 7 the scratched signs (kit_k8_ritz.gd)
+	"ritz_1": ["Ein Kreis. Sonst nichts.", "figur"],
+	"ritz_2": ["Drei Punkte, schön in einer Reihe.", "figur"],
+	"ritz_3": ["Ein Strich. Er zeigt nach oben.", "figur"],
+	"ritz_falsch": ["Es knirscht, aber es geht nicht auf. Einer steht noch falsch.", "lia"],
 	# 8 the crumbling wall
 	"griffe_1": ["Der Griff bröckelt! Weiter!", "lia"],
 	"griffe_absatz": ["Hier hält es. Kurz durchatmen.", "lia"],
@@ -324,7 +329,7 @@ const SZENEN := [
 		{"abzeichen": "gut_gefangen"}]},
 	# ---- 7 the scratched signs and the gate ----------------------------------------------------------------------------------
 	{"id": "s07_ritz", "titel": "Das Tor der Hirten", "start": A["band_auf"], "schritte": [
-		{"ziel": "Weiter nach Norden, zu dritt", "bis": "ort:%s,%s,4.5" % A["ritz_1"], "hoehe_tol": 4.0, "ueber": [[-1165.0, -575.0, 9.0]],
+		{"ziel": "Weiter nach Norden, zu dritt", "bis": "ort:%s,%s,4.5" % A["ritz_1"], "hoehe_tol": 4.0, "ueber": [[-1154.0, -572.0, 9.0]],
 			"hinweise": [[80.0, "Maggie geht jetzt genau neben dir. Zufall ist das nicht.", "blinki"]]},
 		{"checkpoint": "gabel2"},
 		{"film": [
