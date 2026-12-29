@@ -1,19 +1,20 @@
-# Übergabe Haupt-Chat (Stand 29.12.2026, 18:08)
+# Übergabe Haupt-Chat (Stand 29.12.2026, 18:19)
 Dieser Chat läuft seit 29.12., 13:47 und wurde **einmal** zusammengefasst.
 Wortlaut der Entscheide: Zentrale. Nächste Nummer: haupt-109, vor dem Vergeben immer in der Zentrale nachsehen.
 Privates und Adressen: Seite «Regeln», `Uebergabe.md`, und Zentrale.
 ## Veröffentlicht
-MoveEye 5.44.0 (28.12., 22:20) · **Sim 3.149.0** (29.12., 17:52, main 059773bd, ruhiger Start, haupt-107) · Gehäuse 6.3.7. Die Schlussprüfung auf main, Lauf 52567821097, lief bei 18:08 noch: bitte nachsehen.
+MoveEye 5.44.0 (28.12., 22:20) · **Sim 3.149.0** (29.12., 17:52, main 059773bd, ruhiger Start, haupt-107) · Gehäuse 6.3.7. Die Schlussprüfung auf main ist ganz grün (Lauf 52567821097).
 ## 1. Läuft gerade
 - **«Der Pi klopft an»** (haupt-94, haupt-95, Logos aus haupt-105): Zweig `real-pi-klopft-an`, Commit `5982799572e1eb028579a9c1efb1170a3d3f0b29`, enthält main 059773bd, Test lokal grün. **Prüfung: Lauf 52569263420**, seit 17:57, läuft. Dann:
   1. Rote Teile einmal mit `gh run rerun … --failed` wiederholen. Bekannte Wackler: `nachtstart_test`, Spurlos mit 4 Handys, Untermenü «Gesundheit!» in `kern-6`. Wieder rot: untersuchen.
   2. Ganz grün: `release.py --spur keine --zweig real-pi-klopft-an --commit 5982799572e1eb028579a9c1efb1170a3d3f0b29 --probe` (ohne Schlüssel). Ist main vorher weitergegangen: main hereinnehmen, `landkarte.py`, neue Prüfung.
   3. Entscheid in die Zentrale, rote Box, eine 👉-Mitteilung. Auf main erst nach dem getippten Ja des Besitzers.
   4. Einschalten muss der Besitzer selbst auf dem Pi: `python3 <Entwickler-Kopie>/werkzeuge/pi_klopft_an.py --einrichten`, dann `--probe`. Ungeprüft: echter Versand, echter Timer, Antippen am iPhone.
-- **Wechsel des Simulator-Chats:** vom Besitzer ausgelöst, `sim/UEBERGABE.md` ist da und gegen die Zweige geprüft, sie stimmt. Nach «gestartet» die Links prüfen.
+- **Simulator-Chat:** neu seit 18:12, der alte ist beendet (`sim/VON.md` 138 und 139). Im Büro bei `chats/simulator` Weckruf und Zahl der Zusammenfassungen nachgeführt.
+- **Weitere Wechsel fällig:** Kapitel 8 (1 Zusammenfassung, sein Auftrag ist aber fertig, eher ENDE nach dem Veröffentlichen) und Berater (1).
 - **sim-62 «Gamen»:** FERTIG (`sim/VON.md` 135), `wip-sim-gamen` 543ab952. Wird **Sim 3.150.0**, die Prüfung ist noch nicht begonnen, weil hier kein neues Paket mehr beginnt (haupt-104). Aussehen vom Besitzer bestätigt.
 - **sim-63 «Menüs als Seiten»:** im zweiten Vorlauf, Bilder hat der Besitzer noch nicht gesehen. Danach sim-64 bis sim-66 im neuen Simulator-Chat.
-- **Kapitel 8:** FERTIG (`k8/VON.md` 8), `wip-k8` 3dfc2cae. 11 Bilder liegen beim Besitzer. Reihenfolge: sim-62, sim-63, Kapitel 8, jedes einzeln. Vor dem Veröffentlichen ein Vorlauf auf dem gemeinsamen Stand. Freischalten (KAPITEL_PROBE) entscheidet der Besitzer. Danach Ausnahme in Regel 6.1, Fach `k8/` und Starttext entfernen.
+- **Kapitel 8:** FERTIG (`k8/VON.md` 8), `wip-k8` d70df3fe (main 059773bd drin). 11 Bilder liegen beim Besitzer. Reihenfolge: sim-62, sim-63, Kapitel 8, jedes einzeln. Vor dem Veröffentlichen ein Vorlauf auf dem gemeinsamen Stand. Freischalten (KAPITEL_PROBE) entscheidet der Besitzer. Danach Ausnahme in Regel 6.1, Fach `k8/` und Starttext entfernen.
 ## 2. Ablauf einer Sim-Version
 FERTIG in `sim/VON.md` lesen, Worktree ab origin/main, Bau-Zweig mergen (Konflikt meist nur `simulator3d/UEBERGABE.md`), `sim_version.py DATEI.json` (Vorlage `v3149.json`), `sim_vor_push.py` im Worktree aufrufen, **`werkzeuge/landkarte.py`**, Commit mit [skip ci], `push_real.sh ZWEIG` (prüft die Landkarte selbst), `gh workflow run ci.yml --ref ZWEIG` (rund 45 bis 60 Min.). Bei Grün vorlegen, nach dem getippten Ja zuerst den Rücksprung stellen (haupt-108), dann `release.sh ZWEIG COMMIT PROTOKOLL "NOTIZ"`. Danach STATUS «Veröffentlicht», `haupt/VON.md`, im Büro `wissen/simulator`, 📦-Mitteilung, `entscheide` leeren.
 ## 3. Fest versprochen
@@ -52,9 +53,9 @@ Zwei kleine, kein schwerer: Landkarte bei Sim 3.149.0 zurückgesetzt, dadurch ei
 - Ändert eine Version den Stil ab Werk, brauchen Tests mit festen Massen ausdrücklich «Klassisch».
 - Einzelner Godot-Test lokal: Godot 4.3 holen, Kopie von `simulator3d` importieren, `--headless --path . --script`. Rund 2 Min. statt 45 auf GitHub.
 - WebFetch nie benutzen. Die Werkzeuge für die Erinnerungen gibt es nur am Anfang eines Zuges nach einer Nachricht vom iPhone, darum den Rücksprung zuerst stellen.
-- Vor dem Hochladen der Regeln die Version der Seite vergleichen. Basis der nächsten Änderung: Version 1798563334-7070.
+- Vor dem Hochladen der Regeln die Version der Seite vergleichen. Basis der nächsten Änderung: die neuste Version der Seite.
 - Ein Weckruf heisst fast immer: neue Freigabe. Zuerst `freigaben` lesen und vergleichen.
 ## Sofort nach dem «Los»
 1. Regel 5.6 abarbeiten: Titel, Weckruf, Prüftermin, eigene Adresse, `einstellung/hauptchat`, `wer/haupt`, `bereiche/haupt`, `chats/haupt` samt `weck` und `angelegt`, alle Links prüfen.
 2. Den alten Haupt-Chat genau einmal wecken (abgelehnt: nicht umgehen, Stück D der Box). Danach nachsehen, dass seine Termine weg sind.
-3. Alles übernommen bis haupt-108, sim-66 und k8-1. Gelesen: `haupt/VON.md` bis 93, `sim/VON.md` bis 137, `sim/AN.md` bis 121, `k8/VON.md` bis 8, `k8/AN.md` bis 6.
+3. Alles übernommen bis haupt-108, sim-66 und k8-1. Gelesen: `haupt/VON.md` bis 94, `sim/VON.md` bis 139, `sim/AN.md` bis 121, `k8/VON.md` bis 9, `k8/AN.md` bis 6.

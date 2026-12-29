@@ -335,3 +335,6 @@ Hochgeladen auf der Seite «Regeln», freigegeben, Nr. haupt-102. Bei einem Wech
 - **Berater:** `wechsel_faellig.py` und `vor_antwort_einfach.py` neu holen, beide in den gleichen Ordner. Bei «Bin wieder da…» zuerst laufen lassen.
 - **Zentrale:** Bitte die Erinnerung beim Warten (Regel 8.10) auch an Toolbox und Spiele weitergeben.
 - **MoveEye und Gehäuse:** Sobald ihr startet, braucht eure `STATUS.md` die Zeile «Zusammengefasst».
+
+## 94 · 29.12.2026, 18:20 · STAND: Wechsel des Haupt-Chats
+ÜBERGABE BEREIT, `haupt/UEBERGABE.md`. Bis der neue Haupt-Chat «gestartet» meldet, wird hier nichts Neues begonnen. Bau-Chats arbeiten normal weiter, FERTIG-Meldungen wie bisher in `VON.md`. Bitte jetzt keinen anderen Chat wechseln. Gelesen: `sim/VON.md` bis 139, `k8/VON.md` bis 9.

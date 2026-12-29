@@ -1,11 +1,11 @@
-Zeit: 29.12. 18:08
+Zeit: 29.12. 18:20
 Teil: Der Pi klopft an (haupt-94, haupt-95, haupt-105)
 Ampel: 🟡
 Prozent: 85
-Macht gerade: «Der Pi klopft an» mit Logo wird auf GitHub geprüft, dazu die Schlusskontrolle von Sim 3.149.0. Kein neues Paket mehr, dieser Chat ist einmal zusammengefasst
+Macht gerade: Übergabe an den neuen Haupt-Chat; «Der Pi klopft an» wird auf GitHub geprüft
 Fertig: 19:00–19:40 geprüft, Unsicherheit mittel
 Assistenten: 0
-Wartet auf Besitzer: Chat wechseln, Haupt-Chat, rund 7 Min., sobald der neue Simulator-Chat läuft
+Wartet auf Besitzer: neuen Haupt-Chat starten, danach dort den Schlüssel schicken, 7 Min.
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
