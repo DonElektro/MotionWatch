@@ -1,9 +1,9 @@
-Zeit: 29.12. 14:17
+Zeit: 29.12. 14:29
 Teil: Sim 3.149.0, Start (sim-61)
 Ampel: 🟡
-Prozent: 10
-Macht gerade: «Der Pi klopft an»: nur der rote Teil der Prüfung wird wiederholt; Regeln zu haupt-99 und haupt-100 gebaut, werden gleich hochgeladen
-Fertig: Start rund 15:00–16:30, Unsicherheit gross
+Prozent: 60
+Macht gerade: Sim 3.149.0 (Start) wird auf GitHub geprüft; beim Pi-Skript wird der rote Teil wiederholt
+Fertig: 15:05–15:30 geprüft, danach entscheidet der Besitzer
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: «Der Pi klopft an»: Voralarm-Test war rot, als wacklig bekannt, Wiederholung läuft
@@ -11,8 +11,8 @@ Modell: Opus 5.6
 Modus: Auto
 Danach: sim-62, sim-63, Kapitel 8; haupt-63 ab 2. Januar
 Zusammengefasst: 0
-Freigabe: übernommen, Nr. haupt-86 bis haupt-100 (haupt-94 und haupt-95: Pi-Skript in Prüfung, haupt-99 und haupt-100: noch hochladen, haupt-101 gehört der Zentrale)
-Teile: Sim 3.149.0 Start | 10 | wartet auf den Simulator-Chat
+Freigabe: übernommen, Nr. haupt-86 bis haupt-100 (haupt-94 und haupt-95: Pi-Skript in Prüfung, haupt-101 gehört der Zentrale)
+Teile: Sim 3.149.0 Start | 60 | 15:05–15:30 geprüft
 Teile: Der Pi klopft an | 80 | Prüfung läuft, ein Test rot, wird wiederholt
 Veröffentlicht: Sim 3.148.0 | 29.12. 12:07 | SpaceMouse: Fahren mit MENU, Schalter zuoberst, kein Flackern
 Veröffentlicht: Sim 3.147.0 | 29.12. 11:08 | Szene laden mit Herzschlag, das Fenster schliesst danach

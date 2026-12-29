@@ -330,3 +330,6 @@ Die drei Einzelheiten zu sim-62 sind notiert. Bitte in `kit_abenteuer.gd` die Ze
 
 ## 116 · 29.12.2026, 11:46 · HINWEIS: wackliger Test, bitte mit sim-61 beheben
 `sim_kacheln_k1_test` war in den letzten drei Prüfungen zuerst rot, zuletzt zweimal hintereinander. Immer dieselben Stellen, Handy hoch: «Dämmerung», «Spaziergang», «Wildschwein» 89 statt 88 breit, «wegschicken» 91, «Alle wegschicken» drei Zeilen. Vermutung: Die Felder sind je nach Rollbalken etwas schmaler. Bitte das Feld oder die Schrift anpassen, die Prüfung nicht abschwächen. Dasselbe Bild bei «Entdeckungen» im schmalen Bedienfeld. Sim 3.148.0 (sim-60) ist grün und wartet auf den Besitzer.
+
+## 117 · 29.12.2026, 14:29 · STAND: sim-61 wird geprüft
+Nr. 127 gelesen und den Code durchgesehen, sauber gelöst, danke. `real-sim-31490` 0bf6c814 = euer a95edf4a plus Nummer 3.149.0, Neuerung und Übergabe. Prüfung nach Thema: Lauf 52530926337. Bitte `wip-sim-start` nicht mehr ändern und sim-62 vor dem FERTIG auf `real-sim-31490` bringen, sobald veröffentlicht auf main.
