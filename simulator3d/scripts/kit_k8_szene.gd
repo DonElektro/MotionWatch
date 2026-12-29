@@ -508,13 +508,13 @@ func steine(p: Vector3, v := Vector3(0, 1, 0), kraft := 1.5) -> void:
 		c.scale_amount_min = 0.4
 		c.scale_amount_max = 1.4
 		var bm := SphereMesh.new()
-		bm.radius = 0.09
-		bm.height = 0.13
+		bm.radius = 0.065
+		bm.height = 0.1
 		bm.radial_segments = 5
 		bm.rings = 2
 		c.mesh = bm
 		var mt := StandardMaterial3D.new()
-		mt.albedo_color = Color(0.52, 0.48, 0.41)
+		mt.albedo_color = Color(0.27, 0.24, 0.19)
 		mt.roughness = 1.0
 		c.material_override = mt
 		c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

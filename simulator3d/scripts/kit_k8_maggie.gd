@@ -183,7 +183,6 @@ func _tick(dt: float, ein: Dictionary) -> Dictionary:
 			if _nah() and (bool(ein.get("aktion", false)) or kit.kinder and stick(ein, _d).length() < 0.1 and t > 1.0):
 				_phase("beruhigen")
 				ruf("maggie_ruhig")
-				f.a.aktion("aufheben", RUHIG_S * 1.6)
 				if hund_da():
 					kit.hund.idle(kit.hund.hund, "sit", RUHIG_S)
 		"beruhigen":
@@ -191,6 +190,8 @@ func _tick(dt: float, ein: Dictionary) -> Dictionary:
 			figur_an(f.pos().move_toward(ziel, 0.8 * dt), _d, 0.0, dt)
 			u = move_toward(u, _hund_u - 0.75, 0.8 * dt)
 			_hund_setzen(dt)
+			_kam_streicheln()
+			_buecken(smoothstep(0.1, 0.8, t) * (1.0 - smoothstep(RUHIG_S - 0.5, RUHIG_S, t)))
 			var m: Vector3 = kit.hund.welt() if hund_da() else _sitz
 			_ik = {"h1": m + Vector3(0, 0.3, 0) + rechts(_d) * 0.06 + _d * 0.06 * sin(t * 5.0)}
 			if t > RUHIG_S:
@@ -304,11 +305,25 @@ func _arme() -> Vector3:
 	return w3(r.ort("band_lia"), 1.0)
 
 
+func _buecken(k: float) -> void:
+	"""down on her knees beside Maggie, as long as it takes (kit_k8_lia.gd gebueckt)"""
+	var L = r.get("lia")
+	if L != null and is_instance_valid(L) and L.has_method("gebueckt"):
+		L.gebueckt(kit.figur.a, k)
+
+
+func _kam_streicheln() -> void:
+	"""from beside the ledge, near: the hand on Maggie's back"""
+	var mitte := _linie(_hund_u - 0.4)
+	var aus := flach(w3(r.ort("band_lia")) - _sitz).normalized()
+	kam_zu(mitte + aus * 2.5 - _d * 1.2 + Vector3(0, 1.35, 0), mitte + Vector3(0, 0.55, 0), 0.8, 52.0)
+
+
 func _kam_springen() -> void:
 	"""from beside, both in the picture: Maggie above, Lia below"""
 	var l := w3(r.ort("band_lia"))
 	var weg := flach(l - _sitz).normalized()
-	kam_zu(l + weg * 4.2 - _d * 3.2 + Vector3(0, 2.6, 0), (l + _sitz) * 0.5 + Vector3(0, 0.6, 0), 0.9, 60.0)
+	kam_zu(l + weg * 3.6 - _d * 2.8 + Vector3(0, 2.6, 0), (l + _sitz) * 0.5 + Vector3(0, 0.6, 0), 0.9, 60.0)
 
 
 func _ende() -> void:
