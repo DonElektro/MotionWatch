@@ -516,7 +516,16 @@ func _bruecke() -> void:
 	pruef(s.hat.count(true) == 0, "Die ganze Brücke ist weg")
 	pruef(k.k3.lia.pos().distance_to(tal()) < 5.0, "Lia steht drüben (%.1f m)" % k.k3.lia.pos().distance_to(tal()))
 	await danach("Brücke")
-	await erstspieler(s, "bruecke", "bruecke_a", "bruecke_b", func(x): return _st_bruecke(x, 2.6 + randf_range(0.0, 1.2)))
+	var L := []
+	for re in [0.4, 0.6, 0.8]:                               # he knows his reaction, but is up to 0.2 s off; and presses twice
+		var v1: int = s.stuerze
+		var ab := []
+		for i in range(60):
+			ab.append(re * s.TEMPO + 1.0 + randf_range(-0.9, 0.9))
+		await neu(["bruecke"], "bruecke_a", "bruecke_b", "bruecke")
+		z = await _spiele(s, spaeter(func(x): return _st_bruecke(x, ab[(x._gesprungen + 4 * x.stuerze) % 60]), re), 120.0)
+		L.append([re, snappedf(z, 0.1), s.stuerze - v1])
+	pruef(L.all(func(e2): return e2[1] > 0.0 and e2[2] <= 1), "Erstspieler schafft es: [Reaktion, Sekunden, Stürze] %s" % str(L))
 	for ab in [2.2, 0.15]:
 		var vor0: int = s.stuerze
 		await neu(["bruecke"], "bruecke_a", "bruecke_b", "bruecke")
