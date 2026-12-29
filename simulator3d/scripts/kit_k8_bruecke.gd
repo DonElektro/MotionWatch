@@ -118,7 +118,9 @@ func traegt(m: float) -> bool:
 
 
 func ende_ab(m: float) -> float:
-	"""m where the next gap begins, from m on"""
+	"""m where the next gap begins, from m on (INF: none, or the bridge is not measured yet)"""
+	if hat.is_empty():
+		return INF
 	for i in range(maxi(0, _i(m)), n):
 		if not hat[i] and (i + 0.5) * seg > m:
 			return i * seg
@@ -643,5 +645,5 @@ func abbrechen() -> void:
 func info() -> Dictionary:
 	var o := super()
 	o.merge({"s": snappedf(s, 0.01), "L": snappedf(L, 0.1), "v": snappedf(v, 0.1), "front": snappedf(front, 0.1), "spruenge": _gesprungen,
-		"kante": snappedf(minf(ende_ab(s - 0.4) if not hat.is_empty() else INF, 999.0), 0.01), "hand": snappedf(_hand, 0.01), "steht": hat.count(true)})
+		"kante": snappedf(minf(ende_ab(s - 0.4), 999.0), 0.01), "hand": snappedf(_hand, 0.01), "steht": hat.count(true)})
 	return o
