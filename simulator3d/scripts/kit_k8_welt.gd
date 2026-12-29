@@ -205,7 +205,7 @@ func _dunkel(p: Vector2) -> float:
 	return G.dunkel(p)
 
 
-const C_GEROELL := Color(0.60, 0.55, 0.46)
+const C_GEROELL := Color(0.92, 0.82, 0.64)
 
 
 func _geroell(p: Vector2, s: float) -> float:
@@ -231,7 +231,7 @@ func _farbe(x: float, z: float, D: float, s: float) -> Color:
 	c = c.lerp(C_KIES.darkened(0.25), 0.8 * (1.0 - smoothstep(2.2, 3.6, G.wert(x, z, 4))) * (1.0 if s < 60.0 or (s > 1320.0 and s < 1350.0) else 0.0))
 	if G.tiefe(p) > 0.5:                                      # the ground of a gorge: gravel and wet moss
 		c = C_KIES.darkened(0.3).lerp(C_MOOS, clampf(0.4 + n * 1.5, 0.0, 0.8))
-	return c.lerp(C_DUNKEL, du)
+	return c.lerp(C_DUNKEL if x < -800.0 else Color(0.62, 0.52, 0.36) * (0.85 + 0.6 * n2), du if x < -800.0 else minf(1.0, du * 2.4))
 
 
 # trodden or bare ground: [place, place, r] (names of kit_k8_orte.gd)
@@ -1288,9 +1288,9 @@ func _process(dt: float) -> void:
 	var ab := (1.0 - smoothstep(8.0, 34.0, sp.x)) if sp.y > 180.0 else 0.0
 	var tag := smoothstep(-3.0, 5.0, sp.x)
 	m.sun.light_color = Color(1.0, 0.86, 0.62).lerp(Color(1.0, 0.66, 0.36), ab)
-	m.sun.light_energy = lerpf(1.7, 2.3, ab) * tag
+	m.sun.light_energy = lerpf(1.95, 2.3, ab) * tag
 	m.env.ambient_light_color = Color(0.74, 0.79, 0.82).lerp(Color(0.95, 0.79, 0.62), ab).lerp(Color(0.62, 0.62, 0.64), _amb)
-	m.env.ambient_light_energy = lerpf(lerpf(1.95, 2.9, ab), 1.5, _amb) * lerpf(0.4, 1.0, tag)
+	m.env.ambient_light_energy = lerpf(lerpf(2.35, 2.9, ab), 1.6, _amb) * lerpf(0.4, 1.0, tag)
 	m.env.tonemap_exposure = lerpf(lerpf(1.06, 1.22, ab), 1.25, _amb)
 	m.env.fog_enabled = true
 	m.env.fog_density = 0.0022

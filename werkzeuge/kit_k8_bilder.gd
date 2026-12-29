@@ -16,7 +16,7 @@ const ORTE := [
 	["salamander", "nische5", [-1151.5, -524.5]], ["band", [-1208.0, -536.0], [-1194.0, -546.0]], ["band_oben", "band_zu", "band_maggie"], ["nische6", [-1114.5, -545.5], [-1116.0, -536.0]],
 	["ritz_1", [-1109.0, -582.0], "ritz_1"], ["gabel2", [-1103.0, -588.0], [-1097.0, -605.0]], ["pfad2", [-1079.0, -622.0], [-1086.0, -640.0]], ["bach", [-1120.0, -624.0], [-1117.0, -640.0]], ["ritz_2", [-1100.0, -693.0], [-1090.0, -693.5]],
 	["tor", [-1080.0, -735.5], "ritz_tor"], ["drehsteine", [-1072.5, -734.5], "drehstein_2"], ["griffe", [-1016.0, -731.0], "griffe_oben"], ["griffe_nah", [-1004.5, -734.0], "griffe_3"], ["griffe_oben", [-994.0, -737.5], [-978.0, -748.0]],
-	["regenbogen", [-908.0, -739.0], [-898.0, -737.0]], ["bruecke", [-931.0, -808.0], "bruecke_unten"], ["bruecke_mitte", [-917.0, -823.0], "bruecke_b"], ["bruecke_seite", [-935.0, -815.0], [-902.0, -822.0]],
+	["regenbogen", [-908.0, -739.0], [-898.0, -737.0]], ["bruecke", [-931.0, -808.0], "bruecke_unten"], ["bruecke_mitte", [-917.0, -823.0], "bruecke_b"], ["bruecke_seite", [-928.0, -820.0], [-906.0, -833.0]],
 	["hoehle", [-765.0, -813.0], [-748.0, -823.0]], ["hoehle_innen", [-737.0, -829.0], "wandkarte"], ["hoehle_zeichen", [-728.0, -831.0], "hoehle_zeichen"], ["oben_bruecke", [], []], ["oben_tor", [], []]]
 # seen from the air: [from x, over the ground, z, to x, y over the ground, z]
 const OBEN := {"oben_bruecke": [-955.0, 34.0, -800.0, -908.0, 0.0, -832.0], "oben_tor": [-1100.0, 40.0, -770.0, -1062.0, 0.0, -735.0]}
@@ -42,6 +42,10 @@ func _arg(k: String, d := "") -> String:
 	var a := OS.get_cmdline_user_args()
 	var i := a.find(k)
 	return a[i + 1] if i >= 0 and i + 1 < a.size() else d
+
+
+func kit_holder() -> Node:
+	return m.kit.par.boden.welt.holder
 
 
 func _ort(a) -> Vector2:
@@ -86,6 +90,26 @@ func _lauf() -> void:
 		await _frames(4)
 	m.control({"action": "set", "id": "auto", "value": false})
 	m.wind = 3.0
+	if "--fremd" in OS.get_cmdline_user_args():                # what else is drawn: the biggest visible meshes that are not ours
+		var L := {}
+		for n in root.find_children("*", "GeometryInstance3D", true, false):
+			if not (n as Node3D).is_visible_in_tree() or kit_holder().is_ancestor_of(n):
+				continue
+			var t := 0
+			if n is MeshInstance3D and n.mesh != null:
+				t = n.mesh.get_faces().size() / 3
+			elif n is MultiMeshInstance3D and n.multimesh != null and n.multimesh.mesh != null:
+				t = n.multimesh.mesh.get_faces().size() / 3 * n.multimesh.instance_count
+			var k := str(n.get_path()).get_slice("/", 3) + "/" + str(n.get_path()).get_slice("/", 4) + "/" + str(n.get_path()).get_slice("/", 5) + " " + n.get_class() + " weit %d Ebenen %d" % [int(n.visibility_range_end), n.layers]
+			if not L.has(k):
+				L[k] = [0, 0, ""]
+			L[k][0] += t
+			L[k][1] += 1
+			L[k][2] = str(m.bt.V(n.global_position).round()) if m.get("bt") != null else str(n.global_position)
+		var ks := L.keys()
+		ks.sort_custom(func(a, b): return L[a][0] > L[b][0])
+		for k in ks.slice(0, 40):
+			print("K8FREMD ", k, " ", L[k])
 	print(Time.get_ticks_msec(), " K8 bereit, qualität ", m.quality, " grafik ", m.grafik_mode, " ", c({"do": "info"}).get("kit", {}).get("phase"))
 	vp = SubViewport.new()
 	var g := _arg("--groesse", "1280x720")
@@ -134,6 +158,22 @@ func _lauf() -> void:
 		vp.get_texture().get_image().save_png(aus + nm + ".png")
 		print("K8BILD ", nm, " ms ", ms[ms.size() / 2] if not ms.is_empty() else -1, " draw ", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
 				" dreiecke ", Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), " sonne ", m.sun_pos())
+		if "--teile" in OS.get_cmdline_user_args():             # what costs how much: without the valley, then without each kind of mesh
+			for was in ["alles", "MultiMeshInstance3D", "MeshInstance3D"]:
+				var weg := []
+				for n in kit.par.boden.welt.holder.find_children("*", "" if was == "alles" else was, true, false):
+					if n is Node3D and (n as Node3D).visible:
+						weg.append(n)
+						(n as Node3D).visible = false
+				for i in range(3):
+					await RenderingServer.frame_post_draw
+				print("K8TEIL ohne ", was, ": ", Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
+				for n in weg:
+					(n as Node3D).visible = true
 		vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		for i in range(2):
+			await RenderingServer.frame_post_draw
+		if "--teile" in OS.get_cmdline_user_args():
+			print("K8TEIL andere Fenster: ", Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
 		RenderingServer.render_loop_enabled = false
 	quit(0)
