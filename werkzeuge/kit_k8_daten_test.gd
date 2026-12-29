@@ -92,6 +92,7 @@ func _pruefen(K: Dictionary, O) -> void:
 			_schritt(K, O, S["id"], s, akt, da)
 	for id in SOLL:
 		ok("Aktion %s kommt in den Szenen vor" % id, da["akt"].has(id))
+	ok("Checkpoint start (kit_abenteuer.gd)", K["CHECKPOINTS"].has("start"))
 	for id in K["CHECKPOINTS"]:
 		ok("Checkpoint %s wird gesetzt" % id, da["cp"].has(id))
 	for id in K["ABZEICHEN"]:

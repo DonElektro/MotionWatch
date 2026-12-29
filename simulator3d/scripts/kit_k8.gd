@@ -14,6 +14,7 @@ extends Node
 ##   zurueck()               die Figur steht nach einem Sturz wieder am Checkpoint: die Szene fängt von vorne an
 ##   info() · aufraeumen()
 ##   wahlweise: bedingung(id) -> bool · vorbereiten() (Beginn ihrer Station, noch vor dem Film) · prompt() -> String · film(e, sprung)
+##   · nachkommen() (gleich nach der Szene: Lia und Maggie holen selbst auf)
 ## Was sie hier brauchen: kit, par, main, welt, lia, ort(), hoehe(), teil(name) (Knoten aus welt.teile oder null), fertig(id),
 ##   sturz(text) (Blende, letzter Checkpoint, dann zurueck()), schauen_nur(ein) (Eingabe ohne Bewegung), kante(), kit.kinder.
 ##   Lia steht beim Start auf modus «wartet»; will die Szene sie bewegen: lia.modus = "skript", lia.gehen / setzen / weg_welt /
@@ -84,8 +85,6 @@ var _grund_y := 0.0                    # the last ground under the feet
 var _stuerzt := false
 var _frei_t := {}                      # action -> s until it may start by itself again
 var _lampe_auto := false
-var _gs: Script = G
-var _hoehle_da: bool = _gs.get_script_method_list().any(func(e): return str(e["name"]) == "in_hoehle")
 var _station := ""
 var _skript_t := 0.0
 var _sz_stuerze := {}
@@ -385,7 +384,10 @@ func _szene_vorbei(s) -> void:
 	_grund_y = kit.figur.pos().y
 	if _stuerzt:
 		return
-	if lia.modus == "wartet":
+	if s.has_method("nachkommen"):
+		s.nachkommen()
+	var zug: Array = s.get("_zug") if s.get("_zug") is Array else []
+	if lia.modus != "folgen" and not zug.any(func(z): return str(z["wer"]) == "lia"):
 		lia.weiter()
 	if kit.hund != null and kit.hund.modus == "warten" and not kit.maggie_gesteuert:
 		kit.hund.modus = "folgen"
@@ -539,6 +541,7 @@ func tick(dt: float, ein: Dictionary) -> Dictionary:
 		_steh += dt
 	_zeit_tick(dt)
 	_station_tick(dt)
+	_dach_tick()
 	if lia.da == false and kit.szene_i != 0 and kit.phase == "spiel":
 		lia.holen(lia._hinter(3.0), par.tal_von(p))           # (a jump into a later scene: she is there already)
 	lia.tick(dt)
@@ -596,21 +599,43 @@ func _an_der_wand(mv: Vector2, p: Vector2) -> Vector2:
 	return (mv + n * (rein + 0.12 * l) * k).normalized() * l
 
 
-# ---- the lamp in the cave of the first fork: on by itself, off again outside (who switches it by hand decides) ------------
+# ---- under a roof: the lamp goes on by itself (who switches it by hand decides), the camera knows the roof ----------------
 func in_hoehle(p: Vector2) -> bool:
-	return _hoehle_da and bool(_gs.call("in_hoehle", p))
+	var h: Vector2 = G.hoehle(p)
+	return h.y >= 0.0 and h.x > 2.5 and str(G.HOEHLEN[int(h.y)]["name"]) != "hoehle"   # (the last cave has its own light)
 
 
 func _lampe_tick() -> void:
-	var drin := in_hoehle(par.tal_von(kit.figur.pos()))
+	var p: Vector2 = par.tal_von(kit.figur.pos())
+	var drin := in_hoehle(p)
 	if drin and not _lampe_auto:
 		_lampe_auto = true
 		if not kit.lampe_an:
 			kit.lampe_schalten(true)
-	elif not drin and _lampe_auto:
+	elif not drin and _lampe_auto and G.hoehle(p).x < 1.0:
 		_lampe_auto = false
 		if kit.lampe_an:
 			kit.lampe_schalten(false)
+
+
+func _dach_tick() -> void:
+	"""kit_regie.gd asks for the roof only where there is a «room» (DECKEN): near a cave one round the figure, far larger than
+	the arm, its height comes from gang_decke_welt()"""
+	var h: Vector2 = G.hoehle(par.tal_von(kit.figur.pos()))
+	var nah := h.y >= 0.0 and h.x > -6.0
+	kit.regie._decken_ok = true
+	if not nah:
+		if not kit.regie._decken.is_empty():
+			kit.regie._decken = []
+		return
+	var s: Vector2 = par.sq_von(kit.figur.pos())
+	kit.regie._decken = [{"s": s.x, "q": s.y, "ls": 40.0, "lq": 40.0, "unten": 60.0, "oben": 60.0, "trenn": 99.0}]
+
+
+func gang_decke_welt(v: Vector2) -> float:
+	"""kit_regie.gd: the roof over a valley point (world height), INF = open sky"""
+	var h: float = G.decke(v.x, v.y) if G.nah(v.x, v.y) else INF
+	return par.y_welt(h) if h < INF else INF
 
 
 func _process(_dt: float) -> void:

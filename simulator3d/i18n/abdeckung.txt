@@ -1,20 +1,21 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 10265 (Stellen: 14360)
-Übersetzt: en 10265, fr 10265, it 10265, rm 10265
-Unsicher markiert: 1195
-Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 581 Stellen
-Nicht mehr im Code (noch in texte.json): 587
+Texte gesamt: 10607 (Stellen: 14914)
+Übersetzt: en 10607, fr 10607, it 10607, rm 10607
+Unsicher markiert: 1419
+Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 603 Stellen
+Nicht mehr im Code (noch in texte.json): 593
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 236 Stellen in roboter_symbole.gd 165, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, bergtal_stil_flora.gd 1, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, schlucht_optik.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 40496, schlüssel 31557, keine Wörter 20614, index 14428, technisch 5461, doc 4147, einheit 430, log 258, html 236, englisch 155, stringname 150, pfad 134, klasse 67, shader 18
+Übersprungen (Grund: Anzahl): kennung 42070, schlüssel 32572, keine Wörter 21560, index 14799, technisch 5796, doc 4312, einheit 436, log 261, html 236, englisch 156, stringname 152, pfad 134, klasse 67, shader 20
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
-  main_einstellungen.gd    425    26
+  main_einstellungen.gd    437    26
   bergtal_abenteuer.gd     285     7
   gamewiz.gd               254    15
   kit_k6_daten.gd          253     0
   abenteuer_figuren_daten.gd   238     0
+  kit_k8_daten.gd          229     0
   main.gd                  216    11
   game.gd                  211    32
   roboter_labor.gd         198     1
@@ -56,7 +57,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   maggie_zwei.gd            78     0
   werkstatt_v6.gd           76     2
   diagnose.gd               76    10
-  kids.gd                   74     1
+  kids.gd                   75     2
   explore.gd                73     4
   roboter_fahrzeug_wagen_seiten.gd    73     0
   pruefstand.gd             72     8
@@ -77,6 +78,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   entdecken.gd              57     0
   roboter_pro_seiten.gd     56     0
   bergtal_erleben_b.gd      55     0
+  spacemouse.gd             54    11
   quick.gd                  54     2
   erkunden_tasten.gd        52     0
   roboter_ki_gang.gd        51     0
@@ -89,8 +91,10 @@ Pro Datei (Texte / davon dynamische Stellen):
   maggie_zwei_team.gd       46     0
   mwpc.gd                   46    12
   horror_raetsel.gd         45     0
+  spacemouse_belegung.gd    45     0
   gamerules.gd              45     4
   symbole.gd                44     1
+  hp_kiosk.gd               44     7
   trailer_buehne.gd         44     0
   ferienpark_leben.gd       43     2
   geo.gd                    43     9
@@ -111,7 +115,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   erkunden_camp_daten.gd    39     8
   kitrain.gd                39     9
   gamejaeger.gd             38     1
-  hp_kiosk.gd               38     3
+  jahreszeiten.gd           38     1
   fotomodus.gd              38     0
   mikrofon.gd               37     0
   simreal.gd                37     0
@@ -136,10 +140,10 @@ Pro Datei (Texte / davon dynamische Stellen):
   gamemission.gd            29     0
   main_status.gd            28    12
   power.gd                  28    10
+  spacemouse_spiel.gd       27     0
   devtool_spieltest.gd      27     0
   inhalte.gd                26    13
   roboter_fahrzeug_modell.gd    26     0
-  jahreszeiten.gd           26     1
   wetter.gd                 26     0
   umgebung.gd               25     0
   gameshutter.gd            25     5
@@ -150,6 +154,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   licht.gd                  23     1
   devtool_ebenen.gd         23     0
   kompakt_festival.gd       23     0
+  spacemouse_einrichten.gd    22     1
   erkunden_rucksack.gd      22     0
   mini.gd                   22     1
   dataset.gd                22     3
@@ -165,6 +170,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   devtool_kapitel.gd        19     0
   roboter_bewegung.gd       19     0
   tv.gd                     19     8
+  spacemouse_bild.gd        19     0
   surprise.gd               19     1
   kompakt_dorf.gd           18     0
   quality.gd                18     1
@@ -190,6 +196,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_kopf.gd         15     0
   roboter_gelaende.gd       15     0
   abenteuer_blinki.gd       14     0
+  gamewiz_kacheln.gd        14     1
   kit_k7.gd                 14     0
   home_editor.gd            14     3
   zimmertiere.gd            14     0
@@ -218,6 +225,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   hund_tricks.gd            10     0
   padroles.gd               10     1
   headpad.gd                10     2
+  spacemouse_fenster.gd      9     1
   kit_k6_bib.gd              9     0
   fassaden.gd                9     0
   tier_modell.gd             9     1
@@ -229,6 +237,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   maggie_helfer.gd           8     0
   web_moveeye.gd             7     5
   abgleich.gd                7     4
+  pflanzen_spiel.gd          7     2
   servo.gd                   7     0
   erkunden_begleiter.gd      7     0
   tiere.gd                   7     0
@@ -284,8 +293,10 @@ Pro Datei (Texte / davon dynamische Stellen):
   versionen.gd               2     0
   mover_fahrwerk.gd          2     0
   kachel_feld.gd             1     1
+  kacheln_fenster.gd         1     1
   grossvater_web.gd          1     0
   spielstand.gd              1     0
+  kacheln_teile.gd           1     0
   blindmap.gd                1     0
   devtool_kamera.gd          1     0
   devzugang.gd               1     0
@@ -299,6 +310,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   markierkarte.gd            1     0
   minimap.gd                 1     0
   net.gd                     1     1
+  pads.gd                    1     0
 
 Unsicher:
   'Neuer Spielmodus (Probe)': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
@@ -1340,6 +1352,224 @@ Unsicher:
   'Links oder rechts? Sag an, ich schiebe!': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
   'Der lose Stein muss nach links, dann stehen alle drei in einer Linie.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
   'Der lose Stein muss nach rechts, dann stehen alle drei in einer Linie.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Das Tal der Hirten': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Ende von Kapitel 8 – Fortsetzung folgt.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Das Zeichen ansehen': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Den Stein ansehen': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Auf den Stamm': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Zu Maggie hinaufklettern': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Maggie beruhigen': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Das Ritzzeichen lesen': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Die Drehsteine stellen': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'In die Wand steigen': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Auf die Felsbrücke': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Die Zeichen ansehen': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Die Wandkarte ansehen': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Ruhige Füsse': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Über den Stamm gekommen, ohne einmal hinunterzufallen.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Gut gefangen': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Maggie vom Felsband geholt. Lia hat sie aufgefangen.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Hirtenschrift': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Drei Ritzzeichen gelesen und das alte Tor geöffnet.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Der letzte Sprung': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Schneller als die Felsbrücke. Knapp, aber schneller.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Den Spuren nach': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Alle sieben Nischen gefunden, alles fotografiert, nichts mitgenommen.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Die Hirtenhütte': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Vier niedrige Mauern und ein Platz fürs Feuer.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Die Murmeltiere': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Eine ganze Kolonie. Einer steht immer Wache.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Die Tropfsteinhöhle': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Steine, die wachsen, wenn niemand zuschaut.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Der Bartgeier-Horst': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Ein Nest aus Ästen, breiter als ein Bett.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Der Salamander-Tümpel': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Schwarz und gelb, mitten im Moos.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Die Hände': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Handabdrücke auf dem Fels, grosse und kleine.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Der Regenbogen': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Er steht im Wasserfall, solange die Sonne scheint.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Eine Hütte. Drei Schritte lang, zwei breit. Wer hier schlief, hatte wenig dabei und viele Tiere.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Murmeltiere. Eines pfeift, die anderen verschwinden. So ein Alarmsystem hätte ich auch gern.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Diese Steine wachsen vielleicht einen Finger breit in tausend Jahren. Ich mache das Foto lieber heute.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Spannweite: fast drei Meter. Er frisst Knochen. Unsere interessieren ihn nicht. Ich habe nachgeschaut.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Ein Feuersalamander. Er hat es nicht eilig. Er hat es noch nie eilig gehabt.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Hände, grosse und ganz kleine. Die Hirten waren nicht allein hier. Sie hatten ihre Kinder dabei.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Wasser, Sonne, richtiger Winkel. Ich könnte es erklären. Ich lasse es.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Er dreht sich! Halt dagegen!': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Noch einmal! Andere Seite!': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Halbzeit. Bitte nicht feiern.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Nichts passiert. Das Moos da unten ist weich. Noch einmal.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Der Rand! Er bricht!': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Fels voraus!': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Nach links!': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Nach rechts!': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Autsch! Weiter, weiter!': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Ganz ruhig, Maggie. Ich bin ja da.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Langsam. Sie schaut dir zu.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Zu schnell. Bleib kurz stehen, bis sie wieder ruhig ist.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Spring, Maggie! Ich fange dich!': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Hab sie!': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Der Griff bröckelt! Weiter!': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Hier hält es. Kurz durchatmen.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Nicht warten! Der nächste!': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Noch zwei Griffe. Oder einer und Glück.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Das Seil hält. Kurz schütteln, dann noch einmal.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Sie bricht! Renn!': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Spring!': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Nicht umdrehen! Renn!': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Schneller wäre jetzt gut.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Meine Hand! Nimm meine Hand!': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Ich habe dich.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Das zählt nicht. Noch einmal, mit mehr Anlauf.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Nach Norden': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Der nächste Morgen. Tau im Gras, und ganz oben am Fels schon die erste Sonne.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Hast du geschlafen?': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Maggie hat geschlafen. Auf meinen Füssen.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Zehn nach acht. Kein Wind, keine Wolke. Ich habe nichts zu beanstanden. Das ist neu.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Sieh dir das Zeichen bei Tageslicht an': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Das Zeichen ist noch da, wo wir es gestern gelassen haben. Davor: Aktion.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Kreis, drei Punkte, Strich. Und der Strich zeigt nach Norden.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Und gleich daneben ist die Wand offen. Nur einen Spalt breit.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Auf meiner Karte ist dort Fels. Meine Karte und ich müssen einmal reden.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Durch den schmalen Durchgang nach Norden': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Rechts neben dem Zeichen. Es ist schmal, aber es ist offen.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Dahinter geht das Tal weiter, eng und grün und voller Sonne.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Mein {bezug} hätte jetzt den Hut geradegerückt und wäre losgegangen.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Dann los. Hut denken wir uns.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Alte Mauern': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Ins neue Tal hinein': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Wer hier trödelt, sieht mehr. Links und rechts nachschauen lohnt sich.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Mauern. Niedrig, ohne Mörtel, Stein auf Stein. Sie machen einen Bogen und lassen vorne eine Lücke.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Ein Pferch. Für Schafe oder Geissen, wenn es Nacht wurde.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Dann waren hier einmal Hirten.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Die Flechten auf den Steinen wachsen einen Millimeter im Jahr. Höchstens. Ich rechne. Oh. Das ist sehr lange her.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Sieh dir den Stein am Pferch an': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Einer der Steine ist glatter als die anderen. Davor: Aktion.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'In den Stein ist etwas geritzt. Die Ränder sind rund und glatt, als hätte jeder die Hand daraufgelegt, der hier vorbeikam.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Dieselbe Hand wie unten am Rastplatz. Oder dieselbe Schule.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Der Stein ist warm.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Das ist die Sonne. Vermutlich.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Schau, da oben. Gämsen. Die zählen uns gerade.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Der Stamm': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Weiter nach Norden': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Es wird kühler und es rauscht von unten. Von unten ist selten gut.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Vor ihnen reisst das Tal auf. Eine Schlucht, acht Meter tief, und darüber ein einziger Baumstamm.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Der liegt schon lange da. Der hält.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Er hält. Er hält nur nicht still.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  '(Maggie stellt eine Pfote auf den Stamm. Und nimmt sie wieder weg.)': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Über den Stamm – wenn er sich dreht, halt dagegen': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Drüben. Meine Knie sind noch unterwegs.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Und Maggie kommt einfach hinterher. Als wäre es ein Trottoir.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Dunkel oder hell': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Das Tal macht wieder einen Knick. Es scheint das zu mögen.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Durch den Berg oder über die Wiese?': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Im Berg: Kristalle, und Tropfen, die genau in den Kragen fallen. Auf der Wiese: Sonne und Schmetterlinge. Beides endet am gleichen Ort.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Durch die Höhle oder über die Blumenwiese – wie du willst': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'In der Höhle geht die Lampe von selbst an. Auf der Wiese von selbst die Sonne.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Ein flacher Stein, ein Apfel, zwei Brote, drei Hungrige.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Warum sind die Hirten ausgerechnet hierhergekommen? So weit weg von allem.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Vielleicht gerade darum. Gras, Wasser, Sonne. Und niemand, der einen findet.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Mich findet hier auch niemand. Kompliment an die Hirten.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Mein {bezug} hätte sich gut mit ihnen verstanden.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Toni auch. Den ganzen Abend, ohne ein Wort.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Der Rand': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Weiter, dorthin, wo das Tal sich öffnet': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Vorne ist viel Himmel. Das heisst meistens: wenig Boden.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Von hier sieht man bis weit nach hinten. Komm schau.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  '(Maggie bleibt zurück und knurrt den Boden an.)': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Ich höre ein Knacken. Es ist nicht der Hund.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Du rutschst! Weich den Felsen aus': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Links und rechts lenken. Bremsen ist nicht vorgesehen.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Staub, Stille, und ein letzter Kiesel, der noch hinterherkommt.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Alles noch dran?': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Alles dran. Wo ist Maggie?': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Weiter hinten, weiter oben. Sie klingt gesund. Und ziemlich vorwurfsvoll.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Maggie auf dem Felsband': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Folge Maggies Bellen': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Sie bellt weiter vorne, oben an der Wand. Immer dem Tal nach.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Maggie hat das Geröll oben umgangen, auf einem Felsband. Es wurde schmaler und schmaler. Dann war es zu Ende.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Sie sitzt gut dort. Sie traut sich nur nicht mehr zurück.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Ich hole sie.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Und ich stelle mich darunter. Egal, was sie macht, ich fange sie.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Puls Maggie: hoch. Puls aller anderen: höher.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Klettere zu Maggie hinauf': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Der Fels hat unten eine helle Kante. Davor: Aktion.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Geh langsam zu Maggie – nicht rennen': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Schritt für Schritt. Wird sie unruhig, bleib stehen und warte.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Lia hat den ganzen Hund im Arm und eine nasse Nase im Ohr.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Sie ist schwerer, als sie aussieht. Und sie zittert gar nicht. Das bin ich.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Maggie. Nächstes Mal rutschst du mit uns.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  '(Maggie wedelt. Dann schüttelt sie den ganzen Schreck aus dem Fell.)': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Alle da, alle ganz. Ich habe zweimal gezählt.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Das Tor der Hirten': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Weiter nach Norden, zu dritt': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Maggie geht jetzt genau neben dir. Zufall ist das nicht.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Da vorne teilt sich das Tal. Rechts ein alter Pfad am Hang, links der Bach.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Und hier ist wieder etwas in den Fels geritzt. Bestimmt nicht zum letzten Mal.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Der Pfad: trocken, mit Aussicht. Der Bach: nass, mit Geräusch. Ich bin im Rucksack und enthalte mich.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Such die drei Ritzzeichen und stell damit die Drehsteine am Tor': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Ein Zeichen vor der Gabelung, eines zwischen den Wegen, eines dahinter. Davor: Aktion.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Am Tor stehen drei Drehsteine. Dreh jeden, bis er zeigt, was du unterwegs gelesen hast: Kreis, Punkte, Strich.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Stein knirscht auf Stein. Dann ist das Tor offen, ganz ohne Eile, wie damals.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Kreis, Punkte, Strich. Immer in dieser Reihenfolge.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Wie eine Adresse.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Ohne Postleitzahl. Das macht die Zustellung schwierig.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Durch das Tor der Hirten': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Es ist offen. Man darf hindurch.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Die bröckelnde Wand': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Weiter bis zur Wand': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Vorne steht Fels quer im Tal. Schon wieder. Dieses Tal hat ein Hobby.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Neun Meter Fels. Griffe gibt es genug. Sie bleiben nur nicht lange.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Du zuerst, mit dem Seil. Maggie und ich kommen gesichert nach.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Greifen, weiter, greifen. Ausruhen nur auf den Absätzen.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Ich empfehle Tempo. Das tue ich sonst nie.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Die Wand hinauf – die Griffe halten nur kurz': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Kleine Steine rieseln? Dann ist der Griff gleich weg. Weiter zum nächsten.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Griffe vorher: neun. Griffe jetzt: Ansichtssache.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Hier sind sie jeden Sommer hinauf. Mit allen Tieren.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Damals gab es bestimmt noch einen Weg. Der liegt jetzt unten in Stücken.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Eine Weile sitzen sie nur da und lassen die Beine baumeln. Irgendwo vorne rauscht Wasser.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Die Felsbrücke': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Dem Rauschen nach, weiter nach Norden': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Wasser in der Luft, Sonne dahinter. Wer jetzt um die Ecke schaut, wird belohnt.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Eine Brücke, die niemand gebaut hat. Ein Bogen aus Fels, und darunter sehr viel Luft.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Ich sehe Risse. Kleine. Ich sehe viele kleine.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Einzeln also. Maggie und ich zuerst, wir sind leichter. Dann du.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Und wenn sie nicht hält?': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Dann stehe ich drüben und habe zwei Hände frei.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Über die Felsbrücke': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Einfach losgehen. Und dann auf keinen Fall stehen bleiben.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Der letzte Bogen fällt. Es dauert lange, bis man ihn unten ankommen hört.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Du hast nicht losgelassen.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Zwei Hände. Habe ich doch gesagt.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  '(Maggie drängt sich zwischen euch beide und bleibt dort sitzen.)': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Der Heimweg wird ein anderer. Darüber reden wir, wenn mein Puls wieder null ist.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Die Höhle der Hirten': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Folge dem Tal bis zu seinem Ende': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Die Wände kommen näher zusammen. Hier hört das Tal auf. Oder fängt etwas an.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Am Ende des Tals ist der Berg offen. Von hoch oben fällt warmes Licht herein, und der Staub tanzt darin.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Man möchte flüstern.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Ich flüstere bereits.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Sieh dir die Zeichen an der Felswand an': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Dort, wo das Licht hinfällt. Davor: Aktion.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Tiere mit Hörnern. Menschen mit langen Stöcken. Kinder, die hinterherlaufen. Und dazwischen, immer wieder, das Zeichen.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Hier sind Berge um den Kreis gezeichnet. Der Kreis ist ein Tal.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Und die drei Punkte sind drei Steine. An denen sind wir gestern vorbeigekommen.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Dann ist der Strich der Weg. Er sagt: Hier geht es weiter.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Kreis, Punkte, Strich. Tal, Steine, Weg. Uralte Hirten haben es in den Fels geritzt, für alle, die nach ihnen kamen.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Ein Wegweiser. Ich habe drei Tage lang nach etwas Komplizierterem gesucht.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  '«Vielleicht verstehst du es», hat mein {bezug} geschrieben. Jetzt verstehe ich es.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Ganz hinten ist noch etwas an der Wand': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Hinten in der Höhle, an der glatten Wand. Davor: Aktion.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Feine Linien, über die ganze Wand. Bäche, Grate, Wege. Eine Karte.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Das ist unser Tal. Da sind die drei Steine. Und hier stehen wir.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Und da ist noch ein Kreis. Und dort. Und dort drüben auch.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Versteckte Täler auf dieser Karte: mehrere. Auf meiner: keines. Ich brauche eine neue Karte.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Welches zuerst?': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Heute keines mehr. Heute schauen wir nur.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  '(Maggie legt sich in den Lichtfleck und macht die Augen zu.)': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Das Licht wandert langsam über die Wand, von Kreis zu Kreis. Bei keinem bleibt es stehen.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
   '<%d Bytes %s>': technisch (Log)
   'request %d': technisch (Log)
   'KI-Trainingsdaten': GitHub-Release-Titel – nicht umhüllen
@@ -1352,9 +1582,12 @@ Unsicher:
   'Wohnwagen-Tür': Sensorname an MoveEye (/info) – nicht umhüllen
   'Gas Wohnwagen': Sensorname an MoveEye (/info) – nicht umhüllen
   'Lockvogel erlaubt (lockt die Kamera weg, Teampunkte)': rm: Lockvogel
+  'Pflanzen im Spiel': rm: Nr. sim-37 (Korrekturlesen)
   'Stimmen: Piper (MIT) mit den Stimmen «Thorsten» (Thorsten-Voice, CC0) und «Kerstin» (CC0)': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   'Musik und Stimmen': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   '--%s\r\nContent-Type: image/jpeg\r\nContent-Length: %d\r\n\r\n': technisch (HTTP) – nicht umhüllen
+  'Wie stark sich Gras, Büsche und Bäume im Wind bewegen, solange du spielst (auch bei «Frei erkunden»). «Aus»: ganz still. «Ruhig»: kleiner und langsamer. Ausserhalb der Spiele und bei der Patrouille mit der echten Erkennung bewegen sie sich immer normal.': rm: Nr. sim-37 (Korrekturlesen)
+  'Bei der Patrouille mit der echten Erkennung bewegen sich die Pflanzen immer normal.': rm: Nr. sim-37 (Korrekturlesen)
   '&vo=1': technisch – nicht umhüllen
   'Browser (WebGL 2)': rm automatisch
   'kein Fortschritt': rm: Gang-KI lernen 28.11.2026 (Korrekturlesen)
@@ -1433,6 +1666,9 @@ Unsicher:
   'Schnittstelle: OK (%d Antwort-Felder, %d Info-Felder, %d Aktionen wie in schnittstelle.json)': Log-Zeile, die Tests suchen («Schnittstelle: OK») – nicht umhüllen
   'Schnittstelle: ': Log-Zeile – nicht umhüllen
   '-Servo blockiert': dynamisch angehängt («Schwenk»+…) – Phase 2: ganze Vorlage
+  "'# MoveEye: SpaceMouse Pro, vom Simulator eingerichtet. Entfernen: diese Datei loeschen.'": technisch – nicht umhüllen
+  'set -eu': technisch – nicht umhüllen
+  "printf '%s\\n' ": technisch – nicht umhüllen
   'kein JSON': rm: Testkanal 21.11.2026 (Korrekturlesen)
   'falscher Kanal': rm: Testkanal 21.11.2026 (Korrekturlesen)
   'Commit fehlt': rm: Testkanal 21.11.2026 (Korrekturlesen)
@@ -1510,15 +1746,15 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   figur_pflicht.gd:203  'fertig'
   kit_k5.gd:651  'fertig'
   kit_k5.gd:702  'fertig'
-  maggie_story.gd:414  'fertig'
-  maggie_story.gd:1300  'Mit'
-  maggie_vorfuehrung.gd:594  'fertig'
-  maggie_vorfuehrung.gd:962  'ja'
-  maggie_vorfuehrung.gd:962  'nein'
-  maggie_vorfuehrung.gd:1514  'ja'
-  maggie_vorfuehrung.gd:1514  'nein'
-  maggie_vorfuehrung.gd:1549  'Vorführung «Maggie und der Bergkristall» – %s – %s\n'
-  maggie_vorfuehrung.gd:1552  '\nBLOCKIERT:\n'
+  maggie_story.gd:416  'fertig'
+  maggie_story.gd:1302  'Mit'
+  maggie_vorfuehrung.gd:595  'fertig'
+  maggie_vorfuehrung.gd:963  'ja'
+  maggie_vorfuehrung.gd:963  'nein'
+  maggie_vorfuehrung.gd:1515  'ja'
+  maggie_vorfuehrung.gd:1515  'nein'
+  maggie_vorfuehrung.gd:1550  'Vorführung «Maggie und der Bergkristall» – %s – %s\n'
+  maggie_vorfuehrung.gd:1553  '\nBLOCKIERT:\n'
   protokoll.gd:73  'aus'
   protokoll.gd:74  'Tunnel: '
   protokoll.gd:74  'aus'
@@ -1539,33 +1775,33 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   ps5_bruecke.gd:412  'aus'
   ps5_bruecke.gd:412  'aus'
   ps5_bruecke.gd:679  'fertig'
-  spieltest.gd:146  'aus'
-  spieltest.gd:271  'aus'
-  spieltest.gd:367  'fertig'
-  spieltest.gd:506  'fertig'
-  spieltest.gd:544  'fertig'
-  spieltest.gd:568  'fertig'
-  spieltest.gd:616  'fertig'
-  spieltest.gd:648  'fertig'
-  spieltest.gd:984  'fertig'
-  spieltest.gd:1197  ' (%d× Programm zu)'
-  spieltest.gd:1198  ' → Anfang oder diese Stelle anschauen'
-  spieltest.gd:1281  '# Spieltest-Bericht MoveEye-Simulator\n\n'
-  spieltest.gd:1282  'Erstellt %s · Simulator %s%s · %d Runden · beobachtet seit %s\n\n'
-  spieltest.gd:1283  ' · Lite'
-  spieltest.gd:1284  'Nur dieser PC. Keine Passwörter, keine Spielernamen, keine Einstellungen. Zeiten = aktive Zeit.\n\n'
-  spieltest.gd:1286  '## %s (%d Runden)\n\n'
-  spieltest.gd:1288  '- Noch nichts Auffälliges.\n'
-  spieltest.gd:1291  '\n| Start | Einheit | Min. | Ergebnis | Tipps | Falsch | Umwege | Erwischt | Fest | Kreis | Ruckeln s | Bewertung |\n|---|---|---|---|---|---|---|---|---|---|---|---|\n'
-  spieltest.gd:1306  'Noch keine Runden notiert.\n\n'
-  spieltest.gd:1323  'Spieltest-Daten aus dem MoveEye-Simulator (Mehr → Entwickler → Spieltest).\nbericht.md = Zusammenfassung mit Vorschlägen, runden/ = Rohdaten (JSON pro Runde).\nVersion %s.\n'
-  trailer.gd:455  'an'
-  trailer.gd:500  'fertig'
-  trailer.gd:592  'fertig'
-  trailer.gd:872  'fertig'
-  trailer.gd:905  'fertig'
-  trailer.gd:1036  'fertig'
-  trailer.gd:1116  'fertig'
+  spieltest.gd:147  'aus'
+  spieltest.gd:272  'aus'
+  spieltest.gd:368  'fertig'
+  spieltest.gd:507  'fertig'
+  spieltest.gd:545  'fertig'
+  spieltest.gd:569  'fertig'
+  spieltest.gd:617  'fertig'
+  spieltest.gd:649  'fertig'
+  spieltest.gd:985  'fertig'
+  spieltest.gd:1198  ' (%d× Programm zu)'
+  spieltest.gd:1199  ' → Anfang oder diese Stelle anschauen'
+  spieltest.gd:1282  '# Spieltest-Bericht MoveEye-Simulator\n\n'
+  spieltest.gd:1283  'Erstellt %s · Simulator %s%s · %d Runden · beobachtet seit %s\n\n'
+  spieltest.gd:1284  ' · Lite'
+  spieltest.gd:1285  'Nur dieser PC. Keine Passwörter, keine Spielernamen, keine Einstellungen. Zeiten = aktive Zeit.\n\n'
+  spieltest.gd:1287  '## %s (%d Runden)\n\n'
+  spieltest.gd:1289  '- Noch nichts Auffälliges.\n'
+  spieltest.gd:1292  '\n| Start | Einheit | Min. | Ergebnis | Tipps | Falsch | Umwege | Erwischt | Fest | Kreis | Ruckeln s | Bewertung |\n|---|---|---|---|---|---|---|---|---|---|---|---|\n'
+  spieltest.gd:1307  'Noch keine Runden notiert.\n\n'
+  spieltest.gd:1324  'Spieltest-Daten aus dem MoveEye-Simulator (Mehr → Entwickler → Spieltest).\nbericht.md = Zusammenfassung mit Vorschlägen, runden/ = Rohdaten (JSON pro Runde).\nVersion %s.\n'
+  trailer.gd:456  'an'
+  trailer.gd:501  'fertig'
+  trailer.gd:593  'fertig'
+  trailer.gd:873  'fertig'
+  trailer.gd:906  'fertig'
+  trailer.gd:1037  'fertig'
+  trailer.gd:1117  'fertig'
   zwei_bausteine.gd:617  'fertig'
   zwei_bausteine.gd:1435  ' %.1f kg'
   gamewiz.gd:64  ' (wird hingestellt)'
@@ -1581,23 +1817,34 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   gamewiz.gd:585  'ja'
   gamewiz.gd:585  'nein'
   gamewiz.gd:788  '⚠ Nicht übernommen: '
-  gamewiz.gd:1181  'Wie letztes Mal: '
-  gamewiz.gd:1284  ' Regeln (%d)'
+  gamewiz.gd:1204  'Wie letztes Mal: '
+  gamewiz.gd:1307  ' Regeln (%d)'
+  spacemouse.gd:44  'aus'
+  spacemouse.gd:178  'aus'
+  spacemouse.gd:527  'aus'
+  spacemouse.gd:534  'SpaceMouse: '
+  spacemouse.gd:538  'SpaceMouse: '
+  spacemouse.gd:683  'aus'
+  spacemouse.gd:853  'ja'
+  spacemouse.gd:853  'nein'
+  spacemouse.gd:857  'ja'
+  spacemouse.gd:857  'keine'
+  spacemouse.gd:857  'nein'
   web_moveeye.gd:24  'aus'
   web_moveeye.gd:88  'aus'
   web_moveeye.gd:88  'nein'
   web_moveeye.gd:134  'aus'
   web_moveeye.gd:136  'aus'
-  karte.gd:250  ' – ist der PC mit dem Internet verbunden?'
-  karte.gd:250  'Karte: '
-  karte.gd:335  'Nichts gefunden'
-  karte.gd:403  ' (beim ersten Mal etwa eine Minute, danach ist der Ort gespeichert)'
-  karte.gd:480  '3D-Gebäude von swisstopo: '
-  karte.gd:481  'aus'
-  karte.gd:481  'nicht geladen – '
-  karte.gd:506  'Dazu kommen: '
-  karte.gd:514  'ja'
-  karte.gd:514  'keine'
+  karte.gd:293  ' – ist der PC mit dem Internet verbunden?'
+  karte.gd:293  'Karte: '
+  karte.gd:378  'Nichts gefunden'
+  karte.gd:449  ' (beim ersten Mal etwa eine Minute, danach ist der Ort gespeichert)'
+  karte.gd:540  '3D-Gebäude von swisstopo: '
+  karte.gd:541  'aus'
+  karte.gd:541  'nicht geladen – '
+  karte.gd:566  'Dazu kommen: '
+  karte.gd:574  'ja'
+  karte.gd:574  'keine'
   web.gd:33  'an'
   web.gd:33  'ja'
   abenteuer_moveeye.gd:136  'offen'
@@ -1614,9 +1861,9 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   abenteuer_moveeye.gd:1307  'offen'
   abenteuer_moveeye.gd:1308  'offen'
   abenteuer_moveeye.gd:1308  'offen'
-  bergtal_horror.gd:57  'offen'
-  bergtal_horror.gd:76  'offen'
-  bergtal_horror.gd:1373  'Fertig'
+  bergtal_horror.gd:58  'offen'
+  bergtal_horror.gd:77  'offen'
+  bergtal_horror.gd:1376  'Fertig'
   erkunden_hund.gd:1120  'offen'
   erkunden_hund.gd:1152  'offen'
   abenteuer_raetsel.gd:880  'Neu: '
@@ -1625,9 +1872,9 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   abenteuer_rucksack.gd:424  ' und '
   abenteuer_rucksack.gd:480  'Fertig'
   quality.gd:115  ' und '
-  erkunden_gestalten.gd:152  'Fertig'
-  erkunden_gestalten.gd:215  'an'
-  erkunden_gestalten.gd:215  'aus'
+  erkunden_gestalten.gd:180  'Fertig'
+  erkunden_gestalten.gd:244  'an'
+  erkunden_gestalten.gd:244  'aus'
   fenster_waechter.gd:14  'Fertig'
   fenster_waechter.gd:14  'Zu'
   tour.gd:188  'Fertig'
@@ -1664,47 +1911,50 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   inhalte.gd:371  'Paket: '
   inhalte.gd:901  'an'
   kachel_feld.gd:30  'an'
-  kopf.gd:135  'an'
-  kopf.gd:135  'aus'
-  main_einstellungen.gd:398  'heute'
-  main_einstellungen.gd:407  'an'
-  main_einstellungen.gd:407  'an'
-  main_einstellungen.gd:407  'aus'
-  main_einstellungen.gd:407  'aus'
-  main_einstellungen.gd:410  'an'
-  main_einstellungen.gd:410  'aus'
-  main_einstellungen.gd:411  'an'
-  main_einstellungen.gd:411  'aus'
-  main_einstellungen.gd:429  'an'
-  main_einstellungen.gd:429  'aus'
-  main_einstellungen.gd:514  'keine'
-  main_einstellungen.gd:540  'Wächter an MoveEye: '
-  main_einstellungen.gd:614  'immer'
-  main_einstellungen.gd:616  'aus'
-  main_einstellungen.gd:623  'aus'
-  main_einstellungen.gd:623  'aus'
-  main_einstellungen.gd:624  'immer'
-  main_einstellungen.gd:629  'aus'
-  main_einstellungen.gd:633  'aus'
-  main_einstellungen.gd:633  'aus'
-  main_einstellungen.gd:640  'ohne'
-  main_einstellungen.gd:642  'ohne'
-  main_einstellungen.gd:659  'aus'
-  main_einstellungen.gd:663  'aus'
-  main_einstellungen.gd:841  'Karte öffnen: '
+  kacheln_fenster.gd:340  'an'
+  kids.gd:78  'an'
+  kids.gd:393  ' Du hast jetzt %d Sterne.'
+  kopf.gd:141  'an'
+  kopf.gd:141  'aus'
+  main_einstellungen.gd:413  'heute'
+  main_einstellungen.gd:422  'an'
+  main_einstellungen.gd:422  'an'
+  main_einstellungen.gd:422  'aus'
+  main_einstellungen.gd:422  'aus'
+  main_einstellungen.gd:425  'an'
+  main_einstellungen.gd:425  'aus'
+  main_einstellungen.gd:426  'an'
+  main_einstellungen.gd:426  'aus'
+  main_einstellungen.gd:444  'an'
+  main_einstellungen.gd:444  'aus'
+  main_einstellungen.gd:529  'keine'
+  main_einstellungen.gd:555  'Wächter an MoveEye: '
+  main_einstellungen.gd:632  'immer'
+  main_einstellungen.gd:634  'aus'
+  main_einstellungen.gd:641  'aus'
+  main_einstellungen.gd:641  'aus'
+  main_einstellungen.gd:642  'immer'
+  main_einstellungen.gd:647  'aus'
+  main_einstellungen.gd:651  'aus'
+  main_einstellungen.gd:651  'aus'
+  main_einstellungen.gd:658  'ohne'
+  main_einstellungen.gd:660  'ohne'
+  main_einstellungen.gd:677  'aus'
+  main_einstellungen.gd:681  'aus'
+  main_einstellungen.gd:856  'Karte öffnen: '
   mehr.gd:270  ' · Leistung: %d Bilder/s, Lite %s'
   mehr.gd:270  'an'
   mehr.gd:270  'aus'
   mehr.gd:334  'Hell / Dunkel / Rotlicht: '
-  mehr.gd:665  'aus'
-  mehr.gd:665  'ein'
-  mehr.gd:667  ' · Tunnel %s:%d (%s)'
-  mehr.gd:668  ' · Update: '
-  mehr.gd:670  ' · virtuelle Maschine'
-  mehr.gd:674  'Simulator '
-  mehr.gd:674  'frei %s von %s · '
-  mehr.gd:675  ' (zuletzt %s)'
-  mehr.gd:675  'nicht verbunden'
+  mehr.gd:668  'aus'
+  mehr.gd:668  'ein'
+  mehr.gd:670  ' · Tunnel %s:%d (%s)'
+  mehr.gd:671  ' · Update: '
+  mehr.gd:673  ' · virtuelle Maschine'
+  mehr.gd:677  'Simulator '
+  mehr.gd:677  'frei %s von %s · '
+  mehr.gd:678  ' (zuletzt %s)'
+  mehr.gd:678  'nicht verbunden'
   schnittstelle.gd:69  'Schnittstelle: '
   schnittstelle.gd:113  ' · Schutz '
   schnittstelle.gd:113  'an'
@@ -1735,24 +1985,28 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   gamekiwaechter.gd:147  'ein'
   gamekiwaechter.gd:147  '🤖 MoveEye als KI-Wächter: '
   gamemore.gd:23  'aus'
-  hp_kiosk.gd:69  'aus'
-  hp_kiosk.gd:157  'aus'
-  hp_kiosk.gd:197  'aus'
+  hp_kiosk.gd:72  'aus'
+  hp_kiosk.gd:78  'aus'
+  hp_kiosk.gd:78  'ein'
+  hp_kiosk.gd:171  'aus'
+  hp_kiosk.gd:171  'ein'
+  hp_kiosk.gd:182  'aus'
+  hp_kiosk.gd:222  'aus'
   kit_k4.gd:411  'aus'
   kit_k4.gd:412  'aus'
   kit_k4.gd:413  'aus'
   licht.gd:42  'aus'
   main.gd:306  'heute'
-  main.gd:832  ' (Port %d)'
-  main.gd:1778  '  %.0f Mbit/s'
-  main.gd:2491  ' (von MoveEye)'
-  main.gd:2524  'Der Simulator ist belegt: '
-  main.gd:3404  'aus'
-  main.gd:3404  'ein'
-  main.gd:3481  'Sabotage-Test: '
-  main.gd:3481  'aus'
-  main.gd:3535  ' · letzter Vergleich: %d fehlt, %d neu, %d verändert'
-  main.gd:3538  '\n🚨 Bewacht und weg: '
+  main.gd:834  ' (Port %d)'
+  main.gd:1810  '  %.0f Mbit/s'
+  main.gd:2523  ' (von MoveEye)'
+  main.gd:2556  'Der Simulator ist belegt: '
+  main.gd:3460  'aus'
+  main.gd:3460  'ein'
+  main.gd:3537  'Sabotage-Test: '
+  main.gd:3537  'aus'
+  main.gd:3591  ' · letzter Vergleich: %d fehlt, %d neu, %d verändert'
+  main.gd:3594  '\n🚨 Bewacht und weg: '
   main_status.gd:14  'Echt-Abgleich: '
   main_status.gd:24  'Trainingspaket: '
   main_status.gd:33  ' · %d offen · %.1f MB'
@@ -1766,25 +2020,27 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   main_status.gd:75  ' · Treffer %d von %d Schüssen, %d Punkte'
   main_status.gd:76  ' · Update: '
   mini.gd:212  'aus'
-  padmap.gd:65  ' – mehrere Controller: Bedienfeld Mover › Controller › «Controller zuteilen»'
-  padmap.gd:87  'Browser'
-  padmap.gd:579  'Licht '
-  padmap.gd:579  'aus'
-  padmap.gd:579  'ein'
-  padmap.gd:583  'IR-Licht '
-  padmap.gd:583  'aus'
-  padmap.gd:583  'ein'
-  padmap.gd:589  'Folgen '
-  padmap.gd:589  'aus'
-  padmap.gd:589  'ein'
-  padmap.gd:606  'Ansicht: '
-  padmap.gd:609  'Ansicht: '
-  padmap.gd:613  'Livebild '
-  padmap.gd:613  'aus'
-  padmap.gd:613  'ein'
-  padmap.gd:616  'Ansicht: '
-  padmap.gd:630  'Foto gespeichert: '
-  padmap.gd:688  'Zu'
+  padmap.gd:71  ' – mehrere Controller: Bedienfeld Mover › Controller › «Controller zuteilen»'
+  padmap.gd:93  'Browser'
+  padmap.gd:598  'Licht '
+  padmap.gd:598  'aus'
+  padmap.gd:598  'ein'
+  padmap.gd:602  'IR-Licht '
+  padmap.gd:602  'aus'
+  padmap.gd:602  'ein'
+  padmap.gd:608  'Folgen '
+  padmap.gd:608  'aus'
+  padmap.gd:608  'ein'
+  padmap.gd:625  'Ansicht: '
+  padmap.gd:628  'Ansicht: '
+  padmap.gd:632  'Livebild '
+  padmap.gd:632  'aus'
+  padmap.gd:632  'ein'
+  padmap.gd:635  'Ansicht: '
+  padmap.gd:649  'Foto gespeichert: '
+  padmap.gd:707  'Zu'
+  pflanzen_spiel.gd:14  'Aus'
+  pflanzen_spiel.gd:14  'aus'
   quick.gd:174  ' · Vorlagen'
   quick.gd:183  'aus'
   statisten.gd:37  'aus'
@@ -1804,8 +2060,8 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   bergtal.gd:267  'Aussicht: '
   bergtal.gd:276  'Schlafplatz: '
   bergtal.gd:278  'Aussicht: '
-  bergtal.gd:2682  'Schlafplatz: '
-  bergtal.gd:2684  'Aussicht: '
+  bergtal.gd:2684  'Schlafplatz: '
+  bergtal.gd:2686  'Aussicht: '
   diagnose.gd:33  ' · virtuelle Maschine'
   diagnose.gd:35  ' · Fenster klein / versteckt'
   diagnose.gd:73  ' · Ersatz-Port, 8765 war besetzt'
@@ -1816,12 +2072,12 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   diagnose.gd:147  ' · Version '
   diagnose.gd:159  'MoveEye: '
   diagnose.gd:228  ' · QR'
-  werkstatt.gd:1322  'keine'
+  werkstatt.gd:1444  'keine'
   werkstatt_einzel.gd:481  ': PETG'
   werkstatt_einzel.gd:485  '  ·  Brim: '
   werkstatt_einzel.gd:485  'keine'
   werkstatt_einzel.gd:485  'keine'
-  werkstatt_einzel.gd:679  '&lang='
+  werkstatt_einzel.gd:680  '&lang='
   werkstatt_v6.gd:856  'keine'
   werkstatt_v6.gd:1118  'keine'
   bergtal_aussicht.gd:511  'von'
@@ -1837,18 +2093,18 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   devtool_notizen.gd:220  'Notizen aus dem MoveEye-Simulator (Entwickler → Notizen an Claude)\n%d Notizen, davon %d offen. Version %s.\n\n'
   erkunden_figur.gd:23  'Ohne'
   erkunden_figur.gd:26  'Ohne'
-  erkunden_touren.gd:375  'läuft'
-  inventar.gd:290  'läuft'
-  inventar.gd:306  ' – anklicken und in die Welt klicken, oder hineinziehen'
-  inventar.gd:308  '\nKI: – = die KI von MoveEye kennt es nicht (Prüfstand: darf keinen Alarm auslösen)'
-  inventar.gd:332  'KI: '
-  explore.gd:964  ' (automatisch von oben)'
-  explore.gd:971  ' (automatisch von oben)'
-  explore.gd:971  ' · schnell'
-  explore.gd:1091  'W A S D / Pfeile fahren · Shift schnell · V Ansicht · Bild ↑↓ Höhe der Kamera · C Beobachter · J Mitspieler · Esc'
+  erkunden_touren.gd:377  'läuft'
+  inventar.gd:374  'läuft'
+  inventar.gd:390  ' – anklicken und in die Welt klicken, oder hineinziehen'
+  inventar.gd:392  '\nKI: – = die KI von MoveEye kennt es nicht (Prüfstand: darf keinen Alarm auslösen)'
+  inventar.gd:416  'KI: '
+  explore.gd:975  ' (automatisch von oben)'
+  explore.gd:982  ' (automatisch von oben)'
+  explore.gd:982  ' · schnell'
+  explore.gd:1102  'W A S D / Pfeile fahren · Shift schnell · V Ansicht · Bild ↑↓ Höhe der Kamera · C Beobachter · J Mitspieler · Esc'
   fahrzeuge.gd:90  'nie'
-  jahreszeiten.gd:52  'nie'
-  roboter_labor.gd:1688  'nie'
+  jahreszeiten.gd:54  'nie'
+  roboter_labor.gd:1744  'nie'
   feedback.gd:539  ' · TESTMODUS: geht nur an '
   feedback.gd:555  '\nLetzter Fehler · %s: %s'
   feedback.gd:592  '\n\nPaket: %s (%s) · Preis auf Anfrage'
@@ -1936,6 +2192,7 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   gameshutter.gd:713  ' · Sim-KI'
   gametools.gd:343  'Licht '
   gametools.gd:346  'Energie ['
+  gamewiz_kacheln.gd:66  'Wie letztes Mal: '
   geo.gd:211  'Ortssuche: '
   geo.gd:309  'way[landuse];relation[landuse~"forest|orchard"];way[waterway];node[natural=tree];way[barrier];way[leisure~"pitch|swimming_pool|park"];way[amenity=parking];);out geom;'
   geo.gd:330  ' – Internet da?'
@@ -1947,19 +2204,18 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   geo.gd:1681  'Ort: %s (%.5f, %.5f)\n%s\n'
   grafik_hoch.gd:333  'Hoch gewählt, aber aus: '
   grafik_hoch.gd:333  'Ultra gewählt, aber aus: '
-  handy.gd:605  '● MoveEye (Demo) · '
-  handy.gd:609  '● MoveEye · '
+  handy.gd:608  '● MoveEye (Demo) · '
+  handy.gd:612  '● MoveEye · '
   headpad.gd:117  '\nAuslöser: Bildmitte (Kreis) auf einen Spieler, dann der runde Knopf im Bild oder R2 am Controller.'
   headpad.gd:119  '\nController: '
-  toolbar.gd:188  '\nController: '
-  toolbar.gd:458  'Ansicht: '
-  toolbar.gd:460  'Patrouille: '
+  toolbar.gd:189  '\nController: '
+  toolbar.gd:459  'Ansicht: '
+  toolbar.gd:461  'Patrouille: '
   home_editor.gd:103  ' – Anfang'
   home_editor.gd:103  ' – Ende'
   home_editor.gd:103  '. Rechtsklick auf ein Ding = weg. Nochmals drücken = nichts setzen.'
-  kids.gd:339  ' Du hast jetzt %d Sterne.'
-  kit_abenteuer.gd:2964  'kein Knopf '
-  kit_abenteuer.gd:3001  'keine Szene '
+  kit_abenteuer.gd:2968  'kein Knopf '
+  kit_abenteuer.gd:3005  'keine Szene '
   kitrain.gd:93  '1/3 Paket: '
   kitrain.gd:157  'Ohne GitHub-Schlüssel: die ZIP liegt hier: %s\nSo kommt sie ins Training: 1. GitHub → Releases → «ki-daten» → Edit → ZIP hineinziehen → Update release '
   kitrain.gd:158  '(beim ersten Mal «Draft a new release», Tag ki-daten). 2. Actions → «KI-Modell» → Run workflow. MoveEye holt das neue Modell danach selbst.\n'
@@ -1969,34 +2225,34 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   kitrain.gd:245  '✅ Paket %s hochgeladen, Training gestartet (dauert etwa 30 Minuten bis 2 Stunden). '
   kitrain.gd:246  '\nLauf: '
   kitrain.gd:247  'KI-Training gestartet: '
-  localplay.gd:492  ' · Start in %d'
-  localplay.gd:494  ' · erwischt %d%s'
-  localplay.gd:496  ' · Kristalle %d'
-  localplay.gd:504  ' · %d× erwischt · %s'
-  localplay.gd:508  ' · KAMERA SCHAUT HER'
-  localplay.gd:508  ' · Lärm '
-  localplay.gd:508  ' · im Schatten'
-  localplay.gd:536  'Controller: '
-  localplay.gd:591  ' · %d Punkte'
-  localplay.gd:602  ' – ansehen'
-  localplay.gd:651  ' · als Nächstes: '
-  localplay.gd:657  ' · Beste: '
-  localplay.gd:696  'Tarnung: '
-  tv.gd:239  'Gewählt: '
-  tv.gd:259  'Mitspielen: QR-Code mit dem Handy scannen\n(gleiches WLAN)\n'
-  tv.gd:276  '  letzte Minute!'
-  tv.gd:290  'MoveEye hat %d erwischt'
-  tv.gd:292  'Mitspielen: QR-Code scannen\n(gleiches WLAN)\n'
-  tv.gd:305  ' · %d Punkte'
-  tv.gd:305  ' · %d×'
-  tv.gd:319  'Mehr über MoveEye:\nQR-Code scannen\n'
+  localplay.gd:493  ' · Start in %d'
+  localplay.gd:495  ' · erwischt %d%s'
+  localplay.gd:497  ' · Kristalle %d'
+  localplay.gd:505  ' · %d× erwischt · %s'
+  localplay.gd:509  ' · KAMERA SCHAUT HER'
+  localplay.gd:509  ' · Lärm '
+  localplay.gd:509  ' · im Schatten'
+  localplay.gd:537  'Controller: '
+  localplay.gd:592  ' · %d Punkte'
+  localplay.gd:603  ' – ansehen'
+  localplay.gd:652  ' · als Nächstes: '
+  localplay.gd:658  ' · Beste: '
+  localplay.gd:697  'Tarnung: '
+  tv.gd:266  'Gewählt: '
+  tv.gd:288  'Mitspielen: QR-Code mit dem Handy scannen\n(gleiches WLAN)\n'
+  tv.gd:305  '  letzte Minute!'
+  tv.gd:319  'MoveEye hat %d erwischt'
+  tv.gd:321  'Mitspielen: QR-Code scannen\n(gleiches WLAN)\n'
+  tv.gd:334  ' · %d Punkte'
+  tv.gd:334  ' · %d×'
+  tv.gd:348  'Mehr über MoveEye:\nQR-Code scannen\n'
   maggie_modell.gd:53  'Modell fehlt: '
   maggie_modell.gd:227  'BackUpperLeg.'
   maggie_modell.gd:228  'BackLowerLeg.'
   tier_modell.gd:123  'Modell fehlt: '
   mover_folge.gd:200  'heute'
   main_menues.gd:334  'Blinde Flecken: '
-  main_menues.gd:902  ': in die Welt ziehen, oder anklicken und in die Welt klicken'
+  main_menues.gd:907  ': in die Welt ziehen, oder anklicken und in die Welt klicken'
   main_start.gd:406  'Autostart: '
   main_start.gd:417  'Autologon: '
   main_steuerung.gd:459  'Dein Platz: '
@@ -2040,14 +2296,14 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   power.gd:211  '\n🌡 Pi %.0f °C'
   power.gd:211  ' (Lüftung blockiert)'
   power.gd:213  ' – Simulator-Test: Push-Nachrichten warten und werden nachgeschickt'
-  pruefstand.gd:366  'Messung '
-  pruefstand.gd:394  'Testlauf startet nicht: '
-  pruefstand.gd:438  'Datei '
-  pruefstand.gd:476  'Gespeichert: '
-  pruefstand.gd:477  ' (automatisch nach dem Update von MoveEye)'
-  pruefstand.gd:477  'Fertig.'
-  pruefstand.gd:483  ' – «Ergebnis senden» legt es auf den Schreibtisch.'
-  pruefstand.gd:483  'Gespeichert: '
+  pruefstand.gd:492  'Messung '
+  pruefstand.gd:522  'Testlauf startet nicht: '
+  pruefstand.gd:566  'Datei '
+  pruefstand.gd:604  'Gespeichert: '
+  pruefstand.gd:605  ' (automatisch nach dem Update von MoveEye)'
+  pruefstand.gd:605  'Fertig.'
+  pruefstand.gd:611  ' – «Ergebnis senden» legt es auf den Schreibtisch.'
+  pruefstand.gd:611  'Gespeichert: '
   recorder.gd:140  '▶ Wiedergabe: '
   recorder.gd:222  ' (wiederholen)'
   replay.gd:180  '  ·  %dx schneller'
@@ -2058,14 +2314,16 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   simint.gd:498  ' · Servos %.2f A (Spitze %.2f A)'
   simint.gd:500  ' · Servosignal schwach (Kopf zittert)'
   simint.gd:507  '-Servo blockiert'
+  spacemouse_fenster.gd:49  'SpaceMouse: '
+  spacemouse_einrichten.gd:50  "printf '%s\\n' "
   surprise.gd:113  'Überraschung: '
   szenenplus.gd:771  'Spiel zur Szene: '
-  templates.gd:266  'Lizenz: '
-  templates.gd:338  'Datei nicht lesbar: '
-  templates.gd:342  'Kann nicht speichern: '
-  templates.gd:350  'Datei nicht lesbar: '
-  templates.gd:359  'Umwandeln ging nicht: '
-  templates.gd:364  'Datei enthält kein 3D-Modell: '
+  templates.gd:304  'Lizenz: '
+  templates.gd:385  'Datei nicht lesbar: '
+  templates.gd:389  'Kann nicht speichern: '
+  templates.gd:397  'Datei nicht lesbar: '
+  templates.gd:406  'Umwandeln ging nicht: '
+  templates.gd:411  'Datei enthält kein 3D-Modell: '
   zwilling.gd:104  'Bild nicht lesbar: '
   zwilling.gd:114  'Kann nicht speichern: '
   zwilling.gd:180  'Foto fehlt: '
@@ -2077,5 +2335,5 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   update.gd:127  '\n\nDer Simulator startet nach dem Update neu. Läuft MoveEye auf diesem PC, danach bitte wieder starten.'
   update.gd:139  '\n\nWird in %d s automatisch installiert, danach startet der Simulator neu.'
   update.gd:324  'Update hat nicht geklappt: '
-  werkstatt_unterlagen.gd:109  'Offen'
-  werkstatt_unterlagen.gd:241  'Keine'
+  werkstatt_unterlagen.gd:110  'Offen'
+  werkstatt_unterlagen.gd:242  'Keine'
