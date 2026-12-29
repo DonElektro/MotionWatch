@@ -584,7 +584,7 @@ func _hud_gamen(vs: Vector2) -> void:
 	GA.pause_ort(pause_btn, vs.x)
 	var f := top_l.get_theme_font("font")                 # oben links: Name, Zeit, «Gesehen»; am Handy umgebrochen neben «II»
 	var w := f.get_string_size(top_l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, top_l.get_theme_font_size("font_size")).x + 2.0
-	top_l.custom_minimum_size.x = minf(w, vs.x - 8.0 - 112.0 - 24.0)
+	top_l.custom_minimum_size.x = minf(w, vs.x - 144.0 if vs.x < 1000.0 else vs.x * 0.5 - 110.0)
 	_bar.position = Vector2(8, 8)
 	_bar.size = Vector2.ZERO
 	arrow.position = Vector2(vs.x - 104.0, 60.0)              # unter «II»

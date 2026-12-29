@@ -278,12 +278,16 @@ func _pc() -> void:
 	gamen(true)
 	for g in GROESSEN:
 		await groesse(g)
+		if g.x < 1000 and m.entdecken != null:                  # («Foto fürs Buch» kommt, wenn gerade ein Tier im Bild ist: nicht im Test)
+			m.entdecken.set_process(false)
+			m.entdecken._set_photo("")
 		frei("Spiel am PC")
 		pruef(l.pause_btn.is_visible_in_tree() and not l.help_l.visible, "Spiel am PC bei %d × %d: «II» da, keine Tastenzeile" % [g.x, g.y])
 		await foto("pc")
 		await pause("PC", func(): return l.menu_box, l.pause_btn, [])
 		pruef(l.active, "Spiel am PC: die Runde läuft noch")
 	await groesse(GROESSEN[0])
+	m.entdecken.set_process(true)
 	m.spiel_anzeigen = "immer"
 	await _warte(0.4)
 	pruef(l.help_l.visible, "Spiel am PC, «Immer»: die Tastenzeile ist da")
