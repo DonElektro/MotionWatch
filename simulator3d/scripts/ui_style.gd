@@ -611,7 +611,7 @@ static func fold_card(parent: Control, title: String, open: bool, icon := "") ->
 		sbb = box(FIELD, ACC, 10, 0, 0)
 		sbb.border_width_left = 3
 		body.draw.connect(func():
-			if body.visible and sbb != null and not apple:   # Sim 3.118.0: Apple = the rows right on the card (no own area)
+			if body.visible and sbb != null and not apple and not body.has_meta("auf_seite"):   # Sim 3.118.0: Apple = the rows right on the card (no own area)
 				body.draw_style_box(sbb, Rect2(Vector2(-KO_PAD, -KO_TOP), body.size + Vector2(KO_PAD * 2 - 2, KO_TOP + KO_BOT))))
 		body.resized.connect(func(): body.queue_redraw())
 	var hf: Font = h.get_theme_font("font")
@@ -834,6 +834,7 @@ static func sub_fold(parent: Control, title: String, open: bool) -> VBoxContaine
 	hdr.add_child(arr)
 	var paint := func():
 		hdr.text = str(body.get_meta("anzeige", title))
+		wrap.set_meta("sub_title", hdr.text)             # Sim 3.106.0: for the grey line of its card
 		arr.text = "▾" if mc.visible else "▸"
 		hdr.add_theme_color_override("font_color", TXT if mc.visible else MUT)
 		arr.add_theme_color_override("font_color", TXT if mc.visible else MUT)
@@ -862,6 +863,10 @@ static func sub_fold(parent: Control, title: String, open: bool) -> VBoxContaine
 			sep.custom_minimum_size.y = 0 if kacheln else 1
 			mc.add_theme_constant_override("margin_left", 0 if kacheln else 10)
 			wrap.add_theme_constant_override("separation", 10 if kacheln and mc.visible else (0 if kacheln else 4))
+		if body.has_meta("seite") and not kacheln:       # Nr. sim-63: eine Zeile, die eine Seite öffnet: lange Namen brechen um
+			hdr.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # (sonst wird das ganze Bedienfeld breiter)
+			hdr.custom_minimum_size.y = 32
+			e.content_margin_right = 24
 	mc.visible = open
 	paint.call()
 	hdr.pressed.connect(func():
@@ -869,7 +874,6 @@ static func sub_fold(parent: Control, title: String, open: bool) -> VBoxContaine
 			return
 		mc.visible = not mc.visible
 		paint.call())
-	wrap.set_meta("sub_title", title)                # Sim 3.106.0: for the grey line of its card
 	body.set_meta("wrap", wrap)
 	body.set_meta("fold", mc)
 	body.set_meta("paint", paint)

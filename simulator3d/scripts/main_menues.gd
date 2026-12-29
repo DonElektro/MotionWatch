@@ -6,6 +6,7 @@ extends Object
 var main                              # main.gd
 const TestrunS := preload("res://scripts/testrun.gd")
 const T := preload("res://scripts/i18n.gd")
+const Inhalt := preload("res://scripts/seiten_inhalt.gd")   # Nr. sim-63
 const StilApple := preload("res://scripts/stil_apple.gd")
 const KachelGitter := preload("res://scripts/kachel_gitter.gd")
 
@@ -147,7 +148,7 @@ func _build_ui() -> void:
 	main.UI.icons_plain = main.ui_icons == "plain"
 	main.UI.motion_still = main.motion_reduced()                # 3.23 «Bewegung reduzieren»
 	main.leiste = preload("res://scripts/bedienleiste.gd").new()
-	main.leiste.build(main)
+	main.leiste.build(main, false)                          # Nr. sim-63 (Besitzer 29.12.2026): ohne «Menüs auf- und zuklappen», es gibt Seiten
 	top_box.add_child(main.leiste)
 	main.simple_seg = main.leiste.simple_seg
 	main._sg_cb = main.leiste.sg_cb
@@ -580,7 +581,7 @@ func _build_ui() -> void:
 	_fine_flatten(fine_folds)
 	for teil in main.sub_bodies:                        # Nr. sim-63: die Schlüssel für fold_mem, bevor ordnen() etwas umhängt
 		main._fold_key(teil)
-	preload("res://scripts/seiten_inhalt.gd").ordnen(main)
+	Inhalt.ordnen(main)
 	if groups.has("Entwickler"):
 		# 3D-4.22 (Angleichen, Besitzer 30.10.2026): «Entwickler» like MoveEye - shown when MoveEye's «Entwickler-Bereich» is on
 		# (dev_area, sent by MoveEye), no longer tied to «Experte». Paket «Entwickler zusammenlegen»: the card has only the
@@ -1160,14 +1161,20 @@ func _fold_group_open(b: Control) -> bool:
 func _fold_all(how: String, _own) -> void:
 	"""639r: «mine» = Meine Ansicht (the own state); «close» / «open» / «groups»: Meine Ansicht off, the own state stays as kept"""
 	main._fold_lit = "-"
+	# Nr. sim-63: im Bedienfeld gibt es dafür keine Knöpfe mehr; für Tests und Messungen bleibt alles, dann klappt es am Platz («flach»)
 	if how == "mine":
 		main.set_mine()
 		return
 	main.mine_on = false
+	if how != "close":
+		main.seiten.flach = true
 	for b in main.fold_bodies:
 		main.UI.set_open(b, how == "open" or (how == "groups" and main._fold_group_open(b)))
 	for sb in main.sub_bodies:
 		main.UI.set_sub_open(sb, how == "open")
+	if how == "close":
+		main.seiten.flach = false
+		main.seiten.heim()
 
 
 func _fold_key(b: Control) -> String:
@@ -1208,6 +1215,7 @@ func _mine_change(key: String, open: bool) -> void:
 func set_mine() -> void:
 	"""639r: the middle button «Meine Ansicht» - every card and part as the user left them"""
 	main.mine_on = true
+	main.seiten.flach = true
 	main._fold_own()
 
 
@@ -1263,27 +1271,37 @@ func _search(q: String) -> void:
 	"""type into the search field: only the matching settings stay, their cards open; empty = everything as before"""
 	q = q.strip_edges().to_lower()
 	var any := false
+	if q != "" and not main.seiten.flach:                   # Nr. sim-63: die Treffer stehen am Platz in der Übersicht
+		main.seiten.flach = true
+		main.seiten.such = true
 	for c in main.top_cards:
 		c.visible = q == "" and not (c in main.expert_cards and main.ui_simple)
 	var hit_bodies := {}
+	var hit_subs := {}
 	for it in main.ui_items:
-		var show_it: bool = (q == "" or str(it[1]).to_lower().contains(q)) and not (main.ui_simple and it[2] and q == "") and not main._dev_hidden(it)
+		var show_it: bool = (q == "" or Inhalt.suchtext(it).to_lower().contains(q)) and not (main.ui_simple and it[2] and q == "") and not main._dev_hidden(it)
 		it[0].visible = show_it
 		if q != "" and show_it:
 			hit_bodies[it[3]] = true
 			any = true
-			if it.size() > 4 and it[4] != it[3]:
-				main.UI.set_sub_open(it[4], true)
-				if (it[4] as Control).has_meta("wrap"):
-					it[4].get_meta("wrap").visible = true        # Menüs A: a hit in a part that «Einfach» hides («expert_sub»)
-				if it[4].has_meta("outer"):
-					main.UI.set_sub_open(it[4].get_meta("outer"), true)
+			var teil: Control = it[4] if it.size() > 4 else null
+			while teil != null and teil.has_meta("wrap"):        # alle Ebenen darüber auf (auch ein Teil, den «Einfach» versteckt)
+				hit_subs[teil] = true
+				teil = main.seiten.eltern(teil)
+	if q != "":
+		for sb in main.sub_bodies:                           # Teile ohne Treffer weg
+			if is_instance_valid(sb):
+				sb.get_meta("wrap").visible = hit_subs.has(sb)
+				main.UI.set_sub_open(sb, hit_subs.has(sb))
 	for b in main.setting_bodies:
 		b.get_meta("card").visible = q == "" or hit_bodies.has(b)
 		if q != "":
 			main.UI.set_open(b, hit_bodies.has(b))
 	main.search_none.visible = q != "" and not any
 	if q == "":
+		if main.seiten.such:
+			main.seiten.such = false
+			main.seiten.flach = false
 		main._apply_simple()
 
 
@@ -1310,6 +1328,7 @@ func _apply_kids() -> void:
 	if main.ui_box == null or main.kids == null:
 		return
 	if main.kids_on:
+		main.seiten.heim()
 		for c in main.ui_box.get_children():
 			c.visible = c == main.kids or c == main.kids_seg or c == main._mode_row
 		if main.simple_seg != null:
@@ -1354,22 +1373,28 @@ func _apply_simple() -> void:
 	for b in main.setting_bodies:
 		b.get_meta("card").visible = counts.has(b)
 	var sub_counts := {}
+	var zaehlt := func(b: Control):                        # 3D-4.22: a part with only «Feineinstellungen» stays visible; Nr. sim-63: über alle Ebenen
+		while b != null and not (main.ui_simple and b.has_meta("expert_sub")):
+			sub_counts[b] = true
+			b = main.seiten.eltern(b)
 	for it in main.ui_items:
 		if it.size() > 4 and it[0].visible:
-			sub_counts[it[4]] = true
-			if (it[4] as Control).has_meta("outer"):          # 3D-4.22: a part with only «Feineinstellungen» stays visible
-				sub_counts[it[4].get_meta("outer")] = true
+			zaehlt.call(it[4])
+	for sb in main.sub_bodies:
+		if sb.has_meta("always"):
+			zaehlt.call(sb)
 	for sb in main.sub_bodies:
 		sb.get_meta("wrap").visible = (sub_counts.has(sb) or sb.has_meta("always")) and not (main.ui_simple and sb.has_meta("expert_sub"))   # Menüs A: «expert_sub» = whole part only «Experte»
 	for c in main.expert_cards:
 		c.visible = not main.ui_simple
-	for fb in main.fine_bodies:                             # 3D-4.21: closed in «Einfach», open in «Experte»
-		if is_instance_valid(fb):
+	for fb in main.fine_bodies:                             # 3D-4.21: closed in «Einfach», open in «Experte» (Nr. sim-63: nur am Platz, sonst spränge die Leiste auf eine Seite)
+		if is_instance_valid(fb) and main.seiten.flach and not main.seiten.such:
 			main.UI.set_sub_open(fb, not main.ui_simple)
 	if main.simple_note != null:
 		main.simple_note.visible = false                    # 3D-3.94: tooltip of the switch instead
 	if main.kids_on and main.kids != null:
 		main._apply_kids()
+	main.seiten.pruefen()
 	_card_subs()
 
 
@@ -1390,6 +1415,8 @@ func _card_subs() -> void:
 
 
 func _card_sub_text(b: Control, names: Dictionary) -> String:
+	if b == main.quick_body:                               # Nr. sim-63: die Namen der ersten Kacheln
+		return "%s …" % ", ".join(main.quick.TILES.slice(0, 3).map(func(k): return T.t(k[2])))
 	var out := PackedStringArray()
 	var more := false
 	var teile := []

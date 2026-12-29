@@ -111,7 +111,7 @@ func side_menu() -> ScrollContainer:
 	"""the scrolling part of the open side panel (main_menues.gd: ui_box sits in a ScrollContainer)"""
 	if main == null or main.ui_root == null or not main.ui_root.is_visible_in_tree() or main.ui_box == null:
 		return null
-	var sc = main.ui_box.get_parent()
+	var sc = main.seiten.rollfeld() if main.get("seiten") != null else main.ui_box.get_parent()   # Nr. sim-63: Übersicht oder offene Seite
 	return sc if sc is ScrollContainer else null
 
 
