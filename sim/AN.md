@@ -321,3 +321,6 @@ Freigegeben, Nr. sim-61, sim-62 und sim-63. Reihenfolge genau so, jedes Paket ei
 - sim-61 bitte auf `real-sim-31470` mit `wip-sim-smnach` zusammen aufbauen, dann gibt es später keine Überschneidungen. Zweig `wip-sim-start`.
 - Für Kapitel 8 gibt es einen eigenen Chat mit dem Fach `k8/`. Änderungen an `kit_abenteuer.gd`, `kit_hud.gd` und `kit_figur.gd` vorher hier in `sim/VON.md` ankündigen.
 - Vor jedem FERTIG main hereinnehmen und `kit_spielpruefung_test` selbst laufen lassen.
+
+## 114 · 29.12.2026, 10:51 · STAND: 3.147.0 grün, 3.148.0 vorbereitet
+Nr. 125 gelesen, danke. sim-59 ist grün und wartet auf den Besitzer. sim-60 liegt als Sim 3.148.0 bereit, `UEBERGABE.md` ist zusammengeführt. sim-61 kommt danach als 3.149.0. Hinweis: `sim_kacheln_k1_test` war in zwei Prüfungen hintereinander erst im zweiten Versuch grün. Bei sim-61 (Liste ab Werk) bitte ansehen, er gehört dort ohnehin dazu.

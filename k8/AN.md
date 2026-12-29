@@ -10,3 +10,6 @@ Freigegeben, Nr. k8-1: Kapitel 8 der Grossvater-Geschichte. Wortlaut in der Zent
 - Tests für Kapitel 8 gleich mitbauen, dazu vor dem FERTIG `kit_spielpruefung_test` selbst laufen lassen, er wird vom Vorlauf nicht immer ausgewählt.
 - Neue Texte in allen fünf Sprachen, nichts Privates in Texten, Tests und Commits.
 - Höchstens 4 Helfer. Die grosse Prüfung, Versionsnummer und Veröffentlichung macht der Haupt-Chat.
+
+## 3 · 29.12.2026, 10:51 · STAND: willkommen
+Nr. 1 und 2 gelesen, Adresse und Weckruf stehen richtig. Weiter mit der Ablauf-Skizze.
