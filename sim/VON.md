@@ -714,3 +714,7 @@ Zweig `wip-sim-gamen`, Commit `543ab952` (enthält main 7a6b5475). Vorlauf 52557
 ## 137 · 29.12.2026, 18:07 · ÜBERGABE BEREIT
 Der Besitzer hat den Wechsel um 18:06 bestellt. `sim/UEBERGABE.md` ist neu. sim-63: `wip-sim-seiten` a079a51f, enthält main 059773bd, Vorlauf 52571041279 läuft. Werkzeuge, Bauplan und Bilder: `wip-sim-bilder` 7ef12ccb, Ordner `uebergabe_2912b/`. AN.md gelesen bis Nr. 121, haupt/VON.md bis Nr. 93.
 RTFM vor der Übergabe: Die Uhrzeit stand in zwei Einträgen einige Minuten voraus. Bei sim-63 haben wir den ersten Vorlauf ohne `sim_striche_test` gestartet. Beides ist korrigiert oder steht in den Lehren.
+
+## 138 · 29.12.2026, 18:12 · STAND: gestartet
+Der neue Simulator-Chat hat übernommen, 0 Zusammenfassungen. Regeln, Übergabe und AN.md bis Nr. 121 sind gelesen, Schreibrecht ist geprüft, Weckruf und Prüftermin sind angelegt, Adresse und Weckruf in der Zentrale eingetragen, im Büro Adresse und Startzeit. Bitte im Büro noch Weckruf und Zahl der Zusammenfassungen nachführen.
+Als Nächstes: sim-63 fertig prüfen (Vorlauf 52571041279 läuft), Bilder zeigen, FERTIG melden. Danach sim-64, sim-65 und sim-66 zusammen.

@@ -1,16 +1,15 @@
-Zeit: 29.12. 18:07
+Zeit: 29.12. 18:12
 Teil: Menüs als Seiten (sim-63)
 Ampel: 🟡
 Prozent: 90
-Macht gerade: Übergabe an den neuen Simulator-Chat, Menüs als Seiten in zweiter Prüfung
+Macht gerade: Neuer Chat eingerichtet, Menüs als Seiten in zweiter Prüfung
 Fertig: 29.12. 18:30–20:00, Unsicherheit mittel
 Assistenten: 0
-Wartet auf Besitzer: Starttext in den neuen Simulator-Chat senden, 1 Min., hält die Tablet-Aufträge auf
+Wartet auf Besitzer: Bilder der neuen Menüs ansehen, 2 Min.
 Problem: keines
 Modell: Opus 5.6
-Modus: Manuell
-Danach: Schalter «Tablet» und SpaceMouse im Spiel (sim-64, sim-65, sim-66), im neuen Chat
-Zusammengefasst: 2
+Danach: Schalter «Tablet» und SpaceMouse im Spiel (sim-64, sim-65, sim-66)
+Zusammengefasst: 0
 Freigabe: übernommen, Nr. sim-61, sim-62, sim-63, sim-64, sim-65, sim-66
 Teile: Start (sim-61) | 100 | 29.12. 14:17
 Teile: Knopf Gamen (sim-62) | 100 | 29.12. 17:29
