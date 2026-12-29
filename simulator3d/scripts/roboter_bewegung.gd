@@ -226,8 +226,13 @@ func phase_of(g: String, i: int, s: int) -> float:
 		"dreifuss":
 			return 0.5 * float((i + (1 if s > 0 else 0)) % 2)
 		"raupe":
-			return fposmod(2.0 * float(N - 1 - i) / N, 1.0)
+			return fposmod(raupe_wellen * float(N - 1 - i) / N, 1.0)
 	return fposmod(float(N - 1 - i) / N + (0.5 if s > 0 else 0.0), 1.0)
+
+
+func springen() -> bool:
+	"""nur der «Vierbeiner Pro» kann springen (roboter_pro_sprung.gd)"""
+	return false
 
 
 func step(dt: float) -> void:
@@ -283,7 +288,7 @@ func _gang_step(dt: float) -> void:
 				hoehe = maxf(hoehe, 1.2)
 			_prog_t = 0.0
 			_prog_p = pnow
-	var beta: float = BETA.get(gang_now, 0.75)
+	var beta: float = raupe_beta if gang_now == "raupe" else BETA.get(gang_now, 0.75)
 	if N == 2:
 		beta = BETA_2.get(gang_now, beta)
 	var amax := schritt_laenge * sc * 0.5
@@ -379,7 +384,7 @@ func _gang_step(dt: float) -> void:
 		if anpassen:
 			sp = clampf(float(alpha[i]) - float(alpha[i + 1]), -40.0, 40.0)
 		if gang_now == "raupe" and _amp > 0.001 and N > 2:          # 2 Segmente: keine Welle im Rücken (kippt)
-			sp += 8.0 * sin(TAU * (2.0 * phase - float(i) / maxf(1.0, N - 1)))
+			sp += raupe_ruecken * kamp * cos(TAU * (phase + phase_of("raupe", i, 1) + 0.5 / float(N) - 0.5 * (1.0 + beta)))   # the hump runs with the legs that are in the air (until 29.12.2026 twice as fast: it held him back, 2.6 instead of 9 cm/s at «tempo» 12)
 		d["sp%d" % i] = sp
 	apply(d)
 
@@ -599,6 +604,9 @@ func _oben() -> float:
 	return s / float(m.n())
 
 
+var raupe_wellen := 2.0
+var raupe_beta := 0.8
+var raupe_ruecken := 8.0                # ° the wave in the back of the caterpillar gait
 var um_bogen := 16.0                   # ° je Segmentgelenk
 var um_heben := 45.0                   # ° so weit zeigt die Innenseite des Bogens nach oben
 
@@ -615,7 +623,7 @@ func _umdrehen(t: float) -> Dictionary:
 	quer.y = 0.0
 	quer = quer.normalized() * float(_um_seite) if quer.length() > 0.1 else Vector3.BACK
 	var c := quer * cos(deg_to_rad(um_heben)) + Vector3.UP * sin(deg_to_rad(um_heben))
-	var a := um_bogen * smoothstep(0.0, 1.2, t)
+	var a := minf(um_bogen * 7.0 / float(maxi(1, N - 1)), 40.0) * smoothstep(0.0, 1.2, t)
 	for i in range(N - 1):
 		d["sp%d" % i] = a * b.y.dot(c)
 		d["sy%d" % i] = a * b.z.dot(c)

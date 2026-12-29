@@ -83,6 +83,8 @@ const POWER_FARBE := Color("#35c8ff")
 var groesse := 1.0                     # wanted size (1, 2, 4): the next build
 var g := 1.0                           # the size it was built with (all lengths × g, masses × g³, torques × g⁴, times × √g)
 var power := false                     # Power-Mode
+var stoss_kraft := 1.0
+var stoss := 1.0                       # für einen Augenblick noch schneller (Absprung, roboter_pro_sprung.gd)
 var _leucht := []                      # materials of the joints (they glow in the Power-Mode)
 var _mat_red: StandardMaterial3D
 var built_ok := false
@@ -115,12 +117,12 @@ func zeit() -> float:
 
 func antrieb_moment(key: String) -> float:
 	"""N·m this drive gives now (size, Power-Mode)"""
-	return float(p[key]) * pow(g, 4.0) * (POWER_MOMENT if power else 1.0)
+	return float(p[key]) * pow(g, 4.0) * (POWER_MOMENT if power else 1.0) * stoss_kraft
 
 
 func antrieb_tempo() -> float:
 	"""°/s of the drives now"""
-	return float(p["tempo_servo"]) * zeit() * (POWER_TEMPO if power else 1.0)
+	return float(p["tempo_servo"]) * zeit() * (POWER_TEMPO if power else 1.0) * stoss
 
 
 func masse_echt() -> float:

@@ -60,6 +60,16 @@ var root_xf: Transform3D:
 	set(v): w.root_xf = Transform3D(v.basis, v.origin * float(w.g))
 
 
+var stoss: float:
+	get: return w.stoss
+	set(v): w.stoss = v
+var stoss_kraft: float:
+	get: return w.stoss_kraft
+	set(v): w.stoss_kraft = v
+var power: bool:
+	get: return w.power
+
+
 func n() -> int:
 	return w.n()
 

@@ -10,6 +10,7 @@ extends "res://scripts/roboter_klassisch_bewegung.gd"
 
 const ARM = preload("res://scripts/roboter_pro_arm.gd")
 const KLETTERN = preload("res://scripts/roboter_pro_klettern.gd")
+const SPRUNG = preload("res://scripts/roboter_pro_sprung.gd")
 const POSEN_P := [["stehen", "Stehen"], ["ducken", "Ducken"], ["strecken", "Strecken"], ["liegen", "Liegen"]]
 const GAENGE_P := [["schritt", "Schritt"], ["trab", "Trab"], ["krabbeln", "Krabbeln"], ["klettern", "Klettern"], ["auto", "Automatisch"]]
 const ABLAEUFE_P := [["aufstehen", "Aufstehen"], ["hinlegen", "Hinlegen"], ["winken", "Winken"], ["knie_vorne", "Knie vorne umschalten"],
@@ -31,6 +32,7 @@ var _fest := false
 var _dreh := Vector3.ZERO
 var _seite := 0.0                      # s lying on its side
 var arm = null
+var sprung = null                      # roboter_pro_sprung.gd (nur im Power-Mode)
 var kl = null                          # roboter_pro_klettern.gd
 var fuss_z := {}                       # leg id -> {schwingt, t, liegt}
 var breit := {}                        # leg id -> m beside the middle; changes only while the foot is in the air
@@ -61,6 +63,8 @@ func _init() -> void:
 	arm = ARM.new()
 	kl = KLETTERN.new()
 	kl.b = self
+	sprung = SPRUNG.new()
+	sprung.b = self
 
 
 func posen() -> Array:
@@ -184,7 +188,7 @@ func pose(name: String) -> Dictionary:
 
 func start_ablauf(name: String) -> void:
 	goal = null
-	if umklappen > 0.0 or mode in ["umdrehen", "prog"]:     # (first finish that)
+	if umklappen > 0.0 or mode in ["umdrehen", "prog", "sprung"]:     # (first finish that)
 		return
 	_hand_weg()
 	match name:
@@ -431,7 +435,7 @@ func _umdrehen_step(dt: float) -> void:
 
 
 func start_gang(g: String) -> void:
-	if umklappen > 0.0 or mode in ["umdrehen", "prog"]:     # first finish that; the gait comes afterwards
+	if umklappen > 0.0 or mode in ["umdrehen", "prog", "sprung"]:     # first finish that; the gait comes afterwards
 		var ids := gaenge().map(func(x): return x[0])
 		gang = g if g in ids else "auto"
 		return
@@ -447,7 +451,26 @@ func start_gang(g: String) -> void:
 	super.start_gang(g)
 
 
+func _stoss_aus() -> void:
+	m.stoss = 1.0
+	m.stoss_kraft = 1.0
+
+
+func springen() -> bool:
+	"""weit und hoch, nur im Power-Mode; mit Fahrbefehl nach vorne, ohne senkrecht hoch"""
+	if not bool(m.power) or umklappen > 0.0 or lage < 0.0 or mode in ["umdrehen", "prog", "sprung"]:
+		return false
+	goal = null
+	_hand_weg()
+	sprung.start()
+	return true
+
+
 func stop() -> void:
+	if mode == "sprung" and sprung.in_luft():
+		sprung.weiter = false                              # (he cannot stop in the air: he lands first)
+		return
+	_stoss_aus()
 	mode = ""
 	seq = []
 	seq_name = ""
@@ -476,6 +499,8 @@ func step(dt: float) -> void:
 		_prog_step(dt)
 	elif mode == "umdrehen":
 		_umdrehen_step(dt)
+	elif mode == "sprung":
+		sprung.step(dt)
 	else:
 		super.step(dt)
 	_fuesse(dt)
@@ -839,6 +864,7 @@ func aufgestellt() -> void:
 	_sturz = 0.0
 	_seite = 0.0
 	mode = ""
+	_stoss_aus()
 	prog = []
 	_weiter = false
 	knie_je = {}
@@ -867,7 +893,7 @@ func verschoben(d: Vector3) -> void:
 
 func rechnet_echt() -> bool:
 	"""climbing, changing knees, turning over, getting up: only at his own speed (no push in the valley)"""
-	return klettert or kl.an or umklappen > 0.0 or mode in ["prog", "umdrehen", "ablauf"]
+	return klettert or kl.an or umklappen > 0.0 or mode in ["prog", "umdrehen", "ablauf", "sprung"]
 
 
 func hinweis(T) -> String:
@@ -958,7 +984,8 @@ func _lage_pruefen(dt: float) -> void:
 		_uk_von = m.targets()
 		lage = -lage
 		knie_je = {}
-		if mode in ["prog", "umdrehen", "ablauf"]:
+		if mode in ["prog", "umdrehen", "ablauf", "sprung"]:
+			_stoss_aus()
 			mode = ""
 
 
