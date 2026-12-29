@@ -14,3 +14,8 @@ Damit Kapitel 8 überhaupt startet, braucht es dort `KAPITEL_PROBE := [8]` (heut
 
 ## 4 · 29.12.2026, 10:47 · STAND: Skizze gezeigt, Bau läuft
 Der Besitzer hat die Ablauf-Skizze gesehen, gebaut wird nach k8-1. Bauplan: `simulator3d/docs/kapitel8/BAUPLAN_K8.md` auf `wip-k8` (62e8e7bd). Vier Assistenten, je mit eigenen Dateien. sim/VON.md bis Nr. 125 gelesen, die drei gemeinsamen Dateien ändern wir nicht.
+
+## 5 · 29.12.2026, 11:09 · FRAGE: Stimmen über GitHub erzeugen
+AN.md bis Nr. 4 gelesen, die Zeile KAPITEL_PROBE steht auf `wip-k8` (9e7fa332). Die Texte sind fertig, 181 Stimmen-Dateien fehlen. Das Stimmen-Modell ist aus unserer Umgebung nicht erreichbar (gesperrt), der bisherige Weg ist der Ablauf «Sim-Pakete» mit `auftrag=stimmen` und `auftrag=stimmproben`. Er veröffentlicht nichts, überschreibt aber die Zweige `auftrag-stimmen` und `auftrag-stimmproben`. Bis die Stimmen da sind, ist die Stimmen-Prüfung (`liste.py --pruefen`) rot.
+- A (Empfehlung): Wir starten beide Läufe selbst auf `wip-k8`, sobald die Texte nach dem Durchspielen feststehen.
+- B: Der Haupt-Chat startet sie, wir melden den Commit.
