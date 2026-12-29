@@ -1,10 +1,10 @@
-Zeit: 29.12. 21:59
+Zeit: 29.12. 22:00
 Teil: Gehäuse v7 Beta-2 untersuchen
 Ampel: 🟡
 Prozent: 5
-Macht gerade: Teile einlesen, danach Passung, Festigkeit und Druck prüfen
+Macht gerade: Teile einlesen, Passung, Bewegung, Festigkeit und Druck prüfen
 Fertig: offen, über Nacht, nicht geschätzt
-Assistenten: 0
+Assistenten: 2
 Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
