@@ -593,6 +593,8 @@ func _build_ui() -> void:
 		main.statusled.add_info(subs["Licht & Ton/Status-LED & Tasten"], main.UI)
 	if subs.has("Zusatzgeräte/Bewegungsmelder (PIR)"):    # real-pir-ton: state, reach, triggers (pir.gd)
 		main.pir.add_info(subs["Zusatzgeräte/Bewegungsmelder (PIR)"], main.UI)
+	if subs.has("Licht & Ton/Lautsprecher"):          # sim-61: «Kein Ton-Ausgang gefunden», nur wenn es so ist
+		preload("res://scripts/ton_ausgang.gd").anhaengen(subs["Licht & Ton/Lautsprecher"], main.UI)
 	if subs.has("Licht & Ton/Mikrofon"):              # real-pir-ton: level, background, the loudest sources (mikrofon.gd)
 		main.mikro.add_info(subs["Licht & Ton/Mikrofon"], main.UI)
 	if subs.has("Zusatzgeräte/Strom"):                # Simulator-Werte: what goes to MoveEye (power.gd)

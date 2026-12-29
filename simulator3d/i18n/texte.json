@@ -32512,6 +32512,12 @@
   "rm": "Nagina bestga stgatschada – mai currì, cura che bestgas eran datiers.",
   "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
  },
+ "Kein Ton-Ausgang gefunden. Lautsprecher oder Kopfhörer anschliessen und den Simulator neu starten.": {
+  "en": "No sound output found. Connect speakers or headphones and restart the simulator.",
+  "fr": "Aucune sortie audio trouvée. Branche des haut-parleurs ou un casque et redémarre le simulateur.",
+  "it": "Nessuna uscita audio trovata. Collega altoparlanti o cuffie e riavvia il simulatore.",
+  "rm": "Chattà nagina sortida da tun. Colliar autpledaders u uregliers e cumenzar da nov il simulatur."
+ },
  "Kein Treffer": {
   "en": "No match",
   "fr": "Aucun résultat",

@@ -4,6 +4,13 @@ Stand: 29.12.2026 · Version **3.146.0** · MoveEye **5.44.0** · Gehäuse **6.3
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
+## Bereit, noch ohne Nummer (wip-sim-ton, 29.12.2026; Nr. sim-61): Ton hörbar
+- **Browser:** alles war stumm, seit `klang.gd` eigene Busse anlegt. `AudioServer.add_bus()` meldet der Web-Seite in Godot 4.3 den Platz -1, die Busse speisen sich dann im Kreis und
+  nichts erreicht den Lautsprecher. **Merke:** neue Busse nur mit `AudioServer.bus_count += 1`.
+- **PC, normale Szene und «Frei erkunden»:** nur etwa -61 dBFS. `mikrofon.gd pc_db()` hebt Leises an (jetzt -40, Regen -34). Der Regler «Lautstärke am PC» und seine Werte bleiben.
+- **Kiosk:** `kiosk_sitzung.sh ton_dienst()` startet vor dem Simulator einen fehlenden Ton-Dienst; Ausgänge, stumm und Lautstärke stehen in `~/.moveeye_kiosk/sitzung.log`.
+- `scripts/ton_ausgang.gd`: Zeile «Kein Ton-Ausgang gefunden» unter Licht & Ton → Lautsprecher. Tests `ton_ausgang_test.gd`, `kiosk_ton_test.py`.
+- **Offen:** auf welchem Gerät der Ton fehlte, ist nicht bekannt; an echten Geräten ungeprüft; Rumantsch nicht gegengelesen.
 ## Bereit, noch ohne Nummer (wip-sim-smnach, 29.12.2026; Nr. sim-60): SpaceMouse nachbessern
 - MENU wechselt zwischen «Ansicht» und «Fahren» (bisher «Kopf und Rover», intern weiter `modus` «kopf»): gleich wie CTRL gehalten, also schieben = fahren, drehen = der Mover dreht.
   Den Kopf bewegt nur noch ALT. SHIFT draussen sagt «Zum Fahren CTRL halten.», die Ansicht bewegt sich dabei wie bisher.

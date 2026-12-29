@@ -716,7 +716,7 @@ static func bus() -> String:
 	"""the bus of the trailer: +BUS_DB, then a limiter at -1 dBFS (several loud sounds at once do not clip)"""
 	var i := AudioServer.get_bus_index(BUS)
 	if i < 0:
-		AudioServer.add_bus()
+		AudioServer.bus_count += 1                         # nie add_bus(): Browser stumm (ton_ausgang.gd)
 		i = AudioServer.bus_count - 1
 		AudioServer.set_bus_name(i, BUS)
 		AudioServer.set_bus_send(i, AudioServer.get_bus_name(0))
