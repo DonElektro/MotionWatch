@@ -6,7 +6,7 @@ und wertet nur die Zeilen «Wartet auf Besitzer:» und «Problem:» aus. Neues k
 nach einem Neustart). Nachts (23 bis 6 Uhr) nur Probleme; was sonst wartet, kommt am Morgen gesammelt – nur was dann noch gilt.
 
 So sieht jede Meldung aus (auch Probleme, Morgen-Sammlung und --probe): Titel genau «Es braucht dich!», hohe Wichtigkeit
-(ntfy-Priorität 4), darunter je Punkt eine Zeile «<Chat>: <Text>» bzw. «<Chat>, Problem: <Text>» (Morgen: eine Zeile je Chat).
+(ntfy-Priorität 4), darunter je Punkt eine Zeile «<Logo> <Chat> · 👉 <Text>» bzw. «<Logo> <Chat> · 🔴 Problem: <Text>» (Morgen: eine Zeile je Chat).
 Antippen startet den Kurzbefehl «Sprung» (Kopfzeile Click = KLICK, fester Wert unten; klappt das nicht, öffnet sich ntfy).
 
 Sicherheit: liest nur und führt nichts aus. Der gelesene Text ist fremd (öffentlicher Zweig): gekürzt auf 120 Zeichen, ohne
@@ -23,7 +23,7 @@ Aufrufe:
   --stand        läuft er, wann zuletzt, mit welchem Ergebnis
 
 Nur Python-Standardbibliothek. Aufträge 2026-12-29_pi-klopft-an (haupt-94, Teil B) und …-an-2 (haupt-95: Titel,
-Wichtigkeit, Antippen startet «Sprung»).
+Wichtigkeit, Antippen startet «Sprung»), Logo zuvorderst: haupt-105.
 """
 import argparse
 import fcntl
@@ -42,12 +42,12 @@ from datetime import datetime
 LAGER = "https://github.com/DonElektro/MotionWatch.git"     # öffentlich, über git fetch (nicht raw.githubusercontent.com)
 ZWEIG = "briefkasten"
 CHATS = [
-    # (Kürzel, Name vorne in der Zeile, Datei auf dem Zweig). Eine fehlende Datei ist kein Fehler.
-    ("haupt", "Haupt-Chat", "haupt/STATUS.md"),
-    ("sim", "Simulator", "sim/STATUS.md"),
-    ("k8", "Kapitel 8", "k8/STATUS.md"),
-    # ("moveeye", "MoveEye", "moveeye/STATUS.md"),
-    # ("gehaeuse", "Gehaeuse", "gehaeuse/STATUS.md"),
+    # (Kürzel, Logo und Name vorne in der Zeile, Datei auf dem Zweig). Eine fehlende Datei ist kein Fehler.
+    ("haupt", "🏭 Haupt-Chat", "haupt/STATUS.md"),
+    ("sim", "🎮 Simulator", "sim/STATUS.md"),
+    ("k8", "🏔️ Kapitel 8", "k8/STATUS.md"),
+    # ("moveeye", "👁️ MoveEye", "moveeye/STATUS.md"),
+    # ("gehaeuse", "📦 Gehäuse", "gehaeuse/STATUS.md"),
 ]
 ZEILEN = (("wartet", "Wartet auf Besitzer"), ("problem", "Problem"))
 LEER = {"", "nichts", "keines", "–", "-", "—"}               # melden nichts
@@ -246,23 +246,23 @@ def _name(kurz):
 def plan(aktuell, gemeldet, morgen_offen, nacht):
     """welche Nachrichten jetzt raus sollen: (nachrichten, morgen_offen_neu, für_den_morgen_zurückgehalten)
     nachricht = dict(text, tags, posten=[(kürzel, zeile, text)], morgen=bool) – Titel, Priorität und Click setzt senden()
-    fest. Text: je Punkt eine Zeile «<Chat>: <Text>» bzw. «<Chat>, Problem: <Text>». Am Morgen zählt nur, was dann noch
+    fest. Text: je Punkt eine Zeile «<Logo> <Chat> · 👉 <Text>» bzw. «<Logo> <Chat> · 🔴 Problem: <Text>». Am Morgen zählt nur, was dann noch
     gilt (aktuell) – Erledigtes fällt von selbst weg; je Chat eine Zeile (pro Chat gibt es nur eine Zeile «Wartet»)."""
     neu = [(k, z, aktuell[k][z]) for k, _n, _p in CHATS for z, _ in ZEILEN
            if aktuell[k][z] and aktuell[k][z] != gemeldet.get(k, {}).get(z, "")]
     msgs = []
     for k, z, t in neu:
         if z == "problem":
-            msgs.append(dict(text="%s, Problem: %s" % (_name(k), t), tags="warning", posten=[(k, z, t)], morgen=False))
+            msgs.append(dict(text="%s · 🔴 Problem: %s" % (_name(k), t), tags="warning", posten=[(k, z, t)], morgen=False))
     wartend = [(k, z, t) for k, z, t in neu if z == "wartet"]
     if nacht:
         return msgs, bool(morgen_offen or wartend), wartend
     if wartend and morgen_offen:
-        text = "\n".join("%s: %s" % (_name(k), t) for k, _z, t in wartend)
+        text = "\n".join("%s · 👉 %s" % (_name(k), t) for k, _z, t in wartend)
         msgs.append(dict(text=text, tags="sunrise", posten=wartend, morgen=True))
     else:
         for k, z, t in wartend:
-            msgs.append(dict(text="%s: %s" % (_name(k), t), tags="hourglass_flowing_sand", posten=[(k, z, t)], morgen=False))
+            msgs.append(dict(text="%s · 👉 %s" % (_name(k), t), tags="hourglass_flowing_sand", posten=[(k, z, t)], morgen=False))
     return msgs, bool(morgen_offen and wartend), []
 
 

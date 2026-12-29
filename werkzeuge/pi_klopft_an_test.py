@@ -190,7 +190,7 @@ def lauf(tmp, port):
     if p:
         m = p[0]
         pruefe(m["pfad"] == "/" + THEMA + "-claude", "ins Thema «Claude» (Name aus notify_url + «-claude»)")
-        pruefe(m["text"] == "Haupt-Chat: Bitte Plan B freigeben", "Text «<Chat>: <Text>» (%r)" % m["text"])
+        pruefe(m["text"] == "🏭 Haupt-Chat · 👉 Bitte Plan B freigeben", "Text «<Logo> <Chat> · 👉 <Text>» (%r)" % m["text"])
         form(m, "Wartend")
 
     print("Gleicher Text")
@@ -219,8 +219,8 @@ def lauf(tmp, port):
     stand(sim=("nichts", "CI rot seit 2 Stunden"), haupt=("Neue Frage zum Plan", "nichts"), k8=("Kapitel 8: Frage", "nichts"))
     rc, _ = klopf("--einmal", jetzt="2026-12-29T23:30")
     p = neu()
-    pruefe(rc == 0 and len(p) == 1 and p[0]["text"] == "Simulator, Problem: CI rot seit 2 Stunden",
-           "Problem nachts sofort («<Chat>, Problem: <Text>»), Wartendes nicht")
+    pruefe(rc == 0 and len(p) == 1 and p[0]["text"] == "🎮 Simulator · 🔴 Problem: CI rot seit 2 Stunden",
+           "Problem nachts sofort («<Logo> <Chat> · 🔴 Problem: <Text>»), Wartendes nicht")
     if p:
         form(p[0], "Problem")
     stand(k8=("nichts", "nichts"))
@@ -233,7 +233,7 @@ def lauf(tmp, port):
     pruefe(rc == 0 and len(p) == 1, "am Morgen eine gesammelte Nachricht (%d)" % len(p))
     if p:
         t = p[0]["text"]
-        pruefe(t == "Haupt-Chat: Neue Frage zum Plan", "gesammelt: nur was noch gilt, Erledigtes nicht mehr (%r)" % t)
+        pruefe(t == "🏭 Haupt-Chat · 👉 Neue Frage zum Plan", "gesammelt: nur was noch gilt, Erledigtes nicht mehr (%r)" % t)
         form(p[0], "Morgen-Sammlung")
     rc, _ = klopf("--einmal", jetzt="2026-12-30T06:04")
     pruefe(neu() == [], "danach nichts doppelt")
@@ -244,7 +244,7 @@ def lauf(tmp, port):
     pruefe(neu() == [], "nachts zwei wartend: nichts")
     klopf("--einmal", jetzt="2026-12-31T06:01")
     p = neu()
-    pruefe(len(p) == 1 and p[0]["text"].split("\n") == ["Haupt-Chat: Frage A", "Kapitel 8: Frage B"],
+    pruefe(len(p) == 1 and p[0]["text"].split("\n") == ["🏭 Haupt-Chat · 👉 Frage A", "🏔️ Kapitel 8 · 👉 Frage B"],
            "zwei Chats in EINER Morgen-Nachricht, eine Zeile je Chat")
     if p:
         form(p[0], "Morgen mit zwei Chats")
@@ -257,7 +257,7 @@ def lauf(tmp, port):
     Ntfy.KAPUTT["an"] = False
     rc, _ = klopf("--einmal")
     p = neu()
-    pruefe(rc == 0 and len(p) == 1 and p[0]["text"] == "Haupt-Chat: Frage C", "nächster Durchgang sendet nochmals")
+    pruefe(rc == 0 and len(p) == 1 and p[0]["text"] == "🏭 Haupt-Chat · 👉 Frage C", "nächster Durchgang sendet nochmals")
     rc, out = klopf("--stand")
     pruefe("ok (1 gesendet)" in out and "Timer: active" in out, "--stand: läuft, zuletzt ok")
 
@@ -280,8 +280,8 @@ def lauf(tmp, port):
     pruefe(len(p) == 1, "eine Nachricht")
     if p:
         t = p[0]["text"]
-        vorn = "Kapitel 8, Problem: "
-        pruefe(t.startswith(vorn), "Zeile beginnt mit «Kapitel 8, Problem: »")
+        vorn = "🏔️ Kapitel 8 · 🔴 Problem: "
+        pruefe(t.startswith(vorn), "Zeile beginnt mit «🏔️ Kapitel 8 · 🔴 Problem: »")
         pruefe(len(t) - len(vorn) <= 120, "gelesener Text auf 120 Zeichen gekürzt (%d)" % (len(t) - len(vorn)))
         pruefe(not any(ord(c) < 32 or c in "\x7f‮​" for c in t), "keine Steuerzeichen")
         pruefe("://" not in t and "www." not in t.lower(), "kein anklickbarer Link")
