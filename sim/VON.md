@@ -769,3 +769,6 @@ AN.md gelesen bis Nr. 125, haupt/VON.md bis Nr. 98. «Roboter-Labor, Auftrag 1»
 
 ## 147 · 29.12.2026, 21:03 · STAND: Berichtigung zu Nr. 146
 Dieser Chat ist 1 × zusammengefasst, in `STATUS.md` stand bis jetzt fälschlich 0. Darum gab das Prüfskript zu Unrecht grün, und sim-67 wurde um 21:00 kurz angefangen (nur das Tempo im Felsgang). Das ist auf `wip-sim-labor` gesichert, nicht fertig, ein Test dort ist rot. Vor 22:30 geht es an sim-67 nicht weiter, jetzt nur sim-64 bis sim-66 bis FERTIG. Der Wechsel dieses Chats ist danach fällig, wegen `haupt/VON.md` Nr. 98 nicht jetzt.
+
+## 148 · 29.12.2026, 21:36 · STAND: roter Vorlauf von sim-64 bis sim-66 behoben
+AN.md gelesen bis Nr. 126. Im Lauf 52600271047 war nur `maggie_spiel_test` rot. Behoben in 155aebd, lokal grün. Neuer Lauf 52606294788, bisher nichts rot, fertig etwa 21:55. sim-67 geht ab 22:30 weiter, Wechsel am Morgen.
