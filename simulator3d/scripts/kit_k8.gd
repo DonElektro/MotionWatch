@@ -86,6 +86,7 @@ var _stuerzt := false
 var _frei_t := {}                      # action -> s until it may start by itself again
 var _lampe_auto := false
 var _station := ""
+var _blick_t := 0.0                    # > 0: the camera swings to the sign one looks at
 var _skript_t := 0.0
 var _sz_stuerze := {}
 
@@ -571,6 +572,7 @@ func tick(dt: float, ein: Dictionary) -> Dictionary:
 	for n in szenen:
 		if szenen[n].has_method("ruhe"):
 			szenen[n].ruhe(dt)
+	_blick_tick(dt, ein)
 	_sturz_tick()
 	_selbst_tick(dt)
 	_lampe_tick()
@@ -800,7 +802,8 @@ func aktion(art: String, ak: Dictionary) -> void:
 
 
 func _zeigen(p: Vector2, name_teil: String) -> void:
-	"""turned to the sign (the slab of the world, else the place), the arm points at it, the camera looks there for a moment"""
+	"""turned to the sign (the slab of the world, else the place), the arm points at it, the camera swings behind her: a little beside, so that
+	she does not stand before it"""
 	var nd := teil(name_teil)
 	var w: Vector3 = nd.global_position if nd != null else punkt(p)
 	var v: Vector3 = w - kit.figur.pos()
@@ -808,7 +811,18 @@ func _zeigen(p: Vector2, name_teil: String) -> void:
 		kit.figur.a.heading = atan2(-v.x, -v.z)
 		kit.figur.a.rotation.y = kit.figur.a.heading
 	kit.figur.a.aktion("zeigen", 1.6)
-	kit.regie.ausblick(w + Vector3(0, 0.9, 0), 1.6, 1.2, PI)
+	_blick_t = 1.6
+
+
+func _blick_tick(dt: float, ein: Dictionary) -> void:
+	if _blick_t <= 0.0:
+		return
+	_blick_t -= dt
+	if (ein.get("look", Vector2.ZERO) as Vector2).length() > 0.001 or (ein.get("mv", Vector2.ZERO) as Vector2).length() > 0.1:
+		_blick_t = 0.0                                       # the player goes first
+		return
+	kit.regie.yaw = rotate_toward(float(kit.regie.yaw), float(kit.figur.a.heading) + 0.5, dt * 2.6)
+	kit.regie.drag_t = kit.uhr
 
 
 func abschnitt_fertig(id: String) -> bool:
