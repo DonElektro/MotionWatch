@@ -4,6 +4,14 @@ Stand: 29.12.2026 · Version **3.145.0** · MoveEye **5.44.0** · Gehäuse **6.3
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
+## Bereit, noch ohne Nummer (wip-sim-smnach, 29.12.2026; Nr. sim-60): SpaceMouse nachbessern
+- MENU wechselt zwischen «Ansicht» und «Fahren» (bisher «Kopf und Rover», intern weiter `modus` «kopf»): gleich wie CTRL gehalten, also schieben = fahren, drehen = der Mover dreht.
+  Den Kopf bewegt nur noch ALT. SHIFT draussen sagt «Zum Fahren CTRL halten.», die Ansicht bewegt sich dabei wie bisher.
+- Menü SpaceMouse: die Schalter `sm_ansicht_an`, `sm_kopf_an` und neu `sm_bild_an` zuoberst, nicht mehr «Experte» (`SIMPLE_MORE`).
+- **Flackern als Figur:** `erkunden_ruhe.gd` (ruhiger Bildschirm) blendete das Bild der Maus alle 0,25 s für ein Bild aus, `spacemouse.gd` gleich wieder ein. Neu stehen Bild, Hinweis und
+  Zeiger in der Gruppe `ruhe_bleibt`. Merke: Was sich in jedem Bild selbst zeigt und als Figur da sein soll, gehört in diese Gruppe. Test `_flackern()` (alt: 13 von 88 Bildern weg, neu: 0).
+- **Offen:** am echten Gerät ungeprüft; Rumantsch nicht gegengelesen.
+
 ## NEU 3.145.0 (real-sim-31450, 29.12.2026; Nr. sim-56 und sim-57): SpaceMouse Paket 2, Belegung «Spiel»
 - `scripts/spacemouse_spiel.gd`: ein gedachter Controller (Gerät 90, `Pads.gedacht`), nur solange ein Spiel, eine Geschichte, ein Menü oder ein grosses Fenster offen ist und erst
   nach der ersten Eingabe. Das rohe Joypad der SpaceMouse bleibt ausgeschlossen (sim-45). Als Figur gehen und schauen läuft direkt (`gehen()`, `_umschauen()`), weil der Controller dort andere Sticks hat.

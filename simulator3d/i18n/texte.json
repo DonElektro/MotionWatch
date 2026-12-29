@@ -66777,6 +66777,12 @@
   "it": "Immagine della SpaceMouse disattivata",
   "rm": "Maletg da la SpaceMouse ora"
  },
+ "Bild der SpaceMouse zeigen": {
+  "en": "Show picture of the SpaceMouse",
+  "fr": "Afficher l’image de la SpaceMouse",
+  "it": "Mostrare l’immagine della SpaceMouse",
+  "rm": "Mussar il maletg da la SpaceMouse"
+ },
  "Bild der SpaceMouse ein": {
   "en": "Picture of the SpaceMouse on",
   "fr": "Image de la SpaceMouse affichée",
@@ -66986,6 +66992,12 @@
   "fr": "Ce que fait chaque touche de la SpaceMouse",
   "it": "Che cosa fa ogni tasto della SpaceMouse",
   "rm": "Tge che mintga tasta da la SpaceMouse fa"
+ },
+ "Zum Fahren CTRL halten.": {
+  "en": "To drive, hold CTRL.",
+  "fr": "Pour conduire, maintiens CTRL.",
+  "it": "Per guidare tieni premuto CTRL.",
+  "rm": "Per ir tegna smatgà CTRL."
  },
  "Zum Fahren zuerst den Mover einschalten.": {
   "en": "To drive, switch on the mover first.",
