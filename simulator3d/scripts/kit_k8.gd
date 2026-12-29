@@ -17,8 +17,8 @@ extends Node
 ##   · ruhe(dt) (jedes Bild, solange KEINE Szene läuft) · nachkommen() (gleich nach der Szene: Lia und Maggie holen selbst auf)
 ## Was sie hier brauchen: kit, par, main, welt, lia, ort(), hoehe(), teil(name) (Knoten aus welt.teile oder null), fertig(id),
 ##   sturz(text) (Blende, letzter Checkpoint, dann zurueck()), schauen_nur(ein) (Eingabe ohne Bewegung), kante(), kit.kinder.
-##   Lia steht beim Start auf modus «wartet»; will die Szene sie bewegen: lia.modus = "skript", lia.gehen / setzen / weg_welt /
-##   hochziehen, Lia.gebueckt(). Nach der Szene folgt sie von selbst wieder, ausser sie ist noch auf «skript» (dann gibt die Szene
+##   Lia steht beim Start auf modus «wartet»; will die Szene sie bewegen: lia.modus = "skript", lia.gehen / setzen / hochziehen,
+##   Lia.gebueckt(). Nach der Szene folgt sie von selbst wieder, ausser sie ist noch auf «skript» (dann gibt die Szene
 ##   sie selbst frei; nach SKRIPT_S s holt kit_k8.gd sie trotzdem zurück). Ein Sturz der Szene zählt als Merker «sturz_<Szene>».
 ## Steuerung für Tests: {"do": "k3", "was": info | ritz (an, stein) | lia (ort) | sofort (id) | start (id)}
 

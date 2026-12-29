@@ -151,7 +151,7 @@ func _schauen() -> void:
 			if maggie_fels < 4:
 				print("     Maggie im Fels bei ", h, " Figur ", tal())
 	var L = k.k3.lia
-	if L.da and L.ok() and L.modus == "folgen" and L._linie.is_empty() and k.k3.laufende() == null:
+	if L.da and L.ok() and L.modus == "folgen" and k.k3.laufende() == null:
 		var p: Vector2 = L.pos()
 		lia_n += 1
 		if G.abstand(p.x, p.y) < 0.0:
