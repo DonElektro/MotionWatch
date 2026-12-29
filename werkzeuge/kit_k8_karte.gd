@@ -23,7 +23,7 @@ func _orte() -> void:
 	for n in O.KANTEN:
 		var e: Dictionary = O.KANTEN[n]
 		var z: float = (e["z"][0] + e["z"][1]) * 0.5
-		print("Kante %-8s unten %.2f (%.2f) oben %.2f (%.2f)" % [n, G.boden(e["x"] - 0.8, z), e["unten"], G.boden(e["x"] + 0.8, z), e["oben"]])
+		print("Kante %-8s unten %.2f (%.2f) oben %.2f (%.2f)" % [n, G.boden(e["x"] - 1.0, z), e["unten"], G.boden(e["x"] + 0.9, z), e["oben"]])
 	print("Stamm oben ", O.stamm_y(), " Brücke 1 / 7 / 14 ", O.bruecke(1), O.bruecke(7), O.bruecke(14))
 
 
@@ -50,7 +50,8 @@ func _weg() -> void:
 		for k in range(L.size() - 1):
 			var p := L[k]
 			var q := L[k + 1]
-			if G.tiefe(p) > 0.01 or G.tiefe(q) > 0.01 or (absf(p.x + 1000.0) < 1.8 and absf(p.y + 735.0) < 14.0):
+			var vor := (q - p).normalized() * 1.5
+			if G.tiefe(p + vor) > 0.01 or G.tiefe(p - vor) > 0.01 or G.tiefe(p) > 0.01 or (absf(p.x + 1000.0) < 2.2 and absf(p.y + 735.0) < 14.0):
 				luecke += 1
 				continue
 			if G.abstand(p.x, p.y) < eng:
@@ -70,8 +71,9 @@ func _weg() -> void:
 			var d := Vector2.from_angle(r * TAU / 24.0)
 			var l: float = G.strahl(G.pts[k], d)
 			var p: Vector2 = G.pts[k] + d * l
-			if l < 199.0 and G.hoehe(p.x + d.x * 1.2, p.y + d.y * 1.2) - G.hoehe(p.x - d.x * 0.5, p.y - d.y * 0.5) < 1.2 and G.abstand(p.x + d.x * 1.2, p.y + d.y * 1.2) < -0.8:
+			if l < 199.0 and G.tiefe(p) < 0.01 and G.tiefe(p - d) < 0.01 and G.tiefe(p + d * 1.2) < 0.01 and G.hoehe(p.x + d.x * 1.2, p.y + d.y * 1.2) - G.hoehe(p.x - d.x * 0.5, p.y - d.y * 0.5) < 1.2 and G.abstand(p.x + d.x * 1.2, p.y + d.y * 1.2) < -0.8:
 				offen += 1
+				print("offen bei ", p.round(), " s ", G.ss[k])
 	fehler += 1 if offen > 0 else 0
 	print("offene Wandstellen ", offen)
 
