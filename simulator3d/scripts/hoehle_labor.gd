@@ -1232,6 +1232,21 @@ func roboter_innen(p: Vector3) -> bool:
 	return q.x > GANG_L - 0.5 and q.x < GANG_L + HALLE_L + 0.6 and absf(q.y) < HALLE_B * 0.5 + 0.6
 
 
+func roboter_raum(p: Vector3) -> String:
+	"""gang | halle | "" für einen Punkt im Tal (Tempo des Roboters, hoehle_roboter.gd); der letzte Meter vor der Halle zählt zur Halle"""
+	if p.y > _y0 + 2.2:
+		return ""
+	var q := lokal_xz(Vector2(p.x, p.z))
+	if q.x > GANG_L - 1.0 and q.x <= GANG_L + HALLE_L and absf(q.y) <= HALLE_B * 0.5:
+		return "halle"
+	return raum_bei(q.x, q.y)
+
+
+func gang_frei(p: Vector3, halb: float) -> bool:
+	"""hat er an dieser Stelle des Gangs links und rechts noch Platz? (halb = seine halbe Breite)"""
+	return absf(lokal_xz(Vector2(p.x, p.z)).y) + halb < OEFF_B * 0.5 - 0.05
+
+
 func boden_fuer_roboter(x: float, z: float, h: float, innen: bool) -> float:
 	"""the height map under the robot: inside the cave lowered (there its own floor carries), else the ground"""
 	if not innen:
@@ -1523,7 +1538,7 @@ func _hud_tick() -> void:
 			int(robo.faktor())]
 	if robo.ist_pro() and robo.bew.hinweis(T) != "":
 		_hud_lbl.text += " · " + robo.bew.hinweis(T)
-	(_w["tempo_text"] as Label).text = T.t("Tempo draussen: {f} ×", {"f": int(robo.tempo_draussen)}) + ("" if not bool(robo.innen) else "  (" + T.t("im Labor 1 ×") + ")")
+	(_w["tempo_text"] as Label).text = T.t("Tempo draussen: {f} ×", {"f": int(robo.tempo_draussen)}) + ("" if not bool(robo.innen) or bool(robo.im_gang()) else "  (" + T.t("im Labor 1 ×") + ")")
 	if robo.has_method("ist_fahrzeug") and robo.ist_fahrzeug():      # Quad / Mover: echte Fahrdynamik, kein Schub
 		(_w["tempo_text"] as Label).text = T.t("Fahrzeug: echte Fahrdynamik, immer 1 ×")
 	var s2: Vector2 = get_viewport().get_visible_rect().size

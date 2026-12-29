@@ -13,7 +13,7 @@ extends Node
 ##   * Steuerung: die Eingaben der Figur (W A S D / Pfeile / grüner Stick / Controller, explore.command → person.cmd): vor /
 ##     zurück und drehen. Kamera hinter dem Roboter (Maus / R1 + Stick drehen, Rad = Abstand).
 ##   * Tempo draussen (Besitzer 21.12.2026): ausserhalb der Höhle fährt er schneller, ab Werk 10 × so schnell wie im Labor,
-##     Regler 1 × … 10 × (TEMPO_MIN / TEMPO_MAX, gespeichert in user://hoehle_roboter.json); im Gang / in der Halle immer 1 ×.
+##     Regler 1 × … 10 × (TEMPO_MIN / TEMPO_MAX, gespeichert in user://hoehle_roboter.json), auch im Felsgang (Nr. sim-67, 29.12.2026); in der Halle immer 1 ×.
 ##     Die Gang-KI und die Physik rechnen dabei genau wie im Labor (gleiche Schritte, gleiche Kräfte); was sie in einem
 ##     Physik-Schritt vorwärts schaffen, schiebt «Schub» den ganzen Roboter zusätzlich (faktor − 1) × weiter, entlang seiner
 ##     Blickrichtung und dem Boden nach (alle Körper gleich: die Gelenke bleiben, wie sie sind). Folge: die Füsse gleiten etwas.
@@ -97,11 +97,16 @@ func set_tempo(f: float, speichern := true) -> void:
 
 
 func faktor() -> float:
-	"""wie viel mal so schnell wie im Labor er gerade fährt: im Gang / in der Halle 1, draussen der Regler. Fahrzeuge (Quad,
+	"""wie viel mal so schnell wie im Labor er gerade fährt: in der Halle 1, im Gang und draussen der Regler. Fahrzeuge (Quad,
 	Mover; Besitzer 21.12.2026 Nr. 46: echte Fahrdynamik) immer 1 × - sie fahren selbst schnell genug, ohne Schub"""
 	if ist_fahrzeug() or (ist_pro() and bew.rechnet_echt()):
 		return 1.0
-	return 1.0 if innen else tempo_draussen
+	return 1.0 if innen and not im_gang() else tempo_draussen
+
+
+func im_gang() -> bool:
+	"""ganz im Felsgang (der Übergang zur Halle zählt schon zur Halle: dort bremst er ab)"""
+	return innen and gebaut() and hoehle != null and str(hoehle.roboter_raum(tal_pos())) == "gang"
 
 
 func ist_fahrzeug() -> bool:
@@ -318,7 +323,14 @@ func _schub(an: bool) -> void:
 			var t0: Vector3 = bt.V(cp)
 			var t1: Vector3 = bt.V(cp + s)
 			var dy: float = (hoehle.hoehe_netz(t1.x, t1.z) - hoehle.hoehe_netz(t0.x, t0.z)) if hoehle != null else (bt.H(t1.x, t1.z) - bt.H(t0.x, t0.z))
-			if hoehle == null or not bool(hoehle.roboter_innen(t1)):
+			var gang_jetzt := im_gang()                      # Nr. sim-67: im Gang ebener Boden; nie durch eine Wand und nie bis in die Halle geschoben
+			var frei: bool = hoehle == null or not bool(hoehle.roboter_innen(t1))
+			if gang_jetzt:
+				frei = str(hoehle.roboter_raum(t1)) == "gang" and bool(hoehle.gang_frei(t1, groesse_quer() * 0.5))
+				dy = 0.0
+			elif innen:
+				frei = false
+			if frei:
 				s.y = dy
 				for b in model.bodies:
 					var rb: RigidBody3D = b["rb"]
@@ -463,6 +475,20 @@ func richtung() -> Vector3:
 	var f: Vector3 = -(model.robot_cam as Node3D).global_transform.basis.z
 	f.y = 0.0
 	return f.normalized() if f.length() > 0.01 else start_xf.basis.x
+
+
+func groesse_quer() -> float:
+	"""wie breit er quer zur Fahrtrichtung ist (m)"""
+	if not gebaut():
+		return 0.5
+	var q := richtung().cross(Vector3.UP).normalized()
+	var lo := INF
+	var hi := -INF
+	for b in model.bodies:
+		var w: float = (b["rb"] as RigidBody3D).global_position.dot(q)
+		lo = minf(lo, w)
+		hi = maxf(hi, w)
+	return hi - lo
 
 
 func groesse() -> float:
