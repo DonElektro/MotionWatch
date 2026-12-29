@@ -4,6 +4,14 @@ Stand: 29.12.2026 · Version **3.146.0** · MoveEye **5.44.0** · Gehäuse **6.3
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
+## Bereit, noch ohne Nummer (Nr. sim-61) (wip-sim-start, 29.12.2026): «Liste» und «Ruhig» ab Werk
+- Stil ab Werk «Liste» (`ui_stil` «apple»); «Kacheln» und «Klassisch» wählbar. Wechsel ohne Neustart: die fette Schrift der Titel folgt neu mit (`ui_style.gd font_neu()`).
+- Schalter «Wie viel los ist» (`besuch_stufe`) direkt unter der Szene, am Handy im Blatt «Szene». `scripts/besuch_stufe.gd`: Ruhig 0.6 × / 4 / wenig, Normal 1.0 × / 12 / normal
+  (= bis 3.146.0), Belebt 1.5 × / 18 / belebt. Die Stufe wird aus den drei Werten abgelesen, nicht gespeichert; passt keine: «eigene Werte».
+- **Merke:** `visit_rate`, `max_visitors` und die Menge «frei» nur über `Stufe.tempo()` / `hoechstens()` / `menge()` lesen, die Anzahl über `da()`. So rechnen Messungen,
+  Geschichten, Spiele, der Zeitraffer und alles mit «Besuch von selbst» aus mit den alten Werten. Neue Gruppen: Platzbedarf in `PLATZ` eintragen.
+- Einmalige Umstellung in `_load_settings()` (Merker `ruhig_start_werk`, wie `pad_inv_y_werk`); die Statisten zieht `statisten.gd _ready()` nach. Test `werkzeuge/ruhig_start_test.gd`.
+- **Offen:** auf echten Geräten und im Browser ungeprüft; Rumantsch nicht gegengelesen.
 ## Bereit, noch ohne Nummer (wip-sim-smnach, 29.12.2026; Nr. sim-60): SpaceMouse nachbessern
 - MENU wechselt zwischen «Ansicht» und «Fahren» (bisher «Kopf und Rover», intern weiter `modus` «kopf»): gleich wie CTRL gehalten, also schieben = fahren, drehen = der Mover dreht.
   Den Kopf bewegt nur noch ALT. SHIFT draussen sagt «Zum Fahren CTRL halten.», die Ansicht bewegt sich dabei wie bisher.

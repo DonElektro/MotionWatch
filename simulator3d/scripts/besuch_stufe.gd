@@ -9,8 +9,8 @@ extends RefCounted
 ##   * In «Ruhig» zählt die Grenze auch für Gruppen: passt() vor dem Besuch, kuerzen() macht Herden kleiner.
 
 const Quality := preload("res://scripts/quality.gd")
-# [visit_rate, max_visitors, Statisten «frei»]. Ruhig: 0.75 × und «wenig» (nur 45 % der Leute kommen) zusammen = gut halb so viel Besuch
-const STUFEN := {"ruhig": [0.75, 4, "wenig"], "normal": [1.0, 12, "normal"], "belebt": [1.5, 18, "belebt"]}
+# [visit_rate, max_visitors, Statisten «frei»]. Ruhig: 0.6 × und «wenig» (nur 45 % der Leute kommen) zusammen = gut halb so viel Besuch
+const STUFEN := {"ruhig": [0.6, 4, "wenig"], "normal": [1.0, 12, "normal"], "belebt": [1.5, 18, "belebt"]}
 const WERK := "ruhig"
 const EIGEN := "eigen"
 const NAMEN := [["ruhig", "Ruhig"], ["normal", "Normal"], ["belebt", "Belebt"], [EIGEN, "eigene Werte"]]

@@ -309,7 +309,7 @@ func _register_controls() -> void:
 	main.add_control("toggle", "daily_life", "Tagesablauf: jeder kommt zu seiner Zeit (Fuchs nachts, Reh in der Dämmerung, Briefträger um 10 Uhr …)", func(): return main.daily_life, func(v): main.daily_life = v, "Besuch")
 	main.add_control("select", "mix", "Wer kommt", func(): return main.mix, func(v): main.mix = v, "Besuch",
 			{"options": [["mixed", "Tiere und Menschen"], ["more_animals", "mehr Tiere"], ["more_people", "mehr Menschen"], ["animals", "nur Tiere"], ["people", "nur Menschen"]]})
-	main.add_control("slider", "visit_rate", "Wie oft Besuch kommt", func(): return main.visit_rate, func(v): main.visit_rate = v, "Besuch", {"min": 0.25, "max": 4.0, "step": 0.25, "unit": "×"})
+	main.add_control("slider", "visit_rate", "Wie oft Besuch kommt", func(): return main.visit_rate, func(v): main.visit_rate = v, "Besuch", {"min": 0.25, "max": 4.0, "step": 0.05, "unit": "×"})   # (0.05: «Ruhig» = 0.6)
 	main.add_control("slider", "max_visitors", "Höchstens gleichzeitig", func(): return main.max_visitors, func(v): main.max_visitors = int(v); main._perf_orig.erase("max_visitors"), "Besuch", {"min": 1, "max": 30, "step": 1, "expert": true})
 	main.add_control("slider", "visitor_speed", "Tempo der Besucher", func(): return main.visitor_speed, func(v): main.visitor_speed = v, "Besuch", {"min": 0.25, "max": 2.5, "step": 0.05, "unit": "×", "expert": true})
 	main.add_control("toggle", "flee_light", "Tiere flüchten nachts vor dem weissen Licht", func(): return main.flee_light, func(v): main.flee_light = v, "Besuch", ex)

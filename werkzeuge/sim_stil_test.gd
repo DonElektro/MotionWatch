@@ -57,6 +57,10 @@ func ok(what: String, cond: bool) -> void:
 
 
 func _initialize() -> void:
+	# ab Werk gilt «Liste» (Nr. sim-61, ruhig_start_test.gd): dieser Test beginnt ausdrücklich mit einem gespeicherten «Klassisch»
+	var f := FileAccess.open("user://simulator_settings.json", FileAccess.WRITE)
+	f.store_string(JSON.stringify({"ui_stil": "classic", "ruhig_start_werk": 1, "pad_inv_y_werk": 1}))
+	f.close()
 	main = load("res://main.tscn").instantiate()
 	root.add_child(main)
 	current_scene = main
@@ -376,9 +380,9 @@ func _run() -> void:
 		await wait(0.1)
 	await wait(1.0)
 	eq("Fenstergrösse", root.size, Vector2i(1280, 800))
-	# 1. ab Werk Klassisch, genau die alten Werte
-	eq("ab Werk", main.ui_stil, "classic")
-	eq("UI.apple ab Werk", UI.apple, false)
+	# 1. gespeichertes Klassisch, genau die alten Werte
+	eq("gespeichertes Klassisch gilt beim Start", main.ui_stil, "classic")
+	eq("UI.apple bei Klassisch", UI.apple, false)
 	var th: Theme = main.ui_root.theme
 	var bn := th.get_stylebox("normal", "Button") as StyleBoxFlat
 	eq("Klassisch: Knopf", bn.bg_color.to_html(), UI.BTN2.to_html())

@@ -57,7 +57,7 @@ func _run() -> void:
 	main.ambient = 14.0
 	var c: Dictionary = main.controls.filter(func(x): return x.id == "jahr_tag")[0]
 	var ids: Array = main.controls.map(func(x): return x.id)
-	ok("unter der Szene: Haken, dann der Schieber, 1 bis 365", c.type == "slider" and c.group == "Szene" and int(c.extra["min"]) == 1 and int(c.extra["max"]) == 365 and ids.find("jahr_tag") == ids.find("scene") + 2 and ids.find("laden_zu") == ids.find("scene") + 1 and "jahr_tag" in main.SIMPLE_IDS)
+	ok("unter der Szene: «Wie viel los ist», Haken, dann der Schieber, 1 bis 365", c.type == "slider" and c.group == "Szene" and int(c.extra["min"]) == 1 and int(c.extra["max"]) == 365 and ids.find("jahr_tag") == ids.find("scene") + 3 and ids.find("laden_zu") == ids.find("scene") + 2 and ids.find("besuch_stufe") == ids.find("scene") + 1 and "jahr_tag" in main.SIMPLE_IDS)
 	ok("die alten Einträge bleiben nur noch für Befehle", ["season", "jz_mode", "jahreszeit"].all(func(i): return main.controls.filter(func(x): return x.id == i)[0].extra.get("alias", "") == "jahr_tag"))
 	ok("der Schalter «ohne Jahreszeit» ist noch erreichbar", not main.ALIAS_IDS.has("seasons_on"))
 	c["set"].call(288)

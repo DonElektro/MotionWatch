@@ -35,7 +35,6 @@ func lies(datei: String) -> Dictionary:
 func starte(einst = null, statisten = null) -> void:
 	"""ein Start des Simulators; null = Dateien bleiben, {} = ohne Datei"""
 	if main != null:
-		root.remove_child(main)
 		main.queue_free()
 		await wait(0.5)
 	for i in 2:
@@ -140,11 +139,11 @@ func _besuch() -> void:
 	await wait(0.5)
 	main.set_process(false)
 	main.set_hour(12.0)
-	var no := _zaehlen("normal", 250)
-	var ru := _zaehlen("ruhig", 250)
-	var be := _zaehlen("belebt", 250)
+	var no := _zaehlen("normal", 400)
+	var ru := _zaehlen("ruhig", 400)
+	var be := _zaehlen("belebt", 400)
 	print("    Besuche (Anteil × Tempo, meiste aufs Mal): ruhig %s · normal %s · belebt %s" % [ru, no, be])
-	ok("Ruhig: gut halb so viel Besuch wie heute", ru[0] / no[0] > 0.42 and ru[0] / no[0] < 0.75, ru[0] / no[0])
+	ok("Ruhig: gut halb so viel Besuch wie heute", ru[0] / no[0] > 0.42 and ru[0] / no[0] < 0.7, ru[0] / no[0])
 	ok("Belebt: mehr Besuch als heute", be[0] / no[0] > 1.2, be[0] / no[0])
 	S.setzen(main, "ruhig")
 	main.clear_visitors()
@@ -165,6 +164,7 @@ func _besuch() -> void:
 		ok("Ruhig: %s höchstens 4" % w, main.visitors.get_child_count() in [2, 3, 4], main.visitors.get_child_count())
 	main.clear_visitors()
 	main.set_process(true)
+	main.set_jahrestag(200)                                # Sommer: im Bergtal wohnen dann Kühe und Murmeltiere
 	for w in ["bergtal", "ferienpark"]:
 		main.set_scene(w)
 		await wait(4.0)
@@ -197,6 +197,8 @@ func _menue() -> void:
 	ok("Normal = genau die alten Werte, Besuch wieder an", werte() == [1.0, 12, "normal"] and main.auto_visitors, werte())
 	var h: float = main.hour()
 	setz("besuch_stufe", "ruhig")
+	main._sync_ui()
+	ok("der Regler «Wie oft» zeigt Ruhig genau und verstellt nichts", is_equal_approx(main.ui_rows["visit_rate"].value, 0.6) and S.anzeige(main) == "ruhig", main.ui_rows["visit_rate"].value)
 	ok("die Uhr bleibt", absf(main.hour() - h) < 0.05)
 	main._lite_apply(true)
 	ok("Lite: Ruhig bleibt Ruhig", S.anzeige(main) == "ruhig" and S.hoechstens(main) == 4)
@@ -241,8 +243,13 @@ func _bilder(o: String) -> void:
 							main.UI.set_open(n, true)
 						n = n.get_parent()
 			await wait(0.5)
-			main.ui_rows["scene"].grab_focus()
 		await _foto("%s/start_%s.png" % [o, g[0]])
+		if g[0] == "pc":
+			var sc: Node = main.ui_rows["jahr_tag"]
+			while not sc is ScrollContainer:
+				sc = sc.get_parent()
+			sc.ensure_control_visible(main.ui_rows["jahr_tag"])
+			await _foto(o + "/start_pc_szene.png")
 		if g[0] == "handy":
 			main.handy._sheet("scene")
 			await _foto(o + "/start_handy_szene.png")
@@ -273,7 +280,7 @@ func _run() -> void:
 	# 1. neues Gerät
 	await starte({}, {})
 	ok("neu: Liste", main.ui_stil == "apple" and main.UI.apple and not main.UI.kacheln, main.ui_stil)
-	ok("neu: Ruhig (0.75 ×, höchstens 4, wenige im Hintergrund)", S.anzeige(main) == "ruhig" and werte() == [0.75, 4, "wenig"], werte())
+	ok("neu: Ruhig (0.6 ×, höchstens 4, wenige im Hintergrund)", S.anzeige(main) == "ruhig" and werte() == [0.6, 4, "wenig"], werte())
 	ok("neu: es ist Tag", absf(main.hour() - 12.0) < 0.5 and not main.is_dark(), main.hour())
 	_messungen()
 	_menue()

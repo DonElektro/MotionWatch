@@ -456,7 +456,7 @@ var obj := {"door": Vector3.ZERO, "pir": Vector3.ZERO, "bike": Vector3.ZERO}   #
 const SERVO_DEG_S := 200.0            # how fast the pan / tilt servos turn (MG90S: about 0.1 s per 60°, with load slower)
 var next_birds := 0.0
 # ---- settings for the visitors (from 3D-2.0; saved, also on the web page of MoveEye) ----
-var visit_rate := 0.75                # how often visitors come by themselves (× the scene's normal rate)
+var visit_rate := 0.6                 # how often visitors come by themselves (× the scene's normal rate)
 var max_visitors := 4                  # ab Werk «Ruhig» (Nr. sim-61): lesen über besuch_stufe.gd tempo() / hoechstens()
 var ruhig_umzug := false               # dieser Start stellt einmal auf «Liste» und «Ruhig» um (_load_settings)
 var visitor_speed := 1.0

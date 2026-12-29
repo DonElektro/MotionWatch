@@ -63,6 +63,7 @@ func _run() -> void:
 		t += 0.2
 	await wait(1.5)
 	main.show_panel(true)                                  # (headless starts with the panel hidden)
+	main.set_stil("classic")                               # die Werte hier sind die von «Klassisch» (ab Werk «Liste», Nr. sim-61)
 	main.set_simple(false)
 	await wait(0.3)
 	var ks := _karten()
