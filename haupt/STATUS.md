@@ -1,11 +1,11 @@
-Zeit: 29.12. 23:02
+Zeit: 29.12. 23:09
 Teil: Tablet und SpaceMouse (sim-64 bis sim-66) wird Sim 3.152.0
 Ampel: 🟡
 Prozent: 60
-Macht gerade: Sim 3.152.0 wird auf GitHub geprüft; die Probe Chat-Wechsel ist fertig, ein Tipp reicht nicht
+Macht gerade: Sim 3.152.0 wird auf GitHub geprüft
 Fertig: 29.12. 23:35 bis 30.12. 00:15, dann wird es dem Besitzer vorgelegt
 Assistenten: 0
-Wartet auf Besitzer: im Haupt-Chat antippen: Probe-Aufgabe löschen, 1 Min., hält nichts auf
+Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
