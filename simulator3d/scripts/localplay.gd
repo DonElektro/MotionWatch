@@ -573,24 +573,29 @@ func _hud_gamen(vs: Vector2) -> void:
 	for l in [top_l, tut_l, msg_l]:
 		l.autowrap_mode = umbruch
 	meter.custom_minimum_size.x = 240.0 if not an or vs.x >= 600.0 else 140.0
+	top_l.add_theme_font_size_override("font_size", 13 if an and vs.x < 1000.0 else 16)
 	if not an:
 		top_l.custom_minimum_size.x = 0.0
 		tut_l.size = Vector2.ZERO
+		tut_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		_bar.position = Vector2(14, 12)
 		_bar.reset_size()
 		return
 	GA.pause_ort(pause_btn, vs.x)
 	var f := top_l.get_theme_font("font")                 # oben links: Name, Zeit, «Gesehen»; am Handy umgebrochen neben «II»
-	var w := f.get_string_size(top_l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 2.0
-	top_l.custom_minimum_size.x = minf(w, vs.x - 8.0 - GA.FREI_R - 24.0)
+	var w := f.get_string_size(top_l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, top_l.get_theme_font_size("font_size")).x + 2.0
+	top_l.custom_minimum_size.x = minf(w, vs.x - 8.0 - 112.0 - 24.0)
 	_bar.position = Vector2(8, 8)
 	_bar.size = Vector2.ZERO
 	arrow.position = Vector2(vs.x - 104.0, 60.0)              # unter «II»
-	msg_l.size = Vector2(minf(900.0, vs.x - 24.0), 0)
-	msg_l.position = Vector2((vs.x - msg_l.size.x) * 0.5, maxf(_bar.get_combined_minimum_size().y + 20.0, 164.0) if vs.x < 600.0 else vs.y * 0.22)
-	var unten := help_l.position.y if help_l.visible else vs.y - 10.0
-	tut_l.size = Vector2(vs.x - 32.0, 0)
-	tut_l.position = Vector2(16.0, unten - 8.0 - tut_l.get_combined_minimum_size().y)
+	var unten := help_l.position.y if help_l.visible else vs.y - 10.0      # unten in der Mitte: Hinweis und Meldung
+	tut_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	for l in [tut_l, msg_l]:
+		if l.text == "":
+			continue
+		l.size = Vector2(minf(900.0, vs.x - 24.0), 0)
+		unten -= l.get_combined_minimum_size().y + 4.0
+		l.position = Vector2((vs.x - l.size.x) * 0.5, unten).floor()
 
 
 func _draw_arrow() -> void:

@@ -223,6 +223,7 @@ func _lauf() -> void:
 	m.news_popup = false
 	root.add_child(m)
 	current_scene = m
+	m.mini_box.auto = false                                  # (ohne Bild gilt das Fenster als verkleinert)
 	for i in 120:
 		await process_frame
 	await _warte(2.0)
