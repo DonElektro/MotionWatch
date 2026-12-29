@@ -1,16 +1,16 @@
-Zeit: 29.12. 20:57
+Zeit: 29.12. 21:04
 Teil: Menüs als Seiten (sim-63) wird Sim 3.151.0
 Ampel: 🟡
 Prozent: 10
-Macht gerade: Chat-Wechsel läuft, die Übergabe ist bereit; sim-63 beginnt im neuen Chat
-Fertig: offen, hängt am Chat-Wechsel
+Macht gerade: der neue Haupt-Chat hat übernommen, Menüs als Seiten wird als Sim 3.151.0 vorbereitet
+Fertig: offen, die Prüfung auf GitHub dauert nach dem Start rund 45 bis 60 Min.
 Assistenten: 0
-Wartet auf Besitzer: Neuen Haupt-Chat starten, rund 7 Min.
+Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
 Danach: Sim 3.151.0 prüfen und vorlegen, Kapitel 8; haupt-63 ab 2. Januar
-Zusammengefasst: 1
+Zusammengefasst: 0
 Freigabe: übernommen, Nr. haupt-86 bis haupt-110
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
 Teile: Der Pi klopft an | 100 | 29.12. 19:13
