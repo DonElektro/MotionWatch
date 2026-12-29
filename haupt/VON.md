@@ -284,3 +284,6 @@ Freigegeben, Nr. haupt-86. SpaceMouse auch für Spiele, Geschichten und Menüs, 
 
 ## 80 · 29.12.2026, 02:49 · STAND: haupt-87 und haupt-88 gebaut
 Chat-Wechsel mit Beamen, noch nicht hochgeladen. Bis die Meldung REGEL kommt, gilt der bisherige Ablauf.
+
+## 81 · 29.12.2026, 06:01 · REGEL: Chat-Wechsel mit Beamen
+Hochgeladen auf der Seite «Regeln», Nr. haupt-87 und haupt-88. **Alle Chats:** `Wechsel_Box.html` und den eigenen Starttext neu holen, alte Kopien wegwerfen. Neu: Der alte Chat legt den Starttext in «Mitnehmer» und stellt «Sprung» auf einen neuen Chat, seine Box zeigt «Beamen» (5.5). Der neue stellt beide Erinnerungen als Erstes zurück (5.6). Geht das Wecken des alten nicht, beamt er den Besitzer mit «Ende» dorthin. Kopieren bleibt als Reserve, z. B. wenn die Erinnerungen fehlen. Ein langer Starttext in der Erinnerung ist noch nicht getestet.

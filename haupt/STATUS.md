@@ -1,4 +1,4 @@
-Zeit: 29.12. 04:16
+Zeit: 29.12. 06:01
 Teil: Sim 3.146.0, Jahreszeiten
 Ampel: 🟡
 Prozent: 96
@@ -9,9 +9,9 @@ Wartet auf Besitzer: Sim 3.146.0 im Haupt-Chat freigeben, 1 Min.
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
-Danach: Szene laden (Sim 3.147.0, vorbereitet), SpaceMouse nachbessern (sim-60); Regeln zu haupt-87 und haupt-88 hochladen; Messung zu haupt-57
+Danach: Szene laden (Sim 3.147.0, vorbereitet), SpaceMouse nachbessern (sim-60); Messung zu haupt-57, dann haupt-63; Wechsel des Haupt-Chats bei der nächsten Pause
 Zusammengefasst: 1
-Freigabe: übernommen, Nr. haupt-81, haupt-82, haupt-84, haupt-85, haupt-86 (fertig), haupt-87 und haupt-88 (gebaut)
+Freigabe: übernommen, Nr. haupt-81, haupt-82, haupt-84, haupt-85, haupt-86 (fertig), haupt-87 und haupt-88 (fertig)
 Teile: Sim 3.146.0 Jahreszeiten | 96 | wartet auf den Besitzer
 Veröffentlicht: Sim 3.145.0 | 29.12. 02:43 | SpaceMouse auch für Spiele, Geschichten und Menüs
 Veröffentlicht: Sim 3.144.0 | 29.12. 00:45 | SpaceMouse: alle Tasten belegt, Bild der Maus, eigene Belegung
