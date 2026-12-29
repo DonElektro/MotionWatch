@@ -21,6 +21,7 @@ var schild: PanelContainer         # «MoveEye misst: …»
 var _schild_l: Label
 var _layer: CanvasLayer            # Knopf und Schild
 var _ebene: CanvasLayer            # Startbild
+var _frage_ebene: CanvasLayer      # Rechenaufgabe des Kinder-Modus
 var _bereit := false
 var _offen := false                # fenster_zeigen(true): alles kurz zurück
 var _ruht := "-"                   # solange start_wahl noch genau das ist, gilt «testen» (ohne != "")
@@ -82,9 +83,13 @@ func beginnen() -> void:
 		main.spielbereich.open()
 
 
-func waehlen(was: String) -> void:
-	"""«gamen» oder «testen»; wird gemerkt"""
+func waehlen(was: String, erwachsen := false) -> void:
+	"""«gamen» oder «testen»; wird gemerkt. Im Kinder-Modus kommt vor dem Wechsel zu «testen» die Rechenaufgabe - nur hier,
+	für Startbild, Pause und Einstellung (erwachsen = schon gelöst)"""
 	if not was in ["gamen", "testen"]:
+		return
+	if was == "testen" and not erwachsen and bool(main.kids_on) and (an() or startbild_offen()):
+		_frage()
 		return
 	main.start_wahl = was
 	_ruht = "-"
@@ -132,17 +137,20 @@ func startbild_offen() -> bool:
 	return bild != null and is_instance_valid(bild)
 
 
-func tippen(was: String) -> void:
-	"""ein Knopf des Startbilds; im Kinder-Modus fragt «MoveEye testen» zuerst nach der Rechenaufgabe"""
-	if was != "testen" or not bool(main.kids_on):
-		waehlen(was)
-		return
+func _frage() -> void:
+	"""Kinder-Modus: die Rechenaufgabe (main.ask_adult), über dem Startbild und über jeder Pause"""
 	main.ask_adult(func(ja):
 		if ja:
-			waehlen("testen"))
+			waehlen("testen", true))
 	var b = main._adult_box
-	if b != null and is_instance_valid(b) and b.get_parent() != _ebene:
-		b.reparent(_ebene, false)                              # (sonst läge die Frage unter dem Startbild)
+	if b != null and is_instance_valid(b) and not b.is_queued_for_deletion():
+		if _frage_ebene == null:
+			_frage_ebene = CanvasLayer.new()
+			_frage_ebene.layer = 126
+			_frage_ebene.process_mode = Node.PROCESS_MODE_ALWAYS
+			_frage_ebene.add_to_group("ruhe_bleibt")         # (erkunden_ruhe.gd blendete sie beim Erkunden aus)
+			add_child(_frage_ebene)
+		b.reparent(_frage_ebene, false)
 
 
 func zurueck() -> bool:

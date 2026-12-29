@@ -303,12 +303,33 @@ func _geraete() -> void:
 	main.kids_on = true
 	main.kids_ask = true
 	await druecke("testen")
-	ok("Kinder-Modus: zuerst die Rechenaufgabe, über dem Startbild", g.startbild_offen() and main.start_wahl == "gamen" and main._adult_box.get_parent() == g._ebene)
+	ok("Kinder-Modus: zuerst die Rechenaufgabe, über dem Startbild", g.startbild_offen() and main.start_wahl == "gamen" and main._adult_box.get_parent() == g._frage_ebene)
 	main._adult_box.queue_free()
+	await bilder()
+	g.startbild_zu()
+	main.spielbereich.frei_erkunden()
+	await wait(0.5)
+	g.waehlen("testen")                                       # so ruft es die Pause
+	await bilder()
+	ok("… auch mitten im Spiel, über jeder Pause", main.start_wahl == "gamen" and g.an() and main._adult_box.is_visible_in_tree() and g._frage_ebene.layer > 118)
+	var zahlen := RegEx.create_from_string("\\d+").search_all(main._adult_box.find_children("*", "Label", true, false).filter(func(l): return "×" in l.text)[0].text)
+	var feld: LineEdit = main._adult_box.find_children("*", "LineEdit", true, false)[0]
+	feld.text = "1"
+	feld.text_submitted.emit(feld.text)
+	await bilder()
+	ok("… falsch gelöst: es bleibt beim Gamen", main.start_wahl == "gamen")
+	feld.text = str(int(zahlen[0].get_string()) * int(zahlen[1].get_string()))
+	feld.text_submitted.emit(feld.text)
+	await bilder()
+	ok("… richtig gelöst: «MoveEye testen», das Spiel läuft weiter", main.start_wahl == "testen" and main.explore.on)
+	main.explore.set_on(false)
+	await wait(0.4)
+	g.waehlen("gamen")
+	g.startbild()
 	await bilder()
 	main.kids_ask = false
 	await druecke("testen")
-	ok("… gelöst: «MoveEye testen»", main.start_wahl == "testen" and not g.startbild_offen())
+	ok("… ohne Rechenaufgabe (Schalter aus): «MoveEye testen»", main.start_wahl == "testen" and not g.startbild_offen())
 	main.kids_on = false
 	main.kids_ask = true
 	if main.hp_kiosk != null:

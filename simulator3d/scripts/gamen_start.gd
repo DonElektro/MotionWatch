@@ -138,5 +138,5 @@ func _karte(id: String, symbol: String, titel: String, text: String, gr: Vector2
 	s2.custom_minimum_size.y = 42.0                          # zwei Zeilen: Symbole und Titel beider Knöpfe auf gleicher Höhe
 	s2.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(s2)
-	b.pressed.connect(func(): gamen.tippen(id))
+	b.pressed.connect(func(): gamen.waehlen(id))
 	return b
