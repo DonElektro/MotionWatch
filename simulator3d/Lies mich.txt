@@ -359,10 +359,12 @@ BEDIENUNG IM FENSTER
 - Taste G: Gewehr ein / aus (siehe WILDBEOBACHTUNG).
 - Rechts das Bedienfeld im Stil von MoveEye. Oben die Leiste wie bei MoveEye:
   ⟩ = Bedienfeld ausblenden (oben rechts bleibt ⟨ zum Zurückholen, oder Taste H),
-  Suchfeld = Einstellung suchen (z. B. "Mond", "Regen"): nur die Treffer bleiben stehen,
-  ▤ = nur Gruppen,  ⌃⌄ = alle aufklappen,  ⌄⌃ = alle zuklappen.
-  Darunter: Verbindung, Kameras, Besucher hinsetzen, Werkzeuge, dann die Einstellungen (Szene, Wetter, Besuch,
-  Sensoren, Wildbeobachtung, Updates, Grafik).
+  Suchfeld = Einstellung suchen (z. B. "Mond", "Regen"): nur die Treffer bleiben stehen.
+  Darunter stehen nur die Hauptmenüs: Schnellzugriff (Kacheln für das, was man oft braucht), Verbindung, Kameras,
+  Testen, dann die Einstellungen (Szene, Wetter, Besuch, Kamerabild ... System) und Mehr.
+- Jede Zeile öffnet ihr Menü als eigene Seite. "‹ Zurück" führt eine Seite zurück; am Controller die Taste B, am
+  Handy die Zurück-Geste, auf der Tastatur Esc (wenn der Fokus im Bedienfeld ist). Es ist immer nur ein Menü offen.
+- Seltener Gebrauchtes liegt unter "Mehr ..." ganz unten auf der Seite, lange Erklärungen hinter dem kleinen i.
 - Ganz unten "Einfach | Experte": Einfach zeigt nur die wichtigen Einstellungen, Experte alle. Die Motion-Watch-
   Webseite zeigt immer alle.
 - Ab 3D-2.6 brechen lange Texte im Bedienfeld um, der Schalter steht rechts daneben (vorher wurde das Bedienfeld
@@ -493,6 +495,18 @@ MEHR SPIEL (ab 3D-3.25) – alles einzeln ein- und ausschaltbar (Spiel → Extra
 - 🚩 Checkpoints: leuchtende Ringe unterwegs, je +150 Punkte.
 - 🏆 Rangliste des Abends über alle Runden, mit Rekorden; am nächsten Tag beginnt sie neu.
 - 🎯 Handicap für geübte Spieler (in MoveEye einstellbar, oder automatisch für den Ersten der Rangliste).
+
+NEU IN 3.152.0
+3.152.0: Neuer Schalter «Tablet»: grössere Schrift, breitere Balken und Listen zum Wischen. Die SpaceMouse zeigt ihre Tasten jetzt auch in den Geschichten, ESC öffnet die Pause.
+So testest du: «MoveEye testen», in der Leiste ganz oben «Tablet» einschalten: Alles wird grösser → Mit dem Finger in einer Liste wischen, dann «Tablet» wieder ausschalten: alles wie vorher → Mit SpaceMouse: «Gamen», Grossvater starten. Links steht das Bild der Tasten, ESC öffnet die Pause.
+
+NEU IN 3.151.0
+3.151.0: Die Menüs im Bedienfeld öffnen als eigene Seiten, mit «Zurück» wie am Handy. Zuerst siehst du das Wichtigste, der Rest steht unter «Mehr».
+So testest du: «MoveEye testen», in der Leiste «Wetter» antippen: Es öffnet als eigene Seite → «Mehr Wetter», dann zweimal «Zurück» → In der Suche «wind» schreiben: Alle Treffer stehen da, × räumt sie weg.
+
+NEU IN 3.150.0
+3.150.0: Beim Start wählst du «Gamen» oder «MoveEye testen», der Simulator merkt es sich. Beim Gamen gehört das Bild dem Spiel, und die Pause ist überall gleich.
+So testest du: Simulator starten, «Gamen» wählen: «Spielen» füllt das Bild → «Frei erkunden», dann «II» oben rechts: Pause mit Karte, Optionen, Beenden → Neu starten: Es geht direkt zu «Spielen», über × zum Startbild, «MoveEye testen»: alles wie vorher.
 
 NEU IN 3.149.0
 3.149.0: Der Simulator startet aufgeräumt im Stil «Liste» und mit ruhigen Szenen. Direkt unter der Szene wählst du Ruhig, Normal oder Belebt. Der Ton ist auch im Browser wieder da.

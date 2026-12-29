@@ -1,6 +1,99 @@
 {
- "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0 bis 3.149.0: zum Korrekturlesen.",
+ "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0 bis 3.152.0: zum Korrekturlesen.",
  "sim": {
+  "3.152.0": {
+   "punkte": [
+    {
+     "id": "tablet_spacemouse",
+     "ziel": {
+      "sim_einstellung": "sm_ansicht_an"
+     },
+     "name": {
+      "de": "Tablet und SpaceMouse",
+      "en": "Tablet and SpaceMouse",
+      "fr": "Tablette et SpaceMouse",
+      "it": "Tablet e SpaceMouse",
+      "rm": "Tablet e SpaceMouse"
+     },
+     "text": {
+      "de": "Neuer Schalter «Tablet»: grössere Schrift, breitere Balken und Listen zum Wischen. Die SpaceMouse zeigt ihre Tasten jetzt auch in den Geschichten, ESC öffnet die Pause.",
+      "fr": "Nouvel interrupteur «Tablette» : texte plus grand, barres plus larges et listes à faire défiler du doigt. La SpaceMouse montre ses touches aussi dans les histoires, ESC ouvre la pause.",
+      "it": "Nuovo interruttore «Tablet»: testo più grande, barre più larghe ed elenchi da scorrere col dito. La SpaceMouse mostra i suoi tasti anche nelle storie, ESC apre la pausa.",
+      "rm": "Nov interruptur «Tablet»: scrittira pli gronda, travs pli ladas e glistas per stritgar cun il det. La SpaceMouse mussa ses tasts uss er en las istorgias, ESC avra la pausa.",
+      "en": "New switch «Tablet»: larger text, wider bars and lists you can swipe. The SpaceMouse now shows its buttons in the stories too, ESC opens the pause menu."
+     },
+     "link": {
+      "de": "Zur SpaceMouse ›",
+      "en": "To the SpaceMouse ›",
+      "fr": "Vers la SpaceMouse ›",
+      "it": "Alla SpaceMouse ›",
+      "rm": "Tar la SpaceMouse ›"
+     }
+    }
+   ]
+  },
+  "3.151.0": {
+   "punkte": [
+    {
+     "id": "menues_seiten",
+     "ziel": {
+      "sim_einstellung": "hour"
+     },
+     "name": {
+      "de": "Menüs als Seiten",
+      "en": "Menus as pages",
+      "fr": "Menus en pages",
+      "it": "Menu a pagine",
+      "rm": "Menus sco paginas"
+     },
+     "text": {
+      "de": "Die Menüs im Bedienfeld öffnen als eigene Seiten, mit «Zurück» wie am Handy. Zuerst siehst du das Wichtigste, der Rest steht unter «Mehr».",
+      "fr": "Les menus du panneau s’ouvrent sur leur propre page, avec «Retour» comme sur un téléphone. L’essentiel vient d’abord, le reste est sous «Plus».",
+      "it": "I menu del pannello si aprono come pagine proprie, con «Indietro» come sul telefono. Prima vedi l’essenziale, il resto è sotto «Altro».",
+      "rm": "Ils menus dal panel s’avran sco atgnas paginas, cun «Enavos» sco sin il telefonin. L’emprim vesas ti il pli impurtant, il rest stat sut «Dapli».",
+      "en": "The menus in the panel open as pages of their own, with «Back» like on a phone. You see the essentials first, the rest is under «More»."
+     },
+     "link": {
+      "de": "Zum Menü ›",
+      "en": "To the menu ›",
+      "fr": "Vers le menu ›",
+      "it": "Al menu ›",
+      "rm": "Tar il menu ›"
+     }
+    }
+   ]
+  },
+  "3.150.0": {
+   "punkte": [
+    {
+     "id": "gamen",
+     "ziel": {
+      "sim_einstellung": "start_wahl"
+     },
+     "name": {
+      "de": "Gamen oder MoveEye testen",
+      "en": "Play or test MoveEye",
+      "fr": "Jouer ou tester MoveEye",
+      "it": "Gioca o prova MoveEye",
+      "rm": "Giugar u testar MoveEye"
+     },
+     "text": {
+      "de": "Beim Start wählst du «Gamen» oder «MoveEye testen», der Simulator merkt es sich. Beim Gamen gehört das Bild dem Spiel, und die Pause ist überall gleich.",
+      "fr": "Au démarrage, tu choisis «Jouer» ou «Tester MoveEye», le simulateur s’en souvient. En jouant, l’image est au jeu et la pause est partout la même.",
+      "it": "All’avvio scegli «Gioca» o «Prova MoveEye», il simulatore se lo ricorda. Quando giochi, l’immagine è tutta del gioco e la pausa è uguale ovunque.",
+      "rm": "A l’entschatta tschernas ti «Giugar» u «Testar MoveEye», il simulatur sa regorda. Giugond tutga il maletg al gieu, e la pausa è dapertut la medema.",
+      "en": "At the start you choose «Play» or «Test MoveEye», and the simulator remembers it. While playing, the picture belongs to the game and the pause is the same everywhere."
+     },
+     "link": {
+      "de": "Zur Wahl ›",
+      "en": "To the choice ›",
+      "fr": "Vers le choix ›",
+      "it": "Alla scelta ›",
+      "rm": "Tar la tscherna ›"
+     }
+    }
+   ]
+  },
   "3.149.0": {
    "punkte": [
     {

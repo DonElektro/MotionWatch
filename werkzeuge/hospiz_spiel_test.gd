@@ -147,7 +147,7 @@ func _lauf() -> void:
 	pruef(bool(m.ex_maggie), "zu Fuss: Maggie an (nur solange)")
 	h._set_pause(true)
 	await _warte(0.2)
-	pruef(h.paused and _hat_knopf(h._card, "Zurück zum Lager") and _hat_knopf(h._card, "Fenster zeigen"), "Pause: «Fenster zeigen», «Zurück zum Lager»")
+	pruef(h.paused and _hat_knopf(h._card, "Zurück zum Lager") and _hat_knopf(h._card.seiten["anzeigen"], "Fenster zeigen"), "Pause: «Zurück zum Lager», unter Optionen › Anzeigen «Fenster zeigen»")
 	h._set_pause(false)
 	await _taste(KEY_ESCAPE)
 	ok = await _bis(func(): return not m.explore.on, 3.0)

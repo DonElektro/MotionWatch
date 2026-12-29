@@ -376,7 +376,7 @@ func _malen() -> void:
 		pts.append(m + Vector2(x * br * 0.5, x * x * 14.0))
 	_anz.draw_polyline(pts, Color(0, 0, 0, 0.45), 9.0, true)
 	_anz.draw_polyline(pts, Color(1, 1, 1, 0.55), 3.0, true)
-	_anz.draw_line(m + Vector2(0, -8), m + Vector2(0, 8), Color(1, 1, 1, 0.8), 2.0)
+	_anz.draw_polyline(PackedVector2Array([m + Vector2(0, -8), m + Vector2(0, 8)]), Color(1, 1, 1, 0.8), 2.0)
 	var k := clampf(kipp, -1.0, 1.0)
 	_anz.draw_circle(m + Vector2(k * br * 0.5, k * k * 14.0), 10.0, Color(0, 0, 0, 0.5))
 	_anz.draw_circle(m + Vector2(k * br * 0.5, k * k * 14.0), 8.0, farbe)

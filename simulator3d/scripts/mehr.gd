@@ -340,8 +340,8 @@ func theme_next() -> void:
 
 
 func show_card() -> void:
-	"""the card «Mehr» open and in view"""
-	main.show_panel(true)
+	"""the card «Mehr» open (Nr. sim-63: as a page; its row in view, for the way back)"""
+	bedienfeld()
 	var body: Control = null
 	for b in main.fold_bodies:
 		if is_instance_valid(b) and b.get_meta("card", null) == card:
@@ -350,6 +350,14 @@ func show_card() -> void:
 		UI.set_open(body, true)
 	await get_tree().process_frame
 	_scroll_to(card)
+
+
+func bedienfeld() -> void:
+	"""das Bedienfeld zeigen; am Handy ist es «Alle Einstellungen» mit seinem ✕"""
+	if main.handy != null and main.handy.on:
+		main.handy._panel(true)
+	else:
+		main.show_panel(true)
 
 
 func _scroll_to(c: Control) -> void:
@@ -373,7 +381,9 @@ func open_grafik() -> void:
 func _open_sys_part(part: String, msg_missing: String, msg_expert: String) -> void:
 	"""the card System open, its part «part» open and in view (switch to «Experte» if it is hidden in «Einfach»)"""
 	close_window()
-	main.show_panel(true)
+	bedienfeld()
+	if main.get("seiten") != null:                       # Nr. sim-63: alles am Platz, sonst findet is_ancestor_of den Teil nicht
+		main.seiten.heim()
 	var sysb: Control = main.group_bodies.get("System", null)
 	var upd: Control = null
 	for sb in main.sub_bodies:
@@ -390,6 +400,8 @@ func _open_sys_part(part: String, msg_missing: String, msg_expert: String) -> vo
 	UI.set_open(sysb, true)
 	if upd != null:
 		UI.set_sub_open(upd, true)
+	if main.get("seiten") != null and main.seiten.offen(upd if upd != null else sysb):
+		return                                            # Nr. sim-63: die Seite beginnt oben
 	await get_tree().process_frame
 	await get_tree().process_frame
 	_scroll_to(upd if upd != null else sysb.get_meta("card"))
@@ -436,7 +448,8 @@ func _window(title: String, icon: String, rollt := false) -> VBoxContainer:
 		xi.position = Vector2(14, 14)
 		xi.set_meta("col", UI.ka("txt"))
 	x.add_child(xi)
-	x.pressed.connect(close_window)
+	x.name = "schliessen"
+	x.pressed.connect(func(): if main.get("gamen") == null or not main.gamen.zurueck(): close_window())
 	hd.add_child(x)
 	if UI.kacheln and rollt:
 		tl.add_theme_font_override("font", UI.ka_font(true))
@@ -458,7 +471,7 @@ func _place_win() -> void:
 	await get_tree().process_frame
 	if win == null or not is_instance_valid(win):
 		return
-	if win.has_meta("k_rahmen"):                         # (kachel_fenster.gd)
+	if win.has_meta("k_rahmen") or win.has_meta("voll"):   # (kachel_fenster.gd; Spielbereich beim Gamen: ganzes Bild)
 		return
 	if UI.kacheln:
 		Kacheln.masse(win)
@@ -519,7 +532,7 @@ func _help(b: VBoxContainer) -> void:
 		KF.text(l, 520)
 		KF.karte(b).add_child(l)
 	b.add_child(KF.titel("Weiter"))
-	var tips := UI.small("· Die Kacheln oben (Welt · Testen · Lernen · Spielen) tun das Häufigste mit einem Klick.\n· «Einfach» zeigt das Wichtigste, «Experte» alles; das Suchfeld findet jede Einstellung.\n· Die ganze Anleitung steht in MoveEye: Reiter Mehr → Anleitung (Kapitel 3D-Simulator).", UI.TXT)
+	var tips := UI.small(T.t("· Jede Zeile im Bedienfeld öffnet ihr Menü als eigene Seite, «‹ Zurück» führt wieder zur Übersicht.\n· «Schnellzugriff» (Welt · Testen · Lernen · Spielen) tut das Häufigste mit einem Klick.\n· «Einfach» zeigt das Wichtigste, «Experte» alles; das Suchfeld findet jede Einstellung.\n· Die ganze Anleitung steht in MoveEye: Reiter Mehr → Anleitung (Kapitel 3D-Simulator)."), UI.TXT)
 	KF.text(tips, 520)
 	KF.karte(b).add_child(tips)
 	var bt := KF.fuss(b)
@@ -532,7 +545,7 @@ func _help(b: VBoxContainer) -> void:
 	st.tooltip_text = "Einstellungen → System → Gerät & Hilfe"
 	st.pressed.connect(func():
 		close_window()
-		main.show_panel(true)
+		bedienfeld()
 		if main.search_in != null:
 			main.search_in.text = "Blinki"
 			main._search("Blinki"))
@@ -833,7 +846,8 @@ func _unhandled_key_input(e: InputEvent) -> void:
 		if menu_open():
 			close_menu()
 		elif win != null:
-			close_window()
+			if main.get("gamen") == null or not main.gamen.zurueck():   # Nr. sim-62: beim Gamen vom Spielbereich zum Startbild
+				close_window()
 		else:
 			return
 		get_viewport().set_input_as_handled()

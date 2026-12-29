@@ -38,7 +38,7 @@ func _process(dt: float) -> void:
 	if not local and lp != null and lp.active:
 		visible = false                                       # the game at the PC has its own (local) one
 		return
-	visible = pm.any() or pm.menu
+	visible = (pm.any() or pm.menu) and not preload("res://scripts/gamen.gd").weg(main)   # Nr. sim-62: beim Gamen weg
 	if griff != null:
 		griff.zustand(visible and _hat and not pm.menu)
 	if visible and (_t <= 0.0 or pm.menu):

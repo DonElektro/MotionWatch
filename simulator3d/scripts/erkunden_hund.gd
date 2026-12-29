@@ -65,6 +65,7 @@ var _layer: CanvasLayer
 var _leiste: HFlowContainer
 var _bar: PanelContainer
 var _knoepfe := {}
+var zeig_bis := -100.0               # beim Gamen: so lange bleibt die Leiste nach T (erkunden_pause.gd)
 var _t_druck := -1.0                 # Taste T / ✚ → / L3: seit wann gehalten
 var _t_quelle := ""
 var _bellen_wav: AudioStream = null
@@ -1109,7 +1110,7 @@ func rad_halten(an_: bool, quelle: String) -> bool:
 			"belegung":
 				return true
 			"taste":
-				_bar.set_meta("zu", not bool(_bar.get_meta("zu", false)))   # T kurz: die Leiste ein / aus
+				leiste_umschalten()                                # T kurz: die Leiste ein / aus
 			"pad_rechts":
 				festbeissen()                                      # ✚ → kurz: Festbeissen
 			"l3":
@@ -1123,6 +1124,10 @@ func rad_halten(an_: bool, quelle: String) -> bool:
 
 func leiste_umschalten() -> void:
 	"""die Hund-Leiste ein / aus (Standard: T kurz)"""
+	if person.pause != null and person.pause.frei() and not steuert:   # Nr. sim-62: beim Gamen kommt sie für 10 s
+		zeig_bis = main.now() + 10.0 if person.leisten_aus("hund") else -100.0
+		_bar.set_meta("zu", false)
+		return
 	_bar.set_meta("zu", not bool(_bar.get_meta("zu", false)))
 
 
@@ -1238,6 +1243,8 @@ func _layout() -> void:
 		var bg = person.begleiter
 		if bg != null and bg.auge != null:
 			oben = bg.auge.position.y + bg.auge.size.y + 52.0
+		if person.pause != null and person.pause.frei():
+			camp = true                                       # (rechts oben steht nur «II»)
 		oben = maxf(oben, 262.0 if not camp else 0.0)         # unter «Menü» und «Camp» (rechts oben; beim Aufstellen daneben)
 		_bar.position = Vector2(12.0, oben)
 

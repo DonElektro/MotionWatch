@@ -70,6 +70,8 @@ var _t := 0.0
 var _search: LineEdit
 var _scene_list: VBoxContainer
 var _visit_l: Label
+var _kap_war := false
+var _weg_war := false                                # beim Gamen war die Leiste weg
 var panel_t: Label                     # «Kacheln»: the title beside the × over the whole panel
 
 
@@ -139,8 +141,23 @@ func wanted() -> bool:
 	var wd = main.get("web_demo")
 	if wd != null:                                      # Browser: nach den Punkten des Handys (web_demo.gd vergrössert sonst)
 		return wd.phone()
+	if UI.tablet:                                       # Nr. sim-65: der Schalter «Tablet» = Ansicht «Tablet-PC»; die eigene Wahl (mode) bleibt gemerkt
+		return false
 	var vs := view_size()
 	return mode == "phone" or (mode == "auto" and minf(vs.x, vs.y) < SHORT)
+
+
+var _schreib_t := 0.0
+
+
+func _schreibt(dt: float) -> bool:
+	"""ein Textfeld hat den Fokus, oder hatte ihn eben noch (bis die Bildschirmtastatur ganz weg ist)"""
+	var f := main.get_viewport().gui_get_focus_owner() as Control
+	if (f is LineEdit or f is TextEdit) and f.is_visible_in_tree():
+		_schreib_t = 2.0
+	else:
+		_schreib_t = maxf(0.0, _schreib_t - dt)
+	return _schreib_t > 0.0
 
 
 func landscape() -> bool:
@@ -385,7 +402,7 @@ func _hideables() -> Array:
 
 func _set_on(v: bool) -> void:
 	on = v
-	layer.visible = v
+	layer.visible = v and not _kapitel()                 # Nr. sim-62: im Grossvater-Kapitel verkleinert: keine Handy-Leiste über dem Spiel
 	if main.fenster != null:
 		main.fenster.handy_hide = v
 	if main.sun != null and main.quality == "simple":    # Grafik «Handy» statt unscharfer Ansicht (main_start.handy_gfx)
@@ -412,6 +429,19 @@ func _set_on(v: bool) -> void:
 	print("handy: ", "an" if v else "aus", " (", mode, ", ", view_size(), ")")
 
 
+func _kapitel() -> bool:
+	"""ein Kapitel des Grossvaters läuft: es hat alle Ebenen versteckt (kit_abenteuer.gd _layers_aus)"""
+	var k = main.get("kit")
+	return k != null and is_instance_valid(k) and bool(k.running)
+
+
+func ruhig() -> void:
+	"""Nr. sim-62: das Gamen beginnt (gamen.gd): Blatt, grosses Fenster und «Alle Einstellungen» zu"""
+	close()
+	show_win(big_id, false)
+	_panel(false)
+
+
 func _rehide(c: CanvasItem) -> void:
 	if on and is_instance_valid(c) and c.visible:
 		c.set_deferred("visible", false)
@@ -419,8 +449,15 @@ func _rehide(c: CanvasItem) -> void:
 
 func _process(dt: float) -> void:
 	var w := wanted()
+	var schreibt := _schreibt(dt)
+	if w and not on and mode == "auto" and schreibt:   # Nr. sim-65: die Bildschirmtastatur macht das Fenster kürzer, das ist kein Handy
+		w = false
 	if w != on:
 		_set_on(w)
+	var k := _kapitel()
+	if _kap_war and not k:
+		layer.visible = on                               # danach gilt wieder, ob es ein Handy ist (es kann sich im Kapitel geändert haben)
+	_kap_war = k
 	if not on:
 		return
 	for c in _hideables():                              # andere Teile zeigen ihre Knöpfe wieder: im Handy-Modus nie
@@ -454,6 +491,8 @@ func _process(dt: float) -> void:
 func free_rect() -> Rect2:
 	"""the room above the bar (portrait) / left of it (landscape) - where windows and panels must fit"""
 	var vs := view_size()
+	if preload("res://scripts/gamen.gd").weg(main):      # Nr. sim-62: beim Gamen gibt es keine Leiste
+		return Rect2(Vector2.ZERO, vs)
 	if landscape():
 		return Rect2(Vector2.ZERO, Vector2(vs.x - BAR_W, vs.y))
 	return Rect2(Vector2.ZERO, Vector2(vs.x, vs.y - BAR_H))
@@ -479,6 +518,14 @@ func _titel_gross() -> void:
 func _layout() -> void:
 	var vs := view_size()
 	var ls := landscape()
+	var weg: bool = preload("res://scripts/gamen.gd").weg(main)   # Nr. sim-62: beim Gamen bleibt nur der Stick zum Gehen
+	if weg:
+		for c in [bar, top, win_box]:
+			c.visible = false
+	elif _weg_war:                                       # nur beim Wechsel zurück: sonst gehört das Zeigen dem ruhigen Erkunden (erkunden_ruhe.gd)
+		for c in [bar, top, win_box]:
+			c.visible = true
+	_weg_war = weg
 	if ls:
 		bar.position = Vector2(vs.x - BAR_W, 0)
 		bar.size = Vector2(BAR_W, vs.y)
@@ -503,9 +550,9 @@ func _layout() -> void:
 		other = true
 	var frei: bool = big_id == "" and cur == "" and not other and not panel_x.visible
 	geh.pad = main.get("rover_pad")
-	geh.position = (dpad.position + (dpad.size - geh.size) * 0.5).floor()
+	geh.position = (dpad.position + (dpad.size - geh.size) * 0.5).floor()   # (beim Gamen am selben Ort: der Daumen findet ihn)
 	geh.visible = frei and geh.pad != null and GehStick.noetig(main)
-	dpad.visible = frei and not geh.visible              # zu Fuss: der Stick zum Gehen statt des Kreuzes für den Kopf von MoveEye
+	dpad.visible = frei and not geh.visible and not weg              # zu Fuss: der Stick zum Gehen statt des Kreuzes für den Kopf von MoveEye
 	win_box.modulate.a = 0.0 if other or panel_x.visible else 1.0
 	win_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for b in win_btns.values():
@@ -700,7 +747,8 @@ func _back() -> bool:
 	elif big_id != "":
 		show_win(big_id, false)
 	elif panel_x.visible:
-		_panel(false)
+		if main.get("seiten") == null or not main.seiten.zurueck():   # Nr. sim-63: zuerst eine Seite zurück, dann die Leiste zu
+			_panel(false)
 	else:
 		return false
 	return true
@@ -1031,10 +1079,11 @@ func _fill_more() -> void:
 	_row(sheet_body, "Aufstellen", "wohin?", func(): close(); main.planner.open(true), false, false, "plan")
 	_row(sheet_body, "Vorlagen", "Fertige Szenen, ganze Orte, Bausätze, eigene Datei", func(): close(); main.templates.toggle(0), false, false, "globe")
 	_section("Testen · Lernen · Spielen")
-	_row(sheet_body, "Testen", "Testlauf, Prüfstand, blinde Flecken", func(): close(); main.open_testen(), false, false, "check")
-	_row(sheet_body, "Trainingsbilder", "eigene KI", func(): close(); main.open_train(), false, false, "lens")
+	_row(sheet_body, "Testen", "Testlauf, Prüfstand, blinde Flecken", func(): close(); _panel(true); main.open_testen(), false, false, "check")
+	_row(sheet_body, "Trainingsbilder", "eigene KI", func(): close(); _panel(true); main.open_train(), false, false, "lens")
 	if main.spielbereich != null:
 		_row(sheet_body, "Spielen", "", func(): close(); main.spielbereich.toggle(), false, false, "star")
+	_row(sheet_body, "Gamen", "nur das Spiel, ohne Leisten", func(): close(); main.gamen.waehlen("gamen"), false, false, "pad")   # Nr. sim-62
 	_section("Alles")
 	_row(sheet_body, "Alle Einstellungen", "das ganze Bedienfeld (Einfach / Experte)", func(): close(); _panel(true), false, false, "gear")
 	_section("Darstellung")

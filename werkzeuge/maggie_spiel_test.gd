@@ -106,6 +106,8 @@ func _lauf() -> void:
 	var noch := []
 	for n in _fremde_ebenen():
 		if (n as CanvasLayer).visible and sichtbar_vorher.has(n):
+			if n.is_in_group("spiel_bleibt") and m.spacemouse.is_ancestor_of(n):   # Nr. sim-66: nur das Bild und die Hinweise der SpaceMouse bleiben
+				continue
 			noch.append(str(n.get_path()))
 	pruef(noch.is_empty(), "alle Fenster / Leisten von vorher ausgeblendet %s" % [noch])
 	pruef(sp.versteckt() > 0, "es wurde etwas ausgeblendet (%d)" % sp.versteckt())
@@ -163,7 +165,7 @@ func _lauf() -> void:
 	st.control({"do": "pause"})
 	await _warte(0.3)
 	pruef(not sp.wechsel(true) and sp.sperre() == "Gerade nicht", "Pause: Wechsel gesperrt")
-	pruef(_finde_knopf(st._card, T().t("Fenster zeigen")) != null, "Pausenmenü: «Fenster zeigen»")
+	pruef(_finde_knopf(st._card.seiten["anzeigen"], T().t("Fenster zeigen")) != null, "Pausenmenü: «Fenster zeigen» unter Optionen › Anzeigen (Nr. sim-62)")
 	st.control({"do": "weiter"})
 	await _warte(0.3)
 	# ---- 3. Hilfe in Stufen ------------------------------------------------------------------------------------------------

@@ -122,6 +122,7 @@ func _welt() -> void:
 	var sm: ScrollContainer = t.side_menu()
 	_ok("Seitenmenü gefunden", sm != null)
 	if sm != null:
+		m.seiten.flach = true                          # Nr. sim-63: die Übersicht mit offenen Karten gibt es noch bei der Suche
 		for b in m.fold_bodies:                        # open all cards so the menu is long
 			m.UI.set_open(b, true)
 		await _warte(0.3)
@@ -135,6 +136,20 @@ func _welt() -> void:
 		_ok("Bild ↓ blättert das Seitenmenü", v1 > 20.0 and t.last == "scroll:menu", [v1, t.last])
 		await key(KEY_PAGEUP)
 		_ok("Bild ↑ blättert zurück", bar.value < v1, bar.value)
+		m.seiten.flach = false                         # Nr. sim-63: dasselbe auf einer Seite
+		for b in m.fold_bodies:
+			if str(b.get_meta("title", "")) == "Mehr":
+				m.UI.set_open(b, true)
+		var sp: ScrollContainer = t.side_menu()
+		_ok("Seite offen: Bild ↑ / ↓ gilt für die Seite", sp != null and sp != sm and sp == m.seiten.rollfeld() and sp.is_visible_in_tree())
+		sp.get_child(0).custom_minimum_size.y = 3000   # (so lang wie eine lange Seite)
+		await _warte(0.3)
+		await key(KEY_PAGEDOWN)
+		var v2 := sp.get_v_scroll_bar().value
+		_ok("Bild ↓ blättert die Seite", v2 > 20.0 and t.last == "scroll:menu", [v2, t.last])
+		await key(KEY_PAGEUP)
+		_ok("Bild ↑ blättert die Seite zurück", sp.get_v_scroll_bar().value < v2, sp.get_v_scroll_bar().value)
+		m.seiten.heim()
 	# a list under the mouse
 	var sc := ScrollContainer.new()
 	sc.position = Vector2(20, 120)

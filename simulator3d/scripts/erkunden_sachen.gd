@@ -76,6 +76,7 @@ var seite := ""                      # the page of the menu: "" = the things | "
 var _wahl := ""                      # the button chosen with the controller (name)
 var _nav := Vector2.ZERO
 var _nav_t := 0.0
+var auge_y := 46.0                   # beim Gamen: hier steht das Auge, unter Kompass und Balken (erkunden_begleiter.gd)
 var _tour_l: Label                   # below the compass: the tour, the next find, the way left
 var _fg: Control                     # binocular overlay
 var _fg_nacht: ColorRect
@@ -831,7 +832,7 @@ func _process(dt: float) -> void:
 	_uhr.visible = hat("taschenuhr") and not fernglas and not person.leisten_aus("uhr")   # (21.12.2026: Roboter der Höhle)
 	_uhr.text = "◷ " + _zeit()
 	_uhr.position = Vector2(_kompass.position.x + kw - 64.0, oben + (34.0 if _kompass.visible else 0.0))
-	_bars.visible = echt() and not fernglas
+	_bars.visible = echt() and not fernglas and not person.leisten_aus("kraft")
 	_bars.position = Vector2(_kompass.position.x, oben + (34.0 if _kompass.visible else 0.0))
 	_bars.size = Vector2(minf(220.0, kw - 80.0), 40)
 	_bars.queue_redraw()
@@ -856,6 +857,8 @@ func _process(dt: float) -> void:
 		var mx: float = 296.0 if _bars.visible else 68.0
 		_msg.position = Vector2(mx, 8.0)
 		_msg.size = Vector2(person.camp.knopf.position.x - 8.0 - mx, 30)
+	if person.pause != null and person.pause.frei():
+		_oben_gamen(s)
 	if _msg.visible and main.now() > _msg_bis:
 		_msg.visible = false
 	if _menu.visible:
@@ -890,6 +893,29 @@ func _process(dt: float) -> void:
 			(b as Button).text = T.t(str(b.get_meta("t")))
 		_fg_labels.queue_redraw()
 	# lying in the camp: getting up = the camp stays where it is (packed away when exploring ends)
+
+
+func _oben_gamen(s: Vector2) -> void:
+	"""Nr. sim-62: beim Gamen bleibt die Mitte frei - der Kompass ganz oben, das Ziel (Tagestour) links oben, die Uhr daneben;
+	Handy hoch: links neben «II», Ziel und Uhr darunter"""
+	var hoch := s.x < 600.0
+	var kw := minf(360.0, s.x - 76.0) if hoch else minf(360.0, s.x - 460.0)
+	_kompass.position = Vector2(8.0 if hoch else (s.x - kw) * 0.5, 8.0)
+	_kompass.size = Vector2(kw, 30)
+	var x0 := _kompass.position.x
+	_uhr.position = Vector2(x0 + kw - 64.0, 42.0) if hoch else Vector2(x0 + kw + 10.0, 10.0)
+	var tt: String = person.touren.zeile() if person.touren != null else ""
+	_tour_l.visible = tt != "" and hat("kompass") and not fernglas and not person.leisten_aus("ziel")
+	_tour_l.text = tt
+	_tour_l.position = Vector2(8.0, 42.0) if hoch else Vector2(12.0, 12.0)
+	_tour_l.size = Vector2(kw - 70.0 if hoch else x0 - 24.0, 20)
+	var y := 64.0 if hoch else 46.0
+	_bars.position = Vector2(x0, y)
+	if _bars.visible:
+		y += 42.0
+	auge_y = y
+	_msg.position = Vector2(8.0, y + (38.0 if person.begleiter != null and person.begleiter.auge.visible else 0.0))
+	_msg.size = Vector2(s.x - 16.0, 30)
 
 
 func _kompass_draw() -> void:

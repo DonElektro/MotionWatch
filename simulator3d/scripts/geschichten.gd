@@ -235,6 +235,8 @@ func _process(dt: float) -> void:
 
 func _snap_maggie() -> void:
 	"""one picture of the region for Maggie's card: the 3D view without any buttons or windows (one frame), the middle of it"""
+	if DisplayServer.get_name() == "headless":         # (tests without a screen: there is no picture, frame_post_draw never comes and all layers would stay hidden)
+		return
 	var hidden := []                                   # all buttons, windows and notes off for this one picture
 	for n in get_tree().root.find_children("*", "CanvasLayer", true, false):
 		if (n as CanvasLayer).visible:
@@ -1124,6 +1126,20 @@ func open_slots() -> void:
 	"""«Spielstand wechseln» in the head line of «Spielen»: only the choice of the place (with the level of each)"""
 	var ids := shown_ids()
 	open_start(SS.last_story() if SS.last_story() in ids and SS.last_story() != "teil2" else str(ids[0]) if not ids.is_empty() else "grossvater", "slot")
+
+
+func slots_nach_spiel(ende) -> void:
+	"""aus der Pause (spiel_pause.gd): zuerst endet das Spiel und speichert, dann die Wahl des Spielstands"""
+	if ende is Callable and ende.is_valid():
+		ende.call()
+	for i in 600:                                          # (das Ende blendet manchmal zuerst ab; danach geht «Spielen» auf)
+		await get_tree().process_frame
+		if main.ein_fenster == null or main.ein_fenster.spiele() == "":
+			break
+	for i in 10:
+		await get_tree().process_frame
+	if main.ein_fenster == null or main.ein_fenster.spiele() == "":
+		open_slots()
 
 
 func _err_text(e: String) -> String:

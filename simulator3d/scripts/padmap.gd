@@ -39,6 +39,7 @@ var _karte_t := -100
 
 const T := preload("res://scripts/i18n.gd")
 const KF = preload("res://scripts/kacheln_fenster.gd")
+const Pause = preload("res://scripts/spiel_pause.gd")   # Nr. sim-62: überall dieselbe Pause
 const WEB := 99                       # the controller at the browser of MoveEye's simulator page (explore.rp_ax / rp_bt)
 const GB := {"a": JOY_BUTTON_A, "b": JOY_BUTTON_B, "x": JOY_BUTTON_X, "y": JOY_BUTTON_Y, "l1": JOY_BUTTON_LEFT_SHOULDER,
 		"r1": JOY_BUTTON_RIGHT_SHOULDER, "select": JOY_BUTTON_BACK, "start": JOY_BUTTON_START, "l3": JOY_BUTTON_LEFT_STICK,
@@ -280,6 +281,10 @@ func karten_tick(root: Control, devs: Array, zurueck: Callable) -> void:
 	var fo := get_viewport().gui_get_focus_owner()
 	if (fo == null or not root.is_ancestor_of(fo)) and (dpad(devs) != Vector2.ZERO or _strongest(0, devs).length() > 0.5 or hit("a", devs)):
 		focus_first(root)
+		var v := dpad(devs)                                  # (derselbe Druck geht nicht gleich noch einen Punkt weiter)
+		var st := _strongest(0, devs)
+		_nav_dir = v if v != Vector2.ZERO or st.length() <= 0.5 else (Vector2(signf(st.x), 0.0) if absf(st.x) > absf(st.y) else Vector2(0.0, signf(st.y)))
+		_nav_t = main.now() + 0.45
 		return
 	if fo != null and root.is_ancestor_of(fo):
 		nav_tick(devs)
@@ -297,7 +302,7 @@ func _geschichte(devs: Array) -> bool:
 			h.pause_umschalten()
 			return true
 		if h._card != null and is_instance_valid(h._card):
-			karten_tick(h._card, devs, func(): if h.paused: h.pause_umschalten())
+			karten_tick(h._card, devs, func(): if h.paused and not Pause.zurueck_in(h._card): h.pause_umschalten())
 			return true
 		if h.wege != null and h.wege.pad(devs):              # der Wandkasten (hospiz_wege.gd)
 			return true
@@ -308,8 +313,15 @@ func _geschichte(devs: Array) -> bool:
 				m.pause_umschalten()
 			return true
 		if m._card != null and is_instance_valid(m._card):
-			karten_tick(m._card, devs, func(): if str(m.phase) == "pause": m.pause_umschalten())
+			karten_tick(m._card, devs, func(): if str(m.phase) == "pause" and not Pause.zurueck_in(m._card): m.pause_umschalten())
 			return true
+	var p = Pause.jetzt()                                    # Nr. sim-62: die Pause beim «Frei erkunden» (kein eigenes Spiel dahinter)
+	if p != null:
+		if hit("start", devs):
+			p.weiter()
+		else:
+			karten_tick(p, devs, func(): if not p.zurueck(): p.weiter())
+		return true
 	return false
 
 
@@ -576,7 +588,8 @@ func do_sim(act: String) -> void:
 	var need_mw := act in ["light", "ir", "follow", "center"]
 	match act:
 		"menu":
-			set_menu(true)
+			if not erkunden_pause():
+				set_menu(true)
 		"exit":
 			if ex != null and ex.fly:
 				ex.set_fly(false)
@@ -635,6 +648,15 @@ func do_sim(act: String) -> void:
 				_say("Ansicht: " + ("Kopfkamera" if main.view_mode == 1 else "frei"))
 	if need_mw and not mw_ok():
 		_say("MoveEye ist nicht verbunden – Kopf, Licht und Folgen gehen nur mit MoveEye")
+
+
+func erkunden_pause() -> bool:
+	"""«Gamen», als Figur oder mit dem Mover unterwegs: Start öffnet die Pause statt des Bedienfelds (Nr. sim-62)"""
+	var ex = main.explore
+	if main.gamen == null or not main.gamen.an() or ex == null or not ex.on or not ex.has_method("pause_umschalten"):
+		return false
+	ex.pause_umschalten()
+	return true
 
 
 func photo() -> String:
@@ -816,6 +838,8 @@ func _menu_tick(_dt: float) -> void:
 		elif dl != null:
 			_close_dialog(dl)                                 # B closes the dialog, the focus goes on below
 			focus_first.call_deferred(menu_root())
+		elif main.get("seiten") != null and not (f != null and main.toolbar != null and main.toolbar.is_ancestor_of(f)) and main.seiten.zurueck():
+			pass                                              # Nr. sim-63: eine Seite zurück, erst auf der Übersicht schliesst B
 		else:
 			set_menu(false)
 			_say("Menü geschlossen")

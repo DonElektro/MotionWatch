@@ -54,7 +54,7 @@ func _foto(name: String) -> void:
 func _offen() -> Array:
 	var out := []
 	for b in main.fold_bodies + main.sub_bodies:
-		if is_instance_valid(b) and main._fold_is_open(b):
+		if is_instance_valid(b) and main._fold_is_open(b) and not b.has_meta("immer_offen"):   # Nr. sim-63: «immer_offen» = kein eigenes Menü, sein Inhalt steht in dem darüber
 			out.append(main._fold_key(b))
 	return out
 
@@ -69,7 +69,8 @@ func _run() -> void:
 	ok("Menü gebaut (%d Karten, %d Teile)" % [main.fold_bodies.size(), main.sub_bodies.size()], main.fold_bodies.size() > 3)
 	var offen := _offen()
 	ok("Start: alle Karten und Teile zu (offen: %s)" % str(offen), offen.is_empty())
-	ok("Start: «Alle zuklappen» ist der aktive Knopf (%s)" % main._fold_state(), main._fold_state() == "close")
+	ok("Start: der Stand heisst «close» (%s)" % main._fold_state(), main._fold_state() == "close")
+	ok("Start: die Übersicht, keine Seite offen (%s)" % str(main.seiten.pfad()), main.seiten.pfad().is_empty() and not main.seiten.flach)
 	ok("der eigene Stand bleibt gespeichert (fold_mem %s)" % str(main.fold_mem), bool(main.fold_mem.get("c:Szene", false)))
 	await _foto("start_zu")
 	main._fold_all("mine")
@@ -77,6 +78,19 @@ func _run() -> void:
 	offen = _offen()
 	ok("«Meine Ansicht» bringt den eigenen Stand zurück (offen: %s)" % str(offen), offen.has("c:Szene") and offen.has("c:Tasten"))
 	main._fold_all("close")
+	ok("danach wieder Seiten, alles zu (%s)" % str(_offen()), _offen().is_empty() and not main.seiten.flach)
+	# Nr. sim-63 (Besitzer 29.12.2026): ein Menü ist eine Seite, es ist nie mehr als eines offen; die Knöpfe dafür sind weg
+	for b in main.fold_bodies:
+		if str(b.get_meta("title", "")) in ["Szene", "Tasten"]:
+			main.UI.set_open(b, true)
+	offen = _offen()
+	ok("nacheinander geöffnet: nur das letzte Menü ist offen (%s)" % str(offen), offen == ["c:Tasten"] and main.seiten.pfad() == ["Tasten"])
+	var pm: PopupMenu = main.leiste.view_btn.get_popup()
+	for i in pm.item_count:
+		ok("«Darstellung» ohne Auf- und Zuklappen (%s)" % pm.get_item_text(i), not pm.get_item_id(i) in [10, 11, 12, 13])
+	ok("«Darstellung»: die Wahl der Symbole bleibt", pm.get_item_index(1) >= 0 and pm.get_item_index(2) >= 0)
+	main.seiten.heim()
+	ok("zurück: alles zu", _offen().is_empty())
 	if bild != "":
 		main.set_hour(12.0)                                 # (the pictures by day)
 	# ---- 1 a new scene: the view in its middle --------------------------------------------------------------------------

@@ -2529,7 +2529,7 @@ ntfy-Pushes nach Themen sortiert (Besitzer 08.12.2026): Alarm (das bisherige The
 - nutzt: 635b_push_kurz (push_kind, push_url_is_ntfy); 030_zonen_anwesenheit_zeitplaene (set_text); 050_meldungen_push (_hdr); 060_sicherung_schutz_klima (Notifier); 258_entwickler (dev_available); 370_rueckmeldung_teilen_abschreckung (_fb_urls); 578_sicher (sx_routes)
 - genutzt von: 2 Teilen
 - Themen (CI): alle (keine sichere Zuordnung)
-- Tests: `werkzeuge/ntfy_themen_test.py`, `werkzeuge/push_pause_test.py`, `werkzeuge/stille_fehler_test.py` · Selbsttest `ntfy_topics_selftest`
+- Tests: `werkzeuge/ntfy_themen_test.py`, `werkzeuge/pi_klopft_an_test.py`, `werkzeuge/push_pause_test.py`, `werkzeuge/stille_fehler_test.py` · Selbsttest `ntfy_topics_selftest`
 
 ### `636_werkseinstellungen_stand.py` · 10 Zeilen
 Werkseinstellungen – die Standardwerte aller Teile, bevor die gespeicherten Einstellungen geladen werden (für «Auf Werkseinstellungen zurücksetzen», 586).
@@ -5504,6 +5504,9 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `gaeste_licht_test.py` – Test «🔦 Gäste erwartet» (MoveEye Teil 639zzzzzg) – Führungslicht, ohne Hardware.
 - `gaeste_spot_test.gd` – Test «Scheinwerfer kippt mit» + «Gäste besuchen das Zelt» (gaeste-licht, MoveEye 639zzzzzg / Simulator gehaeuse.gd, gaeste.gd) -
 - `gaesteseite_v2_test.py` – Test «Gästeseite» – ab 19.12.2026 nur noch Version 2 (Besitzer 19.12.2026; vorher zwei Versionen mit Abstimmung, 13.12.2026;
+- `gamen_erkunden_test.gd` – Nr. sim-62 «Gamen», Paket 3: Frei erkunden und die Kapitel vom Grossvater - freies Bild und Pause.
+- `gamen_geschichten_test.gd` – Test Nr. sim-62 «Gamen» in Maggie, im Hospiz und beim Spiel am PC, echte Welt, ohne Bild:
+- `gamen_start_test.gd` – Test «Knopf Gamen, Start und Modus» (Nr. sim-62, Paket 1), echter Simulator, ohne Bild:
 - `gebaeude_bilder.gd` – Vorher/Nachher-Bilder und Messwerte für «Ort von der Karte» mit den 3D-Gebäuden von swisstopo (3.65.0),
 - `gehaeuse_bauen.py` – Gehäuse v5.1 – eine Quelle (hardware/gehaeuse/) für Druckdateien, Simulator-Modelle, Vorschaubilder und Texte.
 - `gehaeuse_ebene_test.gd` – Test «Eigenes Gehäuse ausblenden» (sim-gehaeuse-ebene, Sim 3.111.0, Besitzer 20.12.2026: «Eigenes Gehäuse ausblenden
@@ -5591,6 +5594,11 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `kit_k7_karte.gd` – Kapitel 7: Karte und Zahlen des Tals ohne Bild und ohne Spiel (Sekunden):
 - `kit_k7_spielbilder.gd` – Bilder aus dem laufenden Spiel von Kapitel 7 (Räuberleiter, Ringblick, Bellen, Lia unterwegs), dazu die Anzeige (<name>_ui.png).
 - `kit_k7_test.gd` – Kapitel 7 ohne Bild, das ganze Tal: die Figur läuft vom Spalt bis zum Rastplatz, macht jede Station (Stufe zu dritt, Trittsteine
+- `kit_k8_bilder.gd` – Bilder und Messung von Kapitel 8, so wie sie ein Spieler sieht (Folgekamera), ohne Grafikkarte unter Xvfb:
+- `kit_k8_daten_test.gd` – Kapitel 8: prüft die Daten der Geschichte (kit_k8_daten.gd) ohne Welt und ohne Bild, wenige Sekunden:
+- `kit_k8_karte.gd` – Kapitel 8: Karte und Zahlen des Tals ohne Bild und ohne Spiel (Sekunden):
+- `kit_k8_szenen_test.gd` – Kapitel 8 ohne Bild: die fünf Action-Szenen (kit_k8_stamm / _rutsche / _maggie / _griffe / _bruecke.gd) im echten Tal. Jede wird
+- `kit_k8_test.gd` – Kapitel 8 ohne Bild, das ganze Tal: die Figur läuft vom Rastplatz bis zur uralten Höhle, macht jede Station, geht beide Spuren
 - `kit_kette_test.gd` – «Die Karte des Grossvaters»: Kapitel um Kapitel (22.11.2026), mit der echten Welt, ohne Bild:
 - `kit_klettern_test.gd` – Klettern und Brücke (Gameplay G1 / G3, Besitzer 24.12.2026), mit der echten Welt, ohne Bild:
 - `kit_land_bilder.gd` – Vergleichsbilder der Landschaft: die Kapitel 1 bis 7 der Grossvater-Geschichte, so wie sie ein Spieler sieht (Folgekamera),
@@ -5679,6 +5687,8 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `pi_claude_install_test.py` – Test «⬇ Claude Code installieren» und die Suche nach `claude` (Teil 639zzzzzzzt_pi_claude).
 - `pi_claude_test.py` – Test «Claude Code einrichten» + «Aufträge an den Pi-Claude» (Teil 639zzzzzzzt_pi_claude).
 - `pi_dienst_test.py` – MoveEye als echter systemd-Dienst wie auf dem Pi des Besitzers (Benutzer-Dienst ~/.config/systemd/user/motionwatch.service,
+- `pi_klopft_an.py` – Der Pi klopft an – meldet per ntfy (Thema «Claude»), wenn ein Chat auf den Besitzer wartet oder ein Problem hat.
+- `pi_klopft_an_test.py` – Test für werkzeuge/pi_klopft_an.py («Der Pi klopft an», Aufträge 2026-12-29_pi-klopft-an und …-an-2).
 - `pi_systemupdate_test.py` – Test «🔄 Pi-System aktualisieren» (Teil 639zzzzzzzzzzu): Betriebssystem-Pakete des Pi (apt) prüfen und installieren.
 - `piper_stimmen.py` – Piper-Stimmen (MoveEye Teil 639zzb): die festen Werte (Revision, Grösse, Prüfsumme) in PIPER_VOICES prüfen und ergänzen.
 - `piper_test.py` – Tests der Piper-Stimme (MoveEye Teil 639zzb) ohne Internet und ohne echte Stimme.
@@ -5747,7 +5757,10 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `schlucht_bilder_hp.py` – Vergleichsbilder vorher / nachher für Kapitel 2, 4 und 5 (schlucht_bilder.gd) über den HP-Testweg, eine Zeile in hp_test.txt je Lauf:
 - `schriftzug_erzeugen.py` – –
 - `seiten_gleich_test.py` – Seiten gleich (Phase 2, P8b, 11.12.2026): render_page über die Liste PAGE_FILTERS statt über ~40 Hüllen.
+- `seiten_inhalt_test.gd` – Nr. sim-63 «Menüs als Seiten», was auf den Seiten steht (seiten_inhalt.gd):
 - `seiten_tempo_test.py` – Test Seiten-Tempo (Besitzer 18.12.2026 19:10): /settings und /protect schneller sichtbar, Verhalten gleich.
+- `seiten_test.gd` – Nr. sim-63 «Menüs als Seiten», Rahmen (scripts/seiten.gd): jede Karte und jeder Teil geht als eigene Seite auf und kommt an denselben
+- `seiten_umfeld_test.gd` – Nr. sim-63 «Menüs als Seiten», Umfeld: Schnellzugriff auf eigener Seite (quick.gd), Rundgang (tour.gd), Sprünge aus «Neu in …» und «Mehr»,
 - `seitenstreifen_test.py` – Test «Seitenstreifen im Vollbild» (Teil 639zzzzzzzzzzzzzzs, Besitzer 23.12.2026, docs/seitenstreifen/AUFTRAG.md).
 - `selbsttest_ordner_test.py` – Test «Selbsttest mit eigenem Datenordner» (4.71.0, Phase 2 P5, Teile 010 / 390): `--self-test` schreibt nie in die
 - `servo270_test.py` – Test Schwenk-Servo 270° (MoveEye, Einstellung pan_servo_range = 270): alles rechnet mit ±135° statt ±90°.
@@ -5795,6 +5808,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `sparmodus_test.gd` – Test Paket Linux (ohne Bild): Sparmodus für schwache PCs (quality.gd weak_pc), das Update-Paket für Linux in
 - `spiel_einbauen.py` – Ein eigenes Spiel aus einem Ordner (z. B. games/wasnun/) in die Spielesammlung (GAMES_PKG in quelle/320_spielecke.py) einbauen.
 - `spiel_kamera_test.gd` – Kameraführung der Spielfigur in «Die Karte des Grossvaters» (Besitzer 22.12.2026, Paket C: «Kein Springen an der Tür, kein
+- `spiel_pause_test.gd` – CI: --fixed-fps 60
 - `spiele_ordnen_test.py` – MoveEye: Test «Spiele unter Mehr aufgeräumt» (Teil 639zzo) – im Browser (Playwright, Handy-Breite und PC).
 - `spiele_test.py` – Test der Spielesammlung (GAMES_PKG in quelle/320_spielecke.py, ab GS-1.4):
 - `spiele_web_paket.py` – Spiele der Homepage (Ordner Spiele/ auf dem Webspace) -> games/MoveEye_Spiele_Web_GS1_NN.zip
@@ -5819,6 +5833,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `story_karten_test.gd` – Test «Karten der Geschichten» (Besitzer 02.11.2026) ohne Bild, mit der echten Welt (main.tscn):
 - `swisstopo_karte_test.py` – MoveEye: Test der «swisstopo-Karte» (Idee 32, Teil 639zzq, werkzeuge/karten/swisstopo.py).
 - `symbole_tk.py` – Die Linien-Symbole des Kopfs (Teil 639zzzc, MWI) für das Pi-Fenster: Tk kann kein SVG zeichnen - darum Alpha-Masken
+- `tablet_test.gd` – Nr. sim-64 und sim-65, Schalter «Tablet» (scripts/tablet.gd): grösser, breiter Balken, hohe Zeilen, Wischen über Fläche, Knopf und Regler,
 - `tal_optik_test.gd` – Landschaft der Kapitel 1 und 3 (tal_optik.gd) ist NUR das Bild und nur der Blick des Spielers, ohne Bild geprüft:
 - `tasten_frei_test.py` – Test «Weitere Tasten» (MoveEye Teil 639zzzzzzzzzzt, 163a, 599c) – mit einem erfundenen gpiozero, nie mit echter Hardware.
 - `tasten_test.gd` – Test ohne Bild: Tasten statt Mausrad (simulator3d/scripts/tasten.gd, Touchpad ohne Scrollfunktion).
@@ -6000,6 +6015,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `erkunden_gestalten.gd` – «Frei erkunden mit eigener Figur», Etappe 2 (Besitzer 21.11.2026): das Fenster «Figur gestalten». Knopf «🎨 Figur» in der
 - `erkunden_hinweise.gd` – «Frei erkunden», Hinweise (E1, Freigabe des Besitzers 24.12.2026): vor einer Kante «Hochklettern», vor einem Abgrund
 - `erkunden_hund.gd` – «Frei erkunden»: Person ODER Hund steuern (Besitzer 29.11.2026, Fragebogen 00:30). Ein Kind von explore_person.gd
+- `erkunden_pause.gd` – Nr. sim-62 «Gamen», Frei erkunden: das freie Bild und die Pause. Ein Kind von explore_person.gd («person»).
 - `erkunden_rucksack.gd` – «Frei erkunden mit eigener Figur», Etappe 3 (Besitzer 21.11.2026): der Rucksack - packen wie im Abenteuer (30 / 50 / 70 L,
 - `erkunden_ruhe.gd` – «Ruhiger Bildschirm» beim Frei erkunden (Fragebogen des Besitzers 22.11.2026, Frage 8): solange man als Figur erkundet, sind
 - `erkunden_sachen.gd` – «Frei erkunden mit eigener Figur», Etappe 3 (Besitzer 21.11.2026): was die Sachen im Rucksack tun, und die Kraft.
@@ -6040,6 +6056,8 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `gamelearn.gd` – 3D-3.52: the game teaches MoveEye. While a round runs with MoveEye connected, this compares what the head
 - `gamemission.gd` – «Missionen mit Gegenständen» (Gameplay ausfeilen, Punkt 4, Besitzer 31.10.2026): the game goal «🎒 Mission» with the things of
 - `gamemore.gd` – «Gameplay ausfeilen» (alle Punkte gewählt vom Besitzer am 31.10.2026 01:58).
+- `gamen.gd` – Nr. sim-62 (Besitzer 29.12.2026): «Gamen» oder «MoveEye testen». EINE Stelle entscheidet, ob der Rahmen des Simulators
+- `gamen_start.gd` – Nr. sim-62: das Startbild mit den zwei grossen Knöpfen «Gamen» und «MoveEye testen» (gamen.gd öffnet es: startbild()).
 - `gamenacht.gd` – Gameplay ausfeilen, Punkte 5 / 6 / 8 (Besitzer 31.10.2026 01:58) - three rules of the referee, kept by gamemore.gd:
 - `gameplus.gd` – 3D-4.x: four extras of the phone games that also help MoveEye (Besitzer, 29.10.2026). Set up only in the wizard (gamewiz.gd).
 - `gamerules.gd` – 3D-4.x Spielkonzept (Besitzer, 30.10.2026) - the rules around a round, here so game.gd stays small:
@@ -6059,6 +6077,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `gelaende.gd` – 3D-4.x «Gelände & Pflanzen» (Zweig real-gelaende, 31.10.2026): leichte Hügel und Senken statt flachem Boden, Wege aus Kies
 - `geo.gd` – A real place in Switzerland as a scene (from 3D-3.3). On the map (karte.gd) the user picks the place where MoveEye
 - `geschichten.gd` – Geschichten-Menü (Besitzer, 31.10.2026): das Regal «Geschichten» im Fenster «Spielen» (spielbereich.gd) und der gemeinsame
+- `geschichten_anzeigen.gd` – Nr. sim-62 «Gamen»: was Maggie, das Hospiz und das Spiel am PC gemeinsam haben. Welche Anzeige gerade nötig ist, sagt
 - `geschichten_faden.gd` – Roter Faden zwischen den Geschichten (Besitzer, 31.10.2026): kleine Querverweise zwischen «Die Karte des Grossvaters»
 - `grafik_hoch.gd` – F1 «Grafikstufe Hoch» (Paket Realismus, Besitzer 31.10.2026; Ziel: der 3D-Simulator Schritt für Schritt Richtung Fotorealismus).
 - `grafik_natur.gd` – «Grafik Wasser und Himmel» (Besitzer 21.12.2026: «5 Wasser», «6 Himmel»; wirkt im ganzen Simulator und im Bergtal / in den
@@ -6092,6 +6111,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `k6_boden.gd` – «Die Karte des Grossvaters», Kapitel 6 «Das versteckte Tal»: der Boden für das Spiel. Baut die WELT des Tals von H6W
 - `k6_frei.gd` – «Frei erkunden» nach Kapitel 6 (Spielstand k6_tal_frei): das versteckte Tal bleibt geheim – nie auf der Karte, kein
 - `k7_boden.gd` – Kapitel 7 (Probestück): der Boden für das Spiel (gleiche Schnittstelle wie k6_boden.gd) – baut die Welt kit_k7_welt.gd VOR
+- `k8_boden.gd` – Kapitel 8: der Boden für das Spiel (gleiche Schnittstelle wie k6_boden.gd) – baut die Welt kit_k8_welt.gd VOR
 - `kachel_bild.gd` – Stil «Kacheln» (Nr. sim-35): der Inhalt einer Kachel mit Bild (Spiel-Assistent, Entdeckungsbuch) oder nur mit Text (Auswahl): oben das Bild
 - `kachel_feld.gd` – Stil «Kacheln» (Nr. sim-34, wie MoveEye html.mw-kacheln): ein Feld. Das Skript hängt an einer gewöhnlichen HBox / VBox und tut in den
 - `kachel_fenster.gd` – Stil «Kacheln» (Nr. sim-35): Bausteine für die Blätter am Handy, die Fenster aus «Mehr» und die kleinen Menüs (☰, ?, Sprache). In den anderen
@@ -6134,9 +6154,24 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `kit_k7_ring.gd` – Kapitel 7, Station 5: «Drei Steine». Der Ringstein ist der Kreis, die drei stehenden Steine sind die drei Punkte, der Strich
 - `kit_k7_stufe.gd` – Kapitel 7, Station 2: die hohe Stufe zu dritt. raeuberleiter (Lia hebt die Figur, oben zieht sie sich hoch) → maggie_hinauf
 - `kit_k7_welt.gd` – Kapitel 7 (Probestück, 22.12.2026): das BILD des verwinkelten Tals – gebaut in die laufende Szene «Bergtal», solange das
+- `kit_k8.gd` – Kapitel 8: die Regeln des Kapitels (Schnittstelle wie kit_k7.gd). Aufgeteilt:
+- `kit_k8_bruecke.gd` – Kapitel 8, Station 9, die grosse Szene: die natürliche Felsbrücke (O.BRUECKE.n Segmente, rund 36 m) bricht hinter einem ein.
+- `kit_k8_daten.gd` – «Die Karte des Grossvaters» – Kapitel 8 «Das Tal der Hirten» (29.12.2026, docs/kapitel8/BAUPLAN_K8.md, Nr. k8-1): am Morgen nach
+- `kit_k8_gelaende.gd` – Kapitel 8: das Gelände des Tals der Hirten – nur Rechnung, kein Bild (das baut kit_k8_welt.gd). Wie kit_k7_gelaende.gd: ein
+- `kit_k8_griffe.gd` – Kapitel 8, Station 8: die bröckelnde Wand (9 m). Vorwärts (oder Springen / Aktion) = weiter zum nächsten Griff. Jeder Griff hält nur
+- `kit_k8_kulissen.gd` – Kapitel 8: die KULISSEN des Tals der Hirten (Teil von kit_k8_welt.gd, dort in bauen() gerufen). Orte: kit_k8_orte.gd.
+- `kit_k8_lia.gd` – Kapitel 8: Lia als Begleiterin auf dem ganzen Weg (Grundlage kit_k7_lia.gd: sie geht der SPUR der Figur nach, was die Figur
+- `kit_k8_maggie.gd` – Kapitel 8, Station 6: Maggie sitzt auf einem Felsband fest. Über drei Kanten hinauf (gehen, Aktion oder Springen an der Kante,
+- `kit_k8_orte.gd` – Kapitel 8: die Orte des Ablaufs in Tal-Koordinaten [x, z] (x = Osten, z = Süden), Schnittstelle für H2 bis H4. Höhen: O.boden(name)
+- `kit_k8_ritz.gd` – Kapitel 8, Station 7: «Drei Zeichen». Unterwegs sind drei Ritzzeichen im Fels: ein Kreis, Punkte, ein Strich – die drei Teile
+- `kit_k8_rutsche.gd` – Kapitel 8, Station 5: der Rand bricht, und alle drei rutschen das Geröll hinunter (15–20 s). Links / rechts weicht man den Felsen
+- `kit_k8_stamm.gd` – Kapitel 8, Station 3: über den Baumstamm. Vorwärts gehen; zweimal knarrt er und dreht sich (zuerst kippt man nach rechts, dann
+- `kit_k8_szene.gd` – Kapitel 8: das Gemeinsame der fünf Action-Szenen (kit_k8_stamm / _rutsche / _maggie / _griffe / _bruecke.gd).
+- `kit_k8_welt.gd` – Kapitel 8: das BILD des Tals der Hirten – gebaut in die laufende Szene «Bergtal», solange das Kapitel läuft (das Bergtal selbst ist
 - `kit_kammer.gd` – Die Kammer der Kristallkluft am Tschingelspitz (Kapitel 5, 29.11.2026): Felswände, Felsdach, eine Felsrippe aussen, der
 - `kit_maggie.gd` – Abenteuer-Kit (Grossvater-Neubau, Besitzer 20.11.2026): Maggie als Begleiterin im neuen Spiel. Dieselbe Maggie wie in
 - `kit_parcours.gd` – Abenteuer-Kit (Grossvater-Neubau, Besitzer 20.11.2026): der Parcours eines Kapitels aus seinen DATEN (kit_k2_daten.gd …) im
+- `kit_pause.gd` – Nr. sim-62: was in der Pause der Kapitel steht (Karte des Grossvaters, das Feld selbst: spiel_pause.gd) und wann Ziel und Kompass beim
 - `kit_regie.gd` – Abenteuer-Kit (Grossvater-Neubau, Besitzer 20.11.2026): die Kamera-Regie. Baut auf der Kamera-Mathematik der Trailer-Bühne
 - `kit_schlucht.gd` – Abenteuer-Kit (Besitzer 21.11.2026, «Beides» – 1): eine eigene, von Hand gebaute Schlucht für Kapitel 2 – ein lokales
 - `kit_spaet.gd` – Abenteuer-Kit: läuft nach den Figuren (process_priority 95) – Höhe, Wände, Aktionen, Kamera, Bildschirm (kit_abenteuer.gd spaet()).
@@ -6219,7 +6254,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `ps5_bruecke.gd` – PS5-Brücke (Besitzer 19.12.2026, Vertrag docs/PS5_Bruecke_Schnittstelle.md): das Live-Bild eines PS5-Spiels (Remote Play mit
 - `qr.gd` – QR code (byte mode, error correction M) for the join address of the game - after the encoder of MoveEye
 - `quality.gd` – 3D-4.25 «Lite» (Wunsch des Besitzers 31.10.2026): die leichte Grafik-Stufe desselben Simulators, damit er auf einem Raspberry Pi 5
-- `quick.gd` – 3D-3.86: «Schnellzugriff» - ganz oben im Bedienfeld: grosse Kacheln für das, was man oft braucht. Ein Klick tut es oder
+- `quick.gd` – 3D-3.86: «Schnellzugriff» - seit Nr. sim-63 (Besitzer 29.12.2026) die Seite der ersten Zeile im Bedienfeld: grosse Kacheln für das, was man oft braucht. Ein Kl…
 - `realism.gd` – 3D-3.94: the cameras like real ones - and like YOUR real one.
 - `recorder.gd` – Recording and replay (3D-3.27): an interesting situation (who walked where, how, at which time of day, in which
 - `replay.gd` – Alarm-Rückblick in 3D (3D-3.44): MoveEye sends what its camera saw around an alarm - where its head looked and where in
@@ -6258,6 +6293,8 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `schlucht_optik.gd` – Landschaft (Besitzer 23.12.2026, 21:01 und 23:32): Kapitel 2 (Schlucht), 4 (Couloir) und 5 (Grat) im Stil von Kapitel 7 – NUR DAS BILD.
 - `schnittstelle.gd` – Schnittstelle zu MoveEye (Aufräumen 2, Besitzer 30.10.2026): eine Feldliste für beide Seiten (res://schnittstelle.json).
 - `schoen_netz.gd` – Grafik «Campingplatz» (Besitzer 22.12.2026): Baukasten für Dinge aus EINEM Netz (scripts/camping_schoen.gd). Alle Teile eines
+- `seiten.gd` – Nr. sim-63 «Menüs als Seiten»: eine Karte oder ein Teil des Bedienfelds geht als eigene Seite auf («‹ Zurück», grosser Titel).
+- `seiten_inhalt.gd` – Nr. sim-63 «Menüs als Seiten»: was auf den Seiten steht – Wichtiges, «Mehr <Name>», kurze Namen, Text hinter dem ⓘ.
 - `servo.gd` – «Servo-Mechanik» (Zweig real-servo, 31.10.2026): die beiden Kopf-Servos (Schwenken / Neigen) wie zwei echte MG90S - Teil
 - `servo_typ.gd` – Servo-Typ pro Achse (Sim 3.101.0, wie MoveEye 4.89.0 Teil 639zzzzzzzzzzv; Regel 10 «gleiche Menüs in MoveEye und Simulator»).
 - `sicherung.gd` – Paket «Sicherung im Simulator» (Besitzer 01.11.2026): System → Sicherung, bedient wie die Sicherung von MoveEye
@@ -6271,6 +6308,10 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `spacemouse_einrichten.gd` – SpaceMouse unter Linux ohne Terminal einrichten (Freigabe Nr. sim-48). Fehlt das Leserecht, fragt der Simulator «SpaceMouse einrichten?».
 - `spacemouse_fenster.gd` – «Eigene Belegung» der SpaceMouse (Nr. sim-55): oben die Belegung wählen, im Bild der Maus eine Taste antippen (oder an der SpaceMouse
 - `spacemouse_spiel.gd` – SpaceMouse, vierte Belegung «Spiel» (Nr. sim-56): in Spielen, Geschichten und Menüs meldet sich die SpaceMouse wie ein normaler Controller.
+- `spiel_anzeigen.gd` – Nr. sim-62: welche Anzeige beim Gamen gerade nötig ist («Anzeigen»: Automatisch, Immer, Aus; Einstellung spiel_anzeigen).
+- `spiel_karte.gd` – Nr. sim-62: «Karte» in der Pause: die Übersichtskarte gross, mit dem eigenen Ort (weisser Pfeil) und dem Ziel (gelb).
+- `spiel_optionen.gd` – Nr. sim-62: die kurzen Optionen in der Pause (spiel_pause.gd): Spiel · Steuerung · Bild · Ton · Anzeigen. Nichts davon wird hier
+- `spiel_pause.gd` – Nr. sim-62: überall dieselbe Pause: Weiter · (Extras) · Karte · Spielstand · Optionen · Beenden.
 - `spielbereich.gd` – Spielbereich (Besitzer 31.10.2026, Paket «Spielbereich»): ein eigener Startbildschirm «Spielen» – wie der Reiter «Spielen»
 - `spielstand.gd` – Spielstand (Paket A6, Besitzer 31.10.2026): drei Spielstand-Plätze für die Familie, ein Level für alles, automatisches
 - `spieltest.gd` – Spieltest-Assistent (Besitzer 31.10.2026, Paket «Spieltest-Assistent»): beobachtet die Spielmodi, notiert, was passiert, und
@@ -6285,6 +6326,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `surprise.gd` – 3D-3.75: «Überraschungsnacht» - during the night, now and then something unexpected happens: a power cut (all lamps
 - `symbole.gd` – 3D-4.22 (Angleichen, Besitzer 30.10.2026): gezeichnete Symbole statt fehlender Emoji.
 - `szenenplus.gd` – 3D-4.x «Neue Szenen» (Besitzer, 30.10.2026): three scenes that train weak points of MoveEye,
+- `tablet.gd` – Schalter «Tablet» (Nr. sim-64 und sim-65): der Simulator lässt sich mit dem Finger bedienen. Aus = alles genau wie bisher.
 - `tal_optik.gd` – Landschaft (Besitzer 24.12.2026, 03:04): Kapitel 1 (Hütte Alp Tschuggen) und 3 (Gumpisee) im Stil von Kapitel 6 und 7 – NUR DAS BILD.
 - `tasten.gd` – Tasten statt Mausrad (Wunsch des Besitzers, 01.11.2026: Touchpad ohne Scrollfunktion am Linux-PC). Alles, was das Mausrad kann,
 - `templates.gd` – 3D-3.82: «Vorlagen» - every way to get a ready-made world into the simulator, in one window with four tabs:

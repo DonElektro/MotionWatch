@@ -1560,7 +1560,7 @@ class Win extends Control:
 		var vis: bool = wants()
 		if grp:                                           # als Reiter: nur der gezeigte, und nur mit dem Seitenfenster
 			vis = vis and group.visible and mgr.tab_active == id
-		if mgr.handy_hide or Ruhe.versteckt(mgr.main, self):   # 29.11.2026: the quiet screen of «Frei erkunden» decides (no flicker)
+		if mgr.handy_hide or Ruhe.versteckt(mgr.main, self) or preload("res://scripts/gamen.gd").fenster_weg(mgr.main, id):   # 29.11.2026: the quiet screen of «Frei erkunden» decides (no flicker)
 			vis = false
 		if strip.visible == grp:
 			strip.visible = not grp

@@ -485,7 +485,10 @@ func _process(dt: float) -> void:
 	var extra := 0.0                                   # a name that slides out: the dock grows to the right, the symbols stay put
 	for k in _labels:
 		extra += (_labels[k] as Label).custom_minimum_size.x
-	position = Vector2(max(8.0, (right - size.x + extra) / 2.0), vs.y - size.y - 12.0)
+	var k := minf(1.0, (right - 12.0) / maxf(size.x, 1.0)) if main.tablet_an else 1.0   # Nr. sim-64: grosse Schrift, die Leiste passt neben das Bedienfeld
+	if scale.x != k:
+		scale = Vector2(k, k)
+	position = Vector2(max(8.0 if k == 1.0 else 4.0, (right - size.x * k + extra) / 2.0), vs.y - size.y * k - 12.0)
 	if _hint.visible:
 		_hint.reset_size()
 		_hint.position = Vector2(max(8.0, (right - _hint.size.x) / 2.0), position.y - _hint.size.y - 8.0)
@@ -524,7 +527,7 @@ func _versteckt() -> bool:
 	var h = main.get("handy")
 	if h != null and is_instance_valid(h) and bool(h.get("on")):
 		return true
-	return Ruhe.versteckt(main, self)
+	return Ruhe.versteckt(main, self) or preload("res://scripts/gamen.gd").weg(main)   # Nr. sim-62: beim Gamen
 
 
 func _maus_drin() -> bool:

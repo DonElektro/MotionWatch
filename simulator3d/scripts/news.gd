@@ -281,10 +281,10 @@ func springen(z: Dictionary) -> Dictionary:
 
 
 func _bedienfeld() -> void:
-	if main.handy != null and main.handy.on:
-		main.handy._panel(true)                         # phone: «Alle Einstellungen» with its ✕
-	else:
-		main.show_panel(true)
+	main.mehr.bedienfeld()                              # (phone: «Alle Einstellungen» with its ✕)
+	if main.search_in != null and main.search_in.text != "":   # Nr. sim-63: mit Suchtext stünde alles am Platz statt auf Seiten
+		main.search_in.text = ""
+		main._search("")
 
 
 func goto_setting(id: String) -> Dictionary:
@@ -321,9 +321,9 @@ func _open_item(it: Array) -> void:
 	UI.set_open(body, true)
 	if it.size() > 4 and it[4] != it[3]:
 		var sb: Control = it[4]
-		UI.set_sub_open(sb, true)
 		if sb.has_meta("wrap"):
 			(sb.get_meta("wrap") as Control).visible = true
+		UI.set_sub_open(sb, true)
 		if sb.has_meta("outer"):
 			UI.set_sub_open(sb.get_meta("outer"), true)
 
@@ -335,19 +335,25 @@ func goto_menu(path: String) -> Dictionary:
 	if body == null:
 		return {"ok": false, "error": "unknown group " + parts[0]}
 	_bedienfeld()
+	if main.get("seiten") != null:                       # Nr. sim-63: alles am Platz, sonst findet is_ancestor_of den Teil nicht
+		main.seiten.heim()
 	if (body as Control).has_meta("card"):
 		((body as Control).get_meta("card") as Control).visible = true
 	UI.set_open(body, true)
 	var mark: Control = body
+	var sb_offen: Control = null
 	if parts.size() > 1:
 		for sb in main.sub_bodies:
 			if is_instance_valid(sb) and str(sb.get_meta("title", "")) == parts[1] and (body as Control).is_ancestor_of(sb):
-				UI.set_sub_open(sb, true)
 				mark = sb.get_meta("wrap") if sb.has_meta("wrap") else sb
 				mark.visible = true
+				UI.set_sub_open(sb, true)
+				sb_offen = sb
 				break
+	if main.get("seiten") != null and main.seiten.offen(sb_offen if sb_offen != null else body):
+		mark = sb_offen if sb_offen != null else body      # Nr. sim-63: der Teil ist jetzt selbst die Seite
 	_mark(mark)
-	return {"ok": true, "to": "menu", "path": path, "found": mark != body or parts.size() == 1}
+	return {"ok": true, "to": "menu", "path": path, "found": sb_offen != null or parts.size() == 1}
 
 
 func _mark(w: Control) -> void:
@@ -360,7 +366,7 @@ func _mark(w: Control) -> void:
 		tw.tween_property(w, "modulate", Color(1, 1, 1), 0.35)
 	await get_tree().process_frame
 	await get_tree().process_frame
-	if not is_instance_valid(w):
+	if not is_instance_valid(w) or w.has_meta("auf_seite"):   # (eine ganze Seite beginnt oben)
 		return
 	var p := w.get_parent()
 	while p != null and not (p is ScrollContainer):
