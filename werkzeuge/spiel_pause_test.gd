@@ -137,6 +137,12 @@ func _run() -> void:
 		ebene = CanvasLayer.new()
 		ebene.layer = 116
 		root.add_child(ebene)
+		if OS.get_environment("PAUSE_SPRACHE") != "":           # von Hand: andere Sprache, auch mit Übersetzungen, die noch nicht in texte.json stehen
+			var T = load("res://scripts/i18n.gd")
+			T.t("Karte")
+			if FileAccess.file_exists(OS.get_environment("PAUSE_TEXTE")):
+				T._tx.merge(JSON.parse_string(FileAccess.get_file_as_string(OS.get_environment("PAUSE_TEXTE"))))
+			T.set_lang(OS.get_environment("PAUSE_SPRACHE"))
 		if OS.get_environment("PAUSE_BILDER") != "":
 			await _bilder(OS.get_environment("PAUSE_BILDER"))
 		else:
@@ -458,11 +464,6 @@ func _bilder(o: String) -> void:
 	RenderingServer.render_loop_enabled = false
 	var stil := OS.get_environment("PAUSE_STIL")
 	main.set_stil(stil if stil != "" else "apple")
-	if FileAccess.file_exists(OS.get_environment("PAUSE_TEXTE")):         # Übersetzungen, die noch nicht in texte.json stehen
-		var T = load("res://scripts/i18n.gd")
-		T.t("Karte")
-		T._tx.merge(JSON.parse_string(FileAccess.get_file_as_string(OS.get_environment("PAUSE_TEXTE"))))
-		T.set_lang(OS.get_environment("PAUSE_SPRACHE"))
 	main.set_scene("bergtal")
 	await bilder(30)
 	main.explore.frei_erkunden()
