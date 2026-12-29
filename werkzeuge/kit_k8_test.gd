@@ -68,6 +68,8 @@ func geh(p: Vector2, r := 1.0, max_f := 900) -> bool:
 			return true
 		if k.phase == "film":
 			c({"do": "skip"})
+		if k.k3.laufende() != null:                          # (a scene has begun: it has the figure)
+			return true
 		c({"do": "eingabe", "ziel": [w.x, w.z], "run": true, "s": 0.3, "aktion": k.k3.prompt() == "Hochklettern"})
 		await process_frame
 		_schauen()
@@ -135,7 +137,7 @@ func _schauen() -> void:
 	if k.regie.art == "folge" and not k.k3.ritz.an and k.k3.laufende() == null:
 		var v: Vector3 = k.bt.V(m.view_cam.global_position)
 		cam_n += 1
-		if v.y < G.hoehe(v.x, v.z) + 0.05:
+		if v.y < G.hoehe(v.x, v.z) + 0.05 or v.y > G.decke(v.x, v.z):   # (in the caves: nor in their roof)
 			cam_fels += 1
 			if cam_fels < 4:
 				print("     Kamera im Fels bei ", v, " Figur ", tal(), " ", k.figur.zustand, " Blende ", k.regie._blend, " Arm ", k.regie._d)
@@ -633,11 +635,21 @@ func _waende() -> void:
 	pruef(raus == 0, "Niemand kommt über die Wand (%d Versuche, tiefster Punkt im Fels %.2f m)" % [n, -weit])
 
 
+var _rueckweg := []                                        # from the goal of _reise() back to the trail
+
+
 func _reise(ziel: Vector2) -> bool:
 	"""along the trail to a goal of the story, like a player; ends when the step is done"""
 	var hier := [k.szene_i, k.schritt_i]
 	var i0: int = k.k3.naechst_auf(G.pfad, tal())
 	var i1: int = k.k3.naechst_auf(G.pfad, ziel)
+	var L2 := []                                             # a goal in the passage between the lanes: in at its mouth
+	var R: PackedVector2Array = k.k3.routen[3]
+	var j: int = k.k3.naechst_auf(R, ziel)
+	if j > 3 and ziel.distance_to(R[j]) + 1.0 < ziel.distance_to(G.pfad[i1]):
+		i1 = k.k3.naechst_auf(G.pfad, R[0])
+		for q in range(3, j, 3):
+			L2.append(R[q])
 	var i := i0
 	while i != i1:
 		i = mini(i + 4, i1) if i1 > i else maxi(i - 4, i1)
@@ -647,7 +659,10 @@ func _reise(ziel: Vector2) -> bool:
 			return [k.szene_i, k.schritt_i] != hier
 		if [k.szene_i, k.schritt_i] != hier or k.k3.laufende() != null:
 			return true
-	return await geh(ziel, 1.0)
+	_rueckweg = L2.duplicate()
+	_rueckweg.reverse()
+	_rueckweg.append(G.pfad[i1])
+	return await linie(L2) and await geh(ziel, 1.0)
 
 
 func _richtung(d: Vector3, vor: float, rechts := 0.0) -> Dictionary:
@@ -739,7 +754,7 @@ func _geschichte() -> void:
 			await _warte(func(): return [k.szene_i, k.schritt_i] != hier or k.phase == "film", 60)
 		elif b == "aktion:ritz_tor":
 			for z in ["ritz_1", "ritz_2", "ritz_3"]:
-				ok = ok and await _reise(O.ort(z)) and await _tun(z)
+				ok = ok and await _reise(O.ort(z)) and await _tun(z) and await linie(_rueckweg)
 			ok = ok and await _reise(k.k3.ritz._steh)
 			await _frames(4)
 			await druck()
@@ -767,6 +782,7 @@ func _geschichte() -> void:
 		print("     ", sz, " ", k.k3.szenen[sz].info())
 	pruef(k.k3.stuerze <= 2, "Mit guter Eingabe kaum Stürze (%d)" % k.k3.stuerze)
 	print("     Uhr am Ende %.2f, Stürze %d, Abzeichen %s" % [m.hour(), k.k3.stuerze, str(k.abzeichen.keys())])
+	pruef(k.abzeichen.has("hirtenschrift"), "Mit den drei Zeichen gibt es «hirtenschrift»")
 	pruef(not k.abzeichen.has("spurenleser"), "Ohne die Nischen gibt es deren Abzeichen nicht")
 
 
@@ -802,4 +818,5 @@ func _szenen() -> void:
 		var id := str(a["id"])
 		if not k.erledigt.has(id) and not id in ["ritz_1", "ritz_2", "ritz_3"]:
 			pruef(false, "Aktion der Geschichte erledigt: " + id)
-	pruef(k.abzeichen.size() == k.daten.ABZEICHEN.size(), "Alle Abzeichen erreichbar: %s" % str(k.abzeichen.keys()))
+	var fehlt: Array = k.daten.ABZEICHEN.keys().filter(func(a): return not k.abzeichen.has(a))
+	pruef(fehlt == ["hirtenschrift"], "Abzeichen: alle ausser «hirtenschrift» (dafür muss man die drei Zeichen lesen): %s" % str(k.abzeichen.keys()))
