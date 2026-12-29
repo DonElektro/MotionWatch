@@ -1,11 +1,11 @@
-Zeit: 29.12. 23:09
+Zeit: 29.12. 23:26
 Teil: Tablet und SpaceMouse (sim-64 bis sim-66) wird Sim 3.152.0
-Ampel: 🟡
-Prozent: 60
-Macht gerade: Sim 3.152.0 wird auf GitHub geprüft
-Fertig: 29.12. 23:35 bis 30.12. 00:15, dann wird es dem Besitzer vorgelegt
+Ampel: 🟢
+Prozent: 90
+Macht gerade: Sim 3.152.0 ist ganz grün geprüft und liegt dem Besitzer vor
+Fertig: rund 20 Min. nach seiner Zustimmung
 Assistenten: 0
-Wartet auf Besitzer: nichts
+Wartet auf Besitzer: im Haupt-Chat Freigabe tippen: Sim 3.152.0 veröffentlichen, 1 Min.
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
