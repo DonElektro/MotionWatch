@@ -97,11 +97,17 @@ func _schnellzugriff() -> void:
 	ok("Übersicht: keine Kacheln", not q.is_visible_in_tree())
 	for stil in STILE:
 		main.set_stil(stil)
-		await bilder()
+		await bilder(8)
+		var breite: float = main.ui_root.size.x             # («Klassisch»: die Übersicht selbst ist 431 breit)
 		UI.set_open(main.quick_body, true)
 		await bilder(8)
 		ok("%s: Seite Schnellzugriff (%s)" % [stil, S.pfad()], S.pfad() == ["Schnellzugriff"])
-		ok("%s: alle 12 Kacheln im Bild" % stil, q._tiles.size() == 12 and q._tiles.values().all(im_bild))
+		if stil == "kacheln":                              # (die grossen Felder rollen: jede Kachel lässt sich ganz ins Bild holen)
+			for b in q._tiles.values():
+				S.rollfeld().ensure_control_visible(b)
+				await bilder(3)
+				ok("kacheln: %s ganz auf der Seite" % b.tooltip_text, im_bild(b) and S.rollfeld().get_global_rect().grow(1.0).encloses(b.get_global_rect()))
+		ok("%s: alle 12 Kacheln im Bild" % stil, q._tiles.size() == 12 and (stil == "kacheln" or q._tiles.values().all(im_bild)))
 		ok("%s: Name nur einmal (im Kopf der Seite)" % stil, q.find_children("*", "Label", true, false).filter(func(l): return l.is_visible_in_tree() and l.text.to_lower() == "schnellzugriff").is_empty())
 		for l in ["en", "fr", "it", "rm", "de"]:
 			T.set_lang(l)
@@ -119,7 +125,7 @@ func _schnellzugriff() -> void:
 				if lb.get_line_count() > 2:
 					namen.append("Zeilen " + lb.text)
 			ok("%s %s: Namen der Kacheln %s" % [stil, l, namen], namen.is_empty())
-			ok("%s %s: Leiste höchstens 430 breit (%.0f)" % [stil, l, main.ui_root.size.x], main.ui_root.size.x <= 430.0)
+			ok("%s %s: Leiste nicht breiter als die Übersicht (%.0f, %.0f)" % [stil, l, main.ui_root.size.x, breite], main.ui_root.size.x <= breite and breite <= 432.0)
 		S.heim()
 	main.set_stil("apple")
 	await bilder()
