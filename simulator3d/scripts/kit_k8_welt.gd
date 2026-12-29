@@ -33,6 +33,8 @@ var info_d := {}
 var fels_mt: ShaderMaterial
 var _fertig := false
 var _versteckt: Array = []
+var _lauer: Array = []                 # hidden when we came
+var _wieder := {}                      # of those: shown by the Bergtal in the meantime
 var _season_alt = null
 var _kugeln: Array = []
 var _absaetze: Array = []              # [point, normal] of ledges in the walls: plants
@@ -125,14 +127,32 @@ func _h(x: float, z: float) -> float:
 func _bergtal_weg() -> void:
 	"""the Bergtal is not drawn while one is behind the rock wall - except the ring of far mountains"""
 	for c in bt.tal.get_children():
-		if c == self or c == holder or not (c is Node3D) or not (c as Node3D).visible or str(c.name) == "kit_dinge" or c.name == "kit_dinge":
+		if c == self or c == holder or not (c is Node3D) or str(c.name).begins_with("kit_") or str(c.name).begins_with("maggie"):
 			continue
 		if c is MeshInstance3D and (c as MeshInstance3D).get_aabb().size.x > 5000.0 and (c as MeshInstance3D).mesh != Bt._apron_mesh:
 			continue                                         # (_far_mountains: 7,8 km wide)
+		if not (c as Node3D).visible:                            # hidden already - but the Bergtal may show it again (_bleibt_weg)
+			_lauer.append(c)
+			continue
 		(c as Node3D).visible = false
 		_versteckt.append([c, c.process_mode])
 		c.process_mode = Node.PROCESS_MODE_DISABLED
 	info_d["versteckt"] = _versteckt.size()
+
+
+func _bleibt_weg() -> void:
+	"""what the Bergtal shows again while we are here (rock teeth on the ridges, trees by distance) goes away again"""
+	var n := 0
+	for v in _versteckt:
+		if is_instance_valid(v[0]) and (v[0] as Node3D).visible:
+			(v[0] as Node3D).visible = false
+			n += 1
+	for c in _lauer:
+		if is_instance_valid(c) and (c as Node3D).visible:
+			(c as Node3D).visible = false
+			n += 1
+			_wieder[c] = true
+	info_d["wieder_weg"] = int(info_d.get("wieder_weg", 0)) + n
 
 
 func aufraeumen() -> void:
@@ -147,6 +167,11 @@ func aufraeumen() -> void:
 			(v[0] as Node3D).visible = true
 			(v[0] as Node).process_mode = v[1]
 	_versteckt.clear()
+	for c in _wieder:
+		if is_instance_valid(c):
+			(c as Node3D).visible = true
+	_wieder.clear()
+	_lauer.clear()
 	for a in tiere:
 		if is_instance_valid(a["n"]):
 			a["n"].queue_free()
@@ -235,7 +260,7 @@ func _farbe(x: float, z: float, D: float, s: float) -> Color:
 
 
 # trodden or bare ground: [place, place, r] (names of kit_k8_orte.gd)
-const KAHL := [["rast_feuer", "rast_feuer", 2.6], ["zeichen", "rast", 0.7], ["mauer_zeichen", "mauer_zeichen", 1.0], ["stamm_a", "stamm_a", 1.4], ["stamm_b", "stamm_b", 1.4],
+const KAHL := [["rast_feuer", "rast_feuer", 2.6], ["zeichen", "rast", 0.7], ["mauer_zeichen", "mauer_zeichen", 1.0], ["stamm_a", "stamm_a", 4.6], ["stamm_b", "stamm_b", 3.0],
 		["band_auf", "band_auf", 1.1], ["ritz_1", "ritz_1", 0.9], ["ritz_2", "ritz_2", 0.9], ["ritz_3", "ritz_3", 0.9], ["drehstein_1", "drehstein_3", 1.5], ["griffe_unten", "griffe_unten", 2.0],
 		["griffe_oben", "griffe_oben", 1.2], ["bruecke_a", "bruecke_a", 1.8], ["bruecke_b", "bruecke_b", 1.8], ["hoehle_ein", "hoehle_ein", 2.0]]
 var _kahl_l: Array = []
@@ -632,12 +657,12 @@ func _daecher() -> void:
 					continue
 				var D: float = G.abstand(p.x, p.y)
 				var tor := minf(p.distance_to(hp[0]), p.distance_to(hp[-1]) if not H[3] else INF)
-				if D < -3.6 or (h.x < 1.0 and tor > 7.5):
+				if D < -7.5 or (h.x < 1.0 and tor > 7.5):
 					continue
 				var b: float = G.boden(p.x, p.y)
 				var y := b + 3.0 + 0.62 * maxf(D, 0.0) + 0.5 * G._n2.get_noise_2d(p.x * 1.3 + 31.0, p.y * 1.3) + 0.55 * _zell.get_noise_3d(p.x, hi * 9.0, p.y) + 0.3 * _nz2.get_noise_2dv(p)
 				if D < 0.0:
-					y -= minf(-D * 0.2, 0.5)
+					y -= minf(-D * 0.2, 0.5) + 4.5 * smoothstep(-3.2, -7.5, D)    # behind the walls down: no sun comes in between
 				var vorn := smoothstep(0.7, -1.7, h.x)           # the brow over the mouth
 				y = lerpf(y, b + G.wert(p.x, p.y, 2) + 1.6, vorn * vorn * (0.55 + 0.45 * vorn))
 				if hi == G._hl.size() - 1:                         # the hole where the light comes in: a chimney
@@ -1314,6 +1339,7 @@ func _tiere_tick(dt: float) -> void:
 	if _tier_t > 0.0:
 		return
 	_tier_t = 1.0
+	_bleibt_weg()
 	var p = spieler_tal()
 	if p == null:
 		return
