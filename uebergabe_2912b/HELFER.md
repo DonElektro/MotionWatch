@@ -1,0 +1,9 @@
+# Grundregeln für Helfer des Simulator-Chats (zuerst lesen)
+1. Zuerst /home/claude/bk/REGELBLATT.md, dann CLAUDE.md, docs/regeln/Testen_CI.md (überfliegen) und die Köpfe von simulator3d/UEBERGABE.md in deinem Arbeitsordner lesen.
+2. Nur in deinem eigenen Arbeitsordner und Zweig arbeiten. Oft committen, jede Commit-Meldung endet mit [skip ci]. NICHT pushen, nichts auf GitHub starten, keine Termine, keine Daten in Artefakten, keine Nachrichten an andere Chats. Nie `git stash`, `reset --hard` oder `checkout` in fremden Ordnern, nie `push -f`.
+3. Rechner: 2 Kerne, 7 GB, drei Helfer gleichzeitig. Höchstens EIN Godot-Lauf pro Helfer, immer mit Zeitgrenze, nie die ganze Testreihe. Ein Test: `/home/claude/arbeit/test.sh <Arbeitsordner> <testname ohne .gd> _<dein Kürzel>` schreibt /home/claude/arbeit/<testname>_<Kürzel>.log (letzte Zeile «ENDE rc N»). Zeitangaben in Tests können wegen der Last danebenliegen, dann einmal allein wiederholen.
+4. Bilder: Muster in werkzeuge/spacemouse_test.gd (_bilder, _foto) mit xvfb-run, --rendering-driver opengl3, --fixed-fps 60, RenderingServer.render_loop_enabled nur für das Bild an. Bilder selbst ansehen (Read), nicht ins Projekt legen.
+5. Nichts entfernen. Nie einen Test abschwächen; Tests anpassen nur, wo sich das Verhalten nach Auftrag wirklich ändert, und das im Bericht nennen. Jeder neue Test muss mit der alten Fassung rot sein.
+6. Neue sichtbare Texte über T.t / T.f in de, dazu en, fr, it, rm in simulator3d/i18n/texte.json von Hand am passenden Ort einfügen (die Datei nicht neu sortieren), danach `python3 werkzeuge/sim_texte.py --pruefen` = 0 neu, 0 Lücken. «ss» statt «ß».
+7. Einstellungen werden über ids gespeichert und von MoveEye gelesen: bestehende ids nie ändern. Keine Namen, Orte, Gerätenamen. VERSION nie ändern.
+8. Unklar oder Widerspruch zum Auftrag: nicht raten, im Schlussbericht als Frage melden und den Rest fertig machen.
