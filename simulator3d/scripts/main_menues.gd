@@ -643,6 +643,12 @@ func _build_ui() -> void:
 	main.kids_seg = main.UI.segment("Kinder", "Erwachsene", not main.kids_on, func(adult): main._kids_switch(adult), true)   # 3D-3.69
 	main.kids_seg.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	main._mode_row.add_child(main.kids_seg)
+	var gb := Button.new()                                  # Nr. sim-62: hinüber zum Gamen (auch im Kinder-Modus da)
+	gb.name = "gamen"
+	gb.text = T.t("Gamen")
+	gb.tooltip_text = T.t("Nur das Spiel, ohne Bedienfeld und Fenster. Zurück: im Spielbereich ✕, dann «MoveEye testen».")
+	gb.pressed.connect(func(): main.gamen.waehlen("gamen"))
+	main._mode_row.add_child(gb)
 	se.tooltip_text = "Einfach: das Wichtigste (Szene, Zeit, Wetter, Besuch, Testen, Spiel-Assistent). «Experte» zeigt alle."
 	main.simple_note = main.UI.small("")                      # 3D-3.94: the explanation as a tooltip, no line of its own
 	main.simple_note.visible = false

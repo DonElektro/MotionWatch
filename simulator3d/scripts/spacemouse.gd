@@ -711,7 +711,7 @@ func _process(dt: float) -> void:
 				_stange(minf(dt, 0.1))
 	spiel.tick(minf(dt, 0.1))
 	_wechsel_halten()
-	bild.zeigen_ob(main.sm_bild_an and da() and (frei() or spiel.aktiv()))
+	bild.zeigen_ob(main.sm_bild_an and (main.spiel_anzeigen == "immer" or not preload("res://scripts/gamen.gd").weg(main)) and da() and (frei() or spiel.aktiv()))
 	if _hinweis != null and _hinweis.visible:
 		_hinweis.reset_size()                                 # die Höhe steht erst fest, wenn der Text umgebrochen ist
 		if t > _hinweis_bis:

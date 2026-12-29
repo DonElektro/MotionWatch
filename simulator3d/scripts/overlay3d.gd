@@ -54,7 +54,7 @@ func _process(dt: float) -> void:
 		l.visible = false
 	var on_z: bool = main.show_zones3d
 	var on_d: bool = main.show_det3d
-	if not (on_z or on_d) or main.cams.is_empty() or main.now() - main.mw_t > 4.0:
+	if not (on_z or on_d) or preload("res://scripts/gamen.gd").weg(main) or main.cams.is_empty() or main.now() - main.mw_t > 4.0:
 		return
 	var cam: Camera3D = main.cams[0]
 	var vs := Vector2(main.vps[0].size)

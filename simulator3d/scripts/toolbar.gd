@@ -524,7 +524,7 @@ func _versteckt() -> bool:
 	var h = main.get("handy")
 	if h != null and is_instance_valid(h) and bool(h.get("on")):
 		return true
-	return Ruhe.versteckt(main, self)
+	return Ruhe.versteckt(main, self) or preload("res://scripts/gamen.gd").weg(main)   # Nr. sim-62: beim Gamen
 
 
 func _maus_drin() -> bool:
