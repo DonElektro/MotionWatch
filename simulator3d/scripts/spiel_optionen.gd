@@ -12,7 +12,7 @@ const SEITEN := [["spiel", "Spiel", "flag"], ["steuerung", "Steuerung", "pad"], 
 
 
 static func bauen(p) -> void:
-	var v: VBoxContainer = p.neue_seite("optionen", T.t("Optionen"))
+	var v: Control = p.gitter(p.neue_seite("optionen", T.t("Optionen")))
 	for s in SEITEN:
 		var n := str(s[0])
 		var t := T.t(str(s[1]))
@@ -32,7 +32,7 @@ static func bauen(p) -> void:
 
 
 # ---- die Seiten ------------------------------------------------------------------------------------------------------------------------
-static func _wechsel(p, v: VBoxContainer) -> void:
+static func _wechsel(p, v: Control) -> void:
 	"""jederzeit zum ganzen Simulator und zurück (Besitzer 29.12.2026)"""
 	var m = p.main
 	var b: Button = p.knopf(v, "", "wrench", func():
@@ -155,8 +155,8 @@ static func wahl(p, v: Control, id: String, name_: String, werte: Array) -> VBox
 	o.add_theme_constant_override("separation", 4)
 	v.add_child(o)
 	p.text(o, name_, 15, UI.TXT)
-	var h: Container = HBoxContainer.new() if werte.size() < 4 else HFlowContainer.new()
-	for s in ["separation", "h_separation", "v_separation"]:
+	var h := HFlowContainer.new()                            # (lange Übersetzungen am Handy: der letzte Knopf rutscht auf die nächste Zeile)
+	for s in ["h_separation", "v_separation"]:
 		h.add_theme_constant_override(s, 4)
 	o.add_child(h)
 	var gruppe := ButtonGroup.new()
