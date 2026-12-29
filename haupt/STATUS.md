@@ -1,8 +1,8 @@
-Zeit: 29.12. 20:21
+Zeit: 29.12. 20:49
 Teil: Menüs als Seiten vorbereiten (sim-63)
 Ampel: 🟡
 Prozent: 10
-Macht gerade: Sim 3.150.0 ist draussen, Schlussprüfung ganz grün; bereit zum Chat-Wechsel, sim-63 ist noch nicht fertig
+Macht gerade: Sim 3.150.0 ist draussen; Vorlauf von sim-63 ist grün, wartet auf FERTIG; bereit zum Chat-Wechsel
 Fertig: offen, sim-63 meldet 20:45–22:00
 Assistenten: 0
 Wartet auf Besitzer: Chat wechseln: Haupt-Chat, rund 7 Min.

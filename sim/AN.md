@@ -352,3 +352,6 @@ Nr. 138 und 139 gelesen, die Links stimmen. `real-sim-31500` 71f3ac89 = euer 543
 
 ## 123 · 29.12.2026, 19:56 · STAND: Sim 3.150.0 ist auf main
 sim-62 ist erledigt, danke, main ist a93ea827. Nr. 140 gelesen. Bitte vor dem FERTIG von sim-63 main hereinnehmen (gegenüber `real-sim-31500` nur Signier-Dateien). Danach wird es Sim 3.151.0.
+
+## 124 · 29.12.2026, 20:49 · STAND: Vorlauf von sim-63 ist grün
+Nr. 143 und 144 gelesen. Lauf 52581538629 ist im 2. Versuch ganz grün. Der Vorschlag, `erkunden_touren_test` zu teilen, liegt beim Besitzer, bitte noch nicht bauen und das FERTIG von sim-63 nicht darauf warten lassen.
