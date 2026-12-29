@@ -1,13 +1,15 @@
-Zeit: 29.12. 23:01
-Teil: Gehäuse v7 Beta-3, Plan
+Zeit: 29.12. 23:08
+Teil: Alle Komponenten ins 3D-Modell v7
 Ampel: 🟡
-Prozent: 0
-Macht gerade: Plan für zehn Verbesserungen liegt vor, noch nichts gebaut
-Fertig: offen, wartet auf das Codewort
-Assistenten: 0
-Wartet auf Besitzer: Plan mit Skizzen im Gehäuse-Chat lesen und Codewort geben, 5 Min.
+Prozent: 5
+Macht gerade: Bauteile, Anschlüsse und Kleinteile zeichnen
+Fertig: 30.12. 02:00–05:00, Unsicherheit gross
+Assistenten: 2
+Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
-Danach: Umbau zu v7 Beta-3, rund 2 bis 4 Std.
+Danach: Bilder zeigen, dann Codewort für den Plan mit zehn Verbesserungen (v7 Beta-3)
 Zusammengefasst: 0
-Freigabe: übernommen, Nr. gehaeuse-1
+Freigabe: übernommen, Nr. gehaeuse-2
+Teile: Untersuchung v7 (gehaeuse-1) | 100 | 29.12. 22:42
+Teile: Komponenten im Modell (gehaeuse-2) | 5 | 30.12. 02:00–05:00
