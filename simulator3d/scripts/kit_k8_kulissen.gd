@@ -249,7 +249,7 @@ func _wasserfall(bp: Vector2, d: Vector2, oben: float, unten: float, breite: flo
 	"""water leaps over an edge at bp, falling away from d"""
 	var q := Vector2(-d.y, d.x)
 	var h := oben - unten
-	var weit := 1.25 + 0.05 * h
+	var weit := 1.6 + 0.16 * h                                # well clear of the bulges
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var L := []
@@ -697,12 +697,12 @@ func _trocken(L: Array, h: float, oben := 0.0) -> void:
 				vor = Vector2.INF
 				continue
 			var g: float = G.boden(p.x, p.y)
-			var hm: float = h * (1.0 - oben * clampf(0.4 + 1.6 * w._nz.get_noise_2d(p.x * 2.5, p.y * 2.5), 0.0, 1.0))
+			var hm: float = h * (1.0 - oben * clampf(0.25 + 1.3 * w._nz.get_noise_2d(p.x * 2.5, p.y * 2.5), 0.0, 1.0))
 			var y := 0.0
 			var reihe := 0
 			while y < hm:
 				var q := p + t * (schritt * 0.5 * (reihe % 2)) + Vector2(rng.randf_range(-0.05, 0.05), rng.randf_range(-0.05, 0.05))
-				bl.append([Vector3(q.x, g - 0.08 + y, q.y), atan2(-t.y, t.x) + rng.randf_range(-0.22, 0.22), rng.randf_range(0.33, 0.42) * (schritt / 0.5) ** 0.6])
+				bl.append([Vector3(q.x, g - 0.08 + y, q.y), atan2(-t.y, t.x) + rng.randf_range(-0.22, 0.22), rng.randf_range(0.29, 0.47) * (schritt / 0.5) ** 0.6])
 				y += 0.19 * (schritt / 0.5) ** 0.6
 				reihe += 1
 			if hin % 2 == 0:
@@ -739,7 +739,7 @@ func _steinhaufen(bl: Array, weit: float) -> void:
 	"""set stones: flat blocks without a body of their own"""
 	var xs := []
 	for e in bl:
-		xs.append(Transform3D(Basis(Vector3.UP, float(e[1])).scaled(Vector3(1.15, 0.78, 0.95) * float(e[2])), e[0]))
+		xs.append(Transform3D(Basis(Vector3.UP, float(e[1])).scaled(Vector3(1.25, 1.15, 1.1) * float(e[2])), e[0]))
 	w._mm(_stein_netz(1, Vector3(1.05, 0.45, 0.85)), xs, fels_l, weit, true)
 	tris += xs.size() * 80
 
@@ -769,8 +769,8 @@ func _mauern() -> void:
 	var q: Vector2 = G.quer(k)
 	var li: float = G.strahl(c, -q, 24.0)
 	var re: float = G.strahl(c, q, 24.0)
-	_trocken([c - q * 1.7, c - q * li], 1.25, 0.5)
-	_trocken([c + q * 1.7, c + q * re], 1.25, 0.4)
+	_trocken([c - q * 1.7, c - q * li], 1.5, 0.45)
+	_trocken([c + q * 1.7, c + q * re], 1.6, 0.3)
 	for sd in [-1.0, 1.0]:
 		var p: Vector2 = c + q * 1.45 * sd
 		_netz(_stehstein(2.5, 0.36, 41 + int(sd)), Vector3(p.x, G.boden(p.x, p.y), p.y), stein_mt, 110.0)
@@ -783,7 +783,7 @@ func _mauern() -> void:
 	var L := []
 	for i in range(21):
 		L.append(m0 + Vector2.from_angle(zu + 0.36 + (TAU - 0.72) * i / 20.0) * 4.1)
-	_trocken(L, 1.35, 0.35)
+	_trocken(L, 1.5, 0.3)
 	w.kahl_extra.append([m0, 1.8])
 	# a second wall going up the pasture
 	_trocken([Vector2(-1246.5, -98.5), Vector2(-1244.0, -89.5), Vector2(-1246.0, -88.0)], 1.0, 0.7)
@@ -944,7 +944,7 @@ func _zapfen_netz() -> ArrayMesh:
 			var g := TAU * i / n
 			var rr := r * (1.0 + 0.14 * sin(g * 3.0 + t * 4.0))
 			zp.append(Vector3(cos(g) * rr, 0.12 - 1.12 * t, sin(g) * rr))
-			zc.append(Color(0.44, 0.37, 0.28).lerp(Color(0.80, 0.72, 0.58), clampf(t * 0.8 + 0.25 * sin(t * 21.0), 0.0, 1.0)))
+			zc.append(Color(0.20, 0.165, 0.12).lerp(Color(0.40, 0.34, 0.25), clampf(t * 0.8 + 0.25 * sin(t * 21.0), 0.0, 1.0)))
 		P.append(zp)
 		C.append(zc)
 	var st := _gitter(P, C, true)
@@ -1258,7 +1258,7 @@ func _rutsche() -> void:
 		var g := rng.randf_range(0.07, 0.2) + 0.35 * am * pow(rng.randf(), 4.0)
 		var xf := Transform3D(Basis.from_euler(Vector3(rng.randf_range(-0.4, 0.4), rng.randf() * TAU, rng.randf_range(-0.4, 0.4))).scaled(Vector3(g, g * 0.75, g)), Vector3(p.x, G.boden(p.x, p.y) - g * 0.1, p.y))
 		(gr if g > 0.24 else kl).append(xf)
-	var hell: Material = fels_l if lite else Streu.rock_mat(m, Color(0.62, 0.55, 0.44), false)
+	var hell: Material = fels_l if lite else Streu.rock_mat(m, Color(0.50, 0.42, 0.30), false)
 	w._mm(_stein_netz(0, Vector3(1.0, 0.8, 0.9)), kl, hell, 60.0)
 	w._mm(Streu.rock_mesh("karst1"), gr, hell, 90.0, true)
 	# trees the last slide took with it
@@ -1405,22 +1405,31 @@ func _dreiseit(r: float, h: float, saat: int) -> SurfaceTool:
 # ---- 8 the wall with the holds ------------------------------------------------------------------------------------------------------------
 func _griffe() -> void:
 	var y0: float = O.boden("griffe_unten")
+	var griff_mt: Material                                     # paler, warmer than the wall: one sees the way up
+	if lite:
+		griff_mt = StandardMaterial3D.new()
+		(griff_mt as StandardMaterial3D).albedo_color = Color(0.62, 0.48, 0.3)
+	else:
+		griff_mt = tafel_mt.duplicate()
+		(griff_mt as ShaderMaterial).set_shader_parameter("tint", Vector3(0.95, 0.72, 0.44))
+		(griff_mt as ShaderMaterial).set_shader_parameter("moos_k", 0.0)
+		m.ground_mats.append(griff_mt)
 	for i in range(1, 10):
 		var g: Vector3 = O.griff(i)
 		var n := _knoten("griff_%d" % i, Vector2(g.x, g.z), g.y)
 		var P := []
 		var C := []
-		for e in [[0.25, 0.03], [0.1, 0.13], [-0.04, 0.17], [-0.14, 0.15], [-0.2, 0.08], [-0.21, 0.01]]:   # out of the wall (−x)
+		for e in [[0.3, 0.1], [0.1, 0.2], [-0.08, 0.2], [-0.2, 0.17], [-0.3, 0.11], [-0.33, 0.01]]:   # out of the wall (−x)
 			var zp := PackedVector3Array()
 			var zc := PackedColorArray()
 			for k in range(9):
 				var a := TAU * k / 9.0
 				var u: float = 1.0 + 0.3 * w._nz2.get_noise_3d(cos(a) * 4.0 + i * 13.0, sin(a) * 4.0, float(e[0]) * 9.0)
 				zp.append(Vector3(e[0], sin(a) * float(e[1]) * u * 0.8 - 0.05, cos(a) * float(e[1]) * u * 1.6))
-				zc.append(Color(1.3, 0.0, 0.0))
+				zc.append(Color(1.75, 0.0, 0.0))
 			P.append(zp)
 			C.append(zc)
-		_netz(_gitter(P, C, true), Vector3.ZERO, tafel_mt, 90.0, true, n)
+		_netz(_gitter(P, C, true), Vector3.ZERO, griff_mt, 90.0, true, n)
 	for k in range(2):
 		var g: Vector3 = O.griff([3, 6][k])
 		var y := y0 + float(O.GRIFF_ABSATZ[k])
@@ -1610,7 +1619,7 @@ func _hoehle() -> void:
 	var sp := SpotLight3D.new()
 	sp.position = Vector3(o.x + 1.0, gy + 13.5, o.y + 1.2)
 	sp.light_color = Color(1.0, 0.88, 0.62)
-	sp.light_energy = 9.0
+	sp.light_energy = 26.0
 	sp.spot_range = 20.0
 	sp.spot_angle = 15.0
 	sp.spot_attenuation = 0.6
@@ -1619,8 +1628,8 @@ func _hoehle() -> void:
 	sp.distance_fade_begin = 55.0
 	sp.distance_fade_length = 15.0
 	w.holder.add_child(sp)
-	sp.look_at_from_position(sp.position, Vector3(o.x, gy, o.y), Vector3.FORWARD)
-	w._licht_punkt(Vector3(o.x, gy + 1.6, o.y), Color(1.0, 0.86, 0.62), 1.6, 10.0)
+	sp.rotation = Vector3(-PI * 0.5 + 0.08, 0.0, 0.0)
+	w._licht_punkt(Vector3(o.x, gy + 1.6, o.y), Color(1.0, 0.86, 0.62), 3.4, 13.0)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for lage in range(3):
@@ -1629,7 +1638,7 @@ func _hoehle() -> void:
 			for t in [[0, 0], [1, 0], [0, 1], [0, 1], [1, 0], [1, 1]]:
 				var a: float = TAU * (i + t[0]) / 24.0
 				var r: float = lerpf(2.7, 1.7, t[1]) * f
-				st.set_color(Color(1.0, 0.86, 0.6) * lerpf(0.0, 0.085, t[1]))
+				st.set_color(Color(1.0, 0.86, 0.6) * lerpf(0.0, 0.05, t[1]))
 				st.add_vertex(Vector3(o.x + cos(a) * r + 0.8 * t[1], gy + 0.05 + 11.5 * t[1], o.y + sin(a) * r + 0.9 * t[1]))
 	var mt := StandardMaterial3D.new()
 	mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
