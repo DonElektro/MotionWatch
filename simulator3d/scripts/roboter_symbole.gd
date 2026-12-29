@@ -58,6 +58,12 @@ const SYM := {
 		+ "<circle cx=\"12\" cy=\"10\" r=\"1.8\" F/><circle cx=\"19\" cy=\"7\" r=\"1.8\" F/>"
 		+ "<path d=\"M5 5L12 3.5L19 7L12 10L5 12M5 5L12 10M5 12L12 3.5\" stroke-width=\"1.1\"/>"
 		+ "<path d=\"M8 21L10 15.5M16 21L14 15.5\"/><path d=\"M9 15.5H15\" stroke-width=\"2.4\"/>",
+	# ---- Grösse, Power-Mode, Springen (Nr. sim-67): der Roboter vor dem grössten Umriss, Blitz, Bogen über den Boden ----------
+	"groesse_1": "<rect x=\"3\" y=\"14.5\" width=\"6\" height=\"2.6\" rx=\"1\"/><path d=\"M4.2 17.1V20.5M7.8 17.1V20.5\"/><path d=\"M2 3.5H22V20.5\" stroke-width=\"1\" stroke-dasharray=\"1.6 1.8\"/>{boden}",
+	"groesse_2": "<rect x=\"3\" y=\"9.5\" width=\"11\" height=\"4\" rx=\"1.3\"/><path d=\"M5 13.5V20.5M12 13.5V20.5\"/><path d=\"M2 3.5H22V20.5\" stroke-width=\"1\" stroke-dasharray=\"1.6 1.8\"/>{boden}",
+	"groesse_4": "<rect x=\"2.5\" y=\"3.5\" width=\"19\" height=\"7\" rx=\"1.8\" stroke-width=\"2.4\"/><path d=\"M5.5 10.5V20.5M18.5 10.5V20.5\" stroke-width=\"2.4\"/>{boden}",
+	"power": "<path d=\"M13.5 2.5L5.5 13.5H11.5L10 21.5L18.5 10H12.5Z\" stroke-width=\"2\"/>",
+	"sprung": "<rect x=\"8\" y=\"5\" width=\"9\" height=\"3.2\" rx=\"1.2\"/><path d=\"M9.5 8.2L7 11M15.5 8.2L18 11\"/><path d=\"M2.5 19C5 9.5 9 13 12 13S19.5 11 21.5 18\" stroke-width=\"1.1\" stroke-dasharray=\"1.6 1.8\"/><path d=\"M19.6 16.6L21.6 18.4L22.8 16\" stroke-width=\"1.3\"/>{boden}",
 	# ---- Ring --------------------------------------------------------------------------------------------------------------
 	"ring": "<path d=\"M12 4L17.7 6.3L20 12L17.7 17.7L12 20L6.3 17.7L4 12L6.3 6.3Z\" stroke-width=\"2.8\"/>"
 		+ "<path d=\"M12 4V1.5M20 12H22.5M12 20V22.5M4 12H1.5\" stroke-width=\"1.3\"/>",

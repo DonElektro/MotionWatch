@@ -24,8 +24,9 @@ var VORAUS := 0.032                     # s: so weit setzt er die Füsse beim La
 var FEDER_T := 0.341                    # s
 
 # 2 × und 4 ×: gleiche Bewegung, aber die Physik rechnet dort feiner (mehr Schritte pro Sprung) - darum eigene gesuchte Werte
-const WERTE := ["STOSS", "KRAFT", "DUCK_H", "DUCK_X", "SCHRAEG", "NICK", "KP", "KD", "VORN", "HINTEN", "LANDE_H", "FEDER_H", "FEDER_T", "VORAUS"]
-const GROSS := {2: {}, 4: {}}
+const WERTE := [&"STOSS", &"KRAFT", &"DUCK_H", &"DUCK_X", &"SCHRAEG", &"NICK", &"KP", &"KD", &"VORN", &"HINTEN", &"LANDE_H", &"FEDER_H", &"FEDER_T", &"VORAUS"]
+const GROSS := {2: {&"DUCK_X": 0.06, &"SCHRAEG": 0.751, &"NICK": 0.4, &"KP": 1.154, &"KD": 0.0, &"STOSS": 2.88, &"KRAFT": 1.013, &"VORN": -0.0, &"HINTEN": 0.034, &"DUCK_H": 0.155, &"LANDE_H": 0.356, &"FEDER_H": 0.267, &"FEDER_T": 0.253, &"VORAUS": 0.038},
+		4: {&"DUCK_X": 0.052, &"SCHRAEG": 0.9, &"NICK": 0.302, &"KP": 0.711, &"KD": 0.0, &"STOSS": 3.0, &"KRAFT": 1.236, &"VORN": 0.018, &"HINTEN": 0.0, &"DUCK_H": 0.141, &"LANDE_H": 0.333, &"FEDER_H": 0.27, &"FEDER_T": 0.163, &"VORAUS": 0.005}}
 const GROSS_HOCH := {2: {}, 4: {}}
 
 var b                                  # roboter_pro_bewegung.gd

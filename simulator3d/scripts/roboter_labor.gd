@@ -2210,16 +2210,16 @@ func _page_kraft(pg: VBoxContainer) -> void:
 	pg.add_child(gr)
 	for v in MODELL.GROESSEN:
 		var gv: float = v
-		var b := _button(gr, "%d ×" % int(gv), func(): set_groesse(gv))
+		var b := _button(gr, "%d ×" % int(gv), func(): set_groesse(gv), false, "groesse_%d" % int(gv))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.tooltip_text = T.t("Gewicht, Kraft und Tempo wachsen mit. Er steht danach neu am Start.")
 		_w["groesse_%d" % int(gv)] = b
-	var pb := _button(pg, T.t("Power-Mode"), func(): set_power(not power))
+	var pb := _button(pg, T.t("Power-Mode"), func(): set_power(not power), false, "power")
 	pb.tooltip_text = T.t("Stärkere und schnellere Antriebe, die Gelenke leuchten")
 	_w["power_btn"] = pb
 	var sn := spezial_name()
 	if sn != "":
-		_w["spezial_btn"] = _button(pg, sn, func(): spezial())
+		_w["spezial_btn"] = _button(pg, sn, func(): spezial(), false, "sprung" if pro() else "ring_rollen")
 	pg.add_child(UI.small(T.t("Gewicht, Kraft und Tempo wachsen mit. 4 × ist rund 64-mal so schwer. Bei 1 × ohne Power-Mode ist alles so echt wie bisher.")))
 	_paint_kraft()
 
