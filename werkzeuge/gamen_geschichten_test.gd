@@ -473,7 +473,7 @@ func _zu_fuss(h, sp) -> void:
 	await pause("Hospiz zu Fuss", func(): return h._card, sp.b_ii, ["zum_lager", "zum_morgen", "fenster_zeigen"])
 	pruef(sp._geht(), "Hospiz zu Fuss: nach der Pause ist man noch unterwegs")
 	await taste(KEY_ESCAPE)
-	pruef(await _bis(func(): return not m.explore.on, 3.0) and not h.paused, "Hospiz zu Fuss: Esc führt zurück zum Lager, nicht in die Pause")
+	pruef(await _bis(func(): return not m.explore.on, 3.0) and not h.paused, "Hospiz zu Fuss: Esc führt zurück zum Lager, nicht in die Pause", [m.explore.on, h.paused, m.explore.is_processing_input(), p.camp._frage if "_frage" in p.camp else "", felder(root, [])])
 	pruef(not p.leisten_haken.has(sp.leiste_aus), "Hospiz: der Haken beim Erkunden ist wieder weg")
 	await _warte(0.4)
 
