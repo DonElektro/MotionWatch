@@ -1,18 +1,19 @@
-Zeit: 29.12. 02:23
-Teil: Sim 3.145.0, SpaceMouse Paket 2
+Zeit: 29.12. 02:46
+Teil: Sim 3.146.0, Jahreszeiten
 Ampel: 🟡
-Prozent: 97
-Macht gerade: Sim 3.145.0 wird veröffentlicht
-Fertig: rund 02:40–02:50, Unsicherheit klein
+Prozent: 85
+Macht gerade: Sim 3.146.0 in der Prüfung, Schlussprüfung von Sim 3.145.0 auf main läuft
+Fertig: rund 03:20–03:45, Unsicherheit mittel
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
-Danach: Jahreszeiten (sim-58) und Szene laden (sim-59) nacheinander; Messung zu haupt-57, dann haupt-63; Wechsel des Haupt-Chats bei der nächsten Pause
+Danach: Szene laden (sim-59); Messung zu haupt-57, dann haupt-63; Wechsel des Haupt-Chats bei der nächsten Pause
 Zusammengefasst: 1
-Freigabe: übernommen, Nr. haupt-81, haupt-82, haupt-84, haupt-85 (alle fertig) und haupt-86
-Teile: Sim 3.145.0 | 97 | wird veröffentlicht
+Freigabe: übernommen, Nr. haupt-81, haupt-82, haupt-84, haupt-85 und haupt-86 (alle fertig)
+Teile: Sim 3.146.0 Jahreszeiten | 85 | Prüfung läuft
+Veröffentlicht: Sim 3.145.0 | 29.12. 02:43 | SpaceMouse auch für Spiele, Geschichten und Menüs
 Veröffentlicht: Sim 3.144.0 | 29.12. 00:45 | SpaceMouse: alle Tasten belegt, Bild der Maus, eigene Belegung
 Veröffentlicht: MoveEye 5.44.0 | 28.12. 22:20 | Spurlos vom iPad starten
 Veröffentlicht: Radiofenster | 28.12. 20:12 | zeigt den Stand auf dem Sperrbildschirm
@@ -20,6 +21,7 @@ Veröffentlicht: MoveEye 5.43.0 | 28.12. 19:04 | neues Spiel Spurlos in der Spie
 Veröffentlicht: MoveEye 5.42.1 | 28.12. 00:25 | drei kleine Fehler: Karte, Tagebuch, Glut
 Veröffentlicht: Sim 3.143.0 | 28.12. 16:45 | Knopf «Tests erlaubt», drei Testrechner
 Veröffentlicht: Gehäuse 6.3.7 | 14.12. 14:50 | Hinweis zum Servo-Typ
+Test: SpaceMouse in Spielen und Menüs | wenn du magst | Schritte in sim/VON.md Nr. 111, 5 Min.
 Test: Text absichtlich an den falschen Chat senden | wenn du magst | er sagt nur, wohin er gehört, 1 Min.
 Test: Stand auf dem Sperrbildschirm | wenn du magst | Radio starten, Handy sperren, hinschauen, 2 Min.
 Test: Spurlos mit iPad und zwei Handys spielen | wenn du magst | am iPad «Raum als Monitor öffnen», rund 10 Min.

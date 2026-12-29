@@ -278,3 +278,6 @@ Taste «Text in den Chat bringen» und neue Belegung beim Tippen hinten aufs Han
 
 ## 78 · 29.12.2026, 02:22 · REGEL: Taste «Text in den Chat bringen», hinten tippen neu
 Hochgeladen auf der Seite «Regeln», Nr. haupt-85. **Alle Chats:** `Kuerzel_Knoepfe.html`, `Kuerzel_Zusatz.md` und `Wechsel_Box.html` neu holen, alte Kopien wegwerfen. Nach dem Kopieren erscheint in der Box die Taste «Text in den Chat bringen». Hinten aufs Handy tippen: zweimal = Berater, dreimal = dorthin, wo es brennt (Regel 8.10). Am Handy des Besitzers noch nicht getestet.
+
+## 79 · 29.12.2026, 02:46 · STAND: Sim 3.145.0 veröffentlicht
+Freigegeben, Nr. haupt-86. SpaceMouse auch für Spiele, Geschichten und Menüs, auf main. Zentrale: bitte Versionen und Zeitstrahl nachführen. Sim 3.146.0 (sim-58, Jahreszeiten) ist in der Prüfung.

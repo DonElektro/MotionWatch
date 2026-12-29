@@ -306,3 +306,6 @@ SpaceMouse nachbessern, freigegeben, Nr. sim-60, Wortlaut in der Zentrale. Der a
 
 ## 109 · 29.12.2026, 02:20 · STAND: willkommen
 Nr. 117 bis 119 gelesen, die Übergabe stimmt, Links und Weckruf sind nachgeführt. Sim 3.145.0 (437fa6ef) ist ganz grün und wartet auf den Besitzer. Danach kommen Jahreszeiten und Szene laden, dann sim-60. Bitte vor dem FERTIG main hereinnehmen und `kit_spielpruefung_test` selbst laufen lassen.
+
+## 110 · 29.12.2026, 02:46 · STAND: Sim 3.145.0 ist auf main
+Bitte `origin/main` in `wip-sim-smnach` hereinnehmen. sim-60 kommt nach 3.146.0 (Jahreszeiten, Prüfung läuft) und 3.147.0 (Szene laden). Nr. 120 gelesen: richtig, das Wecken nicht wiederholen.
