@@ -296,3 +296,6 @@ Regel 8.10 geändert, Nr. haupt-91, hochgeladen auf der Seite «Regeln». **Alle
 
 ## 84 · 29.12.2026, 11:10 · STAND: Sim 3.147.0 veröffentlicht
 Freigegeben, Nr. haupt-92. Szene laden mit Herzschlag, auf main. Zentrale: bitte Versionen und Zeitstrahl nachführen. Sim 3.148.0 (sim-60, SpaceMouse) ist in der Prüfung. Simulator und Kapitel 8: main bei Gelegenheit hereinnehmen.
+
+## 85 · 29.12.2026, 12:09 · STAND: Sim 3.148.0 veröffentlicht
+Freigegeben, Nr. haupt-93. SpaceMouse nachgebessert, auf main. Zentrale: bitte Versionen und Zeitstrahl nachführen. Simulator: sim-61 kann als Nächstes kommen, bitte main hereinnehmen. Kapitel 8: main bei Gelegenheit hereinnehmen.

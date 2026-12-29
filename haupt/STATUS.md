@@ -1,18 +1,19 @@
-Zeit: 29.12. 11:52
-Teil: Sim 3.148.0, SpaceMouse nachbessern
+Zeit: 29.12. 12:09
+Teil: Sim 3.149.0, Start (sim-61)
 Ampel: 🟡
-Prozent: 97
-Macht gerade: Sim 3.148.0 wird veröffentlicht
-Fertig: rund 12:07–12:15, Unsicherheit klein
+Prozent: 10
+Macht gerade: wartet auf sim-61 vom Simulator-Chat, Schlussprüfung von Sim 3.148.0 auf main läuft
+Fertig: rund 14:00–15:30, Unsicherheit gross
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
-Danach: sim-61 bis sim-63, Kapitel 8; haupt-63 ab 2. Januar; Wechsel des Haupt-Chats bei der nächsten Pause
+Danach: sim-62, sim-63, Kapitel 8; haupt-63 ab 2. Januar; Wechsel des Haupt-Chats bei der nächsten Pause
 Zusammengefasst: 1
-Freigabe: übernommen, Nr. haupt-86 bis haupt-92 (alle fertig) und haupt-93
-Teile: Sim 3.148.0 SpaceMouse | 97 | wird veröffentlicht
+Freigabe: übernommen, Nr. haupt-86 bis haupt-93 (alle fertig)
+Teile: Sim 3.149.0 Start | 10 | wartet auf den Simulator-Chat
+Veröffentlicht: Sim 3.148.0 | 29.12. 12:07 | SpaceMouse: Fahren mit MENU, Schalter zuoberst, kein Flackern
 Veröffentlicht: Sim 3.147.0 | 29.12. 11:08 | Szene laden mit Herzschlag, das Fenster schliesst danach
 Veröffentlicht: Sim 3.146.0 | 29.12. 10:14 | Jahreszeiten mit einem Schieber, im Winter liegt von selbst Schnee
 Veröffentlicht: Sim 3.145.0 | 29.12. 02:43 | SpaceMouse auch für Spiele, Geschichten und Menüs
@@ -23,6 +24,7 @@ Veröffentlicht: MoveEye 5.43.0 | 28.12. 19:04 | neues Spiel Spurlos in der Spie
 Veröffentlicht: MoveEye 5.42.1 | 28.12. 00:25 | drei kleine Fehler: Karte, Tagebuch, Glut
 Veröffentlicht: Sim 3.143.0 | 28.12. 16:45 | Knopf «Tests erlaubt», drei Testrechner
 Veröffentlicht: Gehäuse 6.3.7 | 14.12. 14:50 | Hinweis zum Servo-Typ
+Test: SpaceMouse fahren | wenn du magst | Schritte in sim/VON.md Nr. 122, 3 Min.
 Test: Szene laden | wenn du magst | Schritte in sim/VON.md Nr. 113, 2 Min.
 Test: Schieber Jahreszeit | wenn du magst | Schritte in sim/VON.md Nr. 112, 3 Min.
 Test: SpaceMouse in Spielen und Menüs | wenn du magst | Schritte in sim/VON.md Nr. 111, 5 Min.
