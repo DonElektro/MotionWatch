@@ -26,6 +26,7 @@ var _bereit := false
 var _offen := false                # fenster_zeigen(true): alles kurz zurück
 var _ruht := "-"                   # solange start_wahl noch genau das ist, gilt «testen» (ohne != "")
 var _vorher := {}                  # was vor dem Verstecken zu sehen war
+var _panel_vor := false                                    # mitten im Spiel «Fenster zeigen»: war vorher das Bedienfeld da?
 var _spiel_war := ""
 var _leer := 0.0
 var _nach_messung := false         # das Startbild ging wegen einer Messung zu
@@ -242,7 +243,10 @@ func _anderes() -> bool:
 
 # ---- der Rahmen ------------------------------------------------------------------------------------------------------------
 func _verstecken() -> void:
-	_vorher = {"panel": main.ui_root.visible or (main.handy != null and main.handy.on), "handy_sim": main.phone.visible}
+	# nach «Fenster zeigen» mitten im Spiel gilt der Stand von vor dem Gamen, nicht das, was das Spiel gerade versteckt hat
+	var panel: bool = main.ui_root.visible or (main.handy != null and main.handy.on) or (_spiel_war != "" and _panel_vor)
+	_vorher = {"panel": panel, "handy_sim": main.phone.visible}
+	_panel_vor = false
 	if main.handy != null and main.handy.on:
 		main.handy.ruhig()
 
@@ -251,6 +255,7 @@ func _zurueckgeben() -> void:
 	"""alles genau wie vor dem Gamen; mit «Fenster zeigen» das Bedienfeld auf jeden Fall"""
 	var v := _vorher
 	_vorher = {}
+	_panel_vor = _offen and bool(v.get("panel", true))
 	if main.handy != null and main.handy.on:
 		return
 	main.phone.visible = bool(v.get("handy_sim", false))
