@@ -3707,6 +3707,12 @@
   "it": "Non c’è una mappa di questo luogo.",
   "rm": "Per quest lieu na datti nagina charta."
  },
+ "Für den Finger: grössere Schrift und Zeilen, breiter Balken, Listen durch Wischen schieben.": {
+  "en": "For your finger: larger text and rows, wide scroll bar, move lists by swiping.",
+  "fr": "Pour le doigt : texte et lignes plus grands, barre large, listes à faire glisser.",
+  "it": "Per il dito: testo e righe più grandi, barra larga, elenchi da scorrere.",
+  "rm": "Per il det: scrittira e lingias pli grondas, trav larga, glistas per stritgar."
+ },
  "Gamen": {
   "en": "Play",
   "fr": "Jouer",

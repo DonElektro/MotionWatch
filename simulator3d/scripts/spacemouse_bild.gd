@@ -61,7 +61,11 @@ func zeigen_ob(an: bool) -> void:
 	var vs := get_viewport().get_visible_rect().size
 	var kn := clampf(minf(vs.x * 0.36 / GR.x, vs.y * 0.36 / GR.y), 0.6, 1.5)
 	var oben := vs.y * 0.42 if vs.x < 600.0 else vs.y - GR.y * kn - 84.0      # (Handy: über dem Steuerkreuz)
-	if sm.spiel.figur() != null:                             # als Figur: über dem kleinen Kompass
+	var ebene := get_parent() as CanvasLayer                 # Nr. sim-66: in den Geschichten unter ihren Anzeigen, so verdeckt es nichts davon
+	var soll: int = {"kit": 114, "maggie": 59}.get(sm.spiel.geschichte(), 69)
+	if ebene != null and not gross and ebene.layer != soll:
+		ebene.layer = soll
+	if sm.spiel.figur() != null or sm.spiel.geschichte() != "":   # als Figur: über dem kleinen Kompass
 		oben = vs.y * 0.36
 	if l != null:                                            # im Labor zwischen der Info und der Knopfreihe
 		var ib: Control = l._w["info_box"]
