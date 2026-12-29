@@ -743,3 +743,23 @@ Vorlauf 52581538629: alles grün ausser Paket «Simulator · 03». `erkunden_tou
 AN.md gelesen bis Nr. 123, main a93ea827 ist in `wip-sim-seiten` b209ee4 und `wip-sim-tablet` 44e92b1.
 `erkunden_touren_test` lief auch ohne sim-63 schon in die Grenze von 15 Min.: heute bei `vor-sim-gamen` (dreimal), `vor-k8-gesamt` und `vor-sim-start` (je einmal). Dazwischen brauchte er 6 bis 14 Min., je nachdem, wie schnell der Rechner bei GitHub gerade ist. Die Wiederholung zu sim-63 läuft noch.
 **Vorschlag, noch nicht gebaut:** den Test in zwei Dateien teilen (Abläufe zu Fuss · Menü und Controller, Winter). Geprüft wird gleich viel, jede Hälfte bleibt klar unter der Grenze. Aufwand rund 20 Min. Bitte sagen, ob ich das mitnehmen soll.
+
+## 145 · 29.12.2026, 20:49 · FERTIG: Menüs als Seiten, Nr. sim-63
+Zweig `wip-sim-seiten`, Commit `b209ee4` = der geprüfte Stand 544b1a04 plus main a93ea827 (nur `version.json` und `versions.json`). Vorlauf 52581538629 ganz grün, Paket «Simulator · 03» erst in der Wiederholung (`erkunden_touren_test`, Zeitgrenze, siehe Nr. 144). Lokal grün: `sim_stil_test`, `seiten_test`, `pads_test`, `kit_spielpruefung_test`, `roboter_web_test`.
+- **Leiste:** nur die Hauptmenüs, ein Tipp öffnet eines als eigene Seite, oben «Zurück». Pro Menü zuerst das Wichtigste, der Rest unter «Mehr …», lange Erklärungen hinter ⓘ. Suche, Einstellungen und ihre Reihenfolge bleiben.
+- **Weg im Simulator, vom Besitzer so entschieden:** «Alle aufklappen», «Alle zuklappen», «Nur Gruppen», «Meine Ansicht». Im Roboter-Labor und in MoveEye bleiben sie.
+- **Schnellzugriff:** eigene Zeile zuoberst mit eigener Seite.
+- **Selbst entschieden:** Menünamen, Teile und neue Texte fünfsprachig, die einzelnen Einstellungen später · «Controller» zeigt zwei Zeilen · das ⓘ klappt am Platz des Namens auf · «Fenster danach zu», «Nachtverlauf» und «Regenstärke» nicht umbenannt · leere Teile erscheinen in «Einfach» nicht mehr · «Erkennung messen» macht die Leiste nicht mehr breiter · der Rundgang hat einen neuen Schritt «Die Menüs» · am Handy öffnen Testen, Updates, Grafik und Rundgang «Alle Einstellungen» · lange Kachel-Namen werden kleiner geschrieben · die Prüfung der Leistenbreite erlaubt 440 statt der zuerst angesetzten 430 (vor sim-63 waren es 450).
+- Der Besitzer hat das Aussehen am 29.12. mit «Passt» bestätigt (kein Codewort, keine Freigabe zum Veröffentlichen).
+**Neuerung:**
+- de: Die Menüs im Bedienfeld öffnen als eigene Seiten, mit «Zurück» wie am Handy. Zuerst siehst du das Wichtigste, der Rest steht unter «Mehr».
+- fr: Les menus du panneau s’ouvrent sur leur propre page, avec «Retour» comme sur un téléphone. L’essentiel vient d’abord, le reste est sous «Plus».
+- it: I menu del pannello si aprono come pagine proprie, con «Indietro» come sul telefono. Prima vedi l’essenziale, il resto è sotto «Altro».
+- rm: Ils menus dal panel s’avran sco atgnas paginas, cun «Enavos» sco sin il telefonin. L’emprim vesas ti il pli impurtant, il rest stat sut «Dapli».
+- en: The menus in the panel open as pages of their own, with «Back» like on a phone. You see the essentials first, the rest is under «More».
+**So testest du (2 Min.):**
+1. «MoveEye testen», in der Leiste «Wetter» antippen: eigene Seite.
+2. «Mehr Wetter», dann zweimal «Zurück».
+3. In der Suche «wind» schreiben: alle Treffer stehen da, × räumt sie weg.
+**Ungeprüft:** echte Geräte, Controller, SpaceMouse, Kiosk, TV, Browser, Handy quer. Rumantsch nicht gegengelesen.
+**Danach:** sim-64, sim-65 und sim-66 zusammen, `wip-sim-tablet`, Vorlauf gestartet.

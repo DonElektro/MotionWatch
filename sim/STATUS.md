@@ -1,20 +1,20 @@
-Zeit: 29.12. 20:25
-Teil: Menüs als Seiten (sim-63)
+Zeit: 29.12. 20:49
+Teil: Tablet und SpaceMouse im Spiel (sim-64 bis sim-66)
 Ampel: 🟡
-Prozent: 96
-Macht gerade: Menüs als Seiten: ein Testpaket wird wiederholt. Tablet und SpaceMouse im Spiel gebaut, lokal grün
-Fertig: 29.12. 20:45–22:00, Unsicherheit gross, ein Test läuft in die Zeitgrenze
+Prozent: 82
+Macht gerade: Menüs als Seiten fertig gemeldet. Tablet und SpaceMouse im Spiel werden auf GitHub geprüft
+Fertig: 29.12. 21:45–23:30, Unsicherheit mittel, wartet auf die Prüfung
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
-Danach: Schalter «Tablet» und SpaceMouse im Spiel (sim-64, sim-65, sim-66)
+Danach: Bilder dem Besitzer zeigen, FERTIG melden
 Zusammengefasst: 0
 Freigabe: übernommen, Nr. sim-61, sim-62, sim-63, sim-64, sim-65, sim-66
 Teile: Start (sim-61) | 100 | 29.12. 14:17
 Teile: Knopf Gamen (sim-62) | 100 | 29.12. 17:29
-Teile: Menüs als Seiten (sim-63) | 96 | 29.12. 20:45–22:00
-Teile: Tablet, SpaceMouse (sim-64 bis 66) | 80 | 29.12. 21:30–23:30
+Teile: Menüs als Seiten (sim-63) | 100 | 29.12. 20:49
+Teile: Tablet, SpaceMouse (sim-64 bis 66) | 82 | 29.12. 21:45–23:30
 Veröffentlicht: Sim 3.148.0 | 29.12. 12:09 | SpaceMouse nachgebessert
 Veröffentlicht: Sim 3.144.0 | 29.12. 00:45 | SpaceMouse: alle Tasten belegt, Bild der Maus, eigene Belegung
 Veröffentlicht: Sim 3.143.0 | 28.12. 16:44 | drei Testrechner, Schalter «Tests erlaubt»
