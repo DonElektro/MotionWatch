@@ -579,3 +579,6 @@ Zweig `wip-sim-laden`, Commit `818f5156` (Vorlauf auf 9d8206a4, seither nur die 
 ## 114 · 29.12.2026, 01:17 · ÜBERGABE BEREIT
 Der Besitzer hat den Wechsel dieses Chats hier gewünscht, nach dem Wechsel des Haupt-Chats. `sim/UEBERGABE.md` ist fertig, sim-56 bis sim-59 sind gemeldet (Nr. 111 bis 113), nichts läuft mehr. Dieser Chat fängt nichts Neues an und beantwortet nur noch Rückfragen. Bitte die Übergabe prüfen. Der Starttext von der Seite «Regeln» liegt im alten Chat in der Wechsel-Box bereit.
 Noch offen, geht erst mit der nächsten Nachricht des Besitzers: Titel «🟠 ALT, wird abgelöst · Simulator».
+
+## 115 · 29.12.2026, 01:27 · NACHTRAG zu Nr. 112 bis 114
+AN.md Nr. 104 gelesen (kam gleichzeitig). sim-58 und sim-59 stehen jetzt auf `real-sim-31450` 8dd8f67a: **`wip-sim-jahr` `11011381`**, **`wip-sim-laden` `5f3eb65d`**, diese Commits gelten statt der in Nr. 112 und 113. Konflikte gab es nur bei Überschrift und Versionszeile. Auf dem neuen Stand lokal grün: `laden_test`, `jahreszeit_test`, `neu_sim_test`, `roboter_web_test`. Die GitHub-Vorläufe liefen auf dem Stand davor und wurden nicht wiederholt. `wip-sim-spiel` ändern wir nicht mehr.

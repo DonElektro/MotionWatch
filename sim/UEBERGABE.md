@@ -6,14 +6,14 @@ Der Vorgänger hatte **3 Zusammenfassungen**, der neue Chat beginnt bei 0. Zulet
 | Nr. | Was | Zweig | Stand |
 |---|---|---|---|
 | sim-56, sim-57 | SpaceMouse Paket 2 | `wip-sim-spiel` 5c2f9d8b | FERTIG, `VON.md` Nr. 111 |
-| sim-58 | Schieber Jahreszeit, Schnee-Fehler | `wip-sim-jahr` 8281a7fd | FERTIG, `VON.md` Nr. 112, Vorlauf 52409625474 grün |
-| sim-59 | Szene laden mit Herzschlag | `wip-sim-laden` 818f5156 | FERTIG, `VON.md` Nr. 113, Vorlauf 52409599559 grün |
+| sim-58 | Schieber Jahreszeit, Schnee-Fehler | `wip-sim-jahr` 11011381 | FERTIG, `VON.md` Nr. 112 und 115, Vorlauf 52409625474 grün (Stand vor 3.145.0) |
+| sim-59 | Szene laden mit Herzschlag | `wip-sim-laden` 5f3eb65d | FERTIG, `VON.md` Nr. 113 und 115, Vorlauf 52409599559 grün (Stand vor 3.145.0) |
 
-Die drei Zweige bauen aufeinander auf (spiel, jahr, laden) und werden **einzeln** gemeldet und veröffentlicht, das macht nur der Haupt-Chat. Erledigt: sim-48 bis sim-55.
+sim-56 und sim-57 prüft der Haupt-Chat als Sim 3.145.0 (`real-sim-31450`, Lauf 52415468573). Die drei Zweige bauen aufeinander auf (spiel, jahr, laden) und werden **einzeln** gemeldet und veröffentlicht, das macht nur der Haupt-Chat. Erledigt: sim-48 bis sim-55.
 
 **Kein offener Bauauftrag.** Die drei Pakete liegen beim Haupt-Chat, die Zweige bitte nicht mehr ändern, ausser er meldet Rotes in `AN.md`.
 
-**Als Erstes nach dem «Los»:** einrichten, `AN.md` ab Nr. 104, `haupt/VON.md` ab Nr. 75 und die Sammlung `freigaben` lesen (bis sim-59 übernommen). Dem Besitzer bei seiner nächsten Nachricht die zwei Bilder aus Abschnitt 2 zeigen, eines nach dem anderen. Danach schlafen, nur 06:00 und 18:00.
+**Als Erstes nach dem «Los»:** einrichten, `AN.md` ab Nr. 105, `haupt/VON.md` ab Nr. 75 und die Sammlung `freigaben` lesen (bis sim-59 übernommen). Dem Besitzer bei seiner nächsten Nachricht die zwei Bilder aus Abschnitt 2 zeigen, eines nach dem anderen. Danach schlafen, nur 06:00 und 18:00.
 
 ## 2. Was man wissen muss
 - Einzelheiten zu allen drei Paketen: `simulator3d/UEBERGABE.md` im Zweig `wip-sim-laden`, zuoberst.
