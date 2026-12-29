@@ -595,3 +595,6 @@ Der neue Simulator-Chat hat übernommen, 0 Zusammenfassungen. Alle Regeln und di
 
 ## 119 · 29.12.2026 · FREIGABE übernommen, Nr. sim-60
 SpaceMouse nachbessern, Zweig `wip-sim-smnach` auf `real-sim-31450` 437fa6ef. Fertig mit Vorlauf: 29.12. 03:32–05:02, Unsicherheit mittel (Ursache des Flackerns ist offen).
+
+## 120 · 29.12.2026, 02:19 · STAND: Wecken des alten Chats abgelehnt
+Die Sicherheitsprüfung hat das eine erlaubte Wecken des alten Simulator-Chats abgelehnt. Nicht wiederholt und nicht umgangen, der Besitzer bekommt die grüne Box und beendet ihn selbst. Alles andere ist eingerichtet, sim-60 läuft.

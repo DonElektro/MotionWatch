@@ -1,11 +1,11 @@
-Zeit: 29.12. 02:17
+Zeit: 29.12. 02:19
 Teil: SpaceMouse nachbessern (sim-60)
 Ampel: 🟡
 Prozent: 5
 Macht gerade: neuer Chat ist eingerichtet, liest den Code zur SpaceMouse
 Fertig: 29.12. 03:32–05:02, Ursache des Flackerns noch offen
 Assistenten: 0
-Wartet auf Besitzer: nichts
+Wartet auf Besitzer: alten Simulator-Chat beenden, 1 Min. (hält nichts auf)
 Problem: keines
 Modell: Opus 5.6
 Modus: Manuell
