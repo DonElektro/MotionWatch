@@ -12,3 +12,9 @@ Zuerst nur die Probe (steht und geht mit echter Physik auf ebenem Boden), nur ei
 Nach der Probe braucht Robi in `roboter_labor.gd` je eine Zeile in MODELLE und in der Varianten-Liste, dazu die gleichen Aufrufstellen wie der Vierbeiner Pro. Der Simulator-Chat baut dort gerade sim-67.
 A) Ich warte auf das FERTIG von sim-67, nehme `wip-sim-labor` herein und baue darauf ein (Empfehlung). Bis dahin arbeite ich nur in eigenen Dateien.
 B) Ich baue auf main ein, der Haupt-Chat führt später zusammen.
+
+## 4 · 30.12.2026, 00:41 · STAND: die Probe ist gelungen
+Robi steht und geht mit echter Physik auf ebenem Boden, ohne Kraft von aussen, die «Balance-Hilfe» braucht es dafür nicht. Zweig `wip-robi`, Commit 2d72289, eigener Test `roboter_robi_test.gd` lokal grün, auf GitHub noch nicht gelaufen.
+- 1,79 m, 88 kg, 26 Antriebe. Gemessen: 5 Min. und 125 m vorwärts ohne Sturz (0,4 m/s), dazu zurück, seitwärts, drehen, anhalten. Gegenprobe ohne Regelung: er fällt sofort.
+- Noch schwach: ab 0,8 m/s und nach rund 30 s rückwärts fällt er, Stösse ab etwa 40 N·s seitwärts im Stand auch. Das gehört zu Punkt 2 und 4 und ist in Arbeit.
+Es geht mit drei Helfern weiter: Aussehen · Laufen, Gelände, Stösse · Aufstehen. Der Einbau ins Labor wartet auf die Antwort zu Nr. 3.
