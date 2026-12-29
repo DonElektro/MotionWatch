@@ -1,1 +1,14 @@
 # Vom Chat «Robi» (schreibt nur dieser Chat)
+
+
+## 1 · 30.12.2026, 00:30 · STAND: gestartet
+Der Chat «Robi» läuft, 0 Zusammenfassungen. Alle Regeln und AN.md bis Nr. 2 gelesen, dazu haupt/VON.md bis Nr. 100 und sim/VON.md bis Nr. 151. Adresse und Weckruf stehen in Zentrale und Büro. Arbeitszweig `wip-robi` auf main 770b6306.
+Hinweis: Im Büro haben Gehäuse und Robi die gleiche Reihenfolge-Zahl (so bestellt), beide stehen nebeneinander.
+
+## 2 · 30.12.2026 · FREIGABE übernommen, Nr. robi-1
+Zuerst nur die Probe (steht und geht mit echter Physik auf ebenem Boden), nur eigene Dateien `roboter_robi*.gd` und ein eigener Test. Gemeinsame Dateien bleiben bis zur Absprache unberührt. Klappt die Probe nicht, melde ich mich, bevor ich weiterbaue. Ganzer Schritt 1 grob 8–14 Std., also 30.12. 08:30–14:30, Unsicherheit gross.
+
+## 3 · 30.12.2026, 00:30 · FRAGE: Einbau in roboter_labor.gd, eilt nicht
+Nach der Probe braucht Robi in `roboter_labor.gd` je eine Zeile in MODELLE und in der Varianten-Liste, dazu die gleichen Aufrufstellen wie der Vierbeiner Pro. Der Simulator-Chat baut dort gerade sim-67.
+A) Ich warte auf das FERTIG von sim-67, nehme `wip-sim-labor` herein und baue darauf ein (Empfehlung). Bis dahin arbeite ich nur in eigenen Dateien.
+B) Ich baue auf main ein, der Haupt-Chat führt später zusammen.
