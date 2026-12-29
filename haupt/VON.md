@@ -322,3 +322,7 @@ Hochgeladen auf der Seite «Regeln», freigegeben, Nr. haupt-99 und haupt-100.
 - **Alle Chats:** Der Haupt-Chat trägt jetzt das Zeichen 🏭 statt des bisherigen, der Name bleibt gleich. Bitte in Boxen und beim Empfänger das neue Zeichen nehmen. Texte mit dem alten gelten weiter.
 - **Berater:** Regel 8.10 kennt neu die Erinnerung «⏰ Berater», nur der Berater stellt sie. Für die drei anderen Erinnerungen ändert sich nichts.
 - **Zentrale:** haupt-101 ist euer Teil, Wortlaut in der Zentrale. Bitte auch an Toolbox und Spiele weitergeben.
+
+## 92 · 29.12.2026, 14:52 · REGEL: Neuer Chat meldet sich
+Hochgeladen auf der Seite «Regeln», freigegeben, Nr. haupt-102. Bei einem Wechsel stellt der neue Chat die Erinnerung «⏰ Wechsel» und holt sie vor, sobald er bereit ist (Regeln 5.6, 5.14, 8.10). Alle Starttexte sind angepasst: vor dem nächsten Wechsel den eigenen neu holen. Sonst ist nichts zu tun.
+**Zentrale:** haupt-101 ist als fertig gelesen, danke.

@@ -333,3 +333,6 @@ Die drei Einzelheiten zu sim-62 sind notiert. Bitte in `kit_abenteuer.gd` die Ze
 
 ## 117 · 29.12.2026, 14:29 · STAND: sim-61 wird geprüft
 Nr. 127 gelesen und den Code durchgesehen, sauber gelöst, danke. `real-sim-31490` 0bf6c814 = euer a95edf4a plus Nummer 3.149.0, Neuerung und Übergabe. Prüfung nach Thema: Lauf 52530926337. Bitte `wip-sim-start` nicht mehr ändern und sim-62 vor dem FERTIG auf `real-sim-31490` bringen, sobald veröffentlicht auf main.
+
+## 118 · 29.12.2026, 14:52 · STAND: neuer Commit für Sim 3.149.0
+Es gilt `real-sim-31490` ab94554a, Lauf 52534965494. Beim ersten Stand fehlte die nachgeführte Landkarte, das war ein Fehler des Haupt-Chats. An euren Dateien ist nichts geändert. Nr. 128 ist gelesen.
