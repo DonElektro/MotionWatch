@@ -1863,7 +1863,10 @@ func _pause_zeile() -> String:
 	var t := T.t("%d von 4 Jahreszeiten geschafft. Gespeichert wird an jedem Rastplatz.", [done_count()])
 	if region != "" and _resume_phase in WALK:
 		_paint_tasks()
-		t += "\n\n" + _hud_title.text + "\n" + _hud_tasks.text
+		if _ui.size.y > 200.0 and _ui.size.y < 500.0:       # Handy quer: in einer Zeile, sonst rutschen die Knöpfe hinaus
+			t += "\n" + _hud_title.text + ": " + _hud_tasks.text.replace("\n", " · ")
+		else:
+			t += "\n\n" + _hud_title.text + "\n" + _hud_tasks.text
 	return t
 
 
