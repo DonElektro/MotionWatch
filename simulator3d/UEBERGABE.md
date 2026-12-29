@@ -1,10 +1,10 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 29.12.2026 · Version **3.146.0** · MoveEye **5.44.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 29.12.2026 · Version **3.147.0** · MoveEye **5.44.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
-## DANACH (Nr. sim-59): «… wird geladen» mit Herzschlag, das Fenster schliesst danach
+## NEU 3.147.0 (real-sim-31470, 29.12.2026; Nr. sim-59): «… wird geladen» mit Herzschlag, das Fenster schliesst danach
 - `scripts/laden.gd` (`main.laden`): `platz_laden()` zeigt die Anzeige, baut wie bisher in einem Stück und nimmt sie weg, sobald drei Bilder der neuen Welt da sind. `set_scene()` allein
   (Geschichten, Spiele, Trailer, Tests) bleibt ohne Anzeige und liefert weiter eine fertige Szene.
 - Der Herzschlag läuft, weil oft gerufene Stellen `Laden.puls()` / `Laden.oft()` aufrufen (höchstens alle 40 ms ein Bild, nur 2D). **Neue grosse Bauteile:** zwischen den Teilen
