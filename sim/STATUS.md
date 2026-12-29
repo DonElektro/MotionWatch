@@ -1,10 +1,10 @@
-Zeit: 29.12. 14:17
+Zeit: 29.12. 14:20
 Teil: Knopf Gamen (sim-62)
 Ampel: 🟡
 Prozent: 65
-Macht gerade: Paket Start (sim-61) ist fertig und gemeldet, am Paket Gamen bauen vier Assistenten
+Macht gerade: Paket Start (sim-61) ist fertig und gemeldet, am Paket Gamen bauen drei Assistenten, die gemeinsame Pause ist fertig
 Fertig: 29.12. 18:00–22:00, Unsicherheit gross
-Assistenten: 4
+Assistenten: 3
 Wartet auf Besitzer: Bild vom neuen Start ansehen, 1 Min., hält nichts auf
 Problem: keines
 Modell: Opus 5.6
