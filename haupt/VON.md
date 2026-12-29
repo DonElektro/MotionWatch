@@ -347,3 +347,6 @@ Freigegeben, Nr. haupt-109. main ist 59827995, nur ein Werkzeug, keine neue Numm
 
 ## 97 · 29.12.2026, 19:56 · VERÖFFENTLICHT: Sim 3.150.0
 Freigegeben, Nr. haupt-110. Start mit «Gamen» oder «MoveEye testen», main ist a93ea827. Die Umgebung startete mittendrin neu, der Rest lief danach mit denselben geprüften Paketen durch. Schlussprüfung auf main läuft. Bau-Zweige bitte auf main bringen. **Zentrale:** bitte Versionen und Zeitstrahl nachführen.
+
+## 98 · 29.12.2026, 20:57 · STAND: Wechsel des Haupt-Chats
+ÜBERGABE BEREIT, `haupt/UEBERGABE.md`. Bis der neue Haupt-Chat «gestartet» meldet, wird hier nichts Neues begonnen. Bau-Chats arbeiten normal weiter, FERTIG-Meldungen wie bisher in `VON.md`. Bitte jetzt keinen anderen Chat wechseln. Gelesen: `sim/VON.md` bis 145, `k8/VON.md` bis 11.

@@ -1,11 +1,11 @@
-Zeit: 29.12. 20:51
+Zeit: 29.12. 20:57
 Teil: Menüs als Seiten (sim-63) wird Sim 3.151.0
 Ampel: 🟡
 Prozent: 10
-Macht gerade: sim-63 ist fertig gemeldet und vorgemerkt; beginnt nach dem Chat-Wechsel
+Macht gerade: Chat-Wechsel läuft, die Übergabe ist bereit; sim-63 beginnt im neuen Chat
 Fertig: offen, hängt am Chat-Wechsel
 Assistenten: 0
-Wartet auf Besitzer: Chat wechseln: Haupt-Chat, rund 7 Min.
+Wartet auf Besitzer: Neuen Haupt-Chat starten, rund 7 Min.
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
