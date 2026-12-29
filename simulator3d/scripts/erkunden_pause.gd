@@ -153,10 +153,10 @@ func _angaben() -> Dictionary:
 	var als_figur: bool = ex.person_on()
 	var extras := []
 	if als_figur:
-		extras = [[T.t("Camp"), "tree", _dann(func(): person.camp.menu(true)), false, "camp"],
+		extras = [[T.t("Camp"), "tent", _dann(func(): person.camp.menu(true)), false, "camp"],
 				[T.t("Rucksack"), "box", _dann(func(): person.sachen.menu(true)), false, "rucksack"],
 				[T.t("Figur gestalten"), "person", _dann(func(): ex.figur_gestalten(true)), false, "figur"],
-				[T.t("Mover"), "car", _dann(func(): ex.set_person(false)), false, "wechsel"],
+				[T.t("Mover fahren"), "car", _dann(func(): ex.set_person(false)), false, "wechsel"],
 				[T.t("Person steuern") if person.hund.steuert else T.t("Hund steuern"), "person",
 						_dann(func(): person.hund.umschalten(not person.hund.steuert)), false, "hund"]]
 	elif ex.person_ok():

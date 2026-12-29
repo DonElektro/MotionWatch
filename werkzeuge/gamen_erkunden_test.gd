@@ -341,7 +341,7 @@ func _mover() -> void:
 	var p = ex.person
 	ex.frei_erkunden()
 	await wait(0.5)
-	await _extra("Mover")
+	await _extra("Mover fahren")
 	await wait(0.5)
 	ok("im Mover: Leiste weg, «II» da", ex.on and not ex.person_on() and not ex.visible and p.ruhe.knopf.visible)
 	var a: Vector3 = main.rig.position
@@ -403,8 +403,8 @@ func _handy() -> void:
 
 
 # ---- Karte des Grossvaters -------------------------------------------------------------------------------------------------------
-func _kapitel_los() -> bool:
-	main.control({"action": "kit", "do": "start", "kapitel": 1, "rolle": "tochter", "name": "Nina", "touch": false, "kette": false, "speichern": false})
+func _kapitel_los(finger := false) -> bool:
+	main.control({"action": "kit", "do": "start", "kapitel": 1, "rolle": "tochter", "name": "Nina", "touch": finger, "kette": false, "speichern": false})
 	await bis(func(): return main.kit != null and main.kit.running and main.kit.phase in ["spiel", "film"])
 	for i in 60:
 		if main.kit.phase == "film":
@@ -499,13 +499,14 @@ func _bilder(o: String) -> void:
 
 
 func _bilder_kapitel(o: String) -> void:
-	await _kapitel_los()
 	for g in [["pc", PC], ["handy", HANDY]]:
-		await gross(g[1])
-		main.kit.hud.touch = g[0] == "handy"
+		await gross(g[1])                                    # (am Handy beginnt das Kapitel schon in dieser Grösse)
+		await _kapitel_los(g[0] == "handy")
 		await wait(1.0)
 		await _foto("%s/kapitel1_%s.png" % [o, g[0]])
 		main.kit.pause(true)
 		await wait(0.5)
 		await _foto("%s/kapitel1_%s_pause.png" % [o, g[0]])
 		main.kit.pause(false)
+		main.kit.stop()
+		await wait(1.0)
