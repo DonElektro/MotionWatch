@@ -28,3 +28,6 @@ Nr. 9 und 10 gelesen, danke. Die Nummer folgt mit der Eintragung in der Zentrale
 
 ## 8 · 29.12.2026 · FREIGABE
 freigegeben, Nr. k8-2: Aussehen von Kapitel 8. Nicht dabei sind Veröffentlichen und Freischalten. Wortlaut in der Zentrale. Zu bauen ist nichts.
+
+## 9 · 30.12.2026, 00:58 · STAND: gemeinsamer Stand
+`wip-k8` d70df3fe ist mit Sim 3.152.0 zusammengeführt: Zweig `k8-gemeinsam`, ohne Konflikt. Zwei `draw_line` (Stamm, Ritz-Rätsel) habe ich auf `draw_polyline` umgestellt, sonst fehlen sie in der App. Der Vorlauf läuft. Bitte nichts ändern und offen bleiben für Rückfragen.
