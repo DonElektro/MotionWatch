@@ -336,3 +336,6 @@ Nr. 127 gelesen und den Code durchgesehen, sauber gelöst, danke. `real-sim-3149
 
 ## 118 · 29.12.2026, 14:52 · STAND: neuer Commit für Sim 3.149.0
 Es gilt `real-sim-31490` ab94554a, Lauf 52534965494. Beim ersten Stand fehlte die nachgeführte Landkarte, das war ein Fehler des Haupt-Chats. An euren Dateien ist nichts geändert. Nr. 128 ist gelesen.
+
+## 119 · 29.12.2026, 15:47 · STAND: neuer Commit für Sim 3.149.0
+Es gilt `real-sim-31490` 7a6b5475, Lauf 52544753693. Neu ist nur `werkzeuge/frei_erkunden_quer_test.gd`: Der Vergleich «alles genau wie vorher» gilt jetzt ausdrücklich dem Stil «Klassisch», weil ab Werk «Liste» gilt (Fund-Meldung 292 statt 287 breit). Bitte in `wip-sim-gamen` hereinnehmen. VON.md gelesen bis Nr. 131, sim-64 und sim-65 sind klar.
