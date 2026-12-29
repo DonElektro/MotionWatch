@@ -109,7 +109,12 @@ func _run() -> void:
 		var sub: Label = b.get_meta("sub")
 		ok("%s: graue Zeile grau" % nm, sub.get_theme_color("font_color") == main.UI.MUT)
 		if nm != "Kameras":                                  # (only pictures inside: no line)
-			ok("%s: graue Zeile zeigt, was drin ist («%s»)" % [nm, sub.text], sub.visible and sub.text != "" and sub.text.split(", ").size() <= 3)
+			var zeile := sub.text                              # Nr. sim-63: ein kurzer Name darf selbst ein Komma haben («Karte, Livebild») und zählt einmal
+			for tb in main.sub_bodies:
+				var kurz := str(tb.get_meta("anzeige", ""))
+				if kurz.contains(", ") and b.is_ancestor_of(tb):
+					zeile = zeile.replace(kurz, "·")
+			ok("%s: graue Zeile zeigt, was drin ist («%s»)" % [nm, sub.text], sub.visible and sub.text != "" and zeile.split(", ").size() <= 3)
 		ok("%s: zu beim Start (▸)" % nm, not b.visible)
 		var r := card.get_global_rect()
 		ok("%s: Kopf kompakt (%.0f px hoch)" % [nm, r.size.y], r.size.y <= 50.0)
