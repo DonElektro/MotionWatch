@@ -171,7 +171,7 @@ func gleich(was: String, a: Array, b: Array) -> void:
 		if a[i] != b[i]:
 			n += 1
 			if n <= 4:
-				errs.append("%s, Teil %d:\n      vorher  %s\n      nachher %s" % [was, i, a[i], b[i]])
+				errs.append("%s, Teil %d: | vorher  %s | nachher %s" % [was, i, a[i], b[i]])
 	if n > 4:
 		errs.append("%s: %d Unterschiede" % [was, n])
 

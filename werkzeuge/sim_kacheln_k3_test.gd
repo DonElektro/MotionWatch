@@ -342,7 +342,8 @@ func aussen(m: String, g: String) -> Array:
 	elif m == "kinder":                                       # (built while everything has its width)
 		main.kids._build()
 		await ruhe(14)
-	elif m in ["maggie", "hospiz"]:                          # (from «Klassisch» to «Liste» the card keeps some points of air: as small as it can)
+	elif m in ["maggie", "hospiz", "werkstatt", "werkseite"]: # (from «Klassisch» to «Liste» the card keeps some points of air: as small as it can;
+		# werkstatt: the title of «Liste» is wider, fenster_waechter.gd takes the air away only at its next look, up to a second later)
 		_win.reset_size()
 		await ruhe(6)
 	var l := abbild(bild_von(m))

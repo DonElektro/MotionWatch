@@ -612,7 +612,7 @@ func _knopf_zeigen(card: Control, text: String) -> bool:
 		if text != "" and bt.text.find(text) >= 0:
 			b = bt
 			break
-		if text == "" and bt.has_theme_stylebox_override("normal") and bt.get_theme_stylebox("normal").bg_color == UI.ACC:
+		if text == "" and UI.ist_haupt(bt):
 			b = bt
 			break
 	if b == null:

@@ -114,7 +114,15 @@ func ohne_ort(a: Array) -> Array:
 	return l
 
 
+var _log: Array = []
+
+
 func bild(m: String) -> Array:
+	if m == "log":                                         # (every change of the look writes an entry, others leave the list: always the same ones)
+		main.mehr.protokoll.set_process(false)
+		if _log.is_empty():
+			_log = main.mehr.protokoll.items.duplicate(true)
+		main.mehr.protokoll.items = _log.duplicate(true)
 	var w := await auf(m)
 	if m == "feedback":                                    # (its check boxes know their height only when it opens again, in every style)
 		w = await auf(m)
