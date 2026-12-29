@@ -506,7 +506,7 @@ Lagen. Schlüssel = Dateiname in `klang/stimmen/`.
 | figur | Dialog | Und da ist noch ein Kreis. Und dort. Und dort drüben auch. | ja | `82a81169661c` · `4305ffc00d7f` |
 | blinki | Dialog | Versteckte Täler auf dieser Karte: mehrere. Auf meiner: keines. Ich brauche eine neue Karte. | ja | `4aea31a09998` |
 | figur | Dialog | Heute keines mehr. Heute schauen wir nur. | ja | `47ec69dc03c1` · `30120b2f1f67` |
-| maggie | Dialog | (Maggie legt sich in den Lichtfleck und macht die Augen zu.) | bleibt stumm |  |
+| maggie | Dialog | (Maggie steht im Lichtfleck und macht die Augen zu.) | bleibt stumm |  |
 | blinki | Code | Drei Steine, drei Zeichen. Links der Kreis, in der Mitte die Punkte, rechts der Strich. | ja | `f18b5c6f8765` |
 | blinki | Code | Jedes Zeichen kommt genau einmal vor. Unterwegs sind sie in den Fels geritzt, der Reihe nach. | ja | `8e0e6d637fc9` |
 
