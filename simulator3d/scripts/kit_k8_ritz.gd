@@ -83,7 +83,7 @@ class Zeichen extends Control:
 				for i in range(3):
 					draw_circle(c + Vector2(0, -r * 0.72).rotated(TAU * i / 3.0), d * 0.85, farbe)
 			2:
-				draw_line(c + Vector2(0, r * 1.1), c - Vector2(0, r * 1.1), farbe, d, true)
+				draw_polyline(PackedVector2Array([c + Vector2(0, r * 1.1), c - Vector2(0, r * 1.1)]), farbe, d, true)
 			_:
 				var f := get_theme_default_font()
 				var g := int(r * 1.7)
