@@ -286,6 +286,13 @@ func _pc() -> void:
 		await foto("pc")
 		await pause("PC", func(): return l.menu_box, l.pause_btn, [])
 		pruef(l.active, "Spiel am PC: die Runde läuft noch")
+	l._open_menu()
+	var hz: CheckButton = l.menu_box.seiten["spiel"].find_child("game_heart", true, false)
+	var hz0 := bool(m.game_heart)
+	hz.button_pressed = not hz0
+	pruef(bool(m.game_heart) != hz0, "Spiel am PC, Optionen › Spiel: «Herzschlag» schaltet die Einstellung")
+	hz.button_pressed = hz0
+	l._close_menu()
 	await groesse(GROESSEN[0])
 	m.entdecken.set_process(true)
 	m.spiel_anzeigen = "immer"

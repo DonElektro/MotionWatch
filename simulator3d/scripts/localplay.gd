@@ -780,7 +780,9 @@ func _open_menu() -> void:
 	if menu_box != null:
 		return
 	menu_box = Pause.bauen(main, {"spiel": "runde", "zeile": T.t("Die Runde läuft weiter."), "weiter": _close_menu,   # Nr. sim-62: überall gleich
-			"ende": func(): GA.ende(main, stop), "text": func(): return help_l.text, "extras": [], "spielstand": false, "optionen": {}})
+			"ende": func(): GA.ende(main, stop), "text": func(): return help_l.text, "extras": [], "spielstand": false,
+			"optionen": {"spiel": [GA.schalter("game_heart", T.t("Herzschlag, wenn die Kamera dich gleich sieht (Handy vibriert)"), bool(main.game_heart),
+					func(v: bool): main.control_set("game_heart", v))]}})       # (wirkt sofort; die übrigen Regeln gelten je Runde: Spiel-Assistent)
 	add_child(menu_box)
 	card.visible = false
 	pause_btn.visible = false
