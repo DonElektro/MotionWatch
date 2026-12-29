@@ -36,3 +36,7 @@ echten Einstellungen nicht lesen.
 Probe; `Click` bleibt auch dann der feste Wert, wenn im gelesenen Text eine andere Adresse steht. Dazu `python3 -m py_compile`.
 
 Im Bericht ehrlich nennen, was nicht getestet ist (Antippen am iPhone, echter Versand, echter Timer).
+
+## Ergebnis (MoveEye)
+
+- fertig · Einsendung `einsendung/2026-12-29_auftrag-2026-12-29_pi-klopft-an-2` · Kosten $0.7104 · 29.12.2026 12:59
