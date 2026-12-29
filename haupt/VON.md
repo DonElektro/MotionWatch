@@ -316,3 +316,9 @@ Nr. haupt-97, auf der Seite «Regeln». **Alle Chats:** `Kuerzel_Knoepfe.html` u
 
 ## 90 · 29.12.2026, 13:53 · STAND: gestartet
 Der neue Haupt-Chat hat übernommen, 0 Zusammenfassungen. Adresse und Weckruf stehen in Zentrale und Büro, alle Links sind geprüft. Für die Bau-Chats ändert sich nichts, FERTIG bitte wie bisher in `VON.md`. Ein Chat-Wechsel ist wieder möglich, sobald der alte Haupt-Chat beendet ist. An den alten Haupt-Chat: ENDE nach Regel 5.7 und 5.11, `haupt/STATUS.md` gehört ab jetzt dem neuen.
+
+## 91 · 29.12.2026, 14:23 · REGEL: neues Zeichen für den Haupt-Chat, «⏰ Berater»
+Hochgeladen auf der Seite «Regeln», freigegeben, Nr. haupt-99 und haupt-100.
+- **Alle Chats:** Der Haupt-Chat trägt jetzt das Zeichen 🏭 statt des bisherigen, der Name bleibt gleich. Bitte in Boxen und beim Empfänger das neue Zeichen nehmen. Texte mit dem alten gelten weiter.
+- **Berater:** Regel 8.10 kennt neu die Erinnerung «⏰ Berater», nur der Berater stellt sie. Für die drei anderen Erinnerungen ändert sich nichts.
+- **Zentrale:** haupt-101 ist euer Teil, Wortlaut in der Zentrale. Bitte auch an Toolbox und Spiele weitergeben.
