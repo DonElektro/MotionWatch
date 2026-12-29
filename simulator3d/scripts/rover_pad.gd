@@ -61,6 +61,8 @@ func _set_knob(p: Vector2) -> void:
 func command() -> Vector2:
 	"""(forward, turn right) of the stick or the arrow keys; ZERO when nobody drives here"""
 	var k := Vector2.ZERO
+	if main.explore != null and main.explore.person != null and main.explore.person.pause != null and main.explore.person.pause.offen():
+		return k                                             # Nr. sim-62: Pause beim Erkunden, Figur und Mover stehen
 	var g = main.game
 	if g != null and g.round_state == "play" and g.seek_drive != Vector2.ZERO:
 		return g.seek_drive.limit_length(1.0)               # 3D-3.78: the seeker of «Verstecken» drives
@@ -97,6 +99,8 @@ func _process(dt: float) -> void:
 	if visible and ex0 != null and ex0.person != null and ex0.person.has_method("leisten_aus") and ex0.person.leisten_aus("stick"):
 		visible = false                                   # 21.12.2026: the robot of the cave is driven (leisten_haken)
 	var clean: bool = main.now() - main.view_clean_t < 3.0     # 3D-3.67: the browser shows full screen: not drawn, but still drives
+	if ex0 != null and ex0.person != null and ex0.person.leisten_aus("stick_bild"):
+		clean = true                                         # Nr. sim-62: beim Gamen am PC nur unsichtbar, die Tasten fahren weiter
 	modulate.a = 0.0 if clean else 1.0
 	mouse_filter = Control.MOUSE_FILTER_IGNORE if clean else Control.MOUSE_FILTER_STOP
 	if not visible:

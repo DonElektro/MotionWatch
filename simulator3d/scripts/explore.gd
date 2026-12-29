@@ -535,6 +535,8 @@ func _input(ev: InputEvent) -> void:
 		return
 	if not on:
 		return
+	if person != null and person.pause != null and person.pause.offen():
+		return                                           # Nr. sim-62: die Pause bekommt Maus, Finger und Controller
 	if person_on() and person.tasten.fenster_offen() and (ev is InputEventMouseButton or ev is InputEventMouseMotion):
 		return                                           # 29.11.2026: das Fenster «Belegung» bekommt die Maus
 	if ev is InputEventJoypadMotion and abs(ev.axis_value) > 0.35:
@@ -590,6 +592,9 @@ func _input(ev: InputEvent) -> void:
 				elif person != null and person.sachen != null and (person.sachen.fernglas or person.sachen.menu_offen()):
 					person.sachen.feldstecher(false)            # … then the binoculars / the menu «Rucksack»
 					person.sachen.menu(false)
+					get_viewport().set_input_as_handled()
+				elif person != null and person.pause != null and person.pause.an():
+					person.pause.zeigen(true)                   # Nr. sim-62: beim Gamen die Pause; «Beenden» darin fragt nach dem Camp
 					get_viewport().set_input_as_handled()
 				elif person != null and person.get("camp") != null and person.camp.frage_beim_ende(func(): set_on(false)):
 					get_viewport().set_input_as_handled()       # 22.11.2026: first «Camp stehen lassen oder einpacken?»
@@ -860,7 +865,7 @@ func _process(dt: float) -> void:
 	turbo = Input.is_key_pressed(KEY_SHIFT)
 	speed = float(main.ex_speed)                          # main._drive asks drive_speed() (main.mover_max stays MoveEye's)
 	var pm = main.padmap                                  # 3D-4.13: R1 + right stick turns the view (padmap.gd -> padview._look)
-	if pm != null and not _game_pad() and pm.hit("select_long"):
+	if pm != null and not _game_pad() and pm.hit("select_long") and not person.pause.offen():
 		_set_device("pad")
 		set_person(not person_on())                      # Select held 1 s: Person <-> Mover (free in the «sim» mode)
 	if person_on() and not person_ok():
@@ -868,7 +873,7 @@ func _process(dt: float) -> void:
 		main.start_info = T.t("Zurück im Mover – als Person gehen geht gerade nicht")
 	if person != null:
 		person.tick(dt)
-	if person_on() and pm != null and not _game_pad() and (not pm.btn("l2") or person.tasten.ps5()):   # 21.11.2026: ✚ = jump / posture / sit / lie (PS5: L2 gehört der Belegung)
+	if person_on() and not person.pause.offen() and pm != null and not _game_pad() and (not pm.btn("l2") or person.tasten.ps5()):   # 21.11.2026: ✚ = jump / posture / sit / lie (PS5: L2 gehört der Belegung)
 		person.tasten.pad_tick()                          # 29.11.2026: nach der eigenen Belegung (erkunden_tasten.gd); Standard wie bisher:
 		var kam: Vector2 = person.tasten.kamera()           # Kamera drehen / neigen (Standard leer; Vorlage «Kamera links»)
 		if kam != Vector2.ZERO:
@@ -885,6 +890,7 @@ func _process(dt: float) -> void:
 	_invite_tick()
 	var ruhig: bool = person_on() and ((person.sachen != null and person.sachen.fernglas) or (person.extras != null and person.extras.foto_an))
 	ruhig = ruhig or (person_on() and person.leisten_aus("leiste"))   # 21.12.2026: the robot of the cave is driven (leisten_haken)
+	ruhig = ruhig or (person != null and person.pause.frei())   # Nr. sim-62: beim Gamen auch im Mover weg, ihre Knöpfe stehen in der Pause
 	visible = not info_hidden and not ruhig                # binoculars / photo mode: the picture without the bar
 	if main.spectate:                                    # the spectator moves the view
 		_info.text = "Erkunden · Beobachter: %s\nC / X = zurück zur eigenen Ansicht · J / Steuerkreuz → = Mitspieler einladen" % main.spec_label
@@ -980,6 +986,11 @@ func _process(dt: float) -> void:
 		cap = " · " + T.t("MoveEye folgt: höchstens %d m/s") % int(V_FOLLOW)
 	_info.text = "Erkunden · %s · %s · %.1f km/h · Höhe der Kamera %.1f m%s%s\n%s" % [dn,
 			VIEW_NAMES[view] + (" (automatisch von oben)" if auto_top and view == "chase" else ""), kmh, main.mast_h, " · schnell" if turbo else "", cap, _help()]
+
+
+func unten() -> float:
+	"""wo die Leiste oben aufhört (0 = weg, beim Gamen): darunter beginnt der Platz der anderen Anzeigen"""
+	return 0.0 if person != null and person.pause != null and person.pause.frei() else get_global_rect().end.y
 
 
 func _box_hoch(gross: bool) -> void:

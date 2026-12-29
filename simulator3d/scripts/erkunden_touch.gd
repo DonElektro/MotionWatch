@@ -177,7 +177,9 @@ func mitte() -> Rect2:
 		x1 = float(ha.geh.position.x) - 8.0
 	var y0 := 164.0
 	if person.ex is Control:
-		y0 = (person.ex as Control).get_global_rect().end.y + 6.0
+		y0 = float(person.ex.unten()) + 6.0
+		if person.pause != null and person.pause.frei():
+			y0 = 84.0                                        # Nr. sim-62: unter Kompass und Auge
 	return Rect2(x0, y0, x1 - x0, s.y - 8.0 - y0)
 
 
