@@ -88,7 +88,7 @@ const TAB_ALT := {"form": ["bauen", "form"], "gelenke": ["bauen", "gelenke"], "p
 		"gelaende": ["welt", "gelaende"], "physik": ["welt", "physik"], "ansicht": ["welt", "ansicht"],
 		"ki": ["fahren", "ki"]}
 # die Gruppen in den Reitern, in dieser Reihenfolge: [id, Titel, Reiter]
-const GRUPPEN := [["gang", "Gangart", "fahren"], ["richtung", "Richtung", "fahren"], ["tempo", "Tempo und Schritt", "fahren"],
+const GRUPPEN := [["kraft", "Grösse und Power-Mode", "fahren"], ["gang", "Gangart", "fahren"], ["richtung", "Richtung", "fahren"], ["tempo", "Tempo und Schritt", "fahren"],
 		["ring", "Im Ring rollen", "fahren"], ["ki", "Gang-KI", "fahren"], ["steuerung", "Steuerung", "fahren"],
 		["posen", "Posen", "haltung"], ["ablaeufe", "Ganze Abläufe", "haltung"], ["koerper", "Körper verschieben", "haltung"],
 		["form", "Form", "bauen"], ["gelenke", "Gelenke", "bauen"],
@@ -1237,6 +1237,7 @@ func _build_ui() -> void:
 	fz_seiten = null
 	for g in GRUPPEN:
 		gruppe(g[0], g[1], g[2])
+	_page_kraft(gruppe("kraft"))
 	_page_bewegen(gruppe("gang"))
 	_page_posen(gruppe("posen"))
 	_page_form(gruppe("form"))
@@ -2198,6 +2199,66 @@ func _page_posen(pg: VBoxContainer) -> void:
 	_button(pg, T.t("Neu aufstellen (R)"), reset, false, "neu_aufstellen")
 
 
+func _page_kraft(pg: VBoxContainer) -> void:
+	"""Grösse 1× / 2× / 4×, Power-Mode, Spezialkönnen (Nr. sim-67) - auch bei den Fahrzeugen"""
+	var gr := GridContainer.new()
+	gr.columns = 3
+	gr.add_theme_constant_override("h_separation", 6)
+	pg.add_child(gr)
+	for v in MODELL.GROESSEN:
+		var gv: float = v
+		var b := _button(gr, "%d ×" % int(gv), func(): set_groesse(gv))
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.tooltip_text = T.t("Gewicht, Kraft und Tempo wachsen mit. Er steht danach neu am Start.")
+		_w["groesse_%d" % int(gv)] = b
+	var pb := _button(pg, T.t("Power-Mode"), func(): set_power(not power))
+	pb.tooltip_text = T.t("Stärkere und schnellere Antriebe, die Gelenke leuchten")
+	_w["power_btn"] = pb
+	var sn := spezial_name()
+	if sn != "":
+		_w["spezial_btn"] = _button(pg, sn, func(): spezial())
+	pg.add_child(UI.small(T.t("Gewicht, Kraft und Tempo wachsen mit. 4 × ist rund 64-mal so schwer. Bei 1 × ohne Power-Mode ist alles so echt wie bisher.")))
+	_paint_kraft()
+
+
+func spezial_name() -> String:
+	if pro():
+		return T.t("Springen (Power-Mode)")
+	if not fahrzeug() and not klassisch() and ring_ok():
+		return T.t("Ring rollen / öffnen")
+	return ""
+
+
+func spezial() -> void:
+	"""das Spezialkönnen: der Vierbeiner Pro springt, die Segment-Roboter rollen sich ein und wieder auf"""
+	if pro():
+		if not power:
+			melde(T.t("Zum Springen zuerst den Power-Mode einschalten."))
+		elif not bew.springen():
+			melde(T.t("Er kann gerade nicht springen."))
+	elif not fahrzeug() and not klassisch() and ring_ok():
+		if model.latch["state"] == "locked":
+			ring_oeffnen("gerade")
+		else:
+			stop_all()
+			apply_pose("ring")
+	else:
+		melde(T.t("Dieser Roboter hat noch kein Spezialkönnen."))
+	_paint_gang()
+
+
+func melde(t: String) -> void:
+	"""kurz gross am Bildschirm (roboter_steuerung.gd schild())"""
+	if steu != null:
+		steu.schild(t)
+
+
+func groesse_weiter() -> void:
+	var i := MODELL.GROESSEN.find(groesse)
+	set_groesse(float(MODELL.GROESSEN[(i + 1) % MODELL.GROESSEN.size()]))
+	melde(T.t("Grösse %d ×") % int(groesse))
+
+
 func _page_bewegen(pg: VBoxContainer) -> void:
 	"""the former tab «Bewegen», now in groups: Gangart · Richtung · Tempo und Schritt · Im Ring rollen (Fahren) and Ganze
 	Abläufe (Haltung); pg = the group «Gangart»"""
@@ -3097,6 +3158,12 @@ func control(d: Dictionary) -> Dictionary:
 			set_paused(bool(d.get("on", true)))
 		"reset":
 			reset()
+		"groesse":
+			set_groesse(float(d.get("value", 1.0)))
+		"power":
+			set_power(bool(d.get("on", true)))
+		"spezial":
+			spezial()
 		"hold":
 			set_hold(bool(d.get("on", true)))
 		"tab":

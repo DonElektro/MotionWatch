@@ -13,7 +13,7 @@ const UI = preload("res://scripts/ui_style.gd")
 const T = preload("res://scripts/i18n.gd")
 const FM = preload("res://scripts/roboter_fahrzeug_modell.gd")
 const FG = preload("res://scripts/roboter_fahrzeug_gelaende.gd")
-const GRUPPEN := [["fz_lenkung", "Lenkung", "fahren"], ["fz_fahren", "Fahren", "fahren"], ["steuerung", "Steuerung", "fahren"],
+const GRUPPEN := [["kraft", "Grösse und Power-Mode", "fahren"], ["fz_lenkung", "Lenkung", "fahren"], ["fz_fahren", "Fahren", "fahren"], ["steuerung", "Steuerung", "fahren"],
 		["fz_schwerpunkt", "Schwerpunkt", "haltung"],
 		["fz_form", "Grösse und Massen", "bauen"], ["fz_federn", "Federn und Dämpfer", "bauen"], ["fz_antrieb", "Motoren und Bremsen", "bauen"],
 		["fz_gelaende", "Gelände", "welt"], ["physik", "Physik", "welt"], ["ansicht", "Ansicht", "welt"],
@@ -46,6 +46,7 @@ func bauen(l) -> void:
 	w = {}
 	for g in GRUPPEN:
 		lab.gruppe(g[0], g[1], g[2])
+	lab._page_kraft(lab.gruppe("kraft"))
 	_lenkung(lab.gruppe("fz_lenkung"))
 	_fahren(lab.gruppe("fz_fahren"))
 	_steuerung(lab.gruppe("steuerung"))

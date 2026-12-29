@@ -101,7 +101,7 @@ func text_von(taste: String) -> String:
 		return (T.t("Beenden, Menü") if b == "ansicht" and sm.labor() == null else T.t("Stopp"))
 	var kurz: String = sm.bel.name_von(b, sm.bel.funktion(b, taste))
 	if taste in sm.HALTE:
-		var h: String = {"ALT": T.t("Kopf") if b == "ansicht" else (T.t("Blick") if b == "laufroboter" and (gross or (sm.labor() != null and sm.labor().pro())) else ""), "CTRL": T.t("Fahren"),
+		var h: String = {"ALT": T.t("Kopf") if b == "ansicht" else T.t("Umschauen"), "CTRL": T.t("Blick") if b == "laufroboter" and (gross or (sm.labor() != null and sm.labor().pro())) else T.t("Fahren"),
 				"SHIFT": T.t("Körper") if b == "laufroboter" else ""}[taste]
 		if h != "":
 			return T.t("halten: %s", [h]) + ("\n" + kurz if kurz != "" else "")

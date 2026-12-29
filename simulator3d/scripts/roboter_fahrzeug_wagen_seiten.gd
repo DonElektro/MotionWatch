@@ -7,7 +7,7 @@ extends "res://scripts/roboter_fahrzeug_seiten.gd"
 ##   Messen:  Fahrdaten (Deichsel, Kippen, Tempo, Räder) · Akku und Reichweite · Anzeigen
 
 const WG = preload("res://scripts/roboter_fahrzeug_wagen.gd")
-const GRUPPEN_W := [["fz_hilfe", "Hilfe-Stufe", "fahren"], ["fz_fahren", "Gehen", "fahren"], ["steuerung", "Steuerung", "fahren"],
+const GRUPPEN_W := [["kraft", "Grösse und Power-Mode", "fahren"], ["fz_hilfe", "Hilfe-Stufe", "fahren"], ["fz_fahren", "Gehen", "fahren"], ["steuerung", "Steuerung", "fahren"],
 		["fz_schwerpunkt", "Schwerpunkt", "haltung"],
 		["fz_form", "Gepäck und Achse", "bauen"], ["fz_federn", "Federn und Dämpfer", "bauen"], ["fz_antrieb", "Motoren, Bremsen und Akku", "bauen"],
 		["fz_gelaende", "Gelände", "welt"], ["physik", "Physik", "welt"], ["ansicht", "Ansicht", "welt"],
@@ -29,6 +29,7 @@ func bauen(l) -> void:
 	w = {}
 	for g in GRUPPEN_W:
 		lab.gruppe(g[0], g[1], g[2])
+	lab._page_kraft(lab.gruppe("kraft"))
 	_hilfe(lab.gruppe("fz_hilfe"))
 	_gehen(lab.gruppe("fz_fahren"))
 	_steuerung(lab.gruppe("steuerung"))
