@@ -3617,6 +3617,12 @@
   "it": "Il simulatore con pannello di controllo, telecamere e misurazioni.",
   "rm": "Il simulatur cun panel da controlla, cameras e mesiraziuns."
  },
+ "Die Runde läuft weiter.": {
+  "en": "The round keeps running.",
+  "fr": "La manche continue.",
+  "it": "Il turno continua.",
+  "rm": "La runda cuntinuescha."
+ },
  "Ein": {
   "en": "On",
   "fr": "Activé",
