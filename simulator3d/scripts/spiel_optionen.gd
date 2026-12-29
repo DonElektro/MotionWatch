@@ -12,7 +12,7 @@ const SEITEN := [["spiel", "Spiel", "flag"], ["steuerung", "Steuerung", "pad"], 
 
 
 static func bauen(p) -> void:
-	var v: VBoxContainer = p.neue_seite("optionen", T.t("Optionen"))
+	var v: Control = p.gitter(p.neue_seite("optionen", T.t("Optionen")))
 	for s in SEITEN:
 		var n := str(s[0])
 		var t := T.t(str(s[1]))
@@ -32,7 +32,7 @@ static func bauen(p) -> void:
 
 
 # ---- die Seiten ------------------------------------------------------------------------------------------------------------------------
-static func _wechsel(p, v: VBoxContainer) -> void:
+static func _wechsel(p, v: Control) -> void:
 	"""jederzeit zum ganzen Simulator und zurück (Besitzer 29.12.2026)"""
 	var m = p.main
 	var b: Button = p.knopf(v, "", "wrench", func():

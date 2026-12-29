@@ -42,7 +42,8 @@ var _zeile: Label
 var _zurueck: Button
 var _sc: ScrollContainer
 var _stapel: VBoxContainer
-var _gitter: GridContainer
+var _gitter: GridContainer              # die Punkte zwischen «Weiter» und «Beenden»
+var _alle_gitter: Array = []
 var _extras: Array = []                 # die Knöpfe
 var _extras_sig := ""
 var _frisch: Array = []                 # Callables: Schalter zeigen, was gilt
@@ -245,6 +246,17 @@ func neue_seite(name_: String, titel_: String) -> VBoxContainer:
 	return v
 
 
+func gitter(eltern: Control) -> GridContainer:
+	"""Punkte untereinander, am Handy quer in zwei Spalten"""
+	var g := GridContainer.new()
+	g.add_theme_constant_override("h_separation", 6)
+	g.add_theme_constant_override("v_separation", 6)
+	g.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	eltern.add_child(g)
+	_alle_gitter.append(g)
+	return g
+
+
 func _kopf() -> void:
 	_titel.text = str(titel.get(seite, T.t("Pause")))
 	_zurueck.visible = seite != "haupt"
@@ -255,11 +267,7 @@ func _haupt() -> void:
 	var v := neue_seite("haupt", T.t("Pause"))
 	var w := knopf(v, T.t("Weiterspielen") if T.lang() != "de" else "Weiter", "", weiter, true)      # («Weiter» heisst sonst «nächster Schritt»)
 	w.name = "weiter"
-	_gitter = GridContainer.new()                            # Handy quer: zwei Spalten
-	_gitter.columns = 1
-	_gitter.add_theme_constant_override("h_separation", 6)
-	_gitter.add_theme_constant_override("v_separation", 6)
-	v.add_child(_gitter)
+	_gitter = gitter(v)
 	var k := knopf(_gitter, T.t("Karte"), "map", func(): zeige("karte"), false, true)
 	k.name = "karte"
 	_woher["karte"] = k
@@ -366,7 +374,7 @@ func knopf(eltern: Control, t: String, symbol: String, cb: Callable, blau := fal
 		eltern.add_child(b)
 		return b
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	for st in [["normal", UI.PANEL2, UI.LINE], ["hover", UI.BTN2, UI.ACC], ["pressed", UI.BTN2, UI.ACC], ["disabled", UI.PANEL2, UI.LINE]]:
+	for st in [["normal", UI.BTN2, UI.LINE], ["hover", UI.LINE, UI.ACC], ["pressed", UI.LINE, UI.ACC], ["disabled", UI.PANEL2, UI.LINE]]:
 		var sb := UI.box(st[1], st[2], 12, 8)
 		sb.content_margin_left = 52
 		sb.content_margin_right = 32 if pfeil else 10
@@ -427,7 +435,7 @@ const TASTEN := {KEY_UP: "ui_up", KEY_DOWN: "ui_down", KEY_LEFT: "ui_left", KEY_
 func _input(ev: InputEvent) -> void:
 	if ev is InputEventMouseButton or ev is InputEventScreenTouch:
 		_zeigen = true
-	elif ev is InputEventKey or ev is InputEventAction or ev is InputEventJoypadButton:
+	elif ev is InputEventKey or ev is InputEventAction:
 		_zeigen = false
 	if not (ev is InputEventKey and ev.pressed) or not is_visible_in_tree() or not inhalt.visible:
 		return
@@ -455,9 +463,10 @@ func _ort() -> void:
 	if inhalt.visible:
 		var quer := KF.quer(self) and frei.x >= 600.0
 		var spalten := 2 if quer and not UI.kacheln else 1
-		if _gitter.columns != spalten:
-			_gitter.columns = spalten
-		var w := minf(640.0 if quer and seite in ["haupt", "mehr"] else float(BREITE.get(seite, 480.0)), frei.x - get_theme_stylebox("panel").get_minimum_size().x)
+		for g in _alle_gitter:
+			if g.columns != spalten:
+				g.columns = spalten
+		var w := minf(640.0 if quer and seite in ["haupt", "optionen"] else float(BREITE.get(seite, 480.0)), frei.x - get_theme_stylebox("panel").get_minimum_size().x)
 		if _sc.custom_minimum_size.x != w:
 			_sc.custom_minimum_size.x = w
 			_ruhig = 0
@@ -471,9 +480,9 @@ func _ort() -> void:
 		var h := minf(_stapel.get_combined_minimum_size().y, maxf(60.0, frei.y - rest))
 		if absf(_sc.custom_minimum_size.y - h) > 0.5:
 			_sc.custom_minimum_size.y = h
-	var g := get_combined_minimum_size()
-	if size != g:
-		size = g
-	var p := ((get_viewport_rect().size - g) * 0.5).floor()
+	var gr := get_combined_minimum_size()
+	if size != gr:
+		size = gr
+	var p := ((get_viewport_rect().size - gr) * 0.5).floor()
 	if global_position != p:
 		global_position = p
