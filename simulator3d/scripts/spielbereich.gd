@@ -335,7 +335,10 @@ func open() -> void:
 		main.mehr.win.set_meta("voll", true)
 		main.mehr.win.set_meta("waechter_aus", true)     # (rechnet seine Grösse selbst; ✕ und «Schliessen» sind da)
 		main.mehr.win.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		main.mehr.win.find_child("schliessen", true, false).custom_minimum_size = Vector2(44, 44)
+		var x: Button = main.mehr.win.find_child("schliessen", true, false)
+		x.custom_minimum_size = Vector2(44, 44)
+		(x.get_child(0) as Control).position = Vector2(14, 14)
+		(x.get_parent().get_child(0) as Control).size_flags_vertical = Control.SIZE_SHRINK_CENTER   # (Symbol und Titel auf einer Höhe)
 	_paint()
 
 
