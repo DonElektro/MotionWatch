@@ -541,6 +541,8 @@ func _nischen() -> void:
 		c({"do": "eingabe", "mv": [0, 0], "s": 0.1})
 		await _warte(func(): return false, 45)
 		var draussen: bool = k.k3.lia.pos().distance_to(tal()) > 10.0 and not k.k3.in_nische(k.k3.lia.pos())
+		if not draussen:
+			print("     Lia bei ", k.k3.lia.pos(), " ", k.k3.lia.info())
 		var ak: Dictionary = k.par.aktion_bei(k.figur.pos())
 		if str(ak.get("art", "")) == "foto_fund":
 			await druck()
@@ -648,23 +650,63 @@ func _reise(ziel: Vector2) -> bool:
 	return await geh(ziel, 1.0)
 
 
+func _richtung(d: Vector3, vor: float, rechts := 0.0) -> Dictionary:
+	"""the stick: forward along d, + rechts to its right (as a point in the world)"""
+	var p: Vector3 = k.figur.pos() + d * vor * 10.0 + d.cross(Vector3.UP).normalized() * rechts * 10.0
+	return {"ziel": [p.x, p.z]} if absf(vor) + absf(rechts) > 0.01 else {"mv": [0, 0]}
+
+
+func _spieler(n: String, s) -> Dictionary:
+	"""what a good player does in the scene n just now"""
+	match n:
+		"stamm":
+			var e := _richtung(s.d, 1.0, clampf(-s.kipp * 3.0, -1.0, 1.0) if absf(s.kipp) > 0.12 else 0.0)
+			e["sprung"] = s.ph == "haengt"
+			return e
+		"rutsche":
+			if s.ph != "rutscht":
+				return {"mv": [0, 0]}
+			return _richtung(s._bei(s.s + 5.0)[1], 0.3, clampf((s.sicher(s.s, s.q, 2.0) - s.q) * 2.0, -1.0, 1.0))
+		"maggie":
+			if s.ph == "hinauf":
+				var oben: bool = k.figur.pos().y > s._band.y - 2.0
+				var e := _richtung(((s._band - k.figur.pos()) * Vector3(1, 0, 1)).normalized() if oben else Vector3(1, 0, 0), 1.0)
+				e["aktion"] = s.prompt() == "Hochklettern"
+				return e
+			var e2 := _richtung(s._d, 1.0) if s.ph == "naehern" and s.prompt() == "" else {"mv": [0, 0]}
+			e2["aktion"] = s.prompt() == "Maggie beruhigen"
+			return e2
+		"griffe":
+			return _richtung(s.d, 1.0)
+		"bruecke":
+			var e := _richtung(s.d, 1.0, clampf(-s.q, -0.3, 0.3))
+			e["run"] = true
+			var bis: float = s.ende_ab(s.s - 0.4) - s.s
+			e["sprung"] = s.ph == "haengt" or s.ph == "rennt" and bis < 1.6
+			return e
+	return {"mv": [0, 0]}
+
+
 func _szene_spielen(id: String) -> bool:
-	"""one of the five scenes with the input of a good player (the scene says it: probe_eingabe())"""
-	var s = k.k3.szenen.get(k.k3.szene_zu(id), null)
+	"""one of the five scenes with the input of a good player"""
+	var n: String = k.k3.szene_zu(id)
+	var s = k.k3.szenen.get(n, null)
 	if s == null:
 		return k.erledigt.has(id)
 	for i in range(3600):
 		if k.erledigt.has(id):
 			return true
-		if s.laeuft() and s.has_method("probe_eingabe"):
-			var e: Dictionary = s.probe_eingabe()
+		if s.laeuft():
+			var e := _spieler(n, s)
 			e["do"] = "eingabe"
 			e["s"] = 0.05
 			c(e)
-		elif not s.laeuft() and _aktion_da(id) and i % 20 == 5:
+		elif _aktion_da(id) and i % 20 == 5:
 			c({"do": "eingabe", "mv": [0, 0], "aktion": true, "s": 0.1})
 		await process_frame
 		_schauen()
+		if k.figur.zustand != "zurueck" and not s.laeuft() and k.figur.zustand == "boden" and i % 60 == 59 and not _aktion_da(id):
+			await geh(k.par.aktion(id)["p"], 1.0, 200)          # (after a fall)
 	print("     Szene hängt: ", id, " ", s.info(), " ", tal(), " ", k.figur.zustand)
 	return false
 
@@ -721,6 +763,9 @@ func _geschichte() -> void:
 			ok = false
 	pruef(k.phase == "ende" and ok, "Das ganze Kapitel gespielt bis zum Ende (%s Schritt %d %s bei %s)" % [k.k3.szene(), k.schritt_i, str(k.schritt.get("bis", "")), str(tal().round())])
 	_zaehler("In der Geschichte")
+	for sz in k.k3.szenen:
+		print("     ", sz, " ", k.k3.szenen[sz].info())
+	pruef(k.k3.stuerze <= 2, "Mit guter Eingabe kaum Stürze (%d)" % k.k3.stuerze)
 	print("     Uhr am Ende %.2f, Stürze %d, Abzeichen %s" % [m.hour(), k.k3.stuerze, str(k.abzeichen.keys())])
 	pruef(not k.abzeichen.has("spurenleser"), "Ohne die Nischen gibt es deren Abzeichen nicht")
 

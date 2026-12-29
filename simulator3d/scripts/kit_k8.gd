@@ -374,7 +374,7 @@ func _selbst_tick(dt: float) -> void:
 	var p: Vector2 = par.tal_von(kit.figur.pos())
 	for id in SELBST:
 		_frei_t[id] = maxf(0.0, float(_frei_t.get(id, 0.0)) - dt)
-		if kit.erledigt.has(id) or float(_frei_t[id]) > 0.0 or not (dran(id) or kit.test_frei):
+		if kit.erledigt.has(id) or float(_frei_t[id]) > 0.0 or not dran(id):
 			continue
 		var e: Array = SELBST[id]
 		var a := ort(AKTIONEN[id][0])
