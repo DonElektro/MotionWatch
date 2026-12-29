@@ -60,12 +60,12 @@ static func fenster(main, zeigen: bool) -> void:
 
 
 static func ende(main, stop: Callable) -> void:
-	"""«Beenden» in der Pause: beim Gamen danach die zwei Knöpfe vom Start"""
+	"""«Beenden» in der Pause: beim Gamen danach «Spielen»"""
 	var g := an(main)
 	stop.call()
 	if g:
 		main.gamen.fenster_zeigen(false)
-		main.gamen.startbild()
+		main.spielbereich.open()                           # wie bei den Kapiteln, dessen × führt zum Startbild
 
 
 static func schalter(name_: String, text: String, wert: bool, cb: Callable) -> CheckButton:

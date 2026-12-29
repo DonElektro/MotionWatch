@@ -5504,6 +5504,9 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `gaeste_licht_test.py` – Test «🔦 Gäste erwartet» (MoveEye Teil 639zzzzzg) – Führungslicht, ohne Hardware.
 - `gaeste_spot_test.gd` – Test «Scheinwerfer kippt mit» + «Gäste besuchen das Zelt» (gaeste-licht, MoveEye 639zzzzzg / Simulator gehaeuse.gd, gaeste.gd) -
 - `gaesteseite_v2_test.py` – Test «Gästeseite» – ab 19.12.2026 nur noch Version 2 (Besitzer 19.12.2026; vorher zwei Versionen mit Abstimmung, 13.12.2026;
+- `gamen_erkunden_test.gd` – Nr. sim-62 «Gamen», Paket 3: Frei erkunden und die Kapitel vom Grossvater - freies Bild und Pause.
+- `gamen_geschichten_test.gd` – Test Nr. sim-62 «Gamen» in Maggie, im Hospiz und beim Spiel am PC, echte Welt, ohne Bild:
+- `gamen_start_test.gd` – Test «Knopf Gamen, Start und Modus» (Nr. sim-62, Paket 1), echter Simulator, ohne Bild:
 - `gebaeude_bilder.gd` – Vorher/Nachher-Bilder und Messwerte für «Ort von der Karte» mit den 3D-Gebäuden von swisstopo (3.65.0),
 - `gehaeuse_bauen.py` – Gehäuse v5.1 – eine Quelle (hardware/gehaeuse/) für Druckdateien, Simulator-Modelle, Vorschaubilder und Texte.
 - `gehaeuse_ebene_test.gd` – Test «Eigenes Gehäuse ausblenden» (sim-gehaeuse-ebene, Sim 3.111.0, Besitzer 20.12.2026: «Eigenes Gehäuse ausblenden
@@ -5571,6 +5574,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `karten_test.py` – MoveEye: Test der Offline-Karte Schweiz (Teil 639zzq, werkzeuge/karten/paket.py).
 - `ki_messen.py` – «Blinki fragen» am echten Pi messen (für den Besitzer, freiwillig) – wie schnell, wie heiss, wie gut auf Deutsch.
 - `ki_test.py` – Test «Blinki fragen» (MoveEye Teile 639zzzzk_blinki_*) – ohne echtes Modell, ohne Internet.
+- `kiosk_ton_test.py` – Ton in der Kiosk-Sitzung (Nr. sim-61): ton_dienst() aus simulator3d/beilagen_linux/kiosk_sitzung.sh mit nachgemachten Befehlen
 - `kit_ausblicke_test.gd` – Test der Ausblicke in den sieben Kapiteln (G4, kit_ausblicke.gd, kit_regie.gd ausblick()) und der Ankunft beim «Frei erkunden»
 - `kit_bellen_test.gd` – Maggies Bellen kommt von Maggie selbst (Sim 3.127.0; vorher lag der Ton auf Talhöhe 0, Hunderte Meter unter ihr), ohne Bild:
 - `kit_figur_test.gd` – Test des Abenteuer-Kits (Grossvater-Neubau 20.11.2026: kit_abenteuer.gd, kit_figur.gd, kit_parcours.gd, kit_regie.gd,
@@ -5794,6 +5798,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `sparmodus_test.gd` – Test Paket Linux (ohne Bild): Sparmodus für schwache PCs (quality.gd weak_pc), das Update-Paket für Linux in
 - `spiel_einbauen.py` – Ein eigenes Spiel aus einem Ordner (z. B. games/wasnun/) in die Spielesammlung (GAMES_PKG in quelle/320_spielecke.py) einbauen.
 - `spiel_kamera_test.gd` – Kameraführung der Spielfigur in «Die Karte des Grossvaters» (Besitzer 22.12.2026, Paket C: «Kein Springen an der Tür, kein
+- `spiel_pause_test.gd` – CI: --fixed-fps 60
 - `spiele_ordnen_test.py` – MoveEye: Test «Spiele unter Mehr aufgeräumt» (Teil 639zzo) – im Browser (Playwright, Handy-Breite und PC).
 - `spiele_test.py` – Test der Spielesammlung (GAMES_PKG in quelle/320_spielecke.py, ab GS-1.4):
 - `spiele_web_paket.py` – Spiele der Homepage (Ordner Spiele/ auf dem Webspace) -> games/MoveEye_Spiele_Web_GS1_NN.zip
@@ -5836,6 +5841,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `tier_fps.sh` – Bilder/s mit Tieren (Flora Paket 3) auf dem HP: Normal und Hoch, je mit den Grundformen (MW_TIERE=alt) und den Modellen
 - `tier_modelle.py` – Tier-Modelle mit Skelett und Bewegungen für den Simulator («Flora und Fauna»; Paket 3 «Tiere echt»).
 - `tipps_ausblenden_test.py` – Test «Tipps & Tricks ausblenden» (Besitzer 07.12.2026).
+- `ton_ausgang_test.gd` – Test «Ton hörbar» (Nr. sim-61), ohne Bild und ohne Soundkarte (der Ersatz-Treiber mischt mit, gemessen wird auf «Master»):
 - `tote_links_test.py` – Tote Links (Besitzer 29.11.2026: «Bei MoveEye führen viele Klicks ins Leere, seit die Menüs umgestellt wurden»).
 - `touren_test.py` – MoveEye: Test «🥾 Touren» auf der Offline-Karte (Teil 639zzx, werkzeuge/karten/hoehe.py).
 - `trailer_aufnehmen.sh` – Trailer der Geschichten als Videodatei (MP4, H.264) aufnehmen – Besitzer 31.10.2026, Simulator: scripts/trailer.gd.
@@ -5998,6 +6004,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `erkunden_gestalten.gd` – «Frei erkunden mit eigener Figur», Etappe 2 (Besitzer 21.11.2026): das Fenster «Figur gestalten». Knopf «🎨 Figur» in der
 - `erkunden_hinweise.gd` – «Frei erkunden», Hinweise (E1, Freigabe des Besitzers 24.12.2026): vor einer Kante «Hochklettern», vor einem Abgrund
 - `erkunden_hund.gd` – «Frei erkunden»: Person ODER Hund steuern (Besitzer 29.11.2026, Fragebogen 00:30). Ein Kind von explore_person.gd
+- `erkunden_pause.gd` – Nr. sim-62 «Gamen», Frei erkunden: das freie Bild und die Pause. Ein Kind von explore_person.gd («person»).
 - `erkunden_rucksack.gd` – «Frei erkunden mit eigener Figur», Etappe 3 (Besitzer 21.11.2026): der Rucksack - packen wie im Abenteuer (30 / 50 / 70 L,
 - `erkunden_ruhe.gd` – «Ruhiger Bildschirm» beim Frei erkunden (Fragebogen des Besitzers 22.11.2026, Frage 8): solange man als Figur erkundet, sind
 - `erkunden_sachen.gd` – «Frei erkunden mit eigener Figur», Etappe 3 (Besitzer 21.11.2026): was die Sachen im Rucksack tun, und die Kraft.
@@ -6038,6 +6045,8 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `gamelearn.gd` – 3D-3.52: the game teaches MoveEye. While a round runs with MoveEye connected, this compares what the head
 - `gamemission.gd` – «Missionen mit Gegenständen» (Gameplay ausfeilen, Punkt 4, Besitzer 31.10.2026): the game goal «🎒 Mission» with the things of
 - `gamemore.gd` – «Gameplay ausfeilen» (alle Punkte gewählt vom Besitzer am 31.10.2026 01:58).
+- `gamen.gd` – Nr. sim-62 (Besitzer 29.12.2026): «Gamen» oder «MoveEye testen». EINE Stelle entscheidet, ob der Rahmen des Simulators
+- `gamen_start.gd` – Nr. sim-62: das Startbild mit den zwei grossen Knöpfen «Gamen» und «MoveEye testen» (gamen.gd öffnet es: startbild()).
 - `gamenacht.gd` – Gameplay ausfeilen, Punkte 5 / 6 / 8 (Besitzer 31.10.2026 01:58) - three rules of the referee, kept by gamemore.gd:
 - `gameplus.gd` – 3D-4.x: four extras of the phone games that also help MoveEye (Besitzer, 29.10.2026). Set up only in the wizard (gamewiz.gd).
 - `gamerules.gd` – 3D-4.x Spielkonzept (Besitzer, 30.10.2026) - the rules around a round, here so game.gd stays small:
@@ -6057,6 +6066,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `gelaende.gd` – 3D-4.x «Gelände & Pflanzen» (Zweig real-gelaende, 31.10.2026): leichte Hügel und Senken statt flachem Boden, Wege aus Kies
 - `geo.gd` – A real place in Switzerland as a scene (from 3D-3.3). On the map (karte.gd) the user picks the place where MoveEye
 - `geschichten.gd` – Geschichten-Menü (Besitzer, 31.10.2026): das Regal «Geschichten» im Fenster «Spielen» (spielbereich.gd) und der gemeinsame
+- `geschichten_anzeigen.gd` – Nr. sim-62 «Gamen»: was Maggie, das Hospiz und das Spiel am PC gemeinsam haben. Welche Anzeige gerade nötig ist, sagt
 - `geschichten_faden.gd` – Roter Faden zwischen den Geschichten (Besitzer, 31.10.2026): kleine Querverweise zwischen «Die Karte des Grossvaters»
 - `grafik_hoch.gd` – F1 «Grafikstufe Hoch» (Paket Realismus, Besitzer 31.10.2026; Ziel: der 3D-Simulator Schritt für Schritt Richtung Fotorealismus).
 - `grafik_natur.gd` – «Grafik Wasser und Himmel» (Besitzer 21.12.2026: «5 Wasser», «6 Himmel»; wirkt im ganzen Simulator und im Bergtal / in den
@@ -6135,6 +6145,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `kit_kammer.gd` – Die Kammer der Kristallkluft am Tschingelspitz (Kapitel 5, 29.11.2026): Felswände, Felsdach, eine Felsrippe aussen, der
 - `kit_maggie.gd` – Abenteuer-Kit (Grossvater-Neubau, Besitzer 20.11.2026): Maggie als Begleiterin im neuen Spiel. Dieselbe Maggie wie in
 - `kit_parcours.gd` – Abenteuer-Kit (Grossvater-Neubau, Besitzer 20.11.2026): der Parcours eines Kapitels aus seinen DATEN (kit_k2_daten.gd …) im
+- `kit_pause.gd` – Nr. sim-62: was in der Pause der Kapitel steht (Karte des Grossvaters, das Feld selbst: spiel_pause.gd) und wann Ziel und Kompass beim
 - `kit_regie.gd` – Abenteuer-Kit (Grossvater-Neubau, Besitzer 20.11.2026): die Kamera-Regie. Baut auf der Kamera-Mathematik der Trailer-Bühne
 - `kit_schlucht.gd` – Abenteuer-Kit (Besitzer 21.11.2026, «Beides» – 1): eine eigene, von Hand gebaute Schlucht für Kapitel 2 – ein lokales
 - `kit_spaet.gd` – Abenteuer-Kit: läuft nach den Figuren (process_priority 95) – Höhe, Wände, Aktionen, Kamera, Bildschirm (kit_abenteuer.gd spaet()).
@@ -6269,6 +6280,10 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `spacemouse_einrichten.gd` – SpaceMouse unter Linux ohne Terminal einrichten (Freigabe Nr. sim-48). Fehlt das Leserecht, fragt der Simulator «SpaceMouse einrichten?».
 - `spacemouse_fenster.gd` – «Eigene Belegung» der SpaceMouse (Nr. sim-55): oben die Belegung wählen, im Bild der Maus eine Taste antippen (oder an der SpaceMouse
 - `spacemouse_spiel.gd` – SpaceMouse, vierte Belegung «Spiel» (Nr. sim-56): in Spielen, Geschichten und Menüs meldet sich die SpaceMouse wie ein normaler Controller.
+- `spiel_anzeigen.gd` – Nr. sim-62: welche Anzeige beim Gamen gerade nötig ist («Anzeigen»: Automatisch, Immer, Aus; Einstellung spiel_anzeigen).
+- `spiel_karte.gd` – Nr. sim-62: «Karte» in der Pause: die Übersichtskarte gross, mit dem eigenen Ort (weisser Pfeil) und dem Ziel (gelb).
+- `spiel_optionen.gd` – Nr. sim-62: die kurzen Optionen in der Pause (spiel_pause.gd): Spiel · Steuerung · Bild · Ton · Anzeigen. Nichts davon wird hier
+- `spiel_pause.gd` – Nr. sim-62: überall dieselbe Pause: Weiter · (Extras) · Karte · Spielstand · Optionen · Beenden.
 - `spielbereich.gd` – Spielbereich (Besitzer 31.10.2026, Paket «Spielbereich»): ein eigener Startbildschirm «Spielen» – wie der Reiter «Spielen»
 - `spielstand.gd` – Spielstand (Paket A6, Besitzer 31.10.2026): drei Spielstand-Plätze für die Familie, ein Level für alles, automatisches
 - `spieltest.gd` – Spieltest-Assistent (Besitzer 31.10.2026, Paket «Spieltest-Assistent»): beobachtet die Spielmodi, notiert, was passiert, und
@@ -6291,6 +6306,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `thermsensor.gd` – «Wärmebild wie echt» – das Wärmebild-Modul wie das echte (Paket P2, 31.10.2026, Besitzer).
 - `tier_modell.gd` – «Flora und Fauna»: Tiere als echte Modelle mit Skelett und eigenen Bewegungen (Phase 1: der Fuchs; Paket 3 «Tiere echt»:
 - `tiere.gd` – Paket «Tiere» (Realismus, 31.10.2026): die Tiere verhalten sich wie echte - wichtig für die Fehlalarme von MoveEye.
+- `ton_ausgang.gd` – Ton-Ausgang (Nr. sim-61): eine Zeile unter Licht & Ton → Lautsprecher, nur sichtbar, wenn der PC keinen Ton-Ausgang hat.
 - `toolbar.gd` – 3D-3.61: the tool bar at the bottom of the simulator window - everything of «Erkunden», «Patrouille» and the view
 - `tour.gd` – 3D-4.2x «Mehr» → Rundgang mit Blinki (Wunsch des Besitzers 30.10.2026), wie die Rundgänge von MoveEye (516 / 586 / 589):
 - `tracks.gd` – 3D-3.98 (realism): tracks in the snow. While it snows (or snow lies), people, animals and cars leave prints on the

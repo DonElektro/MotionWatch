@@ -110,7 +110,7 @@ func waehlen(was: String, erwachsen := false) -> void:
 
 
 func startbild() -> void:
-	"""die zwei Knöpfe; auch das Ziel von «Beenden» beim Gamen"""
+	"""die zwei Knöpfe: beim allerersten Start und mit × in «Spielen»"""
 	_offen = false
 	_leer = 0.0
 	startbild_zu()

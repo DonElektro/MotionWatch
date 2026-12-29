@@ -651,9 +651,9 @@ func do_sim(act: String) -> void:
 
 
 func erkunden_pause() -> bool:
-	"""«Gamen», als Figur unterwegs: Start öffnet die Pause statt des Bedienfelds (Nr. sim-62)"""
+	"""«Gamen», als Figur oder mit dem Mover unterwegs: Start öffnet die Pause statt des Bedienfelds (Nr. sim-62)"""
 	var ex = main.explore
-	if main.gamen == null or not main.gamen.an() or ex == null or not ex.on or not ex.person_on() or not ex.has_method("pause_umschalten"):
+	if main.gamen == null or not main.gamen.an() or ex == null or not ex.on or not ex.has_method("pause_umschalten"):
 		return false
 	ex.pause_umschalten()
 	return true

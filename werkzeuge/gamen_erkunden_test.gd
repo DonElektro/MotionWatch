@@ -316,6 +316,7 @@ func _pause_frei() -> void:
 	(finde(p.pause.fenster, "beenden") as Button).pressed.emit()
 	await wait(0.3)
 	ok("Beenden: Erkunden aus", not ex.on and not p.pause.offen())
+	ok("danach «Spielen», kein Startbild", main.spielbereich.is_open() and not main.gamen.startbild_offen())
 
 
 func _extra(text: String) -> void:
@@ -351,6 +352,7 @@ func _mover() -> void:
 	await wait(0.5)
 	await _extra("Mover fahren")
 	await wait(0.5)
+	ok("im Mover: Start am Controller öffnet und schliesst die Pause", main.padmap.erkunden_pause() and p.pause.offen() and main.padmap.erkunden_pause() and not p.pause.offen())
 	ok("im Mover: Leiste weg, «II» da", ex.on and not ex.person_on() and not ex.visible and p.ruhe.knopf.visible)
 	var a: Vector3 = main.rig.position
 	await taste(KEY_W)

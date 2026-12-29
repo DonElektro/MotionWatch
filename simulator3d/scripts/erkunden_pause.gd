@@ -136,7 +136,7 @@ func _dann(f: Callable) -> Callable:
 
 
 func beenden() -> void:
-	"""wie Esc bisher: fragt zuerst nach dem Camp; danach die zwei Knöpfe vom Start"""
+	"""wie Esc bisher: fragt zuerst nach dem Camp; danach «Spielen»"""
 	zeigen(false)
 	if not person.camp.frage_beim_ende(_ende):
 		_ende()
@@ -145,7 +145,7 @@ func beenden() -> void:
 func _ende() -> void:
 	main.gamen.fenster_zeigen(false)
 	person.ex.set_on(false)
-	main.gamen.startbild()
+	main.spielbereich.open()                               # wie bei den Kapiteln: «Spielen», dessen × führt zum Startbild
 
 
 func _angaben() -> Dictionary:
