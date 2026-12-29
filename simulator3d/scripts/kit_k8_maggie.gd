@@ -316,7 +316,7 @@ func _kam_streicheln() -> void:
 	"""from beside the ledge, near: the hand on Maggie's back"""
 	var mitte := _linie(_hund_u - 0.4)
 	var aus := flach(w3(r.ort("band_lia")) - _sitz).normalized()
-	kam_zu(mitte + aus * 2.5 - _d * 1.2 + Vector3(0, 1.35, 0), mitte + Vector3(0, 0.55, 0), 0.8, 52.0)
+	kam_zu(mitte + aus * 1.9 + _d * 1.0 + Vector3(0, 2.0, 0), mitte + Vector3(0, 0.55, 0), 0.8, 52.0)
 
 
 func _kam_springen() -> void:

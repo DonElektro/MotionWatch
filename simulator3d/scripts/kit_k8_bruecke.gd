@@ -218,13 +218,13 @@ func _tick(dt: float, ein: Dictionary) -> Dictionary:
 			if s > BRICHT_AB:
 				_bricht_los()
 		"rennt":
-			kamera(d, dt, 6.6, 0.48, 3.0)
+			kamera(d, dt, 4.9, 0.46, 3.0)
 			var kin: float = KINDER_TEMPO if kit.kinder else 1.0
 			_gehen(e, TEMPO * kin if e.y > 0.25 else (1.4 if e.length() > 0.2 else 0.0), dt)
 			_einsturz(dt)
 			_sprung_pruefen(dt)
 		"luft":
-			kamera(d, dt, 6.6, 0.48, 3.0)
+			kamera(d, dt, 4.9, 0.46, 3.0)
 			_fliegen(dt, e)
 			_einsturz(dt)
 		"letzter":
@@ -516,17 +516,17 @@ func _lia_am_rand(dt: float) -> void:
 	elif L_.beschaeftigt():
 		L_._abbrechen()
 	var g := _haenge_punkt()
-	var z := g + d * 0.26 + rechts(d) * 0.44
-	z.y = boden(z)
+	var z := g + d * 0.34 + rechts(d) * 0.44
+	z.y = maxf(boden(z), griff.y)                         # (the ground of the game falls away before the edge one sees)
 	var p: Vector3 = L_.a.global_position
 	if ph == "hoch":                                         # room for the one who comes up
 		var weg := g + d * 1.7 + rechts(d) * 0.85
-		weg.y = boden(weg)
+		weg.y = maxf(boden(weg), griff.y)
 		z = z.lerp(weg, smoothstep(0.2, 1.0, t))
 	if flach(z - p).length() > 7.0:
 		p = z + d * 5.0
 	var m := p.move_toward(z, LIA_V * dt)
-	m.y = boden(m)
+	m.y = maxf(boden(m), griff.y) if flach(m - g).length() < 1.6 else boden(m)
 	var da := flach(z - m).length() < 0.08
 	lia_an(m, (g - m) if da else z - m, 0.0 if da else 3.5, dt)
 	if da and t > 0.9 or _hand > 0.0:

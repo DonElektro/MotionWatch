@@ -259,7 +259,7 @@ func _tick(dt: float, ein: Dictionary) -> Dictionary:
 	var e := _bei(s)
 	var d: Vector3 = e[1]
 	var vorn: Vector3 = _bei(s + 5.0)[1]
-	kamera(vorn, dt, 3.5, 0.34, 3.2)             # (at this speed it trails 1.5 m more)
+	kamera(vorn, dt, 2.7, 0.34, 3.2)             # (at this speed it trails 1.5 m more)
 	_schon -= dt
 	_st_t -= dt
 	match ph:
