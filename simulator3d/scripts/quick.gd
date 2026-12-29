@@ -8,7 +8,8 @@ var _tiles := {}
 var _subs := {}
 var _t := 0.0
 var _names := {}                       # id -> Label
-var _stand := []                       # language and style of the texts shown now
+var _stand := []                       # language and style of what is shown now
+var _da := false
 
 const UI = preload("res://scripts/ui_style.gd")
 const Kacheln = preload("res://scripts/kacheln.gd")
@@ -160,15 +161,20 @@ func _press(id: String, b: Button) -> void:
 
 func _process(dt: float) -> void:
 	_t -= dt
-	if _t > 0.0 or not is_visible_in_tree():
+	var da := is_visible_in_tree()
+	if _stand == _jetzt() and da == _da and (_t > 0.0 or not da):   # a page that opens, a new style or language: at once, not up to 0.5 s later
 		return
+	_da = da
 	_t = 0.5
 	_paint()
 
 
+func _jetzt() -> Array:
+	return [T.version, UI.kacheln, UI.apple, UI.theme_now]
+
+
 func _texte() -> void:
 	"""the names in the language of the simulator (also after a change of it)"""
-	_stand = [T.version, UI.kacheln]
 	for h in _heads:
 		h[0].text = T.t(h[1]) if UI.kacheln else T.t(h[1]).to_upper()
 	for d in TILES:
@@ -177,7 +183,8 @@ func _texte() -> void:
 
 
 func _paint() -> void:
-	if _stand != [T.version, UI.kacheln]:
+	if _stand != _jetzt():
+		_stand = _jetzt()
 		_texte()
 	var h: float = main.hour()
 	_subs["scene"].text = T.t(main.Scenes.name_of(main.scene)) + " · " + T.t("Vorlagen")
