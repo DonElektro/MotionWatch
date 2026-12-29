@@ -290,7 +290,11 @@ func _rutsche() -> void:
 		platz_ = platz_ and absf(float(f[1])) < s.BREIT + 0.6 and absf(s.sicher(float(f[0]), 0.0) - float(f[1])) > s.FELS_R + 0.1
 	pruef(platz_, "Jeder Felsen liegt im Weg, und neben jedem ist Platz")
 	await setz("rutsch_oben", "rutsch_unten")
-	pruef(await _bis(func(): return s.laeuft(), 3.0), "Sie beginnt von selbst am Rand")
+	pruef(not s.laeuft(), "Vor dem Schritt der Geschichte beginnt nichts")
+	var schritt: Dictionary = k.schritt
+	k.schritt = {"bis": "aktion:rutsche"}                    # (now it is the turn of the slide)
+	pruef(await _bis(func(): return s.laeuft(), 3.0), "Dann beginnt sie von selbst am Rand")
+	k.schritt = schritt
 	var tiefst := [0.0]
 	var z := await _spiele(s, func(x):
 		var p: Vector3 = k.figur.pos()
