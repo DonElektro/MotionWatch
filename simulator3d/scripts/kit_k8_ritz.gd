@@ -4,7 +4,7 @@ extends Node
 ## Richtig: der erste (links) zeigt den Kreis, der zweite die Punkte, der dritte den Strich. Dann geht das Tor auf.
 ##   * was man gelesen hat, steht am Tor als Merkzettel über den Steinen (kein Gedächtnis-Test); ein Zeichen, das man nicht
 ##     gefunden hat, steht dort als «?» – es bleibt ja nur eines übrig. Darum ist das Tor auch ohne alle drei zu öffnen
-##   * liegt ein Zeichen nur auf einem Weg der Gabelung, gibt es auf dem anderen ein zweites («ritz_2b», ZWEITE)
+##   * ritz_1 liegt vor der Gabelung, ritz_2 im Durchlass zwischen beiden Wegen, ritz_3 danach (kit_k8_orte.gd): von beiden Wegen lösbar
 ##   * kein Zeitdruck, kein Scheitern: jederzeit zurück, die Steine bleiben, wie sie stehen
 ##   * Hilfe: HILFE_1 s ohne Erfolg sagt Blinki, worum es geht, HILFE_2 s blinkt der Stein, der noch falsch steht (Kindermodus:
 ##     gleich, und jeder Dreh bleibt beim richtigen Zeichen stehen)
@@ -22,7 +22,6 @@ const SEITE := TAU / 3.0               # one third of a turn: the next sign
 const DREH_S := 0.55                   # s for one turn
 const TOR_S := 3.4                     # s the gate needs
 const NAMEN := ["Kreis", "Punkte", "Strich"]
-const SAGT := ["Ein Kreis, tief in den Fels geritzt.", "Drei Punkte, sauber nebeneinander.", "Ein Strich. Er zeigt nach oben, wie ein Weg."]
 const START := [1, 2, 0]               # the sign each stone shows at the beginning (none is right)
 
 var regeln
@@ -112,7 +111,6 @@ func bauen() -> void:
 		var nd: Node3D = regeln.teil("ritz_%d" % (i + 1))
 		if nd == null:
 			_ersatz_zeichen(p, i)
-	_zweite()
 	var z: Vector2 = regeln.ort("ritz_tor")
 	var L: PackedVector2Array = G.pfad
 	var j: int = regeln.naechst_auf(L, z)
@@ -158,43 +156,6 @@ func bauen() -> void:
 	_tor_sperre(true)
 	_stellen()
 	da = true
-
-
-func _zweite() -> void:
-	"""both lanes of the fork lead to all three signs: one that lies on one lane only has a twin on the other"""
-	if regeln.routen.size() < 3:
-		return
-	var L: PackedVector2Array = regeln.routen[2]
-	for i in range(3):
-		var id := "ritz_%d" % (i + 1)
-		var p: Vector2 = regeln.ort(id)
-		var a0: int = regeln.naechst_auf(G.pfad, L[0])
-		var a1: int = regeln.naechst_auf(G.pfad, L[-1])
-		var iw: int = regeln.naechst_auf(G.pfad, p)
-		var il: int = regeln.naechst_auf(L, p)
-		var dw := p.distance_to(G.pfad[iw])
-		var dl := p.distance_to(L[il])
-		var q := Vector2.INF
-		if dl < dw and il > 6 and il < L.size() - 7:            # on the second lane: the twin on the trail
-			q = _wand_bei(G.pfad, int(lerpf(a0, a1, float(il) / L.size())))
-		elif dw <= dl and iw > a0 + 6 and iw < a1 - 6:           # on the trail between fork and end: the twin on the second lane
-			q = _wand_bei(L, int(float(iw - a0) / maxi(a1 - a0, 1) * L.size()))
-		if q != Vector2.INF:
-			_ersatz_zeichen(q, i)
-			regeln._akt(id + "b", q, 2.6, "Das Ritzzeichen lesen", {"art": id, "einmal": true, "bedingung": id + "b"})
-
-
-func _wand_bei(L: PackedVector2Array, i: int) -> Vector2:
-	"""a place at the foot of the wall beside a lane near its point i"""
-	for k in [0, 3, -3, 6, -6, 10, -10]:
-		var j := clampi(i + int(k), 1, L.size() - 2)
-		var d := (L[j + 1] - L[j - 1]).normalized()
-		for sd in [1.0, -1.0]:
-			var n := Vector2(-d.y, d.x) * float(sd)
-			var w := G.strahl(L[j], n, 9.0)
-			if w > 1.2 and w < 8.0:
-				return L[j] + n * (w - 0.75)
-	return L[clampi(i, 0, L.size() - 1)]
 
 
 func bedingung(id: String) -> bool:
@@ -305,7 +266,7 @@ func lesen(n: int) -> void:
 	if not neu:
 		return
 	kit.ton("fund")
-	kit.sag(kit.tx(SAGT[i]), "figur")
+	regeln.zuruf("ritz_%d" % n)
 	_merk_zeigen(i)
 	if gelesen.size() == 3:
 		kit.merke("ritz_alle")
@@ -377,6 +338,8 @@ func drehen(i: int) -> void:
 	zeigt[wahl] = (int(zeigt[wahl]) + 1) % 3
 	versuche += 1
 	kit.ton("riegel")
+	if versuche == 7 and not (richtig(0) and richtig(1) and richtig(2)):
+		regeln.zuruf("ritz_falsch")
 	if richtig(0) and richtig(1) and richtig(2):
 		t_ein = 0.0
 		geloest = true

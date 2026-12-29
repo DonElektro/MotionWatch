@@ -13,11 +13,12 @@ extends Node
 ##   sofort()                überspringen: alles steht so, wie nach der Szene
 ##   zurueck()               die Figur steht nach einem Sturz wieder am Checkpoint: die Szene fängt von vorne an
 ##   info() · aufraeumen()
-##   wahlweise: bedingung(id) -> bool · ruhe(dt) (jedes Bild, wenn sie NICHT läuft) · nachkommen() (Lia und Maggie holen selbst auf)
+##   wahlweise: bedingung(id) -> bool · vorbereiten() (Beginn ihrer Station, noch vor dem Film) · prompt() -> String · film(e, sprung)
 ## Was sie hier brauchen: kit, par, main, welt, lia, ort(), hoehe(), teil(name) (Knoten aus welt.teile oder null), fertig(id),
 ##   sturz(text) (Blende, letzter Checkpoint, dann zurueck()), schauen_nur(ein) (Eingabe ohne Bewegung), kante(), kit.kinder.
 ##   Lia steht beim Start auf modus «wartet»; will die Szene sie bewegen: lia.modus = "skript", lia.gehen / setzen / weg_welt /
-##   hochziehen, Lia.gebueckt(). Nach der Szene folgt sie von selbst wieder.
+##   hochziehen, Lia.gebueckt(). Nach der Szene folgt sie von selbst wieder, ausser sie ist noch auf «skript» (dann gibt die Szene
+##   sie selbst frei; nach SKRIPT_S s holt kit_k8.gd sie trotzdem zurück). Ein Sturz der Szene zählt als Merker «sturz_<Szene>».
 ## Steuerung für Tests: {"do": "k3", "was": info | ritz (an, stein) | lia (ort) | sofort (id) | start (id)}
 
 const G = preload("res://scripts/kit_k8_gelaende.gd")
@@ -45,11 +46,15 @@ const AKTIONEN := {
 	"maggie_hinauf": ["band_auf", 2.6, "Zu Maggie hinaufklettern"],
 	"maggie_beruhigen": ["band_maggie", 3.2, "Maggie beruhigen"],
 	"griffe": ["griffe_unten", 2.6, "Die Wand hinauf"],
-	"bruecke": ["bruecke_a", 0.0, ""],
+	"bruecke": ["bruecke_a", 2.8, "Auf die Felsbrücke"],
 	"hoehle_zeichen": ["hoehle_zeichen", 3.0, "Die Zeichen ansehen"],
 	"wandkarte": ["wandkarte", 3.2, "Die Wandkarte ansehen"]}
-## startet von selbst, sobald die Figur so nah ist (m) und der Schritt der Geschichte (oder ein Test) dran ist
-const SELBST := {"rutsche": 3.4, "bruecke": 3.0}
+## startet von selbst, wenn der Schritt der Geschichte dran ist: so nah (m) am Ort; mit «nach»: erst so viele m darüber hinaus
+## (wer ohne Knopf einfach auf den Stamm / die Brücke geht)
+const SELBST := {"rutsche": [3.4], "stamm": [2.2, "stamm_b", 0.9], "bruecke": [4.0, "bruecke_b", 1.0]}
+## Station der Geschichte -> Szene, die sich dort bereit macht
+const STATION := {"s03_stamm": "stamm", "s05_rutsche": "rutsche", "s06_maggie": "maggie", "s08_griffe": "griffe", "s09_bruecke": "bruecke"}
+const SKRIPT_S := 30.0
 
 var kit
 var par
@@ -79,6 +84,11 @@ var _grund_y := 0.0                    # the last ground under the feet
 var _stuerzt := false
 var _frei_t := {}                      # action -> s until it may start by itself again
 var _lampe_auto := false
+var _gs: Script = G
+var _hoehle_da: bool = _gs.get_script_method_list().any(func(e): return str(e["name"]) == "in_hoehle")
+var _station := ""
+var _skript_t := 0.0
+var _sz_stuerze := {}
 
 
 func _init(k) -> void:
@@ -295,6 +305,13 @@ func prompt() -> String:
 # =======================================================================================================================
 # the five scenes
 # =======================================================================================================================
+func zuruf(id: String) -> void:
+	"""a short call of the chapter data (ZURUFE), the game goes on"""
+	var Z: Dictionary = kit.daten.get_script_constant_map().get("ZURUFE", {})
+	if Z.has(id):
+		kit.sag(kit.tx(str(Z[id][0])), str(Z[id][1]))
+
+
 func szene_zu(id: String) -> String:
 	"""the name of the scene that does this action"""
 	for n in SZENEN_TEILE:
@@ -351,9 +368,14 @@ func _selbst_tick(dt: float) -> void:
 		_frei_t[id] = maxf(0.0, float(_frei_t.get(id, 0.0)) - dt)
 		if kit.erledigt.has(id) or float(_frei_t[id]) > 0.0 or not (dran(id) or kit.test_frei):
 			continue
-		if p.distance_to(ort(AKTIONEN[id][0])) < float(SELBST[id]):
-			_szene_start(id)
-			return
+		var e: Array = SELBST[id]
+		var a := ort(AKTIONEN[id][0])
+		if p.distance_to(a) > float(e[0]):
+			continue
+		if e.size() > 1 and (p - a).dot((ort(e[1]) - a).normalized()) < float(e[2]):
+			continue
+		_szene_start(id)
+		return
 
 
 func _szene_vorbei(s) -> void:
@@ -363,11 +385,31 @@ func _szene_vorbei(s) -> void:
 	_grund_y = kit.figur.pos().y
 	if _stuerzt:
 		return
-	if s.has_method("nachkommen"):
-		s.nachkommen()
-	lia.weiter()
-	if kit.hund != null and kit.hund.modus in ["warten", "gesteuert"] and not kit.maggie_gesteuert:
+	if lia.modus == "wartet":
+		lia.weiter()
+	if kit.hund != null and kit.hund.modus == "warten" and not kit.maggie_gesteuert:
 		kit.hund.modus = "folgen"
+
+
+func _station_tick(dt: float) -> void:
+	"""the scene of the station gets ready; falls inside a scene count; nobody stays behind on «skript»"""
+	var st := szene()
+	if st != _station:
+		_station = st
+		var n := str(STATION.get(st, ""))
+		if szenen.has(n) and szenen[n].has_method("vorbereiten"):
+			szenen[n].vorbereiten()
+	for n in szenen:
+		var z = szenen[n].get("stuerze")
+		if z != null and int(z) > int(_sz_stuerze.get(n, 0)):
+			stuerze += int(z) - int(_sz_stuerze.get(n, 0))
+			kit.merke("sturz")
+			kit.merke("sturz_" + str(n))
+		_sz_stuerze[n] = int(z) if z != null else 0
+	_skript_t = _skript_t + dt if lia.modus != "folgen" and laufende() == null and not ritz.an and kit.phase == "spiel" else 0.0
+	if _skript_t > SKRIPT_S:
+		_skript_t = 0.0
+		lia.weiter()
 
 
 func sturz(text := "") -> void:
@@ -496,6 +538,7 @@ func tick(dt: float, ein: Dictionary) -> Dictionary:
 	else:
 		_steh += dt
 	_zeit_tick(dt)
+	_station_tick(dt)
 	if lia.da == false and kit.szene_i != 0 and kit.phase == "spiel":
 		lia.holen(lia._hinter(3.0), par.tal_von(p))           # (a jump into a later scene: she is there already)
 	lia.tick(dt)
@@ -513,9 +556,6 @@ func tick(dt: float, ein: Dictionary) -> Dictionary:
 	if s != null:
 		_steh = 0.0
 		return s.tick(dt, ein)
-	for n in szenen:
-		if szenen[n].has_method("ruhe"):
-			szenen[n].ruhe(dt)
 	_sturz_tick()
 	_selbst_tick(dt)
 	_lampe_tick()
@@ -558,7 +598,7 @@ func _an_der_wand(mv: Vector2, p: Vector2) -> Vector2:
 
 # ---- the lamp in the cave of the first fork: on by itself, off again outside (who switches it by hand decides) ------------
 func in_hoehle(p: Vector2) -> bool:
-	return bool(G.call("in_hoehle", p)) if (G as Script).has_method("in_hoehle") else false
+	return _hoehle_da and bool(_gs.call("in_hoehle", p))
 
 
 func _lampe_tick() -> void:
@@ -712,9 +752,6 @@ func aktion(art: String, ak: Dictionary) -> void:
 		"ritz_1", "ritz_2", "ritz_3":
 			_zeigen(ak["p"])
 			ritz.lesen(int(id.substr(5, 1)))
-			if id.length() > 6:                              # the same mark on the other lane of the fork (kit_k8_ritz.gd)
-				_nicht_erledigt(id)
-				fertig(id.substr(0, 6))
 		"ritz_tor":
 			_nicht_erledigt(id)
 			ritz.start()
@@ -855,8 +892,7 @@ func aufraeumen() -> void:
 		kit.regie.pitch = _pitch_alt
 	if kit != null and kit.figur != null and kit.figur.ok():
 		kit.figur.a.visible = true
-	if G.get_script_property_list().any(func(e): return str(e["name"]) == "sperren"):
-		G.sperren.clear()
+	G.sperren.clear()
 	if _layer != null and is_instance_valid(_layer):
 		_layer.queue_free()
 	if par != null:
