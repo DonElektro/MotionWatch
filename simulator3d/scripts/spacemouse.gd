@@ -102,6 +102,7 @@ func _ready() -> void:
 	add_child(fenster)
 	var cl := CanvasLayer.new()
 	cl.layer = 69
+	cl.add_to_group("spiel_bleibt")                            # Nr. sim-66: bleibt auch in den Geschichten (kit_abenteuer.gd, maggie_spiel.gd)
 	add_child(cl)
 	bild = Bild.new()
 	bild.name = "spacemouse_bild"
@@ -711,7 +712,7 @@ func _process(dt: float) -> void:
 				_stange(minf(dt, 0.1))
 	spiel.tick(minf(dt, 0.1))
 	_wechsel_halten()
-	bild.zeigen_ob(main.sm_bild_an and (main.spiel_anzeigen == "immer" or not preload("res://scripts/gamen.gd").weg(main)) and da() and (frei() or spiel.aktiv()))
+	bild.zeigen_ob(main.sm_bild_an and not spiel.film() and da() and (frei() or spiel.aktiv()))
 	if _hinweis != null and _hinweis.visible:
 		_hinweis.reset_size()                                 # die Höhe steht erst fest, wenn der Text umgebrochen ist
 		if t > _hinweis_bis:
@@ -755,7 +756,8 @@ func zeigen(text: String, s: float) -> void:
 		return
 	if _hinweis == null:
 		var cl := CanvasLayer.new()
-		cl.layer = 70
+		cl.layer = 119                                         # (Nr. sim-66: auch über den Geschichten, sonst sähe man «Bild ein / aus» dort nicht)
+		cl.add_to_group("spiel_bleibt")
 		add_child(cl)
 		_hinweis = PanelContainer.new()
 		_hinweis.name = "spacemouse_hinweis"

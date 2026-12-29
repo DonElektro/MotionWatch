@@ -170,9 +170,9 @@ func _kopf_und_kasten() -> void:
 func _auf_und_zurueck() -> void:
 	ok("Start auf der Übersicht", S.pfad().is_empty() and S._ueb.visible and not S._blatt.visible)
 	ok("Start: alles zu", main._fold_state() == "close")
-	var erste: Control = null
+	var erste: Control = null                               # (nach dem Schalter «Tablet», Nr. sim-64, und der Zeile Kinder | Erwachsene)
 	for c in main.ui_box.get_children():
-		if c.visible and c != main._mode_row and erste == null:
+		if c.visible and c != main._mode_row and c != main.tablet.knopf and erste == null:
 			erste = c
 	ok("erste Zeile «Schnellzugriff»", erste == karte("Schnellzugriff").get_meta("card"))
 	var pm: PopupMenu = main.leiste.view_btn.get_popup()

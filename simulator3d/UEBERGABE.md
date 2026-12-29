@@ -4,6 +4,15 @@ Stand: 29.12.2026 · Version **3.151.0** · MoveEye **5.44.0** · Gehäuse **6.3
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
+## Bereit, noch ohne Nummer (wip-sim-tablet, 29.12.2026; Nr. sim-64, sim-65, sim-66): Schalter «Tablet», SpaceMouse in den Geschichten
+- `tablet.gd` (`main.tablet`, gemerkt als `main.tablet_an`, für alle Bauteile `UI.tablet`): `content_scale_factor` 1.5 (kleine Fenster weniger, im Browser rechnet `web_demo._rescale()` damit), Zeilen in Listen
+  mindestens 60 hoch, Balken 28 dick. Aus = genau zurück: `set_stil()` ruft zuerst `tablet.zurueck()`, am Schluss `tablet.zeilen()`.
+- **Wischen ohne `emulate_touch_from_mouse`:** `_input` hält den Druck über einer Liste zurück; nach 12 Punkten entscheidet die Richtung (rollen oder an das Feld darunter weitergeben), 0.5 s ruhig = drücken.
+  Neue Listen brauchen nichts. Nicht dabei: lange Auswahllisten (PopupMenu, eigenes Fenster in Godot), dort geht der breite Balken.
+- `handy.gd wanted()`: mit dem Schalter nie Handy, `mode` bleibt. Beim Schreiben (und 2 s danach) wechselt «Automatisch» nicht auf Handy.
+- SpaceMouse: Ebenen in der Gruppe `spiel_bleibt` blenden `kit_abenteuer._layers_aus()` und `maggie_spiel._ruhe_an()` nicht aus. Das Bild liegt dort unter den Anzeigen. ESC: `spacemouse_spiel._pause_frei()`.
+- Tests: `tablet_test`, `spacemouse_test` (`SM_NUR=geschichten` nur dieser Teil, `SM_FOTO=<ordner>` Bilder). **Offen:** echtes Tablet, Browser.
+
 ## NEU 3.151.0 (real-sim-31510, 29.12.2026; Nr. sim-63): Menüs als Seiten
 - `seiten.gd` (`main.seiten`): Karten und Teile des Bedienfelds öffnen über `UI.set_open` / `UI.set_sub_open` von selbst als Seite, der Inhalt wird umgehängt und kommt genau zurück. Nicht angemeldete
   Klappen (Roboter-Labor, Werkstatt) klappen wie bisher. «Alle auf- / zuklappen», «Nur Gruppen», «Meine Ansicht» sind im Bedienfeld weg (Besitzer 29.12.2026), `_fold_all` bleibt für Tests.

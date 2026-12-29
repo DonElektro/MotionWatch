@@ -10,6 +10,7 @@ extends RefCounted
 ##     schieben = Zeiger, FIT = Klick (halten = ziehen), hochziehen / runterdrücken = Mausrad, ESC = Fenster zu.
 ##   * Als Figur in «Frei erkunden» (Nr. sim-57): schieben = gehen (über spacemouse.gd fahren(), der normale Controller hat dort andere Sticks),
 ##     drehen = umschauen, FIT = springen, 1 = Aktion, 4 = Camp, ESC = Erkunden beenden. Camp aufstellen: FIT = hier, 1 / 2 = drehen, ESC = nein.
+##   * Geschichten (Nr. sim-66): ESC = zurück; gibt es nichts, wohin es zurückgeht, die Pause.
 ##   * Rundgang: FIT oder nach rechts = weiter, nach links = zurück, ESC = später.
 ##   * ROT kurz = R3, lang = L3.
 ## Test: werkzeuge/spacemouse_test.gd _spiel().
@@ -57,6 +58,34 @@ func figur():
 	return ex.person
 
 
+func geschichte() -> String:
+	"""welche Geschichte läuft: kit (Grossvater) | maggie | «»"""
+	if main.kit != null and is_instance_valid(main.kit) and bool(main.kit.running):
+		return "kit"
+	if main.maggie != null and is_instance_valid(main.maggie) and bool(main.maggie.running):
+		return "maggie"
+	return ""
+
+
+func film() -> bool:
+	"""eine Filmszene der Geschichte: ohne das Bild der SpaceMouse"""
+	var g := geschichte()
+	return g != "" and str((main.kit if g == "kit" else main.maggie).phase) == "film"
+
+
+func _pause_frei() -> bool:
+	"""Nr. sim-66: man spielt gerade und es gibt nichts, wohin ESC zurückgeht: dann öffnet es die Pause"""
+	match geschichte():
+		"kit":
+			var k = main.kit
+			if str(k.phase) != "spiel" or k.karte_an or k._sk_layer != null or k.waehler_offen() or (k.hud != null and k.hud.wahl_offen()):
+				return false
+			return k.k3 == null or not ("_schloss" in k.k3) or k.k3._schloss == null
+		"maggie":
+			return str(main.maggie.phase) in main.maggie.WALK and not main.maggie._card_open()
+	return false
+
+
 func _rucksack() -> bool:
 	var f = figur()
 	return f != null and f.sachen != null and f.sachen.menu_offen()
@@ -99,6 +128,8 @@ func text(taste: String) -> String:
 			t = T.t("Camp")
 		if t != "":
 			return t
+	if taste == "ESC" and _pause_frei():
+		return T.t("Pause")
 	return {"MENU": T.t("Pause"), "FIT": T.t("OK, Aktion") + " (A)", "ESC": T.t("Zurück") + " (B)", "1": "X", "2": "Y", "3": "L2", "4": "R2", "SHIFT": "L1", "CTRL": "R1",
 			"ALT": "Select", "ROT": "R3\n" + T.t("lang: %s", ["L3"]), "T": T.t("Hoch"), "F": T.t("Runter"), "ROLL": T.t("Links"), "R": T.t("Rechts")}.get(taste, "–")
 
@@ -280,6 +311,13 @@ func gedrueckt(n: String) -> void:
 			"ESC":
 				if (main.ein_fenster == null or not main.ein_fenster.zu_oben()) and not main.padmap.erkunden_pause():
 					main.padmap.do_sim("exit")
+		return
+	if n == "ESC" and _pause_frei():
+		sm._fertig[n] = true
+		if geschichte() == "kit":
+			main.kit.pause(true)
+		else:
+			main.maggie._pause()
 		return
 	if not n in ["1", "2", "3", "4"]:
 		return

@@ -132,11 +132,16 @@ func phone() -> bool:
 	var h = main.get("handy")
 	if h == null:
 		return false
+	if main.tablet_an:                                 # Nr. sim-65
+		return false
 	if h.mode != "auto":
 		return h.mode == "phone"
 	var dpr := DisplayServer.screen_get_scale()
 	var css := Vector2(get_tree().root.size) / (dpr if dpr > 0.0 else 1.0)
 	return minf(css.x, css.y) < h.SHORT
+
+
+var _tab := false
 
 
 func _rescale() -> void:
@@ -145,10 +150,11 @@ func _rescale() -> void:
 	var k: float = main._mod("start").phone_scale()     # 3D-Ansicht: normale Auflösung (Besitzer 15.11.2026), nie unscharf
 	if absf(main.get_viewport().scaling_3d_scale - k) > 0.01 or main.view_scale != k:
 		main.set_view_scale(k)
-	if w.size == _last_size and ph == _last_phone:
+	if w.size == _last_size and ph == _last_phone and _tab == main.tablet_an:
 		return
 	_last_size = w.size
 	_last_phone = ph
+	_tab = main.tablet_an
 	var dpr := DisplayServer.screen_get_scale()
 	var f := (dpr if dpr > 0.0 else 1.0) * (TOUCH_K if DisplayServer.is_touchscreen_available() and not ph else 1.0)
 	if not ph:                                         # Handy-Modus: die Oberfläche in Punkten des Handys (390 × 844)
@@ -156,7 +162,7 @@ func _rescale() -> void:
 			f = w.size.x / MIN_W
 		if w.size.y / f < MIN_H:
 			f = w.size.y / MIN_H
-	w.content_scale_factor = maxf(f, 0.5)
+	w.content_scale_factor = maxf(f, 0.5) * (main.tablet.mass(Vector2(w.size) / maxf(f, 0.5)) if main.tablet != null else 1.0)   # Nr. sim-64
 	var vs: Vector2 = main.get_viewport().get_visible_rect().size
 	_narrow = vs.x < NARROW or vs.y < SHORT
 	print("web: Fenster %d × %d, Pixeldichte %.2f -> Massstab %.2f (%d × %d Punkte)%s" % [w.size.x, w.size.y, dpr, w.content_scale_factor, vs.x, vs.y, " schmal" if _narrow else ""])
