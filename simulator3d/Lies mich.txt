@@ -359,10 +359,12 @@ BEDIENUNG IM FENSTER
 - Taste G: Gewehr ein / aus (siehe WILDBEOBACHTUNG).
 - Rechts das Bedienfeld im Stil von MoveEye. Oben die Leiste wie bei MoveEye:
   ⟩ = Bedienfeld ausblenden (oben rechts bleibt ⟨ zum Zurückholen, oder Taste H),
-  Suchfeld = Einstellung suchen (z. B. "Mond", "Regen"): nur die Treffer bleiben stehen,
-  ▤ = nur Gruppen,  ⌃⌄ = alle aufklappen,  ⌄⌃ = alle zuklappen.
-  Darunter: Verbindung, Kameras, Besucher hinsetzen, Werkzeuge, dann die Einstellungen (Szene, Wetter, Besuch,
-  Sensoren, Wildbeobachtung, Updates, Grafik).
+  Suchfeld = Einstellung suchen (z. B. "Mond", "Regen"): nur die Treffer bleiben stehen.
+  Darunter stehen nur die Hauptmenüs: Schnellzugriff (Kacheln für das, was man oft braucht), Verbindung, Kameras,
+  Testen, dann die Einstellungen (Szene, Wetter, Besuch, Kamerabild ... System) und Mehr.
+- Jede Zeile öffnet ihr Menü als eigene Seite. "‹ Zurück" führt eine Seite zurück; am Controller die Taste B, am
+  Handy die Zurück-Geste, auf der Tastatur Esc (wenn der Fokus im Bedienfeld ist). Es ist immer nur ein Menü offen.
+- Seltener Gebrauchtes liegt unter "Mehr ..." ganz unten auf der Seite, lange Erklärungen hinter dem kleinen i.
 - Ganz unten "Einfach | Experte": Einfach zeigt nur die wichtigen Einstellungen, Experte alle. Die Motion-Watch-
   Webseite zeigt immer alle.
 - Ab 3D-2.6 brechen lange Texte im Bedienfeld um, der Schalter steht rechts daneben (vorher wurde das Bedienfeld

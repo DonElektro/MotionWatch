@@ -56,6 +56,26 @@ func _karten() -> Array:
 	return out
 
 
+func _seite(sz: Control, hdr: Button, pfeil: Label) -> void:
+	"""Nr. sim-63 (Besitzer 29.12.2026): derselbe Kopf öffnet die Karte als eigene Seite; «‹ Zurück» stellt alles wieder her"""
+	main.seiten.flach = false
+	var kc: Control = sz.get_meta("card")
+	var ort := [sz.get_parent(), sz.get_index(), sz.get_children()]
+	hdr.pressed.emit()
+	await wait(0.3)
+	ok("Seite Szene: offen und zu sehen", main.seiten.pfad() == ["Szene"] and sz.is_visible_in_tree() and sz.get_child_count() > 0)
+	ok("Seite Szene: die anderen Karten sind nicht zu sehen", not kc.is_visible_in_tree() and _karten().is_empty())
+	ok("Seite Szene: Titel im Kopf gross («%s», %d px)" % [main.seiten.titel.text, main.seiten.titel.get_theme_font_size("font_size")],
+			main.seiten.titel.is_visible_in_tree() and main.seiten.titel.text == "Szene" and main.seiten.titel.get_theme_font_size("font_size") > 15)
+	var feld: Rect2 = main.seiten.rollfeld().get_global_rect()
+	ok("Seite Szene: Inhalt so breit wie die Seite, nichts daneben (%s in %s)" % [sz.get_global_rect(), feld], sz.get_global_rect().position.x >= feld.position.x and sz.get_global_rect().end.x <= feld.end.x + 0.5)
+	await _foto("seite")
+	main.seiten.knopf.pressed.emit()
+	await wait(0.2)
+	ok("Zurück: Übersicht, Karte zu (▸), Inhalt am alten Platz", main.seiten.pfad().is_empty() and not sz.visible and pfeil.text == "▸" and kc.is_visible_in_tree()
+			and [sz.get_parent(), sz.get_index(), sz.get_children()] == ort)
+
+
 func _run() -> void:
 	var t := 0.0
 	while t < 60.0 and (main.fold_bodies.is_empty() or main._fold_init.is_empty()):
@@ -72,7 +92,7 @@ func _run() -> void:
 	for b in ks:
 		titel.append(str(b.get_meta("title")))
 	print("  Karten: ", ", ".join(PackedStringArray(titel)))
-	for want in ["Verbindung", "Kameras", "Testen", "Szene", "Mehr"]:
+	for want in ["Schnellzugriff", "Verbindung", "Kameras", "Testen", "Szene", "Mehr"]:
 		ok("Karte «%s» da" % want, want in titel)
 	var abst := []
 	for b in ks:
@@ -107,6 +127,7 @@ func _run() -> void:
 	if sz != null:
 		var hdr: Button = (sz.get_parent() as Control).get_child(0)
 		var hx0: float = (sz.get_meta("head") as Label).get_global_rect().position.x - (sz.get_meta("card") as Control).get_global_rect().position.x
+		main.seiten.flach = true                              # Nr. sim-63: am Platz klappen Karten nur noch bei der Suche, das Aussehen bleibt
 		hdr.pressed.emit()
 		await wait(0.3)
 		var lines := hdr.get_children().filter(func(n): return n is ColorRect)
@@ -139,6 +160,7 @@ func _run() -> void:
 		ok("Szene wieder zu: Linie weg", not sz.visible and not (lines[0] as ColorRect).visible)
 		ok("Szene wieder zu: wie 3.106.0 (1 px Rahmen, Titel nicht blau)", ksb.border_width_top == 1 and ksb.border_color == main.UI.LINE
 				and kh.get_theme_color("font_color") == main.UI.TXT)
+		await _seite(sz, hdr, kar)
 	# Einfach / Experte: the grey line follows what the card shows
 	var n_exp := 0
 	for b in ks:

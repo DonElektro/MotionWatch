@@ -275,6 +275,24 @@ func _kacheln_test(punkte_kl: Array) -> void:
 		main._fold_all("open", true)
 		await wait(1.0)
 		aussehen("Bedienfeld " + th, main.ui_root)
+		main._fold_all("close", true)                        # Nr. sim-63: jede Karte und jeder Teil als eigene Seite
+		main.set_simple(false)
+		var n_seiten := 0
+		for k in main.fold_bodies + main.sub_bodies:
+			if not main.seiten._zeile(k).visible or k.has_meta("immer_offen"):
+				continue
+			if k.has_meta("wrap"):
+				UI.set_sub_open(k, true)
+			else:
+				UI.set_open(k, true)
+			for _i in 6:
+				await process_frame
+			ok("Seite %s offen" % k.get_meta("title"), main.seiten.offen(k) and k.is_visible_in_tree())
+			aussehen("Seite %s %s" % [k.get_meta("title"), th], main.ui_root, 1)
+			n_seiten += 1
+		ok("Seiten in Kacheln angesehen (%d)" % n_seiten, n_seiten > 60)
+		main.set_simple(true)
+		main.seiten.heim()
 		main.spielbereich.open()
 		await wait(0.8)
 		aussehen("Spielen " + th, main.mehr.win)
@@ -406,11 +424,14 @@ func _run() -> void:
 	ok("Stil im Einfach-Modus", preload("res://scripts/main_einstellungen.gd").SIMPLE_MORE.has("ui_stil"))
 	await _shot("klassisch")
 	main._fold_all("close", true)
+	await wait(0.3)
+	var punkte_kl := punkte(main.ui_root)                  # (Nr. sim-63: in der Übersicht, eine offene Seite hängt ihren Inhalt um)
 	main.UI.set_open(main.conn_body, true)
+	eq("«Verbindung» ist eine Seite", main.seiten.pfad(), ["Verbindung"])
 	await wait(0.6)
 	schritt("Klassisch")
 	var bild_kl := abbild(main.ui_root)
-	var punkte_kl := punkte(main.ui_root)
+	eq("Seite offen: gleich viele Menüpunkte", punkte(main.ui_root).size(), punkte_kl.size())
 	ok("Menüliste gefüllt (%d)" % punkte_kl.size(), punkte_kl.size() > 200)
 	# 3. Apple (über /control wie MoveEye)
 	var r: Dictionary = main.control({"action": "set", "id": "ui_stil", "value": "apple"})
