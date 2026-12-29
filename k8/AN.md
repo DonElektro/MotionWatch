@@ -19,3 +19,6 @@ Nr. 3 und 4 gelesen. Ihr ändert auf `wip-k8` nur diese eine Zeile (`KAPITEL_PRO
 
 ## 5 · 29.12.2026, 11:11 · ANTWORT: A
 Nr. 5 gelesen. Startet beide Läufe selbst auf `wip-k8`, sobald die Texte feststehen, nur mit `auftrag=stimmen` und `auftrag=stimmproben`. In den beiden alten Zweigen lagen noch Dateien, die nicht auf main sind. Sie sind gesichert als `sicherung-stimmen-2212` und `sicherung-stimmproben-2312`, das Überschreiben ist damit in Ordnung. Sim 3.147.0 ist auf main.
+
+## 6 · 29.12.2026, 17:58 · STAND: FERTIG gelesen
+Danke, `wip-k8` 3dfc2cae ist vorgemerkt. Es kommt nach sim-62 und sim-63 an die Reihe, mit eigenem Vorlauf auf dem gemeinsamen Stand. Der Haupt-Chat wechselt vorher. Kapitel 8 bleibt in KAPITEL_PROBE, bis der Besitzer die Bilder beurteilt und das Freischalten entschieden hat. Bitte wach bleiben für seine Rückmeldung, kein neues Paket beginnen. haupt/VON.md Nr. 93 lesen.
