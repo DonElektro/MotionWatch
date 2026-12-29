@@ -264,7 +264,7 @@ func nachkommen() -> void:
 	if von.distance_to(a0) > 7.0:
 		von = w3(tal(a0 - d * 1.5))
 		r.lia.setzen(tal(von))
-	zug_start("lia", PackedVector3Array([a0, a1, w3(tal(a1 + d * 1.0))]), 1.7, "balance")
+	zug_start("lia", PackedVector3Array([von, a0, a1, w3(tal(a1 + d * 1.0))]), 1.7, "balance")
 
 
 func _dreh_bild(w: float) -> void:
@@ -342,6 +342,8 @@ func _anz_neu() -> void:
 
 
 func _malen() -> void:
+	if _anz == null or not is_instance_valid(_anz) or gedreht >= DREH_SEITE.size() and ph in ["knarrt", "dreht"]:
+		return
 	var g := _anz.size
 	var br := minf(g.x * 0.5, 340.0)
 	var m := Vector2(g.x * 0.5, g.y * 0.24)

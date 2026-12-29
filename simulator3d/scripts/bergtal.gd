@@ -16,6 +16,7 @@ extends RefCounted
 ## (Fenster UND MoveEye-Kameras) nach Entfernung; dahinter ein Ring ferner Berge als Silhouette. Bäume, Felsen, Zäune als
 ## MultiMesh in 128-m-Gruppen mit Sichtweite (Wald 480 m, Lite 220 m).
 
+const Laden = preload("res://scripts/laden.gd")       # der Herzschlag beim Laden (Nr. sim-59): puls() zwischen den Teilen des Aufbaus
 const Bib = preload("res://scripts/bib_berg.gd")
 const T = preload("res://scripts/i18n.gd")
 const Szenen = preload("res://scripts/szenenplus.gd")
@@ -409,11 +410,13 @@ static func generate() -> void:
 	var coarse := PackedFloat32Array()
 	coarse.resize(n8 * n8)
 	for j in range(n8):
+		Laden.puls()
 		var z := LO + j * 8.0
 		for i in range(n8):
 			coarse[j * n8 + i] = _base(LO + i * 8.0, z)
 	_hm.resize(N * N)
 	for j in range(N):
+		Laden.puls()
 		var j0 := mini(j / 2, n8 - 2)
 		var fj := (j - j0 * 2) * 0.5
 		for i in range(N):
@@ -424,6 +427,7 @@ static func generate() -> void:
 			_hm[j * N + i] = lerpf(a, b, fj) + fine.get_noise_2d(LO + i * STEP, LO + j * STEP) * 1.6
 	# 3) the features: lakes, moor, flat places, streams and the gorge, the road
 	for lk in LAKES:
+		Laden.puls()
 		_carve_lake(lk)
 	_flatten(MOOR, 95.0, 0.85)
 	_flatten(HUT, 50.0, 0.8)
@@ -436,17 +440,23 @@ static func generate() -> void:
 	_flatten(Vector2(-650, 430), 30.0, 0.7)                # the cairn plateau
 	_hm0 = _hm.duplicate()                                  # 21.11.2026: the ground before the streams (see _carve_stream)
 	for i in range(STREAMS.size()):
+		Laden.puls()
 		_carve_stream(STREAMS[i][0], float(STREAMS[i][1]), i == 0)
 	_hm0 = PackedFloat32Array()
 	_pads.clear()
 	for pl in Worlds.places_of("bergtal"):                 # 3D-4.x Welten: the flat areas of the old scenes (worlds.gd)
+		Laden.puls()
 		_pad(Vector2(pl[2], pl[3]), float(pl[5]), pl[0] == "seeufer")   # K2: before the road (the road lies on them)
 	for pk in PARKINGS:                                    # K2: the parking places flat (the plane lies on the ground)
+		Laden.puls()
 		_flatten(pk[0], Vector2(pk[1], pk[2]).length() * 0.5, 1.0)
 	_road_flatten()
+	Laden.puls()
 	for sp in SPOTS.values():                              # the suggested spots: flat enough for a tent
+		Laden.puls()
 		_flatten(Vector2(sp[1], sp[2]), 7.0, 1.0)
 	for vp in VIEWPOINTS:
+		Laden.puls()
 		var c := Vector2(vp[3], vp[4])
 		if vp[2] in ["gipfel", "grat"]:                      # on the top: the highest point nearby
 			var best := c
@@ -462,6 +472,7 @@ static func generate() -> void:
 	_hm = Orte.sculpt(_hm, N, LO, STEP)                      # the narrow ridge «Schafgrat» (bergtal_orte.gd)
 	_hm = Ziele.sculpt(_hm, N, LO, STEP)                     # real-berg-orte: Chalchstock, the pool of the Tuffwasserfall
 	_colours()
+	Laden.puls()
 	_gen_ms = Time.get_ticks_msec() - t0
 
 
@@ -500,6 +511,7 @@ static func H(x: float, z: float) -> float:
 
 static func H_tal(x: float, z: float) -> float:
 	"""the own height map of the valley (without chapter 6)"""
+	Laden.oft()
 	var fx := (x - LO) / STEP
 	var fz := (z - LO) / STEP
 	var out := 0.0
@@ -1139,6 +1151,7 @@ func _build(sc) -> void:
 	rng.seed = 2026
 	var first := _hm.is_empty()
 	generate()
+	Laden.puls()
 	var t1 := Time.get_ticks_msec()
 	season = season_of(m)
 	bed = str(m.get("bt_bed")) if m.get("bt_bed") != null else "tent"
@@ -1170,6 +1183,7 @@ func _build(sc) -> void:
 	var b := Basis(Vector3.UP, deg_to_rad(spot_yaw))
 	tal.transform = Transform3D(b, b * -Vector3(spot_xz.x, h0, spot_xz.y))
 	s.root.add_child(tal)
+	Laden.puls()
 	inv = tal.transform.affine_inverse()
 	m.terrain = true
 	m.ground_fn = Callable(self, "gy")
@@ -1179,33 +1193,55 @@ func _build(sc) -> void:
 	orte = Orte.new(self)
 	landschaft = Landschaft.new(self)
 	_ground()
+	Laden.puls()
 	_apron()
+	Laden.puls()
 	_far_mountains()
+	Laden.puls()
 	var t2 := Time.get_ticks_msec()
 	_water()
+	Laden.puls()
 	_roads_and_trails()
+	Laden.puls()
 	_vegetation()
+	Laden.puls()
 	var t3 := Time.get_ticks_msec()
 	_hut_area()
+	Laden.puls()
 	_lake_gorge()
+	Laden.puls()
 	_pass_area()
+	Laden.puls()
 	_lower_valley()
+	Laden.puls()
 	_side_valleys()
+	Laden.puls()
 	_viewpoints()
+	Laden.puls()
 	aussicht = Aussicht.new(self)
 	aussicht.pieces()                                # (the things only seen through the telescope)
+	Laden.puls()
 	_vignette_pieces()
+	Laden.puls()
 	_signs_and_cairns()
+	Laden.puls()
 	orte.build()
+	Laden.puls()
 	ziele = Ziele.new(self)
 	ziele.build()
+	Laden.puls()
 	if place == "":
 		_own_spot()
 	bib.finish()
+	Laden.puls()
 	_lights_and_fx()
+	Laden.puls()
 	_labels()
+	Laden.puls()
 	_erleben()
+	Laden.puls()
 	preload("res://scripts/bergtal_stil.gd").anlegen(self)     # look of Kapitel 7, only in the window of the player
+	Laden.puls()
 	if season != "winter":
 		s.meadow(160 if lite else 420, 3.0, 35.0, func(p: Vector3):
 			var q := inv * p
@@ -1215,12 +1251,16 @@ func _build(sc) -> void:
 			return z in ["lake", "shore", "scree", "glacier"] or (absf(hx) < 4.7 and absf(hz) < 4.0) or slope_deg(q.x, q.z) > 30.0 or (place != "" and Vector2(q.x, q.z).distance_to(place_c) < place_r))
 	rating = evaluate(spot_xz.x, spot_xz.y)
 	_publish()
+	Laden.puls()
 	aussicht.start()
+	Laden.puls()
 	s.data["bergtal_erleben_b"] = preload("res://scripts/bergtal_erleben_b.gd").new()   # vignettes 18–34 (the owner's numbers)
 	s.data["bergtal_erleben_b"].setup(self)
 	_need_residents = true                                # (at the start of the program the visitors node is not there yet)
 	m.anims.append(Callable(self, "_tick"))
+	Laden.puls()
 	m.anims.append(Callable(landschaft, "tick"))           # «wie auf den Fotos»: clouds, contrails, evening sky (not in Lite)
+	Laden.puls()
 	_ev_next = m.now() + randf_range(40.0, 90.0)
 	_was_dark = m.is_dark()
 	info.merge({"ms": Time.get_ticks_msec() - t0, "terrain_ms": t1 - t0, "terrain_cached": not first, "ground_ms": t2 - t1, "plants_ms": t3 - t2,

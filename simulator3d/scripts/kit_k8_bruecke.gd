@@ -1,6 +1,6 @@
 extends "res://scripts/kit_k8_szene.gd"
 ## Kapitel 8, Station 9, die grosse Szene: die natürliche Felsbrücke (O.BRUECKE.n Segmente, rund 36 m) bricht hinter einem ein.
-## hinaus (frei gehen; Lia und Maggie rennen voraus) → rennt (ab BRICHT_AB m stürzt Segment um Segment ab, die Front kommt näher,
+## hinaus (frei gehen; Lia und Maggie sind seit dem Film schon drüben) → rennt (ab BRICHT_AB m stürzt Segment um Segment ab, die Front kommt näher,
 ## bleibt aber höchstens VORSPRUNG m zurück) → zwei Lücken, die VOR einem wegbrechen (springen) → der letzte Sprung reicht knapp
 ## nicht: man hängt an der Kante, die eine Hand rutscht, Lia packt zu → hochziehen (tippen / halten), oben.
 ## Der Spieler steuert immer selbst (laufen, Seite, springen, hochziehen); die Kamera schneidet nie, sie gleitet.
@@ -14,7 +14,7 @@ const KINDER_TEMPO := 0.85
 const BRICHT_AB := 4.2                 # m on the bridge: now it breaks
 const FRONT_START := -1.0              # m: there the breaking begins
 const FRONT_V := 3.7                   # m/s: whoever stops is caught
-const VORSPRUNG := 5.0                 # m: farther behind it never is
+const VORSPRUNG := 3.0                 # m: farther behind it never is
 const LUECKEN := [6, 10]               # segments that break off before one (1 … n)
 const LUECKE_VOR := 8.5                # m before a gap it breaks
 const LETZTE := 2                      # the last segments: gone, the jump falls short
@@ -27,7 +27,7 @@ const BREIT := 1.1                     # m to the side
 const ZITTERN_M := 3.2                 # m before the front the rock trembles
 const HAND_S := 1.5                    # s hanging until Lia has the hand
 const ZIEHT := 0.16                    # 1/s she pulls all by herself
-const LIA_V := 5.0
+const LIA_V := 4.0                     # m/s to the edge
 
 var a := Vector3.ZERO
 var b := Vector3.ZERO
@@ -57,7 +57,6 @@ var _st_t := 0.0
 var _rutsch := false
 var _gesprungen := 0
 var _gerufen := {}
-var _drueben := false                  # Lia and Maggie are over
 var _zurueck_t := 0.0
 var _hand := 0.0
 
@@ -149,8 +148,7 @@ func start() -> void:
 	_nehmen()
 	_phase("hinaus")
 	kit.musik("spannung")
-	if not _drueben:
-		_andere_hinueber()
+	_andere_hinueber()
 
 
 func _alles_steht() -> void:
@@ -169,34 +167,30 @@ func _alles_steht() -> void:
 
 
 func _andere_hinueber() -> void:
-	"""first Maggie and Lia, they are lighter"""
-	_drueben = true
-	var weg := func(ab: float, quer: float, bis: float) -> PackedVector3Array:
-		var o := PackedVector3Array()
-		var m := ab
-		while m < L:
-			o.append(_punkt(m, quer))
-			m += 1.5
-		o.append(_punkt(L + bis, quer * 1.6))
-		return o
-	if lia_skript():
-		r.lia._stelle(tal(_punkt(maxf(s + 3.0, 1.0), 0.6)), _punkt(maxf(s + 3.0, 1.0)).y)
-		zug_start("lia", weg.call(maxf(s + 3.0, 1.0), 0.6, 1.4), LIA_V, "", func(): _lia_dreht())
-	if hund_da():
-		zug_start("maggie", weg.call(maxf(s + 4.2, 2.0), -0.6, 2.4), LIA_V + 0.4, "", func(): _hund_dreht())
-
-
-func _lia_dreht() -> void:
+	"""Lia and Maggie went first (the film before): they stand over there and look back"""
+	if not _lia_ist_da() and lia_skript():
+		r.lia.setzen(tal(_punkt(L + 1.4, 0.7)))
 	if lia_ok():
 		r.lia.modus = "skript"
 		r.lia.a.heading = atan2(d.x, d.z)
 		r.lia.a.rotation.y = r.lia.a.heading
-
-
-func _hund_dreht() -> void:
 	if hund_da():
-		maggie_an(_punkt(L + 2.4, -0.96), -d, 0.0, 10.0)
-		bellen(2)
+		maggie_an(_punkt(L + 2.2, -0.9), -d, 0.0, 10.0)
+
+
+func vorbereiten() -> void:
+	_masse()
+
+
+func ruhe(_dt: float) -> void:
+	"""kit_k8.gd, every picture while the scene does not run: after the film both are over there and stay"""
+	if not r.dran(id) or kit.steuer_maggie:
+		return
+	_masse()
+	if lia_ok() and (str(r.lia.modus) != "skript" or not _lia_ist_da()):
+		_andere_hinueber()
+	elif hund_da() and str(kit.hund.modus) != "gesteuert":
+		_andere_hinueber()
 
 
 func _lia_ist_da() -> bool:
@@ -224,13 +218,13 @@ func _tick(dt: float, ein: Dictionary) -> Dictionary:
 			if s > BRICHT_AB:
 				_bricht_los()
 		"rennt":
-			kamera(d, dt, 5.6, 0.3, 3.0)
+			kamera(d, dt, 4.9, 0.46, 3.0)
 			var kin: float = KINDER_TEMPO if kit.kinder else 1.0
 			_gehen(e, TEMPO * kin if e.y > 0.25 else (1.4 if e.length() > 0.2 else 0.0), dt)
 			_einsturz(dt)
 			_sprung_pruefen(dt)
 		"luft":
-			kamera(d, dt, 5.6, 0.3, 3.0)
+			kamera(d, dt, 4.9, 0.46, 3.0)
 			_fliegen(dt, e)
 			_einsturz(dt)
 		"letzter":
@@ -328,7 +322,7 @@ func _einsturz(dt: float) -> void:
 	if _st_t <= 0.0 and ph in ["rennt", "luft"]:
 		_st_t = 0.5 if handy() else 0.22
 		staub(_punkt(maxf(front, 0.0), randf_range(-1.2, 1.2)), 1.4)
-		steine(_punkt(s - 1.0, randf_range(-1.3, 1.3)) + Vector3(0, 3.5, 0), Vector3.DOWN, 1.0)
+		steine(_punkt(s + randf_range(-3.0, 1.0), (1.0 if randf() < 0.5 else -1.0) * randf_range(1.6, 2.6)) + Vector3(0, 2.6, 0), Vector3.DOWN, 1.0)
 
 
 func _ab(i: int) -> void:
@@ -492,6 +486,7 @@ func _haengt(dt: float, _ein: Dictionary) -> void:
 	_lia_am_rand(dt)
 	var hat_hand := _hand >= 1.0
 	if str(f.zustand) == "klettern":
+		frei = true                                          # (kit_figur.gd ends the climb on «boden»)
 		_phase("hoch")
 		return
 	f.t = minf(float(f.t), 1.0)                              # (nobody lets go here: Lia is there)
@@ -521,17 +516,17 @@ func _lia_am_rand(dt: float) -> void:
 	elif L_.beschaeftigt():
 		L_._abbrechen()
 	var g := _haenge_punkt()
-	var z := g + d * 0.62 + rechts(d) * 0.5
-	z.y = boden(z)
+	var z := g + d * 0.34 + rechts(d) * 0.44
+	z.y = maxf(boden(z), griff.y)                         # (the ground of the game falls away before the edge one sees)
 	var p: Vector3 = L_.a.global_position
 	if ph == "hoch":                                         # room for the one who comes up
 		var weg := g + d * 1.7 + rechts(d) * 0.85
-		weg.y = boden(weg)
+		weg.y = maxf(boden(weg), griff.y)
 		z = z.lerp(weg, smoothstep(0.2, 1.0, t))
 	if flach(z - p).length() > 7.0:
 		p = z + d * 5.0
-	var m := p.move_toward(z, LIA_V * 0.8 * dt)
-	m.y = boden(m)
+	var m := p.move_toward(z, LIA_V * dt)
+	m.y = maxf(boden(m), griff.y) if flach(m - g).length() < 1.6 else boden(m)
 	var da := flach(z - m).length() < 0.08
 	lia_an(m, (g - m) if da else z - m, 0.0 if da else 3.5, dt)
 	if da and t > 0.9 or _hand > 0.0:
@@ -553,7 +548,7 @@ func _spaet(_dt: float) -> void:
 	for i in range(2):
 		var zi := arm + rechts(d) * (0.04 if i == 0 else 0.1) + Vector3(0, 0.05 * i, 0)
 		var dd: float = (L_.arms[i][0] as Node3D).global_position.distance_to(zi)
-		ik["h%d" % i] = [zi, (1.0 - smoothstep(0.68, 1.05, dd)) * _hand]
+		ik["h%d" % i] = [zi, (1.0 - smoothstep(0.8, 1.25, dd)) * _hand]
 	L_.anim.ik = ik
 	L_.anim.ik_spaet()
 	L_.anim.ik = {}
@@ -569,6 +564,7 @@ func _gerettet() -> void:
 
 func _fertig() -> void:
 	an = false
+	frei = false
 	for i in range(n):
 		if hat[i]:
 			_ab(i)
@@ -596,7 +592,6 @@ func sofort() -> void:
 	kit.regie.zeitlupe_aus()
 	_regie_zurueck()
 	_zug.clear()
-	_drueben = true
 	for i in range(n):
 		if hat[i]:
 			hat[i] = false
@@ -631,8 +626,8 @@ func zurueck() -> void:
 
 func abbrechen() -> void:
 	super()
+	frei = false
 	kit.regie.zeitlupe_aus()
-	_drueben = false
 	if not segs.is_empty():
 		_alles_steht()
 
@@ -640,5 +635,5 @@ func abbrechen() -> void:
 func info() -> Dictionary:
 	var o := super()
 	o.merge({"s": snappedf(s, 0.01), "L": snappedf(L, 0.1), "v": snappedf(v, 0.1), "front": snappedf(front, 0.1), "spruenge": _gesprungen,
-		"kante": snappedf(minf(ende_ab(s - 0.4), 999.0), 0.01), "hand": snappedf(_hand, 0.01), "steht": hat.count(true)})
+		"kante": snappedf(minf(ende_ab(s - 0.4) if not hat.is_empty() else INF, 999.0), 0.01), "hand": snappedf(_hand, 0.01), "steht": hat.count(true)})
 	return o

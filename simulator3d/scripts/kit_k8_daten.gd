@@ -104,12 +104,12 @@ const FUNDE := {
 # [id, x, z, kind, name, what Blinki says, condition, radius] like Kapitel 7
 const FOTOS := [
 	["nische1", -1203.0, -33.0, "gegenstand", "Die Hirtenhütte", "Eine Hütte. Drei Schritte lang, zwei breit. Wer hier schlief, hatte wenig dabei und viele Tiere.", "", 3.0],
-	["nische2", -1201.0, -110.0, "aussicht", "Die Murmeltiere", "Murmeltiere. Eines pfeift, die anderen verschwinden. So ein Alarmsystem hätte ich auch gern.", "", 3.0],
-	["nische3", -1143.0, -254.0, "kristall", "Die Tropfsteinhöhle", "Diese Steine wachsen vielleicht einen Finger breit in tausend Jahren. Ich mache das Foto lieber heute.", "", 3.0],
-	["nische4", -1120.0, -364.0, "aussicht", "Der Bartgeier-Horst", "Spannweite: fast drei Meter. Er frisst Knochen. Unsere interessieren ihn nicht. Ich habe nachgeschaut.", "", 3.0],
-	["nische5", -1161.5, -526.0, "aussicht", "Der Salamander-Tümpel", "Ein Feuersalamander. Er hat es nicht eilig. Er hat es noch nie eilig gehabt.", "", 3.0],
-	["nische6", -1129.0, -545.0, "gegenstand", "Die Hände", "Hände, grosse und ganz kleine. Die Hirten waren nicht allein hier. Sie hatten ihre Kinder dabei.", "", 3.0],
-	["nische7", -912.0, -747.0, "aussicht", "Der Regenbogen", "Wasser, Sonne, richtiger Winkel. Ich könnte es erklären. Ich lasse es.", "", 3.0],
+	["nische2", -1186.0, -105.0, "aussicht", "Die Murmeltiere", "Murmeltiere. Eines pfeift, die anderen verschwinden. So ein Alarmsystem hätte ich auch gern.", "", 3.0],
+	["nische3", -1149.0, -254.0, "kristall", "Die Tropfsteinhöhle", "Diese Steine wachsen vielleicht einen Finger breit in tausend Jahren. Ich mache das Foto lieber heute.", "", 3.0],
+	["nische4", -1110.0, -354.0, "aussicht", "Der Bartgeier-Horst", "Spannweite: fast drei Meter. Er frisst Knochen. Unsere interessieren ihn nicht. Ich habe nachgeschaut.", "", 3.0],
+	["nische5", -1154.5, -519.5, "aussicht", "Der Salamander-Tümpel", "Ein Feuersalamander. Er hat es nicht eilig. Er hat es noch nie eilig gehabt.", "", 3.0],
+	["nische6", -1115.0, -541.0, "gegenstand", "Die Hände", "Hände, grosse und ganz kleine. Die Hirten waren nicht allein hier. Sie hatten ihre Kinder dabei.", "", 3.0],
+	["nische7", -902.5, -740.5, "aussicht", "Der Regenbogen", "Wasser, Sonne, richtiger Winkel. Ich könnte es erklären. Ich lasse es.", "", 3.0],
 ]
 
 # short calls in the fast scenes: the game never stops for them [text, who]
@@ -222,7 +222,7 @@ const SZENEN := [
 		{"sag": "Schau, da oben. Gämsen. Die zählen uns gerade.", "wer": "lia"}]},
 	# ---- 3 the trunk over the gorge ----------------------------------------------------------------------------------------
 	{"id": "s03_stamm", "titel": "Der Stamm", "start": A["mauern"], "schritte": [
-		{"ziel": "Weiter nach Norden", "bis": "ort:%s,%s,4.0" % A["stamm_a"], "hoehe_tol": 3.0, "ueber": [[-1227.0, -105.0, 9.0], [-1204.0, -141.0, 9.0]],
+		{"ziel": "Weiter nach Norden", "bis": "ort:%s,%s,4.0" % A["stamm_a"], "hoehe_tol": 3.0, "ueber": [[-1206.0, -98.0, 9.0], [-1224.0, -142.0, 9.0]],
 			"hinweise": [[80.0, "Es wird kühler und es rauscht von unten. Von unten ist selten gut.", "blinki"]]},
 		{"checkpoint": "stamm"},
 		{"film": [
@@ -243,7 +243,7 @@ const SZENEN := [
 		{"sag": "Und Maggie kommt einfach hinterher. Als wäre es ein Trottoir.", "wer": "lia"}]},
 	# ---- 4 cave or meadow --------------------------------------------------------------------------------------------------
 	{"id": "s04_gabelung", "titel": "Dunkel oder hell", "start": A["stamm_b"], "schritte": [
-		{"ziel": "Weiter dem Tal nach", "bis": "ort:%s,%s,5.0" % A["gabel1"], "hoehe_tol": 4.0, "ueber": [[-1143.0, -205.0, 9.0], [-1180.0, -239.0, 9.0]],
+		{"ziel": "Weiter dem Tal nach", "bis": "ort:%s,%s,5.0" % A["gabel1"], "hoehe_tol": 4.0, "ueber": [[-1138.0, -195.0, 9.0], [-1187.0, -222.0, 9.0]],
 			"hinweise": [[80.0, "Das Tal macht wieder einen Knick. Es scheint das zu mögen.", "blinki"]]},
 		{"checkpoint": "gabel1"},
 		{"film": [
@@ -270,7 +270,7 @@ const SZENEN := [
 			{"t": 27.4, "k": "sag", "wer": "lia", "text": "Toni auch. Den ganzen Abend, ohne ein Wort."}]}]},
 	# ---- 5 the slide -------------------------------------------------------------------------------------------------------
 	{"id": "s05_rutsche", "titel": "Der Rand", "start": A["gabel1_ende"], "schritte": [
-		{"ziel": "Weiter, dorthin, wo das Tal sich öffnet", "bis": "ort:%s,%s,3.0" % A["rutsch_oben"], "hoehe_tol": 3.0, "ueber": [[-1133.0, -401.0, 9.0]],
+		{"ziel": "Weiter, dorthin, wo das Tal sich öffnet", "bis": "ort:%s,%s,3.0" % A["rutsch_oben"], "hoehe_tol": 3.0, "ueber": [[-1160.0, -376.0, 9.0], [-1117.0, -384.0, 9.0]],
 			"hinweise": [[80.0, "Vorne ist viel Himmel. Das heisst meistens: wenig Boden.", "blinki"]]},
 		{"checkpoint": "rand"},
 		{"film": [
@@ -296,7 +296,7 @@ const SZENEN := [
 			{"t": 12.6, "k": "sag", "wer": "blinki", "text": "Weiter hinten, weiter oben. Sie klingt gesund. Und ziemlich vorwurfsvoll."}]}]},
 	# ---- 6 Maggie on the ledge ---------------------------------------------------------------------------------------------
 	{"id": "s06_maggie", "titel": "Maggie auf dem Felsband", "start": A["rutsch_unten"], "schritte": [
-		{"ziel": "Folge Maggies Bellen", "bis": "ort:%s,%s,5.0" % A["band_auf"], "hoehe_tol": 3.0, "ueber": [[-1187.0, -503.0, 9.0]],
+		{"ziel": "Folge Maggies Bellen", "bis": "ort:%s,%s,5.0" % A["band_auf"], "hoehe_tol": 3.0, "ueber": [[-1191.0, -512.0, 9.0]],
 			"hinweise": [[70.0, "Sie bellt weiter vorne, oben an der Wand. Immer dem Tal nach.", "blinki"]]},
 		{"checkpoint": "band"},
 		{"film": [
@@ -329,7 +329,7 @@ const SZENEN := [
 		{"abzeichen": "gut_gefangen"}]},
 	# ---- 7 the scratched signs and the gate ----------------------------------------------------------------------------------
 	{"id": "s07_ritz", "titel": "Das Tor der Hirten", "start": A["band_auf"], "schritte": [
-		{"ziel": "Weiter nach Norden, zu dritt", "bis": "ort:%s,%s,4.5" % A["ritz_1"], "hoehe_tol": 4.0, "ueber": [[-1154.0, -572.0, 9.0]],
+		{"ziel": "Weiter nach Norden, zu dritt", "bis": "ort:%s,%s,4.5" % A["ritz_1"], "hoehe_tol": 4.0, "ueber": [[-1182.0, -564.0, 9.0], [-1150.0, -594.0, 9.0]],
 			"hinweise": [[80.0, "Maggie geht jetzt genau neben dir. Zufall ist das nicht.", "blinki"]]},
 		{"checkpoint": "gabel2"},
 		{"film": [
@@ -358,7 +358,7 @@ const SZENEN := [
 		{"checkpoint": "tor"}]},
 	# ---- 8 the crumbling wall ------------------------------------------------------------------------------------------------
 	{"id": "s08_griffe", "titel": "Die bröckelnde Wand", "start": A["ritz_tor_aus"], "schritte": [
-		{"ziel": "Weiter bis zur Wand", "bis": "ort:%s,%s,4.0" % A["griffe_unten"], "hoehe_tol": 3.0,
+		{"ziel": "Weiter bis zur Wand", "bis": "ort:%s,%s,4.0" % A["griffe_unten"], "hoehe_tol": 3.0, "ueber": [[-1033.0, -731.0, 9.0]],
 			"hinweise": [[80.0, "Vorne steht Fels quer im Tal. Schon wieder. Dieses Tal hat ein Hobby.", "blinki"]]},
 		{"checkpoint": "wand"},
 		{"film": [
@@ -384,7 +384,7 @@ const SZENEN := [
 			{"t": 15.2, "k": "sag", "wer": "erzaehler", "text": "Eine Weile sitzen sie nur da und lassen die Beine baumeln. Irgendwo vorne rauscht Wasser."}]}]},
 	# ---- 9 the bridge of rock: the great scene -------------------------------------------------------------------------------
 	{"id": "s09_bruecke", "titel": "Die Felsbrücke", "start": A["griffe_oben"], "schritte": [
-		{"ziel": "Dem Rauschen nach, weiter nach Norden", "bis": "ort:%s,%s,4.0" % A["bruecke_a"], "hoehe_tol": 3.0, "ueber": [[-964.0, -758.0, 9.0], [-932.0, -768.0, 9.0]],
+		{"ziel": "Dem Rauschen nach, weiter nach Norden", "bis": "ort:%s,%s,4.0" % A["bruecke_a"], "hoehe_tol": 3.0, "ueber": [[-971.0, -761.0, 9.0], [-936.0, -788.0, 9.0]],
 			"hinweise": [[80.0, "Wasser in der Luft, Sonne dahinter. Wer jetzt um die Ecke schaut, wird belohnt.", "blinki"]]},
 		{"checkpoint": "bruecke"},
 		{"film": [
@@ -413,7 +413,7 @@ const SZENEN := [
 		{"abzeichen": "letzter_sprung"}]},
 	# ---- 10 the cave of the herders --------------------------------------------------------------------------------------------
 	{"id": "s10_hoehle", "titel": "Die Höhle der Hirten", "start": A["bruecke_b"], "schritte": [
-		{"ziel": "Folge dem Tal bis zu seinem Ende", "bis": "ort:%s,%s,4.0" % A["hoehle_ein"], "hoehe_tol": 4.0, "ueber": [[-883.0, -857.0, 9.0], [-837.0, -824.0, 9.0], [-795.0, -817.0, 9.0]],
+		{"ziel": "Folge dem Tal bis zu seinem Ende", "bis": "ort:%s,%s,4.0" % A["hoehle_ein"], "hoehe_tol": 4.0, "ueber": [[-875.0, -855.0, 9.0], [-844.0, -824.0, 9.0], [-797.0, -814.0, 9.0]],
 			"hinweise": [[80.0, "Die Wände kommen näher zusammen. Hier hört das Tal auf. Oder fängt etwas an.", "blinki"]]},
 		{"checkpoint": "hoehle"},
 		{"film": [

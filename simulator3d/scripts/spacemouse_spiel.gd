@@ -128,6 +128,7 @@ func _zeiger(a: Dictionary, dt: float) -> void:
 			cl.layer = 125
 			main.add_child(cl)
 			_marke = Marke.new()
+			_marke.add_to_group("ruhe_bleibt")                 # erkunden_ruhe.gd: als Figur (Camp, Figur gestalten) sonst alle 0,25 s kurz weg
 			cl.add_child(_marke)
 	if not Rect2(Vector2.ZERO, vs).has_point(main.get_viewport().get_mouse_position()) or not _drin:
 		_drin = true                                          # liegt der echte Mauszeiger neben dem Fenster, nähmen die Knöpfe sonst keinen Klick an

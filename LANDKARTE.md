@@ -5616,6 +5616,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `kopf_scroll_test.py` – Test «Kopf fährt beim Scrollen als Ganzes weg» (Teil 639tb, Besitzer 12.12.2026, Variante B).
 - `kopf_selbst_test.gd` – Test «Kopf steuern ohne MoveEye» (scripts/kopf_selbst.gd) - ohne Bild, ohne Welt, mit einer Ersatz-Hauptszene:
 - `labor_feedback_test.py` – Test «Feedback aus dem Roboter-Labor» (Teil 639zzzzw_labor_feedback, Besitzer 29.11.2026): die Labor-Seite auf der
+- `laden_test.gd` – Test «Szene laden mit Herzschlag» (Nr. sim-59), echte Welt, ohne Bild:
 - `land_bilder_hp.py` – Landschaftsbilder (kit_land_bilder.gd) über den HP-Testweg (docs/regeln/Testen_CI.md «HP-Testweg»), eine Zeile in hp_test.txt je Lauf:
 - `landkarte.py` – Code-Landkarte: schreibt LANDKARTE.md im Wurzelordner und quelle/THEMEN.md (Besitzer 05.12.2026 «mobile Entwicklung»,
 - `landkarte_test.py` – Test der Code-Landkarte (werkzeuge/landkarte.py -> LANDKARTE.md + quelle/THEMEN.md): deterministisch, aktuell, Inhalt pro Teil,
@@ -6148,6 +6149,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `kopf.gd` – Der gemeinsame Kopf (Besitzer 01.11.2026: «ein Kopf, überall gleich» – Gegenstück zu MoveEye Teil 639t und dem Pi-Fenster):
 - `kopf_selbst.gd` – «Kopf steuern» ohne MoveEye (Besitzer 12.11.2026): ist MoveEye NICHT verbunden, drehen die Pfeile, ⌂, das Ziehen im Bild
 - `labor_web.gd` – «Roboter-Labor im Browser» (Besitzer 28.11.2026): die Hauptszene (labor.tscn) der eigenen kleinen Web-Ausgabe
+- `laden.gd` – «Bergtal wird geladen …» mit Herzschlag (Nr. sim-59), solange ein gewählter Platz aufgebaut wird (main.platz_laden).
 - `laser.gd` – 3D-3.96: «Blickrichtung» for beginners (wish of the owner): a red laser beam from the head of MoveEye in the direction the
 - `legende.gd` – Controller-Legende verschiebbar und ausblendbar (Besitzer 29.11.2026, 19:00): die Anzeige des Controllers (padhud.gd: Chips
 - `licht.gd` – «Licht & Nacht» (Zweig real-licht, 31.10.2026): Himmel und Lichter wie echt - nachts zählt MoveEye am meisten.

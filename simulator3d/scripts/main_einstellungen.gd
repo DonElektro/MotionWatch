@@ -22,10 +22,11 @@ const SIM_SUBS := {"lamp_share": "Menschen", "look_at_light": "Menschen", "m_rea
 		"pan_servo_type": "Servo-Typ", "tilt_servo_type": "Servo-Typ", "pan_servo_deg": "Servo-Typ", "pan_servo_min_us": "Servo-Typ",
 		"pan_servo_max_us": "Servo-Typ", "tilt_servo_deg": "Servo-Typ", "tilt_servo_min_us": "Servo-Typ", "tilt_servo_max_us": "Servo-Typ",
 		"sm_ansicht_an": "SpaceMouse", "sm_ansicht_tempo": "SpaceMouse", "sm_ansicht_tot": "SpaceMouse", "sm_ansicht_um": "SpaceMouse",
-		"sm_kopf_an": "SpaceMouse", "sm_kopf_tempo": "SpaceMouse", "sm_kopf_tot": "SpaceMouse", "sm_kopf_um": "SpaceMouse"}
+		"sm_kopf_an": "SpaceMouse", "sm_kopf_tempo": "SpaceMouse", "sm_kopf_tot": "SpaceMouse", "sm_kopf_um": "SpaceMouse",
+		"sm_bild_an": "SpaceMouse"}
 const SIM_SUB_BERGTAL := "Bergtal"
 # Menü-Umbau 4/4: also in «Einfach» (was always visible in «Mehr»)
-const SIMPLE_MORE := ["ui_theme", "ui_stil", "pflanzen_spiel"]
+const SIMPLE_MORE := ["ui_theme", "ui_stil", "pflanzen_spiel", "sm_ansicht_an", "sm_kopf_an", "sm_bild_an"]
 const Pflanzen = preload("res://scripts/pflanzen_spiel.gd")
 var _ug_map := {}                     # sim control id -> {id, name, x} of a sub-section of ui_gemeinsam.json «subs»
 var _ug_ready := false
@@ -174,6 +175,7 @@ func _register_controls() -> void:
 		sc.append([s, main.Scenes.name_of(s)])
 	var ex := {"expert": true}
 	main.add_control("select", "scene", "Szene", func(): return Worlds.world_of(main.scene), func(v): main.platz_laden(v), "Szene", {"options": sc})
+	main.add_control("toggle", "laden_zu", "Fenster nach dem Laden schliessen", func(): return main.laden_zu, func(v): main.laden_zu = bool(v), "Szene")   # Nr. sim-59
 	main.add_control("slider", "jahr_tag", "Jahreszeit", func(): return clampi(main.day_of_year(), 1, 365), func(v): main.set_jahrestag(int(v)), "Szene",
 			{"min": 1, "max": 365, "step": 1, "tip": "Sonne, Tageslänge, Pflanzen, Schnee und Belegung"})   # Nr. sim-58, ersetzt die Monatsliste
 	main.controls[-1]["zeige"] = func(v): return main.jahreszeiten.tag_text(int(v)) if main.jahreszeiten != null else ""
@@ -396,13 +398,15 @@ func _register_controls() -> void:
 	main.add_control("toggle", "pad_swap", "Sticks tauschen (links Mover / gehen, rechts Kopf / schauen)", func(): return main.pad_swap, func(v): main.pad_swap = bool(v), "Mover", {"sub": "Controller"})
 	main.add_control("toggle", "pad_rumble", "Vibration (erwischt, Treffer, Alarm, die Kamera sieht dich)", func(): return main.pad_rumble, func(v): main.pad_rumble = bool(v), "Mover", {"sub": "Controller"})
 	if not OS.has_feature("web"):                          # SpaceMouse (spacemouse.gd): im Browser gibt es kein Hilfsprogramm
-		for f in [["ansicht", "Ansicht bewegen (auch im Roboter-Labor)", "Ansicht: Tempo", "Ansicht: Totzone", "Ansicht: hoch / runter umkehren"],
-				["kopf", "Kopf, Rover und Roboter steuern", "Kopf und Rover: Tempo", "Kopf und Rover: Totzone", "Kopf: hoch / runter umkehren"]]:
+		# Nr. sim-60: die drei Schalter zuoberst und nie in «Feineinstellungen» (SIMPLE_MORE), darunter die Regler
+		for f in [["sm_ansicht_an", "Ansicht bewegen (auch im Roboter-Labor)"], ["sm_kopf_an", "Kopf, Rover und Roboter steuern"], ["sm_bild_an", "Bild der SpaceMouse zeigen"]]:
+			main.add_control("toggle", f[0], f[1], func(): return main.get(f[0]), func(v): main.set(f[0], bool(v)), "Mover", {"sub": "Controller"})
+		for f in [["ansicht", "Ansicht: Tempo", "Ansicht: Totzone", "Ansicht: hoch / runter umkehren"],
+				["kopf", "Kopf und Rover: Tempo", "Kopf und Rover: Totzone", "Kopf: hoch / runter umkehren"]]:
 			var k := "sm_" + str(f[0])
-			main.add_control("toggle", k + "_an", f[1], func(): return main.get(k + "_an"), func(v): main.set(k + "_an", bool(v)), "Mover", {"sub": "Controller"})
-			main.add_control("slider", k + "_tempo", f[2], func(): return main.get(k + "_tempo"), func(v): main.set(k + "_tempo", clampf(float(v), 0.2, 3.0)), "Mover", {"min": 0.2, "max": 3.0, "step": 0.1, "sub": "Controller"})
-			main.add_control("slider", k + "_tot", f[3], func(): return main.get(k + "_tot"), func(v): main.set(k + "_tot", clampf(float(v), 0.02, 0.5)), "Mover", {"min": 0.02, "max": 0.5, "step": 0.01, "sub": "Controller"})
-			main.add_control("toggle", k + "_um", f[4], func(): return main.get(k + "_um"), func(v): main.set(k + "_um", bool(v)), "Mover", {"sub": "Controller"})
+			main.add_control("slider", k + "_tempo", f[1], func(): return main.get(k + "_tempo"), func(v): main.set(k + "_tempo", clampf(float(v), 0.2, 3.0)), "Mover", {"min": 0.2, "max": 3.0, "step": 0.1, "sub": "Controller"})
+			main.add_control("slider", k + "_tot", f[2], func(): return main.get(k + "_tot"), func(v): main.set(k + "_tot", clampf(float(v), 0.02, 0.5)), "Mover", {"min": 0.02, "max": 0.5, "step": 0.01, "sub": "Controller"})
+			main.add_control("toggle", k + "_um", f[3], func(): return main.get(k + "_um"), func(v): main.set(k + "_um", bool(v)), "Mover", {"sub": "Controller"})
 	main.add_control("slider", "explore_speed", "Tempo beim Erkunden (Shift / A = schneller)", func(): return main.ex_speed, func(v): if main.explore != null: main.explore.set_speed(v), "Mover", {"min": 0.5, "max": 10.0, "step": 0.1, "unit": "m/s"})   # 13.11.2026: bis 10 m/s, bleibt gespeichert (main.ex_speed)
 	main.add_control("slider", "mover_max", "Höchstgeschwindigkeit des Movers", func(): return main.mover_max, func(v): main.mover_max = v, "Mover", {"min": 0.2, "max": 2.0, "step": 0.1, "unit": "m/s"})
 	main.add_control("select", "fahrwerk", "Fahrwerk des Movers", func(): return main.fahrwerk, func(v): main.set_fahrwerk(str(v)), "Mover",
@@ -845,7 +849,10 @@ func _ui_control(parent: Control, c: Dictionary) -> void:
 			for o in c.extra.options:
 				ob.add_item(o[1])
 				ob.set_item_metadata(ob.item_count - 1, o[0])
-			ob.item_selected.connect(func(idx): c["set"].call(ob.get_item_metadata(idx)))
+			ob.item_selected.connect(func(idx):
+				main.am_pc_gewaehlt = true
+				c["set"].call(ob.get_item_metadata(idx))
+				main.am_pc_gewaehlt = false)
 			hb.add_child(ob)
 			parent.add_child(hb)
 			Kacheln.feld(hb, "zeile")

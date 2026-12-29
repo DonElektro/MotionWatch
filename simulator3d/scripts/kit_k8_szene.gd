@@ -37,7 +37,8 @@ var _staub_i := 0
 var _brocken: Array = []
 var _brocken_i := 0
 var _fall: Array = []                  # falling pieces: {n, v, w, t, tr}
-var _zug: Array = []                   # Maggie on her way: {pts, s, v, fertig}
+var _lia_y = null                       # her height in this picture (actor.gd puts her on the ground: again in _process)
+var _zug: Array = []                   # Maggie on her way (kit_k8.gd reads «wer»): {wer, pts, s, v, fertig}
 
 
 func _init(regeln) -> void:
@@ -290,6 +291,7 @@ func lia_skript() -> bool:
 func lia_an(p: Vector3, d: Vector3, tempo: float, dt: float) -> void:
 	if lia_ok():
 		_puppe(r.lia.a, p, d, tempo, dt)
+		_lia_y = p.y
 
 
 func _puppe(a, p: Vector3, d: Vector3, tempo: float, dt: float) -> void:
@@ -344,14 +346,12 @@ func neben(w: Vector3, m := 1.1) -> Vector3:
 
 
 func zug_start(wer: String, pts: PackedVector3Array, v: float, art := "", fertig := Callable()) -> void:
-	"""Lia / Maggie goes along world points by herself, whatever the player does meanwhile (Lia: kit_k8_lia.gd weg_welt)"""
-	if wer == "lia":
-		if lia_ok():
-			r.lia.weg_welt(Array(pts), v, art, fertig)
+	"""Lia / Maggie goes along world points by herself, whatever the player does meanwhile (also over things in
+	the air). art: what Lia does («balance»)"""
+	if wer == "lia" and not lia_skript() or wer == "maggie" and not hund_da():
 		return
-	if not hund_da():
-		return
-	_zug = [{"pts": pts, "s": 0.0, "v": v, "fertig": fertig}]
+	_zug = _zug.filter(func(z): return str(z["wer"]) != wer)
+	_zug.append({"wer": wer, "art": art, "pts": pts, "s": 0.0, "v": v, "fertig": fertig})
 
 
 static func auf_linie(pts: PackedVector3Array, s: float) -> Array:
@@ -369,12 +369,22 @@ func _zug_tick(dt: float) -> void:
 	for z in _zug.duplicate():
 		z["s"] = float(z["s"]) + float(z["v"]) * dt
 		var e := auf_linie(z["pts"], float(z["s"]))
-		maggie_an(e[0], e[1], 0.0 if bool(e[2]) else float(z["v"]), dt)
+		var tempo := 0.0 if bool(e[2]) else float(z["v"])
+		if str(z["wer"]) == "maggie":
+			maggie_an(e[0], e[1], tempo, dt)
+		else:
+			lia_an(e[0], e[1], tempo, dt)
+			if str(z["art"]) != "" and tempo > 0.0 and lia_ok():
+				r.lia.a.aktion(str(z["art"]), 0.3)
 		if bool(e[2]):
 			_zug.erase(z)
 			var cb: Callable = z["fertig"]
 			if cb.is_valid():
 				cb.call()
+			elif str(z["wer"]) == "maggie":
+				maggie_frei(e[0])
+			else:
+				lia_frei(tal(e[0]))
 
 
 # =======================================================================================================================
@@ -456,7 +466,7 @@ func staub(p: Vector3, gross := 1.0) -> void:
 		qm.size = Vector2(0.9, 0.9)
 		c.mesh = qm
 		var mt := StandardMaterial3D.new()
-		mt.albedo_color = Color(0.77, 0.72, 0.63, 0.34)
+		mt.albedo_color = Color(0.77, 0.72, 0.63, 0.27)
 		mt.albedo_texture = par.get_script()._weich_tex()
 		mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -498,13 +508,13 @@ func steine(p: Vector3, v := Vector3(0, 1, 0), kraft := 1.5) -> void:
 		c.scale_amount_min = 0.4
 		c.scale_amount_max = 1.4
 		var bm := SphereMesh.new()
-		bm.radius = 0.09
-		bm.height = 0.13
+		bm.radius = 0.065
+		bm.height = 0.1
 		bm.radial_segments = 5
 		bm.rings = 2
 		c.mesh = bm
 		var mt := StandardMaterial3D.new()
-		mt.albedo_color = Color(0.52, 0.48, 0.41)
+		mt.albedo_color = Color(0.27, 0.24, 0.19)
 		mt.roughness = 1.0
 		c.material_override = mt
 		c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -588,8 +598,12 @@ func _process(dt: float) -> void:
 	if kit == null or not kit.running or kit.phase in ["pause", "laden"]:
 		return
 	_fall_tick(dt)
+	if _lia_y != null and lia_ok():
+		(r.lia.a as Node3D).global_position.y = float(_lia_y)
+	_lia_y = null
 	if not _zug.is_empty():
 		_zug_tick(dt)
+		_lia_y = null
 	if not an or kit.figur == null or not kit.figur.ok():
 		return
 	if str(kit.figur.zustand) == "k8":

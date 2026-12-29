@@ -1,16 +1,16 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 10611 (Stellen: 14918)
-Übersetzt: en 10611, fr 10611, it 10611, rm 10611
-Unsicher markiert: 1423
+Texte gesamt: 10621 (Stellen: 14951)
+Übersetzt: en 10621, fr 10621, it 10621, rm 10621
+Unsicher markiert: 1431
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 603 Stellen
-Nicht mehr im Code (noch in texte.json): 603
+Nicht mehr im Code (noch in texte.json): 596
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 236 Stellen in roboter_symbole.gd 165, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, bergtal_stil_flora.gd 1, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, schlucht_optik.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 42100, schlüssel 32598, keine Wörter 21578, index 14802, technisch 5797, doc 4335, einheit 436, log 261, html 236, englisch 156, stringname 152, pfad 134, klasse 67, shader 20
+Übersprungen (Grund: Anzahl): kennung 42695, schlüssel 32877, keine Wörter 21894, index 14908, technisch 5992, doc 4519, einheit 436, log 263, html 236, englisch 156, stringname 152, pfad 134, klasse 68, shader 20
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
-  main_einstellungen.gd    437    26
+  main_einstellungen.gd    439    26
   bergtal_abenteuer.gd     285     7
   gamewiz.gd               254    15
   kit_k6_daten.gd          253     0
@@ -193,6 +193,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   menschen.gd               16     0
   gamesneak.gd              15     0
   roboter_pro_bewegung.gd    15     0
+  kit_k8.gd                 15     0
   werkstatt_kopf.gd         15     0
   roboter_gelaende.gd       15     0
   abenteuer_blinki.gd       14     0
@@ -233,6 +234,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   gamekiwaechter.gd          8     4
   realism.gd                 8     0
   roboter_fahrzeug_gelaende.gd     8     0
+  kit_k8_ritz.gd             8     0
   camphys.gd                 8     1
   maggie_helfer.gd           8     0
   web_moveeye.gd             7     5
@@ -288,6 +290,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   web.gd                     2     2
   anim_mensch.gd             2     0
   kit_stand.gd               2     0
+  kit_k8_maggie.gd           2     0
   figur_haltung.gd           2     0
   kidaten.gd                 2     0
   versionen.gd               2     0
@@ -301,11 +304,13 @@ Pro Datei (Texte / davon dynamische Stellen):
   devtool_kamera.gd          1     0
   devzugang.gd               1     0
   kachel_fenster.gd          1     0
+  laden.gd                   1     0
   gaeste.gd                  1     0
   hund_rad.gd                1     0
   k6_frei.gd                 1     0
   kit_k7_bellen.gd           1     0
   kit_bruecke.gd             1     0
+  kit_k8_stamm.gd            1     0
   news.gd                    1     0
   markierkarte.gd            1     0
   minimap.gd                 1     0
@@ -1352,19 +1357,22 @@ Unsicher:
   'Links oder rechts? Sag an, ich schiebe!': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
   'Der lose Stein muss nach links, dann stehen alle drei in einer Linie.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
   'Der lose Stein muss nach rechts, dann stehen alle drei in einer Linie.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
-  'Das Tal der Hirten': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
-  'Ende von Kapitel 8 – Fortsetzung folgt.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
   'Das Zeichen ansehen': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
-  'Den Stein ansehen': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
-  'Auf den Stamm': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Über den Stamm': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
   'Zu Maggie hinaufklettern': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
   'Maggie beruhigen': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
-  'Das Ritzzeichen lesen': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
-  'Die Drehsteine stellen': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
-  'In die Wand steigen': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Die Wand hinauf': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
   'Auf die Felsbrücke': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
   'Die Zeichen ansehen': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
   'Die Wandkarte ansehen': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Hoppla. Weich gelandet. Nochmals von vorne.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Das Tal der Hirten': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Ende von Kapitel 8 – Fortsetzung folgt.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Den Stein ansehen': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Auf den Stamm': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Das Ritzzeichen lesen': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Die Drehsteine stellen': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'In die Wand steigen': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
   'Ruhige Füsse': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
   'Über den Stamm gekommen, ohne einmal hinunterzufallen.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
   'Gut gefangen': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
@@ -1574,6 +1582,11 @@ Unsicher:
   'Heute keines mehr. Heute schauen wir nur.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
   '(Maggie legt sich in den Lichtfleck und macht die Augen zu.)': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
   'Das Licht wandert langsam über die Wand, von Kreis zu Kreis. Bei keinem bleibt es stehen.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Die Drehsteine drehen': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Drei Steine, drei Zeichen. Links der Kreis, in der Mitte die Punkte, rechts der Strich.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Jedes Zeichen kommt genau einmal vor. Unterwegs sind sie in den Fels geritzt, der Reihe nach.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Gelesen – stell die Steine genauso': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Das Tor geht auf': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
   '<%d Bytes %s>': technisch (Log)
   'request %d': technisch (Log)
   'KI-Trainingsdaten': GitHub-Release-Titel – nicht umhüllen
@@ -1824,16 +1837,16 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   gamewiz.gd:1204  'Wie letztes Mal: '
   gamewiz.gd:1307  ' Regeln (%d)'
   spacemouse.gd:44  'aus'
-  spacemouse.gd:178  'aus'
-  spacemouse.gd:527  'aus'
-  spacemouse.gd:534  'SpaceMouse: '
-  spacemouse.gd:538  'SpaceMouse: '
-  spacemouse.gd:683  'aus'
-  spacemouse.gd:853  'ja'
-  spacemouse.gd:853  'nein'
-  spacemouse.gd:857  'ja'
-  spacemouse.gd:857  'keine'
-  spacemouse.gd:857  'nein'
+  spacemouse.gd:179  'aus'
+  spacemouse.gd:535  'aus'
+  spacemouse.gd:542  'SpaceMouse: '
+  spacemouse.gd:546  'SpaceMouse: '
+  spacemouse.gd:684  'aus'
+  spacemouse.gd:852  'ja'
+  spacemouse.gd:852  'nein'
+  spacemouse.gd:856  'ja'
+  spacemouse.gd:856  'keine'
+  spacemouse.gd:856  'nein'
   web_moveeye.gd:24  'aus'
   web_moveeye.gd:88  'aus'
   web_moveeye.gd:88  'nein'
@@ -1920,32 +1933,32 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   kids.gd:393  ' Du hast jetzt %d Sterne.'
   kopf.gd:141  'an'
   kopf.gd:141  'aus'
-  main_einstellungen.gd:413  'heute'
-  main_einstellungen.gd:422  'an'
-  main_einstellungen.gd:422  'an'
-  main_einstellungen.gd:422  'aus'
-  main_einstellungen.gd:422  'aus'
-  main_einstellungen.gd:425  'an'
-  main_einstellungen.gd:425  'aus'
+  main_einstellungen.gd:417  'heute'
+  main_einstellungen.gd:426  'an'
   main_einstellungen.gd:426  'an'
   main_einstellungen.gd:426  'aus'
-  main_einstellungen.gd:444  'an'
-  main_einstellungen.gd:444  'aus'
-  main_einstellungen.gd:529  'keine'
-  main_einstellungen.gd:555  'Wächter an MoveEye: '
-  main_einstellungen.gd:632  'immer'
-  main_einstellungen.gd:634  'aus'
-  main_einstellungen.gd:641  'aus'
-  main_einstellungen.gd:641  'aus'
-  main_einstellungen.gd:642  'immer'
-  main_einstellungen.gd:647  'aus'
+  main_einstellungen.gd:426  'aus'
+  main_einstellungen.gd:429  'an'
+  main_einstellungen.gd:429  'aus'
+  main_einstellungen.gd:430  'an'
+  main_einstellungen.gd:430  'aus'
+  main_einstellungen.gd:448  'an'
+  main_einstellungen.gd:448  'aus'
+  main_einstellungen.gd:533  'keine'
+  main_einstellungen.gd:559  'Wächter an MoveEye: '
+  main_einstellungen.gd:636  'immer'
+  main_einstellungen.gd:638  'aus'
+  main_einstellungen.gd:645  'aus'
+  main_einstellungen.gd:645  'aus'
+  main_einstellungen.gd:646  'immer'
   main_einstellungen.gd:651  'aus'
-  main_einstellungen.gd:651  'aus'
-  main_einstellungen.gd:658  'ohne'
-  main_einstellungen.gd:660  'ohne'
-  main_einstellungen.gd:677  'aus'
+  main_einstellungen.gd:655  'aus'
+  main_einstellungen.gd:655  'aus'
+  main_einstellungen.gd:662  'ohne'
+  main_einstellungen.gd:664  'ohne'
   main_einstellungen.gd:681  'aus'
-  main_einstellungen.gd:856  'Karte öffnen: '
+  main_einstellungen.gd:685  'aus'
+  main_einstellungen.gd:863  'Karte öffnen: '
   mehr.gd:270  ' · Leistung: %d Bilder/s, Lite %s'
   mehr.gd:270  'an'
   mehr.gd:270  'aus'
@@ -2000,17 +2013,17 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   kit_k4.gd:412  'aus'
   kit_k4.gd:413  'aus'
   licht.gd:42  'aus'
-  main.gd:306  'heute'
-  main.gd:834  ' (Port %d)'
-  main.gd:1810  '  %.0f Mbit/s'
-  main.gd:2523  ' (von MoveEye)'
-  main.gd:2556  'Der Simulator ist belegt: '
-  main.gd:3460  'aus'
-  main.gd:3460  'ein'
-  main.gd:3537  'Sabotage-Test: '
-  main.gd:3537  'aus'
-  main.gd:3591  ' · letzter Vergleich: %d fehlt, %d neu, %d verändert'
-  main.gd:3594  '\n🚨 Bewacht und weg: '
+  main.gd:307  'heute'
+  main.gd:838  ' (Port %d)'
+  main.gd:1841  '  %.0f Mbit/s'
+  main.gd:2554  ' (von MoveEye)'
+  main.gd:2587  'Der Simulator ist belegt: '
+  main.gd:3491  'aus'
+  main.gd:3491  'ein'
+  main.gd:3568  'Sabotage-Test: '
+  main.gd:3568  'aus'
+  main.gd:3622  ' · letzter Vergleich: %d fehlt, %d neu, %d verändert'
+  main.gd:3625  '\n🚨 Bewacht und weg: '
   main_status.gd:14  'Echt-Abgleich: '
   main_status.gd:24  'Trainingspaket: '
   main_status.gd:33  ' · %d offen · %.1f MB'
@@ -2061,11 +2074,11 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   b3d.gd:128  'Kacheln nicht lesbar'
   b3d.gd:221  'Verzeichnis nicht lesbar: '
   b3d.gd:244  'Kachel fehlt: '
-  bergtal.gd:267  'Aussicht: '
-  bergtal.gd:276  'Schlafplatz: '
-  bergtal.gd:278  'Aussicht: '
-  bergtal.gd:2684  'Schlafplatz: '
-  bergtal.gd:2686  'Aussicht: '
+  bergtal.gd:268  'Aussicht: '
+  bergtal.gd:277  'Schlafplatz: '
+  bergtal.gd:279  'Aussicht: '
+  bergtal.gd:2724  'Schlafplatz: '
+  bergtal.gd:2726  'Aussicht: '
   diagnose.gd:33  ' · virtuelle Maschine'
   diagnose.gd:35  ' · Fenster klein / versteckt'
   diagnose.gd:73  ' · Ersatz-Port, 8765 war besetzt'
@@ -2131,12 +2144,12 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   smalltv.gd:276  ' · vor %d s'
   smalltv.gd:360  ' · Uhr (kein Fotoalbum)'
   smalltv.gd:360  'SmallTV (virtuell)'
-  figur_paket.gd:123  'Paket lässt sich nicht öffnen: '
-  figur_paket.gd:141  'Datei im Paket kaputt: '
-  figur_paket.gd:207  'Skeleton3D:'
-  figur_paket.gd:1103  ' – Fehler: '
-  figur_paket.gd:1107  ' – Fehler: '
-  figur_paket.gd:1134  '%s ist schon da: '
+  figur_paket.gd:124  'Paket lässt sich nicht öffnen: '
+  figur_paket.gd:142  'Datei im Paket kaputt: '
+  figur_paket.gd:208  'Skeleton3D:'
+  figur_paket.gd:1108  ' – Fehler: '
+  figur_paket.gd:1112  ' – Fehler: '
+  figur_paket.gd:1139  '%s ist schon da: '
   game.gd:1462  ' · 🏆 alle gefunden'
   game.gd:1466  'Wächter · '
   game.gd:1492  ' · 🦆 %d s beobachtet'

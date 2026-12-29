@@ -68,6 +68,8 @@ func geh(p: Vector2, r := 1.0, max_f := 900) -> bool:
 			return true
 		if k.phase == "film":
 			c({"do": "skip"})
+		if k.k3.laufende() != null:                          # (a scene has begun: it has the figure)
+			return true
 		c({"do": "eingabe", "ziel": [w.x, w.z], "run": true, "s": 0.3, "aktion": k.k3.prompt() == "Hochklettern"})
 		await process_frame
 		_schauen()
@@ -135,7 +137,7 @@ func _schauen() -> void:
 	if k.regie.art == "folge" and not k.k3.ritz.an and k.k3.laufende() == null:
 		var v: Vector3 = k.bt.V(m.view_cam.global_position)
 		cam_n += 1
-		if v.y < G.hoehe(v.x, v.z) + 0.05:
+		if v.y < G.hoehe(v.x, v.z) + 0.05 or v.y > G.decke(v.x, v.z):   # (in the caves: nor in their roof)
 			cam_fels += 1
 			if cam_fels < 4:
 				print("     Kamera im Fels bei ", v, " Figur ", tal(), " ", k.figur.zustand, " Blende ", k.regie._blend, " Arm ", k.regie._d)
@@ -149,7 +151,7 @@ func _schauen() -> void:
 			if maggie_fels < 4:
 				print("     Maggie im Fels bei ", h, " Figur ", tal())
 	var L = k.k3.lia
-	if L.da and L.ok() and L.modus == "folgen" and L._linie.is_empty() and k.k3.laufende() == null:
+	if L.da and L.ok() and L.modus == "folgen" and k.k3.laufende() == null:
 		var p: Vector2 = L.pos()
 		lia_n += 1
 		if G.abstand(p.x, p.y) < 0.0:
@@ -431,6 +433,11 @@ func _ritz() -> void:
 	pruef(await geh(R._steh, 1.0), "Bis vor die Drehsteine")
 	# the gate is closed
 	await geh(O.ort("ritz_tor_aus"), 2.0, 200)
+	var hin: Vector3 = k.par.W(k.par.G(O.ort("ritz_tor_aus").x, O.ort("ritz_tor_aus").y))
+	for i in range(150):                                      # nor by jumping or climbing
+		c({"do": "eingabe", "ziel": [hin.x, hin.z], "run": true, "sprung": i % 25 == 20, "aktion": i % 40 == 30, "s": 0.2})
+		await process_frame
+		_schauen()
 	pruef(tal().distance_to(O.ort("ritz_tor_aus")) > 9.0, "Das Tor ist noch zu (%s)" % str(tal().round()))
 	await geh(R._steh, 1.0)
 	await _frames(6)
@@ -541,6 +548,8 @@ func _nischen() -> void:
 		c({"do": "eingabe", "mv": [0, 0], "s": 0.1})
 		await _warte(func(): return false, 45)
 		var draussen: bool = k.k3.lia.pos().distance_to(tal()) > 10.0 and not k.k3.in_nische(k.k3.lia.pos())
+		if not draussen:
+			print("     Lia bei ", k.k3.lia.pos(), " ", k.k3.lia.info())
 		var ak: Dictionary = k.par.aktion_bei(k.figur.pos())
 		if str(ak.get("art", "")) == "foto_fund":
 			await druck()
@@ -601,6 +610,8 @@ func _lia_test() -> void:
 
 func _waende() -> void:
 	_zeit("Wände")
+	var tor: bool = G.sperren.get("ritz_tor", false)
+	G.sperren["ritz_tor"] = false                            # (else it would set the figure onto the closed gate; the closed gate: _ritz)
 	var raus := 0
 	var weit := 0.0
 	var n := 0
@@ -628,7 +639,11 @@ func _waende() -> void:
 				c({"do": "skip"})
 			if k.figur.zustand != "boden":
 				k.figur.geh_zu("boden")
+	G.sperren["ritz_tor"] = tor
 	pruef(raus == 0, "Niemand kommt über die Wand (%d Versuche, tiefster Punkt im Fels %.2f m)" % [n, -weit])
+
+
+var _rueckweg := []                                        # from the goal of _reise() back to the trail
 
 
 func _reise(ziel: Vector2) -> bool:
@@ -636,6 +651,13 @@ func _reise(ziel: Vector2) -> bool:
 	var hier := [k.szene_i, k.schritt_i]
 	var i0: int = k.k3.naechst_auf(G.pfad, tal())
 	var i1: int = k.k3.naechst_auf(G.pfad, ziel)
+	var L2 := []                                             # a goal in the passage between the lanes: in at its mouth
+	var R: PackedVector2Array = k.k3.routen[3]
+	var j: int = k.k3.naechst_auf(R, ziel)
+	if j > 3 and ziel.distance_to(R[j]) + 1.0 < ziel.distance_to(G.pfad[i1]):
+		i1 = k.k3.naechst_auf(G.pfad, R[0])
+		for q in range(3, j, 3):
+			L2.append(R[q])
 	var i := i0
 	while i != i1:
 		i = mini(i + 4, i1) if i1 > i else maxi(i - 4, i1)
@@ -645,26 +667,69 @@ func _reise(ziel: Vector2) -> bool:
 			return [k.szene_i, k.schritt_i] != hier
 		if [k.szene_i, k.schritt_i] != hier or k.k3.laufende() != null:
 			return true
-	return await geh(ziel, 1.0)
+	_rueckweg = L2.duplicate()
+	_rueckweg.reverse()
+	_rueckweg.append(G.pfad[i1])
+	return await linie(L2) and await geh(ziel, 1.0)
+
+
+func _richtung(d: Vector3, vor: float, rechts := 0.0) -> Dictionary:
+	"""the stick: forward along d, + rechts to its right (as a point in the world)"""
+	var p: Vector3 = k.figur.pos() + d * vor * 10.0 + d.cross(Vector3.UP).normalized() * rechts * 10.0
+	return {"ziel": [p.x, p.z]} if absf(vor) + absf(rechts) > 0.01 else {"mv": [0, 0]}
+
+
+func _spieler(n: String, s) -> Dictionary:
+	"""what a good player does in the scene n just now"""
+	match n:
+		"stamm":
+			var e := _richtung(s.d, 1.0, clampf(-s.kipp * 3.0, -1.0, 1.0) if absf(s.kipp) > 0.12 else 0.0)
+			e["sprung"] = s.ph == "haengt"
+			return e
+		"rutsche":
+			if s.ph != "rutscht":
+				return {"mv": [0, 0]}
+			return _richtung(s._bei(s.s + 5.0)[1], 0.3, clampf((s.sicher(s.s, s.q, 2.0) - s.q) * 2.0, -1.0, 1.0))
+		"maggie":
+			if s.ph == "hinauf":
+				var oben: bool = k.figur.pos().y > s._band.y - 2.0
+				var e := _richtung(((s._band - k.figur.pos()) * Vector3(1, 0, 1)).normalized() if oben else Vector3(1, 0, 0), 1.0)
+				e["aktion"] = s.prompt() == "Hochklettern"
+				return e
+			var e2 := _richtung(s._d, 1.0) if s.ph == "naehern" and s.prompt() == "" else {"mv": [0, 0]}
+			e2["aktion"] = s.prompt() == "Maggie beruhigen"
+			return e2
+		"griffe":
+			return _richtung(s.d, 1.0)
+		"bruecke":
+			var e := _richtung(s.d, 1.0, clampf(-s.q, -0.3, 0.3))
+			e["run"] = true
+			var bis: float = s.ende_ab(s.s - 0.4) - s.s
+			e["sprung"] = s.ph == "haengt" or s.ph == "rennt" and bis < 1.6
+			return e
+	return {"mv": [0, 0]}
 
 
 func _szene_spielen(id: String) -> bool:
-	"""one of the five scenes with the input of a good player (the scene says it: probe_eingabe())"""
-	var s = k.k3.szenen.get(k.k3.szene_zu(id), null)
+	"""one of the five scenes with the input of a good player"""
+	var n: String = k.k3.szene_zu(id)
+	var s = k.k3.szenen.get(n, null)
 	if s == null:
 		return k.erledigt.has(id)
 	for i in range(3600):
 		if k.erledigt.has(id):
 			return true
-		if s.laeuft() and s.has_method("probe_eingabe"):
-			var e: Dictionary = s.probe_eingabe()
+		if s.laeuft():
+			var e := _spieler(n, s)
 			e["do"] = "eingabe"
 			e["s"] = 0.05
 			c(e)
-		elif not s.laeuft() and _aktion_da(id) and i % 20 == 5:
+		elif _aktion_da(id) and i % 20 == 5:
 			c({"do": "eingabe", "mv": [0, 0], "aktion": true, "s": 0.1})
 		await process_frame
 		_schauen()
+		if k.figur.zustand != "zurueck" and not s.laeuft() and k.figur.zustand == "boden" and i % 60 == 59 and not _aktion_da(id):
+			await geh(k.par.aktion(id)["p"], 1.0, 200)          # (after a fall)
 	print("     Szene hängt: ", id, " ", s.info(), " ", tal(), " ", k.figur.zustand)
 	return false
 
@@ -697,7 +762,7 @@ func _geschichte() -> void:
 			await _warte(func(): return [k.szene_i, k.schritt_i] != hier or k.phase == "film", 60)
 		elif b == "aktion:ritz_tor":
 			for z in ["ritz_1", "ritz_2", "ritz_3"]:
-				ok = ok and await _reise(O.ort(z)) and await _tun(z)
+				ok = ok and await _reise(O.ort(z)) and await _tun(z) and await linie(_rueckweg)
 			ok = ok and await _reise(k.k3.ritz._steh)
 			await _frames(4)
 			await druck()
@@ -721,7 +786,11 @@ func _geschichte() -> void:
 			ok = false
 	pruef(k.phase == "ende" and ok, "Das ganze Kapitel gespielt bis zum Ende (%s Schritt %d %s bei %s)" % [k.k3.szene(), k.schritt_i, str(k.schritt.get("bis", "")), str(tal().round())])
 	_zaehler("In der Geschichte")
+	for sz in k.k3.szenen:
+		print("     ", sz, " ", k.k3.szenen[sz].info())
+	pruef(k.k3.stuerze <= 2, "Mit guter Eingabe kaum Stürze (%d)" % k.k3.stuerze)
 	print("     Uhr am Ende %.2f, Stürze %d, Abzeichen %s" % [m.hour(), k.k3.stuerze, str(k.abzeichen.keys())])
+	pruef(k.abzeichen.has("hirtenschrift"), "Mit den drei Zeichen gibt es «hirtenschrift»")
 	pruef(not k.abzeichen.has("spurenleser"), "Ohne die Nischen gibt es deren Abzeichen nicht")
 
 
@@ -757,4 +826,5 @@ func _szenen() -> void:
 		var id := str(a["id"])
 		if not k.erledigt.has(id) and not id in ["ritz_1", "ritz_2", "ritz_3"]:
 			pruef(false, "Aktion der Geschichte erledigt: " + id)
-	pruef(k.abzeichen.size() == k.daten.ABZEICHEN.size(), "Alle Abzeichen erreichbar: %s" % str(k.abzeichen.keys()))
+	var fehlt: Array = k.daten.ABZEICHEN.keys().filter(func(a): return not k.abzeichen.has(a))
+	pruef(fehlt == ["hirtenschrift"], "Abzeichen: alle ausser «hirtenschrift» (dafür muss man die drei Zeichen lesen): %s" % str(k.abzeichen.keys()))

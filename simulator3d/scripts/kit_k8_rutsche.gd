@@ -5,12 +5,13 @@ extends "res://scripts/kit_k8_szene.gd"
 ## Ein Fels bremst und schüttelt; beim dritten (FEHLER) wird es kurz dunkel, und man steht wieder oben. Kindermodus: langsamer, die
 ## Felsen schieben einen von selbst vorbei, und niemand muss zurück.
 
+const Streu = preload("res://scripts/boden_streu.gd")
 const ZIEL_S := 17.0                   # s from the top to the bottom without a bump
 const KINDER_TEMPO := 0.8
 const ANLAUF_S := 2.2                  # s until the full speed
 const QUER_V := 4.6                    # m/s to the side
 const QUER_A := 15.0                   # m/s²: how quickly the side changes
-const BREIT := 3.0                     # m: half the width one slides on
+const BREIT := 4.6                     # m: half the width one slides on
 const FELS_R := 0.95                   # m: so near (sideways) one bumps into a rock
 const FELS_TIEF := 0.8                 # m along the way
 const FEHLER := 3                      # bumps until one is back at the top
@@ -205,6 +206,8 @@ func _steine_bauen() -> void:
 		for i in range(3 if handy() else 9):                 # stones that roll along
 			var gr := randf_range(0.18, 0.42)
 			var n := fels(pts[0], Vector3(gr, gr * randf_range(0.7, 0.95), gr * randf_range(0.8, 1.2)), false)
+			n.mesh = Streu.rock_mesh(["block", "round"][i % 2])
+			n.material_override = Streu.rock_mat(main, Color(0.5, 0.44, 0.34), false)
 			n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			_kugeln.append({"n": n, "s": 0.0, "q": 0.0, "v": 1.0, "r": gr * 0.45})
 	if _rand.is_empty():
@@ -256,7 +259,7 @@ func _tick(dt: float, ein: Dictionary) -> Dictionary:
 	var e := _bei(s)
 	var d: Vector3 = e[1]
 	var vorn: Vector3 = _bei(s + 5.0)[1]
-	kamera(vorn, dt, 5.4, 0.34, 3.2)
+	kamera(vorn, dt, 2.7, 0.34, 3.2)             # (at this speed it trails 1.5 m more)
 	_schon -= dt
 	_st_t -= dt
 	match ph:
@@ -302,7 +305,7 @@ func _tick(dt: float, ein: Dictionary) -> Dictionary:
 				kit.regie.schuetteln(0.12 + 0.03 * v)
 				if randf() < 0.3:
 					kit.ton("klettern")
-			_fov = lerpf(_fov, clampf(v * 2.0, 0.0, 11.0), dt * 2.0)
+			_fov = lerpf(_fov, clampf(v * 1.4, 0.0, 7.0), dt * 2.0)
 			if s >= L - 0.05:
 				_unten()
 	return nur_schauen()
