@@ -1,11 +1,11 @@
-Zeit: 29.12. 23:47
+Zeit: 30.12. 00:10
 Teil: Menüs der Webseite, Variante A
 Ampel: 🟡
-Prozent: 85
-Macht gerade: gebaut, wartet auf den Vorlauf bei GitHub
-Fertig: 00:17–01:27, Unsicherheit mittel, GitHub hat eine Warteschlange
+Prozent: 90
+Macht gerade: zwei rote Tests behoben, neuer Vorlauf auf GitHub
+Fertig: 00:50–02:00, Unsicherheit mittel, GitHub hat eine Warteschlange
 Assistenten: 0
-Wartet auf Besitzer: im MoveEye-Chat drei Bilder der Menüs ansehen und das Aussehen bestätigen, 2 Min.
+Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
 Danach: FERTIG an den Haupt-Chat
