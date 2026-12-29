@@ -14,7 +14,7 @@ const KINDER_TEMPO := 0.85
 const BRICHT_AB := 4.2                 # m on the bridge: now it breaks
 const FRONT_START := -1.0              # m: there the breaking begins
 const FRONT_V := 3.7                   # m/s: whoever stops is caught
-const VORSPRUNG := 5.0                 # m: farther behind it never is
+const VORSPRUNG := 3.6                 # m: farther behind it never is
 const LUECKEN := [6, 10]               # segments that break off before one (1 … n)
 const LUECKE_VOR := 8.5                # m before a gap it breaks
 const LETZTE := 2                      # the last segments: gone, the jump falls short
@@ -486,6 +486,7 @@ func _haengt(dt: float, _ein: Dictionary) -> void:
 	_lia_am_rand(dt)
 	var hat_hand := _hand >= 1.0
 	if str(f.zustand) == "klettern":
+		frei = true                                          # (kit_figur.gd ends the climb on «boden»)
 		_phase("hoch")
 		return
 	f.t = minf(float(f.t), 1.0)                              # (nobody lets go here: Lia is there)
@@ -563,6 +564,7 @@ func _gerettet() -> void:
 
 func _fertig() -> void:
 	an = false
+	frei = false
 	for i in range(n):
 		if hat[i]:
 			_ab(i)
@@ -624,6 +626,7 @@ func zurueck() -> void:
 
 func abbrechen() -> void:
 	super()
+	frei = false
 	kit.regie.zeitlupe_aus()
 	if not segs.is_empty():
 		_alles_steht()
