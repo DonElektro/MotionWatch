@@ -235,6 +235,8 @@ func _process(dt: float) -> void:
 
 func _snap_maggie() -> void:
 	"""one picture of the region for Maggie's card: the 3D view without any buttons or windows (one frame), the middle of it"""
+	if DisplayServer.get_name() == "headless":         # (tests without a screen: there is no picture, frame_post_draw never comes and all layers would stay hidden)
+		return
 	var hidden := []                                   # all buttons, windows and notes off for this one picture
 	for n in get_tree().root.find_children("*", "CanvasLayer", true, false):
 		if (n as CanvasLayer).visible:
