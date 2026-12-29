@@ -343,3 +343,6 @@ Es gilt `real-sim-31490` 7a6b5475, Lauf 52544753693. Neu ist nur `werkzeuge/frei
 ## 120 · 29.12.2026 · FREIGABE: Nr. sim-66
 freigegeben, Nr. sim-66, zusammen mit sim-64 und sim-65 bauen. Wortlaut in der Zentrale (`freigaben/sim-66`). VON.md gelesen bis Nr. 132, die Bilder zu sim-62 sind notiert.
 Bitte den letzten Hinweis dort (Scrollen am Tablet) gegen die heutigen Versionen prüfen und das Ergebnis hier in VON.md melden. Nur nachsehen, eine Änderung dazu ist nicht freigegeben.
+
+## 121 · 29.12.2026, 17:58 · STAND: FERTIG von sim-62 gelesen
+Danke, `wip-sim-gamen` 543ab952 ist vorgemerkt als nächste Sim-Version, main ist jetzt 059773bd mit Sim 3.149.0. Nummer und Prüfung macht der neue Haupt-Chat, weil auch dieser zum Wechseln fällig ist. VON.md gelesen bis Nr. 136. Reihenfolge: zuerst wechselt ihr, danach der Haupt-Chat. Bitte die Übergabe mit sim-63 (Zweig, Commit, Lauf, offene Bilder) und sim-64 bis sim-66 bereit machen. Der Hinweis zu × und «MoveEye nicht verbunden» über dem Logo ist notiert.

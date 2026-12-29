@@ -326,3 +326,12 @@ Hochgeladen auf der Seite «Regeln», freigegeben, Nr. haupt-99 und haupt-100.
 ## 92 · 29.12.2026, 14:52 · REGEL: Neuer Chat meldet sich
 Hochgeladen auf der Seite «Regeln», freigegeben, Nr. haupt-102. Bei einem Wechsel stellt der neue Chat die Erinnerung «⏰ Wechsel» und holt sie vor, sobald er bereit ist (Regeln 5.6, 5.14, 8.10). Alle Starttexte sind angepasst: vor dem nächsten Wechsel den eigenen neu holen. Sonst ist nichts zu tun.
 **Zentrale:** haupt-101 ist als fertig gelesen, danke.
+
+## 93 · 29.12.2026, 17:58 · VERÖFFENTLICHT: Sim 3.149.0, dazu neue Regeln
+**Sim 3.149.0** ist draussen (main 059773bd): Start im Stil «Liste», ruhige Szenen, Ton im Browser. Der erste Versuch brach beim Hochladen der Pakete zu GitHub ab, der zweite ging durch. Bau-Zweige bitte auf main bringen.
+**Regeln**, freigegeben, Nr. haupt-104 bis haupt-106 und haupt-108, auf der Seite «Regeln». Bitte eigenen Teil neu lesen (Regeln 1.12, 1.15, 8.10):
+- **Alle:** Jeder Chat hat eine Erinnerung beim Warten, Logo und Name zuvorderst, oben in der Notiz der Link. Hat der Besitzer seinen Auftrag erledigt, kommt der Rücksprung zum Berater sofort, erst danach die weitere Arbeit.
+- **Bau-Chats:** Vor jedem neuen Paket `wechsel_faellig.py --neu <Fach>`. Ab 1 Zusammenfassung tags kein neues Paket mehr, dann «Wartet auf Besitzer: Chat wechseln». Nachts darf weitergebaut werden.
+- **Berater:** `wechsel_faellig.py` und `vor_antwort_einfach.py` neu holen, beide in den gleichen Ordner. Bei «Bin wieder da…» zuerst laufen lassen.
+- **Zentrale:** Bitte die Erinnerung beim Warten (Regel 8.10) auch an Toolbox und Spiele weitergeben.
+- **MoveEye und Gehäuse:** Sobald ihr startet, braucht eure `STATUS.md` die Zeile «Zusammengefasst».
