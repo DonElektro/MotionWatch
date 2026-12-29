@@ -9,7 +9,7 @@ Wartet auf Besitzer: angepassten Plan v7 Beta-3 im Gehäuse-Chat lesen und Codew
 Problem: keines
 Modell: Opus 5.6
 Danach: Umbau zu v7 Beta-3, rund 2 bis 4 Std.
-Zusammengefasst: 0
+Zusammengefasst: 1
 Freigabe: übernommen, Nr. gehaeuse-2
 Teile: Untersuchung v7 (gehaeuse-1) | 100 | 29.12. 22:42
 Teile: Komponenten im Modell (gehaeuse-2) | 100 | 29.12. 23:32
