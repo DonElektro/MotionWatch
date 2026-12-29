@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 10607 (Stellen: 14914)
-Übersetzt: en 10607, fr 10607, it 10607, rm 10607
-Unsicher markiert: 1419
+Texte gesamt: 10611 (Stellen: 14918)
+Übersetzt: en 10611, fr 10611, it 10611, rm 10611
+Unsicher markiert: 1423
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 603 Stellen
-Nicht mehr im Code (noch in texte.json): 593
+Nicht mehr im Code (noch in texte.json): 603
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 236 Stellen in roboter_symbole.gd 165, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, bergtal_stil_flora.gd 1, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, schlucht_optik.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 42070, schlüssel 32572, keine Wörter 21560, index 14799, technisch 5796, doc 4312, einheit 436, log 261, html 236, englisch 156, stringname 152, pfad 134, klasse 67, shader 20
+Übersprungen (Grund: Anzahl): kennung 42101, schlüssel 32600, keine Wörter 21659, index 14802, technisch 5797, doc 4335, einheit 436, log 261, html 236, englisch 156, stringname 152, pfad 134, klasse 67, shader 20
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
@@ -15,7 +15,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   gamewiz.gd               254    15
   kit_k6_daten.gd          253     0
   abenteuer_figuren_daten.gd   238     0
-  kit_k8_daten.gd          229     0
+  kit_k8_daten.gd          233     0
   main.gd                  216    11
   game.gd                  211    32
   roboter_labor.gd         198     1
@@ -1410,6 +1410,10 @@ Unsicher:
   'Zu schnell. Bleib kurz stehen, bis sie wieder ruhig ist.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
   'Spring, Maggie! Ich fange dich!': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
   'Hab sie!': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Ein Kreis. Sonst nichts.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Drei Punkte, schön in einer Reihe.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Ein Strich. Er zeigt nach oben.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
+  'Es knirscht, aber es geht nicht auf. Einer steht noch falsch.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
   'Der Griff bröckelt! Weiter!': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
   'Hier hält es. Kurz durchatmen.': rm: Kapitel 8 29.12.2026 (Korrekturlesen)
   'Nicht warten! Der nächste!': rm: Kapitel 8 29.12.2026 (Korrekturlesen)

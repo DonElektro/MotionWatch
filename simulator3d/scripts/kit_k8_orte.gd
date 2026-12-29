@@ -52,7 +52,7 @@ const ANKER := {
 	"ritz_2": [-1091.0, -693.3],            # im Durchlass zwischen beiden Wegen (von beiden erreichbar)
 	"ritz_3": [-1090.0, -737.0],            # beide Wege wieder zusammen
 	"gabel2_ende": [-1078.0, -736.0],
-	"drehstein_1": [-1072.5, -735.0], "drehstein_2": [-1071.5, -736.8], "drehstein_3": [-1070.5, -738.6],
+	"drehstein_1": [-1070.3, -737.3], "drehstein_2": [-1069.7, -736.2], "drehstein_3": [-1069.1, -735.1],   # von links nach rechts
 	"ritz_tor": [-1066.0, -742.0],          # der verschlossene Durchgang (G.sperren["ritz_tor"])
 	"ritz_tor_aus": [-1052.0, -744.0],
 	# 8 die Wand mit den Griffen (9 m, Richtung +x)
@@ -124,6 +124,11 @@ static func griff(i: int) -> Vector3:
 	"""hold i (1 … 9) in the wall: valley x, absolute height, z"""
 	var p := ort("griffe_%d" % i)
 	return Vector3(p.x, boden("griffe_unten") + float(GRIFF_H[i - 1]), p.y)
+
+
+static func wand_x(h: float) -> float:
+	"""x of the rock face of the big wall, h m over its foot"""
+	return -1000.0 - 1.15 + 1.07 * clampf(h / 9.0, 0.0, 1.0)
 
 
 static func bruecke(i: int) -> Vector3:
