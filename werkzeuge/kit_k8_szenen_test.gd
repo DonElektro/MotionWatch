@@ -6,7 +6,7 @@ extends SceneTree
 ##   cd simulator3d && HOME=<test-home> <godot> --headless --path . --fixed-fps 30 -s "$PWD/../werkzeuge/kit_k8_szenen_test.gd" -- --no-update --no-tour
 ## Nur Teile: K8_NUR=stamm,rutsche,maggie,griffe,bruecke. Braucht Kapitel 8 in KAPITEL_FERTIG oder KAPITEL_PROBE (kit_abenteuer.gd).
 ## K8_HANDY=1: dasselbe als Handy-Stufe (Lite, Touch).
-## «Erstspieler» = jemand mit 0,5 s Reaktionszeit, der ungenau abspringt: Er soll es höchstens mit einem Sturz schaffen. Wer gar
+## «Erstspieler» = jemand mit 0,4 bis 0,8 s Reaktionszeit, der ungenau abspringt: Er soll es höchstens mit einem Sturz schaffen. Wer gar
 ## nichts tut, soll es NICHT schaffen (sonst wäre es keine Prüfung mehr).
 ## CI: --fixed-fps 30
 ## Ende: «K8-Szenen-Test OK» oder «SCRIPT ERROR: K8-Szenen-Test: …».
@@ -106,11 +106,12 @@ func erstspieler(s, id: String, a: String, b: String, steuer: Callable, laeufe :
 	"""a few runs with slow reactions: at most one fall each, never none of it noticed"""
 	var L := []
 	for i in range(laeufe):
+		var re: float = [0.4, 0.6, 0.8][i % 3]
 		var v0: int = s.stuerze
 		await neu([id], a, b, id)
-		var z := await _spiele(s, spaeter(steuer, 0.5), 120.0)
-		L.append([snappedf(z, 0.1), s.stuerze - v0])
-	pruef(L.all(func(e): return e[0] > 0.0 and e[1] <= 1), "Erstspieler (0,5 s Reaktion) schafft es: [Sekunden, Stürze] %s" % str(L))
+		var z := await _spiele(s, spaeter(steuer, re), 120.0)
+		L.append([re, snappedf(z, 0.1), s.stuerze - v0])
+	pruef(L.all(func(e): return e[1] > 0.0 and e[2] <= 1), "Erstspieler schafft es: [Reaktion, Sekunden, Stürze] %s" % str(L))
 
 
 func tal() -> Vector2:
@@ -261,7 +262,7 @@ func _stamm() -> void:
 	pruef(s.gedreht == 2 and hoch[0] < 0.03, "Er hat sich zweimal gedreht, die Füsse immer auf dem Stamm (%.2f m)" % hoch[0])
 	await danach("Stamm")
 	pruef(await _bis(func(): return k.k3.lia.pos().distance_to(O.ort("stamm_b")) < 3.0, 2.5), "Lia kommt rasch nach (%.1f m)" % k.k3.lia.pos().distance_to(O.ort("stamm_b")))
-	pruef(k.par.tal_von(k.hund.welt()).distance_to(O.ort("stamm_b")) < 7.0, "Maggie auch")
+	pruef(await _bis(func(): return k.par.tal_von(k.hund.welt()).distance_to(O.ort("stamm_b")) < 5.0, 5.0), "Maggie auch")
 	await neu(["stamm"], "stamm_a", "stamm_b", "stamm")
 	var hing := [false]
 	z = await _spiele(s, func(x):
