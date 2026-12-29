@@ -1,8 +1,8 @@
-Zeit: 29.12. 03:47
+Zeit: 29.12. 04:16
 Teil: Sim 3.146.0, Jahreszeiten
 Ampel: 🟡
 Prozent: 96
-Macht gerade: Sim 3.146.0 ist grün, wartet aufs Veröffentlichen
+Macht gerade: schläft, wartet auf den Besitzer
 Fertig: rund 20 Min. nach dem Ja des Besitzers, Unsicherheit klein
 Assistenten: 0
 Wartet auf Besitzer: Sim 3.146.0 im Haupt-Chat freigeben, 1 Min.
