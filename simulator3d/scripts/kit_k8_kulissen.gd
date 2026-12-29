@@ -885,8 +885,8 @@ func _stamm() -> void:
 			var fu := absf(sin(g * 5.0 + t * 2.0 + 0.8 * w._nz2.get_noise_2d(g * 2.0, t * 14.0)))
 			var rr: float = 0.03 if ende else r * (1.0 + 0.16 * pow(t, 6.0) - 0.1 * (1.0 - t)) - 0.035 * (1.0 - fu) + 0.03 * w._nz2.get_noise_3d(cos(g) * 2.0, sin(g) * 2.0, t * 9.0)
 			zp.append(Vector3(cos(g) * rr, sin(g) * rr, (t - 0.5) * l))
-			var c := Color(0.17, 0.13, 0.095).lerp(Color(0.42, 0.34, 0.26), fu)
-			c = c.lerp(Color(0.16, 0.22, 0.06), clampf(sin(g) * 1.2 - 0.35 + 0.9 * w._nz.get_noise_2d(t * 60.0, g * 3.0), 0.0, 0.85))      # moss on top
+			var c := Color(0.27, 0.215, 0.16).lerp(Color(0.66, 0.56, 0.43), fu)
+			c = c.lerp(Color(0.16, 0.22, 0.06), clampf(sin(g) * 1.0 - 0.6 + 0.9 * w._nz.get_noise_2d(t * 60.0, g * 3.0), 0.0, 0.85))      # moss on top
 			if ende:
 				c = Color(0.52, 0.42, 0.29)
 			zc.append(c)
@@ -1026,7 +1026,7 @@ func _kristalle(p: Vector2, d: Vector2, zahl: int, gross: float, farbe: Color, s
 		var u := ax.cross(Vector3.RIGHT).normalized()
 		var v := ax.cross(u)
 		var o2 := p + Vector2(rng.randf_range(-0.6, 0.6), rng.randf_range(-0.6, 0.6)) * gross
-		var o := Vector3(o2.x, G.boden(o2.x, o2.y) - 0.08, o2.y)
+		var o := Vector3(o2.x, G.boden(o2.x, o2.y) - 0.08 - 0.16 * gross, o2.y)
 		for i in range(6):
 			var a0 := TAU * i / 6.0
 			var a1 := TAU * (i + 1) / 6.0
@@ -1251,7 +1251,7 @@ func _rutsche() -> void:
 	var s1: float = G.s_bei(O.ort("rutsch_unten"))
 	for k in range(600 if lite else 4200):
 		var s := lerpf(s0 + 3.0, s1 + 8.0, rng.randf())
-		var p: Vector2 = G.punkt(s, rng.randf_range(-9.0, 9.0))
+		var p: Vector2 = G.punkt(s, rng.randf_range(-9.0, 9.0)) + Vector2(rng.randf_range(-0.6, 0.6), rng.randf_range(-0.6, 0.6))
 		if G.abstand(p.x, p.y) < 0.1:
 			continue
 		var am := smoothstep(0.0, 3.5, G.pfad_d(p))
@@ -1261,6 +1261,14 @@ func _rutsche() -> void:
 	var hell: Material = fels_l if lite else Streu.rock_mat(m, Color(0.52, 0.46, 0.36), false)
 	w._mm(_stein_netz(0, Vector3(1.0, 0.8, 0.9)), kl, hell, 60.0)
 	w._mm(Streu.rock_mesh("karst1"), gr, hell, 90.0, true)
+	# the broken edge: slabs of rock across the valley, tilted, the ground gone behind them
+	var x := -8.0
+	while x < 8.5:
+		var p: Vector2 = G.punkt(s0 + 3.4 + 0.7 * sin(x * 1.7), x)
+		if G.abstand(p.x, p.y) > 0.3:
+			var mi := _netz(_flachstein(rng.randf_range(0.8, 1.25), rng.randf_range(0.6, 0.9), 0.55, 100 + int(x * 2.0)), Vector3(p.x, G.boden(p.x, p.y) + 0.22, p.y), tafel_mt, 110.0)
+			mi.rotation = Vector3(rng.randf_range(-0.16, 0.16), rng.randf() * TAU, rng.randf_range(-0.16, 0.16))
+		x += rng.randf_range(1.4, 1.9)
 	# trees the last slide took with it
 	for e in [[24.0, 5.5, 0.7], [52.0, -5.0, 2.3]]:
 		var p: Vector2 = G.punkt(s0 + float(e[0]), e[1])
