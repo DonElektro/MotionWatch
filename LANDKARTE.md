@@ -2529,7 +2529,7 @@ ntfy-Pushes nach Themen sortiert (Besitzer 08.12.2026): Alarm (das bisherige The
 - nutzt: 635b_push_kurz (push_kind, push_url_is_ntfy); 030_zonen_anwesenheit_zeitplaene (set_text); 050_meldungen_push (_hdr); 060_sicherung_schutz_klima (Notifier); 258_entwickler (dev_available); 370_rueckmeldung_teilen_abschreckung (_fb_urls); 578_sicher (sx_routes)
 - genutzt von: 2 Teilen
 - Themen (CI): alle (keine sichere Zuordnung)
-- Tests: `werkzeuge/ntfy_themen_test.py`, `werkzeuge/push_pause_test.py`, `werkzeuge/stille_fehler_test.py` · Selbsttest `ntfy_topics_selftest`
+- Tests: `werkzeuge/ntfy_themen_test.py`, `werkzeuge/pi_klopft_an_test.py`, `werkzeuge/push_pause_test.py`, `werkzeuge/stille_fehler_test.py` · Selbsttest `ntfy_topics_selftest`
 
 ### `636_werkseinstellungen_stand.py` · 10 Zeilen
 Werkseinstellungen – die Standardwerte aller Teile, bevor die gespeicherten Einstellungen geladen werden (für «Auf Werkseinstellungen zurücksetzen», 586).
@@ -5679,6 +5679,8 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `pi_claude_install_test.py` – Test «⬇ Claude Code installieren» und die Suche nach `claude` (Teil 639zzzzzzzt_pi_claude).
 - `pi_claude_test.py` – Test «Claude Code einrichten» + «Aufträge an den Pi-Claude» (Teil 639zzzzzzzt_pi_claude).
 - `pi_dienst_test.py` – MoveEye als echter systemd-Dienst wie auf dem Pi des Besitzers (Benutzer-Dienst ~/.config/systemd/user/motionwatch.service,
+- `pi_klopft_an.py` – Der Pi klopft an – meldet per ntfy (Thema «Claude»), wenn ein Chat auf den Besitzer wartet oder ein Problem hat.
+- `pi_klopft_an_test.py` – Test für werkzeuge/pi_klopft_an.py («Der Pi klopft an», Aufträge 2026-12-29_pi-klopft-an und …-an-2).
 - `pi_systemupdate_test.py` – Test «🔄 Pi-System aktualisieren» (Teil 639zzzzzzzzzzu): Betriebssystem-Pakete des Pi (apt) prüfen und installieren.
 - `piper_stimmen.py` – Piper-Stimmen (MoveEye Teil 639zzb): die festen Werte (Revision, Grösse, Prüfsumme) in PIPER_VOICES prüfen und ergänzen.
 - `piper_test.py` – Tests der Piper-Stimme (MoveEye Teil 639zzb) ohne Internet und ohne echte Stimme.
