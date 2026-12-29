@@ -137,7 +137,7 @@ func _schauen() -> void:
 	if k.regie.art == "folge" and not k.k3.ritz.an and k.k3.laufende() == null:
 		var v: Vector3 = k.bt.V(m.view_cam.global_position)
 		cam_n += 1
-		if v.y < G.hoehe(v.x, v.z) + 0.05:
+		if v.y < G.hoehe(v.x, v.z) + 0.05 or v.y > G.decke(v.x, v.z):   # (in the caves: nor in their roof)
 			cam_fels += 1
 			if cam_fels < 4:
 				print("     Kamera im Fels bei ", v, " Figur ", tal(), " ", k.figur.zustand, " Blende ", k.regie._blend, " Arm ", k.regie._d)
@@ -782,6 +782,7 @@ func _geschichte() -> void:
 		print("     ", sz, " ", k.k3.szenen[sz].info())
 	pruef(k.k3.stuerze <= 2, "Mit guter Eingabe kaum Stürze (%d)" % k.k3.stuerze)
 	print("     Uhr am Ende %.2f, Stürze %d, Abzeichen %s" % [m.hour(), k.k3.stuerze, str(k.abzeichen.keys())])
+	pruef(k.abzeichen.has("hirtenschrift"), "Mit den drei Zeichen gibt es «hirtenschrift»")
 	pruef(not k.abzeichen.has("spurenleser"), "Ohne die Nischen gibt es deren Abzeichen nicht")
 
 
@@ -817,4 +818,5 @@ func _szenen() -> void:
 		var id := str(a["id"])
 		if not k.erledigt.has(id) and not id in ["ritz_1", "ritz_2", "ritz_3"]:
 			pruef(false, "Aktion der Geschichte erledigt: " + id)
-	pruef(k.abzeichen.size() == k.daten.ABZEICHEN.size(), "Alle Abzeichen erreichbar: %s" % str(k.abzeichen.keys()))
+	var fehlt: Array = k.daten.ABZEICHEN.keys().filter(func(a): return not k.abzeichen.has(a))
+	pruef(fehlt == ["hirtenschrift"], "Abzeichen: alle ausser «hirtenschrift» (dafür muss man die drei Zeichen lesen): %s" % str(k.abzeichen.keys()))
