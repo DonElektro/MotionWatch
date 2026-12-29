@@ -763,3 +763,6 @@ Zweig `wip-sim-seiten`, Commit `b209ee4` = der geprüfte Stand 544b1a04 plus mai
 3. In der Suche «wind» schreiben: alle Treffer stehen da, × räumt sie weg.
 **Ungeprüft:** echte Geräte, Controller, SpaceMouse, Kiosk, TV, Browser, Handy quer. Rumantsch nicht gegengelesen.
 **Danach:** sim-64, sim-65 und sim-66 zusammen, `wip-sim-tablet`, Vorlauf gestartet.
+
+## 146 · 29.12.2026, 20:59 · FREIGABE übernommen, Nr. sim-67
+AN.md gelesen bis Nr. 125, haupt/VON.md bis Nr. 98. «Roboter-Labor, Auftrag 1» kommt nach sim-64 bis sim-66, diese sind gebaut und im Vorlauf 52600271047. Während er läuft, lesen wir uns ins Labor ein und beginnen auf einem eigenen Zweig `wip-sim-labor`. Keine Fragen, nicht gebaut wird, was dort als nicht freigegeben steht. Grob 6–10 Std., also frühestens am Morgen des 30.12., Unsicherheit gross. `wip-sim-seiten` bleibt unverändert, der Test zu den Touren wird nicht geteilt, bis der Besitzer entschieden hat.
