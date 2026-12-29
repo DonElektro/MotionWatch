@@ -103,7 +103,7 @@ const FUNDE := {
 }
 # [id, x, z, kind, name, what Blinki says, condition, radius] like Kapitel 7
 const FOTOS := [
-	["nische1", -1203.0, -33.0, "gegenstand", "Die Hirtenhütte", "Eine Hütte. Drei Schritte lang, zwei breit, Dach fehlt. Wer hier schlief, hatte wenig dabei und viele Tiere.", "", 3.0],
+	["nische1", -1203.0, -33.0, "gegenstand", "Die Hirtenhütte", "Eine Hütte. Drei Schritte lang, zwei breit. Wer hier schlief, hatte wenig dabei und viele Tiere.", "", 3.0],
 	["nische2", -1201.0, -110.0, "aussicht", "Die Murmeltiere", "Murmeltiere. Eines pfeift, die anderen verschwinden. So ein Alarmsystem hätte ich auch gern.", "", 3.0],
 	["nische3", -1143.0, -254.0, "kristall", "Die Tropfsteinhöhle", "Diese Steine wachsen vielleicht einen Finger breit in tausend Jahren. Ich mache das Foto lieber heute.", "", 3.0],
 	["nische4", -1120.0, -364.0, "aussicht", "Der Bartgeier-Horst", "Spannweite: fast drei Meter. Er frisst Knochen. Unsere interessieren ihn nicht. Ich habe nachgeschaut.", "", 3.0],
