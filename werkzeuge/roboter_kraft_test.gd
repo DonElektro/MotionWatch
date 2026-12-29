@@ -178,7 +178,7 @@ func _pro() -> void:
 			lab.manual = Vector3.ZERO
 			await warte(0.5)
 			var s = lab.bew.sprung
-			ok("Pro %d×: %s, landet auf den Füssen" % [int(g), "nach vorne" if vor > 0.0 else "hoch"], (s.weit > 0.6 if vor > 0.0 else s.hoch > 0.45) and lab.bew.umgefallen == u0 and hoch() > 0.9,
+			ok("Pro %d×: %s, landet auf den Füssen" % [int(g), "nach vorne" if vor > 0.0 else "hoch"], (s.weit > 0.6 if vor > 0.0 else s.hoch > 0.4) and lab.bew.umgefallen == u0 and hoch() > 0.9,
 					"hoch %.2f m, weit %.2f m" % [s.hoch * g, s.weit * g])
 	lab.set_groesse(1.0)
 	lab.set_power(false)

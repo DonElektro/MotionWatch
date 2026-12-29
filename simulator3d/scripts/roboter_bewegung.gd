@@ -291,7 +291,7 @@ func _gang_step(dt: float) -> void:
 	var beta: float = raupe_beta if gang_now == "raupe" else BETA.get(gang_now, 0.75)
 	if N == 2:
 		beta = BETA_2.get(gang_now, beta)
-	var amax := schritt_laenge * sc * 0.5
+	var amax := schritt_laenge * sc * 0.5 * (0.6 if flott > 1.0 and N <= 2 else 1.0)   # (Power-Mode, 2 Segmente: kürzere, schnellere Schritte rutschen weniger)
 	var moving := speed > 0.002
 	_amp = move_toward(_amp, amax if moving else 0.0, dt * amax * 2.0)
 	var T := 1.0
