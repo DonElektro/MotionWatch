@@ -29,6 +29,8 @@ func ok(what: String, cond: bool) -> void:
 
 func _initialize() -> void:
 	root.size = PC
+	if OS.get_environment("GE_BILDER") != "":
+		RenderingServer.render_loop_enabled = false       # nur die Bilder selbst zeichnen (braucht --fixed-fps 60)
 	main = load("res://main.tscn").instantiate()
 	root.add_child(main)
 	current_scene = main
@@ -477,7 +479,6 @@ func _foto(datei: String) -> void:
 
 
 func _bilder(o: String) -> void:
-	RenderingServer.render_loop_enabled = false
 	main.gamen.waehlen("gamen")
 	if OS.get_environment("GE_NUR") == "kapitel":
 		await _bilder_kapitel(o)
