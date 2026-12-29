@@ -275,7 +275,7 @@ func _haupt() -> void:
 	var s := knopf(_gitter, T.t("Spielstand"), "person", func(): zeige("spielstand"), false, true)
 	s.name = "spielstand"
 	_woher["spielstand"] = s
-	_frisch.append(func(): grau(s, T.t("Spielstand"), "" if bool(angaben.get("spielstand", false)) else T.t("In diesem Spiel gibt es keinen Spielstand.")))
+	_frisch.append(func(): grau(s, T.t("Spielstand"), "" if bool(angaben.get("spielstand", false)) else T.t("Hier ohne Spielstand")))
 	var o := knopf(_gitter, T.t("Optionen"), "gear", func(): zeige("optionen"), false, true)
 	o.name = "optionen"
 	_woher["optionen"] = o

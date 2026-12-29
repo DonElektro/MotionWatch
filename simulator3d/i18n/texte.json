@@ -3671,6 +3671,12 @@
   "it": "Qui non c’è nessuna mappa.",
   "rm": "Qua na datti nagina charta."
  },
+ "Hier ohne Spielstand": {
+  "en": "No save slot here",
+  "fr": "Pas de sauvegarde ici",
+  "it": "Qui niente salvataggi",
+  "rm": "Qua senza stadi da gieu"
+ },
  "Immer": {
   "en": "Always",
   "fr": "Toujours",
@@ -3682,12 +3688,6 @@
   "fr": "Dans la cabane, il n’y a pas de carte.",
   "it": "Nella capanna non c’è nessuna mappa.",
   "rm": "En la chamona na datti nagina charta."
- },
- "In diesem Spiel gibt es keinen Spielstand.": {
-  "en": "This game has no save slot.",
-  "fr": "Ce jeu n’a pas de sauvegarde.",
-  "it": "Questo gioco non ha salvataggi.",
-  "rm": "En quest gieu na datti nagin stadi da gieu."
  },
  "Kraft, Hunger, Durst und Kälte wie in echt": {
   "en": "Strength, hunger, thirst and cold as in real life",
