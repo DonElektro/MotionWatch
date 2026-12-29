@@ -14,6 +14,7 @@ extends Node3D
 ##     ride on the bones, the box of the pose is written for the training pictures (like figur.gd).
 ## Same interface as figur.gd: build(actor, p), sync(dt), recolour(jacket, trousers), mi / th.
 
+const Laden = preload("res://scripts/laden.gd")       # der Herzschlag beim Laden (Nr. sim-59)
 const T = preload("res://scripts/i18n.gd")
 const Waerme = preload("res://scripts/waerme.gd")
 const PACK := "figuren_v1.zip"
@@ -303,8 +304,11 @@ func build(actor, p: Dictionary) -> void:
 	ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	ap.playback_default_blend_time = 0.25
 	_reference()
+	Laden.puls()
 	_clothes(p)
+	Laden.puls()
 	_dress(p)
+	Laden.puls()
 	_thermal(p)
 	_bone_boxes()
 	_play("Idle_Loop", 0.0, 1.0)
@@ -314,6 +318,7 @@ func build(actor, p: Dictionary) -> void:
 
 func _take(f: String, hair: bool) -> void:
 	"""the meshes of another file of the pack onto this skeleton (same bones, same order)"""
+	Laden.puls()
 	var n := _inst(f)
 	if n == null:
 		return

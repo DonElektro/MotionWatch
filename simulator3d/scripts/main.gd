@@ -3,6 +3,7 @@ extends Node3D
 ## The world, the cameras for MoveEye (head camera on the pan / tilt head, fixed camera, thermal camera),
 ## day and night, weather, lights, visitors, sensors, the window on the PC and the connection (net.gd).
 
+const Laden = preload("res://scripts/laden.gd")       # der Herzschlag beim Laden (Nr. sim-59)
 const VERSION := "3.146.0"
 const Versionen = preload("res://scripts/versionen.gd")   # Versionierung 3.0.0: from 3.0.0 VERSION = "X.Y.Z" like MoveEye (see there)
 const Stimme = preload("res://scripts/abenteuer_stimme.gd")   # 3.23: the one switch «Stimme» (an | aus | untertitel)
@@ -623,6 +624,9 @@ func _ready() -> void:
 	licht = preload("res://scripts/licht.gd").new()           # «Licht & Nacht»: sky and lights like real
 	licht.main = self
 	add_child(licht)
+	laden = Laden.new()
+	laden.main = self
+	add_child(laden)
 	jahreszeiten = preload("res://scripts/jahreszeiten.gd").new()   # «Jahreszeiten & Tageslauf»: the season shared by all scenes
 	jahreszeiten.main = self
 	add_child(jahreszeiten)
@@ -1161,8 +1165,14 @@ func pos_of(az: float, d: float, y := 0.0) -> Vector3:
 	return Vector3(sin(a) * d, y, -cos(a) * d)
 
 
+var laden                                 # laden.gd: «… wird geladen» mit Herzschlag (Nr. sim-59)
+var laden_zu := true                      # danach das Bedienfeld schliessen
+var am_pc_gewaehlt := false               # der Platz wurde im Fenster gewählt, nicht am Handy oder in MoveEye
+
+
 func add_mesh(parent: Node3D, mesh: Mesh, p: Vector3, m: Material, tkey, rot := Vector3.ZERO, scl := Vector3.ONE) -> MeshInstance3D:
 	"""a visible part and its twin for the thermal camera (tkey: name of a thermal material or a fixed temperature)"""
+	Laden.puls()
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
 	mi.position = p
@@ -1300,30 +1310,43 @@ func _build_scene() -> void:
 	ground_mats.clear()
 	geo_note = ""
 	gelaende.reset()                             # 3D-4.x: flat until the scene asks for hills (gelaende.setup_relief)
+	Laden.puls()
 	if entdecken != null:
 		entdecken.begin_scene(scene)             # Erlebniswelt: the discoveries of the old scene go, the new scene registers its own
+		Laden.puls()
 	scenes.build(scene, scene_parent)
+	Laden.puls()
 	if entdecken != null:
 		entdecken.on_scene()                     # ... and the demo set of «Camping-Platz»
+		Laden.puls()
 	for n in flat_nodes:
 		n.visible = not terrain
 	gelaende.on_scene()
+	Laden.puls()
 	if zwilling != null:
 		zwilling.on_scene()                      # 3D-4.4: the photo of the real place, tent and car by hand (first: the tent moves obj["pir"])
+		Laden.puls()
 	if simreal != null:
 		simreal.on_scene()                       # 3D-4.4: tarp, pennant, road sign
+		Laden.puls()
 	if umgebung != null:
 		umgebung.on_scene()                      # 3D-4.x: neighbour's lamp, puddles, fog wisps, tracks …
+		Laden.puls()
 	if wetter != null:
 		wetter.on_scene()                        # real-wetter: tent walls in the wind
+		Laden.puls()
 	if szenen != null:
 		szenen.on_scene()                        # 3D-4.x: the neighbours of «Voller Campingplatz»
+		Laden.puls()
 	if waerme_welt != null:
 		waerme_welt.on_scene()                   # 3D-4.26: parked cars (warm engine, hot roof), the person in the tent
+		Laden.puls()
 	if licht != null:
 		licht.on_scene()                         # «Licht & Nacht»: place lamps, tents, windows of the scene
+		Laden.puls()
 	if zimmertiere != null:
 		zimmertiere.on_scene()                   # Erlebniswelt «mehr Tiere drinnen»: hamster, budgie, spider (bedroom only)
+		Laden.puls()
 	if scene == "ort" and not geo.loaded and not geo.busy and ort_lat != 0.0:
 		_ort_neu = false                                # sim-40: von selbst geladen (Start, Neuaufbau) - die Zeit bleibt
 		geo.load_place(ort_lat, ort_lon, ort_name)      # from the cache or the internet; then place_loaded()
@@ -1331,6 +1354,7 @@ func _build_scene() -> void:
 		rifle_on = true                          # wildlife watching: the rifle is on by itself
 	if inhalte != null:
 		inhalte.on_scene()                       # F2: photo textures / HDRI sky for this scene (or back to the code materials)
+		Laden.puls()
 	preload("res://scripts/flora.gd").ground(self)   # «Flora und Fauna»: meadow from the owner's photos (if F2 did not)
 	if Quality.lite():
 		_lite_scene.call_deferred(true)          # 3D-4.25: Lite - thin grass, far small things not drawn
@@ -1398,6 +1422,7 @@ func open_map() -> void:
 
 func ground_y(x: float, z: float) -> float:
 	"""height of the ground (0 everywhere except at a real place, a scene with its own ground or hills of gelaende.gd)"""
+	Laden.oft()
 	if ground_fn.is_valid():
 		return ground_fn.call(x, z)
 	if terrain:
@@ -1450,7 +1475,13 @@ func platz_laden(id: String) -> bool:
 		da = da or s[0] == Worlds.default_place(id)
 	if da:
 		mittag()
-	return set_scene(id)
+	if not da or laden == null:
+		return set_scene(id)
+	laden.schliessen = am_pc_gewaehlt
+	laden.zeige(Scenes.name_of(id) if Scenes.name_of(id) != id else Scenes.name_of(Worlds.default_place(id)))
+	var gut := set_scene(id)
+	laden.fertig()
+	return gut
 
 
 func set_scene(id: String) -> bool:
@@ -4027,7 +4058,7 @@ const PLACE := {"patrol_on": ["Mover", "Patrouille"], "patrol_mode": ["Mover", "
 		"cond_web": ["Kamerabild", "Schwierige Bedingungen"], "cond_headlights": ["Kamerabild", "Schwierige Bedingungen"],
 		"cond_shadows": ["Kamerabild", "Schwierige Bedingungen"], "cond_ir": ["Kamerabild", "Schwierige Bedingungen"],
 		"linse_tropfen": ["Kamerabild", ""], "scheinwerfer": ["Kamerabild", "Schwierige Bedingungen"], "fz_glare": ["Kamerabild", "Schwierige Bedingungen"],
-		"jahr_tag": ["Szene", ""], "tagesablauf": ["Besuch", "Von selbst"],
+		"jahr_tag": ["Szene", ""], "laden_zu": ["Szene", ""], "tagesablauf": ["Besuch", "Von selbst"],
 		"autologon": ["System", "Start mit dem PC"], "kids_scary": ["System", "Kinder-Modus"], "kids_thief": ["System", "Kinder-Modus"], "kids_laser": ["System", "Kinder-Modus"], "kids_sound": ["System", "Kinder-Modus"], "kids_ask": ["System", "Kinder-Modus"], "auto_update": ["System", "Updates"], "update_mode": ["System", "Updates"], "dev_updates": ["Entwickler", "Updates"], "news_popup": ["System", "Updates"], "news_show": ["System", "Updates"], "update_now": ["System", "Updates"]}
 
 
@@ -4047,7 +4078,7 @@ const GROUP_IDS := {"Szene": "scene", "Wetter": "weather", "Besuch": "visit", "K
 # Einbruch starten, je ein Hauptschalter von Kamerabild / Sensoren / Mover / Licht & Ton / Wildtier, System. Alles andere (Störungen,
 # I2C, Pi-5-Werte, Seed, Fein-Regler) ist «Experte». Die Bergtal-, Welt- und Ferienpark-Regler zeigen sich nur in ihrer Szene.
 const SIMPLE_IDS := ["scene", "home_edit", "hour", "fp_spot", "bt_spot", "bt_bed", "bt_mount", "bt_wall", "bt_here", "bt_goto", "bt_season",
-		"ort_map", "ort", "twin_on", "twin_open", "twin_yaw", "twin_span", "jahr_tag", "real_time", "licht_lp", "licht_platz",
+		"ort_map", "ort", "twin_on", "twin_open", "twin_yaw", "twin_span", "laden_zu", "jahr_tag", "real_time", "licht_lp", "licht_platz",
 		"weather", "wind", "ambient", "real_weather", "night_weather", "w_rain",
 		"visit_preset", "clear", "thief", "burglar", "sneaker", "homecoming", "gaeste_zelt", "parcel", "auto", "mix", "visit_rate", "tagesablauf", "night_lapse", "st_frei",
 		"show_laser", "door", "mast_h", "statusled_panel", "rifle",
@@ -4677,7 +4708,7 @@ func restart_args() -> PackedStringArray:
 
 
 const KEEP := ["servo_typ", "sm_ansicht_an", "sm_ansicht_tempo", "sm_ansicht_tot", "sm_ansicht_um", "sm_kopf_an", "sm_kopf_tempo", "sm_kopf_tot", "sm_kopf_um", "sm_bild_an", "sm_tasten", "pad_auto", "pad_sens", "pad_inv_y", "pad_swap", "pad_rumble", "colors_on", "seasons_on", "pad_dead", "pad_center", "show_laser", "game_max", "tunnel_host", "tunnel_code", "tunnel_on", "cam_fx", "cam_fy", "calendar_on", "ort_env", "ort_hide", "ort_cars", "ort_forest", "ort_camp", "game_rescue", "game_teamgoal", "game_teams", "world_cloth", "world_smoke", "world_fireflies", "lamp_share", "cloud_shadows", "gusts", "look_at_light", "game_goal", "sound_on", "night_gain", "ir_range", "game_mode", "game_lives", "game_items", "game_cones", "game_noise", "game_stones", "game_powers", "game_spectate", "game_photos", "game_fx_laser", "game_fx_paint", "game_fx_flash", "game_tap", "game_learn_miss", "game_learn_report", "game_learn_paths", "game_blind_bonus", "game_hides", "game_decoy", "game_night", "game_events", "game_checkpoints", "game_tasks", "game_autohandicap", "game_random", "lens_noise", "lens_vignette", "lens_drops", "insects_on", "game_minutes", "game_level", "game_quality", "game_guard", "eco_idle", "autostart_min", "autostart_mwpc", "autostart_lock", "last_scene", "fp_spot", "szene_spot", "bt_spot", "bt_bed", "bt_season", "bt_free", "bt_events", "bt_mount", "bt_bag", "bt_stove", "bt_wall", "bt_orient", "bt_marks", "bt_visited", "auto_update", "dev_updates", "news_seen", "news_ticks", "news_popup", "show_zones3d", "show_det3d", "fauna_on", "twin", "ui_simple", "ui_icons", "ui_icons_pick", "ui_stil", "pflanzen_spiel", "start_groups", "mine_mig", "auto_visitors", "daily_life", "real_weather", "real_time", "night_weather", "surprise_on", "mix", "visit_rate", "max_visitors", "visitor_speed", "flee_light", "flee_sound", "privat_on", "gaeste_auto",
-		"avoid_on", "grafik_mode", "cam_wippen", "foto_tex", "reduce_motion", "tour_auto", "blinki_on", "quality", "view_scale", "win_fps", "auto_perf", "meadow_on", "season", "season_day", "mover_on", "mover_max", "fahrwerk", "mover_last", "mover_motor", "ex_speed", "ex_ptempo", "ex_schnell", "ex_figur", "ex_maggie", "ex_blinki", "ex_mw_sieht", "ex_auge", "ex_ankunft", "ex_ankunft_da", "ex_rucksack", "ex_kraft_echt", "ex_ort", "ex_startpunkte", "legende_an", "legende_ort", "mast_h", "patrol_judge", "map_on", "map_size", "map_span", "live_on", "live_cam", "live_size", "ort_lat", "ort_lon", "ort_name", "weather", "wind", "ambient", "moon", "moon_auto", "cam1_yaw", "stream_last", "game_bots", "game_tutorial", "game_daily", "game_ghost", "game_heart", "game_botguard", "kids_on", "kids_ask", "kids_thief", "kids_scary", "kids_laser", "kids_sound", "kids_stars", "dev_area", "news_links"]
+		"avoid_on", "grafik_mode", "cam_wippen", "foto_tex", "reduce_motion", "tour_auto", "blinki_on", "quality", "view_scale", "win_fps", "auto_perf", "meadow_on", "season", "season_day", "laden_zu", "mover_on", "mover_max", "fahrwerk", "mover_last", "mover_motor", "ex_speed", "ex_ptempo", "ex_schnell", "ex_figur", "ex_maggie", "ex_blinki", "ex_mw_sieht", "ex_auge", "ex_ankunft", "ex_ankunft_da", "ex_rucksack", "ex_kraft_echt", "ex_ort", "ex_startpunkte", "legende_an", "legende_ort", "mast_h", "patrol_judge", "map_on", "map_size", "map_span", "live_on", "live_cam", "live_size", "ort_lat", "ort_lon", "ort_name", "weather", "wind", "ambient", "moon", "moon_auto", "cam1_yaw", "stream_last", "game_bots", "game_tutorial", "game_daily", "game_ghost", "game_heart", "game_botguard", "kids_on", "kids_ask", "kids_thief", "kids_scary", "kids_laser", "kids_sound", "kids_stars", "dev_area", "news_links"]
 var _settings_dirty := false
 
 

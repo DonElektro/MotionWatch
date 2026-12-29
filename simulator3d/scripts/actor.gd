@@ -4,6 +4,7 @@ extends Node3D
 ## From 3D-2.0: moves with inertia (turns smoothly, speeds up and slows down), goes round obstacles (main.avoid / main.keep_out),
 ## animals graze now and then and look up, people stop and look round; a dog can walk with its person (leader).
 
+const Laden = preload("res://scripts/laden.gd")       # der Herzschlag beim Laden (Nr. sim-59)
 const Waerme = preload("res://scripts/waerme.gd")   # 3D-4.26: the heat table (Paket P3)
 var main
 var kind := "person"
@@ -177,6 +178,7 @@ func setup(m, k: String, from: Vector3, to: Vector3, spd: float) -> void:
 	speed = spd
 	body_root = Node3D.new()
 	add_child(body_root)
+	Laden.puls()
 	match kind:
 		"person":
 			_build_person()
@@ -190,6 +192,7 @@ func setup(m, k: String, from: Vector3, to: Vector3, spd: float) -> void:
 			_build_animal()
 			if not preview and TierModell.DATEI.has(kind) and TierModell.an(Flora.stufe(main)):
 				TierModell.bauen(self)                    # «Flora und Fauna»: model with skeleton (thermal twins stay)
+	Laden.puls()
 	var d := to - from
 	heading = atan2(-d.x, -d.z) if d.length() > 0.05 else randf() * TAU
 	rotation.y = heading
@@ -761,7 +764,9 @@ func _figure_body(jacket: Color, shirt: Color, trousers: Color, skin: Color, hai
 	else:
 		fig = FigurPaket.new() if FigurPaket.wanted(main) else Figur.new()   # F5: figure from the pack (Quaternius, figur_paket.gd)
 	body_root.add_child(fig)
+	Laden.puls()
 	fig.build(self, p)
+	Laden.puls()
 
 
 func rand_jacket() -> Color:
