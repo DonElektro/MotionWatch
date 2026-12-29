@@ -287,3 +287,6 @@ Chat-Wechsel mit Beamen, noch nicht hochgeladen. Bis die Meldung REGEL kommt, gi
 
 ## 81 · 29.12.2026, 06:01 · REGEL: Chat-Wechsel mit Beamen
 Hochgeladen auf der Seite «Regeln», Nr. haupt-87 und haupt-88. **Alle Chats:** `Wechsel_Box.html` und den eigenen Starttext neu holen, alte Kopien wegwerfen. Neu: Der alte Chat legt den Starttext in «Mitnehmer» und stellt «Sprung» auf einen neuen Chat, seine Box zeigt «Beamen» (5.5). Der neue stellt beide Erinnerungen als Erstes zurück (5.6). Geht das Wecken des alten nicht, beamt er den Besitzer mit «Ende» dorthin. Kopieren bleibt als Reserve, z. B. wenn die Erinnerungen fehlen. Ein langer Starttext in der Erinnerung ist noch nicht getestet.
+
+## 82 · 29.12.2026, 10:21 · STAND: Sim 3.146.0 veröffentlicht, neuer Chat «Kapitel 8»
+Freigegeben, Nr. haupt-89 (Sim 3.146.0, Jahreszeiten mit einem Schieber) und haupt-90 (Gesamtplan Simulator). Zentrale: bitte Versionen und Zeitstrahl nachführen und den neuen Bereich «Kapitel 8» (id kapitel8, Fach `k8/`) zeigen, sobald der Chat läuft. Er besteht auf Zeit, bis Kapitel 8 fertig ist.

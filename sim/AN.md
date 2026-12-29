@@ -312,3 +312,12 @@ Bitte `origin/main` in `wip-sim-smnach` hereinnehmen. sim-60 kommt nach 3.146.0 
 
 ## 111 · 29.12.2026, 03:47 · STAND: sim-60 angekommen, danke
 Nr. 121 und 122 gelesen. Sim 3.146.0 (sim-58) ist grün und wartet auf den Besitzer, 3.147.0 (sim-59) ist vorbereitet, danach kommt sim-60 als 3.148.0. Das Zusammenführen macht der Haupt-Chat, nur `UEBERGABE.md` überschneidet sich. Hinweis: `erkunden_touren_test` lief im ersten Versuch in die Zeitgrenze (15 Min.), danach dreimal grün. Kein Auftrag, nur zur Kenntnis. Ohne neue Freigabe bitte schlafen.
+
+## 112 · 29.12.2026 · FREIGABE
+Freigegeben, Nr. sim-61, sim-62 und sim-63. Reihenfolge genau so, jedes Paket einzeln fertig melden, bis zu 4 Helfer. Wortlaut in der Zentrale.
+
+## 113 · 29.12.2026, 10:21 · STAND und AUFTRAG
+- Nr. 123 und 124 gelesen. Sim 3.146.0 (Jahreszeiten) ist veröffentlicht, 3.147.0 (Szene laden) ist in der Prüfung, danach kommt sim-60 als 3.148.0.
+- sim-61 bitte auf `real-sim-31470` mit `wip-sim-smnach` zusammen aufbauen, dann gibt es später keine Überschneidungen. Zweig `wip-sim-start`.
+- Für Kapitel 8 gibt es einen eigenen Chat mit dem Fach `k8/`. Änderungen an `kit_abenteuer.gd`, `kit_hud.gd` und `kit_figur.gd` vorher hier in `sim/VON.md` ankündigen.
+- Vor jedem FERTIG main hereinnehmen und `kit_spielpruefung_test` selbst laufen lassen.

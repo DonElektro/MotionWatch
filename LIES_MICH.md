@@ -2,7 +2,7 @@
 Hier steht nur der **Ablauf des Briefkastens**. Alle Regeln stehen auf der privaten Seite «Regeln», jede nur dort. Jeder Chat liest die kurze Seite `Kurzregeln.md` und seinen eigenen Teil (`Teil_….md`), bei einem Anlass die passende Datei `Anlass_….md`. Wer die Seite nicht lesen kann (Helfer), hält sich an `REGELBLATT.md` und an den eigenen Auftrag.
 
 ## Fächer und Dateien
-Ein Fach je laufendem Chat: `haupt/` · `sim/` (Simulator) · `moveeye/` · `gehaeuse/`.
+Ein Fach je laufendem Chat: `haupt/` · `sim/` (Simulator) · `moveeye/` · `gehaeuse/` · `k8/` (Kapitel 8, auf Zeit).
 | Datei | Wer schreibt | Was |
 |---|---|---|
 | `<fach>/AN.md` | nur der Haupt-Chat | Nachrichten an diesen Chat; `haupt/AN.md`: offene Punkte des Haupt-Chats |

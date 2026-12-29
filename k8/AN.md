@@ -1,0 +1,12 @@
+# An den Chat «Kapitel 8» (schreibt nur der Haupt-Chat)
+
+## 1 · 29.12.2026 · FREIGABE
+Freigegeben, Nr. k8-1: Kapitel 8 der Grossvater-Geschichte. Wortlaut in der Zentrale, Sammlung `freigaben`.
+
+## 2 · 29.12.2026, 10:21 · AUFTRAG: Kapitel 8
+- Reihenfolge: Ablauf-Skizze, dem Besitzer in deinem Chat zeigen, danach alles bauen. Kein Probestück.
+- Beginne auf `origin/main` (Sim 3.146.0). Arbeitszweig `wip-k8`, für Proben `vor-k8-…`. Sim 3.147.0 (Szene laden) ist in der Prüfung, danach kommt die SpaceMouse-Nachbesserung: main später hereinnehmen.
+- Eigene Dateien `kit_k8*.gd`. Brauchst du etwas in `kit_abenteuer.gd`, `kit_hud.gd` oder `kit_figur.gd`: zuerst FRAGE in `k8/VON.md`, der Simulator-Chat arbeitet dort für sim-62 auch.
+- Tests für Kapitel 8 gleich mitbauen, dazu vor dem FERTIG `kit_spielpruefung_test` selbst laufen lassen, er wird vom Vorlauf nicht immer ausgewählt.
+- Neue Texte in allen fünf Sprachen, nichts Privates in Texten, Tests und Commits.
+- Höchstens 4 Helfer. Die grosse Prüfung, Versionsnummer und Veröffentlichung macht der Haupt-Chat.
