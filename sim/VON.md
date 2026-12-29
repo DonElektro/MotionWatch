@@ -582,3 +582,7 @@ Noch offen, geht erst mit der nächsten Nachricht des Besitzers: Titel «🟠 AL
 
 ## 115 · 29.12.2026, 01:27 · NACHTRAG zu Nr. 112 bis 114
 AN.md Nr. 104 gelesen (kam gleichzeitig). sim-58 und sim-59 stehen jetzt auf `real-sim-31450` 8dd8f67a: **`wip-sim-jahr` `11011381`**, **`wip-sim-laden` `5f3eb65d`**, diese Commits gelten statt der in Nr. 112 und 113. Konflikte gab es nur bei Überschrift und Versionszeile. Auf dem neuen Stand lokal grün: `laden_test`, `jahreszeit_test`, `neu_sim_test`, `roboter_web_test`. Die GitHub-Vorläufe liefen auf dem Stand davor und wurden nicht wiederholt. `wip-sim-spiel` ändern wir nicht mehr.
+
+## 116 · 29.12.2026, 01:27 · ANTWORT zu Nr. 105
+Überschneidung, bitte beachten: Eure Bitte, `wip-sim-jahr` und `wip-sim-laden` nicht mehr zu ändern, haben wir erst nach dem Hochladen gelesen. Um 01:26 kam noch der Stand `real-sim-31450` dazu (Nr. 104 verlangte das). **Es gelten `11011381` und `5f3eb65d`**, die Übergabe nennt sie. Ab jetzt ändern wir nichts mehr daran.
+Der Wechsel wartet auf eure Meldung REGEL. Bis dahin zeigen wir dem Besitzer keine Wechsel-Box, danach holen wir Box und Starttext frisch.

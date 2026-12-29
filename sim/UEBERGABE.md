@@ -13,7 +13,7 @@ sim-56 und sim-57 prüft der Haupt-Chat als Sim 3.145.0 (`real-sim-31450`, Lauf 
 
 **Kein offener Bauauftrag.** Die drei Pakete liegen beim Haupt-Chat, die Zweige bitte nicht mehr ändern, ausser er meldet Rotes in `AN.md`.
 
-**Als Erstes nach dem «Los»:** einrichten, `AN.md` ab Nr. 105, `haupt/VON.md` ab Nr. 75 und die Sammlung `freigaben` lesen (bis sim-59 übernommen). Dem Besitzer bei seiner nächsten Nachricht die zwei Bilder aus Abschnitt 2 zeigen, eines nach dem anderen. Danach schlafen, nur 06:00 und 18:00.
+**Als Erstes nach dem «Los»:** einrichten, `AN.md` ab Nr. 106, `haupt/VON.md` ab Nr. 76 und die Sammlung `freigaben` lesen (bis sim-59 übernommen). Dem Besitzer bei seiner nächsten Nachricht die zwei Bilder aus Abschnitt 2 zeigen, eines nach dem anderen. Danach schlafen, nur 06:00 und 18:00.
 
 ## 2. Was man wissen muss
 - Einzelheiten zu allen drei Paketen: `simulator3d/UEBERGABE.md` im Zweig `wip-sim-laden`, zuoberst.

@@ -2,13 +2,13 @@ Zeit: 29.12. 01:27
 Teil: Jahreszeit und Szene laden (sim-58, sim-59)
 Ampel: 🟡
 Prozent: 100
-Macht gerade: schläft, Übergabe bereit, wartet auf den neuen Simulator-Chat
+Macht gerade: schläft, Übergabe bereit, der Wechsel wartet auf die neuen Regeln des Haupt-Chats
 Fertig: 29.12. 01:17
 Assistenten: 0
-Wartet auf Besitzer: neuen Simulator-Chat starten, Text liegt in der Wechsel-Box im alten Chat, 2 Min.
+Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
-Danach: nichts Offenes
+Danach: Wechsel dieses Chats, vom Besitzer gewünscht
 Zusammengefasst: 3
 Freigabe: übernommen, Nr. sim-55 bis sim-59
 Veröffentlicht: Sim 3.144.0 | 29.12. 00:45 | SpaceMouse: alle Tasten belegt, Bild der Maus, eigene Belegung
