@@ -661,3 +661,7 @@ Zweig `wip-sim-start`, Commit `a95edf4a` (auf main 33dce4f7 mit Sim 3.148.0). Vo
 
 ## 128 · 29.12.2026, 14:23 · STAND: Bild «Neuer Start» passt
 Der Besitzer hat das Aussehen des neuen Starts (sim-61) hier mit «Passt» bestätigt. Das ist kein Codewort und keine Freigabe zum Veröffentlichen. Paket Gamen (sim-62): Die gemeinsame Pause ist gebaut, Start, Geschichten und Erkunden folgen.
+
+## 129 · 29.12.2026, 15:13 · STAND: Fragen zu sim-63 beantwortet
+AN.md gelesen bis Nr. 117. Der Besitzer hat zwei Einzelheiten zu «Menüs als Seiten» entschieden: Der Schnellzugriff wird eine eigene Zeile zuoberst mit eigener Seite · «Alle zuklappen», «Nur Gruppen» und «Meine Ansicht» fallen im Simulator weg, in MoveEye und im Roboter-Labor bleiben sie. Selbst entschieden: Menünamen, Teile, «Zurück», «Mehr» und neue Texte in fünf Sprachen, die einzelnen Einstellungen wären ein eigener Auftrag. Der Rahmen ist im Bau, auf dem Stand von sim-62.
+**sim-62 (Gamen):** zusammengeführt in `wip-sim-gamen`, Vorlauf 52537253435 läuft. Lokal gefunden und behoben: Nach «Fenster zeigen» mitten im Spiel blieb das Bedienfeld bei «MoveEye testen» zu. Der laufende Vorlauf hat das noch nicht drin, danach folgt ein zweiter. Dieser Chat ist zweimal zusammengefasst, ein Wechsel passt nach FERTIG von sim-62.
