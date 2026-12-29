@@ -2,7 +2,7 @@ Zeit: 29.12. 02:46
 Teil: Sim 3.146.0, Jahreszeiten
 Ampel: 🟡
 Prozent: 85
-Macht gerade: Sim 3.146.0 in der Prüfung, Schlussprüfung von Sim 3.145.0 auf main läuft
+Macht gerade: Regeln zu haupt-87 und haupt-88, Sim 3.146.0 in der Prüfung
 Fertig: rund 03:20–03:45, Unsicherheit mittel
 Assistenten: 0
 Wartet auf Besitzer: nichts
@@ -11,7 +11,7 @@ Modell: Opus 5.6
 Modus: Auto
 Danach: Szene laden (sim-59); Messung zu haupt-57, dann haupt-63; Wechsel des Haupt-Chats bei der nächsten Pause
 Zusammengefasst: 1
-Freigabe: übernommen, Nr. haupt-81, haupt-82, haupt-84, haupt-85 und haupt-86 (alle fertig)
+Freigabe: übernommen, Nr. haupt-81, haupt-82, haupt-84, haupt-85, haupt-86 (fertig), haupt-87 und haupt-88 (werden gebaut)
 Teile: Sim 3.146.0 Jahreszeiten | 85 | Prüfung läuft
 Veröffentlicht: Sim 3.145.0 | 29.12. 02:43 | SpaceMouse auch für Spiele, Geschichten und Menüs
 Veröffentlicht: Sim 3.144.0 | 29.12. 00:45 | SpaceMouse: alle Tasten belegt, Bild der Maus, eigene Belegung
