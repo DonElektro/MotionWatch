@@ -1,12 +1,17 @@
 extends "res://scripts/kit_k8_szene.gd"
 ## Kapitel 8, Station 8: die bröckelnde Wand (9 m). Vorwärts (oder Springen / Aktion) = weiter zum nächsten Griff. Jeder Griff hält nur
 ## HALTEN Sekunden: zuerst rieselt es, er zittert, dann bricht er weg. Nach Griff 3 und 6 ein sicherer Absatz zum Durchatmen, das sind
-## auch die Checkpoints: Wer abrutscht, den hält das Seil, kurze Blende, weiter vom letzten Absatz. Die Füsse stehen immer an der
+## auch die Checkpoints: Wer abrutscht, den hält das Seil, kurze Blende, weiter vom letzten Absatz. Griff 5 und 8 trügen: sie
+## brechen sofort, man rutscht ein Stück und muss nachfassen («Greifen!»). Die Füsse stehen immer an der
 ## Wand (kein Hangeln). Kindermodus: ein Griff bröckelt erst, wenn man weitergeht.
 
 const HALTEN := [2.5, 2.3, 2.4, 2.2, 2.0, 2.2, 2.0, 1.8, 1.6]   # s a hold carries
 const WARN := 0.42                     # from this part of the time on it crumbles visibly
 const ABSATZ_NACH := [3, 6]            # holds with a ledge
+const TRUEGT := [5, 8]                 # these break as soon as one has them: one slips, hangs on one hand, grabs the next
+const TRUEGT_S := 0.3
+const NACHFASSEN_S := 1.7              # s for it (Kindermodus: as long as one likes)
+const HALTEN_ZAEHLT_S := 0.75          # s: from then on also holding forward counts, not only a new press
 const GRIFF_S := 0.72                  # s from hold to hold
 const FALL_S := 0.75                   # s until the rope has caught one
 const ARM := 1.72                      # m: the hands over the feet
@@ -31,6 +36,8 @@ var _h := [Vector3.ZERO, Vector3.ZERO]
 var _f := [Vector3.ZERO, Vector3.ZERO]
 var _orte: Dictionary = {}             # node -> its place (it trembles)
 var _riesel := 0.0
+var _drueckte := false
+var gerutscht := 0
 var _vy := 0.0
 var _seil: MeshInstance3D = null
 
@@ -181,7 +188,7 @@ func _tick(dt: float, ein: Dictionary) -> Dictionary:
 				x = minf(1.0, x + dt / GRIFF_S)
 				if x >= 1.0:
 					_angekommen()
-			elif will(ein):
+			elif will(ein) and not i in TRUEGT:
 				if i >= G.size() - 1:
 					_oben()
 					return nur_schauen(ein)
@@ -190,6 +197,29 @@ func _tick(dt: float, ein: Dictionary) -> Dictionary:
 			if ph != "wand":
 				return nur_schauen()
 			_an_der_wand(dt)
+		"rutscht":                                           # the hold was a liar: down a bit, one hand, the feet scrape along the wall
+			var unter := _koerper(i) - Vector3(0, 0.42, 0)
+			var p3: Vector3 = f.pos()
+			p3 = p3.lerp(unter, 1.0 - exp(-9.0 * dt))
+			figur_an(p3, d, 0.0, dt)
+			f.a.aktion("klettern", 0.3)
+			_info = {"leiter": i + 0.4 * sin(t * 9.0) * exp(-t * 2.0), "blick": G[mini(i + 1, G.size() - 1)]}
+			var hs := 1 - i % 2
+			_ik = {"h%d" % hs: _griff_hand(i - 1, hs), "f0": _tritt(p3, 0, 0.22), "f1": _tritt(p3, 1, 0.05)}
+			_h[0] = p3 + Vector3(0, 1.5, 0) - rechts(d) * 0.3
+			_h[1] = p3 + Vector3(0, 1.5, 0) + rechts(d) * 0.3
+			_h[hs] = _ik["h%d" % hs]
+			_f[0] = _ik["f0"]
+			_f[1] = _ik["f1"]
+			var neu: bool = bool(ein.get("sprung", false)) or bool(ein.get("aktion", false)) or will(ein) and not _drueckte
+			_drueckte = will(ein)
+			if t > 0.2 and neu or t > HALTEN_ZAEHLT_S and _drueckte:
+				_nach(i + 1)
+			elif t > NACHFASSEN_S and not kit.kinder:
+				_bricht(i - 1)
+				_phase("faellt")
+				_vy = 0.0
+				ruf("griffe_sturz")
 		"faellt":                                            # the rope catches: a short way down, a swing
 			_vy -= GRAV * dt
 			var p2: Vector3 = f.pos()
@@ -266,11 +296,23 @@ func sicher() -> bool:
 
 func _griffe_tick(dt: float) -> void:
 	"""the hold in the hands crumbles; the one just left breaks away"""
-	if i > 1 and x > 0.55 and not (i - 1) in ABSATZ_NACH:
+	if i > 1 and x > 0.55 and not (i - 1) in ABSATZ_NACH and not i in TRUEGT:   # (over a liar the old one must hold a little longer)
 		_bricht(i - 1)
+	if i > 2 and (i - 1) in TRUEGT and x > 0.4:
+		_bricht(i - 2)
 	if i > 1 and (i - 1) in ABSATZ_NACH and x > 0.8 and not kit.kinder:
 		_bricht(i - 1)                                       # (the hold over a ledge too: not the ledge)
 	if i < 1 or x < 1.0 or sicher():
+		return
+	if i in TRUEGT:
+		if t > GRIFF_S + TRUEGT_S:
+			_bricht(i)
+			gerutscht += 1
+			_drueckte = true
+			_phase("rutscht")
+			kit.figur.a.aktion("schreck", 0.3)
+			beben(0.7)
+			kit.ton("einsturz")
 		return
 	if not kit.kinder:
 		rest -= dt
@@ -435,7 +477,11 @@ func _spaet(_dt: float) -> void:
 		_seil.global_basis = Basis(yv.cross(zv).normalized(), yv * v.length(), zv)
 
 
+func prompt() -> String:
+	return "Greifen!" if ph == "rutscht" else ""
+
+
 func info() -> Dictionary:
 	var o := super()
-	o.merge({"griff": i, "rast": rast, "rest": snappedf(rest, 0.01), "x": snappedf(x, 0.01), "griffe": G.size() - 1})
+	o.merge({"griff": i, "rast": rast, "rest": snappedf(rest, 0.01), "x": snappedf(x, 0.01), "griffe": G.size() - 1, "gerutscht": gerutscht})
 	return o

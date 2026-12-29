@@ -15,13 +15,14 @@ const BRICHT_AB := 4.2                 # m on the bridge: now it breaks
 const FRONT_START := -1.0              # m: there the breaking begins
 const FRONT_V := 3.7                   # m/s: whoever stops is caught
 const VORSPRUNG := 3.0                 # m: farther behind it never is
-const LUECKEN := [6, 10]               # segments that break off before one (1 … n)
+const LUECKEN := [5, 9]                # segments that break off before one (1 … n)
 const LUECKE_VOR := 8.5                # m before a gap it breaks
 const LETZTE := 2                      # the last segments: gone, the jump falls short
 const SPRUNG_VY := 4.5                 # m/s
 const SPRUNG_AB := 2.4                 # m before the gap: from here the jump carries over it
 const PUFFER := 0.28
 const COYOTE := 0.14
+const NACH_LANDUNG := 0.6              # s after landing without a hop for its own sake
 const QUER_V := 2.0
 const BREIT := 1.1                     # m to the side
 const ZITTERN_M := 3.2                 # m before the front the rock trembles
@@ -50,6 +51,7 @@ var _vs := 0.0                         # in the air: m/s along
 var _luft_t := 0.0
 var _luft_T := 0.0
 var _puffer := -1.0
+var _ruhe := 0.0
 var _kante_t := 0.0
 var _coyote := 0.0
 var _von := Vector3.ZERO
@@ -202,8 +204,10 @@ func _tick(dt: float, ein: Dictionary) -> Dictionary:
 	var f = kit.figur
 	_st_t -= dt
 	_puffer -= dt
+	_ruhe -= dt
 	if bool(ein.get("sprung", false)) or ph in ["rennt", "luft"] and bool(ein.get("aktion", false)):
-		_puffer = PUFFER
+		if _ruhe <= 0.0 or ende_ab(s - 0.4) - s < SPRUNG_AB + 1.2:
+			_puffer = PUFFER
 	match ph:
 		"hinaus":
 			kamera(d, dt, 4.8, 0.3)
@@ -410,6 +414,9 @@ func _fliegen(dt: float, e: Vector2) -> void:
 			_info = {}
 			_phase("rennt")
 			_coyote = 0.0
+			if ende_ab(s - 0.4) - s > SPRUNG_AB + 1.2:       # (pressed twice in the excitement: no second hop that eats the run-up)
+				_puffer = -1.0
+				_ruhe = NACH_LANDUNG
 			v = minf(_vs, TEMPO)
 			kit.figur.a.aktion("landung", 0.18, {"s": 0.4, "klein": false})
 			kit.ton("landen")
@@ -528,6 +535,7 @@ func _lia_am_rand(dt: float) -> void:
 	var m := p.move_toward(z, LIA_V * dt)
 	m.y = maxf(boden(m), griff.y) if flach(m - g).length() < 1.6 else boden(m)
 	var da := flach(z - m).length() < 0.08
+	m.y -= 0.18 * _hand if ph == "haengt" else 0.0          # (down on her knees in the grass: else the arms do not reach)
 	lia_an(m, (g - m) if da else z - m, 0.0 if da else 3.5, dt)
 	if da and t > 0.9 or _hand > 0.0:
 		_hand = minf(1.0, _hand + dt / 0.6)

@@ -16,6 +16,8 @@ const EIGEN_MAX := 0.6                 # so far one can push oneself to the othe
 const FANGEN := 0.35                   # 1/s back to the middle by itself
 const WACKELN := 0.16                  # the harmless swaying while walking
 const WINKEL := 0.55                   # rad the trunk turns each time
+const LIA_AB := 6.8                    # m behind the figure Lia follows on the trunk (behind the camera), when it lies still
+const LIA_V := 2.8                     # m/s she catches up afterwards
 const HALTEN_S := 3.4                  # s one hangs on (kit_figur.gd: 4)
 
 var a0 := Vector3.ZERO                 # the ends of the trunk, upper side (world)
@@ -31,6 +33,7 @@ var _tr_da := false
 var _rolle := 0.0                      # rad the trunk is turned
 var _knarr := 0.0
 var _anz: Control = null
+var _lia_s := -1.0                     # m on the trunk, < 0: she waits
 
 
 func _init(regeln) -> void:
@@ -86,6 +89,7 @@ func start() -> void:
 	u = 0.0
 	kipp = 0.0
 	gedreht = 0
+	_lia_s = -1.0
 	_dreh_bild(0.0)
 	_nehmen()
 	_phase("hinauf")
@@ -121,6 +125,7 @@ func _tick(dt: float, ein: Dictionary) -> Dictionary:
 			_kippen(0.0, e.x, dt)
 			kipp += sin(kit.uhr * 2.1) * WACKELN * dt * (1.0 if v > 0.1 else 0.3) * (0.4 if kit.kinder else 1.0)
 			_steh(v, dt)
+			_lia_nach(dt)
 			if gedreht < DREH_BEI.size() and u >= L * float(DREH_BEI[gedreht]):
 				_phase("knarrt")
 				kit.ton("riegel")
@@ -181,6 +186,19 @@ func _tick(dt: float, ein: Dictionary) -> Dictionary:
 				kit.musik("spannung")
 				_phase("gehen")
 	return nur_schauen(ein)
+
+
+func _lia_nach(dt: float) -> void:
+	"""after the second turn the trunk lies still: Lia sets out too, well behind"""
+	if gedreht < DREH_BEI.size() or u < LIA_AB or not lia_ok():
+		return
+	if _lia_s < 0.0:
+		if r.lia.a.global_position.distance_to(a0) > 7.0:
+			return
+		_lia_s = 0.0
+	_lia_s = minf(_lia_s + LIA_V * dt, u - LIA_AB)
+	lia_an(_punkt(_lia_s), d, 1.0, dt)
+	r.lia.a.aktion("balance", 0.3)
 
 
 func _ziel_rolle(n: int) -> float:
@@ -254,17 +272,20 @@ func nachkommen() -> void:
 		if hw.distance_to(a0) < hw.distance_to(a1):
 			var von2 := hw if hw.distance_to(a0) < 8.0 else w3(tal(a0 - d * 1.2))
 			var ziel := neben(a1 + d * 1.8, 1.0)
-			zug_start("maggie", PackedVector3Array([von2, a0, a1, w3(tal(a1 + d * 0.9)), ziel]), 2.4)
+			zug_start("maggie", PackedVector3Array([von2, a0, a1, w3(tal(a1 + d * 0.9)), ziel]), 3.4)
 	if not lia_ok():
 		return
 	var p: Vector2 = r.lia.pos()
 	if p.distance_to(tal(a1)) < p.distance_to(tal(a0)):
 		return
+	if _lia_s >= 0.0:
+		zug_start("lia", PackedVector3Array([_punkt(_lia_s), a1, w3(tal(a1 + d * 1.0))]), LIA_V, "balance")
+		return
 	var von: Vector3 = r.lia.a.global_position
 	if von.distance_to(a0) > 7.0:
 		von = w3(tal(a0 - d * 1.5))
 		r.lia.setzen(tal(von))
-	zug_start("lia", PackedVector3Array([von, a0, a1, w3(tal(a1 + d * 1.0))]), 1.7, "balance")
+	zug_start("lia", PackedVector3Array([von, a0, a1, w3(tal(a1 + d * 1.0))]), LIA_V, "balance")
 
 
 func _dreh_bild(w: float) -> void:
