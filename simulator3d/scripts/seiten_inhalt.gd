@@ -146,6 +146,7 @@ static func einzeilig(hb: BoxContainer, l: Label, ob: OptionButton) -> void:
 	var neu := func():
 		if UI.kacheln:                                   # (dort setzt das Feld die Teile selbst)
 			hb.vertical = true
+			ob.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			return
 		if hb.size.x < 10.0:
 			return

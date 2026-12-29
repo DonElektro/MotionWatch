@@ -261,6 +261,7 @@ func _run() -> void:
 	main.UI.set_open(main.group_bodies["Wetter"], true)
 	await wait(0.5)
 	ok("Kacheln: ⓘ neben dem Schalter, nichts übereinander", kn.is_visible_in_tree() and not kn.get_global_rect().grow(-1).intersects(sw.get_global_rect().grow(-1)) and kn.size.x >= 44.0, [kn.get_global_rect(), sw.get_global_rect()])
+	ok("Kacheln: die Auswahl füllt ihr Feld", wt.size.x > nach_id["weather"][0].size.x - 40.0, [wt.size, nach_id["weather"][0].size])
 	main.seiten.heim()
 	main.set_stil("apple")
 	await wait(0.5)
