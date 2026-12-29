@@ -527,7 +527,7 @@ func input(ev: InputEvent) -> bool:
 				return true
 		return _haelt_taste(code)
 	if Pads.fremd(ev):
-		return true                                        # die SpaceMouse steuert nie den Roboter (spacemouse.gd: nur die Ansicht)
+		return true                                        # (die SpaceMouse kommt über _spacemouse(), nicht als Controller)
 	if ev is InputEventJoypadButton:
 		var jb := ev as InputEventJoypadButton
 		if jb.pressed:
@@ -654,7 +654,7 @@ func tick(dt: float) -> Vector3:
 
 
 func _spacemouse() -> Dictionary:
-	"""CTRL / SHIFT der SpaceMouse gehalten (spacemouse.gd roboter()): r = Fahr-Eingabe, h = höher / tiefer, n = neigen; sonst {}"""
+	"""Kappe der SpaceMouse (spacemouse.gd roboter()): r = Fahr-Eingabe, h = höher / tiefer, n = neigen; sonst {}"""
 	var s = lab.main.get("spacemouse") if lab != null and lab.main != null else null
 	return s.roboter() if s != null else {}
 

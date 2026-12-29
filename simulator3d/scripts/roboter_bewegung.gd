@@ -691,6 +691,7 @@ var c_win := 100.0                     # c: ° around the bottom where legs stan
 var c_tilt := -0.5                     # c: share of the lean error the wanted pose corrects (sign tested)
 var c_weit := 0.0                      # c: 1 = the feet go out level (not along the tilted axle) and follow the lean (8er, Nr. sim-67)
 var c_quer := 0.3                      # c: m further out per sin(lean) on the side it leans to
+var c_gier := 0.35                     # c: rad/s the planted feet turn the wide ring at full turn (steering does not hang on the lean alone)
 var c_quer_v := 0.0                    # c: … and per rad/s of tipping
 var _ring_lv := 0.0                    # rad/s: how fast it tips (smooth)
 var _ring_la := 0.0
@@ -998,6 +999,8 @@ func _ring_c(dt: float, rs: Dictionary, lean_err: float) -> void:
 	var dy := c_kh * (ht - (c.y - gy))
 	var pivot := c
 	var des := Transform3D(Basis(fw, lean_err * c_tilt) * Basis(ax, -dx / maxf(ht, 0.05)), Vector3.ZERO)
+	if c_weit > 0.5:
+		des.basis = Basis(Vector3.UP, turn * c_gier * sqrt(flott) * c_lead * absf(drive) * (1.0 - _ring_fang)) * des.basis
 	des = Transform3D(des.basis, pivot + fw * dx + Vector3.UP * dy - des.basis * pivot)
 	var press := 0.004 + (0.006 if m.ground_contacts() < 3 else 0.0)
 	var d := {}

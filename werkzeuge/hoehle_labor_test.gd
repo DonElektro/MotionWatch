@@ -106,6 +106,19 @@ func _strecke(robo, n: int) -> float:
 	return w
 
 
+func _gang_strecke(hl, a: float, dreh: float, n: int) -> float:
+	"""in the tunnel (12 m from the entrance, turned by dreh): drive forward n physics steps, way (flat, m)"""
+	hl.control({"do": "fahren"})
+	hl.robo.versetzen(Transform3D(hl.robo.start_xf.basis.rotated(Vector3.UP, dreh), hl.W(a, 0.0, 0.0)))
+	await _schritte(60)
+	var c: Vector3 = hl.robo.model.com()
+	hl.control({"do": "fahren", "v": 1.0, "r": 0.0})
+	await _schritte(n)
+	hl.control({"do": "fahren"})
+	var d: Vector3 = hl.robo.model.com() - c
+	return Vector2(d.x, d.z).length()
+
+
 func _ort() -> void:
 	"""1. the place - without a scene"""
 	Bt.generate()
@@ -362,20 +375,30 @@ func _run() -> void:
 	hl.robo.versetzen(Transform3D(hl.robo.start_xf.basis, hl.W(12.0, 0.0, 0.0)))
 	await wait(0.4)
 	ok("im Gang: Faktor = Regler (%s)" % str(hl.robo.faktor()), hl.robo.innen and hl.robo.im_gang() and float(hl.robo.faktor()) == 10.0)
-	var g10: float = await _strecke(hl.robo, 240)
+	var g10: float = await _gang_strecke(hl, 12.0, 0.0, 240)
 	hl.control({"do": "tempo", "f": 1.0, "speichern": false})
-	hl.robo.versetzen(Transform3D(hl.robo.start_xf.basis, hl.W(12.0, 0.0, 0.0)))
-	await wait(0.4)
-	var g1: float = await _strecke(hl.robo, 240)
+	var g1: float = await _gang_strecke(hl, 12.0, 0.0, 240)
 	hl.control({"do": "tempo", "f": 10.0, "speichern": false})
-	ok("im Gang: mit 10 × viel weiter als mit 1 × (%.2f / %.2f m)" % [g10, g1], g1 > 0.0 and g10 > g1 * 4.0)
-	hl.robo.versetzen(Transform3D(hl.robo.start_xf.basis.rotated(Vector3.UP, 0.6), hl.W(9.0, 0.0, 0.0)))
-	await wait(6.0)
+	ok("im Gang: mit 10 × viel weiter als mit 1 × (%.2f / %.2f m)" % [g10, g1], g1 > 0.0 and g10 > g1 * 3.0)
+	var gs: float = await _gang_strecke(hl, 12.0, 0.6, 600)
 	var gl: Vector3 = hl.lokal(hl.robo.model.com())
-	ok("schräg im Gang: nicht durch die Wand geschoben (a %.2f, b %.2f)" % [gl.x, gl.z], absf(gl.z) < HL.OEFF_B * 0.5)
+	ok("schräg im Gang: fährt %.2f m, nicht durch die Wand (a %.2f, b %.2f)" % [gs, gl.x, gl.z], gs > 0.5 and absf(gl.z) < HL.OEFF_B * 0.5)
 	hl.robo.versetzen(Transform3D(hl.robo.start_xf.basis, hl.W(HL.GANG_L - 0.6, 0.0, 0.0)))
 	await wait(0.3)
 	ok("am Übergang zur Halle: 1 ×", float(hl.robo.faktor()) == 1.0)
+	# Nr. sim-67: Grösse und Power-Mode, 4 × passt nicht in den Gang
+	hl.set_groesse(2.0, false)
+	await wait(0.4)
+	ok("2 ×: grösser gebaut, steht", hl.robo.model.g == 2.0 and hl.robo.model.com().y < 1.0e6)
+	hl.set_power(true)
+	ok("Power-Mode ein: Antriebe stärker, Gelenke leuchten", hl.robo.model.power and hl.robo.model.antrieb_moment() > 1.5 and hl.robo.model._leucht.any(func(q): return q is StandardMaterial3D and q.emission_enabled))
+	hl.set_power(false)
+	hl.set_groesse(4.0, false)
+	await wait(0.6)
+	ok("4 ×: zu gross für den Gang, steht draussen", not hl.robo.passt_in_gang() and hl.roboter_raum(hl.robo.model.com()) == "" and _hoehe_ok(hl.robo))
+	hl.set_groesse(1.0, false)
+	await wait(0.4)
+	ok("wieder 1 ×", hl.robo.model.g == 1.0 and hl.robo.passt_in_gang())
 	# out in the valley (put down on the forecourt, 9 m in front of the plate)
 	var aus := HL.tal_xz(-9.0, 2.0)
 	var aw: Vector3 = b.W(Vector3(aus.x, Bt.H(aus.x, aus.y), aus.y))

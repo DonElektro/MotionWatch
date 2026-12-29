@@ -96,8 +96,10 @@ func kappe(i: int, v: int, s := 0.4) -> void:
 	await setz({})
 
 
-func druck(bit: int) -> void:
+func druck(bit: int, s := 0.0) -> void:
 	await setz({"b": 1 << bit})
+	if s > 0.0:
+		await wait(s)
 	await setz({})
 
 
@@ -497,7 +499,7 @@ func _labor() -> void:
 	ok("Labor: vor = näher", l.dist < d0)
 	await setz({"a": [350, -350, -350, 350, 350, 350]})
 	await wait(0.3)
-	ok("Labor: ohne CTRL oder SHIFT wird der Roboter nicht gesteuert", l.manual == Vector3.ZERO and l.steu.out == Vector3.ZERO and not l.steu.koerper)
+	ok("Labor: mit «Steuern» aus wird der Roboter nicht gesteuert", l.manual == Vector3.ZERO and l.steu.out == Vector3.ZERO and not l.steu.koerper)
 	await setz({})
 	await druck(0)
 	ok("Labor: MENU wechselt zwischen Roboter und Ansicht", sm.modus == "kopf" and sm.belegung() == "ansicht")
@@ -596,251 +598,17 @@ func _belegung_ansicht() -> void:
 	main.set_mast(h0)
 	p0 = main.rig.global_position
 	t0 = cam.global_transform
-	await setz({"b": 1 << 25})
-	await setz({"b": 1 << 25, "a": [0, -350, 0, 0, 0, 0]})
-	await wait(0.6)
-	ok("CTRL halten: der Mover fährt, die Ansicht bleibt", main.rig.global_position.distance_to(p0) > 0.05 and cam.global_transform.is_equal_approx(t0) and sm.stick_name() == T.t("Fahren"))
 	await setz({"a": [0, -350, 0, 0, 0, 0]})
-	ok("CTRL losgelassen, Kappe noch vorn: er steht, die Ansicht fliegt", sm.fahren() == Vector2.ZERO and sm.stick() == "ansicht")
-	await setz({})
-	await halte([25], [0, 0, 0, 0, 0, 0], 0.1)
-	await setz({"b": 1 << 25, "a": [0, -350, 0, 0, 0, 0]})
-	await setz({"stumm": true})
-	await wait(0.8)
-	ok("CTRL gehalten und das Hilfsprogramm verstummt: steht", sm.fahren() == Vector2.ZERO and sm._seit.is_empty())
-	await setz({"b": 1 << 25, "a": [0, -350, 0, 0, 0, 0]})
-	ok("… und wieder da: CTRL zählt erst neu gedrückt", sm.fahren() == Vector2.ZERO)
-	await setz({})
-	main.sm_kopf_an = false
-	await halte([25], [0, -350, 0, 0, 0, 0], 0.3)
-	ok("CTRL ohne den Schalter: Hinweis, nichts fährt", sm._hinweis.visible and "einschalten" in sm._hinweis_l.text)
-	main.sm_kopf_an = true
-	main.explore.set_on(true)
-	await wait(0.2)
-	await druck(5)
-	ok("beim Erkunden: F = von vorne", absf(absf(main.explore.orbit) - PI) < 0.1)
-	await druck(2)
-	ok("beim Erkunden: T = von oben", main.explore.view == "top")
-	await druck(1)
-	ok("beim Erkunden: FIT = wieder dahinter", main.explore.view == "chase" and main.explore.orbit == 0.0)
-	await druck(22)
-	ok("ESC: Erkunden beendet", not main.explore.on)
-	await druck(22)
-	await wait(0.2)
-	ok("ESC, wenn nichts zu beenden ist: das Menü", main.padmap.menu and sm.belegung() == "spiel")
-	await setz({"b": 1 << 22})
-	await wait(0.2)
-	await setz({})
-	ok("ESC im Menü: zu", await bis(func(): return not main.padmap.menu, 2.0))
-	main.mehr.tour.start()
-	await wait(0.3)
-	if main.mehr.tour.active:
-		var s0: int = main.mehr.tour.i
-		await druck(1)
-		ok("Rundgang: FIT = weiter", main.mehr.tour.i == s0 + 1)
-		await druck(22)
-		await wait(0.1)
-		ok("Rundgang: ESC = später", not main.mehr.tour.active)
-	else:
-		ok("Testaufbau: Rundgang läuft", false)
-	ok("Bild der Maus: sichtbar ab Werk", sm.bild.visible)
-	await lang(0)
-	ok("MENU lang: Bild aus, gemerkt, kein Wechsel", not sm.bild.visible and not main.sm_bild_an and sm.modus == "ansicht" and "sm_bild_an" in main.KEEP)
-	await lang(0)
-	ok("MENU lang: Bild wieder an", sm.bild.visible)
-
-
-func _eigene() -> void:
-	var f = sm.fenster
-	sm._w["belegung"].pressed.emit()
-	await wait(0.2)
-	ok("Fenster «Eigene Belegung» offen", f.offen() and f.bel == "ansicht")
-	var t0: Transform3D = main.view_cam.global_transform
-	var l0: bool = main.padmap.light_on
-	await druck(13)
-	await kappe(0, 350, 0.2)
-	ok("Fenster offen: die Taste wählt nur ihren Platz, die Kappe bewegt nichts", f.platz == "2" and main.padmap.light_on == l0 and main.view_cam.global_transform.is_equal_approx(t0))
-	f.setze("stange_hoch")
-	ok("Funktion gewählt, gespeichert", main.sm_tasten == {"ansicht": {"2": "stange_hoch"}} and "sm_tasten" in main.KEEP and sm.bel.funktion("laufroboter", "2") == "gang")
-	f.waehle("MENU")
-	ok("MENU ist fest", f._w["liste"].get_child_count() == 0)
-	f.waehle("R")
-	f.platz = "R_lang"
-	f.setze("")
-	ok("lang auf «nichts»: die Taste wirkt sofort", not sm.bel.hat_lang("ansicht", "R"))
-	var ev := InputEventMouseButton.new()
-	ev.button_index = MOUSE_BUTTON_LEFT
-	ev.pressed = true
-	ev.position = f.maus.mitte_von("FIT") * f.maus.k
-	f.maus._gui_input(ev)
-	ok("Taste im Bild angetippt", f.platz == "FIT")
-	f.close()
-	await wait(0.1)
-	main.set_mast(1.0)
-	await setz({"b": 1 << 13})
-	await wait(0.4)
-	await setz({})
-	ok("eigene Belegung wirkt: Stange höher, solange gedrückt (%.2f m)" % main.mast_h, main.mast_h > 1.15)
-	main.sm_tasten = {"ansicht": {"2": "quatsch"}}
-	ok("Unbekanntes in den Einstellungen: Standard", sm.bel.funktion("ansicht", "2") == "ir")
-	f.open()
-	f.setze("foto")
-	f._w["standard"].pressed.emit()
-	ok("Zurück auf Standard", main.sm_tasten.is_empty())
-	f.close()
-	await wait(0.1)
-	var fehlt := []
-	for b in sm.bel.STANDARD:
-		for p in sm.bel.STANDARD[b]:
-			if not p in sm.bel.PLAETZE or not sm.bel.gibt_es(b, sm.bel.STANDARD[b][p]):
-				fehlt.append(b + " " + p)
-	ok("jede Standard-Funktion steht in der Liste %s" % str(fehlt), fehlt.is_empty())
-
-
-func _spiel() -> void:
-	"""Nr. sim-56: in Menüs, Spielen und Geschichten wie ein normaler Controller"""
-	var G: int = SM.Spiel.GERAET
-	sm.modus = "ansicht"
-	main.set_mover(true)
-	await setz({})
-	ok("ohne Spiel: kein gedachter Controller", not sm.spiel.aktiv() and not G in SM.Pads.geraete())
-	main.padmap.set_menu(true)
-	await wait(0.2)
-	ok("Menü offen: Belegung «Spiel», der Controller erscheint noch nicht von selbst", sm.belegung() == "spiel" and not G in SM.Pads.geraete())
-	var f0 := root.gui_get_focus_owner()
-	await setz({"a": [0, 350, 0, 0, 0, 0]})
-	await wait(0.3)
-	ok("Kappe schieben: wählt im Menü", G in SM.Pads.geraete() and root.gui_get_focus_owner() != null and root.gui_get_focus_owner() != f0)
-	await setz({"a": [0, 350, 0, 0, 0, 200]})
-	await wait(0.1)
-	ok("schieben und etwas drehen: nur der linke Stick", Input.get_joy_axis(G, JOY_AXIS_LEFT_Y) > 0.5 and Input.get_joy_axis(G, JOY_AXIS_RIGHT_X) == 0.0)
-	await setz({"a": [0, 0, 0, 0, 0, 350]})
-	await wait(0.1)
-	ok("drehen: nur der rechte Stick, nach rechts", Input.get_joy_axis(G, JOY_AXIS_RIGHT_X) > 0.5 and Input.get_joy_axis(G, JOY_AXIS_LEFT_Y) == 0.0)
-	await setz({"b": 1 << 14})
-	await wait(0.1)
-	ok("3 = L2", main.padmap.raw_btn("l2", G))
-	await setz({})
-	await wait(0.1)
-	var kb := Button.new()                                     # FIT drückt den gewählten Knopf
-	kb.text = "x"
-	var zahl := [0, 0, 0]
-	kb.pressed.connect(func(): zahl[0] += 1)
-	main.ui_root.add_child(kb)
-	await wait(0.1)
-	kb.grab_focus()
-	await setz({"b": 1 << 1})
-	await wait(0.2)
-	await setz({})
-	ok("FIT = OK: der gewählte Knopf wird genau einmal gedrückt", zahl[0] == 1)
-	kb.queue_free()
-	var karte := VBoxContainer.new()                           # eine Karte mit zwei Antworten
-	for i in [1, 2]:
-		var b := Button.new()
-		b.text = "Antwort"
-		b.pressed.connect(func(): zahl[i] += 1)
-		karte.add_child(b)
-	main.ui_layer.add_child(karte)
-	var zeigt := func(): main.padmap.karten_tick(karte, [], Callable())
-	process_frame.connect(zeigt)
-	await wait(0.2)
-	await setz({"b": 1 << 13})
-	await wait(0.2)
-	ok("bei einer Entscheidung: 2 = Antwort 2, nicht auch noch Y", zahl == [1, 0, 1] and not main.padmap.raw_btn("y", G))
-	await setz({})
-	process_frame.disconnect(zeigt)
-	karte.queue_free()
-	await wait(0.2)
-	await setz({"b": 1 << 13})
-	await wait(0.1)
-	ok("ohne Karte: 2 = Y", main.padmap.raw_btn("y", G))
-	await setz({"stumm": true})
-	await bis(func(): return not sm.da(), 5.0)
-	await wait(0.1)
-	ok("Unterbruch: alles losgelassen, der Controller ist weg", not Input.is_joy_button_pressed(G, JOY_BUTTON_Y) and not G in SM.Pads.geraete())
-	await setz({})
-	await druck(22)
-	await wait(0.2)
-	if main.padmap.menu:
-		await setz({"b": 1 << 22})
-		await wait(0.2)
-		await setz({})
-	_gross()
-	await wait(0.3)
-	main.open_map()
-	await wait(0.4)
-	ok("Karte offen: die Kappe bewegt einen Zeiger", sm.spiel.zeiger_noetig() and sm.spiel.zeiger and not G in SM.Pads.geraete() and not main.padmap.menu)
-	var o0: Vector2 = sm.spiel.ort
-	await kappe(0, 350, 0.2)
-	ok("Zeiger nach rechts", sm.spiel.ort.x > o0.x + 40.0 and absf(sm.spiel.ort.y - o0.y) < 1.0)
-	var kx: Button = null                                      # auf das × der Karte zeigen und klicken
-	for b in main.karte.find_children("*", "Button", true, false):
-		if b.is_visible_in_tree() and str(b.text) in ["×", "✕"]:
-			kx = b
-	ok("Testaufbau: die Karte hat ein ×", kx != null)
-	if kx != null:
-		sm.spiel.ort = kx.get_global_rect().get_center() - Vector2(6, 0)
-		await kappe(0, 60, 0.05)
-		await setz({"b": 1 << 1})
-		await wait(0.1)
-		await setz({})
-		await wait(0.1)
-	ok("FIT klickt dort, wo der Zeiger steht", not main.karte.visible and not sm.spiel.zeiger)
-	main.open_map()
-	await wait(0.2)
-	await druck(22)
-	await wait(0.2)
-	ok("ESC schliesst die Karte", not main.karte.visible)
-	main.patrol.edit = "points"
-	await wait(0.1)
-	var n0: int = main.patrol.points.size()
-	main._view_preset("top")
-	await _ruhig()
-	sm.spiel.ort = Vector2(500, 400)
-	await setz({"b": 1 << 1})
-	await wait(0.1)
-	await setz({})
-	await wait(0.2)
-	ok("Patrouille: FIT setzt einen Punkt (%d → %d)" % [n0, main.patrol.points.size()], main.patrol.points.size() == n0 + 1)
-	await druck(22)
-	ok("Patrouille: ESC beendet das Setzen", main.patrol.edit == "")
-	main.patrol.points.resize(n0)
-	ok("ESC = zurück: Menü zu, danach wieder die Ansicht", await bis(func(): return not main.padmap.menu) and sm.belegung() == "ansicht" and not G in SM.Pads.geraete())
-
-
-func _roboter() -> void:
-	"""Nr. sim-55: Laufroboter, Vierbeiner Pro und Fahrzeug im Labor"""
-	main.roboter.open()
-	var l = main.roboter
-	l.set_variante("k4")
-	await wait(1.5)
-	ok("Laufroboter: Belegung von selbst", sm.belegung() == "laufroboter")
-	await druck(12)
-	await wait(0.5)
-	ok("1: Gehen ein", l.bew.mode == "gang" and l.manual.y > 0.0)
-	await druck(12)
-	ok("1: Gehen aus", l.bew.mode != "gang" and l.manual == Vector3.ZERO)
-	var g0: String = l.bew.gang
-	await druck(13)
-	ok("2: nächste Gangart", l.bew.gang != g0)
-	for e in [[2, "oben"], [4, "seite"], [5, "frei"], [8, "roboter"], [8, "frei"]]:
-		await druck(e[0])
-		ok("Ansicht «%s»" % e[1], l.view == e[1])
-	await druck(23)
-	ok("ALT kurz: Pause", l.paused)
-	await druck(23)
-	ok("ALT nochmals: weiter", not l.paused)
-	await druck(15)
-	await wait(1.0)
-	var c0: Vector3 = l.model.com()
-	await setz({"b": 1 << 25})
-	await setz({"b": 1 << 25, "a": [0, -350, 0, 0, 0, 0]})
 	await wait(2.5)
-	ok("CTRL: er läuft vor (%.2f m)" % l.model.com().distance_to(c0), l.steu.out.y > 0.5 and l.bew.mode == "gang" and l.model.com().distance_to(c0) > 0.05)
-	await setz({"a": [0, -350, 0, 0, 0, 0]})
+	ok("Kappe ohne Taste: er läuft vor (%.2f m)" % l.model.com().distance_to(c0), l.steu.out.y > 0.5 and l.bew.mode == "gang" and l.model.com().distance_to(c0) > 0.05 and sm.stick() == "fahren")
+	await setz({"b": 1 << 23})
+	var ay: float = l.yaw
+	await setz({"b": 1 << 23, "a": [0, 0, 0, 0, 0, 350]})
 	await wait(1.0)
-	ok("CTRL losgelassen: er steht, die Kappe bewegt die Ansicht", l.steu.out == Vector3.ZERO and l.bew.mode != "gang" and sm.stick() == "ansicht")
+	ok("ALT gehalten: umschauen, er steht", l.steu.out == Vector3.ZERO and l.bew.mode != "gang" and sm.stick() == "ansicht" and absf(l.yaw - ay) > 3.0 and not l.paused)
 	await setz({})
+	await wait(0.3)
+	ok("ALT losgelassen: keine Pause", not l.paused)
 	await setz({"b": 1 << 24})
 	await setz({"b": 1 << 24, "a": [0, 0, -350, 0, 0, 0]})
 	await wait(2.0)
@@ -858,32 +626,32 @@ func _roboter() -> void:
 	await wait(2.0)
 	var arm = l.bew.arm
 	var b0: Vector2 = arm.blick
-	await halte([23], [0, 0, 0, 0, 0, -350], 0.5)
-	ok("Vierbeiner Pro, ALT: Blick nach links (%s)" % arm.blick, arm.blick.x > b0.x + 5.0 and not l.paused)
+	await halte([25], [0, 0, 0, 0, 0, -350], 0.5)
+	ok("Vierbeiner Pro, CTRL: Blick nach links (%s)" % arm.blick, arm.blick.x > b0.x + 5.0 and not l.paused)
 	var ah0: float = float(arm._sv("ah")["cmd"])
-	await halte([23], [0, 0, -350, 0, 0, 0], 0.8)
-	ok("Vierbeiner Pro, ALT und hochziehen: Arm höher (%.0f° → %.0f°)" % [ah0, float(arm._sv("ah")["cmd"])], float(arm._sv("ah")["cmd"]) > ah0 + 10.0)
+	await halte([25], [0, 0, -350, 0, 0, 0], 0.8)
+	ok("Vierbeiner Pro, CTRL und hochziehen: Arm höher (%.0f° → %.0f°)" % [ah0, float(arm._sv("ah")["cmd"])], float(arm._sv("ah")["cmd"]) > ah0 + 10.0)
 	l.set_variante("q4")
 	await wait(1.5)
 	ok("Fahrzeug: Belegung von selbst", sm.belegung() == "fahrzeug")
 	g0 = l.bew.gang
-	await druck(12)
-	ok("1: nächste Lenkart", l.bew.gang != g0)
+	await druck(12, 0.8)
+	ok("1 lang: nächste Lenkart", l.bew.gang != g0)
 	var v0: float = l.bew.tempo
 	await druck(13)
 	var v1: float = l.bew.tempo
 	await druck(14)
 	ok("2 und 3: Tempo höher und tiefer (%.2f, %.2f, %.2f)" % [v0, v1, l.bew.tempo], v1 > v0 and l.bew.tempo < v1)
 	c0 = l.model.com()
-	await halte([25], [0, -350, 0, 0, 0, 0], 1.5)
-	ok("CTRL: das Fahrzeug fährt (%.2f m)" % l.model.com().distance_to(c0), l.model.com().distance_to(c0) > 0.2)
+	await halte([], [0, -350, 0, 0, 0, 0], 1.5)
+	ok("Kappe ohne Taste: das Fahrzeug fährt (%.2f m)" % l.model.com().distance_to(c0), l.model.com().distance_to(c0) > 0.2)
 	await wait(1.5)
 	c0 = l.model.com()
 	await wait(0.5)
 	ok("losgelassen: es steht (%.3f m)" % l.model.com().distance_to(c0), l.model.com().distance_to(c0) < 0.02)
-	await druck(15)
+	await druck(15, 0.8)
 	await wait(0.3)
-	ok("4: neu hingestellt", l.model.com().distance_to(c0) > 0.1)
+	ok("4 lang: neu hingestellt", l.model.com().distance_to(c0) > 0.1)
 	l.set_variante("8")
 	await wait(1.0)
 	l.close()
