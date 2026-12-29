@@ -1,4 +1,4 @@
-Zeit: 29.12. 15:27
+Zeit: 29.12. 15:26
 Teil: Knopf Gamen (sim-62)
 Ampel: 🟡
 Prozent: 80
@@ -9,9 +9,9 @@ Wartet auf Besitzer: Bilder vom Paket Gamen im Simulator-Chat ansehen, 2 Min., h
 Problem: keines
 Modell: Opus 5.6
 Modus: Manuell
-Danach: Menüs als Seiten (sim-63)
+Danach: Menüs als Seiten (sim-63), dann Schalter «Tablet» (sim-64)
 Zusammengefasst: 2
-Freigabe: übernommen, Nr. sim-61, sim-62, sim-63
+Freigabe: übernommen, Nr. sim-61, sim-62, sim-63, sim-64
 Teile: Start (sim-61) | 100 | 29.12. 14:17
 Teile: Knopf Gamen (sim-62) | 92 | 29.12. 16:00–18:00
 Teile: Menüs als Seiten (sim-63) | 20 | offen
