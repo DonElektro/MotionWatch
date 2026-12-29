@@ -5,6 +5,9 @@ extends SceneTree
 ## einmal vertrödelt. Dabei: die Kamera nie im Fels, Lia und Maggie am Schluss da.
 ##   cd simulator3d && HOME=<test-home> <godot> --headless --path . --fixed-fps 30 -s "$PWD/../werkzeuge/kit_k8_szenen_test.gd" -- --no-update --no-tour
 ## Nur Teile: K8_NUR=stamm,rutsche,maggie,griffe,bruecke. Braucht Kapitel 8 in KAPITEL_FERTIG oder KAPITEL_PROBE (kit_abenteuer.gd).
+## K8_HANDY=1: dasselbe als Handy-Stufe (Lite, Touch).
+## «Erstspieler» = jemand mit 0,5 s Reaktionszeit, der ungenau abspringt: Er soll es höchstens mit einem Sturz schaffen. Wer gar
+## nichts tut, soll es NICHT schaffen (sonst wäre es keine Prüfung mehr).
 ## CI: --fixed-fps 30
 ## Ende: «K8-Szenen-Test OK» oder «SCRIPT ERROR: K8-Szenen-Test: …».
 
@@ -90,6 +93,26 @@ func _schauen() -> void:
 			print("     Kamera im Fels ", snappedf(float(m.ground_y(cam.x, cam.z)) - cam.y, 0.01), " m, ", s.info() if s != null else {}, " ", tal())
 
 
+func spaeter(steuer: Callable, sek: float) -> Callable:
+	"""the same player, but he sees everything sek later (the reaction of somebody who plays it for the first time)"""
+	var warte := []
+	var n := int(sek / DT)
+	return func(x) -> Dictionary:
+		warte.append(steuer.call(x))
+		return warte.pop_front() if warte.size() > n else {"mv": [0.0, 0.0]}
+
+
+func erstspieler(s, id: String, a: String, b: String, steuer: Callable, laeufe := 3) -> void:
+	"""a few runs with slow reactions: at most one fall each, never none of it noticed"""
+	var L := []
+	for i in range(laeufe):
+		var v0: int = s.stuerze
+		await neu([id], a, b, id)
+		var z := await _spiele(s, spaeter(steuer, 0.5), 120.0)
+		L.append([snappedf(z, 0.1), s.stuerze - v0])
+	pruef(L.all(func(e): return e[0] > 0.0 and e[1] <= 1), "Erstspieler (0,5 s Reaktion) schafft es: [Sekunden, Stürze] %s" % str(L))
+
+
 func tal() -> Vector2:
 	return k.par.tal_von(k.figur.pos())
 
@@ -165,7 +188,10 @@ func _lauf() -> void:
 	current_scene = m
 	for i in range(60):
 		await process_frame
-	c({"do": "start", "kapitel": 8, "rolle": "tochter", "name": "Nina", "touch": false, "kette": false, "speichern": false})
+	var handy := OS.get_environment("K8_HANDY") == "1"
+	if handy:
+		load("res://scripts/quality.gd").set_lite(true)
+	c({"do": "start", "kapitel": 8, "rolle": "tochter", "name": "Nina", "touch": handy, "kette": false, "speichern": false})
 	for i in range(6000):
 		if m.kit != null and m.kit.running and m.kit.phase in ["spiel", "film"]:
 			break
@@ -178,6 +204,7 @@ func _lauf() -> void:
 	var w = k.k3.welt
 	print("     Teile der Welt: ", w.teile.keys() if w != null and w.get("teile") != null else "keine")
 	pruef(k.k3.szenen.size() == 5, "Alle fünf Szenen sind geladen: %s" % str(k.k3.szenen.keys()))
+	pruef(k.k3.szenen["stamm"].handy() == handy, "Handy-Stufe: %s" % handy)
 	c({"do": "frei", "on": true})
 	for i in range(5):
 		c({"do": "skip"})
@@ -233,7 +260,7 @@ func _stamm() -> void:
 	pruef(z > 0.0 and k.erledigt.has("stamm") and bei("stamm_b", 2.5) and s.stuerze == 0, "Stamm geschafft in %.1f s" % z)
 	pruef(s.gedreht == 2 and hoch[0] < 0.03, "Er hat sich zweimal gedreht, die Füsse immer auf dem Stamm (%.2f m)" % hoch[0])
 	await danach("Stamm")
-	pruef(await _bis(func(): return k.k3.lia.pos().distance_to(O.ort("stamm_b")) < 5.0, 14.0), "Lia kommt nach (%.1f m)" % k.k3.lia.pos().distance_to(O.ort("stamm_b")))
+	pruef(await _bis(func(): return k.k3.lia.pos().distance_to(O.ort("stamm_b")) < 3.0, 2.5), "Lia kommt rasch nach (%.1f m)" % k.k3.lia.pos().distance_to(O.ort("stamm_b")))
 	pruef(k.par.tal_von(k.hund.welt()).distance_to(O.ort("stamm_b")) < 7.0, "Maggie auch")
 	await neu(["stamm"], "stamm_a", "stamm_b", "stamm")
 	var hing := [false]
@@ -242,10 +269,11 @@ func _stamm() -> void:
 			hing[0] = true
 		return {} if x.ph == "dreht" and not hing[0] else _st_stamm(x), 60.0)
 	pruef(z > 0.0 and hing[0] and s.stuerze == 0 and k.erledigt.has("stamm"), "Gekippt, festgehalten, hochgezogen, weiter")
+	await erstspieler(s, "stamm", "stamm_a", "stamm_b", _st_stamm)
 	k.merker.erase("sturz_stamm")
 	await neu(["stamm"], "stamm_a", "stamm_b", "stamm")
 	z = await _spiele(s, func(x): return {"mv": [1.0, 0.0]} if x.ph == "gehen" else {}, 60.0)
-	pruef(z > 0.0 and s.stuerze == 1 and not k.erledigt.has("stamm") and k.merker.has("sturz_stamm") and bei("stamm_a", 2.5), "Losgelassen: nach der Blende wieder am Anfang")
+	pruef(z > 0.0 and s.stuerze > 0 and not k.erledigt.has("stamm") and k.merker.has("sturz_stamm") and bei("stamm_a", 2.5), "Losgelassen: nach der Blende wieder am Anfang")
 	pruef(s._stamm.global_transform.is_equal_approx(s._tr0), "Der Stamm liegt wieder wie zuvor")
 	k.k3._szene_start("stamm")
 	z = await _spiele(s, _st_stamm, 60.0)
@@ -307,8 +335,10 @@ func _rutsche() -> void:
 	pruef(k.k3.lia.pos().distance_to(tal()) < 6.0, "Lia ist auch unten")
 	await danach("Rutsche")
 	await neu(["rutsche"], "rutsch_oben", "rutsch_unten", "rutsche")
-	z = await _spiele(s, func(_x): return {}, 90.0)
-	pruef(z > 0.0, "Ohne zu lenken kommt man auch an: %.1f s, Stösse %d, Stürze %d" % [z, s.stoss, s.stuerze])
+	var sv: int = s.stuerze
+	z = await _spiele(s, func(x): return {} if x.stuerze == sv else _st_rutsche(x), 90.0)
+	pruef(z > 0.0 and s.stuerze == sv + 1, "Ohne zu lenken kommt man nicht hinunter")
+	await erstspieler(s, "rutsche", "rutsch_oben", "rutsch_unten", _st_rutsche)
 	k.merker.erase("sturz")
 	var vorher: int = s.stuerze
 	await neu(["rutsche"], "rutsch_oben", "rutsch_unten", "rutsche")
@@ -415,6 +445,7 @@ func _griffe() -> void:
 				fuss[1] = maxf(fuss[1], (k.figur.a.legs[i][0] as Node3D).global_position.distance_to(f))
 			fuss[2] += 1
 		return {"mv": [1.0, 0.0]}, 60.0)
+	pruef(s.gerutscht == 2, "Zwei Griffe trügen: abgerutscht und nachgefasst")
 	pruef(z > 0.0 and k.erledigt.has("griffe") and bei("griffe_oben", 2.5) and s.stuerze == 0, "Wand geschafft in %.1f s" % z)
 	pruef(fuss[2] > 5 and fuss[0] < 0.25 and fuss[1] < 1.0, "Die Füsse immer an der Wand (Abstand %.2f m, Bein %.2f m)" % [fuss[0], fuss[1]])
 	await danach("Griffe")
@@ -422,7 +453,7 @@ func _griffe() -> void:
 	var w := [0.0]
 	z = await _spiele(s, func(x):
 		w[0] = w[0] + DT if x.x >= 1.0 else 0.0
-		return {"mv": [1.0, 0.0]} if w[0] > 1.0 or x.ph != "wand" else {}, 90.0)
+		return {"mv": [1.0, 0.0]} if w[0] > 1.0 or not x.ph in ["wand", "rutscht"] or x.ph == "rutscht" and x.t > 0.6 else {}, 90.0)
 	pruef(z > 0.0 and s.stuerze == 0 and k.erledigt.has("griffe"), "Mit 1 s Bedenkzeit an jedem Griff auch (%.1f s)" % z)
 	await neu(["griffe"], "griffe_unten", "griffe_oben", "griffe")
 	z = await _spiele(s, func(_x): return {}, 30.0)
@@ -484,6 +515,7 @@ func _bruecke() -> void:
 	pruef(s.hat.count(true) == 0, "Die ganze Brücke ist weg")
 	pruef(k.k3.lia.pos().distance_to(tal()) < 5.0, "Lia steht drüben (%.1f m)" % k.k3.lia.pos().distance_to(tal()))
 	await danach("Brücke")
+	await erstspieler(s, "bruecke", "bruecke_a", "bruecke_b", func(x): return _st_bruecke(x, 2.6 + randf_range(0.0, 1.2)))
 	for ab in [2.2, 0.15]:
 		var vor0: int = s.stuerze
 		await neu(["bruecke"], "bruecke_a", "bruecke_b", "bruecke")

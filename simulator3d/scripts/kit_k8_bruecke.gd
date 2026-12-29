@@ -528,6 +528,7 @@ func _lia_am_rand(dt: float) -> void:
 	var m := p.move_toward(z, LIA_V * dt)
 	m.y = maxf(boden(m), griff.y) if flach(m - g).length() < 1.6 else boden(m)
 	var da := flach(z - m).length() < 0.08
+	m.y -= 0.18 * _hand if ph == "haengt" else 0.0          # (down on her knees in the grass: else the arms do not reach)
 	lia_an(m, (g - m) if da else z - m, 0.0 if da else 3.5, dt)
 	if da and t > 0.9 or _hand > 0.0:
 		_hand = minf(1.0, _hand + dt / 0.6)

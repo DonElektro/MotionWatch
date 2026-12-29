@@ -14,6 +14,7 @@ const QUER_A := 15.0                   # m/s²: how quickly the side changes
 const BREIT := 4.6                     # m: half the width one slides on
 const FELS_R := 0.95                   # m: so near (sideways) one bumps into a rock
 const FELS_TIEF := 0.8                 # m along the way
+const FELS_DAZU := [[22.5, 1.7], [35.0, 1.6], [57.5, 1.6]]   # [m, m to the right]: rocks of the scene between those of the valley
 const FEHLER := 3                      # bumps until one is back at the top
 const BRUCH_S := 1.3                   # s the edge breaks
 const SCHONZEIT := 1.4                 # s after a bump nothing counts
@@ -29,7 +30,7 @@ var vq := 0.0
 var v := 0.0
 var stoss := 0                         # bumps
 var _schon := 0.0
-var felsen: Array = []                 # [s, q, node or null]
+var felsen: Array = []                 # [s, q, built by the scene?]
 var _y := 0.0
 var _vy := 0.0
 var _st_t := 0.0
@@ -39,6 +40,7 @@ var _hund_s := 0.0
 var _hund_q := 0.0
 var _kugeln: Array = []                # rolling stones: {n, s, q, v, r}
 var _rand: Array = []
+var _gebaut := false
 var _kipp := 0.0
 var _gerufen := 0                      # rocks that were called out
 
@@ -89,7 +91,10 @@ func _masse() -> void:
 				bd = dd
 				bs = float(i) * L / (pts.size() - 1)
 		var e := _bei(bs)
-		felsen.append([bs, (w - (e[0] as Vector3)).dot(rechts(e[1])), null])
+		felsen.append([bs, (w - (e[0] as Vector3)).dot(rechts(e[1])), false])
+	for x in FELS_DAZU:
+		felsen.append([float(x[0]) / 86.4 * L, float(x[1]), true])
+	felsen.sort_custom(func(x, y): return float(x[0]) < float(y[0]))
 
 
 static func _naechst(pf: PackedVector2Array, p: Vector2) -> int:
@@ -222,16 +227,14 @@ func _steine_bauen() -> void:
 	for n in _rand:
 		(n as Node3D).visible = true
 		faellt(n, (_bei(0.0)[1] as Vector3) * randf_range(1.0, 2.4) + Vector3(0, randf_range(0.0, 1.0), 0))
-	if teil("rutsch_fels_1") == null and not _welt_hat_felsen():
+	if not _gebaut:
+		_gebaut = true
 		for f in felsen:
-			if f[2] == null:
+			if bool(f[2]) or teil("rutsch_fels_1") == null:
 				var w := platz(float(f[0]), float(f[1]))
-				f[2] = fels(w + Vector3(0, 0.35, 0), Vector3(1.5, 1.4, 1.3), false)
-
-
-func _welt_hat_felsen() -> bool:
-	var w = r.get("welt")
-	return w != null and is_instance_valid(w)
+				var n := fels(w + Vector3(0, -0.2, 0), Vector3(1.3, 1.25, 1.15), false)
+				n.mesh = Streu.rock_mesh("block")
+				n.rotation.y = float(f[0])
 
 
 func _kugel_neu(k: Dictionary, ab: float) -> void:
