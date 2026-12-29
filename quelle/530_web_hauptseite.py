@@ -60,7 +60,7 @@ body.icplain .gi .ie{display:none}body.icplain .gi .is{display:inline-block}
 body:not(.icplain) .mon>summary>.gi .gdot{display:none}body.icplain .mon>summary>.gi .is{color:var(--grn)}
 /* 3.88 (Klar stage 1): the state as a word at the right («an» / «aus») instead of a green dot and a green arrow */
 .mst{margin-left:auto;padding:0 8px 0 10px;font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;white-space:nowrap}
-.mst.on{color:var(--grn)}.mst.off{color:var(--mut)}
+.mst.on{color:var(--grn)}.mst.off{color:var(--mut)}.mst.warn{color:var(--yel)}.mst.bad{color:var(--red)}
 /* «Selbstdiagnose · 3 Probleme · …»: the title on one line, the counts beside it (cut with … when narrow), never wrapped */
 summary:has(>#h-sum)>span:first-child{flex:none;white-space:nowrap}
 #h-sum{flex:1 1 0;min-width:0;margin:0 6px 0 8px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2203,6 +2203,8 @@ function qsWhy(q) { toast("⚪ " + (q.raw ? q.lb : t(q.lb)) + ": " + t(qsWhyTx(q
 Object.assign(I18N.de, {"the detection is off": "die Erkennung ist aus", "the microphone delivers no sound just now": "das Mikrofon liefert gerade keinen Ton",
   "only while the simulator is connected": "nur wenn der Simulator verbunden ist"});
 // ---- overview: green arrow = main function of this topic is on ----
+// 29.12.2026 (moveeye-1): a topic with a row in the Mehr-Stil has ONE state for row, window and card - MS_ZUSTAND (639zzzg). This table only
+// answers for the rest (topics without a row, and while the rows are missing)
 const MAINSW = {
   "protect": (c, s) => s.arm_state === "armed" || s.arm_state === "arming", "sec:Camping / protection": (c, s) => !!s.camping,
   "sec:Reference scan": c => !!(c.refscan_on_arm || +c.refscan_every > 0), "sec:Power saving": c => c.eco_on, "sec:Extra sensors": c => c.sens_on && (c.sensors || []).length > 0, "sec:Storm warning": c => c.storm_on, "sec:GPS module": c => c.gpsmod_on, "sec:Simulator": (c, s) => !!(s.sim && s.sim.on && s.sim.ok && s.sim.pic !== false), "sec:Solar panel": c => c.solar_on, "batt": (c, s) => !!(s.battery && s.battery.on), "sec:Theft protection": c => c.tamper_on || c.tamper_motion || c.tamper_power,
@@ -2225,17 +2227,19 @@ function mainPaint(j) {
   if (j) MAINJ = j; else j = MAINJ || {};
   const c = Object.assign({}, j.cfg || {}), s = j.state || {};
   Object.entries(ctrl).forEach(([k, x]) => { if (x && x.type === "bool" && x.input) c[k] = x.input.checked; });   // what the page shows right now
-  const val = v => { const f = MAINSW[v]; if (!f) return null; try { return !!f(c, s, j); } catch (e) { return null; } };
+  const an = o => (o === null ? null : [t(o ? "on" : "off"), o ? "on" : "off", !o]);                          // [word, colour, off] like MS_ZUSTAND
+  const val = v => { const z = window.MS_ZUSTAND ? MS_ZUSTAND(v) : undefined; if (z !== undefined) return z;
+    const f = MAINSW[v]; if (!f) return null; try { return an(!!f(c, s, j)); } catch (e) { return null; } };
   document.querySelectorAll("#settings details.sub, #settings details.grp").forEach(d => {
     let on = null;
     if (d.classList.contains("sub")) on = val(d.dataset.view);
     else if (d.dataset.main) on = val(d.dataset.main);
-    else { const subs = [...d.querySelectorAll(":scope > details.sub")].map(x => val(x.dataset.view)).filter(x => x !== null); on = subs.length ? subs.some(Boolean) : null; }
-    try { d.classList.toggle("mon", on === true); d.classList.toggle("moff", on === false); } catch (e) {}
+    else { const subs = [...d.querySelectorAll(":scope > details.sub")].map(x => val(x.dataset.view)).filter(x => x !== null); on = subs.length ? an(subs.some(x => !x[2])) : null; }
+    try { d.classList.toggle("mon", !!on && on[1] === "on"); d.classList.toggle("moff", !!on && !!on[2]); } catch (e) {}
     const sm = d.querySelector(":scope > summary");       // 3.88 (Klar stage 1): the state as a word («an» / «aus»), not as a dot
     if (sm) { let w = sm.querySelector(":scope > .mst");
       if (on === null) { if (w) w.remove(); }
-      else { if (!w) { w = el("span", "mst"); sm.appendChild(w); } const tx = t(on ? "on" : "off"); if (w.textContent !== tx) w.textContent = tx; w.className = "mst " + (on ? "on" : "off"); } }
+      else { if (!w) { w = el("span", "mst"); sm.appendChild(w); } if (w.textContent !== on[0]) w.textContent = on[0]; const k = "mst" + (on[1] ? " " + on[1] : ""); if (w.className !== k) w.className = k; } }
   });
 }
 

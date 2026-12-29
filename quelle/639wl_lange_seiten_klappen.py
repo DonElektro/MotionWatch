@@ -89,7 +89,7 @@ const MWIC_ADD = {                                         // plain symbols the 
 function ic(e) { try { if (typeof MWIC !== "undefined") Object.entries(MWIC_ADD).forEach(([k, v]) => { if (!MWIC[k]) MWIC[k] = v; }); } catch (x) {}
   return typeof icSpan === "function" ? icSpan(e) : null; }
 function gIcon(sec) {
-  const r = sec.querySelector(".mi"), id = r && r.dataset.ms, C = (window.MS_CONF || {})[window.MS_PAGE] || [];
+  const r = sec.querySelector(".mi[data-ms]"), id = r && r.dataset.ms, C = (window.MS_CONF || {})[window.MS_PAGE] || [];
   const g = id ? C.find(x => (x[1] || []).some(it => it[0] === id)) : null, e = GIC[g ? g[0] : "More topics"];
   const x = e ? ic(e) : null; if (x) return x;
   const s = document.createElement("span"); s.className = "gi"; const i = r && r.querySelector(":scope > i"); if (i) [...i.childNodes].forEach(n => s.appendChild(n.cloneNode(true)));
@@ -105,19 +105,20 @@ function msFold() {
   let neu = false;
   Q(":scope > section.mg", L).forEach(sec => { if (sec.querySelector(":scope > details")) return;
     const h = sec.querySelector(":scope > .mgh"), b = sec.querySelector(":scope > .mgl"); if (!h || !b) return;
-    const r = b.querySelector(".mi"), d = document.createElement("details"), sm = document.createElement("summary");
+    const r = b.querySelector(".mi[data-ms]"), d = document.createElement("details"), sm = document.createElement("summary");
     const tt = document.createElement("span"), sub = document.createElement("small");
     tt.className = "lkt"; sub.className = "lks"; tt.append(h, sub);
     d.className = "lkm"; d.dataset.wkq = "1"; sm.append(gIcon(sec), tt); d.append(sm, b); sec.appendChild(d); sec.classList.add("lkc");
     // a stable id in every language: the first row of the group (its data-ms)
     // 21.12.2026 (Gruppen-Umbau): a new group starts as open / closed as the group its rows came from (LK_FROM), then its own memory
-    const wid = "ms-" + String((r && r.dataset.ms) || h.textContent).slice(0, 60), st0 = window.wkState ? wkState() : {};
+    const wid = "ms-" + String(sec.dataset.ms1 || (r && r.dataset.ms) || h.textContent).slice(0, 60), st0 = window.wkState ? wkState() : {};
     // 23.12.2026: once - it was never kept, so opening «Kamera & Kopf» alone opened «Aufnahme» too on every later visit
     if (LK_FROM[wid] && window.wkErst) wkErst(wid, !!st0[LK_FROM[wid]]);
     wkBind(d, wid, LK_FROM[wid] ? !!st0[LK_FROM[wid]] : false); neu = true; });
   // the grey line: the first three topics the page shows (Einfach / Experte, rights), «…» when there are more
   Q(":scope > section.lkc", L).forEach(sec => { const sub = sec.querySelector(".lks"); if (!sub) return;
-    const ns = Q(".mgl > .mi", sec).filter(m => !m.hidden).map(m => ((m.querySelector(":scope > span > b") || {}).textContent || "").trim()).filter(Boolean);
+    const ms = Q(".mgl > .mi", sec).filter(m => !m.hidden && !m.classList.contains("ms-fach")), an = ms.filter(m => !m.classList.contains("ms-aus"));   // (639zzzg: not what lies
+    const ns = (an.length ? an : ms).map(m => ((m.querySelector(":scope > span > b") || {}).textContent || "").trim()).filter(Boolean);                              // in the drawer «Ausgeschaltet»; its name only when nothing else is on)
     const tx = ns.slice(0, 3).join(", ") + (ns.length > 3 ? " …" : ""); if (sub.textContent !== tx) sub.textContent = tx; });
   const hc = document.getElementById("hcard"), hs = hc && hc.querySelector(":scope > summary");
   if (hs && hs.querySelector("#h-sum")) {

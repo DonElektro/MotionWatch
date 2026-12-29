@@ -29,6 +29,84 @@
 # the texts and the rows (one JSON literal: werkzeuge/bauen.py puts it into the data zip - the main file stays small)
 MS_TEXT_JS = r"""{
 "hx": {
+"Switched off": [
+"Ausgeschaltet",
+"Désactivés",
+"Spenti",
+"Deactivads"
+],
+"Switch it on to see all settings – your values stay saved.": [
+"Beim Einschalten erscheinen alle Einstellungen, deine Werte bleiben gespeichert.",
+"À l’activation, tous les réglages apparaissent, tes valeurs restent enregistrées.",
+"All’accensione appaiono tutte le impostazioni, i tuoi valori restano salvati.",
+"Cun activar cumparan tut ils parameters, tias valurs restan memorisadas."
+],
+"detection off": [
+"Erkennung aus",
+"détection désactivée",
+"rilevamento spento",
+"identificaziun deactivada"
+],
+"no relay in use": [
+"kein Relais aktiv",
+"aucun relais actif",
+"nessun relè attivo",
+"nagin relais activ"
+],
+"{n} of {m} on": [
+"{n} von {m} an",
+"{n} sur {m} actifs",
+"{n} di {m} accesi",
+"{n} da {m} activs"
+],
+"failed": [
+"fehlgeschlagen",
+"échoué",
+"non riuscito",
+"betg reussì"
+],
+"searching …": [
+"sucht …",
+"recherche …",
+"ricerca …",
+"tschertga …"
+],
+"no cloud": [
+"keine Cloud",
+"pas de cloud",
+"nessun cloud",
+"nagin cloud"
+],
+"no display": [
+"kein Bildschirm",
+"pas d’écran",
+"nessuno schermo",
+"nagin visur"
+],
+"not running": [
+"läuft nicht",
+"ne tourne pas",
+"non in esecuzione",
+"na funcziuna betg"
+],
+"no picture": [
+"kein Bild",
+"pas d'image",
+"nessuna immagine",
+"nagin maletg"
+],
+"Rain, wind, low light": [
+"Regen, Wind, Schwachlicht",
+"Pluie, vent, faible luminosité",
+"Pioggia, vento, poca luce",
+"Plievgia, vent, pauca glisch"
+],
+"Status & charge LED": [
+"Status- & Lade-LED",
+"LED d’état et de charge",
+"LED di stato e di carica",
+"LED da status e da chargiar"
+],
 "Camera & head": [
 "Kamera & Kopf",
 "Caméra et tête",
@@ -607,6 +685,18 @@ MS_TEXT_JS = r"""{
 ]
 },
 "dx": {
+"d:wetter": [
+"Weniger Fehlalarme bei Wetter und Nacht",
+"Moins de fausses alarmes par mauvais temps et la nuit",
+"Meno falsi allarmi con maltempo e di notte",
+"Main faussas alarms cun trid’aura e la notg"
+],
+"d:leds": [
+"Schutz und Akkustand als Farbe",
+"Protection et batterie en couleur",
+"Protezione e batteria come colore",
+"Protecziun ed accu sco colur"
+],
 "d:source": [
 "Woher das Bild kommt",
 "D’où vient l’image",
@@ -1305,6 +1395,8 @@ MS_TEXT_JS = r"""{
 ]
 },
 "en": {
+"d:wetter": "Fewer false alarms in bad weather and at night",
+"d:leds": "Protection and battery level as a colour",
 "d:source": "Where the picture comes from",
 "d:cams": "All cameras, add one, other MoveEye",
 "d:servo": "Turning, limits, home position, follow",
@@ -2111,6 +2203,21 @@ MS_CSS = r"""<style id="ms-css">
 .ms-list .mi .ms-st{flex:none;max-width:40%;color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ms-list .mi .ms-st.on{color:var(--grn)}.ms-list .mi .ms-st.warn{color:var(--yel)}.ms-list .mi .ms-st.bad{color:var(--red)}
 .ms-list .mi .ar{color:var(--mut);font-size:20px;flex:none}.ms-list .mi:hover{background:rgba(127,140,160,.08)}
+/* 5.45 (owner 29.12.2026, moveeye-1): one state for row and window - a dot: green = really works, yellow = on, but something is missing, grey = off */
+:is(.ms-st,.ms-bst):is(.on,.warn,.bad,.off)::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:.06em;background:var(--mut)}
+:is(.ms-st,.ms-bst).on::before{background:var(--grn)}:is(.ms-st,.ms-bst).warn::before{background:var(--yel)}:is(.ms-st,.ms-bst).bad::before{background:var(--red)}
+:is(.ms-st,.ms-bst).off::before{opacity:.55}
+#ms-bar .ms-bst{order:2;flex:0 1 auto;max-width:45%;overflow:hidden;text-overflow:ellipsis;margin-left:auto;font-size:13px;color:var(--mut);white-space:nowrap}#ms-bar .ms-bst:empty{display:none}#ms-bar .ms-bst~button{margin-left:0}
+/* the drawer «Ausgeschaltet» at the end of a group; 🔍 shows everything */
+.ms-list .mi.ms-aus b{font-weight:600;color:var(--mut)}.ms-list .mi.ms-aus .ar{transition:transform .15s}.ms-list .mgl.ms-auf>.mi.ms-aus .ar{transform:rotate(90deg)}
+.ms-list:not(.ms-such) .mg .mgl:not(.ms-auf)>.mi.ms-fach.ms-fach.ms-fach.ms-fach,.ms-list.ms-such .mg .mgl>.mi.ms-aus.ms-aus.ms-aus.ms-aus{display:none!important}
+/* a topic that is off: only its main switch and one sentence (the values stay) */
+#ms-page .ms-kurz :not(.ms-haupt):not(.ms-haupt *):not(.ms-satz):not(:has(.ms-haupt)){display:none!important}
+.ms-satz{display:none;color:var(--mut);font-size:13px;line-height:1.4;margin:10px 0 2px}#ms-page .ms-kurz>.ms-satz{display:block}
+/* several topics in one window (rain, wind, low light; the two LEDs) */
+#ms-page .ms-teile>details>summary{display:none!important}#ms-page .ms-teile>details.sub{display:block!important;border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:12px 14px;margin:0}
+#ms-page .ms-th{display:flex;align-items:center;gap:8px;margin:18px 4px 8px;font-size:15px;font-weight:700}#ms-page .ms-th:first-child{margin-top:2px}#ms-page .ms-th .ms-st{margin-left:auto;font-size:13px;font-weight:400;color:var(--mut)}
+html.mw-apple #ms-page .ms-teile>details.sub{border:0;border-radius:12px}html.mw-apple.mw-kacheln #ms-page .ms-teile>details.sub{background:transparent;padding:0}
 main.simp.ms-one{grid-template-columns:minmax(0,1fr)}main.simp.ms-one>*{grid-column:1/-1}
 .ms-hidebox{position:absolute!important;left:-10000px!important;top:0!important;width:360px!important;visibility:hidden!important;pointer-events:none!important}
 #ms-page{display:none}.ms-pg>#ms-page{display:block}.ms-pg>*:not(#ms-page){display:none!important}
@@ -2157,41 +2264,61 @@ MS_JS = r"""<script>
   const get = k => { try { return localStorage.getItem("mw-ms-" + k); } catch (e) { return null; } };
   const put = (k, v) => { try { localStorage.setItem("mw-ms-" + k, v); } catch (e) {} };
   // ---- the state of each row: ONE function each, from the setting (c), the state at run time (s) and the rest (j) -> [text, colour] or null
-  const ON = v => v ? [tr("on"), "on"] : [tr("off"), ""];
+  // [text, colour, off]: green «on» = it really works, yellow «warn» = switched on but something is missing, grey «off» = switched off (only these
+  // go into the drawer «Ausgeschaltet»), no colour = a plain fact (no switch). 29.12.2026 (moveeye-1): the row, its window and the old word on the
+  // cards (mainPaint, 530) all ask here - before, two tables (here and MAINSW) said different things
+  const ON = v => v ? [tr("on"), "on"] : [tr("off"), "off", 1], MISS = k => [tr(k), "warn"];
+  const spkOf = s => !!((s.audio && s.audio.spk) || (s.soundev && (s.soundev.spk || s.soundev.spk_sim))), headOf = s => !!s.servo_backend && s.servo_backend !== "none";
+  const micOf = s => !!(s.audio && s.audio.mic), ZS = s => s.zst || {};
+  const need = (on, ok, k) => !on ? ON(false) : (ok ? ON(true) : MISS(k));                       // on, but <k> is missing
+  const auto = (on, c) => !on ? ON(false) : (c.detection_on ? [tr("automatic"), "on"] : MISS("detection off"));   // helpers of the detection
   const ST = {
     source: (c, s) => s.source_label ? [s.source_label + (s.source_status && s.source_status !== "connected" ? " · " + tr("not connected") : ""), s.source_status === "connected" ? "" : "warn"] : null,
     cams: (c, s) => { const n = (s.extra || []).length; return n ? [n + " " + (n === 1 ? tr("camera") : tr("cameras")), ""] : null; },
-    servo: (c, s) => !s.servo_backend || s.servo_backend === "none" ? [tr("no head"), ""] : (s.servo && s.servo.estop ? [tr("emergency stop"), "bad"]
-             : (c.track_person ? [tr("follows persons"), "on"] : [tr("ready"), ""])),
-    patrol: c => ON(c.patrol), timelapse: c => ON(c.timelapse_on), zf: c => ON(c.zf_on),
+    servo: (c, s) => !headOf(s) ? [tr("no head"), c.track_person ? "warn" : ""] : (s.servo && s.servo.estop ? [tr("emergency stop"), "bad"]
+             : (c.track_person ? (c.detection_on ? [tr("follows persons"), "on"] : MISS("detection off")) : [tr("ready"), ""])),
+    headauto: (c, s) => need(c.kopf_on, headOf(s), "no head"),
+    patrol: (c, s) => need(c.patrol, headOf(s), "no head"), timelapse: c => ON(c.timelapse_on), zf: c => ON(c.zf_on),
     mover: (c, s) => s.mover && (s.mover.hw || s.mover.sim) ? [tr("ready"), ""] : [tr("no motor driver"), ""],
     profile: (c, s) => s.det_profile && s.det_profile.id ? [s.det_profile.name || s.det_profile.id, ""] : [tr("by hand"), ""],
-    detection: c => ON(c.detection_on),
-    ai: (c, s) => !c.ai_enabled ? ON(false) : (/no model/.test(s.ai_status || "") ? [tr("model missing"), "warn"] : ON(true)),
-    thermal: (c, s) => !(c.thermal_on || c.thermal_alarm) ? ON(false) : (s.thermal === "connected" ? ON(true) : [tr("not connected"), "warn"]),
-    thalarm: c => ON(c.thermal_alarm), thview: c => ON(c.thermal_on),
+    detection: (c, s) => need(c.detection_on, !s.source_status || s.source_status === "connected", "no picture"),
+    ai: (c, s) => !c.ai_enabled ? ON(false) : (/no model/.test(s.ai_status || "") ? MISS("model missing") : need(true, c.detection_on, "detection off")),
+    thermal: (c, s) => need(c.thermal_on || c.thermal_alarm, s.thermal === "connected", "not connected"),
+    thalarm: (c, s) => need(c.thermal_alarm, s.thermal === "connected", "not connected"), thview: (c, s) => need(c.thermal_on, s.thermal === "connected", "not connected"),
     thcam: (c, s) => s.thermal === "connected" ? [tr("connected"), ""] : [tr("not connected"), ""],
-    car: c => ON(c.car_filter), rain: c => c.rain_auto ? [tr("automatic"), "on"] : ON(false), wind: c => c.wind_auto ? [tr("automatic"), "on"] : ON(false),
-    lowlight: c => c.nightvision ? [tr("night vision"), "on"] : (c.lowlight_auto || c.nightvision_auto ? [tr("automatic"), "on"] : ON(false)),
-    autotune: c => ON(c.auto_tune),
-    lights: (c, s) => { const l = s.light_cfg || {}; if (!l.white_out && !l.ir_out) return [tr("no light connected"), ""]; return ON(l.white !== "off" || l.ir !== "off"); },
-    spk: (c, s) => !(s.audio && s.audio.spk) ? [tr("no loudspeaker"), ""] : ON(c.siren_on && c.siren_on !== "off"),
-    mic: (c, s) => !c.audio_in ? ON(false) : (s.audio && s.audio.mic ? ON(true) : [tr("no microphone"), ""]),
-    clap: c => ON(c.clap_on), bless: c => ON(c.sneeze_on), wake: c => ON(c.wake_on),
-    relay: (c, s, j) => { const n = (j.relays || []).filter(r => r.mode && r.mode !== "off").length; return !c.relays_on || !n ? ON(false) : [n + " " + tr("relay"), "on"]; },
-    sensors: c => { const n = (c.sensors || []).length; return c.sens_on && n ? [n + " " + tr("sensors"), "on"] : ON(false); },
-    storm: (c, s) => !c.storm_on ? ON(false) : (s.storm && (s.storm.p != null || s.storm.meter_ok) ? ON(true) : [tr("no sensor"), ""]),
-    gps: (c, s) => !c.gpsmod_on ? ON(false) : (s.gpsmod && s.gpsmod.status === "fix" ? ON(true) : [tr("not connected"), "warn"]),
+    car: c => need(c.car_filter, c.detection_on, "detection off"), wind: c => auto(c.wind_auto, c),
+    rain: c => c.rain_mode ? need(true, c.detection_on, "detection off") : auto(c.rain_auto, c),
+    lowlight: c => c.nightvision ? [tr("night vision"), "on"] : (c.nightvision_auto ? [tr("automatic"), "on"] : auto(c.lowlight_auto, c)),
+    autotune: c => need(c.auto_tune, c.detection_on, "detection off"),
+    lights: (c, s) => { const l = s.light_cfg || {}, on = (l.white || "off") !== "off" || (l.ir || "off") !== "off"; return !l.white_out && !l.ir_out ? [tr("no light connected"), on ? "warn" : ""] : ON(on); },
+    // the loudspeaker is «on» when there is one (voice, radio, siren …); without one: yellow when something wants to play
+    spk: (c, s) => spkOf(s) ? ON(true) : need((c.siren_on && c.siren_on !== "off") || c.wake_on, false, "no loudspeaker"),
+    mic: (c, s) => need(c.audio_in, micOf(s), "no microphone"),
+    clap: (c, s) => need(c.clap_on, micOf(s), "no microphone"),
+    bless: (c, s) => !c.sneeze_on ? ON(false) : (!micOf(s) ? MISS("no microphone") : need(true, !s.soundev || s.soundev.runtime !== false, "model missing")),
+    wake: (c, s) => need(c.wake_on, spkOf(s) || (c.wake_light && s.light_cfg && s.light_cfg.white_out), "no loudspeaker"),
+    led: (c, s) => need(c.led_on, !s.led || s.led.hw !== "none", "not connected"), cled: (c, s) => need(c.cled_on, !s.cled || s.cled.hw !== "none", "not connected"),
+    stv: (c, s) => need(c.stv_on, ZS(s).stv, "no display"), btn: (c, s) => need(c.btn_on, ZS(s).btn !== false, "not connected"),
+    pad: (c, s) => { const z = ZS(s).pad; return z ? (!z.on ? ON(false) : (z.ok ? [tr("connected"), "on"] : MISS("not connected"))) : null; },
+    qrk: (c, s) => need(c.qrk_on, !s.source_status || s.source_status === "connected", "no picture"), mk: (c, s) => need(c.mk_on, headOf(s), "no head"),
+    flipper: (c, s) => !c.flipper_on ? ON(false) : (ZS(s).flp ? [tr("connected"), "on"] : MISS("not connected")),
+    hk: (c, s) => { const z = ZS(s).hk; return z ? need(z.on, z.ok, "not running") : null; },
+    guide: (c, s) => need(c.fuehrer_on, ZS(s).guide !== false, "no cloud"), cloud: (c, s) => { const z = ZS(s).cloud; return z ? need(z.on, z.ok, "not set up") : null; },
+    guests: (c, s) => need(c.gl_on, s.light_cfg && s.light_cfg.white_out, "no light connected"),
+    relay: (c, s, j) => { const n = (j.relays || []).filter(r => r.mode && r.mode !== "off").length; return !c.relays_on ? ON(false) : (n ? [n + " " + tr("relay"), "on"] : MISS("no relay in use")); },
+    sensors: c => { const n = (c.sensors || []).length; return !c.sens_on ? ON(false) : (n ? [n + " " + tr("sensors"), "on"] : MISS("no sensor")); },
+    storm: (c, s) => need(c.storm_on, s.storm && (s.storm.p != null || s.storm.meter_ok || (c.storm_forecast && s.storm.fc != null)), "no sensor"),
+    gps: (c, s) => { const g = (s.gpsmod || {}).status || ""; return !c.gpsmod_on ? ON(false) : (g === "fix" ? ON(true) : MISS(/^searching/.test(g) ? "searching …" : "not connected")); },
     batt: (c, s) => { const b = s.battery || {}; if (!(b.on && typeof b.pct === "number")) return [tr("no battery"), ""];
       if (b.unclear) return ["🔋 " + Math.round(b.pct) + " % ?", ""];
       const plug = (b.src === "ups" && !b.on_battery) || !!b.charging; return [(plug ? "🔌 " : "🔋 ") + Math.round(b.pct) + " %", !plug && b.pct < 15 ? "bad" : (!plug && b.pct < 30 ? "warn" : "")]; },
     eco: (c, s) => !c.eco_on ? ON(false) : (s.eco === "saving" ? [tr("saving now"), "on"] : ON(true)),
-    solar: (c, s) => ON(c.solar_on && s.solar && s.solar.on),
+    solar: (c, s) => need(c.solar_on, s.solar && s.solar.ok, "no sensor"),
     system: (c, s) => typeof s.cpu === "number" ? ["CPU " + Math.round(s.cpu) + " %", s.cpu >= 85 ? "bad" : (s.cpu >= 70 ? "warn" : "")] : null,
     setup: (c, s) => s.time_status === "ok" ? [tr("time ok"), ""] : [tr("check the time"), "warn"],
-    wifi: (c, s) => { const h = s.hotspot || {}; return h.on ? [tr("hotspot on"), "on"] : (h.available === false && !s.wifi ? [tr("not available"), ""] : ON(false)); },
+    wifi: (c, s) => { const h = s.hotspot || {}, w = s.wifi; return h.on ? [tr("hotspot on"), "on"] : (w && w.connected ? [tr("connected"), "on"] : [w ? tr("not connected") : tr("not available"), ""]); },
     stream: c => ON(c.web_stream), guest: (c, s) => s.guest && s.guest.active ? [tr("active"), "on"] : ON(false),
-    mqtt: (c, s) => !c.mqtt_on ? ON(false) : (s.mqtt && s.mqtt.status === "connected" ? [tr("connected"), "on"] : [tr("not connected"), "warn"]),
+    mqtt: (c, s) => !c.mqtt_on ? ON(false) : (s.mqtt && s.mqtt.status === "connected" ? [tr("connected"), "on"] : MISS("not connected")),
     security: (c, s) => s.pw_set ? [tr("password set"), ""] : [tr("no password"), "warn"],
     rucksack: c => ON(c.tausch_on),
     sheet: () => [window.MWFX && MWFX.label ? MWFX.label() : "", ""],
@@ -2199,21 +2326,51 @@ MS_JS = r"""<script>
     updates: (c, s) => { const n = s.update_new && s.update_new.version; if (n) return [n + " · " + tr("ready to install"), "on"];
       const m = {auto: [tr("automatic"), "on"], dev: [tr("developer"), "on"], off: [tr("by hand"), ""]}[c.update_mode || "off"] || [String(c.update_mode), ""];
       return (c.update_url || "").trim() ? m : [m[0] + " · " + tr("no source"), "warn"]; },
-    push: (c, s) => !c.notify_on ? ON(false) : ({off: [tr("not set up"), "warn"], paused: [tr("paused"), "warn"], "quiet hours": [tr("quiet hours"), ""]}[s.notify_status] || ON(true)),
-    deter: (c, s) => { const spk = !!(s.audio && s.audio.spk), lamp = !!(s.light_cfg && s.light_cfg.white_out);
-      return ON(["person", "big", "small", "warm"].some(g => { const a = c["deter_" + g + "_act"]; return (a === "sound" && spk) || (a === "light" && lamp) || (a === "both" && (spk || lamp)); })); },
-    rec: c => ON(c.record), report: c => ON(c.report_on), theft: c => ON(c.tamper_on),
-    refscan: c => ON(c.refscan_on_arm || +c.refscan_every > 0), backup: c => ON(c.backup_type && c.backup_type !== "off"),
+    push: (c, s) => !c.notify_on ? ON(false) : ({off: MISS("not set up"), paused: MISS("paused"), "quiet hours": [tr("quiet hours"), ""]}[s.notify_status] || ON(true)),
+    deter: (c, s) => { const lamp = !!(s.light_cfg && s.light_cfg.white_out), A = ["person", "big", "small", "warm"].map(g => c["deter_" + g + "_act"]).filter(a => a && a !== "off");
+      return need(A.length, A.some(a => (a === "sound" && spkOf(s)) || (a === "light" && lamp) || (a === "both" && (spkOf(s) || lamp))), "not connected"); },
+    rec: c => ON(c.record), report: c => ON(c.report_on),
+    // lifting / tilting needs the motion sensor; the camera (tamper_on) and «power gone» work without it
+    theft: (c, s) => need(c.tamper_on || c.tamper_motion || c.tamper_power, !c.tamper_motion || (s.tamper && s.tamper.sensor), "no sensor"),
+    refscan: c => ON(c.refscan_on_arm || +c.refscan_every > 0), backup: (c, s) => need(c.backup_type && c.backup_type !== "off", !/^⚠/.test(s.backup_status || ""), "failed"),
     sched: (c, s, j) => { const n = (j.schedules || []).filter(x => x.enabled).length; return n ? [n + " " + tr("schedules active"), "on"] : ON(false); },
     presence: (c, s) => s.presence === "here" ? [tr("here"), ""] : (s.presence === "away" ? [tr("away"), ""] : null),
     camping: (c, s) => ON(!!s.camping),
     chain: (c, s) => { const P = s.protect || {}; return P.level ? [{off: tt("Off"), watch: tt("Watchful"), full: tt("Full protection")}[P.level] || P.level, P.level === "off" ? "" : "on"] : null; },
-    siren: c => c.escalate_on ? [(c.escalate_siren_s || 30) + " s", "on"] : ON(false),
+    siren: (c, s) => !ZS(s).esc ? ON(false) : (spkOf(s) ? [(c.escalate_siren_s || 30) + " s", "on"] : MISS("no loudspeaker")),
     health: (c, s) => { const h = s.health || {}; return h.bad ? [h.bad + " " + (h.bad === 1 ? tr("1 problem").replace(/^1 /, "") : tr("problems")), "bad"] : [tr("all ok"), "on"]; },
     fleet: c => { const n = (c.fleet || []).length; return n ? [n + " " + tr("devices"), ""] : null; },
     simconn: (c, s) => { const m = s.sim || {}; return m.on ? (m.connected || m.ok ? [tr("connected"), "on"] : [tr("not connected"), "warn"]) : ON(false); },
   };
   window.MS_ST = ST;
+  // ---- 29.12.2026 (moveeye-1): only the display - MS_PAGES (also read by the Pi window, Blinki, the simulator's list) stays as it is -----------
+  // rows with a switch but without a state function in MS_PAGES get one here
+  const SK2 = {"sec:Automatic head movement": "headauto", "sec:Status LED": "led", "sec:Charge LED": "cled", "sec:Extra display": "stv", "sec:Buttons": "btn", "sec:Game controller": "pad",
+    "sec:QR command cards": "qrk", "sec:Marker cards": "mk", "sec:Flipper Zero": "flipper", applehome: "hk", "sec:Guide": "guide", "z:cloud": "cloud", "sec:Guests expected": "guests"};
+  // several topics in one row: the first one carries it (its id, its star), the others stay reachable by link, ★ and 🔍
+  const MERGE = {"sec:Thermal camera": {ids: ["th:alarm", "th:view", "th:cam"]},                     // (these three lie inside its card)
+    "sec:Rain": {ids: ["sec:Wind", "sec:Low light"], ti: "Rain, wind, low light", dk: "d:wetter"}, "sec:Status LED": {ids: ["sec:Charge LED"], ti: "Status & charge LED", dk: "d:leds"}};
+  // the main switch of a topic (what stays when it is off) and its neighbours that work without it (they stay too while they are on)
+  const HS = {"sec:Automatic head movement": [["kopf_on"]], "sec:Patrol": [["patrol"]], "sec:Recording": [["record"], ["loop_on", "snapshot_on_person"]], "sec:Timelapse": [["timelapse_on"]],
+    "sec:Window to the past": [["zf_on"]], "sec:Detection": [["detection_on"]], "sec:AI detection": [["ai_enabled"]], "sec:Thermal camera": [["thermal_alarm", "thermal_on"]],
+    "sec:Vehicle filter": [["car_filter"]], "sec:Rain": [["rain_auto", "rain_mode"]], "sec:Wind": [["wind_auto"]], "sec:Low light": [["lowlight_auto", "nightvision", "nightvision_auto"]],
+    "sec:Auto-tune": [["auto_tune"]], "sec:Loudspeaker": [["audio_out"]], "sec:Microphone": [["audio_in"]], "sec:Clap switch": [["clap_on"]], "sec:Bless you": [["sneeze_on"]],
+    "sec:Wake-up alarm": [["wake_on"]], "sec:Status LED": [["led_on"]], "sec:Charge LED": [["cled_on"]], "sec:Extra display": [["stv_on"]],
+    "sec:Buttons": [["btn_on"], ["xbtn1_on", "xbtn2_on", "xbtn3_on", "xbtn4_on"]], "sec:QR command cards": [["qrk_on"]], "sec:Marker cards": [["mk_on"]], relayset: [["relays_on"]],
+    "sec:Extra sensors": [["sens_on"]], "sec:Storm warning": [["storm_on"]], "sec:GPS module": [["gpsmod_on"]], "sec:Flipper Zero": [["flipper_on"]], "sec:Power saving": [["eco_on"], ["sleep_mode"]],
+    "sec:Solar panel": [["solar_on"]], "sec:MQTT / Home Assistant": [["mqtt_on"]], "sec:Guide": [["fuehrer_on"]], "z:cloud": [["blinki_cloud_on"]], ["sec:File " + "ex" + "change"]: [["tausch_on"]],
+    "sec:Notifications": [["notify_on"]], "sec:Deterrence": [["deter_person_act", "deter_big_act", "deter_small_act", "deter_warm_act"], ["deter_always"]], report: [["report_on"], ["weekrep_on", "diary_on"]],
+    "sec:Theft protection": [["tamper_on", "tamper_motion", "tamper_power"]], "sec:Reference scan": [["refscan_on_arm", "refscan_every"]], "sec:Backup": [["backup_type"]], "sec:Guests expected": [["gl_on"]]};
+  const FACH = PAGE === "settings" || PAGE === "protect";
+  const SKOF = {}; (CONF || []).forEach(g => g[1].forEach(x => { SKOF[x[0]] = x[2] || SK2[x[0]] || ""; }));
+  const zu1 = (id, d) => { const f = ST[SKOF[id]]; if (!f) return null; try { return f(d[0], d[1], d[2]) || null; } catch (e) { return null; } };
+  // the state of a topic, or of all topics of a row: all on -> as the first, a yellow one wins, else «2 von 3 an»
+  function zustand(id, d, alle) {
+    d = d || data(); const M = alle && MERGE[id]; if (!M || !M.ti) return zu1(id, d);
+    const v = [id].concat(M.ids).map(k => zu1(k, d)).filter(Boolean), an = v.filter(z => !z[2]); if (!v.length) return null;
+    return an.find(z => z[1] === "warn") || (!an.length ? ON(false) : (an.length === v.length ? ON(true) : [tr("{n} of {m} on").replace("{n}", an.length).replace("{m}", v.length), "on"]));
+  }
+  window.MS_ZUSTAND = id => (id in SKOF && SKOF[id] ? zustand(id, null, false) : undefined);        // undefined: no row knows it (530 asks its own table)
   // the values as the page shows them right now: /api/state leaves some settings out (e.g. update_mode, update_url) - the switches,
   // selects and fields of the page have them (the old row state read only /api/state: «Updates: aus» although automatic)
   const data = () => { const j = (typeof MAINJ !== "undefined" && MAINJ) || window.__msJ || {}, c = Object.assign({}, j.cfg || {});
@@ -2264,6 +2421,7 @@ MS_JS = r"""<script>
     host.append(page, hideBox);
     CONF.forEach(([gk, items]) => {
       const sec = E("section", "mg"); sec.append(E("h2", "mgh", tr(gk))); const box = E("div", "mgl"); sec.appendChild(box); list.appendChild(sec);
+      if (items[0]) sec.dataset.ms1 = items[0][0];
       items.forEach(([id, dk, sk, ic, ti, href]) => {
         const r = E(href ? "a" : "button", "mi"); if (href) r.href = href; else r.type = "button"; r.dataset.ms = id; if (id === "wifi") r.dataset.fxTitle = "Connection";
         const i = E("i"), sp = E("span"), b = E("b"); sp.append(b, E("small", "", dk ? tr(dk) : ""));
@@ -2272,6 +2430,10 @@ MS_JS = r"""<script>
         if (!href) r.onclick = () => open(row, true);
       });
     });
+    if (FACH) Object.entries(MERGE).forEach(([k, M]) => { const lead = rows.find(x => x.id === k); if (!lead) return;
+      if (M.ti) { lead.ti0 = lead.ti; lead.ti = M.ti; lead.dk = M.dk; lead.r.querySelector("small").textContent = tr(M.dk); }
+      lead.teile = M.ids.map(id => rows.find(x => x.id === id)).filter(Boolean); lead.teile.forEach(x => { x.in = lead; x.r.hidden = true; }); });
+    if (FACH) list.addEventListener("pointerdown", () => { griff = true; }, {passive: true});
     // nothing gets lost: every group / topic of this tab that no row shows gets a row under «More topics»
     if (PAGE === "settings" || PAGE === "protect") {
       const mine = el => ((el.closest(".grp") || el).dataset.tabOf || "settings") === PAGE;
@@ -2298,47 +2460,98 @@ MS_JS = r"""<script>
   let none = null;
   function filter(v) {
     const w = v.trim().toLowerCase();
-    rows.forEach(x => { const el = away(x) ? null : target(x.id);
-      const txt = (x.b.textContent + " " + (x.dk ? tr(x.dk) : "") + " " + x.st.textContent + " " + (el ? el.textContent : "")).toLowerCase(); x.hit = !w || txt.includes(w); });
+    list.classList.toggle("ms-such", !!w);                   // 🔍 also shows what lies in the drawer «Ausgeschaltet»
+    rows.forEach(x => { const els = away(x) ? [] : teile(x);
+      const txt = [x.b.textContent, x.dk ? tr(x.dk) : "", x.st.textContent].concat((x.teile || []).map(y => y.dk ? tr(y.dk) : ""), els.map(e => e.textContent)).join(" ").toLowerCase(); x.hit = !w || txt.includes(w); });
     paint(); let any = false;
-    list.querySelectorAll(".mg").forEach(g => { const n = [...g.querySelectorAll(".mi")].some(m => !m.hidden); g.classList.toggle("ms-none", !n); if (n) any = true; });
+    list.querySelectorAll(".mg").forEach(g => { const n = [...g.querySelectorAll(".mi:not(.ms-aus)")].some(m => !m.hidden); g.classList.toggle("ms-none", !n); if (n) any = true; });
     if (!none) { none = E("div", "ms-q-none", tr("Nothing found")); list.appendChild(none); } none.hidden = any || !w;
   }
   // a row is shown when its part exists and the page would show it (Simple / Expert, rights, data-need …)
   function shown(el) { if (!el || el.hidden) return false; return getComputedStyle(el).display !== "none"; }
+  // the parts of a row on this page (a merged row has several; parts inside another part do not count twice)
+  function teile(x) {
+    const a = [x].concat(x.teile || []).map(y => (y.href ? null : target(y.id))).filter(Boolean);
+    return a.filter((e, i) => a.indexOf(e) === i && !a.some(o => o !== e && o.contains(e)));
+  }
+  // ---- the drawer «Ausgeschaltet» at the end of each group (moveeye-1): decided ONCE per visit, when a row shows for the first time with its
+  // values - a row switched off (or on) now stays under the finger and moves at the next opening of the page. Yellow rows never go in
+  let griff = false;                                            // the list was touched before the values came: nothing moves any more
+  function einordnen(zu) {
+    if (!FACH) return; const da = !!((typeof MAINJ !== "undefined" && MAINJ) || window.__msJ);
+    if (da) zu.forEach(([x, z]) => { if (x.fach != null) return; x.fach = !griff && !!(z && z[2]); if (x.fach) x.r.classList.add("ms-fach"); });
+    list.querySelectorAll(".mgl").forEach(box => {
+      const f = [...box.querySelectorAll(":scope > .ms-fach")]; let h = box.querySelector(":scope > .ms-aus"); if (!f.length) return;
+      if (!h) { h = E("button", "mi ms-aus"); h.type = "button"; const i = E("i"), sp = E("span"); i.innerHTML = AUS_SVG; sp.append(E("b"), E("small")); h.append(i, sp, E("span", "ms-st"), E("span", "ar", "›"));
+        h.setAttribute("aria-expanded", "false"); h.onclick = () => fachAuf(box, !box.classList.contains("ms-auf")); }
+      // order: what is on (or yellow), the drawer, what is off - each in the order of the list; written only when it changes
+      if (h.parentNode !== box || f.some(m => !(h.compareDocumentPosition(m) & 4)) || [...box.children].some(m => m !== h && !m.classList.contains("ms-fach") && (h.compareDocumentPosition(m) & 4))) { box.append(h, ...f); }
+      const n = rows.filter(x => x.fach && x.r.parentNode === box && !x.r.hidden), aus = n.filter(x => x.aus);
+      const put_ = (e, v) => { if (e.textContent !== v) e.textContent = v; };
+      h.hidden = !n.length; put_(h.querySelector("b"), tr("Switched off")); put_(h.querySelector("small"), n.map(x => x.b.textContent).join(", ")); put_(h.querySelector(".ms-st"), String(aus.length));
+    });
+  }
+  const AUS_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8M6.6 6.6a7.6 7.6 0 1 0 10.8 0"/></svg>';
+  function fachAuf(box, on) { box.classList.toggle("ms-auf", on); const h = box.querySelector(":scope > .ms-aus"); if (h) h.setAttribute("aria-expanded", on ? "true" : "false"); }
   function paint() {
     if (!list) return;
-    const [c, s, j] = data();
+    const d = data();
     // Seiten-Tempo (18.12.2026): first read for every row whether its part is shown, then write - before, every row wrote between two
     // reads and the browser had to work out the styles of the long page again for each row (~200 ms on /settings)
-    const seen = rows.map(x => { const el = away(x) ? null : target(x.id); return [el, (away(x) ? true : (x === cur || shown(el))) && x.hit !== false]; });
+    const seen = rows.map(x => { if (x.in) return [null, false]; if (away(x)) return [null, x.hit !== false];
+      const el = target(x.id); return [el, (x === cur || shown(el) || (x.teile || []).some(y => shown(target(y.id)))) && x.hit !== false]; });
+    const zu = [];
     rows.forEach((x, i) => {
       const [el, vis] = seen[i];
       if (x.r.hidden !== !vis) x.r.hidden = !vis; if (!vis) return;
       if (!x.i.firstChild) x.i.appendChild(x.ic ? document.createTextNode(x.ic) : iconOf(el));
       const ti = x.ti ? ((TX[L()] || {})[x.ti] ? tr(x.ti) : tt(x.ti)) : titleOf(el); if (ti && x.b.textContent !== ti) x.b.textContent = ti;
-      let v = null; try { v = x.sk && ST[x.sk] ? ST[x.sk](c, s, j) : null; } catch (e) { v = null; }
-      const tx = v ? v[0] : "", cl = "ms-st" + (v && v[1] ? " " + v[1] : ""); if (x.st.textContent !== tx) x.st.textContent = tx; if (x.st.className !== cl) x.st.className = cl;
+      const v = x.sk || SK2[x.id] ? zustand(x.id, d, true) : null; x.aus = !!(v && v[2]); zu.push([x, v]); zeig(x.st, v, "ms-st");
     });
-    list.querySelectorAll(".mg").forEach(g => { g.hidden = ![...g.querySelectorAll(".mi")].some(m => !m.hidden); });
+    einordnen(zu);
+    list.querySelectorAll(".mg").forEach(g => { g.hidden = ![...g.querySelectorAll(".mi:not(.ms-aus)")].some(m => !m.hidden); });
+    fensterMalen(d);
   }
+  function zeig(e, v, k) { const tx = v ? v[0] : "", cl = k + (v && v[1] ? " " + v[1] : ""); if (e.textContent !== tx) e.textContent = tx; if (e.className !== cl) e.className = cl; }
+  // ---- the open window: the same state as its row in the title line; a topic that is off = its main switch and one sentence (.ms-kurz) -------
+  const an_ = v => !!v && v !== "off" && v !== "none" && v !== "0";
+  function fensterMalen(d) {
+    if (!cur || !page) return; d = d || data(); const bar = page.querySelector("#ms-bar"); let bs = bar.querySelector(":scope > .ms-bst");
+    if (!bs) { bs = E("span", "ms-bst"); bar.querySelector(":scope > b").after(bs); }
+    zeig(bs, !weg.some(m => m.st) && (cur.sk || SK2[cur.id]) ? zustand(cur.id, d, true) : null, "ms-bst");   // (several topics: each has its own beside its title)
+    weg.forEach(m => { const el = m.el, x = m.x; if (!page.contains(el)) return; const z = zustand(x.id, d, false), h = HS[x.id];
+      if (m.st) zeig(m.st, z, "ms-st");
+      const zu = !!(z && z[2] && h && !m.ganz); let n = 0;
+      if (zu) { [[h[0], true], [h[1] || [], false]].forEach(([ks, immer]) => ks.forEach(k => { const q = el.querySelector('[data-key="' + k + '"]'), w = q && (q.closest("label.row, .sl, .row") || q);
+          if (!w || !el.contains(w)) return; const on = immer || an_(d[0][k]); w.classList.toggle("ms-haupt", on); if (on && immer) n++;
+          for (let p = on ? w.parentElement : null; p && p !== el; p = p.parentElement) if (p.tagName === "DETAILS" && !p.open) p.open = true; }));
+        if (n && !el.querySelector(":scope > .ms-satz")) el.appendChild(E("p", "ms-satz", tr("Switch it on to see all settings – your values stay saved."))); }
+      if (el.classList.contains("ms-kurz") !== (zu && n > 0)) el.classList.toggle("ms-kurz", zu && n > 0); });
+  }
+  // a link, 🔍 or a jump leads to a setting that the short view hides: show everything of this topic until the window closes
+  function ganz(el) { let g = false; weg.forEach(m => { if (!el || m.el.contains(el)) { m.ganz = true; if (m.el.classList.contains("ms-kurz")) { m.el.classList.remove("ms-kurz"); g = true; } } }); return g; }
   // ---- one page per topic: the part moves into #ms-page and back to its place ---------------------------------------------
-  let mark = null;
+  let weg = [];                                             // the parts in the window: {el, mark (their place), x (row), war (was open), st, ganz}
   // 639zzzzx (owner 15.11.2026): #ms-page is a window over the list; 09.12.2026 (owner, «alle Untermenüs wie Radio»): in every style,
   // «Ganze Seite» = the whole screen, also on the Sim tab - symbol + title top left, the round ✕ top right (Live: no rows)
   const fxOn = () => PAGE !== "live" && !!(window.MWFX && MWFX.on && MWFX.on());
   function open(row, push) {
     if (row.href && !away(row)) { row.r.click(); return; }   // «Verbindung»: the row keeps its id (favourites, ?open=wifi), its page opens
-    const el = row.href ? null : target(row.id); if (!el) return;
+    if (row.in) { open(row.in, push); const e = target(row.id); if (e && cur === row.in) reveal(e, false); return; }   // a merged topic: the window of its row, at its place
+    const els = row.href ? [] : teile(row); if (!els.length) return; const el = els[0];
     const was = !!cur, fx = fxOn() || page.classList.contains("fx-win");
     if (cur) close(true);
     const h = list.parentNode; if (h && h !== host) { host.classList.remove("ms-pg"); host = h; }      // Live moves its parts (536): the list's place counts
     if (page.parentNode !== host) host.appendChild(page); if (hideBox.parentNode !== host) host.appendChild(hideBox);
-    cur = row; mark = document.createComment("ms"); el.before(mark);
-    page.lastChild.appendChild(el); page.querySelector("#ms-bar b").textContent = row.b.textContent || titleOf(el);
+    cur = row; const vis = els.length > 1 ? els.filter(e => shown(e) || e === el) : els, such = list.classList.contains("ms-such");
+    const box = vis.length > 1 ? E("div", "ms-teile") : page.lastChild; if (box !== page.lastChild) page.lastChild.appendChild(box);
+    vis.forEach(e => { const mark = document.createComment("ms"), x = [row].concat(row.teile || []).find(y => target(y.id) === e) || row, m = {el: e, mark, x, war: "", st: null, ganz: such};
+      if (box !== page.lastChild) { const th = E("h3", "ms-th", x.ti0 ? (tr(x.ti0) !== x.ti0 ? tr(x.ti0) : tt(x.ti0)) : titleOf(e)); m.st = E("span", "ms-st"); th.appendChild(m.st); box.appendChild(th); }
+      e.before(mark); box.appendChild(e); weg.push(m); if (e.tagName === "DETAILS") { m.war = e.open; e.open = true; } e.hidden = false; });
+    page.querySelector("#ms-bar b").textContent = row.b.textContent || titleOf(el);
     if (window.MWFX && MWFX.head) MWFX.head(page.querySelector("#ms-bar"), row.i.firstChild || iconOf(el), null);
-    if (el.tagName === "DETAILS") { el.dataset.msWasOpen = el.open ? "1" : ""; el.open = true; }
-    el.hidden = false; document.body.classList.add("ms-sub");
+    fensterMalen();
+    document.body.classList.add("ms-sub");
     if (fx) MWFX.show(page, {bar: page.querySelector("#ms-bar"), x: page.querySelector("#ms-back"), ret: row.r, close: () => page.querySelector("#ms-back").onclick()});
     else host.classList.add("ms-pg");
     // a window already open (tabOpen, a hit of 🔍): its content changes, no second window in the history
@@ -2351,11 +2564,14 @@ MS_JS = r"""<script>
     shut(keep, false);
   }
   function shut(keep, fx) {
-    if (!cur) return; const el = page.lastChild.firstChild;
-    if (el && mark && mark.parentNode) { mark.replaceWith(el); if (el.tagName === "DETAILS" && !el.dataset.msWasOpen) el.open = false; }
-    else if (el) hideBox.appendChild(el);
-    mark = null; const was = cur; cur = null;
-    if (!keep) { host.classList.remove("ms-pg"); document.body.classList.remove("ms-sub"); paint(); if (!fx) setTimeout(() => was.r.scrollIntoView({block: "center"}), 0);
+    if (!cur) return;
+    weg.forEach(m => { const e = m.el; e.classList.remove("ms-kurz"); e.querySelectorAll(".ms-haupt").forEach(h => h.classList.remove("ms-haupt")); e.querySelectorAll(":scope > .ms-satz").forEach(h => h.remove());
+      if (!page.contains(e)) { m.mark.remove(); return; }           // (regroup() took it to its new place)
+      if (m.mark.parentNode) { m.mark.replaceWith(e); if (e.tagName === "DETAILS" && !m.war) e.open = false; } else hideBox.appendChild(e); });
+    weg = []; page.lastChild.textContent = ""; const was = cur; cur = null;
+    if (!keep) { host.classList.remove("ms-pg"); document.body.classList.remove("ms-sub"); paint();
+      const bx = was.r.parentNode; if (was.fach && bx && !bx.classList.contains("ms-auf")) fachAuf(bx, true);      // opened by a link: its row lies in the drawer
+      if (!fx) setTimeout(() => was.r.scrollIntoView({block: "center"}), 0);
       if (location.hash.startsWith("#s=")) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} } }
   }
   window.addEventListener("popstate", e => { const id = e.state && e.state.ms; if (id) { const r = rows.find(x => x.id === id); if (r) open(r, false); } else close(); });
@@ -2364,7 +2580,7 @@ MS_JS = r"""<script>
   // Cards that regroup() leaves alone (Symbole, Unterseiten, Stil) stay where they are
   if ((PAGE === "settings" || PAGE === "protect") && typeof regroup === "function") { const rg = regroup; regroup = function () {
     const r = rg.apply(this, arguments);
-    if (cur) queueMicrotask(() => { if (!cur || page.lastChild.firstChild) return; const was = cur; if (mark) mark.remove(); open(was, false); if (cur && !page.lastChild.firstChild) close(); });
+    if (cur) queueMicrotask(() => { if (!cur || weg.every(m => page.contains(m.el))) return; const was = cur; open(was, false); if (cur && !weg.some(m => page.contains(m.el))) close(); });
     return r; }; }
   // old links: ?open=<view> and #s=<id> open the subpage (also when the view sits inside a row's part)
   // 4.x (tote Links, 29.11.2026): a jump finds its row also by id (#c-hub, c-<tool>), by the topic name of a card (data-secview)
@@ -2380,6 +2596,7 @@ MS_JS = r"""<script>
   }
   function reveal(el, mark_) {                             // inside the open subpage: unfold the way to it, scroll there, mark it shortly
     if (!el) return;
+    if (el.tagName !== "DETAILS" || !weg.some(m => m.el === el)) { if (!el.closest(".ms-haupt")) ganz(el); }
     for (let p = el.parentElement; p && p.id !== "ms-page"; p = p.parentElement) if (p.tagName === "DETAILS" && !p.open) {
       const sm = p.querySelector(":scope > summary"); if (sm) sm.click(); else p.open = true; }
     if (el.tagName === "DETAILS" && !el.open) el.open = true;
@@ -2392,13 +2609,13 @@ MS_JS = r"""<script>
     if (!r) { const sc = rows.find(x => x.href && x.id === "@" + v); if (sc) { location.href = sc.href; return true; } }   // 06.12.2026: a shortcut «→ …»
     if (!r) {                                              // a whole group (grp:sys …): show its first row in the list and mark it
       const g = viewEls(v).find(e => e.classList.contains("grp")); if (!g) return false;
-      const fr = rows.find(x => { const t_ = x.href ? null : target(x.id); return t_ && g.contains(t_) && !x.r.hidden; }); if (!fr) return false;
-      if (cur) close(); fr.r.classList.remove("mw-hl"); void fr.r.offsetWidth; fr.r.classList.add("mw-hl");
+      const fr = rows.find(x => { const t_ = x.href ? null : target(x.id); return t_ && g.contains(t_) && !x.r.hidden && !x.fach; }) || rows.find(x => { const t_ = x.href ? null : target(x.id); return t_ && g.contains(t_) && !x.r.hidden; }); if (!fr) return false;
+      if (cur) close(); if (fr.fach) fachAuf(fr.r.parentNode, true); fr.r.classList.remove("mw-hl"); void fr.r.offsetWidth; fr.r.classList.add("mw-hl");
       for (let p = fr.r.parentElement; p && p !== list; p = p.parentElement) if (p.tagName === "DETAILS" && !p.open) p.open = true;   // 639wl: its group folded
       setTimeout(() => fr.r.scrollIntoView({behavior: "smooth", block: "center"}), 80); return true;
     }
-    if (cur !== r) open(r, push);
-    const el = [document.getElementById(v)].concat(viewEls(v)).find(e => e && page.contains(e) && e !== page.lastChild.firstChild);
+    if (cur !== (r.in || r)) open(r, push);
+    const el = [document.getElementById(v)].concat(viewEls(v)).find(e => e && page.contains(e) && (weg.length > 1 ? !!cur && v !== cur.id : !weg.some(m => m.el === e)));
     if (el) reveal(el, false);
     return true;
   }
@@ -2421,7 +2638,7 @@ MS_JS = r"""<script>
     if (!rr) { const sc = rows.find(x => { if (!x.href || x.id.length < 2 || x.id[0] !== "@") return false; const t_ = target(x.id.slice(1)); return t_ && (t_ === row || t_.contains(row)); });
       if (sc) { location.href = sc.href.split("#")[0].split("?")[0] + "?setting=" + encodeURIComponent(k); return true; }   // 07.12.2026: only a shortcut «→ …» here - to its main place
       return ko.apply(this, arguments); }
-    if (cur !== rr) open(rr, true);
+    if (cur !== (rr.in || rr)) open(rr.in || rr, true);
     if (!again) reveal(row, true); else setTimeout(() => row.scrollIntoView({behavior: "auto", block: "center"}), 60);
     return true; }; }
   // ---- Schutz: the big card (Off / Watchful / Full, one status line, the problems), the mode tiles ---------------------------
@@ -2467,6 +2684,10 @@ MS_JS = r"""<script>
     if (bad || minor) { const f = E("button", bad ? "" : "sec", (bad ? tr("Fix") + " " : "") + (probs.hidden ? "›" : "⌄")); f.type = "button"; stl.appendChild(f); }
     if (!(bad || minor)) probs.hidden = true;
   }
+  document.addEventListener("change", e => { if (cur && page.contains(e.target)) setTimeout(paint, 0); });      // (the row and the window follow at once)
+  window.addEventListener("pageshow", e => { if (e.persisted && FACH && list && !cur) { griff = false;       // «Zurück» of the browser: this is a new opening of the page
+    list.querySelectorAll(".ms-aus").forEach(h => h.remove()); rows.forEach(x => { x.fach = null; x.r.classList.remove("ms-fach"); });
+    list.querySelectorAll(".mgl").forEach(b => { b.classList.remove("ms-auf"); rows.filter(x => x.r.parentNode === b).forEach(x => b.appendChild(x.r)); }); paint(); } });
   // ---- start: when the page has built its parts ----------------------------------------------------------------------------
   function tick() { if (!list && !build()) { if (window.MWBAU && MWBAU.wartet("ms") && !MWBAU.wartet("seite")) MWBAU.fertig("ms"); return; }   // nothing to build: do not hold the page
     try { protectTop(); } catch (e) {}
@@ -2502,7 +2723,7 @@ MS_JS = r"""<script>
     const tryA = () => {                                   // the page may still build the part (push cards …): try for a few seconds
       if (cur || location.hash !== h0) return;             // the user went on meanwhile
       const r = rowFor(a_); paint();
-      if (r && !r.r.hidden && (r.href || target(r.id))) { openId(a_, false); if (!r.href) try { history.replaceState({ms: r.id}, "", location.pathname + location.search + "#s=" + encodeURIComponent(r.id)); } catch (e) {} return; }
+      if (r && !(r.in || r).r.hidden && (r.href || target(r.id))) { openId(a_, false); if (!r.href) try { history.replaceState({ms: r.id}, "", location.pathname + location.search + "#s=" + encodeURIComponent(r.id)); } catch (e) {} return; }
       if (++n < 12) { setTimeout(tryA, 400); return; }
       if (!r && (PAGE === "settings" || PAGE === "protect") && typeof tabOpen === "function" && viewEls(a_).length) tabOpen(a_); };
     tryA(); };
@@ -2511,6 +2732,47 @@ MS_JS = r"""<script>
     f(); setInterval(f, 3000); }
 })();
 </script>"""
+
+
+# ---- 29.12.2026 (moveeye-1): what the rows need to know and /api/state did not say (only yes / no, no names, no addresses) ----------------
+MS_HK = {"run": False}
+
+
+def ms_hk_ok():
+    """does Homebridge run? the last known answer - hk_active() asks systemd (may take seconds), so it is asked beside /api/state, not in it"""
+    if time.time() - HK["active"][0] > 30 and not MS_HK["run"]:
+        MS_HK["run"] = True
+
+        def ask():
+            try:
+                hk_active()
+            except Exception:
+                pass
+            finally:
+                MS_HK["run"] = False
+        threading.Thread(target=ask, daemon=True, name="ms-hk").start()
+    return bool(HK["active"][1])
+
+
+def ms_zst(admin=True):
+    """{topic: state} for MS_ST: is the part behind a switch really there? A part that is missing or fails is left out"""
+    G, out = globals(), {}
+
+    def put(k, f):
+        try:
+            out[k] = f()
+        except Exception:                                      # (a part of the program that is not there: the row shows no guess)
+            pass
+    put("esc", lambda: bool(CFG.get("escalate_on")))
+    put("stv", lambda: any((G["STV"]["devs"].get(e["id"]) is not None and G["STV"]["devs"][e["id"]].h.get("ok") is not False) for e in G["stv_entries"]()))
+    put("btn", lambda: not str(G["LEDBTN"].get("msg") or "").startswith(("no GPIO", "error")))
+    put("flp", lambda: bool(G["FLP"].get("connected")))
+    put("pad", lambda: {"on": bool(CFG.get("padpi_on", True)), "ok": bool(G["PADPI"].get("fd") is not None)})
+    if admin:
+        put("hk", lambda: {"on": bool(CFG.get("hk_on")), "ok": bool(CFG.get("hk_on")) and not G["HK"].get("err") and ms_hk_ok()})
+        put("cloud", lambda: {"on": bool(CFG.get("blinki_cloud_on")), "ok": bool(G["blinki_cloud_ready"]())})
+        put("guide", lambda: bool(G["cc_cloud_ok"]()))
+    return out
 
 
 def ms_tx():
