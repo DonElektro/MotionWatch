@@ -50,6 +50,8 @@ extends Node
 const T = preload("res://scripts/i18n.gd")
 const UI = preload("res://scripts/ui_style.gd")
 const KF = preload("res://scripts/kacheln_fenster.gd")
+const GA = preload("res://scripts/geschichten_anzeigen.gd")   # Nr. sim-62: beim «Gamen» nur zeigen, was nötig ist
+const Pause = preload("res://scripts/spiel_pause.gd")
 const Bergtal = preload("res://scripts/bergtal.gd")
 const Dev = preload("res://scripts/devtool.gd")
 
@@ -498,6 +500,19 @@ func _build_hud() -> void:
 	_hud_hint = hint
 
 
+func hud_grund() -> void:
+	"""jedes Teil an seinem Platz wie in _build_hud (nach dem Gehen zu Fuss: hospiz_wege.gd, nach dem «Gamen»: horror_spiel.gd)"""
+	_hud_title.position = Vector2(16, 12)
+	_hud_title.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_hud_title.reset_size()
+	_hud_bilder.scale = Vector2.ONE
+	_anchor(_hud_bilder, 1.0, 0.0, 1.0, 0.0, -262, 12, -12, 12)
+	_anchor(_hud_alarm, 0.5, 0.0, 0.5, 0.0, -300, 46, 300, 70)
+	_hud_alarm.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_anchor(_hud_sub, 0.5, 1.0, 0.5, 1.0, -340, -130, 340, -80)
+	_hud_hint.visible = true
+
+
 func _anchor(c: Control, al: float, at: float, ar: float, ab: float, ol: float, ot: float, orr: float, ob: float) -> void:
 	c.anchor_left = al
 	c.anchor_top = at
@@ -808,6 +823,11 @@ func _input(ev: InputEvent) -> void:
 	if not (ev is InputEventKey and ev.pressed and not ev.echo and (ev as InputEventKey).keycode == KEY_ESCAPE):
 		return
 	if running:
+		if paused:                                              # Nr. sim-62: zuerst die Unterseite, dann die Pause (auch zu Fuss)
+			if not Pause.zurueck_in(_card):
+				_set_pause(false)
+			get_viewport().set_input_as_handled()
+			return
 		if (main.explore != null and bool(main.explore.on)) or spiel.esc_gehoert_erkunden():
 			return                                              # spiel: walking - Esc ends it first (explore.gd), back at the camp
 		_set_pause(not paused)
@@ -990,21 +1010,15 @@ func _set_pause(on: bool) -> void:
 			_drone.volume_db = -40.0
 		if _ghost != null:
 			_ghost.visible = false
-		var v := _new_card(T.t("Pause"), UI.ACC, 520)
-		KF.fenster.call_deferred(main, _card, {"klein": true, "flach": func(): return KF.quer(_ui), "nach": _center_card})
-		_text(v, T.t("Alles ist ruhig. Die Zeit steht still. Atme durch – es geht erst weiter, wenn du willst."), 15, UI.TXT)
-		var r := _row(v)
-		_button(r, T.t("Weiterspielen"), func(): _set_pause(false), true)
-		if phase == "night":
-			KF.kachel(_button(r, T.t("Zum Morgen springen"), func():
-				_set_pause(false)
-				_morning()), "dawn")
-		if not clips.is_empty():
-			KF.kachel(_button(r, T.t("Aufnahmen"), func(): _show_clips(func(): _set_pause(true))), "camera")
-		spiel.pause_knoepfe(r)                                  # spiel
-		wege.pause_knoepfe(r)                                   # wege
-		_strength_row(v)
-		main.padmap.pause_schluss(v, _button, steuerung_text, stop)   # Steuerung · Y umkehren · Beenden, überall gleich
+		_clear_card()
+		var staerke := VBoxContainer.new()
+		staerke.name = "schreck_staerke"
+		_strength_row(staerke)
+		_card = Pause.bauen(main, {"spiel": "horror", "weiter": func(): _set_pause(false), "ende": func(): GA.ende(main, stop),   # Nr. sim-62: überall gleich
+				"zeile": T.t("Alles ist ruhig. Die Zeit steht still. Atme durch – es geht erst weiter, wenn du willst."),
+				"text": steuerung_text, "extras": _pause_extras, "spielstand": true,
+				"optionen": {"spiel": [staerke], "anzeigen": spiel.pause_anzeigen()}})
+		_ui.add_child(_card)
 	else:
 		_clear_card()
 		if _resume_card != null and is_instance_valid(_resume_card):
@@ -1018,6 +1032,19 @@ func _set_pause(on: bool) -> void:
 		if _resume_card == null and phase in ["morning", "ending", "intro", "raetsel"]:
 			_reshow_phase()
 		_resume_card = null
+
+
+func _pause_extras() -> Array:
+	var out := []
+	out.append_array(wege.pause_extras())                       # wege: Hinweis, Direkt, Zurück
+	out.append_array(spiel.pause_extras())                      # spiel: zurück zum Lager (zu Fuss)
+	if phase == "night":
+		out.append([T.t("Zum Morgen springen"), "dawn", func():
+			_set_pause(false)
+			_morning(), false, "zum_morgen"])
+	if not clips.is_empty():
+		out.append([T.t("Aufnahmen"), "camera", func(): _show_clips(func(): _set_pause(true)), false, "aufnahmen"])
+	return out
 
 
 func steuerung_text() -> String:

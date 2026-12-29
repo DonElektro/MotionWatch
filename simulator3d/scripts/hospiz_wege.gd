@@ -784,7 +784,7 @@ func _kasten_stellen() -> void:
 	var wo := Vector2((frei.end.x - br) * 0.5, maxf(84.0, y + lb.size.y + 6.0))
 	if quer:                                                 # Handy quer: neben der Leiste (Erkunden, Pause, Fenster)
 		wo = Vector2(lb.position.x + lb.size.x + 8.0, y)
-		br = minf(560.0, frei.end.x - wo.x - 8.0)
+		br = minf(560.0, frei.end.x - wo.x - 8.0 - (h.GA.FREI_R if _gamen() else 0.0))
 	elif handy:                                              # Handy hoch: unter der Leiste, neben den runden Knöpfen
 		br = frei.end.x - links - 12.0
 		wo.x = links
@@ -1153,12 +1153,39 @@ func _leiste_zeigen() -> void:
 	var b2 := _knopf(_direkt_text(), direkt, Vector2(0, 44))
 	b2.name = "direkt"
 	_leiste_k.add_child(b2)
+	if _ziel_oben():                                         # Nr. sim-62: beim Gamen am PC nur der Satz, oben links; die Knöpfe stehen in der Pause
+		b1.visible = false
+		b2.visible = false
 	var x := _knopf("×", _abbruch, Vector2(46, 44))
 	x.name = "zu"
 	x.tooltip_text = T.t("Zurück")
 	hb.add_child(x)
+	x.visible = not _ziel_oben()
+	_leiste_oben = _ziel_oben()
 	_leiste_text()
 	_leiste_layout()
+
+
+# ---- Nr. sim-62 «Gamen» ----------------------------------------------------------------------------------------------------
+var _leiste_oben := false              # so ist die Leiste gerade gebaut
+
+
+func _gamen() -> bool:
+	return h.spiel.b_ii != null and h.spiel.gamen()
+
+
+func _ziel_oben() -> bool:
+	"""am PC steht das Ziel des Wegs oben links (wie überall beim Gamen), mit dem Finger bleibt die Leiste mit ihren Knöpfen"""
+	return _gamen() and not h.GA.finger(_main())
+
+
+func _leiste_da() -> bool:
+	return not _leiste_oben or h.GA.zeigt(_main(), "ziel", {"wert": modus + str(stufe), "steht": _ex().person.speed_now() < 0.1})
+
+
+func _menue_knopf() -> Control:
+	"""der Knopf oben rechts: «☰ Menü» des ruhigen Bildschirms, beim Gamen «II»"""
+	return h.spiel.b_ii if _gamen() else _ex().person.ruhe.knopf
 
 
 func _direkt_text() -> String:
@@ -1184,7 +1211,7 @@ func _leiste_text() -> void:
 
 func _leiste_layout() -> void:
 	"""gedreht: neu bauen (eine oder zwei Zeilen); den Platz bestimmt _anordnen()"""
-	if ((h._ui.size.x if h._ui.size.x > 200.0 else h._bild_b()) < 760.0) != _leiste_schmal:
+	if ((h._ui.size.x if h._ui.size.x > 200.0 else h._bild_b()) < 760.0) != _leiste_schmal or _ziel_oben() != _leiste_oben:
 		_leiste_zeigen()
 
 
@@ -1272,7 +1299,7 @@ var _leiste_neu := false               # eine neue Leiste: durchsichtig, bis sie
 func _teile() -> Array:
 	"""alles, was beim Gehen auf dem Bildschirm steht"""
 	var p = _ex().person
-	return [_leiste, h.spiel._sag, h.spiel._bar, h._hud, _geh, _main().explore, p.touch.root, p.hund._bar if p.hund != null else null,
+	return [_leiste, h.spiel._sag, h.spiel._bar, h.spiel.b_ii, h._hud, _geh, _main().explore, p.touch.root, p.hund._bar if p.hund != null else null,
 			p.sachen._hud, p.begleiter.auge, p.ruhe.knopf, p.camp.knopf, _oberstes(_main().rover_pad)]
 
 
@@ -1362,8 +1389,9 @@ func _schleier_tick(stick: Control) -> void:
 		return
 	_schleier += 1
 	var p = _ex().person
-	var fertig: bool = _schleier > 2 and _fest and stick != null and _da(p.ruhe.knopf) and _da(p.camp.knopf) \
-			and not p.ruhe.knopf.get_global_rect().intersects(p.camp.knopf.get_global_rect())
+	var mk := _menue_knopf()
+	var fertig: bool = _schleier > 2 and _fest and (stick != null or _ziel_oben()) and (_da(mk) or _gamen()) and (_da(p.camp.knopf) or _ziel_oben()) \
+			and not (_da(mk) and _da(p.camp.knopf) and mk.get_global_rect().intersects(p.camp.knopf.get_global_rect()))
 	if fertig or (_schleier > 3 and Time.get_ticks_msec() - _schleier_ms > SCHLEIER_MS):
 		_schleier_weg()
 	else:
@@ -1402,13 +1430,15 @@ func _stellen() -> Control:
 	_hund_klappen(hoch or quer)
 	if _main().get("handy") != null and _main().handy.dpad != null:
 		_main().handy.dpad.visible = false                   # (das Kreuz für den Kopf von MoveEye liegt genau unter dem Stick)
+	if _gamen():
+		p.ruhe.knopf.visible = false                         # (Nr. sim-62: oben rechts steht «II»)
 	# links die Knöpfe am Rand, unten rechts der Stick, oben rechts «Menü» und «Camp»
 	var links := 12.0
 	if p.touch.visible:
 		if quer:
 			_rand_quer(s)
 		links = (p.touch.knoepfe["haltung"] as Control).get_rect().end.x + LUFT
-	var stick := _stick()
+	var stick := _stick() if not _ziel_oben() else null      # (beim Gamen am PC ist der Stick nicht im Bild)
 	var rechts := s.x - 12.0
 	var stick_y := s.y - LUFT
 	if stick != null:
@@ -1416,7 +1446,7 @@ func _stellen() -> Control:
 		stick_y = stick.get_global_rect().position.y - LUFT
 	var oben_r := s.x - 12.0
 	var menu_r := links                                      # Handy hoch: «Menü» und «Camp» stehen links über den Knöpfen
-	for k in [p.ruhe.knopf, p.camp.knopf]:
+	for k in [_menue_knopf(), p.camp.knopf]:
 		if _da(k):
 			if (k as Control).position.x > s.x * 0.5:
 				oben_r = minf(oben_r, (k as Control).position.x - LUFT)
@@ -1431,6 +1461,10 @@ func _stellen() -> Control:
 		if h._hud.visible:                                   # nachts: der Titel in der ersten Zeile
 			h._hud_title.position = Vector2(12.0 if hoch or not quer else links, 6.0)
 			y = 32.0
+			if _gamen():
+				h._hud_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				h._hud_title.size = Vector2(oben_r - h._hud_title.position.x, 0)
+				y = maxf(32.0, 12.0 + h._hud_title.get_combined_minimum_size().y)
 		oben_r = _hud_bilder_setzen(hoch, quer, oben_r, stick_y)
 		if _da(_leiste):
 			_leiste.size = Vector2(minf(700.0, oben_r - (12.0 if hoch or not quer else links)), 0)
@@ -1466,12 +1500,18 @@ func _stellen() -> Control:
 	else:
 		_hud_bilder_setzen(hoch, quer, oben_r, stick_y)
 		lb.position.x = links if p.touch.visible else 16.0
+		if _gamen():
+			h._hud_title.position = Vector2(12, 10)
+			if _leiste_oben and _da(_leiste):                    # das Ziel oben links, unter dem Titel
+				var lbr := minf(360.0, s.x * 0.5 - 200.0)
+				_leiste.size = Vector2(lbr, 0)
+				_leiste.position = Vector2(8.0, 36.0 if h._hud.visible else 8.0)
 	if hb != null:
 		hb.size = Vector2(hb.custom_minimum_size.x, 0)
 		hb.position.y = s.y - hb.get_combined_minimum_size().y - 10.0
 		hb.position.x = clampf((s.x - hb.size.x) * 0.5, minf(links, 12.0) if not p.touch.visible else links, maxf(links, rechts - hb.size.x))
 		unten = hb.position.y - LUFT
-	if _da(_leiste) and not _klein():
+	if _da(_leiste) and not _klein() and not _leiste_oben:
 		var hh: float = _leiste.get_combined_minimum_size().y
 		var br := minf(700.0, rechts - links)
 		_leiste.size = Vector2(br, 0)
@@ -1500,14 +1540,14 @@ func _stellen() -> Control:
 			l.size = Vector2(b3, 0)
 			l.position = Vector2(clampf((s.x - b3) * 0.5, links, r2 - b3), unten - l.get_combined_minimum_size().y).floor()
 			unten = l.position.y - 2.0
-		h._hud_hint.visible = not p.touch.visible
+		h._hud_hint.visible = not p.touch.visible and not _gamen()
 	return stick
 
 
 func _hud_bilder_setzen(hoch: bool, quer: bool, oben_r: float, stick_y: float) -> float:
 	"""nachts die zwei Bilder von MoveEye neben / unter «Menü» und «Camp» statt darüber; Rückgabe: bis wohin oben Platz ist"""
 	var b: Control = h._hud_bilder
-	if not h._hud.visible:
+	if not h._hud.visible or not b.visible:
 		return oben_r
 	var p = _ex().person
 	var s: Vector2 = get_viewport().get_visible_rect().size
@@ -1521,10 +1561,10 @@ func _hud_bilder_setzen(hoch: bool, quer: bool, oben_r: float, stick_y: float) -
 		b.position = Vector2(oben_r - 250.0 * 0.48, 8.0).floor()
 		return b.position.x - LUFT
 	var y := 12.0                                            # sonst unter «Camp», über dem Stick
-	for k in [p.ruhe.knopf, p.camp.knopf]:
+	for k in [_menue_knopf(), p.camp.knopf]:
 		if _da(k) and (k as Control).position.x > s.x * 0.5:
 			y = maxf(y, (k as Control).get_rect().end.y + LUFT)
-	var f := clampf((stick_y - y) / maxf(1.0, hh), 0.3, 1.0)
+	var f := clampf((stick_y - y) / maxf(1.0, hh), 0.3, 1.0 if not _gamen() or h.GA.Anzeigen.stufe(_main()) == "immer" else 0.6)
 	b.scale = Vector2(f, f)
 	b.position = Vector2(s.x - 12.0 - 250.0 * f, y).floor()
 	return oben_r
@@ -1561,13 +1601,7 @@ func _ordnung_zurueck() -> void:
 		if ex.person.hund != null:
 			ex.person.hund._sig = ""
 	if h._hud != null:                                       # wie in bergtal_horror._build_hud
-		h._hud_title.position = Vector2(16, 12)
-		h._hud_bilder.scale = Vector2.ONE
-		h._anchor(h._hud_bilder, 1.0, 0.0, 1.0, 0.0, -262, 12, -12, 12)
-		h._anchor(h._hud_alarm, 0.5, 0.0, 0.5, 0.0, -300, 46, 300, 70)
-		h._hud_alarm.autowrap_mode = TextServer.AUTOWRAP_OFF
-		h._anchor(h._hud_sub, 0.5, 1.0, 0.5, 1.0, -340, -130, 340, -80)
-		h._hud_hint.visible = true
+		h.hud_grund()
 	if h.spiel._sag != null:
 		h._anchor(h.spiel._sag, 0.5, 1.0, 0.5, 1.0, -320, -78, 320, -40)
 
@@ -1580,19 +1614,19 @@ func _leiste_weg() -> void:
 	_leiste_k = null
 
 
-func pause_knoepfe(r: Control) -> void:
+func pause_extras() -> Array:
 	"""bergtal_horror._set_pause: dasselbe wie die Leiste – so erreicht es auch der Controller"""
 	if not laeuft():
-		return
-	h.KF.kachel(h._button(r, T.t("Hinweis"), func():
+		return []
+	return [[T.t("Hinweis"), "bulb", func():
 		h._set_pause(false)
-		hinweis()), "bulb")
-	h.KF.kachel(h._button(r, _direkt_text(), func():
+		hinweis(), false, "wege_hinweis"],
+		[_direkt_text(), "flag", func():
 		h._set_pause(false)
-		direkt()), "flag")
-	h.KF.kachel(h._button(r, T.t("Zurück"), func():
+		direkt(), false, "wege_direkt"],
+		[T.t("Zurück"), "back", func():
 		h._set_pause(false)
-		_abbruch()), "back")
+		_abbruch(), false, "wege_zurueck"]]
 
 
 func hinweis() -> void:
@@ -1678,7 +1712,7 @@ func _process(dt: float) -> void:
 			_kasten_layout()
 	if modus == "" or h.paused:
 		if _leiste != null and is_instance_valid(_leiste):
-			_leiste.visible = not h.paused
+			_leiste.visible = not h.paused and _leiste_da()
 		return
 	if _auf_t >= 0.0:
 		_auf_t -= dt
@@ -1697,7 +1731,7 @@ func _process(dt: float) -> void:
 		_abbruch()
 		return
 	if _leiste != null and is_instance_valid(_leiste):
-		_leiste.visible = true
+		_leiste.visible = _leiste_da()
 		_leiste_t -= dt
 		if _leiste_t <= 0.0:
 			_leiste_t = 0.25

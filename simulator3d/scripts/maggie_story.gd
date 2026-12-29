@@ -67,6 +67,8 @@ const AnimKamera = preload("res://scripts/anim_kamera.gd")
 const T = preload("res://scripts/i18n.gd")
 const UI = preload("res://scripts/ui_style.gd")
 const KF = preload("res://scripts/kacheln_fenster.gd")
+const GA = preload("res://scripts/geschichten_anzeigen.gd")   # Nr. sim-62: beim «Gamen» nur zeigen, was nötig ist
+const Pause = preload("res://scripts/spiel_pause.gd")
 const Welt = preload("res://scripts/maggie_welt.gd")
 const Spieltest = preload("res://scripts/spieltest.gd")   # Haken für den Spieltest-Assistenten (nichts, solange er aus ist)
 const ActorS = preload("res://scripts/actor.gd")
@@ -151,6 +153,8 @@ var _layer: CanvasLayer = null
 var _ui: Control = null
 var _card: PanelContainer = null
 var _hud: Control = null
+var _hud_box: PanelContainer = null
+var _pause_btn: Button = null         # «II» oben rechts (nur beim Gamen)
 var _hud_title: Label = null
 var _hud_tasks: Label = null
 var _hud_goal: Label = null
@@ -1629,6 +1633,7 @@ func _hud_tick() -> void:
 	if not _hud.visible:
 		return
 	var g := _next_goal()
+	var lg := _hud_lage(g)
 	if g.is_empty():
 		_arrow.visible = false
 		_hud_goal.text = ""
@@ -1637,7 +1642,8 @@ func _hud_tick() -> void:
 		var cam: Camera3D = main.view_cam
 		var loc := cam.global_transform.basis.inverse() * (gp - cam.global_position)
 		(_arrow as Arrow).ang = atan2(loc.x, -loc.z)
-		_arrow.visible = true
+		_arrow.visible = GA.zeigt(main, "kompass", lg) if _gamen() else true
+		_hud_goal.visible = _arrow.visible
 		_arrow.queue_redraw()
 		var d := Vector2(gp.x - spieler_pos().x, gp.z - spieler_pos().z).length()
 		_hud_goal.text = "%s · %d m" % [str(g[1]), int(d)]
@@ -1653,6 +1659,94 @@ func _hud_tick() -> void:
 		_help.text = ht
 	_kbtn.text = (T.t("K · Kristall") if left <= 0.0 else T.t("Kristall %d s", [int(ceil(left))]))
 	_kbtn.disabled = left > 0.0
+	_hud_gamen(g, lg)
+
+
+# ---- Nr. sim-62: das Bild beim «Gamen» (die Mitte frei, nur was gerade nötig ist); unter «MoveEye testen» wie bisher ---------------
+func _gamen() -> bool:
+	return not demo and GA.an(main)
+
+
+func _schmal() -> bool:
+	return _bild_b() < 600.0
+
+
+func _unten_h() -> float:
+	"""so viel höher stehen Tipp und Schild, wenn unten zwei Reihen Platz brauchen (Schutzding, darüber Maggies Knöpfe)"""
+	return 0.0 if _bild_b() >= 1100.0 else (24.0 if _schmal() else 48.0)
+
+
+func _naechste_aufgabe(g: Array) -> String:
+	"""die Zeile oben links bei «Automatisch»: die erste offene Aufgabe, sonst das Ziel des Pfeils"""
+	for id in _task_order:
+		if not bool(_tasks[id]["done"]):
+			return str(_tasks[id]["text"])
+	return str(g[1]) if not g.is_empty() else ""
+
+
+func _hud_lage(g: Array) -> Dictionary:
+	"""für spiel_anzeigen.gd: ein neues Ziel, stillstehen; wer feststeckt, sieht Ziel und Pfeil immer (Hilfe Stufe 1 zeigt darauf)"""
+	var sp = _spiel()
+	var a = spieler()
+	return {"wert": str(g[1]) if not g.is_empty() else "", "wichtig": sp != null and int(sp.hilfe_stufe) > 0,
+			"steht": a != null and (a.ctl_move as Vector2).length() < 0.1 and not (sp != null and sp.gesteuert and sp.laeuft)}
+
+
+var _hud_war := false
+
+
+func _hud_gamen(g: Array, lg: Dictionary) -> void:
+	var an := _gamen()
+	if not an and not _hud_war:
+		return
+	_hud_war = an
+	_pause_btn.visible = phase in WALK and GA.pause_da(main) and an
+	if not an:                                             # wieder wie in _build_hud
+		_hud_box.visible = true
+		_hud_box.position = Vector2(16, 14)
+		_hud_goal.visible = true
+		for l in [_hud_title, _hud_tasks]:
+			l.autowrap_mode = TextServer.AUTOWRAP_OFF
+			l.custom_minimum_size = Vector2.ZERO
+		_hud_box.reset_size()
+		_anchor(_arrow, 0.5, 0.0, 0.5, 0.0, -22, 12, 22, 56)
+		_anchor(_hud_goal, 0.5, 0.0, 0.5, 0.0, -250, 58, 250, 82)
+		_anchor(_kbtn, 1.0, 0.0, 1.0, 0.0, -170, 16, -70, 56)
+		_paint_tasks()
+		return
+	var b := _bild_b()
+	var schmal := _schmal()
+	GA.pause_ort(_pause_btn, b)
+	var kb := maxf(100.0, _kbtn.get_combined_minimum_size().x)
+	_anchor(_kbtn, 1.0, 0.0, 1.0, 0.0, -GA.FREI_R - kb, 8, -GA.FREI_R, 52)
+	# oben links: das nächste Ziel, bei «Immer» die ganze Liste
+	var alles: bool = GA.zeigt(main, "aufgaben")
+	if alles:
+		_paint_tasks()
+	else:
+		_hud_tasks.text = _naechste_aufgabe(g)
+	var zl := lg.duplicate()
+	zl["wert"] = _hud_tasks.text
+	_hud_box.visible = phase in WALK and (alles or GA.zeigt(main, "ziel", zl))
+	_hud_tasks.visible = _hud_tasks.text != ""
+	var hb := 150.0 if b < 1000.0 else 250.0                # halbe Breite von «Ziel · 84 m»
+	var frei := b - 16.0 - GA.FREI_R - (kb + 8.0 if _kbtn.visible else 0.0) if schmal else b * 0.5 - hb - 16.0
+	for l in [_hud_title, _hud_tasks]:
+		var f: Font = l.get_theme_font("font")
+		var w := 0.0
+		for z in str(l.text).split("\n"):
+			w = maxf(w, f.get_string_size(z, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size.x = minf(ceilf(w) + 2.0, minf(frei - 22.0, 340.0))
+	_hud_box.size = Vector2.ZERO
+	_hud_box.position = Vector2(8, 8)
+	# oben in der Mitte: der Pfeil mit «Ziel · 84 m»; am Handy darunter
+	var y := 6.0
+	if schmal:
+		hb = b * 0.5 - 12.0
+		y = 58.0 if not _hud_box.visible else maxf(58.0, _hud_box.position.y + _hud_box.get_combined_minimum_size().y + 4.0)
+	_anchor(_arrow, 0.5, 0.0, 0.5, 0.0, -22, y, 22, y + 40.0)
+	_anchor(_hud_goal, 0.5, 0.0, 0.5, 0.0, -hb, y + 42.0, hb, y + 66.0)
 
 
 func _paint_tasks() -> void:
@@ -1696,7 +1790,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 				if phase == "film":
 					_film_skip()
 				elif phase == "pause":
-					_unpause()
+					if not Pause.zurueck_in(_card):
+						_unpause()
 				elif phase == "abspann":
 					_end_card()
 				elif phase in WALK or _card_open():
@@ -1753,25 +1848,45 @@ func _pause() -> void:
 	_freeze(true)
 	if _resume_phase in WALK:
 		_modules_pause(true)
-	var v := _new_card(T.t("Pause"), Color(0.62, 0.85, 1.0), 520)
-	KF.fenster.call_deferred(main, _card, {"klein": true, "flach": func(): return KF.quer(_ui), "nach": _center_card})
-	_text(v, T.t("%d von 4 Jahreszeiten geschafft. Gespeichert wird an jedem Rastplatz.", [done_count()]), 15)
-	var row := _row(v)
-	_button(row, T.t("Weiterspielen"), _unpause, true)
-	if region != "":
-		KF.kachel(_button(row, T.t("Zur Auswahl"), func():
-			_drop_resume_card()
-			_modules_pause(false)
-			region_beendet.emit(region)
-			region = ""
-			S["region"] = ""
-			_save()
-			_clear_stage_things()
-			_choose_card()), "map")
+	_card = Pause.bauen(main, {"spiel": "maggie", "zeile": _pause_zeile(), "weiter": _unpause, "ende": func(): GA.ende(main, stop),
+			"text": steuerung_text, "extras": _pause_extras, "spielstand": true, "optionen": {"anzeigen": _pause_anzeigen()}})   # Nr. sim-62: überall gleich
+	_ui.add_child(_card)
+
+
+func _pause_zeile() -> String:
+	"""wie weit man ist und die ganze Aufgabenliste (im Bild steht beim Gamen nur die nächste)"""
+	var t := T.t("%d von 4 Jahreszeiten geschafft. Gespeichert wird an jedem Rastplatz.", [done_count()])
+	if region != "" and _resume_phase in WALK:
+		_paint_tasks()
+		t += "\n\n" + _hud_title.text + "\n" + _hud_tasks.text
+	return t
+
+
+func _pause_extras() -> Array:
+	var out := []
 	var sp = _spiel()
 	if sp != null and _resume_phase in WALK:
-		sp.pause_knoepfe(row, _button)                    # «Zum nächsten Ziel springen» (Hilfe Stufe 3), «Fenster zeigen»
-	main.padmap.pause_schluss(v, _button, steuerung_text, stop)   # Steuerung · Y umkehren · Beenden, überall gleich
+		out.append_array(sp.pause_extras())                  # «Zum nächsten Ziel springen» (Hilfe Stufe 3)
+	if region != "":
+		out.append([T.t("Zur Auswahl"), "map", _zur_auswahl, false, "zur_auswahl"])
+	return out
+
+
+func _pause_anzeigen() -> Array:
+	var sp = _spiel()
+	return sp.pause_anzeigen() if sp != null and _resume_phase in WALK else []
+
+
+func _zur_auswahl() -> void:
+	"""Pause «Zur Auswahl»: zurück zur Wahl der Jahreszeit"""
+	_drop_resume_card()
+	_modules_pause(false)
+	region_beendet.emit(region)
+	region = ""
+	S["region"] = ""
+	_save()
+	_clear_stage_things()
+	_choose_card()
 
 
 func pause_umschalten() -> void:
@@ -1906,6 +2021,7 @@ func _build_hud() -> void:
 	tp.position = Vector2(16, 14)
 	tp.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_hud.add_child(tp)
+	_hud_box = tp
 	var tv := VBoxContainer.new()
 	tv.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tp.add_child(tv)
@@ -1975,6 +2091,7 @@ func _build_hud() -> void:
 	_kbtn.pressed.connect(look_into_crystal)
 	_kbtn.focus_mode = Control.FOCUS_NONE
 	_hud.add_child(_kbtn)
+	_pause_btn = GA.pause_knopf(_hud, _pause)
 
 
 func _out_label(size: int) -> Label:
@@ -1990,12 +2107,14 @@ func _out_label(size: int) -> Label:
 func _texte_ort() -> void:
 	"""Untertitel über der Knopfreihe, das Schild von MoveEye darüber: nichts liegt übereinander"""
 	_me_lbl.custom_minimum_size.x = minf(330.0, _bild_b() - 100.0)
+	var h := _unten_h() if _gamen() else 0.0
 	if _bild_b() < 600.0:
-		_anchor(_tipp, 0.0, 1.0, 1.0, 1.0, 12, -290, -12, -190)
-		_anchor(_me_box, 0.0, 1.0, 1.0, 1.0, 12, -400, -12, -296)
+		_anchor(_tipp, 0.0, 1.0, 1.0, 1.0, 12, -290 - h, -12, -190 - h)
+		_anchor(_me_box, 0.0, 1.0, 1.0, 1.0, 12, -400 - h, -12, -296 - h)
 	else:
-		_anchor(_tipp, 0.5, 1.0, 0.5, 1.0, -380, -200, 380, -110)
-		_anchor(_me_box, 0.0, 1.0, 0.0, 1.0, 16, -330, 420, -210)
+		var bx := minf(380.0, _bild_b() * 0.5 - 12.0) if _gamen() else 380.0
+		_anchor(_tipp, 0.5, 1.0, 0.5, 1.0, -bx, -200 - h, bx, -110 - h)
+		_anchor(_me_box, 0.0, 1.0, 0.0, 1.0, 16, -330 - h, 420, -210 - h)
 
 
 func _help_ort(demo: bool) -> void:
@@ -2004,9 +2123,10 @@ func _help_ort(demo: bool) -> void:
 	var o: Vector2 = Leg.versatz(main, "maggie_hilfe")
 	_anchor(_help, 1.0, 1.0, 1.0, 1.0, -520 + o.x, -30 + o.y, -16 + o.x, -10 + o.y)
 	var handy: bool = _bild_b() < 600.0                      # Handy: keine Tastatur-Zeile, dafür Platz (Besitzer 23.12.2026)
-	_help.visible = not demo and not handy and Leg.an(main, "maggie_hilfe")
+	var da: bool = not demo and not handy and GA.zeigt(main, "tasten")   # Nr. sim-62: beim Gamen steht sie in der Pause
+	_help.visible = da and Leg.an(main, "maggie_hilfe")
 	if _help_griff != null:
-		_help_griff.zustand(not demo and not handy)
+		_help_griff.zustand(da)
 		_anchor(_help_griff, 1.0, 1.0, 1.0, 1.0, -16 + o.x - 48.0, -54 + o.y, -16 + o.x - 26.0, -34 + o.y)
 
 

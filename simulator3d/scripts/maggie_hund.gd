@@ -33,6 +33,7 @@ const MaggieModell = preload("res://scripts/maggie_modell.gd")   # ab Grafik «m
 const MaggieEinfach = preload("res://scripts/maggie_einfach.gd") # «einfach» / Lite: weiche Grundformen
 const Spieltest = preload("res://scripts/spieltest.gd")   # Haken für den Spieltest-Assistenten
 const UI = preload("res://scripts/ui_style.gd")
+const GA = preload("res://scripts/geschichten_anzeigen.gd")   # Nr. sim-62: beim «Gamen» nur zeigen, was nötig ist
 
 signal raetsel_geloest(region: String, id: String)
 signal region_raetsel_fertig(region: String)
@@ -1196,6 +1197,41 @@ func _process(dt: float) -> void:
 	_effekte(dt)
 	_station_hinweis(dt)
 	helfer.tick(dt)
+	_leiste_gamen(dt)
+
+
+# ---- Nr. sim-62: beim «Gamen» stehen Maggies Knöpfe nur da, wenn sie hier etwas tun -----------------------------------------
+var _unten: VBoxContainer
+var _gamen_war := false
+var _steht_t := 0.0
+
+
+func _leiste_gamen(dt: float) -> void:
+	var an: bool = story != null and story.has_method("_gamen") and story._gamen()
+	if not an and not _gamen_war:
+		return
+	_gamen_war = an
+	var schmal: bool = an and story._schmal()
+	_status.visible = not schmal
+	for k in _knoepfe:                                    # Handy hoch: alle drei nebeneinander
+		if schmal:
+			_knoepfe[k].add_theme_font_size_override("font_size", 13)
+		else:
+			_knoepfe[k].remove_theme_font_size_override("font_size")
+	_msg.custom_minimum_size.x = minf(420.0, story._bild_b() - 24.0) if an else 420.0
+	_unten.offset_bottom = -64.0 if not an or story._unten_h() > 0.0 else -16.0
+	if not an:
+		_bar.visible = true
+		return
+	var a = story.spieler()
+	_steht_t = _steht_t + dt if a != null and (a.ctl_move as Vector2).length() < 0.1 else 0.0
+	var st_ := aktuell()
+	var hier: bool = not st_.is_empty() and _nah(st_, 9.0) and not _zwei_ersetzt(st_)
+	var sp = story._spiel()
+	var fest: bool = sp != null and int(sp.hilfe_stufe) > 0
+	# (Riechen, Graben und Durchschlüpfen haben am PC keine Taste: an einer Station und wer feststeckt, sieht sie auch bei «Aus»)
+	_bar.visible = str(story.phase) in story.WALK and (GA.finger(main) or GA.zeigt(main, "hund", {"wert": "da" if hier or fest or gesteuert or _steht_t > 3.0 else "",
+			"wichtig": hier or fest}))
 
 
 func _station_hinweis(dt: float) -> void:
@@ -1228,6 +1264,7 @@ func _ui() -> void:
 	root.offset_bottom = -64                          # über der Leiste unten (Bewegen / Ansicht)
 	root.theme = UI.theme()
 	root.alignment = BoxContainer.ALIGNMENT_END
+	_unten = root
 	_layer.add_child(root)
 	_msg = Label.new()
 	_msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
