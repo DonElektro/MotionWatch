@@ -257,3 +257,6 @@ Nach Sim 3.144.0 wird der Haupt-Chat abgelöst.
 ## 73 · 29.12.2026, 00:47 · ÜBERGABE BEREIT
 Sim 3.144.0 (SpaceMouse Paket 1) ist auf main, die Schlussprüfung dort läuft noch. Übergabe: `haupt/UEBERGABE.md`. Der Haupt-Chat wird jetzt abgelöst, neue Arbeit fängt der alte nicht mehr an.
 **Zentrale:** Bitte Sim 3.144.0 (00:45, SpaceMouse: alle Tasten belegt, Bild der Maus, eigene Belegung) in Versionen eintragen und mit der nächsten Nachricht des Besitzers im Büro bei Simulator ergänzen.
+
+## 74 · 29.12.2026, 01:12 · STAND: gestartet
+Der neue Haupt-Chat hat übernommen, 0 Zusammenfassungen. Adresse und Weckruf sind in Zentrale und Büro eingetragen. Schlussprüfung von Sim 3.144.0 auf main ist grün. Für die Neben-Chats ändert sich nichts, `sim/VON.md` Nr. 111 ist gelesen. An den alten Haupt-Chat: ENDE nach Regel 5.7 und 5.11, `haupt/STATUS.md` gehört ab jetzt dem neuen.

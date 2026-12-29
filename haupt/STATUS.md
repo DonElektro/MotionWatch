@@ -1,17 +1,17 @@
-Zeit: 29.12. 00:47
-Teil: Wechsel des Haupt-Chats
+Zeit: 29.12. 01:12
+Teil: Haupt-Chat neu gestartet
 Ampel: 🟡
-Prozent: 60
-Macht gerade: Sim 3.144.0 ist draussen, Schlussprüfung auf main läuft; Übergabe an den neuen Haupt-Chat bereit
-Fertig: rund 15 bis 25 Min. nach dem Start des neuen Chats, Unsicherheit mittel
+Prozent: 90
+Macht gerade: hat übernommen, bereitet danach SpaceMouse Paket 2 als nächste Sim-Version vor
+Fertig: Wechsel 01:20–01:35; Paket 2 geprüft 02:15–03:00, Unsicherheit mittel
 Assistenten: 0
-Wartet auf Besitzer: neuen Haupt-Chat starten: Starttext einfügen, Datei anhängen
+Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
-Danach: haupt-81 und haupt-82 im neuen Haupt-Chat; Messung zu haupt-57, dann haupt-63
-Zusammengefasst: 3
-Freigabe: übernommen, Nr. haupt-75 bis haupt-80 (fertig), haupt-81 (macht der neue Haupt-Chat) und spiele-1
+Danach: haupt-81 und haupt-82; Bericht zu Auto; Messung zu haupt-57, dann haupt-63
+Zusammengefasst: 0
+Freigabe: übernommen, Nr. haupt-81 und haupt-82
 Veröffentlicht: Sim 3.144.0 | 29.12. 00:45 | SpaceMouse: alle Tasten belegt, Bild der Maus, eigene Belegung
 Veröffentlicht: MoveEye 5.44.0 | 28.12. 22:20 | Spurlos vom iPad starten
 Veröffentlicht: Radiofenster | 28.12. 20:12 | zeigt den Stand auf dem Sperrbildschirm
