@@ -29,6 +29,7 @@ const ZITTERN_M := 3.2                 # m before the front the rock trembles
 const HAND_S := 1.5                    # s hanging until Lia has the hand
 const ZIEHT := 0.16                    # 1/s she pulls all by herself
 const LIA_V := 4.0                     # m/s to the edge
+const KNIE_TIEF := 0.36                # m: so much lower Lia's body is on one knee (besides bending down)
 
 var a := Vector3.ZERO
 var b := Vector3.ZERO
@@ -61,6 +62,7 @@ var _gesprungen := 0
 var _gerufen := {}
 var _zurueck_t := 0.0
 var _hand := 0.0
+var _hand_ab := 0.0                    # m between Lia's hands and the arm (≤ 0.05: they hold it)
 
 
 func _init(regeln) -> void:
@@ -525,7 +527,7 @@ func _lia_am_rand(dt: float) -> void:
 	elif L_.beschaeftigt():
 		L_._abbrechen()
 	var g := _haenge_punkt()
-	var z := g + d * 0.34 + rechts(d) * 0.44
+	var z := g + d * 0.32 + rechts(d) * 0.3
 	z.y = maxf(boden(z), griff.y)                         # (the ground of the game falls away before the edge one sees)
 	var p: Vector3 = L_.a.global_position
 	if ph == "hoch":                                         # room for the one who comes up
@@ -537,8 +539,7 @@ func _lia_am_rand(dt: float) -> void:
 	var m := p.move_toward(z, LIA_V * dt)
 	m.y = maxf(boden(m), griff.y) if flach(m - g).length() < 1.6 else boden(m)
 	var da := flach(z - m).length() < 0.08
-	m.y -= 0.18 * _hand if ph == "haengt" else 0.0          # (down on her knees in the grass: else the arms do not reach)
-	lia_an(m, (g - m) if da else z - m, 0.0 if da else 3.5, dt)
+	lia_an(m, -d - rechts(d) * 0.15 if da else z - m, 0.0 if da else 3.5, dt)
 	if da and t > 0.9 or _hand > 0.0:
 		_hand = minf(1.0, _hand + dt / 0.6)
 	if da:
@@ -546,22 +547,33 @@ func _lia_am_rand(dt: float) -> void:
 
 
 func _spaet(_dt: float) -> void:
-	if ph != "haengt" and ph != "hoch" or not lia_ok() or _hand < 0.5 or ph == "hoch" and t > 0.8:
+	if ph != "haengt" and ph != "hoch" or not lia_ok() or _hand <= 0.0 or ph == "hoch" and t > 0.8:
 		return
-	var L_ = r.lia.a                                         # her hands on the arm of the figure
+	var L_ = r.lia.a
 	if L_.anim == null or kit.figur.a.arms.size() < 2:
 		return
-	var sh: Vector3 = (kit.figur.a.arms[1][0] as Node3D).global_position
+	# on one knee: the body down, the right knee and the left foot on the ground (bent down on both feet the hands were too high)
+	var kn := _hand * (1.0 if ph == "haengt" else 1.0 - smoothstep(0.3, 0.8, t))
+	L_.anim._add(L_.body_root, ^"position:y", -KNIE_TIEF * float(L_.body_root.scale.y) * kn)
+	L_.anim._add(L_.torso, ^"rotation:x", -0.45 * kn)        # and further over the edge
 	var g := _haenge_punkt() + rechts(d) * 0.21
-	var arm := g.lerp(sh, 0.35)
-	var ik := {}
+	var p: Vector3 = L_.global_position
+	var vor := Vector3(-sin(float(L_.heading)), 0, -cos(float(L_.heading)))
+	var re := rechts(vor)
+	var ik := {"f0": [p + vor * 0.26 - re * 0.13, kn],
+		"k1": [p + vor * 0.02 + re * 0.12 + Vector3(0, 0.06, 0), kn, p - vor * 0.38 + re * 0.12 + Vector3(0, 0.06, 0)]}
+	if ph == "hoch":                                         # up again, backwards: on both feet
+		ik = {"f0": [p + vor * 0.16 - re * 0.12, 1.0], "f1": [p - vor * 0.12 + re * 0.12, 1.0]}
+	# her hands on the arm of the figure
+	var arm := g
+	var fig = kit.figur.a.fig                                # (her real hand, where the bones are)
+	if fig != null and fig.get("skel") != null and fig._bi.has("hand_r") and (ph == "haengt" or t < 0.35):
+		arm = fig.skel.global_transform * fig.skel.get_bone_global_pose(fig._bi["hand_r"]).origin
 	for i in range(2):
-		var zi := arm + rechts(d) * (0.04 if i == 0 else 0.1) + Vector3(0, 0.05 * i, 0)
+		var zi := arm + rechts(d) * (-0.03 if i == 0 else 0.05) + Vector3(0, 0.05 * i, 0)
 		var dd: float = (L_.arms[i][0] as Node3D).global_position.distance_to(zi)
 		ik["h%d" % i] = [zi, (1.0 - smoothstep(0.8, 1.25, dd)) * _hand]
-	L_.anim.ik = ik
-	L_.anim.ik_spaet()
-	L_.anim.ik = {}
+	_hand_ab = r.lia.glieder(L_, ik)
 
 
 func _gerettet() -> void:
