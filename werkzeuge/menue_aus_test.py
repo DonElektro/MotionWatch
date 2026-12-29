@@ -136,7 +136,7 @@ def teil_zusammen(pg, base):
     laden(pg, base + "/settings")
     s = pg.evaluate("""() => Object.fromEntries([...document.querySelectorAll('#ms-list .mi[data-ms]')].filter(m => !m.hidden).map(m => [m.dataset.ms, m.querySelector('b').textContent]))""")
     weg = ["th:alarm", "th:view", "th:cam", "sec:Wind", "sec:Low light", "sec:Charge LED"]
-    pruef(not [x for x in weg if x in s] and s.get("sec:Rain") == "Regen, Wind, Schwachlicht" and s.get("sec:Status LED") == "Status- & Lade-LED" and "sec:Thermal camera" in s, "je eine Zeile (%s)" % [s.get(k) for k in ("sec:Thermal camera", "sec:Rain", "sec:Status LED")])
+    pruef(not [x for x in weg if x in s] and s.get("sec:Rain") == "Regen, Wind, Nacht" and s.get("sec:Status LED") == "Status- & Lade-LED" and "sec:Thermal camera" in s, "je eine Zeile (%s)" % [s.get(k) for k in ("sec:Thermal camera", "sec:Rain", "sec:Status LED")])
     liste = pg.evaluate("() => MS_CONF.settings.flatMap(g => g[1].map(x => x[0]))"); pruef(not [x for x in weg if x not in liste], "die gemeinsame Menüliste ist unverändert")
     f = oeffnen(pg, "sec:Rain"); pruef(f["teile"] == 3 and all(k in f["keys"] for k in ("rain_auto", "wind_auto", "lowlight_auto")), "ein Fenster mit drei Teilen (%s)" % f["keys"]); zu(pg)
     pruef(pg.evaluate("() => ['sec:Rain', 'sec:Wind', 'sec:Low light'].every(v => document.querySelector('[data-view=\"' + v + '\"]').closest('#settings')) && !document.querySelector('.ms-teile, #ms-page .ms-satz')"), "danach liegt jede Karte wieder an ihrem Platz")

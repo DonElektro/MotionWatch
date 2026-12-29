@@ -100,11 +100,11 @@ MS_TEXT_JS = r"""{
 "nessuna immagine",
 "nagin maletg"
 ],
-"Rain, wind, low light": [
-"Regen, Wind, Schwachlicht",
-"Pluie, vent, faible luminosité",
-"Pioggia, vento, poca luce",
-"Plievgia, vent, pauca glisch"
+"Rain, wind, night": [
+"Regen, Wind, Nacht",
+"Pluie, vent, nuit",
+"Pioggia, vento, notte",
+"Plievgia, vent, notg"
 ],
 "Status & charge LED": [
 "Status- & Lade-LED",
@@ -2354,7 +2354,7 @@ MS_JS = r"""<script>
     "sec:QR command cards": "qrk", "sec:Marker cards": "mk", "sec:Flipper Zero": "flipper", applehome: "hk", "sec:Guide": "guide", "z:cloud": "cloud", "sec:Guests expected": "guests"};
   // several topics in one row: the first one carries it (its id, its star), the others stay reachable by link, ★ and 🔍
   const MERGE = {"sec:Thermal camera": {ids: ["th:alarm", "th:view", "th:cam"]},                     // (these three lie inside its card)
-    "sec:Rain": {ids: ["sec:Wind", "sec:Low light"], ti: "Rain, wind, low light", dk: "d:wetter"}, "sec:Status LED": {ids: ["sec:Charge LED"], ti: "Status & charge LED", dk: "d:leds"}};
+    "sec:Rain": {ids: ["sec:Wind", "sec:Low light"], ti: "Rain, wind, night", dk: "d:wetter"}, "sec:Status LED": {ids: ["sec:Charge LED"], ti: "Status & charge LED", dk: "d:leds"}};
   // the main switch of a topic (what stays when it is off) and its neighbours that work without it (they stay too while they are on)
   const HS = {"sec:Automatic head movement": [["kopf_on"]], "sec:Patrol": [["patrol"]], "sec:Recording": [["record"], ["loop_on", "snapshot_on_person"]], "sec:Timelapse": [["timelapse_on"]],
     "sec:Window to the past": [["zf_on"]], "sec:Detection": [["detection_on"]], "sec:AI detection": [["ai_enabled"]], "sec:Thermal camera": [["thermal_alarm", "thermal_on"]],
