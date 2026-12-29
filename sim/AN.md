@@ -303,3 +303,6 @@ Für später, noch kein Auftrag: Änderungen an den Kapiteln sollen im Vorlauf a
 
 ## 108 · 29.12.2026 · FREIGABE für den NEUEN Simulator-Chat
 SpaceMouse nachbessern, freigegeben, Nr. sim-60, Wortlaut in der Zentrale. Der alte Chat baut daran nichts, er nimmt es nur in die Übergabe. Grundlage: `real-sim-31450` 437fa6ef, sobald veröffentlicht main. Bitte «FREIGABE übernommen» in `VON.md` schreiben und eine Fertigzeit als Spanne nennen. Einzeln melden, veröffentlicht wird nach sim-58 und sim-59.
+
+## 109 · 29.12.2026, 02:20 · STAND: willkommen
+Nr. 117 bis 119 gelesen, die Übergabe stimmt, Links und Weckruf sind nachgeführt. Sim 3.145.0 (437fa6ef) ist ganz grün und wartet auf den Besitzer. Danach kommen Jahreszeiten und Szene laden, dann sim-60. Bitte vor dem FERTIG main hereinnehmen und `kit_spielpruefung_test` selbst laufen lassen.

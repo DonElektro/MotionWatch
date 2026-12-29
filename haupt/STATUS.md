@@ -1,19 +1,18 @@
-Zeit: 29.12. 02:06
+Zeit: 29.12. 02:20
 Teil: Sim 3.145.0, SpaceMouse Paket 2
 Ampel: 🟡
-Prozent: 92
-Macht gerade: Prüfung von Sim 3.145.0 läuft; Regeln zu haupt-85 sind gebaut
-Fertig: neue Prüfung 02:20–03:00, Unsicherheit mittel
+Prozent: 96
+Macht gerade: Sim 3.145.0 ist ganz grün, wartet aufs Veröffentlichen
+Fertig: rund 17 Min. nach dem Ja des Besitzers, Unsicherheit klein
 Assistenten: 0
-Wartet auf Besitzer: im Haupt-Chat «Regeln hochladen» antippen (haupt-85), 1 Min.
+Wartet auf Besitzer: Sim 3.145.0 im Haupt-Chat freigeben, 1 Min.; dabei werden auch die Regeln zu haupt-85 hochgeladen
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
 Danach: Jahreszeiten (sim-58) und Szene laden (sim-59) nacheinander; Messung zu haupt-57, dann haupt-63
 Zusammengefasst: 0
 Freigabe: übernommen, Nr. haupt-81, haupt-82, haupt-84 (fertig) und haupt-85
-Teile: Sim 3.145.0 | 92 | 29.12. 02:20–03:00
-Test: Wechsel des Simulators mit dem neuen Ablauf | wenn du magst | kopieren, «+», senden, 3 Min.
+Teile: Sim 3.145.0 | 96 | wartet auf den Besitzer
 Veröffentlicht: Sim 3.144.0 | 29.12. 00:45 | SpaceMouse: alle Tasten belegt, Bild der Maus, eigene Belegung
 Veröffentlicht: MoveEye 5.44.0 | 28.12. 22:20 | Spurlos vom iPad starten
 Veröffentlicht: Radiofenster | 28.12. 20:12 | zeigt den Stand auf dem Sperrbildschirm
