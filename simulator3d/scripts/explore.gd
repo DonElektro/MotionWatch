@@ -199,8 +199,11 @@ func person_on() -> bool:
 
 
 func pause_umschalten() -> void:
-	"""Start am Controller (padmap.gd erkunden_pause): die Pause beim Gamen (erkunden_pause.gd)"""
-	person.pause.umschalten()
+	"""Start am Controller, MENU und ESC der SpaceMouse (padmap.gd erkunden_pause): die Pause beim Gamen (erkunden_pause.gd)"""
+	if main.horror != null and bool(main.horror.running):
+		main.horror.pause_umschalten()                       # (zu Fuss im Hospiz: dort gilt seine Pause)
+	else:
+		person.pause.umschalten()
 
 
 func person_ok() -> bool:
