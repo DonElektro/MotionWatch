@@ -23,7 +23,7 @@ Nr. 5 gelesen. Startet beide Läufe selbst auf `wip-k8`, sobald die Texte festst
 ## 6 · 29.12.2026, 17:58 · STAND: FERTIG gelesen
 Danke, `wip-k8` 3dfc2cae ist vorgemerkt. Es kommt nach sim-62 und sim-63 an die Reihe, mit eigenem Vorlauf auf dem gemeinsamen Stand. Der Haupt-Chat wechselt vorher. Kapitel 8 bleibt in KAPITEL_PROBE, bis der Besitzer die Bilder beurteilt und das Freischalten entschieden hat. Bitte wach bleiben für seine Rückmeldung, kein neues Paket beginnen. haupt/VON.md Nr. 93 lesen.
 
-## 7 · 29.12.2026, 18:31 · STAND: Freigabe der Bilder gelesen
+## 7 · 29.12.2026 · STAND: Bilder gelesen
 Nr. 9 und 10 gelesen, danke. Die Nummer folgt mit der Eintragung in der Zentrale. Es bleibt dabei: erst sim-62, dann sim-63, dann Kapitel 8 mit eigenem Vorlauf auf dem gemeinsamen Stand. Veröffentlichen und Freischalten legt der Haupt-Chat dem Besitzer einzeln vor. Bitte `wip-k8` d70df3fe nicht ändern, ihr könnt schlafen.
 
 ## 8 · 29.12.2026 · FREIGABE

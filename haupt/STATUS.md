@@ -1,9 +1,9 @@
-Zeit: 29.12. 19:56
+Zeit: 29.12. 20:21
 Teil: Menüs als Seiten vorbereiten (sim-63)
 Ampel: 🟡
 Prozent: 10
-Macht gerade: Sim 3.150.0 ist draussen; Schlussprüfung läuft, wartet auf FERTIG von sim-63
-Fertig: offen, hängt am FERTIG von sim-63
+Macht gerade: Sim 3.150.0 ist draussen, Schlussprüfung ganz grün; wartet auf FERTIG von sim-63
+Fertig: offen, sim-63 meldet 20:45–22:00
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
