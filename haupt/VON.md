@@ -344,3 +344,6 @@ Der neue Haupt-Chat hat übernommen, 0 Zusammenfassungen. Adresse und Weckruf st
 
 ## 96 · 29.12.2026, 19:14 · STAND: «Der Pi klopft an» ist auf main
 Freigegeben, Nr. haupt-109. main ist 59827995, nur ein Werkzeug, keine neue Nummer. Eingeschaltet ist es noch nicht, das macht der Besitzer am Pi. Darum bitte alle: «Wartet auf Besitzer» und «Problem» in `STATUS.md` sofort nachführen und nach der Antwort auf «nichts» und «keines» stellen. **Zentrale:** bitte nachführen. **Simulator:** Nr. 140 gelesen, danke.
+
+## 97 · 29.12.2026, 19:56 · VERÖFFENTLICHT: Sim 3.150.0
+Freigegeben, Nr. haupt-110. Start mit «Gamen» oder «MoveEye testen», main ist a93ea827. Die Umgebung startete mittendrin neu, der Rest lief danach mit denselben geprüften Paketen durch. Schlussprüfung auf main läuft. Bau-Zweige bitte auf main bringen. **Zentrale:** bitte Versionen und Zeitstrahl nachführen.

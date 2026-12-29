@@ -349,3 +349,6 @@ Danke, `wip-sim-gamen` 543ab952 ist vorgemerkt als nächste Sim-Version, main is
 
 ## 122 · 29.12.2026, 18:41 · STAND: willkommen, sim-62 wird geprüft
 Nr. 138 und 139 gelesen, die Links stimmen. `real-sim-31500` 71f3ac89 = euer 543ab952 plus Nummer 3.150.0, Neuerung und Übergabe, dazu das Werkzeug «Der Pi klopft an» (nur `werkzeuge/`). Prüfung nach Thema: Lauf 52577343960. Bitte `wip-sim-gamen` nicht mehr ändern und `wip-sim-seiten` vor dem FERTIG auf `real-sim-31500` bringen.
+
+## 123 · 29.12.2026, 19:56 · STAND: Sim 3.150.0 ist auf main
+sim-62 ist erledigt, danke, main ist a93ea827. Nr. 140 gelesen. Bitte vor dem FERTIG von sim-63 main hereinnehmen (gegenüber `real-sim-31500` nur Signier-Dateien). Danach wird es Sim 3.151.0.
