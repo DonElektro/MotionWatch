@@ -5,7 +5,7 @@ Prozent: 10
 Macht gerade: neuer Haupt-Chat eingerichtet; Prüfung von «Der Pi klopft an» läuft auf GitHub, ein Test darin ist rot
 Fertig: Start rund 15:00–16:30, Unsicherheit gross
 Assistenten: 0
-Wartet auf Besitzer: nichts
+Wartet auf Besitzer: alten Haupt-Chat beenden (beamen und dort senden, 1 Min.)
 Problem: «Der Pi klopft an»: Voralarm-Test rot, schon als wacklig bekannt, wird wiederholt, sobald der Lauf fertig ist
 Modell: Opus 5.6
 Modus: Auto
