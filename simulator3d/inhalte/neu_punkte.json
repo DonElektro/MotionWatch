@@ -1,6 +1,37 @@
 {
- "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0 bis 3.150.0: zum Korrekturlesen.",
+ "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0 bis 3.151.0: zum Korrekturlesen.",
  "sim": {
+  "3.151.0": {
+   "punkte": [
+    {
+     "id": "menues_seiten",
+     "ziel": {
+      "sim_einstellung": "hour"
+     },
+     "name": {
+      "de": "Menüs als Seiten",
+      "en": "Menus as pages",
+      "fr": "Menus en pages",
+      "it": "Menu a pagine",
+      "rm": "Menus sco paginas"
+     },
+     "text": {
+      "de": "Die Menüs im Bedienfeld öffnen als eigene Seiten, mit «Zurück» wie am Handy. Zuerst siehst du das Wichtigste, der Rest steht unter «Mehr».",
+      "fr": "Les menus du panneau s’ouvrent sur leur propre page, avec «Retour» comme sur un téléphone. L’essentiel vient d’abord, le reste est sous «Plus».",
+      "it": "I menu del pannello si aprono come pagine proprie, con «Indietro» come sul telefono. Prima vedi l’essenziale, il resto è sotto «Altro».",
+      "rm": "Ils menus dal panel s’avran sco atgnas paginas, cun «Enavos» sco sin il telefonin. L’emprim vesas ti il pli impurtant, il rest stat sut «Dapli».",
+      "en": "The menus in the panel open as pages of their own, with «Back» like on a phone. You see the essentials first, the rest is under «More»."
+     },
+     "link": {
+      "de": "Zum Menü ›",
+      "en": "To the menu ›",
+      "fr": "Vers le menu ›",
+      "it": "Al menu ›",
+      "rm": "Tar il menu ›"
+     }
+    }
+   ]
+  },
   "3.150.0": {
    "punkte": [
     {

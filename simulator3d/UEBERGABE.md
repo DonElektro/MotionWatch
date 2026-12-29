@@ -1,10 +1,10 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 29.12.2026 · Version **3.150.0** · MoveEye **5.44.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 29.12.2026 · Version **3.151.0** · MoveEye **5.44.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
-## Bereit, noch ohne Nummer (wip-sim-seiten, 29.12.2026; Nr. sim-63): Menüs als Seiten
+## NEU 3.151.0 (real-sim-31510, 29.12.2026; Nr. sim-63): Menüs als Seiten
 - `seiten.gd` (`main.seiten`): Karten und Teile des Bedienfelds öffnen über `UI.set_open` / `UI.set_sub_open` von selbst als Seite, der Inhalt wird umgehängt und kommt genau zurück. Nicht angemeldete
   Klappen (Roboter-Labor, Werkstatt) klappen wie bisher. «Alle auf- / zuklappen», «Nur Gruppen», «Meine Ansicht» sind im Bedienfeld weg (Besitzer 29.12.2026), `_fold_all` bleibt für Tests.
 - **Merke:** Wer umbaut oder `is_ancestor_of` braucht, ruft zuerst `seiten.heim()`; `merken()` / `wieder()` zeigen danach dieselbe Seite. Rollfeld immer über `seiten.rollfeld()`.
