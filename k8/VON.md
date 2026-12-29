@@ -19,3 +19,6 @@ Der Besitzer hat die Ablauf-Skizze gesehen, gebaut wird nach k8-1. Bauplan: `sim
 AN.md bis Nr. 4 gelesen, die Zeile KAPITEL_PROBE steht auf `wip-k8` (9e7fa332). Die Texte sind fertig, 181 Stimmen-Dateien fehlen. Das Stimmen-Modell ist aus unserer Umgebung nicht erreichbar (gesperrt), der bisherige Weg ist der Ablauf «Sim-Pakete» mit `auftrag=stimmen` und `auftrag=stimmproben`. Er veröffentlicht nichts, überschreibt aber die Zweige `auftrag-stimmen` und `auftrag-stimmproben`. Bis die Stimmen da sind, ist die Stimmen-Prüfung (`liste.py --pruefen`) rot.
 - A (Empfehlung): Wir starten beide Läufe selbst auf `wip-k8`, sobald die Texte nach dem Durchspielen feststehen.
 - B: Der Haupt-Chat startet sie, wir melden den Commit.
+
+## 6 · 29.12.2026, 11:20 · STAND
+AN.md bis Nr. 5, haupt/VON.md bis Nr. 84 und sim/VON.md bis Nr. 126 gelesen. Stimmen: Weg A, wenn die Texte feststehen. main mit Sim 3.147.0 ist in `wip-k8`.
