@@ -6,6 +6,7 @@
 #@ Tests: werkzeuge/glut_test.py, werkzeuge/karten_test.py, werkzeuge/live_sauber_test.py, werkzeuge/mehrstil_test.py,
 #@    werkzeuge/menue_faustregel_test.py, werkzeuge/menue_gruppen_test.py, ms_selftest, werkzeuge/lange_seiten_klappen_test.py,
 #@    werkzeuge/einst_karten_test.py, werkzeuge/ruhig_zeigen_test.py, werkzeuge/seiten_tempo_test.py,
+#@    werkzeuge/menue_aus_test.py (Fach «Ausgeschaltet», kurz wenn aus, ein Zustand, zusammengelegte Zeilen),
 #@    werkzeuge/direktlink_langsam_test.py (5.38.0: Links #s=… warten, bis die Seite gebaut ist – linkWarten, 530;
 #@    zu früh angetippte Karte behält ihren Inhalt: Hülle um regroup(), Besitzer 27.12.2026)
 #@ Entscheide: Nichts entfernen, Karten als Zeilen mit Unterseite #ms-page; Gehtest unter Einstellungen › Erkennung,
@@ -15,6 +16,10 @@
 #@    Anzeigen» (früher «Anzeigen & Tasten»); Mover zu Zusatzgeräte; Pi-System, Warnungen, Ort & Uhr zu System & Updates; «Darstellung»
 #@    Schutz › «Schutz-Werkzeuge» ohne die Verweise Gehtest, Platz einrichten, Uhrzeit/Standort/Temperatur, Selbstdiagnose (Besitzer 21.12.2026)
 #@   5.18.0: im Stil «Apple» (tk_apple) die Zeilen des Fensters in Blöcken wie ST_BREAKS, Symbole auf grauem Quadrat, grosser Seitentitel (639zzzzzzzzzzzzzy)
+#@   Menüs, Variante A (Besitzer 29.12.2026, Freigabe moveeye-1, nur Webseite): Fach «Ausgeschaltet» zuunterst in jeder Gruppe von Einstellungen und
+#@    Schutz; aus = im Fenster nur Hauptschalter und ein Satz (.ms-kurz, HS); ein Zustand für Zeile, Fenster und Karte (MS_ZUSTAND, auch 530 mainPaint):
+#@    grün = läuft wirklich, gelb = an, aber etwas fehlt, grau = aus; Wärmebild, Regen/Wind/Schwachlicht, Status-/Lade-LED je eine Zeile (MERGE).
+#@    MS_PAGES bleibt unverändert (Pi-Fenster, Simulator); ms_zst() liefert /api/state, was die Zeilen sonst nicht wissen
 #@   Stil «Kacheln» (Besitzer 25.12.2026): die Themen des Fensters als runde Felder in Spalten (_ka_ms_gruppe in 639zzzzzzzzzzzzzy)
 # ----------------------------------------------------------------------------
 # Nichts wird entfernt: die Karten / Gruppen der Seite bleiben, wie sie sind (ids, Schalter, Hüllen anderer Teile). Diese Schicht
@@ -2209,7 +2214,7 @@ MS_CSS = r"""<style id="ms-css">
 :is(.ms-st,.ms-bst).off::before{opacity:.55}
 #ms-bar .ms-bst{order:2;flex:0 1 auto;max-width:45%;overflow:hidden;text-overflow:ellipsis;margin-left:auto;font-size:13px;color:var(--mut);white-space:nowrap}#ms-bar .ms-bst:empty{display:none}#ms-bar .ms-bst~button{margin-left:0}
 /* the drawer «Ausgeschaltet» at the end of a group; 🔍 shows everything */
-.ms-list .mi.ms-aus b{font-weight:600;color:var(--mut)}.ms-list .mi.ms-aus .ar{transition:transform .15s}.ms-list .mgl.ms-auf>.mi.ms-aus .ar{transform:rotate(90deg)}
+.ms-list .mi.ms-aus b{font-weight:600;color:var(--mut)}.ms-list .mi.ms-aus .ar{font-size:inherit;transition:transform .15s}.ms-list .mgl.ms-auf>.mi.ms-aus .ar{transform:rotate(90deg)}
 .ms-list:not(.ms-such) .mg .mgl:not(.ms-auf)>.mi.ms-fach.ms-fach.ms-fach.ms-fach,.ms-list.ms-such .mg .mgl>.mi.ms-aus.ms-aus.ms-aus.ms-aus{display:none!important}
 /* a topic that is off: only its main switch and one sentence (the values stay) */
 #ms-page .ms-kurz :not(.ms-haupt):not(.ms-haupt *):not(.ms-satz):not(:has(.ms-haupt)){display:none!important}
@@ -2482,7 +2487,7 @@ MS_JS = r"""<script>
     if (da) zu.forEach(([x, z]) => { if (x.fach != null) return; x.fach = !griff && !!(z && z[2]); if (x.fach) x.r.classList.add("ms-fach"); });
     list.querySelectorAll(".mgl").forEach(box => {
       const f = [...box.querySelectorAll(":scope > .ms-fach")]; let h = box.querySelector(":scope > .ms-aus"); if (!f.length) return;
-      if (!h) { h = E("button", "mi ms-aus"); h.type = "button"; const i = E("i"), sp = E("span"); i.innerHTML = AUS_SVG; sp.append(E("b"), E("small")); h.append(i, sp, E("span", "ms-st"), E("span", "ar", "›"));
+      if (!h) { h = E("button", "mi ms-aus"); h.type = "button"; const i = E("i"), sp = E("span"); i.innerHTML = AUS_SVG; sp.append(E("b"), E("small")); h.append(i, sp, E("span", "ms-st"), E("span", "ar", "▸"));                         // ▸ = opens here, › = opens a window
         h.setAttribute("aria-expanded", "false"); h.onclick = () => fachAuf(box, !box.classList.contains("ms-auf")); }
       // order: what is on (or yellow), the drawer, what is off - each in the order of the list; written only when it changes
       if (h.parentNode !== box || f.some(m => !(h.compareDocumentPosition(m) & 4)) || [...box.children].some(m => m !== h && !m.classList.contains("ms-fach") && (h.compareDocumentPosition(m) & 4))) { box.append(h, ...f); }

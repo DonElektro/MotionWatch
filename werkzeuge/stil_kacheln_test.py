@@ -76,6 +76,12 @@ def setzen(base, **werte):
     oeffner(base).open(rq, timeout=30).read()
 
 
+def einschalten(base, key):
+    """29.12.2026 (moveeye-1): a topic that is off shows only its main switch - the fields of its window need it on"""
+    rq = urllib.request.Request(base + "/api/set", data=json.dumps({"key": key, "value": True, "lang": "de"}).encode(), headers={"Content-Type": "application/json"})
+    oeffner(base).open(rq, timeout=30).read()
+
+
 PUNKTE = """() => [...document.querySelectorAll('main .mgl > .mi')].map(m => (m.getAttribute('href') || m.id || m.dataset.ms || '') + ' | ' +
   ((m.querySelector('b') || {}).textContent || '').trim() + ' | ' + ((m.querySelector('small') || {}).textContent || '').trim() + (m.hidden ? ' | versteckt' : ''))"""
 ZUSTAND = """() => { const D = document.documentElement, vis = e => e.getClientRects().length > 0;
@@ -474,6 +480,7 @@ def main():
                 K = kontrast(pg)
                 pruef(len(K) > 20 and K[0][0] >= 4.5, "%s Einstellungen: Kontrast mindestens 4,5 (%d Texte, kleinster %s)" % (n, len(K), K[:3]))
                 pg.set_viewport_size({"width": 390, "height": 844})
+                einschalten(base, "timelapse_on")
                 laden(pg, "/settings#s=sec%3ATimelapse", 3.5)
                 try:
                     pg.wait_for_function("() => { const P = document.getElementById('ms-page'); return !!P && P.querySelectorAll('.blk label.row.tg.k-breit').length > 0 && !!document.querySelector('#ms-bar [data-ks]'); }", timeout=8000)
@@ -490,12 +497,12 @@ def main():
                     pruef(len(f["regler"]) >= 5 and all(r[0] >= f["breite"] - 2 and r[1] == "22px" for r in f["regler"]), "%s: Regler als ganze Zeilen (%d)" % (n, len(f["regler"])))
                     pruef(f["seite"] <= 1, "%s: Fenster ohne seitliches Scrollen" % n)
                     if not hell:
-                        vor = S[0][4]
-                        pg.click("#ms-page .blk > label.row.tg >> nth=0"); pg.wait_for_timeout(900)
+                        vor = S[1][4]                                  # (not the main switch: off = the short view)
+                        pg.click("#ms-page .blk > label.row.tg >> nth=1"); pg.wait_for_timeout(900)
                         f2 = pg.evaluate(FENSTER)
-                        pruef(bool(f2) and f2["schalter"][0][4] != vor, "Feld antippen schaltet um (%s -> %s)" % (vor, f2 and f2["schalter"][0][4]))
-                        pg.click("#ms-page .blk > label.row.tg >> nth=0"); pg.wait_for_timeout(900)
-                        pruef(pg.evaluate(FENSTER)["schalter"][0][4] == vor, "nochmals antippen: wieder wie vorher")
+                        pruef(bool(f2) and f2["schalter"][1][4] != vor, "Feld antippen schaltet um (%s -> %s)" % (vor, f2 and f2["schalter"][1][4]))
+                        pg.click("#ms-page .blk > label.row.tg >> nth=1"); pg.wait_for_timeout(900)
+                        pruef(pg.evaluate(FENSTER)["schalter"][1][4] == vor, "nochmals antippen: wieder wie vorher")
                     pg.set_viewport_size({"width": 390, "height": 1700}); pg.wait_for_timeout(500)
                     K = kontrast(pg)
                     pruef(len(K) > 10 and K[0][0] >= 4.5, "%s Zeitraffer: Kontrast mindestens 4,5 (%d Texte, kleinster %s)" % (n, len(K), K[:3]))

@@ -2233,6 +2233,7 @@ function mainPaint(j) {
   document.querySelectorAll("#settings details.sub, #settings details.grp").forEach(d => {
     let on = null;
     if (d.classList.contains("sub")) on = val(d.dataset.view);
+    else if (window.MS_ZUSTAND && MS_ZUSTAND(d.dataset.view) !== undefined) on = val(d.dataset.view);        // a whole group as one row («Passwort & Benutzer»)
     else if (d.dataset.main) on = val(d.dataset.main);
     else { const subs = [...d.querySelectorAll(":scope > details.sub")].map(x => val(x.dataset.view)).filter(x => x !== null); on = subs.length ? an(subs.some(x => !x[2])) : null; }
     try { d.classList.toggle("mon", !!on && on[1] === "on"); d.classList.toggle("moff", !!on && !!on[2]); } catch (e) {}

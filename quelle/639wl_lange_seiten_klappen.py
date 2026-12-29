@@ -168,19 +168,24 @@ window.addEventListener("hashchange", jump);
 _HELP_LK = {
     "de": "<b>Einklappen:</b> lange Seiten (Anleitung, Einstellungen, Schutz ab «Bei Alarm», Morse, Blinki, Bauen) sind in Bereiche eingeklappt – den Titel mit ▸ "
           "antippen öffnet ihn. Der Browser merkt sich, was offen ist; beim Drucken / PDF ist alles offen. In der Anleitung sucht das Feld oben in "
-          "allen Kapiteln und öffnet die Treffer (Ctrl+F findet zugeklappte Kapitel nicht).",
+          "allen Kapiteln und öffnet die Treffer (Ctrl+F findet zugeklappte Kapitel nicht)."
+          " <b>Ausgeschaltetes</b> liegt in Einstellungen und Schutz zuunterst in jeder Gruppe im Fach «Ausgeschaltet»; ein Thema, das aus ist, zeigt nur seinen Schalter, beim Einschalten erscheint der Rest. Der Punkt neben einem Thema: grün = läuft, gelb = an, aber etwas fehlt (z. B. kein Mikrofon), grau = aus.",
     "en": "<b>Folding:</b> long pages (manual, settings, protection from «At an alarm» on, Morse, Blinki, Build) are folded into parts – tap the title with ▸ to open it. "
           "The browser remembers what is open; when printing / PDF everything is open. In the manual the field on top searches all chapters and "
-          "opens the hits (Ctrl+F does not find folded chapters).",
+          "opens the hits (Ctrl+F does not find folded chapters)."
+          " <b>What is off</b> lies at the end of each group of the settings and the protection in the drawer «Switched off»; a topic that is off shows only its switch, switching it on brings back the rest. The dot beside a topic: green = works, yellow = on, but something is missing (e.g. no microphone), grey = off.",
     "fr": "<b>Replier :</b> les longues pages (manuel, réglages, protection à partir de « En cas d’alarme », morse, Blinki, Construire) sont repliées en parties – toucher le "
           "titre avec ▸ pour l'ouvrir. Le navigateur se souvient de ce qui est ouvert ; à l'impression / en PDF, tout est ouvert. Dans le manuel, "
-          "le champ en haut cherche dans tous les chapitres et ouvre les résultats (Ctrl+F ne trouve pas les chapitres repliés).",
+          "le champ en haut cherche dans tous les chapitres et ouvre les résultats (Ctrl+F ne trouve pas les chapitres repliés)."
+          " <b>Ce qui est désactivé</b> se trouve à la fin de chaque groupe des réglages et de la protection, sous « Désactivés » ; un thème désactivé ne montre que son interrupteur, l’activer fait réapparaître le reste. Le point à côté d’un thème : vert = fonctionne, jaune = activé, mais il manque quelque chose (p. ex. pas de microphone), gris = désactivé.",
     "it": "<b>Comprimere:</b> le pagine lunghe (manuale, impostazioni, protezione da «In caso di allarme», Morse, Blinki, Costruire) sono chiuse in parti – toccare il "
           "titolo con ▸ per aprirla. Il browser ricorda cosa è aperto; in stampa / PDF è tutto aperto. Nel manuale il campo in alto cerca in tutti "
-          "i capitoli e apre i risultati (Ctrl+F non trova i capitoli chiusi).",
+          "i capitoli e apre i risultati (Ctrl+F non trova i capitoli chiusi)."
+          " <b>Ciò che è spento</b> si trova alla fine di ogni gruppo delle impostazioni e della protezione, sotto «Spenti»; un tema spento mostra solo il suo interruttore, accendendolo riappare il resto. Il punto accanto a un tema: verde = funziona, giallo = acceso, ma manca qualcosa (p. es. nessun microfono), grigio = spento.",
     "rm": "<b>Plegar:</b> paginas lungas (instrucziun, parameters, protecziun a partir da «En cas d’alarm», morse, Blinki, Construir) èn plegadas en parts – tutgar il "
           "titel cun ▸ l'avra. Il navigatur sa regorda tge ch'è avert; cun stampar / PDF è tut avert. En l'instrucziun tschertga il champ "
-          "survart en tut ils chapitels ed avra ils resultats (Ctrl+F na chatta betg chapitels plegads).",
+          "survart en tut ils chapitels ed avra ils resultats (Ctrl+F na chatta betg chapitels plegads)."
+          " <b>Quai ch’è deactivà</b> è a la fin da mintga gruppa dals parameters e da la protecziun, sut «Deactivads»; in tema deactivà mussa mo ses interruptur, cun activar cumpara puspè il rest. Il punct sper in tema: verd = funcziuna, mellen = activ, ma insatge manca (p.ex. nagin microfon), grisch = deactivà.",
 }
 
 
