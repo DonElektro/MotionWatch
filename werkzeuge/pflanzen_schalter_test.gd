@@ -247,7 +247,7 @@ func _menue(name_: String, fenster: Callable, pad: bool) -> void:
 	ok("Pausenmenü %s: Controller ✚ ← ← A wählt «Aus»" % name_, main.pflanzen_spiel == "aus" and gilt("aus"), werte())
 	# von oben her erreichbar: vom ersten Knopf des Menüs nur mit ✚ ↓
 	main.padmap.focus_first(fenster.call())
-	var da := false
+	var da: bool = root.gui_get_focus_owner() != null and z.is_ancestor_of(root.gui_get_focus_owner())   # (sim-62: auf der Seite «Bild» zuoberst)
 	for i in 14:
 		await _taste(13)
 		var fo := root.gui_get_focus_owner()
