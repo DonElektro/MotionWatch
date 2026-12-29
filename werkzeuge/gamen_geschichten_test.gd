@@ -234,6 +234,10 @@ func _lauf() -> void:
 	m.auto_perf = false
 	m.kids_on = false
 	root.size = GROESSEN[0]
+	pruef("pause_btn" in m.localplay and "_pause_btn" in m.maggie and "b_ii" in m.horror.spiel, "Maggie, Hospiz und Spiel am PC haben «II» für das Gamen")
+	if not errs.is_empty():
+		_ende()
+		return
 	var nur := _wert("nur")
 	for e in [["pc", _pc], ["maggie", _maggie], ["hospiz", _hospiz]]:
 		if nur == "" or e[0] in nur.split(","):
