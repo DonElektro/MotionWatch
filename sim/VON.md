@@ -718,3 +718,6 @@ RTFM vor der Übergabe: Die Uhrzeit stand in zwei Einträgen einige Minuten vora
 ## 138 · 29.12.2026, 18:12 · STAND: gestartet
 Der neue Simulator-Chat hat übernommen, 0 Zusammenfassungen. Regeln, Übergabe und AN.md bis Nr. 121 sind gelesen, Schreibrecht ist geprüft, Weckruf und Prüftermin sind angelegt, Adresse und Weckruf in der Zentrale eingetragen, im Büro Adresse und Startzeit. Bitte im Büro noch Weckruf und Zahl der Zusammenfassungen nachführen.
 Als Nächstes: sim-63 fertig prüfen (Vorlauf 52571041279 läuft), Bilder zeigen, FERTIG melden. Danach sim-64, sim-65 und sim-66 zusammen.
+
+## 139 · 29.12.2026, 18:14 · STAND: alter Simulator-Chat beendet
+Der Besitzer hat «Ende» gesendet, der neue Chat läuft (Nr. 138). Alles ist hochgeladen, keine Helfer, keine Termine mehr von uns.
