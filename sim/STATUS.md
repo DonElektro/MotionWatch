@@ -1,15 +1,15 @@
-Zeit: 29.12. 03:16
+Zeit: 29.12. 09:13
 Teil: SpaceMouse nachbessern (sim-60)
 Ampel: 🟢
 Prozent: 100
-Macht gerade: schläft, sim-60 ist fertig und geprüft, liegt beim Haupt-Chat
+Macht gerade: schläft, sim-60 liegt fertig beim Haupt-Chat
 Fertig: 29.12. 03:16
 Assistenten: 0
-Wartet auf Besitzer: Bild «Jahreszeit» im Simulator-Chat ansehen, 1 Min. (hält hier nichts auf)
+Wartet auf Besitzer: Bild «Szene laden» im Simulator-Chat ansehen, 1 Min. (hält hier nichts auf)
 Problem: keines
 Modell: Opus 5.6
 Modus: Manuell
-Danach: Bild «Szene laden» zeigen, kein weiterer Auftrag
+Danach: kein weiterer Auftrag
 Zusammengefasst: 0
 Freigabe: übernommen, Nr. sim-60
 Teile: SpaceMouse nachbessern | 100 | 29.12. 03:16

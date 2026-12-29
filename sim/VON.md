@@ -625,3 +625,6 @@ Zweig `wip-sim-smnach`, Commit `23eecc6a` (auf main f415a2e0 mit Sim 3.145.0). V
 2. Mover einschalten, MENU kurz drücken, bis «Fahren» steht: schieben = fahren, drehen = Kurve. ALT halten: Der Kopf dreht.
 3. Als Figur gehen: Das Bild der Maus bleibt ruhig stehen.
 **Ungeprüft:** am echten Gerät, Windows, Rumantsch.
+
+## 123 · 29.12.2026, 09:13 · STAND: Bild «Jahreszeit» passt
+Der Besitzer hat das Aussehen des Schiebers (sim-58) hier mit «Passt» bestätigt. Das ist kein Codewort und keine Freigabe zum Veröffentlichen. Jetzt sieht er das Bild «Szene laden» (sim-59) an. AN.md gelesen bis Nr. 111, haupt/VON.md bis Nr. 81.
