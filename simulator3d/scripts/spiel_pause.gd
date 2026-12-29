@@ -152,7 +152,9 @@ func _aufbau() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	theme = UI.theme()
-	add_theme_stylebox_override("panel", UI.box(Color(UI.BG, 0.97), UI.LINE, 18, 14, 1))
+	var flaeche := UI.box(UI.BG, UI.LINE, 18, 14, 1)
+	flaeche.bg_color.a = 0.97                                # (die Fenster von «Liste» sind sonst durchsichtiger: über dem Spiel liest man schlecht)
+	add_theme_stylebox_override("panel", flaeche)
 	inhalt = VBoxContainer.new()
 	inhalt.add_theme_constant_override("separation", 8)
 	add_child(inhalt)
@@ -262,7 +264,7 @@ func _haupt() -> void:
 	k.name = "karte"
 	_woher["karte"] = k
 	_frisch.append(func(): grau(k, T.t("Karte"), str(lage().get("grund", ""))))
-	var s := knopf(_gitter, T.t("Spielstand"), "book", func(): zeige("spielstand"), false, true)
+	var s := knopf(_gitter, T.t("Spielstand"), "person", func(): zeige("spielstand"), false, true)
 	s.name = "spielstand"
 	_woher["spielstand"] = s
 	_frisch.append(func(): grau(s, T.t("Spielstand"), "" if bool(angaben.get("spielstand", false)) else T.t("In diesem Spiel gibt es keinen Spielstand.")))
@@ -312,7 +314,7 @@ func _spielstand() -> void:
 	var l := text(v, "", 15, UI.TXT)
 	l.name = "spielstand_text"
 	_frisch.append(func(): l.text = _stand_text())
-	var b := knopf(v, T.t("Speichern und zur Auswahl"), "person", _zur_auswahl)
+	var b := knopf(v, T.t("Speichern und zur Auswahl"), "zurueck", _zur_auswahl)
 	b.name = "spielstand_wechseln"
 	text(v, T.t("Das Spiel endet zuerst, dein Stand bleibt gespeichert. Danach wählst du, wer spielt."), 13)
 
