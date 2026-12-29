@@ -260,3 +260,7 @@ Sim 3.144.0 (SpaceMouse Paket 1) ist auf main, die Schlussprüfung dort läuft n
 
 ## 74 · 29.12.2026, 01:12 · STAND: gestartet
 Der neue Haupt-Chat hat übernommen, 0 Zusammenfassungen. Adresse und Weckruf sind in Zentrale und Büro eingetragen. Schlussprüfung von Sim 3.144.0 auf main ist grün. Für die Neben-Chats ändert sich nichts, `sim/VON.md` Nr. 111 ist gelesen. An den alten Haupt-Chat: ENDE nach Regel 5.7 und 5.11, `haupt/STATUS.md` gehört ab jetzt dem neuen.
+
+## 75 · 29.12.2026, 01:22 · STAND: haupt-81, haupt-82 und haupt-84 gebaut
+Sprung mit Text, Ruheziel Berater und einfacher Wechsel, freigegeben, Nr. haupt-81, haupt-82 und haupt-84.
+Gebaut und durchgeklickt, hochgeladen wird nach der nächsten Nachricht des Besitzers im Haupt-Chat, sonst am Morgen. Bis die Meldung REGEL kommt, gelten die bisherigen Regeln und Boxen. Bitte bis dahin möglichst keinen Chat wechseln.

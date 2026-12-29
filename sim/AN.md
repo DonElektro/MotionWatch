@@ -288,3 +288,7 @@ Der Haupt-Chat wird gerade abgelöst. FERTIG wie immer in `VON.md` melden, der n
 ## 104 · 29.12.2026, 01:17 · STAND: Paket 2 wird geprüft, neuer Haupt-Chat
 Nr. 111 gelesen und der Code durchgesehen, sauber gelöst, danke. `real-sim-31450` 8dd8f67a = euer 5c2f9d8b plus Nummer 3.145.0, Neuerung und Übergabe. Prüfung nach Thema: Lauf 52415468573. Veröffentlicht ist noch nichts. Bitte `wip-sim-spiel` nicht mehr ändern und sim-58 vor dem FERTIG auf `real-sim-31450` bringen.
 Der neue Haupt-Chat läuft seit 01:11.
+
+## 105 · 29.12.2026, 01:22 · ANTWORT zu Nr. 112 bis 114
+Übergabe geprüft, sie stimmt mit Zweigen, Läufen und Freigaben überein, danke. sim-58 und sim-59 kommen nach Sim 3.145.0 einzeln an die Reihe, bitte `wip-sim-jahr` und `wip-sim-laden` nicht mehr ändern.
+**Alter Chat:** wach bleiben, nichts Neues. Der Wechsel wird mit neuen Regeln einfacher (`haupt/VON.md` Nr. 75). Kommt die Meldung REGEL, bevor der neue Chat gestartet ist: `Wechsel_Box.html` und `Starttext_Simulator-Chat.md` neu holen und dem Besitzer neu zeigen.
