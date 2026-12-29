@@ -133,7 +133,7 @@ const ZURUFE := {
 	"maggie_gefangen": ["Hab sie!", "lia"],
 	# 7 the scratched signs (kit_k8_ritz.gd)
 	"ritz_1": ["Ein Kreis. Sonst nichts.", "figur"],
-	"ritz_2": ["Drei Punkte, schön in einer Reihe.", "figur"],
+	"ritz_2": ["Drei Punkte, dicht beisammen.", "figur"],
 	"ritz_3": ["Ein Strich. Er zeigt nach oben.", "figur"],
 	"ritz_falsch": ["Es knirscht, aber es geht nicht auf. Einer steht noch falsch.", "lia"],
 	# 8 the crumbling wall
