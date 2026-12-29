@@ -354,14 +354,15 @@ func _mover() -> void:
 	ok("im Mover: Leiste weg, «II» da", ex.on and not ex.person_on() and not ex.visible and p.ruhe.knopf.visible)
 	var a: Vector3 = main.rig.position
 	await taste(KEY_W)
-	await wait(1.5)
+	await bis(func(): return a.distance_to(main.rig.position) > 0.3, 20.0)   # (der Mover rechnet mit der echten Uhr)
 	await taste(KEY_W, false)
 	ok("W fährt den Mover", a.distance_to(main.rig.position) > 0.3)
 	await wait(0.5)
 	await tippen(KEY_ESCAPE)
 	a = main.rig.position
 	await taste(KEY_W)
-	await wait(0.8)
+	var t0 := Time.get_ticks_msec()
+	await bis(func(): return Time.get_ticks_msec() - t0 > 1500, 3.0)
 	await taste(KEY_W, false)
 	ok("Pause: der Mover steht", p.pause.offen() and a.distance_to(main.rig.position) < 0.05)
 	ok("Pause im Mover: Tempo ist da", finde(p.pause.fenster, "tempo") != null)
