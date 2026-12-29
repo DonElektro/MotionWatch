@@ -196,15 +196,17 @@ func _frei() -> void:
 	var ex = main.explore
 	var p = ex.person
 	main.ex_blinki = false
+	main.ex_mw_sieht = false                              # (sonst wechselt das Auge, wann immer sich der Kopf von MoveEye dreht)
 	ex.frei_erkunden()
 	await wait(1.0)
+	ok("das Auge zeigt sich beim Wechsel", p.begleiter.auge.visible)
 	ok("Kompass ganz oben (%s)" % p.sachen._kompass.position, p.sachen._kompass.visible and p.sachen._kompass.position.y <= 12.0)
 	await wait(5.0)
 	ok("die Leiste oben ist weg, auch ihr Kasten", not ex.is_visible_in_tree())
 	var k: Button = p.ruhe.knopf
 	ok("«II» oben rechts", k.visible and k.text == "II" and k.get_global_rect().end.x > 1580.0 and k.position.y < 20.0)
 	ok("«Camp», Hund-Leiste und das Bild des Sticks sind am PC weg", not p.camp.knopf.visible and not p.hund._bar.visible and main.rover_pad.modulate.a < 0.05)
-	ok("das Auge ist nach 3 s weg, solange MoveEye einen nicht sieht", not p.begleiter.auge.visible or p.begleiter.sieht)
+	ok("das Auge ist nach 3 s weg, solange MoveEye einen nicht sieht", not p.begleiter.auge.visible)
 	var b := mitte_belegt()
 	ok("die Mitte ist frei %s" % [b], b.is_empty())
 	var fl: Array = await flackert(3.0)
@@ -243,6 +245,7 @@ func _frei() -> void:
 	await wait(0.3)
 	ok("Anzeigen «Immer»: Kompass, Uhr und Auge da, die Leiste bleibt weg", p.sachen._kompass.visible and p.sachen._uhr.visible and p.begleiter.auge.visible and not ex.visible)
 	main.spiel_anzeigen = "auto"
+	main.ex_mw_sieht = true
 
 
 # ---- die Pause beim Erkunden -----------------------------------------------------------------------------------------------------
