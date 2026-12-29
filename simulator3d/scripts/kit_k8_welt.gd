@@ -99,6 +99,7 @@ func bauen(bt_, lite_ := false) -> void:
 	_waende_netz()
 	_schluchtwaende()
 	_daecher()
+	_ferne()
 	var t2 := Time.get_ticks_msec()
 	bib = Bib.new(m, bt.s, holder, bt.tal.transform)
 	_wasser()
@@ -125,12 +126,11 @@ func _h(x: float, z: float) -> float:
 
 
 func _bergtal_weg() -> void:
-	"""the Bergtal is not drawn while one is behind the rock wall - except the ring of far mountains"""
+	"""the Bergtal is not drawn while one is behind the rock wall (its ring of far
+	mountains neither: from up here its peaks are bare triangles - _ferne() draws ours)"""
 	for c in bt.tal.get_children():
 		if c == self or c == holder or not (c is Node3D) or str(c.name).begins_with("kit_") or str(c.name).begins_with("maggie"):
 			continue
-		if c is MeshInstance3D and (c as MeshInstance3D).get_aabb().size.x > 5000.0 and (c as MeshInstance3D).mesh != Bt._apron_mesh:
-			continue                                         # (_far_mountains: 7,8 km wide)
 		if not (c as Node3D).visible:                            # hidden already - but the Bergtal may show it again (_bleibt_weg)
 			_lauer.append(c)
 			continue
@@ -230,7 +230,7 @@ func _dunkel(p: Vector2) -> float:
 	return G.dunkel(p)
 
 
-const C_GEROELL := Color(0.92, 0.82, 0.64)
+const C_GEROELL := Color(0.66, 0.62, 0.55)
 
 
 func _geroell(p: Vector2, s: float) -> float:
@@ -631,6 +631,45 @@ func _schluchtwaende() -> void:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED if not lite else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			mi.visibility_range_end = SICHT
 	info_d["schlucht_dreiecke"] = tris
+
+
+func _ferne() -> void:
+	"""three chains of mountains far round the valley, paler the farther (one mesh, no light, no shadow)"""
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var c := Vector2(-1000.0, -400.0)
+	var n := 160 if lite else 420
+	for e in [[2900.0, 1010.0, 420.0, Color(0.66, 0.74, 0.85), 5.0], [1950.0, 880.0, 270.0, Color(0.52, 0.62, 0.70), 9.0], [1250.0, 780.0, 150.0, Color(0.40, 0.51, 0.47), 15.0]]:
+		var hoch := func(i: int) -> float:
+			var d := Vector2.from_angle(TAU * i / n) * float(e[4])
+			var r: float = 1.0 - absf(_nz.get_noise_2d(d.x * 6.0 + 300.0, d.y * 6.0)) * 1.7
+			return float(e[1]) + float(e[2]) * (0.75 * r * r + 0.35 * _nz.get_noise_2d(d.x * 2.0, d.y * 2.0 + 90.0)) + 14.0 * _nz2.get_noise_2d(d.x * 9.0, d.y * 9.0)
+		for i in range(n):
+			var a: float = TAU * i / n
+			var b: float = TAU * (i + 1) / n
+			var p := c + Vector2.from_angle(a) * float(e[0])
+			var q := c + Vector2.from_angle(b) * float(e[0])
+			var hp: float = hoch.call(i)
+			var hq: float = hoch.call((i + 1) % n)
+			var oben: Color = e[3]
+			oben = oben.lightened(clampf((hq - hp) / float(e[0]) * 9.0, -0.0, 0.16)) if hq > hp else oben.darkened(clampf((hp - hq) / float(e[0]) * 7.0, 0.0, 0.12))
+			var unten := (e[3] as Color).lerp(Color(0.80, 0.84, 0.86), 0.55)
+			for v in [[p, 500.0, unten], [q, 500.0, unten], [p, hp, oben], [p, hp, oben], [q, 500.0, unten], [q, hq, oben]]:
+				var o: Vector2 = v[0]
+				st.set_color(v[2])
+				st.add_vertex(Vector3(o.x, v[1], o.y))
+	var mt := StandardMaterial3D.new()
+	mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mt.vertex_color_use_as_albedo = true
+	mt.vertex_color_is_srgb = true
+	mt.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mt.disable_fog = true
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit()
+	mi.material_override = mt
+	mi.layers = 1
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	holder.add_child(mi)
 
 
 func _daecher() -> void:

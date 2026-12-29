@@ -1249,16 +1249,16 @@ func _rutsche() -> void:
 	var gr := []
 	var s0: float = G.s_bei(O.ort("rutsch_oben"))
 	var s1: float = G.s_bei(O.ort("rutsch_unten"))
-	for k in range(500 if lite else 2600):
+	for k in range(600 if lite else 4200):
 		var s := lerpf(s0 + 3.0, s1 + 8.0, rng.randf())
 		var p: Vector2 = G.punkt(s, rng.randf_range(-9.0, 9.0))
 		if G.abstand(p.x, p.y) < 0.1:
 			continue
 		var am := smoothstep(0.0, 3.5, G.pfad_d(p))
-		var g := rng.randf_range(0.07, 0.2) + 0.35 * am * pow(rng.randf(), 4.0)
+		var g := rng.randf_range(0.07, 0.22) + 0.5 * am * pow(rng.randf(), 4.0)
 		var xf := Transform3D(Basis.from_euler(Vector3(rng.randf_range(-0.4, 0.4), rng.randf() * TAU, rng.randf_range(-0.4, 0.4))).scaled(Vector3(g, g * 0.75, g)), Vector3(p.x, G.boden(p.x, p.y) - g * 0.1, p.y))
 		(gr if g > 0.24 else kl).append(xf)
-	var hell: Material = fels_l if lite else Streu.rock_mat(m, Color(0.50, 0.42, 0.30), false)
+	var hell: Material = fels_l if lite else Streu.rock_mat(m, Color(0.52, 0.46, 0.36), false)
 	w._mm(_stein_netz(0, Vector3(1.0, 0.8, 0.9)), kl, hell, 60.0)
 	w._mm(Streu.rock_mesh("karst1"), gr, hell, 90.0, true)
 	# trees the last slide took with it
@@ -1653,6 +1653,7 @@ func _hoehle() -> void:
 	mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mt.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	mt.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mt.disable_fog = true
 	_netz(st, Vector3.ZERO, mt, 60.0, false).layers = 1
 	# where they sat: a hearth, flat stones round it
 	var fe := c + Vector2(3.4, 4.2)

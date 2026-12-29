@@ -17,9 +17,9 @@ const ORTE := [
 	["ritz_1", [-1109.0, -582.0], "ritz_1"], ["gabel2", [-1103.0, -588.0], [-1097.0, -605.0]], ["pfad2", [-1079.0, -622.0], [-1086.0, -640.0]], ["bach", [-1120.0, -624.0], [-1117.0, -640.0]], ["ritz_2", [-1100.0, -693.0], [-1090.0, -693.5]],
 	["tor", [-1080.0, -735.5], "ritz_tor"], ["drehsteine", [-1072.5, -734.5], "drehstein_2"], ["griffe", [-1016.0, -731.0], "griffe_oben"], ["griffe_nah", [-1004.5, -734.0], "griffe_3"], ["griffe_oben", [-994.0, -737.5], [-978.0, -748.0]],
 	["regenbogen", [-908.0, -739.0], [-898.0, -737.0]], ["bruecke", [-931.0, -808.0], "bruecke_unten"], ["bruecke_mitte", [-917.0, -823.0], "bruecke_b"], ["bruecke_seite", [-928.0, -820.0], [-906.0, -833.0]],
-	["hoehle", [-765.0, -813.0], [-748.0, -823.0]], ["hoehle_innen", [-737.0, -829.0], "wandkarte"], ["hoehle_zeichen", [-728.0, -831.0], "hoehle_zeichen"], ["oben_bruecke", [], []], ["oben_tor", [], []]]
+	["hoehle", [-765.0, -813.0], [-748.0, -823.0]], ["hoehle_innen", [-737.0, -829.0], "wandkarte"], ["hoehle_zeichen", [-728.0, -831.0], "hoehle_zeichen"], ["oben_bruecke", [], []], ["oben_tor", [], []], ["oben_hoehle", [], []]]
 # seen from the air: [from x, over the ground, z, to x, y over the ground, z]
-const OBEN := {"oben_bruecke": [-955.0, 34.0, -800.0, -908.0, 0.0, -832.0], "oben_tor": [-1100.0, 40.0, -770.0, -1062.0, 0.0, -735.0]}
+const OBEN := {"oben_bruecke": [-955.0, 34.0, -800.0, -908.0, 0.0, -832.0], "oben_hoehle": [-790.0, 34.0, -780.0, -745.0, 0.0, -826.0], "oben_tor": [-1100.0, 40.0, -770.0, -1062.0, 0.0, -735.0]}
 
 var m
 var vp: SubViewport
