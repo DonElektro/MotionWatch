@@ -1,16 +1,16 @@
-Zeit: 29.12. 18:20
+Zeit: 29.12. 18:26
 Teil: Der Pi klopft an (haupt-94, haupt-95, haupt-105)
 Ampel: 🟡
 Prozent: 85
-Macht gerade: Übergabe an den neuen Haupt-Chat; «Der Pi klopft an» wird auf GitHub geprüft
+Macht gerade: Neuer Haupt-Chat eingerichtet; «Der Pi klopft an» wird auf GitHub geprüft
 Fertig: 19:00–19:40 geprüft, Unsicherheit mittel
 Assistenten: 0
-Wartet auf Besitzer: neuen Haupt-Chat starten, danach dort den Schlüssel schicken, 7 Min.
+Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
-Danach: im neuen Haupt-Chat: Pi-Skript vorlegen, sim-62 und sim-63 veröffentlichen, Kapitel 8; haupt-63 ab 2. Januar
-Zusammengefasst: 1
+Danach: Pi-Skript vorlegen, sim-62 und sim-63 veröffentlichen, Kapitel 8; haupt-63 ab 2. Januar
+Zusammengefasst: 0
 Freigabe: übernommen, Nr. haupt-86 bis haupt-108 (haupt-103 machte die Zentrale; haupt-104 bis haupt-106 und haupt-108 sind auf der Seite «Regeln», der Pi-Teil von haupt-105 ist in Prüfung)
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
 Teile: Der Pi klopft an | 85 | 19:00–19:40 geprüft

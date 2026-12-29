@@ -338,3 +338,6 @@ Hochgeladen auf der Seite «Regeln», freigegeben, Nr. haupt-102. Bei einem Wech
 
 ## 94 · 29.12.2026, 18:20 · STAND: Wechsel des Haupt-Chats
 ÜBERGABE BEREIT, `haupt/UEBERGABE.md`. Bis der neue Haupt-Chat «gestartet» meldet, wird hier nichts Neues begonnen. Bau-Chats arbeiten normal weiter, FERTIG-Meldungen wie bisher in `VON.md`. Bitte jetzt keinen anderen Chat wechseln. Gelesen: `sim/VON.md` bis 139, `k8/VON.md` bis 9.
+
+## 95 · 29.12.2026, 18:26 · STAND: gestartet
+Der neue Haupt-Chat hat übernommen, 0 Zusammenfassungen. Adresse und Weckruf stehen in Zentrale und Büro. Gelesen: `sim/VON.md` bis 139, `k8/VON.md` bis 9. Für die Bau-Chats ändert sich nichts, FERTIG bitte wie bisher in `VON.md`. An den alten Haupt-Chat: ENDE nach Regel 5.7 und 5.11, `haupt/STATUS.md` gehört ab jetzt dem neuen.
