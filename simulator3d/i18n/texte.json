@@ -8444,6 +8444,12 @@
   "rm": "viv",
   "?": "rm: Texte Spielprüfung 22.12.2026 (Korrekturlesen)"
  },
+ "Belebt": {
+  "en": "Busy",
+  "fr": "Animé",
+  "it": "Animato",
+  "rm": "Animà"
+ },
  "Belebter Campingplatz – viele Menschen": {
   "en": "Busy campsite – lots of people",
   "fr": "Camping animé – beaucoup de monde",
@@ -17856,6 +17862,12 @@
   "fr": "Itinéraire propre (tel que placé)",
   "it": "Percorso proprio (come posato)",
   "rm": "Atgna ruta (sco messa)"
+ },
+ "eigene Werte": {
+  "en": "own values",
+  "fr": "valeurs personnelles",
+  "it": "valori propri",
+  "rm": "atgnas valurs"
  },
  "eigener (Drehbereich und Pulse unten)": {
   "en": "own (turning range and pulses below)",
@@ -59384,6 +59396,12 @@
   "it": "Quanto fa %d × %d?",
   "rm": "Quant fa %d × %d?"
  },
+ "Wie viel los ist": {
+  "en": "How busy it is",
+  "fr": "Animation",
+  "it": "Quanto movimento c'è",
+  "rm": "Quant ch'i va e vegn"
+ },
  "Wie viel mal so schnell der Roboter draussen fährt wie im Labor (im Labor immer 1 ×)": {
   "en": "How many times as fast the robot drives outside as in the lab (in the lab always 1 ×)",
   "fr": "Combien de fois plus vite le robot roule dehors qu’au labo (au labo toujours 1 ×)",
@@ -62577,6 +62595,12 @@
   "fr": "«Là-haut sur l'arête ça se couvre. Fais attention à la météo.»",
   "it": "«Su in cresta si sta coprendo. Attento al tempo.»",
   "rm": "«Si sin la creesta sa stgirenta. Fa attenziun a l'aura.»"
+ },
+ "«Ruhig»: höchstens 4 Besucher aufs Mal, gut halb so oft, wenige Leute im Hintergrund. «Normal»: wie früher. «Belebt»: mehr Besuch und mehr Leute. Testläufe, Geschichten und Spiele bleiben immer gleich.": {
+  "en": "“Quiet”: at most 4 visitors at a time, a good half as often, few people in the background. “Normal”: as before. “Busy”: more visitors and more people. Test runs, stories and games always stay the same.",
+  "fr": "«Calme» : au plus 4 visiteurs à la fois, un peu plus de la moitié des visites, peu de monde en arrière-plan. «Normal» : comme avant. «Animé» : plus de visites et plus de monde. Les tests, les histoires et les jeux restent toujours pareils.",
+  "it": "«Tranquillo»: al massimo 4 visitatori alla volta, poco più della metà delle visite, poca gente sullo sfondo. «Normale»: come prima. «Animato»: più visite e più gente. Test, storie e giochi restano sempre uguali.",
+  "rm": "«Quiet»: maximalmain 4 visitaders a la giada, in pau dapli che la mesadad da las visitas, paucas persunas en il fund. «Normal»: sco pli baud. «Animà»: dapli visitas e dapli persunas. Tests, istorgias e gieus restan adina tuttina."
  },
  "«Schutz» GPIO 12 (Pin 32) · «Alarm quittieren» GPIO 26 (Pin 37) · je gegen GND, interner Pull-up. Ältere Geräte: «Schutz» GPIO 16 (Pin 36) – mit dem X1206 nie": {
   "en": "«Protection» GPIO 12 (pin 32) · «Acknowledge alarm» GPIO 26 (pin 37) · each to GND, internal pull-up. Older devices: «Protection» GPIO 16 (pin 36) – never with the X1206",

@@ -29,6 +29,7 @@ extends Node
 ## Glut-Licht, 3 statt 4 Leute am Grill, WC-Gänge / Jogger seltener.
 ## Steuerung: {"action": "ferienpark", "do": "leben"} (Info) · {"do": "aufgabe", "what": "kind" | "velo" | "zelt" | "stop" | "info"}.
 
+const Stufe := preload("res://scripts/besuch_stufe.gd")
 const T = preload("res://scripts/i18n.gd")
 const Quality = preload("res://scripts/quality.gd")
 const Waerme = preload("res://scripts/waerme.gd")
@@ -226,8 +227,8 @@ func _process(dt: float) -> void:
 		return
 	var t: float = m.now()
 	var h: float = m.hour()
-	var k: float = (1.6 if lite else 1.0) / maxf(0.1, float(m.visit_rate))
-	if m.visitors.get_child_count() + 2 > int(m.max_visitors):
+	var k: float = (1.6 if lite else 1.0) / maxf(0.1, Stufe.tempo(m))
+	if Stufe.da(m) + 2 > Stufe.hoechstens(m):
 		return
 	if (h >= 22.5 or h < 6.0) and t > _next_wc and (_wc_v == null or not is_instance_valid(_wc_v)):
 		_next_wc = t + randf_range(240.0, 540.0) * k

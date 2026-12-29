@@ -18,6 +18,7 @@ extends Node
 ##     the dog on a walk goes on a leash
 ## Settings in user://simreal.json (like realism.gd: echt_abgleich.json).
 
+const Stufe := preload("res://scripts/besuch_stufe.gd")
 var main
 const Waerme = preload("res://scripts/waerme.gd")   # 3D-4.26: the heat table (Paket P3)
 const FILE := "user://simreal.json"
@@ -866,9 +867,11 @@ func _process(dt: float) -> void:
 			lens_bird()
 		_next_bird = t + randf_range(70.0, 200.0)
 	if hard_auto and main.auto_visitors and not quiet and t > _next_hard:
-		if _next_hard > 0.0 and main.visitors.get_child_count() < int(main.max_visitors):
-			main.spawn(HARD_AUTO[randi() % HARD_AUTO.size()])
-		_next_hard = t + randf_range(90.0, 240.0) / maxf(0.25, float(main.visit_rate))
+		if _next_hard > 0.0 and Stufe.da(main) < Stufe.hoechstens(main):
+			var hk: String = HARD_AUTO[randi() % HARD_AUTO.size()]
+			if Stufe.passt(main, hk):
+				main.spawn(hk)
+		_next_hard = t + randf_range(90.0, 240.0) / maxf(0.25, Stufe.tempo(main))
 
 
 func _track_tick(t: float, dt: float) -> void:

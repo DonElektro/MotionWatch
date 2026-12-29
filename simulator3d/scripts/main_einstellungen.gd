@@ -8,6 +8,7 @@ const Kompakt := preload("res://scripts/kompakt.gd")
 const Quality := preload("res://scripts/quality.gd")
 const Stimme = preload("res://scripts/abenteuer_stimme.gd")
 const T := preload("res://scripts/i18n.gd")
+const Stufe := preload("res://scripts/besuch_stufe.gd")
 const Kacheln := preload("res://scripts/kacheln.gd")
 const Versionen = preload("res://scripts/versionen.gd")
 const Worlds := preload("res://scripts/worlds.gd")
@@ -175,6 +176,8 @@ func _register_controls() -> void:
 		sc.append([s, main.Scenes.name_of(s)])
 	var ex := {"expert": true}
 	main.add_control("select", "scene", "Szene", func(): return Worlds.world_of(main.scene), func(v): main.platz_laden(v), "Szene", {"options": sc})
+	main.add_control("select", "besuch_stufe", Stufe.TITEL, func(): return Stufe.anzeige(main), func(v): Stufe.setzen(main, str(v)), "Szene",
+			{"options": Stufe.NAMEN, "tip": Stufe.TIPP})             # Nr. sim-61: Ruhig, Normal, Belebt
 	main.add_control("toggle", "laden_zu", "Fenster nach dem Laden schliessen", func(): return main.laden_zu, func(v): main.laden_zu = bool(v), "Szene")   # Nr. sim-59
 	main.add_control("slider", "jahr_tag", "Jahreszeit", func(): return clampi(main.day_of_year(), 1, 365), func(v): main.set_jahrestag(int(v)), "Szene",
 			{"min": 1, "max": 365, "step": 1, "tip": "Sonne, Tageslänge, Pflanzen, Schnee und Belegung"})   # Nr. sim-58, ersetzt die Monatsliste
@@ -710,6 +713,7 @@ func control_set(id: String, v) -> Dictionary:
 
 func _load_settings() -> void:
 	"""the settings of the last time (simulator_settings.json in the user folder)"""
+	main.ruhig_umzug = true                                    # (bis der Merker «ruhig_start_werk» gelesen ist)
 	if not FileAccess.file_exists(main.SETTINGS_FILE):
 		return
 	var d = JSON.parse_string(FileAccess.get_file_as_string(main.SETTINGS_FILE))
@@ -736,6 +740,10 @@ func _load_settings() -> void:
 	if not d.has("pad_inv_y_werk"):                        # Besitzer 23.12.2026: ab jetzt gilt überall «Stick hoch = Blick hoch» (vorher waren
 		main.pad_inv_y = false                                 # die Grossvater-Kapitel verkehrt): EINMAL auf aus, danach gilt die eigene Wahl
 		main._settings_dirty = true
+	main.ruhig_umzug = not d.has("ruhig_start_werk")
+	if main.ruhig_umzug:                                       # Nr. sim-61 (Besitzer 29.12.2026): EINMAL «Liste» und «Ruhig», danach gilt die eigene Wahl
+		main.ui_stil = "apple"                                 # (die Statisten zieht statisten.gd _ready nach, sie haben eine eigene Datei)
+		Stufe.setzen(main, Stufe.WERK)
 	if typeof(d.get("fold_mem")) == TYPE_DICTIONARY:      # nurgruppen: the own open / closed state of the cards and parts
 		main.fold_mem = preload("res://scripts/ui_gemeinsam.gd").migrate_fold(d["fold_mem"])   # P1: «Sensoren» -> «Zusatzgeräte» …
 	main.grafik_mode = Quality.mode_id(main.grafik_mode)            # 3D-4.25: unknown / older names -> «Automatisch»
@@ -765,6 +773,7 @@ func _save_settings() -> void:
 	d["hour_at"] = int(Time.get_unix_time_from_system())
 	d["speed_now"] = main.speed
 	d["pad_inv_y_werk"] = 1                                    # der Umzug von «Y umkehren» ist gemacht (_load_settings)
+	d["ruhig_start_werk"] = 1                                  # «Liste» und «Ruhig» sind einmal eingestellt (_load_settings)
 	d["fold_mem"] = main.fold_mem                              # nurgruppen
 	if main.mehr != null:
 		d.merge(main.mehr.keep(), true)                        # 3D-4.2x: look (Hell / Rotlicht / Dunkel) and the tour
