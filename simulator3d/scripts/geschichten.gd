@@ -1126,6 +1126,20 @@ func open_slots() -> void:
 	open_start(SS.last_story() if SS.last_story() in ids and SS.last_story() != "teil2" else str(ids[0]) if not ids.is_empty() else "grossvater", "slot")
 
 
+func slots_nach_spiel(ende) -> void:
+	"""aus der Pause (spiel_pause.gd): zuerst endet das Spiel und speichert, dann die Wahl des Spielstands"""
+	if ende is Callable and ende.is_valid():
+		ende.call()
+	for i in 600:                                          # (das Ende blendet manchmal zuerst ab; danach geht «Spielen» auf)
+		await get_tree().process_frame
+		if main.ein_fenster == null or main.ein_fenster.spiele() == "":
+			break
+	for i in 10:
+		await get_tree().process_frame
+	if main.ein_fenster == null or main.ein_fenster.spiele() == "":
+		open_slots()
+
+
 func _err_text(e: String) -> String:
 	return {"tour": T.t("Gerade läuft eine Tour – erst am Lager oder nach dem Morgen wechseln."),
 			"geschichte": T.t("Gerade läuft eine Geschichte – zuerst beenden, dann wechseln."),
