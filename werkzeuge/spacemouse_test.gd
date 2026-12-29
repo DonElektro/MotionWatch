@@ -3,7 +3,7 @@ extends SceneTree
 ##   cd simulator3d && HOME=<test-home> <godot> --headless --path . -s "$PWD/../werkzeuge/spacemouse_test.gd" -- --no-update --no-tour
 ## Ein nachgeahmtes Hilfsprogramm (Python, über MWSIM_SPACEMOUSE) schickt, was in soll.json steht. Geprüft: ab Werk aus = kein Prozess
 ## und keine Wirkung; Ansicht fliegen (alle Achsen), Totzone, Tempo, Umkehren, FIT; MENU mit Überspringen; Kopf, Rover, Tasten 1–4;
-## Person und Roboter nicht gesteuert; Labor: kreisen, verschieben, Folgen erst nach FIT, auch im Modus «Kopf und Rover»; abziehen,
+## Person und Roboter nicht gesteuert; Labor: kreisen, verschieben, Folgen erst nach FIT, auch im Modus «Fahren»; abziehen,
 ## wieder einstecken, Hilfsprogramm verstummt = alles steht; kein Zugriff, Treiber blockiert, Mausrad gleichzeitig; «Werte kopieren»
 ## ohne Schlüssel; Controller daneben; Gruppe im Bedienfeld; Einstellungen gemerkt; Texte in fünf Sprachen; Ende beendet den Prozess.
 ## Mit SM_BILDER=<Ordner> (und Bildschirm) entstehen statt der Bewegungs-Prüfungen Bilder der Gruppe. Ende: «SpaceMouse-Test OK» oder «SCRIPT ERROR: SpaceMouse-Test: …».
@@ -195,7 +195,7 @@ func _menu_und_kopf() -> void:
 	ok("MENU: Ausgeschaltetes wird übersprungen", sm.aktiv() == "ansicht" and sm._hinweis.visible)
 	main.sm_kopf_an = true
 	await druck(0)
-	ok("MENU: Kopf und Rover, kurz angezeigt", sm.aktiv() == "kopf" and sm._hinweis.visible and T.t("Kopf und Rover") in sm._hinweis_l.text)
+	ok("MENU: Fahren, kurz angezeigt", sm.aktiv() == "kopf" and sm._hinweis.visible and sm._hinweis_l.text == "SpaceMouse: " + T.t("Fahren"))
 	await wait(2.4)
 	ok("die Anzeige geht wieder weg", not sm._hinweis.visible)
 	main.sm_ansicht_an = false
@@ -204,12 +204,30 @@ func _menu_und_kopf() -> void:
 	main.sm_ansicht_an = true
 	main.kopf_selbst = null                                     # die Schritte sollen an MoveEye gehen (mw_cmd)
 	var t0: Transform3D = main.view_cam.global_transform
-	for e in [[5, 350, "right"], [5, -350, "left"], [3, 350, "up"], [3, -350, "down"]]:
+	main.set_mover(false)                                       # Nr. sim-60: ohne Mover sagt sie, was fehlt
+	sm._tipp_t = -100.0
+	await kappe(1, -350, 0.3)
+	ok("«Fahren» ohne Mover: Hinweis", sm._hinweis.visible and sm._hinweis_l.text == T.t("Zum Fahren zuerst den Mover einschalten."))
+	main.set_mover(true)
+	for e in [[5, 350], [5, -350], [3, 350], [3, -350]]:        # Nr. sim-60: bei «Fahren» bewegt die Kappe den Kopf nie
 		main.mw_cmd = {}
 		await kappe(e[0], e[1], 0.25)
-		ok("Kopf: %s" % e[2], str(main.mw_cmd.get("op", "")) == "look" and str(main.mw_cmd.get("dir", "")) == e[2])
+		ok("«Fahren»: der Kopf bleibt (Achse %d, %d)" % e, main.mw_cmd.is_empty())
+	await _ruhig()
+	sm.modus = "ansicht"
+	sm._tipp_t = -100.0
+	var ts: Transform3D = main.view_cam.global_transform
+	await halte([24], [0, 0, 0, 0, 0, 350], 0.3)
+	ok("SHIFT draussen: die Ansicht bewegt sich wie bisher", not main.view_cam.global_transform.is_equal_approx(ts))
+	main.view_cam.global_transform = ts
+	sm.modus = "kopf"
+	ok("SHIFT draussen: Hinweis CTRL", sm._hinweis.visible and sm._hinweis_l.text == T.t("Zum Fahren CTRL halten."))
+	for e in [[5, 350, "right"], [5, -350, "left"], [3, 350, "up"], [3, -350, "down"]]:
+		main.mw_cmd = {}
+		await halte([23], [0, 0, 0, e[1] if e[0] == 3 else 0, 0, e[1] if e[0] == 5 else 0], 0.25)
+		ok("Kopf mit ALT: %s" % e[2], str(main.mw_cmd.get("op", "")) == "look" and str(main.mw_cmd.get("dir", "")) == e[2])
 	main.sm_kopf_um = true
-	await kappe(3, 350, 0.25)
+	await halte([23], [0, 0, 0, 350, 0, 0], 0.25)
 	ok("Kopf umgekehrt: runter", str(main.mw_cmd.get("dir", "")) == "down")
 	main.sm_kopf_um = false
 	ok("dabei bleibt die Ansicht stehen", main.view_cam.global_transform.is_equal_approx(t0))
@@ -224,6 +242,10 @@ func _menu_und_kopf() -> void:
 	var y0: float = main.rig.rotation.y
 	await kappe(0, 350, 0.6)
 	ok("Rover: seitlich = nach rechts drehen", wrapf(main.rig.rotation.y - y0, -PI, PI) < -0.05)
+	await wait(0.6)
+	y0 = main.rig.rotation.y
+	await kappe(5, 350, 0.6)
+	ok("Rover: Kappe nach rechts drehen = der Mover dreht nach rechts (Nr. sim-60)", wrapf(main.rig.rotation.y - y0, -PI, PI) < -0.05)
 	sm.modus = "ansicht"                                        # Nr. sim-55: 1–4 gehen immer, nicht nur bei «Kopf»
 	for e in [[12, "Licht"], [13, "IR"], [14, "Foto"], [15, "Folgen"]]:
 		var l0: bool = main.padmap.light_on
@@ -287,6 +309,56 @@ func _menu_und_kopf() -> void:
 	main.set_mover(true)
 
 
+func _gross() -> void:
+	"""ohne Bildschirm gilt das Fenster als minimiert: aus dem kleinen Fenster heraus, sonst füllt das Bild der Maus alles"""
+	if main.mini_box != null:
+		main.mini_box.set_process(false)
+		if main.mini_box.mini:
+			main.mini_box.leave()
+	root.size = Vector2i(1280, 800)
+
+
+func _flackern() -> void:
+	"""Nr. sim-60: als Figur blendete der ruhige Bildschirm (erkunden_ruhe.gd) das Bild der Maus alle 0,25 s für ein Bild aus. Gezählt wird
+	nach allen anderen Teilen, was in jedem Bild wirklich gezeichnet würde: ab dem Wechsel zur Figur, mit und ohne Bewegung"""
+	_gross()
+	await wait(0.3)
+	var z := Zaehler.new()
+	z.sm = sm
+	z.process_priority = 5000
+	root.add_child(z)
+	main.explore.set_person(false)
+	await wait(0.5)
+	main.explore.set_person(true)
+	await bis(func(): return sm.spiel.figur() != null)
+	z.an = true
+	sm.zeigen("Test", 6.0)
+	await wait(1.5)
+	await kappe(5, 200, 1.5)
+	z.an = false
+	var vb: Vector2 = root.get_visible_rect().size
+	ok("Testaufbau: der ruhige Bildschirm ist an, das Fenster gross (%d × %d)" % [vb.x, vb.y], main.explore.person.ruhe.an and vb.x > 1000.0)
+	ok("Wechsel zur Figur: das Bild der Maus flackert nicht (%d von %d Bildern weg)" % [z.weg, z.n], z.n > 5 and z.weg == 0)
+	ok("ebenso der Hinweis (%d weg)" % z.hinweis_weg, z.hinweis_weg == 0)
+	z.queue_free()
+	main.explore.set_person(false)
+	main.explore.set_on(false)
+
+
+class Zaehler extends Node:
+	var sm
+	var an := false
+	var n := 0
+	var weg := 0
+	var hinweis_weg := 0
+
+	func _process(_dt: float) -> void:
+		if an and sm.da():
+			n += 1
+			weg += 0 if sm.bild.is_visible_in_tree() else 1
+			hinweis_weg += 0 if sm._hinweis.is_visible_in_tree() else 1
+
+
 func _controller() -> void:
 	"""der Controller (hier: im Browser) geht daneben weiter"""
 	var ex = main.explore
@@ -309,7 +381,7 @@ func _labor() -> void:
 	main.roboter.open()
 	await wait(0.6)
 	var l = main.roboter
-	ok("Labor: immer die Ansicht, auch wenn «Kopf und Rover» gewählt ist", sm.modus == "kopf" and sm.aktiv() == "ansicht")
+	ok("Labor: immer die Ansicht, auch wenn «Fahren» gewählt ist", sm.modus == "kopf" and sm.aktiv() == "ansicht")
 	var y0: float = l.yaw
 	await kappe(5, 350, 0.3)
 	ok("Labor: drehen = kreisen, die Kamera folgt weiter", absf(l.yaw - y0) > 3.0 and l.follow)
@@ -589,11 +661,7 @@ func _spiel() -> void:
 		await setz({"b": 1 << 22})
 		await wait(0.2)
 		await setz({})
-	if main.mini_box != null:                                  # ohne Bildschirm gilt das Fenster als minimiert: aus dem kleinen Fenster heraus
-		main.mini_box.set_process(false)
-		if main.mini_box.mini:
-			main.mini_box.leave()
-	root.size = Vector2i(1280, 800)
+	_gross()
 	await wait(0.3)
 	main.open_map()
 	await wait(0.4)
@@ -901,9 +969,11 @@ func _rad(n: int) -> void:
 
 
 func _einstellungen() -> void:
-	var ids := ["sm_ansicht_an", "sm_ansicht_tempo", "sm_ansicht_tot", "sm_ansicht_um", "sm_kopf_an", "sm_kopf_tempo", "sm_kopf_tot", "sm_kopf_um"]
+	var ids := ["sm_ansicht_an", "sm_ansicht_tempo", "sm_ansicht_tot", "sm_ansicht_um", "sm_kopf_an", "sm_kopf_tempo", "sm_kopf_tot", "sm_kopf_um", "sm_bild_an"]
 	var C: Array = main.controls.filter(func(c): return c.id in ids)
-	ok("acht Regler in Mover › Controller › SpaceMouse", C.size() == 8 and C.all(func(c): return c.group == "Mover" and c.extra["sub"] == "Controller" and c.extra["usub"] == "SpaceMouse"))
+	ok("neun Regler in Mover › Controller › SpaceMouse", C.size() == 9 and C.all(func(c): return c.group == "Mover" and c.extra["sub"] == "Controller" and c.extra["usub"] == "SpaceMouse"))
+	ok("die drei Schalter stehen zuoberst und nicht in «Feineinstellungen»", C.slice(0, 3).map(func(c): return c.id) == ["sm_ansicht_an", "sm_kopf_an", "sm_bild_an"]
+			and C.slice(0, 3).all(func(c): return not c.extra.get("expert", false)))
 	ok("alle werden gespeichert", ids.all(func(i): return i in main.KEEP))
 	var z: Label = sm._w["zeile"]
 	var gleich := true
@@ -913,7 +983,7 @@ func _einstellungen() -> void:
 	ok("Zeile «Gerät erkannt» und «Werte kopieren» stehen in derselben Gruppe", gleich and sm._w["knopf"].get_parent() == z.get_parent())
 	var texte := ["Aus: Schalte oben eine Funktion ein.", "Das Hilfsprogramm für die SpaceMouse fehlt im Simulator-Ordner.", "Hilfsprogramm startet …",
 			"Das Hilfsprogramm startet nicht, neuer Versuch folgt.", "Keine SpaceMouse Pro gefunden. Bitte mit dem USB-Kabel anschliessen.", "Gerät erkannt: %s",
-			"Schieben", "Drehen", "Tasten:", "Aktiv: %s", "Ansicht", "Kopf und Rover", "Bitte Kappe bewegen.",
+			"Schieben", "Drehen", "Tasten:", "Aktiv: %s", "Ansicht", "Fahren", "Zum Fahren CTRL halten.", "Zum Fahren zuerst den Mover einschalten.", "Bitte Kappe bewegen.",
 			"Bitte Kappe bewegen. Bleibt alles auf 0, blockiert der Treiber.", "Werte kopieren", "Kopiert"]
 	for dat in ["spacemouse_einrichten", "spacemouse_belegung", "spacemouse_bild", "spacemouse_fenster", "spacemouse_spiel"]:
 		for tx in FileAccess.get_file_as_string("res://scripts/%s.gd" % dat).split("T.t(\"").slice(1):
@@ -1066,6 +1136,7 @@ func _run() -> void:
 		await _eigene()
 		await _roboter()
 		await _spiel()
+		await _flackern()
 		await _stoerungen()
 	var pid: int = sm.pid
 	main.sm_ansicht_an = false

@@ -1,8 +1,16 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 29.12.2026 · Version **3.147.0** · MoveEye **5.44.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 29.12.2026 · Version **3.148.0** · MoveEye **5.44.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
+
+## NEU 3.148.0 (real-sim-31480, 29.12.2026; Nr. sim-60): SpaceMouse nachbessern
+- MENU wechselt zwischen «Ansicht» und «Fahren» (bisher «Kopf und Rover», intern weiter `modus` «kopf»): gleich wie CTRL gehalten, also schieben = fahren, drehen = der Mover dreht.
+  Den Kopf bewegt nur noch ALT. SHIFT draussen sagt «Zum Fahren CTRL halten.», die Ansicht bewegt sich dabei wie bisher.
+- Menü SpaceMouse: die Schalter `sm_ansicht_an`, `sm_kopf_an` und neu `sm_bild_an` zuoberst, nicht mehr «Experte» (`SIMPLE_MORE`).
+- **Flackern als Figur:** `erkunden_ruhe.gd` (ruhiger Bildschirm) blendete das Bild der Maus alle 0,25 s für ein Bild aus, `spacemouse.gd` gleich wieder ein. Neu stehen Bild, Hinweis und
+  Zeiger in der Gruppe `ruhe_bleibt`. Merke: Was sich in jedem Bild selbst zeigt und als Figur da sein soll, gehört in diese Gruppe. Test `_flackern()` (alt: 13 von 88 Bildern weg, neu: 0).
+- **Offen:** am echten Gerät ungeprüft; Rumantsch nicht gegengelesen.
 
 ## NEU 3.147.0 (real-sim-31470, 29.12.2026; Nr. sim-59): «… wird geladen» mit Herzschlag, das Fenster schliesst danach
 - `scripts/laden.gd` (`main.laden`): `platz_laden()` zeigt die Anzeige, baut wie bisher in einem Stück und nimmt sie weg, sobald drei Bilder der neuen Welt da sind. `set_scene()` allein

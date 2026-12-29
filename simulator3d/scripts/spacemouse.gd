@@ -5,9 +5,9 @@ extends Node
 ##   * Zwei Funktionen, einzeln schaltbar, je mit Tempo, Totzone, hoch / runter umkehren (main.gd sm_*; ab Werk beide aus):
 ##     «ansicht»: freie Ansicht fliegen (main.view_cam), beim Erkunden um Mover / Figur kreisen (explore.gd orbit, pitch, dist), im
 ##     Roboter-Labor kreisen und verschieben (danach folgt die Kamera erst wieder nach FIT). FIT = Ansicht zurück.
-##     «kopf»: drehen und kippen = Kopf von MoveEye, schieben = Mover.
+##     «kopf»: am Bildschirm «Fahren»: schieben = fahren, drehen = der Mover dreht. Der Kopf bewegt sich nur mit ALT (Nr. sim-60).
 ##   * Tasten (Nr. sim-55): drei Belegungen «ansicht», «laufroboter», «fahrzeug» (spacemouse_belegung.gd), sie wechseln von selbst. MENU kurz:
-##     ausserhalb des Labors Ansicht / Kopf (Ausgeschaltetes übersprungen), im Labor Roboter / Ansicht. MENU lang: das Bild ein / aus.
+##     ausserhalb des Labors Ansicht / Fahren (Ausgeschaltetes übersprungen), im Labor Roboter / Ansicht. MENU lang: das Bild ein / aus.
 ##   * Halten und die Kappe bewegen (stick()): ALT = Kopf und Stange, im Labor Blick und Kamera-Arm (Vierbeiner Pro) · CTRL = Fahren
 ##     (Mover, Fahrzeug, Laufroboter) · SHIFT = Körper des Laufroboters. Loslassen = Ansicht, was fährt, bleibt stehen. Dafür muss
 ##     «Kopf, Rover und Roboter steuern» an sein. Ohne CTRL oder SHIFT steuert die Kappe im Labor keinen Roboter (Nr. sim-39).
@@ -107,6 +107,7 @@ func _ready() -> void:
 	bild.name = "spacemouse_bild"
 	bild.sm = self
 	bild.visible = false
+	bild.add_to_group("ruhe_bleibt")                          # Nr. sim-60: erkunden_ruhe.gd blendete es als Figur alle 0,25 s für ein Bild aus
 	cl.add_child(bild)
 
 
@@ -454,7 +455,7 @@ func belegung() -> String:
 
 
 func stick() -> String:
-	"""was die Kappe gerade bewegt: ansicht | kopf (mit MENU: Kopf und Mover) | blick | nur_kopf | fahren | koerper | «» = nichts"""
+	"""was die Kappe gerade bewegt: ansicht | blick | nur_kopf | fahren | koerper | «» = nichts"""
 	if not da() or not frei():
 		return ""
 	var l = labor()
@@ -471,6 +472,8 @@ func stick() -> String:
 			was = "fahren" if main.mover_on and not (main.explore != null and main.explore.person_on()) else ""
 	elif haelt("SHIFT") and l != null and not l.fahrzeug():
 		was = "koerper"
+	elif was == "kopf":                                        # mit MENU auf «Fahren»: wie CTRL gehalten (Nr. sim-60)
+		was = "fahren" if main.mover_on and not (main.explore != null and main.explore.person_on()) else ""
 	else:
 		return was
 	return was if main.sm_kopf_an else ""
@@ -479,14 +482,15 @@ func stick() -> String:
 func stick_name() -> String:
 	if spiel.aktiv():
 		return spiel.stick_name()
-	return {"ansicht": T.t("Ansicht"), "kopf": T.t("Kopf und Rover"), "nur_kopf": T.t("Kopf und Stange"), "blick": T.t("Blick und Arm"),
+	return {"ansicht": T.t("Ansicht"), "nur_kopf": T.t("Kopf und Stange"), "blick": T.t("Blick und Arm"),
 			"fahren": T.t("Fahren"), "koerper": T.t("Körper")}.get(stick(), "–")
 
 
 func _tipp() -> void:
 	"""ALT, CTRL oder SHIFT gehalten und die Kappe bewegt, aber es geht gerade nicht: sagen, warum"""
 	var l = labor()
-	if stick() != "" or not frei() or uhr() - _bewegt_t > 0.1 or uhr() - _tipp_t < 4.0:
+	var shift: bool = haelt("SHIFT") and l == null and hoehlen_roboter() == null and stick() == "ansicht"   # draussen: die Ansicht geht weiter
+	if (stick() != "" and not shift) or not frei() or uhr() - _bewegt_t > 0.1 or uhr() - _tipp_t < 4.0:
 		return
 	var t := ""
 	if haelt("ALT") or haelt("CTRL") or haelt("SHIFT"):
@@ -496,6 +500,10 @@ func _tipp() -> void:
 			t = T.t("Den Kamera-Blick gibt es nur beim Vierbeiner Pro.") if l != null else ""
 		elif haelt("CTRL") and l == null and hoehlen_roboter() == null:
 			t = T.t("Zum Fahren zuerst den Mover einschalten.") if not main.mover_on else ""
+		elif shift:                                             # den Körper gibt es nur beim Laufroboter im Labor (Nr. sim-60)
+			t = T.t("Zum Fahren CTRL halten.")
+	elif aktiv() == "kopf" and not main.mover_on:
+		t = T.t("Zum Fahren zuerst den Mover einschalten.")
 	if t != "":
 		_tipp_t = uhr()
 		zeigen(t, 4.0)
@@ -524,7 +532,7 @@ func _wechsel_halten() -> void:
 
 
 func name_von(m: String) -> String:
-	return {"ansicht": T.t("Ansicht"), "kopf": T.t("Kopf und Rover"), "laufroboter": T.t("Laufroboter"), "fahrzeug": T.t("Fahrzeug"), "spiel": T.t("Spiel")}.get(m, T.t("aus"))
+	return {"ansicht": T.t("Ansicht"), "kopf": T.t("Fahren"), "laufroboter": T.t("Laufroboter"), "fahrzeug": T.t("Fahrzeug"), "spiel": T.t("Spiel")}.get(m, T.t("aus"))
 
 
 func wechseln() -> void:
@@ -573,17 +581,10 @@ func fahren() -> Vector2:
 	if labor() == null and spiel.figur() != null:
 		return spiel.gehen()
 	var s := stick()
-	if labor() != null or not s in ["kopf", "fahren"]:
+	if labor() != null or s != "fahren":
 		return Vector2.ZERO
-	if s == "fahren":
-		var c := achsen("kopf")
-		return (Vector2(c["vor"], clampf(c["rechts"] - c["links"], -1.0, 1.0)) * float(main.sm_kopf_tempo)).limit_length(1.0)
-	if not main.mover_on:
-		return Vector2.ZERO
-	if main.explore != null and main.explore.person_on():
-		return Vector2.ZERO
-	var a := achsen("kopf")
-	return (Vector2(a["vor"], a["rechts"]) * float(main.sm_kopf_tempo)).limit_length(1.0)
+	var c := achsen("kopf")
+	return (Vector2(c["vor"], clampf(c["rechts"] - c["links"], -1.0, 1.0)) * float(main.sm_kopf_tempo)).limit_length(1.0)
 
 
 func roboter() -> Dictionary:
@@ -698,19 +699,16 @@ func _process(dt: float) -> void:
 		if labor() == null:
 			labor_ansicht = false
 		_gehalten(minf(dt, 0.1))
+		_tipp()
 		match stick():
 			"ansicht":
 				_ansicht(minf(dt, 0.1))
-			"kopf":
-				_kopf()
 			"nur_kopf":
 				_kopf()
 				_stange(minf(dt, 0.1))
 			"blick":
 				_blick(minf(dt, 0.1))
 				_stange(minf(dt, 0.1))
-			"":
-				_tipp()
 	spiel.tick(minf(dt, 0.1))
 	_wechsel_halten()
 	bild.zeigen_ob(main.sm_bild_an and da() and (frei() or spiel.aktiv()))
@@ -763,6 +761,7 @@ func zeigen(text: String, s: float) -> void:
 		_hinweis.name = "spacemouse_hinweis"
 		_hinweis.theme = UI.theme()
 		_hinweis.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_hinweis.add_to_group("ruhe_bleibt")                   # wie das Bild der Maus: als Figur sonst alle 0,25 s kurz weg
 		_hinweis.set_meta("waechter_aus", true)                # geht von selbst wieder weg, braucht kein ✕ (fenster_waechter.gd)
 		var sb := StyleBoxFlat.new()
 		sb.bg_color = Color(0.05, 0.07, 0.09, 0.9)

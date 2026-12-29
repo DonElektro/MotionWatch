@@ -1,6 +1,37 @@
 {
- "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0 bis 3.147.0: zum Korrekturlesen.",
+ "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0 bis 3.148.0: zum Korrekturlesen.",
  "sim": {
+  "3.148.0": {
+   "punkte": [
+    {
+     "id": "spacemouse_nachbessern",
+     "ziel": {
+      "sim_einstellung": "sm_ansicht_an"
+     },
+     "name": {
+      "de": "SpaceMouse",
+      "en": "SpaceMouse",
+      "fr": "SpaceMouse",
+      "it": "SpaceMouse",
+      "rm": "SpaceMouse"
+     },
+     "text": {
+      "de": "SpaceMouse: Mit MENU auf «Fahren» schiebst du zum Fahren und drehst zum Lenken. Die Schalter stehen jetzt zuoberst, und als Figur flackert das Bild der Maus nicht mehr.",
+      "fr": "SpaceMouse : avec MENU sur «Conduire», pousse pour rouler et tourne pour diriger. Les interrupteurs sont maintenant tout en haut, et l’image de la souris ne clignote plus en personnage.",
+      "it": "SpaceMouse: con MENU su «Guidare» spingi per andare e giri per sterzare. Gli interruttori sono ora in cima e, con la figura, l’immagine del mouse non sfarfalla più.",
+      "rm": "SpaceMouse: Cun MENU sin «Manischar» stuschas ti per ir e volvas per manischar. Ils interrupturs èn ussa sisum, e sco figura na tremblescha il maletg da la mieur betg pli.",
+      "en": "SpaceMouse: with MENU on «Drive», push to drive and turn to steer. The switches are now at the top, and as a figure the picture of the mouse no longer flickers."
+     },
+     "link": {
+      "de": "Zur SpaceMouse ›",
+      "en": "To the SpaceMouse ›",
+      "fr": "Vers la SpaceMouse ›",
+      "it": "Alla SpaceMouse ›",
+      "rm": "Tar la SpaceMouse ›"
+     }
+    }
+   ]
+  },
   "3.147.0": {
    "punkte": [
     {

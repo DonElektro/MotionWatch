@@ -1,16 +1,16 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 10620 (Stellen: 14948)
-Übersetzt: en 10620, fr 10620, it 10620, rm 10620
+Texte gesamt: 10621 (Stellen: 14951)
+Übersetzt: en 10621, fr 10621, it 10621, rm 10621
 Unsicher markiert: 1431
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 603 Stellen
-Nicht mehr im Code (noch in texte.json): 595
+Nicht mehr im Code (noch in texte.json): 596
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 236 Stellen in roboter_symbole.gd 165, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, bergtal_stil_flora.gd 1, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, schlucht_optik.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 42669, schlüssel 32875, keine Wörter 21896, index 14906, technisch 5989, doc 4519, einheit 436, log 263, html 236, englisch 156, stringname 152, pfad 134, klasse 68, shader 20
+Übersprungen (Grund: Anzahl): kennung 42695, schlüssel 32877, keine Wörter 21894, index 14908, technisch 5992, doc 4519, einheit 436, log 263, html 236, englisch 156, stringname 152, pfad 134, klasse 68, shader 20
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
-  main_einstellungen.gd    438    26
+  main_einstellungen.gd    439    26
   bergtal_abenteuer.gd     285     7
   gamewiz.gd               254    15
   kit_k6_daten.gd          253     0
@@ -1837,16 +1837,16 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   gamewiz.gd:1204  'Wie letztes Mal: '
   gamewiz.gd:1307  ' Regeln (%d)'
   spacemouse.gd:44  'aus'
-  spacemouse.gd:178  'aus'
-  spacemouse.gd:527  'aus'
-  spacemouse.gd:534  'SpaceMouse: '
-  spacemouse.gd:538  'SpaceMouse: '
-  spacemouse.gd:683  'aus'
-  spacemouse.gd:853  'ja'
-  spacemouse.gd:853  'nein'
-  spacemouse.gd:857  'ja'
-  spacemouse.gd:857  'keine'
-  spacemouse.gd:857  'nein'
+  spacemouse.gd:179  'aus'
+  spacemouse.gd:535  'aus'
+  spacemouse.gd:542  'SpaceMouse: '
+  spacemouse.gd:546  'SpaceMouse: '
+  spacemouse.gd:684  'aus'
+  spacemouse.gd:852  'ja'
+  spacemouse.gd:852  'nein'
+  spacemouse.gd:856  'ja'
+  spacemouse.gd:856  'keine'
+  spacemouse.gd:856  'nein'
   web_moveeye.gd:24  'aus'
   web_moveeye.gd:88  'aus'
   web_moveeye.gd:88  'nein'
@@ -1933,32 +1933,32 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   kids.gd:393  ' Du hast jetzt %d Sterne.'
   kopf.gd:141  'an'
   kopf.gd:141  'aus'
-  main_einstellungen.gd:414  'heute'
-  main_einstellungen.gd:423  'an'
-  main_einstellungen.gd:423  'an'
-  main_einstellungen.gd:423  'aus'
-  main_einstellungen.gd:423  'aus'
+  main_einstellungen.gd:417  'heute'
+  main_einstellungen.gd:426  'an'
   main_einstellungen.gd:426  'an'
   main_einstellungen.gd:426  'aus'
-  main_einstellungen.gd:427  'an'
-  main_einstellungen.gd:427  'aus'
-  main_einstellungen.gd:445  'an'
-  main_einstellungen.gd:445  'aus'
-  main_einstellungen.gd:530  'keine'
-  main_einstellungen.gd:556  'Wächter an MoveEye: '
-  main_einstellungen.gd:633  'immer'
-  main_einstellungen.gd:635  'aus'
-  main_einstellungen.gd:642  'aus'
-  main_einstellungen.gd:642  'aus'
-  main_einstellungen.gd:643  'immer'
-  main_einstellungen.gd:648  'aus'
-  main_einstellungen.gd:652  'aus'
-  main_einstellungen.gd:652  'aus'
-  main_einstellungen.gd:659  'ohne'
-  main_einstellungen.gd:661  'ohne'
-  main_einstellungen.gd:678  'aus'
-  main_einstellungen.gd:682  'aus'
-  main_einstellungen.gd:860  'Karte öffnen: '
+  main_einstellungen.gd:426  'aus'
+  main_einstellungen.gd:429  'an'
+  main_einstellungen.gd:429  'aus'
+  main_einstellungen.gd:430  'an'
+  main_einstellungen.gd:430  'aus'
+  main_einstellungen.gd:448  'an'
+  main_einstellungen.gd:448  'aus'
+  main_einstellungen.gd:533  'keine'
+  main_einstellungen.gd:559  'Wächter an MoveEye: '
+  main_einstellungen.gd:636  'immer'
+  main_einstellungen.gd:638  'aus'
+  main_einstellungen.gd:645  'aus'
+  main_einstellungen.gd:645  'aus'
+  main_einstellungen.gd:646  'immer'
+  main_einstellungen.gd:651  'aus'
+  main_einstellungen.gd:655  'aus'
+  main_einstellungen.gd:655  'aus'
+  main_einstellungen.gd:662  'ohne'
+  main_einstellungen.gd:664  'ohne'
+  main_einstellungen.gd:681  'aus'
+  main_einstellungen.gd:685  'aus'
+  main_einstellungen.gd:863  'Karte öffnen: '
   mehr.gd:270  ' · Leistung: %d Bilder/s, Lite %s'
   mehr.gd:270  'an'
   mehr.gd:270  'aus'
