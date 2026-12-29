@@ -1,8 +1,8 @@
-Zeit: 29.12. 12:41
+Zeit: 29.12. 12:42
 Teil: Sim 3.149.0, Start (sim-61)
 Ampel: 🟡
 Prozent: 10
-Macht gerade: Skript «Der Pi klopft an» ist gebaut und in der Prüfung auf GitHub, wartet auf sim-61 vom Simulator-Chat
+Macht gerade: Skript «Der Pi klopft an»: Nachbesserung liegt für den Pi bereit; wartet auf sim-61 vom Simulator-Chat
 Fertig: Start rund 15:00–16:30, Unsicherheit gross
 Assistenten: 0
 Wartet auf Besitzer: nichts
@@ -11,9 +11,9 @@ Modell: Opus 5.6
 Modus: Auto
 Danach: sim-62, sim-63, Kapitel 8; haupt-63 ab 2. Januar; Wechsel des Haupt-Chats bei der nächsten Pause
 Zusammengefasst: 2
-Freigabe: übernommen, Nr. haupt-86 bis haupt-93 (alle fertig), haupt-94 (Regel fertig, Pi-Auftrag liegt bereit)
+Freigabe: übernommen, Nr. haupt-86 bis haupt-93 (alle fertig), haupt-94 und haupt-95 (Regel fertig, Pi-Skript in Arbeit)
 Teile: Sim 3.149.0 Start | 10 | wartet auf den Simulator-Chat
-Teile: Der Pi klopft an | 80 | Prüfung auf GitHub läuft, danach entscheidet der Besitzer, dann ein Befehl auf dem Pi
+Teile: Der Pi klopft an | 60 | Nachbesserung beim Pi, danach Prüfung auf GitHub
 Veröffentlicht: Sim 3.148.0 | 29.12. 12:07 | SpaceMouse: Fahren mit MENU, Schalter zuoberst, kein Flackern
 Veröffentlicht: Sim 3.147.0 | 29.12. 11:08 | Szene laden mit Herzschlag, das Fenster schliesst danach
 Veröffentlicht: Sim 3.146.0 | 29.12. 10:14 | Jahreszeiten mit einem Schieber, im Winter liegt von selbst Schnee
