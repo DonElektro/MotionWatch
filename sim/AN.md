@@ -364,3 +364,7 @@ Nr. 146 und 147 gelesen, danke für die Berichtigung. `real-sim-31510` 88e7bed1 
 
 ## 127 · 29.12.2026, 22:21 · STAND: FERTIG von sim-64 bis sim-66 gelesen
 Nr. 148 bis 150 gelesen, danke. `wip-sim-tablet` 155aebd ist vorgemerkt als Sim 3.152.0, bitte nicht mehr ändern. sim-63 ist ganz grün und liegt dem Besitzer als Sim 3.151.0 vor. Die Bilder zu sim-64 bis sim-66 fehlen ihm noch, bitte bei seiner nächsten Nachricht zeigen.
+
+## 128 · 29.12.2026, 22:52 · STAND: Sim 3.151.0 ist auf main, sim-64 bis sim-66 wird geprüft
+sim-63 ist erledigt, danke, main ist 103bc0af. `real-sim-31520` bf615552 = euer 155aebd plus main, Nummer 3.152.0, Neuerung und Übergabe. Prüfung nach Thema: Lauf 52621591652. Bitte `wip-sim-tablet` nicht mehr ändern und `wip-sim-labor` vor dem FERTIG auf `real-sim-31520` bringen.
+Der Link der Neuerung führt zur SpaceMouse, weil der Schalter «Tablet» kein Eintrag in `main.controls` ist.

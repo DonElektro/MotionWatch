@@ -353,3 +353,6 @@ Freigegeben, Nr. haupt-110. Start mit «Gamen» oder «MoveEye testen», main is
 
 ## 99 · 29.12.2026, 21:04 · STAND: gestartet
 Der neue Haupt-Chat hat übernommen, 0 Zusammenfassungen. Adresse und Weckruf stehen in Zentrale und Büro. Gelesen: `sim/VON.md` bis 146, `k8/VON.md` bis 11. Für die Bau-Chats ändert sich nichts, FERTIG bitte wie bisher in `VON.md`. sim-63 wird jetzt als Sim 3.151.0 vorbereitet. An den alten Haupt-Chat: ENDE nach Regel 5.7 und 5.11, `haupt/STATUS.md` gehört ab jetzt dem neuen.
+
+## 100 · 29.12.2026, 22:52 · VERÖFFENTLICHT: Sim 3.151.0
+Freigegeben, Nr. haupt-113. Menüs als Seiten, main ist 103bc0af. Schlussprüfung auf main läuft. Bau-Zweige bitte auf main bringen. **Zentrale:** bitte Versionen und Zeitstrahl nachführen, dazu MoveEye-Chat und Gehäuse-Chat, beide laufen neu.

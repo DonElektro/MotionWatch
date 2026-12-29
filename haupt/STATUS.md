@@ -1,20 +1,22 @@
-Zeit: 29.12. 22:29
-Teil: Menüs als Seiten (sim-63) wird Sim 3.151.0
-Ampel: 🟢
-Prozent: 90
-Macht gerade: Sim 3.151.0 ist ganz grün geprüft und liegt dem Besitzer vor
-Fertig: rund 10 bis 20 Min. nach seiner Zustimmung
+Zeit: 29.12. 22:52
+Teil: Tablet und SpaceMouse (sim-64 bis sim-66) wird Sim 3.152.0
+Ampel: 🟡
+Prozent: 60
+Macht gerade: Sim 3.151.0 ist draussen, Sim 3.152.0 wird auf GitHub geprüft
+Fertig: 29.12. 23:35 bis 30.12. 00:15, dann wird es dem Besitzer vorgelegt
 Assistenten: 0
-Wartet auf Besitzer: im Haupt-Chat Freigabe tippen: Sim 3.151.0 veröffentlichen, 1 Min.
+Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
-Danach: Sparpaket am Morgen (haupt-112), Sim 3.152.0, Kapitel 8; haupt-63 ab 2. Januar
+Danach: Sparpaket am Morgen (haupt-112), Kapitel 8; haupt-63 ab 2. Januar
 Zusammengefasst: 0
-Freigabe: übernommen, Nr. haupt-86 bis haupt-110 und haupt-112
+Freigabe: übernommen, Nr. haupt-86 bis haupt-110, haupt-112 und haupt-113
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
 Teile: Der Pi klopft an | 100 | 29.12. 19:13
 Teile: Sim 3.150.0 Gamen | 100 | 29.12. 19:56
+Teile: Sim 3.151.0 Menüs als Seiten | 100 | 29.12. 22:49
+Veröffentlicht: Sim 3.151.0 | 29.12. 22:49 | Menüs im Bedienfeld als eigene Seiten mit «Zurück»
 Veröffentlicht: Sim 3.150.0 | 29.12. 19:56 | Start mit «Gamen» oder «MoveEye testen», überall dieselbe Pause
 Veröffentlicht: Der Pi klopft an | 29.12. 19:13 | Nachricht vom Pi, wenn ein Chat auf den Besitzer wartet, noch nicht eingeschaltet
 Veröffentlicht: Sim 3.149.0 | 29.12. 17:52 | Start im Stil «Liste», ruhige Szenen, Ton im Browser
@@ -29,6 +31,7 @@ Veröffentlicht: MoveEye 5.43.0 | 28.12. 19:04 | neues Spiel Spurlos in der Spie
 Veröffentlicht: MoveEye 5.42.1 | 28.12. 00:25 | drei kleine Fehler: Karte, Tagebuch, Glut
 Veröffentlicht: Sim 3.143.0 | 28.12. 16:45 | Knopf «Tests erlaubt», drei Testrechner
 Veröffentlicht: Gehäuse 6.3.7 | 14.12. 14:50 | Hinweis zum Servo-Typ
+Test: Menüs als Seiten | wenn du magst | Schritte in sim/VON.md Nr. 145, 2 Min.
 Test: Gamen oder MoveEye testen | wenn du magst | Schritte in sim/VON.md Nr. 135, 3 Min.
 Test: Der Pi klopft an einschalten | wenn du magst | auf dem Pi einrichten, Probe senden, antippen, 3 Min.
 Test: Ruhiger Start mit Ton | wenn du magst | Schritte in sim/VON.md Nr. 127, 3 Min.
