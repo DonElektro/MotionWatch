@@ -68,8 +68,8 @@ const ANKER := {
 	"bruecke_unten": [-912.0, -828.0],      # Grund der Schlucht (22 m tiefer)
 	# 10 uralte Höhle
 	"hoehle_ein": [-751.0, -821.5],
-	"hoehle_zeichen": [-731.0, -838.0],     # vor dem grossen Zeichen
-	"wandkarte": [-722.0, -832.0]}          # vor der Karte
+	"hoehle_zeichen": [-730.0, -836.6],     # vor dem grossen Zeichen
+	"wandkarte": [-723.4, -832.2]}          # vor der Karte
 
 ## Kletterkanten, alle in Richtung +x: x der Kante, z von … bis, Boden unten / oben (absolut), wie Kapitel 7
 const KANTEN := {
@@ -84,7 +84,7 @@ const GRIFF_ABSATZ := [2.2, 4.9]            # Standhöhe der beiden Absätze (Mi
 
 ## Felsbrücke: Segmente bruecke_1 … n von a nach b; Oberkante aller Segmente = O.bruecke(i).y
 const BRUECKE := {"n": 14, "breit": 3.2}
-const STAMM := {"lang": 12.0, "dick": 0.42}  # Halbmesser 0.42; Mitte über stamm_unten, Oberkante = O.stamm_y()
+const STAMM := {"lang": 12.0, "dick": 0.48}  # Halbmesser 0.48; Mitte über stamm_unten, Oberkante = O.stamm_y()
 const HOEHEN := {"schlucht1": 8.0, "schlucht2": 22.0, "griffe": 9.0}
 
 static var _g = null

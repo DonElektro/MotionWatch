@@ -61,7 +61,7 @@ var _merk_t := 0.0
 var _ersatz_n: Array = []
 
 
-## a sign drawn on a card: 0 circle, 1 three dots, 2 stroke, -1 «?»
+## a sign drawn on a card, like on the stones: 0 circle, 1 three dots (one above two), 2 stroke, -1 «?»
 class Zeichen extends Control:
 	var art := 0
 	var farbe := Color(1.0, 0.86, 0.55)
@@ -81,7 +81,7 @@ class Zeichen extends Control:
 				draw_arc(c, r, 0.0, TAU, 40, farbe, d, true)
 			1:
 				for i in range(3):
-					draw_circle(c + Vector2((i - 1) * r * 0.95, 0), d * 0.85, farbe)
+					draw_circle(c + Vector2(0, -r * 0.72).rotated(TAU * i / 3.0), d * 0.85, farbe)
 			2:
 				draw_line(c + Vector2(0, r * 1.1), c - Vector2(0, r * 1.1), farbe, d, true)
 			_:
@@ -203,7 +203,7 @@ func _zeichen_an(nd: Node3D, art: int, p: Vector3, dreh: float, r: float) -> voi
 				sp.height = r * 0.4
 				sp.radial_segments = 10
 				sp.rings = 5
-				L.append([sp, Vector3((k - 1) * r * 0.75, 0, 0), Vector3.ZERO])
+				L.append([sp, Vector3(0, r * 0.6, 0).rotated(Vector3.BACK, TAU * k / 3.0), Vector3.ZERO])
 		2:
 			var bx := BoxMesh.new()
 			bx.size = Vector3(r * 0.24, r * 2.0, 0.05)
@@ -299,12 +299,13 @@ func start() -> void:
 	if L.da and L.ok():
 		L._abbrechen()
 		L.modus = "wartet"
-		var p: Vector2 = _steh + Vector2(_rechts.x, _rechts.z) * 1.5
-		if not L.frei(p, 0.4):
-			p = _steh - Vector2(_rechts.x, _rechts.z) * 1.5
-		if L.frei(p, 0.4):
-			L.setzen(p)
-			L.modus = "wartet"
+		var m: Vector2 = par.tal_von(_mitte)
+		for e in [[5.2, 0.8], [5.2, -0.8], [6.0, 0.0], [4.6, 1.4], [4.6, -1.4]]:   # behind the camera: she looks over the shoulder
+			var p: Vector2 = m + Vector2(_vor.x, _vor.z) * float(e[0]) + Vector2(_rechts.x, _rechts.z) * float(e[1])
+			if L.frei(p, 0.4):
+				L.setzen(p)
+				L.modus = "wartet"
+				break
 		L.schauen(par.tal_von(_mitte))
 	_ui(true)
 
@@ -445,7 +446,7 @@ func _kamera() -> void:
 	auge.y = maxf(_mitte.y + 1.75, g + 0.9)
 	if G.abstand(par.tal_von(auge).x, par.tal_von(auge).y) < 0.4:
 		auge = _mitte + _vor * 2.4 + Vector3(0, 1.75, 0)
-	var ziel := _mitte + Vector3(0, 0.75, 0)
+	var ziel := _mitte + Vector3(0, 0.05, 0)                # (the stones in the upper half, the cards below them)
 	if t_ein > 0.8:
 		ziel.y += 0.35 * smoothstep(0.8, 2.0, t_ein)
 	var zu := Transform3D(Basis.IDENTITY, auge).looking_at(ziel, Vector3.UP)
@@ -511,12 +512,17 @@ func _ui_tick() -> void:
 		return
 	var vs: Vector2 = _box.get_viewport().get_visible_rect().size
 	var cam: Camera3D = main.view_cam
+	var fuss := 0.0
+	var xs := []
+	for i in range(3):
+		var p: Vector2 = cam.unproject_position((steine[i] as Node3D).global_position)
+		xs.append(p.x)
+		fuss = maxf(fuss, p.y)
+	var y := clampf(fuss, vs.y * 0.45, vs.y * 0.74 - 88.0)   # the row of cards: under the stones, over the line of the button
 	for i in range(3):
 		var b: Button = _karten[i][0]
-		var fuss: Vector2 = cam.unproject_position((steine[i] as Node3D).global_position + Vector3(0, 0.1, 0))
-		var oben: Vector2 = cam.unproject_position((steine[i] as Node3D).global_position + Vector3(0, 1.75, 0))
-		var x := clampf(fuss.x, vs.x * 0.5 + (i - 1) * 104.0 - 60.0, vs.x * 0.5 + (i - 1) * 104.0 + vs.x * 0.2 * absf(i - 1.0) + 60.0) if absf(fuss.x - vs.x * 0.5) > vs.x * 0.45 else fuss.x
-		b.position = Vector2(x - 44.0, minf(fuss.y + 6.0, vs.y * 0.62))
+		var x: float = clampf(xs[i], vs.x * 0.5 + (i - 1) * 104.0 - vs.x * 0.2, vs.x * 0.5 + (i - 1) * 104.0 + vs.x * 0.2)
+		b.position = Vector2(x - 44.0, y)
 		b.size = Vector2(88, 88)
 		var falsch: bool = _hilfe >= 2 and not richtig(i) and t_ein < 0.0
 		var hell := 0.7
@@ -527,14 +533,14 @@ func _ui_tick() -> void:
 		b.modulate = Color(1, 1, 1, hell)
 		(_karten[i][1] as Zeichen).setze(int(zeigt[i]), Color(0.65, 1.0, 0.6) if t_ein >= 0.0 else Color(1.0, 0.86, 0.45) if i == wahl else Color(0.9, 0.9, 0.86))
 		var z: Zeichen = _zettel[i]
-		z.position = Vector2(x - 27.0, clampf(oben.y - 60.0, 70.0, vs.y * 0.35))
-		z.setze(i if gelesen.has(i) or _hilfe >= 2 else -1, Color(1, 1, 1, 0.8))
+		z.position = Vector2(vs.x * 0.5 + (i - 1) * 62.0 - 27.0, 82.0)
+		z.setze(i if gelesen.has(i) or _hilfe >= 2 else -1, Color(1, 1, 1, 0.9))
 	var sp: String = kit.taste_text("sprung")
 	_zeile.text = T.t("Gelesen – stell die Steine genauso") if t_ein < 0.0 else T.t("Das Tor geht auf")
 	if sp != "" and t_ein < 0.0:
 		_zeile.text += " · " + sp + ": " + T.t("Zurück")
 	_zeile.size = Vector2(vs.x, 26)
-	_zeile.position = Vector2(0, maxf(40.0, (_zettel[1] as Control).position.y - 30.0))
+	_zeile.position = Vector2(0, 56.0)
 	var zu: Button = _box.get_node("zu")
 	zu.position = Vector2(vs.x - 74.0, 74.0)
 	zu.visible = t_ein < 0.0

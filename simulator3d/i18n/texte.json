@@ -9223,6 +9223,12 @@
   "it": "Immagine della SpaceMouse attivata",
   "rm": "Maletg da la SpaceMouse en"
  },
+ "Bild der SpaceMouse zeigen": {
+  "en": "Show picture of the SpaceMouse",
+  "fr": "Afficher l’image de la SpaceMouse",
+  "it": "Mostrare l’immagine della SpaceMouse",
+  "rm": "Mussar il maletg da la SpaceMouse"
+ },
  "Bild in die Welt ziehen – oder anklicken und dann in die Welt klicken. Die Knöpfe weiter unten schicken Besuch, der von selbst daherkommt.": {
   "en": "Drag a picture into the world – or click it and then click into the world. The buttons further down send visitors who come by themselves.",
   "fr": "Glisser une image dans le monde – ou cliquer dessus puis dans le monde. Les boutons plus bas envoient des visites qui arrivent d’elles-mêmes.",
@@ -17445,11 +17451,11 @@
   "it": "Per tre notti MoveEye sorveglia il tuo campo nella valle. Quello che registra lo trovi al mattino nella sua cronologia.",
   "rm": "Trais notgs ditg surveglia MoveEye tes campament en la val. Tge ch'el registrescha, chattas ti la damaun en ses decurs."
  },
- "Drei Punkte, schön in einer Reihe.": {
-  "en": "Three dots, neatly in a row.",
-  "fr": "Trois points, bien alignés.",
-  "it": "Tre punti, belli in fila.",
-  "rm": "Trais puncts, bain en ina retscha.",
+ "Drei Punkte, dicht beisammen.": {
+  "en": "Three dots, close together.",
+  "fr": "Trois points, tout près les uns des autres.",
+  "it": "Tre punti, vicini vicini.",
+  "rm": "Trais puncts, datiers in da l’auter.",
   "?": "rm: Kapitel 8 29.12.2026 (Korrekturlesen)"
  },
  "Drei Risse, alle gleich dunkel. Aber nur einer führt irgendwohin.": {
@@ -22660,6 +22666,12 @@
   "fr": "Fenêtre avec rideau (la TV scintille)",
   "it": "Finestra con tenda (la TV tremola)",
   "rm": "Fanestra cun cortina (la televisiun sbrigliescha)"
+ },
+ "Fenster nach dem Laden schliessen": {
+  "en": "Close the window after loading",
+  "fr": "Fermer la fenêtre après le chargement",
+  "it": "Chiudi la finestra dopo il caricamento",
+  "rm": "Serrar la fanestra suenter chargiar"
  },
  "Fenster zeigen": {
   "en": "Show windows",
@@ -63889,6 +63901,12 @@
   "it": "Al masso con lo strapiombo",
   "rm": "Al bloc cun il surpendent",
   "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
+ },
+ "Zum Fahren CTRL halten.": {
+  "en": "To drive, hold CTRL.",
+  "fr": "Pour conduire, maintiens CTRL.",
+  "it": "Per guidare tieni premuto CTRL.",
+  "rm": "Per ir tegna smatgà CTRL."
  },
  "Zum Fahren zuerst den Mover einschalten.": {
   "en": "To drive, switch on the mover first.",

@@ -4,7 +4,6 @@ extends Node
 ##   * sie kommt der Kamera nicht mehr zu nahe: im engen Tal bleibt sie HINTER der Kamera (deren Abstand + Reserve), und steht die
 ##     Figur, sucht sie sich einen Platz neben / vor ihr, nie vor dem Bild und nie zwischen Kamera und Figur (_platz_suchen)
 ##   * wer jemanden heraufzieht, beugt sich wirklich hinunter und bleibt unten (gebueckt(): «aufheben» war nur einen Augenblick tief)
-##   * weg_welt(): sie geht über Punkte in der Luft (Baumstamm, Felsbrücke), balancierend, wenn es schmal ist
 ## Filmschlüssel {"k": "lia8", "ort": "<Anker>", "blick": "<Anker>", "weg": true} setzt sie an einen Anker (weg = sie ist nicht da).
 ## modus: folgen | wartet (steht, wo sie ist) | skript (ein Rätsel / eine Szene bewegt sie)
 
@@ -47,10 +46,6 @@ var _ausweg := Vector2.INF
 var _platz := Vector2.INF              # a place to stand beside the figure, out of the picture's middle
 var _platz_t := 0.0
 var _steht_t := 0.0                    # s the figure stands still
-var _linie: Array = []                 # weg_welt: world points
-var _linie_v := 2.0
-var _linie_art := ""
-var _linie_cb := Callable()
 
 
 func _init(k) -> void:
@@ -120,8 +115,6 @@ func _abbrechen() -> void:
 	_sprung = {}
 	_ausweg = Vector2.INF
 	_platz = Vector2.INF
-	_linie = []
-	_linie_cb = Callable()
 	_kl_fertig = Callable()
 	if _kl != null:
 		_kl_ende()
@@ -528,46 +521,6 @@ func _nachholen_tick(dt: float) -> void:
 			setzen(q)
 
 
-# ---- over things in the air (a trunk, a bridge of rock) ----------------------------------------------------------------------
-func weg_welt(punkte: Array, tempo := 1.6, art := "", fertig := Callable()) -> void:
-	"""she goes over world points (their height counts, not the ground's); art «balance»: the arms out"""
-	if not ok():
-		return
-	_abbrechen()
-	_linie = punkte.duplicate()
-	_linie_v = tempo
-	_linie_art = art
-	_linie_cb = fertig
-
-
-func _linie_tick(dt: float) -> void:
-	var p: Vector3 = (a as Node3D).global_position
-	var s := _linie_v * dt
-	a.cur_speed = move_toward(float(a.cur_speed), _linie_v, dt * 6.0)
-	while s > 0.0 and not _linie.is_empty():
-		var z: Vector3 = _linie[0]
-		var d := z - p
-		if d.length() <= s:
-			p = z
-			s -= d.length()
-			_linie.pop_front()
-		else:
-			p += d.normalized() * s
-			s = 0.0
-			par.turn_to(a, Vector3(d.x, 0, d.z), dt, 7.0)
-	(a as Node3D).global_position = p
-	if _linie_art != "" and a.anim != null and str(a.anim.info()["akt"]) != _linie_art:
-		a.aktion(_linie_art, 1.0)
-	if _linie.is_empty():
-		kern = pos()
-		off = Vector2.ZERO
-		a.cur_speed = 0.0
-		var cb := _linie_cb
-		_linie_cb = Callable()
-		if cb.is_valid():
-			cb.call()
-
-
 static func gebueckt(ac, k: float, lang := 4.0) -> void:
 	"""call it every picture while somebody pulls (k 0 upright … 1 deep down): the body stays bent as long as one wants.
 	(«aufheben» alone goes down and up again within its time - pulling Lia up in Kapitel 7 the figure stood upright half of it)"""
@@ -664,7 +617,7 @@ func _kl_ende() -> void:
 
 
 func beschaeftigt() -> bool:
-	return not _sprung.is_empty() or _kl != null or not _linie.is_empty()
+	return not _sprung.is_empty() or _kl != null
 
 
 func _process(dt: float) -> void:
@@ -682,9 +635,6 @@ func _process(dt: float) -> void:
 				var cb := _kl_fertig
 				_kl_fertig = Callable()
 				cb.call()
-		return
-	if not _linie.is_empty():
-		_linie_tick(dt)
 		return
 	if not _sprung.is_empty():
 		_sprung["t"] = float(_sprung["t"]) + dt

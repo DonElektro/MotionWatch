@@ -33,6 +33,8 @@ var info_d := {}
 var fels_mt: ShaderMaterial
 var _fertig := false
 var _versteckt: Array = []
+var _lauer: Array = []                 # hidden when we came
+var _wieder := {}                      # of those: shown by the Bergtal in the meantime
 var _season_alt = null
 var _kugeln: Array = []
 var _absaetze: Array = []              # [point, normal] of ledges in the walls: plants
@@ -97,6 +99,7 @@ func bauen(bt_, lite_ := false) -> void:
 	_waende_netz()
 	_schluchtwaende()
 	_daecher()
+	_ferne()
 	var t2 := Time.get_ticks_msec()
 	bib = Bib.new(m, bt.s, holder, bt.tal.transform)
 	_wasser()
@@ -123,16 +126,33 @@ func _h(x: float, z: float) -> float:
 
 
 func _bergtal_weg() -> void:
-	"""the Bergtal is not drawn while one is behind the rock wall - except the ring of far mountains"""
+	"""the Bergtal is not drawn while one is behind the rock wall (its ring of far
+	mountains neither: from up here its peaks are bare triangles - _ferne() draws ours)"""
 	for c in bt.tal.get_children():
-		if c == self or c == holder or not (c is Node3D) or not (c as Node3D).visible or str(c.name) == "kit_dinge" or c.name == "kit_dinge":
+		if c == self or c == holder or not (c is Node3D) or str(c.name).begins_with("kit_") or str(c.name).begins_with("maggie"):
 			continue
-		if c is MeshInstance3D and (c as MeshInstance3D).get_aabb().size.x > 5000.0 and (c as MeshInstance3D).mesh != Bt._apron_mesh:
-			continue                                         # (_far_mountains: 7,8 km wide)
+		if not (c as Node3D).visible:                            # hidden already - but the Bergtal may show it again (_bleibt_weg)
+			_lauer.append(c)
+			continue
 		(c as Node3D).visible = false
 		_versteckt.append([c, c.process_mode])
 		c.process_mode = Node.PROCESS_MODE_DISABLED
 	info_d["versteckt"] = _versteckt.size()
+
+
+func _bleibt_weg() -> void:
+	"""what the Bergtal shows again while we are here (rock teeth on the ridges, trees by distance) goes away again"""
+	var n := 0
+	for v in _versteckt:
+		if is_instance_valid(v[0]) and (v[0] as Node3D).visible:
+			(v[0] as Node3D).visible = false
+			n += 1
+	for c in _lauer:
+		if is_instance_valid(c) and (c as Node3D).visible:
+			(c as Node3D).visible = false
+			n += 1
+			_wieder[c] = true
+	info_d["wieder_weg"] = int(info_d.get("wieder_weg", 0)) + n
 
 
 func aufraeumen() -> void:
@@ -147,6 +167,11 @@ func aufraeumen() -> void:
 			(v[0] as Node3D).visible = true
 			(v[0] as Node).process_mode = v[1]
 	_versteckt.clear()
+	for c in _wieder:
+		if is_instance_valid(c):
+			(c as Node3D).visible = true
+	_wieder.clear()
+	_lauer.clear()
 	for a in tiere:
 		if is_instance_valid(a["n"]):
 			a["n"].queue_free()
@@ -205,7 +230,7 @@ func _dunkel(p: Vector2) -> float:
 	return G.dunkel(p)
 
 
-const C_GEROELL := Color(0.60, 0.55, 0.46)
+const C_GEROELL := Color(0.66, 0.62, 0.55)
 
 
 func _geroell(p: Vector2, s: float) -> float:
@@ -231,11 +256,11 @@ func _farbe(x: float, z: float, D: float, s: float) -> Color:
 	c = c.lerp(C_KIES.darkened(0.25), 0.8 * (1.0 - smoothstep(2.2, 3.6, G.wert(x, z, 4))) * (1.0 if s < 60.0 or (s > 1320.0 and s < 1350.0) else 0.0))
 	if G.tiefe(p) > 0.5:                                      # the ground of a gorge: gravel and wet moss
 		c = C_KIES.darkened(0.3).lerp(C_MOOS, clampf(0.4 + n * 1.5, 0.0, 0.8))
-	return c.lerp(C_DUNKEL, du)
+	return c.lerp(C_DUNKEL if x < -800.0 else Color(0.62, 0.52, 0.36) * (0.85 + 0.6 * n2), du if x < -800.0 else minf(1.0, du * 2.4))
 
 
 # trodden or bare ground: [place, place, r] (names of kit_k8_orte.gd)
-const KAHL := [["rast_feuer", "rast_feuer", 2.6], ["zeichen", "rast", 0.7], ["mauer_zeichen", "mauer_zeichen", 1.0], ["stamm_a", "stamm_a", 1.4], ["stamm_b", "stamm_b", 1.4],
+const KAHL := [["rast_feuer", "rast_feuer", 2.6], ["zeichen", "rast", 0.7], ["mauer_zeichen", "mauer_zeichen", 1.0], ["stamm_a", "stamm_a", 4.6], ["stamm_b", "stamm_b", 3.0],
 		["band_auf", "band_auf", 1.1], ["ritz_1", "ritz_1", 0.9], ["ritz_2", "ritz_2", 0.9], ["ritz_3", "ritz_3", 0.9], ["drehstein_1", "drehstein_3", 1.5], ["griffe_unten", "griffe_unten", 2.0],
 		["griffe_oben", "griffe_oben", 1.2], ["bruecke_a", "bruecke_a", 1.8], ["bruecke_b", "bruecke_b", 1.8], ["hoehle_ein", "hoehle_ein", 2.0]]
 var _kahl_l: Array = []
@@ -608,6 +633,45 @@ func _schluchtwaende() -> void:
 	info_d["schlucht_dreiecke"] = tris
 
 
+func _ferne() -> void:
+	"""three chains of mountains far round the valley, paler the farther (one mesh, no light, no shadow)"""
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var c := Vector2(-1000.0, -400.0)
+	var n := 160 if lite else 420
+	for e in [[2900.0, 1010.0, 420.0, Color(0.66, 0.74, 0.85), 5.0], [1950.0, 880.0, 270.0, Color(0.52, 0.62, 0.70), 9.0], [1250.0, 780.0, 150.0, Color(0.40, 0.51, 0.47), 15.0]]:
+		var hoch := func(i: int) -> float:
+			var d := Vector2.from_angle(TAU * i / n) * float(e[4])
+			var r: float = 1.0 - absf(_nz.get_noise_2d(d.x * 6.0 + 300.0, d.y * 6.0)) * 1.7
+			return float(e[1]) + float(e[2]) * (0.75 * r * r + 0.35 * _nz.get_noise_2d(d.x * 2.0, d.y * 2.0 + 90.0)) + 14.0 * _nz2.get_noise_2d(d.x * 9.0, d.y * 9.0)
+		for i in range(n):
+			var a: float = TAU * i / n
+			var b: float = TAU * (i + 1) / n
+			var p := c + Vector2.from_angle(a) * float(e[0])
+			var q := c + Vector2.from_angle(b) * float(e[0])
+			var hp: float = hoch.call(i)
+			var hq: float = hoch.call((i + 1) % n)
+			var oben: Color = e[3]
+			oben = oben.lightened(clampf((hq - hp) / float(e[0]) * 9.0, -0.0, 0.16)) if hq > hp else oben.darkened(clampf((hp - hq) / float(e[0]) * 7.0, 0.0, 0.12))
+			var unten := (e[3] as Color).lerp(Color(0.80, 0.84, 0.86), 0.55)
+			for v in [[p, 500.0, unten], [q, 500.0, unten], [p, hp, oben], [p, hp, oben], [q, 500.0, unten], [q, hq, oben]]:
+				var o: Vector2 = v[0]
+				st.set_color(v[2])
+				st.add_vertex(Vector3(o.x, v[1], o.y))
+	var mt := StandardMaterial3D.new()
+	mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mt.vertex_color_use_as_albedo = true
+	mt.vertex_color_is_srgb = true
+	mt.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mt.disable_fog = true
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit()
+	mi.material_override = mt
+	mi.layers = 1
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	holder.add_child(mi)
+
+
 func _daecher() -> void:
 	"""the roofs of the caves: low at the walls, high in the middle, broken; at an open mouth the rock goes up to the top of the wall"""
 	var step := 0.8 if not lite else 1.4
@@ -632,12 +696,12 @@ func _daecher() -> void:
 					continue
 				var D: float = G.abstand(p.x, p.y)
 				var tor := minf(p.distance_to(hp[0]), p.distance_to(hp[-1]) if not H[3] else INF)
-				if D < -3.6 or (h.x < 1.0 and tor > 7.5):
+				if D < -7.5 or (h.x < 1.0 and tor > 7.5):
 					continue
 				var b: float = G.boden(p.x, p.y)
 				var y := b + 3.0 + 0.62 * maxf(D, 0.0) + 0.5 * G._n2.get_noise_2d(p.x * 1.3 + 31.0, p.y * 1.3) + 0.55 * _zell.get_noise_3d(p.x, hi * 9.0, p.y) + 0.3 * _nz2.get_noise_2dv(p)
 				if D < 0.0:
-					y -= minf(-D * 0.2, 0.5)
+					y -= minf(-D * 0.2, 0.5) + 4.5 * smoothstep(-3.2, -7.5, D)    # behind the walls down: no sun comes in between
 				var vorn := smoothstep(0.7, -1.7, h.x)           # the brow over the mouth
 				y = lerpf(y, b + G.wert(p.x, p.y, 2) + 1.6, vorn * vorn * (0.55 + 0.45 * vorn))
 				if hi == G._hl.size() - 1:                         # the hole where the light comes in: a chimney
@@ -1288,9 +1352,9 @@ func _process(dt: float) -> void:
 	var ab := (1.0 - smoothstep(8.0, 34.0, sp.x)) if sp.y > 180.0 else 0.0
 	var tag := smoothstep(-3.0, 5.0, sp.x)
 	m.sun.light_color = Color(1.0, 0.86, 0.62).lerp(Color(1.0, 0.66, 0.36), ab)
-	m.sun.light_energy = lerpf(1.7, 2.3, ab) * tag
+	m.sun.light_energy = lerpf(1.95, 2.3, ab) * tag
 	m.env.ambient_light_color = Color(0.74, 0.79, 0.82).lerp(Color(0.95, 0.79, 0.62), ab).lerp(Color(0.62, 0.62, 0.64), _amb)
-	m.env.ambient_light_energy = lerpf(lerpf(1.95, 2.9, ab), 1.5, _amb) * lerpf(0.4, 1.0, tag)
+	m.env.ambient_light_energy = lerpf(lerpf(2.35, 2.9, ab), 1.6, _amb) * lerpf(0.4, 1.0, tag)
 	m.env.tonemap_exposure = lerpf(lerpf(1.06, 1.22, ab), 1.25, _amb)
 	m.env.fog_enabled = true
 	m.env.fog_density = 0.0022
@@ -1314,6 +1378,7 @@ func _tiere_tick(dt: float) -> void:
 	if _tier_t > 0.0:
 		return
 	_tier_t = 1.0
+	_bleibt_weg()
 	var p = spieler_tal()
 	if p == null:
 		return

@@ -494,6 +494,14 @@ MEHR SPIEL (ab 3D-3.25) – alles einzeln ein- und ausschaltbar (Spiel → Extra
 - 🏆 Rangliste des Abends über alle Runden, mit Rekorden; am nächsten Tag beginnt sie neu.
 - 🎯 Handicap für geübte Spieler (in MoveEye einstellbar, oder automatisch für den Ersten der Rangliste).
 
+NEU IN 3.148.0
+3.148.0: SpaceMouse: Mit MENU auf «Fahren» schiebst du zum Fahren und drehst zum Lenken. Die Schalter stehen jetzt zuoberst, und als Figur flackert das Bild der Maus nicht mehr.
+So testest du: Mover › Controller › SpaceMouse: Die drei Schalter stehen zuoberst → Mover einschalten, MENU kurz drücken, bis «Fahren» steht: schieben = fahren, drehen = Kurve, mit ALT dreht der Kopf → als Figur gehen: Das Bild der Maus bleibt ruhig stehen.
+
+NEU IN 3.147.0
+3.147.0: Szene laden: Ein Herzschlag zeigt, dass die neue Szene geladen wird. Danach schliesst das Fenster von selbst, das lässt sich abstellen.
+So testest du: Drei Szenen nacheinander wählen, auch das Bergtal: Das Herz schlägt, danach ist das Fenster zu → Haken «Fenster nach dem Laden schliessen» ausschalten, nochmals wählen: Das Fenster bleibt offen.
+
 NEU IN 3.146.0
 3.146.0: Jahreszeit: Mit einem Schieber gehst du stufenlos durchs ganze Jahr. Im Winter liegt Schnee, und beim Wechsel der Jahreszeit bleibt kein alter Schnee mehr liegen.
 So testest du: Karte Szene öffnen und den Schieber langsam von Januar bis Dezember ziehen: Wiese und Bäume ändern sich fliessend → Bergtal wählen, auf Januar, dann auf Juli stellen und loslassen: Der Schnee ist im Tal weg, auf hohen Gipfeln bleibt er → «Wie heute» antippen.

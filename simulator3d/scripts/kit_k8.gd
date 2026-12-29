@@ -17,8 +17,8 @@ extends Node
 ##   · ruhe(dt) (jedes Bild, solange KEINE Szene läuft) · nachkommen() (gleich nach der Szene: Lia und Maggie holen selbst auf)
 ## Was sie hier brauchen: kit, par, main, welt, lia, ort(), hoehe(), teil(name) (Knoten aus welt.teile oder null), fertig(id),
 ##   sturz(text) (Blende, letzter Checkpoint, dann zurueck()), schauen_nur(ein) (Eingabe ohne Bewegung), kante(), kit.kinder.
-##   Lia steht beim Start auf modus «wartet»; will die Szene sie bewegen: lia.modus = "skript", lia.gehen / setzen / weg_welt /
-##   hochziehen, Lia.gebueckt(). Nach der Szene folgt sie von selbst wieder, ausser sie ist noch auf «skript» (dann gibt die Szene
+##   Lia steht beim Start auf modus «wartet»; will die Szene sie bewegen: lia.modus = "skript", lia.gehen / setzen / hochziehen,
+##   Lia.gebueckt(). Nach der Szene folgt sie von selbst wieder, ausser sie ist noch auf «skript» (dann gibt die Szene
 ##   sie selbst frei; nach SKRIPT_S s holt kit_k8.gd sie trotzdem zurück). Ein Sturz der Szene zählt als Merker «sturz_<Szene>».
 ## Steuerung für Tests: {"do": "k3", "was": info | ritz (an, stein) | lia (ort) | sofort (id) | start (id)}
 
@@ -86,6 +86,7 @@ var _stuerzt := false
 var _frei_t := {}                      # action -> s until it may start by itself again
 var _lampe_auto := false
 var _station := ""
+var _blick_t := 0.0                    # > 0: the camera swings to the sign one looks at
 var _skript_t := 0.0
 var _sz_stuerze := {}
 
@@ -571,6 +572,7 @@ func tick(dt: float, ein: Dictionary) -> Dictionary:
 	for n in szenen:
 		if szenen[n].has_method("ruhe"):
 			szenen[n].ruhe(dt)
+	_blick_tick(dt, ein)
 	_sturz_tick()
 	_selbst_tick(dt)
 	_lampe_tick()
@@ -787,25 +789,40 @@ func aktion(art: String, ak: Dictionary) -> void:
 		return
 	match art:
 		"ritz_1", "ritz_2", "ritz_3":
-			_zeigen(ak["p"])
+			_zeigen(ak["p"], id)
 			ritz.lesen(int(id.substr(5, 1)))
 		"ritz_tor":
 			_nicht_erledigt(id)
 			ritz.start()
 		"zeichen_rast", "mauer_zeichen", "hoehle_zeichen", "wandkarte":
-			_zeigen(ak["p"])
+			_zeigen(ak["p"], "zeichen" if id == "zeichen_rast" else id)
 			kit.ton("fund")
 		"foto_fund":
 			_foto_fund(str(ak["d"].get("foto", "")))
 
 
-func _zeigen(p: Vector2) -> void:
-	"""turned to the place, the arm points at it"""
-	var v: Vector2 = p - par.tal_von(kit.figur.pos())
-	if v.length() > 0.4:
-		kit.figur.a.heading = atan2(-v.x, -v.y)
+func _zeigen(p: Vector2, name_teil: String) -> void:
+	"""turned to the sign (the slab of the world, else the place), the arm points at it, the camera swings behind her: a little beside, so that
+	she does not stand before it"""
+	var nd := teil(name_teil)
+	var w: Vector3 = nd.global_position if nd != null else punkt(p)
+	var v: Vector3 = w - kit.figur.pos()
+	if Vector2(v.x, v.z).length() > 0.4:
+		kit.figur.a.heading = atan2(-v.x, -v.z)
 		kit.figur.a.rotation.y = kit.figur.a.heading
 	kit.figur.a.aktion("zeigen", 1.6)
+	_blick_t = 1.6
+
+
+func _blick_tick(dt: float, ein: Dictionary) -> void:
+	if _blick_t <= 0.0:
+		return
+	_blick_t -= dt
+	if (ein.get("look", Vector2.ZERO) as Vector2).length() > 0.001 or (ein.get("mv", Vector2.ZERO) as Vector2).length() > 0.1:
+		_blick_t = 0.0                                       # the player goes first
+		return
+	kit.regie.yaw = rotate_toward(float(kit.regie.yaw), float(kit.figur.a.heading) + 0.5, dt * 2.6)
+	kit.regie.drag_t = kit.uhr
 
 
 func abschnitt_fertig(id: String) -> bool:
