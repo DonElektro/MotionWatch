@@ -10,7 +10,7 @@ extends Node
 const T = preload("res://scripts/i18n.gd")
 const UI = preload("res://scripts/ui_style.gd")
 const Startbild = preload("res://scripts/gamen_start.gd")
-const OHNE := ["--no-tour", "--autostart", "--stream", "--mwpc", "--updated", "--moveeye-intern", "--grossvater", "--roboter", "--trailer"]   # Anfang der Option
+const OHNE := ["--no-tour", "--autostart", "--stream", "--mwpc", "--moveeye-intern", "--grossvater", "--roboter", "--trailer"]   # Anfang der Option
 const LEER_S := 0.6                # so lange darf beim Gamen nichts offen sein (Spiele brauchen beim Beginnen und Enden ein paar Bilder)
 
 var main

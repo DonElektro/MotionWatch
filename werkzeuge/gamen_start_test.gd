@@ -152,10 +152,10 @@ func _ende() -> void:
 func _optionen() -> void:
 	print("Startoptionen")
 	var G = load(GAMEN)
-	for o in ["--no-tour", "--autostart", "--stream", "--mwpc", "--updated", "--moveeye-intern", "--grossvater-neu", "--grossvater-kapitel=2", "--roboter", "--roboter=1", "--trailer"]:
+	for o in ["--no-tour", "--autostart", "--stream", "--mwpc", "--moveeye-intern", "--grossvater-neu", "--grossvater-kapitel=2", "--roboter", "--roboter=1", "--trailer"]:
 		ok("«%s»: kein Startbild" % o, G.start_ohne(["--port", "5055", o]) == o, G.start_ohne([o]))
 	ok("ohne Option: Startbild", G.start_ohne(["--port", "5055", "--no-update", "--grafik", "lite"]) == "")
-	ok("Kiosk startet immer mit --stream: trotzdem Startbild", G.start_ohne(["--stream", "--no-update"], true) == "" and G.start_ohne(["--updated"], true) != "")
+	ok("Kiosk startet immer mit --stream: trotzdem Startbild; nach einem Update gilt die letzte Wahl", G.start_ohne(["--stream", "--no-update"], true) == "" and G.start_ohne(["--updated"], true) == "")
 	ok("dieser Test (--no-tour): «testen», kein Startbild, Wahl leer", g.ohne == "--no-tour" and not g.an() and not g.startbild_offen() and main.start_wahl == "")
 	main.start_wahl = "gamen"                                # gemerkt ist «Gamen», der Start hat eine Option
 	g._ruht = "gamen"
