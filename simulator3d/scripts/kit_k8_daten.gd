@@ -12,7 +12,7 @@ extends RefCounted
 ## Für kit_k8.gd (H3) und die Szenen (H4):
 ##   Filmschlüssel {"k": "lia8", "ort": "<anker>"} setzt Lia · FOTOS / ZEITEN / «bedingung» wie Kapitel 7
 ##   ZURUFE: kurze Rufe in den schnellen Szenen, das Spiel läuft weiter: kit.sag(kit.tx(Z[0]), Z[1]) mit Z = daten.ZURUFE["stamm_1"]
-##   merker für das Abzeichen «ruhige_fuesse»: kit.merke("sturz_stamm") nach einem Sturz vom Stamm
+##   Merker von kit_k8.gd für die Abzeichen: «sturz_stamm» (ruhige_fuesse), «ritz_alle» (hirtenschrift)
 
 const O = preload("res://scripts/kit_k8_orte.gd")
 const A := O.ANKER
@@ -71,7 +71,7 @@ const WEG := [A["rast"], A["rast_aus"], A["mauern"], A["stamm_a"], A["stamm_b"],
 		A["band_auf"], A["gabel2"], A["gabel2_ende"], A["ritz_tor"], A["ritz_tor_aus"], A["griffe_unten"], A["griffe_oben"], A["bruecke_a"], A["bruecke_b"], A["hoehle_ein"], A["wandkarte"]]
 const WEGE := {}
 
-const CHECKPOINTS := {"rast": A["rast"], "durchgang": A["durchgang1_aus"], "mauern": A["mauern"], "stamm": A["stamm_a"], "drueben": A["stamm_b"],
+const CHECKPOINTS := {"start": A["rast"], "durchgang": A["durchgang1_aus"], "mauern": A["mauern"], "stamm": A["stamm_a"], "drueben": A["stamm_b"],
 		"gabel1": A["gabel1"], "znueni": A["gabel1_ende"], "rand": A["rutsch_oben"], "geroell": A["rutsch_unten"], "band": A["band_auf"], "maggie": A["band_zu"],
 		"gabel2": A["ritz_1"], "tor": A["ritz_tor_aus"], "wand": A["griffe_unten"], "oben": A["griffe_oben"], "bruecke": A["bruecke_a"],
 		"gerettet": A["bruecke_b"], "hoehle": A["hoehle_ein"]}
@@ -159,7 +159,7 @@ const LIA := {"jacke": [0.86, 0.35, 0.3], "look": {"kopf": "zopf", "pack": true,
 const SZENEN := [
 	# ---- 1 the morning at the resting place ------------------------------------------------------------------------------
 	{"id": "s01_rast", "titel": "Nach Norden", "start": A["rast"], "blick": A["zeichen"], "schritte": [
-		{"checkpoint": "rast"},
+		{"checkpoint": "start"},
 		{"film": [
 			{"t": 0.0, "k": "balken", "an": true},
 			{"t": 0.0, "k": "blende", "s": 1.6},
@@ -347,7 +347,7 @@ const SZENEN := [
 			{"t": 11.2, "k": "sag", "wer": "lia", "text": "Wie eine Adresse."},
 			{"t": 13.6, "k": "sag", "wer": "blinki", "text": "Ohne Postleitzahl. Das macht die Zustellung schwierig."},
 			{"t": 18.2, "k": "musik", "z": "explore"}]},
-		{"abzeichen": "hirtenschrift"},
+		{"abzeichen": "hirtenschrift", "wenn": "merker:ritz_alle"},
 		{"ziel": "Durch das Tor der Hirten", "bis": "ort:%s,%s,5.0" % A["ritz_tor_aus"], "hoehe_tol": 4.0,
 			"hinweise": [[60.0, "Es ist offen. Man darf hindurch.", "blinki"]]},
 		{"checkpoint": "tor"}]},
