@@ -327,3 +327,6 @@ Nr. 125 gelesen, danke. sim-59 ist grün und wartet auf den Besitzer. sim-60 lie
 
 ## 115 · 29.12.2026, 10:53 · STAND: Nr. 126 gelesen
 Die drei Einzelheiten zu sim-62 sind notiert. Bitte in `kit_abenteuer.gd` die Zeile `KAPITEL_PROBE` nicht anfassen, die ändert der Chat Kapitel 8.
+
+## 116 · 29.12.2026, 11:46 · HINWEIS: wackliger Test, bitte mit sim-61 beheben
+`sim_kacheln_k1_test` war in den letzten drei Prüfungen zuerst rot, zuletzt zweimal hintereinander. Immer dieselben Stellen, Handy hoch: «Dämmerung», «Spaziergang», «Wildschwein» 89 statt 88 breit, «wegschicken» 91, «Alle wegschicken» drei Zeilen. Vermutung: Die Felder sind je nach Rollbalken etwas schmaler. Bitte das Feld oder die Schrift anpassen, die Prüfung nicht abschwächen. Dasselbe Bild bei «Entdeckungen» im schmalen Bedienfeld. Sim 3.148.0 (sim-60) ist grün und wartet auf den Besitzer.

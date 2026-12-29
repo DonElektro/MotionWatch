@@ -1,18 +1,18 @@
-Zeit: 29.12. 11:10
+Zeit: 29.12. 11:46
 Teil: Sim 3.148.0, SpaceMouse nachbessern
 Ampel: 🟡
-Prozent: 85
-Macht gerade: Sim 3.148.0 in der Prüfung
-Fertig: rund 11:45–12:00, Unsicherheit mittel
+Prozent: 96
+Macht gerade: Sim 3.148.0 ist grün, wartet aufs Veröffentlichen
+Fertig: rund 20 Min. nach dem Ja des Besitzers, Unsicherheit klein
 Assistenten: 0
-Wartet auf Besitzer: nichts
+Wartet auf Besitzer: Sim 3.148.0 im Haupt-Chat freigeben, 1 Min.
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
 Danach: sim-61 bis sim-63, Kapitel 8; haupt-63 ab 2. Januar; Wechsel des Haupt-Chats bei der nächsten Pause
 Zusammengefasst: 1
 Freigabe: übernommen, Nr. haupt-86 bis haupt-92 (alle fertig)
-Teile: Sim 3.148.0 SpaceMouse | 85 | Prüfung läuft
+Teile: Sim 3.148.0 SpaceMouse | 96 | wartet auf den Besitzer
 Veröffentlicht: Sim 3.147.0 | 29.12. 11:08 | Szene laden mit Herzschlag, das Fenster schliesst danach
 Veröffentlicht: Sim 3.146.0 | 29.12. 10:14 | Jahreszeiten mit einem Schieber, im Winter liegt von selbst Schnee
 Veröffentlicht: Sim 3.145.0 | 29.12. 02:43 | SpaceMouse auch für Spiele, Geschichten und Menüs
