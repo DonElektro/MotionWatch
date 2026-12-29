@@ -167,7 +167,10 @@ func _input(ev: InputEvent) -> void:
 		if ev.pressed:
 			_loslassen()
 			_tempo = 0.0
-			if not _suchen(ev.position):
+			if not _suchen(ev.position):                      # keine Liste: weiter wie immer (neu geschickt, _suchen() hat diesen Druck verbraucht)
+				_art = ""
+				_weiter(ev.duplicate())
+				get_viewport().set_input_as_handled()
 				return
 			_art = "wartet"
 			_druck = ev.duplicate()
@@ -177,6 +180,7 @@ func _input(ev: InputEvent) -> void:
 		elif _art == "wartet":
 			_loslassen()
 			_weiter(ev.duplicate())
+			_art = ""
 			get_viewport().set_input_as_handled()
 		elif _art == "rollt":
 			_art = ""

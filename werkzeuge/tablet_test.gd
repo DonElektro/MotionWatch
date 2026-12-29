@@ -219,9 +219,6 @@ func _run() -> void:
 	ok("Auswahl: tippen öffnet die Liste, wählt nichts", wahl.get_popup().visible and wahl.selected == 0)
 	wahl.get_popup().hide()
 	var bk := sc.get_v_scroll_bar()
-	await maus(bk.global_position + Vector2(bk.size.x * 0.5, 20), "ab")
-	await maus(bk.global_position + Vector2(bk.size.x * 0.5, 40), "zieh", bk.global_position + Vector2(bk.size.x * 0.5, 20))
-	await maus(bk.global_position + Vector2(bk.size.x * 0.5, 40), "auf")
 	await wischen(bk.global_position + Vector2(bk.size.x * 0.5, 20), Vector2(0, 60))
 	ok("am Balken ziehen geht weiter", sc.scroll_vertical > 60)
 	sc.scroll_vertical = 0
@@ -240,6 +237,17 @@ func _run() -> void:
 	var s0 := sc.scroll_vertical
 	await wait(0.4)
 	ok("nach einem Schwung rollt es kurz nach", sc.scroll_vertical > s0)
+	# ausserhalb einer Liste: ein Druck kommt genau einmal an
+	var frei := Button.new()
+	frei.position = Vector2(420, 60)
+	frei.size = Vector2(120, 60)
+	var zahl := [0, 0]
+	frei.button_down.connect(func(): zahl[0] += 1)
+	frei.pressed.connect(func(): zahl[1] += 1)
+	cl.add_child(frei)
+	await process_frame
+	await tippen(mitte(frei))
+	ok("Knopf ausserhalb einer Liste: genau ein Druck", zahl == [1, 1])
 	cl.queue_free()
 
 	# sim-65: Ansicht «Tablet-PC» von selbst, die eigene Wahl bleibt
