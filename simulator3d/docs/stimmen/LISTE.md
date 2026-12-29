@@ -6,14 +6,14 @@ Lagen. Schlüssel = Dateiname in `klang/stimmen/`.
 
 | Figur | Dialog | Hinweise, Fotos, Code | zusammen |
 |---|---|---|---|
-| figur | 98 | 26 | 124 |
-| blinki | 66 | 133 | 199 |
+| figur | 119 | 32 | 151 |
+| blinki | 86 | 172 | 258 |
 | toni | 7 | 0 | 7 |
-| maggie | 9 | 1 | 10 |
-| lia | 1 | 20 | 21 |
-| erzaehler | 0 | 0 | 0 |
+| maggie | 14 | 1 | 15 |
+| lia | 29 | 37 | 66 |
+| erzaehler | 19 | 0 | 19 |
 | grossvater | 0 | 0 | 0 |
-| **alle** | 181 | 180 | 361 |
+| **alle** | 274 | 242 | 516 |
 
 ## Kapitel 1
 
@@ -396,6 +396,166 @@ Lagen. Schlüssel = Dateiname in `klang/stimmen/`.
 | lia | Code | Links oder rechts? Sag an, ich schiebe! | ja | `79a31502a64a` |
 | blinki | Code | Der lose Stein muss nach links, dann stehen alle drei in einer Linie. | ja | `9f89f4dd4b6b` |
 | blinki | Code | Der lose Stein muss nach rechts, dann stehen alle drei in einer Linie. | ja | `1289f0b4d345` |
+
+## Kapitel 8
+
+| Figur | Art | Text | Stimme | Schlüssel |
+|---|---|---|---|---|
+| blinki | Foto | Eine Hütte. Drei Schritte lang, zwei breit. Wer hier schlief, hatte wenig dabei und viele Tiere. | fehlt | `b523b66be746` |
+| blinki | Foto | Murmeltiere. Eines pfeift, die anderen verschwinden. So ein Alarmsystem hätte ich auch gern. | fehlt | `742dbbcbf417` |
+| blinki | Foto | Diese Steine wachsen vielleicht einen Finger breit in tausend Jahren. Ich mache das Foto lieber heute. | fehlt | `e5b877731a86` |
+| blinki | Foto | Spannweite: fast drei Meter. Er frisst Knochen. Unsere interessieren ihn nicht. Ich habe nachgeschaut. | fehlt | `d45574d372ea` |
+| blinki | Foto | Ein Feuersalamander. Er hat es nicht eilig. Er hat es noch nie eilig gehabt. | fehlt | `5cef4b871680` |
+| blinki | Foto | Hände, grosse und ganz kleine. Die Hirten waren nicht allein hier. Sie hatten ihre Kinder dabei. | fehlt | `8fc123d6c954` |
+| blinki | Foto | Wasser, Sonne, richtiger Winkel. Ich könnte es erklären. Ich lasse es. | fehlt | `41b63284c705` |
+| lia | Hinweis | Er dreht sich! Halt dagegen! | fehlt | `d02ef576a0ae` |
+| lia | Hinweis | Noch einmal! Andere Seite! | fehlt | `e1e7714748c8` |
+| blinki | Hinweis | Halbzeit. Bitte nicht feiern. | fehlt | `92cb89e83562` |
+| blinki | Hinweis | Nichts passiert. Das Moos da unten ist weich. Noch einmal. | fehlt | `4520d19c1f92` |
+| figur | Hinweis | Der Rand! Er bricht! | fehlt | `1fd352d2c0d0` · `35d20748bb0e` |
+| blinki | Hinweis | Fels voraus! | fehlt | `e3f9a6454db0` |
+| lia | Hinweis | Nach links! | fehlt | `448e8dda256c` |
+| lia | Hinweis | Nach rechts! | fehlt | `817edc93d7e3` |
+| figur | Hinweis | Autsch! Weiter, weiter! | fehlt | `f60a9e680f83` · `479c1a59acaa` |
+| figur | Hinweis | Ganz ruhig, Maggie. Ich bin ja da. | fehlt | `d999c97692fb` · `b23d8b536409` |
+| lia | Hinweis | Langsam. Sie schaut dir zu. | fehlt | `30b22ffc52ed` |
+| blinki | Hinweis | Zu schnell. Bleib kurz stehen, bis sie wieder ruhig ist. | fehlt | `f990f454f529` |
+| lia | Hinweis | Spring, Maggie! Ich fange dich! | fehlt | `07a2cbc5a6d9` |
+| lia | Hinweis | Hab sie! | fehlt | `a279d81b6a50` |
+| figur | Hinweis | Ein Kreis. Sonst nichts. | fehlt | `3552625cfab4` · `29ae4ed1b4f4` |
+| figur | Hinweis | Drei Punkte, dicht beisammen. | fehlt | `36a55a7f0a38` · `b96bc1ffebb3` |
+| figur | Hinweis | Ein Strich. Er zeigt nach oben. | fehlt | `1273d00885f4` · `0e157fd8ed71` |
+| lia | Hinweis | Es knirscht, aber es geht nicht auf. Einer steht noch falsch. | fehlt | `690c421a78d6` |
+| lia | Hinweis | Der Griff bröckelt! Weiter! | fehlt | `e28e270537c5` |
+| lia | Hinweis | Hier hält es. Kurz durchatmen. | fehlt | `250cfdd224c6` |
+| lia | Hinweis | Nicht warten! Der nächste! | fehlt | `7c92f1779dc6` |
+| blinki | Hinweis | Noch zwei Griffe. Oder einer und Glück. | fehlt | `80817eaa535f` |
+| lia | Hinweis | Das Seil hält. Kurz schütteln, dann noch einmal. | fehlt | `e13f8c5bb5c4` |
+| lia | Hinweis | Sie bricht! Renn! | fehlt | `611e016d3b1c` |
+| lia | Hinweis | Spring! | fehlt | `30cd673d721d` |
+| lia | Hinweis | Nicht umdrehen! Renn! | fehlt | `87c992cf9bee` |
+| blinki | Hinweis | Schneller wäre jetzt gut. | fehlt | `c9f765611a59` |
+| lia | Hinweis | Meine Hand! Nimm meine Hand! | fehlt | `080fcaaeddbe` |
+| lia | Hinweis | Ich habe dich. | fehlt | `59b9c237320d` |
+| blinki | Hinweis | Das zählt nicht. Noch einmal, mit mehr Anlauf. | fehlt | `a95d3a2864e6` |
+| erzaehler | Dialog | Der nächste Morgen. Tau im Gras, und ganz oben am Fels schon die erste Sonne. | fehlt | `241d4182b681` |
+| lia | Dialog | Hast du geschlafen? | fehlt | `27b556a06165` |
+| figur | Dialog | Maggie hat geschlafen. Auf meinen Füssen. | fehlt | `746908ca414f` · `44f90c5789a0` |
+| blinki | Dialog | Zehn nach acht. Kein Wind, keine Wolke. Ich habe nichts zu beanstanden. Das ist neu. | fehlt | `21fac260a48f` |
+| blinki | Hinweis | Das Zeichen ist noch da, wo wir es gestern gelassen haben. Davor: Aktion. | fehlt | `579ce1559b9e` |
+| figur | Dialog | Kreis, drei Punkte, Strich. Und der Strich zeigt nach Norden. | fehlt | `2f1ad4e56b65` · `300a97bf96bb` |
+| lia | Dialog | Und gleich daneben ist die Wand offen. Nur einen Spalt breit. | fehlt | `ec4ff418123e` |
+| blinki | Dialog | Auf meiner Karte ist dort Fels. Meine Karte und ich müssen einmal reden. | fehlt | `753836e553df` |
+| blinki | Hinweis | Rechts neben dem Zeichen. Es ist schmal, aber es ist offen. | fehlt | `840477cd60d0` |
+| erzaehler | Dialog | Dahinter geht das Tal weiter, eng und grün und voller Sonne. | fehlt | `f0e38875a49a` |
+| figur | Dialog | Mein {bezug} hätte jetzt den Hut geradegerückt und wäre losgegangen. | fehlt | `fbf7384bc23a` · `83ece6d1652d` · `a81310055e7a` · `cb1b00667500` |
+| lia | Dialog | Dann los. Hut denken wir uns. | fehlt | `8dae70b18615` |
+| blinki | Hinweis | Wer hier trödelt, sieht mehr. Links und rechts nachschauen lohnt sich. | fehlt | `15cc18de06e6` |
+| erzaehler | Dialog | Mauern. Niedrig, ohne Mörtel, Stein auf Stein. Sie machen einen Bogen und lassen vorne eine Lücke. | fehlt | `314118d8fa4a` |
+| lia | Dialog | Ein Pferch. Für Schafe oder Geissen, wenn es Nacht wurde. | fehlt | `0e7916d72b58` |
+| figur | Dialog | Dann waren hier einmal Hirten. | fehlt | `391677315ba5` · `35976e26ba3f` |
+| blinki | Dialog | Die Flechten auf den Steinen wachsen einen Millimeter im Jahr. Höchstens. Ich rechne. Oh. Das ist sehr lange her. | fehlt | `89ea17a3b3ec` |
+| blinki | Hinweis | Einer der Steine ist glatter als die anderen. Davor: Aktion. | fehlt | `9617bf2aa120` |
+| erzaehler | Dialog | In den Stein ist etwas geritzt. Die Ränder sind rund und glatt, als hätte jeder die Hand daraufgelegt, der hier vorbeikam. | fehlt | `2ac64e97ba2b` |
+| figur | Dialog | Dieselbe Hand wie unten am Rastplatz. Oder dieselbe Schule. | fehlt | `407b1e2623c5` · `e43b32974004` |
+| lia | Dialog | Der Stein ist warm. | fehlt | `fb47f134bf8b` |
+| blinki | Dialog | Das ist die Sonne. Vermutlich. | fehlt | `639923fe29de` |
+| lia | Dialog | Schau, da oben. Gämsen. Die zählen uns gerade. | fehlt | `951f63742e08` |
+| blinki | Hinweis | Es wird kühler und es rauscht von unten. Von unten ist selten gut. | fehlt | `7cf2e3fba189` |
+| erzaehler | Dialog | Vor ihnen reisst das Tal auf. Eine Schlucht, acht Meter tief, und darüber ein einziger Baumstamm. | fehlt | `e8aed0ed1a1e` |
+| lia | Dialog | Der liegt schon lange da. Der hält. | fehlt | `291d619176d8` |
+| blinki | Dialog | Er hält. Er hält nur nicht still. | fehlt | `546df0456421` |
+| maggie | Dialog | (Maggie stellt eine Pfote auf den Stamm. Und nimmt sie wieder weg.) | bleibt stumm |  |
+| figur | Dialog | Drüben. Meine Knie sind noch unterwegs. | fehlt | `f360414c79a1` · `78ba9cd63b89` |
+| lia | Dialog | Und Maggie kommt einfach hinterher. Als wäre es ein Trottoir. | fehlt | `7b1dc09f9a15` |
+| blinki | Hinweis | Das Tal macht wieder einen Knick. Es scheint das zu mögen. | fehlt | `f5024575c95d` |
+| lia | Dialog | Durch den Berg oder über die Wiese? | fehlt | `90ba36f2fce3` |
+| blinki | Dialog | Im Berg: Kristalle, und Tropfen, die genau in den Kragen fallen. Auf der Wiese: Sonne und Schmetterlinge. Beides endet am gleichen Ort. | fehlt | `e503d4f85601` |
+| blinki | Hinweis | In der Höhle geht die Lampe von selbst an. Auf der Wiese von selbst die Sonne. | fehlt | `f9e8fea554ef` |
+| erzaehler | Dialog | Ein flacher Stein, ein Apfel, zwei Brote, drei Hungrige. | fehlt | `9ccf76018cfe` |
+| lia | Dialog | Warum sind die Hirten ausgerechnet hierhergekommen? So weit weg von allem. | fehlt | `c1fc276b86d9` |
+| figur | Dialog | Vielleicht gerade darum. Gras, Wasser, Sonne. Und niemand, der einen findet. | fehlt | `9b0085b9e6a2` · `51f624cab71e` |
+| blinki | Dialog | Mich findet hier auch niemand. Kompliment an die Hirten. | fehlt | `9cc80ec54a01` |
+| figur | Dialog | Mein {bezug} hätte sich gut mit ihnen verstanden. | fehlt | `5ed22a96dc1a` · `dc4144a0cff7` · `95d6f9d92a60` · `799a05d39c6b` |
+| lia | Dialog | Toni auch. Den ganzen Abend, ohne ein Wort. | fehlt | `aea4733b839e` |
+| blinki | Hinweis | Vorne ist viel Himmel. Das heisst meistens: wenig Boden. | fehlt | `2747af089a3d` |
+| lia | Dialog | Von hier sieht man bis weit nach hinten. Komm schau. | fehlt | `af844e61efd2` |
+| maggie | Dialog | (Maggie bleibt zurück und knurrt den Boden an.) | bleibt stumm |  |
+| blinki | Dialog | Ich höre ein Knacken. Es ist nicht der Hund. | fehlt | `9e0f0b52b1f3` |
+| blinki | Hinweis | Links und rechts lenken. Bremsen ist nicht vorgesehen. | fehlt | `8ab9f185afd9` |
+| erzaehler | Dialog | Staub, Stille, und ein letzter Kiesel, der noch hinterherkommt. | fehlt | `0f8524d6e7f8` |
+| lia | Dialog | Alles noch dran? | fehlt | `1605f12edd60` |
+| figur | Dialog | Alles dran. Wo ist Maggie? | fehlt | `5f26d7b6f368` · `202c0815f5f3` |
+| blinki | Dialog | Weiter hinten, weiter oben. Sie klingt gesund. Und ziemlich vorwurfsvoll. | fehlt | `5c17a969fb79` |
+| blinki | Hinweis | Sie bellt weiter vorne, oben an der Wand. Immer dem Tal nach. | fehlt | `97a46d666a5d` |
+| erzaehler | Dialog | Maggie hat das Geröll oben umgangen, auf einem Felsband. Es wurde schmaler und schmaler. Dann war es zu Ende. | fehlt | `55f074010644` |
+| lia | Dialog | Sie sitzt gut dort. Sie traut sich nur nicht mehr zurück. | fehlt | `f8c14403da1f` |
+| figur | Dialog | Ich hole sie. | fehlt | `06d4714ec005` · `43b49d6e3aeb` |
+| lia | Dialog | Und ich stelle mich darunter. Egal, was sie macht, ich fange sie. | fehlt | `f501446b591a` |
+| blinki | Dialog | Puls Maggie: hoch. Puls aller anderen: höher. | fehlt | `1a536ea7c548` |
+| blinki | Hinweis | Der Fels hat unten eine helle Kante. Davor: Aktion. | fehlt | `a602cf5838cb` |
+| blinki | Hinweis | Schritt für Schritt. Wird sie unruhig, bleib stehen und warte. | fehlt | `6c6e90796407` |
+| erzaehler | Dialog | Lia hat den ganzen Hund im Arm und eine nasse Nase im Ohr. | fehlt | `d4e0791b02a3` |
+| lia | Dialog | Sie ist schwerer, als sie aussieht. Und sie zittert gar nicht. Das bin ich. | fehlt | `b2345169206d` |
+| figur | Dialog | Maggie. Nächstes Mal rutschst du mit uns. | fehlt | `afec3ff16bec` · `53875bb13afc` |
+| maggie | Dialog | (Maggie wedelt. Dann schüttelt sie den ganzen Schreck aus dem Fell.) | bleibt stumm |  |
+| blinki | Dialog | Alle da, alle ganz. Ich habe zweimal gezählt. | fehlt | `fc7211dbf0a6` |
+| blinki | Hinweis | Maggie geht jetzt genau neben dir. Zufall ist das nicht. | fehlt | `4404eba73275` |
+| lia | Dialog | Da vorne teilt sich das Tal. Rechts ein alter Pfad am Hang, links der Bach. | fehlt | `cdbe355ddc6f` |
+| figur | Dialog | Und hier ist wieder etwas in den Fels geritzt. Bestimmt nicht zum letzten Mal. | fehlt | `e27e0aff8207` · `2133f6deb41f` |
+| blinki | Dialog | Der Pfad: trocken, mit Aussicht. Der Bach: nass, mit Geräusch. Ich bin im Rucksack und enthalte mich. | fehlt | `a161f8267346` |
+| blinki | Hinweis | Ein Zeichen vor der Gabelung, eines zwischen den Wegen, eines dahinter. Davor: Aktion. | fehlt | `3444ea5ded53` |
+| blinki | Hinweis | Am Tor stehen drei Drehsteine. Dreh jeden, bis er zeigt, was du unterwegs gelesen hast: Kreis, Punkte, Strich. | fehlt | `22cf32fa7025` |
+| erzaehler | Dialog | Stein knirscht auf Stein. Dann ist das Tor offen, ganz ohne Eile, wie damals. | fehlt | `4dabd1f7c916` |
+| figur | Dialog | Kreis, Punkte, Strich. Immer in dieser Reihenfolge. | fehlt | `fdcc79495b7c` · `d6d77cea49eb` |
+| lia | Dialog | Wie eine Adresse. | fehlt | `659b013a5107` |
+| blinki | Dialog | Ohne Postleitzahl. Das macht die Zustellung schwierig. | fehlt | `e17974dea4df` |
+| blinki | Hinweis | Es ist offen. Man darf hindurch. | fehlt | `5425821f3e04` |
+| blinki | Hinweis | Vorne steht Fels quer im Tal. Schon wieder. Dieses Tal hat ein Hobby. | fehlt | `3b63e6b2242b` |
+| erzaehler | Dialog | Neun Meter Fels. Griffe gibt es genug. Sie bleiben nur nicht lange. | fehlt | `fd44b1df42aa` |
+| lia | Dialog | Du zuerst, mit dem Seil. Maggie und ich kommen gesichert nach. | fehlt | `0a589b94f5fd` |
+| lia | Dialog | Greifen, weiter, greifen. Ausruhen nur auf den Absätzen. | fehlt | `7c2fafb65dc7` |
+| blinki | Dialog | Ich empfehle Tempo. Das tue ich sonst nie. | fehlt | `fda50c99cae5` |
+| blinki | Hinweis | Kleine Steine rieseln? Dann ist der Griff gleich weg. Weiter zum nächsten. | fehlt | `dbfc77db1f80` |
+| blinki | Dialog | Griffe vorher: neun. Griffe jetzt: Ansichtssache. | fehlt | `f01c277f3789` |
+| lia | Dialog | Hier sind sie jeden Sommer hinauf. Mit allen Tieren. | fehlt | `97f4f792b003` |
+| figur | Dialog | Damals gab es bestimmt noch einen Weg. Der liegt jetzt unten in Stücken. | fehlt | `30af39a45422` · `d110da8a8abc` |
+| erzaehler | Dialog | Eine Weile sitzen sie nur da und lassen die Beine baumeln. Irgendwo vorne rauscht Wasser. | fehlt | `658fae13ae0e` |
+| blinki | Hinweis | Wasser in der Luft, Sonne dahinter. Wer jetzt um die Ecke schaut, wird belohnt. | fehlt | `70f406e13e16` |
+| erzaehler | Dialog | Eine Brücke, die niemand gebaut hat. Ein Bogen aus Fels, und darunter sehr viel Luft. | fehlt | `7cfcf880db62` |
+| blinki | Dialog | Ich sehe Risse. Kleine. Ich sehe viele kleine. | fehlt | `78fac14e8036` |
+| lia | Dialog | Einzeln also. Maggie und ich zuerst, wir sind leichter. Dann du. | fehlt | `5464d7aa48fa` |
+| figur | Dialog | Und wenn sie nicht hält? | fehlt | `53baadc53b35` · `b48556a51aff` |
+| lia | Dialog | Dann stehe ich drüben und habe zwei Hände frei. | fehlt | `d7b7c1f0d737` |
+| blinki | Hinweis | Einfach losgehen. Und dann auf keinen Fall stehen bleiben. | fehlt | `c80229c3bac5` |
+| erzaehler | Dialog | Der letzte Bogen fällt. Es dauert lange, bis man ihn unten ankommen hört. | fehlt | `25eb0adcf1d8` |
+| figur | Dialog | Du hast nicht losgelassen. | fehlt | `af7fe80605c3` · `1014b0585f1d` |
+| lia | Dialog | Zwei Hände. Habe ich doch gesagt. | fehlt | `296c10b3b0e3` |
+| maggie | Dialog | (Maggie drängt sich zwischen euch beide und bleibt dort sitzen.) | bleibt stumm |  |
+| blinki | Dialog | Der Heimweg wird ein anderer. Darüber reden wir, wenn mein Puls wieder null ist. | fehlt | `71aff638b462` |
+| blinki | Hinweis | Die Wände kommen näher zusammen. Hier hört das Tal auf. Oder fängt etwas an. | fehlt | `8b645a45c191` |
+| erzaehler | Dialog | Am Ende des Tals ist der Berg offen. Von hoch oben fällt warmes Licht herein, und der Staub tanzt darin. | fehlt | `f471a57ad018` |
+| lia | Dialog | Man möchte flüstern. | fehlt | `7060c412f3c6` |
+| blinki | Dialog | Ich flüstere bereits. | fehlt | `e1fcd5511141` |
+| blinki | Hinweis | Dort, wo das Licht hinfällt. Davor: Aktion. | fehlt | `948b3185bf9e` |
+| erzaehler | Dialog | Tiere mit Hörnern. Menschen mit langen Stöcken. Kinder, die hinterherlaufen. Und dazwischen, immer wieder, das Zeichen. | fehlt | `14a2fbdc8567` |
+| figur | Dialog | Hier sind Berge um den Kreis gezeichnet. Der Kreis ist ein Tal. | fehlt | `82f1ea1b6699` · `6d7cc71e42cc` |
+| lia | Dialog | Und die drei Punkte sind drei Steine. An denen sind wir gestern vorbeigekommen. | fehlt | `c2b95f5d09ea` |
+| figur | Dialog | Dann ist der Strich der Weg. Er sagt: Hier geht es weiter. | fehlt | `1fc11c81138e` · `05b5de2cc40c` |
+| erzaehler | Dialog | Kreis, Punkte, Strich. Tal, Steine, Weg. Uralte Hirten haben es in den Fels geritzt, für alle, die nach ihnen kamen. | fehlt | `a2a0722eb40c` |
+| blinki | Dialog | Ein Wegweiser. Ich habe drei Tage lang nach etwas Komplizierterem gesucht. | fehlt | `d513d0986302` |
+| figur | Dialog | «Vielleicht verstehst du es», hat mein {bezug} geschrieben. Jetzt verstehe ich es. | fehlt | `cb52a92fbe75` · `83976f425385` · `0bfda4921d5c` · `1d5d79670d4d` |
+| blinki | Hinweis | Hinten in der Höhle, an der glatten Wand. Davor: Aktion. | fehlt | `6caf01e8b2b7` |
+| erzaehler | Dialog | Feine Linien, über die ganze Wand. Bäche, Grate, Wege. Eine Karte. | fehlt | `6bd1b047116b` |
+| lia | Dialog | Das ist unser Tal. Da sind die drei Steine. Und hier stehen wir. | fehlt | `19b97db5a8a1` |
+| figur | Dialog | Und da ist noch ein Kreis. Und dort. Und dort drüben auch. | fehlt | `82a81169661c` · `4305ffc00d7f` |
+| blinki | Dialog | Versteckte Täler auf dieser Karte: mehrere. Auf meiner: keines. Ich brauche eine neue Karte. | fehlt | `4aea31a09998` |
+| lia | Dialog | Welches zuerst? | fehlt | `b6a436173878` |
+| figur | Dialog | Heute keines mehr. Heute schauen wir nur. | fehlt | `47ec69dc03c1` · `30120b2f1f67` |
+| maggie | Dialog | (Maggie legt sich in den Lichtfleck und macht die Augen zu.) | bleibt stumm |  |
+| erzaehler | Dialog | Das Licht wandert langsam über die Wand, von Kreis zu Kreis. Bei keinem bleibt es stehen. | fehlt | `2b6910e4fe84` |
+| blinki | Code | Drei Steine, drei Zeichen. Links der Kreis, in der Mitte die Punkte, rechts der Strich. | fehlt | `f18b5c6f8765` |
+| blinki | Code | Jedes Zeichen kommt genau einmal vor. Unterwegs sind sie in den Fels geritzt, der Reihe nach. | fehlt | `8e0e6d637fc9` |
 
 ## In allen Kapiteln (gemeinsamer Code)
 
