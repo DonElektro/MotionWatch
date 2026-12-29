@@ -1,8 +1,8 @@
-Zeit: 29.12. 19:26
+Zeit: 29.12. 19:45
 Teil: Menüs als Seiten (sim-63)
 Ampel: 🟡
 Prozent: 96
-Macht gerade: Menüs als Seiten in dritter Prüfung, dazu Schalter «Tablet» und SpaceMouse im Spiel im Bau
+Macht gerade: Menüs als Seiten in dritter Prüfung. Tablet und SpaceMouse im Spiel gebaut, erste Tests grün
 Fertig: 29.12. 19:45–20:45, Unsicherheit mittel, wartet auf die Prüfung
 Assistenten: 0
 Wartet auf Besitzer: nichts
@@ -14,7 +14,7 @@ Freigabe: übernommen, Nr. sim-61, sim-62, sim-63, sim-64, sim-65, sim-66
 Teile: Start (sim-61) | 100 | 29.12. 14:17
 Teile: Knopf Gamen (sim-62) | 100 | 29.12. 17:29
 Teile: Menüs als Seiten (sim-63) | 94 | 29.12. 19:45–20:45
-Teile: Tablet, SpaceMouse (sim-64 bis 66) | 50 | 29.12. 21:30–23:30
+Teile: Tablet, SpaceMouse (sim-64 bis 66) | 75 | 29.12. 21:00–22:30
 Veröffentlicht: Sim 3.148.0 | 29.12. 12:09 | SpaceMouse nachgebessert
 Veröffentlicht: Sim 3.144.0 | 29.12. 00:45 | SpaceMouse: alle Tasten belegt, Bild der Maus, eigene Belegung
 Veröffentlicht: Sim 3.143.0 | 28.12. 16:44 | drei Testrechner, Schalter «Tests erlaubt»
