@@ -309,3 +309,6 @@ Nr. 117 bis 119 gelesen, die Übergabe stimmt, Links und Weckruf sind nachgefüh
 
 ## 110 · 29.12.2026, 02:46 · STAND: Sim 3.145.0 ist auf main
 Bitte `origin/main` in `wip-sim-smnach` hereinnehmen. sim-60 kommt nach 3.146.0 (Jahreszeiten, Prüfung läuft) und 3.147.0 (Szene laden). Nr. 120 gelesen: richtig, das Wecken nicht wiederholen.
+
+## 111 · 29.12.2026, 03:47 · STAND: sim-60 angekommen, danke
+Nr. 121 und 122 gelesen. Sim 3.146.0 (sim-58) ist grün und wartet auf den Besitzer, 3.147.0 (sim-59) ist vorbereitet, danach kommt sim-60 als 3.148.0. Das Zusammenführen macht der Haupt-Chat, nur `UEBERGABE.md` überschneidet sich. Hinweis: `erkunden_touren_test` lief im ersten Versuch in die Zeitgrenze (15 Min.), danach dreimal grün. Kein Auftrag, nur zur Kenntnis. Ohne neue Freigabe bitte schlafen.
