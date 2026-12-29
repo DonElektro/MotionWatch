@@ -35,6 +35,7 @@ func _malen() -> void:
 	var hoch := _gr.x < _gr.y or _gr.x < 560.0
 	var knapp := _gr.y < 480.0                               # Handy quer
 	var st := UI.box(UI.BG, UI.BG, 0, 14, 0)
+	st.bg_color.a = 1.0                                      # («Liste» macht Flächen durchsichtig: hier schiene das Bedienfeld durch)
 	add_theme_stylebox_override("panel", st)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 8 if knapp else 16)
@@ -63,7 +64,9 @@ func _malen() -> void:
 	var m := VBoxContainer.new()
 	m.add_theme_constant_override("separation", 10 if knapp else 22)
 	mitte.add_child(m)
-	var titel := UI.heading(T.t("Was möchtest du machen?"))
+	var titel := Label.new()
+	titel.text = T.t("Was möchtest du machen?")
+	titel.add_theme_font_override("font", UI.heading_font())
 	titel.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	titel.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	titel.add_theme_font_size_override("font_size", 20 if hoch or knapp else 28)
@@ -100,7 +103,7 @@ func _karte(id: String, symbol: String, titel: String, text: String, gr: Vector2
 	b.custom_minimum_size = gr
 	b.tooltip_text = titel
 	var rand := 18
-	for s in [["normal", UI.PANEL2, UI.LINE, 1], ["hover", UI.BTN2, UI.ACC, 2], ["pressed", UI.BTN2, UI.ACC, 3]]:
+	for s in [["normal", UI.BTN2, UI.LINE, 1], ["hover", UI.BTN2, UI.ACC, 2], ["pressed", UI.BTN2, UI.ACC, 3]]:
 		b.add_theme_stylebox_override(s[0], UI.box(s[1], s[2], rand, 14, s[3]))
 	var fo := UI.box(Color(UI.ACC, 0.0), UI.ACC, rand, 14, 3)
 	fo.draw_center = false
@@ -132,6 +135,7 @@ func _karte(id: String, symbol: String, titel: String, text: String, gr: Vector2
 	s2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	s2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	s2.add_theme_font_size_override("font_size", 14)
+	s2.custom_minimum_size.y = 42.0                          # zwei Zeilen: Symbole und Titel beider Knöpfe auf gleicher Höhe
 	s2.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(s2)
 	b.pressed.connect(func(): gamen.tippen(id))

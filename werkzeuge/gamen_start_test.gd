@@ -25,6 +25,8 @@ func ok(was: String, gut: bool, info = null) -> void:
 
 
 func _initialize() -> void:
+	if OS.get_environment("GAMEN_BILDER") != "":
+		RenderingServer.render_loop_enabled = false            # nur für die Bilder an (_foto); braucht --fixed-fps
 	main = load("res://main.tscn").instantiate()
 	root.add_child(main)
 	current_scene = main
@@ -198,6 +200,7 @@ func _gamen() -> void:
 	await wait(0.5)
 	ok("nächster Start: direkt in den Spielbereich", main.spielbereich.is_open() and not g.startbild_offen())
 	ok("Spielbereich füllt das Bild", main.mehr.win.get_global_rect().size.is_equal_approx(root.get_visible_rect().size), main.mehr.win.get_global_rect())
+	ok("✕ gross genug für den Finger", main.mehr.win.find_child("schliessen", true, false).size.x >= 44.0)
 	ok("Rahmen weg", sichtbar().is_empty(), sichtbar())
 	for d in [[Vector2i(390, 844), "hoch"], [Vector2i(844, 390), "quer"], [Vector2i(1600, 900), "breit"]]:
 		root.size = d[0]

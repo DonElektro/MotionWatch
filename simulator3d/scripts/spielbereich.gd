@@ -335,6 +335,7 @@ func open() -> void:
 		main.mehr.win.set_meta("voll", true)
 		main.mehr.win.set_meta("waechter_aus", true)     # (rechnet seine Grösse selbst; ✕ und «Schliessen» sind da)
 		main.mehr.win.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		main.mehr.win.find_child("schliessen", true, false).custom_minimum_size = Vector2(44, 44)
 	_paint()
 
 
@@ -342,6 +343,7 @@ func _voll(W: float) -> void:
 	"""das Fenster als ganzes Bild: deckend, der Inhalt W breit in der Mitte"""
 	_gross_vs = get_viewport().get_visible_rect().size
 	var st := UI.box(UI.ka("bg") if UI.kacheln else UI.BG, UI.LINE, 0, 14, 0)
+	st.bg_color.a = 1.0                                    # («Liste» macht Flächen durchsichtig)
 	st.content_margin_left = maxf(14.0, floorf((_gross_vs.x - W - 14.0) * 0.5))
 	st.content_margin_right = maxf(6.0, st.content_margin_left - 14.0)
 	main.mehr.win.add_theme_stylebox_override("panel", st)
