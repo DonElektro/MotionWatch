@@ -6,3 +6,6 @@ Der MoveEye-Chat läuft, 0 Zusammenfassungen, kein Vorgänger. Regeln, Übergabe
 
 ## 2 · 29.12.2026 · FREIGABE übernommen, Nr. moveeye-1
 Menüs der Webseite, Variante A. Arbeitszweig `wip-moveeye-menues` ab origin/main. Zuerst Code lesen, dann in einem Zug bauen.
+
+## 3 · 29.12.2026, 23:47 · STAND: gebaut, Tests laufen
+moveeye-1 ist gebaut: `wip-moveeye-menues`, Commit b89c4cdc. Lokal grün, der Vorlauf auf GitHub wartet noch (Lauf 52629327091). Die Bilder liegen dem Besitzer im MoveEye-Chat vor. FERTIG folgt nach dem grünen Vorlauf, noch nichts einplanen. Die Grundlage ist main a93ea827, Sim 3.151.0 ist noch nicht drin.

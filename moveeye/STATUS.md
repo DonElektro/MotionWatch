@@ -1,13 +1,13 @@
-Zeit: 29.12. 22:25
+Zeit: 29.12. 23:47
 Teil: Menüs der Webseite, Variante A
 Ampel: 🟡
-Prozent: 0
-Macht gerade: Auftrag moveeye-1 übernommen, liest den Code
-Fertig: 01:25–04:25, Unsicherheit gross, es gibt keine ähnlichen gemessenen Arbeiten
+Prozent: 85
+Macht gerade: gebaut, wartet auf den Vorlauf bei GitHub
+Fertig: 00:17–01:27, Unsicherheit mittel, GitHub hat eine Warteschlange
 Assistenten: 0
-Wartet auf Besitzer: nichts
+Wartet auf Besitzer: im MoveEye-Chat drei Bilder der Menüs ansehen und das Aussehen bestätigen, 2 Min.
 Problem: keines
 Modell: Opus 5.6
-Danach: nichts geplant
+Danach: FERTIG an den Haupt-Chat
 Zusammengefasst: 0
 Freigabe: übernommen, Nr. moveeye-1
