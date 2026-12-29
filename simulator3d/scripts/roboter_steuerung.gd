@@ -1275,7 +1275,7 @@ func _regler(parent: Control, title: String, lo: float, hi: float, stp: float, c
 
 
 func _spur_bereich(ring: bool) -> Vector2:
-	var m = lab.model
+	var m = lab.bew.m                                      # (Masse des kleinen Roboters, wie bew)
 	var w: float = m.u("halbe_breite")
 	var reach: float = m.u("oberschenkel") + m.u("unterschenkel")
 	return Vector2(w * 2.0, 2.0 * (w + reach * 0.6)) if ring else Vector2(w * 2.0 + 0.02, 2.0 * (w + reach * 0.95))

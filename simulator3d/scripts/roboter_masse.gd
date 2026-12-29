@@ -68,6 +68,8 @@ var stoss_kraft: float:
 	set(v): w.stoss_kraft = v
 var power: bool:
 	get: return w.power
+var POWER_FARBE: Color:
+	get: return w.POWER_FARBE
 
 
 func n() -> int:
@@ -165,3 +167,7 @@ func strahl(von: Vector3, bis: Vector3) -> Dictionary:
 	if not h.is_empty():
 		h["position"] = ein(h["position"])
 	return h
+
+
+func _leuchten() -> void:
+	w._leuchten()

@@ -631,6 +631,9 @@ func _physics_process(dt: float) -> void:
 func _process(dt: float) -> void:
 	if not is_open():
 		return
+	if model.com().y < -2.5:                              # (over the edge of the lab floor: fast and big robots reach it)
+		reset()
+		melde(T.t("Über den Rand gefahren: er steht wieder am Start."))
 	if _dirty_t > 0.0:
 		_dirty_t -= dt
 		if _dirty_t <= 0.0:
@@ -703,7 +706,7 @@ func _camera(dt: float) -> void:
 			cam.fov = 50.0
 			var r := deg_to_rad(yaw)
 			var pt := deg_to_rad(pitch)
-			var off := Vector3(cos(pt) * sin(r), sin(pt), cos(pt) * cos(r)) * dist
+			var off: Vector3 = Vector3(cos(pt) * sin(r), sin(pt), cos(pt) * cos(r)) * dist * model.g   # (2 × / 4 ×: from farther away, same picture)
 			cam.global_transform = Transform3D(Basis(), target + off)
 			cam.look_at(target, Vector3.UP)
 	if pip_cam != null and model.robot_cam != null:
@@ -733,7 +736,7 @@ func _view_input(ev: InputEvent) -> void:
 		var mid: Vector2 = ((p[0] as Vector2) + (p[1] as Vector2)) * 0.5
 		var rel := mid - old_mid
 		follow = false
-		target -= (cam.global_transform.basis.x * rel.x - cam.global_transform.basis.y * rel.y) * dist * 0.0016
+		target -= (cam.global_transform.basis.x * rel.x - cam.global_transform.basis.y * rel.y) * dist * model.g * 0.0016
 		return
 	if _touches.size() >= 2 and (ev is InputEventMouseMotion or ev is InputEventMouseButton):
 		return                                           # the emulated mouse of the first finger does not turn meanwhile
@@ -758,7 +761,7 @@ func _view_input(ev: InputEvent) -> void:
 		elif _drag != MOUSE_BUTTON_LEFT or view in ["seite", "oben"]:
 			follow = false
 			_paint_toggles()
-			var k := dist * 0.0016
+			var k: float = dist * model.g * 0.0016
 			var right := cam.global_transform.basis.x
 			var upv := cam.global_transform.basis.y
 			target -= (right * rel.x - upv * rel.y) * k
@@ -2322,8 +2325,8 @@ func _page_bewegen(pg: VBoxContainer) -> void:
 	_slider(gt, T.t("Körperhöhe über dem Boden"), 0.3, 1.8, 0.05, bew.hoehe, "E", func(x: float):
 		bew.hoehe = x
 		mark_dirty())
-	_slider(gt, T.t("Spurbreite beim Gehen (Fuss links bis Fuss rechts)"), model.u("halbe_breite") * 200.0 + 2.0,
-			(model.u("halbe_breite") + (model.u("oberschenkel") + model.u("unterschenkel")) * 0.95) * 200.0, 0.5, bew.spur_gehen() * 100.0, "cm",
+	_slider(gt, T.t("Spurbreite beim Gehen (Fuss links bis Fuss rechts)"), bew.m.u("halbe_breite") * 200.0 + 2.0,
+			(bew.m.u("halbe_breite") + (bew.m.u("oberschenkel") + bew.m.u("unterschenkel")) * 0.95) * 200.0, 0.5, bew.spur_gehen() * 100.0, "cm",
 			func(x: float):
 		bew.set_spur_gehen(x / 100.0)
 		mark_dirty())
@@ -2447,9 +2450,9 @@ func _page_rund(pg: VBoxContainer) -> void:
 		bew.ring_hoehe = x / 100.0
 		mark_dirty())
 	_ring_need(_w["rund_h"]["sl"])
-	var reach: float = model.u("oberschenkel") + model.u("unterschenkel")
-	var smin: float = model.u("halbe_breite") * 200.0
-	var smax: float = (model.u("halbe_breite") + reach * 0.6) * 200.0
+	var reach: float = bew.m.u("oberschenkel") + bew.m.u("unterschenkel")
+	var smin: float = bew.m.u("halbe_breite") * 200.0
+	var smax: float = (bew.m.u("halbe_breite") + reach * 0.6) * 200.0
 	_w["rund_s"] = _slider(pg, T.t("Spurbreite beim Rollen (Fuss links bis Fuss rechts)"), smin, smax, 0.5,
 			clampf(bew.spur_rollen * 100.0, smin, smax), "cm", func(x: float):
 		bew.spur_rollen = x / 100.0
@@ -2519,8 +2522,8 @@ func rund_start(what: String) -> void:
 			for k in [0.0, 0.5, 1.0]:
 				cfgs.append(["c", hm * k, sp])
 		"spur":
-			var w: float = model.u("halbe_breite")
-			var reach: float = model.u("oberschenkel") + model.u("unterschenkel")
+			var w: float = bew.m.u("halbe_breite")
+			var reach: float = bew.m.u("oberschenkel") + bew.m.u("unterschenkel")
 			for k in [0.15, 0.35, 0.55]:
 				cfgs.append(["c", h, 2.0 * (w + reach * k)])
 	rund_jobs = []

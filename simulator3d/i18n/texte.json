@@ -63594,6 +63594,12 @@
   "it": "Oltre il passo, davanti al vecchio ospizio. Dicono che una volta lì ci fosse la zuppa migliore di tutto il cantone.",
   "rm": "Sur il pass, sperasvi il vegl ospizi. Pli baud duai ei avair dà là la meglra suppa da l'entir chantun."
  },
+ "Über den Rand gefahren: er steht wieder am Start.": {
+  "en": "Over the edge: it is back at the start.",
+  "fr": "Passé par-dessus le bord : il est de retour au départ.",
+  "it": "Oltre il bordo: è di nuovo alla partenza.",
+  "rm": "Sur l’ur or: el stat puspè a la partenza."
+ },
  "Über den Simulator": {
   "en": "About the simulator",
   "fr": "À propos du simulateur",

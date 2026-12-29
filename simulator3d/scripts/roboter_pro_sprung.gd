@@ -5,23 +5,23 @@ extends RefCounted
 ## unsichtbare Kraft. Mit Fahrbefehl springt er nach vorne, ohne fast senkrecht hoch. Masse wie überall in den Steuerungen: die
 ## des kleinen Roboters (roboter_masse.gd).
 
-# Werte für den Sprung nach vorne: gesucht mit rund 300 Sprüngen in der echten Physik (29.12.2026); hoch: eigene Werte
-var STOSS := 3.0                       # × Tempo der Antriebe beim Abstossen
-var KRAFT := 1.89                      # × Kraft
-var DUCK_H := 0.193                    # m: Körpermitte beim Ducken
-var DUCK_X := 0.0                      # m: Füsse beim Ducken vor (+) oder hinter (−) dem Körper
+# Werte für den Sprung nach vorne: gesucht in der echten Physik (29.12.2026): es zählt der schlechteste von 6 leicht gestörten Sprüngen; hoch: eigene Werte
+var STOSS := 2.751                       # × Tempo der Antriebe beim Abstossen
+var KRAFT := 1.0                      # × Kraft
+var DUCK_H := 0.159                    # m: Körpermitte beim Ducken
+var DUCK_X := -0.034                      # m: Füsse beim Ducken vor (+) oder hinter (−) dem Körper
 var STRECK := 0.43                     # m: Bein beim Abstossen
-var SCHRAEG := 0.545                   # rad: so schräg stösst er sich ab
-var NICK := 0.40                       # rad: Nase hoch beim Abstossen
-var KP := 0.51                         # hält ihn beim Abstossen waagrecht: gegen die Neigung …
-var KD := 0.0                          # … und gegen das Drehen
-var VORN := 0.116                      # m: so viel weniger strecken sich die vorderen (in Sprungrichtung) …
-var HINTEN := 0.057                    # … und die hinteren Beine
-const HOCH := {"stoss": 2.8, "kraft": 1.6, "duck": 0.17, "kp": 0.8, "kd": 0.05}      # senkrecht hoch
-var LANDE_H := 0.36                    # m: so weit sind die Beine beim Aufsetzen ausgestreckt …
-var FEDER_H := 0.21                    # … und so tief federt er ein
-var VORAUS := 0.10                     # s: so weit setzt er die Füsse beim Landen voraus
-var FEDER_T := 0.22                    # s
+var SCHRAEG := 0.694                   # rad: so schräg stösst er sich ab
+var NICK := 0.4                       # rad: Nase hoch beim Abstossen
+var KP := 1.435                         # hält ihn beim Abstossen waagrecht: gegen die Neigung …
+var KD := 0.027                          # … und gegen das Drehen
+var VORN := 0.008                      # m: so viel weniger strecken sich die vorderen (in Sprungrichtung) …
+var HINTEN := 0.04                    # … und die hinteren Beine
+var HOCH := {"stoss": 2.0, "kraft": 1.0, "duck": 0.17, "kp": 1.4, "kd": 0.03}      # senkrecht hoch: rund 0.5 m, höher kippt er in der Luft
+var LANDE_H := 0.357                    # m: so weit sind die Beine beim Aufsetzen ausgestreckt …
+var FEDER_H := 0.214                    # … und so tief federt er ein
+var VORAUS := 0.046                     # s: so weit setzt er die Füsse beim Landen voraus
+var FEDER_T := 0.34                    # s
 
 var b                                  # roboter_pro_bewegung.gd
 var teil := ""                         # duck | stoss | luft | feder | auf

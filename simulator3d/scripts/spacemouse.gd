@@ -647,7 +647,7 @@ func _ansicht(dt: float) -> void:
 			l.pitch = clampf(l.pitch - dreh.y * 70.0 * k, -5.0, 88.0)
 		if schub != Vector3.ZERO:                            # wie mit zwei Fingern: verschieben, vor / zurück = näher / weiter
 			var b: Basis = l.cam.global_transform.basis
-			l.target += (b.x * schub.x + b.y * schub.y) * l.dist * 0.9 * k
+			l.target += (b.x * schub.x + b.y * schub.y) * l.dist * l.model.g * 0.9 * k
 			if l.view == "oben":
 				l.target.y = maxf(l.target.y, 0.0)
 			l.dist = clampf(l.dist * exp(schub.z * 1.5 * k), 0.3, 25.0)

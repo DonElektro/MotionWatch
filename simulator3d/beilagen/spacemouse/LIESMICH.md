@@ -8,14 +8,15 @@ Im Paket: `MoveEyeSim3D/spacemouse/spacemouse.exe` (Windows) bzw. `MoveEyeSim3D/
 
 ## Bedienung
 
-**Kappe:** Ohne gehaltene Taste bewegt sie die Ansicht. Halten und die Kappe bewegen, Loslassen heisst immer zurück zur Ansicht, und
-was fährt, bleibt stehen:
+**Kappe:** Ausserhalb des Roboter-Labors bewegt sie ohne gehaltene Taste die Ansicht. Halten und die Kappe bewegen, Loslassen heisst
+immer zurück zur Ansicht, und was fährt, bleibt stehen. **Im Roboter-Labor fährt die Kappe direkt**, ohne eine Taste zu halten:
 
-| Halten | Kappe bewegt |
-|---|---|
-| ALT | Kopf von MoveEye, hochziehen / runterdrücken = Stange höher / tiefer. Im Roboter-Labor Blick und Kamera-Arm (Vierbeiner Pro) |
-| CTRL | Fahren: Rover, Fahrzeug oder Laufroboter |
-| SHIFT | Körper des Laufroboters verschieben und neigen |
+| Halten | Kappe bewegt draussen | Kappe bewegt im Roboter-Labor |
+|---|---|---|
+| nichts | Ansicht | den Roboter: schieben = fahren, drehen = lenken |
+| ALT | Kopf von MoveEye, hochziehen / runterdrücken = Stange höher / tiefer | Ansicht (umschauen) |
+| CTRL | Fahren: der Rover | Blick und Kamera-Arm (Vierbeiner Pro), sonst auch fahren |
+| SHIFT | – | Körper des Laufroboters verschieben und neigen |
 
 Dafür muss **Kopf, Rover und Roboter steuern** eingeschaltet sein.
 
@@ -23,10 +24,10 @@ Dafür muss **Kopf, Rover und Roboter steuern** eingeschaltet sein.
 
 | Taste | Ansicht | Laufroboter (Labor) | Fahrzeug (Labor) |
 |---|---|---|---|
-| 1 | Licht | Gehen ein / aus | nächste Lenkart |
-| 2 | IR-Licht | nächste Gangart | Tempo höher |
+| 1 | Licht | Power-Mode, lang: Gehen ein / aus | Power-Mode, lang: nächste Lenkart |
+| 2 | IR-Licht | Spezialkönnen, lang: nächste Gangart | Tempo höher |
 | 3 | Foto | Körper verschieben | Tempo tiefer |
-| 4 | Folgen | neu aufstellen | neu hinstellen |
+| 4 | Folgen | Grösse 1 × / 2 × / 4 ×, lang: neu aufstellen | Grösse 1 × / 2 × / 4 ×, lang: neu hinstellen |
 | T | von oben | von oben | von oben |
 | F | von vorne, lang: hinten | freie Ansicht | freie Ansicht |
 | R | von rechts, lang: links | von der Seite | von der Seite |

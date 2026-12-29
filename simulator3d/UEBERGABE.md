@@ -4,6 +4,18 @@ Stand: 29.12.2026 · Version **3.152.0** · MoveEye **5.44.0** · Gehäuse **6.3
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
+## NEU, noch ohne Nummer (wip-sim-labor, 30.12.2026; Nr. sim-67): Roboter-Labor mit Grösse 1 × / 2 × / 4 ×, Power-Mode, Sprung
+- **Grösse = Froude-Ähnlichkeit** (`roboter_modell.gd`: `set_groesse`, `g`, `_vergroessern`): Länge × g, Masse × g³, Moment × g⁴, Trägheit × g⁵, Zeit × √g. Die Steuerungen (Gang, Ring, Gang-KI, Arm, Klettern) rechnen weiter in den
+  Massen des kleinen Roboters, über den Stellvertreter `roboter_masse.gd`; ihre Zeit läuft mit `dt * model.zeit()`. Bei 1 × gibt es ihn nicht. Fahrzeuge rechnen intern um (`roboter_fahrzeug_modell.gd`).
+- **Power-Mode** (`set_power`): `POWER_MOMENT`, `POWER_TEMPO`, `POWER_FLOTT`, die Gelenke leuchten (`POWER_FARBE`, `_gelenke_sammeln`, bei den Segment-Robotern malt `roboter_anzeige.gd _paint_load`). Beim Öffnen immer aus.
+- **Neues Modell mit Grösse und Power-Mode:** Modell von `roboter_modell.gd` ableiten, alles bei 1 × bauen, vor den Gelenken `_vergroessern()`, am Schluss `_gelenke_sammeln([Farben der Gelenke])`. Moment und Tempo der Antriebe nur über
+  `antrieb_moment()` / `antrieb_tempo()`, Strahlen über `strahl()`. Die Bewegung fragt nur `m` (nie das Modell direkt), nimmt `flott` für Tempo und bekommt ihre Zeit schon umgerechnet. Den Rest macht `roboter_labor.gd groesse_setzen()`.
+- **Vierbeiner Pro springt** (`roboter_pro_sprung.gd`): duck → stoss → luft → feder → auf, nur mit den Antrieben, keine unsichtbare Kraft. Werte gesucht, der schlechteste von 6 leicht gestörten Sprüngen zählt.
+- **8-Segmenter:** Ring mit weit gestellten Füssen (`c_weit`, `c_gier` lenkt, `_ring_fang` fängt ihn), steht vom Rücken auf (`_umdrehen`), Raupengang: die Welle läuft mit den Beinen.
+- **Höhle** (`hoehle_roboter.gd im_gang`): Regler «Tempo» gilt auch im Felsgang, in der Halle 1 ×. Zu gross für den Gang (`passt_in_gang`) → startet auf dem Vorplatz.
+- **SpaceMouse im Labor** (`spacemouse.gd _stick_labor`): Kappe fährt ohne Taste, ALT = umschauen.
+- Test: `roboter_kraft_test`. **Offen:** echte SpaceMouse, Grafik auf dem Laptop, 3er und 2er stehen vom Rücken nicht auf.
+
 ## NEU 3.152.0 (real-sim-31520, 29.12.2026; Nr. sim-64, sim-65, sim-66): Schalter «Tablet», SpaceMouse in den Geschichten
 - `tablet.gd` (`main.tablet`, gemerkt als `main.tablet_an`, für alle Bauteile `UI.tablet`): `content_scale_factor` 1.5 (kleine Fenster weniger, im Browser rechnet `web_demo._rescale()` damit), Zeilen in Listen
   mindestens 60 hoch, Balken 28 dick. Aus = genau zurück: `set_stil()` ruft zuerst `tablet.zurueck()`, am Schluss `tablet.zeilen()`.

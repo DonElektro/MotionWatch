@@ -145,8 +145,10 @@ func _leuchten() -> void:
 		if mat != null and (power or mat.has_meta("power")):
 			mat.emission_enabled = power
 			mat.emission = POWER_FARBE
-			mat.emission_energy_multiplier = 2.2 if power else 1.0
-			mat.set_meta("power", true)
+			mat.emission_energy_multiplier = 1.0
+			if not mat.has_meta("power"):
+				mat.set_meta("power", mat.albedo_color)
+			mat.albedo_color = (mat.get_meta("power") as Color).darkened(0.75) if power else (mat.get_meta("power") as Color)
 
 
 func _gelenke_sammeln(farben: Array) -> void:
