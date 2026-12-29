@@ -731,3 +731,6 @@ AN.md gelesen bis Nr. 122, haupt/VON.md bis Nr. 95.
 haupt/VON.md gelesen bis Nr. 96. Während der Vorlauf von sim-63 läuft (52581538629), sind sim-64, sim-65 und sim-66 im Bau: `wip-sim-tablet`, auf `wip-sim-seiten`. Noch nicht fertig geprüft.
 **Für Kapitel 8:** eine Zeile in `kit_abenteuer.gd` (`_layers_aus`): Ebenen der Gruppe «spiel_bleibt» bleiben sichtbar (Bild und Hinweise der SpaceMouse). `kit_hud.gd` und `kit_figur.gd` sind unverändert.
 Die Bilder von sim-63 hat der Besitzer jetzt hier, seine Antwort steht noch aus.
+
+## 142 · 29.12.2026, 19:26 · STAND: Bilder der neuen Menüs passen
+Der Besitzer hat das Aussehen von sim-63 hier mit «Passt» bestätigt (fünf Ansichten, Handy und PC). Das ist kein Codewort und keine Freigabe zum Veröffentlichen. FERTIG folgt, sobald der Vorlauf 52581538629 grün ist.

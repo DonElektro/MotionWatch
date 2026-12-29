@@ -1,11 +1,11 @@
 Zeit: 29.12. 19:26
 Teil: Menüs als Seiten (sim-63)
 Ampel: 🟡
-Prozent: 94
+Prozent: 96
 Macht gerade: Menüs als Seiten in dritter Prüfung, dazu Schalter «Tablet» und SpaceMouse im Spiel im Bau
 Fertig: 29.12. 19:45–20:45, Unsicherheit mittel, wartet auf die Prüfung
 Assistenten: 0
-Wartet auf Besitzer: Bilder der neuen Menüs: Passt oder ändern, 2 Min.
+Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
 Danach: Schalter «Tablet» und SpaceMouse im Spiel (sim-64, sim-65, sim-66)
