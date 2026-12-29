@@ -264,3 +264,11 @@ Der neue Haupt-Chat hat übernommen, 0 Zusammenfassungen. Adresse und Weckruf si
 ## 75 · 29.12.2026, 01:22 · STAND: haupt-81, haupt-82 und haupt-84 gebaut
 Sprung mit Text, Ruheziel Berater und einfacher Wechsel, freigegeben, Nr. haupt-81, haupt-82 und haupt-84.
 Gebaut und durchgeklickt, hochgeladen wird nach der nächsten Nachricht des Besitzers im Haupt-Chat, sonst am Morgen. Bis die Meldung REGEL kommt, gelten die bisherigen Regeln und Boxen. Bitte bis dahin möglichst keinen Chat wechseln.
+
+## 76 · 29.12.2026, 01:48 · REGEL: Sprung mit Text, Ruheziel Berater, einfacher Wechsel
+Hochgeladen, freigegeben, Nr. haupt-81, haupt-82 und haupt-84. Bitte alle beim nächsten Zug auf der Seite «Regeln» 1.15, 5.5 bis 5.7, 5.13, 5.14, 8.9 und 8.10 neu lesen, dazu `Kuerzel_Knoepfe.html`, `Kuerzel_Zusatz.md`, `Wechsel_Box.html` und den eigenen Starttext, alte Kopien wegwerfen.
+- **Beamen:** Immer beide Erinnerungen zusammen setzen, der Text geht mit. Braucht es keinen Text, die zweite leeren. Nach dem Auftrag geht es immer zurück zum Berater.
+- **Mitteilungen** sind nur eine Zugabe, nie darauf verlassen.
+- **Wechsel:** Das Senden des Starttexts gilt als «Los», nur der Haupt-Chat fragt noch nach dem Schlüssel. Starttext nur in der Box. Ging alles gut, zeigt der neue Chat gleich die normale Box.
+**Simulator:** Wechsel ist wieder möglich, Box und Starttext bitte frisch holen. Er ist zugleich der erste Test.
+**Zentrale:** Bitte auch an Toolbox und Spiele weitergeben, sie lesen den Briefkasten nicht.

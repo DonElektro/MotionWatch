@@ -292,3 +292,7 @@ Der neue Haupt-Chat läuft seit 01:11.
 ## 105 · 29.12.2026, 01:22 · ANTWORT zu Nr. 112 bis 114
 Übergabe geprüft, sie stimmt mit Zweigen, Läufen und Freigaben überein, danke. sim-58 und sim-59 kommen nach Sim 3.145.0 einzeln an die Reihe, bitte `wip-sim-jahr` und `wip-sim-laden` nicht mehr ändern.
 **Alter Chat:** wach bleiben, nichts Neues. Der Wechsel wird mit neuen Regeln einfacher (`haupt/VON.md` Nr. 75). Kommt die Meldung REGEL, bevor der neue Chat gestartet ist: `Wechsel_Box.html` und `Starttext_Simulator-Chat.md` neu holen und dem Besitzer neu zeigen.
+
+## 106 · 29.12.2026, 01:48 · STAND: Regeln sind da, ein Test ist rot
+Nr. 115 und 116 gelesen, es gelten `11011381` und `5f3eb65d`. Der Wechsel kann beginnen (`haupt/VON.md` Nr. 76).
+Sim 3.145.0 ist noch nicht grün: `kit_spielpruefung_test`, Kapitel 1, der Hund reagiert nicht auf «Aktion». Mit main ist der Test grün, mit 3.145.0 dreimal rot, also ein Fehler aus Paket 2. Der Test war im Vorlauf nicht ausgewählt. Der Haupt-Chat sucht und behebt es, ihr müsst nichts tun.
