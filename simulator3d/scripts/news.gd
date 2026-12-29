@@ -335,6 +335,8 @@ func goto_menu(path: String) -> Dictionary:
 	if body == null:
 		return {"ok": false, "error": "unknown group " + parts[0]}
 	_bedienfeld()
+	if main.get("seiten") != null:                       # Nr. sim-63: alles am Platz, sonst findet is_ancestor_of den Teil nicht
+		main.seiten.heim()
 	if (body as Control).has_meta("card"):
 		((body as Control).get_meta("card") as Control).visible = true
 	UI.set_open(body, true)

@@ -106,6 +106,10 @@ func _build_ui() -> void:
 	box_.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box_.add_theme_constant_override("separation", 4)    # Sim 3.106.0: less space between the cards (like MoveEye 4.97.1, was 10)
 	scroll.add_child(box_)
+	main.seiten = preload("res://scripts/seiten.gd").new()   # Nr. sim-63: Karten und Teile als eigene Seite, neben der Übersicht
+	main.seiten.name = "Seiten"
+	main.add_child(main.seiten)
+	main.seiten.setup(main, outer, scroll)
 	# header: logo, name, version (like the top bar of the page)
 	var hdr := HBoxContainer.new()
 	hdr.add_theme_constant_override("separation", 8)
@@ -168,8 +172,11 @@ func _build_ui() -> void:
 	main.top_cards.append(main._mode_row)
 	main.quick = preload("res://scripts/quick.gd").new()            # 3D-3.86: the quick tiles, at the very top
 	main.quick.main = main
-	box_.add_child(main.quick)
-	main.top_cards.append(main.quick)
+	var qb = main.UI.fold_card(box_, "Schnellzugriff", false, "star")   # Nr. sim-63 (Besitzer 29.12.2026): eigene erste Zeile, eigene Seite
+	main.quick_body = qb
+	main.fold_bodies.append(qb)
+	qb.add_child(main.quick)
+	main.top_cards.append(qb.get_meta("card"))
 	# connection to MoveEye
 	var cn = main.UI.fold_card(box_, "Verbindung", true, "link")     # from 3D-3.37 it folds; the symbol is green when connected
 	main.fold_bodies.append(cn)
@@ -571,6 +578,9 @@ func _build_ui() -> void:
 		var w: Control = fb.get_meta("wrap")
 		w.get_parent().move_child(w, -1)
 	_fine_flatten(fine_folds)
+	for teil in main.sub_bodies:                        # Nr. sim-63: die Schlüssel für fold_mem, bevor ordnen() etwas umhängt
+		main._fold_key(teil)
+	preload("res://scripts/seiten_inhalt.gd").ordnen(main)
 	if groups.has("Entwickler"):
 		# 3D-4.22 (Angleichen, Besitzer 30.10.2026): «Entwickler» like MoveEye - shown when MoveEye's «Entwickler-Bereich» is on
 		# (dev_area, sent by MoveEye), no longer tied to «Experte». Paket «Entwickler zusammenlegen»: the card has only the
@@ -1161,10 +1171,13 @@ func _fold_all(how: String, _own) -> void:
 
 
 func _fold_key(b: Control) -> String:
+	if b.has_meta("fold_key"):
+		return b.get_meta("fold_key")
 	if b.has_meta("fold"):                             # a part (sub_fold): its card in front, the names are not unique
 		var w: Node = b.get_meta("wrap")
 		var par: Node = w.get_parent() if w != null else null
-		return "s:%s/%s" % [str(par.get_meta("title", "")) if par != null else "", str(b.get_meta("title", ""))]
+		b.set_meta("fold_key", "s:%s/%s" % [str(par.get_meta("title", "")) if par != null else "", str(b.get_meta("title", ""))])
+		return b.get_meta("fold_key")
 	return "c:" + str(b.get_meta("title", ""))
 
 
@@ -1212,6 +1225,7 @@ func _fold_setup() -> void:
 			hdr = b.get_parent().get_child(0)
 		if hdr is Button:
 			(hdr as Button).pressed.connect(func(): main._fold_keep(b))   # after the heading's own handler: the new state
+		main.seiten.anmelden(b)
 	if not main.mine_mig:                                   # 639r: once - who had «Beim Start: Nur Gruppen» gets it as the first Meine Ansicht
 		main.mine_mig = true
 		main._settings_dirty = true

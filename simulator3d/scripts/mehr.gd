@@ -374,6 +374,8 @@ func _open_sys_part(part: String, msg_missing: String, msg_expert: String) -> vo
 	"""the card System open, its part «part» open and in view (switch to «Experte» if it is hidden in «Einfach»)"""
 	close_window()
 	main.show_panel(true)
+	if main.get("seiten") != null:                       # Nr. sim-63: alles am Platz, sonst findet is_ancestor_of den Teil nicht
+		main.seiten.heim()
 	var sysb: Control = main.group_bodies.get("System", null)
 	var upd: Control = null
 	for sb in main.sub_bodies:

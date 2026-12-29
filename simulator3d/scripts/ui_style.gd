@@ -633,6 +633,7 @@ static func fold_card(parent: Control, title: String, open: bool, icon := "") ->
 				if sbk.get_corner_radius(i) != (KA_RUND if unten else 0):
 					sbk.set_corner_radius(i, KA_RUND if unten else 0))
 	var paint := func():
+		h.text = str(body.get_meta("anzeige", h.text))   # (Nr. sim-63: kurzer Name, seiten_inhalt.gd)
 		arrow.text = "▾" if body.visible else "▸"
 		if karte:
 			h.add_theme_font_override("font", ka_font() if kacheln else hf)
@@ -712,6 +713,8 @@ static func fold_card(parent: Control, title: String, open: bool, icon := "") ->
 	body.visible = open
 	paint.call()
 	hdr.pressed.connect(func():
+		if _seite(body, not body.visible):
+			return
 		body.visible = not body.visible
 		paint.call())
 	body.set_meta("card", v.get_parent())            # for «alle auf / zu», the search and Simple / Expert
@@ -830,7 +833,7 @@ static func sub_fold(parent: Control, title: String, open: bool) -> VBoxContaine
 	arr.offset_bottom = 10
 	hdr.add_child(arr)
 	var paint := func():
-		hdr.text = title
+		hdr.text = str(body.get_meta("anzeige", title))
 		arr.text = "▾" if mc.visible else "▸"
 		hdr.add_theme_color_override("font_color", TXT if mc.visible else MUT)
 		arr.add_theme_color_override("font_color", TXT if mc.visible else MUT)
@@ -862,6 +865,8 @@ static func sub_fold(parent: Control, title: String, open: bool) -> VBoxContaine
 	mc.visible = open
 	paint.call()
 	hdr.pressed.connect(func():
+		if _seite(body, not mc.visible):
+			return
 		mc.visible = not mc.visible
 		paint.call())
 	wrap.set_meta("sub_title", title)                # Sim 3.106.0: for the grey line of its card
@@ -872,7 +877,15 @@ static func sub_fold(parent: Control, title: String, open: bool) -> VBoxContaine
 	return body
 
 
+static func _seite(body: Control, open: bool) -> bool:
+	"""Nr. sim-63: Karten und Teile des Bedienfelds gehen als Seite auf (seiten.gd); false = klappen wie immer (Labor, Werkstatt …)"""
+	var s = body.get_meta("seite", null)
+	return s != null and is_instance_valid(s) and s.klappe(body, open)
+
+
 static func set_sub_open(body: Control, open: bool) -> void:
+	if _seite(body, open):
+		return
 	(body.get_meta("fold") as Control).visible = open
 	body.get_meta("paint").call()
 
@@ -1048,6 +1061,8 @@ static func _draw_group_icon(d: Control, kind: String) -> void:
 
 
 static func set_open(body: Control, open: bool) -> void:
+	if _seite(body, open):
+		return
 	body.visible = open
 	var p = body.get_meta("paint", null)
 	if p != null:

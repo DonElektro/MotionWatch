@@ -140,6 +140,8 @@ func start(from := 0) -> void:
 		mehr.toast("Der Rundgang erklärt das Bedienfeld der Erwachsenen – zuerst oben «Erwachsene» wählen.")
 		return
 	main.show_panel(true)
+	if main.get("seiten") != null:                       # Nr. sim-63: der Rundgang zeigt auf die Zeilen der Übersicht
+		main.seiten.heim()
 	_steps = _make_steps()
 	i = clampi(from, 0, _steps.size() - 1)
 	active = true

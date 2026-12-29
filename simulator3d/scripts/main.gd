@@ -4355,6 +4355,8 @@ var fold_bodies: Array = []           # every card that opens / closes
 var setting_bodies: Array = []        # the cards of the settings groups
 var top_cards: Array = []             # connection, cameras, visitors, tools (hidden while searching)
 var quick                             # 3D-3.86: quick.gd
+var quick_body: Control               # Nr. sim-63: die Zeile «Schnellzugriff» (ihr Inhalt = quick)
+var seiten                            # Nr. sim-63: seiten.gd, Karten und Teile als eigene Seite
 var expert_cards: Array = []
 var ui_items: Array = []              # [widget, label, expert, card body, part body] of every setting
 var sub_bodies: Array = []            # the parts inside the cards (3D-3.5)
