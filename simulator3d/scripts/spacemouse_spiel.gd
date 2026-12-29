@@ -16,6 +16,7 @@ extends RefCounted
 
 const T = preload("res://scripts/i18n.gd")
 const Pads = preload("res://scripts/pads.gd")
+const Pause = preload("res://scripts/spiel_pause.gd")
 const GERAET := 90
 const KNOPF := {"FIT": JOY_BUTTON_A, "ESC": JOY_BUTTON_B, "1": JOY_BUTTON_X, "2": JOY_BUTTON_Y, "SHIFT": JOY_BUTTON_LEFT_SHOULDER, "CTRL": JOY_BUTTON_RIGHT_SHOULDER,
 	"ALT": JOY_BUTTON_BACK, "T": JOY_BUTTON_DPAD_UP, "F": JOY_BUTTON_DPAD_DOWN, "ROLL": JOY_BUTTON_DPAD_LEFT, "R": JOY_BUTTON_DPAD_RIGHT}
@@ -61,6 +62,11 @@ func _rucksack() -> bool:
 	return f != null and f.sachen != null and f.sachen.menu_offen()
 
 
+func _pause_da() -> bool:
+	"""die Pause steht im Bild (spiel_pause.gd, Nr. sim-62): darin wie ein Controller wählen, nicht gehen"""
+	return Pause.jetzt() != null
+
+
 func _camp() -> String:
 	"""«» | knopf (das Camp-Menü lässt sich öffnen) | fenster | vorschau"""
 	var f = figur()
@@ -87,8 +93,8 @@ func text(taste: String) -> String:
 		return {"FIT": T.t("Klicken, ziehen"), "ESC": T.t("Zurück")}.get(taste, "–")
 	if taste in ["1", "2", "3", "4"] and not antworten().is_empty():
 		return T.t("Antwort %s", [taste])
-	if figur() != null and not _rucksack() and not main.padmap.menu:
-		var t: String = {"MENU": T.t("Menü"), "FIT": T.t("Springen"), "1": T.t("Aktion"), "ESC": T.t("Beenden")}.get(taste, "")
+	if figur() != null and not _rucksack() and not main.padmap.menu and not _pause_da():
+		var t: String = {"MENU": T.t("Menü"), "FIT": T.t("Springen"), "1": T.t("Aktion"), "ESC": T.t("Pause") if main.gamen != null and main.gamen.an() else T.t("Beenden")}.get(taste, "")
 		if taste == "4" and _camp() == "knopf":
 			t = T.t("Camp")
 		if t != "":
@@ -208,7 +214,7 @@ func _knoepfe(n: Node, o: Array) -> void:
 	for c in n.get_children():
 		if c is Control and not c.visible:
 			continue
-		if c is Button and not c.disabled and not str(c.text).strip_edges() in ["", "×", "✕"]:
+		if c is Button and not c.disabled and not str(c.text).strip_edges() in ["", "×", "✕", "‹"]:
 			o.append(c)
 		_knoepfe(c, o)
 
@@ -262,7 +268,7 @@ func gedrueckt(n: String) -> void:
 			"ESC":
 				c.vorschau_ende()
 		return
-	if figur() != null and not _rucksack() and not main.padmap.menu and (n in ["FIT", "1", "ESC"] or (n == "4" and _camp() == "knopf")):
+	if figur() != null and not _rucksack() and not main.padmap.menu and not _pause_da() and (n in ["FIT", "1", "ESC"] or (n == "4" and _camp() == "knopf")):
 		sm._fertig[n] = true
 		match n:
 			"FIT":
@@ -272,7 +278,7 @@ func gedrueckt(n: String) -> void:
 			"4":
 				figur().camp.menu(true)
 			"ESC":
-				if main.ein_fenster == null or not main.ein_fenster.zu_oben():
+				if (main.ein_fenster == null or not main.ein_fenster.zu_oben()) and not main.padmap.erkunden_pause():
 					main.padmap.do_sim("exit")
 		return
 	if not n in ["1", "2", "3", "4"]:
@@ -294,7 +300,7 @@ func _taste(k: int) -> void:
 
 func gehen() -> Vector2:
 	"""als Figur: (vorwärts, rechts) für rover_pad.gd"""
-	if not aktiv() or teil != "schieben" or figur() == null or _rucksack() or main.padmap.menu or zeiger_noetig():
+	if not aktiv() or teil != "schieben" or figur() == null or _rucksack() or main.padmap.menu or _pause_da() or zeiger_noetig():
 		return Vector2.ZERO
 	var a: Dictionary = sm.achsen("ansicht")
 	return Vector2(a["vor"], a["rechts"]).limit_length(1.0)
@@ -353,7 +359,7 @@ func tick(dt: float) -> void:
 			_rund_t = main.now() + 0.7
 			main.mehr.tour.go(1 if s.x > 0.0 else -1)
 		return
-	if figur() != null and not main.padmap.menu:                # gehen: gehen(), umschauen: hier; im Rucksack wählt das Schieben wie das Steuerkreuz
+	if figur() != null and not main.padmap.menu and not _pause_da():                # gehen: gehen(), umschauen: hier; im Rucksack wählt das Schieben wie das Steuerkreuz
 		if _rucksack():
 			var w := Vector2.ZERO if s.length() < 0.5 else (Vector2(signf(s.x), 0) if absf(s.x) > absf(s.y) else Vector2(0, signf(s.y)))
 			for e in [["ROLL", w.x < 0.0], ["R", w.x > 0.0], ["T", w.y < 0.0], ["F", w.y > 0.0]]:
