@@ -3575,6 +3575,12 @@
   "it": "Automatico: solo se serve, per esempio con una nuova meta o quando ti fermi. Sottotitoli e avvisi restano sempre.",
   "rm": "Automatic: mo sche necessari, per exempel tar ina nova finamira u sche ti ta fermas. Sutitels ed avertiments restan adina."
  },
+ "Autostart": {
+  "en": "Autostart",
+  "fr": "Démarrage auto",
+  "it": "Avvio automatico",
+  "rm": "Avviament automatic"
+ },
  "Beendet das Spiel und zeigt den ganzen Simulator.": {
   "en": "Ends the game and shows the whole simulator.",
   "fr": "Termine le jeu et affiche tout le simulateur.",
@@ -3587,11 +3593,23 @@
   "it": "Mentre giochi, sullo schermo c’è solo il gioco.",
   "rm": "Durant giugar è mo il gieu en il maletg."
  },
+ "Besuch, der von allein kommt: wie oft, wer und wann.": {
+  "en": "Visits that come by themselves: how often, who and when.",
+  "fr": "Des visites qui viennent toutes seules : à quelle fréquence, qui et quand.",
+  "it": "Visite che arrivano da sole: quanto spesso, chi e quando.",
+  "rm": "Visitas che vegnan da sasez: quant savens, tgi e cura."
+ },
  "Bewegung reduzieren": {
   "en": "Reduce motion",
   "fr": "Réduire les animations",
   "it": "Ridurre il movimento",
   "rm": "Reducir il moviment"
+ },
+ "Bewegungsmelder": {
+  "en": "Motion detector",
+  "fr": "Détecteur de mouvement",
+  "it": "Rilevatore di movimento",
+  "rm": "Detectur da moviment"
  },
  "Blinki im Rundgang zeigen": {
   "en": "Show Blinki in the tour",
@@ -3617,11 +3635,29 @@
   "it": "Il simulatore con pannello di controllo, telecamere e misurazioni.",
   "rm": "Il simulatur cun panel da controlla, cameras e mesiraziuns."
  },
+ "Die Menüs": {
+  "en": "The menus",
+  "fr": "Les menus",
+  "it": "I menu",
+  "rm": "Ils menus"
+ },
  "Die Runde läuft weiter.": {
   "en": "The round keeps running.",
   "fr": "La manche continue.",
   "it": "Il turno continua.",
   "rm": "La runda cuntinuescha."
+ },
+ "Dieb, Einbruch, Paket und andere Besuche, die von Anfang bis Ende ablaufen.": {
+  "en": "Thief, break-in, parcel and other visits that run from beginning to end.",
+  "fr": "Voleur, cambriolage, colis et autres visites qui se déroulent du début à la fin.",
+  "it": "Ladro, furto, pacco e altre visite che si svolgono dall'inizio alla fine.",
+  "rm": "Lader, enguladitsch, pachet ed autras visitas che sa splegan dal cumenzament fin a la fin."
+ },
+ "Diebstahlschutz": {
+  "en": "Theft protection",
+  "fr": "Protection antivol",
+  "it": "Protezione antifurto",
+  "rm": "Protecziun cunter enguladitsch"
  },
  "Ein": {
   "en": "On",
@@ -3629,17 +3665,41 @@
   "it": "Acceso",
   "rm": "Activà"
  },
+ "Einbruch": {
+  "en": "Break-in",
+  "fr": "Cambriolage",
+  "it": "Furto con scasso",
+  "rm": "Enguladitsch"
+ },
+ "Einzelne Menschen": {
+  "en": "Single people",
+  "fr": "Personnes seules",
+  "it": "Persone singole",
+  "rm": "Persunas singulas"
+ },
  "Empfindlichkeit beim Umschauen": {
   "en": "Sensitivity when looking around",
   "fr": "Sensibilité du regard",
   "it": "Sensibilità nel guardarsi intorno",
   "rm": "Sensibladad cun guardar enturn"
  },
+ "Erschwerte Sicht": {
+  "en": "Difficult view",
+  "fr": "Vue difficile",
+  "it": "Vista difficile",
+  "rm": "Vista difficila"
+ },
  "Fenster des Simulators zeigen": {
   "en": "Show the windows of the simulator",
   "fr": "Afficher les fenêtres du simulateur",
   "it": "Mostra le finestre del simulatore",
   "rm": "Mussar las fanestras dal simulatur"
+ },
+ "Folge mir": {
+  "en": "Follow me",
+  "fr": "Suis-moi",
+  "it": "Seguimi",
+  "rm": "Suonda mai"
  },
  "Für diesen Ort gibt es keine Karte.": {
   "en": "There is no map of this place.",
@@ -3653,6 +3713,12 @@
   "it": "Gioca",
   "rm": "Giugar"
  },
+ "Geräusche": {
+  "en": "Sounds",
+  "fr": "Bruits",
+  "it": "Rumori",
+  "rm": "Ramurs"
+ },
  "Geschichten, Entdecken und Frei erkunden. Nur das Spiel, ohne Menüs am Rand.": {
   "en": "Stories, discovering and free exploring. Just the game, no menus at the edge.",
   "fr": "Histoires, découvertes et exploration libre. Rien que le jeu, sans menus sur les bords.",
@@ -3664,6 +3730,18 @@
   "fr": "Vaut pour « Jouer ». Sous « Tester MoveEye », tu vois toujours tous les affichages.",
   "it": "Vale per «Giocare». In «Provare MoveEye» vedi sempre tutti gli indicatori.",
   "rm": "Vala per «Giugar». Sut «Testar MoveEye» vesas ti adina tut las indicaziuns."
+ },
+ "Gruppen": {
+  "en": "Groups",
+  "fr": "Groupes",
+  "it": "Gruppi",
+  "rm": "Gruppas"
+ },
+ "Haustiere": {
+  "en": "Pets and farm",
+  "fr": "Animaux domestiques",
+  "it": "Animali domestici",
+  "rm": "Animals da chasa"
  },
  "Hier gibt es keine Karte.": {
   "en": "There is no map here.",
@@ -3677,6 +3755,18 @@
   "it": "Qui niente salvataggi",
   "rm": "Qua senza stadi da gieu"
  },
+ "Hund und Pferd": {
+  "en": "Dog and horse",
+  "fr": "Chien et cheval",
+  "it": "Cane e cavallo",
+  "rm": "Chaun e chaval"
+ },
+ "Im «Schnellzugriff»: Szene, Tageszeit, Wetter, Besuch, Gegenstände, echter Ort und Aufstellen – ein Klick, oder ein kleines Menü direkt an der Kachel.": {
+  "en": "In «Quick access»: scene, time of day, weather, visit, things, real place and set up – one click, or a small menu right at the tile.",
+  "fr": "Dans l’«Accès rapide» : scène, heure du jour, météo, visite, objets, vrai lieu et installer – un clic, ou un petit menu directement sur la tuile.",
+  "it": "Nell’«Accesso rapido»: scena, ora del giorno, meteo, visita, oggetti, luogo reale e installare – un clic, o un piccolo menu direttamente sul riquadro.",
+  "rm": "En l’«Access rapid»: scena, temp dal di, aura, visita, objects, lieu vair e montar – in clic, u in pitschen menu directamain tar la platta."
+ },
  "Immer": {
   "en": "Always",
   "fr": "Toujours",
@@ -3689,17 +3779,41 @@
   "it": "Nella capanna non c’è nessuna mappa.",
   "rm": "En la chamona na datti nagina charta."
  },
+ "Jede Zeile öffnet ihr Menü als eigene Seite. «‹ Zurück» führt wieder hierher. Die erste Zeile ist der «Schnellzugriff»: Kacheln für das, was man oft braucht.": {
+  "en": "Each row opens its menu as a page of its own. «‹ Back» brings you back here. The first row is «Quick access»: tiles for what you need often.",
+  "fr": "Chaque ligne ouvre son menu sur sa propre page. «‹ Retour» ramène ici. La première ligne est l’«Accès rapide» : des tuiles pour ce dont on a souvent besoin.",
+  "it": "Ogni riga apre il suo menu come pagina propria. «‹ Indietro» riporta qui. La prima riga è l’«Accesso rapido»: riquadri per ciò che serve spesso.",
+  "rm": "Mintga lingia avra ses menu sco atgna pagina. «‹ Enavos» maina puspè qua. L’emprima lingia è l’«Access rapid»: plattas per quai ch’ins dovra savens."
+ },
+ "Karte, Livebild": {
+  "en": "Map, live picture",
+  "fr": "Carte, image en direct",
+  "it": "Mappa, immagine dal vivo",
+  "rm": "Charta, maletg live"
+ },
  "Kraft, Hunger, Durst und Kälte wie in echt": {
   "en": "Strength, hunger, thirst and cold as in real life",
   "fr": "Force, faim, soif et froid comme en vrai",
   "it": "Forza, fame, sete e freddo come nella realtà",
   "rm": "Forza, fom, said e fraid sco en realitad"
  },
+ "LED und Tasten": {
+  "en": "LED and buttons",
+  "fr": "LED et boutons",
+  "it": "LED e tasti",
+  "rm": "LED e buttuns"
+ },
  "Letzter Speicherpunkt: %s": {
   "en": "Last save point: %s",
   "fr": "Dernier point de sauvegarde : %s",
   "it": "Ultimo punto di salvataggio: %s",
   "rm": "Ultim punct da memorisaziun: %s"
+ },
+ "Mehr %s": {
+  "en": "More: %s",
+  "fr": "Plus : %s",
+  "it": "Altro: %s",
+  "rm": "Dapli: %s"
  },
  "Menü-Klicks": {
   "en": "Menu clicks",
@@ -3743,6 +3857,30 @@
   "it": "Opzioni",
   "rm": "Opziuns"
  },
+ "Ort auf der Karte": {
+  "en": "Place on the map",
+  "fr": "Lieu sur la carte",
+  "it": "Luogo sulla mappa",
+  "rm": "Lieu sin la charta"
+ },
+ "Platz-Foto": {
+  "en": "Place photo",
+  "fr": "Photo du lieu",
+  "it": "Foto del posto",
+  "rm": "Foto da la plazza"
+ },
+ "Schnellzugriff": {
+  "en": "Quick access",
+  "fr": "Accès rapide",
+  "it": "Accesso rapido",
+  "rm": "Access rapid"
+ },
+ "SpaceMouse": {
+  "en": "SpaceMouse",
+  "fr": "SpaceMouse",
+  "it": "SpaceMouse",
+  "rm": "SpaceMouse"
+ },
  "Speichern und zur Auswahl": {
   "en": "Save and go to the selection",
   "fr": "Enregistrer et choisir",
@@ -3760,6 +3898,30 @@
   "fr": "Inverser les sticks",
   "it": "Scambia gli stick",
   "rm": "Sbarattar ils sticks"
+ },
+ "Stimme (Piper)": {
+  "en": "Voice (Piper)",
+  "fr": "Voix (Piper)",
+  "it": "Voce (Piper)",
+  "rm": "Vusch (Piper)"
+ },
+ "Tarnung und Diebe": {
+  "en": "Camouflage and thieves",
+  "fr": "Camouflage et voleurs",
+  "it": "Mimetismo e ladri",
+  "rm": "Camuflascha e laders"
+ },
+ "Tipps & Rundgänge": {
+  "en": "Tips & tours",
+  "fr": "Conseils & visites guidées",
+  "it": "Consigli & visite guidate",
+  "rm": "Tips & gir guidads"
+ },
+ "Tunnel": {
+  "en": "Tunnel",
+  "fr": "Tunnel",
+  "it": "Tunnel",
+  "rm": "Tunnel"
  },
  "Ultra": {
   "en": "Ultra",
@@ -3779,6 +3941,12 @@
   "it": "Vibrazione",
   "rm": "Vibraziun"
  },
+ "Vögel, Kleintiere": {
+  "en": "Birds, small animals",
+  "fr": "Oiseaux, petits animaux",
+  "it": "Uccelli, piccoli animali",
+  "rm": "Utschels, pitschens animals"
+ },
  "Was möchtest du machen?": {
   "en": "What would you like to do?",
   "fr": "Que veux-tu faire ?",
@@ -3791,11 +3959,23 @@
   "it": "Più lontano",
   "rm": "Pli lontan"
  },
+ "Weitwinkel": {
+  "en": "Wide angle",
+  "fr": "Grand-angle",
+  "it": "Grandangolo",
+  "rm": "Grond angul"
+ },
  "Wie das System": {
   "en": "Like the system",
   "fr": "Comme le système",
   "it": "Come il sistema",
   "rm": "Sco il sistem"
+ },
+ "Wolken, Nebel, Schnee": {
+  "en": "Clouds, fog, snow",
+  "fr": "Nuages, brouillard, neige",
+  "it": "Nuvole, nebbia, neve",
+  "rm": "Nivels, tschajera, naiv"
  },
  "Ziel, Kompass und Zusätze im Spiel. «Automatisch» zeigt sie nur, wenn du sie brauchst.": {
   "en": "Goal, compass and extras in the game. «Automatic» shows them only when you need them.",
@@ -20164,6 +20344,12 @@
   "fr": "Énergie [",
   "it": "Energia [",
   "rm": "Energia ["
+ },
+ "einrichten": {
+  "en": "set up",
+  "fr": "configurer",
+  "it": "configura",
+  "rm": "endrizzar"
  },
  "eng (6 m)": {
   "en": "tight (6 m)",
@@ -63057,6 +63243,12 @@
   "rm": "«… l’orcan è vegnì pli svelt ch’ensà. Jau al hai empermess quai.»",
   "?": "rm: Neubau-Texte 21.11.2026 (Korrekturlesen)"
  },
+ "· Jede Zeile im Bedienfeld öffnet ihr Menü als eigene Seite, «‹ Zurück» führt wieder zur Übersicht.\n· «Schnellzugriff» (Welt · Testen · Lernen · Spielen) tut das Häufigste mit einem Klick.\n· «Einfach» zeigt das Wichtigste, «Experte» alles; das Suchfeld findet jede Einstellung.\n· Die ganze Anleitung steht in MoveEye: Reiter Mehr → Anleitung (Kapitel 3D-Simulator).": {
+  "en": "· Each row in the control panel opens its menu as a page of its own, «‹ Back» returns to the overview.\n· «Quick access» (World · Testing · Learning · Playing) does the most common things with one click.\n· «Simple» shows the most important, «Expert» everything; the search field finds every setting.\n· The full manual is in MoveEye: tab More → Manual (chapter 3D simulator).",
+  "fr": "· Chaque ligne du panneau de commande ouvre son menu sur sa propre page, «‹ Retour» ramène à la vue d’ensemble.\n· L’«Accès rapide» (Monde · Tester · Apprendre · Jouer) fait le plus courant en un clic.\n· «Simple» montre l’essentiel, «Expert» tout ; le champ de recherche trouve chaque réglage.\n· Le mode d’emploi complet se trouve dans MoveEye : onglet Plus → Mode d’emploi (chapitre Simulateur 3D).",
+  "it": "· Ogni riga del pannello di comando apre il suo menu come pagina propria, «‹ Indietro» riporta alla panoramica.\n· L’«Accesso rapido» (Mondo · Testare · Imparare · Giocare) fa le cose più frequenti con un clic.\n· «Semplice» mostra l’essenziale, «Esperto» tutto; il campo di ricerca trova ogni impostazione.\n· Le istruzioni complete sono in MoveEye: scheda Altro → Istruzioni (capitolo Simulatore 3D).",
+  "rm": "· Mintga lingia dal panel da cumond avra ses menu sco atgna pagina, «‹ Enavos» maina puspè a la survista.\n· L’«Access rapid» (Mund · Testar · Emprender · Giugar) fa il pli frequent cun in clic.\n· «Simpel» mussa il pli impurtant, «Expert» tut; il champ da tschertga chatta mintga configuraziun.\n· Las instrucziuns cumplettas èn en MoveEye: register Dapli → Instrucziuns (chapitel Simulatur 3D)."
+ },
  "· ausser Sicht der Kamera": {
   "en": "· out of the camera’s view",
   "fr": "· hors de vue de la caméra",
@@ -63080,6 +63272,12 @@
   "fr": "Âgé",
   "it": "Anziano",
   "rm": "Pli vegl"
+ },
+ "Überraschung jetzt auslösen (bewertet MoveEye; nachts von selbst: Wetter → Mehr Wetter → Überraschungsnacht):": {
+  "en": "Trigger surprise now (rates MoveEye; at night by itself: Weather → More: Weather → Surprise night):",
+  "fr": "Déclencher une surprise maintenant (évalue MoveEye ; la nuit automatiquement : Météo → Plus : Météo → Nuit surprise) :",
+  "it": "Far scattare una sorpresa ora (valuta MoveEye; di notte da sola: Meteo → Altro: Meteo → Notte a sorpresa):",
+  "rm": "Provocar ussa ina surpraisa (valitescha MoveEye; da notg da sasez: Aura → Dapli: Aura → Notg da surpraisa):"
  },
  "ältere Intel-Grafik (%s)": {
   "en": "older Intel graphics (%s)",
