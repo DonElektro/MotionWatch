@@ -79,3 +79,8 @@ Das Skript ist gebaut und lokal committet. Der eigene Test läuft grün. Nicht a
   - `python3 werkzeuge/ci_lauf.py --pruefen`
 
 _Eingesandt aus MoveEye (Aufträge an den Pi-Claude) am 29.12.2026 12:34._
+
+## Übernommen (Haupt-Chat, 29.12.2026)
+
+Unverändert nach `werkzeuge/` übernommen, ohne neue MoveEye-Nummer. Zusätzlich geprüft: eigener Test grün, `--trocken` am echten
+Zweig `briefkasten` liest alle drei Stände. Nicht getestet: echter Versand, echter Timer.
