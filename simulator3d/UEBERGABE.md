@@ -1,10 +1,10 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 29.12.2026 · Version **3.149.0** · MoveEye **5.44.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 29.12.2026 · Version **3.150.0** · MoveEye **5.44.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
-## Bereit, noch ohne Nummer (wip-sim-gamen, 29.12.2026; Nr. sim-62): Knopf «Gamen»
+## NEU 3.150.0 (real-sim-31500, 29.12.2026; Nr. sim-62): Knopf «Gamen»
 - **`gamen.gd` entscheidet allein**, ob der Rahmen des Simulators weg ist: `Gamen.weg(main)`, einzelne Fenster `fenster_weg(main, id)`. Neue Teile fragen dort und verstecken nie selbst. Wechsel nur über
   `gamen.waehlen()` (darin die Rechenaufgabe im Kinder-Modus). `main.show_panel(true)` wirkt beim Gamen nicht.
 - `start_wahl`: "" = noch nie gewählt (Startbild), «gamen», «testen»; danach geht es direkt in die letzte Wahl, auch nach einem Update. Startoptionen ohne Startbild: Liste `OHNE`; im Kiosk zählt `--stream` nicht.

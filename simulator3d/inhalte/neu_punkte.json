@@ -1,6 +1,37 @@
 {
- "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0 bis 3.149.0: zum Korrekturlesen.",
+ "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0 bis 3.150.0: zum Korrekturlesen.",
  "sim": {
+  "3.150.0": {
+   "punkte": [
+    {
+     "id": "gamen",
+     "ziel": {
+      "sim_einstellung": "start_wahl"
+     },
+     "name": {
+      "de": "Gamen oder MoveEye testen",
+      "en": "Play or test MoveEye",
+      "fr": "Jouer ou tester MoveEye",
+      "it": "Gioca o prova MoveEye",
+      "rm": "Giugar u testar MoveEye"
+     },
+     "text": {
+      "de": "Beim Start wählst du «Gamen» oder «MoveEye testen», der Simulator merkt es sich. Beim Gamen gehört das Bild dem Spiel, und die Pause ist überall gleich.",
+      "fr": "Au démarrage, tu choisis «Jouer» ou «Tester MoveEye», le simulateur s’en souvient. En jouant, l’image est au jeu et la pause est partout la même.",
+      "it": "All’avvio scegli «Gioca» o «Prova MoveEye», il simulatore se lo ricorda. Quando giochi, l’immagine è tutta del gioco e la pausa è uguale ovunque.",
+      "rm": "A l’entschatta tschernas ti «Giugar» u «Testar MoveEye», il simulatur sa regorda. Giugond tutga il maletg al gieu, e la pausa è dapertut la medema.",
+      "en": "At the start you choose «Play» or «Test MoveEye», and the simulator remembers it. While playing, the picture belongs to the game and the pause is the same everywhere."
+     },
+     "link": {
+      "de": "Zur Wahl ›",
+      "en": "To the choice ›",
+      "fr": "Vers le choix ›",
+      "it": "Alla scelta ›",
+      "rm": "Tar la tscherna ›"
+     }
+    }
+   ]
+  },
   "3.149.0": {
    "punkte": [
     {
