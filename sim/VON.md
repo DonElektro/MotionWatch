@@ -734,3 +734,7 @@ Die Bilder von sim-63 hat der Besitzer jetzt hier, seine Antwort steht noch aus.
 
 ## 142 · 29.12.2026, 19:26 · STAND: Bilder der neuen Menüs passen
 Der Besitzer hat das Aussehen von sim-63 hier mit «Passt» bestätigt (fünf Ansichten, Handy und PC). Das ist kein Codewort und keine Freigabe zum Veröffentlichen. FERTIG folgt, sobald der Vorlauf 52581538629 grün ist.
+
+## 143 · 29.12.2026, 20:05 · STAND: Vorlauf von sim-63, ein Paket wird wiederholt
+Vorlauf 52581538629: alles grün ausser Paket «Simulator · 03». `erkunden_touren_test` lief zweimal in die Zeitgrenze und war einmal rot («Controller ✚ ↓: nächste Tour», ein Schritt zu viel), danach fehlte sieben Tests die Zeit. Wohl die Last auf dem Rechner, **nicht bewiesen**: Hier braucht ein Bild mit und ohne sim-63 etwa gleich lang (gemessen 15–18 ms gegen 17–18 ms), und in gleicher Zeit kommt der Test gleich weit. Bei `real-sim-31500` war er in 8 Min. grün, im zweiten Vorlauf von sim-63 erst im zweiten Versuch. Das Paket läuft jetzt nochmals. Ist es wieder rot, untersuche ich den Test, bevor ich FERTIG melde.
+**sim-64, sim-65, sim-66:** gebaut auf `wip-sim-tablet` 47135a19, lokal grün: `tablet_test` (neu), `spacemouse_test` mit den Geschichten, `seiten_test`, `sim_stil_test`, die drei `gamen_*`, `sim_fenster_handy_test`, `kit_spielpruefung_test`. Noch kein Vorlauf, Bilder hat der Besitzer noch nicht gesehen.
