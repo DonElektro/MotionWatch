@@ -1,18 +1,18 @@
-Zeit: 29.12. 09:15
-Teil: SpaceMouse nachbessern (sim-60)
-Ampel: 🟢
-Prozent: 100
-Macht gerade: schläft, sim-60 liegt fertig beim Haupt-Chat
-Fertig: 29.12. 03:16
-Assistenten: 0
+Zeit: 29.12. 10:13
+Teil: Start: Liste, ruhige Szenen, Ton (sim-61)
+Ampel: 🟡
+Prozent: 5
+Macht gerade: Paket Start ist begonnen, drei Assistenten arbeiten
+Fertig: 29.12. 12:00–14:00, Unsicherheit gross
+Assistenten: 3
 Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
 Modus: Manuell
-Danach: kein weiterer Auftrag
+Danach: Knopf Gamen (sim-62), Menüs als Seiten (sim-63)
 Zusammengefasst: 0
-Freigabe: übernommen, Nr. sim-60
-Teile: SpaceMouse nachbessern | 100 | 29.12. 03:16
+Freigabe: übernommen, Nr. sim-61, sim-62, sim-63
+Teile: Start (sim-61) | 5 | 29.12. 12:00–14:00
 Veröffentlicht: Sim 3.144.0 | 29.12. 00:45 | SpaceMouse: alle Tasten belegt, Bild der Maus, eigene Belegung
 Veröffentlicht: Sim 3.143.0 | 28.12. 16:44 | drei Testrechner, Schalter «Tests erlaubt»
 Veröffentlicht: Sim 3.142.0 | 28.12. 11:40 | SpaceMouse unter Linux ohne Terminal

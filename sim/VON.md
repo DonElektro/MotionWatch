@@ -631,3 +631,6 @@ Der Besitzer hat das Aussehen des Schiebers (sim-58) hier mit «Passt» bestäti
 
 ## 124 · 29.12.2026, 09:15 · STAND: Bild «Szene laden» passt
 Der Besitzer hat das Aussehen der Lade-Anzeige (sim-59) hier mit «Passt» bestätigt. Das ist kein Codewort und keine Freigabe zum Veröffentlichen. Damit sind beide Bilder erledigt, der Chat schläft bis 18:00 oder bis zum Weckruf.
+
+## 125 · 29.12.2026, 10:13 · FREIGABE übernommen, Nr. sim-61, sim-62 und sim-63
+Reihenfolge wie bestätigt: Start (sim-61), Gamen (sim-62), Menüs als Seiten (sim-63), jedes einzeln gemeldet. Zweig für sim-61: `wip-sim-start` auf Sim 3.146.0 mit sim-59 und sim-60 darin. Drei Helfer: Liste und ruhige Szenen · Ton · Gamen vorbereiten (nur lesen und Bilder). Fertig sim-61: heute 12:00–14:00, Unsicherheit gross. sim-62 und sim-63 danach, Zeiten folgen. Kapitel 8 bauen wir nicht, Änderungen an `kit_hud.gd`, `kit_abenteuer.gd` und `kit_figur.gd` kündigen wir hier an.
