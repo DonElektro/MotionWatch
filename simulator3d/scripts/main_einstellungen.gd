@@ -10,6 +10,7 @@ const Stimme = preload("res://scripts/abenteuer_stimme.gd")
 const T := preload("res://scripts/i18n.gd")
 const Stufe := preload("res://scripts/besuch_stufe.gd")
 const Kacheln := preload("res://scripts/kacheln.gd")
+const Inhalt := preload("res://scripts/seiten_inhalt.gd")   # Nr. sim-63: ⓘ, Name und Wert in einer Zeile
 const Versionen = preload("res://scripts/versionen.gd")
 const Worlds := preload("res://scripts/worlds.gd")
 const UG := preload("res://scripts/ui_gemeinsam.gd")
@@ -821,6 +822,9 @@ func _ui_control(parent: Control, c: Dictionary) -> void:
 			b.custom_minimum_size = Vector2(150 if b.text.length() < 22 else 300, 0)
 			b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # long texts on two lines (never wider than the panel)
 			b.tooltip_text = c.label
+			b.set_meta("id", c.id)
+			if main.UI.short(main.no_emoji(c.label))[1] != "":
+				b.set_meta("erkl", main.no_emoji(c.label))    # Nr. sim-63: neben dem Knopf ist kein Platz, der Text steht hinter dem ⓘ der Seite
 			flow.add_child(b)
 			if c.has("ro"):
 				main.ui_rows[c.id] = b                          # Menüs A: greyed out by _sync_ui
@@ -838,9 +842,12 @@ func _ui_control(parent: Control, c: Dictionary) -> void:
 			tl.custom_minimum_size = Vector2(60, 0)
 			tl.mouse_filter = Control.MOUSE_FILTER_STOP
 			row.add_child(tl)
+			row.set_meta("id", c.id)
 			var cb := CheckButton.new()
 			cb.toggled.connect(func(on): c["set"].call(on))
 			cb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			if _voll(c) != "":
+				row.add_child(Inhalt.info_knopf(tl, _voll(c), cb))
 			row.add_child(cb)
 			tl.gui_input.connect(func(ev):
 				if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT and not main.UI.kacheln:
@@ -850,7 +857,9 @@ func _ui_control(parent: Control, c: Dictionary) -> void:
 			main.ui_rows[c.id] = cb
 			main.ui_items.append([row, c.label, c.extra.get("expert", false), parent])
 		"select":
-			var hb := VBoxContainer.new()                    # label above the choice: long choices never widen the panel
+			var hb := BoxContainer.new()                     # label above the choice: long choices never widen the panel (Nr. sim-63: beside it if both fit)
+			hb.vertical = true
+			hb.set_meta("id", c.id)
 			hb.add_theme_constant_override("separation", 2)
 			var l := Label.new()
 			var shs: Array = main.UI.short(main.no_emoji(c.label))
@@ -858,8 +867,8 @@ func _ui_control(parent: Control, c: Dictionary) -> void:
 			l.tooltip_text = shs[1]
 			l.mouse_filter = Control.MOUSE_FILTER_PASS
 			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			hb.add_child(l)
 			var ob := OptionButton.new()
+			_kopfzeile(hb, l, c, ob)
 			ob.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			ob.fit_to_longest_item = false
 			ob.clip_text = true
@@ -874,6 +883,7 @@ func _ui_control(parent: Control, c: Dictionary) -> void:
 			hb.add_child(ob)
 			parent.add_child(hb)
 			Kacheln.feld(hb, "zeile")
+			Inhalt.einzeilig(hb, l, ob)
 			main.ui_rows[c.id] = ob
 			main.ui_items.append([hb, c.label, c.extra.get("expert", false), parent])
 		"map":                                            # in the window: a button that opens the map (karte.gd)
@@ -881,6 +891,7 @@ func _ui_control(parent: Control, c: Dictionary) -> void:
 			mb.text = "Karte öffnen: " + c.label + " (K)"
 			mb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			mb.pressed.connect(main.open_map)
+			mb.set_meta("id", c.id)
 			parent.add_child(mb)
 			main.ui_items.append([mb, c.label, c.extra.get("expert", false), parent])
 		"text":
@@ -892,8 +903,9 @@ func _ui_control(parent: Control, c: Dictionary) -> void:
 			tl2.tooltip_text = sht[1]
 			tl2.mouse_filter = Control.MOUSE_FILTER_PASS
 			tl2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			tb.add_child(tl2)
+			tb.set_meta("id", c.id)
 			var le := LineEdit.new()
+			_kopfzeile(tb, tl2, c, le)
 			le.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			le.text_submitted.connect(func(t): c["set"].call(t))
 			tb.add_child(le)
@@ -914,10 +926,14 @@ func _ui_control(parent: Control, c: Dictionary) -> void:
 			l2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			l2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			var val := Label.new()
+			var hs := HSlider.new()
 			hb2.add_child(l2)
+			if _voll(c) != "":
+				hb2.add_child(Inhalt.info_knopf(l2, _voll(c), hs))
+				vb.set_meta("erkl", _voll(c))                # (→ verstellt den Schieber: mit dem Controller steht der Text hinter dem ⓘ der Seite)
 			hb2.add_child(val)
 			vb.add_child(hb2)
-			var hs := HSlider.new()
+			vb.set_meta("id", c.id)
 			hs.min_value = c.extra["min"]
 			hs.max_value = c.extra["max"]
 			hs.step = c.extra.get("step", 1)
@@ -947,6 +963,28 @@ func _ui_control(parent: Control, c: Dictionary) -> void:
 			Kacheln.feld(vb, "zeile")
 			main.ui_rows[c.id] = hs
 			main.ui_items.append([vb, c.label, c.extra.get("expert", false), parent])
+
+
+func _voll(c: Dictionary) -> String:
+	"""Nr. sim-63: der ganze Text einer Einstellung für ihr ⓘ (langer Name, dazu der Tipp); leer = der Name sagt schon alles"""
+	var name: String = main.no_emoji(c.label)
+	var tipp := str(c.extra.get("tip", ""))
+	if tipp != "":
+		return name + "\n" + tipp
+	return name if main.UI.short(name)[1] != "" and main.UI.short(name)[0] != name else ""
+
+
+func _kopfzeile(box: BoxContainer, l: Label, c: Dictionary, neben: Control) -> void:
+	"""der Name über einer Auswahl oder einem Eingabefeld, mit ⓘ rechts daneben, wenn es mehr zu sagen gibt"""
+	l.set_meta("kurz", l.text)
+	if _voll(c) == "":
+		box.add_child(l)
+		return
+	var z := HBoxContainer.new()
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	z.add_child(l)
+	z.add_child(Inhalt.info_knopf(l, _voll(c), neben))
+	box.add_child(z)
 
 
 func _legende_setzen(v) -> void:

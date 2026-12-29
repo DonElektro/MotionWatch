@@ -57,7 +57,9 @@ func add_controls() -> void:
 
 # ---- 3D-4.22: the rules of the buttons are settings of MoveEye (163a / 599c) - a hint in the card, the link only when connected
 func add_info(parent: Control, UI) -> void:
-	parent.add_child(UI.small("Regeln der Tasten (was sie dürfen, Push bei Ausschalten / Sirene-Stopp) stellt man in MoveEye ein: Einstellungen → Licht & Ton → Status-LED & Tasten."))
+	var satz: Label = UI.small("Regeln der Tasten (was sie dürfen, Push bei Ausschalten / Sirene-Stopp) stellt man in MoveEye ein: Einstellungen → Licht & Ton → Status-LED & Tasten.")
+	parent.add_child(satz)
+	preload("res://scripts/seiten_inhalt.gd").erklaerung(satz)   # Nr. sim-63: hinter dem ⓘ der Seite
 	_rules_btn = Button.new()
 	_rules_btn.text = "Regeln der Tasten → in MoveEye"
 	_rules_btn.tooltip_text = "Öffnet in MoveEye die Einstellungen «Status-LED & Tasten» im Browser"

@@ -32,7 +32,15 @@ func _notification(what: int) -> void:
 
 
 func _sicht() -> Array:
-	return get_children().filter(func(c): return c is Control and c.visible)
+	return get_children().filter(func(c): return c is Control and c.visible and not c.has_meta("k_info"))
+
+
+func _info() -> Control:
+	"""Nr. sim-63: das ⓘ eines Schalters (seiten_inhalt.gd info_knopf), links neben dem Schalter"""
+	for c in get_children():
+		if c.has_meta("k_info"):
+			return c
+	return null
 
 
 func breit() -> bool:
@@ -57,7 +65,7 @@ func hoehe(w: float) -> float:
 		"schalter":
 			var sw: Control = t.back()
 			var tx: Control = t[t.size() - 2]
-			var sy: float = 0.0 if t.size() < 3 else 34.0
+			var sy: float = (0.0 if t.size() < 3 else 34.0) + (0.0 if _info() == null else 44.0)
 			if breit():
 				return maxf(H_BREIT, text_h(tx, w - 2 * RAND - 12.0 - sw.get_combined_minimum_size().x - sy) + 2 * RAND)
 			return maxf(H_FELD, 2 * RAND + sw.get_combined_minimum_size().y + 12.0 + text_h(tx, w - 2 * RAND))
@@ -80,13 +88,16 @@ func _zeile_h(c: Control, w: float) -> float:
 		return text_h(c, w)
 	if c is HBoxContainer:                                  # a slider: [Symbol] · Name · Wert
 		var rest := w
+		var knopf := 0.0                                      # (Nr. sim-63: das ⓘ neben dem Namen)
 		var lb: Label = null
 		for x in c.get_children():
 			if x is Label and x.autowrap_mode != TextServer.AUTOWRAP_OFF:
 				lb = x
 			else:
 				rest -= x.get_combined_minimum_size().x + 4.0
-		return maxf(c.get_combined_minimum_size().y if lb == null else 0.0, text_h(lb, rest) if lb != null else 0.0)
+				if x.has_meta("k_info"):
+					knopf = x.get_combined_minimum_size().y
+		return maxf(c.get_combined_minimum_size().y if lb == null else 0.0, maxf(knopf, text_h(lb, rest)) if lb != null else 0.0)
 	return c.get_combined_minimum_size().y
 
 
@@ -123,10 +134,13 @@ func _ordnen() -> void:
 		var tx: Control = t[t.size() - 2]
 		var ss := sw.get_combined_minimum_size()
 		var ic: Control = t[0] if t.size() > 2 else null
+		var inf := _info()
+		if inf != null:
+			fit_child_in_rect(inf, Rect2(g.x - RAND - ss.x - 46.0, (g.y - 44.0) / 2.0 if breit() else RAND + (ss.y - 44.0) / 2.0, 44, 44))
 		if breit():
 			var x0 := RAND + (34.0 if ic != null else 0.0)
 			fit_child_in_rect(sw, Rect2(g.x - RAND - ss.x, (g.y - ss.y) / 2.0, ss.x, ss.y))
-			var w1 := g.x - x0 - RAND - ss.x - 12.0
+			var w1 := g.x - x0 - RAND - ss.x - 12.0 - (0.0 if inf == null else 44.0)
 			var h1 := text_h(tx, w1)
 			fit_child_in_rect(tx, Rect2(x0, (g.y - h1) / 2.0, w1, h1))
 			if ic != null:

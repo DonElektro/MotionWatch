@@ -4711,6 +4711,8 @@ func _on_mwpc() -> void:
 	mwpc_btn.text = "MoveEye auf diesem PC stoppen" if st == "running" else ("MoveEye auf diesem PC wird vorbereitet …" if st == "busy" else "MoveEye auf diesem PC starten (ohne Pi)")
 	mwpc_btn.disabled = st == "busy"
 	mwpc_label.text = (mwpc.text + ("\n" + mwpc.helper_text() if mwpc.helper_text() != "" else "")) if st != "off" else "Für das Handy ohne Pi – und als KI-Rechenhilfe: Der Pi lässt dann die Erkennung von diesem PC rechnen (schneller, der Pi bleibt kühl). Beim ersten Mal werden Python, MoveEye und das KI-Modell geladen (rund 170 MB, einige Minuten). Windows fragt dabei, ob Python ins Netz darf: «Zulassen» wählen."
+	mwpc_label.visible = st != "off"                       # Nr. sim-63: die lange Erklärung steht hinter dem ⓘ der Seite «Testen»
+	mwpc_label.set_meta("erklaerung", mwpc_btn if st == "off" else null)   # (null = das Zeichen weg)
 	mwpc_label.add_theme_color_override("font_color", UI.GRN if st == "running" else (UI.ORG if st == "error" else UI.MUT))
 	phone.on_mwpc(st, mwpc.url(), mwpc.text)
 
