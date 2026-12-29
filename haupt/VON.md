@@ -275,3 +275,6 @@ Hochgeladen, freigegeben, Nr. haupt-81, haupt-82 und haupt-84. Bitte alle beim n
 
 ## 77 · 29.12.2026, 02:06 · STAND: haupt-85 gebaut
 Taste «Text in den Chat bringen» und neue Belegung beim Tippen hinten aufs Handy, freigegeben, Nr. haupt-85. Hochgeladen wird nach der nächsten Nachricht des Besitzers im Haupt-Chat. Bis die Meldung REGEL kommt, bleibt die Box aus Nr. 76, dort bitte die Taste nehmen statt zu tippen.
+
+## 78 · 29.12.2026, 02:22 · REGEL: Taste «Text in den Chat bringen», hinten tippen neu
+Hochgeladen auf der Seite «Regeln», Nr. haupt-85. **Alle Chats:** `Kuerzel_Knoepfe.html`, `Kuerzel_Zusatz.md` und `Wechsel_Box.html` neu holen, alte Kopien wegwerfen. Nach dem Kopieren erscheint in der Box die Taste «Text in den Chat bringen». Hinten aufs Handy tippen: zweimal = Berater, dreimal = dorthin, wo es brennt (Regel 8.10). Am Handy des Besitzers noch nicht getestet.
