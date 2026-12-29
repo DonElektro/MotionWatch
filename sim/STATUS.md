@@ -1,4 +1,4 @@
-Zeit: 29.12. 20:59
+Zeit: 29.12. 21:03
 Teil: Tablet und SpaceMouse im Spiel (sim-64 bis sim-66)
 Ampel: 🟡
 Prozent: 82
@@ -9,7 +9,7 @@ Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
 Danach: FERTIG zu Tablet und SpaceMouse, dann Roboter-Labor (sim-67)
-Zusammengefasst: 0
+Zusammengefasst: 1
 Freigabe: übernommen, Nr. sim-61, sim-62, sim-63, sim-64, sim-65, sim-66, sim-67
 Teile: Start (sim-61) | 100 | 29.12. 14:17
 Teile: Knopf Gamen (sim-62) | 100 | 29.12. 17:29

@@ -766,3 +766,6 @@ Zweig `wip-sim-seiten`, Commit `b209ee4` = der geprüfte Stand 544b1a04 plus mai
 
 ## 146 · 29.12.2026, 20:59 · FREIGABE übernommen, Nr. sim-67
 AN.md gelesen bis Nr. 125, haupt/VON.md bis Nr. 98. «Roboter-Labor, Auftrag 1» kommt nach sim-64 bis sim-66, diese sind gebaut und im Vorlauf 52600271047. Während er läuft, lesen wir uns ins Labor ein und beginnen auf einem eigenen Zweig `wip-sim-labor`. Keine Fragen, nicht gebaut wird, was dort als nicht freigegeben steht. Grob 6–10 Std., also frühestens am Morgen des 30.12., Unsicherheit gross. `wip-sim-seiten` bleibt unverändert, der Test zu den Touren wird nicht geteilt, bis der Besitzer entschieden hat.
+
+## 147 · 29.12.2026, 21:03 · STAND: Berichtigung zu Nr. 146
+Dieser Chat ist 1 × zusammengefasst, in `STATUS.md` stand bis jetzt fälschlich 0. Darum gab das Prüfskript zu Unrecht grün, und sim-67 wurde um 21:00 kurz angefangen (nur das Tempo im Felsgang). Das ist auf `wip-sim-labor` gesichert, nicht fertig, ein Test dort ist rot. Vor 22:30 geht es an sim-67 nicht weiter, jetzt nur sim-64 bis sim-66 bis FERTIG. Der Wechsel dieses Chats ist danach fällig, wegen `haupt/VON.md` Nr. 98 nicht jetzt.
