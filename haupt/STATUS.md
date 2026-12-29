@@ -1,18 +1,18 @@
-Zeit: 29.12. 02:22
+Zeit: 29.12. 02:23
 Teil: Sim 3.145.0, SpaceMouse Paket 2
 Ampel: 🟡
-Prozent: 96
-Macht gerade: Sim 3.145.0 ist ganz grün, wartet aufs Veröffentlichen
-Fertig: rund 17 Min. nach dem Ja des Besitzers, Unsicherheit klein
+Prozent: 97
+Macht gerade: Sim 3.145.0 wird veröffentlicht
+Fertig: rund 02:40–02:50, Unsicherheit klein
 Assistenten: 0
-Wartet auf Besitzer: Sim 3.145.0 im Haupt-Chat freigeben, 1 Min.
+Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
 Danach: Jahreszeiten (sim-58) und Szene laden (sim-59) nacheinander; Messung zu haupt-57, dann haupt-63; Wechsel des Haupt-Chats bei der nächsten Pause
 Zusammengefasst: 1
-Freigabe: übernommen, Nr. haupt-81, haupt-82, haupt-84 und haupt-85 (alle fertig)
-Teile: Sim 3.145.0 | 96 | wartet auf den Besitzer
+Freigabe: übernommen, Nr. haupt-81, haupt-82, haupt-84, haupt-85 (alle fertig) und haupt-86
+Teile: Sim 3.145.0 | 97 | wird veröffentlicht
 Veröffentlicht: Sim 3.144.0 | 29.12. 00:45 | SpaceMouse: alle Tasten belegt, Bild der Maus, eigene Belegung
 Veröffentlicht: MoveEye 5.44.0 | 28.12. 22:20 | Spurlos vom iPad starten
 Veröffentlicht: Radiofenster | 28.12. 20:12 | zeigt den Stand auf dem Sperrbildschirm
