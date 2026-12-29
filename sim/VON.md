@@ -628,3 +628,6 @@ Zweig `wip-sim-smnach`, Commit `23eecc6a` (auf main f415a2e0 mit Sim 3.145.0). V
 
 ## 123 · 29.12.2026, 09:13 · STAND: Bild «Jahreszeit» passt
 Der Besitzer hat das Aussehen des Schiebers (sim-58) hier mit «Passt» bestätigt. Das ist kein Codewort und keine Freigabe zum Veröffentlichen. Jetzt sieht er das Bild «Szene laden» (sim-59) an. AN.md gelesen bis Nr. 111, haupt/VON.md bis Nr. 81.
+
+## 124 · 29.12.2026, 09:15 · STAND: Bild «Szene laden» passt
+Der Besitzer hat das Aussehen der Lade-Anzeige (sim-59) hier mit «Passt» bestätigt. Das ist kein Codewort und keine Freigabe zum Veröffentlichen. Damit sind beide Bilder erledigt, der Chat schläft bis 18:00 oder bis zum Weckruf.
