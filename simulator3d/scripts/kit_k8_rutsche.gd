@@ -234,6 +234,9 @@ func _steine_bauen() -> void:
 				var w := platz(float(f[0]), float(f[1]))
 				var n := fels(w + Vector3(0, -0.2, 0), Vector3(1.3, 1.25, 1.15), false)
 				n.mesh = Streu.rock_mesh("block")
+				var vor := teil("rutsch_fels_1")               # the same stone as the rocks of the valley
+				for mi in (vor.find_children("*", "MeshInstance3D", true, false) if vor != null else []):
+					n.material_override = (mi as MeshInstance3D).material_override
 				n.rotation.y = float(f[0])
 
 

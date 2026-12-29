@@ -242,7 +242,7 @@ func _gekippt() -> void:
 	var seite := rechts(d) * s
 	_haltung_weg()
 	_kipp_bild = 0.0
-	kit.figur._haengen_start(p + seite * 0.3 - Vector3(0, 0.08, 0), p, "k8")
+	kit.figur._haengen_start(p + seite * 0.42 - Vector3(0, 0.17, 0), p, "k8")
 	kit.sag(kit.tx("Hoppla!"), "figur")
 	_phase("haengt")
 
