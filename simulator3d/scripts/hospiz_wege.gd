@@ -1431,14 +1431,21 @@ func _stellen() -> Control:
 	if _main().get("handy") != null and _main().handy.dpad != null:
 		_main().handy.dpad.visible = false                   # (das Kreuz für den Kopf von MoveEye liegt genau unter dem Stick)
 	if _gamen():
-		p.ruhe.knopf.visible = false                         # (Nr. sim-62: oben rechts steht «II»)
+		p.ruhe.knopf.visible = false                         # (Nr. sim-62: oben rechts steht «II», «Camp» daneben oder darunter)
+		if _da(p.camp.knopf) and not hoch:
+			var ii: Control = h.spiel.b_ii
+			p.camp.knopf.position = Vector2((ii.position.x - LUFT if quer else s.x - 2.0) - p.camp.knopf.size.x - LUFT, 8.0 if quer else 58.0).floor()
 	# links die Knöpfe am Rand, unten rechts der Stick, oben rechts «Menü» und «Camp»
 	var links := 12.0
 	if p.touch.visible:
 		if quer:
 			_rand_quer(s)
 		links = (p.touch.knoepfe["haltung"] as Control).get_rect().end.x + LUFT
-	var stick := _stick() if not _ziel_oben() else null      # (beim Gamen am PC ist der Stick nicht im Bild)
+	var stick: Control = null
+	if _ziel_oben():                                         # (beim Gamen am PC ist kein Stick im Bild)
+		_geh_weg()
+	else:
+		stick = _stick()
 	var rechts := s.x - 12.0
 	var stick_y := s.y - LUFT
 	if stick != null:
@@ -1506,6 +1513,14 @@ func _stellen() -> Control:
 				var lbr := minf(360.0, s.x * 0.5 - 200.0)
 				_leiste.size = Vector2(lbr, 0)
 				_leiste.position = Vector2(8.0, 36.0 if h._hud.visible else 8.0)
+			var ko: Control = p.sachen._kompass                  # der Kompass ganz oben, die Uhr daneben, darunter das Auge
+			if _da(ko):
+				ko.position = Vector2((s.x - ko.size.x) * 0.5, 8.0).floor()
+			if _da(p.sachen._uhr):
+				p.sachen._uhr.position = Vector2((s.x + ko.size.x) * 0.5 + 10.0, 10.0).floor()
+			var au: Control = p.begleiter.auge
+			if _da(au):
+				au.position = Vector2((s.x - au.size.x) * 0.5, 44.0 if _da(ko) else 8.0).floor()
 	if hb != null:
 		hb.size = Vector2(hb.custom_minimum_size.x, 0)
 		hb.position.y = s.y - hb.get_combined_minimum_size().y - 10.0

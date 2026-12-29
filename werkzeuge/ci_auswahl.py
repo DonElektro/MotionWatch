@@ -171,9 +171,9 @@ THEMA_PFAD = [
 ]
 # Godot tests (werkzeuge/<name>.gd, «parse» = main scene loads): theme by name, first match wins, otherwise «simulator»
 THEMA_GD = [
+    ("gamen_geschichten*", {"sim-bewegung", "simulator"}),    # Maggie, Hospiz, Spiel am PC (Nr. sim-62)
     ("roboter*", {"sim-bewegung"}), ("kit_*", {"sim-bewegung"}), ("frei_erkunden*", {"sim-bewegung"}),
     ("person_tempo*", {"sim-bewegung"}),
-    ("gamen_geschichten*", {"sim-bewegung", "simulator"}),    # Maggie, Hospiz, Spiel am PC (Nr. sim-62)
     ("werkstatt_*", {"gehaeuse", "simulator"}),               # workshop scenes: Gehäuse files AND the simulator scripts
 ]
 

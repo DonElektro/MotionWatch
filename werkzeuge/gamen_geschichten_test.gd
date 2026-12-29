@@ -60,7 +60,12 @@ func felder(n: Node, aus: Array) -> Array:
 			if k.visible:
 				felder(k, aus)
 			continue
-		if k is Window or (k is CanvasItem and not k.visible):
+		if k is Window:
+			continue
+		if k is CanvasItem and not k.visible:
+			for l in k.find_children("*", "CanvasLayer", true, false):   # (eine eigene Ebene bleibt sichtbar, auch unter einem versteckten Teil)
+				if l.visible and _erste_ebene(l, k):
+					felder(l, aus)
 			continue
 		if k is Control and k.modulate.a > 0.05:
 			var r: Rect2 = k.get_global_rect()
@@ -77,6 +82,16 @@ func felder(n: Node, aus: Array) -> Array:
 			continue
 		felder(k, aus)
 	return aus
+
+
+func _erste_ebene(l: Node, bis: Node) -> bool:
+	"""keine andere Ebene zwischen l und bis (sie zählt ihre eigenen mit)"""
+	var p := l.get_parent()
+	while p != null and p != bis:
+		if p is CanvasLayer:
+			return false
+		p = p.get_parent()
+	return true
 
 
 func liste(F: Array) -> String:
@@ -472,6 +487,8 @@ func _zu_fuss(h, sp) -> void:
 		await _warte(1.2)
 		pruef(sp.b_ii.is_visible_in_tree() and not p.ruhe.knopf.visible, "Hospiz zu Fuss bei %d × %d: «II» statt «☰ Menü»" % [g.x, g.y])
 		pruef(not m.explore.visible, "Hospiz zu Fuss: die Leiste oben ist weg")
+		var ko: Control = p.sachen._kompass
+		pruef(ko.is_visible_in_tree() and (g.x < 1000 or ko.position.y < 10.0), "Hospiz zu Fuss: wer steht, sieht den Kompass ganz oben", ko.position)
 		frei("Hospiz zu Fuss", g.x > 1000)
 		await foto("hospiz_zu_fuss")
 	p.touch.forced = 0

@@ -763,6 +763,8 @@ func leiste_aus(was: String) -> bool:
 	if not gamen() or not h.running or fenster_zeigen:
 		return false
 	var p = _ex().person
+	if h.paused and was != "stick":
+		return true                                         # in der Pause steht nur die Pause im Bild
 	match was:
 		"leiste":
 			return true                                     # (Mover, Figur, Belegung: Pause › Optionen › Anzeigen › «Fenster zeigen»)
