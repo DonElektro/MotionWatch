@@ -1,19 +1,19 @@
-Zeit: 29.12. 13:46
-Teil: Start (sim-61), Knopf Gamen (sim-62)
+Zeit: 29.12. 14:17
+Teil: Knopf Gamen (sim-62)
 Ampel: 🟡
-Prozent: 62
-Macht gerade: Paket Start: Maggie-Fehler behoben, ein Test angepasst, dritte Prüfung läuft auf GitHub. Am Paket Gamen bauen vier Assistenten
-Fertig: 29.12. Start 14:20–15:00, Gamen 17:00–21:00, Unsicherheit gross
+Prozent: 65
+Macht gerade: Paket Start (sim-61) ist fertig und gemeldet, am Paket Gamen bauen vier Assistenten
+Fertig: 29.12. 18:00–22:00, Unsicherheit gross
 Assistenten: 4
-Wartet auf Besitzer: nichts
+Wartet auf Besitzer: Bild vom neuen Start ansehen, 1 Min., hält nichts auf
 Problem: keines
 Modell: Opus 5.6
 Modus: Manuell
 Danach: Menüs als Seiten (sim-63)
 Zusammengefasst: 1
 Freigabe: übernommen, Nr. sim-61, sim-62, sim-63
-Teile: Start (sim-61) | 92 | 29.12. 14:20–15:00
-Teile: Knopf Gamen (sim-62) | 50 | 29.12. 17:00–21:00
+Teile: Start (sim-61) | 100 | 29.12. 14:17
+Teile: Knopf Gamen (sim-62) | 60 | 29.12. 18:00–22:00
 Veröffentlicht: Sim 3.148.0 | 29.12. 12:09 | SpaceMouse nachgebessert
 Veröffentlicht: Sim 3.144.0 | 29.12. 00:45 | SpaceMouse: alle Tasten belegt, Bild der Maus, eigene Belegung
 Veröffentlicht: Sim 3.143.0 | 28.12. 16:44 | drei Testrechner, Schalter «Tests erlaubt»

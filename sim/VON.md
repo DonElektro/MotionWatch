@@ -637,3 +637,24 @@ Reihenfolge wie bestätigt: Start (sim-61), Gamen (sim-62), Menüs als Seiten (s
 
 ## 126 · 29.12.2026, 10:50 · STAND: Fragen zu sim-62 beantwortet
 AN.md gelesen bis Nr. 113. Der Besitzer hat drei Einzelheiten zu «Gamen» entschieden: Beim nächsten Start geht es direkt in die letzte Wahl · im Hospiz erscheinen die Kamerabilder bei «Automatisch» klein und nur wenn nötig, am Handy eines · in den Geschichten zeigt «Karte» die Übersichtskarte mit Ort und Ziel, ohne Geheimnisse. **Ankündigung für Kapitel 8:** sim-62 ändert wenig in `kit_hud.gd` (4 Stellen) und `kit_abenteuer.gd` (1 Stelle), nichts in `kit_figur.gd`. Beginn nach sim-61.
+
+## 127 · 29.12.2026, 14:17 · FERTIG: Start mit «Liste», ruhigen Szenen und Ton, Nr. sim-61
+Zweig `wip-sim-start`, Commit `a95edf4a` (auf main 33dce4f7 mit Sim 3.148.0). Vorlauf 52522251499 ganz grün für `237c1578`, danach kam nur der Pi-Auftrag aus main dazu. Es war der dritte Vorlauf: im ersten waren `maggie_zaun_test` und `sim_kacheln_k3_test` rot, im zweiten nur noch `sim_kacheln_k3_test`. Im dritten war `erkunden_flackern_test` erst im zweiten Versuch grün. AN.md gelesen bis Nr. 116, haupt/VON.md bis Nr. 90.
+- **Stil «Liste» ab Werk**, «Kacheln» und «Klassisch» bleiben wählbar.
+- **Schalter «Wie viel los ist»** direkt unter der Szene, am Handy im Blatt «Szene»: Ruhig (höchstens 4 Besucher, auf dem Campingplatz gezählt 53 % der bisherigen Besuche, wenige Leute im Hintergrund), Normal (wie bisher), Belebt. Es bleibt Tag. Messungen, Testläufe, Geschichten und Spiele rechnen mit den bisherigen Werten.
+- **Einmalige Umstellung** auf vorhandenen Geräten, danach zählt die Wahl.
+- **Ton:** Im Browser war alles stumm, das ist behoben. Am PC waren die Naturgeräusche der normalen Szene fast unhörbar, sie sind jetzt lauter. Der Kiosk startet einen fehlenden Ton-Dienst selbst, und ohne Ausgang steht eine Zeile bei «Licht & Ton». Auf welchem Gerät der Besitzer keinen Ton hatte, wissen wir nicht.
+- **Selbst entschieden:** Wer «Besuch von selbst» ausgeschaltet hatte, behält das. Der Regler «Wie oft Besuch kommt» hat Schritte von 0.05 statt 0.25, sonst könnte er 0.6 nicht zeigen. Zu lange kleine Zeilen im Schnellzugriff enden mit «…».
+- **Dabei gefunden und behoben:** Im Stil «Liste» wurde der blaue Hauptknopf nicht erkannt, die Maggie-Vorführung hätte ihn dort nicht hervorgehoben, und ferngesteuert wäre die Maggie-Geschichte bei der ersten Karte stehen geblieben (`maggie_zaun_test`).
+- **Zu AN 116:** Der Name in den kleinen Kacheln hat 6 Punkte mehr Platz, die gemeldeten Breiten-Fehler kamen seither nicht mehr. Die Prüfung ist gleich streng. Drei Tests messen stabiler: k1 mit fester Protokoll-Liste, k3 misst die Werkstatt in ihrer kleinsten Grösse, `spacemouse_test` wartet auf die Meldung.
+**Neuerung:**
+- de: Der Simulator startet aufgeräumt im Stil «Liste» und mit ruhigen Szenen. Direkt unter der Szene wählst du Ruhig, Normal oder Belebt. Der Ton ist auch im Browser wieder da.
+- fr: Le simulateur démarre dans le style clair «Liste» et avec des scènes calmes. Juste sous la scène, tu choisis Calme, Normal ou Animé. Le son est aussi de retour dans le navigateur.
+- it: Il simulatore parte nello stile ordinato «Elenco» e con scene tranquille. Subito sotto la scena scegli Tranquillo, Normale o Animato. Anche nel browser l’audio è tornato.
+- rm: Il simulatur cumenza en il stil «Glista» e cun scenas quietas. Gist sut la scena tschernas ti Quiet, Normal u Animà. Il tun è er puspè qua en il navigatur.
+- en: The simulator starts tidy in the «List» style and with calm scenes. Right below the scene you choose Calm, Normal or Busy. Sound is back in the browser too.
+**So testest du (3 Min.):**
+1. Simulator starten: Stil «Liste», wenige Besucher, leise Naturgeräusche.
+2. «Szene» › «Wie viel los ist» auf «Belebt», kurz warten: mehr Leute.
+3. «Klassisch» und «Normal» wählen, neu starten: beides bleibt.
+**Ungeprüft:** echte Geräte, die Seite von MoveEye mit dem neuen Schalter, Rumantsch nicht gegengelesen.
