@@ -437,6 +437,7 @@ func _ritz() -> void:
 	for i in range(150):                                      # nor by jumping or climbing
 		c({"do": "eingabe", "ziel": [hin.x, hin.z], "run": true, "sprung": i % 25 == 20, "aktion": i % 40 == 30, "s": 0.2})
 		await process_frame
+		_schauen()
 	pruef(tal().distance_to(O.ort("ritz_tor_aus")) > 9.0, "Das Tor ist noch zu (%s)" % str(tal().round()))
 	await geh(R._steh, 1.0)
 	await _frames(6)
