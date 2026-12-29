@@ -1,4 +1,4 @@
-Zeit: 29.12. 22:21
+Zeit: 29.12. 22:29
 Teil: Menüs als Seiten (sim-63) wird Sim 3.151.0
 Ampel: 🟢
 Prozent: 90
@@ -9,7 +9,7 @@ Wartet auf Besitzer: im Haupt-Chat Freigabe tippen: Sim 3.151.0 veröffentlichen
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
-Danach: MoveEye-Chat starten lassen (moveeye-1), Sparpaket am Morgen (haupt-112), Sim 3.152.0, Kapitel 8
+Danach: Sparpaket am Morgen (haupt-112), Sim 3.152.0, Kapitel 8; haupt-63 ab 2. Januar
 Zusammengefasst: 0
 Freigabe: übernommen, Nr. haupt-86 bis haupt-110 und haupt-112
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
