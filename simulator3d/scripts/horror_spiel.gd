@@ -296,6 +296,13 @@ func _ui_layer(zeigen: bool) -> void:
 	(uil as CanvasLayer).visible = zeigen or fenster_zeigen or not schlank
 
 
+func pause_eingabe(an: bool) -> void:
+	"""bergtal_horror._set_pause: solange bekommt die Pause Maus und Tasten, nicht «Frei erkunden» (sonst beendet Esc auch das Gehen)"""
+	var ex = _ex()
+	if ex != null and is_instance_valid(ex) and (_geht() or not an):
+		ex.set_process_input(not an)
+
+
 func _pause_haelt() -> bool:
 	"""explore_person.gd halte_haken: in der Pause steht die Figur (die Pfeiltasten wählen im Menü)"""
 	return h != null and h.running and h.paused
@@ -305,6 +312,7 @@ func _fuss_ende() -> void:
 	_zu_fuss = false
 	var ex = _ex()
 	if ex != null and ex.person != null:
+		ex.set_process_input(true)
 		ex.person.halte_haken.erase(_pause_haelt)
 		ex.person.leisten_haken.erase(leiste_aus)
 	maggie_fuer_mw_zurueck()
@@ -729,10 +737,14 @@ func _ort_lager(s: Vector2) -> void:
 		unten = _bar.position.y - 6.0
 	var rb = h.raetsel._bar if h.raetsel != null else null
 	if rb != null and is_instance_valid(rb) and rb.visible:         # Rätsel 1: «Hinweis», «Zurück»
-		var r2 := minf(660.0, s.x - 24.0)
+		var neben: bool = s.y < 500.0 and _b_fuss.visible           # Handy quer: beides in einer Reihe
+		var r2 := minf(660.0, s.x - 24.0 - (_bar.size.x + 8.0 if neben else 0.0))
+		if neben:
+			_bar.position.x = 12.0
+			unten = s.y - 10.0
 		rb.size = Vector2(r2, 0)
-		rb.position = Vector2((s.x - r2) * 0.5, unten - rb.get_combined_minimum_size().y).floor()
-		unten = rb.position.y - 6.0
+		rb.position = Vector2(20.0 + _bar.size.x if neben else (s.x - r2) * 0.5, unten - rb.get_combined_minimum_size().y).floor()
+		unten = minf(rb.position.y, _bar.position.y) - 6.0
 	if _sag.visible:
 		var sb := minf(640.0, s.x - 24.0)
 		_sag.size = Vector2(sb, 0)

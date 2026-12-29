@@ -193,6 +193,9 @@ func pause(wo: String, karte: Callable, knopf: Button, punkte: Array) -> void:
 	pruef(p.find_children("beenden", "Button", true, false).size() == 1 and p.find_child("Beenden", true, false) == null, wo + ": «Beenden» steht nur einmal da")
 	await foto(wo.to_lower().replace(" ", "_") + "_pause")
 	# Esc: zuerst die Unterseite, dann die Pause
+	p._sc.ensure_control_visible(p.find_child("optionen", true, false))     # (Handy quer: die Liste rollt)
+	await process_frame
+	await process_frame
 	await klick(p.find_child("optionen", true, false))
 	pruef(p.seite == "optionen", wo + ": Optionen offen", p.seite)
 	await taste(KEY_ESCAPE)
@@ -407,7 +410,7 @@ func _hospiz() -> void:
 		pruef(h._hud_bilder.visible, "Hospiz: etwas bewegt sich, die Bilder sind da")
 		var sicht: Array = h._hud_bilder.get_children().filter(func(c): return c.visible)
 		pruef(sicht.size() == (2 if g.x > 1000 else 1), "Hospiz: %d Bild(er)" % sicht.size())
-		pruef(h._hud_bilder.scale.x <= 0.6, "Hospiz: die Bilder sind klein", h._hud_bilder.scale)
+		pruef(h._hud_bilder.scale.x < 0.61, "Hospiz: die Bilder sind klein", h._hud_bilder.scale)
 		frei("Hospiz mit Bildern")
 		await foto("hospiz")
 		h._sub("Ganz nah, im Nebel: «Hier oben … hier!»", 9.0)

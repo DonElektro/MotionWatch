@@ -997,6 +997,7 @@ func _set_pause(on: bool) -> void:
 			_resume_card.visible = false
 			_card = null
 	paused = on
+	spiel.pause_eingabe(on)
 	_bright.visible = on
 	if _pause_light != null:
 		_pause_light.visible = on
