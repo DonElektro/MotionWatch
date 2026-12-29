@@ -198,8 +198,8 @@ func _frei() -> void:
 	main.ex_blinki = false
 	main.ex_mw_sieht = false                              # (sonst wechselt das Auge, wann immer sich der Kopf von MoveEye dreht)
 	ex.frei_erkunden()
+	ok("das Auge zeigt sich beim Wechsel", await bis(func(): return p.begleiter.auge.visible, 10.0))   # (gleich schauen: die 3 s sind echte Zeit)
 	await wait(1.0)
-	ok("das Auge zeigt sich beim Wechsel", p.begleiter.auge.visible)
 	ok("Kompass ganz oben (%s)" % p.sachen._kompass.position, p.sachen._kompass.visible and p.sachen._kompass.position.y <= 12.0)
 	await wait(5.0)
 	ok("die Leiste oben ist weg, auch ihr Kasten", not ex.is_visible_in_tree())
@@ -219,8 +219,7 @@ func _frei() -> void:
 	ok("W geht, auch wenn der Stick nicht zu sehen ist (%.1f m)" % a.distance_to(p.figur.pos()), a.distance_to(p.figur.pos()) > 0.5)
 	main.ex_blinki = true
 	p.begleiter.sag("Hallo", 1.0)
-	await wait(0.3)
-	ok("Blinki kommt mit seinem Satz", p.begleiter.blinki.visible and p.begleiter._bl_box.visible)
+	ok("Blinki kommt mit seinem Satz", await bis(func(): return p.begleiter.blinki.visible and p.begleiter._bl_box.visible, 10.0))
 	await bis(func(): return not p.begleiter.blinki.visible, 30.0)   # (er sagt vielleicht noch etwas zu MoveEye)
 	ok("und geht danach", not p.begleiter.blinki.visible)
 	main.ex_blinki = false
