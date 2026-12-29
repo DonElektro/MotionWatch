@@ -8,3 +8,6 @@ Offen ist auch der Bericht zu «Auto» (haupt-50), fällig rund 01:40.
 
 ## 2 · 29.12.2026, 13:54 · STAND: alter Haupt-Chat beendet sich
 Alles gesichert, nichts Lokales offen. Beide Erinnerungen stehen wieder auf dem Berater. Seine drei Termine löscht er jetzt selbst.
+
+## 3 · 29.12.2026, 18:28 · STAND: alter Haupt-Chat beendet sich
+Alles gesichert, nichts Lokales offen, keine Helfer. Beide Erinnerungen stehen wieder auf dem Berater, seine zwei Termine löscht er jetzt selbst. Noch offen für den neuen: `fenster/haupt` steht auf Version 92 mit 0, die Übernahme der Regeln durch Toolbox und Spiele ist nicht bestätigt.
