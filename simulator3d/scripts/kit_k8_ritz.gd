@@ -377,7 +377,7 @@ func _tor_offen(u: float) -> void:
 
 
 func prompt() -> String:
-	return "Drehen" if an and t_ein < 0.0 else ""
+	return "Drehen" if an and t_ein < 0.0 and not kit.touch_an() else ""   # (phone: one taps the cards, they lay over this button)
 
 
 func tick(dt: float, ein: Dictionary) -> void:
@@ -385,6 +385,9 @@ func tick(dt: float, ein: Dictionary) -> void:
 	t += dt
 	kit.regie.drag_t = kit.uhr
 	if t_ein >= 0.0:
+		return
+	if kit.figur.zustand != "steuern":                      # «Zum letzten Checkpoint» in the pause menu: not at the stones any more
+		ende()
 		return
 	if t > 0.35 and bool(ein.get("sprung", false)):
 		ende()
@@ -454,7 +457,8 @@ func _kamera() -> void:
 	var L = regeln.lia
 	if L.da and L.ok() and L.a.global_position.distance_to(auge) < 1.6:
 		L.a.visible = false
-	cam.fov = 56.0
+	var vs: Vector2 = cam.get_viewport().get_visible_rect().size
+	cam.fov = 56.0 if vs.x >= vs.y else clampf(rad_to_deg(2.0 * atan(0.56 * vs.y / maxf(vs.x, 1.0))), 56.0, 100.0)   # (upright: all three stones)
 	cam.global_transform = _von.interpolate_with(zu, smoothstep(0.0, 0.7, t))
 
 
@@ -522,6 +526,8 @@ func _ui_tick() -> void:
 	for i in range(3):
 		var b: Button = _karten[i][0]
 		var x: float = clampf(xs[i], vs.x * 0.5 + (i - 1) * 104.0 - vs.x * 0.2, vs.x * 0.5 + (i - 1) * 104.0 + vs.x * 0.2)
+		if vs.x < 520.0:                                     # (a phone held upright: all three on the screen)
+			x = vs.x * 0.5 + (i - 1) * minf(104.0, (vs.x - 104.0) * 0.5)
 		b.position = Vector2(x - 44.0, y)
 		b.size = Vector2(88, 88)
 		var falsch: bool = _hilfe >= 2 and not richtig(i) and t_ein < 0.0
@@ -533,14 +539,14 @@ func _ui_tick() -> void:
 		b.modulate = Color(1, 1, 1, hell)
 		(_karten[i][1] as Zeichen).setze(int(zeigt[i]), Color(0.65, 1.0, 0.6) if t_ein >= 0.0 else Color(1.0, 0.86, 0.45) if i == wahl else Color(0.9, 0.9, 0.86))
 		var z: Zeichen = _zettel[i]
-		z.position = Vector2(vs.x * 0.5 + (i - 1) * 62.0 - 27.0, 82.0)
+		z.position = Vector2(vs.x * 0.5 + (i - 1) * 62.0 - 27.0, 82.0 if vs.x >= 520.0 else 160.0)
 		z.setze(i if gelesen.has(i) or _hilfe >= 2 else -1, Color(1, 1, 1, 0.9))
 	var sp: String = kit.taste_text("sprung")
 	_zeile.text = T.t("Gelesen – stell die Steine genauso") if t_ein < 0.0 else T.t("Das Tor geht auf")
 	if sp != "" and t_ein < 0.0:
 		_zeile.text += " · " + sp + ": " + T.t("Zurück")
 	_zeile.size = Vector2(vs.x, 26)
-	_zeile.position = Vector2(0, 56.0)
+	_zeile.position = Vector2(0, 56.0 if vs.x >= 520.0 else 134.0)   # (upright: under the line of the goal and the «×»)
 	var zu: Button = _box.get_node("zu")
 	zu.position = Vector2(vs.x - 74.0, 74.0)
 	zu.visible = t_ein < 0.0

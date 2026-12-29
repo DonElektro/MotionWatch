@@ -672,6 +672,9 @@ func _ferne() -> void:
 	holder.add_child(mi)
 	_berge = mi                                              # goes with the camera (_process): always equally far
 	_berge.position = Vector3(-1226.0, 697.0, 32.0)
+	# a small box round the camera instead of 2,2 km: so large it touched every light of the Bergtal, and the mountains flickered
+	# (dark blue in two pictures out of three, 29.12.2026)
+	_berge.custom_aabb = AABB(Vector3(-40, -60, -40), Vector3(80, 120, 80))
 
 
 func _daecher() -> void:

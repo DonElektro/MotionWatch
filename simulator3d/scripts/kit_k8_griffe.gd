@@ -286,7 +286,7 @@ func _angekommen() -> void:
 		ruf("griffe_1")
 	elif i == 4:
 		ruf("griffe_2")
-	elif i == G.size() - 2:
+	elif i == G.size() - 3:                                  # (two are left)
 		ruf("griffe_fast")
 
 

@@ -89,6 +89,8 @@ var _station := ""
 var _blick_t := 0.0                    # > 0: the camera swings to the sign one looks at
 var _skript_t := 0.0
 var _sz_stuerze := {}
+var _lia_film := false                 # she waits only as long as the film runs
+var _shot_alt = null                   # the film shot the figure has turned to
 
 
 func _init(k) -> void:
@@ -555,6 +557,12 @@ func tick(dt: float, ein: Dictionary) -> Dictionary:
 	if lia.da == false and kit.szene_i != 0 and kit.phase == "spiel":
 		lia.holen(lia._hinter(3.0), par.tal_von(p))           # (a jump into a later scene: she is there already)
 	lia.tick(dt)
+	if kit.phase == "film":
+		_film_blick()
+	elif _lia_film and kit.phase == "spiel":
+		_lia_film = false
+		if lia.modus == "wartet" and laufende() == null and not ritz.an:
+			lia.weiter()
 	if kit.phase != "spiel":
 		return ein
 	if ritz.an:
@@ -583,6 +591,33 @@ func tick(dt: float, ein: Dictionary) -> Dictionary:
 	if ein.has("mv") and kit.figur.zustand == "boden":
 		ein["mv"] = _an_der_wand(ein["mv"], par.tal_von(p))
 	return ein
+
+
+func _film_blick() -> void:
+	"""a shot over the shoulder stands behind the figure: she turns to what it shows (however she came), else to Lia at the quiet places,
+	else along the way - before that the camera could look out of the rock, and the figure was not in the picture"""
+	var sh = kit.regie._shot
+	if not (sh is Dictionary) or is_same(sh, _shot_alt):
+		return
+	_shot_alt = sh
+	var zu_lia := false                                     # she has just been put there (the quiet places)
+	if not sh.has("blick"):
+		for e in kit.regie.film:
+			zu_lia = zu_lia or str(e.get("k", "")) == "lia8" and absf(float(e.get("t", 0.0)) - float(kit.regie.film_t)) < 0.5
+	if str(kit.regie.art) != "shot" or str(kit.figur.zustand) != "film" or str(sh.get("art", "")) != "schulter" and not zu_lia:
+		return
+	var p: Vector3 = kit.figur.pos()
+	var v := Vector3.ZERO
+	if sh.has("blick"):
+		v = kit.regie._blick(sh) - p
+	elif zu_lia and lia.da and lia.ok():
+		v = lia.a.global_position - p
+	else:
+		var i := pfad_i(par.tal_von(p))
+		v = punkt(G.pfad[mini(i + 8, G.pfad.size() - 1)]) - p
+	if Vector2(v.x, v.z).length() > 0.5:
+		kit.figur.a.heading = atan2(-v.x, -v.z)
+		kit.figur.a.rotation.y = kit.figur.a.heading
 
 
 func schauen_nur(ein: Dictionary, umschauen := true) -> Dictionary:
@@ -762,7 +797,8 @@ func film(e: Dictionary, sprung: bool) -> void:
 				p = lia_neben(p)
 			lia.holen(p, b)
 			if laufende() == null:
-				lia.modus = "folgen"
+				lia.modus = "folgen" if sprung else "wartet"     # (in the film she stays where she talks)
+				_lia_film = not sprung
 		_:
 			for n in szenen:                                # keys of the scenes themselves
 				if szenen[n].has_method("film"):
@@ -869,6 +905,11 @@ func abschnitt_fertig(id: String) -> bool:
 		ritz.lesen(int(id.substr(5, 1)))
 		fertig(id)
 		return true
+	if AKTIONEN.has(id):                                    # a sign, the map: the film after it shows it from there
+		kit.figur.setzen(punkt(ort(AKTIONEN[id][0])))
+		_zeigen(ort(AKTIONEN[id][0]), "zeichen" if id == "zeichen_rast" else id)
+		if lia.da and lia.ok():
+			lia.setzen(lia._hinter(2.6))
 	return false
 
 

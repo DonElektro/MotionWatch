@@ -37,6 +37,7 @@ var _staub_i := 0
 var _brocken: Array = []
 var _brocken_i := 0
 var _fall: Array = []                  # falling pieces: {n, v, w, t, tr}
+var _haeng_t := -1.0                    # s one hangs (kept while the game pauses)
 var _lia_y = null                       # her height in this picture (actor.gd puts her on the ground: again in _process)
 var _zug: Array = []                   # Maggie on her way (kit_k8.gd reads «wer»): {wer, pts, s, v, fertig}
 
@@ -136,7 +137,7 @@ func abbrechen() -> void:
 func _gefaehrten_frei() -> void:
 	_zug.clear()
 	if lia_ok() and str(r.lia.modus) == "skript":
-		lia_frei(tal(kit.figur.pos()))
+		lia_frei(r.lia._hinter(2.6))                         # (behind the figure, not in her: 29.12.2026)
 	if kit.hund != null and str(kit.hund.modus) == "gesteuert" and not kit.steuer_maggie:
 		kit.hund.modus = "folgen"
 
@@ -596,7 +597,10 @@ func _fall_tick(dt: float) -> void:
 
 func _process(dt: float) -> void:
 	if kit == null or not kit.running or kit.phase in ["pause", "laden"]:
+		if kit != null and kit.running and an and _haeng_t >= 0.0 and kit.figur != null and str(kit.figur.zustand) == "haengen":
+			kit.figur.t = _haeng_t                           # (kit_figur.gd counts on in the pause menu and would let go)
 		return
+	_haeng_t = float(kit.figur.t) if an and kit.figur != null and str(kit.figur.zustand) == "haengen" else -1.0
 	_fall_tick(dt)
 	if _lia_y != null and lia_ok():
 		(r.lia.a as Node3D).global_position.y = float(_lia_y)
