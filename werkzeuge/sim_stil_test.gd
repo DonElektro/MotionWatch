@@ -312,12 +312,14 @@ func _kacheln_test(punkte_kl: Array) -> void:
 			var h: float = UI.ka_font().get_multiline_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, 133.0, 13).y      # (a field on a phone 360 wide)
 			ok("zwei Zeilen %s: %s" % [l, t], t != "" and h < UI.ka_font().get_height(13) * 2.5)
 	# a tap on the field switches, a swipe does not
-	UI.set_open(main.conn_body, true)                       # (Nr. sim-63: auf der Seite «Verbindung», die Übersicht hat keine Schalter)
-	await wait(0.5)
 	var f: Feld = null
-	for n in Kacheln.alle(main.ui_root):
-		if f == null and n is Feld and n.art == "schalter" and n.is_visible_in_tree() and not n.schalter().disabled:
-			f = n
+	for k in main.setting_bodies:                           # (Nr. sim-63: auf der ersten Seite mit einem Schalter, die Übersicht hat keine)
+		if f == null and k.get_meta("card").visible:
+			UI.set_open(k, true)
+			await wait(0.3)
+			for n in Kacheln.alle(k):
+				if f == null and n is Feld and n.art == "schalter" and n.is_visible_in_tree() and not n.schalter().disabled:
+					f = n
 	ok("Schalter-Feld gefunden", f != null)
 	if f != null:
 		var vor: bool = f.schalter().button_pressed
