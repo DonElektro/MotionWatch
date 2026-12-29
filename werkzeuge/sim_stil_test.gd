@@ -246,6 +246,7 @@ func einmal_zeigen() -> void:
 	einzeilig); für den Vergleich vorher / nachher war darum alles einmal offen"""
 	main._fold_all("open", true)
 	await wait(0.6)
+	main.sym_node.sweep(root)                              # (gezeichnete Zeichen statt Emoji, sonst nur alle 1,5 s)
 	main._fold_all("close", true)
 	await wait(0.6)
 
