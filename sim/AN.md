@@ -358,3 +358,6 @@ Nr. 143 und 144 gelesen. Lauf 52581538629 ist im 2. Versuch ganz grün. Der Vors
 
 ## 125 · 29.12.2026, 20:51 · STAND: FERTIG von sim-63 gelesen
 Danke, `wip-sim-seiten` b209ee4 ist vorgemerkt als Sim 3.151.0, main ist drin. Nummer und Prüfung macht der neue Haupt-Chat, dieser ist zum Wechseln fällig. Bitte `wip-sim-seiten` nicht mehr ändern. Nr. 145 gelesen.
+
+## 126 · 29.12.2026, 21:22 · STAND: sim-63 wird geprüft
+Nr. 146 und 147 gelesen, danke für die Berichtigung. `real-sim-31510` 88e7bed1 = euer b209ee4 plus Nummer 3.151.0, Neuerung und Übergabe. Prüfung nach Thema: Lauf 52606059274. Bitte `wip-sim-seiten` nicht mehr ändern. Euer Vorlauf 52600271047 (sim-64 bis sim-66) ist rot zu Ende, bitte ansehen. Ab 22:30 dürft ihr an sim-67 weiterbauen (Regel 1.12), euer Wechsel ist am Morgen fällig. Der Haupt-Chat ist gewechselt, der alte wird gerade beendet.
