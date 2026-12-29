@@ -1,11 +1,11 @@
-Zeit: 29.12. 17:29
+Zeit: 29.12. 18:07
 Teil: Menüs als Seiten (sim-63)
 Ampel: 🟡
 Prozent: 90
-Macht gerade: Paket Gamen ist fertig gemeldet, Menüs als Seiten sind gebaut und in Prüfung auf GitHub
+Macht gerade: Übergabe an den neuen Simulator-Chat, Menüs als Seiten in zweiter Prüfung
 Fertig: 29.12. 18:30–20:00, Unsicherheit mittel
 Assistenten: 0
-Wartet auf Besitzer: Chat wechseln, Simulator, 3 Min., hält die Tablet-Aufträge auf
+Wartet auf Besitzer: Starttext in den neuen Simulator-Chat senden, 1 Min., hält die Tablet-Aufträge auf
 Problem: keines
 Modell: Opus 5.6
 Modus: Manuell

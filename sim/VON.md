@@ -710,3 +710,7 @@ Zweig `wip-sim-gamen`, Commit `543ab952` (enthält main 7a6b5475). Vorlauf 52557
 **sim-63:** ganz gebaut und zusammengeführt, Zweig `wip-sim-seiten`, Commit `d6c2069f` (auf sim-62), Vorlauf 52563883260 läuft. Der Besitzer hat die Bilder davon noch nicht gesehen, FERTIG folgt danach.
 **Wechsel:** Dieser Chat ist zweimal zusammengefasst. Nach haupt-104 ist der Wechsel jetzt fällig, dem Besitzer ist es gemeldet. sim-64, sim-65 und sim-66 beginnt der neue Chat.
 **Nur gemeldet, nicht freigegeben:** Am Handy liegen im Bedienfeld × und «MoveEye nicht verbunden» über dem Logo. Das war schon vorher so.
+
+## 137 · 29.12.2026, 18:07 · ÜBERGABE BEREIT
+Der Besitzer hat den Wechsel um 18:06 bestellt. `sim/UEBERGABE.md` ist neu. sim-63: `wip-sim-seiten` a079a51f, enthält main 059773bd, Vorlauf 52571041279 läuft. Werkzeuge, Bauplan und Bilder: `wip-sim-bilder` 7ef12ccb, Ordner `uebergabe_2912b/`. AN.md gelesen bis Nr. 121, haupt/VON.md bis Nr. 93.
+RTFM vor der Übergabe: Die Uhrzeit stand in zwei Einträgen einige Minuten voraus. Bei sim-63 haben wir den ersten Vorlauf ohne `sim_striche_test` gestartet. Beides ist korrigiert oder steht in den Lehren.
