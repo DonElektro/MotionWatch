@@ -1,11 +1,11 @@
-Zeit: 29.12. 18:12
+Zeit: 29.12. 18:13
 Teil: Menüs als Seiten (sim-63)
 Ampel: 🟡
 Prozent: 90
 Macht gerade: Neuer Chat eingerichtet, Menüs als Seiten in zweiter Prüfung
 Fertig: 29.12. 18:30–20:00, Unsicherheit mittel
 Assistenten: 0
-Wartet auf Besitzer: Bilder der neuen Menüs ansehen, 2 Min.
+Wartet auf Besitzer: im alten Simulator-Chat «Ende» senden, 1 Min., danach Bilder der neuen Menüs ansehen, 2 Min.
 Problem: keines
 Modell: Opus 5.6
 Danach: Schalter «Tablet» und SpaceMouse im Spiel (sim-64, sim-65, sim-66)
