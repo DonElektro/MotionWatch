@@ -391,8 +391,16 @@ func _maggie() -> void:
 	await _warte(0.5)
 	var nachher := _maggie_lage(st)
 	pruef(nachher == vorher, "Maggie: «MoveEye testen» sieht aus wie vorher", [vorher, nachher])
-	st.stop()
-	await _warte(1.0)
+	# «Speichern und zur Auswahl»: zuerst endet die Geschichte, dann kommt die Wahl des Spielstands
+	gamen(true)
+	st._pause()
+	await _warte(0.3)
+	st._card.find_child("spielstand_wechseln", true, false).pressed.emit()
+	pruef(await _bis(func(): return not st.running and not m.ein_fenster.offen().is_empty(), 10.0), "Maggie: «Speichern und zur Auswahl» beendet und öffnet die Wahl", [st.running, m.ein_fenster.offen()])
+	await _warte(0.5)
+	gamen(false)
+	m.mehr.close_window()
+	await _warte(0.5)
 
 
 func _hospiz_lage(h) -> Array:
