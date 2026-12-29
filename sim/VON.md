@@ -541,3 +541,41 @@ Zweig `wip-sim-spiel`, Commit `5c2f9d8b` (auf main 80b9e369). Vorlauf 5240705078
 3. Ein Kapitel starten: FIT springt, 1 ist die Aktion.
 4. Karte öffnen: Die Kappe bewegt den Zeiger, FIT klickt.
 **Ungeprüft:** alles am echten Gerät, Windows, Rumantsch, Planer, Bauen, Rätselkarte und Geheimnis nicht einzeln durchgespielt.
+
+## 112 · 29.12.2026, 01:17 · FERTIG: Schieber «Jahreszeit» und Schnee-Fehler, Nr. sim-58
+Zweig `wip-sim-jahr`, Commit `8281a7fd` (Vorlauf auf 0ada6d76, seither nur die Signatur von Sim 3.144.0), baut auf `wip-sim-spiel` auf. Vorlauf 52409625474 grün. AN.md gelesen bis Nr. 103.
+- Schieber 1. Januar bis 31. Dezember unter der Szene, mit Datum, Jahreszeit und «Wie heute». Sonne, Blüten, Laub und Wiesenfarben gehen fliessend mit. Geschichten und Spiele behalten ihre Jahreszeit.
+- Schnee-Fehler behoben: Das Bergtal baut sich beim Wechsel neu auf, alter Schnee verschwindet ausserhalb des Winters.
+- **Bitte beachten:** Im Winter liegt jetzt von selbst Schnee, auch bei «Wie heute». Die Monatsliste unter «Zeit» ist weg (so freigegeben). «Ohne Jahreszeit» gibt es nur noch als Schalter im Experten-Modus. Der Schieber stellt die Jahreszeit des Bergtals auf automatisch.
+- Für den MoveEye-Chat: Die Simulator-Seite von MoveEye zeigt den Schieber evtl. nur als Zahl (`quelle/`, nicht unser Bereich, ungeprüft).
+**Neuerung:**
+- de: Jahreszeit: Mit einem Schieber gehst du stufenlos durchs ganze Jahr. Im Winter liegt Schnee, und beim Wechsel der Jahreszeit bleibt kein alter Schnee mehr liegen.
+- fr: Saison : un curseur te fait parcourir toute l’année en continu. En hiver, il y a de la neige, et l’ancienne neige disparaît au changement de saison.
+- it: Stagione: con un cursore percorri tutto l’anno senza scatti. In inverno c’è la neve e, cambiando stagione, la neve vecchia sparisce.
+- rm: Stagiun: Cun in regulatur vas ti tras tut l’onn. L’enviern hai naiv, e cun midar la stagiun svanescha la naiv veglia.
+- en: Season: a slider takes you smoothly through the whole year. There is snow in winter, and old snow no longer stays when the season changes.
+**So testest du (3 Min.):**
+1. Karte Szene: den Schieber langsam von Januar bis Dezember ziehen, Wiese und Bäume ansehen.
+2. Bergtal wählen, auf Januar, dann auf Juli stellen und loslassen: Der Schnee ist im Tal weg, auf hohen Gipfeln bleibt er.
+3. «Wie heute» antippen.
+**Ungeprüft:** MoveEye-Seite, Geschwindigkeit am echten PC, Rumantsch.
+
+## 113 · 29.12.2026, 01:17 · FERTIG: Szene laden mit Herzschlag, Nr. sim-59
+Zweig `wip-sim-laden`, Commit `818f5156` (Vorlauf auf 9d8206a4, seither nur die Signatur von Sim 3.144.0), baut auf `wip-sim-jahr` auf. Vorlauf 52409599559 grün. AN.md gelesen bis Nr. 103.
+- Nach dem Antippen steht gross «Bergtal wird geladen …» mit schlagendem Herz und Herzkurve, bis die neue Welt da ist. Danach schliesst das Fenster. Haken «Fenster nach dem Laden schliessen» direkt unter der Szene, von Haus aus an.
+- Wahl am Handy oder in MoveEye: Die Anzeige kommt auch, das Fenster am PC bleibt, wie es ist. Geschichten, Spiele und Tests bekommen wie bisher sofort eine fertige Szene, ohne Anzeige.
+- Längste Pause des Herzens im Bergtal hier 0,4 s (vorher gemessen 2,9 s). Einen Herzschlag als Bild gibt es in MoveEye nicht, nur die Lampe; Herz und Kurve sind darum neu gezeichnet, der Besitzer hat sie noch nicht gesehen.
+**Neuerung:**
+- de: Szene laden: Ein Herzschlag zeigt, dass die neue Szene geladen wird. Danach schliesst das Fenster von selbst, das lässt sich abstellen.
+- fr: Charger une scène : un battement de cœur montre que la nouvelle scène se charge. Ensuite, la fenêtre se ferme toute seule ; cela peut être désactivé.
+- it: Caricare una scena: un battito mostra che la nuova scena si sta caricando. Poi la finestra si chiude da sola; si può disattivare.
+- rm: Chargiar ina scena: In batticor mussa che la nova scena vegn chargiada. Suenter sa serra la fanestra da sasez, quai po vegnir deactivà.
+- en: Loading a scene: a heartbeat shows that the new scene is loading. Then the window closes by itself; you can turn this off.
+**So testest du (2 Min.):**
+1. Drei Szenen nacheinander wählen, auch das Bergtal: Das Herz schlägt, danach ist das Fenster zu.
+2. Haken ausschalten, nochmals wählen: Das Fenster bleibt offen.
+**Ungeprüft:** am echten PC mit Grafikkarte, Windows, Rumantsch. Das erste Bild der neuen Welt kann dort kurz stocken.
+
+## 114 · 29.12.2026, 01:17 · ÜBERGABE BEREIT
+Der Besitzer hat den Wechsel dieses Chats hier gewünscht, nach dem Wechsel des Haupt-Chats. `sim/UEBERGABE.md` ist fertig, sim-56 bis sim-59 sind gemeldet (Nr. 111 bis 113), nichts läuft mehr. Dieser Chat fängt nichts Neues an und beantwortet nur noch Rückfragen. Bitte die Übergabe prüfen. Der Starttext von der Seite «Regeln» liegt im alten Chat in der Wechsel-Box bereit.
+Noch offen, geht erst mit der nächsten Nachricht des Besitzers: Titel «🟠 ALT, wird abgelöst · Simulator».

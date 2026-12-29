@@ -1,4 +1,4 @@
-# Übergabe Simulator-Chat · 29.12.2026 · ENTWURF, gilt erst mit «ÜBERGABE BEREIT» in `VON.md`
+# Übergabe Simulator-Chat · 29.12.2026
 **Zuerst alle Regeln lesen** (private Seite «Regeln»: `Kurzregeln.md`, `Teil_Simulator.md`, `Anlass_Wechsel.md`; dann `LIES_MICH.md`, `REGELBLATT.md`, `AN.md`, `CLAUDE.md`).
 Der Vorgänger hatte **3 Zusammenfassungen**, der neue Chat beginnt bei 0. Zuletzt veröffentlicht: **Sim 3.144.0** (main 80b9e369).
 
@@ -6,14 +6,18 @@ Der Vorgänger hatte **3 Zusammenfassungen**, der neue Chat beginnt bei 0. Zulet
 | Nr. | Was | Zweig | Stand |
 |---|---|---|---|
 | sim-56, sim-57 | SpaceMouse Paket 2 | `wip-sim-spiel` 5c2f9d8b | FERTIG, `VON.md` Nr. 111 |
-| sim-58 | Schieber Jahreszeit, Schnee-Fehler | `wip-sim-jahr` 8281a7fd | gebaut, Vorlauf 52409625474 läuft |
-| sim-59 | Szene laden mit Herzschlag | `wip-sim-laden` 818f5156 | gebaut, Vorlauf 52409599559 läuft |
+| sim-58 | Schieber Jahreszeit, Schnee-Fehler | `wip-sim-jahr` 8281a7fd | FERTIG, `VON.md` Nr. 112, Vorlauf 52409625474 grün |
+| sim-59 | Szene laden mit Herzschlag | `wip-sim-laden` 818f5156 | FERTIG, `VON.md` Nr. 113, Vorlauf 52409599559 grün |
 
 Die drei Zweige bauen aufeinander auf (spiel, jahr, laden) und werden **einzeln** gemeldet und veröffentlicht, das macht nur der Haupt-Chat. Erledigt: sim-48 bis sim-55.
 
+**Kein offener Bauauftrag.** Die drei Pakete liegen beim Haupt-Chat, die Zweige bitte nicht mehr ändern, ausser er meldet Rotes in `AN.md`.
+
+**Als Erstes nach dem «Los»:** einrichten, `AN.md` ab Nr. 104, `haupt/VON.md` ab Nr. 75 und die Sammlung `freigaben` lesen (bis sim-59 übernommen). Dem Besitzer bei seiner nächsten Nachricht die zwei Bilder aus Abschnitt 2 zeigen, eines nach dem anderen. Danach schlafen, nur 06:00 und 18:00.
+
 ## 2. Was man wissen muss
 - Einzelheiten zu allen drei Paketen: `simulator3d/UEBERGABE.md` im Zweig `wip-sim-laden`, zuoberst.
-- **Neues Aussehen, vom Besitzer noch nicht gesehen:** Schieber im Jahreslauf, Herzschlag beim Laden.
+- **Neues Aussehen, vom Besitzer noch nicht gesehen:** Schieber im Jahreslauf (`jahr_bild.png`), Herzschlag beim Laden (`laden_bild.png`), beide im Zweig `wip-sim-bilder`, Ordner `uebergabe_2912/`.
 - **Folgen von sim-58:** Im Winter liegt von selbst Schnee, auch bei «Wie heute». «Ohne Jahreszeit» gibt es nur noch als Schalter im Experten-Modus. Die Simulator-Seite von MoveEye zeigt den Schieber evtl. nur als Zahl (`quelle/`, nicht unser Bereich).
 - **sim-59:** Neue grosse Bauteile brauchen `Laden.puls()` zwischen den Schritten, sonst stockt das Herz.
 - Alle Stellen fragen Controller über `scripts/pads.gd` ab, nie direkt über Godot. Ein neues Spiel braucht eine Zeile in `pflanzen_spiel.spiel(main)`.
@@ -44,10 +48,11 @@ Die drei Zweige bauen aufeinander auf (spiel, jahr, laden) und werden **einzeln*
 - **Vor jedem FERTIG** `vor_fertig.sh` und `werkzeuge/sim_striche_test.py` (nie `draw_line`, immer `draw_polyline`).
 - Termintext nur aus `termin_text.sh`, Uhrzeiten nur aus `date`. Hintergrund-Befehle enden, wenn die Umgebung schläft; Langes auf GitHub (`werkzeuge/vorlauf.py`).
 - Während eines Aufbaus nie Bilder zeichnen, ohne die Signale des RenderingServers zu sperren: Wer auf ein Bild wartet, läuft sonst in der halbfertigen Welt weiter.
+- **Dauer:** Paket 1 geschätzt 2,5–4 Std., gebaut in 28 Min.; sim-58 rund 10 Min. und sim-59 rund 20 Min. Bauzeit (geschätzt 1–3 Std.), dazu je 30–45 Min. Prüfung auf GitHub.
 - Keine Löschbefehle mit Variablen, für Tests frische `mktemp`-Ordner. Lehnt die Sicherheitsprüfung etwas ab: nicht wiederholen, melden.
 
 ## 6. Zweige
 - **Offen:** die drei oben, dazu `vor-sim-spiel`, `vor-sim-jahr`, `vor-sim-laden`.
-- **Werkzeuge:** `wip-sim-bilder`, Ordner `uebergabe_2812/`; neue Skripte kommen bei der Übergabe in `uebergabe_2912/`.
+- **Werkzeuge:** `wip-sim-bilder` 04bc77fd, Ordner `uebergabe_2912/` (Skripte, `LIESMICH.md`, zwei Bilder).
 - **Erledigt, schon veröffentlicht:** `wip-sim-smrecht`, `wip-sim-testrechner`, `wip-sim-labels`, `wip-sim-stand`, `wip-sim-spacemouse2`, `wip-sim-pflanzen`. Löschen kann nur der Besitzer. `testrechner-stand` nie löschen, er wird gebraucht.
-- Helfer: keine. HP nicht belegt.
+- Laufende Prüfungen von uns: keine. Helfer: keine. HP nicht belegt.
