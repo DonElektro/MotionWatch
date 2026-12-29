@@ -131,7 +131,7 @@ static func info_knopf(l: Label, voll: String, neben: Control) -> Button:
 			f = l.get_theme_color("font_color")            # (ein helles Feld in «Kacheln»)
 		b.draw_arc(c, 8.0, 0.0, TAU, 28, f, 1.4, true)
 		b.draw_circle(c + Vector2(0, -3.6), 1.2, f)
-		b.draw_line(c + Vector2(0, -0.9), c + Vector2(0, 4.6), f, 1.8, true))
+		b.draw_polyline(PackedVector2Array([c + Vector2(0, -0.9), c + Vector2(0, 4.6)]), f, 1.8, true))
 	b.pressed.connect(func():
 		l.text = kurz if l.text != kurz else T.t(voll)
 		b.queue_redraw())
