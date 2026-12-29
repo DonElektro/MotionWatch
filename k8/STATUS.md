@@ -1,7 +1,7 @@
-Zeit: 29.12. 12:49
+Zeit: 29.12. 13:18
 Teil: Kapitel 8
 Ampel: 🟡
-Prozent: 58
+Prozent: 65
 Macht gerade: Spielregeln fertig und ohne Bild ganz durchgespielt, Tal und Szenen werden nachgebessert
 Fertig: 29.12. 19:00–01:00, Unsicherheit gross (erste Schätzung, noch keine eigenen Messwerte)
 Assistenten: 2
