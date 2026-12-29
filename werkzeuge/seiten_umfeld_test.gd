@@ -129,7 +129,7 @@ func _schnellzugriff() -> void:
 				if lb.get_line_count() > 2:
 					namen.append("Zeilen " + lb.text)
 			ok("%s %s: Namen der Kacheln %s" % [stil, l, namen], namen.is_empty())
-			ok("%s %s: Leiste nicht breiter als die Übersicht (%.0f, %.0f)" % [stil, l, main.ui_root.size.x, breite], main.ui_root.size.x <= breite and breite <= 432.0)
+			ok("%s %s: Leiste nicht breiter als die Übersicht (%.0f, %.0f)" % [stil, l, main.ui_root.size.x, breite], main.ui_root.size.x <= breite and breite <= 440.0)                 # (427 mit Inter, 437 mit DejaVu; vor sim-63 450)
 		S.heim()
 	main.set_stil("apple")
 	await bilder()

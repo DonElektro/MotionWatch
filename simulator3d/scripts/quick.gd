@@ -180,6 +180,24 @@ func _texte() -> void:
 	for d in TILES:
 		_names[d[0]].text = T.t(d[2])
 		_tiles[d[0]].tooltip_text = T.t(d[2])
+		if not UI.kacheln:
+			_passend(_names[d[0]])
+
+
+func _passend(l: Label) -> void:
+	"""lange Wörter (z. B. Italienisch) mit einer breiten Systemschrift: etwas kleiner, damit der Name auf zwei Zeilen Platz hat"""
+	var f := l.get_theme_font("font")
+	var breit := l.custom_minimum_size.x
+	var g := 11
+	while g > 8:
+		var gr := f.get_multiline_string_size(l.text, HORIZONTAL_ALIGNMENT_CENTER, breit, g)
+		var wort := 0.0                                    # ein zu langes Wort bricht das Label mitten drin um
+		for w in l.text.split(" "):
+			wort = maxf(wort, f.get_string_size(w, HORIZONTAL_ALIGNMENT_LEFT, -1, g).x)
+		if wort <= breit and gr.y <= f.get_height(g) * 2.5:
+			break
+		g -= 1
+	l.add_theme_font_size_override("font_size", g)
 
 
 func _paint() -> void:

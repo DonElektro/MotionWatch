@@ -6,6 +6,7 @@ extends Node
 ## Seite, ihr Inhalt steht offen in der Seite darüber (setzt seiten_inhalt.gd ordnen()) · «anzeige» = sichtbarer Name (sonst «title»).
 ## Wer etwas am Aufbau rechnet oder umbaut (Stil, Kinder-Modus, is_ancestor_of), ruft vorher heim(); merken() / wieder() zeigen dieselbe Seite danach wieder.
 
+const Pads := preload("res://scripts/pads.gd")
 const UI := preload("res://scripts/ui_style.gd")
 const T := preload("res://scripts/i18n.gd")
 const Inhalt := preload("res://scripts/seiten_inhalt.gd")
@@ -328,6 +329,8 @@ func _fokus_da() -> bool:
 
 
 func _input(ev: InputEvent) -> void:
+	if Pads.fremd(ev):                                     # die SpaceMouse als Controller: gilt nirgends (pads.gd)
+		return
 	if ev is InputEventMouseButton or ev is InputEventScreenTouch:
 		_tasten = false
 	elif ev is InputEventKey or ev is InputEventAction or ev is InputEventJoypadButton:

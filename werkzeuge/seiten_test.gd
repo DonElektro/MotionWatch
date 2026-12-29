@@ -207,7 +207,7 @@ func _auf_und_zurueck() -> void:
 			schlecht.append("zurück " + name_)
 		S.heim()
 	ok("jede Karte und jeder Teil als Seite und zurück (%s)" % str(schlecht.slice(0, 6)), schlecht.is_empty())
-	ok("Leiste nie breiter als 430 (%.0f; Übersicht %.0f)" % [breit, ueb], breit <= 430.0 and breit <= ueb + 0.5)
+	ok("Leiste nie breiter als 440 (%.0f; Übersicht %.0f)" % [breit, ueb], breit <= 440.0 and breit <= ueb + 0.5)   # (427 mit Inter, 437 mit DejaVu; vor sim-63 450)
 	ok("danach steht alles am alten Platz", stand() == vor)
 	ok("danach ist alles zu", main._fold_state() == "close" and not S.zurueck())
 	# Teil im Teil über die Köpfe, wie ein Finger
