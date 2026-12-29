@@ -1356,9 +1356,9 @@ func _process(dt: float) -> void:
 	var ab := (1.0 - smoothstep(8.0, 34.0, sp.x)) if sp.y > 180.0 else 0.0
 	var tag := smoothstep(-3.0, 5.0, sp.x)
 	m.sun.light_color = Color(1.0, 0.86, 0.62).lerp(Color(1.0, 0.66, 0.36), ab)
-	m.sun.light_energy = lerpf(1.95, 2.3, ab) * tag
+	m.sun.light_energy = lerpf(1.95 if not lite else 1.6, 2.3, ab) * tag
 	m.env.ambient_light_color = Color(0.74, 0.79, 0.82).lerp(Color(0.95, 0.79, 0.62), ab).lerp(Color(0.62, 0.62, 0.64), _amb)
-	m.env.ambient_light_energy = lerpf(lerpf(2.35, 2.9, ab), 1.6, _amb) * lerpf(0.4, 1.0, tag)
+	m.env.ambient_light_energy = lerpf(lerpf(2.35 if not lite else 1.95, 2.9, ab), 1.6, _amb) * lerpf(0.4, 1.0, tag)
 	m.env.tonemap_exposure = lerpf(lerpf(1.06, 1.22, ab), 1.25, _amb)
 	m.env.fog_enabled = true
 	m.env.fog_density = 0.0022

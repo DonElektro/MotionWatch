@@ -57,7 +57,7 @@ func bauen() -> void:
 	farb_mt.cull_mode = BaseMaterial3D.CULL_DISABLED
 	if lite:
 		fels_l = StandardMaterial3D.new()
-		(fels_l as StandardMaterial3D).albedo_color = Color(0.40, 0.36, 0.29)
+		(fels_l as StandardMaterial3D).albedo_color = Color(0.31, 0.275, 0.21)
 		(fels_l as StandardMaterial3D).roughness = 0.95
 	else:
 		fels_l = Streu.rock_mat(m, w.FELS_TON.lightened(0.08), false)
@@ -740,8 +740,8 @@ func _steinhaufen(bl: Array, weit: float) -> void:
 	var xs := []
 	for e in bl:
 		xs.append(Transform3D(Basis(Vector3.UP, float(e[1])).scaled(Vector3(1.25, 1.15, 1.1) * float(e[2])), e[0]))
-	w._mm(_stein_netz(1, Vector3(1.05, 0.45, 0.85)), xs, fels_l, weit, true)
-	tris += xs.size() * 80
+	w._mm(_stein_netz(1 if not lite else 0, Vector3(1.05, 0.45, 0.85)), xs, fels_l, weit, true)
+	tris += xs.size() * (80 if not lite else 20)
 
 
 func _schild(name: String, ort: String, was: String, breit: float, hoch: float, weg: float, farbe := RITZ, gross := 0.0) -> Node3D:
@@ -1261,7 +1261,7 @@ func _rutsche() -> void:
 		(gr if g > 0.24 else kl).append(xf)
 	var hell: Material = fels_l if lite else Streu.rock_mat(m, Color(0.52, 0.46, 0.36), false)
 	w._mm(_stein_netz(0, Vector3(1.0, 0.8, 0.9)), kl, hell, 60.0)
-	w._mm(Streu.rock_mesh("karst1"), gr, hell, 90.0, true)
+	w._mm(_stein_netz(1, Vector3(1.05, 0.45, 0.85)), gr, hell, 90.0, true)
 	# the broken edge: slabs of rock across the valley, tilted, the ground gone behind them
 	var x := -8.0
 	while x < 8.5:
