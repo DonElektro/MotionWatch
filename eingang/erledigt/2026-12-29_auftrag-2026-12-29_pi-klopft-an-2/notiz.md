@@ -56,3 +56,8 @@ Die drei Wünsche sind umgesetzt, der Test läuft durch. Ob das Antippen am iPho
   - `python3 -m py_compile werkzeuge/pi_klopft_an.py werkzeuge/pi_klopft_an_test.py`
 
 _Eingesandt aus MoveEye (Aufträge an den Pi-Claude) am 29.12.2026 12:59._
+
+## Übernommen (Haupt-Chat, 29.12.2026)
+
+Unverändert nach `werkzeuge/` übernommen, ohne neue MoveEye-Nummer. Zusätzlich geprüft: eigener Test grün, `--trocken` am echten
+Zweig `briefkasten`. Nicht getestet: echter Versand, echter Timer, Antippen am iPhone.

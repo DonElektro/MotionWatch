@@ -5,20 +5,25 @@ Liest alle 2 Minuten (Benutzer-Timer von systemd) die Stände auf dem öffentlic
 und wertet nur die Zeilen «Wartet auf Besitzer:» und «Problem:» aus. Neues kommt einmal als ntfy, nie doppelt (auch nicht
 nach einem Neustart). Nachts (23 bis 6 Uhr) nur Probleme; was sonst wartet, kommt am Morgen gesammelt – nur was dann noch gilt.
 
+So sieht jede Meldung aus (auch Probleme, Morgen-Sammlung und --probe): Titel genau «Es braucht dich!», hohe Wichtigkeit
+(ntfy-Priorität 4), darunter je Punkt eine Zeile «<Chat>: <Text>» bzw. «<Chat>, Problem: <Text>» (Morgen: eine Zeile je Chat).
+Antippen startet den Kurzbefehl «Sprung» (Kopfzeile Click = KLICK, fester Wert unten; klappt das nicht, öffnet sich ntfy).
+
 Sicherheit: liest nur und führt nichts aus. Der gelesene Text ist fremd (öffentlicher Zweig): gekürzt auf 120 Zeichen, ohne
-Steuerzeichen, nur als reiner Text gesendet (kein Markdown, keine Klick-Adresse, keine Aktionen), nie als Befehl / Pfad / Link
-ausgewertet. subprocess nur mit festen Listen. Das ntfy-Thema kommt aus den Einstellungen von MoveEye (nur notify_url,
+Steuerzeichen, Links entschärft, nur als reiner Text gesendet (kein Markdown, keine Aktionen, kein Anhang; Click ist immer der
+feste Wert KLICK, nie aus dem gelesenen Text oder den Einstellungen gebildet), nie als Befehl / Pfad / Link ausgewertet. subprocess nur mit festen Listen. Das ntfy-Thema kommt aus den Einstellungen von MoveEye (nur notify_url,
 ntfy_topics_on, ntfy_topic_claude, nur lesend) und steht nie in einer Ausgabe, einem Protokoll oder einer Datei.
 
 Aufrufe:
   --einmal       ein Durchgang (so ruft ihn der Timer auf)
   --trocken      zeigt, was gemeldet würde – sendet nichts, merkt sich nichts
-  --probe        eine Probe-Nachricht ins Thema «Claude»
+  --probe        eine Probe-Nachricht ins Thema «Claude», genau wie eine echte Meldung (Antippen = «Sprung»)
   --einrichten   Benutzer-Timer anlegen (alle 2 Minuten), Skript nach ~/.local/share/pi-klopft-an/ kopieren, einschalten
   --entfernen    genau das wieder wegnehmen (der Merkzettel in ~/.cache/pi-klopft-an/ bleibt, damit nichts doppelt kommt)
   --stand        läuft er, wann zuletzt, mit welchem Ergebnis
 
-Nur Python-Standardbibliothek. Auftrag 2026-12-29_pi-klopft-an (haupt-94, Teil B).
+Nur Python-Standardbibliothek. Aufträge 2026-12-29_pi-klopft-an (haupt-94, Teil B) und …-an-2 (haupt-95: Titel,
+Wichtigkeit, Antippen startet «Sprung»).
 """
 import argparse
 import fcntl
@@ -37,7 +42,7 @@ from datetime import datetime
 LAGER = "https://github.com/DonElektro/MotionWatch.git"     # öffentlich, über git fetch (nicht raw.githubusercontent.com)
 ZWEIG = "briefkasten"
 CHATS = [
-    # (Kürzel, Name im Titel – nur ASCII, Datei auf dem Zweig). Eine fehlende Datei ist kein Fehler.
+    # (Kürzel, Name vorne in der Zeile, Datei auf dem Zweig). Eine fehlende Datei ist kein Fehler.
     ("haupt", "Haupt-Chat", "haupt/STATUS.md"),
     ("sim", "Simulator", "sim/STATUS.md"),
     ("k8", "Kapitel 8", "k8/STATUS.md"),
@@ -49,6 +54,11 @@ LEER = {"", "nichts", "keines", "–", "-", "—"}               # melden nichts
 MAX_TEXT = 120
 NACHT_AB, NACHT_BIS = 23, 6                                 # nachts nur Probleme, um 6 Uhr der Rest gesammelt
 NAME = "pi-klopft-an"
+# ---- wie jede Meldung aussieht (haupt-95) ----------------------------------------------------------------------------
+TITEL = "Es braucht dich!"
+PRIO = 4                                                    # hoch, damit der Besitzer sie hört
+KLICK = "shortcuts://run-shortcut?name=Sprung"              # fest: nie aus dem gelesenen Stand oder Einstellungen
+PROBE_TEXT = "Probe: Tippe mich an, dann solltest du springen."
 MARKE = "# Angelegt von pi_klopft_an.py --einrichten"
 
 # ---- wie MoveEye die Themen bildet (quelle/635d_ntfy_themen.py: ntfy_topic_name, ntfy_topic_url) ---------------------
@@ -187,10 +197,10 @@ def einstellungen_lesen():
     return {k: cfg[k] for k in ("notify_url", "ntfy_topics_on", "ntfy_topic_claude") if k in cfg}
 
 
-def senden(url, titel, text, prio=3, tags=""):
-    """(ok, Grund) – der Grund nennt nie Thema oder Adresse. Nur reiner Text: kein Markdown, Click, Actions, Attach."""
-    titel = titel.encode("ascii", "replace").decode("ascii")
-    kopf = {"Title": titel, "Priority": str(prio), "Content-Type": "text/plain; charset=utf-8"}
+def senden(url, text, tags=""):
+    """(ok, Grund) – der Grund nennt nie Thema oder Adresse. Titel, Priorität und Click immer fest (TITEL, PRIO, KLICK);
+    nur reiner Text: kein Markdown, keine Actions, kein Attach."""
+    kopf = {"Title": TITEL, "Priority": str(PRIO), "Click": KLICK, "Content-Type": "text/plain; charset=utf-8"}
     if tags:
         kopf["Tags"] = tags
     req = urllib.request.Request(url, data=text.encode("utf-8"), method="POST", headers=kopf)
@@ -235,26 +245,24 @@ def _name(kurz):
 
 def plan(aktuell, gemeldet, morgen_offen, nacht):
     """welche Nachrichten jetzt raus sollen: (nachrichten, morgen_offen_neu, für_den_morgen_zurückgehalten)
-    nachricht = dict(titel, text, prio, tags, posten=[(kürzel, zeile, text)], morgen=bool). Am Morgen zählt nur, was dann
-    noch gilt (aktuell) – Erledigtes fällt von selbst weg."""
+    nachricht = dict(text, tags, posten=[(kürzel, zeile, text)], morgen=bool) – Titel, Priorität und Click setzt senden()
+    fest. Text: je Punkt eine Zeile «<Chat>: <Text>» bzw. «<Chat>, Problem: <Text>». Am Morgen zählt nur, was dann noch
+    gilt (aktuell) – Erledigtes fällt von selbst weg; je Chat eine Zeile (pro Chat gibt es nur eine Zeile «Wartet»)."""
     neu = [(k, z, aktuell[k][z]) for k, _n, _p in CHATS for z, _ in ZEILEN
            if aktuell[k][z] and aktuell[k][z] != gemeldet.get(k, {}).get(z, "")]
     msgs = []
     for k, z, t in neu:
         if z == "problem":
-            msgs.append(dict(titel="Problem: " + _name(k), text=t, prio=4, tags="warning", posten=[(k, z, t)], morgen=False))
+            msgs.append(dict(text="%s, Problem: %s" % (_name(k), t), tags="warning", posten=[(k, z, t)], morgen=False))
     wartend = [(k, z, t) for k, z, t in neu if z == "wartet"]
     if nacht:
         return msgs, bool(morgen_offen or wartend), wartend
     if wartend and morgen_offen:
-        n = len(wartend)
-        titel = "Guten Morgen: %d %s auf dich" % (n, "Chat wartet" if n == 1 else "Chats warten")
         text = "\n".join("%s: %s" % (_name(k), t) for k, _z, t in wartend)
-        msgs.append(dict(titel=titel, text=text, prio=3, tags="sunrise", posten=wartend, morgen=True))
+        msgs.append(dict(text=text, tags="sunrise", posten=wartend, morgen=True))
     else:
         for k, z, t in wartend:
-            msgs.append(dict(titel=_name(k) + " wartet auf dich", text=t, prio=3, tags="hourglass_flowing_sand",
-                             posten=[(k, z, t)], morgen=False))
+            msgs.append(dict(text="%s: %s" % (_name(k), t), tags="hourglass_flowing_sand", posten=[(k, z, t)], morgen=False))
     return msgs, bool(morgen_offen and wartend), []
 
 
@@ -298,7 +306,7 @@ def _durchgang(ordner, lager, jetzt, trocken):
         print("Ziel: Thema «Claude» %s" % ("gefunden" if url else "nicht gefunden (MoveEye: Push → ntfy einrichten)"))
         print("Zeit: %s (%s)" % (jetzt.strftime("%Y-%m-%d %H:%M"), "Nacht: nur Probleme" if nacht else "Tag"))
         for m in msgs:
-            print("Würde senden: [%s] %s" % (m["titel"], m["text"].replace("\n", " · ")))
+            print("Würde senden: [%s] %s" % (TITEL, m["text"].replace("\n", " · ")))
         for k, _z, t in zurueck:
             print("Kommt am Morgen um 6 Uhr: %s: %s" % (_name(k), t))
         if not msgs and not zurueck:
@@ -310,18 +318,19 @@ def _durchgang(ordner, lager, jetzt, trocken):
         print("Kein ntfy-Thema «Claude» gefunden (MoveEye: Push → ntfy) – nichts gesendet.")
     elif msgs:
         for m in msgs:
-            ok, grund = senden(url, m["titel"], m["text"], m["prio"], m["tags"])
+            ok, grund = senden(url, m["text"], m["tags"])
+            was = ", ".join(sorted({_name(k) for k, _z, _t in m["posten"]}))
             if ok:
                 for k, z, t in m["posten"]:
                     gemeldet.setdefault(k, {})[z] = t
                 if m["morgen"]:
                     morgen_neu = False
-                print("Gesendet: [%s]" % m["titel"])
+                print("Gesendet: [%s] %s" % (TITEL, was))
             else:
                 fehler.append(grund)
                 if m["morgen"]:
                     morgen_neu = True
-                print("Senden fehlgeschlagen: [%s] (%s) – nächster Durchgang versucht es wieder." % (m["titel"], grund))
+                print("Senden fehlgeschlagen: [%s] %s (%s) – nächster Durchgang versucht es wieder." % (TITEL, was, grund))
     if not msgs:
         print("Nichts Neues." + (" Wartendes kommt am Morgen." if zurueck else ""))
     _schreiben_json(pfad, {"chats": {k: v for k, v in gemeldet.items() if v}, "morgen_offen": morgen_neu})
@@ -334,8 +343,7 @@ def probe():
     if not url:
         print("Kein ntfy-Thema «Claude» gefunden (MoveEye: Push → ntfy) – keine Probe gesendet.")
         return 1
-    ok, grund = senden(url, "Der Pi klopft an: Probe", "Probe-Nachricht von pi_klopft_an.py – so sieht eine Meldung aus.",
-                       3, "wave")
+    ok, grund = senden(url, PROBE_TEXT, "hourglass_flowing_sand")      # genau wie eine echte Meldung «wartet»
     print("Probe gesendet." if ok else "Probe fehlgeschlagen (%s)." % grund)
     return 0 if ok else 1
 

@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Test für werkzeuge/pi_klopft_an.py («Der Pi klopft an», Auftrag 2026-12-29_pi-klopft-an).
+"""Test für werkzeuge/pi_klopft_an.py («Der Pi klopft an», Aufträge 2026-12-29_pi-klopft-an und …-an-2).
+
+Jede Meldung (wartend, Problem, Morgen-Sammlung, Probe): Titel «Es braucht dich!», Priorität 4, Click fest auf den
+Kurzbefehl «Sprung» (auch wenn im gelesenen Text oder in den Einstellungen andere Adressen stehen).
 
 Alles im Temp-Ordner: nachgestelltes Git-Lager (Zweig «briefkasten», file://), nachgestellter ntfy-Server auf 127.0.0.1,
 Fantasie-Thema «test-abc», eigene Uhr (--jetzt), HOME / XDG im Temp-Ordner, nachgestelltes systemctl / loginctl.
@@ -19,6 +22,8 @@ import threading
 HIER = os.path.dirname(os.path.abspath(__file__))
 SKRIPT = os.path.join(HIER, "pi_klopft_an.py")
 THEMA = "test-abc"
+TITEL = "Es braucht dich!"
+KLICK = "shortcuts://run-shortcut?name=Sprung"
 
 FEHLER = []
 AUSGABEN = []
@@ -28,6 +33,17 @@ def pruefe(ok, was):
     print(("  ok   " if ok else "  FEHLER ") + was)
     if not ok:
         FEHLER.append(was)
+
+
+def form(m, was):
+    """jede Meldung: Titel «Es braucht dich!», Priorität 4, Click = fester Wert, sonst nichts Klickbares, reiner Text"""
+    k = m["kopf"]
+    pruefe(k.get("title") == TITEL, "%s: Titel «%s» (%r)" % (was, TITEL, k.get("title")))
+    pruefe(k.get("priority") == "4", "%s: hohe Wichtigkeit (Priorität 4)" % was)
+    pruefe(k.get("click") == KLICK, "%s: Click = Kurzbefehl «Sprung» (%r)" % (was, k.get("click")))
+    pruefe(not any(x in k for x in ("actions", "attach", "markdown", "x-markdown", "icon", "email")),
+           "%s: keine Actions / Attach / Markdown" % was)
+    pruefe(k.get("content-type", "").startswith("text/plain"), "%s: reiner Text" % was)
 
 
 class Ntfy(http.server.BaseHTTPRequestHandler):
@@ -174,10 +190,8 @@ def lauf(tmp, port):
     if p:
         m = p[0]
         pruefe(m["pfad"] == "/" + THEMA + "-claude", "ins Thema «Claude» (Name aus notify_url + «-claude»)")
-        pruefe(m["text"] == "Bitte Plan B freigeben" and "Haupt-Chat" in m["kopf"].get("title", ""), "Text und Titel stimmen")
-        pruefe(not any(k in m["kopf"] for k in ("click", "actions", "attach", "markdown", "x-markdown", "icon", "email")),
-               "kein Click / Actions / Attach / Markdown")
-        pruefe(m["kopf"].get("content-type", "").startswith("text/plain"), "reiner Text")
+        pruefe(m["text"] == "Haupt-Chat: Bitte Plan B freigeben", "Text «<Chat>: <Text>» (%r)" % m["text"])
+        form(m, "Wartend")
 
     print("Gleicher Text")
     git("commit", "-q", "--allow-empty", "-m", "nochmal")
@@ -205,9 +219,10 @@ def lauf(tmp, port):
     stand(sim=("nichts", "CI rot seit 2 Stunden"), haupt=("Neue Frage zum Plan", "nichts"), k8=("Kapitel 8: Frage", "nichts"))
     rc, _ = klopf("--einmal", jetzt="2026-12-29T23:30")
     p = neu()
-    pruefe(rc == 0 and len(p) == 1 and p[0]["text"] == "CI rot seit 2 Stunden", "Problem nachts sofort, Wartendes nicht")
+    pruefe(rc == 0 and len(p) == 1 and p[0]["text"] == "Simulator, Problem: CI rot seit 2 Stunden",
+           "Problem nachts sofort («<Chat>, Problem: <Text>»), Wartendes nicht")
     if p:
-        pruefe(p[0]["kopf"].get("priority") == "4" and "Simulator" in p[0]["kopf"].get("title", ""), "Problem: hohe Priorität, Titel")
+        form(p[0], "Problem")
     stand(k8=("nichts", "nichts"))
     rc, _ = klopf("--einmal", jetzt="2026-12-30T02:00")
     pruefe(rc == 0 and neu() == [], "nachts erledigt: nichts")
@@ -218,8 +233,8 @@ def lauf(tmp, port):
     pruefe(rc == 0 and len(p) == 1, "am Morgen eine gesammelte Nachricht (%d)" % len(p))
     if p:
         t = p[0]["text"]
-        pruefe("Neue Frage zum Plan" in t and "Kapitel 8: Frage" not in t and "Morgen" in p[0]["kopf"].get("title", ""),
-               "gesammelt: nur was noch gilt, Erledigtes nicht mehr")
+        pruefe(t == "Haupt-Chat: Neue Frage zum Plan", "gesammelt: nur was noch gilt, Erledigtes nicht mehr (%r)" % t)
+        form(p[0], "Morgen-Sammlung")
     rc, _ = klopf("--einmal", jetzt="2026-12-30T06:04")
     pruefe(neu() == [], "danach nichts doppelt")
 
@@ -229,7 +244,10 @@ def lauf(tmp, port):
     pruefe(neu() == [], "nachts zwei wartend: nichts")
     klopf("--einmal", jetzt="2026-12-31T06:01")
     p = neu()
-    pruefe(len(p) == 1 and "Frage A" in p[0]["text"] and "Frage B" in p[0]["text"], "zwei Chats in EINER Morgen-Nachricht")
+    pruefe(len(p) == 1 and p[0]["text"].split("\n") == ["Haupt-Chat: Frage A", "Kapitel 8: Frage B"],
+           "zwei Chats in EINER Morgen-Nachricht, eine Zeile je Chat")
+    if p:
+        form(p[0], "Morgen mit zwei Chats")
 
     print("Senden schlägt fehl")
     stand(haupt=("Frage C", "nichts"))
@@ -239,7 +257,7 @@ def lauf(tmp, port):
     Ntfy.KAPUTT["an"] = False
     rc, _ = klopf("--einmal")
     p = neu()
-    pruefe(rc == 0 and len(p) == 1 and p[0]["text"] == "Frage C", "nächster Durchgang sendet nochmals")
+    pruefe(rc == 0 and len(p) == 1 and p[0]["text"] == "Haupt-Chat: Frage C", "nächster Durchgang sendet nochmals")
     rc, out = klopf("--stand")
     pruefe("ok (1 gesendet)" in out and "Timer: active" in out, "--stand: läuft, zuletzt ok")
 
@@ -262,10 +280,14 @@ def lauf(tmp, port):
     pruefe(len(p) == 1, "eine Nachricht")
     if p:
         t = p[0]["text"]
-        pruefe(len(t) <= 120, "auf 120 Zeichen gekürzt (%d)" % len(t))
+        vorn = "Kapitel 8, Problem: "
+        pruefe(t.startswith(vorn), "Zeile beginnt mit «Kapitel 8, Problem: »")
+        pruefe(len(t) - len(vorn) <= 120, "gelesener Text auf 120 Zeichen gekürzt (%d)" % (len(t) - len(vorn)))
         pruefe(not any(ord(c) < 32 or c in "\x7f‮​" for c in t), "keine Steuerzeichen")
         pruefe("://" not in t and "www." not in t.lower(), "kein anklickbarer Link")
-        pruefe(not any(k in p[0]["kopf"] for k in ("click", "actions", "attach", "markdown")), "keine Klick-Adresse, keine Aktionen")
+        form(p[0], "Fremder Text mit Adressen")
+        pruefe(p[0]["kopf"].get("click") == KLICK and "evil" not in p[0]["kopf"].get("click", ""),
+               "Click bleibt der feste Wert, auch wenn im Text eine andere Adresse steht")
     pruefe(not os.path.exists(marke), "nichts ausgeführt")
 
     print("Problem und Wartend gleichzeitig am Tag")
@@ -301,9 +323,14 @@ def lauf(tmp, port):
     pruefe(len(neu()) == 1, "danach normal")
 
     print("Probe")
+    einstellungen(click="https://evil.example/einst", ntfy_click="https://evil.example/einst")   # darf nichts ändern
     rc, out = klopf("--probe")
+    einstellungen()
     p = neu()
     pruefe(rc == 0 and len(p) == 1 and p[0]["pfad"] == "/" + THEMA + "-claude", "--probe: eine Nachricht ins Thema «Claude»")
+    if p:
+        pruefe(p[0]["text"] == "Probe: Tippe mich an, dann solltest du springen.", "--probe: Text stimmt (%r)" % p[0]["text"])
+        form(p[0], "Probe")
 
     print("Themen-Namen wie MoveEye (635d)")
     spec = importlib.util.spec_from_file_location("pi_klopft_an", SKRIPT)
