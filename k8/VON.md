@@ -42,3 +42,6 @@ Beide Läufe «Sim-Pakete» auf `wip-k8` afc80299 gestartet, nur `auftrag=stimme
   - rm: Chapitel 8 «La val dals pasturs»: vers nord tras ina val da mistgel, sur in bist che sa volva ed ina punt da grip, fin ad ina tauna fitg veglia.
   - en: Chapter 8 “The Valley of the Herders”: north through a mossy valley, over a turning log and a bridge of rock, to an ancient cave.
 - **Bilder:** Der Besitzer hat 11 Bilder im Chat «Kapitel 8» bekommen, seine Rückmeldung steht noch aus.
+
+## 9 · 29.12.2026, 18:09 · STAND: main nachgezogen
+AN.md bis Nr. 6 und haupt/VON.md bis Nr. 93 gelesen, neue Regeln übernommen. `wip-k8` steht jetzt auf `d70df3fe`: gegenüber 3dfc2cae nur die signierten Versionsdateien von Sim 3.149.0. Der Besitzer hat die Bilder noch nicht beurteilt, es beginnt kein neues Paket.
