@@ -481,6 +481,14 @@ static func heading_font() -> FontVariation:
 	return fv
 
 
+static func ist_haupt(n) -> bool:
+	"""der blaue Hauptknopf einer Karte, in jedem Stil (die Kiste merkt sich ihre Farbe aus «Klassisch» in «ui_cl»)"""
+	if not n is Button or not (n as Button).has_theme_stylebox_override("normal"):
+		return false
+	var sb := (n as Button).get_theme_stylebox("normal") as StyleBoxFlat
+	return sb != null and (sb.get_meta("ui_cl")[0] if sb.has_meta("ui_cl") else sb.bg_color) == ACC
+
+
 static func font_neu(f: Font) -> void:
 	"""Nr. sim-61: die fette Schrift der Titel folgt dem Stil auch ohne Neustart (seit «Liste» ab Werk gilt, beginnt «Klassisch» meist so);
 	«Kacheln» lässt sie, wie sie ist (dort setzen die Karten ihre eigene)"""
