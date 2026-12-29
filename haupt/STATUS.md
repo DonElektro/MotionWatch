@@ -1,9 +1,9 @@
-Zeit: 29.12. 16:17
+Zeit: 29.12. 16:36
 Teil: Sim 3.149.0, Start (sim-61)
 Ampel: 🟡
-Prozent: 90
-Macht gerade: Sim 3.149.0 (Start) wird geprüft, fast fertig; ein Menü-Test der Webseite war rot und wird wiederholt, beim letzten Lauf war er mit gleichem Code grün
-Fertig: 16:35–17:05 geprüft, Unsicherheit mittel, danach entscheidet der Besitzer
+Prozent: 95
+Macht gerade: Sim 3.149.0 (Start): alles grün bis auf einen Menü-Test der Webseite, der wird gerade wiederholt
+Fertig: 16:55–17:10 geprüft, Unsicherheit mittel, danach entscheidet der Besitzer
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
@@ -13,7 +13,7 @@ Danach: Sim 3.149.0 veröffentlichen, haupt-104 mit haupt-105, dann Wechsel dies
 Zusammengefasst: 1
 Freigabe: übernommen, Nr. haupt-86 bis haupt-105 (haupt-103 macht die Zentrale, haupt-104 und haupt-105 folgen nach Sim 3.149.0; haupt-94 und haupt-95: Pi-Skript wartet auf Sim 3.149.0)
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
-Teile: Sim 3.149.0 Start | 90 | 16:35–17:05 geprüft
+Teile: Sim 3.149.0 Start | 95 | 16:55–17:10 geprüft
 Teile: Wechsel nicht mehr vergessen | 0 | nach Sim 3.149.0, rund 15–30 Min.
 Teile: Erinnerung beim Warten | 0 | nach Sim 3.149.0, rund 20–35 Min.
 Teile: Der Pi klopft an | 80 | nach Sim 3.149.0, dann rund 1 Std. Prüfung
