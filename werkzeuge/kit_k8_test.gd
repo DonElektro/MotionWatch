@@ -151,7 +151,7 @@ func _schauen() -> void:
 			if maggie_fels < 4:
 				print("     Maggie im Fels bei ", h, " Figur ", tal())
 	var L = k.k3.lia
-	if L.da and L.ok() and L.modus == "folgen" and L._linie.is_empty() and k.k3.laufende() == null:
+	if L.da and L.ok() and L.modus == "folgen" and k.k3.laufende() == null:
 		var p: Vector2 = L.pos()
 		lia_n += 1
 		if G.abstand(p.x, p.y) < 0.0:
@@ -433,6 +433,11 @@ func _ritz() -> void:
 	pruef(await geh(R._steh, 1.0), "Bis vor die Drehsteine")
 	# the gate is closed
 	await geh(O.ort("ritz_tor_aus"), 2.0, 200)
+	var hin: Vector3 = k.par.W(k.par.G(O.ort("ritz_tor_aus").x, O.ort("ritz_tor_aus").y))
+	for i in range(150):                                      # nor by jumping or climbing
+		c({"do": "eingabe", "ziel": [hin.x, hin.z], "run": true, "sprung": i % 25 == 20, "aktion": i % 40 == 30, "s": 0.2})
+		await process_frame
+		_schauen()
 	pruef(tal().distance_to(O.ort("ritz_tor_aus")) > 9.0, "Das Tor ist noch zu (%s)" % str(tal().round()))
 	await geh(R._steh, 1.0)
 	await _frames(6)
@@ -605,6 +610,8 @@ func _lia_test() -> void:
 
 func _waende() -> void:
 	_zeit("Wände")
+	var tor: bool = G.sperren.get("ritz_tor", false)
+	G.sperren["ritz_tor"] = false                            # (else it would set the figure onto the closed gate; the closed gate: _ritz)
 	var raus := 0
 	var weit := 0.0
 	var n := 0
@@ -632,6 +639,7 @@ func _waende() -> void:
 				c({"do": "skip"})
 			if k.figur.zustand != "boden":
 				k.figur.geh_zu("boden")
+	G.sperren["ritz_tor"] = tor
 	pruef(raus == 0, "Niemand kommt über die Wand (%d Versuche, tiefster Punkt im Fels %.2f m)" % [n, -weit])
 
 
