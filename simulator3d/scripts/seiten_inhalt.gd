@@ -183,7 +183,7 @@ static func _mehr(main, gruppe: String, karte: VBoxContainer, wichtig: Array) ->
 	var mehr: VBoxContainer = UI.sub_fold(karte, "Mehr " + gruppe, false)
 	mehr.set_meta("mehr", true)
 	mehr.set_meta("always", true)
-	mehr.set_meta("fold_key", "s:%s/Mehr" % gruppe)
+	mehr.set_meta("fold_key", "s:%s/%s" % [gruppe, "mehr"])
 	for ch in alt:
 		if ch.has_meta("sub_title"):
 			var teil := _inhalt(main, ch)
@@ -230,7 +230,7 @@ static func _wichtig_aus_fein(main, karte: VBoxContainer, fein: VBoxContainer, w
 	if z.is_empty():
 		return
 	var neu: VBoxContainer = UI.sub_fold(karte, FEIN, false)
-	neu.set_meta("fold_key", "s:%s/Standort" % str(karte.get_meta("title", "")))
+	neu.set_meta("fold_key", "s:%s/%s" % [karte.get_meta("title", ""), "standort"])
 	_zeilen(main, z, fein, neu)
 	karte.move_child(neu.get_meta("wrap"), mehr.get_meta("wrap").get_index())
 	_offen(neu)
