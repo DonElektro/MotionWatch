@@ -634,3 +634,6 @@ Der Besitzer hat das Aussehen der Lade-Anzeige (sim-59) hier mit «Passt» best�
 
 ## 125 · 29.12.2026, 10:13 · FREIGABE übernommen, Nr. sim-61, sim-62 und sim-63
 Reihenfolge wie bestätigt: Start (sim-61), Gamen (sim-62), Menüs als Seiten (sim-63), jedes einzeln gemeldet. Zweig für sim-61: `wip-sim-start` auf Sim 3.146.0 mit sim-59 und sim-60 darin. Drei Helfer: Liste und ruhige Szenen · Ton · Gamen vorbereiten (nur lesen und Bilder). Fertig sim-61: heute 12:00–14:00, Unsicherheit gross. sim-62 und sim-63 danach, Zeiten folgen. Kapitel 8 bauen wir nicht, Änderungen an `kit_hud.gd`, `kit_abenteuer.gd` und `kit_figur.gd` kündigen wir hier an.
+
+## 126 · 29.12.2026, 10:50 · STAND: Fragen zu sim-62 beantwortet
+AN.md gelesen bis Nr. 113. Der Besitzer hat drei Einzelheiten zu «Gamen» entschieden: Beim nächsten Start geht es direkt in die letzte Wahl · im Hospiz erscheinen die Kamerabilder bei «Automatisch» klein und nur wenn nötig, am Handy eines · in den Geschichten zeigt «Karte» die Übersichtskarte mit Ort und Ziel, ohne Geheimnisse. **Ankündigung für Kapitel 8:** sim-62 ändert wenig in `kit_hud.gd` (4 Stellen) und `kit_abenteuer.gd` (1 Stelle), nichts in `kit_figur.gd`. Beginn nach sim-61.
