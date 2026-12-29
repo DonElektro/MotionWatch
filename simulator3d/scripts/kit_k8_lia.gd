@@ -154,14 +154,14 @@ static func frei(p: Vector2, rand := 0.7) -> bool:
 	return false
 
 
-func eben(p: Vector2, q: Vector2, rand := 0.55) -> bool:
-	"""can she walk straight from p to q: free ground, no step higher than 0.45 m"""
+func eben(p: Vector2, q: Vector2, rand := 0.55, nass := false) -> bool:
+	"""(nass: wading through the stream is allowed) can she walk straight from p to q: free ground, no step higher than 0.45 m"""
 	var n := maxi(1, int(ceil(p.distance_to(q) / 0.4)))
 	var h: float = regeln.hoehe(p)
 	for i in range(1, n + 1):
 		var r := p.lerp(q, float(i) / n)
 		var h2: float = regeln.hoehe(r)
-		if not frei(r, rand) or absf(h2 - h) > 0.45:
+		if (G.abstand(r.x, r.y) <= rand if nass else not frei(r, rand)) or absf(h2 - h) > 0.45:
 			return false
 		h = h2
 	return true
@@ -244,8 +244,11 @@ func _spur_tick(dt: float) -> void:
 		var war := _nische
 		_nische = regeln.in_nische(p)
 		if _nische and not war:                             # she waits at the trail: the last bit of the track does not count
-			while spur.size() > 1 and regeln.weg_d(spur[-1][0]) > 3.0:
+			while not spur.is_empty() and regeln.weg_d(spur[-1][0]) > 3.0:
 				spur.pop_back()
+			var wp := _warteplatz()
+			if wp != Vector2.INF:                              # (she is already past the mouth: back to the trail)
+				spur = [[wp, false]]
 	if f.zustand != "boden":
 		if not f.zustand in ["film", "steuern"]:
 			_luft = true
@@ -258,6 +261,18 @@ func _spur_tick(dt: float) -> void:
 		_luft = false
 		if spur.size() > 600:
 			spur = spur.slice(200)
+
+
+func _warteplatz() -> Vector2:
+	"""where she waits while the figure is in a side place: on the trail, dry, near"""
+	if spur.is_empty() and regeln.weg_d(kern) < 3.0 and frei(kern, 0.6):
+		return Vector2.INF
+	var i: int = regeln.naechst_auf(G.pfad, spur[-1][0] if not spur.is_empty() else kern)
+	for n in [0, 2, -2, 4, -4, 6, -6, 8, -8]:
+		var q: Vector2 = G.pfad[clampi(i + int(n), 0, G.pfad.size() - 1)]
+		if frei(q, 0.6) and eben(kern, q, 0.4, true):
+			return q
+	return Vector2.INF
 
 
 func rest() -> float:
@@ -574,7 +589,7 @@ func _trocken(p: Vector2) -> Vector2:
 		for i in range(12):
 			var z: Vector2 = p + Vector2(float(e), 0).rotated(TAU * i / 12.0)
 			if frei(z, 0.6) and absf(regeln.hoehe(z) - regeln.hoehe(p)) < 0.9:
-				var w: float = float(e) + 0.3 * G.pfad_d(z)
+				var w: float = float(e) + 0.3 * regeln.weg_d(z)
 				if w < bw:
 					bw = w
 					best = z
