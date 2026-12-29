@@ -1,18 +1,18 @@
-Zeit: 29.12. 10:53
+Zeit: 29.12. 10:54
 Teil: Sim 3.147.0, Szene laden
 Ampel: 🟡
-Prozent: 96
-Macht gerade: Sim 3.147.0 ist grün, wartet aufs Veröffentlichen
-Fertig: rund 20 Min. nach dem Ja des Besitzers, Unsicherheit klein
+Prozent: 97
+Macht gerade: Sim 3.147.0 wird veröffentlicht
+Fertig: rund 11:10–11:20, Unsicherheit klein
 Assistenten: 0
-Wartet auf Besitzer: Sim 3.147.0 im Haupt-Chat freigeben, 1 Min.
+Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
 Danach: SpaceMouse nachbessern (Sim 3.148.0, vorbereitet), dann sim-61 bis sim-63; haupt-63 ab 2. Januar; Wechsel des Haupt-Chats bei der nächsten Pause
 Zusammengefasst: 1
-Freigabe: übernommen, Nr. haupt-86 bis haupt-90 (alle fertig) und haupt-91 (gebaut, Hochladen folgt)
-Teile: Sim 3.147.0 Szene laden | 96 | wartet auf den Besitzer
+Freigabe: übernommen, Nr. haupt-86 bis haupt-91 (alle fertig) und haupt-92
+Teile: Sim 3.147.0 Szene laden | 97 | wird veröffentlicht
 Veröffentlicht: Sim 3.146.0 | 29.12. 10:14 | Jahreszeiten mit einem Schieber, im Winter liegt von selbst Schnee
 Veröffentlicht: Sim 3.145.0 | 29.12. 02:43 | SpaceMouse auch für Spiele, Geschichten und Menüs
 Veröffentlicht: Sim 3.144.0 | 29.12. 00:45 | SpaceMouse: alle Tasten belegt, Bild der Maus, eigene Belegung

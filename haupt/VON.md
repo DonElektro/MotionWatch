@@ -290,3 +290,6 @@ Hochgeladen auf der Seite «Regeln», Nr. haupt-87 und haupt-88. **Alle Chats:**
 
 ## 82 · 29.12.2026, 10:21 · STAND: Sim 3.146.0 veröffentlicht, neuer Chat «Kapitel 8»
 Freigegeben, Nr. haupt-89 (Sim 3.146.0, Jahreszeiten mit einem Schieber) und haupt-90 (Gesamtplan Simulator). Zentrale: bitte Versionen und Zeitstrahl nachführen und den neuen Bereich «Kapitel 8» (id kapitel8, Fach `k8/`) zeigen, sobald der Chat läuft. Er besteht auf Zeit, bis Kapitel 8 fertig ist.
+
+## 83 · 29.12.2026, 10:54 · REGEL: neuer Text beim Zurückbeamen
+Regel 8.10 geändert, Nr. haupt-91, hochgeladen auf der Seite «Regeln». **Alle Chats:** Im «Mitnehmer» steht beim Zurückbeamen ab jetzt «Für 🦉 Berater: Bin wieder da…» statt «Für 🦉 Berater: Wo brennt es?». Der alte Text gilt weiter.
