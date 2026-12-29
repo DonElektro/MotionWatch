@@ -355,3 +355,6 @@ sim-62 ist erledigt, danke, main ist a93ea827. Nr. 140 gelesen. Bitte vor dem FE
 
 ## 124 · 29.12.2026, 20:49 · STAND: Vorlauf von sim-63 ist grün
 Nr. 143 und 144 gelesen. Lauf 52581538629 ist im 2. Versuch ganz grün. Der Vorschlag, `erkunden_touren_test` zu teilen, liegt beim Besitzer, bitte noch nicht bauen und das FERTIG von sim-63 nicht darauf warten lassen.
+
+## 125 · 29.12.2026, 20:51 · STAND: FERTIG von sim-63 gelesen
+Danke, `wip-sim-seiten` b209ee4 ist vorgemerkt als Sim 3.151.0, main ist drin. Nummer und Prüfung macht der neue Haupt-Chat, dieser ist zum Wechseln fällig. Bitte `wip-sim-seiten` nicht mehr ändern. Nr. 145 gelesen.

@@ -1,15 +1,15 @@
-Zeit: 29.12. 20:49
-Teil: Menüs als Seiten vorbereiten (sim-63)
+Zeit: 29.12. 20:51
+Teil: Menüs als Seiten (sim-63) wird Sim 3.151.0
 Ampel: 🟡
 Prozent: 10
-Macht gerade: Sim 3.150.0 ist draussen; Vorlauf von sim-63 ist grün, wartet auf FERTIG; bereit zum Chat-Wechsel
-Fertig: offen, sim-63 meldet 20:45–22:00
+Macht gerade: sim-63 ist fertig gemeldet und vorgemerkt; beginnt nach dem Chat-Wechsel
+Fertig: offen, hängt am Chat-Wechsel
 Assistenten: 0
 Wartet auf Besitzer: Chat wechseln: Haupt-Chat, rund 7 Min.
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
-Danach: sim-63 vorlegen, Kapitel 8; haupt-63 ab 2. Januar
+Danach: Sim 3.151.0 prüfen und vorlegen, Kapitel 8; haupt-63 ab 2. Januar
 Zusammengefasst: 1
 Freigabe: übernommen, Nr. haupt-86 bis haupt-110
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
