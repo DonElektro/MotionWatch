@@ -1,20 +1,20 @@
-Zeit: 29.12. 19:14
+Zeit: 29.12. 19:24
 Teil: Sim 3.150.0 Gamen (sim-62)
 Ampel: 🟡
-Prozent: 90
-Macht gerade: Sim 3.150.0 (Gamen) wird auf GitHub geprüft
-Fertig: 19:20–19:50 geprüft, Unsicherheit klein
+Prozent: 95
+Macht gerade: Sim 3.150.0 (Gamen) ist ganz grün, wartet auf das getippte Ja
+Fertig: geprüft, Veröffentlichen rund 15 Min. nach dem Ja
 Assistenten: 0
-Wartet auf Besitzer: nichts
+Wartet auf Besitzer: Codewort tippen: Sim 3.150.0 veröffentlichen, 1 Min.
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
-Danach: Sim 3.150.0 vorlegen, sim-63, Kapitel 8; haupt-63 ab 2. Januar
+Danach: sim-63, Kapitel 8; haupt-63 ab 2. Januar
 Zusammengefasst: 0
 Freigabe: übernommen, Nr. haupt-86 bis haupt-109
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
 Teile: Der Pi klopft an | 100 | 29.12. 19:13
-Teile: Sim 3.150.0 Gamen | 90 | 19:20–19:50 geprüft
+Teile: Sim 3.150.0 Gamen | 95 | geprüft, wartet auf den Besitzer
 Veröffentlicht: Der Pi klopft an | 29.12. 19:13 | Nachricht vom Pi, wenn ein Chat auf den Besitzer wartet, noch nicht eingeschaltet
 Veröffentlicht: Sim 3.149.0 | 29.12. 17:52 | Start im Stil «Liste», ruhige Szenen, Ton im Browser
 Veröffentlicht: Sim 3.148.0 | 29.12. 12:07 | SpaceMouse: Fahren mit MENU, Schalter zuoberst, kein Flackern
