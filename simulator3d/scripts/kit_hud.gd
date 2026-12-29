@@ -316,6 +316,7 @@ func fundbuch(on: bool) -> void:
 		_fundbuch.queue_free()
 		_fundbuch = null
 		if _menu.visible:
+			_menu_zeiger()
 			_fundbuch_btn.grab_focus()
 	_menu_ort()
 

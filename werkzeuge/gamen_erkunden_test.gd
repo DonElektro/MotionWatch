@@ -218,7 +218,7 @@ func _frei() -> void:
 	p.begleiter.sag("Hallo", 1.0)
 	await wait(0.3)
 	ok("Blinki kommt mit seinem Satz", p.begleiter.blinki.visible and p.begleiter._bl_box.visible)
-	await wait(1.3)
+	await bis(func(): return main.now() > float(p.begleiter._bl_bis) + 0.2, 20.0)   # (er sagt vielleicht noch etwas zu MoveEye)
 	ok("und geht danach", not p.begleiter.blinki.visible)
 	main.ex_blinki = false
 	p.hund.leiste_umschalten()
