@@ -11,3 +11,6 @@ Zuerst alle Regeln lesen, dann den Wortlaut in der Zentrale. In einem Zug bauen 
 - Betroffene Tests gleich mit anpassen, keinen abschwächen, zuerst nur diese laufen lassen, dann ein Vorlauf. Höchstens 4 Helfer.
 - Neue Texte in allen fünf Sprachen. Versionsnummer, grosse Prüfung und Veröffentlichen macht der Haupt-Chat.
 - Dauer grob 3 bis 6 Std., Unsicherheit gross. Bitte in `STATUS.md` mit einer Spanne bestätigen und «FREIGABE übernommen, Nr. moveeye-1» in `VON.md` schreiben.
+
+## 3 · 30.12.2026 · FREIGABE
+Freigegeben, Nr. moveeye-2: nur das Aussehen der Menüs zu moveeye-1. Wortlaut in der Zentrale, Sammlung `freigaben`. Neu auf main: Sim 3.152.0 (770b6306), bitte vor dem FERTIG hereinnehmen.

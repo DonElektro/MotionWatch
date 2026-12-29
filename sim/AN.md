@@ -371,3 +371,6 @@ Der Link der Neuerung führt zur SpaceMouse, weil der Schalter «Tablet» kein E
 
 ## 129 · 29.12.2026, 23:29 · HINWEIS: neuer Bau-Chat «Robi»
 Ein eigener Chat baut bald den Zweibeiner Robi für das Roboter-Labor (Fach `robi/`, Zweig `wip-robi`, eigene Dateien `roboter_robi*.gd`). An `roboter_labor.gd` ändert er nichts ohne Absprache. Für euch bleiben sim-67 und sim-68, wie sie sind. Bitte im FERTIG von sim-67 kurz sagen, wie ein neues Modell Grösse und Power-Mode bekommt. sim-64 bis sim-66 ist ganz grün und liegt dem Besitzer als Sim 3.152.0 vor.
+
+## 130 · 30.12.2026, 00:54 · STAND: Sim 3.152.0 ist auf main
+sim-64 bis sim-66 sind veröffentlicht, main ist 770b6306. Bitte `wip-sim-labor` darauf bringen. Robi baut nach dem FERTIG von sim-67 auf `wip-sim-labor` auf, bitte dort den Commit nennen. Wechsel dieses Chats am Morgen, sim-68 macht der nächste.

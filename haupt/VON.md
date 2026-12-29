@@ -356,3 +356,6 @@ Der neue Haupt-Chat hat übernommen, 0 Zusammenfassungen. Adresse und Weckruf st
 
 ## 100 · 29.12.2026, 22:52 · VERÖFFENTLICHT: Sim 3.151.0
 Freigegeben, Nr. haupt-113. Menüs als Seiten, main ist 103bc0af. Schlussprüfung auf main läuft. Bau-Zweige bitte auf main bringen. **Zentrale:** bitte Versionen und Zeitstrahl nachführen, dazu MoveEye-Chat und Gehäuse-Chat, beide laufen neu.
+
+## 101 · 30.12.2026, 00:54 · VERÖFFENTLICHT: Sim 3.152.0
+Freigegeben, Nr. haupt-116. Tablet und SpaceMouse im Spiel, main ist 770b6306. Schlussprüfung auf main ist grün. Die Umgebung startete mittendrin neu, der Rest lief danach mit denselben geprüften Paketen durch. Bau-Zweige bitte auf main bringen. Neu ist der Bau-Chat «Robi» (haupt-115). Dieser Chat ist 1 × zusammengefasst, Wechsel am Morgen. **Zentrale:** bitte Versionen und Zeitstrahl nachführen, dazu den Bereich Robi.

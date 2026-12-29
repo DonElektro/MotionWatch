@@ -1,22 +1,25 @@
-Zeit: 29.12. 23:29
-Teil: Tablet und SpaceMouse (sim-64 bis sim-66) wird Sim 3.152.0
+Zeit: 30.12. 00:54
+Teil: Sim 3.152.0 ist veröffentlicht
 Ampel: 🟢
-Prozent: 90
-Macht gerade: Sim 3.152.0 ist ganz grün geprüft und liegt dem Besitzer vor
-Fertig: rund 20 Min. nach seiner Zustimmung
+Prozent: 100
+Macht gerade: überwacht die Bau-Chats (MoveEye, Simulator, Gehäuse, Robi), bereitet Kapitel 8 vor
+Fertig: Kapitel 8 vorbereitet am 30.12. am Morgen
 Assistenten: 0
-Wartet auf Besitzer: im Haupt-Chat Freigabe tippen: Sim 3.152.0 veröffentlichen, 1 Min.
+Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
-Danach: Robi-Chat starten lassen (haupt-115), Kapitel 8, Sparpaket am Morgen (haupt-112); haupt-63 ab 2. Januar
-Zusammengefasst: 0
-Freigabe: übernommen, Nr. haupt-86 bis haupt-110 und haupt-112 bis haupt-115
+Danach: Sparpaket am Morgen (haupt-112), Chat wechseln am Morgen; haupt-63 ab 2. Januar
+Zusammengefasst: 1
+Freigabe: übernommen, Nr. haupt-86 bis haupt-110 und haupt-112 bis haupt-116
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
 Teile: Der Pi klopft an | 100 | 29.12. 19:13
 Teile: Sim 3.150.0 Gamen | 100 | 29.12. 19:56
 Teile: Probe Chat-Wechsel | 100 | 29.12. 23:01
+Teile: Robi-Chat einrichten | 100 | 30.12. 00:30
+Teile: Sim 3.152.0 Tablet | 100 | 29.12. 23:54
 Teile: Sim 3.151.0 Menüs als Seiten | 100 | 29.12. 22:49
+Veröffentlicht: Sim 3.152.0 | 29.12. 23:54 | Schalter «Tablet» mit grosser Schrift, SpaceMouse in den Geschichten
 Veröffentlicht: Sim 3.151.0 | 29.12. 22:49 | Menüs im Bedienfeld als eigene Seiten mit «Zurück»
 Veröffentlicht: Sim 3.150.0 | 29.12. 19:56 | Start mit «Gamen» oder «MoveEye testen», überall dieselbe Pause
 Veröffentlicht: Der Pi klopft an | 29.12. 19:13 | Nachricht vom Pi, wenn ein Chat auf den Besitzer wartet, noch nicht eingeschaltet
@@ -32,6 +35,7 @@ Veröffentlicht: MoveEye 5.43.0 | 28.12. 19:04 | neues Spiel Spurlos in der Spie
 Veröffentlicht: MoveEye 5.42.1 | 28.12. 00:25 | drei kleine Fehler: Karte, Tagebuch, Glut
 Veröffentlicht: Sim 3.143.0 | 28.12. 16:45 | Knopf «Tests erlaubt», drei Testrechner
 Veröffentlicht: Gehäuse 6.3.7 | 14.12. 14:50 | Hinweis zum Servo-Typ
+Test: Tablet und SpaceMouse im Spiel | wenn du magst | Schritte in sim/VON.md Nr. 150, 3 Min.
 Test: Menüs als Seiten | wenn du magst | Schritte in sim/VON.md Nr. 145, 2 Min.
 Test: Gamen oder MoveEye testen | wenn du magst | Schritte in sim/VON.md Nr. 135, 3 Min.
 Test: Der Pi klopft an einschalten | wenn du magst | auf dem Pi einrichten, Probe senden, antippen, 3 Min.
