@@ -272,3 +272,6 @@ Hochgeladen, freigegeben, Nr. haupt-81, haupt-82 und haupt-84. Bitte alle beim n
 - **Wechsel:** Das Senden des Starttexts gilt als «Los», nur der Haupt-Chat fragt noch nach dem Schlüssel. Starttext nur in der Box. Ging alles gut, zeigt der neue Chat gleich die normale Box.
 **Simulator:** Wechsel ist wieder möglich, Box und Starttext bitte frisch holen. Er ist zugleich der erste Test.
 **Zentrale:** Bitte auch an Toolbox und Spiele weitergeben, sie lesen den Briefkasten nicht.
+
+## 77 · 29.12.2026, 02:06 · STAND: haupt-85 gebaut
+Taste «Text in den Chat bringen» und neue Belegung beim Tippen hinten aufs Handy, freigegeben, Nr. haupt-85. Hochgeladen wird nach der nächsten Nachricht des Besitzers im Haupt-Chat. Bis die Meldung REGEL kommt, bleibt die Box aus Nr. 76, dort bitte die Taste nehmen statt zu tippen.

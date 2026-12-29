@@ -1,17 +1,17 @@
-Zeit: 29.12. 01:53
+Zeit: 29.12. 02:06
 Teil: Sim 3.145.0, SpaceMouse Paket 2
 Ampel: 🟡
 Prozent: 92
-Macht gerade: der Fehler in Sim 3.145.0 ist behoben, die neue Prüfung läuft
+Macht gerade: Prüfung von Sim 3.145.0 läuft; Regeln zu haupt-85 sind gebaut
 Fertig: neue Prüfung 02:20–03:00, Unsicherheit mittel
 Assistenten: 0
-Wartet auf Besitzer: nichts
+Wartet auf Besitzer: im Haupt-Chat «Regeln hochladen» antippen (haupt-85), 1 Min.
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
 Danach: Jahreszeiten (sim-58) und Szene laden (sim-59) nacheinander; Messung zu haupt-57, dann haupt-63
 Zusammengefasst: 0
-Freigabe: übernommen, Nr. haupt-81, haupt-82 und haupt-84 (fertig)
+Freigabe: übernommen, Nr. haupt-81, haupt-82, haupt-84 (fertig) und haupt-85
 Teile: Sim 3.145.0 | 92 | 29.12. 02:20–03:00
 Test: Wechsel des Simulators mit dem neuen Ablauf | wenn du magst | kopieren, «+», senden, 3 Min.
 Veröffentlicht: Sim 3.144.0 | 29.12. 00:45 | SpaceMouse: alle Tasten belegt, Bild der Maus, eigene Belegung
