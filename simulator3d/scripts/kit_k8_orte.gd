@@ -18,10 +18,10 @@ const ANKER := {
 	"pferch": [-1264.5, -73.0],             # Mitte des Steinpferchs
 	"gaemsen": [-1243.0, -93.0],
 	"nische2": [-1186.0, -105.0],           # Murmeltierkolonie
-	# 3 Baumstamm über die Schlucht; Richtung a → b = (0.707, -0.707)
-	"stamm_a": [-1180.0, -162.0],
-	"stamm_b": [-1172.0, -170.0],
-	"stamm_unten": [-1176.0, -166.0],       # Grund der Schlucht unter dem Stamm (8 m tiefer)
+	# 3 Baumstamm über die Schlucht; etwas schräg (man sieht ihn von weitem)
+	"stamm_a": [-1179.2, -161.2],
+	"stamm_b": [-1169.6, -167.6],
+	"stamm_unten": [-1174.4, -164.4],       # Grund der Schlucht unter dem Stamm (8 m tiefer)
 	"nische3": [-1149.0, -254.0],           # Tropfsteinhöhle
 	# 4 erste Gabelung
 	"gabel1": [-1208.0, -261.5],
@@ -84,7 +84,7 @@ const GRIFF_ABSATZ := [2.2, 4.9]            # Standhöhe der beiden Absätze (Mi
 
 ## Felsbrücke: Segmente bruecke_1 … n von a nach b; Oberkante aller Segmente = O.bruecke(i).y
 const BRUECKE := {"n": 14, "breit": 3.2}
-const STAMM := {"lang": 12.0, "dick": 0.48}  # Halbmesser 0.48; Mitte über stamm_unten, Oberkante = O.stamm_y()
+const STAMM := {"lang": 13.0, "dick": 0.55}  # Halbmesser 0.55; Mitte über stamm_unten, Oberkante = O.stamm_y()
 const HOEHEN := {"schlucht1": 8.0, "schlucht2": 22.0, "griffe": 9.0}
 
 static var _g = null

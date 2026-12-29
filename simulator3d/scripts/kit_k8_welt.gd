@@ -222,7 +222,7 @@ const C_MOOS := Color(0.22, 0.3, 0.11)
 const C_FUSS := Color(0.26, 0.4, 0.13)                   # at the foot of the walls: moss and grass, no bare grey
 const C_KIES := Color(0.62, 0.57, 0.47)
 const C_ERDE := Color(0.47, 0.385, 0.26)
-const C_DUNKEL := Color(0.27, 0.235, 0.185)
+const C_DUNKEL := Color(0.42, 0.37, 0.30)
 
 
 func _dunkel(p: Vector2) -> float:
@@ -230,7 +230,7 @@ func _dunkel(p: Vector2) -> float:
 	return G.dunkel(p)
 
 
-const C_GEROELL := Color(0.66, 0.62, 0.55)
+const C_GEROELL := Color(0.78, 0.73, 0.65)
 
 
 func _geroell(p: Vector2, s: float) -> float:
@@ -260,7 +260,7 @@ func _farbe(x: float, z: float, D: float, s: float) -> Color:
 
 
 # trodden or bare ground: [place, place, r] (names of kit_k8_orte.gd)
-const KAHL := [["rast_feuer", "rast_feuer", 2.6], ["zeichen", "rast", 0.7], ["mauer_zeichen", "mauer_zeichen", 1.0], ["stamm_a", "stamm_a", 4.6], ["stamm_b", "stamm_b", 3.0],
+const KAHL := [["rast_feuer", "rast_feuer", 2.6], ["zeichen", "rast", 0.7], ["mauer_zeichen", "mauer_zeichen", 1.0], ["rutsch_oben", "rutsch_oben", 3.4], ["stamm_a", "stamm_a", 4.6], ["stamm_b", "stamm_b", 3.0],
 		["band_auf", "band_auf", 1.1], ["ritz_1", "ritz_1", 0.9], ["ritz_2", "ritz_2", 0.9], ["ritz_3", "ritz_3", 0.9], ["drehstein_1", "drehstein_3", 1.5], ["griffe_unten", "griffe_unten", 2.0],
 		["griffe_oben", "griffe_oben", 1.2], ["bruecke_a", "bruecke_a", 1.8], ["bruecke_b", "bruecke_b", 1.8], ["hoehle_ein", "hoehle_ein", 2.0]]
 var _kahl_l: Array = []
@@ -637,13 +637,13 @@ func _ferne() -> void:
 	"""three chains of mountains far round the valley, paler the farther (one mesh, no light, no shadow)"""
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var c := Vector2(-1000.0, -400.0)
+	var c := Vector2.ZERO
 	var n := 160 if lite else 420
-	for e in [[2900.0, 1010.0, 420.0, Color(0.66, 0.74, 0.85), 5.0], [1950.0, 880.0, 270.0, Color(0.52, 0.62, 0.70), 9.0], [1250.0, 780.0, 150.0, Color(0.40, 0.51, 0.47), 15.0]]:
+	for e in [[1120.0, 100.0, 175.0, Color(0.66, 0.74, 0.85), 5.0], [930.0, 66.0, 115.0, Color(0.52, 0.62, 0.70), 9.0], [740.0, 34.0, 66.0, Color(0.40, 0.51, 0.47), 15.0]]:
 		var hoch := func(i: int) -> float:
 			var d := Vector2.from_angle(TAU * i / n) * float(e[4])
 			var r: float = 1.0 - absf(_nz.get_noise_2d(d.x * 6.0 + 300.0, d.y * 6.0)) * 1.7
-			return float(e[1]) + float(e[2]) * (0.75 * r * r + 0.35 * _nz.get_noise_2d(d.x * 2.0, d.y * 2.0 + 90.0)) + 14.0 * _nz2.get_noise_2d(d.x * 9.0, d.y * 9.0)
+			return float(e[1]) + float(e[2]) * (0.75 * r * r + 0.35 * _nz.get_noise_2d(d.x * 2.0, d.y * 2.0 + 90.0)) + 5.0 * _nz2.get_noise_2d(d.x * 9.0, d.y * 9.0)
 		for i in range(n):
 			var a: float = TAU * i / n
 			var b: float = TAU * (i + 1) / n
@@ -652,9 +652,9 @@ func _ferne() -> void:
 			var hp: float = hoch.call(i)
 			var hq: float = hoch.call((i + 1) % n)
 			var oben: Color = e[3]
-			oben = oben.lightened(clampf((hq - hp) / float(e[0]) * 9.0, -0.0, 0.16)) if hq > hp else oben.darkened(clampf((hp - hq) / float(e[0]) * 7.0, 0.0, 0.12))
+			oben = oben.lightened(clampf((hq - hp) / float(e[0]) * 9.0, 0.0, 0.05)) if hq > hp else oben.darkened(clampf((hp - hq) / float(e[0]) * 7.0, 0.0, 0.04))
 			var unten := (e[3] as Color).lerp(Color(0.80, 0.84, 0.86), 0.55)
-			for v in [[p, 500.0, unten], [q, 500.0, unten], [p, hp, oben], [p, hp, oben], [q, 500.0, unten], [q, hq, oben]]:
+			for v in [[p, -160.0, unten], [q, -160.0, unten], [p, hp, oben], [p, hp, oben], [q, -160.0, unten], [q, hq, oben]]:
 				var o: Vector2 = v[0]
 				st.set_color(v[2])
 				st.add_vertex(Vector3(o.x, v[1], o.y))
@@ -670,6 +670,8 @@ func _ferne() -> void:
 	mi.layers = 1
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	holder.add_child(mi)
+	_berge = mi                                              # goes with the camera (_process): always equally far
+	_berge.position = Vector3(-1226.0, 697.0, 32.0)
 
 
 func _daecher() -> void:
@@ -702,7 +704,7 @@ func _daecher() -> void:
 				var y := b + 3.0 + 0.62 * maxf(D, 0.0) + 0.5 * G._n2.get_noise_2d(p.x * 1.3 + 31.0, p.y * 1.3) + 0.55 * _zell.get_noise_3d(p.x, hi * 9.0, p.y) + 0.3 * _nz2.get_noise_2dv(p)
 				if D < 0.0:
 					y -= minf(-D * 0.2, 0.5) + 4.5 * smoothstep(-3.2, -7.5, D)    # behind the walls down: no sun comes in between
-				var vorn := smoothstep(0.7, -1.7, h.x)           # the brow over the mouth
+				var vorn := smoothstep(0.9, -0.7, h.x)           # the brow over the mouth
 				y = lerpf(y, b + G.wert(p.x, p.y, 2) + 1.6, vorn * vorn * (0.55 + 0.45 * vorn))
 				if hi == G._hl.size() - 1:                         # the hole where the light comes in: a chimney
 					var r := p.distance_to(Vector2(G.LICHTLOCH[0], G.LICHTLOCH[1])) + 0.5 * _nz2.get_noise_2dv(p * 1.4)
@@ -1335,6 +1337,8 @@ func _process(dt: float) -> void:
 	var v_cam: Vector3 = bt.V(cam.global_position) if cam != null else Vector3.INF
 	if _motten != null and cam != null:
 		_motten.global_position = cam.global_position - cam.global_transform.basis.z * 7.0
+	if _berge != null and v_cam != Vector3.INF:
+		_berge.position = Vector3(v_cam.x, 697.0, v_cam.z)
 	_tiere_tick(dt)
 	_voegel_tick()
 	if kul != null:
@@ -1370,6 +1374,7 @@ const BEWOHNER := [["chamois", 3, "gaemsen", 5.0, 1.0], ["chamois", 1, "gaemsen"
 # circling birds: [kind, place, how high over the ground, radius, how many]
 const VOEGEL := [["geier", "nische4", 30.0, 22.0, 2], ["dohlen", "bruecke_unten", 32.0, 20.0, 6], ["adler", "gabel1_wiese", 60.0, 45.0, 1]]
 var _tier_t := 0.0
+var _berge: MeshInstance3D = null
 var _voegel: Array = []
 
 

@@ -10,9 +10,9 @@ const G = preload("res://scripts/kit_k8_gelaende.gd")
 const ORTE := [
 	["rast", [-1229.0, 38.0], "zeichen", 8.2], ["durchgang", [-1220.5, 25.5], [-1213.0, 14.0], 8.3], ["huette", [-1213.0, -29.0], [-1200.0, -34.6]],
 	["mauern", [-1235.0, -45.0], [-1247.0, -49.5]], ["mauer_zeichen", [-1257.0, -65.0], [-1249.0, -73.0]], ["pferch", [-1254.0, -80.0], "pferch"], ["murmel", [-1192.0, -106.0], [-1181.0, -104.0]],
-	["stamm", [-1187.0, -154.5], "stamm_unten"], ["stamm_nah", [-1180.5, -160.0], "stamm_b"], ["wald", [-1142.0, -213.0], [-1158.0, -219.0]],
+	["stamm", [-1187.5, -153.0], [-1176.5, -165.0]], ["stamm_nah", [-1180.5, -160.0], "stamm_b"], ["wald", [-1142.0, -213.0], [-1158.0, -219.0]],
 	["nische3", [-1148.0, -249.0], [-1150.5, -260.0]], ["gabel1", [-1196.0, -256.0], [-1208.0, -270.0]], ["kristalle", [-1186.0, -296.0], [-1193.0, -303.0]], ["kristalle_aus", [-1160.0, -336.0], [-1163.0, -349.0]],
-	["wiese", [-1230.0, -278.0], [-1240.0, -298.0]], ["horst", [-1116.0, -351.5], "horst"], ["rutsch_oben", [-1133.0, -409.5], [-1150.0, -424.0]], ["rutsche", [-1146.0, -418.5], [-1160.0, -442.0]], ["rutsch_unten", "rutsch_unten", "rutsch_fels_3"],
+	["wiese", [-1230.0, -278.0], [-1240.0, -298.0]], ["horst", [-1116.0, -351.5], "horst"], ["rutsch_oben", [-1137.5, -411.0], [-1150.0, -424.0]], ["rutsche", [-1146.0, -418.5], [-1160.0, -442.0]], ["rutsch_unten", "rutsch_unten", "rutsch_fels_3"],
 	["salamander", "nische5", [-1151.5, -524.5]], ["band", [-1208.0, -536.0], [-1194.0, -546.0]], ["band_oben", "band_zu", "band_maggie"], ["nische6", [-1114.5, -545.5], [-1116.0, -536.0]],
 	["ritz_1", [-1109.0, -582.0], "ritz_1"], ["gabel2", [-1103.0, -588.0], [-1097.0, -605.0]], ["pfad2", [-1079.0, -622.0], [-1086.0, -640.0]], ["bach", [-1120.0, -624.0], [-1117.0, -640.0]], ["ritz_2", [-1100.0, -693.0], [-1090.0, -693.5]],
 	["tor", [-1080.0, -735.5], "ritz_tor"], ["drehsteine", [-1072.5, -734.5], "drehstein_2"], ["griffe", [-1016.0, -731.0], "griffe_oben"], ["griffe_nah", [-1004.5, -734.0], "griffe_3"], ["griffe_oben", [-994.0, -737.5], [-978.0, -748.0]],
@@ -171,7 +171,7 @@ func _lauf() -> void:
 				ms.append(_cpu() - t0)
 		ms.sort()
 		vp.get_texture().get_image().save_png(aus + nm + ".png")
-		print("K8BILD ", nm, " ms ", ms[ms.size() / 2] if not ms.is_empty() else -1, " draw ", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+		print("K8BILD ", nm, " tiere ", kit.par.boden.welt.tiere.size(), " ms ", ms[ms.size() / 2] if not ms.is_empty() else -1, " draw ", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
 				" dreiecke ", Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), " sonne ", m.sun_pos())
 		if "--teile" in OS.get_cmdline_user_args():             # what costs how much: without the valley, then without each kind of mesh
 			for was in ["alles", "MultiMeshInstance3D", "MeshInstance3D"]:
