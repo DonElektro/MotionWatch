@@ -471,7 +471,7 @@ func _tierbild(D: PackedFloat32Array, sz: int, c: Vector2, g: float, art: String
 
 func _ritz_bild(was: String) -> ImageTexture:
 	"""a sign in the rock: «zeichen» (circle, three dots, line up), «kreis», «punkte», «strich» (single), «herde», «herde2», «karte», «hand»"""
-	var sz := 256 if not was in ["karte", "herde", "herde2"] else 512
+	var sz := 256 if not was in ["karte", "herde", "herde2", "leute"] else 512
 	var D := PackedFloat32Array()
 	D.resize(sz * sz)
 	D.fill(1.0)
@@ -501,6 +501,19 @@ func _ritz_bild(was: String) -> ImageTexture:
 			_kreislinie(D, sz, Vector2(0.88, 0.14), 0.05, 0.012)
 			for k in range(8):
 				_fleck(D, sz, Vector2(0.88, 0.14) + Vector2.from_angle(k * TAU / 8.0) * 0.075, Vector2(0.88, 0.14) + Vector2.from_angle(k * TAU / 8.0) * 0.105, 0.007)
+		"leute":                                             # the whole sign, and round it the herdsmen, their children, the animals, the mountains
+			var o := Vector2(0.5, 0.56)
+			_kreislinie(D, sz, o, 0.17, 0.013)
+			for k in range(3):
+				var g := o + Vector2.from_angle(-PI * 0.5 + k * TAU / 3.0) * 0.08
+				_fleck(D, sz, g, g, 0.024)
+			_fleck(D, sz, Vector2(0.5, 0.39), Vector2(0.5, 0.17), 0.012)
+			for e in [[0.17, 0.5, 0.115, "hirt", 1.0], [0.27, 0.56, 0.06, "hirt", 1.0], [0.84, 0.5, 0.115, "hirt", -1.0], [0.74, 0.57, 0.055, "hirt", -1.0], [0.34, 0.86, 0.1, "hirt", 1.0], [0.44, 0.9, 0.055, "hirt", 1.0],
+					[0.16, 0.8, 0.095, "bock", 1.0], [0.62, 0.86, 0.09, "bock", -1.0], [0.84, 0.8, 0.11, "kuh", -1.0], [0.52, 0.91, 0.05, "hund", 1.0]]:
+				_tierbild(D, sz, Vector2(e[0], e[1]), e[2], e[3], e[4])
+			for e in [[0.1, 0.24, 0.09], [0.24, 0.18, 0.12], [0.37, 0.24, 0.08], [0.64, 0.23, 0.09], [0.77, 0.17, 0.12], [0.9, 0.24, 0.08]]:
+				_fleck(D, sz, Vector2(e[0] - e[2] * 0.8, e[1] + e[2]), Vector2(e[0], e[1] - e[2] * 0.6), 0.008)
+				_fleck(D, sz, Vector2(e[0], e[1] - e[2] * 0.6), Vector2(e[0] + e[2] * 0.8, e[1] + e[2]), 0.008)
 		"karte":                                             # the valleys (circles), their stones (dots) and the ways between them (lines)
 			var T := [[0.2, 0.8, 0.075, 3], [0.4, 0.58, 0.085, 3], [0.33, 0.27, 0.06, 2], [0.63, 0.36, 0.07, 4], [0.82, 0.62, 0.065, 1], [0.78, 0.16, 0.05, 2], [0.62, 0.82, 0.055, 5]]
 			for t in T:
@@ -533,8 +546,6 @@ func _ritz_bild(was: String) -> ImageTexture:
 		for x in range(sz):
 			var d := D[y * sz + x]
 			var kk := 1.0 - smoothstep(-0.004, 0.008, d)
-			if was == "hand_leer":
-				kk = 0.0
 			if kk > 0.0:
 				kk *= 0.82 + 0.35 * w._nz2.get_noise_2d(x * 0.35, y * 0.35)
 				img.set_pixel(x, y, Color(1, 1, 1, clampf(kk, 0.0, 1.0)))
@@ -761,7 +772,7 @@ func _mauern() -> void:
 	_trocken([c - q * 1.7, c - q * li], 1.25, 0.5)
 	_trocken([c + q * 1.7, c + q * re], 1.25, 0.4)
 	for sd in [-1.0, 1.0]:
-		var p := c + q * 1.45 * sd
+		var p: Vector2 = c + q * 1.45 * sd
 		_netz(_stehstein(2.5, 0.36, 41 + int(sd)), Vector3(p.x, G.boden(p.x, p.y), p.y), stein_mt, 110.0)
 	var ob := _netz(_flachstein(2.05, 0.42, 0.42, 43), Vector3(c.x, G.boden(c.x, c.y) + 2.86, c.y), stein_mt, 110.0)
 	ob.rotation.y = atan2(-q.y, q.x)
@@ -892,7 +903,7 @@ func _stamm() -> void:
 	var bl := []
 	for sd in [-1.0, 1.0]:
 		for k in range(2):
-			var p := (a + b) * 0.5 + d * sd * 5.4 + Vector2(-d.y, d.x) * (0.75 if k == 0 else -0.75)
+			var p: Vector2 = (a + b) * 0.5 + d * sd * 5.4 + Vector2(-d.y, d.x) * (0.75 if k == 0 else -0.75)
 			bl.append([Vector3(p.x, G.boden(p.x, p.y) - 0.15, p.y), k * 2.0 + sd, 0.5])
 	w._bloecke(["karst1"], [bl], 80.0)
 
@@ -1275,7 +1286,7 @@ func _salamander() -> void:
 	w._bloecke(["karst1", "karst3"], [bl, bk], 60.0)
 	var zu := (pl - c).normalized()
 	for k in range(4):
-		var p := c + zu.rotated([-0.55, 0.5, 0.95, -1.1][k]) * (float(b[2]) + [0.15, 0.2, 0.5, 0.45][k])
+		var p: Vector2 = c + zu.rotated([-0.55, 0.5, 0.95, -1.1][k]) * (float(b[2]) + [0.15, 0.2, 0.5, 0.45][k])
 		var stein := _netz(_flachstein(0.42, 0.3, 0.3, 61 + k), Vector3(p.x, maxf(y, G.boden(p.x, p.y)) + 0.13, p.y), stein_mt, 40.0)
 		var n := _knoten("salamander_%d" % (k + 1), p, stein.position.y + 0.012)
 		n.rotation.y = k * 2.1 + 0.4
@@ -1346,7 +1357,7 @@ func _tor() -> void:
 	var t := _netz(_tafel(4.9, 3.1, 0.5, 71), Vector3.ZERO, tafel_mt, 120.0, true, tor)
 	_ritz(t, "zeichen", Vector3(0, 1.5, 0.272), 2.3)
 	for sd in [-1.0, 1.0]:
-		var p := z - hin * 0.35 + q * 2.15 * sd
+		var p: Vector2 = z - hin * 0.35 + q * 2.15 * sd
 		var mi := _netz(_stehstein(3.3, 0.55, 72 + int(sd)), Vector3(p.x, minf(y, G.boden(p.x, p.y)), p.y), stein_mt, 130.0)
 		mi.rotation.y = dreh
 	var c := z - hin * 0.35
@@ -1383,7 +1394,7 @@ func _dreiseit(r: float, h: float, saat: int) -> SurfaceTool:
 		for i in range(24):
 			var g := TAU * i / 24.0                                # angle from +z
 			var a := fposmod(g + TAU / 6.0, TAU / 3.0) - TAU / 6.0   # from the middle of its side
-			var rr := minf(ri / cos(a), r * 0.86) * float(e[0]) * (1.0 + 0.02 * w._nz2.get_noise_2d(i * 3.0, saat * 9.0 + float(e[1]) * 5.0))
+			var rr: float = minf(ri / cos(a), r * 0.86) * float(e[0]) * (1.0 + 0.02 * w._nz2.get_noise_2d(i * 3.0, saat * 9.0 + float(e[1]) * 5.0))
 			zp.append(Vector3(sin(g) * rr, e[1], cos(g) * rr))
 			zc.append(Color(0.95 if e[1] > 0.05 else 0.6, 0.12 if e[1] < h * 0.9 else 0.5, 0.0))
 		P.append(zp)
@@ -1537,7 +1548,7 @@ func _bruecke() -> void:
 		_wasserfall(kante, r, oben, G.boden(p.x, p.y) + 0.3, e[2])
 	if not lite and Natur.stufe(m) > 0:
 		for x in [-26.0, 0.0, 26.0]:
-			var p := mi + q * x
+			var p: Vector2 = mi + q * x
 			var gi := Natur.gischt(16, Vector3(9.0, 0.8, 5.0), 5.0)
 			gi.gravity = Vector3(0.1, 0.03, 0.0)
 			gi.initial_velocity_max = 0.4
@@ -1573,7 +1584,7 @@ func _hoehle() -> void:
 	var c := Vector2(-728.0, -832.0)
 	var y: float = G.boden(c.x, c.y)
 	# the sign, big, on the left; the herds on both sides of it; the map right in front of who comes in
-	for e in [["hoehle_zeichen", "zeichen", 3.8, 3.9, 3.0, RITZ, 21], ["wandkarte", "karte", 4.6, 3.9, 3.5, OCKER, 22]]:
+	for e in [["hoehle_zeichen", "leute", 4.6, 4.2, 3.7, OCKER.darkened(0.35), 21], ["wandkarte", "karte", 4.6, 3.9, 3.5, OCKER, 22]]:
 		var p := O.ort(e[0])
 		var d := (p - c).normalized()
 		var l: float = G.strahl(p, d, 12.0) - 0.9
