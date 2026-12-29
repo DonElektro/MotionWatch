@@ -108,7 +108,7 @@ func _lauf() -> void:
 				continue
 			var ab: AABB = n.global_transform * n.get_aabb()
 			if n is MeshInstance3D and ab.size.length() > 25.0:
-				print("K8GROSS ", n.get_path(), " ", n.name, " Mitte ", m.bt.V(ab.get_center()).round(), " Grösse ", ab.size.round(), " Ebenen ", n.layers)
+				print("K8GROSS ", n.get_path(), " ", n.name, " Mitte ", m.kit.par.boden.bt.V(ab.get_center()).round(), " Grösse ", ab.size.round(), " Ebenen ", n.layers)
 			var t := 0
 			if n is MeshInstance3D and n.mesh != null:
 				t = n.mesh.get_faces().size() / 3
@@ -119,7 +119,7 @@ func _lauf() -> void:
 				L[k] = [0, 0, ""]
 			L[k][0] += t
 			L[k][1] += 1
-			L[k][2] = str(m.bt.V(n.global_position).round()) if m.get("bt") != null else str(n.global_position)
+			L[k][2] = str(m.kit.par.boden.bt.V(n.global_position).round())
 		var ks := L.keys()
 		ks.sort_custom(func(a, b): return L[a][0] > L[b][0])
 		for k in ks.slice(0, 40):
