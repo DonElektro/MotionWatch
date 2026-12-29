@@ -976,7 +976,6 @@ func _voll(c: Dictionary) -> String:
 
 func _kopfzeile(box: BoxContainer, l: Label, c: Dictionary, neben: Control) -> void:
 	"""der Name über einer Auswahl oder einem Eingabefeld, mit ⓘ rechts daneben, wenn es mehr zu sagen gibt"""
-	l.set_meta("kurz", l.text)
 	if _voll(c) == "":
 		box.add_child(l)
 		return

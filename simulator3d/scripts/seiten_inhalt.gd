@@ -8,6 +8,7 @@ extends RefCounted
 const T := preload("res://scripts/i18n.gd")
 const UI := preload("res://scripts/ui_style.gd")
 const FEIN := "Feineinstellungen"
+const ZEILE := 356.0                                  # so breit ist eine Zeile mindestens (Handy, eingerückt in der Suche)
 # Gruppe -> ids und Teile, die gleich sichtbar sind; der Rest kommt in heutiger Reihenfolge in «Mehr <Gruppe>». Nur Gruppen mit mehr als
 # 7 Zeilen; bei den anderen heisst einfach ihre Klappe «Feineinstellungen» neu «Mehr <Gruppe>»
 const WICHTIG := {
@@ -141,33 +142,21 @@ static func info_knopf(l: Label, voll: String, neben: Control) -> Button:
 
 
 static func einzeilig(hb: BoxContainer, l: Label, ob: OptionButton) -> void:
-	"""ein Auswahlfeld: Name links, Wert rechts, wenn beides Platz hat (die längste Wahl zählt, damit nichts springt), sonst untereinander"""
-	var i := l.get_parent() as Control if l.get_parent() != hb else null   # Name und ⓘ in einer Reihe
-	var neu := func():
-		if UI.kacheln:                                   # (dort setzt das Feld die Teile selbst)
-			hb.vertical = true
-			ob.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			return
-		if hb.size.x < 10.0:
-			return
-		var f := ob.get_theme_font("font")
-		var gr := ob.get_theme_font_size("font_size")
-		var w := 60.0
-		for k in ob.item_count:
-			w = maxf(w, f.get_string_size(ob.get_item_text(k), HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x)
-		w += 48.0                                        # Rand und Pfeil
-		var n := l.get_theme_font("font").get_string_size(str(l.get_meta("kurz", l.text)), HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x + 6.0
-		var platz: bool = n + w + (44.0 if i != null else 6.0) <= hb.size.x
-		if hb.vertical == platz:
-			hb.vertical = not platz
-		var m := w if platz else 0.0
-		if not is_equal_approx(ob.custom_minimum_size.x, m):
-			ob.custom_minimum_size.x = m
-		ob.size_flags_horizontal = Control.SIZE_SHRINK_END if platz else Control.SIZE_EXPAND_FILL
-		(i if i != null else l).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	hb.resized.connect(neu)
-	ob.theme_changed.connect(neu)
+	"""ein Auswahlfeld: Name links, Wert rechts, wenn beides Platz hat (die längste Wahl zählt, damit nichts springt), sonst untereinander.
+	Einmal beim Bauen entschieden, für alle Stile gleich; «Kacheln» setzt die Teile selbst (kachel_feld.gd)"""
+	var f := UI.base_font()
+	var w := 60.0
+	for k in ob.item_count:
+		w = maxf(w, f.get_string_size(ob.get_item_text(k), HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x)
+	w = ceilf(w + 50.0)                                  # Rand und Pfeil
+	var i := l.get_parent() != hb                        # Name und ⓘ in einer Reihe
+	if f.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x + w + (44.0 if i else 6.0) > ZEILE:
+		return
+	hb.vertical = false
+	ob.custom_minimum_size.x = w
+	ob.size_flags_horizontal = Control.SIZE_FILL
+	((l.get_parent() as Control) if i else l).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
 
 # ---- innen --------------------------------------------------------------------------------------------------------------------
