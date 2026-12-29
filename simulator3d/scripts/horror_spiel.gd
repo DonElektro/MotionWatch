@@ -57,6 +57,7 @@ var _weg := {}                        # instance id -> [WeakRef, sichtbar vorher
 var _panel_vorher := true
 var _zu_fuss := false                 # «Erkunden» von hier aus gestartet
 var _fuss_t := -100.0                 # zuletzt zu Fuss gesehen (Esc beendet erst das Gehen, nicht gleich auch die Pause)
+var _fuss_f := -10                    # … und in welchem Bild
 var _ex_maggie_vorher = null
 var _ex_blinki_vorher = null
 # Hilfe
@@ -328,7 +329,7 @@ func _fuss_ende() -> void:
 
 func esc_gehoert_erkunden() -> bool:
 	"""bergtal_horror._input: Esc beim Gehen (oder im selben Augenblick beendet) = zurück zum Lager, keine Pause"""
-	return _geht() or _now() - _fuss_t < 0.3
+	return _geht() or _now() - _fuss_t < 0.3 or Engine.get_process_frames() - _fuss_f < 3   # (das Aufräumen dauert auf einem langsamen Rechner länger als 0,3 s)
 
 
 func maggie_gesteuert() -> bool:
@@ -589,6 +590,7 @@ func _process(_dt: float) -> void:
 		fenster(true)                               # opened by hand (F2): everything back, nothing hidden again
 	if _geht():
 		_fuss_t = _now()
+		_fuss_f = Engine.get_process_frames()
 		if _now() - _mw_t > 0.2:
 			_mw_t = _now()
 			maggie_fuer_mw_weg()
