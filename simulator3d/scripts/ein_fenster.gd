@@ -39,6 +39,7 @@ func _an(ja) -> String:
 
 func _gross() -> Array:
 	return [
+		["startbild", func(): return _an(main.get("gamen") != null and main.gamen.startbild_offen()), func(): main.gamen.startbild_zu()],   # Nr. sim-62
 		# «Mehr» (ein Platz): Anleitung, Über, Selbstdiagnose, Protokoll, Fehler-Hilfe, Spielen, Neu beginnen / Spielstand,
 		# Entdeckungen, Werkseinstellungen, Wiederherstellen
 		["mehr", func(): return str(main.mehr.win_id) if main.mehr != null else "", func(): main.mehr.close_window()],
@@ -117,6 +118,8 @@ func offen() -> Array:
 func _knoten(id: String) -> Control:
 	"""das Fenster selbst (Controller: Auswahl darin); null = keines"""
 	match id:
+		"startbild":
+			return main.gamen.bild
 		"mehr":
 			return main.mehr.win
 		"assistent":
@@ -192,6 +195,8 @@ func oben_id() -> String:
 
 func zu_oben() -> bool:
 	"""Esc / Controller B: das offene grosse Fenster zu (der Assistent beginnt danach vorn, wie mit ✕)"""
+	if _gamen_zurueck():
+		return true
 	for e in _liste:
 		if str(e[1].call()) != "":
 			if e[0] == "assistent":
@@ -200,6 +205,11 @@ func zu_oben() -> bool:
 				e[2].call()
 			return true
 	return false
+
+
+func _gamen_zurueck() -> bool:
+	"""Nr. sim-62: Startbild, und beim Gamen der Spielbereich: dort führt Zurück nicht ins Leere (gamen.gd zurueck)"""
+	return main.get("gamen") != null and main.gamen.zurueck()
 
 
 # Fenster ohne eigene Esc-Taste: hier, an einer Stelle (die anderen räumen beim Schliessen selbst auf)
@@ -212,6 +222,9 @@ func _unhandled_key_input(ev: InputEvent) -> void:
 		return
 	if str(main.get("place_kind")) != "":
 		return                                           # zuerst das Hinstellen beenden (Gegenstände: «Esc = fertig»)
+	if _gamen_zurueck():
+		get_viewport().set_input_as_handled()
+		return
 	for e in _liste:
 		if e[0] in ESC and str(e[1].call()) != "":
 			e[2].call()
@@ -229,7 +242,7 @@ func beschaeftigt() -> bool:
 	return spiele() != "" or not offen().is_empty() or _tv() or _sichtbar("home_editor") != "" \
 			or (main.explore != null and bool(main.explore.on)) or (main.localplay != null and bool(main.localplay.active)) \
 			or (main.game != null and str(main.game.round_state) in ["countdown", "play"]) or main.has_meta("trailer") \
-			or _rundgang()
+			or _rundgang() or (main.get("gamen") != null and main.gamen.an())   # Nr. sim-62: Neuigkeiten und Rundgang erst unter «MoveEye testen»
 
 
 func neuigkeiten() -> void:

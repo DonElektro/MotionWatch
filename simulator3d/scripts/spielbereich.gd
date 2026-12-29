@@ -43,6 +43,8 @@ var data := {"visited": [], "seen_lv": 1, "greeted": false, "done_seen": []}
 var save_path := SAVE                      # Entwicklertool 3 (devtool_kapitel.gd): the test state goes to its own file (only until restart)
 var _body: VBoxContainer = null
 var _t := 0.0
+var _gross := false                        # Nr. sim-62: beim Gamen ganzes Bild (gamen.gd), sonst das Fenster wie immer
+var _gross_vs := Vector2.ZERO
 var regal                                  # geschichten.gd: the shelf «Geschichten» and the common start of the stories
 
 
@@ -87,6 +89,8 @@ func save() -> void:
 
 
 func _process(dt: float) -> void:
+	if _gross and is_open() and get_viewport().get_visible_rect().size != _gross_vs:
+		_paint()                                         # Nr. sim-62: beim Gamen füllt die Seite das Bild (gedreht, Fenster kleiner)
 	_t -= dt
 	if _t > 0.0 or main == null:
 		return
@@ -293,6 +297,8 @@ func start_adventure(id: String) -> Dictionary:
 	preload("res://scripts/spieltest.gd").ereignis("spielbereich", "start", {"einheit": str(CHAPTERS[int(c.n) - 1][1]), "szene": id, "id": id})   # Spieltest-Assistent
 	if main.mehr != null:
 		main.mehr.toast(T.t("«%s» – viel Spass beim Entdecken!", [str(c.name)]))
+	if main.gamen != null and main.gamen.an():             # Nr. sim-62: beim Gamen ist man dort gleich als Figur unterwegs (ohne
+		main.explore.hell_beginnen()                       # Bedienfeld gäbe es sonst keinen Ausweg aus der leeren Ansicht)
 	return {"ok": true, "id": id}
 
 
@@ -324,17 +330,37 @@ func open() -> void:
 	main.mehr.close_menu()
 	_body = main.mehr._window(T.t("Spielen"), "pad")
 	main.mehr.win_id = "spiel"
+	_gross = preload("res://scripts/gamen.gd").weg(main)
+	if _gross:
+		main.mehr.win.set_meta("voll", true)
+		main.mehr.win.set_meta("waechter_aus", true)     # (rechnet seine Grösse selbst; ✕ und «Schliessen» sind da)
+		main.mehr.win.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_paint()
+
+
+func _voll(W: float) -> void:
+	"""das Fenster als ganzes Bild: deckend, der Inhalt W breit in der Mitte"""
+	_gross_vs = get_viewport().get_visible_rect().size
+	var st := UI.box(UI.ka("bg") if UI.kacheln else UI.BG, UI.LINE, 0, 14, 0)
+	st.content_margin_left = maxf(14.0, floorf((_gross_vs.x - W - 14.0) * 0.5))
+	st.content_margin_right = maxf(6.0, st.content_margin_left - 14.0)
+	main.mehr.win.add_theme_stylebox_override("panel", st)
+	_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 
 
 func _paint() -> void:
 	if _body == null or not is_instance_valid(_body):
 		return
 	for c in _body.get_children():
+		if _gross:
+			_body.remove_child(c)                            # (sonst zählt das Alte beim Drehen noch ein Bild lang mit)
 		c.queue_free()
 	var vw: float = get_viewport().get_visible_rect().size.x
 	var schmal := vw < 540.0                               # a phone held upright (22.12.2026): one column in the full width - the
 	var W := 620.0 if not schmal else vw - 56.0           # window was made half as big to fit (buttons 20 points high)
+	if _gross:
+		W = clampf(vw - 60.0, 260.0, 940.0)
+		_voll(W)
 	var kid := bool(main.get("kids_on"))
 	var fz := 1.25 if kid else 1.0
 	var vh: float = get_viewport().get_visible_rect().size.y
@@ -391,6 +417,9 @@ func _paint() -> void:
 	var sc := ScrollContainer.new()
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	sc.custom_minimum_size = Vector2(W + 14.0, clampf(vh - 300.0 - (50.0 if not rs.is_empty() else 0.0), 220.0, 720.0))
+	if _gross:
+		sc.custom_minimum_size.y = 120.0
+		sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_body.add_child(sc)
 	var list := VBoxContainer.new()
 	list.add_theme_constant_override("separation", 8)
@@ -443,7 +472,8 @@ func _paint() -> void:
 	if schmal:
 		bt.add_theme_constant_override("h_separation", 8)
 		bt.add_theme_constant_override("v_separation", 8)
-		_hoehe_einpassen(sc)
+		if not _gross:
+			_hoehe_einpassen(sc)
 	else:
 		bt.add_theme_constant_override("separation", 8)
 		(bt as HBoxContainer).alignment = BoxContainer.ALIGNMENT_END
@@ -465,7 +495,7 @@ func _paint() -> void:
 	bt.add_child(bb)
 	var cl := Button.new()
 	cl.text = T.t("Schliessen")
-	cl.pressed.connect(close)
+	cl.pressed.connect(func(): if not main.gamen.zurueck(): close())   # Nr. sim-62: beim Gamen zum Startbild
 	bt.add_child(cl)
 	if UI.kacheln:
 		preload("res://scripts/kacheln.gd").masse(_body)     # (before the height of the list is worked out)

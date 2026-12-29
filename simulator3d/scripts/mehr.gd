@@ -436,7 +436,8 @@ func _window(title: String, icon: String, rollt := false) -> VBoxContainer:
 		xi.position = Vector2(14, 14)
 		xi.set_meta("col", UI.ka("txt"))
 	x.add_child(xi)
-	x.pressed.connect(close_window)
+	x.name = "schliessen"
+	x.pressed.connect(func(): if main.get("gamen") == null or not main.gamen.zurueck(): close_window())
 	hd.add_child(x)
 	if UI.kacheln and rollt:
 		tl.add_theme_font_override("font", UI.ka_font(true))
@@ -458,7 +459,7 @@ func _place_win() -> void:
 	await get_tree().process_frame
 	if win == null or not is_instance_valid(win):
 		return
-	if win.has_meta("k_rahmen"):                         # (kachel_fenster.gd)
+	if win.has_meta("k_rahmen") or win.has_meta("voll"):   # (kachel_fenster.gd; Spielbereich beim Gamen: ganzes Bild)
 		return
 	if UI.kacheln:
 		Kacheln.masse(win)
@@ -833,7 +834,8 @@ func _unhandled_key_input(e: InputEvent) -> void:
 		if menu_open():
 			close_menu()
 		elif win != null:
-			close_window()
+			if main.get("gamen") == null or not main.gamen.zurueck():   # Nr. sim-62: beim Gamen vom Spielbereich zum Startbild
+				close_window()
 		else:
 			return
 		get_viewport().set_input_as_handled()

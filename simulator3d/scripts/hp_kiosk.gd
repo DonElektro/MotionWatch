@@ -225,6 +225,16 @@ func aus(was: String) -> void:
 		say(T.t("Das geht an diesem PC nicht."))
 
 
+func open_klein() -> void:
+	"""Nr. sim-62: dieselben Knöpfe vom Startbild aus (beim Gamen gibt es kein Bedienfeld)"""
+	var v := _fenster("klein", T.t("Simulator-PC"))
+	_gross(v, T.t("🎮 Controller koppeln"), func(): close(); koppeln())
+	if not kids():
+		_gross(v, T.t("🌐 Browser"), func(): close(); browser())
+	_gross(v, T.t("⏻ Ausschalten …"), open_aus)
+	_reihe(v, [[T.t("Schliessen"), close, false]])
+
+
 # ---- das kleine Fenster -----------------------------------------------------------------------------------------------------
 func _hinweis(titel: String, text: String) -> void:
 	var v := _fenster("hinweis", titel)

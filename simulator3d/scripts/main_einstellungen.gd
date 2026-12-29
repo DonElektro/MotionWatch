@@ -27,7 +27,7 @@ const SIM_SUBS := {"lamp_share": "Menschen", "look_at_light": "Menschen", "m_rea
 		"sm_bild_an": "SpaceMouse"}
 const SIM_SUB_BERGTAL := "Bergtal"
 # Menü-Umbau 4/4: also in «Einfach» (was always visible in «Mehr»)
-const SIMPLE_MORE := ["ui_theme", "ui_stil", "pflanzen_spiel", "sm_ansicht_an", "sm_kopf_an", "sm_bild_an"]
+const SIMPLE_MORE := ["ui_theme", "ui_stil", "start_wahl", "spiel_anzeigen", "pflanzen_spiel", "sm_ansicht_an", "sm_kopf_an", "sm_bild_an"]
 const Pflanzen = preload("res://scripts/pflanzen_spiel.gd")
 var _ug_map := {}                     # sim control id -> {id, name, x} of a sub-section of ui_gemeinsam.json «subs»
 var _ug_ready := false
@@ -587,6 +587,13 @@ func _register_controls() -> void:
 	main.add_control("select", "ui_stil", "Stil", func(): return main.ui_stil, func(v): main.set_stil(str(v)), "System",
 			{"sub": "Grafik", "options": [["classic", "Klassisch"], ["apple", "Liste"], ["kacheln", "Kacheln"]],
 			"tip": "«Klassisch» ist das gewohnte Aussehen. «Liste» ist ruhiger: Karten ohne Rahmen, die Symbole auf einem grauen Quadrat. «Kacheln» zeigt die Menüs als grosse runde Felder mit Linien-Symbolen, zwei nebeneinander, auf ruhigen Flächen. Die Menüs bleiben gleich und am selben Ort."})
+	# Nr. sim-62: Gamen oder MoveEye testen (gamen.gd), die Anzeigen beim Gamen (spiel_anzeigen.gd)
+	main.add_control("select", "start_wahl", "Startet in", func(): return "gamen" if main.start_wahl == "gamen" else "testen", func(v): main.gamen.waehlen(str(v)), "System",
+			{"sub": "Grafik", "options": [["gamen", "Gamen"], ["testen", "MoveEye testen"]],
+			"tip": "«Gamen» zeigt nur das Spiel, ohne Bedienfeld, Leisten und Fenster. «MoveEye testen» ist der ganze Simulator. Der Simulator merkt sich die Wahl und wechselt gleich."})
+	main.add_control("select", "spiel_anzeigen", "Anzeigen beim Gamen", func(): return main.spiel_anzeigen, func(v): main.spiel_anzeigen = str(v) if str(v) in ["auto", "immer", "aus"] else "auto", "System",
+			{"sub": "Grafik", "options": [["auto", "Automatisch"], ["immer", "Immer"], ["aus", "Aus"]],
+			"tip": "Ziel, Kompass und Zusätze im Spiel. «Automatisch» zeigt sie nur, wenn du sie brauchst."})
 	# Nr. sim-37: gilt nur beim Spielen (pflanzen_spiel.gd), dieselbe Wahl wie in den Pausenmenüs
 	main.add_control("select", "pflanzen_spiel", "Pflanzen im Spiel", func(): return main.pflanzen_spiel, func(v): Pflanzen.waehlen(main, v), "System",
 			{"sub": "Grafik", "options": Pflanzen.NAMEN, "tip": Pflanzen.TIPP})

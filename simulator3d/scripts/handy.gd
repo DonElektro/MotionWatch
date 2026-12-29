@@ -70,6 +70,7 @@ var _t := 0.0
 var _search: LineEdit
 var _scene_list: VBoxContainer
 var _visit_l: Label
+var _kap_war := false
 var panel_t: Label                     # «Kacheln»: the title beside the × over the whole panel
 
 
@@ -385,7 +386,7 @@ func _hideables() -> Array:
 
 func _set_on(v: bool) -> void:
 	on = v
-	layer.visible = v
+	layer.visible = v and not _kapitel()                 # Nr. sim-62: im Grossvater-Kapitel verkleinert: keine Handy-Leiste über dem Spiel
 	if main.fenster != null:
 		main.fenster.handy_hide = v
 	if main.sun != null and main.quality == "simple":    # Grafik «Handy» statt unscharfer Ansicht (main_start.handy_gfx)
@@ -412,6 +413,19 @@ func _set_on(v: bool) -> void:
 	print("handy: ", "an" if v else "aus", " (", mode, ", ", view_size(), ")")
 
 
+func _kapitel() -> bool:
+	"""ein Kapitel des Grossvaters läuft: es hat alle Ebenen versteckt (kit_abenteuer.gd _layers_aus)"""
+	var k = main.get("kit")
+	return k != null and is_instance_valid(k) and bool(k.running)
+
+
+func ruhig() -> void:
+	"""Nr. sim-62: das Gamen beginnt (gamen.gd): Blatt, grosses Fenster und «Alle Einstellungen» zu"""
+	close()
+	show_win(big_id, false)
+	_panel(false)
+
+
 func _rehide(c: CanvasItem) -> void:
 	if on and is_instance_valid(c) and c.visible:
 		c.set_deferred("visible", false)
@@ -421,6 +435,10 @@ func _process(dt: float) -> void:
 	var w := wanted()
 	if w != on:
 		_set_on(w)
+	var k := _kapitel()
+	if _kap_war and not k:
+		layer.visible = on                               # danach gilt wieder, ob es ein Handy ist (es kann sich im Kapitel geändert haben)
+	_kap_war = k
 	if not on:
 		return
 	for c in _hideables():                              # andere Teile zeigen ihre Knöpfe wieder: im Handy-Modus nie
@@ -454,6 +472,8 @@ func _process(dt: float) -> void:
 func free_rect() -> Rect2:
 	"""the room above the bar (portrait) / left of it (landscape) - where windows and panels must fit"""
 	var vs := view_size()
+	if preload("res://scripts/gamen.gd").weg(main):      # Nr. sim-62: beim Gamen gibt es keine Leiste
+		return Rect2(Vector2.ZERO, vs)
 	if landscape():
 		return Rect2(Vector2.ZERO, Vector2(vs.x - BAR_W, vs.y))
 	return Rect2(Vector2.ZERO, Vector2(vs.x, vs.y - BAR_H))
@@ -479,6 +499,9 @@ func _titel_gross() -> void:
 func _layout() -> void:
 	var vs := view_size()
 	var ls := landscape()
+	var weg: bool = preload("res://scripts/gamen.gd").weg(main)   # Nr. sim-62: beim Gamen bleibt nur der Stick zum Gehen
+	for c in [bar, top, win_box]:
+		c.visible = not weg
 	if ls:
 		bar.position = Vector2(vs.x - BAR_W, 0)
 		bar.size = Vector2(BAR_W, vs.y)
@@ -503,9 +526,9 @@ func _layout() -> void:
 		other = true
 	var frei: bool = big_id == "" and cur == "" and not other and not panel_x.visible
 	geh.pad = main.get("rover_pad")
-	geh.position = (dpad.position + (dpad.size - geh.size) * 0.5).floor()
+	geh.position = (dpad.position + (dpad.size - geh.size) * 0.5).floor()   # (beim Gamen am selben Ort: der Daumen findet ihn)
 	geh.visible = frei and geh.pad != null and GehStick.noetig(main)
-	dpad.visible = frei and not geh.visible              # zu Fuss: der Stick zum Gehen statt des Kreuzes für den Kopf von MoveEye
+	dpad.visible = frei and not geh.visible and not weg              # zu Fuss: der Stick zum Gehen statt des Kreuzes für den Kopf von MoveEye
 	win_box.modulate.a = 0.0 if other or panel_x.visible else 1.0
 	win_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for b in win_btns.values():
@@ -1035,6 +1058,7 @@ func _fill_more() -> void:
 	_row(sheet_body, "Trainingsbilder", "eigene KI", func(): close(); main.open_train(), false, false, "lens")
 	if main.spielbereich != null:
 		_row(sheet_body, "Spielen", "", func(): close(); main.spielbereich.toggle(), false, false, "star")
+	_row(sheet_body, "Gamen", "nur das Spiel, ohne Leisten", func(): close(); main.gamen.waehlen("gamen"), false, false, "pad")   # Nr. sim-62
 	_section("Alles")
 	_row(sheet_body, "Alle Einstellungen", "das ganze Bedienfeld (Einfach / Experte)", func(): close(); _panel(true), false, false, "gear")
 	_section("Darstellung")

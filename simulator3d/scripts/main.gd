@@ -458,7 +458,7 @@ var next_birds := 0.0
 # ---- settings for the visitors (from 3D-2.0; saved, also on the web page of MoveEye) ----
 var visit_rate := 0.6                 # how often visitors come by themselves (× the scene's normal rate)
 var max_visitors := 4                  # ab Werk «Ruhig» (Nr. sim-61): lesen über besuch_stufe.gd tempo() / hoechstens()
-var start_wahl := "testen"             # «gamen» oder «testen» (gamen.gd, Nr. sim-62)
+var start_wahl := ""                   # «gamen» oder «testen», "" = noch nie gewählt: Startbild (gamen.gd, Nr. sim-62)
 var spiel_anzeigen := "auto"           # Anzeigen beim Gamen: auto | immer | aus (spiel_anzeigen.gd)
 var gamen                              # gamen.gd
 var ruhig_umzug := false               # dieser Start stellt einmal auf «Liste» und «Ruhig» um (_load_settings)
@@ -853,6 +853,7 @@ func _ready() -> void:
 	set_process(true)
 	set_process_unhandled_input(true)
 	preload("res://scripts/trailer.gd").from_args(self, args)   # --trailer grossvater|maggie (werkzeuge/trailer_aufnehmen.sh)
+	gamen.beginnen.call_deferred()                             # Nr. sim-62: Startbild oder direkt in die letzte Wahl
 
 
 func _hold_children() -> Dictionary:
@@ -4408,8 +4409,12 @@ func _diag_pack() -> void:
 
 
 func show_panel(on: bool) -> void:
+	var weg: bool = gamen != null and gamen.versteckt()        # Nr. sim-62: beim Gamen kein Bedienfeld
+	if on and weg:
+		gamen.panel_wunsch()
+		on = false
 	if on == ui_root.visible:
-		show_btn.visible = not on
+		show_btn.visible = not on and not weg
 		return
 	if not on and cam_card != null and cam_card.is_visible_in_tree():
 		# 3D-3.43: the camera pictures stay where they were and can be moved freely
@@ -4436,7 +4441,7 @@ func show_panel(on: bool) -> void:
 		home.move_child(cam_card, int(cam_card.get_meta("home_i")))
 		cam_float.visible = false
 	ui_root.visible = on
-	show_btn.visible = not on
+	show_btn.visible = not on and not weg
 
 
 func _cam_clamp() -> void:
