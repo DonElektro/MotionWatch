@@ -1,8 +1,8 @@
-Zeit: 29.12. 12:09
+Zeit: 29.12. 12:13
 Teil: Sim 3.149.0, Start (sim-61)
 Ampel: 🟡
 Prozent: 10
-Macht gerade: wartet auf sim-61 vom Simulator-Chat, Schlussprüfung von Sim 3.148.0 auf main läuft
+Macht gerade: wartet auf sim-61 vom Simulator-Chat und auf den Pi (Skript «Der Pi klopft an»), Schlussprüfung von Sim 3.148.0 auf main läuft
 Fertig: rund 14:00–15:30, Unsicherheit gross
 Assistenten: 0
 Wartet auf Besitzer: nichts
@@ -10,9 +10,10 @@ Problem: keines
 Modell: Opus 5.6
 Modus: Auto
 Danach: sim-62, sim-63, Kapitel 8; haupt-63 ab 2. Januar; Wechsel des Haupt-Chats bei der nächsten Pause
-Zusammengefasst: 1
-Freigabe: übernommen, Nr. haupt-86 bis haupt-93 (alle fertig)
+Zusammengefasst: 2
+Freigabe: übernommen, Nr. haupt-86 bis haupt-93 (alle fertig), haupt-94 (Regel fertig, Pi-Auftrag liegt bereit)
 Teile: Sim 3.149.0 Start | 10 | wartet auf den Simulator-Chat
+Teile: Der Pi klopft an | 10 | 29.12. 14:00–16:00, Pi-Claude, Unsicherheit gross
 Veröffentlicht: Sim 3.148.0 | 29.12. 12:07 | SpaceMouse: Fahren mit MENU, Schalter zuoberst, kein Flackern
 Veröffentlicht: Sim 3.147.0 | 29.12. 11:08 | Szene laden mit Herzschlag, das Fenster schliesst danach
 Veröffentlicht: Sim 3.146.0 | 29.12. 10:14 | Jahreszeiten mit einem Schieber, im Winter liegt von selbst Schnee

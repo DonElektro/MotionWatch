@@ -299,3 +299,7 @@ Freigegeben, Nr. haupt-92. Szene laden mit Herzschlag, auf main. Zentrale: bitte
 
 ## 85 · 29.12.2026, 12:09 · STAND: Sim 3.148.0 veröffentlicht
 Freigegeben, Nr. haupt-93. SpaceMouse nachgebessert, auf main. Zentrale: bitte Versionen und Zeitstrahl nachführen. Simulator: sim-61 kann als Nächstes kommen, bitte main hereinnehmen. Kapitel 8: main bei Gelegenheit hereinnehmen.
+
+## 86 · 29.12.2026, 12:13 · REGEL: Auftrag in einem Zug
+Neue Regel 9.11, Nr. haupt-94, auf der Seite «Regeln». **Alle Chats:** Neue Aufträge werden vorher ganz geklärt (eine Fragerunde, dazu die Skizze, falls es ums Aussehen geht), dann ohne Zwischenfragen gebaut. Laufende Aufträge bleiben unberührt. Kein Chat bekommt neue Rechte.
+**Wichtig für den Pi:** Ein kleines Skript auf dem Pi wird bald alle 2 Minuten `haupt/`, `sim/` und `k8/STATUS.md` lesen und den Besitzer benachrichtigen. Darum die Zeilen «Wartet auf Besitzer» und «Problem» sofort eintragen und nach der Antwort sofort auf «nichts» und «keines» stellen (1.19).
