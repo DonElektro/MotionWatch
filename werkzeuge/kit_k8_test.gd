@@ -68,6 +68,8 @@ func geh(p: Vector2, r := 1.0, max_f := 900) -> bool:
 			return true
 		if k.phase == "film":
 			c({"do": "skip"})
+		if k.k3.laufende() != null:                          # (a scene has begun: it has the figure)
+			return true
 		c({"do": "eingabe", "ziel": [w.x, w.z], "run": true, "s": 0.3, "aktion": k.k3.prompt() == "Hochklettern"})
 		await process_frame
 		_schauen()
@@ -633,6 +635,9 @@ func _waende() -> void:
 	pruef(raus == 0, "Niemand kommt über die Wand (%d Versuche, tiefster Punkt im Fels %.2f m)" % [n, -weit])
 
 
+var _abzweig := Vector2.ZERO                                # where _reise() left the trail
+
+
 func _reise(ziel: Vector2) -> bool:
 	"""along the trail to a goal of the story, like a player; ends when the step is done"""
 	var hier := [k.szene_i, k.schritt_i]
@@ -647,6 +652,7 @@ func _reise(ziel: Vector2) -> bool:
 			return [k.szene_i, k.schritt_i] != hier
 		if [k.szene_i, k.schritt_i] != hier or k.k3.laufende() != null:
 			return true
+	_abzweig = tal()
 	return await geh(ziel, 1.0)
 
 
@@ -739,7 +745,7 @@ func _geschichte() -> void:
 			await _warte(func(): return [k.szene_i, k.schritt_i] != hier or k.phase == "film", 60)
 		elif b == "aktion:ritz_tor":
 			for z in ["ritz_1", "ritz_2", "ritz_3"]:
-				ok = ok and await _reise(O.ort(z)) and await _tun(z)
+				ok = ok and await _reise(O.ort(z)) and await _tun(z) and await geh(_abzweig, 1.4)
 			ok = ok and await _reise(k.k3.ritz._steh)
 			await _frames(4)
 			await druck()
