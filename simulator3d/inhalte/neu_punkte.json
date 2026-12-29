@@ -1,6 +1,37 @@
 {
- "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0 bis 3.144.0: zum Korrekturlesen.",
+ "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0 bis 3.145.0: zum Korrekturlesen.",
  "sim": {
+  "3.145.0": {
+   "punkte": [
+    {
+     "id": "spacemouse_spiel",
+     "ziel": {
+      "sim_einstellung": "sm_ansicht_an"
+     },
+     "name": {
+      "de": "SpaceMouse in Spielen und Menüs",
+      "en": "SpaceMouse in games and menus",
+      "fr": "SpaceMouse dans les jeux et les menus",
+      "it": "SpaceMouse in giochi e menu",
+      "rm": "SpaceMouse en gieus e menus"
+     },
+     "text": {
+      "de": "SpaceMouse: Jetzt auch für Spiele, Geschichten und Menüs. Als Figur gehst du mit Schieben und schaust dich mit Drehen um. Auf Karten bewegt die Kappe einen Zeiger, ESC öffnet das Menü.",
+      "en": "SpaceMouse: now for games, stories and menus too. As a figure, push to walk and turn to look around. On maps the cap moves a pointer, ESC opens the menu.",
+      "fr": "SpaceMouse : maintenant aussi pour les jeux, les histoires et les menus. En personnage, pousse pour marcher et tourne pour regarder. Sur les cartes, la molette déplace un pointeur, ESC ouvre le menu.",
+      "it": "SpaceMouse: ora anche per giochi, storie e menu. Con la figura spingi per camminare e giri per guardarti intorno. Sulle mappe la manopola muove un puntatore, ESC apre il menu.",
+      "rm": "SpaceMouse: Ussa er per gieus, istorgias e menus. Sco figura vas ti cun stuschar e guardas enturn cun volver. Sin las cartas mova il chapitsch in punctader, ESC avra il menu."
+     },
+     "link": {
+      "de": "Zur SpaceMouse ›",
+      "en": "To the SpaceMouse ›",
+      "fr": "Vers la SpaceMouse ›",
+      "it": "Alla SpaceMouse ›",
+      "rm": "Tar la SpaceMouse ›"
+     }
+    }
+   ]
+  },
   "3.144.0": {
    "punkte": [
     {
