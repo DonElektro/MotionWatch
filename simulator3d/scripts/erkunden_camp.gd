@@ -1363,7 +1363,7 @@ func _process(dt: float) -> void:
 	if person == null or main == null:
 		return
 	var an := _an()
-	knopf.visible = an and not person.ruhig() and not (person.gestalten != null and person.gestalten.offen)
+	knopf.visible = an and not person.ruhig() and not (person.gestalten != null and person.gestalten.offen) and not person.leisten_aus("camp")
 	if not an:
 		if _panel.visible:
 			_panel.visible = false

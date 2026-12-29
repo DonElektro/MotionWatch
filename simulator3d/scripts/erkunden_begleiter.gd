@@ -245,9 +245,15 @@ func _layout() -> void:
 		blinki.position = Vector2(s.x - 58.0, unten + 2.0)
 		_bl_box.position = Vector2(maxf(66.0, s.x - 58.0 - 232.0), unten + 44.0)
 	_bl_txt.custom_minimum_size = Vector2(minf(220.0, s.x - 140.0), 0)
+	if person.pause != null and person.pause.frei():         # Nr. sim-62: der Kompass ganz oben, darunter das Auge, Blinki am Rand
+		auge.position = Vector2((s.x - auge.size.x) * 0.5, person.sachen.auge_y)
+		if s.x < 768.0:
+			blinki.position = Vector2(s.x - 58.0, 126.0)
+			_bl_box.position = Vector2(maxf(66.0, s.x - 58.0 - 232.0), 168.0)
 	if person.touch != null and person.touch.quer():          # phone across: Blinki below «Camp», what it says at the bottom
 		var m: Rect2 = person.touch.mitte()
-		auge.position = m.position
+		if not (person.pause != null and person.pause.frei()):
+			auge.position = m.position
 		blinki.position = Vector2(s.x - 54.0, person.camp.knopf.position.y + person.camp.knopf.size.y + 6.0)
 		_bl_txt.custom_minimum_size = Vector2(m.size.x - 16.0, 0)
 		_bl_box.reset_size()
