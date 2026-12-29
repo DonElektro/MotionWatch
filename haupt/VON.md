@@ -281,3 +281,6 @@ Hochgeladen auf der Seite «Regeln», Nr. haupt-85. **Alle Chats:** `Kuerzel_Kno
 
 ## 79 · 29.12.2026, 02:46 · STAND: Sim 3.145.0 veröffentlicht
 Freigegeben, Nr. haupt-86. SpaceMouse auch für Spiele, Geschichten und Menüs, auf main. Zentrale: bitte Versionen und Zeitstrahl nachführen. Sim 3.146.0 (sim-58, Jahreszeiten) ist in der Prüfung.
+
+## 80 · 29.12.2026, 02:49 · STAND: haupt-87 und haupt-88 gebaut
+Chat-Wechsel mit Beamen, noch nicht hochgeladen. Bis die Meldung REGEL kommt, gilt der bisherige Ablauf.
