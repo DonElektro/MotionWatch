@@ -36,7 +36,7 @@ Dafür muss **Kopf, Rover und Roboter steuern** eingeschaltet sein.
 | ALT kurz | Kopfkamera / frei | Pause | Pause |
 | ESC | Erkunden oder Flug beenden | Stopp | Stopp |
 
-**MENU** kurz wechselt: ausserhalb des Labors Ansicht / Kopf und Rover, im Labor Roboter / Ansicht. **MENU lang** blendet das kleine
+**MENU** kurz wechselt: ausserhalb des Labors Ansicht / Fahren (schieben = fahren, drehen = der Mover dreht), im Labor Roboter / Ansicht. **MENU lang** blendet das kleine
 Bild der Maus ein und aus. Mit **Eigene Belegung** (gleiche Gruppe) bekommt jede Taste ausser MENU und ESC eine andere Funktion.
 
 **Spiele, Geschichten, Menüs und grosse Fenster:** Die SpaceMouse meldet sich von selbst wie ein normaler Controller.
