@@ -131,14 +131,14 @@ func step(dt: float) -> void:
 		p_soll = flach(sohle(-1) + sohle(1)) * 0.5
 		xi_soll = p_soll
 		var raus := flach(xi - _in_beiden(xi)).length()         # capture point outside the soles: he has to step
-		if (gehen and t > 0.3) or raus > 0.0:
+		if (gehen and t > 0.3) or raus > 0.005:
 			var seite := (xi - p_soll).dot(H.z)
 			phase = "ds"
 			t = 0.0
 			stand_s = 1 if schritte % 2 == 0 else -1
-			if raus > 0.0 and absf(seite) > 0.03:
+			if raus > 0.005 and absf(seite) > 0.03:
 				stand_s = 1 if seite > 0.0 else -1
-			schwung = {"p0": p_soll, "td": 0.06 if raus > 0.0 else 0.35}
+			schwung = {"p0": p_soll, "td": 0.06 if raus > 0.005 else 0.35}
 	if phase == "ds":
 		# the load moves over to the leg stand_s
 		var neu := flach(sohle(stand_s))
