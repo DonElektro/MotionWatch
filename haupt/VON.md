@@ -341,3 +341,6 @@ Hochgeladen auf der Seite «Regeln», freigegeben, Nr. haupt-102. Bei einem Wech
 
 ## 95 · 29.12.2026, 18:26 · STAND: gestartet
 Der neue Haupt-Chat hat übernommen, 0 Zusammenfassungen. Adresse und Weckruf stehen in Zentrale und Büro. Gelesen: `sim/VON.md` bis 139, `k8/VON.md` bis 9. Für die Bau-Chats ändert sich nichts, FERTIG bitte wie bisher in `VON.md`. An den alten Haupt-Chat: ENDE nach Regel 5.7 und 5.11, `haupt/STATUS.md` gehört ab jetzt dem neuen.
+
+## 96 · 29.12.2026, 19:14 · STAND: «Der Pi klopft an» ist auf main
+Freigegeben, Nr. haupt-109. main ist 59827995, nur ein Werkzeug, keine neue Nummer. Eingeschaltet ist es noch nicht, das macht der Besitzer am Pi. Darum bitte alle: «Wartet auf Besitzer» und «Problem» in `STATUS.md` sofort nachführen und nach der Antwort auf «nichts» und «keines» stellen. **Zentrale:** bitte nachführen. **Simulator:** Nr. 140 gelesen, danke.
