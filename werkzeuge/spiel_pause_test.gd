@@ -425,6 +425,7 @@ func _karte() -> void:
 	var mi: Array = main.scenes.data["map_img"]
 	var west: Vector3 = mi[1] + (mi[1] - mi[2]) * 0.1 + (mi[3] - mi[1]) * 0.7
 	ok("Karte: ein Ziel im versteckten Tal wird nicht verraten", not K._auf_karte(main, west) and K._auf_karte(main, l["ort"]))
+	ok("Karte: der geheime Pfad fehlt, alle anderen Wege sind da", K.linien(main).size() == main.scenes.data["map_lines"].size() - 1, [K.linien(main).size(), main.scenes.data["map_lines"].size()])
 	ok("Karte: im versteckten Tal keine Karte", K._grund(main, west) != "")
 	ok("Karte: unter der Erde keine Karte", K._grund(main, l["ort"] + Vector3(0, -20, 0)) != "" and K._grund(main, l["ort"]) == "", K._grund(main, l["ort"]))
 	main.start_wahl = "testen"
@@ -472,10 +473,11 @@ func _bilder(o: String) -> void:
 	await bilder(30)
 	main.explore.person.sachen.ziel = main.explore.person.figur.pos() + Vector3(260, 0, -180)
 	main.show_panel(false)
+	var nur := OS.get_environment("PAUSE_NUR")               # «quer» · «pc_karte», mit Komma
 	for g in [["pc", GROESSEN[0]], ["hoch", GROESSEN[1]], ["quer", GROESSEN[2]]]:
 		root.size = g[1]
 		await auf("kit", {"karte": func(): return K.lage(main, "erkunden")})
 		for n in p.seiten.keys():
-			if n != "mehr":
+			if n != "mehr" and (nur == "" or g[0] in nur.split(",") or (g[0] + "_" + n) in nur.split(",")):
 				p.zeige(n)
 				await _foto("%s/%s%s_%s.png" % [o, stil, g[0], n])
