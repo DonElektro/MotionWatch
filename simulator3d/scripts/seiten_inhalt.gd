@@ -180,7 +180,7 @@ static func _mehr(main, gruppe: String, karte: VBoxContainer, wichtig: Array) ->
 	"""alles, was nicht in «wichtig» steht, in den neuen Teil «Mehr <Gruppe>»; «Feineinstellungen» bleibt als Klappe darin (der Bedienermodus
 	blendet sie aus) und steht einfach offen am Schluss"""
 	var alt := karte.get_children()
-	var mehr: VBoxContainer = UI.sub_fold(karte, "Mehr " + gruppe, false)
+	var mehr: VBoxContainer = UI.sub_fold(karte, "Mehr %s" % gruppe, false)
 	mehr.set_meta("mehr", true)
 	mehr.set_meta("always", true)
 	mehr.set_meta("fold_key", "s:%s/%s" % [gruppe, "mehr"])

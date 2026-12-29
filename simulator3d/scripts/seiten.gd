@@ -66,9 +66,12 @@ func setup(m, outer: Control, uebersicht: ScrollContainer) -> void:
 	info.custom_minimum_size = Vector2(40, 40)
 	info.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	var ic := UI.group_icon("info")
-	ic.set_anchors_preset(Control.PRESET_CENTER)
-	ic.position = Vector2(10, 10)
 	info.add_child(ic)
+	ic.set_anchors_preset(Control.PRESET_CENTER)         # (Abstände von der Mitte: «position» gälte noch für die Grösse 0)
+	ic.offset_left = -10
+	ic.offset_top = -10
+	ic.offset_right = 10
+	ic.offset_bottom = 10
 	info.pressed.connect(func(): info_text.visible = not info_text.visible)
 	z.add_child(info)
 	info_text = UI.small("")
@@ -81,6 +84,11 @@ func setup(m, outer: Control, uebersicht: ScrollContainer) -> void:
 func _process(_dt: float) -> void:
 	if T.version != _sprache:
 		stil()
+	if not _stapel.is_empty():                           # beim ersten Öffnen brechen lange Namen noch schmal um; Godot meldet nicht, dass der Kasten danach kleiner sein darf
+		var sc: ScrollContainer = _stapel[-1]["sc"]
+		var p: Control = sc.get_child(0, false)
+		if p.size.y > p.get_combined_minimum_size().y + 0.5:
+			sc.queue_sort()
 
 
 func anmelden(b: Control) -> void:

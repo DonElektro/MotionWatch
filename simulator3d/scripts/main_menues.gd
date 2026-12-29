@@ -1300,6 +1300,10 @@ func _search(q: String) -> void:
 		b.get_meta("card").visible = q == "" or hit_bodies.has(b)
 		if q != "":
 			main.UI.set_open(b, hit_bodies.has(b))
+	for b in hit_bodies:                                     # Nr. sim-63: «Testen» gehört nicht zu setting_bodies, hat aber auch Einstellungen
+		if not b in main.setting_bodies:
+			b.get_meta("card").visible = true
+			main.UI.set_open(b, true)
 	main.search_none.visible = q != "" and not any
 	if q == "":
 		if main.seiten.such:

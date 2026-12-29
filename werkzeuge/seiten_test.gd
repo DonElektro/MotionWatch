@@ -132,6 +132,7 @@ func _run() -> void:
 		await _bilder()
 		quit(0)
 		return
+	await _kopf_und_kasten()
 	await _auf_und_zurueck()
 	await _spruenge()
 	await _umbau()
@@ -139,6 +140,31 @@ func _run() -> void:
 	await _suche()
 	await _handy()
 	_ende()
+
+
+func _kopf_und_kasten() -> void:
+	"""als Allererstes, bevor eine Seite schon einmal offen war"""
+	for st in ["apple", "kacheln", "classic"]:
+		main.set_stil(st)
+		await bilder(4)
+		for name_ in ["Mehr Besuch", "Vorlagen"]:
+			var b := teil(name_)
+			if b == null:
+				continue
+			UI.set_sub_open(b, true)
+			await bilder(10)
+			var p: Control = b.get_parent()
+			ok("%s: Kasten «%s» so hoch wie sein Inhalt (%.0f, %.0f)" % [st, name_, p.size.y, p.get_combined_minimum_size().y], absf(p.size.y - p.get_combined_minimum_size().y) < 1.0)
+			S.heim()
+		UI.set_open(karte("Szene"), true)
+		await bilder(4)
+		var ic: Control = S.info.get_child(0)
+		ok("%s: ⓘ ganz in seinem Knopf und im Bedienfeld (%s in %s)" % [st, ic.get_global_rect(), S.info.get_global_rect()], S.info.is_visible_in_tree()
+				and S.info.get_global_rect().encloses(ic.get_global_rect()) and main.ui_root.get_global_rect().encloses(S.info.get_global_rect())
+				and ic.get_global_rect().get_center().distance_to(S.info.get_global_rect().get_center()) < 1.5)
+		S.heim()
+	main.set_stil("apple")
+	await bilder(4)
 
 
 func _auf_und_zurueck() -> void:
@@ -374,6 +400,18 @@ func _suche() -> void:
 	main.open_testen()
 	ok("Sprung während der Suche (%s)" % str(S.pfad()), S.offen(main.testen_measure) and main.search_in.text == "")
 	S.heim()
+	for wort in ["Lektionen", "Testlauf"]:                 # Einstellungen der Karte «Testen»
+		main.search_in.text = wort
+		main._search(wort)
+		await bilder(3)
+		var tr: Array = main.ui_items.filter(func(it): return it[0].visible)
+		ok("Suche «%s»: %d Treffer, alle zu sehen, sonst «Kein Treffer»" % [wort, tr.size()], tr.all(func(it): return it[0].is_visible_in_tree()) and main.search_none.visible == tr.is_empty())
+		if wort == "Lektionen":
+			ok("Suche: Treffer in «Testen»", tr.any(func(it): return it[3] == main.tools_body))
+	main.search_in.text = ""
+	main._search("")
+	await bilder(2)
+	ok("nach der Suche in «Testen» alles zu", main._fold_state() == "close" and stand() == vor)
 	main._search("gibtesnicht")
 	ok("kein Treffer", main.search_none.visible)
 	main._search("")
