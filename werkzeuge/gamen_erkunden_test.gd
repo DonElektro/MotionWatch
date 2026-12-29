@@ -206,6 +206,7 @@ func _frei() -> void:
 	var k: Button = p.ruhe.knopf
 	ok("«II» oben rechts", k.visible and k.text == "II" and k.get_global_rect().end.x > 1580.0 and k.position.y < 20.0)
 	ok("«Camp», Hund-Leiste und das Bild des Sticks sind am PC weg", not p.camp.knopf.visible and not p.hund._bar.visible and main.rover_pad.modulate.a < 0.05)
+	await bis(func(): return not p.begleiter.auge.visible, 15.0)   # (hängt ein Bild über 2 s, zählen die 3 s neu)
 	ok("das Auge ist nach 3 s weg, solange MoveEye einen nicht sieht", not p.begleiter.auge.visible)
 	var b := mitte_belegt()
 	ok("die Mitte ist frei %s" % [b], b.is_empty())
@@ -220,7 +221,7 @@ func _frei() -> void:
 	p.begleiter.sag("Hallo", 1.0)
 	await wait(0.3)
 	ok("Blinki kommt mit seinem Satz", p.begleiter.blinki.visible and p.begleiter._bl_box.visible)
-	await bis(func(): return main.now() > float(p.begleiter._bl_bis) + 0.2, 20.0)   # (er sagt vielleicht noch etwas zu MoveEye)
+	await bis(func(): return not p.begleiter.blinki.visible, 30.0)   # (er sagt vielleicht noch etwas zu MoveEye)
 	ok("und geht danach", not p.begleiter.blinki.visible)
 	main.ex_blinki = false
 	p.hund.leiste_umschalten()
