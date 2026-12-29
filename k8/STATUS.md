@@ -1,9 +1,9 @@
-Zeit: 29.12. 15:53
+Zeit: 29.12. 16:24
 Teil: Kapitel 8
 Ampel: 🟡
 Prozent: 90
 Macht gerade: Vorlauf ganz grün, unabhängige Gegenprüfung läuft noch
-Fertig: 29.12. 16:00–18:30, Unsicherheit mittel, hängt vom Vorlauf ab
+Fertig: 29.12. 17:30–20:00, Unsicherheit mittel, die Gegenprüfung dauert länger als gedacht
 Assistenten: 1
 Wartet auf Besitzer: nichts
 Problem: keines
