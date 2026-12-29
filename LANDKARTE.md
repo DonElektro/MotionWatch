@@ -5828,6 +5828,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `story_karten_test.gd` – Test «Karten der Geschichten» (Besitzer 02.11.2026) ohne Bild, mit der echten Welt (main.tscn):
 - `swisstopo_karte_test.py` – MoveEye: Test der «swisstopo-Karte» (Idee 32, Teil 639zzq, werkzeuge/karten/swisstopo.py).
 - `symbole_tk.py` – Die Linien-Symbole des Kopfs (Teil 639zzzc, MWI) für das Pi-Fenster: Tk kann kein SVG zeichnen - darum Alpha-Masken
+- `tablet_test.gd` – Nr. sim-64 und sim-65, Schalter «Tablet» (scripts/tablet.gd): grösser, breiter Balken, hohe Zeilen, Wischen über Fläche, Knopf und Regler,
 - `tal_optik_test.gd` – Landschaft der Kapitel 1 und 3 (tal_optik.gd) ist NUR das Bild und nur der Blick des Spielers, ohne Bild geprüft:
 - `tasten_frei_test.py` – Test «Weitere Tasten» (MoveEye Teil 639zzzzzzzzzzt, 163a, 599c) – mit einem erfundenen gpiozero, nie mit echter Hardware.
 - `tasten_test.gd` – Test ohne Bild: Tasten statt Mausrad (simulator3d/scripts/tasten.gd, Touchpad ohne Scrollfunktion).
@@ -6305,6 +6306,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `surprise.gd` – 3D-3.75: «Überraschungsnacht» - during the night, now and then something unexpected happens: a power cut (all lamps
 - `symbole.gd` – 3D-4.22 (Angleichen, Besitzer 30.10.2026): gezeichnete Symbole statt fehlender Emoji.
 - `szenenplus.gd` – 3D-4.x «Neue Szenen» (Besitzer, 30.10.2026): three scenes that train weak points of MoveEye,
+- `tablet.gd` – Schalter «Tablet» (Nr. sim-64 und sim-65): der Simulator lässt sich mit dem Finger bedienen. Aus = alles genau wie bisher.
 - `tal_optik.gd` – Landschaft (Besitzer 24.12.2026, 03:04): Kapitel 1 (Hütte Alp Tschuggen) und 3 (Gumpisee) im Stil von Kapitel 6 und 7 – NUR DAS BILD.
 - `tasten.gd` – Tasten statt Mausrad (Wunsch des Besitzers, 01.11.2026: Touchpad ohne Scrollfunktion am Linux-PC). Alles, was das Mausrad kann,
 - `templates.gd` – 3D-3.82: «Vorlagen» - every way to get a ready-made world into the simulator, in one window with four tabs:

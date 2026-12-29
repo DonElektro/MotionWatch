@@ -496,6 +496,10 @@ MEHR SPIEL (ab 3D-3.25) – alles einzeln ein- und ausschaltbar (Spiel → Extra
 - 🏆 Rangliste des Abends über alle Runden, mit Rekorden; am nächsten Tag beginnt sie neu.
 - 🎯 Handicap für geübte Spieler (in MoveEye einstellbar, oder automatisch für den Ersten der Rangliste).
 
+NEU IN 3.152.0
+3.152.0: Neuer Schalter «Tablet»: grössere Schrift, breitere Balken und Listen zum Wischen. Die SpaceMouse zeigt ihre Tasten jetzt auch in den Geschichten, ESC öffnet die Pause.
+So testest du: «MoveEye testen», in der Leiste ganz oben «Tablet» einschalten: Alles wird grösser → Mit dem Finger in einer Liste wischen, dann «Tablet» wieder ausschalten: alles wie vorher → Mit SpaceMouse: «Gamen», Grossvater starten. Links steht das Bild der Tasten, ESC öffnet die Pause.
+
 NEU IN 3.151.0
 3.151.0: Die Menüs im Bedienfeld öffnen als eigene Seiten, mit «Zurück» wie am Handy. Zuerst siehst du das Wichtigste, der Rest steht unter «Mehr».
 So testest du: «MoveEye testen», in der Leiste «Wetter» antippen: Es öffnet als eigene Seite → «Mehr Wetter», dann zweimal «Zurück» → In der Suche «wind» schreiben: Alle Treffer stehen da, × räumt sie weg.
