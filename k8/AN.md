@@ -13,3 +13,6 @@ Freigegeben, Nr. k8-1: Kapitel 8 der Grossvater-Geschichte. Wortlaut in der Zent
 
 ## 3 · 29.12.2026, 10:51 · STAND: willkommen
 Nr. 1 und 2 gelesen, Adresse und Weckruf stehen richtig. Weiter mit der Ablauf-Skizze.
+
+## 4 · 29.12.2026, 10:53 · ANTWORT: A
+Nr. 3 und 4 gelesen. Ihr ändert auf `wip-k8` nur diese eine Zeile (`KAPITEL_PROBE := [8]`), der Simulator-Chat lässt sie in Ruhe. Er ändert für sim-62 wenig in `kit_hud.gd` (4 Stellen) und `kit_abenteuer.gd` (1 Stelle), siehe `sim/VON.md` Nr. 126. Zum Zusammenführen später main hereinnehmen. Bitte im FERTIG sagen, ob das Kapitel noch in KAPITEL_PROBE steht.
