@@ -10,8 +10,16 @@ Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weite
   (= bis 3.146.0), Belebt 1.5 × / 18 / belebt. Die Stufe wird aus den drei Werten abgelesen, nicht gespeichert; passt keine: «eigene Werte».
 - **Merke:** `visit_rate`, `max_visitors` und die Menge «frei» nur über `Stufe.tempo()` / `hoechstens()` / `menge()` lesen, die Anzahl über `da()`. So rechnen Messungen,
   Geschichten, Spiele, der Zeitraffer und alles mit «Besuch von selbst» aus mit den alten Werten. Neue Gruppen: Platzbedarf in `PLATZ` eintragen.
-- Einmalige Umstellung in `_load_settings()` (Merker `ruhig_start_werk`, wie `pad_inv_y_werk`); die Statisten zieht `statisten.gd _ready()` nach. Test `werkzeuge/ruhig_start_test.gd`.
+- Einmalige Umstellung in `_load_settings()`, wer «Besuch von selbst» aus hatte, behält das (Merker `ruhig_start_werk`, wie `pad_inv_y_werk`); die Statisten zieht `statisten.gd _ready()` nach. Test `werkzeuge/ruhig_start_test.gd`.
 - **Offen:** auf echten Geräten und im Browser ungeprüft; Rumantsch nicht gegengelesen.
+
+## Bereit, noch ohne Nummer (wip-sim-ton, 29.12.2026; Nr. sim-61): Ton hörbar
+- **Browser:** alles war stumm, seit `klang.gd` eigene Busse anlegt. `AudioServer.add_bus()` meldet der Web-Seite in Godot 4.3 den Platz -1, die Busse speisen sich dann im Kreis und
+  nichts erreicht den Lautsprecher. **Merke:** neue Busse nur mit `AudioServer.bus_count += 1`.
+- **PC, normale Szene und «Frei erkunden»:** nur etwa -61 dBFS. `mikrofon.gd pc_db()` hebt Leises an (jetzt -40, Regen -34). Der Regler «Lautstärke am PC» und seine Werte bleiben.
+- **Kiosk:** `kiosk_sitzung.sh ton_dienst()` startet vor dem Simulator einen fehlenden Ton-Dienst; Ausgänge, stumm und Lautstärke stehen in `~/.moveeye_kiosk/sitzung.log`.
+- `scripts/ton_ausgang.gd`: Zeile «Kein Ton-Ausgang gefunden» unter Licht & Ton → Lautsprecher. Tests `ton_ausgang_test.gd`, `kiosk_ton_test.py`.
+- **Offen:** auf welchem Gerät der Ton fehlte, ist nicht bekannt; an echten Geräten ungeprüft; Rumantsch nicht gegengelesen.
 
 ## NEU 3.148.0 (real-sim-31480, 29.12.2026; Nr. sim-60): SpaceMouse nachbessern
 - MENU wechselt zwischen «Ansicht» und «Fahren» (bisher «Kopf und Rover», intern weiter `modus` «kopf»): gleich wie CTRL gehalten, also schieben = fahren, drehen = der Mover dreht.

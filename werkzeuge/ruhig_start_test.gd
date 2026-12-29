@@ -307,6 +307,12 @@ func _run() -> void:
 	main._save_settings()
 	await starte()
 	ok("nächster Start: Kacheln und eigene Werte bleiben", main.ui_stil == "kacheln" and S.anzeige(main) == "eigen" and werte() == [3.0, 12, "normal"], [main.ui_stil, werte()])
+	# 4. altes Gerät ohne «Besuch von selbst»: das bleibt aus, eingeschaltet gilt «Ruhig»
+	await starte({"ui_stil": "classic", "visit_rate": 1.0, "max_visitors": 12, "auto_visitors": false, "ui_icons_pick": true},
+			{"menge": {"frei": "normal", "spiel": "normal"}})
+	ok("Besuch von selbst war aus: bleibt aus", main.ui_stil == "apple" and not main.auto_visitors and werte() == [0.6, 4, "wenig"], [main.auto_visitors, werte()])
+	setz("auto", true)
+	ok("wieder eingeschaltet: Ruhig", S.anzeige(main) == "ruhig", werte())
 	if errs.is_empty():
 		print("Ruhig-Start-Test OK (%d)" % n_ok)
 	else:
