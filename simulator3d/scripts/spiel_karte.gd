@@ -1,6 +1,6 @@
 extends Control
 ## Nr. sim-62: «Karte» in der Pause: die Übersichtskarte gross, mit dem eigenen Ort (weisser Pfeil) und dem Ziel (gelb).
-## Geheimnisse verrät sie nicht: keine Funde, keine Tiere, keine Personen, kein geheimer Pfad; ein Ziel, das ausserhalb der Karte liegt, fehlt.
+## Geheimnisse verrät sie nicht: keine Funde, keine Tiere, keine Personen, kein geheimer Pfad, keine Orte unter dem Schleier; ein Ziel, das ausserhalb der Karte liegt, fehlt.
 ##   lage(main, art)   {"ort": Vector3, "blick": Vector2, "ziel": Vector3 oder null} oder {"grund": warum es hier keine Karte gibt}
 ## Ziehen = verschieben, Rad oder − / + = näher und weiter, der Knopf mit dem Kreis = zurück zu mir. minimap.gd zeichnet die kleine Karte.
 
@@ -189,7 +189,7 @@ func _draw() -> void:
 	var d: Dictionary = main.scenes.data
 	if d.has("map_img"):
 		_bild(d["map_img"], Color.WHITE)
-		_linien(d)
+		_linien()
 		if d.has("map_fog"):
 			_bild(d["map_fog"], Color.WHITE)
 		_orte(d, feld)
@@ -227,27 +227,40 @@ func _bild(mi: Array, c: Color) -> void:
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
-func _linien(d: Dictionary) -> void:
+static func linien(main) -> Array:
+	"""Strassen, Wege, Seen der Karte ohne den geheimen Pfad"""
 	var geheim: Array = load("res://scripts/bergtal.gd").TRAILS.filter(func(t): return "geheim" in str(t[0]).to_lower()).map(func(t): return t[1][-1])
-	for ln in d.get("map_lines", []):
+	return main.scenes.data.get("map_lines", []).filter(func(ln):
+		if ln[0].size() < 2:
+			return false
+		var ende := _tal(main, Vector3(ln[0][-1].x, 0, ln[0][-1].y))
+		return not geheim.any(func(g): return g.distance_to(ende) < 5.0))
+
+
+func _linien() -> void:
+	for ln in linien(main):
 		var pts := PackedVector2Array()
 		for q in ln[0]:
 			pts.append(w2m(q.x, q.y))
-		if pts.size() < 2:
-			continue
-		var ende := _tal(main, Vector3(ln[0][-1].x, 0, ln[0][-1].y))
-		if not geheim.any(func(g): return g.distance_to(ende) < 5.0):
-			draw_polyline(pts, ln[1], float(ln[2]), true)
+		draw_polyline(pts, ln[1], float(ln[2]), true)
 
 
 func _orte(d: Dictionary, feld: Rect2) -> void:
-	"""die Namen der Karte, nur so viele, wie nebeneinander Platz haben"""
-	var belegt: Array = []
+	"""die Namen der Karte, nur so viele, wie nebeneinander Platz haben; was noch unter dem Schleier liegt, hat keinen"""
+	var belegt: Array = []                                   # zuerst «Du» und «Ziel»
+	for q in [l["ort"], l.get("ziel")]:
+		if q is Vector3:
+			belegt.append(Rect2(w2m(q.x, q.z) - Vector2(14, 14), Vector2(70, 28)))
+	var schleier: Image = d["map_fog"][0].get_image() if d.has("map_fog") else null
 	var f := ThemeDB.fallback_font
 	for mk in d.get("map_marks", []):
 		var p := w2m(mk[0].x, mk[0].z)
 		if not feld.has_point(p):
 			continue
+		if schleier != null and not schleier.is_empty():
+			var u := (_tal(main, mk[0]) - Vector2(LO, LO)) / (-2.0 * LO) * Vector2(schleier.get_size())
+			if Rect2(Vector2.ZERO, schleier.get_size()).has_point(u) and schleier.get_pixelv(Vector2i(u)).a > 0.3:
+				continue
 		draw_circle(p, 4.5, Color(0.1, 0.1, 0.1))
 		draw_circle(p, 3.5, mk[2])
 		var t := T.t(str(mk[1]))
