@@ -2,15 +2,15 @@ Zeit: 29.12. 20:21
 Teil: Menüs als Seiten vorbereiten (sim-63)
 Ampel: 🟡
 Prozent: 10
-Macht gerade: Sim 3.150.0 ist draussen, Schlussprüfung ganz grün; wartet auf FERTIG von sim-63
+Macht gerade: Sim 3.150.0 ist draussen, Schlussprüfung ganz grün; bereit zum Chat-Wechsel, sim-63 ist noch nicht fertig
 Fertig: offen, sim-63 meldet 20:45–22:00
 Assistenten: 0
-Wartet auf Besitzer: nichts
+Wartet auf Besitzer: Chat wechseln: Haupt-Chat, rund 7 Min.
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
 Danach: sim-63 vorlegen, Kapitel 8; haupt-63 ab 2. Januar
-Zusammengefasst: 0
+Zusammengefasst: 1
 Freigabe: übernommen, Nr. haupt-86 bis haupt-110
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
 Teile: Der Pi klopft an | 100 | 29.12. 19:13
