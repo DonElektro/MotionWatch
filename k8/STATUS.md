@@ -1,10 +1,10 @@
-Zeit: 29.12. 16:24
+Zeit: 29.12. 16:46
 Teil: Kapitel 8
 Ampel: 🟡
-Prozent: 90
-Macht gerade: Vorlauf ganz grün, unabhängige Gegenprüfung läuft noch
-Fertig: 29.12. 17:30–20:00, Unsicherheit mittel, die Gegenprüfung dauert länger als gedacht
-Assistenten: 1
+Prozent: 94
+Macht gerade: Gegenprüfung fertig, Funde behoben, zwei Stimmen neu, danach letzter Vorlauf
+Fertig: 29.12. 17:45–19:00, Unsicherheit klein
+Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
