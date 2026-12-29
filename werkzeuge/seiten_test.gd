@@ -297,6 +297,14 @@ func _umbau() -> void:
 	ok("nach Kinder-Modus und Szene am alten Platz", stand() == vor)
 
 
+func _b_taste() -> void:
+	"""B am Controller (über den Weg des Browser-Controllers), durch die echte Menü-Steuerung"""
+	main.explore.rp_t = main.now()
+	main.padmap._ev[main.padmap.WEB] = ["b"]
+	main.padmap._menu_tick(0.016)
+	main.padmap._ev[main.padmap.WEB] = []
+
+
 func _bedienung() -> void:
 	var w := karte("Wetter")
 	main.padmap.set_menu(true)
@@ -304,10 +312,14 @@ func _bedienung() -> void:
 	await aktion("ui_accept")
 	var f := root.gui_get_focus_owner()
 	ok("Controller A: Seite auf, Fokus auf der ersten Zeile", S.pfad() == ["Wetter"] and f != null and w.is_ancestor_of(f))
-	ok("B: eine Seite zurück", S.zurueck())
+	_b_taste()
 	f = root.gui_get_focus_owner()
+	ok("B: eine Seite zurück, Menü bleibt offen (%s)" % str(S.pfad()), S.pfad().is_empty() and main.padmap.menu)
 	ok("Fokus wieder auf der Zeile «Wetter»", f == kopf(w))
-	main.padmap.set_menu(false)
+	_b_taste()
+	ok("B auf der Übersicht schliesst das Menü wie bisher", not main.padmap.menu)
+	main.explore.rp_t = -100.0
+	main.padmap._ev.clear()
 	# Tastatur
 	kopf(w).grab_focus()
 	await taste(KEY_ENTER)

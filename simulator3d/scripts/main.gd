@@ -4626,6 +4626,8 @@ func set_stil(v: String) -> void:
 		Kach.bedienfeld(self, true)
 		KFen.stil(self, true)
 	KFen.bauen()
+	if quick != null:                                     # (auf seiner Seite malt er sich selbst nach, zu nicht)
+		quick._paint()
 	if seiten != null:
 		seiten.stil()
 		seiten.wieder(seite)
