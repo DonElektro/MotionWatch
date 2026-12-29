@@ -184,6 +184,18 @@ func _texte() -> void:
 			_passend(_names[d[0]])
 
 
+func _notification(was: int) -> void:
+	# ein neuer Stil setzt seine Schrift erst nach set_stil() durch (Godot meldet ein geändertes Theme verzögert): danach nochmals messen
+	if was == NOTIFICATION_THEME_CHANGED and not _names.is_empty():
+		_einpassen.call_deferred()
+
+
+func _einpassen() -> void:
+	if not UI.kacheln:
+		for k in _names:
+			_passend(_names[k])
+
+
 func _passend(l: Label) -> void:
 	"""lange Wörter (z. B. Italienisch) mit einer breiten Systemschrift: etwas kleiner, damit der Name auf zwei Zeilen Platz hat"""
 	var f := l.get_theme_font("font")
