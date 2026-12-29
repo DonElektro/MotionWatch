@@ -11,7 +11,7 @@ var main
 var on := true                         # natural colours + materials
 var seasons_on := true
 var _wet := -1.0
-var _month := -1
+var _tag := -1
 var base_alb := {}                     # material -> its own colour (for wet darkening)
 var kind_mats := {}                    # "colour|kind" -> StandardMaterial3D
 var wetness := 0.0                     # 3D-3.98: the ground gets wet slowly and dries slowly (sun, wind)
@@ -74,12 +74,30 @@ const LEAF := {    # month -> [colour of broad leaves, how much of it] (conifers
 	10: [Color(0.66, 0.34, 0.08), 0.75], 11: [Color(0.45, 0.28, 0.13), 0.8], 12: [Color(0.33, 0.27, 0.2), 0.85]}
 
 
+static func farben(tab: Dictionary, tag: int) -> Array:
+	"""die zwei Werte eines Monats, fliessend zum nächsten (Nr. sim-58): am 15. genau die Farbe des Monats; -6 = immer Juni"""
+	if tag < 0:
+		return tab[-tag]
+	const MITTE := [15, 46, 74, 105, 135, 166, 196, 227, 258, 288, 319, 349]
+	var i := 11
+	for k in range(12):
+		if tag >= MITTE[k]:
+			i = k
+	if tag < MITTE[0]:
+		i = 11
+	var weit: float = fposmod(tag - MITTE[i], 365.0) / fposmod(MITTE[(i + 1) % 12] - MITTE[i], 365.0)
+	var a: Array = tab[i + 1]
+	var b: Array = tab[(i + 1) % 12 + 1]
+	return [lerp(a[0], b[0], weit), lerp(a[1], b[1], weit)]
+
+
 func update() -> void:
 	"""from main._update_sky: season, wet surfaces, blue hour and haze"""
-	var mo := month() if seasons_on else 6
-	if mo != _month:
-		_month = mo
-		var g: Array = GRASS[mo]
+	var tag: int = main.day_of_year() if seasons_on else -6
+	if tag != _tag:
+		_tag = tag
+		var g := farben(GRASS, tag)
+		var lf := farben(LEAF, tag)
 		main.grass_mat.set_shader_parameter("grass", g[0])
 		main.grass_mat.set_shader_parameter("dry", g[1])
 		for fm in main.foliage_mats:
@@ -89,7 +107,6 @@ func update() -> void:
 				fm.set_meta("base", fm.get_shader_parameter("color"))
 			var b: Color = fm.get_meta("base")
 			var conifer := not bool(fm.get_meta("broad", false))     # spruce, fir, hedges: stay green
-			var lf: Array = LEAF[mo]
 			var amt: float = float(lf[1]) * (0.15 if conifer else 1.0)
 			fm.set_shader_parameter("color", b.lerp(lf[0], amt))
 	_ground_tick()

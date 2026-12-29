@@ -5549,6 +5549,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `info_seite_packen.py` – Besucherseite /info/ (Teil 620): eine fertige Seite (HTML, alles eingebettet) in INFO_HTML_GZ packen – und wieder auspacken.
 - `info_seite_v2_packen.py` – Gästeseite v2 (Teil 620a): die neue Seite «MoveEye Gästeseite v2» (HTML, alles eingebettet) in INFO2_HTML_GZ packen – und
 - `inhalte_paket.py` – Inhalts-Paket für den 3D-Simulator bauen (Fotorealismus F2, 31.10.2026).
+- `jahreszeit_test.gd` – Test «Jahreszeit» im Simulator (Nr. sim-58), echte Welt, ohne Bild:
 - `joystick_klappen_test.py` – Test «Kopf steuern» einklappbar (Teil 536): der Joystick-Block in der Karte «Bedienung» klappt für sich.
 - `k6_welt_bilder.gd` – Bilder der Welt von Kapitel 6 (H6W): jeder Abschnitt am Morgen, Mittag und Abend, dazu eine Übersicht – mit Bild (Xvfb):
 - `k6_welt_test.gd` – Kapitel 6 «Das versteckte Tal» – die Welt (H6W, 29.11.2026: kit_k6_gelaende.gd, kit_k6_welt.gd, kit_k6_schlucht.gd,

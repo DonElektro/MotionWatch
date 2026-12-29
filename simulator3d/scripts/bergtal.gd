@@ -293,6 +293,8 @@ static func season_of(main) -> String:
 		mo = int(Time.get_date_dict_from_system()["month"])
 	else:
 		mo = int(main.season)
+		if main.tag_gilt():                          # Schieber «Jahreszeit»: das Tal zählt März noch zum Winter (Berg)
+			mo = main.jahreszeiten._month_of(main.season_day)
 	if mo in [12, 1, 2, 3]:
 		return "winter"
 	if mo in [4, 5, 6]:

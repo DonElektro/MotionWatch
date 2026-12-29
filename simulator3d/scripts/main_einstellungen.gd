@@ -174,6 +174,10 @@ func _register_controls() -> void:
 		sc.append([s, main.Scenes.name_of(s)])
 	var ex := {"expert": true}
 	main.add_control("select", "scene", "Szene", func(): return Worlds.world_of(main.scene), func(v): main.platz_laden(v), "Szene", {"options": sc})
+	main.add_control("slider", "jahr_tag", "Jahreszeit", func(): return clampi(main.day_of_year(), 1, 365), func(v): main.set_jahrestag(int(v)), "Szene",
+			{"min": 1, "max": 365, "step": 1, "tip": "Sonne, Tageslänge, Pflanzen, Schnee und Belegung"})   # Nr. sim-58, ersetzt die Monatsliste
+	main.controls[-1]["zeige"] = func(v): return main.jahreszeiten.tag_text(int(v)) if main.jahreszeiten != null else ""
+	main.controls[-1]["taste"] = ["Wie heute", func(): main.set_jahrestag(0)]
 	for w in Worlds.WORLDS:                       # «Ort in dieser Welt»: the old scenes of this world (one select per world)
 		main.add_control("select", "welt_ort_" + w, "Ort in dieser Welt", func(): return main.scene if Worlds.is_place(main.scene) else "",
 				func(v): main.platz_laden(str(v) if str(v) != "" else w), "Szene", {"options": Worlds.place_options(w)})
@@ -893,10 +897,24 @@ func _ui_control(parent: Control, c: Dictionary) -> void:
 			hs.max_value = c.extra["max"]
 			hs.step = c.extra.get("step", 1)
 			hs.value_changed.connect(func(v):
-				val.text = "%s %s" % [str(snappedf(v, 0.01)), c.extra.get("unit", "")]
+				val.text = str(c["zeige"].call(v)) if c.has("zeige") else "%s %s" % [str(snappedf(v, 0.01)), c.extra.get("unit", "")]
 				if not main._syncing:
 					c["set"].call(v))
-			vb.add_child(hs)
+			if c.has("taste"):                           # eine Taste neben dem Schieber (Jahreszeit: «Wie heute»)
+				var hz := HBoxContainer.new()
+				hs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				hs.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+				hz.add_child(hs)
+				var tb := Button.new()
+				tb.name = str(c.id) + "_taste"
+				tb.text = preload("res://scripts/i18n.gd").t(str(c["taste"][0]))
+				tb.pressed.connect(func():
+					c["taste"][1].call()
+					main._sync_ui())
+				hz.add_child(tb)
+				vb.add_child(hz)
+			else:
+				vb.add_child(hs)
 			if c.extra.has("tip"):                       # 3D-3.95: explanation when the mouse is over it
 				vb.tooltip_text = str(c.extra["tip"])
 				hs.tooltip_text = str(c.extra["tip"])

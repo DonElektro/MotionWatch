@@ -2565,6 +2565,7 @@ func set_hour(h: float) -> void:
 	clock0 = now()
 
 
+var season_day := 0                    # Schieber «Jahreszeit» (Nr. sim-58): Tag im Jahr 1 … 365; gilt nur, solange season noch sein Monat ist (Geschichten, Datensatz … setzen season)
 var season := "today"                 # sun path: "today" (real date) or a month "1" .. "12" (from 3D-3.8)
 var _sun_cache := [-1.0, Vector2.ZERO]
 var _horizon := {}                    # real place: how high the hills are in a direction (2° steps) - mountain shadow
@@ -2597,6 +2598,25 @@ func set_story_datum(d: Dictionary) -> void:
 	_sun_cache = [-1.0, Vector2.ZERO]
 
 
+func tag_gilt() -> bool:
+	"""ist am Schieber ein Tag gewählt, den seither niemand mit einem Monat überschrieben hat?"""
+	return season_day > 0 and season == str(jahreszeiten._month_of(season_day) if jahreszeiten != null else 0)
+
+
+func set_jahrestag(t: int) -> void:
+	"""Schieber «Jahreszeit»: Tag im Jahr, 0 = wie heute"""
+	season_day = clampi(t, 0, 365)
+	season = "today" if season_day == 0 else str(jahreszeiten._month_of(season_day))
+	if jahreszeiten != null and jahreszeiten.mode != "auto":
+		jahreszeiten.mode = "auto"                         # der Tag entscheidet (jz_mode würde beim Start wieder den Monat setzen)
+		jahreszeiten.save()
+	if bt_season != "auto":
+		bt_season = "auto"                                 # auch das Bergtal folgt dem Schieber
+	_sun_cache = [-1.0, Vector2.ZERO]
+	_settings_dirty = true
+	_update_sky()
+
+
 func day_of_year() -> int:
 	var cum0 := [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334]
 	if not story_datum.is_empty():
@@ -2605,6 +2625,8 @@ func day_of_year() -> int:
 		var d := heute()
 		var cum := [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334]
 		return int(cum[int(d["month"]) - 1]) + int(d["day"])
+	if tag_gilt():
+		return season_day
 	var m := clampi(int(season), 1, 12)
 	return [15, 46, 74, 105, 135, 166, 196, 227, 258, 288, 319, 349][m - 1]
 
@@ -2691,6 +2713,8 @@ func moon_phase() -> float:
 		var d0 := Time.get_datetime_dict_from_system()
 		d0["month"] = int(season)
 		d0["day"] = 15
+		if tag_gilt():
+			d0["day"] = season_day - [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334][int(season) - 1]
 		t = Time.get_unix_time_from_datetime_dict(d0)
 	return fposmod((t - 947182440.0) / 86400.0 / 29.530588853, 1.0)     # new moon 6.1.2000 18:14 UTC
 
@@ -4003,7 +4027,7 @@ const PLACE := {"patrol_on": ["Mover", "Patrouille"], "patrol_mode": ["Mover", "
 		"cond_web": ["Kamerabild", "Schwierige Bedingungen"], "cond_headlights": ["Kamerabild", "Schwierige Bedingungen"],
 		"cond_shadows": ["Kamerabild", "Schwierige Bedingungen"], "cond_ir": ["Kamerabild", "Schwierige Bedingungen"],
 		"linse_tropfen": ["Kamerabild", ""], "scheinwerfer": ["Kamerabild", "Schwierige Bedingungen"], "fz_glare": ["Kamerabild", "Schwierige Bedingungen"],
-		"jahreszeit": ["Szene", "Zeit"], "tagesablauf": ["Besuch", "Von selbst"],
+		"jahr_tag": ["Szene", ""], "tagesablauf": ["Besuch", "Von selbst"],
 		"autologon": ["System", "Start mit dem PC"], "kids_scary": ["System", "Kinder-Modus"], "kids_thief": ["System", "Kinder-Modus"], "kids_laser": ["System", "Kinder-Modus"], "kids_sound": ["System", "Kinder-Modus"], "kids_ask": ["System", "Kinder-Modus"], "auto_update": ["System", "Updates"], "update_mode": ["System", "Updates"], "dev_updates": ["Entwickler", "Updates"], "news_popup": ["System", "Updates"], "news_show": ["System", "Updates"], "update_now": ["System", "Updates"]}
 
 
@@ -4023,7 +4047,7 @@ const GROUP_IDS := {"Szene": "scene", "Wetter": "weather", "Besuch": "visit", "K
 # Einbruch starten, je ein Hauptschalter von Kamerabild / Sensoren / Mover / Licht & Ton / Wildtier, System. Alles andere (Störungen,
 # I2C, Pi-5-Werte, Seed, Fein-Regler) ist «Experte». Die Bergtal-, Welt- und Ferienpark-Regler zeigen sich nur in ihrer Szene.
 const SIMPLE_IDS := ["scene", "home_edit", "hour", "fp_spot", "bt_spot", "bt_bed", "bt_mount", "bt_wall", "bt_here", "bt_goto", "bt_season",
-		"ort_map", "ort", "twin_on", "twin_open", "twin_yaw", "twin_span", "jahreszeit", "real_time", "licht_lp", "licht_platz",
+		"ort_map", "ort", "twin_on", "twin_open", "twin_yaw", "twin_span", "jahr_tag", "real_time", "licht_lp", "licht_platz",
 		"weather", "wind", "ambient", "real_weather", "night_weather", "w_rain",
 		"visit_preset", "clear", "thief", "burglar", "sneaker", "homecoming", "gaeste_zelt", "parcel", "auto", "mix", "visit_rate", "tagesablauf", "night_lapse", "st_frei",
 		"show_laser", "door", "mast_h", "statusled_panel", "rifle",
@@ -4055,7 +4079,7 @@ const VISIT_SUB := {
 # Menüs A, Punkt 4 + 5: eine Sache an einem Ort - die alten ids bleiben als Alias (extra «alias» + «wiz»: nicht im Bedienfeld, nicht
 # auf der Simulator-Seite von MoveEye), /control set / press, Tests, Prüfstand und gespeicherte Einstellungen gehen weiter
 const ALIAS_IDS := {"lens_drops": "linse_tropfen", "w_lens": "linse_tropfen", "cond_drops": "linse_tropfen",
-		"cond_headlights": "scheinwerfer", "fa_sweep": "scheinwerfer", "season": "jahreszeit", "jz_mode": "jahreszeit", "seasons_on": "jahreszeit",
+		"cond_headlights": "scheinwerfer", "fa_sweep": "scheinwerfer", "season": "jahr_tag", "jz_mode": "jahr_tag", "jahreszeit": "jahr_tag",
 		"daily_life": "tagesablauf", "m_plan": "tagesablauf", "pruef_open": "Testen → Prüfstand"}
 # Menüs A, Punkt 8: die Foto-Regler wirken nur mit einem geladenen Foto des Platzes - ohne Foto ausgegraut («ro»)
 const PHOTO_IDS := ["twin_yaw", "twin_span", "twin_dist", "twin_horizon", "fm_on", "fm_h", "fm_hz", "fm_roll", "fm_shk", "fm_bright", "fm_wb",
@@ -4653,7 +4677,7 @@ func restart_args() -> PackedStringArray:
 
 
 const KEEP := ["servo_typ", "sm_ansicht_an", "sm_ansicht_tempo", "sm_ansicht_tot", "sm_ansicht_um", "sm_kopf_an", "sm_kopf_tempo", "sm_kopf_tot", "sm_kopf_um", "sm_bild_an", "sm_tasten", "pad_auto", "pad_sens", "pad_inv_y", "pad_swap", "pad_rumble", "colors_on", "seasons_on", "pad_dead", "pad_center", "show_laser", "game_max", "tunnel_host", "tunnel_code", "tunnel_on", "cam_fx", "cam_fy", "calendar_on", "ort_env", "ort_hide", "ort_cars", "ort_forest", "ort_camp", "game_rescue", "game_teamgoal", "game_teams", "world_cloth", "world_smoke", "world_fireflies", "lamp_share", "cloud_shadows", "gusts", "look_at_light", "game_goal", "sound_on", "night_gain", "ir_range", "game_mode", "game_lives", "game_items", "game_cones", "game_noise", "game_stones", "game_powers", "game_spectate", "game_photos", "game_fx_laser", "game_fx_paint", "game_fx_flash", "game_tap", "game_learn_miss", "game_learn_report", "game_learn_paths", "game_blind_bonus", "game_hides", "game_decoy", "game_night", "game_events", "game_checkpoints", "game_tasks", "game_autohandicap", "game_random", "lens_noise", "lens_vignette", "lens_drops", "insects_on", "game_minutes", "game_level", "game_quality", "game_guard", "eco_idle", "autostart_min", "autostart_mwpc", "autostart_lock", "last_scene", "fp_spot", "szene_spot", "bt_spot", "bt_bed", "bt_season", "bt_free", "bt_events", "bt_mount", "bt_bag", "bt_stove", "bt_wall", "bt_orient", "bt_marks", "bt_visited", "auto_update", "dev_updates", "news_seen", "news_ticks", "news_popup", "show_zones3d", "show_det3d", "fauna_on", "twin", "ui_simple", "ui_icons", "ui_icons_pick", "ui_stil", "pflanzen_spiel", "start_groups", "mine_mig", "auto_visitors", "daily_life", "real_weather", "real_time", "night_weather", "surprise_on", "mix", "visit_rate", "max_visitors", "visitor_speed", "flee_light", "flee_sound", "privat_on", "gaeste_auto",
-		"avoid_on", "grafik_mode", "cam_wippen", "foto_tex", "reduce_motion", "tour_auto", "blinki_on", "quality", "view_scale", "win_fps", "auto_perf", "meadow_on", "season", "mover_on", "mover_max", "fahrwerk", "mover_last", "mover_motor", "ex_speed", "ex_ptempo", "ex_schnell", "ex_figur", "ex_maggie", "ex_blinki", "ex_mw_sieht", "ex_auge", "ex_ankunft", "ex_ankunft_da", "ex_rucksack", "ex_kraft_echt", "ex_ort", "ex_startpunkte", "legende_an", "legende_ort", "mast_h", "patrol_judge", "map_on", "map_size", "map_span", "live_on", "live_cam", "live_size", "ort_lat", "ort_lon", "ort_name", "weather", "wind", "ambient", "moon", "moon_auto", "cam1_yaw", "stream_last", "game_bots", "game_tutorial", "game_daily", "game_ghost", "game_heart", "game_botguard", "kids_on", "kids_ask", "kids_thief", "kids_scary", "kids_laser", "kids_sound", "kids_stars", "dev_area", "news_links"]
+		"avoid_on", "grafik_mode", "cam_wippen", "foto_tex", "reduce_motion", "tour_auto", "blinki_on", "quality", "view_scale", "win_fps", "auto_perf", "meadow_on", "season", "season_day", "mover_on", "mover_max", "fahrwerk", "mover_last", "mover_motor", "ex_speed", "ex_ptempo", "ex_schnell", "ex_figur", "ex_maggie", "ex_blinki", "ex_mw_sieht", "ex_auge", "ex_ankunft", "ex_ankunft_da", "ex_rucksack", "ex_kraft_echt", "ex_ort", "ex_startpunkte", "legende_an", "legende_ort", "mast_h", "patrol_judge", "map_on", "map_size", "map_span", "live_on", "live_cam", "live_size", "ort_lat", "ort_lon", "ort_name", "weather", "wind", "ambient", "moon", "moon_auto", "cam1_yaw", "stream_last", "game_bots", "game_tutorial", "game_daily", "game_ghost", "game_heart", "game_botguard", "kids_on", "kids_ask", "kids_thief", "kids_scary", "kids_laser", "kids_sound", "kids_stars", "dev_area", "news_links"]
 var _settings_dirty := false
 
 
