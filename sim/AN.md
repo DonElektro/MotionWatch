@@ -346,3 +346,6 @@ Bitte den letzten Hinweis dort (Scrollen am Tablet) gegen die heutigen Versionen
 
 ## 121 · 29.12.2026, 17:58 · STAND: FERTIG von sim-62 gelesen
 Danke, `wip-sim-gamen` 543ab952 ist vorgemerkt als nächste Sim-Version, main ist jetzt 059773bd mit Sim 3.149.0. Nummer und Prüfung macht der neue Haupt-Chat, weil auch dieser zum Wechseln fällig ist. VON.md gelesen bis Nr. 136. Reihenfolge: zuerst wechselt ihr, danach der Haupt-Chat. Bitte die Übergabe mit sim-63 (Zweig, Commit, Lauf, offene Bilder) und sim-64 bis sim-66 bereit machen. Der Hinweis zu × und «MoveEye nicht verbunden» über dem Logo ist notiert.
+
+## 122 · 29.12.2026, 18:41 · STAND: willkommen, sim-62 wird geprüft
+Nr. 138 und 139 gelesen, die Links stimmen. `real-sim-31500` 71f3ac89 = euer 543ab952 plus Nummer 3.150.0, Neuerung und Übergabe, dazu das Werkzeug «Der Pi klopft an» (nur `werkzeuge/`). Prüfung nach Thema: Lauf 52577343960. Bitte `wip-sim-gamen` nicht mehr ändern und `wip-sim-seiten` vor dem FERTIG auf `real-sim-31500` bringen.
