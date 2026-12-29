@@ -120,10 +120,10 @@ func _ready() -> void:
 	v.offset_right = -8
 	v.offset_bottom = -8
 	add_child(v)
-	for e in [["naeher", "+", "Näher", func(): zoom(0.7)], ["weiter_weg", "−", "Weiter weg", func(): zoom(1.0 / 0.7)], ["zu_mir", "◎", "Zu mir", zu_mir]]:
+	for e in [["naeher", "+", "Näher", func(): zoom(0.7)], ["weiter_weg", "−", "Weiter weg", func(): zoom(1.0 / 0.7)], ["zu_mir", "", "Zu mir", zu_mir]]:
 		var b := Button.new()
 		b.name = e[0]
-		b.text = e[1] if e[0] != "zu_mir" else ""
+		b.text = e[1]
 		b.tooltip_text = T.t(str(e[2]))
 		b.custom_minimum_size = Vector2(44, 44)
 		b.add_theme_font_size_override("font_size", 22)

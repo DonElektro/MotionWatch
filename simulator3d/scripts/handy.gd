@@ -71,6 +71,7 @@ var _search: LineEdit
 var _scene_list: VBoxContainer
 var _visit_l: Label
 var _kap_war := false
+var _weg_war := false                                # beim Gamen war die Leiste weg
 var panel_t: Label                     # «Kacheln»: the title beside the × over the whole panel
 
 
@@ -500,8 +501,13 @@ func _layout() -> void:
 	var vs := view_size()
 	var ls := landscape()
 	var weg: bool = preload("res://scripts/gamen.gd").weg(main)   # Nr. sim-62: beim Gamen bleibt nur der Stick zum Gehen
-	for c in [bar, top, win_box]:
-		c.visible = not weg
+	if weg:
+		for c in [bar, top, win_box]:
+			c.visible = false
+	elif _weg_war:                                       # nur beim Wechsel zurück: sonst gehört das Zeigen dem ruhigen Erkunden (erkunden_ruhe.gd)
+		for c in [bar, top, win_box]:
+			c.visible = true
+	_weg_war = weg
 	if ls:
 		bar.position = Vector2(vs.x - BAR_W, 0)
 		bar.size = Vector2(BAR_W, vs.y)
