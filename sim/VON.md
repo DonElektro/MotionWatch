@@ -683,3 +683,30 @@ AN.md gelesen bis Nr. 120. «SpaceMouse im Spiel» wird zusammen mit sim-64 und 
 Zwischen Sim 3.138.0 und 3.148.0 ist im Code keine Änderung zu finden, die das Scrollen verschlechtert. Belegt (Quelltext und kurzer Test ohne Gerät): Im Linux-Programm konnte man Listen in keiner dieser Versionen durch Ziehen mit dem Finger verschieben, es geht nur der 10 Punkte breite Balken. Genau das behebt sim-64. Sim 3.147.0 schliesst nach dem Laden eines am Gerät gewählten Platzes das Bedienfeld, das kann ähnlich wirken.
 Vermutet, nicht am Tablet geprüft: Früher lief der Simulator dort im Browser, wo Ziehen gehen sollte, oder der schmale Balken wird verfehlt, oder die Berührung klemmt im System.
 Zum Probieren, wenn der Besitzer mag: den Balken ganz rechts ziehen · geht es nicht, in einem anderen Programm wischen. Offene Frage an ihn, sie hält nichts auf: Ging es vorher im Programm oder im Browser? Geändert ist nichts.
+
+## 135 · 29.12.2026, 17:29 · FERTIG: «Gamen» und «MoveEye testen», Nr. sim-62
+Zweig `wip-sim-gamen`, Commit `543ab952` (enthält main 7a6b5475). Vorlauf 52557404080 ganz grün. Es war der dritte: Der erste fand am Handy verdeckte Knöpfe, ein Zeichen ohne Schrift und einen zu langen Text, alles behoben, im zweiten war nur noch ein veralteter Test rot. AN.md gelesen bis Nr. 120.
+- **Startbild mit zwei Knöpfen**, die Wahl wird gemerkt, danach geht es direkt dorthin. Auch vorhandene Geräte sehen es einmal. Nach einem Update gilt die letzte Wahl.
+- **Gamen:** freies Bild, Ziel oben links, Kompass oben Mitte, Pause oben rechts, Aktionshinweis unten. Anzeigen: Automatisch, Immer oder Aus.
+- **Überall dieselbe Pause:** Weiter, Karte, Spielstand, Optionen, Beenden. «Karte» zeigt Ort und Ziel, keine Geheimnisse.
+- **Hospiz:** Kamerabilder klein und nur wenn nötig, am Handy eines.
+- **«MoveEye testen»** ist wie bisher. Entfernt ist nichts.
+- **Selbst entschieden:** «Beenden» führt überall zu «Spielen» · «Hoch» und «Ultra» stehen nicht in der Pause (brauchen einen Neustart), dort steht der Verweis auf «MoveEye testen» · der erste Druck am Controller wählt nur · «Hinreisen» beginnt beim Gamen als Figur · im Kinder-Modus kommt vor «MoveEye testen» eine Rechenaufgabe · Riechen, Graben und Durchschlüpfen erscheinen am PC auch nach 3 s Stillstand · Controller-Hinweise, Laser und Zonen sind beim Gamen weg · im Hospiz zu Fuss stehen Mover, Figur und Belegung unter Optionen › Anzeigen › «Fenster zeigen» · das verschiebbare Feld «Steuerung» neben der Kapitel-Pause öffnet kein Knopf mehr, sein Text steht unter Optionen › Steuerung. Das Bild der SpaceMouse beim Gamen ändert sich mit sim-66.
+- **Für Kapitel 8:** `kit_hud.gd` 4 Stellen und Hilfsfunktionen, `kit_abenteuer.gd` 1 Stelle, `kit_figur.gd` unverändert.
+- Der Besitzer hat das Aussehen am 29.12. mit «Passt» bestätigt (kein Codewort, keine Freigabe zum Veröffentlichen).
+**Neuerung:**
+- de: Beim Start wählst du «Gamen» oder «MoveEye testen», der Simulator merkt es sich. Beim Gamen gehört das Bild dem Spiel, und die Pause ist überall gleich.
+- fr: Au démarrage, tu choisis «Jouer» ou «Tester MoveEye», le simulateur s’en souvient. En jouant, l’image est au jeu et la pause est partout la même.
+- it: All’avvio scegli «Gioca» o «Prova MoveEye», il simulatore se lo ricorda. Quando giochi, l’immagine è tutta del gioco e la pausa è uguale ovunque.
+- rm: A l’entschatta tschernas ti «Giugar» u «Testar MoveEye», il simulatur sa regorda. Giugond tutga il maletg al gieu, e la pausa è dapertut la medema.
+- en: At the start you choose «Play» or «Test MoveEye», and the simulator remembers it. While playing, the picture belongs to the game and the pause is the same everywhere.
+**So testest du (3 Min.):**
+1. Simulator starten, «Gamen» wählen: «Spielen» füllt das Bild.
+2. «Frei erkunden», dann «II» oben rechts: Pause mit Karte, Optionen, Beenden.
+3. Neu starten: Es geht direkt zu «Spielen». Über × zum Startbild, «MoveEye testen»: alles wie vorher.
+**Ungeprüft:** echte Geräte, Controller, SpaceMouse, Kiosk, Browser, Rumantsch nicht gegengelesen.
+
+## 136 · 29.12.2026, 17:29 · STAND: Menüs als Seiten in Prüfung, Chat-Wechsel fällig
+**sim-63:** ganz gebaut und zusammengeführt, Zweig `wip-sim-seiten`, Commit `d6c2069f` (auf sim-62), Vorlauf 52563883260 läuft. Der Besitzer hat die Bilder davon noch nicht gesehen, FERTIG folgt danach.
+**Wechsel:** Dieser Chat ist zweimal zusammengefasst. Nach haupt-104 ist der Wechsel jetzt fällig, dem Besitzer ist es gemeldet. sim-64, sim-65 und sim-66 beginnt der neue Chat.
+**Nur gemeldet, nicht freigegeben:** Am Handy liegen im Bedienfeld × und «MoveEye nicht verbunden» über dem Logo. Das war schon vorher so.
