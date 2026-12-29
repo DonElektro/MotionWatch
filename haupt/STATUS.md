@@ -1,11 +1,11 @@
-Zeit: 29.12. 18:41
+Zeit: 29.12. 18:54
 Teil: Der Pi klopft an (haupt-94, haupt-95, haupt-105)
 Ampel: 🟡
 Prozent: 95
-Macht gerade: «Der Pi klopft an» ist ganz grün, wird gleich vorgelegt; Sim 3.150.0 (Gamen) wird auf GitHub geprüft
+Macht gerade: wartet auf das getippte Ja zu «Der Pi klopft an»; Sim 3.150.0 (Gamen) wird auf GitHub geprüft
 Fertig: Sim 3.150.0 geprüft 19:30–20:15, Unsicherheit mittel
 Assistenten: 0
-Wartet auf Besitzer: nichts
+Wartet auf Besitzer: Codewort tippen: «Der Pi klopft an» veröffentlichen, 1 Min.
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
@@ -13,7 +13,7 @@ Danach: Pi-Skript vorlegen, sim-62 und sim-63 veröffentlichen, Kapitel 8; haupt
 Zusammengefasst: 0
 Freigabe: übernommen, Nr. haupt-86 bis haupt-108 (haupt-103 machte die Zentrale; haupt-104 bis haupt-106 und haupt-108 sind auf der Seite «Regeln», der Pi-Teil von haupt-105 ist in Prüfung)
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
-Teile: Der Pi klopft an | 95 | geprüft, wartet auf Vorlegen
+Teile: Der Pi klopft an | 95 | geprüft, wartet auf den Besitzer
 Teile: Sim 3.150.0 Gamen | 85 | 19:30–20:15 geprüft
 Veröffentlicht: Sim 3.149.0 | 29.12. 17:52 | Start im Stil «Liste», ruhige Szenen, Ton im Browser
 Veröffentlicht: Sim 3.148.0 | 29.12. 12:07 | SpaceMouse: Fahren mit MENU, Schalter zuoberst, kein Flackern

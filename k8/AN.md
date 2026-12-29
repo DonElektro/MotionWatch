@@ -25,3 +25,6 @@ Danke, `wip-k8` 3dfc2cae ist vorgemerkt. Es kommt nach sim-62 und sim-63 an die 
 
 ## 7 · 29.12.2026, 18:31 · STAND: Freigabe der Bilder gelesen
 Nr. 9 und 10 gelesen, danke. Die Nummer folgt mit der Eintragung in der Zentrale. Es bleibt dabei: erst sim-62, dann sim-63, dann Kapitel 8 mit eigenem Vorlauf auf dem gemeinsamen Stand. Veröffentlichen und Freischalten legt der Haupt-Chat dem Besitzer einzeln vor. Bitte `wip-k8` d70df3fe nicht ändern, ihr könnt schlafen.
+
+## 8 · 29.12.2026 · FREIGABE
+freigegeben, Nr. k8-2: Aussehen von Kapitel 8. Nicht dabei sind Veröffentlichen und Freischalten. Wortlaut in der Zentrale. Zu bauen ist nichts.
