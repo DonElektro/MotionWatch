@@ -1150,6 +1150,370 @@
    "fr": "Élastique 10 mm (capot de pluie)",
    "it": "Elastico 10 mm (cappa antipioggia)",
    "rm": "Bindel da gumma 10 mm (chapitscha da plievgia)"
+  },
+  "mikrofon": {
+   "de": "USB-Mikrofon",
+   "en": "USB microphone",
+   "fr": "Microphone USB",
+   "it": "Microfono USB",
+   "rm": "Microfon USB"
+  },
+  "soundkarte": {
+   "de": "USB-Soundkarte",
+   "en": "USB sound card",
+   "fr": "Carte son USB",
+   "it": "Scheda audio USB",
+   "rm": "Carta da tun USB"
+  },
+  "verstaerker": {
+   "de": "Verstärker PAM8403",
+   "en": "Amplifier PAM8403",
+   "fr": "Amplificateur PAM8403",
+   "it": "Amplificatore PAM8403",
+   "rm": "Amplificatur PAM8403"
+  },
+  "pir_melder": {
+   "de": "PIR-Melder",
+   "en": "PIR sensor",
+   "fr": "Détecteur PIR",
+   "it": "Sensore PIR",
+   "rm": "Detectur PIR"
+  },
+  "temperaturfuehler": {
+   "de": "Temperaturfühler DS18B20 · Masse angenommen",
+   "en": "Temperature sensor DS18B20 · size assumed",
+   "fr": "Sonde de température DS18B20 · dimensions supposées",
+   "it": "Sonda di temperatura DS18B20 · misure presunte",
+   "rm": "Sonda da temperatura DS18B20 · mesiras supponidas"
+  },
+  "ladebuchse": {
+   "de": "Ladebuchse (Hohlstecker) · Lage angenommen",
+   "en": "Charging socket (barrel jack) · position assumed",
+   "fr": "Prise de charge (jack DC) · position supposée",
+   "it": "Presa di carica (jack DC) · posizione presunta",
+   "rm": "Buchsa da chargiar (jack DC) · posiziun supponida"
+  },
+  "sicherung": {
+   "de": "Sicherung 5 A mit Halter · Lage angenommen",
+   "en": "Fuse 5 A with holder · position assumed",
+   "fr": "Fusible 5 A avec porte-fusible · position supposée",
+   "it": "Fusibile 5 A con portafusibile · posizione presunta",
+   "rm": "Segirada 5 A cun tegnider · posiziun supponida"
+  },
+  "taster_hinten": {
+   "de": "Taster hinten · Lage angenommen",
+   "en": "Push buttons at the rear · position assumed",
+   "fr": "Boutons à l'arrière · position supposée",
+   "it": "Pulsanti sul retro · posizione presunta",
+   "rm": "Tastas davos · posiziun supponida"
+  },
+  "lade_led": {
+   "de": "RGB-Lade-LED · Lage angenommen",
+   "en": "RGB charging LED · position assumed",
+   "fr": "LED de charge RGB · position supposée",
+   "it": "LED di carica RGB · posizione presunta",
+   "rm": "LED da chargiar RGB · posiziun supponida"
+  },
+  "mosfet_module": {
+   "de": "MOSFET-Module · Lage angenommen",
+   "en": "MOSFET modules · position assumed",
+   "fr": "Modules MOSFET · position supposée",
+   "it": "Moduli MOSFET · posizione presunta",
+   "rm": "Moduls MOSFET · posiziun supponida"
+  },
+  "ir_modul": {
+   "de": "IR-Modul 120°",
+   "en": "IR module 120°",
+   "fr": "Module IR 120°",
+   "it": "Modulo IR 120°",
+   "rm": "Modul IR 120°"
+  },
+  "luefterrad": {
+   "de": "Lüfterrad 30 × 30 · Masse angenommen",
+   "en": "Fan wheel 30 × 30 · size assumed",
+   "fr": "Hélice du ventilateur 30 × 30 · dimensions supposées",
+   "it": "Girante della ventola 30 × 30 · misure presunte",
+   "rm": "Roda dal ventilatur 30 × 30 · mesiras supponidas"
+  },
+  "lagesensor": {
+   "de": "Lagesensor (geplant) · Masse angenommen, Lage angenommen",
+   "en": "Tilt sensor (planned) · size assumed, position assumed",
+   "fr": "Capteur d'inclinaison (prévu) · dimensions supposées, position supposée",
+   "it": "Sensore di inclinazione (previsto) · misure presunte, posizione presunta",
+   "rm": "Sensur da posiziun (planisà) · mesiras supponidas, posiziun supponida"
+  },
+  "luftdrucksensor": {
+   "de": "Luftdrucksensor (geplant) · Lage angenommen",
+   "en": "Air pressure sensor (planned) · position assumed",
+   "fr": "Capteur de pression (prévu) · position supposée",
+   "it": "Sensore di pressione (previsto) · posizione presunta",
+   "rm": "Sensur da pressiun d'aria (planisà) · posiziun supponida"
+  },
+  "relais": {
+   "de": "Relais (geplant) · Lage angenommen",
+   "en": "Relay (planned) · position assumed",
+   "fr": "Relais (prévu) · position supposée",
+   "it": "Relè (previsto) · posizione presunta",
+   "rm": "Relais (planisà) · posiziun supponida"
+  },
+  "usb_hub": {
+   "de": "USB-Hub (geplant) · Lage angenommen",
+   "en": "USB hub (planned) · position assumed",
+   "fr": "Hub USB (prévu) · position supposée",
+   "it": "Hub USB (previsto) · posizione presunta",
+   "rm": "Hub USB (planisà) · posiziun supponida"
+  },
+  "pca_stecker": {
+   "de": "Stecker am PCA9685 · Masse angenommen, Lage angenommen",
+   "en": "Connectors on the PCA9685 · size assumed, position assumed",
+   "fr": "Connecteurs du PCA9685 · dimensions supposées, position supposée",
+   "it": "Connettori del PCA9685 · misure presunte, posizione presunta",
+   "rm": "Connecturs vid il PCA9685 · mesiras supponidas, posiziun supponida"
+  },
+  "pi_ports": {
+   "de": "USB und Netzwerk am Pi",
+   "en": "USB and Ethernet on the Pi",
+   "fr": "USB et réseau du Pi",
+   "it": "USB e rete del Pi",
+   "rm": "USB e rait vid il Pi"
+  },
+  "pi_usbc": {
+   "de": "USB-C am Pi",
+   "en": "USB-C on the Pi",
+   "fr": "USB-C du Pi",
+   "it": "USB-C del Pi",
+   "rm": "USB-C vid il Pi"
+  },
+  "pi_hdmi": {
+   "de": "Micro-HDMI am Pi",
+   "en": "Micro HDMI on the Pi",
+   "fr": "Micro-HDMI du Pi",
+   "it": "Micro HDMI del Pi",
+   "rm": "Micro-HDMI vid il Pi"
+  },
+  "gpio": {
+   "de": "Stiftleiste am Pi (GPIO)",
+   "en": "Pin header on the Pi (GPIO)",
+   "fr": "Barrette GPIO du Pi",
+   "it": "Connettore GPIO del Pi",
+   "rm": "Glista da pins vid il Pi (GPIO)"
+  },
+  "csi": {
+   "de": "Kamera-Anschlüsse am Pi",
+   "en": "Camera connectors on the Pi",
+   "fr": "Connecteurs caméra du Pi",
+   "it": "Connettori camera del Pi",
+   "rm": "Connecturs da camera vid il Pi"
+  },
+  "pi_kleinstecker": {
+   "de": "Kleine Stecker am Pi",
+   "en": "Small connectors on the Pi",
+   "fr": "Petits connecteurs du Pi",
+   "it": "Piccoli connettori del Pi",
+   "rm": "Pitschens connecturs vid il Pi"
+  },
+  "usba": {
+   "de": "USB-A am X1206 · Masse angenommen, Lage angenommen",
+   "en": "USB-A on the X1206 · size assumed, position assumed",
+   "fr": "USB-A du X1206 · dimensions supposées, position supposée",
+   "it": "USB-A dell'X1206 · misure presunte, posizione presunta",
+   "rm": "USB-A vid il X1206 · mesiras supponidas, posiziun supponida"
+  },
+  "pwrin": {
+   "de": "Stromeingang am X1206 · Masse angenommen, Lage angenommen",
+   "en": "Power input on the X1206 · size assumed, position assumed",
+   "fr": "Entrée d'alimentation du X1206 · dimensions supposées, position supposée",
+   "it": "Ingresso di alimentazione dell'X1206 · misure presunte, posizione presunta",
+   "rm": "Entrada da current vid il X1206 · mesiras supponidas, posiziun supponida"
+  },
+  "xh": {
+   "de": "XH-Stecker am X1206 · Masse angenommen, Lage angenommen",
+   "en": "XH connectors on the X1206 · size assumed, position assumed",
+   "fr": "Connecteurs XH du X1206 · dimensions supposées, position supposée",
+   "it": "Connettori XH dell'X1206 · misure presunte, posizione presunta",
+   "rm": "Connecturs XH vid il X1206 · mesiras supponidas, posiziun supponida"
+  },
+  "x12parts": {
+   "de": "Spule am X1206 · Masse angenommen, Lage angenommen",
+   "en": "Inductor on the X1206 · size assumed, position assumed",
+   "fr": "Bobine du X1206 · dimensions supposées, position supposée",
+   "it": "Induttore dell'X1206 · misure presunte, posizione presunta",
+   "rm": "Spula vid il X1206 · mesiras supponidas, posiziun supponida"
+  },
+  "schrauben_base": {
+   "de": "Schrauben Unterteil und Deckel · Masse angenommen",
+   "en": "Screws, base and lid · size assumed",
+   "fr": "Vis du boîtier et du couvercle · dimensions supposées",
+   "it": "Viti di base e coperchio · misure presunte",
+   "rm": "Scruvas da la part sut e dal viertgel · mesiras supponidas"
+  },
+  "schrauben_pan": {
+   "de": "Schrauben Drehteller und Bügel · Masse angenommen",
+   "en": "Screws, turntable and arms · size assumed",
+   "fr": "Vis du plateau et des bras · dimensions supposées",
+   "it": "Viti di piatto e bracci · misure presunte",
+   "rm": "Scruvas dal platè e dals bratschs · mesiras supponidas"
+  },
+  "schrauben_tilt": {
+   "de": "Schrauben Kopf und Lampen · Masse angenommen",
+   "en": "Screws, head and lamps · size assumed",
+   "fr": "Vis de la tête et des lampes · dimensions supposées",
+   "it": "Viti di testa e lampade · misure presunte",
+   "rm": "Scruvas dal chau e da las glischs · mesiras supponidas"
+  },
+  "schrauben_regen": {
+   "de": "Schrauben Regenhaube · Masse angenommen",
+   "en": "Screws, rain cover · size assumed",
+   "fr": "Vis du capot de pluie · dimensions supposées",
+   "it": "Viti della copertura antipioggia · misure presunte",
+   "rm": "Scruvas da la chapitscha da plievgia · mesiras supponidas"
+  },
+  "einsaetze_base": {
+   "de": "Gewindeeinsätze Unterteil",
+   "en": "Threaded inserts, base",
+   "fr": "Inserts filetés du boîtier",
+   "it": "Inserti filettati della base",
+   "rm": "Inserziuns cun filet da la part sut"
+  },
+  "einsaetze_pan": {
+   "de": "Gewindeeinsätze Bügel",
+   "en": "Threaded inserts, arms",
+   "fr": "Inserts filetés des bras",
+   "it": "Inserti filettati dei bracci",
+   "rm": "Inserziuns cun filet dals bratschs"
+  },
+  "stativmutter": {
+   "de": "Stativmutter 1/4\" · Masse angenommen",
+   "en": "Tripod nut 1/4\" · size assumed",
+   "fr": "Écrou de trépied 1/4\" · dimensions supposées",
+   "it": "Dado per treppiede 1/4\" · misure presunte",
+   "rm": "Mutra da stativ 1/4\" · mesiras supponidas"
+  },
+  "schraube_stativ": {
+   "de": "Stativschraube 1/4\" · Masse angenommen",
+   "en": "Tripod screw 1/4\" · size assumed",
+   "fr": "Vis de trépied 1/4\" · dimensions supposées",
+   "it": "Vite per treppiede 1/4\" · misure presunte",
+   "rm": "Scruva da stativ 1/4\" · mesiras supponidas"
+  },
+  "abstand_pi": {
+   "de": "Abstandhalter Pi · Masse angenommen, Lage angenommen",
+   "en": "Pi standoffs · size assumed, position assumed",
+   "fr": "Entretoises du Pi · dimensions supposées, position supposée",
+   "it": "Distanziali del Pi · misure presunte, posizione presunta",
+   "rm": "Distanziaders dal Pi · mesiras supponidas, posiziun supponida"
+  },
+  "moosgummi": {
+   "de": "Moosgummi am X1206",
+   "en": "Foam rubber on the X1206",
+   "fr": "Caoutchouc mousse du X1206",
+   "it": "Gommapiuma dell'X1206",
+   "rm": "Gumma da stgima vid il X1206"
+  },
+  "kabel_schlaufe": {
+   "de": "Kabelschlaufe auf dem Deckel · Masse angenommen",
+   "en": "Cable loop on the lid · size assumed",
+   "fr": "Boucle de câble sur le couvercle · dimensions supposées",
+   "it": "Anello di cavo sul coperchio · misure presunte",
+   "rm": "Latsch da cabel sin il viertgel · mesiras supponidas"
+  },
+  "kabel_kopf": {
+   "de": "Kabel zum Kopf (im Gehäuse) · Masse angenommen, Lage angenommen",
+   "en": "Cables to the head (inside) · size assumed, position assumed",
+   "fr": "Câbles vers la tête (intérieur) · dimensions supposées, position supposée",
+   "it": "Cavi verso la testa (interno) · misure presunte, posizione presunta",
+   "rm": "Cabels al chau (en la chascha) · mesiras supponidas, posiziun supponida"
+  },
+  "kabel_kopf_innen": {
+   "de": "Kabel vom Haken zum Kopf · Masse angenommen, Lage angenommen",
+   "en": "Cable from hook to head · size assumed, position assumed",
+   "fr": "Câble du crochet à la tête · dimensions supposées, position supposée",
+   "it": "Cavo dal gancio alla testa · misure presunte, posizione presunta",
+   "rm": "Cabel dal crutsch al chau · mesiras supponidas, posiziun supponida"
+  },
+  "kabel_lampen": {
+   "de": "Kabel der Lampen · Masse angenommen",
+   "en": "Lamp cables · size assumed",
+   "fr": "Câbles des lampes · dimensions supposées",
+   "it": "Cavi delle lampade · misure presunte",
+   "rm": "Cabels da las glischs · mesiras supponidas"
+  },
+  "kabel_kamera": {
+   "de": "Flachkabel Kamera (Kopf) · Masse angenommen",
+   "en": "Ribbon cable, head camera · size assumed",
+   "fr": "Nappe caméra (tête) · dimensions supposées",
+   "it": "Cavo piatto camera (testa) · misure presunte",
+   "rm": "Cabel plat camera (chau) · mesiras supponidas"
+  },
+  "kabel_weitwinkel": {
+   "de": "Flachkabel Weitwinkel-Kamera · Masse angenommen, Lage angenommen",
+   "en": "Ribbon cable, wide-angle camera · size assumed, position assumed",
+   "fr": "Nappe caméra grand angle · dimensions supposées, position supposée",
+   "it": "Cavo piatto camera grandangolare · misure presunte, posizione presunta",
+   "rm": "Cabel plat camera da gronda vista · mesiras supponidas, posiziun supponida"
+  },
+  "kabel_i2c": {
+   "de": "I2C-Kabel · Masse angenommen",
+   "en": "I2C cable · size assumed",
+   "fr": "Câble I2C · dimensions supposées",
+   "it": "Cavo I2C · misure presunte",
+   "rm": "Cabel I2C · mesiras supponidas"
+  },
+  "kabel_sensoren": {
+   "de": "Kabel der Sensoren · Masse angenommen",
+   "en": "Sensor cables · size assumed",
+   "fr": "Câbles des capteurs · dimensions supposées",
+   "it": "Cavi dei sensori · misure presunte",
+   "rm": "Cabels dals sensurs · mesiras supponidas"
+  },
+  "kabel_strom5v": {
+   "de": "Kabel 5 V · Masse angenommen",
+   "en": "5 V cables · size assumed",
+   "fr": "Câbles 5 V · dimensions supposées",
+   "it": "Cavi 5 V · misure presunte",
+   "rm": "Cabels 5 V · mesiras supponidas"
+  },
+  "kabel_laden": {
+   "de": "Ladekabel innen · Masse angenommen, Lage angenommen",
+   "en": "Charging cable inside · size assumed, position assumed",
+   "fr": "Câble de charge intérieur · dimensions supposées, position supposée",
+   "it": "Cavo di carica interno · misure presunte, posizione presunta",
+   "rm": "Cabel da chargiar intern · mesiras supponidas, posiziun supponida"
+  },
+  "kabel_taster": {
+   "de": "Kabel der Taster · Masse angenommen, Lage angenommen",
+   "en": "Push button cables · size assumed, position assumed",
+   "fr": "Câbles des boutons · dimensions supposées, position supposée",
+   "it": "Cavi dei pulsanti · misure presunte, posizione presunta",
+   "rm": "Cabels da las tastas · mesiras supponidas, posiziun supponida"
+  },
+  "kabel_audio": {
+   "de": "Kabel Ton · Masse angenommen",
+   "en": "Audio cables · size assumed",
+   "fr": "Câbles audio · dimensions supposées",
+   "it": "Cavi audio · misure presunte",
+   "rm": "Cabels da tun · mesiras supponidas"
+  },
+  "kabel_usb": {
+   "de": "USB-Kabel · Masse angenommen, Lage angenommen",
+   "en": "USB cables · size assumed, position assumed",
+   "fr": "Câbles USB · dimensions supposées, position supposée",
+   "it": "Cavi USB · misure presunte, posizione presunta",
+   "rm": "Cabels USB · mesiras supponidas, posiziun supponida"
+  },
+  "kabel_luefter": {
+   "de": "Kabel Lüfter · Masse angenommen",
+   "en": "Fan cable · size assumed",
+   "fr": "Câble du ventilateur · dimensions supposées",
+   "it": "Cavo della ventola · misure presunte",
+   "rm": "Cabel dal ventilatur · mesiras supponidas"
+  },
+  "kabel_ir": {
+   "de": "Kabel IR-Modul · Masse angenommen, Lage angenommen",
+   "en": "IR module cable · size assumed, position assumed",
+   "fr": "Câble du module IR · dimensions supposées, position supposée",
+   "it": "Cavo del modulo IR · misure presunte, posizione presunta",
+   "rm": "Cabel dal modul IR · mesiras supponidas, posiziun supponida"
   }
  },
  "platten": [

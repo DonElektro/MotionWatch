@@ -42,6 +42,9 @@
 - **Nachmessen:** `Nachmessen_v7_Beta.md` im ZIP (Taster-Höhe, Moosgummi, Rastmasse, PETG-Brücken, Halt der Gaze, X1206, Gummiband rechts,
   Seitendeckel 07 Stützen?, Servos FT90M / SG90 …; Beta-2: Bandzug, Schraubhalt PETG, U-Teil im Wärmebild bis ca. 8° bei Neigen −20°,
   Lampe weiss bei +5° ca. 3,6° angeschnitten, Lichtkegel der Lampen angenommen).
+- **3D-Modell mit allen Komponenten (29.12.2026):** Bauteile, Anschlüsse, Schrauben, Einsätze und Kabel aus `Quellcode/beta7/beta7_komp_a.py` und
+  `beta7_komp_b.py`; in `gehaeuse_v7_beta_modell.json` je Teil `art` (verbaut, anschluss, geplant, kleinteil, kabel), `masse` und `lage` (woher), weitere
+  Farben eines Bauteils als `teil_von`. Druckteile unverändert. Befunde: [Dokumente/Umbauliste_v7_Komponenten.md](Dokumente/Umbauliste_v7_Komponenten.md).
 - **Prüfung (gerechnet):** alle Teile passen aufs X2D-Bett; ohne Regenhaube Kopf FT90M ±140° / ±70° ohne neue Überschneidung gegenüber v6;
   Innenhalter frei von RJ45 / USB-A. Offen: K4 (PAM8403) überschneidet das Platinenmodell um 19 mm³ (Klemmung der Nut?) – beim Probedruck ansehen.
 

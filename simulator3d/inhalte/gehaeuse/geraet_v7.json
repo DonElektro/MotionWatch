@@ -2,7 +2,7 @@
  "_hinweis": "Erzeugt von werkzeuge/gehaeuse_v7_beta.py --geraet aus gehaeuse_v7_beta.glb / gehaeuse_v7_beta_modell.json und dem Modell des Besitzers (v6_entwurf.py, Runde 12) – nicht von Hand ändern. Gehäuse v7 Beta-2 am Gerät in der Szene (gehaeuse.gd): fein = gehaeuse_v7_beta.glb, grob = gehaeuse_v7_lite.glb. Lage in Kipp-Koordinaten (m, Ursprung Kippachse auf der Pan-Achse = main.head_pitch, vorne = −Z); «verschiebung» = so weit liegt das Modell (Ursprung) neben der Kippachse.",
  "fein": {
   "datei": "gehaeuse_v7_beta.glb",
-  "sha256": "f377999593feadb21033b748d4121cc312037b32c71e112877d56404839f5729"
+  "sha256": "3a5bf69e24aeaa2cb9c21169001f5811890a13cfb406f2a2a7feebbfb67ca84f"
  },
  "grob": {
   "datei": "gehaeuse_v7_lite.glb",

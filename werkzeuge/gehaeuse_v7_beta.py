@@ -63,6 +63,12 @@ NEU_TEILE = {
     "gummiband": ("", "band", "#2a2a2a", [0.0, 0.0, 0.0], 0.0),
 }
 UMSCHALT_REGEN = ("regenhaube", "u_teil", "gummiband")
+# Alle Komponenten (Besitzer 29.12.2026): Bauteile, Anschlüsse, Kleinteile und Kabel aus beta7_komp_a.py / beta7_komp_b.py. Web und Sim
+# färben je Modell-Teil eine Farbe, darum je weitere Farbe ein eigenes Teil «<id>_2», «<id>_3» … mit «teil_von». «art»: verbaut | anschluss |
+# geplant (noch nicht verbaut) | kleinteil | kabel; «masse» / «lage»: woher (angenommen = nicht nachgemessen). pi und pca ersetzen die
+# v6-Fassung (dort beim Vereinfachen auf 0,3 mm zusammengefallen, 3-mm-Zellen). Kein cluster_qem: die Körper sind schon einfach.
+KOMP_MODULE = ("beta7_komp_a", "beta7_komp_b")
+KOMP_ARTEN = ("verbaut", "anschluss", "geplant", "kleinteil", "kabel")
 
 
 def lade(p):
@@ -84,6 +90,60 @@ def schreibe_json(p, d):
 
 
 # ---------------------------------------------------------------------------------------------------------------- 3D-Modell
+def komp_explosion(bezug, mitte):
+    """wie v6: seitlich 0,35 (Unterteil) bzw. 0,6 (Kopf) der Lage, Höhe nach der Schicht im Gerät"""
+    import numpy as np
+    if bezug == "base":
+        y = float(np.interp(mitte[1], (-0.1365, -0.1017, -0.0867, -0.05), (0.005, 0.02, 0.03, 0.062)))
+        return [round(mitte[0] * 0.35, 4), round(y, 4), round((mitte[2] - 0.0403) * 0.35, 4)]
+    return [round(mitte[0] * 0.6, 4), 0.095 if bezug == "pan" else 0.14, round(mitte[2] * 0.6, 4)]
+
+
+def baue_komponenten(teile, meta, gb, bt, org):
+    """Bauteile, Anschlüsse, Kleinteile, Kabel an das Modell hängen (pi, pca am Platz ersetzen)"""
+    import importlib
+    import numpy as np
+    import manifold3d as mf
+    platz = {t[0]: i for i, t in enumerate(teile)}
+    for mod in KOMP_MODULE:
+        for kid, k in importlib.import_module(mod).teile().items():
+            if k["art"] not in KOMP_ARTEN or k["bezug"] not in ("base", "pan", "tilt"):
+                sys.exit("%s: art / bezug unbekannt" % kid)
+            farben = {}
+            for man, col in k["stuecke"]:
+                farben.setdefault(col.lower(), []).append(man)
+            gross = sorted(farben, key=lambda c: -sum(m.volume() for m in farben[c]))   # Hauptfarbe = grösstes Volumen
+            netze = [(c, mf.Manifold.batch_boolean(farben[c], mf.OpType.Add) if len(farben[c]) > 1 else farben[c][0]) for c in gross]
+            alle = None
+            for nr, (col, man) in enumerate(netze, 1):
+                vv, ff = bt.netz(man)
+                g = gb.zu_godot(vv, org)
+                v, n, f = gb.normalen(g, ff)
+                alle = [np.minimum(alle[0], g.min(0)), np.maximum(alle[1], g.max(0))] if alle else [g.min(0), g.max(0)]
+                name = kid if nr == 1 else "%s_%d" % (kid, nr)
+                m = {"id": name, "nr": "", "gruppe": k["bezug"], "farbe": col, "aussen": False, "druck": False, "dreiecke": int(len(f)),
+                     "mitte": [round(float(x), 4) for x in (g.min(0) + g.max(0)) / 2],
+                     "groesse": [round(float(x), 4) for x in g.max(0) - g.min(0)], "art": k["art"], "masse": k["masse"], "lage": k["lage"]}
+                if nr > 1:
+                    m["teil_von"] = kid
+                eintrag = (name, v, n, f, col)
+                if name in platz:
+                    if name not in ("pi", "pca"):
+                        sys.exit("Komponente %s: Name schon vergeben" % name)
+                    m["explosion"] = meta[platz[name]]["explosion"]
+                    teile[platz[name]], meta[platz[name]] = eintrag, m
+                else:
+                    platz[name] = len(teile)
+                    teile.append(eintrag)
+                    meta.append(m)
+            ex = komp_explosion(k["bezug"], [float(x) for x in (alle[0] + alle[1]) / 2])
+            for m in meta:                                       # alle Farben eines Bauteils bleiben beisammen
+                if (m["id"] == kid or m.get("teil_von") == kid) and kid not in ("pi", "pca"):
+                    m["explosion"] = ex
+    n = [m for m in meta if m.get("art")]
+    print("  Komponenten: %d Bauteile, %d Modell-Teile, %d Dreiecke" % (sum(1 for m in n if not m.get("teil_von")), len(n), sum(m["dreiecke"] for m in n)))
+
+
 def baue_modell():
     """das v6-Modell (Bytes der unveränderten Teile) + die Beta-Teile in denselben Koordinaten (Ursprung Kippachse, Godot X = y,
     Y = z, Z = x); K1–K4 fallen als eigene Teile weg (fest im Unterteil). Explosion wie v6."""
@@ -144,6 +204,7 @@ def baue_modell():
                      "mitte": [round(float(x), 4) for x in (g.min(0) + g.max(0)) / 2],
                      "groesse": [round(float(x), 4) for x in g.max(0) - g.min(0)], "explosion": ex})
         print(f"  {name:10s} {nr or '–':2s} Beta-2: {len(f):6d} Dreiecke", flush=True)
+    baue_komponenten(teile, meta, gb, bt, org)
     gb.schreibe_glb(GLB, teile)
     with open(GLB + ".import", "w") as fh:
         fh.write('[remap]\n\nimporter="keep"\n')
@@ -388,6 +449,15 @@ def pruefe_daten(D, M=None):
                 if i not in ids:
                     p.append("schritt %s: Modell-Teil %s fehlt" % (s["nr"], i))
         named = {t.get("modell") for t in D.get("teile") or []} | set(D.get("modell_namen") or {})
+        for m in M.get("teile") or []:                           # weitere Farben eines Bauteils heissen wie das Bauteil
+            if m.get("teil_von"):
+                named.add(m["id"])
+                if m["teil_von"] not in ids:
+                    p.append("Modell-Teil %s: teil_von %s fehlt" % (m["id"], m["teil_von"]))
+            if m.get("art") and (m["art"] not in KOMP_ARTEN or not m.get("masse") or not m.get("lage")):
+                p.append("Modell-Teil %s: art / masse / lage" % m["id"])
+            if m["id"] in ("pi", "pca") and not 0.0014 <= m["groesse"][1] <= 0.0018:
+                p.append("Modell-Teil %s: Platine %.1f mm dick statt 1,6 mm" % (m["id"], m["groesse"][1] * 1000))
         for i in sorted(ids - named):
             p.append("Modell-Teil %s ohne Namen (teile.modell oder modell_namen)" % i)
         if os.path.isfile(GLB) and sha_datei(GLB) != M.get("glb_sha256"):
