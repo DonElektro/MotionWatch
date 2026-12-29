@@ -139,10 +139,12 @@ func _run() -> void:
 		root.add_child(ebene)
 		if OS.get_environment("PAUSE_SPRACHE") != "":           # von Hand: andere Sprache, auch mit Übersetzungen, die noch nicht in texte.json stehen
 			var T = load("res://scripts/i18n.gd")
-			T.t("Karte")
+			T.set_lang(OS.get_environment("PAUSE_SPRACHE"))
+			T._load()
 			if FileAccess.file_exists(OS.get_environment("PAUSE_TEXTE")):
 				T._tx.merge(JSON.parse_string(FileAccess.get_file_as_string(OS.get_environment("PAUSE_TEXTE"))))
-			T.set_lang(OS.get_environment("PAUSE_SPRACHE"))
+			T._changed()
+			print("  Sprache: ", T.t("Optionen"), " · ", T.t("Zu mir"))
 		if OS.get_environment("PAUSE_BILDER") != "":
 			await _bilder(OS.get_environment("PAUSE_BILDER"))
 		else:
