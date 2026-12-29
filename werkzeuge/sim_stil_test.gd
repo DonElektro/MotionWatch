@@ -241,9 +241,17 @@ func aussehen(was: String, root_: Node, mind := 6) -> void:
 	ok(was + ": Texte gefunden (%d)" % texte, texte >= mind)
 
 
-func _kacheln_test(punkte_kl: Array) -> void:
+func einmal_zeigen() -> void:
+	"""Nr. sim-63: eine Zeile entscheidet erst, wenn sie zum ersten Mal zu sehen ist, ob Name und Wert nebeneinander passen (seiten_inhalt.gd
+	einzeilig); für den Vergleich vorher / nachher war darum alles einmal offen"""
+	main._fold_all("open", true)
+	await wait(0.6)
 	main._fold_all("close", true)
 	await wait(0.6)
+
+
+func _kacheln_test(punkte_kl: Array) -> void:
+	await einmal_zeigen()
 	var bild_li := abbild(main.ui_root)
 	schritt("Kacheln setzen")
 	ok("Kacheln setzen", bool(main.control({"action": "set", "id": "ui_stil", "value": "kacheln"}).get("ok", true)))
@@ -427,8 +435,7 @@ func _run() -> void:
 		eq("Wahlen", JSON.stringify(c.extra.get("options")), JSON.stringify([["classic", "Klassisch"], ["apple", "Liste"], ["kacheln", "Kacheln"]]))
 	ok("Stil im Einfach-Modus", preload("res://scripts/main_einstellungen.gd").SIMPLE_MORE.has("ui_stil"))
 	await _shot("klassisch")
-	main._fold_all("close", true)
-	await wait(0.3)
+	await einmal_zeigen()
 	var punkte_kl := punkte(main.ui_root)                  # (Nr. sim-63: in der Übersicht, eine offene Seite hängt ihren Inhalt um)
 	main.UI.set_open(main.conn_body, true)
 	eq("«Verbindung» ist eine Seite", main.seiten.pfad(), ["Verbindung"])
