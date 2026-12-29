@@ -16495,6 +16495,12 @@
   "it": "Questo punto non è in Svizzera.",
   "rm": "Quest punct n’è betg en Svizra."
  },
+ "Dieser Roboter hat noch kein Spezialkönnen.": {
+  "en": "This robot has no special skill yet.",
+  "fr": "Ce robot n’a pas encore de talent spécial.",
+  "it": "Questo robot non ha ancora un’abilità speciale.",
+  "rm": "Quest robot n’ha anc nagina abilitad speziala."
+ },
  "Dieses Abenteuer kommt mit einer nächsten Version.": {
   "en": "This adventure comes with a next version.",
   "fr": "Cette aventure arrive avec une prochaine version.",
@@ -20602,6 +20608,12 @@
   "it": "Non è scappato. È andato a cercare aiuto – e Toni era già via.",
   "rm": "El n'è betg fugì. El ha prendì agid – e Toni era gia davent.",
   "?": "rm: Neubau-Texte 22.11.2026 (Korrekturlesen)"
+ },
+ "Er kann gerade nicht springen.": {
+  "en": "It cannot jump right now.",
+  "fr": "Il ne peut pas sauter pour le moment.",
+  "it": "Al momento non può saltare.",
+  "rm": "El na po gist betg siglir."
  },
  "Er klopft vorsichtig am Fels. «Kristalle findet man, wo Quarzbänder sind.»": {
   "en": "He knocks carefully on the rock. «You find crystals where there are bands of quartz.»",
@@ -25482,6 +25494,18 @@
   "it": "Peso e spazio",
   "rm": "Paisa e plaz"
  },
+ "Gewicht, Kraft und Tempo wachsen mit. 4 × ist rund 64-mal so schwer. Bei 1 × ohne Power-Mode ist alles so echt wie bisher.": {
+  "en": "Weight, strength and speed grow with it. 4 × is about 64 times as heavy. At 1 × without power mode everything is as real as before.",
+  "fr": "Le poids, la force et la vitesse augmentent aussi. 4 × est environ 64 fois plus lourd. À 1 × sans mode Power, tout reste aussi réel qu’avant.",
+  "it": "Peso, forza e velocità crescono insieme. 4 × pesa circa 64 volte di più. A 1 × senza modalità Power tutto resta reale come prima.",
+  "rm": "Pais, forza e tempo creschan cun el. 4 × è var 64 giadas uschè grev. Tar 1 × senza modus Power è tut uschè real sco fin ussa."
+ },
+ "Gewicht, Kraft und Tempo wachsen mit. Er steht danach neu am Start.": {
+  "en": "Weight, strength and speed grow with it. It then stands at the start again.",
+  "fr": "Le poids, la force et la vitesse augmentent aussi. Il se retrouve ensuite au départ.",
+  "it": "Peso, forza e velocità crescono insieme. Poi riparte dall’inizio.",
+  "rm": "Pais, forza e tempo creschan cun el. Suenter stat el puspè a la partenza."
+ },
  "Gewindeeinsatz M3 × 5,7 einschmelzen (6 Deckel-Dome, 2 Zwischenboden-Klötze, 4 Akkuklappen-Dome von unten)": {
   "en": "Melt in threaded insert M3 × 5.7 (6 lid bosses, 2 shelf blocks, 4 battery hatch bosses from below)",
   "fr": "Insérer à chaud l'insert M3 × 5,7 (6 dômes couvercle, 2 blocs plancher, 4 dômes trappe par-dessous)",
@@ -26489,6 +26513,12 @@
   "it": "Altezza",
   "rm": "Grondezza"
  },
+ "Grösse %d ×": {
+  "en": "Size %d ×",
+  "fr": "Taille %d ×",
+  "it": "Grandezza %d ×",
+  "rm": "Grondezza %d ×"
+ },
  "Grösse %s": {
   "en": "size %s",
   "fr": "taille %s",
@@ -26501,6 +26531,12 @@
   "fr": "Taille (boîte englobante) : %s mm",
   "it": "Dimensioni (ingombro): %s mm",
   "rm": "Grondezza (bounding box): %s mm"
+ },
+ "Grösse 1 × / 2 × / 4 ×": {
+  "en": "Size 1 × / 2 × / 4 ×",
+  "fr": "Taille 1 × / 2 × / 4 ×",
+  "it": "Grandezza 1 × / 2 × / 4 ×",
+  "rm": "Grondezza 1 × / 2 × / 4 ×"
  },
  "Grösse prüfen": {
   "en": "Check size",
@@ -26519,6 +26555,12 @@
   "fr": "Taille et masses",
   "it": "Dimensioni e masse",
   "rm": "Grondezza e massas"
+ },
+ "Grösse und Power-Mode": {
+  "en": "Size and power mode",
+  "fr": "Taille et mode Power",
+  "it": "Grandezza e modalità Power",
+  "rm": "Grondezza e modus Power"
  },
  "Grösse: klein · mittel · gross (Klick = nächste)": {
   "en": "Size: small · medium · large (click = next)",
@@ -45342,6 +45384,24 @@
   "it": "Fermata dell'autopostale presso la cappella di San Teodulo",
   "rm": "Fermada da l'auto da posta sper la chaplutta Son Jodern"
  },
+ "Power-Mode": {
+  "en": "Power mode",
+  "fr": "Mode Power",
+  "it": "Modalità Power",
+  "rm": "Modus Power"
+ },
+ "Power-Mode aus": {
+  "en": "Power mode off",
+  "fr": "Mode Power désactivé",
+  "it": "Modalità Power disattivata",
+  "rm": "Modus Power deactivà"
+ },
+ "Power-Mode ein": {
+  "en": "Power mode on",
+  "fr": "Mode Power activé",
+  "it": "Modalità Power attivata",
+  "rm": "Modus Power activà"
+ },
  "Power-ups: Die lila Kugel ist ein Unsichtbar-Trank (9 s fast unsichtbar), die gelbe ein Turbo (7 s schneller, aber lauter).": {
   "en": "Power-ups: the purple ball is an invisibility potion (9 s almost invisible), the yellow one a turbo (7 s faster, but louder).",
   "fr": "Power-ups : la boule violette est une potion d’invisibilité (9 s presque invisible), la jaune un turbo (7 s plus rapide, mais plus bruyant).",
@@ -46680,6 +46740,12 @@
   "fr": "Rouler en anneau",
   "it": "Rotolare ad anello",
   "rm": "Rullar en il rintg"
+ },
+ "Ring rollen / öffnen": {
+  "en": "Roll up / open the ring",
+  "fr": "Fermer / ouvrir l’anneau",
+  "it": "Chiudere / aprire l’anello",
+  "rm": "Serrar / avrir l’anè"
  },
  "Ring rund ums Gerät (8 m)": {
   "en": "Ring around the device (8 m)",
@@ -50713,6 +50779,12 @@
   "it": "Blocco",
   "rm": "Bloccada"
  },
+ "Spezialkönnen": {
+  "en": "Special skill",
+  "fr": "Talent spécial",
+  "it": "Abilità speciale",
+  "rm": "Abilitad speziala"
+ },
  "SPI0 + I2C 0x40, GPIO 7 / 23 / 24 (Kabel MX1.25 10-polig)": {
   "en": "SPI0 + I2C 0x40, GPIO 7 / 23 / 24 (cable MX1.25 10-pin)",
   "fr": "SPI0 + I2C 0x40, GPIO 7 / 23 / 24 (câble MX1.25 10 broches)",
@@ -51232,6 +51304,12 @@
   "fr": "Sauter",
   "it": "Saltare",
   "rm": "Siglir"
+ },
+ "Springen (Power-Mode)": {
+  "en": "Jump (power mode)",
+  "fr": "Sauter (mode Power)",
+  "it": "Saltare (modalità Power)",
+  "rm": "Siglir (modus Power)"
  },
  "Springen setzt einen Test-Spielstand (eigene Datei) – dein echter Spielstand bleibt unberührt.": {
   "en": "Jumping sets a test progress (own file) – your real progress stays untouched.",
@@ -52741,6 +52819,12 @@
   "it": "A prova di tempesta",
   "rm": "Franc da tempesta",
   "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+ },
+ "Stärkere und schnellere Antriebe, die Gelenke leuchten": {
+  "en": "Stronger and faster drives, the joints glow",
+  "fr": "Moteurs plus forts et plus rapides, les articulations s’illuminent",
+  "it": "Motori più forti e veloci, le articolazioni si illuminano",
+  "rm": "Motors pli ferms e pli svelts, las giugadiras sglischan"
  },
  "stärkerer Motor (für über 40 kg)": {
   "en": "stronger motor (for over 40 kg)",
@@ -61630,6 +61714,12 @@
   "it": "A piedi con la lampada frontale. Maggie è con te – {k} = guida Maggie, il personaggio segue. Esc = ritorno al campo.",
   "rm": "A pe cun la lampa da frunt. Maggie è tar tai – {k} = manar Maggie, la figura suonda. Esc = enavos al champ."
  },
+ "Zu gross für den Gang: er startet draussen vor der Höhle.": {
+  "en": "Too big for the passage: it starts outside the cave.",
+  "fr": "Trop grand pour le couloir : il démarre dehors, devant la grotte.",
+  "it": "Troppo grande per il corridoio: parte fuori, davanti alla grotta.",
+  "rm": "Memia grond per il corridor: el parta ordador, davant la tauna."
+ },
  "Zu gross für MoveEye (höchstens 100 MB) – bitte auf dem PC oder einem USB-Stick sichern.": {
   "en": "Too big for MoveEye (at most 100 MB) – please back up on the PC or a USB stick.",
   "fr": "Trop grand pour MoveEye (100 Mo au maximum) – veuillez sauvegarder sur le PC ou une clé USB.",
@@ -62094,6 +62184,12 @@
   "it": "Salta alla prossima meta",
   "rm": "Siglir a la proxima finamira",
   "?": "rm: Bergkristall-Gameplay 29.11.2026 (Korrekturlesen)"
+ },
+ "Zum Springen zuerst den Power-Mode einschalten.": {
+  "en": "Switch on power mode first to jump.",
+  "fr": "Pour sauter, activez d’abord le mode Power.",
+  "it": "Per saltare attiva prima la modalità Power.",
+  "rm": "Per siglir l’emprim activar il modus Power."
  },
  "Zum versteckten Tal": {
   "en": "To the hidden valley",
