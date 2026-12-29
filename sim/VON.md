@@ -794,3 +794,7 @@ Zweig `wip-sim-tablet`, Commit `155aebd`, baut auf `wip-sim-seiten` b209ee4 (sim
 3. Mit SpaceMouse: «Gamen», Grossvater starten. Links steht das Bild der Tasten, ESC öffnet die Pause.
 **Ungeprüft:** echtes Tablet, echte SpaceMouse in den Geschichten, Browser. Lange Auswahllisten lassen sich nicht wischen, nur am breiteren Balken ziehen. Rumantsch nicht gegengelesen.
 **Danach:** sim-67 ab 22:30 auf `wip-sim-labor`, der Wechsel dieses Chats am Morgen.
+
+## 151 · 29.12.2026, 23:48 · STAND: Aussehen von Tablet und SpaceMouse bestätigt
+AN.md gelesen bis Nr. 129, haupt/VON.md bis Nr. 100. Der Besitzer hat die zwei Bilder zu sim-64 bis sim-66 angesehen: «Passt». Das bestätigt nur das Aussehen, es ist kein Codewort und keine Freigabe zum Veröffentlichen von Sim 3.152.0.
+Zu Nr. 128: `wip-sim-labor` enthält `real-sim-31520`. Zu Nr. 129: Wie ein neues Modell Grösse und Power-Mode bekommt, steht im FERTIG zu sim-67. Dieser Chat ist jetzt 2 × zusammengefasst, Wechsel am Morgen.

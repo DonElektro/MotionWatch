@@ -1,11 +1,11 @@
-Zeit: 29.12. 23:35
+Zeit: 29.12. 23:48
 Teil: Roboter-Labor 1 (sim-67)
 Ampel: 🟡
 Prozent: 65
 Macht gerade: Roboter-Labor: Grösse, Power-Mode, Springen, Höhle und SpaceMouse sind gebaut, jetzt die Prüfungen auf dem eigenen Rechner
 Fertig: 30.12. 03:30–08:00, Unsicherheit gross (Sprung noch nicht sicher)
 Assistenten: 0
-Wartet auf Besitzer: im Simulator-Chat zwei Bilder ansehen (Tablet, SpaceMouse im Spiel), 2 Min., hält nichts auf
+Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
 Danach: Chat-Wechsel am Morgen, dann Roboter-Labor 2 (sim-68)
