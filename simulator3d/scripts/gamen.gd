@@ -24,7 +24,6 @@ var _ebene: CanvasLayer            # Startbild
 var _bereit := false
 var _offen := false                # fenster_zeigen(true): alles kurz zurück
 var _ruht := "-"                   # solange start_wahl noch genau das ist, gilt «testen» (ohne != "")
-var _war := false
 var _vorher := {}                  # was vor dem Verstecken zu sehen war
 var _spiel_war := ""
 var _leer := 0.0
@@ -202,11 +201,12 @@ func _process(dt: float) -> void:
 		_offen = false
 	_spiel_war = sp
 	var w := versteckt()
-	if w != _war:
-		_war = w
-		_rahmen(w)
 	if w:
+		if _vorher.is_empty():
+			_verstecken()
 		_halten()
+	elif not _vorher.is_empty() and not (main.tv != null and main.tv.on) and (sp == "" or _offen):
+		_zurueckgeben()                                     # (im TV-Modus und mitten im Spiel noch nicht: erst danach)
 	_messung(sp)
 	_leiste(sp)
 	_controller()
@@ -231,20 +231,20 @@ func _anderes() -> bool:
 
 
 # ---- der Rahmen ------------------------------------------------------------------------------------------------------------
-func _rahmen(w: bool) -> void:
-	if w:
-		if _vorher.is_empty():
-			_vorher = {"panel": main.ui_root.visible or (main.handy != null and main.handy.on), "handy_sim": main.phone.visible}
-		if main.handy != null and main.handy.on:
-			main.handy.ruhig()
-	elif not (main.tv != null and main.tv.on):               # (der TV-Modus deckt alles zu, danach geht das Gamen weiter)
-		var v := _vorher
-		_vorher = {}
-		if main.handy != null and main.handy.on:
-			return
-		main.phone.visible = bool(v.get("handy_sim", false))
-		if spiel() == "" or _offen:
-			main.show_panel(_offen or bool(v.get("panel", true)))
+func _verstecken() -> void:
+	_vorher = {"panel": main.ui_root.visible or (main.handy != null and main.handy.on), "handy_sim": main.phone.visible}
+	if main.handy != null and main.handy.on:
+		main.handy.ruhig()
+
+
+func _zurueckgeben() -> void:
+	"""alles genau wie vor dem Gamen; mit «Fenster zeigen» das Bedienfeld auf jeden Fall"""
+	var v := _vorher
+	_vorher = {}
+	if main.handy != null and main.handy.on:
+		return
+	main.phone.visible = bool(v.get("handy_sim", false))
+	main.show_panel(_offen or bool(v.get("panel", true)))
 
 
 func _halten() -> void:
