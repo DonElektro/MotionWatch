@@ -289,10 +289,14 @@ func _maggie() -> void:
 	st.control({"do": "region", "id": "herbst"})
 	pruef(await _bis(func(): return str(st.phase) == "region" and st.spieler() != null, 200.0), "Maggie läuft", st.phase)
 	await _warte(1.0)
-	for i in 3:
+	for i in 3:                                              # die Karte zur Etappe: «Los!» (wie der Spieler)
+		await _bis(func(): return st._card != null and is_instance_valid(st._card) and not st._card.is_queued_for_deletion(), 4.0)
 		if st._card == null or not is_instance_valid(st._card):
 			break
-		st._press_primary()
+		for b in st._card.find_children("*", "Button", true, false):
+			if b.text == T("Los!"):
+				b.pressed.emit()
+				break
 		await _bis(func(): return str(st.phase) == "region" and st._hud.visible, 30.0)
 		await _warte(0.5)
 	pruef(st._hud.visible, "Maggie: das Bild zum Spielen")

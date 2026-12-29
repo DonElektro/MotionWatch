@@ -1220,6 +1220,13 @@ func _leiste_gamen(dt: float) -> void:
 			_knoepfe[k].remove_theme_font_size_override("font_size")
 	_msg.custom_minimum_size.x = minf(420.0, story._bild_b() - 24.0) if an else 420.0
 	_unten.offset_bottom = -64.0 if not an or story._unten_h() > 0.0 else -16.0
+	var rechts: float = 1.0 if an and story._quer() else 0.5
+	if _unten.anchor_left != rechts:
+		_unten.grow_horizontal = Control.GROW_DIRECTION_BEGIN if rechts == 1.0 else Control.GROW_DIRECTION_BOTH
+		_unten.anchor_left = rechts
+		_unten.anchor_right = rechts
+		_unten.offset_right = -8.0 if rechts == 1.0 else 0.0
+		_unten.offset_left = _unten.offset_right
 	if not an:
 		_bar.visible = true
 		return

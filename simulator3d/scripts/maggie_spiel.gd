@@ -318,7 +318,9 @@ func _process(dt: float) -> void:
 	var h = hund()
 	knopf.visible = str(story.phase) in story.WALK and h != null and h.hund != null and not bool(story.demo) and not _zwei_aktiv() \
 			and bool(story._hud.visible) and (not story._gamen() or story.GA.finger(main))   # Nr. sim-62: beim Gamen am PC die Taste
-	var y := -210.0 if story._gamen() and story._schmal() else -96.0   # (Handy hoch: über Maggies Knöpfen)
+	var y := -96.0
+	if story._gamen() and story._bild_b() < 1100.0:        # (Handy: über Maggies Knöpfen)
+		y = -210.0 if story._schmal() else (-112.0 if story._quer() else -160.0)
 	knopf.offset_top = y
 	knopf.offset_bottom = y + 44.0 if y < -100.0 else -48.0
 	if knopf.visible:

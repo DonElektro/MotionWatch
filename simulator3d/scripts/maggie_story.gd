@@ -1673,7 +1673,12 @@ func _schmal() -> bool:
 
 func _unten_h() -> float:
 	"""so viel höher stehen Tipp und Schild, wenn unten zwei Reihen Platz brauchen (Schutzding, darüber Maggies Knöpfe)"""
-	return 0.0 if _bild_b() >= 1100.0 else (24.0 if _schmal() else 48.0)
+	return 0.0 if _bild_b() >= 830.0 else (24.0 if _schmal() else 48.0)
+
+
+func _quer() -> bool:
+	"""Handy quer: Schutzding links, Maggies Knöpfe rechts daneben, der Knopf «Maggie» darüber"""
+	return _bild_b() >= 830.0 and _bild_b() < 1100.0
 
 
 func _naechste_aufgabe(g: Array) -> String:
