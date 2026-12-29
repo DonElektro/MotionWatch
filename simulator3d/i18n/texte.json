@@ -3563,6 +3563,264 @@
   "it": "? mancato",
   "rm": "? surveis"
  },
+ "Anzeigen beim Gamen": {
+  "en": "Displays while playing",
+  "fr": "Affichages pendant le jeu",
+  "it": "Indicazioni durante il gioco",
+  "rm": "Indicaziuns durant il gieu"
+ },
+ "Automatisch: nur wenn nötig, zum Beispiel bei einem neuen Ziel oder wenn du stehen bleibst. Untertitel und Warnungen bleiben immer.": {
+  "en": "Automatic: only when needed, for example with a new goal or when you stand still. Subtitles and warnings always stay.",
+  "fr": "Automatique : seulement si nécessaire, par exemple pour un nouveau but ou quand tu t’arrêtes. Les sous-titres et les alertes restent toujours.",
+  "it": "Automatico: solo se serve, per esempio con una nuova meta o quando ti fermi. Sottotitoli e avvisi restano sempre.",
+  "rm": "Automatic: mo sche necessari, per exempel tar ina nova finamira u sche ti ta fermas. Sutitels ed avertiments restan adina."
+ },
+ "Beendet das Spiel und zeigt den ganzen Simulator.": {
+  "en": "Ends the game and shows the whole simulator.",
+  "fr": "Termine le jeu et affiche tout le simulateur.",
+  "it": "Termina il gioco e mostra tutto il simulatore.",
+  "rm": "Terminescha il gieu e mussa l’entir simulatur."
+ },
+ "Beim Spielen ist nur das Spiel im Bild.": {
+  "en": "While playing, only the game is on screen.",
+  "fr": "Pendant le jeu, seul le jeu est à l’écran.",
+  "it": "Mentre giochi, sullo schermo c’è solo il gioco.",
+  "rm": "Durant giugar è mo il gieu en il maletg."
+ },
+ "Bewegung reduzieren": {
+  "en": "Reduce motion",
+  "fr": "Réduire les animations",
+  "it": "Ridurre il movimento",
+  "rm": "Reducir il moviment"
+ },
+ "Blinki im Rundgang zeigen": {
+  "en": "Show Blinki in the tour",
+  "fr": "Afficher Blinki dans la visite",
+  "it": "Mostra Blinki nel tour",
+  "rm": "Mussar Blinki en il gir"
+ },
+ "Das Spiel endet zuerst, dein Stand bleibt gespeichert. Danach wählst du, wer spielt.": {
+  "en": "The game ends first, your progress stays saved. Then you choose who plays.",
+  "fr": "Le jeu s’arrête d’abord, ta progression reste enregistrée. Ensuite, tu choisis qui joue.",
+  "it": "Prima il gioco finisce, i tuoi progressi restano salvati. Poi scegli chi gioca.",
+  "rm": "L’emprim finescha il gieu, tes stadi resta memorisà. Suenter tschernas ti tgi che gioga."
+ },
+ "Der Simulator merkt sich die Wahl. Wechseln geht jederzeit in der Pause oder im Menü.": {
+  "en": "The simulator remembers your choice. You can switch at any time in the pause or in the menu.",
+  "fr": "Le simulateur retient ton choix. Tu peux changer à tout moment dans la pause ou dans le menu.",
+  "it": "Il simulatore ricorda la scelta. Puoi cambiare in ogni momento nella pausa o nel menu.",
+  "rm": "Il simulatur sa regorda da la tscherna. Midar pos ti da tut temp en la pausa u en il menu."
+ },
+ "Der Simulator mit Bedienfeld, Kameras und Messungen.": {
+  "en": "The simulator with control panel, cameras and measurements.",
+  "fr": "Le simulateur avec panneau de commande, caméras et mesures.",
+  "it": "Il simulatore con pannello di controllo, telecamere e misurazioni.",
+  "rm": "Il simulatur cun panel da controlla, cameras e mesiraziuns."
+ },
+ "Ein": {
+  "en": "On",
+  "fr": "Activé",
+  "it": "Acceso",
+  "rm": "Activà"
+ },
+ "Empfindlichkeit beim Umschauen": {
+  "en": "Sensitivity when looking around",
+  "fr": "Sensibilité du regard",
+  "it": "Sensibilità nel guardarsi intorno",
+  "rm": "Sensibladad cun guardar enturn"
+ },
+ "Fenster des Simulators zeigen": {
+  "en": "Show the windows of the simulator",
+  "fr": "Afficher les fenêtres du simulateur",
+  "it": "Mostra le finestre del simulatore",
+  "rm": "Mussar las fanestras dal simulatur"
+ },
+ "Für diesen Ort gibt es keine Karte.": {
+  "en": "There is no map of this place.",
+  "fr": "Il n’y a pas de carte de ce lieu.",
+  "it": "Non c’è una mappa di questo luogo.",
+  "rm": "Per quest lieu na datti nagina charta."
+ },
+ "Gamen": {
+  "en": "Play",
+  "fr": "Jouer",
+  "it": "Gioca",
+  "rm": "Giugar"
+ },
+ "Geschichten, Entdecken und Frei erkunden. Nur das Spiel, ohne Menüs am Rand.": {
+  "en": "Stories, discovering and free exploring. Just the game, no menus at the edge.",
+  "fr": "Histoires, découvertes et exploration libre. Rien que le jeu, sans menus sur les bords.",
+  "it": "Storie, scoperte ed esplorazione libera. Solo il gioco, senza menu ai bordi.",
+  "rm": "Istorgias, scuvrir ed explorar libramain. Mo il gieu, senza menus a l’ur."
+ },
+ "Gilt beim «Gamen». Unter «MoveEye testen» siehst du immer alle Anzeigen.": {
+  "en": "Applies to “Gaming”. Under “Test MoveEye” you always see all displays.",
+  "fr": "Vaut pour « Jouer ». Sous « Tester MoveEye », tu vois toujours tous les affichages.",
+  "it": "Vale per «Giocare». In «Provare MoveEye» vedi sempre tutti gli indicatori.",
+  "rm": "Vala per «Giugar». Sut «Testar MoveEye» vesas ti adina tut las indicaziuns."
+ },
+ "Hier gibt es keine Karte.": {
+  "en": "There is no map here.",
+  "fr": "Ici, il n’y a pas de carte.",
+  "it": "Qui non c’è nessuna mappa.",
+  "rm": "Qua na datti nagina charta."
+ },
+ "Immer": {
+  "en": "Always",
+  "fr": "Toujours",
+  "it": "Sempre",
+  "rm": "Adina"
+ },
+ "In der Hütte gibt es keine Karte.": {
+  "en": "There is no map inside the hut.",
+  "fr": "Dans la cabane, il n’y a pas de carte.",
+  "it": "Nella capanna non c’è nessuna mappa.",
+  "rm": "En la chamona na datti nagina charta."
+ },
+ "In diesem Spiel gibt es keinen Spielstand.": {
+  "en": "This game has no save slot.",
+  "fr": "Ce jeu n’a pas de sauvegarde.",
+  "it": "Questo gioco non ha salvataggi.",
+  "rm": "En quest gieu na datti nagin stadi da gieu."
+ },
+ "Kraft, Hunger, Durst und Kälte wie in echt": {
+  "en": "Strength, hunger, thirst and cold as in real life",
+  "fr": "Force, faim, soif et froid comme en vrai",
+  "it": "Forza, fame, sete e freddo come nella realtà",
+  "rm": "Forza, fom, said e fraid sco en realitad"
+ },
+ "Letzter Speicherpunkt: %s": {
+  "en": "Last save point: %s",
+  "fr": "Dernier point de sauvegarde : %s",
+  "it": "Ultimo punto di salvataggio: %s",
+  "rm": "Ultim punct da memorisaziun: %s"
+ },
+ "Menü-Klicks": {
+  "en": "Menu clicks",
+  "fr": "Clics du menu",
+  "it": "Clic del menu",
+  "rm": "Clics dal menu"
+ },
+ "MoveEye misst: %s": {
+  "en": "MoveEye is measuring: %s",
+  "fr": "MoveEye mesure : %s",
+  "it": "MoveEye misura: %s",
+  "rm": "MoveEye mesira: %s"
+ },
+ "MoveEye testen": {
+  "en": "Test MoveEye",
+  "fr": "Tester MoveEye",
+  "it": "Prova MoveEye",
+  "rm": "Testar MoveEye"
+ },
+ "N": {
+  "en": "N",
+  "fr": "N",
+  "it": "N",
+  "rm": "N"
+ },
+ "Nur das Spiel, ohne Bedienfeld und Fenster. Zurück: im Spielbereich ✕, dann «MoveEye testen».": {
+  "en": "Just the game, without control panel and windows. Back: ✕ on the play screen, then «Test MoveEye».",
+  "fr": "Rien que le jeu, sans panneau de commande ni fenêtres. Retour : ✕ dans l’espace de jeu, puis «Tester MoveEye».",
+  "it": "Solo il gioco, senza pannello di controllo e finestre. Indietro: ✕ nell’area di gioco, poi «Prova MoveEye».",
+  "rm": "Mo il gieu, senza panel da controlla e fanestras. Enavos: ✕ en il champ da gieu, lura «Testar MoveEye»."
+ },
+ "Näher": {
+  "en": "Closer",
+  "fr": "Plus près",
+  "it": "Più vicino",
+  "rm": "Pli datiers"
+ },
+ "Optionen": {
+  "en": "Options",
+  "fr": "Options",
+  "it": "Opzioni",
+  "rm": "Opziuns"
+ },
+ "Speichern und zur Auswahl": {
+  "en": "Save and go to the selection",
+  "fr": "Enregistrer et choisir",
+  "it": "Salva e vai alla scelta",
+  "rm": "Memorisar ed ir a la tscherna"
+ },
+ "Startet in": {
+  "en": "Starts in",
+  "fr": "Démarre dans",
+  "it": "Si avvia in",
+  "rm": "Cumenza en"
+ },
+ "Sticks tauschen": {
+  "en": "Swap sticks",
+  "fr": "Inverser les sticks",
+  "it": "Scambia gli stick",
+  "rm": "Sbarattar ils sticks"
+ },
+ "Ultra": {
+  "en": "Ultra",
+  "fr": "Ultra",
+  "it": "Ultra",
+  "rm": "Ultra"
+ },
+ "Unter der Erde hilft keine Karte.": {
+  "en": "Underground, no map helps.",
+  "fr": "Sous terre, aucune carte n’aide.",
+  "it": "Sotto terra nessuna mappa aiuta.",
+  "rm": "Sut terra na gida nagina charta."
+ },
+ "Vibration": {
+  "en": "Vibration",
+  "fr": "Vibration",
+  "it": "Vibrazione",
+  "rm": "Vibraziun"
+ },
+ "Was möchtest du machen?": {
+  "en": "What would you like to do?",
+  "fr": "Que veux-tu faire ?",
+  "it": "Che cosa vuoi fare?",
+  "rm": "Tge vuls far?"
+ },
+ "Weiter weg": {
+  "en": "Farther away",
+  "fr": "Plus loin",
+  "it": "Più lontano",
+  "rm": "Pli lontan"
+ },
+ "Wie das System": {
+  "en": "Like the system",
+  "fr": "Comme le système",
+  "it": "Come il sistema",
+  "rm": "Sco il sistem"
+ },
+ "Ziel, Kompass und Zusätze im Spiel. «Automatisch» zeigt sie nur, wenn du sie brauchst.": {
+  "en": "Goal, compass and extras in the game. «Automatic» shows them only when you need them.",
+  "fr": "But, boussole et compléments dans le jeu. «Automatique» ne les montre que si tu en as besoin.",
+  "it": "Obiettivo, bussola ed extra nel gioco. «Automatico» li mostra solo quando ti servono.",
+  "rm": "Finamira, cumpass ed extras en il gieu. «Automatic» als mussa mo sche ti als dovras."
+ },
+ "Ziel, Kompass und mehr": {
+  "en": "Goal, compass and more",
+  "fr": "But, boussole et plus",
+  "it": "Meta, bussola e altro",
+  "rm": "Finamira, cumpass e dapli"
+ },
+ "Zu mir": {
+  "en": "To me",
+  "fr": "Vers moi",
+  "it": "Da me",
+  "rm": "Tar mai"
+ },
+ "Zu «Gamen»": {
+  "en": "Go to “Gaming”",
+  "fr": "Vers « Jouer »",
+  "it": "Vai a «Giocare»",
+  "rm": "Tar «Giugar»"
+ },
+ "Zu «MoveEye testen»": {
+  "en": "Go to “Test MoveEye”",
+  "fr": "Vers « Tester MoveEye »",
+  "it": "Vai a «Provare MoveEye»",
+  "rm": "Tar «Testar MoveEye»"
+ },
  "[LB]": {
   "en": "[LB]",
   "fr": "[LB]",
@@ -42848,6 +43106,12 @@
   "it": "Solo immagini con riquadri, nessun dato cartografico. Addestrare p. es. con: yolo detect train data=data.yaml model=yolov8n.pt",
   "rm": "Mo datas da maletgs cun rom, naginas datas da chartas. Trenar p. ex. cun: yolo detect train data=data.yaml model=yolov8n.pt"
  },
+ "nur das Spiel, ohne Leisten": {
+  "en": "just the game, without bars",
+  "fr": "rien que le jeu, sans barres",
+  "it": "solo il gioco, senza barre",
+  "rm": "mo il gieu, senza travs"
+ },
  "nur der Alltag auf dem Campingplatz": {
   "en": "only everyday life at the campsite",
   "fr": "seulement la vie du camping",
@@ -62522,6 +62786,12 @@
   "it": "«Esperto» attivato – Chiaro / scuro / luce rossa si trova sotto Sistema → Grafica.",
   "rm": "«Expert» activà – Cler / stgir / glisch cotschna è sut Sistem → Grafica."
  },
+ "«Gamen» zeigt nur das Spiel, ohne Bedienfeld, Leisten und Fenster. «MoveEye testen» ist der ganze Simulator. Der Simulator merkt sich die Wahl und wechselt gleich.": {
+  "en": "«Play» shows only the game, without control panel, bars and windows. «Test MoveEye» is the whole simulator. The simulator remembers the choice and switches at once.",
+  "fr": "«Jouer» ne montre que le jeu, sans panneau de commande, barres ni fenêtres. «Tester MoveEye» est le simulateur complet. Le simulateur retient le choix et change aussitôt.",
+  "it": "«Gioca» mostra solo il gioco, senza pannello di controllo, barre e finestre. «Prova MoveEye» è il simulatore completo. Il simulatore ricorda la scelta e cambia subito.",
+  "rm": "«Giugar» mussa mo il gieu, senza panel da controlla, travs e fanestras. «Testar MoveEye» è l’entir simulatur. Il simulatur sa regorda da la tscherna e mida immediat."
+ },
  "«Gegenstände» öffnen": {
   "en": "Open «Things»",
   "fr": "Ouvrir «Objets»",
@@ -62565,6 +62835,12 @@
   "it": "«Alto» (e il ritorno da «Alto») riavvia il simulatore. Automatico, Lite e Normale hanno effetto subito.",
   "rm": "«Aut» (e enavos da «Aut») reaviva il simulatur. Automatic, Lite e Normal agischan immediat."
  },
+ "«Hoch» und «Ultra» starten den Simulator neu. Du findest sie unter «MoveEye testen».": {
+  "en": "“High” and “Ultra” restart the simulator. You find them under “Test MoveEye”.",
+  "fr": "« Élevé » et « Ultra » redémarrent le simulateur. Tu les trouves sous « Tester MoveEye ».",
+  "it": "«Alto» e «Ultra» riavviano il simulatore. Li trovi in «Provare MoveEye».",
+  "rm": "«Aut» ed «Ultra» reaviain il simulatur. Ti chattas els sut «Testar MoveEye»."
+ },
  "«Ich habe es ihm versprochen.» – Was hat er versprochen?": {
   "en": "«I promised him.» – What did he promise?",
   "fr": "«Je le lui ai promis.» – Qu’a-t-il promis ?",
@@ -62601,6 +62877,12 @@
   "fr": "«Là-haut sur l'arête ça se couvre. Fais attention à la météo.»",
   "it": "«Su in cresta si sta coprendo. Attento al tempo.»",
   "rm": "«Si sin la creesta sa stgirenta. Fa attenziun a l'aura.»"
+ },
+ "«Orientierung» steht auf schwer: ohne Karte.": {
+  "en": "“Orientation” is set to hard: no map.",
+  "fr": "« Orientation » est sur difficile : pas de carte.",
+  "it": "«Orientamento» è su difficile: senza mappa.",
+  "rm": "«Orientaziun» è sin grev: senza charta."
  },
  "«Ruhig»: höchstens 4 Besucher aufs Mal, gut halb so oft, wenige Leute im Hintergrund. «Normal»: wie früher. «Belebt»: mehr Besuch und mehr Leute. Testläufe, Geschichten und Spiele bleiben immer gleich.": {
   "en": "“Quiet”: at most 4 visitors at a time, a good half as often, few people in the background. “Normal”: as before. “Busy”: more visitors and more people. Test runs, stories and games always stay the same.",
