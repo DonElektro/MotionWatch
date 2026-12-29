@@ -1,0 +1,1548 @@
+{
+ "_info": "Erzähler und {bezug}: vorgesprochen mit Piper (werkzeuge/stimmen/stimmen.py), nur Deutsch.",
+ "stimmen": {
+  "erzaehler": "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/de/de_DE/thorsten/high/de_DE-thorsten-high",
+  "grossvater": "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/de/de_DE/thorsten/high/de_DE-thorsten-high",
+  "lia": "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/de/de_DE/kerstin/low/de_DE-kerstin-low",
+  "blinki": "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/de/de_DE/thorsten_emotional/medium/de_DE-thorsten_emotional-medium",
+  "toni": "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/de/de_DE/thorsten_emotional/medium/de_DE-thorsten_emotional-medium",
+  "figur_w": "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/de/de_DE/thorsten/high/de_DE-thorsten-high",
+  "figur_m": "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/de/de_DE/thorsten/high/de_DE-thorsten-high"
+ },
+ "lizenz": "Piper (MIT); die Lizenz jeder Stimme steht in ihrer MODEL_CARD (hier als MODEL_CARD_<rolle>.txt dabei)",
+ "zeilen": {
+  "Die Alp Tschuggen. Regen seit Mittag.": {
+   "datei": "724a4aa0e100.ogg",
+   "wer": "erzaehler"
+  },
+  "1974. Am selben Tisch.": {
+   "datei": "2c70d8e0d7dd.ogg",
+   "wer": "erzaehler"
+  },
+  "2000. Am selben Tisch.": {
+   "datei": "8eba755fe93c.ogg",
+   "wer": "erzaehler"
+  },
+  "Wir kommen beide zurück, Toni. Versprochen.": {
+   "datei": "19988c9b3b80.ogg",
+   "wer": "grossvater"
+  },
+  "Der Regen hört auf. Es wird Nacht.": {
+   "datei": "7ff5c77a27f5.ogg",
+   "wer": "erzaehler"
+  },
+  "Später. Der Himmel ist klar. Unten rauscht der Bach.": {
+   "datei": "0955153153b9.ogg",
+   "wer": "erzaehler"
+  },
+  "Am Morgen.": {
+   "datei": "9fe2a394e9f8.ogg",
+   "wer": "erzaehler"
+  },
+  "Der Grat. Sturm. Und nur noch eine Hand am Fels.": {
+   "datei": "ddfbdbd48c0e.ogg",
+   "wer": "erzaehler"
+  },
+  "Drei Tage vorher.": {
+   "datei": "25f827cb2246.ogg",
+   "wer": "erzaehler"
+  },
+  "Die Karte des Grossvaters führt in die Bachschlucht unter der Alp.": {
+   "datei": "a25cc564c518.ogg",
+   "wer": "erzaehler"
+  },
+  "Die Karte des Vaters führt in die Bachschlucht unter der Alp.": {
+   "datei": "0fd96dc8f6a8.ogg",
+   "wer": "erzaehler"
+  },
+  "Wo der Bach zum ersten Mal fällt.": {
+   "datei": "a4a2d0aa6832.ogg",
+   "wer": "erzaehler"
+  },
+  "1974. Genau hier.": {
+   "datei": "258736a5d93f.ogg",
+   "wer": "erzaehler"
+  },
+  "2000. Genau hier.": {
+   "datei": "52bd3b273068.ogg",
+   "wer": "erzaehler"
+  },
+  "Dann such schon mal dein Portemonnaie, Toni.": {
+   "datei": "ada4c5be402a.ogg",
+   "wer": "grossvater"
+  },
+  "Na? Auch auf der Suche nach dem Schatz von deinem Grossvater?": {
+   "datei": "f6021244e451.ogg",
+   "wer": "lia"
+  },
+  "Na? Auch auf der Suche nach dem Schatz von deinem Vater?": {
+   "datei": "09cf70380e70.ogg",
+   "wer": "lia"
+  },
+  "Lia. Lia Arnold. Toni war mein Grossvater. Und du: zu langsam. ;-)": {
+   "datei": "92862bd83767.ogg",
+   "wer": "lia"
+  },
+  "Lia. Lia Arnold. Toni war mein Vater. Und du: zu langsam. ;-)": {
+   "datei": "e93d84229bf6.ogg",
+   "wer": "lia"
+  },
+  "Am Abend. Oben am Rand der Schlucht.": {
+   "datei": "819d2ba10c8e.ogg",
+   "wer": "erzaehler"
+  },
+  "Tonis Notizbuch. Aufgeschlagen.": {
+   "datei": "4dc5aa50650e.ogg",
+   "wer": "erzaehler"
+  },
+  "Maggie schnüffelt am Fels. Sie hat etwas!": {
+   "datei": "d50deb2ff619.ogg",
+   "wer": "erzaehler"
+  },
+  "Am Morgen. Lias Zelt steht noch da – leer.": {
+   "datei": "91f73ab713c8.ogg",
+   "wer": "erzaehler"
+  },
+  "Eine Stunde später. Am Ufer des Gumpisees.": {
+   "datei": "6cf690ec3114.ogg",
+   "wer": "erzaehler"
+  },
+  "«Treffpunkt Biwak. Wer zuerst da ist, macht Tee.»": {
+   "datei": "eb6c24ab4a9f.ogg",
+   "wer": "grossvater"
+  },
+  "Ich war schneller. Schon wieder.": {
+   "datei": "f7b085d17054.ogg",
+   "wer": "lia"
+  },
+  "Die Zeichen waren unter dem Moos. Ich hatte keine Zeit.": {
+   "datei": "c79823a1f26d.ogg",
+   "wer": "lia"
+  },
+  "Dein Grossvater hat meinen im Sturm zurückgelassen. Das weisst du, oder?": {
+   "datei": "b5dc9bd2d8d5.ogg",
+   "wer": "lia"
+  },
+  "Dein Vater hat meinen im Sturm zurückgelassen. Das weisst du, oder?": {
+   "datei": "a05beadfe323.ogg",
+   "wer": "lia"
+  },
+  "Na gut. Bis zum Biwak. Dann sehen wir weiter.": {
+   "datei": "c14f5a6ccb5d.ogg",
+   "wer": "lia"
+  },
+  "1974. Am selben Ufer.": {
+   "datei": "b6c784352223.ogg",
+   "wer": "erzaehler"
+  },
+  "2000. Am selben Ufer.": {
+   "datei": "ec168b2e2dff.ogg",
+   "wer": "erzaehler"
+  },
+  "… bringt der andere die Karte zu Ende. Versprochen. Bis zum Sonnenaufgang auf dem Grat.": {
+   "datei": "6c98f20895fc.ogg",
+   "wer": "grossvater"
+  },
+  "– zahlt den Kaffee. Ich weiss, Toni.": {
+   "datei": "b218b6a65981.ogg",
+   "wer": "grossvater"
+  },
+  "Am Abend. Ein Feuer am Ufer.": {
+   "datei": "23f6f5200ccd.ogg",
+   "wer": "erzaehler"
+  },
+  "Das hier hat Toni geschrieben. Lies.": {
+   "datei": "cd0ac0b2827e.ogg",
+   "wer": "lia"
+  },
+  "Toni lebt noch, weisst du. Er redet nur nicht darüber. Nie.": {
+   "datei": "159ce5e7cfb4.ogg",
+   "wer": "lia"
+  },
+  "Dann finden wir es raus. Am Biwak.": {
+   "datei": "6c8de945c250.ogg",
+   "wer": "lia"
+  },
+  "Unter dem Riss: eine alte Kiste in einer Nische. Mit drei Rädchen statt einem Schlüssel.": {
+   "datei": "e92ccc446349.ogg",
+   "wer": "erzaehler"
+  },
+  "Am Morgen. Das Couloir über dem Gumpisee. Nebel.": {
+   "datei": "f0b455210849.ogg",
+   "wer": "erzaehler"
+  },
+  "Ich geh schon mal vor. Maggie kommt mit, die kennt den Weg.": {
+   "datei": "4920b14a2d15.ogg",
+   "wer": "lia"
+  },
+  "Na endlich. Ich dachte schon, du gehst im Nebel verloren.": {
+   "datei": "57d149f59c5b.ogg",
+   "wer": "lia"
+  },
+  "Ich war fünf Meter vor dir. In Nebel-Metern sind das viele.": {
+   "datei": "6f9ef554af82.ogg",
+   "wer": "lia"
+  },
+  "Ab hier seilen wir uns an. Ich sichere dich.": {
+   "datei": "4ab7327e7b65.ogg",
+   "wer": "lia"
+  },
+  "An jedem Haken: erst einhängen, dann klettern. Sonst bleibst du am Seil hängen.": {
+   "datei": "4abb3b7e6a40.ogg",
+   "wer": "lia"
+  },
+  "Das alte Biwak. Seit 1974 hat sich hier wenig verändert.": {
+   "datei": "da2de57ba072.ogg",
+   "wer": "erzaehler"
+  },
+  "Das alte Biwak. Seit 2000 hat sich hier wenig verändert.": {
+   "datei": "28f14b7a9da3.ogg",
+   "wer": "erzaehler"
+  },
+  "Hier haben sie übernachtet. Toni und dein Grossvater.": {
+   "datei": "b60ece358c43.ogg",
+   "wer": "lia"
+  },
+  "Hier haben sie übernachtet. Toni und dein Vater.": {
+   "datei": "5bdf4b442394.ogg",
+   "wer": "lia"
+  },
+  "1974. Der Sturm kam schneller als gedacht.": {
+   "datei": "fcf211b0adf6.ogg",
+   "wer": "erzaehler"
+  },
+  "2000. Der Sturm kam schneller als gedacht.": {
+   "datei": "c32801c9c29a.ogg",
+   "wer": "erzaehler"
+  },
+  "Bleib im Biwak, Toni. Ich steige ab und hole Hilfe. Ich komme zurück. Versprochen.": {
+   "datei": "1cd2d7f93fa6.ogg",
+   "wer": "grossvater"
+  },
+  "«Zwei Tage nach dem Sturm. Biwak leer. Toni nicht mehr da. Keine Spur.»": {
+   "datei": "108456e70a9b.ogg",
+   "wer": "erzaehler"
+  },
+  "Und Toni dachte die ganze Zeit, er hätte ihn zurückgelassen.": {
+   "datei": "9593c53df01c.ogg",
+   "wer": "lia"
+  },
+  "Lia sagt lange nichts.": {
+   "datei": "20409fab365a.ogg",
+   "wer": "erzaehler"
+  },
+  "So lange hat er geglaubt, er sei allein gelassen worden.": {
+   "datei": "f7cb3e382190.ogg",
+   "wer": "lia"
+  },
+  "Die Nacht kommt. Über dem Biwak die Sterne.": {
+   "datei": "994591b874ed.ogg",
+   "wer": "erzaehler"
+  },
+  "Dann gehen wir in der Nacht. Mit Stirnlampen. Zusammen.": {
+   "datei": "d86c03290172.ogg",
+   "wer": "lia"
+  },
+  "Gut gemacht. Jetzt kommt der Spalt – da hilft nur das Stahlseil an der Wand.": {
+   "datei": "3a4e88a0f8b1.ogg",
+   "wer": "lia"
+  },
+  "Drei Uhr in der Nacht. Der Südgrat zum Tschingelspitz.": {
+   "datei": "f1a4f59923ba.ogg",
+   "wer": "erzaehler"
+  },
+  "Hier sind sie hinauf, dein Grossvater und Toni. Im Sturm.": {
+   "datei": "c11521e8da10.ogg",
+   "wer": "lia"
+  },
+  "Hier sind sie hinauf, dein Vater und Toni. Im Sturm.": {
+   "datei": "f6dfbff080b4.ogg",
+   "wer": "lia"
+  },
+  "Spürst du den Wind? Wenn eine Böe kommt: runter in die Hocke – oder halt dich am Fels fest.": {
+   "datei": "9fdc6119f35a.ogg",
+   "wer": "lia"
+  },
+  "Ich hab dich! Ich lass nicht los!": {
+   "datei": "3664f6019dcc.ogg",
+   "wer": "lia"
+  },
+  "Diesmal lässt niemand jemanden zurück.": {
+   "datei": "84e8de94b2b4.ogg",
+   "wer": "lia"
+  },
+  "Hinter dem Steinmann. Der Sturm tobt über den Grat.": {
+   "datei": "da47394f7615.ogg",
+   "wer": "erzaehler"
+  },
+  "Hier hat er gewartet, oder? Nach dem Sturm. Auf Toni.": {
+   "datei": "4b5eb93eba3a.ogg",
+   "wer": "lia"
+  },
+  "1974. Am Morgen nach dem Sturm.": {
+   "datei": "c3d273894a52.ogg",
+   "wer": "erzaehler"
+  },
+  "2000. Am Morgen nach dem Sturm.": {
+   "datei": "d8791a36f717.ogg",
+   "wer": "erzaehler"
+  },
+  "Toni ist fort. Aber das Versprechen bleibt.": {
+   "datei": "3087e050b67f.ogg",
+   "wer": "grossvater"
+  },
+  "Das letzte Stück der Karte lege ich hierher. Wer es findet, findet auch den Weg.": {
+   "datei": "257b6818ef60.ogg",
+   "wer": "grossvater"
+  },
+  "Die Linie endet nicht am Gipfel … sie führt zur Gipfelbox.": {
+   "datei": "0788c7abeb50.ogg",
+   "wer": "lia"
+  },
+  "Der Tschingelspitz. Zweitausendzweihundertzweiundfünfzig Meter. Noch ist es dunkel.": {
+   "datei": "b1feed40616b.ogg",
+   "wer": "erzaehler"
+  },
+  "Die Gipfelbox. Mach du sie auf.": {
+   "datei": "4d8932341d71.ogg",
+   "wer": "lia"
+  },
+  "Toni, ich habe dich nicht zurückgelassen. Ich bin hinunter, um Hilfe zu holen – und als wir kamen, warst du fort.": {
+   "datei": "23f6ec45e503.ogg",
+   "wer": "grossvater"
+  },
+  "Die Kluft habe ich verschlossen. Ich öffne sie nur mit dir. Das habe ich versprochen.": {
+   "datei": "41458596d90f.ogg",
+   "wer": "grossvater"
+  },
+  "Wenn du das liest: Komm hinauf. Ich warte beim Steinmann.": {
+   "datei": "5686edb1bfe7.ogg",
+   "wer": "grossvater"
+  },
+  "Das ist Tonis Schrift. Er war hier. Viele Jahre später.": {
+   "datei": "8e57325f4a25.ogg",
+   "wer": "lia"
+  },
+  "«Allein mache ich sie nicht auf. Das war unser Versprechen. Vielleicht schaffen es unsere Kinder.»": {
+   "datei": "6505715bf7d1.ogg",
+   "wer": "lia"
+  },
+  "Er hat es nie jemandem erzählt. Nicht einmal mir.": {
+   "datei": "9c72b4851333.ogg",
+   "wer": "lia"
+  },
+  "Im Osten wird der Himmel blau. Noch eine halbe Stunde.": {
+   "datei": "2de7ee9f9078.ogg",
+   "wer": "erzaehler"
+  },
+  "Toni hat immer gesagt, auf einem Gipfel redet man nicht. Man wartet.": {
+   "datei": "3a9bb7c202e9.ogg",
+   "wer": "lia"
+  },
+  "Vielleicht haben sie es voneinander.": {
+   "datei": "2fae05d42389.ogg",
+   "wer": "lia"
+  },
+  "Und dann kommt das Licht.": {
+   "datei": "7a1dafa9628a.ogg",
+   "wer": "erzaehler"
+  },
+  "Siehst du? Genau dafür sind sie hier hinauf.": {
+   "datei": "d9d91a2151ff.ogg",
+   "wer": "lia"
+  },
+  "Maggie, komm her. Das hier hat Toni als junger Bergführer bekommen.": {
+   "datei": "f09d2c5e7f72.ogg",
+   "wer": "lia"
+  },
+  "Für die tapferste Bergführerin vom ganzen Grat.": {
+   "datei": "83f66fb4e3de.ogg",
+   "wer": "lia"
+  },
+  "Und jetzt: die Kluft. Zusammen.": {
+   "datei": "a1a7ac841fda.ogg",
+   "wer": "lia"
+  },
+  "Das hat er gemacht. Damit es keiner allein öffnet.": {
+   "datei": "4499505b6373.ogg",
+   "wer": "lia"
+  },
+  "Drinnen bellt Maggie. Es hallt.": {
+   "datei": "f7a30c497221.ogg",
+   "wer": "erzaehler"
+  },
+  "Dann machen wir sie jetzt auf. Zusammen. Auf drei.": {
+   "datei": "15f8b28bcb12.ogg",
+   "wer": "lia"
+  },
+  "Die Steine fallen. Und das erste Licht des Tages fällt in die Kluft.": {
+   "datei": "63440ca81543.ogg",
+   "wer": "erzaehler"
+  },
+  "Oh …": {
+   "datei": "9f0ff5cc7d1f.ogg",
+   "wer": "lia"
+  },
+  "Kristalle. Hunderte. Klar wie Eis, und im Morgenlicht golden.": {
+   "datei": "2074f1dcbdfd.ogg",
+   "wer": "erzaehler"
+  },
+  "Für Toni und mich – und für die, die nach uns kommen. Nehmt nichts mit ausser dem Blick.": {
+   "datei": "8695854a9f64.ogg",
+   "wer": "grossvater"
+  },
+  "Das ist der Schatz. Nicht die Kristalle. Dass sie es beide gehalten haben.": {
+   "datei": "085c666ae71b.ogg",
+   "wer": "lia"
+  },
+  "Maggie schnüffelt an der hinteren Wand. Ihr Fell bewegt sich.": {
+   "datei": "f98600af852e.ogg",
+   "wer": "erzaehler"
+  },
+  "Ich bleibe hier. Mit dem Schatz. Und diesmal warte ich wirklich.": {
+   "datei": "a6e31d8f7506.ogg",
+   "wer": "lia"
+  },
+  "Die Messerschneide. Einer nach dem anderen.": {
+   "datei": "22d0354e1475.ogg",
+   "wer": "lia"
+  },
+  "Da vorne – der Steinmann! Dahinter ist Schutz!": {
+   "datei": "58b1d91189b7.ogg",
+   "wer": "lia"
+  },
+  "Der Morgen nach dem Sonnenaufgang. Die Kristallkluft. Das Versprechen ist eingelöst.": {
+   "datei": "c01cabbedb78.ogg",
+   "wer": "erzaehler"
+  },
+  "Da hinten zieht es. Spürst du das?": {
+   "datei": "4ae512f5ab8d.ogg",
+   "wer": "lia"
+  },
+  "Geh du. Es ist die Karte von deinem Grossvater. Ich bleibe hier – und diesmal warte ich wirklich.": {
+   "datei": "dbc349b641aa.ogg",
+   "wer": "lia"
+  },
+  "Geh du. Es ist die Karte von deinem Vater. Ich bleibe hier – und diesmal warte ich wirklich.": {
+   "datei": "6632c779b8f3.ogg",
+   "wer": "lia"
+  },
+  "Dann komme ich dich holen. Zu langsam bist du ja.": {
+   "datei": "46b57abca3f7.ogg",
+   "wer": "lia"
+  },
+  "1974. Als ich die Kluft verschlossen habe, hat die Kerze geflackert. Luft, die von hinten kommt, kommt von irgendwo.": {
+   "datei": "b2f15cebf2a0.ogg",
+   "wer": "grossvater"
+  },
+  "2000. Als ich die Kluft verschlossen habe, hat die Kerze geflackert. Luft, die von hinten kommt, kommt von irgendwo.": {
+   "datei": "0abe26d0fbce.ogg",
+   "wer": "grossvater"
+  },
+  "Was ich gefunden habe, schreibe ich nicht auf. Ich zeichne nur mein Zeichen – und Steinmannli, wie nur ich sie baue: drei Steine, und oben ein kleiner Zeiger.": {
+   "datei": "d3b0790c00a1.ogg",
+   "wer": "grossvater"
+  },
+  "Unten ein grünes Tal. Dunkler Arvenwald, ein silberner Bach, Wasserfälle, eine Wiese voller Blumen. Kein Weg, kein Dach, kein Zaun.": {
+   "datei": "85af654eeedb.ogg",
+   "wer": "erzaehler"
+  },
+  "Und da steht er. Weiss wie Schnee. Er rennt nicht weg.": {
+   "datei": "570bf63f15bc.ogg",
+   "wer": "erzaehler"
+  },
+  "Ein Jahr nach 1974. Ich bin wieder hier. Ich habe niemandem davon erzählt, nicht einmal Toni hätte ich es erzählt, glaube ich.": {
+   "datei": "dbf418fd8332.ogg",
+   "wer": "grossvater"
+  },
+  "Ein Jahr nach 2000. Ich bin wieder hier. Ich habe niemandem davon erzählt, nicht einmal Toni hätte ich es erzählt, glaube ich.": {
+   "datei": "acad796ec96b.ogg",
+   "wer": "grossvater"
+  },
+  "Ein Ort, den keiner kennt, gehört den Tieren. Wenn ich ihn verrate, kommen Wege. Dann Bänke. Dann Leute. Dann gehen die Tiere. Also schweige ich – und schaue.": {
+   "datei": "c2452860c2db.ogg",
+   "wer": "grossvater"
+  },
+  "Das Band ist abgebrochen. Der Steinbock wartet, bis man ihm folgt – dann geht er voraus, über ein schmales Gemsband.": {
+   "datei": "fbdac3bb4853.ogg",
+   "wer": "erzaehler"
+  },
+  "Moos wie ein Teppich. Stämme wie Brücken. Arven, älter als jede Karte.": {
+   "datei": "084c58897061.ogg",
+   "wer": "erzaehler"
+  },
+  "Diese Arve war schon alt, als mein Grossvater geboren wurde. Der Tannenhäher pflanzt sie, ohne es zu wissen: er versteckt die Nüsschen und vergisst ein paar.": {
+   "datei": "9404e36c8ee4.ogg",
+   "wer": "grossvater"
+  },
+  "Hundert Jahre später steht ein Baum. Ich habe gelernt: die besten Dinge hier hat niemand geplant. Darum plane ich hier nichts.": {
+   "datei": "09fb2d4a9a6e.ogg",
+   "wer": "grossvater"
+  },
+  "Am Fels steht er wieder und schaut zurück. Als wollte er sagen: hier entlang.": {
+   "datei": "8e1790449eec.ogg",
+   "wer": "erzaehler"
+  },
+  "Die Schlucht. Türkise Gumpen, Gischt, Moos. Um Mittag scheint die Sonne bis auf den Grund.": {
+   "datei": "8252d2a9f4bd.ogg",
+   "wer": "erzaehler"
+  },
+  "Da kommt der Steinbock über die nassen Felsen herunter – und verschwindet im Wasserfall.": {
+   "datei": "56dc655639d1.ogg",
+   "wer": "erzaehler"
+  },
+  "Drei Sekunden später steht er oben am Rand, tropfnass, und schaut herunter.": {
+   "datei": "16e2d6072920.ogg",
+   "wer": "erzaehler"
+  },
+  "Hinter dem Wasser: eine trockene Nische. Ein Steinmannli, das seit Jahren kein Mensch gesehen hat.": {
+   "datei": "207ea24bf8a0.ogg",
+   "wer": "erzaehler"
+  },
+  "Hinter dem Wasser ist es so laut, dass man nichts mehr denkt. Hier sitze ich manchmal eine Stunde. Ich habe an Toni gedacht.": {
+   "datei": "c68423c60bc6.ogg",
+   "wer": "grossvater"
+  },
+  "Ich hätte ihm dieses Tal so gern gezeigt. Aber ein Versprechen ist ein Versprechen – und ein Geheimnis ist ein Geheimnis. Ich glaube, er hätte es verstanden. Ich hoffe es.": {
+   "datei": "924b6209d4fb.ogg",
+   "wer": "grossvater"
+  },
+  "Eine Wiese, die noch nie gemäht wurde. Murmeltiere. Gämsen ganz nah. Hinten der Talschluss, ein dünner Wasserfall aus grosser Höhe.": {
+   "datei": "addc3da0aa44.ogg",
+   "wer": "erzaehler"
+  },
+  "Ein Feuerring, lange kalt. Ein Blechbecher an einem Haken. Eine Steinbank. Kerben im Fels – ein Strich für jedes Jahr.": {
+   "datei": "248fbbac985f.ogg",
+   "wer": "erzaehler"
+  },
+  "Ich habe dieses Tal nie jemandem gezeigt. Nicht, weil ich es für mich wollte – sondern weil es niemandem gehört.": {
+   "datei": "2e7b16000b93.ogg",
+   "wer": "grossvater"
+  },
+  "Ich habe hier nie etwas mitgenommen: keinen Kristall, keine Blume, keinen Stein. Nur Bilder im Kopf. Mach es auch so. Schau, so lange du willst. Und dann geh leise wieder.": {
+   "datei": "ed1a596b0e05.ogg",
+   "wer": "grossvater"
+  },
+  "Am Ende des Tals habe ich etwas gefunden, das ich nicht verstehe. Vielleicht verstehst du es. Geh hin, wenn die Sonne den Riedspitz berührt.": {
+   "datei": "e0e9d4ff0629.ogg",
+   "wer": "grossvater"
+  },
+  "Vor vielen Jahren. Der Grossvater als junger Mann, ein Stück Käse, die Bank.": {
+   "datei": "60ce44219c92.ogg",
+   "wer": "erzaehler"
+  },
+  "Vor vielen Jahren. Der Vater als junger Mann, ein Stück Käse, die Bank.": {
+   "datei": "77ef56358c41.ogg",
+   "wer": "erzaehler"
+  },
+  "Zwanzig Meter weiter steht ein junger weisser Steinbock. Er macht kein Foto. Er schaut nur.": {
+   "datei": "4eaf4c274907.ogg",
+   "wer": "erzaehler"
+  },
+  "Das letzte Licht streift flach über die Wand.": {
+   "datei": "d3362a9e82de.ogg",
+   "wer": "erzaehler"
+  },
+  "Und Linien erscheinen, die vorher niemand gesehen hat. Ein Kreis, drei Punkte, ein Strich nach oben.": {
+   "datei": "7f442b31f0b4.ogg",
+   "wer": "erzaehler"
+  },
+  "Daneben, klein, eine Kerbe: «G». Er war hier. Aber das Zeichen ist nicht von seiner Hand.": {
+   "datei": "eb5afbfa866d.ogg",
+   "wer": "erzaehler"
+  },
+  "Der Steinbock steigt über ein Band in der Wand hinauf. Auf halber Höhe bleibt er stehen, schaut zurück – und ist weg.": {
+   "datei": "2ed8979502df.ogg",
+   "wer": "erzaehler"
+  },
+  "Der Grossvater hatte recht. Manche Dinge versteht man nicht an einem Tag.": {
+   "datei": "d54dcdd680a7.ogg",
+   "wer": "erzaehler"
+  },
+  "Der Vater hatte recht. Manche Dinge versteht man nicht an einem Tag.": {
+   "datei": "978503a2fcaf.ogg",
+   "wer": "erzaehler"
+  },
+  "Der nächste Morgen. Lia hat in der Kammer gewartet, bis es hell war. Dann ist sie durch den Gang nachgekommen.": {
+   "datei": "1fbc28030926.ogg",
+   "wer": "erzaehler"
+  },
+  "Ich habe doch gesagt, ich komme dich holen.": {
+   "datei": "32bf91ef067b.ogg",
+   "wer": "lia"
+  },
+  "Vor der Wand mit dem Zeichen stand der weisse Steinbock. Er ging um eine Felskante – und war weg. Dahinter: ein Spalt.": {
+   "datei": "471167a7995f.ogg",
+   "wer": "erzaehler"
+  },
+  "Da ist ja noch ein Tal.": {
+   "datei": "25252e41cf55.ogg",
+   "wer": "lia"
+  },
+  "Vielleicht hat er den Spalt nie gefunden.": {
+   "datei": "9934f05a281d.ogg",
+   "wer": "lia"
+  },
+  "Eine Stufe aus Fels, quer durch das ganze Tal. Kein Griff, kein Tritt, nur Moos.": {
+   "datei": "298f4dcb4a7c.ogg",
+   "wer": "erzaehler"
+  },
+  "Räuberleiter. Du zuerst, dann Maggie, dann ich.": {
+   "datei": "75fa3b940c0a.ogg",
+   "wer": "lia"
+  },
+  "Siehst du? Diesmal ging es ohne Sturm.": {
+   "datei": "f95f71685aa7.ogg",
+   "wer": "lia"
+  },
+  "Der Bach braucht hier das halbe Tal für sich. Nur ein paar runde Steine schauen heraus.": {
+   "datei": "fb5a8aed9a07.ogg",
+   "wer": "erzaehler"
+  },
+  "Unten am Bach entlang oder oben über das Felsband?": {
+   "datei": "fadc7ed0c467.ogg",
+   "wer": "lia"
+  },
+  "Mittag. Brot, Käse, ein warmer Stein. Maggie bekommt die Rinde.": {
+   "datei": "af74d3207149.ogg",
+   "wer": "erzaehler"
+  },
+  "Toni auch. Er hätte kein Wort gesagt und zwei Stunden geschaut.": {
+   "datei": "6ef2bccc0020.ogg",
+   "wer": "lia"
+  },
+  "Ein Stein mit einem runden Loch. Dahinter drei stehende Steine, grau und alt. Das Tal ist hier zu Ende.": {
+   "datei": "791f98175f54.ogg",
+   "wer": "erzaehler"
+  },
+  "Der mittlere wackelt. Den kann man schieben. Du schaust, ich schiebe.": {
+   "datei": "2ec45ed225df.ogg",
+   "wer": "lia"
+  },
+  "Und die Linie zeigt auf den Efeu dort hinten.": {
+   "datei": "9829438dcd3e.ogg",
+   "wer": "lia"
+  },
+  "Ein Gang. Viel zu niedrig für uns.": {
+   "datei": "6d30bd9e568f.ogg",
+   "wer": "lia"
+  },
+  "Zwischen zwei Felsen kommt eine staubige Nase hervor. Dann der ganze Hund.": {
+   "datei": "120d56b83127.ogg",
+   "wer": "erzaehler"
+  },
+  "Ohne ihr Bellen hätten wir den Durchgang nie gefunden.": {
+   "datei": "b79742766bbe.ogg",
+   "wer": "lia"
+  },
+  "Wieder steht Fels quer im Tal. Diesmal mit breiten Absätzen, warm von der Sonne.": {
+   "datei": "935238c5f859.ogg",
+   "wer": "erzaehler"
+  },
+  "Kein Wind heute. Wir haben Zeit.": {
+   "datei": "8631e0b88431.ogg",
+   "wer": "lia"
+  },
+  "Von hier oben sieht man, woher sie gekommen sind. Biegung um Biegung, bis das Tal im Dunst verschwindet.": {
+   "datei": "67c0e79f9959.ogg",
+   "wer": "erzaehler"
+  },
+  "Abend. Weiches Gras, eine kleine Quelle, das letzte warme Licht.": {
+   "datei": "0782651c7c5a.ogg",
+   "wer": "erzaehler"
+  },
+  "Hier bleiben wir. Ich gehe heute keinen Schritt mehr.": {
+   "datei": "6ede25839196.ogg",
+   "wer": "lia"
+  },
+  "Ein Kreis, drei Punkte, ein Strich nach oben. Dasselbe Zeichen, tief in den Stein geritzt.": {
+   "datei": "59d28cc4b864.ogg",
+   "wer": "erzaehler"
+  },
+  "Morgen. Nach Norden.": {
+   "datei": "b841c406b56b.ogg",
+   "wer": "lia"
+  },
+  "Über dem Tal wird der Himmel golden und dann langsam blau. Nebenan murmelt die Quelle, als wäre nie jemand hier gewesen.": {
+   "datei": "024f961a0acc.ogg",
+   "wer": "erzaehler"
+  },
+  "Riechst du das? Thymian. Und nasser Stein.": {
+   "datei": "4244b73c4707.ogg",
+   "wer": "lia"
+  },
+  "Maggie ist schon drüben. Und schüttelt sich. Genau neben mir.": {
+   "datei": "155309452089.ogg",
+   "wer": "lia"
+  },
+  "Ein Durchgang. Den hat jemand gut versteckt.": {
+   "datei": "ae1aca1c5097.ogg",
+   "wer": "lia"
+  },
+  "Der nächste Morgen. Tau im Gras, und ganz oben am Fels schon die erste Sonne.": {
+   "datei": "241d4182b681.ogg",
+   "wer": "erzaehler"
+  },
+  "Hast du geschlafen?": {
+   "datei": "27b556a06165.ogg",
+   "wer": "lia"
+  },
+  "Und gleich daneben ist die Wand offen. Nur einen Spalt breit.": {
+   "datei": "ec4ff418123e.ogg",
+   "wer": "lia"
+  },
+  "Dahinter geht das Tal weiter, eng und grün und voller Sonne.": {
+   "datei": "f0e38875a49a.ogg",
+   "wer": "erzaehler"
+  },
+  "Dann los. Hut denken wir uns.": {
+   "datei": "8dae70b18615.ogg",
+   "wer": "lia"
+  },
+  "Mauern. Niedrig, ohne Mörtel, Stein auf Stein. Sie machen einen Bogen und lassen vorne eine Lücke.": {
+   "datei": "314118d8fa4a.ogg",
+   "wer": "erzaehler"
+  },
+  "Ein Pferch. Für Schafe oder Geissen, wenn es Nacht wurde.": {
+   "datei": "0e7916d72b58.ogg",
+   "wer": "lia"
+  },
+  "In den Stein ist etwas geritzt. Die Ränder sind rund und glatt, als hätte jeder die Hand daraufgelegt, der hier vorbeikam.": {
+   "datei": "2ac64e97ba2b.ogg",
+   "wer": "erzaehler"
+  },
+  "Der Stein ist warm.": {
+   "datei": "fb47f134bf8b.ogg",
+   "wer": "lia"
+  },
+  "Vor ihnen reisst das Tal auf. Eine Schlucht, acht Meter tief, und darüber ein einziger Baumstamm.": {
+   "datei": "e8aed0ed1a1e.ogg",
+   "wer": "erzaehler"
+  },
+  "Der liegt schon lange da. Der hält.": {
+   "datei": "291d619176d8.ogg",
+   "wer": "lia"
+  },
+  "Durch den Berg oder über die Wiese?": {
+   "datei": "90ba36f2fce3.ogg",
+   "wer": "lia"
+  },
+  "Ein flacher Stein, ein Apfel, zwei Brote, drei Hungrige.": {
+   "datei": "9ccf76018cfe.ogg",
+   "wer": "erzaehler"
+  },
+  "Warum sind die Hirten ausgerechnet hierhergekommen? So weit weg von allem.": {
+   "datei": "c1fc276b86d9.ogg",
+   "wer": "lia"
+  },
+  "Toni auch. Den ganzen Abend, ohne ein Wort.": {
+   "datei": "aea4733b839e.ogg",
+   "wer": "lia"
+  },
+  "Von hier sieht man bis weit nach hinten. Komm schau.": {
+   "datei": "af844e61efd2.ogg",
+   "wer": "lia"
+  },
+  "Staub, Stille, und ein letzter Kiesel, der noch hinterherkommt.": {
+   "datei": "0f8524d6e7f8.ogg",
+   "wer": "erzaehler"
+  },
+  "Alles noch dran?": {
+   "datei": "1605f12edd60.ogg",
+   "wer": "lia"
+  },
+  "Maggie hat das Geröll oben umgangen, auf einem Felsband. Es wurde schmaler und schmaler. Dann war es zu Ende.": {
+   "datei": "55f074010644.ogg",
+   "wer": "erzaehler"
+  },
+  "Sie sitzt gut dort. Sie traut sich nur nicht mehr zurück.": {
+   "datei": "f8c14403da1f.ogg",
+   "wer": "lia"
+  },
+  "Und ich stelle mich darunter. Egal, was sie macht, ich fange sie.": {
+   "datei": "f501446b591a.ogg",
+   "wer": "lia"
+  },
+  "Maggie hat wieder Boden unter den Pfoten. Und Lia eine nasse Wange.": {
+   "datei": "cbed35b45efb.ogg",
+   "wer": "erzaehler"
+  },
+  "Sie ist schwerer, als sie aussieht. Und sie zittert gar nicht. Das bin ich.": {
+   "datei": "b2345169206d.ogg",
+   "wer": "lia"
+  },
+  "Da vorne teilt sich das Tal. Rechts ein alter Pfad am Hang, links der Bach.": {
+   "datei": "cdbe355ddc6f.ogg",
+   "wer": "lia"
+  },
+  "Stein knirscht auf Stein. Dann ist das Tor offen, ganz ohne Eile, wie damals.": {
+   "datei": "4dabd1f7c916.ogg",
+   "wer": "erzaehler"
+  },
+  "Wie eine Adresse.": {
+   "datei": "659b013a5107.ogg",
+   "wer": "lia"
+  },
+  "Neun Meter Fels. Griffe gibt es genug. Sie bleiben nur nicht lange.": {
+   "datei": "fd44b1df42aa.ogg",
+   "wer": "erzaehler"
+  },
+  "Du zuerst, mit dem Seil. Maggie und ich kommen gesichert nach.": {
+   "datei": "0a589b94f5fd.ogg",
+   "wer": "lia"
+  },
+  "Greifen, weiter, greifen. Ausruhen nur auf den Absätzen.": {
+   "datei": "7c2fafb65dc7.ogg",
+   "wer": "lia"
+  },
+  "Hier sind sie jeden Sommer hinauf. Mit allen Tieren.": {
+   "datei": "97f4f792b003.ogg",
+   "wer": "lia"
+  },
+  "Eine Weile stehen sie nur da und verschnaufen. Irgendwo vorne rauscht Wasser.": {
+   "datei": "f877185f024d.ogg",
+   "wer": "erzaehler"
+  },
+  "Eine Brücke, die niemand gebaut hat. Ein Bogen aus Fels, und darunter sehr viel Luft.": {
+   "datei": "7cfcf880db62.ogg",
+   "wer": "erzaehler"
+  },
+  "Einzeln also. Maggie und ich zuerst, wir sind leichter. Dann du.": {
+   "datei": "5464d7aa48fa.ogg",
+   "wer": "lia"
+  },
+  "Dann stehe ich drüben und habe zwei Hände frei.": {
+   "datei": "d7b7c1f0d737.ogg",
+   "wer": "lia"
+  },
+  "Der letzte Bogen fällt. Es dauert lange, bis man ihn unten ankommen hört.": {
+   "datei": "25eb0adcf1d8.ogg",
+   "wer": "erzaehler"
+  },
+  "Zwei Hände. Habe ich doch gesagt.": {
+   "datei": "296c10b3b0e3.ogg",
+   "wer": "lia"
+  },
+  "Am Ende des Tals ist der Berg offen. Von hoch oben fällt warmes Licht herein, und der Staub tanzt darin.": {
+   "datei": "f471a57ad018.ogg",
+   "wer": "erzaehler"
+  },
+  "Man möchte flüstern.": {
+   "datei": "7060c412f3c6.ogg",
+   "wer": "lia"
+  },
+  "Tiere mit Hörnern. Menschen mit langen Stöcken. Kinder, die hinterherlaufen. Und dazwischen, immer wieder, das Zeichen.": {
+   "datei": "14a2fbdc8567.ogg",
+   "wer": "erzaehler"
+  },
+  "Und die drei Punkte sind drei Steine. An denen sind wir gestern vorbeigekommen.": {
+   "datei": "c2b95f5d09ea.ogg",
+   "wer": "lia"
+  },
+  "Kreis, Punkte, Strich. Tal, Steine, Weg. Uralte Hirten haben es in den Fels geritzt, für alle, die nach ihnen kamen.": {
+   "datei": "a2a0722eb40c.ogg",
+   "wer": "erzaehler"
+  },
+  "Feine Linien, über die ganze Wand. Bäche, Grate, Wege. Eine Karte.": {
+   "datei": "6bd1b047116b.ogg",
+   "wer": "erzaehler"
+  },
+  "Das ist unser Tal. Da sind die drei Steine. Und hier stehen wir.": {
+   "datei": "19b97db5a8a1.ogg",
+   "wer": "lia"
+  },
+  "Welches zuerst?": {
+   "datei": "b6a436173878.ogg",
+   "wer": "lia"
+  },
+  "Das Licht wandert langsam über die Wand, von Kreis zu Kreis. Bei keinem bleibt es stehen.": {
+   "datei": "2b6910e4fe84.ogg",
+   "wer": "erzaehler"
+  },
+  "Schau, da oben. Gämsen. Die zählen uns gerade.": {
+   "datei": "951f63742e08.ogg",
+   "wer": "lia"
+  },
+  "Und Maggie kommt einfach hinterher. Als wäre es ein Trottoir.": {
+   "datei": "7b1dc09f9a15.ogg",
+   "wer": "lia"
+  }
+ },
+ "figuren": {
+  "blinki": {
+   "Niederschlag: viel. Laune von Maggie: trotzdem gut.": "ad56901b6819.ogg",
+   "Rauch: viel. Wärme: noch wenig. Klappe am Ofenrohr: zu. Ich sage ja nur.": "0ba320703825.ogg",
+   "Die Leiter steht hinten rechts, neben dem Ofen.": "8d8c5001d1ad.ogg",
+   "Leuchte langsam herum: was im Licht glänzt, kann man nehmen.": "3105a9d2920d.ogg",
+   "Ganz hinten links, unter einem losen Brett.": "3d87b583bbe6.ogg",
+   "Massstab 1:25 000. Eine Linie mit Bleistift. Und am Rand: «G+T».": "185669309d43.ogg",
+   "Gute Wahl. Wahrscheinlich. Ich hätte die Batterien genommen.": "0f9c92788d08.ogg",
+   "MoveEye ist wach. Infrarot an. Ich sehe: Gras. Viel Gras.": "4200d9ec1299.ogg",
+   "Bewegung am Fenster! Grösse: klein. Gefahr: … flauschig.": "30543d38ea87.ogg",
+   "Der Holzstapel liegt neben der Hütte, auf der Seite des Ofens.": "5a5483dc7297.ogg",
+   "Die Linie führt hinunter in die Schlucht. Zum Bach. Und weiter.": "01d33f43fcd9.ogg",
+   "Schlafenszeit. Ich wache. MoveEye wacht. Maggie … schnarcht.": "f8344c036661.ogg",
+   "Luftfeuchtigkeit 94 Prozent. Rutschgefahr: hoch. Stimmung: abenteuerlich.": "fbe812ba33c2.ogg",
+   "Analyse: Dort oben ist ein Spalt. Zu klein für dich. Genau richtig für einen Terrier.": "edf66b441889.ogg",
+   "Links in der Wand – das kleine Loch!": "885ca3cc62e8.ogg",
+   "Maggie zuerst durch das Loch auf dem Felssims. Drüben läuft sie selbst zum Riegel am Gatter.": "9aac300f9406.ogg",
+   "G wie Grossvater. T wie … unbekannt. Ich lege eine Akte an.": "10bde7a9ce0b.ogg",
+   "G wie Vater. T wie … unbekannt. Ich lege eine Akte an.": "970ee62a9928.ogg",
+   "Tragfähigkeit: unbekannt. Empfehlung: zügig gehen. Nicht hüpfen.": "24c2625f5c27.ogg",
+   "Der Brückenkopf ist rechts, bei den Pfosten mit den Laternen.": "742811ea0a5e.ogg",
+   "Folge dem Plattenweg zur Laterne – nicht über die Kante zum Wasserfall.": "9626e5d5227f.ogg",
+   "Richtung gespeichert. Ich hätte es auch gefunden. Wahrscheinlich.": "ee13f3c93472.ogg",
+   "Arnold. Wie T. Ich aktualisiere die Akte.": "95ca94841da7.ogg",
+   "MoveEye wacht. Ich wache auch. Aber MoveEye hat die bessere Kamera.": "f88daa78b38e.ogg",
+   "Bewegung! Ein Fuchs. Harmlos. Maggie sieht das anders.": "d84cf5e3cea0.ogg",
+   "Spur verloren! Drück die Aktion – Maggie schnüffelt neu.": "904223210526.ogg",
+   "Vom Kurs abgekommen – zurück zur letzten Boje.": "1a0d511f2e4d.ogg",
+   "Klick. Nichts. Die Zeichen am Fels haben Nummern.": "79d2bded3fbd.ogg",
+   "Zuerst I, dann II, dann III.": "cad9acbbbf5b.ogg",
+   "Keine Lia. Kein Notizbuch. Aber Fussspuren. Ich liebe Fussspuren.": "6ce4af36d5de.ogg",
+   "Lias Spur ist hier zu Ende. Für Augen. Nicht für Nasen.": "6bd6581da3d8.ogg",
+   "Maggie hat Lias Duft. Folge den Duftwolken – sie verblassen schnell!": "7a8ffbc33402.ogg",
+   "Verloren? Drück die Aktion – dann schnüffelt Maggie die Spur neu.": "daa969027836.ogg",
+   "Lauf auf den ersten Stein zu und spring (Leertaste / Springen) – der nächste Stein ist nah.": "27892431a97f.ogg",
+   "An der hellen Kante: Aktion zum Hochklettern. Der zweite Block ist nur eine Stufe höher.": "7e4ac16e9978.ogg",
+   "Die Stämme liegen am Ufer verstreut – der leuchtende Punkt zeigt den nächsten.": "d9c1a8298130.ogg",
+   "Schwimmfähigkeit: wahrscheinlich. Maggie ist skeptisch.": "8c3a9963ea4b.ogg",
+   "Mit der Stange staken: in die Richtung lenken, in die es gehen soll. Bei einer Böe: Aktion – Stange einstemmen!": "ce408d0a824b.ogg",
+   "Folge den Bojen: der leuchtende Punkt zeigt die nächste.": "f27bf9ce9190.ogg",
+   "Da ist ein Riss im Fels. Erinnert dich das an etwas?": "6f4645b5c3a0.ogg",
+   "Übereinstimmung: hundert Prozent. Ich bin beeindruckt. Von mir.": "8ef6c78c2ce6.ogg",
+   "Die Zeichen sind links und rechts der Kiste in den Fels geritzt.": "cbb527853271.ogg",
+   "Die Zeichen am Fels haben Nummern: I, II, III. In dieser Reihenfolge.": "1d500bf638c7.ogg",
+   "Vorschlag: Waffenstillstand. Zwei Leute, eine Karte, ein Hund.": "98d74303d9f1.ogg",
+   "Neue Akte: «Team». Mitglieder: drei. Plus ich.": "e69e2bbd1c04.ogg",
+   "Zwei warme Flecken, weiter oben im Couloir. Geh darauf zu.": "7741d1dd1276.ogg",
+   "Ohne Wärmebild siehst du sie nicht. Aktion: Wärmebild an.": "7baf51fd9e4c.ogg",
+   "Das war Maggie – weiter oben im Couloir. Geh dem Bellen nach.": "aeb6d0d4f9c4.ogg",
+   "Ich leuchte dir den Weg. Folge meinem kleinen Licht.": "c6304ec4ad2d.ogg",
+   "Hier bist du aus dem Couloir hinaus. Zurück – die Steinmannli zeigen den Weg.": "03791da2e1ae.ogg",
+   "Augen: nutzlos. Wärmebild: nicht nutzlos. MoveEye hat eins.": "acdcd51d6f68.ogg",
+   "Im Wärmebild leuchtet, was warm ist: Menschen, Hunde – nicht der Nebel.": "db31f0abbc1d.ogg",
+   "Ich hänge mich nirgends ein. Ich schwebe.": "043e9f42350e.ogg",
+   "Achtung – oben löst sich Fels!": "72faed2e39d8.ogg",
+   "Zusatzgewicht: sieben Komma vier Kilo. Moral der Truppe: steigend.": "97342361b741.ogg",
+   "Witz zur Auflockerung: Was macht ein Biwak bei Nebel? … Nichts. Es steht da.": "26e316f0fc3b.ogg",
+   "Verstanden. Ich bin dann mal still.": "582c95b315ca.ogg",
+   "Tippen! Immer wieder Springen / Greifen – nicht loslassen!": "48a2b3556dd6.ogg",
+   "Wetter: klar. Noch. Wind: zunehmend. Mein Vertrauen in «noch»: gering.": "4f76a749e5bc.ogg",
+   "Ducken: C oder ✚ ↓. Festhalten: Aktion. Fliegen: nicht empfohlen.": "40922e74cb5c.ogg",
+   "Im Rhythmus: Springen, landen, gleich wieder springen.": "fcf995217470.ogg",
+   "Am Anfang der Schneide: Aktion. Dann vorwärts und mit links / rechts das Gleichgewicht halten.": "555e866c01d3.ogg",
+   "Puls: hoch. Seilschaft: bestätigt.": "20389fccb154.ogg",
+   "Die Gewitterzelle zieht nach Osten ab. Noch zwanzig Minuten. Dann: Sterne.": "8d4ffdb9ca4d.ogg",
+   "Maggie hat die bessere Nase – und die kleineren Pfoten.": "6d4ec89a1acb.ogg",
+   "Ziel gespeichert. Gipfel: 55 Höhenmeter. Licht: in einer Stunde.": "553512af36e6.ogg",
+   "Ich sage jetzt nichts. Das ist mein Beitrag.": "6b1421f0590d.ogg",
+   "Sonnenaufgang. Ich habe ihn aufgezeichnet. Für alle Fälle.": "fe0518fe0002.ogg",
+   "Unten in der Mauer ist ein Loch. Zu klein für euch. Genau richtig für einen Terrier.": "9b7312745518.ogg",
+   "Unten in der Mauer, in der Mitte – das kleine Loch!": "ef3053f36f48.ogg",
+   "Echo: acht Meter mal fünf. Ein Hohlraum. Und Maggie bringt … einen Kristall.": "f8df80772133.ogg",
+   "Luftzug aus der Wand. Drei Grad kälter. Dahinter ist kein Berg.": "5634c7404d51.ogg",
+   "Maggie zuerst – sie passt besser durch.": "12ee73e0964d.ogg",
+   "Zu niedrig. Kriechen! (C – zweimal; Handy: Ducken)": "96d71ebf2325.ogg",
+   "Zu eng. Seitwärts durchzwängen (Aktion).": "0dbbe5446913.ogg",
+   "Zu kurz gesprungen! … zurück.": "4ffc279e984e.ogg",
+   "Eine Lücke! Nur mit einem Sprung (Leertaste).": "bbee478bd8c1.ogg",
+   "Zu breit zum Springen. Das Brett liegt drüben.": "ac09e5b87d9f.ogg",
+   "Hier ist der Vorhang dünn. Ducken (C) – dann an der Wand entlang.": "aa33bc98372e.ogg",
+   "Brrr! Da ist der Vorhang dick. Klatschnass – zurück.": "4c6f69e69cab.ogg",
+   "Grün und glatt! … zurück. Nur die hellen Steine.": "71625783d2e5.ogg",
+   "Da – eine Hirschkuh mit Kalb. Und ein Fuchs, der Mäuse springt. Foto!": "10e6ca8573e9.ogg",
+   "Ducken, Maggie bei Fuss, und ganz still sein. Zwanzig Sekunden.": "f24fe7c394d5.ogg",
+   "Noch nicht.": "074deffbb07d.ogg",
+   "Warten. Die Sonne wandert zum Riedspitz.": "aec46aa6c5bb.ogg",
+   "Mein Infrarot ist ratlos. Das ist neu.": "9f1597063de5.ogg",
+   "Nur Fels. Schöner Fels. Aber nur Fels.": "8b7ca1f3ef18.ogg",
+   "Eine Druse mit Rauchquarz. Sie bleibt, wo sie ist. Wir nehmen nur das Bild mit.": "5a84a7f5af60.ogg",
+   "Da unten die Klamm. Da kommt niemand herein. Darum ist das Tal leer.": "dbe7e2f1dea8.ogg",
+   "Der Tannenhäher war schneller.": "ab0588ced100.ogg",
+   "Arvennüsschen, ordentlich gestapelt. Ordentlicher als mein Speicher.": "774402bf11c3.ogg",
+   "Die Lichtung unter dem Moosblock. Ein guter Platz zum Schauen.": "22b51908a949.ogg",
+   "Das Brett des Grossvaters. Das Seil hat er selbst geknüpft.": "6cebcb07ce10.ogg",
+   "Das Brett des Vaters. Das Seil hat er selbst geknüpft.": "10503ccec7a8.ogg",
+   "Eine Kristallader. Sie glitzert nur, wenn die Sonne in die Schlucht scheint.": "87ee721ba0cb.ogg",
+   "Von hier oben: Murmeltiere überall. Und keiner von ihnen hat uns bemerkt. Glaube ich.": "f4aba7b539fa.ogg",
+   "Ein Ammonit im Kalk. Hier war einmal Meer.": "88efa6bea71c.ogg",
+   "Kleine Steinscheiben im Bachkies: Seelilien. Noch mehr Meer.": "ad46c06f0c22.ogg",
+   "Sein Becher. Am Haken, wo er ihn hingehängt hat.": "cd0b95f77af5.ogg",
+   "Dreiundzwanzig Striche. Dreiundzwanzig Sommer.": "d01d892de62b.ogg",
+   "Das ganze Tal im Abendlicht. Kein Weg, kein Dach, kein Zaun.": "34a4898bbd88.ogg",
+   "Ein grüner Fluorit im Blockschutt. Schön. Und er bleibt hier.": "5bec2e21bbfe.ogg",
+   "Luftzug, 3 Grad kälter. Hinter dieser Wand ist kein Berg. Da ist … draussen.": "b759f78f553d.ogg",
+   "Kalte Luft ist im Wärmebild dunkel. Und der Grossvater hat immer ein Zeichen hinterlassen – im IR-Licht.": "860f8bb3ca18.ogg",
+   "Kalte Luft ist im Wärmebild dunkel. Und der Vater hat immer ein Zeichen hinterlassen – im IR-Licht.": "570fe53248d2.ogg",
+   "Der mittlere Riss. Dunkel im Wärmebild, und darüber zwei Linien und ein Kreuz.": "7dbf06b0964f.ogg",
+   "Breite: vierzig Zentimeter. Für dich knapp. Für Maggie: eine Autobahn.": "7ee49d25fa44.ogg",
+   "Am Riss: Aktion = «Maggie, such!». Oder Taste H (Handy: Pfote) – dann steuerst du Maggie selbst.": "111d7aacaf5e.ogg",
+   "Stirnlampe an. Und wo es niedrig wird: kriechen (C, Handy: Ducken).": "2b8c132f4d08.ogg",
+   "Zu niedrig zum Gehen: zweimal C (Handy: Ducken, dann Kriechen).": "8620a71c6a94.ogg",
+   "Am Ende: Aktion = seitwärts durchzwängen.": "9a41c536f941.ogg",
+   "Sonne, kein Wind, kein Netz. Perfektes Wetter, um verloren zu gehen.": "9a1369cf7e7d.ogg",
+   "Jemand war hier. Jemand mit vier Beinen und keiner Stirnlampe.": "e467204034f2.ogg",
+   "Drei Steine und ein Zeiger. Der Zeiger zeigt, wohin es geht.": "2f3f40c82155.ogg",
+   "Tagebuchseite 1: drei Steine, und oben ein kleiner Zeiger.": "18b6ac3ba1f7.ogg",
+   "Das vorne am Hang. Genau drei Steine, oben der längliche.": "30b22154f426.ogg",
+   "Ein weisser Steinbock. Wahrscheinlichkeit: sehr klein. Ich mache ein Foto, bevor er es sich anders überlegt.": "5543ff8d4400.ogg",
+   "Die Dose unter dem Steinmannli, ganz vorne auf der Kanzel.": "7ca24b00e46e.ogg",
+   "Ganz vorne an der Kante: Aktion = «Maggie hinunterheben».": "64b874ab76c5.ogg",
+   "Steinböcke haben vier Füsse. Du hast zwei und mich. Ich helfe beim Zuschauen.": "dbd004705006.ogg",
+   "Nah am Bruch: Aktion = «Maggie, such die Spur!».": "0e2e917103d9.ogg",
+   "Langsam an die Kante. Dann ein kleiner Sprung über die Lücke.": "f764b6ec42a9.ogg",
+   "Lautstärke: null Komma nichts. Ich flüstere ab jetzt.": "b03e9a471e98.ogg",
+   "Am Stamm: Aktion = balancieren. Gegensteuern mit A / D.": "a01facbede3d.ogg",
+   "Seite 2, Rückseite: in der dicksten Arve. Umarme jede – zähl die Armlängen.": "943ac3782a8e.ogg",
+   "Bäume wachsen oben. Unten werden sie nur dicker. Ich habe das nachgeschlagen. Die Bäume nicht.": "aafe9f97fd4c.ogg",
+   "Die grosse Arve unten am Waldrand.": "e12ebc57f0c0.ogg",
+   "Maggie gräbt, wenn du sie lässt – Aktion an der Arve, oder steuere sie selbst.": "99cd3bfeed97.ogg",
+   "Auf dem Moosblock kann man still sein und schauen – wenn du willst.": "afe381ac1d3c.ogg",
+   "Anderthalb Meter. Für Maggie ein Hüpfer. Für das Brett: ein Problem.": "cf08efdaff4b.ogg",
+   "Am Spalt: Aktion = «Maggie, hol das Seil!». Als Maggie: Leertaste über den Spalt, dann am Seil Aktion.": "9802d072f582.ogg",
+   "Am Brett: Aktion = balancieren. Gegensteuern mit A / D.": "284a0aadfc8d.ogg",
+   "Hell, hell, hell, hell. Die dunklen sind voller Algen.": "fefe7d67ff59.ogg",
+   "Links, das schmale Band an der Wand. Immer an der Wand bleiben.": "717b9f854503.ogg",
+   "Wer hoch in der Wand einen warmen Fleck sucht: Wärmebild. Nur zum Schauen.": "a4e56a6f338e.ogg",
+   "Er hat es uns vorgemacht. Ich mache es nicht nach. Ich bin nicht wasserdicht. Ich bin im Rucksack.": "6f9e0aeb8863.ogg",
+   "Im Wärmebild: der dunkle, kühle Streifen. Dort ist hinter dem Wasser Luft.": "e61319a036ce.ogg",
+   "Das Band rechts hinauf, ganz am Ende ducken und an der Wand entlang hinter das Wasser.": "67ec58f7d5ae.ogg",
+   "Links in der Rinne hinauf – die Äste an der Wand hat der Grossvater gebaut.": "813bc68c2b52.ogg",
+   "Links in der Rinne hinauf – die Äste an der Wand hat der Vater gebaut.": "76f7c88f6c7f.ogg",
+   "Ich schlage eine Pause vor. Und dann die Skizze von Seite 4.": "536cab908fe7.ogg",
+   "Der Wasserfall genau zwischen zwei Zacken – und links vorne ein grosser Block.": "14f6df91c6d1.ogg",
+   "Maggie riecht etwas. Alten Rauch. Folg ihr.": "87d78a008e1c.ogg",
+   "Fünfzehn Meter. Er liegt im Gras und käut wieder. Bitte jetzt niemand rennen.": "b80da7927fbc.ogg",
+   "Die Steinbank am Feuerring: Aktion = sitzen. Maggie legt sich hin.": "380a96ebbbfe.ogg",
+   "Das Steinmannli vor der hellen Kalkwand, am Seeli.": "f6c74ad7eb01.ogg",
+   "Aktion = warten. Die Zeit läuft schneller.": "7cad7db7ec0e.ogg",
+   "Kein Treffer in meinen Daten. Kein Treffer im Internet. Kein Internet.": "68cc8dcf6989.ogg",
+   "Kristalle. Niemand hat sie je gezählt. Ich habe angefangen und dann einfach geschaut.": "5f23e81149a2.ogg",
+   "Ammoniten, dicht an dicht. Hier war Meer. Mein Wetterbericht ist etwas zu spät dran.": "43e7de08be90.ogg",
+   "Wassertemperatur: fünf Grad. Lautstärke: null. Maggie prüft den Geschmack.": "c5ac5235564b.ogg",
+   "Innen hohl, aussen grün. Geschätztes Alter: sehr. Genauer wird es nicht.": "06de28d70119.ogg",
+   "Zwei Steingeissen, ein Kitz. Bitte leise. Das Kitz übt noch.": "23cde00fe86a.ogg",
+   "Hier hat jemand Feuer gemacht. Vor so langer Zeit, dass mir dafür die Stellen fehlen.": "e4f0a782dadd.ogg",
+   "Ich auch. Und ich bin eine Kamera.": "6c2f12f0d003.ogg",
+   "Vorne wird es heller. Das ist meistens ein gutes Zeichen.": "4b26f263551b.ogg",
+   "Auf meiner Karte ist hier nichts. Ich trage ein: «grün».": "ada3403985e3.ogg",
+   "Links Wand, rechts Wand, dazwischen wir. Verlaufen ist schwierig. Umschauen lohnt sich.": "fbc488c30cb0.ogg",
+   "Der Bach fliesst mit uns. Er scheint den Weg zu kennen.": "955186f51e1d.ogg",
+   "Höhe: zwei Meter sechzig. Allein: nein. Zu zweit: vielleicht. Mit Hund: interessant.": "0d3f34dc98d4.ogg",
+   "Lia steht an der Wand und hält die Hände bereit. Aktion bei ihr.": "7c8e1718c231.ogg",
+   "Nah an die Kante, dann Aktion. Maggie wartet nicht gern.": "7390e7964e0c.ogg",
+   "Lia steht noch unten. An der Kante: Aktion.": "2f5dfd942da1.ogg",
+   "Ich höre Wasser. Viel Wasser. Es kommt von vorne.": "29516cadd83e.ogg",
+   "Ich bin im Rucksack. Bitte trocken bleiben. Danke.": "61e501a0c1c1.ogg",
+   "Vor jedem Sprung kurz stehen bleiben. Dann Leertaste (Handy: Springen).": "b01261311473.ogg",
+   "Hinter jeder Biegung ist das Tal wieder ein anderes. Meine Karte kommt kaum nach.": "471621863b73.ogg",
+   "Unten: Schatten und Vergissmeinnicht. Oben: Klettern und Aussicht. Beide kommen am gleichen Ort heraus.": "c46c711927b7.ogg",
+   "Es gibt hier keinen falschen Weg. Nur einen mit mehr Aussicht.": "ba636ca50eee.ogg",
+   "Ich zähle vierzehn Hummeln. Nein. Fünfzehn.": "36d4ef24f776.ogg",
+   "Da vorne steht etwas, das nicht von selbst so steht.": "0f2ee423aef8.ogg",
+   "Endlich eine Arbeitsteilung, die ich verstehe.": "85e6b999a686.ogg",
+   "Direkt vor dem Loch: Aktion. Dann schickst du Lia nach links oder nach rechts.": "e84ba694ae3a.ogg",
+   "Drei Steine, aber du solltest nur einen sehen. Der vorderste muss die anderen verdecken.": "0f2920d94782.ogg",
+   "Stell dich hinter die drei Steine und geh einfach geradeaus.": "67ee98a531bd.ogg",
+   "Am Efeu: Aktion. Dahinter zieht es.": "350cbfa8283b.ogg",
+   "Durch den Efeu hindurch. Er beisst nicht.": "89613ce3561b.ogg",
+   "Das Licht wird langsam gelber. Wir haben Zeit.": "75380fb8372c.ogg",
+   "Maggie steht an einem Loch im Fels, unten an der Wand.": "975966a50324.ogg",
+   "Höhe: vierzig Zentimeter. Luftzug: ja. Er führt also irgendwohin.": "e29a13a1c7ab.ogg",
+   "Am Loch: Aktion. Den Rest macht Maggie.": "20d8d5a008eb.ogg",
+   "Hier unten ist Schluss. Zurück zur Gabelung und oben herum. Wo Maggie bellt, siehst du Ringe am Boden.": "fc5d6c928d4f.ogg",
+   "Von Ring zu Ring, auch ohne Ton. Dort, wo der Efeu hängt, geht es durch.": "1a185fdb65b9.ogg",
+   "Maggie eins, Technik null.": "ebbb791510d1.ogg",
+   "Ein paar Schritte zurück, dann geht das Tal weiter.": "95e5a8c51641.ogg",
+   "Wer jetzt noch eine Nische findet, darf sie behalten. Als Bild.": "6f107c4500ce.ogg",
+   "Die hellen Kanten kann man greifen. Davor: Aktion.": "1d74f54cad0e.ogg",
+   "Anderthalb Kilometer. Maggie: ungefähr sechs.": "8f569bf02025.ogg",
+   "Flach, trocken, windstill. Dort vorne wäre so ein Platz.": "5e698e86a170.ogg",
+   "Maggie schaut die Wand an. Schau mit. Aktion.": "a48fe91a714e.ogg",
+   "Der Strich zeigt genau nach Norden. Was er meint, zeigt er nicht.": "d0bc6d43a43c.ogg",
+   "Der lose Stein muss nach links, dann stehen alle drei in einer Linie.": "9f89f4dd4b6b.ogg",
+   "Der lose Stein muss nach rechts, dann stehen alle drei in einer Linie.": "1289f0b4d345.ogg",
+   "Hängst du fest? Der leuchtende Punkt zeigt den Weg – oder im Pausenmenü: «Zum nächsten Abschnitt springen».": "b5324a4ade70.ogg",
+   "Schau auf den Kompass: die gelbe Marke zeigt zum Ziel.": "99e66245ebf9.ogg",
+   "Folge dem leuchtenden Punkt.": "34bfe41003a8.ogg",
+   "Platsch! Nasse Füsse … zurück zum letzten Punkt.": "6284dcec93fe.ogg",
+   "Terrier können keine Leitern. – Wuff! – Gut, dann eben doch.": "87e858da742c.ogg",
+   "MoveEye: IR-Licht an.": "86089e68cc10.ogg",
+   "Springen: von Stein zu Stein.": "8c7f93cbf600.ogg",
+   "Zu spät – nochmals!": "d503bc3923f9.ogg",
+   "Eine Hütte. Drei Schritte lang, zwei breit. Wer hier schlief, hatte wenig dabei und viele Tiere.": "b523b66be746.ogg",
+   "Murmeltiere. Eines pfeift, die anderen verschwinden. So ein Alarmsystem hätte ich auch gern.": "742dbbcbf417.ogg",
+   "Diese Steine wachsen vielleicht einen Finger breit in tausend Jahren. Ich mache das Foto lieber heute.": "e5b877731a86.ogg",
+   "Spannweite: fast drei Meter. Er frisst Knochen. Unsere interessieren ihn nicht. Ich habe nachgeschaut.": "d45574d372ea.ogg",
+   "Ein Feuersalamander. Er hat es nicht eilig. Er hat es noch nie eilig gehabt.": "5cef4b871680.ogg",
+   "Hände, grosse und ganz kleine. Die Hirten waren nicht allein hier. Sie hatten ihre Kinder dabei.": "8fc123d6c954.ogg",
+   "Wasser, Sonne, richtiger Winkel. Ich könnte es erklären. Ich lasse es.": "41b63284c705.ogg",
+   "Halbzeit. Bitte nicht feiern.": "92cb89e83562.ogg",
+   "Nichts passiert. Das Moos da unten ist weich. Noch einmal.": "4520d19c1f92.ogg",
+   "Fels voraus!": "e3f9a6454db0.ogg",
+   "Zu schnell. Bleib kurz stehen, bis sie wieder ruhig ist.": "f990f454f529.ogg",
+   "Noch zwei Griffe. Oder einer und Glück.": "80817eaa535f.ogg",
+   "Schneller wäre jetzt gut.": "c9f765611a59.ogg",
+   "Das zählt nicht. Noch einmal, mit mehr Anlauf.": "a95d3a2864e6.ogg",
+   "Zehn nach acht. Kein Wind, keine Wolke. Ich habe nichts zu beanstanden. Das ist neu.": "21fac260a48f.ogg",
+   "Das Zeichen ist noch da, wo wir es gestern gelassen haben. Davor: Aktion.": "579ce1559b9e.ogg",
+   "Auf meiner Karte ist dort Fels. Meine Karte und ich müssen einmal reden.": "753836e553df.ogg",
+   "Rechts neben dem Zeichen. Es ist schmal, aber es ist offen.": "840477cd60d0.ogg",
+   "Wer hier trödelt, sieht mehr. Links und rechts nachschauen lohnt sich.": "15cc18de06e6.ogg",
+   "Die Flechten auf den Steinen wachsen einen Millimeter im Jahr. Höchstens. Ich rechne. Oh. Das ist sehr lange her.": "89ea17a3b3ec.ogg",
+   "Einer der Steine ist glatter als die anderen. Davor: Aktion.": "9617bf2aa120.ogg",
+   "Das ist die Sonne. Vermutlich.": "639923fe29de.ogg",
+   "Es wird kühler und es rauscht von unten. Von unten ist selten gut.": "7cf2e3fba189.ogg",
+   "Er hält. Er hält nur nicht still.": "546df0456421.ogg",
+   "Das Tal macht wieder einen Knick. Es scheint das zu mögen.": "f5024575c95d.ogg",
+   "Im Berg: Kristalle, und Tropfen, die genau in den Kragen fallen. Auf der Wiese: Sonne und Schmetterlinge. Beides endet am gleichen Ort.": "e503d4f85601.ogg",
+   "In der Höhle geht die Lampe von selbst an. Auf der Wiese von selbst die Sonne.": "f9e8fea554ef.ogg",
+   "Mich findet hier auch niemand. Kompliment an die Hirten.": "9cc80ec54a01.ogg",
+   "Vorne ist viel Himmel. Das heisst meistens: wenig Boden.": "2747af089a3d.ogg",
+   "Ich höre ein Knacken. Es ist nicht der Hund.": "9e0f0b52b1f3.ogg",
+   "Links und rechts lenken. Bremsen ist nicht vorgesehen.": "8ab9f185afd9.ogg",
+   "Weiter hinten, weiter oben. Sie klingt gesund. Und ziemlich vorwurfsvoll.": "5c17a969fb79.ogg",
+   "Sie bellt weiter vorne, oben an der Wand. Immer dem Tal nach.": "97a46d666a5d.ogg",
+   "Puls Maggie: hoch. Puls aller anderen: höher.": "1a536ea7c548.ogg",
+   "Der Fels hat unten eine helle Kante. Davor: Aktion.": "a602cf5838cb.ogg",
+   "Schritt für Schritt. Wird sie unruhig, bleib stehen und warte.": "6c6e90796407.ogg",
+   "Alle da, alle ganz. Ich habe zweimal gezählt.": "fc7211dbf0a6.ogg",
+   "Maggie geht jetzt genau neben dir. Zufall ist das nicht.": "4404eba73275.ogg",
+   "Der Pfad: trocken, mit Aussicht. Der Bach: nass, mit Geräusch. Ich bin im Rucksack und enthalte mich.": "a161f8267346.ogg",
+   "Ein Zeichen vor der Gabelung, eines zwischen den Wegen, eines dahinter. Davor: Aktion.": "3444ea5ded53.ogg",
+   "Am Tor stehen drei Drehsteine. Dreh jeden, bis er zeigt, was du unterwegs gelesen hast: Kreis, Punkte, Strich.": "22cf32fa7025.ogg",
+   "Ohne Postleitzahl. Das macht die Zustellung schwierig.": "e17974dea4df.ogg",
+   "Es ist offen. Man darf hindurch.": "5425821f3e04.ogg",
+   "Vorne steht Fels quer im Tal. Schon wieder. Dieses Tal hat ein Hobby.": "3b63e6b2242b.ogg",
+   "Ich empfehle Tempo. Das tue ich sonst nie.": "fda50c99cae5.ogg",
+   "Kleine Steine rieseln? Dann ist der Griff gleich weg. Weiter zum nächsten.": "dbfc77db1f80.ogg",
+   "Griffe vorher: neun. Griffe jetzt: Ansichtssache.": "f01c277f3789.ogg",
+   "Wasser in der Luft, Sonne dahinter. Wer jetzt um die Ecke schaut, wird belohnt.": "70f406e13e16.ogg",
+   "Ich sehe Risse. Kleine. Ich sehe viele kleine.": "78fac14e8036.ogg",
+   "Einfach losgehen. Und dann auf keinen Fall stehen bleiben.": "c80229c3bac5.ogg",
+   "Der Heimweg wird ein anderer. Darüber reden wir, wenn mein Puls wieder null ist.": "71aff638b462.ogg",
+   "Die Wände kommen näher zusammen. Hier hört das Tal auf. Oder fängt etwas an.": "8b645a45c191.ogg",
+   "Ich flüstere bereits.": "e1fcd5511141.ogg",
+   "Dort, wo das Licht hinfällt. Davor: Aktion.": "948b3185bf9e.ogg",
+   "Ein Wegweiser. Ich habe drei Tage lang nach etwas Komplizierterem gesucht.": "d513d0986302.ogg",
+   "Hinten in der Höhle, an der glatten Wand. Davor: Aktion.": "6caf01e8b2b7.ogg",
+   "Versteckte Täler auf dieser Karte: mehrere. Auf meiner: keines. Ich brauche eine neue Karte.": "4aea31a09998.ogg",
+   "Drei Steine, drei Zeichen. Links der Kreis, in der Mitte die Punkte, rechts der Strich.": "f18b5c6f8765.ogg",
+   "Jedes Zeichen kommt genau einmal vor. Unterwegs sind sie in den Fels geritzt, der Reihe nach.": "8e0e6d637fc9.ogg"
+  },
+  "toni": {
+   "Wenn einer von uns nicht zurückkommt, holt der andere die Dose.": "d3329580c082.ogg",
+   "Wer zuerst oben ist, zahlt den Kaffee!": "91ee37421f5a.ogg",
+   "«Er hat mich zurückgelassen.»": "24cdfa39ed56.ogg",
+   "Versprich mir was. Wenn einer von uns nicht weiterkann …": "16421991dd58.ogg",
+   "Und wer zuerst oben ist –": "92c6220bfc50.ogg",
+   "Mein Knöchel … ich komme nicht weiter.": "14d74c9e514f.ogg",
+   "Ich warte. Wohin sollte ich auch gehen …": "af5bcd6e0597.ogg"
+  },
+  "lia": {
+   "Halt dich fest! – Lia hält das Seil.": "edc3153f3cc8.ogg",
+   "Eingehängt! Ich sichere.": "1d5d2143163e.ogg",
+   "Erst umhängen! Aktion am Anker.": "2c205f55f2b0.ogg",
+   "Danke! Das war knapp.": "8d8b73051a8e.ogg",
+   "Au! … Nur ein Kratzer. Nächstes Mal ruf bitte.": "be5eb885d0fe.ogg",
+   "Maggie hat die Spur! Geh ihr nach – sie wartet auf dich.": "8d081af1fccd.ogg",
+   "Am Haken: Aktion = einhängen. Danach an der Kante: Aktion = hochklettern.": "ce2006dfad04.ogg",
+   "Der schmale Absatz an der linken Wand. Vor jedem Anker: Aktion, dann weiter.": "82afc93aebf1.ogg",
+   "Drinnen, auf dem Brett an der hinteren Wand.": "f3b2c35b795a.ogg",
+   "Die Böe hat dich erwischt! Zieh dich hoch (Springen tippen)!": "81f81a0ba6c4.ogg",
+   "Drei …": "c06ff186cdc7.ogg",
+   "Eins …": "8b6d1851781f.ogg",
+   "Zwei …": "ef4c689efbe4.ogg",
+   "Jetzt!": "13fc8b929f8e.ogg",
+   "Zu spät – nochmal. Aktion, und dann genau beim «Jetzt!».": "ef5c0ca11f01.ogg",
+   "Vor der Stufe: Aktion = hochklettern.": "4c6110e437b8.ogg",
+   "Kommt die Warnung, duck dich (C) oder halt dich fest (Aktion), bis die Böe vorbei ist.": "48614d56eeed.ogg",
+   "Zwei Felsstufen noch – Aktion an der Kante.": "deccdb422449.ogg",
+   "Vor der Mauer: Aktion – und dann genau beim «Jetzt!» noch einmal.": "6d6e02f0a1fc.ogg",
+   "Links oder rechts? Sag an, ich schiebe!": "79a31502a64a.ogg",
+   "Er dreht sich! Halt dagegen!": "d02ef576a0ae.ogg",
+   "Noch einmal! Andere Seite!": "e1e7714748c8.ogg",
+   "Nach links!": "448e8dda256c.ogg",
+   "Nach rechts!": "817edc93d7e3.ogg",
+   "Langsam. Sie schaut dir zu.": "30b22ffc52ed.ogg",
+   "Spring, Maggie! Ich fange dich!": "07a2cbc5a6d9.ogg",
+   "Hab sie!": "a279d81b6a50.ogg",
+   "Es knirscht, aber es geht nicht auf. Einer steht noch falsch.": "690c421a78d6.ogg",
+   "Der Griff bröckelt! Weiter!": "e28e270537c5.ogg",
+   "Hier hält es. Kurz durchatmen.": "250cfdd224c6.ogg",
+   "Nicht warten! Der nächste!": "7c92f1779dc6.ogg",
+   "Das Seil hält. Kurz schütteln, dann noch einmal.": "e13f8c5bb5c4.ogg",
+   "Sie bricht! Renn!": "611e016d3b1c.ogg",
+   "Spring!": "30cd673d721d.ogg",
+   "Nicht umdrehen! Renn!": "87c992cf9bee.ogg",
+   "Meine Hand! Nimm meine Hand!": "080fcaaeddbe.ogg",
+   "Ich habe dich.": "59b9c237320d.ogg"
+  },
+  "figur_w": {
+   "Offen. Und drinnen ist es kälter als draussen.": "736769a5d989.ogg",
+   "… jetzt ist sie offen.": "3347f5bca175.ogg",
+   "Der Grossvater hat erzählt, auf dem Dachboden liege noch etwas von ihm.": "74e553555aa1.ogg",
+   "Der Vater hat erzählt, auf dem Dachboden liege noch etwas von ihm.": "d6bcff18e587.ogg",
+   "Stockdunkel hier oben.": "d0a0e26d4488.ogg",
+   "Eine Karte. Halb. Jemand hat sie mittendurch gerissen.": "5812df49ac24.ogg",
+   "Morgen geht es los. Drei Sachen passen noch in den Rucksack.": "bda97c46b8e0.ogg",
+   "Dann sind wir ja sicher.": "c7f85fb52901.ogg",
+   "Ein Murmeltier. Maggie, das ist kein Einbrecher.": "4e666c9d1d9e.ogg",
+   "Die Karte ist an der Ecke abgerissen. Vielleicht liegt das Stück noch hier irgendwo …": "7cd2fe4035d1.ogg",
+   "Brave Maggie! Die Ecke passt.": "1ced02b29ae5.ogg",
+   "Was hast du hier oben versteckt, Grossvater?": "1d1b21897801.ogg",
+   "Was hast du hier oben versteckt, Vater?": "dd489dadf2e6.ogg",
+   "Die Linie zeigt in die Bachschlucht. Gehen wir, Maggie.": "4fbf50f15e7c.ogg",
+   "Halt durch … halt durch!": "9edf60563f28.ogg",
+   "Steine im Wasser … mit einem Sprung von Stein zu Stein.": "1ec942fe78f3.ogg",
+   "Ein Gatter. Und der Riegel ist auf der anderen Seite.": "f4c1e4fab8f3.ogg",
+   "Hopp, Maggie! Durch den Spalt – und zieh am Riegel!": "26f8d789ed95.ogg",
+   "Brave Maggie!": "f3d0074400f7.ogg",
+   "Ein Karabiner. Da ist etwas eingeritzt: «G+T 74».": "41421e1934ad.ogg",
+   "Ein Karabiner. Da ist etwas eingeritzt: «G+T 00».": "28c030a6fc46.ogg",
+   "Eine Hängebrücke. Alt. Sehr alt.": "ae7016342c2a.ogg",
+   "Maggie – spring!": "e877320f11a6.ogg",
+   "Okay. Zurück geht es jedenfalls nicht mehr.": "b3cb96c58e84.ogg",
+   "Ein Steinmann – genau wie auf dem Kartenstück! Ich halte die Karte über die Landschaft …": "e8e602bfc2ed.ogg",
+   "Die Linie auf der Karte … sie zeigt zum Seeblock!": "ad6b457024fd.ogg",
+   "Toni … T wie Toni.": "83189258f28f.ogg",
+   "Ein Foto … Grossvater und Toni. Beide lachen.": "ff76b68f3cbf.ogg",
+   "Ein Foto … Vater und Toni. Beide lachen.": "dd33d2462d59.ogg",
+   "«Ich habe es ihm versprochen.» – Was hat er versprochen?": "b32b5282ba45.ogg",
+   "Wer bist du?": "ed287083bca2.ogg",
+   "Da – am Felsen leuchtet etwas im IR-Licht!": "8255e2f0107c.ogg",
+   "Ein eingeritztes Zeichen … nur im Infrarot zu sehen. Wie hat er das gemacht?": "b01287135f60.ogg",
+   "Lia? … Das Zelt ist leer.": "16b71c490eab.ogg",
+   "Drei Stämme. Genug für ein kleines Floss.": "67e00ec207d8.ogg",
+   "Dafür brauche ich noch mehr Holz.": "920def753294.ogg",
+   "Such, Maggie! … Da lang!": "cb83e5b3327e.ogg",
+   "Unter dem Moos: «I» – und daneben «G».": "ea7037d5b9e8.ogg",
+   "Unter dem Moos: «II» – und daneben «+».": "86b23e5b6e2f.ogg",
+   "Unter dem Moos: «III» – und daneben «T».": "4249180e8d94.ogg",
+   "Ihre Schuhe. Sie ist Richtung Norden gegangen … zum Gumpisee.": "09e81adea90a.ogg",
+   "Die Linie auf der Karte zeigt auch dorthin. Zum Seeblock. Los, Maggie!": "f9c2db33338f.ogg",
+   "Da draussen im See – der grosse Felsblock. Das muss der Seeblock sein.": "245540837a73.ogg",
+   "Die Spur geht über den Bach. Lia ist hier rübergesprungen.": "5eb787e02165.ogg",
+   "Von hier oben sieht man den ganzen See. Und da drüben – Treibholz!": "6e087c9c87e3.ogg",
+   "Drei Stämme, das Seil aus dem Rucksack … fertig!": "851ad27498ed.ogg",
+   "Der Seeblock. Von Nahem ist er riesig.": "32cbaa8a73de.ogg",
+   "Zwei Linien und ein Kreuz – genau wie das Zeichen im Infrarot!": "40f599d65155.ogg",
+   "Das zweite Kartenstück! Und ein Zettel …": "2f898781ed6e.ogg",
+   "Die Karte ist ganz. Der Weg geht hinauf zum Biwak.": "ab5c7df5ddf4.ogg",
+   "Und trotzdem hast du die Kiste nicht aufgekriegt.": "5e7e49aac652.ogg",
+   "Das stimmt nicht! … Ich weiss nicht, was damals passiert ist.": "c056e2845b26.ogg",
+   "Vielleicht war es anders, als es aussieht.": "c5317b7e3e08.ogg",
+   "Umgehängt. Weiter.": "3bca295aee46.ogg",
+   "Eingehängt!": "7d79b45f9613.ogg",
+   "Lia? … Maggie? Ich sehe keine drei Meter weit!": "96740dea19c5.ogg",
+   "Du bist einfach abgehauen!": "b222e2c373ff.ogg",
+   "Die Karte zeigt eine Linie durchs Couloir. Mit dem Kompass finden wir sie – auch ohne Sicht.": "d11b43d89689.ogg",
+   "Hier wird es steil. Felsstufen – und alte Bohrhaken!": "13975944c485.ogg",
+   "Geschafft! Und kein Blick nach unten.": "ac724be3c4cc.ogg",
+   "Maggie mag nicht mehr. Na komm – rein in den Rucksack.": "acacf752e169.ogg",
+   "Die letzte Seite. Ein anderer Name … die Bergrettung.": "63fe7ad7ade6.ogg",
+   "Er ist nicht abgehauen. Er hat Hilfe geholt – und Toni war schon weg.": "f46a0c1dfa3c.ogg",
+   "Die Karte endet oben am Grat. Beim Sonnenaufgang.": "3b5054f9ad36.ogg",
+   "Eine Felsstufe. Da muss ich hoch.": "32d67ca279ee.ogg",
+   "Eine Scharte. Nur ein paar Felszähne ragen heraus.": "a327fa41a97d.ogg",
+   "Du … hast mich gehalten.": "ba83fe801b96.ogg",
+   "Zwei Linien und ein Kreuz. Sein Zeichen sieht man nur im Infrarot.": "4640f4f558fd.ogg",
+   "Da – hinter dem Stein ist ein Spalt. Zu eng für meine Hand.": "f8ce6d8b5fc3.ogg",
+   "Das dritte Stück! Jetzt ist die Karte ganz.": "495d9dadf7b7.ogg",
+   "Da ist noch ein Umschlag. «Für G.» – andere Schrift.": "dc3e8593916a.ogg",
+   "Mein Grossvater hat genau das Gleiche gesagt.": "6b46656ff797.ogg",
+   "Mein Vater hat genau das Gleiche gesagt.": "3ac6f6885224.ogg",
+   "Unter seinen Eintrag schreiben wir unseren.": "33e7d8552954.ogg",
+   "Eine Felsrippe – und ein Spalt, zugemauert. Mit Steinen, ganz genau gesetzt.": "7d44daa286c2.ogg",
+   "Das Versprechen.": "544c386af704.ogg",
+   "Ein Gang. Ganz hinten … ist Licht.": "59b7af6ccee6.ogg",
+   "Gefunden! Maggie hat die Dose.": "71a2bb587a73.ogg",
+   "Festbeissen, Maggie – und ziehen!": "0158cb56f2a9.ogg",
+   "Grrr – sie hat das Seil! Sie zieht!": "1844c8e1912f.ogg",
+   "Kalte Luft. Und darüber – sein Zeichen.": "78f0bcfcde15.ogg",
+   "Eine Sackgasse. Nach einem Meter ist Schluss.": "d9378a0cc69f.ogg",
+   "Viel zu eng. Maggie schnuppert – und kommt mit einem Spinnennetz auf der Nase zurück.": "0dc2c534966e.ogg",
+   "Drei Steine und oben ein Zeiger. Das ist seins.": "20872c4742a6.ogg",
+   "Rund und unordentlich. Einfach Schutt.": "ed1455cdd21c.ogg",
+   "Hopp – runter mit dir.": "1d8c694b15fa.ogg",
+   "Maggie, such die Spur!": "4127c6d254be.ogg",
+   "Komm, Maggie. Ich trag dich.": "a6f5a3d68400.ogg",
+   "Maggie – hol das Seil!": "2f1b48374fe5.ogg",
+   "Hallo! … hallo … hallo …": "f2bdbee58e65.ogg",
+   "Einfach sitzen. Und schauen.": "fa2a2687cee0.ogg",
+   "Und wenn ich nicht zurückkomme?": "333e36bb8a3f.ogg",
+   "Drei Risse, alle gleich dunkel. Aber nur einer führt irgendwohin.": "1ddb40438c31.ogg",
+   "Der hier. Kalte Luft – und sein Zeichen.": "e6ddbc83cfaa.ogg",
+   "Eine Blechdose! Gut gemacht, Maggie.": "e623cb162d94.ogg",
+   "Draussen. Und so still.": "9cab1e28d750.ogg",
+   "Drei Steinhaufen. Nur einer ist von ihm.": "bf927748fb31.ogg",
+   "Drei Steine und ein Zeiger. Er zeigt das Band hinunter.": "423e1a208f8f.ogg",
+   "Maggie … schau dir das an.": "8c2b37196880.ogg",
+   "Er hat es geheim gehalten. Nicht für sich. Für die Tiere.": "e7eddeb6beb7.ogg",
+   "Zu hoch für Maggie.": "65711cce9c75.ogg",
+   "Da? Das ist ja kaum breiter als mein Fuss.": "93e28ea0a38a.ogg",
+   "Geschafft. Und unten: Wald.": "4af4f7352fe7.ogg",
+   "Vier Armlängen. Die dickste. Und auf meiner Augenhöhe … unter dem Moos: sein Zeichen!": "35bc25056a33.ogg",
+   "Ein Spalt. Und drüben liegt ein Brett – mit einem Seil dran.": "eb3d32006be1.ogg",
+   "Eine Gumpe von Wand zu Wand. Nur ein Brett an der Wand. Maggie traut sich nicht.": "e254092e8cac.ogg",
+   "Seite 3, am Rand: nur auf die hellen Steine. Die dunklen sind grün und glatt.": "80637c502890.ogg",
+   "Der Erste Fall. Kein Weg daneben – nur das Band an der Felsrippe.": "270c9ab8959f.ogg",
+   "Oben. Und Maggie – natürlich schon da.": "044ad87471da.ogg",
+   "Kein Weg links. Kein Weg rechts.": "343beb75540d.ogg",
+   "Hier passt es! Und der Block da vorne – darunter ist etwas.": "89c57065e183.ogg",
+   "Am Ende des Tals. Wenn die Sonne den Riedspitz berührt.": "cd38aa73a5d6.ogg",
+   "Das ist nicht von ihm.": "9c8f76a8a765.ogg",
+   "Gestern habe ich hier nur Fels gesehen.": "6ad03786305f.ogg",
+   "Davon hat mein Grossvater nie etwas geschrieben.": "c6e2b5b0fa20.ogg",
+   "Davon hat mein Vater nie etwas geschrieben.": "2fd34cf673b1.ogg",
+   "Da vorne steht er. Als hätte er auf uns gewartet.": "253d8ed3c26e.ogg",
+   "Und ohne Streit.": "99f081adc4d0.ogg",
+   "Das hätte meinem Grossvater gefallen.": "869824bd5c47.ogg",
+   "Das hätte meinem Vater gefallen.": "9a6bdf4609c1.ogg",
+   "Ein Kreis. Drei Punkte. Wie auf der Wand.": "2a77488d710a.ogg",
+   "Halt! Jetzt stehen alle drei in einer Linie.": "175506110cb7.ogg",
+   "Maggie, geh du voraus. Und bell, damit wir dich finden.": "57c01222bae7.ogg",
+   "So weit sind wir heute gegangen?": "6d0e6a6672a5.ogg",
+   "Lia. Einen Schritt noch.": "ca498bf05588.ogg",
+   "«Vielleicht verstehst du es», hat mein Grossvater geschrieben. Noch nicht.": "02520a39081a.ogg",
+   "«Vielleicht verstehst du es», hat mein Vater geschrieben. Noch nicht.": "04392f1a09ab.ogg",
+   "Maggie, such!": "ede2d18832db.ogg",
+   "Hier ist nichts zu sehen … im normalen Licht.": "1d57a3b614b3.ogg",
+   "Hopp!": "26aae8f9bf20.ogg",
+   "Drüben! Maggie läuft zum Riegel.": "3828675f6b15.ogg",
+   "Hoppla! Nochmal, Maggie – rauf auf den Sims.": "1ab70dc041aa.ogg",
+   "Hoppla!": "316b834676b1.ogg",
+   "Der Rand! Er bricht!": "1fd352d2c0d0.ogg",
+   "Autsch! Weiter, weiter!": "f60a9e680f83.ogg",
+   "Ganz ruhig, Maggie. Ich bin ja da.": "d999c97692fb.ogg",
+   "Ein Kreis. Sonst nichts.": "3552625cfab4.ogg",
+   "Drei Punkte, dicht beisammen.": "36a55a7f0a38.ogg",
+   "Ein Strich. Er zeigt nach oben.": "1273d00885f4.ogg",
+   "Maggie hat geschlafen. Auf meinen Füssen.": "746908ca414f.ogg",
+   "Kreis, drei Punkte, Strich. Und der Strich zeigt nach Norden.": "2f1ad4e56b65.ogg",
+   "Mein Grossvater hätte jetzt den Hut geradegerückt und wäre losgegangen.": "fbf7384bc23a.ogg",
+   "Mein Vater hätte jetzt den Hut geradegerückt und wäre losgegangen.": "a81310055e7a.ogg",
+   "Dann waren hier einmal Hirten.": "391677315ba5.ogg",
+   "Dieselbe Hand wie unten am Rastplatz. Oder dieselbe Schule.": "407b1e2623c5.ogg",
+   "Drüben. Meine Knie sind noch unterwegs.": "f360414c79a1.ogg",
+   "Vielleicht gerade darum. Gras, Wasser, Sonne. Und niemand, der einen findet.": "9b0085b9e6a2.ogg",
+   "Mein Grossvater hätte sich gut mit ihnen verstanden.": "5ed22a96dc1a.ogg",
+   "Mein Vater hätte sich gut mit ihnen verstanden.": "95d6f9d92a60.ogg",
+   "Alles dran. Wo ist Maggie?": "5f26d7b6f368.ogg",
+   "Ich hole sie.": "06d4714ec005.ogg",
+   "Maggie. Nächstes Mal rutschst du mit uns.": "afec3ff16bec.ogg",
+   "Und hier ist wieder etwas in den Fels geritzt. Bestimmt nicht zum letzten Mal.": "e27e0aff8207.ogg",
+   "Kreis, Punkte, Strich. Immer in dieser Reihenfolge.": "fdcc79495b7c.ogg",
+   "Damals gab es bestimmt noch einen Weg. Der liegt jetzt unten in Stücken.": "30af39a45422.ogg",
+   "Und wenn sie nicht hält?": "53baadc53b35.ogg",
+   "Du hast nicht losgelassen.": "af7fe80605c3.ogg",
+   "Hier sind Berge um den Kreis gezeichnet. Der Kreis ist ein Tal.": "82f1ea1b6699.ogg",
+   "Dann ist der Strich der Weg. Er sagt: Hier geht es weiter.": "1fc11c81138e.ogg",
+   "«Vielleicht verstehst du es», hat mein Grossvater geschrieben. Jetzt verstehe ich es.": "cb52a92fbe75.ogg",
+   "«Vielleicht verstehst du es», hat mein Vater geschrieben. Jetzt verstehe ich es.": "0bfda4921d5c.ogg",
+   "Und da ist noch ein Kreis. Und dort. Und dort drüben auch.": "82a81169661c.ogg",
+   "Heute keines mehr. Heute schauen wir nur.": "47ec69dc03c1.ogg"
+  },
+  "figur_m": {
+   "Offen. Und drinnen ist es kälter als draussen.": "b2349fdb54c6.ogg",
+   "… jetzt ist sie offen.": "3184edd1e800.ogg",
+   "Der Grossvater hat erzählt, auf dem Dachboden liege noch etwas von ihm.": "247b299c8d8a.ogg",
+   "Der Vater hat erzählt, auf dem Dachboden liege noch etwas von ihm.": "65173415a7d6.ogg",
+   "Stockdunkel hier oben.": "d8984801ecb4.ogg",
+   "Eine Karte. Halb. Jemand hat sie mittendurch gerissen.": "b03b082f37e6.ogg",
+   "Morgen geht es los. Drei Sachen passen noch in den Rucksack.": "3ab541543435.ogg",
+   "Dann sind wir ja sicher.": "e65ceec62b7a.ogg",
+   "Ein Murmeltier. Maggie, das ist kein Einbrecher.": "db62ac62910f.ogg",
+   "Die Karte ist an der Ecke abgerissen. Vielleicht liegt das Stück noch hier irgendwo …": "7a6d9a10659e.ogg",
+   "Brave Maggie! Die Ecke passt.": "ffb324970c14.ogg",
+   "Was hast du hier oben versteckt, Grossvater?": "45cdb53a4ae9.ogg",
+   "Was hast du hier oben versteckt, Vater?": "48d66f44d410.ogg",
+   "Die Linie zeigt in die Bachschlucht. Gehen wir, Maggie.": "ca3869f4e992.ogg",
+   "Halt durch … halt durch!": "74e8e5e0891f.ogg",
+   "Steine im Wasser … mit einem Sprung von Stein zu Stein.": "ea7e5f4315f8.ogg",
+   "Ein Gatter. Und der Riegel ist auf der anderen Seite.": "babe5b272f89.ogg",
+   "Hopp, Maggie! Durch den Spalt – und zieh am Riegel!": "0de8ed4e9340.ogg",
+   "Brave Maggie!": "e51aa8f97b96.ogg",
+   "Ein Karabiner. Da ist etwas eingeritzt: «G+T 74».": "6aca737be960.ogg",
+   "Ein Karabiner. Da ist etwas eingeritzt: «G+T 00».": "d66b086899b4.ogg",
+   "Eine Hängebrücke. Alt. Sehr alt.": "24bcf68b7f2a.ogg",
+   "Maggie – spring!": "1a41078b1bbe.ogg",
+   "Okay. Zurück geht es jedenfalls nicht mehr.": "42019f693b17.ogg",
+   "Ein Steinmann – genau wie auf dem Kartenstück! Ich halte die Karte über die Landschaft …": "182dd77a6b01.ogg",
+   "Die Linie auf der Karte … sie zeigt zum Seeblock!": "490be36bb9d7.ogg",
+   "Toni … T wie Toni.": "dd0dd390b08b.ogg",
+   "Ein Foto … Grossvater und Toni. Beide lachen.": "a005bf0eaed7.ogg",
+   "Ein Foto … Vater und Toni. Beide lachen.": "eee0245c0634.ogg",
+   "«Ich habe es ihm versprochen.» – Was hat er versprochen?": "7043e8a29345.ogg",
+   "Wer bist du?": "c55ccd59fc84.ogg",
+   "Da – am Felsen leuchtet etwas im IR-Licht!": "ec9fb1cef32f.ogg",
+   "Ein eingeritztes Zeichen … nur im Infrarot zu sehen. Wie hat er das gemacht?": "91ca3c365ffb.ogg",
+   "Lia? … Das Zelt ist leer.": "3dce061ee715.ogg",
+   "Drei Stämme. Genug für ein kleines Floss.": "e20c27dbef5e.ogg",
+   "Dafür brauche ich noch mehr Holz.": "96ada8a97f87.ogg",
+   "Such, Maggie! … Da lang!": "73745237f7a8.ogg",
+   "Unter dem Moos: «I» – und daneben «G».": "cdd5f97a2f0d.ogg",
+   "Unter dem Moos: «II» – und daneben «+».": "0ef104dfe983.ogg",
+   "Unter dem Moos: «III» – und daneben «T».": "f3f810e58a57.ogg",
+   "Ihre Schuhe. Sie ist Richtung Norden gegangen … zum Gumpisee.": "0022923cfc1a.ogg",
+   "Die Linie auf der Karte zeigt auch dorthin. Zum Seeblock. Los, Maggie!": "2d769a2d2d8e.ogg",
+   "Da draussen im See – der grosse Felsblock. Das muss der Seeblock sein.": "207d4849ecba.ogg",
+   "Die Spur geht über den Bach. Lia ist hier rübergesprungen.": "549d3149537c.ogg",
+   "Von hier oben sieht man den ganzen See. Und da drüben – Treibholz!": "18a4bc465f37.ogg",
+   "Drei Stämme, das Seil aus dem Rucksack … fertig!": "9e070c21103a.ogg",
+   "Der Seeblock. Von Nahem ist er riesig.": "9544cf922e38.ogg",
+   "Zwei Linien und ein Kreuz – genau wie das Zeichen im Infrarot!": "133260818844.ogg",
+   "Das zweite Kartenstück! Und ein Zettel …": "f1505ea531bd.ogg",
+   "Die Karte ist ganz. Der Weg geht hinauf zum Biwak.": "e9f8bc22089f.ogg",
+   "Und trotzdem hast du die Kiste nicht aufgekriegt.": "d1e4ed77db97.ogg",
+   "Das stimmt nicht! … Ich weiss nicht, was damals passiert ist.": "18bd20d5493c.ogg",
+   "Vielleicht war es anders, als es aussieht.": "dc8546dd6aa2.ogg",
+   "Umgehängt. Weiter.": "64b50d0add33.ogg",
+   "Eingehängt!": "038a9eaa7d3f.ogg",
+   "Lia? … Maggie? Ich sehe keine drei Meter weit!": "06df42ef01fd.ogg",
+   "Du bist einfach abgehauen!": "4d0021255686.ogg",
+   "Die Karte zeigt eine Linie durchs Couloir. Mit dem Kompass finden wir sie – auch ohne Sicht.": "e79f1143e31c.ogg",
+   "Hier wird es steil. Felsstufen – und alte Bohrhaken!": "1a5e96aab8cb.ogg",
+   "Geschafft! Und kein Blick nach unten.": "bd689c3c9ae4.ogg",
+   "Maggie mag nicht mehr. Na komm – rein in den Rucksack.": "d03dce1e01e6.ogg",
+   "Die letzte Seite. Ein anderer Name … die Bergrettung.": "52d5584f4b5f.ogg",
+   "Er ist nicht abgehauen. Er hat Hilfe geholt – und Toni war schon weg.": "07fa6349a309.ogg",
+   "Die Karte endet oben am Grat. Beim Sonnenaufgang.": "6b383222e3ec.ogg",
+   "Eine Felsstufe. Da muss ich hoch.": "26aa05748fad.ogg",
+   "Eine Scharte. Nur ein paar Felszähne ragen heraus.": "09ef08427bf9.ogg",
+   "Du … hast mich gehalten.": "dd3948400811.ogg",
+   "Zwei Linien und ein Kreuz. Sein Zeichen sieht man nur im Infrarot.": "c81861c8d4a7.ogg",
+   "Da – hinter dem Stein ist ein Spalt. Zu eng für meine Hand.": "1db655a7a4f0.ogg",
+   "Das dritte Stück! Jetzt ist die Karte ganz.": "57dcf6ee6a84.ogg",
+   "Da ist noch ein Umschlag. «Für G.» – andere Schrift.": "0ebc3b5e1d9c.ogg",
+   "Mein Grossvater hat genau das Gleiche gesagt.": "39087e91e870.ogg",
+   "Mein Vater hat genau das Gleiche gesagt.": "71ed59df9e8c.ogg",
+   "Unter seinen Eintrag schreiben wir unseren.": "a77485c97c77.ogg",
+   "Eine Felsrippe – und ein Spalt, zugemauert. Mit Steinen, ganz genau gesetzt.": "181dcdd643b3.ogg",
+   "Das Versprechen.": "d05443d66aef.ogg",
+   "Ein Gang. Ganz hinten … ist Licht.": "40309477f128.ogg",
+   "Gefunden! Maggie hat die Dose.": "7363fefce81d.ogg",
+   "Festbeissen, Maggie – und ziehen!": "0db6cf7726da.ogg",
+   "Grrr – sie hat das Seil! Sie zieht!": "aecc30c29dbf.ogg",
+   "Kalte Luft. Und darüber – sein Zeichen.": "9bf452cd1542.ogg",
+   "Eine Sackgasse. Nach einem Meter ist Schluss.": "8620186bf103.ogg",
+   "Viel zu eng. Maggie schnuppert – und kommt mit einem Spinnennetz auf der Nase zurück.": "8baa4b95772a.ogg",
+   "Drei Steine und oben ein Zeiger. Das ist seins.": "6be27866d488.ogg",
+   "Rund und unordentlich. Einfach Schutt.": "ff6484db5350.ogg",
+   "Hopp – runter mit dir.": "37f9a5dca4d0.ogg",
+   "Maggie, such die Spur!": "f55d83211def.ogg",
+   "Komm, Maggie. Ich trag dich.": "7b7661edc9c7.ogg",
+   "Maggie – hol das Seil!": "cecaf870ecfa.ogg",
+   "Hallo! … hallo … hallo …": "5be87c2aa3e0.ogg",
+   "Einfach sitzen. Und schauen.": "6b685947139a.ogg",
+   "Und wenn ich nicht zurückkomme?": "6db6147d6207.ogg",
+   "Drei Risse, alle gleich dunkel. Aber nur einer führt irgendwohin.": "aa1b56fcc03c.ogg",
+   "Der hier. Kalte Luft – und sein Zeichen.": "1d0144c31036.ogg",
+   "Eine Blechdose! Gut gemacht, Maggie.": "4b6898d0a593.ogg",
+   "Draussen. Und so still.": "f366a269b511.ogg",
+   "Drei Steinhaufen. Nur einer ist von ihm.": "54e59b98d694.ogg",
+   "Drei Steine und ein Zeiger. Er zeigt das Band hinunter.": "e5e9683f7128.ogg",
+   "Maggie … schau dir das an.": "98b431cd3469.ogg",
+   "Er hat es geheim gehalten. Nicht für sich. Für die Tiere.": "362602a9f50f.ogg",
+   "Zu hoch für Maggie.": "79861ed3c410.ogg",
+   "Da? Das ist ja kaum breiter als mein Fuss.": "2cfb2269b143.ogg",
+   "Geschafft. Und unten: Wald.": "7b5f793421c1.ogg",
+   "Vier Armlängen. Die dickste. Und auf meiner Augenhöhe … unter dem Moos: sein Zeichen!": "9bb4082dd7ae.ogg",
+   "Ein Spalt. Und drüben liegt ein Brett – mit einem Seil dran.": "e0b9111e87d2.ogg",
+   "Eine Gumpe von Wand zu Wand. Nur ein Brett an der Wand. Maggie traut sich nicht.": "4318aa49cf86.ogg",
+   "Seite 3, am Rand: nur auf die hellen Steine. Die dunklen sind grün und glatt.": "3814f8efec4f.ogg",
+   "Der Erste Fall. Kein Weg daneben – nur das Band an der Felsrippe.": "4624cd197d22.ogg",
+   "Oben. Und Maggie – natürlich schon da.": "8b7f5b51d9d7.ogg",
+   "Kein Weg links. Kein Weg rechts.": "21bcf54072a6.ogg",
+   "Hier passt es! Und der Block da vorne – darunter ist etwas.": "fd7a86715eb8.ogg",
+   "Am Ende des Tals. Wenn die Sonne den Riedspitz berührt.": "39fc4a395b18.ogg",
+   "Das ist nicht von ihm.": "3c1e672f6f78.ogg",
+   "Gestern habe ich hier nur Fels gesehen.": "822950f646d7.ogg",
+   "Davon hat mein Grossvater nie etwas geschrieben.": "b318973796af.ogg",
+   "Davon hat mein Vater nie etwas geschrieben.": "b361f9e0826d.ogg",
+   "Da vorne steht er. Als hätte er auf uns gewartet.": "52be8684f3a7.ogg",
+   "Und ohne Streit.": "c037e5f028a3.ogg",
+   "Das hätte meinem Grossvater gefallen.": "abe8ea0f36f2.ogg",
+   "Das hätte meinem Vater gefallen.": "85c0f8f477df.ogg",
+   "Ein Kreis. Drei Punkte. Wie auf der Wand.": "d5e2c7b219d2.ogg",
+   "Halt! Jetzt stehen alle drei in einer Linie.": "935fb92247f4.ogg",
+   "Maggie, geh du voraus. Und bell, damit wir dich finden.": "abed6bb0227d.ogg",
+   "So weit sind wir heute gegangen?": "194824f5fbb3.ogg",
+   "Lia. Einen Schritt noch.": "6d2c33ddb3b1.ogg",
+   "«Vielleicht verstehst du es», hat mein Grossvater geschrieben. Noch nicht.": "4a0b5ddf0d63.ogg",
+   "«Vielleicht verstehst du es», hat mein Vater geschrieben. Noch nicht.": "fdd441a34a79.ogg",
+   "Maggie, such!": "2b75fa05c848.ogg",
+   "Hier ist nichts zu sehen … im normalen Licht.": "dae2a4dc42b5.ogg",
+   "Hopp!": "7f9bc6e46ece.ogg",
+   "Drüben! Maggie läuft zum Riegel.": "7d54c2f2f4bb.ogg",
+   "Hoppla! Nochmal, Maggie – rauf auf den Sims.": "0db305023a05.ogg",
+   "Hoppla!": "00b25eb48cdd.ogg",
+   "Der Rand! Er bricht!": "35d20748bb0e.ogg",
+   "Autsch! Weiter, weiter!": "479c1a59acaa.ogg",
+   "Ganz ruhig, Maggie. Ich bin ja da.": "b23d8b536409.ogg",
+   "Ein Kreis. Sonst nichts.": "29ae4ed1b4f4.ogg",
+   "Drei Punkte, dicht beisammen.": "b96bc1ffebb3.ogg",
+   "Ein Strich. Er zeigt nach oben.": "0e157fd8ed71.ogg",
+   "Maggie hat geschlafen. Auf meinen Füssen.": "44f90c5789a0.ogg",
+   "Kreis, drei Punkte, Strich. Und der Strich zeigt nach Norden.": "300a97bf96bb.ogg",
+   "Mein Grossvater hätte jetzt den Hut geradegerückt und wäre losgegangen.": "83ece6d1652d.ogg",
+   "Mein Vater hätte jetzt den Hut geradegerückt und wäre losgegangen.": "cb1b00667500.ogg",
+   "Dann waren hier einmal Hirten.": "35976e26ba3f.ogg",
+   "Dieselbe Hand wie unten am Rastplatz. Oder dieselbe Schule.": "e43b32974004.ogg",
+   "Drüben. Meine Knie sind noch unterwegs.": "78ba9cd63b89.ogg",
+   "Vielleicht gerade darum. Gras, Wasser, Sonne. Und niemand, der einen findet.": "51f624cab71e.ogg",
+   "Mein Grossvater hätte sich gut mit ihnen verstanden.": "dc4144a0cff7.ogg",
+   "Mein Vater hätte sich gut mit ihnen verstanden.": "799a05d39c6b.ogg",
+   "Alles dran. Wo ist Maggie?": "202c0815f5f3.ogg",
+   "Ich hole sie.": "43b49d6e3aeb.ogg",
+   "Maggie. Nächstes Mal rutschst du mit uns.": "53875bb13afc.ogg",
+   "Und hier ist wieder etwas in den Fels geritzt. Bestimmt nicht zum letzten Mal.": "2133f6deb41f.ogg",
+   "Kreis, Punkte, Strich. Immer in dieser Reihenfolge.": "d6d77cea49eb.ogg",
+   "Damals gab es bestimmt noch einen Weg. Der liegt jetzt unten in Stücken.": "d110da8a8abc.ogg",
+   "Und wenn sie nicht hält?": "b48556a51aff.ogg",
+   "Du hast nicht losgelassen.": "1014b0585f1d.ogg",
+   "Hier sind Berge um den Kreis gezeichnet. Der Kreis ist ein Tal.": "6d7cc71e42cc.ogg",
+   "Dann ist der Strich der Weg. Er sagt: Hier geht es weiter.": "05b5de2cc40c.ogg",
+   "«Vielleicht verstehst du es», hat mein Grossvater geschrieben. Jetzt verstehe ich es.": "83976f425385.ogg",
+   "«Vielleicht verstehst du es», hat mein Vater geschrieben. Jetzt verstehe ich es.": "1d5d79670d4d.ogg",
+   "Und da ist noch ein Kreis. Und dort. Und dort drüben auch.": "4305ffc00d7f.ogg",
+   "Heute keines mehr. Heute schauen wir nur.": "30120b2f1f67.ogg"
+  }
+ },
+ "muster": {
+  "blinki": [
+   [
+    "Kompass: Kurs ",
+    "°. Halte die gelbe Marke in der Mitte – das Couloir hinauf.",
+    "d8f5328f232b.ogg"
+   ],
+   [
+    "Neben Lia, mit Blick nach Osten. Hinsetzen: ",
+    ".",
+    "7713616c3cdb.ogg"
+   ]
+  ],
+  "lia": [
+   [
+    "G plus T. Und darunter: L plus ",
+    ".",
+    "7ceffb1e01cc.ogg"
+   ]
+  ],
+  "figur_w": [
+   [
+    "«Wer das hier liest, hat meine Karte, meine Steinmannli und meine Dose gefunden. Dann bist es du, ",
+    ".»",
+    "69621cca5d42.ogg"
+   ]
+  ],
+  "figur_m": [
+   [
+    "«Wer das hier liest, hat meine Karte, meine Steinmannli und meine Dose gefunden. Dann bist es du, ",
+    ".»",
+    "dfb3db13111d.ogg"
+   ]
+  ]
+ }
+}
