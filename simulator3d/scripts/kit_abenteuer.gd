@@ -1278,9 +1278,8 @@ func _process(dt: float) -> void:
 					pause(false))
 	elif hud != null and hud.wahl_offen() and main.padmap != null:      # Nr. sim-56: eine Entscheidung im Kapitel auch mit dem Controller
 		main.padmap.karten_tick(hud._wahl_panel, main.padmap.devices(), Callable())
-		if eingabe_geraet == "pad":
+		if eingabe_geraet == "pad":                          # A wählt in der Karte und springt dabei nicht; «Aktion» bleibt frei wie bisher
 			ein["sprung"] = false
-			ein["aktion"] = false
 	if k3 != null and phase != "pause":                      # Pause: Rätsel lesen die Tastatur selbst (Esc / Enter am Schloss) - alles ruht
 		ein = k3.tick(dt, ein)
 	if _wechsel_wunsch:
