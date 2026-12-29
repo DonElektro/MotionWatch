@@ -246,7 +246,7 @@ func busse() -> void:
 	"""the four buses (→ Master) and the limiter on the Master bus (once)"""
 	for b in BUSSE:
 		if AudioServer.get_bus_index(b) < 0:
-			AudioServer.add_bus()
+			AudioServer.bus_count += 1                     # nie add_bus(): Browser stumm (ton_ausgang.gd)
 			var i := AudioServer.bus_count - 1
 			AudioServer.set_bus_name(i, b)
 			AudioServer.set_bus_send(i, AudioServer.get_bus_name(0))

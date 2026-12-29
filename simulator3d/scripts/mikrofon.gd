@@ -318,6 +318,15 @@ const PC_KINDS := ["wind", "rain", "water", "frogs", "crickets", "birds", "owl",
 const ONESHOT := ["owl", "dog"]           # start with the call (owl: once, dog: the barking loop)
 
 
+static func pc_db(lv: float, vol: float, extra := 0.0) -> float:
+	"""Lautstärke am PC [dB] für den Pegel lv am Mikrofon (dBFS) und den Regler «Lautstärke am PC» (%). Nur fürs Ohr: was
+	MoveEye hört (compute, reply), rechnet nicht damit. sim-61: Bis 3.146.0 galt 0.75 * (lv + 20) - 2, damit kam in der
+	normalen Szene nur etwa -61 dBFS heraus, praktisch still. Leises ist jetzt rund 20 dB lauter, Regen rund 15 dB."""
+	if vol < 0.5:
+		return -80.0
+	return clampf(0.5 * (lv + 20.0) + linear_to_db(vol / 100.0) + 7.0 + extra, -80.0, 6.0)
+
+
 func _pc_update() -> void:
 	var want := {}
 	if pc_on and main.sound_on and amb_on and main.sim_active:
@@ -357,8 +366,7 @@ func _pc_update() -> void:
 			pl.bus = wb
 			if was and not k in ONESHOT:
 				pl.play(_rng.randf() * minf(0.5, ws.get_length() * 0.5))
-		pl.volume_db = clampf(0.75 * (float(want[k]) + 20.0) + linear_to_db(maxf(0.001, pc_vol / 100.0)) - 2.0
-				+ (0.0 if ec.is_empty() else float(ec[1])), -80.0, 6.0)
+		pl.volume_db = pc_db(float(want[k]), pc_vol, 0.0 if ec.is_empty() else float(ec[1]))
 		if k in ONESHOT:
 			var st: Dictionary = _st.get(k, {})
 			if float(st.get("t0", 0.0)) != float(pl.get_meta("t0", -1.0)):

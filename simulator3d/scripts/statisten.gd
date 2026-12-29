@@ -34,8 +34,9 @@ const AbD = preload("res://scripts/bergtal_abenteuer_daten.gd")
 var main
 const FILE := "user://statisten.json"
 const MODES := ["frei", "spiel", "abenteuer", "aufgabe", "maggie"]
+const Stufe := preload("res://scripts/besuch_stufe.gd")
 const LEVELS := ["aus", "wenig", "normal", "belebt"]
-var menge := {"frei": "normal", "spiel": "aus", "abenteuer": "wenig", "aufgabe": "wenig", "maggie": "aus"}
+var menge := {"frei": "wenig", "spiel": "aus", "abenteuer": "wenig", "aufgabe": "wenig", "maggie": "aus"}
 # how many statists my own spawner keeps (before world / time / Lite factors); «frei» + «normal» = only the old visitors
 const COUNT := {"aus": 0, "wenig": 2, "normal": 4, "belebt": 8}
 const WORLD_F := {"bergtal": 0.5, "ferienpark": 1.5, "festival": 1.5, "camping": 1.0}
@@ -80,6 +81,9 @@ func _ready() -> void:
 			var v := str(d["menge"].get(k, menge[k]))
 			if v in LEVELS:
 				menge[k] = v
+	if main != null and main.ruhig_umzug and menge["frei"] != Stufe.STUFEN[Stufe.WERK][2]:      # Nr. sim-61: einmal «Ruhig»
+		menge["frei"] = Stufe.STUFEN[Stufe.WERK][2]
+		save()
 
 
 func save() -> void:
@@ -183,7 +187,7 @@ func want_count() -> int:
 	var m := _mode
 	if m in ["cut", "test"]:
 		return 0
-	var lv: String = menge.get(m, "normal")
+	var lv: String = menge.get(m, "normal") if m != "frei" else Stufe.menge(main)
 	if m == "frei":
 		if lv != "belebt" or not main.auto_visitors:
 			return 0                                             # «frei»: normal = the visitors as before, wenig = fewer of them
@@ -204,7 +208,7 @@ func want_count() -> int:
 
 func accept(kind: String) -> bool:
 	"""main._life: «frei» with «wenig» - only about half of the people come (animals, cars as before)"""
-	if _mode != "frei" or menge["frei"] != "wenig":
+	if _mode != "frei" or Stufe.menge(main) != "wenig":
 		return true
 	if not kind in ["person", "child", "elderly", "couple", "dogwalk", "bench", "m_spazieren", "m_familie", "m_gespraech", "m_sitzen", "jogger", "stroller", "cyclist"]:
 		return true
@@ -559,7 +563,7 @@ func _plain(v) -> bool:
 func _adopt_new(t: float) -> void:
 	if _mode != "frei":
 		return
-	var p_adopt: float = {"wenig": 0.35, "normal": 0.5, "belebt": 0.65}.get(menge["frei"], 0.5)
+	var p_adopt: float = {"wenig": 0.35, "normal": 0.5, "belebt": 0.65}.get(Stufe.menge(main), 0.5)
 	for v in main.visitors.get_children():
 		var id: int = v.get_instance_id()
 		if seen.has(id) or S.has(id):
@@ -659,7 +663,7 @@ func _spawner(t: float) -> void:
 				if have <= want:
 					break
 		return
-	if have >= want or main.visitors.get_child_count() + 3 > int(main.max_visitors) + (4 if _mode != "frei" else 0):
+	if have >= want or Stufe.da(main) + 3 > Stufe.hoechstens(main) + (4 if _mode != "frei" else 0):
 		return
 	var v = spawn_one("")
 	if v != null and S.has(v.get_instance_id()):

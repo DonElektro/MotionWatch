@@ -477,7 +477,26 @@ static func heading_font() -> FontVariation:
 	fv.base_font = base_font()                         # Sim 3.118.0: Apple = the system font
 	fv.variation_embolden = 0.4 if apple else 0.7
 	fv.spacing_glyph = 0 if kacheln else 1
+	fv.set_meta("ui_fett", [0.4, 0.7])                # (font_neu: beim Wechsel des Stils)
 	return fv
+
+
+static func ist_haupt(n) -> bool:
+	"""der blaue Hauptknopf einer Karte, in jedem Stil (die Kiste merkt sich ihre Farbe aus «Klassisch» in «ui_cl»)"""
+	if not n is Button or not (n as Button).has_theme_stylebox_override("normal"):
+		return false
+	var sb := (n as Button).get_theme_stylebox("normal") as StyleBoxFlat
+	return sb != null and (sb.get_meta("ui_cl")[0] if sb.has_meta("ui_cl") else sb.bg_color) == ACC
+
+
+static func font_neu(f: Font) -> void:
+	"""Nr. sim-61: die fette Schrift der Titel folgt dem Stil auch ohne Neustart (seit «Liste» ab Werk gilt, beginnt «Klassisch» meist so);
+	«Kacheln» lässt sie, wie sie ist (dort setzen die Karten ihre eigene)"""
+	if kacheln or f == null or not f.has_meta("ui_fett"):
+		return
+	var fv := f as FontVariation
+	fv.base_font = base_font()
+	fv.variation_embolden = float(f.get_meta("ui_fett")[0 if apple else 1])
 
 
 static func heading(text: String) -> Label:
@@ -718,6 +737,7 @@ static func card_font() -> FontVariation:
 	var fv := FontVariation.new()
 	fv.base_font = base_font()
 	fv.variation_embolden = 0.5 if apple else 0.8
+	fv.set_meta("ui_fett", [0.5, 0.8])
 	return fv
 
 

@@ -4,7 +4,7 @@ extends Node3D
 ## day and night, weather, lights, visitors, sensors, the window on the PC and the connection (net.gd).
 
 const Laden = preload("res://scripts/laden.gd")       # der Herzschlag beim Laden (Nr. sim-59)
-const VERSION := "3.148.0"
+const VERSION := "3.149.0"
 const Versionen = preload("res://scripts/versionen.gd")   # Versionierung 3.0.0: from 3.0.0 VERSION = "X.Y.Z" like MoveEye (see there)
 const Stimme = preload("res://scripts/abenteuer_stimme.gd")   # 3.23: the one switch «Stimme» (an | aus | untertitel)
 const TestrunS := preload("res://scripts/testrun.gd")    # 3D-3.90: plan names and times for the card «Testen»
@@ -456,8 +456,9 @@ var obj := {"door": Vector3.ZERO, "pir": Vector3.ZERO, "bike": Vector3.ZERO}   #
 const SERVO_DEG_S := 200.0            # how fast the pan / tilt servos turn (MG90S: about 0.1 s per 60°, with load slower)
 var next_birds := 0.0
 # ---- settings for the visitors (from 3D-2.0; saved, also on the web page of MoveEye) ----
-var visit_rate := 1.0                 # how often visitors come by themselves (× the scene's normal rate)
-var max_visitors := 12
+var visit_rate := 0.6                 # how often visitors come by themselves (× the scene's normal rate)
+var max_visitors := 4                  # ab Werk «Ruhig» (Nr. sim-61): lesen über besuch_stufe.gd tempo() / hoechstens()
+var ruhig_umzug := false               # dieser Start stellt einmal auf «Liste» und «Ruhig» um (_load_settings)
 var visitor_speed := 1.0
 var mix := "mixed"                    # mixed | more_animals | more_people | animals | people
 var flee_light := true                # animals flee from the white light at night
@@ -3855,19 +3856,29 @@ func thief() -> void:
 	v.route = [[bike + Vector3(0.6, 0, 0.4), 7.0, 1.0], door, [door, 5.0, 0.6], Vector3(-30, 0, -6)]
 
 
+const Stufe := preload("res://scripts/besuch_stufe.gd")
+
+
 func _life() -> void:
 	var t := now()
 	if auto_visitors and t > next_auto:
 		var au: Array = Scenes.AUTO.get(scene, Scenes.AUTO["camping"])
 		var kinds := _mixed(au[0] if preset_kinds.is_empty() else preset_kinds)
-		if visitors.get_child_count() < max_visitors and not kinds.is_empty():
-			var kk: String = life.pick(kinds) if daily_life else kinds[randi() % kinds.size()]
-			if menschen != null:
-				kk = menschen.pick_person(kk)             # P10: «Anteil Kinder», groups
+		if Stufe.da(self) < Stufe.hoechstens(self) and not kinds.is_empty():
+			var kk := ""
+			for _i in range(6):                           # «Ruhig»: was zu gross ist, kommt nicht, dafür jemand anderes
+				kk = life.pick(kinds) if daily_life else kinds[randi() % kinds.size()]
+				if menschen != null:
+					kk = menschen.pick_person(kk)         # P10: «Anteil Kinder», groups
+				if Stufe.passt(self, kk):
+					break
+				kk = ""
 			if kk != "" and (jahreszeiten == null or jahreszeiten.accept_visit(kk, PEOPLE_KINDS)) and (statisten == null or statisten.accept(kk)):   # «Jahreszeiten»: campsite by season
+				var vorher := visitors.get_child_count()
 				visit(kk)
+				Stufe.kuerzen(self, kk, vorher)
 		var occ: float = maxf(1.0, jahreszeiten.visit_factor()) if jahreszeiten != null else 1.0   # high season: people more often
-		next_auto = t + randf_range(au[1], au[2]) / max(0.1, visit_rate * occ)
+		next_auto = t + randf_range(au[1], au[2]) / max(0.1, Stufe.tempo(self) * occ)
 	if cond["headlights"] and is_dark() and t > _next_headlight and busy_with() in ["", "Testlauf", "Prüfstand"]:     # condition «Scheinwerfer»: a car now and then
 		_next_headlight = t + randf_range(9.0, 15.0)
 		car()
@@ -4058,7 +4069,7 @@ const PLACE := {"patrol_on": ["Mover", "Patrouille"], "patrol_mode": ["Mover", "
 		"cond_web": ["Kamerabild", "Schwierige Bedingungen"], "cond_headlights": ["Kamerabild", "Schwierige Bedingungen"],
 		"cond_shadows": ["Kamerabild", "Schwierige Bedingungen"], "cond_ir": ["Kamerabild", "Schwierige Bedingungen"],
 		"linse_tropfen": ["Kamerabild", ""], "scheinwerfer": ["Kamerabild", "Schwierige Bedingungen"], "fz_glare": ["Kamerabild", "Schwierige Bedingungen"],
-		"jahr_tag": ["Szene", ""], "laden_zu": ["Szene", ""], "tagesablauf": ["Besuch", "Von selbst"],
+		"jahr_tag": ["Szene", ""], "besuch_stufe": ["Szene", ""], "laden_zu": ["Szene", ""], "tagesablauf": ["Besuch", "Von selbst"],
 		"autologon": ["System", "Start mit dem PC"], "kids_scary": ["System", "Kinder-Modus"], "kids_thief": ["System", "Kinder-Modus"], "kids_laser": ["System", "Kinder-Modus"], "kids_sound": ["System", "Kinder-Modus"], "kids_ask": ["System", "Kinder-Modus"], "auto_update": ["System", "Updates"], "update_mode": ["System", "Updates"], "dev_updates": ["Entwickler", "Updates"], "news_popup": ["System", "Updates"], "news_show": ["System", "Updates"], "update_now": ["System", "Updates"]}
 
 
@@ -4077,7 +4088,7 @@ const GROUP_IDS := {"Szene": "scene", "Wetter": "weather", "Besuch": "visit", "K
 # «ganze Gruppe»: Szene, Zeit, Wetter, Besuch (Vorlagen, die wichtigsten Abläufe, von selbst), Testlauf, Aufnahme, Parcours und
 # Einbruch starten, je ein Hauptschalter von Kamerabild / Sensoren / Mover / Licht & Ton / Wildtier, System. Alles andere (Störungen,
 # I2C, Pi-5-Werte, Seed, Fein-Regler) ist «Experte». Die Bergtal-, Welt- und Ferienpark-Regler zeigen sich nur in ihrer Szene.
-const SIMPLE_IDS := ["scene", "home_edit", "hour", "fp_spot", "bt_spot", "bt_bed", "bt_mount", "bt_wall", "bt_here", "bt_goto", "bt_season",
+const SIMPLE_IDS := ["scene", "besuch_stufe", "home_edit", "hour", "fp_spot", "bt_spot", "bt_bed", "bt_mount", "bt_wall", "bt_here", "bt_goto", "bt_season",
 		"ort_map", "ort", "twin_on", "twin_open", "twin_yaw", "twin_span", "laden_zu", "jahr_tag", "real_time", "licht_lp", "licht_platz",
 		"weather", "wind", "ambient", "real_weather", "night_weather", "w_rain",
 		"visit_preset", "clear", "thief", "burglar", "sneaker", "homecoming", "gaeste_zelt", "parcel", "auto", "mix", "visit_rate", "tagesablauf", "night_lapse", "st_frei",
@@ -4330,7 +4341,7 @@ var devzugang = null                   # devzugang.gd: long press on the logo / 
 var leiste: Node                       # real-layout-leiste: the bar (bedienleiste.gd), the same as on every page of MoveEye
 var ui_icons := "color"                # «Symbole farbig | schlicht» ("color" | "plain", saved); 3.23: «farbig» is the standard (like MoveEye)
 var ui_icons_pick := false             # 3.23: true once somebody chose with the switch (then the saved choice counts)
-var ui_stil := "classic"               # Stil «Klassisch / Liste / Kacheln» like MoveEye (classic | apple = «Liste» | kacheln, saved; ab Werk Klassisch)
+var ui_stil := "apple"                 # Stil «Klassisch / Liste / Kacheln» like MoveEye (classic | apple = «Liste» | kacheln, saved; ab Werk Liste, Nr. sim-61)
 var pflanzen_spiel := "normal"        # Nr. sim-37 «Pflanzen im Spiel»: aus | ruhig | normal (pflanzen_spiel.gd, saved; ab Werk Normal)
 var ui_tb: Control
 var fold_bodies: Array = []           # every card that opens / closes

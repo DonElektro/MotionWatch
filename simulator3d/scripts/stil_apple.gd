@@ -79,6 +79,8 @@ static func restyle(c: Control, on: bool, seen: Dictionary) -> void:
 				UI.to_apple(sb)
 			else:
 				UI.to_classic(sb)
+	if c.has_theme_font_override("font"):
+		UI.font_neu(c.get_theme_font("font"))
 	var keep: Dictionary = c.get_meta("ui_clc", {})
 	for nm in COLORS:
 		if not c.has_theme_color_override(nm):

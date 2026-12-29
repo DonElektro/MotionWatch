@@ -5571,6 +5571,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `karten_test.py` – MoveEye: Test der Offline-Karte Schweiz (Teil 639zzq, werkzeuge/karten/paket.py).
 - `ki_messen.py` – «Blinki fragen» am echten Pi messen (für den Besitzer, freiwillig) – wie schnell, wie heiss, wie gut auf Deutsch.
 - `ki_test.py` – Test «Blinki fragen» (MoveEye Teile 639zzzzk_blinki_*) – ohne echtes Modell, ohne Internet.
+- `kiosk_ton_test.py` – Ton in der Kiosk-Sitzung (Nr. sim-61): ton_dienst() aus simulator3d/beilagen_linux/kiosk_sitzung.sh mit nachgemachten Befehlen
 - `kit_ausblicke_test.gd` – Test der Ausblicke in den sieben Kapiteln (G4, kit_ausblicke.gd, kit_regie.gd ausblick()) und der Ankunft beim «Frei erkunden»
 - `kit_bellen_test.gd` – Maggies Bellen kommt von Maggie selbst (Sim 3.127.0; vorher lag der Ton auf Talhöhe 0, Hunderte Meter unter ihr), ohne Bild:
 - `kit_figur_test.gd` – Test des Abenteuer-Kits (Grossvater-Neubau 20.11.2026: kit_abenteuer.gd, kit_figur.gd, kit_parcours.gd, kit_regie.gd,
@@ -5736,6 +5737,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `rucksack_test.py` – Test «Digitaler Rucksack» (Teil 639zzy): der Bereich «Datentausch» heisst überall neu – in allen fünf Sprachen.
 - `ruhebild_start_bauen.py` – Ruhebild (MoveEye 639y): das Startbild des Simulators (simulator3d/ruhebild_start.png, project.godot
 - `ruhemodus_test.py` – Test «😴 Ruhemodus» (MoveEye Teil 639zzzzzzzzzzr + 390 rest_tick) – an der gebauten Datei, in einem eigenen Temp-Datenordner.
+- `ruhig_start_test.gd` – Test «Liste und Ruhig ab Werk» (Nr. sim-61), echter Simulator, ohne Bild:
 - `ruhig_zeigen_test.py` – Test MoveEye 5.1.1: Seiten ruhig zeigen (Teil 639zzzzzzzzzzz, Besitzer 17.12.2026 13:44).
 - `ruhige_anzeige_test.py` – Test «Ruhige Anzeige» (MoveEye 5.12.0, Besitzer 20.12.2026): mit dem Simulator schwankten die Chips oben und die
 - `schach_fern_test.py` – Test «Schach zu zweit mit je einem Handy» (MoveEye Teil 639zzr + games/schach/fern.js).
@@ -5835,6 +5837,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `tier_fps.sh` – Bilder/s mit Tieren (Flora Paket 3) auf dem HP: Normal und Hoch, je mit den Grundformen (MW_TIERE=alt) und den Modellen
 - `tier_modelle.py` – Tier-Modelle mit Skelett und Bewegungen für den Simulator («Flora und Fauna»; Paket 3 «Tiere echt»).
 - `tipps_ausblenden_test.py` – Test «Tipps & Tricks ausblenden» (Besitzer 07.12.2026).
+- `ton_ausgang_test.gd` – Test «Ton hörbar» (Nr. sim-61), ohne Bild und ohne Soundkarte (der Ersatz-Treiber mischt mit, gemessen wird auf «Master»):
 - `tote_links_test.py` – Tote Links (Besitzer 29.11.2026: «Bei MoveEye führen viele Klicks ins Leere, seit die Menüs umgestellt wurden»).
 - `touren_test.py` – MoveEye: Test «🥾 Touren» auf der Offline-Karte (Teil 639zzx, werkzeuge/karten/hoehe.py).
 - `trailer_aufnehmen.sh` – Trailer der Geschichten als Videodatei (MP4, H.264) aufnehmen – Besitzer 31.10.2026, Simulator: scripts/trailer.gd.
@@ -5960,6 +5963,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `bergtal_texturen.gd` – Foto-Texturen im Bergtal (3.30): Texturen aus eigenen Fotos von Elektro, mit seiner Erlaubnis (LIZENZEN.md).
 - `bergtal_wegweiser.gd` – «Bergtal · Wegweiser» (Besitzer 31.10.2026, Paket real-berg-orte): die gelben Wegweiser der Schweizer Wanderwege an den
 - `bergtal_ziele.gd` – «Bergtal · Ziele» (Besitzer 31.10.2026, Paket real-berg-orte, Vorlage: Fotos des Besitzers): zwei neue Orte im Bergtal (bergtal.gd).
+- `besuch_stufe.gd` – Nr. sim-61 (Besitzer 29.12.2026): «Wie viel los ist» – Ruhig · Normal · Belebt, ein Schalter direkt unter der Szene (Haken «besuch_stufe»).
 - `bib_berg.gd` – 3D-4.x «Bergtal» (Besitzer, 31.10.2026): Dinge für die Berge - eine Erweiterung der Szenen-Bibliothek (bib_objekte.gd), gleiche
 - `bib_objekte.gd` – 3D-4.x «Szenen-Bibliothek» (Besitzer, 31.10.2026, Variante A): gemeinsame Bausteine für grosse Szenen (Ferienpark am See,
 - `blindmap.gd` – 3D-3.85 (Makeover 22 + 23): blinde Flecken / Nacht-Generalprobe. Eine Person steht nacheinander an Punkten rund um MoveEye
@@ -6289,6 +6293,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `thermsensor.gd` – «Wärmebild wie echt» – das Wärmebild-Modul wie das echte (Paket P2, 31.10.2026, Besitzer).
 - `tier_modell.gd` – «Flora und Fauna»: Tiere als echte Modelle mit Skelett und eigenen Bewegungen (Phase 1: der Fuchs; Paket 3 «Tiere echt»:
 - `tiere.gd` – Paket «Tiere» (Realismus, 31.10.2026): die Tiere verhalten sich wie echte - wichtig für die Fehlalarme von MoveEye.
+- `ton_ausgang.gd` – Ton-Ausgang (Nr. sim-61): eine Zeile unter Licht & Ton → Lautsprecher, nur sichtbar, wenn der PC keinen Ton-Ausgang hat.
 - `toolbar.gd` – 3D-3.61: the tool bar at the bottom of the simulator window - everything of «Erkunden», «Patrouille» and the view
 - `tour.gd` – 3D-4.2x «Mehr» → Rundgang mit Blinki (Wunsch des Besitzers 30.10.2026), wie die Rundgänge von MoveEye (516 / 586 / 589):
 - `tracks.gd` – 3D-3.98 (realism): tracks in the snow. While it snows (or snow lies), people, animals and cars leave prints on the

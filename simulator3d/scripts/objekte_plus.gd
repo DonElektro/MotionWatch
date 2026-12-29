@@ -13,6 +13,7 @@ extends Node
 ## Leicht: alles in einer Liste, nur was im Bild sein kann; bei Grafik «einfach» ohne kleine Lichter und ohne Funken.
 ## Einstellungen in user://objekte_plus.json.
 
+const Stufe := preload("res://scripts/besuch_stufe.gd")
 var main
 const Obj = preload("res://scripts/objects.gd")
 const Neu = preload("res://scripts/objekte_neu.gd")
@@ -543,8 +544,8 @@ func _lure_tick(t: float, dark: bool) -> void:
 		_next_lure = t + randf_range(25.0, 60.0)
 	if t < _next_lure:
 		return
-	_next_lure = t + randf_range(80.0, 180.0) / maxf(0.25, float(main.visit_rate))
-	if not _lures().is_empty() and main.visitors.get_child_count() < int(main.max_visitors):
+	_next_lure = t + randf_range(80.0, 180.0) / maxf(0.25, Stufe.tempo(main))
+	if not _lures().is_empty() and Stufe.da(main) < Stufe.hoechstens(main):
 		send_lure()
 
 

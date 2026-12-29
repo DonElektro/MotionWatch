@@ -203,6 +203,7 @@ func _run() -> void:
 				await wait(0.5)
 				await _quer(p, sz, gr)
 		if sz == "camping":
+			main.set_stil("classic")                                 # VORHER sind die Werte von «Klassisch» (ab Werk «Liste», Nr. sim-61)
 			for gr in [Vector2i(390, 844), Vector2i(820, 1180), Vector2i(1280, 720)]:
 				root.size = gr
 				_ruhe(p)
@@ -229,6 +230,7 @@ func _run() -> void:
 				await _bild("gross_" + key)
 				main.entdecken._found_box.visible = false
 				main.entdecken.forget("test.fund")
+			main.set_stil("apple")
 		if stand:
 			break
 		main.explore.set_on(false)

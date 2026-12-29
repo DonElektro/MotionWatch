@@ -156,6 +156,27 @@ browser_offen() {   # ist der Browser offen (Marke von hp_knoepfe.sh, Puls alle 
 	[ $(( $(date +%s) - m )) -lt 30 ]
 }
 
+ton_da() { timeout 3 pactl info >/dev/null 2>&1; }
+ton_dienst() {   # Ton (Nr. sim-61): der Simulator sucht den Ton-Ausgang nur beim Start und bleibt sonst still, ohne es zu sagen.
+	# Läuft kein Ton-Dienst, den installierten starten (PipeWire: Mint 22, PulseAudio: Mint 21). Jeder Schritt hat eine
+	# Zeitgrenze, und es gibt immer Erfolg zurück: der Simulator startet auf jeden Fall.
+	command -v pactl >/dev/null 2>&1 || { log "Ton: pactl fehlt - nicht geprüft"; return 0; }
+	if ! ton_da; then
+		if command -v pipewire-pulse >/dev/null 2>&1; then
+			timeout 5 systemctl --user start pipewire.socket pipewire-pulse.socket wireplumber.service >/dev/null 2>&1
+		fi
+		if ! ton_da && command -v pulseaudio >/dev/null 2>&1; then
+			timeout 5 pulseaudio --start >/dev/null 2>&1
+		fi
+		if ton_da; then log "Ton: Dienst lief nicht - gestartet"; else log "Ton: kein Ton-Dienst - der Simulator bleibt stumm"; return 0; fi
+	fi
+	# fürs Protokoll, ohne Gerätenamen: gibt es einen Ausgang, ist er stumm, wie laut (geändert wird daran nichts)
+	local n
+	n=$(timeout 3 pactl list short sinks 2>/dev/null | grep -vc auto_null)
+	log "Ton: ${n:-0} Ausgänge, $(LC_ALL=C timeout 3 pactl get-sink-mute @DEFAULT_SINK@ 2>/dev/null | head -n 1), $(LC_ALL=C timeout 3 pactl get-sink-volume @DEFAULT_SINK@ 2>/dev/null | grep -o '[0-9]*%' | head -n 1)"
+	return 0
+}
+
 sim_stoppen() {
 	sim_signal CONT                                 # war er für den Browser angehalten: weiterlaufen lassen, damit er sauber endet
 	sim_signal TERM
@@ -208,6 +229,7 @@ schleife() {
 			sleep 3 & kind=$!; wait "$kind"; kind=0
 		done
 		pausiert && continue
+		ton_dienst
 		log "Simulator startet: $SIM ${SIM_ARGS[*]}"
 		t0=$(date +%s)
 		( cd "$(dirname "$SIM")" && exec "$SIM" "${SIM_ARGS[@]}" ) >> "$LOGDIR/sim.log" 2>&1 &

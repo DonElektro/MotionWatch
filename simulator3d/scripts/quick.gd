@@ -89,6 +89,7 @@ func _ready() -> void:
 		s.add_theme_font_size_override("font_size", 9)
 		s.add_theme_color_override("font_color", UI.MUT)
 		s.clip_text = true
+		s.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		s.custom_minimum_size = Vector2(78, 0)
 		s.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		v.add_child(s)

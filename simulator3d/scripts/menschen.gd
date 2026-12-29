@@ -32,6 +32,7 @@ extends Node
 ## Testläufe / Prüfstand: die Streuung (Look, Tempo, Umwege) ist dann aus, damit die Zahlen vergleichbar bleiben;
 ## die Schnittstelle wirkt immer.
 
+const Stufe := preload("res://scripts/besuch_stufe.gd")
 const ActorS = preload("res://scripts/actor.gd")
 const Quality = preload("res://scripts/quality.gd")
 
@@ -1078,10 +1079,14 @@ func _plan_tick(t: float) -> void:
 		return
 	var h: float = main.hour()
 	var night := h >= 22.5 or h < 6.0
-	_next_plan = t + (randf_range(150.0, 360.0) if night else randf_range(40.0, 100.0)) / maxf(0.1, main.visit_rate) * (1.6 if _lite() else 1.0)   # Lite: fewer people
-	if main.visitors.get_child_count() + 3 > main.max_visitors:
+	_next_plan = t + (randf_range(150.0, 360.0) if night else randf_range(40.0, 100.0)) / maxf(0.1, Stufe.tempo(main)) * (1.6 if _lite() else 1.0)   # Lite: fewer people
+	if Stufe.da(main) + 3 > Stufe.hoechstens(main):
 		return
-	main.visit(plan_pick(h))
+	var kk := plan_pick(h)
+	if Stufe.passt(main, kk):
+		var vorher: int = main.visitors.get_child_count()
+		main.visit(kk)
+		Stufe.kuerzen(main, kk, vorher)
 
 
 func _seq_tick() -> void:

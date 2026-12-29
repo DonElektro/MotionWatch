@@ -13,6 +13,7 @@ const RAND := 14.0
 const H_FELD := 116.0
 const H_KACHEL := 124.0
 const H_BREIT := 64.0
+const KURZ := 14.0                      # «kurz»: 10 links, 4 rechts (mit Rollbalken fehlten «Dämmerung» und «wegschicken» 1 bis 3 Punkte)
 
 var art := "zeile"
 var _press := Vector2.INF
@@ -67,7 +68,7 @@ func hoehe(w: float) -> float:
 		"kurz":
 			if breit():
 				return 56.0
-			return maxf(88.0, 20.0 + 22.0 + 6.0 + text_h(t[1], w - 20.0) + (text_h(t[2], w - 20.0) if t[2].text != "" else 0.0))
+			return maxf(88.0, 20.0 + 22.0 + 6.0 + text_h(t[1], w - KURZ) + (text_h(t[2], w - KURZ) if t[2].text != "" else 0.0))
 	var h := 2 * RAND - 4.0
 	for c in t:
 		h += _zeile_h(c, w - 2 * RAND) + 4.0
@@ -105,16 +106,16 @@ func _ordnen() -> void:
 			fit_child_in_rect(c, Rect2(RAND, y, g.x - 2 * RAND, ch))
 			y += ch + 4.0
 	elif art == "kurz":
-		var a := text_h(t[1], g.x - (64.0 if breit() else 20.0))
-		var b := text_h(t[2], g.x - (64.0 if breit() else 20.0)) if t[2].text != "" else 0.0
+		var a := text_h(t[1], g.x - (64.0 if breit() else KURZ))
+		var b := text_h(t[2], g.x - (64.0 if breit() else KURZ)) if t[2].text != "" else 0.0
 		if breit():
 			fit_child_in_rect(t[0], Rect2(RAND, (g.y - 22.0) / 2.0, 22, 22))
 			fit_child_in_rect(t[1], Rect2(50, (g.y - a - b) / 2.0, g.x - 64.0, a))
 			fit_child_in_rect(t[2], Rect2(50, (g.y - a - b) / 2.0 + a, g.x - 64.0, b))
 		else:
 			fit_child_in_rect(t[0], Rect2(10, 10, 22, 22))
-			fit_child_in_rect(t[1], Rect2(10, g.y - 10.0 - a - b, g.x - 20.0, a))
-			fit_child_in_rect(t[2], Rect2(10, g.y - 10.0 - b, g.x - 20.0, b))
+			fit_child_in_rect(t[1], Rect2(10, g.y - 10.0 - a - b, g.x - KURZ, a))
+			fit_child_in_rect(t[2], Rect2(10, g.y - 10.0 - b, g.x - KURZ, b))
 	elif art == "schalter":
 		if not _gefaerbt or (schalter() != null and schalter().button_pressed != _an):
 			_farbe()

@@ -14,6 +14,7 @@ extends Node
 ## «gross zeigen» hängt dieser Teil den Inhalt (Karte, Gerät, Kameras) kurz in seine eigene Karte und danach zurück.
 ## Tests: /control {"action": "handy", "do": "info" | "mode" (value) | "sheet" (id) | "close" | "win" (id, on)}
 
+const Stufe := preload("res://scripts/besuch_stufe.gd")
 const UI = preload("res://scripts/ui_style.gd")
 const Q = preload("res://scripts/quick.gd")
 const W = preload("res://scripts/worlds.gd")
@@ -880,6 +881,7 @@ func _fill_scene() -> void:
 	if UI.kacheln:
 		l.add_theme_font_size_override("font_size", 13)
 	sheet_body.add_child(l)
+	_stufen_zeile()
 	_search = UI.search_field(T.t("Szene suchen …"))
 	_search.custom_minimum_size.y = TAP
 	_search.text_changed.connect(func(_s): _paint_scenes())
@@ -890,6 +892,22 @@ func _fill_scene() -> void:
 	sheet_body.add_child(_scene_list)
 	_paint_scenes()
 	_tat(sheet_body, "Vorlagen, echte Orte, eigene 3D-Datei …", func(): close(); main.templates.toggle(0), "box")
+
+
+func _stufen_zeile() -> void:
+	"""Nr. sim-61: «Wie viel los ist» direkt bei der Szenen-Wahl: Ruhig · Normal · Belebt (keine markiert = eigene Werte)"""
+	var jetzt := Stufe.anzeige(main)
+	_section(Stufe.TITEL)
+	var g := _grid(3)
+	g.name = "besuch_stufe"
+	if UI.kacheln:
+		g.set_meta("k_spalten", 3)
+	for n in Stufe.NAMEN:
+		var id: String = n[0]
+		if id != Stufe.EIGEN:
+			_wahl(g, n[1], func(): Stufe.setzen(main, id); main._sync_ui(); _sheet("scene"), jetzt == id, "person")
+	if jetzt == Stufe.EIGEN:
+		sheet_body.add_child(UI.small(T.t("eigene Werte")))
 
 
 func _paint_scenes() -> void:

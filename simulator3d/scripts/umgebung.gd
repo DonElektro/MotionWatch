@@ -19,6 +19,7 @@ extends Node
 ##   - Haustiere: Katze auf dem Zaun, Hühner (Hühnerstall), Igel am Futternapf (Hund an der Leine gab es schon: simreal.gd)
 ## Einstellungen in user://umgebung.json.
 
+const Stufe := preload("res://scripts/besuch_stufe.gd")
 var main
 const FILE := "user://umgebung.json"
 const Obj = preload("res://scripts/objects.gd")
@@ -420,9 +421,9 @@ func _process(dt: float) -> void:
 		_tracks.visible = u_tracks and (snow_ground or wet > 0.35)
 	_feet(t, snow_ground, wet, m_)
 	if u_vehicles and main.auto_visitors and not main.measuring() and main.busy_with() == "" and t > _next_veh:
-		if _next_veh > 0.0 and main.visitors.get_child_count() < int(main.max_visitors):
+		if _next_veh > 0.0 and Stufe.da(main) < Stufe.hoechstens(main):
 			main.spawn(["e_trotti", "rollstuhl", "delivery_bot", "robomower", "e_trotti"][randi() % 5])
-		_next_veh = t + randf_range(120.0, 300.0) / maxf(0.25, float(main.visit_rate))
+		_next_veh = t + randf_range(120.0, 300.0) / maxf(0.25, Stufe.tempo(main))
 
 
 func _feet(t: float, snow: bool, wet: float, month: int) -> void:
