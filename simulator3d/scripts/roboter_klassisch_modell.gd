@@ -125,6 +125,7 @@ func build(at: Transform3D, angles := {}) -> void:
 			var tb := _body("unter", i, s, mb * 0.2, Transform3D(Basis(), Vector3(0, 0, s * lt * 0.5)))
 			_servo("kn", i, s, fb, tb, Vector3.RIGHT, s, Vector3(0, 0, s * lf), Vector3.ZERO, -180, 180, "moment_bein")
 	pan_servo = _servo("pan", 0, 0, -1, -1, Vector3.UP, 1, Vector3.ZERO, Vector3.ZERO, -170, 170, "moment_bein")
+	_vergroessern()
 	total_mass = 0.0
 	for b in bodies:
 		total_mass += (b["rb"] as RigidBody3D).mass
@@ -137,6 +138,7 @@ func build(at: Transform3D, angles := {}) -> void:
 	for k in angles:
 		set_target(str(k), float(angles[k]))
 	place(true)
+	_gelenke_sammeln([FARBE["huefte"], FARBE["knie"]])
 	built_ok = true
 
 

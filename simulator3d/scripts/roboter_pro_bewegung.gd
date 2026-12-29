@@ -543,7 +543,6 @@ func _umsehen(dt: float, lvl: Basis, po: Vector3, richt: Vector2) -> void:
 		return
 	_seh_t = 0.1
 	var v := richt.normalized() if richt.length() > 0.05 else Vector2.ZERO
-	var w3: World3D = m.get_world_3d()
 	var boden := po.y - _hh
 	var tief := 9.0
 	# every 4 cm from behind the body to well ahead of it (a beam can be thin); the ground is followed from sample to sample, so
@@ -559,7 +558,7 @@ func _umsehen(dt: float, lvl: Basis, po: Vector3, richt: Vector2) -> void:
 				var p2: Vector3 = po + lvl * (Vector3(v.x, 0, v.y) if v != Vector2.ZERO else Vector3.RIGHT) * a + s2
 				hb = _ground_at(p2, hb + 0.13, hb - 0.05)
 				var u := Vector3(p2.x, hb + 0.10, p2.z)
-				var hit := w3.direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(u, u + Vector3(0, NIEDRIG - 0.10, 0), m.LAYER_GELAENDE))
+				var hit: Dictionary = m.strahl(u, u + Vector3(0, NIEDRIG - 0.10, 0))
 				if not hit.is_empty() and (hit["normal"] as Vector3).y < -0.5:
 					tief = minf(tief, float((hit["position"] as Vector3).y) - hb)
 	if tief < 1.0:
@@ -584,13 +583,13 @@ func _gang_step(dt: float) -> void:
 	side = move_toward(side, want.x, dt * 2.0)
 	drive = move_toward(drive, want.y, dt * 2.0)
 	turn = move_toward(turn, want.z, dt * 1.5)
-	var vx := drive * tempo
-	var vz := -side * tempo
+	var vx := drive * tempo * flott
+	var vz := -side * tempo * flott
 	var foot_z := 0.0                                      # (mean of the four feet: they change one after the other)
 	for i in range(2):
 		for s in [-1, 1]:
 			foot_z += float(breit.get_or_add(bein(i, s), clampf(absf((m.body_xf().affine_inverse() * m.knoechel(i, s)).z), 0.10, 0.42))) * 0.25
-	var om := turn * tempo / Vector2(m.leg_x(0), foot_z).length()
+	var om := turn * tempo * flott / Vector2(m.leg_x(0), foot_z).length()
 	var bx: Transform3D = m.body_xf()
 	var fx := bx.basis.x
 	fx.y = 0.0
@@ -812,10 +811,9 @@ func _vorschau(dt: float) -> void:
 				nah = maxf(nah, absf(sp))
 			alt = h
 	# a wall higher than the look from above: straight ahead at the height of the body
-	var w3: World3D = m.get_world_3d()
 	for z in [-0.15, 0.15]:
 		var o: Vector3 = bx.origin + qu * float(z)
-		var hit := w3.direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(o, o + fw * 0.9, m.LAYER_GELAENDE))
+		var hit: Dictionary = m.strahl(o, o + fw * 0.9)
 		if not hit.is_empty() and (hit["normal"] as Vector3).y < 0.3:
 			mauer_a = minf(mauer_a, o.distance_to(hit["position"]))
 	mauer = mauer_a

@@ -23,6 +23,7 @@ const UI = preload("res://scripts/ui_style.gd")
 const KF = preload("res://scripts/kacheln_fenster.gd")
 const T = preload("res://scripts/i18n.gd")
 const MODELL = preload("res://scripts/roboter_modell.gd")
+const MASSE = preload("res://scripts/roboter_masse.gd")        # Grösse 2× / 4×: der Stellvertreter für die Steuerungen (Nr. sim-67)
 const BEWEGUNG = preload("res://scripts/roboter_bewegung.gd")
 const GELAENDE = preload("res://scripts/roboter_gelaende.gd")
 const ANZEIGE = preload("res://scripts/roboter_anzeige.gd")
@@ -121,6 +122,8 @@ var steu                               # roboter_steuerung.gd
 var ki                                 # roboter_ki_gang.gd (Gang-KI Stufe 1 + 2)
 var ki_lernen = null                   # roboter_ki_lernen.gd (Stufe 3), null wenn es die Datei nicht gibt
 var manual := Vector3.ZERO             # Bewegen: x = seitwärts (+ links), y = vor / zurück, z = drehen / Kurve (+ links)
+var groesse := 1.0                     # 1× / 2× / 4× (je Variante gespeichert)
+var power := false                     # Power-Mode (beim Öffnen immer aus)
 var speed := 0.0                       # measured, m/s (smooth)
 var _last_com := Vector3.ZERO
 var _press := Vector2.ZERO
@@ -344,6 +347,10 @@ func _build_world() -> void:
 	ki = r["ki"]
 	ki_lernen = r["ki_lernen"]
 	last_pose = str(r["pose"])
+	groesse = float((_store.get(variante, {}) as Dictionary).get("groesse", 1.0))
+	groesse_setzen(model, bew, anz, ki, groesse)
+	groesse = model.groesse
+	power = false
 
 
 static func modell_liste() -> Array:
@@ -428,6 +435,26 @@ static func roboter_bauen(v: String, store: Dictionary, ziel: Node3D, labor, mit
 	return {"model": model, "bew": bew, "anz": anz, "ki": ki, "ki_lernen": kl_, "pose": pose}
 
 
+static func groesse_setzen(model, bew, anz, ki, v: float) -> void:
+	"""Grösse 1×, 2× oder 4× (danach neu bauen): die Steuerungen bekommen bei 2× / 4× den Stellvertreter, der in den Massen des
+	kleinen Roboters antwortet (roboter_masse.gd); die Fahrzeuge rechnen das selbst um"""
+	model.set_groesse(v)
+	if model.get("fahrzeug") == true:
+		return
+	var m = model if model.groesse == 1.0 else MASSE.new(model)
+	bew.m = m
+	if "m" in ki:
+		ki.m = m                                        # (Vierbeiner Pro und Fahrzeuge: ohne Gang-KI)
+	anz.m = m
+	anz.scale = Vector3.ONE * float(model.groesse)
+	bew.set("_corner", {})
+
+
+static func ziel_rein(model, p):
+	"""ein Punkt der Welt in den Massen, in denen die Bewegung rechnet (Laufroboter 2× / 4×)"""
+	return p if model.get("fahrzeug") == true else (p as Vector3) / float(model.g)
+
+
 static func fahrzeug_bauen(v: String, store: Dictionary, ziel: Node3D) -> Dictionary:
 	"""Quad / Mover (roboter_fahrzeug_*.gd) mit den gespeicherten Werten; keine Gang-KI (KiAus: dieselben Aufrufe ohne Wirkung)"""
 	var vs: Dictionary = store.get(v, {}) if store.get(v, {}) is Dictionary else {}
@@ -483,7 +510,7 @@ func _save_store() -> void:
 	for k in ([] if fahrzeug() else BEW_KEYS + (["knie_auto"] if pro() else [])):
 		b[k] = bew.get(k)
 	var old: Dictionary = _store.get(variante, {})
-	_store[variante] = {"p": model.p.duplicate(), "pose": last_pose, "bew": b, "ansicht": {"pip": pip, "info": info_on}, "rund": rund_summary() if not rund_rows.is_empty() else old.get("rund", []),
+	_store[variante] = {"p": model.p.duplicate(), "pose": last_pose, "bew": b, "groesse": groesse, "ansicht": {"pip": pip, "info": info_on}, "rund": rund_summary() if not rund_rows.is_empty() else old.get("rund", []),
 			"rund_best": rund_best if rund_best != "" else str(old.get("rund_best", ""))}
 	_store["aktiv"] = variante
 	_store["symbole"] = symbol_modus
@@ -568,10 +595,11 @@ func _physics_process(dt: float) -> void:
 		return
 	if pro_seiten != null:
 		pro_seiten.steuern(dt)
+	var dz: float = dt * float(model.zeit())             # (bigger robots: their clock runs slower, roboter_masse.gd)
 	if steu != null and steu.koerper:
 		if pro():
-			bew.nur_fuesse(dt)
-		steu.koerper_step(dt)                            # «Körper verschieben»: the feet stand, the body moves
+			bew.nur_fuesse(dz)
+		steu.koerper_step(dz)                            # «Körper verschieben»: the feet stand, the body moves
 	else:
 		if wasd != Vector3.ZERO and bew.mode not in ["gang", "ring"]:
 			if model.latch["state"] == "locked":
@@ -582,10 +610,10 @@ func _physics_process(dt: float) -> void:
 		bew.cmd = c
 		bew.keys = Vector2(clampf(c.z + c.x, -1.0, 1.0), c.y)       # in the ring: A / D and Q / E both steer
 		ki.setze_befehl(Vector3(c.y, c.x, c.z))                  # Gang-KI: the drive command (also from the stick / controller)
-		ki.step(dt)
+		ki.step(dz)
 		if ki_lernen != null:
-			ki_lernen.tick(dt)
-		bew.step(dt)
+			ki_lernen.tick(dz)
+		bew.step(dz)
 		ki.vorne_neigen()
 	model.step(dt)
 	if not terrain.is_empty():
@@ -617,7 +645,7 @@ func _process(dt: float) -> void:
 		anz.update_all()
 		var c: Vector3 = model.com()
 		var dv := Vector2(c.x - _last_com.x, c.z - _last_com.z).length() / 0.1
-		speed = lerpf(speed, dv, 0.3) if dv < 3.0 else speed
+		speed = lerpf(speed, dv, 0.3) if dv < 3.0 * (4.0 if power or groesse > 1.0 else 1.0) else speed
 		_last_com = c
 	_ui_t -= dt
 	if _ui_t <= 0.0:
@@ -748,7 +776,7 @@ func click_goal(pos: Vector2) -> void:
 
 
 func set_goal(p: Vector3) -> void:
-	bew.set_goal(p)
+	bew.set_goal(ziel_rein(model, p))
 	_paint_gang()
 
 
@@ -854,6 +882,44 @@ func set_pip(on: bool) -> void:
 	pip = on
 	set_view(view)
 	_paint_toggles()
+
+
+func set_groesse(v: float) -> void:
+	"""Knopf «Grösse» 1× / 2× / 4× (Nr. sim-67): gleiche Form, Gewicht, Kraft und Tempo wachsen mit; er steht danach neu am Start"""
+	stop_all()
+	groesse_setzen(model, bew, anz, ki, v)
+	groesse = model.groesse
+	if pro():
+		bew.aufgestellt()
+	_rebuild(true)
+	ki_neu()
+	mark_dirty()
+	follow = true
+	target = model.com()
+	_paint_kraft()
+
+
+func ki_neu() -> void:
+	if ki != null and ki.has_method("neu_start"):
+		ki.neu_start()
+
+
+func set_power(on: bool) -> void:
+	"""Knopf «Power-Mode»: stärkere und schnellere Antriebe, er geht schneller, die Gelenke leuchten"""
+	power = on
+	model.set_power(on)
+	bew.set_power(on)
+	_paint_kraft()
+
+
+func _paint_kraft() -> void:
+	for v in MODELL.GROESSEN:
+		var b: Button = _w.get("groesse_%d" % int(v))
+		if b != null:
+			_paint_btn(b, is_equal_approx(v, groesse))
+	var pb: Button = _w.get("power_btn")
+	if pb != null:
+		_paint_btn(pb, power)
 
 
 func stop_all() -> void:
@@ -2612,7 +2678,7 @@ func terrain_start(names: Array, ring := false, mit_ki := false) -> void:
 
 func _terrain_x() -> float:
 	if terrain.get("ring", false):
-		return (bew.ring_state()["c"] as Vector3).x
+		return (bew.ring_state()["c"] as Vector3).x * float(model.g)
 	return model.segment_xf(model.n() - 1).origin.x
 
 
@@ -2729,7 +2795,7 @@ func _refresh() -> void:
 	var lines := [T.t("Roboter-Labor") + " · " + (T.t("Physik angehalten") if paused else T.t("Physik läuft")) + (" · " + T.t("festgehalten") if model.hold else ""),
 			("" if klassisch() else str(lstate.get(model.latch["state"], "")) + " · ") + (T.t("%d Teile berühren sich (rot)") % red if red > 0 else T.t("keine Kollision")),
 			T.t("Servos: %d · überlastet: %d · Strom ca. %.1f A") % [model.actuator_count(), over.size(), model.total_current],
-			(T.t("KIPPGEFAHR") + " · " if anz.tipping else "") + T.t("Kipp-Reserve %.1f cm") % (anz.margin * 100.0) + " · " + _move_text()]
+			(T.t("KIPPGEFAHR") + " · " if anz.tipping else "") + T.t("Kipp-Reserve %.1f cm") % (anz.margin * 100.0 * float(anz.scale.x)) + " · " + _move_text()]
 	if pro_seiten != null:
 		lines[2] += " · " + pro_seiten.dauer_text()
 		pro_seiten.auffrischen()
@@ -2751,7 +2817,7 @@ func _refresh() -> void:
 				+ ("\n" + T.t("Überlastet: %s") % ", ".join(over) if not over.is_empty() else "")
 	if _sichtbar("tip"):
 		var tl: Label = _w["tip"]
-		tl.text = (T.t("KIPPGEFAHR") + " – " if anz.tipping else "") + T.t("Kipp-Reserve %.1f cm") % (anz.margin * 100.0)
+		tl.text = (T.t("KIPPGEFAHR") + " – " if anz.tipping else "") + T.t("Kipp-Reserve %.1f cm") % (anz.margin * 100.0 * float(anz.scale.x))
 		tl.add_theme_color_override("font_color", UI.RED if anz.tipping else UI.GRN)
 		var cs: Dictionary = anz.currents()
 		(_w["cur"] as Label).text = T.t("Strom ca. %.1f A (Körper %.1f A · Beine %.1f A · Kamera und Riegel %.2f A)") % [cs["total"], cs["koerper"], cs["beine"], cs["rest"]]
@@ -2765,8 +2831,9 @@ func _refresh() -> void:
 	if _sichtbar("rund_res"):
 		_paint_rund()
 		var rs: Dictionary = bew.ring_state() if model.latch["state"] == "locked" else {}
+		var gm: float = model.g
 		(_w["rund_live"] as Label).text = (T.t("Mitte %.1f cm über Boden · %d Kontakte · Neigung %d° · %.1f cm/s") % [
-				((rs["c"] as Vector3).y - float(rs["gy"])) * 100.0, model.ground_contacts(), int(round(bew.ring_lean)), absf(bew._ring_v) * 100.0]) if not rs.is_empty() else T.t("Ring nicht verriegelt")
+				((rs["c"] as Vector3).y - float(rs["gy"])) * 100.0 * gm, model.ground_contacts(), int(round(bew.ring_lean)), absf(bew._ring_v) * 100.0 * sqrt(gm)]) if not rs.is_empty() else T.t("Ring nicht verriegelt")
 		(_w["rund_res"] as Label).text = _rund_text()
 	if _sichtbar("terrain_ring"):
 		for t in _strecken():
@@ -2872,7 +2939,7 @@ func _move_text() -> String:
 				tf += " · " + (T.t("Ziel erreicht") if bew.goal_reached else T.t("zum Ziel"))
 			elif bew.cmd != Vector3.ZERO:
 				tf += " · " + _dir_text(bew.cmd)
-		return tf + " · " + T.t("%.2f m/s") % model.tempo
+		return tf + " · " + T.t("%.2f m/s") % model.tempo_echt()
 	var names := {}
 	for g in _gaenge():
 		names[g[0]] = gang_name(g[0])
@@ -2966,7 +3033,7 @@ func info() -> Dictionary:
 	if is_open() and model != null and model.built_ok and fahrzeug():
 		d.merge({"variante": variante, "fahrzeug": model.info_fz(), "view": view, "tab": tab, "paused": paused, "hold": model.hold,
 				"mode": bew.mode, "gait": bew.gang, "speed": speed, "tip_margin": anz.margin, "tipping": anz.tipping,
-				"goal_reached": bew.goal_reached, "com": [model.com().x, model.com().y, model.com().z], "mass": model.total_mass,
+				"goal_reached": bew.goal_reached, "com": [model.com().x, model.com().y, model.com().z], "mass": model.masse_echt(), "groesse": groesse, "power": power,
 				"current": model.total_current, "ticks": Engine.physics_ticks_per_second, "ort": fz_ort, "hang": [hang_grad, hang_boden],
 				"symbole": symbol_modus, "pip": pip, "info_on": info_on, "panel": _panel_on, "compact": compact(), "touch": touch,
 				"actuators": model.actuator_count(), "segments": model.n(), "ring_ok": false})
@@ -2976,7 +3043,7 @@ func info() -> Dictionary:
 	if is_open() and model != null and model.built_ok:
 		d.merge({"segments": model.n(), "ring_ok": ring_ok(), "servos": model.servos.size(), "actuators": model.actuator_count(), "view": view, "tab": tab,
 				"paused": paused, "hold": model.hold, "latch": model.latch["state"], "latch_wanted": model.latch_wanted, "latch_wait": bew.latch_wait, "com": [model.com().x, model.com().y, model.com().z],
-				"mass": model.total_mass, "current": model.total_current, "overloaded": model.overloaded(),
+				"mass": model.masse_echt(), "groesse": groesse, "power": power, "current": model.total_current, "overloaded": model.overloaded(),
 				"collide": model.colliding_names(), "pose": last_pose, "ticks": Engine.physics_ticks_per_second,
 				"mode": bew.mode, "gait": bew.gang_now, "sequence": bew.seq_name, "speed": speed, "tip_margin": anz.margin,
 				"tipping": anz.tipping, "goal_reached": bew.goal_reached, "ring_lean": bew.ring_lean,

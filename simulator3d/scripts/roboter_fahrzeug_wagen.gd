@@ -256,10 +256,7 @@ func _massen() -> void:
 		I += Vector3(g.y * g.y + g.z * g.z, g.x * g.x + g.z * g.z, g.x * g.x + g.y * g.y) * (m / 12.0)
 		I += Vector3(d.y * d.y + d.z * d.z, d.x * d.x + d.z * d.z, d.x * d.x + d.y * d.y) * m
 	com_lokal = c
-	chassis.mass = M
-	chassis.center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
-	chassis.center_of_mass = c
-	chassis.inertia = I
+	_massen_setzen(M, c, I)
 	total_mass = M
 	# at the contact far below the centre of mass the wagon gives way by rolling: less inertia there than its mass
 	# (with the full mass the tyre damper was too strong for the step size - the standing wagon swayed and crept)
@@ -326,7 +323,7 @@ func _stand_xf(ein: Array) -> Transform3D:
 	var nick := asin(clampf((kup_h() - r()) / v.length(), -1.0, 1.0)) - atan2(v.y, v.x)
 	var B := Basis(Vector3(0, 0, 1), nick)
 	var o := Vector3(ax, r() + 0.001, 0) - B * nabe
-	var xf := root_xf * Transform3D(B, o)
+	var xf := _root() * Transform3D(B, o)
 	xf.basis = xf.basis.orthonormalized()
 	return xf
 
@@ -358,7 +355,7 @@ func place(snap_cmd := true) -> void:
 		w["asr_f"] = 1.0
 	stuetzlast = stuetzlast_eben()
 	_gew = total_mass * _g()
-	var f := chassis.global_transform.basis.x
+	var f := _xf().basis.x
 	fig_yaw = atan2(-f.z, f.x)
 	huefte_h = kup_h()
 	_figur_an_kugel()
@@ -366,7 +363,7 @@ func place(snap_cmd := true) -> void:
 
 func _figur_an_kugel() -> void:
 	"""die Figur dorthin, wo die Kugel der Deichsel ist (die Höhe des Bodens misst der nächste Schritt)"""
-	var k := chassis.global_transform * kup_lokal()
+	var k := _xf() * kup_lokal()
 	fig_pos = k + _vor() * kup_hinten() - Vector3(0, huefte_h, 0)
 	_hueft_alt = k
 	_fig_neu = 3
@@ -402,8 +399,8 @@ func ankuppeln() -> void:
 	"""die Figur geht zur Deichsel und hebt sie an"""
 	if angekuppelt or chassis == null or gekippt:
 		return
-	var k := chassis.global_transform * kup_lokal()
-	var f := chassis.global_transform.basis.x
+	var k := _xf() * kup_lokal()
+	var f := _xf().basis.x
 	fig_yaw = atan2(-f.z, f.x)
 	huefte_h = 0.1
 	angekuppelt = true
@@ -441,7 +438,7 @@ func zaehler_null() -> void:
 
 
 # ---- Physik-Schritt --------------------------------------------------------------------------------------------------------------
-func step(dt: float) -> void:
+func _rechnen(dt: float) -> void:
 	if not built_ok or chassis == null or hold:
 		return
 	if gekippt and angekuppelt:
@@ -451,14 +448,14 @@ func step(dt: float) -> void:
 	_puffer_step()
 	_antrieb_step(dt)
 	bremsen = feststell or not angekuppelt
-	super.step(dt)
+	super._rechnen(dt)
 	_messen(dt)
 	if _tick % 2 == 0:
 		_figur_bild()
 
 
 func _boden_unter(q: Vector3, hoch: float) -> Variant:
-	var st := PhysicsServer3D.space_get_direct_state(space_rid) if space_rid.is_valid() else null
+	var st := _strahlen()
 	if st == null:
 		return null
 	_ray.from = q + Vector3(0, hoch, 0)
@@ -469,7 +466,7 @@ func _boden_unter(q: Vector3, hoch: float) -> Variant:
 
 func knick() -> float:
 	"""Winkel zwischen Deichsel und Blick der Figur (rad, + = die Figur schaut weiter nach links)"""
-	var f := chassis.global_transform.basis.x
+	var f := _xf().basis.x
 	return wrapf(fig_yaw - atan2(-f.z, f.x), -PI, PI)
 
 
@@ -480,7 +477,7 @@ func _figur_step(dt: float) -> void:
 		vt = 0.0
 		wt = 0.0
 	if wird_angehoben():                               # she walks along under the ball while the drawbar comes up
-		var z := chassis.global_transform * kup_lokal() + _vor() * kup_hinten()
+		var z := _xf() * kup_lokal() + _vor() * kup_hinten()
 		var d2 := Vector2(z.x - fig_pos.x, z.z - fig_pos.z).limit_length(1.0 * dt)
 		fig_pos += Vector3(d2.x, 0, d2.y)
 	# she pulls (or holds back) at most ZUG_MAX: beyond that she stops
@@ -493,7 +490,7 @@ func _figur_step(dt: float) -> void:
 		wt = 0.0
 	if absf(kn) > KNICK_MAX and vt < 0.0:
 		vt = 0.0                                       # backwards with a folded drawbar: it does not go on
-	var st := PhysicsServer3D.space_get_direct_state(space_rid) if space_rid.is_valid() else null
+	var st := _strahlen()
 	if st != null and absf(vt) > 0.01:                # a wall at hip height
 		var d := _vor() * signf(vt)
 		_ray.from = fig_pos + Vector3(0, 0.55, 0)
@@ -537,16 +534,16 @@ func _deichsel_step(dt: float) -> void:
 		return
 	if v_hu.length() > 4.0:
 		v_hu = Vector3.ZERO                            # (just placed)
-	var xf := chassis.global_transform
+	var xf := _xf()
 	var bas := xf.basis.orthonormalized()
 	var kl := kup_lokal()
 	var kw := xf * kl
-	var c_w := xf * chassis.center_of_mass
-	var v_k := chassis.linear_velocity + chassis.angular_velocity.cross(kw - c_w)
+	var c_w := xf * com_lokal
+	var v_k := _v() + _om().cross(kw - c_w)
 	var d := bas.inverse() * (hu - kw)
 	var dv := bas.inverse() * (v_hu - v_k)
 	var rl := kl - com_lokal
-	var I := chassis.inertia
+	var I := traegheit()
 	var F := Vector3.ZERO
 	var K := Vector3(K_LAENGS, K_HOCH, K_QUER)
 	var C := Vector3(C_LAENGS, C_HOCH, C_QUER)
@@ -557,7 +554,7 @@ func _deichsel_step(dt: float) -> void:
 		var im := 1.0 / total_mass + q.x * q.x / I.x + q.y * q.y / I.y + q.z * q.z / I.z
 		F[i] = (K[i] * (d[i] + dt * dv[i]) + C[i] * dv[i]) / (1.0 + im * (K[i] * dt * dt + C[i] * dt))
 	F = F.limit_length(1500.0)
-	chassis.apply_force(bas * F, kw - xf.origin)
+	_kraft(bas * F, kw - xf.origin)
 	zug_roh = F.x
 	var a := clampf(dt / 0.3, 0.0, 1.0)
 	zug = lerpf(zug, F.x, a)
@@ -567,11 +564,11 @@ func _deichsel_step(dt: float) -> void:
 
 func _puffer_step() -> void:
 	"""die Gummi-Kufe unter dem Bug: trägt den losgelassenen Wagen weich, gleitet auf dem Boden"""
-	var st := PhysicsServer3D.space_get_direct_state(space_rid) if space_rid.is_valid() else null
+	var st := _strahlen()
 	if st == null:
 		return
-	var xf := chassis.global_transform
-	var c_w := xf * chassis.center_of_mass
+	var xf := _xf()
+	var c_w := xf * com_lokal
 	for s in [-1.0, 1.0]:
 		var o: Vector3 = xf * Vector3(LAENGE * 0.5 - 0.02, -rumpf_mass().y * 0.5 + PUFFER, s * 0.13)
 		_ray.from = o
@@ -581,10 +578,10 @@ func _puffer_step() -> void:
 			continue
 		var pc: Vector3 = h["position"]
 		var nrm: Vector3 = h["normal"]
-		var v := chassis.linear_velocity + chassis.angular_velocity.cross(pc - c_w)
+		var v := _v() + _om().cross(pc - c_w)
 		var n := clampf(PUFFER_K * (PUFFER - o.distance_to(pc)) - PUFFER_C * v.dot(nrm), 0.0, 3000.0)
 		var vt := v - nrm * v.dot(nrm)
-		chassis.apply_force(nrm * n - vt.limit_length(0.05) / 0.05 * (PUFFER_MU * n), pc - xf.origin)
+		_kraft(nrm * n - vt.limit_length(0.05) / 0.05 * (PUFFER_MU * n), pc - xf.origin)
 
 
 func _antrieb_step(dt: float) -> void:
@@ -606,7 +603,7 @@ func _antrieb_step(dt: float) -> void:
 					w["scheibe"] = 0.0
 				w["scheibe_v"] = signf(float(w["w"])) * soll
 		return
-	var fwd := chassis.global_transform.basis.x
+	var fwd := _xf().basis.x
 	var fs := 0.0
 	var f_rad := 0.0
 	var om := 0.0
@@ -682,7 +679,7 @@ func akku_leistung(p_el: float) -> float:
 
 
 func _messen(dt: float) -> void:
-	var y := com().y
+	var y := com().y / g
 	if _y_ref == INF:
 		_y_ref = y
 	if absf(y - _y_ref) > 0.05:                         # (steps of 5 cm: the springs do not count)
@@ -718,7 +715,7 @@ func hochrechnung(hm := 1000.0, steigung := PROGNOSE_STEIGUNG, boden := PROGNOSE
 func _kippen(c_w: Vector3, g: Vector3) -> void:
 	"""Der Wagen steht auf zwei Rädern und an der Kupplung (losgelassen: auf dem Bug). Er kippt über die Linie Rad - Kupplung; die
 	Kugel hält ihn dabei nicht. Winkel = so viel darf sich die Schwerkraft (minus Beschleunigung) noch drehen."""
-	var xf := chassis.global_transform
+	var xf := _xf()
 	var rad := []
 	for w in raeder:
 		var q: Vector3 = w["pc"]
@@ -783,7 +780,7 @@ func _torus(par: Node3D, innen: float, aussen: float, xf: Transform3D, mat: Mate
 	return _mi(par, t, xf, mat)
 
 
-func _bild_rumpf(rb: RigidBody3D, rm: Vector3) -> void:
+func _bild_rumpf(rb: Node3D, rm: Vector3) -> void:
 	var alu := _mat(Color(0.62, 0.64, 0.66), 0.4, 0.5)
 	var schale := _mat(Color(0.25, 0.27, 0.22))
 	var dunkel := _mat(Color(0.12, 0.13, 0.13))
@@ -848,7 +845,7 @@ func _rohr(par: Node3D, a: Vector3, b: Vector3, rad: float, mat: Material) -> vo
 	_zyl(par, rad, a.distance_to(b), Transform3D(Basis(y.cross(z).normalized(), y, z), (a + b) * 0.5), mat)
 
 
-func _bild_rad(rb: RigidBody3D, i: int) -> void:
+func _bild_rad(rb: Node3D, i: int) -> void:
 	var w: Dictionary = raeder[i]
 	var rr := r()
 	var s := float(w["s"])
@@ -883,7 +880,7 @@ func _bild_rad(rb: RigidBody3D, i: int) -> void:
 	w["dreh"] = dreh
 
 
-func _bild_kopf(_rb: RigidBody3D) -> void:
+func _bild_kopf(_rb: Node3D) -> void:
 	"""kein MoveEye-Kopf (Schritt 2: abnehmbarer Mast); dafür die Figur, die «Roboter-Kamera» ist ihr Blick"""
 	cam_head = null
 	figur = WANDERER.new()
@@ -900,10 +897,12 @@ func _bild_kopf(_rb: RigidBody3D) -> void:
 func _figur_bild() -> void:
 	if figur == null or not is_instance_valid(figur):
 		return
+	var fx := figur_xf()
+	fx = Transform3D(fx.basis * g, fx.origin * g)         # (a bigger wagon has a bigger hiker)
 	if figur.is_inside_tree():
-		figur.global_transform = figur_xf()
+		figur.global_transform = fx
 	else:
-		figur.transform = figur_xf()
+		figur.transform = fx
 	figur.gehen(_weg_bild, fig_v)
 	_weg_bild = 0.0
 
@@ -928,7 +927,7 @@ func kraft_linien() -> Array:
 	"""an der Kupplung: Zug (blau) / Druck (orange) längs und die Stützlast (gelb) - 100 N = 25 cm"""
 	if not angekuppelt or not linien_an or chassis == null:
 		return []
-	var xf := chassis.global_transform
+	var xf := _xf()
 	var k := xf * kup_lokal()
 	var out := []
 	for o in [-0.008, 0.0, 0.008]:

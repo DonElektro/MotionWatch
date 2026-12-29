@@ -885,12 +885,12 @@ func _k_ende() -> void:
 
 func k_max() -> Dictionary:
 	"""the largest wish per full input (the limits below may make it smaller)"""
-	var reach: float = lab.model.u("oberschenkel") + lab.model.u("unterschenkel")
+	var reach: float = lab.bew.m.u("oberschenkel") + lab.bew.m.u("unterschenkel")
 	return {"vor": 0.45 * reach, "seit": 0.45 * reach, "hoch": 0.35 * reach, "drehen": 20.0, "neigen": 12.0}
 
 
 func _k_capture() -> void:
-	var m = lab.model
+	var m = lab.bew.m
 	var N: int = m.n()
 	_k_x0 = []
 	_k_feet = []
@@ -930,7 +930,7 @@ func k_xf(off: Vector3, rot: Vector2) -> Transform3D:
 
 func k_ziele(off: Vector3, rot: Vector2) -> Dictionary:
 	"""servo targets of all legs for this body pose with the feet where they stood; {} = not possible"""
-	var m = lab.model
+	var m = lab.bew.m
 	var bew = lab.bew
 	var w: float = m.u("halbe_breite")
 	var l1: float = m.u("oberschenkel")

@@ -113,12 +113,14 @@ const ABLAEUFE := [["raupenwelle", "Raupenwelle"], ["schlange", "Kurve (Schlange
 		["aufstehen", "Aufstehen"]]
 const BETA := {"welle": 0.75, "dreifuss": 0.55, "raupe": 0.8}
 const BETA_2 := {"welle": 0.8, "raupe": 0.85, "dreifuss": 0.7}   # 2 Segmente: längere Standzeit (Pausen mit 4 Füssen am Boden)
+const POWER_FLOTT := 1.7                 # Power-Mode: Lauftempo × dies
 const AUFRICHTEN_2 := 0.6                # 4 Beine: Anteil der Querneigung, den die Beine zurückstellen (0 = gar nicht, 1 = ganz)
 
 var mode := ""                         # "" (von Hand / Pose) | "gang" | "ablauf"
 var gang := "auto"
 var gang_now := "welle"                # what «auto» picked
 var tempo := 0.06                      # m/s at full drive
+var flott := 1.0                       # Power-Mode: so viel mal schneller (set_power)
 var drive := 0.0                       # -1 … 1 (W / S, the goal)
 var turn := 0.0                        # -1 … 1, + = links (A / D, the goal)
 var keys := Vector2.ZERO               # ring: x = turn (+ links), y = drive
@@ -173,6 +175,10 @@ func stop() -> void:
 	side = 0.0
 	_amp = 0.0
 	apply(pose("ring" if m.latch["state"] == "locked" else "gerade"))   # never straighten against the closed latch
+
+
+func set_power(on: bool) -> void:
+	flott = POWER_FLOTT if on else 1.0
 
 
 func set_goal(p: Vector3) -> void:
@@ -253,10 +259,10 @@ func _gang_step(dt: float) -> void:
 	turn = move_toward(turn, want.z, dt * 1.5)
 	# arc (walk a curve: forward + turn) or omni (body straight: strafe, diagonal, turn on the spot)
 	var arc := absf(drive) > 0.25 and absf(side) < 0.15 and absf(turn) > 0.05
-	var vx := drive * tempo
-	var vz := -side * tempo                                    # + side = links = −Z of the robot
+	var vx := drive * tempo * flott
+	var vz := -side * tempo * flott                                    # + side = links = −Z of the robot
 	var half_len := maxf(P * N * 0.5, 0.05)
-	var om := 0.0 if arc else turn * 2.0 * tempo / half_len    # rad/s, + = links (the end feet at twice the walking speed)
+	var om := 0.0 if arc else turn * 2.0 * tempo * flott / half_len    # rad/s, + = links (the end feet at twice the walking speed)
 	var speed := Vector2(vx, vz).length() + absf(om) * half_len
 	gang_now = gang
 	if gang == "auto":
@@ -676,11 +682,9 @@ func _support(c: Vector3, ax: Vector3, ahead := 0.0) -> float:
 	for i in range(m.n()):
 		var bi: int = m.seg_body[i]
 		var xf: Transform3D = m.frame_of(bi)
-		var sh = (m.bodies[bi]["cs"] as CollisionShape3D).shape
-		if sh is ConvexPolygonShape3D:
-			for q in (sh as ConvexPolygonShape3D).points:
-				var p: Vector3 = rot * (xf * q - c)
-				low = maxf(low, -p.y)
+		for q in m.form_punkte(bi):
+			var p: Vector3 = rot * (xf * (q as Vector3) - c)
+			low = maxf(low, -p.y)
 	return low
 
 
@@ -706,9 +710,8 @@ func _corner_calc() -> float:
 		c += (fr[m.seg_body[i]] as Transform3D).origin
 	c /= m.n()
 	for i in range(m.n()):
-		var sh = (m.bodies[m.seg_body[i]]["cs"] as CollisionShape3D).shape
-		for q in (sh as ConvexPolygonShape3D).points:
-			pts.append((fr[m.seg_body[i]] as Transform3D) * q - c)
+		for q in m.form_punkte(m.seg_body[i]):
+			pts.append((fr[m.seg_body[i]] as Transform3D) * (q as Vector3) - c)
 	var best := 0.0
 	for k in range(180):
 		var dd := Vector3(cos(TAU * k / 180.0), sin(TAU * k / 180.0), 0.0)
@@ -923,7 +926,7 @@ func _ring_c(dt: float, rs: Dictionary, lean_err: float) -> void:
 	var reach: float = (m.u("oberschenkel") + m.u("unterschenkel")) * 0.97
 	var lat := ring_lat()
 	var ht := ring_target()
-	var vt := drive * maxf(tempo * c_speed, 0.08)
+	var vt := drive * maxf(tempo * flott * c_speed, 0.08)
 	var dx := vt * c_lead + c_kv * (vt - _ring_v) * c_lead
 	var dy := c_kh * (ht - (c.y - gy))
 	var pivot := c
@@ -1009,11 +1012,7 @@ func _ring_spokes(rs: Dictionary) -> void:
 
 func _ground_at(p: Vector3, from_y: float, fallback: float) -> float:
 	"""height of the terrain under p (ray down, terrain layer only)"""
-	var w3: World3D = m.get_world_3d()
-	if w3 == null:
-		return fallback
-	var q := PhysicsRayQueryParameters3D.create(Vector3(p.x, from_y, p.z), Vector3(p.x, from_y - 1.0, p.z), m.LAYER_GELAENDE)
-	var hit := w3.direct_space_state.intersect_ray(q)
+	var hit: Dictionary = m.strahl(Vector3(p.x, from_y, p.z), Vector3(p.x, from_y - 1.0, p.z))
 	return float((hit["position"] as Vector3).y) if not hit.is_empty() else fallback
 
 

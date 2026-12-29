@@ -29,7 +29,7 @@ func gaenge() -> Array:
 func _ziel_befehl() -> Vector3:
 	"""zum Ziel: die Figur dreht sich zuerst hin, dann geht sie"""
 	var xf: Transform3D = m.figur_xf()
-	var d: Vector3 = (goal as Vector3) - xf.origin
+	var d: Vector3 = (goal as Vector3) / float(m.g) - xf.origin
 	d.y = 0.0
 	if d.length() < 0.3:
 		goal_reached = true
@@ -52,5 +52,5 @@ func step(_dt: float) -> void:
 	if c.length() > 0.02:
 		mode = "gang"
 	gang_now = gang
-	m.geh_v = clampf(c.y, -0.6, 1.0) * float(m.p["tempo_max"])       # (backwards slower)
+	m.geh_v = clampf(c.y, -0.6, 1.0) * float(m.p["tempo_max"]) * float(m.flott())       # (backwards slower)
 	m.geh_wz = clampf(c.z, -1.0, 1.0) * m.DREH_GEHEN
