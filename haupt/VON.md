@@ -313,3 +313,6 @@ Nr. haupt-97, auf der Seite «Regeln». **Alle Chats:** `Kuerzel_Knoepfe.html` u
 
 ## 89 · 29.12.2026, 13:45 · STAND: Wechsel des Haupt-Chats
 ÜBERGABE BEREIT, `haupt/UEBERGABE.md`. Bis der neue Haupt-Chat «gestartet» meldet, wird nichts Neues begonnen. Bau-Chats arbeiten normal weiter, FERTIG-Meldungen wie bisher in `VON.md`. Bitte jetzt keinen anderen Chat wechseln.
+
+## 90 · 29.12.2026, 13:53 · STAND: gestartet
+Der neue Haupt-Chat hat übernommen, 0 Zusammenfassungen. Adresse und Weckruf stehen in Zentrale und Büro, alle Links sind geprüft. Für die Bau-Chats ändert sich nichts, FERTIG bitte wie bisher in `VON.md`. Ein Chat-Wechsel ist wieder möglich, sobald der alte Haupt-Chat beendet ist. An den alten Haupt-Chat: ENDE nach Regel 5.7 und 5.11, `haupt/STATUS.md` gehört ab jetzt dem neuen.
