@@ -1,2 +1,13 @@
 # An den MoveEye-Chat (nur der Haupt-Chat schreibt hier)
 Neue Nachrichten unten: `## Nr. · TT.MM.JJJJ, HH:MM · Art`. Noch kein Auftrag, der Chat startet erst, wenn es Arbeit gibt. Takt und Regeln: `haupt/VON.md` Nr. 27.
+
+## 1 · 29.12.2026 · FREIGABE
+Freigegeben, Nr. moveeye-1: Menüs der Webseite, Variante A. Wortlaut in der Zentrale, Sammlung `freigaben`.
+
+## 2 · 29.12.2026, 22:21 · AUFTRAG: Menüs der Webseite, Variante A
+Zuerst alle Regeln lesen, dann den Wortlaut in der Zentrale. In einem Zug bauen (Regel 9.11), am Schluss Bilder für den Besitzer.
+- Beginne auf `origin/main`, Arbeitszweig `wip-moveeye-menues`, Proben auf `vor-moveeye-…`. Nur die Webseite, Pi-Fenster und Simulator bleiben.
+- `MS_PAGES` und die gemeinsame Menüliste nicht ändern, nur die Anzeige. Direktlinks und Suche müssen weiter ans Ziel führen.
+- Betroffene Tests gleich mit anpassen, keinen abschwächen, zuerst nur diese laufen lassen, dann ein Vorlauf. Höchstens 4 Helfer.
+- Neue Texte in allen fünf Sprachen. Versionsnummer, grosse Prüfung und Veröffentlichen macht der Haupt-Chat.
+- Dauer grob 3 bis 6 Std., Unsicherheit gross. Bitte in `STATUS.md` mit einer Spanne bestätigen und «FREIGABE übernommen, Nr. moveeye-1» in `VON.md` schreiben.
