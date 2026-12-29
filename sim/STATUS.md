@@ -1,9 +1,9 @@
-Zeit: 29.12. 11:46
+Zeit: 29.12. 12:28
 Teil: Start (sim-61), Knopf Gamen (sim-62)
 Ampel: 🟡
-Prozent: 45
-Macht gerade: Paket Start ist zusammengeführt und wird auf GitHub geprüft, am Paket Gamen bauen vier Assistenten
-Fertig: 29.12. Start 12:15–13:15, Gamen 17:00–21:00, Unsicherheit gross
+Prozent: 55
+Macht gerade: Paket Start: zwei rote Tests, einer behoben (Maggie blieb im Stil Liste stehen), der zweite wird untersucht. Am Paket Gamen bauen vier Assistenten
+Fertig: 29.12. Start 13:15–14:15, Gamen 17:00–21:00, Unsicherheit gross
 Assistenten: 4
 Wartet auf Besitzer: nichts
 Problem: keines
@@ -12,8 +12,9 @@ Modus: Manuell
 Danach: Menüs als Seiten (sim-63)
 Zusammengefasst: 1
 Freigabe: übernommen, Nr. sim-61, sim-62, sim-63
-Teile: Start (sim-61) | 85 | 29.12. 12:15–13:15
-Teile: Knopf Gamen (sim-62) | 10 | 29.12. 17:00–21:00
+Teile: Start (sim-61) | 85 | 29.12. 13:15–14:15
+Teile: Knopf Gamen (sim-62) | 35 | 29.12. 17:00–21:00
+Veröffentlicht: Sim 3.148.0 | 29.12. 12:09 | SpaceMouse nachgebessert
 Veröffentlicht: Sim 3.144.0 | 29.12. 00:45 | SpaceMouse: alle Tasten belegt, Bild der Maus, eigene Belegung
 Veröffentlicht: Sim 3.143.0 | 28.12. 16:44 | drei Testrechner, Schalter «Tests erlaubt»
 Veröffentlicht: Sim 3.142.0 | 28.12. 11:40 | SpaceMouse unter Linux ohne Terminal
