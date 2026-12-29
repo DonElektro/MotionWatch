@@ -324,6 +324,9 @@ func _build_ui() -> void:
 	for p_ in ["quick", "standard", "night", "hard", "wetter"]:      # real-wetter: + «Wetter physikalisch»
 		trp.add_item(str(TestrunS.PLANS[p_]["name"]).get_slice(" (", 0) + " · " + str(int(round(TestrunS.DAUER[p_] / 30.0)) / 2.0).trim_suffix(".0") + " Min.")
 	trp.select(0)
+	trp.fit_to_longest_item = false                      # Nr. sim-63: der längste Name machte das ganze Bedienfeld breiter
+	trp.clip_text = true
+	trp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	trh.add_child(trp)
 	var trb := Button.new()
 	trb.text = "Testlauf starten"

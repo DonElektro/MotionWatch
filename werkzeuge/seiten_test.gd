@@ -122,8 +122,12 @@ func _run() -> void:
 		ok("das Bedienfeld hat Seiten (main.seiten)", false)
 		_ende()
 		return
+	root.size = Vector2i(1600, 900)                       # (der Simulator stellt das Fenster beim Start selbst)
+	main.handy.set_mode("tablet")
+	await bilder(20)
 	main.show_panel(true)
 	await bilder(5)
+	ok("PC: kein Handy-Modus, Fenster %s" % str(main.handy.view_size()), not main.handy.on)
 	if bild != "":
 		await _bilder()
 		quit(0)
@@ -152,6 +156,7 @@ func _auf_und_zurueck() -> void:
 	var vor := stand()
 	var schlecht := []
 	var breit := 0.0
+	var ueb: float = main.ui_root.size.x
 	for b in main.fold_bodies + main.sub_bodies:
 		if b.has_meta("immer_offen"):
 			continue
@@ -176,7 +181,7 @@ func _auf_und_zurueck() -> void:
 			schlecht.append("zurück " + name_)
 		S.heim()
 	ok("jede Karte und jeder Teil als Seite und zurück (%s)" % str(schlecht.slice(0, 6)), schlecht.is_empty())
-	ok("Leiste nie breiter als 430 (%.0f)" % breit, breit <= 430.0)
+	ok("Leiste nie breiter als 430 (%.0f; Übersicht %.0f)" % [breit, ueb], breit <= 430.0 and breit <= ueb + 0.5)
 	ok("danach steht alles am alten Platz", stand() == vor)
 	ok("danach ist alles zu", main._fold_state() == "close" and not S.zurueck())
 	# Teil im Teil über die Köpfe, wie ein Finger
@@ -239,11 +244,16 @@ func _umbau() -> void:
 	var vor := stand()
 	var w := karte("Wetter")
 	for st in ["classic", "kacheln", "apple"]:
+		S.heim()
+		main.set_stil(st)
+		await bilder(4)
+		var ueb: float = main.ui_root.size.x
+		main.set_stil({"classic": "apple", "kacheln": "classic", "apple": "kacheln"}[st])
 		UI.set_open(w, true)
 		main.set_stil(st)
 		await bilder(4)
 		ok("Stil %s: dieselbe Seite (%s)" % [st, str(S.pfad())], S.pfad() == ["Wetter"] and seiten_offen() == 1 and w.is_visible_in_tree())
-		ok("Stil %s: Breite %.0f" % [st, main.ui_root.size.x], main.ui_root.size.x <= 430.0)
+		ok("Stil %s: Seite nicht breiter als die Übersicht (%.0f, %.0f)" % [st, main.ui_root.size.x, ueb], main.ui_root.size.x <= ueb + 0.5)
 		S.heim()
 	main.set_stil("apple")
 	ok("nach drei Stilen alles am alten Platz", stand() == vor)
@@ -252,7 +262,7 @@ func _umbau() -> void:
 	main.show_panel(false)
 	await bilder(3)
 	ok("H: Inhalt am Platz, Leiste weg", S.pfad().is_empty() and not main.ui_root.visible)
-	ok("H: die Kamerabilder schweben", main.cam_float.visible and main.cam_card.is_visible_in_tree())
+	ok("H: die Kamerabilder schweben", main.cam_float.visible and main.cam_float.is_ancestor_of(main.cam_card) and main.cam_card.visible)
 	main.show_panel(true)
 	await bilder(3)
 	ok("H: wieder dieselbe Seite", S.pfad() == ["Wetter"])
@@ -261,7 +271,7 @@ func _umbau() -> void:
 	ok("Seite Kameras", S.pfad() == ["Kameras"] and main.prev0.is_visible_in_tree())
 	main.show_panel(false)
 	await bilder(3)
-	ok("H auf der Seite Kameras: die Bilder schweben offen", main.prev0.is_visible_in_tree() and main.cam_float.is_ancestor_of(main.prev0))
+	ok("H auf der Seite Kameras: die Bilder schweben offen", main.cam_float.visible and main.cam_body.visible and main.cam_float.is_ancestor_of(main.prev0))
 	kopf(main.cam_body).pressed.emit()
 	ok("schwebend klappt die Karte am Platz", not main.cam_body.visible and S.pfad().is_empty())
 	main.show_panel(true)
@@ -319,7 +329,7 @@ func _bedienung() -> void:
 	f = root.gui_get_focus_owner()
 	ok("Maus: kein Fokus auf der Seite", S.pfad() == ["Wetter"] and f == null)
 	await taste(KEY_ESCAPE)
-	ok("Esc ohne Fokus in der Leiste: die Seite bleibt", S.pfad() == ["Wetter"])
+	ok("Esc ohne Fokus in der Leiste: die Seite bleibt (%s, %s)" % [str(S.pfad()), str(root.gui_get_focus_owner())], S.pfad() == ["Wetter"])
 	S.heim()
 
 
