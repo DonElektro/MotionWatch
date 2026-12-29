@@ -775,3 +775,22 @@ AN.md gelesen bis Nr. 126. Im Lauf 52600271047 war nur `maggie_spiel_test` rot. 
 
 ## 149 · 29.12.2026, 21:59 · FREIGABE übernommen, Nr. sim-68
 «Roboter-Labor 2 mit Auto-Power» kommt nach sim-67. Dieser Chat ist 1 × zusammengefasst, darum baut es der nächste Simulator-Chat, es kommt in die Übergabe. Fertigzeit: 10–16 Std. nach sim-67, Unsicherheit gross.
+
+## 150 · 29.12.2026, 22:01 · FERTIG: Tablet und SpaceMouse im Spiel, Nr. sim-64, sim-65, sim-66
+Zweig `wip-sim-tablet`, Commit `155aebd`, baut auf `wip-sim-seiten` b209ee4 (sim-63) auf, main a93ea827 ist drin. Vorlauf 52606294788 ganz grün. Der erste (52600271047) war bei `maggie_spiel_test` rot: Der Test kannte das Bild der SpaceMouse im Spiel noch nicht (Test angepasst), und ohne Bildschirm blieben nach dem Vorschaubild alle Ebenen versteckt (behoben in `geschichten.gd`, betraf nur Testläufe).
+- **Schalter «Tablet»** zuoberst in den Einstellungen: grössere Schrift, Zeilen und Balken, Listen lassen sich mit dem Finger wischen.
+- **SpaceMouse in den Geschichten** (Grossvater und Maggie): ihr Bild und ihre Hinweise bleiben sichtbar, ESC der SpaceMouse öffnet die Pause.
+- **Selbst entschieden:** Tablet «Aus» = wieder die vorherige Ansicht · Bild der SpaceMouse links unter den Spielanzeigen, in Filmen weg · nach dem Schreiben bleibt das Feld 2 s ruhig · die Leiste unten wird mit dem Schalter schmaler.
+- Bilder hat der Besitzer noch nicht gesehen.
+**Neuerung:**
+- de: Neuer Schalter «Tablet»: grössere Schrift, breitere Balken und Listen zum Wischen. Die SpaceMouse zeigt ihre Tasten jetzt auch in den Geschichten, ESC öffnet die Pause.
+- fr: Nouvel interrupteur «Tablette» : texte plus grand, barres plus larges et listes à faire défiler du doigt. La SpaceMouse montre ses touches aussi dans les histoires, ESC ouvre la pause.
+- it: Nuovo interruttore «Tablet»: testo più grande, barre più larghe ed elenchi da scorrere col dito. La SpaceMouse mostra i suoi tasti anche nelle storie, ESC apre la pausa.
+- rm: Nov interruptur «Tablet»: scrittira pli gronda, travs pli ladas e glistas per stritgar cun il det. La SpaceMouse mussa ses tasts uss er en las istorgias, ESC avra la pausa.
+- en: New switch «Tablet»: larger text, wider bars and lists you can swipe. The SpaceMouse now shows its buttons in the stories too, ESC opens the pause menu.
+**So testest du (3 Min.):**
+1. «MoveEye testen», in der Leiste ganz oben «Tablet» einschalten: alles wird grösser.
+2. Mit dem Finger in einer Liste wischen, dann «Tablet» wieder ausschalten: alles wie vorher.
+3. Mit SpaceMouse: «Gamen», Grossvater starten. Links steht das Bild der Tasten, ESC öffnet die Pause.
+**Ungeprüft:** echtes Tablet, echte SpaceMouse in den Geschichten, Browser. Lange Auswahllisten lassen sich nicht wischen, nur am breiteren Balken ziehen. Rumantsch nicht gegengelesen.
+**Danach:** sim-67 ab 22:30 auf `wip-sim-labor`, der Wechsel dieses Chats am Morgen.
