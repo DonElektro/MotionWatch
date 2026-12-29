@@ -1,6 +1,37 @@
 {
- "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0 bis 3.145.0: zum Korrekturlesen.",
+ "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0 bis 3.146.0: zum Korrekturlesen.",
  "sim": {
+  "3.146.0": {
+   "punkte": [
+    {
+     "id": "jahreszeit_schieber",
+     "ziel": {
+      "sim_einstellung": "jahr_tag"
+     },
+     "name": {
+      "de": "Jahreszeit mit Schieber",
+      "en": "Season slider",
+      "fr": "Curseur des saisons",
+      "it": "Cursore delle stagioni",
+      "rm": "Regulatur da las stagiuns"
+     },
+     "text": {
+      "de": "Jahreszeit: Mit einem Schieber gehst du stufenlos durchs ganze Jahr. Im Winter liegt Schnee, und beim Wechsel der Jahreszeit bleibt kein alter Schnee mehr liegen.",
+      "fr": "Saison : un curseur te fait parcourir toute l’année en continu. En hiver, il y a de la neige, et l’ancienne neige disparaît au changement de saison.",
+      "it": "Stagione: con un cursore percorri tutto l’anno senza scatti. In inverno c’è la neve e, cambiando stagione, la neve vecchia sparisce.",
+      "rm": "Stagiun: Cun in regulatur vas ti tras tut l’onn. L’enviern hai naiv, e cun midar la stagiun svanescha la naiv veglia.",
+      "en": "Season: a slider takes you smoothly through the whole year. There is snow in winter, and old snow no longer stays when the season changes."
+     },
+     "link": {
+      "de": "Zur Jahreszeit ›",
+      "en": "To the season ›",
+      "fr": "Vers la saison ›",
+      "it": "Alla stagione ›",
+      "rm": "Tar la stagiun ›"
+     }
+    }
+   ]
+  },
   "3.145.0": {
    "punkte": [
     {

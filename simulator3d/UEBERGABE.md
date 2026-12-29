@@ -1,10 +1,10 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 29.12.2026 · Version **3.145.0** · MoveEye **5.44.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 29.12.2026 · Version **3.146.0** · MoveEye **5.44.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
-## DANACH (Nr. sim-58): Schieber «Jahreszeit», Schnee-Fehler
+## NEU 3.146.0 (real-sim-31460, 29.12.2026; Nr. sim-58): Schieber «Jahreszeit», Schnee-Fehler
 - Regler `jahr_tag` direkt unter der Szene (1 bis 365, Taste «Wie heute»), `main.set_jahrestag()`, `season_day` gilt nur, solange `season` noch sein Monat ist (`tag_gilt()`), so
   behalten Geschichten, Spiele, Trailer und Datensatz ihren Monat. Die alten ids `season`, `jz_mode`, `jahreszeit` sind Alias. «Ohne Jahreszeit» = Schalter `seasons_on`.
 - Farben: `colors.gd farben()` blendet von Monat zu Monat. Schnee: `jahreszeiten.gd snow_k()` (Dezember bis Mitte März, bei jeder Temperatur; Testlauf und Prüfstand wie früher).

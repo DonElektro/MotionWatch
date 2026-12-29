@@ -494,6 +494,10 @@ MEHR SPIEL (ab 3D-3.25) – alles einzeln ein- und ausschaltbar (Spiel → Extra
 - 🏆 Rangliste des Abends über alle Runden, mit Rekorden; am nächsten Tag beginnt sie neu.
 - 🎯 Handicap für geübte Spieler (in MoveEye einstellbar, oder automatisch für den Ersten der Rangliste).
 
+NEU IN 3.146.0
+3.146.0: Jahreszeit: Mit einem Schieber gehst du stufenlos durchs ganze Jahr. Im Winter liegt Schnee, und beim Wechsel der Jahreszeit bleibt kein alter Schnee mehr liegen.
+So testest du: Karte Szene öffnen und den Schieber langsam von Januar bis Dezember ziehen: Wiese und Bäume ändern sich fliessend → Bergtal wählen, auf Januar, dann auf Juli stellen und loslassen: Der Schnee ist im Tal weg, auf hohen Gipfeln bleibt er → «Wie heute» antippen.
+
 NEU IN 3.145.0
 3.145.0: SpaceMouse: Jetzt auch für Spiele, Geschichten und Menüs. Als Figur gehst du mit Schieben und schaust dich mit Drehen um. Auf Karten bewegt die Kappe einen Zeiger, ESC öffnet das Menü.
 So testest du: SpaceMouse einschalten und ESC drücken: Das Menü geht auf, mit der Kappe wählen, FIT bestätigt → Frei erkunden als Figur: schieben = gehen, drehen = umschauen → ein Kapitel starten: FIT springt, 1 ist die Aktion → Karte öffnen: Die Kappe bewegt den Zeiger, FIT klickt.
