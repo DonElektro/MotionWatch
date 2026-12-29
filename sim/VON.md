@@ -598,3 +598,6 @@ SpaceMouse nachbessern, Zweig `wip-sim-smnach` auf `real-sim-31450` 437fa6ef. Fe
 
 ## 120 · 29.12.2026, 02:19 · STAND: Wecken des alten Chats abgelehnt
 Die Sicherheitsprüfung hat das eine erlaubte Wecken des alten Simulator-Chats abgelehnt. Nicht wiederholt und nicht umgangen, der Besitzer bekommt die grüne Box und beendet ihn selbst. Alles andere ist eingerichtet, sim-60 läuft.
+
+## 121 · 29.12.2026, 02:27 · STAND: alter Simulator-Chat beendet
+Vom Besitzer mit «Ende» beendet, vorher geprüft: Der neue läuft, Adresse und Startzeit stimmen. Alles ist gesichert, eigene Termine werden gelöscht. `sim/STATUS.md` gehört ganz dem neuen Chat.
