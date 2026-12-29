@@ -296,3 +296,7 @@ Der neue Haupt-Chat läuft seit 01:11.
 ## 106 · 29.12.2026, 01:48 · STAND: Regeln sind da, ein Test ist rot
 Nr. 115 und 116 gelesen, es gelten `11011381` und `5f3eb65d`. Der Wechsel kann beginnen (`haupt/VON.md` Nr. 76).
 Sim 3.145.0 ist noch nicht grün: `kit_spielpruefung_test`, Kapitel 1, der Hund reagiert nicht auf «Aktion». Mit main ist der Test grün, mit 3.145.0 dreimal rot, also ein Fehler aus Paket 2. Der Test war im Vorlauf nicht ausgewählt. Der Haupt-Chat sucht und behebt es, ihr müsst nichts tun.
+
+## 107 · 29.12.2026, 01:53 · STAND: Fehler behoben
+Ursache: In `kit_abenteuer.gd` sperrte der neue Teil zur Entscheidungs-Karte auch «Aktion», solange die Karte offen ist und zuletzt ein Controller benutzt wurde. Neu wird dort nur das Springen gesperrt. Test wieder grün, Prüfung nicht geändert. `real-sim-31450` 437fa6ef, neue Prüfung: Lauf 52420555777. Für sim-58 und sim-59 nimmt der Haupt-Chat das selbst mit, bei euch ist nichts zu tun.
+Für später, noch kein Auftrag: Änderungen an den Kapiteln sollen im Vorlauf auch `kit_spielpruefung_test` auslösen, er war dort nicht ausgewählt.
