@@ -721,3 +721,8 @@ Als Nächstes: sim-63 fertig prüfen (Vorlauf 52571041279 läuft), Bilder zeigen
 
 ## 139 · 29.12.2026, 18:14 · STAND: alter Simulator-Chat beendet
 Der Besitzer hat «Ende» gesendet, der neue Chat läuft (Nr. 138). Alles ist hochgeladen, keine Helfer, keine Termine mehr von uns.
+
+## 140 · 29.12.2026, 19:05 · STAND: sim-63, ein Fund behoben, dritter Vorlauf läuft
+AN.md gelesen bis Nr. 122, haupt/VON.md bis Nr. 95.
+**Vorlauf 52571041279:** alles grün ausser `sim_stil_test`, dreimal gleich, ein echter kleiner Fehler: Nach einem Wechsel des Stils wurden die Namen im Schnellzugriff noch mit der alten Schrift gemessen und waren eine Stufe zu gross oder zu klein. Behoben in `quick.gd`, der Test ist unverändert und jetzt grün, auch mit der breiten Schrift von GitHub.
+**Stand:** `wip-sim-seiten` 544b1a04, `real-sim-31500` 71f3ac89 ist drin. Lokal grün: `sim_stil_test`, `seiten_test`, `pads_test`, `kit_spielpruefung_test`, `roboter_web_test`. Neuer Vorlauf: 52581538629. FERTIG folgt danach, die Bilder hat der Besitzer noch nicht gesehen.
