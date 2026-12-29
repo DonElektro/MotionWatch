@@ -26,7 +26,9 @@ var arrow: Control
 var card: PanelContainer
 var card_v: VBoxContainer
 var help_l: Label
-var menu_box: PanelContainer
+var menu_box: Control                 # the pause (spiel_pause.gd, Nr. sim-62)
+var pause_btn: Button                 # «II» top right (only with «Gamen»)
+var _bar: PanelContainer
 var rp_view: Control                  # the replay
 var _st := {}
 var _st_t := 0.0
@@ -42,6 +44,9 @@ var _rp_only := []                    # 3D-4.x: only this part of the replay [t0
 
 const UI = preload("res://scripts/ui_style.gd")
 const KF = preload("res://scripts/kacheln_fenster.gd")
+const T = preload("res://scripts/i18n.gd")
+const GA = preload("res://scripts/geschichten_anzeigen.gd")
+const Pause = preload("res://scripts/spiel_pause.gd")
 
 
 func _ready() -> void:
@@ -62,6 +67,7 @@ func _ready() -> void:
 	bar.add_theme_stylebox_override("panel", UI.box(Color(0.03, 0.05, 0.08, 0.72), Color(0, 0, 0, 0), 12, 10, 0))
 	bar.position = Vector2(14, 12)
 	hud.add_child(bar)
+	_bar = bar
 	var bv := VBoxContainer.new()
 	bar.add_child(bv)
 	top_l = Label.new()
@@ -103,6 +109,7 @@ func _ready() -> void:
 	help_l.add_theme_color_override("font_outline_color", Color.BLACK)
 	help_l.add_theme_constant_override("outline_size", 5)
 	hud.add_child(help_l)
+	pause_btn = GA.pause_knopf(hud, _open_menu)
 	card = PanelContainer.new()                        # lobby / end of the round
 	card.add_theme_stylebox_override("panel", UI.box(Color(0.06, 0.08, 0.11, 0.94), UI.ACC, 16, 18, 1))
 	card.custom_minimum_size = Vector2(520, 0)
@@ -189,6 +196,7 @@ func stop() -> void:
 	active = false
 	visible = false
 	rp_view.visible = false
+	_close_menu()                                         # (ended out of the pause: the next round starts without it)
 	main.game.remove_local()
 	p = null
 	main.show_panel(true)
@@ -314,7 +322,7 @@ func _pad(dt: float) -> void:
 		return
 	if menu_box != null:                                   # the pause menu: ✚ / left stick + A, B or Start = go on
 		pm.nav_tick(devs)
-		if "menu" in acts or pm.hit("b", devs):
+		if "menu" in acts or (pm.hit("b", devs) and not menu_box.zurueck()):
 			_close_menu()
 		return
 	if "menu" in acts:
@@ -425,7 +433,8 @@ func _input(ev: InputEvent) -> void:
 			if rp_view.visible:
 				rp_view.visible = false
 			elif menu_box != null:
-				_close_menu()
+				if not menu_box.zurueck():
+					_close_menu()
 			else:
 				_open_menu()
 		KEY_ENTER, KEY_KP_ENTER:
@@ -476,7 +485,8 @@ func _input(ev: InputEvent) -> void:
 
 
 func _over_card(pos: Vector2) -> bool:
-	return (card.visible and card.get_global_rect().has_point(pos)) or (menu_box != null and menu_box.get_global_rect().has_point(pos)) \
+	return (pause_btn.is_visible_in_tree() and pause_btn.get_global_rect().has_point(pos)) \
+			or (card.visible and card.get_global_rect().has_point(pos)) or (menu_box != null and menu_box.get_global_rect().has_point(pos)) \
 			or (main.game != null and main.game.shut != null and main.game.shut.over_button(pos))      # 3D-4.x: the round shutter button
 
 
@@ -540,6 +550,52 @@ func _paint_hud(vs: Vector2) -> void:
 		main.padmap.rumble("hit", pad_devs())
 	_catches = cn
 	help_l.position = Vector2(16, vs.y - 30 - (20 if pad_on() else 0))
+	_hud_gamen(vs)
+
+
+# ---- Nr. sim-62: das Bild beim «Gamen»; unter «MoveEye testen» wie bisher --------------------------------------------------
+var _gamen_war := false
+
+
+func _karte_b() -> float:
+	"""die Breite der Texte auf der Karte (Handy hoch: nie breiter als das Bild)"""
+	return minf(480.0, get_viewport_rect().size.x - 64.0)
+
+
+func _hud_gamen(vs: Vector2) -> void:
+	var an := GA.an(main)
+	if not an and not _gamen_war:
+		return
+	_gamen_war = an
+	pause_btn.visible = an and menu_box == null and not rp_view.visible and GA.pause_da(main)
+	help_l.visible = GA.zeigt(main, "tasten")
+	var umbruch := TextServer.AUTOWRAP_WORD_SMART if an else TextServer.AUTOWRAP_OFF
+	for l in [top_l, tut_l, msg_l]:
+		l.autowrap_mode = umbruch
+	meter.custom_minimum_size.x = 240.0 if not an or vs.x >= 600.0 else 140.0
+	top_l.add_theme_font_size_override("font_size", 13 if an and vs.x < 1000.0 else 16)
+	if not an:
+		top_l.custom_minimum_size.x = 0.0
+		tut_l.size = Vector2.ZERO
+		tut_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		_bar.position = Vector2(14, 12)
+		_bar.reset_size()
+		return
+	GA.pause_ort(pause_btn, vs.x)
+	var f := top_l.get_theme_font("font")                 # oben links: Name, Zeit, «Gesehen»; am Handy umgebrochen neben «II»
+	var w := f.get_string_size(top_l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, top_l.get_theme_font_size("font_size")).x + 2.0
+	top_l.custom_minimum_size.x = minf(w, vs.x - 144.0 if vs.x < 1000.0 else vs.x * 0.5 - 110.0)
+	_bar.position = Vector2(8, 8)
+	_bar.size = Vector2.ZERO
+	arrow.position = Vector2(vs.x - 104.0, 60.0)              # unter «II»
+	var unten := help_l.position.y if help_l.visible else vs.y - 10.0      # unten in der Mitte: Hinweis und Meldung
+	tut_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	for l in [tut_l, msg_l]:
+		if l.text == "":
+			continue
+		l.size = Vector2(minf(900.0, vs.x - 24.0), 0)
+		unten -= l.get_combined_minimum_size().y + 4.0
+		l.position = Vector2((vs.x - l.size.x) * 0.5, unten).floor()
 
 
 func _draw_arrow() -> void:
@@ -584,6 +640,7 @@ func _paint_card() -> void:
 	_card_sig = sig
 	for c in card_v.get_children():
 		c.queue_free()
+	card.custom_minimum_size.x = _karte_b() + 40.0
 	var h := UI.heading("Runde fertig" if rs == "end" else "Bereit?")
 	card_v.add_child(h)
 	var RX: Dictionary = g.rules.state_for(p) if p != null else {}
@@ -607,14 +664,14 @@ func _paint_card() -> void:
 		if str(RX.get(k, "")) != "":
 			var fl_ := UI.small(_plain(str(RX[k])), UI.TXT)
 			fl_.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			fl_.custom_minimum_size.x = 480
+			fl_.custom_minimum_size.x = _karte_b()
 			card_v.add_child(fl_)
 	if g.more != null and rs in ["lobby", "end"]:          # «Gameplay ausfeilen»: tournament (who is next, table), tower, badges, highlights
 		var ml: Array = g.more.turnier.lines() + g.more.turm.lines() + (g.more.ziele.lines() + g.more.reel_lines() if rs == "end" else [])
 		for ln in ml:
 			var mlb := UI.small(_plain(str(ln)), UI.TXT)
 			mlb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			mlb.custom_minimum_size.x = 480
+			mlb.custom_minimum_size.x = _karte_b()
 			card_v.add_child(mlb)
 	if rs == "end":
 		if not g.flag_res.is_empty():                       # 3D-4.x: «Fahne erobern» - decided by the captures
@@ -631,19 +688,19 @@ func _paint_card() -> void:
 				continue
 			var pll := UI.small(_plain(str(ln)), UI.TXT)
 			pll.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			pll.custom_minimum_size.x = 480
+			pll.custom_minimum_size.x = _karte_b()
 			card_v.add_child(pll)
 		for r in g.results:
 			var l := Label.new()
 			l.text = _plain("%d  %s – %s" % [int(r["score"]), r["n"], r["info"]])
 			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			l.custom_minimum_size.x = 480
+			l.custom_minimum_size.x = _karte_b()
 			l.add_theme_color_override("font_color", Color(str(r["c"])) if str(r["c"]).begins_with("#") else Color.WHITE)
 			card_v.add_child(l)
 	else:
 		var tip := UI.small("Ziel: %s. Folge dem grünen Pfeil oben rechts. Du bist %s." % [g.goal_name, "Wächter" if role == "guard" else "Schleicher"], UI.TXT)
 		tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		tip.custom_minimum_size.x = 480
+		tip.custom_minimum_size.x = _karte_b()
 		card_v.add_child(tip)
 	var me_ = g.local_player()
 	if me_ != null:                                         # 3D-4.x: the level of the player at the PC
@@ -651,13 +708,13 @@ func _paint_card() -> void:
 		var lvl := UI.small("Stufe %d · %d XP (noch %d bis Stufe %d)%s" % [int(xi["lv"]), int(xi["xp"]), int(xi["to"]) - int(xi["xp"]), int(xi["lv"]) + 1,
 				(" · als Nächstes: " + _plain(str(xi["next"]))) if str(xi["next"]) != "" else ""], UI.TXT)
 		lvl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		lvl.custom_minimum_size.x = 480
+		lvl.custom_minimum_size.x = _karte_b()
 		card_v.add_child(lvl)
 	var dl: Dictionary = _st.get("daily", {})
 	if not dl.is_empty():
 		var dd := UI.small(_plain(str(dl["text"])) + ("" if (dl["best"] as Array).is_empty() else " · Beste: " + ", ".join(PackedStringArray((dl["best"] as Array).map(func(b): return "%s %d" % [b["n"], b["score"]])))), UI.TXT)
 		dd.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		dd.custom_minimum_size.x = 480
+		dd.custom_minimum_size.x = _karte_b()
 		card_v.add_child(dd)
 	var phones := 0
 	for q in g.players:
@@ -665,10 +722,11 @@ func _paint_card() -> void:
 			phones += 1
 	var others := UI.small("Handys: %d (QR-Code im Spiel-Assistenten) · Bots: %d (B / Shift+B)" % [phones, main.game_bots])
 	others.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	others.custom_minimum_size.x = 480
+	others.custom_minimum_size.x = _karte_b()
 	card_v.add_child(others)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
+	var row: Container = HBoxContainer.new() if _karte_b() >= 480.0 else HFlowContainer.new()
+	for k in ["separation", "h_separation", "v_separation"]:
+		row.add_theme_constant_override(k, 8)
 	card_v.add_child(row)
 	var sb := Button.new()
 	sb.text = "▶ Runde starten (Enter)"
@@ -719,32 +777,15 @@ func _center(c: Control) -> void:
 
 
 func _open_menu() -> void:
-	menu_box = PanelContainer.new()
-	menu_box.add_theme_stylebox_override("panel", UI.box(Color(0.06, 0.08, 0.11, 0.96), UI.ACC, 16, 18, 1))
+	if menu_box != null:
+		return
+	menu_box = Pause.bauen(main, {"spiel": "runde", "zeile": T.t("Die Runde läuft weiter."), "weiter": _close_menu,   # Nr. sim-62: überall gleich
+			"ende": func(): GA.ende(main, stop), "text": func(): return help_l.text, "extras": [], "spielstand": false,
+			"optionen": {"spiel": [GA.schalter("game_heart", T.t("Herzschlag, wenn die Kamera dich gleich sieht (Handy vibriert)"), bool(main.game_heart),
+					func(v: bool): main.control_set("game_heart", v))]}})       # (wirkt sofort; die übrigen Regeln gelten je Runde: Spiel-Assistent)
 	add_child(menu_box)
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 8)
-	menu_box.add_child(v)
-	v.add_child(UI.heading("Pause"))
-	for d in [["Weiterspielen", _close_menu]]:
-		var b := Button.new()
-		b.text = d[0]
-		b.set_meta("k_blau", true)
-		b.custom_minimum_size = Vector2(260, 40)
-		b.pressed.connect(d[1])
-		v.add_child(b)
-		if pad_on() and d[0] == "Weiterspielen":
-			b.grab_focus.call_deferred()                    # 3D-4.13: ✚ + A in the menu
-	main.padmap.pause_schluss(v, func(p_: Control, t: String, cb: Callable) -> Button:
-		var b := Button.new()
-		b.text = t
-		b.custom_minimum_size = Vector2(260, 40)
-		b.pressed.connect(cb)
-		p_.add_child(b)
-		return b, func(): return help_l.text, stop)            # Steuerung · Y umkehren · Beenden, überall gleich
 	card.visible = false
-	_center.call_deferred(menu_box)
-	KF.fenster(main, menu_box, {"mitte": 420.0})
+	pause_btn.visible = false
 
 
 func _close_menu() -> void:

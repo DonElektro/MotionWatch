@@ -26,6 +26,7 @@ extends Node
 
 const T = preload("res://scripts/i18n.gd")
 const UI = preload("res://scripts/ui_style.gd")
+const GA = preload("res://scripts/geschichten_anzeigen.gd")   # Nr. sim-62: beim «Gamen» nur zeigen, was nötig ist
 
 const BLINKI_FARBE := Color(0.55, 0.9, 1.0)           # wie «blinki» in kit_k*_daten.gd SPRECHER
 # gestaffelte Hilfe pro Lage: [[Sekunden ohne Fortschritt, Text], …]
@@ -56,6 +57,7 @@ var _weg := {}                        # instance id -> [WeakRef, sichtbar vorher
 var _panel_vorher := true
 var _zu_fuss := false                 # «Erkunden» von hier aus gestartet
 var _fuss_t := -100.0                 # zuletzt zu Fuss gesehen (Esc beendet erst das Gehen, nicht gleich auch die Pause)
+var _fuss_f := -10                    # … und in welchem Bild
 var _ex_maggie_vorher = null
 var _ex_blinki_vorher = null
 # Hilfe
@@ -72,6 +74,7 @@ var _bar: HBoxContainer
 var _b_fuss: Button
 var _b_pause: Button
 var _b_fenster: Button
+var b_ii: Button                      # «II» oben rechts (nur beim Gamen, hospiz_wege.gd ordnet zu Fuss daran entlang)
 var _sag: PanelContainer
 var _sag_lbl: Label
 var _sag_bis := 0.0
@@ -103,6 +106,7 @@ func bauen(ui: Control) -> void:
 	_b_fuss = _knopf(T.t("Erkunden"), func(): zu_fuss(not _geht()))
 	_b_pause = _knopf(T.t("Pause"), func(): h._set_pause(not h.paused))
 	_b_fenster = _knopf(T.t("Fenster"), func(): fenster(not fenster_zeigen))
+	b_ii = GA.pause_knopf(ui, func(): h._set_pause(true))
 	_sag = PanelContainer.new()
 	_sag.name = "blinki_sagt"
 	_sag.add_theme_stylebox_override("panel", UI.box(Color(0.03, 0.05, 0.08, 0.82), BLINKI_FARBE, 10, 10, 1))
@@ -204,6 +208,7 @@ func fenster(zeigen: bool) -> void:
 	"""«Fenster»: alles zurück (das Bedienfeld auch) – nochmals = wieder schlank (was dann offen ist)"""
 	if not h.running:
 		return
+	GA.fenster(main, zeigen)
 	if zeigen:
 		var pv := _panel_vorher
 		zurueck()
@@ -269,6 +274,8 @@ func zu_fuss(an: bool) -> bool:
 	else:
 		sag(T.t("Zu Fuss mit der Stirnlampe. Esc = zurück zum Lager."))
 	_farben()
+	if ex.person.get("halte_haken") != null and not ex.person.halte_haken.has(_pause_haelt):
+		ex.person.halte_haken.append(_pause_haelt)
 	if h.wege != null:
 		h.wege.sofort()                             # wege: erst zeigen, wenn die Anordnung steht
 	return true
@@ -290,8 +297,25 @@ func _ui_layer(zeigen: bool) -> void:
 	(uil as CanvasLayer).visible = zeigen or fenster_zeigen or not schlank
 
 
+func pause_eingabe(an: bool) -> void:
+	"""bergtal_horror._set_pause: solange bekommt die Pause Maus und Tasten, nicht «Frei erkunden» (sonst beendet Esc auch das Gehen)"""
+	var ex = _ex()
+	if ex != null and is_instance_valid(ex) and (_geht() or not an):
+		ex.set_process_input(not an)
+
+
+func _pause_haelt() -> bool:
+	"""explore_person.gd halte_haken: in der Pause steht die Figur (die Pfeiltasten wählen im Menü)"""
+	return h != null and h.running and h.paused
+
+
 func _fuss_ende() -> void:
 	_zu_fuss = false
+	var ex = _ex()
+	if ex != null and ex.person != null:
+		ex.set_process_input(true)
+		ex.person.halte_haken.erase(_pause_haelt)
+		ex.person.leisten_haken.erase(leiste_aus)
 	maggie_fuer_mw_zurueck()
 	_ui_layer(false)
 	if _ex_maggie_vorher != null:
@@ -305,7 +329,7 @@ func _fuss_ende() -> void:
 
 func esc_gehoert_erkunden() -> bool:
 	"""bergtal_horror._input: Esc beim Gehen (oder im selben Augenblick beendet) = zurück zum Lager, keine Pause"""
-	return _geht() or _now() - _fuss_t < 0.3
+	return _geht() or _now() - _fuss_t < 0.3 or Engine.get_process_frames() - _fuss_f < 3   # (das Aufräumen dauert auf einem langsamen Rechner länger als 0,3 s)
 
 
 func maggie_gesteuert() -> bool:
@@ -502,18 +526,22 @@ func start_zeilen(v: Control, done: int) -> void:
 		b.name = "nacht_%d" % n
 
 
-func pause_knoepfe(r: Control) -> void:
-	"""bergtal_horror._set_pause: Fenster zeigen / ausblenden, zurück zum Lager"""
-	var b: Button = h._button(r, T.t("Fenster ausblenden") if fenster_zeigen else T.t("Fenster zeigen"), func():
-		fenster(not fenster_zeigen)
-		h._set_pause(false)
-		h._set_pause(true))
-	b.name = "fenster"
-	h.KF.kachel(b, "tv")
-	if _geht():
-		h.KF.kachel(h._button(r, T.t("Zurück zum Lager"), func():
-			zu_fuss(false)
-			h._set_pause(false)), "house")
+func pause_extras() -> Array:
+	"""bergtal_horror._set_pause: zurück zum Lager (zu Fuss)"""
+	if not _geht():
+		return []
+	return [[T.t("Zurück zum Lager"), "house", func():
+		zu_fuss(false)
+		h._set_pause(false), false, "zum_lager"]]
+
+
+func pause_anzeigen() -> Array:
+	"""Pause › Optionen › Anzeigen: «Fenster zeigen» (ein = alle Fenster des Simulators sind da)"""
+	return [GA.schalter("fenster_zeigen", T.t("Fenster zeigen"), fenster_zeigen, func(v: bool):
+		fenster(v)
+		var ex = _ex()
+		if _geht() and GA.an(main) and ex.person.get("ruhe") != null:
+			ex.person.ruhe.set_menu(v))]                # (zu Fuss hält der ruhige Bildschirm von «Frei erkunden» sie weg)
 
 
 func beginn() -> void:
@@ -562,6 +590,7 @@ func _process(_dt: float) -> void:
 		fenster(true)                               # opened by hand (F2): everything back, nothing hidden again
 	if _geht():
 		_fuss_t = _now()
+		_fuss_f = Engine.get_process_frames()
 		if _now() - _mw_t > 0.2:
 			_mw_t = _now()
 			maggie_fuer_mw_weg()
@@ -583,8 +612,180 @@ func _process(_dt: float) -> void:
 		_b_fenster.visible = not _geht()            # zu Fuss: «☰ Menü» des ruhigen Bildschirms (erkunden_ruhe.gd)
 		_b_fuss.disabled = h._card != null and is_instance_valid(h._card) and not _geht() and str(h.phase) != "raetsel" \
 				or h.wege._kasten_sicht                       # (am Kasten: zuerst fertig)
+	_gamen_tick()
 	if _b_fuss != null and _geht() != (_b_fuss.text == T.t("Zum Lager")):
 		_farben()
+
+
+# =======================================================================================================================
+# Nr. sim-62: das Bild beim «Gamen» (unter «MoveEye testen» wie bisher)
+# =======================================================================================================================
+const BILDER_S := 4.0                 # s: so lange bleiben die Bilder von MoveEye nach der letzten Bewegung
+var _gamen_war := false
+var _bilder_bis := -100.0
+var _fig_vorher := Vector3.INF
+var _hund_zu = null                   # Taste T zu Fuss (die Hund-Leiste kommt für 10 s)
+var _hund_bis := -100.0
+
+
+func gamen() -> bool:
+	return GA.an(main)
+
+
+func _sucht() -> bool:
+	"""Rätsel 1: der warme Fleck im Gras, dabei hilft das Wärmebild"""
+	return str(h.phase) == "raetsel" and h.raetsel != null and str(h.raetsel.active) == "k1" and bool(h.raetsel.searching)
+
+
+func bilder_noetig() -> bool:
+	"""«Automatisch»: es bewegt sich etwas vor MoveEye, ein Alarm, eine Aufnahme – oder das Rätsel braucht das Wärmebild"""
+	var f = h._fig
+	var pos := Vector3.INF
+	if f != null and is_instance_valid(f) and f.visible:
+		pos = f.global_position
+	if pos != Vector3.INF and pos.distance_to(_fig_vorher) > 0.005 or _now() < float(h._alarm_until) or not h._clip_pending.is_empty():
+		_bilder_bis = _now() + BILDER_S
+	_fig_vorher = pos
+	return _now() < _bilder_bis or _sucht()
+
+
+func _bilder() -> void:
+	var b: Control = h._hud_bilder
+	var stufe := GA.Anzeigen.stufe(main)
+	b.visible = GA.zeigt(main, "bilder", {"wert": "da" if bilder_noetig() else ""})
+	# am Handy nur eines: das Wärmebild (die Gestalt ist nur dort zu sehen)
+	(b.get_child(0) as Control).visible = stufe == "immer" or not _schmal()
+	b.reset_size()
+
+
+func _schmal() -> bool:
+	var s: Vector2 = b_ii.get_viewport_rect().size
+	return s.x < 600.0 or s.y < 500.0
+
+
+func _gamen_tick() -> void:
+	"""jedes Bild: was gerade da ist und wo; zu Fuss ordnet hospiz_wege.gd _stellen()"""
+	if b_ii == null:
+		return
+	var an := gamen()
+	if not an and not _gamen_war:
+		return
+	if not an:                                              # zurück zu «MoveEye testen»: alles wie in bauen() und _build_hud()
+		_gamen_war = false
+		b_ii.visible = false
+		_b_fuss.visible = true
+		_b_pause.visible = true
+		h._hud_bilder.visible = true
+		(h._hud_bilder.get_child(0) as Control).visible = true
+		h._hud_title.visible = true
+		h.hud_grund()
+		h._anchor(_sag, 0.5, 1.0, 0.5, 1.0, -320, -78, 320, -40)
+		if str(h.phase) == "raetsel":
+			h._hud.visible = false
+		var ex = _ex()
+		if ex != null and ex.person != null:
+			ex.person.leisten_haken.erase(leiste_aus)
+		return
+	_gamen_war = true
+	var karte: bool = h._card != null and is_instance_valid(h._card)
+	var s: Vector2 = b_ii.get_viewport_rect().size
+	b_ii.visible = not h.paused and GA.pause_da(main) and not (h.filme != null and h.filme.laeuft())
+	GA.pause_ort(b_ii, s.x)
+	_b_pause.visible = false
+	_b_fenster.visible = false
+	if str(h.phase) == "raetsel":
+		h._hud.visible = _sucht()                           # beim Suchen das Wärmebild und der Titel
+	h._hud_hint.visible = GA.zeigt(main, "tasten") and not _geht()
+	h._hud_title.visible = not h.paused and GA.zeigt(main, "titel", {"wert": h._chapter_title(h.chapter), "steht": _steht()})
+	_bilder()
+	if _geht():
+		_b_fuss.visible = GA.finger(main)                   # am PC: Esc oder die Pause
+		var p = _ex().person
+		if not p.leisten_haken.has(leiste_aus):
+			p.leisten_haken.append(leiste_aus)
+		return
+	_b_fuss.visible = not _b_fuss.disabled and not karte
+	if not h.wege._kasten_sicht:
+		_ort_lager(s)
+
+
+func _steht() -> bool:
+	return not _geht() or _ex().person.speed_now() < 0.1
+
+
+func _ort_lager(s: Vector2) -> void:
+	"""beim Lager: Titel oben links, «II» oben rechts, darunter klein die Bilder von MoveEye, unten in der Mitte «Erkunden»,
+	darüber Blinki und die Untertitel"""
+	var ti: Label = h._hud_title
+	ti.position = Vector2(12, 10)
+	ti.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	ti.size = Vector2(s.x - 24.0 - GA.FREI_R, 0)
+	var bi: Control = h._hud_bilder
+	var f := 1.0 if GA.Anzeigen.stufe(main) == "immer" and not _schmal() else (0.5 if _schmal() else 0.6)
+	bi.scale = Vector2(f, f)
+	bi.position = Vector2(s.x - GA.RAND - bi.size.x * f, 60.0).floor()
+	var al: Label = h._hud_alarm
+	var ab := minf(600.0, s.x - 24.0)
+	al.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	al.size = Vector2(ab, 0)
+	al.position = Vector2((s.x - ab) * 0.5, 46.0 if s.x >= 1000.0 else (bi.position.y + bi.size.y * f + 6.0 if bi.visible and s.y > s.x else 60.0)).floor()
+	if al.position.y < 100.0 and s.x < 1000.0 and bi.visible:      # Handy quer: links neben den Bildern
+		al.size.x = bi.position.x - 24.0
+		al.position.x = 12.0
+	var unten := s.y - 10.0
+	_bar.reset_size()
+	_bar.position = Vector2((s.x - _bar.size.x) * 0.5, unten - _bar.size.y).floor()
+	if _b_fuss.visible:
+		unten = _bar.position.y - 6.0
+	var rb = h.raetsel._bar if h.raetsel != null else null
+	if rb != null and is_instance_valid(rb) and rb.visible:         # Rätsel 1: «Hinweis», «Zurück»
+		var neben: bool = s.y < 500.0 and _b_fuss.visible           # Handy quer: beides in einer Reihe
+		var r2 := minf(660.0, s.x - 24.0 - (_bar.size.x + 8.0 if neben else 0.0))
+		if neben:
+			_bar.position.x = 12.0
+			unten = s.y - 10.0
+		rb.size = Vector2(r2, 0)
+		rb.position = Vector2(20.0 + _bar.size.x if neben else (s.x - r2) * 0.5, unten - rb.get_combined_minimum_size().y).floor()
+		unten = minf(rb.position.y, _bar.position.y) - 6.0
+	if _sag.visible:
+		var sb := minf(640.0, s.x - 24.0)
+		_sag.size = Vector2(sb, 0)
+		_sag.position = Vector2((s.x - sb) * 0.5, unten - _sag.get_combined_minimum_size().y).floor()
+		unten = _sag.position.y - 6.0
+	var su: Label = h._hud_sub
+	var ub := minf(680.0, s.x - 24.0)
+	su.size = Vector2(ub, 0)
+	su.position = Vector2((s.x - ub) * 0.5, unten - su.get_combined_minimum_size().y).floor()
+
+
+func leiste_aus(was: String) -> bool:
+	"""zu Fuss beim Gamen (explore_person.gd leisten_haken): was von «Frei erkunden» gerade weg ist"""
+	if not gamen() or not h.running or fenster_zeigen:
+		return false
+	var p = _ex().person
+	if h.paused and was != "stick":
+		return true                                         # in der Pause steht nur die Pause im Bild
+	match was:
+		"leiste":
+			return true                                     # (Mover, Figur, Belegung: Pause › Optionen › Anzeigen › «Fenster zeigen»)
+		"camp", "stick_bild":
+			return not GA.finger(main)
+		"kompass", "uhr":
+			return not GA.zeigt(main, "kompass", {"wert": str(h.wege.modus), "steht": _steht()})
+		"auge":
+			var z := str(p.begleiter.auge.zustand)
+			return not GA.zeigt(main, "auge", {"wert": z, "wichtig": z == "open" and GA.Anzeigen.stufe(main) != "aus"})
+		"hund":
+			if p.hund.steuert or GA.finger(main):
+				return false
+			var zu := bool(p.hund._bar.get_meta("zu", false))
+			if _hund_zu != null and zu != _hund_zu:         # Taste T: für 10 s da
+				_hund_bis = _now() + 10.0
+				p.hund._bar.set_meta("zu", false)
+				zu = false
+			_hund_zu = zu
+			return not GA.zeigt(main, "hund", {"wert": "da" if _now() < _hund_bis else ""})
+	return false
 
 
 func info() -> Dictionary:

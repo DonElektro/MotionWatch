@@ -163,7 +163,7 @@ func _lauf() -> void:
 	st.control({"do": "pause"})
 	await _warte(0.3)
 	pruef(not sp.wechsel(true) and sp.sperre() == "Gerade nicht", "Pause: Wechsel gesperrt")
-	pruef(_finde_knopf(st._card, T().t("Fenster zeigen")) != null, "Pausenmenü: «Fenster zeigen»")
+	pruef(_finde_knopf(st._card.seiten["anzeigen"], T().t("Fenster zeigen")) != null, "Pausenmenü: «Fenster zeigen» unter Optionen › Anzeigen (Nr. sim-62)")
 	st.control({"do": "weiter"})
 	await _warte(0.3)
 	# ---- 3. Hilfe in Stufen ------------------------------------------------------------------------------------------------

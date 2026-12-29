@@ -4,6 +4,20 @@ Stand: 29.12.2026 · Version **3.149.0** · MoveEye **5.44.0** · Gehäuse **6.3
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
+## Bereit, noch ohne Nummer (wip-sim-gamen, 29.12.2026; Nr. sim-62): Knopf «Gamen»
+- **`gamen.gd` entscheidet allein**, ob der Rahmen des Simulators weg ist: `Gamen.weg(main)`, einzelne Fenster `fenster_weg(main, id)`. Neue Teile fragen dort und verstecken nie selbst. Wechsel nur über
+  `gamen.waehlen()` (darin die Rechenaufgabe im Kinder-Modus). `main.show_panel(true)` wirkt beim Gamen nicht.
+- `start_wahl`: "" = noch nie gewählt (Startbild), «gamen», «testen»; danach geht es direkt in die letzte Wahl, auch nach einem Update. Startoptionen ohne Startbild: Liste `OHNE`; im Kiosk zählt `--stream` nicht.
+- Beim Gamen ist immer etwas offen: ohne Spiel kommt nach 0,6 s «Spielen». **Neues Spiel mit eigenem Ausgang: in `gamen.spiel()` eintragen.** «Beenden» führt überall zu «Spielen», dessen × zum Startbild.
+- **Eine Pause:** `spiel_pause.gd bauen(main, angaben)`, B ruft zuerst `Pause.zurueck_in(karte)`. Punkte je Spiel: `kit_pause.gd` (Kapitel, neue bekommen sie von selbst), `erkunden_pause.gd`, `_pause_extras()` und
+  `pause_anzeigen()` in Maggie, Hospiz und Spiel am PC. Optionen: `spiel_optionen.gd`, neue Zeile = `schalter()`, `wahl()` oder `regler()` mit bestehender id, nichts wird doppelt gespeichert.
+- Karte: `spiel_karte.gd lage(main, art)`: Ort und Ziel oder `{"grund"}`. Geheimes nie zeichnen.
+- Anzeigen: die Regel Automatisch / Immer / Aus steht nur in `spiel_anzeigen.gd an()`, einmal je Bild fragen. Beim Erkunden entscheidet `erkunden_pause.gd leiste(was)`, Anzeigen fragen `person.leisten_aus("…")`.
+  Den Stick nie mit «stick» ausblenden, sonst ruhen auch W A S D; nur das Bild: «stick_bild».
+- **Merke:** Beim Erkunden braucht eine Ebene die Gruppe `ruhe_bleibt`, sonst blendet `erkunden_ruhe.gd` sie aus. `_abschnitt_btn` ist ohne Angebot null. Der Mover rechnet mit der echten Uhr: Tests warten auf die Strecke.
+- Tests: `gamen_start_test`, `spiel_pause_test`, `gamen_erkunden_test`, `gamen_geschichten_test`. Ändert sich die Pause im Hospiz, `hospiz_browser_stand.json` neu aufnehmen (`hospiz_wege_test … --stand=DATEI`).
+- **Offen:** echte Geräte (Handy, Controller, SpaceMouse, Kiosk), Browser; Rumantsch nicht gegengelesen.
+
 ## NEU 3.149.0 (real-sim-31490, 29.12.2026; Nr. sim-61): «Liste» und «Ruhig» ab Werk
 - Stil ab Werk «Liste» (`ui_stil` «apple»); «Kacheln» und «Klassisch» wählbar. Wechsel ohne Neustart: die fette Schrift der Titel folgt neu mit (`ui_style.gd font_neu()`).
 - Schalter «Wie viel los ist» (`besuch_stufe`) direkt unter der Szene, am Handy im Blatt «Szene». `scripts/besuch_stufe.gd`: Ruhig 0.6 × / 4 / wenig, Normal 1.0 × / 12 / normal

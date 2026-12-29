@@ -31,7 +31,11 @@ func _ready() -> void:
 	knopf.focus_mode = Control.FOCUS_NONE
 	knopf.custom_minimum_size = Vector2(48, 44)
 	knopf.add_theme_font_size_override("font_size", 15)
-	knopf.pressed.connect(func(): set_menu(not menu_zeigen))
+	knopf.pressed.connect(func():
+		if _gamen():
+			person.pause.zeigen(true)
+		else:
+			set_menu(not menu_zeigen))
 	pille(knopf)
 	knopf.visible = false
 	_layer.add_child(knopf)
@@ -41,8 +45,15 @@ func _soll() -> bool:
 	return person != null and person.ok() and bool(person.active) and person.ex != null and bool(person.ex.on)
 
 
+func _gamen() -> bool:
+	"""Nr. sim-62: beim Gamen ist der Knopf oben rechts «II» und öffnet die Pause (erkunden_pause.gd)"""
+	return person != null and person.get("pause") != null and person.pause.an()
+
+
 func set_menu(v: bool) -> void:
 	"""«☰ Menü»: v = true shows everything again (the menus work as always), false = quiet again"""
+	if _gamen() and main.gamen.versteckt() == v:
+		main.gamen.fenster_zeigen(v)                                  # («Fenster zeigen»: eine Stelle weiss es, gamen.gd)
 	menu_zeigen = v
 	if v and an:
 		aus()
@@ -139,7 +150,8 @@ func _benutzer() -> void:
 
 func _haelt_erlaubtes(n: Node) -> bool:
 	"""n holds something that stays (the frame of the green stick, the layer of «Erkunden»): not hidden as a whole"""
-	for a in [main.get("rover_pad"), main.get("explore"), _layer, person]:
+	var stick = main.get("rover_pad") if not person.leisten_aus("stick_bild") else null   # (beim Gamen am PC: auch sein Fenster weg)
+	for a in [stick, main.get("explore"), _layer, person]:
 		if a != null and is_instance_valid(a) and n.is_ancestor_of(a):
 			return true
 	return _haelt_frei(n)
@@ -254,12 +266,33 @@ func _process(_dt: float) -> void:
 	if person == null or main == null:
 		return
 	var s := _soll()
-	knopf.visible = s and not person.ruhig()
+	var ga := _gamen()
+	knopf.visible = (s or ga) and not person.ruhig() and not (ga and person.pause.offen())
+	if ga:
+		knopf.text = "II"
+		knopf.tooltip_text = T.t("Pause (Esc)")
+		knopf.size = knopf.get_combined_minimum_size()
+		knopf.position = Vector2(knopf.get_viewport_rect().size.x - knopf.size.x - 8.0, 8.0)
+		if s and menu_zeigen == main.gamen.versteckt():
+			set_menu(not menu_zeigen)                                 # «Fenster zeigen» in der Pause ein- oder ausgeschaltet
 	if not s:
 		if an:
 			aus()
 		menu_zeigen = false
 		return
+	if not ga:
+		_knopf_menue()
+	if menu_zeigen:
+		return
+	if not an:
+		ein()
+	elif main.now() - _scan_t > 0.25:
+		_scan_t = main.now()
+		_verstecken()
+
+
+func _knopf_menue() -> void:
+	"""«☰ Menü» / «☰ Ruhig»: Text und Platz"""
 	knopf.text = "☰ " + (T.t("Ruhig") if menu_zeigen else T.t("Menü"))
 	knopf.tooltip_text = T.t("Alle Fenster und Menüs wieder zeigen / wieder ausblenden")
 	var vs: Vector2 = knopf.get_viewport_rect().size
@@ -273,13 +306,6 @@ func _process(_dt: float) -> void:
 		knopf.position = Vector2(vs.x - knopf.size.x - 8.0, unten)
 	else:
 		knopf.position = Vector2(vs.x - knopf.size.x - 8.0, 8.0)
-	if menu_zeigen:
-		return
-	if not an:
-		ein()
-	elif main.now() - _scan_t > 0.25:
-		_scan_t = main.now()
-		_verstecken()
 
 
 func info() -> Dictionary:

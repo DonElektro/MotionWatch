@@ -95,6 +95,7 @@ var ruhe: Node = null                # erkunden_ruhe.gd: ruhiger Bildschirm beim
 var hund: Node = null                # erkunden_hund.gd: den Hund steuern, Tricks, Spielen (Besitzer 29.11.2026)
 var hinweise: CanvasLayer = null     # erkunden_hinweise.gd: vor Kanten und Abgründen (24.12.2026)
 var touren: Node = null              # erkunden_touren.gd: Tagestouren, der Kompass führt (24.12.2026)
+var pause: Node = null               # erkunden_pause.gd: beim Gamen das freie Bild und die Pause (Nr. sim-62)
 var tasten: Node = null              # erkunden_tasten.gd: die eigene Belegung (Tastatur, Controller) beim Erkunden
 # Haken (Listen statt Hüllen, 20.12.2026 Höhle mit Roboter-Labor, hoehle_labor.gd): halte_haken = [Callable() -> bool]: eine
 # liefert true = die Figur bleibt stehen (die Eingaben gehen woanders hin); kamera_haken = [Callable(cam, dt, d_orbit, d_pitch,
@@ -107,7 +108,8 @@ var leisten_haken: Array = []        # [Callable(was) -> bool] (Liste statt Hül
                                      # ist ausgeblendet: was = "leiste" (oben: Mover, Rennen, Figur …) | "stick" («Mover
                                      # fahren») | "kompass" (Band oben) | "auge" («MoveEye sieht dich / Nicht im Bild»)
                                      # | "hund" (Leiste «Hund steuern») | "uhr" («◷ 10:30») | "blinki" (Blinki links,
-                                     # mit seiner Sprechblase) - z. B. solange der Roboter der Höhle gesteuert wird
+                                     # mit seiner Sprechblase) - z. B. solange der Roboter der Höhle gesteuert wird;
+                                     # dazu "ziel" | "kraft" | "camp" | "stick_bild" (erkunden_pause.gd leiste())
 var _hang := 1.0                     # the slope factor, smoothed (_hang_k)
 var _abseil := {}                    # rappelling: {von, kante, nach, t, dauer}
 var _y_hoch := -INF                  # the highest point of the last flight (a hard landing, «Echt»)
@@ -256,6 +258,10 @@ func _ready() -> void:
 	touren.person = self
 	touren.main = main
 	add_child(touren)
+	pause = preload("res://scripts/erkunden_pause.gd").new()
+	pause.person = self
+	pause.main = main
+	add_child(pause)                                         # (zuletzt: ihre Tasten kommen vor denen der anderen dran)
 
 
 func _now() -> float:

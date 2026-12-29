@@ -5,7 +5,7 @@ extends SceneTree
 ## (fester Takt: 30 Bilder je Spielsekunde wie auf einem Gerät, sonst rechnet der Test ohne Bild mit grossen Sprüngen)
 ## Nur mit einem Test-HOME unter /tmp (legt dort ein Test-Passwort an, nie im user:// des Besitzers).
 ## Geprüft: 1. Browser-Simulator: der ganze Ablauf (Karten, Knöpfe, Ansicht) ist genau der von vorher
-##   (werkzeuge/hospiz_browser_stand.json, aufgenommen mit Sim 3.134.0 vor dieser Änderung, mit Nr. sim-41 kam im Pausenmenü nur «Pflanzen im Spiel» dazu; neu aufnehmen: -- --stand=DATEI).
+##   (werkzeuge/hospiz_browser_stand.json, aufgenommen mit Sim 3.134.0 vor dieser Änderung, mit Nr. sim-41 kam im Pausenmenü nur «Pflanzen im Spiel» dazu, mit Nr. sim-62 die gemeinsame Pause; neu aufnehmen: -- --stand=DATEI).
 ## 2. H3: Maggie läuft voraus, wartet; Esc / × zurück zur Wahl; Pause; ganz bis zur Hütte gehen; «Beim Lager bleiben».
 ## 3. H4: Räder mit Tastatur, Finger (Knöpfe) und Controller (padmap.gd), falsch / richtig, Karte als Hilfe, «×», hochkant.
 ## 4. H1: durch Halle und Gaststube zum Haken laufen; die Wände halten; Kamera nie in der Wand / über der Decke; die

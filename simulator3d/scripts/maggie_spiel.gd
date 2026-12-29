@@ -53,6 +53,7 @@ var _sperre_t := -100.0
 var _pad_vor := false
 var _layer: CanvasLayer
 var knopf: Button
+var laeuft := false                    # Maggie wird gerade bewegt (steuern)
 
 
 func _ready() -> void:
@@ -113,6 +114,7 @@ func _ruhe_aus() -> void:
 func fenster(on: bool) -> void:
 	"""Pause → «Fenster zeigen» / «Fenster ausblenden»: die Wahl des Spielers (zeigen = bleibt so, bis er es ändert)"""
 	fenster_an = on
+	story.GA.fenster(main, on)
 	if on:
 		_ruhe_aus()
 		main.show_panel(true)
@@ -259,6 +261,7 @@ func steuern(a, mv: Vector2, run: bool, dt: float) -> void:
 		return
 	var hw: Vector3 = (h.hund as Node3D).global_position
 	var fp: Vector3 = a.global_position
+	laeuft = mv.length() >= 0.1
 	if str(h.zustand_hund) == "folgen":
 		if mv.length() < 0.1:
 			h.stop(h.hund, dt)
@@ -314,7 +317,12 @@ func _process(dt: float) -> void:
 				story.tipp(T.t("Zurück zur Figur") + " · " + T.t(gr))
 	var h = hund()
 	knopf.visible = str(story.phase) in story.WALK and h != null and h.hund != null and not bool(story.demo) and not _zwei_aktiv() \
-			and bool(story._hud.visible)
+			and bool(story._hud.visible) and (not story._gamen() or story.GA.finger(main))   # Nr. sim-62: beim Gamen am PC die Taste
+	var y := -96.0
+	if story._gamen() and story._bild_b() < 1100.0:        # (Handy: über Maggies Knöpfen)
+		y = -210.0 if story._schmal() else (-112.0 if story._quer() else -160.0)
+	knopf.offset_top = y
+	knopf.offset_bottom = y + 44.0 if y < -100.0 else -48.0
 	if knopf.visible:
 		var tx := T.t("Zurück zur Figur") if gesteuert else T.t("Maggie")
 		var k := OS.get_keycode_string(wechsel_taste()) if wechsel_taste() != 0 else ""
@@ -424,15 +432,20 @@ func springen() -> bool:
 	return true
 
 
-func pause_knoepfe(row: Control, button: Callable) -> void:
-	"""maggie_story._pause: «Zum nächsten Ziel springen» (nach Stufe 3) und «Fenster zeigen / ausblenden»"""
-	if angebot:
-		story.KF.kachel(button.call(row, T.t("Zum nächsten Ziel springen"), func():
-			story._unpause()
-			springen()), "flag")
-	story.KF.kachel(button.call(row, T.t("Fenster ausblenden") if fenster_an else T.t("Fenster zeigen"), func():
-		fenster(not fenster_an)
-		story._unpause()), "tv")
+func pause_extras() -> Array:
+	"""maggie_story._pause: «Zum nächsten Ziel springen» (nach Stufe 3), zuoberst und blau"""
+	if not angebot:
+		return []
+	return [[T.t("Zum nächsten Ziel springen"), "flag", func():
+		story._unpause()
+		springen(), true, "springen"]]
+
+
+func pause_anzeigen() -> Array:
+	"""Pause › Optionen › Anzeigen: «Fenster zeigen» (ein = alle Fenster des Simulators sind da)"""
+	return [story.GA.schalter("fenster_zeigen", T.t("Fenster zeigen"), fenster_an, func(v: bool):
+		fenster(v)
+		story._unpause())]
 
 
 func hilfe_text() -> String:

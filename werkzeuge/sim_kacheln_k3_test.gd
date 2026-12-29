@@ -16,8 +16,7 @@ const MENUES := ["kinder", "tv", "dev", "werkstatt", "werkseite", "labor", "figu
 const TEILE := {"K3": ["kinder", "tv", "dev", "werkstatt", "werkseite"], "K3b": ["labor", "figur", "figur_sack", "rucksack", "touren"],
 		"K3c": ["local", "maggie", "hospiz", "kit", "fundbuch"]}
 # menus that have no × today (reported, not added): what closes them instead
-const OHNE_X := {"kinder": "Umschalter Erwachsene", "tv": "Taste T", "dev": "× der Fensterleiste", "figur": "Fertig", "figur_sack": "Fertig",
-		"local": "Weiterspielen", "kit": "Weiterspielen"}
+const OHNE_X := {"kinder": "Umschalter Erwachsene", "tv": "Taste T", "dev": "× der Fensterleiste", "figur": "Fertig", "figur_sack": "Fertig"}
 const NUR_PC := ["dev"]                  # (floating windows are off on the phone: fenster.gd handy_hide)
 
 var bilder := ""

@@ -109,7 +109,7 @@ func _process(dt: float) -> void:
 		_hide_t = 1.0
 		_hide_pc()
 	var ruhig := still()
-	_layer.visible = not ruhig                         # verbunden: Bild, Rahmen, Alarm und Kopf kommen vom echten Demo-MoveEye
+	_layer.visible = not ruhig and not preload("res://scripts/gamen.gd").weg(main)                         # verbunden: Bild, Rahmen, Alarm und Kopf kommen vom echten Demo-MoveEye
 	if ruhig:
 		alarm = false
 		dets = []
