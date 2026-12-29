@@ -94,6 +94,8 @@ func waehlen(was: String) -> void:
 	startbild_zu()
 	if not _bereit:
 		return
+	if versteckt() and _vorher.is_empty():
+		_verstecken()                                         # sofort, nicht erst im nächsten Bild: ein Spiel kann gleich danach beginnen
 	if was == "testen":
 		if main.spielbereich.is_open():
 			main.mehr.close_window()
