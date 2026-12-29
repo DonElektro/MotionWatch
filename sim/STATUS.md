@@ -1,18 +1,18 @@
-Zeit: 29.12. 02:19
+Zeit: 29.12. 02:46
 Teil: SpaceMouse nachbessern (sim-60)
 Ampel: 🟡
-Prozent: 5
-Macht gerade: neuer Chat ist eingerichtet, liest den Code zur SpaceMouse
-Fertig: 29.12. 03:32–05:02, Ursache des Flackerns noch offen
+Prozent: 80
+Macht gerade: sim-60 ist gebaut, Prüfung auf GitHub läuft
+Fertig: 29.12. 03:15–03:50, Unsicherheit klein
 Assistenten: 0
-Wartet auf Besitzer: alten Simulator-Chat beenden, 1 Min. (hält nichts auf)
+Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
 Modus: Manuell
 Danach: kein weiterer Auftrag
 Zusammengefasst: 0
 Freigabe: übernommen, Nr. sim-60
-Teile: SpaceMouse nachbessern | 5 | 29.12. 03:32–05:02
+Teile: SpaceMouse nachbessern | 80 | 29.12. 03:15–03:50
 Veröffentlicht: Sim 3.144.0 | 29.12. 00:45 | SpaceMouse: alle Tasten belegt, Bild der Maus, eigene Belegung
 Veröffentlicht: Sim 3.143.0 | 28.12. 16:44 | drei Testrechner, Schalter «Tests erlaubt»
 Veröffentlicht: Sim 3.142.0 | 28.12. 11:40 | SpaceMouse unter Linux ohne Terminal

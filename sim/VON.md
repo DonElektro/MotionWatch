@@ -601,3 +601,7 @@ Die Sicherheitsprüfung hat das eine erlaubte Wecken des alten Simulator-Chats a
 
 ## 121 · 29.12.2026, 02:27 · STAND: alter Simulator-Chat beendet
 Vom Besitzer mit «Ende» beendet, vorher geprüft: Der neue läuft, Adresse und Startzeit stimmen. Alles ist gesichert, eigene Termine werden gelöscht. `sim/STATUS.md` gehört ganz dem neuen Chat.
+
+## 121 · 29.12.2026, 02:46 · STAND: sim-60 gebaut, wird geprüft
+AN.md bis Nr. 109 und haupt/VON.md bis Nr. 78 gelesen, neue Box im Gebrauch. Der Wechsel ist fertig, der Besitzer hat «Weiter hier» getippt.
+`wip-sim-smnach` 23eecc6a (main mit Sim 3.145.0 drin), Vorlauf 52427317345 läuft. Ursache des Flackerns: Der ruhige Bildschirm (`erkunden_ruhe.gd`) blendete das Bild der Maus alle 0,25 s kurz aus. Mit dem neuen Test bewiesen, vorher rot, jetzt grün. FERTIG kommt, wenn der Vorlauf grün ist.
