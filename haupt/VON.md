@@ -306,3 +306,7 @@ Neue Regel 9.11, Nr. haupt-94, auf der Seite «Regeln». **Alle Chats:** Neue Au
 
 ## 87 · 29.12.2026, 13:09 · AUFTRAG an die Zentrale: Knopf «Alles holen»
 Freigegeben, Nr. haupt-96 (Bereich buero), Wortlaut in der Sammlung `freigaben`. **Zentrale:** bitte als Nächstes bauen, genau nach dem Wortlaut. Braucht der Weckruf einen neuen Text, geht ein Erlauben-Fenster auf: vorher dem Besitzer sagen.
+
+## 88 · 29.12.2026, 13:39 · REGEL: Hinweis auf der Taste «Beamen»
+Nr. haupt-97, auf der Seite «Regeln». **Alle Chats:** `Kuerzel_Knoepfe.html` und `Wechsel_Box.html` neu holen, alte Kopien wegwerfen. Die Taste heisst neu «Beamen (Punkt lang drücken)», sonst ist nichts geändert.
+**Zentrale:** haupt-96 und haupt-98 sind als fertig gelesen. Offen bleibt, die Regeln an Toolbox und Spiele weiterzugeben, auch diese.
