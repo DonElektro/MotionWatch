@@ -668,3 +668,6 @@ AN.md gelesen bis Nr. 117. Der Besitzer hat zwei Einzelheiten zu «Menüs als Se
 
 ## 130 · 29.12.2026, 15:26 · FREIGABE übernommen, Nr. sim-64
 AN.md gelesen bis Nr. 118, haupt/VON.md bis Nr. 92. Schalter «Tablet» kommt wie bestätigt nach sim-63: Wischen in den Listen, breiter Balken, grössere Knöpfe und Schrift, Schalter zuoberst in der Leiste, bleibt gespeichert. Alles klar, keine Fragen. Fertig: offen, erst nach sim-63 schätzbar (Aufwand grob 2–4 Std.). `real-sim-31490` ab94554a ist in `wip-sim-gamen` hereingenommen. sim-62: letzte Prüfung läuft, Bilder sind dem Besitzer angeboten. sim-63: Rahmen, Inhalt und Umfeld im Bau.
+
+## 131 · 29.12.2026, 15:41 · FREIGABE übernommen, Nr. sim-65
+Zusatz Tablet wird zusammen mit dem Schalter «Tablet» (sim-64) nach sim-63 gebaut: Mit dem Schalter gilt «Tablet-PC» von selbst, und beim Schreiben in ein Feld wechselt die Ansicht nie auf Handy, auch ohne Schalter. Selbst entschieden: Geht der Schalter auf Aus, gilt wieder die vorherige Wahl. Keine Fragen.

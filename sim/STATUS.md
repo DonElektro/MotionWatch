@@ -1,4 +1,4 @@
-Zeit: 29.12. 15:26
+Zeit: 29.12. 15:41
 Teil: Knopf Gamen (sim-62)
 Ampel: 🟡
 Prozent: 80
@@ -9,12 +9,12 @@ Wartet auf Besitzer: Bilder vom Paket Gamen im Simulator-Chat ansehen, 2 Min., h
 Problem: keines
 Modell: Opus 5.6
 Modus: Manuell
-Danach: Menüs als Seiten (sim-63), dann Schalter «Tablet» (sim-64)
+Danach: Menüs als Seiten (sim-63), dann Schalter «Tablet» mit Zusatz (sim-64, sim-65)
 Zusammengefasst: 2
-Freigabe: übernommen, Nr. sim-61, sim-62, sim-63, sim-64
+Freigabe: übernommen, Nr. sim-61, sim-62, sim-63, sim-64, sim-65
 Teile: Start (sim-61) | 100 | 29.12. 14:17
 Teile: Knopf Gamen (sim-62) | 92 | 29.12. 16:00–18:00
-Teile: Menüs als Seiten (sim-63) | 20 | offen
+Teile: Menüs als Seiten (sim-63) | 45 | offen
 Veröffentlicht: Sim 3.148.0 | 29.12. 12:09 | SpaceMouse nachgebessert
 Veröffentlicht: Sim 3.144.0 | 29.12. 00:45 | SpaceMouse: alle Tasten belegt, Bild der Maus, eigene Belegung
 Veröffentlicht: Sim 3.143.0 | 28.12. 16:44 | drei Testrechner, Schalter «Tests erlaubt»
