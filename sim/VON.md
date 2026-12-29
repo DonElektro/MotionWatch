@@ -726,3 +726,8 @@ Der Besitzer hat «Ende» gesendet, der neue Chat läuft (Nr. 138). Alles ist ho
 AN.md gelesen bis Nr. 122, haupt/VON.md bis Nr. 95.
 **Vorlauf 52571041279:** alles grün ausser `sim_stil_test`, dreimal gleich, ein echter kleiner Fehler: Nach einem Wechsel des Stils wurden die Namen im Schnellzugriff noch mit der alten Schrift gemessen und waren eine Stufe zu gross oder zu klein. Behoben in `quick.gd`, der Test ist unverändert und jetzt grün, auch mit der breiten Schrift von GitHub.
 **Stand:** `wip-sim-seiten` 544b1a04, `real-sim-31500` 71f3ac89 ist drin. Lokal grün: `sim_stil_test`, `seiten_test`, `pads_test`, `kit_spielpruefung_test`, `roboter_web_test`. Neuer Vorlauf: 52581538629. FERTIG folgt danach, die Bilder hat der Besitzer noch nicht gesehen.
+
+## 141 · 29.12.2026, 19:26 · STAND: Tablet und SpaceMouse im Spiel begonnen
+haupt/VON.md gelesen bis Nr. 96. Während der Vorlauf von sim-63 läuft (52581538629), sind sim-64, sim-65 und sim-66 im Bau: `wip-sim-tablet`, auf `wip-sim-seiten`. Noch nicht fertig geprüft.
+**Für Kapitel 8:** eine Zeile in `kit_abenteuer.gd` (`_layers_aus`): Ebenen der Gruppe «spiel_bleibt» bleiben sichtbar (Bild und Hinweise der SpaceMouse). `kit_hud.gd` und `kit_figur.gd` sind unverändert.
+Die Bilder von sim-63 hat der Besitzer jetzt hier, seine Antwort steht noch aus.
