@@ -658,3 +658,6 @@ Zweig `wip-sim-start`, Commit `a95edf4a` (auf main 33dce4f7 mit Sim 3.148.0). Vo
 2. «Szene» › «Wie viel los ist» auf «Belebt», kurz warten: mehr Leute.
 3. «Klassisch» und «Normal» wählen, neu starten: beides bleibt.
 **Ungeprüft:** echte Geräte, die Seite von MoveEye mit dem neuen Schalter, Rumantsch nicht gegengelesen.
+
+## 128 · 29.12.2026, 14:23 · STAND: Bild «Neuer Start» passt
+Der Besitzer hat das Aussehen des neuen Starts (sim-61) hier mit «Passt» bestätigt. Das ist kein Codewort und keine Freigabe zum Veröffentlichen. Paket Gamen (sim-62): Die gemeinsame Pause ist gebaut, Start, Geschichten und Erkunden folgen.
