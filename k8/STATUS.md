@@ -1,7 +1,7 @@
-Zeit: 29.12. 12:17
+Zeit: 29.12. 12:47
 Teil: Kapitel 8
 Ampel: 🟡
-Prozent: 45
+Prozent: 52
 Macht gerade: Szenen und Tal werden nachgebessert und im Test durchgespielt
 Fertig: 29.12. 19:00–01:00, Unsicherheit gross (erste Schätzung, noch keine eigenen Messwerte)
 Assistenten: 3
