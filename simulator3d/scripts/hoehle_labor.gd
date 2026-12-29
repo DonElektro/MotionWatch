@@ -1625,7 +1625,7 @@ func _hud_tick() -> void:
 			int(robo.faktor())]
 	if robo.ist_pro() and robo.bew.hinweis(T) != "":
 		_hud_lbl.text += " · " + robo.bew.hinweis(T)
-	(_w["tempo_text"] as Label).text = T.t("Tempo draussen: {f} ×", {"f": int(robo.tempo_draussen)}) + ("" if not bool(robo.innen) or bool(robo.im_gang()) else "  (" + T.t("im Labor 1 ×") + ")")
+	(_w["tempo_text"] as Label).text = T.t("Tempo draussen und im Gang: {f} ×", {"f": int(robo.tempo_draussen)}) + ("" if not bool(robo.innen) or bool(robo.im_gang()) else "  (" + T.t("im Labor 1 ×") + ")")
 	if robo.has_method("ist_fahrzeug") and robo.ist_fahrzeug():      # Quad / Mover: echte Fahrdynamik, kein Schub
 		(_w["tempo_text"] as Label).text = T.t("Fahrzeug: echte Fahrdynamik, immer 1 ×")
 	var s2: Vector2 = get_viewport().get_visible_rect().size

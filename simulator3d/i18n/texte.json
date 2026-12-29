@@ -54037,6 +54037,12 @@
   "it": "Velocità del Mover: %s m/s",
   "rm": "Tempo dal Mover: %s m/s"
  },
+ "Tempo draussen und im Gang: {f} ×": {
+  "en": "Speed outside and in the passage: {f} ×",
+  "fr": "Vitesse dehors et dans le couloir : {f} ×",
+  "it": "Velocità fuori e nel corridoio: {f} ×",
+  "rm": "Sveltezza dadora ed en il corridor: {f} ×"
+ },
  "Tempo draussen: {f} ×": {
   "en": "Speed outside: {f} ×",
   "fr": "Vitesse dehors : {f} ×",

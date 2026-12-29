@@ -6,22 +6,27 @@ extends RefCounted
 ## des kleinen Roboters (roboter_masse.gd).
 
 # Werte für den Sprung nach vorne: gesucht in der echten Physik (29.12.2026): es zählt der schlechteste von 6 leicht gestörten Sprüngen; hoch: eigene Werte
-var STOSS := 2.751                       # × Tempo der Antriebe beim Abstossen
-var KRAFT := 1.0                      # × Kraft
+var STOSS := 2.806                       # × Tempo der Antriebe beim Abstossen
+var KRAFT := 1.12                      # × Kraft
 var DUCK_H := 0.159                    # m: Körpermitte beim Ducken
-var DUCK_X := -0.034                      # m: Füsse beim Ducken vor (+) oder hinter (−) dem Körper
+var DUCK_X := -0.033                      # m: Füsse beim Ducken vor (+) oder hinter (−) dem Körper
 var STRECK := 0.43                     # m: Bein beim Abstossen
-var SCHRAEG := 0.694                   # rad: so schräg stösst er sich ab
+var SCHRAEG := 0.739                   # rad: so schräg stösst er sich ab
 var NICK := 0.4                       # rad: Nase hoch beim Abstossen
-var KP := 1.435                         # hält ihn beim Abstossen waagrecht: gegen die Neigung …
-var KD := 0.027                          # … und gegen das Drehen
-var VORN := 0.008                      # m: so viel weniger strecken sich die vorderen (in Sprungrichtung) …
-var HINTEN := 0.04                    # … und die hinteren Beine
+var KP := 0.868                         # hält ihn beim Abstossen waagrecht: gegen die Neigung …
+var KD := 0.0                          # … und gegen das Drehen
+var VORN := 0.014                      # m: so viel weniger strecken sich die vorderen (in Sprungrichtung) …
+var HINTEN := 0.043                    # … und die hinteren Beine
 var HOCH := {"stoss": 2.0, "kraft": 1.0, "duck": 0.17, "kp": 1.4, "kd": 0.03}      # senkrecht hoch: rund 0.5 m, höher kippt er in der Luft
-var LANDE_H := 0.357                    # m: so weit sind die Beine beim Aufsetzen ausgestreckt …
-var FEDER_H := 0.214                    # … und so tief federt er ein
-var VORAUS := 0.046                     # s: so weit setzt er die Füsse beim Landen voraus
-var FEDER_T := 0.34                    # s
+var LANDE_H := 0.353                    # m: so weit sind die Beine beim Aufsetzen ausgestreckt …
+var FEDER_H := 0.25                    # … und so tief federt er ein
+var VORAUS := 0.032                     # s: so weit setzt er die Füsse beim Landen voraus
+var FEDER_T := 0.341                    # s
+
+# 2 × und 4 ×: gleiche Bewegung, aber die Physik rechnet dort feiner (mehr Schritte pro Sprung) - darum eigene gesuchte Werte
+const WERTE := ["STOSS", "KRAFT", "DUCK_H", "DUCK_X", "SCHRAEG", "NICK", "KP", "KD", "VORN", "HINTEN", "LANDE_H", "FEDER_H", "FEDER_T", "VORAUS"]
+const GROSS := {2: {}, 4: {}}
+const GROSS_HOCH := {2: {}, 4: {}}
 
 var b                                  # roboter_pro_bewegung.gd
 var teil := ""                         # duck | stoss | luft | feder | auf
@@ -32,6 +37,8 @@ var hoch := 0.0                        # m: how high the body came above its sta
 var weit := 0.0                        # m: from the take-off to the landing
 var aufprall := 0.0                    # m/s: how fast he came down
 var luft_t := 0.0                      # s in the air
+var _gr := 1
+var _werk := {}
 var _h0 := 0.0
 var _y0 := 0.0
 var _x0 := Vector3.ZERO
@@ -47,7 +54,24 @@ func in_luft() -> bool:
 	return teil in ["stoss", "luft", "feder"]
 
 
+func _satz() -> void:
+	"""die Werte für seine Grösse"""
+	var gr := int(round(float(b.m.w.g))) if "w" in b.m else 1
+	if gr == _gr:
+		return
+	if _werk.is_empty():
+		_werk = {"HOCH": HOCH.duplicate()}
+		for k in WERTE:
+			_werk[k] = get(k)
+	_gr = gr
+	for k in WERTE:
+		set(k, (GROSS.get(gr, {}) as Dictionary).get(k, _werk[k]))
+	HOCH = (_werk["HOCH"] as Dictionary).duplicate()
+	HOCH.merge(GROSS_HOCH.get(gr, {}), true)
+
+
 func start() -> void:
+	_satz()
 	weiter = b.mode == "gang"
 	var w: float = b.cmd.y if absf(b.cmd.y) > 0.1 else b.drive
 	vor = signf(w) if absf(w) > 0.3 else 0.0             # (nach vorne, zurück oder hoch: jedes hat seine erprobten Werte)

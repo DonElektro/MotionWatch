@@ -12,7 +12,7 @@ extends Node
 ##     Im Gang / in der Halle (innen) wird die Höhenkarte dort abgesenkt: dann tragen Boden und Wände der Höhle (hoehle_labor.gd).
 ##   * Steuerung: die Eingaben der Figur (W A S D / Pfeile / grüner Stick / Controller, explore.command → person.cmd): vor /
 ##     zurück und drehen. Kamera hinter dem Roboter (Maus / R1 + Stick drehen, Rad = Abstand).
-##   * Tempo draussen (Besitzer 21.12.2026): ausserhalb der Höhle fährt er schneller, ab Werk 10 × so schnell wie im Labor,
+##   * Tempo draussen (Besitzer 21.12.2026, seit Nr. sim-67 auch im Felsgang): ausserhalb der Halle fährt er schneller, ab Werk 10 × so schnell wie im Labor,
 ##     Regler 1 × … 10 × (TEMPO_MIN / TEMPO_MAX, gespeichert in user://hoehle_roboter.json), auch im Felsgang (Nr. sim-67, 29.12.2026); in der Halle immer 1 ×.
 ##     Die Gang-KI und die Physik rechnen dabei genau wie im Labor (gleiche Schritte, gleiche Kräfte); was sie in einem
 ##     Physik-Schritt vorwärts schaffen, schiebt «Schub» den ganzen Roboter zusätzlich (faktor − 1) × weiter, entlang seiner
