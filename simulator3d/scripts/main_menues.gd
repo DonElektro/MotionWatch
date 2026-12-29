@@ -1094,7 +1094,7 @@ func _fold_state() -> String:
 		all_closed = all_closed and not o
 		groups = groups and o == main._fold_group_open(b)
 	for sb in main.sub_bodies:
-		if not is_instance_valid(sb) or not sb.has_meta("fold"):
+		if not is_instance_valid(sb) or not sb.has_meta("fold") or sb.has_meta("immer_offen"):   # (Nr. sim-63: kein eigenes Menü)
 			continue
 		var so: bool = (sb.get_meta("fold") as Control).visible
 		all_open = all_open and so
