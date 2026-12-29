@@ -883,7 +883,7 @@ func _stamm() -> void:
 		for i in range(na):
 			var g := TAU * i / na
 			var fu := absf(sin(g * 5.0 + t * 2.0 + 0.8 * w._nz2.get_noise_2d(g * 2.0, t * 14.0)))
-			var rr: float = 0.03 if ende else r * (1.0 + 0.16 * pow(1.0 - t, 6.0) - 0.1 * t) - 0.035 * (1.0 - fu) + 0.03 * w._nz2.get_noise_3d(cos(g) * 2.0, sin(g) * 2.0, t * 9.0)
+			var rr: float = 0.03 if ende else r * (1.0 + 0.16 * pow(t, 6.0) - 0.1 * (1.0 - t)) - 0.035 * (1.0 - fu) + 0.03 * w._nz2.get_noise_3d(cos(g) * 2.0, sin(g) * 2.0, t * 9.0)
 			zp.append(Vector3(cos(g) * rr, sin(g) * rr, (t - 0.5) * l))
 			var c := Color(0.17, 0.13, 0.095).lerp(Color(0.42, 0.34, 0.26), fu)
 			c = c.lerp(Color(0.16, 0.22, 0.06), clampf(sin(g) * 1.2 - 0.35 + 0.9 * w._nz.get_noise_2d(t * 60.0, g * 3.0), 0.0, 0.85))      # moss on top
@@ -898,7 +898,7 @@ func _stamm() -> void:
 		_ast(n, Vector3(cos(e[1]) * r * 0.8, sin(e[1]) * r * 0.8, e[0]), Vector3(cos(e[1]), sin(e[1]), 0.35), e[2], 0.07)
 	for k in range(11):
 		var g := TAU * k / 11.0
-		_ast(n, Vector3(cos(g) * 0.25, sin(g) * 0.25, -l * 0.5 + 0.1), Vector3(cos(g), sin(g), -0.35 + 0.3 * sin(k * 2.0)), 0.75 + 0.3 * sin(k * 1.7), 0.11)
+		_ast(n, Vector3(cos(g) * 0.25, sin(g) * 0.25, l * 0.5 - 0.1), Vector3(cos(g), sin(g), 0.35 + 0.3 * sin(k * 2.0)), 1.05 + 0.4 * sin(k * 1.7), 0.12)
 	# stones under both ends
 	var bl := []
 	for sd in [-1.0, 1.0]:
@@ -1249,16 +1249,16 @@ func _rutsche() -> void:
 	var gr := []
 	var s0: float = G.s_bei(O.ort("rutsch_oben"))
 	var s1: float = G.s_bei(O.ort("rutsch_unten"))
-	for k in range(500 if lite else 2600):
+	for k in range(600 if lite else 4200):
 		var s := lerpf(s0 + 3.0, s1 + 8.0, rng.randf())
 		var p: Vector2 = G.punkt(s, rng.randf_range(-9.0, 9.0))
 		if G.abstand(p.x, p.y) < 0.1:
 			continue
 		var am := smoothstep(0.0, 3.5, G.pfad_d(p))
-		var g := rng.randf_range(0.07, 0.2) + 0.35 * am * pow(rng.randf(), 4.0)
+		var g := rng.randf_range(0.07, 0.22) + 0.5 * am * pow(rng.randf(), 4.0)
 		var xf := Transform3D(Basis.from_euler(Vector3(rng.randf_range(-0.4, 0.4), rng.randf() * TAU, rng.randf_range(-0.4, 0.4))).scaled(Vector3(g, g * 0.75, g)), Vector3(p.x, G.boden(p.x, p.y) - g * 0.1, p.y))
 		(gr if g > 0.24 else kl).append(xf)
-	var hell: Material = fels_l if lite else Streu.rock_mat(m, Color(0.50, 0.42, 0.30), false)
+	var hell: Material = fels_l if lite else Streu.rock_mat(m, Color(0.52, 0.46, 0.36), false)
 	w._mm(_stein_netz(0, Vector3(1.0, 0.8, 0.9)), kl, hell, 60.0)
 	w._mm(Streu.rock_mesh("karst1"), gr, hell, 90.0, true)
 	# trees the last slide took with it
@@ -1482,12 +1482,16 @@ func _bruecke() -> void:
 	var l := a.distance_to(b)
 	var breit: float = O.BRUECKE["breit"]
 	var na := 18 if not lite else 10
+	var br_mt: Material = stein_mt.duplicate()                # bare, broken rock, moss only in its hollows
+	(br_mt as ShaderMaterial).set_shader_parameter("moos_k", 0.3)
+	(br_mt as ShaderMaterial).set_shader_parameter("tint", Vector3(0.56, 0.47, 0.35))
+	m.ground_mats.append(br_mt)
 	var ring := func(t: float, mitte: Vector3) -> Array:
 		# the outline at t (0 … 1 of the whole bridge), relative to the middle of the segment
 		var v := a.lerp(b, t)
 		var yo: float = lerpf(O.boden("bruecke_a"), O.boden("bruecke_b"), t) + 0.7 * sin(PI * t)
 		var dick := 1.25 + 5.0 * pow(absf(t - 0.5) * 2.0, 2.2)
-		var halb: float = breit * 0.5 * (1.0 + 0.45 * pow(absf(t - 0.5) * 2.0, 3.0)) * (1.0 + 0.16 * w._nz.get_noise_1d(t * 160.0))
+		var halb: float = breit * 0.5 * (1.0 + 0.45 * pow(absf(t - 0.5) * 2.0, 3.0)) * (1.0 + 0.3 * w._nz.get_noise_1d(t * 160.0) + 0.22 * w._zell.get_noise_1d(t * 60.0))
 		var zp := PackedVector3Array()
 		var zc := PackedColorArray()
 		for i in range(na):
@@ -1498,7 +1502,7 @@ func _bruecke() -> void:
 			var x := c * ecke * halb
 			var y := 0.0
 			if s > 0.0:
-				y = -0.28 * (1.0 - minf(1.0, s * ecke * 1.12))     # nearly flat on top
+				y = -0.28 * (1.0 - minf(1.0, s * ecke * 1.12))     # nearly flat in the middle
 			else:
 				y = -0.28 + s * ecke * dick
 				x *= 1.0 - 0.3 * minf(1.0, -s)
@@ -1508,9 +1512,12 @@ func _bruecke() -> void:
 				x += rau * signf(c)
 				y += rau * 0.8 * minf(1.0, -s * 3.0)
 			else:
-				y += 0.05 * w._nz2.get_noise_3dv(n3)
+				var rand := smoothstep(0.55, 1.0, absf(x) / halb)
+				y += (0.05 + 0.3 * rand) * w._nz2.get_noise_3dv(n3) + 0.22 * rand * rau
+				x += rau * 0.7 * rand * signf(c)
 			zp.append(Vector3(x, yo - mitte.y + y, (t - 0.5) * l - mitte.z))
-			zc.append(Color(1.0 if s > -0.1 else 0.62, 0.72 + 0.3 * w._nz.get_noise_3dv(n3) if s > 0.3 else 0.25, 0.0))
+			var riss := smoothstep(0.0, 0.09, absf(fposmod(t * N + 0.5 + 0.13 * w._nz2.get_noise_1d(x * 3.0), 1.0) - 0.5))      # cracks where the pieces meet
+			zc.append(Color((1.15 if s > -0.1 else 0.72) * lerpf(0.25, 1.0, riss), 0.15 + 0.5 * maxf(0.0, w._nz.get_noise_3dv(n3 * 1.4)) if s > 0.3 else 0.1, 0.0))
 		return [zp, zc]
 	for i in range(1, N + 1):
 		var o: Vector3 = O.bruecke(i)
@@ -1521,7 +1528,7 @@ func _bruecke() -> void:
 		var mitte := Vector3(0, o.y, ((t0 + t1) * 0.5 - 0.5) * l)
 		var P := []
 		var C := []
-		var rr := 5 if not lite else 2
+		var rr := 7 if not lite else 3
 		for k in range(rr + 1):
 			var e: Array = ring.call(lerpf(t0, t1, float(k) / rr), mitte)
 			P.append(e[0])
@@ -1542,7 +1549,7 @@ func _bruecke() -> void:
 			else:
 				P.append(zp)
 				C.append(zc)
-		_netz(_gitter(P, C, true), Vector3.ZERO, stein_mt, 170.0, true, n)
+		_netz(_gitter(P, C, true), Vector3.ZERO, br_mt, 170.0, true, n)
 		if not lite and i > 1 and i < N:                          # a little grass that falls with its piece
 			_gras(n, i, breit)
 	# falls in the walls of the gorge, mist over its ground
@@ -1572,9 +1579,9 @@ func _gras(n: Node3D, saat: int, breit: float) -> void:
 	rng.seed = 900 + saat
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for k in range(46):
+	for k in range(16):
 		var sd := -1.0 if rng.randf() < 0.5 else 1.0
-		var x := sd * breit * rng.randf_range(0.26, 0.47)
+		var x := sd * breit * rng.randf_range(0.33, 0.46)
 		var o := Vector3(x, -0.05, rng.randf_range(-1.1, 1.1))
 		for _j in range(3):
 			var h := rng.randf_range(0.1, 0.24)
@@ -1593,17 +1600,17 @@ func _hoehle() -> void:
 	var c := Vector2(-728.0, -832.0)
 	var y: float = G.boden(c.x, c.y)
 	# the sign, big, on the left; the herds on both sides of it; the map right in front of who comes in
-	for e in [["hoehle_zeichen", "leute", 4.6, 4.2, 3.7, OCKER.darkened(0.35), 21], ["wandkarte", "karte", 4.6, 3.9, 3.5, OCKER, 22]]:
+	for e in [["hoehle_zeichen", "leute", 5.6, 4.7, 4.3, OCKER.darkened(0.35), 21], ["wandkarte", "karte", 6.0, 4.7, 4.3, OCKER, 22]]:
 		var p := O.ort(e[0])
 		var d := (p - c).normalized()
-		var l: float = G.strahl(p, d, 12.0) - 0.9
+		var l: float = minf(G.strahl(p, d, 12.0) - 0.9, 3.0)
 		var n := _knoten(e[0], p + d * l)
 		n.rotation.y = atan2(-d.x, -d.y)
 		var t := _netz(_tafel(e[2], e[3], 0.8, e[6]), Vector3.ZERO, tafel_mt, 80.0, true, n)
 		t.rotation.x = -0.08
 		_ritz(t, e[1], Vector3(0, float(e[3]) * 0.52, 0.425), e[4], Vector3.ZERO, e[5])
 		var lp := p + d * (l - 2.2)
-		w._licht_punkt(Vector3(lp.x, y + 2.7, lp.y), Color(1.0, 0.80, 0.50), 2.1, 7.0)
+		w._licht_punkt(Vector3(lp.x, y + 2.7, lp.y), Color(1.0, 0.84, 0.58), 5.0, 8.5)
 	for e in [[-0.35, "herde", 4.2, 2.9, OCKER, 23], [2.35, "herde2", 3.4, 2.7, RUSS, 24]]:
 		var d := (O.ort("wandkarte") - c).normalized().rotated(float(e[0]) + (0.95 if e[1] == "herde" else 0.0) * 1.35)
 		var l: float = G.strahl(c, d, 16.0) - 0.9
@@ -1646,6 +1653,7 @@ func _hoehle() -> void:
 	mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mt.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	mt.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mt.disable_fog = true
 	_netz(st, Vector3.ZERO, mt, 60.0, false).layers = 1
 	# where they sat: a hearth, flat stones round it
 	var fe := c + Vector2(3.4, 4.2)
