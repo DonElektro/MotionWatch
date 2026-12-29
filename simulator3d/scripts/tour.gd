@@ -24,6 +24,7 @@ var _btns: Array = []
 
 const UI = preload("res://scripts/ui_style.gd")
 const Icons = preload("res://scripts/mehr_icons.gd")
+const T = preload("res://scripts/i18n.gd")
 
 
 func _ready() -> void:
@@ -105,14 +106,14 @@ func _card(title: String) -> Control:
 
 
 func _quick_part(head: String) -> Array:
-	"""the heading of the quick tiles (WELT, TESTEN …) and its tiles"""
+	"""the heading of the quick tiles (WELT, TESTEN …) and its tiles, on the page «Schnellzugriff»"""
 	var q = main.quick
 	if q == null or not is_instance_valid(q):
 		return []
 	var kids: Array = q.get_children()
 	for k in range(kids.size()):
 		var c = kids[k]
-		if c is Label and str(c.text).strip_edges().to_upper() == head.to_upper():
+		if c is Label and str(c.text).to_upper() == T.t(head).to_upper():
 			var out := [c]
 			if k + 1 < kids.size() and kids[k + 1] is Control:
 				out.append(kids[k + 1])
@@ -121,14 +122,17 @@ func _quick_part(head: String) -> Array:
 
 
 func _make_steps() -> Array:
+	"""[what is lit, title, text, face, page]: page = the card that is open as a page in this step (Nr. sim-63), none = the overview"""
+	var q = main.get("quick_body")
 	var tb: Control = main.toolbar if main.toolbar != null and main.toolbar.visible else null
 	return [
 		[[], "Hallo, ich bin Blinki!", "Ich bin das Auge von MoveEye. Ich zeige dir das Bedienfeld des Simulators Schritt für Schritt – und wenn ich blinzle, ist alles gut.", "normal"],
 		[[tb] if tb != null else [], "Die Leiste unten", "Bewegen und Ansicht: Erkunden mit dem Mover, Patrouille, Folgen, Kopf drehen, Versetzen, Höhe der Kamera, Mitspieler, Ansicht, Bedienfeld ein / aus, Hell / Rotlicht / Dunkel und «?». Mit der Maus über ein Symbol: sein Name.", "point"],
-		[_quick_part("Welt"), "Welt", "Die Kacheln oben: Szene, Tageszeit, Wetter, Besuch, Gegenstände, echter Ort und Aufstellen – ein Klick, oder ein kleines Menü direkt an der Kachel.", "point"],
-		[_quick_part("Testen"), "Testen", "Testlauf und Prüfstand messen mit festen Abläufen, wie gut MoveEye Personen und Tiere erkennt – auch nachts und bei Regen.", "point"],
-		[_quick_part("Lernen"), "Lernen", "Trainingsbilder sammeln: damit lernt MoveEye ein eigenes KI-Modell – ohne echte Nächte.", "point"],
-		[_quick_part("Spielen"), "Spielen und Spiel-Assistent", "Der Spiel-Assistent führt durch ein Spiel: «Team gegen MoveEye», «Entkomme der Kamera» … – mit Handys als Controller (QR-Code).", "point"],
+		[[_card("Schnellzugriff")] if _card("Schnellzugriff") != null else [], T.t("Die Menüs"), T.t("Jede Zeile öffnet ihr Menü als eigene Seite. «‹ Zurück» führt wieder hierher. Die erste Zeile ist der «Schnellzugriff»: Kacheln für das, was man oft braucht."), "point"],
+		[_quick_part("Welt"), "Welt", T.t("Im «Schnellzugriff»: Szene, Tageszeit, Wetter, Besuch, Gegenstände, echter Ort und Aufstellen – ein Klick, oder ein kleines Menü direkt an der Kachel."), "point", q],
+		[_quick_part("Testen"), "Testen", "Testlauf und Prüfstand messen mit festen Abläufen, wie gut MoveEye Personen und Tiere erkennt – auch nachts und bei Regen.", "point", q],
+		[_quick_part("Lernen"), "Lernen", "Trainingsbilder sammeln: damit lernt MoveEye ein eigenes KI-Modell – ohne echte Nächte.", "point", q],
+		[_quick_part("Spielen"), "Spielen und Spiel-Assistent", "Der Spiel-Assistent führt durch ein Spiel: «Team gegen MoveEye», «Entkomme der Kamera» … – mit Handys als Controller (QR-Code).", "point", q],
 		[[main.simple_seg] if main.simple_seg != null else [], "Einfach oder Experte", "«Einfach» zeigt nur das Wichtigste, «Experte» alle Einstellungen – wie in MoveEye. Daneben: Kinder / Erwachsene.", "point"],
 		[[_card("Verbindung")] if _card("Verbindung") != null else [], "Verbindung zu MoveEye", "Hier schickt der Simulator seine Bilder an MoveEye. Das Symbol wird grün, sobald MoveEye verbunden ist; im anderen Netz hilft der Tunnel.", "point"],
 		[[mehr.card] if mehr.card != null else [], "Mehr", "Hilfe, dieser Rundgang, Selbstdiagnose, Protokoll, Updates, Hell / Rotlicht / Dunkel, Rückmeldung an den Entwickler und «Über». Das «?» in der Leiste führt auch hierher. Viel Spass!", "happy"]]
@@ -139,9 +143,10 @@ func start(from := 0) -> void:
 	if main.kids_on:
 		mehr.toast("Der Rundgang erklärt das Bedienfeld der Erwachsenen – zuerst oben «Erwachsene» wählen.")
 		return
-	main.show_panel(true)
-	if main.get("seiten") != null:                       # Nr. sim-63: der Rundgang zeigt auf die Zeilen der Übersicht
-		main.seiten.heim()
+	mehr.bedienfeld()
+	if main.search_in != null and main.search_in.text != "":   # (mit Suchtext stehen nicht alle Zeilen da)
+		main.search_in.text = ""
+		main._search("")
 	_steps = _make_steps()
 	i = clampi(from, 0, _steps.size() - 1)
 	active = true
@@ -159,6 +164,8 @@ func stop(how: String) -> void:
 	mehr.tour_state = how
 	mehr.tour_step = i if how == "later" else 0
 	main._settings_dirty = true
+	if main.get("seiten") != null and _steps[i].size() > 4:   # Nr. sim-63: die Seite, die der Rundgang geöffnet hat, geht wieder zu
+		main.seiten.heim()
 	if how == "later":
 		mehr.toast("Rundgang pausiert – weiter unter Mehr → Rundgang mit Blinki (Schritt %d von %d)." % [i + 1, _steps.size()])
 	elif how == "done":
@@ -190,13 +197,29 @@ func _paint(d: int) -> void:
 	_next.text = "Fertig" if i == _steps.size() - 1 else "Weiter ›"
 	_back.disabled = i == 0
 	_style()
+	_seite(s[4] if s.size() > 4 else null)
+	_dots.queue_redraw()
+	var n := i
+	await get_tree().process_frame                     # (Nr. sim-63: a page that just opened gets its places first)
+	await get_tree().process_frame
+	if not active or n != i:
+		return
 	for c in s[0]:                                    # into view (the panel scrolls)
 		if c != null and is_instance_valid(c) and c.is_visible_in_tree():
 			var sc := _scroll_of(c)
 			if sc != null:
 				sc.ensure_control_visible(c)
 			break
-	_dots.queue_redraw()
+
+
+func _seite(b) -> void:
+	"""Nr. sim-63: diese Karte als Seite, null = die Übersicht"""
+	if main.get("seiten") == null:
+		return
+	if b == null:
+		main.seiten.heim()
+	else:
+		UI.set_open(b, true)
 
 
 func _scroll_of(c: Node) -> ScrollContainer:

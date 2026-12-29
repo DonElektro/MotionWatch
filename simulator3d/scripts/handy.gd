@@ -1054,8 +1054,8 @@ func _fill_more() -> void:
 	_row(sheet_body, "Aufstellen", "wohin?", func(): close(); main.planner.open(true), false, false, "plan")
 	_row(sheet_body, "Vorlagen", "Fertige Szenen, ganze Orte, Bausätze, eigene Datei", func(): close(); main.templates.toggle(0), false, false, "globe")
 	_section("Testen · Lernen · Spielen")
-	_row(sheet_body, "Testen", "Testlauf, Prüfstand, blinde Flecken", func(): close(); main.open_testen(), false, false, "check")
-	_row(sheet_body, "Trainingsbilder", "eigene KI", func(): close(); main.open_train(), false, false, "lens")
+	_row(sheet_body, "Testen", "Testlauf, Prüfstand, blinde Flecken", func(): close(); _panel(true); main.open_testen(), false, false, "check")
+	_row(sheet_body, "Trainingsbilder", "eigene KI", func(): close(); _panel(true); main.open_train(), false, false, "lens")
 	if main.spielbereich != null:
 		_row(sheet_body, "Spielen", "", func(): close(); main.spielbereich.toggle(), false, false, "star")
 	_row(sheet_body, "Gamen", "nur das Spiel, ohne Leisten", func(): close(); main.gamen.waehlen("gamen"), false, false, "pad")   # Nr. sim-62
