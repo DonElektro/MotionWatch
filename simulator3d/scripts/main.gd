@@ -2563,17 +2563,13 @@ func _mw_task() -> String:
 
 
 func open_testen() -> void:
-	"""the tile «Testen»: the card «Testen» open, «Erkennung messen» open, scrolled to it"""
+	"""the tile «Testen»: the page «Testen» → «Erkennung messen» (Nr. sim-63)"""
 	if tools_body == null:
 		return
 	show_panel(true)
 	UI.set_open(tools_body, true)
 	if testen_measure != null:
 		UI.set_sub_open(testen_measure, true)
-	var card: Control = tools_body.get_meta("card") if tools_body.has_meta("card") else tools_body
-	var sc := ui_box.get_parent() if ui_box != null else null
-	if sc is ScrollContainer:
-		(sc as ScrollContainer).ensure_control_visible.call_deferred(card)
 
 
 func open_train() -> void:
@@ -4355,6 +4351,9 @@ var fold_bodies: Array = []           # every card that opens / closes
 var setting_bodies: Array = []        # the cards of the settings groups
 var top_cards: Array = []             # connection, cameras, visitors, tools (hidden while searching)
 var quick                             # 3D-3.86: quick.gd
+var quick_body: Control               # Nr. sim-63: die Zeile «Schnellzugriff» (ihr Inhalt = quick)
+var _seite_vorher := []               # die offene Seite, solange das Bedienfeld ausgeblendet ist (show_panel)
+var seiten                            # Nr. sim-63: seiten.gd, Karten und Teile als eigene Seite
 var expert_cards: Array = []
 var ui_items: Array = []              # [widget, label, expert, card body, part body] of every setting
 var sub_bodies: Array = []            # the parts inside the cards (3D-3.5)
@@ -4415,7 +4414,16 @@ func show_panel(on: bool) -> void:
 		on = false
 	if on == ui_root.visible:
 		show_btn.visible = not on and not weg
+		if on and seiten != null:                              # (ein Sprung in ein Menü)
+			seiten.suche_aus()
 		return
+	if not on and seiten != null:                              # Nr. sim-63: nach «zeigen» steht dieselbe Seite wieder da
+		_seite_vorher = seiten.merken()
+		var bilder: bool = seiten.offen(cam_body)                 # die Kamerabilder schweben offen weiter
+		seiten.heim()
+		if bilder:
+			cam_body.visible = true
+			cam_body.get_meta("paint").call()
 	if not on and cam_card != null and cam_card.is_visible_in_tree():
 		# 3D-3.43: the camera pictures stay where they were and can be moved freely
 		var gp := cam_card.global_position
@@ -4440,7 +4448,11 @@ func show_panel(on: bool) -> void:
 		home.add_child(cam_card)
 		home.move_child(cam_card, int(cam_card.get_meta("home_i")))
 		cam_float.visible = false
+		if seiten != null and not seiten.flach:                 # in der Übersicht ist jede Karte zu
+			UI.set_open(cam_body, false)
 	ui_root.visible = on
+	if on and seiten != null and not seiten.flach:
+		seiten.wieder(_seite_vorher)
 	show_btn.visible = not on and not weg
 
 
@@ -4591,6 +4603,9 @@ func set_stil(v: String) -> void:
 	var Stil := preload("res://scripts/stil_apple.gd")
 	var Kach := preload("res://scripts/kacheln.gd")        # Nr. sim-34: die Felder zuerst zurück, dann färben, dann neu setzen
 	var war: bool = UI.kacheln
+	var seite: Array = seiten.merken() if seiten != null else []   # Nr. sim-63: umgebaut wird am alten Platz, danach dieselbe Seite
+	if seiten != null:
+		seiten.heim()
 	ui_stil = Stil.norm(v)
 	_settings_dirty = true
 	var KFen := preload("res://scripts/kacheln_fenster.gd")  # (menus over the game and own windows, Nr. sim-35)
@@ -4611,6 +4626,11 @@ func set_stil(v: String) -> void:
 		Kach.bedienfeld(self, true)
 		KFen.stil(self, true)
 	KFen.bauen()
+	if quick != null:                                     # (auf seiner Seite malt er sich selbst nach, zu nicht)
+		quick._paint()
+	if seiten != null:
+		seiten.stil()
+		seiten.wieder(seite)
 	if war or UI.kacheln:                                  # what is open now is built anew (sheet of the phone, «Spielen»)
 		if handy != null:
 			handy.stil_neu()
@@ -6367,13 +6387,13 @@ func apply_visit_preset(id: String) -> void:
 func _test_scroll(y: float) -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
-	(ui_box.get_parent() as ScrollContainer).get_v_scroll_bar().value = y
+	seiten.rollfeld().get_v_scroll_bar().value = y
 
 
 func _test_scroll_to(c: Control) -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
-	var sc := ui_box.get_parent() as ScrollContainer
+	var sc: ScrollContainer = seiten.rollfeld()
 	sc.get_v_scroll_bar().value += c.global_position.y - sc.global_position.y
 
 

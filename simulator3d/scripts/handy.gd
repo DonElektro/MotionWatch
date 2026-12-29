@@ -729,7 +729,8 @@ func _back() -> bool:
 	elif big_id != "":
 		show_win(big_id, false)
 	elif panel_x.visible:
-		_panel(false)
+		if main.get("seiten") == null or not main.seiten.zurueck():   # Nr. sim-63: zuerst eine Seite zurück, dann die Leiste zu
+			_panel(false)
 	else:
 		return false
 	return true
