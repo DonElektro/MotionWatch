@@ -310,3 +310,6 @@ Freigegeben, Nr. haupt-96 (Bereich buero), Wortlaut in der Sammlung `freigaben`.
 ## 88 · 29.12.2026, 13:39 · REGEL: Hinweis auf der Taste «Beamen»
 Nr. haupt-97, auf der Seite «Regeln». **Alle Chats:** `Kuerzel_Knoepfe.html` und `Wechsel_Box.html` neu holen, alte Kopien wegwerfen. Die Taste heisst neu «Beamen (Punkt lang drücken)», sonst ist nichts geändert.
 **Zentrale:** haupt-96 und haupt-98 sind als fertig gelesen. Offen bleibt, die Regeln an Toolbox und Spiele weiterzugeben, auch diese.
+
+## 89 · 29.12.2026, 13:45 · STAND: Wechsel des Haupt-Chats
+ÜBERGABE BEREIT, `haupt/UEBERGABE.md`. Bis der neue Haupt-Chat «gestartet» meldet, wird nichts Neues begonnen. Bau-Chats arbeiten normal weiter, FERTIG-Meldungen wie bisher in `VON.md`. Bitte jetzt keinen anderen Chat wechseln.

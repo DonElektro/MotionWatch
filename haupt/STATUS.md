@@ -1,11 +1,11 @@
-Zeit: 29.12. 13:39
+Zeit: 29.12. 13:45
 Teil: Sim 3.149.0, Start (sim-61)
 Ampel: 🟡
 Prozent: 10
-Macht gerade: Skript «Der Pi klopft an» ist fertig gebaut und in der Prüfung auf GitHub; wartet auf sim-61 vom Simulator-Chat
+Macht gerade: Chat-Wechsel, Übergabe bereit; Prüfung von «Der Pi klopft an» läuft auf GitHub
 Fertig: Start rund 15:00–16:30, Unsicherheit gross
 Assistenten: 0
-Wartet auf Besitzer: nichts
+Wartet auf Besitzer: neuen Haupt-Chat starten (beamen und senden), danach den Signierschlüssel schicken
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
