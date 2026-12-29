@@ -1,11 +1,11 @@
-Zeit: 29.12. 14:46
+Zeit: 29.12. 15:01
 Teil: Knopf Gamen (sim-62)
 Ampel: 🟡
 Prozent: 75
-Macht gerade: Paket Gamen: Startbild, Pause, Maggie und Hospiz sind gebaut, Erkunden wird fertig. Ein Assistent bereitet Menüs als Seiten vor
+Macht gerade: Paket Gamen: Startbild, Pause, Maggie und Hospiz sind gebaut, Erkunden wird fertig. Der Plan für Menüs als Seiten steht
 Fertig: 29.12. 17:00–20:00, Unsicherheit gross
-Assistenten: 2
-Wartet auf Besitzer: nichts
+Assistenten: 1
+Wartet auf Besitzer: Fragerunde Menüs im Simulator-Chat, 2 Fragen, 2 Min., hält noch nichts auf
 Problem: keines
 Modell: Opus 5.6
 Modus: Manuell
