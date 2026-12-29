@@ -253,7 +253,7 @@ func _naehern(dt: float, ein: Dictionary) -> void:
 	var e := stick(ein, _d)
 	_pause -= dt
 	_schon_t += dt
-	var rennt := bool(ein.get("run", false)) and not kit.kinder
+	var rennt: bool = bool(ein.get("run", false)) and not kit.kinder
 	var v := clampf(e.y, -1.0, 1.0) * (RENNEN if rennt else SCHLEICHEN)
 	if _pause > 0.0:
 		v = 0.0
