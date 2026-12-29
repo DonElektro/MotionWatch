@@ -1,10 +1,10 @@
-Zeit: 29.12. 12:47
+Zeit: 29.12. 12:49
 Teil: Kapitel 8
 Ampel: 🟡
-Prozent: 52
-Macht gerade: Szenen und Tal werden nachgebessert und im Test durchgespielt
+Prozent: 58
+Macht gerade: Spielregeln fertig und ohne Bild ganz durchgespielt, Tal und Szenen werden nachgebessert
 Fertig: 29.12. 19:00–01:00, Unsicherheit gross (erste Schätzung, noch keine eigenen Messwerte)
-Assistenten: 3
+Assistenten: 2
 Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
