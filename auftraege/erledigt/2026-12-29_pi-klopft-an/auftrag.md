@@ -57,3 +57,7 @@ später nochmals · Datei fehlt · sehr langer Text und Text mit Befehlen oder L
 keiner Ausgabe · Einrichten und Entfernen im Temp-Ordner. Dazu `python3 -m py_compile` für beide Dateien.
 
 Im Bericht ehrlich nennen, was nicht getestet ist (echter Versand, echter Timer).
+
+## Ergebnis (MoveEye)
+
+- fertig · Einsendung `einsendung/2026-12-29_auftrag-2026-12-29_pi-klopft-an` · Kosten $1.7817 · 29.12.2026 12:35
