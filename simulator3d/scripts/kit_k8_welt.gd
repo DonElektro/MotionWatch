@@ -652,7 +652,7 @@ func _ferne() -> void:
 			var hp: float = hoch.call(i)
 			var hq: float = hoch.call((i + 1) % n)
 			var oben: Color = e[3]
-			oben = oben.lightened(clampf((hq - hp) / float(e[0]) * 9.0, -0.0, 0.16)) if hq > hp else oben.darkened(clampf((hp - hq) / float(e[0]) * 7.0, 0.0, 0.12))
+			oben = oben.lightened(clampf((hq - hp) / float(e[0]) * 9.0, 0.0, 0.05)) if hq > hp else oben.darkened(clampf((hp - hq) / float(e[0]) * 7.0, 0.0, 0.04))
 			var unten := (e[3] as Color).lerp(Color(0.80, 0.84, 0.86), 0.55)
 			for v in [[p, -160.0, unten], [q, -160.0, unten], [p, hp, oben], [p, hp, oben], [q, -160.0, unten], [q, hq, oben]]:
 				var o: Vector2 = v[0]

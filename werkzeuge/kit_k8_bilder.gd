@@ -171,7 +171,7 @@ func _lauf() -> void:
 				ms.append(_cpu() - t0)
 		ms.sort()
 		vp.get_texture().get_image().save_png(aus + nm + ".png")
-		print("K8BILD ", nm, " ms ", ms[ms.size() / 2] if not ms.is_empty() else -1, " draw ", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+		print("K8BILD ", nm, " tiere ", kit.par.boden.welt.tiere.size(), " ms ", ms[ms.size() / 2] if not ms.is_empty() else -1, " draw ", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
 				" dreiecke ", Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), " sonne ", m.sun_pos())
 		if "--teile" in OS.get_cmdline_user_args():             # what costs how much: without the valley, then without each kind of mesh
 			for was in ["alles", "MultiMeshInstance3D", "MeshInstance3D"]:

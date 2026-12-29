@@ -937,14 +937,14 @@ func _zapfen_netz() -> ArrayMesh:
 	for k in range(9):
 		var t := k / 8.0
 		var r := 0.17 * pow(1.0 - t, 0.75) + 0.012
-		r *= 1.0 + 0.14 * sin(t * 21.0)
+		r *= 1.0 + 0.05 * sin(t * 21.0)
 		var zp := PackedVector3Array()
 		var zc := PackedColorArray()
 		for i in range(n):
 			var g := TAU * i / n
 			var rr := r * (1.0 + 0.14 * sin(g * 3.0 + t * 4.0))
 			zp.append(Vector3(cos(g) * rr, 0.12 - 1.12 * t, sin(g) * rr))
-			zc.append(Color(0.20, 0.165, 0.12).lerp(Color(0.40, 0.34, 0.25), clampf(t * 0.8 + 0.25 * sin(t * 21.0), 0.0, 1.0)))
+			zc.append(Color(0.21, 0.165, 0.11).lerp(Color(0.44, 0.35, 0.235), clampf(t * 0.8 + 0.25 * sin(t * 21.0), 0.0, 1.0)))
 		P.append(zp)
 		C.append(zc)
 	var st := _gitter(P, C, true)
@@ -978,14 +978,14 @@ func _zapfen(hi: int, zahl: int, gross: float, saat: int) -> void:
 			continue
 		var b := rng.randf_range(0.8, 1.5) * (0.6 + 0.4 * l)
 		xs.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(b, l, b)), Vector3(p.x, y1 + 0.1, p.y)))
-		if not frei and D > 0.2 and rng.randf() < 0.65:
+		if not frei and D > 0.2 and rng.randf() < 0.36:
 			var g := l * rng.randf_range(0.4, 0.85)
 			xs.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(b * 1.35, -g, b * 1.35)), Vector3(p.x, y0 - 0.05, p.y)))
 		n += 1
 	var mt := StandardMaterial3D.new()
 	mt.vertex_color_use_as_albedo = true
-	mt.roughness = 0.42
-	mt.metallic_specular = 0.55
+	mt.roughness = 0.75
+	mt.metallic_specular = 0.25
 	mt.cull_mode = BaseMaterial3D.CULL_DISABLED
 	w._mm(_zapfen_netz(), xs, mt, 60.0)
 	tris += xs.size() * 150
@@ -1081,11 +1081,11 @@ func _haende() -> void:
 	rng.seed = 616
 	var orte := []
 	for k in range(140):
-		var g := rng.randf_range(0.24, 0.36)
+		var g := rng.randf_range(0.34, 0.48)
 		var q := Vector2(rng.randf_range(-2.2, 2.2), rng.randf_range(0.6, 2.35))
 		var ok := true
 		for o in orte:
-			ok = ok and q.distance_to(o) > 0.36
+			ok = ok and q.distance_to(o) > 0.46
 		if not ok or orte.size() > (15 if not lite else 9):
 			continue
 		orte.append(q)
@@ -1093,7 +1093,7 @@ func _haende() -> void:
 		mi.scale.x = -1.0 if rng.randf() < 0.5 else 1.0
 	# one small hand, low down: a child's
 	_ritz(n, "hand", Vector3(0.3, 0.42, 0.40), 0.17, Vector3(0, 0, 0.2), OCKER)
-	w._licht_punkt(n.position + Vector3(-d.x * 2.6, 2.0, -d.y * 2.6), Color(1.0, 0.80, 0.52), 1.9, 7.5)
+	w._licht_punkt(n.position + Vector3(-d.x * 2.6, 2.0, -d.y * 2.6), Color(1.0, 0.84, 0.58), 4.5, 8.5)
 	var v := Vector2(-1121.5, -557.5)
 	w._licht_punkt(Vector3(v.x, G.boden(v.x, v.y) + 2.2, v.y), Color(1.0, 0.86, 0.62), 0.8, 6.0)
 
@@ -1178,11 +1178,12 @@ func _horst() -> void:
 	var i: int = wb[1]
 	var P: PackedVector3Array = g["p"]
 	var r := 1
-	while r < int(g["rows"]) - 1 and P[r * n + i].y < float(g["fy"][i]) + 6.2:
+	while r < int(g["rows"]) - 1 and P[r * n + i].y < float(g["fy"][i]) + 5.2:
 		r += 1
 	var nn: Vector2 = g["nn"][i]
 	var o := P[r * n + i] - Vector3(nn.x, 0, nn.y) * 0.35
 	var k0 := _knoten("horst", Vector2(o.x, o.z), o.y)
+	k0.scale = Vector3.ONE * 1.6
 	var sims := _netz(_flachstein(1.9, 1.3, 0.8, 81), Vector3(0, 0.02, 0), stein_mt, 110.0, true, k0)
 	sims.rotation.y = atan2(-nn.y, nn.x) + PI * 0.5
 	var rng := RandomNumberGenerator.new()
@@ -1195,7 +1196,7 @@ func _horst() -> void:
 		var m0 := Vector3(cos(a) * rr, 0.08 + 0.5 * rng.randf() * (1.0 if rr > 0.8 else 0.5), sin(a) * rr)
 		var u := Vector3(-sin(a), rng.randf_range(-0.25, 0.25), cos(a)).rotated(Vector3.UP, rng.randf_range(-0.6, 0.6)).normalized() * rng.randf_range(0.3, 0.7)
 		var q := u.cross(Vector3.UP).normalized() * 0.022
-		var c := Color(0.32, 0.25, 0.17) * rng.randf_range(0.6, 1.4)
+		var c := Color(0.46, 0.37, 0.26) * rng.randf_range(0.6, 1.4)
 		if k % 21 == 0:
 			c = Color(0.86, 0.82, 0.7)                              # a bone
 		for e in [[-u - q, 0], [u - q, 0], [-u + q, 0], [-u + q, 0], [u - q, 0], [u + q, 0], [-u + Vector3(0, 0.03, 0), 1], [u + Vector3(0, 0.03, 0), 1], [-u - Vector3(0, 0.03, 0), 1], [-u - Vector3(0, 0.03, 0), 1], [u + Vector3(0, 0.03, 0), 1], [u - Vector3(0, 0.03, 0), 1]]:
@@ -1467,7 +1468,7 @@ func _regenbogen() -> void:
 				var a: float = PI * (0.04 + 0.92 * (i + t[0]) / n)
 				var r: float = 3.3 + 0.62 * (k + t[1]) / (F.size() - 1)
 				var o := m0 + q * cos(a) * r
-				st.set_color((F[k + t[1]] as Color) * (0.34 * smoothstep(0.0, 0.5, sin(a))))
+				st.set_color((F[k + t[1]] as Color) * (0.8 * smoothstep(0.0, 0.5, sin(a))))
 				st.add_vertex(Vector3(o.x, y + sin(a) * r, o.y))
 	var mt := StandardMaterial3D.new()
 	mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -1627,6 +1628,14 @@ func _hoehle() -> void:
 		var t := _netz(_tafel(e[2], e[3], 0.7, e[5]), Vector3.ZERO, tafel_mt, 80.0, true, n)
 		t.rotation.x = -0.08
 		_ritz(t, e[1], Vector3(0, float(e[3]) * 0.5, 0.375), float(e[3]) * 0.92, Vector3.ZERO, e[4])
+	# the sun itself does not fall through the hole (its hard-edged patch looked like a mistake): the soft light below does
+	var dk := BoxMesh.new()
+	dk.size = Vector3(11.0, 0.3, 11.0)
+	var di := MeshInstance3D.new()
+	di.mesh = dk
+	di.position = Vector3(G.LICHTLOCH[0], G.boden(G.LICHTLOCH[0], G.LICHTLOCH[1]) + 13.0, G.LICHTLOCH[1])
+	di.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	w.holder.add_child(di)
 	# light from above: a warm shaft of dust, a bright place on the ground, a little garden in it
 	var L: Array = G.LICHTLOCH
 	var o := Vector2(L[0], L[1])
