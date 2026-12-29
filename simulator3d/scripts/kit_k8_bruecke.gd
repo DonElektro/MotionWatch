@@ -14,7 +14,7 @@ const KINDER_TEMPO := 0.85
 const BRICHT_AB := 4.2                 # m on the bridge: now it breaks
 const FRONT_START := -1.0              # m: there the breaking begins
 const FRONT_V := 3.7                   # m/s: whoever stops is caught
-const VORSPRUNG := 3.6                 # m: farther behind it never is
+const VORSPRUNG := 3.0                 # m: farther behind it never is
 const LUECKEN := [6, 10]               # segments that break off before one (1 … n)
 const LUECKE_VOR := 8.5                # m before a gap it breaks
 const LETZTE := 2                      # the last segments: gone, the jump falls short
@@ -218,13 +218,13 @@ func _tick(dt: float, ein: Dictionary) -> Dictionary:
 			if s > BRICHT_AB:
 				_bricht_los()
 		"rennt":
-			kamera(d, dt, 5.6, 0.3, 3.0)
+			kamera(d, dt, 4.9, 0.46, 3.0)
 			var kin: float = KINDER_TEMPO if kit.kinder else 1.0
 			_gehen(e, TEMPO * kin if e.y > 0.25 else (1.4 if e.length() > 0.2 else 0.0), dt)
 			_einsturz(dt)
 			_sprung_pruefen(dt)
 		"luft":
-			kamera(d, dt, 5.6, 0.3, 3.0)
+			kamera(d, dt, 4.9, 0.46, 3.0)
 			_fliegen(dt, e)
 			_einsturz(dt)
 		"letzter":
@@ -322,7 +322,7 @@ func _einsturz(dt: float) -> void:
 	if _st_t <= 0.0 and ph in ["rennt", "luft"]:
 		_st_t = 0.5 if handy() else 0.22
 		staub(_punkt(maxf(front, 0.0), randf_range(-1.2, 1.2)), 1.4)
-		steine(_punkt(s - 1.0, randf_range(-1.3, 1.3)) + Vector3(0, 3.5, 0), Vector3.DOWN, 1.0)
+		steine(_punkt(s + randf_range(-3.0, 1.0), (1.0 if randf() < 0.5 else -1.0) * randf_range(1.6, 2.6)) + Vector3(0, 2.6, 0), Vector3.DOWN, 1.0)
 
 
 func _ab(i: int) -> void:
@@ -516,17 +516,17 @@ func _lia_am_rand(dt: float) -> void:
 	elif L_.beschaeftigt():
 		L_._abbrechen()
 	var g := _haenge_punkt()
-	var z := g + d * 0.62 + rechts(d) * 0.5
-	z.y = boden(z)
+	var z := g + d * 0.34 + rechts(d) * 0.44
+	z.y = maxf(boden(z), griff.y)                         # (the ground of the game falls away before the edge one sees)
 	var p: Vector3 = L_.a.global_position
 	if ph == "hoch":                                         # room for the one who comes up
 		var weg := g + d * 1.7 + rechts(d) * 0.85
-		weg.y = boden(weg)
+		weg.y = maxf(boden(weg), griff.y)
 		z = z.lerp(weg, smoothstep(0.2, 1.0, t))
 	if flach(z - p).length() > 7.0:
 		p = z + d * 5.0
 	var m := p.move_toward(z, LIA_V * dt)
-	m.y = boden(m)
+	m.y = maxf(boden(m), griff.y) if flach(m - g).length() < 1.6 else boden(m)
 	var da := flach(z - m).length() < 0.08
 	lia_an(m, (g - m) if da else z - m, 0.0 if da else 3.5, dt)
 	if da and t > 0.9 or _hand > 0.0:
@@ -548,7 +548,7 @@ func _spaet(_dt: float) -> void:
 	for i in range(2):
 		var zi := arm + rechts(d) * (0.04 if i == 0 else 0.1) + Vector3(0, 0.05 * i, 0)
 		var dd: float = (L_.arms[i][0] as Node3D).global_position.distance_to(zi)
-		ik["h%d" % i] = [zi, (1.0 - smoothstep(0.68, 1.05, dd)) * _hand]
+		ik["h%d" % i] = [zi, (1.0 - smoothstep(0.8, 1.25, dd)) * _hand]
 	L_.anim.ik = ik
 	L_.anim.ik_spaet()
 	L_.anim.ik = {}
