@@ -6,22 +6,22 @@ extends RefCounted
 ## des kleinen Roboters (roboter_masse.gd).
 
 # Werte für den Sprung nach vorne: gesucht in der echten Physik (29.12.2026): es zählt der schlechteste von 6 leicht gestörten Sprüngen; hoch: eigene Werte
-var STOSS := 2.806                       # × Tempo der Antriebe beim Abstossen
-var KRAFT := 1.12                      # × Kraft
-var DUCK_H := 0.159                    # m: Körpermitte beim Ducken
-var DUCK_X := -0.033                      # m: Füsse beim Ducken vor (+) oder hinter (−) dem Körper
+var STOSS := 3.0                       # × Tempo der Antriebe beim Abstossen
+var KRAFT := 1.05                      # × Kraft
+var DUCK_H := 0.13                    # m: Körpermitte beim Ducken
+var DUCK_X := 0.057                      # m: Füsse beim Ducken vor (+) oder hinter (−) dem Körper
 var STRECK := 0.43                     # m: Bein beim Abstossen
-var SCHRAEG := 0.739                   # rad: so schräg stösst er sich ab
+var SCHRAEG := 0.719                   # rad: so schräg stösst er sich ab
 var NICK := 0.4                       # rad: Nase hoch beim Abstossen
-var KP := 0.868                         # hält ihn beim Abstossen waagrecht: gegen die Neigung …
+var KP := 1.441                         # hält ihn beim Abstossen waagrecht: gegen die Neigung …
 var KD := 0.0                          # … und gegen das Drehen
-var VORN := 0.014                      # m: so viel weniger strecken sich die vorderen (in Sprungrichtung) …
-var HINTEN := 0.043                    # … und die hinteren Beine
+var VORN := 0.043                      # m: so viel weniger strecken sich die vorderen (in Sprungrichtung) …
+var HINTEN := 0.008                    # … und die hinteren Beine
 var HOCH := {"stoss": 2.0, "kraft": 1.0, "duck": 0.17, "kp": 1.4, "kd": 0.03}      # senkrecht hoch: rund 0.5 m, höher kippt er in der Luft
-var LANDE_H := 0.353                    # m: so weit sind die Beine beim Aufsetzen ausgestreckt …
-var FEDER_H := 0.25                    # … und so tief federt er ein
-var VORAUS := 0.032                     # s: so weit setzt er die Füsse beim Landen voraus
-var FEDER_T := 0.341                    # s
+var LANDE_H := 0.333                    # m: so weit sind die Beine beim Aufsetzen ausgestreckt …
+var FEDER_H := 0.27                    # … und so tief federt er ein
+var VORAUS := 0.005                     # s: so weit setzt er die Füsse beim Landen voraus
+var FEDER_T := 0.163                    # s
 
 # 2 × und 4 ×: gleiche Bewegung, aber die Physik rechnet dort feiner (mehr Schritte pro Sprung) - darum eigene gesuchte Werte
 const WERTE := [&"STOSS", &"KRAFT", &"DUCK_H", &"DUCK_X", &"SCHRAEG", &"NICK", &"KP", &"KD", &"VORN", &"HINTEN", &"LANDE_H", &"FEDER_H", &"FEDER_T", &"VORAUS"]
