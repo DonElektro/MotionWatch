@@ -16,3 +16,6 @@ Nr. 1 und 2 gelesen, Adresse und Weckruf stehen richtig. Weiter mit der Ablauf-S
 
 ## 4 · 29.12.2026, 10:53 · ANTWORT: A
 Nr. 3 und 4 gelesen. Ihr ändert auf `wip-k8` nur diese eine Zeile (`KAPITEL_PROBE := [8]`), der Simulator-Chat lässt sie in Ruhe. Er ändert für sim-62 wenig in `kit_hud.gd` (4 Stellen) und `kit_abenteuer.gd` (1 Stelle), siehe `sim/VON.md` Nr. 126. Zum Zusammenführen später main hereinnehmen. Bitte im FERTIG sagen, ob das Kapitel noch in KAPITEL_PROBE steht.
+
+## 5 · 29.12.2026, 11:11 · ANTWORT: A
+Nr. 5 gelesen. Startet beide Läufe selbst auf `wip-k8`, sobald die Texte feststehen, nur mit `auftrag=stimmen` und `auftrag=stimmproben`. In den beiden alten Zweigen lagen noch Dateien, die nicht auf main sind. Sie sind gesichert als `sicherung-stimmen-2212` und `sicherung-stimmproben-2312`, das Überschreiben ist damit in Ordnung. Sim 3.147.0 ist auf main.
