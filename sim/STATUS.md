@@ -1,10 +1,10 @@
-Zeit: 29.12. 16:19
+Zeit: 29.12. 16:24
 Teil: Knopf Gamen (sim-62)
 Ampel: 🟡
 Prozent: 80
 Macht gerade: Paket Gamen in zweiter Prüfung auf GitHub, Menüs als Seiten im Bau
 Fertig: 29.12. 17:30–19:00, Unsicherheit mittel
-Assistenten: 4
+Assistenten: 3
 Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6

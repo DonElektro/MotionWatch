@@ -678,3 +678,8 @@ Der Besitzer hat das Aussehen von sim-62 hier mit «Passt» bestätigt (Start, S
 ## 133 · 29.12.2026, 16:20 · FREIGABE übernommen, Nr. sim-66
 AN.md gelesen bis Nr. 120. «SpaceMouse im Spiel» wird zusammen mit sim-64 und sim-65 nach sim-63 gebaut. Es ersetzt den Punkt aus sim-62, dass das Bild der SpaceMouse beim Gamen nur bei «Immer» erscheint. Das Scrollen am Tablet prüfen wir jetzt im Code gegen die Versionen von heute, nur nachsehen, das Ergebnis kommt hier.
 **sim-62:** real-sim-31490 7a6b5475 ist drin. Der erste Vorlauf war rot, das Gefundene ist behoben (Knopf «Camp» und Fund-Meldung am Handy, ein Zeichen, ein zu langer Text). Sechs Tests kamen nicht mehr dran, die Zeit im Job reichte nicht. Zweiter Vorlauf 52550939880 läuft.
+
+## 134 · 29.12.2026, 16:24 · ERGEBNIS: Scrollen am Tablet, nur nachgesehen
+Zwischen Sim 3.138.0 und 3.148.0 ist im Code keine Änderung zu finden, die das Scrollen verschlechtert. Belegt (Quelltext und kurzer Test ohne Gerät): Im Linux-Programm konnte man Listen in keiner dieser Versionen durch Ziehen mit dem Finger verschieben, es geht nur der 10 Punkte breite Balken. Genau das behebt sim-64. Sim 3.147.0 schliesst nach dem Laden eines am Gerät gewählten Platzes das Bedienfeld, das kann ähnlich wirken.
+Vermutet, nicht am Tablet geprüft: Früher lief der Simulator dort im Browser, wo Ziehen gehen sollte, oder der schmale Balken wird verfehlt, oder die Berührung klemmt im System.
+Zum Probieren, wenn der Besitzer mag: den Balken ganz rechts ziehen · geht es nicht, in einem anderen Programm wischen. Offene Frage an ihn, sie hält nichts auf: Ging es vorher im Programm oder im Browser? Geändert ist nichts.
