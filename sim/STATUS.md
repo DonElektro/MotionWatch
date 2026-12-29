@@ -1,4 +1,4 @@
-Zeit: 29.12. 20:05
+Zeit: 29.12. 20:25
 Teil: Menüs als Seiten (sim-63)
 Ampel: 🟡
 Prozent: 96
