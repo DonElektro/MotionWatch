@@ -1,11 +1,11 @@
-Zeit: 29.12. 22:54
+Zeit: 29.12. 23:02
 Teil: Tablet und SpaceMouse (sim-64 bis sim-66) wird Sim 3.152.0
 Ampel: 🟡
 Prozent: 60
-Macht gerade: Sim 3.152.0 wird auf GitHub geprüft, daneben läuft die Probe Chat-Wechsel
+Macht gerade: Sim 3.152.0 wird auf GitHub geprüft; die Probe Chat-Wechsel ist fertig, ein Tipp reicht nicht
 Fertig: 29.12. 23:35 bis 30.12. 00:15, dann wird es dem Besitzer vorgelegt
 Assistenten: 0
-Wartet auf Besitzer: nichts
+Wartet auf Besitzer: im Haupt-Chat antippen: Probe-Aufgabe löschen, 1 Min., hält nichts auf
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
@@ -15,6 +15,7 @@ Freigabe: übernommen, Nr. haupt-86 bis haupt-110 und haupt-112 bis haupt-114
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
 Teile: Der Pi klopft an | 100 | 29.12. 19:13
 Teile: Sim 3.150.0 Gamen | 100 | 29.12. 19:56
+Teile: Probe Chat-Wechsel | 100 | 29.12. 23:01
 Teile: Sim 3.151.0 Menüs als Seiten | 100 | 29.12. 22:49
 Veröffentlicht: Sim 3.151.0 | 29.12. 22:49 | Menüs im Bedienfeld als eigene Seiten mit «Zurück»
 Veröffentlicht: Sim 3.150.0 | 29.12. 19:56 | Start mit «Gamen» oder «MoveEye testen», überall dieselbe Pause
