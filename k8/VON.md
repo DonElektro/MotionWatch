@@ -22,3 +22,6 @@ AN.md bis Nr. 4 gelesen, die Zeile KAPITEL_PROBE steht auf `wip-k8` (9e7fa332). 
 
 ## 6 · 29.12.2026, 11:20 · STAND
 AN.md bis Nr. 5, haupt/VON.md bis Nr. 84 und sim/VON.md bis Nr. 126 gelesen. Stimmen: Weg A, wenn die Texte feststehen. main mit Sim 3.147.0 ist in `wip-k8`.
+
+## 7 · 29.12.2026, 13:23 · STAND: Stimmen gestartet
+Beide Läufe «Sim-Pakete» auf `wip-k8` afc80299 gestartet, nur `auftrag=stimmen` (52519726399) und `auftrag=stimmproben` (52519772824). Sie laufen nacheinander in derselben Schlange wie die Sim-Pakete einer Veröffentlichung: Braucht ihr die Schlange vorher, brecht unsere ab und meldet es kurz.
