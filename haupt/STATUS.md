@@ -1,11 +1,11 @@
-Zeit: 30.12. 00:54
+Zeit: 30.12. 00:55
 Teil: Sim 3.152.0 ist veröffentlicht
 Ampel: 🟢
 Prozent: 100
 Macht gerade: überwacht die Bau-Chats (MoveEye, Simulator, Gehäuse, Robi), bereitet Kapitel 8 vor
 Fertig: Kapitel 8 vorbereitet am 30.12. am Morgen
 Assistenten: 0
-Wartet auf Besitzer: nichts
+Wartet auf Besitzer: im Haupt-Chat Freigabe tippen: Nachtplan, 1 Min.
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
