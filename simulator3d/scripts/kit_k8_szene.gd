@@ -37,7 +37,7 @@ var _staub_i := 0
 var _brocken: Array = []
 var _brocken_i := 0
 var _fall: Array = []                  # falling pieces: {n, v, w, t, tr}
-var _zug: Array = []                   # Maggie on her way: {pts, s, v, fertig}
+var _zug: Array = []                   # Maggie on her way (kit_k8.gd reads «wer»): {wer, pts, s, v, fertig}
 
 
 func _init(regeln) -> void:
@@ -351,7 +351,7 @@ func zug_start(wer: String, pts: PackedVector3Array, v: float, art := "", fertig
 		return
 	if not hund_da():
 		return
-	_zug = [{"pts": pts, "s": 0.0, "v": v, "fertig": fertig}]
+	_zug = [{"wer": "maggie", "pts": pts, "s": 0.0, "v": v, "fertig": fertig}]
 
 
 static func auf_linie(pts: PackedVector3Array, s: float) -> Array:

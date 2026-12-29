@@ -342,6 +342,8 @@ func _anz_neu() -> void:
 
 
 func _malen() -> void:
+	if _anz == null or not is_instance_valid(_anz) or gedreht >= DREH_SEITE.size() and ph in ["knarrt", "dreht"]:
+		return
 	var g := _anz.size
 	var br := minf(g.x * 0.5, 340.0)
 	var m := Vector2(g.x * 0.5, g.y * 0.24)
