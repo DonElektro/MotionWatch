@@ -395,6 +395,7 @@ func _geschichten() -> void:
 	st._safe_until = main.now() + 100000.0
 	ok("Maggie: man spielt (%s)" % st.phase, str(st.phase) in st.WALK and not st._card_open())
 	ok("Maggie: das Bild der Maus ist da, unter den Anzeigen", sm.bild.is_visible_in_tree() and (sm.bild.get_parent() as CanvasLayer).visible and (sm.bild.get_parent() as CanvasLayer).layer < 60)
+	ok("Maggie: Belegung «Spiel», auf ESC steht «Pause»", sm.belegung() == "spiel" and sm.bild._stand.begins_with("spiel|") and sm.bild._stand.ends_with("|" + T.t("Pause")))
 	await _foto_g("maggie")
 	await druck(22)
 	ok("Maggie: ESC = Pause (%s)" % st.phase, await bis(func(): return str(st.phase) == "pause", 3.0))
