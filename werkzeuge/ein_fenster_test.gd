@@ -347,6 +347,8 @@ func _schalter(wo: Node) -> CheckButton:
 
 
 func _pruefe_schalter(name_: String, wo: Node) -> void:
+	if wo != null and wo.has_method("zeige"):                  # Nr. sim-62: Pause › Optionen › Steuerung
+		wo.zeige("steuerung")
 	var cb := _schalter(wo)
 	ok("Pausenmenü %s: Schalter «Y umkehren» da und aus" % name_, cb != null and cb.is_visible_in_tree() and not cb.button_pressed)
 	if cb == null:

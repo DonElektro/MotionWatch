@@ -220,6 +220,9 @@ func _taste(i: int) -> void:
 func _menue(name_: String, fenster: Callable, pad: bool) -> void:
 	await bilder(6)
 	var w: Control = fenster.call()
+	if w != null and w.has_method("zeige"):                  # Nr. sim-62: Pause › Optionen › Bild
+		w.zeige("bild")
+		await bilder(4)
 	var z: Control = w.find_child("pflanzen_spiel", true, false) if w != null else null
 	ok("Pausenmenü %s: «Pflanzen im Spiel» ist da" % name_, z != null and z.is_visible_in_tree())
 	if z == null:

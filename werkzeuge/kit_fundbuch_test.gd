@@ -210,7 +210,8 @@ func _buch() -> void:
 	for g in [Vector2i(390, 844), Vector2i(844, 390), Vector2i(820, 1180), Vector2i(1280, 720)]:
 		root.size = g
 		h.fundbuch(false)
-		h._abschnitt_btn.visible = true                        # (the longest menu: stuck in a step)
+		k.abschnitt_angebot = true                             # (the longest menu: stuck in a step)
+		h._menu.auffrischen()
 		h._menu_ort()
 		await _warte(0.3)
 		h._menu_ort()
