@@ -1,4 +1,4 @@
-Zeit: 29.12. 21:33
+Zeit: 29.12. 21:38
 Teil: Menüs als Seiten (sim-63) wird Sim 3.151.0
 Ampel: 🟡
 Prozent: 40
@@ -9,9 +9,9 @@ Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
-Danach: Sim 3.151.0 vorlegen, Kapitel 8; haupt-63 ab 2. Januar
+Danach: Sim 3.151.0 vorlegen, dann Sparpaket (haupt-112, ab 22:30 erst am Morgen), Kapitel 8; haupt-63 ab 2. Januar
 Zusammengefasst: 0
-Freigabe: übernommen, Nr. haupt-86 bis haupt-110
+Freigabe: übernommen, Nr. haupt-86 bis haupt-110 und haupt-112
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
 Teile: Der Pi klopft an | 100 | 29.12. 19:13
 Teile: Sim 3.150.0 Gamen | 100 | 29.12. 19:56
