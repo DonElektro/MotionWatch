@@ -1,11 +1,11 @@
-Zeit: 29.12. 10:13
+Zeit: 29.12. 10:28
 Teil: Start: Liste, ruhige Szenen, Ton (sim-61)
 Ampel: 🟡
 Prozent: 5
-Macht gerade: Paket Start ist begonnen, drei Assistenten arbeiten
+Macht gerade: Paket Start mit zwei Assistenten, Bauplan für Gamen ist fertig
 Fertig: 29.12. 12:00–14:00, Unsicherheit gross
-Assistenten: 3
-Wartet auf Besitzer: nichts
+Assistenten: 2
+Wartet auf Besitzer: drei kurze Fragen zu Gamen im Simulator-Chat, 2 Min. (hält noch nichts auf, gebraucht ab etwa 13:00)
 Problem: keines
 Modell: Opus 5.6
 Modus: Manuell
