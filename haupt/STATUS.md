@@ -1,4 +1,4 @@
-Zeit: 29.12. 17:08
+Zeit: 29.12. 17:11
 Teil: Sim 3.149.0, Start (sim-61)
 Ampel: 🟢
 Prozent: 98
@@ -9,13 +9,13 @@ Wartet auf Besitzer: Entscheid im Haupt-Chat: Sim 3.149.0 veröffentlichen, 1 Mi
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
-Danach: Sim 3.149.0 veröffentlichen, haupt-104 mit haupt-105, dann Wechsel dieses Chats, Pi-Skript; sim-62, sim-63, Kapitel 8; haupt-63 ab 2. Januar
+Danach: Sim 3.149.0 veröffentlichen, haupt-104 bis haupt-106, dann Wechsel dieses Chats, Pi-Skript; sim-62, sim-63, Kapitel 8; haupt-63 ab 2. Januar
 Zusammengefasst: 1
-Freigabe: übernommen, Nr. haupt-86 bis haupt-105 (haupt-103 macht die Zentrale, haupt-104 und haupt-105 folgen nach Sim 3.149.0; haupt-94 und haupt-95: Pi-Skript wartet auf Sim 3.149.0)
+Freigabe: übernommen, Nr. haupt-86 bis haupt-106 (haupt-103 macht die Zentrale, haupt-104 bis haupt-106 folgen nach Sim 3.149.0; haupt-94 und haupt-95: Pi-Skript wartet auf Sim 3.149.0)
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
 Teile: Sim 3.149.0 Start | 98 | wartet auf den Entscheid
 Teile: Wechsel nicht mehr vergessen | 0 | nach Sim 3.149.0, rund 15–30 Min.
-Teile: Erinnerung beim Warten | 0 | nach Sim 3.149.0, rund 20–35 Min.
+Teile: Erinnerung beim Warten mit Link | 0 | nach Sim 3.149.0, rund 25–45 Min.
 Teile: Der Pi klopft an | 80 | nach Sim 3.149.0, dann rund 1 Std. Prüfung
 Veröffentlicht: Sim 3.148.0 | 29.12. 12:07 | SpaceMouse: Fahren mit MENU, Schalter zuoberst, kein Flackern
 Veröffentlicht: Sim 3.147.0 | 29.12. 11:08 | Szene laden mit Herzschlag, das Fenster schliesst danach
