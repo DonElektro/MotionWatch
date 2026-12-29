@@ -534,6 +534,26 @@ static func gebueckt(ac, k: float, lang := 4.0) -> void:
 	an._akt_bis = float(an._akt_t0) + lang
 
 
+static func glieder(ac, ik: Dictionary) -> float:
+	"""hands, feet, knees of a companion onto points (keys of anim_mensch.gd: h0, h1, f0, f1, k0, k1), after everybody has moved.
+	figur_paket.gd keeps the pose of the clip only for the player's figure, so for Lia the joints were solved but her bones never
+	followed (29.12.2026): here it is taken for this one picture. Returns the farthest a hand is from its point (m)"""
+	var fig = ac.fig
+	var leihen: bool = fig != null and fig.has_method("_clip_pose") and not bool(ac.controlled)
+	if leihen:
+		fig._clip_pose()
+	ac.anim.ik = ik
+	ac.anim.ik_spaet()
+	ac.anim.ik = {}
+	var ab := 0.0
+	if leihen:
+		for k in fig.ik_fehler:
+			if str(k).begins_with("h"):
+				ab = maxf(ab, float(fig.ik_fehler[k]))
+		fig._clip_q.clear()
+	return ab
+
+
 func _trocken(p: Vector2) -> Vector2:
 	"""the nearest dry place round p, on the side of the trail first"""
 	var best := Vector2.INF

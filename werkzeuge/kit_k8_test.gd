@@ -438,6 +438,9 @@ func _ritz() -> void:
 		c({"do": "eingabe", "ziel": [hin.x, hin.z], "run": true, "sprung": i % 25 == 20, "aktion": i % 40 == 30, "s": 0.2})
 		await process_frame
 		_schauen()
+	c({"do": "eingabe", "mv": [0, 0], "s": 0.05})
+	await _warte(func(): return false, 30)
+	pruef(k.figur.zustand == "boden" and G.hoehe(tal().x, tal().y) - G.boden(tal().x, tal().y) < 0.55, "Vom Fuss der Wand rutscht man wieder herunter (%.2f m über dem Boden)" % (G.hoehe(tal().x, tal().y) - G.boden(tal().x, tal().y)))
 	pruef(tal().distance_to(O.ort("ritz_tor_aus")) > 9.0, "Das Tor ist noch zu (%s)" % str(tal().round()))
 	await geh(R._steh, 1.0)
 	await _frames(6)

@@ -1211,18 +1211,21 @@ func _wiese() -> void:
 				bx = (bx - no * bx.dot(no)).normalized()
 				var sc := rng.randf_range(0.75, 1.3) * (0.7 + 0.5 * smoothstep(0.8, 2.6, pf)) * (1.0 + 0.45 * _nz.get_noise_2d(x * 1.5, z * 1.5))
 				var xf := Transform3D(Basis(bx * sc, no * sc * rng.randf_range(0.85, 1.35), bx.cross(no).normalized() * sc), Vector3(x, hy - 0.02, z))
-				if r2 < 0.6 and pf > 1.4:
+				var knapp := _kurz_gras(p)
+				if knapp:
+					xf.basis = xf.basis.scaled(Vector3.ONE * 0.38)
+				if r2 < 0.6 and pf > 1.4 and not knapp:
 					hoch.append(xf)
 					hc.append(c)
 				else:
 					kurz.append(xf)
 					kc.append(c)
-				if rng.randf() < _blumen_k(p, s) * (0.42 if pf > 1.1 else 0.1):
+				if not knapp and rng.randf() < _blumen_k(p, s) * (0.42 if pf > 1.1 else 0.1):
 					var v := 0 if _nz2.get_noise_2dv(p * 0.25) > 0.05 else (1 if _nz.get_noise_2dv(p * 0.9) > 0.0 else 2)
 					bl[v].append(Transform3D(Basis(Vector3.UP, rot).scaled(Vector3.ONE * rng.randf_range(0.95, 1.6)), Vector3(x + 0.2, G.boden(x + 0.2, z) - 0.02, z)))
 	# grass and flowers on the ledges of the walls
 	for a in _absaetze:
-		if not lite and G.dunkel(Vector2(a[0].x, a[0].z)) < 0.02 and rng.randf() < (0.55 if not a[3] else 0.8):
+		if not lite and G.dunkel(Vector2(a[0].x, a[0].z)) < 0.02 and not _kurz_gras(Vector2(a[0].x, a[0].z)) and rng.randf() < (0.55 if not a[3] else 0.8):
 			var no: Vector3 = a[1]
 			var rot := rng.randf() * TAU
 			var bx := Vector3(cos(rot), 0, sin(rot))
@@ -1236,6 +1239,18 @@ func _wiese() -> void:
 		_mm(Streu.flowers_mesh(v), bl[v], Streu.flower_mat(m), weit)
 	info_d["bueschel"] = hoch.size() + kurz.size()
 	info_d["blumen"] = bl[0].size() + bl[1].size() + bl[2].size()
+
+
+func _kurz_gras(p: Vector2) -> bool:
+	"""places where one must see somebody low on the ground: Maggie's ledge (from where one comes up to a little behind her), the
+	edge of the bridge where Lia kneels"""
+	if p.distance_to(O.ort("bruecke_griff")) < 3.2:
+		return true
+	var a: Vector2 = O.ort("band_zu")
+	var b: Vector2 = O.ort("band_maggie")
+	if absf(p.x - b.x) > 12.0 or absf(p.y - b.y) > 16.0:
+		return false
+	return Geometry2D.get_closest_point_to_segment(p, a, b + (b - a).normalized() * 2.0).distance_to(p) < 1.6
 
 
 func _blumen_k(p: Vector2, s: float) -> float:

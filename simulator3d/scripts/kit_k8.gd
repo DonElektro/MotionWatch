@@ -578,6 +578,7 @@ func tick(dt: float, ein: Dictionary) -> Dictionary:
 	_lampe_tick()
 	if laufende() != null:
 		return schauen_nur(ein)
+	_vom_fels()
 	ein = _klettern_tick(dt, ein)
 	if ein.has("mv") and kit.figur.zustand == "boden":
 		ein["mv"] = _an_der_wand(ein["mv"], par.tal_von(p))
@@ -587,6 +588,24 @@ func tick(dt: float, ein: Dictionary) -> Dictionary:
 func schauen_nur(ein: Dictionary, umschauen := true) -> Dictionary:
 	"""the input without any movement (looking round stays)"""
 	return _nur_schauen(ein, umschauen)
+
+
+func _vom_fels() -> void:
+	"""jumped onto the foot of a wall: kit_figur.gd takes the way down for an edge («only with a jump») and one stood there, stuck
+	(29.12.2026, beside the gate) - the rock does not carry, one slides off to the side of the valley"""
+	var f = kit.figur
+	if f.zustand != "boden":
+		return
+	var p: Vector2 = par.tal_von(f.pos())
+	if G.abstand(p.x, p.y) >= 0.25 or G.hoehe(p.x, p.y) - G.boden(p.x, p.y) < 0.5:
+		return
+	var n := G.grad_d(p, 0.6)
+	f._absprung = {"p": f.pos(), "top": f.y, "ding": ""}
+	f._ansatz = {}
+	f._flug = {}
+	f.vh = Vector3(n.x, 0, n.y) * 1.8
+	f.vy = 0.0
+	f.geh_zu("luft")
 
 
 func _nur_schauen(ein: Dictionary, umschauen: bool) -> Dictionary:
