@@ -635,7 +635,7 @@ func _waende() -> void:
 	pruef(raus == 0, "Niemand kommt über die Wand (%d Versuche, tiefster Punkt im Fels %.2f m)" % [n, -weit])
 
 
-var _abzweig := Vector2.ZERO                                # where _reise() left the trail
+var _rueckweg := []                                        # from the goal of _reise() back to the trail
 
 
 func _reise(ziel: Vector2) -> bool:
@@ -643,6 +643,13 @@ func _reise(ziel: Vector2) -> bool:
 	var hier := [k.szene_i, k.schritt_i]
 	var i0: int = k.k3.naechst_auf(G.pfad, tal())
 	var i1: int = k.k3.naechst_auf(G.pfad, ziel)
+	var L2 := []                                             # a goal in the passage between the lanes: in at its mouth
+	var R: PackedVector2Array = k.k3.routen[3]
+	var j: int = k.k3.naechst_auf(R, ziel)
+	if j > 3 and ziel.distance_to(R[j]) + 1.0 < ziel.distance_to(G.pfad[i1]):
+		i1 = k.k3.naechst_auf(G.pfad, R[0])
+		for q in range(3, j, 3):
+			L2.append(R[q])
 	var i := i0
 	while i != i1:
 		i = mini(i + 4, i1) if i1 > i else maxi(i - 4, i1)
@@ -652,8 +659,10 @@ func _reise(ziel: Vector2) -> bool:
 			return [k.szene_i, k.schritt_i] != hier
 		if [k.szene_i, k.schritt_i] != hier or k.k3.laufende() != null:
 			return true
-	_abzweig = tal()
-	return await geh(ziel, 1.0)
+	_rueckweg = L2.duplicate()
+	_rueckweg.reverse()
+	_rueckweg.append(G.pfad[i1])
+	return await linie(L2) and await geh(ziel, 1.0)
 
 
 func _richtung(d: Vector3, vor: float, rechts := 0.0) -> Dictionary:
@@ -745,7 +754,7 @@ func _geschichte() -> void:
 			await _warte(func(): return [k.szene_i, k.schritt_i] != hier or k.phase == "film", 60)
 		elif b == "aktion:ritz_tor":
 			for z in ["ritz_1", "ritz_2", "ritz_3"]:
-				ok = ok and await _reise(O.ort(z)) and await _tun(z) and await geh(_abzweig, 1.4)
+				ok = ok and await _reise(O.ort(z)) and await _tun(z) and await linie(_rueckweg)
 			ok = ok and await _reise(k.k3.ritz._steh)
 			await _frames(4)
 			await druck()
