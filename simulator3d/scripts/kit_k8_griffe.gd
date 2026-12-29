@@ -78,7 +78,7 @@ func _masse() -> void:
 	var st: Vector3 = G[n]                                    # the edge above the last hold
 	st.y = _oben_p.y + 0.02
 	_kante = st + d * _wand_ab(st - Vector3(0, 0.3, 0))
-	_kante.y = boden(_kante + d * 0.5)
+	_kante.y = _oben_p.y
 
 
 func _welt_fehlt() -> bool:
@@ -86,7 +86,10 @@ func _welt_fehlt() -> bool:
 
 
 func _wand_ab(p: Vector3) -> float:
-	"""m from p towards the wall until the rock is as high as p"""
+	"""m from p towards the wall to the rock face (O.wand_x: what one sees leans out before the ground of the game)"""
+	var h := p.y - _fuss.y
+	if h > 0.15 and orte().has_method("wand_x"):
+		return maxf(0.0, float(orte().wand_x(h)) - tal(p).x)
 	var m := 0.0
 	while m < 2.5:
 		if boden(p + d * m) >= p.y:
@@ -201,10 +204,17 @@ func _tick(dt: float, ein: Dictionary) -> Dictionary:
 			if t > FALL_S:
 				_sturz()
 		"oben":
-			if str(f.zustand) == "boden":
-				_fertig()
-				return nur_schauen(ein)
-			if t > 5.0:
+			if str(f.zustand) in ["boden", "luft"] or t > 5.0:   # two steps in from the edge: there the ground begins
+				_nehmen()
+				_von_p = f.pos()
+				_von_p.y = _oben_p.y
+				_phase("hinein")
+		"hinein":
+			var w := flach(_oben_p - _von_p).length() / 1.5
+			var u := clampf(t / maxf(w, 0.1), 0.0, 1.0)
+			figur_an(_von_p.lerp(_oben_p, u), d, 1.5, dt)
+			_ik = {}
+			if u >= 1.0:
 				_lassen(_oben_p, d)
 				_fertig()
 	return nur_schauen(ein)
