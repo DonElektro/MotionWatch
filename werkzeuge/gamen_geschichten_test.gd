@@ -89,6 +89,8 @@ func liste(F: Array) -> String:
 func frei(wo: String, mitte := true) -> void:
 	"""nichts übereinander, nichts ausserhalb, die Mitte frei"""
 	var F := felder(root, [])
+	if F.is_empty():
+		print("     leer: Maggie %s, Bild %s, Ebene %s" % [m.maggie.phase, m.maggie._hud != null and m.maggie._hud.visible, m.maggie._layer != null and m.maggie._layer.visible])
 	var s := Vector2(root.size)
 	var kern := Rect2(s * 0.25, s * 0.5)
 	var schlecht := []
@@ -170,7 +172,7 @@ func pause(wo: String, karte: Callable, knopf: Button, punkte: Array) -> void:
 	await klick(knopf)
 	await _warte(0.4)
 	var p = karte.call()
-	pruef(p != null and is_instance_valid(p) and p.has_method("zurueck") and p.is_visible_in_tree(), wo + ": «II» öffnet die Pause", p)
+	pruef(p != null and is_instance_valid(p) and p.has_method("zurueck") and p.is_visible_in_tree(), wo + ": «II» öffnet die Pause", [p, knopf.is_visible_in_tree(), m.maggie.phase, root.gui_get_hovered_control()])
 	if p == null or not p.has_method("zurueck"):
 		return
 	pruef(not knopf.is_visible_in_tree(), wo + ": in der Pause ist «II» weg")
