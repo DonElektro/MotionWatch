@@ -174,6 +174,7 @@ func _register_controls() -> void:
 		sc.append([s, main.Scenes.name_of(s)])
 	var ex := {"expert": true}
 	main.add_control("select", "scene", "Szene", func(): return Worlds.world_of(main.scene), func(v): main.platz_laden(v), "Szene", {"options": sc})
+	main.add_control("toggle", "laden_zu", "Fenster nach dem Laden schliessen", func(): return main.laden_zu, func(v): main.laden_zu = bool(v), "Szene")   # Nr. sim-59
 	main.add_control("slider", "jahr_tag", "Jahreszeit", func(): return clampi(main.day_of_year(), 1, 365), func(v): main.set_jahrestag(int(v)), "Szene",
 			{"min": 1, "max": 365, "step": 1, "tip": "Sonne, Tageslänge, Pflanzen, Schnee und Belegung"})   # Nr. sim-58, ersetzt die Monatsliste
 	main.controls[-1]["zeige"] = func(v): return main.jahreszeiten.tag_text(int(v)) if main.jahreszeiten != null else ""
@@ -845,7 +846,10 @@ func _ui_control(parent: Control, c: Dictionary) -> void:
 			for o in c.extra.options:
 				ob.add_item(o[1])
 				ob.set_item_metadata(ob.item_count - 1, o[0])
-			ob.item_selected.connect(func(idx): c["set"].call(ob.get_item_metadata(idx)))
+			ob.item_selected.connect(func(idx):
+				main.am_pc_gewaehlt = true
+				c["set"].call(ob.get_item_metadata(idx))
+				main.am_pc_gewaehlt = false)
 			hb.add_child(ob)
 			parent.add_child(hb)
 			Kacheln.feld(hb, "zeile")

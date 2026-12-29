@@ -22661,6 +22661,12 @@
   "it": "Finestra con tenda (la TV tremola)",
   "rm": "Fanestra cun cortina (la televisiun sbrigliescha)"
  },
+ "Fenster nach dem Laden schliessen": {
+  "en": "Close the window after loading",
+  "fr": "Fermer la fenêtre après le chargement",
+  "it": "Chiudi la finestra dopo il caricamento",
+  "rm": "Serrar la fanestra suenter chargiar"
+ },
  "Fenster zeigen": {
   "en": "Show windows",
   "fr": "Afficher les fenêtres",

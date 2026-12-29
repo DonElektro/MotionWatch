@@ -15,6 +15,7 @@ extends Node3D
 ## Entdeckungen: main.entdecken.register() (Szene «ferienpark», ids «see.…»). Steuerung: {"action": "ferienpark", "do": "erleben"}.
 ## Lite: _lite() = Quality.lite() (wie bib_objekte.gd) - weniger Küken, keine Tropfen, ein Rauch statt drei.
 
+const Laden = preload("res://scripts/laden.gd")       # der Herzschlag beim Laden (Nr. sim-59)
 const T = preload("res://scripts/i18n.gd")
 const Bib = preload("res://scripts/bib_objekte.gd")
 
@@ -60,6 +61,7 @@ func setup(fp_) -> void:
 			Zelt.new(self), Grill.new(self), Angler.new(self), Schlafwandler.new(self), Verstecken.new(self), Yoga.new(self),
 			Gluehwurm.new(self), Bibliothek.new(self), Wanderzwerg.new(self), Schnecken.new(self), Schatz.new(self)]:
 		v.build()
+		Laden.puls()
 		vigs.append(v)
 		by_id[v.id] = v
 	_register()

@@ -1,6 +1,37 @@
 {
- "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0 bis 3.146.0: zum Korrekturlesen.",
+ "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0 bis 3.147.0: zum Korrekturlesen.",
  "sim": {
+  "3.147.0": {
+   "punkte": [
+    {
+     "id": "szene_laden",
+     "ziel": {
+      "sim_einstellung": "laden_zu"
+     },
+     "name": {
+      "de": "Szene laden",
+      "en": "Loading a scene",
+      "fr": "Charger une scène",
+      "it": "Caricare una scena",
+      "rm": "Chargiar ina scena"
+     },
+     "text": {
+      "de": "Szene laden: Ein Herzschlag zeigt, dass die neue Szene geladen wird. Danach schliesst das Fenster von selbst, das lässt sich abstellen.",
+      "fr": "Charger une scène : un battement de cœur montre que la nouvelle scène se charge. Ensuite, la fenêtre se ferme toute seule ; cela peut être désactivé.",
+      "it": "Caricare una scena: un battito mostra che la nuova scena si sta caricando. Poi la finestra si chiude da sola; si può disattivare.",
+      "rm": "Chargiar ina scena: In batticor mussa che la nova scena vegn chargiada. Suenter sa serra la fanestra da sasez, quai po vegnir deactivà.",
+      "en": "Loading a scene: a heartbeat shows that the new scene is loading. Then the window closes by itself; you can turn this off."
+     },
+     "link": {
+      "de": "Zur Szene ›",
+      "en": "To the scene ›",
+      "fr": "Vers la scène ›",
+      "it": "Alla scena ›",
+      "rm": "Tar la scena ›"
+     }
+    }
+   ]
+  },
   "3.146.0": {
    "punkte": [
     {
