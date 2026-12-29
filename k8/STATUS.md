@@ -1,8 +1,8 @@
-Zeit: 29.12. 13:23
+Zeit: 29.12. 13:48
 Teil: Kapitel 8
 Ampel: 🟡
-Prozent: 68
-Macht gerade: Tal fertig, Stimmen werden auf GitHub erzeugt, letzte Prüfung der Szenen läuft
+Prozent: 75
+Macht gerade: alle Teile zusammengeführt, ein Fehler am Rätsel-Tor wird behoben, Stimmen zur Hälfte drin
 Fertig: 29.12. 19:00–01:00, Unsicherheit gross (erste Schätzung, noch keine eigenen Messwerte)
 Assistenten: 1
 Wartet auf Besitzer: nichts
