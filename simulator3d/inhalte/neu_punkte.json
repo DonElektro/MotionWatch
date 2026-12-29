@@ -1,6 +1,37 @@
 {
- "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0 bis 3.148.0: zum Korrekturlesen.",
+ "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0 bis 3.149.0: zum Korrekturlesen.",
  "sim": {
+  "3.149.0": {
+   "punkte": [
+    {
+     "id": "ruhiger_start",
+     "ziel": {
+      "sim_einstellung": "besuch_stufe"
+     },
+     "name": {
+      "de": "Wie viel los ist",
+      "en": "How busy it is",
+      "fr": "Animation",
+      "it": "Quanto movimento c'è",
+      "rm": "Quant ch'i va e vegn"
+     },
+     "text": {
+      "de": "Der Simulator startet aufgeräumt im Stil «Liste» und mit ruhigen Szenen. Direkt unter der Szene wählst du Ruhig, Normal oder Belebt. Der Ton ist auch im Browser wieder da.",
+      "fr": "Le simulateur démarre dans le style clair «Liste» et avec des scènes calmes. Juste sous la scène, tu choisis Calme, Normal ou Animé. Le son est aussi de retour dans le navigateur.",
+      "it": "Il simulatore parte nello stile ordinato «Elenco» e con scene tranquille. Subito sotto la scena scegli Tranquillo, Normale o Animato. Anche nel browser l’audio è tornato.",
+      "rm": "Il simulatur cumenza en il stil «Glista» e cun scenas quietas. Gist sut la scena tschernas ti Quiet, Normal u Animà. Il tun è er puspè qua en il navigatur.",
+      "en": "The simulator starts tidy in the «List» style and with calm scenes. Right below the scene you choose Calm, Normal or Busy. Sound is back in the browser too."
+     },
+     "link": {
+      "de": "Zur Szene ›",
+      "en": "To the scene ›",
+      "fr": "Vers la scène ›",
+      "it": "Alla scena ›",
+      "rm": "Tar la scena ›"
+     }
+    }
+   ]
+  },
   "3.148.0": {
    "punkte": [
     {
