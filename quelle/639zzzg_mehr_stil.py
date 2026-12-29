@@ -2222,7 +2222,6 @@ MS_CSS = r"""<style id="ms-css">
 /* several topics in one window (rain, wind, low light; the two LEDs) */
 #ms-page .ms-teile>details>summary{display:none!important}#ms-page .ms-teile>details.sub{display:block!important;border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:12px 14px;margin:0}
 #ms-page .ms-th{display:flex;align-items:center;gap:8px;margin:18px 4px 8px;font-size:15px;font-weight:700}#ms-page .ms-th:first-child{margin-top:2px}#ms-page .ms-th .ms-st{margin-left:auto;font-size:13px;font-weight:400;color:var(--mut)}
-html.mw-apple #ms-page .ms-teile>details.sub{border:0;border-radius:12px}html.mw-apple.mw-kacheln #ms-page .ms-teile>details.sub{background:transparent;padding:0}
 main.simp.ms-one{grid-template-columns:minmax(0,1fr)}main.simp.ms-one>*{grid-column:1/-1}
 .ms-hidebox{position:absolute!important;left:-10000px!important;top:0!important;width:360px!important;visibility:hidden!important;pointer-events:none!important}
 #ms-page{display:none}.ms-pg>#ms-page{display:block}.ms-pg>*:not(#ms-page){display:none!important}
@@ -2356,15 +2355,16 @@ MS_JS = r"""<script>
   const MERGE = {"sec:Thermal camera": {ids: ["th:alarm", "th:view", "th:cam"]},                     // (these three lie inside its card)
     "sec:Rain": {ids: ["sec:Wind", "sec:Low light"], ti: "Rain, wind, night", dk: "d:wetter"}, "sec:Status LED": {ids: ["sec:Charge LED"], ti: "Status & charge LED", dk: "d:leds"}};
   // the main switch of a topic (what stays when it is off) and its neighbours that work without it (they stay too while they are on)
-  // («Lautsprecher» is not in the list: its voices also speak in the browser, without a loudspeaker at the device)
+  // not in the list: «Lautsprecher» (its voices also speak in the browser, without a loudspeaker at the device) and «Cloud & Modell» (the chat
+  // with Claude uses address, key and costs there without this switch). «#id» = a switch of its own without data-key («Powermodus»)
   const HS = {"sec:Automatic head movement": [["kopf_on"]], "sec:Patrol": [["patrol"]], "sec:Recording": [["record"], ["loop_on", "snapshot_on_person"]], "sec:Timelapse": [["timelapse_on"]],
     "sec:Window to the past": [["zf_on"]], "sec:Detection": [["detection_on"]], "sec:AI detection": [["ai_enabled"]], "sec:Thermal camera": [["thermal_alarm", "thermal_on"]],
     "sec:Vehicle filter": [["car_filter"]], "sec:Rain": [["rain_auto", "rain_mode"]], "sec:Wind": [["wind_auto"]], "sec:Low light": [["lowlight_auto", "nightvision", "nightvision_auto"]],
     "sec:Auto-tune": [["auto_tune"]], "sec:Microphone": [["audio_in"]], "sec:Clap switch": [["clap_on"]], "sec:Bless you": [["sneeze_on"]],
     "sec:Wake-up alarm": [["wake_on"]], "sec:Status LED": [["led_on"]], "sec:Charge LED": [["cled_on"]], "sec:Extra display": [["stv_on"]],
     "sec:Buttons": [["btn_on"], ["xbtn1_on", "xbtn2_on", "xbtn3_on", "xbtn4_on"]], "sec:QR command cards": [["qrk_on"]], "sec:Marker cards": [["mk_on"]], relayset: [["relays_on"]],
-    "sec:Extra sensors": [["sens_on"]], "sec:Storm warning": [["storm_on"]], "sec:GPS module": [["gpsmod_on"]], "sec:Flipper Zero": [["flipper_on"]], "sec:Power saving": [["eco_on"], ["sleep_mode"]],
-    "sec:Solar panel": [["solar_on"]], "sec:MQTT / Home Assistant": [["mqtt_on"]], "sec:Guide": [["fuehrer_on"]], "z:cloud": [["blinki_cloud_on"]], ["sec:File " + "ex" + "change"]: [["tausch_on"]],
+    "sec:Extra sensors": [["sens_on"]], "sec:Storm warning": [["storm_on"]], "sec:GPS module": [["gpsmod_on"]], "sec:Flipper Zero": [["flipper_on"]], "sec:Power saving": [["eco_on", "#pr-turbo"], ["sleep_mode"]],
+    "sec:Solar panel": [["solar_on"]], "sec:MQTT / Home Assistant": [["mqtt_on"]], "sec:Guide": [["fuehrer_on"]], ["sec:File " + "ex" + "change"]: [["tausch_on"]],
     "sec:Notifications": [["notify_on"]], "sec:Deterrence": [["deter_person_act", "deter_big_act", "deter_small_act", "deter_warm_act"], ["deter_always"]], report: [["report_on"], ["weekrep_on", "diary_on"]],
     "sec:Theft protection": [["tamper_on", "tamper_motion", "tamper_power"]], "sec:Reference scan": [["refscan_on_arm", "refscan_every"]], "sec:Backup": [["backup_type"]], "sec:Guests expected": [["gl_on"]]};
   const FACH = PAGE === "settings" || PAGE === "protect";
@@ -2528,7 +2528,7 @@ MS_JS = r"""<script>
     weg.forEach(m => { const el = m.el, x = m.x; if (!page.contains(el)) return; const z = zustand(x.id, d, false), h = HS[x.id];
       if (m.st) zeig(m.st, z, "ms-st");
       const zu = !!(z && z[2] && h && !m.ganz); let n = 0;
-      if (zu) { [[h[0], true], [h[1] || [], false]].forEach(([ks, immer]) => ks.forEach(k => { const q = el.querySelector('[data-key="' + k + '"]'), w = q && (q.closest("label.row, .sl, .row") || q);
+      if (zu) { [[h[0], true], [h[1] || [], false]].forEach(([ks, immer]) => ks.forEach(k => { const q = el.querySelector(k[0] === "#" ? k : '[data-key="' + k + '"]'), w = q && (q.closest("label.row, .sl, .row") || q);
           if (!w || !el.contains(w)) return; const on = immer || an_(d[0][k]); w.classList.toggle("ms-haupt", on); if (on && immer) n++;
           for (let p = on ? w.parentElement : null; p && p !== el; p = p.parentElement) if (p.tagName === "DETAILS" && !p.open) p.open = true; }));
         if (n && !el.querySelector(":scope > .ms-satz")) el.appendChild(E("p", "ms-satz", tr("Switch it on to see all settings – your values stay saved."))); }

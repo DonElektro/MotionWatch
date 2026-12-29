@@ -91,6 +91,9 @@ def teil_kurz(pg, base, req):
     for v, haupt, rest in KURZ:
         f = oeffnen(pg, v); da = pg.evaluate("k => !!document.querySelector('#ms-page [data-key=\"' + k + '\"]')", rest)
         pruef(f["auf"] and f["st"] == "aus" and f["keys"] == [haupt] and f["satz"] == 1 and da, "aus = kurz: %s zeigt nur %s und einen Satz (%s)" % (v, haupt, f["keys"])); zu(pg)
+    oeffnen(pg, "sec:Power saving"); pruef(pg.locator("#pr-turbo").is_visible(), "Stromsparen aus: der eigene Schalter «Powermodus» bleibt da"); zu(pg)
+    for v, k in (("sec:Loudspeaker", "voice_mode"), ("z:cloud", "blinki_cloud_key")):
+        f = oeffnen(pg, v); pruef(k in f["keys"], "%s ist auch aus ganz da (wirkt ohne den Schalter)" % v); zu(pg)
     # the values stay, the row stays under the finger
     req("/api/set", {"key": "patrol_dwell", "value": 9, "lang": "de"}); laden(pg, base + "/settings"); oeffnen(pg, "sec:Patrol")
     pg.locator('#ms-page [data-key="patrol"] input').click(); pg.wait_for_timeout(600); f = pg.evaluate(FENSTER)
