@@ -4,14 +4,14 @@ Ampel: 🟡
 Prozent: 80
 Macht gerade: Paket Gamen in zweiter Prüfung auf GitHub, Menüs als Seiten im Bau
 Fertig: 29.12. 17:30–19:00, Unsicherheit mittel
-Assistenten: 3
+Assistenten: 4
 Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
 Modus: Manuell
-Danach: Menüs als Seiten (sim-63), dann Schalter «Tablet» mit Zusatz (sim-64, sim-65)
+Danach: Menüs als Seiten (sim-63), dann Schalter «Tablet» und SpaceMouse im Spiel (sim-64, sim-65, sim-66)
 Zusammengefasst: 2
-Freigabe: übernommen, Nr. sim-61, sim-62, sim-63, sim-64, sim-65
+Freigabe: übernommen, Nr. sim-61, sim-62, sim-63, sim-64, sim-65, sim-66
 Teile: Start (sim-61) | 100 | 29.12. 14:17
 Teile: Knopf Gamen (sim-62) | 94 | 29.12. 17:30–19:00
 Teile: Menüs als Seiten (sim-63) | 55 | offen

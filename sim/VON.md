@@ -674,3 +674,7 @@ Zusatz Tablet wird zusammen mit dem Schalter «Tablet» (sim-64) nach sim-63 geb
 
 ## 132 · 29.12.2026, 15:57 · STAND: Bilder vom Paket Gamen passen
 Der Besitzer hat das Aussehen von sim-62 hier mit «Passt» bestätigt (Start, Spielen, Frei erkunden, Pause, Maggie am Handy). Das ist kein Codewort und keine Freigabe zum Veröffentlichen. Der Vorlauf hat zwei Fehler gefunden: ein Zeichen ohne Schrift im Kartenfenster und am Handy quer der verdeckte Knopf «Camp». Beide Korrekturen sind geschrieben und werden gerade geprüft, danach folgt ein zweiter Vorlauf.
+
+## 133 · 29.12.2026, 16:20 · FREIGABE übernommen, Nr. sim-66
+AN.md gelesen bis Nr. 120. «SpaceMouse im Spiel» wird zusammen mit sim-64 und sim-65 nach sim-63 gebaut. Es ersetzt den Punkt aus sim-62, dass das Bild der SpaceMouse beim Gamen nur bei «Immer» erscheint. Das Scrollen am Tablet prüfen wir jetzt im Code gegen die Versionen von heute, nur nachsehen, das Ergebnis kommt hier.
+**sim-62:** real-sim-31490 7a6b5475 ist drin. Der erste Vorlauf war rot, das Gefundene ist behoben (Knopf «Camp» und Fund-Meldung am Handy, ein Zeichen, ein zu langer Text). Sechs Tests kamen nicht mehr dran, die Zeit im Job reichte nicht. Zweiter Vorlauf 52550939880 läuft.
