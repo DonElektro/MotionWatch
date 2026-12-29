@@ -459,13 +459,8 @@ func _bilder() -> void:
 		await _foto(g[0] + "_schnellzugriff")
 		UI.set_open(karte("Wetter"), true)
 		await _foto(g[0] + "_wetter")
-		for b in main.sub_bodies:
-			if S.eltern(b) != null and S.eltern(b).has_meta("wrap") and S._zeile(b).visible and S._zeile(S.eltern(b)).visible:
-				UI.set_sub_open(b, true)
-				break
-		await _foto(g[0] + "_teil_im_teil")
-		UI.set_sub_open(main.testen_measure, true)
-		await _foto(g[0] + "_testen")
+		UI.set_sub_open(main.sub_bodies.filter(func(x): return x.has_meta("mehr") and x.get_meta("title") == "Mehr Wetter")[0], true)
+		await _foto(g[0] + "_mehr_wetter")
 		main.search_in.text = "wind"
 		main._search("wind")
 		await _foto(g[0] + "_suche")
