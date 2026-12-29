@@ -93,8 +93,9 @@ func _start() -> void:
 		_f("Esc auf der Startkarte: phase %s statt pause" % st.phase)
 	elif is_instance_valid(card) and card.visible:
 		_f("Esc: die Startkarte liegt noch sichtbar unter der Pause")
-	if st._card == null or _xbtn(st._card) == null:
-		_f("Pause ohne «× Beenden»")
+	var ende: Control = st._card.find_child("beenden", true, false) if st._card != null else null   # Nr. sim-62: überall dieselbe Pause
+	if ende == null or not ende.is_visible_in_tree():
+		_f("Pause ohne «Beenden»")
 	await _esc()
 	if str(st.phase) != "intro" or st._card != card or not card.visible:
 		_f("Esc in der Pause: nicht zurück zur Startkarte (phase %s)" % st.phase)

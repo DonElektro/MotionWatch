@@ -37,6 +37,7 @@ extends Node
 
 const T = preload("res://scripts/i18n.gd")
 const UI = preload("res://scripts/ui_style.gd")
+const GA = preload("res://scripts/geschichten_anzeigen.gd")   # Nr. sim-62: beim «Gamen» nur zeigen, was nötig ist
 const Quality = preload("res://scripts/quality.gd")
 const Bergtal = preload("res://scripts/bergtal.gd")
 const Actor = preload("res://scripts/actor.gd")
@@ -900,6 +901,7 @@ func _process(dt: float) -> void:
 	if _say_lbl != null:
 		_say_lbl.visible = now < _say_bis
 	_tick_fog(dt)
+	_bild_gamen()
 	if paused:
 		_bewege_alle_still(dt)
 		return
@@ -1642,6 +1644,29 @@ func _update_box() -> void:
 		"wanderstock":
 			_box_lbl.text = nm
 			_box_btn.text = T.t("Stampfen (B)")
+
+
+var _gamen_war := false
+
+
+func _bild_gamen() -> void:
+	"""Nr. sim-62: beim «Gamen» steht der Kasten nur da, wenn man das Schutzding hat oder Gefahr nah ist; der Satz über dem Tipp"""
+	var an: bool = story != null and story.has_method("_gamen") and story._gamen()
+	if _box == null or (not an and not _gamen_war):
+		return
+	_gamen_war = an
+	var b: float = story._bild_b() if an else 1600.0
+	var hat: bool = schutz_hat(str(SCHUTZ[region]))
+	_box.visible = not an or (str(story.phase) in story.WALK and ((hat and GA.finger(main))
+			or GA.zeigt(main, "schutz", {"wert": "da" if hat or _stufe > 0 else "", "wichtig": _stufe > 0})))
+	var hoch: float = 130.0 if not an else (344.0 if b < 600.0 else 260.0) + story._unten_h()
+	var br: float = minf(330.0, b * 0.5 - 12.0)
+	_say_lbl.offset_left = -br
+	_say_lbl.offset_right = br
+	_say_lbl.offset_top = -hoch
+	_say_lbl.offset_bottom = -hoch + 50.0
+	if an:                                                # Handy hoch: der Text bricht um, nichts ragt hinaus
+		_box_lbl.add_theme_font_size_override("font_size", 13 if b < 600.0 else 15)
 
 
 func _say(text: String, secs := 4.0) -> void:
