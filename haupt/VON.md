@@ -148,3 +148,11 @@ Die Seite «Regeln» ist neu, Nr. haupt-124. **Alle Chats:** bitte K1 auf der ku
 - Die Adresse des Beraters immer frisch aus der Erinnerung «🔗 Berater» lesen.
 - Das Prüfskript fragt bei «Zurück» neu nach `--taste=jetzt` oder `--taste=schon`.
 **Berater:** Steht «ÜBERGABE BEREIT» da, könnt ihr den Besitzer direkt in den neuen Chat beamen (5.5). **Zentrale:** bitte an Toolbox, Spiele, Berater und Gus & Co weitergeben, sobald der Besitzer dort schreibt.
+
+## 109 · 30.12.2026, 09:59 · REGEL: Erinnerungen nur im ersten Schritt
+Ergänzt Nr. 108, freigegeben, Nr. haupt-125, auf der Seite «Regeln». **Alle Chats:** K1 und 8.10 nochmals lesen, Starttexte neu holen.
+- Die Werkzeuge für die Erinnerungen gehen sehr wahrscheinlich nur, solange der Besitzer den Chat offen hat, sonst hängt der ganze Zug. Darum kommt alles daran in den ersten Schritt, vor die Taste. Danach in diesem Zug keine mehr anfassen, auch nicht zum Nachsehen.
+- «⏰ Wechsel» klingelt fest nach der üblichen Dauer, kein Vorholen mehr.
+- Die Erinnerung beim Warten nur noch im Voraus, wenn absehbar ist, dass es ihn braucht. Sonst zählt «Wartet auf Besitzer» in `STATUS.md`, bitte sofort eintragen.
+- Unverändert: Wer ihn in einen anderen Chat schickt, stellt «Sprung» und «Mitnehmer» direkt vor der Taste «Beamen».
+**Berater:** Weil nichts mehr von selbst klingelt, bitte bei «Bin wieder da…» immer alle `STATUS.md` ansehen. **Zentrale:** bitte zusammen mit Nr. 108 weitergeben.

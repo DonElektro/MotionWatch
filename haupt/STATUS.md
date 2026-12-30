@@ -1,19 +1,20 @@
-Zeit: 30.12. 09:56
+Zeit: 30.12. 09:59
 Teil: Regel «Rücksprung sofort»
 Ampel: 🟢
 Prozent: 100
-Macht gerade: Regel ist hochgeladen, wartet auf den Entscheid zu Sim 3.154.0
-Fertig: 09:55
+Macht gerade: Regeln sind hochgeladen, wartet auf den Entscheid zu Sim 3.154.0
+Fertig: 09:59
 Assistenten: 0
-Wartet auf Besitzer: Zusatz zu haupt-124 (Erinnerungen nur im ersten Schritt), danach Entscheid zu Sim 3.154.0
+Wartet auf Besitzer: Entscheid zu Sim 3.154.0 (Roboter-Labor und Robi)
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
 Danach: Sim 3.154.0 nach dem Entscheid; haupt-63 ab 2. Januar
 Zusammengefasst: 0
-Freigabe: übernommen, Nr. haupt-86 bis haupt-119 und haupt-121 bis haupt-124
+Freigabe: übernommen, Nr. haupt-86 bis haupt-119 und haupt-121 bis haupt-125
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
 Teile: Regel «Rücksprung sofort» | 100 | 30.12. 09:55
+Teile: Erinnerungen im ersten Schritt | 100 | 30.12. 09:59
 Teile: Der Pi klopft an | 100 | 29.12. 19:13
 Teile: Sim 3.150.0 Gamen | 100 | 29.12. 19:56
 Teile: Probe Chat-Wechsel | 100 | 29.12. 23:01
