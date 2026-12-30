@@ -13,7 +13,6 @@ func _init(bewegung) -> void:
 
 # ==== Querhang (Ring) =====================================================================================================
 var hang_an := true
-var hang_halt := 2.0                   # ° Neigung: ab hier halten die Füsse den Ring am Hang (er rollt weder davon noch bleibt er stecken)
 var hang_ab := 5.0                     # ° quer: ab hier dreht er talwärts mit …
 var hang_voll := 9.0                   # ° … ab hier ganz (der Fahrer lenkt nicht mehr)
 var hang_gier := 2.0                   # so viel mehr drehen die Füsse den Ring dabei
@@ -24,7 +23,8 @@ var hang_hoch := 0.0                   # m so viel höher hält er die Mitte (am
 var hang_luft := 0.01                  # m Luft dazu
 var hang_vor := 0.3                    # m so weit voraus spürt er den Hang
 var hang_hinauf := 5.0                 # ° steiler rollt er zum Aufklappen nicht mehr hinauf
-var hang_auf := 9.0                    # ° Neigung: steiler hielte er auch talwärts nicht, da klappt er auf und geht zu Fuss
+var hang_quer := 2.5                   # ° quer: weniger = er rollt gerade hinauf oder hinunter, da ist alles wie bisher
+var hang_auf := 6.5                    # ° Neigung: steiler hält er sich nicht sicher (gemessen), da klappt er auf und geht zu Fuss
 var hang_schraeg := 30.0               # ° so schräg liegt er am Hang schon fast: auch dann
 var hang_zeit := 1.5                   # s, in denen er sich streckt
 var aufgeklappt := 0                   # so oft
@@ -83,12 +83,12 @@ func hang(dt: float, rs: Dictionary, dv: float, tv: float) -> Vector2:
 		g = vorn
 	var quer := rad_to_deg(atan(g.y)) if is_finite(g.x) else 0.0
 	var steil_g := rad_to_deg(atan(g.length())) if is_finite(g.x) else 0.0
-	var soll := smoothstep(hang_halt, hang_ab + 1.0, steil_g)
+	_hang_t = 3.0 if steil_g > hang_ab and absf(quer) > hang_quer else maxf(0.0, _hang_t - dt)   # straight up or down a ramp: as before
+	var soll := smoothstep(hang_ab, hang_voll, steil_g) if _hang_t > 0.0 else 0.0
 	var lenk := smoothstep(hang_ab, hang_voll, absf(quer))
 	hang_k = move_toward(hang_k, soll, dt * (3.0 if soll > hang_k else 1.0))
 	hang_hoch = hang_k * (b.ring_target() * (sqrt(1.0 + g.length_squared()) - 1.0) + hang_luft) if is_finite(g.x) else 0.0
 	var schraeg: float = absf(rs["lean"])
-	_hang_t = 3.0 if steil_g > hang_ab else maxf(0.0, _hang_t - dt)
 	if b.mode == "ablauf":                                    # he rolls the latch to the top before he opens
 		if _hang_t > 0.0 and schraeg > hang_schraeg:
 			b.seq[0] = {"t": 1.5, "pose": b.pose("ring")}      # falling over: lie down first, then open flat
@@ -97,7 +97,7 @@ func hang(dt: float, rs: Dictionary, dv: float, tv: float) -> Vector2:
 		if berg.x < 0.0:
 			berg = -berg                                       # (along the slope line, down or up, whatever is closer)
 		return Vector2(dv, clampf(atan2(-berg.y, berg.x) / 0.5, -1.0, 1.0) * hang_k)
-	if steil_g > hang_auf or (_hang_t > 0.0 and schraeg > hang_schraeg):
+	if _hang_t > 0.0 and (steil_g > hang_auf or schraeg > hang_schraeg):
 		var steiler: bool = is_finite(vorn.x) and is_finite(hier.x) and vorn.length() > hier.length() + 0.02
 		aufklappen(schraeg > hang_schraeg, steiler, dirv, rad_to_deg(atan(g.x * dirv)))
 		return Vector2.ZERO
@@ -135,7 +135,7 @@ func aufklappen(sofort: bool, steiler: bool, dirv: float, hinauf: float) -> void
 			gerade["hy%d%s" % [i, sd]] = 0.0
 			gerade["hp%d%s" % [i, sd]] = 0.0
 			gerade["kn%d%s" % [i, sd]] = 0.0
-	b.seq = ([{"t": 1.5, "pose": b.pose("ring")}] if sofort else [{"t": 9.0, "roll": rolle}]) + [{"t": 0.0, "do": "latch_off"}, {"t": hang_zeit, "pose": gerade}, {"t": 0.6, "pose": gerade}, {"t": 0.1, "fn": func(_t: float) -> Dictionary: return _auf(0, fahrt, ziel)}]
+	b.seq = ([{"t": 1.5, "pose": b.pose("ring")}] if sofort else [{"t": 6.0, "roll": rolle}, {"t": 8.0, "roll": -rolle}]) + [{"t": 0.0, "do": "latch_off"}, {"t": hang_zeit, "pose": gerade}, {"t": 0.6, "pose": gerade}, {"t": 0.1, "fn": func(_t: float) -> Dictionary: return _auf(0, fahrt, ziel)}]
 
 
 func _auf(versuch: int, fahrt: float, ziel) -> Dictionary:
