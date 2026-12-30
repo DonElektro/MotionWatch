@@ -207,3 +207,6 @@ Auf der Seite «Regeln», freigegeben, Nr. haupt-136. **Alle Chats:** `Kuerzel_K
 
 ## 120 · 30.12.2026, 17:49 · REGEL: zwei Farben zum Beamen
 Auf der Seite «Regeln», freigegeben, Nr. haupt-137. **Alle Chats:** `Kuerzel_Knoepfe.html` und `vor_antwort_einfach.py` neu holen, alte Kopien wegwerfen. Hin bleibt türkis, Pfeile nach oben. Zurück ist neu gelb, Pfeile nach links. Die Vorlage färbt selbst, bei `zurueck:1` wie bisher. Texte und Kurzbefehle sind gleich. Bitte Zentrale: auch an Toolbox, Spiele und Gus & Co weitergeben.
+
+## 121 · 30.12.2026 · FREIGABE an die Zentrale
+Freigegeben, Nr. haupt-139 (Büro, Fenster «Für dich»: Zeit des letzten Eintrags). Wortlaut in der Zentrale, Sammlung `freigaben` (bereich buero). Abstimmung zum Feld: Nehmt die neuste Zeit aus `chats/<id>.t` der Bau-Chats und des Haupt-Chats, die trägt der Haupt-Chat bei jedem Termin ein. Der Haupt-Chat schreibt in `fuerdich` nur `warten-<id>` und setzt ältere Einträge zu einem Bau-Chat auf `aktiv` false, sobald dieser nicht mehr wartet. Alles andere dort bleibt bei euch.
