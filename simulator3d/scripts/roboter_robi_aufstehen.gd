@@ -53,6 +53,12 @@ const FOLGEN := {
 		["geht in die Hocke", 1.86, 0.10, true, {"el": 70.0, "fk": 24.0, "fn": -10.7, "hx": 21.5, "hy": 37.1, "kn": -137.1, "sk": 27.0, "sx": 131.4, "tk": -56.4}],
 		["geht in die Hocke", 0.51, 0.00, true, {"el": 4.5, "fk": 43.4, "fn": -18.0, "hx": -2.1, "hy": 87.1, "kn": -123.8, "sk": 62.2, "sx": 113.8, "tk": -51.2}],
 	],
+	"kriechen": [
+		["schiebt sich weg", 0.67, 0.00, false, {"sx": 139.8, "sk": -26.0, "el": 11.8, "hy": 65.4, "kn": -87.5, "hx": 36.2, "hz": 22.1, "tk": 4.6, "fk": 16.0}],
+		["schiebt sich weg", 0.65, 0.00, false, {"sx": 143.5, "sk": 37.8, "el": 19.1, "hy": 43.3, "kn": -100.6, "hx": 32.1, "hz": 2.2, "tk": 2.5, "fk": 23.6}],
+		["schiebt sich weg", 0.66, 0.00, false, {"sx": 95.7, "sk": 31.1, "el": 33.1, "hy": 6.1, "kn": -20.2, "hx": 31.6, "hz": 1.2, "tk": -0.6, "fk": 3.3}],
+		["schiebt sich weg", 0.44, 0.00, false, {"sx": 66.2, "sk": -31.3, "el": 35.3, "hy": 18.5, "kn": -14.2, "hx": 13.1, "hz": -16.4, "tk": 0.3, "fk": -22.7}],
+	],
 	"drehen": [
 		["dreht sich zum Hang", 0.70, 0.00, false, {"sx+": 53.2, "sk+": -51.0, "el+": 19.7, "sx-": 109.4, "sk-": -55.1, "el-": 23.5, "hy+": 22.6, "hy-": -10.5, "kn+": -58.2, "kn-": -54.3, "hx+": 5.0, "hx-": 10.5, "tz": -1.4, "tk": -20.4, "fk": -12.9}],
 		["dreht sich zum Hang", 0.52, 0.00, false, {"sx+": 30.3, "sk+": 7.0, "el+": 16.4, "sx-": 129.7, "sk-": 4.5, "el-": 23.0, "hy+": 9.4, "hy-": -14.6, "kn+": -71.9, "kn-": -59.3, "hx+": 8.8, "hx-": 3.8, "tz": 26.2, "tk": 6.8, "fk": -19.2}],
@@ -76,6 +82,7 @@ var folge: Array = []
 var ist_bauch := false
 var hang := Vector2.ZERO             # Neigung des Bodens (°): längs (+ = steigt zum Kopf) und quer (+ = steigt nach rechts)
 var runden := 0
+var immer := ""                        # nur für den Suchlauf: diese Folge auf dem Bauch immer wiederholen
 var i := 0
 var t := 0.0
 var ruhig := 0.0
@@ -188,7 +195,11 @@ func _beginne() -> void:
 func _starte_folge(welche: String) -> void:
 	art = "folge"
 	ist_bauch = welche == "bauch"
-	if ist_bauch:
+	if ist_bauch and immer != "":
+		welche = immer
+		ist_bauch = false
+		runden += 1
+	elif ist_bauch:
 		_miss_hang()
 		if _muss_drehen():
 			welche = "drehen"
