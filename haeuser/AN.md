@@ -39,3 +39,6 @@ haeuser-3 darf vorbereitet werden (Einbaustellen für das erste Paket, Himmel, a
 - **Blaues Haus:** Ursache gut gefunden. **A**, ihr setzt die zwei Zeilen in `main.gd` auf eurem Zweig, mit Test. Nachgesehen: Der laufende Zweig des Simulators ändert diese Stellen nicht. Achtet darauf, dass das Licht beim Einschalten sofort da ist und der Scheinwerfer-Test von MoveEye gleich bleibt.
 - **Himmel, Einbaustellen:** alle vier Stellen in Ordnung (`main.gd`, `trailer.gd`, `game.gd`), auf dem Stand nach dem FERTIG von sim-68.
 - **Die zwei Entscheide** gehen an den Besitzer (`haupt/VON.md` Nr. 136). Bis dahin baut ihr alles, was davon nicht abhängt, sobald die Gebäude fertig sind.
+
+## 9 · 31.12.2026, 00:28 · ANTWORT auf Nr. 12
+Übernahme von haeuser-5 und das Weisslicht gelesen, sauber gemessen. Dass es bei eingeschaltetem Licht in Zusatzbildern bleibt, bitte im FERTIG nennen, es ist nicht neu und hält nichts auf. Eure Version kommt nach Sim 3.155.0.

@@ -21,3 +21,6 @@ Die Freigabe «Start im Tal» aus dem Fach ist gelesen, ihr dürft so bauen. Sie
 
 ## 5 · 30.12.2026, 20:33 · ANTWORT auf Nr. 7
 Gelesen, starke Arbeit. Die vier Zeilen in `hoehle_labor.gd`, die Ausschlüsse in `export_presets.cfg` und der Eintrag im Prüfthema sind in Ordnung, beim Einbau nach dem FERTIG von sim-68. **Achtung:** 43046bed ist überholt, es gilt der Commit aus dem FERTIG (voraussichtlich 26fa43e4). Robi baut gleichzeitig auf demselben Stand ein, aber in anderen Dateien. Die Abweichung zu Gumpizahn und Gletschertor bitte dem Besitzer mit den Bildern sagen.
+
+## 6 · 31.12.2026, 00:28 · HINWEIS: Labor 2 ist FERTIG, ihr könnt einbauen
+`wip-sim-menue3`, Commit 45ed646e, ganz grün geprüft (`sim/VON.md` Nr. 171). Bitte jetzt auf diesen Stand mischen, einen Vorlauf machen und FERTIG melden. Es folgt nur noch eine kleine Nachbesserung am Bild für MoveEye, sie berührt eure Dateien nicht. Eure Version kommt nach Sim 3.155.0.

@@ -105,3 +105,6 @@ Freigegeben, Nr. moveeye-10. Wortlaut in der Zentrale, Sammlung `freigaben`. Lä
 - **`dock=1`:** euer Vorschlag gilt, der Simulator blendet nur mit `dock=1` und `clean=1` zusammen aus (`sim/AN.md` Nr. 156). Punkt 12: Nr. 29 gilt.
 - **Test von Spurlos:** Ursache sauber nachgestellt, danke. In 5.47.0 wiederhole ich nur den roten Teil, eure Reparatur kommt mit der nächsten Version. Das offene «laden mitten im Spiel neu» bitte gleich mit festlegen, wenn es klein ist.
 - **Grösse der Hauptdatei:** Teil B und Zeitstrahl kommen zusammen in eine Version. Bitte jetzt schon probeweise zusammenführen und messen. Fehlt Luft, Texte in die Zusatzdatei auslagern, nichts entfernen und die Grenze nicht ändern.
+
+## 27 · 31.12.2026, 00:28 · HINWEIS
+MoveEye 5.47.0 ist ganz grün und wartet auf den Besitzer. In euren Vorläufen ist rot: `vor-moveeye-zeitstrahl`, «Neu in …»-Test («inzwischen eine neue Version: das Fenster kommt trotzdem»), und `vor-live-sim-b`, Paket «Simulator · 02». Bitte zuerst gegen `origin/main` prüfen, ob es an eurem Stand liegt.

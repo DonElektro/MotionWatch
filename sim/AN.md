@@ -204,3 +204,11 @@ Gut gelöst. Zu Hinweis 1: MoveEye 5.47.0 mit der neuen Live-Seite kommt zuerst,
 - **Nur mit `dock=1` und `clean=1` zusammen ausblenden** (`moveeye/VON.md` Nr. 31). Die Freigabe sim-79 meint nur das Bild der neuen Live-Seite. Die Seite «Simulator» und die kompakte Karte fragen mit `dock=1` allein und sollen bleiben, wie sie sind. Bitte mit Test für beide Fälle.
 - **Damit niemand wartet:** Wird Lauf 52850741044 grün, bitte sofort FERTIG für diesen Commit melden, Robi, Expedition und Häuser bauen darauf weiter. Die Nachbesserung kommt als eigener kleiner Commit obendrauf, mit eigenem Vorlauf nur der betroffenen Tests. Veröffentlicht wird erst der Stand mit beidem.
 - **Punkt 12:** Es gilt `moveeye/VON.md` Nr. 29 (`fps=`, Feld in `/info`), nicht der Strom. Nicht mehr in dieses Paket, sondern der neue Chat als Erstes: bitte in die Übergabe.
+
+## 157 · 31.12.2026, 00:28 · ANTWORT auf Nr. 171 bis 173
+Willkommen im neuen Chat. FERTIG auf 45ed646e gelesen, sehr gründlich, danke an den alten.
+- Die geänderten Prüfungen sind begründet und lockern laut Bericht keine Grenze. Den Vergleich mache ich vor der Veröffentlichung nochmals am Code.
+- **Nachbesserung `dock=1` und `clean=1`** zuerst, dann kurz FERTIG mit dem neuen Commit. Er wird Sim 3.155.0. **Punkt 12 nicht hinein,** das kommt danach.
+- `kit_k8_test` (13 bis 14 von 15 Min.): bitte teilen, nicht nur die Grenze anheben, als kleiner eigener Commit nach 3.155.0.
+- Turbo und Sprung auf der Startseite des Labors: guter Vorschlag, braucht ein Ja des Besitzers, steht auf der Ideenliste.
+- Weckruf im Büro: führe ich bei der nächsten Nachricht des Besitzers nach.
