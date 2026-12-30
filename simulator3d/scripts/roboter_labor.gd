@@ -24,6 +24,7 @@ const KF = preload("res://scripts/kacheln_fenster.gd")
 const T = preload("res://scripts/i18n.gd")
 const MODELL = preload("res://scripts/roboter_modell.gd")
 const MASSE = preload("res://scripts/roboter_masse.gd")        # Grösse 2× / 4×: der Stellvertreter für die Steuerungen (Nr. sim-67)
+const AUTOPOWER = preload("res://scripts/roboter_autopower.gd")   # aussen herum oder mit Power darüber (Nr. sim-68)
 const BEWEGUNG = preload("res://scripts/roboter_bewegung.gd")
 const GELAENDE = preload("res://scripts/roboter_gelaende.gd")
 const ANZEIGE = preload("res://scripts/roboter_anzeige.gd")
@@ -129,6 +130,7 @@ var ki_lernen = null                   # roboter_ki_lernen.gd (Stufe 3), null we
 var manual := Vector3.ZERO             # Bewegen: x = seitwärts (+ links), y = vor / zurück, z = drehen / Kurve (+ links)
 var groesse := 1.0                     # 1× / 2× / 4× (je Variante gespeichert)
 var power := false                     # Power-Mode (beim Öffnen immer aus)
+var auto = null                         # roboter_autopower.gd (beim Öffnen immer aus)
 var speed := 0.0                       # measured, m/s (smooth)
 var _last_com := Vector3.ZERO
 var _press := Vector2.ZERO
@@ -374,6 +376,9 @@ func _build_world() -> void:
 	groesse_setzen(model, bew, anz, ki, groesse)
 	groesse = model.groesse
 	power = false
+	starts.merge(GELAENDE.autopower(world, groesse), true)
+	auto = AUTOPOWER.new()
+	auto.lab = self
 
 
 static func modell_liste() -> Array:
@@ -616,6 +621,7 @@ func _physics_process(dt: float) -> void:
 		if cf != Vector3.ZERO:
 			bew.goal = null if wasd != Vector3.ZERO else bew.goal
 			bew.mode = "gang"
+		cf = auto.tick(dt * float(model.zeit()), cf)
 		bew.cmd = cf
 		bew.bremse = steu.bremse if steu != null else 0.0
 		bew.step(dt)
@@ -634,7 +640,7 @@ func _physics_process(dt: float) -> void:
 				bew.start_ring()
 			else:
 				bew.start_gang(bew.gang)
-		var c := wasd if wasd != Vector3.ZERO else manual
+		var c: Vector3 = auto.tick(dz, wasd if wasd != Vector3.ZERO else manual)
 		bew.cmd = c
 		bew.keys = Vector2(clampf(c.z + c.x, -1.0, 1.0), c.y)       # in the ring: A / D and Q / E both steer
 		ki.setze_befehl(Vector3(c.y, c.x, c.z))                  # Gang-KI: the drive command (also from the stick / controller)
@@ -807,6 +813,7 @@ func click_goal(pos: Vector2) -> void:
 
 
 func set_goal(p: Vector3) -> void:
+	auto.neues_ziel()
 	bew.set_goal(ziel_rein(model, p))
 	_paint_gang()
 
@@ -920,6 +927,9 @@ func set_groesse(v: float) -> void:
 	stop_all()
 	groesse_setzen(model, bew, anz, ki, v)
 	groesse = model.groesse
+	starts.merge(GELAENDE.autopower(world, groesse), true)
+	if fahrzeug() and fz_ort.begins_with("ap_"):
+		fz_ort = "fz_start"
 	if pro():
 		bew.aufgestellt()
 	_rebuild(true)
@@ -943,6 +953,27 @@ func set_power(on: bool) -> void:
 	_paint_kraft()
 
 
+func set_autopower(on: bool) -> void:
+	"""Schalter «Auto-Power» (Nr. sim-68, roboter_autopower.gd)"""
+	auto.schalten(on)
+	_paint_kraft()
+
+
+func ap_hinstellen(k: String) -> void:
+	"""vor eine der drei Bahnen zum Ausprobieren von Auto-Power"""
+	stop_all()
+	if fahrzeug():
+		fz_ort = k
+		model.root_xf = _fz_start(k)
+		model.root_xf.origin.x -= 1.4 * groesse               # (mehr Anlauf zum Lenken; beim Wanderwagen geht die Figur voraus)
+		model.place(true)
+	else:
+		model.root_xf = starts[k]
+		apply_pose("stehen" if klassisch() else "gerade", true)
+	follow = true
+	target = model.com()
+
+
 func _paint_kraft() -> void:
 	for v in MODELL.GROESSEN:
 		var b: Button = _w.get("groesse_%d" % int(v))
@@ -951,9 +982,13 @@ func _paint_kraft() -> void:
 	var pb: Button = _w.get("power_btn")
 	if pb != null:
 		_paint_btn(pb, power)
+	var ab: Button = _w.get("autopower_btn")
+	if ab != null and auto != null:
+		_paint_btn(ab, auto.an)
 
 
 func stop_all() -> void:
+	auto.halt()
 	bew.stop()
 	manual = Vector3.ZERO
 	var ts: Dictionary = _w.get("turn_sl", {})
@@ -976,6 +1011,7 @@ func start_ablauf(name: String) -> void:
 
 
 func reset() -> void:
+	auto.halt()
 	if pro():
 		bew.aufgestellt()
 	bew.stop()
@@ -2270,9 +2306,18 @@ func _page_kraft(pg: VBoxContainer) -> void:
 	var pb := _button(pg, T.t("Power-Mode"), func(): set_power(not power), false, "power")
 	pb.tooltip_text = T.t("Stärkere und schnellere Antriebe, die Gelenke leuchten")
 	_w["power_btn"] = pb
+	var ab := _button(pg, T.t("Auto-Power"), func(): set_autopower(not auto.an), false, "autopower")
+	ab.tooltip_text = T.t("Geht aussen herum, wenn es einfach geht. Sonst schaltet er Power ein, springt oder klettert und schaltet Power wieder aus.")
+	_w["autopower_btn"] = ab
 	var sn := spezial_name()
 	if sn != "":
 		_w["spezial_btn"] = _button(pg, sn, func(): spezial(), false, "sprung" if pro() else "ring_rollen")
+	pg.add_child(UI.small(T.t("Auto-Power ausprobieren: hier hinstellen, dann vorwärts fahren.")))
+	var ga := HFlowContainer.new()
+	pg.add_child(ga)
+	for e in GELAENDE.AP_STRECKEN:
+		var ek: String = e[0]
+		_w[ek + "_btn"] = _button(ga, T.t(e[1]), func(): ap_hinstellen(ek), false, ek)
 	pg.add_child(UI.small(T.t("Gewicht, Kraft und Tempo wachsen mit. 4 × ist rund 64-mal so schwer. Bei 1 × ohne Power-Mode ist alles so echt wie bisher.")))
 	_paint_kraft()
 
@@ -3059,6 +3104,10 @@ func _sichtbar(key: String) -> bool:
 
 
 func _move_text() -> String:
+	return (auto.text() + " · " if auto.text() != "" else "") + _move_text_()
+
+
+func _move_text_() -> String:
 	if fahrzeug():
 		var tf := T.t("Stillstand")
 		if bew.mode == "gang" and not model.bremsen:
@@ -3161,7 +3210,7 @@ func info() -> Dictionary:
 	if is_open() and model != null and model.built_ok and fahrzeug():
 		d.merge({"variante": variante, "fahrzeug": model.info_fz(), "view": view, "tab": tab, "paused": paused, "hold": model.hold,
 				"mode": bew.mode, "gait": bew.gang, "speed": speed, "tip_margin": anz.margin, "tipping": anz.tipping,
-				"goal_reached": bew.goal_reached, "com": [model.com().x, model.com().y, model.com().z], "mass": model.masse_echt(), "groesse": groesse, "power": power,
+				"goal_reached": bew.goal_reached, "com": [model.com().x, model.com().y, model.com().z], "mass": model.masse_echt(), "groesse": groesse, "power": power, "autopower": auto.info(),
 				"current": model.total_current, "ticks": Engine.physics_ticks_per_second, "ort": fz_ort, "hang": [hang_grad, hang_boden],
 				"symbole": symbol_modus, "pip": pip, "info_on": info_on, "panel": _panel_on, "compact": compact(), "touch": touch,
 				"actuators": model.actuator_count(), "segments": model.n(), "ring_ok": false})
@@ -3171,7 +3220,7 @@ func info() -> Dictionary:
 	if is_open() and model != null and model.built_ok:
 		d.merge({"segments": model.n(), "ring_ok": ring_ok(), "servos": model.servos.size(), "actuators": model.actuator_count(), "view": view, "tab": tab,
 				"paused": paused, "hold": model.hold, "latch": model.latch["state"], "latch_wanted": model.latch_wanted, "latch_wait": bew.latch_wait, "com": [model.com().x, model.com().y, model.com().z],
-				"mass": model.masse_echt(), "groesse": groesse, "power": power, "current": model.total_current, "overloaded": model.overloaded(),
+				"mass": model.masse_echt(), "groesse": groesse, "power": power, "autopower": auto.info(), "current": model.total_current, "overloaded": model.overloaded(),
 				"collide": model.colliding_names(), "pose": last_pose, "ticks": Engine.physics_ticks_per_second,
 				"mode": bew.mode, "gait": bew.gang_now, "sequence": bew.seq_name, "speed": speed, "tip_margin": anz.margin,
 				"tipping": anz.tipping, "goal_reached": bew.goal_reached, "ring_lean": bew.ring_lean,
@@ -3227,6 +3276,11 @@ func control(d: Dictionary) -> Dictionary:
 			set_power(bool(d.get("on", true)))
 		"spezial":
 			spezial()
+		"autopower":
+			if d.has("name"):
+				ap_hinstellen("ap_" + str(d["name"]))
+			else:
+				set_autopower(bool(d.get("on", true)))
 		"hold":
 			set_hold(bool(d.get("on", true)))
 		"tab":
