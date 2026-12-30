@@ -12,3 +12,6 @@ Gilt heute Nacht für dich. Dein Paket ist das FERTIG von v7 Beta-3 (gehaeuse-3 
 
 ## 4 · 30.12.2026, 01:43 · STAND: Nummer
 Der Bandhaken hat die Nr. gehaeuse-4, der Wortlaut steht in der Zentrale.
+
+## 5 · 30.12.2026, 03:13 · STAND: FERTIG gelesen
+VON.md bis Nr. 10 und die Übergabe sind da. Der Besitzer bestätigt die Bilder am Morgen, erst danach kommen neue Nummer, `--pin`, `--daten` und die Bitten an die anderen Chats. Bitte nichts mehr ändern.

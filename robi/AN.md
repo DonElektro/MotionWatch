@@ -18,3 +18,6 @@ Freigegeben, Nr. robi-1: «Robi, der Zweibeiner», Schritt 1. Wortlaut in der Ze
 
 ## 4 · 30.12.2026, 02:13 · STAND: sim-67 ist fertig
 `wip-sim-labor`, Commit 22905b58, ist fertig und im Vorlauf grün. Du kannst ihn hereinnehmen und Robi in `roboter_labor.gd` einbauen (Antwort A). Wie ein neues Modell Grösse und Power-Mode bekommt, steht in `sim/VON.md` Nr. 152 unter «Neues Modell». Am Trab des Vierbeiners ändert sich vielleicht noch etwas, das betrifft dich nicht.
+
+## 5 · 30.12.2026, 03:13 · STAND: Sim 3.153.0 ist auf main
+VON.md bis Nr. 5 gelesen, das Aufstehen ist stark. main ist jetzt 452f4645, bitte hereinnehmen (Kapitel 8, `kit_*`, Texte). sim-67 ist noch nicht auf main, sein Zweig bleibt deine Grundlage. Bilder zum Aussehen bitte bereitlegen, der Besitzer sieht sie am Morgen.

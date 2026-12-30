@@ -1,24 +1,26 @@
-Zeit: 30.12. 02:13
+Zeit: 30.12. 03:13
 Teil: Nachtplan: Kapitel 8, MoveEye-Menüs, Roboter-Labor 1
 Ampel: 🟡
-Prozent: 60
-Macht gerade: Kapitel 8 (Sim 3.153.0) behoben und neu in Prüfung, MoveEye 5.45.0 in Prüfung
-Fertig: Kapitel 8 rund 60 Min. nach seiner Zustimmung, MoveEye danach
+Prozent: 70
+Macht gerade: MoveEye 5.45.0 auf dem neuen Stand, Vorlauf und danach grosse Prüfung
+Fertig: MoveEye 5.45.0 rund 05:00–07:00, Unsicherheit mittel
 Assistenten: 0
-Wartet auf Besitzer: im Haupt-Chat Freigabe tippen: Sim 3.153.0 nach der Korrektur am Browser-Paket, 1 Min.
-Problem: Paketbau von Sim 3.153.0 war rot (17 statt 16 Dateien), behoben, wird neu geprüft
+Wartet auf Besitzer: nichts
+Problem: keines
 Modell: Opus 5.6
 Modus: Auto
-Danach: am Morgen Sparpaket (haupt-112), Wechsel-Regeln (haupt-118, haupt-119, haupt-122) und Chat wechseln; haupt-63 ab 2. Januar
+Danach: am Morgen Roboter-Labor 1 vorlegen, Regeln (haupt-112, haupt-114, haupt-118, haupt-119, haupt-122) und Chat wechseln; haupt-63 ab 2. Januar
 Zusammengefasst: 1
-Freigabe: übernommen, Nr. haupt-86 bis haupt-110, haupt-112 bis haupt-119, haupt-121 und haupt-122
+Freigabe: übernommen, Nr. haupt-86 bis haupt-110, haupt-112 bis haupt-119 und haupt-121 bis haupt-123
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
 Teile: Der Pi klopft an | 100 | 29.12. 19:13
 Teile: Sim 3.150.0 Gamen | 100 | 29.12. 19:56
 Teile: Probe Chat-Wechsel | 100 | 29.12. 23:01
+Teile: Kapitel 8 | 100 | 30.12. 03:08
 Teile: Robi-Chat einrichten | 100 | 30.12. 00:30
 Teile: Sim 3.152.0 Tablet | 100 | 29.12. 23:54
 Teile: Sim 3.151.0 Menüs als Seiten | 100 | 29.12. 22:49
+Veröffentlicht: Sim 3.153.0 | 30.12. 03:08 | Kapitel 8 «Das Tal der Hirten»
 Veröffentlicht: Sim 3.152.0 | 29.12. 23:54 | Schalter «Tablet» mit grosser Schrift, SpaceMouse in den Geschichten
 Veröffentlicht: Sim 3.151.0 | 29.12. 22:49 | Menüs im Bedienfeld als eigene Seiten mit «Zurück»
 Veröffentlicht: Sim 3.150.0 | 29.12. 19:56 | Start mit «Gamen» oder «MoveEye testen», überall dieselbe Pause
@@ -35,6 +37,7 @@ Veröffentlicht: MoveEye 5.43.0 | 28.12. 19:04 | neues Spiel Spurlos in der Spie
 Veröffentlicht: MoveEye 5.42.1 | 28.12. 00:25 | drei kleine Fehler: Karte, Tagebuch, Glut
 Veröffentlicht: Sim 3.143.0 | 28.12. 16:45 | Knopf «Tests erlaubt», drei Testrechner
 Veröffentlicht: Gehäuse 6.3.7 | 14.12. 14:50 | Hinweis zum Servo-Typ
+Test: Kapitel 8 spielen | wenn du magst | «Die Karte des Grossvaters», Kapitel 8 antippen, rund 25 Min.
 Test: Tablet und SpaceMouse im Spiel | wenn du magst | Schritte in sim/VON.md Nr. 150, 3 Min.
 Test: Menüs als Seiten | wenn du magst | Schritte in sim/VON.md Nr. 145, 2 Min.
 Test: Gamen oder MoveEye testen | wenn du magst | Schritte in sim/VON.md Nr. 135, 3 Min.

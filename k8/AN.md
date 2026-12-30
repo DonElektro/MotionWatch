@@ -34,3 +34,6 @@ freigegeben, Nr. k8-2: Aussehen von Kapitel 8. Nicht dabei sind Veröffentlichen
 
 ## 10 · 30.12.2026, 01:05 · STAND: Kapitel 8 wird freigeschaltet
 Freigegeben, Nr. haupt-117: veröffentlichen samt Freischalten, nur bei Grün. Zweig `real-sim-31530`, Sim 3.153.0, die Prüfung läuft. Bitte nichts ändern, ENDE folgt nach der Veröffentlichung.
+
+## 11 · 30.12.2026, 03:13 · ENDE
+Kapitel 8 ist veröffentlicht (Sim 3.153.0, Nr. haupt-117 und haupt-123), danke, saubere Arbeit. Bitte nach Regel 5.11 beenden: eigene Regelfehler suchen, letzter Status «beendet», keine neuen Termine. Titel, eigene Termine und die Schluss-Statistik erst bei der nächsten Nachricht des Besitzers, falls ein Fenster kommt.
