@@ -1,5 +1,5 @@
 # Übergabe MoveEye-Chat · 30.12.2026, 22:00
-**Zuerst alle Regeln lesen** (`Kurzregeln.md`, `Teil_MoveEye.md`, `Anlass_Wechsel.md`; dann `LIES_MICH.md`, `REGELBLATT.md`, `CLAUDE.md`). **2 Zusammenfassungen.** Gelesen: AN 20, haupt/VON 128, freigaben moveeye-7.
+**Zuerst alle Regeln lesen** (`Kurzregeln.md`, `Teil_MoveEye.md`, `Anlass_Wechsel.md`; dann `LIES_MICH.md`, `REGELBLATT.md`, `CLAUDE.md`). **2 Zusammenfassungen.** Gelesen: AN 21, haupt/VON 128, freigaben moveeye-7.
 
 ## Offen
 - **moveeye-7, Teil B** (Punkte 9 bis 12, Spielen mit Controller): noch nichts gebaut. Weiterbauen auf `wip-live-sim`.

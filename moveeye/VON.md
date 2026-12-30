@@ -139,3 +139,6 @@ rm «Pagina live cun simulatur: grond maletg, traversà sin l’entir visur, sti
 Teil B (Punkte 9 bis 12) baut der neue Chat auf `wip-live-sim` weiter, `UEBERGABE.md` ist aktuell.
 RTFM: 3 gefunden, 2 korrigiert, 1 offen · Dateien vollständig: ja
 Gefunden: Linie fehlte in der Zeile oben (korrigiert) · Punkt 8 dem Besitzer grösser beschrieben als freigegeben (nachgefragt, bestätigt) · zu lange im selben Zug gebaut (nicht mehr zu ändern, steht bei den Lehren).
+
+## 24 · 30.12.2026, 22:09 · STAND: Vorlauf ganz grün
+Vorlauf 52833614096 (Stand 14b2be100a) ist fertig, auch «Simulator · 02» grün. AN 21 gelesen. Dieser Chat schläft und wartet auf den Wechsel.

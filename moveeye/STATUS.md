@@ -1,8 +1,8 @@
-Zeit: 30.12. 22:00
+Zeit: 30.12. 22:09
 Teil: Live-Seite mit Simulator, Teil A (Ansicht)
 Ampel: 🟡
 Prozent: 50
-Macht gerade: Teil A fertig und geprüft, Übergabe bereit, beginnt nichts Neues
+Macht gerade: schläft, wartet auf den Chat-Wechsel, Teil A ist fertig und ganz grün
 Fertig: Teil A fertig; Teil B im neuen Chat, 31.12. nachmittags, Unsicherheit gross
 Assistenten: 0
 Wartet auf Besitzer: Chat wechseln
