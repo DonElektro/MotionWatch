@@ -1,10 +1,10 @@
 Zeit: 30.12. 21:18
 Teil: Robi, der Zweibeiner, Schritt 2
 Ampel: 🟢
-Prozent: 95
-Macht gerade: Robi mit Auto-Power aus Labor 2 abstimmen, wartet auf sim-68 für den Einbau
+Prozent: 96
+Macht gerade: Punkte 1 bis 4 fertig, auch mit Auto-Power, wartet auf sim-68
 Fertig: 31.12. zwischen 01:00 und 05:00, Unsicherheit gross, hängt an sim-68
-Assistenten: 1
+Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
