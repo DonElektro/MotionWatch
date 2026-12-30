@@ -1,13 +1,13 @@
-# Übergabe MoveEye-Chat · 30.12.2026, 06:45
-**Zuerst alle Regeln lesen** (`Kurzregeln.md`, `Teil_MoveEye.md`, `Anlass_Wechsel.md`; dann `LIES_MICH.md`, `REGELBLATT.md`, `CLAUDE.md`). **1 Zusammenfassung.** Gelesen: AN 6, haupt/VON 103, freigaben moveeye-2.
+# Übergabe MoveEye-Chat · 30.12.2026, 07:40
+**Zuerst alle Regeln lesen** (`Kurzregeln.md`, `Teil_MoveEye.md`, `Anlass_Wechsel.md`; dann `LIES_MICH.md`, `REGELBLATT.md`, `CLAUDE.md`). **1 Zusammenfassung.** Gelesen: AN 7, haupt/VON 104, freigaben moveeye-2.
 
 ## Offen
-- **moveeye-1** (Menüs, Variante A): FERTIG, `VON.md` 5. Der Haupt-Chat veröffentlicht als 5.45.0 (`real-5450`, 926ab3a7, dort schon korrigiert). **Weiterbauen nur ab main danach**, nicht ab `wip-moveeye-menues` 3a6e71cd.
-- **Abweichung, wartet auf den Besitzer** (fragt der Haupt-Chat): «Lautsprecher» und «Cloud & Modell» bleiben auch ausgeschaltet ganz sichtbar, sie wirken ohne den Schalter. Genau nach Plan ginge es so: beide in der Liste `HS` in 639zzzg eintragen, `piper_test` und `menue_aus_test` anpassen.
-- Sonst nichts freigegeben (Pi-Fenster und Simulator «später»).
+- **moveeye-1** (Menüs, Variante A) ist als **5.45.0 veröffentlicht**, main 99b4d1d8, samt freigegebener Abweichung (haupt-121): «Lautsprecher» und «Cloud & Modell» bleiben auch ausgeschaltet ganz sichtbar. Nur ab main weiterbauen.
+- **Kein Auftrag offen.** Pi-Fenster und Simulator bekommen die Menüs «später», nicht freigegeben.
+- Hinweise des Haupt-Chats (AN 7), ohne Auftrag nicht beginnen: `betroffen.py` nennt `rucksack_test` nicht · `nachtstart_test` einmal rot, Wiederholung grün.
 
 ## Laufendes
-Grosse Prüfung 52687272740. Helfer: keine.
+Nichts. Schlussprüfung auf main beim Haupt-Chat. Helfer: keine.
 
 ## Ungeprüft
 Echtes iPhone und iPad, echter Pi mit Hardware, Rumantsch. `neu_in_test` lokal einmal rot, einmal grün.
@@ -24,4 +24,4 @@ Ab Werk viele gelbe Zeilen (z. B. Relais, Sturmwarnung). Kacheln: Fenster Status
 - Die Erinnerung «👁️ MoveEye · …» fehlt noch, bitte anlegen.
 
 ## Zweige
-`wip-moveeye-menues`, `vor-moveeye-menues`: nach der Veröffentlichung überflüssig.
+`wip-moveeye-menues`, `vor-moveeye-menues`: überflüssig, löschen darf nur der Haupt-Chat.
