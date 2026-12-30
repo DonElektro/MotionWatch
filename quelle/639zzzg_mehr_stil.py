@@ -2886,67 +2886,224 @@ SELFTEST_EXTRA.append(("«Mehr» style on all pages (639zzzg)", ms_selftest))
 
 
 # ---- the window (Tkinter): the same rows - a click shows ONE topic with «‹ Zurück» (570 _build_sidebar calls _ms_tk_rows) ----------
-def _mst(on):
-    return (tr("on"), "on") if on else (tr("off"), "")
+# 30.12.2026 (moveeye-4): the window follows the web page of 5.45.0 - ONE state per topic (the same rules as ST in MS_JS above; menue_fenster_aus_test
+# compares both tables with the same values), the drawer «Ausgeschaltet» at the end of each group, a short window for a topic that is off, and the
+# same rows in one. (text, level, off): level "on" green = it really works, "warn" yellow = on, but something is missing, "off" grey = switched off
+# (only these go into the drawer), "" = a plain fact. Each function: c = the settings, s = the state like /api/state, j = the rest
+def _mz_on(v):
+    return (tr("on"), "on", False) if v else (tr("off"), "off", True)
 
 
-def _ms_tk_servo():
-    sb = str(STATE.get("servo_backend") or "")
-    if not sb or sb == "none":
-        return tr("no head"), ""
-    if (STATE.get("servo") or {}).get("estop"):
-        return tr("emergency stop"), "bad"
-    return (tr("follows persons"), "on") if CFG.get("track_person") else (tr("ready"), "")
+def _mz_miss(k):
+    return tr(k), "warn", False
 
 
-def _ms_tk_batt():
-    b = STATE.get("battery") or {}
-    if not (b.get("on") and isinstance(b.get("pct"), (int, float))):
-        return tr("no battery"), ""
-    p = b["pct"]
+def _mz_need(on, ok, k):
+    """on, but <k> is missing"""
+    return _mz_on(False) if not on else (_mz_on(True) if ok else _mz_miss(k))
+
+
+def _mz_auto(on, c):
+    """the helpers of the detection"""
+    return _mz_on(False) if not on else ((tr("automatic"), "on", False) if c.get("detection_on") else _mz_miss("detection off"))
+
+
+def _mz_fact(txt, lv=""):
+    return txt, lv, False
+
+
+def _mz_d(s, k):
+    v = s.get(k)
+    return v if isinstance(v, dict) else {}
+
+
+def _mz_spk(s):
+    a, e = _mz_d(s, "audio"), _mz_d(s, "soundev")
+    return bool(a.get("spk") or e.get("spk") or e.get("spk_sim"))
+
+
+def _mz_mic(s):
+    return bool(_mz_d(s, "audio").get("mic"))
+
+
+def _mz_head(s):
+    return bool(s.get("servo_backend")) and s.get("servo_backend") != "none"
+
+
+def _mz_cam(s):
+    return not s.get("source_status") or s.get("source_status") == "connected"
+
+
+def _mz_num(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
+def _mz_servo(c, s, j):
+    if not _mz_head(s):
+        return _mz_fact(tr("no head"), "warn" if c.get("track_person") else "")
+    if _mz_d(s, "servo").get("estop"):
+        return _mz_fact(tr("emergency stop"), "bad")
+    if c.get("track_person"):
+        return _mz_fact(tr("follows persons"), "on") if c.get("detection_on") else _mz_miss("detection off")
+    return _mz_fact(tr("ready"))
+
+
+def _mz_lights(c, s, j):
+    l = _mz_d(s, "light_cfg"); on = (l.get("white") or "off") != "off" or (l.get("ir") or "off") != "off"
+    return _mz_fact(tr("no light connected"), "warn" if on else "") if not l.get("white_out") and not l.get("ir_out") else _mz_on(on)
+
+
+def _mz_batt(c, s, j):
+    b = _mz_d(s, "battery")
+    if not (b.get("on") and _mz_num(b.get("pct"))):
+        return _mz_fact(tr("no battery"))
+    p = b["pct"]; n = int(math.floor(p + 0.5))
     if b.get("unclear"):                                    # mains or battery not readable (100)
-        return "🔋 %d %% ?" % round(p), ""
+        return _mz_fact("🔋 %d %% ?" % n)
     plug = (b.get("src") == "ups" and not b.get("on_battery")) or bool(b.get("charging"))
-    return ("🔌 " if plug else "🔋 ") + "%d %%" % round(p), "" if plug else ("bad" if p < 15 else ("warn" if p < 30 else ""))
+    return _mz_fact(("🔌 " if plug else "🔋 ") + "%d %%" % n, "" if plug else ("bad" if p < 15 else ("warn" if p < 30 else "")))
 
 
-def _ms_tk_updates():
-    m = {"auto": (tr("automatic"), "on"), "dev": (tr("developer"), "on"), "off": (tr("by hand"), "")}.get(CFG.get("update_mode") or "off", (str(CFG.get("update_mode")), ""))
-    return m if str(CFG.get("update_url") or "").strip() else (m[0] + " · " + tr("no source"), "warn")
+def _mz_updates(c, s, j):
+    n = _mz_d(s, "update_new").get("version")
+    if n:
+        return _mz_fact(str(n) + " · " + tr("ready to install"), "on")
+    m = {"auto": (tr("automatic"), "on"), "dev": (tr("developer"), "on"), "off": (tr("by hand"), "")}.get(c.get("update_mode") or "off", (str(c.get("update_mode")), ""))
+    return _mz_fact(*m) if str(c.get("update_url") or "").strip() else _mz_fact(m[0] + " · " + tr("no source"), "warn")
 
 
-def _ms_tk_push():
-    if not CFG.get("notify_on"):
-        return _mst(False)
-    return {"off": (tr("not set up"), "warn"), "paused": (tr("paused"), "warn"), "quiet hours": (tr("quiet hours"), "")}.get(STATE.get("notify_status"), _mst(True))
+def _mz_push(c, s, j):
+    if not c.get("notify_on"):
+        return _mz_on(False)
+    return {"off": _mz_miss("not set up"), "paused": _mz_miss("paused"), "quiet hours": _mz_fact(tr("quiet hours"))}.get(s.get("notify_status")) or _mz_on(True)
 
 
-# one function per topic (the same rules as MS_ST on the web page)
-MS_TK_ST = {
-    "Camera / Servos": _ms_tk_servo, "Patrol": lambda: _mst(CFG.get("patrol")), "Timelapse": lambda: _mst(CFG.get("timelapse_on")),
-    "Window to the past": lambda: _mst(CFG.get("zf_on")), "Detection": lambda: _mst(CFG.get("detection_on")),
-    "AI detection": lambda: _mst(False) if not CFG.get("ai_enabled") else ((tr("model missing"), "warn") if "no model" in str(STATE.get("ai_status") or "") else _mst(True)),
-    "Thermal camera": lambda: _mst(False) if not (CFG.get("thermal_on") or CFG.get("thermal_alarm")) else (_mst(True) if STATE.get("thermal") == "connected" else (tr("not connected"), "warn")),
-    "Vehicle filter": lambda: _mst(CFG.get("car_filter")), "Rain": lambda: (tr("automatic"), "on") if CFG.get("rain_auto") else _mst(False),
-    "Wind": lambda: (tr("automatic"), "on") if CFG.get("wind_auto") else _mst(False),
-    "Low light": lambda: (tr("night vision"), "on") if CFG.get("nightvision") else ((tr("automatic"), "on") if CFG.get("lowlight_auto") or CFG.get("nightvision_auto") else _mst(False)),
-    "Auto-tune": lambda: _mst(CFG.get("auto_tune")),
-    "Lights": lambda: (tr("no light connected"), "") if not ((STATE.get("light_cfg") or {}).get("white_out") or (STATE.get("light_cfg") or {}).get("ir_out"))
-    else _mst((STATE.get("light_cfg") or {}).get("white") != "off" or (STATE.get("light_cfg") or {}).get("ir") != "off"),
-    "Loudspeaker": lambda: (tr("no loudspeaker"), "") if not (STATE.get("audio") or {}).get("spk") else _mst(CFG.get("siren_on") and CFG.get("siren_on") != "off"),
-    "Microphone": lambda: _mst(False) if not CFG.get("audio_in") else (_mst(True) if (STATE.get("audio") or {}).get("mic") else (tr("no microphone"), "")),
-    "Clap switch": lambda: _mst(CFG.get("clap_on")), "Bless you": lambda: _mst(CFG.get("sneeze_on")), "Wake-up alarm": lambda: _mst(CFG.get("wake_on")),
-    "Relays": lambda: _mst(CFG.get("relays_on") and any((r or {}).get("mode", "off") != "off" for r in (CFG.get("relays") or []))),
-    "Extra sensors": lambda: _mst(CFG.get("sens_on") and CFG.get("sensors")),
-    "Storm warning": lambda: _mst(False) if not CFG.get("storm_on") else (_mst(True) if (STATE.get("storm") or {}).get("p") is not None or (STATE.get("storm") or {}).get("meter_ok") else (tr("no sensor"), "")),
-    "GPS module": lambda: _mst(CFG.get("gpsmod_on")), "Battery": _ms_tk_batt, "Power saving": lambda: _mst(CFG.get("eco_on")),
-    "Solar panel": lambda: _mst(CFG.get("solar_on")), "Web stream": lambda: _mst(CFG.get("web_stream")),
-    "Guest access": lambda: (tr("active"), "on") if (STATE.get("guest") or {}).get("active") else _mst(False),
-    "MQTT / Home Assistant": lambda: _mst(CFG.get("mqtt_on")), "Updates": _ms_tk_updates, "Notifications": _ms_tk_push,
-    "Recording": lambda: _mst(CFG.get("record")), "Night report": lambda: _mst(CFG.get("report_on")), "Theft protection": lambda: _mst(CFG.get("tamper_on")),
-    "Reference scan": lambda: _mst(CFG.get("refscan_on_arm") or float(CFG.get("refscan_every") or 0) > 0),
-    "Backup": lambda: _mst(CFG.get("backup_type") and CFG.get("backup_type") != "off"), "Camping / protection": lambda: _mst(STATE.get("camping")),
+def _mz_deter(c, s, j):
+    lamp, spk = bool(_mz_d(s, "light_cfg").get("white_out")), _mz_spk(s)
+    A = [a for a in (c.get("deter_" + g + "_act") for g in ("person", "big", "small", "warm")) if a and a != "off"]
+    return _mz_need(A, any((a == "sound" and spk) or (a == "light" and lamp) or (a == "both" and (spk or lamp)) for a in A), "not connected")
+
+
+def _mz_relay(c, s, j):
+    n = len([r for r in j.get("relays") or [] if (r or {}).get("mode") and r["mode"] != "off"])
+    return _mz_on(False) if not c.get("relays_on") else (_mz_fact("%d %s" % (n, tr("relay")), "on") if n else _mz_miss("no relay in use"))
+
+
+def _mz_sensors(c, s, j):
+    n = len(c.get("sensors") or [])
+    return _mz_on(False) if not c.get("sens_on") else (_mz_fact("%d %s" % (n, tr("sensors")), "on") if n else _mz_miss("no sensor"))
+
+
+def _mz_gps(c, s, j):
+    g = str(_mz_d(s, "gpsmod").get("status") or "")
+    return _mz_on(False) if not c.get("gpsmod_on") else (_mz_on(True) if g == "fix" else _mz_miss("searching …" if g.startswith("searching") else "not connected"))
+
+
+def _mz_wifi(c, s, j):
+    w = s.get("wifi")
+    if _mz_d(s, "hotspot").get("on"):
+        return _mz_fact(tr("hotspot on"), "on")
+    return _mz_fact(tr("connected"), "on") if w and w.get("connected") else _mz_fact(tr("not connected") if w else tr("not available"))
+
+
+def _mz_z(k, f):
+    """a part that /api/state reports under «zst» (ms_zst); None = this part is not there, no guess"""
+    def g_(c, s, j):
+        z = _mz_d(s, "zst").get(k)
+        return f(z) if z else None
+    return g_
+
+
+MS_TK_Z = {
+    "source": lambda c, s, j: _mz_fact(str(s["source_label"]) + ("" if _mz_cam(s) else " · " + tr("not connected")), "" if s.get("source_status") == "connected" else "warn") if s.get("source_label") else None,
+    "cams": lambda c, s, j: _mz_fact("%d %s" % (len(s["extra"]), tr("camera") if len(s["extra"]) == 1 else tr("cameras"))) if s.get("extra") else None,
+    "servo": _mz_servo, "headauto": lambda c, s, j: _mz_need(c.get("kopf_on"), _mz_head(s), "no head"), "patrol": lambda c, s, j: _mz_need(c.get("patrol"), _mz_head(s), "no head"),
+    "timelapse": lambda c, s, j: _mz_on(c.get("timelapse_on")), "zf": lambda c, s, j: _mz_on(c.get("zf_on")),
+    "mover": lambda c, s, j: _mz_fact(tr("ready") if _mz_d(s, "mover").get("hw") or _mz_d(s, "mover").get("sim") else tr("no motor driver")),
+    "profile": lambda c, s, j: _mz_fact(str(s["det_profile"].get("name") or s["det_profile"]["id"]) if _mz_d(s, "det_profile").get("id") else tr("by hand")),
+    "detection": lambda c, s, j: _mz_need(c.get("detection_on"), _mz_cam(s), "no picture"),
+    "ai": lambda c, s, j: _mz_on(False) if not c.get("ai_enabled") else (_mz_miss("model missing") if "no model" in str(s.get("ai_status") or "") else _mz_need(True, c.get("detection_on"), "detection off")),
+    "thermal": lambda c, s, j: _mz_need(c.get("thermal_on") or c.get("thermal_alarm"), s.get("thermal") == "connected", "not connected"),
+    "car": lambda c, s, j: _mz_need(c.get("car_filter"), c.get("detection_on"), "detection off"), "wind": lambda c, s, j: _mz_auto(c.get("wind_auto"), c),
+    "rain": lambda c, s, j: _mz_need(True, c.get("detection_on"), "detection off") if c.get("rain_mode") else _mz_auto(c.get("rain_auto"), c),
+    "lowlight": lambda c, s, j: _mz_fact(tr("night vision"), "on") if c.get("nightvision") else (_mz_fact(tr("automatic"), "on") if c.get("nightvision_auto") else _mz_auto(c.get("lowlight_auto"), c)),
+    "autotune": lambda c, s, j: _mz_need(c.get("auto_tune"), c.get("detection_on"), "detection off"), "lights": _mz_lights,
+    # the loudspeaker is «on» when there is one (voice, radio, siren …); without one: yellow when something wants to play
+    "spk": lambda c, s, j: _mz_on(True) if _mz_spk(s) else _mz_need((c.get("siren_on") and c.get("siren_on") != "off") or c.get("wake_on"), False, "no loudspeaker"),
+    "mic": lambda c, s, j: _mz_need(c.get("audio_in"), _mz_mic(s), "no microphone"), "clap": lambda c, s, j: _mz_need(c.get("clap_on"), _mz_mic(s), "no microphone"),
+    "bless": lambda c, s, j: _mz_on(False) if not c.get("sneeze_on") else (_mz_miss("no microphone") if not _mz_mic(s) else _mz_need(True, _mz_d(s, "soundev").get("runtime") is not False, "model missing")),
+    "wake": lambda c, s, j: _mz_need(c.get("wake_on"), _mz_spk(s) or (c.get("wake_light") and _mz_d(s, "light_cfg").get("white_out")), "no loudspeaker"),
+    "led": lambda c, s, j: _mz_need(c.get("led_on"), _mz_d(s, "led").get("hw") != "none", "not connected"), "cled": lambda c, s, j: _mz_need(c.get("cled_on"), _mz_d(s, "cled").get("hw") != "none", "not connected"),
+    "stv": lambda c, s, j: _mz_need(c.get("stv_on"), _mz_d(s, "zst").get("stv"), "no display"), "btn": lambda c, s, j: _mz_need(c.get("btn_on"), _mz_d(s, "zst").get("btn") is not False, "not connected"),
+    "pad": _mz_z("pad", lambda z: _mz_on(False) if not z.get("on") else (_mz_fact(tr("connected"), "on") if z.get("ok") else _mz_miss("not connected"))),
+    "qrk": lambda c, s, j: _mz_need(c.get("qrk_on"), _mz_cam(s), "no picture"), "mk": lambda c, s, j: _mz_need(c.get("mk_on"), _mz_head(s), "no head"),
+    "flipper": lambda c, s, j: _mz_on(False) if not c.get("flipper_on") else (_mz_fact(tr("connected"), "on") if _mz_d(s, "zst").get("flp") else _mz_miss("not connected")),
+    "hk": _mz_z("hk", lambda z: _mz_need(z.get("on"), z.get("ok"), "not running")), "cloud": _mz_z("cloud", lambda z: _mz_need(z.get("on"), z.get("ok"), "not set up")),
+    "guide": lambda c, s, j: _mz_need(c.get("fuehrer_on"), _mz_d(s, "zst").get("guide") is not False, "no cloud"),
+    "guests": lambda c, s, j: _mz_need(c.get("gl_on"), _mz_d(s, "light_cfg").get("white_out"), "no light connected"), "relay": _mz_relay, "sensors": _mz_sensors,
+    "storm": lambda c, s, j: _mz_need(c.get("storm_on"), _mz_d(s, "storm").get("p") is not None or _mz_d(s, "storm").get("meter_ok") or (c.get("storm_forecast") and _mz_d(s, "storm").get("fc") is not None), "no sensor"),
+    "gps": _mz_gps, "batt": _mz_batt, "eco": lambda c, s, j: _mz_on(False) if not c.get("eco_on") else (_mz_fact(tr("saving now"), "on") if s.get("eco") == "saving" else _mz_on(True)),
+    "solar": lambda c, s, j: _mz_need(c.get("solar_on"), _mz_d(s, "solar").get("ok"), "no sensor"),
+    "system": lambda c, s, j: _mz_fact("CPU %d %%" % int(math.floor(s["cpu"] + 0.5)), "bad" if s["cpu"] >= 85 else ("warn" if s["cpu"] >= 70 else "")) if _mz_num(s.get("cpu")) else None,
+    "setup": lambda c, s, j: _mz_fact(tr("time ok")) if s.get("time_status") == "ok" else _mz_miss("check the time"), "wifi": _mz_wifi,
+    "stream": lambda c, s, j: _mz_on(c.get("web_stream")), "guest": lambda c, s, j: _mz_fact(tr("active"), "on") if _mz_d(s, "guest").get("active") else _mz_on(False),
+    "mqtt": lambda c, s, j: _mz_on(False) if not c.get("mqtt_on") else (_mz_fact(tr("connected"), "on") if _mz_d(s, "mqtt").get("status") == "connected" else _mz_miss("not connected")),
+    "security": lambda c, s, j: _mz_fact(tr("password set")) if s.get("pw_set") else _mz_miss("no password"), "rucksack": lambda c, s, j: _mz_on(c.get("tausch_on")),
+    "updates": _mz_updates, "push": _mz_push, "deter": _mz_deter, "rec": lambda c, s, j: _mz_on(c.get("record")), "report": lambda c, s, j: _mz_on(c.get("report_on")),
+    # lifting / tilting needs the motion sensor; the camera (tamper_on) and «power gone» work without it
+    "theft": lambda c, s, j: _mz_need(c.get("tamper_on") or c.get("tamper_motion") or c.get("tamper_power"), not c.get("tamper_motion") or _mz_d(s, "tamper").get("sensor"), "no sensor"),
+    "refscan": lambda c, s, j: _mz_on(c.get("refscan_on_arm") or float(c.get("refscan_every") or 0) > 0),
+    "backup": lambda c, s, j: _mz_need(c.get("backup_type") and c.get("backup_type") != "off", not str(s.get("backup_status") or "").startswith("⚠"), "failed"),
+    "sched": lambda c, s, j: (lambda n: _mz_fact("%d %s" % (n, tr("schedules active")), "on") if n else _mz_on(False))(len([x for x in j.get("schedules") or [] if x.get("enabled")])),
+    "presence": lambda c, s, j: _mz_fact(tr("here")) if s.get("presence") == "here" else (_mz_fact(tr("away")) if s.get("presence") == "away" else None),
+    "camping": lambda c, s, j: _mz_on(bool(s.get("camping"))),
 }
+# topic of the window -> its state above (the same keys as MS_PAGES / SK2 of the web page)
+MS_TK_KEY = {"Video source": "source", "@cams": "cams", "Camera / Servos": "servo", "Automatic head movement": "headauto", "Patrol": "patrol", "Recording": "rec", "Timelapse": "timelapse",
+             "Window to the past": "zf", "Detection profile": "profile", "Detection": "detection", "AI detection": "ai", "Thermal camera": "thermal", "Vehicle filter": "car", "Rain": "rain", "Wind": "wind",
+             "Low light": "lowlight", "Auto-tune": "autotune", "Lights": "lights", "Loudspeaker": "spk", "Microphone": "mic", "Clap switch": "clap", "Bless you": "bless", "Wake-up alarm": "wake",
+             "Status LED": "led", "Charge LED": "cled", "Extra display": "stv", "Buttons": "btn", "Game controller": "pad", "QR command cards": "qrk", "Marker cards": "mk", "Relays": "relay",
+             "Extra sensors": "sensors", "Storm warning": "storm", "GPS module": "gps", "Flipper Zero": "flipper", "Mover": "mover", "Battery": "batt", "Power saving": "eco", "Solar panel": "solar",
+             "Wi-Fi / hotspot": "wifi", "Web stream": "stream", "Guest access": "guest", "MQTT / Home Assistant": "mqtt", "applehome": "hk", "Security": "security", "Guide": "guide", "z:cloud": "cloud",
+             "_System": "system", "Setup": "setup", "Updates": "updates", "File exchange": "rucksack", "Notifications": "push", "Deterrence": "deter", "Night report": "report", "Theft protection": "theft",
+             "Reference scan": "refscan", "Backup": "backup", "Schedule": "sched", "Presence": "presence", "Guests expected": "guests", "Camping / protection": "camping"}
+# several topics in one row (MERGE of the web page; the thermal camera is one topic in the window anyway): the first one carries it
+MS_TK_MERGE = {"Rain": (("Wind", "Low light"), "Rain, wind, night"), "Status LED": (("Charge LED",), "Status & charge LED")}
+# the main switch of a topic (what stays when it is off) and its neighbours that work without it (HS of the web page, the same exceptions:
+# «Loudspeaker» and «Cloud & model» work without their switch and stay whole)
+MS_TK_HS = {
+    "Automatic head movement": (("kopf_on",),), "Patrol": (("patrol",),), "Recording": (("record",), ("loop_on", "snapshot_on_person")), "Timelapse": (("timelapse_on",),), "Window to the past": (("zf_on",),),
+    "Detection": (("detection_on",),), "AI detection": (("ai_enabled",),), "Thermal camera": (("thermal_alarm", "thermal_on"),), "Vehicle filter": (("car_filter",),), "Rain": (("rain_auto", "rain_mode"),),
+    "Wind": (("wind_auto",),), "Low light": (("lowlight_auto", "nightvision", "nightvision_auto"),), "Auto-tune": (("auto_tune",),), "Microphone": (("audio_in",),), "Clap switch": (("clap_on",),),
+    "Bless you": (("sneeze_on",),), "Wake-up alarm": (("wake_on",),), "Status LED": (("led_on",),), "Charge LED": (("cled_on",),), "Extra display": (("stv_on",),),
+    "Buttons": (("btn_on",), ("xbtn1_on", "xbtn2_on", "xbtn3_on", "xbtn4_on")), "QR command cards": (("qrk_on",),), "Marker cards": (("mk_on",),), "Relays": (("relays_on",),), "Extra sensors": (("sens_on",),),
+    "Storm warning": (("storm_on",),), "GPS module": (("gpsmod_on",),), "Flipper Zero": (("flipper_on",),), "Power saving": (("eco_on",), ("sleep_mode",)), "Solar panel": (("solar_on",),),
+    "MQTT / Home Assistant": (("mqtt_on",),), "Guide": (("fuehrer_on",),), "File exchange": (("tausch_on",),), "Notifications": (("notify_on",),),
+    "Deterrence": (("deter_person_act", "deter_big_act", "deter_small_act", "deter_warm_act"), ("deter_always",)), "Night report": (("report_on",), ("weekrep_on", "diary_on")),
+    "Theft protection": (("tamper_on", "tamper_motion", "tamper_power"),), "Reference scan": (("refscan_on_arm", "refscan_every"),), "Backup": (("backup_type",),), "Guests expected": (("gl_on",),)}
+MS_TK_S = {"t": 0.0, "s": {}}
+
+
+def ms_tk_s():
+    """what /api/state tells the web page about the parts behind the switches (at most once a second; a part that fails is left out)"""
+    if time.time() - MS_TK_S["t"] < 1.0:
+        return MS_TK_S["s"]
+    s = {k: STATE.get(k) for k in ("audio", "servo_backend", "source_label", "source_status", "det_profile", "ai_status", "thermal", "led", "cled", "storm", "battery", "eco", "solar", "cpu",
+                                   "time_status", "hotspot", "wifi", "update_new", "notify_status", "tamper", "backup_status", "presence")}
+
+    def put(k, f):
+        try:
+            s[k] = f()
+        except KeyError:                                       # quiet: this part of the program is not there
+            pass
+        except Exception as e:
+            log_quiet("ms-tk " + k, e)
+    put("extra", cams_status); put("soundev", soundev_state); put("guest", guest_info); put("zst", ms_zst); put("pw_set", lambda: bool(web_pw_active()))
+    put("servo", lambda: {"estop": bool(CFG.get("servo_estop"))}); put("mover", lambda: {"hw": MOVER["hw"], "sim": MOVER["sim"]}); put("gpsmod", lambda: {"status": GPSMOD["status"]})
+    put("mqtt", lambda: {"status": MQTT["status"]}); put("camping", lambda: bool(CFG["camping"]))
+    put("light_cfg", lambda: dict({k: CFG["light_" + k] for k in ("white", "ir", "white_out", "ir_out")}, **({k: CFG["light_" + k] or "sim" for k in ("white_out", "ir_out")} if CFG["sim_on"] else {})))
+    MS_TK_S.update(t=time.time(), s=s)
+    return s
 
 
 # 4.97.1: the symbol of a group card in the window (ids of ui_gemeinsam.json «einstellungen»); simple signs like TK_GROUP_ICONS,
@@ -2959,17 +3116,101 @@ TK_ROW_TITLES = {}                                             # 07.12.2026: top
 TK_ROW_WORDS = {}                                              # topic -> more English words for the 🔍 search (cards without TOGGLES, e.g. Blinki)
 
 
-def ms_tk_title(sec):
+def ms_tk_title(sec, allein=False):
+    """the title of a row; allein: of one topic inside a row that has several"""
+    if sec in MS_TK_MERGE and not allein:
+        return tr(MS_TK_MERGE[sec][1])
     return tr(TK_ROW_TITLES.get(sec) or MENU_TITLES.get(sec, sec))
 
 
-def ms_tk_state(sec):
-    """(text, level) of a topic in the window, or ("", "") when it has no state; a group never has one"""
-    f = MS_TK_ST.get(sec)
+def ms_tk_z(sec, csj=None):
+    """(text, level, off) of ONE topic or None when it has no state"""
+    f = MS_TK_Z.get(MS_TK_KEY.get(sec, ""))
     try:
-        return f() if f else ("", "")
-    except Exception:
-        return "", ""
+        return f(*(csj or (CFG, ms_tk_s(), {"relays": RELAYS, "schedules": SCHEDULES}))) if f else None
+    except Exception as e:
+        log_quiet("ms-tk-z " + sec, e)
+        return None
+
+
+def ms_tk_reihe(teile, csj=None):
+    """the state of a row with one or several topics, like the web page: all on -> «on», a yellow one wins, else «2 of 3 on»"""
+    v = [z for z in (ms_tk_z(x, csj) for x in teile) if z]
+    if len(teile) == 1 or not v:
+        return v[0] if v else None
+    an = [z for z in v if not z[2]]
+    return next((z for z in an if z[1] == "warn"), None) or (_mz_on(False) if not an else _mz_on(True) if len(an) == len(v)
+                                                             else (trf("{n} of {m} on", None, n=len(an), m=len(v)), "on", False))
+
+
+def _ms_teile(self, sec):
+    return (getattr(self, "_ms_zus", None) or {}).get(sec) or [sec]
+
+
+def _ms_zeig(st, z):
+    """write a state: the coloured point (its own label beside it) and the text"""
+    txt, lv = (z[0], z[1]) if z else ("", "")
+    ka = tk_kacheln()
+    col = {"on": C["mut"] if tk_apple() else C["grn"], "warn": C["yel"], "bad": C["red"]}.get(lv, C["mut"])   # 5.18.0 Apple: the word grey (web)
+    if st.cget("text") != txt or st.cget("fg") != col:
+        st.config(text=txt, fg=col)
+    p = getattr(st, "_punkt", None)
+    if p is not None:
+        pt, pc = "●" if lv else "", {"on": C.get("ka_grn") if ka else C["grn"], "warn": C.get("ka_yel") if ka else C["yel"], "bad": C.get("ka_red") if ka else C["red"]}.get(lv) or C["mut"]
+        if p.cget("text") != pt or p.cget("fg") != pc:
+            p.config(text=pt, fg=pc)
+
+
+def _ms_stand(parent, size=9, **kw):
+    """the two labels of a state: point + text -> the text label (its point: ._punkt), both in a frame of their own (._feld)"""
+    f = tk.Frame(parent, bg=C["panel"], **kw)
+    p = tk.Label(f, text="", bg=C["panel"], fg=C["mut"], font=("DejaVu Sans", max(7, size - 1)), padx=0, bd=0, **kw)
+    st = tk.Label(f, text="", bg=C["panel"], fg=C["mut"], font=("DejaVu Sans", size), **kw)
+    p.pack(side="left"); st.pack(side="left", padx=(3, 0)); st._punkt, st._feld = p, f
+    return st
+
+
+def _ms_tk_kurz(self, body, sec):
+    """a topic that is off: only its main switch stays (and neighbours that are on by themselves) -> True. Nothing is destroyed or changed; when
+    a switch is not found where it can be seen, everything stays as it is -> False"""
+    haupt = MS_TK_HS.get(sec)
+    if not haupt:
+        return False
+    keep = set(haupt[0]) | {k for k in (haupt[1] if len(haupt) > 1 else ()) if CFG.get(k) not in (None, False, "", 0, "0", "off", "none")}
+    pre, found = str(body) + ".", []
+
+    def alle(w):
+        for c in w.winfo_children():
+            if getattr(c, "_ms_key", None) in keep:
+                found.append((c._ms_key, c))
+            else:
+                alle(c)
+    alle(body)
+    da = {k for k, _w in found}
+    found += [(k, w) for k, w in ((k, self.vars.get(k)) for k in keep if k not in da) if isinstance(w, tk.Misc) and w.winfo_exists() and str(w).startswith(pre)]
+
+    def kette(w):
+        out = []
+        while str(w) != str(body):
+            if not w.winfo_manager():
+                return None                                   # it lies in something folded: not to be seen
+            out.append(str(w)); w = w.master
+        return out
+    chains = [(k, kette(w)) for k, w in found]
+    if not chains or any(c is None for _k, c in chains) or not {k for k, _c in chains} & set(haupt[0]):
+        return False
+    bleibt, ziel = {x for _k, c in chains for x in c}, {str(w) for _k, w in found}
+
+    def weg(w):
+        for c in w.winfo_children():
+            if str(c) not in bleibt:
+                m = c.winfo_manager()
+                if m in ("pack", "grid", "place"):
+                    getattr(c, m + "_forget")()
+            elif str(c) not in ziel:
+                weg(c)
+    weg(body)
+    return True
 
 
 def _ms_tk_rows(self, inner, tab, groups):
@@ -2977,17 +3218,45 @@ def _ms_tk_rows(self, inner, tab, groups):
     def secs(items):
         return [x for x in items if x and (x in TK_PSEUDO or (x in SECTIONS and self.is_shown("sec:" + x) and (tab == "sim" or not simple_hidden(None, x))))]
     allg = [(gid, name, secs(items)) for gid, name, items in groups]
+    self._ms_zus = {}                                         # row -> its topics (moveeye-4: «Regen, Wind, Nacht», «Status- & Lade-LED»)
+    for _g, _n, s_ in allg:
+        for lead, (mit, _t) in MS_TK_MERGE.items():
+            da = [x for x in mit if x in s_]
+            if lead in s_ and da:
+                self._ms_zus[lead] = [lead] + da
+                s_[:] = [x for x in s_ if x not in da]
     allg = [g for g in allg if g[2]]
     cur = getattr(self, "_ms_cur", None)
-    if cur and any(cur in g[2] for g in allg):
+    lead = next((k for k, v in self._ms_zus.items() if cur in v), cur)   # a jump to a topic inside such a row opens the row
+    self._ms_offen = []
+    if cur and any(lead in g[2] for g in allg):
+        self._ms_cur = lead
+        teile = _ms_teile(self, lead)
         card = self._panel(inner); card.pack(fill="x", pady=(0, 8))
         top = tk.Frame(card, bg=C["panel"]); top.pack(fill="x")
         b = ttk.Button(top, text=tr("‹ Back"), command=lambda: self._ms_go(None)); b.pack(side="left")
         self._ms_back = b
-        tk.Label(top, text=ms_tk_title(cur), bg=C["panel"], fg=C["txt"], font=("DejaVu Sans", 11, "bold"), anchor="w").pack(side="left", padx=10)
-        body = tk.Frame(card, bg=C["panel"]); body.pack(fill="x", pady=(8, 0))
-        self._build_section(cur, body)
+        st0 = _ms_stand(top, 10); st0._feld.pack(side="right", padx=(6, 2))
+        tk.Label(top, text=ms_tk_title(lead) if len(teile) > 1 else ms_tk_title(lead, True), bg=C["panel"], fg=C["txt"], font=("DejaVu Sans", 11, "bold"), anchor="w").pack(side="left", padx=10)
+        ganz = getattr(self, "_ms_ganz", False)
+        for n, sec in enumerate(teile):
+            st = st0
+            if len(teile) > 1:                                # several topics: each with its own title and state
+                hd = tk.Frame(card, bg=C["panel"]); hd.pack(fill="x", pady=(12 if n == 0 else 18, 0))
+                st = _ms_stand(hd, 10); st._feld.pack(side="right", padx=(6, 2))
+                tk.Label(hd, text=ms_tk_title(sec, True), bg=C["panel"], fg=C["txt"], font=("DejaVu Sans", 11, "bold"), anchor="w").pack(side="left")
+            body = tk.Frame(card, bg=C["panel"]); body.pack(fill="x", pady=(8, 0))
+            self._build_section(sec, body)
+            z = ms_tk_z(sec); zu = bool(z and z[2]) and not ganz
+            if zu and _ms_tk_kurz(self, body, sec):
+                tk.Label(card, text=tr("Switch it on to see all settings – your values stay saved."), bg=C["panel"], fg=C["mut"], font=("DejaVu Sans", 9), anchor="w", justify="left",
+                         wraplength=520).pack(fill="x", pady=(8, 0))
+            _ms_zeig(st, z)
+            self._ms_offen.append((sec, st, zu))
+            if sec == cur != lead:                            # (the jump goes to this topic)
+                self.root.after(150, lambda w=hd: _ms_hin(self, w))
         self._ms_rows, self._ms_groups = [], []
+        self._ms_tick()
         return True
     self._ms_cur = None
     self._ms_groups = allg
@@ -3002,13 +3271,51 @@ def _ms_tk_rows(self, inner, tab, groups):
     return True
 
 
+def _ms_hin(self, w):
+    """scroll the page to a widget"""
+    try:
+        cv = self.side_canvas; h = max(1, int(float(cv.cget("scrollregion").split()[3])))
+        cv.yview_moveto(max(0.0, (w.winfo_rooty() - cv.winfo_rooty() + cv.canvasy(0)) / h))
+    except (tk.TclError, ValueError, IndexError, AttributeError):
+        pass                                                  # quiet: only the place on the page
+
+
+def _ms_fach(self, secs):
+    """the topics of a group -> (what stays, what lies in the drawer «Ausgeschaltet»). Decided once per visit of the tab: a topic switched off
+    (or on) keeps its place until the tab is opened again. Yellow ones never go in"""
+    if getattr(self, "_ms_tab", "settings") not in ("settings", "protect"):
+        return list(secs), []
+    F = self.__dict__.setdefault("_ms_fachwahl", {})
+    for x in secs:
+        if x not in F:
+            z = ms_tk_reihe(_ms_teile(self, x)); F[x] = bool(z and z[2])
+    return [x for x in secs if not F[x]], [x for x in secs if F[x]]
+
+
+def _ms_auf(self, gid):
+    """open / close the drawer of a group: the rows are written again, the page stays where it is"""
+    A = self.__dict__.setdefault("_ms_faecher_auf", set())
+    A.symmetric_difference_update({gid})
+    try:
+        y = self.side_canvas.yview()[0] * self._ms_box.master.winfo_height()
+    except (tk.TclError, AttributeError):
+        y = None
+    self._ms_fill("")
+    if y is not None:
+        try:
+            self.root.update_idletasks(); self.side_canvas.yview_moveto(y / max(1, self._ms_box.master.winfo_height()))
+        except (tk.TclError, AttributeError):
+            pass                                              # quiet: only the place on the page
+
+
 def _ms_fill(self, q):
     """the rows (only those with the search word); a group heading above its card - no state on a group"""
     box = self._ms_box
     for w in list(box.winfo_children() or []):
         w.destroy()
-    self._ms_rows = []
+    self._ms_rows, self._ms_faecher = [], []
     q = (q or "").strip().lower()
+    auf = self.__dict__.setdefault("_ms_faecher_auf", set())
     # 5.18.0 style «Apple» (like the web page, 639zzzzzzzzzzzzzv ST_BREAKS): the groups in blocks - inside a block the groups touch with a
     # fine line between them, a new block starts with a gap; the symbols on a calm grey square, rows in normal weight, a grey › on the right
     ap = tk_apple()
@@ -3017,15 +3324,18 @@ def _ms_fill(self, q):
     for gid, name, secs in self._ms_groups:
         hit = []
         for sec in secs:
-            words = " ".join([tr(name), ms_tk_title(sec), tr(MENU_TITLES.get(sec, sec)), tr(sec)] + [tr(w_) for w_ in TK_ROW_WORDS.get(sec, ())] + [tr(t_[2]) for lst in (TOGGLES, SLIDERS, TEXTS) for t_ in lst if t_[0] == sec]).lower()
+            T = _ms_teile(self, sec)
+            words = " ".join([tr(name), ms_tk_title(sec)] + [y for x in T for y in [ms_tk_title(x, True), tr(MENU_TITLES.get(x, x)), tr(x)] + [tr(w_) for w_ in TK_ROW_WORDS.get(x, ())]
+                                                             + [tr(t_[2]) for lst in (TOGGLES, SLIDERS, TEXTS) for t_ in lst if t_[0] == x]]).lower()
             if not q or q in words:
                 hit.append(sec)
         if not hit:
             continue
+        oben, aus = (hit, []) if q else _ms_fach(self, hit)   # 🔍 also shows what lies in the drawer
         # 4.97.1 (owner's sketch 15.12.2026, like the web page): the group is a card - symbol, title, a grey line with its first topics,
         # then the rows (the window has no folding here: every group stays open, no ▸ / ▾)
         if tk_kacheln():                                      # Kacheln (owner 25.12.2026, draft F): a heading, then the topics as round fields in
-            _ka_ms_gruppe(self, box, gid, name, secs, hit, nblk == 0)   # columns (639zzzzzzzzzzzzzy) - the same topics in the same order
+            _ka_ms_gruppe(self, box, gid, name, secs, oben, nblk == 0, aus, gid in auf)   # columns (639zzzzzzzzzzzzzy) - the same topics in the same order
             nblk += 1
             continue
         if ap:
@@ -3050,39 +3360,75 @@ def _ms_fill(self, q):
         first = [ms_tk_title(x) for x in secs[:3]]
         tk.Label(tx, text=", ".join(first) + (" …" if len(secs) > 3 else ""), bg=C["panel"], fg=C["mut"], font=("DejaVu Sans", 9 if ap else 8),
                  anchor="w").pack(fill="x")
-        for n, sec in enumerate(hit):
+
+        def zeile(sym, titel, tun, pfeil="›", grau=False, klein=""):
+            """one row -> its label for the state"""
             tk.Frame(card, bg=C["line"], height=1).pack(fill="x", padx=(58, 0) if ap else 0)
             r = tk.Frame(card, bg=C["panel"], cursor="hand2", padx=12 if ap else 10, pady=7 if ap else 8); r.pack(fill="x", padx=(24, 0) if ap else 0)
             if ap:
-                ic = tk.Label(r, text=TK_SUB_ICONS.get(sec, "•"), bg=C.get("ap_ic", C["field"]), fg=C["txt"], font=("DejaVu Sans", 11), width=2, padx=2,
+                ic = tk.Label(r, text=sym, bg=C.get("ap_ic", C["field"]), fg=C["mut"] if grau else C["txt"], font=("DejaVu Sans", 11), width=2, padx=2,
                               pady=1, cursor="hand2")
-                ar = tk.Label(r, text="›", bg=C["panel"], fg=C.get("ap_chev", C["mut"]), font=("DejaVu Sans", 16, "bold"), cursor="hand2")
+                ar = tk.Label(r, text=pfeil, bg=C["panel"], fg=C.get("ap_chev", C["mut"]), font=("DejaVu Sans", 16, "bold"), cursor="hand2")
             else:
-                ic = tk.Label(r, text=TK_SUB_ICONS.get(sec, "•"), bg=C["panel"], fg=C["txt"], font=("DejaVu Sans", 12), width=2, cursor="hand2")
-                ar = tk.Label(r, text="›", bg=C["panel"], fg=C["mut"], font=("DejaVu Sans", 13), cursor="hand2")
-            st = tk.Label(r, text="", bg=C["panel"], fg=C["mut"], font=("DejaVu Sans", 10 if ap else 9), cursor="hand2")
-            tl = tk.Label(r, text=ms_tk_title(sec), bg=C["panel"], fg=C["txt"], font=("DejaVu Sans", 11) if ap else ("DejaVu Sans", 10, "bold"), anchor="w",
-                          cursor="hand2")
-            ic.pack(side="left"); ar.pack(side="right"); st.pack(side="right", padx=(6, 6)); tl.pack(side="left", fill="x", expand=True, padx=(12 if ap else 6, 0))
-            for w_ in (r, ic, ar, st, tl):
-                w_.bind("<Button-1>", lambda e, s=sec: self._ms_go(s))
-            self._ms_rows.append((sec, st))
+                ic = tk.Label(r, text=sym, bg=C["panel"], fg=C["mut"] if grau else C["txt"], font=("DejaVu Sans", 12), width=2, cursor="hand2")
+                ar = tk.Label(r, text=pfeil, bg=C["panel"], fg=C["mut"], font=("DejaVu Sans", 13), cursor="hand2")
+            st = _ms_stand(r, 10 if ap else 9, cursor="hand2")
+            mitte = tk.Frame(r, bg=C["panel"], cursor="hand2")
+            tl = tk.Label(mitte, text=titel, bg=C["panel"], fg=C["mut"] if grau else C["txt"], font=("DejaVu Sans", 11) if ap else ("DejaVu Sans", 10, "bold"), anchor="w", cursor="hand2")
+            ic.pack(side="left"); ar.pack(side="right"); st._feld.pack(side="right", padx=(6, 6)); mitte.pack(side="left", fill="x", expand=True, padx=(12 if ap else 6, 0)); tl.pack(fill="x")
+            teile_ = [r, ic, ar, st, st._punkt, st._feld, mitte, tl]
+            if klein:
+                kl = tk.Label(mitte, text=klein, bg=C["panel"], fg=C["mut"], font=("DejaVu Sans", 9 if ap else 8), anchor="w", cursor="hand2"); kl.pack(fill="x"); teile_.append(kl)
+            for w_ in teile_:
+                w_.bind("<Button-1>", lambda e: tun())
+            return st
+        for sec in oben + (aus if gid in auf else []):
+            if aus and sec == aus[0]:
+                _ms_fachkopf(self, zeile, gid, aus, True)
+            self._ms_rows.append((sec, zeile(TK_SUB_ICONS.get(sec, "•"), ms_tk_title(sec), lambda s=sec: self._ms_go(s))))
+        if aus and gid not in auf:
+            _ms_fachkopf(self, zeile, gid, aus, False)
     if q and not self._ms_rows:
         tk.Label(box, text=tr("Nothing found"), bg=C["bg"], fg=C["mut"], font=("DejaVu Sans", 9), anchor="w").pack(fill="x", pady=(8, 0))
     self._ms_paint()
 
 
+def _ms_fachkopf(self, zeile, gid, aus, auf):
+    """the row «Ausgeschaltet» at the end of a group: how many, which ones; a tap opens / closes it"""
+    st = zeile("⏻", tr("Switched off"), lambda: _ms_auf(self, gid), "▾" if auf else "▸", True, ", ".join(ms_tk_title(x) for x in aus))
+    self._ms_faecher.append((gid, aus, st))
+
+
 def _ms_paint(self):
     for sec, st in getattr(self, "_ms_rows", []):
         try:
-            if not st.winfo_exists():
-                continue
-            txt, lv = ms_tk_state(sec)
-            col = {"on": C["mut"] if tk_apple() else C["grn"], "warn": C["yel"], "bad": C["red"]}.get(lv, C["mut"])   # 5.18.0 Apple: «an» grey (web)
-            if st.cget("text") != txt or st.cget("fg") != col:
-                st.config(text=txt, fg=col)
+            if st.winfo_exists():
+                _ms_zeig(st, ms_tk_reihe(_ms_teile(self, sec)))
         except Exception:
             pass
+    for _gid, aus, st in getattr(self, "_ms_faecher", []):      # the number: what is off right now (a topic switched on stays here until the next visit)
+        try:
+            n = str(sum(bool(z and z[2]) for z in (ms_tk_reihe(_ms_teile(self, x)) for x in aus)))
+            if st.winfo_exists() and st.cget("text") != n:
+                st.config(text=n)
+        except Exception:
+            pass
+
+
+def _ms_themen_tick(self):
+    """the open topic: its state in the title line; switched on or off -> build it again (long / short), the values are saved already"""
+    neu = False
+    for sec, st, zu in self._ms_offen:
+        z = ms_tk_z(sec)
+        if st.winfo_exists():
+            _ms_zeig(st, z)
+        neu = neu or (bool(z and z[2]) and not getattr(self, "_ms_ganz", False)) != zu
+    if neu:
+        f = self.root.focus_get()
+        if f is not None and f.winfo_class() in ("Entry", "TEntry"):
+            self.root.focus_set(); return                     # what is being typed is saved first (FocusOut), then the next round builds
+        if getattr(self, "dragging", None) is None:
+            self._ms_offen = []; self._rebuild()
 
 
 def _ms_tick(self):
@@ -3090,14 +3436,30 @@ def _ms_tick(self):
         return
     def run():
         self._ms_job = None
-        if getattr(self, "_ms_rows", None):
+        offen = bool(getattr(self, "_ms_offen", None))
+        if offen:
+            try:
+                _ms_themen_tick(self)
+            except Exception as e:
+                log_quiet("ms-tk-tick", e)
+        elif getattr(self, "_ms_rows", None):
             self._ms_paint()
-            self._ms_job = self.root.after(2000, run)
-    self._ms_job = self.root.after(2000, run)
+        if (getattr(self, "_ms_rows", None) or getattr(self, "_ms_offen", None)) and not getattr(self, "_ms_job", None):
+            self._ms_job = self.root.after(400 if getattr(self, "_ms_offen", None) else 2000, run)
+    self._ms_job = self.root.after(400 if getattr(self, "_ms_offen", None) else 2000, run)
 
 
 def _ms_go(self, sec):
-    """open one topic (or back to the rows): the panel is built again"""
+    """open one topic (or back to the rows): the panel is built again. From the 🔍 a topic opens whole, also when it is off"""
+    was = getattr(self, "_ms_cur", None)
+    if sec is None and (getattr(self, "_ms_fachwahl", None) or {}).get(was):   # its row lies in the drawer: show it there
+        self.__dict__.setdefault("_ms_faecher_auf", set()).update(g[0] for g in getattr(self, "_ms_alle", []) if was in g[2])
+    try:
+        self._ms_ganz = bool(sec and getattr(self, "_ms_groups", None) and self.search_var.get().strip())
+    except (AttributeError, tk.TclError):
+        self._ms_ganz = False
+    if getattr(self, "_ms_groups", None):
+        self._ms_alle = self._ms_groups
     self._ms_cur = sec
     self._rebuild()
 
@@ -3124,6 +3486,7 @@ def _ms_tk_search(self):
 def _ms_tk_tab(self, tid):
     self._ms_cur = getattr(self, "_ms_next", None)             # another tab: the rows of that tab (a favourite may name its topic, 639zzzi)
     self._ms_next = None
+    self._ms_fachwahl, self._ms_faecher_auf, self._ms_ganz = {}, set(), False   # a new visit: the drawers are sorted again
     return _ms_tk_tab_before(self, tid)
 
 
