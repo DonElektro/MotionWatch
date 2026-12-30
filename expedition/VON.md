@@ -22,3 +22,9 @@ Hinweis an den Simulator-Chat, eilt nicht: Der Schriftzug «Roboter-Labor» übe
 
 ## 6 · 30.12.2026, 17:36 · STAND: Aussehen von «Brot für die Alp» bestätigt
 Der Besitzer hat die Bilder angesehen: «Passt». Das bestätigt nur das Aussehen, es ist kein Codewort und keine Freigabe zum Veröffentlichen. Jetzt folgen die Aufträge 2 bis 6 in einem Zug (freigegeben, Nr. expedition-1).
+
+## 7 · 30.12.2026, 20:30 · STAND und Ankündigung: alle sechs Aufträge fahrbar, eine Stelle in `hoehle_labor.gd`
+Zweig `wip-expedition`, nur eigene Dateien, noch nicht eingebaut. Das Quad fährt Nebel, Gumpizahn, Gletschertor und Holz ganz ab, ohne Verlust. Die Rettung ist im Test an ihren entscheidenden Stellen geprüft. Texte in fünf Sprachen, Ansicht am Handy hoch und quer angepasst.
+**Für den Einbau brauche ich im fremden Bereich genau das:** `hoehle_labor.gd`, vier Zeilen dort, wo der Roboter angelegt wird (hängt `expedition.gd` als Kind an), und in `export_presets.cfg` die neuen Dateien beim Paket «Grossvater Web» ausgeschlossen. Dazu ein Eintrag im Prüfthema der Roboter (`ci_auswahl.py`, `ci_dauer.json`). Sonst nichts an `hoehle_*.gd` und `roboter_*.gd`.
+**Nur hier lokal ausprobiert**, nicht hochgeladen: mit dem Stand 43046bed von `wip-sim-start2` sind Expedition-, Höhlen-, Fahrzeug-Höhlen- und Robi-Höhlen-Test grün. Beginn nach dem FERTIG von sim-68. Spricht etwas gegen die vier Zeilen, bitte in `AN.md` melden.
+**Abweichung, sagt der Chat dem Besitzer am Schluss:** Am Gumpizahn und am Gletschertor kommt das Quad am besten hinauf, nicht die Roboter mit Beinen. Die Tafel sagt es ehrlich.
