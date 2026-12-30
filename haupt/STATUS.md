@@ -1,9 +1,9 @@
-Zeit: 30.12. 15:58
+Zeit: 30.12. 16:31
 Teil: MoveEye 5.46.0 vorbereiten
 Ampel: 🟢
-Prozent: 25
-Macht gerade: führt MoveEye aufräumen und Spurlos zusammen, wartet auf Spurlos
-Fertig: 17:30–19:30, Unsicherheit mittel
+Prozent: 50
+Macht gerade: MoveEye 5.46.0 zusammengeführt und gebaut, Vorprüfung läuft
+Fertig: 17:45–19:00, Unsicherheit mittel
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
@@ -13,7 +13,7 @@ Danach: MoveEye 5.46.0 (aufräumen und Spurlos zusammen), dann Roboter-Labor 2 a
 Zusammengefasst: 1
 Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und haupt-132 bis haupt-136
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
-Teile: MoveEye 5.46.0 vorbereiten | 25 | 17:30–19:30
+Teile: MoveEye 5.46.0 vorbereiten | 50 | 17:45–19:00
 Teile: Rückweg richtig beschriften | 100 | 30.12. 15:01
 Teile: Chat Expedition, Wechsel ab 2 | 100 | 30.12. 14:05
 Teile: Kürzere Regeln | 100 | 30.12. 14:47
