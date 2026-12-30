@@ -5,7 +5,7 @@ Prozent: 98
 Macht gerade: Labor 2, Startbildschirm und Bild für MoveEye zusammen in der Prüfung, Labor-Menü im Bau
 Fertig: 21:10–21:30, Unsicherheit mittel
 Assistenten: 1
-Wartet auf Besitzer: nichts
+Wartet auf Besitzer: Bilder vom Labor-Menü im Simulator-Chat ansehen, 2 Min.
 Problem: keines
 Modell: Opus 5.6
 Danach: Labor-Menü (sim-69), dann Chat-Wechsel, SpaceMouse-Gruppen (sim-76), Figuren für Besucher (sim-77), Musik und Radio (sim-78), Controller und Dreibein (sim-71, sim-72), Fahrzeuge (sim-73), Maschinen (sim-74)
@@ -18,7 +18,7 @@ Teile: Tablet, SpaceMouse (sim-64 bis 66) | 100 | 29.12. 22:01
 Teile: Roboter-Labor (sim-67) | 100 | 30.12. 01:59
 Teile: Roboter-Labor 2 (sim-68) | 98 | 21:10–21:30
 Teile: Startbildschirm (sim-70) | 95 | 21:10–21:30
-Teile: Labor-Menü (sim-69) | 5 | 22:00–00:30
+Teile: Labor-Menü (sim-69) | 90 | 21:50–22:30
 Teile: Controller anlernen (sim-71) | 0 | offen, nach sim-69
 Teile: Dreibein (sim-72) | 0 | offen, mit sim-71
 Teile: Fahrzeuge (sim-73) | 0 | offen, nach sim-72

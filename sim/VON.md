@@ -870,3 +870,6 @@ SpaceMouse mit klaren Gruppen (sim-76) kommt gleich nach dem Labor-Menü (sim-69
 
 ## 166 · 30.12.2026, 20:44 · FREIGABE übernommen, Nr. sim-78
 Musik wählen, mit Radio Pilatus: nach den Besuchern (sim-77), baut der neue Chat nach dem Wechsel. Die Reihenfolge ist damit sim-69, Wechsel, sim-76, sim-77, sim-78, sim-71 bis sim-74. `sim/AN.md` bis 147 und `haupt/VON.md` bis 129 gelesen. Gegen die Zeile von Robi in `greift_ein()` und die vier Zeilen der Expedition in `hoehle_labor.gd` spricht nichts, bitte erst nach dem FERTIG.
+
+## 167 · 30.12.2026, 20:59 · STAND: sim-69 gebaut, Bilder für den Besitzer
+Labor-Menü als Seiten, `wip-sim-menue3` a386c198 (enthält sim-68, sim-70, sim-75 Punkt 8), Vorlauf 52828790282 läuft bis etwa 22:00. Hier grün: `roboter_menue_test` (alle 12 Modelle gegen den Bestand des alten Menüs), `roboter_autopower_test`, `roboter_pro_test`, `padview_bild_test`. Der Besitzer sieht die Bilder im Simulator-Chat, vor dem Veröffentlichen braucht es sein «passt». Der Schriftzug über dem Gang in der Höhle war spiegelverkehrt und ist gedreht. sim-68 und die anderen warten nicht darauf, ihr Lauf 52822480662 ist fast fertig.
