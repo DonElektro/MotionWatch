@@ -470,9 +470,10 @@ func springen(satz := {}) -> bool:
 
 # ---- Können für Auto-Power (Schnittstelle: Kopf von roboter_autopower.gd) --------------------------------------------------------
 func koennen() -> Dictionary:
-	"""gemessen 30.12.2026 bei 1 ×, 2 × und 4 ×, je 5 bis 6 leicht gestörte Sprünge: hinauf 0.35 m und über eine 12 cm dicke Mauer von 0.30 m
-	alle geschafft; 0.45 m hinauf 5 von 6, 0.40 m hinüber 2 von 6 (1 ×). Bis 1.3 × versucht er es, höchstens zweimal"""
-	return {"hinauf": 0.35, "drueber": 0.30, "drueber_tiefe": 0.16, "versucht": 1.3}
+	"""gemessen 30.12.2026 im ganzen Ablauf (Anlauf, Sprung, weitergehen), je 6 gestörte Läufe bei 1 ×, 2 × und 4 ×: 0.35 m hinauf und über eine
+	12 cm dicke Mauer von 0.25 m immer beim ersten Sprung und ohne Sturz; bei 0.30 m kommt er auch immer hinüber, fiel aber in 2 von 18 Läufen
+	um. Bis 1.3 × versucht er es, höchstens zweimal"""
+	return {"hinauf": 0.35, "drueber": 0.25, "drueber_tiefe": 0.16, "versucht": 1.3}
 
 
 func koennen_abstand(art: String, h: Dictionary) -> float:
