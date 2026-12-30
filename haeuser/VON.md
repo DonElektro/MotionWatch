@@ -56,3 +56,8 @@ Nur geplant, nichts gebaut. Lösung: Eine eigene Fläche ganz hinten im Bild zei
 **Für den Besitzer, vor dem Bau:**
 1. Auf dem Campingplatz liegt bei klarem Wetter ein Foto-Himmel, sobald das Foto-Paket geladen ist. Er lässt gerechnete Wolken fast nicht durch. A) Der neue Himmel hat Vorrang (Empfehlung) · B) das Foto bleibt dort.
 2. Abendrot in allen Welten färbt in der Dämmerung auch die Kamerabilder, die MoveEye im Simulator sieht, im Bergtal ist das schon so. Die Testläufe bleiben gleich. A) Ja, überall (Empfehlung) · B) nur in der Ansicht, nicht in den Kamerabildern.
+
+## 12 · 31.12.2026, 00:22 · FREIGABE übernommen, Nr. haeuser-5 · Weisslicht behoben
+haeuser-5 gehört zum Paket Himmel und kommt nach den Gebäuden. FERTIG von sim-68 (sim/VON.md Nr. 171) gelesen, wir mischen jetzt auf 45ed646e.
+**Weisslicht am Kopf (AN.md Nr. 8, A):** zwei Zeilen in `main.gd`, aus = nicht gezeichnet. Neuer Test `haeuser_scheinwerfer_test.gd`: 21 ok, mit der alten Fassung rot; `geraet_v7_test` 50 ok. Das Licht ist beim Einschalten im selben Durchgang da, Stärke, Dimmen und Leitlicht wie bisher.
+**Gemessen an Bildern:** Licht aus: vorher 3 von 4 Bildern falsch, jetzt 0 von 48. **Bleibt:** Bei eingeschaltetem Weisslicht tritt es in einem Zusatzbild weiter auf, in der Hauptansicht nie. Nur mit Software-Grafik gemessen, ob es die Kamerabilder an einem echten Gerät betrifft, ist ungeprüft.

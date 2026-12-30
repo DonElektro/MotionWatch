@@ -1,13 +1,13 @@
-Zeit: 30.12. 23:49
+Zeit: 31.12. 00:22
 Teil: Schönere Gebäude
 Ampel: 🟡
-Prozent: 80
-Macht gerade: prüft Browser-Paket und leichte Fassung, Einbau wartet auf sim-68
-Fertig: 2 bis 4 Std. nach dem FERTIG von sim-68, Unsicherheit mittel
+Prozent: 85
+Macht gerade: mischt die Gebäude auf den fertigen Stand von sim-68
+Fertig: 31.12. 02:30–04:30, Unsicherheit mittel
 Assistenten: 1
 Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
-Danach: Einbau nach dem FERTIG von sim-68, Prüfung auf GitHub, dann haeuser-3
+Danach: Prüfung auf GitHub, FERTIG melden, dann Himmel (haeuser-3, haeuser-5)
 Zusammengefasst: 1
-Freigabe: übernommen, Nr. haeuser-1, haeuser-3 und haeuser-4 (vorgemerkt)
+Freigabe: übernommen, Nr. haeuser-1, dazu vorgemerkt haeuser-3, haeuser-4 und haeuser-5
