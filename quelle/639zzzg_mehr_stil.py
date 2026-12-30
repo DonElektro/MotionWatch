@@ -3184,7 +3184,7 @@ def _ms_tk_kurz(self, body, sec):
     pre, found = str(body) + ".", []
 
     def alle(w):
-        for c in w.winfo_children():
+        for c in w.winfo_children() or ():
             if getattr(c, "_ms_key", None) in keep:
                 found.append((c._ms_key, c))
             else:
