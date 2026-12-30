@@ -7,6 +7,8 @@ Zustands-Chips (Aufnahme, Lampe, von Hand, Bedienermodus …) zählen nicht als 
 
 Startet MoveEye ohne Fenster mit der Demo und prüft mit Playwright (iPhone). Die Chips werden in EINEM Schritt gesetzt und
 compactHeader() direkt aufgerufen (kein Warten auf zufällige Zustände der Demo); dazu der echte Zustand der Demo.
+Die Seite fragt alle 0,7 s /api/state ab und setzt die Chips dann wieder echt. Solange die gesetzten Chips gelten müssen, ist diese
+Abfrage angehalten (ANHALTEN / WEITER), sonst stand unter Last statt «1 Hinweis» der echte Zustand der Demo da (30.12.2026).
 
   python3 werkzeuge/kopf_chip_test.py [--datei X.py] [--bilder ORDNER]   # Bildschirmfotos kopfchip_*.png
 """
@@ -40,6 +42,11 @@ SETZEN = """([chips, extra]) => {
   const ok = document.getElementById('b-ok');
   return {text: ok.textContent, hidden: ok.hidden, grn: ok.classList.contains('grn'), warn: hdrWarnChips(s).map(b => b.id)};
 }"""
+
+# hält die Abfrage der Seite an (refresh in Teil 530: solange rRun gesetzt ist, startet keine neue): zuerst die laufende fertig
+# malen lassen, dann im selben Schritt rRun belegen. Heisst rRun einmal anders, bricht der Test hier laut ab.
+ANHALTEN = """async () => { while (rRun) await rRun.catch(() => {}); rRun = new Promise(ok => { window.__kopfchipWeiter = ok; }); }"""
+WEITER = """() => { rRun = null; window.__kopfchipWeiter(); }"""
 
 
 def main():
@@ -122,7 +129,7 @@ def lauf(pg, a, pruef, base):
         pg.evaluate("() => { const g = document.getElementById('gd-card'); if (g) g.style.display = 'none'; ['g2-ov', 'g2-spot', 'g2-bub'].forEach(i => { const e = document.getElementById(i); if (e) e.remove(); }); }")
 
     def foto(name):
-        if a.bilder:                                         # sofort (die nächste Abfrage der Seite setzt die Chips wieder echt)
+        if a.bilder:                                         # sofort (beim echten Zustand malt die Seite weiter)
             pg.screenshot(path=os.path.join(a.bilder, "kopfchip_%s.png" % name), clip={"x": 0, "y": 0, "width": 390, "height": 200})
 
     pg.goto(base + "/", wait_until="domcontentloaded")
@@ -151,6 +158,7 @@ def lauf(pg, a, pruef, base):
         pruef(not r_["hidden"] and r_["text"] == text and r_["grn"] == grn, "%s -> «%s»%s (ist «%s», grün %s, Warn-Chips %s)"
               % (name, text, " grün" if grn else "", r_["text"], r_["grn"], r_["warn"]))
 
+    pg.evaluate(ANHALTEN)                                        # ab hier gelten nur die gesetzten Chips
     N = {"b-cpu": "", "b-fps": ""}                               # zwei normale Werte: der Chip hat etwas zu verstecken
     fall("alles normal", N, None, "✓ alles ok", True, "alles_ok")
     fall("Selbstdiagnose rot", dict(N, **{"b-health": "red"}), None, "1 Hinweis", False)
@@ -182,6 +190,9 @@ def lauf(pg, a, pruef, base):
     pruef(bool(s) and s[1]["open"] and s[1]["health"] and not s[2]["open"] and not s[2]["health"],
           "Handy: Statuszeile antippen zeigt alle Chips, nochmals antippen klappt sie zu (%s)" % (s and s[1:]))
     pruef(not r[1]["hx"] and r[1]["text"] == "1 Hinweis" and r[1]["cpu"] == "none", "nochmals: zu, wieder «1 Hinweis» (%s)" % r[1])
+    w_ = pg.evaluate("() => hdrWarnChips(window.__lastState || {}).map(b => b.id)")
+    pruef(w_ == ["b-health"], "die gesetzten Chips galten bis hierher, die Seite hat nicht dazwischen gemalt (Warn-Chips %s)" % w_)
+    pg.evaluate(WEITER)                                          # ab hier wieder mit dem echten, laufenden Zustand der Demo
     # 4.77 (Besitzer 12.12.2026): EIN Klappknopf (#mwb-g-chips), immer vorne in der Zeile: kompakt -> offen -> zu -> kompakt;
     # offen nur die Chips (keine Zeile #mwb-sum darüber), Knopf in der ersten Chip-Zeile, kein ⇕ auf Live (Besitzer 20.12.2026); zu: «🛡 Zustand · Punkt»
     pg.evaluate(SETZEN, [N, None]); pg.wait_for_timeout(400)
