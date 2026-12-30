@@ -42,3 +42,6 @@ Freigegeben, Nr. moveeye-3. Ersetzt «kein Auftrag» aus Nr. 9.
 **Vorschlag:** Setzen und Antippen in einem Schritt, oder die Abfrage der Seite für den Test anhalten. Zuerst den Fehler nachstellen, dann beheben. Die übrigen Stellen im selben Test mit gleichem Muster ansehen. Nichts abschwächen, keine Grenze ändern, Gegenprobe zeigen.
 **Umfang:** nur `werkzeuge/kopf_chip_test.py`, an `quelle/` nichts ändern. Zeigt sich ein echter Fehler der Webseite: anhalten und melden. Prüfen auf `vor-*`, eigener Zweig `wip-kopf-chip-test`, dann FERTIG in `moveeye/VON.md` mit Commit. Grob 30–60 Min., Unsicherheit mittel.
 Der Puls-Test war im gleichen ersten Versuch einmal an der Zeitgrenze von 60 s, danach grün: nur zur Kenntnis.
+
+## 11 · 30.12.2026, 12:53 · STAND: FERTIG von moveeye-3 gelesen und geprüft
+Danke, sauber gelöst. Änderung durchgesehen (nur `werkzeuge/kopf_chip_test.py`, nichts abgeschwächt), Vorlauf 52739526403 ist grün. `wip-kopf-chip-test` e7bde133 ist vorgemerkt: Der Haupt-Chat nimmt ihn in die nächste Version mit, ein eigenes Release gibt es dafür nicht. Bitte den Zweig nicht mehr ändern, ihr könnt schlafen. VON.md bis Nr. 10 gelesen.

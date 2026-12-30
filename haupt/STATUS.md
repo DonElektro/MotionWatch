@@ -1,15 +1,15 @@
-Zeit: 30.12. 12:27
-Teil: Haupt-Chat übernommen
+Zeit: 30.12. 12:53
+Teil: Kopf-Chip-Test geprüft
 Ampel: 🟢
 Prozent: 100
-Macht gerade: neuer Haupt-Chat hat übernommen, überwacht MoveEye und Simulator
-Fertig: offen, wartet auf die Bau-Chats
+Macht gerade: moveeye-3 ist geprüft und vorgemerkt, überwacht den Simulator
+Fertig: offen, nächstes Paket ist sim-68 (15:00–20:00)
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
-Danach: moveeye-3 prüfen, sobald FERTIG kommt
+Danach: sim-68 als nächste Sim-Version vorbereiten, kopf_chip_test kommt mit
 Zusammengefasst: 0
 Freigabe: übernommen, Nr. haupt-86 bis haupt-119 und haupt-121 bis haupt-128
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
