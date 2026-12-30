@@ -1,10 +1,10 @@
-Zeit: 30.12. 20:44
+Zeit: 30.12. 20:59
 Teil: Roboter-Labor 2 (sim-68)
 Ampel: 🟢
-Prozent: 98
-Macht gerade: Labor 2, Startbildschirm und Bild für MoveEye zusammen in der Prüfung, Labor-Menü im Bau
-Fertig: 21:10–21:30, Unsicherheit mittel
-Assistenten: 1
+Prozent: 99
+Macht gerade: Labor 2 fast fertig geprüft, Labor-Menü in der Prüfung
+Fertig: 21:10–21:30, Unsicherheit klein
+Assistenten: 0
 Wartet auf Besitzer: Bilder vom Labor-Menü im Simulator-Chat ansehen, 2 Min.
 Problem: keines
 Modell: Opus 5.6
@@ -16,7 +16,7 @@ Teile: Knopf Gamen (sim-62) | 100 | 29.12. 17:29
 Teile: Menüs als Seiten (sim-63) | 100 | 29.12. 20:49
 Teile: Tablet, SpaceMouse (sim-64 bis 66) | 100 | 29.12. 22:01
 Teile: Roboter-Labor (sim-67) | 100 | 30.12. 01:59
-Teile: Roboter-Labor 2 (sim-68) | 98 | 21:10–21:30
+Teile: Roboter-Labor 2 (sim-68) | 99 | 21:10–21:30
 Teile: Startbildschirm (sim-70) | 95 | 21:10–21:30
 Teile: Labor-Menü (sim-69) | 90 | 21:50–22:30
 Teile: Controller anlernen (sim-71) | 0 | offen, nach sim-69
