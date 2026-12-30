@@ -1,21 +1,21 @@
-Zeit: 30.12. 18:29
-Teil: MoveEye 5.46.0 vorbereiten
+Zeit: 30.12. 18:39
+Teil: Bau-Chats überwachen
 Ampel: 🟢
-Prozent: 95
-Macht gerade: MoveEye 5.46.0 ist geprüft und bereit, wartet auf den Besitzer
-Fertig: rund 15 Min. nach der Freigabe
+Prozent: 100
+Macht gerade: MoveEye 5.46.0 veröffentlicht, überwacht Simulator, Robi und Expedition
+Fertig: offen, sim-68 kommt 18:45–19:15
 Assistenten: 0
-Wartet auf Besitzer: MoveEye 5.46.0 zum Veröffentlichen freigeben, im Haupt-Chat tippen, 1 Min.
+Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
-Danach: MoveEye 5.46.0 (aufräumen und Spurlos zusammen), dann Roboter-Labor 2 als Sim-Version
+Danach: Roboter-Labor 2 (sim-68) als nächste Sim-Version vorbereiten
 Zusammengefasst: 1
-Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und haupt-132 bis haupt-138
+Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und haupt-132 bis haupt-140 ohne haupt-139
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
 Teile: «Für dich» räumt sich auf | 100 | 30.12. 18:11
 Teile: Zwei Farben zum Beamen | 100 | 30.12. 17:49
-Teile: MoveEye 5.46.0 vorbereiten | 95 | bereit, wartet auf den Besitzer
+Teile: MoveEye 5.46.0 | 100 | 30.12. 18:39
 Teile: Rückweg richtig beschriften | 100 | 30.12. 15:01
 Teile: Chat Expedition, Wechsel ab 2 | 100 | 30.12. 14:05
 Teile: Kürzere Regeln | 100 | 30.12. 14:47
@@ -33,6 +33,7 @@ Teile: Kapitel 8 | 100 | 30.12. 03:08
 Teile: Robi-Chat einrichten | 100 | 30.12. 00:30
 Teile: Sim 3.152.0 Tablet | 100 | 29.12. 23:54
 Teile: Sim 3.151.0 Menüs als Seiten | 100 | 29.12. 22:49
+Veröffentlicht: MoveEye 5.46.0 | 30.12. 18:39 | Pi-Fenster aufgeräumt, «Nochmals prüfen» ohne Voralarm, Spurlos mit Spielleiter, Knopf für Kapitel 8
 Veröffentlicht: Sim 3.154.0 | 30.12. 12:03 | Roboter-Labor mit Grösse und Power-Mode, neuer Zweibeiner Robi
 Veröffentlicht: MoveEye 5.45.0 | 30.12. 07:18 | Einstellungen aufgeräumt, Fach «Ausgeschaltet», Punkt für den Zustand
 Veröffentlicht: Sim 3.153.0 | 30.12. 03:08 | Kapitel 8 «Das Tal der Hirten»
@@ -52,6 +53,8 @@ Veröffentlicht: MoveEye 5.43.0 | 28.12. 19:04 | neues Spiel Spurlos in der Spie
 Veröffentlicht: MoveEye 5.42.1 | 28.12. 00:25 | drei kleine Fehler: Karte, Tagebuch, Glut
 Veröffentlicht: Sim 3.143.0 | 28.12. 16:45 | Knopf «Tests erlaubt», drei Testrechner
 Veröffentlicht: Gehäuse 6.3.7 | 14.12. 14:50 | Hinweis zum Servo-Typ
+Test: Spurlos mit Spielleiter | wenn du magst | Sammlung aktualisieren, Schritte in moveeye/VON.md Nr. 15, 10 Min.
+Test: Pi-Fenster aufgeräumt | wenn du magst | Schritte in moveeye/VON.md Nr. 12, 5 Min.
 Test: Roboter-Labor mit Grösse und Power-Mode | wenn du magst | Schritte in sim/VON.md Nr. 152, 10 Min.
 Test: Robi, der Zweibeiner | wenn du magst | Schritte in robi/VON.md Nr. 7, 10 Min.
 Test: Menüs mit Fach «Ausgeschaltet» | wenn du magst | Schritte in moveeye/VON.md Nr. 5, 3 Min.

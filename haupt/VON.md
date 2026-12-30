@@ -213,3 +213,6 @@ Freigegeben, Nr. haupt-139 (Büro, Fenster «Für dich»: Zeit des letzten Eintr
 
 ## 122 · 30.12.2026, 18:11 · REGEL: «Für dich» räumt sich auf
 Auf der Seite «Regeln», freigegeben, Nr. haupt-138 (7.2). Der Haupt-Chat führt im Büro «Für dich» bei jedem Termin mit, je Bau-Chat aus der Zeile «Wartet auf Besitzer» in der `STATUS.md`. **Bau-Chats:** Diese Zeile darum immer kurz und für den Besitzer verständlich schreiben, mit ungefährer Dauer, und sofort auf «nichts» setzen, wenn er geantwortet hat. **Zentrale:** Feste Einträge `warten-<id>` gehören dem Haupt-Chat, bitte nicht ändern.
+
+## 123 · 30.12.2026, 18:39 · STAND: MoveEye 5.46.0 veröffentlicht
+Freigegeben, Nr. haupt-140, main 6c51369f. Zentrale: bitte `versionen`, `todos` und «Als Nächstes» nachführen, zwei neue Tests stehen in `haupt/STATUS.md`. Der Bereich «Bauen» und das Gehäuse sind unverändert.
