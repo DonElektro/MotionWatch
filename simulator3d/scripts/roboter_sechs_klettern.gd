@@ -72,7 +72,7 @@ static func key(i: int, s: int) -> int:
 
 
 func spur_text() -> String:
-	return "klettert %s %s tritte %d fehl %d %s nick %.0f" % [an, teil, tritte, _fehl, grund, rad_to_deg(asin(clampf(_x.basis.x.y, -1, 1)))]
+	return "climb %s %s steps %d refused %d %s pitch %.0f" % [an, teil, tritte, _fehl, grund, rad_to_deg(asin(clampf(_x.basis.x.y, -1, 1)))]
 
 
 # ---- wann --------------------------------------------------------------------------------------------------------------------------------
@@ -495,6 +495,8 @@ func _naechster(want: Vector3) -> void:
 	_profil_messen(l)
 	var reihe := _reihe(v, l)
 	var k: int = reihe[_fehl % 6]
+	if _lose.has(k) and _absetzen(k, l):
+		return
 	# the others have to carry him from the moment it lifts: if not, the body moves first
 	if _reserve(bx, [k], fuss) < RAND * 0.8:
 		if _vorrang != k:
@@ -532,10 +534,20 @@ func _naechster(want: Vector3) -> void:
 	_los(bx, xb, hub)
 
 
+func _absetzen(k: int, l: Basis) -> bool:
+	"""after a slip: a foot that hangs in the air carries nothing, so nobody has to be moved for it: down to the next good place"""
+	for p in _tritte(k, Vector3.ZERO, l, true, true):
+		if _reicht(_x, {k: p}, [k]) and _bein_frei(_x, k, p):
+			_vorrang = -1
+			_los(_x, _x, {k: _bahn(fuss[k], p)})
+			return true
+	return false
+
+
 func _geht_nicht(g: String) -> void:
 	if spur:
 		var l := Basis(Vector3.UP, kurs)
-		print("   KEIN fehl %d reihe %s %s lose %s  %s" % [_fehl, str(_reihe(l.x, l)), g, str(_lose), " ".join(fuss.values().map(func(q): return "%.2v" % (l.inverse() * (q - _x.origin))))])
+		print("   refused %d order %s %s loose %s  %s" % [_fehl, str(_reihe(l.x, l)), g, str(_lose), " ".join(fuss.values().map(func(q): return "%.2v" % (l.inverse() * (q - _x.origin))))])
 	grund = g
 	_fehl += 1
 	_warte = 0.03
