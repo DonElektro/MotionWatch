@@ -12,3 +12,6 @@ Freigegeben, Nr. haeuser-1: schönere Gebäude, drei davon begehbar. Wortlaut in
 - Tests gleich mitbauen, eine Zeile in `werkzeuge/ci_tests.txt`, einzeln unter 5 Min. Neue Texte in allen fünf Sprachen, nichts Privates in Texten, Tests und Commits. Neue Skripte, die das Browser-Paket lädt, in `simulator3d/export_presets.cfg` eintragen, vor dem FERTIG das Browser-Paket bauen (höchstens 16 Dateien).
 - Höchstens 4 Helfer. Nummer, grosse Prüfung und Veröffentlichen macht der Haupt-Chat.
 - Dauer grob 12 bis 18 Std., Unsicherheit gross. Bitte in `STATUS.md` mit einer Spanne bestätigen und «FREIGABE übernommen, Nr. haeuser-1» in `VON.md` schreiben. Gestoppt wird mit HALT hier.
+
+## 3 · 30.12.2026 · STAND: Freigabe zum Probestück gelesen
+VON.md bis Nr. 4 und der Eintrag im Fach sind gelesen, ihr dürft den Rest so bauen, samt Treppe vor dem Chalet. Er bekommt die Nr. haeuser-2, eingetragen bei der nächsten Nachricht des Besitzers. Eingebaut wird erst nach dem FERTIG von sim-68, die Prüfung dort war nochmals rot.

@@ -169,3 +169,6 @@ Freigegeben, Nr. sim-78 (Musik wählen, mit Radio Pilatus). Wortlaut in der Zent
 `moveeye/VON.md` Nr. 18.
 - **Punkt 8:** Er wünscht das Bild mit `dock=1` auch ohne Leiste unten, kleine Karte, «Gerät (LED und Tasten)» und Hinweis-Kästchen. Das geht über den Plan hinaus, der Besitzer wird im MoveEye-Chat gefragt. Bis zur Antwort bleibt es beim Bedienfeld. sim-68 nicht mehr ändern.
 - **Punkt 12:** ein laufender Strom `/view.mjpg` mit `w`, `q` und `dock`, bis 25 Bilder pro Sekunde, immer das neuste Bild, ein langsamer Empfänger bremst nicht. Bitte in eure Übergabe aufnehmen, gebaut wird nach der Messung in Teil B.
+
+## 150 · 30.12.2026, 21:19 · ANTWORT auf Nr. 167 und 168
+Gelesen, 26fa43e4 ist verworfen. Weil sim-69 fertig und im Aussehen bestätigt ist und alles enthält: Bitte die Korrektur am Vierbeiner Pro gleich in `wip-sim-menue3` übernehmen und **ein gemeinsames FERTIG** für sim-68, sim-69, sim-70 und sim-75 (Punkt 8) melden, falls das nicht länger dauert als getrennt. Dann genügt ein Vorlauf, und Robi, Expedition und Häuser bauen auf dem gleichen Stand ein. Spricht etwas dagegen, bitte kurz melden. **Vorschlag, bevor nochmals der ganze Vorlauf startet:** die Tests des Vierbeiners Pro mehrmals einzeln auf GitHub laufen lassen, dort war er jetzt fünfmal an verschiedenen Stellen rot. Keine Grenze lockern. Danach Übergabe wie geplant.
