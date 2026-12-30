@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-30 03:06",
+ "generated": "2026-12-30 07:16",
  "versions": [
+  {
+   "version": "5.45.0",
+   "file": "webcam_bewegung_5_45_0.py",
+   "url": "",
+   "sha256": "f2d6dc7f67bda35b3ede233ff317dd6f03a131d15093fe7a86be999c985664f4",
+   "date": "2026-12-30 07:16",
+   "notes": "«Einstellungen» und «Schutz» aufgeräumt: Fach «Ausgeschaltet» zuunterst in jeder Gruppe · Fenster ausgeschalteter Themen sind kurz, deine Werte bleiben · Zeile und Fenster zeigen denselben Zustand (grün läuft, gelb fehlt etwas, grau aus) · Wärmebild, Regen/Wind/Schwachlicht und Status-/Lade-LED sind je eine Zeile",
+   "size": 4016226,
+   "sig": "79cca13319cabc6142e1cbe10788933e61b9f5a31bba65d4a9079ce3f3fb9a9d0bdd76d951daa8b3b90016a6a2a143f8e05e6e428bbe5cf3b2717b18a743a600",
+   "data": {
+    "file": "moveeye_daten_5_45_0.zip",
+    "url": "",
+    "sha256": "baa8fea6fa06889fc7acf3ff6452c5a5cd294432f00ddb85cc6d935ddc9537f7",
+    "size": 30055185,
+    "sig": "98b120d6e48436b1783379a56a2376bbc5dc707bca571daebba8130408007033420746579d3d483acead523b02cfd8974c147a9e99e611ca65ec667bb292f00d"
+   }
+  },
   {
    "version": "5.44.0",
    "file": "webcam_bewegung_5_44_0.py",

@@ -1815,6 +1815,7 @@ class WebStream:
             if getattr(g, "role", "admin") != "admin":
                 st["guest"] = {}
                 st["tunnel"] = tunnel_hide_codes(st["tunnel"])   # fix 6: the code of the remote access only for the administrator
+            st["zst"] = ms_zst(getattr(g, "role", "admin") == "admin") if "ms_zst" in globals() else {}      # 639zzzg: is the part behind a switch there?
             cfg = {k: CFG[k] for k in web_specs()}
             cfg.update({k: CFG[k] for k in ("thermal_source", "deter_person_act", "deter_big_act", "deter_small_act", "deter_warm_act", "backup_type", "audio_in", "patrol_mode",
                                             "siren_on", "web_stream", "sensors", "qs_layout")})        # for the green arrows (overview)
