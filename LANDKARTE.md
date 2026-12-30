@@ -431,7 +431,7 @@ Phase 2: ein späterer Teil hängt sich nicht mehr mit einer Hülle ein, sondern
 - `TK_ENUM_HOOKS` (570, 1 Einträge): 639zzzzzzzzzzzzzy `_lpk_tk_enum`
 - `TK_STYLE_HOOKS` (570, 1 Einträge): 639zzzzzzzzzzzzzy `_ap_style`
 
-## quelle/ – 477 Teile
+## quelle/ – 478 Teile
 
 Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klassen aus anderen Teilen (ohne die überall gebrauchten), «genutzt von» = so viele andere Teile rufen etwas aus diesem Teil auf. «überschreibt» = Namen, die ein früherer Teil schon definiert (in Klammern der direkte Vorgänger), «wird überschrieben von» = spätere Teile mit demselben Namen (ganze Kette oben unter «Ketten»), «ergänzt» = neue Methoden einer Klasse aus einem anderen Teil (`App._x = …`), «startet beim Laden» = Threads / atexit auf oberster Ebene. «Themen (CI)» = welche Tests eine Änderung hier auslöst (`werkzeuge/ci_auswahl.py`), «Tests» = Tests, die den Teil nennen (Datei, `ci_tests.txt`, Selbsttest).
 
@@ -461,7 +461,7 @@ Zusatzdaten laden (moveeye_daten_X_Y_Z.zip neben dem Programm: grosse Web-Seiten
 - Entscheide (Kopf): Zusatzdatei (Besitzer 31.10.2026): grosse Literale in moveeye_daten_X_Y_Z.zip, die Signatur der Hauptdatei bürgt über ZD_SHA256; ohne ZIP läuft der Kern
 - Funktionen: `_zd_read`, `_zd_open`, `_zd`, `zd_exec`, `_zd_fn`, `_zd_hx`, `_zd_hx_en`, `_zd_hxk`, `zd_source`
 - Klassen: `_ZDDict` (1 Methoden)
-- genutzt von: 120 Teilen
+- genutzt von: 121 Teilen
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/markier_karte_test.py`
 
