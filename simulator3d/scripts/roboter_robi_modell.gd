@@ -365,3 +365,10 @@ func foot_world(_i: int, s: int) -> Vector3:
 
 func foot_contact(_i: int, s: int) -> bool:
 	return fuss_kontakt(s)
+
+
+func schwere() -> float:
+	"""gravity of his world (m/s², the slider in the lab), never 0: the balance divides by it"""
+	if not space_rid.is_valid():
+		return 9.81
+	return maxf(1.0, float(PhysicsServer3D.area_get_param(space_rid, PhysicsServer3D.AREA_PARAM_GRAVITY)))

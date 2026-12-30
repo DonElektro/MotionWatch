@@ -22,6 +22,9 @@ var total_mass: float:
 	get: return float(w.total_mass) / pow(float(w.g), 3.0)
 
 
+func schwere() -> float:
+	return w.schwere()
+
 func fuss_xf(s: int) -> Transform3D:
 	return ein_xf(w.fuss_xf(s))
 

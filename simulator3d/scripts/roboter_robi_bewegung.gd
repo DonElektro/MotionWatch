@@ -20,7 +20,7 @@ extends RefCounted
 ##     davor und dahinter die beste Stelle. Einmal pro Schritt schaut er 1.2 m voraus (_schau), passt die Schrittlänge an Kanten an,
 ##     wird langsamer oder bleibt stehen (Lücke über rund 22 cm, Stufe über 13 cm, Balken, dickes Rohr) und sagt in «grund», warum.
 
-const G := 9.81
+var G := 9.81                          # Schwerkraft (Regler im Labor), jeden Schritt vom Modell
 const ZEIT := 1.0 / 120.0
 # Gang (bei 0 und bei vollem Tempo)
 const SS := [0.55, 0.42]               # s auf einem Bein
@@ -460,6 +460,7 @@ func _drall(c: Vector3, v: Vector3, dt: float) -> void:
 
 
 func step(dt: float) -> void:
+	G = m.schwere()
 	var c: Vector3 = m.com()
 	var v: Vector3 = m.com_tempo()
 	var P: Transform3D = m.frame_of(m.becken)
@@ -728,7 +729,7 @@ func _standbeine(c: Vector3, v: Vector3, xi: Vector3, p_soll: Vector3, xi_soll: 
 	var beide: bool = float(last[-1]) > 0.0 and float(last[1]) > 0.0
 	var boden: float = _by[-1] * float(last[-1]) + _by[1] * float(last[1])
 	_hi = clampf(_hi + (_b + _h - c.y) * 25.0 * ZEIT, -3.0, 3.0) if phase == "stand" else _hi * 0.98
-	var fz := M * clampf(G + _hi + 60.0 * (_b + _h - c.y) + 14.0 * (_b_v - v.y), 3.0, 20.0)
+	var fz := M * clampf(G + _hi + 60.0 * (_b + _h - c.y) + 14.0 * (_b_v - v.y), 0.3 * G, 2.0 * G)
 	# keep the pelvis upright and turned to the heading: moment about the centre of mass
 	var q := (H * P.basis.orthonormalized().inverse()).get_rotation_quaternion()
 	if q.w < 0:
