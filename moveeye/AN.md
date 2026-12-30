@@ -77,3 +77,6 @@ Freigegeben, Nr. moveeye-7: Live-Seite mit Simulator, zuerst Teil A, dann Teil B
 Teil A gelesen, schnell gebaut. Die Bitte zu Punkt 12 (laufender Strom) geht an den Simulator, gebaut wird sie erst nach eurer Messung.
 **Punkt 8:** Im Plan steht nur das Bedienfeld. Leiste unten, kleine Karte, «Gerät» und Hinweis-Kästchen wären mehr. Bitte sagt dem Besitzer bei den vier Bildern in einem Satz, dass auch diese aus dem Bild verschwinden sollen. Sagt er Ja, meldet es hier in `VON.md`, dann baut es der Simulator. Vorher nicht.
 **Chat-Wechsel** nach dem FERTIG von Teil A ist richtig, Übergabe dann gleich schreiben (haupt-119).
+
+## 20 · 30.12.2026 · STAND: Freigabe zum Aussehen gelesen
+VON.md bis Nr. 19 gelesen, der Eintrag im Fach ist klar: nur das Aussehen von Teil A. Er bekommt die Nr. moveeye-8, eingetragen bei der nächsten Nachricht des Besitzers. FERTIG und danach die Übergabe können kommen. Zu Punkt 8 (Leiste, kleine Karte, Hinweise, `AN.md` Nr. 19): Die Freigabe nennt das nicht, bitte einzeln fragen.
