@@ -1,7 +1,23 @@
 extends RefCounted
-## Roboter-Labor «Robi»: Kunststücke (Entwurf)
+## Roboter-Labor «Robi»: Kunststücke (Schritt 2, freigegeben, Nr. robi-3): Rolle vorwärts und Salto rückwärts.
+## Nur mit den Antrieben und dem Bodenkontakt; hier wird keine Kraft auf einen Körper gegeben, nur Winkel-Ziele und Bein-Momente.
+##
+##   «rolle»  Haltungen (ROLLE) wie beim Aufstehen, weitergeschaltet, sobald der Rumpf sich weit genug gedreht hat (phi) oder die Zeit
+##            um ist: Hocke -> Hände auf -> über Kopf, Schultern und Rucksack abrollen -> Knie an -> auf die Füsse. Dort fangen ihn die Beine
+##            mit Momenten (FANG, gleiche Rechnung wie im Stand) und er richtet sich auf (_hoch). Geht mit den normalen Antrieben; ist der
+##            Power-Mode an, arbeitet er während der Rolle mit normaler Kraft (ende() stellt zurück).
+##   «salto»  rückwärts, nur im Power-Mode: duck (tief in die Hocke) -> stoss (die Beine drücken vor der Fussmitte, das gibt den Drall, die
+##            Arme schwingen hoch) -> luft (angehockt) -> strecken (Beine unter den Schwerpunkt) -> feder -> aufrichten. Werte: SALTO.
+##            Überschlag: rund 3.6 m/s beim Absprung = 0.75 s in der Luft, Drall rund 72 kg·m²/s, angehockt rund 8 kg·m² = 9 rad/s.
+##            Rückwärts, weil er vor dem Knöchel 17 cm Fuss hat und dahinter nur 9: nach vorne reicht der Hebel nicht so gut.
+##   Misslingt etwas, steht er mit roboter_robi_aufstehen.gd auf wie nach jedem Sturz (dann ist «direkt» false).
+##   Die Werte hat ein Suchlauf in der gleichen Physik gefunden (werkzeuge/roboter_robi_kunst_suchlauf.gd). Gemessen 30.12.2026 mit andern
+##   Startlagen, Stössen bis 24 N·s kurz vorher und Reibung 0.7 bis 1.3: Rolle rund 97 % direkt auf die Füsse, Salto 96 von 96.
+## Benutzung: start("rolle") aus dem ruhigen Stand (false: er beginnt nicht, «grund» sagt warum), dann jeden Physik-Schritt step(dt) statt
+## bewegung.step(dt), danach modell.step(dt); wenn «fertig»: uebergib(bewegung) (false: einfach weiter mit step). Bricht jemand ab: ende().
 
 const Auf = preload("res://scripts/roboter_robi_aufstehen.gd")
+# Rolle: [Name, Dauer s, weiter ab dieser Drehung des Rumpfs (°, 0 = nie), spätestens nach s, Winkel-Ziele (Kennungen wie beim Aufstehen)]
 const ROLLE := [
 	["geht in die Hocke", 0.649, 96.3, 1.20, {"hy": 87.2, "kn": -99.5, "fk": 39.4, "hx": 0.0, "fn": 0.0, "tk": -38.6, "ah": -49.2, "sk": 56.9, "sx": -0.2, "el": 15.5}],
 	["setzt die Hände auf", 0.184, 175.1, 0.92, {"hy": 88.0, "kn": -16.2, "fk": -16.4, "hx": 0.0, "fn": 0.0, "tk": -28.6, "ah": -10.7, "sk": 144.1, "sx": -10.0, "el": 17.0}],
