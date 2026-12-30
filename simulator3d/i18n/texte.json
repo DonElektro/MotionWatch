@@ -69852,5 +69852,278 @@
   "fr": "🪨 Lance une pierre : «Lancer» (PC : F) – la caméra regarde vers le bruit, pas vers toi",
   "it": "🪨 Lancia un sasso: «Lanciare» (PC: F) – la telecamera guarda verso il rumore, non verso di te",
   "rm": "🪨 Bitta in crap: «Bittar» (PC: F) – la camera guarda vers la canera, betg vers tai"
+ },
+ "Rennen": {
+  "en": "Run",
+  "fr": "Courir",
+  "it": "Correre",
+  "rm": "Currer",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Rennt": {
+  "en": "Running",
+  "fr": "Court",
+  "it": "Corre",
+  "rm": "Curra",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Hochsprung": {
+  "en": "High jump",
+  "fr": "Saut en hauteur",
+  "it": "Salto in alto",
+  "rm": "Sigl ad aut",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Weitsprung": {
+  "en": "Long jump",
+  "fr": "Saut en longueur",
+  "it": "Salto in lungo",
+  "rm": "Sigl en lung",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Über das Hindernis": {
+  "en": "Over the obstacle",
+  "fr": "Par-dessus l’obstacle",
+  "it": "Oltre l’ostacolo",
+  "rm": "Sur l’obstachel",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Rolle vorwärts": {
+  "en": "Forward roll",
+  "fr": "Roulade avant",
+  "it": "Capriola in avanti",
+  "rm": "Rolla enavant",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Salto": {
+  "en": "Somersault",
+  "fr": "Salto",
+  "it": "Salto mortale",
+  "rm": "Salto",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Springt": {
+  "en": "Jumping",
+  "fr": "Saute",
+  "it": "Salta",
+  "rm": "Siglia",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Springt nicht": {
+  "en": "Does not jump",
+  "fr": "Ne saute pas",
+  "it": "Non salta",
+  "rm": "Na siglia betg",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Wand voraus": {
+  "en": "Wall ahead",
+  "fr": "Mur devant",
+  "it": "Muro davanti",
+  "rm": "Paraid davantvart",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Lücke voraus": {
+  "en": "Gap ahead",
+  "fr": "Trou devant",
+  "it": "Varco davanti",
+  "rm": "Fora davantvart",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Boden voraus zu uneben zum Rennen": {
+  "en": "Ground ahead too uneven to run",
+  "fr": "Sol devant trop irrégulier pour courir",
+  "it": "Terreno davanti troppo irregolare per correre",
+  "rm": "Terren davantvart memia nungual per currer",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Boden voraus zu steil zum Rennen": {
+  "en": "Ground ahead too steep to run",
+  "fr": "Sol devant trop raide pour courir",
+  "it": "Terreno davanti troppo ripido per correre",
+  "rm": "Terren davantvart memia tais per currer",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Kommt hier nicht in Schwung": {
+  "en": "Cannot get up to speed here",
+  "fr": "N’arrive pas à prendre de l’élan ici",
+  "it": "Qui non riesce a prendere slancio",
+  "rm": "Na vegn betg en sfrain qua",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "läuft an": {
+  "en": "starting to run",
+  "fr": "prend son élan",
+  "it": "prende slancio",
+  "rm": "prenda sfrain",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "rennt": {
+  "en": "running",
+  "fr": "court",
+  "it": "corre",
+  "rm": "curra",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "bremst": {
+  "en": "braking",
+  "fr": "freine",
+  "it": "frena",
+  "rm": "frenescha",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "geht wieder": {
+  "en": "walking again",
+  "fr": "remarche",
+  "it": "cammina di nuovo",
+  "rm": "va puspè",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "duckt sich": {
+  "en": "crouching",
+  "fr": "s’accroupit",
+  "it": "si accovaccia",
+  "rm": "sa sbassa",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "stösst sich ab": {
+  "en": "pushing off",
+  "fr": "prend appui et pousse",
+  "it": "si dà la spinta",
+  "rm": "sa stauscha davent",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "fliegt": {
+  "en": "in the air",
+  "fr": "en l’air",
+  "it": "in volo",
+  "rm": "en l’aria",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "federt ab": {
+  "en": "absorbing the landing",
+  "fr": "amortit",
+  "it": "ammortizza",
+  "rm": "amortisescha",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "ist gestürzt": {
+  "en": "has fallen",
+  "fr": "est tombé",
+  "it": "è caduto",
+  "rm": "è crudà",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "zu hoch (%d cm)": {
+  "en": "too high (%d cm)",
+  "fr": "trop haut (%d cm)",
+  "it": "troppo alto (%d cm)",
+  "rm": "memia aut (%d cm)",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "zu weit (%d cm)": {
+  "en": "too far (%d cm)",
+  "fr": "trop loin (%d cm)",
+  "it": "troppo lontano (%d cm)",
+  "rm": "memia lontan (%d cm)",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "zu weit: kein Boden zum Landen in Sicht": {
+  "en": "too far: no ground to land on in sight",
+  "fr": "trop loin : pas de sol en vue pour atterrir",
+  "it": "troppo lontano: nessun terreno in vista per atterrare",
+  "rm": "memia lontan: nagin terren en vista per atterrar",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Landeplatz zu hoch (%d cm)": {
+  "en": "landing place too high (%d cm)",
+  "fr": "point d’atterrissage trop haut (%d cm)",
+  "it": "punto di atterraggio troppo alto (%d cm)",
+  "rm": "plaz d’atterrar memia aut (%d cm)",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Landeplatz zu tief (%d cm)": {
+  "en": "landing place too low (%d cm)",
+  "fr": "point d’atterrissage trop bas (%d cm)",
+  "it": "punto di atterraggio troppo basso (%d cm)",
+  "rm": "plaz d’atterrar memia bass (%d cm)",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "steht nicht ruhig": {
+  "en": "not standing still",
+  "fr": "n’est pas stable",
+  "it": "non sta fermo",
+  "rm": "na stat betg ruassaivel",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Füsse stehen nicht nebeneinander": {
+  "en": "feet are not side by side",
+  "fr": "les pieds ne sont pas côte à côte",
+  "it": "i piedi non sono affiancati",
+  "rm": "ils pes na stattan betg in sper l’auter",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "kein Boden am Ziel": {
+  "en": "no ground at the target",
+  "fr": "pas de sol à l’arrivée",
+  "it": "nessun terreno all’arrivo",
+  "rm": "nagin terren a la destinaziun",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "kein Hindernis voraus": {
+  "en": "no obstacle ahead",
+  "fr": "pas d’obstacle devant",
+  "it": "nessun ostacolo davanti",
+  "rm": "nagin obstachel davantvart",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "zu weit weg, zuerst näher heran": {
+  "en": "too far away, move closer first",
+  "fr": "trop loin, s’approcher d’abord",
+  "it": "troppo distante, prima avvicinarsi",
+  "rm": "memia lontan davent, l’emprim vegnir pli datiers",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "zu wenig Platz über dem Kopf": {
+  "en": "not enough room above the head",
+  "fr": "pas assez de place au-dessus de la tête",
+  "it": "troppo poco spazio sopra la testa",
+  "rm": "memia pauc plaz sur il chau",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "nur im Power-Mode": {
+  "en": "only in power mode",
+  "fr": "seulement en mode Power",
+  "it": "solo in modalità Power",
+  "rm": "mo en il modus Power",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Pfeiltasten Blick · N gehen / rennen · J Hochsprung · L Weitsprung · O über das Hindernis · X winken · U umschauen · B aufstehen": {
+  "en": "Arrow keys look · N walk / run · J high jump · L long jump · O over the obstacle · X wave · U look around · B get up",
+  "fr": "Flèches regard · N marcher / courir · J saut en hauteur · L saut en longueur · O par-dessus l’obstacle · X faire signe · U regarder autour · B se relever",
+  "it": "Frecce sguardo · N camminare / correre · J salto in alto · L salto in lungo · O oltre l’ostacolo · X salutare · U guardarsi intorno · B rialzarsi",
+  "rm": "Frizzas egliada · N ir / currer · J sigl ad aut · L sigl en lung · O sur l’obstachel · X salidar · U guardar enturn · B star si",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Rennen: vorwärts, auch in Kurven. Seitwärts und rückwärts geht er. Vor einer Wand, einer Lücke oder unebenem Boden bremst er selbst.": {
+  "en": "Running: forwards, also in curves. Sideways and backwards it walks. In front of a wall, a gap or uneven ground it brakes by itself.",
+  "fr": "Courir : en avant, aussi dans les virages. De côté et en arrière, il marche. Devant un mur, un trou ou un sol irrégulier, il freine de lui-même.",
+  "it": "Correre: in avanti, anche in curva. Di lato e all’indietro cammina. Davanti a un muro, un varco o un terreno irregolare frena da solo.",
+  "rm": "Currer: enavant, era en curvas. Da la vart ed enavos va el. Davant ina paraid, ina fora u terren nungual frenescha el sez.",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Springt selbst über Hindernisse": {
+  "en": "Jumps over obstacles by itself",
+  "fr": "Saute de lui-même les obstacles",
+  "it": "Salta da solo gli ostacoli",
+  "rm": "Siglia sez sur obstachels",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Bleibt er vor einer Lücke oder einem Balken stehen, springt er von selbst hinüber, wenn er es schafft": {
+  "en": "If it stops in front of a gap or a beam, it jumps across by itself if it can make it",
+  "fr": "S’il s’arrête devant un trou ou une poutre, il saute de lui-même par-dessus s’il y arrive",
+  "it": "Se si ferma davanti a un varco o a una trave, salta da solo dall’altra parte se ce la fa",
+  "rm": "Sch’el sa ferma davant ina fora u ina trav, siglia el sez vi da l’autra vart, sch’el reussescha",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
  }
 }

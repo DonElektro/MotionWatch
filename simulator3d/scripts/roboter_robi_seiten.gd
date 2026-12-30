@@ -12,8 +12,8 @@ const ANZEIGE = preload("res://scripts/roboter_robi_anzeige.gd")
 const SPEICHER := "user://robi_steuerung.json"
 const TITEL := "Belegung von Robi: Tastatur und Controller"
 const FUSS := "Der rechte Stick ist der Blick des Kopfs, «Y umkehren» aus den Einstellungen gilt auch hier."
-const TASTEN_TEXT := "Pfeiltasten Blick · X winken · U umschauen · B aufstehen"
-const KEYS := ["selbst_auf", "stoss_n"]                        # dazu gespeichert (roboter_labor.gd _save_store)
+const TASTEN_TEXT := "Pfeiltasten Blick · N gehen / rennen · J Hochsprung · L Weitsprung · O über das Hindernis · X winken · U umschauen · B aufstehen"
+const KEYS := ["selbst_auf", "stoss_n", "springt_selbst", "tempo_geh", "tempo_renn"]                        # dazu gespeichert (roboter_labor.gd _save_store)
 const BLICK_TEMPO := 90.0              # °/s bei vollem Stick
 const BLICK_ZURUECK := 4.0             # s ohne Stick, dann schaut er beim Laufen wieder von selbst nach vorne
 const BLICK_X := 90.0
@@ -30,7 +30,8 @@ const AKTIONEN := [
 	["blick_hoch", "Kamera: Blick hoch", "halten"], ["blick_runter", "Kamera: Blick runter", "halten"],
 	["blick_links", "Kamera: Blick links", "halten"], ["blick_rechts", "Kamera: Blick rechts", "halten"], ["blick_mitte", "Kamera: Blick zur Mitte", "druck"],
 	["schneller", "Schneller (halten)", "halten"], ["langsamer", "Langsamer (halten)", "halten"],
-	["stopp", "Stopp", "druck"], ["neu", "Neu aufstellen", "druck"], ["winken", "Winken", "druck"], ["umschauen", "Umschauen", "druck"], ["aufstehen", "Aufstehen", "druck"]]
+	["stopp", "Stopp", "druck"], ["neu", "Neu aufstellen", "druck"], ["winken", "Winken", "druck"], ["umschauen", "Umschauen", "druck"], ["aufstehen", "Aufstehen", "druck"],
+	["gang_weiter", "Nächste Gangart", "druck"], ["hochsprung", "Hochsprung", "druck"], ["weitsprung", "Weitsprung", "druck"], ["hindernis", "Über das Hindernis", "druck"]]
 
 var lab                                # roboter_labor.gd
 var _still := 0.0                      # s since the right stick was last touched
@@ -42,13 +43,15 @@ static func belegung() -> Dictionary:
 	var b := func(i: int) -> Dictionary: return {"t": "knopf", "i": i}
 	return {"tasten": {"vor": KEY_W, "zurueck": KEY_S, "links": KEY_A, "rechts": KEY_D, "drehen_links": KEY_Q, "drehen_rechts": KEY_E,
 			"blick_hoch": KEY_UP, "blick_runter": KEY_DOWN, "blick_links": KEY_LEFT, "blick_rechts": KEY_RIGHT, "blick_mitte": KEY_HOME,
-			"schneller": KEY_SHIFT, "langsamer": KEY_CTRL, "stopp": KEY_SPACE, "neu": KEY_R, "winken": KEY_X, "umschauen": KEY_U, "aufstehen": KEY_B},
+			"schneller": KEY_SHIFT, "langsamer": KEY_CTRL, "stopp": KEY_SPACE, "neu": KEY_R, "winken": KEY_X, "umschauen": KEY_U, "aufstehen": KEY_B,
+			"gang_weiter": KEY_N, "hochsprung": KEY_J, "weitsprung": KEY_L, "hindernis": KEY_O},
 		"pad": {"vor": a.call(JOY_AXIS_LEFT_Y, -1), "zurueck": a.call(JOY_AXIS_LEFT_Y, 1), "links": a.call(JOY_AXIS_LEFT_X, -1), "rechts": a.call(JOY_AXIS_LEFT_X, 1),
 			"drehen_links": b.call(JOY_BUTTON_LEFT_SHOULDER), "drehen_rechts": b.call(JOY_BUTTON_RIGHT_SHOULDER),
 			"blick_hoch": a.call(JOY_AXIS_RIGHT_Y, -1), "blick_runter": a.call(JOY_AXIS_RIGHT_Y, 1),
 			"blick_links": a.call(JOY_AXIS_RIGHT_X, -1), "blick_rechts": a.call(JOY_AXIS_RIGHT_X, 1), "blick_mitte": b.call(JOY_BUTTON_RIGHT_STICK),
 			"schneller": a.call(JOY_AXIS_TRIGGER_RIGHT, 1), "langsamer": a.call(JOY_AXIS_TRIGGER_LEFT, 1), "stopp": b.call(JOY_BUTTON_A),
-			"neu": b.call(JOY_BUTTON_Y), "winken": b.call(JOY_BUTTON_X), "umschauen": b.call(JOY_BUTTON_B), "aufstehen": b.call(JOY_BUTTON_START)},
+			"neu": b.call(JOY_BUTTON_Y), "winken": b.call(JOY_BUTTON_X), "umschauen": b.call(JOY_BUTTON_B), "aufstehen": b.call(JOY_BUTTON_START),
+			"gang_weiter": b.call(JOY_BUTTON_DPAD_RIGHT), "hochsprung": b.call(JOY_BUTTON_DPAD_UP), "weitsprung": b.call(JOY_BUTTON_DPAD_LEFT), "hindernis": b.call(JOY_BUTTON_DPAD_DOWN)},
 		"umkehren": [], "totzone": 0.15}
 
 
@@ -64,8 +67,12 @@ static func bauen(store: Dictionary, ziel: Node3D) -> Dictionary:
 	var bew = ANTRIEB.new()
 	bew.m = model
 	var sb: Dictionary = vs.get("bew", {}) if vs.get("bew", {}) is Dictionary else {}
-	if sb.has("tempo"):
-		bew.tempo = clampf(float(sb["tempo"]), ANTRIEB.TEMPO[0], ANTRIEB.TEMPO[1])
+	if sb.has("tempo_geh") or sb.has("tempo"):                 # (he always begins with walking; «tempo» alone: saved before he could run)
+		bew.tempo = clampf(float(sb.get("tempo_geh", sb.get("tempo"))), ANTRIEB.TEMPO[0], ANTRIEB.TEMPO[1])
+	if sb.has("tempo_renn"):
+		bew._tempi["rennen"] = clampf(float(sb["tempo_renn"]), ANTRIEB.TEMPO_R[0], ANTRIEB.TEMPO_R[1])
+	if sb.has("springt_selbst"):
+		bew.springt_selbst = bool(sb["springt_selbst"])
 	if sb.has("selbst_auf"):
 		bew.selbst_auf = bool(sb["selbst_auf"])
 	if sb.has("stoss_n"):
@@ -121,7 +128,7 @@ func aktion(akt: String) -> void:
 		"blick_mitte":
 			lab.bew.arm.fest = false
 			_blick(Vector2.ZERO)
-		"winken", "umschauen", "aufstehen":
+		"winken", "umschauen", "aufstehen", "hochsprung", "weitsprung", "hindernis":
 			lab.manual = Vector3.ZERO
 			lab.start_ablauf(akt)
 	auffrischen()
@@ -171,10 +178,16 @@ func seite_eigen() -> void:
 
 func seite_gang(pg: VBoxContainer) -> void:
 	pg.add_child(UI.small(T.t("Er sucht jeden Tritt selbst. Vor einem Hindernis, das er nicht schafft, bleibt er stehen und sagt warum.")))
+	pg.add_child(UI.small(T.t("Rennen: vorwärts, auch in Kurven. Seitwärts und rückwärts geht er. Vor einer Wand, einer Lücke oder unebenem Boden bremst er selbst.")))
+	var sp: CheckButton = lab._toggle(pg, T.t("Springt selbst über Hindernisse"), lab.bew.springt_selbst, func(on: bool):
+		lab.bew.springt_selbst = on
+		lab.mark_dirty())
+	sp.tooltip_text = T.t("Bleibt er vor einer Lücke oder einem Balken stehen, springt er von selbst hinüber, wenn er es schafft")
+	_w["springt_selbst"] = sp
 
 
 func seite_tempo(gt: VBoxContainer) -> void:
-	_w["tempo"] = lab._slider(gt, T.t("Tempo"), ANTRIEB.TEMPO[0], ANTRIEB.TEMPO[1], 0.01, lab.bew.tempo, "m/s", func(x: float):
+	_w["tempo"] = lab._slider(gt, T.t("Tempo"), lab.bew.tempo_bereich()[0], lab.bew.tempo_bereich()[1], 0.01, lab.bew.tempo, "m/s", func(x: float):
 		lab.bew.tempo = x
 		lab.mark_dirty())
 	gt.add_child(UI.small(T.t("Vorwärts; rückwärts und seitwärts geht er langsamer.")))
@@ -202,10 +215,26 @@ func auffrischen() -> void:
 	if _w.is_empty() or lab == null or lab.bew == null:
 		return
 	var bew = lab.bew
+	bew.gang_abgleichen()
+	var regler := [_w.get("tempo", {})]                        # walking and running have their own range (also in the bar below)
+	if lab.steu != null and lab.steu._ui.get("s_tempo") is Dictionary:
+		regler.append(lab.steu._ui["s_tempo"])
+	for d in regler:
+		if not d.is_empty() and is_instance_valid(d["sl"]):
+			var sl: HSlider = d["sl"]
+			if not is_equal_approx(sl.max_value, bew.tempo_bereich()[1]):
+				sl.set_block_signals(true)                     # (a new range must not change the speed)
+				sl.min_value = 0.0
+				sl.max_value = bew.tempo_bereich()[1]
+				sl.min_value = bew.tempo_bereich()[0]
+				sl.value = bew.tempo
+				sl.set_block_signals(false)
+				if d.has("val"):
+					(d["val"] as Label).text = (d["fmt"] as Callable).call(bew.tempo).strip_edges()
 	var l = _w.get("zustand")
 	if l != null and is_instance_valid(l):
 		var t := zusatz_text()
-		(l as Label).text = T.t("Zustand: %s") % (t if t != "" else (T.t("Geht") if bew.laeuft() else T.t("Im Gleichgewicht")))
+		(l as Label).text = T.t("Zustand: %s") % (t if t != "" else (T.t("Rennt") if bew.zustand == "rennt" else T.t("Geht") if bew.laeuft() else T.t("Im Gleichgewicht")))
 		(l as Label).add_theme_color_override("font_color", UI.ORG if t != "" else UI.TXT)
 	for e in [["bx", bew.arm.blick.x], ["by", bew.arm.blick.y], ["tempo", bew.tempo], ["stoss_n", bew.stoss_n]]:
 		var d: Dictionary = _w.get(e[0], {})
@@ -215,6 +244,9 @@ func auffrischen() -> void:
 	var c = _w.get("selbst_auf")
 	if c != null and is_instance_valid(c):
 		(c as CheckButton).set_pressed_no_signal(bew.selbst_auf)
+	c = _w.get("springt_selbst")
+	if c != null and is_instance_valid(c):
+		(c as CheckButton).set_pressed_no_signal(bew.springt_selbst)
 	var a = _w.get("aufstehen")
 	if a != null and is_instance_valid(a):
 		(a as Button).disabled = bew.zustand != "liegt"

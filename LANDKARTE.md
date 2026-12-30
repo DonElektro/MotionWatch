@@ -5741,6 +5741,8 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `roboter_robi_bilder.gd` – Bilder von Robi allein (Aussehen, freigegeben, Nr. robi-1), ohne Labor: kleine Welt mit Boden, eigene SubViewport, echte Physik.
 - `roboter_robi_hoehle_test.gd` – CI: --fixed-fps 60
 - `roboter_robi_labor_test.gd` – CI: --fixed-fps 120
+- `roboter_robi_rennen_test.gd` – CI: --fixed-fps 120
+- `roboter_robi_sprung_test.gd` – CI: --fixed-fps 120
 - `roboter_robi_suchlauf.gd` – CI: --fixed-fps 120
 - `roboter_robi_test.gd` – CI: --fixed-fps 120
 - `roboter_steuerung_test.gd` – Test «Roboter-Labor: Steuerung und Körper verschieben» (roboter_steuerung.gd, Besitzer 28.11.2026). Ohne Bild. Geprüft:
@@ -6301,7 +6303,9 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `roboter_robi_labor.gd` – Roboter-Labor «Robi» (Nr. robi-1): das Modell, wie das Labor es braucht. Körper, Antriebe und Bein-Rechnung stehen
 - `roboter_robi_masse.gd` – Roboter-Labor «Robi», Grösse 2 × und 4 × (Nr. sim-67 / robi-1): der Stellvertreter des Modells für Gleichgewicht, Gang, Aufstehen und
 - `roboter_robi_modell.gd` – Roboter-Labor «Robi» (Besitzer 29.12.2026, freigegeben, Nr. robi-1): ein Zweibeiner, 1.8 m gross, 26 Antriebe, aufrecht im
+- `roboter_robi_rennen.gd` – Roboter-Labor «Robi»: Rennen mit Flugphase (roboter_robi_modell.gd, freigegeben, Nr. robi-3). Alles in Metern.
 - `roboter_robi_seiten.gd` – Roboter-Labor «Robi» (Nr. robi-1): was im Labor nur für ihn gilt - Aufbau (bauen), Bedienfeld-Gruppen, Tasten und Controller
+- `roboter_robi_sprung.gd` – Roboter-Labor «Robi»: der beidbeinige Sprung aus dem Stand, hoch und weit (roboter_robi_modell.gd, freigegeben, Nr. robi-3).
 - `roboter_start.gd` – Roboter-Labor direkt öffnen (Kachel «🤖 Roboter-Labor» der Homepage, Besitzer 22.11.2026): Startoption --roboter, im
 - `roboter_steuerung.gd` – Roboter-Labor: Steuerung (Besitzer 23.11.2026, freigegeben 28.11.2026) - Tastatur, Controller (Godot-Joypad) und Maus.
 - `roboter_stick.gd` – Virtueller Stick fürs Roboter-Labor (Besitzer 28.11.2026 14:47): eine Komponente, mehrfach nutzbar (untere Leiste, Seite

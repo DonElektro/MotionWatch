@@ -19,7 +19,8 @@ extends RefCounted
 ##   · Rumpf aufrecht: ein Moment um den Schwerpunkt aus der Neigung und dem DRALL DES GANZEN Körpers (nicht der Drehung des Beckens:
 ##     das kämpft gegen den Beinschwung, und er stürzt nach 10 bis 30 s; mit dem ganzen Drall 50 von 50 Läufen ohne Sturz).
 ##   · Schwungbein: Bahn gegen den Schwerpunkt, beim Aufsetzen so schnell nach hinten wie der Boden. Arme gegengleich.
-##   · Kurve: Trittstellen weiter aussen, er lehnt sich hinein. Einmal pro Schritt schaut er so weit voraus, wie er zum Bremsen braucht.
+##   · Kurve: Trittstellen weiter aussen, er lehnt sich hinein. Einmal pro Schritt schaut er so weit voraus, wie er zum Bremsen braucht:
+##     den Boden (_voraus) und mit waagrechten Strahlen auf Brust- und Kniehöhe, ob dort eine Wand steht (wand).
 ##
 ## Gemessen 30.12.2026 (werkzeuge/roboter_robi_rennen_test.gd): 2.5 m/s, auch in Kurven mit 5 m Radius und mit Stössen bis 30 N·s; Momentgrenzen
 ## unverändert. 3.0 und 3.5 m/s gelangen nicht jedes Mal, darum V_MAX.
@@ -45,6 +46,9 @@ const DREH_MAX := 1.0                  # rad/s
 const QUER_MAX := 1.3                  # m/s²: schärfer nimmt er keine Kurve
 const UNEBEN := 0.035                  # m: grössere Absätze läuft er nicht an
 const STEIL := 0.985                   # Normale y: rund 10°
+const WAND_H := [0.45, 1.20]           # m über dem Boden: kniehoch und Brusthöhe
+const WAND_BREIT := [-0.30, -0.15, 0.0, 0.15, 0.30]    # m neben seiner Mitte (Schultern und Arme)
+const WAND_ZU := 0.55                  # m: so viel Platz braucht der Rumpf vor der Wand zusätzlich zum Bremsweg
 
 # Regler
 var K_G := 500.0                       # Rumpf aufrichten: Nm je rad (nicken, rollen) …
@@ -91,6 +95,7 @@ var _vt := 0.0
 var _nick := 0.0                       # gelernt: so viel mehr lehnt er sich vor
 var _ns := 0.0
 var _landung := {}
+var _blick_t := 0.0                    # s seit dem letzten Blick auf eine Wand (läuft an)
 
 
 func _init(modell) -> void:
@@ -152,6 +157,13 @@ func _anlauf(dt: float) -> void:
 		_sturz()
 		return
 	t += dt
+	_blick_t += dt
+	if not halt and _blick_t > 0.2:                            # zu nahe an einer Wand läuft er gar nicht erst los
+		_blick_t = 0.0
+		var W := Basis(Vector3.UP, b.yaw)
+		var ab := wand((sohle(-1) + sohle(1)) * 0.5, W.x, b._bn[b.stand_s], 0.6 + WAND_ZU + maxf(b.ist_v.x, 0.0))
+		if ab < INF:
+			_bremse("Wand voraus")
 	if not halt and b.grund != "":
 		_bremse(b.grund)
 	elif not halt and t > AN_MAX:
@@ -346,6 +358,9 @@ func _voraus(H: Basis) -> void:
 	var weit := ist_v.x * ist_v.x / (2.0 * _bremsrate(H)) + ist_v.x * 0.6 + 0.5
 	var p := sohle(stand_s)
 	var r := H.x
+	if wand(p - H.z * (stand_s * HALB), r, bn, weit + WAND_ZU, ist_v.y / maxf(ist_v.x, 0.5)) < INF:
+		_bremse("Wand voraus")
+		return
 	var y := by
 	var n0 := bn
 	for i in range(int(weit / 0.12)):
@@ -367,6 +382,34 @@ func _voraus(H: Basis) -> void:
 			return
 		y = q["position"].y
 		n0 = n
+
+
+func wand(o: Vector3, r: Vector3, n: Vector3, weit: float, bogen := 0.0) -> float:
+	"""m from the point o on the ground to the first wall in the direction r (INF: free for «weit» m). Level rays at the height of
+	knee and chest, over the width of his shoulders, along the arc (bogen: rad per m) and with the slope of the ground"""
+	const STUECK := 0.4
+	var q := o
+	var steigung := -(n.x * r.x + n.z * r.z) / maxf(n.y, 0.2)
+	var s := 0.0
+	while s < weit:
+		var l := minf(STUECK, weit - s)
+		var z := r.cross(Vector3.UP)
+		var e := q + r * l + Vector3(0, steigung * l, 0)
+		for h in WAND_H:
+			for k in WAND_BREIT:
+				var von: Vector3 = q + z * k + Vector3(0, h, 0)
+				var hit: Dictionary = m.strahl(von, e + z * k + Vector3(0, h, 0))
+				if not hit.is_empty() and absf((hit["normal"] as Vector3).y) < 0.7:      # (steiler Boden: _voraus)
+					return s + flach((hit["position"] as Vector3) - von).length()
+		var b0: Dictionary = m.strahl(e + Vector3(0, 0.4, 0), e - Vector3(0, 0.4, 0))
+		if not b0.is_empty():
+			var nn: Vector3 = b0["normal"]
+			e.y = (b0["position"] as Vector3).y
+			steigung = -(nn.x * r.x + nn.z * r.z) / nn.y if nn.y > 0.9 else 0.0
+		q = e
+		s += l
+		r = r.rotated(Vector3.UP, bogen * l)
+	return INF
 
 
 func _bremse(why: String) -> void:
