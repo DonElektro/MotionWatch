@@ -14,7 +14,10 @@ extends RefCounted
 ##                   dreht sich (_zug, FOLGEN kriechen / kriechen_rueck / drehen). Bringt ein Zug nichts, kommt ein anderer.
 ##   «drückt sich weg», «dreht sich auf den Rücken»: steht vor dem Bauch eine Wand (oder ging es so schon schief), drückt er sich
 ##                   aus der Seitenlage auf den Rücken und rollt auf die freie Seite (FOLGE zurueck)
-##   MESSUNG
+##   Gemessen 30.12.2026 mit je 120 zufälligen Stürzen (80–120 N·s; roboter_robi_suchlauf.gd n=40, saat 1, 77 und 555), vorher -> jetzt:
+##   eben 120 -> 120, Hang 8° 113 -> 118, Hang 15° 120 -> 120, Kies 98 -> 112, Geröll 110 -> 117, Stufe 6 cm 94 -> 119,
+##   Stufe 10 cm 101 -> 115, Rampe (Seitenkante bis 37 cm) 94 -> 115. Dauer meist 14–26 s, mit Fehlversuchen bis 112 s.
+##   Im Power-Mode steht er mit den Kräften ohne Power auf (_drosseln), danach sind die Antriebe wieder voll da.
 ##   Misslingt ein Schritt (falsche Lage, umgekippt, Zeit um), beginnt er von vorn, höchstens VERSUCHE mal, dann «gescheitert». Nach
 ##   dem ersten Fehlversuch nimmt er es mit dem Platz genauer (auch Steine zählen).
 ## Benutzung: start(), dann jeden Physik-Schritt step(dt) statt bewegung.step(dt), danach modell.step(dt); wenn «fertig»:
