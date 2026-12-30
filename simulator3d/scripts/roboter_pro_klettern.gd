@@ -54,6 +54,9 @@ var tritte := 0
 var zu_hoch := 0.0                     # m: the step he saw but does not try
 var hoechste := 0.0                    # m: highest single step up it has made (display, tests)
 var _warte := 0.0
+var _nein := {}                        # leg id -> refusals in a row since its last step
+var _fest := ""                        # this leg is left behind in a ditch: the other pair comes back towards it until it gets out
+var _fest_n := 0
 
 
 func start() -> void:
@@ -79,6 +82,8 @@ func start() -> void:
 	_eng = 0
 	_zurueck = false
 	_fehl = 0
+	_nein = {}
+	_fest = ""
 
 
 func ende() -> void:
@@ -140,6 +145,11 @@ func _tritte(i: int, q: int, weg: Vector2) -> Array:
 	var nom: Vector3 = mi + l * Vector3(m.leg_x(i) + v.x * SCHRITT, 0, q * b.stand_z() + v.y * SCHRITT)
 	var von := c.y + 0.22
 	var jetzt: Vector3 = fuss[id]
+	var holen: bool = _fest != "" and i != int(_fest.left(1))
+	if holen:                                               # back towards the leg that is left behind, but not onto the foot behind him
+		var v0 := l * Vector3(v.x, 0, v.y)
+		var ab: float = maxf((fuss[_fest] as Vector3).dot(v0) + absf(m.leg_x(0) * 2.0) + 0.04, (fuss[id.replace(str(i), str(1 - i))] as Vector3).dot(v0) + 0.22)
+		nom += v0 * (ab - nom.dot(v0))
 	var liste := []
 	var hinten := Vector3.ZERO                              # the other pair: do not run away from it (else its legs get too short)
 	for s2 in [-1, 1]:
@@ -151,7 +161,9 @@ func _tritte(i: int, q: int, weg: Vector2) -> Array:
 			var o := a * 0.015
 			var p: Vector3 = nom + l * (Vector3(v.x, 0, v.y) * o + Vector3(-v.y, 0, v.x) * float(z))
 			var vor := (p - jetzt).dot(l * Vector3(v.x, 0, v.y))
-			if v != Vector2.ZERO and (vor < (-0.20 if _zurueck else 0.03) or absf(vor) < 0.03 or p.dot(v3) > weitest):
+			if holen and vor > -0.03:
+				continue
+			if v != Vector2.ZERO and (vor < (-0.20 if holen or _zurueck else 0.03) or absf(vor) < 0.03 or p.dot(v3) > weitest):
 				continue
 			var h := _flach(p, von)
 			if h < -90.0:
@@ -367,7 +379,7 @@ func _naechster(weg: Vector2, dreh: float) -> void:
 				geht = true
 			break
 	if spur:
-		print("kipp PLAN ", id, " geht ", geht, " pr ", pr, " n ", liste.size(), " p1 %.2v last %.2v h %s nach %s fuss %s" % [_p1, last, str(h), str(nach), str(fuss)])
+		print("kipp PLAN ", _fest, " ", id, " geht ", geht, " pr ", pr, " n ", liste.size(), " p1 %.2v last %.2v h %s nach %s fuss %s" % [_p1, last, str(h), str(nach), str(fuss)])
 	if not geht:
 		_aufhoeren(pr)
 		return
@@ -405,6 +417,14 @@ func _wer(weg: Vector2) -> Array:
 	return l[mini(_fehl, 3)][1]
 
 
+func _zurueckgeblieben(id: String) -> bool:
+	"""this foot stands down in a ditch, its neighbour is already far ahead on the other side"""
+	var i := int(id.left(1))
+	var n: Vector3 = fuss[b.bein(i, 1 if id.ends_with("l") else -1)]
+	var f: Vector3 = fuss[id]
+	return n.y - f.y > 0.06 and Vector2(n.x - f.x, n.z - f.z).length() > Vector2(0.24, 2.0 * b.stand_z()).length()
+
+
 func _aufhoeren(g: String) -> void:
 	if teil == "halt" and not _vorher.is_empty():
 		c = _vorher[0]
@@ -414,6 +434,10 @@ func _aufhoeren(g: String) -> void:
 	grund = g
 	teil = "halt"
 	t = 0.0
+	_nein[_bein] = int(_nein.get(_bein, 0)) + 1
+	if _fest == "" and int(_nein[_bein]) >= 6 and _zurueckgeblieben(_bein):
+		_fest = _bein
+		_fest_n = 0
 	_fehl += 1                                              # (perhaps another leg can go on first)
 	_warte = 0.05
 	if _fehl >= 4:
@@ -456,6 +480,12 @@ func _hub(dt: float) -> void:
 			hoechste = maxf(hoechste, _p1.y - _p0.y)
 		fuss[_bein] = m.knoechel(i, s)
 		tritte += 1
+		_nein[_bein] = 0
+		if _fest != "":
+			_fest_n += 1
+			if _bein == _fest or _fest_n > 8:
+				_nein = {}
+				_fest = ""
 		_fehl = 0
 		_zurueck = false
 		_eng -= 1
