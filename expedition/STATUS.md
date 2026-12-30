@@ -1,11 +1,11 @@
-Zeit: 30.12. 15:20
+Zeit: 30.12. 17:15
 Teil: Expedition, Probestück
 Ampel: 🟡
-Prozent: 8
-Macht gerade: Ladung, Seilbahn und Auftragstafel für Auftrag 1
+Prozent: 25
+Macht gerade: Probestück geprüft, danach Aufträge 2 bis 6
 Fertig: 31.12. 02:00–08:00, Unsicherheit gross, dazu das Warten auf sim-68
 Assistenten: 0
-Wartet auf Besitzer: nichts
+Wartet auf Besitzer: Bilder zu «Brot für die Alp» ansehen, im Chat Expedition
 Problem: keines
 Modell: Opus 5.6
 Danach: Bilder zeigen, dann die anderen fünf Aufträge
