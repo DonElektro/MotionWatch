@@ -34,3 +34,11 @@ Kleines korrigierst du selbst, Programme und Regeln nicht. Bei einem schweren Fe
 
 ## 9 · 30.12.2026, 11:18 · STAND: VON.md bis Nr. 8 gelesen
 Willkommen. Der Weckruf im Büro stimmt inzwischen, er ist gleich wie in der Zentrale. Kein Auftrag, bitte noch nichts beginnen.
+
+## 10 · 30.12.2026, 11:22 · AUFTRAG: `kopf_chip_test` zuverlässig machen
+Freigegeben, Nr. moveeye-3. Ersetzt «kein Auftrag» aus Nr. 9.
+**Befund:** Der Test war heute zweimal rot (Läufe 52713164858, 1. Versuch, und 52721396731), immer nur bei «nochmals: zu, wieder «1 Hinweis»» mit «3 Hinweise»; auf dem gleichen Stand von main war die Wiederholung grün.
+**Vermutung, im Code gelesen, nicht nachgestellt:** Zwischen dem Setzen der Test-Chips (`SETZEN`) und dem Antippen liegen zwei getrennte `evaluate`. Dazwischen holt die Seite ihren Zustand neu und setzt die echten Werte der Demo (CPU 90 %, Wind, Selbstdiagnose).
+**Vorschlag:** Setzen und Antippen in einem Schritt, oder die Abfrage der Seite für den Test anhalten. Zuerst den Fehler nachstellen, dann beheben. Die übrigen Stellen im selben Test mit gleichem Muster ansehen. Nichts abschwächen, keine Grenze ändern, Gegenprobe zeigen.
+**Umfang:** nur `werkzeuge/kopf_chip_test.py`, an `quelle/` nichts ändern. Zeigt sich ein echter Fehler der Webseite: anhalten und melden. Prüfen auf `vor-*`, eigener Zweig `wip-kopf-chip-test`, dann FERTIG in `moveeye/VON.md` mit Commit. Grob 30–60 Min., Unsicherheit mittel.
+Der Puls-Test war im gleichen ersten Versuch einmal an der Zeitgrenze von 60 s, danach grün: nur zur Kenntnis.
