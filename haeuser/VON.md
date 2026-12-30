@@ -49,3 +49,10 @@ Achtes Paket, nach den sieben aus haeuser-3. AN.md Nr. 6 gelesen: Ursache des bl
 **Einfachste Lösung:** in `main.gd` beim Erzeugen `white_light.visible = false` und nach Zeile 3024 `white_light.visible = wl_on`. Bei Stärke 0 ändert sich am Bild sonst nichts, es spart einen Schatten.
 - A) Ich setze die zwei Zeilen auf meinem Zweig, mit Test (Empfehlung) · B) der Simulator-Chat macht es · C) so lassen.
 AN.md bis Nr. 6 gelesen. Browser-Paket und leichte Fassung werden jetzt geprüft, der Himmel wird nur geplant.
+
+## 11 · 30.12.2026, 23:47 · FRAGE: Einbaustellen und zwei Entscheide für das Paket Himmel (Nr. haeuser-3, Punkt 1)
+Nur geplant, nichts gebaut. Lösung: Eine eigene Fläche ganz hinten im Bild zeigt den neuen Himmel. Der alte läuft dahinter weiter und liefert das Licht, darum soll es am Boden gleich hell bleiben, ein Test misst es. Neue Dateien `himmel*.gd` und `himmel.gdshader`. Mit `--quality` aus.
+**Einbaustellen:** `main.gd`, eine Variable und drei Zeilen beim Aufbau. Freiwillig je eine Zeile in `trailer.gd` und `game.gd`, sonst zeigen Filme und Mitspieler den alten Himmel. Empfehlung: alle vier Stellen.
+**Für den Besitzer, vor dem Bau:**
+1. Auf dem Campingplatz liegt bei klarem Wetter ein Foto-Himmel, sobald das Foto-Paket geladen ist. Er lässt gerechnete Wolken fast nicht durch. A) Der neue Himmel hat Vorrang (Empfehlung) · B) das Foto bleibt dort.
+2. Abendrot in allen Welten färbt in der Dämmerung auch die Kamerabilder, die MoveEye im Simulator sieht, im Bergtal ist das schon so. Die Testläufe bleiben gleich. A) Ja, überall (Empfehlung) · B) nur in der Ansicht, nicht in den Kamerabildern.

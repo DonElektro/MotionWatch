@@ -1,10 +1,10 @@
-Zeit: 30.12. 23:43
+Zeit: 30.12. 23:47
 Teil: Schönere Gebäude
 Ampel: 🟡
 Prozent: 80
-Macht gerade: prüft Browser-Paket und leichte Fassung, plant den Himmel, Einbau wartet auf sim-68
+Macht gerade: prüft Browser-Paket und leichte Fassung, Einbau wartet auf sim-68
 Fertig: 2 bis 4 Std. nach dem FERTIG von sim-68, Unsicherheit mittel
-Assistenten: 2
+Assistenten: 1
 Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
