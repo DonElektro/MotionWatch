@@ -14,7 +14,7 @@ var FANG := {"h": 0.62, "k": 40.0, "d": 12.0, "neig": 5.0, "mo": 200.0, "ab": -0
 # Salto rückwärts: [Wert, Schrittweite beim Suchen, kleinster, grösster]
 const SALTO := {
 	"duck_t": [0.787, 0.1, 0.3, 0.9], "duck_h": [0.563, 0.05, 0.5, 0.85], "duck_neig": [-21.1, 10.0, -70.0, 0.0], "duck_tk": [-4.259, 8.0, -50.0, 10.0], "arm_ab": [17.6, 15.0, -110.0, 20.0],
-	"stoss_a": [22.2, 4.0, 12.0, 45.0], "stoss_x": [0.117, 0.02, -0.08, 0.12], "stoss_vx": [0.574, 0.2, -1.2, 1.8], "stoss_kn": [-22.1, 5.0, -50.0, -5.0], "stoss_tk": [-1.239, 8.0, -40.0, 20.0],
+	"stoss_a": [22.2, 4.0, 12.0, 45.0], "stoss_x": [0.112, 0.02, -0.08, 0.12], "stoss_vx": [0.574, 0.2, -1.2, 1.8], "stoss_kn": [-22.1, 5.0, -50.0, -5.0], "stoss_tk": [-1.239, 8.0, -40.0, 20.0],
 	"arm_auf": [150.7, 15.0, 40.0, 179.0],
 	"zug_hy": [98.0, 10.0, 40.0, 119.0], "zug_kn": [-137.8, 10.0, -139.0, -50.0], "zug_tk": [-27.7, 10.0, -60.0, 15.0], "zug_sk": [80.9, 20.0, -60.0, 170.0], "zug_el": [89.3, 20.0, 0.0, 130.0],
 	"auf_k": [7.683, 0.8, 1.0, 12.0], "auf_dreh": [324.3, 15.0, 240.0, 400.0], "auf_rest": [0.460, 0.05, 0.2, 0.9],
@@ -22,7 +22,11 @@ const SALTO := {
 	"feder_h": [0.744, 0.05, 0.5, 0.95], "feder_k": [88.1, 15.0, 10.0, 200.0], "feder_d": [10.3, 3.0, 3.0, 30.0], "feder_neig": [-8.331, 8.0, -60.0, 0.0],
 }
 const ZEIT := 1.0 / 120.0
+const WEG_ROLLE := 3.2                 # m: so weit nach vorne braucht er Platz
+const HOCH_SALTO := 1.8                # m: so viel Luft über dem Schwerpunkt im Stand
+const UNEBEN := 0.03                   # m
 const H_STAND := 0.98                  # m: Schwerpunkt im Stand
+const GROSS_X := {2.0: -0.010, 4.0: -0.017}      # m: bei 2 × und 4 × drückt er beim Absprung etwas weniger weit vorne (feinere Zeitschritte)
 const DREH_VOLL := 0.6                 # bis zu diesem Teil des grössten Tempos gibt ein Antrieb das volle Moment, danach fällt es auf 0
 var m
 var auf                                # roboter_robi_aufstehen.gd
@@ -40,6 +44,7 @@ var _h0 := 0.6
 var _neig0 := 0.0
 var _yaw := 0.0
 var _luft_y := 0.0
+var _gross_x := 0.0
 var i := 0
 var ruhig := 0.0
 var t := 0.0
@@ -52,27 +57,32 @@ var _von := {}
 func _init(modell) -> void:
 	m = modell
 	auf = Auf.new(modell)
+	var gross = modell.get("w")                                # the stand-in for 2 × / 4 × knows the real one
+	if gross != null:
+		_gross_x = float(GROSS_X.get(float(gross.g), 0.0))
 
 
 func start(was: String) -> bool:
+	"""«rolle» or «salto», out of the calm stand. false = he does not begin, «grund» says why (gescheitert is true, nothing was moved)"""
 	name = was
 	fertig = false
 	gescheitert = false
 	direkt = true
 	zeit = 0.0
-	phi = 0.0
 	gemessen = {}
+	grund = ""
+	auf.G = m.schwere()
 	m.read_angles()
 	var x: Vector3 = m.frame_of(m.becken).basis.x
 	vorn = Vector3(x.x, 0, x.z).normalized()
 	_yaw = atan2(-vorn.z, vorn.x)
 	phi = _kipp()
+	grund = _warum_nicht(was)
+	if grund != "":
+		gescheitert = true
+		phase = grund
+		return false
 	if was == "salto":
-		if not m.power:
-			gescheitert = true
-			grund = "Der Salto geht nur im Power-Mode"
-			phase = grund
-			return false
 		_h0 = m.com().y - _boden()
 		_neig0 = _becken_neigung()
 		_merke()
@@ -81,10 +91,45 @@ func start(was: String) -> bool:
 			m.bein[s]["reib"] = 0.0
 		_neu("duck", "holt Schwung")
 		return true
+	if m.power:                                                # the roll is worked out for the normal drives: the Power-Mode rests meanwhile
+		m.stoss = 1.0 / 1.6
+		m.stoss_kraft = 1.0 / 2.5
 	art = "folge"
 	i = 0
 	_anfang()
 	return true
+
+
+func ende() -> void:
+	"""drives as usual again (also when somebody breaks the trick off)"""
+	m.stoss = 1.0
+	m.stoss_kraft = 1.0
+
+
+func _warum_nicht(was: String) -> String:
+	if not was in ["rolle", "salto"]:
+		return "Dieses Kunststück kennt er nicht"
+	if was == "salto" and not m.power:
+		return "Der Salto geht nur im Power-Mode"
+	if not (m.fuss_kontakt(-1) and m.fuss_kontakt(1)) or m.com_tempo().length() > 0.35 or m.frame_of(m.becken).basis.y.y < 0.95:
+		return "Zuerst muss er ruhig stehen"
+	var y := _boden()
+	var mi: Vector3 = Auf.flach(auf.sohle(-1) + auf.sohle(1)) * 0.5
+	var quer := Vector3.UP.cross(vorn)
+	var von := -0.4 if was == "rolle" else -0.9
+	var bis := WEG_ROLLE if was == "rolle" else 0.9
+	for k in range(int((bis - von) / 0.1) + 1):
+		for q in [-0.35, 0.0, 0.35]:
+			var g: float = auf._boden_y(mi + vorn * (von + 0.1 * k) + quer * q + Vector3(0, y + 0.8, 0))
+			if is_nan(g) or absf(g - y) > UNEBEN:
+				return "Hier ist der Boden nicht eben genug"
+	var c: Vector3 = m.com()
+	for h in [0.0, 0.6]:
+		if not m.strahl(c + Vector3(0, h, 0), c + Vector3(0, h, 0) + vorn * bis).is_empty() or not m.strahl(c + Vector3(0, h, 0), c + Vector3(0, h, 0) + vorn * von).is_empty():
+			return "Zu wenig Platz für das Kunststück"
+	if was == "salto" and not m.strahl(c, c + Vector3(0, HOCH_SALTO, 0)).is_empty():
+		return "Zu wenig Höhe für den Salto"
+	return ""
 
 
 func _neu(a: String, text: String) -> void:
@@ -115,7 +160,7 @@ func _becken_neigung() -> float:
 
 func _begrenze() -> void:
 	"""a real drive loses its torque near its highest speed"""
-	var vmax := deg_to_rad(float(m.p["tempo_servo"]) * (1.6 if m.power else 1.0))
+	var vmax: float = deg_to_rad(float(m.p["tempo_servo"]) * (1.6 if m.power else 1.0) * m.stoss)
 	for s in [-1, 1]:
 		var L: Dictionary = m.bein[s]
 		for k in range(6):
@@ -124,7 +169,7 @@ func _begrenze() -> void:
 			var om: float = (m.dreh_von(sv["child"]) - m.dreh_von(sv["parent"])).dot(ax)
 			var tau := float(L["tau"][k])
 			if tau * om > 0.0:
-				var lim := float(m.p[sv["mk"]]) * (2.5 if m.power else 1.0) * clampf((1.0 - absf(om) / vmax) / (1.0 - DREH_VOLL), 0.0, 1.0)
+				var lim: float = float(m.p[sv["mk"]]) * (2.5 if m.power else 1.0) * m.stoss_kraft * clampf((1.0 - absf(om) / vmax) / (1.0 - DREH_VOLL), 0.0, 1.0)
 				L["tau"][k] = clampf(tau, -lim, lim)
 
 
@@ -222,7 +267,7 @@ func _salto() -> void:
 		"stoss":
 			_arme(w("arm_auf"), 15.0, clampf(t / 0.12, 0.0, 1.0))
 			_ziele({"tk": w("stoss_tk")}, clampf(t / 0.15, 0.0, 1.0))
-			_stuetze(w("stoss_a"), 0.0, w("stoss_x"), w("stoss_vx"), 0.0)
+			_stuetze(w("stoss_a"), 0.0, w("stoss_x") + _gross_x, w("stoss_vx"), 0.0)
 			var kn := (float(m.servos[m.bein[-1]["si"][3]]["angle"]) + float(m.servos[m.bein[1]["si"][3]]["angle"])) * 0.5
 			var weg: bool = t > 0.08 and not m.fuss_kontakt(-1) and not m.fuss_kontakt(1)
 			if kn > w("stoss_kn") or weg or t > 0.6:
@@ -323,6 +368,7 @@ func _hoch(dt: float) -> void:
 
 func _hinlegen() -> void:
 	"""it did not work: he gets up like after every fall"""
+	ende()
 	direkt = false
 	gemessen["misslungen"] = "%s nach %.1f s, Fangpunkt %.2f m, Rumpf %.0f°" % [phase, t, _xi().dot(vorn), _becken_neigung()]
 	auf.start()
@@ -447,4 +493,5 @@ func uebergib(b) -> bool:
 	if not auf.uebergib(b):
 		fertig = false
 		return false
+	ende()
 	return true

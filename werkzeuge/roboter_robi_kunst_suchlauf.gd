@@ -8,11 +8,12 @@ extends SceneTree
 
 const M = preload("res://scripts/roboter_robi_modell.gd")
 const B = preload("res://scripts/roboter_robi_bewegung.gd")
+const MASSE = preload("res://scripts/roboter_robi_masse.gd")
 const K = preload("res://scripts/roboter_robi_kunst.gd")
 const GRENZE := {"hz": [-50, 50], "hx": [-10, 45], "hy": [-60, 120], "kn": [-139, 0], "fk": [-60, 50], "fn": [-35, 35], "tk": [-60, 20],
 		"sk": [-120, 180], "sx": [-10, 150], "el": [0, 140], "sz": [-90, 90], "hd": [-90, 90], "ah": [-50, 40]}
 var par := {"was": "rolle", "n": "24", "saat": "1", "stoer": "1", "reib": "1", "log": "0", "suche": "0", "lagen": "4", "pop": "16", "gen": "40", "sigma": "0.3",
-		"aus": "", "ein": "", "power": "0", "wer": "0", "kurz": "0"}
+		"aus": "", "ein": "", "power": "0", "wer": "0", "g": "1", "kurz": "0"}
 var robis := []
 var T := 0.0
 var zustand := "neu"
@@ -58,14 +59,17 @@ func _setze(r: Dictionary, z: RandomNumberGenerator, nr: int) -> void:
 	var m = r["m"]
 	m.space_rid = root.get_world_3d().space
 	m.set_power(par["power"] == "1")
+	var g := float(par["g"])
+	m.set_groesse(g)
 	var st := float(par["stoer"])
 	var gier := z.randf_range(-PI, PI)
-	m.build(Transform3D(Basis(Vector3.UP, gier), Vector3((nr % 12) * 3.0, 0, (nr / 12) * 3.0)))
+	m.build(Transform3D(Basis(Vector3.UP, gier), Vector3((nr % 12) * 3.0, 0, (nr / 12) * 3.0) * g))
 	for b in m.bodies:
 		b["rb"].freeze = false
-	var b = B.new(m)
+	var mm = m if g == 1.0 else MASSE.new(m)
+	var b = B.new(mm)
 	b.stell_auf()
-	var k = K.new(m)
+	var k = K.new(mm)
 	for q: String in par:                                       # f_h=0.5 …: Werte fürs Fangen nach der Rolle, s_…: ein Wert des Saltos
 		if q.begins_with("f_"):
 			k.FANG[q.substr(2)] = float(par[q])
@@ -118,7 +122,7 @@ func _verlauf(r: Dictionary, dt: float) -> void:
 	if _log > 0.0 or r["art"] == "stand":
 		return
 	_log = float(par["log"])
-	var m = r["m"]
+	var m = r["k"].m
 	var k = r["k"]
 	var sp := []
 	for b in m.bodies:
@@ -157,14 +161,18 @@ func _baue() -> void:
 func _schritt(r: Dictionary, dt: float) -> void:
 	var m = r["m"]
 	var k = r["k"]
+	var dt_w := dt
+	dt *= m.zeit()                                             # die Steuerungen rechnen in der Zeit des kleinen
 	r["t"] += dt
 	match r["art"]:
 		"stand":
 			if r["t"] > 0.4 and r["t"] <= 0.5:
-				m.bodies[m.rumpf]["rb"].apply_central_force(r["stoss"] / 0.1)
+				m.bodies[m.rumpf]["rb"].apply_central_force(r["stoss"] / 0.1 * pow(m.g, 3.0))
 			r["b"].step(dt)
 			if r["t"] > r["ab"]:
-				k.start(par["was"])
+				r["x0"] = k.m.com()
+				if not k.start(par["was"]):
+					print("nicht begonnen: ", k.grund)
 				r["art"] = "kunst"
 				r["t"] = 0.0
 		"kunst":
@@ -174,13 +182,14 @@ func _schritt(r: Dictionary, dt: float) -> void:
 				r["dauer"] = k.zeit
 			elif k.fertig and k.uebergib(r["b"]):
 				r["direkt"] = k.direkt
+				r["weg"] = (k.m.com() - r["x0"]).dot(k.vorn)
 				r["art"] = "steht"
 				r["dauer"] = k.zeit
 				r["t"] = 0.0
 				if par["suche"] == "1":
 					r["ok"] = true
 					r["art"] = "fertig"
-			_miss(r, k, m)
+			_miss(r, k, k.m)
 			if par["suche"] == "1" and r["art"] == "kunst" and k.art == "folge":      # aussichtslos: nicht weiter rechnen
 				r["still"] = r.get("still", 0.0) + dt if m.com_tempo().length() < 0.08 else 0.0
 				if r["still"] > 0.25 and k.zeit > 1.0 or k.zeit > 2.2 and k.phi < 120.0 and par["was"] == "rolle" or k.phi < r["phi"] - 40.0 and par["was"] == "rolle":
@@ -191,7 +200,7 @@ func _schritt(r: Dictionary, dt: float) -> void:
 			if r["b"].umgefallen or r["t"] > 5.0:
 				r["ok"] = not r["b"].umgefallen
 				r["art"] = "fertig"
-	m.step(dt)
+	m.step(dt_w)
 	if r["art"] == "fertig":
 		for b in m.bodies:
 			b["rb"].freeze = true
@@ -254,7 +263,7 @@ func _bericht() -> void:
 		di += int(r["ok"] and r["direkt"])
 		if r["ok"]:
 			zeiten.append(r["dauer"])
-		print("  %s phi %.0f nah %.2f Dauer %.1f  quer %.2f  %s" % ["direkt " if r["ok"] and r["direkt"] else ("steht  " if r["ok"] else "NICHT  "), r["phi"], r["nah"], r["dauer"], r["quer"], " · ".join(r["k"].auf.meldungen) + " " + str(r["k"].gemessen) + (" fremd" if r["fremd"] else "") + " frei %.2f hand %.2f" % [r["frei"], r["hand"]]])
+		print("  %s phi %.0f nah %.2f Dauer %.1f  quer %.2f  %s" % ["direkt " if r["ok"] and r["direkt"] else ("steht  " if r["ok"] else "NICHT  "), r["phi"], r["nah"], r["dauer"], r["quer"], " · ".join(r["k"].auf.meldungen) + " " + str(r["k"].gemessen) + (" fremd" if r["fremd"] else "") + " frei %.2f hand %.2f Weg %.2f" % [r["frei"], r["hand"], r.get("weg", 0.0)]])
 	zeiten.sort()
 	print("%s: %d von %d stehen, davon %d direkt; Dauer Mitte %.1f s, längste %.1f s" % [par["was"], ok, robis.size(), di, zeiten[zeiten.size() / 2] if ok > 0 else 0.0, zeiten[-1] if ok > 0 else 0.0])
 	quit(0)
