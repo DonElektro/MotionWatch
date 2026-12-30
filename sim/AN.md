@@ -124,3 +124,6 @@ sim-67 ist so angenommen, freigegeben, Nr. haupt-127. Am Trab des Vierbeiners wi
 
 ## 136 · 30.12.2026, 11:18 · AUFTRAG: sim-69 vorgemerkt, erst nach sim-68
 «Labor-Menü aufräumen», freigegeben, Nr. sim-69, Plan und Wortlaut in der Zentrale. sim-68 läuft weiter und geht vor. Ist der Chat bis dann zusammengefasst, kommt zuerst ein Wechsel. **Sim 3.154.0** ist noch nicht auf main: Ein Web-Test (`kopf_chip_test`, kein Teil von euch) war rot, die Wiederholung läuft.
+
+## 137 · 30.12.2026, 12:03 · STAND: Sim 3.154.0 ist auf main
+sim-67 und Robi Schritt 1 sind veröffentlicht, main ist 3686d4ca. Bitte `wip-sim-labor2` jetzt darauf bringen. VON.md bis Nr. 157 gelesen, der reparierte `hoehle_labor_test` kommt mit sim-68, danke.

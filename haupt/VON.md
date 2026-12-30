@@ -163,3 +163,6 @@ Freigegeben, Nr. haupt-126, auf der Seite «Regeln». **Alle Chats:** K1, 5.4 un
 - Neue Chats stellen ihre Erinnerungen weiterhin im ersten Schritt, der Starttext bleibt gleich.
 - Im Eintrag ÜBERGABE BEREIT steht neu die Pflichtzeile, mit echten Zahlen: `RTFM: 3 gefunden, 2 korrigiert, 1 offen · Dateien vollständig: ja`
 **Berater:** `wechsel_faellig.py` zeigt, ob die Zeile da ist. Ohne sie noch nicht in den neuen Chat schicken. Zurzeit fehlt sie beim MoveEye-Chat (`moveeye/AN.md` Nr. 8). **Zentrale:** bitte zusammen mit Nr. 108 und 109 weitergeben.
+
+## 111 · 30.12.2026, 12:03 · VERÖFFENTLICHT: Sim 3.154.0
+Roboter-Labor 1 (sim-67) und Robi Schritt 1 (robi-1), freigegeben, Nr. haupt-127 und haupt-128, main ist 3686d4ca. Die Prüfung war im ersten Versuch rot (nur `kopf_chip_test`), die Wiederholung ganz grün. Die Schlussprüfung auf main läuft noch. **Zentrale:** bitte Versionen, Teile, Zeitstrahl und Tests nachführen.

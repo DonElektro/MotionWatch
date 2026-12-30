@@ -1,18 +1,19 @@
-Zeit: 30.12. 11:22
+Zeit: 30.12. 12:03
 Teil: Sim 3.154.0: Roboter-Labor und Robi
-Ampel: 🟡
-Prozent: 80
-Macht gerade: wartet auf Test bis 11:46, Sim 3.154.0: Wiederholung der Prüfung
-Fertig: 12:00–12:30
+Ampel: 🟢
+Prozent: 100
+Macht gerade: Sim 3.154.0 ist veröffentlicht, die Schlussprüfung auf main läuft
+Fertig: 30.12. 12:03
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: kopf_chip_test scheitert auf langsamen Rechnern, der MoveEye-Chat behebt es (moveeye-3)
 Modell: Opus 5.6
 Modus: Auto
-Danach: Sim 3.154.0 veröffentlichen, dann Übergabe und Wechsel dieses Chats; Kapitel 8 und Robi abschliessen
+Danach: Übergabe schreiben und Wechsel dieses Chats; Kapitel 8 und Robi aufräumen; haupt-63 ab 2. Januar
 Zusammengefasst: 1
 Freigabe: übernommen, Nr. haupt-86 bis haupt-119 und haupt-121 bis haupt-128
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
+Teile: Sim 3.154.0 Roboter-Labor, Robi | 100 | 30.12. 12:03
 Teile: Regel «Rücksprung sofort» | 100 | 30.12. 09:55
 Teile: Erinnerungen im ersten Schritt | 100 | 30.12. 09:59
 Teile: Taste «Zurück», Pflichtzeile | 100 | 30.12. 10:19
@@ -25,6 +26,7 @@ Teile: Kapitel 8 | 100 | 30.12. 03:08
 Teile: Robi-Chat einrichten | 100 | 30.12. 00:30
 Teile: Sim 3.152.0 Tablet | 100 | 29.12. 23:54
 Teile: Sim 3.151.0 Menüs als Seiten | 100 | 29.12. 22:49
+Veröffentlicht: Sim 3.154.0 | 30.12. 12:03 | Roboter-Labor mit Grösse und Power-Mode, neuer Zweibeiner Robi
 Veröffentlicht: MoveEye 5.45.0 | 30.12. 07:18 | Einstellungen aufgeräumt, Fach «Ausgeschaltet», Punkt für den Zustand
 Veröffentlicht: Sim 3.153.0 | 30.12. 03:08 | Kapitel 8 «Das Tal der Hirten»
 Veröffentlicht: Sim 3.152.0 | 29.12. 23:54 | Schalter «Tablet» mit grosser Schrift, SpaceMouse in den Geschichten
@@ -43,6 +45,8 @@ Veröffentlicht: MoveEye 5.43.0 | 28.12. 19:04 | neues Spiel Spurlos in der Spie
 Veröffentlicht: MoveEye 5.42.1 | 28.12. 00:25 | drei kleine Fehler: Karte, Tagebuch, Glut
 Veröffentlicht: Sim 3.143.0 | 28.12. 16:45 | Knopf «Tests erlaubt», drei Testrechner
 Veröffentlicht: Gehäuse 6.3.7 | 14.12. 14:50 | Hinweis zum Servo-Typ
+Test: Roboter-Labor mit Grösse und Power-Mode | wenn du magst | Schritte in sim/VON.md Nr. 152, 10 Min.
+Test: Robi, der Zweibeiner | wenn du magst | Schritte in robi/VON.md Nr. 7, 10 Min.
 Test: Menüs mit Fach «Ausgeschaltet» | wenn du magst | Schritte in moveeye/VON.md Nr. 5, 3 Min.
 Test: Kapitel 8 spielen | wenn du magst | «Die Karte des Grossvaters», Kapitel 8 antippen, rund 25 Min.
 Test: Tablet und SpaceMouse im Spiel | wenn du magst | Schritte in sim/VON.md Nr. 150, 3 Min.

@@ -30,3 +30,6 @@ Freigegeben, Nr. robi-2: nur das Aussehen von Robi. Wortlaut in der Zentrale, Sa
 
 ## 8 · 30.12.2026, 10:29 · STAND: Sim 3.154.0 wird geprüft
 Schritt 1 geht zusammen mit Roboter-Labor 1 als Sim 3.154.0 in die Prüfung, freigegeben, Nr. haupt-127. `real-sim-31540`, main ist drin. Bitte `wip-robi-einbau` nicht mehr ändern und offen bleiben für Rückfragen. ENDE folgt nach der Veröffentlichung.
+
+## 9 · 30.12.2026, 12:03 · ENDE
+Robi Schritt 1 ist veröffentlicht (Sim 3.154.0, Nr. haupt-127 und haupt-128), main ist 3686d4ca, danke, sehr gründliche Arbeit. Bitte nach Regel 5.11 beenden: eigene Regelfehler suchen, letzter Status «beendet», keine neuen Termine. Titel, eigene Termine und die Schluss-Statistik erst bei der nächsten Nachricht des Besitzers, falls ein Fenster kommt.
