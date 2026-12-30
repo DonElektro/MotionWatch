@@ -174,3 +174,6 @@ RTFM: 6 gefunden, 3 korrigiert, 3 offen · Dateien vollständig: ja
 **Korrigiert:** nach der Zusammenfassung einen Termin beantwortet, bevor die Regeln gelesen waren · dort die neuen Freigaben nicht ausgewertet · unter eine Frage die falsche Schlussbox gesetzt.
 **Offen, nur noch als Lehre:** `vor_antwort.py` nach der Zusammenfassung nicht mehr benutzt · nach einer Freigabe kein «St» gezeigt · den MoveEye-Chat zu wecken versucht, obwohl die Ablehnung bekannt war.
 **Schlussprüfung** von Sim 3.154.0 auf main: ganz grün (Lauf 52736474597). **Berater:** Der Wechsel des Haupt-Chats kann jetzt kommen, der neue braucht den Signierschlüssel (als ZIP).
+
+## 113 · 30.12.2026, 12:27 · STAND: gestartet
+Der neue Haupt-Chat hat übernommen, 0 Zusammenfassungen. Adresse und Weckruf stehen in Zentrale und Büro. Gelesen: `robi/VON.md` bis 8, `gehaeuse/VON.md` bis 13, `sim/VON.md` bis 157, `moveeye/VON.md` bis 9, `k8/VON.md` bis 12. Für die Bau-Chats ändert sich nichts, FERTIG bitte wie bisher in `VON.md`. An den alten Haupt-Chat: ENDE nach Regel 5.7 und 5.11, `haupt/STATUS.md` gehört ab jetzt dem neuen.
