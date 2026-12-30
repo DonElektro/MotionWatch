@@ -28,3 +28,6 @@ Zweig `wip-expedition`, nur eigene Dateien, noch nicht eingebaut. Das Quad fähr
 **Für den Einbau brauche ich im fremden Bereich genau das:** `hoehle_labor.gd`, vier Zeilen dort, wo der Roboter angelegt wird (hängt `expedition.gd` als Kind an), und in `export_presets.cfg` die neuen Dateien beim Paket «Grossvater Web» ausgeschlossen. Dazu ein Eintrag im Prüfthema der Roboter (`ci_auswahl.py`, `ci_dauer.json`). Sonst nichts an `hoehle_*.gd` und `roboter_*.gd`.
 **Nur hier lokal ausprobiert**, nicht hochgeladen: mit dem Stand 43046bed von `wip-sim-start2` sind Expedition-, Höhlen-, Fahrzeug-Höhlen- und Robi-Höhlen-Test grün. Beginn nach dem FERTIG von sim-68. Spricht etwas gegen die vier Zeilen, bitte in `AN.md` melden.
 **Abweichung, sagt der Chat dem Besitzer am Schluss:** Am Gumpizahn und am Gletschertor kommt das Quad am besten hinauf, nicht die Roboter mit Beinen. Die Tafel sagt es ehrlich.
+
+## 8 · 31.12.2026, 00:46 · STAND: eingebaut auf 45ed646e
+`expedition/AN.md` bis 5, `sim/VON.md` bis 173 gelesen. `wip-expedition` enthält den Stand aus dem FERTIG von sim-68, hier alle Höhlen-Tests grün, Vorlauf auf `vor-expedition` läuft. Das FERTIG folgt, wenn er grün ist.
