@@ -4,7 +4,7 @@ extends Node3D
 ## day and night, weather, lights, visitors, sensors, the window on the PC and the connection (net.gd).
 
 const Laden = preload("res://scripts/laden.gd")       # der Herzschlag beim Laden (Nr. sim-59)
-const VERSION := "3.150.0"
+const VERSION := "3.152.0"
 const Versionen = preload("res://scripts/versionen.gd")   # Versionierung 3.0.0: from 3.0.0 VERSION = "X.Y.Z" like MoveEye (see there)
 const Stimme = preload("res://scripts/abenteuer_stimme.gd")   # 3.23: the one switch «Stimme» (an | aus | untertitel)
 const TestrunS := preload("res://scripts/testrun.gd")    # 3D-3.90: plan names and times for the card «Testen»
@@ -458,6 +458,8 @@ var next_birds := 0.0
 # ---- settings for the visitors (from 3D-2.0; saved, also on the web page of MoveEye) ----
 var visit_rate := 0.6                 # how often visitors come by themselves (× the scene's normal rate)
 var max_visitors := 4                  # ab Werk «Ruhig» (Nr. sim-61): lesen über besuch_stufe.gd tempo() / hoechstens()
+var tablet = null                     # tablet.gd: Schalter «Tablet» (Nr. sim-64)
+var tablet_an := false
 var start_wahl := ""                   # «gamen» oder «testen», "" = noch nie gewählt: Startbild (gamen.gd, Nr. sim-62)
 var spiel_anzeigen := "auto"           # Anzeigen beim Gamen: auto | immer | aus (spiel_anzeigen.gd)
 var gamen                              # gamen.gd
@@ -776,6 +778,9 @@ func _ready() -> void:
 	mwpc = Mwpc.new()
 	mwpc.main = self
 	add_child(mwpc)
+	tablet = preload("res://scripts/tablet.gd").new()    # Nr. sim-64: grosse Zeilen, breiter Balken, Wischen
+	tablet.main = self
+	add_child(tablet)
 	_build_ui()
 	fenster = preload("res://scripts/fenster.gd").new()   # Paket «Fenster»: Karte, Kompass, Livebild … in einem gemeinsamen Rahmen
 	fenster.main = self
@@ -2563,17 +2568,13 @@ func _mw_task() -> String:
 
 
 func open_testen() -> void:
-	"""the tile «Testen»: the card «Testen» open, «Erkennung messen» open, scrolled to it"""
+	"""the tile «Testen»: the page «Testen» → «Erkennung messen» (Nr. sim-63)"""
 	if tools_body == null:
 		return
 	show_panel(true)
 	UI.set_open(tools_body, true)
 	if testen_measure != null:
 		UI.set_sub_open(testen_measure, true)
-	var card: Control = tools_body.get_meta("card") if tools_body.has_meta("card") else tools_body
-	var sc := ui_box.get_parent() if ui_box != null else null
-	if sc is ScrollContainer:
-		(sc as ScrollContainer).ensure_control_visible.call_deferred(card)
 
 
 func open_train() -> void:
@@ -4355,6 +4356,9 @@ var fold_bodies: Array = []           # every card that opens / closes
 var setting_bodies: Array = []        # the cards of the settings groups
 var top_cards: Array = []             # connection, cameras, visitors, tools (hidden while searching)
 var quick                             # 3D-3.86: quick.gd
+var quick_body: Control               # Nr. sim-63: die Zeile «Schnellzugriff» (ihr Inhalt = quick)
+var _seite_vorher := []               # die offene Seite, solange das Bedienfeld ausgeblendet ist (show_panel)
+var seiten                            # Nr. sim-63: seiten.gd, Karten und Teile als eigene Seite
 var expert_cards: Array = []
 var ui_items: Array = []              # [widget, label, expert, card body, part body] of every setting
 var sub_bodies: Array = []            # the parts inside the cards (3D-3.5)
@@ -4415,7 +4419,16 @@ func show_panel(on: bool) -> void:
 		on = false
 	if on == ui_root.visible:
 		show_btn.visible = not on and not weg
+		if on and seiten != null:                              # (ein Sprung in ein Menü)
+			seiten.suche_aus()
 		return
+	if not on and seiten != null:                              # Nr. sim-63: nach «zeigen» steht dieselbe Seite wieder da
+		_seite_vorher = seiten.merken()
+		var bilder: bool = seiten.offen(cam_body)                 # die Kamerabilder schweben offen weiter
+		seiten.heim()
+		if bilder:
+			cam_body.visible = true
+			cam_body.get_meta("paint").call()
 	if not on and cam_card != null and cam_card.is_visible_in_tree():
 		# 3D-3.43: the camera pictures stay where they were and can be moved freely
 		var gp := cam_card.global_position
@@ -4440,7 +4453,11 @@ func show_panel(on: bool) -> void:
 		home.add_child(cam_card)
 		home.move_child(cam_card, int(cam_card.get_meta("home_i")))
 		cam_float.visible = false
+		if seiten != null and not seiten.flach:                 # in der Übersicht ist jede Karte zu
+			UI.set_open(cam_body, false)
 	ui_root.visible = on
+	if on and seiten != null and not seiten.flach:
+		seiten.wieder(_seite_vorher)
 	show_btn.visible = not on and not weg
 
 
@@ -4591,6 +4608,11 @@ func set_stil(v: String) -> void:
 	var Stil := preload("res://scripts/stil_apple.gd")
 	var Kach := preload("res://scripts/kacheln.gd")        # Nr. sim-34: die Felder zuerst zurück, dann färben, dann neu setzen
 	var war: bool = UI.kacheln
+	if tablet != null:                                     # Nr. sim-64: zuerst die Höhen von vorher, am Schluss wieder zeilen()
+		tablet.zurueck()
+	var seite: Array = seiten.merken() if seiten != null else []   # Nr. sim-63: umgebaut wird am alten Platz, danach dieselbe Seite
+	if seiten != null:
+		seiten.heim()
 	ui_stil = Stil.norm(v)
 	_settings_dirty = true
 	var KFen := preload("res://scripts/kacheln_fenster.gd")  # (menus over the game and own windows, Nr. sim-35)
@@ -4611,6 +4633,13 @@ func set_stil(v: String) -> void:
 		Kach.bedienfeld(self, true)
 		KFen.stil(self, true)
 	KFen.bauen()
+	if quick != null:                                     # (auf seiner Seite malt er sich selbst nach, zu nicht)
+		quick._paint()
+	if seiten != null:
+		seiten.stil()
+		seiten.wieder(seite)
+	if tablet != null:
+		tablet.zeilen()
 	if war or UI.kacheln:                                  # what is open now is built anew (sheet of the phone, «Spielen»)
 		if handy != null:
 			handy.stil_neu()
@@ -4709,6 +4738,8 @@ func _on_mwpc() -> void:
 	mwpc_btn.text = "MoveEye auf diesem PC stoppen" if st == "running" else ("MoveEye auf diesem PC wird vorbereitet …" if st == "busy" else "MoveEye auf diesem PC starten (ohne Pi)")
 	mwpc_btn.disabled = st == "busy"
 	mwpc_label.text = (mwpc.text + ("\n" + mwpc.helper_text() if mwpc.helper_text() != "" else "")) if st != "off" else "Für das Handy ohne Pi – und als KI-Rechenhilfe: Der Pi lässt dann die Erkennung von diesem PC rechnen (schneller, der Pi bleibt kühl). Beim ersten Mal werden Python, MoveEye und das KI-Modell geladen (rund 170 MB, einige Minuten). Windows fragt dabei, ob Python ins Netz darf: «Zulassen» wählen."
+	mwpc_label.visible = st != "off"                       # Nr. sim-63: die lange Erklärung steht hinter dem ⓘ der Seite «Testen»
+	mwpc_label.set_meta("erklaerung", mwpc_btn if st == "off" else null)   # (null = das Zeichen weg)
 	mwpc_label.add_theme_color_override("font_color", UI.GRN if st == "running" else (UI.ORG if st == "error" else UI.MUT))
 	phone.on_mwpc(st, mwpc.url(), mwpc.text)
 
@@ -4730,7 +4761,7 @@ func restart_args() -> PackedStringArray:
 
 
 const KEEP := ["servo_typ", "sm_ansicht_an", "sm_ansicht_tempo", "sm_ansicht_tot", "sm_ansicht_um", "sm_kopf_an", "sm_kopf_tempo", "sm_kopf_tot", "sm_kopf_um", "sm_bild_an", "sm_tasten", "pad_auto", "pad_sens", "pad_inv_y", "pad_swap", "pad_rumble", "colors_on", "seasons_on", "pad_dead", "pad_center", "show_laser", "game_max", "tunnel_host", "tunnel_code", "tunnel_on", "cam_fx", "cam_fy", "calendar_on", "ort_env", "ort_hide", "ort_cars", "ort_forest", "ort_camp", "game_rescue", "game_teamgoal", "game_teams", "world_cloth", "world_smoke", "world_fireflies", "lamp_share", "cloud_shadows", "gusts", "look_at_light", "game_goal", "sound_on", "night_gain", "ir_range", "game_mode", "game_lives", "game_items", "game_cones", "game_noise", "game_stones", "game_powers", "game_spectate", "game_photos", "game_fx_laser", "game_fx_paint", "game_fx_flash", "game_tap", "game_learn_miss", "game_learn_report", "game_learn_paths", "game_blind_bonus", "game_hides", "game_decoy", "game_night", "game_events", "game_checkpoints", "game_tasks", "game_autohandicap", "game_random", "lens_noise", "lens_vignette", "lens_drops", "insects_on", "game_minutes", "game_level", "game_quality", "game_guard", "eco_idle", "autostart_min", "autostart_mwpc", "autostart_lock", "last_scene", "fp_spot", "szene_spot", "bt_spot", "bt_bed", "bt_season", "bt_free", "bt_events", "bt_mount", "bt_bag", "bt_stove", "bt_wall", "bt_orient", "bt_marks", "bt_visited", "auto_update", "dev_updates", "news_seen", "news_ticks", "news_popup", "show_zones3d", "show_det3d", "fauna_on", "twin", "ui_simple", "ui_icons", "ui_icons_pick", "ui_stil", "pflanzen_spiel", "start_groups", "mine_mig", "auto_visitors", "daily_life", "real_weather", "real_time", "night_weather", "surprise_on", "mix", "visit_rate", "max_visitors", "visitor_speed", "flee_light", "flee_sound", "privat_on", "gaeste_auto",
-		"avoid_on", "grafik_mode", "cam_wippen", "foto_tex", "reduce_motion", "tour_auto", "blinki_on", "quality", "view_scale", "win_fps", "auto_perf", "meadow_on", "season", "season_day", "laden_zu", "start_wahl", "spiel_anzeigen", "mover_on", "mover_max", "fahrwerk", "mover_last", "mover_motor", "ex_speed", "ex_ptempo", "ex_schnell", "ex_figur", "ex_maggie", "ex_blinki", "ex_mw_sieht", "ex_auge", "ex_ankunft", "ex_ankunft_da", "ex_rucksack", "ex_kraft_echt", "ex_ort", "ex_startpunkte", "legende_an", "legende_ort", "mast_h", "patrol_judge", "map_on", "map_size", "map_span", "live_on", "live_cam", "live_size", "ort_lat", "ort_lon", "ort_name", "weather", "wind", "ambient", "moon", "moon_auto", "cam1_yaw", "stream_last", "game_bots", "game_tutorial", "game_daily", "game_ghost", "game_heart", "game_botguard", "kids_on", "kids_ask", "kids_thief", "kids_scary", "kids_laser", "kids_sound", "kids_stars", "dev_area", "news_links"]
+		"avoid_on", "grafik_mode", "cam_wippen", "foto_tex", "reduce_motion", "tour_auto", "blinki_on", "quality", "view_scale", "win_fps", "auto_perf", "meadow_on", "season", "season_day", "laden_zu", "start_wahl", "spiel_anzeigen", "tablet_an", "mover_on", "mover_max", "fahrwerk", "mover_last", "mover_motor", "ex_speed", "ex_ptempo", "ex_schnell", "ex_figur", "ex_maggie", "ex_blinki", "ex_mw_sieht", "ex_auge", "ex_ankunft", "ex_ankunft_da", "ex_rucksack", "ex_kraft_echt", "ex_ort", "ex_startpunkte", "legende_an", "legende_ort", "mast_h", "patrol_judge", "map_on", "map_size", "map_span", "live_on", "live_cam", "live_size", "ort_lat", "ort_lon", "ort_name", "weather", "wind", "ambient", "moon", "moon_auto", "cam1_yaw", "stream_last", "game_bots", "game_tutorial", "game_daily", "game_ghost", "game_heart", "game_botguard", "kids_on", "kids_ask", "kids_thief", "kids_scary", "kids_laser", "kids_sound", "kids_stars", "dev_area", "news_links"]
 var _settings_dirty := false
 
 
@@ -6367,13 +6398,13 @@ func apply_visit_preset(id: String) -> void:
 func _test_scroll(y: float) -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
-	(ui_box.get_parent() as ScrollContainer).get_v_scroll_bar().value = y
+	seiten.rollfeld().get_v_scroll_bar().value = y
 
 
 func _test_scroll_to(c: Control) -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
-	var sc := ui_box.get_parent() as ScrollContainer
+	var sc: ScrollContainer = seiten.rollfeld()
 	sc.get_v_scroll_bar().value += c.global_position.y - sc.global_position.y
 
 

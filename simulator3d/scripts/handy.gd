@@ -141,8 +141,23 @@ func wanted() -> bool:
 	var wd = main.get("web_demo")
 	if wd != null:                                      # Browser: nach den Punkten des Handys (web_demo.gd vergrössert sonst)
 		return wd.phone()
+	if UI.tablet:                                       # Nr. sim-65: der Schalter «Tablet» = Ansicht «Tablet-PC»; die eigene Wahl (mode) bleibt gemerkt
+		return false
 	var vs := view_size()
 	return mode == "phone" or (mode == "auto" and minf(vs.x, vs.y) < SHORT)
+
+
+var _schreib_t := 0.0
+
+
+func _schreibt(dt: float) -> bool:
+	"""ein Textfeld hat den Fokus, oder hatte ihn eben noch (bis die Bildschirmtastatur ganz weg ist)"""
+	var f := main.get_viewport().gui_get_focus_owner() as Control
+	if (f is LineEdit or f is TextEdit) and f.is_visible_in_tree():
+		_schreib_t = 2.0
+	else:
+		_schreib_t = maxf(0.0, _schreib_t - dt)
+	return _schreib_t > 0.0
 
 
 func landscape() -> bool:
@@ -434,6 +449,9 @@ func _rehide(c: CanvasItem) -> void:
 
 func _process(dt: float) -> void:
 	var w := wanted()
+	var schreibt := _schreibt(dt)
+	if w and not on and mode == "auto" and schreibt:   # Nr. sim-65: die Bildschirmtastatur macht das Fenster kürzer, das ist kein Handy
+		w = false
 	if w != on:
 		_set_on(w)
 	var k := _kapitel()
@@ -729,7 +747,8 @@ func _back() -> bool:
 	elif big_id != "":
 		show_win(big_id, false)
 	elif panel_x.visible:
-		_panel(false)
+		if main.get("seiten") == null or not main.seiten.zurueck():   # Nr. sim-63: zuerst eine Seite zurück, dann die Leiste zu
+			_panel(false)
 	else:
 		return false
 	return true
@@ -1060,8 +1079,8 @@ func _fill_more() -> void:
 	_row(sheet_body, "Aufstellen", "wohin?", func(): close(); main.planner.open(true), false, false, "plan")
 	_row(sheet_body, "Vorlagen", "Fertige Szenen, ganze Orte, Bausätze, eigene Datei", func(): close(); main.templates.toggle(0), false, false, "globe")
 	_section("Testen · Lernen · Spielen")
-	_row(sheet_body, "Testen", "Testlauf, Prüfstand, blinde Flecken", func(): close(); main.open_testen(), false, false, "check")
-	_row(sheet_body, "Trainingsbilder", "eigene KI", func(): close(); main.open_train(), false, false, "lens")
+	_row(sheet_body, "Testen", "Testlauf, Prüfstand, blinde Flecken", func(): close(); _panel(true); main.open_testen(), false, false, "check")
+	_row(sheet_body, "Trainingsbilder", "eigene KI", func(): close(); _panel(true); main.open_train(), false, false, "lens")
 	if main.spielbereich != null:
 		_row(sheet_body, "Spielen", "", func(): close(); main.spielbereich.toggle(), false, false, "star")
 	_row(sheet_body, "Gamen", "nur das Spiel, ohne Leisten", func(): close(); main.gamen.waehlen("gamen"), false, false, "pad")   # Nr. sim-62

@@ -1,8 +1,31 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 29.12.2026 · Version **3.150.0** · MoveEye **5.44.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 29.12.2026 · Version **3.152.0** · MoveEye **5.44.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
+
+## NEU 3.152.0 (real-sim-31520, 29.12.2026; Nr. sim-64, sim-65, sim-66): Schalter «Tablet», SpaceMouse in den Geschichten
+- `tablet.gd` (`main.tablet`, gemerkt als `main.tablet_an`, für alle Bauteile `UI.tablet`): `content_scale_factor` 1.5 (kleine Fenster weniger, im Browser rechnet `web_demo._rescale()` damit), Zeilen in Listen
+  mindestens 60 hoch, Balken 28 dick. Aus = genau zurück: `set_stil()` ruft zuerst `tablet.zurueck()`, am Schluss `tablet.zeilen()`.
+- **Wischen ohne `emulate_touch_from_mouse`:** `_input` hält den Druck über einer Liste zurück; nach 12 Punkten entscheidet die Richtung (rollen oder an das Feld darunter weitergeben), 0.5 s ruhig = drücken.
+  Neue Listen brauchen nichts. Nicht dabei: lange Auswahllisten (PopupMenu, eigenes Fenster in Godot), dort geht der breite Balken.
+- `handy.gd wanted()`: mit dem Schalter nie Handy, `mode` bleibt. Beim Schreiben (und 2 s danach) wechselt «Automatisch» nicht auf Handy.
+- SpaceMouse: Ebenen in der Gruppe `spiel_bleibt` blenden `kit_abenteuer._layers_aus()` und `maggie_spiel._ruhe_an()` nicht aus. Das Bild liegt dort unter den Anzeigen. ESC: `spacemouse_spiel._pause_frei()`.
+- Tests: `tablet_test`, `spacemouse_test` (`SM_NUR=geschichten` nur dieser Teil, `SM_FOTO=<ordner>` Bilder). **Offen:** echtes Tablet, Browser.
+
+## NEU 3.151.0 (real-sim-31510, 29.12.2026; Nr. sim-63): Menüs als Seiten
+- `seiten.gd` (`main.seiten`): Karten und Teile des Bedienfelds öffnen über `UI.set_open` / `UI.set_sub_open` von selbst als Seite, der Inhalt wird umgehängt und kommt genau zurück. Nicht angemeldete
+  Klappen (Roboter-Labor, Werkstatt) klappen wie bisher. «Alle auf- / zuklappen», «Nur Gruppen», «Meine Ansicht» sind im Bedienfeld weg (Besitzer 29.12.2026), `_fold_all` bleibt für Tests.
+- **Merke:** Wer umbaut oder `is_ancestor_of` braucht, ruft zuerst `seiten.heim()`; `merken()` / `wieder()` zeigen danach dieselbe Seite. Rollfeld immer über `seiten.rollfeld()`.
+- `seiten.flach = true` = alte Klappen am Platz (Suche, Tests); `_fold_all("open" / "groups" / "mine")` schaltet es ein, `"close"` wieder aus.
+- Metas am Inhalt: `anzeige` = sichtbarer Name, `immer_offen` = keine eigene Seite, `auf_seite` = liegt gerade auf einer Seite.
+- `seiten_inhalt.gd`: `WICHTIG` (was gleich sichtbar ist), `NAMEN`, `SATZ`, `KURZ`; `erklaerung(label)` legt einen Satz hinter das ⓘ. **Neue Einstellung in Szene, Wetter oder Besuch: ohne Eintrag in `WICHTIG`
+  landet sie unter «Mehr …».** `title` und `fold_key` nie kürzen (gespeicherter Stand, Sprünge).
+- «Schnellzugriff» ist die Karte `main.quick_body`. Sprünge ins Bedienfeld nur über `main.mehr.bedienfeld()` (am Handy mit ✕). Rundgang: der fünfte Eintrag eines Schritts = offene Karte.
+  Tests: /control `ui_scroll` mit `{"seite": "Karte/Teil"}`.
+- Tests: `seiten_test`, `seiten_inhalt_test`, `seiten_umfeld_test`. In Tests `root.size` erst nach dem Start setzen und `handy.set_mode("tablet")`, sonst läuft der Handy-Modus.
+- **Offen:** echte Geräte (Handy, Controller, SpaceMouse, Kiosk, TV), Browser, Handy quer; Rumantsch nicht gegengelesen; die einzelnen Einstellungen sind noch nicht übersetzt. Am Handy liegen in «Liste» und
+  «Klassisch» das ✕ und «MoveEye nicht verbunden» über dem Logo (nur gemeldet, nicht freigegeben).
 
 ## NEU 3.150.0 (real-sim-31500, 29.12.2026; Nr. sim-62): Knopf «Gamen»
 - **`gamen.gd` entscheidet allein**, ob der Rahmen des Simulators weg ist: `Gamen.weg(main)`, einzelne Fenster `fenster_weg(main, id)`. Neue Teile fragen dort und verstecken nie selbst. Wechsel nur über

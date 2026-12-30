@@ -21,7 +21,7 @@ var fold_btns := {}
 
 
 func build(h: Object, fold := true) -> void:
-	"""fold = false: a window without fold cards - the three buttons are there but grey (the bar stays the same)"""
+	"""fold = false: ohne «Menüs auf- und zuklappen» (Nr. sim-63, Besitzer 29.12.2026: das Bedienfeld hat Seiten)"""
 	host = h
 	add_theme_constant_override("h_separation", 8)
 	add_theme_constant_override("v_separation", 6)
@@ -45,12 +45,10 @@ func build(h: Object, fold := true) -> void:
 	pm.add_separator(T.t("Symbole"))
 	pm.add_radio_check_item(T.t("Symbole farbig"), 1)
 	pm.add_radio_check_item(T.t("schlicht"), 2)
-	pm.add_separator(T.t("Menüs auf- und zuklappen"))
-	for it in [["close", T.t("Alle zuklappen"), 10], ["mine", T.t("Meine Ansicht"), 11], ["groups", T.t("Nur Gruppen"), 12], ["open", T.t("Alle aufklappen"), 13]]:
-		pm.add_item(it[1], it[2])
-		pm.set_item_disabled(pm.get_item_index(it[2]), not fold)
-	if not fold:
-		pm.set_item_tooltip(pm.get_item_index(10), T.t("Auf dieser Seite gibt es nichts zum Klappen"))
+	if fold:
+		pm.add_separator(T.t("Menüs auf- und zuklappen"))
+		for it in [["close", T.t("Alle zuklappen"), 10], ["mine", T.t("Meine Ansicht"), 11], ["groups", T.t("Nur Gruppen"), 12], ["open", T.t("Alle aufklappen"), 13]]:
+			pm.add_item(it[1], it[2])
 	_paint_icons(str(h.get("ui_icons")))
 	pm.id_pressed.connect(_on_view)
 	add_child(view_btn)

@@ -241,9 +241,18 @@ func aussehen(was: String, root_: Node, mind := 6) -> void:
 	ok(was + ": Texte gefunden (%d)" % texte, texte >= mind)
 
 
-func _kacheln_test(punkte_kl: Array) -> void:
+func einmal_zeigen() -> void:
+	"""Nr. sim-63: eine Zeile entscheidet erst, wenn sie zum ersten Mal zu sehen ist, ob Name und Wert nebeneinander passen (seiten_inhalt.gd
+	einzeilig); für den Vergleich vorher / nachher war darum alles einmal offen"""
+	main._fold_all("open", true)
+	await wait(0.6)
+	main.sym_node.sweep(root)                              # (gezeichnete Zeichen statt Emoji, sonst nur alle 1,5 s)
 	main._fold_all("close", true)
 	await wait(0.6)
+
+
+func _kacheln_test(punkte_kl: Array) -> void:
+	await einmal_zeigen()
 	var bild_li := abbild(main.ui_root)
 	schritt("Kacheln setzen")
 	ok("Kacheln setzen", bool(main.control({"action": "set", "id": "ui_stil", "value": "kacheln"}).get("ok", true)))
@@ -275,6 +284,24 @@ func _kacheln_test(punkte_kl: Array) -> void:
 		main._fold_all("open", true)
 		await wait(1.0)
 		aussehen("Bedienfeld " + th, main.ui_root)
+		main._fold_all("close", true)                        # Nr. sim-63: jede Karte und jeder Teil als eigene Seite (hell nur die Karten: am Platz sind oben alle schon geprüft)
+		main.set_simple(false)
+		var n_seiten := 0
+		for k in main.fold_bodies + (main.sub_bodies if th == "dark" else []):
+			if not main.seiten._zeile(k).visible or k.has_meta("immer_offen"):
+				continue
+			if k.has_meta("wrap"):
+				UI.set_sub_open(k, true)
+			else:
+				UI.set_open(k, true)
+			for _i in 6:
+				await process_frame
+			ok("Seite %s offen" % k.get_meta("title"), main.seiten.offen(k) and k.is_visible_in_tree())
+			aussehen("Seite %s %s" % [k.get_meta("title"), th], main.ui_root, 1)
+			n_seiten += 1
+		ok("Seiten in Kacheln angesehen (%d)" % n_seiten, n_seiten > (60 if th == "dark" else 12))
+		main.set_simple(true)
+		main.seiten.heim()
 		main.spielbereich.open()
 		await wait(0.8)
 		aussehen("Spielen " + th, main.mehr.win)
@@ -295,9 +322,13 @@ func _kacheln_test(punkte_kl: Array) -> void:
 			ok("zwei Zeilen %s: %s" % [l, t], t != "" and h < UI.ka_font().get_height(13) * 2.5)
 	# a tap on the field switches, a swipe does not
 	var f: Feld = null
-	for n in Kacheln.alle(main.ui_root):
-		if f == null and n is Feld and n.art == "schalter" and n.is_visible_in_tree() and not n.schalter().disabled:
-			f = n
+	for k in main.setting_bodies:                           # (Nr. sim-63: auf der ersten Seite mit einem Schalter, die Übersicht hat keine)
+		if f == null and k.get_meta("card").visible:
+			UI.set_open(k, true)
+			await wait(0.3)
+			for n in Kacheln.alle(k):
+				if f == null and n is Feld and n.art == "schalter" and n.is_visible_in_tree() and not n.schalter().disabled:
+					f = n
 	ok("Schalter-Feld gefunden", f != null)
 	if f != null:
 		var vor: bool = f.schalter().button_pressed
@@ -405,12 +436,14 @@ func _run() -> void:
 		eq("Wahlen", JSON.stringify(c.extra.get("options")), JSON.stringify([["classic", "Klassisch"], ["apple", "Liste"], ["kacheln", "Kacheln"]]))
 	ok("Stil im Einfach-Modus", preload("res://scripts/main_einstellungen.gd").SIMPLE_MORE.has("ui_stil"))
 	await _shot("klassisch")
-	main._fold_all("close", true)
+	await einmal_zeigen()
+	var punkte_kl := punkte(main.ui_root)                  # (Nr. sim-63: in der Übersicht, eine offene Seite hängt ihren Inhalt um)
 	main.UI.set_open(main.conn_body, true)
+	eq("«Verbindung» ist eine Seite", main.seiten.pfad(), ["Verbindung"])
 	await wait(0.6)
 	schritt("Klassisch")
 	var bild_kl := abbild(main.ui_root)
-	var punkte_kl := punkte(main.ui_root)
+	eq("Seite offen: gleich viele Menüpunkte", punkte(main.ui_root).size(), punkte_kl.size())
 	ok("Menüliste gefüllt (%d)" % punkte_kl.size(), punkte_kl.size() > 200)
 	# 3. Apple (über /control wie MoveEye)
 	var r: Dictionary = main.control({"action": "set", "id": "ui_stil", "value": "apple"})

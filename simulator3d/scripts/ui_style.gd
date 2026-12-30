@@ -42,6 +42,7 @@ const CL := {"bg": BG, "panel": PANEL, "panel2": PANEL2, "line": LINE, "txt": TX
 # Hell: farbschema.gd dreht die Helligkeit des fertigen Bildes um; ka() gibt darum die Farbe, die NACH dem Umdrehen genau der helle Wert
 # von MoveEye ist (vor() ist seine eigene Umkehrung). acc = blaue Schrift, akz = blaue Fläche mit weisser Schrift (akz_t).
 static var kacheln := false
+static var tablet := false                # Nr. sim-64: Schalter «Tablet» (tablet.gd): breiter Balken, hohe Zeilen
 const KA := {"bg": Color("#0b0b0c"), "panel": Color("#232326"), "karte_aus": Color("#232326"), "txt": Color("#ffffff"), "mut": Color("#b1b1b7"),
 		"fill": Color("#38383c"), "chev": Color("#8e8e95"), "sw": Color("#66666d"), "akz": Color("#1f6feb"), "akz_t": Color("#ffffff"),
 		"acc": Color("#74b3ff"), "regler": Color("#3b8cff"), "sym": Color("#ffb469"), "an": Color("#f4f4f6"), "an_t": Color("#111113"),
@@ -346,6 +347,8 @@ static func _theme_werte(t: Theme) -> void:
 	if apple:                                          # Apple: the menu a little translucent, round, hairlines
 		t.set_color("font_separator_color", "PopupMenu", farbe("mut"))
 		t.set_constant("v_separation", "PopupMenu", 8)
+	if tablet:
+		t.set_constant("v_separation", "PopupMenu", 22)
 	t.set_color("font_hover_color", "PopupMenu", Color.WHITE)
 	t.set_stylebox("panel", "PanelContainer", box(PANEL2, LINE, 14, 12))
 	if kacheln:
@@ -382,12 +385,13 @@ static func scroll_box(col: Color, vertical: bool) -> StyleBoxFlat:
 	"""a scroll bar part: 10 px thick, round ends (ui_style theme, tasten.gd)"""
 	var s := StyleBoxFlat.new()
 	s.bg_color = col
-	s.set_corner_radius_all(5)
+	var d := 14.0 if tablet else 5.0                    # (Nr. sim-64: mal 1.5 = rund viermal so breit)
+	s.set_corner_radius_all(int(d))
 	s.anti_aliasing = true
-	s.content_margin_left = 5.0 if vertical else 4.0
-	s.content_margin_right = 5.0 if vertical else 4.0
-	s.content_margin_top = 4.0 if vertical else 5.0
-	s.content_margin_bottom = 4.0 if vertical else 5.0
+	s.content_margin_left = d if vertical else 4.0
+	s.content_margin_right = d if vertical else 4.0
+	s.content_margin_top = 4.0 if vertical else d
+	s.content_margin_bottom = 4.0 if vertical else d
 	return s
 
 
@@ -611,7 +615,7 @@ static func fold_card(parent: Control, title: String, open: bool, icon := "") ->
 		sbb = box(FIELD, ACC, 10, 0, 0)
 		sbb.border_width_left = 3
 		body.draw.connect(func():
-			if body.visible and sbb != null and not apple:   # Sim 3.118.0: Apple = the rows right on the card (no own area)
+			if body.visible and sbb != null and not apple and not body.has_meta("auf_seite"):   # Sim 3.118.0: Apple = the rows right on the card (no own area)
 				body.draw_style_box(sbb, Rect2(Vector2(-KO_PAD, -KO_TOP), body.size + Vector2(KO_PAD * 2 - 2, KO_TOP + KO_BOT))))
 		body.resized.connect(func(): body.queue_redraw())
 	var hf: Font = h.get_theme_font("font")
@@ -633,12 +637,13 @@ static func fold_card(parent: Control, title: String, open: bool, icon := "") ->
 				if sbk.get_corner_radius(i) != (KA_RUND if unten else 0):
 					sbk.set_corner_radius(i, KA_RUND if unten else 0))
 	var paint := func():
+		h.text = str(body.get_meta("anzeige", h.text))   # (Nr. sim-63: kurzer Name, seiten_inhalt.gd)
 		arrow.text = "▾" if body.visible else "▸"
 		if karte:
 			h.add_theme_font_override("font", ka_font() if kacheln else hf)
 			h.add_theme_font_size_override("font_size", 17 if kacheln else hs)
 			sub.add_theme_font_size_override("font_size", 13 if kacheln else 12)
-			hdr.custom_minimum_size.y = 56 if kacheln else 36
+			hdr.custom_minimum_size.y = 68 if tablet else (56 if kacheln else 36)
 			ic.custom_minimum_size = Vector2(26, 26) if kacheln else Vector2(20, 20)
 			hdr.queue_redraw()
 			if not kacheln:
@@ -712,6 +717,8 @@ static func fold_card(parent: Control, title: String, open: bool, icon := "") ->
 	body.visible = open
 	paint.call()
 	hdr.pressed.connect(func():
+		if _seite(body, not body.visible):
+			return
 		body.visible = not body.visible
 		paint.call())
 	body.set_meta("card", v.get_parent())            # for «alle auf / zu», the search and Simple / Expert
@@ -830,7 +837,8 @@ static func sub_fold(parent: Control, title: String, open: bool) -> VBoxContaine
 	arr.offset_bottom = 10
 	hdr.add_child(arr)
 	var paint := func():
-		hdr.text = title
+		hdr.text = str(body.get_meta("anzeige", title))
+		wrap.set_meta("sub_title", hdr.text)             # Sim 3.106.0: for the grey line of its card
 		arr.text = "▾" if mc.visible else "▸"
 		hdr.add_theme_color_override("font_color", TXT if mc.visible else MUT)
 		arr.add_theme_color_override("font_color", TXT if mc.visible else MUT)
@@ -851,7 +859,7 @@ static func sub_fold(parent: Control, title: String, open: bool) -> VBoxContaine
 			for st in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
 				hdr.add_theme_stylebox_override(st, hb)
 			hdr.flat = not kacheln
-			hdr.custom_minimum_size.y = 50 if kacheln else 0
+			hdr.custom_minimum_size.y = 60 if tablet else (50 if kacheln else 0)
 			hdr.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if kacheln else TextServer.AUTOWRAP_OFF
 			hdr.add_theme_font_size_override("font_size", 15 if kacheln else 13)
 			arr.offset_left = -32 if kacheln else -18
@@ -859,12 +867,17 @@ static func sub_fold(parent: Control, title: String, open: bool) -> VBoxContaine
 			sep.custom_minimum_size.y = 0 if kacheln else 1
 			mc.add_theme_constant_override("margin_left", 0 if kacheln else 10)
 			wrap.add_theme_constant_override("separation", 10 if kacheln and mc.visible else (0 if kacheln else 4))
+		if body.has_meta("seite") and not kacheln:       # Nr. sim-63: eine Zeile, die eine Seite öffnet: lange Namen brechen um
+			hdr.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # (sonst wird das ganze Bedienfeld breiter)
+			hdr.custom_minimum_size.y = 60 if tablet else 32
+			e.content_margin_right = 24
 	mc.visible = open
 	paint.call()
 	hdr.pressed.connect(func():
+		if _seite(body, not mc.visible):
+			return
 		mc.visible = not mc.visible
 		paint.call())
-	wrap.set_meta("sub_title", title)                # Sim 3.106.0: for the grey line of its card
 	body.set_meta("wrap", wrap)
 	body.set_meta("fold", mc)
 	body.set_meta("paint", paint)
@@ -872,7 +885,15 @@ static func sub_fold(parent: Control, title: String, open: bool) -> VBoxContaine
 	return body
 
 
+static func _seite(body: Control, open: bool) -> bool:
+	"""Nr. sim-63: Karten und Teile des Bedienfelds gehen als Seite auf (seiten.gd); false = klappen wie immer (Labor, Werkstatt …)"""
+	var s = body.get_meta("seite", null)
+	return s != null and is_instance_valid(s) and s.klappe(body, open)
+
+
 static func set_sub_open(body: Control, open: bool) -> void:
+	if _seite(body, open):
+		return
 	(body.get_meta("fold") as Control).visible = open
 	body.get_meta("paint").call()
 
@@ -1048,6 +1069,8 @@ static func _draw_group_icon(d: Control, kind: String) -> void:
 
 
 static func set_open(body: Control, open: bool) -> void:
+	if _seite(body, open):
+		return
 	body.visible = open
 	var p = body.get_meta("paint", null)
 	if p != null:

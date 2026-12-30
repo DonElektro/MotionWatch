@@ -838,6 +838,8 @@ func _menu_tick(_dt: float) -> void:
 		elif dl != null:
 			_close_dialog(dl)                                 # B closes the dialog, the focus goes on below
 			focus_first.call_deferred(menu_root())
+		elif main.get("seiten") != null and not (f != null and main.toolbar != null and main.toolbar.is_ancestor_of(f)) and main.seiten.zurueck():
+			pass                                              # Nr. sim-63: eine Seite zurück, erst auf der Übersicht schliesst B
 		else:
 			set_menu(false)
 			_say("Menü geschlossen")
