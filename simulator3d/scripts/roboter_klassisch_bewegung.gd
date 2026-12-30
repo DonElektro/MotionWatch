@@ -20,6 +20,7 @@ extends "res://scripts/roboter_bewegung.gd"
 ## (Ausgleichsgerade über die Paare: der Körper neigt sich mit dem Hang), jeder Fuss sucht seinen Boden und hält an,
 ## wenn er früher aufsetzt.
 
+const SECHS = preload("res://scripts/roboter_sechs_klettern.gd")
 const POSEN_K := [["stehen", "Stehen"], ["sitzen", "Sitzen"], ["liegen", "Liegen"], ["eingeklappt", "Beine eingeklappt"]]
 const GAENGE_4 := [["schritt", "Schritt"], ["trab", "Trab"], ["pass", "Passgang"], ["auto", "Automatisch"]]
 const GAENGE_6 := [["dreifuss", "Dreifuss"], ["welle", "Wellengang"], ["raupe", "Raupengang"], ["auto", "Automatisch"]]
@@ -29,6 +30,10 @@ const SCHIEBEN_K := {"schritt": 0.9, "pass": 1.0, "welle": 0.6, "raupe": 0.35}  
 
 var schieben := Vector2.ZERO           # body shift now (m, x vor, y = z rechts) - for tests and the display
 var stuetz_fuesse := 0                 # feet on the ground in the plan right now
+var kletter = null                     # nur der Sechsbeiner: roboter_sechs_klettern.gd (steile Felsen im Power-Mode, Nr. sim-68)
+var _selbst := false
+var _selbst_n := 0
+var kletter_aus := false               # (zum Vergleichen: so wie vorher)
 
 
 func posen() -> Array:
@@ -122,12 +127,93 @@ func _auto_gang(speed: float) -> String:
 	return "trab" if speed > 0.05 and not over_leg else "schritt"
 
 
+# ---- Klettern (nur der Sechsbeiner, nur im Power-Mode: roboter_sechs_klettern.gd) --------------------------------------------------
+func _kletterer():
+	"""der Sechsbeiner bekommt es beim ersten Gebrauch; Vierbeiner und Vierbeiner Pro nie"""
+	if kletter == null and m != null and m.n() == 3 and not kletter_aus:
+		kletter = SECHS.new()
+		kletter.b = self
+	if kletter != null:
+		kletter.m = m
+	return kletter
+
+
+func _klettert_jetzt(dt: float, want: Vector3) -> bool:
+	if not m.power and (kletter == null or not kletter.an):
+		return false
+	if _kletterer() == null or not kletter.braucht(dt, want):
+		return false
+	kletter.step(dt, want)
+	gang_now = "welle"
+	side = 0.0
+	drive = 0.0
+	turn = 0.0
+	_amp = 0.0
+	schieben = Vector2.ZERO
+	return true
+
+
+func stop() -> void:
+	if kletter != null and kletter.an:                     # am Hang bleibt er stehen, wie er steht (nicht alle Füsse zugleich versetzen)
+		var halten: bool = kletter.am_hang()
+		var d: Dictionary = m.targets()
+		kletter.ende()
+		super.stop()
+		if halten:
+			apply(d)
+		return
+	super.stop()
+
+
+func klettert_selbst(c: Vector3) -> bool:
+	"""der Power-Mode ist an und vor ihm liegen Felsstufen, die er schafft: er klettert, Auto-Power muss nicht helfen (roboter_labor.gd)"""
+	if m.n() != 3 or not m.power or mode != "gang" or c.y < 0.0 or _kletterer() == null or kletter.auftrag:
+		return false
+	_selbst_n += 1
+	if _selbst_n % 12 == 1:
+		_selbst = kletter.kletterbar(c) or kletter.an and kletter.kommt_voran()
+	return _selbst
+
+
+# Können für Auto-Power (Schnittstelle: Kopf von roboter_autopower.gd)
+func koennen() -> Dictionary:
+	"""ein Absatz bis KLETTERT; liegen vor ihm lauter Stufen, jede höchstens so hoch und im Mittel bis 35° steil (mit Reserve), dann den ganzen
+	Fels hinauf. Gemessen 30.12.2026, je 6 leicht gestörte Läufe: siehe roboter_sechs_klettern_test.gd"""
+	if m == null or m.n() != 3 or kletter_aus:
+		return super.koennen()
+	return {"klettert": 3.0 if _kletterer().fels_sicher(Vector3(0, 1, 0)) else kletter.sicher}
+
+
+func koennen_abstand(art: String, hindernis: Dictionary) -> float:
+	return _kletterer().anlauf(hindernis) if m.n() == 3 else super.koennen_abstand(art, hindernis)
+
+
+func koennen_start(art: String, hindernis: Dictionary) -> bool:
+	if m.n() != 3:
+		return super.koennen_start(art, hindernis)
+	if art != "klettert" or _kletterer() == null:
+		return false
+	mode = "gang"
+	kletter.start_auftrag(float(hindernis["hoehe"]))
+	return true
+
+
+func koennen_laeuft() -> bool:
+	return (kletter != null and kletter.auftrag and mode == "gang") if m.n() == 3 else super.koennen_laeuft()
+
+
+func koennen_bereit() -> bool:
+	return true if m.n() == 3 else super.koennen_bereit()
+
+
 func _gang_step(dt: float) -> void:
 	var sc: float = m.bp["massstab"]
 	var N: int = m.n()
 	var want := cmd
 	if goal != null and cmd == Vector3.ZERO:
 		want = _plan_goal()
+	if N == 3 and _klettert_jetzt(dt, want):
+		return
 	side = move_toward(side, want.x, dt * 2.0)
 	drive = move_toward(drive, want.y, dt * 2.0)
 	turn = move_toward(turn, want.z, dt * 1.5)
