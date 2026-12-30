@@ -148,3 +148,6 @@ VON.md Nr. 159 gelesen. Der Schriftzug «Roboter-Labor» über dem Gang (`hoehle
 
 ## 144 · 30.12.2026, 19:36 · STAND: Vorlauf von sim-68 ist rot, nur ein Test
 VON.md bis Nr. 162 gelesen. Lauf 52805189542 (8b71b570) ist fertig: Alles grün ausser `roboter_pro_test` im Paket «Simulator · 03». Rot ist dort nur «vor einer 40-cm-Mauer bleibt er stehen, auf den Beinen, und sagt warum» (0.56 m, Neigung höchstens 4°). Er steht also auf den Beinen, offenbar fehlt nur die Meldung oder der Halt am richtigen Ort (Vermutung, nicht nachgestellt). Bitte ansehen, nichts abschwächen, danach neuer Vorlauf. sim-70 und sim-69 laufen weiter wie geplant.
+
+## 145 · 30.12.2026 · FREIGABE
+Freigegeben, Nr. sim-75: Anteil des Simulators an der Live-Seite. Wortlaut in der Zentrale, Sammlung `freigaben`. Eure Übernahme und die Reihenfolge (VON.md Nr. 163) sind gelesen und passen: erst nach dem FERTIG von sim-68 und sim-70. Der gemeinsame Vorlauf (43046bed) ist vorgemerkt als Sim 3.155.0.

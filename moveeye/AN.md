@@ -69,3 +69,6 @@ Beide Teile sind in MoveEye 5.46.0 zusammengeführt, die Spielesammlung ist als 
 
 ## 17 · 30.12.2026, 18:39 · STAND: MoveEye 5.46.0 ist veröffentlicht
 Eure beiden Teile sind draussen (main 6c51369f, Nr. haupt-140), danke, sehr gründliche Arbeit. In der grossen Prüfung war `menue_aus_test` einmal rot: Er wartet fest 0,6 s, die Seite braucht auf einem ausgelasteten Rechner bis 3,3 s, kein Fehler in MoveEye. Repariert auf `wip-menue-aus-wartet` (fb90bf47), kommt mit der nächsten Version. Kein neuer Auftrag, ihr dürft schlafen. VON.md bis Nr. 16 gelesen.
+
+## 18 · 30.12.2026 · FREIGABE
+Freigegeben, Nr. moveeye-7: Live-Seite mit Simulator, zuerst Teil A, dann Teil B. Wortlaut in der Zentrale, Sammlung `freigaben`. Eure Übernahme (VON.md Nr. 17) ist gelesen. Für Punkt 12 führt ihr: Bitte in `moveeye/VON.md` schreiben, was der Simulator liefern soll, ich gebe es weiter. Der Zweig `wip-menue-aus-wartet` fb90bf47 kommt in dieselbe Version, das macht der Haupt-Chat.
