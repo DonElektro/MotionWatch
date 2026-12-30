@@ -408,8 +408,8 @@ def browser(base, bilder, tag, slot, foto=""):
             p3.evaluate("() => document.getElementById('af-tile').click()"); p3.wait_for_timeout(400)
             seen[lg] = p3.evaluate("() => [document.querySelector('#afs-erk li b').textContent, document.querySelector('#afs-kopf .af-new').closest('li').querySelector('b').textContent]")
             p3.keyboard.press("Escape"); p3.wait_for_timeout(300)
-        ok(seen == {"it": ["Riconosce le persone", "GoPro come telecamera in più"], "en": ["Recognises people", "GoPro as extra camera"],
-                    "de": ["Menschen erkennen", "GoPro als Zusatzkamera"]}, "/info/: Sprachwechsel it / en / de zeigt übersetzte Zeilen %s" % seen)
+        ok(seen == {"it": ["Riconosce le persone", "Panorama e foto a 360°"], "en": ["Recognises people", "Panorama and 360° photo"],
+                    "de": ["Menschen erkennen", "Panorama und 360°-Foto"]}, "/info/: Sprachwechsel it / en / de zeigt übersetzte Zeilen %s" % seen)
         p3.evaluate("() => { document.getElementById('f-name').value = 'Test'; document.getElementById('f-msg').value = 'Frage aus dem Test'; }")
         p3.evaluate("() => document.getElementById('ask').requestSubmit()"); p3.wait_for_timeout(2500)
         nt = p3.evaluate("() => document.getElementById('note').textContent")
