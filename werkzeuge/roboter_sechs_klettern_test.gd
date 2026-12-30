@@ -3,7 +3,7 @@ extends SceneTree
 ## Test «Roboter-Labor: der Sechsbeiner klettert steile Felsen hinauf» (Nr. sim-68, 30.12.2026), im echten Labor, ohne Bild.
 ## Die Felsen stellt der Test selbst auf (weit weg von den Bahnen des Labors), so gross wie der Roboter (1 ×, 2 ×, 4 ×).
 ##   cd simulator3d && <godot> --headless --fixed-fps 120 --path . -s "$PWD/../werkzeuge/roboter_sechs_klettern_test.gd" [-- --nur hang,fels]
-## Messen statt prüfen: -- --mess hang:38:1 --mess fels:45:1 --mess absatz:0.20:4 --mess fels:45:1:7 (anderer Fels) [--laeufe 6] [--ohne] [--hoeher] [--kraftlos] [--spur]
+## Messen statt prüfen: -- --mess hang:38:1 --mess fels:45:1 --mess absatz:0.20:4 --mess fels:45:1:7 (anderer Fels) [--laeufe 6] [--ohne] [--hoeher] [--auto] [--kraftlos] [--spur]
 ##   (--ohne: das Klettern ist abgeschaltet, --kraftlos: ohne Power-Mode)
 ## Ende: «RoboterSechsKlettern-Test OK» oder «SCRIPT ERROR: RoboterSechsKlettern-Test: …» (Exit-Code 0 / 1).
 
@@ -18,6 +18,8 @@ var fels: Node3D
 var ohne := false
 var kraftlos := false
 var spur := false
+var mit_auto := false                  # auch den Hang und den Fels mit Auto-Power statt mit dem Power-Mode von Hand
+var steil_gesehen := 0.0
 var fels_lang := 0.0
 var saat := 6806                        # welcher Fels (Zufallszahl für die Stufen)
 
@@ -132,7 +134,7 @@ func lauf(art: String, wert: float, s: float, k: int) -> Dictionary:
 	"""-> {oben: ist er oben, t (Sekunden), hoch (m, 1 ×), kipp (grösste Neigung gegen den Hang, °)}"""
 	var info := bauen(art, wert, s)
 	await hinstellen(s, k)
-	if art == "absatz" and not ohne:
+	if (art == "absatz" or mit_auto) and not ohne:
 		lab.set_power(false)
 		lab.auto.neu()
 		lab.set_autopower(true)
@@ -140,6 +142,8 @@ func lauf(art: String, wert: float, s: float, k: int) -> Dictionary:
 		lab.set_autopower(false)
 		lab.set_power(not kraftlos)
 	var auf := false
+	if lab.bew.kletter != null:
+		steil_gesehen = lab.bew.kletter._stufig(Vector3(0, 1, 0), 56)[2]
 	lab.start_gang("auto")
 	var n := 0
 	var bis := int((70.0 + float(info["lang"]) * 20.0) * 120.0 * sqrt(s))
@@ -174,7 +178,7 @@ func lauf(art: String, wert: float, s: float, k: int) -> Dictionary:
 			break
 		if n - seit > int(12.0 * 120.0 * sqrt(s)) or x.origin.y < -0.3 * s:
 			break
-	if auf and art == "absatz" and not ohne:            # Auto-Power macht fertig und schaltet den Power-Mode wieder aus
+	if auf and (art == "absatz" or mit_auto) and not ohne:            # Auto-Power macht fertig und schaltet den Power-Mode wieder aus
 		for i in int(3.0 * 120.0 * sqrt(s)):
 			await physics_frame
 			if lab.auto.zustand == "frei":
@@ -211,6 +215,7 @@ func _lauf() -> void:
 	ohne = "--ohne" in a
 	kraftlos = "--kraftlos" in a
 	spur = "--spur" in a
+	mit_auto = "--auto" in a
 	if ohne and "kletter_aus" in lab.bew:
 		lab.bew.kletter_aus = true
 	elif "--hoeher" in a:
@@ -233,7 +238,114 @@ func _lauf() -> void:
 			if lab.groesse != s:
 				lab.set_groesse(s)
 			var r: Dictionary = await sechsmal(t[0], float(t[1]), s, laeufe)
-			print("MESS ", e, " ", r["text"])
+			print("MESS ", e, " ", r["text"], "  steil %.2f" % steil_gesehen)
 		quit(0)
 		return
-	quit(0)
+	var t0 := Time.get_ticks_msec()
+	if dran("aus"):
+		await _aus()
+	if dran("fels"):
+		await _fels()
+	if dran("absatz"):
+		await _absatz()
+	if dran("k4"):
+		await _k4()
+	print("%.0f s" % ((Time.get_ticks_msec() - t0) / 1000.0))
+	if errs.is_empty():
+		print("RoboterSechsKlettern-Test OK")
+	else:
+		printerr("SCRIPT ERROR: RoboterSechsKlettern-Test: " + "; ".join(errs))
+	quit(0 if errs.is_empty() else 1)
+
+
+func dran(v: String) -> bool:
+	return nur.is_empty() or v in nur
+
+
+func groesse(s: float) -> void:
+	if lab.groesse != s:
+		lab.set_groesse(s)
+
+
+func _aus() -> void:
+	print("== ohne Power-Mode und auf ebenem Boden: wie bisher")
+	groesse(1.0)
+	kraftlos = true
+	bauen("fels", 35.0, 1.0)
+	await hinstellen(1.0, 0)
+	lab.set_autopower(false)
+	lab.set_power(false)
+	lab.start_gang("auto")
+	await warte(6.0)
+	ok("ohne Power-Mode vor dem Fels: klettert nicht", lab.bew.kletter == null or not lab.bew.kletter.an)
+	kraftlos = false
+	lab.stop_all()
+	lab.model.root_xf = lab.starts["start"]
+	lab.apply_pose("stehen", true)
+	lab.set_power(true)
+	lab.start_gang("auto")
+	await warte(2.0)
+	ok("Power-Mode auf ebenem Boden: geht im Gang, klettert nicht", not lab.bew.kletter.an and lab.bew.gang_now == "dreifuss", lab.bew.gang_now)
+	lab.stop_all()
+
+
+func _fels() -> void:
+	print("== Felsstufen und glatte Schräge, Power-Mode von Hand (Reibung 0.9: mehr als 42° glatt hält nicht)")
+	for e in [["fels", 35.0, 1.0, 1, 6806], ["fels", 35.0, 1.0, 4, 7], ["fels", 35.0, 2.0, 2, 6806], ["fels", 35.0, 4.0, 3, 6806], ["hang", 38.0, 1.0, 2, 0]]:
+		groesse(e[2])
+		saat = e[4]
+		var r: Dictionary = await lauf(e[0], e[1], e[2], e[3])
+		ok("%s %d°, %d ×: oben" % ["Fels" if e[0] == "fels" else "Schräge", int(e[1]), int(e[2])], r["oben"] and not r["um"], "%.0f s, %.2f m hoch" % [r["t"], r["hoch"]])
+	ok("die Reibung ist die gleiche geblieben, keine Kraft von aussen", lab.model.bodies.all(func(q): return is_equal_approx(q["rb"].physics_material_override.friction, 0.9)
+			and q["rb"].constant_force == Vector3.ZERO and q["rb"].constant_torque == Vector3.ZERO and q["rb"].gravity_scale == 1.0))
+	# mitten am Fels anhalten: er bleibt stehen, dann geht es weiter
+	groesse(1.0)
+	saat = 6806
+	bauen("fels", 35.0, 1.0)
+	await hinstellen(1.0, 0)
+	lab.set_power(true)
+	lab.start_gang("auto")
+	await warte(13.0)
+	lab.stop_all()
+	await warte(0.5)
+	var c: Vector3 = lab.model.com()
+	await warte(3.0)
+	var weg: float = c.distance_to(lab.model.com())
+	ok("Stopp mitten am Fels: er bleibt stehen", c.y > 0.2 and weg < 0.02, "Höhe %.2f m, verrutscht %.1f cm" % [c.y, weg * 100.0])
+	lab.start_gang("auto")
+	await warte(6.0)
+	ok("und klettert danach weiter", lab.model.com().y > c.y + 0.08, "%.2f → %.2f m" % [c.y, lab.model.com().y])
+
+
+func _absatz() -> void:
+	print("== mit Auto-Power")
+	var kann: float = lab.bew.koennen().get("klettert", 0.0)
+	for s in [1.0, 2.0, 4.0]:
+		groesse(s)
+		var r: Dictionary = await lauf("absatz", 0.15, s, int(s))
+		ok("Absatz %d cm, %d ×: Power an, hinauf, Power wieder aus" % [int(15 * s), int(s)], r["oben"] and lab.auto.mit_power >= 1 and not lab.power and lab.auto.zustand == "frei", "%.0f s, %s" % [r["t"], lab.auto.zustand])
+	groesse(1.0)
+	mit_auto = true
+	var f: Dictionary = await lauf("fels", 35.0, 1.0, 0)
+	mit_auto = false
+	ok("ganzer Fels 35° mit Auto-Power: hinauf, Power wieder aus", f["oben"] and not lab.power, "%.0f s, %s" % [f["t"], lab.auto.zustand])
+	var g0: int = lab.auto.gescheitert
+	var p0: int = lab.auto.mit_power
+	var h: Dictionary = await lauf("absatz", 0.30, 1.0, 0)
+	ok("Absatz 30 cm: zu hoch, er versucht es nicht und zeigt es an", not h["oben"] and lab.auto.mit_power == p0 and lab.auto.gescheitert > g0 and not h["um"], lab.auto.zustand)
+	ok("das eingetragene Können", kann >= 0.15, "%.2f m" % kann)
+	lab.set_autopower(false)
+
+
+func _k4() -> void:
+	print("== der Vierbeiner hat nichts davon")
+	lab.set_variante("k4")
+	await warte(0.3)
+	ok("k4: kein Können eingetragen", lab.bew.koennen().is_empty())
+	bauen("fels", 35.0, 1.0)
+	await hinstellen(1.0, 0)
+	lab.set_power(true)
+	lab.start_gang("auto")
+	await warte(5.0)
+	ok("k4 im Power-Mode vor dem Fels: sein Gang wie bisher", lab.bew.kletter == null and lab.bew.gang_now == "trab", lab.bew.gang_now)
+	lab.stop_all()

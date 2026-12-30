@@ -10,7 +10,9 @@ extends RefCounted
 ## Alle Längen in den Massen des kleinen Roboters (roboter_masse.gd), Zeit wie dt in step().
 
 const ANZ = preload("res://scripts/roboter_anzeige.gd")
-const KLETTERT := 0.16                 # m: so hohe Absätze schafft er sicher (Können für Auto-Power)
+const KLETTERT := 0.15                 # m: so hohe Absätze schafft er sicher (Können für Auto-Power)
+const FELS_TAN := 0.80                 # so steil im Mittel darf ein ganzer Fels aus Stufen sein (sicher bis 35°)
+const KANTE_TAN := 0.55                # die Kante über einer glatten Schräge, die steiler ist als das
 const ANLAUF := 0.30                   # m: so weit vor der Kante steht dabei seine Mitte
 const REICH_MAX := 0.205               # m Hüfte bis Fuss (gestreckt 0.224)
 const REICH_MIN := 0.060
@@ -98,8 +100,10 @@ func braucht(dt: float, want: Vector3) -> bool:
 
 func steil(want: Vector3) -> bool:
 	"""liegen unter ihm oder kurz vor ihm Felsstufen? Eine glatte Schräge gehört dem Gang: er schafft sie mit Power bis nahe an die
-	Reibungsgrenze (gemessen 40° von 42°), schneller und so weit wie Tritt für Tritt"""
-	return _stufig(want, 24)[0]
+	Reibungsgrenze (gemessen 40° von 42°), schneller und so weit wie Tritt für Tritt. Nur über die Kante oben klettert er auch dort: im Gang
+	blieb er manchmal mit dem Bauch auf ihr liegen"""
+	var e := _stufig(want, 24)
+	return e[0] or e[3]
 
 
 func kletterbar(want: Vector3) -> bool:
@@ -108,8 +112,14 @@ func kletterbar(want: Vector3) -> bool:
 	return e[0] and float(e[1]) <= sicher + 0.005
 
 
+func fels_sicher(want: Vector3) -> bool:
+	"""kletterbar und im Mittel nicht steiler als FELS_TAN: das verspricht er Auto-Power"""
+	var e := _stufig(want, 56)
+	return e[0] and float(e[1]) <= sicher + 0.005 and float(e[2]) <= FELS_TAN
+
+
 func _stufig(want: Vector3, n: int) -> Array:
-	"""[Stufen da, die höchste (m)] entlang der Fahrtrichtung"""
+	"""[Stufen da, die höchste (m), mittlere Neigung (tan) auf dem steilsten halben Meter in der Mitte, steile Schräge hört hier oben auf] entlang der Fahrtrichtung"""
 	var bx: Transform3D = m.body_xf()
 	var l := Basis(Vector3.UP, atan2(-bx.basis.x.z, bx.basis.x.x))
 	var v := l * Vector3(want.y, 0, -want.x)
@@ -117,9 +127,12 @@ func _stufig(want: Vector3, n: int) -> Array:
 	var q := Vector3(-v.z, 0, v.x)
 	var da := false
 	var hoch := 0.0
+	var steigt := 0.0
+	var kante := false
 	for z in [-0.14, 0.0, 0.14]:
 		var alt := bx.origin.y
 		var ta := 0.0
+		var steilste := 0.0                                    # of the smooth ground up to here
 		var hs := []
 		for k in range(n):
 			var p := bx.origin + v * (-0.20 + 0.025 * k) + q * float(z)
@@ -134,10 +147,19 @@ func _stufig(want: Vector3, n: int) -> Array:
 				hoch = maxf(hoch, d)
 				if d > STUFE_AB and d < 0.45 or d > 0.02 and k >= 8 and absf(y - float(hs[k - 8])) > STEIL * 0.20:
 					da = true
+			steilste = maxf(steilste, tb)
+			if k < 14 and steilste > KANTE_TAN and tb < steilste - KANTE_TAN * 0.8:
+				kante = true
 			hs.append(y)
 			alt = y
 			ta = tb
-	return [da, hoch]
+		if z == 0.0:
+			for k in range(hs.size() - 20):                    # straight line through 21 points
+				var sxy := 0.0
+				for q2 in range(21):
+					sxy += (q2 - 10) * float(hs[k + q2])
+				steigt = maxf(steigt, sxy / (770.0 * 0.025))
+	return [da, hoch, steigt, kante]
 
 
 func _eben() -> bool:
@@ -405,8 +427,11 @@ func _tritte(k: int, v: Vector3, l: Basis, zurueck: bool, weit := false) -> Arra
 
 
 func _rueckstand(k: int, v: Vector3, l: Basis) -> float:
-	"""m along the way: how far the foot is from its middle place (− = behind)"""
-	return ((fuss[k] as Vector3) - _x.origin - l * Vector3(m.leg_x(k / 2), 0, 0)).dot(v)
+	"""m along the way: how far the foot is from its middle place under the hip (− = behind). Measured along the body, not level: on a steep
+	rock a hind foot that hangs far below counts as far behind"""
+	var d: Vector3 = _x.affine_inverse() * (fuss[k] as Vector3) - Vector3(m.leg_x(k / 2), 0, (1.0 if k % 2 == 1 else -1.0) * SPUR)
+	d.y = 0.0
+	return d.dot(l.inverse() * v) if v != Vector3.ZERO else -d.length()
 
 
 func _reihe(v: Vector3, l: Basis) -> Array:
@@ -415,11 +440,7 @@ func _reihe(v: Vector3, l: Basis) -> Array:
 	for n in range(6):
 		var f: Array = FOLGE[(tritte + n) % 6]
 		var k := key(f[0], f[1])
-		var nom: Vector3 = _x.origin + l * Vector3(m.leg_x(f[0]), 0, f[1] * SPUR)
-		var d: Vector3 = (fuss[k] as Vector3) - nom
-		d.y = 0.0
-		var r := d.dot(v) if v != Vector3.ZERO else -d.length()
-		out.append([snappedf(r, 0.025) + n * 0.001, k])
+		out.append([snappedf(_rueckstand(k, v, l), 0.025) + n * 0.001, k])
 	out.sort_custom(func(x, y): return x[0] < y[0])
 	var o := out.map(func(e): return e[1])
 	for k in _lose + ([_vorrang] if _vorrang >= 0 else []):       # a foot without hold first
@@ -554,8 +575,6 @@ func _befreien(k: int, v: Vector3, l: Basis) -> bool:
 	var j: int = best["j"]
 	_vorrang = k
 	_frei_ab = tritte + 4
-	if spur:
-		print("   FREI bein %d macht Platz für %d" % [j, k])
 	_los(_x, best["x"], {j: _bahn(fuss[j], best["p"])})
 	return true
 

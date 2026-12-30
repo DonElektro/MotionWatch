@@ -177,10 +177,11 @@ func klettert_selbst(c: Vector3) -> bool:
 
 # Können für Auto-Power (Schnittstelle: Kopf von roboter_autopower.gd)
 func koennen() -> Dictionary:
-	"""ein Absatz bis KLETTERT; liegen vor ihm lauter Stufen, jede höchstens so hoch, dann den ganzen Fels hinauf"""
+	"""ein Absatz bis KLETTERT; liegen vor ihm lauter Stufen, jede höchstens so hoch und im Mittel bis 35° steil (mit Reserve), dann den ganzen
+	Fels hinauf. Gemessen 30.12.2026, je 6 leicht gestörte Läufe: siehe roboter_sechs_klettern_test.gd"""
 	if m == null or m.n() != 3 or kletter_aus:
 		return super.koennen()
-	return {"klettert": 3.0 if _kletterer().kletterbar(Vector3(0, 1, 0)) else kletter.sicher}
+	return {"klettert": 3.0 if _kletterer().fels_sicher(Vector3(0, 1, 0)) else kletter.sicher}
 
 
 func koennen_abstand(art: String, hindernis: Dictionary) -> float:
