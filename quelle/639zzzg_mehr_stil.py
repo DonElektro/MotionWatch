@@ -7,6 +7,7 @@
 #@    werkzeuge/menue_faustregel_test.py, werkzeuge/menue_gruppen_test.py, ms_selftest, werkzeuge/lange_seiten_klappen_test.py,
 #@    werkzeuge/einst_karten_test.py, werkzeuge/ruhig_zeigen_test.py, werkzeuge/seiten_tempo_test.py,
 #@    werkzeuge/menue_aus_test.py (Fach «Ausgeschaltet», kurz wenn aus, ein Zustand, zusammengelegte Zeilen),
+#@    werkzeuge/menue_fenster_aus_test.py (dasselbe im Pi-Fenster; Fenster und Webseite sagen dasselbe),
 #@    werkzeuge/direktlink_langsam_test.py (5.38.0: Links #s=… warten, bis die Seite gebaut ist – linkWarten, 530;
 #@    zu früh angetippte Karte behält ihren Inhalt: Hülle um regroup(), Besitzer 27.12.2026)
 #@ Entscheide: Nichts entfernen, Karten als Zeilen mit Unterseite #ms-page; Gehtest unter Einstellungen › Erkennung,
@@ -20,6 +21,9 @@
 #@    Schutz; aus = im Fenster nur Hauptschalter und ein Satz (.ms-kurz, HS); ein Zustand für Zeile, Fenster und Karte (MS_ZUSTAND, auch 530 mainPaint):
 #@    grün = läuft wirklich, gelb = an, aber etwas fehlt, grau = aus; Wärmebild, Regen/Wind/Schwachlicht, Status-/Lade-LED je eine Zeile (MERGE).
 #@    MS_PAGES bleibt unverändert (Pi-Fenster, Simulator); ms_zst() liefert /api/state, was die Zeilen sonst nicht wissen
+#@   MoveEye aufräumen (Besitzer 30.12.2026, Freigabe moveeye-4): das Pi-Fenster wie die Webseite – Fach (_ms_fach, _ms_auf), kurz wenn aus
+#@    (_ms_tk_kurz, MS_TK_HS), ein Zustand (MS_TK_Z, gleiche Regeln wie ST), zusammengelegte Zeilen (MS_TK_MERGE). Wer ST, HS, SK2 oder MERGE im
+#@    Web ändert, ändert die MS_TK_-Tabelle mit: der Test vergleicht beide mit tausenden Werten
 #@   Stil «Kacheln» (Besitzer 25.12.2026): die Themen des Fensters als runde Felder in Spalten (_ka_ms_gruppe in 639zzzzzzzzzzzzzy)
 # ----------------------------------------------------------------------------
 # Nichts wird entfernt: die Karten / Gruppen der Seite bleiben, wie sie sind (ids, Schalter, Hüllen anderer Teile). Diese Schicht
