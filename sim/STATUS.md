@@ -1,9 +1,9 @@
-Zeit: 30.12. 17:32
+Zeit: 30.12. 18:06
 Teil: Roboter-Labor 2 (sim-68)
 Ampel: 🟢
-Prozent: 96
-Macht gerade: Fehler am Graben behoben, dritte Prüfung auf GitHub läuft
-Fertig: 18:10–19:00, Unsicherheit mittel
+Prozent: 97
+Macht gerade: Labor 2 in der dritten Prüfung, daneben Startbildschirm: es fehlen noch die zwei Bilder
+Fertig: 18:15–19:15, Unsicherheit mittel
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
@@ -16,7 +16,7 @@ Teile: Knopf Gamen (sim-62) | 100 | 29.12. 17:29
 Teile: Menüs als Seiten (sim-63) | 100 | 29.12. 20:49
 Teile: Tablet, SpaceMouse (sim-64 bis 66) | 100 | 29.12. 22:01
 Teile: Roboter-Labor (sim-67) | 100 | 30.12. 01:59
-Teile: Roboter-Labor 2 (sim-68) | 96 | 18:10–19:00
+Teile: Roboter-Labor 2 (sim-68) | 97 | 18:15–19:15
 Teile: Startbildschirm (sim-70) | 0 | offen, nach sim-68
 Teile: Labor-Menü (sim-69) | 0 | offen, nach sim-70
 Teile: Controller anlernen (sim-71) | 0 | offen, nach sim-69
