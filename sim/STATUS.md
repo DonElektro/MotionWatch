@@ -1,9 +1,9 @@
-Zeit: 30.12. 16:37
+Zeit: 30.12. 17:32
 Teil: Roboter-Labor 2 (sim-68)
 Ampel: 🟢
 Prozent: 96
-Macht gerade: letztes Prüfpaket auf GitHub
-Fertig: 17:00–18:00, Unsicherheit mittel
+Macht gerade: Fehler am Graben behoben, dritte Prüfung auf GitHub läuft
+Fertig: 18:10–19:00, Unsicherheit mittel
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: roboter_pro_test ist nur auf GitHub rot, Ursache wird gesucht
@@ -16,7 +16,7 @@ Teile: Knopf Gamen (sim-62) | 100 | 29.12. 17:29
 Teile: Menüs als Seiten (sim-63) | 100 | 29.12. 20:49
 Teile: Tablet, SpaceMouse (sim-64 bis 66) | 100 | 29.12. 22:01
 Teile: Roboter-Labor (sim-67) | 100 | 30.12. 01:59
-Teile: Roboter-Labor 2 (sim-68) | 96 | 17:00–18:00
+Teile: Roboter-Labor 2 (sim-68) | 96 | 18:10–19:00
 Teile: Startbildschirm (sim-70) | 0 | offen, nach sim-68
 Teile: Labor-Menü (sim-69) | 0 | offen, nach sim-70
 Teile: Controller anlernen (sim-71) | 0 | offen, nach sim-69
