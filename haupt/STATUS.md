@@ -1,9 +1,9 @@
-Zeit: 30.12. 13:48
+Zeit: 30.12. 13:52
 Teil: Kürzere Regeln (haupt-132)
 Ampel: 🟡
-Prozent: 0
-Macht gerade: trägt neu die Stände aller Chats ein, danach die zehn längsten Regeln kürzen
-Fertig: 15:00–16:30, Unsicherheit gross
+Prozent: 85
+Macht gerade: gekürzte Regeln sind geschrieben und verglichen, hochgeladen wird nach der nächsten Nachricht des Besitzers
+Fertig: offen, rund 5 Min. nach seiner nächsten Nachricht
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
