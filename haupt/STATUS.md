@@ -1,11 +1,11 @@
-Zeit: 30.12. 22:24
+Zeit: 30.12. 22:25
 Teil: Bau-Chats überwachen
 Ampel: 🟢
 Prozent: 100
 Macht gerade: bereitet MoveEye 5.47.0 vor (Vorprüfung läuft), überwacht die Bau-Chats
 Fertig: offen, wartet auf die Prüfung von sim-68
 Assistenten: 0
-Wartet auf Besitzer: Frage zu Robi beantworten (haupt/VON.md Nr. 131), 1 Min., eilt nicht
+Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto

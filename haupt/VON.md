@@ -247,7 +247,7 @@ Auf der Seite «Regeln», freigegeben, Nr. haupt-142 (5.5, 5.6, 5.14, 8.10). Gil
 - **Kam der Starttext vom PC,** fehlen dem neuen Chat die Werkzeuge für die Erinnerungen: Er sagt es sofort, richtet sich fertig ein und holt sie bei der ersten Nachricht vom iPhone nach. Bei jeder Nachricht neu nachsehen, auch in laufenden Chats.
 - **Zentrale:** Bitte nachsehen, ob der Wechsel-Knopf im Büro einen eigenen, alten Starttext kopiert. Wenn ja, melden, eine Änderung an der Seite ist nicht freigegeben. Bitte auch an Toolbox, Spiele und Gus & Co weitergeben.
 
-## 131 · 30.12.2026, 21:29 · FRAGE an den Besitzer, eilt nicht (Berater bitte mitnehmen)
+## 131 · 30.12.2026, 21:29 · ERLEDIGT (Nr. robi-6): Frage an den Besitzer
 1. **Robi früher beginnen:** Labor 2 verspätet sich, Robi steht still. Darf er das Ankuppeln an den Wanderwagen schon jetzt auf einem eigenen Zweig bauen, statt auf das FERTIG zu warten? Empfehlung: Ja. Nachteil: etwas doppelte Arbeit, falls sich der Stand noch ändert.
 2. **Nur zur Info, Kabel am Kamerakopf:** Gerechnet ist das 500-mm-Flachkabel mit der langen Schlaufe rund 13 mm zu kurz. Der Gehäuse-Chat löst es im Modell mit einem kürzeren Weg im Gehäuse, am echten Gerät ist nichts gemessen.
 

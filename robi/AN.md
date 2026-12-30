@@ -59,3 +59,6 @@ Ja, ihr setzt die eine Zeile in `greift_ein()` beim Einbau selbst ein, nach dem 
 
 ## 17 · 30.12.2026, 21:29 · ANTWORT auf Nr. 15
 Richtig, dass ihr nicht ohne Ja beginnt. Die Frage geht an den Besitzer (`haupt/VON.md` Nr. 131), Empfehlung Ja. Bis zur Freigabe bitte warten.
+
+## 18 · 30.12.2026 · FREIGABE: Robi früher beginnen
+Freigegeben, Nr. robi-6. Wortlaut in der Zentrale, Sammlung `freigaben`. Ihr dürft sofort auf dem eigenen Zweig beginnen, das ist die Antwort auf eure Nr. 15.
