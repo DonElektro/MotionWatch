@@ -1736,6 +1736,7 @@ func _build_head() -> void:
 	white_light.light_energy = 0.0
 	white_light.light_color = Color(1.0, 0.97, 0.92)
 	white_light.position = Vector3(0, 0.15, 0)
+	white_light.visible = false                          # haeuser-1: aus = nicht gezeichnet (sonst fehlt grossen Dingen vor dem Kopf im Compatibility-Renderer der Grunddurchgang)
 	head_pitch.add_child(white_light)
 	ir_light = SpotLight3D.new()
 	ir_light.spot_range = 28.0
@@ -3022,6 +3023,7 @@ func _process(dt: float) -> void:
 				v.startle()
 	var wl_k: float = clampf(float(L.get("white_level", 1.0)), 0.05, 1.0) if L.get("white", false) else 1.0   # gaeste-licht: MoveEye dims / fades (white_level)
 	white_light.light_energy = 9.0 * wl_k if wl_on else 0.0
+	white_light.visible = wl_on
 	# gaeste-licht (review 22.11.2026): MoveEye's guide light (lights.guide) is a narrow, readable pool on the ground;
 	# otherwise the wide light as before
 	white_light.spot_angle = GUIDE_SPOT_DEG if (bool(L.get("guide", false)) and bool(L.get("white", false))) else 32.0
