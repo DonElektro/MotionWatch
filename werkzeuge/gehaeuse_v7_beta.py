@@ -38,6 +38,7 @@ ORDNER = os.path.join(REPO, "hardware", "gehaeuse_v7_beta")
 ZIP = os.path.join(ORDNER, "MoveEye_Gehaeuse_v7_Beta.zip")
 ERWARTET = os.path.join(ORDNER, "erwartet.json")
 MW_OUT = os.path.join(REPO, "quelle", "639vg_daten_v7_beta.py")
+KABEL_OUT = os.path.join(REPO, "quelle", "639vh_daten_kabel.py")   # gehaeuse-5: kabel_v7.json für 639wga
 BETA7 = os.path.join(REPO, "hardware", "gehaeuse", "Quellcode", "beta7")
 LANGS = ("de", "en", "fr", "it", "rm")
 TAG_RE = re.compile(r"^geh7-beta-\d{1,3}$")
@@ -538,7 +539,8 @@ def mw_text():
     D = lade(DATEN)
     M = lade(MODELL)
     mt = {"kippachse_ueber_boden_m": M["kippachse_ueber_boden_m"], "fuesse_m": M.get("fuesse_m", 0.0),
-          "teile": [{k: m[k] for k in ("id", "nr", "gruppe", "aussen", "druck", "mitte", "groesse", "explosion", "farbe")} for m in M["teile"]]}
+          "teile": [{k: m[k] for k in ("id", "nr", "gruppe", "aussen", "druck", "mitte", "groesse", "explosion", "farbe")}
+                    | {k: m[k] for k in ("art", "teil_von") if m.get(k)} for m in M["teile"]]}
     J = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":"))
     dl = D["download"]
     glb_url = dl["url"].rsplit("/", 1)[0] + "/" + os.path.basename(GLB)
@@ -564,7 +566,26 @@ def mw_text():
             "GEH7_M3 = json.loads(r\"\"\"" + J(mt) + "\"\"\")\n")
 
 
+def kabel_text():
+    """gehaeuse-5: die Zahlen der Kabel am Kopf (kabel_v7.json) für MoveEye, Teil 639wga"""
+    K = lade(os.path.join(SIMDIR, "kabel_v7.json"))
+    return ("#@ MoveEye – Teil 639vh: Zahlen der Kabel am Kamerakopf (Gehäuse v7) für «Bauen» (639wga): Lagen je Stellung und Netze. Erzeugt von "
+            "werkzeuge/gehaeuse_v7_beta.py --daten aus simulator3d/inhalte/gehaeuse/kabel_v7.json (hardware/gehaeuse/Quellcode/beta7/"
+            "beta7_kabel.py) – NICHT VON HAND ÄNDERN. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.\n"
+            "#@ Thema: gehaeuse\n"
+            "#@ Einstieg: GEH7_KABEL (JSON-Text, gelesen von 639wga)\n"
+            "#@ Überschreibt: –\n"
+            "#@ Startet: –\n"
+            "#@ Tests: werkzeuge/werkstatt_v7_test.py, werkzeuge/werkstatt_kabel_test.gd\n"
+            "#@ Entscheide: Kabel länger und ausblendbar (Besitzer 30.12.2026, freigegeben, Nr. gehaeuse-5)\n"
+            "# ----------------------------------------------------------------------------\n"
+            "GEH7_KABEL = r\"\"\"" + json.dumps({k: v for k, v in K.items() if not k.startswith("_")}, ensure_ascii=False, separators=(",", ":"))
+            + "\"\"\"\n")
+
+
 def schreibe_mw():
+    with open(KABEL_OUT, "w", encoding="utf-8") as f:
+        f.write(kabel_text())
     t = mw_text()
     with open(MW_OUT, "w", encoding="utf-8") as f:
         f.write(t)
@@ -617,6 +638,9 @@ def main():
                           % (m.group(1), D["download"]["tag"]))
                 else:
                     p.append("quelle/639vg_daten_v7_beta.py passt nicht zu v7_beta.json / dem Modell – --daten")
+        kab = open(KABEL_OUT, encoding="utf-8").read() if os.path.isfile(KABEL_OUT) else ""
+        if kab != kabel_text():
+            p.append("quelle/639vh_daten_kabel.py passt nicht zu kabel_v7.json – --daten")
         print("\n".join(p) if p else "v7 Beta: Daten, Modell, ZIP, Pin und 639vg passen zusammen")
         if p:
             sys.exit(1)
