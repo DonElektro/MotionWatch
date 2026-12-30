@@ -1,9 +1,9 @@
-Zeit: 30.12. 20:28
+Zeit: 30.12. 20:47
 Teil: Robi, der Zweibeiner, Schritt 2
 Ampel: 🟢
 Prozent: 95
 Macht gerade: Robi mit Auto-Power aus Labor 2 abstimmen, wartet auf sim-68 für den Einbau
-Fertig: rund 2–3 Std. nach dem FERTIG von sim-68, Unsicherheit gross (Wanderwagen)
+Fertig: 31.12. zwischen 00:00 und 03:00, Unsicherheit gross (Wanderwagen)
 Assistenten: 1
 Wartet auf Besitzer: nichts
 Problem: keines
