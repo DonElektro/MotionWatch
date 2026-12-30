@@ -73,6 +73,7 @@ var _bn := {-1: Vector3.UP, 1: Vector3.UP}             # and its normal
 var _auflage := {-1: Vector2(-0.13, 0.13), 1: Vector2(-0.13, 0.13)}
 var _b := 0.0                          # ground level that carries him (follows the steps smoothly)
 var _b_v := 0.0
+var _v_rauh := V_RAUH
 var _rauh := 0.0                       # > 0: uneven ground, he goes slower
 var _sperre := Vector3.ZERO            # direction (world) in which he does not go on
 var grund := ""                        # why he stopped by himself
@@ -155,7 +156,7 @@ func _platz(o: Vector3, H: Basis, von_y: float) -> Dictionary:
 				steine = steine or (hit["normal"] as Vector3).y < 0.9
 				hs.append(Vector3(x, float((hit["position"] as Vector3).y), z))
 	if hs.size() < 4:
-		return {"ok": false, "frei": 10, "leer": 10, "y": von_y, "n": Vector3.UP, "x": Vector2(-L, L)}
+		return {"ok": false, "frei": 10, "leer": 10, "steine": false, "y": von_y, "n": Vector3.UP, "x": Vector2(-L, L)}
 	# plane y = a + b x + c z through the points
 	var mi := Vector3.ZERO
 	for q in hs:
@@ -191,7 +192,7 @@ func _platz(o: Vector3, H: Basis, von_y: float) -> Dictionary:
 	var leer := frei                                           # points with nothing under them (edge), stones have only gaps
 	for q in hs:
 		var tiefe: float = a + bx * q.x + cz * q.z + ueber - q.y
-		if tiefe > (0.08 if steine else 0.045):
+		if tiefe > (0.08 if steine else 0.05):
 			leer += 1
 		if tiefe > 0.025:
 			frei += 1
@@ -202,7 +203,7 @@ func _platz(o: Vector3, H: Basis, von_y: float) -> Dictionary:
 	if au.y >= xs[4] - 0.001:
 		au.y = L
 	var ok := leer <= 3 and (frei <= 5 or steine) and au.x < -0.02 and au.y > 0.02 and absf(bx) < NEIGUNG_MAX
-	return {"ok": ok, "frei": frei, "leer": leer, "y": a + ueber, "n": H * Vector3(-bx, 1.0, -cz).normalized(), "x": au}
+	return {"ok": ok, "frei": frei, "leer": leer, "steine": steine, "y": a + ueber, "n": H * Vector3(-bx, 1.0, -cz).normalized(), "x": au}
 
 
 func _tritt_suchen(o: Vector3, H: Basis, s: int, y_von = null) -> Dictionary:
@@ -354,7 +355,7 @@ func step(dt: float) -> void:
 	var sv := soll_v if gehen else Vector3.ZERO
 	_rauh = maxf(0.0, _rauh - dt)
 	if _rauh > 0.0:
-		sv = Vector3(clampf(sv.x, -V_RAUH, V_RAUH), sv.y, clampf(sv.z, -V_RAUH, V_RAUH))
+		sv = Vector3(clampf(sv.x, -_v_rauh, _v_rauh), sv.y, clampf(sv.z, -_v_rauh, _v_rauh))
 	var will := gehen
 	var rate := RATE_V
 	if grund != "":
@@ -462,7 +463,7 @@ func step(dt: float) -> void:
 		if aus > aus_ss and not schwung.has("ab"):               # pushed over the standing leg: foot down at once, then the other steps out
 			schwung["ab"] = sohle(-stand_s)
 		_schwungbein(-stand_s, P, H, dt)
-		var auf: bool = m.fuss_kontakt(-stand_s) and (t > T_ss * 0.6 and sohle(-stand_s).y < ziel.y + 0.035 or t > T_ss * 1.05 or schwung.has("ab") and t > 0.03)
+		var auf: bool = m.fuss_kontakt(-stand_s) and (t > T_ss * 0.6 and (sohle(-stand_s).y < ziel.y + 0.035 or sohle(-stand_s).y - float(schwung.get("soll_y", 0.0)) > 0.012) or t > T_ss * 1.05 or schwung.has("ab") and t > 0.03)
 		if auf or t > T_ss + 0.25:
 			phase = "ds"
 			t = 0.0
@@ -530,9 +531,10 @@ func _ziel_boden(s: int, H: Basis, rest: float) -> void:
 		schwung["d"] = pl["d"]
 		var von: Vector3 = schwung["p"]
 		var auf: float = maxf(maxf(von.y, float(pl["y"])), _hoechstes(von, ziel + H * Vector3(pl["d"], 0, 0), H, maxf(von.y, float(pl["y"])) + 0.4))
-		schwung["oben"] = auf + hub
+		schwung["oben"] = auf + hub + (0.02 if pl.get("steine", false) else 0.0)
 		if absf(float(pl["y"]) - _by[-s]) > 0.02 or auf - maxf(von.y, float(pl["y"])) > 0.02 or (pl["n"] as Vector3).y < 0.99 or int(pl["frei"]) > 0:
 			_rauh = 2.0
+			_v_rauh = 0.3 if pl.get("steine", false) else V_RAUH
 	ziel += H * Vector3(float(schwung["d"]), 0, 0)
 	ziel.y = float(schwung["pl"]["y"])
 
@@ -558,6 +560,7 @@ func _schwungbein(s: int, P: Transform3D, H: Basis, dt: float) -> void:
 		q = schwung["ab"]
 		q.y = maxf(q.y - 1.0 * dt, von.y - 0.05)
 		schwung["ab"] = q
+	schwung["soll_y"] = q.y
 	var n: Vector3 = schwung["pl"]["n"]
 	var x := (H.x - n * H.x.dot(n)).normalized()
 	var R := Basis(x, n, x.cross(n))
