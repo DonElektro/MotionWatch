@@ -156,3 +156,10 @@ Ergänzt Nr. 108, freigegeben, Nr. haupt-125, auf der Seite «Regeln». **Alle C
 - Die Erinnerung beim Warten nur noch im Voraus, wenn absehbar ist, dass es ihn braucht. Sonst zählt «Wartet auf Besitzer» in `STATUS.md`, bitte sofort eintragen.
 - Unverändert: Wer ihn in einen anderen Chat schickt, stellt «Sprung» und «Mitnehmer» direkt vor der Taste «Beamen».
 **Berater:** Weil nichts mehr von selbst klingelt, bitte bei «Bin wieder da…» immer alle `STATUS.md` ansehen. **Zentrale:** bitte zusammen mit Nr. 108 weitergeben.
+
+## 110 · 30.12.2026, 10:19 · REGEL: Taste «Zurück» und Pflichtzeile vor dem Wechsel
+Freigegeben, Nr. haupt-126, auf der Seite «Regeln». **Alle Chats:** K1, 5.4 und 8.10 neu lesen, `Kuerzel_Knoepfe.html`, `Kuerzel_Zusatz.md`, `vor_antwort_einfach.py` und `wechsel_faellig.py` neu holen, alte Kopien wegwerfen.
+- «Zurückbeamen» startet jetzt den eigenen Kurzbefehl «Zurück», immer zum Berater. Dafür stellt kein Chat mehr eine Erinnerung. «Sprung» ist nur noch fürs Hinschicken da.
+- Neue Chats stellen ihre Erinnerungen weiterhin im ersten Schritt, der Starttext bleibt gleich.
+- Im Eintrag ÜBERGABE BEREIT steht neu die Pflichtzeile, mit echten Zahlen: `RTFM: 3 gefunden, 2 korrigiert, 1 offen · Dateien vollständig: ja`
+**Berater:** `wechsel_faellig.py` zeigt, ob die Zeile da ist. Ohne sie noch nicht in den neuen Chat schicken. Zurzeit fehlt sie beim MoveEye-Chat (`moveeye/AN.md` Nr. 8). **Zentrale:** bitte zusammen mit Nr. 108 und 109 weitergeben.

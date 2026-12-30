@@ -1,11 +1,11 @@
-Zeit: 30.12. 10:05
+Zeit: 30.12. 10:19
 Teil: Fehler vor dem Wechsel, Taste «Zurück»
-Ampel: 🟡
-Prozent: 70
-Macht gerade: haupt-126: gebaut und getestet, wird hochgeladen
-Fertig: 10:25–10:35, die Taste «Zurück» erst nach der Prüfung des Kurzbefehls
+Ampel: 🟢
+Prozent: 100
+Macht gerade: haupt-126 ist hochgeladen, wartet auf die Freigabe zu Sim 3.154.0
+Fertig: 10:19
 Assistenten: 0
-Wartet auf Besitzer: Entscheid zu Sim 3.154.0 (Roboter-Labor und Robi)
+Wartet auf Besitzer: Freigabe tippen: Sim 3.154.0 (Roboter-Labor und Robi)
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
@@ -15,6 +15,7 @@ Freigabe: übernommen, Nr. haupt-86 bis haupt-119 und haupt-121 bis haupt-126
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
 Teile: Regel «Rücksprung sofort» | 100 | 30.12. 09:55
 Teile: Erinnerungen im ersten Schritt | 100 | 30.12. 09:59
+Teile: Taste «Zurück», Pflichtzeile | 100 | 30.12. 10:19
 Teile: Der Pi klopft an | 100 | 29.12. 19:13
 Teile: Sim 3.150.0 Gamen | 100 | 29.12. 19:56
 Teile: Probe Chat-Wechsel | 100 | 29.12. 23:01
