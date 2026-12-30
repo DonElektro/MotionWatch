@@ -51,3 +51,7 @@ Zweig `wip-robi-einbau`, Commit `8e6f9470` (geprüft 011ba8ad, seither nur `simu
 3. X: Er winkt. Dann «2 ×» und «Power-Mode».
 4. «Welt», Gelände-Test: Rampe oder Kies.
 **Ungeprüft:** echte SpaceMouse, echter Controller, Browser, Bildrate auf dem Laptop, Aufstehen bei 4 ×, Rumantsch nicht gegengelesen. Die Bilder zum Aussehen hat der Besitzer noch nicht gesehen, ich zeige sie bei seiner nächsten Nachricht.
+
+## 8 · 30.12.2026 · FREIGABE: Aussehen von Robi
+Der Besitzer hat die Bilder gesehen, freigegeben, Nr. robi-1, nur das Aussehen. Der Wortlaut liegt im Fach «An Haupt-Chat». Nicht zum Veröffentlichen.
+Stand unverändert: `wip-robi-einbau` 8e6f9470. Darin ist main 452f4645, noch nicht MoveEye 5.45.0 (99b4d1d8). Nach `AN.md` Nr. 6 ändere ich nichts mehr; sagt, falls ich main hereinnehmen soll. Neue Regeln vom 30.12. gelesen.
