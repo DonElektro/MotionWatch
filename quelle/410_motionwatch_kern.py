@@ -5,6 +5,8 @@
 #@ Startet: –
 #@ Tests: pruefstand/pruefstand.py (Prüfstand, Actions «Prüfstand»), werkzeuge/bildstrom_test.py, werkzeuge/almanach_test.py, lowlight_selftest
 #@ Entscheide: Prüfstand vor und nach Änderungen an der Erkennung (CLAUDE.md «Prüfstand»)
+#@   die eigene Fahrt des Kopfs zum Feuer und zurück ist keine Bewegung und kein Regen (glut_turning), im Stand zählt alles sofort wieder
+#@   (Besitzer 30.12.2026, Freigabe moveeye-4; Prüfung: werkzeuge/nachtstart_test.py)
 ALARM_NOTE_HOOKS = []   # fn(kind, **what) after every alarm decision - only watches (Schutz › «Warum kein Alarm?», 639zzzzzzzzzzzzzzw); list, no wrapper
 
 

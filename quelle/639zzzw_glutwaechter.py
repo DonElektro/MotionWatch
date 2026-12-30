@@ -3,8 +3,9 @@
 #@ Einstieg: _639zzzw_routes() (ROUTE_HOOKS: /api/glut (POST), /api/glut/bild.jpg), glut_taught(), glut_transport(), glut_alarm_busy()
 #@ Überschreibt: App._build_section (639zzzt), ThermalCam.overlay (230), ThermalCam.wanted (639zzi), mode_state (130), mode_tick (130)
 #@ Startet: –
-#@ Tests: werkzeuge/glut_test.py, werkzeuge/glut_scharf_test.py, glut_selftest
+#@ Tests: werkzeuge/glut_test.py, werkzeuge/glut_scharf_test.py, werkzeuge/nachtstart_test.py, glut_selftest
 #@ Entscheide: Glutwächter: Feuerstelle merken und prüfen «Ist das Feuer aus?» (Besitzer 14.11.2026); die Glut löst bei keiner Prüfung einen Wärme-Alarm aus (Besitzer 27.12.2026)
+#@   glut_turning(): solange der Kopf wirklich fährt, gilt die eigene Fahrt nicht als Bewegung (Besitzer 30.12.2026, Freigabe moveeye-4)
 # ----------------------------------------------------------------------------
 # Wunsch des Besitzers (14.11.2026, freigegeben):
 #  Merken      «Feuerstelle merken» (Schutz → Modus, sichtbar bei Camping / Lagerfeuer oder wenn die Wache läuft; Pi-Fenster im

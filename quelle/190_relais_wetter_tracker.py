@@ -4,7 +4,7 @@
 #@ Überschreibt: –
 #@ Startet: –
 #@ Tests: werkzeuge/protokoll_ruhe_test.py
-#@ Entscheide: –
+#@ Entscheide: rain_hold() – der eigene Schwenk zum Feuer ist kein Regen (Besitzer 30.12.2026, Freigabe moveeye-4)
 # ----------------------------------------------------------------------------
 # Relays: each one Off / On / Auto. Auto = on while its trigger is in view (+ hold time)
 # ----------------------------------------------------------------------------

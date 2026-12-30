@@ -898,6 +898,7 @@ Tierarten, Alarm-Rückblick, KI-Rechenhilfe, KI-Prüfung, Tunnel, AIDetector.
 ### `190_relais_wetter_tracker.py` · 529 Zeilen
 Relais, Wetter-Analyse, Auto-Tuner, Tracker.
 - Einstieg (Kopf): tr_trigger(), iou(), relay_update()
+- Entscheide (Kopf): rain_hold() – der eigene Schwenk zum Feuer ist kein Regen (Besitzer 30.12.2026, Freigabe moveeye-4)
 - Funktionen: `tr_trigger`, `_clean_relay`, `relay_update`, `relay_add`, `relay_remove`, `class_color`, `draw_object`, `corner_marks`, `draw_outline`, `merge_boxes`, `iou`, `walk_frames_step`, `wind_level_of`, `fps_k`
 - Klassen: `RelayManager` (2 Methoden), `WeatherAnalyzer` (4 Methoden), `LogHold` (2 Methoden), `AutoTuner` (4 Methoden), `Track` (5 Methoden), `Tracker` (2 Methoden)
 - wird überschrieben von: `RelayManager.update` → 639zzzzzg; `WeatherAnalyzer.wind` → 639zy
@@ -1301,10 +1302,10 @@ Pi ausschalten / neu starten.
 - genutzt von: 7 Teilen
 - Themen (CI): hardware, pidienst, programm
 
-### `410_motionwatch_kern.py` · 1332 Zeilen
+### `410_motionwatch_kern.py` · 1334 Zeilen
 KERN: die Erkennungs-Schleife (Bewegung, Personen, Alarm).
 - Einstieg (Kopf): MotionWatch (run, _run_loop, handle_recording, foreground, classify), alarm_note() + ALARM_NOTE_HOOKS (Beobachter der Alarm-Entscheide, 5.23.0)
-- Entscheide (Kopf): Prüfstand vor und nach Änderungen an der Erkennung (CLAUDE.md «Prüfstand»)
+- Entscheide (Kopf): Prüfstand vor und nach Änderungen an der Erkennung (CLAUDE.md «Prüfstand») die eigene Fahrt des Kopfs zum Feuer und zurück ist keine Bewegung und kein Regen (glut_turning), im Stand zählt alles sofort wieder (Besitzer 30.12.2026, Freigabe moveeye-4; Prüfung: werkzeuge/nachtstart_test.py)
 - Funktionen: `alarm_note`, `lowlight_selftest`
 - Klassen: `MotionWatch` (24 Methoden)
 - wird überschrieben von: `MotionWatch._eco` → 639zzz; `MotionWatch._lowlight_decide` → 639zzt, 639zzz; `MotionWatch.foreground` → 639zzt, 639zzz; `MotionWatch.no_camera_frame` → 639u; `MotionWatch.track` → 416
@@ -3680,10 +3681,10 @@ Zeitraffer – jeden Tag automatisch ein Video (kurz nach Mitternacht aus den Fo
 - Themen (CI): medien, programm
 - Tests: `werkzeuge/zeitraffer_taeglich_test.py` · Selbsttest `tld_selftest`
 
-### `639zzzw_glutwaechter.py` · 854 Zeilen
+### `639zzzw_glutwaechter.py` · 855 Zeilen
 «🔥 Glut-Wächter» – Feuerstelle einmal merken (Kopf + heisser Bereich im Wärmebild), «Ist das Feuer aus?» (Kopf dreht hin, ein paar Wärmebilder, höchste Temperatur der Feuerstelle), Nachtwache «Feuer überwachen» (wieder heiss / neuer heisser Punkt daneben → leiser steigender Ton + Push).
 - Einstieg (Kopf): _639zzzw_routes() (ROUTE_HOOKS: /api/glut (POST), /api/glut/bild.jpg), glut_taught(), glut_transport(), glut_alarm_busy()
-- Entscheide (Kopf): Glutwächter: Feuerstelle merken und prüfen «Ist das Feuer aus?» (Besitzer 14.11.2026); die Glut löst bei keiner Prüfung einen Wärme-Alarm aus (Besitzer 27.12.2026)
+- Entscheide (Kopf): Glutwächter: Feuerstelle merken und prüfen «Ist das Feuer aus?» (Besitzer 14.11.2026); die Glut löst bei keiner Prüfung einen Wärme-Alarm aus (Besitzer 27.12.2026) glut_turning(): solange der Kopf wirklich fährt, gilt die eigene Fahrt nicht als Bewegung (Besitzer 30.12.2026, Freigabe moveeye-4)
 - Funktionen: `glut_taught`, `glut_transport`, `glut_alarm_busy`, `glut_at_spot`, `glut_alm_link`, `_glut_wanted`, `glut_frames`, `glut_find`, `glut_px`, `glut_measure`, `_glut_put`, `glut_temp_txt`, `glut_image`, `glut_err_tr`, `glut_result_text`, `glut_own_warm`, `glut_turning`, `glut_alarm_now`, `_glut_home_later`, `_glut_home`, `_glut_abort`, `glut_head_to`, `_glut_head_back`, `glut_teach`, `glut_check`, `glut_watch_eval`, `glut_alarm`, `glut_set_watch`, `glut_tick`, `mode_tick`, `glut_state`, `mode_state`, `glut_shown_box`, `_glut_overlay`, `_639zzzw_routes`, `glut_page_hooks`, `_glut_tk_build_section`, `_help_glut`, `glut_selftest`
 - Routen: `/api/glut (POST)`, `/api/glut/bild.jpg`
 - Einstellungen: `glut_spot`, `glut_off_c`, `glut_watch`, `glut_every_min`, `glut_rise_k`, `glut_new_c`
