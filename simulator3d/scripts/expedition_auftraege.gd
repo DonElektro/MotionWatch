@@ -20,10 +20,10 @@ const LISTE := [
 		"leute": 2, "gebiet_s": Vector2(42.0, 92.0), "zurueck": true, "aufgabe": "Zwei Leute im Bachbett finden und zur Seilbahn führen", "gut": "Quad oder Mover",
 		"auch": "jeder, der über Steine kommt", "lohn": "gelb", "lohn_name": "Farbe Rettungsgelb"},
 	{"id": "zahn", "nr": 5, "name": "Auf den Gumpizahn", "art": "gelaende", "offen": true, "oeffnet": "gletscher", "ziel": Vector2(110, -420), "ort": "Gumpizahn", "steg": true,
-		"aufgabe": "Über den Holzsteg auf den Felsturm, 30 m hoch", "gut": "Vierbeiner Pro oder Sechsbeiner", "auch": "Quad, wenn du gut lenkst",
+		"aufgabe": "Über den Holzsteg auf den Felsturm, 30 m hoch", "gut": "Quad", "auch": "Roboter mit Beinen langsam, der Mover kippt am Steg leicht",
 		"lohn": "fahne", "lohn_name": "Gipfelfahne"},
 	{"id": "gletscher", "nr": 6, "name": "Zum Gletschertor", "art": "gelaende", "offen": false, "oeffnet": "", "ziel": Vector2(636, 424), "ort": "Gletschertor",
-		"aufgabe": "Durchs Geröll hinauf bis zum Eis", "gut": "Vierbeiner Pro oder Sechsbeiner", "auch": "Fahrzeuge rutschen an den steilen Stellen",
+		"aufgabe": "Durchs Geröll hinauf bis zum Eis", "gut": "Quad, Mover oder Wanderwagen", "auch": "Roboter mit Beinen rutschen im Geröll leicht ab",
 		"lohn": "blau", "lohn_name": "Farbe Gletscherblau"}]
 
 ## Farben und Teile, die man bekommt

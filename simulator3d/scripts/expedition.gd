@@ -442,7 +442,6 @@ func _ladeflaeche() -> void:
 				hinten = maxf(hinten, k.end.x)
 	_mass = clampf(minf(deck.size.z / 0.42, (vorne - hinten) / 0.40), 0.25, 4.0)
 	_platz = Vector3((hinten + vorne) * 0.5, oben + 0.005, deck.get_center().z)
-	print_verbose("Expedition Ladefläche %s Massstab %.2f" % [_platz, _mass])
 
 
 # ---- jeder Schritt ---------------------------------------------------------------------------------------------------------

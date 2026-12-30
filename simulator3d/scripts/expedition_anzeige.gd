@@ -486,7 +486,7 @@ func _process(dt: float) -> void:
 		_zeile.text = "%s · %d m" % [_w["name"], int(round(ex.rest / 5.0) * 5.0)] if not ex.auf_seilbahn() else T.t("Mit der Seilbahn ins Tal …")
 		_pfeil.queue_redraw()
 		if _last != null and ex.last != null:
-			var z := {"fest": "fest", "rutscht": "rutscht!"}
-			_last.text = T.t("Ladung") + " %d %% · " % int(round(ex.last.heil * 100.0)) + T.t(str(z.get(ex.last.zustand, "weg")))
+			var z := {"fest": "sitzt gut", "rutscht": "rutscht!"}
+			_last.text = T.t("Ladung") + " %d %% · " % int(round(ex.last.heil * 100.0)) + T.t(str(z.get(ex.last.zustand, "ist weg")))
 			_balken.queue_redraw()
 	_legen()
