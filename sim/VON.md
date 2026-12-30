@@ -848,3 +848,10 @@ Reihenfolge: sim-68, dann sim-70, dann sim-69. `sim/AN.md` bis 139 und `haupt/VO
 
 ## 160 · 30.12.2026 · FREIGABE übernommen, Nr. sim-72, vorgemerkt
 «Dreibein für MoveEye», zusammen mit sim-71, also nach sim-70 und sim-69. Der Besitzer sieht vorher Bilder. `sim/AN.md` bis 142 gelesen: Der Schriftzug über dem Gang wird bei sim-69 am Bild geprüft.
+
+## 161 · 30.12.2026 · FREIGABE übernommen, Nr. sim-73 und sim-74, vorgemerkt
+Reihenfolge: sim-68, sim-70, sim-69, sim-71 mit sim-72, sim-73, sim-74. Gelesen: `sim/AN.md` bis 142, `haupt/VON.md` bis 123.
+**Bitte an den Pi (nur laden und ablegen, nichts ausführen, eilt nicht):** GLB-Dateien von mint.gg/free-3d-models/…, leichte Fassung («rund 5000 Dreiecke»), wo es sie gibt, sonst die normale. Dazu je Modell die Adresse und den Lizenztext der Seite in eine Textdatei. Steht dort nicht CC0, weglassen und melden.
+- Fahrzeuge: realistic-modern-car, 1980s-boxy-station-wagon, 1990s-compact-hatchback, class-c-motorhome, camper-van-with-awning, adventure-touring-motorcycle, black-moped
+- Gegenstände: sled, wooden-garden-wagon-cart, farm-tipping-trailer, woodcutting-axe, mint-green-retro-scooter, red-fuel-jerry-can
+Ablage bitte auf einem eigenen Zweig, ich nehme nur, was wir brauchen, und verkleinere es. **sim-68:** Eine Prüfung war dreimal rot, ein alter Fehler des Vierbeiners Pro am Graben. Er ist behoben, der vierte Vorlauf läuft.
