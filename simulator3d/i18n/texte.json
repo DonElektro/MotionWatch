@@ -70148,11 +70148,11 @@
   "it": "Ricevi",
   "rm": "Ti survegns"
  },
- "Durchs Geröll hinauf bis zum Eis": {
-  "en": "Up through the scree to the ice",
-  "fr": "À travers les éboulis jusqu’à la glace",
-  "it": "Su per il ghiaione fino al ghiaccio",
-  "rm": "Tras la gonda si fin tar il glatsch"
+ "Den steilen Hang hinauf bis zum Eis": {
+  "en": "Up the steep slope to the ice",
+  "fr": "Par la pente raide jusqu’à la glace",
+  "it": "Su per il ripido pendio fino al ghiaccio",
+  "rm": "Si per la spunda stippa fin tar il glatsch"
  },
  "Eine Wanderin im Nebel finden, mit dem Wärmebild": {
   "en": "Find a hiker in the fog, using the thermal image",
@@ -70358,11 +70358,11 @@
   "it": "i robot con gambe lentamente, il Mover si ribalta facilmente sulla passerella",
   "rm": "robots cun chommas plaun, il Mover sa rola tgunsch sin la punt"
  },
- "Roboter mit Beinen rutschen im Geröll leicht ab": {
-  "en": "legged robots slip easily in the scree",
-  "fr": "les robots à pattes glissent vite dans les éboulis",
-  "it": "i robot con gambe scivolano facilmente nel ghiaione",
-  "rm": "robots cun chommas sglischan tgunsch en la gonda"
+ "Roboter mit Beinen rutschen am steilen Hang leicht ab": {
+  "en": "legged robots slip easily on the steep slope",
+  "fr": "les robots à pattes glissent vite sur la pente raide",
+  "it": "i robot con gambe scivolano facilmente sul pendio ripido",
+  "rm": "robots cun chommas sglischan tgunsch en la spunda stippa"
  },
  "Suchlampe": {
   "en": "Search lamp",

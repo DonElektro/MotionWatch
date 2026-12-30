@@ -23,7 +23,7 @@ const LISTE := [
 		"aufgabe": "Über den Holzsteg auf den Felsturm, 30 m hoch", "gut": "Quad", "auch": "Roboter mit Beinen langsam, der Mover kippt am Steg leicht",
 		"lohn": "fahne", "lohn_name": "Gipfelfahne"},
 	{"id": "gletscher", "nr": 6, "name": "Zum Gletschertor", "art": "gelaende", "offen": false, "oeffnet": "", "ziel": Vector2(636, 424), "ort": "Gletschertor",
-		"aufgabe": "Durchs Geröll hinauf bis zum Eis", "gut": "Quad, Mover oder Wanderwagen", "auch": "Roboter mit Beinen rutschen im Geröll leicht ab",
+		"aufgabe": "Den steilen Hang hinauf bis zum Eis", "gut": "Quad, Mover oder Wanderwagen", "auch": "Roboter mit Beinen rutschen am steilen Hang leicht ab",
 		"lohn": "blau", "lohn_name": "Farbe Gletscherblau"}]
 
 ## Farben und Teile, die man bekommt
