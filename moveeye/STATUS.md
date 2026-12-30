@@ -1,8 +1,8 @@
-Zeit: 30.12. 14:18
+Zeit: 30.12. 14:46
 Teil: MoveEye aufräumen
 Ampel: 🟡
-Prozent: 85
-Macht gerade: alles gebaut, Bilder bereit, wartet auf Vorlauf 52755965046
+Prozent: 90
+Macht gerade: vier rote Tests behoben oder erklärt, zweiter Vorlauf 52762761616 läuft
 Fertig: 15:00–16:00, Unsicherheit mittel
 Assistenten: 0
 Wartet auf Besitzer: nichts
