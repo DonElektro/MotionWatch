@@ -1,5 +1,5 @@
 extends Node
-## Expedition: Suchen und Retten (Aufträge 3 und 4). Am Ende des Wegs beginnt das Suchgebiet: der Pfeil geht aus, gefunden wird mit dem
+## Expedition: Suchen und Retten (Aufträge 3 und 4). Im letzten Teil des Wegs beginnt das Suchgebiet: der Pfeil geht aus, gefunden wird mit dem
 ## Wärmebild am Roboter (eigene kleine Ansicht derselben Welt, nur die Wärme-Ebene). Es geht immer gut aus: Niemand ist schwer
 ## verletzt, und nach HILFE_S Sekunden zeigt der Pfeil doch noch hin.
 ##   * Personen: actor.gd als «puppet» (hier geführt, dort nur bewegt). Sie sitzen, stehen auf, sobald der Roboter da ist,
@@ -43,27 +43,26 @@ func bauen(au: Dictionary) -> void:
 
 
 func orte_suchen(au: Dictionary, rng: RandomNumberGenerator) -> Array:
-	"""zufällige Plätze: beim Nebel rund ums Ende des Wegs, in der Schlucht dem Grund entlang"""
+	"""zufällige Plätze: am See neben dem Uferweg, in der Schlucht dem Grund entlang"""
 	var out := []
-	var mitte: Vector2 = au["ziel"]
 	var n := int(au.get("leute", 1))
 	for versuch in range(4000):
 		if out.size() >= n:
 			break
-		var q: Vector2
-		if au.has("gebiet_s"):                               # auf dem Weg: von … bis Meter
-			var g: Vector2 = au["gebiet_s"]
-			var s := lerpf(g.x, g.y, (out.size() + rng.randf()) / n)
-			q = ex.A.punkt(ex._weg, s) + Vector2(rng.randf_range(-1.2, 1.2), rng.randf_range(-1.2, 1.2))
-		else:
-			q = mitte + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(28.0, 62.0)
-			if not platz_ok(mitte, q):
+		var g: Vector2 = au["gebiet_s"]                      # Meter auf dem Weg: von … bis
+		var s := lerpf(g.x, g.y, (out.size() + rng.randf()) / n)
+		var p: Vector2 = ex.A.punkt(ex._weg, s)
+		var q := p + Vector2(rng.randf_range(-1.2, 1.2), rng.randf_range(-1.2, 1.2))
+		if au.has("seite"):                                  # neben dem Weg, so viele Meter
+			var d: Vector2 = (ex.A.punkt(ex._weg, s + 2.0) - ex.A.punkt(ex._weg, s - 2.0)).normalized().orthogonal()
+			q = p + d * rng.randf_range(au["seite"].x, au["seite"].y) * (1.0 if rng.randf() < 0.5 else -1.0)
+			if not platz_ok(p, q):
 				continue
 		if out.any(func(o): return o.distance_to(q) < 12.0):
 			continue
 		out.append(q)
 	if out.is_empty():
-		out.append(mitte)
+		out.append(ex.A.punkt(ex._weg, au["gebiet_s"].y))
 	return out
 
 
@@ -75,10 +74,10 @@ func platz_ok(von: Vector2, q: Vector2) -> bool:
 		return false
 	for i in range(1, 21):
 		var p := von.lerp(q, i / 20.0)
-		if Bt.slope_deg(p.x, p.y, 2.0) > 17.0:
+		if Bt.slope_deg(p.x, p.y, 2.0) > 24.0:
 			return false
 		for lk in Bt.LAKES:
-			if Bt._ell(p, lk) < 1.12:
+			if Bt._ell(p, lk) < 1.04:
 				return false
 	return true
 

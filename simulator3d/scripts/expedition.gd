@@ -195,7 +195,9 @@ func _steg_bauen() -> void:
 	for q in p:
 		_weg.append(Vector2(q.x, q.z))
 		_weg_y.append(q.y)
-	var o := p[p.size() - 1]
+	var o := STEG.oben(p)
+	_weg.append(Vector2(o.x, o.z))
+	_weg_y.append(o.y)
 	var ende := Vector2(o.x, o.z).lerp(STEG.TURM, 0.8)
 	_weg.append(ende)
 	_weg_y.append(o.y)

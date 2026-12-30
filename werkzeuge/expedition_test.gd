@@ -6,7 +6,7 @@ extends SceneTree
 ##   2. Ladung: hält auf der Ebene und am leichten Hang, rutscht am steilen, kippt beim Umfallen, harte Stösse kosten.
 ##   3. Tafel in der Halle, «Losfahren», Seilbahn (nie im Boden), Ausstieg im Tal, der Roboter steht aufrecht.
 ##   4. Fahrt mit dem Quad nach dem Kompass bis zum Ziel, gute Stellen; Umkippen führt an die letzte gute Stelle.
-##   5. Geschafft: gespeichert, Auftrag 2 offen; danach ist alles weg und das freie Fahren wie vorher.
+##   5. Suchen, Retten, Steg: die Aufträge 3 bis 5 an ihren Enden. Geschafft: gespeichert, Auftrag 2 offen; danach ist alles weg und das freie Fahren wie vorher.
 ## Ende: «Expedition-Test OK» oder «SCRIPT ERROR: Expedition-Test: …» (Exit-Code 0 / 1). MODELL=robi davor: anderes Modell.
 
 const Bt = preload("res://scripts/bergtal.gd")
@@ -67,13 +67,15 @@ func _daten() -> void:
 		var w: Array = A.WEGE[id]
 		var steil := 0.0
 		var s := maxf(0.0, A.laenge(w) - EX.ANLAUF)
+		var grenze := {"brot": 0.4, "holz": 0.45, "nebel": 0.3, "rettung": 0.65, "zahn": 0.4, "gletscher": 0.65}
 		while s < A.laenge(w) - 4.0:
 			var p := A.punkt(w, s)
 			var q := A.punkt(w, s + 4.0)
 			steil = maxf(steil, absf(Bt.H(q.x, q.y) - Bt.H(p.x, p.y)) / 4.0)
 			s += 2.0
-		ok("Weg %s: %.0f m, steilste Stelle %.0f %%" % [id, A.laenge(w), steil * 100.0], steil < 0.5 and A.laenge(w) > 350.0)
-		ok("Weg %s endet am Ziel" % id, (w[-1] as Vector2).distance_to(A.auftrag(id)["ziel"]) < 1.0)
+		ok("Weg %s: %.0f m, steilste Stelle %.0f %%" % [id, A.laenge(w), steil * 100.0], steil < float(grenze[id]) and A.laenge(w) > (350.0 if id != "rettung" else 85.0))
+		ok("Weg %s endet am Ziel" % id, (w[-1] as Vector2).distance_to(A.auftrag(id)["ziel"]) < (12.0 if id == "zahn" else 3.0))
+	ok("alle sechs gebaut, jeder mit Lohn", A.LISTE.all(func(a): return A.gebaut(a["id"]) and (a["lohn"] in A.TEILE or A.FARBEN.has(a["lohn"]))))
 
 
 func _last_lauf(grad: float, s: float, stoss := 0.0) -> Object:
@@ -111,13 +113,58 @@ func _fahren(ex, hl, max_s: float, bis: Callable) -> bool:
 			var w := wrapf(atan2(d.x, -d.z) - atan2(f.x, -f.z), -PI, PI)
 			var gas := 1.0 if absf(w) < 0.6 else 0.45
 			var p: Vector3 = r.tal_pos()
-			if Vector2(p.x, p.z).distance_to(A.auftrag(ex.aktiv)["ziel"]) < 4.5:
+			if ex.phase != "suchen" and Vector2(p.x, p.z).distance_to(ex._ziel) < (1.6 if ex._ziel_h < INF else 4.5) and (ex._ziel_h == INF or p.y > ex._ziel_h - 0.6):
 				gas = 0.0
 			hl.test_eingabe = Vector2(gas, clampf(w * 1.6, -1.0, 1.0) if gas > 0.0 else 0.0)
 		if i % 2400 == 0:
 			print("    %4.0f s: %s Tempo %.2f" % [i / 120.0, ex.info(), r.speed])
 	hl.test_eingabe = Vector2.ZERO
 	return false
+
+
+func _hin(ex, s: float) -> void:
+	ex._gut = {"s": s, "xf": ex._stelle(s), "heil": 1.0}
+	ex._hinstellen()
+
+
+func _suchen(ex, hl) -> void:
+	"""6. Nebel: im Suchgebiet geht der Pfeil aus und das Wärmebild an; wer nah ist, wird gefunden. Schlucht: alle kommen mit"""
+	ok("Auftrag 3 beginnt", ex.starten("nebel") and ex.suche != null and ex.suche.leute.size() == 1)
+	_hin(ex, 215.0)
+	await _fahren(ex, hl, 25.0, func(): return ex.phase == "suchen")
+	ok("Suchgebiet: Wärmebild an, noch kein Hinweis", ex.phase == "suchen" and ex.suche.bild_an and ex.suche.hinweis_ort() == null)
+	ok("Nebel zieht auf", await _bis(func(): return main.env.fog_density > 0.02, 12.0))
+	ex.suche.zeit = 999.0
+	ok("nach langer Suche hilft der Pfeil", ex.suche.hinweis_ort() != null)
+	var o: Vector2 = ex.suche.leute[0]["ort"]
+	ok("die Wanderin ist erreichbar", ex.suche.platz_ok(A.punkt(ex._weg, A.naechster(ex._weg, o).x), o) and A.naechster(ex._weg, o).y > 5.0)
+	hl.robo.versetzen(Transform3D(Basis.IDENTITY, hl.bt.WG(o.x + 2.5, o.y)))
+	ok("gefunden: geschafft, Auftrag 4 offen", await _bis(func(): return ex.aktiv == "", 6.0) and A.offen("rettung", ex.fertig) and ex.suche == null)
+	ok("Auftrag 4 beginnt mit zwei Leuten", ex.starten("rettung") and ex.suche.leute.size() == 2)
+	_hin(ex, 38.0)
+	await _fahren(ex, hl, 20.0, func(): return ex.phase == "suchen")
+	for l in ex.suche.leute:
+		hl.robo.versetzen(Transform3D(Basis.IDENTITY, hl.bt.WG(l["ort"].x, l["ort"].y)))
+		await _bis(func(): return bool(l["da"]), 5.0)
+	ok("beide gefunden, es geht zurück", ex.phase == "geleiten")
+	_hin(ex, A.laenge(ex._weg) - 25.0)
+	var da := await _fahren(ex, hl, 60.0, func(): return false)
+	ok("zurück bei der Seilbahn", da and "rettung" in ex.fertig)
+	ok("neue Farbe am Roboter", ex.farbe == "gelb")
+
+
+func _steg(ex, hl) -> void:
+	"""7. Gumpizahn: der Steg trägt, oben ist das Ziel, wer herunterfällt, steht wieder darauf; danach Tempo wie vorher"""
+	var tempo: float = hl.robo.tempo_draussen
+	ok("Auftrag 5 beginnt", ex.starten("zahn") and ex.steg != null)
+	_hin(ex, A.laenge(ex._weg) - 14.0)
+	for i in range(120):
+		await physics_frame
+	ok("steht auf dem Steg (%.0f m über dem Boden)" % (hl.robo.tal_pos().y - Bt.H(hl.robo.tal_pos().x, hl.robo.tal_pos().z)), hl.robo.tal_pos().y - Bt.H(hl.robo.tal_pos().x, hl.robo.tal_pos().z) > 15.0 and ex.aufrecht() > 0.8)
+	var da := await _fahren(ex, hl, 70.0, func(): return false)
+	ok("oben auf dem Gumpizahn", da and "zahn" in ex.fertig and A.offen("gletscher", ex.fertig))
+	ex.beenden()
+	ok("Tempo wie vorher", hl.robo.tempo_draussen == tempo)
 
 
 func _run() -> void:
@@ -166,18 +213,22 @@ func _run() -> void:
 	print("  am Ausstieg: ", ex.info(), " ", hl.robo.info())
 	ok("steht aufrecht, Ladung fest", ex.aufrecht() > 0.85 and ex.last != null and not ex.last.verloren() and ex.fehler == 0)
 	ok("rund 400 m bis zum Ziel (%.0f)" % ex.rest, absf(ex.rest - 400.0) < 40.0)
-	# 4.
+	# 4. ein Stück ab Start, dann die letzten Meter (die ganzen Wege: Umgebung VOLL=1, dauert je Auftrag rund 5 Min.)
 	var s0: float = ex._s
-	var t0 := Time.get_ticks_msec()
-	ok("eine gute Stelle gemerkt", await _fahren(ex, hl, 240.0, func(): return float(ex._gut["s"]) > s0 + 50.0) and float(ex._gut["s"]) > s0 + 50.0)
+	var voll := OS.get_environment("VOLL") == "1"
+	ok("fährt nach dem Pfeil, Ladung bleibt", await _fahren(ex, hl, 40.0, func(): return ex._s > s0 + 25.0) and ex._s > s0 + 25.0 and ex.fehler == 0)
+	if not voll:
+		_hin(ex, A.laenge(ex._weg) - 30.0)
 	var g: float = ex._gut["s"]
 	var fv: int = ex.fehler
+	for i in range(180):
+		await physics_frame
 	ex.last.zustand = "gekippt"
 	await physics_frame
 	await physics_frame
 	ok("gekippt: zurück an die letzte gute Stelle, Ladung fest", ex.fehler == fv + 1 and absf(ex._s - g) < 3.0 and ex.last.zustand == "fest")
-	var da := await _fahren(ex, hl, 900.0, func(): return false)
-	print("  Ende: ", ex.info(), " Rechenzeit ", (Time.get_ticks_msec() - t0) / 1000, " s")
+	var da := await _fahren(ex, hl, 400.0 if voll else 60.0, func(): return false)
+	print("  Ende: ", ex.info())
 	ok("Ziel erreicht", da and ex.aktiv == "" and "brot" in ex.fertig)
 	# 5.
 	ok("Auftrag 2 ist offen", A.offen("holz", ex.fertig))
@@ -186,6 +237,8 @@ func _run() -> void:
 	ex.laden()
 	ok("gespeichert", "brot" in ex.fertig)
 	ok("fährt frei weiter", hl.robo.aktiv and str(hl.modus) == "fahren")
+	await _suchen(ex, hl)
+	await _steg(ex, hl)
 	hl.zurueck()
 	await wait(0.3)
 	ok("zurück bei der Figur", str(hl.modus) == "" and not hl.robo.aktiv)

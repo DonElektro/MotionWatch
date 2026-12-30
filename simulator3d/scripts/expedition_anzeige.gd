@@ -142,13 +142,13 @@ func tafel_zeigen(id := "") -> void:
 	elif gewaehlt in ex.fertig:
 		v.add_child(UI.small(T.t("✓ Geschafft, du kannst ihn nochmals fahren."), Color("#7fd77f")))
 	v.add_child(_roboter())
-	_aussehen(v)
 	var los := _knopf(T.t("Losfahren"), _los, 56)
 	los.name = "losfahren"
 	los.add_theme_font_size_override("font_size", 20)
 	_orange(los)
 	los.disabled = not (geht and frei)
 	v.add_child(los)
+	_aussehen(v)
 	_legen()
 
 
@@ -315,6 +315,9 @@ func tafel_zu() -> void:
 # ---- unterwegs -------------------------------------------------------------------------------------------------------------
 func auftrag(au: Dictionary) -> void:
 	zu()
+	if _abschluss != null and is_instance_valid(_abschluss):
+		_abschluss.queue_free()
+	_abschluss = null
 	leiste = PanelContainer.new()
 	leiste.name = "leiste"
 	leiste.add_theme_stylebox_override("panel", UI.box(Color(DUNKEL, 0.86), Color(ORANGE, 0.6), 12, 8, 1))
@@ -330,6 +333,7 @@ func auftrag(au: Dictionary) -> void:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 2)
 	v.custom_minimum_size = Vector2(150, 0)
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	h.add_child(v)
 	_zeile = Label.new()
 	v.add_child(_zeile)

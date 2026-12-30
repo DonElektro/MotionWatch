@@ -16,6 +16,9 @@ const KIPP_S := 0.35                   # s, so lange muss es sein
 const STOSS := 16.0                    # m/s²: härter kostet
 const GLATT := 0.20                    # s: Glättung der Beschleunigung (Schritte der Beine sind keine Stösse)
 
+const WIEGEN := 0.25                    # s: das Schaukeln bei jedem Schritt der Beine federn die Gurte ab
+
+var _f := Vector3.ZERO
 var art := "brot"                      # brot | holz
 var v := Vector2.ZERO                  # Verschiebung (vorne, rechts) in m bei Massstab 1
 var tempo := Vector2.ZERO
@@ -94,6 +97,7 @@ func neu(h := 1.0) -> void:
 	schraeg = 0.0
 	_kipp_t = 0.0
 	_acc = Vector3.ZERO
+	_f = Vector3.ZERO
 	_da = false
 
 
@@ -110,6 +114,8 @@ func schritt(rahmen: Basis, geschw: Vector3, dt: float) -> void:
 	_da = true
 	_acc = _acc.lerp(a, clampf(dt / GLATT, 0.0, 1.0))
 	var f := rahmen.orthonormalized().inverse() * (Vector3(0, -G, 0) - _acc)      # was die Kiste spürt
+	_f = _f.lerp(f, clampf(dt / WIEGEN, 0.0, 1.0)) if _f != Vector3.ZERO else f
+	f = _f
 	var quer := Vector2(f.x, f.z)
 	var druck := -f.y
 	var stoss := _acc.length()

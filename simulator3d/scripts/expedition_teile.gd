@@ -145,12 +145,27 @@ static func am_roboter(teile: Array, robi: bool) -> Node3D:
 
 
 static func faerben(rb: Node, farbe) -> void:
-	"""ein Hauch Farbe über dem Rumpf; null = ab Werk. Nur eine Deckschicht, die Farben des Modells bleiben darunter"""
-	var m: StandardMaterial3D = null
-	if farbe != null:
-		m = mat(farbe, 0.55)
-		m.albedo_color.a = 0.72
-		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	for mi in rb.find_children("*", "MeshInstance3D", true, false):
-		if (mi as MeshInstance3D).layers & 1:
-			(mi as MeshInstance3D).material_overlay = m
+	"""den Rumpf umfärben, Gummi und dunkle Teile bleiben; null = ab Werk. Die Stoffe des Modells selbst bleiben unverändert"""
+	for mi: MeshInstance3D in rb.find_children("*", "MeshInstance3D", true, false):
+		if not mi.layers & 1 or mi.mesh == null:
+			continue
+		if mi.material_override != null:                 # ein Stoff fürs ganze Teil: eine Deckschicht darüber
+			var hell: bool = not mi.material_override is BaseMaterial3D or (mi.material_override as BaseMaterial3D).albedo_color.get_luminance() > 0.09
+			mi.material_overlay = _deck(farbe) if farbe != null and hell else null
+			continue
+		for i in range(mi.mesh.get_surface_count()):
+			var m = mi.mesh.surface_get_material(i)
+			if farbe == null or not m is BaseMaterial3D or (m as BaseMaterial3D).albedo_color.get_luminance() < 0.09:
+				mi.set_surface_override_material(i, null)
+				continue
+			var n: BaseMaterial3D = m.duplicate()
+			var hell2 := clampf(n.albedo_color.get_luminance() * 2.2, 0.55, 1.25)    # hell und dunkel am Rumpf bleiben zu sehen
+			n.albedo_color = Color(farbe.r * hell2, farbe.g * hell2, farbe.b * hell2, n.albedo_color.a)
+			mi.set_surface_override_material(i, n)
+
+
+static func _deck(farbe: Color) -> StandardMaterial3D:
+	var m := mat(farbe, 0.55)
+	m.albedo_color.a = 0.72
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	return m

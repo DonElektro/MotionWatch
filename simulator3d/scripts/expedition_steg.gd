@@ -46,7 +46,7 @@ func bauen(p: PackedVector3Array, H: Callable) -> void:
 		_brett(Vector3(l, 0.14, BREIT), Transform3D(b, m - b.y * 0.07), holz)
 		for k in range(3):
 			_brett(Vector3(0.07, 0.03, BREIT - 0.1), Transform3D(b, m + b.x * l * ((k + 0.5) / 3.0 - 0.5) + b.y * 0.012), dunkel)
-		for s in ([-1.0, 1.0] if i > 2 else []):          # unten offen: leicht hineinzufahren
+		for s in ([] if i < 3 else [-1.0, 1.0] if i < p.size() - 6 else [-1.0]):    # unten offen, oben nach innen offen
 			_brett(Vector3(l, 0.3, 0.09), Transform3D(b, m + b.z * s * (BREIT * 0.5) + b.y * 0.12), dunkel)
 		if i % 4 == 2:
 			for s in ([-1.0, 1.0] if RUND * i / TEILE < TAU - 0.3 else [-1.0]):    # über der ersten Runde nur Pfosten auf einer Seite
@@ -56,12 +56,22 @@ func bauen(p: PackedVector3Array, H: Callable) -> void:
 					TE.quader(self, Vector3(0.16, h, 0.16), Vector3(q.x, q.y - h * 0.5, q.z), dunkel)
 	# oben: eine Brücke zum Gipfel
 	var o := p[p.size() - 1]
-	var hin := Vector3(TURM.x - o.x, 0, TURM.y - o.z)
+	var c := oben(p)                                     # Platz zum Wenden: beginnt, wo der Steg oben ankommt
+	var t := Vector3(c.x - o.x, 0, c.z - o.z)
+	var tr := _rahmen(t)
+	_brett(Vector3(4.2, 0.14, 4.6), Transform3D(tr, c - Vector3(0, 0.07, 0)), holz)
+	_brett(Vector3(0.09, 0.3, 4.6), Transform3D(tr, c + tr.x * 2.1 + Vector3(0, 0.12, 0)), dunkel)
+	var hin := Vector3(TURM.x - c.x, 0, TURM.y - c.z)
 	var br := _rahmen(hin)
-	var lang := hin.length() + 1.4
-	_brett(Vector3(lang, 0.14, BREIT + 0.6), Transform3D(br, o + br.x * (hin.length() * 0.5 - 0.6) - Vector3(0, 0.07, 0)), holz)
-	for s in [-1.0, 1.0]:
-		_brett(Vector3(lang - 2.4, 0.3, 0.09), Transform3D(br, o + br.x * (hin.length() * 0.5 + 0.6) + br.z * s * (BREIT * 0.5 + 0.3) + Vector3(0, 0.12, 0)), dunkel)
+	_brett(Vector3(hin.length(), 0.14, BREIT + 0.6), Transform3D(br, c + br.x * (hin.length() * 0.5 + 0.6) - Vector3(0, 0.072, 0)), holz)
+
+
+static func oben(p: PackedVector3Array) -> Vector3:
+	"""Mitte des Platzes am oberen Ende"""
+	var o := p[p.size() - 1]
+	var v := o - p[p.size() - 2]
+	v.y = 0.0
+	return o + v.normalized() * 2.05
 
 
 static func _rahmen(d: Vector3) -> Basis:
