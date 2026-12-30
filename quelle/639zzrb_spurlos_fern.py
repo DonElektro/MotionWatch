@@ -5,6 +5,7 @@
 #@ Startet: –
 #@ Tests: werkzeuge/spurlos_fern_test.py, sl_selftest
 #@ Entscheide: «Spurlos» in die Spielecke, der Pi vermittelt nur (Besitzer 28.12.2026); Texte vorerst nur Deutsch (im Spiel)
+#@   Spielleiter «Funzel» auf dem Gerät, das führt (Besitzer 30.12.2026, Freigabe moveeye-5): alles im Spiel selbst (games/spurlos/), der Pi vermittelt wie bisher
 # ----------------------------------------------------------------------------
 # Der Pi rechnet das Spiel NICHT: das Gerät, das den Raum eröffnet (Platz «a»: der Monitor oder das Handy des Agenten), rechnet; die anderen schicken Befehle.
 # Je Platz und Thema liegt hier nur die NEUSTE Nachricht (kein Verlauf, nichts auf der Platte). Wer was sendet und bekommt, prüft der Pi:

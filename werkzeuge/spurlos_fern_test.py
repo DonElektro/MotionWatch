@@ -7,6 +7,8 @@
      kleinen und der grossen Stadt, dazwischen laden zwei neu und kommen zurück; ein Handy tritt über die QR-Adresse bei.
      Danach dasselbe mit dem Monitor als Wirt («Raum als Monitor öffnen»): zwei tippen gleichzeitig auf «Agent», gestartet wird am Handy des
      Agenten und am Monitor, Monitor und Handy des Agenten laden mitten im Spiel neu; sein Ort stimmt immer und bleibt für die anderen geheim.
+     Spielleiter «Funzel» (Besitzer 30.12.2026, moveeye-5): Empfang in drei Schritten, Sprechblase, Stimme, Leiste, Erklärung, Szenen, alles ganz
+     im Bild in vier Grössen; er verrät nie den Ort des Agenten und nie eine Antwort an einen Jäger; die Jäger ziehen der Reihe nach.
   3. Sicherheit: ein veränderter Wirt schickt HTML und Unsinn in allen Feldern, ebenso ein veränderter Gast -> nichts davon läuft
      oder erscheint, kein JavaScript-Fehler; der Ort des Agenten steht nie zu früh im Bild.
 
@@ -360,6 +362,8 @@ def main():
     exec(compile(open(datei, encoding="utf-8").read(), datei, "exec"), ns)
     ns["DATA_DIR"] = home; ns["log_event"] = lambda *x, **k: None
     ok(ns["sl_selftest"]().startswith("Spurlos"), "Selbsttest 639zzrb")
+    sys.path.insert(0, os.path.join(HIER, "stimmen")); import spurlos_stimme  # noqa: E402,E702
+    f_ = spurlos_stimme.pruefen(); ok(not f_, f"Spielleiter: jeder Satz hat seine aktuelle Aufnahme {f_[:3]}")
     vermittlung_pruefen(ns)
     if not a.ohne_browser:
         try:
