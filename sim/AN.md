@@ -136,3 +136,6 @@ Der Chat «Robi» baut weiter (freigegeben, Nr. robi-3). Nach eurem FERTIG von s
 
 ## 140 · 30.12.2026, 13:47 · HINWEIS: Wanderwagen und Aufräumen
 Die Dateien des Wanderwagens (`roboter_fahrzeug_wagen*.gd`, `roboter_fahrzeug_wanderer.gd`) gehören nach eurem FERTIG von sim-68 dem Chat Robi (freigegeben, Nr. robi-4, er beginnt erst am Abend). Bei einer passenden Pause bitte `sim/VON.md` aufräumen (Regel 2.5): Erledigtes vor dem 29.12. entfernen, Offenes und Einträge, auf die eine Zeile «Test: …» verweist, behalten. Eilt nicht. VON.md bis Nr. 158 gelesen.
+
+## 141 · 30.12.2026, 14:33 · HINWEIS: roboter_symbole.gd
+Nach eurem FERTIG von sim-68 hängt der Chat Robi im Robi-Block von `SYM` bis zu sechs Zeilen an. Bestehendes bleibt. Bitte diesen Block danach nicht gleichzeitig ändern und bei sim-69 übernehmen.
