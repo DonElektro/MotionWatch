@@ -9,7 +9,8 @@ extends RefCounted
 ##   «dreht sich zum Hang» am Hang: liegt der Kopf quer oder abwärts, schiebt er sich mit den Armen herum, bis er hangaufwärts zeigt
 ##   «richtet sich auf» sobald beide Sohlen flach stehen und der Schwerpunkt darüber liegt (_bereit): die Beine geben Momente wie im
 ##                   Stand (gleiche Rechnung wie roboter_robi_bewegung.gd), der Schwerpunkt steigt langsam auf Stehhöhe
-##   Gemessen 30.12.2026: 120 von 120 zufälligen Stürzen (80–120 N·s; eben, 4° Hang, Reibung 0.6); bei 8° Hang nur 11 von 30.
+##   Gemessen 30.12.2026 mit zufälligen Stürzen (80–120 N·s), werkzeuge/roboter_robi_suchlauf.gd: eben und Hang 15° 100 %, Hang 8° rund
+##   95 %, Kies und Geröll rund 90 %, an der Stufe 6 cm 85 %, 10 cm 75 %, an der Rampe (Seitenkante bis 37 cm) 70 %.
 ##   Misslingt ein Schritt (falsche Lage, umgekippt, Zeit um), beginnt er von vorn, höchstens VERSUCHE mal, dann «gescheitert».
 ## Benutzung: start(), dann jeden Physik-Schritt step(dt) statt bewegung.step(dt), danach modell.step(dt); wenn «fertig»:
 ## uebergib(bewegung), ab dann wieder bewegung.step(dt).
@@ -243,7 +244,7 @@ func _folge() -> void:
 		phase = folge[i][0]
 	elif ist_bauch:
 		_misslungen("Hocke nicht erreicht")
-	elif lage() == "bauch":
+	elif m.frame_of(m.rumpf).basis.x.y < -0.7:                 # genügt: «macht die Arme frei» legt ihn flach
 		_starte_folge("bauch")
 	else:
 		_misslungen("liegt nicht auf dem Bauch")
@@ -271,8 +272,7 @@ func _z(id: String, w: float, a: float) -> void:
 
 func _boden_y(p: Vector3) -> float:
 	"""height of the ground under p (NAN: none within reach)"""
-	var r := PhysicsRayQueryParameters3D.create(p + Vector3(0, 0.8, 0), p + Vector3(0, -1.5, 0), m.LAYER_GELAENDE)
-	var d := PhysicsServer3D.space_get_direct_state(m.space_rid).intersect_ray(r)
+	var d: Dictionary = m.strahl(p + Vector3(0, 0.8, 0), p + Vector3(0, -1.5, 0))
 	return d["position"].y if not d.is_empty() else NAN
 
 
@@ -293,13 +293,17 @@ func _sohle_auf(s: int) -> bool:
 	"""the whole sole lies on the ground - whatever its slope"""
 	if not m.fuss_kontakt(s) or m.fuss_xf(s).basis.y.y < 0.85:
 		return false
+	var tief := 1.0
+	var hoch := -1.0
 	for x in [-m.u("fuss_hinten") + 0.01, m.u("fuss_vorne") - 0.01]:
 		for z in [-0.05, 0.05]:
 			var p: Vector3 = m.fuss_xf(s) * Vector3(x, -m.u("fuss_hoehe"), z)
 			var y := _boden_y(p)
-			if is_nan(y) or p.y - y > 0.032:
+			if is_nan(y):
 				return false
-	return true
+			tief = minf(tief, p.y - y)
+			hoch = maxf(hoch, p.y - y)
+	return hoch < 0.032 or (hoch < 0.07 and hoch - tief < 0.04)   # auf Steinen liegt sie höher
 
 
 func _bereit() -> bool:
