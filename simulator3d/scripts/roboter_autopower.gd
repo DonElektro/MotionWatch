@@ -85,6 +85,8 @@ var _heran_p := Vector3.ZERO
 var _heran_ab := 0.0
 var _heran_t := -9.0
 var _zurecht := 0
+var _kurz := 0
+var _umweg_ab := -9.0
 var _rueck := 0.0                       # s: so lange setzt ein Fahrzeug noch zurück
 var _dz := 0.0
 var _am_ziel := false                   # steht: er war auf dem Weg zu einem angetippten Ziel
@@ -238,6 +240,11 @@ func _entscheiden(c: Vector3) -> Vector3:
 	if _zeit >= _plan_ab:
 		var eben := _planen(float(k["geht"]))
 		if eben or (not an and float(k["schafft"]) > float(k["geht"]) and _planen(float(k["schafft"]))):
+			_kurz = _kurz + 1 if _zeit - _umweg_ab < 2.0 else 0
+			_umweg_ab = _zeit
+			if _kurz >= 3:                                       # (er dreht sich im Kreis: gleich wieder dasselbe)
+				_kurz = 0
+				return _stehen()
 			zustand = "umweg"
 			umwege += 1
 			_neu_geplant = 0
@@ -765,7 +772,7 @@ func _power_schritt(dz: float, c: Vector3) -> Vector3:
 	if teil == "anlauf":
 		if absf(ab - soll) < 0.03 and absf(err) < 0.05:
 			teil = "bereit"
-			_t = 0.6                                               # (die Füsse zur Ruhe kommen lassen)
+			_t = 1.2                                               # (die Füsse zur Ruhe kommen lassen)
 			return Vector3.ZERO
 		var v := clampf((ab - soll) / 0.12, -0.6, 1.0)
 		if absf(v) < 0.25:
