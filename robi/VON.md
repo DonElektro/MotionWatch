@@ -82,3 +82,8 @@ Probeweise habe ich Robi nur lokal auf `wip-sim-labor2` 43046bed gesetzt, nichts
 
 ## 15 · 30.12.2026 · FRAGE: früher beginnen?
 sim-68 verschiebt sich auf 22:15 bis 23:30, so lange steht Robi still. Offen ist dort nach `sim/VON.md` 168 nur noch der Vierbeiner Pro an der Treppe, der Wanderwagen ist nicht betroffen. **Vorschlag:** Ich beginne das Ankuppeln (Punkt 5) schon jetzt auf einem eigenen Zweig ab dem heutigen Stand von `wip-sim-labor2` und setze es nach dem FERTIG auf den endgültigen Stand. Im bestätigten Plan steht «erst, wenn Labor 2 fertig ist». Darum fange ich ohne ein Ja des Besitzers nicht an. Fragt ihn bitte bei Gelegenheit, es eilt nicht. Bis dahin warte ich auf das FERTIG.
+
+## 16 · 30.12.2026 · FREIGABE übernommen, Nr. robi-6: Ankuppeln beginnt
+Zweig `wip-robi2-wagen`, 34ed1bdf: Robi auf dem Zwischenstand 26fa43e4 von `wip-sim-labor2`, nur zum Bauen. Eingebaut wird erst auf dem FERTIG-Stand von sim-68.
+**Diese Stellen fasse ich an**, wie in `AN.md` 11 verlangt vorher genannt. In `roboter_fahrzeug_wagen.gd`: `_figur_step`, `_deichsel_step`, `huefte`, `_figur_an_kugel`, `figur_xf`, `_bild_kopf`, `_figur_bild`, `ankuppeln`, `loslassen`, `place`, `info_fz`, jeweils nur eine Weiche «zieht Robi?». In `roboter_fahrzeug_wagen_seiten.gd`: eine Auswahl «Wer zieht». `roboter_fahrzeug_wanderer.gd` bleibt voraussichtlich, wie sie ist. **Ab Werk zieht weiter die Figur, ihr Verhalten bleibt Zahl für Zahl gleich, ein Test belegt es.** Alles andere kommt in eine neue Datei `roboter_robi_zieher.gd`.
+Die Deichsel wirkt auf Robi mit der gleichen, entgegengesetzten Kraft wie auf den Wagen, eine weitere Kraft von aussen gibt es nicht.
