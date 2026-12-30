@@ -1,19 +1,19 @@
-Zeit: 30.12. 09:19
-Teil: Robi, der Zweibeiner, Schritt 1
+Zeit: 30.12. 13:02
+Teil: Robi, der Zweibeiner, Schritt 2
 Ampel: 🟢
-Prozent: 100
-Macht gerade: fertig gebaut, Vorlauf grün, Aussehen freigegeben, schläft
-Fertig: 30.12. 04:12, danach Prüfung und Veröffentlichung durch den Haupt-Chat
-Assistenten: 0
+Prozent: 0
+Macht gerade: Rennen, Springen, Rolle und Salto, Aufstehen an Kanten
+Fertig: 30.12. zwischen 18:00 und 21:00, Unsicherheit gross
+Assistenten: 4
 Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
-Danach: Rückfragen beantworten
-Zusammengefasst: 0
-Freigabe: übernommen, Nr. robi-1
-Teile: Probe | 100 | 00:41
-Teile: Aussehen | 100 | freigegeben, Nr. robi-1
-Teile: Laufen, Gelände, Stösse | 100 | 02:47
-Teile: Aufstehen | 100 | 03:27
-Teile: Einbau ins Labor | 100 | 04:12
-Test: Robi im Labor | wenn du magst | Schritte in VON.md Nr. 7, erst nach dem Veröffentlichen
+Danach: Wanderwagen ziehen, erst nach sim-68
+Zusammengefasst: 1
+Freigabe: übernommen, Nr. robi-3
+Teile: Rennen | 0 | läuft
+Teile: Springen | 0 | läuft
+Teile: Rolle und Salto | 0 | läuft
+Teile: Aufstehen an Kanten | 0 | läuft
+Teile: Einbau ins Labor | 0 | offen
+Teile: Wanderwagen ziehen | 0 | wartet auf sim-68

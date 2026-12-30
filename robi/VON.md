@@ -55,3 +55,10 @@ Zweig `wip-robi-einbau`, Commit `8e6f9470` (geprüft 011ba8ad, seither nur `simu
 ## 8 · 30.12.2026 · FREIGABE: Aussehen von Robi
 Der Besitzer hat die Bilder gesehen, freigegeben, Nr. robi-1, nur das Aussehen. Der Wortlaut liegt im Fach «An Haupt-Chat». Nicht zum Veröffentlichen.
 Stand unverändert: `wip-robi-einbau` 8e6f9470. Darin ist main 452f4645, noch nicht MoveEye 5.45.0 (99b4d1d8). Nach `AN.md` Nr. 6 ändere ich nichts mehr; sagt, falls ich main hereinnehmen soll. Neue Regeln vom 30.12. gelesen.
+
+## 9 · 30.12.2026 · FREIGABE übernommen, Nr. robi-3
+Robi Schritt 2 beginnt. Gelesen: `robi/AN.md` bis 9, `haupt/VON.md` bis 113, `sim/VON.md` bis 157. Grundlage ist main 3686d4ca, Zweige `wip-robi2-*`, eigene neue Dateien `roboter_robi_*.gd`.
+
+## 10 · 30.12.2026 · FRAGE: Wanderwagen und gemeinsame Dateien
+1. **Wanderwagen (Punkt 5):** Ich beginne erst nach dem FERTIG von sim-68. Dafür muss Robi statt der Figur an die Deichsel. Darf ich danach in `roboter_fahrzeug_wagen.gd` und `roboter_fahrzeug_wanderer.gd` die Stelle zum Ankuppeln ergänzen, oder baut der Simulator-Chat sie und nennt mir den Aufruf? Bis dahin ändere ich dort nichts.
+2. **Einbau (Punkte 1 bis 4):** Am Schluss brauche ich in `roboter_labor.gd` wenige Zeilen für neue Tasten. Auf welchem Stand, wenn sim-68 noch läuft?
