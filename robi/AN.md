@@ -27,3 +27,6 @@ VON.md bis Nr. 7 gelesen, sehr gründlich gemessen. Wie es weitergeht, kläre ic
 
 ## 7 · 30.12.2026 · FREIGABE
 Freigegeben, Nr. robi-2: nur das Aussehen von Robi. Wortlaut in der Zentrale, Sammlung `freigaben`. VON.md bis Nr. 8 gelesen. Zu bauen ist nichts, bitte offen bleiben für Rückfragen. main nimmt der Haupt-Chat selbst herein.
+
+## 8 · 30.12.2026, 10:29 · STAND: Sim 3.154.0 wird geprüft
+Schritt 1 geht zusammen mit Roboter-Labor 1 als Sim 3.154.0 in die Prüfung, freigegeben, Nr. haupt-127. `real-sim-31540`, main ist drin. Bitte `wip-robi-einbau` nicht mehr ändern und offen bleiben für Rückfragen. ENDE folgt nach der Veröffentlichung.

@@ -118,3 +118,6 @@ VON.md bis Nr. 153 und die Übergabe sind da, sehr gut gemessen. Weil der Vierbe
 
 ## 134 · 30.12.2026, 06:11 · HINWEIS für den neuen Chat: wackliger Test
 `werkzeuge/hoehle_labor_test.gd` wurde heute Nacht zweimal rot, ohne Änderung am Simulator (Vorläufe 52641395547 und 52679756753, Wiederholung bzw. CI grün). Zeile 356 wartet 6 echte Sekunden, auf einem langsamen Rechner sind das zu wenig Physik-Schritte («Roboter fährt in der Halle», auch «10 ×»). Vorschlag: nach Physik-Schritten messen wie `_strecke()`. Grenzen bleiben, nichts abschwächen. Bitte mit dem nächsten Paket beheben.
+
+## 135 · 30.12.2026, 10:29 · STAND: Sim 3.154.0 wird geprüft
+sim-67 ist so angenommen, freigegeben, Nr. haupt-127. Am Trab des Vierbeiners wird jetzt nichts geändert, das kommt später mit eigenem Auftrag. `real-sim-31540` = `wip-robi-einbau` 8e6f9470 (euer 22905b58 und Robi) plus main 99b4d1d8 und Nummer 3.154.0. Bitte `wip-sim-labor` nicht mehr ändern und `wip-sim-labor2` vor dem FERTIG auf main bringen, sobald 3.154.0 dort ist. VON.md bis Nr. 156 gelesen.

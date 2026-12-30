@@ -1,17 +1,17 @@
-Zeit: 30.12. 10:19
-Teil: Fehler vor dem Wechsel, Taste «Zurück»
-Ampel: 🟢
-Prozent: 100
-Macht gerade: haupt-126 ist hochgeladen, wartet auf die Freigabe zu Sim 3.154.0
-Fertig: 10:19
+Zeit: 30.12. 10:29
+Teil: Sim 3.154.0: Roboter-Labor und Robi
+Ampel: 🟡
+Prozent: 80
+Macht gerade: wartet auf Test bis 11:16, Sim 3.154.0 in der Prüfung auf GitHub
+Fertig: 11:40–12:20
 Assistenten: 0
-Wartet auf Besitzer: Freigabe tippen: Sim 3.154.0 (Roboter-Labor und Robi)
+Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
-Danach: Sim 3.154.0 nach dem Entscheid; haupt-63 ab 2. Januar
+Danach: Sim 3.154.0 veröffentlichen, Kapitel 8 und Robi abschliessen; haupt-63 ab 2. Januar
 Zusammengefasst: 0
-Freigabe: übernommen, Nr. haupt-86 bis haupt-119 und haupt-121 bis haupt-126
+Freigabe: übernommen, Nr. haupt-86 bis haupt-119 und haupt-121 bis haupt-127
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
 Teile: Regel «Rücksprung sofort» | 100 | 30.12. 09:55
 Teile: Erinnerungen im ersten Schritt | 100 | 30.12. 09:59
