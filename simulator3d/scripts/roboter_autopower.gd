@@ -145,8 +145,16 @@ func text() -> String:
 
 # ---- jeder Schritt -----------------------------------------------------------------------------------------------------------------
 func greift_ein() -> bool:
-	return (an or benutzt or AUS_AB_START) and lab.terrain.is_empty() and lab.rund_jobs.is_empty() and lab.rund_job.is_empty() \
-			and not bool(lab.model.hold) and str(lab.bew.gang) != "ki"
+	return (an or benutzt or AUS_AB_START) and _kennt_ihn() and lab.terrain.is_empty() and lab.rund_jobs.is_empty() and lab.rund_job.is_empty() \
+			and lab.model.get("hold") != true and str(lab.bew.get("gang")) != "ki"
+
+
+func _kennt_ihn() -> bool:
+	"""ein Modell ohne die nötigsten Funktionen lässt er in Ruhe (der Fahrbefehl geht unverändert durch)"""
+	var m = lab.model
+	var b = lab.bew
+	return m != null and b != null and m.has_method("strahl") and (m.has_method("body_xf") or m.has_method("segment_xf")) \
+			and "g" in m and "mode" in b and "goal" in b and b.has_method("start_gang") and b.has_method("set_goal")
 
 
 func tick(dz: float, c: Vector3) -> Vector3:
@@ -215,7 +223,7 @@ func richtung(c: Vector3) -> Vector3:
 		if c.y < 0.15 or absf(c.x) > c.y or absf(c.z) > 0.6:
 			return Vector3.ZERO
 		return (fw * c.y + Vector3(fw.z, 0, -fw.x) * c.x).normalized()
-	if lab.bew.goal == null or lab.bew.goal_reached:
+	if lab.bew.goal == null or lab.bew.get("goal_reached") == true:
 		return Vector3.ZERO
 	var z := _flach(_ziel_klein() - x.origin)
 	if z.length() < 0.15 or fw.angle_to(z) > 1.0:            # (zuerst dreht er sich hin)
@@ -277,7 +285,7 @@ func _steht_schritt(dz: float, c: Vector3) -> Vector3:
 	if lab.bew.goal != null or (c == Vector3.ZERO and not _am_ziel) or c.y < 0.0 or absf(c.z) > 0.3 or (c != Vector3.ZERO and _am_ziel):
 		neu()                                                  # losgelassen, ein neues Ziel; drehen und zurück geht immer
 		return c
-	if _am_ziel:
+	if _am_ziel or versuche >= VERSUCHE:                       # (nach zwei Versuchen erst wieder auf einen neuen Befehl)
 		return Vector3.ZERO
 	_t -= dz
 	if _t <= 0.0:
@@ -304,14 +312,14 @@ func koerper() -> Dictionary:
 
 
 func _koennen() -> Dictionary:
-	return lab.bew.koennen() if lab.bew.has_method("koennen") else {}
+	return lab.bew.koennen() if ["koennen", "koennen_start", "koennen_laeuft"].all(func(f): return lab.bew.has_method(f)) else {}
 
 
 func bezug() -> Transform3D:
 	"""seine Mitte; bei den Segment-Robotern der Kopf, beim Wanderwagen die Figur an der Deichsel"""
 	if lab.model.has_method("figur_xf"):
 		return lab.model.figur_xf()
-	return _w.body_xf() if _fz() or lab.klassisch() else _w.segment_xf(0)
+	return _w.body_xf() if (_fz() or lab.klassisch() or not lab.model.has_method("segment_xf")) and lab.model.has_method("body_xf") else _w.segment_xf(0)
 
 
 func _flach(v: Vector3) -> Vector3:
@@ -516,6 +524,8 @@ func _planen(grenze: float) -> bool:
 		var pfad := netz.get_id_path(start, e)
 		if pfad.is_empty():
 			continue
+		if ziel == null and k.has("lang"):
+			pfad = _nachzug(netz, pfad, mz, HINTEN + int((float(hindernis["abstand"]) + minf(float(hindernis["tiefe"]), 0.5) + float(k["lang"])) / z))
 		var lang := 0.0
 		for i in range(1, pfad.size()):
 			lang += Vector2(pfad[i] - pfad[i - 1]).length() * z
@@ -530,6 +540,28 @@ func _planen(grenze: float) -> bool:
 		_fort = _zeit
 		return true
 	return false
+
+
+func _nachzug(netz: AStarGrid2D, pfad: Array[Vector2i], mz: int, bis: int) -> Array[Vector2i]:
+	"""mit etwas im Schlepp erst zurück auf den Kurs, wenn auch das Hinterste am Hindernis vorbei ist (sonst schneidet es die Ecke)"""
+	var q := mz
+	var n := 0
+	for i in range(pfad.size()):
+		if absi(pfad[i].y - mz) >= absi(q - mz):
+			q = pfad[i].y
+			n = i
+	var out: Array[Vector2i] = pfad.slice(0, n + 1)
+	var c := pfad[n]
+	while c.x < mini(bis, NX - 2):
+		c.x += 1
+		if netz.is_point_solid(c):
+			return pfad
+		out.append(c)
+	var rest := netz.get_id_path(c, Vector2i(maxi(pfad[pfad.size() - 1].x, mini(c.x + 8, NX - 1)), mz))
+	if q == mz or rest.is_empty():
+		return pfad
+	out.append_array(rest.slice(1))
+	return out
 
 
 func _wand(fest: PackedByteArray, a: Vector3, b: Vector3, y: float, p: Vector3, fw: Vector3, q: Vector3, z: float, mz: int) -> void:
@@ -592,7 +624,7 @@ func _platz(r: Vector3) -> bool:
 
 func _wie_auto() -> bool:
 	"""kann nicht an Ort drehen"""
-	return _fz() and str(lab.bew.gang) == "auto"
+	return _fz() and str(lab.bew.get("gang")) == "auto"
 
 
 func _umweg_schritt(c: Vector3) -> Vector3:

@@ -181,9 +181,10 @@ func _pro_misslingt() -> void:
 	hoch.collision_layer = 1
 	ok("misslungener Sprung: genau zwei Versuche, dann steht er, Power ist aus", lab.auto.zustand == "steht" and lab.auto.mit_power == 2 and not lab.power, "%.0f s, %d Versuche, %s" % [t, lab.auto.mit_power, lab.auto.zustand])
 	ok("und zeigt es an", str(lab._move_text()).begins_with(lab.auto.text()) and lab.auto.text() != "")
+	await warte(5.0)                                           # (nach dem Sturz steht er zuerst fertig auf)
 	var p := ort()
 	await warte(3.0)
-	ok("er bleibt wirklich stehen", ort().distance_to(p) < 0.1 and lab.auto.mit_power == 2, "%.2f m" % ort().distance_to(p))
+	ok("er bleibt wirklich stehen", ort().distance_to(p) < 0.1 and lab.auto.mit_power == 2 and lab.auto.zustand == "steht", "%.2f m, %s, oben %.2f, %.2v" % [ort().distance_to(p), lab.auto.zustand, lab.auto.bezug().basis.y.y, ort()])
 	await start("ap_quer", true)
 	los()
 	await bis(func(): return lab.auto.zustand == "steht", 40.0)
