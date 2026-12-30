@@ -1,9 +1,9 @@
-Zeit: 30.12. 13:20
-Teil: Drei Bau-Chats überwachen
+Zeit: 30.12. 13:29
+Teil: Büro von selbst aktuell (haupt-130)
 Ampel: 🟢
-Prozent: 0
-Macht gerade: überwacht Simulator, Robi und MoveEye, neue Freigaben sind weitergegeben
-Fertig: offen, nächstes Paket ist sim-68 (15:00–20:00)
+Prozent: 10
+Macht gerade: baut das Skript, das alle Stände von selbst einträgt
+Fertig: 14:30–15:30, Unsicherheit gross
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
@@ -11,7 +11,7 @@ Modell: Opus 5.6
 Modus: Auto
 Danach: sim-68 als nächste Sim-Version vorbereiten, kopf_chip_test kommt mit
 Zusammengefasst: 0
-Freigabe: übernommen, Nr. haupt-86 bis haupt-119 und haupt-121 bis haupt-129
+Freigabe: übernommen, Nr. haupt-86 bis haupt-119 und haupt-121 bis haupt-130
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
 Teile: Sim 3.154.0 Roboter-Labor, Robi | 100 | 30.12. 12:03
 Teile: Regel «Rücksprung sofort» | 100 | 30.12. 09:55

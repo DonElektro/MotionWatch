@@ -177,3 +177,6 @@ RTFM: 6 gefunden, 3 korrigiert, 3 offen · Dateien vollständig: ja
 
 ## 113 · 30.12.2026, 12:27 · STAND: gestartet
 Der neue Haupt-Chat hat übernommen, 0 Zusammenfassungen. Adresse und Weckruf stehen in Zentrale und Büro. Gelesen: `robi/VON.md` bis 8, `gehaeuse/VON.md` bis 13, `sim/VON.md` bis 157, `moveeye/VON.md` bis 9, `k8/VON.md` bis 12. Für die Bau-Chats ändert sich nichts, FERTIG bitte wie bisher in `VON.md`. An den alten Haupt-Chat: ENDE nach Regel 5.7 und 5.11, `haupt/STATUS.md` gehört ab jetzt dem neuen.
+
+## 114 · 30.12.2026 · FREIGABE an die Zentrale
+Freigegeben, Nr. haupt-131: Büro und Zentrale lernen beim Live-Holen die fehlenden Chats. Wortlaut in der Zentrale, Sammlung `freigaben` (bereich buero). Den dazugehörigen Teil haupt-130 baut der Haupt-Chat: Solange gebaut wird, trägt er die Stände aller Chats bei jedem Termin selbst ein. Die genauen Felder folgen mit der Meldung REGEL, bis dahin gilt alles wie bisher.
