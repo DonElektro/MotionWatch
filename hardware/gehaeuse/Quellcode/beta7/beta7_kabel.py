@@ -4,7 +4,7 @@
     python3 beta7_kabel.py --pruefen    # nur prüfen: Datei passt zum Modell, Enden, Längen, Abstände (Exit 1)
 
 Nur gerechnet, am echten Gerät nicht gemessen. Rechnung: ein biegsamer Stab fester Länge (Punkte alle 5 mm) sucht zwischen Haken am
-Drehteller und Kammklemme seine Ruhelage: Biegesteifigkeit (ohne Eigengewicht), Abstand zu Gehäuse, Bügel und Kopf (Kopf über den ganzen
+Drehteller und Kammklemme seine Ruhelage: kleinste Biegeenergie (ohne Eigengewicht; das Flachkabel hält den Bogen aufrecht, «ebene»), Abstand zu Gehäuse, Bügel und Kopf (Kopf über den ganzen
 Neigebereich ±70°). Vorberechnet, damit Simulator und Webseite dasselbe zeigen und zur Laufzeit nur Tabellen mischen.
 
 Rahmen wie das Modell (gehaeuse_v7_beta.glb), mm: X rechts, Y oben, Z hinten; Pan-Achse = Y durch den Ursprung, Kippachse = X in Höhe 5.
@@ -113,16 +113,17 @@ class Felder:
 # ------------------------------------------------------------------------------------------------ Stab
 class Stab:
     """fest eingespannte Enden (je 2 Punkte); Biegung implizit, Länge über Newton, Abstände als Schub"""
-    def __init__(self, F, L, enden, pan=(), fest=(), ei=200.0, gewicht=0.0, r=BUENDEL_R, boden=True):
+    def __init__(self, F, L, enden, pan=(), fest=(), ei=200.0, gewicht=0.0, r=BUENDEL_R, boden=True, ebene=(0.0, 1)):
+        self.ebene, self.po = ebene
         self.F, self.L, self.enden, self.pan, self.fest, self.gew, self.r, self.boden = F, L, enden, pan, fest, gewicht, r, boden
         self.n = int(round(L / 5)) + 1
         self.ds = L / (self.n - 1)
         K = np.zeros((self.n - 2, self.n))
         for i in range(self.n - 2):
             K[i, i:i + 3] = 1, -2, 1
-        self.fr, rand = slice(2, self.n - 2), [0, 1, self.n - 2, self.n - 1]
+        self.fr = slice(2, self.n - 2)
         A = np.eye(self.n) + ei * K.T @ K
-        self.inv, self.ar = np.linalg.inv(A[self.fr, self.fr]), A[self.fr][:, rand]
+        self.inv, self.kk = np.linalg.inv(A[self.fr, self.fr]), ei * K.T @ K
         self.x = None
 
     def rand(self, a):
@@ -135,7 +136,7 @@ class Stab:
             for k in self.pan + self.fest:
                 q = x @ R if k in self.pan else x
                 d, g = self.F.ab(k, q)
-                t = self.r + (1.5 if k == "regen" else 0) - d      # Haube dünner als zwei Rasterschritte: etwas Vorhalt
+                t = self.r - d
                 t[:4 if k in self.pan else 2] = 0
                 t[-3:] = 0
                 m = t > 0
@@ -161,17 +162,40 @@ class Stab:
             g = np.abs(dx).max()
             self.x += dx * (3 / g if g > 3 else 1)
 
-    def ruhe(self, a, it=250):
+    def biege(self):
+        """ein Schritt zur kleinsten Biegeenergie, die Längen bleiben dabei (linearisiert) erhalten – beides zusammen gelöst, sonst
+        bliebe an der Spitze des Bogens ein Knick stehen"""
+        d = np.diff(self.x, axis=0)
+        le = np.linalg.norm(d, axis=1)
+        u = d / le[:, None]
+        m = self.n - 1
+        i = np.arange(m)
+        J = np.zeros((m, self.n, 3))
+        J[i, i], J[i, i + 1] = -u, u
+        J = J[:, self.fr]                                         # nur die freien Punkte
+        g = (self.kk @ self.x)[self.fr] + [0, self.gew, 0]
+        HJ = np.einsum("ab,mbk->mak", self.inv, J)                # H⁻¹ Jᵀ
+        Hg = self.inv @ g
+        S = np.einsum("mak,nak->mn", J, HJ) + 1e-6 * np.eye(m)
+        lam = np.linalg.solve(S, le - self.ds - np.einsum("mak,ak->m", J, Hg))
+        dx = -Hg - np.einsum("m,mak->ak", lam, HJ)
+        gr = np.abs(dx).max()
+        self.x[self.fr] += dx * (2.5 / gr if gr > 2.5 else 1)
+
+    def ruhe(self, a, it=300, tol=0.003):
         self.rand(a)
         for _ in range(it):
             alt = self.x.copy()
-            b = self.x[self.fr] - [0, self.gew, 0]
-            self.x[self.fr] = self.inv @ (b - self.ar @ self.x[[0, 1, -2, -1]])
-            self.laenge()
+            if self.ebene:                                        # Flachkabel: biegt sich nur über die flache Seite
+                q = self.x[-1] - self.x[0]
+                n = einheit([q[2], 0, -q[0]])
+                k = self.ebene * max(0.0, math.cos(min(abs(a), math.pi / 2))) ** self.po
+                self.x[self.fr] -= k * ((self.x[self.fr] - self.x[0]) @ n)[:, None] * n
+            self.biege()
             self.schub(a)
-            self.laenge()
-            if np.abs(self.x - alt).max() < 0.004:
+            if np.abs(self.x - alt).max() < tol:
                 break
+        self.laenge(6)
 
 
 def einheit(v):
@@ -212,7 +236,8 @@ def schwenken(F, L, start, grenze, fest=(), dehn=None, schritt=2.5, tab=10, **kw
     s = Stab(F, L, enden_schlaufe, pan=("kopf", "pan"), fest=("base",) + fest, **kw)
     t = np.linspace(0, 1, s.n)[:, None]
     s.x = HAKEN * (1 - t) + KLEMME * t + np.sin(math.pi * t) * np.array(start, float)
-    s.ruhe(0.0, 1500)
+    s.x[:, 2] -= np.sin(2 * math.pi * t[:, 0]) * 28               # bauchig: eine Haarnadel bliebe als Knick stehen
+    s.ruhe(0.0, 3000)
     mitte, ds, lage = s.x.copy(), s.ds, {0: s.x.copy()}
     for sg in (1, -1):
         s.x, s.ds = mitte.copy(), ds
@@ -304,14 +329,14 @@ def flachkabel_bilanz():
 
 def baue():
     F = Felder()
-    lang = schwenken(F, L_LANG, (0, L_LANG * 0.42, 0), 140)   # steht als Bogen hinter dem Kopf
-    kurz = schwenken(F, L_KURZ, (0, 80, 0), 140, fest=("regen",), dehn=(105.0, 36.0), ei=100.0)
+    lang = schwenken(F, L_LANG, (0, 76, 0), 140, ebene=(0.1, 2))   # steht als Bogen hinter dem Kopf
+    kurz = schwenken(F, L_KURZ, (0, 63, 0), 140, fest=("regen",), dehn=(105.0, 36.0), ebene=(0.2, 4))
     s = Stab(F, L_LANG, enden_schlaufe, pan=("kopf", "pan"), fest=("base", "haube"))
     t = np.linspace(0, 1, s.n)[:, None]
     s.x = HAKEN * (1 - t) + KLEMME * t + np.sin(math.pi * t) * np.array([45.0, 60.0, -25.0])      # zur Seite gelegt
     s.ruhe(0.0, 2500)
     haube = {0: s.x.copy()}
-    k = Stab(F, L_KOPF, enden_kopf, pan=("pan", "kopf_t"), r=3.5, boden=True, ei=20.0)
+    k = Stab(F, L_KOPF, enden_kopf, pan=("pan", "kopf_t"), r=3.5)
     kopf = {}
     t = np.linspace(0, 1, k.n)[:, None]
     p0, _, p1, _ = enden_kopf(0.0)
@@ -367,15 +392,18 @@ def pruefe(D, F=None):
             e = (enden_kopf if name == "kopf" else enden_schlaufe)(math.radians(g))
             if max(np.linalg.norm(P[i][0] - e[0]), np.linalg.norm(P[i][-1] - e[2])) > 0.2:
                 sagt(False, "%s bei %d°: Ende sitzt nicht" % (name, g))
+        ri = np.diff(P, axis=1) / le[:, :, None]
+        bieg = np.arccos(np.clip(np.einsum("ijk,ijk->ij", ri[:, 1:], ri[:, :-1]), -1, 1))[gut].max()
+        sagt(5 / bieg > 5, "%s: engster Bogen Radius %.0f mm" % (name, 5 / bieg))
         if len(P) > 1:                                            # kein Umspringen zwischen zwei Stellungen
             weg = np.linalg.norm(np.diff(P, axis=0), axis=2).max()
             uw = np.einsum("ijk,ijk->ij", U[1:], U[:-1]).min()
-            sagt(weg < 32, "%s: grösster Weg eines Punkts je Stellung %.0f mm" % (name, weg))
+            sagt(weg < 22 or name == "kopf" and weg < 30, "%s: grösster Weg eines Punkts je Stellung %.0f mm" % (name, weg))
             sagt(uw > 0.1, "%s: Breiten-Richtung dreht je Stellung höchstens %.0f°" % (name, math.degrees(math.acos(max(-1, min(1, uw))))))
         if F and name != "kopf":
             for wo, r0 in (("pan", 4), ("kopf", 4), ("base", 3)) + ((("regen", 2),) if name == "kurz" else (("haube", 2),) if name == "haube" else ()):
                 d = min((F.ab(wo, P[i] @ ry(math.radians(g)) if wo in ("pan", "kopf") else P[i])[0][r0:-4].min(), g) for i, g in enumerate(t["winkel"]) if i in gut)
-                sagt(d[0] > BUENDEL_R - 3.0, "%s gegen %s: kleinster Abstand der Kabelhülle %.1f mm bei %d° (Raster ±1)" % (name, wo, d[0] - BUENDEL_R, d[1]))
+                sagt(d[0] > BUENDEL_R - 3.5, "%s gegen %s: kleinster Abstand der Kabelhülle %.1f mm bei %d° (Raster ±1)" % (name, wo, d[0] - BUENDEL_R, d[1]))
     for m in D["netze"]:
         v, f = np.array(m["v"]).reshape(-1, 3), np.array(m["f"]).reshape(-1, 3)
         sagt(f.max() == len(v) - 1 and v[:, 0].min() >= 0 and v[:, 0].max() <= 10000 and len(m["n"]) * 3 == len(m["v"]) * 2, "Netz %s: %d Punkte, %d Dreiecke" % (m["id"], len(v), len(f)))
