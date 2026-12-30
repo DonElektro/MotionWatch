@@ -1,8 +1,8 @@
-Zeit: 30.12. 17:10
+Zeit: 30.12. 17:42
 Teil: Robi, der Zweibeiner, Schritt 2
 Ampel: 🟢
-Prozent: 90
-Macht gerade: alles vier klappt, Einbau von Rolle, Salto und Aufstehen
+Prozent: 92
+Macht gerade: letzte Tests mit Kunststücken und Aufstehen, danach Einbau auf den Stand von sim-68
 Fertig: 30.12. zwischen 18:00 und 21:00, Unsicherheit gross
 Assistenten: 1
 Wartet auf Besitzer: nichts
@@ -15,5 +15,5 @@ Teile: Rennen | 100 | nachgemessen, 2,5 m/s, noch nicht eingebaut
 Teile: Springen | 100 | nachgemessen, noch nicht eingebaut
 Teile: Rolle und Salto | 100 | nachgemessen
 Teile: Aufstehen an Kanten | 100 | nachgemessen, Stufe 39 von 40, Rampe 37 von 40
-Teile: Einbau ins Labor | 80 | Kunststücke, Labor nach sim-68
+Teile: Einbau ins Labor | 90 | Tests laufen, dann auf den Stand von sim-68
 Teile: Wanderwagen ziehen | 0 | wartet auf sim-68
