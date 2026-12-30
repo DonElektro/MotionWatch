@@ -366,7 +366,7 @@ func _run() -> void:
 	hl.test_touch = 0
 	await wait(0.2)
 	hl.control({"do": "fahren", "v": 1.0, "r": 0.0})
-	await wait(6.0)
+	await _schritte(720)                                 # 6 s Physik, unabhängig vom Tempo des Rechners
 	var weg := Vector2(hl.robo.model.com().x - start.x, hl.robo.model.com().z - start.z).length()
 	print("  in der Halle gefahren: %.2f m, %s" % [weg, hl.robo.info()])
 	ok("Roboter fährt in der Halle (%.2f m)" % weg, weg > 0.05)
@@ -411,7 +411,7 @@ func _run() -> void:
 	hl.robo.versetzen(Transform3D(hl.robo.start_xf.basis, aw))
 	await wait(0.5)
 	var s2: Vector3 = hl.robo.model.com()
-	await wait(6.0)
+	await _schritte(720)
 	var e2: Vector3 = hl.robo.model.com()
 	var tv: Vector3 = b.V(e2)
 	var gh := Bt.H(tv.x, tv.z)
