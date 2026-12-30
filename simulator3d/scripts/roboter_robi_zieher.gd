@@ -14,7 +14,7 @@ extends RefCounted
 ## und Gang, Schritte, Fangpunkt rechnen unverändert weiter. Ohne Wagen ist F = 0: dann ist alles wie in roboter_robi_bewegung.gd.
 ##
 ## Loslassen, Sturz: w.loslassen() (Motoren aus, der Wagen bremst sanft). Er steht auf (roboter_robi_aufstehen.gd) und bleibt dort.
-## Ankuppeln: er geht zur Kugel zurück (WEGE, um den Wagen herum), dann zieht ein Seil am Gurt die Kugel herauf (Kraft auf beide gegengleich).
+## Ankuppeln: er geht zur Kugel zurück, wenn nötig um den Wagen herum, dann zieht ein Seil am Gurt die Kugel herauf (Kraft auf beide gegengleich).
 ## Kein Rennen, keine Sprünge am Wagen. Alles in den Massen des kleinen Wagens; 2 × / 4 ×: Sicht (wie roboter_robi_masse.gd).
 
 const MODELL = preload("res://scripts/roboter_robi_modell.gd")
@@ -28,9 +28,12 @@ const V_VOR := 0.85                    # m/s höchstens (ohne Wagen 1.0): schnel
 const V_ZURUECK := 0.5
 const ZUG_MAX := 260.0                 # N im Mittel eines Doppelschritts: mehr zieht oder hält er nicht (die Figur 300)
 const LANGSAM := [50.0, 130.0]         # N: zwischen diesen Kräften geht er von V_VOR auf V_UNEBEN zurück
+const V_UNEBEN := 0.45                 # m/s: vor Rampen, Kuppen und Stufen, mit viel Zug, in engen Kurven
+const WEITSICHT := 1.8                 # m
 const KURVE := 0.6                     # rad/s: so eng dreht er noch, dann mit V_UNEBEN
 const HAENGT_S := 0.6                  # s: so lange zieht er an einem Wagen, der nicht folgt, dann bleibt er stehen
-var TAU_F := 0.05                    # s: so glättet er die gemessene Kraft
+const TAU_HANG := 0.15                 # s: Neigung des Wagens
+const TAU_F := 0.05                    # s: letzte Glättung
 const IM_ROBI := 1.0 / 30.0            # 1/kg: so leicht gibt er an der Kupplung nach (für die Feder der Deichsel, sie rechnet implizit)
 const LIEGT_S := 0.6                   # s nach dem Sturz, dann steht er auf
 const SEIL_V := 0.25                   # m/s: so schnell zieht das Seil die Kugel zum Gurt
@@ -48,25 +51,10 @@ class Gang extends BEWEGUNG:
 	## die Regelung von Robi, dazu die Gegenkraft der Füsse zur Deichsel
 	var kraft := Vector3.ZERO              # N, geglättet: die Deichsel auf Robi
 	var _last := {-1: 0.0, 1: 0.0}
-	var RATE := 0.45
-	var besch := 0.0                       # m/s²: so ändert er gerade sein Tempo
-	var neigen := 0.0                      # rad: so weit neigt er das Becken nach vorne …
-	var beugen := 0.0                      # … und dazu den Rumpf in der Taille
 
 	func _standbeine(c: Vector3, v: Vector3, xi: Vector3, p_soll: Vector3, xi_soll: Vector3, last: Dictionary, P: Transform3D, H: Basis) -> void:
 		_last = last                                           # (the share is still changed in there while he stands)
-		super._standbeine(c, v, xi, p_soll, xi_soll, last, P * Transform3D(Basis(Vector3.BACK, neigen), Vector3.ZERO), H)
-
-	func step(dt: float) -> void:
-		var alt := ist_v
-		super.step(dt)
-		if phase != "stand" and grund == "":                   # a wagon hangs on him: he changes his speed more gently
-			ist_v.x = clampf(ist_v.x, alt.x - RATE * dt, alt.x + RATE * dt)
-		besch = lerpf(besch, (ist_v.x - alt.x) / dt, dt / (0.1 + dt))
-
-	func _haltung(dt: float) -> void:
-		super._haltung(dt)
-		m.servos[m.servo_index("tk")]["target"] = -rad_to_deg(beugen)
+		super._standbeine(c, v, xi, p_soll, xi_soll, last, P, H)
 
 	func _momente(s: int, f: Vector3, wo: Vector3, my: float) -> void:
 		super._momente(s, f - kraft * float(_last[s]), wo, my)
@@ -85,28 +73,20 @@ var stuerze := 0
 var f_robi := Vector3.ZERO             # N: Deichsel auf Robi, dieser Schritt (Prüfung: = − f_wagen)
 var f_wagen := Vector3.ZERO
 var _t := 0.0
-var _puffer: Array = []
+var _hang := Vector3.ZERO              # N: der Teil der Deichselkraft, den die Neigung des Wagens schon jetzt sagt
+var _puffer: Array = []                # die übrige Kraft der letzten zwei Schritte
 var _summe := Vector3.ZERO
-var _hang := Vector3.ZERO
-var RATE := 0.45
 var _nr := 0
-var V_UNEBEN := 0.45
-var WEITSICHT := 1.8
-var FREI := 0.0
-var SCHNELL := 1.0
-var FENSTER := 1.0
-var N_BECKEN := 0.0
-var N_RUMPF := 0.0
 var haengt := 0.0                      # ≠ 0: der Wagen folgt nicht (Vorzeichen = Richtung), er wartet auf einen anderen Befehl
 var kein_weg := false                  # er kam nicht bis zur Deichsel
 var _will := false                     # ankuppeln, sobald er steht
-var _da := false
+var _da := false                       # er steht vor der Kugel
 var _weg_t := 0.0
 var _haengt_t := 0.0
 var _v_mittel := 0.0
-var _seil_t := 0.0
 var _seil := Vector3.ZERO              # so weit ist die Kugel noch vom Gurt weg (Ankuppeln)
-var _neu := 3
+var _seil_t := 0.0
+var _neu := 3                          # so viele Schritte lang wird der Boden unter ihm neu gesucht
 
 
 func _init(wagen) -> void:
@@ -231,6 +211,9 @@ func _melden() -> void:
 	if zustand in ["liegt", "steht_auf", "bleibt_liegen"]:
 		var c: Vector3 = sicht.com()
 		w.fig_pos = Vector3(c.x, minf(a.y, b.y), c.z)
+		if c.y < w._xf().origin.y - 6.0 and zustand != "bleibt_liegen":      # over the edge of the floor: nobody gets up down there
+			auf = null
+			zustand = "bleibt_liegen"
 	w.fig_yaw = yaw()
 	w.fig_v = lerpf(w.fig_v, (sicht.com_tempo() as Vector3).dot(w._vor()), 0.05)
 	w.fig_wz = gang.ist_v.y
@@ -323,8 +306,6 @@ func _weg_zur_deichsel(dt: float) -> Vector3:
 
 func _befehl(dt: float) -> Vector3:
 	"""(vor, drehen, seitwärts): the same rules as for the figure (roboter_fahrzeug_wagen.gd _figur_step), slower"""
-	if FREI > 0:
-		return Vector3(w.geh_v, w.geh_wz, 0)
 	if zustand == "kommt" and not w.hold:
 		return _weg_zur_deichsel(dt)
 	if w.angekuppelt and _seil != Vector3.ZERO and not w.hold:      # back under the ball
@@ -361,34 +342,28 @@ func _befehl(dt: float) -> Vector3:
 
 
 func _kraft_kennen(dt: float) -> void:
-	"""die gemessene Deichselkraft, geglättet -> Gegenkraft der Füsse und Vorlage"""
-	var a := dt / (TAU_F + dt)
+	"""die gemessene Deichselkraft -> Gegenkraft der Füsse (gang.kraft) und Vorlage (sicht.versatz).
+	Sie schwingt mit jedem Schritt um ±300 N, weil 105 kg an ihm hängen. Gleicht er das sofort aus, schaukelt es sich auf (gemessen:
+	mit 0.1 s Glättung fällt er in der Ebene nach 5 bis 10 s, mit dem Mittel über einen Doppelschritt nicht). Darum das Mittel über einen Doppelschritt; nur
+	was der Neigungsmesser des Wagens sagt (Anfang und Ende einer Rampe), weiss er sofort."""
 	var f := f_robi if w.angekuppelt else Vector3.ZERO
-	# what the slope of the wagon says already now (the measured force swings with every step and has to be averaged)
 	var fwd: Vector3 = w._xf().basis.x
 	var hang: float = w._gew * fwd.y if w.angekuppelt and not w.wird_angehoben() else 0.0
-	hang *= 1.0 - (w.hilfe_anteil() if hang > 0.0 else w.BREMS_ANTEIL)
-	gang.RATE = RATE
-	_hang = _hang.lerp(-fwd * hang * SCHNELL, dt / (0.15 + dt))
+	hang *= 1.0 - (w.hilfe_anteil() if hang > 0.0 else w.BREMS_ANTEIL)       # (that much is left for him)
+	_hang = _hang.lerp(-fwd * hang, dt / (TAU_HANG + dt))
 	f -= _hang
-	if FENSTER > 0.0:
-		_puffer.append(f)
-		_summe += f
-		var n := int(FENSTER * (gang.T_ss + gang.T_ds) * 2.0 / dt)
-		while _puffer.size() > n:
-			_summe -= _puffer.pop_front()
-		f = _summe / _puffer.size()
-	f += _hang
-	gang.kraft = gang.kraft.lerp(f, a)
+	_puffer.append(f)
+	_summe += f
+	var n := int((gang.T_ss + gang.T_ds) * 2.0 / dt)
+	while _puffer.size() > n:
+		_summe -= _puffer.pop_front()
+	gang.kraft = gang.kraft.lerp(_summe / _puffer.size() + _hang, dt / (TAU_F + dt))
+	# the tipping moment of the force about the point where his feet push = weight × lean
 	var F := gang.kraft
-	var c: Vector3 = sicht.com() + sicht.versatz
 	var k: Vector3 = w._xf() * w.kup_lokal()
-	var weg := k - c + sicht.versatz                         # (from where his feet push: the lean is ahead of them)
+	var weg: Vector3 = k - sicht.com()
 	weg.y = k.y - gang._b
 	sicht.versatz = -(Vector3(F.x, 0, F.z) * weg.y - Vector3(weg.x, 0, weg.z) * F.y) / (sicht.total_mass * sicht.schwere())
-	var x: float = sicht.versatz.dot(Vector3(cos(gang.yaw), 0, -sin(gang.yaw)))
-	gang.neigen = clampf(x * N_BECKEN, -0.3, 0.4)
-	gang.beugen = clampf(x * N_RUMPF, -0.3, 0.6)
 
 
 func deichsel_kraft(F: Vector3, wo: Vector3) -> void:
@@ -421,7 +396,9 @@ func _boden_suchen() -> void:
 			if h != null:
 				y = maxf(y, float(h))
 	if y > -INF and absf(y - x.origin.y) > 0.002:
+		var will := _will
 		_stelle(Transform3D(x.basis, Vector3(x.origin.x, y, x.origin.z)))
+		_will = will
 
 
 func _sturz() -> void:
@@ -453,6 +430,10 @@ func losgelassen() -> void:
 	f_robi = Vector3.ZERO
 	f_wagen = Vector3.ZERO
 	_seil = Vector3.ZERO
+	_hang = Vector3.ZERO                                       # nothing pulls any more
+	_puffer = []
+	_summe = Vector3.ZERO
+	haengt = 0.0
 	if zustand == "zieht":
 		zustand = "steht"
 

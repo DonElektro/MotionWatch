@@ -1,12 +1,17 @@
 extends "res://scripts/roboter_fahrzeug_seiten.gd"
 ## Roboter-Labor: das Bedienfeld des Wanderwagens (Besitzer 22.12.2026, Schritt 1) - gleiche fünf Reiter und aufklappbare Gruppen
 ## wie Quad und Mover, die Bauteile und die Gruppen Steuerung, Gelände, Physik, Ansicht und Anzeigen von dort.
-##   Fahren:  Hilfe-Stufe · Gehen (Richtungen, Loslassen, Feststellbremse, Anleitung) · Steuerung
+##   Fahren:  Hilfe-Stufe · Gehen (Wer zieht: Figur | Robi, Richtungen, Loslassen, Feststellbremse, Anleitung) · Steuerung
 ##   Haltung: Schwerpunkt
 ##   Bauen:   Gepäck und Achse (Gepäck, Lage der Achse, Kupplung, Deckel, Massen) · Federn und Dämpfer · Motoren, Bremsen und Akku
 ##   Messen:  Fahrdaten (Deichsel, Kippen, Tempo, Räder) · Akku und Reichweite · Anzeigen
 
 const WG = preload("res://scripts/roboter_fahrzeug_wagen.gd")
+const ZIEHER = preload("res://scripts/roboter_robi_zieher.gd")
+const ANTRIEB_R = preload("res://scripts/roboter_robi_antrieb.gd")     # (nur für die Übersetzung mit Zahlen)
+const WER := [["figur", "Gehende Figur"], ["robi", "Robi"]]
+const ZUSTAND_R := {"kommt": "Robi geht zur Deichsel", "liegt": "Robi ist umgefallen", "steht_auf": "Robi steht auf",
+		"bleibt_liegen": "Robi kommt nicht hoch: «Wieder ankuppeln» stellt ihn neu hin"}
 const GRUPPEN_W := [["kraft", "Grösse und Power-Mode", "fahren"], ["fz_hilfe", "Hilfe-Stufe", "fahren"], ["fz_fahren", "Gehen", "fahren"], ["steuerung", "Steuerung", "fahren"],
 		["fz_schwerpunkt", "Schwerpunkt", "haltung"],
 		["fz_form", "Gepäck und Achse", "bauen"], ["fz_federn", "Federn und Dämpfer", "bauen"], ["fz_antrieb", "Motoren, Bremsen und Akku", "bauen"],
@@ -20,6 +25,7 @@ const ANLEITUNG_W := [
 	"Lage der Achse: weiter hinten = mehr Gewicht an der Hüfte, aber der Wagen hebt dich bergauf nicht an. Weiter vorne = leichter in der Ebene, am steilen Hang zieht die Deichsel nach oben.",
 	"Kippen: der Wagen ist nur 60 cm breit. Quer an einem steilen Hang (ab etwa 20°) kippt er mit hohem Gepäck um – die Kipp-Reserve in den Fahrdaten warnt vorher.",
 	"Controller: linker Stick = abbiegen, R2 (RT) = gehen, L2 (LT) = anhalten und dann rückwärts, Steuerkreuz hoch / runter = Gehtempo, R1 / L1 (RB / LB) = Hilfe-Stufe.",
+	"Wer zieht: die Figur geht immer genau, wie du steuerst. Robi hält sich beim Ziehen selbst im Gleichgewicht, die Deichsel zieht und schiebt wirklich an ihm. Stürzt er oder lässt er los, bremst der Wagen sanft. Er steht auf und geht mit «Wieder ankuppeln» zur Deichsel zurück.",
 	"Akku: die Verluste in Motor, Regler, Akku und Elektronik sind mitgerechnet. Die Hochrechnung zeigt, für wie viele Höhenmeter ein voller Akku reicht.",
 ]
 
@@ -27,6 +33,7 @@ const ANLEITUNG_W := [
 func bauen(l) -> void:
 	lab = l
 	w = {}
+	lab.model.robi_erlaubt = true                       # (only in the lab: in the cave and in the valley the figure pulls)
 	for g in GRUPPEN_W:
 		lab.gruppe(g[0], g[1], g[2])
 	lab._page_kraft(lab.gruppe("kraft"))
@@ -65,6 +72,15 @@ func _hilfe(pg: VBoxContainer) -> void:
 
 func _gehen(pg: VBoxContainer) -> void:
 	pg.add_child(UI.small(T.t("W / S gehen vor / zurück · A / D oder Q / E abbiegen · Leertaste Stopp. Klick in die Welt = die Figur geht dorthin.")))
+	pg.add_child(UI.small(T.t("Wer zieht")))
+	var hw := HBoxContainer.new()
+	hw.add_theme_constant_override("separation", 4)
+	pg.add_child(hw)
+	for i in WER.size():
+		var bw: Button = lab._button(hw, T.t(WER[i][1]), func(): lab.set_shape("zieher", float(i)))
+		bw.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		w["wer_%d" % i] = bw
+	w["wer_info"] = _zeile(pg)
 	var gr := GridContainer.new()
 	gr.columns = 3
 	gr.add_theme_constant_override("h_separation", 4)
@@ -140,13 +156,28 @@ func _akku(pg: VBoxContainer) -> void:
 
 
 # ---- auffrischen ---------------------------------------------------------------------------------------------------------------
+func robi_text() -> String:
+	"""was Robi an der Deichsel gerade macht oder warum er steht; "" = nichts Besonderes"""
+	var z = lab.model.zieher
+	if z == null:
+		return ""
+	if ZUSTAND_R.has(z.zustand):
+		return T.t(ZUSTAND_R[z.zustand])
+	if lab.model.angekuppelt and lab.model.wird_angehoben():
+		return T.t("Robi zieht die Deichsel herauf")
+	return ANTRIEB_R.uebersetzt(T, z.grund())
+
+
 func _deichsel_text() -> String:
 	var m = lab.model
+	var ro := robi_text()
+	if ro != "" and not m.angekuppelt:
+		return ro + " · " + T.t("Losgelassen – Motoren aus, die Bremsen halten")
 	if not m.angekuppelt:
 		return T.t("Losgelassen – Motoren aus, die Bremsen halten")
 	var z: float = m.zug
 	var a := (T.t("Zug %.0f N (%.1f kg)") if z >= 0.0 else T.t("Druck %.0f N (%.1f kg)")) % [absf(z), absf(z) / 9.81]
-	return a + " · " + T.t("Gewicht an der Deichsel %.1f kg") % (float(m.stuetzlast) / 9.81)
+	return (ro + " · " if ro != "" else "") + a + " · " + T.t("Gewicht an der Deichsel %.1f kg") % (float(m.stuetzlast) / 9.81)
 
 
 func _akku_kurz() -> String:
@@ -187,6 +218,11 @@ func auffrischen() -> void:
 			lab._paint_btn(b3, lab.fz_ort == "fz_" + e[0])
 	for i in WG.KUPPLUNGEN.size():
 		lab._paint_btn(w["kup_%d" % i], int(roundf(float(m.p["kupplung"]))) == i)
+	for i in WER.size():
+		lab._paint_btn(w["wer_%d" % i], int(roundf(float(m.p["zieher"]))) == i)
+	(w["wer_info"] as Label).visible = float(m.p["zieher"]) >= 0.5
+	(w["wer_info"] as Label).text = T.t("Robi geht mit dem Wagen höchstens %s m/s, rückwärts %s m/s, in engen Kurven, an Rampen und mit viel Zug langsamer. Er zieht höchstens rund %d N. Wird es zu schwer, bleibt er stehen.") % [
+			str(ZIEHER.V_VOR), str(ZIEHER.V_ZURUECK), int(ZIEHER.ZUG_MAX)]
 	lab.set_text(w["los"], T.t("Loslassen / Sturz") if m.angekuppelt else T.t("Wieder ankuppeln"))
 	(w["fest"] as CheckButton).set_pressed_no_signal(m.feststell)
 	(w["deckel"] as CheckButton).set_pressed_no_signal(m.deckel_offen)
