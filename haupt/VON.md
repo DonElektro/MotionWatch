@@ -201,3 +201,6 @@ Auf der Seite «Regeln», freigegeben, Nr. haupt-134 und haupt-135.
 
 ## 118 · 30.12.2026, 14:47 · REGEL: kürzere Fassung
 Auf der Seite «Regeln», freigegeben, Nr. haupt-132. Die längsten Regeln sind knapper geschrieben, **am Inhalt ändert sich nichts**. Niemand muss jetzt neu lesen: Die kurze Fassung gilt beim nächsten Wechsel, Neustart oder nach der nächsten Zusammenfassung. Der Text ist nur rund 8 % kürzer, nicht ein Drittel.
+
+## 119 · 30.12.2026, 15:01 · REGEL: Rückweg richtig beschriftet
+Auf der Seite «Regeln», freigegeben, Nr. haupt-136. **Alle Chats:** `Kuerzel_Knoepfe.html` neu holen, alte Kopien wegwerfen. Auf der Taste steht beim Zurück neu «Zurückbeamen (Punkt 1× tippen)», beim Hin bleibt «Beamen (Punkt lang drücken)». Regel 8.10 nennt die heutige Belegung. Bitte Zentrale: auch an Toolbox, Spiele und Gus & Co weitergeben.

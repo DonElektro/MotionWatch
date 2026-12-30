@@ -1,8 +1,8 @@
-Zeit: 30.12. 14:52
+Zeit: 30.12. 15:01
 Teil: Bau-Chats überwachen
 Ampel: 🟢
 Prozent: 100
-Macht gerade: überwacht Simulator, Robi und MoveEye, der Chat Expedition läuft
+Macht gerade: überwacht Simulator, Robi, MoveEye und Expedition
 Fertig: offen, sim-68 kommt 15:00–20:00
 Assistenten: 0
 Wartet auf Besitzer: nichts
@@ -13,7 +13,7 @@ Danach: sim-68 als nächste Sim-Version vorbereiten, kopf_chip_test kommt mit
 Zusammengefasst: 1
 Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und haupt-132 bis haupt-136
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
-Teile: Rückweg richtig beschriften | 90 | 15:00–15:10
+Teile: Rückweg richtig beschriften | 100 | 30.12. 15:01
 Teile: Chat Expedition, Wechsel ab 2 | 100 | 30.12. 14:05
 Teile: Kürzere Regeln | 100 | 30.12. 14:47
 Teile: Büro von selbst aktuell | 100 | 30.12. 13:48
