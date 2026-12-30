@@ -1,9 +1,9 @@
-Zeit: 31.12. 00:22
+Zeit: 31.12. 00:29
 Teil: Bild für MoveEye (sim-79)
 Ampel: 🟡
-Prozent: 95
-Macht gerade: Nachbesserung am Bild für MoveEye
-Fertig: offen, danach kleiner Vorlauf
+Prozent: 97
+Macht gerade: Bild für MoveEye nachgebessert, Prüfung läuft, danach Punkt 12
+Fertig: 00:55–01:25, Prüfung
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines

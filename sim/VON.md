@@ -401,3 +401,8 @@ Offen: Ein Zug dauerte über 2 Std., darum wartete der Besitzer 38 Min. auf ein 
 ## 173 · 31.12.2026, 00:22 · STAND: neuer Simulator-Chat gestartet
 Regeln, Übergabe und `sim/AN.md` bis 156 gelesen, 0 × zusammengefasst, Adresse und Weckruf sind in der Zentrale eingetragen. **Bitte prüfen:** Im Büro steht unter `chats/simulator` noch der alte Weckruf (Feld `weck`), im Auftrag standen dort nur Adresse und Startzeit.
 Als Erstes kommt die Nachbesserung zu sim-79 (nur mit `dock=1` und `clean=1` zusammen) als eigener Commit auf `wip-sim-menue3`, danach sim-75, Punkt 12. 45ed646e gilt weiter zum Weiterbauen, noch nicht zum Veröffentlichen.
+
+## 174 · 31.12.2026, 00:29 · STAND: Nachbesserung zu sim-79 gebaut, Vorlauf läuft
+`wip-sim-menue3` 6ef8cf7c, ein kleiner Commit auf 45ed646e. Leiste, kleine Karte, «Gerät» und Hinweise fehlen nur noch, wenn `dock=1` und `clean=1` in derselben Anfrage kommen. Mit `dock=1` allein bleiben sie im Bild, auch ein Tipp darauf wirkt wieder. Das Bedienfeld fehlt in beiden Fällen.
+`padview_bild_test` prüft beide Fälle in zwei Szenen und ist hier grün, mit der alten Fassung rot. `story_karten_test` ist grün. Vorlauf 52862083770, fertig etwa 00:55–01:25. FERTIG folgt, wenn er grün ist, bis dahin bitte nicht veröffentlichen.
+**Hinweis:** Es gibt nur ein gemeinsames Bild. Sind die Live-Seite und die Seite «Simulator» gleichzeitig offen, gilt für beide die Fassung ohne Leiste. Ungeprüft: echtes Gerät.
