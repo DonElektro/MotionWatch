@@ -360,9 +360,9 @@ func _zug() -> String:
 		return ""
 	# hat der letzte Zug nichts gebracht (er hängt fest), kommt jetzt der andere
 	if zug_alt != "":
-		gesperrt = "" if (rad_to_deg(x.angle_to(zug_x)) > 6.0 if zug_alt == "drehen" else flach(p - zug_p).length() > 0.12) else zug_alt
+		gesperrt = "" if (rad_to_deg(x.angle_to(zug_x)) > 14.0 if zug_alt == "drehen" else flach(p - zug_p).length() > 0.15) else zug_alt
 		nutzlos += int(gesperrt != "")
-		if nutzlos > 3:                                        # kommt nicht vom Fleck: es hier versuchen
+		if nutzlos > 2:                                        # kommt nicht vom Fleck: es hier versuchen
 			return ""
 	zug_x = x
 	zug_p = p
