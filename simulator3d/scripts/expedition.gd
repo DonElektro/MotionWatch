@@ -51,6 +51,7 @@ var bahn: Node3D = null                # die Seilbahn, solange der Auftrag läuf
 var _faehrt := false                   # gerade auf der Seilbahn
 var ziel_n: Node3D = null              # Abladeplatz
 var tafel_n: Node3D = null             # die Tafel an der Wand der Halle
+var _abgeliefert: Array = []           # Ladung und Rost bleiben am Ziel liegen, bis der nächste Auftrag beginnt
 var teil_n: Node3D = null              # verdienter Gepäckträger am Roboter
 var _teil_m = null                     # an diesem Modell
 var _pause := 0.0                      # s nach dem Umsetzen: noch nichts werten
@@ -105,6 +106,10 @@ func starten(id: String) -> bool:
 	if not startbar(id):
 		return false
 	beenden()
+	for n in _abgeliefert:
+		if is_instance_valid(n):
+			n.queue_free()
+	_abgeliefert = []
 	_weg = A.WEGE[id]
 	aktiv = id
 	fehler = 0
@@ -240,6 +245,7 @@ func _hinstellen() -> void:
 	var r = robo()
 	r.stop_all()
 	r.versetzen(_gut["xf"])
+	r._cam_ok = false                                    # die Kamera springt mit
 	_s = float(_gut["s"])
 	_pause = 1.0
 	_liegt_t = 0.0
@@ -280,18 +286,32 @@ func _ladeflaeche() -> void:
 	"""wo die Ladung steht: oben auf dem Körper, bei Robi am Rücken; Grösse nach der Breite des Körpers"""
 	var rb := traeger()
 	var inv := rahmen().orthonormalized().affine_inverse()
-	var box := AABB()
-	var erst := true
+	var kisten: Array = []
 	for c in rb.get_children():
 		if c is CollisionShape3D and c.shape != null:
-			var bb: AABB = inv * (c as CollisionShape3D).global_transform * c.shape.get_debug_mesh().get_aabb()
-			box = bb if erst else box.merge(bb)
-			erst = false
-	_mass = clampf(box.size.z / 0.44, 0.3, 4.0)
+			kisten.append(inv * (c as CollisionShape3D).global_transform * c.shape.get_debug_mesh().get_aabb())
+	if kisten.is_empty():
+		return
+	kisten.sort_custom(func(p, q): return p.size.x * p.size.z > q.size.x * q.size.z)
+	var deck: AABB = kisten[0]                           # das grösste Teil von oben gesehen, ein Mast zählt nicht
 	if robo().ist_robi():
-		_platz = Vector3(box.position.x - 0.16 * _mass, box.position.y + box.size.y * 0.35, box.get_center().z)
-	else:
-		_platz = Vector3(box.get_center().x, box.end.y + 0.005, box.get_center().z)
+		_mass = clampf(deck.size.z / 0.44, 0.3, 4.0)
+		_platz = Vector3(deck.position.x - 0.16 * _mass, deck.position.y + deck.size.y * 0.35, deck.get_center().z)
+		return
+	var hinten := deck.position.x
+	var vorne := deck.end.x
+	var oben := deck.end.y
+	for k in kisten.slice(1):
+		if k.end.y > deck.end.y + 0.02 and k.size.x * k.size.z > 0.35 * deck.size.x * deck.size.z:
+			oben = maxf(oben, k.end.y)                   # ein breiter Aufbau trägt mit
+		elif k.end.y > deck.end.y + 0.1:                 # Mast oder Arm: die Ladung kommt auf die längere freie Seite
+			if k.get_center().x > (hinten + vorne) * 0.5:
+				vorne = minf(vorne, k.position.x)
+			else:
+				hinten = maxf(hinten, k.end.x)
+	_mass = clampf(minf(deck.size.z / 0.42, (vorne - hinten) / 0.40), 0.25, 4.0)
+	_platz = Vector3((hinten + vorne) * 0.5, oben + 0.005, deck.get_center().z)
+	print_verbose("Expedition Ladefläche %s Massstab %.2f" % [_platz, _mass])
 
 
 # ---- jeder Schritt ---------------------------------------------------------------------------------------------------------
@@ -312,13 +332,13 @@ func _physics_process(dt: float) -> void:
 
 
 func _halle_tick() -> void:
-	"""die Tafel hängt links neben dem Gang, solange die Halle gebaut ist"""
+	"""die Tafel hängt zwischen Gang und Werkbank, solange die Halle gebaut ist"""
 	if hl.innen_n == null or not is_instance_valid(hl.innen_n):
 		tafel_n = null
 	elif tafel_n == null or not is_instance_valid(tafel_n):
 		laden()
 		tafel_n = TEILE.wandtafel(fertig)
-		tafel_n.transform = Transform3D(Basis(Vector3.UP, PI / 2), Vector3(hl.GANG_L + 0.05, 1.65, -3.2))
+		tafel_n.transform = Transform3D(Basis(Vector3.UP, PI / 2), Vector3(hl.GANG_L + 0.05, 1.65, 2.9))
 		hl.innen_n.add_child(tafel_n)
 
 
@@ -414,6 +434,14 @@ func _geschafft() -> void:
 		fertig.append(id)
 		_speichern()
 	var h := int(round(last.heil * 100.0)) if last != null else -1
+	if last != null and ziel_n != null:
+		var kiste := LAST.new()
+		ziel_n.add_child(kiste)
+		kiste.bauen(last.art)
+		kiste.position = Vector3(0, 0.16, 0.1)
+		kiste.scale = Vector3.ONE * 1.6
+		_abgeliefert = [ziel_n]
+		ziel_n = null
 	if tafel_n != null and is_instance_valid(tafel_n):
 		tafel_n.queue_free()                             # mit dem neuen Haken
 	tafel_n = null

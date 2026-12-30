@@ -49,8 +49,8 @@ func bauen(bt_, oben: Vector2, unten: Vector2, breite: float) -> void:
 	for s in [-1.0, 1.0]:
 		_quader(Vector3(_breite * 1.35, 0.1, 0.05), Vector3(0, 0.02, s * _breite * 0.5), orange, platte)
 		for x in [-1.0, 1.0]:
-			_stab(Vector3(x * _breite * 0.66, 0.0, s * _breite * 0.5), Vector3(0, HOCH - 0.7, 0), 0.018, stahl, platte)
-	_quader(Vector3(0.7, 0.16, 0.14), Vector3(0, HOCH - 0.62, 0), orange, platte)
+			_stab(Vector3(x * _breite * 0.66, 0.0, s * _breite * 0.5), Vector3(0, HOCH - 0.95, 0), 0.018, stahl, platte)
+	_quader(Vector3(0.7, 0.16, 0.14), Vector3(0, HOCH - 0.87, 0), orange, platte)
 	stellen(0.0)
 
 
@@ -110,7 +110,7 @@ func stellen(f: float) -> void:
 	var i := mini(int(x), TEILE - 1)
 	var p := _seil[i].lerp(_seil[i + 1], x - i)
 	var d := _seil[TEILE] - _seil[0]
-	platte.transform = Transform3D(Basis(Vector3.UP, atan2(-d.z, d.x)), p - Vector3(0, HOCH - 0.05, 0))
+	platte.transform = Transform3D(Basis(Vector3.UP, atan2(-d.z, d.x)), p - Vector3(0, HOCH - 0.3, 0))
 
 
 func schritt(dt: float) -> bool:
