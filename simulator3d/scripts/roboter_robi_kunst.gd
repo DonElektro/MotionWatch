@@ -10,14 +10,14 @@ const ROLLE := [
 	["kommt auf die Füsse", 0.30, 0.0, 1.30, {"hy": 110.0, "kn": -135.0, "fk": 35.0, "tk": -55.0, "sk": 70.0, "sx": 5.0, "el": 10.0, "ah": 0.0}],
 ]
 # nach der Rolle: Schwerpunkt über den Sohlen einfangen (Höhe m, Feder 1/s², Dämpfung 1/s, Rumpf °, ab dieser Lage des Fangpunkts m)
-var FANG := {"h": 0.52, "k": 40.0, "d": 12.0, "neig": -40.0, "mo": 200.0, "ab": -0.05, "sk": 60.0, "tk": -35.0}
+var FANG := {"h": 0.52, "k": 40.0, "d": 12.0, "neig": -5.0, "mo": 200.0, "ab": -0.05, "sk": 60.0, "tk": -35.0}
 # Salto rückwärts: [Wert, Schrittweite beim Suchen, kleinster, grösster]
 const SALTO := {
 	"duck_t": [0.50, 0.1, 0.3, 0.9], "duck_h": [0.66, 0.05, 0.5, 0.85], "duck_neig": [-40.0, 10.0, -70.0, 0.0], "duck_tk": [-10.0, 8.0, -50.0, 10.0], "arm_ab": [-50.0, 15.0, -110.0, 20.0],
 	"stoss_a": [28.0, 4.0, 12.0, 45.0], "stoss_x": [0.10, 0.02, -0.08, 0.12], "stoss_vx": [0.6, 0.2, -1.2, 1.8], "stoss_kn": [-18.0, 5.0, -50.0, -5.0], "stoss_tk": [5.0, 8.0, -40.0, 20.0],
 	"arm_auf": [150.0, 15.0, 40.0, 179.0],
 	"zug_hy": [110.0, 10.0, 40.0, 119.0], "zug_kn": [-125.0, 10.0, -139.0, -50.0], "zug_tk": [-40.0, 10.0, -60.0, 15.0], "zug_sk": [70.0, 20.0, -60.0, 170.0], "zug_el": [60.0, 20.0, 0.0, 130.0],
-	"auf_k": [5.0, 0.8, 1.0, 12.0], "auf_dreh": [320.0, 15.0, 240.0, 400.0],
+	"auf_k": [5.0, 0.8, 1.0, 12.0], "auf_dreh": [320.0, 15.0, 240.0, 400.0], "auf_rest": [0.40, 0.05, 0.2, 0.9],
 	"lande_h": [0.86, 0.04, 0.6, 0.97], "lande_x": [0.04, 0.03, -0.25, 0.3], "lande_tk": [-15.0, 10.0, -60.0, 10.0], "lande_sk": [40.0, 20.0, -60.0, 160.0],
 	"feder_h": [0.72, 0.05, 0.5, 0.95], "feder_k": [60.0, 15.0, 10.0, 200.0], "feder_d": [12.0, 3.0, 3.0, 30.0], "feder_neig": [-25.0, 8.0, -60.0, 0.0],
 }
@@ -238,7 +238,7 @@ func _salto() -> void:
 			var fall: float = c.y - _grund(c) - w("lande_h")
 			var rest: float = (v.y + sqrt(maxf(v.y * v.y + 2.0 * auf.G * fall, 0.0))) / auf.G
 			gemessen["drall"] = _drall()
-			if t > 0.12 and (dreh + rad_to_deg(_drall() / w("auf_k")) * rest > w("auf_dreh") or rest < 0.16 or _beruehrt()):
+			if t > 0.12 and rest < w("auf_rest") and (dreh + rad_to_deg(_drall() / w("auf_k")) * rest > w("auf_dreh") or rest < 0.16 or _beruehrt()):
 				_merke()
 				_neu("strecken", "streckt sich zum Landen")
 		"strecken":

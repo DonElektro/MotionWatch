@@ -25,6 +25,7 @@ var sigma := 0.3
 var wurf := []
 var schritte := []
 var gen := 0
+var top := 1e9
 var _log := 0.0
 
 
@@ -64,6 +65,9 @@ func _setze(r: Dictionary, z: RandomNumberGenerator, nr: int) -> void:
 	var b = B.new(m)
 	b.stell_auf()
 	var k = K.new(m)
+	for q: String in par:                                       # f_h=0.5 …: Werte fürs Fangen nach der Rolle, s_…: ein Wert des Saltos
+		if q.begins_with("f_"):
+			k.FANG[q.substr(2)] = float(par[q])
 	r.clear()
 	r.merge({"m": m, "b": b, "k": k, "art": "stand", "t": 0.0, "ab": 0.6 + z.randf() * 0.3, "ok": false, "direkt": false, "nah": 9.0, "phi": 0.0, "dauer": 0.0, "kopf": 0.0,
 			"stoss": Vector3(1, 0, 0).rotated(Vector3.UP, z.randf() * TAU) * z.randf() * 12.0 * st, "quer": 0.0, "halt": 0.0, "fremd": 0, "frei": 0.0, "hand": 0.0})
@@ -74,6 +78,10 @@ func _physics_process(dt: float) -> bool:
 		"neu":
 			zustand = "bau"
 			vorlage = _lade()
+			for q: String in par:
+				if q.begins_with("s_"):
+					vorlage = vorlage.duplicate(true)
+					vorlage[q.substr(2)][0] = float(par[q])
 			x0 = _zu_vektor(vorlage)
 			mitte = x0.duplicate()
 			sigma = float(par["sigma"])
@@ -119,7 +127,7 @@ func _verlauf(r: Dictionary, dt: float) -> void:
 	var w := {}
 	for q in ["hyl", "knl", "fkl", "tk", "skl", "ell", "ah"]:
 		w[q] = int(m.servos[m.servo_index(q)]["angle"])
-	print("%.2f %-20s phi %4.0f h %.3f v %.2f/%.2f nah %.2f  %s %s" % [k.zeit, k.phase, k.phi, m.com().y, m.com_tempo().dot(k.vorn), m.com_tempo().y, r["nah"], str(w), str(sp)])
+	print("%.2f %-20s phi %4.0f h %.3f v %.2f/%.2f xi %.2f/%.2f sohlen %s%s neig %.0f  %s %s" % [k.zeit, k.phase, k.phi, m.com().y, m.com_tempo().dot(k.vorn), m.com_tempo().y, k._xi().dot(k.vorn), k._xi().dot(k.vorn.cross(Vector3.UP)), int(k.auf._sohle_auf(-1)), int(k.auf._sohle_auf(1)), k._becken_neigung(), str(w).replace("\"", ""), str(sp).replace("\"", "")])
 
 
 func _baue() -> void:
@@ -172,7 +180,7 @@ func _schritt(r: Dictionary, dt: float) -> void:
 					r["ok"] = true
 					r["art"] = "fertig"
 			_miss(r, k, m)
-			if par["suche"] == "1" and r["art"] == "kunst":      # aussichtslos: nicht weiter rechnen
+			if par["suche"] == "1" and r["art"] == "kunst" and k.art == "folge":      # aussichtslos: nicht weiter rechnen
 				r["still"] = r.get("still", 0.0) + dt if m.com_tempo().length() < 0.08 else 0.0
 				if r["still"] > 0.25 and k.zeit > 1.0 or k.zeit > 2.2 and k.phi < 120.0 and par["was"] == "rolle" or k.phi < r["phi"] - 40.0 and par["was"] == "rolle":
 					r["art"] = "fertig"
@@ -194,7 +202,7 @@ func _miss(r: Dictionary, k, m) -> void:
 			r["halt"] += 1.0 / 120.0
 		if r["fremd"] == 0 and k.direkt:                       # nur die Füsse dürfen den Boden berühren
 			for b in m.bodies:
-				if b["kind"] != "fuss" and PhysicsServer3D.body_get_direct_state((b["rb"] as RigidBody3D).get_rid()).get_contact_count() > 0:
+				if not b["kind"] in ["fuss", "knoechel"] and PhysicsServer3D.body_get_direct_state((b["rb"] as RigidBody3D).get_rid()).get_contact_count() > 0:
 					r["fremd"] = 1
 	r["phi"] = maxf(r["phi"], k.phi)
 	r["quer"] = maxf(r["quer"], absf(m.frame_of(m.rumpf).basis.z.y))
@@ -228,7 +236,7 @@ func _kosten(r: Dictionary) -> float:
 			return 4.0 - clampf(float(g.get("v_ab", 0.0)), 0.0, 4.0) * 0.2
 		var d := absf(float(g["dreh_auf"]) - 340.0)
 		return 1.0 + minf(d, 360.0) / 180.0 + (1.0 - minf(r["halt"] / 1.5, 1.0)) + aus
-	var form: float = minf(2.0 * maxf(0.0, r["frei"] - 0.04), 0.6) + 2.0 * maxf(0.0, 0.1 - r["hand"])
+	var form: float = minf(3.0 * maxf(0.0, r["frei"] - 0.02), 0.6) + 1.5 * maxf(0.0, 0.2 - r["hand"])
 	if r["ok"]:
 		return 0.05 * r["dauer"] + 0.1 * r["quer"] + form
 	if r["nah"] < 9.0:
@@ -335,7 +343,11 @@ func _auswerten() -> bool:
 	gen += 1
 	print("%d  steht %d von %d, bestes %.3f, Mitte %.3f, sigma %.3f" % [gen, gut, robis.size(), li[0][0], li[li.size() / 2][0], sigma])
 	if par["aus"] != "":
-		for w in [[par["aus"], mitte], [par["aus"] + ".best", bester]]:
+		var li2 := [[par["aus"], mitte], [par["aus"] + ".best", bester]]
+		if li[0][0] < top:
+			top = li[0][0]
+			li2.append([par["aus"] + ".top", bester])
+		for w in li2:
 			var d := FileAccess.open(w[0], FileAccess.WRITE)
 			d.store_string(var_to_str(_aus_vektor(w[1])[0]))
 	if gen >= int(par["gen"]):
