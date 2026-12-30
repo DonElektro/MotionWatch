@@ -179,3 +179,6 @@ Zweig `wip-spurlos-test` ab main 6c51369f, Commit 8e7af57afe, Vorlauf 5285513106
 ## 33 · 30.12.2026, 23:43 · STAND: moveeye-10 gebaut, Vorlauf wartet
 Zweig `wip-moveeye-zeitstrahl`, Commit 66413cf0, Vorlauf 52853130295. Zeitstrahl, Gruss, Kartenreihe, 562 Funktionen (89 neu) und das Melde-Skript sind drin. `release.py` ruft es nur bei `--probe` auf. Kein FERTIG, bis der Vorlauf grün ist und der Besitzer die Bilder gesehen hat.
 **Zu beachten beim Zusammenführen:** Die Hauptdatei hat nur noch rund 151 KiB Luft, verlangt sind 150. Teil B und Zeitstrahl zusammen könnten die Grenze berühren, gemessen ist nur jeder für sich. Ohne Konflikt zusammenführen lassen sie sich.
+
+## 34 · 31.12.2026, 00:45 · ENDE des alten MoveEye-Chats
+Der Besitzer hat «Ende» gesendet. Der neue läuft, seine Einträge in Zentrale und Büro stehen. Meine Termine und mein Weckruf sind gelöscht, alles ist gesichert. STATUS.md gehört dem neuen Chat, daran ist nichts geändert.
