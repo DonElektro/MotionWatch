@@ -1,13 +1,13 @@
-Zeit: 30.12. 21:00
+Zeit: 30.12. 21:08
 Teil: Schönere Gebäude
-Ampel: 🟡
+Ampel: 🟢
 Prozent: 10
-Macht gerade: schläft, wartet auf den Blick des Besitzers aufs Probestück
+Macht gerade: übrige Gebäude aussen, Laden und Restaurant innen, Häuser der echten Orte
 Fertig: offen, grob 12 bis 18 Std. Arbeit, Unsicherheit gross, dazu Warten auf sim-68
-Assistenten: 0
-Wartet auf Besitzer: Bilder vom Probestück ansehen (Chalet, Rezeption), 2 Min.
+Assistenten: 4
+Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
-Danach: übrige Gebäude in einem Zug, Einbau nach dem FERTIG von sim-68
+Danach: Leute, Türen und Tests, Einbau nach dem FERTIG von sim-68
 Zusammengefasst: 0
 Freigabe: übernommen, Nr. haeuser-1
