@@ -321,8 +321,9 @@ func _aufstehen() -> void:
 
 
 func _uebergeben() -> void:
+	if not _auf.uebergib(b):                              # (not steady yet: he goes on with step())
+		return
 	zustand = ""
-	_auf.uebergib(b)
 	_soll = Vector3.ZERO
 	_ruhe = 99.0
 	_auf = null
