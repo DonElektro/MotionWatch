@@ -44,18 +44,18 @@ const FOLGEN := {
 		["dreht sich auf den Bauch", 0.60, 0.50, false, {"el": 20.0, "fk": -30.0, "hx": 0.0, "hy": 0.0, "hz": 0.0, "kn": -20.0, "sk": 0.0, "sx": 145.0, "sz": 0.0, "tk": 0.0, "tz": 0.0}],
 	],
 	"bauch_auf": [
-		["macht die Arme frei", 0.47, 0.10, false, {"el": 0.0, "fk": -14.8, "hy": -5.8, "kn": -22.5, "sk": -44.7, "sx": 49.0, "tk": 8.3}],
-		["legt sich zurecht", 0.67, 0.20, false, {"ah": 27.3, "el": 25.2, "fk": -12.4, "hx": 3.4, "hy": 4.3, "hz": 14.1, "kn": -17.4, "sk": -7.5, "sx": 143.6, "sz": -4.0, "tk": -13.6, "tz": 5.0}],
-		["zieht die Knie an", 1.94, 0.20, false, {"el": 72.8, "fk": -12.5, "fn": 17.9, "hx": 29.6, "hy": 103.6, "kn": -84.8, "sk": -4.1, "tk": -34.8}],
-		["stützt sich auf", 1.39, 0.30, true, {"el": 62.3, "fk": 9.2, "fn": -3.0, "hx": 13.1, "hy": 64.4, "kn": -133.8, "sk": -35.0, "tk": -44.6}],
-		["drückt sich zurück", 1.22, 0.10, true, {"el": 35.9, "fk": 48.7, "fn": -9.8, "hx": 3.3, "hy": 119.8, "kn": -128.9, "sk": -47.5, "tk": -56.4}],
-		["geht in die Hocke", 1.90, 0.10, true, {"el": 66.1, "fk": 34.4, "fn": -16.0, "hx": 14.7, "hy": 39.2, "kn": -120.6, "sk": 24.6, "sx": 128.8, "tk": -51.0}],
-		["geht in die Hocke", 0.72, 0.00, true, {"el": 0.0, "fk": 40.5, "fn": -14.6, "hx": 6.9, "hy": 93.1, "kn": -131.1, "sk": 61.1, "sx": 127.6, "tk": -56.7}],
+		["macht die Arme frei", 0.42, 0.10, false, {"el": 6.3, "fk": -10.9, "hy": -9.1, "kn": -18.0, "sk": -43.8, "sx": 30.3, "tk": 15.0}],
+		["legt sich zurecht", 0.64, 0.20, false, {"ah": 33.7, "el": 28.2, "fk": -11.7, "hx": 3.7, "hy": 17.7, "hz": 33.4, "kn": -22.0, "sk": -7.1, "sx": 147.2, "sz": -6.3, "tk": -14.1, "tz": 4.8}],
+		["zieht die Knie an", 1.81, 0.20, false, {"el": 70.7, "fk": -17.5, "fn": 24.7, "hx": 35.9, "hy": 86.3, "kn": -84.0, "sk": 10.2, "tk": -22.5}],
+		["stützt sich auf", 1.47, 0.30, true, {"el": 60.5, "fk": -7.5, "fn": -3.7, "hx": 16.3, "hy": 58.1, "kn": -131.7, "sk": -23.5, "tk": -48.1}],
+		["drückt sich zurück", 1.16, 0.10, true, {"el": 45.8, "fk": 49.8, "fn": -6.6, "hx": -6.8, "hy": 115.2, "kn": -134.2, "sk": -55.2, "tk": -56.5}],
+		["geht in die Hocke", 1.85, 0.10, true, {"el": 67.5, "fk": 27.5, "fn": -15.7, "hx": 23.1, "hy": 38.3, "kn": -123.4, "sk": 25.4, "sx": 133.4, "tk": -60.0}],
+		["geht in die Hocke", 0.58, 0.00, true, {"el": 3.2, "fk": 46.0, "fn": -13.0, "hx": 8.8, "hy": 86.1, "kn": -119.8, "sk": 58.0, "sx": 117.6, "tk": -52.0}],
 	],
 	"drehen": [
-		["dreht sich zum Hang", 0.50, 0.00, false, {"sx+": 40.0, "sk+": -30.0, "el+": 10.0, "sx-": 140.0, "sk-": -30.0, "el-": 10.0, "hy+": 0.0, "hy-": 0.0, "kn+": -60.0, "kn-": -60.0, "hx+": 0.0, "hx-": 0.0, "tz": 0.0, "tk": 0.0, "fk": -30.0}],
-		["dreht sich zum Hang", 0.35, 0.00, false, {"sx+": 40.0, "sk+": 25.0, "el+": 10.0, "sx-": 140.0, "sk-": 25.0, "el-": 10.0, "hy+": 0.0, "hy-": 0.0, "kn+": -60.0, "kn-": -60.0, "hx+": 0.0, "hx-": 0.0, "tz": 0.0, "tk": 0.0, "fk": -30.0}],
-		["dreht sich zum Hang", 0.80, 0.00, false, {"sx+": 135.0, "sk+": 25.0, "el+": 10.0, "sx-": 40.0, "sk-": 25.0, "el-": 10.0, "hy+": 0.0, "hy-": 0.0, "kn+": -60.0, "kn-": -60.0, "hx+": 0.0, "hx-": 0.0, "tz": 0.0, "tk": 0.0, "fk": -30.0}],
+		["dreht sich zum Hang", 0.70, 0.00, false, {"sx+": 53.2, "sk+": -51.0, "el+": 19.7, "sx-": 109.4, "sk-": -55.1, "el-": 23.5, "hy+": 22.6, "hy-": -10.5, "kn+": -58.2, "kn-": -54.3, "hx+": 5.0, "hx-": 10.5, "tz": -1.4, "tk": -20.4, "fk": -12.9}],
+		["dreht sich zum Hang", 0.52, 0.00, false, {"sx+": 30.3, "sk+": 7.0, "el+": 16.4, "sx-": 129.7, "sk-": 4.5, "el-": 23.0, "hy+": 9.4, "hy-": -14.6, "kn+": -71.9, "kn-": -59.3, "hx+": 8.8, "hx-": 3.8, "tz": 26.2, "tk": 6.8, "fk": -19.2}],
+		["dreht sich zum Hang", 0.89, 0.00, false, {"sx+": 133.0, "sk+": 43.6, "el+": 5.6, "sx-": 30.6, "sk-": 26.8, "el-": 21.6, "hy+": 16.7, "hy-": 2.8, "kn+": -48.0, "kn-": -28.8, "hx+": 3.4, "hx-": 3.8, "tz": 35.3, "tk": -2.2, "fk": -38.6}],
 	],
 }
 const SCHUTZ := {"hy": 50.0, "kn": -75.0, "hz": 0.0, "hx": 5.0, "fk": 0.0, "fn": 0.0, "tz": 0.0, "tk": -20.0, "sk": 35.0, "sx": 15.0,
@@ -204,7 +204,7 @@ func _muss_drehen() -> bool:
 	"""on a slope he gets up best with his head uphill"""
 	if runden >= RUNDEN or not folgen.has("drehen") or hang.length() < 5.0:
 		return false
-	return rad_to_deg(absf(atan2(hang.y, hang.x))) > (100.0 if hang.length() < 10.0 else 35.0)
+	return rad_to_deg(absf(atan2(hang.y, hang.x))) > (100.0 if hang.length() < 10.0 else 22.0)
 
 
 func _fuer_hang() -> Array:

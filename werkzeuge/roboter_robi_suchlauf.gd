@@ -4,7 +4,7 @@ extends SceneTree
 ## (FOLGEN in simulator3d/scripts/roboter_robi_aufstehen.gd). Viele Robis gleichzeitig, sie stossen nicht aneinander. Echte Physik.
 ##   cd simulator3d && <godot> --headless --fixed-fps 120 --path . -s "$PWD/../werkzeuge/roboter_robi_suchlauf.gd" -- <Angaben>
 ##   Messen:  n=24 saat=1 boden=hang neigung=8 blick=90 lage=sturz     boden: eben | hang | rampe | kies | geroell | stufe | stufe_hoch
-##            blick (°): 0 = Kopf bzw. Blick hangaufwärts, 90 = nach links gedreht, ohne Angabe zufällig; lage: sturz (Stoss 80–120 N·s
+##            blick (°): 0 = Kopf bzw. Blick hangaufwärts, 90 = nach links gedreht, ohne Angabe zufällig, streuung=8 dazu; lage: sturz (Stoss 80–120 N·s
 ##            aus dem Stand) | bauch | ruecken | rechts | links
 ##            suche=drehen (mit blick=120 …) wertet statt des Aufstehens den Winkel, um den er sich zum Hang dreht
 ##   Suchen:  suche=bauch_auf neigung=15 blick=0 lage=bauch lagen=4 pop=14 gen=40 sigma=0.2 aus=/tmp/folge.txt
@@ -20,7 +20,7 @@ const GRENZE := {"hz": [-20, 50], "hx": [-10, 45], "hy": [-60, 120], "kn": [-138
 		"sk": [-120, 180], "sx": [-10, 150], "el": [0, 140], "sz": [-90, 90], "hd": [-90, 90], "ah": [-50, 40], "ay": [-90, 90]}
 const WINKEL := 25.0                   # so viele ° gelten als eine Einheit
 const DAUER := 0.4                     # so viele s ebenso
-var par := {"n": "16", "saat": "1", "boden": "eben", "neigung": "0", "lage": "sturz", "suche": "", "lagen": "4", "pop": "14", "gen": "40", "sigma": "0.2", "aus": "", "zeit": "70"}
+var par := {"n": "16", "saat": "1", "boden": "eben", "neigung": "0", "lage": "sturz", "suche": "", "lagen": "4", "pop": "14", "gen": "40", "sigma": "0.2", "aus": "", "zeit": "70", "streuung": "8"}
 var normal := Vector3.UP
 var robis := []
 var T := 0.0
@@ -73,7 +73,7 @@ func _setze(r: Dictionary, z: RandomNumberGenerator) -> void:
 	var m = r["m"]
 	m.space_rid = root.get_world_3d().space
 	var art: String = par["lage"]
-	var blick := deg_to_rad(float(par["blick"]) + z.randf_range(-8, 8)) if par.has("blick") else z.randf() * TAU
+	var blick := deg_to_rad(float(par["blick"]) + z.randf_range(-1, 1) * float(par["streuung"])) if par.has("blick") else z.randf() * TAU
 	var kipp: Basis = {"sturz": Basis(), "bauch": Basis(Vector3.BACK, deg_to_rad(-88)), "ruecken": Basis(Vector3.BACK, deg_to_rad(85)),
 			"rechts": Basis(Vector3.RIGHT, deg_to_rad(88)), "links": Basis(Vector3.RIGHT, deg_to_rad(-88))}[art]
 	var boden := Basis(Vector3.BACK.cross(normal) * -1.0, normal, Vector3.BACK).orthonormalized() if normal != Vector3.UP else Basis()
