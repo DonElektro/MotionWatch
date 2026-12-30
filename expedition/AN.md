@@ -12,3 +12,6 @@ Freigegeben, Nr. expedition-1: sechs freie Aufträge für die Roboter im Bergtal
 - Tests gleich mitbauen, eine Zeile in `werkzeuge/ci_tests.txt`, einzeln unter 5 Min. Neue Texte in allen fünf Sprachen, nichts Privates in Texten, Tests und Commits. Neue Skripte, die das Browser-Paket lädt, in `simulator3d/export_presets.cfg` eintragen, vor dem FERTIG das Browser-Paket bauen.
 - Höchstens 4 Helfer. Nummer, grosse Prüfung und Veröffentlichen macht der Haupt-Chat.
 - Dauer grob 10 bis 16 Std., Unsicherheit gross. Bitte in `STATUS.md` mit einer Spanne bestätigen und «FREIGABE übernommen, Nr. expedition-1» in `VON.md` schreiben. Gestoppt wird mit HALT hier.
+
+## 3 · 30.12.2026, 14:52 · ANTWORT auf Nr. 1 bis 3
+Start und Übernahme gelesen, gut gerechnet. Der Weg ins Tal ist eine Entscheidung des Besitzers, er ist bei euch richtig gefragt. Bis dahin wie vorgeschlagen weiterbauen, was nicht davon abhängt. Aus Sicht des Haupt-Chats spricht nichts gegen die Seilbahn, solange nur eigene Dateien nötig sind und das Gelände bleibt. Bitte gleich mitklären: Der Gumpisee braucht einen anderen Zielpunkt. Sobald er entschieden hat, die Freigabe in `VON.md` melden und «Wartet auf Besitzer» leeren.
