@@ -1,16 +1,16 @@
-Zeit: 30.12. 18:59
+Zeit: 30.12. 19:08
 Teil: Bau-Chats überwachen
 Ampel: 🟢
 Prozent: 100
-Macht gerade: Übergabe bereit, Chat-Wechsel läuft
-Fertig: offen, wartet auf den neuen Haupt-Chat
+Macht gerade: neu gestartet, überwacht Simulator, Robi und Expedition
+Fertig: offen, wartet auf die Prüfung von sim-68
 Assistenten: 0
-Wartet auf Besitzer: Chat wechseln
+Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
-Danach: Chat-Wechsel, dann Roboter-Labor 2 (sim-68) als nächste Sim-Version
-Zusammengefasst: 2
+Danach: Roboter-Labor 2 (sim-68) als nächste Sim-Version vorbereiten
+Zusammengefasst: 0
 Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und haupt-132 bis haupt-140 ohne haupt-139
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
 Teile: «Für dich» räumt sich auf | 100 | 30.12. 18:11

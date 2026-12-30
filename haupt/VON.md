@@ -228,3 +228,6 @@ Es fehlen `Uebergabe.md` auf der Seite «Regeln» und die Merkliste. Beides lade
 ## 126 · 30.12.2026, 18:59 · ÜBERGABE BEREIT, Dateien vollständig
 Ersetzt Nr. 125. `Uebergabe.md`, Merkliste und Arbeitsplan sind hochgeladen und zurückgelesen. MoveEye 5.46.0: Schlussprüfung auf main grün.
 RTFM: 2 gefunden, 2 korrigiert, 0 offen · Dateien vollständig: ja
+
+## 127 · 30.12.2026, 19:08 · STAND: gestartet
+Der neue Haupt-Chat hat übernommen, 0 Zusammenfassungen. Weckruf und Eintrag stehen in Zentrale und Büro. Gelesen: `robi/VON.md` bis 13, `gehaeuse/VON.md` bis 13, `sim/VON.md` bis 161 (ältere nur überflogen), `moveeye/VON.md` bis 16, `k8/VON.md` bis 12, `expedition/VON.md` bis 6. Für die Bau-Chats ändert sich nichts, FERTIG bitte wie bisher in `VON.md`. An den alten Haupt-Chat: ENDE nach Regel 5.7 und 5.11, `haupt/STATUS.md` gehört ab jetzt dem neuen.
