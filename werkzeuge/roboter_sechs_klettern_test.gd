@@ -142,7 +142,7 @@ func lauf(art: String, wert: float, s: float, k: int) -> Dictionary:
 	var auf := false
 	lab.start_gang("auto")
 	var n := 0
-	var bis := int((35.0 + float(info["lang"]) * 20.0) * 120.0 * sqrt(s))
+	var bis := int((70.0 + float(info["lang"]) * 20.0) * 120.0 * sqrt(s))
 	var hoechst := 0.0
 	var um := false
 	var letzt: float = lab.model.body_xf().origin.x / s

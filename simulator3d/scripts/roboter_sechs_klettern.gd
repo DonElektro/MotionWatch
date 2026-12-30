@@ -55,6 +55,7 @@ var spur := false
 var _y0 := 0.0
 var _lose := []                        # keys of the feet that touch nothing right now: they carry nothing
 var _grenze := {}                      # leg key -> [min, max reach, min outward, max fore / aft]: a leg that is beyond its limits may stay so
+var _frei_ab := 0
 var _vorrang := -1                     # the body moved for this foot: it goes next
 var _anlauf := 0.0
 var _anlauf_h := {}
@@ -167,6 +168,8 @@ func start() -> void:
 	_flach_t = 0.0
 	_steh_t = 0.0
 	_hub = {}
+	_vorrang = -1
+	_frei_ab = tritte
 	fuss = {}
 	_messen()
 	_versatz = _x.basis.inverse() * (m.com() - _x.origin)
@@ -401,6 +404,11 @@ func _tritte(k: int, v: Vector3, l: Basis, zurueck: bool, weit := false) -> Arra
 	return liste.slice(0, 60 if weit else 24).map(func(e): return e[1])
 
 
+func _rueckstand(k: int, v: Vector3, l: Basis) -> float:
+	"""m along the way: how far the foot is from its middle place (− = behind)"""
+	return ((fuss[k] as Vector3) - _x.origin - l * Vector3(m.leg_x(k / 2), 0, 0)).dot(v)
+
+
 func _reihe(v: Vector3, l: Basis) -> Array:
 	"""keys, the foot that is farthest behind first"""
 	var out := []
@@ -421,7 +429,7 @@ func _reihe(v: Vector3, l: Basis) -> Array:
 
 
 func _plan(k: int, orte: Array, v: Vector3, l: Basis, danach: int) -> Dictionary:
-	"""the best place for this foot together with the best body: {p, x}; danach = the foot that goes next: it should be free to lift then"""
+	"""the best place for this foot together with the best body: {p, x}; danach = the foot that goes next"""
 	if orte.is_empty():
 		return {}
 	var ziel := fuss.duplicate()
@@ -443,8 +451,10 @@ func _plan(k: int, orte: Array, v: Vector3, l: Basis, danach: int) -> Dictionary
 				bx = e[1]
 		if bw < INF:
 			ziel[k] = p
-			if danach >= 0:
-				bw += clampf(RAND - _reserve(bx, [danach], ziel), 0.0, 0.05) * 15.0
+			# afterwards every other foot should be free to lift, above all the next one (else a hind foot stays behind and blocks him)
+			for j in range(6):
+				if j != k:
+					bw += clampf(RAND - _reserve(bx, [j], ziel), 0.0, 0.06) * (20.0 if j == danach else 10.0)
 			wahl.append([bw + n * 0.05, p, bx])
 	wahl.sort_custom(func(x, y): return x[0] < y[0])
 	for e in wahl.slice(0, 5):
@@ -473,7 +483,7 @@ func _naechster(want: Vector3) -> void:
 				_los(bx, e[0][1], {})
 				return
 		_vorrang = -1
-		if _fehl == 0 and _befreien(k, v, l):
+		if (_fehl == 0 or _fehl < 6 and tritte >= _frei_ab and _rueckstand(k, v, l) < -0.05) and _befreien(k, v, l):
 			return
 		_geht_nicht("weit")
 		return
@@ -543,6 +553,9 @@ func _befreien(k: int, v: Vector3, l: Basis) -> bool:
 		return false
 	var j: int = best["j"]
 	_vorrang = k
+	_frei_ab = tritte + 4
+	if spur:
+		print("   FREI bein %d macht Platz für %d" % [j, k])
 	_los(_x, best["x"], {j: _bahn(fuss[j], best["p"])})
 	return true
 
