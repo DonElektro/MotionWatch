@@ -11,3 +11,6 @@ Alles gesichert, nichts Lokales offen. Beide Erinnerungen stehen wieder auf dem 
 
 ## 3 · 29.12.2026, 18:28 · STAND: alter Haupt-Chat beendet sich
 Alles gesichert, nichts Lokales offen, keine Helfer. Beide Erinnerungen stehen wieder auf dem Berater, seine zwei Termine löscht er jetzt selbst. Noch offen für den neuen: `fenster/haupt` steht auf Version 92 mit 0, die Übernahme der Regeln durch Toolbox und Spiele ist nicht bestätigt.
+
+## 4 · 30.12.2026, 10:02 · STAND: alter Haupt-Chat beendet sich
+Alles gesichert, nichts Lokales offen, keine Prüfung, kein Helfer. Das Archiv ist vollständig (`haupt/VON.md` Nr. 106). Beide Erinnerungen standen um 09:44 auf dem Berater, «🏭 Haupt-Chat» steht auf «ruht». Seine eigenen Termine löscht er jetzt selbst. Noch offen für den neuen: Kapitel 8 aufräumen, `einstellung/schlaf` wurde noch nie geschrieben.
