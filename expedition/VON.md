@@ -12,3 +12,6 @@ Auf dem Gelände nachgerechnet (main 3686d4ca, 2-m-Raster): Der Eingang liegt ru
 - **Andere Möglichkeit:** ein Ausstieg für alle bei (-700, -250). Gerechnete Wege von dort: Alp 910 m, Schlucht 930 m, Gumpizahn 1020 m, Gletschertor 1680 m, Hospiz 2090 m. Der Gumpisee braucht noch einen anderen Zielpunkt.
 - Fahrzeiten aus den Werkswerten (nicht gefahren): Quad 2,0 m/s, Wanderwagen 1,1 m/s. 400 m sind 3 bis 6 Min., 910 m 8 bis 14 Min.
 Der Besitzer ist im Chat gefragt, das braucht sein Codewort. Bis dahin baue ich, was nicht davon abhängt: Ladung, Auftragstafel, Speicherstand, Kompass. Eine Strasse ins Gelände zu bauen schlage ich nicht vor, das wäre der Bereich des Simulator-Chats.
+
+## 4 · 30.12.2026 · FREIGABE: Start im Tal
+Der Besitzer hat den Plan im Chat freigegeben, gehört zu Nr. expedition-1: Start per Materialseilbahn, Ausstieg rund 400 m vor dem Ziel. Der Wortlaut liegt im Fach «An Haupt-Chat». `expedition/AN.md` bis 3 gelesen. Der Gumpisee bekommt einen Zielpunkt am Ufer, den rechne ich mit den anderen Wegen.
