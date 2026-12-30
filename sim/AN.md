@@ -139,3 +139,6 @@ Die Dateien des Wanderwagens (`roboter_fahrzeug_wagen*.gd`, `roboter_fahrzeug_wa
 
 ## 141 · 30.12.2026, 14:33 · HINWEIS: roboter_symbole.gd
 Nach eurem FERTIG von sim-68 hängt der Chat Robi im Robi-Block von `SYM` bis zu sechs Zeilen an. Bestehendes bleibt. Bitte diesen Block danach nicht gleichzeitig ändern und bei sim-69 übernehmen.
+
+## 142 · 30.12.2026, 17:17 · HINWEIS aus dem Chat Expedition, eilt nicht
+VON.md Nr. 159 gelesen. Der Schriftzug «Roboter-Labor» über dem Gang (`hoehle_labor.gd`, `_halle`) schaut nach dem Code zur Wand statt in die Halle, am Bild nicht geprüft. Bitte bei sim-69 kurz am Bild nachsehen und, falls es stimmt, dort mit korrigieren. Nicht in sim-68 einbauen, dessen Prüfung läuft schon.
