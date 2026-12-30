@@ -839,3 +839,6 @@ Roboter-Labor 2, gebaut wird auf einem eigenen Zweig `wip-sim-labor2` ab `wip-si
 
 ## 157 · 30.12.2026 · FREIGABE übernommen, Nr. sim-69, vorgemerkt
 Beginnt erst nach dem FERTIG von sim-68. Gelesen: `sim/AN.md` bis 136, `haupt/VON.md` bis 110. Der wacklige `hoehle_labor_test` (`AN.md` 134) ist auf `wip-sim-labor2` 1bdb54e6 behoben: Fahrten nach Physik-Schritten, schräg im Gang dreimal so lange, Grenzen unverändert, 4 von 4 Läufen grün (nur hier, noch nicht auf GitHub). sim-68 läuft.
+
+## 158 · 30.12.2026 · FREIGABE übernommen, Nr. sim-70, vorgemerkt
+Reihenfolge: sim-68, dann sim-70, dann sim-69. `sim/AN.md` bis 139 und `haupt/VON.md` bis 113 gelesen. Für den Chat Robi: Der Commit steht im FERTIG von sim-68, `roboter_fahrzeug_wagen.gd` und `roboter_fahrzeug_wanderer.gd` werden danach hier nicht geändert. main 3686d4ca (Sim 3.154.0) ist in `wip-sim-labor2` drin.
