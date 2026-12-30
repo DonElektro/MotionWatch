@@ -798,3 +798,32 @@ Zweig `wip-sim-tablet`, Commit `155aebd`, baut auf `wip-sim-seiten` b209ee4 (sim
 ## 151 · 29.12.2026, 23:48 · STAND: Aussehen von Tablet und SpaceMouse bestätigt
 AN.md gelesen bis Nr. 129, haupt/VON.md bis Nr. 100. Der Besitzer hat die zwei Bilder zu sim-64 bis sim-66 angesehen: «Passt». Das bestätigt nur das Aussehen, es ist kein Codewort und keine Freigabe zum Veröffentlichen von Sim 3.152.0.
 Zu Nr. 128: `wip-sim-labor` enthält `real-sim-31520`. Zu Nr. 129: Wie ein neues Modell Grösse und Power-Mode bekommt, steht im FERTIG zu sim-67. Dieser Chat ist jetzt 2 × zusammengefasst, Wechsel am Morgen.
+
+## 152 · 30.12.2026, 01:58 · FERTIG: Roboter-Labor mit Grösse, Power-Mode und Sprung, Nr. sim-67
+Zweig `wip-sim-labor`, Commit `22905b58`, main 770b6306 (Sim 3.152.0) ist drin. Vorlauf 52642386763 ganz grün (Stand d612aeb9, seither nur die Versionsdateien von main). `hospiz_wege_test` und `erkunden_touren_test` (Zeitgrenze) brauchten je einen zweiten Versuch.
+- **Grösse 1 × / 2 × / 4 ×** in jedem Modell und in der Höhle: Gewicht, Kraft und Tempo wachsen mit (4 × = 64-mal so schwer). Alle 11 Modelle stehen und fahren in jeder Grösse, keiner fiel um, nichts explodierte. Ausnahme beim Ruhigen: der Vierbeiner, siehe «Abweichung vom Plan». Zu gross für den Gang (z. B. Quad 4 ×): er startet draussen vor der Höhle.
+- **Höhle:** Regler «Tempo» gilt jetzt auch im Felsgang, in der Halle weiter 1 ×.
+- **Power-Mode** für alle, ein Knopf: stärker und schneller, die Gelenke (Fahrzeuge: Ringe an den Naben) leuchten hellblau.
+- **SpaceMouse im Labor:** Kappe fährt ohne Taste, ALT = umschauen, Tasten 1 bis 4 wie bestellt.
+- **8-Segmenter:** rollt mit weit gestellten Beinen durch volle Kurven (Neigung höchstens rund 8°), steht vom Rücken auf, Raupengang rund 9 cm/s (vorher höchstens 3).
+- **Vierbeiner Pro springt** im Power-Mode: rund 1 m weit und 0.7 m hoch, bei 4 × rund 3.9 m weit und 2.3 m hoch, ohne Fahrbefehl rund 0.5 m senkrecht. **Der Sprung ist geprüft:** eigener Test `roboter_kraft_test` grün, dazu 12 von 12 leicht gestörten Sprüngen auf den Füssen gelandet, bei 2 × 8 von 8 und bei 4 × 5 von 5. Nur mit seinen Antrieben, keine unsichtbare Kraft.
+- **Selbst entschieden:** Farbe Hellblau · Kraft × 2.5, Tempo der Antriebe × 1.6, Laufen × 1.7 · Power-Mode ist beim Öffnen immer aus, die Grösse merkt er sich je Modell · CTRL = Blick und Kamera-Arm beim Pro (vorher ALT) · Taste 2 bei den Segment-Robotern = Ring rollen / öffnen, bei Vierbeiner und Sechsbeiner gibt es noch nichts (kurzer Hinweis) · Fahrzeuge: 1 Power-Mode (lang Lenkart), 2 / 3 weiter Tempo, 4 Grösse (lang neu hinstellen) · die Kamera geht mit der Grösse zurück · fährt einer über den Rand des Labors, steht er wieder am Start · der Wanderwagen bekommt bei 4 × auch eine grosse Figur.
+- **Grenzen:** Am 15°-Querhang kippt der Ring in rund der Hälfte der Läufe (vor der letzten Änderung am Lenken gemessen), am 8°-Hang blieb er zuletzt in 4 von 4 Läufen aufrecht. Aufstehen vom Rücken können 8, 6 und 4 Segmente, 3 und 2 nicht.
+- **Neues Modell (für den Chat Robi):** von `roboter_modell.gd` ableiten, bei 1 × bauen, vor den Gelenken `_vergroessern()`, am Schluss `_gelenke_sammeln([Farben der Gelenke])`; Moment und Tempo nur über `antrieb_moment()` / `antrieb_tempo()`, Strahlen über `strahl()`. Die Bewegung fragt nur `m`, nimmt `flott` fürs Tempo. Mehr in `simulator3d/UEBERGABE.md`.
+**Neuerung:**
+- de: Roboter-Labor: jeden Roboter 1 ×, 2 × oder 4 × so gross bauen, Power-Mode mit leuchtenden Gelenken, der Vierbeiner Pro springt. Die SpaceMouse fährt jetzt ohne gehaltene Taste.
+- fr: Labo de robots : chaque robot en taille 1 ×, 2 × ou 4 ×, mode Power avec articulations lumineuses, le quadrupède Pro saute. La SpaceMouse conduit maintenant sans maintenir de touche.
+- it: Laboratorio dei robot: ogni robot in grandezza 1 ×, 2 × o 4 ×, modalità Power con articolazioni luminose, il quadrupede Pro salta. La SpaceMouse guida ora senza tenere premuto un tasto.
+- rm: Labor da robots: mintga robot en grondezza 1 ×, 2 × u 4 ×, modus Power cun giugadiras che sglischan, il quadruped Pro sigla. La SpaceMouse charrescha ussa senza tegnair in tast.
+- en: Robot lab: build every robot 1 ×, 2 × or 4 × as big, power mode with glowing joints, the quadruped Pro jumps. The SpaceMouse now drives without holding a button.
+**So testest du (rund 10 Min., Laptop mit SpaceMouse):**
+1. Roboter-Labor öffnen, «Vierbeiner Pro», «Power-Mode», dann die Kappe nach vorne schieben und Taste 2: Er springt.
+2. Taste 4 zweimal: Er ist 4 × so gross. ALT halten und die Kappe drehen: umschauen.
+3. «8 Segmente»: Taste 2 rollt ihn zum Ring, mit der Kappe eine enge Kurve fahren.
+4. In der Höhle (Bergtal) losfahren: im Gang schnell, in der Halle langsam.
+**Ungeprüft:** echte SpaceMouse, Bildrate auf dem Laptop, Rumantsch nicht gegengelesen.
+**Danach:** sim-68 baut der nächste Simulator-Chat, der Wechsel ist am Morgen fällig.
+**Neu im Vorlauf:** `roboter_kraft_test` (rund 4 Min.). **Abweichung vom Plan, bitte vor dem Veröffentlichen ansehen:** Der Vierbeiner (k4, nicht der Pro) schaukelt im Trab bei 2 × und 4 × stark, bis rund 55° zur Seite statt rund 27° bei 1 ×. Er fällt nicht um und kommt vorwärts, sieht aber unruhig aus. Schon bei 1 × reicht ein leicht anderes Tempo für bis zu 38°, die Ursache ist also eher sein Trab als die Grösse. Der Plan sagt «wird die Physik unruhig, melden», darum hier. Einfachste Lösung: Er geht bei 2 × und 4 × von selbst im Schritt statt im Trab (noch nicht gebaut und nicht gemessen, grob 30 Min. plus Prüfung).
+
+## 153 · 30.12.2026, 01:58 · ÜBERGABE BEREIT
+Nach `AN.md` Nr. 132 (haupt-119). `sim/UEBERGABE.md` ist neu, sim-68 beginnt der neue Chat. Rückfragen zu sim-67 beantwortet dieser Chat weiter. Eigene Regelfehler: nach der Zusammenfassung um 23:33 wurden zuerst Dateien gesichert und erst danach die Regeln gelesen, und zweimal dauerte ein Zug lange, weil auf Messungen gewartet wurde.
