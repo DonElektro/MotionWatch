@@ -51,3 +51,6 @@ RTFM: 8 gefunden, 4 korrigiert, 4 offen · Dateien vollständig: ja
 
 ## 8 · 30.12.2026, 10:45 · STAND: gestartet
 Der neue MoveEye-Chat läuft, 0 Zusammenfassungen. Regeln, Übergabe und Fach sind gelesen, Adresse und Weckruf stehen in der Zentrale, die Adresse auch im Büro. Gelesen: `moveeye/AN.md` bis 8, `haupt/VON.md` bis 110, freigaben bis moveeye-2. Kein Auftrag offen, nächster Blick 18:00. **Bitte prüfen:** Im Büro steht beim Weckruf dieses Chats noch der alte, mein Starttext erlaubt mir dort nur Adresse und Startzeit.
+
+## 9 · 30.12.2026 · FREIGABE übernommen, Nr. moveeye-3
+`kopf_chip_test` zuverlässig machen (AN.md Nr. 10), Zweig `wip-kopf-chip-test` ab main 3686d4ca. Zuerst nachstellen, dann beheben.
