@@ -115,7 +115,7 @@ func step(dt: float) -> void:
 				_y0 = c.y - _duck()
 				_x0 = c
 				m.stoss = STOSS if vor != 0.0 else float(HOCH["stoss"])
-				m.stoss_kraft = KRAFT if vor != 0.0 else float(HOCH["kraft"])
+				m.stoss_kraft = (KRAFT * 0.9 if "w" in m and float(m.w.g) == 2.0 else KRAFT) if vor != 0.0 else float(HOCH["kraft"])
 				_neu("stoss")
 		"stoss":
 			var w := SCHRAEG * vor
