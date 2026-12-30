@@ -60,10 +60,22 @@ func bauen(p: PackedVector3Array, H: Callable) -> void:
 	var t := Vector3(c.x - o.x, 0, c.z - o.z)
 	var tr := _rahmen(t)
 	_brett(Vector3(4.2, 0.14, 4.6), Transform3D(tr, c - Vector3(0, 0.07, 0)), holz)
+	_fugen(4.2, 4.6, tr, c, dunkel)
 	_brett(Vector3(0.09, 0.3, 4.6), Transform3D(tr, c + tr.x * 2.1 + Vector3(0, 0.12, 0)), dunkel)
 	var hin := Vector3(TURM.x - c.x, 0, TURM.y - c.z)
 	var br := _rahmen(hin)
 	_brett(Vector3(hin.length(), 0.14, BREIT + 0.6), Transform3D(br, c + br.x * (hin.length() * 0.5 + 0.6) - Vector3(0, 0.072, 0)), holz)
+	_fugen(hin.length(), BREIT + 0.6, br, c + br.x * (hin.length() * 0.5 + 0.6) - Vector3(0, 0.002, 0), dunkel)
+
+
+func _fugen(lang: float, breit: float, b: Basis, m: Vector3, farbe: Material) -> void:
+	"""Querfugen wie auf dem Steg, nur fürs Auge"""
+	var n := int(lang / 0.55)
+	for k in range(n):
+		var q := Node3D.new()
+		q.transform = Transform3D(b, m + b.x * lang * ((k + 0.5) / n - 0.5))
+		add_child(q)
+		TE.quader(q, Vector3(0.07, 0.024, breit - 0.1), Vector3.ZERO, farbe)
 
 
 static func oben(p: PackedVector3Array) -> Vector3:
