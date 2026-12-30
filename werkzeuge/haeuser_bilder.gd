@@ -1,6 +1,7 @@
 extends SceneTree
 ## Bilder der Häuser (Nr. haeuser-1) in einem kleinen Studio (Himmel, Sonne, Wiese), ohne den Simulator zu starten:
 ##   cd simulator3d && xvfb-run -a -s "-screen 0 1280x720x24" <godot> --path . --rendering-driver opengl3 -s "$PWD/../werkzeuge/haeuser_bilder.gd" -- --aus <ordner/> [--nur name,name]
+## --modul <skript> zeigt die ANSICHTEN eines anderen Skripts in scripts/ (Zeile: Art, q, Auge, Ziel, Winkel, tag|abend, Stufe, Lampen).
 ## Schreibt je Ansicht ein PNG und nennt Dreiecke je Stufe.
 
 const Aussen = preload("res://scripts/haeuser_aussen.gd")
@@ -11,6 +12,8 @@ var sonne: DirectionalLight3D
 var env: Environment
 var welt: Node3D
 var boden: MeshInstance3D
+var modul: GDScript = Aussen
+var liste: Dictionary = ANSICHTEN
 
 # Name: [Haus, q, Auge, Ziel, Bildwinkel, Zeit, Stufe]
 const ANSICHTEN := {
@@ -65,8 +68,13 @@ func _lauf() -> void:
 	pm.size = Vector2(300, 300)
 	boden.mesh = pm
 	vp.add_child(boden)
+	if "--modul" in a:                                         # ein anderes Skript mit baue(art, q, stufe) und const ANSICHTEN
+		modul = load("res://scripts/" + a[a.find("--modul") + 1] + ".gd")
+		liste = modul.ANSICHTEN
+		if not "--nur" in a:
+			nur = PackedStringArray(liste.keys())
 	for name in nur:
-		await _bild(name, ANSICHTEN[name], aus)
+		await _bild(name, liste[name], aus)
 	quit()
 
 
@@ -98,7 +106,7 @@ func _bild(name: String, v: Array, aus: String) -> void:
 		c.queue_free()
 	_zeit(v[5], float(v[1].get("schnee", 0.0)))
 	var t0 := Time.get_ticks_msec()
-	var n = Aussen.baue(v[0], v[1], v[6])
+	var n = modul.baue(v[0], v[1], v[6])
 	var mi := MeshInstance3D.new()
 	mi.mesh = n.netz()
 	welt.add_child(mi)
@@ -114,6 +122,9 @@ func _bild(name: String, v: Array, aus: String) -> void:
 			_licht(o, 7.0, 1.3 if v[5] == "abend" else 1.3)
 		if v[5] == "abend":
 			_licht(Vector3(-0.6, 2.6, 5.6), 6.0, 0.8)
+	elif v.size() > 7:                                         # eigene Lampen [[Ort, Reichweite, Stärke], …]
+		for l in v[7]:
+			_licht(l[0], l[1], l[2])
 	elif v[5] == "abend":
 		_licht(Vector3(0.9, 2.7, 5.0), 5.0, 1.0)
 	cam.fov = v[4]
