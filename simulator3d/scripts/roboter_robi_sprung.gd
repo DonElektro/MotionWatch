@@ -5,6 +5,7 @@ var DUCK := 0.20                       # m: so tief duckt er sich (Schwerpunkt u
 var DUCK_T := 0.7                      # s
 var DRALL0 := 4.0
 var DRALL := 7.0
+var DRALL_H := 15.0
 var K_DRALL := 25.0
 var NEIG := -30.0                      # ° Rumpf beim Ducken
 var LANDE_H := 0.90                    # m: Schwerpunkt über dem Boden beim Aufsetzen
@@ -20,8 +21,15 @@ var M1 := 0.6
 var Y_AB := 0.6
 var AB_H := 0.05                      # m: so weit unter der Stehhöhe hebt er ab
 var VY_MIN := 1.7                      # m/s
-var ANZUG := 0.20
 const TEMPO_GRENZE := 0.92
+const SICHT := 2.0                     # m: so weit schaut miss() voraus
+const RASTER := 0.02
+const RAND := 0.05                     # m: so viel Boden bleibt vor und hinter der Sohle frei
+const LUFT := 0.07                     # m: so viel höher als das Hindernis zieht er die Sohlen
+const HOCH_MAX := 0.25                 # m: höchstes Hindernis
+const WEIT_MAX := 1.10                 # m
+const SOHLE_MAX := 0.42
+const STUFE_MAX := 0.15                # m: so viel höher oder tiefer darf der Landeplatz liegen
 var HOLEN := 40.0
 var V_STOSS := 0.8                    # m/s: so viel Tempo gibt der Abstoss allein, den Rest holt er vorher beim Kippen nach vorne
 var A_KIPP := 2.0                      # m/s²
@@ -36,8 +44,9 @@ var teil := ""
 var t := 0.0
 var weite := 0.0
 var hoehe := 0.0
-var h_voll := 0.985
+var h_voll := 0.97
 var yaw := 0.0
+var hub := 0.0                         # gemessen: m, so viel höher als im Stand kommt der Schwerpunkt
 var hoch := 0.0                        # gemessen: m, tiefste Sohle über dem Absprungboden am höchsten Punkt
 var weit := 0.0
 var luft_t := 0.0
@@ -66,23 +75,108 @@ func _init(modell) -> void:
 	m = modell
 
 
-func start(weite_m := 0.0, hoehe_m := 0.10, ziel_y := NAN) -> bool:
+func miss() -> Dictionary:
+	"""was liegt vor ihm (Strahlen alle 2 cm auf drei Linien, bis SICHT)? {art: "frei" | "luecke" | "hindernis" | "stufe", ab: m von der Sohlenmitte bis dorthin,
+	breite, hoch: m über seinem Boden, weite, hoehe: so ruft man start() auf, grund: "" oder warum er nicht springt}"""
+	var x: Vector3 = flach(m.frame_of(m.becken).basis.x).normalized()
+	var z := x.cross(Vector3.UP)
+	var o := (sohle(-1) + sohle(1)) * 0.5
+	var hs := []                                               # Boden je Stelle: höchster und tiefster Punkt der drei Linien (−9: keiner)
+	for i in range(int(SICHT / RASTER)):
+		var hi := -9.0
+		var lo := 9.0
+		for k in [-1.0, 0.0, 1.0]:
+			var q: Vector3 = o + x * (RASTER * i) + z * (0.17 * k)
+			var hit: Dictionary = m.strahl(q + Vector3(0, 1.2, 0), q - Vector3(0, 0.6, 0))
+			var y := -9.0 if hit.is_empty() else float((hit["position"] as Vector3).y) - o.y
+			hi = maxf(hi, y)
+			lo = minf(lo, y)
+		hs.append(Vector2(lo, hi))
+	var r := {"art": "frei", "ab": 0.0, "breite": 0.0, "hoch": 0.0, "weite": 0.0, "hoehe": 0.15, "grund": ""}
+	var i0 := -1                                               # hier beginnt es
+	for i in range(hs.size()):
+		if hs[i].x < -0.05 or hs[i].y > 0.05:
+			i0 = i
+			break
+	if i0 < 0:
+		return r
+	r["ab"] = i0 * RASTER
+	r["art"] = "luecke" if hs[i0].x < -0.05 else "hindernis"
+	var n := int(ceil((_halb() + RAND) / RASTER))              # so viel ebener Boden vor und hinter der Sohlenmitte
+	var ziel := -1
+	for i in range(i0 + n, hs.size() - n):
+		var lo := 9.0
+		var hi := -9.0
+		for k in range(i - n, i + n + 1):
+			lo = minf(lo, hs[k].x)
+			hi = maxf(hi, hs[k].y)
+		if hi - lo < 0.02 and lo > -0.6 and (r["art"] == "luecke" or lo < 0.05 or i - i0 >= n + 2):
+			ziel = i
+			r["boden"] = hi
+			break
+	var gipfel := 0.0
+	for i in range(i0, hs.size() if ziel < 0 else ziel - n + 1):
+		gipfel = maxf(gipfel, hs[i].y)
+	r["hoch"] = gipfel
+	if gipfel > HOCH_MAX:
+		r["grund"] = "zu hoch (%d cm)" % int(round(gipfel * 100.0))
+		return r
+	if ziel < 0:
+		r["grund"] = "zu weit: kein Boden zum Landen in Sicht"
+		return r
+	if r["boden"] > 0.05:
+		r["art"] = "stufe"
+	r["breite"] = (ziel - n - i0) * RASTER
+	r["weite"] = ziel * RASTER
+	r["hoehe"] = maxf(0.15, gipfel + LUFT)
+	if r["weite"] > WEIT_MAX:
+		r["grund"] = "zu weit (%d cm)" % int(round(r["weite"] * 100.0))
+	elif absf(r["boden"]) > STUFE_MAX:
+		r["grund"] = "Landeplatz zu hoch (%d cm)" % int(round(r["boden"] * 100.0)) if r["boden"] > 0.0 else "Landeplatz zu tief (%d cm)" % int(round(-r["boden"] * 100.0))
+	return r
+
+
+func _halb() -> float:
+	return (m.u("fuss_vorne") + m.u("fuss_hinten")) * 0.5
+
+
+func start(weite_m := 0.0, hoehe_m := 0.15) -> bool:
+	"""springt nach vorne (0 = auf der Stelle): weite_m von Sohlenmitte zu Sohlenmitte, hoehe_m = so hoch zieht er die Sohlen über seinen Boden.
+	false: er springt nicht, «grund» sagt warum, nichts ist verändert"""
 	G = m.schwere()
 	fertig = false
 	gescheitert = false
+	info = {}
+	hoch = 0.0
+	hub = 0.0
+	weit = 0.0
+	luft_t = 0.0
 	grund = ""
-	weite = weite_m
-	hoehe = hoehe_m
+	weite = maxf(weite_m, 0.0)
+	hoehe = maxf(hoehe_m, 0.12)
+	if weite > WEIT_MAX:
+		grund = "zu weit (%d cm)" % int(round(weite * 100.0))
+	elif hoehe > SOHLE_MAX:
+		grund = "zu hoch (%d cm)" % int(round(hoehe * 100.0))
+	elif not (m.fuss_kontakt(-1) and m.fuss_kontakt(1)) or m.com_tempo().length() > 0.25 or m.frame_of(m.becken).basis.y.y < 0.95:
+		grund = "steht nicht ruhig"
 	var x: Vector3 = flach(m.frame_of(m.becken).basis.x).normalized()
 	yaw = atan2(-x.z, x.x)
 	H = Basis(Vector3.UP, yaw)
 	_o = (sohle(-1) + sohle(1)) * 0.5
+	var ab := H.inverse() * (sohle(1) - sohle(-1))
+	if grund == "" and absf(ab.x) > 0.10:
+		grund = "Füsse stehen nicht nebeneinander"
 	_z = _o + H.x * weite
 	var hit: Dictionary = m.strahl(_z + Vector3(0, 0.6, 0), _z - Vector3(0, 0.6, 0))
-	_z.y = float(ziel_y) if not is_nan(ziel_y) else (float((hit["position"] as Vector3).y) if not hit.is_empty() else _o.y)
+	if grund == "" and hit.is_empty():
+		grund = "kein Boden am Ziel"
+	if grund != "":
+		return false
+	_z.y = float((hit["position"] as Vector3).y)
 	_c0 = m.com()
 	# Tempo beim Abheben: hoch genug für das Hindernis, dann weit genug
-	vy = maxf(VY_MIN, sqrt(2.0 * G * maxf(0.0, hoehe - ANZUG)))
+	vy = VY_MIN + 3.0 * clampf(hoehe - 0.20, 0.0, 0.12)
 	vy = maxf(vy, sqrt(2.0 * G * maxf(0.02, _z.y - _o.y + 0.10)))
 	_tf = _flug(vy)
 	_tp = 2.0 * (DUCK - AB_H) / vy
@@ -95,7 +189,7 @@ func start(weite_m := 0.0, hoehe_m := 0.10, ziel_y := NAN) -> bool:
 		else:
 			hi = vx
 	_v1 = _vor_v(vx)
-	_drall_soll = DRALL0 + DRALL * vx
+	_drall_soll = DRALL0 + DRALL * vx - DRALL_H * maxf(0.0, hoehe - 0.15)
 	for s in [-1, 1]:
 		_breit[s] = clampf((H.inverse() * (sohle(s) - _o)).z, -0.2, 0.2)
 		m.bein[s]["art"] = "moment"
@@ -222,6 +316,7 @@ func step(dt: float) -> void:
 				_abheben(c, v)
 		"luft":
 			luft_t += dt
+			hub = maxf(hub, c.y - _o.y - h_voll)
 			_in_luft(c, v, P, dt)
 		"lande":
 			_landen(c, v, P, dt)
@@ -283,7 +378,7 @@ func _in_luft(c: Vector3, v: Vector3, P: Transform3D, dt: float) -> void:
 		var r0 := flach(von) - c0
 		var r1 := ziel + H.z * float(_breit[s]) - c1
 		var q := flach(c) + r0 * (2.0 * a3 - 3.0 * a2 + 1.0) + weg * M0 * (a3 - 2.0 * a2 + a) + r1 * (3.0 * a2 - 2.0 * a3) + weg * M1 * (a3 - a2)
-		var oben: float = maxf(_o.y, _z.y) + hoehe
+		var oben: float = maxf(_o.y + hoehe, _z.y + LUFT)
 		oben = minf(oben, c.y - 0.36)
 		q.y = lerpf(von.y, oben, auf * (2.0 - auf)) if a < Y_AB else lerpf(oben, _z.y, ab * ab * (2.0 - ab))
 		if rest <= 0.0:
