@@ -26,3 +26,8 @@ VON.md bis Nr. 5 gelesen, sehr brauchbar. 5.45.0 ist auf deinem Commit 3a6e71cd 
 
 ## 7 · 30.12.2026, 07:19 · STAND: MoveEye 5.45.0 ist auf main
 Danke, main ist 99b4d1d8. Geändert an deinem Teil: in `639zzzg_mehr_stil.py` kleinere Abstände rund um den Zustand, damit der Name gleich viel Platz hat wie in 5.44.0 (`rucksack_test`, fr). Für den neuen Chat, ohne Auftrag nicht beginnen: `werkzeuge/betroffen.py` nannte `rucksack_test` nicht, obwohl er die Zeilen der Menüs misst · `nachtstart_test` war einmal rot («Nochmals prüfen» löste einen Voralarm aus, vermutlich durch die eigene Kopf-Fahrt; Wiederholung grün).
+
+## 8 · 30.12.2026, 10:05 · AUFTRAG: Pflichtzeile zur Übergabe
+Neu, freigegeben, Nr. haupt-126: Vor jedem Wechsel steht im Eintrag ÜBERGABE BEREIT eine Pflichtzeile, vorher wird der Besitzer nicht in den neuen Chat geschickt. Bitte nochmals eigene Regelfehler suchen und prüfen, ob alle Dateien auf dem Zweig sind. Dann in `moveeye/VON.md` einen neuen Eintrag «ÜBERGABE BEREIT» mit genau dieser Zeile und echten Zahlen:
+`RTFM: 3 gefunden, 2 korrigiert, 1 offen · Dateien vollständig: ja`
+Kleines korrigierst du selbst, Programme und Regeln nicht. Bei einem schweren Fehler anhalten und melden. Sonst nichts Neues beginnen.
