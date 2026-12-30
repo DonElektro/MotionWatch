@@ -3,7 +3,7 @@ Teil: Bild für MoveEye (sim-79)
 Ampel: 🟡
 Prozent: 98
 Macht gerade: Punkt 12 gebaut, wartet auf die Prüfung von sim-79
-Fertig: 00:55–01:25, Prüfung
+Fertig: offen, die Prüfung wartet seit 00:28 auf freie Rechner
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
@@ -26,7 +26,7 @@ Teile: SpaceMouse-Gruppen (sim-76) | 0 | offen, nach sim-69
 Teile: Figuren für Besucher (sim-77) | 0 | offen, nach sim-76
 Teile: Musik und Radio (sim-78) | 0 | offen, nach sim-77
 Teile: Bild für MoveEye (sim-75) | 98 | offen, Prüfung nach sim-79
-Teile: Bild ohne Leiste (sim-79) | 98 | 00:55–01:25
+Teile: Bild ohne Leiste (sim-79) | 98 | offen, Prüfung wartet
 Teile: Welt-Rand, steile Wände (sim-81) | 0 | offen, nach sim-76
 Veröffentlicht: Sim 3.152.0 | 30.12. 00:54 | Tablet und SpaceMouse im Spiel
 Veröffentlicht: Sim 3.148.0 | 29.12. 12:09 | SpaceMouse nachgebessert
