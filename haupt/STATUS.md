@@ -1,9 +1,9 @@
-Zeit: 30.12. 03:13
+Zeit: 30.12. 04:05
 Teil: Nachtplan: Kapitel 8, MoveEye-Menüs, Roboter-Labor 1
 Ampel: 🟡
 Prozent: 70
-Macht gerade: MoveEye 5.45.0 auf dem neuen Stand, Vorlauf und danach grosse Prüfung
-Fertig: MoveEye 5.45.0 rund 05:00–07:00, Unsicherheit mittel
+Macht gerade: MoveEye 5.45.0, ein Test im Vorlauf wird wiederholt, danach grosse Prüfung
+Fertig: MoveEye 5.45.0 rund 06:00–08:00, Unsicherheit gross
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
