@@ -2212,6 +2212,8 @@ MS_CSS = r"""<style id="ms-css">
 :is(.ms-st,.ms-bst):is(.on,.warn,.bad,.off)::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:.06em;background:var(--mut)}
 :is(.ms-st,.ms-bst).on::before{background:var(--grn)}:is(.ms-st,.ms-bst).warn::before{background:var(--yel)}:is(.ms-st,.ms-bst).bad::before{background:var(--red)}
 :is(.ms-st,.ms-bst).off::before{opacity:.55}
+/* the dot must not take room from the name («Sac à dos numérique» was cut on a phone): the 14 px come out of the gaps beside the state */
+.ms-list .mi .ms-st:is(.on,.warn,.bad,.off){margin-left:-6px}.ms-list .mi .ms-st:is(.on,.warn,.bad,.off)::before{margin-right:4px}.ms-list .mi .ms-st:is(.on,.warn,.bad,.off)+.fv-star{margin-left:-6px}
 #ms-bar .ms-bst{order:2;flex:0 1 auto;max-width:45%;overflow:hidden;text-overflow:ellipsis;margin-left:auto;font-size:13px;color:var(--mut);white-space:nowrap}#ms-bar .ms-bst:empty{display:none}#ms-bar .ms-bst~button{margin-left:0}
 /* the drawer «Ausgeschaltet» at the end of a group; 🔍 shows everything */
 .ms-list .mi.ms-aus b{font-weight:600;color:var(--mut)}.ms-list .mi.ms-aus .ar{font-size:inherit;transition:transform .15s}.ms-list .mgl.ms-auf>.mi.ms-aus .ar{transform:rotate(90deg)}
