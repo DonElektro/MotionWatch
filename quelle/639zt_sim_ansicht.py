@@ -259,7 +259,8 @@ body.sv-on #lv-side,body.sv-on #lv-tools,body.sv-on #lv-editbar,body.sv-on #lv-m
     chip.textContent = "🛡 " + (armed ? T(lv === "full" ? "Full" : "Alert") : T("Off")) + (s.persons ? " · 🚶 " + s.persons : "");
     chip.className = s.persons ? "alarm" : armed ? "on" : "";
     const S = s.sim || {}, bad = (s.health && s.health.bad) || 0, sw = !S.ok || S.pic === false;       // red: the self-check (🩺) or the simulator without a picture (the ⚠ of the stripe)
-    nm.textContent = (S.title && S.title.host) || "MoveEye Sim"; prob.hidden = !bad && !sw; prob.textContent = "⚠" + (bad ? " " + bad : "");
+    const sn = document.querySelector(".mwsimbar .mwsimn"), tx = sn && !sn.hidden ? sn.textContent.replace(/\s*⚠\s*$/, "") : "";    // name and line («LAPTOP · Linie 1») exactly as the stripe says it (138)
+    nm.textContent = nm.title = tx || (S.title && S.title.host) || "MoveEye Sim"; prob.hidden = !bad && !sw; prob.textContent = "⚠" + (bad ? " " + bad : "");
     prob.title = sw ? T("The simulator does not answer or sends no picture") : T("Problems found – tap to see them"); prob.setAttribute("aria-label", prob.title); prob.dataset.go = bad ? "health" : "sim";
     const m = s.mover || {}, g = SV.game ? null : m, rv = !!(g && g.avail && (g.hw || !g.test));       // like 538 rover(): a real mover, or the simulator has its mover on
     if (mst.hidden === rv) { mst.hidden = !rv; if (!rv && mst.rel) mst.rel(); }

@@ -3025,14 +3025,14 @@ Ausbauvarianten ohne alle Teile (Basis, Komplett, Autark): ehrliche Selbstdiagno
 - Themen (CI): gehaeuse, programm
 - Tests: Selbsttest `varianten_sw_selftest`
 
-### `639zt_sim_ansicht.py` · 757 Zeilen
+### `639zt_sim_ansicht.py` · 758 Zeilen
 «Sim-Ansicht» der Live-Seite im Simulator-Betrieb (Handy / Tablet zuerst): grosses Simulator-Bild, quer über den ganzen Schirm, Kamera klein in der Ecke (antippen tauscht), Sticks für Kopf und Mover, Folgen, Licht, IR-Licht, Aufnahme, dazu «🎛 Einstellen» (Szene, Uhrzeit, Wetter …), «🎮 Spielen» mit einem Tipp (eigene Spielauswahl im Browser, Spielknöpfe und Spielanzeige im Browser) und «⋯ Mehr» (S…
 - Einstieg (Kopf): SIMV_JS (Sim-Ansicht der Live-Seite in WEB_PAGE, nur im Simulator-Betrieb), _help_simv()
 - Entscheide (Kopf): Sim-Ansicht nur im Simulator-Betrieb, alles andere hinter «⋯ Mehr», nichts entfernt (Besitzer 02.11.2026, Paket «spielmodus»); mit Simulator öffnet immer die Sim-Ansicht, einfach und gross (Besitzer 30.12.2026, Nr. moveeye-7)
 - Funktionen: `simv_selftest`, `_help_simv`
 - nutzt: 012_zusatzdaten (zd_source)
 - Themen (CI): erkennung, programm, simulator
-- Tests: `werkzeuge/schliessen_alle_test.py`, `werkzeuge/sim_ansicht_test.py` · Selbsttest `simv_selftest`
+- Tests: `werkzeuge/schliessen_alle_test.py`, `werkzeuge/sim_ansicht_test.py`, `werkzeuge/sim_linien_test.py` · Selbsttest `simv_selftest`
 
 ### `639zu_hp_rechnet.py` · 536 Zeilen
 «HP rechnet» – vom Handy aus zuschauen, was der Simulator-PC (HP) gerade rechnet (Dauerrechnen 3.55.0).

@@ -251,7 +251,7 @@ def ablauf(br, base, bilder):
     lage_ok(pg, "hoch", 390, 844, False, False); foto(pg, "hoch")
     ok(pg.evaluate("[document.querySelectorAll('#sv-btns button').length,document.querySelectorAll('#sv-wide button').length]") == [4, 3], "vier kleine und drei breite Knöpfe")
     ok(pg.evaluate("[...document.querySelectorAll('#sv-btns button')].map(b=>b.id.slice(5)).join()") == "track,white,ir,rec", "Folgen, Licht, IR-Licht, Aufnahme")
-    t = pg.inner_text("#sv-top"); ok("SIMULATION" in t and "LAPTOP" in t and "🛡" in t and not pg.is_visible(".mwsimbar"), f"eine Zeile oben: {t!r}")
+    t = pg.inner_text("#sv-top"); ok("SIMULATION" in t and "LAPTOP ·" in t and "🛡" in t and not pg.is_visible(".mwsimbar"), f"eine Zeile oben: {t!r}")
     b = pg.locator("#sv-top").bounding_box(); ok(b["height"] <= 44, "die Zeile bleibt einzeilig")
     # der Finger: Mitte = Mitte; linker Rand = der sichtbare Rand des beschnittenen Bilds, nicht 0
     r = pg.locator("#sv-img").bounding_box(); EREIGNISSE.clear(); posts.clear()
