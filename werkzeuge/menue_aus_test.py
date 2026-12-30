@@ -135,6 +135,17 @@ def teil_zustand(pg, base):
         pruef(ist[1:] == [soll], "Zustand «%s»: %s" % (name, ist))
 
 
+def teil_symbol(pg, base, stil):
+    """moveeye-4: in «Kacheln» stand im Titel eines Fensters neben dem Linien-Symbol noch das Emoji (z. B. Status-LED: zwei Symbole)"""
+    laden(pg, base + "/settings"); r = []
+    for v in ("sec:Status LED", "sec:Patrol", "sec:Rain", "batt"):
+        oeffnen(pg, v)
+        r.append([v] + pg.evaluate("""() => { const i = document.querySelector('#ms-bar > .fx-ic'), b = getComputedStyle(i, '::before'), n = i.querySelector('[data-ks]') || i;
+          const strich = n.dataset.ks ? parseFloat(getComputedStyle(n, '::before').width) > 10 : false, text = i.textContent.trim() !== '' && parseFloat(getComputedStyle(n).fontSize) > 0, bild = !!i.querySelector('svg, img');
+          return [+strich + +text + +bild]; }""")); zu(pg)
+    pruef(all(x[1] == 1 for x in r), "%s: im Titel des Fensters steht genau ein Symbol %s" % (stil, r))
+
+
 def teil_zusammen(pg, base):
     laden(pg, base + "/settings")
     s = pg.evaluate("""() => Object.fromEntries([...document.querySelectorAll('#ms-list .mi[data-ms]')].filter(m => !m.hidden).map(m => [m.dataset.ms, m.querySelector('b').textContent]))""")
@@ -207,7 +218,7 @@ def main():
                 ctx = br.new_context(http_credentials={"username": "admin", "password": PASSWORT}, **dev)
                 ctx.add_init_script("try{localStorage.setItem('mw-lang','de');localStorage.setItem('mw-stil','%s')}catch(e){}" % stil)
                 pg = ctx.new_page(); pg.on("pageerror", lambda e: jsf.append(str(e)[:300]))
-                teil_fach(pg, base, stil)
+                teil_fach(pg, base, stil); teil_symbol(pg, base, stil)
                 if a.bilder:
                     pg.screenshot(path=os.path.join(a.bilder, "menue_aus_%s.png" % stil), full_page=True)
                 if stil == "classic":

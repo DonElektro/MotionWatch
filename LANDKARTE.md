@@ -497,7 +497,7 @@ Einstellungen speichern, Web-Passwort.
 - Funktionen: `pw_hash`, `pw_check`, `user_perms`, `user_get`, `users_clean`, `user_login`, `_trust_hash`, `trust_find`, `trust_add`, `_user_pw_ok`, `users_action`, `view_get_ok`, `perm_get_ok`, `role_allows`, `_role_allows_040`, `web_pw_active`, `web_pw_set`, `clean_web_ui`, `web_ui_update`, `settings_status_text`, `_read_settings_file`, `load_settings`, `settings_data`, `import_settings`, `apply_settings`, `relay1_migrate`, `_settings_migrations`, `_settings_migrations_run`, `save_settings_now`, `save_settings`, `save_settings_flush`
 - wird überschrieben von: `load_settings` → 557, 639zb, 639zzzzzzzu; `save_settings` → 639zb; `user_perms` → 639zzc; `web_ui_update` → 639zb
 - nutzt: 030_zonen_anwesenheit_zeitplaene (_clean_schedule, _clean_zone); 639zzzzzzzzzzx_protokoll_wer (audit_bulk_begin, audit_bulk_end); 020_einstellungen (default_relays); 041_benutzer_zugang (users_push_forget); 076_teach_punkte (wp_clean); 131_konzept_modi (concept_migrate); 135_schutz (protect_siren_sync); 190_relais_wetter_tracker (_clean_relay) · +12 Teile
-- genutzt von: 192 Teilen
+- genutzt von: 193 Teilen
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/rechte_schutz_test.py`, `werkzeuge/rollen_gleich_test.py`, `werkzeuge/umzuege_gleich_test.py`
 
@@ -636,7 +636,7 @@ System, Fernzugriff, Sichtungen, Nachtbericht, Gast-Zugang.
 - Funktionen: `is_remote_ip`, `remote_touch`, `remote_stream`, `tailscale_status`, `diary_dir`, `_sight_file`, `sight_kind`, `sight_load`, `_sight_save`, `sight_purge`, `diary_items`, `diary_ohne_zip`, `diary_action`, `diary_thumb`, `report_window`, `report_build`, `morning_add`, `morning_wait`, `report_send`, `guest_ok`, `guest_info`, `guest_set`, `_pmic_watts`
 - Klassen: `RemoteMonitor` (3 Methoden), `SightingTracker` (4 Methoden), `ReportScheduler` (2 Methoden)
 - nutzt: 120_eigenes_wlan_uhr_ort (gps_now, gps_tag_jpg); 285_simwerte (sim_now, sim_to_real); 042_geraete_fernzugriff (remote_who_label); 060_sicherung_schutz_klima (Notifier); 066_alarm_extras (alx_morning); 110_netz_wlan (_run); 190_relais_wetter_tracker (tr_trigger); 370_rueckmeldung_teilen_abschreckung (brand_image) · +2 Teile
-- genutzt von: 25 Teilen
+- genutzt von: 26 Teilen
 - Themen (CI): alle (Kern)
 
 ### `100_akku.py` · 766 Zeilen
@@ -895,11 +895,12 @@ Tierarten, Alarm-Rückblick, KI-Rechenhilfe, KI-Prüfung, Tunnel, AIDetector.
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/sim_linien_test.py` · Selbsttest `kopf_selftest` (583), `servo_typ_selftest` (639zzzzzzzzzzv)
 
-### `190_relais_wetter_tracker.py` · 524 Zeilen
+### `190_relais_wetter_tracker.py` · 529 Zeilen
 Relais, Wetter-Analyse, Auto-Tuner, Tracker.
 - Einstieg (Kopf): tr_trigger(), iou(), relay_update()
+- Entscheide (Kopf): rain_hold() – der eigene Schwenk zum Feuer ist kein Regen (Besitzer 30.12.2026, Freigabe moveeye-4)
 - Funktionen: `tr_trigger`, `_clean_relay`, `relay_update`, `relay_add`, `relay_remove`, `class_color`, `draw_object`, `corner_marks`, `draw_outline`, `merge_boxes`, `iou`, `walk_frames_step`, `wind_level_of`, `fps_k`
-- Klassen: `RelayManager` (2 Methoden), `WeatherAnalyzer` (3 Methoden), `LogHold` (2 Methoden), `AutoTuner` (4 Methoden), `Track` (5 Methoden), `Tracker` (2 Methoden)
+- Klassen: `RelayManager` (2 Methoden), `WeatherAnalyzer` (4 Methoden), `LogHold` (2 Methoden), `AutoTuner` (4 Methoden), `Track` (5 Methoden), `Tracker` (2 Methoden)
 - wird überschrieben von: `RelayManager.update` → 639zzzzzg; `WeatherAnalyzer.wind` → 639zy
 - nutzt: 577_nachlauf_konzept (autotune_area_cap, autotune_base_reset, autotune_base_set, autotune_clamp …); 070_hardware_servos_licht (thermal_gpios); 180_ki_tierarten_helfer_tunnel (species_for); 312_erkennung_assistent (autotune_paused)
 - genutzt von: 20 Teilen
@@ -1003,7 +1004,7 @@ Klatschschalter, Bluetooth, Lautsprecher, Sprachausgabe.
 - Klassen: `SoundEvents` (6 Methoden), `AudioMonitor` (16 Methoden)
 - wird überschrieben von: `AudioMonitor._chunk` → 639zzz, 639zzzf; `SoundEvents.feed` → 639zzzzk_blinki_z_sprache, 639zzzzk_claude_sprache; `clap_action` → 639zzzzzzw, 639zzzzzzzl; `siren_alarm` → 396, 599c, 639zzzzzg; `sound_play` → 639zzb; `soundev_state` → 554; `tts_engine` → 639zzb; `tts_make` → 639zzb
 - nutzt: 554_sim_lautsprecher (own_sound_ignored, own_sound_now, sim_sound_play, sim_speaker …); 240_audio (_db, audio_scan, own_sounds, sounds_dir); 020_einstellungen (push_alert, quick_photo, quick_rec); 120_eigenes_wlan_uhr_ort (gps_iso6709, gps_now); 130_scharf_profile_modi (arm, disarm); 255_wecker (wake_clap_listens, wake_snooze); 639zzzzk_blinki_z_sprache (blinki_clap_listens, blinki_listen); 070_hardware_servos_licht (light_set) · +10 Teile
-- genutzt von: 45 Teilen
+- genutzt von: 46 Teilen
 - Themen (CI): alle (Kern)
 
 ### `255_wecker.py` · 431 Zeilen
@@ -1301,10 +1302,10 @@ Pi ausschalten / neu starten.
 - genutzt von: 7 Teilen
 - Themen (CI): hardware, pidienst, programm
 
-### `410_motionwatch_kern.py` · 1327 Zeilen
+### `410_motionwatch_kern.py` · 1334 Zeilen
 KERN: die Erkennungs-Schleife (Bewegung, Personen, Alarm).
 - Einstieg (Kopf): MotionWatch (run, _run_loop, handle_recording, foreground, classify), alarm_note() + ALARM_NOTE_HOOKS (Beobachter der Alarm-Entscheide, 5.23.0)
-- Entscheide (Kopf): Prüfstand vor und nach Änderungen an der Erkennung (CLAUDE.md «Prüfstand»)
+- Entscheide (Kopf): Prüfstand vor und nach Änderungen an der Erkennung (CLAUDE.md «Prüfstand») die eigene Fahrt des Kopfs zum Feuer und zurück ist keine Bewegung und kein Regen (glut_turning), im Stand zählt alles sofort wieder (Besitzer 30.12.2026, Freigabe moveeye-4; Prüfung: werkzeuge/nachtstart_test.py)
 - Funktionen: `alarm_note`, `lowlight_selftest`
 - Klassen: `MotionWatch` (24 Methoden)
 - wird überschrieben von: `MotionWatch._eco` → 639zzz; `MotionWatch._lowlight_decide` → 639zzt, 639zzz; `MotionWatch.foreground` → 639zzt, 639zzz; `MotionWatch.no_camera_frame` → 639u; `MotionWatch.track` → 416
@@ -1439,7 +1440,7 @@ zusätzliche Kameras.
 - wird überschrieben von: `ExtraCam._process` → 639zzi, 639zzzzzzw; `cams_status` → 639zv, 639zzi
 - startet beim Laden: atexit `cams_close_all`
 - nutzt: 200_erkennung_videoquellen (_pi_cams, _v4l_internal, cam_turn_frame, cam_turn_get …); 120_eigenes_wlan_uhr_ort (gps_tag_jpg); 163_weitwinkel (weit_cam_turning); 210_demo (open_source); 390_protokoll_bedienermodus (toolmode_on); 420_webzugang_aufnahmen (open_writer); 639zw_weit_wache (weit_ki_frame); 639zzi_kamerawahl (kw_usb_cams) · +1 Teile
-- genutzt von: 16 Teilen
+- genutzt von: 17 Teilen
 - Themen (CI): programm, wandern
 
 ### `450_web_gemeinsam.py` · 252 Zeilen
@@ -1875,7 +1876,7 @@ die Übungen «Akku leer» und «WLAN / Internet weg» (141) spielen mit den Wer
 - Einstieg (Kopf): _HX_parc (hx_register), Anleitung in HELP_PAGE
 - Themen (CI): erkennung, programm, web
 
-### `570_fenster.py` · 4153 Zeilen
+### `570_fenster.py` · 4154 Zeilen
 Fenster auf dem Pi / PC (Tkinter).
 - Einstieg (Kopf): App (das Fenster: _build, _build_section, _refresh), TOGGLES, SLIDERS, SECTIONS, TK_GROUPS, apply_theme(), TK_HIDE_IF / TK_REBUILD_KEYS / tk_hidden_by() (Zeilen nur bei Bedarf, 4.89.0)
 - Entscheide (Kopf): 5.12.0 Ruhige Anzeige (Besitzer 20.12.2026): Abzeichen erst nach 10 s weg (CHIP_HOLD_S, _sb / _flow), grauer Schnellschalter sagt beim Antippen warum (_qs_why, QS_WHY) – wörtlich in 639zzzzzzzzzzzzzg ein Kopf ? · ♪ · ↻ · DE · ☰ · ⇱ · ▲ · ⚒ wie auf jeder Webseite (Besitzer 01.11.2026, 639t) 5.1.0 (Besitzer 16.12.2026, Codewort): Chip «📜 Ereignisprotokoll» und side_open weg; das alte ☰-Menü _view_menu bleibt vorerst (enthält «Symbole» – leiste_test.py verlangt es; Rückfrage an den Besitzer) 5.18.0 (Auftrag Besitzer 21.12.2026): Listen THEME_HOOKS / TK_STYLE_HOOKS / TK_ENUM_HOOKS, tk_apple(); 🎓 / 🔍 rund (_rbtn); Apple-Zweige in Toggle, Seg, _panel, _card, _paint_tabs (Klassisch unverändert) – Stil «Apple» in 639zzzzzzzzzzzzzy Stil «Kacheln» (Besitzer 25.12.2026, Codewort; Vorlage F): tk_stil() = classic | apple (sichtbar «Liste») | kacheln, tk_kacheln(); tk_apple() gilt für Liste UND Kacheln (Kacheln baut auf dem flachen Aussehen auf); runde Felder mit vier kleinen Eckbildern (tk_rund, tk_rund_bild, tk_png – Tk kann keine runden Rahmen) in _panel, _card, _fbtn, Suchfeld, gewählter Reiter; Schalter blau 5.18.0: _news nutzte die Farbe C["fg"], die es nicht gibt – das Fenster «Neu in dieser Version» erschien nie (jetzt C["txt"])
@@ -2562,7 +2563,7 @@ Werkseinstellungen – die Standardwerte aller Teile, bevor die gespeicherten Ei
 - Einstieg (Kopf): _HX_MENU, _HX_MENU_SHORT (DE + TRX fr / it / rm), MENU_EN, MENU_SHORT (kurze Beschriftungen für 639c), WEB_PAGE (I18N.de ergänzt)
 - Themen (CI): programm, web
 
-### `639c_menu_struktur.py` · 432 Zeilen
+### `639c_menu_struktur.py` · 433 Zeilen
 Menü-Struktur 2 (Besitzer 30.10.2026): Gruppen neu geteilt, Entwickler-Gruppe, Einfach = Hauptschalter + zugeklappte Feineinstellungen, kurze Beschriftungen mit «?».
 - Einstieg (Kopf): MENU_MAIN, MENU_TITLES, simple_hidden(), menu_fine() (Einfach = Hauptschalter + zugeklappte Feineinstellungen), g2_help(), tk_subs(), TK_GROUPS = Web-Gruppen
 - Entscheide (Kopf): Menü-Struktur 2 (Besitzer 30.10.2026): Gruppen neu geteilt, Entwickler-Gruppe, kurze Beschriftungen mit «?»; gleiche Menüstruktur MoveEye ↔ Simulator (CLAUDE.md)
@@ -3540,16 +3541,16 @@ Animationen (Besitzer 2026-11, leicht, nur CSS / wenige Zeilen) und der CPU-Chip
 - Themen (CI): funk, programm
 - Tests: `werkzeuge/funk_test.py`, `werkzeuge/schliessen_alle_test.py`, `werkzeuge/stego_test.py`, `werkzeuge/zusatzdaten_test.py` · Selbsttest `funk_selftest`
 
-### `639zzzg_mehr_stil.py` · 3136 Zeilen
+### `639zzzg_mehr_stil.py` · 3503 Zeilen
 «Mehr-Stil» auf allen Seiten (Besitzer 2026-11) – Gruppen-Titel ausserhalb der Karten, Zeilen mit Symbol, Titel, einer kurzen Zeile darunter, dem Zustand und ›; ein Tipp öffnet die eigene Unterseite mit «‹ Zurück». Dazu «Schutz klar» (oben Aus / Wachsam / Voll mit einer Statuszeile, Modus-Kacheln).
 - Einstieg (Kopf): _pf_639zzzg() (PAGE_FILTERS), ms_tx() (5.1.1: meldet MWBAU «ms», baut gleich nach «seite», 639zzzzzzzzzzz; Seiten-Tempo 18.12.2026: paint() liest erst alle Zeilen, schreibt dann); Fenster: App._ms_fill (4.97.1: jede Gruppe eine Karte mit Symbol MS_TK_GIC, Titel, grauer Zeile)
-- Entscheide (Kopf): Nichts entfernen, Karten als Zeilen mit Unterseite #ms-page; Gehtest unter Einstellungen › Erkennung, nicht mehr auf Live (Besitzer 30.11.2026); alle Untermenüs wie Radio (Besitzer 09.12.2026); Gruppen als Karten wie die Web-Seite (Besitzer 15.12.2026, Skizze, 4.97.1; im Fenster ohne Einklappen) Gruppen-Umbau (Besitzer 21.12.2026, Codewort 18:38): neue Gruppe «⏺ Aufnahme» nach Kamera & Kopf; QR-/Markier-Karten zu «Bedienung & Anzeigen» (früher «Anzeigen & Tasten»); Mover zu Zusatzgeräte; Pi-System, Warnungen, Ort & Uhr zu System & Updates; «Darstellung» Schutz › «Schutz-Werkzeuge» ohne die Verweise Gehtest, Platz einrichten, Uhrzeit/Standort/Temperatur, Selbstdiagnose (Besitzer 21.12.2026) 5.18.0: im Stil «Apple» (tk_apple) die Zeilen des Fensters in Blöcken wie ST_BREAKS, Symbole auf grauem Quadrat, grosser Seitentitel (639zzzzzzzzzzzzzy) Menüs, Variante A (Besitzer 29.12.2026, Freigabe moveeye-1, nur Webseite): Fach «Ausgeschaltet» zuunterst in jeder Gruppe von Einstellungen und Schutz; aus = im Fenster nur Hauptschalter und ein Satz (.ms-kurz, HS); ein Zustand für Zeile, Fenster und Karte (MS_ZUSTAND, auch 530 mainPaint): grün = läuft wirklich, gelb = an, aber etwas fehlt, grau = aus; Wärmebild, Regen/Wind/Schwachlicht, Status-/Lade-LED je eine Zeile (MERGE). MS_PAGES bleibt unverändert (Pi-Fenster, Simulator); ms_zst() liefert /api/state, was die Zeilen sonst nicht wissen Stil «Kacheln» (Besitzer 25.12.2026): die Themen des Fensters als runde Felder in Spalten (_ka_ms_gruppe in 639zzzzzzzzzzzzzy)
-- Funktionen: `ms_hk_ok`, `ms_zst`, `ms_tx`, `_sk_tv_de`, `_pf_639zzzg`, `ms_selftest`, `_mst`, `_ms_tk_servo`, `_ms_tk_batt`, `_ms_tk_updates`, `_ms_tk_push`, `ms_tk_title`, `ms_tk_state`, `_ms_tk_rows`, `_ms_fill`, `_ms_paint`, `_ms_tick`, `_ms_go`, `_ms_tk_search`, `_ms_tk_tab`
+- Entscheide (Kopf): Nichts entfernen, Karten als Zeilen mit Unterseite #ms-page; Gehtest unter Einstellungen › Erkennung, nicht mehr auf Live (Besitzer 30.11.2026); alle Untermenüs wie Radio (Besitzer 09.12.2026); Gruppen als Karten wie die Web-Seite (Besitzer 15.12.2026, Skizze, 4.97.1; im Fenster ohne Einklappen) Gruppen-Umbau (Besitzer 21.12.2026, Codewort 18:38): neue Gruppe «⏺ Aufnahme» nach Kamera & Kopf; QR-/Markier-Karten zu «Bedienung & Anzeigen» (früher «Anzeigen & Tasten»); Mover zu Zusatzgeräte; Pi-System, Warnungen, Ort & Uhr zu System & Updates; «Darstellung» Schutz › «Schutz-Werkzeuge» ohne die Verweise Gehtest, Platz einrichten, Uhrzeit/Standort/Temperatur, Selbstdiagnose (Besitzer 21.12.2026) 5.18.0: im Stil «Apple» (tk_apple) die Zeilen des Fensters in Blöcken wie ST_BREAKS, Symbole auf grauem Quadrat, grosser Seitentitel (639zzzzzzzzzzzzzy) Menüs, Variante A (Besitzer 29.12.2026, Freigabe moveeye-1, nur Webseite): Fach «Ausgeschaltet» zuunterst in jeder Gruppe von Einstellungen und Schutz; aus = im Fenster nur Hauptschalter und ein Satz (.ms-kurz, HS); ein Zustand für Zeile, Fenster und Karte (MS_ZUSTAND, auch 530 mainPaint): grün = läuft wirklich, gelb = an, aber etwas fehlt, grau = aus; Wärmebild, Regen/Wind/Schwachlicht, Status-/Lade-LED je eine Zeile (MERGE). MS_PAGES bleibt unverändert (Pi-Fenster, Simulator); ms_zst() liefert /api/state, was die Zeilen sonst nicht wissen MoveEye aufräumen (Besitzer 30.12.2026, Freigabe moveeye-4): das Pi-Fenster wie die Webseite – Fach (_ms_fach, _ms_auf), kurz wenn aus (_ms_tk_kurz, MS_TK_HS), ein Zustand (MS_TK_Z, gleiche Regeln wie ST), zusammengelegte Zeilen (MS_TK_MERGE). Wer ST, HS, SK2 oder MERGE im Web ändert, ändert die MS_TK_-Tabelle mit: der Test vergleicht beide mit tausenden Werten Stil «Kacheln» (Besitzer 25.12.2026): die Themen des Fensters als runde Felder in Spalten (_ka_ms_gruppe in 639zzzzzzzzzzzzzy)
+- Funktionen: `ms_hk_ok`, `ms_zst`, `ms_tx`, `_sk_tv_de`, `_pf_639zzzg`, `ms_selftest`, `_mz_on`, `_mz_miss`, `_mz_need`, `_mz_auto`, `_mz_fact`, `_mz_d`, `_mz_spk`, `_mz_mic`, `_mz_head`, `_mz_cam`, `_mz_num`, `_mz_servo`, `_mz_lights`, `_mz_batt`, `_mz_updates`, `_mz_push`, `_mz_deter`, `_mz_relay`, `_mz_sensors`, `_mz_gps`, `_mz_wifi`, `_mz_z`, `ms_tk_s`, `ms_tk_title`, `ms_tk_z`, `ms_tk_reihe`, `_ms_teile`, `_ms_zeig`, `_ms_stand`, `_ms_tk_kurz`, `_ms_tk_rows`, `_ms_hin`, `_ms_fach`, `_ms_auf`, `_ms_fill`, `_ms_fachkopf`, `_ms_paint`, `_ms_themen_tick`, `_ms_tick`, `_ms_go`, `_ms_tk_search`, `_ms_tk_tab`
 - trägt ein: `PAGE_FILTERS` ← `_pf_639zzzg`
-- nutzt: 570_fenster (tk_apple, tk_icons, tk_kacheln); 130_scharf_profile_modi (simple_hidden); 639zzzo_apple_home (hk_active); 639zzzzzzzzzzzzzy_fenster_nachzug (_ka_ms_gruppe)
+- nutzt: 570_fenster (tk_apple, tk_icons, tk_kacheln); 040_speichern_passwort (web_pw_active); 090_system_fern_sichtungen (guest_info); 130_scharf_profile_modi (simple_hidden); 250_klatschen_bluetooth_ton (soundev_state); 440_zusatzkameras (cams_status); 639zzzo_apple_home (hk_active); 639zzzzzzzzzzzzzy_fenster_nachzug (_ka_ms_gruppe)
 - genutzt von: 3 Teilen
 - Themen (CI): programm, web
-- Tests: `werkzeuge/direktlink_langsam_test.py`, `werkzeuge/einst_karten_test.py`, `werkzeuge/entwickler_kopie_test.py`, `werkzeuge/favoriten_test.py`, `werkzeuge/fenster_test.py`, `werkzeuge/flipper_test.py`, `werkzeuge/glut_test.py`, `werkzeuge/kacheln_fenster_test.py`, `werkzeuge/kamera_drehen_test.py`, `werkzeuge/karten_test.py`, `werkzeuge/lange_seiten_klappen_test.py`, `werkzeuge/leiste_test.py` … (+16) · Selbsttest `ms_selftest`
+- Tests: `werkzeuge/direktlink_langsam_test.py`, `werkzeuge/einst_karten_test.py`, `werkzeuge/entwickler_kopie_test.py`, `werkzeuge/favoriten_test.py`, `werkzeuge/fenster_test.py`, `werkzeuge/flipper_test.py`, `werkzeuge/glut_test.py`, `werkzeuge/kacheln_fenster_test.py`, `werkzeuge/kamera_drehen_test.py`, `werkzeuge/karten_test.py`, `werkzeuge/lange_seiten_klappen_test.py`, `werkzeuge/leiste_test.py` … (+17) · Selbsttest `ms_selftest`
 
 ### `639zzzh_homepage.py` · 1972 Zeilen
 «🌐 Homepage» (Einstellungen › System & Updates › Entwickler, nur der Admin, ab 19.12.2026 – vorher Mehr → Homepage): die öffentlichen Seiten des Besitzers auf seinen Webspace hochladen – Startseite, Handy-Funkgerät (Funk/), Simulator im Browser (Sim/, Release-Asset sim-web.zip, signiert) und die Test-Seite; nur Geändertes, im Hintergrund, nie während eines Alarms; danach jede öffentliche Adresse…
@@ -3680,11 +3681,11 @@ Zeitraffer – jeden Tag automatisch ein Video (kurz nach Mitternacht aus den Fo
 - Themen (CI): medien, programm
 - Tests: `werkzeuge/zeitraffer_taeglich_test.py` · Selbsttest `tld_selftest`
 
-### `639zzzw_glutwaechter.py` · 841 Zeilen
+### `639zzzw_glutwaechter.py` · 855 Zeilen
 «🔥 Glut-Wächter» – Feuerstelle einmal merken (Kopf + heisser Bereich im Wärmebild), «Ist das Feuer aus?» (Kopf dreht hin, ein paar Wärmebilder, höchste Temperatur der Feuerstelle), Nachtwache «Feuer überwachen» (wieder heiss / neuer heisser Punkt daneben → leiser steigender Ton + Push).
 - Einstieg (Kopf): _639zzzw_routes() (ROUTE_HOOKS: /api/glut (POST), /api/glut/bild.jpg), glut_taught(), glut_transport(), glut_alarm_busy()
-- Entscheide (Kopf): Glutwächter: Feuerstelle merken und prüfen «Ist das Feuer aus?» (Besitzer 14.11.2026); die Glut löst bei keiner Prüfung einen Wärme-Alarm aus (Besitzer 27.12.2026)
-- Funktionen: `glut_taught`, `glut_transport`, `glut_alarm_busy`, `glut_at_spot`, `glut_alm_link`, `_glut_wanted`, `glut_frames`, `glut_find`, `glut_px`, `glut_measure`, `_glut_put`, `glut_temp_txt`, `glut_image`, `glut_err_tr`, `glut_result_text`, `glut_own_warm`, `glut_alarm_now`, `_glut_home_later`, `_glut_home`, `_glut_abort`, `glut_head_to`, `_glut_head_back`, `glut_teach`, `glut_check`, `glut_watch_eval`, `glut_alarm`, `glut_set_watch`, `glut_tick`, `mode_tick`, `glut_state`, `mode_state`, `glut_shown_box`, `_glut_overlay`, `_639zzzw_routes`, `glut_page_hooks`, `_glut_tk_build_section`, `_help_glut`, `glut_selftest`
+- Entscheide (Kopf): Glutwächter: Feuerstelle merken und prüfen «Ist das Feuer aus?» (Besitzer 14.11.2026); die Glut löst bei keiner Prüfung einen Wärme-Alarm aus (Besitzer 27.12.2026) glut_turning(): solange der Kopf wirklich fährt, gilt die eigene Fahrt nicht als Bewegung (Besitzer 30.12.2026, Freigabe moveeye-4)
+- Funktionen: `glut_taught`, `glut_transport`, `glut_alarm_busy`, `glut_at_spot`, `glut_alm_link`, `_glut_wanted`, `glut_frames`, `glut_find`, `glut_px`, `glut_measure`, `_glut_put`, `glut_temp_txt`, `glut_image`, `glut_err_tr`, `glut_result_text`, `glut_own_warm`, `glut_turning`, `glut_alarm_now`, `_glut_home_later`, `_glut_home`, `_glut_abort`, `glut_head_to`, `_glut_head_back`, `glut_teach`, `glut_check`, `glut_watch_eval`, `glut_alarm`, `glut_set_watch`, `glut_tick`, `mode_tick`, `glut_state`, `mode_state`, `glut_shown_box`, `_glut_overlay`, `_639zzzw_routes`, `glut_page_hooks`, `_glut_tk_build_section`, `_help_glut`, `glut_selftest`
 - Routen: `/api/glut (POST)`, `/api/glut/bild.jpg`
 - Einstellungen: `glut_spot`, `glut_off_c`, `glut_watch`, `glut_every_min`, `glut_rise_k`, `glut_new_c`
 - überschreibt: `App._build_section` (639zzzt); `ThermalCam.overlay` (230); `ThermalCam.wanted` (639zzi); `mode_state` (130); `mode_tick` (130)
@@ -4810,7 +4811,7 @@ Menü-Umbau Web (Besitzer 06.12.2026) – alle Einstellungen zentral unter «Ein
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: `werkzeuge/direktlink_langsam_test.py`, `werkzeuge/gaesteseite_v2_test.py`, `werkzeuge/seiten_tempo_test.py`, `werkzeuge/videos_holen_test.py` · Selbsttest `mz_selftest`
 
-### `639zzzzzzzzzz_menue_fenster.py` · 349 Zeilen
+### `639zzzzzzzzzz_menue_fenster.py` · 354 Zeilen
 Menü-Umbau Fenster (Besitzer 06.12.2026, Auftrag menue-fenster) – das Pi-Fenster zeigt unter «Einstellungen» dieselben Gruppen, Reihenfolge, Namen und Zeilen wie die Web-Seite, aus EINER Quelle (simulator3d/ui_gemeinsam.json «einstellungen» / «subs»); «Fragen & Assistenten» (Blinki, Blinki steuern, Claude, Cloud & Modell) und Homepage mit den Setzern von /api/zentral, «Darstellung & Sprache», Web…
 - Einstieg (Kopf): mf_groups(), mf_open_row()
 - Entscheide (Kopf): Pi-Fenster zeigt dieselben Gruppen, Reihenfolge und Namen wie das Web (Besitzer 06.12.2026, Auftrag menue-fenster)
@@ -5199,16 +5200,16 @@ Seite «Spielen» aufgeräumt (Besitzer 21.12.2026, Variante A) – auf /play st
 - Themen (CI): programm, simulator
 - Tests: Selbsttest `sps_selftest`
 
-### `639zzzzzzzzzzzzzy_fenster_nachzug.py` · 695 Zeilen
+### `639zzzzzzzzzzzzzy_fenster_nachzug.py` · 720 Zeilen
 das Pi-Fenster (Tk) zieht die Neuerungen der Webseite nach (Besitzer 21.12.2026, freigegeben) –
 - Einstieg (Kopf): _ka_mehr_seite() / _ka_mehr_felder() (570 _build_left), ka_mehr_gruppen() (KA_MEHR), ka_symbol() (KA_TK, 639zzzd), TK_AP / TK_KA (Farben Liste / Kacheln), TK_STIL_NAMEN, _ka_ms_gruppe() (Themen als Felder, von 639zzzg _ms_fill), _ka_knoepfe() (runde ttk-Knöpfe), _ka_spalten(), _ap_theme() (THEME_HOOKS), _ap_style() (TK_STYLE_HOOKS: ttk-Stile, Schrift, <Map>-Durchgang _ap_map), _lpk_tk_enum() (TK_ENUM_HOOKS), lpk_level(), _ap_kopf_row() (KOPF_GEN_HOOKS); Teile mit Apple-Zweig: 570 (Toggle, Seg, _panel, _card, _paint_tabs, _mwbar / _rbtn, Suchfeld), 639zzzg (_ms_tk_rows, _ms_fill, _ms_paint)
 - Entscheide (Kopf): Pi-Fenster zieht Leiste kompakt, LED-Punkte und Stil «Apple» nach (Besitzer 21.12.2026, Auftrag an Claude hier) – unten Stil «Kacheln» (Besitzer 25.12.2026, 00:17 / 00:20 / 00:22, Codewort): «Mir gefällt die Version F mit den Kacheln am besten … es gibt dann den alten Apple Stil … und diesen neuen Stil … ganz klar auch namentlich voneinander trennen … Apple muss nicht dabei sein.» Namen: «Kacheln», bisher «Apple» heisst sichtbar «Liste»; kein Milchglas (24.12., 23:54); «Klassisch» bleibt vorerst und ab Werk (fällt erst in Paket 5 weg). «“Mehr” am Pi auch als Kacheln bauen, gleich wie “Einstellungen”, und den zusammengedrückten Streifen beheben. Veröffentlicht wird erst, wenn du das neue Bild gesehen hast.» (Besitzer 25.12.2026, 10:01, Codewort). Texte in Feldern höchstens zwei Zeilen, ganz sichtbar (00:21). Variante A (25.12.2026, 11:17, Codewort): die Gruppen oben, darunter Wetter, Selbstprüfung, System; Reihenfolge wie im Bild, fest. Im Fenster: Einstellungs-Seite eines Themas = EIN rundes Feld (nicht je Schalter ein Feld wie im Web-Entwurf), Auswahllisten / Regler eckig.
-- Funktionen: `_ap_theme`, `_ap_family`, `_ap_font`, `_ap_map`, `_ap_style`, `_ka_knoepfe`, `_ka_kontrast`, `_ka_spalten`, `_ka_ms_gruppe`, `ka_symbol`, `ka_mehr_gruppen`, `_ka_tipp`, `_ka_ziehen`, `_ka_mehr_seite`, `_ka_ins_bild`, `_ka_mehr_felder`, `_ka_wlan_zeigen`, `_fz_bereit`, `_ap_kopf_row`, `lpk_level`, `_lpk_tx`, `_lpk_tk_enum`, `tkap_selftest`
+- Funktionen: `_ap_theme`, `_ap_family`, `_ap_font`, `_ap_map`, `_ap_style`, `_ka_knoepfe`, `_ka_kontrast`, `_ka_spalten`, `_ka_ms_gruppe`, `_ka_ms_felder`, `ka_symbol`, `ka_mehr_gruppen`, `_ka_tipp`, `_ka_ziehen`, `_ka_mehr_seite`, `_ka_ins_bild`, `_ka_mehr_felder`, `_ka_wlan_zeigen`, `_fz_bereit`, `_ap_kopf_row`, `lpk_level`, `_lpk_tx`, `_lpk_tk_enum`, `tkap_selftest`
 - trägt ein: `THEME_HOOKS` ← `_ap_theme`, `TK_STYLE_HOOKS` ← `_ap_style`, `KOPF_GEN_HOOKS` ← `_ap_kopf_row`, `TK_ENUM_HOOKS` ← `_lpk_tk_enum`
-- nutzt: 570_fenster (Tip, _tk_rgb, apply_theme, tk_apple …); 030_zonen_anwesenheit_zeitplaene (text_choice_pairs); 040_speichern_passwort (web_ui_update); 639zzzg_mehr_stil (ms_tk_title)
+- nutzt: 570_fenster (Tip, _tk_rgb, apply_theme, tk_apple …); 639zzzg_mehr_stil (_ms_auf, _ms_stand, ms_tk_title); 030_zonen_anwesenheit_zeitplaene (text_choice_pairs); 040_speichern_passwort (web_ui_update)
 - genutzt von: 3 Teilen
 - Themen (CI): fenster, programm
-- Tests: `werkzeuge/kacheln_fenster_test.py` · Selbsttest `tkap_selftest`
+- Tests: `werkzeuge/kacheln_fenster_test.py`, `werkzeuge/menue_fenster_aus_test.py` · Selbsttest `tkap_selftest`
 
 ### `639zzzzzzzzzzzzzzf_folge_mir.py` · 1671 Zeilen
 «🎒 Folge mir» (Besitzer 21.12.2026, Grill-me 22:54–23:00, Codewort 23:00) – MoveEye erkennt dich (im Live-Bild antippen oder Markier-Karte zeigen), merkt sich deine Spur und lässt den Rover (Mover oder Quad) genau deiner Spur nach im eingestellten Abstand hinter dir herfahren: Transportfahrzeug für Gepäck und Ausrüstung. Anhalten + Push + Ton bei Verlust / Hindernis / zu steil / zu schwer, der Ko…
@@ -5657,6 +5658,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `menschen_paket_test.py` – Test: das Menschen-Paket liegt in den Simulator-Paketen Windows und Linux (Besitzer 30.11.2026).
 - `menue_aus_test.py` – Test «Menüs, Variante A» (Besitzer 29.12.2026, Freigabe moveeye-1; Teil 639zzzg): Fach «Ausgeschaltet», kurz wenn aus, ein Zustand,
 - `menue_faustregel_test.py` – MoveEye: Faustregel für die Menüs (Besitzer 06.12.2026, Entscheid C) - ohne Browser, nur Warnungen.
+- `menue_fenster_aus_test.py` – Test «MoveEye aufräumen», Pi-Fenster wie die Webseite (Besitzer 30.12.2026, Freigabe moveeye-4; Teile 639zzzg, 639zzzzzzzzzzzzzy, 570).
 - `menue_gruppen_test.py` – MoveEye: jeder Menüpunkt hat seine Gruppe (Menü-Umbau Web, Besitzer 06.12.2026, Entscheid 6) - ohne Browser.
 - `mikrofon_info_test.py` – Test «Kein Mikrofon eingesteckt» (Teil 639zzzh): fehlt das Mikrofon, ist es ein grauer Hinweis, kein rotes Problem.
 - `morse_fenster_test.py` – Test «Morse-Modus» im Pi-Fenster (Teil 639zzz, Schritt 2) - mit einem nachgebauten tkinter, läuft also auch ohne Bildschirm

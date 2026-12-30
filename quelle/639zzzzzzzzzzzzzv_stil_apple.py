@@ -541,7 +541,7 @@ html.mw-apple.mw-kacheln :is(.prt-seg>button.on,.fx-pick>button[aria-checked="tr
 /* k3. the line symbols (ST_JS symbols(): data-ks + --sym on the slot of the emoji; the text of the slot stays) */
 html.mw-apple.mw-kacheln .mi>i,html.mw-apple.mw-kacheln .gi,html.mw-apple.mw-kacheln #ms-bar>.fx-ic,html.mw-apple.mw-kacheln .fx-bar>.fx-ic{width:28px!important;height:28px!important;
   min-width:28px!important;border-radius:0!important;background:transparent!important;color:var(--k-sym-farbe);overflow:visible}
-html.mw-apple.mw-kacheln [data-ks],html.mw-apple.mw-kacheln .ms-list .lkc .mgl>.mi>i[data-ks]{font-size:0!important;color:var(--k-sym-farbe);font-style:normal}
+html.mw-apple.mw-kacheln [data-ks],html.mw-apple.mw-kacheln .ms-list .lkc .mgl>.mi>i[data-ks],html.mw-apple.mw-kacheln #ms-bar>.fx-ic[data-ks]{font-size:0!important;color:var(--k-sym-farbe);font-style:normal}
 html.mw-apple.mw-kacheln [data-ks]::before{content:"";display:block;flex:none;width:var(--k-sym);height:var(--k-sym);background:currentColor;-webkit-mask:var(--sym) center/contain no-repeat;mask:var(--sym) center/contain no-repeat}
 html.mw-apple.mw-kacheln :is(.mi>i,.gi)>svg{width:var(--k-sym)!important;height:var(--k-sym)!important;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 html.mw-apple.mw-kacheln :is(button,.mwb-mt>.ic)[data-ks]{color:var(--k-text)!important;display:inline-flex;align-items:center;justify-content:center}

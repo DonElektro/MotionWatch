@@ -219,9 +219,10 @@ def _ka_spalten(app):
     return 4 if w >= 1200 else (3 if w >= 760 else 2)
 
 
-def _ka_ms_gruppe(app, box, gid, name, secs, hit, erste):
+def _ka_ms_gruppe(app, box, gid, name, secs, hit, erste, aus=(), auf=False):
     """639zzzg _ms_fill in the style «Kacheln»: the group = a heading on the ground (symbol, name, its first topics in grey), under it
-    every topic as a round, opaque field: symbol top left, › top right, name and state at the bottom. Same topics, same order."""
+    every topic as a round, opaque field: symbol top left, › top right, name and state at the bottom. Same topics, same order.
+    aus: the topics of the drawer «Ausgeschaltet» (one wide field at the end, moveeye-4), auf: it is open"""
     hd = tk.Frame(box, bg=C["bg"]); hd.pack(fill="x", padx=4, pady=(6 if erste else 26, 0))
     tk.Label(hd, text=MS_TK_GIC.get(gid) or TK_GROUP_ICONS.get(gid, "•"), bg=C["bg"], fg=C["mut"] if tk_icons() == "plain" else C["ka_sym"],
              font=("DejaVu Sans", 14), width=2).pack(side="left")
@@ -229,7 +230,28 @@ def _ka_ms_gruppe(app, box, gid, name, secs, hit, erste):
     tk.Label(tx, text=tr(name), bg=C["bg"], fg=C["txt"], font=("DejaVu Sans", 14, "bold"), anchor="w").pack(fill="x")
     tk.Label(tx, text=", ".join(ms_tk_title(x) for x in secs[:3]) + (" …" if len(secs) > 3 else ""), bg=C["bg"], fg=C["mut"], font=("DejaVu Sans", 9),
              anchor="w").pack(fill="x")
-    grid = tk.Frame(box, bg=C["bg"]); grid.pack(fill="x", pady=(10, 0))
+    if hit:
+        _ka_ms_felder(app, box, hit, 10)
+    if aus:                                                   # the drawer: a wide, low field over the whole width; open: its topics as fields under it
+        r = tk.Frame(box, bg=C["panel"], cursor="hand2", padx=16, pady=12); r.pack(fill="x", padx=(0, 10), pady=(0 if hit else 10, 10))
+        ic = tk.Label(r, text="⏻", bg=C["panel"], fg=C["mut"], font=("DejaVu Sans", 14), cursor="hand2")
+        ar = tk.Label(r, text="▾" if auf else "▸", bg=C["panel"], fg=C["ap_chev"], font=("DejaVu Sans", 13, "bold"), cursor="hand2")
+        st = _ms_stand(r, 11, cursor="hand2"); mi = tk.Frame(r, bg=C["panel"], cursor="hand2")
+        tl = tk.Label(mi, text=tr("Switched off"), bg=C["panel"], fg=C["mut"], font=("DejaVu Sans", 12, "bold"), anchor="w", cursor="hand2")
+        kl = tk.Label(mi, text=", ".join(ms_tk_title(x) for x in aus), bg=C["panel"], fg=C["mut"], font=("DejaVu Sans", 9), anchor="w", justify="left", wraplength=600, cursor="hand2")
+        ic.pack(side="left"); ar.pack(side="right"); st._feld.pack(side="right", padx=(6, 10)); mi.pack(side="left", fill="x", expand=True, padx=(10, 0)); tl.pack(fill="x"); kl.pack(fill="x")
+        mi.bind("<Configure>", lambda e: kl.config(wraplength=max(120, e.width - 8)))
+        for w_ in (r, ic, ar, st, st._punkt, st._feld, mi, tl, kl):
+            w_.bind("<Button-1>", lambda e: _ms_auf(app, gid))
+        tk_rund(r, 16)
+        app._ms_faecher.append((gid, aus, st))
+        if auf:
+            _ka_ms_felder(app, box, aus, 0)
+
+
+def _ka_ms_felder(app, box, hit, oben):
+    """the topics as round fields in columns"""
+    grid = tk.Frame(box, bg=C["bg"]); grid.pack(fill="x", pady=(oben, 0))
     cols = _ka_spalten(app)
     labs = []
     for n, sec in enumerate(hit):
@@ -243,21 +265,24 @@ def _ka_ms_gruppe(app, box, gid, name, secs, hit, erste):
         tl = tk.Label(t, text=ms_tk_title(sec), bg=C["panel"], fg=C["txt"], font=("DejaVu Sans", 12, "bold"), anchor="w", justify="left", wraplength=170,
                       cursor="hand2")
         tl.pack(fill="x", pady=(20, 0))
-        st = tk.Label(t, text="", bg=C["panel"], fg=C["mut"], font=("DejaVu Sans", 10), anchor="w", justify="left", wraplength=170, cursor="hand2")
-        st.pack(fill="x", pady=(2, 0))
-        for w_ in (t, top, ic, ar, tl, st):
+        # the coloured point stands left of the text (moveeye-4); st stays a child of the field itself (tests and tk_rund count on it)
+        zl = tk.Frame(t, bg=C["panel"], cursor="hand2"); zl.pack(fill="x", pady=(2, 0))
+        pt = tk.Label(zl, text="", bg=C["panel"], fg=C["mut"], font=("DejaVu Sans", 9), padx=0, bd=0, cursor="hand2"); pt.pack(side="left", anchor="n", pady=(2, 0))
+        st = tk.Label(t, text="", bg=C["panel"], fg=C["mut"], font=("DejaVu Sans", 10), anchor="w", justify="left", wraplength=150, cursor="hand2")
+        st.pack(in_=zl, side="left", fill="x", expand=True, padx=(3, 0)); st._punkt = pt
+        for w_ in (t, top, ic, ar, tl, zl, pt, st):
             w_.bind("<Button-1>", lambda e, s_=sec: app._ms_go(s_))
         tk_rund(t, 16)
-        labs += [tl, st]
+        labs += [(tl, 0), (st, 18)]
         app._ms_rows.append((sec, st))
     for c in range(cols):
         grid.columnconfigure(c, weight=1, uniform="ka")
 
     def breite(e):                                            # the text breaks inside its field (two lines at most for the usual names)
         wl = max(90, e.width // cols - 44)
-        for l in labs:
+        for l, ab in labs:
             try:
-                l.config(wraplength=wl)
+                l.config(wraplength=wl - ab)
             except tk.TclError:
                 pass                                          # quiet: the field is already gone (window built again)
     grid.bind("<Configure>", breite, add="+")

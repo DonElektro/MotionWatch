@@ -376,12 +376,13 @@ if GUI_OK:
         for c_, h_ in enumerate(("", "Reaction", "Sound")):
             tk.Label(f, text=tr(h_).upper() if h_ else "", bg=C["panel"], fg=C["mut"], font=("DejaVu Sans", 7, "bold"), anchor="w").grid(row=0, column=c_, sticky="w")
         for r_, (g, lab) in enumerate((("person", "Person"), ("big", "Big animal"), ("small", "Small animal"), ("warm", "Warm body")), 1):
-            tk.Label(f, text=tr(lab), bg=C["panel"], fg=C["txt"], font=("DejaVu Sans", 9), anchor="w").grid(row=r_, column=0, sticky="w", padx=(0, 6), pady=2)
+            lb_ = tk.Label(f, text=tr(lab), bg=C["panel"], fg=C["txt"], font=("DejaVu Sans", 9), anchor="w"); lb_.grid(row=r_, column=0, sticky="w", padx=(0, 6), pady=2)
+            lb_._ms_key = f"deter_{g}_act"                    # moveeye-4: these stay when all four are off (639zzzg, short view)
             for c_, w in ((1, "act"), (2, "sound")):
                 key = f"deter_{g}_{w}"
                 pairs = text_choice_pairs(key); lab_ = dict(pairs); back = {l: c for c, l in pairs}
                 cb = ttk.Combobox(f, values=[l for _c, l in pairs], state="readonly", width=14); cb.set(lab_.get(CFG[key], CFG[key]))
-                cb.grid(row=r_, column=c_, sticky="ew", padx=(0, 4), pady=2)
+                cb.grid(row=r_, column=c_, sticky="ew", padx=(0, 4), pady=2); cb._ms_key = key
                 cb.bind("<<ComboboxSelected>>", lambda e, k=key, c=cb, bk=back: (self.root.focus_set(), self._text_set(k, bk.get(c.get(), c.get()), err)))
         f.columnconfigure(1, weight=1); f.columnconfigure(2, weight=1)
         err.pack(anchor="w")
