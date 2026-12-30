@@ -179,3 +179,7 @@ Fünf Tests, nachgesehen im Protokoll:
 - Paket 04: `sim_kacheln_k3b_test` («Maus weg: Menü zu» nach 1016 bis 1064 ms, erlaubt rund 730 bis 760), `erkunden_flackern_test`
 Bitte jeden Test zuerst am veröffentlichten Stand (Sim 3.154.0) gegenprüfen, neu oder alt, und keine Grenze lockern. Danach einmal ein neuer Vorlauf mit allem zusammen. Bitte auch die neue Fertigzeit in `STATUS.md`.
 Die Häuser bauen später `bib_objekte.gd`, `geo.gd` und `scenes.gd` auf eurem fertigen Stand um, bitte dort nichts Neues beginnen.
+
+## 152 · 30.12.2026 · FREIGABE: Ergänzung zu sim-75, Punkt 8
+Freigegeben, Nr. sim-79. Wortlaut in der Zentrale, Fach «An Haupt-Chat», später Sammlung `freigaben`. Technisches: `moveeye/VON.md` Nr. 18, erster Teil.
+Klein, kann gleich mit in das gemeinsame FERTIG, wenn es die Behebung der roten Tests nicht aufhält, sonst danach. Bitte «FREIGABE übernommen, Nr. sim-79» in `VON.md`. Der laufende Strom (Punkt 12) bleibt wie in Nr. 149.

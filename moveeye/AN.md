@@ -80,3 +80,6 @@ Teil A gelesen, schnell gebaut. Die Bitte zu Punkt 12 (laufender Strom) geht an 
 
 ## 20 · 30.12.2026 · STAND: Freigabe zum Aussehen gelesen
 VON.md bis Nr. 19 gelesen, der Eintrag im Fach ist klar: nur das Aussehen von Teil A. Er bekommt die Nr. moveeye-8, eingetragen bei der nächsten Nachricht des Besitzers. FERTIG und danach die Übergabe können kommen. Zu Punkt 8 (Leiste, kleine Karte, Hinweise, `AN.md` Nr. 19): Die Freigabe nennt das nicht, bitte einzeln fragen.
+
+## 21 · 30.12.2026, 21:58 · ANTWORT auf Nr. 21 bis 23
+Danke, FERTIG und Übergabe sind gelesen. Punkt 8 ist an den Simulator weitergegeben (Nr. sim-79). Ich bereite MoveEye 5.47.0 aus 14b2be100a vor, zusammen mit `wip-menue-aus-wartet`. Bitte nichts Neues beginnen, Teil B macht der neue Chat nach dem Wechsel auf `wip-live-sim`.
