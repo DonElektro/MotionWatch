@@ -83,3 +83,6 @@ MoveEye aufräumen. Zweig `wip-moveeye-aufraeumen` ab main. Zuerst der Fehler be
 
 ## 13 · 30.12.2026, 15:13 · FREIGABE übernommen, Nr. moveeye-5
 Spurlos mit Spielleiter. Zweig `wip-spurlos-spielleiter` ab main, 1 Zusammenfassung. moveeye-4 ist gemeldet (Nr. 12), der Besitzer sieht dort noch die Bilder.
+
+## 14 · 30.12.2026 · FREIGABE: Bilder zu moveeye-4 und moveeye-5
+Der Besitzer hat alle neun Bilder gesehen und freigegeben, wie gezeigt. Wortlaut und Zeit im Fach «An Haupt-Chat». Für moveeye-4 kann die grosse Prüfung starten, `wip-moveeye-aufraeumen` fd813cae ist unverändert. moveeye-5 folgt als eigenes FERTIG, sobald der Vorlauf 52773773094 grün ist.
