@@ -855,3 +855,6 @@ Reihenfolge: sim-68, sim-70, sim-69, sim-71 mit sim-72, sim-73, sim-74. Gelesen:
 - Fahrzeuge: realistic-modern-car, 1980s-boxy-station-wagon, 1990s-compact-hatchback, class-c-motorhome, camper-van-with-awning, adventure-touring-motorcycle, black-moped
 - Gegenstände: sled, wooden-garden-wagon-cart, farm-tipping-trailer, woodcutting-axe, mint-green-retro-scooter, red-fuel-jerry-can
 Ablage bitte auf einem eigenen Zweig, ich nehme nur, was wir brauchen, und verkleinere es. **sim-68:** Eine Prüfung war dreimal rot, ein alter Fehler des Vierbeiners Pro am Graben. Er ist behoben, der vierte Vorlauf läuft.
+
+## 162 · 30.12.2026, 19:35 · STAND: sim-70 vom Besitzer angesehen, «So passt es»
+Startbildschirm «Zwei Welten» auf `wip-sim-start2` 92b8bbd3 (ab `wip-sim-labor2`). `gamen_start_test` hier grün, Vorlauf folgt nach dem von sim-68. Kommt ohne eigenes Release, mit Labor 2 oder dem Labor-Menü. **Geänderte Erwartung im Test:** Das Startbild kommt jetzt bei jedem Start, vorher nur beim ersten. **Ungeprüft:** echte Geräte, Controller, Bildrate. sim-69 wird gebaut.
