@@ -12,6 +12,7 @@ extends "res://scripts/roboter_klassisch_modell.gd"
 ## Physik wie die anderen (RigidBody3D je Teil, HingeJoint3D je Achse). Neu: jedes Bein kennt zwei Arten (bein_art):
 ##   «lage»   der Motor des Scharniers fährt zum Winkel (Schwungbein, wie bei den anderen Robotern)
 ##   «moment» der Antrieb gibt genau das Moment, das roboter_robi_bewegung.gd rechnet (Standbein), begrenzt auf das Motor-Moment.
+##            (Aufstehen nach einem Sturz: roboter_robi_aufstehen.gd.)
 ##            Das Moment wirkt auf beide Teile gegengleich (innere Kraft). Es gibt KEINE Kraft von aussen, die ihn hält.
 
 const START_R := {

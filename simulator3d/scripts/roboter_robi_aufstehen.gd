@@ -4,10 +4,11 @@ extends RefCounted
 ##
 ## Zustandsfolge (phase = kurzer Text für die Anzeige):
 ##   «schützt sich»  alle Beine «lage», Arme und Knie angezogen, bis er ruhig liegt
-##   «dreht sich»    aus Rücken- oder Seitenlage auf den Bauch: oberes Bein und oberer Arm schwingen hinüber (FOLGEN ruecken / seite)
-##   «stützt sich» … Bauch -> Knie unter den Rumpf, Hände stemmen -> Gewicht nach hinten über die Zehen -> Hocke (FOLGE bauch)
+##   «dreht sich auf den Bauch» aus Rücken- oder Seitenlage auf den Bauch: oberes Bein und oberer Arm schwingen hinüber (FOLGEN ruecken / seite)
+##   «macht die Arme frei» … «geht in die Hocke»: Bauch -> Arme nach vorne -> Knie unter den Rumpf, Hände stemmen -> Gewicht nach hinten über die Zehen -> Hocke (FOLGE bauch)
 ##   «richtet sich auf» sobald beide Sohlen flach stehen und der Schwerpunkt darüber liegt (_bereit): die Beine geben Momente wie im
 ##                   Stand (gleiche Rechnung wie roboter_robi_bewegung.gd), der Schwerpunkt steigt langsam auf Stehhöhe
+##   Gemessen 30.12.2026: 120 von 120 zufälligen Stürzen (80–120 N·s; eben, 4° Hang, Reibung 0.6); bei 8° Hang nur 11 von 30.
 ##   Misslingt ein Schritt (falsche Lage, umgekippt, Zeit um), beginnt er von vorn, höchstens VERSUCHE mal, dann «gescheitert».
 ## Benutzung: start(), dann jeden Physik-Schritt step(dt) statt bewegung.step(dt), danach modell.step(dt); wenn «fertig»:
 ## uebergib(bewegung), ab dann wieder bewegung.step(dt).
@@ -20,19 +21,25 @@ const G := 9.81
 const VERSUCHE := 4
 const FOLGEN := {
 	"ruecken": [
-		["liegen", 0.60, 0.40, false, {"hy": 40, "kn": -60, "tk": 0, "tz": 0, "sk": 20, "el": 30, "sx": 10, "hx": 0, "hz": 0, "fk": 0, "sz": 0}],
-		["holen", 0.86, 0.00, false, {"el-": 59.1, "hx-": 42.1, "hy+": 22.6, "hy-": 67.2, "hz-": -7.2, "kn+": -60.1, "kn-": -49.1, "sk+": 13.1, "sk-": -45.5, "sx+": 107.3, "sx-": 53.0, "tk": -40.0, "tz": -3.6}],
-		["schwung", 0.86, 0.10, false, {"el-": 1.8, "hx-": 24.7, "hy+": -45.7, "hy-": 76.3, "hz-": -8.2, "kn+": -51.5, "kn-": -18.6, "sk-": 96.0, "sx-": -0.0, "tk": -18.3, "tz": 41.2}],
-		["rollen", 0.38, 0.20, false, {"el-": 41.7, "hx-": 16.0, "hy+": -48.1, "hy-": 38.0, "hz-": 2.7, "kn+": -103.7, "kn-": -53.9, "sk-": 95.4, "sx-": 23.4, "tk": 1.1, "tz": 42.4}],
-		["bauch", 0.60, 0.60, false, {"hy": 0, "kn": -20, "tk": 0, "tz": 0, "sk": 0, "el": 20, "sx": 145, "fk": -30, "hz": 0, "hx": 0}],
+		["dreht sich auf den Bauch", 0.60, 0.40, false, {"el": 30.0, "fk": 0.0, "hx": 0.0, "hy": 40.0, "hz": 0.0, "kn": -60.0, "sk": 20.0, "sx": 10.0, "sz": 0.0, "tk": 0.0, "tz": 0.0}],
+		["dreht sich auf den Bauch", 0.86, 0.00, false, {"el-": 59.1, "hx-": 42.1, "hy+": 22.6, "hy-": 67.2, "hz-": -7.2, "kn+": -60.1, "kn-": -49.1, "sk+": 13.1, "sk-": -45.5, "sx+": 107.3, "sx-": 53.0, "tk": -40.0, "tz": -3.6}],
+		["dreht sich auf den Bauch", 0.86, 0.10, false, {"el-": 1.8, "hx-": 24.7, "hy+": -45.7, "hy-": 76.3, "hz-": -8.2, "kn+": -51.5, "kn-": -18.6, "sk-": 96.0, "sx-": -0.0, "tk": -18.3, "tz": 41.2}],
+		["dreht sich auf den Bauch", 0.38, 0.20, false, {"el-": 41.7, "hx-": 16.0, "hy+": -48.1, "hy-": 38.0, "hz-": 2.7, "kn+": -103.7, "kn-": -53.9, "sk-": 95.4, "sx-": 23.4, "tk": 1.1, "tz": 42.4}],
+		["dreht sich auf den Bauch", 0.60, 0.60, false, {"el": 20.0, "fk": -30.0, "hx": 0.0, "hy": 0.0, "hz": 0.0, "kn": -20.0, "sk": 0.0, "sx": 145.0, "tk": 0.0, "tz": 0.0}],
 	],
 	"bauch": [
-		["liegen", 0.80, 0.20, false, {"ah": 30.0, "el": 20.0, "fk": -30.0, "hx": 0.0, "hy": 0.0, "hz": 0.0, "kn": -20.0, "sk": 0.0, "sx": 145.0, "sz": 0.0, "tk": 0.0, "tz": 0.0}],
-		["knie vor", 1.91, 0.20, false, {"el": 66.6, "fk": -9.4, "hy": 113.9, "kn": -95.0, "sk": -16.9, "tk": -42.8}],
-		["sitz", 1.42, 0.30, true, {"el": 71.4, "fk": 19.1, "hy": 71.6, "kn": -131.0, "sk": -48.2, "tk": -41.1}],
-		["hoch", 1.29, 0.10, true, {"el": 25.3, "fk": 37.1, "hy": 117.4, "kn": -108.0, "sk": -39.3, "tk": -55.6}],
-		["zurueck", 1.75, 0.10, true, {"el": 64.4, "fk": 34.4, "hy": 56.9, "kn": -110.3, "sk": 25.6, "sx": 121.3, "tk": -52.5}],
-		["hocke", 0.68, 0.00, true, {"el": 8.0, "fk": 35.4, "hy": 105.4, "kn": -134.0, "sk": 70.1, "sx": 132.2, "tk": -54.7}],
+		["macht die Arme frei", 0.50, 0.10, false, {"el": 0.0, "fk": -30.0, "hy": 0.0, "kn": -20.0, "sk": -40.0, "sx": 60.0, "tk": 15.0}],
+		["legt sich zurecht", 0.80, 0.20, false, {"ah": 30.0, "el": 20.0, "fk": -30.0, "hx": 0.0, "hy": 0.0, "hz": 0.0, "kn": -20.0, "sk": 0.0, "sx": 145.0, "sz": 0.0, "tk": 0.0, "tz": 0.0}],
+		["zieht die Knie an", 1.91, 0.20, false, {"el": 66.6, "fk": -9.4, "fn": -8.0, "hx": 8.0, "hy": 113.9, "kn": -95.0, "sk": -16.9, "tk": -42.8}],
+		["stützt sich auf", 1.42, 0.30, true, {"el": 71.4, "fk": 19.1, "fn": -8.0, "hx": 8.0, "hy": 71.6, "kn": -131.0, "sk": -48.2, "tk": -41.1}],
+		["drückt sich zurück", 1.29, 0.10, true, {"el": 25.3, "fk": 37.1, "fn": -8.0, "hx": 8.0, "hy": 117.4, "kn": -108.0, "sk": -39.3, "tk": -55.6}],
+		["geht in die Hocke", 1.75, 0.10, true, {"el": 64.4, "fk": 34.4, "fn": -8.0, "hx": 8.0, "hy": 56.9, "kn": -110.3, "sk": 25.6, "sx": 121.3, "tk": -52.5}],
+		["geht in die Hocke", 0.68, 0.00, true, {"el": 8.0, "fk": 35.4, "fn": -8.0, "hx": 8.0, "hy": 105.4, "kn": -134.0, "sk": 70.1, "sx": 132.2, "tk": -54.7}],
+	],
+	"seite": [
+		["dreht sich auf den Bauch", 0.36, 0.00, false, {"el+": 24.0, "el-": 71.3, "hx-": 8.9, "hy+": 59.6, "hy-": 96.9, "hz-": 21.4, "kn+": -62.5, "kn-": -95.7, "sk+": 10.5, "sk-": 103.8, "sx+": 46.8, "sx-": 2.1, "tk": -23.2, "tz": 24.7}],
+		["dreht sich auf den Bauch", 1.02, 0.10, false, {"el+": 46.9, "el-": 41.3, "hx-": 20.9, "hy+": -45.8, "hy-": 34.2, "hz-": -2.5, "kn+": -54.9, "kn-": -60.8, "sk+": -23.2, "sk-": 77.9, "sx+": 89.1, "sx-": 76.6, "tk": -24.8, "tz": -21.8}],
+		["dreht sich auf den Bauch", 0.60, 0.50, false, {"el": 20.0, "fk": -30.0, "hx": 0.0, "hy": 0.0, "hz": 0.0, "kn": -20.0, "sk": 0.0, "sx": 145.0, "sz": 0.0, "tk": 0.0, "tz": 0.0}],
 	],
 }
 const SCHUTZ := {"hy": 50.0, "kn": -75.0, "hz": 0.0, "hx": 5.0, "fk": 0.0, "fn": 0.0, "tz": 0.0, "tk": -20.0, "sk": 35.0, "sx": 15.0,
@@ -77,7 +84,7 @@ func start() -> void:
 func lage() -> String:
 	"""bauch | ruecken | seite (from the trunk)"""
 	var R: Basis = m.frame_of(m.rumpf).basis
-	if absf(R.z.y) > 0.72:
+	if absf(R.z.y) > 0.72 or (R.x.y < 0.0 and R.x.y > -0.85):   # auch schräg auf dem Bauch: zuerst fertig drehen
 		return "seite"
 	return "ruecken" if R.x.y > 0.0 else "bauch"
 
@@ -162,6 +169,9 @@ func _starte_folge(welche: String) -> void:
 
 func _folge() -> void:
 	var q: Array = folge[i]
+	if folge == folgen["bauch"] and i > 0 and lage() != "bauch" and absf(m.frame_of(m.rumpf).basis.z.y) > 0.8:
+		_misslungen("zur Seite gekippt")
+		return
 	_ziele(q[4], clampf(t / float(q[1]), 0.0, 1.0))
 	if q[3] and _bereit():
 		_beginne_richten()

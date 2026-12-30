@@ -9,7 +9,8 @@ extends SceneTree
 ##   · Gegenprobe «der Antrieb macht es»: ohne Drehmoment bleibt er liegen
 ## Die Roboter stossen nicht aneinander, darum laufen alle Fälle gleichzeitig nebeneinander.
 ##   cd simulator3d && <godot> --headless --fixed-fps 120 --path . -s "$PWD/../werkzeuge/roboter_robi_aufstehen_test.gd"
-##   Zusatz «-- zufall=24 saat=3»: so viele zufällige Stürze statt der festen (nur zum Messen, Ende immer OK)
+##   Zusatz «-- zufall=24 saat=3 neigung=5 reibung=0.7»: so viele zufällige Stürze statt der festen, auf Wunsch am Hang (°) und
+##   auf glatterem Boden (nur zum Messen)
 ## Ende: «RoboterRobiAuf-Test OK» oder «SCRIPT ERROR: RoboterRobiAuf-Test: …» (Exit-Code 0 / 1).
 
 const M = preload("res://scripts/roboter_robi_modell.gd")
@@ -52,6 +53,10 @@ func _initialize() -> void:
 	cs.shape = bx
 	cs.position.y = -0.5
 	sb.add_child(cs)
+	sb.rotation.z = deg_to_rad(float(par.get("neigung", "0")))
+	if par.has("reibung"):
+		sb.physics_material_override = PhysicsMaterial.new()
+		sb.physics_material_override.friction = float(par["reibung"])
 	root.add_child(sb)
 
 
