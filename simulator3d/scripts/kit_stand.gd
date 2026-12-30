@@ -1,5 +1,5 @@
 extends RefCounted
-## Fortschritt von «Die Karte des Grossvaters» im neuen Modus (7 Kapitel, kit_abenteuer.gd) – Spielprüfung 22.12.2026, Fund P1:
+## Fortschritt von «Die Karte des Grossvaters» im neuen Modus (8 Kapitel, kit_abenteuer.gd) – Spielprüfung 22.12.2026, Fund P1:
 ## bisher wurde nur der Held und der Rucksack gemerkt; die Geschichten-Karte zeigte «0 %», «Weiterspielen» startete den alten
 ## Ablauf, das Abzeichen «Beide Geschichten geschafft» war mit den 6 Kapiteln nicht erreichbar.
 ##   * Gemerkt wird pro Spielstand-Platz (spielstand.gd, 1–3) in user://spielstand.json unter «k_stand» (Liste mit 3 Einträgen):
@@ -20,7 +20,7 @@ extends RefCounted
 const SS = preload("res://scripts/spielstand.gd")
 const T = preload("res://scripts/i18n.gd")
 const KEY := "k_stand"
-const KAPITEL := [1, 2, 3, 4, 5, 6, 7]       # (= kit_abenteuer.gd KAPITEL_FERTIG; kit_stand_test.gd vergleicht)
+const KAPITEL := [1, 2, 3, 4, 5, 6, 7, 8]       # (= kit_abenteuer.gd KAPITEL_FERTIG; kit_stand_test.gd vergleicht)
 const KARTE_BIS := 6                         # so weit reicht die Karte des Grossvaters: das Abzeichen «Beide Geschichten geschafft» (3.127.0:
                                              # neue Kapitel nehmen es niemandem wieder weg)
 
