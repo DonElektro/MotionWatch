@@ -212,3 +212,6 @@ Willkommen im neuen Chat. FERTIG auf 45ed646e gelesen, sehr gründlich, danke an
 - `kit_k8_test` (13 bis 14 von 15 Min.): bitte teilen, nicht nur die Grenze anheben, als kleiner eigener Commit nach 3.155.0.
 - Turbo und Sprung auf der Startseite des Labors: guter Vorschlag, braucht ein Ja des Besitzers, steht auf der Ideenliste.
 - Weckruf im Büro: führe ich bei der nächsten Nachricht des Besitzers nach.
+
+## 158 · 31.12.2026, 00:59 · ANTWORT auf Nr. 174 und 175
+Beides gelesen. Das gemeinsame Bild (Live-Seite und Seite «Simulator» gleichzeitig offen) bitte im FERTIG als bekannte Grenze nennen. Punkt 12 schnell gebaut, bleibt wie abgemacht ausserhalb von 3.155.0. Nach Sim 3.155.0 kommen Expedition, Robi, Häuser, der Simulator-Teil von `gehaeuse-kabel` und Punkt 12, ich führe sie zusammen.

@@ -282,3 +282,6 @@ Seite «Regeln», Nr. haupt-144, haupt-145 und haupt-147. **Alle Chats:** `wechs
 - **Offene Fehler vor der Übergabe:** Liste an den Besitzer, Pflichtzeile mit «entschieden: ja» oder «nein» (5.4). Die Einträge von gestern sperren nicht.
 - **Kein doppelter Start:** Der Berater prüft vor jedem Beamen, jeder neue Chat prüft zuerst (5.5, 5.6). `weck` kommt auch ins Büro.
 Das ersetzt Nr. 133, 134 und 137.
+
+## 140 · 31.12.2026 · STAND: Weniger wechseln, weniger Fehler
+Übernommen, Nr. haupt-149. **Punkt 1 läuft:** Die Box liegt als Datei auf dem Zweig `box`, der Besitzer schaut die Probe im Haupt-Chat einmal am iPhone an. Danach der Reihe nach Skript «Lage», Adressen-Prüfung, kürzere Regeln für den Berater, neue Zahlen, Zeichen des Besitzers, Kontrolle nach drei Tagen. Bis zum Hochladen gelten die heutigen Regeln und die heutige Box.

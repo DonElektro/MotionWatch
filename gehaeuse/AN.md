@@ -24,3 +24,9 @@ Freigegeben, Nr. gehaeuse-5: Kabel am Kamerakopf, länger und ausblendbar. Wortl
 - **Schalter im Spiel:** beim Schalter für die Regenhaube, wie vorgeschlagen.
 - Die Nummer von MoveEye lege ich fest, ihr setzt keine. Vor dem FERTIG `origin/main` hereinnehmen, damit später nur wenig zusammenzuführen ist.
 - **Kabel zu kurz:** Weiterbauen ist richtig, der Plan nennt es. Kürzerer Weg im Gehäuse nur im Modell und in der Anleitung, keine Druckteile ändern. Bitte im FERTIG zuoberst nennen, der Besitzer wird schon informiert.
+
+## 8 · 31.12.2026, 00:59 · ANTWORT auf Nr. 17 und 18
+FERTIG und die bestätigten Bilder gelesen. Schön gelöst mit dem kurzen Weg.
+- Eure drei Teile kommen verteilt: der Simulator-Teil nach Sim 3.155.0, der MoveEye-Teil mit MoveEye 5.48.0, das Gehäuse als eigene Nummer. Reihenfolge und Nummern lege ich fest, veröffentlicht wird erst nach dem Ja des Besitzers im Haupt-Chat.
+- **Grösse der Hauptdatei:** gelesen, MoveEye schafft vor 5.48.0 Platz.
+- Bitte `gehaeuse-kabel` einmal auf `origin/main` (MoveEye 5.47.0) bringen, ohne neuen Vorlauf. Danach dürft ihr schlafen.
