@@ -1454,7 +1454,7 @@ Web: Seite Werkzeuge.
 - Entscheide (Kopf): eine Stelle pro Einstellung, hier nur «→ …» (Besitzer 06.12.2026, Menü-Umbau); ein Werkzeug öffnet in der Hülle MWFX.level (Besitzer 09.12.2026, «alle Untermenüs wie Radio»)
 - Themen (CI): programm, web
 
-### `470_web_simulatorseite.py` · 1632 Zeilen
+### `470_web_simulatorseite.py` · 1633 Zeilen
 Web: Seite Simulator.
 - Einstieg (Kopf): SIM_PAGE, NAV_ITEMS / NAV_SUB / NAV_OF, nav_html(), PWA_HEAD, ui_seed_script(), SIMMAP_JS
 - Entscheide (Kopf): keine eigene Klapp-Ebene für eine oder zwei Einstellungen (Besitzer, 3.88)
@@ -3025,14 +3025,14 @@ Ausbauvarianten ohne alle Teile (Basis, Komplett, Autark): ehrliche Selbstdiagno
 - Themen (CI): gehaeuse, programm
 - Tests: Selbsttest `varianten_sw_selftest`
 
-### `639zt_sim_ansicht.py` · 596 Zeilen
-«Sim-Ansicht» der Live-Seite im Simulator-Betrieb (Handy / Tablet zuerst): grosses Simulator-Bild, grosse Touch-Knöpfe (IR, Licht, Sirene, Aufnahme, Kopf-Stick, Folgen), «🎮 Spielen» mit einem Tipp (eigene Spielauswahl im Browser, Spielknöpfe und Spielanzeige im Browser), «⋯ Mehr» und «Klassisch».
+### `639zt_sim_ansicht.py` · 758 Zeilen
+«Sim-Ansicht» der Live-Seite im Simulator-Betrieb (Handy / Tablet zuerst): grosses Simulator-Bild, quer über den ganzen Schirm, Kamera klein in der Ecke (antippen tauscht), Sticks für Kopf und Mover, Folgen, Licht, IR-Licht, Aufnahme, dazu «🎛 Einstellen» (Szene, Uhrzeit, Wetter …), «🎮 Spielen» mit einem Tipp (eigene Spielauswahl im Browser, Spielknöpfe und Spielanzeige im Browser) und «⋯ Mehr» (S…
 - Einstieg (Kopf): SIMV_JS (Sim-Ansicht der Live-Seite in WEB_PAGE, nur im Simulator-Betrieb), _help_simv()
-- Entscheide (Kopf): Sim-Ansicht nur im Simulator-Betrieb, alles andere hinter «⋯ Mehr», nichts entfernt (Besitzer 02.11.2026, Paket «spielmodus»)
+- Entscheide (Kopf): Sim-Ansicht nur im Simulator-Betrieb, alles andere hinter «⋯ Mehr», nichts entfernt (Besitzer 02.11.2026, Paket «spielmodus»); mit Simulator öffnet immer die Sim-Ansicht, einfach und gross (Besitzer 30.12.2026, Nr. moveeye-7)
 - Funktionen: `simv_selftest`, `_help_simv`
 - nutzt: 012_zusatzdaten (zd_source)
 - Themen (CI): erkennung, programm, simulator
-- Tests: `werkzeuge/schliessen_alle_test.py` · Selbsttest `simv_selftest`
+- Tests: `werkzeuge/schliessen_alle_test.py`, `werkzeuge/sim_ansicht_test.py`, `werkzeuge/sim_linien_test.py` · Selbsttest `simv_selftest`
 
 ### `639zu_hp_rechnet.py` · 536 Zeilen
 «HP rechnet» – vom Handy aus zuschauen, was der Simulator-PC (HP) gerade rechnet (Dauerrechnen 3.55.0).
@@ -5785,6 +5785,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `sim_anhang.py` – Simulator-Anhang: Windows- und Linux-Paket des Simulators als Release-Asset (ab der Version NACH Sim 3.67.2) holen und
 - `sim_anhang_test.gd` – Test ohne Bild für den Simulator-Anhang (update.gd, Sim 3.67.2): Windows- und Linux-Paket als Release-Asset.
 - `sim_anhang_test.py` – Simulator-Anhang, MoveEye-Seite (/sim): Windows- und Linux-Paket des Simulators als Release-Asset («sim.anhang» in der
+- `sim_ansicht_test.py` – Test «Sim-Ansicht der Live-Seite, einfach und gross» (Teil 639zt; Besitzer 30.12.2026, Nr. moveeye-7, Teil A).
 - `sim_drei_wuensche_test.gd` – Drei Wünsche des Besitzers (02.12.2026):
 - `sim_einst_karten_test.gd` – Sim 3.106.0: die Karten des Bedienfelds im Stil der Einstellungs-Karten von MoveEye 4.97.1 (Besitzer 15.12.2026, Codewort 21:28:
 - `sim_fenster_handy_test.gd` – Test «Handy-Modus und Fenster» (Besitzer 15.11.2026): der echte Simulator in 390 × 844 Punkten (Handy hoch) oder 844 × 390

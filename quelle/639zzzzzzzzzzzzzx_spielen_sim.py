@@ -48,9 +48,9 @@ if SPS_OK:
                           + ");\nconst ST = ", 1))
 
 # the simulator view of the live page (639zt): «Stories and places» goes straight to the simulator games
-_SPS_SIMV_A = '() => { location.href = "/play"; });'
+_SPS_SIMV_A = '() => { location.href = "/play"; };'
 if WEB_PAGE.count(_SPS_SIMV_A) == 1:
-    WEB_PAGE = WEB_PAGE.replace(_SPS_SIMV_A, '() => { location.href = "/play/sim"; });', 1)
+    WEB_PAGE = WEB_PAGE.replace(_SPS_SIMV_A, '() => { location.href = "/play/sim"; };', 1)
 
 
 def sps_page(sim):
