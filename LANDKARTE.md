@@ -3330,10 +3330,10 @@ Schach zu zweit mit je einem Handy (Vermittlung auf dem Pi).
 - Themen (CI): programm, spiele
 - Tests: `werkzeuge/gipfeltreffen_fern_test.py` · Selbsttest `gf_selftest`
 
-### `639zzrb_spurlos_fern.py` · 293 Zeilen
+### `639zzrb_spurlos_fern.py` · 294 Zeilen
 «Spurlos» mit bis zu 4 Handys und einem Monitor (Vermittlung auf dem Pi, Muster 639zzra «Gipfeltreffen»).
 - Einstieg (Kopf): _639zzrb_routes() (ROUTE_HOOKS: /spurlosfern/<op>, /spiele/spurlosfern/<op>), sl_api(), sl_spieleport()
-- Entscheide (Kopf): «Spurlos» in die Spielecke, der Pi vermittelt nur (Besitzer 28.12.2026); Texte vorerst nur Deutsch (im Spiel)
+- Entscheide (Kopf): «Spurlos» in die Spielecke, der Pi vermittelt nur (Besitzer 28.12.2026); Texte vorerst nur Deutsch (im Spiel) Spielleiter «Funzel» auf dem Gerät, das führt (Besitzer 30.12.2026, Freigabe moveeye-5): alles im Spiel selbst (games/spurlos/), der Pi vermittelt wie bisher
 - Funktionen: `_sl_hash`, `_sl_ip_ok`, `_sl_raum_frei`, `_sl_platz`, `_sl_wer`, `_sl_neues`, `sl_api`, `sl_spieleport`, `_639zzrb_routes`, `sl_selftest`
 - Routen: `/spurlosfern/<op> (POST)`, `/p/<key>/spurlosfern/<op> (POST)`, `/spiele/spurlosfern/<op> (POST)`
 - trägt ein: `ROUTE_HOOKS` ← `_639zzrb_routes`
@@ -5349,7 +5349,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `games/gipfeltreffen/` (3 Einträge)
 - `games/kacheltexte.json`
 - `games/schach/` (11 Einträge)
-- `games/spurlos/` (3 Einträge)
+- `games/spurlos/` (4 Einträge)
 - `games/verschollen/` (6 Einträge)
 - `games/wasnun/` (5 Einträge)
 - `games/web/` (2 Einträge)

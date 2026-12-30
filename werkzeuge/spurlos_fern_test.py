@@ -7,6 +7,8 @@
      kleinen und der grossen Stadt, dazwischen laden zwei neu und kommen zurück; ein Handy tritt über die QR-Adresse bei.
      Danach dasselbe mit dem Monitor als Wirt («Raum als Monitor öffnen»): zwei tippen gleichzeitig auf «Agent», gestartet wird am Handy des
      Agenten und am Monitor, Monitor und Handy des Agenten laden mitten im Spiel neu; sein Ort stimmt immer und bleibt für die anderen geheim.
+     Spielleiter «Funzel» (Besitzer 30.12.2026, moveeye-5): Empfang in drei Schritten, Sprechblase, Stimme, Leiste, Erklärung, Szenen, alles ganz
+     im Bild in vier Grössen; er verrät nie den Ort des Agenten und nie eine Antwort an einen Jäger; die Jäger ziehen der Reihe nach.
   3. Sicherheit: ein veränderter Wirt schickt HTML und Unsinn in allen Feldern, ebenso ein veränderter Gast -> nichts davon läuft
      oder erscheint, kein JavaScript-Fehler; der Ort des Agenten steht nie zu früh im Bild.
 
@@ -185,6 +187,13 @@ def monitor_partie(m, h, rnd, neu_laden):
                 x = pg2.evaluate("[SP.P.weg, SP.P.zeig, SP.P.via.length, SP.szene && SP.szene.agent, SP.P.ph, SP.rolle, SP.ZEIGT]")
                 if x[4] != "ende" and (x[0] is not None or (x[3] is not None and x[2] not in x[6]) or any(int(r) > x[2] for r in x[1])) or x[5] == "agent":
                     schlecht.append("Ort zu früh sichtbar")
+            v = m.evaluate("""() => { const P = SP.P, t = document.querySelector('#satz').textContent + ' | ' + document.querySelector('#fLeiste').textContent;
+              return [t, P.ph === 'jagd' && !(P.via.length in P.zeig) && t.includes('«' + SP.NAMEN[SP.hier(SP.S)] + '»'), document.querySelectorAll('#fLeiste > div').length]; }""")
+            if v[1] or "Ja, er" in v[0] or "Nein, " in v[0] or v[2] != 3:
+                schlecht.append("Spielleiter verrät etwas: " + v[0][:120])
+            f_ = m.evaluate("SP.P.fertig")
+            if f_ != sorted(f_, reverse=True):
+                schlecht.append("nicht der Reihe nach: %s" % f_)
             if any(pg2.evaluate("SP.S !== null || SP.ks !== ''") for pg2 in h[1:]):
                 schlecht.append("Jäger hat Geheimes")
         n += 1
@@ -202,11 +211,35 @@ def monitor_partie(m, h, rnd, neu_laden):
     return neu_laden
 
 
+def stufe(m, n):
+    """Empfang des Spielleiters: zu Schritt n (1 Anmelden, 2 Rollen, 3 Los) mit den Tasten «Weiter» / «Zurück»"""
+    for _ in range(4):
+        s = int(m.get_attribute("#lobby", "data-s"))
+        if s == n:
+            return
+        m.tap("#lWei" if s < n else "#lZur"); m.wait_for_timeout(80)
+
+
+def passt(m, wo):
+    """nichts ragt hinaus, die Sprechblase und die Tasten sind ganz zu sehen (iPad quer, klein, hoch, gross)"""
+    vor = m.viewport_size
+    for b, h_ in ((1180, 820), (1024, 700), (834, 1112), (1366, 1024)):
+        m.set_viewport_size({"width": b, "height": h_}); m.wait_for_timeout(250)
+        r = m.evaluate("""() => { const W = innerWidth, H = innerHeight, aus = [], q = [...document.querySelectorAll('#leiter, #satz, #ton, #fLeiste > div, #fOben, #lPl > div, #lKopf, #lobby .reihe button, #fKn button, #rollen > div')].filter(e => e.offsetParent);
+          for (const e of q) { const r = e.getBoundingClientRect(); if (r.left < -1 || r.right > W + 1 || r.top < -1 || r.bottom > H + 1) aus.push((e.id || e.className || e.tagName) + ' ' + Math.round(r.left) + '-' + Math.round(r.right) + ' ' + Math.round(r.top) + '-' + Math.round(r.bottom)); }
+          const S = document.querySelector('#satz'); if (S.scrollHeight > S.clientHeight + 2) aus.push('Satz abgeschnitten'); if (document.documentElement.scrollWidth > W + 1) aus.push('seitlich'); return [q.length, aus]; }""")
+        ok(r[0] >= 5 and not r[1], f"{wo}, {b} × {h_}: alles ganz im Bild {r[1][:4]}")
+    m.set_viewport_size(vor); m.wait_for_timeout(200)
+
+
 def monitor_wirt_pruefen(seite, spiele, haupt, rnd):
-    m = seite("iPad", spiele, (1180, 820)); ok(m.is_visible("#neuM"), "«Raum als Monitor öffnen» steht gleich auf der Startseite")
+    m = seite("iPad", spiele, (1180, 820)); ok(m.is_visible("#neuM"), "«Dieses Gerät führt das Spiel» steht gleich auf der Startseite")
+    ok("führt das Spiel" in m.inner_text("#neuM"), "die Taste heisst so")
     m.tap("#neuM"); m.wait_for_selector("#lQr svg"); code = m.inner_text("#code"); adr = m.evaluate("c => SP.raumAdresse(c)", code)
     ok(adr == spiele + "#raum-" + code.lower() + "-m" and m.evaluate("document.querySelector('#lQr').getBoundingClientRect().width") > 300, f"iPad: grosser QR-Code {adr}")
-    m.tap("#los"); ok("kein Agent" in m.inner_text("#info"), "Start ohne Agent: Hinweis")
+    m.wait_for_function("SP.satz.includes('Kamera')"); ok(m.locator("#lPl .leer").count() == 4, "Empfang: Funzel sagt, was zu tun ist, vier Plätze sind frei"); passt(m, "Anmelden")
+    m.tap("#ton"); m.wait_for_function("SP.ton[1] && SP.ton[3] === 'scan0.mp3'"); ok(m.get_attribute("#ton", "aria-pressed") == "true", "ein Tipp: Die Stimme spricht (Aufnahme vom Pi, ohne Internet)")
+    stufe(m, 3); m.tap("#los"); ok("kein Agent" in m.inner_text("#info"), "Start ohne Agent: Hinweis"); passt(m, "Los"); stufe(m, 1)
     h = [seite(f"Handy {i + 1}", adr) for i in range(4)]
     ok(h[0].is_visible("#raumAg") and h[0].is_visible("#raumJa") and not h[0].is_visible("#raumM"), "nach dem Scannen: «Ich bin der Agent» oder «Ich bin Jäger»")
     for pg in h[:2]:                                                      # zwei wollen Agent sein
@@ -218,14 +251,25 @@ def monitor_wirt_pruefen(seite, spiele, haupt, rnd):
     r = [pg.evaluate("SP.rolle") for pg in h]; ok(sorted(r) == ["agent", "jaeger", "jaeger", "jaeger"], f"zwei tippen «Agent»: genau einer ist es ({r[:2]})")
     zweiter = h[r[:2].index("jaeger")]; ok("schon jemand" in zweiter.inner_text("#info"), "der andere erfährt es und ist Jäger")
     h.sort(key=lambda pg: pg.evaluate("SP.rolle") != "agent"); m.bring_to_front(); m.wait_for_function("SP.P.jz === 3")
-    ok("4 von 4" in m.inner_text("#lDa"), "iPad zeigt «Schon da: 4 von 4»")
+    m.wait_for_function("SP.gesagt.includes('scan4')"); ok(m.locator("#lPl > div:not(.leer)").count() == 4, "iPad: Alle vier Plätze sind besetzt, Funzel sagt es"); passt(m, "Vier da")
+    stufe(m, 2); ok(m.locator("#rollen > .rolle").count() == 4, "Schritt 2: vier Rollen"); passt(m, "Rollen")
     h[0].bring_to_front(); h[0].tap("#rollen button"); h[0].wait_for_function("SP.rolle === 'jaeger'"); h[0].locator("#rollen button").first.tap(); h[0].wait_for_function("SP.rolle === 'agent'")
     ok(True, "Agent gibt die Rolle ab und nimmt sie wieder")
-    h[0].tap("#los"); rest = monitor_partie(m, h, rnd, True)               # gestartet am Handy des Agenten
-    m.bring_to_front(); m.locator("#mKn button").nth(1).tap(); m.wait_for_selector("#lobby:not([hidden])"); m.locator("#lobby .stadtw button").nth(1).tap(); m.wait_for_timeout(300); m.tap("#los")
+    m.bring_to_front(); stufe(m, 3); ok(m.is_checked("#erkl"), "ab Werk erklärt Funzel die erste Runde")
+    h[0].bring_to_front(); h[0].tap("#los"); m.bring_to_front(); m.wait_for_function("SP.satz.startsWith('Ich erkläre')", timeout=15000); passt(m, "Erklärung")
+    m.locator("#fKn button", has_text="überspringen").tap(); m.wait_for_function("SP.satz.startsWith('Der Agent flieht')"); ok(m.locator("#fKn button").count() == 0, "«Erklärung überspringen»: Funzel sagt nur noch das Nötige")
+    rest = monitor_partie(m, h, rnd, True)               # gestartet am Handy des Agenten
+    m.bring_to_front(); g_ = m.evaluate("SP.P.grund"); m.wait_for_function("k => SP.gesagt.includes(k)", arg="entkommen" if g_ == "zeit" else g_); ok(True, f"Schluss: Funzel sagt, wer gewonnen hat ({g_})")
+    G = m.evaluate("SP.gesagt"); ok([x for x in G if x[:4] in ("dran", "kann")] and [x for x in G if x.startswith("weg") or x == "da"], "im Spiel: wer dran ist und womit der Agent fuhr"); passt(m, "Schluss")
+    if m.is_visible("#szene"):
+        m.tap("#szene")
+    ok(not m.is_visible("#szene"), "ein Tipp schliesst die gezeichnete Szene")
+    for s_ in ("da", "gefasst", "umzingelt", "entkommen"):
+        m.evaluate("k => SP.zeigeSzene(k)", s_); ok(m.is_visible("#szene svg"), f"Szene «{s_}» ist da"); m.tap("#szene")
+    m.locator("#fKn button").nth(1).tap(); m.wait_for_selector("#lobby:not([hidden])"); stufe(m, 3); m.locator("#lobby .stadtw button").nth(1).tap(); m.wait_for_timeout(300); m.tap("#los")
     rest = monitor_partie(m, h, rnd, rest); ok(not rest, "Agent, Monitor und Jäger laden mitten im Spiel neu und spielen weiter")
     h[0].bring_to_front(); h[0].locator("#kn button").first.tap(); m.wait_for_function("SP.P.ph === 'agent' && SP.P.r === 1"); ok(True, "«Nochmals» am Handy des Agenten")
-    m.bring_to_front(); m.tap("#menue2"); m.tap("#mRollen"); m.tap("#mRollen"); m.wait_for_selector("#lobby:not([hidden])"); h[0].wait_for_function("SP.P.ph === 'lobby'"); ok(True, "am Monitor abbrechen: alle sind wieder bei den Rollen")
+    m.bring_to_front(); m.tap("#menue3"); m.tap("#mRollen"); m.tap("#mRollen"); m.wait_for_selector("#lobby:not([hidden])"); h[0].wait_for_function("SP.P.ph === 'lobby'"); ok(True, "am Monitor abbrechen: alle sind wieder bei den Rollen")
     f = [x for p in h + [m] for x in p.fehler]; ok(not f, "Monitor als Wirt: keine JavaScript-Fehler" + "".join(" " + x for x in f[:3]))
     for p in h + [m]:
         p.context.close()
@@ -292,7 +336,7 @@ def browser_pruefen(datei, ms):
             T = g.req("/spurlosfern/beitreten", {"code": c})[1]["token"]; gast(id="agent001", sid="", ks=KS, bef=[{"a": "nimm", "i": 3, "mk": MK, "n": 1}])
             T = g.req("/spurlosfern/beitreten", {"code": c})[1]["token"]; gast(id="hunter01", sid="", ks="cd" * 16, bef=[{"a": "nimm", "i": 3, "mk": "kennzei2", "n": 1}])
             ok(w.evaluate("SP.P.ag") == MK, "veränderter Jäger kann dem Agenten die Rolle nicht wegnehmen")
-            w.tap("#los"); w.wait_for_function("SP.S.ph === 'agent'"); z = w.evaluate("SP.agentZuege(SP.S)[0]")
+            stufe(w, 3); w.tap("#los"); w.wait_for_function("SP.S.ph === 'agent'"); z = w.evaluate("SP.agentZuege(SP.S)[0]")
             for k in ({}, {"ks": "cd" * 16}, {"ks": BOESE}):              # fremder Zug unter dem Namen des Agenten
                 gast(id="agent001", sid="", bef=[{"a": "flieh", "z": z["z"], "v": z["v"], "n": 50}], **k)
             gast(id="hunter01", sid="", bef=[{"a": "flieh", "z": z["z"], "v": z["v"], "n": 51}, {"a": "nimm", "i": 3, "mk": "kennzei2", "n": 52}, {"a": "lobby", "n": 53}, {"a": "start", "n": 54}], ks="cd" * 16)
@@ -318,6 +362,8 @@ def main():
     exec(compile(open(datei, encoding="utf-8").read(), datei, "exec"), ns)
     ns["DATA_DIR"] = home; ns["log_event"] = lambda *x, **k: None
     ok(ns["sl_selftest"]().startswith("Spurlos"), "Selbsttest 639zzrb")
+    sys.path.insert(0, os.path.join(HIER, "stimmen")); import spurlos_stimme  # noqa: E402,E702
+    f_ = spurlos_stimme.pruefen(); ok(not f_, f"Spielleiter: jeder Satz hat seine aktuelle Aufnahme {f_[:3]}")
     vermittlung_pruefen(ns)
     if not a.ohne_browser:
         try:
