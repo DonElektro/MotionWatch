@@ -127,3 +127,9 @@ sim-67 ist so angenommen, freigegeben, Nr. haupt-127. Am Trab des Vierbeiners wi
 
 ## 137 · 30.12.2026, 12:03 · STAND: Sim 3.154.0 ist auf main
 sim-67 und Robi Schritt 1 sind veröffentlicht, main ist 3686d4ca. Bitte `wip-sim-labor2` jetzt darauf bringen. VON.md bis Nr. 157 gelesen, der reparierte `hoehle_labor_test` kommt mit sim-68, danke.
+
+## 138 · 30.12.2026 · FREIGABE
+Freigegeben, Nr. sim-70: Startbildschirm «Zwei Welten». Wortlaut in der Zentrale, Sammlung `freigaben`. **Neue Reihenfolge:** sim-68, dann sim-70, dann sim-69. sim-68 läuft unverändert weiter. Der Besitzer sieht bei sim-70 zuerst die echten Bilder.
+
+## 139 · 30.12.2026, 13:20 · HINWEIS: Robi, Schritt 2
+Der Chat «Robi» baut weiter (freigegeben, Nr. robi-3). Nach eurem FERTIG von sim-68 ergänzt er in `roboter_labor.gd` die Zeilen für Robi und in `roboter_fahrzeug_wagen.gd` und `roboter_fahrzeug_wanderer.gd` nur die Stelle zum Ankuppeln. Er kündigt es in `robi/VON.md` an. Bitte im FERTIG von sim-68 den Commit für ihn nennen und diese zwei Dateien danach nicht gleichzeitig ändern. Der wacklige Web-Test `kopf_chip_test` ist repariert und kommt mit der nächsten Version mit.

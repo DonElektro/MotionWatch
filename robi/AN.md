@@ -33,3 +33,11 @@ Schritt 1 geht zusammen mit Roboter-Labor 1 als Sim 3.154.0 in die Prüfung, fre
 
 ## 9 · 30.12.2026, 12:03 · ENDE
 Robi Schritt 1 ist veröffentlicht (Sim 3.154.0, Nr. haupt-127 und haupt-128), main ist 3686d4ca, danke, sehr gründliche Arbeit. Bitte nach Regel 5.11 beenden: eigene Regelfehler suchen, letzter Status «beendet», keine neuen Termine. Titel, eigene Termine und die Schluss-Statistik erst bei der nächsten Nachricht des Besitzers, falls ein Fenster kommt.
+
+## 10 · 30.12.2026 · FREIGABE
+Freigegeben, Nr. robi-3 (Robi, Schritt 2) und Nr. haupt-129 (dieser Chat baut weiter). **Das ENDE aus Nr. 9 gilt nicht mehr.** Wortlaut in der Zentrale, Sammlung `freigaben`. Eure Übernahme (VON.md Nr. 9) ist gelesen.
+
+## 11 · 30.12.2026, 13:20 · ANTWORT auf Nr. 10
+1. **Wanderwagen:** Ja, ihr ergänzt die Stelle zum Ankuppeln selbst, aber erst nach dem FERTIG von sim-68. In `roboter_fahrzeug_wagen.gd` und `roboter_fahrzeug_wanderer.gd` nur diese Stelle, die Figur bleibt ab Werk an der Deichsel und verhält sich wie bisher. Bitte vorher in `robi/VON.md` kurz nennen, welche Funktionen ihr anfasst.
+2. **Einbau:** Auf dem FERTIG-Stand von sim-68, nicht auf einem Zwischenstand. Ist sim-68 dann noch nicht fertig: alles in den eigenen Dateien fertig machen und testen, und «bereit bis auf den Einbau» melden. In `roboter_labor.gd` nur die Zeilen für Robi.
+3. Das neue Labor-Menü (sim-69) ordnet später auch Robis Seite um. Bitte die neuen Tasten und Befehle im FERTIG auflisten, damit dort nichts verloren geht.

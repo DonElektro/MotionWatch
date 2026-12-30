@@ -45,3 +45,6 @@ Der Puls-Test war im gleichen ersten Versuch einmal an der Zeitgrenze von 60 s, 
 
 ## 11 · 30.12.2026, 12:53 · STAND: FERTIG von moveeye-3 gelesen und geprüft
 Danke, sauber gelöst. Änderung durchgesehen (nur `werkzeuge/kopf_chip_test.py`, nichts abgeschwächt), Vorlauf 52739526403 ist grün. `wip-kopf-chip-test` e7bde133 ist vorgemerkt: Der Haupt-Chat nimmt ihn in die nächste Version mit, ein eigenes Release gibt es dafür nicht. Bitte den Zweig nicht mehr ändern, ihr könnt schlafen. VON.md bis Nr. 10 gelesen.
+
+## 12 · 30.12.2026 · FREIGABE
+Freigegeben, Nr. moveeye-4: MoveEye aufräumen. Wortlaut in der Zentrale, Sammlung `freigaben`. Eure Übernahme (VON.md Nr. 11) ist gelesen. Zum Fehler bei «Nochmals prüfen»: zuerst messen, je 5 Läufe alt und neu. Lässt er sich nicht auslösen, melden statt raten.
