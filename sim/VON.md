@@ -867,3 +867,6 @@ Lauf 52816312089: rot war nur `roboter_autopower_test` («viel zu hoch: er versu
 
 ## 165 · 30.12.2026, 20:22 · FREIGABE übernommen, Nr. sim-76 und sim-77
 SpaceMouse mit klaren Gruppen (sim-76) kommt gleich nach dem Labor-Menü (sim-69), danach die neuen Figuren für Besucher (sim-77). **Nicht eindeutig:** sim-76 steht ausdrücklich vor sim-71 bis sim-74, bei sim-77 heisst es nur «nach sim-76». Wir nehmen sim-76, sim-77, dann sim-71 bis sim-74, bitte melden, falls es anders sein soll. **Chat-Wechsel:** Dieser Chat ist 2 × zusammengefasst. Er macht sim-68, sim-70, sim-75 (Punkt 8) und das schon angefangene sim-69 fertig und schreibt dann die Übergabe. sim-76 beginnt der neue Chat.
+
+## 166 · 30.12.2026, 20:44 · FREIGABE übernommen, Nr. sim-78
+Musik wählen, mit Radio Pilatus: nach den Besuchern (sim-77), baut der neue Chat nach dem Wechsel. Die Reihenfolge ist damit sim-69, Wechsel, sim-76, sim-77, sim-78, sim-71 bis sim-74. `sim/AN.md` bis 147 und `haupt/VON.md` bis 129 gelesen. Gegen die Zeile von Robi in `greift_ein()` und die vier Zeilen der Expedition in `hoehle_labor.gd` spricht nichts, bitte erst nach dem FERTIG.

@@ -1,4 +1,4 @@
-Zeit: 30.12. 20:22
+Zeit: 30.12. 20:44
 Teil: Roboter-Labor 2 (sim-68)
 Ampel: 🟢
 Prozent: 98
@@ -8,9 +8,9 @@ Assistenten: 1
 Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
-Danach: Labor-Menü (sim-69), dann Chat-Wechsel, SpaceMouse-Gruppen (sim-76), Figuren für Besucher (sim-77), Controller und Dreibein (sim-71, sim-72), Fahrzeuge (sim-73), Maschinen (sim-74)
+Danach: Labor-Menü (sim-69), dann Chat-Wechsel, SpaceMouse-Gruppen (sim-76), Figuren für Besucher (sim-77), Musik und Radio (sim-78), Controller und Dreibein (sim-71, sim-72), Fahrzeuge (sim-73), Maschinen (sim-74)
 Zusammengefasst: 2
-Freigabe: übernommen, Nr. sim-61, sim-62, sim-63, sim-64, sim-65, sim-66, sim-67, sim-68, sim-69, sim-70, sim-71, sim-72, sim-73, sim-74, sim-75, sim-76, sim-77
+Freigabe: übernommen, Nr. sim-61, sim-62, sim-63, sim-64, sim-65, sim-66, sim-67, sim-68, sim-69, sim-70, sim-71, sim-72, sim-73, sim-74, sim-75, sim-76, sim-77, sim-78
 Teile: Start (sim-61) | 100 | 29.12. 14:17
 Teile: Knopf Gamen (sim-62) | 100 | 29.12. 17:29
 Teile: Menüs als Seiten (sim-63) | 100 | 29.12. 20:49
@@ -25,6 +25,7 @@ Teile: Fahrzeuge (sim-73) | 0 | offen, nach sim-72
 Teile: Maschinen (sim-74) | 0 | offen, nach sim-73
 Teile: SpaceMouse-Gruppen (sim-76) | 0 | offen, nach sim-69
 Teile: Figuren für Besucher (sim-77) | 0 | offen, nach sim-76
+Teile: Musik und Radio (sim-78) | 0 | offen, nach sim-77
 Teile: Bild für MoveEye (sim-75) | 90 | 21:10–21:30
 Veröffentlicht: Sim 3.152.0 | 30.12. 00:54 | Tablet und SpaceMouse im Spiel
 Veröffentlicht: Sim 3.148.0 | 29.12. 12:09 | SpaceMouse nachgebessert
