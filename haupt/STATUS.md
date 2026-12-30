@@ -1,11 +1,11 @@
-Zeit: 30.12. 09:55
+Zeit: 30.12. 09:56
 Teil: Regel «Rücksprung sofort»
 Ampel: 🟢
 Prozent: 100
 Macht gerade: Regel ist hochgeladen, wartet auf den Entscheid zu Sim 3.154.0
 Fertig: 09:55
 Assistenten: 0
-Wartet auf Besitzer: Entscheid zu Sim 3.154.0 (Roboter-Labor und Robi)
+Wartet auf Besitzer: Zusatz zu haupt-124 (Erinnerungen nur im ersten Schritt), danach Entscheid zu Sim 3.154.0
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
