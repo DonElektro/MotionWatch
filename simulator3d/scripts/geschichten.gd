@@ -73,7 +73,7 @@ func fs(sz: int) -> int:
 func _def(id: String) -> Dictionary:
 	match id:
 		"grossvater":
-			return {"title": T.t("Die Karte des Grossvaters"), "short": T.t("Mit Grossvaters alter Schatzkarte wanderst du in sieben Kapiteln durchs Bergtal – nachts bewacht MoveEye dein Lager."),
+			return {"title": T.t("Die Karte des Grossvaters"), "short": T.t("Mit Grossvaters alter Schatzkarte wanderst du in acht Kapiteln durchs Bergtal – nachts bewacht MoveEye dein Lager."),
 					"dauer": T.t("%d Kapitel, je 15–45 Min.", [preload("res://scripts/kit_abenteuer.gd").kapitel_liste().size()]), "figur": false, "level": true, "season": true}
 		"maggie":
 			return {"title": T.t("Maggie und der Bergkristall"), "short": T.t("Mit Maggie, dem kleinen Hund, bringst du einen leuchtenden Kristall durch vier Jahreszeiten zum Gipfel."),

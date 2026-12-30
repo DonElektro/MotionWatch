@@ -1,6 +1,40 @@
 {
- "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0 bis 3.152.0: zum Korrekturlesen.",
+ "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0 bis 3.153.0: zum Korrekturlesen.",
  "sim": {
+  "3.153.0": {
+   "punkte": [
+    {
+     "id": "kapitel8",
+     "ziel": {
+      "sim_aktion": {
+       "action": "kit",
+       "do": "grossvater"
+      }
+     },
+     "name": {
+      "de": "Kapitel 8 «Das Tal der Hirten»",
+      "en": "Chapter 8 “The Valley of the Herders”",
+      "fr": "Chapitre 8 « La vallée des bergers »",
+      "it": "Capitolo 8 «La valle dei pastori»",
+      "rm": "Chapitel 8 «La val dals pasturs»"
+     },
+     "text": {
+      "de": "Kapitel 8 «Das Tal der Hirten»: durch ein grünes Moostal nach Norden, über einen drehenden Stamm und eine Felsbrücke bis zu einer uralten Höhle.",
+      "fr": "Chapitre 8 « La vallée des bergers » : vers le nord par un vallon moussu, sur un tronc qui tourne et un pont de roche, jusqu’à une grotte très ancienne.",
+      "it": "Capitolo 8 «La valle dei pastori»: verso nord in una valle di muschio, su un tronco che gira e un ponte di roccia, fino a una grotta antichissima.",
+      "rm": "Chapitel 8 «La val dals pasturs»: vers nord tras ina val da mistgel, sur in bist che sa volva ed ina punt da grip, fin ad ina tauna fitg veglia.",
+      "en": "Chapter 8 “The Valley of the Herders”: north through a mossy valley, over a turning log and a bridge of rock, to an ancient cave."
+     },
+     "link": {
+      "de": "Zur Kapitelwahl ›",
+      "en": "To the chapters ›",
+      "fr": "Vers les chapitres ›",
+      "it": "Ai capitoli ›",
+      "rm": "Tar ils chapitels ›"
+     }
+    }
+   ]
+  },
   "3.152.0": {
    "punkte": [
     {

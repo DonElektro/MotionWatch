@@ -1,8 +1,17 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 29.12.2026 · Version **3.152.0** · MoveEye **5.44.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 29.12.2026 · Version **3.153.0** · MoveEye **5.44.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
+
+## NEU 3.153.0 (real-sim-31530, 30.12.2026; Nr. k8-1, k8-2): Kapitel 8 «Das Tal der Hirten»
+- **Unterlagen:** `docs/kapitel8/`. Weg rund 1,8 km (geplant 1,5), 10 Stationen, 2 Gabelungen, 7 Nischen. Dateien `kit_k8*.gd`, Aufbau wie Kapitel 7.
+- **Im Menü:** `kit_abenteuer.gd KAPITEL_FERTIG` und `kit_stand.gd KAPITEL` enthalten 8, `KAPITEL_PROBE` ist wieder leer. Wer Kapitel 7 fertig hat, spielt mit 8 weiter.
+- **Vom Bau-Chat gewählt:** Titel, Inhalt der Nischen, Verhalten bei einem Sturz. Maggie rutscht nicht mit, sie geht oben herum.
+- **Merke:** kein `draw_line` in der App, `sim_striche_test.py` zeigt immer nur den ersten Fund.
+- **Test:** `kit_k8_test`, `kit_k8_szenen_test`, dazu `kit_kette_test` und `kit_stand_test` mit Kapitel 8.
+- **Offen:** echtes Handy, Browser, Controller und Tempo (rund 2,2 Mio. Dreiecke, am Handy 0,45 Mio.); Stimmen nicht angehört; Italienisch und Rumantsch nicht gegengelesen; vom Besitzer nicht durchgespielt;
+  Homepage-Kachel (MoveEye, `quelle/639zzzh_homepage.py HP_GV_KAPITEL`) braucht für den Knopf «Kapitel 8» die Zeile `(8, "3.153.0")` in einem MoveEye-Release.
 
 ## NEU 3.152.0 (real-sim-31520, 29.12.2026; Nr. sim-64, sim-65, sim-66): Schalter «Tablet», SpaceMouse in den Geschichten
 - `tablet.gd` (`main.tablet`, gemerkt als `main.tablet_an`, für alle Bauteile `UI.tablet`): `content_scale_factor` 1.5 (kleine Fenster weniger, im Browser rechnet `web_demo._rescale()` damit), Zeilen in Listen
