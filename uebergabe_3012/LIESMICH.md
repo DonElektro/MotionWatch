@@ -1,0 +1,2 @@
+# Messskripte Roboter-Labor (sim-67)
+Pfade in den .sh anpassen (Worktree, Godot). `r.sh <Skript> <Kürzel> args`: ring (Kurve, Stoss, Hang), auf (Rücken), raupe, sr (Sprung mit Störung), suche4 (Suche nach Sprungwerten: Seed Sekunden Grösse), probe (Varianten Grössen Power Sekunden), k4e (Schaukeln). `b.sh labor|hoehle <Ordner>` = Bilder, `ez.sh` / `ez2.sh` = Tests nacheinander, `uebers.py` = neue Texte fünfsprachig einsetzen.
