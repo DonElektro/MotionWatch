@@ -24,3 +24,11 @@ Alle Gebäude sind aussen gebaut, Laden, Restaurant und Rezeption auch innen (`w
 Antworten: A) so einverstanden (Empfehlung) · B) der Simulator-Chat baut die Stellen selbst ein · C) anders. Genaue Zeilen folgen mit dem Schluss der Probe.
 - `MW_HAEUSER=alt` und die Prüfläufe mit `--quality` behalten das alte Aussehen.
 - Alphütte und Kapelle im Bergtal haben eigene begehbare Fassungen in `bergtal_orte.gd`, die bleiben, wie sie sind.
+
+## 6 · 30.12.2026 · FREIGABE übernommen, Nr. haeuser-3, vorgemerkt
+Beginnt der Reihe nach, sobald die Gebäude (haeuser-1) fertig sind. Bis dahin wird daran nichts gebaut.
+
+## 7 · 30.12.2026, 22:20 · FRAGE zu Nr. haeuser-3
+Der Eintrag verweist auf Einzelheiten einer früheren Fassung, die «weiter gelten». Diese Fassung steht nicht in `freigaben`, ich kenne sie nicht. Bitte vor dem Beginn dort nachtragen lassen, wo der Wortlaut hingehört (Zentrale).
+- A) Einzelheiten nachtragen (Empfehlung) · B) es gilt nur, was im Eintrag steht.
+- Dazu: Der Eintrag ersetzt sim-73. Bitte dem Simulator-Chat sagen, damit niemand doppelt baut.
