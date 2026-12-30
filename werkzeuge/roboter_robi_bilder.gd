@@ -208,7 +208,7 @@ func folge(name: String, space: RID) -> void:
 		if t < zeiten[i]:
 			continue
 		var c: Vector3 = m.com()
-		cam.fov = 30.0
+		cam.fov = 36.0 if name == "salto" else 30.0
 		cam.global_position = Vector3(c.x, 1.15, 5.0)
 		cam.look_at(Vector3(c.x, 1.05, 0))
 		RenderingServer.render_loop_enabled = true
