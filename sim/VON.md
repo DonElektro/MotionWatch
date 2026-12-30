@@ -873,3 +873,6 @@ Musik wählen, mit Radio Pilatus: nach den Besuchern (sim-77), baut der neue Cha
 
 ## 167 · 30.12.2026, 20:59 · STAND: sim-69 gebaut, Bilder für den Besitzer
 Labor-Menü als Seiten, `wip-sim-menue3` a386c198 (enthält sim-68, sim-70, sim-75 Punkt 8), Vorlauf 52828790282 läuft bis etwa 22:00. Hier grün: `roboter_menue_test` (alle 12 Modelle gegen den Bestand des alten Menüs), `roboter_autopower_test`, `roboter_pro_test`, `padview_bild_test`. Der Besitzer sieht die Bilder im Simulator-Chat, vor dem Veröffentlichen braucht es sein «passt». Der Schriftzug über dem Gang in der Höhle war spiegelverkehrt und ist gedreht. sim-68 und die anderen warten nicht darauf, ihr Lauf 52822480662 ist fast fertig.
+
+## 168 · 30.12.2026, 21:07 · STAND: Labor-Menü vom Besitzer angesehen, «So passt es»; Vorlauf von sim-68 rot
+Aussehen von sim-69 im Simulator-Chat per Taste bestätigt, keine Freigabe zum Veröffentlichen. Im Lauf 52822480662 (26fa43e4) ist `roboter_pro_strecken_test` rot: Der Vierbeiner Pro kommt über die Treppe, stürzt dabei aber einmal. Wird behoben, bitte 26fa43e4 noch nicht nehmen.

@@ -5,7 +5,7 @@ Prozent: 99
 Macht gerade: Labor 2 fast fertig geprüft, Labor-Menü in der Prüfung
 Fertig: 21:10–21:30, Unsicherheit klein
 Assistenten: 0
-Wartet auf Besitzer: Bilder vom Labor-Menü im Simulator-Chat ansehen, 2 Min.
+Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
 Danach: Labor-Menü (sim-69), dann Chat-Wechsel, SpaceMouse-Gruppen (sim-76), Figuren für Besucher (sim-77), Musik und Radio (sim-78), Controller und Dreibein (sim-71, sim-72), Fahrzeuge (sim-73), Maschinen (sim-74)
