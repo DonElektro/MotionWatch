@@ -76,7 +76,7 @@ func _dazu(art: String, q: Dictionary, xf: Transform3D) -> Node3D:
 	var h := Node3D.new()
 	h.name = "haus_" + art
 	h.transform = xf
-	get_parent().add_child(h)
+	get_parent().add_child(h, true)
 	var mi := MeshInstance3D.new()
 	mi.layers = 1
 	h.add_child(mi)

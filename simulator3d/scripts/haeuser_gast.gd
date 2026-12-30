@@ -102,7 +102,7 @@ static func _plan_laden(q: Dictionary) -> Dictionary:
 			"gondel": [(gx0 + gx1) / 2.0, g0 + 0.33, gx1 - gx0, 0.66],
 			"kasse": [iw - 1.42, kz0 + 0.9, 0.6, 1.8],
 			"truhe": [-iw + 0.42, it - 1.55 if gross else it - 1.15, 0.78, 1.9 if gross else 1.3],
-			"obst": [-w * 0.15 + (0.35 if gross else 0.45), it - 0.28, w * 0.55 - (0.9 if gross else 1.1), 0.52]}
+			"obst": [-w * 0.15 + 0.35, it - 0.28, w * 0.55 - (0.9 if gross else 1.3), 0.52]}
 	if gross:
 		m["insel"] = [-0.75, it - 0.55 - 1.14 - 0.3, 1.9, 0.6]
 	var hoehen := {"rueck": 2.0, "kuehl": 2.05, "links": 2.0, "gondel": 1.45, "kasse": 1.0, "truhe": 0.9, "obst": 1.0, "insel": 1.0}
@@ -766,7 +766,7 @@ static func _dach(n, w: float, d: float, col, holz: Color, schnee: float) -> voi
 	_hang(n, -1.0, -hx, hx, tr, 0.0, tr, 4.2, 2.6, col, dach, schnee, true)
 	_hang(n, 1.0, -hx, -gx, tr, 0.0, tr, 4.2, 2.6, col, dach, schnee, true)
 	_hang(n, 1.0, gx, hx, tr, 0.0, tr, 4.2, 2.6, col, dach, schnee, true)
-	_hang(n, 1.0, -gx, gx, d / 2.0 - 0.05, 0.0, tr, 4.2, 2.6, col, dach, schnee, false)
+	_hang(n, 1.0, -gx, gx, d / 2.0 - 0.3, 0.0, tr, 4.2, 2.6, col, dach, schnee, false)
 	var wk := atan2(2.6, tr)
 	var L := Vector2(tr, 2.6).length()
 	if n.stufe > 0:
