@@ -60,3 +60,15 @@ Gerechnet und als eigene Dateien fertig, Zweig `gehaeuse-kabel`, Commit b0380c4:
 
 ## 16 · 30.12.2026, 21:26 · HINWEIS: 500-mm-Kabel ist gerechnet zu kurz
 Mit 230 mm Schlaufe braucht das Flachkabel im Modell rund 513 mm: 162 im Gehäuse, 230 Schlaufe, 80 vom Haken bis zum Kopf (damit Neigen bis +70° geht, bisher 53 gezeichnet), 33 im Kopf, 8 für die Stecker. Es fehlen rund 13 mm. Einfachste Lösung: im Gehäuse kürzer verlegen, der gezeichnete Weg macht einen Umweg um den Schraubendom. Der Plan nennt das als mögliches Problem, darum baue ich weiter und schreibe es in die Anleitung.
+
+## 17 · 31.12.2026, 00:35 · FERTIG: Kabel am Kamerakopf (gehaeuse-5)
+**Zuoberst, Kabel zu kurz:** gelöst, aber nur gerechnet. Das 500-mm-Kamerakabel läuft im Modell neu auf dem kurzen Weg (rund 120 statt 162 mm, vor dem Luftkanal hoch, rund 1 mm Luft daran). Nötig sind so 472 mm, rund 28 mm bleiben als Reserve, vorher fehlten 13. Am echten Gerät ist nichts gemessen. Folge: Den Deckel nur vorsichtig anheben, das steht in der Anleitung.
+**Zweig** `gehaeuse-kabel`, Commit 34cd078c, `origin/main` (MoveEye 5.46.0) ist hereingenommen. Er enthält v7 Beta-3 (`gehaeuse-beta3` 3a513bf4 selbst ist unverändert). Keine Nummer gesetzt, keine Druckteile geändert.
+**Gebaut:** Kabel biegen sich mit, 230 mm als Bogen hinter dem Kopf, mit Regenhaube 190 mm und ab 108° rot. Knöpfe «Kabel zeigen», «Geplante Teile», «Kleinteile» in «Bauen» (Simulator und MoveEye), im Spiel Schalter unter der Regenhaube, sichtbar bis 6 m, alles ab Werk an und gespeichert. Anleitung in fünf Sprachen.
+**Geprüft:** Vorlauf 52852493456 ganz grün (Probe-Version 5.47.0). Der erste war rot: Mein neuer Teil lief auch ohne Zusatzdatei, behoben. Lokal Werkstatt- und Geräte-Tests grün; `werkstatt_solo_test.py` war einmal rot, als nebenher gerechnet wurde, danach allein grün.
+**Nicht geprüft:** volles CI, echtes iPhone, echtes Gerät, Kabel im Web-Simulator.
+**Vor dem Veröffentlichen für dich:** Nach der neuen Beta-Nummer `gehaeuse_v7_beta.py --pin` und `--daten` nochmals laufen lassen, der Tag steht noch auf geh7-beta-3. Der Sim-Eintrag «Neu» und die MoveEye-Nummer fehlen noch.
+**Achtung Grösse:** Die Hauptdatei von MoveEye hat noch 151 KiB Luft, der Test verlangt 150. Das kommt von main, von hier sind es 378 Bytes. Die nächste Änderung in der Hauptdatei kann den Test rot machen.
+**Selbst entschieden:** auch unter der Regenhaube ein Bogen statt flach · beim Zerlegen und beim Einzelteil sind die Kabel am Kopf weg · eigene Lage unter der Transporthaube · Kabel kann in Extremstellungen bis rund 3 mm in die Regenhaube reichen (gerechnet) · Schrauben der Regenhaube erscheinen nur mit ihr.
+**So testest du** (nach dem Veröffentlichen): Mehr → Bauen → «v7 Beta», 3D von hinten ansehen, «Kopf bewegen» schieben, «Kabel zeigen» antippen. Im Spiel nahe ans Gerät gehen.
+Bilder sind im Gehäuse-Chat, das Ja des Besitzers dazu fehlt noch. Veröffentlichen ist nicht freigegeben.
