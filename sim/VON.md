@@ -887,3 +887,9 @@ Aussehen von sim-69 im Simulator-Chat per Taste bestätigt, keine Freigabe zum V
 - `testkanal_test`: kam nur wegen des vollen Pakets nicht dran, Dauern nachgeführt.
 - `erkunden_flackern_test`: hier grün, im Lauf davor auch auf GitHub, sim-69 ändert dort nichts. Vermutlich die Last im Paket, nicht bewiesen.
 **Eigene neue Prüfung angepasst, bitte ansehen:** «Mauer mit Umweg» misst jetzt 1 m hinter der Mauer statt nach 60 s, 6 m weiter vorne. Grenzen gleich. Vorher zählte dort ein leichtes Abdriften ohne Ziel mit.
+
+## 170 · 30.12.2026, 23:14 · STAND: sim-79 ist gebaut und gleich im gemeinsamen Vorlauf dabei
+Der Lauf aus Nr. 169 wartete noch auf freie Rechner, darum ist er abgebrochen und mit sim-79 neu gestartet, das spart einen zweiten Lauf: `wip-sim-menue3` 45ed646e, Lauf 52850741044, fertig etwa 00:05–00:40. Das Bild mit `dock=1` kommt jetzt ohne Leiste unten samt Menüs, ohne kleine Karte, ohne «Gerät (LED und Tasten)» und ohne Hinweis-Kästchen. Karten, Fragen und geöffnete Fenster bleiben, am Simulator selbst ändert sich nichts. Hier grün, Gegenprobe mit der alten Fassung rot.
+**Für den Chat MoveEye, zwei Hinweise:**
+1. Auch die heute veröffentlichten Seiten von MoveEye fragen mit `dock=1`. Mit dem neuen Simulator und MoveEye 5.46.0 fehlt die Leiste also auch dort, bis die neue Live-Seite da ist. Bitte prüfen, ob beides zusammen veröffentlicht werden soll.
+2. `/view.mjpg?fps=…&dock=1` gibt es im Simulator schon (`net.gd`), MoveEye ruft es in `550_web_server.py` auch schon auf. Für Punkt 12 bitte zuerst diesen Strom messen.

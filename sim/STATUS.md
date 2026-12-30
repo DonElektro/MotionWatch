@@ -3,7 +3,7 @@ Teil: Roboter-Labor 2 (sim-68)
 Ampel: 🟢
 Prozent: 98
 Macht gerade: Labor 2, Labor-Menü und Startbildschirm zusammen in der Prüfung
-Fertig: 23:50–00:30, Unsicherheit mittel
+Fertig: 00:05–00:40, Unsicherheit mittel
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
@@ -16,17 +16,17 @@ Teile: Knopf Gamen (sim-62) | 100 | 29.12. 17:29
 Teile: Menüs als Seiten (sim-63) | 100 | 29.12. 20:49
 Teile: Tablet, SpaceMouse (sim-64 bis 66) | 100 | 29.12. 22:01
 Teile: Roboter-Labor (sim-67) | 100 | 30.12. 01:59
-Teile: Roboter-Labor 2 (sim-68) | 98 | 23:50–00:30
-Teile: Startbildschirm (sim-70) | 98 | 23:50–00:30
-Teile: Labor-Menü (sim-69) | 97 | 23:50–00:30
+Teile: Roboter-Labor 2 (sim-68) | 98 | 00:05–00:40
+Teile: Startbildschirm (sim-70) | 98 | 00:05–00:40
+Teile: Labor-Menü (sim-69) | 97 | 00:05–00:40
 Teile: Controller anlernen (sim-71) | 0 | offen, nach sim-69
 Teile: Dreibein (sim-72) | 0 | offen, mit sim-71
 Teile: Maschinen (sim-74) | 0 | offen, nach sim-73
 Teile: SpaceMouse-Gruppen (sim-76) | 0 | offen, nach sim-69
 Teile: Figuren für Besucher (sim-77) | 0 | offen, nach sim-76
 Teile: Musik und Radio (sim-78) | 0 | offen, nach sim-77
-Teile: Bild für MoveEye (sim-75) | 95 | 23:50–00:30
-Teile: Bild ohne Leiste (sim-79) | 0 | offen, nach dem FERTIG
+Teile: Bild für MoveEye (sim-75) | 95 | 00:05–00:40
+Teile: Bild ohne Leiste (sim-79) | 95 | 00:05–00:40
 Teile: Welt-Rand, steile Wände (sim-81) | 0 | offen, nach sim-76
 Veröffentlicht: Sim 3.152.0 | 30.12. 00:54 | Tablet und SpaceMouse im Spiel
 Veröffentlicht: Sim 3.148.0 | 29.12. 12:09 | SpaceMouse nachgebessert
