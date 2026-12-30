@@ -34,9 +34,12 @@ var info := {}
 var k_dcm := 1.9
 var umgefallen := false
 var schritte := 0
-var eile_max := 1.2
+var eile_max := 2.5
+var aus_ds := 0.03
+var aus_ss := 0.08
+var _eilt := 0.0
 var ng0 := 0.1
-var ng1 := 0.6
+var ng1 := 0.4
 var k_an := 80.0
 var k_drall := 1.0                     # Anteil des Dralls von Beinen und Armen, den der Boden aufnimmt
 var tief := 0.045                      # so viel tiefer geht er bei 1 m/s
@@ -55,7 +58,7 @@ var tss1 := 0.42
 var tds1 := 0.10
 var _v_korr := Vector3.ZERO            # correction of the wanted speed (what the feet lose)
 var k_ss := 1.9
-var _b := 0.0
+var _by := {-1: 0.0, 1: 0.0}           # height of the ground under each foot
 
 
 func _init(modell) -> void:
@@ -85,8 +88,9 @@ func _stand() -> void:
 	ist_v = Vector3.ZERO
 	var x: Vector3 = m.frame_of(m.becken).basis.x
 	yaw = atan2(-x.z, x.x)
-	_b = (sohle(-1).y + sohle(1).y) * 0.5
-	_h = m.com().y - _b
+	for s in _by:
+		_by[s] = _boden_unter(s)
+	_h = m.com().y - (_by[-1] + _by[1]) * 0.5
 	_L_da = false
 	_L_auf = {-1: Vector3.ZERO, 1: Vector3.ZERO}
 	_v_korr = Vector3.ZERO
@@ -102,6 +106,22 @@ func _boden() -> float:
 func sohle(s: int) -> Vector3:
 	"""middle of the sole"""
 	return m.fuss_xf(s) * Vector3((m.u("fuss_vorne") - m.u("fuss_hinten")) * 0.5, -m.u("fuss_hoehe"), 0)
+
+
+func _strahl(p: Vector3, von_y: float) -> Dictionary:
+	"""what lies under p (ray down, terrain only): {position, normal} or {}"""
+	var w3: World3D = m.get_world_3d()
+	if w3 == null:
+		return {}
+	var q := PhysicsRayQueryParameters3D.create(Vector3(p.x, von_y, p.z), Vector3(p.x, von_y - 1.2, p.z), m.LAYER_GELAENDE)
+	return w3.direct_space_state.intersect_ray(q)
+
+
+func _boden_unter(s: int) -> float:
+	"""height of the ground under the middle of foot s (the foot itself may stand on its edge)"""
+	var o := sohle(s)
+	var h := _strahl(o, o.y + 0.25)
+	return o.y if h.is_empty() else float((h["position"] as Vector3).y)
 
 
 func _in_beiden(q: Vector3, rand := 0.01) -> Vector3:
@@ -133,6 +153,7 @@ func _in_sohle(s: int, q: Vector3, rand := 0.012) -> Vector3:
 	var x := flach(F.basis.x).normalized()
 	var z := flach(F.basis.z).normalized()
 	var d := q - o
+	rand += clampf((1.0 - F.basis.y.y) * 4.0, 0.0, 0.04)          # standing on its edge: push it flat again
 	var lx: float = (m.u("fuss_vorne") + m.u("fuss_hinten")) * 0.5 - rand
 	var lz: float = m.u("fuss_breite") * 0.5 - rand
 	return o + x * clampf(d.dot(x), -lx, lx) + z * clampf(d.dot(z), -lz, lz)
@@ -171,6 +192,8 @@ func step(dt: float) -> void:
 		umgefallen = true
 	if umgefallen:
 		return
+	for s in _by:
+		_by[s] = _boden_unter(s)
 	t += dt
 	_drall(c, v, dt)
 	var sv := soll_v if gehen else Vector3.ZERO
@@ -219,7 +242,13 @@ func step(dt: float) -> void:
 		xi_soll = p_soll + pd / w + (d - pd / w) * exp(-w * (Td - t))
 		last[stand_s] = a
 		last[-stand_s] = 1.0 - a
-		if t >= 0.04 and not gehen and _kann_halten(xi, H):
+		var aus := (xi - neu).dot(H.z) * stand_s               # > 0: the capture point runs away on the outer side of the new leg
+		if t < Td * 0.7 and aus > aus_ds and not schwung.has("um") and (neu - flach(sohle(-stand_s))).dot(H.z) * stand_s < weite + 0.1:
+			# pushed over this leg: back onto the other one, this one steps out
+			schwung = {"p0": p_soll, "td": 0.04, "um": true}
+			stand_s = -stand_s
+			t = 0.0
+		elif t >= 0.04 and not gehen and _kann_halten(xi, H):
 			phase = "stand"
 			t = 0.0
 		elif t >= Td:
@@ -228,6 +257,7 @@ func step(dt: float) -> void:
 			var F: Transform3D = m.fuss_xf(-stand_s)
 			schwung = {"p": sohle(-stand_s), "F": F}
 			m.bein[-stand_s]["art"] = "lage"
+			_eilt = 0.0
 			_lerne(H.inverse() * (xi - neu - d))
 	if phase == "ss":
 		var p0 := flach(sohle(stand_s))
@@ -243,6 +273,7 @@ func step(dt: float) -> void:
 		var eile := clampf((voraus - 0.05) * 12.0, 0.0, eile_max)     # the capture point runs away: he puts the foot down sooner
 		t += dt * eile
 		rest /= 1.0 + eile
+		_eilt = maxf(_eilt, eile)
 		last[stand_s] = 1.0
 		last[-stand_s] = 0.0
 		var pk := _in_sohle(stand_s, p0 + (xi - xi_soll) * k_ss)
@@ -252,14 +283,19 @@ func step(dt: float) -> void:
 		# reach: not across the standing foot, not too far
 		var rel := H.inverse() * (tritt - p0)
 		rel.x = clampf(rel.x, -0.65, 0.75)
-		rel.z = -stand_s * clampf(-stand_s * rel.z, 0.15, 0.60)
+		rel.z = -stand_s * clampf(-stand_s * rel.z, 0.15, 0.68)
 		ziel = p0 + H * rel
+		var aus := (xi - p0).dot(H.z) * stand_s
+		if aus > aus_ss and not schwung.has("ab"):               # pushed over the standing leg: foot down at once, then the other steps out
+			schwung["ab"] = sohle(-stand_s)
 		_schwungbein(-stand_s, P, H, dt)
-		var auf: bool = m.fuss_kontakt(-stand_s) and t > T_ss * 0.6
+		var auf: bool = m.fuss_kontakt(-stand_s) and (t > T_ss * 0.6 or schwung.has("ab") and t > 0.03)
 		if auf or t > T_ss + 0.25:
 			phase = "ds"
 			t = 0.0
 			schwung = {"p0": p0}
+			if _eilt > 0.4 or aus > aus_ss:
+				schwung["td"] = 0.04
 			_L_auf[stand_s] = _L_auf[stand_s].lerp(_L_alt, 0.4)
 			m.bein[-stand_s]["art"] = "moment"
 			stand_s = -stand_s
@@ -303,11 +339,15 @@ func _schwungbein(s: int, P: Transform3D, H: Basis, _dt: float) -> void:
 	var a := clampf(t / (T_ss * 0.95), 0.0, 1.0)
 	var g := a * a * (3.0 - 2.0 * a)
 	var von: Vector3 = schwung["p"]
-	var boden := sohle(-s).y
+	var boden: float = _by[-s]
 	var q := von.lerp(Vector3(ziel.x, boden, ziel.z), g)
 	q.y += hub * 16.0 * a * a * (1.0 - a) * (1.0 - a)
 	if t > T_ss * 0.95:
 		q.y -= (t - T_ss * 0.95) * 0.35                        # still in the air: reach down
+	if schwung.has("ab"):
+		q = schwung["ab"]
+		q.y = maxf(q.y - 1.0 * _dt, boden - 0.05)
+		schwung["ab"] = q
 	var F := Transform3D(H, q + H * Vector3(-(m.u("fuss_vorne") - m.u("fuss_hinten")) * 0.5, m.u("fuss_hoehe"), 0))
 	var w: Array = m.bein_ik(s, P.affine_inverse() * F)
 	for k in range(6):
@@ -317,7 +357,7 @@ func _schwungbein(s: int, P: Transform3D, H: Basis, _dt: float) -> void:
 func _standbeine(c: Vector3, v: Vector3, xi: Vector3, p_soll: Vector3, xi_soll: Vector3, last: Dictionary, P: Transform3D, H: Basis) -> void:
 	var M: float = m.total_mass
 	var beide: bool = float(last[-1]) > 0.0 and float(last[1]) > 0.0
-	var boden: float = sohle(-1).y * float(last[-1]) + sohle(1).y * float(last[1])
+	var boden: float = _by[-1] * float(last[-1]) + _by[1] * float(last[1])
 	var fz := M * clampf(G + 60.0 * (boden + _h - c.y) - 14.0 * v.y, 3.0, 20.0)
 	# keep the pelvis upright and turned to the heading: moment about the centre of mass
 	var q := (H * P.basis.orthonormalized().inverse()).get_rotation_quaternion()
