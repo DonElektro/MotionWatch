@@ -391,7 +391,7 @@ func _hinlegen() -> void:
 	"""it did not work: he gets up like after every fall"""
 	_normal()
 	direkt = false
-	gemessen["misslungen"] = "%s nach %.1f s, Fangpunkt %.2f m, Rumpf %.0f°" % [phase, t, _xi().dot(vorn), _becken_neigung()]
+	gemessen["misslungen"] = str([phase, snappedf(t, 0.1), snappedf(_xi().dot(vorn), 0.01), roundf(_becken_neigung())])      # (s, m, °: for the tests)
 	auf.start()
 	art = "auf"
 	phase = auf.phase

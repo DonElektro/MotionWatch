@@ -5,7 +5,9 @@ extends "res://scripts/roboter_klassisch_bewegung.gd"
 ##   roboter_robi_aufstehen.gd  nach einem Sturz aufstehen (start, step, fertig, gescheitert, phase, uebergib)
 ##   roboter_robi_rennen.gd     rennen, Gangart «Rennen» (Nr. robi-3): läuft an, rennt, bremst, gibt an das Gehen zurück
 ##   roboter_robi_sprung.gd     Sprung aus dem Stand: «Hochsprung», «Weitsprung», «Über das Hindernis»
-##   roboter_robi_kunst.gd      Kunststücke (start("rolle"), start("salto")): Knöpfe gibt es erst, wenn es die Datei gibt
+##   roboter_robi_kunst.gd      Kunststücke «Rolle vorwärts» und «Salto» (nur im Power-Mode), nur bei normaler Schwerkraft. Er drosselt
+##                              dabei die Antriebe: bei jedem Abbruch muss ende() laufen (_ohne_modul). Stopp und Power-Mode umschalten
+##                              brechen ab: er lässt sich fallen und steht auf wie nach jedem Sturz
 ## Hier selbst: Fahrbefehl -> Soll-Tempo (sanft), Ziel anlaufen, Winken und Umschauen im Stand, Blick des Kopfs, Regler von Hand,
 ## Stösse zum Ausprobieren (die einzige Kraft von aussen: sie wirft ihn, sie hält ihn nie).
 ## Neu hingestellt wird er, sobald das Modell place() gezählt hat (roboter_robi_labor.gd gesetzt) - egal wer das war.
@@ -14,13 +16,13 @@ const BEWEGUNG = preload("res://scripts/roboter_robi_bewegung.gd")
 const AUFSTEHEN = preload("res://scripts/roboter_robi_aufstehen.gd")
 const RENNEN = preload("res://scripts/roboter_robi_rennen.gd")
 const SPRUNG = preload("res://scripts/roboter_robi_sprung.gd")
-const KUNST := "res://scripts/roboter_robi_kunst.gd"
+const KUNST = preload("res://scripts/roboter_robi_kunst.gd")
 const POSEN_R := [["stehen", "Stehen"]]
 const GAENGE_R := [["gehen", "Gehen"], ["rennen", "Rennen"]]
 const ABLAEUFE_R := [["winken", "Winken"], ["umschauen", "Umschauen"], ["aufstehen", "Aufstehen"],
 	["hochsprung", "Hochsprung"], ["weitsprung", "Weitsprung"], ["hindernis", "Über das Hindernis"]]
 const SPRUENGE := ["hochsprung", "weitsprung", "hindernis"]
-const KUNST_R := [["rolle", "Rolle vorwärts"], ["salto", "Salto"]]     # nur mit roboter_robi_kunst.gd; Salto nur im Power-Mode
+const KUNST_R := [["rolle", "Rolle vorwärts"], ["salto", "Salto"]]     # Salto nur im Power-Mode
 const TEMPO := [0.1, 0.8]              # m/s Regler (vorwärts); geprüft ist die Bewegung bis 1.0
 const FLOTT_R := 1.25                  # Power-Mode: so viel schneller geht er (gehen, nicht rennen)
 const V_MAX := [0.8, 1.0]              # m/s höchstens vorwärts (normal, Power-Mode)
@@ -40,7 +42,8 @@ const HOCH := [0.40, 0.60]             # m: Sohlen beim «Hochsprung» [normal, 
 const WEIT := [1.00, 1.20]             # m: «Weitsprung»
 const NAHE := 0.45                     # m: weiter weg vom Hindernis springt er nicht sinnvoll ab
 const HINWEIS_S := 6.0                 # s: so lange steht da, warum er nicht springt
-const NOCH_NICHT := ["steht nicht ruhig", "Füsse stehen nicht nebeneinander"]      # das gibt sich: er versucht es nochmals
+const NOCH_NICHT := ["steht nicht ruhig", "Füsse stehen nicht nebeneinander", "Zuerst muss er ruhig stehen"]      # das gibt sich: er versucht es nochmals
+const SCHWERE := [9.81, 0.15]          # m/s² normal ± : nur so sind die Kunststücke geprüft
 const LIEGT_S := 0.6                   # s nach dem Sturz, dann steht er auf
 const RUHE_S := 2.5                    # s nach dem Gehen: tritt er danach ohne Befehl, fängt er sich ab
 
@@ -71,6 +74,7 @@ var _auto_t := 0.0                     # s: so lange steht er schon vor einem Hi
 var _auto_nein := false                # … und hat es dort schon versucht
 var _hinweis := ""
 var _hinweis_t := 0.0
+var _hinweis_satz := false             # … ein ganzer Satz (Kunststücke), ohne «Springt nicht»
 var letzter_sprung := {}               # {art, hoch, weit, hub}: gemessen, zum Anzeigen und Prüfen
 var _auf = null                        # der laufende Versuch aufzustehen
 var _gescheitert := false
@@ -112,7 +116,7 @@ func gaenge() -> Array:
 
 
 func ablaeufe() -> Array:
-	return ABLAEUFE_R + (KUNST_R if ResourceLoader.exists(KUNST) else [])
+	return ABLAEUFE_R + KUNST_R
 
 
 func tempo_bereich() -> Array:
@@ -171,6 +175,7 @@ func start_gang(g: String) -> void:
 
 
 func stop() -> void:
+	_kunst_abbruch()
 	mode = ""
 	goal = null
 	goal_reached = false
@@ -183,7 +188,10 @@ func stop() -> void:
 
 
 func set_power(on: bool) -> void:
-	flott = FLOTT_R if on else 1.0
+	var f := FLOTT_R if on else 1.0
+	if not is_equal_approx(f, flott):
+		_kunst_abbruch()                                       # (its drives are set for the power he began with)
+	flott = f
 
 
 func pose(_name: String) -> Dictionary:
@@ -212,8 +220,11 @@ func start_ablauf(name: String) -> void:
 		if zustand == "liegt":
 			_aufstehen()
 		return
-	var kunst := KUNST_R.any(func(e): return e[0] == name) and ResourceLoader.exists(KUNST)
+	var kunst := KUNST_R.any(func(e): return e[0] == name)
 	if not (kunst or name in SPRUENGE or name in ["winken", "umschauen"]) or not zustand in ["", "rennt"]:
+		return
+	if kunst and _kunst_nein(name) != "":                      # (he does not stop for it)
+		_sag(_kunst_nein(name), true)
 		return
 	goal = null
 	cmd = Vector3.ZERO
@@ -264,8 +275,10 @@ func aufgestellt() -> void:
 
 
 func _ohne_modul() -> void:
-	"""no running, no jump, nothing ordered"""
+	"""no running, no jump, no trick (its drives as usual again), nothing ordered"""
 	_renn = null
+	if _akt != null and _akt.has_method("ende"):
+		_akt.ende()
 	_akt = null
 	_akt_name = ""
 	_vor = ""
@@ -322,7 +335,7 @@ func step(dt: float) -> void:
 				_blicken(dt)
 		"springt", "kunst":
 			_akt.step(dt)
-			if _akt.gescheitert:
+			if _akt.gescheitert or zustand == "kunst" and not _akt.direkt and not selbst_auf:
 				_gestuerzt()
 			elif _akt.fertig:
 				_gelandet()
@@ -441,13 +454,15 @@ func _bestellt(dt: float) -> void:
 	"""an ordered jump begins as soon as he stands calmly; «Springt selbst»: also in front of an obstacle he was sent over"""
 	if _vor != "":
 		_vor_t += dt
+		if _vor_ruhig == 0.0 and im_stand() and _geste_k <= 0.0 and _ist_kunst(_vor):
+			_haltung()
 		_vor_ruhig = _vor_ruhig + dt if im_stand() and _geste_k <= 0.0 else 0.0
 		if _vor_ruhig > 0.4:
 			var warum := _springe(_vor)
 			if warum in NOCH_NICHT and _vor_t < 6.0:
 				_vor_ruhig = 0.0
 			elif warum != "":
-				_nein(warum)
+				_nein(warum, _ist_kunst(_vor))
 		elif _vor_t > 10.0:
 			_nein("steht nicht ruhig")
 		return
@@ -468,16 +483,44 @@ func _bestellt(dt: float) -> void:
 			_sag(warum)
 
 
-func _nein(warum: String) -> void:
+func _ist_kunst(name: String) -> bool:
+	return KUNST_R.any(func(e): return e[0] == name)
+
+
+func _kunst_nein(name: String) -> String:
+	"""why this trick is not possible now, whatever he does; "" = possible"""
+	if absf(m.schwere() - SCHWERE[0]) > SCHWERE[1]:
+		return "Kunststücke gehen nur bei normaler Schwerkraft"
+	return "Der Salto geht nur im Power-Mode" if name == "salto" and not m.power else ""
+
+
+func _haltung() -> void:
+	"""before a trick: arms, waist and head straight, whatever the sliders did"""
+	hand = {}
+	arm.blick = Vector2.ZERO
+	var d: Dictionary = m.stand_winkel()
+	for id in d:
+		if not str(id).left(2) in m.TEILE_BEIN:
+			m.set_target(id, float(d[id]))
+
+
+func _kunst_abbruch() -> void:
+	"""broken off in the middle: he lets himself fall and gets up as after every fall"""
+	if zustand == "kunst":
+		_gestuerzt()
+
+
+func _nein(warum: String, satz := false) -> void:
 	_vor = ""
-	_sag(warum)
+	_sag(warum, satz)
 	if mode == "ablauf":
 		mode = ""
 		seq_name = ""
 
 
-func _sag(warum: String) -> void:
+func _sag(warum: String, satz := false) -> void:
 	_hinweis = warum
+	_hinweis_satz = satz
 	_hinweis_t = 0.0
 
 
@@ -516,12 +559,11 @@ func _springe(name: String) -> String:
 		if not a.start(w, h):
 			return a.grund
 	else:
-		if name == "salto" and p == 0:
-			return "nur im Power-Mode"
-		a = load(KUNST).new(m)
-		var ok = a.start(name)
-		if ok is bool and not ok:
-			return str(a.grund) if str(a.grund) != "" else "steht nicht ruhig"
+		if _kunst_nein(name) != "":                            # (the Power-Mode was switched off in between)
+			return _kunst_nein(name)
+		a = KUNST.new(m)
+		if not a.start(name):
+			return a.grund
 	b.gehen = false
 	b.soll_v = Vector3.ZERO
 	_akt = a
@@ -540,6 +582,8 @@ func _gelandet() -> void:
 		return
 	if zustand == "springt":
 		letzter_sprung = {"art": _akt_name, "hoch": _akt.hoch, "weit": _akt.weit, "hub": _akt.hub}
+	elif not _akt.direkt:                                  # (he fell and got up again)
+		stuerze += 1
 	zustand = ""
 	_akt = null
 	_soll = Vector3.ZERO
@@ -696,7 +740,7 @@ func hinweis(T) -> String:
 	if not bereit():
 		return ""
 	if _hinweis != "" and _hinweis_t < HINWEIS_S:
-		return T.t("Springt nicht") + ": " + uebersetzt(T, _hinweis)
+		return ("" if _hinweis_satz else T.t("Springt nicht") + ": ") + uebersetzt(T, _hinweis)
 	if not _sperre.is_empty() and str(b.grund) == "":
 		return uebersetzt(T, str(_sperre["grund"]))
 	var g = b.get("grund")

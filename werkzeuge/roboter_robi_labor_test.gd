@@ -314,7 +314,8 @@ func _check_bau() -> void:
 			soll.append(q.get_string(1))
 	for e in [["bewegung", "(?:grund = |why = |_halt\\(|else \\(?)\"([^\"]+)\""], ["aufstehen", "\\bphase = \"([^\"]+)\""],
 			["rennen", "(?:_bremse\\(|\\bphase = |else )\"([^\"]+)\""], ["sprung", "(?:grund = |r\\[\"grund\"\\] = |\\bphase = |_neu\\(\"\\w+\", |else )\"([^\"]+)\""],
-			["antrieb", "(?:return |_nein\\(|else )\"([a-zäöü][^\"]+ [^\"]+)\""], ["aufstehen", "\\[\"([^\"]+)\", [\\d.]+, [\\d.]+, (?:true|false)"]]:
+			["antrieb", "(?:return |_nein\\(|else )\"([a-zäöü][^\"]+ [^\"]+)\""], ["aufstehen", "\\[\"([^\"]+)\", [\\d.]+, [\\d.]+, (?:true|false)"],
+			["kunst", "(?:return |_neu\\(\"\\w+\", |\\bphase = |\\[)\"([^\"]+)\"(?:\\)|\\n|, [\\d.]+, [\\d.]+, [\\d.]+, \\{)"], ["antrieb", "return \"([A-ZÄÖÜ][^\"]+ [^\"]+)\""]]:
 		var r2 := RegEx.new()                               # what the balance and the getting up report
 		r2.compile(e[1])
 		for q in r2.search_all(FileAccess.get_file_as_string("res://scripts/roboter_robi_%s.gd" % e[0])):
