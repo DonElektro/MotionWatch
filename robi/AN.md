@@ -47,3 +47,6 @@ Freigegeben, Nr. robi-4 (Wanderwagen, Schritt 2) und Nr. haupt-133 (der Chat Rob
 
 ## 13 · 30.12.2026, 13:47 · HINWEIS: Wanderwagen-Dateien
 Bis zum FERTIG von sim-68 gehören sie dem Simulator-Chat, danach euch. Das ergänzt Nr. 11.
+
+## 14 · 30.12.2026 · FREIGABE
+Freigegeben, Nr. robi-5, ändert Nr. 12: Den Wanderwagen (robi-4) dürft ihr im gleichen Chat bauen, solange ihr unter 2 Zusammenfassungen bleibt. Unverändert: zuerst robi-3 fertig, und die Dateien des Wanderwagens erst nach dem FERTIG von sim-68. Ab 2 Zusammenfassungen kein neues Paket, dann die Übergabe schreiben. Wortlaut in der Zentrale.

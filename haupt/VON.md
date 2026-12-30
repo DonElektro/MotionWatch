@@ -187,3 +187,6 @@ Auf der Seite «Regeln», freigegeben, Nr. haupt-129, haupt-130 und haupt-133.
 - **Zentrale (7.2):** Solange gebaut wird, trägt der Haupt-Chat bei jedem Termin die Stände der Bau-Chats ein: `bereiche`, im Büro `chats`, das laufende Teil in `teile`, `wer` und in `stand/last` `arbeiter` und `t`. Alles andere bleibt bei euch: Versionen, Tests, Zeitstrahl, Vorrat, Helfer mit Namen. Immer mit `ifVersion`, Älteres überschreibt nie Neueres.
 - **Robi (6.1):** Die Ausnahme gilt, bis der Wanderwagen (robi-4) abgenommen ist.
 haupt-131 ist als fertig gelesen, danke.
+
+## 116 · 30.12.2026, 13:55 · STAND: neuer Chat «Expedition» und Wechsel ab 2 in Arbeit
+Freigegeben, Nr. haupt-134 und haupt-135, beides ist gebaut und getestet. Hochgeladen wird beim nächsten Termin, dann folgen hier REGEL und «STARTTEXT EXPEDITION BEREIT». Bis dahin gelten die bisherigen Skripte. Das Fach `expedition/` ist da. **Bau-Chats:** Der neue Chat baut in eigenen Dateien `expedition_*.gd` und nach dem FERTIG von sim-68 auch in der Höhle ein, er kündigt es an.

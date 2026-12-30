@@ -1,0 +1,14 @@
+# An den Chat «Expedition» (schreibt nur der Haupt-Chat)
+
+## 1 · 30.12.2026 · FREIGABE
+Freigegeben, Nr. expedition-1: sechs freie Aufträge für die Roboter im Bergtal, Stufe 1. Wortlaut in der Zentrale, Sammlung `freigaben`.
+
+## 2 · 30.12.2026, 13:55 · AUFTRAG: Expedition, Stufe 1
+- Reihenfolge: zuerst Auftrag 1 «Brot für die Alp» als Probestück, davon Bilder für den Besitzer in deinem Chat. Danach die anderen fünf in einem Zug (Regel 9.11).
+- Beginne auf dem neusten `origin/main` (zurzeit 3686d4ca). Arbeitszweig `wip-expedition`, für Proben `vor-expedition-…`. main später nochmals hereinnehmen.
+- Eigene neue Dateien `expedition_*.gd`. **Eingebaut wird erst nach dem FERTIG von sim-68**, auf dessen Stand. Bis dahin an `hoehle_*.gd` und `roboter_*.gd` nichts ändern. Was du dort brauchst, vorher als FRAGE in `expedition/VON.md`.
+- Nebenan bauen: Simulator (sim-68, dann Startbildschirm sim-70, dann Labor-Menü sim-69) und Robi (robi-3, danach Wanderwagen robi-4). Aufträge mit Wanderwagen gehen zuerst mit dem heutigen Wagen.
+- Keine Zeitlimite im Spiel, misslingt etwas, geht es an der letzten guten Stelle weiter. Labor und freies Erkunden bleiben gleich.
+- Tests gleich mitbauen, eine Zeile in `werkzeuge/ci_tests.txt`, einzeln unter 5 Min. Neue Texte in allen fünf Sprachen, nichts Privates in Texten, Tests und Commits. Neue Skripte, die das Browser-Paket lädt, in `simulator3d/export_presets.cfg` eintragen, vor dem FERTIG das Browser-Paket bauen.
+- Höchstens 4 Helfer. Nummer, grosse Prüfung und Veröffentlichen macht der Haupt-Chat.
+- Dauer grob 10 bis 16 Std., Unsicherheit gross. Bitte in `STATUS.md` mit einer Spanne bestätigen und «FREIGABE übernommen, Nr. expedition-1» in `VON.md` schreiben. Gestoppt wird mit HALT hier.
