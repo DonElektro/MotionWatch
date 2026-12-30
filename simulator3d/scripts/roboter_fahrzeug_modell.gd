@@ -594,6 +594,11 @@ func flott() -> float:
 	return maxf(f, turbo_v / maxf(float(p["tempo_max"]), 0.05)) if turbo_v > 0.0 else f
 
 
+func springt() -> bool:
+	"""die Federbeine arbeiten gerade (ducken, abstossen, Landung)"""
+	return not bein_kraft.is_empty() or bein_tiefer > 0.0 or bein_brems != 1.0
+
+
 func bein_ruhe() -> void:
 	"""die Federbeine sind wieder nur Federn"""
 	bein_kraft = []
@@ -1158,7 +1163,7 @@ func _rechnen(dt: float) -> void:
 			var vy := vc.dot(lt)
 			var mu := float(bd["mu"]) * haft
 			var m_eff := maxf(fg, 1.0) / gl                     # the share of the mass on this contact
-			if not bein_kraft.is_empty() or bein_brems != 1.0:      # (pushing off / landing: the force is much more than the weight)
+			if springt():                                       # (pushing off / landing: the force is much more than the weight)
 				m_eff = minf(m_eff, m_rad)
 			var m_t := m_eff * haft_masse
 			var k := minf(mu * fg / ANKER_WEG, 0.3 * m_t / (dt * dt))   # stable at every step size
@@ -1381,6 +1386,16 @@ func _rad_geometrie(st: Strahlen, w: Dictionary, oben: Vector3, up: Vector3, h: 
 				out["nrm"] = nrm
 				out["boden"] = boden_von(instance_from_id(int(info["collider_id"])))
 			out["comp"] = comp
+		elif springt():
+			# (the pushed sphere sometimes misses a big flat ground for one step: in a jump every strut counts, so a ray asks again)
+			_ray.from = oben
+			_ray.to = oben - up * (lauf + rr)
+			var hs2 := st.intersect_ray(_ray)
+			if not hs2.is_empty() and (hs2["normal"] as Vector3).dot(up) > 0.9:
+				out["pc"] = hs2["position"]
+				out["nrm"] = (hs2["normal"] as Vector3).normalized()
+				out["boden"] = boden_von(instance_from_id(int(hs2["collider_id"])))
+				out["comp"] = clampf(fw + rr - (oben - (hs2["position"] as Vector3)).dot(up), c0, fw)
 		if not steil:
 			return out
 		out = {"comp": c0, "boden": "", "pc": oben - up * (lauf + rr), "nrm": up, "tief": 0.0, "wand": {}}
