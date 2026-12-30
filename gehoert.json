@@ -1,0 +1,154 @@
+{
+ "hallo": [
+  "Hallo! Ich bin Funzel. Ich führe euch durch das Spiel.",
+  "Hallo, ich bin Funsel. Ich wühre euch durch das Spiel."
+ ],
+ "scan0": [
+  "Haltet die Handy-Kamera auf den Code.",
+  "Halte die Handykamera auf den Code."
+ ],
+ "scan1": [
+  "Einer ist da! Drei Plätze sind noch frei.",
+  "Einer ist da. Drei Plätze sind noch frei."
+ ],
+ "scan2": [
+  "Zwei sind da! Zwei Plätze sind noch frei.",
+  "Zwei sind da. Zwei Plätze sind noch frei."
+ ],
+ "scan3": [
+  "Drei sind da! Ein Platz ist noch frei.",
+  "Gereisinger. Ein Platz ist noch frei."
+ ],
+ "scan4": [
+  "Alle vier sind da! Jetzt wählt ihr die Rollen.",
+  "Alle vier sind da. Jetzt wählt ihr die Rollen."
+ ],
+ "rollen": [
+  "Wer spielt was? Wählt eure Rolle auf dem Handy.",
+  "Wer spielt was? Wählt eure Rolle auf dem Handy."
+ ],
+ "keinagent": [
+  "Noch fehlt der Agent. Wer möchte es sein?",
+  "Noch viel gegend. Wer möchte es sein?"
+ ],
+ "keinjaeger": [
+  "Es fehlt noch ein Jäger.",
+  "Es fehlt noch ein Jäger."
+ ],
+ "rollenda": [
+  "Alle Rollen sind verteilt. Gut gemacht!",
+  "Alle Rollen sind verteilt. Gut gemacht!"
+ ],
+ "los": [
+  "Wählt die Stadt. Dann kann es losgehen.",
+  "Wählt die Stadt. Dann kann es losgehen."
+ ],
+ "start": [
+  "Die Jagd beginnt!",
+  "Die Jagd beginnt."
+ ],
+ "agent": [
+  "Der Agent flieht. Alle anderen warten.",
+  "Der Agent flieht. Alle anderen warten."
+ ],
+ "agentzeigt": [
+  "Achtung! Nach diesem Zug zeigt sich der Agent.",
+  "Achtung! Nach diesem Zug zeigt sich der Agent!"
+ ],
+ "dran0": [
+  "Spürhund, du bist dran. Schau auf dein Handy.",
+  "Spürhund, du bist dran. Schau auf dein Handy."
+ ],
+ "dran1": [
+  "Funkerin, du bist dran. Schau auf dein Handy.",
+  "Funkerin, du bist dran. Schau auf dein Handy."
+ ],
+ "dran2": [
+  "Wächter, du bist dran. Schau auf dein Handy.",
+  "Bächte, du bist dran. Schau auf dein Handy."
+ ],
+ "kann0": [
+  "Spürhund, möchtest du jetzt schnuppern?",
+  "Spürhund, möchtest du jetzt schnuppern?"
+ ],
+ "kann1": [
+  "Funkerin, möchtest du jetzt horchen?",
+  "Funkerenn möchtest du jetzt horchen?"
+ ],
+ "kann2": [
+  "Wächter, möchtest du jetzt einen Weg sperren?",
+  "Wächter, möchtest du jetzt einen Weg sperren?"
+ ],
+ "wegf": [
+  "Der Agent ist zu Fuss gegangen.",
+  "Der Agent ist zu Fuß gegangen."
+ ],
+ "wegt": [
+  "Der Agent fuhr mit dem Tram.",
+  "Der Agent fuhr mit dem Dran."
+ ],
+ "wegs": [
+  "Der Agent nahm die Seilbahn.",
+  "Der Agent nahm die Seilbahn."
+ ],
+ "wegb": [
+  "Der Agent nahm das Kanalboot.",
+  "Der Agent nahm das Kanalboot."
+ ],
+ "wegn": [
+  "Nebel! Niemand weiss, womit er fuhr.",
+  "Nebel. Niemand weiß, womit er fuhr."
+ ],
+ "da": [
+  "Da ist er! Schnell hin!",
+  "Da ist er. Schnell hin."
+ ],
+ "letzte": [
+  "Das ist die letzte Runde. Jetzt gilt es!",
+  "Das ist die letzte Runde. Jetzt gilt es."
+ ],
+ "fehlt": [
+  "Ein Handy ist nicht verbunden. Bitte schaut nach.",
+  "Ein Handy ist nicht verbunden. Bitte schaut nach."
+ ],
+ "gefasst": [
+  "Gefasst! Die Jäger haben gewonnen.",
+  "Gefasst! Die Jäge haben gewonnen!"
+ ],
+ "umzingelt": [
+  "Umzingelt! Die Jäger haben gewonnen.",
+  "Unsinnig! Die Jäge haben gewonnen!"
+ ],
+ "entkommen": [
+  "Der Agent ist entkommen. Er hat gewonnen!",
+  "Der Agent ist entkommen. Er hat gewonnen."
+ ],
+ "nochmals": [
+  "Das war spannend! Spielt ihr noch einmal?",
+  "Das war spannend. Spielt ihr noch einmal?"
+ ],
+ "lernstart": [
+  "Ich erkläre euch die erste Runde. Der Agent flieht jetzt unsichtbar. Er wählt seinen Weg auf dem Handy. Die anderen schauen nicht hin.",
+  "Ich erkläre euch die erste Runde. Der Agent fliegt jetzt unsichtbar. Er weht seinen Weg auf dem Handy. Die anderen schauen nicht hin."
+ ],
+ "lernrot": [
+  "Er ist weg! Auf einem der roten Felder versteckt er sich. Unten seht ihr, womit er fuhr.",
+  "Er ist weg. Auf einem der roten Felder versteckt er sich. Unten seht ihr, womit er fuhr."
+ ],
+ "lern0": [
+  "Spürhund, laufe zu den roten Feldern. Danach darfst du schnuppern, ob er dort war.",
+  "Spürhund laufe zu den roten Feldern. Danach darfst du schnippern, ob er dort war."
+ ],
+ "lern1": [
+  "Funkerin, nach deinem Zug darfst du horchen, ob er in der Nähe ist.",
+  "Funkerin, nach dann zu glas du Häuschen, ob er in der Nähe ist."
+ ],
+ "lern2": [
+  "Wächter, nach deinem Zug darfst du einen Weg sperren.",
+  "Wächter, nach deinem Zuggast du einen Weg sperren."
+ ],
+ "lernende": [
+  "So geht es weiter, Runde für Runde. Manchmal muss sich der Agent zeigen. Dann heisst es: schnell hin!",
+  "So geht es weiter, unde für runde. Manchmal muss sich der Agent zeigen. Dann heißt es, schnell hin."
+ ]
+}
