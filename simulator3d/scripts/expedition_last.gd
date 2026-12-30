@@ -8,13 +8,13 @@ extends Node3D
 ## Test: werkzeuge/expedition_test.gd.
 
 const G := 9.81
-const HAFT := 0.42                     # Haftung der Kiste auf der Ladefläche
-const GURT := 5.0                      # 1/s²: so stark ziehen die Gurte zurück
+const HAFT := 0.52                     # Haftung der Kiste auf der Ladefläche
+const GURT := 12.0                     # 1/s²: so stark ziehen die Gurte zurück
 const RAND := 0.20                     # m: weiter verrutscht fällt sie (Kiste 0.40 m breit)
 const KIPP := 1.05                     # quer / senkrecht: darüber kippt sie (rund 46°)
 const KIPP_S := 0.35                   # s, so lange muss es sein
 const STOSS := 16.0                    # m/s²: härter kostet
-const GLATT := 0.12                    # s: Glättung der Beschleunigung (Schritte der Beine sind keine Stösse)
+const GLATT := 0.20                    # s: Glättung der Beschleunigung (Schritte der Beine sind keine Stösse)
 
 var art := "brot"                      # brot | holz
 var v := Vector2.ZERO                  # Verschiebung (vorne, rechts) in m bei Massstab 1

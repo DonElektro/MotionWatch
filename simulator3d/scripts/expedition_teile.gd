@@ -110,3 +110,47 @@ static func traeger() -> Node3D:
 	for i in range(3):
 		quader(n, Vector3(0.5, 0.012, 0.02), Vector3(0, -0.01, -0.1 + i * 0.1), mat(Color("2b2f35"), 0.6))
 	return n
+
+
+static func am_roboter(teile: Array, robi: bool) -> Node3D:
+	"""die verdienten Teile, Nullpunkt = Mitte der Ladefläche, Massstab wie die Kiste (0.44 × 0.40 m), X nach vorne"""
+	var n := Node3D.new()
+	n.name = "teile"
+	if "traeger" in teile:
+		n.add_child(traeger())
+	var hoch := 0.0 if not robi else 0.1
+	if "lampe" in teile:
+		var k := CylinderMesh.new()
+		k.top_radius = 0.045
+		k.bottom_radius = 0.032
+		k.height = 0.07
+		for s in [-1.0, 1.0]:
+			quader(n, Vector3(0.02, 0.1, 0.02), Vector3(0.27, 0.05 + hoch, s * 0.17), mat(Color("2b2f35"), 0.5, 0.4))
+			netz(n, k, Vector3(0.3, 0.12 + hoch, s * 0.17), mat(Color("2b2f35"), 0.4, 0.5), Vector3(0, 0, -PI / 2))
+			netz(n, k, Vector3(0.31, 0.12 + hoch, s * 0.17), mat(Color("fff3cf"), 0.3, 0.0, 2.2), Vector3(0, 0, -PI / 2)).scale = Vector3(0.85, 0.85, 0.85)
+		var l := SpotLight3D.new()
+		l.position = Vector3(0.36, 0.14 + hoch, 0)
+		l.rotation = Vector3(-0.12, -PI / 2, 0)
+		l.spot_range = 22.0
+		l.spot_angle = 32.0
+		l.light_energy = 2.5
+		l.light_color = Color("fff0cc")
+		n.add_child(l)
+	if "fahne" in teile:
+		quader(n, Vector3(0.012, 0.62, 0.012), Vector3(-0.24, 0.3 + hoch, 0.2), mat(Color("d8dde2"), 0.4, 0.5))
+		var p := PrismMesh.new()
+		p.size = Vector3(0.15, 0.24, 0.008)
+		netz(n, p, Vector3(-0.36, 0.53 + hoch, 0.2), mat(Color("a98bff"), 0.8, 0.0, 0.25), Vector3(0, 0, PI / 2))
+	return n
+
+
+static func faerben(rb: Node, farbe) -> void:
+	"""ein Hauch Farbe über dem Rumpf; null = ab Werk. Nur eine Deckschicht, die Farben des Modells bleiben darunter"""
+	var m: StandardMaterial3D = null
+	if farbe != null:
+		m = mat(farbe, 0.55)
+		m.albedo_color.a = 0.72
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	for mi in rb.find_children("*", "MeshInstance3D", true, false):
+		if (mi as MeshInstance3D).layers & 1:
+			(mi as MeshInstance3D).material_overlay = m

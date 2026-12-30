@@ -14,12 +14,14 @@ const ZIELE := {"alp": Vector2(60, 0), "hospiz": Vector2(40, 786), "see": Vector
 		"zahn": Vector2(112, -414), "gletscher": Vector2(636, 424)}
 const STEIL := 0.75                             # darüber gesperrt
 const LANG := 400.0                             # m vom Ausstieg der Seilbahn bis zum Ziel
-const FLACH := 0.13                             # so steil kostet ein Meter doppelt; über 42 % nur, wenn es sein muss
+const GRENZE := 0.36
+const FLACH := 0.13                             # so steil kostet ein Meter doppelt; über 36 % nur, wenn es sein muss
 
 var main
 var b
 var _wege: Array = []
 var _z := {}
+var flach_ab := 1.9                             # Kosten der Zelle, auf der die Seilbahn absetzen darf
 
 
 func _initialize() -> void:
@@ -37,7 +39,7 @@ func zelle(k: Vector2i) -> float:
 	var g := Vector2(Bt.H(q.x + 2.0, q.y) - Bt.H(q.x - 2.0, q.y), Bt.H(q.x, q.y + 2.0) - Bt.H(q.x, q.y - 2.0)).length() / 4.0
 	var c := INF
 	if g <= STEIL and absf(q.x) < 1010.0 and absf(q.y) < 1010.0:
-		c = 1.0 + pow(g / FLACH, 2.0) + (20.0 if g > 0.42 else 0.0)
+		c = 1.0 + pow(g / FLACH, 2.0) + (60.0 if g > GRENZE else 0.0)
 		var w: Vector3 = b.WG(q.x, q.y)
 		var nass := str(Welt.wasser(main, w).get("art", ""))
 		if nass in ["see", "flaeche"]:
@@ -104,7 +106,7 @@ func ausstieg(ziel: Vector2) -> Array:
 			continue
 		fertig[k] = true
 		if float(lang[k]) > LANG:
-			if zelle(k) < 1.9:                             # flach und frei: hier kann die Seilbahn absetzen
+			if zelle(k) < flach_ab:                             # flach und frei: hier kann die Seilbahn absetzen
 				var w: float = float(kosten[k]) - 0.6 * Vector2(k).distance_to(Vector2(z)) * G   # lieber weit weg als im Kreis
 				if w < bw:
 					bw = w
@@ -167,6 +169,8 @@ func _run() -> void:
 	main.set_scene("bergtal")
 	await create_timer(3.0, true, false, true).timeout
 	b = main.scenes.data["bergtal"]
+	for i in range(Bt.road_pts.size() - 1):
+		_wege.append([Bt.road_pts[i], Bt.road_pts[i + 1]])
 	for tr in Bt.TRAILS:
 		for i in range((tr[1] as Array).size() - 1):
 			_wege.append([tr[1][i], tr[1][i + 1]])
@@ -176,6 +180,11 @@ func _run() -> void:
 			continue
 		var st := OS.get_environment("START_XZ").split_floats(",")
 		var w := suche(Vector2(st[0], st[1]), ZIELE[id]) if st.size() == 2 else ausstieg(ZIELE[id])
+		for f in [4.0, 8.0, 20.0]:
+			if w.is_empty() and st.size() != 2:
+				flach_ab = f
+				w = ausstieg(ZIELE[id])
+		flach_ab = 1.9
 		if w.is_empty():
 			print("KEIN WEG ", id)
 			continue

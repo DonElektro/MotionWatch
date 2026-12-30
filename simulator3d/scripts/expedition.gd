@@ -15,6 +15,8 @@ const SS = preload("res://scripts/spielstand.gd")
 const A = preload("res://scripts/expedition_auftraege.gd")
 const LAST = preload("res://scripts/expedition_last.gd")
 const ANZEIGE = preload("res://scripts/expedition_anzeige.gd")
+const SUCHE = preload("res://scripts/expedition_suche.gd")
+const STEG = preload("res://scripts/expedition_steg.gd")
 const TEILE = preload("res://scripts/expedition_teile.gd")
 const SEILBAHN = preload("res://scripts/expedition_seilbahn.gd")
 
@@ -51,6 +53,16 @@ var bahn: Node3D = null                # die Seilbahn, solange der Auftrag läuf
 var _faehrt := false                   # gerade auf der Seilbahn
 var ziel_n: Node3D = null              # Abladeplatz
 var tafel_n: Node3D = null             # die Tafel an der Wand der Halle
+var phase := "hin"                     # hin | suchen | geleiten
+var suche: Node = null                 # Aufträge 3 und 4
+var steg: Node3D = null                # Auftrag 5
+var farbe := ""                        # gewählte Farbe (expedition_auftraege.gd FARBEN), "" = ab Werk
+var aus: Array = []                    # verdiente Teile, die gerade weggelassen sind
+var verluste: Array = []               # warum es zurück ging (Test)
+var _weg_y: Array = []                 # Höhe je Punkt, wo der Weg nicht auf dem Boden liegt (Steg), sonst INF
+var _ziel := Vector2.ZERO
+var _ziel_h := INF
+var _tempo_vor := -1.0
 var _abgeliefert: Array = []           # Ladung und Rost bleiben am Ziel liegen, bis der nächste Auftrag beginnt
 var teil_n: Node3D = null              # verdienter Gepäckträger am Roboter
 var _teil_m = null                     # an diesem Modell
@@ -74,17 +86,21 @@ func laden() -> void:
 		return
 	_datei = f
 	fertig = []
+	farbe = ""
+	aus = []
 	if FileAccess.file_exists(f):
 		var d = JSON.parse_string(FileAccess.get_file_as_string(f))
 		if d is Dictionary and d.get("fertig") is Array:
 			fertig = d["fertig"].filter(func(x): return not A.auftrag(str(x)).is_empty())
+			farbe = str(d.get("farbe", ""))
+			aus = d["aus"] if d.get("aus") is Array else []
 
 
 func _speichern() -> void:
 	DirAccess.make_dir_recursive_absolute(_datei.get_base_dir())
 	var f := FileAccess.open(_datei, FileAccess.WRITE)
 	if f != null:
-		f.store_string(JSON.stringify({"v": 1, "fertig": fertig}))
+		f.store_string(JSON.stringify({"v": 1, "fertig": fertig, "farbe": farbe, "aus": aus}))
 
 
 # ---- Start und Ende --------------------------------------------------------------------------------------------------------
@@ -110,14 +126,24 @@ func starten(id: String) -> bool:
 		if is_instance_valid(n):
 			n.queue_free()
 	_abgeliefert = []
-	_weg = A.WEGE[id]
+	if steg != null and is_instance_valid(steg):
+		steg.queue_free()
+	steg = null
+	_weg = A.WEGE[id].duplicate()
 	aktiv = id
+	phase = "hin"
+	verluste = []
 	fehler = 0
 	var au := A.auftrag(id)
 	if au.has("last"):
 		last = LAST.new()
 		robo().holder.add_child(last)
 		last.bauen(str(au["last"]))
+	_ziel = au["ziel"]
+	_ziel_h = INF
+	_weg_y = []
+	if au.has("steg"):
+		_steg_bauen()
 	_s = ausstieg()
 	_gut = {"s": _s, "xf": _stelle(_s), "heil": 1.0}
 	_ladeflaeche()
@@ -135,6 +161,11 @@ func starten(id: String) -> bool:
 		z += r * 2.6                                     # hinter dem Haltepunkt, die Schrift schaut dem Weg entgegen
 		var Bt = hl.bt.get_script()
 		ziel_n.transform = Transform3D(Basis(Vector3.UP, atan2(-r.x, -r.y)), Vector3(z.x, Bt.H(z.x, z.y), z.y))
+	if str(au["art"]) == "suchen":
+		suche = SUCHE.new()
+		suche.ex = self
+		add_child(suche)
+		suche.bauen(au)
 	_haken(true)
 	if str(hl.modus) == "wahl":
 		_faehrt = true
@@ -144,6 +175,87 @@ func starten(id: String) -> bool:
 	else:
 		_hinstellen()
 	return true
+
+
+func _boden(x: float, z: float) -> float:
+	return hl.hoehe_netz(x, z)
+
+
+func _steg_bauen() -> void:
+	"""der Weg im Gelände bis zum Fuss des Turms, dann der Steg hinauf und die Brücke zum Gipfel"""
+	while (_weg[-1] as Vector2).distance_to(STEG.TURM) < 17.0:
+		_weg.pop_back()
+	var von: Vector2 = _weg[-1] - STEG.TURM             # der Steg beginnt, wo der Weg den Kreis berührt: gerade hinauf, ohne Ecke
+	var p := STEG.linie(_boden, von.angle() + acos(STEG.UNTEN / von.length()))
+	steg = STEG.new()
+	hl.bt.tal.add_child(steg)
+	steg.bauen(p, _boden)
+	for i in range(_weg.size()):
+		_weg_y.append(INF)
+	for q in p:
+		_weg.append(Vector2(q.x, q.z))
+		_weg_y.append(q.y)
+	var o := p[p.size() - 1]
+	var ende := Vector2(o.x, o.z).lerp(STEG.TURM, 0.8)
+	_weg.append(ende)
+	_weg_y.append(o.y)
+	_ziel = ende
+	_ziel_h = o.y
+
+
+func hoehe(s: float) -> float:
+	"""Höhe des Wegs s Meter nach dem Anfang (Tal)"""
+	var p := A.punkt(_weg, s)
+	if not _weg_y.is_empty():
+		var r := s
+		for i in range(_weg.size() - 1):
+			var l := (_weg[i] as Vector2).distance_to(_weg[i + 1])
+			if r <= l and l > 0.0:
+				if _weg_y[i] < INF:
+					return lerpf(_weg_y[i], _weg_y[i + 1], maxf(0.0, r) / l)
+				return _boden(p.x, p.y)
+			r -= l
+		return _weg_y[-1]
+	return _boden(p.x, p.y)
+
+
+func auf_steg() -> bool:
+	"""steht er höher als der Boden darunter?"""
+	if steg == null or robo() == null:
+		return false
+	var p: Vector3 = robo().tal_pos()
+	return Vector2(p.x, p.z).distance_to(STEG.TURM) < STEG.UNTEN + 1.6
+
+
+func _tempo_steg() -> void:
+	"""auf dem Steg fast ohne Schub: der Schub kennt nur den Boden darunter und drückte ihn sonst ins Holz"""
+	var r = robo()
+	if r == null:
+		return
+	if auf_steg():
+		if _tempo_vor < 0.0:
+			_tempo_vor = r.tempo_draussen
+			r.set_tempo(minf(3.0, _tempo_vor), false)
+	elif _tempo_vor >= 0.0:
+		r.set_tempo(_tempo_vor, false)
+		_tempo_vor = -1.0
+
+
+func gefunden(noch: int) -> void:
+	if noch > 0:
+		anzeige.sag(T.t("Gefunden! Noch {n} fehlt.", {"n": noch}))
+		suche.zeit = 0.0
+		return
+	if A.auftrag(aktiv).get("zurueck", false):
+		phase = "geleiten"                               # den Weg zurück, alle hinterher
+		_weg.reverse()
+		_ziel = _weg[-1]
+		_s = A.naechster(_weg, Vector2(robo().tal_pos().x, robo().tal_pos().z)).x
+		_gut = {"s": _s, "xf": _stelle(_s), "heil": 1.0}
+		suche.laeuft = false
+		anzeige.sag(T.t("Alle gefunden! Führ sie langsam zurück zur Seilbahn."), 5.0)
+	else:
+		_geschafft()
 
 
 func auf_seilbahn() -> bool:
@@ -222,6 +334,13 @@ func beenden() -> void:
 	if bahn != null and is_instance_valid(bahn):
 		bahn.queue_free()
 	bahn = null
+	if suche != null and is_instance_valid(suche):
+		suche.weg()
+		suche.queue_free()
+	suche = null
+	if _tempo_vor >= 0.0 and robo() != null:
+		robo().set_tempo(_tempo_vor, false)
+	_tempo_vor = -1.0
 	if ziel_n != null and is_instance_valid(ziel_n):
 		ziel_n.queue_free()
 	ziel_n = null
@@ -237,8 +356,11 @@ func _stelle(s: float) -> Transform3D:
 	var b = hl.bt
 	var p := A.punkt(_weg, s)
 	var q := A.punkt(_weg, s + 4.0)
+	if p.distance_to(q) < 0.5:
+		p = A.punkt(_weg, s - 4.0)
 	var d: Vector3 = b.WG(q.x, q.y) - b.WG(p.x, p.y)
-	return Transform3D(Basis(Vector3.UP, atan2(-d.z, d.x)), b.WG(p.x, p.y))
+	p = A.punkt(_weg, s)
+	return Transform3D(Basis(Vector3.UP, atan2(-d.z, d.x)), b.W(Vector3(p.x, hoehe(s), p.y)))
 
 
 func _hinstellen() -> void:
@@ -246,6 +368,12 @@ func _hinstellen() -> void:
 	r.stop_all()
 	r.versetzen(_gut["xf"])
 	r._cam_ok = false                                    # die Kamera springt mit
+	var hoch: float = hl.bt.V((_gut["xf"] as Transform3D).origin).y
+	var xf: Transform3D = _gut["xf"]
+	if hoch > _boden(hl.bt.V(xf.origin).x, hl.bt.V(xf.origin).z) + 0.5:    # auf dem Steg: versetzen() stellt ihn auf den Boden darunter
+		xf.origin.y += 0.25
+		r.model.root_xf = xf
+		r.model.place(true)
 	_s = float(_gut["s"])
 	_pause = 1.0
 	_liegt_t = 0.0
@@ -261,6 +389,7 @@ func zurueck_gut(grund := "") -> void:
 	if aktiv == "" or robo() == null:
 		return
 	fehler += 1
+	verluste.append([grund, snappedf(_s, 0.1), last.v if last != null else null, last.schraeg if last != null else 0.0])
 	_hinstellen()
 	anzeige.sag(grund + " " + T.t("Weiter an der letzten guten Stelle.") if grund != "" else T.t("Weiter an der letzten guten Stelle."))
 
@@ -342,21 +471,30 @@ func _halle_tick() -> void:
 		hl.innen_n.add_child(tafel_n)
 
 
+func an(teil: String) -> bool:
+	return A.belohnt(teil, fertig) and not teil in aus
+
+
+func aussehen_neu() -> void:
+	"""nach einer Wahl: Teile und Farbe neu anbringen, merken"""
+	_teil_m = null
+	_speichern()
+
+
 func _teile_tick() -> void:
 	var r = robo()
-	if r == null or not "brot" in fertig:
+	if r == null:
 		_teil_m = null
-		if teil_n != null and is_instance_valid(teil_n):
-			teil_n.queue_free()
 		teil_n = null
 		return
 	if _teil_m != r.model or not is_instance_valid(teil_n):
 		if is_instance_valid(teil_n):
 			teil_n.queue_free()
 		_teil_m = r.model
-		teil_n = TEILE.traeger()
-		r.holder.add_child(teil_n)
 		_ladeflaeche()
+		teil_n = TEILE.am_roboter(A.TEILE.filter(an), r.ist_robi())
+		r.holder.add_child(teil_n)
+		TEILE.faerben(traeger(), A.FARBEN[farbe] if A.FARBEN.has(farbe) and A.belohnt(farbe, fertig) else null)
 	var f := rahmen().orthonormalized()
 	teil_n.global_transform = Transform3D(f.basis * Basis.from_scale(Vector3.ONE * _mass), f.origin + f.basis * _platz)
 
@@ -392,14 +530,39 @@ func _process(dt: float) -> void:
 func _ort() -> void:
 	var p: Vector3 = robo().tal_pos()
 	var q := Vector2(p.x, p.z)
-	var n := A.naechster(_weg, q, maxf(0.0, _s - 40.0), _s + 80.0)
+	var n := A.naechster(_weg, q, maxf(0.0, _s - 40.0), _s + (25.0 if steg != null else 80.0))
 	if n.y > 40.0:
 		n = A.naechster(_weg, q)
 	_s = n.x
 	neben = n.y
 	rest = A.laenge(_weg) - _s + neben
-	var z := A.punkt(_weg, _s + (VORAUS if neben < 12.0 else 0.0))
-	ziel_welt = hl.bt.WG(z.x, z.y)
+	var vor := _voraus(q)
+	var z := A.punkt(_weg, _s + vor)
+	ziel_welt = hl.bt.W(Vector3(z.x, hoehe(_s + vor), z.y))
+	if phase == "suchen":
+		var h = suche.hinweis_ort()
+		if h != null:
+			ziel_welt = hl.bt.WG(h.x, h.y)
+	_tempo_steg()
+
+
+func _voraus(q: Vector2) -> float:
+	"""so weit voraus zeigt der Pfeil; vor Kurven weniger, sonst führt er quer über die Böschung"""
+	if neben > 12.0:
+		return 0.0
+	for d in ([6.0, 4.5, 3.0] if auf_steg() else [VORAUS, 11.0, 7.5, 5.0, 3.5]):
+		var z := A.punkt(_weg, _s + d)
+		var gut := true
+		var x := 1.5
+		while x < d:
+			var w := A.punkt(_weg, _s + x)
+			if Geometry2D.get_closest_point_to_segment(w, A.punkt(_weg, _s), z).distance_to(w) > (0.35 if steg != null else 0.9):
+				gut = false
+				break
+			x += 1.5
+		if gut:
+			return d
+	return 3.0
 
 
 func aufrecht() -> float:
@@ -416,11 +579,25 @@ func _werten(dt: float) -> void:
 		zurueck_gut(T.t("Der Roboter liegt um."))
 		return
 	var fest: bool = last == null or (last.zustand == "fest" and last.schraeg < 0.4)
-	if _s > float(_gut["s"]) + GUT_M and neben < 10.0 and auf > 0.9 and fest:
-		_gut = {"s": _s, "xf": Transform3D(r.richtung_basis(), hl.bt.WG(r.tal_pos().x, r.tal_pos().z)), "heil": last.heil if last != null else 1.0}
+	if steg != null and not auf_steg() and _s > A.laenge(_weg) - 40.0 and _s > float(_gut["s"]) + 6.0:
+		zurueck_gut(T.t("Vom Steg gefallen."))
+		return
+	if phase == "suchen":
+		return
+	if _s > float(_gut["s"]) + (12.0 if auf_steg() else GUT_M) and neben < 10.0 and auf > 0.9 and fest:
+		_gut = {"s": _s, "xf": _stelle(_s) if auf_steg() else Transform3D(r.richtung_basis(), hl.bt.WG(r.tal_pos().x, r.tal_pos().z)), "heil": last.heil if last != null else 1.0}
 		anzeige.gute_stelle()
 	var p: Vector3 = r.tal_pos()
-	var nah: bool = Vector2(p.x, p.z).distance_to(A.auftrag(aktiv)["ziel"]) < DA + r.laenge() * 0.5
+	var nah: bool = Vector2(p.x, p.z).distance_to(_ziel) < (2.0 if _ziel_h < INF else DA) + r.laenge() * 0.5
+	if _ziel_h < INF and p.y < _ziel_h - 0.5:
+		nah = false
+	if suche != null and phase == "hin":
+		if nah or (A.auftrag(aktiv).has("gebiet_s") and _s > float(A.auftrag(aktiv)["gebiet_s"].x) - 12.0):
+			phase = "suchen"
+			suche.laeuft = true
+			suche.bild(true)
+			anzeige.sag(T.t("Hier irgendwo. Such mit dem Wärmebild: Menschen leuchten hell."), 6.0)
+		return
 	_da_t = _da_t + dt if nah and float(r.speed) < DA_TEMPO else 0.0
 	if _da_t >= DA_S:
 		_geschafft()
@@ -432,6 +609,9 @@ func _geschafft() -> void:
 	laden()
 	if neu:
 		fertig.append(id)
+		_teil_m = null
+		if A.FARBEN.has(A.auftrag(id)["lohn"]):
+			farbe = A.auftrag(id)["lohn"]                # gleich zeigen, die Tafel kann es ändern
 		_speichern()
 	var h := int(round(last.heil * 100.0)) if last != null else -1
 	if last != null and ziel_n != null:
@@ -451,6 +631,6 @@ func _geschafft() -> void:
 
 
 func info() -> Dictionary:
-	return {"aktiv": aktiv, "fertig": fertig.duplicate(), "rest": snappedf(rest, 0.1), "neben": snappedf(neben, 0.1), "s": snappedf(_s, 0.1), "fehler": fehler,
+	return {"phase": phase, "verluste": verluste, "aktiv": aktiv, "fertig": fertig.duplicate(), "rest": snappedf(rest, 0.1), "neben": snappedf(neben, 0.1), "s": snappedf(_s, 0.1), "fehler": fehler,
 			"gut": float(_gut.get("s", -1.0)), "last": last.zustand if last != null else "", "heil": last.heil if last != null else -1.0,
 			"schraeg": last.schraeg if last != null else 0.0, "v": last.v if last != null else Vector2.ZERO}

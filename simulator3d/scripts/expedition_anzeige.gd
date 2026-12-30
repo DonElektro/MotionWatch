@@ -22,6 +22,8 @@ var _last: Label
 var _balken: Control
 var _melde: Label
 var _melde_t := 0.0
+var waerme: PanelContainer = null      # das Wärmebild (expedition_suche.gd)
+var _w_bild: TextureRect
 var _abschluss: PanelContainer = null
 var _w := {}
 
@@ -38,6 +40,21 @@ func _ready() -> void:
 	knopf.visible = false
 	_orange(knopf)
 	wurzel.add_child(knopf)
+	waerme = PanelContainer.new()
+	waerme.name = "waerme"
+	waerme.visible = false
+	waerme.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	waerme.add_theme_stylebox_override("panel", UI.box(DUNKEL, Color(ORANGE, 0.7), 12, 6, 1))
+	wurzel.add_child(waerme)
+	_w_bild = TextureRect.new()
+	_w_bild.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_w_bild.stretch_mode = TextureRect.STRETCH_SCALE
+	_w_bild.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_w_bild.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sm := ShaderMaterial.new()
+	sm.shader = preload("res://shaders/expedition_waerme.gdshader")
+	_w_bild.material = sm
+	waerme.add_child(_w_bild)
 	_melde = Label.new()
 	_melde.name = "meldung"
 	_melde.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -125,6 +142,7 @@ func tafel_zeigen(id := "") -> void:
 	elif gewaehlt in ex.fertig:
 		v.add_child(UI.small(T.t("✓ Geschafft, du kannst ihn nochmals fahren."), Color("#7fd77f")))
 	v.add_child(_roboter())
+	_aussehen(v)
 	var los := _knopf(T.t("Losfahren"), _los, 56)
 	los.name = "losfahren"
 	los.add_theme_font_size_override("font_size", 20)
@@ -208,6 +226,53 @@ static func _entzerren(k: Control) -> void:
 					q.position -= s
 
 
+func _aussehen(v: VBoxContainer) -> void:
+	"""verdiente Farben und Teile, erst wenn es welche gibt"""
+	var h := HFlowContainer.new()
+	h.name = "aussehen"
+	h.add_theme_constant_override("h_separation", 6)
+	h.add_theme_constant_override("v_separation", 6)
+	var farben: Array = A.FARBEN.keys().filter(func(f): return A.belohnt(f, ex.fertig))
+	if not farben.is_empty():
+		for f in [""] + farben:
+			var c: Color = A.FARBEN.get(f, Color("8b949e"))
+			var b := _knopf("", func():
+				ex.farbe = f
+				ex.aussehen_neu()
+				tafel_zeigen(), 38)
+			b.name = "farbe_" + (f if f != "" else "werk")
+			b.tooltip_text = T.t("Farbe ab Werk") if f == "" else T.t(_lohn_name(f))
+			b.custom_minimum_size = Vector2(38, 38)
+			for z in ["normal", "hover", "pressed"]:
+				b.add_theme_stylebox_override(z, UI.box(c, Color.WHITE if f == ex.farbe else c.darkened(0.4), 19, 2, 3 if f == ex.farbe else 1))
+			h.add_child(b)
+	for t in A.TEILE:
+		if A.belohnt(t, ex.fertig):
+			var b := _knopf(T.t(_lohn_name(t)), func():
+				if t in ex.aus:
+					ex.aus.erase(t)
+				else:
+					ex.aus.append(t)
+				ex.aussehen_neu()
+				tafel_zeigen(), 38)
+			b.name = "teil_" + t
+			b.toggle_mode = true
+			b.set_pressed_no_signal(not t in ex.aus)
+			h.add_child(b)
+	if h.get_child_count() > 0:
+		v.add_child(UI.small(T.t("Aussehen")))
+		v.add_child(h)
+	else:
+		h.free()
+
+
+static func _lohn_name(t: String) -> String:
+	for a in A.LISTE:
+		if a["lohn"] == t:
+			return a["lohn_name"]
+	return t
+
+
 func _modelle() -> Array:
 	return RL.modell_liste().filter(func(e): return bool(e[2]))
 
@@ -280,6 +345,10 @@ func auftrag(au: Dictionary) -> void:
 		_balken.custom_minimum_size = Vector2(0, 7)
 		_balken.draw.connect(_balken_malen)
 		v.add_child(_balken)
+	if str(au["art"]) == "suchen":
+		var wb := _knopf(T.t("Wärmebild"), func(): ex.suche.bild(not ex.suche.bild_an))
+		wb.name = "waermebild"
+		h.add_child(wb)
 	var g := _knopf("↺", func(): ex.zurueck_gut())
 	g.name = "gute_stelle"
 	g.tooltip_text = T.t("Zurück an die letzte gute Stelle")
@@ -299,6 +368,9 @@ func zu() -> void:
 func _pfeil_malen() -> void:
 	var c := _pfeil.size * 0.5
 	_pfeil.draw_circle(c, 22, Color(1, 1, 1, 0.08))
+	if ex.phase == "suchen" and ex.suche != null and ex.suche.hinweis_ort() == null:
+		_pfeil.draw_string(UI.base_font(), c + Vector2(-7, 9), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, ORANGE)
+		return
 	var w: float = ex.pfeil_winkel()
 	var p := PackedVector2Array()
 	for q in [Vector2(0, -17), Vector2(12, 13), Vector2(0, 6), Vector2(-12, 13)]:
@@ -380,6 +452,10 @@ func _legen() -> void:
 	if _abschluss != null and is_instance_valid(_abschluss):
 		_abschluss.size = Vector2.ZERO
 		_abschluss.position = (s - _abschluss.get_combined_minimum_size()) * 0.5
+	var wg := Vector2(300, 201) if not klein() else Vector2(minf(220.0, s.x * 0.5), minf(147.0, s.x * 0.335))
+	_w_bild.custom_minimum_size = wg
+	waerme.size = Vector2.ZERO
+	waerme.position = Vector2(16, s.y * 0.5 - wg.y * 0.5) if not klein() else Vector2(8, 118)
 	_melde.size = Vector2(minf(560.0, s.x - 30), 0)
 	_melde.position = Vector2((s.x - _melde.size.x) * 0.5, 130)
 	knopf.position = Vector2(20, s.y * 0.5) if not klein() else Vector2(10, s.y * 0.42 - 56)
@@ -395,7 +471,14 @@ func _process(dt: float) -> void:
 	if _melde_t > 0.0:
 		_melde_t -= dt
 		_melde.visible = _melde_t > 0.0
-	if leiste != null and is_instance_valid(leiste):
+	var wb: bool = ex.suche != null and is_instance_valid(ex.suche) and ex.suche.bild_an and not ex.auf_seilbahn()
+	waerme.visible = wb
+	if wb:
+		_w_bild.texture = ex.suche.textur()
+	if leiste != null and is_instance_valid(leiste) and ex.suche != null and ex.phase == "suchen":
+		_zeile.text = "%s · %s" % [_w["name"], T.t("noch {n} vermisst", {"n": ex.suche.offen()})]
+		_pfeil.queue_redraw()
+	elif leiste != null and is_instance_valid(leiste):
 		_zeile.text = "%s · %d m" % [_w["name"], int(round(ex.rest / 5.0) * 5.0)] if not ex.auf_seilbahn() else T.t("Mit der Seilbahn ins Tal …")
 		_pfeil.queue_redraw()
 		if _last != null and ex.last != null:

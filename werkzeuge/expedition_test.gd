@@ -87,7 +87,7 @@ func _last_lauf(grad: float, s: float, stoss := 0.0) -> Object:
 
 
 func _ladung() -> void:
-	for f in [[0.0, 4.0, 0.0, "fest"], [15.0, 6.0, 0.0, "fest"], [28.0, 0.3, 0.0, "rutscht"], [80.0, 2.0, 0.0, "gekippt"]]:
+	for f in [[0.0, 4.0, 0.0, "fest"], [15.0, 6.0, 0.0, "fest"], [33.0, 0.3, 0.0, "rutscht"], [80.0, 2.0, 0.0, "gekippt"]]:
 		var l = _last_lauf(f[0], f[1], f[2])
 		ok("Ladung bei %.0f°: %s (%s, %.2f m)" % [f[0], f[3], l.zustand, l.v.length()], l.zustand == f[3] or (f[3] == "gekippt" and l.verloren()))
 		ok("Ladung bei %.0f°: ohne Stoss bleibt sie heil" % f[0], l.heil == 1.0)
