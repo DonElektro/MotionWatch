@@ -406,7 +406,7 @@ R["u_read1"] = src_run([(15, 1)] * 4 + [(5, 1)] * 10)
 src_run([(12, None)] * 8)
 R["u_txt"] = {L: tr("Mains or battery? Unclear", L) for L in ("de", "fr", "it", "rm", "en")}
 R["u_hold"] = ns["night_hold"](S["battery"]); R["u_arm"] = (ns["arm_forecast"]("de") or {}).get("text")
-R["u_hello"] = ns["fleet_hello"]()["mains"]; R["u_chip"] = ns["anim_batt_text"](S["battery"]); R["u_tile"] = ns["_ms_tk_batt"]()
+R["u_hello"] = ns["fleet_hello"]()["mains"]; R["u_chip"] = ns["anim_batt_text"](S["battery"]); R["u_tile"] = ns["_mz_batt"]({}, {"battery": S["battery"]}, {})[:2]
 R["u_web"] = ns["WEB_PAGE"].count("Mains or battery? Unclear")
 R["u_help"] = [t_ in ns["HELP_PAGE"] + json.dumps(ns.get("HELP_X", {}), ensure_ascii=False) for t_ in R["u_txt"].values()]
 print("ERG " + json.dumps(R, ensure_ascii=False, default=str))

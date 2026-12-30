@@ -3415,8 +3415,8 @@ def _ms_paint(self):
             n = str(sum(bool(z and z[2]) for z in (ms_tk_reihe(_ms_teile(self, x)) for x in aus)))
             if st.winfo_exists() and st.cget("text") != n:
                 st.config(text=n)
-        except Exception:
-            pass
+        except Exception as e:
+            log_quiet("ms-fach", e)
 
 
 def _ms_themen_tick(self):
