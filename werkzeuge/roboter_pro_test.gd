@@ -15,6 +15,9 @@ extends SceneTree
 const RL = preload("res://scripts/roboter_labor.gd")
 const KL = preload("res://scripts/roboter_klassisch_modell.gd")
 
+const STRECKEN := ["Strecke ", "Lücke 30 cm", "Block 28 cm", "Klettern: zu hoch", "Mauer mit Umweg"]      # laufen in roboter_pro_strecken_test.gd
+
+var teil := "rest"                     # rest | strecken: zwei Tests aus einer Datei, zusammen dauerten sie über 12 Min. (Grenze im CI: 15)
 var main
 var lab
 var m
@@ -45,6 +48,9 @@ func _initialize() -> void:
 	var ni := a.find("--nur")
 	if ni >= 0 and ni + 1 < a.size():
 		jobs = jobs.filter(func(j): return j["name"] == "öffnen" or Array(a[ni + 1].split(",")).any(func(w): return str(j["name"]).contains(w)))
+	else:
+		var hier := teil == "strecken"
+		jobs = jobs.filter(func(j): return j["name"] == "öffnen" or STRECKEN.any(func(w): return str(j["name"]).begins_with(w)) == hier)
 
 
 func check(name: String, ok: bool, detail := "") -> void:
