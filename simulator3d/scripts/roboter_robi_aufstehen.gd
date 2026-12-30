@@ -28,7 +28,7 @@ const RASTER := 0.08                   # m: Höhenkarte um ihn herum
 const KARTE_N := 26                    # … so viele Felder in jede Richtung
 const PLATZ_X := 13                    # Länge des Platzes (× 15 cm), Breite 72 cm
 const PLATZ_MITTE := -0.10             # m: seine Mitte vor dem Becken
-const GRAD_RUNDE := 35.0               # ° je Runde «dreht sich»
+const GRAD_RUNDE := 22.0               # ° je Runde «dreht sich»
 const WEG_RUNDE := 0.42                # m je Runde «schiebt sich weg»
 const FOLGEN := {
 	"ruecken": [
@@ -66,6 +66,12 @@ const FOLGEN := {
 		["schiebt sich weg", 0.86, 0.00, false, {"sx": 135.4, "sk": 43.9, "el": 5.9, "hy": 48.8, "kn": -108.5, "hx": 37.0, "hz": 8.2, "tk": -0.5, "fk": 13.2}],
 		["schiebt sich weg", 0.78, 0.00, false, {"sx": 108.6, "sk": 37.0, "el": 48.9, "hy": 42.3, "kn": -8.6, "hx": 36.7, "hz": -0.1, "tk": -7.2, "fk": 19.4}],
 		["schiebt sich weg", 0.51, 0.00, false, {"sx": 72.8, "sk": -26.5, "el": 59.1, "hy": 15.0, "kn": -21.8, "hx": 15.0, "hz": 1.7, "tk": -1.6, "fk": -28.4}],
+	],
+	"kriechen_rueck": [
+		["schiebt sich weg", 0.59, 0.00, false, {"sx": 75.9, "sk": -34.9, "el": 53.6, "hy": -15.9, "kn": -30.7, "hx": 19.6, "hz": 1.7, "tk": 15.0, "fk": -27.7}],
+		["schiebt sich weg", 0.94, 0.00, false, {"sx": 131.1, "sk": 31.7, "el": 60.8, "hy": 50.1, "kn": -12.1, "hx": 43.8, "hz": -20.0, "tk": -13.3, "fk": 22.3}],
+		["schiebt sich weg", 0.68, 0.00, false, {"sx": 137.7, "sk": 51.9, "el": 4.7, "hy": 42.4, "kn": -102.0, "hx": 44.9, "hz": -0.3, "tk": 14.6, "fk": 41.3}],
+		["schiebt sich weg", 0.82, 0.00, false, {"sx": 127.8, "sk": -5.8, "el": 8.2, "hy": 28.1, "kn": -91.1, "hx": 33.1, "hz": 38.8, "tk": 14.5, "fk": 8.4}],
 	],
 	"zurueck": [
 		["drückt sich weg", 0.83, 0.00, false, {"hy+": 107.2, "hy-": 63.1, "kn+": -121.9, "kn-": -132.7, "fk": -17.6, "sk+": 89.1, "sk-": 89.4, "sx+": 16.3, "sx-": 30.8, "el+": 103.1, "el-": 125.2, "tk": -25.8, "tz": -1.4}],
@@ -227,7 +233,7 @@ func _beginne(weiter := false) -> void:
 		var d := _hoch_neben(m.frame_of(m.rumpf).basis.z)
 		if absf(d) > 0.10:                                     # neben ihm steht etwas: auf die freie Seite drehen
 			richt = -1 if d > 0.0 else 1
-	elif lage_start == "seite" and not weiter and (grund == "nicht_auf_bauch" or _hoch_neben(m.frame_of(m.rumpf).basis.x) > 0.10):
+	elif lage_start == "seite" and not weiter and (grund == "nicht_auf_bauch" and versuch % 2 == 0 or _hoch_neben(m.frame_of(m.rumpf).basis.x) > 0.10):
 		meldungen.append("zurueck")
 		_starte_folge("zurueck")
 		return
@@ -238,7 +244,7 @@ func _beginne(weiter := false) -> void:
 
 
 func _hoch_neben(d: Vector3) -> float:
-	"""how much higher the ground is on his side towards d than on the other one"""
+	"""+ : something stands on his side towards d, − : on the other side (m; an even slope gives 0)"""
 	var c: Vector3 = m.com()
 	d = flach(d).normalized() * 0.42
 	var l := d.cross(Vector3.UP).normalized()
@@ -246,8 +252,16 @@ func _hoch_neben(d: Vector3) -> float:
 	for k in [-0.35, 0.0, 0.35]:
 		var a := _boden_y(c + d + l * k)
 		var b := _boden_y(c - d + l * k)
-		if not (is_nan(a) or is_nan(b)) and absf(a - b) > absf(best):
-			best = a - b
+		var h := _boden_y(c + l * k)
+		if is_nan(a) or is_nan(b) or is_nan(h):
+			continue
+		a -= h
+		b -= h
+		var w := maxf(a, 0.0) - maxf(b, 0.0)
+		if a * b < 0.0:                                        # der gleichmässige Teil ist nur Hang
+			w -= signf(a) * minf(absf(a), absf(b))
+		if absf(w) > absf(best):
+			best = w
 	return best
 
 
@@ -265,7 +279,7 @@ func _starte_folge(welche: String) -> void:
 			welche = zug
 			ist_bauch = false
 			runden += 1
-			meldungen.append("%s%s %.0f" % [zug.left(2), "+" if richt > 0 else "-", kante * 1000.0])
+			meldungen.append("%s%s %.0f" % ["rü" if zug == "kriechen_rueck" else zug.left(2), "+" if richt > 0 else "-", kante * 1000.0])
 		elif kante < grenze and _muss_drehen():
 			welche = "drehen"
 			ist_bauch = false
@@ -350,7 +364,7 @@ func _platz(p: Vector3, x: Vector3) -> Vector3:
 
 
 func _zug() -> String:
-	"""next move away from an edge: «» = get up here, «drehen» (richt = side) or «kriechen» (forwards)"""
+	"""next move away from an edge: «» = get up here, «drehen» (richt = side) or «kriechen» (forwards) or «kriechen_rueck»"""
 	var x := flach(m.frame_of(m.rumpf).basis.y).normalized()
 	var p: Vector3 = m.frame_of(m.becken).origin
 	_karte()
@@ -371,20 +385,22 @@ func _zug() -> String:
 	var hin := Vector3.ZERO
 	for i in range(-6, 7):
 		var y := x.rotated(Vector3.UP, i * PI / 6.0)
-		for k in range(0, 9):
-			if (i != 0 and gesperrt == "drehen") or (i == 0 and k > 0 and gesperrt == "kriechen") or (i == 0 and k == 0 and gesperrt != ""):
+		for k in range(-8 if i == 0 else 0, 9):                # k < 0: rückwärts, zu den Füssen hin
+			var art_k := "drehen" if i != 0 else ("kriechen" if k > 0 else ("kriechen_rueck" if k < 0 else ""))
+			if gesperrt != "" and (art_k == gesperrt or art_k == ""):
 				continue
+			var wohin := -y if k < 0 else y
 			var q := _platz(p + y * k * 0.21, y)
 			var schief := 0.0
 			if Vector2(q.y, q.z).length() > 0.09:              # Hang: Kopf lieber hangaufwärts
 				schief = absf(atan2(q.z, q.y)) / PI
-			var w := minf(q.x / grenze, 4.0) * 12.0 + schief * 10.0 + absf(i) * 30.0 / GRAD_RUNDE * 2.1 + k * 0.21 / WEG_RUNDE * 2.9
-			if zug_alt != "" and y.dot(zug_hin) < 0.75:         # nicht hin und her: beim gewählten Weg bleiben
+			var w := minf(q.x / grenze, 4.0) * 12.0 + schief * 10.0 + absf(i) * 30.0 / GRAD_RUNDE * 2.1 + absf(k) * 0.21 / WEG_RUNDE * 2.9
+			if zug_alt != "" and wohin.dot(zug_hin) < 0.75:         # nicht hin und her: beim gewählten Weg bleiben
 				w += 12.0
 			if w < best:
 				best = w
-				hin = y
-				zug = "" if i == 0 and k == 0 else ("kriechen" if i == 0 else "drehen")
+				hin = wohin
+				zug = art_k
 				richt = -1 if i > 0 else 1
 	zug_alt = zug
 	zug_hin = hin
