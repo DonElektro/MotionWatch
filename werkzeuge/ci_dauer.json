@@ -282,7 +282,7 @@
   "roboter_klassisch_test": 598,
   "roboter_kraft_test": 400,
   "roboter_autopower_test": 240, "roboter_fahrzeug_koennen_test": 180, "roboter_segment_koennen_test": 280, "roboter_sechs_klettern_test": 400,
-  "roboter_menue_test": 43, "roboter_pro_test": 720,
+  "roboter_menue_test": 43, "padview_bild_test": 60, "roboter_pro_test": 260, "roboter_pro_strecken_test": 560,
   "roboter_ring_oeffnen_test": 119,
   "roboter_robi_aufstehen_test": 120, "roboter_robi_hoehle_test": 120, "roboter_robi_labor_test": 200, "roboter_robi_test": 60,
   "roboter_steuerung_test": 185,

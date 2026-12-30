@@ -9,6 +9,7 @@
      - Texte in fünf Sprachen, Hinweis zur Glut unter der Asche immer dabei, Pi-Fenster (Ersatz-tkinter).
   C) (mit A) Schutz aktiv, echte Kamera-Schleife und Servo-Planer, Kamera- und Wärmebild drehen mit dem Kopf: «Nochmals prüfen» fährt
      hin und zurück, kein Fehlalarm (Gegenprobe ohne glut_own_warm löst aus), Alarm hält den Kopf an, danach geht er nach Hause.
+     Die eigene Fahrt gibt auch keinen Voralarm (glut_turning), wer in dieser Zeit durchs Bild läuft aber schon.
   B) --browser: MoveEye (Demo) mit erfundenem Thermal-90, Handy 390 px und iPad: der Knopf wird WIRKLICH angetippt und das Ergebnis muss
      sichtbar sein (mit 5.37.0 und älter rot: die Liste lag in der versteckten Karte #pr-card), Sonderfälle, «×» und «Fertig».
 
@@ -277,12 +278,16 @@ def teil_b(datei, tmp, bilder):
 SCHARF = r"""
 _rng = _np.random.default_rng(5)
 _PANO = cv2.resize(_rng.integers(40, 215, (45, 240, 3)).astype(_np.uint8), (3840, 540), interpolation=cv2.INTER_CUBIC)
+_NS_L = [0]
 class _NsCam:
     def __init__(self): self.fps = 15.0
     def set_fps(self, f): self.fps = float(f or 15.0)
     def read(self):
         time.sleep(1.0 / max(1.0, self.fps)); x = int(float(servo_pos()[0]) / 100.0 * (3840 - 960))
         im = _PANO[:, x:x + 960].copy()
+        w = _ns_sc().get("laeufer") or 0; q = servo_pos()[0]          # somebody walks through the picture: 1 = from the turn on, 2 = once the head is home again
+        _NS_L[0] = 0 if not w else max(_NS_L[0], 1 if q > 25 else 0, 2 if _NS_L[0] and q < 20.05 else 0)
+        if w and _NS_L[0] >= w: u = int(time.time() * 160) % 800; im[250:450, u:u + 90] = (235, 235, 235) if (u // 40) % 2 else (20, 20, 20)
         return True, _np.clip(im + _np.random.normal(0, 2, im.shape), 0, 255).astype(_np.uint8)
     def release(self): pass
 class _NsTh(_NsFake):                                  # a thermal picture that turns too: the embers sit at pan 60 %
@@ -338,6 +343,10 @@ def teil_c(datei, tmp):
                 ok(fire["title"] == "Glut noch 180 °C" and max(x[2] for x in pos) >= 59, "Kopf fährt hin und misst (%s)" % fire["title"])
                 ok(abs(pos[-1][2] - 20.0) < 0.5, "Kopf steht wieder am alten Platz (%.1f %%)" % pos[-1][2])
                 ok(not alarm and not any(x[4] or "person" in x[5] for x in pos), "kein Fehlalarm durch die eigene Fahrt und die Glut %s" % alarm)
+                # 30.12.2026: once the siren went off (pre-alarm) - it needs 0.5 s of «movement», short ones came in nearly every run. So: none at all, three times.
+                vor = lambda P: sum("prealarm" in x[5] for x in P)
+                n = [vor(pos)] + [vor([x for x in pruefen()[2] if x[1] == "pos"]) for _ in range(2)]
+                ok(not any(n), "die eigene Fahrt ist im Kamerabild keine Bewegung, auch nicht kurz (3 Fahrten, Bilder mit «Bewegung»: %s)" % n)
                 print("   gemessen: Kamera %.1f s weg (Fahrt 20 → 60 %% und zurück)" % dauer); ok(0.5 < dauer < 36, "kürzer als 36 s")
                 mw.bild({"fire": 180, "alarm_bei": 35}); t0 = time.time(); j = mw.api("/api/nachtstart", {"lang": "de"}); time.sleep(3)
                 m = max(x[2] for x in lies(t0) if x[1] == "pos")
@@ -348,6 +357,14 @@ def teil_c(datei, tmp):
                 mw.bild({"fire": 14}); j, fire, z = pruefen(); ok(fire["title"] == "Feuer ist aus", "danach geht es wieder (%s)" % fire["title"])
                 mw.bild({"fire": 14, "persons": 1}); time.sleep(0.5); t0 = time.time(); j = mw.api("/api/nachtstart", {"lang": "de"}); time.sleep(3)
                 ok(not j["done"] and max(x[2] for x in lies(t0) if x[1] == "pos") < 21, "jemand im Bild: der Kopf bleibt (%s)" % j["msg"])
+                # the counter-check: a real movement during the check still alarms - somebody walks from the turn on (1) / only once the head is home (2)
+                for wo, ort, was, ruhe in ((1, 60.0, "am Feuer", 6), (2, 20.0, "zurück am alten Platz", 36)):
+                    mw.bild({"fire": 14}); t0 = time.time()
+                    while time.time() - t0 < 80 and (time.time() - t0 < ruhe or abs(lies(time.time() - 1)[-1][2] - 20.0) > 0.1):   # (the head turned to the walker; after a person the button waits 30 s)
+                        time.sleep(0.5)
+                    mw.bild({"fire": 14, "laeufer": wo}); j, fire, z = pruefen(); P = [x for x in z if x[1] == "pos"]
+                    weg = [x[0] for x in P if x[2] > 25]; da = [x[0] for x in P if abs(x[2] - ort) < 0.05 and weg and x[0] > weg[0]]; al = [x[0] for x in z if x[1] == "sirene" and x[2] == "prealarm"]
+                    ok(j["done"] and da and al and 0 < al[0] - da[0] < 4.0, "Gegenprobe: jemand läuft durchs Bild, der Kopf steht %s -> Voralarm mit Sirene nach %s s" % (was, round(al[0] - da[0], 1) if al and da else "?"))
             finally:
                 mw.stop()
     finally:

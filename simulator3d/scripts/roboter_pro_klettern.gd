@@ -336,9 +336,9 @@ func _naechster(weg: Vector2, dreh: float) -> void:
 		zu_hoch = 0.0
 	var liste := _tritte(f[0], f[1], weg)
 	# only a deeper place left (the edge of a ditch or of a step): first the other feet come nearer, perhaps he then reaches across
-	if not liste.is_empty() and _fehl < 2 and liste.all(func(q): return _p0.y - q.y > 0.08):
-		_aufhoeren("tritt")
-		return
+	# (down there the leg is nearly stretched, and when it comes out again its knee catches on the edge: only if nothing else works)
+	if not _zurueck:
+		liste = liste.filter(func(q): return _p0.y - q.y <= 0.08)
 	if liste.is_empty():
 		_aufhoeren("tritt")
 		return

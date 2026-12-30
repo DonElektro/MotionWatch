@@ -13,6 +13,10 @@ Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weite
 - Test: `roboter_menue_test` klickt alle 12 Modelle in vier Bildgrössen durch und vergleicht mit `werkzeuge/testdaten/roboter_menue_vorher.json` (Bestand des alten Menüs). Kommt etwas weg, gehört es mit Grund in `WEG`, `ERSATZ` oder `EINMAL`.
 - Nebenbei: Der Schriftzug «Roboter-Labor» in der Höhle stand spiegelverkehrt (`hoehle_labor.gd _halle`), jetzt lesbar von der Halle aus.
 
+## NEU, noch ohne Nummer (wip-sim-bild, 30.12.2026; Nr. sim-75): Bild für MoveEye ohne Bedienfeld
+- `padview.gd overlay_rects()` zählte die Farbstimmung (`farbstimmung.gd`, Ebene −50, Fläche über das ganze Fenster) als Fenster, darum kam mit `dock=1` das ganze Fenster samt Bedienfeld ins Bild. Nur ausserhalb von Lite.
+  Ebenen unter −20 zählen nicht mehr. Im Bild für MoveEye fehlt dafür die Farbstimmung. Test: `padview_bild_test`.
+
 ## NEU, noch ohne Nummer (wip-sim-start2, 30.12.2026; Nr. sim-70): Startbildschirm «Zwei Welten»
 - `gamen_start.gd` und `shaders/startbild.gdshader`: zwei schräg geteilte Hälften, jede ist ganz ein Knopf (`_has_point`), die mit dem Fokus ist grösser und heller. Kommt bei jedem Start (`gamen.gd beginnen()`),
   die letzte Wahl ist vorgewählt. Ohne Startbild wie bisher: Browser und `OHNE`-Optionen. Pfeile und Steuerkreuz fängt `_input` ab, sonst nimmt sie die Kamera.
@@ -29,7 +33,7 @@ Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weite
 - **Sechsbeiner** (`roboter_sechs_klettern.gd`, `bew.kletter`): klettert im Power-Mode an Felsstufen Tritt für Tritt, 1 bis 2 Füsse in der Luft, nur mit den Antrieben. Sicher ist ein Absatz von 13 cm, Felsen bis 35° nur als «versucht»
   (rund jeder 20. Lauf bleibt an der Oberkante stecken, dann neu ansetzen). Glatte Schrägen geht er mit dem schnelleren Gang, die Reibung 0.9 endet bei 42°. Bahn «Steiler Fels» (`roboter_gelaende.gd _fels`). Auto-Power sieht viele kleine Stufen übereinander als einen Fels (`hindernis.stufig`): kein Weg führt darüber, der Sechsbeiner klettert ihn vom Fuss an, alle anderen gehen herum oder bleiben stehen. Test: `roboter_sechs_klettern_test`.
 - **Robi:** Auto-Power führt ihn aussen herum, ein Können hat er nicht (`KOERPER` «robi»). Gemessen bei 1 ×.
-- **Vierbeiner Pro am Graben** (`roboter_pro_klettern.gd _fest`): Bleibt ein Hinterfuss im Graben zurück, kommen die Vorderfüsse zu ihm zurück, bis er heraus ist. Vorher blieb er dort für immer stehen (auch in 3.154.0, 3 von 10 Fahrten). Noch offen: rund jede sechste Fahrt kippt er beim Herausheben (vorher etwa gleich oft), meist läuft er danach weiter.
+- **Vierbeiner Pro am Graben** (`roboter_pro_klettern.gd`): Er setzt keinen Fuss mehr hinein, solange ein anderer Tritt geht (`_naechster`). Unten war das Bein fast gestreckt, beim Herausheben drückte das Knie auf die Kante und er kippte, oder er blieb stecken (auch in 3.154.0). Steht doch ein Hinterfuss unten, kommen die Vorderfüsse zu ihm zurück (`_fest`). Gemessen: 14 von 14 gestörten Fahrten ohne Sturz, Block 24 cm 8 von 8.
 - **Merke:** Neue Hindernis-Bahnen und Können immer zusammen mit `roboter_autopower_test` prüfen: Wer neu etwas kann, bleibt dort nicht mehr stehen. `spacemouse_test` nur in Echtzeit, ohne `--fixed-fps`.
 - **Offen:** echte Geräte, Browser, Bildrate, Höhle (keine neuen Knöpfe). Kippt der Boden direkt unter dem Ring weg, fällt er weiterhin oft. Auf flachem Boden verlieren Räder manchmal für einen Schritt den Kontakt (schon vorher so).
 
