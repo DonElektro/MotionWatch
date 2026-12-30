@@ -88,6 +88,7 @@ B.kab7 = {
   },
   info: () => ({st: K.st, an: K.an, variante: K.v, zu_kurz: K.zu, ms: K.ms, spitze: K.m.schlaufe ? Math.round(Math.max(...Array.from(K.m.schlaufe.m.geometry.attributes.position.array).filter((x, i) => i % 3 === 1)) * 1e4) / 10 : 0}),
 };
+B.api.ansicht = (yaw, pitch, d) => { view(yaw, pitch, d); render(); };   // tests and pictures: the camera from any side
 }
 """
 GEH6_3D_MEHR.append(GEH7_KABEL_JS.replace("/*KABELV*/", hashlib.sha256(GEH7_KABEL.encode("utf-8")).hexdigest()[:16]))

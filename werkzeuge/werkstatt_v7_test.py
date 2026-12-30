@@ -288,6 +288,40 @@ def browser(ns, ws, a, ok, beta):
                 pg.click("#v6-tg-regen")
                 pg.wait_for_timeout(150)
                 ok("regenhaube" not in pg.evaluate("() => BV.api.v6info().visible"), name + ": «Regenhaube» aus")
+                # gehaeuse-5: Kabel am Kopf biegen sich mit, Knöpfe Kabel / Geplante Teile / Kleinteile (ab Werk an, gemerkt)
+                pg.wait_for_function("() => BV.kab7 && BV.kab7.info().st === 2", timeout=30000)
+                pg.evaluate("() => { BV.inner = true; BV.api.paint(); }")
+                I = lambda: pg.evaluate("() => BV.api.v6info()")
+                k = I()["kabel"]
+                ok(k["an"] and k["variante"] == "lang" and not k["zu_kurz"] and k["spitze"] > 20 and "kabel_schlaufe" not in I()["visible"] and "kabel_i2c" in I()["visible"],
+                   name + ": Kabel am Kopf ab Werk sichtbar, die starre Schlaufe weg (Zeichnen %s ms)" % k["ms"])
+                ok([pg.inner_text("#v6-art-" + x_).strip() for x_ in ("kabel", "geplant", "kleinteil")] == ["Kabel zeigen", "Geplante Teile", "Kleinteile"]
+                   and pg.locator("#v6-art button.on").count() == 3, name + ": Knöpfe «Kabel zeigen» · «Geplante Teile» · «Kleinteile», alle an")
+                pg.evaluate("() => { BV.k6.pan = 140; BV.k6.tilt = 40; BV.api.kopf6(true); }")
+                ok(I()["kabel"]["an"] and not I()["kabel"]["zu_kurz"], name + ": Schwenken 140° / Neigen 40° – Kabel reicht")
+                if a.bilder:
+                    for n_, pan_, tilt_, yaw_ in (("a", 0, 0, 25), ("b", 140, 40, 25), ("c", -140, -40, -25)):
+                        pg.evaluate("p => { BV.k6.pan = p[0]; BV.k6.tilt = p[1]; BV.api.kopf6(true); BV.api.ansicht(p[2], 28, 0.42); }", [pan_, tilt_, yaw_])
+                        pg.locator("canvas").first.scroll_into_view_if_needed()
+                        pg.evaluate("() => window.scrollBy(0, -160)")
+                        bild(pg, a, "mw_%s_1c_kabel_%s" % (name, n_))
+                pg.evaluate("() => { BV.tg6.regen = true; BV.api.kopf6(true); }")
+                ok(I()["kabel"]["variante"] == "kurz" and I()["kabel"]["zu_kurz"], name + ": mit Regenhaube kurze Schlaufe, bei 140° zu kurz (rot)")
+                pg.evaluate("() => { BV.tg6.regen = false; BV.k6.pan = 0; BV.k6.tilt = 0; BV.api.kopf6(true); }")
+                pg.click("#v6-art-kabel")
+                pg.wait_for_timeout(150)
+                ok(not I()["kabel"]["an"] and not {"kabel_i2c", "kabel_i2c_2"} & set(I()["visible"]) and pg.locator("#v6-art-kabel.on").count() == 0, name + ": «Kabel zeigen» aus = alle Kabel weg")
+                ok(pg.evaluate("() => JSON.parse(localStorage.getItem('mwbau-zeigen')).kabel === false"), name + ": Wahl gemerkt")
+                pg.click("#v6-art-kabel")
+                pg.click("#v6-art-geplant")
+                pg.wait_for_timeout(150)
+                ok(not {"relais", "relais_2"} & set(I()["visible"]) and "mikrofon" in I()["visible"], name + ": «Geplante Teile» aus")
+                pg.click("#v6-art-geplant")
+                pg.evaluate("() => { BV.explode = 1; BV.api.paint(); }")
+                ok(not I()["kabel"]["an"], name + ": zerlegt ohne biegsame Kabel")
+                pg.evaluate("() => { BV.explode = 0; BV.inner = false; BV.api.paint(); }")
+                ok(not pg.evaluate("() => [...document.querySelectorAll('input.ck6')].some(c => /_\\d$/.test(c.dataset.id) && (G6L.m3.teile.find(e => e.id === c.dataset.id) || {}).teil_von)"),
+                   name + ": weitere Farben stehen nicht in der Teileliste")
                 pg.evaluate("() => g6Select('tub')")
                 pg.wait_for_timeout(200)
                 ok("tub" in pg.evaluate("() => BV.api.v6info().blue") and "01" in pg.inner_text("#v3d-info"), name + ": Teil 01 ausgewählt (blau, Karte)")
@@ -317,6 +351,7 @@ def browser(ns, ws, a, ok, beta):
                 pg.wait_for_function("() => G6L.k === 'v6' && BV.api.v6info().loaded === 2 && BV.api.v6info().visible.includes('kleb_mic')", timeout=90000)
                 ok("ungetestet" not in pg.inner_text("#g6-warn") or "v6" in pg.inner_text("#g6-warn"), name + ": zurück auf v6 – v6-Modell und -Hinweis")
                 ok(not pg.locator("#v6-tg-regen").is_visible(), name + ": v6 ohne Knopf «Regenhaube»")
+                ok(not pg.locator("#v6-art").is_visible() and not pg.evaluate("() => BV.api.v6info().kabel.an"), name + ": v6 ohne Kabel am Kopf und ohne diese Knöpfe")
                 pg.evaluate("() => gTab('drucken')")
                 pg.evaluate("() => document.querySelectorAll('details.wk').forEach(d => { d.open = true; })")   # real-werkstatt-klappen: Bereiche aufklappen
                 ok(pg.get_attribute("#g6-zip", "href") == "/build/v6beta.zip" and pg.locator("#wp-liste .wpq[data-q=v6]").is_visible(), name + ": v6-Druckdaten und v6-Teile wieder da")
