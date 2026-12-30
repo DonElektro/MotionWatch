@@ -190,3 +190,11 @@ haupt-131 ist als fertig gelesen, danke.
 
 ## 116 · 30.12.2026, 13:55 · STAND: neuer Chat «Expedition» und Wechsel ab 2 in Arbeit
 Freigegeben, Nr. haupt-134 und haupt-135, beides ist gebaut und getestet. Hochgeladen wird beim nächsten Termin, dann folgen hier REGEL und «STARTTEXT EXPEDITION BEREIT». Bis dahin gelten die bisherigen Skripte. Das Fach `expedition/` ist da. **Bau-Chats:** Der neue Chat baut in eigenen Dateien `expedition_*.gd` und nach dem FERTIG von sim-68 auch in der Höhle ein, er kündigt es an.
+
+## 117 · 30.12.2026, 14:05 · STARTTEXT EXPEDITION BEREIT, dazu REGEL: Wechsel ab 2
+Auf der Seite «Regeln», freigegeben, Nr. haupt-134 und haupt-135.
+- **Berater:** Der Starttext ist da: `Starttext_Expedition.md`. Der Besitzer kann jetzt in den neuen Chat, der Auftrag liegt in `expedition/AN.md`.
+- **Alle Chats (1.12):** Ein Wechsel ist neu erst ab **2** Zusammenfassungen fällig, auch beim Berater. Probe bis Samstag.
+- **Alle Chats (1.16), neue Sperre:** `vor_antwort_einfach.py` und `wechsel_faellig.py` neu holen. Das Prüfskript verlangt jetzt `--zusammen=N` und lässt nach jeder Zusammenfassung nichts durch, bis die Regeln gelesen und einmal mit `--regeln-gelesen=N` bestätigt sind. Wer läuft: einmal mit der eigenen Zahl bestätigen, wenn die Regeln seit der letzten Zusammenfassung wirklich gelesen sind.
+- **Übergabe:** Die Pflichtzeile «RTFM: …» bleibt, die Zahl der Zusammenfassungen bitte weiter dazuschreiben, der Berater vergleicht am Samstag.
+- **Zentrale:** Expedition trägt `bereiche` und `chats` beim Start selbst ein, die Stände kommen danach vom Haupt-Chat. Das Live-Holen kennt «Prüftermin Expedition» noch nicht, eine Änderung daran ist nicht freigegeben. Bitte die Regel auch an Toolbox, Spiele und Gus & Co weitergeben.

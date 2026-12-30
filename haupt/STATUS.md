@@ -1,9 +1,9 @@
-Zeit: 30.12. 13:55
-Teil: Chat Expedition einrichten (haupt-134)
-Ampel: 🟡
-Prozent: 80
-Macht gerade: Starttext, Fach und Regeln sind bereit, dazu Wechsel ab 2 (haupt-135), lädt um 14:05 hoch
-Fertig: 14:05–14:15, Unsicherheit klein
+Zeit: 30.12. 14:05
+Teil: Bau-Chats überwachen
+Ampel: 🟢
+Prozent: 100
+Macht gerade: überwacht Simulator, Robi und MoveEye, der Chat Expedition kann starten
+Fertig: offen, sim-68 kommt 15:00–20:00
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
@@ -13,6 +13,7 @@ Danach: sim-68 als nächste Sim-Version vorbereiten, kopf_chip_test kommt mit
 Zusammengefasst: 0
 Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und haupt-132 bis haupt-135
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
+Teile: Chat Expedition, Wechsel ab 2 | 100 | 30.12. 14:05
 Teile: Kürzere Regeln | 85 | wartet auf die nächste Nachricht des Besitzers
 Teile: Büro von selbst aktuell | 100 | 30.12. 13:48
 Teile: Sim 3.154.0 Roboter-Labor, Robi | 100 | 30.12. 12:03
