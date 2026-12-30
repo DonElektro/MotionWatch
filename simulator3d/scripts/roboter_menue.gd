@@ -64,6 +64,7 @@ func rahmen(pv: VBoxContainer) -> void:
 	akz.custom_minimum_size = Vector2(0, 2)
 	pv.add_child(akz)
 	var tz := HBoxContainer.new()
+	tz.custom_minimum_size = Vector2(0, 44)
 	pv.add_child(tz)
 	_w["titelzeile"] = tz
 	var tl := Label.new()
@@ -233,7 +234,7 @@ func ordnen() -> void:
 	for id in lab._gruppen:
 		_erklaeren(id)
 	for id in lab._gruppen:                                # nothing left of its own (Robi: «Gang und Schritt»): no row for it
-		if seiten.has(id) and wo.values().count(id) == 1 and lab._gruppen[id].get_child_count() == 0:
+		if id != "gelenke" and seiten.has(id) and wo.values().count(id) == 1 and lab._gruppen[id].get_child_count() == 0:
 			seiten["fahren"]["info"].append_array(seiten[id]["info"])
 			(seiten[id]["zeile"] as Control).set_meta("nie", true)
 			(seiten[id]["zeile"] as Control).visible = false
@@ -602,6 +603,7 @@ func auf(id: String) -> void:
 	if p != pfad:
 		(_w["info_feld"] as Control).visible = false
 		seiten[id]["roll"] = 0
+		wahl_zeigen(false)
 	pfad = p
 	_zeigen()
 
@@ -614,6 +616,7 @@ func zurueck() -> bool:
 	if pfad.size() < 2:
 		return false
 	pfad.pop_back()
+	wahl_zeigen(false)
 	(_w["info_feld"] as Control).visible = false
 	_zeigen()
 	return true
@@ -678,7 +681,7 @@ func klappe(b: Control, open: bool) -> bool:
 		return false
 	if open:
 		for w in (b.get_meta("wrap") as Node).get_parent().get_children():
-			var a = w.get_meta("klappe", null)
+			var a = w.get_meta("klappe") if w.has_meta("klappe") else null
 			if a != null and a != b and is_instance_valid(a):
 				_klapp(a, false)
 	_klapp(b, open)

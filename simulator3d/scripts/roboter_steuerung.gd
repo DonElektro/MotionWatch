@@ -1454,7 +1454,7 @@ func sticks() -> Control:
 	v.add_theme_constant_override("separation", 4)
 	h.add_child(v)
 	v.add_child(UI.small(T.t("Drehen (Q / E)")))
-	var ds := dreh_stick(170.0)
+	var ds := dreh_stick(130.0)
 	ds.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.add_child(ds)
 	_ui["page_dreh"] = ds

@@ -133,11 +133,9 @@ func _process(dt: float) -> bool:
 			check("%ser: Ring-Knöpfe gesperrt (Pose, Einrollen, Im Ring rollen, Rund rollen, Gelände)" % v, all_off
 					and (lab._w["pose_ring"] as Button).disabled and (lab._w["ab_einrollen"] as Button).disabled
 					and (lab._w["ring_btn"] as Button).disabled and (lab._w["terrain_ring"] as BaseButton).disabled, "%d Elemente" % need.size())
-			var hints: Array = lab._w.get("ring_hints", [])
-			var hv := hints.size() >= 3
-			for l in hints:
-				hv = hv and (l as Label).visible and (l as Label).text != ""
-			check("%ser: Hinweis «Ring braucht mindestens 4 Segmente» sichtbar" % v, hv, "%d Hinweise" % hints.size())
+			# (Nr. sim-69: was der Roboter nicht hat, steht nicht im Menü - statt gesperrt mit Hinweis)
+			check("%ser: Ring-Knöpfe, «Ring» und «Rund rollen» stehen nicht im Menü" % v, need.all(func(c): return c is HSlider or not (c as Control).visible)
+					and ["ring", "rund"].all(func(g): return not ((lab._gruppen[g] as Control).get_meta("card") as Control).visible))
 			var r: Dictionary = lab.control({"do": "ring", "drive": 1.0})
 			check("%ser: /control ring abgelehnt" % v, not bool(r.get("ok", true)) and str(r.get("error", "")) != "" and lab.bew.mode != "ring", str(r.get("error", "")))
 			lab.apply_pose("ring", true)

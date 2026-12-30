@@ -1689,7 +1689,8 @@ func _layout_overlay() -> void:
 	var eng_pip: bool = (_w["area"] as Control).size.x < pip_box.size.x + vb.size.x + 36.0      # no room beside «Ansicht»
 	pip_box.offset_bottom = -((vb.size.y + 18.0 if eng_pip else 10.0) + up)
 	pip_box.offset_top = pip_box.offset_bottom
-	pip_box.offset_left = pip_box.offset_right
+	pip_box.offset_right = -12.0                      # (reset_size above moves it: always at the right edge)
+	pip_box.offset_left = -12.0
 
 
 func _paint_chips() -> void:
@@ -2819,7 +2820,7 @@ func _refresh() -> void:
 	if pro_seiten != null:
 		lines[2] += " · " + pro_seiten.dauer_text()
 		pro_seiten.auffrischen()
-	(_w["status"] as Label).text = "\n".join(lines)
+	_status(lines)
 	menue.auffrischen()
 	var o: Button = _w.get("oeffnen_btn")                          # «Ring öffnen» blue while it opens, then off again
 	if o != null:
@@ -2877,6 +2878,20 @@ func _refresh() -> void:
 			(d["val"] as Label).add_theme_color_override("font_color", UI.RED if float(sv["load"]) > 1.0 else (UI.ORG if float(sv["load"]) > 0.7 else UI.MUT))
 
 
+func _status(lines: Array) -> void:
+	"""Info-Feld oben links: so breit wie sein Text, auf schmalen Bildschirmen bricht er um (das × bleibt sichtbar)"""
+	var l: Label = _w["status"]
+	var t := "\n".join(lines)
+	var f := l.get_theme_font("font")
+	var b := f.get_multiline_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x + 4.0
+	var platz := maxf(160.0, (_w["area"] as Control).size.x - (92.0 if touch else 76.0))
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if b > platz else TextServer.AUTOWRAP_OFF
+	l.custom_minimum_size.x = platz if b > platz else 0.0
+	if l.text != t:
+		l.text = t
+		(_w["info_box"] as Control).reset_size.call_deferred()
+
+
 func _refresh_fz() -> void:
 	"""Quad / Mover: Info-Feld oben links und das Bedienfeld"""
 	var m = model
@@ -2886,7 +2901,7 @@ func _refresh_fz() -> void:
 			(T.t("ÜBERSCHLAGEN") + " · " if m.gekippt else (T.t("KIPPGEFAHR") + " · " if m.kipp_warnung else "")) + T.t("Kipp-Reserve %.0f°") % m.kipp_winkel + " · " + _move_text()]
 	if fz_seiten != null and not fz_seiten.status_zeilen().is_empty():
 		lines = fz_seiten.status_zeilen()
-	(_w["status"] as Label).text = "\n".join(lines)
+	_status(lines)
 	menue.auffrischen()
 	if fz_seiten != null:
 		fz_seiten.auffrischen()

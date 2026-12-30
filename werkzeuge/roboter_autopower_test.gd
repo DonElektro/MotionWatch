@@ -116,7 +116,7 @@ func _feld() -> void:
 		lab.set_variante(v)
 		await warte(0.3)
 		var b: Button = lab._w.get("autopower_btn")
-		ok(v + ": Schalter da, beim Öffnen aus", b != null and not lab.auto.an and b.get_parent() == (lab._w["power_btn"] as Button).get_parent())
+		ok(v + ": Schalter da, beim Öffnen aus", b != null and not lab.auto.an and lab._w["page_fahren"].is_ancestor_of(b) and lab._w["page_fahren"].is_ancestor_of(lab._w["power_btn"]))
 		b.pressed.emit()
 		ok(v + ": ein", lab.auto.an and bool(lab.info()["autopower"]["an"]) and not lab.power)
 		b.pressed.emit()

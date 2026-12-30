@@ -77,7 +77,7 @@ func _process(_dt: float) -> bool:
 			check("4 Segmente, 32 Antriebe, 31 Körper", m.n() == 4 and m.actuator_count() == 32 and m.servos.size() == 32 and m.bodies.size() == 31,
 					"%d / %d / %d" % [m.n(), m.actuator_count(), m.bodies.size()])
 			# Besitzer 23.11.2026: Kamerabild und Info-Feld ausblenden (✕, Leiste, K / I), je Variante gespeichert
-			check("Kamerabild und Info-Feld zu Beginn sichtbar, Knöpfe in der Leiste", lab.pip_box.visible and (lab._w["info_box"] as Control).visible
+			check("Kamerabild und Info-Feld zu Beginn sichtbar, Knöpfe im Feld «Ansicht»", lab.pip_box.visible and (lab._w["info_box"] as Control).visible
 					and lab._w.has("chip_pip") and lab._w.has("chip_info") and lab._w.has("chip_panel"), "")
 			var kev := InputEventKey.new()
 			kev.pressed = true
