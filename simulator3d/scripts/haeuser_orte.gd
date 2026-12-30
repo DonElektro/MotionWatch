@@ -9,6 +9,9 @@ extends RefCounted
 ## in derselben Ebene dürfen sich überdecken, weil Farbe und Muster gleich sind.
 
 const Netz = preload("res://scripts/haeuser_netz.gd")
+const Einbau = preload("res://scripts/haeuser_einbau.gd")
+const ZELLE := 60.0                          # Häuser in Feldern von 60 m, je Feld ein Netz
+const NAH := 110.0                           # bis hier (Mitte des Felds) die nahe Fassung
 const ARTEN := ["rechteck", "l_form", "garage", "garagen", "scheune", "schopf", "block", "kirche", "bauernhaus", "gewerbe", "laden", "hang", "strasse"]
 
 const PUTZ := ["ece7dc", "e6dcc8", "efede8", "d9d1c2", "e2d6cb", "e5d9b8", "dadcd4", "d9cabb"]
@@ -1011,3 +1014,129 @@ static func baue(art: String, q := {}, stufe := 2):
 			o["gelaende"] = func(_x: float, z: float) -> float: return clampf(-z * 0.2, -1.0, 0.85)
 		haus(n, e[0], o)
 	return n
+
+
+# ---- Einbau am Ort von der Karte (geo.gd ruft dazu() je Haus und einmal fertig() auf) -----------------------------------
+static var _liste := []                                            # [Grundriss, o] des Orts, der gerade gebaut wird
+
+
+static func dazu(geo, poly: PackedVector2Array, o: Dictionary) -> void:
+	"""ein Haus merken; die alten Wände und Dächer baut geo.gd weiter, sie bleiben nur im Wärmebild"""
+	if not Einbau.an(geo.main):
+		return
+	o["saat"] = fposmod(sin(poly[0].x * 12.9898 + poly[0].y * 78.233) * 43758.5453, 1.0)
+	_liste.append([poly, o])
+
+
+static func fertig(geo) -> bool:
+	"""die gemerkten Häuser in die Szene; false = nichts da, die alten bleiben sichtbar"""
+	var l := _liste
+	_liste = []
+	if l.is_empty():
+		return false
+	var k := Felder.new()
+	k.name = "haeuser_orte"
+	k.m = geo.main
+	k.fuellen(l, _boden(geo))
+	geo.sc.root.add_child(k)
+	Einbau.verwalter(geo.main, geo.sc.root)                        # Nacht, Schnee, Nässe
+	return true
+
+
+static func _boden(geo) -> Callable:
+	"""geo.height mit eigenen Feldern: der Faden rechnet noch, wenn schon der nächste Ort geladen wird"""
+	var g = geo.get_script()
+	var nh: PackedFloat32Array = geo.near_h.duplicate()
+	var fh: PackedFloat32Array = geo.far_h.duplicate()
+	var nn: int = geo.near_n
+	var fn: int = geo.far_n
+	return func(x: float, z: float) -> float:
+		if nn > 0 and absf(x) <= g.NEAR and absf(z) <= g.NEAR:
+			return g._grid(nh, nn, g.NEAR, g.NEAR_STEP, x, z)
+		return 0.0 if fn == 0 else g._grid(fh, fn, g.FAR, g.FAR_STEP, clampf(x, -g.FAR, g.FAR), clampf(z, -g.FAR, g.FAR))
+
+
+class Felder extends Node3D:
+	"""je Feld genau eine Fassung: fern (sofort gebaut) oder nah (im Hintergrund-Faden, höchstens ein Feld aufs Mal, nur in der Nähe).
+	Leichte Fassung (Pi, Handy, «einfach»): nur fern"""
+	var m
+	var felder: Array = []                                           # {l, mi, mitte, fern, nah}
+	var boden: Callable
+	var _t := 0.0
+	var _faden := -1
+	var _bau := {}                                                   # {f: Feld, n: Netz-Objekt}
+
+	func fuellen(l: Array, boden_: Callable) -> void:
+		boden = boden_
+		var z := {}
+		for e in l:
+			var k := Vector2i((e[0][0] / ZELLE).floor())
+			if not z.has(k):
+				z[k] = []
+			z[k].append(e)
+		for k in z:
+			var mi := MeshInstance3D.new()
+			mi.layers = 1
+			add_child(mi)
+			mi.mesh = rechnen(z[k], 0).netz()
+			felder.append({"l": z[k], "mi": mi, "mitte": mi.mesh.get_aabb().get_center(), "fern": mi.mesh, "nah": null})
+
+	func rechnen(l: Array, stufe: int):
+		var werk = load("res://scripts/haeuser_orte.gd")          # eine innere Klasse sieht die Funktionen aussen nicht
+		var n = Netz.new(stufe, 0.0)
+		for e in l:
+			var o: Dictionary = e[1].duplicate()
+			o["stufe"] = stufe
+			o["gelaende"] = boden
+			werk.haus(n, e[0], o)
+		return n
+
+	func _exit_tree() -> void:
+		if _faden >= 0:
+			WorkerThreadPool.wait_for_task_completion(_faden)
+			_faden = -1
+
+	func _process(dt: float) -> void:
+		if _faden >= 0:
+			if not WorkerThreadPool.is_task_completed(_faden):
+				return
+			WorkerThreadPool.wait_for_task_completion(_faden)
+			_faden = -1
+			_bau["f"]["nah"] = _bau["n"].netz()
+			_bau = {}
+			_t = 0.0
+		_t -= dt
+		if _t > 0.0:
+			return
+		_t = Einbau.TAKT
+		stand()
+
+	func stand(sofort := false) -> void:
+		"""die passende Fassung je Feld (sofort: gleich hier rechnen, für Tests und Bilder)"""
+		var v = get_parent().get_node_or_null("haeuser")
+		var a: Array = v.augen() if v != null else [Vector3.ZERO]
+		var leicht: bool = Einbau.leicht(m)
+		var naechst = null
+		var nd := INF
+		for f in felder:
+			var d := INF
+			for x in a:
+				d = minf(d, (f["mitte"] as Vector3).distance_to(x))
+			var mi: MeshInstance3D = f["mi"]
+			var nah: bool = not leicht and d < NAH + (Einbau.LUFT if mi.mesh == f["nah"] else 0.0)
+			if nah and f["nah"] == null and sofort:
+				f["nah"] = rechnen(f["l"], 2).netz()
+			if nah and f["nah"] == null and d < nd:
+				nd = d
+				naechst = f
+			var soll = f["nah"] if nah and f["nah"] != null else f["fern"]
+			if mi.mesh != soll:
+				mi.mesh = soll
+			if leicht or d > NAH * 2.0:                                  # weit weg: Speicher frei
+				f["nah"] = null
+		if naechst != null and _faden < 0:
+			_bau = {"f": naechst}
+			_faden = WorkerThreadPool.add_task(_im_faden)
+
+	func _im_faden() -> void:
+		_bau["n"] = rechnen(_bau["f"]["l"], 2)

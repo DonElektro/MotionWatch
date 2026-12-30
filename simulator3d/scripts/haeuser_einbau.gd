@@ -9,6 +9,7 @@ extends Node
 const Quality = preload("res://scripts/quality.gd")
 const Flora = preload("res://scripts/flora.gd")
 const Netz = preload("res://scripts/haeuser_netz.gd")
+const Schoen = preload("res://scripts/camping_schoen.gd")
 const MODULE := ["haeuser_aussen", "haeuser_dorf", "haeuser_berg", "haeuser_gast"]
 const BEGEHBAR := ["reception", "shop", "restaurant"]
 const WEIT := [INF, 110.0, 42.0]             # bis hier gilt die Stufe (m)
@@ -64,6 +65,26 @@ static func verwalter(main, wurzel: Node3D) -> Node:
 
 static func stelle(main, wurzel: Node3D, art: String, q: Dictionary, xf: Transform3D) -> Node3D:
 	return verwalter(main, wurzel)._dazu(art, q, xf)
+
+
+static func huette(sc, h: Node3D, col: Color) -> void:
+	"""scenes.gd hut(): neue Form am selben Knoten (er wird danach noch gestreckt). Die alte Scheibe mit dem Material des
+	Türsensors bleibt und rückt in die Leibung; das neue Türblatt hängt am Knoten, den der Türsensor dreht"""
+	Schoen.alt_weg(h, 0, sc.m.window_mat)
+	for c in h.get_children():
+		if c is MeshInstance3D and c.layers == 1 and c.material_override == sc.m.window_mat:
+			c.position.z = 1.479                                # Vorderseite 1.504, hinter Rahmen und Sprossen
+	var n := stelle(sc.m, sc.root, "hut", {"col": col, "ohne_scheibe": true, "saat": saat_fuer(h.position)}, Transform3D.IDENTITY)
+	n.get_parent().remove_child(n)
+	h.add_child(n)
+	Schoen.alt_weg(sc.m.door_node)
+	var blatt = Netz.new(0 if leicht(sc.m) else 2, saat_fuer(h.position))
+	modul("hut").brettertor(blatt, Transform3D(Basis(), Vector3(0, 0, -0.025)), 0.4, 0.0, 0.8, 1.9, col.darkened(0.2), {"rahmen": null, "kreuz": "Z"})
+	var mi := MeshInstance3D.new()
+	mi.name = "tuer_haus"
+	mi.mesh = blatt.netz()
+	mi.layers = 1
+	sc.m.door_node.add_child(mi)
 
 
 func _dazu(art: String, q: Dictionary, xf: Transform3D) -> Node3D:

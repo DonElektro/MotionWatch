@@ -694,7 +694,10 @@ static func huette(q: Dictionary, stufe: int):
 		var bb := w if k % 2 == 0 else d
 		var l := []
 		if k == 0:
-			l.append(n.fenster(t, -1.1, 1.2, 0.9, 0.6, {"sprossen": [0, 1], "rahmen": WEISS, "einfass": hell, "licht": 1.0, "blumen": schnee <= 0.0, "tief": 0.10}))
+			if n.stufe == 0 and bool(q.get("ohne_scheibe", false)):      # die Scheibe des Türsensors steht hier (haeuser_einbau.huette)
+				l.append([-1.55, 1.2, -0.65, 1.8])
+			else:
+				l.append(n.fenster(t, -1.1, 1.2, 0.9, 0.6, {"sprossen": [0, 1], "rahmen": WEISS, "einfass": hell, "licht": 1.0, "blumen": schnee <= 0.0, "tief": 0.10}))
 			l.append(tuerloch(n, t, 0.9, 0.0, 0.8, 1.9, hell, 0.11))
 		elif k == 1:
 			l.append(n.fenster(t, 0, 1.2, 0.8, 0.65, {"sprossen": [0, 1], "rahmen": WEISS, "einfass": hell, "licht": 0.8, "tief": 0.10}))

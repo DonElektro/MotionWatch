@@ -114,7 +114,7 @@ static func _plan_laden(q: Dictionary) -> Dictionary:
 	if gross:
 		pl.append([m["truhe"][0] + 0.85, m["truhe"][1] + 0.2, -90.0, "steht"])
 	return {"boden": 0.02, "raum": Rect2(-iw, -it, 2.0 * iw, 2.0 * it), "decke": 2.9, "tuer": [w * 0.3, d / 2.0, 1.2, 2.2],
-			"fluegel": "zwei Glasflügel, schieben zur Seite in die Wand", "hindernisse": hin, "plaetze": pl, "moebel": m,
+			"fluegel": "schieben", "hindernisse": hin, "plaetze": pl, "moebel": m,
 			"lampen": [[-iw * 0.5, 2.55, 0.7], [gx1 * 0.8, 2.55, 0.7], [iw - 1.42, 2.3, kz0 + 0.9], [-iw * 0.5, 2.55, -it + 1.0], [gx1 * 0.8, 2.55, -it + 1.0]]}
 
 
@@ -147,7 +147,7 @@ static func _plan_restaurant(q: Dictionary) -> Dictionary:
 	var t0: Array = tische[0]
 	var t4: Array = tische[4]
 	return {"boden": 0.6, "raum": Rect2(-iw, -it, 2.0 * iw, 2.0 * it), "decke": 3.7, "tuer": [0.0, d / 2.0, 1.4, 2.3],
-			"fluegel": "zwei Holzflügel mit Glas, drehen nach innen", "hindernisse": hin,
+			"fluegel": "drehen", "hindernisse": hin,
 			"plaetze": [[tx0 + 1.9, kz + 0.72, 0.0, "arbeitet"], [t0[0] - 0.29, t0[1] - 0.64, 0.0, "sitzt"], [t0[0] + 0.29, t0[1] + 0.64, 180.0, "sitzt"],
 					[t4[0] - 0.29, t4[1] + 0.64, 180.0, "sitzt"], [0.2, kz + 1.9, 90.0, "steht"]],
 			"lampen": [[-iw + 0.82, 2.55, it - 1.52], [-iw + 3.42, 2.55, it - 4.42], [-iw + 5.95, 2.55, it - 7.32], [iw - 3.1, 2.55, it - 1.52],
@@ -163,7 +163,7 @@ static func _plan_rezeption(q: Dictionary) -> Dictionary:
 	var sz := -d * 0.20
 	var hz := -d / 2.0 + 0.2
 	return {"boden": 0.02, "raum": Rect2(-w / 2.0 + 0.18, -d / 2.0 + 0.18, w - 0.36, d - 0.36), "decke": 3.0, "tuer": [w * 0.3, d / 2.0, 1.6, 2.2],
-			"fluegel": "zwei Glasflügel, schieben zur Seite in die Wand",
+			"fluegel": "schieben",
 			"hindernisse": [[2.2, sz + 0.04, 4.8, 0.75, 1.1], [-0.05, sz - 0.72, 0.62, 1.3, 1.1], [5.1, hz + 0.16, 1.1, 0.32, 1.9], [-1.9, hz + 0.1, 1.9, 0.24, 2.15],
 					[-5.2, 0.9, 0.85, 2.3, 0.95], [-3.0, -0.35, 1.25, 1.0, 0.95], [-2.35, 1.6, 1.1, 1.3, 0.95], [-3.75, 0.95, 0.96, 0.96, 0.46],
 					[-5.45, -0.75, 0.7, 0.7, 1.5], [5.35, 3.3, 0.7, 0.7, 1.3]],
