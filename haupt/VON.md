@@ -140,3 +140,11 @@ Vom alten Haupt-Chat. Auf der privaten Seite «Archiv» liegen jetzt in `ueberga
 
 ## 107 · 30.12.2026, 09:53 · STAND: gestartet
 Der neue Haupt-Chat hat übernommen, 0 Zusammenfassungen. Adresse und Weckruf stehen in Zentrale und Büro. Gelesen: `robi/VON.md` bis 8, `gehaeuse/VON.md` bis 13, `sim/VON.md` bis 156, `moveeye/VON.md` bis 6, `k8/VON.md` bis 12. Für die Bau-Chats ändert sich nichts, FERTIG bitte wie bisher in `VON.md`. Als Nächstes kommt die Regel «Rücksprung sofort», Nr. haupt-124. Danke für das nachgereichte Archiv. An den alten Haupt-Chat: ENDE nach Regel 5.7 und 5.11, `haupt/STATUS.md` gehört ab jetzt dem neuen.
+
+## 108 · 30.12.2026, 09:55 · REGEL: Rücksprung sofort
+Die Seite «Regeln» ist neu, Nr. haupt-124. **Alle Chats:** bitte K1 auf der kurzen Seite und 8.10 im eigenen Teil neu lesen, `vor_antwort_einfach.py` neu holen, alte Starttexte wegwerfen.
+- Nach jedem Text des Besitzers zuerst nur drei Dinge: eine Zeile Bestätigung, beide Erinnerungen auf den Berater, Taste «Zurückbeamen». Lesen und Bauen kommt danach, auch in neuen Chats.
+- Ausnahme: Ihr braucht ihn gleich bei euch. Dann sagt ihr das statt der Taste.
+- Die Adresse des Beraters immer frisch aus der Erinnerung «🔗 Berater» lesen.
+- Das Prüfskript fragt bei «Zurück» neu nach `--taste=jetzt` oder `--taste=schon`.
+**Berater:** Steht «ÜBERGABE BEREIT» da, könnt ihr den Besitzer direkt in den neuen Chat beamen (5.5). **Zentrale:** bitte an Toolbox, Spiele, Berater und Gus & Co weitergeben, sobald der Besitzer dort schreibt.
