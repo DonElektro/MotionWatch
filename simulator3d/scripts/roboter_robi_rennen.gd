@@ -85,6 +85,12 @@ func start(bewegung) -> void:
 	korr = Vector3.ZERO
 	_nick = 0.0
 
+func _bremsrate(H: Basis) -> float:
+	"""downhill he brakes more gently (measured: 8° down at 1.3 m/s² he fell in 2 of 12 stops)"""
+	var faellt := maxf(0.0, (bn.x * H.x.x + bn.z * H.x.z) / bn.y)
+	return RATE_AB * clampf(1.0 - 2.5 * faellt, 0.5, 1.0)
+
+
 func _will_aus() -> bool:
 	return halt or soll_v.x < V_AUS
 
@@ -231,7 +237,8 @@ func _lauf(dt: float) -> void:
 	var sv := Vector3.ZERO if _will_aus() else Vector3(minf(soll_v.x, V_MAX), 0, 0)
 	sv.y = clampf(soll_v.y, -DREH_MAX, DREH_MAX)
 	sv.y = clampf(sv.y, -QUER_MAX / maxf(ist_v.x, 0.5), QUER_MAX / maxf(ist_v.x, 0.5))
-	ist_v.x = move_toward(ist_v.x, sv.x, (RATE_AUF if sv.x > ist_v.x else RATE_AB) * dt)
+	var H0 := Basis(Vector3.UP, yaw)
+	ist_v.x = move_toward(ist_v.x, sv.x, (RATE_AUF if sv.x > ist_v.x else _bremsrate(H0)) * dt)
 	ist_v.y = move_toward(ist_v.y, sv.y, 1.5 * dt)
 	yaw += ist_v.y * dt
 	_takt()
@@ -311,8 +318,8 @@ func _voraus(H: Basis) -> void:
 	"""once per step: is the ground on his way (the arc he runs) fit for running, as far as he needs to stop?"""
 	if halt:
 		return
-	var weit := ist_v.x * ist_v.x / (2.0 * RATE_AB) + ist_v.x * 0.6 + 0.5
-	var p: Vector3 = m.com()
+	var weit := ist_v.x * ist_v.x / (2.0 * _bremsrate(H)) + ist_v.x * 0.6 + 0.5
+	var p := sohle(stand_s)
 	var r := H.x
 	var y := by
 	var n0 := bn
