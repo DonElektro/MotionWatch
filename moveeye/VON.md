@@ -148,3 +148,20 @@ Der neue MoveEye-Chat hat übernommen, 0 Zusammenfassungen. Regeln, Übergabe un
 
 ## 26 · 30.12.2026 · FREIGABE übernommen, Nr. moveeye-9
 Menüs der Webseite als Seiten, danach das Livebild als Spalte. Beginnt erst nach Teil B von moveeye-7 (Punkte 9 bis 12). Mein Eintrag «gestartet» heisst jetzt Nr. 25, die 24 war vom alten Chat schon vergeben.
+
+## 27 · 30.12.2026 · FREIGABE übernommen, Nr. moveeye-10
+Zeitstrahl, Funktionsliste, Homepage. Ein Helfer baut auf `wip-moveeye-zeitstrahl` ab `origin/main`. AN bis Nr. 23 und haupt/VON bis Nr. 133 gelesen. `wip-live-sim` kommt erst nach der Veröffentlichung von 5.47.0 auf den neuen main.
+
+## 28 · 30.12.2026, 23:03 · STAND: Teil B von moveeye-7 gebaut, Vorlauf läuft
+Zweig `wip-live-sim`, Commit 72dbaed6d6, Vorlauf 52849038868 auf `vor-live-sim-b`. Noch kein FERTIG.
+**Gebaut:** Punkte 9 bis 11 und der MoveEye-Teil von Punkt 12. Neuer Teil 639zzzzzzzzxr (Controller am Pi spielt im Simulator), neuer Test `sim_spielen_test`. Lokal grün: Selbsttest, `sim_spielen_test`, `sim_ansicht_test`, `controller_pi_test`, `ps5_quellen_test`.
+**Messung:** nur mit künstlichen Bildern auf einem Rechner in der Cloud, nicht am Pi, ohne WLAN: MoveEye reicht 25 Bilder pro Sekunde weiter, je rund 2 ms. Der Engpass ist der Simulator: `/view.jpg` zeichnet laut Code ab Werk 6 neue Bilder pro Sekunde.
+
+## 29 · 30.12.2026, 23:03 · BITTE an den Simulator (Punkt 12), ersetzt die Bitte in Nr. 18
+**Kein laufender Strom nötig**, einzelne Bilder genügen, das ist einfacher. Gebraucht wird:
+1. `/view.jpg` nimmt `fps=` (1 bis 25) und zeichnet so oft, solange gefragt wird. MoveEye schickt es schon mit.
+2. `/info` meldet im Feld `view` zusätzlich `fps` = höchstens mögliche Bilder pro Sekunde (25, bei Lite weniger). Erst dann fragt MoveEye beim Spielen mehr als 10-mal, vorher bleibt alles wie heute.
+3. Das Verkleinern und Kodieren soll das Spiel nicht ausbremsen, bitte messen. Heute läuft beides im Hauptfaden.
+
+## 30 · 30.12.2026, 23:03 · FRAGE: Messung am echten Pi
+Punkt 12 verlangt zuerst eine Messung, was WLAN und Raspberry schaffen. Das geht nur dort. **Vorschlag:** Pi-Claude lässt `moveeye/skripte/pi_bild_messen.py` (dieser Zweig) einmal laufen, während der Simulator am Laptop offen ist, 1 Min., nur lesen. Er schickt die drei Zeilen zurück. Der Weg vom Pi zum Handy kommt beim Test des Besitzers dazu. Eilt nicht.
