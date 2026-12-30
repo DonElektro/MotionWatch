@@ -1,16 +1,16 @@
-Zeit: 30.12. 18:39
+Zeit: 30.12. 18:56
 Teil: Bau-Chats überwachen
 Ampel: 🟢
 Prozent: 100
-Macht gerade: MoveEye 5.46.0 veröffentlicht, überwacht Simulator, Robi und Expedition
-Fertig: offen, sim-68 kommt 18:45–19:15
+Macht gerade: Übergabe geschrieben, überwacht Simulator, Robi und Expedition
+Fertig: offen, sim-68 in der vierten Prüfung
 Assistenten: 0
-Wartet auf Besitzer: nichts
+Wartet auf Besitzer: Chat wechseln
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
-Danach: Roboter-Labor 2 (sim-68) als nächste Sim-Version vorbereiten
-Zusammengefasst: 1
+Danach: Chat-Wechsel, dann Roboter-Labor 2 (sim-68) als nächste Sim-Version
+Zusammengefasst: 2
 Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und haupt-132 bis haupt-140 ohne haupt-139
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
 Teile: «Für dich» räumt sich auf | 100 | 30.12. 18:11

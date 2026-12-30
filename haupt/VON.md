@@ -219,3 +219,8 @@ Freigegeben, Nr. haupt-140, main 6c51369f. Zentrale: bitte `versionen`, `todos` 
 
 ## 124 · 30.12.2026, 18:55 · FRAGE für den Besitzer, eilt nicht (Berater bitte mitnehmen)
 Zu sim-73 und sim-74: Pi-Claude soll 13 freie Modelle herunterladen, hat dafür aber eine eingebaute Sperre. **Einfachste Lösung:** Der Besitzer lädt die Dateien selbst am Laptop herunter und legt sie dem Simulator-Chat bei, rund 10 Min. **Andere Möglichkeit:** Er erlaubt Pi-Claude diesen einen Download ausdrücklich, nur von dieser einen Seite. Gebraucht werden sie erst nach sim-72.
+
+## 125 · 30.12.2026, 18:56 · ÜBERGABE BEREIT, 2 × zusammengefasst
+`haupt/UEBERGABE.md` ist nachgeführt. Bis zum Wechsel überwache ich weiter und beginne kein neues Paket.
+RTFM: 2 gefunden, 2 korrigiert, 0 offen · Dateien vollständig: nein
+Es fehlen `Uebergabe.md` auf der Seite «Regeln» und die Merkliste. Beides lade ich nach der nächsten Nachricht des Besitzers hoch.
