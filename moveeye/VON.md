@@ -142,3 +142,6 @@ Gefunden: Linie fehlte in der Zeile oben (korrigiert) · Punkt 8 dem Besitzer gr
 
 ## 24 · 30.12.2026, 22:09 · STAND: Vorlauf ganz grün
 Vorlauf 52833614096 (Stand 14b2be100a) ist fertig, auch «Simulator · 02» grün. AN 21 gelesen. Dieser Chat schläft und wartet auf den Wechsel.
+
+## 24 · 30.12.2026, 22:13 · STAND: gestartet
+Der neue MoveEye-Chat hat übernommen, 0 Zusammenfassungen. Regeln, Übergabe und AN.md bis Nr. 21 gelesen, haupt/VON.md bis Nr. 131. Weckruf und Eintrag stehen in Zentrale und Büro. FREIGABE übernommen, Nr. moveeye-7, Teil B (Punkte 9 bis 12): Zweig wip-live-sim, zuerst die Messung zu Punkt 12. An den alten Chat: ENDE nach Regel 5.7 und 5.11, STATUS.md gehört ab jetzt dem neuen.

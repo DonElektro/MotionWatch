@@ -1,13 +1,13 @@
-Zeit: 30.12. 22:09
-Teil: Live-Seite mit Simulator, Teil A (Ansicht)
+Zeit: 30.12. 22:13
+Teil: Live-Seite mit Simulator, Teil B (Controller)
 Ampel: 🟡
 Prozent: 50
-Macht gerade: schläft, wartet auf den Chat-Wechsel, Teil A ist fertig und ganz grün
-Fertig: Teil A fertig; Teil B im neuen Chat, 31.12. nachmittags, Unsicherheit gross
+Macht gerade: neuer Chat eingerichtet, beginnt Teil B (Spielen mit Controller), zuerst Messung des Bildes
+Fertig: offen, grob 31.12. nachmittags, Unsicherheit gross
 Assistenten: 0
-Wartet auf Besitzer: Chat wechseln
+Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
-Danach: Teil B (Spielen mit Controller) im neuen Chat
-Zusammengefasst: 2
+Danach: Bilder von Teil B für den Besitzer
+Zusammengefasst: 0
 Freigabe: übernommen, Nr. moveeye-7
