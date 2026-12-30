@@ -1,7 +1,7 @@
-Zeit: 30.12. 14:36
+Zeit: 30.12. 15:07
 Teil: Robi, der Zweibeiner, Schritt 2
 Ampel: 🟢
-Prozent: 60
+Prozent: 65
 Macht gerade: Einbau von Rennen und Springen, Rolle, Aufstehen an Kanten
 Fertig: 30.12. zwischen 18:00 und 21:00, Unsicherheit gross
 Assistenten: 3
@@ -14,6 +14,6 @@ Freigabe: übernommen, Nr. robi-3
 Teile: Rennen | 100 | nachgemessen, 2,5 m/s, noch nicht eingebaut
 Teile: Springen | 100 | nachgemessen, noch nicht eingebaut
 Teile: Rolle und Salto | 60 | läuft
-Teile: Aufstehen an Kanten | 55 | läuft
-Teile: Einbau ins Labor | 30 | eigene Dateien, Labor nach sim-68
+Teile: Aufstehen an Kanten | 70 | wird gemessen
+Teile: Einbau ins Labor | 45 | eigene Dateien, Labor nach sim-68
 Teile: Wanderwagen ziehen | 0 | wartet auf sim-68
