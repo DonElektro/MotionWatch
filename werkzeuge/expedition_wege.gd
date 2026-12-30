@@ -2,17 +2,19 @@ extends SceneTree
 ## Werkzeug (kein Test): rechnet die Wege der Expedition (simulator3d/scripts/expedition_auftraege.gd, WEGE) auf der Landschaft
 ## des Bergtals - nach einer Änderung am Gelände, wenn expedition_test.gd rot ist.
 ##   cd simulator3d && <godot> --headless --path . -s "$PWD/../werkzeuge/expedition_wege.gd" -- --no-update --no-tour
-## Ein Ziel allein: WEG=alp davor setzen. Gitter 4 m, A*: für Roboter und Wagen, darum so flach wie möglich (Kosten wachsen mit dem
+## Gesucht wird je Ziel der leichteste Weg von rund 400 m, sein Anfang ist der Ausstieg der Seilbahn (von der Höhle selbst gibt es
+## keinen fahrbaren Weg). Ein Ziel allein: WEG=alp davor setzen; START_XZ=-700,-250: Weg von dort. Gitter 4 m, A*: für Roboter und Wagen, darum so flach wie möglich (Kosten wachsen mit dem
 ## Quadrat der Steigung, auch quer), keine Seen, Bäche nur zum Queren, Bäume und Gebäude möglichst mit Abstand, lieber auf Wegen.
 ## Ausgabe: «WEG <id> [Vector2(…), …]» (Tal-Meter), dazu Länge, steilste Stelle und Höhenmeter.
 
 const Bt = preload("res://scripts/bergtal.gd")
 const Welt = preload("res://scripts/erkunden_welt.gd")
 const G := 4.0
-const START := Vector2(-728.0, -986.0)          # Vorplatz der Höhle (von dort gibt es keinen fahrbaren Weg); START_XZ=-700,-250 davor = anderer Start
-const ZIELE := {"alp": Vector2(60, 0), "hospiz": Vector2(40, 786), "see": Vector2(-66, -372), "schlucht": Vector2(34, -170),
+const ZIELE := {"alp": Vector2(60, 0), "hospiz": Vector2(40, 786), "see": Vector2(-190, -410), "schlucht": Vector2(40, -150),
 		"zahn": Vector2(112, -414), "gletscher": Vector2(636, 424)}
 const STEIL := 0.75                             # darüber gesperrt
+const LANG := 400.0                             # m vom Ausstieg der Seilbahn bis zum Ziel
+const FLACH := 0.13                             # so steil kostet ein Meter doppelt; über 42 % nur, wenn es sein muss
 
 var main
 var b
@@ -35,7 +37,7 @@ func zelle(k: Vector2i) -> float:
 	var g := Vector2(Bt.H(q.x + 2.0, q.y) - Bt.H(q.x - 2.0, q.y), Bt.H(q.x, q.y + 2.0) - Bt.H(q.x, q.y - 2.0)).length() / 4.0
 	var c := INF
 	if g <= STEIL and absf(q.x) < 1010.0 and absf(q.y) < 1010.0:
-		c = 1.0 + pow(g / 0.22, 2.0)
+		c = 1.0 + pow(g / FLACH, 2.0) + (20.0 if g > 0.42 else 0.0)
 		var w: Vector3 = b.WG(q.x, q.y)
 		var nass := str(Welt.wasser(main, w).get("art", ""))
 		if nass in ["see", "flaeche"]:
@@ -85,6 +87,48 @@ func suche(a: Vector2, c: Vector2) -> Array:
 	return out.map(func(k): return Vector2(k) * G)
 
 
+func ausstieg(ziel: Vector2) -> Array:
+	"""der leichteste Weg von rund LANG Metern, der am Ziel endet: von dort aus alle Wege, dann der beste flache Ausstieg"""
+	var z := Vector2i((ziel / G).round())
+	var kosten := {z: 0.0}
+	var lang := {z: 0.0}
+	var von := {}
+	var offen := [[0.0, z]]
+	var fertig := {}
+	var best = null
+	var bw := INF
+	while not offen.is_empty():
+		var e: Array = _raus(offen)
+		var k: Vector2i = e[1]
+		if fertig.has(k):
+			continue
+		fertig[k] = true
+		if float(lang[k]) > LANG:
+			if zelle(k) < 1.9:                             # flach und frei: hier kann die Seilbahn absetzen
+				var w: float = float(kosten[k]) - 0.6 * Vector2(k).distance_to(Vector2(z)) * G   # lieber weit weg als im Kreis
+				if w < bw:
+					bw = w
+					best = k
+			continue
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)]:
+			var n: Vector2i = k + d
+			var cz := minf(zelle(n), 1.0e5)
+			if cz >= 1.0e5 or fertig.has(n):
+				continue
+			var kn: float = float(kosten[k]) + cz * G * Vector2(d).length()
+			if kn < float(kosten.get(n, INF)):
+				kosten[n] = kn
+				lang[n] = float(lang[k]) + G * Vector2(d).length()
+				von[n] = k
+				_rein(offen, [kn, n])
+	if best == null:
+		return []
+	var out := [best]
+	while out[-1] != z:
+		out.append(von[out[-1]])
+	return out.map(func(k): return Vector2(k) * G)
+
+
 func _rein(h: Array, e: Array) -> void:
 	h.append(e)
 	var i := h.size() - 1
@@ -131,7 +175,7 @@ func _run() -> void:
 		if nur != "" and not id in nur.split(","):
 			continue
 		var st := OS.get_environment("START_XZ").split_floats(",")
-		var w := suche(Vector2(st[0], st[1]) if st.size() == 2 else START, ZIELE[id])
+		var w := suche(Vector2(st[0], st[1]), ZIELE[id]) if st.size() == 2 else ausstieg(ZIELE[id])
 		if w.is_empty():
 			print("KEIN WEG ", id)
 			continue
