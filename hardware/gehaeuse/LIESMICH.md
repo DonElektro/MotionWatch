@@ -33,7 +33,9 @@
   U-Teil 45 für die Deckelschrauben, breitere Lippen am Innenhalter 16, Rippe der Transporthaube 34 1 mm kürzer.
 - **Druck:** Rippen unter den Lüftungshauben; 07 und 42 **mit Stützen**; 08 auf der Rückseite, 43 auf dem Dach liegend (beide ohne Stützen).
 - **Montage:** X1206 mit Innenhalter aussen vormontieren, Schrauben **M3 × 8**, die Schraube bei (40 / 10) durch das Loch Ø 10 im Tablar K3;
-  **Schwenken höchstens ±105°** (Kabelschlaufe 190 mm reicht bis rund 108°; 245 mm hätte in Grundstellung auf dem Deckel keinen Platz).
+  **Kabelschlaufe rund 230 mm und ±140° ohne Regenhaube** (steht als Bogen hinter dem Kopf), mit Regenhaube wie bisher 190 mm und höchstens
+  **±105°** (reicht bis rund 108°). Kopf bis Haken rund 80 mm. Das 500-mm-Kamerakabel ist gerechnet rund 13 mm zu kurz, wenn es wie
+  gezeichnet verlegt wird: im Gehäuse kürzer führen. Nur gerechnet, nicht gemessen.
 - **Listen:** Schraubenliste vollständig, 4 Abstandhalter unter dem Pi (18 mm, angenommen), Weitwinkel-Kamera mit M2 × 4.
 
 | Was | Wo |
@@ -57,6 +59,9 @@
 - **3D-Modell mit allen Komponenten (29.12.2026):** Bauteile, Anschlüsse, Schrauben, Einsätze und Kabel aus `Quellcode/beta7/beta7_komp_a.py` und
   `beta7_komp_b.py`; in `gehaeuse_v7_beta_modell.json` je Teil `art` (verbaut, anschluss, geplant, kleinteil, kabel), `masse` und `lage` (woher), weitere
   Farben eines Bauteils als `teil_von`. Druckteile damals unverändert. Befunde (in Beta-3 zum Teil umgesetzt): [Dokumente/Umbauliste_v7_Komponenten.md](Dokumente/Umbauliste_v7_Komponenten.md).
+- **Kabel am Kopf, die sich mitbiegen (30.12.2026):** gerechnet in [Quellcode/beta7/beta7_kabel.py](Quellcode/beta7/beta7_kabel.py) (`--pruefen`), Tabellen und
+  Netze in `simulator3d/inhalte/gehaeuse/kabel_v7.json`, gezeichnet im Simulator von `simulator3d/scripts/gehaeuse_kabel.gd` (Test
+  `werkzeuge/gehaeuse_kabel_test.gd`). Nach jedem `--modell` neu rechnen. Mit Regenhaube wird die kurze Schlaufe über ±108° rot.
 - **Prüfung (gerechnet):** alle Teile passen aufs X2D-Bett; ohne Regenhaube Kopf FT90M ±140° / ±70° ohne neue Überschneidung gegenüber v6;
   Innenhalter frei von RJ45 / USB-A. K4 (PAM8403) überschneidet das Platinenmodell um 19 mm³: das Modell ist ein 6 mm hoher Kasten, die Platine selbst (1,6 mm) passt.
   Ab Beta-3 meldet `beta7_pruefen.py` auch geerbte Fehler, getrennt nach «NEU» und «SCHON IN V6».
