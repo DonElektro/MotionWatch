@@ -63,6 +63,11 @@ const SYM := {
 	"groesse_2": "<rect x=\"3\" y=\"9.5\" width=\"11\" height=\"4\" rx=\"1.3\"/><path d=\"M5 13.5V20.5M12 13.5V20.5\"/><path d=\"M2 3.5H22V20.5\" stroke-width=\"1\" stroke-dasharray=\"1.6 1.8\"/>{boden}",
 	"groesse_4": "<rect x=\"2.5\" y=\"3.5\" width=\"19\" height=\"7\" rx=\"1.8\" stroke-width=\"2.4\"/><path d=\"M5.5 10.5V20.5M18.5 10.5V20.5\" stroke-width=\"2.4\"/>{boden}",
 	"power": "<path d=\"M13.5 2.5L5.5 13.5H11.5L10 21.5L18.5 10H12.5Z\" stroke-width=\"2\"/>",
+	# Auto-Power: der Pfeil um das Hindernis, im Kreis der Blitz; die drei Bahnen zum Ausprobieren
+	"autopower": "<path d=\"M13 4.5L7.5 12H11.5L10.5 18L16.5 10H12.5Z\" stroke-width=\"1.8\"/><path d=\"M4.2 16.5A9.3 9.3 0 1 1 8 20.3\" stroke-width=\"1.4\"/><path d=\"M3.4 13.6L4.2 16.8L7.2 15.6\" stroke-width=\"1.4\"/>",
+	"ap_absatz": "<path d=\"M2 20.5H12V12.5H22\" stroke-width=\"2\"/><path d=\"M4 15.5C5 6.5 11 4.5 16.5 8.5\" stroke-width=\"1.3\" stroke-dasharray=\"1.6 1.8\"/><path d=\"M13.8 8.6L16.8 8.8L16.4 5.8\" stroke-width=\"1.3\"/>",
+	"ap_mauer": "<path d=\"M12 7V17\" stroke-width=\"3.4\"/><path d=\"M2.5 12H6C8 12 8 3 12 3S16 12 18 12H21.5\" stroke-width=\"1.3\" stroke-dasharray=\"1.6 1.8\"/><path d=\"M19.2 9.8L21.6 12L19.2 14.2\" stroke-width=\"1.3\"/>",
+	"ap_quer": "<path d=\"M12 2V22\" stroke-width=\"3.4\"/><path d=\"M2.5 12H8M16 12H21.5\" stroke-width=\"1.3\" stroke-dasharray=\"1.6 1.8\"/><path d=\"M19.2 9.8L21.6 12L19.2 14.2\" stroke-width=\"1.3\"/>",
 	"sprung": "<rect x=\"8\" y=\"5\" width=\"9\" height=\"3.2\" rx=\"1.2\"/><path d=\"M9.5 8.2L7 11M15.5 8.2L18 11\"/><path d=\"M2.5 19C5 9.5 9 13 12 13S19.5 11 21.5 18\" stroke-width=\"1.1\" stroke-dasharray=\"1.6 1.8\"/><path d=\"M19.6 16.6L21.6 18.4L22.8 16\" stroke-width=\"1.3\"/>{boden}",
 	# ---- Ring --------------------------------------------------------------------------------------------------------------
 	"ring": "<path d=\"M12 4L17.7 6.3L20 12L17.7 17.7L12 20L6.3 17.7L4 12L6.3 6.3Z\" stroke-width=\"2.8\"/>"

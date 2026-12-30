@@ -18,6 +18,7 @@ var KD := 0.0                          # … und gegen das Drehen
 var VORN := 0.043                      # m: so viel weniger strecken sich die vorderen (in Sprungrichtung) …
 var HINTEN := 0.008                    # … und die hinteren Beine
 var HOCH := {"stoss": 2.0, "kraft": 1.0, "duck": 0.17, "kp": 1.4, "kd": 0.03}      # senkrecht hoch: rund 0.5 m, höher kippt er in der Luft
+var ZUG := 0.24                        # m: so nahe zieht er die Beine in der Luft an
 var LANDE_H := 0.333                    # m: so weit sind die Beine beim Aufsetzen ausgestreckt …
 var FEDER_H := 0.27                    # … und so tief federt er ein
 var VORAUS := 0.005                     # s: so weit setzt er die Füsse beim Landen voraus
@@ -136,7 +137,7 @@ func step(dt: float) -> void:
 				var fw: Vector3 = m.body_xf().basis.x
 				_beine(LANDE_H, clampf((v.x * fw.x + v.z * fw.z) * VORAUS, -0.16, 0.16), true)
 			else:
-				_beine(0.24, 0.0, true)
+				_beine(ZUG, 0.0, true)
 			if (t > 0.10 and _dreh > 0.0 and _kontakte() >= 1) or t > 3.0:
 				_dreh = 0.0
 				aufprall = -v.y

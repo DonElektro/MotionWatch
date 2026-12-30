@@ -372,7 +372,7 @@ func voraus(r: Vector3, weite: float) -> Dictionary:
 			vor = t
 	# eine dünne Wand zwischen zwei Messpunkten: waagrecht schauen
 	for zs in [-0.8, 0.0, 0.8]:
-		var o := Vector3(p.x, g0 + grenze + 0.02, p.z) + q * (zs * float(k["halb"]))
+		var o: Vector3 = Vector3(p.x, g0 + grenze + 0.02, p.z) + q * (float(zs) * float(k["halb"]))
 		var h: Dictionary = _w.strahl(o, o + r * minf(weite, ab))
 		if not h.is_empty() and absf((h["normal"] as Vector3).y) < 0.3:
 			var a2 := _flach((h["position"] as Vector3) - o).length()

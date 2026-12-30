@@ -52,6 +52,7 @@ var mitlauf := 1.0
 var wiegen := 0.0                      # 0 … 1: how much the body sways over the standing feet
 var umklappen := 0.0                   # > 0: the legs swing through after a fall (s since then)
 var umgefallen := 0                    # how often (tests, display)
+var nicht_klettern := false            # Auto-Power steuert gerade (roboter_autopower.gd)
 
 
 func _init() -> void:
@@ -466,6 +467,34 @@ func springen() -> bool:
 	return true
 
 
+# ---- Können für Auto-Power (Schnittstelle: Kopf von roboter_autopower.gd) --------------------------------------------------------
+func koennen() -> Dictionary:
+	return {"hinauf": 0.35, "drueber": 0.35, "drueber_tiefe": 0.15, "weit": 0.35, "versucht": 1.3}
+
+
+func koennen_abstand(_art: String, _h: Dictionary) -> float:
+	return 0.46
+
+
+func koennen_start(_art: String, _h: Dictionary) -> bool:
+	cmd = Vector3(0, 1, 0)
+	return springen()
+
+
+func koennen_laeuft() -> bool:
+	return mode == "sprung" or umklappen > 0.0
+
+
+func koennen_bereit() -> bool:
+	"""nach einem Sturz: zuerst auf die Oberseite drehen"""
+	if umklappen > 0.0 or mode == "umdrehen":
+		return false
+	if lage < 0.0:
+		umdrehen()
+		return false
+	return true
+
+
 func stop() -> void:
 	if mode == "sprung" and sprung.in_luft():
 		sprung.weiter = false                              # (he cannot stop in the air: he lands first)
@@ -592,9 +621,11 @@ func _umsehen(dt: float, lvl: Basis, po: Vector3, richt: Vector2) -> void:
 
 
 func _gang_step(dt: float) -> void:
-	if gang == "auto" or gang == "klettern":
+	if nicht_klettern:                                     # Auto-Power: er geht aussen herum oder nimmt Anlauf (Nr. sim-68)
+		klettert = false
+	elif gang == "auto" or gang == "klettern":
 		_vorschau(dt)
-	if gang == "klettern" or (gang == "auto" and klettert):
+	if (gang == "klettern" and not nicht_klettern) or (gang == "auto" and klettert):
 		if knie_auto and not kl.an and _knie_passend():
 			return                                         # (first the knees, then it goes on by itself)
 		_klettern_step(dt)
@@ -631,7 +662,7 @@ func _gang_step(dt: float) -> void:
 		for s in [-1, 1]:
 			speed = maxf(speed, Vector2(vx + om * s * foot_z, vz - om * m.leg_x(i)).length())
 	_umsehen(dt, lvl, bx.origin, Vector2(vx, vz))
-	gang_now = _auto_gang(speed) if gang == "auto" else gang
+	gang_now = _auto_gang(speed) if gang == "auto" or gang == "klettern" else gang
 	var kr := gang_now == "krabbeln"
 	var h_ziel := hoehe
 	if kr:                                                 # as low as the obstacle asks for (body 12 cm high, 1.5 cm to spare)
