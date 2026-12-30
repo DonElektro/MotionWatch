@@ -300,6 +300,7 @@ function simViewBind(VI, opt) {
   const pos = (ev) => { const r = VI.getBoundingClientRect(); let L = r.left, T = r.top, W = r.width || 1, H = r.height || 1;
     const nw = VI.naturalWidth, nh = VI.naturalHeight, of = nw && nh ? getComputedStyle(VI).objectFit : "";
     if (of === "contain" || of === "scale-down") { const k = of === "scale-down" ? Math.min(1, W / nw, H / nh) : Math.min(W / nw, H / nh), w = nw * k, h = nh * k; L += (W - w) / 2; T += (H - h) / 2; W = w || 1; H = h || 1; }
+    if (of === "cover") { const k = Math.max(W / nw, H / nh), w = nw * k, h = nh * k; L += (W - w) / 2; T += (H - h) / 2; W = w || 1; H = h || 1; }   // Sim-Ansicht (639zt): cut at the edges, the finger still meets the right place
     return {x: Math.max(0, Math.min(1, (ev.clientX - L) / W)), y: Math.max(0, Math.min(1, (ev.clientY - T) / H))}; };
   const pts = new Map(); let pinch = 0, btn = 0, tap = null;
   const ctlOn = () => !opt.ctl || opt.ctl();             // finger: control the simulator (else the page scrolls, a tap still clicks)
