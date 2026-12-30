@@ -15,6 +15,9 @@ const G := 9.81
 const RATE_V := 0.45                   # m/s²: so schnell ändert er sein Tempo
 const STUFE_MAX := 0.13                # m: höher oder tiefer als das steigt er nicht mit einem Schritt
 const UEBER_MAX := 0.15                # m: höher hebt er den Fuss nicht über ein Hindernis
+const L_WEIT := 0.39                   # m: ebenso, wenn dazwischen gar kein Boden ist (Lücke von rund 22 cm)
+const V_KANTE := 0.2                   # m/s: so geht er an eine Kante heran, vor der er stehen bleibt
+const S_WEIT := 0.42                   # m: weiter als so tritt er nicht über eine Lücke (von Fussmitte zu Fussmitte)
 const NEIGUNG_MAX := 0.42              # Steigung, die er noch geht (23°)
 const VERSATZ := [0.0, -0.04, 0.04, -0.08, 0.08, -0.12, 0.12, -0.16, 0.16]
 const V_RAUH := 0.45                   # m/s auf unebenem Boden
@@ -74,6 +77,9 @@ var _auflage := {-1: Vector2(-0.13, 0.13), 1: Vector2(-0.13, 0.13)}
 var _b := 0.0                          # ground level that carries him (follows the steps smoothly)
 var _b_v := 0.0
 var _v_rauh := V_RAUH
+var _plan := -1.0                      # length of the present step if the ground asks for a certain one (−1: free)
+var _letzt := 0.0
+var _hoehe_davor := 0.0
 var _rauh := 0.0                       # > 0: uneven ground, he goes slower
 var _sperre := Vector3.ZERO            # direction (world) in which he does not go on
 var grund := ""                        # why he stopped by himself
@@ -110,6 +116,7 @@ func _stand() -> void:
 		_fuss_steht(s, _platz(sohle(s), Basis(Vector3.UP, yaw), sohle(s).y + 0.25))
 	_b = (_by[-1] + _by[1]) * 0.5
 	_b_v = 0.0
+	_plan = -1.0
 	_rauh = 0.0
 	grund = ""
 	_h = m.com().y - _b
@@ -142,7 +149,7 @@ func _strahl(p: Vector3, von_y: float) -> Dictionary:
 func _platz(o: Vector3, H: Basis, von_y: float) -> Dictionary:
 	"""is there room for a foot with the middle of its sole at o? {ok, y, n: normal, frei: points without ground, x: supported part}"""
 	var L: float = (m.u("fuss_vorne") + m.u("fuss_hinten")) * 0.5
-	var xs := [-L * 0.92, -L * 0.46, 0.0, L * 0.46, L * 0.92]
+	var xs := [-L * 1.1, -L * 0.5, 0.0, L * 0.5, L * 1.1]
 	var bz: float = m.u("fuss_breite") * 0.4
 	var hs := []                                               # [x, z, height]
 	var frei := 0
@@ -156,7 +163,7 @@ func _platz(o: Vector3, H: Basis, von_y: float) -> Dictionary:
 				steine = steine or (hit["normal"] as Vector3).y < 0.9
 				hs.append(Vector3(x, float((hit["position"] as Vector3).y), z))
 	if hs.size() < 4:
-		return {"ok": false, "frei": 10, "leer": 10, "steine": false, "y": von_y, "n": Vector3.UP, "x": Vector2(-L, L)}
+		return {"ok": false, "frei": 10, "leer": 10, "steine": false, "tief": 1.0, "y": von_y, "n": Vector3.UP, "x": Vector2(-L, L)}
 	# plane y = a + b x + c z through the points
 	var mi := Vector3.ZERO
 	for q in hs:
@@ -189,9 +196,11 @@ func _platz(o: Vector3, H: Basis, von_y: float) -> Dictionary:
 		a = hoch
 		ueber = 0.0
 	var au := Vector2(L, -L)
+	var tiefst := 1.0 if frei > 0 else 0.0
 	var leer := frei                                           # points with nothing under them (edge), stones have only gaps
 	for q in hs:
 		var tiefe: float = a + bx * q.x + cz * q.z + ueber - q.y
+		tiefst = maxf(tiefst, tiefe)
 		if tiefe > (0.08 if steine else 0.05):
 			leer += 1
 		if tiefe > 0.025:
@@ -202,8 +211,8 @@ func _platz(o: Vector3, H: Basis, von_y: float) -> Dictionary:
 		au.x = -L
 	if au.y >= xs[4] - 0.001:
 		au.y = L
-	var ok := leer <= 2 and (frei <= 5 or steine) and au.x < -0.05 and au.y > 0.05 and absf(bx) < NEIGUNG_MAX
-	return {"ok": ok, "frei": frei, "leer": leer, "steine": steine, "y": a + ueber, "n": H * Vector3(-bx, 1.0, -cz).normalized(), "x": au}
+	var ok := leer <= 2 and (frei <= 6 or steine) and au.x < -0.05 and au.y > 0.05 and absf(bx) < NEIGUNG_MAX
+	return {"ok": ok, "frei": frei, "leer": leer, "steine": steine, "tief": tiefst, "y": a + ueber, "n": H * Vector3(-bx, 1.0, -cz).normalized(), "x": au}
 
 
 func _tritt_suchen(o: Vector3, H: Basis, s: int, y_von = null) -> Dictionary:
@@ -212,6 +221,8 @@ func _tritt_suchen(o: Vector3, H: Basis, s: int, y_von = null) -> Dictionary:
 	var beste := {}
 	var wert := 1e9
 	for d in VERSATZ:
+		if grund != "" and y_von == null and H.x.dot(_sperre) * d > 0.01:
+			continue                                           # he is stopping: never further over the edge
 		var pl := _platz(o + H * Vector3(d, 0, 0), H, y0 + 0.45)
 		pl["d"] = d
 		if absf(float(pl["y"]) - y0) > STUFE_MAX:
@@ -228,29 +239,80 @@ func _tritt_suchen(o: Vector3, H: Basis, s: int, y_von = null) -> Dictionary:
 	return beste
 
 
-func _weiter(H: Basis, S_v: Vector3) -> void:
-	"""looks one step further: if there is no place for a foot he stops before it and says why"""
-	if S_v.length() < 0.03 or grund != "":
+func _schau(H: Basis, S_v: Vector3) -> void:
+	"""looks about 1.2 m ahead, once per step: edges, gaps, obstacles. He fits the length of his steps so that a foot stands just
+	before the bad place and the next one behind it. Too wide or too high: he stops before it and says why"""
+	_plan = -1.0
+	_letzt = _by[stand_s]
+	var S := S_v.length()
+	if S < 0.03:
 		return
-	var y0: float = float(schwung["pl"]["y"])
-	var o := ziel + S_v
+	var r := S_v / S
+	var y0: float = _by[stand_s]
+	var o := sohle(stand_s) + H.z * (-stand_s * weite * 0.5)   # between the feet
+	o.y = y0
+	var glatt := true
+	var y := y0
+	var hoch := 1e9                                            # how far away something too high begins
+	for i in range(1, 46):
+		var hit := _strahl(o + r * (0.03 * i), y + 0.7)
+		if hit.is_empty() or absf(float((hit["position"] as Vector3).y) - y) > 0.022:
+			glatt = false
+		if not hit.is_empty():
+			y = (hit["position"] as Vector3).y
+			if y - y0 > UEBER_MAX and hoch > 1e8 and (hit["normal"] as Vector3).y > 0.99 and absf(y - _letzt) > UEBER_MAX:
+				hoch = 0.03 * i
+				_hoehe_davor = y - _letzt
+			_letzt = y
+	if glatt:
+		return
+	var a := 0.0                                               # last good place before, first good place behind
+	var b := 1e9
+	var yv := y0
 	var why := ""
-	var hoch := _hoechstes(ziel, o, H, y0 + 0.6) - y0
-	if hoch > UEBER_MAX:
-		why = "Hindernis zu hoch (%d cm)" % int(round(hoch * 100.0))
-	elif _tritt_suchen(o, H, 1, y0).is_empty():
-		var pl := _platz(o, H, y0 + 0.45)
-		var dy: float = float(pl["y"]) - y0
-		if int(pl["leer"]) > 2:
+	var schlimm := false                                       # really no ground (or too high), not only an awkward edge
+	for i in range(0, 49):
+		var x := 0.025 * i
+		if x + 0.17 > hoch:
+			why = "Hindernis zu hoch (%d cm)" % int(round(_hoehe_davor * 100.0))
+			b = 1e9
+			schlimm = true
+			break
+		var pl := _platz(o + r * x, H, yv + 0.45)
+		var dy: float = float(pl["y"]) - yv
+		if pl["ok"] and absf(dy) <= STUFE_MAX:
+			if why != "":
+				b = x
+				break
+			a = x
+			yv = pl["y"]
+			continue
+		if float(pl["tief"]) > STUFE_MAX or absf(dy) > STUFE_MAX or absf((pl["n"] as Vector3).x) > 0.38:
+			schlimm = true
+		if why == "":
 			why = "Lücke: kein Platz für den Fuss"
-		elif dy > STUFE_MAX:
-			why = "Stufe zu hoch (%d cm)" % int(round(dy * 100.0))
-		elif dy < -STUFE_MAX:
-			why = "Stufe zu tief (%d cm)" % int(round(-dy * 100.0))
-		else:
-			why = "Boden zu steil"
-	if why != "":
-		_halt(why, S_v)
+			if int(pl["leer"]) <= 2 or pl["ok"]:
+				why = "Stufe zu hoch (%d cm)" % int(round(dy * 100.0)) if dy > STUFE_MAX else ("Stufe zu tief (%d cm)" % int(round(-dy * 100.0)) if dy < -STUFE_MAX else "Boden zu steil")
+	if why == "" or b > 1e8 and a > 0.95:
+		return                                                 # nothing, or still too far to tell
+	if b - a > S_WEIT and not schlimm:
+		return                                                 # awkward but shallow (stairs): the search for each step is enough
+	if b - a > (L_WEIT if schlimm else S_WEIT):
+		_langsam(V_KANTE)                                      # slowly up to the edge, then stop
+		a = maxf(0.0, a - 0.10)                                # the whole sole on the ground: he needs the toes to brake
+		if a < S * 1.6:
+			_plan = minf(a, S)
+			_halt(why, r)
+			return
+	if a > 0.08:
+		_plan = clampf(a / maxf(1.0, round(a / S)), 0.0, S * 1.5)
+	else:
+		_plan = minf(b + 0.03, S_WEIT)
+
+
+func _langsam(v: float) -> void:
+	_v_rauh = minf(v, _v_rauh) if _rauh > 1.0 else v
+	_rauh = 2.0
 
 
 func _halt(why: String, richtung: Vector3) -> void:
@@ -384,6 +446,11 @@ func step(dt: float) -> void:
 	var xi := flach(c) + flach(v) / w
 	var T := T_ss + T_ds
 	var S_v := H * Vector3(ist_v.x, 0, ist_v.z) * T
+	var S_dann := S_v if grund == "" else Vector3.ZERO           # the step after this one
+	if _plan >= 0.0 and S_v.length() > 0.001:                  # a step that fits the ground ahead
+		S_v = S_v.normalized() * _plan
+	elif _plan >= 0.0 and grund != "":
+		S_v = _sperre * _plan
 	var breite := weite + absf(ist_v.z) * T                    # going sideways: the feet never come closer than in the stand
 	var last := {-1: 0.5, 1: 0.5}
 	var p_soll := Vector3.ZERO
@@ -409,7 +476,7 @@ func step(dt: float) -> void:
 		var a := clampf(t / Td, 0.0, 1.0)
 		var pd := (neu - alt) / Td
 		var S_w := H * Vector3(0, 0, -stand_s * breite)
-		var b := _takt(S_v, S_w, w)
+		var b := _takt(S_dann, S_w, w)
 		var d := (S_v + S_w + b) * exp(-w * T_ss)              # capture point against the foot at the start of single support
 		p_soll = alt + (neu - alt) * a
 		xi_soll = p_soll + pd / w + (d - pd / w) * exp(-w * (Td - t))
@@ -431,13 +498,14 @@ func step(dt: float) -> void:
 			schwung = {"p": sohle(-stand_s), "F": F, "tick": 0}
 			m.bein[-stand_s]["art"] = "lage"
 			_eilt = 0.0
+			_schau(H, S_v)
 			if _rauh <= 0.0:
 				_lerne(H.inverse() * (xi - neu - d))
 	if phase == "ss":
 		var p0 := flach(sohle(stand_s))
 		p_soll = p0
 		var S_w := H * Vector3(0, 0, -stand_s * breite)
-		var b := _takt(S_v, S_w, w)
+		var b := _takt(S_dann, S_w, w)
 		var rest := maxf(0.0, T_ss - t)
 		# the swinging leg pushes the mass forward and brakes it again: what is still to come until touch-down
 		var dl: Vector3 = (_L_auf[stand_s] - _L_alt) * k_vor
@@ -460,8 +528,6 @@ func step(dt: float) -> void:
 		rel.z = -stand_s * clampf(-stand_s * rel.z, 0.15, 0.68)
 		ziel = p0 + H * rel
 		_ziel_boden(-stand_s, H, rest)
-		if schwung["tick"] == 2:
-			_weiter(H, S_v)
 		var aus := (xi - p0).dot(H.z) * stand_s
 		if aus > aus_ss and not schwung.has("ab"):               # pushed over the standing leg: foot down at once, then the other steps out
 			schwung["ab"] = sohle(-stand_s)
@@ -540,8 +606,7 @@ func _ziel_boden(s: int, H: Basis, rest: float) -> void:
 		var auf: float = maxf(maxf(von.y, float(pl["y"])), _hoechstes(von, ziel + H * Vector3(pl["d"], 0, 0), H, maxf(von.y, float(pl["y"])) + 0.4))
 		schwung["oben"] = auf + hub + (0.02 if pl.get("steine", false) else 0.0)
 		if absf(float(pl["y"]) - _by[-s]) > 0.02 or auf - maxf(von.y, float(pl["y"])) > 0.02 or (pl["n"] as Vector3).y < 0.99 or int(pl["frei"]) > 0:
-			_rauh = 2.0
-			_v_rauh = 0.3 if pl.get("steine", false) else V_RAUH
+			_langsam(0.3 if pl.get("steine", false) else V_RAUH)
 	ziel += H * Vector3(float(schwung["d"]), 0, 0)
 	ziel.y = float(schwung["pl"]["y"])
 
@@ -618,7 +683,7 @@ func _standbeine(c: Vector3, v: Vector3, xi: Vector3, p_soll: Vector3, xi_soll: 
 	var eck := _in_beiden(pt) if beide else _in_sohle(stand_s, pt)
 	var zuviel := flach(pt - eck)
 	if schwung.has("pl"):
-		info["txt2"] = "ziel %.3f d %.2f au %s leer %d y %.3f %s" % [ziel.x, schwung["pl"]["d"], schwung["pl"]["x"], schwung["pl"].get("leer", -1), ziel.y, "kurz" if schwung.has("kurz") else ""]
+		info["txt2"] = "plan %.2f v %.2f " % [_plan, ist_v.x] + "ziel %.3f d %.2f au %s leer %d y %.3f %s" % [ziel.x, schwung["pl"]["d"], schwung["pl"]["x"], schwung["pl"].get("leer", -1), ziel.y, "kurz" if schwung.has("kurz") else ""]
 	info["txt"] = str(info.txt2) + " Mo %+.0f dL %+.0f zuviel %+.2f/%+.2f" % [(H.inverse() * Mo).z, (H.inverse() * _dL).z, (H.inverse() * zuviel).x, (H.inverse() * zuviel).z]
 	if zuviel.length() > 0.001:
 		var ng := lerpf(ng0, ng1, clampf(((xi - xi_soll).length() - 0.05) / 0.07, 0.0, 1.0))
