@@ -233,7 +233,7 @@ body.mon #mon{display:flex;flex-direction:column;gap:12px;flex:none;padding:14px
  "scan3": "Drei sind da! Ein Platz ist noch frei.",
  "scan4": "Alle vier sind da! Jetzt wählt ihr die Rollen.",
  "rollen": "Wer spielt was? Wählt eure Rolle auf dem Handy.",
- "keinagent": "Der Agent fehlt noch. Wer will fliehen?",
+ "keinagent": "Noch fehlt der Agent. Wer möchte es sein?",
  "keinjaeger": "Es fehlt noch ein Jäger.",
  "rollenda": "Alle Rollen sind verteilt. Gut gemacht!",
  "los": "Wählt die Stadt. Dann kann es losgehen.",
@@ -243,9 +243,9 @@ body.mon #mon{display:flex;flex-direction:column;gap:12px;flex:none;padding:14px
  "dran0": "Spürhund, du bist dran. Schau auf dein Handy.",
  "dran1": "Funkerin, du bist dran. Schau auf dein Handy.",
  "dran2": "Wächter, du bist dran. Schau auf dein Handy.",
- "kann0": "Spürhund, willst du schnuppern?",
- "kann1": "Funkerin, willst du horchen?",
- "kann2": "Wächter, willst du einen Weg sperren?",
+ "kann0": "Spürhund, möchtest du jetzt schnuppern?",
+ "kann1": "Funkerin, möchtest du jetzt horchen?",
+ "kann2": "Wächter, möchtest du jetzt einen Weg sperren?",
  "wegf": "Der Agent ging zu Fuss.",
  "wegt": "Der Agent fuhr mit dem Tram.",
  "wegs": "Der Agent nahm die Seilbahn.",
@@ -260,7 +260,7 @@ body.mon #mon{display:flex;flex-direction:column;gap:12px;flex:none;padding:14px
  "nochmals": "Das war spannend! Spielt ihr noch einmal?",
  "lernstart": "Ich erkläre euch die erste Runde. Der Agent flieht jetzt unsichtbar. Er wählt seinen Weg auf dem Handy. Die anderen schauen nicht hin.",
  "lernrot": "Er ist weg! Auf einem der roten Felder versteckt er sich. Unten seht ihr, womit er fuhr.",
- "lern0": "Spürhund, geh näher zu den roten Feldern. Danach darfst du schnuppern, ob er dort war.",
+ "lern0": "Spürhund, laufe zu den roten Feldern. Danach darfst du schnuppern, ob er dort war.",
  "lern1": "Funkerin, nach deinem Zug darfst du horchen, ob er in der Nähe ist.",
  "lern2": "Wächter, nach deinem Zug darfst du einen Weg sperren.",
  "lernende": "So geht es weiter, Runde für Runde. Manchmal muss sich der Agent zeigen. Dann heisst es: schnell hin!"
@@ -1077,7 +1077,7 @@ document.addEventListener("click", e => { const a = e.target.closest && e.target
 artDa.then(a => { document.querySelectorAll(".nurClaude").forEach(e => { e.hidden = a !== "claude"; }); const geht = !!a; $("#mehr").hidden = !geht; $("#monS").hidden = !geht || !!gescannt; $("#mAn").disabled = !geht; $("#zurSpiele").hidden = !/\/(g|games)\/spurlos\//.test(location.pathname); male(); });
 festMalen(); male(); requestAnimationFrame(kartenTakt);
 if (TAB || piBasis()) window.SP = {      // Test-Haken (Playwright)
-  get art() { return art; }, raumAdresse,get S() { return S; }, get P() { return P; }, get ich() { return ich; }, get code() { return code; }, get rolle() { return rolle; }, get wirt() { return wirt; }, get ks() { return ks; }, sha256, neuesSpiel, agentZuege, agentZieht, jaegerZuege, jaegerTut, hier, weit, get NB() { return NB; }, get KAN() { return KAN; }, get ZEIGT() { return ZEIGT; }, sauberBild, sauberName, px(i) { mass(); const p = P3(...ORT[i]), b = cv.getBoundingClientRect(); return [p[0] + b.left, p[1] + b.top]; }, get V() { return V; }, get ruht() { return !kamera; }, stadt, get g() { return GR; }, get ziele() { return ziele().map(z => z.z); }, get satz() { return $("#satz").textContent; }, get gesagt() { return gesagt; }, zeigeSzene, set film(t) { film.t0 = performance.now() - t; schmutz = true; }, messe(n) { const t = performance.now(); for (let i = 0; i < n; i++) zeichne(t + i * 16); return (performance.now() - t) / n; }, get W() { return W; }, qrMatrix, folgen, get tipps() { return tipps; }, get szene() { return szene; }, jaegerGut, jaegerTut, jaegerZuege, sperreGut, agentGut, wissen, KIF, kiAnfang, kiAgent, kiJaeger, endeH};
+  get art() { return art; }, raumAdresse,get S() { return S; }, get P() { return P; }, get ich() { return ich; }, get code() { return code; }, get rolle() { return rolle; }, get wirt() { return wirt; }, get ks() { return ks; }, sha256, neuesSpiel, agentZuege, agentZieht, jaegerZuege, jaegerTut, hier, weit, get NB() { return NB; }, get KAN() { return KAN; }, get ZEIGT() { return ZEIGT; }, sauberBild, sauberName, px(i) { mass(); const p = P3(...ORT[i]), b = cv.getBoundingClientRect(); return [p[0] + b.left, p[1] + b.top]; }, get V() { return V; }, get ruht() { return !kamera; }, stadt, get g() { return GR; }, get ziele() { return ziele().map(z => z.z); }, get satz() { return $("#satz").textContent; }, get gesagt() { return gesagt; }, get NAMEN() { return NAMEN; }, get ton() { return [laut, tonFrei, tonFehlt, TON.currentSrc.split("/").pop()]; }, zeigeSzene, set film(t) { film.t0 = performance.now() - t; schmutz = true; }, messe(n) { const t = performance.now(); for (let i = 0; i < n; i++) zeichne(t + i * 16); return (performance.now() - t) / n; }, get W() { return W; }, qrMatrix, folgen, get tipps() { return tipps; }, get szene() { return szene; }, jaegerGut, jaegerTut, jaegerZuege, sperreGut, agentGut, wissen, KIF, kiAnfang, kiAgent, kiJaeger, endeH};
 }
 </script>
 </body>

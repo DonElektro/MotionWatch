@@ -54,7 +54,7 @@ def aufnehmen(out):
         for a, b in AUS.items():
             t = t.replace(a, b)
         return t
-    p.sprechen("thorsten", [{"text": rede(t), "output_file": os.path.join(tmp, k + ".wav")} for k, t in S.items()], tmp, 1.12, 0.45)
+    p.sprechen("thorsten", [{"text": rede(t), "output_file": os.path.join(tmp, k + ".wav")} for k, t in S.items()], tmp, 1.2, 0.45)
     hoer, gehoert = p.hoerer(), {}
     filt = p.koerper(1.10, 1.28) + "," + p.LAUT
     for k in S:
