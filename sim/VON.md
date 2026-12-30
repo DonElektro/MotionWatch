@@ -397,3 +397,7 @@ Der Lauf aus Nr. 169 wartete noch auf freie Rechner, darum ist er abgebrochen un
 Der Besitzer hat den Wechsel ausgelöst. `sim/UEBERGABE.md` ist geschrieben, 2 × zusammengefasst, keine Helfer, kein Lauf offen. Messskripte: `wip-sim-bilder`, `uebergabe_3112/`.
 RTFM: 4 gefunden, 3 korrigiert, 1 offen · entschieden: ja · Dateien vollständig: ja
 Offen: Ein Zug dauerte über 2 Std., darum wartete der Besitzer 38 Min. auf ein «St». Lässt sich nicht nachholen, steht bei den Lehren.
+
+## 173 · 31.12.2026, 00:22 · STAND: neuer Simulator-Chat gestartet
+Regeln, Übergabe und `sim/AN.md` bis 156 gelesen, 0 × zusammengefasst, Adresse und Weckruf sind in der Zentrale eingetragen. **Bitte prüfen:** Im Büro steht unter `chats/simulator` noch der alte Weckruf (Feld `weck`), im Auftrag standen dort nur Adresse und Startzeit.
+Als Erstes kommt die Nachbesserung zu sim-79 (nur mit `dock=1` und `clean=1` zusammen) als eigener Commit auf `wip-sim-menue3`, danach sim-75, Punkt 12. 45ed646e gilt weiter zum Weiterbauen, noch nicht zum Veröffentlichen.

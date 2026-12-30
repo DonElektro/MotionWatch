@@ -1,15 +1,15 @@
-Zeit: 31.12. 00:15
-Teil: Roboter-Labor 2 (sim-68)
-Ampel: 🟢
-Prozent: 99
-Macht gerade: Übergabe bereit, Chat-Wechsel
-Fertig: offen, nach dem Wechsel
+Zeit: 31.12. 00:22
+Teil: Bild für MoveEye (sim-79)
+Ampel: 🟡
+Prozent: 95
+Macht gerade: Nachbesserung am Bild für MoveEye
+Fertig: offen, danach kleiner Vorlauf
 Assistenten: 0
-Wartet auf Besitzer: Chat wechseln
+Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
-Danach: Bild für MoveEye ohne Leiste und Hinweise (sim-79), dann Chat-Wechsel, SpaceMouse-Gruppen (sim-76), Welt-Rand und steile Wände (sim-81), Figuren für Besucher (sim-77), Musik und Radio (sim-78), Controller und Dreibein (sim-71, sim-72), Maschinen (sim-74)
-Zusammengefasst: 2
+Danach: Bild für MoveEye, Punkt 12 (sim-75), SpaceMouse-Gruppen (sim-76), Welt-Rand und steile Wände (sim-81), Figuren für Besucher (sim-77), Musik und Radio (sim-78), Controller und Dreibein (sim-71, sim-72), Maschinen (sim-74)
+Zusammengefasst: 0
 Freigabe: übernommen, Nr. sim-61, sim-62, sim-63, sim-64, sim-65, sim-66, sim-67, sim-68, sim-69, sim-70, sim-71, sim-72, sim-73, sim-74, sim-75, sim-76, sim-77, sim-78, sim-79, sim-80, sim-81
 Teile: Start (sim-61) | 100 | 29.12. 14:17
 Teile: Knopf Gamen (sim-62) | 100 | 29.12. 17:29
