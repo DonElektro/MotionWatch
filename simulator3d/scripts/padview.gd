@@ -330,7 +330,9 @@ func overlay_rects() -> Array:
 		_ovl_t = t
 		_ovl_layers = []
 		for l in main.get_tree().root.find_children("*", "CanvasLayer", true, false):
-			if (l as CanvasLayer).get_viewport() == vp and l != _dock_layer:
+			# (a layer far below 0 lies under the buttons and belongs to the 3D picture: the colour mood of farbstimmung.gd is a ColorRect over
+			# the whole window, with it the whole window was copied in, the panel too - Nr. sim-75)
+			if (l as CanvasLayer).get_viewport() == vp and l != _dock_layer and (l as CanvasLayer).layer > -20:
 				_ovl_layers.append(l)
 		_ovl_layers.sort_custom(func(a, b): return (a as CanvasLayer).layer < (b as CanvasLayer).layer)
 	var vs: Vector2 = vp.get_visible_rect().size
