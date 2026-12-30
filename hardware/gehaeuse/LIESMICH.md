@@ -61,7 +61,7 @@
   Farben eines Bauteils als `teil_von`. Druckteile damals unverändert. Befunde (in Beta-3 zum Teil umgesetzt): [Dokumente/Umbauliste_v7_Komponenten.md](Dokumente/Umbauliste_v7_Komponenten.md).
 - **Kabel am Kopf, die sich mitbiegen (30.12.2026):** gerechnet in [Quellcode/beta7/beta7_kabel.py](Quellcode/beta7/beta7_kabel.py) (`--pruefen`), Tabellen und
   Netze in `simulator3d/inhalte/gehaeuse/kabel_v7.json`, gezeichnet im Simulator von `simulator3d/scripts/gehaeuse_kabel.gd` (Test
-  `werkzeuge/gehaeuse_kabel_test.gd`). Nach jedem `--modell` neu rechnen. Mit Regenhaube wird die kurze Schlaufe über ±108° rot.
+  `werkzeuge/werkstatt_kabel_test.gd`). Nach jedem `--modell` neu rechnen. Mit Regenhaube wird die kurze Schlaufe über ±108° rot.
 - **Prüfung (gerechnet):** alle Teile passen aufs X2D-Bett; ohne Regenhaube Kopf FT90M ±140° / ±70° ohne neue Überschneidung gegenüber v6;
   Innenhalter frei von RJ45 / USB-A. K4 (PAM8403) überschneidet das Platinenmodell um 19 mm³: das Modell ist ein 6 mm hoher Kasten, die Platine selbst (1,6 mm) passt.
   Ab Beta-3 meldet `beta7_pruefen.py` auch geerbte Fehler, getrennt nach «NEU» und «SCHON IN V6».

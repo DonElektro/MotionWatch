@@ -1,7 +1,7 @@
 extends SceneTree
 ## Test der biegsamen Kabel am Kamerakopf (Gehäuse v7, gehaeuse-5; simulator3d/scripts/gehaeuse_kabel.gd, Tabellen kabel_v7.json), ohne Bild:
 ## Enden bleiben am Haken und an der Klemme, Schlaufe bleibt gleich lang, nichts springt, rot nur wenn sie zu kurz ist, Dauer.
-##   cd simulator3d && <godot> --headless --path . -s "$PWD/../werkzeuge/gehaeuse_kabel_test.gd"
+##   cd simulator3d && <godot> --headless --path . -s "$PWD/../werkzeuge/werkstatt_kabel_test.gd"
 ## Ende: «Kabel-Test OK» oder «SCRIPT ERROR: Kabel-Test: …» (Exit-Code 0 / 1).
 
 const HAKEN := Vector3(0, -0.046, 0.044)
