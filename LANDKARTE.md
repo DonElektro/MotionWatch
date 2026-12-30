@@ -5740,6 +5740,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `roboter_robi_aufstehen_test.gd` – CI: --fixed-fps 120
 - `roboter_robi_bilder.gd` – Bilder von Robi allein (Aussehen, freigegeben, Nr. robi-1), ohne Labor: kleine Welt mit Boden, eigene SubViewport, echte Physik.
 - `roboter_robi_hoehle_test.gd` – CI: --fixed-fps 60
+- `roboter_robi_labor_flott_test.gd` – CI: --fixed-fps 120
 - `roboter_robi_labor_test.gd` – CI: --fixed-fps 120
 - `roboter_robi_rennen_test.gd` – CI: --fixed-fps 120
 - `roboter_robi_sprung_test.gd` – CI: --fixed-fps 120
