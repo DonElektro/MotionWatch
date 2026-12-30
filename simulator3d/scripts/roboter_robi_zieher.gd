@@ -22,8 +22,12 @@ const BEWEGUNG = preload("res://scripts/roboter_robi_bewegung.gd")
 const MASSE = preload("res://scripts/roboter_robi_masse.gd")
 const AUFSTEHEN = preload("res://scripts/roboter_robi_aufstehen.gd")
 const TICKS := 120                     # Schritte / s, die sein Gleichgewicht braucht (Lite hat sonst 60)
-const V_VOR := 1.0                     # m/s höchstens
+const V_VOR := 0.85                    # m/s höchstens (ohne Wagen 1.0): schneller schaukeln sich Wagen und Schritte auf
 const V_ZURUECK := 0.5
+const ZUG_MAX := 260.0                 # N im Mittel eines Doppelschritts: mehr zieht oder hält er nicht (die Figur 300)
+const LANGSAM := [50.0, 130.0]         # N: zwischen diesen Kräften geht er von V_VOR auf V_UNEBEN zurück
+const KURVE := 0.6                     # rad/s: so eng dreht er noch, dann mit V_UNEBEN
+const HAENGT_S := 0.6                  # s: so lange zieht er an einem Wagen, der nicht folgt, dann bleibt er stehen
 var TAU_F := 0.05                    # s: so glättet er die gemessene Kraft
 const IM_ROBI := 1.0 / 30.0            # 1/kg: so leicht gibt er an der Kupplung nach (für die Feder der Deichsel, sie rechnet implizit)
 const LIEGT_S := 0.6                   # s nach dem Sturz, dann steht er auf
@@ -83,7 +87,6 @@ var _puffer: Array = []
 var _summe := Vector3.ZERO
 var _hang := Vector3.ZERO
 var RATE := 0.45
-var TRAEG := 0.0
 var _nr := 0
 var V_UNEBEN := 0.45
 var WEITSICHT := 1.8
@@ -92,6 +95,9 @@ var SCHNELL := 1.0
 var FENSTER := 1.0
 var N_BECKEN := 0.0
 var N_RUMPF := 0.0
+var haengt := 0.0                      # ≠ 0: der Wagen folgt nicht (Vorzeichen = Richtung), er wartet auf einen anderen Befehl
+var _haengt_t := 0.0
+var _v_mittel := 0.0
 var _seil := Vector3.ZERO              # so weit ist die Kugel noch vom Gurt weg (Ankuppeln)
 var _neu := 3
 
@@ -145,6 +151,8 @@ func _stelle(xf: Transform3D) -> void:
 	f_robi = Vector3.ZERO
 	f_wagen = Vector3.ZERO
 	_seil = Vector3.ZERO
+	haengt = 0.0
+	_haengt_t = 0.0
 	zustand = "steht"
 
 
@@ -212,7 +220,7 @@ func schritt(dt: float) -> void:
 		w.huefte_h = w.kup_h() - _seil.length()
 	match zustand:
 		"steht", "zieht", "kommt":
-			var v := _befehl()
+			var v := _befehl(dt)
 			_nr += 1
 			if _nr % 12 == 0 and v.x > V_UNEBEN:
 				_vorausschauen()
@@ -238,7 +246,7 @@ func schritt(dt: float) -> void:
 	_melden()
 
 
-func _befehl() -> Vector3:
+func _befehl(dt: float) -> Vector3:
 	"""(vor, drehen, seitwärts): the same rules as for the figure (roboter_fahrzeug_wagen.gd _figur_step), slower"""
 	if FREI > 0:
 		return Vector3(w.geh_v, w.geh_wz, 0)
@@ -246,10 +254,22 @@ func _befehl() -> Vector3:
 		return Vector3.ZERO
 	var vt := clampf(w.geh_v, -V_ZURUECK, V_VOR)
 	var wt: float = w.geh_wz
-	if vt > 0.0:
-		vt *= clampf((w.ZUG_MAX - w.zug) / 80.0, 0.0, 1.0)
-	elif vt < 0.0:
-		vt *= clampf((w.ZUG_MAX + w.zug) / 80.0, 0.0, 1.0)
+	var z: float = -gang.kraft.dot(w._vor())                 # N, mean of the last steps: + he pulls, − it pushes him
+	var v_last := lerpf(V_VOR, V_UNEBEN, clampf((absf(z) - LANGSAM[0]) / (LANGSAM[1] - LANGSAM[0]), 0.0, 1.0))
+	var v_kurve := lerpf(V_VOR, V_UNEBEN, clampf(absf(wt) / KURVE, 0.0, 1.0))
+	vt = clampf(vt, -minf(v_last, v_kurve), minf(v_last, v_kurve))
+	vt *= clampf((ZUG_MAX - (z if vt > 0.0 else -z)) / 40.0, 0.0, 1.0)
+	# the wagon does not follow (a step, a wall): he stops instead of pulling until he falls
+	_v_mittel = lerpf(_v_mittel, w.tempo, dt / (0.3 + dt))
+	_haengt_t = _haengt_t + dt if absf(gang.ist_v.x) > 0.1 and absf(_v_mittel) < 0.08 and z * vt > 0.0 and absf(z) > 60.0 else maxf(0.0, _haengt_t - dt)
+	if _haengt_t > HAENGT_S:
+		haengt = signf(vt)
+		_haengt_t = 0.0
+	if haengt != 0.0 and w.geh_v * haengt <= 0.02:
+		haengt = 0.0                                           # another command: he tries again
+	if haengt != 0.0:
+		vt = -haengt * 0.2 if z * haengt > 40.0 else 0.0       # … and steps back until the drawbar is loose
+		wt = 0.0
 	var kn: float = w.knick()
 	if absf(kn) > w.KNICK_MAX and wt * kn > 0.0:
 		wt = 0.0
@@ -268,8 +288,6 @@ func _kraft_kennen(dt: float) -> void:
 	var hang: float = w._gew * fwd.y if w.angekuppelt and not w.wird_angehoben() else 0.0
 	hang *= 1.0 - (w.hilfe_anteil() if hang > 0.0 else w.BREMS_ANTEIL)
 	gang.RATE = RATE
-	if w.angekuppelt:
-		hang += float(w.total_mass) * gang.besch * TRAEG
 	_hang = _hang.lerp(-fwd * hang * SCHNELL, dt / (0.15 + dt))
 	f -= _hang
 	if FENSTER > 0.0:
@@ -349,6 +367,11 @@ func losgelassen() -> void:
 		zustand = "steht"
 
 
+func grund() -> String:
+	"""warum er von selbst stehen geblieben ist"""
+	return "Der Wagen hängt fest oder ist zu schwer" if haengt != 0.0 else gang.grund
+
+
 func info() -> Dictionary:
-	return {"zustand": zustand, "stuerze": stuerze, "phase": str(auf.phase) if auf != null else gang.phase, "grund": gang.grund, "schritte": gang.schritte,
+	return {"zustand": zustand, "stuerze": stuerze, "phase": str(auf.phase) if auf != null else gang.phase, "grund": grund(), "schritte": gang.schritte,
 			"vorlage": snappedf(sicht.versatz.dot(w._vor()), 0.001), "tempo_max": V_VOR, "tempo_zurueck": V_ZURUECK}
