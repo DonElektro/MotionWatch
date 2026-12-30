@@ -377,3 +377,6 @@ sim-64 bis sim-66 sind veröffentlicht, main ist 770b6306. Bitte `wip-sim-labor`
 
 ## 131 · 30.12.2026, 01:05 · STAND: Nachtplan
 sim-67 soll heute Nacht veröffentlicht werden, wenn alles grün ist (Nr. haupt-117), auch der Sprung braucht einen grünen Test. Ist der Sprung unsicher oder weicht etwas vom Plan ab: im FERTIG klar sagen, dann bleibt es bis am Morgen liegen. Vorher kommt Kapitel 8 als Sim 3.153.0 (`real-sim-31530`), es ändert `kit_*`, `geschichten.gd` und die Texte. Nummer macht der Haupt-Chat.
+
+## 132 · 30.12.2026, 01:19 · AUFTRAG: Übergabe von selbst (haupt-119)
+Gilt heute Nacht für dich. Dein Paket ist das FERTIG von sim-67 (sim-68 beginnt erst der neue Chat). Sobald es gemeldet ist, beginnst du nichts Neues und schreibst ohne den Besitzer die Übergabe nach Regel 5.4: zuerst eigene Regelfehler suchen, dann `sim/UEBERGABE.md`, dann «ÜBERGABE BEREIT» in `sim/VON.md`. In `sim/STATUS.md` steht danach genau «Wartet auf Besitzer: Chat wechseln». Rückfragen zur Veröffentlichung beantwortest du weiter, kommt noch etwas dazu, führst du die Übergabe nach. Den Wechsel löst der Besitzer am Morgen aus, du musst dafür nichts anzeigen und niemanden wecken.

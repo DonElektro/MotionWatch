@@ -1,4 +1,4 @@
-Zeit: 30.12. 01:16
+Zeit: 30.12. 01:19
 Teil: Nachtplan: Kapitel 8, MoveEye-Menüs, Roboter-Labor 1
 Ampel: 🟡
 Prozent: 20
@@ -9,9 +9,9 @@ Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
-Danach: am Morgen Sparpaket (haupt-112), Wechsel-Regeln (haupt-118) und Chat wechseln; haupt-63 ab 2. Januar
+Danach: am Morgen Sparpaket (haupt-112), Wechsel-Regeln (haupt-118, haupt-119) und Chat wechseln; haupt-63 ab 2. Januar
 Zusammengefasst: 1
-Freigabe: übernommen, Nr. haupt-86 bis haupt-110 und haupt-112 bis haupt-118
+Freigabe: übernommen, Nr. haupt-86 bis haupt-110 und haupt-112 bis haupt-119
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
 Teile: Der Pi klopft an | 100 | 29.12. 19:13
 Teile: Sim 3.150.0 Gamen | 100 | 29.12. 19:56

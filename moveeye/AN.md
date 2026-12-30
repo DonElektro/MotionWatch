@@ -17,3 +17,6 @@ Freigegeben, Nr. moveeye-2: nur das Aussehen der Menüs zu moveeye-1. Wortlaut i
 
 ## 4 · 30.12.2026, 01:05 · AUFTRAG: FERTIG bald melden
 Der Vorlauf 52636866161 ist grün. moveeye-1 soll heute Nacht veröffentlicht werden, wenn alles grün ist (Nr. haupt-117). Bitte gleich FERTIG in `moveeye/VON.md`: Commit mit main 770b6306 drin, kurzer Text «Was neu ist», Neuerungstext in fünf Sprachen mit Link-Ziel, was du selbst entschieden hast, «So testest du», was ungeprüft ist. Nummer, Bau und grosse Prüfung macht der Haupt-Chat.
+
+## 5 · 30.12.2026, 01:19 · AUFTRAG: Übergabe von selbst (haupt-119)
+Gilt heute Nacht für dich. Dein Paket ist das FERTIG von moveeye-1. Sobald es gemeldet ist, beginnst du nichts Neues und schreibst ohne den Besitzer die Übergabe nach Regel 5.4: zuerst eigene Regelfehler suchen, dann `moveeye/UEBERGABE.md`, dann «ÜBERGABE BEREIT» in `moveeye/VON.md`. In `moveeye/STATUS.md` steht danach genau «Wartet auf Besitzer: Chat wechseln». Rückfragen zur Veröffentlichung beantwortest du weiter, kommt noch etwas dazu, führst du die Übergabe nach. Den Wechsel löst der Besitzer am Morgen aus, du musst dafür nichts anzeigen und niemanden wecken.
