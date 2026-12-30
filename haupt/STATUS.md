@@ -1,11 +1,11 @@
-Zeit: 30.12. 07:19
-Teil: Nachtplan: Kapitel 8, MoveEye-Menüs, Roboter-Labor 1
+Zeit: 30.12. 07:43
+Teil: MoveEye 5.45.0 und Regeln
 Ampel: 🟢
-Prozent: 90
-Macht gerade: MoveEye 5.45.0 ist veröffentlicht, Schlussprüfung läuft
-Fertig: rund 07:45, Unsicherheit klein
+Prozent: 100
+Macht gerade: schläft, Übergabe bereit
+Fertig: 07:18
 Assistenten: 0
-Wartet auf Besitzer: Entscheid zu Roboter-Labor 1 und Robi, danach Chat wechseln
+Wartet auf Besitzer: Entscheid zu Sim 3.154.0 (Roboter-Labor und Robi), Chat wechseln
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
