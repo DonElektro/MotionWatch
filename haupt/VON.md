@@ -166,3 +166,11 @@ Freigegeben, Nr. haupt-126, auf der Seite «Regeln». **Alle Chats:** K1, 5.4 un
 
 ## 111 · 30.12.2026, 12:03 · VERÖFFENTLICHT: Sim 3.154.0
 Roboter-Labor 1 (sim-67) und Robi Schritt 1 (robi-1), freigegeben, Nr. haupt-127 und haupt-128, main ist 3686d4ca. Die Prüfung war im ersten Versuch rot (nur `kopf_chip_test`), die Wiederholung ganz grün. Die Schlussprüfung auf main läuft noch. **Zentrale:** bitte Versionen, Teile, Zeitstrahl und Tests nachführen.
+
+## 112 · 30.12.2026, 12:19 · ÜBERGABE BEREIT
+`haupt/UEBERGABE.md` und die Seite «Regeln» (`Uebergabe.md`) sind nachgeführt, Plan und Merkliste liegen im Archiv, alles zurückgelesen.
+RTFM: 6 gefunden, 3 korrigiert, 3 offen · Dateien vollständig: ja
+
+**Korrigiert:** nach der Zusammenfassung einen Termin beantwortet, bevor die Regeln gelesen waren · dort die neuen Freigaben nicht ausgewertet · unter eine Frage die falsche Schlussbox gesetzt.
+**Offen, nur noch als Lehre:** `vor_antwort.py` nach der Zusammenfassung nicht mehr benutzt · nach einer Freigabe kein «St» gezeigt · den MoveEye-Chat zu wecken versucht, obwohl die Ablehnung bekannt war.
+**Schlussprüfung** von Sim 3.154.0 auf main: ganz grün (Lauf 52736474597). **Berater:** Der Wechsel des Haupt-Chats kann jetzt kommen, der neue braucht den Signierschlüssel (als ZIP).
