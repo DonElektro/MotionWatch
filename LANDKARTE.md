@@ -437,7 +437,7 @@ Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klasse
 
 Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `hx_register`, `is_armed`, `log_event`, `log_quiet`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 2152 Zeilen
+### `000_kopf_aenderungen.py` · 2155 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 - Einstieg (Kopf): Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 - Entscheide (Kopf): Name MoveEye ab 2.96.0, interne Namen bleiben (CLAUDE.md); jede Änderung = neue Version (drei Spuren, 03.11.2026)
@@ -2659,7 +2659,7 @@ Bedienleiste und einklappbarer Kopf (ein gemeinsamer Baustein für jede Web-Seit
 - Themen (CI): programm, web
 - Tests: `werkzeuge/joystick_klappen_test.py`, `werkzeuge/lange_seiten_klappen_test.py`, `werkzeuge/led_punkte_test.py`, `werkzeuge/leiste_test.py`, `werkzeuge/seiten_tempo_test.py`, `werkzeuge/wasdas_zoom_test.py` · Selbsttest `_mwb_selftest`
 
-### `639p_ui_gemeinsam.py` · 3620 Zeilen
+### `639p_ui_gemeinsam.py` · 3678 Zeilen
 gemeinsame Menü-Datei MoveEye ↔ MoveEye Sim (simulator3d/ui_gemeinsam.json, P1 «totale Integration», Besitzer 31.10.2026): Gruppen-IDs, Namen, Symbole, Reihenfolge, Texte der Leiste, geteilte Einstellungen; Selbsttest prüft beide Seiten dagegen.
 - Einstieg (Kopf): UI_GEMEINSAM (simulator3d/ui_gemeinsam.json, von bauen.py eingebettet – nicht von Hand ändern), ui_gem_tr(), ui_gem_gid(), ui_gem_groups(), sim_features(), ui_gem_check()
 - Entscheide (Kopf): eine Einfach/Experte-Wahl, eine Sprache, Auf-/Zuklappen nicht teilen, «Sensoren» → «Zusatzgeräte» (Besitzer 31.10.2026); Unterabschnitte und Gruppen der Einstellungen (06.12.2026); Theme bleibt pro Gerät (01.11.2026)
@@ -3552,7 +3552,7 @@ Animationen (Besitzer 2026-11, leicht, nur CSS / wenige Zeilen) und der CPU-Chip
 - Themen (CI): programm, web
 - Tests: `werkzeuge/direktlink_langsam_test.py`, `werkzeuge/einst_karten_test.py`, `werkzeuge/entwickler_kopie_test.py`, `werkzeuge/favoriten_test.py`, `werkzeuge/fenster_test.py`, `werkzeuge/flipper_test.py`, `werkzeuge/glut_test.py`, `werkzeuge/kacheln_fenster_test.py`, `werkzeuge/kamera_drehen_test.py`, `werkzeuge/karten_test.py`, `werkzeuge/lange_seiten_klappen_test.py`, `werkzeuge/leiste_test.py` … (+17) · Selbsttest `ms_selftest`
 
-### `639zzzh_homepage.py` · 1972 Zeilen
+### `639zzzh_homepage.py` · 1974 Zeilen
 «🌐 Homepage» (Einstellungen › System & Updates › Entwickler, nur der Admin, ab 19.12.2026 – vorher Mehr → Homepage): die öffentlichen Seiten des Besitzers auf seinen Webspace hochladen – Startseite, Handy-Funkgerät (Funk/), Simulator im Browser (Sim/, Release-Asset sim-web.zip, signiert) und die Test-Seite; nur Geändertes, im Hintergrund, nie während eines Alarms; danach jede öffentliche Adresse…
 - Einstieg (Kopf): _639zzzh_homepage_routes() (ROUTE_HOOKS: /api/homepage (POST), /homepage), hp_quiet(), hp_action(), hp_index_html(), HpErr
 - Entscheide (Kopf): MoveEye lädt die öffentlichen Seiten selbst auf den Webspace (Besitzer 14.11.2026); Startseite noch nicht, Simulator und Funk ja (15.11.2026); Roboter-Labor als eigene Seite (Besitzer 28.11.2026); Spiele auf der Homepage selbst, kein Link zum Raspberry Pi (Besitzer 22.12.2026)
@@ -5342,10 +5342,12 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `games/MoveEye_Spiele_GS1_28.zip`
 - `games/MoveEye_Spiele_GS1_29.zip`
 - `games/MoveEye_Spiele_GS1_30.zip`
+- `games/MoveEye_Spiele_GS1_31.zip`
 - `games/MoveEye_Spiele_Web.zip`
 - `games/MoveEye_Spiele_Web_GS1_28.zip`
 - `games/MoveEye_Spiele_Web_GS1_29.zip`
 - `games/MoveEye_Spiele_Web_GS1_30.zip`
+- `games/MoveEye_Spiele_Web_GS1_31.zip`
 - `games/gipfeltreffen/` (3 Einträge)
 - `games/kacheltexte.json`
 - `games/schach/` (11 Einträge)

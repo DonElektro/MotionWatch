@@ -1402,6 +1402,64 @@ false
 },
 "neu_punkte":{
 "moveeye":{
+"5.46.0":{
+"punkte":[
+{
+"id":"pifach",
+"ziel":{
+"seite":"/settings"
+},
+"name":{
+"de":"Einstellungen am Pi: Fach «Ausgeschaltet»",
+"en":"Settings on the Pi: drawer «Switched off»",
+"fr":"Réglages sur le Pi : tiroir «Désactivés»",
+"it":"Impostazioni sul Pi: cassetto «Spenti»",
+"rm":"Parameters sin il Pi: truclet «Deactivads»"
+},
+"text":{
+"de":"Was aus ist, liegt im Fach «Ausgeschaltet», wie auf der Webseite. «Nochmals prüfen» löst keinen Voralarm mehr aus.",
+"en":"What is off lies in the drawer «Switched off», like on the web page. «Check again» no longer causes a pre-alarm.",
+"fr":"Ce qui est désactivé se trouve dans le tiroir «Désactivés», comme sur la page web. La nouvelle vérification du feu ne déclenche plus de pré-alarme.",
+"it":"Ciò che è spento sta nel cassetto «Spenti», come sulla pagina web. Il nuovo controllo del fuoco non causa più un preallarme.",
+"rm":"Tge ch’è deactivà è en il truclet «Deactivads», sco sin la pagina web. La nova controlla dal fieu na chaschuna nagin prealarm pli."
+},
+"link":{
+"de":"Zu den Einstellungen ›",
+"en":"To the settings ›",
+"fr":"Vers les réglages ›",
+"it":"Alle impostazioni ›",
+"rm":"Tar ils parameters ›"
+}
+},
+{
+"id":"spurlosleiter",
+"ziel":{
+"seite":"/party"
+},
+"name":{
+"de":"Spurlos: Das iPad führt durch das Spiel",
+"en":"Without a Trace: the iPad leads the game",
+"fr":"Sans laisser de trace : l’iPad guide la partie",
+"it":"Senza traccia: l’iPad guida il gioco",
+"rm":"Senza fastiz: l’iPad maina tras il gieu"
+},
+"text":{
+"de":"«Dieses Gerät führt das Spiel» antippen, Handys scannen, Laterne Funzel erklärt alles, auf Wunsch mit Stimme. In der Spielecke einmal «Installieren / aktualisieren» antippen.",
+"en":"Tap «Dieses Gerät führt das Spiel», scan with the phones, the lantern Funzel explains everything, with a voice if you like (in German). In the game corner, tap «Install / update» once.",
+"fr":"Toucher «Dieses Gerät führt das Spiel», scanner avec les téléphones, la lanterne Funzel explique tout, avec voix si l’on veut (en allemand). Dans le coin jeux, toucher une fois «Installer / mettre à jour».",
+"it":"Toccare «Dieses Gerät führt das Spiel», scansionare con i telefoni, la lanterna Funzel spiega tutto, se si vuole anche a voce (in tedesco). Nell’angolo giochi toccare una volta «Installa / aggiorna».",
+"rm":"Tutgar «Dieses Gerät führt das Spiel», scannar cun ils telefonins, la latern Funzel explitgescha tut, sin giavisch cun vusch (en tudestg). En il chantun da gieus tutgar ina giada «Installar / actualisar»."
+},
+"link":{
+"de":"Zur Spielecke ›",
+"en":"To the game corner ›",
+"fr":"Vers le coin jeux ›",
+"it":"All’angolo giochi ›",
+"rm":"Tar il chantun da gieus ›"
+}
+}
+]
+},
 "5.45.0":{
 "punkte":[
 {
