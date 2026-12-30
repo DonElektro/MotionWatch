@@ -1,70 +1,208 @@
 extends RefCounted
-var m
-var ablauf := {}
-var liste := []
+## Roboter-Labor «Robi»: nach einem Sturz selbst aufstehen (roboter_robi_modell.gd, freigegeben, Nr. robi-1).
+## Nur mit den Antrieben und dem Bodenkontakt; hier wird keine Kraft auf einen Körper gegeben, nur Winkel-Ziele und Bein-Momente.
+##
+## Zustandsfolge (phase = kurzer Text für die Anzeige):
+##   «schützt sich»  alle Beine «lage», Arme und Knie angezogen, bis er ruhig liegt
+##   «dreht sich»    aus Rücken- oder Seitenlage auf den Bauch: oberes Bein und oberer Arm schwingen hinüber (FOLGEN ruecken / seite)
+##   «stützt sich» … Bauch -> Knie unter den Rumpf, Hände stemmen -> Gewicht nach hinten über die Zehen -> Hocke (FOLGE bauch)
+##   «richtet sich auf» sobald beide Sohlen flach stehen und der Schwerpunkt darüber liegt (_bereit): die Beine geben Momente wie im
+##                   Stand (gleiche Rechnung wie roboter_robi_bewegung.gd), der Schwerpunkt steigt langsam auf Stehhöhe
+##   Misslingt ein Schritt (falsche Lage, umgekippt, Zeit um), beginnt er von vorn, höchstens VERSUCHE mal, dann «gescheitert».
+## Benutzung: start(), dann jeden Physik-Schritt step(dt) statt bewegung.step(dt), danach modell.step(dt); wenn «fertig»:
+## uebergib(bewegung), ab dann wieder bewegung.step(dt).
+##
+## FOLGEN: Haltungen als Winkel-Ziele (°): [Name, Dauer s, Pause s, darf früher aufrichten, Ziele]. Gefunden mit einem Suchlauf in der
+## gleichen Physik (Evolutionsstrategie), nicht aus einer fremden Bewegung. Kennungen ohne Seite gelten für beide Seiten gespiegelt
+## (+ = nach aussen bei hz, hx, fn, sz, hd); «+» = Seite, zu der er rollt (richt), «-» = die andere.
+
+const G := 9.81
+const VERSUCHE := 4
+const FOLGEN := {
+	"ruecken": [
+		["liegen", 0.60, 0.40, false, {"hy": 40, "kn": -60, "tk": 0, "tz": 0, "sk": 20, "el": 30, "sx": 10, "hx": 0, "hz": 0, "fk": 0, "sz": 0}],
+		["holen", 0.86, 0.00, false, {"el-": 59.1, "hx-": 42.1, "hy+": 22.6, "hy-": 67.2, "hz-": -7.2, "kn+": -60.1, "kn-": -49.1, "sk+": 13.1, "sk-": -45.5, "sx+": 107.3, "sx-": 53.0, "tk": -40.0, "tz": -3.6}],
+		["schwung", 0.86, 0.10, false, {"el-": 1.8, "hx-": 24.7, "hy+": -45.7, "hy-": 76.3, "hz-": -8.2, "kn+": -51.5, "kn-": -18.6, "sk-": 96.0, "sx-": -0.0, "tk": -18.3, "tz": 41.2}],
+		["rollen", 0.38, 0.20, false, {"el-": 41.7, "hx-": 16.0, "hy+": -48.1, "hy-": 38.0, "hz-": 2.7, "kn+": -103.7, "kn-": -53.9, "sk-": 95.4, "sx-": 23.4, "tk": 1.1, "tz": 42.4}],
+		["bauch", 0.60, 0.60, false, {"hy": 0, "kn": -20, "tk": 0, "tz": 0, "sk": 0, "el": 20, "sx": 145, "fk": -30, "hz": 0, "hx": 0}],
+	],
+	"bauch": [
+		["liegen", 0.80, 0.20, false, {"ah": 30.0, "el": 20.0, "fk": -30.0, "hx": 0.0, "hy": 0.0, "hz": 0.0, "kn": -20.0, "sk": 0.0, "sx": 145.0, "sz": 0.0, "tk": 0.0, "tz": 0.0}],
+		["knie vor", 1.91, 0.20, false, {"el": 66.6, "fk": -9.4, "hy": 113.9, "kn": -95.0, "sk": -16.9, "tk": -42.8}],
+		["sitz", 1.42, 0.30, true, {"el": 71.4, "fk": 19.1, "hy": 71.6, "kn": -131.0, "sk": -48.2, "tk": -41.1}],
+		["hoch", 1.29, 0.10, true, {"el": 25.3, "fk": 37.1, "hy": 117.4, "kn": -108.0, "sk": -39.3, "tk": -55.6}],
+		["zurueck", 1.75, 0.10, true, {"el": 64.4, "fk": 34.4, "hy": 56.9, "kn": -110.3, "sk": 25.6, "sx": 121.3, "tk": -52.5}],
+		["hocke", 0.68, 0.00, true, {"el": 8.0, "fk": 35.4, "hy": 105.4, "kn": -134.0, "sk": 70.1, "sx": 132.2, "tk": -54.7}],
+	],
+}
+const SCHUTZ := {"hy": 50.0, "kn": -75.0, "hz": 0.0, "hx": 5.0, "fk": 0.0, "fn": 0.0, "tz": 0.0, "tk": -20.0, "sk": 35.0, "sx": 15.0,
+		"sz": 0.0, "el": 70.0, "hd": 0.0, "ay": 0.0, "ah": 0.0}
+const SPIEGEL := ["hz", "hx", "fn", "sz", "hd"]                 # Achsen, die links und rechts umgekehrt drehen
+const BEIDE := ["hz", "hx", "hy", "kn", "fk", "fn", "sk", "sx", "sz", "el", "hd"]
+
+var m                                  # roboter_robi_modell.gd
+var fertig := false
+var gescheitert := false
+var phase := ""
+var versuch := 0
+var lage_start := ""                   # erkannte Lage beim letzten Versuch
+var art := ""                          # schutz | folge | richten
+var folgen := FOLGEN                   # austauschbar für den Suchlauf
+var folge: Array = []
 var i := 0
 var t := 0.0
-var von := {}
-var phase := ""
-var fertig := false
-var richt := 1
-var gescheitert := false
-const SPIEGEL := ["hz", "hx", "fn", "sz", "hd"]
-const BEIDE := ["hz", "hx", "hy", "kn", "fk", "fn", "sk", "sx", "sz", "el", "hd"]
+var ruhig := 0.0
+var richt := 1                         # Seite, zu der er rollt (1 = rechts)
+var von := {}                          # Winkel-Ziele am Anfang des Schritts
+var yaw := 0.0
+var hoehe := 0.4
+var h_voll := 0.98                     # Schwerpunkt im Stand
+var tempo := 0.30                      # m/s beim Aufrichten
+var info := {}
+var meldungen := []                    # Verlauf für Test und Fehlersuche
+
+
 func _init(modell) -> void:
 	m = modell
-func lage() -> String:
-	var R: Basis = m.frame_of(m.rumpf).basis
-	if absf(R.z.y) > 0.75:
-		return "seite"
-	return "ruecken" if R.x.y > 0 else "bauch"
+
+
 func start() -> void:
-	for s in m.bein:
-		m.bein[s]["art"] = "lage"
-	i = -1
-	_weiter()
-func _weiter() -> void:
-	i += 1
-	t = 0.0
-	von = {}
-	for sv in m.servos:
-		von[sv["id"]] = float(sv["target"]) if i > 0 else float(sv["angle"])
-	if i < liste.size():
-		phase = liste[i]["n"]
-	else:
-		fertig = true
+	fertig = false
+	gescheitert = false
+	versuch = 0
+	meldungen = []
+	_schutz()
+
+
+func lage() -> String:
+	"""bauch | ruecken | seite (from the trunk)"""
+	var R: Basis = m.frame_of(m.rumpf).basis
+	if absf(R.z.y) > 0.72:
+		return "seite"
+	return "ruecken" if R.x.y > 0.0 else "bauch"
+
+
 func step(dt: float) -> void:
-	if fertig:
-		_richten(dt)
+	if fertig or gescheitert:
 		return
 	t += dt
-	var q: Dictionary = liste[i]
-	if q.has("auf"):
-		if not richtet:
-			richt_start()
-		_richten(dt)
+	match art:
+		"schutz":
+			_ziele(SCHUTZ, clampf(t / 0.35, 0.0, 1.0))
+			ruhig = ruhig + dt if m.com_tempo().length() < 0.12 else 0.0
+			if (ruhig > 0.25 and t > 0.5) or t > 3.0:
+				_beginne()
+		"folge":
+			_folge()
+		"richten":
+			_richten(dt)
+
+
+func uebergib(b) -> void:
+	"""hands over to the balance (roboter_robi_bewegung.gd) - with its own method when it has one"""
+	if b.has_method("uebernimm"):
+		b.uebernimm()
 		return
-	var a := clampf(t / float(q["t"]), 0, 1)
-	a = a * a * (3 - 2 * a)
-	for k in q["p"]:
-		var w := float(q["p"][k])
+	# --- eigene kleine Übergabe, bis bewegung.uebernimm() da ist ---
+	b.phase = "stand"
+	b.t = 0.0
+	b.gehen = false
+	b.soll_v = Vector3.ZERO
+	b.umgefallen = false
+	b.yaw = yaw
+
+
+# ---- Ablauf -----------------------------------------------------------------------------------------------------------------
+func _merke_ziele(ist := false) -> void:
+	von = {}
+	for sv in m.servos:
+		von[sv["id"]] = float(sv["angle"] if ist else sv["target"])
+
+
+func _schutz() -> void:
+	art = "schutz"
+	phase = "schützt sich"
+	t = 0.0
+	ruhig = 0.0
+	for s in m.bein:
+		m.bein[s]["art"] = "lage"
+	m.read_angles()
+	_merke_ziele(true)
+
+
+func _misslungen(warum: String) -> void:
+	meldungen.append("%d: %s" % [versuch, warum])
+	if versuch >= VERSUCHE:
+		gescheitert = true
+		phase = "kommt nicht hoch"
+		return
+	_schutz()
+
+
+func _beginne() -> void:
+	"""he lies still: which way up?"""
+	versuch += 1
+	lage_start = lage()
+	meldungen.append("%d: %s" % [versuch, lage_start])
+	var z: float = m.frame_of(m.rumpf).basis.z.y
+	richt = 1 if z < 0.0 else -1                               # zur tieferen Seite
+	if lage_start == "ruecken" and versuch % 2 == 0 and absf(z) < 0.3:
+		richt = -richt                                         # zweiter Versuch: andere Seite
+	_starte_folge(lage_start if folgen.has(lage_start) else "ruecken")
+
+
+func _starte_folge(welche: String) -> void:
+	art = "folge"
+	folge = folgen[welche]
+	i = 0
+	t = 0.0
+	phase = folge[0][0]
+	_merke_ziele()
+
+
+func _folge() -> void:
+	var q: Array = folge[i]
+	_ziele(q[4], clampf(t / float(q[1]), 0.0, 1.0))
+	if q[3] and _bereit():
+		_beginne_richten()
+		return
+	if t < float(q[1]) + float(q[2]):
+		return
+	i += 1
+	t = 0.0
+	_merke_ziele()
+	if i < folge.size():
+		phase = folge[i][0]
+	elif folge == folgen["bauch"]:
+		_misslungen("Hocke nicht erreicht")
+	elif lage() == "bauch":
+		_starte_folge("bauch")
+	else:
+		_misslungen("liegt nicht auf dem Bauch")
+
+
+func _ziele(p: Dictionary, a: float) -> void:
+	a = a * a * (3.0 - 2.0 * a)
+	for k in p:
+		var w := float(p[k])
 		var kk: String = k
-		var se := [-1, 1]
+		var seiten := [-1, 1]
 		if kk.ends_with("+") or kk.ends_with("-"):
-			se = [richt if kk.ends_with("+") else -richt]
+			seiten = [richt if kk.ends_with("+") else -richt]
 			kk = kk.left(-1)
 		if kk in BEIDE:
-			for s in se:
+			for s in seiten:
 				_z(kk + ("l" if s < 0 else "r"), w * (-s if kk in SPIEGEL else 1), a)
 		else:
 			_z(kk, w * (richt if kk in ["tz", "ay"] else 1), a)
-	if q.has("b") and _bereit():
-		while not liste[i].has("auf"):
-			i += 1
-		return
-	if t >= float(q["t"]) + float(q.get("w", 0.3)):
-		_weiter()
+
+
+func _z(id: String, w: float, a: float) -> void:
+	m.set_target(id, lerpf(von[id], w, a))
+
+
 func _bereit() -> bool:
+	"""both soles flat on the ground and the capture point over them"""
 	if not (m.fuss_kontakt(-1) and m.fuss_kontakt(1)):
 		return false
 	var o := []
@@ -76,33 +214,30 @@ func _bereit() -> bool:
 	var h: float = c.y - minf(o[0].y, o[1].y)
 	var xi := flach(c) + flach(m.com_tempo()) / sqrt(G / maxf(h, 0.3)) - flach(o[0] + o[1]) * 0.5
 	return h > 0.35 and xi.length() < 0.08
-func _z(id: String, w: float, a: float) -> void:
-	m.set_target(id, lerpf(von[id], w, a))
 
-# ---- Aufrichten
-const G := 9.81
-var richtet := false
-var yaw := 0.0
-var hoehe := 0.4
-var h_voll := 0.985
-var tempo := 0.30
-var mitte := Vector3.ZERO
-var info := {}
-static func flach(v: Vector3) -> Vector3:
-	return Vector3(v.x, 0, v.z)
-func sohle(s: int) -> Vector3:
-	return m.fuss_xf(s) * Vector3((m.u("fuss_vorne") - m.u("fuss_hinten")) * 0.5, -m.u("fuss_hoehe"), 0)
-func richt_start() -> void:
-	richtet = true
+
+# ---- Aufrichten ---------------------------------------------------------------------------------------------------------------
+func _beginne_richten() -> void:
+	art = "richten"
+	phase = "richtet sich auf"
 	t = 0.0
+	ruhig = 0.0
 	for s in [-1, 1]:
 		m.bein[s]["art"] = "moment"
 	var x: Vector3 = flach(m.frame_of(m.becken).basis.x)
 	yaw = atan2(-x.z, x.x)
 	hoehe = m.com().y - minf(sohle(-1).y, sohle(1).y)
-	von = {}
-	for sv in m.servos:
-		von[sv["id"]] = float(sv["target"])
+	_merke_ziele()
+
+
+static func flach(v: Vector3) -> Vector3:
+	return Vector3(v.x, 0, v.z)
+
+
+func sohle(s: int) -> Vector3:
+	return m.fuss_xf(s) * Vector3((m.u("fuss_vorne") - m.u("fuss_hinten")) * 0.5, -m.u("fuss_hoehe"), 0)
+
+
 func _in_sohle(s: int, q: Vector3, rand := 0.012) -> Vector3:
 	var F: Transform3D = m.fuss_xf(s)
 	var o := sohle(s)
@@ -112,8 +247,10 @@ func _in_sohle(s: int, q: Vector3, rand := 0.012) -> Vector3:
 	var lx: float = (m.u("fuss_vorne") + m.u("fuss_hinten")) * 0.5 - rand
 	var lz: float = m.u("fuss_breite") * 0.5 - rand
 	return o + x * clampf(d.dot(x), -lx, lx) + z * clampf(d.dot(z), -lz, lz)
+
+
 func _richten(dt: float) -> void:
-	t += dt
+	"""the legs give torques (balance as in the stand); the centre of mass rises to the standing height"""
 	var c: Vector3 = m.com()
 	var v: Vector3 = m.com_tempo()
 	var P: Transform3D = m.frame_of(m.becken)
@@ -121,7 +258,7 @@ func _richten(dt: float) -> void:
 	var boden := minf(sohle(-1).y, sohle(1).y)
 	var A := flach(sohle(-1))
 	var B := flach(sohle(1))
-	mitte = (A + B) * 0.5
+	var mitte := (A + B) * 0.5
 	var h := c.y - boden
 	var w := sqrt(G / maxf(h, 0.3))
 	var xi := flach(c) + flach(v) / w
@@ -165,7 +302,17 @@ func _richten(dt: float) -> void:
 	f.y = fz
 	for s in [-1, 1]:
 		_momente(s, f * float(last[s]), pf[s], Mo.y * float(last[s]))
+	if h < 0.33 or (xi - mitte).length() > 0.45 or P.basis.y.y < 0.2 or t > 9.0:
+		_misslungen("beim Aufrichten gekippt" if t <= 9.0 else "Aufrichten dauert zu lange")
+		return
+	ruhig = ruhig + dt if h > h_voll - 0.03 and v.length() < 0.06 and P.basis.y.y > 0.98 else 0.0
+	if ruhig > 0.4:
+		fertig = true
+		phase = "steht"
+		meldungen.append("%d: steht" % versuch)
 	info = {"xi": xi - mitte, "h": h, "neig": rad_to_deg(asin(clampf(P.basis.x.y, -1, 1)))}
+
+
 func _momente(s: int, f: Vector3, wo: Vector3, my: float) -> void:
 	var L: Dictionary = m.bein[s]
 	var kr := f
