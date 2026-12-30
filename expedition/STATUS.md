@@ -1,9 +1,9 @@
-Zeit: 30.12. 20:27
+Zeit: 30.12. 21:16
 Teil: Expedition, Aufträge 1 bis 6
 Ampel: 🟡
 Prozent: 80
 Macht gerade: alle sechs Aufträge fahrbar, Einbau wartet auf sim-68
-Fertig: 30.12. 23:00 bis 31.12. 01:30, Unsicherheit mittel, hängt an sim-68
+Fertig: 31.12. 00:15 bis 03:00, Unsicherheit gross, hängt an sim-68
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
