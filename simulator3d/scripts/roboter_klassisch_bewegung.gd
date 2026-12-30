@@ -180,7 +180,7 @@ func koennen() -> Dictionary:
 	"""ein Absatz bis KLETTERT; liegen vor ihm lauter Stufen, jede höchstens so hoch, dann den ganzen Fels hinauf"""
 	if m == null or m.n() != 3 or kletter_aus:
 		return super.koennen()
-	return {"klettert": 3.0 if _kletterer().kletterbar(Vector3(0, 1, 0)) else SECHS.KLETTERT}
+	return {"klettert": 3.0 if _kletterer().kletterbar(Vector3(0, 1, 0)) else kletter.sicher}
 
 
 func koennen_abstand(art: String, hindernis: Dictionary) -> float:

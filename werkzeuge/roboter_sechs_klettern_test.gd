@@ -3,7 +3,7 @@ extends SceneTree
 ## Test «Roboter-Labor: der Sechsbeiner klettert steile Felsen hinauf» (Nr. sim-68, 30.12.2026), im echten Labor, ohne Bild.
 ## Die Felsen stellt der Test selbst auf (weit weg von den Bahnen des Labors), so gross wie der Roboter (1 ×, 2 ×, 4 ×).
 ##   cd simulator3d && <godot> --headless --fixed-fps 120 --path . -s "$PWD/../werkzeuge/roboter_sechs_klettern_test.gd" [-- --nur hang,fels]
-## Messen statt prüfen: -- --mess hang:38:1 --mess fels:45:1 --mess absatz:0.20:4 [--laeufe 6] [--ohne] [--kraftlos] [--spur]
+## Messen statt prüfen: -- --mess hang:38:1 --mess fels:45:1 --mess absatz:0.20:4 --mess fels:45:1:7 (anderer Fels) [--laeufe 6] [--ohne] [--hoeher] [--kraftlos] [--spur]
 ##   (--ohne: das Klettern ist abgeschaltet, --kraftlos: ohne Power-Mode)
 ## Ende: «RoboterSechsKlettern-Test OK» oder «SCRIPT ERROR: RoboterSechsKlettern-Test: …» (Exit-Code 0 / 1).
 
@@ -18,6 +18,8 @@ var fels: Node3D
 var ohne := false
 var kraftlos := false
 var spur := false
+var fels_lang := 0.0
+var saat := 6806                        # welcher Fels (Zufallszahl für die Stufen)
 
 
 func _initialize() -> void:
@@ -71,9 +73,11 @@ func bauen(art: String, wert: float, s: float) -> Dictionary:
 	var br := 1.0 * s
 	_quader(Vector3(-3.0 * s, -0.5 * s, -br), Vector3(0.05 * s, 0.0, br))
 	var hoch := OBEN * s
+	fels_lang = 0.0
 	match art:
 		"hang":
 			var L := hoch / tan(deg_to_rad(wert))
+			fels_lang = L
 			var f := ConvexPolygonShape3D.new()
 			var pts := PackedVector3Array()
 			for z in [-br, br]:
@@ -83,7 +87,7 @@ func bauen(art: String, wert: float, s: float) -> Dictionary:
 			_quader(Vector3(L - 0.001 * s, -0.5 * s, -br), Vector3(L + 2.5 * s, hoch, br))
 		"fels":
 			var rng := RandomNumberGenerator.new()
-			rng.seed = 6806
+			rng.seed = saat
 			var L := 0.0
 			for k in range(-4, 5):                      # neun Säulen nebeneinander, jede mit eigenen Stufen
 				var x := 0.0
@@ -104,11 +108,12 @@ func bauen(art: String, wert: float, s: float) -> Dictionary:
 					_koerper(f, Transform3D(B, Vector3(x, y, k * bz) + B * Vector3(0.8 * s, -0.3 * s, 0)))
 					x += t
 				L = maxf(L, x)
+			fels_lang = L
 			_quader(Vector3(L, -0.5 * s, -br), Vector3(L + 2.5 * s, hoch, br))
 		"absatz":
 			hoch = wert * s
 			_quader(Vector3(0, -0.5 * s, -br), Vector3(3.0 * s, hoch, br))
-	return {"oben": hoch}
+	return {"oben": hoch, "lang": fels_lang / s}
 
 
 # ---- ein Lauf ------------------------------------------------------------------------------------------------------------------------
@@ -123,7 +128,7 @@ func hinstellen(s: float, k: int, ab := 0.55) -> void:
 	await warte(0.6 * sqrt(s))
 
 
-func lauf(art: String, wert: float, s: float, k: int, sek := 45.0) -> Dictionary:
+func lauf(art: String, wert: float, s: float, k: int) -> Dictionary:
 	"""-> {oben: ist er oben, t (Sekunden), hoch (m, 1 ×), kipp (grösste Neigung gegen den Hang, °)}"""
 	var info := bauen(art, wert, s)
 	await hinstellen(s, k)
@@ -137,7 +142,7 @@ func lauf(art: String, wert: float, s: float, k: int, sek := 45.0) -> Dictionary
 	var auf := false
 	lab.start_gang("auto")
 	var n := 0
-	var bis := int(sek * 120.0 * sqrt(s))
+	var bis := int((35.0 + float(info["lang"]) * 20.0) * 120.0 * sqrt(s))
 	var hoechst := 0.0
 	var um := false
 	var letzt: float = lab.model.body_xf().origin.x / s
@@ -208,6 +213,9 @@ func _lauf() -> void:
 	spur = "--spur" in a
 	if ohne and "kletter_aus" in lab.bew:
 		lab.bew.kletter_aus = true
+	elif "--hoeher" in a:
+		lab.bew.koennen()
+		lab.bew.kletter.sicher = 0.40                  # (beim Messen: auch versuchen, was er nicht sicher schafft)
 	var laeufe := 6
 	var mess := []
 	for i in range(a.size() - 1):
@@ -221,6 +229,7 @@ func _lauf() -> void:
 		for e in mess:
 			var t: PackedStringArray = str(e).split(":")
 			var s := float(t[2])
+			saat = int(t[3]) if t.size() > 3 else 6806
 			if lab.groesse != s:
 				lab.set_groesse(s)
 			var r: Dictionary = await sechsmal(t[0], float(t[1]), s, laeufe)

@@ -29,6 +29,7 @@ const FOLGE := [[2, -1], [0, 1], [1, -1], [1, 1], [2, 1], [0, -1]]      # wer be
 var m
 var b                                  # roboter_klassisch_bewegung.gd
 var an := false
+var sicher := KLETTERT                 # (beim Messen höher gestellt)
 var auftrag := false                   # Auto-Power hat ihn geschickt: allein hinauf bis oben
 var auftrag_hoch := 0.0
 var teil := "halt"                     # halt | hub
@@ -103,7 +104,7 @@ func steil(want: Vector3) -> bool:
 func kletterbar(want: Vector3) -> bool:
 	"""Felsstufen im Blick (1.2 m), und keine ist höher, als er sicher schafft"""
 	var e := _stufig(want, 56)
-	return e[0] and float(e[1]) <= KLETTERT + 0.005
+	return e[0] and float(e[1]) <= sicher + 0.005
 
 
 func _stufig(want: Vector3, n: int) -> Array:
