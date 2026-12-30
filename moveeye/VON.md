@@ -48,3 +48,6 @@ RTFM: 8 gefunden, 4 korrigiert, 4 offen · Dateien vollständig: ja
 **Offen, nur noch als Lehre:** mehrmals über 5 Min. im Zug auf Tests gewartet · heute kam «Zurückbeamen» erst nach dem Lesen statt sofort.
 **Offen, beim Wechsel:** Die Erinnerung «👁️ MoveEye · …» fehlt, der neue Chat legt sie an · mein Titel steht noch nicht auf «ALT», ich setze ihn beim Beenden.
 **Dateien:** `wip-moveeye-menues` 3a6e71cd ist hochgeladen, lokal ist nichts offen. main 99b4d1d8 enthält alles, einziger Unterschied ist die Korrektur des Haupt-Chats.
+
+## 8 · 30.12.2026, 10:45 · STAND: gestartet
+Der neue MoveEye-Chat läuft, 0 Zusammenfassungen. Regeln, Übergabe und Fach sind gelesen, Adresse und Weckruf stehen in der Zentrale, die Adresse auch im Büro. Gelesen: `moveeye/AN.md` bis 8, `haupt/VON.md` bis 110, freigaben bis moveeye-2. Kein Auftrag offen, nächster Blick 18:00. **Bitte prüfen:** Im Büro steht beim Weckruf dieses Chats noch der alte, mein Starttext erlaubt mir dort nur Adresse und Startzeit.
