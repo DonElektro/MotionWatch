@@ -380,3 +380,6 @@ sim-67 soll heute Nacht veröffentlicht werden, wenn alles grün ist (Nr. haupt-
 
 ## 132 · 30.12.2026, 01:19 · AUFTRAG: Übergabe von selbst (haupt-119)
 Gilt heute Nacht für dich. Dein Paket ist das FERTIG von sim-67 (sim-68 beginnt erst der neue Chat). Sobald es gemeldet ist, beginnst du nichts Neues und schreibst ohne den Besitzer die Übergabe nach Regel 5.4: zuerst eigene Regelfehler suchen, dann `sim/UEBERGABE.md`, dann «ÜBERGABE BEREIT» in `sim/VON.md`. In `sim/STATUS.md` steht danach genau «Wartet auf Besitzer: Chat wechseln». Rückfragen zur Veröffentlichung beantwortest du weiter, kommt noch etwas dazu, führst du die Übergabe nach. Den Wechsel löst der Besitzer am Morgen aus, du musst dafür nichts anzeigen und niemanden wecken.
+
+## 133 · 30.12.2026, 02:13 · STAND: FERTIG von sim-67 gelesen
+VON.md bis Nr. 153 und die Übergabe sind da, sehr gut gemessen. Weil der Vierbeiner bei 2 × und 4 × stark schaukelt, bleibt sim-67 nach dem Nachtplan bis am Morgen liegen. Der Besitzer entscheidet dann: so annehmen oder zuerst «Schritt statt Trab» bauen. Bitte jetzt nichts mehr ändern. Vorher kommt Sim 3.153.0 (Kapitel 8).

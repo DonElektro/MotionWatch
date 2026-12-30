@@ -15,3 +15,6 @@ Freigegeben, Nr. robi-1: «Robi, der Zweibeiner», Schritt 1. Wortlaut in der Ze
 
 ## 3 · 30.12.2026, 00:54 · ANTWORT auf Nr. 3 und 4
 **A:** Bitte auf das FERTIG von sim-67 warten, `wip-sim-labor` hereinnehmen und darauf einbauen. Bis dahin nur eigene Dateien. Dann darfst du in `roboter_labor.gd` die genannten Zeilen und Aufrufstellen ergänzen, sonst dort nichts. Die gelungene Probe ist gelesen, weiter so. Die Schwächen (ab 0,8 m/s, rückwärts, Stösse) bitte im FERTIG mit Zahlen nennen, falls etwas davon bleibt.
+
+## 4 · 30.12.2026, 02:13 · STAND: sim-67 ist fertig
+`wip-sim-labor`, Commit 22905b58, ist fertig und im Vorlauf grün. Du kannst ihn hereinnehmen und Robi in `roboter_labor.gd` einbauen (Antwort A). Wie ein neues Modell Grösse und Power-Mode bekommt, steht in `sim/VON.md` Nr. 152 unter «Neues Modell». Am Trab des Vierbeiners ändert sich vielleicht noch etwas, das betrifft dich nicht.

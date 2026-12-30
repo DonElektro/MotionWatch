@@ -1,4 +1,4 @@
-Zeit: 30.12. 02:12
+Zeit: 30.12. 02:13
 Teil: Nachtplan: Kapitel 8, MoveEye-Menüs, Roboter-Labor 1
 Ampel: 🟡
 Prozent: 60
@@ -9,9 +9,9 @@ Wartet auf Besitzer: im Haupt-Chat Freigabe tippen: Sim 3.153.0 nach der Korrekt
 Problem: Paketbau von Sim 3.153.0 war rot (17 statt 16 Dateien), behoben, wird neu geprüft
 Modell: Opus 5.6
 Modus: Auto
-Danach: am Morgen Sparpaket (haupt-112), Wechsel-Regeln (haupt-118, haupt-119) und Chat wechseln; haupt-63 ab 2. Januar
+Danach: am Morgen Sparpaket (haupt-112), Wechsel-Regeln (haupt-118, haupt-119, haupt-122) und Chat wechseln; haupt-63 ab 2. Januar
 Zusammengefasst: 1
-Freigabe: übernommen, Nr. haupt-86 bis haupt-110, haupt-112 bis haupt-119 und haupt-121
+Freigabe: übernommen, Nr. haupt-86 bis haupt-110, haupt-112 bis haupt-119, haupt-121 und haupt-122
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
 Teile: Der Pi klopft an | 100 | 29.12. 19:13
 Teile: Sim 3.150.0 Gamen | 100 | 29.12. 19:56
