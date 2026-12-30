@@ -134,6 +134,49 @@ static func build(world: Node3D) -> Dictionary:
 	return out
 
 
+# Auto-Power (Nr. sim-68): eigene Bahnen südlich der Prüfstrecken, je eine Insel für sich, so gross wie der Roboter (s = 1, 2, 4)
+const AP_STRECKEN := [["ap_absatz", "Absatz, kein Umweg"], ["ap_mauer", "Mauer mit Umweg"], ["ap_quer", "Mauer ganz quer"]]
+const AP_ABSATZ_H := 0.35
+const AP_MAUER_H := 0.60
+const AP_QUER_H := 0.30
+
+
+static func autopower(world: Node3D, s: float) -> Dictionary:
+	"""breiter Absatz ohne Umweg (dahinter eine Rampe hinab) · Mauer mit gutem Umweg · Mauer quer über die ganze Bahn; -> Starts"""
+	for c in world.get_children():
+		if c.is_in_group("autopower"):
+			world.remove_child(c)
+			c.queue_free()
+	var da := world.get_children()
+	var mat := ShaderMaterial.new()
+	var sh := Shader.new()
+	sh.code = GRID_SHADER
+	mat.shader = sh
+	var stein := _plain(Color("#8f8a80"))
+	var out := {}
+	var z := -12.0
+	for e in AP_STRECKEN:
+		var k: String = e[0]
+		var b := (7.0 if k == "ap_mauer" else 3.0) * s
+		var m := z - b * 0.5
+		_box(world, Vector3(-6.0 * s, -0.5, z - b), Vector3(8.0 * s, 0.0, z), mat, 1.0, k + "_boden")
+		match k:
+			"ap_absatz":
+				_box(world, Vector3(0, 0, z - b), Vector3(3.0 * s, AP_ABSATZ_H * s, z), stein, 1.0, k)
+				_slab(world, Vector3(3.0 * s, 0, m), 2.0 * s, AP_ABSATZ_H * s, b, true)
+			"ap_mauer":
+				_box(world, Vector3(0, 0, m - 0.8 * s), Vector3(0.12 * s, AP_MAUER_H * s, m + 0.8 * s), stein, 1.0, k)
+			"ap_quer":
+				_box(world, Vector3(0, 0, z - b), Vector3(0.12 * s, AP_QUER_H * s, z), stein, 1.0, k)
+		_sign(world, Vector3(-0.3 * s, 0.9 * s, m), T.t(e[1]))
+		out[k] = Transform3D(Basis(), Vector3(-2.0 * s, 0.0, m))
+		z -= b + 1.0 * s
+	for c in world.get_children():
+		if not da.has(c):
+			c.add_to_group("autopower")
+	return out
+
+
 static func _floor(world: Node3D, area: Rect2, holes: Array, mat: Material) -> void:
 	"""the floor slab (top y = 0, 0.5 m thick) over «area» without the «holes» (Rect2 in x / z): split in bands along z"""
 	var zs := [area.position.y, area.end.y]

@@ -4280,6 +4280,12 @@
   "it": "usura della scheda (autodiagnosi); fare un backup, tenere una scheda di ricambio.",
   "rm": "consum da la carta (autodiagnosa); far ina copia, tegnair ina carta da reserva."
  },
+ "Absatz, kein Umweg": {
+  "en": "Ledge, no way round",
+  "fr": "Marche, sans détour",
+  "it": "Gradino, nessuna deviazione",
+  "rm": "Stgalim, nagina sviada"
+ },
  "Abschnitt": {
   "en": "Part",
   "fr": "Étape",
@@ -7872,6 +7878,18 @@
   "fr": "Voiture se gare (parking)",
   "it": "Auto parcheggia (parcheggio)",
   "rm": "Auto parca (parcadi)"
+ },
+ "Auto-Power": {
+  "en": "Auto power",
+  "fr": "Auto Power",
+  "it": "Auto Power",
+  "rm": "Auto-Power"
+ },
+ "Auto-Power ausprobieren: hier hinstellen, dann vorwärts fahren.": {
+  "en": "Try auto power: put it here, then drive forward.",
+  "fr": "Essayer Auto Power : place-le ici, puis avance.",
+  "it": "Prova Auto Power: mettilo qui, poi vai avanti.",
+  "rm": "Empruvar Auto-Power: al metter qua, alura ir enavant."
  },
  "Autologon wird geladen …": {
   "en": "Loading Autologon …",
@@ -20621,6 +20639,12 @@
   "it": "Batte piano sulla roccia. «I cristalli si trovano dove ci sono vene di quarzo.»",
   "rm": "El picca precautamain al crap. «Cristals chatta ins nua ch'i ha venas da quarz.»"
  },
+ "Er kommt hier nicht weiter.": {
+  "en": "It cannot get any further here.",
+  "fr": "Il ne peut pas aller plus loin ici.",
+  "it": "Qui non può proseguire.",
+  "rm": "El na po betg cuntinuar qua."
+ },
  "Er lacht, als er die Karte sieht: «Eine Glocke? Hier bei uns hat jede Kuh eine. Und der einzige Brunnen weit und breit steht bei meinem Stall.»": {
   "en": "He laughs when he sees the map: «A bell? Every cow here has one. And the only fountain far and wide is by my barn.»",
   "fr": "Il rit en voyant la carte : «Une cloche ? Ici chaque vache en a une. Et la seule fontaine à des kilomètres est près de mon étable.»",
@@ -24695,6 +24719,18 @@
   "fr": "Va à MoveEye «%s», qui le transmet anonymement comme tous les retours (type %s, %d étoiles%s).",
   "it": "Va a MoveEye «%s», che lo inoltra in forma anonima come tutti i feedback (tipo %s, %d stelle%s).",
   "rm": "Va a MoveEye «%s», che la tramet vinavant anonimamain sco tut las respostas (gener %s, %d stailas%s)."
+ },
+ "Geht aussen herum": {
+  "en": "Going around",
+  "fr": "Fait le tour",
+  "it": "Gira intorno",
+  "rm": "Va enturn"
+ },
+ "Geht aussen herum, wenn es einfach geht. Sonst schaltet er Power ein, springt oder klettert und schaltet Power wieder aus.": {
+  "en": "Goes around if that is easy. Otherwise it switches power on, jumps or climbs and switches power off again.",
+  "fr": "Fait le tour si c’est facile. Sinon, il active la puissance, saute ou grimpe, puis la désactive.",
+  "it": "Gira intorno se è facile. Altrimenti attiva la potenza, salta o si arrampica e poi la disattiva.",
+  "rm": "Va enturn sch’i va simplamain. Uschiglio activescha el Power, siglia u raiva e deactivescha puspè Power."
  },
  "Geht geduckt": {
   "en": "Crouching",
@@ -34231,6 +34267,12 @@
   "it": "Se ti avvicini, si appallottola. Se aspetti in silenzio, riprende a sgattaiolare lungo la siepe.",
   "rm": "Sch’ins vegn pli datiers, sa rulla el ensemen. Sch’ins spetga quiet, sa stgaffa el vinavant lung la saiv."
  },
+ "Kommt nicht weiter": {
+  "en": "Cannot get any further",
+  "fr": "Ne peut pas continuer",
+  "it": "Non può proseguire",
+  "rm": "Na po betg cuntinuar"
+ },
  "kommt zum abgeschlossenen Velo, lange am Schloss, fährt oder trägt es weg": {
   "en": "comes to the locked bike, works on the lock for a long time, rides or carries it away",
   "fr": "vient vers le vélo cadenassé, s’acharne longtemps sur le cadenas, part avec en roulant ou en le portant",
@@ -38177,11 +38219,23 @@
   "it": "Muro / muro di sostegno",
   "rm": "Mir / mir da sustegn"
  },
+ "Mauer ganz quer": {
+  "en": "Wall right across",
+  "fr": "Mur sur toute la largeur",
+  "it": "Muro su tutta la larghezza",
+  "rm": "Mir sur tut la largezza"
+ },
  "Mauer mit Mauslöchern": {
   "en": "Wall with mouse holes",
   "fr": "Mur avec trous de souris",
   "it": "Muro con buchi dei topi",
   "rm": "Mir cun foras da mieurs"
+ },
+ "Mauer mit Umweg": {
+  "en": "Wall with a way round",
+  "fr": "Mur avec détour",
+  "it": "Muro con deviazione",
+  "rm": "Mir cun sviada"
  },
  "Maus": {
   "en": "Mouse",
@@ -38906,6 +38960,12 @@
   "it": "Con batteria (X1206 V2.0): 9–18 V, consigliati 12 V – niente fonti a 24 V, niente pannello solare diretto (a vuoto sopra 18 V). Senza batteria (D36V50F5): 12–40 V. 2 contatti in parallelo per + e −",
   "rm": "Cun accu (X1206 V2.0): 9–18 V, 12 V recumandà – naginas funtaunas da 24 V, nagin panel solar directamain (vid sur 18 V). Senza accu (D36V50F5): 12–40 V. Mintgamai 2 contacts en parallel per + e −"
  },
+ "Mit Auto-Power versucht er es.": {
+  "en": "With auto power it will try.",
+  "fr": "Avec Auto Power, il essaie.",
+  "it": "Con Auto Power ci prova.",
+  "rm": "Cun Auto-Power emprova el."
+ },
  "mit Beute": {
   "en": "with the loot",
   "fr": "avec le butin",
@@ -39154,6 +39214,18 @@
   "fr": "Avec un pansement et une bande, ça repart. «Merci, je ne l'oublierai pas !»",
   "it": "Con cerotto e benda va di nuovo. «Grazie, non lo dimenticherò!»",
   "rm": "Cun plaster e binda va ei puspè. «Grazia, quai na emblid jau betg!»"
+ },
+ "Mit Power hinauf": {
+  "en": "Up with power",
+  "fr": "Monte avec Power",
+  "it": "Sale con Power",
+  "rm": "Ensi cun Power"
+ },
+ "Mit Power hinüber": {
+  "en": "Over it with power",
+  "fr": "Passe par-dessus avec Power",
+  "it": "Passa sopra con Power",
+  "rm": "Sur l’obstachel cun Power"
  },
  "Mit Referenz vergleichen": {
   "en": "Compare with reference",
@@ -42764,6 +42836,12 @@
   "fr": "Prends la tenue de camouflage, le parapluie ou le carton (à choisir avant la manche) et rampe jusqu’à la tente. Ici la tenue de camouflage aide davantage – mais seulement le jour. MoveEye surveille.",
   "it": "Prendi abiti mimetici, ombrello o scatolone (da scegliere prima del turno) e striscia fino alla tenda. Qui gli abiti mimetici aiutano di più – ma solo di giorno. MoveEye sorveglia.",
   "rm": "Prenda vestgadira da camuflascha, parasol u cartun (tscherner avant la runda) e sa tira fin a la tenda. Qua gida la vestgadira da camuflascha dapli – ma mo dal di. MoveEye fa attenziun."
+ },
+ "Nimmt Anlauf": {
+  "en": "Getting into position",
+  "fr": "Prend son élan",
+  "it": "Prende la rincorsa",
+  "rm": "Prenda schlantsch"
  },
  "Nina": {
   "en": "Nina",

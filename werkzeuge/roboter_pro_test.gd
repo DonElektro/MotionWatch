@@ -143,11 +143,18 @@ func _plan() -> void:
 		check("Block 28 cm: oben oder stehen geblieben, nie umgefallen", b.lage > 0.0 and b.umgefallen == int(merk["um"]) and kipp < 40.0, "x %.2f, Neigung max. %.0f°, %s" % [m.body_xf().origin.x, kipp, b.hinweis(RL.T)]), func(_dt): if not merk.has("um"):
 		merk["um"] = b.umgefallen)
 	dran("Klettern: zu hoch", 45.0, func():
-		_mauer(true)
+		_mauer(true, 20.0)                                     # (Nr. sim-68: vor einer schmalen geht er jetzt aussen herum)
 		lauf("auto", Vector3(0, 1, 0), 0.2), func():
 		check("vor einer 40-cm-Mauer bleibt er stehen, auf den Beinen, und sagt warum", b.lage > 0.0 and kipp < 12.0 and m.body_xf().origin.y < 0.5 and merk.get("text", "") != "" and weg().x < 0.8, "%s, %.2f m, Neigung max. %.0f°" % [merk.get("text", "-"), weg().x, kipp])
 		_mauer(false), func(_dt): if b.hinweis(RL.T) != "":
 		merk["text"] = lab.pro_seiten.zusatz_text())
+	dran("Mauer mit Umweg", 60.0, func():
+		_mauer(true)
+		lauf("auto", Vector3(0, 1, 0), 0.2), func():
+		check("um eine 2 m breite Mauer geht er aussen herum, ohne Power, ohne zu kippen", b.lage > 0.0 and kipp < 12.0 and not bool(merk.get("power", false)) and lab.auto.umwege >= 1 and m.body_xf().origin.x > lab.starts["start"].origin.x + 1.65 + 0.3 and absf(m.body_xf().origin.z) < 0.5,
+				"%.2v, Neigung max. %.0f°, %s" % [m.body_xf().origin, kipp, lab.auto.zustand])
+		_mauer(false), func(_dt): if lab.power:
+		merk["power"] = true)
 	dran("Knie automatisch", 22.0, func(): lauf("auto", Vector3(0, 1, 0), 0.2, "block_20"), func():
 		check("Knie automatisch: vor dem Block zeigen beide nach hinten", b.knie == [1.0, 1.0], str(b.knie)))
 	dran("Knie automatisch aus", 12.0, func():
@@ -199,7 +206,7 @@ func _plan() -> void:
 var _mauer_k: StaticBody3D = null
 
 
-func _mauer(on: bool) -> void:
+func _mauer(on: bool, breite := 2.0) -> void:
 	if _mauer_k != null:
 		_mauer_k.queue_free()
 		_mauer_k = null
@@ -208,7 +215,7 @@ func _mauer(on: bool) -> void:
 		_mauer_k.collision_layer = m.LAYER_GELAENDE
 		var cs := CollisionShape3D.new()
 		var bx := BoxShape3D.new()
-		bx.size = Vector3(0.6, 0.4, 2.0)
+		bx.size = Vector3(0.6, 0.4, breite)
 		cs.shape = bx
 		_mauer_k.add_child(cs)
 		lab.world.add_child(_mauer_k)

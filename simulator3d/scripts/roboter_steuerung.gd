@@ -1106,19 +1106,19 @@ func build(area: Control) -> void:
 		(ga.get_child(0) as Label).text = (T.t("Hilfe-Stufe") if lab.variante == "wagen" else T.t("Lenkung"))
 		ob.tooltip_text = T.t("Lenkung wechseln (N, Schultertasten LB / RB)")
 		mo.visible = false
-		var sch := PanelContainer.new()                    # the name of the steering, big, for a moment (R1 / L1, d-pad)
-		sch.add_theme_stylebox_override("panel", UI.box(Color(UI.PANEL, 0.92), UI.ACC, 10, 10, 1))
-		sch.anchor_top = 0.2
-		sch.anchor_bottom = 0.2
-		sch.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		sch.visible = false
-		var sl := Label.new()
-		sl.add_theme_font_override("font", UI.heading_font())
-		sl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		sl.add_theme_font_size_override("font_size", 20)
-		sch.add_child(sl)
-		area.add_child(sch)
-		_ui["schild"] = sch
+	var sch := PanelContainer.new()                    # the name of the steering, big, for a moment (R1 / L1, d-pad); all robots: lab.melde()
+	sch.add_theme_stylebox_override("panel", UI.box(Color(UI.PANEL, 0.92), UI.ACC, 10, 10, 1))
+	sch.anchor_top = 0.2
+	sch.anchor_bottom = 0.2
+	sch.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sch.visible = false
+	var sl := Label.new()
+	sl.add_theme_font_override("font", UI.heading_font())
+	sl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sl.add_theme_font_size_override("font_size", 20)
+	sch.add_child(sl)
+	area.add_child(sch)
+	_ui["schild"] = sch
 	_ui["s_tempo"] = _regler(fl, T.t("Tempo"), 0.2 if _fz() else (0.05 if _pro() else 0.01), 6.0 if _fz() else (0.8 if _pro() else 0.25), 0.1 if _fz() else 0.01, func(x: float):
 		lab.bew.tempo = x
 		lab.mark_dirty())
