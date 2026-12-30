@@ -32,7 +32,7 @@ Problem: keines | was genau
 Modell: Name und Nummer
 ```
 Daraus trägt der Chat Zentrale die Stände ein (seit 27.12.). Darunter dürfen, wenn es zutrifft, noch diese Zeilen stehen: `Danach: …` · `Zusammengefasst: Zahl` · `Freigabe: übernommen, Nr. X` · `Teile: Name | Prozent | fertig`, eine Zeile je Teil · `Veröffentlicht: Version | Tag und Uhrzeit | was neu ist` · `Test: Titel | hält auf oder wenn du magst | Schritte`. Alles ohne Wortlaut von Freigaben und nichts Privates.
-Nur eintragen, was wirklich nachgesehen ist. Wie oft: siehe eigener Teil, Abschnitt 4.
+Nur eintragen, was wirklich nachgesehen ist. Wann: neuer Auftrag, fertig, Problem, «wartet auf Besitzer», Chat zusammengefasst, sonst nicht (Regel 1.19).
 
 ## Schreiben
 Zweig `briefkasten` holen, nur die eigene Datei ergänzen, committen mit `[skip ci]`, `git pull --rebase`, pushen, nachsehen, ob es angekommen ist. Nie überschreiben, nie erzwingen, nie in einen anderen Zweig mischen.
@@ -41,7 +41,7 @@ Zweig `briefkasten` holen, nur die eigene Datei ergänzen, committen mit `[skip 
 Freigaben im Wortlaut oder mit Uhrzeit · Adressen von Chats und privaten Seiten, Kennungen von Terminen · Passwörter, Schlüssel, Kontaktdaten, Namen, Orte, Gerätenamen, Netz-Adressen, private Fotos.
 
 ## Aufbewahrung
-- Erledigtes bleibt **höchstens 7 Tage**, dann entfernt es, wer die Datei schreibt. Ein Archiv gibt es hier nicht.
+- Erledigtes geht nach **1 Tag** weg, es räumt auf, wer die Datei schreibt. Es bleibt alles Offene und jeder Eintrag, auf den eine Zeile `Test: …` in einer `STATUS.md` verweist. Entferntes steht auf GitHub im Verlauf, ein Archiv gibt es hier nicht.
 - Bei **ENDE** entfernt der Haupt-Chat das ganze Fach, sobald der letzte Status «beendet» da ist und Offenes übernommen wurde.
 - Bilder und Neuerungs-Texte gehen weg, sobald ihre Version veröffentlicht ist.
 
