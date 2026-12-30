@@ -93,6 +93,10 @@ func klein() -> bool:
 	return _gross().x < 700.0 or _gross().y < 500.0
 
 
+func _quer() -> bool:
+	return klein() and _gross().x > _gross().y
+
+
 # ---- die Tafel -------------------------------------------------------------------------------------------------------------
 func tafel_zeigen(id := "") -> void:
 	ex.laden()
@@ -104,7 +108,8 @@ func tafel_zeigen(id := "") -> void:
 	var au := A.auftrag(gewaehlt)
 	tafel = PanelContainer.new()
 	tafel.name = "tafel"
-	tafel.add_theme_stylebox_override("panel", UI.box(DUNKEL, Color(ORANGE, 0.7), 16, 14, 1))
+	layer = 64 if klein() else 27                        # am Handy über dem grünen Stick und dem Menü-Knopf
+	tafel.add_theme_stylebox_override("panel", UI.box(Color(DUNKEL, 1.0) if klein() else DUNKEL, Color(ORANGE, 0.7), 16, 14, 1))
 	wurzel.add_child(tafel)
 	var sc := ScrollContainer.new()
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -123,10 +128,24 @@ func tafel_zeigen(id := "") -> void:
 	x.name = "schliessen"
 	x.tooltip_text = T.t("Schliessen")
 	kopf.add_child(x)
+	if _quer():                                          # Handy quer: links Karte und Name, rechts der Rest mit «Losfahren»
+		var hb := HBoxContainer.new()
+		hb.add_theme_constant_override("separation", 14)
+		v.add_child(hb)
+		v = VBoxContainer.new()
+		v.custom_minimum_size = Vector2(_gross().x * 0.36, 0)
+		v.add_theme_constant_override("separation", 6)
+		hb.add_child(v)
 	v.add_child(_karte())
 	var ti := _text("%d · %s" % [int(au["nr"]), T.t(str(au["name"]))], 25)
 	ti.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(ti)
+	if _quer():
+		var hb := v.get_parent()
+		v = VBoxContainer.new()
+		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		v.add_theme_constant_override("separation", 6)
+		hb.add_child(v)
 	var geht: bool = A.gebaut(gewaehlt)
 	var frei: bool = A.offen(gewaehlt, ex.fertig)
 	if geht:
@@ -310,6 +329,7 @@ func tafel_zu() -> void:
 	if tafel != null and is_instance_valid(tafel):
 		tafel.queue_free()
 	tafel = null
+	layer = 27
 
 
 # ---- unterwegs -------------------------------------------------------------------------------------------------------------
@@ -322,8 +342,9 @@ func auftrag(au: Dictionary) -> void:
 	leiste.name = "leiste"
 	leiste.add_theme_stylebox_override("panel", UI.box(Color(DUNKEL, 0.86), Color(ORANGE, 0.6), 12, 8, 1))
 	wurzel.add_child(leiste)
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 10)
+	var h := HFlowContainer.new()                        # am Handy hochkant zwei Zeilen
+	h.add_theme_constant_override("h_separation", 10)
+	h.add_theme_constant_override("v_separation", 6)
 	leiste.add_child(h)
 	_pfeil = Control.new()
 	_pfeil.name = "pfeil"
@@ -451,17 +472,22 @@ func _legen() -> void:
 			tafel.position = Vector2(maxf(20.0, s.x * 0.5 - 420), maxf(20.0, (s.y - tafel.custom_minimum_size.y) * 0.5))
 		tafel.size = tafel.custom_minimum_size
 	if leiste != null and is_instance_valid(leiste):
+		var reihe := leiste.get_child(0) as HFlowContainer
+		var breit := -10.0
+		for c in reihe.get_children():
+			breit += (c as Control).get_combined_minimum_size().x + 10.0
+		reihe.custom_minimum_size.x = minf(breit, s.x - 34.0)
 		leiste.size = Vector2.ZERO
-		leiste.position = Vector2((s.x - leiste.get_combined_minimum_size().x) * 0.5, 14 if not klein() else 58)
+		leiste.position = Vector2(maxf(4.0, (s.x - leiste.get_combined_minimum_size().x) * 0.5 - (40.0 if _quer() else 0.0)), 14 if not klein() else 6 if _quer() else 42)
 	if _abschluss != null and is_instance_valid(_abschluss):
 		_abschluss.size = Vector2.ZERO
 		_abschluss.position = (s - _abschluss.get_combined_minimum_size()) * 0.5
-	var wg := Vector2(300, 201) if not klein() else Vector2(minf(220.0, s.x * 0.5), minf(147.0, s.x * 0.335))
+	var wg := Vector2(300, 201) if not klein() else Vector2(180, 121) if _quer() else Vector2(minf(220.0, s.x * 0.5), minf(147.0, s.x * 0.335))
 	_w_bild.custom_minimum_size = wg
 	waerme.size = Vector2.ZERO
-	waerme.position = Vector2(16, s.y * 0.5 - wg.y * 0.5) if not klein() else Vector2(8, 118)
+	waerme.position = Vector2(16, s.y * 0.5 - wg.y * 0.5) if not klein() else Vector2(8, 172) if not _quer() else Vector2(8, s.y - wg.y - 20)
 	_melde.size = Vector2(minf(560.0, s.x - 30), 0)
-	_melde.position = Vector2((s.x - _melde.size.x) * 0.5, 130)
+	_melde.position = Vector2((s.x - _melde.size.x) * 0.5, 130 if not klein() else 72 if _quer() else 320)
 	knopf.position = Vector2(20, s.y * 0.5) if not klein() else Vector2(10, s.y * 0.42 - 56)
 
 
