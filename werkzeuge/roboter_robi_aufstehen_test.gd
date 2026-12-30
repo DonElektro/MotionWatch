@@ -6,6 +6,8 @@ extends SceneTree
 ##   · Ziel: innert 25 s nach dem Sturz steht er und danach 5 s sicher (mit dem Gleichgewicht von roboter_robi_bewegung.gd),
 ##     mindestens 7 von 8 Stürzen und 3 von 4 Ablagen
 ##   · am Hang von 15° (Kopf oben, unten, quer) mindestens 3 von 4 innert 45 s
+##   · an Kanten auf dem Gelände des Labors (roboter_gelaende.gd; Stufe 6 und 10 cm, Rampe mit ihrer bis 37 cm hohen Wand), ungünstig
+##     hingelegt: mindestens 7 von 8 innert 70 s
 ##   · Gegenprobe «keine Kraft von aussen»: in der Luft fällt sein Schwerpunkt genau mit der Schwerkraft, während er sich bewegt
 ##   · Gegenprobe «der Antrieb macht es»: ohne Drehmoment bleibt er liegen
 ## Die Roboter stossen nicht aneinander, darum laufen alle Fälle gleichzeitig nebeneinander.
@@ -17,6 +19,7 @@ extends SceneTree
 const M = preload("res://scripts/roboter_robi_modell.gd")
 const B = preload("res://scripts/roboter_robi_bewegung.gd")
 const A = preload("res://scripts/roboter_robi_aufstehen.gd")
+const BODEN = preload("res://scripts/roboter_gelaende.gd")
 const ZEIT := 25.0
 const SICHER := 5.0
 # [Name, Stoss N·s (vor, seitwärts), Tempo (vor, drehen, seitwärts)]
@@ -29,6 +32,13 @@ const STUERZE := [["Stoss von hinten", Vector2(100, 0), Vector3.ZERO], ["Stoss v
 const HANG := 15.0
 const AM_HANG := [["Hang, Kopf oben", 0.0], ["Hang, Kopf unten", 180.0], ["Hang, quer links", 90.0], ["Hang, quer rechts", -90.0]]
 const ZEIT_HANG := 45.0
+# an Kanten: [Name, Prüfstrecke, Ort des Beckens ab Anfang der Strecke (längs, hoch, quer), Lage (Drehung wie ABLAGEN), Kopf zu (° nach links, 0 = +X)]
+const GELAENDE_Z := 120.0
+const ZEIT_KANTE := 70.0
+const AN_KANTE := [["Stufe 6 cm, Kopf oben", "stufe", Vector3(-0.2, 0.07, 0.1), -88.0, 0.0, 0.0], ["Stufe 6 cm, Kante längs", "stufe", Vector3(0.05, 0.07, 0), -88.0, 0.0, 90.0],
+		["Stufe 10 cm, Kopf oben", "stufe_hoch", Vector3(-0.3, 0.11, 0), -88.0, 0.0, 10.0], ["Stufe 10 cm, Kopf unten", "stufe_hoch", Vector3(0.2, 0.11, 0.2), -88.0, 0.0, 180.0],
+		["Stufe 10 cm, Rücken", "stufe_hoch", Vector3(-0.1, 0.11, -0.2), 85.0, 0.0, 60.0], ["Rampe, Kopf unten", "rampe", Vector3(0.9, 0.38, 0), -88.0, 0.0, 170.0],
+		["Rampe, Seite an der Wand", "rampe", Vector3(1.9, 0.01, 1.15), 0.0, 88.0, 90.0], ["Rampe, quer über die Kante", "rampe", Vector3(2.0, 0.39, 0.6), -88.0, 0.0, 90.0]]
 const ABLAGEN := [["auf dem Bauch", -88.0, 0.0], ["auf dem Rücken", 85.0, 0.0], ["auf der rechten Seite", 0.0, 88.0], ["auf der linken Seite", 0.0, -88.0]]
 var faelle := []
 var luft := {}
@@ -71,11 +81,11 @@ func check(name: String, ok: bool, detail := "") -> void:
 		errs.append(name + " (" + detail + ")")
 
 
-func _robi(z: float, xf := Basis(), y := 0.0, winkel := {}) -> Dictionary:
+func _robi(z: float, xf := Basis(), y := 0.0, winkel := {}, x := 0.0) -> Dictionary:
 	var m = M.new()
 	root.add_child(m)
 	m.space_rid = root.get_world_3d().space
-	m.build(Transform3D(xf, Vector3(0, y, z)), winkel)
+	m.build(Transform3D(xf, Vector3(x, y, z)), winkel)
 	return {"m": m, "b": B.new(m), "a": A.new(m), "art": "geht", "t": 0.0, "stoss": 1.0, "ab": 2.0, "ok": false, "dauer": 0.0, "steht_seit": 0.0, "fallzeit": 0.0}
 
 
@@ -116,6 +126,17 @@ func _aufbau() -> void:
 		for k in range(AM_HANG.size()):
 			var f := _robi(-66.0 + 4.0 * k, Basis(Vector3.BACK, deg_to_rad(HANG)) * Basis(Vector3.UP, deg_to_rad(AM_HANG[k][1])) * Basis(Vector3.BACK, deg_to_rad(-88)), 20.0)
 			f.merge({"name": AM_HANG[k][0], "n": Vector2.ZERO, "v": Vector3.ZERO, "gruppe": "hang", "art": "auf"}, true)
+			f["a"].start()
+			faelle.append(f)
+		var w := Node3D.new()
+		w.position.z = GELAENDE_Z
+		root.add_child(w)
+		BODEN.build(w)
+		for l in AN_KANTE:
+			var o: Vector3 = l[2]
+			var f := _robi(GELAENDE_Z + float(BODEN.SPUREN[l[1]]) + o.z, Basis(Vector3.UP, deg_to_rad(l[5])) * Basis(Vector3.RIGHT, deg_to_rad(l[4])) * Basis(Vector3.BACK, deg_to_rad(l[3])),
+					o.y, {}, BODEN.lane_x(l[1]) + o.x)
+			f.merge({"name": l[0], "n": Vector2.ZERO, "v": Vector3.ZERO, "gruppe": "kante", "art": "auf"}, true)
 			f["a"].start()
 			faelle.append(f)
 	luft = _robi(z, Basis(Vector3.BACK, deg_to_rad(80)), 3.0)
@@ -176,7 +197,7 @@ func _fall(f: Dictionary, dt: float) -> void:
 				a.uebergib(b)
 				f["art"] = "steht"
 				f["t"] = 0.0
-			elif a.gescheitert or f["t"] > 60.0:
+			elif a.gescheitert or f["t"] > (ZEIT_KANTE if f["gruppe"] == "kante" else 60.0):
 				f["dauer"] = f["t"]
 				f["art"] = "fertig"
 		"steht":
@@ -206,13 +227,13 @@ func _luft(dt: float) -> void:
 
 
 func _auswertung() -> void:
-	var gut := {"sturz": 0, "ablage": 0, "hang": 0}
-	var alle := {"sturz": 0, "ablage": 0, "hang": 0}
+	var gut := {"sturz": 0, "ablage": 0, "hang": 0, "kante": 0}
+	var alle := {"sturz": 0, "ablage": 0, "hang": 0, "kante": 0}
 	for f in faelle:
-		var ok: bool = f["ok"] and f["dauer"] <= (ZEIT_HANG if f["gruppe"] == "hang" else ZEIT)
+		var ok: bool = f["ok"] and f["dauer"] <= float({"hang": ZEIT_HANG, "kante": ZEIT_KANTE}.get(f["gruppe"], ZEIT))
 		gut[f["gruppe"]] += int(ok)
 		alle[f["gruppe"]] += 1
-		print("  %s %-22s %5.1f s  Stoss ×%.2f  %s%s" % ["steht  " if ok else "NICHT  ", f["name"], f["dauer"], f["stoss"], " · ".join(f["a"].meldungen),
+		print("  %s %-27s %5.1f s  Stoss ×%.2f  %s%s" % ["steht  " if ok else "NICHT  ", f["name"], f["dauer"], f["stoss"], " · ".join(f["a"].meldungen),
 				"" if f["ok"] or not f["a"].fertig else " · danach umgefallen"])
 	if zufall > 0:
 		print("Zufall: %d von %d" % [gut["sturz"], alle["sturz"]])
@@ -220,6 +241,7 @@ func _auswertung() -> void:
 		check("nach einem Stoss steht er wieder auf", gut["sturz"] >= 7, "%d von %d innert %.0f s, danach %.0f s sicher" % [gut["sturz"], alle["sturz"], ZEIT, SICHER])
 		check("abgelegt steht er auf", gut["ablage"] >= 3, "%d von %d" % [gut["ablage"], alle["ablage"]])
 		check("am Hang von %.0f° steht er auf" % HANG, gut["hang"] >= 3, "%d von %d innert %.0f s" % [gut["hang"], alle["hang"], ZEIT_HANG])
+		check("an Stufe und Rampe steht er auf", gut["kante"] >= AN_KANTE.size() - 1, "%d von %d innert %.0f s" % [gut["kante"], alle["kante"], ZEIT_KANTE])
 	var g: Vector3 = luft["dv"] / float(luft["dt"])
 	check("Gegenprobe: in der Luft nur Schwerkraft", (g - Vector3(0, -9.81, 0)).length() < 0.1 and luft["dreh"] > 10.0,
 			"Beschleunigung %.3f / %.3f / %.3f m/s², Knie bewegt sich bis %.0f°" % [g.x, g.y, g.z, luft["dreh"]])
