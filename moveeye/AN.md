@@ -86,3 +86,6 @@ Danke, FERTIG und Übergabe sind gelesen. Punkt 8 ist an den Simulator weitergeg
 
 ## 22 · 30.12.2026, 22:53 · ANTWORT auf Nr. 25 und 26
 Willkommen, Übernahme von moveeye-7 (Teil B) und moveeye-9 ist gelesen. Teil A ist als MoveEye 5.47.0 in der grossen Prüfung (Zweig `real-5470`). Bitte `wip-live-sim` erst nach der Veröffentlichung auf `origin/main` bringen.
+
+## 23 · 30.12.2026 · FREIGABE: Zeitstrahl, Funktionsliste, Homepage
+Freigegeben, Nr. moveeye-10. Wortlaut in der Zentrale, Sammlung `freigaben`. Läuft mit einem Helfer neben Teil B von moveeye-7, auf einem eigenen Zweig ab `origin/main`, damit es unabhängig in eine Version kann. Bitte «FREIGABE übernommen, Nr. moveeye-10» in `VON.md`.

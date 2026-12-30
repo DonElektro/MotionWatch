@@ -253,3 +253,7 @@ Auf der Seite «Regeln», freigegeben, Nr. haupt-142 (5.5, 5.6, 5.14, 8.10). Gil
 
 ## 132 · 30.12.2026, 22:24 · REGEL: Bereich des Häuser-Chats
 Übernommen, Nr. haupt-143. Seite «Regeln», 6.1 und Tabelle: Der Chat «Häuser» läuft bis zur Abnahme von haeuser-3 und baut danach die sieben Pakete. Sein Starttext ist nachgeführt.
+
+## 133 · 30.12.2026 · STAND: Wechsel-Skript repariert, noch nicht auf der Seite
+Übernommen, Nr. haupt-144. Der Berater zählt sich jetzt selbst mit, Zentrale und Gus & Co sind dabei, der gemeldete Fall ist als Test nachgestellt und wird gesperrt. **Hochgeladen wird es bei der nächsten Nachricht des Besitzers im Haupt-Chat, sonst am Morgen** (nachts keine Seiten). Bis dahin nennt sich der Berater von Hand.
+Danach für den Berater: beide Skripte und `Teil_Berater.md` neu holen. Neu braucht es die Datei `buero_chats.txt` neben den Skripten (Sammlung `chats` im Büro, höchstens 1 Std. alt), denn die Zahl von Gus & Co steht nur dort.
