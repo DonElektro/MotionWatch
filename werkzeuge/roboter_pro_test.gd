@@ -159,8 +159,11 @@ func _plan() -> void:
 		lauf("auto", Vector3(0, 1, 0), 0.2), func():
 		check("um eine 2 m breite Mauer geht er aussen herum, ohne Power, ohne zu kippen", b.lage > 0.0 and kipp < 12.0 and not bool(merk.get("power", false)) and lab.auto.umwege >= 1 and m.body_xf().origin.x > lab.starts["start"].origin.x + 1.65 + 0.3 and absf(m.body_xf().origin.z) < 0.5,
 				"%.2v, Neigung max. %.0f°, %s" % [m.body_xf().origin, kipp, lab.auto.zustand])
-		_mauer(false), func(_dt): if lab.power:
-		merk["power"] = true)
+		_mauer(false), func(_dt):
+		if lab.power:
+			merk["power"] = true
+		if lab.auto.umwege >= 1 and lab.auto.zustand == "frei" and m.body_xf().origin.x > lab.starts["start"].origin.x + 1.65 + 1.0:
+			job["dauer"] = minf(float(job["dauer"]), jt))       # wieder auf Kurs, 1 m hinter der Mauer (danach läuft er ohne Ziel geradeaus)
 	dran("Knie automatisch", 22.0, func(): lauf("auto", Vector3(0, 1, 0), 0.2, "block_20"), func():
 		check("Knie automatisch: vor dem Block zeigen beide nach hinten", b.knie == [1.0, 1.0], str(b.knie)))
 	dran("Knie automatisch aus", 12.0, func():

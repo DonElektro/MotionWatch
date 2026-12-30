@@ -5741,7 +5741,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `roboter_ki_lernen_test.gd` – Test «Gang-KI lernen» (roboter_ki_lernen.gd, Stufe 3). Ohne Bild. Geprüft:
 - `roboter_klassisch_test.gd` – Test «Roboter-Labor, klassische Laufroboter» (Besitzer 28.11.2026 14:40): Vierbeiner und Sechsbeiner. Ohne Bild.
 - `roboter_kraft_test.gd` – CI: --fixed-fps 120
-- `roboter_menue_test.gd` – Test «Roboter-Labor, Menü als Seiten» (Nr. sim-69, Besitzer 30.12.2026; vorher 5 Reiter, 28.11.2026). Ohne Bild. Geprüft:
+- `roboter_menue_test.gd` – CI: --fixed-fps 120
 - `roboter_pro_strecken_test.gd` – CI: --fixed-fps 120
 - `roboter_pro_test.gd` – CI: --fixed-fps 120
 - `roboter_ring_oeffnen_test.gd` – Test «Roboter-Labor: Ring öffnen» (Besitzer 28.11.2026: «Gerade» brachte den Roboter nicht aus dem Ring, er kämpfte gegen
