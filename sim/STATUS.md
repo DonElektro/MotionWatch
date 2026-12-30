@@ -18,7 +18,7 @@ Teile: Tablet, SpaceMouse (sim-64 bis 66) | 100 | 29.12. 22:01
 Teile: Roboter-Labor (sim-67) | 100 | 30.12. 01:59
 Teile: Roboter-Labor 2 (sim-68) | 98 | 19:30–20:30
 Teile: Startbildschirm (sim-70) | 90 | wartet auf deinen Blick
-Teile: Labor-Menü (sim-69) | 0 | offen, nach sim-70
+Teile: Labor-Menü (sim-69) | 5 | 22:00–00:30
 Teile: Controller anlernen (sim-71) | 0 | offen, nach sim-69
 Teile: Dreibein (sim-72) | 0 | offen, mit sim-71
 Teile: Fahrzeuge (sim-73) | 0 | offen, nach sim-72
