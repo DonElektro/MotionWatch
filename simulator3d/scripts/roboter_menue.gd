@@ -123,6 +123,16 @@ func _bild_knopf(art: String, tip: String, cb: Callable) -> Button:
 	return b
 
 
+func _titel_farbe() -> Color:
+	"""orange like the clutch; on light surfaces it is hard to read, there the darker orange of the style"""
+	return UI.vor(UI.KA_HELL["org"]) if UI.theme_now == "light" else lab.AKZENT
+
+
+func _titel(c: Control) -> void:
+	for k in (["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"] if c is Button else ["font_color"]):
+		c.add_theme_color_override(k, _titel_farbe())
+
+
 func _modell() -> OptionButton:
 	"""the model, orange like the clutch, with a small picture of each"""
 	var ob := OptionButton.new()
@@ -135,8 +145,7 @@ func _modell() -> OptionButton:
 	ob.add_theme_font_override("font", UI.card_font())
 	ob.add_theme_font_size_override("font_size", 16)
 	ob.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
-		ob.add_theme_color_override(c, lab.AKZENT)
+	_titel(ob)
 	var liste: Array = lab.modell_liste()
 	for i in liste.size():
 		var mid: String = liste[i][0]
@@ -171,7 +180,7 @@ func _info_feld() -> Control:
 	tl.text = T.t("Roboter-Labor")
 	tl.add_theme_font_override("font", UI.heading_font())
 	tl.add_theme_font_size_override("font_size", 17)
-	tl.add_theme_color_override("font_color", lab.AKZENT)
+	_titel(tl)
 	tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(tl)
 	lab._w["titel"] = tl
@@ -854,6 +863,8 @@ func stil() -> void:
 	"""nach einem Wechsel von Stil oder hell / dunkel"""
 	_bild(_w["info"], (_w["info_feld"] as Control).visible)
 	_bild(_w["lupe"], (lab._w["suche"] as Control).visible)
+	_titel(lab._w["modell"])
+	_titel(lab._w["titel"])
 	var col: Color = UI.ka("txt") if UI.kacheln else UI.TXT
 	for s in seiten.values():
 		var z = s["zeile"]

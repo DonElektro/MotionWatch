@@ -1,4 +1,5 @@
 extends SceneTree
+## CI: --fixed-fps 120
 ## Test «Roboter-Labor, Menü als Seiten» (Nr. sim-69, Besitzer 30.12.2026; vorher 5 Reiter, 28.11.2026). Ohne Bild. Geprüft:
 ##   · Kopf: Modell in Orange, hinter ⓘ «Roboter-Labor», Versionsanzeige = «Sim » + VERSION aus main.gd, Erklärungen, Tasten
 ##   · Startseite und vier Hauptseiten; die alten Reiter-Namen (/control «tab») führen auf ihre Seite; «‹ Zurück»; UI.set_open

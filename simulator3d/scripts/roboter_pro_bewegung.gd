@@ -938,6 +938,7 @@ func aufgestellt() -> void:
 	knie_je = {}
 	breit = {}
 	nach = {}
+	kante = {}
 	fuss_z = {}
 	wiegen = 0.0
 	_amp = 0.0
