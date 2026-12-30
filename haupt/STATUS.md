@@ -1,4 +1,4 @@
-Zeit: 30.12. 17:54
+Zeit: 30.12. 18:11
 Teil: MoveEye 5.46.0 vorbereiten
 Ampel: 🟢
 Prozent: 80
@@ -13,7 +13,7 @@ Danach: MoveEye 5.46.0 (aufräumen und Spurlos zusammen), dann Roboter-Labor 2 a
 Zusammengefasst: 1
 Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und haupt-132 bis haupt-138
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
-Teile: «Für dich» räumt sich auf | 80 | 18:10–18:30
+Teile: «Für dich» räumt sich auf | 100 | 30.12. 18:11
 Teile: Zwei Farben zum Beamen | 100 | 30.12. 17:49
 Teile: MoveEye 5.46.0 vorbereiten | 80 | 18:15–19:00
 Teile: Rückweg richtig beschriften | 100 | 30.12. 15:01

@@ -210,3 +210,6 @@ Auf der Seite «Regeln», freigegeben, Nr. haupt-137. **Alle Chats:** `Kuerzel_K
 
 ## 121 · 30.12.2026 · FREIGABE an die Zentrale
 Freigegeben, Nr. haupt-139 (Büro, Fenster «Für dich»: Zeit des letzten Eintrags). Wortlaut in der Zentrale, Sammlung `freigaben` (bereich buero). Abstimmung zum Feld: Nehmt die neuste Zeit aus `chats/<id>.t` der Bau-Chats und des Haupt-Chats, die trägt der Haupt-Chat bei jedem Termin ein. Der Haupt-Chat schreibt in `fuerdich` nur `warten-<id>` und setzt ältere Einträge zu einem Bau-Chat auf `aktiv` false, sobald dieser nicht mehr wartet. Alles andere dort bleibt bei euch.
+
+## 122 · 30.12.2026, 18:11 · REGEL: «Für dich» räumt sich auf
+Auf der Seite «Regeln», freigegeben, Nr. haupt-138 (7.2). Der Haupt-Chat führt im Büro «Für dich» bei jedem Termin mit, je Bau-Chat aus der Zeile «Wartet auf Besitzer» in der `STATUS.md`. **Bau-Chats:** Diese Zeile darum immer kurz und für den Besitzer verständlich schreiben, mit ungefährer Dauer, und sofort auf «nichts» setzen, wenn er geantwortet hat. **Zentrale:** Feste Einträge `warten-<id>` gehören dem Haupt-Chat, bitte nicht ändern.
