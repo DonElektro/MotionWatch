@@ -109,6 +109,12 @@ const SYM := {
 		+ "<path d=\"M20.5 2.5A3 3 0 0 1 21.5 5.5M15.5 5.5A3 3 0 0 1 15.3 2.5\" stroke-width=\"1.2\"/>",
 	# Robi (Nr. robi-1), Mensch-Form von der Seite / von vorne; Stösse: Pfeil gegen den Rumpf
 	"umschauen": "<circle cx=\"12\" cy=\"9\" r=\"4.5\"/><circle cx=\"12\" cy=\"9\" r=\"1.5\" F/><path d=\"M12 13.5V18M7 21C8 18.6 16 18.6 17 21\"/><path d=\"M5.5 5L2.5 8L5.5 11M18.5 5L21.5 8L18.5 11\" stroke-width=\"1.5\"/>",
+	"rennen": "<circle cx=\"15\" cy=\"4\" r=\"2.2\" F/><path d=\"M13.5 7L11 13.5L15.5 16L13.5 21M11 13.5L7.5 17L3 16.5M13.2 8L9 9.5L7.5 12.5M13.2 8L16.5 11L19.5 9.5\"/><path d=\"M2 7H6M1.5 11H4.5\" stroke-width=\"1.2\"/>",
+	"hochsprung": "<circle cx=\"9\" cy=\"4\" r=\"2.2\" F/><path d=\"M9 6.8V12L6 14.5L8 17.5M9 12L12 14.5L10.5 17.5M9 8L5 5M9 8L13 5\"/><path d=\"M18.5 17V6M15.8 8.8L18.5 6L21.2 8.8\" stroke-width=\"1.7\"/>{boden}",
+	"weitsprung": "<circle cx=\"12.5\" cy=\"4\" r=\"2.2\" F/><path d=\"M11.5 6.8L10 11.5L14.5 13L18 11.5M10 11.5L13.5 14.5L17 14.5M11.2 8L15.5 8.5\"/><path d=\"M2 18.5C5 13.5 6 15.5 9 16.5M18.5 15.5L21.5 18.5M21.5 15.5V18.5H18.5\" stroke-width=\"1.3\"/>{boden}",
+	"hindernis": "<circle cx=\"13\" cy=\"3.6\" r=\"2.2\" F/><path d=\"M12 6.4L10.5 10.5L14.5 11.5L17 9.5M10.5 10.5L7 11L5 8.5M11.8 7.5L15.5 7\"/><rect x=\"9\" y=\"15.5\" width=\"6\" height=\"6\" rx=\"0.8\" F/>{boden}",
+	"rolle": "<circle cx=\"14.8\" cy=\"16.6\" r=\"2.2\" F/><path d=\"M13.2 14.4C10.5 10.8 5.8 12 5.6 16C5.5 18.2 6.8 19.6 8.8 19.8M8.8 19.8L10.8 15.6L12.2 19.6\"/><path d=\"M4.5 9.5C7 4.5 15.5 3.5 19.5 9.5M20 5.2V9.8H15.4\" stroke-width=\"1.7\"/>{boden}",
+	"salto": "<circle cx=\"11.3\" cy=\"10.4\" r=\"2.1\" F/><path d=\"M12.6 12.8C14.6 15.2 18 13.6 17.4 10.8M17.4 10.8L14.2 9.6L17 7\"/><path d=\"M20.4 6.2C17.4 0.9 9 0.6 6 5C4.4 7.4 4.2 10.4 5.2 13.4M2 11.4L5.4 14L7.4 10.4\" stroke-width=\"1.6\"/>{boden}",
 	"stoss_vorne": "<circle cx=\"8\" cy=\"4.5\" r=\"2.2\" F/><path d=\"M8 7.5V14L5.5 20.5M8 14L11 20.5\"/><path d=\"M21.5 10.5H12.5M15.5 7.5L12.5 10.5L15.5 13.5\" stroke-width=\"1.7\"/>",
 	"stoss_hinten": "<circle cx=\"16\" cy=\"4.5\" r=\"2.2\" F/><path d=\"M16 7.5V14L13 20.5M16 14L18.5 20.5\"/><path d=\"M2.5 10.5H11.5M8.5 7.5L11.5 10.5L8.5 13.5\" stroke-width=\"1.7\"/>",
 	"stoss_links": "<circle cx=\"16\" cy=\"4.5\" r=\"2.2\" F/><path d=\"M16 7.5V14M13 9V13.5M19 9V13.5M14.5 14V20.5M17.5 14V20.5\"/><path d=\"M2 10.5H10M7 7.5L10 10.5L7 13.5\" stroke-width=\"1.7\"/>",
