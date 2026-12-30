@@ -15,9 +15,12 @@ const QUER_MAX := 6.0                  # … und nie mehr als dies (m/s²): dar�
 # je Art: hub = Absprungtempo (m/s nach oben), v = Tempo beim Anlauf (m/s), an = m Anlauf davor, brems = Dämpfer bei der Landung ×;
 # so weit vor der Kante hebt seine Mitte ab: hinauf, drueber, weit (m)
 const WERTE := {
-	"q4": {"hub": 3.6, "v": 4.0, "an": 2.2, "brems": 3.0, "hinauf": 1.15, "drueber": 1.35, "weit": 0.6},
-	"mover": {"hub": 3.6, "v": 4.0, "an": 2.2, "brems": 3.0, "hinauf": 1.15, "drueber": 1.35, "weit": 0.7}}
-const KOENNEN := {"q4": {}, "mover": {}}
+	"q4": {"hub": 3.6, "v": 4.0, "an": 2.2, "brems": 3.0, "hinauf": 1.4, "drueber": 1.4, "weit": 0.75},
+	"mover": {"hub": 3.6, "v": 4.0, "an": 2.2, "brems": 3.0, "hinauf": 1.4, "drueber": 1.4, "weit": 0.75}}
+# für Auto-Power, in m bei 1 ×: gemessen am 30.12.2026, 6 von 6 leicht gestörten Läufen bei 1 ×, 2 × und 4 ×, dazu etwas Reserve
+const KOENNEN := {
+	"q4": {"hinauf": 0.48, "drueber": 0.42, "drueber_tiefe": 0.40, "weit": 1.5},
+	"mover": {"hinauf": 0.45, "drueber": 0.40, "drueber_tiefe": 0.40, "weit": 1.5}}
 const DUCK_T := 0.25                   # s: so lange duckt er sich
 const DUCK := 0.88                     # so weit zusammen (Anteil des Federwegs)
 const EINZUG := 0.8                    # in der Luft: Räder so weit hochgezogen (Anteil des Federwegs)
@@ -41,6 +44,8 @@ var _r0 := Vector3.ZERO                # … und seine Richtung
 var _weg := 0.0                        # m bis zum Ducken
 var _y0 := 0.0
 var _ab := Vector3.ZERO
+var _letzter := false                  # letzter Schritt beim Abstossen
+var _v_ende := 0.0
 
 
 func w() -> Dictionary:
@@ -110,7 +115,7 @@ func anlaufen(strecke: float) -> bool:
 
 
 func _bereit() -> bool:
-	return gibt_es() and m.power and teil == "" and not m.gekippt and not m.hold and m.kontakte >= m.raeder.size() - 1
+	return gibt_es() and m.power and teil == "" and not m.gekippt and not m.hold and m.kontakte * 2 >= m.raeder.size()
 
 
 func abbrechen() -> void:
@@ -176,6 +181,7 @@ func step(dt: float) -> void:
 				m.bein_tiefer = 0.0
 				_ab = p
 				_teil("stoss")
+				_letzter = false
 				_stossen(dt)
 		"stoss":
 			if m.kontakte == 0 or t > 0.25 or not _stossen(dt):
@@ -214,19 +220,25 @@ func _boden(p: Vector3) -> float:
 func _stossen(dt: float) -> bool:
 	"""Kraft je Bein (N): so viel, dass er am Ende des Federwegs das Tempo «hub» hat; verteilt nach der Radlast, dazu hält sie
 	ihn waagrecht (gegen Nicken und Rollen). Alle hören zusammen auf, sobald das erste ausgefahren ist; false = so weit"""
-	var rest := INF
-	for q in m.raeder:
-		if q["kontakt"]:
-			rest = minf(rest, float(q["comp"]))
-	var vy := maxf((m._v() as Vector3).y, 0.0)
-	var teil_f := clampf((rest - vy * dt) / maxf(vy * dt, 1.0e-4), 0.0, 1.0)      # (der letzte Schritt nur noch anteilig)
-	if teil_f <= 0.0:
+	if _letzter:
 		return false
 	var fw := float(m.bp["federweg"])
-	var last: Array = m.rad_last_ruhe()
 	var hub := float(w()["hub"])
-	var M: float = m.total_mass
-	var F := M * (hub * hub / (2.0 * DUCK * fw) + 9.81)
+	var a := hub * hub / (2.0 * DUCK * fw)                      # m/s² nach oben, auf dem ganzen Weg gleich
+	var rest := 0.0                                            # m, die die Beine im Mittel noch ausfahren …
+	var kurz := INF                                            # … und das kürzeste
+	for q in m.raeder:
+		if q["kontakt"]:
+			rest += float(q["comp"]) / float(maxi(1, m.kontakte))
+			kurz = minf(kurz, float(q["comp"]))
+	var vy: float = (m._v() as Vector3).y
+	if t == 0.0:
+		_v_ende = sqrt(2.0 * a * rest)
+	if kurz - maxf(vy, 0.0) * dt <= (vy + a * dt) * dt:                             # der letzte Schritt: nur noch so viel, wie der Weg an Arbeit hergibt
+		_letzter = true
+		a = clampf((_v_ende - vy) / dt, 0.0, a * 2.0)
+	var last: Array = m.rad_last_ruhe()
+	var F: float = m.total_mass * (a + 9.81)
 	var summe := 0.0
 	for l in last:
 		summe += float(l)
@@ -248,7 +260,7 @@ func _stossen(dt: float) -> bool:
 	var out := []
 	for i in last.size():
 		var q: Vector3 = m.rad_ruhe_lokal(i) - m.com_lokal
-		out.append(clampf(F * float(last[i]) / summe + mn * q.x / sx - mr * q.z / sz, 0.0, F * 0.6) * teil_f)
+		out.append(clampf(F * float(last[i]) / summe + mn * q.x / sx - mr * q.z / sz, 0.0, F * 0.6))
 	m.bein_kraft = out
 	return true
 

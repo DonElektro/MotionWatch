@@ -6,7 +6,7 @@ extends SceneTree
 ##     Mauer quer über die ganze Bahn, Fahrt zum Ziel → hinüber, Power aus, Ziel erreicht; Power-Mode von Hand → bleibt danach an
 ##   · misslingt der Sprung: höchstens zwei Versuche, dann steht er, sagt es, Power ist aus; viel zu hoch: er versucht es gar nicht
 ##   · aus: vor dem Absatz bleibt er stehen und zeigt es an, ohne Power; ohne Hindernis geht der Fahrbefehl unverändert durch
-##   · 8-Segmenter und Quad (können nicht springen): bleiben vor der Mauer quer stehen; das Quad fährt um die andere herum
+##   · 8-Segmenter: bleibt vor der Mauer quer stehen; Quad: springt darüber (Nr. sim-68, 30.12.2026) und fährt um die andere herum
 ##   cd simulator3d && <godot> --headless --fixed-fps 120 --path . -s "$PWD/../werkzeuge/roboter_autopower_test.gd" [-- --nur kp]
 ## Ende: «RoboterAutopower-Test OK» oder «SCRIPT ERROR: RoboterAutopower-Test: …» (Exit-Code 0 / 1).
 
@@ -232,9 +232,8 @@ func _andere() -> void:
 	ok("Quad: fährt um die Mauer herum", ort().x > 0.8 and not power_gesehen and lab.auto.umwege >= 1 and lab.model.body_xf().basis.y.y > 0.8, "%.0f s, %.2v" % [t, ort()])
 	await start("ap_quer", true, false, 0.0)
 	los()
-	await bis(func(): return lab.auto.zustand == "steht", 20.0)
-	await warte(0.5)
-	ok("Quad vor der Mauer quer: bleibt stehen", lab.auto.zustand == "steht" and not power_gesehen and ort().x < 0.0, "%.2v" % ort())
+	await bis(func(): return lab.auto.zustand == "steht" or (lab.auto.zustand == "frei" and ort().x > 0.6), 20.0)
+	ok("Quad vor der Mauer quer: springt mit Power darüber, Power wieder aus", ort().x > 0.6 and power_gesehen and not lab.power and lab.model.body_xf().basis.y.y > 0.8, "%.2v" % ort())
 
 
 func _mauer(mitte: Vector3, gr: Vector3) -> StaticBody3D:
