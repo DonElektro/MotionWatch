@@ -5,7 +5,7 @@ Prozent: 98
 Macht gerade: Labor 2 in der letzten Prüfung, danach Labor-Menü
 Fertig: 19:30–20:30, Unsicherheit mittel
 Assistenten: 0
-Wartet auf Besitzer: nichts
+Wartet auf Besitzer: im Chat Simulator die Bilder vom neuen Startbildschirm ansehen, 2 Min. (hält nichts auf)
 Problem: keines
 Modell: Opus 5.6
 Danach: Labor-Menü (sim-69), Controller und Dreibein (sim-71, sim-72), Fahrzeuge (sim-73), Maschinen (sim-74)
@@ -17,7 +17,7 @@ Teile: Menüs als Seiten (sim-63) | 100 | 29.12. 20:49
 Teile: Tablet, SpaceMouse (sim-64 bis 66) | 100 | 29.12. 22:01
 Teile: Roboter-Labor (sim-67) | 100 | 30.12. 01:59
 Teile: Roboter-Labor 2 (sim-68) | 98 | 19:30–20:30
-Teile: Startbildschirm (sim-70) | 60 | 19:00–20:30
+Teile: Startbildschirm (sim-70) | 90 | wartet auf deinen Blick
 Teile: Labor-Menü (sim-69) | 0 | offen, nach sim-70
 Teile: Controller anlernen (sim-71) | 0 | offen, nach sim-69
 Teile: Dreibein (sim-72) | 0 | offen, mit sim-71
