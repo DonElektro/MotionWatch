@@ -9,7 +9,7 @@ erscheint. 2. INFO_TIMELINE um diese 18 Meilensteine ergänzen (nach 2.98.32, ch
 
   1. im Prozess (gebaute Datei mit Zusatz-ZIP): info_numbers()["versions"] = Anzahl verschiedener Versionen in quelle/000 (nicht 0),
      auch wenn ein späterer Teil __doc__ überschreibt (639we)
-  2. about_info(): Zeitleiste mit den 18 neuen Meilensteinen nach 2.98.32, Daten chronologisch, Texte in de / fr / it / rm übersetzt
+  2. about_info(): Zeitleiste vom 18.12. bis 30.12.2026 mit Gruss an Anthropic (Besitzer 30.12.2026); Zeitleiste mit den 18 neuen Meilensteinen nach 2.98.32, Daten chronologisch, Texte in de / fr / it / rm übersetzt
      (nicht Englisch), die Kachel «Versionen» zeigt die Zahl; das Fenster liest dieselbe about_info()
   3. Browser (Handy 390 × 844): Mehr → «Über MoveEye» (mwAbout): keine neue Klappe (nur «Für Technik-Interessierte» wie bisher), darin
      alle Meilensteine, Zahl ≠ 0; keine JS-Fehler
@@ -29,6 +29,8 @@ REPO = os.path.dirname(HIER)
 sys.path.insert(0, HIER)
 FEHLER = []
 NEU = ["3.40", "3.49", "3.56", "3.64", "3.80", "3.86", "3.92", "3.96", "4.12", "4.13", "4.20", "4.21", "4.26", "4.29", "4.35", "4.39", "4.51", "4.87"]
+NEU2 = ["5.2", "5.10", "5.20", "5.24", "5.27", "5.29", "5.31", "5.32", "5.35", "5.39", "5.43", "5.45"]     # Besitzer 30.12.2026 (moveeye-10)
+DANK = "Danke, Anthropic! Über die Festtage reichte die Nutzung von Claude doppelt so weit. Nur dadurch wurden die vielen Neuerungen dieser Tage möglich."
 
 
 def ok(c, was):
@@ -65,6 +67,13 @@ def innen(datei):
     ds = [datetime.strptime(d, "%d.%m.%Y") for d, _v, _t in tl if d]
     ok(ds == sorted(ds), "Daten chronologisch")
     ok(all(d for d, v, _t in tl if v in NEU), "jeder neue Meilenstein mit Datum")
+    i2 = vs.index("4.87")
+    ok([v for v in vs[i2 + 1:] if v] == NEU2, "danach die Meilensteine vom 18.12. bis 30.12.2026 (%s)" % [v for v in vs[i2 + 1:] if v])
+    dz = {L: ns["about_info"](L)["timeline"] for L in ("de", "fr", "it", "rm", "en")}
+    ok([e["t"] for e in dz["de"] if e["d"] == "21.12.2026"] == [DANK], "21.12.2026: Gruss an Anthropic, Wortlaut des Besitzers")
+    t2 = [e["t"] for e in dz["de"]]
+    ok(any("Kapitel 8" in t and "Robi" in t for t in t2) and any("(im Simulator)" in t for t in t2), "Kapitel 8, Robi, «Folge mir» (im Simulator)")
+    ok(all(a["t"] != b["t"] and a["t"] for L in ("fr", "it", "rm", "de") for a, b in list(zip(dz[L], dz["en"]))[i2 + 1:]), "18.12. bis 30.12. in fünf Sprachen")
     neu = [t for _d, v, t in tl if v in NEU]
     for L in ("de", "fr", "it", "rm"):
         j = ns["about_info"](L)

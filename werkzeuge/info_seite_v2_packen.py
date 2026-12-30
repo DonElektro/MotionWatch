@@ -15,6 +15,8 @@ Beim Packen kommt dazu, was MoveEye an der Seite braucht (alles idempotent, eine
     639zzzzea, wird erst auf dem Gerät eingesetzt); beim Sprachwechsel (Ereignis «mw-lang») schreibt die Seite sie neu,
   * Pakete: ab 4.86.1 in v2 selbst (#pakete, Besitzer 13.12.2026); das Anfrage-Formular setzt ab 19.12.2026 MoveEye selbst ein
     (Teil 639zzzzea ersetzt den Link /info/?v=1#kontakt durch das Formular, die Fusszeile ohne Abstimmung) – die gepackte Seite bleibt gleich.
+Neue Funktionen in «Alle Funktionen» (ab 30.12.2026): nicht neu packen, sondern eine Zeile in quelle/639zzzzeb_funktionsliste.py –
+die gepackte Seite behält den Stand 4.44 (473 Funktionen), --aus zeigt sie ohne die Ergänzung.
 gzip ohne Zeitstempel (mtime 0): dieselbe Seite gibt Byte für Byte dasselbe Literal.
 """
 import base64, gzip, json, os, re, sys

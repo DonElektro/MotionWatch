@@ -7,9 +7,9 @@ MoveEye (gebaute Datei, --demo --headless, eigener Daten-Ordner, Passwort, ein B
   * /info/ zeigt das neue Bild (/info/bild/<platz>.webp, ohne Anmeldung), window.PB mit Markierung; «Zurück zum Beispiel»:
     /info/ wieder mit dem Beispiel, /info/bild/… → 404.
   * Rechte: Benutzer «Nur ansehen» → 403 (Seite, Zustand, Hochladen, Vorschau); Administrator → 200.
-  * 4.44.x «Alle Funktionen»: 18 Gruppen, 473 Funktionen (32 «neu»), Texte in de / en / fr / it / rm, nichts Internes, Internet
+  * «Alle Funktionen» (4.44.x: 473 Funktionen; Besitzer 30.12.2026: dazu alles seit 4.44 aus Teil 639zzzzeb, je mit Marke «neu»): 18 Gruppen, Texte in de / en / fr / it / rm, nichts Internes, Internet
     ehrlich genannt; mit --browser: Gruppen auf- und zuklappen, Suche öffnet Treffer, Sprachwechsel zeigt übersetzte Zeilen.
-    Nur die Daten der gepackten Seite (ohne MoveEye, ohne Browser): --nur-liste
+    Nur die Daten der gepackten Seite mit der Ergänzung (ohne MoveEye, ohne Browser): --nur-liste
   * --browser: Knopf in der Karte «Homepage» neben dem Upload-Schlüssel, Seite /produktbilder bei 390 px (keine waagrechte Bildlaufleiste, keine JS-Fehler) und /info/ mit dem eigenen
     Bild und der Markierung; --bilder ORDNER: Bildschirmfotos vorher / nachher.
 
@@ -65,8 +65,26 @@ FL_LANGS = ("de", "en", "fr", "it", "rm")
 FL_INTERN = ("Pi-Auftr", "Entwickler-Kopie", "Gehäuse-Beta", "Homepage-Host", "GitHub", " CI ")
 
 
+FL_TEIL = os.path.join(REPO, "quelle", "639zzzzeb_funktionsliste.py")
+
+
+def fl_ergaenzung(tx=None):
+    """part 639zzzzeb on its own (without MoveEye) -> its names"""
+    ns = {"json": json, "re": re, "INFO_FILTERS": [], "INFO2_TX": tx if tx is not None else {}, "_GV_TXC": {}, "SELFTEST_EXTRA": []}
+    ns["zd_exec"] = lambda text, name: exec(compile(text, name, "exec"), ns)
+    exec(compile(open(FL_TEIL, encoding="utf-8").read(), FL_TEIL, "exec"), ns)
+    return ns
+
+
+FL_PLUS = [z for z in fl_ergaenzung()["_fl_zeilen"]() if z[0][:1] != "="]     # one line per feature since 4.44
+FL_NEU = len(FL_PLUS)
+FL_N = 473 + FL_NEU                                                         # 473 = the packed list (4.44)
+
+
 def funktionsliste(h):
-    """4.44.x: «Alle Funktionen» on /info/ (owner 06.12.2026) - the data in the page: 18 groups, 473 features (32 marked new), 5 languages"""
+    """«Alle Funktionen» on /info/ (owner 06.12.2026, 30.12.2026) - the data in the page: 18 groups, 473 features + what came since
+    (marked new), 5 languages"""
+    ok(FL_NEU >= 89, "Funktionsliste: seit 4.44 mindestens 89 dazu (%d)" % FL_NEU)
     def data(name):
         m = re.search(r"^const %s = (.*?);(?:   //.*)?$" % name, h, re.M)
         return json.loads(m.group(1)) if m else None
@@ -76,14 +94,16 @@ def funktionsliste(h):
         return
     ids = [x[0] for x in g]
     ok(len(g) == 18 and all(len(x) == 7 and all(x) for x in g), "Funktionsliste: 18 Gruppen mit Symbol und Namen in 5 Sprachen (%d)" % len(g))
-    ok(len(f) == 473 and all(len(r) == 12 and all(isinstance(s, str) and s.strip() for s in r[:11]) and r[11] in (0, 1) for r in f),
-       "Funktionsliste: 473 Funktionen, jede mit Name und Zeile in de / en / fr / it / rm (%d)" % len(f))
+    ok(len(f) == FL_N and all(len(r) == 12 and all(isinstance(s, str) and s.strip() for s in r[:11]) and r[11] in (0, 1) for r in f),
+       "Funktionsliste: %d Funktionen, jede mit Name und Zeile in de / en / fr / it / rm (%d)" % (FL_N, len(f)))
+    ok(len({r[1] for r in f}) == len(f), "Funktionsliste: kein Name doppelt")
     per = {i: sum(1 for r in f if r[0] == i) for i in ids}
-    ok(sum(per.values()) == len(f) == 473 and all(per.values()), "Funktionsliste: Summe der Gruppen 473 %s" % per)
+    ok(sum(per.values()) == len(f) == FL_N and all(per.values()), "Funktionsliste: Summe der Gruppen %d %s" % (FL_N, per))
     neu = [r for r in f if r[11]]
-    ok(len(neu) == 32, "Funktionsliste: 32 mit Marke «neu» (%d)" % len(neu))
+    ok([r[1] for r in neu] == [n for i in ids for n in [z[2] for z in FL_PLUS if z[1] == i]],
+       "Funktionsliste: Marke «neu» genau bei allem seit 4.44 (%d von %d)" % (len(neu), FL_NEU))
     ok(all(r[2] != r[4] and r[2] != r[6] and r[2] != r[8] and r[2] != r[10] for r in neu), "Funktionsliste: die neuen Zeilen sind übersetzt (en / fr / it / rm)")
-    ok(sum(1 for r in f if r[10] != r[2]) >= 470, "Funktionsliste: rätoromanische Zeilen vorhanden")
+    ok(sum(1 for r in f if r[10] != r[2]) >= FL_N - 3, "Funktionsliste: rätoromanische Zeilen vorhanden")
     ok(sorted(u) == sorted(FL_LANGS) and all(all(u[l].get(k) for k in ("title", "sub", "new", "newn", "newg", "open", "shut", "tap", "qn")) for l in FL_LANGS),
        "Funktionsliste: Texte in 5 Sprachen (%s)" % sorted(u))
     bad = [r[1] for r in f if any(w in r[1] + " " + r[2] for w in FL_INTERN)]
@@ -91,15 +111,15 @@ def funktionsliste(h):
     web = {r[1]: r for r in f if r[1] in ("Chatten mit Claude", "Videos", "Claude per Sprache", "Blinki steuert MoveEye", "Claude zeigt den Weg")}
     ok(len(web) == 5 and all(all("internet" in web[k][2 + 2 * i].lower() for i in range(5)) for k in web),
        "Funktionsliste: Cloud / Internet ehrlich genannt (Claude, Blinki steuert, Videos) in allen Sprachen")
-    ok('data-to="473" id="af-cnt">473<' in h and '<b class="af-big">473</b>' in h and "<details class=\"afs\"" in h and "afOpen" in h,
-       "Funktionsliste: Zahl 473 oben und auf der Kachel, Gruppen zum Aufklappen (<details>)")
+    ok('data-to="%d" id="af-cnt">%d<' % (FL_N, FL_N) in h and '<b class="af-big">%d</b>' % FL_N in h and "<details class=\"afs\"" in h and "afOpen" in h,
+       "Funktionsliste: Zahl %d oben und auf der Kachel, Gruppen zum Aufklappen (<details>)" % FL_N)
 
 
 def main():
-    if "--nur-liste" in sys.argv:              # quick: only the data of the list in the packed page (no MoveEye, no browser)
+    if "--nur-liste" in sys.argv:              # quick: only the data of the list: packed page + part 639zzzzeb (no MoveEye, no browser)
         sys.path.insert(0, HIER)
         import info_seite_packen
-        funktionsliste(info_seite_packen.unpack()[0])
+        funktionsliste(fl_ergaenzung()["_if_639zzzzeb"](info_seite_packen.unpack()[0], 1))
         print("\n%s" % ("ALLES OK" if not FEHLER else "%d FEHLER:\n  " % len(FEHLER) + "\n  ".join(FEHLER)))
         sys.exit(1 if FEHLER else 0)
     ap = argparse.ArgumentParser()
@@ -368,13 +388,13 @@ def browser(base, bilder, tag, slot, foto=""):
         fl = p3.evaluate("() => { const d = [...document.querySelectorAll('#af-body details.afs')]; "
                          "return [d.length, d.filter(x => !x.hidden).length > 0 && d.filter(x => !x.hidden).every(x => x.open), "
                          "(document.querySelector('#af-sub .af-big') || {}).textContent, document.querySelector('#afs-erk li b').textContent]; }")
-        ok(fl[0] == 18 and fl[1] and fl[2] == "473" and fl[3] == "Reconnaît les personnes",
-           "/info/: 18 Gruppen, die Suche öffnet die Gruppen mit Treffern, 473 oben, Zeilen auf Französisch %s" % fl)
+        ok(fl[0] == 18 and fl[1] and fl[2] == str(FL_N) and fl[3] == "Reconnaît les personnes",
+           "/info/: 18 Gruppen, die Suche öffnet die Gruppen mit Treffern, %d oben, Zeilen auf Französisch %s" % (FL_N, fl))
         p3.keyboard.press("Escape"); p3.wait_for_timeout(300)
         fz = p3.evaluate("() => { const d = [...document.querySelectorAll('#af-body details.afs')]; "
                          "return [d.filter(x => x.open).length, d.reduce((a, x) => a + parseInt(x.querySelector('h3 small').textContent), 0), "
                          "document.querySelectorAll('#af-body .af-new').length, document.querySelector('#af-body .af-new').textContent]; }")
-        ok(fz == [0, 473, 32, "nouveau"], "/info/: nach der Suche wieder zu, Summe der Zähler 473, 32 × «nouveau» %s" % fz)
+        ok(fz == [0, FL_N, FL_NEU, "nouveau"], "/info/: nach der Suche wieder zu, Summe der Zähler %d, %d × «nouveau» %s" % (FL_N, FL_NEU, fz))
         p3.locator("#afs-kopf > summary").click(); p3.wait_for_timeout(200)
         ok(p3.evaluate("() => document.getElementById('afs-kopf').open && document.querySelectorAll('#af-body details.afs[open]').length === 1"),
            "/info/: Tipp auf «Tête & caméras» klappt nur diese Gruppe auf")
@@ -388,8 +408,8 @@ def browser(base, bilder, tag, slot, foto=""):
             p3.evaluate("() => document.getElementById('af-tile').click()"); p3.wait_for_timeout(400)
             seen[lg] = p3.evaluate("() => [document.querySelector('#afs-erk li b').textContent, document.querySelector('#afs-kopf .af-new').closest('li').querySelector('b').textContent]")
             p3.keyboard.press("Escape"); p3.wait_for_timeout(300)
-        ok(seen == {"it": ["Riconosce le persone", "GoPro come telecamera in più"], "en": ["Recognises people", "GoPro as extra camera"],
-                    "de": ["Menschen erkennen", "GoPro als Zusatzkamera"]}, "/info/: Sprachwechsel it / en / de zeigt übersetzte Zeilen %s" % seen)
+        ok(seen == {"it": ["Riconosce le persone", "Panorama e foto a 360°"], "en": ["Recognises people", "Panorama and 360° photo"],
+                    "de": ["Menschen erkennen", "Panorama und 360°-Foto"]}, "/info/: Sprachwechsel it / en / de zeigt übersetzte Zeilen %s" % seen)
         p3.evaluate("() => { document.getElementById('f-name').value = 'Test'; document.getElementById('f-msg').value = 'Frage aus dem Test'; }")
         p3.evaluate("() => document.getElementById('ask').requestSubmit()"); p3.wait_for_timeout(2500)
         nt = p3.evaluate("() => document.getElementById('note').textContent")
