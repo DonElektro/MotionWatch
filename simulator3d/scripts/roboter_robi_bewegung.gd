@@ -19,6 +19,7 @@ const UEBER_MAX := 0.15                # m: höher hebt er den Fuss nicht über 
 const L_WEIT := 0.39                   # m: ebenso, wenn dazwischen gar kein Boden ist (Lücke von rund 22 cm)
 const V_KANTE := 0.2                   # m/s: so geht er an eine Kante heran, vor der er stehen bleibt
 const S_WEIT := 0.42                   # m: weiter als so tritt er nicht über eine Lücke (von Fussmitte zu Fussmitte)
+const STEIG_MAX := 0.08                # m: höher steigt er nicht über etwas Schmales (Rohr), das er nicht betreten kann
 const NEIGUNG_MAX := 0.42              # Steigung, die er noch geht (23°)
 const VERSATZ := [0.0, -0.04, 0.04, -0.08, 0.08, -0.12, 0.12, -0.16, 0.16]
 const V_RAUH := 0.45                   # m/s auf unebenem Boden
@@ -28,7 +29,7 @@ var m                                  # roboter_robi_modell.gd
 var gehen := false
 var soll_v := Vector3.ZERO             # x vor, z rechts (m/s), y drehen (rad/s, + = links)
 var ist_v := Vector3.ZERO              # soll_v, weich nachgeführt
-var hoehe := 0.93                      # Schwerpunkt über dem Boden (aus dem Stand gemessen)
+var hoehe := 0.985                      # Schwerpunkt über dem Boden (aus dem Stand gemessen)
 var T_ss := 0.55
 var T_ds := 0.12
 var weite := 0.21                      # Abstand der Füsse
@@ -117,6 +118,24 @@ func stell_auf() -> void:
 	_stand()
 
 
+func uebernimm() -> bool:
+	"""takes over from another module (e.g. after getting up): both feet on the ground, upright and calm. The pose stays as it is,
+	he straightens up by himself from there. false = not possible yet, nothing changed"""
+	var P: Transform3D = m.frame_of(m.becken)
+	var c: Vector3 = m.com()
+	if not (m.fuss_kontakt(-1) and m.fuss_kontakt(1)) or P.basis.y.y < 0.85 or m.com_tempo().length() > 0.35:
+		return false
+	var x := P.basis.x
+	var hier := yaw
+	yaw = atan2(-x.z, x.x)
+	var mitte := flach(c - _in_beiden(c, 0.02)).length()
+	if mitte > 0.01 or c.y - _boden() < 0.45:
+		yaw = hier
+		return false
+	_stand()
+	return true
+
+
 func _stand() -> void:
 	gehen = false
 	phase = "stand"
@@ -130,6 +149,12 @@ func _stand() -> void:
 	_b = (_by[-1] + _by[1]) * 0.5
 	_b_v = 0.0
 	_plan = -1.0
+	_hi = 0.0
+	_mi = Vector3.ZERO
+	_v_zus = Vector3.ZERO
+	_abstand = Vector3.INF
+	schwung = {}
+	soll_v = Vector3.ZERO
 	_rauh = 0.0
 	grund = ""
 	_h = m.com().y - _b
@@ -198,11 +223,15 @@ func _platz(o: Vector3, H: Basis, von_y: float) -> Dictionary:
 	var ueber := 0.0
 	var unter := 0.0
 	var hoch := -1e9
+	var tiefste := 1e9
 	for q in hs:
+		tiefste = minf(tiefste, q.y)
 		var e: float = q.y - (a + bx * q.x + cz * q.z)
 		ueber = maxf(ueber, e)
 		unter = minf(unter, e)
 		hoch = maxf(hoch, q.y)
+	if tiefste < hoch - 0.075:
+		steine = false                                         # a pipe or an edge, no gravel
 	if ueber - unter > 0.02:                                   # an edge or stones: put the sole flat on the highest points
 		bx = 0.0
 		cz = 0.0
@@ -265,12 +294,14 @@ func _schau(H: Basis, S_v: Vector3) -> void:
 	var o := sohle(stand_s) + H.z * (-stand_s * weite * 0.5)   # between the feet
 	o.y = y0
 	var glatt := true
+	var prof := []                                             # height every 3 cm
 	var y := y0
 	var hoch := 1e9                                            # how far away something too high begins
 	for i in range(1, 46):
 		var hit := _strahl(o + r * (0.03 * i), y + 0.7)
 		if hit.is_empty() or absf(float((hit["position"] as Vector3).y) - y) > 0.022:
 			glatt = false
+		prof.append(-1e9 if hit.is_empty() else float((hit["position"] as Vector3).y))
 		if not hit.is_empty():
 			y = (hit["position"] as Vector3).y
 			if y - y0 > UEBER_MAX and hoch > 1e8 and (hit["normal"] as Vector3).y > 0.99 and absf(y - _letzt) > UEBER_MAX:
@@ -282,6 +313,7 @@ func _schau(H: Basis, S_v: Vector3) -> void:
 	var a := 0.0                                               # last good place before, first good place behind
 	var b := 1e9
 	var yv := y0
+	var yb := y0
 	var why := ""
 	var schlimm := false                                       # really no ground (or too high), not only an awkward edge
 	for i in range(0, 49):
@@ -296,6 +328,7 @@ func _schau(H: Basis, S_v: Vector3) -> void:
 		if pl["ok"] and absf(dy) <= STUFE_MAX:
 			if why != "":
 				b = x
+				yb = pl["y"]
 				break
 			a = x
 			yv = pl["y"]
@@ -310,6 +343,16 @@ func _schau(H: Basis, S_v: Vector3) -> void:
 		return                                                 # nothing, or still too far to tell
 	if b - a > S_WEIT and not schlimm:
 		return                                                 # awkward but shallow (stairs): the search for each step is enough
+	if b < 1e8:                                                # something narrow lies there: may he step over it?
+		var gipfel := -1e9
+		for i in range(prof.size()):
+			if 0.03 * (i + 1) > a and 0.03 * (i + 1) < b:
+				gipfel = maxf(gipfel, prof[i])
+		gipfel -= maxf(yv, yb)
+		if gipfel > STEIG_MAX:
+			why = "Hindernis zu hoch (%d cm)" % int(round(gipfel * 100.0))
+			b = 1e9
+			schlimm = true
 	if b - a > (L_WEIT if schlimm else S_WEIT):
 		_langsam(V_KANTE)                                      # slowly up to the edge, then stop
 		a = maxf(0.0, a - 0.10)                                # the whole sole on the ground: he needs the toes to brake
@@ -593,6 +636,7 @@ func _lerne(fehl: Vector3) -> void:
 func _haltung(dt: float) -> void:
 	"""arms, trunk, head: calm pose, the arms swing against the legs"""
 	var an := 0.0 if phase == "stand" else arm
+	var schnell := 60.0 if phase == "stand" else 200.0         # °/s
 	var d: float = float(m.servos[m.bein[1]["si"][2]]["angle"]) - float(m.servos[m.bein[-1]["si"][2]]["angle"])
 	for k in HALTUNG:
 		var sv: Dictionary = m.servos[m.servo_index(k)]
@@ -604,7 +648,7 @@ func _haltung(dt: float) -> void:
 		elif k == "ell" or k == "elr":
 			zi += an * 15.0
 		var x := float(sv["target"])
-		sv["target"] = x + clampf((zi - x) * minf(1.0, dt * 12.0), -200.0 * dt, 200.0 * dt)
+		sv["target"] = x + clampf((zi - x) * minf(1.0, dt * 12.0), -schnell * dt, schnell * dt)
 
 
 func _ziel_boden(s: int, H: Basis, rest: float) -> void:
