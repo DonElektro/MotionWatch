@@ -1,46 +1,62 @@
 extends RefCounted
 ## Roboter-Labor «Robi»: der beidbeinige Sprung aus dem Stand, hoch und weit (roboter_robi_modell.gd, freigegeben, Nr. robi-3).
-var G := 9.81
-var DUCK := 0.20                       # m: so tief duckt er sich (Schwerpunkt unter der Stehhöhe)
+## Nur mit den Antrieben und dem Bodenkontakt: hier wird keinem Körper eine Kraft, ein Tempo oder eine Lage gegeben, nur Winkel-Ziele
+## und Bein-Momente. Die Grenzen der Antriebe sind die normalen (Moment und Tempo; nahe am höchsten Tempo geben sie nichts mehr).
+##
+## Benutzung: er steht (roboter_robi_bewegung.gd, phase «stand»). miss() misst, was vor ihm liegt, und schlägt weite und hoehe vor oder
+## sagt in «grund», warum es nicht geht. start(weite, hoehe) -> bool, dann jeden Physik-Schritt step(dt) statt bewegung.step(dt), danach
+## modell.step(dt). Wenn «fertig»: uebergib(bewegung), ab dann wieder bewegung.step(dt). «gescheitert»: er liegt, roboter_robi_aufstehen.gd.
+##
+## Ablauf (phase = kurzer Text für die Anzeige):
+##   «duckt sich»       Schwerpunkt tiefer und etwas vor die Mitte der Sohlen, Rumpf nach vorne, Arme nach hinten
+##   «stösst sich ab»   die Beine geben die Bodenkraft, die ihn in _tp auf das Tempo vx / vy bringt. Dazu bekommt er einen Drehimpuls
+##                      nach hinten (_drall_soll): die Beine schwingen im Flug nach vorne und heben ihn auf, sonst fiele er auf das Gesicht
+##   «fliegt»           Wurfbahn; er zieht die Füsse hoch und stellt sie vor sich, dorthin, wo er das Tempo auffangen kann, aber
+##                      nie zu nahe an die Kante
+##   «federt ab», «richtet sich auf», «steht»   Gleichgewicht am Fangpunkt wie im Stand, Knie federn, dann hoch auf Stehhöhe
+## Alles in den Massen des kleinen Robi (bei 2 × / 4 × antwortet roboter_robi_masse.gd). Messwerte: hub, hoch, weit, luft_t.
+
+var G := 9.81                          # Schwerkraft (Regler im Labor)
+# gesucht in der echten Physik (30.12.2026), je Wert mehrere Weiten und Höhen mit gestörten Startlagen
+var DUCK := 0.20                       # m: so tief duckt er sich (tiefer: der Knöchel ist am Anschlag)
 var DUCK_T := 0.7                      # s
-var DRALL0 := 4.0
-var DRALL := 7.0
-var DRALL_H := 15.0
-var K_DRALL := 25.0
 var NEIG := -30.0                      # ° Rumpf beim Ducken
+var X0_MAX := 0.07                     # m: höchstens so weit lehnt er sich vorher über die Zehen
+var VY_MIN := 1.7                      # m/s beim Abheben, für höhere Sohlen mehr
+var AB_H := 0.05                       # m: so weit unter der Stehhöhe hebt er ab
+var LANG := 160.0                      # ° Knie: gestreckter stösst er nicht mehr
+var V_STOSS := 1.1                     # m/s: so viel Tempo gibt der Abstoss allein; mehr holt er vorher beim Kippen nach vorne
+var A_KIPP := 2.0                      # m/s²
+var DRALL0 := 4.0                      # Nms: Drehimpuls beim Abheben …
+var DRALL := 7.0                       # … mehr je m/s nach vorne …
+var DRALL_H := 15.0                    # … und weniger je m Sohlenhöhe (angezogene Beine schwingen leichter)
+var K_DRALL := 25.0                    # 1/s
+var ARM_VOR := 80.0                    # ° Arme beim Abstossen …
+var ARM_LUFT := -40.0                  # … und im Flug: sie schwingen zurück und halten den Rumpf auf
+var Y_AB := 0.6                        # Anteil des Flugs, ab dem die Füsse wieder nach unten gehen
+var M0 := 0.4                          # Tempo der Füsse am Anfang und …
+var M1 := 0.6                          # … am Ende des Flugs (1 = still über dem Boden)
 var LANDE_H := 0.90                    # m: Schwerpunkt über dem Boden beim Aufsetzen
+var FANG := 0.6                        # so weit stellt er die Füsse voraus (Anteil des Fangpunkts)
 var FEDER := 0.20                      # m: so tief federt er ein
-var FANG := 0.6                       # Füsse so weit voraus (Anteil des Fangpunkts)
-var ARME := 1.0
-var ARM_VOR := 80.0
-var ARM_LUFT := -40.0
-var ARM_K := 0.0
-var LANG := 160.0
-var M0 := 0.4
-var M1 := 0.6
-var Y_AB := 0.6
-var AB_H := 0.05                      # m: so weit unter der Stehhöhe hebt er ab
-var VY_MIN := 1.7                      # m/s
-const TEMPO_GRENZE := 0.92
+var HOLEN := 40.0                      # 1/s²: … und so fest
+const TEMPO_GRENZE := 0.92             # ab diesem Anteil des höchsten Tempos lässt das Moment nach
 const SICHT := 2.0                     # m: so weit schaut miss() voraus
 const RASTER := 0.02
 const RAND := 0.05                     # m: so viel Boden bleibt vor und hinter der Sohle frei
 const LUFT := 0.07                     # m: so viel höher als das Hindernis zieht er die Sohlen
-const HOCH_MAX := 0.25                 # m: höchstes Hindernis
-const WEIT_MAX := 1.10                 # m
-const SOHLE_MAX := 0.42
+# was er sicher kann: [normal, Power-Mode]
+const HOCH_MAX := [0.25, 0.25]         # m: höchstes Hindernis
+const WEIT_MAX := [1.05, 1.20]         # m: von Sohlenmitte zu Sohlenmitte
+const SOHLE_MAX := [0.42, 0.60]        # m: so hoch zieht er die Sohlen höchstens
 const STUFE_MAX := 0.15                # m: so viel höher oder tiefer darf der Landeplatz liegen
-var HOLEN := 40.0
-var V_STOSS := 0.8                    # m/s: so viel Tempo gibt der Abstoss allein, den Rest holt er vorher beim Kippen nach vorne
-var A_KIPP := 2.0                      # m/s²
-var X0_MAX := 0.07
 
 var m
 var fertig := false
 var gescheitert := false
 var phase := ""
-var grund := ""
-var teil := ""
+var grund := ""                        # warum start() nicht springt
+var teil := ""                         # duck | kipp | stoss | luft | lande
 var t := 0.0
 var weite := 0.0
 var hoehe := 0.0
@@ -48,10 +64,10 @@ var h_voll := 0.97
 var yaw := 0.0
 var hub := 0.0                         # gemessen: m, so viel höher als im Stand kommt der Schwerpunkt
 var hoch := 0.0                        # gemessen: m, tiefste Sohle über dem Absprungboden am höchsten Punkt
-var weit := 0.0
+var weit := 0.0                        # gemessen: m, von Sohlenmitte zu Sohlenmitte
 var luft_t := 0.0
 var info := {}
-var vx := 0.0
+var vx := 0.0                          # Soll beim Abheben
 var vy := 0.0
 var H := Basis()
 var _o := Vector3.ZERO                 # Mitte zwischen den Sohlen beim Absprung
@@ -62,13 +78,11 @@ var _tp := 0.3
 var _v1 := 0.0
 var _drall_soll := 0.0
 var _x1 := 0.0
-var _sf := {}
+var _spiel := 0.0                      # m: so viel weiter vorne dürfte er auch landen
 var _breit := {}
 var _ab := {}
 var _ruhig := 0.0
 var _von := {}
-var _mi := Vector3.ZERO
-var _hv := 0.0
 
 
 func _init(modell) -> void:
@@ -118,7 +132,7 @@ func miss() -> Dictionary:
 	for i in range(i0, hs.size() if ziel < 0 else ziel - n + 1):
 		gipfel = maxf(gipfel, hs[i].y)
 	r["hoch"] = gipfel
-	if gipfel > HOCH_MAX:
+	if gipfel > HOCH_MAX[_kraft()] + 0.005:
 		r["grund"] = "zu hoch (%d cm)" % int(round(gipfel * 100.0))
 		return r
 	if ziel < 0:
@@ -129,11 +143,15 @@ func miss() -> Dictionary:
 	r["breite"] = (ziel - n - i0) * RASTER
 	r["weite"] = ziel * RASTER
 	r["hoehe"] = maxf(0.15, gipfel + LUFT)
-	if r["weite"] > WEIT_MAX:
+	if r["weite"] > WEIT_MAX[_kraft()]:
 		r["grund"] = "zu weit (%d cm)" % int(round(r["weite"] * 100.0))
 	elif absf(r["boden"]) > STUFE_MAX:
 		r["grund"] = "Landeplatz zu hoch (%d cm)" % int(round(r["boden"] * 100.0)) if r["boden"] > 0.0 else "Landeplatz zu tief (%d cm)" % int(round(-r["boden"] * 100.0))
 	return r
+
+
+func _kraft() -> int:
+	return 1 if m.power else 0
 
 
 func _halb() -> float:
@@ -154,9 +172,9 @@ func start(weite_m := 0.0, hoehe_m := 0.15) -> bool:
 	grund = ""
 	weite = maxf(weite_m, 0.0)
 	hoehe = maxf(hoehe_m, 0.12)
-	if weite > WEIT_MAX:
+	if weite > WEIT_MAX[_kraft()]:
 		grund = "zu weit (%d cm)" % int(round(weite * 100.0))
-	elif hoehe > SOHLE_MAX:
+	elif hoehe > SOHLE_MAX[_kraft()]:
 		grund = "zu hoch (%d cm)" % int(round(hoehe * 100.0))
 	elif not (m.fuss_kontakt(-1) and m.fuss_kontakt(1)) or m.com_tempo().length() > 0.25 or m.frame_of(m.becken).basis.y.y < 0.95:
 		grund = "steht nicht ruhig"
@@ -176,7 +194,7 @@ func start(weite_m := 0.0, hoehe_m := 0.15) -> bool:
 	_z.y = float((hit["position"] as Vector3).y)
 	_c0 = m.com()
 	# Tempo beim Abheben: hoch genug für das Hindernis, dann weit genug
-	vy = VY_MIN + 3.0 * clampf(hoehe - 0.20, 0.0, 0.12)
+	vy = VY_MIN + 3.0 * clampf(hoehe - 0.20, 0.0, 0.40 if m.power else 0.12)
 	vy = maxf(vy, sqrt(2.0 * G * maxf(0.02, _z.y - _o.y + 0.10)))
 	_tf = _flug(vy)
 	_tp = 2.0 * (DUCK - AB_H) / vy
@@ -280,7 +298,7 @@ func step(dt: float) -> void:
 			var ziel := _o + H.x * _vorlage(vx)
 			ziel.y = _o.y + h_voll - DUCK
 			var weg := ziel - _c0
-			_arme(-45.0 * ARME, 25.0, 0.0, a)
+			_arme(-45.0, 25.0, 0.0, a)
 			var om := sqrt(G / maxf(c.y - _o.y, 0.4))
 			var xs := flach(_c0 + weg * g)
 			var acc := (flach(c) - (xs + (flach(c - xs) + flach(v) / om) * 2.2)) * om * om      # Fangpunkt halten
@@ -332,6 +350,13 @@ func _abheben(c: Vector3, v: Vector3) -> void:
 	_merke()
 	_neu("luft", "fliegt")
 	luft_t = 0.0
+	_spiel = 0.0                                               # so viel weiter vorne dürfte er auch landen (gleich hoher Boden)
+	while _spiel < 0.34:
+		var q := _z + H.x * (_spiel + 0.03 + _halb() + 0.02)
+		var hit: Dictionary = m.strahl(q + Vector3(0, 0.4, 0), q - Vector3(0, 0.2, 0))
+		if hit.is_empty() or absf(float((hit["position"] as Vector3).y) - _z.y) > 0.02:
+			break
+		_spiel += 0.03
 	for s in [-1, 1]:
 		_ab[s] = [sohle(s), m.fuss_xf(s).basis.orthonormalized()]
 		m.bein[s]["art"] = "lage"
@@ -354,15 +379,13 @@ func _neig() -> float:
 
 
 func _in_luft(c: Vector3, v: Vector3, P: Transform3D, dt: float) -> void:
-	if luft_t > 0.05 and not info.has("L"):
-		info["L"] = [drall(c, v), _neig(), v.x]
 	var rest := maxf(0.0, (v.y + sqrt(maxf(0.0, v.y * v.y + 2.0 * G * (c.y - _z.y - LANDE_H)))) / G)
 	var a := clampf(luft_t / maxf(luft_t + rest, 0.01), 0.0, 1.0)
 	# wo er die Füsse braucht: vor dem Schwerpunkt, am Fangpunkt
 	var fang := c + flach(v) * (rest + FANG * sqrt(LANDE_H / G))
 	var ziel := flach(fang)
 	var d := (H.inverse() * (ziel - _z)).x
-	ziel = flach(_z) + H.x * clampf(d, -0.04, 0.10) + H.z * clampf((flach(fang) - flach(_z)).dot(H.z), -0.08, 0.08)
+	ziel = flach(_z) + H.x * clampf(d, -0.04, _spiel) + H.z * clampf((flach(fang) - flach(_z)).dot(H.z), -0.08, 0.08)
 	# der Weg der Füsse gegenüber dem Schwerpunkt: weich von hinten nach vorne, beim Aufsetzen stehen sie über dem Boden fast still
 	var T := luft_t + rest
 	var a2 := a * a
@@ -372,7 +395,7 @@ func _in_luft(c: Vector3, v: Vector3, P: Transform3D, dt: float) -> void:
 	var c1 := flach(c) + flach(v) * rest
 	var auf := clampf(a / 0.38, 0.0, 1.0)
 	var ab := clampf((a - Y_AB) / (1.0 - Y_AB), 0.0, 1.0)
-	_arme(clampf(ARM_LUFT + ARM_K * (_neig() + 5.0), -110.0, 90.0), 20.0, 0.0, a * 1.1)
+	_arme(ARM_LUFT, 20.0, 0.0, a * 1.1)
 	for s in [-1, 1]:
 		var von: Vector3 = _ab[s][0]
 		var r0 := flach(von) - c0
@@ -393,7 +416,6 @@ func _in_luft(c: Vector3, v: Vector3, P: Transform3D, dt: float) -> void:
 		weit = (H.inverse() * ((sohle(-1) + sohle(1)) * 0.5 - _o)).x
 		_merke()
 		_neu("lande", "federt ab")
-		_hv = v.y
 		_c0 = c
 		_ruhig = 0.0
 
@@ -500,10 +522,14 @@ func _momente(s: int, f: Vector3, wo: Vector3, my: float) -> void:
 			tau -= (float(sv["angle"]) - o1) * 12.0
 		elif float(sv["angle"]) < float(sv["min"]):
 			tau += (float(sv["min"]) - float(sv["angle"])) * 12.0
+		if teil == "stoss":
+			var lim: float = float(m.p[sv["mk"]]) * (2.5 if m.power else 1.0) * float(m.stoss_kraft)
+			info["last"] = maxf(info.get("last", 0.0), minf(1.0, absf(tau) / lim))
 		L["tau"][k] = tau
 
 
 func uebergib(b) -> bool:
+	"""gibt an das Gleichgewicht zurück (roboter_robi_bewegung.gd). false = es übernimmt noch nicht: weiter step(), später nochmals"""
 	if not b.uebernimm():
 		fertig = false
 		_ruhig = 0.0
