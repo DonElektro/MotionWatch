@@ -1,0 +1,388 @@
+extends RefCounted
+## Roboter-Labor «Robi»: der beidbeinige Sprung aus dem Stand, hoch und weit (roboter_robi_modell.gd, freigegeben, Nr. robi-3).
+var G := 9.81
+var DUCK := 0.20                       # m: so tief duckt er sich (Schwerpunkt unter der Stehhöhe)
+var DUCK_T := 0.7                      # s
+var NICK := 4.0                        # rad/s je m/s: so schnell dreht er sich beim Abheben nach hinten; die Beine schwingen nach vorne und heben es auf
+var NICK0 := 0.0
+var NEIG := -30.0                      # ° Rumpf beim Ducken
+var LANDE_H := 0.90                    # m: Schwerpunkt über dem Boden beim Aufsetzen
+var FEDER := 0.20                      # m: so tief federt er ein
+var FANG := 0.6                       # Füsse so weit voraus (Anteil des Fangpunkts)
+var ARME := 1.0
+var ARM_VOR := 80.0
+var ARM_LUFT := -40.0
+var AB_H := 0.05                      # m: so weit unter der Stehhöhe hebt er ab
+var VY_MIN := 1.7                      # m/s
+var ANZUG := 0.20
+const TEMPO_GRENZE := 0.92
+var HOLEN := 40.0
+var V_STOSS := 0.55                    # m/s: so viel Tempo gibt der Abstoss allein, den Rest holt er vorher beim Kippen nach vorne
+var A_KIPP := 2.0                      # m/s²
+var X0_MAX := 0.07
+
+var m
+var fertig := false
+var gescheitert := false
+var phase := ""
+var grund := ""
+var teil := ""
+var t := 0.0
+var weite := 0.0
+var hoehe := 0.0
+var h_voll := 0.985
+var yaw := 0.0
+var hoch := 0.0                        # gemessen: m, tiefste Sohle über dem Absprungboden am höchsten Punkt
+var weit := 0.0
+var luft_t := 0.0
+var info := {}
+var vx := 0.0
+var vy := 0.0
+var H := Basis()
+var _o := Vector3.ZERO                 # Mitte zwischen den Sohlen beim Absprung
+var _z := Vector3.ZERO                 # Mitte am Ziel
+var _c0 := Vector3.ZERO
+var _tf := 0.4
+var _tp := 0.3
+var _v1 := 0.0
+var _x1 := 0.0
+var _sf := {}
+var _breit := {}
+var _ab := {}
+var _ruhig := 0.0
+var _von := {}
+var _mi := Vector3.ZERO
+var _hv := 0.0
+
+
+func _init(modell) -> void:
+	m = modell
+
+
+func start(weite_m := 0.0, hoehe_m := 0.10, ziel_y := NAN) -> bool:
+	G = m.schwere()
+	fertig = false
+	gescheitert = false
+	grund = ""
+	weite = weite_m
+	hoehe = hoehe_m
+	var x: Vector3 = flach(m.frame_of(m.becken).basis.x).normalized()
+	yaw = atan2(-x.z, x.x)
+	H = Basis(Vector3.UP, yaw)
+	_o = (sohle(-1) + sohle(1)) * 0.5
+	_z = _o + H.x * weite
+	var hit: Dictionary = m.strahl(_z + Vector3(0, 0.6, 0), _z - Vector3(0, 0.6, 0))
+	_z.y = float(ziel_y) if not is_nan(ziel_y) else (float((hit["position"] as Vector3).y) if not hit.is_empty() else _o.y)
+	_c0 = m.com()
+	# Tempo beim Abheben: hoch genug für das Hindernis, dann weit genug
+	vy = maxf(VY_MIN, sqrt(2.0 * G * maxf(0.0, hoehe - ANZUG)))
+	vy = maxf(vy, sqrt(2.0 * G * maxf(0.02, _z.y - _o.y + 0.10)))
+	_tf = _flug(vy)
+	_tp = 2.0 * (DUCK - AB_H) / vy
+	var lo := -3.0
+	var hi := 3.0
+	for k in range(24):                                    # Tempo, mit dem die Füsse dort landen
+		vx = (lo + hi) * 0.5
+		if _reicht(vx) < weite:
+			lo = vx
+		else:
+			hi = vx
+	_v1 = _vor_v(vx)
+	for s in [-1, 1]:
+		_breit[s] = clampf((H.inverse() * (sohle(s) - _o)).z, -0.2, 0.2)
+		m.bein[s]["art"] = "moment"
+		m.bein[s]["reib"] = 0.0
+	_merke()
+	_neu("duck", "duckt sich")
+	return true
+
+
+func _acc_ref(a: float) -> float:
+	return (60.0 * a - 180.0 * a * a + 120.0 * a * a * a) / (DUCK_T * DUCK_T) if a < 1.0 else 0.0
+
+
+func _vorlage(v: float) -> float:
+	"""m: so weit liegt der Schwerpunkt beim Beginn des Abstossens vor der Sohlenmitte"""
+	return clampf(v * maxf(0.0, 0.86 / (G * _tp + vy) - _tp * 0.25), -X0_MAX, X0_MAX)
+
+
+func _vor_v(v: float) -> float:
+	return signf(v) * maxf(0.0, absf(v) - V_STOSS)
+
+
+func _reicht(v: float) -> float:
+	"""so weit kommen die Füsse mit dem Tempo v (m/s)"""
+	var v1 := _vor_v(v)
+	return _vorlage(v) + v1 * absf(v1) / A_KIPP * 0.5 + (v1 + v) * 0.5 * _tp + v * (_tf + FANG * sqrt(LANDE_H / G))
+
+
+func _flug(v: float) -> float:
+	return (v + sqrt(maxf(0.0, v * v + 2.0 * G * (h_voll - AB_H - LANDE_H - (_z.y - _o.y))))) / G
+
+
+func _neu(x: String, text: String) -> void:
+	teil = x
+	phase = text
+	t = 0.0
+
+
+static func flach(v: Vector3) -> Vector3:
+	return Vector3(v.x, 0, v.z)
+
+
+func sohle(s: int) -> Vector3:
+	return m.fuss_xf(s) * Vector3((m.u("fuss_vorne") - m.u("fuss_hinten")) * 0.5, -m.u("fuss_hoehe"), 0)
+
+
+func _in_sohle(s: int, q: Vector3, rand := 0.012) -> Vector3:
+	var F: Transform3D = m.fuss_xf(s)
+	var o := sohle(s)
+	var x := flach(F.basis.x).normalized()
+	var z := flach(F.basis.z).normalized()
+	var d := flach(q - o)
+	var lx: float = (m.u("fuss_vorne") + m.u("fuss_hinten")) * 0.5 - rand
+	var lz: float = m.u("fuss_breite") * 0.5 - rand
+	return o + F.basis.x * clampf(d.dot(x), -lx, lx) + F.basis.z * clampf(d.dot(z), -lz, lz)
+
+
+func _merke() -> void:
+	_von = {}
+	for sv in m.servos:
+		_von[sv["id"]] = float(sv["target"])
+
+
+func _arme(sk: float, el: float, tk: float, a: float) -> void:
+	a = clampf(a, 0.0, 1.0)
+	a = a * a * (3.0 - 2.0 * a)
+	for q in ["l", "r"]:
+		m.set_target("sk" + q, lerpf(_von["sk" + q], sk, a))
+		m.set_target("el" + q, lerpf(_von["el" + q], el, a))
+		m.set_target("sx" + q, lerpf(_von["sx" + q], 8.0, a))
+	m.set_target("tk", lerpf(_von["tk"], tk, a))
+
+
+func step(dt: float) -> void:
+	if fertig or gescheitert:
+		return
+	G = m.schwere()
+	t += dt
+	var c: Vector3 = m.com()
+	var v: Vector3 = m.com_tempo()
+	var P: Transform3D = m.frame_of(m.becken)
+	hoch = maxf(hoch, minf(sohle(-1).y, sohle(1).y) - _o.y) if teil in ["luft", "lande"] else 0.0
+	match teil:
+		"duck":
+			var a := clampf(t / DUCK_T, 0.0, 1.0)
+			var g := a * a * a * (10.0 - 15.0 * a + 6.0 * a * a)
+			var gv := 30.0 * a * a * (1.0 - a) * (1.0 - a) / DUCK_T
+			var ziel := _o + H.x * _vorlage(vx)
+			ziel.y = _o.y + h_voll - DUCK
+			var weg := ziel - _c0
+			_arme(-45.0 * ARME, 25.0, 0.0, a)
+			var om := sqrt(G / maxf(c.y - _o.y, 0.4))
+			var xs := flach(_c0 + weg * g)
+			var acc := (flach(c) - (xs + (flach(c - xs) + flach(v) / om) * 2.2)) * om * om      # Fangpunkt halten
+			acc.y = (_c0.y + weg.y * g - c.y) * 60.0 + (weg.y * gv - v.y) * 14.0 + _acc_ref(a) * weg.y
+			_drueck(c, v, P, acc, deg_to_rad(NEIG) * g, 0.0, {-1: 0.5, 1: 0.5}, 1.0)
+			if a >= 1.0 and (v.length() < 0.08 and absf(_neig() - NEIG) < 6.0 and flach(c - ziel).length() < 0.02 or t > DUCK_T + 0.6):
+				_merke()
+				_neu("kipp", "stösst sich ab")
+		"kipp":
+			var a := Vector3(signf(vx) * A_KIPP, 0, 0)
+			var acc: Vector3 = H * (a + (a * t - H.inverse() * flach(v)) * 8.0)
+			acc.y = (h_voll - DUCK + _o.y - c.y) * 60.0 - v.y * 14.0
+			_drueck(c, v, P, acc, deg_to_rad(NEIG), 0.0, {-1: 0.5, 1: 0.5}, 1.0)
+			if (H.inverse() * v).x * signf(vx) >= absf(_v1) or t > 0.5:
+				_x1 = (H.inverse() * v).x
+				_neu("stoss", "stösst sich ab")
+		"stoss":
+			var n := clampf(t / _tp, 0.0, 1.2)
+			var ay := vy / _tp
+			var ax := (vx - _x1) / _tp
+			var b := Vector3(ax, 0, 0)
+			var wv := Vector3(_x1 + ax * minf(t, _tp), 0, 0)
+			var acc: Vector3 = H * (b + (wv - H.inverse() * flach(v)) * 10.0)
+			acc.y = ay + (ay * t - v.y) * 12.0
+			_arme(ARM_VOR, 45.0, 0.0, n * 1.1)
+			var w_soll := (NICK * vx + NICK0) * smoothstep(0.2, 1.0, n)
+			_drueck(c, v, P, acc, deg_to_rad(NEIG) * (1.0 - n * n * 0.6), w_soll, {-1: 0.5, 1: 0.5})
+			var lang := 0.0
+			for s in [-1, 1]:
+				lang = maxf(lang, float(m.servos[m.bein[s]["si"][3]]["angle"]) + 180.0)
+			if v.y >= vy or lang > 165.0 or t > _tp * 1.6 or (t > 0.1 and not m.fuss_kontakt(-1) and not m.fuss_kontakt(1)):
+				_abheben(c, v)
+		"luft":
+			luft_t += dt
+			_in_luft(c, v, P, dt)
+		"lande":
+			_landen(c, v, P, dt)
+	if teil != "luft" and (P.basis.y.y < 0.35 or c.y - minf(sohle(-1).y, sohle(1).y) < 0.40) or c.y < minf(_o.y, _z.y) - 0.1 or t > 8.0:
+		gescheitert = true
+		phase = "ist gestürzt"
+		for s in m.bein:
+			m.bein[s]["tau"] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+
+
+func _abheben(c: Vector3, v: Vector3) -> void:
+	info["ab"] = {"v": v, "c": H.inverse() * (c - _o), "t": t, "tp": _tp, "vx": vx, "vy": vy, "w": m.dreh_von(m.becken).dot(H.z), "neig": _neig()}
+	_merke()
+	_neu("luft", "fliegt")
+	luft_t = 0.0
+	for s in [-1, 1]:
+		_ab[s] = [sohle(s), m.fuss_xf(s).basis.orthonormalized()]
+		m.bein[s]["art"] = "lage"
+		m.bein[s]["tau"] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+		for si in m.bein[s]["si"]:
+			m.servos[si]["cmd"] = m.servos[si]["angle"]
+	_tf = maxf(0.15, (v.y + sqrt(maxf(0.0, v.y * v.y + 2.0 * G * (c.y - _z.y - LANDE_H)))) / G)
+
+
+func _neig() -> float:
+	return rad_to_deg(asin(clampf(m.frame_of(m.becken).basis.x.y, -1, 1)))
+
+
+func _in_luft(c: Vector3, v: Vector3, P: Transform3D, dt: float) -> void:
+	var rest := maxf(0.0, (v.y + sqrt(maxf(0.0, v.y * v.y + 2.0 * G * (c.y - _z.y - LANDE_H)))) / G)
+	var a := clampf(luft_t / maxf(luft_t + rest, 0.01), 0.0, 1.0)
+	# wo er die Füsse braucht: vor dem Schwerpunkt, am Fangpunkt
+	var fang := c + flach(v) * (rest + FANG * sqrt(LANDE_H / G))
+	var ziel := flach(fang)
+	var d := (H.inverse() * (ziel - _z)).x
+	ziel = flach(_z) + H.x * clampf(d, -0.04, 0.10) + H.z * clampf((flach(fang) - flach(_z)).dot(H.z), -0.08, 0.08)
+	var g := clampf(a / 0.85, 0.0, 1.0)
+	g = g * g * (3.0 - 2.0 * g)
+	var auf := clampf(a / 0.45, 0.0, 1.0)
+	var ab := clampf((a - 0.55) / 0.45, 0.0, 1.0)
+	_arme(ARM_LUFT, 20.0, 0.0, a * 1.1)
+	for s in [-1, 1]:
+		var von: Vector3 = _ab[s][0]
+		var q: Vector3 = von.lerp(ziel + H.z * float(_breit[s]), g)
+		var oben: float = maxf(_o.y, _z.y) + hoehe
+		oben = minf(oben, c.y - 0.36)
+		q.y = lerpf(von.y, oben, auf * (2.0 - auf)) if a < 0.55 else lerpf(oben, _z.y, ab * ab * (2.0 - ab))
+		if rest <= 0.0:
+			q.y -= 0.03
+		var R: Basis = (_ab[s][1] as Basis).slerp(H, clampf(a / 0.4, 0.0, 1.0))
+		var F := Transform3D(R, q + R * Vector3(-(m.u("fuss_vorne") - m.u("fuss_hinten")) * 0.5, m.u("fuss_hoehe"), 0))
+		var w: Array = m.bein_ik(s, P.affine_inverse() * F)
+		for k in range(6):
+			m.servos[m.bein[s]["si"][k]]["target"] = w[k]
+	if luft_t > 0.12 and a > 0.5 and (m.fuss_kontakt(-1) or m.fuss_kontakt(1)) or luft_t > 1.5:
+		info["auf"] = {"v": v, "c": H.inverse() * (c - (sohle(-1) + sohle(1)) * 0.5), "neig": _neig(), "luft": luft_t}
+		weit = (H.inverse() * ((sohle(-1) + sohle(1)) * 0.5 - _o)).x
+		_merke()
+		_neu("lande", "federt ab")
+		_hv = v.y
+		_c0 = c
+		_ruhig = 0.0
+
+
+func _landen(c: Vector3, v: Vector3, P: Transform3D, dt: float) -> void:
+	var last := {-1: 0.0, 1: 0.0}
+	for s in [-1, 1]:
+		if m.bein[s]["art"] == "lage" and (m.fuss_kontakt(s) or t > 0.06):
+			m.bein[s]["art"] = "moment"
+		if m.bein[s]["art"] == "moment":
+			last[s] = 1.0
+	var su: float = last[-1] + last[1]
+	if su == 0.0:
+		return
+	last[-1] /= su
+	last[1] /= su
+	var boden: float = sohle(-1).y * last[-1] + sohle(1).y * last[1]
+	var mitte := flach(sohle(-1)) * float(last[-1]) + flach(sohle(1)) * float(last[1])
+	var h := c.y - boden
+	var om := sqrt(G / maxf(h, 0.3))
+	var xi := flach(c) + flach(v) / om
+	# senkrecht: weich einfedern, dann langsam hoch
+	var h_soll := lerpf(h_voll - FEDER, h_voll, smoothstep(0.35, 1.3, t))
+	var ay := (h_soll - h) * HOLEN + (0.0 - v.y) * 9.0
+	var ax := (flach(c) - (mitte + (xi - mitte) * 1.9)) * om * om
+	_arme(0.0, 18.0, 0.0, t / 0.8)
+	var acc := ax
+	acc.y = ay
+	_drueck(c, v, P, acc, 0.0, 0.0, last, 0.7)
+	if t > 0.6:
+		phase = "richtet sich auf"
+	_ruhig = _ruhig + dt if absf(h - h_voll) < 0.04 and v.length() < 0.08 and P.basis.y.y > 0.985 else 0.0
+	if _ruhig > 0.25:
+		fertig = true
+		phase = "steht"
+
+
+func _drueck(c: Vector3, v: Vector3, P: Transform3D, acc: Vector3, neig: float, w_soll: float, last: Dictionary, opfer := 0.3) -> void:
+	"""die Beine geben genau die Momente, die die Bodenkraft M · (acc + g) und das Moment für den Rumpf ergeben (wie roboter_robi_bewegung.gd)"""
+	var M: float = m.total_mass
+	var fz := M * clampf(G + acc.y, 0.2 * G, 4.0 * G)
+	var q := (H * Basis(Vector3.BACK, neig) * P.basis.orthonormalized().inverse()).get_rotation_quaternion()
+	if q.w < 0:
+		q = -q
+	var e := Vector3(q.x, q.y, q.z) * 2.0
+	var w: Vector3 = m.dreh_von(m.becken) - H.z * w_soll
+	var Mo := e * (700.0 if w_soll == 0.0 else 250.0) - w * 100.0
+	Mo = Vector3(clampf(Mo.x, -150, 150), clampf(e.y * 200.0 - w.y * 25.0, -30.0, 30.0), clampf(Mo.z, -180, 180))
+	var A := flach(sohle(-1))
+	var B := flach(sohle(1))
+	var boden: float = sohle(-1).y * last[-1] + sohle(1).y * last[1]
+	var h := maxf(c.y - boden, 0.3)
+	var pc := flach(c) - flach(acc) * M * h / fz
+	var schub := Vector3(Mo.z, 0, -Mo.x) / fz
+	var pt := pc + schub
+	if last[-1] > 0.0 and last[1] > 0.0:
+		var l := clampf((pt - A).dot(B - A) / maxf((B - A).length_squared(), 0.001), 0.05, 0.95)
+		last = {-1: 1.0 - l, 1: l}
+	var ab := pt - (A * float(last[-1]) + B * float(last[1]))
+	var pf := {}
+	var pi := Vector3.ZERO
+	for s in [-1, 1]:
+		pf[s] = _in_sohle(s, flach(sohle(s)) + ab)
+		pi += flach(pf[s]) * float(last[s])
+	var zuviel := pt - pi
+	if zuviel.length() > 0.001:
+		schub -= zuviel.limit_length(schub.length()) * opfer
+	var f := (flach(c) - (pi - schub)) * (fz / h)
+	f = f.limit_length(fz * 0.6)
+	f.y = fz
+	for s in [-1, 1]:
+		if m.bein[s]["art"] == "moment":
+			_momente(s, f * float(last[s]), pf[s], Mo.y * float(last[s]))
+
+
+func _momente(s: int, f: Vector3, wo: Vector3, my: float) -> void:
+	var L: Dictionary = m.bein[s]
+	var kr := f
+	var mo := wo.cross(f) + Vector3(0, my, 0)
+	var vmax := deg_to_rad(float(m.p["tempo_servo"])) * (1.6 if m.power else 1.0) * float(m.stoss)
+	for k in range(5, -1, -1):
+		var bi: int = L["bi"][k]
+		var sv: Dictionary = m.servos[L["si"][k]]
+		var g := Vector3(0, -G * m.masse_von(bi), 0)
+		kr += g
+		mo += m.mitte_von(bi).cross(g)
+		var pa: Transform3D = m.frame_of(sv["parent"])
+		var ax: Vector3 = pa.basis * (sv["axis"] as Vector3)
+		var o: Vector3 = m.frame_of(bi).origin
+		var tau := -(mo - o.cross(kr)).dot(ax)
+		var rel: float = (m.dreh_von(bi) - m.dreh_von(sv["parent"])).dot(ax)
+		tau -= rel * 2.0
+		info["tempo"] = maxf(info.get("tempo", 0.0), absf(rel) / vmax)
+		if tau * rel > 0.0:                                    # nahe am höchsten Tempo gibt der Antrieb nichts mehr
+			tau *= clampf((1.0 - absf(rel) / vmax) / (1.0 - TEMPO_GRENZE), 0.0, 1.0)
+		if absf(rel) > vmax:
+			tau -= signf(rel) * (absf(rel) - vmax) * 40.0
+		if k == 3 and float(sv["angle"]) > -4.0:
+			tau -= (float(sv["angle"]) + 4.0) * 12.0
+		var o1 := float(sv["max"]) - (4.0 if k == 3 else 0.0)
+		if k != 3 and float(sv["angle"]) > o1:
+			tau -= (float(sv["angle"]) - o1) * 12.0
+		elif float(sv["angle"]) < float(sv["min"]):
+			tau += (float(sv["min"]) - float(sv["angle"])) * 12.0
+		L["tau"][k] = tau
+
+
+func uebergib(b) -> bool:
+	if not b.uebernimm():
+		fertig = false
+		_ruhig = 0.0
+		return false
+	return true
