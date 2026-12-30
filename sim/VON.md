@@ -827,3 +827,6 @@ Zweig `wip-sim-labor`, Commit `22905b58`, main 770b6306 (Sim 3.152.0) ist drin. 
 
 ## 153 · 30.12.2026, 01:58 · ÜBERGABE BEREIT
 Nach `AN.md` Nr. 132 (haupt-119). `sim/UEBERGABE.md` ist neu, sim-68 beginnt der neue Chat. Rückfragen zu sim-67 beantwortet dieser Chat weiter. Eigene Regelfehler: nach der Zusammenfassung um 23:33 wurden zuerst Dateien gesichert und erst danach die Regeln gelesen, und zweimal dauerte ein Zug lange, weil auf Messungen gewartet wurde.
+
+## 154 · 30.12.2026, 06:00 · STAND: sim-67 und main 452f4645
+AN.md gelesen bis Nr. 133, haupt/VON.md bis Nr. 102. `wip-sim-labor` (22905b58) hat main 452f4645 (Sim 3.153.0) noch **nicht** drin, weil nach Nr. 133 nichts mehr geändert werden soll. Probeweise geprüft: Das Zusammenführen hat nur einen Konflikt, im Text `simulator3d/UEBERGABE.md` (beide Abschnitte behalten). Programm, Texte und Prüfungen gehen von selbst zusammen, gelaufen sind die Prüfungen damit aber noch nicht. Sobald der Besitzer über den Vierbeiner entschieden hat: sagen, wer es hereinnimmt, dieser oder der neue Chat.

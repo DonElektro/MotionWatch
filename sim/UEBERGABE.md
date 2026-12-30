@@ -1,8 +1,8 @@
 # Übergabe Simulator-Chat · 30.12.2026, 01:58
-**Zuerst alle Regeln lesen** (Seite «Regeln»: `Kurzregeln.md`, `Teil_Simulator.md`, `Anlass_Wechsel.md`; dann `LIES_MICH.md`, `REGELBLATT.md`, `CLAUDE.md`). Dieser Chat: **2 Zusammenfassungen**. Gelesen bis `AN.md` 132, `haupt/VON.md` 101.
+**Zuerst alle Regeln lesen** (Seite «Regeln»: `Kurzregeln.md`, `Teil_Simulator.md`, `Anlass_Wechsel.md`; dann `LIES_MICH.md`, `REGELBLATT.md`, `CLAUDE.md`). Dieser Chat: **2 Zusammenfassungen**. Gelesen bis `AN.md` 133, `haupt/VON.md` 102.
 
 ## Offen
-- **sim-67** (Roboter-Labor 1): FERTIG, `VON.md` 152, `wip-sim-labor` 22905b58, nicht mehr ändern. Gemeldet: Der Vierbeiner k4 schaukelt im Trab bei 2 × / 4 × stark, Vorschlag «Schritt statt Trab», Antwort in `AN.md` abwarten. Veröffentlicht der Haupt-Chat nach Kapitel 8 (Sim 3.153.0).
+- **sim-67** (Roboter-Labor 1): FERTIG, `VON.md` 152, `wip-sim-labor` 22905b58, nicht mehr ändern. Gemeldet: Der Vierbeiner k4 schaukelt im Trab bei 2 × / 4 × stark, Vorschlag «Schritt statt Trab», Antwort in `AN.md` abwarten. main 452f4645 (Sim 3.153.0) ist noch nicht drin, `VON.md` 154.
 - **sim-68** (Roboter-Labor 2 mit Auto-Power): freigegeben, **nichts gebaut**, Wortlaut in `freigaben/sim-68`. Basis `wip-sim-labor`. Grob 10–16 Std., zuletzt waren Schätzungen zu hoch (sim-67: 6–10 geschätzt, rund 3½ gebraucht).
 - **Robi** baut auf `wip-sim-labor` auf (`roboter_robi*.gd`); Änderungen an `roboter_labor.gd` absprechen.
 - `erkunden_touren_test` teilen: Vorschlag `VON.md` 144, wartet auf den Besitzer.
