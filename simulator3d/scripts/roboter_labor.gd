@@ -2269,7 +2269,11 @@ func _page_kraft(pg: VBoxContainer) -> void:
 	_w["autopower_btn"] = ab
 	var sn := spezial_name()
 	if sn != "":
-		_w["spezial_btn"] = _button(pg, sn, func(): spezial(), false, "sprung" if pro() else "ring_rollen")
+		_w["spezial_btn"] = _button(pg, sn, func(): spezial(), false, "sprung" if pro() else ("fz_sprung" if fahrzeug() else "ring_rollen"))
+	if fz_koennen():
+		(_w["spezial_btn"] as Button).tooltip_text = T.t("Die Federbeine ziehen sich zusammen und stossen ihn ab: im Stand hoch, beim Fahren nach vorne.")
+		_w["turbo_btn"] = _button(pg, T.t("Turbo (Power-Mode)"), func(): turbo(), false, "turbo")
+		(_w["turbo_btn"] as Button).tooltip_text = T.t("Kurzer Schub, danach geht er von selbst aus. Ohne Fahrbefehl fährt er geradeaus.")
 	pg.add_child(UI.small(T.t("Auto-Power ausprobieren: hier hinstellen, dann vorwärts fahren.")))
 	var ga := HFlowContainer.new()
 	pg.add_child(ga)
@@ -2280,8 +2284,25 @@ func _page_kraft(pg: VBoxContainer) -> void:
 	_paint_kraft()
 
 
+func fz_koennen() -> bool:
+	"""Quad und Mover: Turbo und Sprung (roboter_fahrzeug_sprung.gd), der Wanderwagen nicht"""
+	return fahrzeug() and bew.SPRUNG.WERTE.has(variante)
+
+
+func turbo() -> void:
+	"""Quad und Mover: kurzer Schub im Power-Mode"""
+	if not fz_koennen():
+		return
+	if not power:
+		melde(T.t("Für den Turbo zuerst den Power-Mode einschalten."))
+	elif bew.turbo():
+		melde(T.t("Turbo"))
+	elif bew.sprung.pause_t > 0.0:
+		melde(T.t("Der Turbo lädt noch nach."))
+
+
 func spezial_name() -> String:
-	if pro():
+	if pro() or fz_koennen():
 		return T.t("Springen (Power-Mode)")
 	if not fahrzeug() and not klassisch() and ring_ok():
 		return T.t("Ring rollen / öffnen")
@@ -2289,8 +2310,8 @@ func spezial_name() -> String:
 
 
 func spezial() -> void:
-	"""das Spezialkönnen: der Vierbeiner Pro springt, die Segment-Roboter rollen sich ein und wieder auf"""
-	if pro():
+	"""das Spezialkönnen: Vierbeiner Pro, Quad und Mover springen, die Segment-Roboter rollen sich ein und wieder auf"""
+	if pro() or fz_koennen():
 		if not power:
 			melde(T.t("Zum Springen zuerst den Power-Mode einschalten."))
 		elif not bew.springen():
@@ -3227,6 +3248,8 @@ func control(d: Dictionary) -> Dictionary:
 			set_power(bool(d.get("on", true)))
 		"spezial":
 			spezial()
+		"turbo":
+			turbo()
 		"autopower":
 			if d.has("name"):
 				ap_hinstellen("ap_" + str(d["name"]))

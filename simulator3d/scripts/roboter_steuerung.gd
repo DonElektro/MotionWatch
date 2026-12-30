@@ -56,7 +56,8 @@ const AKTIONEN_FZ := [
 	["tempo_hoch", "Tempo-Stufe höher", "druck"], ["tempo_tief", "Tempo-Stufe tiefer", "druck"],
 	["schneller", "Schneller (halten)", "halten"], ["langsamer", "Langsamer (halten)", "halten"],
 	["gang_weiter", "Nächste Lenkart", "druck"], ["gang_zurueck", "Vorherige Lenkart", "druck"],
-	["stopp", "Stopp", "druck"], ["neu", "Neu hinstellen", "druck"]]
+	["stopp", "Stopp", "druck"], ["neu", "Neu hinstellen", "druck"],
+	["turbo", "Turbo", "druck"], ["springen", "Springen", "druck"]]                # Quad und Mover im Power-Mode (Nr. sim-68)
 const FZ_SPEICHER := "user://fahrzeug_steuerung.json"
 const TEMPO_STUFE := 0.5               # m/s je Druck (Wanderwagen: TEMPO_STUFE_W)
 const TEMPO_STUFE_W := 0.1
@@ -149,7 +150,8 @@ static func standard_fz() -> Dictionary:
 	(s["pad"] as Dictionary).erase("schneller")
 	(s["pad"] as Dictionary).erase("langsamer")
 	(s["pad"] as Dictionary).merge({"gas": _ax(JOY_AXIS_TRIGGER_RIGHT, 1), "bremse": _ax(JOY_AXIS_TRIGGER_LEFT, 1),
-			"tempo_hoch": _bt(JOY_BUTTON_DPAD_UP), "tempo_tief": _bt(JOY_BUTTON_DPAD_DOWN)})
+			"tempo_hoch": _bt(JOY_BUTTON_DPAD_UP), "tempo_tief": _bt(JOY_BUTTON_DPAD_DOWN), "turbo": _bt(JOY_BUTTON_B), "springen": _bt(JOY_BUTTON_X)})
+	(s["tasten"] as Dictionary).merge({"turbo": KEY_T, "springen": KEY_J})
 	return s
 
 
@@ -732,6 +734,12 @@ func aktion(akt: String) -> void:
 			tempo_stufe(1)
 		"tempo_tief":
 			tempo_stufe(-1)
+		"turbo", "springen" when _fz():
+			if lab.fz_koennen():                               # (der Wanderwagen nicht)
+				if akt == "turbo":
+					lab.turbo()
+				else:
+					lab.spezial()
 		"modus":
 			set_modus("gehen" if ist_ring() else "ring")
 		"ring_rollen":
