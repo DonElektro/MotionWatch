@@ -70445,5 +70445,96 @@
   "it": "si gira sulla schiena",
   "rm": "sa volva sin il dies",
   "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Wer zieht": {
+  "en": "Who pulls",
+  "fr": "Qui tire",
+  "it": "Chi tira",
+  "rm": "Tgi che tira",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Gehende Figur": {
+  "en": "Walking figure",
+  "fr": "Personnage qui marche",
+  "it": "Figura che cammina",
+  "rm": "Figura che chamina",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Robi": {
+  "en": "Robi",
+  "fr": "Robi",
+  "it": "Robi",
+  "rm": "Robi",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Robi geht zur Deichsel": {
+  "en": "Robi is walking to the drawbar",
+  "fr": "Robi va vers le timon",
+  "it": "Robi va al timone",
+  "rm": "Robi va tar il timun",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Robi ist umgefallen": {
+  "en": "Robi has fallen over",
+  "fr": "Robi est tombé",
+  "it": "Robi è caduto",
+  "rm": "Robi è crudà",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Robi steht auf": {
+  "en": "Robi is getting up",
+  "fr": "Robi se relève",
+  "it": "Robi si rialza",
+  "rm": "Robi stat si",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Robi zieht die Deichsel herauf": {
+  "en": "Robi is pulling the drawbar up",
+  "fr": "Robi remonte le timon",
+  "it": "Robi tira su il timone",
+  "rm": "Robi tira si il timun",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Robi kommt nicht hoch: «Wieder ankuppeln» stellt ihn neu hin": {
+  "en": "Robi cannot get up: «Attach again» puts him back on his feet",
+  "fr": "Robi n’arrive pas à se relever : «Raccrocher» le remet debout",
+  "it": "Robi non riesce a rialzarsi: «Riagganciare» lo rimette in piedi",
+  "rm": "Robi na po betg star si: «Fixar puspè» al metta danovamain en pe",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Der Wagen hängt fest oder ist zu schwer": {
+  "en": "The trailer is stuck or too heavy",
+  "fr": "Le chariot est bloqué ou trop lourd",
+  "it": "Il carrello è bloccato o troppo pesante",
+  "rm": "Il char è bloccà u memia grev",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Er kommt nicht zur Deichsel": {
+  "en": "He cannot reach the drawbar",
+  "fr": "Il n’arrive pas jusqu’au timon",
+  "it": "Non riesce ad arrivare al timone",
+  "rm": "El na vegn betg fin tar il timun",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Robi geht mit dem Wagen höchstens %s m/s, rückwärts %s m/s, in engen Kurven, an Rampen und mit viel Zug langsamer. Er zieht höchstens rund %d N. Wird es zu schwer, bleibt er stehen.": {
+  "en": "With the trailer Robi walks at most %s m/s, backwards %s m/s, and slower in tight bends, on ramps and when pulling hard. He pulls at most about %d N. If it gets too heavy, he stops.",
+  "fr": "Avec le chariot, Robi marche au plus à %s m/s, en arrière à %s m/s, plus lentement dans les virages serrés, sur les rampes et quand il tire fort. Il tire au plus environ %d N. Si c’est trop lourd, il s’arrête.",
+  "it": "Con il carrello Robi cammina al massimo a %s m/s, all’indietro a %s m/s, più piano nelle curve strette, sulle rampe e quando tira forte. Tira al massimo circa %d N. Se diventa troppo pesante, si ferma.",
+  "rm": "Cun il char va Robi maximalmain %s m/s, enavos %s m/s, pli plaun en stortas stretgas, sin rampas e cur ch’el tira ferm. El tira maximalmain var %d N. Sch’i vegn memia grev, sa ferma el.",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Wer zieht: die Figur geht immer genau, wie du steuerst. Robi hält sich beim Ziehen selbst im Gleichgewicht, die Deichsel zieht und schiebt wirklich an ihm. Stürzt er oder lässt er los, bremst der Wagen sanft. Er steht auf und geht mit «Wieder ankuppeln» zur Deichsel zurück.": {
+  "en": "Who pulls: the figure always walks exactly as you steer. Robi keeps his own balance while pulling, the drawbar really pulls and pushes on him. If he falls or lets go, the trailer brakes gently. He gets up and with «Attach again» walks back to the drawbar.",
+  "fr": "Qui tire : le personnage marche toujours exactement comme tu le diriges. Robi garde lui-même l’équilibre en tirant, le timon le tire et le pousse vraiment. S’il tombe ou lâche, le chariot freine en douceur. Il se relève et, avec «Raccrocher», retourne au timon.",
+  "it": "Chi tira: la figura cammina sempre esattamente come la guidi. Robi mantiene da solo l’equilibrio mentre tira, il timone lo tira e lo spinge davvero. Se cade o lascia, il carrello frena dolcemente. Si rialza e con «Riagganciare» torna al timone.",
+  "rm": "Tgi che tira: la figura va adina exact sco ti la manischas. Robi tegna sez l’equiliber cun trair, il timun tira e stauscha propi vi dad el. Sch’el croda u lascha ir, franescha il char plaunet. El stat si e turna cun «Fixar puspè» tar il timun.",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Kante: weiter geht es mit dem Wagen nicht": {
+  "en": "Edge: with the trailer it goes no further",
+  "fr": "Bord : avec le chariot, on ne va pas plus loin",
+  "it": "Bordo: con il carrello non si va oltre",
+  "rm": "Ur: cun il char na vai betg pli lunsch",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
  }
 }

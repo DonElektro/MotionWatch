@@ -21,6 +21,8 @@ extends "res://scripts/roboter_fahrzeug_modell.gd"
 
 const WANDERER = preload("res://scripts/roboter_fahrzeug_wanderer.gd")
 
+const ROBI_ZIEHER = preload("res://scripts/roboter_robi_zieher.gd")   # Robi an der Deichsel (Nr. robi-6)
+
 const LAENGE := 1.00                   # m (Skizze)
 const BREITE := 0.60
 const FREI := 0.20                     # Bodenfreiheit
@@ -64,14 +66,14 @@ const PROGNOSE_STEIGUNG := 0.20
 const PROGNOSE_BODEN := "gras"
 
 const START_W := {
-	"rad_d": 0.50, "spur": 0.50, "radstand": 1.0, "federweg": 0.08, "achse": 0.35, "last": 70.0, "kupplung": 0.0,
+	"rad_d": 0.50, "spur": 0.50, "radstand": 1.0, "federweg": 0.08, "achse": 0.35, "last": 70.0, "kupplung": 0.0, "zieher": 0.0,
 	"masse": 12.0, "masse_rad": 6.0, "sp_hoehe": 0.0, "sp_vor": 0.0,
 	"feder": 17.0, "daempfer": 600.0, "moment": 45.0, "leistung": 250.0, "bremse": 80.0, "tempo_max": 1.1,
 	"lenkwinkel": 35.0, "haftung": 1.0, "allrad": 1.0, "asr": 1.0, "akku_wh": 500.0, "akku_stand": 80.0,
 }
 const GRENZEN_W := {
 	"rad_d": [0.40, 0.56], "spur": [0.40, 0.80], "radstand": [1.0, 1.0], "federweg": [0.03, 0.12], "achse": [0.25, 0.55], "last": [0.0, 70.0],
-	"kupplung": [0.0, 1.0], "masse": [6.0, 25.0], "masse_rad": [2.0, 9.0], "sp_hoehe": [-0.15, 0.5], "sp_vor": [-0.4, 0.4],
+	"kupplung": [0.0, 1.0], "zieher": [0.0, 1.0], "masse": [6.0, 25.0], "masse_rad": [2.0, 9.0], "sp_hoehe": [-0.15, 0.5], "sp_vor": [-0.4, 0.4],
 	"feder": [4.0, 30.0], "daempfer": [50.0, 1200.0], "moment": [5.0, 90.0], "leistung": [50.0, 750.0], "bremse": [10.0, 150.0],
 	"tempo_max": [0.3, 1.8], "lenkwinkel": [10.0, 45.0], "haftung": [0.3, 1.5], "allrad": [0.0, 1.0], "asr": [0.0, 1.0],
 	"akku_wh": [200.0, 1000.0], "akku_stand": [0.0, 100.0],
@@ -85,6 +87,8 @@ const TAB_W := {"start": START_W, "achsen": ["a"], "x": [0.0], "wippen": false, 
 		"laenge": 1.0, "mast": 0.0, "moment_regler": true}
 
 var figur: Node3D = null               # roboter_fahrzeug_wanderer.gd
+var zieher = null                      # roboter_robi_zieher.gd: Robi geht an der Deichsel statt der Figur (dann ist figur null)
+var robi_erlaubt := false              # das Labor (sein Bedienfeld) erlaubt es; in der Höhle und im Bergtal zieht immer die Figur
 var fig_pos := Vector3.ZERO            # Füsse (Welt)
 var fig_yaw := 0.0                     # Blick (um Y; 0 = +X)
 var fig_v := 0.0                       # m/s
@@ -364,6 +368,10 @@ func place(snap_cmd := true) -> void:
 func _figur_an_kugel() -> void:
 	"""die Figur dorthin, wo die Kugel der Deichsel ist (die Höhe des Bodens misst der nächste Schritt)"""
 	var k := _xf() * kup_lokal()
+	if zieher != null:
+		zieher.hinstellen(k, fig_yaw)
+		zieher._melden()
+		return
 	fig_pos = k + _vor() * kup_hinten() - Vector3(0, huefte_h, 0)
 	_hueft_alt = k
 	_fig_neu = 3
@@ -393,11 +401,16 @@ func loslassen() -> void:
 	fig_wz = 0.0
 	zug_roh = 0.0
 	_v_los = absf(tempo)
+	if zieher != null:
+		zieher.losgelassen()
 
 
 func ankuppeln() -> void:
 	"""die Figur geht zur Deichsel und hebt sie an"""
 	if angekuppelt or chassis == null or gekippt:
+		return
+	if zieher != null:
+		zieher.ankuppeln()
 		return
 	var k := _xf() * kup_lokal()
 	var f := _xf().basis.x
@@ -439,6 +452,9 @@ func zaehler_null() -> void:
 
 # ---- Physik-Schritt --------------------------------------------------------------------------------------------------------------
 func _rechnen(dt: float) -> void:
+	if hold and zieher != null and built_ok:
+		_figur_step(dt)                                # (the wagon is held in the air, Robi still has to keep his balance)
+		_deichsel_step(dt)
 	if not built_ok or chassis == null or hold:
 		return
 	if gekippt and angekuppelt:
@@ -471,6 +487,9 @@ func knick() -> float:
 
 
 func _figur_step(dt: float) -> void:
+	if zieher != null:
+		zieher.schritt(dt)
+		return
 	var vt := geh_v
 	var wt := geh_wz
 	if not angekuppelt or wird_angehoben():
@@ -518,6 +537,8 @@ func _figur_step(dt: float) -> void:
 
 func huefte() -> Vector3:
 	"""die Kupplung an der Figur (Welt)"""
+	if zieher != null:
+		return zieher.haken()
 	return fig_pos - _vor() * kup_hinten() + Vector3(0, huefte_h, 0)
 
 
@@ -532,7 +553,9 @@ func _deichsel_step(dt: float) -> void:
 		stuetzlast = lerpf(stuetzlast, 0.0, clampf(dt * 4.0, 0.0, 1.0))
 		querkraft = 0.0
 		return
-	if v_hu.length() > 4.0:
+	if zieher != null:
+		v_hu = zieher.haken_v()
+	elif v_hu.length() > 4.0:
 		v_hu = Vector3.ZERO                            # (just placed)
 	var xf := _xf()
 	var bas := xf.basis.orthonormalized()
@@ -547,14 +570,17 @@ func _deichsel_step(dt: float) -> void:
 	var F := Vector3.ZERO
 	var K := Vector3(K_LAENGS, K_HOCH, K_QUER)
 	var C := Vector3(C_LAENGS, C_HOCH, C_QUER)
+	var im_f: float = zieher.IM_ROBI if zieher != null else 0.0      # (the figure does not give way, Robi does)
 	for i in 3:
 		var e := Vector3.ZERO
 		e[i] = 1.0
 		var q := rl.cross(e)
-		var im := 1.0 / total_mass + q.x * q.x / I.x + q.y * q.y / I.y + q.z * q.z / I.z
+		var im := 1.0 / total_mass + q.x * q.x / I.x + q.y * q.y / I.y + q.z * q.z / I.z + im_f
 		F[i] = (K[i] * (d[i] + dt * dv[i]) + C[i] * dv[i]) / (1.0 + im * (K[i] * dt * dt + C[i] * dt))
 	F = F.limit_length(1500.0)
 	_kraft(bas * F, kw - xf.origin)
+	if zieher != null:
+		zieher.deichsel_kraft(bas * F, kw)
 	zug_roh = F.x
 	var a := clampf(dt / 0.3, 0.0, 1.0)
 	zug = lerpf(zug, F.x, a)
@@ -883,6 +909,13 @@ func _bild_rad(rb: Node3D, i: int) -> void:
 func _bild_kopf(_rb: Node3D) -> void:
 	"""kein MoveEye-Kopf (Schritt 2: abnehmbarer Mast); dafür die Figur, die «Roboter-Kamera» ist ihr Blick"""
 	cam_head = null
+	figur = null
+	zieher = null
+	if robi_erlaubt and float(bp["zieher"]) >= 0.5:
+		zieher = ROBI_ZIEHER.new(self)
+		zieher.bauen()
+		robot_cam = zieher.m.robot_cam
+		return
 	figur = WANDERER.new()
 	figur.name = "figur"
 	add_child(figur)
@@ -942,5 +975,7 @@ func info_fz() -> Dictionary:
 	d.merge({"zug": snappedf(zug, 0.1), "stuetzlast": snappedf(stuetzlast, 0.1), "querkraft": snappedf(querkraft, 0.1), "motorkraft": snappedf(motorkraft, 0.1),
 			"scheibenkraft": snappedf(scheibenkraft, 0.1), "hilfe": hilfe_anteil(), "angekuppelt": angekuppelt, "feststell": feststell,
 			"deckel_offen": deckel_offen, "akku": snappedf(soc, 0.01), "akku_w": snappedf(p_akku, 0.1), "e_raus": e_raus, "e_rein": e_rein,
-			"hm_hoch": hm_hoch, "hm_runter": hm_runter, "strecke": strecke, "figur": [fig_pos.x, fig_pos.y, fig_pos.z], "hochrechnung": hochrechnung()}, true)
+			"hm_hoch": hm_hoch, "hm_runter": hm_runter, "strecke": strecke, "figur": [fig_pos.x, fig_pos.y, fig_pos.z], "zieher": "robi" if zieher != null else "figur", "hochrechnung": hochrechnung()}, true)
+	if zieher != null:
+		d["robi"] = zieher.info()
 	return d
