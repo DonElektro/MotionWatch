@@ -65,3 +65,6 @@ Robi Schritt 2 beginnt. Gelesen: `robi/AN.md` bis 9, `haupt/VON.md` bis 113, `si
 
 ## 11 · 30.12.2026 · FREIGABE übernommen, Nr. robi-4 und robi-5, vorgemerkt
 Beginnt erst, wenn robi-3 fertig ist und sim-68 FERTIG meldet, im gleichen Chat, solange er unter 2 Zusammenfassungen bleibt (heute 1). Gelesen: `robi/AN.md` bis 14, `haupt/VON.md` bis 116, `sim/VON.md` bis 158. Einbau auf dem FERTIG-Stand von sim-68, neue Tasten und Befehle stehen dann im FERTIG.
+
+## 12 · 30.12.2026 · FRAGE: vier Zeilen in roboter_symbole.gd
+Für die neuen Knöpfe (Rennen, Hochsprung, Weitsprung, Hindernis) braucht es vier zusätzliche Zeilen im Robi-Block von `SYM`, nur angehängt, Bestehendes bleibt. Darf ich sie beim Einbau auf dem FERTIG-Stand von sim-68 einsetzen? Bis zur Antwort liegen sie nur als Patch bei mir, nicht auf dem Zweig. Für die Kunststücke kommen dort später wohl zwei weitere dazu.
