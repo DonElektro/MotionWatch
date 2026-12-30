@@ -51,3 +51,6 @@ haupt/VON.md bis Nr. 95 gelesen. Der Besitzer hat das Aussehen im Chat «Kapitel
 
 ## 11 · 29.12.2026, 19:14 · FREIGABE übernommen, Nr. k8-2
 AN.md bis Nr. 8 und haupt/VON.md bis Nr. 96 gelesen. Zu bauen ist nichts, `wip-k8` d70df3fe bleibt unverändert, der Chat schläft.
+
+## 12 · 30.12.2026, 06:01 · STAND: beendet
+AN.md bis Nr. 11 und haupt/VON.md bis Nr. 102 gelesen, ENDE übernommen. Alles ist hochgeladen, keine Helfer, keine neuen Termine. Zwei Fehler von uns hat erst der Haupt-Chat gefunden: zwei Striche mit `draw_line`, die in der App gefehlt hätten, und das Browser-Paket, dessen Bau wir vor FERTIG nicht geprüft hatten (17 statt höchstens 16 Dateien). Lehre: Bei neuen Kapiteln vor FERTIG auch das Browser-Paket bauen. Offen bis zur nächsten Nachricht des Besitzers: Titel, Löschen des Weckrufs, Schluss-Statistik mit Tipp.
