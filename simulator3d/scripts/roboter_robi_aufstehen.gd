@@ -229,7 +229,7 @@ func _fuer_hang() -> Array:
 func _folge() -> void:
 	var q: Array = folge[i]
 	if ist_bauch and i > 0 and lage() != "bauch" and absf(m.frame_of(m.rumpf).basis.z.y) > 0.8:
-		_misslungen("zur Seite gekippt")
+		_misslungen("seite_gekippt")
 		return
 	_ziele(q[4], clampf(t / float(q[1]), 0.0, 1.0))
 	if q[3] and _bereit():
@@ -243,11 +243,11 @@ func _folge() -> void:
 	if i < folge.size():
 		phase = folge[i][0]
 	elif ist_bauch:
-		_misslungen("Hocke nicht erreicht")
+		_misslungen("hocke_nicht_erreicht")
 	elif m.frame_of(m.rumpf).basis.x.y < -0.7:                 # genügt: «macht die Arme frei» legt ihn flach
 		_starte_folge("bauch")
 	else:
-		_misslungen("liegt nicht auf dem Bauch")
+		_misslungen("nicht_auf_bauch")
 
 
 func _ziele(p: Dictionary, a: float) -> void:
@@ -407,13 +407,13 @@ func _richten(dt: float) -> void:
 	for s in [-1, 1]:
 		_momente(s, f * float(last[s]), pf[s], Mo.y * float(last[s]))
 	if h < 0.33 or (xi - mitte).length() > 0.45 or P.basis.y.y < 0.2 or t > 9.0:
-		_misslungen("beim Aufrichten gekippt" if t <= 9.0 else "Aufrichten dauert zu lange")
+		_misslungen("aufrichten_gekippt" if t <= 9.0 else "aufrichten_zu_lang")
 		return
 	ruhig = ruhig + dt if h > h_voll - 0.03 and v.length() < 0.06 and P.basis.y.y > 0.98 else 0.0
 	if ruhig > 0.4:
 		fertig = true
 		phase = "steht"
-		meldungen.append("%d: steht" % versuch)
+		meldungen.append(str(versuch) + ":steht")
 	info = {"xi": xi - mitte, "h": h, "neig": rad_to_deg(asin(clampf(P.basis.x.y, -1, 1)))}
 
 

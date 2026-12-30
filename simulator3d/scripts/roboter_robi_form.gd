@@ -47,7 +47,7 @@ static func netz(m, rb: Node3D, kind: String, s: int) -> MeshInstance3D:
 		m.netze[key] = b.netz([m.netze["mat"]])
 	var mi := _mi(rb, m.netze[key], m.netze["mat"], "form")
 	if kind == "kopf":
-		var kg := "glas|%s" % lite
+		var kg := "glas" + str(lite)
 		if not m.netze.has(kg):
 			var g := Bau.new()
 			_glas(g, 12 if lite else 24)
