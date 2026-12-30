@@ -1,19 +1,19 @@
-Zeit: 30.12. 15:29
-Teil: Bau-Chats überwachen
+Zeit: 30.12. 15:58
+Teil: MoveEye 5.46.0 vorbereiten
 Ampel: 🟢
-Prozent: 100
-Macht gerade: überwacht Simulator, Robi, MoveEye und Expedition
-Fertig: offen, sim-68 kommt 15:00–20:00
+Prozent: 25
+Macht gerade: führt MoveEye aufräumen und Spurlos zusammen, wartet auf Spurlos
+Fertig: 17:30–19:30, Unsicherheit mittel
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
-Danach: MoveEye aufräumen als nächste MoveEye-Version, sobald der Besitzer die Bilder gesehen hat, und sim-68 als nächste Sim-Version
+Danach: MoveEye 5.46.0 (aufräumen und Spurlos zusammen), dann Roboter-Labor 2 als Sim-Version
 Zusammengefasst: 1
 Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und haupt-132 bis haupt-136
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
-Teile: MoveEye aufräumen veröffentlichen | 10 | offen, wartet auf Bilder
+Teile: MoveEye 5.46.0 vorbereiten | 25 | 17:30–19:30
 Teile: Rückweg richtig beschriften | 100 | 30.12. 15:01
 Teile: Chat Expedition, Wechsel ab 2 | 100 | 30.12. 14:05
 Teile: Kürzere Regeln | 100 | 30.12. 14:47
