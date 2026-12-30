@@ -176,7 +176,8 @@ func lauf(art: String, wert: float, s: float, k: int) -> Dictionary:
 		if tief > float(info["oben"]) - 0.02 * s:
 			auf = true
 			break
-		if n - seit > int(14.0 * 120.0 * sqrt(s)) or x.origin.y < -0.3 * s:
+		# (Auto-Power: erst nach 20 s kommt der zweite Anlauf)
+		if n - seit > int((45.0 if art == "absatz" or mit_auto else 14.0) * 120.0 * sqrt(s)) or x.origin.y < -0.3 * s:
 			break
 	if auf and (art == "absatz" or mit_auto) and not ohne:            # Auto-Power macht fertig und schaltet den Power-Mode wieder aus
 		for i in int(8.0 * 120.0 * sqrt(s)):
@@ -351,7 +352,11 @@ func _fels() -> void:
 	await hinstellen(1.0, 0)
 	lab.set_power(true)
 	lab.start_gang("auto")
-	await warte(13.0)
+	var unten: float = lab.model.com().y
+	for i in 30:                                               # bis er wirklich mitten am Fels ist, nicht nach fester Zeit
+		await warte(1.0)
+		if lab.model.com().y > maxf(0.25, unten + 0.12):
+			break
 	lab.stop_all()
 	await warte(0.5)
 	var c: Vector3 = lab.model.com()
@@ -395,5 +400,6 @@ func _k4() -> void:
 	lab.set_power(true)
 	lab.start_gang("auto")
 	await warte(5.0)
-	ok("k4 im Power-Mode vor dem Fels: sein Gang wie bisher", lab.bew.kletter == null and lab.bew.gang_now == "trab", lab.bew.gang_now)
+	# (Auto-Power führt ihn um den Fels herum oder hält ihn davor an; klettern darf er nicht)
+	ok("k4 im Power-Mode vor dem Fels: klettert nicht", lab.bew.kletter == null and (lab.bew.gang_now == "trab" or lab.auto.zustand in ["umweg", "steht"]) and lab.model.com().y < 0.25, "%s, %s, %.2f m" % [lab.bew.gang_now, lab.auto.zustand, lab.model.com().y])
 	lab.stop_all()

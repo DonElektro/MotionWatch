@@ -373,6 +373,7 @@ func voraus(r: Vector3, weite: float) -> Dictionary:
 	var ab := INF
 	var spur := 0.0
 	var auf := true
+	var stufig := false                                    # viele kleine Stufen übereinander: ein Fels
 	var g0 := _boden_hier()
 	for zs in [-0.8, 0.0, 0.8]:
 		var z: float = zs * float(k["halb"])
@@ -383,6 +384,7 @@ func voraus(r: Vector3, weite: float) -> Dictionary:
 		var alt: float = vor[0]
 		var rand := maxf(_hoehe_bei(p - r * 0.15 + q * z, g0), _hoehe_bei(p - r * 0.3 + q * z, g0))                                      # Höhe und Ort der letzten Kante hinab: ein flacher Graben zählt nicht als Absatz
 		var rand_a := float(k["vorn"]) * 0.7                   # (vielleicht steht er schon darin)
+		var stufen := []                                       # [Ort, Höhe davor, Sprung] der Stufen auf der Länge seines Körpers
 		while a < weite and a <= ab:
 			a += da
 			var t := _treffer(p + r * a + q * z, alt, k["kriecht"])
@@ -411,7 +413,19 @@ func voraus(r: Vector3, weite: float) -> Dictionary:
 					ab = a
 					spur = z
 					auf = true
+					stufig = false
 				break
+			if hier - alt - luft > 0.02:                           # jede Stufe ginge, alle zusammen sind zu steil?
+				stufen.append([a, alt, hier - alt - luft])
+				while a - float(stufen[0][0]) > 2.0 * float(k["vorn"]):
+					stufen.pop_front()
+				if minf(hier - float(stufen[0][1]), stufen.reduce(func(s2, e2): return s2 + float(e2[2]), 0.0)) > grenze + 0.04:
+					if float(stufen[0][0]) < ab:
+						ab = stufen[0][0]
+						spur = z
+						auf = true
+						stufig = true
+					break
 			alt = hier
 			vor = t
 	# eine dünne Wand zwischen zwei Messpunkten: waagrecht schauen
@@ -426,7 +440,18 @@ func voraus(r: Vector3, weite: float) -> Dictionary:
 				ab = a2
 				spur = zs * float(k["halb"])
 				auf = true
-	return {} if ab == INF else _einordnen(p + q * spur, r, ab, auf, da, k, grenze)
+				stufig = false
+	if ab == INF:
+		return {}
+	var out := _einordnen(p + q * spur, r, ab, auf, da, k, grenze)
+	if stufig:
+		out["stufig"] = true
+		out["art"] = "absatz"
+		var a3 := ab
+		while a3 < ab + 0.5:                                    # (so hoch ist er auf dem ersten halben Meter)
+			a3 += da * 0.5
+			out["hoehe"] = maxf(out["hoehe"], float(_treffer(p + q * spur + r * a3, float(out["boden"]) + float(out["hoehe"]), k["kriecht"])[0]) - float(out["boden"]))
+	return out
 
 
 func _einordnen(p: Vector3, r: Vector3, ab: float, auf: bool, da: float, k: Dictionary, grenze: float) -> Dictionary:
@@ -485,6 +510,16 @@ func _planen(grenze: float) -> bool:
 			for m2 in [c0 + 1 if j < NZ - 1 else -1, c0 + NZ if i < NX - 1 else -1]:
 				if m2 >= 0 and ho[m2] > LEER + 1.0 and absf(ho[c0] - ho[m2]) - maxf(st[c0], st[m2]) * z * 1.3 > grenze:
 					fest[c0 if ho[c0] > ho[m2] else m2] = 1            # (die höhere Zelle: dort ist die Wand)
+	# viele kleine Stufen übereinander (Fels): jede ginge, alle zusammen sind auf der Länge seines Körpers zu steil
+	var wl := maxi(2, int(ceil(2.0 * float(k["vorn"]) / z)))
+	for i in range(NX):
+		for j in range(NZ):
+			var c0 := i * NZ + j
+			if ho[c0] <= LEER + 1.0:
+				continue
+			for m2 in [c0 + wl if j + wl < NZ else -1, c0 + wl * NZ if i + wl < NX else -1]:
+				if m2 >= 0 and ho[m2] > LEER + 1.0 and absf(ho[c0] - ho[m2]) - maxf(st[c0], st[m2]) * wl * z * 1.3 > grenze + 0.04:
+					fest[c0 if ho[c0] > ho[m2] else m2] = 1
 	# dünne Wände, die zwischen zwei Zellen liegen: von allen vier Seiten waagrecht schauen
 	var y := g0 + grenze + 0.02
 	for i in range(NX):
@@ -683,6 +718,8 @@ func passt(h: Dictionary) -> String:
 	if k.is_empty() or h.is_empty():
 		return ""
 	var hoch := float(h["hoehe"])
+	if h.has("stufig"):                                       # ein Fels aus Stufen: hinaufspringen geht nicht, nur klettern
+		return "klettert" if hoch <= float(k.get("klettert", 0.0)) * float(k.get("versucht", 1.0)) else ""
 	var duenn := float(h["tiefe"]) <= float(k.get("drueber_tiefe", 0.0))
 	for mehr in [1.0, float(k.get("versucht", 1.0))]:         # zuerst, was sicher geht; dann, was er wenigstens versucht
 		match str(h["art"]):
@@ -712,7 +749,7 @@ func _kante_messen() -> void:
 	_kante = p + r * float(hindernis["abstand"])
 	if str(hindernis["art"]) == "graben":
 		return
-	var y := float(hindernis["boden"]) + float(hindernis["hoehe"]) * 0.6
+	var y := float(hindernis["boden"]) + (0.03 if hindernis.has("stufig") else float(hindernis["hoehe"]) * 0.6)      # (Fels: der Fuss zählt)
 	var q := Vector3(-r.z, 0, r.x) * float(koerper()["halb"]) * 0.6
 	var n := Vector3.ZERO
 	var tr := []
@@ -805,7 +842,7 @@ func _danach(c: Vector3) -> Vector3:
 			gut = drin > float(hindernis["tiefe" if _art == "drueber" else "breite"])
 		_:
 			gut = drin > 0.0 and _boden_hier() > _boden0 + 0.6 * float(hindernis["hoehe"])
-	if bezug().basis.y.y < 0.5:                                # (umgefallen)
+	if bezug().basis.y.y < (0.9 if hindernis.has("stufig") else 0.5):      # (umgefallen, oder noch mitten im Fels)
 		gut = false
 	if _abbruch or (c == Vector3.ZERO and ziel == null):
 		_abbruch = false
@@ -818,6 +855,12 @@ func _danach(c: Vector3) -> Vector3:
 			lab.bew.start_gang(lab.bew.gang)                    # (er steht im Gang und wartet)
 		return _stehen()
 	zustand = "versuch"
+	if hindernis.has("stufig") and drin > -0.1 and bezug().basis.y.y > 0.3:      # mitten im Fels steckengeblieben: von dort aus weiter,
+		teil = "tun"                                              # nicht rückwärts und ohne Power hinab
+		_power_an()
+		versuche += 1
+		if lab.bew.koennen_start(_art, hindernis):
+			return c
 	teil = "anlauf"
 	_fort = _zeit
 	return Vector3.ZERO
