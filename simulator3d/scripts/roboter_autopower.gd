@@ -23,6 +23,7 @@ extends RefCounted
 ##   func koennen_laeuft() -> bool                   true, bis er fertig ist (gelandet, wieder auf den Beinen)
 ##   func koennen_bereit() -> bool                   (freiwillig) wird vor jedem Anlauf gefragt: false = er macht sich noch bereit
 ##                                                   (steht auf, dreht sich um …); er tut das selbst
+##   func koennen_fertig(art) -> void                (freiwillig) geschafft, gleich geht er weiter
 ## Den Rest macht diese Datei: hinstellen, ausrichten, Power an und aus, Erfolg messen, höchstens VERSUCHE Anläufe, melden.
 ## Wer beim Umweg nicht selbst klettern soll, hat eine Variable «nicht_klettern» (wie roboter_pro_bewegung.gd).
 ## ================================================================================================================================
@@ -34,15 +35,16 @@ const MASSE = preload("res://scripts/roboter_masse.gd")
 const VERSUCHE := 2
 # true: Umweg vor Unüberwindbarem schon ab dem Öffnen (Entscheid 30.12.2026); false: erst, wenn der Schalter einmal benutzt wurde
 const AUS_AB_START := true
-# Mitte bis aussen (halb), Mitte bis vorne, geht = Absatz im Gehen, schafft = aus eigener Kraft (geklettert), hinab, kriecht = drunter durch
+# Mitte bis aussen (halb), Mitte bis vorne, geht = Absatz im Gehen, schafft = aus eigener Kraft (geklettert), hinab, kriecht = drunter durch,
+# lang = so viel hängt hinter seiner Mitte (Kette, Anhänger): so weit hinter dem Hindernis kommt er wieder auf den Kurs
 const KOERPER := {
-	"seg": {"halb": 0.20, "vorn": 0.10, "geht": 0.12, "schafft": 0.12, "hinab": 0.16, "luecke": 0.35, "kriecht": 0.15},
+	"seg": {"halb": 0.20, "vorn": 0.10, "geht": 0.12, "schafft": 0.12, "hinab": 0.16, "luecke": 0.35, "kriecht": 0.15, "lang": 1.2},
 	"k4": {"halb": 0.20, "vorn": 0.20, "geht": 0.12, "schafft": 0.12, "hinab": 0.16, "luecke": 0.35, "kriecht": 0.15},
 	"k6": {"halb": 0.20, "vorn": 0.22, "geht": 0.12, "schafft": 0.12, "hinab": 0.16, "luecke": 0.35, "kriecht": 0.15},
 	"kp": {"halb": 0.24, "vorn": 0.34, "geht": 0.085, "schafft": 0.29, "hinab": 0.29, "luecke": 0.35, "kriecht": 0.155},
 	"q4": {"halb": 0.45, "vorn": 0.50, "geht": 0.24, "schafft": 0.24, "hinab": 0.30, "luecke": 0.35, "kriecht": 0.9},
-	"mover": {"halb": 0.52, "vorn": 0.58, "geht": 0.32, "schafft": 0.32, "hinab": 0.35, "luecke": 0.35, "kriecht": 0.9},
-	"wagen": {"halb": 0.55, "vorn": 0.35, "geht": 0.24, "schafft": 0.24, "hinab": 0.30, "luecke": 0.35, "kriecht": 1.9}}
+	"mover": {"halb": 0.62, "vorn": 0.58, "geht": 0.32, "schafft": 0.32, "hinab": 0.35, "luecke": 0.35, "kriecht": 0.9},
+	"wagen": {"halb": 0.80, "vorn": 0.35, "geht": 0.24, "schafft": 0.24, "hinab": 0.30, "luecke": 0.35, "kriecht": 1.9, "lang": 2.2}}
 const NX := 60                          # Karte für den Umweg: Zellen nach vorne …
 const NZ := 65                          # … und quer
 const HINTEN := 12                      # davon hinter ihm
@@ -77,6 +79,13 @@ var _boden0 := 0.0
 var _art := ""
 var _power_vorher := false
 var _abbruch := false
+var _plan_ab := 0.0                     # vorher sucht er keinen neuen Umweg
+var _heran_p := Vector3.ZERO
+var _heran_ab := 0.0
+var _heran_t := -9.0
+var _zurecht := 0
+var _rueck := 0.0                       # s: so lange setzt ein Fahrzeug noch zurück
+var _dz := 0.0
 var _am_ziel := false                   # steht: er war auf dem Weg zu einem angetippten Ziel
 
 
@@ -90,6 +99,7 @@ func neu() -> void:
 	versuche = 0
 	_am_ziel = false
 	_t = 0.0
+	_plan_ab = 0.0
 
 
 func schalten(ein: bool) -> void:
@@ -147,6 +157,7 @@ func tick(dz: float, c: Vector3) -> Vector3:
 			neu()
 		return c
 	_zeit += dz
+	_dz = dz
 	if _w == null or _w.w != lab.model:
 		_w = MASSE.new(lab.model)
 	_g = float(lab.model.g)
@@ -189,7 +200,7 @@ func tick(dz: float, c: Vector3) -> Vector3:
 
 func _weite() -> float:
 	var k := koerper()
-	return float(k["vorn"]) + maxf(0.95, 3.0 * float(k["halb"]))
+	return float(k["vorn"]) + (2.6 if _fz() else 0.95)        # (Fahrzeuge sind schneller und brauchen Platz zum Lenken)
 
 
 func _ziel_klein() -> Vector3:
@@ -213,15 +224,17 @@ func richtung(c: Vector3) -> Vector3:
 
 
 func _entscheiden(c: Vector3) -> Vector3:
-	"""ein Hindernis im Weg: aussen herum? sonst mit Power? sonst stehen"""
+	"""ein Hindernis im Weg: aussen herum? sonst mit Power? sonst heran, und stehen bleiben"""
 	var k := koerper()
-	var eben := _planen(float(k["geht"]))
-	if eben or (not an and float(k["schafft"]) > float(k["geht"]) and _planen(float(k["schafft"]))):
-		zustand = "umweg"
-		umwege += 1
-		_neu_geplant = 0
-		_klettern_sperren(eben)
-		return _umweg_schritt(c)
+	if _zeit >= _plan_ab:
+		var eben := _planen(float(k["geht"]))
+		if eben or (not an and float(k["schafft"]) > float(k["geht"]) and _planen(float(k["schafft"]))):
+			zustand = "umweg"
+			umwege += 1
+			_neu_geplant = 0
+			_klettern_sperren(eben)
+			return _umweg_schritt(c)
+		_plan_ab = _zeit + 3.0                                 # (kein Weg: nicht zehnmal in der Sekunde suchen)
 	if an:
 		_art = passt(hindernis)
 		if _art != "":
@@ -235,18 +248,27 @@ func _entscheiden(c: Vector3) -> Vector3:
 			if ziel != null:
 				lab.bew.goal = null
 			return _power_schritt(0.0, c)
-	return _stehen()
+	# heran: vielleicht schafft er es doch aus eigener Kraft (der Vierbeiner Pro klettert); sonst bleibt er davor stehen
+	var p := bezug().origin
+	if _zeit - _heran_t > 1.0 or p.distance_to(_heran_p) > 0.1:
+		_heran_p = p
+		_heran_ab = _zeit
+	_heran_t = _zeit
+	var selbst := str(hindernis["art"]) != "abgrund" and float(hindernis["hoehe"]) <= float(k["schafft"])
+	if _zeit - _heran_ab > (20.0 if selbst else 6.0) or (not selbst and float(hindernis["abstand"]) < float(k["vorn"]) + (0.6 if _fz() else 0.15)):
+		return _stehen()
+	ziel = null
+	return c
 
 
 func _stehen() -> Vector3:
 	zustand = "steht"
 	teil = ""
 	gescheitert += 1
-	_am_ziel = ziel != null
+	_am_ziel = ziel != null or lab.bew.goal != null
 	lab.bew.goal = null
 	ziel = null
 	_t = 0.5
-	_klettern_sperren(true)
 	lab.melde(T.t("Er kommt hier nicht weiter.") + (" " + T.t("Mit Auto-Power versucht er es.") if not an and passt(hindernis) != "" else ""))
 	return Vector3.ZERO
 
@@ -471,6 +493,9 @@ func _planen(grenze: float) -> bool:
 	netz.set_point_solid(start, false)
 	# wohin? zum Ziel, sonst die erste freie Stelle auf dem alten Kurs hinter dem Hindernis
 	var enden := range(HINTEN + int(float(hindernis["abstand"]) / z) + 1, NX).map(func(x): return Vector2i(x, mz))
+	if ziel == null and k.has("lang"):
+		var ab := mini(enden.size() - 1, int((float(k["lang"]) + minf(float(hindernis["tiefe"]), 0.5)) / z))
+		enden = enden.slice(ab) + enden.slice(0, ab)
 	if ziel != null:
 		var v: Vector3 = _flach(ziel - p)
 		var e := Vector2i(HINTEN + int(round(v.dot(fw) / z)), mz + int(round(v.dot(q) / z)))
@@ -526,10 +551,43 @@ func _lenken(zu: Vector3, tempo: float) -> Vector3:
 	var fw := _flach(x.basis.x).normalized()
 	var v := _flach(zu - x.origin)
 	var err := fw.signed_angle_to(v.normalized(), Vector3.UP) if v.length() > 0.02 else 0.0
-	if absf(err) > 0.9 and not _wie_auto():
+	if _fz():
+		return _lenken_fz(fw, err, tempo)
+	if absf(err) > 0.9:
 		return Vector3(0, 0, signf(err))
 	var dreh := clampf(err / 0.5, -1.0, 1.0)
 	return Vector3(0, tempo * (1.0 - 0.5 * absf(dreh)), dreh)
+
+
+func _lenken_fz(fw: Vector3, err: float, tempo: float) -> Vector3:
+	"""Fahrzeuge: langsamer; stösst es vorne an oder reicht der Lenkeinschlag nicht, setzt es ein Stück zurück"""
+	_t -= _dz
+	var frei := true
+	if _t <= 0.0:
+		_t = 0.1
+		frei = _platz(fw)
+	if _rueck <= 0.0 and (not frei or (_wie_auto() and absf(err) > 1.0)) and _platz(-fw):
+		_rueck = 1.2
+	if _rueck > 0.0:
+		_rueck -= _dz
+		return Vector3(0, -0.4, -signf(err) if _wie_auto() else 0.0)
+	if absf(err) > 0.5 and not _wie_auto():
+		return Vector3(0, 0, clampf(err, -0.6, 0.6))
+	var dreh := clampf(err / 0.4, -1.0, 1.0)
+	return Vector3(0, minf(tempo, 0.4) * (1.0 - 0.4 * absf(dreh)), dreh)
+
+
+func _platz(r: Vector3) -> bool:
+	"""dicht vor (hinter) dem Rumpf ist nichts im Weg und Boden da"""
+	var k := koerper()
+	var p := bezug().origin
+	var g := _boden_hier()
+	var q := Vector3(-r.z, 0, r.x) * float(k["halb"])
+	for s in [-0.95, 0.0, 0.95]:
+		var h := _hoehe_bei(p + r * (float(k["vorn"]) + 0.2) + q * float(s), g)
+		if h > g + float(k["geht"]) + 0.02 or h < g - float(k["hinab"]):
+			return false
+	return true
 
 
 func _wie_auto() -> bool:
@@ -650,6 +708,7 @@ func _power_schritt(dz: float, c: Vector3) -> Vector3:
 	if _zeit - _fort > 30.0:
 		return _stehen()
 	if bew.has_method("koennen_bereit") and not bew.koennen_bereit():
+		_fort += dz * 0.6                                       # (aufstehen und umdrehen dauert)
 		return Vector3.ZERO
 	if zustand == "versuch" and _drueben():                    # (gestürzt, aber drüben: er ist aufgestanden und geht weiter)
 		return _weiter(c)
@@ -672,6 +731,11 @@ func _power_schritt(dz: float, c: Vector3) -> Vector3:
 	_t -= dz
 	if _t > 0.0:
 		return Vector3.ZERO
+	if _zurecht < 2 and (absf(ab - soll) > 0.045 or absf(err) > 0.07):      # (beim Ausschwingen verrutscht: nochmals hinstellen)
+		_zurecht += 1
+		teil = "anlauf"
+		return Vector3.ZERO
+	_zurecht = 0
 	teil = "tun"
 	_abbruch = false
 	_power_an()
@@ -716,6 +780,8 @@ func _weiter(c: Vector3) -> Vector3:
 		lab.bew.set_goal(z * (_g if _fz() else 1.0))
 	else:
 		lab.bew.start_gang(lab.bew.gang)
+	if lab.bew.has_method("koennen_fertig"):
+		lab.bew.koennen_fertig(_art)
 	return c
 
 

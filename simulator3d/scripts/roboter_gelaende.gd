@@ -159,7 +159,7 @@ static func autopower(world: Node3D, s: float) -> Dictionary:
 		var k: String = e[0]
 		var b := (7.0 if k == "ap_mauer" else 3.0) * s
 		var m := z - b * 0.5
-		_box(world, Vector3(-4.0 * s, -0.5, z - b), Vector3(8.0 * s, 0.0, z), mat, 1.0, k + "_boden")
+		_box(world, Vector3(-6.0 * s, -0.5, z - b), Vector3(8.0 * s, 0.0, z), mat, 1.0, k + "_boden")
 		match k:
 			"ap_absatz":
 				_box(world, Vector3(0, 0, z - b), Vector3(3.0 * s, AP_ABSATZ_H * s, z), stein, 1.0, k)

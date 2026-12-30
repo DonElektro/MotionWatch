@@ -470,22 +470,29 @@ func springen(satz := {}) -> bool:
 
 # ---- Können für Auto-Power (Schnittstelle: Kopf von roboter_autopower.gd) --------------------------------------------------------
 func koennen() -> Dictionary:
-	"""gemessen 30.12.2026, je 6 gestörte Sprünge, der schlechteste zählt: hinauf 0.35 m 6 von 6 (0.45 m 5 von 6), hinüber 0.30 m 6 von 6
-	(0.40 m 2 von 6); darüber versucht er es bis 1.3 ×, höchstens zweimal"""
+	"""gemessen 30.12.2026 bei 1 ×, 2 × und 4 ×, je 5 bis 6 leicht gestörte Sprünge: hinauf 0.35 m und über eine 12 cm dicke Mauer von 0.30 m
+	alle geschafft; 0.45 m hinauf 5 von 6, 0.40 m hinüber 2 von 6 (1 ×). Bis 1.3 × versucht er es, höchstens zweimal"""
 	return {"hinauf": 0.35, "drueber": 0.30, "drueber_tiefe": 0.16, "versucht": 1.3}
 
 
-func koennen_abstand(art: String, _h: Dictionary) -> float:
-	return 0.40 if art == "drueber" else 0.50
+func koennen_abstand(art: String, h: Dictionary) -> float:
+	return sprung.satz_fuer(art, h)["ab"]
 
 
-func koennen_start(art: String, _h: Dictionary) -> bool:
+func koennen_start(art: String, h: Dictionary) -> bool:
 	cmd = Vector3(0, 1, 0)
-	return springen(sprung.UEBER if art == "drueber" else {})
+	return springen(sprung.satz_fuer(art, h))
 
 
 func koennen_laeuft() -> bool:
 	return mode == "sprung" or umklappen > 0.0
+
+
+func koennen_fertig(art: String) -> void:
+	"""oben angekommen: die Hinterfüsse stehen nahe an der Kante, die ersten Schritte Tritt für Tritt"""
+	if art == "hinauf":
+		klettert = true
+		_kletter_t = 5.0
 
 
 func koennen_bereit() -> bool:

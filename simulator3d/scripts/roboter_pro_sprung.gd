@@ -19,8 +19,14 @@ var VORN := 0.043                      # m: so viel weniger strecken sich die vo
 var HINTEN := 0.008                    # … und die hinteren Beine
 var HOCH := {"stoss": 2.0, "kraft": 1.0, "duck": 0.17, "kp": 1.4, "kd": 0.03}      # senkrecht hoch: rund 0.5 m, höher kippt er in der Luft
 var ZUG := 0.24                        # m: so nahe zieht er die Beine in der Luft an
-# Auto-Power, über eine Mauer (Nr. sim-68): flacher und mit enger angezogenen Beinen; Zufallssuche mit 140 Sätzen, 30.12.2026
-const UEBER := {"STOSS": 3.389, "KRAFT": 0.964, "SCHRAEG": 0.746, "NICK": 0.545, "ZUG": 0.191, "KP": 0.973, "VORN": 0.044, "LANDE_H": 0.319}
+# Auto-Power (Nr. sim-68), je Grösse ein Satz, was fehlt, gilt wie oben; ab = m von der Körpermitte bis zur Kante beim Absprung.
+# Über eine Mauer mit enger angezogenen Beinen; Zufallssuche mit rund 230 Sätzen, 30.12.2026, der schlechteste Sprung zählt
+const AUF := {1: {"ab": 0.46}, 2: {"ab": 0.42, "KRAFT": 1.166}, 4: {"ab": 0.46, "KRAFT": 1.1}}
+const NIEDRIG := {1: 0.14, 2: 0.13, 4: 0.24}      # m: tiefere Hindernisse nimmt er mit dem Satz AUF
+const UEBER := {
+	1: {"ab": 0.40, "STOSS": 3.389, "KRAFT": 0.964, "SCHRAEG": 0.746, "NICK": 0.545, "ZUG": 0.191, "KP": 0.973, "VORN": 0.044, "LANDE_H": 0.319},
+	2: {"ab": 0.41, "STOSS": 3.378, "KRAFT": 1.349, "SCHRAEG": 0.726, "NICK": 0.425, "ZUG": 0.224, "KP": 1.051, "VORN": 0.033, "LANDE_H": 0.320},
+	4: {"ab": 0.37, "STOSS": 3.174, "KRAFT": 1.085, "SCHRAEG": 0.743, "NICK": 0.503, "ZUG": 0.226, "KP": 0.990, "VORN": 0.049, "LANDE_H": 0.291}}
 var LANDE_H := 0.333                    # m: so weit sind die Beine beim Aufsetzen ausgestreckt …
 var FEDER_H := 0.27                    # … und so tief federt er ein
 var VORAUS := 0.005                     # s: so weit setzt er die Füsse beim Landen voraus
@@ -51,8 +57,15 @@ func nimm(satz: Dictionary) -> void:
 	"""für den nächsten Sprung diese Werte; zurueck() stellt die eigenen wieder her"""
 	zurueck()
 	for k in satz:
+		if k == "ab":
+			continue
 		_alt[k] = get(k)
 		set(k, satz[k])
+
+
+func satz_fuer(art: String, hindernis: Dictionary) -> Dictionary:
+	var gr := int(round(float(b.m.w.g))) if "w" in b.m else 1
+	return UEBER[gr] if art == "drueber" and float(hindernis.get("hoehe", 1.0)) > NIEDRIG[gr] else AUF[gr]
 
 
 func zurueck() -> void:

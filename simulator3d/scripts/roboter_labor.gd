@@ -944,6 +944,7 @@ func ap_hinstellen(k: String) -> void:
 	if fahrzeug():
 		fz_ort = k
 		model.root_xf = _fz_start(k)
+		model.root_xf.origin.x -= 1.4 * groesse               # (mehr Anlauf zum Lenken; beim Wanderwagen geht die Figur voraus)
 		model.place(true)
 	else:
 		model.root_xf = starts[k]
