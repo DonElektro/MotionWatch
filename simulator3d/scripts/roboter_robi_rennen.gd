@@ -21,6 +21,10 @@ var GLATT := 0.012                     # s Glättung des Dralls der Glieder
 var MO_MAX := 0.12                     # m: so weit am Schwerpunkt vorbei darf die Bodenkraft
 var K_P := 0.8
 var K_H := 3.0
+var GL := 1.0
+var K_G := 500.0
+var D_G := 16.0
+var _Lg := Vector3.ZERO
 var LERN_N := 0.15
 var m
 var b = null
@@ -317,10 +321,13 @@ func _ins_gehen(s: int) -> void:
 
 func _drall(c: Vector3, v: Vector3, dt: float) -> void:
 	var L := Vector3.ZERO
+	_Lg = Vector3.ZERO
 	for i in range(m.bodies.size()):
 		if int(m.bodies[i]["side"]) == 0:
+			_Lg += (m.mitte_von(i) - c).cross(m.tempo_von(i) - v) * m.masse_von(i) + m.drall_von(i)
 			continue
 		L += (m.mitte_von(i) - c).cross(m.tempo_von(i) - v) * m.masse_von(i) + m.drall_von(i)
+	_Lg += L
 	if _L_da:
 		_dL = _dL.lerp(((L - _L_alt) / dt).limit_length(300.0), minf(1.0, dt / GLATT))
 	_L_alt = L
@@ -348,6 +355,8 @@ func _standbein(c: Vector3, _v: Vector3, P: Transform3D, H: Basis, p: Vector3, f
 	var Mo := e * K_AUF - om * D_AUF
 	Mo.y = e.y * 300.0 - om.y * 35.0
 	Mo += _dL
+	var Mg := e * K_G - _Lg * D_G
+	Mo = Mo.lerp(Vector3(Mg.x, Mo.y, Mg.z), GL)
 	var g := fz * MO_MAX                                         # mehr als so weit am Schwerpunkt vorbei drückt er nicht
 	Mo = Vector3(clampf(Mo.x, -g, g), clampf(Mo.y, -fz * 0.04, fz * 0.04), clampf(Mo.z, -g, g))
 	var pp := _in_sohle(stand_s, p)
