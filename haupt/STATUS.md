@@ -5,12 +5,12 @@ Prozent: 100
 Macht gerade: überwacht sechs Bau-Chats, wartet auf Labor 2
 Fertig: offen, wartet auf die Prüfung von sim-68
 Assistenten: 0
-Wartet auf Besitzer: nichts
+Wartet auf Besitzer: Frage zu Robi beantworten (haupt/VON.md Nr. 131), 1 Min., eilt nicht
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
 Danach: Roboter-Labor 2 (sim-68) als nächste Sim-Version vorbereiten
-Zusammengefasst: 0
+Zusammengefasst: 1
 Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und haupt-132 bis haupt-140 ohne haupt-139, dazu haupt-141 und haupt-142
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
 Teile: Chat-Wechsel nur am iPhone | 100 | 30.12. 21:29
