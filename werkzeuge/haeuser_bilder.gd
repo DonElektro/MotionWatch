@@ -129,7 +129,7 @@ func _bild(name: String, v: Array, aus: String) -> void:
 		_licht(Vector3(0.9, 2.7, 5.0), 5.0, 1.0)
 	cam.fov = v[4]
 	cam.look_at_from_position(v[2], v[3], Vector3.UP)
-	for i in range(6):
+	for i in range(10):
 		await process_frame
 	await RenderingServer.frame_post_draw
 	vp.get_texture().get_image().save_png(aus + name + ".png")

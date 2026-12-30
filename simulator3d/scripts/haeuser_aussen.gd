@@ -88,7 +88,7 @@ static func chalet(q: Dictionary, stufe: int):
 	# Lampe neben der Tür, Holzbeige an der Seite
 	if stufe > 0:
 		n.kiste(n.BLECH, Vector3(0.86, 2.95, d / 2.0 + 0.10), Vector3(0.05, 0.05, 0.2), "2e2c2a")
-		n.kiste(n.FENSTER, Vector3(0.86, 2.80, d / 2.0 + 0.19), Vector3(0.13, 0.2, 0.13), Color(0.03, 0.05, 1.0))
+		n.leuchte(Vector3(0.86, 2.80, d / 2.0 + 0.19), Vector3(0.13, 0.2, 0.13))
 		n.kiste(n.BLECH, Vector3(0.86, 2.92, d / 2.0 + 0.19), Vector3(0.18, 0.03, 0.18), "2e2c2a")
 	return n
 

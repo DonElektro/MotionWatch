@@ -98,7 +98,7 @@ static func rezeption(n, w: float, d: float, tuer: Array) -> void:
 	for o3 in [Vector3(-3.75, 2.15, 0.95), Vector3(1.0, 2.2, sz), Vector3(2.4, 2.2, sz), Vector3(3.8, 2.2, sz)]:
 		n.stange(n.BLECH, o3 + Vector3(0, 0.12, 0), Vector3(o3.x, 2.98, o3.z), 0.008, "2e2c2a", 4)
 		n.stange(n.BLECH, o3, o3 + Vector3(0, 0.16, 0), 0.17, "2f4a42", 14, 0.05)
-		n.kugel(n.FENSTER, o3 + Vector3(0, -0.01, 0), Vector3(0.07, 0.07, 0.07), Color(0.03, 0.03, 1.0), 10, 6)
+		n.leuchte(o3 + Vector3(0, -0.01, 0), Vector3(0.12, 0.06, 0.12))
 	n.kiste(n.LAUB, Vector3(3.6, 0.03, 3.1), Vector3(1.5, 0.02, 1.0), "4a4642")                      # Fussmatte
 
 

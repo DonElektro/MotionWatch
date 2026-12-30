@@ -334,6 +334,16 @@ func tuer(t: Transform3D, x: float, y: float, b: float, h: float, col, o := {}) 
 	return [x - b / 2, y, x + b / 2, y + h]
 
 
+func leuchte(m: Vector3, g: Vector3, b := Basis()) -> void:
+	"""eine Lampe: am Tag beige, abends gleichmässig warm (ohne die Vorhangstreifen der Fenster)"""
+	var ab := _v.size()
+	kiste(FENSTER, m, g, "ffffff", b)
+	for i in range(ab, _v.size()):
+		_u[i] = Vector2(1.004, 3.6)
+		_w[i] = Vector2(FENSTER, 0.3)
+		_c[i] = Color(1.0, 1.0, 1.0)
+
+
 # ---- Dach -------------------------------------------------------------------------------------------------------------
 func satteldach(t: Transform3D, breit: float, lang: float, y: float, hoch: float, col, o := {}) -> void:
 	"""Satteldach, First längs z. breit = Traufe bis Traufe, y = Höhe der Traufe, hoch = First über der Traufe. o: dick, holz
