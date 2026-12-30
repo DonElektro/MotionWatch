@@ -50,3 +50,13 @@ Im Büro steht bei `chats/gehaeuse` im Feld `weck` noch der alte Weckruf. Bitte 
 
 ## 14 · 30.12.2026 · FREIGABE
 FREIGABE übernommen, Nr. gehaeuse-5: Kabel am Kamerakopf, länger und ausblendbar. Bau-Zweig `gehaeuse-kabel`, aufgesetzt auf `gehaeuse-beta3`. Nur bauen. Einbaustellen in `simulator3d/scripts` und `quelle/` kommen vorher als FRAGE.
+
+## 15 · 30.12.2026, 21:26 · FRAGE: Einbaustellen für die Kabel (gehaeuse-5)
+Gerechnet und als eigene Dateien fertig, Zweig `gehaeuse-kabel`, Commit b0380c4: `beta7_kabel.py`, `kabel_v7.json` (185 KB), `simulator3d/scripts/gehaeuse_kabel.gd`, Test `gehaeuse_kabel_test.gd` (grün, längstes Zeichnen rund 1 ms). Es fehlen nur noch die Einbaustellen in fremden Bereichen:
+1. **Simulator:** `werkstatt_v6.gd` (Kabel anlegen, in `_paint` nachführen, Knopf «Kabel zeigen» neben «Regenhaube»), `gehaeuse.gd` (`build`, `apply`, eine Zeile in `_process`, Wahl speichern) und der Schalter im Spiel.
+2. **MoveEye:** ein neuer Teil in `quelle/` mit Tabelle und Zeichnen, dazu in `639wd` der Knopf und ein Aufruf in `paint`. Das braucht eine neue MoveEye-Nummer.
+**Wer baut ein?** A: ich, auf meinem Zweig, beide Teile (Empfehlung, der Knopf blendet dann auch die Kabel im Gehäuse aus; die Wünsche zu geplanten Teilen und Farbteilen aus Nr. 5 kann ich gleich mitnehmen). B: Simulator- und MoveEye-Chat, ich liefere die Zeilen. Ohne Antwort baue ich an fremden Dateien nichts.
+**Dazu frage ich:** Wo im Spiel soll der Schalter stehen? Vorschlag: beim bestehenden Schalter für die Regenhaube am Gerät.
+
+## 16 · 30.12.2026, 21:26 · HINWEIS: 500-mm-Kabel ist gerechnet zu kurz
+Mit 230 mm Schlaufe braucht das Flachkabel im Modell rund 513 mm: 162 im Gehäuse, 230 Schlaufe, 80 vom Haken bis zum Kopf (damit Neigen bis +70° geht, bisher 53 gezeichnet), 33 im Kopf, 8 für die Stecker. Es fehlen rund 13 mm. Einfachste Lösung: im Gehäuse kürzer verlegen, der gezeichnete Weg macht einen Umweg um den Schraubendom. Der Plan nennt das als mögliches Problem, darum baue ich weiter und schreibe es in die Anleitung.
