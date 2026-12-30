@@ -50,7 +50,11 @@ var _steil := false
 var _flach_t := 0.0
 var _steh_t := 0.0
 var _auftrag_t := 0.0
+var spur := false
 var _y0 := 0.0
+var _lose := []                        # keys of the feet that touch nothing right now: they carry nothing
+var _grenze := {}                      # leg key -> [min, max reach, min outward, max fore / aft]: a leg that is beyond its limits may stay so
+var _vorrang := -1                     # the body moved for this foot: it goes next
 var _anlauf := 0.0
 var _anlauf_h := {}
 var _profil := []                      # highest ground across the body, along the heading, PROFIL_DX apart
@@ -226,6 +230,9 @@ func _tritt_wert(p: Vector3, von: float) -> Array:
 func _messen() -> void:
 	"""start from where he really is: small slips and sagging do not add up"""
 	_x = (m.body_xf() as Transform3D).orthonormalized()
+	_lose = []
+	_grenze = {}
+	var xi := _x.affine_inverse()
 	for i in range(3):
 		for s in [-1, 1]:
 			var k := key(i, s)
@@ -234,7 +241,10 @@ func _messen() -> void:
 				var g := _boden(p, p.y + 0.03)
 				if g > -90.0 and absf(g - p.y) < 0.03:
 					p.y = g - 0.002
+				_lose.append(k)
 			fuss[k] = p
+			var d: Vector3 = xi * p - Vector3(m.leg_x(i), 0, s * float(m.u("halbe_breite")))
+			_grenze[k] = [minf(REICH_MIN, d.length() - 0.003), maxf(REICH_MAX, minf(d.length() + 0.002, 0.221)), minf(0.02, d.z * s - 0.003), maxf(0.16, absf(d.x) + 0.003)]
 
 
 func _profil_messen(l: Basis) -> void:
@@ -253,8 +263,9 @@ func _unter(o: float) -> float:
 
 
 # ---- Lage des Körpers ------------------------------------------------------------------------------------------------------------------------
-func _lage(ziel: Dictionary, luft: Array, v: Vector3, l: Basis, schub: float) -> Dictionary:
-	"""best body for these feet: {x, wert}; empty = the legs do not reach. luft = keys of the feet that are in the air meanwhile"""
+func _lagen(ziel: Dictionary, luft: Array, v: Vector3, l: Basis, schub: float) -> Array:
+	"""the bodies that suit the standing feet, best first: [[wert, body], …]; luft = keys of the feet that are in the air meanwhile
+	(where they come down is checked afterwards)"""
 	var c0: Vector3 = _x.origin
 	# line through the feet along the heading, and the tilt to the side
 	var sx := 0.0
@@ -276,15 +287,19 @@ func _lage(ziel: Dictionary, luft: Array, v: Vector3, l: Basis, schub: float) ->
 	var nick0 := clampf(atan(st), -0.95, 0.95)
 	var pts := PackedVector2Array()
 	for k in ziel:
-		if not luft.has(k):
+		if not luft.has(k) and not _lose.has(k):
 			pts.append(Vector2(ziel[k].x, ziel[k].z))
 	var hu := ANZ.hull(pts)
 	var n0 := asin(clampf(_x.basis.x.y, -1.0, 1.0))
-	var best := {}
-	var bw := INF
+	var gut := []
+	if pts.size() < 3:
+		return gut
 	var hz: float = m.u("halbe_breite")
 	var hk: float = m.u("halbe_hoehe")
 	var hl: float = m.u("koerper_laenge") * 0.5
+	var lagen := []                                            # [cost, body]
+	for a in [0.0, 0.3, 0.6]:                                  # as he stands now, only a little further
+		lagen.append([0.9 + (1.0 - float(a)) * 1.2, Transform3D(_x.basis, c0 + v * (schub * float(a)) + Vector3(0, st * schub * float(a) * v.dot(l.x), 0))])
 	for a in [1.0, 0.6, 0.25, 0.0, -0.5]:
 		var c := c0 + v * (schub * float(a))
 		var oc := (c - c0).dot(l.x)
@@ -303,32 +318,41 @@ func _lage(ziel: Dictionary, luft: Array, v: Vector3, l: Basis, schub: float) ->
 			var soll := c0.y + y0 + st * oc + HOCH / maxf(0.5, cn)
 			for u in range(6):
 				var y := maxf(mini_y, soll - 0.02) + 0.018 * u
-				var x := Transform3D(B, Vector3(c.x, y, c.z))
-				var w := (1.0 - float(a)) * 1.2 + absf(float(dn)) * 1.0 + absf(y - soll) * 6.0 + absf(ni - n0) * 0.3
-				if w >= bw:
-					continue
-				var xi := x.affine_inverse()
-				var geht := true
-				for k in ziel:
-					var i := int(k) / 2
-					var s := 1 if int(k) % 2 == 1 else -1
-					var d: Vector3 = xi * (ziel[k] as Vector3) - Vector3(m.leg_x(i), 0, s * hz)
-					var r := d.length()
-					if r > REICH_MAX or r < REICH_MIN or d.z * s < 0.02 or absf(d.x) > 0.16:
-						geht = false
-						break
-					w += maxf(0.0, r - 0.18) * 12.0 + maxf(0.0, absf(d.x) - 0.10) * 6.0
-				if not geht or w >= bw:
-					continue
-				var cm := x * _versatz
-				var rd: float = ANZ.signed_margin(Vector2(cm.x, cm.z), hu)
-				if rd < RAND:
-					continue
-				w += maxf(0.0, 0.05 - rd) * 10.0
-				if w < bw:
-					bw = w
-					best = {"x": x, "wert": w, "schub": a}
-	return best
+				lagen.append([(1.0 - float(a)) * 1.2 + absf(float(dn)) * 1.0 + absf(y - soll) * 6.0 + absf(ni - n0) * 0.3, Transform3D(B, Vector3(c.x, y, c.z))])
+	for e in lagen:
+		var w: float = e[0]
+		var x: Transform3D = e[1]
+		var cm := x * _versatz
+		var rd: float = ANZ.signed_margin(Vector2(cm.x, cm.z), hu)
+		if rd < RAND:
+			continue
+		w += maxf(0.0, 0.05 - rd) * 10.0
+		var xi := x.affine_inverse()
+		var geht := true
+		for k in ziel:
+			if luft.has(k):
+				continue
+			var s := 1 if int(k) % 2 == 1 else -1
+			var d: Vector3 = xi * (ziel[k] as Vector3) - Vector3(m.leg_x(int(k) / 2), 0, s * hz)
+			if not _im_mass(d, s, int(k), luft):
+				geht = false
+				break
+			w += _muehe(d)
+		if geht:
+			gut.append([w, x])
+	gut.sort_custom(func(p, q): return p[0] < q[0])
+	return gut
+
+
+func _muehe(d: Vector3) -> float:
+	return maxf(0.0, d.length() - 0.18) * 12.0 + maxf(0.0, absf(d.x) - 0.10) * 6.0
+
+
+func _im_mass(d: Vector3, s: int, k: int, luft: Array) -> bool:
+	"""can the leg do this? d = hip → foot in the body frame"""
+	var g: Array = [REICH_MIN, REICH_MAX, 0.02, 0.16] if luft.has(k) else _grenze[k]
+	var r := d.length()
+	return r <= float(g[1]) and r >= float(g[0]) and d.z * s >= float(g[2]) and absf(d.x) <= float(g[3])
 
 
 func _knie(x: Transform3D, i: int, s: int, p: Vector3) -> Array:
@@ -349,7 +373,7 @@ func _bein_frei(x: Transform3D, k: int, p: Vector3) -> bool:
 
 
 # ---- der nächste Tritt ------------------------------------------------------------------------------------------------------------------------
-func _tritte(k: int, v: Vector3, l: Basis, zurueck: bool) -> Array:
+func _tritte(k: int, v: Vector3, l: Basis, zurueck: bool, weit := false) -> Array:
 	"""the places for this foot, best first (at most 6)"""
 	var i := k / 2
 	var s := 1 if k % 2 == 1 else -1
@@ -360,7 +384,7 @@ func _tritte(k: int, v: Vector3, l: Basis, zurueck: bool) -> Array:
 	var w := v if v != Vector3.ZERO else l.x
 	var von := maxf(_x.origin.y, jetzt.y) + 0.30
 	var liste := []
-	for a in range(-8, 7):
+	for a in range(-14 if weit else -8, 7):
 		for z in [0.0, 0.025, -0.025, 0.05, -0.05]:
 			var p := nom + w * (0.018 * a) + q * float(z)
 			if v != Vector3.ZERO and not zurueck and (p - jetzt).dot(v) < 0.012:
@@ -373,7 +397,7 @@ func _tritte(k: int, v: Vector3, l: Basis, zurueck: bool) -> Array:
 			p.y = e[0]
 			liste.append([float(e[1]) + absf(0.018 * a) + absf(float(z)) * 0.7, p])
 	liste.sort_custom(func(x, y): return x[0] < y[0])
-	return liste.slice(0, 24).map(func(e): return e[1])
+	return liste.slice(0, 60 if weit else 24).map(func(e): return e[1])
 
 
 func _reihe(v: Vector3, l: Basis) -> Array:
@@ -388,7 +412,44 @@ func _reihe(v: Vector3, l: Basis) -> Array:
 		var r := d.dot(v) if v != Vector3.ZERO else -d.length()
 		out.append([snappedf(r, 0.025) + n * 0.001, k])
 	out.sort_custom(func(x, y): return x[0] < y[0])
-	return out.map(func(e): return e[1])
+	var o := out.map(func(e): return e[1])
+	for k in _lose + ([_vorrang] if _vorrang >= 0 else []):       # a foot without hold first
+		o.erase(k)
+		o.push_front(k)
+	return o
+
+
+func _plan(k: int, orte: Array, v: Vector3, l: Basis, danach: int) -> Dictionary:
+	"""the best place for this foot together with the best body: {p, x}; danach = the foot that goes next: it should be free to lift then"""
+	if orte.is_empty():
+		return {}
+	var ziel := fuss.duplicate()
+	ziel[k] = orte[0]
+	var lagen := _lagen(ziel, [k], v, l, SCHUB)
+	var s := 1 if k % 2 == 1 else -1
+	var hu := Vector3(m.leg_x(k / 2), 0, s * float(m.u("halbe_breite")))
+	var wahl := []
+	for n in range(orte.size()):
+		var p: Vector3 = orte[n]
+		var bw := INF
+		var bx := Transform3D()
+		for e in lagen:
+			if float(e[0]) >= bw:
+				break
+			var d: Vector3 = (e[1] as Transform3D).affine_inverse() * p - hu
+			if _im_mass(d, s, k, [k]) and float(e[0]) + _muehe(d) < bw:
+				bw = float(e[0]) + _muehe(d)
+				bx = e[1]
+		if bw < INF:
+			ziel[k] = p
+			if danach >= 0:
+				bw += clampf(RAND - _reserve(bx, [danach], ziel), 0.0, 0.05) * 15.0
+			wahl.append([bw + n * 0.05, p, bx])
+	wahl.sort_custom(func(x, y): return x[0] < y[0])
+	for e in wahl.slice(0, 5):
+		if _bein_frei(e[2], k, e[1]):
+			return {"p": e[1], "x": e[2]}
+	return {}
 
 
 func _naechster(want: Vector3) -> void:
@@ -401,36 +462,29 @@ func _naechster(want: Vector3) -> void:
 	v = v.normalized() if v.length() > 0.12 else Vector3.ZERO
 	_profil_messen(l)
 	var reihe := _reihe(v, l)
-	var zurueck := _fehl >= 6
 	var k: int = reihe[_fehl % 6]
-	var plan := {}
-	var p1 := Vector3.ZERO
-	var proben := 0
-	for p in _tritte(k, v, l, zurueck):
-		var ziel := fuss.duplicate()
-		ziel[k] = p
-		proben += 1
-		var e := _lage(ziel, [k], v, l, SCHUB)
-		if e.is_empty() or not _bein_frei(e["x"], k, p):
-			if proben >= 6:
-				break
-			continue
-		e["wert"] += proben * 0.05
-		if plan.is_empty() or e["wert"] < plan["wert"]:
-			plan = e
-			p1 = p
-		if proben >= 3:
-			break
-	if plan.is_empty():
-		_fehl += 1
-		grund = "tritt" if proben == 0 else "weit"
-		if _fehl >= 12:
-			_fehl = 0
-			_warte = 0.3
+	# the others have to carry him from the moment it lifts: if not, the body moves first
+	if _reserve(bx, [k], fuss) < RAND * 0.8:
+		if _vorrang != k:
+			var e := _lagen(fuss, [k], v, l, SCHUB * 0.5).filter(func(q): return _im_mass((q[1] as Transform3D).affine_inverse() * (fuss[k] as Vector3) - Vector3(m.leg_x(k / 2), 0, (1 if k % 2 == 1 else -1) * float(m.u("halbe_breite"))), 1 if k % 2 == 1 else -1, k, []))
+			if not e.is_empty():
+				_vorrang = k
+				_los(bx, e[0][1], {})
+				return
+		_vorrang = -1
+		if _fehl == 0 and _befreien(k, v, l):
+			return
+		_geht_nicht("weit")
 		return
-	_xa = bx
-	_xb = plan["x"]
-	_hub = {k: _bahn(fuss[k], p1)}
+	_vorrang = -1
+	var orte := _tritte(k, v, l, _fehl >= 6)
+	var plan := _plan(k, orte, v, l, reihe[1] if _fehl == 0 else -1)
+	if plan.is_empty():
+		_geht_nicht("tritt" if orte.is_empty() else "weit")
+		return
+	var p1: Vector3 = plan["p"]
+	var xb: Transform3D = plan["x"]
+	var hub := {k: _bahn(fuss[k], p1)}
 	# the foot diagonally opposite at the same time, if everything stays safe
 	var pk := _partner(k)
 	if reihe.find(pk) <= 3 and _fehl == 0:
@@ -438,12 +492,65 @@ func _naechster(want: Vector3) -> void:
 			var ziel := fuss.duplicate()
 			ziel[k] = p1
 			ziel[pk] = p
-			if _reicht(_xb, ziel) and _reserve(_xb, [k, pk], ziel) > RAND and _reserve(_xa, [k, pk], fuss) > RAND and _bein_frei(_xb, pk, p):
-				_hub[pk] = _bahn(fuss[pk], p)
+			if _reicht(xb, ziel, [k, pk]) and _reserve(xb, [k, pk], ziel) > RAND and _reserve(bx, [k, pk], fuss) > RAND and _bein_frei(xb, pk, p):
+				hub[pk] = _bahn(fuss[pk], p)
 				break
 	_fehl = 0
 	grund = ""
-	_dauer = 0.0
+	_los(bx, xb, hub)
+
+
+func _geht_nicht(g: String) -> void:
+	if spur:
+		var l := Basis(Vector3.UP, kurs)
+		print("   KEIN fehl %d reihe %s %s lose %s  %s" % [_fehl, str(_reihe(l.x, l)), g, str(_lose), " ".join(fuss.values().map(func(q): return "%.2v" % (l.inverse() * (q - _x.origin))))])
+	grund = g
+	_fehl += 1
+	_warte = 0.03
+	if _fehl >= 12:
+		_fehl = 0
+		_warte = 0.3
+
+
+func _befreien(k: int, v: Vector3, l: Basis) -> bool:
+	"""foot k is far behind, but without it he would tip over: another foot goes where it can carry him meanwhile, also backwards"""
+	var best := {}
+	var bw := 0.0
+	for j in range(6):
+		if j == k or _reserve(_x, [j], fuss) < RAND * 0.8:
+			continue
+		var ziel := fuss.duplicate()
+		var orte := []
+		for p in _tritte(j, v, l, true, true):
+			ziel[j] = p
+			var r := _reserve(_x, [k], ziel)
+			if r > RAND:
+				orte.append(p)
+				if orte.size() >= 8:
+					break
+		if orte.is_empty():
+			continue
+		var e := _plan(j, orte, Vector3.ZERO, l, k)
+		if e.is_empty():
+			continue
+		ziel[j] = e["p"]
+		var w := _reserve(e["x"], [k], ziel)
+		if w > maxf(bw, RAND * 0.8):
+			bw = w
+			best = {"j": j, "p": e["p"], "x": e["x"]}
+	if best.is_empty():
+		return false
+	var j: int = best["j"]
+	_vorrang = k
+	_los(_x, best["x"], {j: _bahn(fuss[j], best["p"])})
+	return true
+
+
+func _los(xa: Transform3D, xb: Transform3D, hub: Dictionary) -> void:
+	_xa = xa
+	_xb = xb
+	_hub = hub
+	_dauer = 0.12
 	for q in _hub:
 		var h: Dictionary = _hub[q]
 		_dauer = maxf(_dauer, 0.24 + (float(h["hoch"]) - (h["p0"] as Vector3).y) * 1.3 + (float(h["hoch"]) - (h["p1"] as Vector3).y) * 1.0 + ((h["p1"] as Vector3) - (h["p0"] as Vector3)).length() * 0.6)
@@ -457,12 +564,11 @@ func _partner(k: int) -> int:
 	return 5 - k
 
 
-func _reicht(x: Transform3D, ziel: Dictionary) -> bool:
+func _reicht(x: Transform3D, ziel: Dictionary, luft: Array) -> bool:
 	var xi := x.affine_inverse()
 	for k in ziel:
 		var s := 1 if int(k) % 2 == 1 else -1
-		var d: Vector3 = xi * (ziel[k] as Vector3) - Vector3(m.leg_x(int(k) / 2), 0, s * float(m.u("halbe_breite")))
-		if d.length() > REICH_MAX or d.length() < REICH_MIN or d.z * s < 0.02 or absf(d.x) > 0.16:
+		if not _im_mass(xi * (ziel[k] as Vector3) - Vector3(m.leg_x(int(k) / 2), 0, s * float(m.u("halbe_breite"))), s, int(k), luft):
 			return false
 	return true
 
@@ -470,8 +576,10 @@ func _reicht(x: Transform3D, ziel: Dictionary) -> bool:
 func _reserve(x: Transform3D, luft: Array, wo: Dictionary) -> float:
 	var pts := PackedVector2Array()
 	for k in wo:
-		if not luft.has(k):
+		if not luft.has(k) and not _lose.has(k):
 			pts.append(Vector2(wo[k].x, wo[k].z))
+	if pts.size() < 3:
+		return -1.0
 	var cm := x * _versatz
 	return ANZ.signed_margin(Vector2(cm.x, cm.z), ANZ.hull(pts))
 

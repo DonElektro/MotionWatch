@@ -156,6 +156,8 @@ func lauf(art: String, wert: float, s: float, k: int, sek := 45.0) -> Dictionary
 		if x.basis.y.y < 0.35:
 			um = true
 			break
+		if spur and lab.bew.kletter != null:
+			lab.bew.kletter.spur = true
 		if spur and (n % 120 == 0 or n % 24 == 0 and "--fein" in OS.get_cmdline_user_args()):
 			var kl = lab.bew.get("kletter")
 			print("    t %.0f  %.2v  auf %.2f  power %s  auto %s  %s" % [n / 120.0, x.origin / s - Vector3(0, 0, LANE_Z / s), x.basis.y.y, lab.power, lab.auto.zustand, kl.spur_text() if kl != null else ""])
