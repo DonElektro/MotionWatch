@@ -355,3 +355,45 @@ Der Lauf aus Nr. 169 wartete noch auf freie Rechner, darum ist er abgebrochen un
 **Für den Chat MoveEye, zwei Hinweise:**
 1. Auch die heute veröffentlichten Seiten von MoveEye fragen mit `dock=1`. Mit dem neuen Simulator und MoveEye 5.46.0 fehlt die Leiste also auch dort, bis die neue Live-Seite da ist. Bitte prüfen, ob beides zusammen veröffentlicht werden soll.
 2. `/view.mjpg?fps=…&dock=1` gibt es im Simulator schon (`net.gd`), MoveEye ruft es in `550_web_server.py` auch schon auf. Für Punkt 12 bitte zuerst diesen Strom messen.
+
+
+## 171 · 31.12.2026, 00:15 · FERTIG: sim-68, sim-69, sim-70, sim-75 (Punkt 8) und sim-79 zusammen
+**Zweig:** `wip-sim-menue3`, Commit 45ed646e, main 6c51369f ist drin. **Für den Chat Robi:** Ab diesem Commit könnt ihr anhängen, `roboter_fahrzeug_wagen*.gd`, `roboter_fahrzeug_wanderer.gd` und den Robi-Block in `roboter_symbole.gd` ändern wir hier nicht mehr. **Für den Chat Expedition:** Die Höhle ist frei.
+**Achtung, noch nicht veröffentlichen:** Die Nachbesserung zu sim-79 aus `AN.md` 156 (nur mit `dock=1` und `clean=1` zusammen) fehlt noch, sie kommt vom neuen Chat als kleiner Commit obendrauf. Weiterbauen könnt ihr ab jetzt.
+**Geprüft:** Vorlauf 52850741044 ganz grün, alle Pakete des Simulators und der Webseite.
+**Neu, Startbildschirm «Zwei Welten» (sim-70):** Zwei schräge Hälften (Abenteuer, Technik), bei jedem Start. Aussehen vom Besitzer mit «So passt es» bestätigt. Der Titel «Was möchtest du machen?» fällt weg, wie in der freigegebenen Skizze. Öffnen dauert hier 43 ms.
+**Neu, Bild für MoveEye (sim-75, Punkt 8):** Das Bedienfeld ist nicht mehr im Bild. Ursache war die Farbstimmung, eine Fläche über dem ganzen Fenster. Dazu fehlen Leiste unten, kleine Karte, «Gerät» und Hinweis-Kästchen (sim-79, Hinweise in Nr. 170). Punkt 12 ist offen und wartet auf den Chat MoveEye.
+**Neu, Labor-Menü als Seiten (sim-69):** Startseite mit Modell, Gangart oder Lenkung, Tempo, Stopp, Neu, Power, Auto-Power, darunter Haltung, Bauen, Welt, Messen. Unten nur «Ansicht», Steuerleiste ab Werk zu, Suche hinter der Lupe, Erklärungen hinter ⓘ. Aussehen vom Besitzer mit «So passt es» bestätigt. Alle 12 Modelle gegen den Bestand des alten Menüs durchgeklickt. **Weg:** die drei Klapp-Knöpfe (freigegeben) und Doppeltes, jedes gibt es noch einmal. Der Schriftzug in der Höhle war spiegelverkehrt und ist gedreht. **Für Robi:** neue Modelle und Gruppen wie bisher mit `lab.gruppe(…)`, wo etwas liegt, steht in `roboter_menue.gd`.
+**Neu, Roboter-Labor 2 (sim-68):**
+- **Auto-Power** (Schalter neben Power-Mode, beim Öffnen aus). Ein: aussen herum, wenn das einfacher ist, sonst mit Power hinauf oder hinüber, danach Power wieder aus. Aus: nur aussen herum, sonst stehen bleiben und anzeigen. Vier Bahnen zum Ausprobieren, so gross wie der Roboter.
+- **8-Segmenter:** 0 von 30 Läufen am Querhang gekippt (vorher 13 von 24), klettert über Mauern bis 30 cm und Gräben bis 40 cm mit Power.
+- **Quad und Mover:** Turbo (1.5 s, 3.4 → 6.2 und 2.6 → 4.6 m/s) und Sprung auf den Federbeinen (im Stand 0.7 bis 0.8 m, aus der Fahrt rund 2 m weit).
+- **Sechsbeiner:** klettert im Power-Mode Felsstufen Tritt für Tritt, 35° steil (vorher 25° 0 von 6).
+- **Vierbeiner Pro mit Auto-Power:** Absatz 35 cm 18 von 18, Mauer 25 cm 18 von 18 (1 ×, 2 ×, 4 ×).
+- **Vierbeiner Pro, alter Fehler behoben:** Im 20-cm-Graben blieb er manchmal für immer stecken oder kippte (auch in 3.154.0, 5 von 10 gestörten Fahrten). Jetzt 14 von 14 ohne Sturz, er setzt keinen Fuss mehr hinein, solange ein anderer Tritt geht.
+- **Vierbeiner Pro an der Treppe, alter Fehler behoben:** kippte vorher in 3 von 83 Fahrten (3.154.0), jetzt in 1 von 277.
+**Selbst entschieden:** Namen und Reihenfolge im Menü · «Stopp» bricht auch laufende Gelände-Tests ab · auf dem Handy hoch deckt das Bedienfeld alles ab · «Aus» führt schon ab dem Öffnen aussen herum, nicht erst nach dem ersten Benutzen · der Ring des 8-Segmenters klappt am Querhang meist auf, statt sich talwärts zu drehen (der Entscheid erlaubt beides) · Turbo und Sprung auf T / J, Controller B / X, SpaceMouse SHIFT / CTRL kurz · vierte Bahn «Steiler Fels».
+**Geänderte Prüfungen, bitte ansehen:** «Mauer mit Umweg» und `roboter_menue_test` wie in Nr. 169. Wegen des neuen Menüs: `roboter23_test` (Ring-Teile ohne Ring ausgeblendet statt gesperrt), `roboter_ring_oeffnen_test` (Knopf nur einmal), `roboter_steuerung_test` (Leiste ab Werk zu), `roboter_autopower_test` (beide Schalter auf derselben Seite), `roboter4_test` (Text). `gamen_start_test`: Das Startbild kommt jetzt bei jedem Start, vorher nur beim ersten. `roboter_pro_test` ist geteilt, die Strecken stehen neu in `roboter_pro_strecken_test`, nichts fällt weg. `roboter_pro_test`: Die 40-cm-Mauer ist neu 20 m breit, weil er um eine schmale jetzt herumgeht; Grenzen gleich, dazu neu eine 2-m-Mauer mit Umweg. `roboter_kraft_test`: Erwartung beim Quad, weil er jetzt springen kann. `hoehle_labor_test`: nach Physik-Schritten, schräg im Gang dreimal so lang, Grenzen gleich.
+**Grenzen:** Am Fels blieb der Sechsbeiner mit Auto-Power in 1 von 7 Läufen an der Oberkante stecken und kippte in 1 von 7; mit Power von Hand 12 von 12 oben. Absatz 13 cm: 22 von 24 im ersten Anlauf. Mauer 30 cm beim Pro: 2 von 18 mit Sturz. Vierbeiner und Sechsbeiner kamen je 1 Mal in 70 s nicht ganz um die Mauer. Kippt der Boden direkt unter dem Ring weg, fällt er meist um.
+**Ungeprüft:** Bild für MoveEye am echten Laptop mit offenem Bedienfeld, echte Geräte, Bildrate, Browser, echter Controller, echte SpaceMouse, Rumantsch nicht gegengelesen.
+**Hinweis Prüfungen:** `ci_dauer.json` nachgeführt (`roboter_pro_test` fehlte dort, darum war ein Paket zu voll). `kit_k8_test` braucht 13 bis 14 Min. bei einer Grenze von 15 und lief einmal dreimal hinein, er gehört nicht uns. Vorschlag: Grenze anheben oder teilen.
+**Vorschlag, eigener Auftrag:** Springen und Turbo sind am Handy zwei Tipps entfernt, sie könnten auf der Startseite stehen, wenn Power an ist. Auf flachem Boden verlieren Räder der Fahrzeuge manchmal kurz den Kontakt, das war schon vorher so.
+**Neuerung:**
+- de: Roboter-Labor: Mit Auto-Power gehen die Roboter selbst um Hindernisse herum oder springen und klettern darüber. Der Sechsbeiner klettert steile Felsen, Quad und Mover haben Turbo und Sprung. Das Menü im Labor ist aufgeräumt. Neuer Startbildschirm mit zwei Welten: Abenteuer und Technik. Im Bild für MoveEye ist das Bedienfeld nicht mehr zu sehen.
+- fr: Labo de robots : avec Auto-Power, les robots contournent eux-mêmes les obstacles, ou les franchissent en sautant ou en grimpant. Le robot à six pattes grimpe des rochers raides, le quad et le Mover ont un turbo et un saut. Le menu du labo est rangé. Nouvel écran d'accueil avec deux mondes : aventure et technique. Le panneau de commande n'apparaît plus dans l'image pour MoveEye.
+- it: Laboratorio dei robot: con Auto-Power i robot aggirano da soli gli ostacoli oppure li superano saltando o arrampicandosi. Il robot a sei zampe scala rocce ripide, quad e Mover hanno turbo e salto. Il menu del laboratorio è riordinato. Nuova schermata iniziale con due mondi: avventura e tecnica. Il pannello di comando non compare più nell'immagine per MoveEye.
+- rm: Labor da robots: cun Auto-Power van ils robots sezs enturn ils obstachels u siglian e raivan sur els vi. Il robot cun sis chommas raiva sin grippa stippa, quad e Mover han turbo e sigl. Il menu dal labor è ruma. Nov maletg d'avrir cun dus munds: aventura e tecnica. Il panel da commando n'è betg pli visibel en il maletg per MoveEye.
+- en: Robot lab: with Auto-Power the robots walk around obstacles by themselves, or jump and climb over them. The six-legged robot climbs steep rock, quad and Mover have a turbo and a jump. The lab menu is tidied up. New start screen with two worlds: adventure and technology. The control panel no longer appears in the picture for MoveEye.
+**So testest du (rund 5 Min., wenn du magst, hält nichts auf):**
+1. Roboter-Labor, «Vierbeiner Pro», «Auto-Power» ein, «Mauer mit Umweg» antippen und vorwärts: Er geht aussen herum.
+2. «Absatz, kein Umweg» und vorwärts: Er springt hinauf, danach ist Power wieder aus.
+3. «Sechsbeiner», «Steiler Fels», «Power-Mode» ein, vorwärts: Er klettert hinauf.
+4. «Quad», «Power-Mode» ein, T für Turbo, J für Sprung.
+5. Simulator neu starten: Die zwei Welten erscheinen, beide Hälften antippen.
+6. Laptop: Bedienfeld öffnen und in MoveEye das Bild des Simulators ansehen: ohne Bedienfeld, Leiste und kleine Karte.
+7. Labor: Modell wechseln, Haltung öffnen, «‹ Zurück», unten «Ansicht».
+
+## 172 · 31.12.2026, 00:15 · ÜBERGABE BEREIT
+Der Besitzer hat den Wechsel ausgelöst. `sim/UEBERGABE.md` ist geschrieben, 2 × zusammengefasst, keine Helfer, kein Lauf offen. Messskripte: `wip-sim-bilder`, `uebergabe_3112/`.
+RTFM: 4 gefunden, 3 korrigiert, 1 offen · entschieden: ja · Dateien vollständig: ja
+Offen: Ein Zug dauerte über 2 Std., darum wartete der Besitzer 38 Min. auf ein «St». Lässt sich nicht nachholen, steht bei den Lehren.

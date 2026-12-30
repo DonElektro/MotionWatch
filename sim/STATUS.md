@@ -1,11 +1,11 @@
-Zeit: 30.12. 23:14
+Zeit: 31.12. 00:15
 Teil: Roboter-Labor 2 (sim-68)
 Ampel: 🟢
-Prozent: 98
-Macht gerade: Labor 2, Labor-Menü, Startbildschirm und Bild für MoveEye zusammen in der Prüfung
-Fertig: 00:05–00:40, Unsicherheit mittel
+Prozent: 99
+Macht gerade: Übergabe bereit, Chat-Wechsel
+Fertig: offen, nach dem Wechsel
 Assistenten: 0
-Wartet auf Besitzer: nichts
+Wartet auf Besitzer: Chat wechseln
 Problem: keines
 Modell: Opus 5.6
 Danach: Bild für MoveEye ohne Leiste und Hinweise (sim-79), dann Chat-Wechsel, SpaceMouse-Gruppen (sim-76), Welt-Rand und steile Wände (sim-81), Figuren für Besucher (sim-77), Musik und Radio (sim-78), Controller und Dreibein (sim-71, sim-72), Maschinen (sim-74)
@@ -16,9 +16,9 @@ Teile: Knopf Gamen (sim-62) | 100 | 29.12. 17:29
 Teile: Menüs als Seiten (sim-63) | 100 | 29.12. 20:49
 Teile: Tablet, SpaceMouse (sim-64 bis 66) | 100 | 29.12. 22:01
 Teile: Roboter-Labor (sim-67) | 100 | 30.12. 01:59
-Teile: Roboter-Labor 2 (sim-68) | 98 | 00:05–00:40
-Teile: Startbildschirm (sim-70) | 98 | 00:05–00:40
-Teile: Labor-Menü (sim-69) | 97 | 00:05–00:40
+Teile: Roboter-Labor 2 (sim-68) | 100 | 31.12. 00:15
+Teile: Startbildschirm (sim-70) | 100 | 31.12. 00:15
+Teile: Labor-Menü (sim-69) | 100 | 31.12. 00:15
 Teile: Controller anlernen (sim-71) | 0 | offen, nach sim-69
 Teile: Dreibein (sim-72) | 0 | offen, mit sim-71
 Teile: Maschinen (sim-74) | 0 | offen, nach sim-73
