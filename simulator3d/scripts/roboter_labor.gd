@@ -8,11 +8,12 @@ extends Node
 ##   Posen; Stufe 2: Abläufe, Gangarten), roboter_gelaende.gd (Boden mit Raster, Rampe, Stufe, Kies, Graben).
 ## Physik: eigene World3D (SubViewport own_world_3d) mit 24 Löser-Durchgängen; solange das Labor offen ist, rechnet die
 ## Physik mit 120 Schritten pro Sekunde (sonst 30, beim Schliessen zurück).
-## Bedienfeld rechts: Form · Gelenke · Posen · Physik · Ansicht. Tasten: 1 frei · 2 Seite · 3 oben · 4 Roboter-Kamera ·
+## Bedienfeld rechts: Startseite mit vier Seiten Haltung · Bauen · Welt · Messen (roboter_menue.gd, Nr. sim-69), unten links in der
+## Ansicht nur der Knopf «Ansicht» (vier Ansichten, Kamerabild, Info, Bedienfeld, Steuerung). Tasten: 1 frei · 2 Seite · 3 oben · 4 Roboter-Kamera ·
 ## R neu aufstellen · P Physik anhalten · F festhalten · K Kamerabild klein · I Info-Feld · H Bedienfeld · + / − zoomen ·
-## Esc schliessen. Besitzer 23.11.2026: Kamerabild und Info-Feld lassen sich ausblenden (✕ am Feld, Knöpfe «Kamera» /
-## «Info» / «Bedienfeld» in der Leiste unten, K / I), je Variante gespeichert; auf schmalen Bildschirmen und Touch ist das
-## Kamerabild kleiner, die Leiste bricht um und zeigt Touch-Hinweise (ein Finger dreht, zwei Finger zoomen / verschieben).
+## Esc schliessen. Besitzer 23.11.2026: Kamerabild und Info-Feld lassen sich ausblenden (✕ am Feld, Knöpfe im
+## Feld «Ansicht», K / I), je Variante gespeichert; auf schmalen Bildschirmen und Touch ist das
+## Kamerabild kleiner; die Hinweise (ein Finger dreht, zwei Finger zoomen / verschieben) stehen hinter ⓘ.
 ## Maus in der 3D-Ansicht: ziehen = drehen, rechts / Mitte ziehen = verschieben, Rad = zoomen.
 ## /control {"action": "roboter", "do": open | close | info | pose (name, snap) | set (id, value) | param (key, value) |
 ##           view (frei | seite | oben | roboter) | pause (on) | reset | hold (on) | tab (name) | pip (on) |
@@ -1225,8 +1226,7 @@ func _build_ui() -> void:
 			ki.baue_seite(gruppe("ki"), self)              # Gang-KI: the picture of what the robot sees is made only while someone looks at it
 	menue.ordnen()
 	if feedback_on:                                   # Besitzer 29.11.2026: «Feedback» over MoveEye at the host (roboter_feedback.gd)
-		var fbb: Button = menue.zeilen_knopf(T.t("Feedback"), "", feedback_oeffnen)
-		fbb.tooltip_text = T.t("Feedback zum Roboter-Labor")
+		var fbb: Button = menue.zeilen_knopf(T.t("Feedback zum Roboter-Labor"), "", feedback_oeffnen)
 		(_w["page_fahren"] as Control).add_child(fbb)
 		_w["feedback"] = fbb
 	_paint_ring()
@@ -1672,6 +1672,9 @@ func _layout_overlay() -> void:
 		(_w["chip_schmal"] as Control).visible = eng
 		if p.custom_minimum_size.x != pw:
 			p.custom_minimum_size = Vector2(pw, 0)
+	var ib: Control = _w["info_box"]
+	if ib.visible and ib.size.y > ib.get_combined_minimum_size().y + 0.5:      # (a wrapped text knows its height only afterwards)
+		ib.reset_size()
 	var sz := Vector2(176, 110) if compact() else Vector2(320, 200)
 	if tr.custom_minimum_size != sz:
 		tr.custom_minimum_size = sz

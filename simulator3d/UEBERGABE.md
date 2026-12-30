@@ -4,6 +4,15 @@ Stand: 30.12.2026 · Version **3.154.0** · MoveEye **5.45.0** · Gehäuse **6.3
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
+## NEU, noch ohne Nummer (wip-sim-menue2, 30.12.2026; Nr. sim-69): Labor-Menü als Seiten
+- `roboter_menue.gd` legt fest, was wo liegt. Startseite (Kennung «fahren»): Modell, Gangart / Lenkung / Hilfe-Stufe ▾, Tempo, Stopp, Neu, Power, Auto-Power, darunter Haltung, Bauen, Welt, Messen. Jede Gruppe ist eine eigene Seite, Seltenes unter
+  «Mehr». Erklärungen und Tasten stehen hinter ⓘ (`_erklaeren` sammelt lange graue Texte ein), die Suche hinter der Lupe. Unten links nur «Ansicht».
+- **Neues Modell oder neue Gruppe:** wie bisher `lab.gruppe(id, Titel, Hauptseite)` füllen. Wer in `roboter_menue.gd` nicht vorkommt, bekommt von selbst eine Zeile auf seiner Hauptseite. Ein leeres Blatt bekommt keine.
+- Kennungen in `lab._w`, `/control «tab»` (auch die ganz alten Namen und jede Gruppe) und `UI.set_open(gruppe, true)` gelten weiter. Die Zeile einer Gruppe ist ihre Meta «card», «nie» daran = ausgeblendet.
+- Steuerleiste ab Werk zu (`roboter_steuerung.gd leiste`); wer sie schon gespeichert offen hatte, behält sie offen.
+- Test: `roboter_menue_test` klickt alle 12 Modelle in vier Bildgrössen durch und vergleicht mit `werkzeuge/testdaten/roboter_menue_vorher.json` (Bestand des alten Menüs). Kommt etwas weg, gehört es mit Grund in `WEG`, `ERSATZ` oder `EINMAL`.
+- Nebenbei: Der Schriftzug «Roboter-Labor» in der Höhle stand spiegelverkehrt (`hoehle_labor.gd _halle`), jetzt lesbar von der Halle aus.
+
 ## NEU, noch ohne Nummer (wip-sim-start2, 30.12.2026; Nr. sim-70): Startbildschirm «Zwei Welten»
 - `gamen_start.gd` und `shaders/startbild.gdshader`: zwei schräg geteilte Hälften, jede ist ganz ein Knopf (`_has_point`), die mit dem Fokus ist grösser und heller. Kommt bei jedem Start (`gamen.gd beginnen()`),
   die letzte Wahl ist vorgewählt. Ohne Startbild wie bisher: Browser und `OHNE`-Optionen. Pfeile und Steuerkreuz fängt `_input` ab, sonst nimmt sie die Kamera.

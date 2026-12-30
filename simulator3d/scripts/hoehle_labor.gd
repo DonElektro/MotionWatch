@@ -833,7 +833,7 @@ func _halle() -> void:
 	schild.pixel_size = 0.006
 	schild.modulate = Color(0.95, 0.62, 0.15)
 	schild.position = L(a0 + 0.04, 3.3, 0)
-	schild.rotation = Vector3(0, -PI / 2.0, 0)
+	schild.rotation = Vector3(0, PI / 2.0, 0)          # (readable from the hall)
 	hall.add_child(schild)
 	# the parking place of the robot (where it is put back): orange lines on the floor
 	var orange := _glow(Color(0.94, 0.62, 0.15), 0.6)

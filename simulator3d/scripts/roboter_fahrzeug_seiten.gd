@@ -1,8 +1,8 @@
 extends RefCounted
-## Roboter-Labor: das Bedienfeld der Fahrzeuge (Quad, Mover; Besitzer 21.12.2026 Nr. 46). Gleiche Reiter und aufklappbare
-## Gruppen wie bei den Laufrobotern (Regel 10: gleiche Menüstruktur), mit den Bauteilen des Labors (_slider, _toggle, _button).
-##   Fahren:  Lenkung (Panzer / Auto / Allrad) · Fahren (Richtungen, Stopp, Ziel per Klick) · Steuerung (Leiste, Belegung)
-##   Haltung: Schwerpunkt (höher / tiefer, vor / zurück)
+## Roboter-Labor: das Bedienfeld der Fahrzeuge (Quad, Mover; Besitzer 21.12.2026 Nr. 46). Gleiche Seiten wie bei
+## den Laufrobotern (Regel 10: gleiche Menüstruktur; was wo liegt: roboter_menue.gd), mit den Bauteilen des Labors (_slider, _toggle, _button).
+##   Startseite: Lenkung (Panzer / Auto / Allrad)
+##   Haltung: Schwerpunkt (höher / tiefer, vor / zurück) · Steuerung (Richtungen, Stopp, Ziel per Klick, Belegung; die Anleitung hinter ⓘ)
 ##   Bauen:   Grösse und Massen (Rad, Spur, Radstand, Federweg, Mast, Massen) · Federn und Dämpfer (alle oder je Rad) ·
 ##            Motoren und Bremsen (Drehmoment, Leistung, Bremse, Höchsttempo, Lenkwinkel, Allradantrieb)
 ##   Welt:    Gelände (hinstellen auf Fels / Schlamm / Schnee / Gras / Kies / Hang / quer am Hang, Steigung, Untergrund) ·

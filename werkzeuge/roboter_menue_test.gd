@@ -31,7 +31,6 @@ const WEG := ["Knopf Alle zuklappen", "Knopf Nur Gruppen", "Knopf Alle aufklappe
 const ERSATZ := {"Knopf Power-Mode": "Knopf Power", "Knopf Neu aufstellen (R)": "Knopf Neu", "Knopf Neu hinstellen (R)": "Knopf Neu",
 	"Schalter Untere Leiste mit Steuerung ein / aus": "Knopf Steuerung", "Schalter Kamerabild klein einblenden (K)": "Knopf Kamerabild",
 	"Schalter Info-Feld oben links einblenden (I)": "Knopf Info", "Knopf Kamera": "Knopf Kamerabild",
-	"Knopf Feedback zum Roboter-Labor": "Knopf Feedback",
 	"Regler Füsse seitlich": "Regler Spurbreite beim Gehen (Fuss links bis Fuss rechts)"}      # derselbe Wert (spreiz); der Pro hat nur den ersten
 const EINMAL := ["Knopf Frei", "Knopf Seite", "Knopf Oben", "Knopf Roboter-Kamera", "Regler Körperhöhe über dem Boden", "Knopf Ring öffnen (gerade)",
 	"Knopf Neu aufstellen (R)", "Schalter Physik anhalten (P)"]
