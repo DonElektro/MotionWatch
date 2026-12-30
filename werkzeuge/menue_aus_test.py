@@ -68,6 +68,17 @@ def oeffnen(pg, v):
     return pg.evaluate(FENSTER)
 
 
+def warte_kurz(pg, kurz):
+    """after a tap on the main switch: until the window is short / whole again, at most 8 s (30.12.2026: a fixed 600 ms was too short on a busy
+    computer - measured 0.13 s, with a processor slowed down four times 0.7-3.3 s; the page itself is unchanged since 5.45.0)"""
+    for _ in range(80):
+        f = pg.evaluate(FENSTER)
+        if (f["satz"] == 1) == kurz and (len(f["keys"]) == 1) == kurz:
+            break
+        pg.wait_for_timeout(100)
+    return pg.evaluate(FENSTER)
+
+
 def zu(pg):
     pg.locator("#ms-back").click(); pg.wait_for_function("() => !document.body.classList.contains('ms-sub')", timeout=8000)
 
@@ -96,13 +107,13 @@ def teil_kurz(pg, base, req):
         f = oeffnen(pg, v); pruef(k in f["keys"], "%s ist auch aus ganz da (wirkt ohne den Schalter)" % v); zu(pg)
     # the values stay, the row stays under the finger
     req("/api/set", {"key": "patrol_dwell", "value": 9, "lang": "de"}); laden(pg, base + "/settings"); oeffnen(pg, "sec:Patrol")
-    pg.locator('#ms-page [data-key="patrol"] input').click(); pg.wait_for_timeout(600); f = pg.evaluate(FENSTER)
+    pg.locator('#ms-page [data-key="patrol"] input').click(); f = warte_kurz(pg, False)
     wert = pg.evaluate("() => +ctrl.patrol_dwell.input.value")
     pruef(f["satz"] == 0 and "patrol_dwell" in f["keys"] and f["st"] == "an" and wert == 9, "Einschalten klappt den Rest auf, der Wert ist noch da (%s, %s)" % (f["keys"], wert)); zu(pg)
     IM = "() => { const m = document.querySelector('#ms-list .mi[data-ms=\"sec:Patrol\"]'); return [m.classList.contains('ms-fach'), m.querySelector('.ms-st').textContent]; }"
     pruef(pg.evaluate(IM) == [True, "an"], "eingeschaltet: die Zeile bleibt am Ort (%s)" % pg.evaluate(IM))
     laden(pg, base + "/settings"); pruef(pg.evaluate(IM) == [False, "an"], "nach dem Neuladen steht sie oben (%s)" % pg.evaluate(IM))
-    oeffnen(pg, "sec:Patrol"); pg.locator('#ms-page [data-key="patrol"] input').click(); pg.wait_for_timeout(600); f = pg.evaluate(FENSTER); zu(pg)
+    oeffnen(pg, "sec:Patrol"); pg.locator('#ms-page [data-key="patrol"] input').click(); f = warte_kurz(pg, True); zu(pg)
     pruef(f["keys"] == ["patrol"] and pg.evaluate(IM) == [False, "aus"], "ausgeschaltet: sofort kurz, die Zeile springt nicht weg (%s)" % pg.evaluate(IM))
     laden(pg, base + "/settings"); pruef(pg.evaluate(IM) == [True, "aus"], "nach dem Neuladen liegt sie im Fach (%s)" % pg.evaluate(IM))
 
