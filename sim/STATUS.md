@@ -6,7 +6,7 @@ Macht gerade: Prüfung auf GitHub, Vierbeiner Pro dort noch rot
 Fertig: 17:00–19:00, Unsicherheit gross
 Assistenten: 0
 Wartet auf Besitzer: nichts
-Problem: keines
+Problem: roboter_pro_test ist nur auf GitHub rot, Ursache wird gesucht
 Modell: Opus 5.6
 Danach: Startbildschirm (sim-70), dann Labor-Menü (sim-69)
 Zusammengefasst: 1
