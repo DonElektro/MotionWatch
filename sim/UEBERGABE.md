@@ -13,11 +13,10 @@
 Echte Geräte, SpaceMouse, Controller, Bildrate, Browser, Rumantsch. Der Vierbeiner Pro kippt an der Treppe noch in 1 von 277 Fahrten; wird der Test wieder rot: melden, nicht wiederholen.
 
 ## Lehren
-- Bewegungen erst nach vielen gestörten Fahrten beurteilen. Messskripte: `wip-sim-bilder`, `uebergabe_3112/` (`mess/pro_viele.gd`, `pv.sh`).
+- Bewegungen nach vielen gestörten Fahrten beurteilen. Messskripte: `wip-sim-bilder`, `uebergabe_3112/` (`mess/pro_viele.gd`, `pv.sh`).
 - Tests genau mit den Argumenten aus ihrem Kopf starten (`-- --no-update --no-tour`, Takt aus `## CI:`).
 - Neue Farben auch im hellen Stil prüfen: `sim_kacheln_k3b_test -- --nur labor`.
 - Hintergrundläufe enden mit dem Zug. Lange Arbeit in mehrere Züge teilen, sonst wartet der Besitzer (heute 38 Min. auf ein «St»).
-- In Arbeitskopien mit nur lokal anderen `*.import` nie `git add -A`.
 
 ## Zweige
-Offen: `wip-sim-menue3`, `wip-sim-bilder`. Darin enthalten und erledigt: `wip-sim-labor2` samt `-a` bis `-d`, `wip-sim-start2`, `wip-sim-menue2`, `wip-sim-bild`, `wip-sim-bild2` samt `vor-`. `testrechner-stand` nie löschen. Helfer: keine.
+Offen: `wip-sim-menue3`, `wip-sim-bilder`. Erledigt: `wip-sim-labor2` samt `-a` bis `-d`, `wip-sim-start2`, `wip-sim-menue2`, `wip-sim-bild`, `wip-sim-bild2` samt `vor-`. `testrechner-stand` nie löschen. Helfer: keine.
