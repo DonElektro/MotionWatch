@@ -1,5 +1,5 @@
 extends VBoxContainer
-## Fundbuch im Pausenmenü von «Die Karte des Grossvaters» (Besitzer 24.12.2026): alle Funde der Kapitel 1 bis 7 mit ihrem Text;
+## Fundbuch im Pausenmenü von «Die Karte des Grossvaters» (Besitzer 24.12.2026): alle Funde der Kapitel 1 bis 8 mit ihrem Text;
 ## was noch fehlt, steht nur als «Noch nicht gefunden» da (kein Name, kein Ort).
 ## Es liegt IM Pausenmenü (kit_hud.gd _menu) und ersetzt dort den Inhalt: so ist immer nur ein grosses Fenster offen, und der
 ## Controller (padmap.karten_tick auf hud._menu) bedient es wie das Menü: ✚ / Stick blättert, A auf «×» schliesst.
