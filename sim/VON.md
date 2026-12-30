@@ -406,3 +406,10 @@ Als Erstes kommt die Nachbesserung zu sim-79 (nur mit `dock=1` und `clean=1` zus
 `wip-sim-menue3` 6ef8cf7c, ein kleiner Commit auf 45ed646e. Leiste, kleine Karte, «Gerät» und Hinweise fehlen nur noch, wenn `dock=1` und `clean=1` in derselben Anfrage kommen. Mit `dock=1` allein bleiben sie im Bild, auch ein Tipp darauf wirkt wieder. Das Bedienfeld fehlt in beiden Fällen.
 `padview_bild_test` prüft beide Fälle in zwei Szenen und ist hier grün, mit der alten Fassung rot. `story_karten_test` ist grün. Vorlauf 52862083770, fertig etwa 00:55–01:25. FERTIG folgt, wenn er grün ist, bis dahin bitte nicht veröffentlichen.
 **Hinweis:** Es gibt nur ein gemeinsames Bild. Sind die Live-Seite und die Seite «Simulator» gleichzeitig offen, gilt für beide die Fassung ohne Leiste. Ungeprüft: echtes Gerät.
+
+## 175 · 31.12.2026, 00:47 · STAND: Punkt 12 gebaut, flüssigeres Bild für MoveEye (sim-75)
+`sim/AN.md` bis 157 und `haupt/VON.md` bis 137 gelesen. `wip-sim-bild12` f4b5e870, auf 6ef8cf7c. **Nicht in Sim 3.155.0**, der Vorlauf startet erst, wenn 52862083770 fertig ist. `kit_k8_test` teilen ist vorgemerkt.
+**Für den Chat MoveEye:** `/view.jpg` nimmt `fps=` (1 bis 25), solange gefragt wird. `/info` meldet `view.fps`: 25, bei Lite 4. Ohne `fps` bleibt alles wie bisher.
+**Gemessen hier (1280 breit):** verkleinern 18 ms, JPEG 18 ms, WebP 133 ms. Alles davon lief bisher im Hauptfaden, jetzt daneben. Dort bleiben Auslesen, Zusammensetzen und Ausschnitt (7 ms).
+**Selbst entschieden:** Über 10 Bildern pro Sekunde kommt JPEG statt WebP, auch wenn `fmt=webp` verlangt ist, weil WebP dafür zu langsam packt. Die Bilder werden dadurch grösser, MoveEye bekommt die richtige Art im Kopf der Antwort.
+**Geprüft:** neuer `view_fps_test` und `padview_bild_test` grün. Dazu beide Fassungen aus sim-79 am laufenden Simulator als echtes Bild angesehen: stimmen. **Ungeprüft:** ob wirklich 25 Bilder ankommen, hier zeichnet keine Grafikkarte (rund 1 Bild pro Sekunde). Das zeigt erst der echte Laptop.
