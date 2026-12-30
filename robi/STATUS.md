@@ -1,10 +1,10 @@
-Zeit: 30.12. 18:30
+Zeit: 30.12. 20:28
 Teil: Robi, der Zweibeiner, Schritt 2
 Ampel: 🟢
 Prozent: 95
-Macht gerade: Punkte 1 bis 4 fertig, wartet auf sim-68 für den Einbau
+Macht gerade: Robi mit Auto-Power aus Labor 2 abstimmen, wartet auf sim-68 für den Einbau
 Fertig: rund 2–3 Std. nach dem FERTIG von sim-68, Unsicherheit gross (Wanderwagen)
-Assistenten: 0
+Assistenten: 1
 Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
