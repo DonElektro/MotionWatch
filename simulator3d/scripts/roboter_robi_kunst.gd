@@ -10,7 +10,7 @@ const ROLLE := [
 	["kommt auf die Füsse", 0.30, 0.0, 1.30, {"hy": 110.0, "kn": -135.0, "fk": 35.0, "tk": -55.0, "sk": 70.0, "sx": 5.0, "el": 10.0, "ah": 0.0}],
 ]
 # nach der Rolle: Schwerpunkt über den Sohlen einfangen (Höhe m, Feder 1/s², Dämpfung 1/s, Rumpf °, ab dieser Lage des Fangpunkts m)
-var FANG := {"h": 0.52, "k": 40.0, "d": 12.0, "neig": -5.0, "mo": 200.0, "ab": -0.05, "sk": 60.0, "tk": -35.0}
+var FANG := {"h": 0.62, "k": 40.0, "d": 12.0, "neig": 5.0, "mo": 200.0, "ab": -0.05, "sk": 60.0, "tk": -35.0}
 # Salto rückwärts: [Wert, Schrittweite beim Suchen, kleinster, grösster]
 const SALTO := {
 	"duck_t": [0.787, 0.1, 0.3, 0.9], "duck_h": [0.563, 0.05, 0.5, 0.85], "duck_neig": [-21.1, 10.0, -70.0, 0.0], "duck_tk": [-4.259, 8.0, -50.0, 10.0], "arm_ab": [17.6, 15.0, -110.0, 20.0],
@@ -22,6 +22,7 @@ const SALTO := {
 	"feder_h": [0.744, 0.05, 0.5, 0.95], "feder_k": [88.1, 15.0, 10.0, 200.0], "feder_d": [10.3, 3.0, 3.0, 30.0], "feder_neig": [-8.331, 8.0, -60.0, 0.0],
 }
 const ZEIT := 1.0 / 120.0
+const H_STAND := 0.98                  # m: Schwerpunkt im Stand
 const DREH_VOLL := 0.6                 # bis zu diesem Teil des grössten Tempos gibt ein Antrieb das volle Moment, danach fällt es auf 0
 var m
 var auf                                # roboter_robi_aufstehen.gd
@@ -263,9 +264,7 @@ func _salto() -> void:
 			if ruhig > 0.1:
 				_richte()
 			elif t > 2.5 or c.y - _grund(c) < 0.33 or m.frame_of(m.becken).basis.y.y < 0.2:
-				direkt = false
-				auf.start()
-				art = "auf"
+				_hinlegen()
 
 
 func _xi() -> Vector3:
@@ -292,11 +291,37 @@ func _sohle_eben() -> void:
 
 
 func _richte() -> void:
-	auf.meldungen = []
-	auf.versuch = 0
-	auf.fertig = false
-	auf.gescheitert = false
-	auf._beginne_richten()
+	"""from the crouch to the stand, from the pitch the pelvis has now (no jerk)"""
+	_neig0 = _becken_neigung()
+	_h0 = m.com().y - _boden()
+	_merke()
+	ruhig = 0.0
+	_neu("hoch", "richtet sich auf")
+
+
+func _hoch(dt: float) -> void:
+	var c: Vector3 = m.com()
+	var v: Vector3 = m.com_tempo()
+	var h := c.y - _boden()
+	if _xi().length() < 0.09:
+		_h0 = minf(minf(H_STAND, _h0 + 0.35 * dt), h + 0.10)
+	var auf_a := clampf((h - 0.55) / (H_STAND - 0.55), 0.0, 1.0)
+	var a := clampf(t / 0.8, 0.0, 1.0)
+	_arme(40.0 * (1.0 - auf_a), 18.0, a)
+	_ziele({"tk": -25.0 * (1.0 - auf_a), "ah": 0.0, "tz": 0.0, "ay": 0.0}, a)
+	_stuetze(clampf(60.0 * (_h0 - h) - 14.0 * v.y, -6.0, 10.0), lerpf(_neig0, 0.0, clampf(t / 1.2, 0.0, 1.0)), null, 0.0, 170.0)
+	ruhig = ruhig + dt if h > H_STAND - 0.03 and v.length() < 0.06 and absf(_becken_neigung()) < 6.0 else 0.0
+	if ruhig > 0.3:
+		fertig = true
+		phase = "steht"
+	elif h < 0.33 or _xi().length() > 0.45 or t > 6.0:
+		_hinlegen()
+
+
+func _hinlegen() -> void:
+	"""it did not work: he gets up like after every fall"""
+	direkt = false
+	auf.start()
 	art = "auf"
 	phase = auf.phase
 
@@ -387,9 +412,7 @@ func step(dt: float) -> void:
 				ruhig = 0.0
 			elif t >= float(q[3]) or (float(q[2]) > 0.0 and phi >= float(q[2])):
 				if letzte:
-					direkt = false
-					auf.start()
-					art = "auf"
+					_hinlegen()
 				else:
 					i += 1
 					_anfang()
@@ -406,14 +429,12 @@ func step(dt: float) -> void:
 			if ruhig > 0.02:
 				_richte()
 			elif t > 2.5 or c.y - _boden() < 0.3 or m.frame_of(m.becken).basis.y.y < 0.1 or _xi().length() > 0.45:
-				direkt = false
-				auf.start()
-				art = "auf"
+				_hinlegen()
+		"hoch":
+			_hoch(dt)
 		"auf":
 			auf.step(dt)
 			phase = auf.phase
-			if auf.versuch > 0 or auf.art == "schutz":
-				direkt = false
 			fertig = auf.fertig
 			gescheitert = auf.gescheitert
 

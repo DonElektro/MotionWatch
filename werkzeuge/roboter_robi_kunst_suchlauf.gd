@@ -198,7 +198,7 @@ func _schritt(r: Dictionary, dt: float) -> void:
 
 func _miss(r: Dictionary, k, m) -> void:
 	if par["was"] == "salto":
-		if k.art == "feder" or k.art == "auf" and k.direkt:
+		if k.art == "feder" or k.art == "hoch":
 			r["halt"] += 1.0 / 120.0
 		if r["fremd"] == 0 and k.direkt:                       # nur die Füsse dürfen den Boden berühren
 			for b in m.bodies:
