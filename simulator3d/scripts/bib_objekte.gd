@@ -166,6 +166,7 @@ func add(kind: String, p: Vector3, rot := 0.0, q := {}) -> Dictionary:
 		var haus: bool = Haeuser.an(m) and Haeuser.hat(kind)          # die alten Teile nur im Wärmebild
 		if haus:
 			Haeuser.stelle(m, root, kind, q, xf)
+			Haeuser.schild(kind, d)                                      # Schrift nie breiter als die Tafel
 		for part in d["p"]:
 			_part(part, xf, d["t"], str(d["lod"]), ck, haus or (neu and _glow_of(part[7]) == null))
 	_extras(d, xf, rot)

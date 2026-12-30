@@ -6,12 +6,14 @@ extends Node
 ## Gleiche Häuser (Art, Masse, Farben, saat) teilen sich ein Netz. Leichte Fassung (Pi, Handy, «einfach»): nur fern, ohne Relief,
 ## begehbare Gebäude in der Nähe mittel. Prüfläufe von MoveEye (Flora «alt») und MW_HAEUSER=alt: alles wie früher.
 
+const T = preload("res://scripts/i18n.gd")
 const Quality = preload("res://scripts/quality.gd")
 const Flora = preload("res://scripts/flora.gd")
 const Netz = preload("res://scripts/haeuser_netz.gd")
 const Schoen = preload("res://scripts/camping_schoen.gd")
 const MODULE := ["haeuser_aussen", "haeuser_dorf", "haeuser_berg", "haeuser_gast"]
-const BEGEHBAR := ["reception", "shop", "restaurant"]
+const BEGEHBAR := ["reception", "shop", "restaurant"]          # Tür, Wände, Leute, Licht: haeuser_begehbar.gd
+const TAFEL := {"reception": 3.3, "restaurant": 4.2}             # m: so breit darf die Schrift auf dem Schild sein
 const WEIT := [INF, 110.0, 42.0]             # bis hier gilt die Stufe (m)
 const LUFT := 10.0                           # so viel weiter weg, bis sie wieder geht (kein Hin und Her)
 const TAKT := 0.25
@@ -51,6 +53,16 @@ static func hat(art: String) -> bool:
 static func saat_fuer(p: Vector3) -> float:
 	"""eine von 12 Spielarten, fest am Ort (gleiche Szene = gleiche Häuser, und das Netz lässt sich teilen)"""
 	return floorf(fposmod(sin(p.x * 12.9898 + p.z * 78.233) * 43758.5453, 1.0) * 12.0) / 12.0
+
+
+static func schild(art: String, d: Dictionary) -> void:
+	"""bib_objekte.gd add(): die Schrift kleiner, wenn sie breiter ist als die Tafel («Restaurant Seeblick»)"""
+	if not TAFEL.has(art):
+		return
+	for lb in d.get("labels", []):
+		var b: float = ThemeDB.fallback_font.get_string_size(T.t(str(lb[0])), HORIZONTAL_ALIGNMENT_LEFT, -1, int(lb[4])).x * 0.01
+		if b > float(TAFEL[art]):
+			lb[4] = int(floorf(float(lb[4]) * float(TAFEL[art]) / b))
 
 
 static func verwalter(main, wurzel: Node3D) -> Node:
@@ -104,6 +116,8 @@ func _dazu(art: String, q: Dictionary, xf: Transform3D) -> Node3D:
 	var e := {"node": h, "mi": mi, "art": art, "q": q2, "key": art + "|" + JSON.stringify(q2, "", true), "stufe": 0, "begehbar": art in BEGEHBAR}
 	haeuser.append(e)
 	mi.mesh = _sofort(e, 0)
+	if e["begehbar"]:
+		load("res://scripts/haeuser_begehbar.gd").neu(m, e, bool(q.get("nodoor", false)))
 	return h
 
 

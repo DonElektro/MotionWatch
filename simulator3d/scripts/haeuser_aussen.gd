@@ -185,10 +185,11 @@ static func rezeption(q: Dictionary, stufe: int):
 	for k in range(4):
 		lo.append(n.fenster(v, fx0 + fb * (k + 0.5), 0.32, fb - 0.10, 2.2, {"sprossen": [0, 0], "rahmen": "3f4a4c", "sims": false, "klar": klar, "licht": 1.0, "tief": 0.10}))
 	var tl := [tx - 0.8, 0.0, tx + 0.8, 2.2]
-	var auf := float(q.get("offen", 0.0))
-	for s in [-1.0, 1.0]:                                      # Schiebetür aus Glas, zwei Flügel
-		var mx: float = tx + s * (0.40 + 0.72 * auf)
-		_glasfluegel(n, Vector3(mx, 0, d / 2.0 - 0.13), 0.8, 2.2, klar)
+	if stufe == 0 or q.has("offen"):                           # sonst eigene Knoten (haeuser_begehbar.gd); «offen»: nur für Bilder
+		var auf := float(q.get("offen", 0.0))
+		for s in [-1.0, 1.0]:                                      # Schiebetür aus Glas, zwei Flügel
+			var mx: float = tx + s * (0.40 + 0.72 * auf)
+			_glasfluegel(n, Vector3(mx, 0, d / 2.0 - 0.13), 0.8, 2.2, klar)
 	n.kiste(n.BLECH, Vector3(tx, 2.26, d / 2.0 + 0.02), Vector3(1.9, 0.14, 0.12), "3f4a4c")
 	n.kiste(n.FLIESEN, Vector3(tx, 0.015, d / 2.0 + 0.45), Vector3(1.9, 0.03, 0.9), "4a4a48")
 	var hoch := func(_x): return 3.42
