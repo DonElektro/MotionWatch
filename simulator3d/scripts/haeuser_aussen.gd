@@ -135,6 +135,9 @@ static func _bretter(n, a: Vector3, b: Vector3, holz: Color) -> void:
 		var m: Vector3 = a + dir * (L * (i + 0.5) / z)
 		var b0 := L / z - 0.03
 		var c := holz.darkened(0.12 * n.zahl())
+		if n.stufe < 2:                                          # von weitem ohne Taille
+			n.kiste(n.BALKEN, m + Vector3(0, 0.55, 0), Vector3(b0 * 0.75, 0.78, 0.028), c, ba)
+			continue
 		n.kiste(n.BALKEN, m + Vector3(0, 0.27, 0), Vector3(b0, 0.24, 0.028), c, ba)
 		n.kiste(n.BALKEN, m + Vector3(0, 0.45, 0), Vector3(b0 * 0.66, 0.14, 0.026), c, ba)
 		n.kiste(n.BALKEN, m + Vector3(0, 0.56, 0), Vector3(b0 * 0.42, 0.10, 0.026), c, ba)

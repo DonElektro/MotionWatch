@@ -12,7 +12,7 @@ extends SceneTree
 
 const GRENZE := [1500, 6000, 25000]                  # Dreiecke je Stufe laut Auftrag (fern, mittel, nah) …
 const LUFT := 1.03                                   # … «rund»: 3 % darüber gehen
-const MEHR := {"chalet|1": 11700, "reception|1": 9100, "restaurant|1": 6600}     # Stand 30.12.2026: über der Grenze, gemeldet (nicht mehr werden lassen)
+const MEHR := {"chalet|1": 7500, "reception|1": 9100, "restaurant|1": 6600}     # Stand 30.12.2026: über der Grenze, gemeldet (nicht mehr werden lassen)
 const BEGEHBAR := ["reception", "shop", "restaurant"]   # diese baut der Umbau «begehbar» um, eigener Test
 const RAND := 0.75                                   # so weit dürfen Vordach, Balkon, Kamin über die alte Form (m)
 const RAND_MEHR := {"chalet": 0.85, "church": 1.25, "restaurant": 1.4}     # Stand 30.12.2026, gemeldet

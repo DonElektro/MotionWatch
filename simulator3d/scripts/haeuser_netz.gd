@@ -264,8 +264,8 @@ func _laden(t: Transform3D, x: float, y: float, b: float, h: float, col: Color) 
 	var lb := b / 2.0
 	for s in [-1.0, 1.0]:
 		var mx: float = x + s * (b / 2.0 + lb / 2.0 + 0.07)
-		if stufe == 0:
-			kiste(GLATT, t * Vector3(mx, y + h / 2, 0.03), Vector3(lb, h, 0.03), col, t.basis)
+		if stufe < 2:
+			kiste(GLATT, t * Vector3(mx, y + h / 2, 0.03), Vector3(lb, h, 0.03), col, t.basis, ["z-"])
 			continue
 		for e in [[0, 0.04, lb, 0.08], [0, h - 0.04, lb, 0.08], [0, h * 0.5, lb, 0.07], [-lb / 2 + 0.035, h / 2, 0.07, h], [lb / 2 - 0.035, h / 2, 0.07, h]]:
 			kiste(BALKEN, t * Vector3(mx + e[0], y + e[1], 0.045), Vector3(e[2], e[3], 0.045), col, t.basis)
