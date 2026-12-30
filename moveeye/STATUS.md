@@ -1,9 +1,9 @@
-Zeit: 30.12. 13:52
+Zeit: 30.12. 14:18
 Teil: MoveEye aufräumen
 Ampel: 🟡
-Prozent: 70
-Macht gerade: Fehler behoben, Pi-Fenster umgebaut, jetzt Tests, danach Vorlauf auf GitHub
-Fertig: 15:30–17:00, Unsicherheit mittel
+Prozent: 85
+Macht gerade: alles gebaut, Bilder bereit, wartet auf Vorlauf 52755965046
+Fertig: 15:00–16:00, Unsicherheit mittel
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
