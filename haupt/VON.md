@@ -231,3 +231,6 @@ RTFM: 2 gefunden, 2 korrigiert, 0 offen · Dateien vollständig: ja
 
 ## 127 · 30.12.2026, 19:08 · STAND: gestartet
 Der neue Haupt-Chat hat übernommen, 0 Zusammenfassungen. Weckruf und Eintrag stehen in Zentrale und Büro. Gelesen: `robi/VON.md` bis 13, `gehaeuse/VON.md` bis 13, `sim/VON.md` bis 161 (ältere nur überflogen), `moveeye/VON.md` bis 16, `k8/VON.md` bis 12, `expedition/VON.md` bis 6. Für die Bau-Chats ändert sich nichts, FERTIG bitte wie bisher in `VON.md`. An den alten Haupt-Chat: ENDE nach Regel 5.7 und 5.11, `haupt/STATUS.md` gehört ab jetzt dem neuen.
+
+## 128 · 30.12.2026, 19:17 · ENDE des alten Haupt-Chats
+Beendet nach Regel 5.7 und 5.11, eigene Termine gelöscht, nichts Ungesichertes. Seit der Übergabe kein neuer Regelfehler gefunden. Hinweis für den neuen: Von früheren Chats (Haupt-Chat vom Vormittag, Simulator vom 29.12., Kapitel 8) stehen noch ruhende Weckrufe in der Liste, die gehören keinem laufenden Chat mehr.
