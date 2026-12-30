@@ -275,8 +275,17 @@ def main(argv):
     ap.add_argument("--ohne-pruefung", action="store_true")
     ap.add_argument("--bilder-aus", help="fertige Bilder aus diesem Ordner nehmen (schneller)")
     ap.add_argument("--pruefung-aus", help="fertige Pruefung_Beta7.txt nehmen (schneller)")
+    ap.add_argument("--nur-texte", action="store_true", help="nur Anleitungen neu, alle anderen Dateien Byte für Byte aus dem vorhandenen ZIP")
     a = ap.parse_args(argv)
     D = json.load(open(DATEN, encoding="utf-8"))
+    if a.nur_texte:
+        with zipfile.ZipFile(a.ziel) as z:
+            dateien = {n[len(ORDNER) + 1:]: z.read(n) for n in z.namelist()}
+        for n, s in texte(D, dateien["Pruefung_v7_Beta.txt"].decode("utf-8")).items():
+            dateien[n] = s.encode("utf-8")
+        _zip_schreiben(a.ziel, dateien)
+        print("Texte neu: %s (%d Dateien)" % (a.ziel, len(dateien)))
+        return
     print("STL …", flush=True)
     stl = teile_stl(a.v6zip)
     for t in D["teile"]:

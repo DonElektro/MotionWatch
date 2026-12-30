@@ -372,6 +372,9 @@ def pruefe_geraet(M):
         p.append("gehaeuse_v7_lite.glb passt nicht zu geraet_v7.json (--geraet)")
     if (D.get("teile"), D.get("regenhaube")) != tuple(geraet_teile(M)):
         p.append("geraet_v7.json: Teile passen nicht zum Modell (--geraet)")
+    kabel = os.path.join(SIMDIR, "kabel_v7.json")                # biegsame Kabel am Kopf (beta7_kabel.py)
+    if not os.path.isfile(kabel) or lade(kabel).get("modell_sha256") != M.get("glb_sha256"):
+        p.append("kabel_v7.json fehlt oder gehört zu einem anderen gehaeuse_v7_beta.glb (hardware/gehaeuse/Quellcode/beta7/beta7_kabel.py)")
     return p
 
 
