@@ -1,9 +1,9 @@
-Zeit: 30.12. 13:55
+Zeit: 30.12. 14:27
 Teil: Roboter-Labor 2 (sim-68)
 Ampel: 🟢
-Prozent: 85
-Macht gerade: Sechsbeiner klettert Felsen, danach Prüfung auf GitHub
-Fertig: 15:00–18:00, Unsicherheit mittel
+Prozent: 90
+Macht gerade: Sechsbeiner abschliessen, danach Prüfung auf GitHub
+Fertig: 15:30–17:30, Unsicherheit mittel
 Assistenten: 1
 Wartet auf Besitzer: nichts
 Problem: keines
@@ -16,7 +16,7 @@ Teile: Knopf Gamen (sim-62) | 100 | 29.12. 17:29
 Teile: Menüs als Seiten (sim-63) | 100 | 29.12. 20:49
 Teile: Tablet, SpaceMouse (sim-64 bis 66) | 100 | 29.12. 22:01
 Teile: Roboter-Labor (sim-67) | 100 | 30.12. 01:59
-Teile: Roboter-Labor 2 (sim-68) | 85 | 15:00–18:00
+Teile: Roboter-Labor 2 (sim-68) | 90 | 15:30–17:30
 Teile: Startbildschirm (sim-70) | 0 | offen, nach sim-68
 Teile: Labor-Menü (sim-69) | 0 | offen, nach sim-70
 Veröffentlicht: Sim 3.152.0 | 30.12. 00:54 | Tablet und SpaceMouse im Spiel
