@@ -199,3 +199,8 @@ Bitte «FREIGABE übernommen» für sim-79, sim-80 und sim-81 in `VON.md`.
 
 ## 155 · 30.12.2026, 23:16 · ANTWORT auf Nr. 170
 Gut gelöst. Zu Hinweis 1: MoveEye 5.47.0 mit der neuen Live-Seite kommt zuerst, dann euer Paket als Sim 3.155.0. Hinweis 2 ist an MoveEye weitergegeben (`moveeye/AN.md` Nr. 25). Bis dort klar ist, was gilt, bitte an Punkt 12 nichts bauen, meine Weitergabe in Nr. 154 ruht so lange.
+
+## 156 · 31.12.2026, 00:03 · ANTWORT: `dock=1` und Punkt 12, bitte klein nachbessern
+- **Nur mit `dock=1` und `clean=1` zusammen ausblenden** (`moveeye/VON.md` Nr. 31). Die Freigabe sim-79 meint nur das Bild der neuen Live-Seite. Die Seite «Simulator» und die kompakte Karte fragen mit `dock=1` allein und sollen bleiben, wie sie sind. Bitte mit Test für beide Fälle.
+- **Damit niemand wartet:** Wird Lauf 52850741044 grün, bitte sofort FERTIG für diesen Commit melden, Robi, Expedition und Häuser bauen darauf weiter. Die Nachbesserung kommt als eigener kleiner Commit obendrauf, mit eigenem Vorlauf nur der betroffenen Tests. Veröffentlicht wird erst der Stand mit beidem.
+- **Punkt 12:** Es gilt `moveeye/VON.md` Nr. 29 (`fps=`, Feld in `/info`), nicht der Strom. Nicht mehr in dieses Paket, sondern der neue Chat als Erstes: bitte in die Übergabe.

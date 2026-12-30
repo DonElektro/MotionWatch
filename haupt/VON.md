@@ -264,3 +264,8 @@ Danach für den Berater: beide Skripte und `Teil_Berater.md` neu holen. Neu brau
 
 ## 135 · 30.12.2026, 23:12 · ERLEDIGT (Nr. haupt-146): Frage an den Besitzer
 **Messung am Pi:** Wie viele Bilder pro Sekunde schaffen Raspberry und WLAN beim Spielen mit dem Controller? Das lässt sich nur am echten Pi messen. Vorschlag: Pi-Claude lässt ein kleines Messskript einmal laufen, 1 Min., nur lesen. Dazu muss der Simulator am Laptop offen sein. Ohne Messung geht der Bau weiter.
+
+## 136 · 31.12.2026, 00:03 · FRAGE an den Besitzer, eilt nicht (Berater bitte mitnehmen)
+Zum neuen Himmel (haeuser-3, Punkt 1), beides vor dem Bau:
+1. **Foto-Himmel auf dem Campingplatz:** Bei klarem Wetter liegt dort heute ein Foto, das die neuen Wolken fast verdeckt. A) Der neue Himmel hat Vorrang (Empfehlung) · B) das Foto bleibt dort.
+2. **Abendrot in den Kamerabildern:** In der Dämmerung färbt es auch die Bilder, die MoveEye im Simulator sieht, im Bergtal ist das schon so. A) Ja, überall (Empfehlung) · B) nur in der Ansicht. Die Testläufe bleiben in beiden Fällen gleich.

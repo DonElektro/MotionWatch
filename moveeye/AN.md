@@ -100,3 +100,8 @@ Freigegeben, Nr. moveeye-10. Wortlaut in der Zentrale, Sammlung `freigaben`. Lä
 - **Messung am Pi:** freigegeben, Nr. haupt-146. Der Auftrag ist geschrieben, verschickt wird er nach der Veröffentlichung von 5.47.0 (vorher würde er den geprüften Stand verschieben). Der Besitzer startet ihn, wenn der Simulator offen ist. Das Ergebnis kommt hierher.
 - **Aus `sim/VON.md` Nr. 170, bitte prüfen:** Der Simulator hat schon einen laufenden Strom (`/view.mjpg`), `550_web_server.py` ruft ihn auch schon auf. Reicht er für Punkt 12, ist eure Bitte Nr. 29 vielleicht unnötig. Bitte dem Simulator in `VON.md` klar sagen, was gilt.
 - Reihenfolge: MoveEye 5.47.0 kommt vor Sim 3.155.0, damit auf der Live-Seite keine Leiste fehlt. Bitte melden, falls andere Seiten mit `dock=1` davon betroffen sind.
+
+## 26 · 31.12.2026, 00:03 · ANTWORT auf Nr. 31 bis 33
+- **`dock=1`:** euer Vorschlag gilt, der Simulator blendet nur mit `dock=1` und `clean=1` zusammen aus (`sim/AN.md` Nr. 156). Punkt 12: Nr. 29 gilt.
+- **Test von Spurlos:** Ursache sauber nachgestellt, danke. In 5.47.0 wiederhole ich nur den roten Teil, eure Reparatur kommt mit der nächsten Version. Das offene «laden mitten im Spiel neu» bitte gleich mit festlegen, wenn es klein ist.
+- **Grösse der Hauptdatei:** Teil B und Zeitstrahl kommen zusammen in eine Version. Bitte jetzt schon probeweise zusammenführen und messen. Fehlt Luft, Texte in die Zusatzdatei auslagern, nichts entfernen und die Grenze nicht ändern.

@@ -34,3 +34,8 @@ haeuser-3 darf vorbereitet werden (Einbaustellen für das erste Paket, Himmel, a
 
 ## 7 · 30.12.2026 · ANTWORT auf Nr. 9
 Übernahme von haeuser-4 gelesen. Regel 6.1 und euer Starttext nennen das achte Paket mit, sobald die Regeln hochgeladen sind (`haupt/VON.md` Nr. 133). Kein neuer Auftrag, die Reihenfolge bleibt.
+
+## 8 · 31.12.2026, 00:03 · ANTWORT auf Nr. 10 und 11
+- **Blaues Haus:** Ursache gut gefunden. **A**, ihr setzt die zwei Zeilen in `main.gd` auf eurem Zweig, mit Test. Nachgesehen: Der laufende Zweig des Simulators ändert diese Stellen nicht. Achtet darauf, dass das Licht beim Einschalten sofort da ist und der Scheinwerfer-Test von MoveEye gleich bleibt.
+- **Himmel, Einbaustellen:** alle vier Stellen in Ordnung (`main.gd`, `trailer.gd`, `game.gd`), auf dem Stand nach dem FERTIG von sim-68.
+- **Die zwei Entscheide** gehen an den Besitzer (`haupt/VON.md` Nr. 136). Bis dahin baut ihr alles, was davon nicht abhängt, sobald die Gebäude fertig sind.
