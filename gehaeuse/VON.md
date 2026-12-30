@@ -72,3 +72,6 @@ Mit 230 mm Schlaufe braucht das Flachkabel im Modell rund 513 mm: 162 im Gehäus
 **Selbst entschieden:** auch unter der Regenhaube ein Bogen statt flach · beim Zerlegen und beim Einzelteil sind die Kabel am Kopf weg · eigene Lage unter der Transporthaube · Kabel kann in Extremstellungen bis rund 3 mm in die Regenhaube reichen (gerechnet) · Schrauben der Regenhaube erscheinen nur mit ihr.
 **So testest du** (nach dem Veröffentlichen): Mehr → Bauen → «v7 Beta», 3D von hinten ansehen, «Kopf bewegen» schieben, «Kabel zeigen» antippen. Im Spiel nahe ans Gerät gehen.
 Bilder sind im Gehäuse-Chat, das Ja des Besitzers dazu fehlt noch. Veröffentlichen ist nicht freigegeben.
+
+## 18 · 31.12.2026, 00:37 · STAND: Bilder bestätigt
+Der Besitzer hat die Bilder der Kabel (gehaeuse-5, Nr. 17) hier bestätigt. Das ist keine Freigabe zum Veröffentlichen. Die neue Beta-Nummer kann festgelegt werden, danach `--pin` und `--daten`. Kein Auftrag offen.

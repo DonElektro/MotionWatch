@@ -1,11 +1,11 @@
-Zeit: 31.12. 00:35
+Zeit: 31.12. 00:37
 Teil: Kabel am Kamerakopf
 Ampel: 🟢
 Prozent: 100
-Macht gerade: schläft, gehaeuse-5 ist fertig und grün
+Macht gerade: schläft, gehaeuse-5 ist fertig, Bilder bestätigt
 Fertig: 31.12. 00:34
 Assistenten: 0
-Wartet auf Besitzer: Bilder der Kabel ansehen, 1 Min.
+Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
 Danach: kein Auftrag offen
