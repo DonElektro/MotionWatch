@@ -145,15 +145,17 @@ func _platz(o: Vector3, H: Basis, von_y: float) -> Dictionary:
 	var bz: float = m.u("fuss_breite") * 0.4
 	var hs := []                                               # [x, z, height]
 	var frei := 0
+	var steine := false                                        # round stones instead of flat ground
 	for x in xs:
 		for z in [-bz, bz]:
 			var hit := _strahl(o + H * Vector3(x, 0, z), von_y)
 			if hit.is_empty():
 				frei += 1
 			else:
+				steine = steine or (hit["normal"] as Vector3).y < 0.9
 				hs.append(Vector3(x, float((hit["position"] as Vector3).y), z))
 	if hs.size() < 4:
-		return {"ok": false, "frei": 10, "y": von_y, "n": Vector3.UP, "x": Vector2(-L, L)}
+		return {"ok": false, "frei": 10, "leer": 10, "y": von_y, "n": Vector3.UP, "x": Vector2(-L, L)}
 	# plane y = a + b x + c z through the points
 	var mi := Vector3.ZERO
 	for q in hs:
@@ -186,17 +188,21 @@ func _platz(o: Vector3, H: Basis, von_y: float) -> Dictionary:
 		a = hoch
 		ueber = 0.0
 	var au := Vector2(L, -L)
+	var leer := frei                                           # points with nothing under them (edge), stones have only gaps
 	for q in hs:
-		if a + bx * q.x + cz * q.z + ueber - q.y > 0.025:
+		var tiefe: float = a + bx * q.x + cz * q.z + ueber - q.y
+		if tiefe > (0.08 if steine else 0.045):
+			leer += 1
+		if tiefe > 0.025:
 			frei += 1
-		else:
+		if tiefe < (0.045 if steine else 0.014):                                      # here the sole touches: only there it can press
 			au = Vector2(minf(au.x, q.x), maxf(au.y, q.x))
 	if au.x <= xs[0] + 0.001:
 		au.x = -L
 	if au.y >= xs[4] - 0.001:
 		au.y = L
-	var ok := frei <= 3 and au.x < -0.02 and au.y > 0.02 and absf(bx) < NEIGUNG_MAX
-	return {"ok": ok, "frei": frei, "y": a + ueber, "n": H * Vector3(-bx, 1.0, -cz).normalized(), "x": au}
+	var ok := leer <= 3 and (frei <= 5 or steine) and au.x < -0.02 and au.y > 0.02 and absf(bx) < NEIGUNG_MAX
+	return {"ok": ok, "frei": frei, "leer": leer, "y": a + ueber, "n": H * Vector3(-bx, 1.0, -cz).normalized(), "x": au}
 
 
 func _tritt_suchen(o: Vector3, H: Basis, s: int, y_von = null) -> Dictionary:
@@ -231,7 +237,7 @@ func _weiter(H: Basis, S_v: Vector3) -> void:
 	elif _tritt_suchen(o, H, 1, y0).is_empty():
 		var pl := _platz(o, H, y0 + 0.45)
 		var dy: float = float(pl["y"]) - y0
-		if int(pl["frei"]) > 3:
+		if int(pl["leer"]) > 3:
 			why = "Lücke: kein Platz für den Fuss"
 		elif dy > STUFE_MAX:
 			why = "Stufe zu hoch (%d cm)" % int(round(dy * 100.0))
@@ -555,6 +561,7 @@ func _schwungbein(s: int, P: Transform3D, H: Basis, dt: float) -> void:
 	var n: Vector3 = schwung["pl"]["n"]
 	var x := (H.x - n * H.x.dot(n)).normalized()
 	var R := Basis(x, n, x.cross(n))
+	R = (schwung["F"] as Transform3D).basis.orthonormalized().slerp(R, clampf((a - 0.1) / 0.5, 0.0, 1.0))
 	var F := Transform3D(R, q + R * Vector3(-(m.u("fuss_vorne") - m.u("fuss_hinten")) * 0.5, m.u("fuss_hoehe"), 0))
 	var w: Array = m.bein_ik(s, P.affine_inverse() * F)
 	for k in range(6):
