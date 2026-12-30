@@ -3,7 +3,8 @@ extends SceneTree
 ## Werkzeug (kein Test) «Roboter-Labor, Robi: Kunststücke»: misst und sucht die Werte von simulator3d/scripts/roboter_robi_kunst.gd.
 ## Viele Robis gleichzeitig, sie stossen nicht aneinander. Echte Physik, gleiche Evolutionsstrategie wie roboter_robi_suchlauf.gd.
 ##   cd simulator3d && <godot> --headless --fixed-fps 120 --path . -s "$PWD/../werkzeuge/roboter_robi_kunst_suchlauf.gd" -- <Angaben>
-##   Messen: was=rolle n=24 saat=1 stoer=1 reib=1 log=0.1 (Verlauf des ersten)     Suchen: suche=1 lagen=4 pop=16 gen=40 sigma=0.3 aus=/tmp/x.txt ein=/tmp/x.txt
+##   Messen: was=rolle n=24 saat=1 stoer=1 reib=1 log=0.1 wer=0 (Verlauf dieses Robis) kurz=1 (Aufstehen nach dem Misslingen weglassen)
+##   Suchen: suche=1 lagen=4 pop=16 gen=40 sigma=0.3 aus=/tmp/x.txt ein=/tmp/x.txt
 
 const M = preload("res://scripts/roboter_robi_modell.gd")
 const B = preload("res://scripts/roboter_robi_bewegung.gd")
@@ -11,7 +12,7 @@ const K = preload("res://scripts/roboter_robi_kunst.gd")
 const GRENZE := {"hz": [-50, 50], "hx": [-10, 45], "hy": [-60, 120], "kn": [-139, 0], "fk": [-60, 50], "fn": [-35, 35], "tk": [-60, 20],
 		"sk": [-120, 180], "sx": [-10, 150], "el": [0, 140], "sz": [-90, 90], "hd": [-90, 90], "ah": [-50, 40]}
 var par := {"was": "rolle", "n": "24", "saat": "1", "stoer": "1", "reib": "1", "log": "0", "suche": "0", "lagen": "4", "pop": "16", "gen": "40", "sigma": "0.3",
-		"aus": "", "ein": "", "power": "0", "zeit": "0"}
+		"aus": "", "ein": "", "power": "0", "wer": "0", "kurz": "0"}
 var robis := []
 var T := 0.0
 var zustand := "neu"
@@ -101,8 +102,8 @@ func _physics_process(dt: float) -> bool:
 				if r["art"] != "fertig":
 					offen = true
 					_schritt(r, dt)
-			if float(par["log"]) > 0.0 and robis[0]["art"] != "fertig":
-				_verlauf(robis[0], dt)
+			if float(par["log"]) > 0.0 and robis[int(par["wer"])]["art"] != "fertig":
+				_verlauf(robis[int(par["wer"])], dt)
 			if not offen:
 				zustand = "bau"
 				if par["suche"] != "1":
@@ -168,7 +169,7 @@ func _schritt(r: Dictionary, dt: float) -> void:
 				r["t"] = 0.0
 		"kunst":
 			k.step(dt)
-			if k.gescheitert or k.zeit > (6.0 if par["suche"] == "1" else 45.0) or (par["suche"] == "1" and not k.direkt):
+			if k.gescheitert or k.zeit > (6.0 if par["suche"] == "1" else 45.0) or ((par["suche"] == "1" or par["kurz"] == "1") and not k.direkt):
 				r["art"] = "fertig"
 				r["dauer"] = k.zeit
 			elif k.fertig and k.uebergib(r["b"]):

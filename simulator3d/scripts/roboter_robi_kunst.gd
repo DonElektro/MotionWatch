@@ -3,14 +3,14 @@ extends RefCounted
 
 const Auf = preload("res://scripts/roboter_robi_aufstehen.gd")
 const ROLLE := [
-	["geht in die Hocke", 0.50, 60.0, 0.80, {"hy": 100.0, "kn": -110.0, "fk": 25.0, "tk": -50.0, "sk": 90.0, "sx": 5.0, "el": 10.0, "ah": -30.0}],
-	["setzt die Hände auf", 0.40, 130.0, 0.80, {"hy": 90.0, "kn": -50.0, "fk": -35.0, "tk": -58.0, "sk": 120.0, "sx": 5.0, "el": 30.0, "ah": -50.0}],
-	["rollt ab", 0.30, 250.0, 0.80, {"hy": 110.0, "kn": -90.0, "fk": 0.0, "tk": -60.0, "sk": 60.0, "sx": 5.0, "el": 60.0, "ah": -50.0}],
-	["rollt ab", 0.25, 320.0, 0.80, {"hy": 120.0, "kn": -138.0, "fk": 30.0, "tk": -50.0, "sk": 60.0, "sx": 5.0, "el": 30.0, "ah": -30.0}],
-	["kommt auf die Füsse", 0.30, 0.0, 1.30, {"hy": 110.0, "kn": -135.0, "fk": 35.0, "tk": -55.0, "sk": 70.0, "sx": 5.0, "el": 10.0, "ah": 0.0}],
+	["geht in die Hocke", 0.649, 96.3, 1.20, {"hy": 87.2, "kn": -99.5, "fk": 39.4, "hx": 0.0, "fn": 0.0, "tk": -38.6, "ah": -49.2, "sk": 56.9, "sx": -0.2, "el": 15.5}],
+	["setzt die Hände auf", 0.184, 175.1, 0.92, {"hy": 88.0, "kn": -16.2, "fk": -16.4, "hx": 0.0, "fn": 0.0, "tk": -28.6, "ah": -10.7, "sk": 144.1, "sx": -10.0, "el": 17.0}],
+	["rollt ab", 0.373, 231.7, 1.53, {"hy": 109.5, "kn": -36.5, "fk": -0.7, "hx": 8.0, "fn": -8.0, "tk": -60.0, "ah": -44.1, "sk": 100.6, "sx": 18.2, "el": 60.7}],
+	["rollt ab", 0.259, 304.9, 1.21, {"hy": 111.9, "kn": -138.0, "fk": 4.2, "hx": 8.0, "fn": -8.0, "tk": -49.4, "ah": -50.0, "sk": 78.0, "sx": -5.5, "el": 52.5}],
+	["kommt auf die Füsse", 0.795, 0.0, 0.87, {"hy": 116.6, "kn": -139.0, "fk": 50.0, "hx": 8.0, "fn": -8.0, "tk": -56.6, "ah": -5.6, "sk": 49.5, "sx": -7.8, "el": 6.0}],
 ]
 # nach der Rolle: Schwerpunkt über den Sohlen einfangen (Höhe m, Feder 1/s², Dämpfung 1/s, Rumpf °, ab dieser Lage des Fangpunkts m)
-var FANG := {"h": 0.62, "k": 40.0, "d": 12.0, "neig": 5.0, "mo": 200.0, "ab": -0.05, "sk": 60.0, "tk": -35.0}
+var FANG := {"h": 0.62, "k": 40.0, "d": 12.0, "neig": 5.0, "mo": 200.0, "ab": -0.05, "sk": 60.0, "tk": -35.0, "dreh_d": 120.0, "schritt": 0.10}
 # Salto rückwärts: [Wert, Schrittweite beim Suchen, kleinster, grösster]
 const SALTO := {
 	"duck_t": [0.787, 0.1, 0.3, 0.9], "duck_h": [0.563, 0.05, 0.5, 0.85], "duck_neig": [-21.1, 10.0, -70.0, 0.0], "duck_tk": [-4.259, 8.0, -50.0, 10.0], "arm_ab": [17.6, 15.0, -110.0, 20.0],
@@ -61,9 +61,11 @@ func start(was: String) -> bool:
 	direkt = true
 	zeit = 0.0
 	phi = 0.0
+	gemessen = {}
 	m.read_angles()
 	var x: Vector3 = m.frame_of(m.becken).basis.x
 	vorn = Vector3(x.x, 0, x.z).normalized()
+	_yaw = atan2(-vorn.z, vorn.x)
 	phi = _kipp()
 	if was == "salto":
 		if not m.power:
@@ -71,8 +73,6 @@ func start(was: String) -> bool:
 			grund = "Der Salto geht nur im Power-Mode"
 			phase = grund
 			return false
-		_yaw = atan2(-vorn.z, vorn.x)
-		gemessen = {}
 		_h0 = m.com().y - _boden()
 		_neig0 = _becken_neigung()
 		_merke()
@@ -145,7 +145,7 @@ func _stuetze(ay: float, neig: float, px, vx: float, mo_max: float) -> void:
 		q = -q
 	var e := Vector3(q.x, q.y, q.z) * 2.0
 	var om: Vector3 = m.dreh_von(m.becken)
-	var Mo := e * 700.0 - om * 70.0
+	var Mo: Vector3 = e * 700.0 - om * FANG["dreh_d"]
 	Mo = Vector3(clampf(Mo.x, -120, 120), clampf(e.y * 200.0 - om.y * 25.0, -30.0, 30.0), clampf(Mo.z, -120, 120))
 	var quer := Vector3.UP.cross(vorn)
 	if px == null:
@@ -314,6 +314,9 @@ func _hoch(dt: float) -> void:
 	if ruhig > 0.3:
 		fertig = true
 		phase = "steht"
+	elif _xi().length() > FANG["schritt"] and h > 0.63 and v.length() < 0.33 and m.frame_of(m.becken).basis.y.y > 0.9:
+		fertig = true                                          # he tips over an edge of the soles: the gait takes over, it can make a step
+		phase = "steht"
 	elif h < 0.33 or _xi().length() > 0.45 or t > 6.0:
 		_hinlegen()
 
@@ -321,6 +324,7 @@ func _hoch(dt: float) -> void:
 func _hinlegen() -> void:
 	"""it did not work: he gets up like after every fall"""
 	direkt = false
+	gemessen["misslungen"] = "%s nach %.1f s, Fangpunkt %.2f m, Rumpf %.0f°" % [phase, t, _xi().dot(vorn), _becken_neigung()]
 	auf.start()
 	art = "auf"
 	phase = auf.phase
