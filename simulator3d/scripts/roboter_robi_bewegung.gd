@@ -38,12 +38,17 @@ var eile_max := 2.5
 var aus_ds := 0.03
 var aus_ss := 0.08
 var _eilt := 0.0
-var ng0 := 0.1
+var ng0 := 0.0
 var ng1 := 0.4
 var k_an := 80.0
+var k_an2 := 1.0
+var pd0 := 0.0
+var fr0 := 0.12
+var k_an3 := 200.0
+var tempo_x := 0.0
 var k_drall := 1.0                     # Anteil des Dralls von Beinen und Armen, den der Boden aufnimmt
 var tief := 0.045                      # so viel tiefer geht er bei 1 m/s
-var arm := 0.45
+var arm := 0.7
 var _L_alt := Vector3.ZERO
 var _L_da := false
 var _dL := Vector3.ZERO
@@ -204,6 +209,7 @@ func step(dt: float) -> void:
 	yaw += ist_v.y * dt
 	var H := Basis(Vector3.UP, yaw)
 	var tempo := clampf(maxf(maxf(absf(ist_v.x), absf(ist_v.z) / 0.35), absf(ist_v.y) * 0.5), 0.0, 1.0)
+	tempo_x = clampf(absf(ist_v.x), 0.0, 1.0)
 	T_ss = lerpf(0.55, tss1, tempo)
 	T_ds = lerpf(0.12, tds1, tempo)
 	_h = move_toward(_h, hoehe - tief * tempo * tempo, 0.15 * dt)
@@ -215,7 +221,7 @@ func step(dt: float) -> void:
 	var last := {-1: 0.5, 1: 0.5}
 	var p_soll := Vector3.ZERO
 	var xi_soll := Vector3.ZERO
-	info = {}
+	info = {"txt2": "k %+.3f v %.2f" % [_v_korr.x, ist_v.x]}
 	if phase == "stand":
 		p_soll = flach(sohle(-1) + sohle(1)) * 0.5
 		xi_soll = p_soll
@@ -366,11 +372,15 @@ func _standbeine(c: Vector3, v: Vector3, xi: Vector3, p_soll: Vector3, xi_soll: 
 	var e := Vector3(q.x, q.y, q.z) * 2.0
 	var om: Vector3 = (m.bodies[m.becken]["rb"] as RigidBody3D).angular_velocity
 	var Mo := e * kp_r - om * kd_r
+	if phase == "ss" and t < T_ss * 0.25:
+		Mo *= lerpf(1.0, pd0, tempo_x)
 	Mo.y = clampf(e.y * 200.0 - om.y * 25.0, -30.0, 30.0)
 	Mo = Vector3(clampf(Mo.x, -120, 120), Mo.y, clampf(Mo.z, -120, 120)) + _dL * (k_drall if phase == "ss" else k_dds)
+	if phase == "ss" and t < T_ss * fr0:
+		Mo += H * Vector3(-ist_v.z, 0, ist_v.x) * k_an3 * tempo_x
 	Mo = Vector3(clampf(Mo.x, -150, 150), clampf(Mo.y, -45, 45), clampf(Mo.z, -150, 150))
 	if phase == "ds":                                           # the next swing will push the trunk forward: lean against it first
-		Mo += H * Vector3(-ist_v.z, 0, ist_v.x) * k_an
+		Mo += H * Vector3(-ist_v.z, 0, ist_v.x) * k_an * (1.0 + (tempo_x - 0.4) * k_an2)
 	# where the ground force acts: p (moves the mass) + shift by the moment Mo
 	var pc := p_soll + (xi - xi_soll) * (k_ss if phase == "ss" else k_dcm)
 	var h := c.y - boden
@@ -379,7 +389,7 @@ func _standbeine(c: Vector3, v: Vector3, xi: Vector3, p_soll: Vector3, xi_soll: 
 	# not enough sole for both: catching himself goes first, the trunk may lean for a moment
 	var eck := _in_beiden(pt) if beide else _in_sohle(stand_s, pt)
 	var zuviel := flach(pt - eck)
-	info["txt"] = "Mo %+.0f dL %+.0f zuviel %+.2f/%+.2f" % [(H.inverse() * Mo).z, (H.inverse() * _dL).z, (H.inverse() * zuviel).x, (H.inverse() * zuviel).z]
+	info["txt"] = str(info.txt2) + " Mo %+.0f dL %+.0f zuviel %+.2f/%+.2f" % [(H.inverse() * Mo).z, (H.inverse() * _dL).z, (H.inverse() * zuviel).x, (H.inverse() * zuviel).z]
 	if zuviel.length() > 0.001:
 		var ng := lerpf(ng0, ng1, clampf(((xi - xi_soll).length() - 0.05) / 0.07, 0.0, 1.0))
 		schub -= zuviel.limit_length(schub.length()) * ng
