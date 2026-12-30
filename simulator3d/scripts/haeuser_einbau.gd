@@ -4,7 +4,8 @@ extends Node
 ## Je Haus steht genau EINE von drei Fassungen da: fern (sofort gebaut) · mittel (unter 110 m) · nah (unter 42 m). Mittel und nah
 ## entstehen in einem Hintergrund-Faden, höchstens eine aufs Mal, und gehen wieder weg, wenn niemand mehr in der Nähe ist.
 ## Gleiche Häuser (Art, Masse, Farben, saat) teilen sich ein Netz. Leichte Fassung (Pi, Handy, «einfach»): nur fern, ohne Relief,
-## begehbare Gebäude in der Nähe mittel. Prüfläufe von MoveEye (Flora «alt») und MW_HAEUSER=alt: alles wie früher.
+## begehbare Gebäude in der Nähe mittel. Browser (ohne Fäden): höchstens mittel, eins nach dem anderen im Hauptfaden.
+## Prüfläufe von MoveEye (Flora «alt») und MW_HAEUSER=alt: alles wie früher.
 
 const T = preload("res://scripts/i18n.gd")
 const Quality = preload("res://scripts/quality.gd")
@@ -17,6 +18,7 @@ const TAFEL := {"reception": 3.3, "restaurant": 4.2}             # m: so breit d
 const WEIT := [INF, 110.0, 42.0]             # bis hier gilt die Stufe (m)
 const LUFT := 10.0                           # so viel weiter weg, bis sie wieder geht (kein Hin und Her)
 const TAKT := 0.25
+const LEICHT_WEIT := 25.0                    # m: leichte Fassung, begehbare Gebäude mittel
 
 var m
 var haeuser: Array = []                      # {node, mi, art, q, key, stufe, begehbar}
@@ -27,6 +29,7 @@ var _faden := -1
 var _bau := {}                               # was der Faden baut
 var _nacht := -1.0
 static var _module := {}
+static var mit_faden: bool = not OS.has_feature("web") or OS.has_feature("threads")      # der Web-Export hat keine Fäden: add_task rechnet dort sofort
 
 
 static func an(main) -> bool:
@@ -71,8 +74,15 @@ static func verwalter(main, wurzel: Node3D) -> Node:
 		v = load("res://scripts/haeuser_einbau.gd").new()
 		v.name = "haeuser"
 		v.m = main
+		v.winter = _winter_da(main)
 		wurzel.add_child(v)
 	return v
+
+
+static func _winter_da(main) -> bool:
+	"""liegt gleich Schnee? Das Wetter meldet ihn erst nach dem Bau der Szene, dann entstünde jedes Haus zweimal"""
+	var j = main.get("jahreszeiten")
+	return main.weather == "snow" or (j != null and float(j.snow_now()) > 0.40)
 
 
 static func stelle(main, wurzel: Node3D, art: String, q: Dictionary, xf: Transform3D) -> Node3D:
@@ -161,11 +171,11 @@ func soll(e: Dictionary, a: Array) -> int:
 	var p: Vector3 = (e["node"] as Node3D).global_position
 	for x in a:
 		d = minf(d, p.distance_to(x))
-	var hoch := 2
+	var hoch := 2 if mit_faden else 1                           # ohne Fäden ruckelt die nahe Fassung (bis 0.2 s am Stück)
 	if leicht(m):
 		hoch = 1 if e["begehbar"] else 0
 	for s in range(hoch, 0, -1):
-		var weit: float = WEIT[s] if not (leicht(m) and s == 1) else 45.0
+		var weit: float = WEIT[s] if not (leicht(m) and s == 1) else LEICHT_WEIT
 		if d < weit + (LUFT if int(e["stufe"]) >= s else 0.0):
 			return s
 	return 0
@@ -181,7 +191,7 @@ func _process(dt: float) -> void:
 		if _bau.get("n") != null:
 			netze[_bau["k"]] = _bau["n"].netz()
 		_bau = {}
-		_t = 0.0
+		_t = 0.0 if mit_faden else TAKT                       # ohne Faden: zwischen zwei Häusern Luft lassen
 	_t -= dt
 	if _t > 0.0:
 		return
@@ -248,7 +258,7 @@ func _wetter(_dt: float) -> void:
 		nass = float(w) if w != null else 0.0
 	st.set_shader_parameter("schnee", clampf(weiss * 1.1, 0.0, 1.0))
 	st.set_shader_parameter("nass", nass)
-	st.set_shader_parameter("einfach", leicht(m))
+	Netz.einfach(leicht(m))
 	var neu := weiss > (0.25 if winter else 0.40)
 	if neu != winter:
 		winter = neu

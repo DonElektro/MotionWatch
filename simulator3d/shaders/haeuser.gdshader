@@ -8,12 +8,13 @@ render_mode cull_disabled;
 uniform float nacht = 0.0;
 uniform float schnee = 0.0;
 uniform float nass = 0.0;
-uniform bool einfach = false;                 // leichte Fassung: ohne Relief
+// EINFACH (setzt haeuser_netz.gd einfach()): leichte Fassung für Pi, Handy und Browser, ohne Relief, mit billigen Mustern
 varying float art;
 varying float zahl;
 varying vec3 weltn;
 
 float zuf(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+#ifndef EINFACH
 float rau(vec2 p) {
 	vec2 i = floor(p);
 	vec2 f = fract(p);
@@ -59,6 +60,7 @@ float hoehe(int a, vec2 p, float s) {
 	if (a == 11) { vec2 f = abs(fract(p / 0.4) - 0.5); return smoothstep(0.495, 0.48, max(f.x, f.y)); }
 	return 0.0;
 }
+#endif
 
 void vertex() {
 	art = UV2.x;
@@ -77,6 +79,63 @@ void fragment() {
 	vec3 em = vec3(0.0);
 	float px = max(length(dFdx(p)), length(dFdy(p)));
 	float nah = 1.0 - smoothstep(0.03, 0.11, px);            // wie gut sind die Muster noch zu sehen
+#ifdef EINFACH
+	if (a == 1) {
+		float z = floor(p.y / 0.17);
+		vec3 fein = c * (1.06 + 0.36 * zuf(vec2(z, floor(p.x / 2.9 + z * 0.37) + s * 13.0)));
+		fein *= mix(0.40, 1.0, smoothstep(0.0, 0.09, fract(p.y / 0.17)));
+		c = mix(c * 1.18, fein, nah);
+		r = 0.8;
+	} else if (a == 2) {                                     // versetzte Steine statt unregelmässiger
+		vec2 q = p * vec2(1.9, 3.7);
+		float z = floor(q.y);
+		q.x += z * 0.37 + s * 5.0;
+		vec2 f = abs(fract(q) - 0.5);
+		vec3 fein = c * (0.72 + 0.50 * zuf(vec2(floor(q.x), z)));
+		fein = mix(fein, c * 0.52, smoothstep(0.42, 0.48, max(f.x + 0.02, f.y)));
+		c = mix(c * 0.93, fein, nah);
+		r = 0.95;
+	} else if (a == 3) {
+		c *= 0.975;
+		r = 0.95;
+	} else if (a == 4) {
+		vec2 z = vec2(floor(p.x / 0.24 + 0.5), floor(p.y / 0.34));
+		vec3 fein = c * (1.30 + 0.70 * zuf(z + s * 3.0));
+		fein *= mix(0.30, 1.0, smoothstep(0.0, 0.16, fract(p.y / 0.34)));
+		fein *= 0.62 + 0.38 * smoothstep(0.0, 0.35, 1.0 - 2.0 * abs(fract(p.x / 0.24 + 0.5) - 0.5));
+		c = mix(c * 1.25, fein, nah);
+		r = 0.78;
+	} else if (a == 5) {
+		vec2 q = p / max(COLOR.rg * 4.0, vec2(0.01));
+		float vor = step(min(q.x, 1.0 - q.x), 0.25);
+		vec3 stoff = mix(vec3(0.62, 0.58, 0.50), vec3(0.55, 0.36, 0.28), step(0.6, fract(s * 7.3))) * 0.75;
+		c = mix(vec3(0.044, 0.041, 0.039), stoff * 0.42, vor);
+		float an = step(1.0 - COLOR.b, fract(s * 13.7 + 0.11));
+		em = (mix(vec3(1.0, 0.62, 0.28) * (0.55 + 0.6 * q.y), stoff * vec3(1.0, 0.60, 0.30) * 0.9, vor)) * an * nacht * 1.5;
+		r = 0.06;
+		spez = 0.75;
+	} else if (a == 6) {
+		c *= 1.15;
+		r = 0.8;
+	} else if (a == 7) {
+		c = vec3(0.84, 0.88, 0.94);
+		r = 0.9;
+	} else if (a == 8) {
+		r = 0.42;
+		met = 0.45;
+		spez = 0.5;
+	} else if (a == 9) {
+		c *= 0.68 + 0.6 * zuf(floor(p * 18.0) + s * 9.0);
+		r = 0.9;
+	} else if (a == 10) {
+		c *= mix(0.95, 0.70 + 0.5 * zuf(floor(p * 14.0)), nah);
+		r = 0.95;
+	} else if (a == 11) {
+		vec2 f = abs(fract(p / 0.4) - 0.5);
+		c *= mix(1.0, (0.9 + 0.16 * zuf(floor(p / 0.4) + s)) * mix(1.0, 0.62, smoothstep(0.48, 0.495, max(f.x, f.y))), nah);
+		r = 0.6;
+	}
+#else
 	float tief = 0.0;
 	if (a == 1) {
 		float z = floor(p.y / 0.17);
@@ -152,7 +211,7 @@ void fragment() {
 		c *= mix(1.0, (0.9 + 0.16 * zuf(z + s)) * mix(0.62, 1.0, hoehe(11, p, s)), nah);
 		r = 0.6;
 	}
-	if (!einfach && tief > 0.0 && nah > 0.02) {
+	if (tief > 0.0 && nah > 0.02) {
 		float e = 0.006 + px * 0.5;
 		float h0 = hoehe(a, p, s);
 		vec2 dh = vec2(hoehe(a, p + vec2(e, 0.0), s) - h0, hoehe(a, p + vec2(0.0, e), s) - h0) / e * 0.010 * tief * nah;
@@ -170,6 +229,7 @@ void fragment() {
 		g *= min(1.0, 1.2 / max(length(g), 1e-4));
 		NORMAL = normalize(n - g);
 	}
+#endif
 	float deck = schnee * smoothstep(0.45, 0.75, weltn.y);
 	c = mix(c, vec3(0.86, 0.90, 0.96), a == 5 ? 0.0 : deck);
 	c *= 1.0 - 0.25 * nass;

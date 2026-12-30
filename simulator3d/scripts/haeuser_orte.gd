@@ -11,6 +11,7 @@ extends RefCounted
 const Netz = preload("res://scripts/haeuser_netz.gd")
 const Einbau = preload("res://scripts/haeuser_einbau.gd")
 const ZELLE := 60.0                          # Häuser in Feldern von 60 m, je Feld ein Netz
+const SCHRITT_MS := 4.0                      # Browser ohne Fäden: so lange höchstens je Bild rechnen
 const NAH := 110.0                           # bis hier (Mitte des Felds) die nahe Fassung
 const ARTEN := ["rechteck", "l_form", "garage", "garagen", "scheune", "schopf", "block", "kirche", "bauernhaus", "gewerbe", "laden", "hang", "strasse"]
 
@@ -1064,7 +1065,7 @@ class Felder extends Node3D:
 	var boden: Callable
 	var _t := 0.0
 	var _faden := -1
-	var _bau := {}                                                   # {f: Feld, n: Netz-Objekt}
+	var _bau := {}                                                   # {f: Feld, n: Netz-Objekt, i: so viele Häuser fertig (ohne Fäden)}
 
 	func fuellen(l: Array, boden_: Callable) -> void:
 		boden = boden_
@@ -1082,14 +1083,31 @@ class Felder extends Node3D:
 			felder.append({"l": z[k], "mi": mi, "mitte": mi.mesh.get_aabb().get_center(), "fern": mi.mesh, "nah": null})
 
 	func rechnen(l: Array, stufe: int):
-		var werk = load("res://scripts/haeuser_orte.gd")          # eine innere Klasse sieht die Funktionen aussen nicht
 		var n = Netz.new(stufe, 0.0)
 		for e in l:
-			var o: Dictionary = e[1].duplicate()
-			o["stufe"] = stufe
-			o["gelaende"] = boden
-			werk.haus(n, e[0], o)
+			_eins(n, e, stufe)
 		return n
+
+	func _eins(n, e: Array, stufe: int) -> void:
+		var werk = load("res://scripts/haeuser_orte.gd")          # eine innere Klasse sieht die Funktionen aussen nicht
+		var o: Dictionary = e[1].duplicate()
+		o["stufe"] = stufe
+		o["gelaende"] = boden
+		werk.haus(n, e[0], o)
+
+	func _schritt() -> void:
+		"""ohne Fäden (Browser): Haus für Haus im Hauptfaden, je Bild höchstens SCHRITT_MS (mindestens ein Haus)"""
+		var bis := Time.get_ticks_usec() + int(SCHRITT_MS * 1000.0)
+		var l: Array = _bau["f"]["l"]
+		while _bau["i"] < l.size():
+			_eins(_bau["n"], l[_bau["i"]], 2)
+			_bau["i"] += 1
+			if Time.get_ticks_usec() > bis:
+				break
+		if _bau["i"] >= l.size():
+			_bau["f"]["nah"] = _bau["n"].netz()
+			_bau = {}
+			_t = 0.0
 
 	func _exit_tree() -> void:
 		if _faden >= 0:
@@ -1097,6 +1115,9 @@ class Felder extends Node3D:
 			_faden = -1
 
 	func _process(dt: float) -> void:
+		if _bau.has("i"):
+			_schritt()
+			return
 		if _faden >= 0:
 			if not WorkerThreadPool.is_task_completed(_faden):
 				return
@@ -1134,7 +1155,10 @@ class Felder extends Node3D:
 				mi.mesh = soll
 			if leicht or d > NAH * 2.0:                                  # weit weg: Speicher frei
 				f["nah"] = null
-		if naechst != null and _faden < 0:
+		if naechst != null and _faden < 0 and _bau.is_empty():
+			if not Einbau.mit_faden:
+				_bau = {"f": naechst, "n": Netz.new(2, 0.0), "i": 0}
+				return
 			_bau = {"f": naechst}
 			_faden = WorkerThreadPool.add_task(_im_faden)
 
