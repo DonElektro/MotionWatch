@@ -10,8 +10,9 @@ extends Control
 const T = preload("res://scripts/i18n.gd")
 const UI = preload("res://scripts/ui_style.gd")
 const BILDER := ["res://texturen/start_abenteuer.webp", "res://texturen/start_technik.webp"]
-const MITTE := [Vector2(0.40, 0.55), Vector2(0.45, 0.50)]    # was im Bild in der Mitte der Hälfte liegen soll (0 … 1)
-const AUGE := Vector2(0.45, 0.42)                          # wo auf dem Nachtbild die Kamera steht (0 … 1)
+const MITTE := [Vector2(0.42, 0.50), Vector2(0.44, 0.50)]    # was im Bild in der Mitte der Hälfte liegen soll (0 … 1)
+const AUGE := Vector2(0.339, 0.490)                        # wo auf dem Nachtbild die Kamera steht (0 … 1)
+const ZIEL := Rect2(0.434, 0.385, 0.052, 0.205)            # … und der Besuch, den sie erkennt
 const FARBE := [Color("#f07a1f"), Color("#0b2036")]
 const RAND := [Color.WHITE, Color("#63c7ff")]
 const GROSS := 0.06                                        # so viel wächst die gewählte Hälfte
@@ -167,8 +168,8 @@ func _haelfte(id: String, titel: String, text: String, i: int, knapp: bool) -> v
 	var p := PanelContainer.new()
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var st := UI.box(Color(FARBE[i] as Color, 0.94 if i == 0 else 0.86), RAND[i], 22, 14, 2)
-	st.content_margin_left = 22
-	st.content_margin_right = 22
+	st.content_margin_left = 16
+	st.content_margin_right = 16
 	p.add_theme_stylebox_override("panel", st)
 	b.add_child(p)
 	var v := VBoxContainer.new()
@@ -198,7 +199,7 @@ func _haelfte(id: String, titel: String, text: String, i: int, knapp: bool) -> v
 	s2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	s2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	s2.add_theme_font_size_override("font_size", 13 if knapp or _hoch else 14)
-	s2.custom_minimum_size.x = clampf((_gr.x * 0.92 if _hoch else _gr.x * 0.40) / 1.08 - 66.0, 170.0, 320.0)
+	s2.custom_minimum_size.x = clampf((_gr.x * 0.92 if _hoch else _gr.x * 0.40) / 1.08 - 50.0, 170.0, 330.0)
 	s2.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(s2)
 	b.mouse_entered.connect(b.grab_focus)
@@ -284,3 +285,6 @@ func _legen() -> void:
 		if i == 1:
 			var au: Vector2 = f.position + (AUGE - teil_b.position) / teil_b.size * f.size
 			_mat.set_shader_parameter("auge", au / _gr)
+			var zi: Vector2 = f.position + (ZIEL.position - teil_b.position) / teil_b.size * f.size
+			var zg: Vector2 = ZIEL.size / teil_b.size * f.size
+			_mat.set_shader_parameter("ziel", Vector4(zi.x / W, zi.y / H, zg.x / W, zg.y / H) if _tex[1] != null else Vector4.ZERO)

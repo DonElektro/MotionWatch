@@ -3,24 +3,16 @@ extends SceneTree
 ##   abend: Abendrot, eine Figur mit Rucksack und Maggie · nacht: MoveEye wacht unter den Sternen.
 ##   cd simulator3d && HOME=<test-home> xvfb-run -s "-screen 0 1600x900x24" <godot> --fixed-fps 60 --resolution 1600x900 --path . \
 ##       -s "$PWD/../werkzeuge/startbild_bilder.gd" -- --no-update --no-tour --aus <ordner/> [--nur a1,n1] [--qual high]
+## Danach: python3 werkzeuge/startbild_bilder_fertig.py <a1.png> <n2.png> (heller, blauere Nacht, als WebP nach texturen/).
 ## Braucht --fixed-fps 60: gezeichnet wird nur für die Aufnahme (RenderingServer.render_loop_enabled), sonst dauert es ohne Grafikkarte ewig.
 
 # name: [figure (valley x, z), camera: distance, height, sideways, looking up by (°), sun away from the middle (°), sun height (°)]
 const ABEND := {
-	"a1": [[-790.0, 522.0], 4.6, 1.3, 1.3, 3.0, 12.0, 4.0],
-	"a2": [[-20.0, 770.0], 4.6, 1.3, 1.3, 4.0, -12.0, 5.0],
-	"a3": [[-512.0, 560.0], 4.6, 1.3, 1.3, 4.0, 10.0, 5.0],
-	"a4": [[-420.0, -238.0], 4.6, 1.3, 1.3, 6.0, 12.0, 8.0],
-	"a5": [[-142.0, -340.0], 4.6, 1.3, 1.3, 6.0, 12.0, 8.0],
-	"a6": [[-810.0, -245.0], 4.6, 1.3, 1.3, 4.0, -12.0, 5.0],
-	"a7": [[632.0, 460.0], 4.6, 1.3, 1.3, 4.0, 12.0, 5.0]}
+	"a1": [[-790.0, 522.0], 4.1, 0.95, 0.75, -4.0, 9.0, 1.2]}
 # name: [MoveEye's place, hour, camera: distance, height, turn (°) against his view, visitor: distance, sideways]
 const NACHT := {
-	"n1": ["huette", 21.5, 2.6, 0.5, 150.0, 11.0, 2.0],
-	"n2": ["pass", 21.5, 2.6, 0.5, 150.0, 11.0, 2.0],
-	"n3": ["seeufer", 21.5, 2.6, 0.5, 150.0, 11.0, 2.0],
-	"n4": ["gletschersee", 21.5, 2.6, 0.5, 150.0, 11.0, 2.0],
-	"n5": ["biwak", 21.0, 2.6, 0.5, 210.0, 11.0, -2.0]}
+	"n1": ["huette", 21.5, 1.35, 0.12, 158.0, 8.5, 1.2],
+	"n2": ["huette", 21.5, 1.75, 0.12, 205.0, 8.0, -1.5]}
 
 var m
 var aus := "/tmp/start_"
@@ -57,7 +49,7 @@ func bt():
 
 func _foto(name: String) -> void:
 	for l in root.find_children("*", "Label3D", true, false):
-		l.visible = false                                    # (Namen der Gipfel, Schilder)
+		l.layers = 0                                         # (Namen der Gipfel, Schilder)
 	RenderingServer.render_loop_enabled = true
 	for i in 6:
 		await process_frame
@@ -94,6 +86,7 @@ func _lauf() -> void:
 	kam = Camera3D.new()
 	kam.far = m.view_cam.far
 	kam.near = 0.05
+	kam.cull_mask = m.view_cam.cull_mask                    # (sonst sieht sie auch die Körper fürs Wärmebild)
 	kam.fov = 55.0
 	root.add_child(kam)
 	m.explore.frei_erkunden()
@@ -172,10 +165,14 @@ func _nacht(name: String, e: Array) -> void:
 	await _s(1.5)
 	var von := fw.rotated(Vector3.UP, deg_to_rad(float(e[4])))
 	kam.global_position = kopf + von * float(e[2]) + Vector3.UP * float(e[3])
-	kam.look_at(kopf + fw * 3.0 + Vector3.UP * 0.5)
+	kam.look_at(kopf + fw * 3.0 + Vector3.UP * -0.30)
 	if m.view_cam.environment != null:
 		kam.environment = m.view_cam.environment
 	kam.current = true
+	for tier in bt()._residents:                              # keine Kuh vor der Kamera
+		if is_instance_valid(tier):
+			(tier as Node3D).visible = false
+			(tier as Node3D).global_position.y -= 50.0
 	print("KOPF ", hd.global_position, " kamera ", kopf, " figur ", at)
 	await _s(0.5)
 	kam.current = true

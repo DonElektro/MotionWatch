@@ -4,6 +4,13 @@ Stand: 30.12.2026 · Version **3.154.0** · MoveEye **5.45.0** · Gehäuse **6.3
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
+## NEU, noch ohne Nummer (wip-sim-start2, 30.12.2026; Nr. sim-70): Startbildschirm «Zwei Welten»
+- `gamen_start.gd` und `shaders/startbild.gdshader`: zwei schräg geteilte Hälften, jede ist ganz ein Knopf (`_has_point`), die mit dem Fokus ist grösser und heller. Kommt bei jedem Start (`gamen.gd beginnen()`),
+  die letzte Wahl ist vorgewählt. Ohne Startbild wie bisher: Browser und `OHNE`-Optionen. Pfeile und Steuerkreuz fängt `_input` ab, sonst nimmt sie die Kamera.
+- Bilder: `texturen/start_abenteuer.webp`, `start_technik.webp`, aufgenommen im Bergtal mit `werkzeuge/startbild_bilder.gd`, fertig gemacht mit `startbild_bilder_fertig.py`. Neue Aufnahme: `AUGE`, `ZIEL`, `MITTE` in `gamen_start.gd` nachführen.
+  Fehlen die Bilder (Fassung ohne `texturen/`), bleiben Farbverläufe. In Lite steht alles still.
+- **Merke:** Eine eigene Kamera braucht `cull_mask` von `view_cam`, sonst sieht sie die Körper fürs Wärmebild (grüner Himmel). Test: `gamen_start_test`.
+
 ## NEU, noch ohne Nummer (wip-sim-labor2, 30.12.2026; Nr. sim-68): Roboter-Labor 2 mit Auto-Power
 - **Auto-Power** (Nr. sim-68, `roboter_autopower.gd`, vom Labor je Schritt mit `auto.tick`): Fahrbefehl hinein, Fahrbefehl hinaus. Ohne Hindernis unverändert. Was ein Roboter kann, steht in `koennen()` seiner Bewegung (Kopf der Datei);
   Körpermasse und Grenzen je Variante in `KOERPER`. Bahnen: `roboter_gelaende.gd autopower()`, südlich z = −12, so gross wie der Roboter. Gelände-Test, Rund rollen, Ring, Abläufe und Gangart «KI» werden nie umgesteuert. Test: `roboter_autopower_test`.

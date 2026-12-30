@@ -16,6 +16,7 @@ uniform float teil = 0.5;              // wo geteilt wird
 uniform float schraeg = 0.10;
 uniform float wahl = 0.5;              // 0 = links gewählt, 1 = rechts
 uniform vec2 auge = vec2(0.75, 0.42);  // Mitte der Messkreise (Schirm, 0 … 1)
+uniform vec4 ziel = vec4(0.0);          // Rahmen um den erkannten Besuch (Ort, Grösse; 0 … 1), Grösse 0 = keiner
 uniform float zeit = 0.0;
 
 float zufall(vec2 p) {
@@ -66,7 +67,23 @@ vec3 nacht(vec2 uv, float an) {
 	float w = atan(v.y, v.x);
 	float s = fract((w - zeit * 0.6) / 6.2831853);
 	ring += smoothstep(0.80, 1.0, s) * 0.16 * (1.0 - smoothstep(0.45, 0.61, d)) * smoothstep(0.04, 0.10, d);
-	return c + vec3(0.35, 0.78, 1.0) * ring * (0.45 + 0.55 * an);
+	c += vec3(0.35, 0.78, 1.0) * ring * (0.45 + 0.55 * an);
+	if (ziel.z > 0.0) {
+		vec2 mitte = ziel.xy + ziel.zw * 0.5;
+		vec2 zu = (mitte - auge) * schirm;                 // Lichtkegel vom Auge zum Besuch
+		vec2 p = (uv - auge) * schirm;
+		float l = dot(p, normalize(zu)) / length(zu);
+		float quer = abs(dot(p, vec2(-normalize(zu).y, normalize(zu).x)));
+		float breit = ziel.w * schirm.y * 0.55 * l;
+		c += vec3(0.30, 0.62, 0.85) * step(0.05, l) * smoothstep(1.15, 0.95, l) * smoothstep(breit, breit * 0.6, quer) * (0.10 + 0.12 * an);
+		vec2 r = abs(uv - mitte) * schirm - ziel.zw * schirm * 0.5;      // vier grüne Ecken
+		float rand = max(r.x, r.y);
+		float dick = max(2.0, schirm.y * 0.0032);
+		vec2 ecke = abs(uv - mitte) / (ziel.zw * 0.5);
+		float an_ecke = step(0.55, ecke.x) * step(0.72, ecke.y);
+		c = mix(c, vec3(0.30, 0.95, 0.45), step(abs(rand), dick) * an_ecke * (0.6 + 0.4 * an) * (0.85 + 0.15 * sin(zeit * 3.0)));
+	}
+	return c;
 }
 
 void fragment() {
