@@ -258,9 +258,17 @@ def monitor_wirt_pruefen(seite, spiele, haupt, rnd):
     m.bring_to_front(); stufe(m, 3); ok(m.is_checked("#erkl"), "ab Werk erklärt Funzel die erste Runde")
     h[0].bring_to_front(); h[0].tap("#los"); m.bring_to_front(); m.wait_for_function("SP.satz.startsWith('Ich erkläre')", timeout=15000); passt(m, "Erklärung")
     m.locator("#fKn button", has_text="überspringen").tap(); m.wait_for_function("SP.satz.startsWith('Der Agent flieht')"); ok(m.locator("#fKn button").count() == 0, "«Erklärung überspringen»: Funzel sagt nur noch das Nötige")
+    # Der erste Zug in Ruhe: Nur der Agent zieht, die Jäger warten, bis Funzel es gesagt hat. Vorher las der Test die Sätze erst nach der ganzen
+    # Partie: Bei schnellem Spiel fallen Sätze weg, das Neuladen leert die Liste, und nach einer Runde war manchmal schon Schluss.
+    h[0].bring_to_front(); bis_ = time.time() + 20
+    while time.time() < bis_ and m.evaluate("SP.P.ph") == "agent":
+        zug(h[0], rnd); h[0].wait_for_timeout(150)
+    ok(m.evaluate("[SP.P.ph, SP.P.r, SP.P.via.length].join()") == "jagd,1,1", "Runde 1: Der Agent ist gezogen, die Jäger sind dran")
+    m.bring_to_front(); m.wait_for_function("SP.gesagt.includes('dran0')", timeout=20000); G = m.evaluate("SP.gesagt")
+    i_ = [i for i, x in enumerate(G) if x.startswith("weg") or x == "da"]; ok(len(i_) == 1 and i_[0] < G.index("dran0"), f"im Spiel: womit der Agent fuhr, danach wer dran ist ({G[-2:]})")
     rest = monitor_partie(m, h, rnd, True)               # gestartet am Handy des Agenten
     m.bring_to_front(); g_ = m.evaluate("SP.P.grund"); m.wait_for_function("k => SP.gesagt.includes(k)", arg="entkommen" if g_ == "zeit" else g_); ok(True, f"Schluss: Funzel sagt, wer gewonnen hat ({g_})")
-    G = m.evaluate("SP.gesagt"); ok([x for x in G if x[:4] in ("dran", "kann")] and [x for x in G if x.startswith("weg") or x == "da"], "im Spiel: wer dran ist und womit der Agent fuhr"); passt(m, "Schluss")
+    passt(m, "Schluss")
     if m.is_visible("#szene"):
         m.tap("#szene")
     ok(not m.is_visible("#szene"), "ein Tipp schliesst die gezeichnete Szene")
