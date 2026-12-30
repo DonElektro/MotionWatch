@@ -45,7 +45,8 @@ const KOERPER := {
 	"kp": {"halb": 0.24, "vorn": 0.34, "geht": 0.085, "schafft": 0.29, "hinab": 0.29, "luecke": 0.35, "kriecht": 0.155, "selbst": true},
 	"q4": {"halb": 0.45, "vorn": 0.50, "geht": 0.24, "schafft": 0.24, "hinab": 0.30, "luecke": 0.35, "kriecht": 0.9},
 	"mover": {"halb": 0.62, "vorn": 0.58, "geht": 0.32, "schafft": 0.32, "hinab": 0.35, "luecke": 0.35, "kriecht": 0.9},
-	"wagen": {"halb": 0.80, "vorn": 0.35, "geht": 0.24, "schafft": 0.24, "hinab": 0.30, "luecke": 0.35, "kriecht": 1.9, "lang": 2.2}}
+	"wagen": {"halb": 0.80, "vorn": 0.35, "geht": 0.24, "schafft": 0.24, "hinab": 0.30, "luecke": 0.35, "kriecht": 1.9, "lang": 2.2},
+	"robi": {"halb": 0.42, "vorn": 0.30, "geht": 0.12, "schafft": 0.12, "hinab": 0.12, "luecke": 0.20, "kriecht": 1.95}}
 const NX := 60                          # Karte für den Umweg: Zellen nach vorne …
 const NZ := 65                          # … und quer
 const HINTEN := 12                      # davon hinter ihm

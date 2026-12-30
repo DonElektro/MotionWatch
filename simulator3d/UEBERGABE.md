@@ -10,6 +10,7 @@ Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weite
 - **8-Segmenter** (`roboter_segment_koennen.gd`, `bew.segk`): Am Querhang spürt der Ring die Neigung 30 cm voraus, dreht talwärts oder klappt auf und geht weiter (wirkt von selbst, erst ab 2.5° Querneigung). Graben und Mauer: Der Körper
   folgt einer Linie über das Hindernis, die Füsse stossen ihn. Gemeldete Grenzen mit Reserve: Mauer 30 cm, Graben 40 cm mit Power. Test: `roboter_segment_koennen_test`.
 - **Quad und Mover** (`roboter_fahrzeug_sprung.gd`): Turbo 1.5 s, danach 2 s Nachladen. Sprung nur mit den Federbeinen. T / J, Controller B / X, SpaceMouse SHIFT / CTRL kurz. Test: `roboter_fahrzeug_koennen_test`.
+- **Robi:** Auto-Power führt ihn aussen herum, ein Können hat er nicht (`KOERPER` «robi»). Gemessen bei 1 ×.
 - **Merke:** Neue Hindernis-Bahnen und Können immer zusammen mit `roboter_autopower_test` prüfen: Wer neu etwas kann, bleibt dort nicht mehr stehen. `spacemouse_test` nur in Echtzeit, ohne `--fixed-fps`.
 - **Offen:** echte Geräte, Browser, Bildrate, Höhle (keine neuen Knöpfe). Kippt der Boden direkt unter dem Ring weg, fällt er weiterhin oft. Auf flachem Boden verlieren Räder manchmal für einen Schritt den Kontakt (schon vorher so).
 
