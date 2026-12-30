@@ -1,7 +1,7 @@
 extends RefCounted
 const BEIDE := [-1, 1]
 var TS := [0.27, 0.21]               # s: ein Fuss am Boden (bei 0 und bei V_REF)
-var TF := [0.06, 0.09]               # s: beide in der Luft
+var TF := [0.06, 0.12]               # s: beide in der Luft
 const V_REF := 2.5
 var HOEHE := [0.95, 0.94]            # m: Schwerpunkt beim Aufsetzen und Abheben
 var HALB := 0.075                    # m: halber Abstand der Fussspuren
@@ -9,7 +9,15 @@ var HUB := [0.08, 0.22]              # m: so hoch hebt er den Fuss
 var RATE_AUF := 0.9                  # m/s² schneller
 var RATE_AB := 1.3                   # m/s² langsamer
 const V_AN := 0.65                     # m/s: ab diesem Geh-Tempo springt er in den Lauf
+const AN_HANG := 3.5                   # s: am Hang geht er langsamer; danach genügt …
+const V_AN_HANG := 0.38                # m/s
 const V_AUS := 0.7                     # m/s: so langsam geht er wieder
+const V_MAX := 2.5
+const DREH_MAX := 1.0
+const QUER_MAX := 1.3
+const AN_MAX := 10.0                   # s: länger versucht er nicht, in den Lauf zu kommen
+const UNEBEN := 0.035                  # m: grössere Absätze läuft er nicht an
+const STEIL := 0.985                   # Normale y: rund 10°
 var K_AUF := 1100.0
 var D_AUF := 130.0
 var K_ARM := 1.0
@@ -23,6 +31,7 @@ var K_P := 0.8
 var K_H := 3.0
 var GL := 1.0
 var K_G := 500.0
+var KURVE := 1.0
 var D_G := 16.0
 var _Lg := Vector3.ZERO
 var LERN_N := 0.15
@@ -72,8 +81,13 @@ func start(bewegung) -> void:
 	art = "an"
 	phase = "läuft an"
 	schritte = 0
+	t = 0.0
 	korr = Vector3.ZERO
 	_nick = 0.0
+
+func _will_aus() -> bool:
+	return halt or soll_v.x < V_AUS
+
 
 func stopp() -> void:
 	halt = true
@@ -105,10 +119,17 @@ func _anlauf(dt: float) -> void:
 	if b.umgefallen:
 		_sturz()
 		return
-	if halt:
+	t += dt
+	if not halt and b.grund != "":
+		_bremse(b.grund)
+	elif not halt and t > AN_MAX:
+		_bremse("Kommt hier nicht in Schwung")
+	if halt or soll_v.x < V_AUS:
+		b.gehen = not halt
+		b.soll_v = Vector3.ZERO
 		_aus()
 		return
-	if b.phase == "ss" and b.t > b.T_ss * 0.45 and b.ist_v.x > V_AN and b._eilt < 0.3:
+	if b.phase == "ss" and b.t > b.T_ss * 0.45 and b.ist_v.x > (V_AN if t < AN_HANG else V_AN_HANG) and b._eilt < 0.3:
 		art = "lauf"
 		phase = "rennt"
 		teil = "stand"
@@ -116,9 +137,14 @@ func _anlauf(dt: float) -> void:
 		yaw = b.yaw
 		ist_v = Vector3(b.ist_v.x, b.ist_v.y, 0)
 		_takt()
-		t = Ts * 0.35
 		by = b._by[stand_s]
 		bn = b._bn[stand_s]
+		_voraus(Basis(Vector3.UP, yaw))
+		if halt:                                               # vorne ist kein Platz zum Rennen: er geht weiter
+			b.gehen = false
+			_aus()
+			return
+		t = Ts * 0.35
 		schwung = {}
 		_hebt(-stand_s)
 		schwung[-stand_s]["t"] = 0.12
@@ -202,7 +228,9 @@ func _lauf(dt: float) -> void:
 		return
 	t += dt
 	_drall(c, v, dt)
-	var sv := Vector3.ZERO if halt else soll_v
+	var sv := Vector3.ZERO if _will_aus() else Vector3(minf(soll_v.x, V_MAX), 0, 0)
+	sv.y = clampf(soll_v.y, -DREH_MAX, DREH_MAX)
+	sv.y = clampf(sv.y, -QUER_MAX / maxf(ist_v.x, 0.5), QUER_MAX / maxf(ist_v.x, 0.5))
 	ist_v.x = move_toward(ist_v.x, sv.x, (RATE_AUF if sv.x > ist_v.x else RATE_AB) * dt)
 	ist_v.y = move_toward(ist_v.y, sv.y, 1.5 * dt)
 	yaw += ist_v.y * dt
@@ -211,7 +239,12 @@ func _lauf(dt: float) -> void:
 	_vs += H.inverse() * flach(v) * dt
 	_vt += dt
 	_ns += (asin(clampf(-(H.inverse() * P.basis.y).x, -1.0, 1.0)) + deg_to_rad(LEHNE) * clampf(ist_v.x / V_REF, 0.0, 1.0)) * dt
-	var h := maxf(c.y - by, 0.5)
+	# der Boden als schiefe Ebene durch den Standfuss: Höhe und Steigen zählen gegen sie
+	var unten := sohle(stand_s) if teil == "stand" else c
+	var bh := by - (bn.x * (c.x - unten.x) + bn.z * (c.z - unten.z)) / bn.y
+	var steigt := -(bn.x * v.x + bn.z * v.z) / bn.y
+	var h := maxf(c.y - bh, 0.5)
+	var vyb := v.y - steigt
 	var vy_ab := G * Tf * 0.5
 	var A0 := _schub(0.0, -vy_ab, vy_ab)
 	var ph0 := _phi(0.0, A0, h_td - 0.02)
@@ -221,14 +254,14 @@ func _lauf(dt: float) -> void:
 	var v_td := v
 	if teil == "stand":
 		var rest := maxf(Ts - t, 0.0)
-		var vy_ziel := clampf(vy_ab + (h_td - h - (v.y + vy_ab) * rest * 0.5) * K_H, 0.1, 0.9)
-		var A := clampf(_schub(t, v.y, vy_ziel), 0.0, 3.2 * G)
+		var vy_ziel := clampf(vy_ab + (h_td - h - (vyb + vy_ab) * rest * 0.5) * K_H, 0.1, 0.9)
+		var A := clampf(_schub(t, vyb, vy_ziel), 0.0, 3.2 * G)
 		var ph := _phi(t, A, h)
-		var ve := H * Vector3(ist_v.x + korr.x, 0, -stand_s * vl) + H.z * (-ist_v.y * ist_v.x * 0.0)
+		var ve := Basis(Vector3.UP, yaw + ist_v.y * (rest + Tf * 0.5)) * Vector3(ist_v.x + korr.x, 0, -stand_s * vl)
 		var p0 := flach(sohle(stand_s))
 		var wird := flach(c - p0) * ph.z + flach(v) * ph.w
 		var p := p0 - (ve - wird) * (ph.z / (ph.z * ph.z + K_P))
-		_standbein(c, v, P, H, p, A * _profil(t / Ts) * m.total_mass, h)
+		_standbein(c, v, P, H, p, A * _profil(t / Ts) * m.total_mass)
 		var ab := flach(c - p0) * ph.x + flach(v) * ph.y + p0
 		rest_td = rest + Tf
 		v_td = wird
@@ -249,17 +282,18 @@ func _lauf(dt: float) -> void:
 	# Trittstelle des nächsten Fusses: so, dass er am Ende des Stands das gewünschte Tempo hat
 	var s := stand_s if teil == "flug" else -stand_s
 	var H1 := Basis(Vector3.UP, yaw + ist_v.y * rest_td)
-	var ve1 := Basis(Vector3.UP, yaw + ist_v.y * (rest_td + Ts)) * Vector3(ist_v.x + korr.x, 0, -s * vl)
+	var ve1 := Basis(Vector3.UP, yaw + ist_v.y * (rest_td + Ts + Tf * 0.5)) * Vector3(ist_v.x + korr.x, 0, -s * vl)
 	var d := (ve1 - flach(v_td) * ph0.w) / ph0.z               # Schwerpunkt gegen Fuss
 	var r := H1.inverse() * -d
 	r.x = clampf(r.x, -0.35, 0.5)
-	r.z = s * clampf(s * r.z, -0.02, 0.35)
+	var zo := ist_v.x * ist_v.y / G * h_td                     # in der Kurve treten beide Füsse weiter aussen auf
+	r.z = zo + s * clampf(s * (r.z - zo), -0.02, 0.35)
 	_boden(flach(c_td) + H1 * r, dt)
 	info["r"] = r
 	_schwung(s, r, rest_td, c, v, P, H, H1, dt)
 	# das andere Bein (nur im Flug: gerade abgehoben) zielt auf den übernächsten Tritt
 	if teil == "flug":
-		_schwung(-s, Vector3(ist_v.x * Ts * 0.5, 0, -s * HALB), rest_td + Ts + Tf, c, v, P, H, H1, dt)
+		_schwung(-s, Vector3(ist_v.x * Ts * 0.5, 0, zo - s * HALB), rest_td + Ts + Tf, c, v, P, H, H1, dt)
 		if m.fuss_kontakt(s) and (rest_td < 0.05 or t > Tf * 0.5) or t > 0.4:
 			_landet(s, H, v)
 	_arme(dt)
@@ -271,6 +305,41 @@ func _boden(o: Vector3, _dt: float) -> void:
 		_landung = {"y": by, "n": Vector3.UP}
 	else:
 		_landung = {"y": q["position"].y, "n": q["normal"]}
+
+
+func _voraus(H: Basis) -> void:
+	"""once per step: is the ground on his way (the arc he runs) fit for running, as far as he needs to stop?"""
+	if halt:
+		return
+	var weit := ist_v.x * ist_v.x / (2.0 * RATE_AB) + ist_v.x * 0.6 + 0.5
+	var p: Vector3 = m.com()
+	var r := H.x
+	var y := by
+	var n0 := bn
+	for i in range(int(weit / 0.12)):
+		p += r * 0.12
+		r = r.rotated(Vector3.UP, ist_v.y * 0.12 / maxf(ist_v.x, 0.5))
+		var q: Dictionary = m.strahl(Vector3(p.x, y + 0.7, p.z), Vector3(p.x, y - 0.7, p.z))
+		if q.is_empty():
+			_bremse("Lücke voraus")
+			return
+		var n: Vector3 = q["normal"]
+		var soll := -(n0.x * r.x + n0.z * r.z) / n0.y * 0.12
+		var knick := -(n.x * r.x + n.z * r.z) / maxf(n.y, 0.2) * 0.12
+		var dy: float = q["position"].y - y
+		if dy > maxf(maxf(soll, knick), 0.0) + UNEBEN or dy < minf(minf(soll, knick), 0.0) - UNEBEN:
+			_bremse("Boden voraus zu uneben zum Rennen")
+			return
+		if n.y < STEIL:
+			_bremse("Boden voraus zu steil zum Rennen")
+			return
+		y = q["position"].y
+		n0 = n
+
+
+func _bremse(why: String) -> void:
+	grund = why
+	halt = true
 
 
 func _landet(s: int, H: Basis, v: Vector3) -> void:
@@ -295,7 +364,8 @@ func _landet(s: int, H: Basis, v: Vector3) -> void:
 		_vs = Vector3.ZERO
 		_vt = 0.0
 		_ns = 0.0
-	if halt and ist_v.x <= V_AUS and (H.inverse() * v).x < V_AUS + 0.25:
+	_voraus(H)
+	if _will_aus() and ist_v.x <= V_AUS and (H.inverse() * v).x < V_AUS + 0.25:
 		_ins_gehen(s)
 
 
@@ -306,8 +376,8 @@ func _ins_gehen(s: int) -> void:
 	b.t = 0.0
 	b.stand_s = s
 	b.yaw = yaw
-	b.gehen = true
-	b.soll_v = Vector3(0.4, 0, 0)
+	b.gehen = not halt
+	b.soll_v = Vector3(0.4, 0, 0) if b.gehen else Vector3.ZERO
 	b.ist_v = Vector3(ist_v.x, ist_v.y, 0)
 	b.T_ss = b.SS[0]
 	b.T_ds = b.DS[0]
@@ -346,8 +416,8 @@ func _in_sohle(s: int, q: Vector3) -> Vector3:
 	return o + F.basis.x * clampf(d.dot(x), -lx, lx) + F.basis.z * clampf(d.dot(z), -lz, lz)
 
 
-func _standbein(c: Vector3, _v: Vector3, P: Transform3D, H: Basis, p: Vector3, fz: float, h: float) -> void:
-	var q := (H * Basis(Vector3.BACK, _nick - deg_to_rad(LEHNE) * clampf(ist_v.x / V_REF, 0.0, 1.0)) * P.basis.orthonormalized().inverse()).get_rotation_quaternion()
+func _standbein(c: Vector3, _v: Vector3, P: Transform3D, H: Basis, p: Vector3, fz: float) -> void:
+	var q := (H * Basis(Vector3.RIGHT, -atan(ist_v.x * ist_v.y / G) * KURVE) * Basis(Vector3.BACK, _nick - deg_to_rad(LEHNE) * clampf(ist_v.x / V_REF, 0.0, 1.0)) * P.basis.orthonormalized().inverse()).get_rotation_quaternion()
 	if q.w < 0:
 		q = -q
 	var e := Vector3(q.x, q.y, q.z) * 2.0
@@ -360,6 +430,7 @@ func _standbein(c: Vector3, _v: Vector3, P: Transform3D, H: Basis, p: Vector3, f
 	var g := fz * MO_MAX                                         # mehr als so weit am Schwerpunkt vorbei drückt er nicht
 	Mo = Vector3(clampf(Mo.x, -g, g), clampf(Mo.y, -fz * 0.04, fz * 0.04), clampf(Mo.z, -g, g))
 	var pp := _in_sohle(stand_s, p)
+	var h := maxf(c.y - pp.y, 0.4)
 	var f := flach(c - pp) * (fz / h) + Vector3(Mo.z, 0, -Mo.x) * (-1.0 / h) * -1.0
 	f = f.limit_length(fz * 0.7)
 	f.y = fz
