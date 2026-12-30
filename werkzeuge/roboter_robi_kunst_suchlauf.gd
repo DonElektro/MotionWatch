@@ -3,7 +3,7 @@ extends SceneTree
 ## Werkzeug (kein Test) «Roboter-Labor, Robi: Kunststücke»: misst und sucht die Werte von simulator3d/scripts/roboter_robi_kunst.gd.
 ## Viele Robis gleichzeitig, sie stossen nicht aneinander. Echte Physik, gleiche Evolutionsstrategie wie roboter_robi_suchlauf.gd.
 ##   cd simulator3d && <godot> --headless --fixed-fps 120 --path . -s "$PWD/../werkzeuge/roboter_robi_kunst_suchlauf.gd" -- <Angaben>
-##   Messen: was=rolle n=24 saat=1 stoer=1 reib=1 log=0.1 wer=0 (Verlauf dieses Robis) kurz=1 (Aufstehen nach dem Misslingen weglassen)
+##   Messen: was=rolle n=24 saat=1 stoer=1 reib=1 log=0.1 wer=0 (Verlauf dieses Robis) ab=0.6 (s Stand vorher) gier=0 (Blickrichtung °, sonst zufällig) kurz=1 (Aufstehen nach dem Misslingen weglassen)
 ##   Suchen: suche=1 lagen=4 pop=16 gen=40 sigma=0.3 aus=/tmp/x.txt ein=/tmp/x.txt
 
 const M = preload("res://scripts/roboter_robi_modell.gd")
@@ -13,7 +13,7 @@ const K = preload("res://scripts/roboter_robi_kunst.gd")
 const GRENZE := {"hz": [-50, 50], "hx": [-10, 45], "hy": [-60, 120], "kn": [-139, 0], "fk": [-60, 50], "fn": [-35, 35], "tk": [-60, 20],
 		"sk": [-120, 180], "sx": [-10, 150], "el": [0, 140], "sz": [-90, 90], "hd": [-90, 90], "ah": [-50, 40]}
 var par := {"was": "rolle", "n": "24", "saat": "1", "stoer": "1", "reib": "1", "log": "0", "suche": "0", "lagen": "4", "pop": "16", "gen": "40", "sigma": "0.3",
-		"aus": "", "ein": "", "power": "0", "wer": "0", "g": "1", "kurz": "0"}
+		"aus": "", "ein": "", "power": "0", "wer": "0", "gier": "", "ab": "0.6", "g": "1", "kurz": "0"}
 var robis := []
 var T := 0.0
 var zustand := "neu"
@@ -62,7 +62,7 @@ func _setze(r: Dictionary, z: RandomNumberGenerator, nr: int) -> void:
 	var g := float(par["g"])
 	m.set_groesse(g)
 	var st := float(par["stoer"])
-	var gier := z.randf_range(-PI, PI)
+	var gier := z.randf_range(-PI, PI) if par["gier"] == "" else deg_to_rad(float(par["gier"]))
 	m.build(Transform3D(Basis(Vector3.UP, gier), Vector3((nr % 12) * 3.0, 0, (nr / 12) * 3.0) * g))
 	for b in m.bodies:
 		b["rb"].freeze = false
@@ -74,7 +74,7 @@ func _setze(r: Dictionary, z: RandomNumberGenerator, nr: int) -> void:
 		if q.begins_with("f_"):
 			k.FANG[q.substr(2)] = float(par[q])
 	r.clear()
-	r.merge({"m": m, "b": b, "k": k, "art": "stand", "t": 0.0, "ab": 0.6 + z.randf() * 0.3, "ok": false, "direkt": false, "nah": 9.0, "phi": 0.0, "dauer": 0.0, "kopf": 0.0,
+	r.merge({"m": m, "b": b, "k": k, "art": "stand", "t": 0.0, "ab": float(par["ab"]) + z.randf() * 0.3, "ok": false, "direkt": false, "nah": 9.0, "phi": 0.0, "dauer": 0.0, "kopf": 0.0,
 			"stoss": Vector3(1, 0, 0).rotated(Vector3.UP, z.randf() * TAU) * z.randf() * 12.0 * st, "quer": 0.0, "halt": 0.0, "fremd": 0, "frei": 0.0, "hand": 0.0})
 
 

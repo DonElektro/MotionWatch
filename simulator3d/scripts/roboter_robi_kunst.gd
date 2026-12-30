@@ -8,11 +8,11 @@ extends RefCounted
 ##            Power-Mode an, arbeitet er während der Rolle mit normaler Kraft (ende() stellt zurück).
 ##   «salto»  rückwärts, nur im Power-Mode: duck (tief in die Hocke) -> stoss (die Beine drücken vor der Fussmitte, das gibt den Drall, die
 ##            Arme schwingen hoch) -> luft (angehockt) -> strecken (Beine unter den Schwerpunkt) -> feder -> aufrichten. Werte: SALTO.
-##            Überschlag: rund 3.6 m/s beim Absprung = 0.75 s in der Luft, Drall rund 72 kg·m²/s, angehockt rund 8 kg·m² = 9 rad/s.
+##            Überschlag: rund 3.6 m/s beim Absprung = 0.75 s in der Luft, Drall rund 73 kg·m²/s, angehockt rund 8 kg·m² = 9 rad/s.
 ##            Rückwärts, weil er vor dem Knöchel 17 cm Fuss hat und dahinter nur 9: nach vorne reicht der Hebel nicht so gut.
 ##   Misslingt etwas, steht er mit roboter_robi_aufstehen.gd auf wie nach jedem Sturz (dann ist «direkt» false).
 ##   Die Werte hat ein Suchlauf in der gleichen Physik gefunden (werkzeuge/roboter_robi_kunst_suchlauf.gd). Gemessen 30.12.2026 mit andern
-##   Startlagen, Stössen bis 24 N·s kurz vorher und Reibung 0.7 bis 1.3: Rolle rund 97 % direkt auf die Füsse, Salto 96 von 96.
+##   Startlagen, Stössen bis 24 N·s kurz vorher und Reibung 0.7 bis 1.3: direkt auf die Füsse Rolle 258 von 264, Salto 285 von 288.
 ## Benutzung: start("rolle") aus dem ruhigen Stand (false: er beginnt nicht, «grund» sagt warum), dann jeden Physik-Schritt step(dt) statt
 ## bewegung.step(dt), danach modell.step(dt); wenn «fertig»: uebergib(bewegung) (false: einfach weiter mit step). Bricht jemand ab: ende().
 
@@ -107,13 +107,18 @@ func start(was: String) -> bool:
 			m.bein[s]["reib"] = 0.0
 		_neu("duck", "holt Schwung")
 		return true
-	if m.power:                                                # the roll is worked out for the normal drives: the Power-Mode rests meanwhile
-		m.stoss = 1.0 / 1.6
-		m.stoss_kraft = 1.0 / 2.5
+	_normal()
 	art = "folge"
 	i = 0
 	_anfang()
 	return true
+
+
+func _normal() -> void:
+	"""roll and getting up are worked out for the normal drives: the Power-Mode rests meanwhile"""
+	if m.power:
+		m.stoss = 1.0 / 1.6
+		m.stoss_kraft = 1.0 / 2.5
 
 
 func ende() -> void:
@@ -384,7 +389,7 @@ func _hoch(dt: float) -> void:
 
 func _hinlegen() -> void:
 	"""it did not work: he gets up like after every fall"""
-	ende()
+	_normal()
 	direkt = false
 	gemessen["misslungen"] = "%s nach %.1f s, Fangpunkt %.2f m, Rumpf %.0f°" % [phase, t, _xi().dot(vorn), _becken_neigung()]
 	auf.start()
@@ -503,6 +508,8 @@ func step(dt: float) -> void:
 			phase = auf.phase
 			fertig = auf.fertig
 			gescheitert = auf.gescheitert
+			if gescheitert:
+				ende()
 
 
 func uebergib(b) -> bool:
