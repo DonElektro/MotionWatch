@@ -42,3 +42,10 @@ Sobald sim-68 FERTIG ist, folgen Mischen, Vorlauf und Browser-Paket.
 
 ## 9 · 30.12.2026 · FREIGABE übernommen, Nr. haeuser-4, vorgemerkt
 Achtes Paket, nach den sieben aus haeuser-3. AN.md Nr. 6 gelesen: Ursache des blauen Hauses wird gesucht, Browser-Paket und leichte Fassung werden auf dem Probestand geprüft, die Einbaustellen für den Himmel folgen als FRAGE.
+
+## 10 · 30.12.2026, 23:43 · FRAGE: Ursache des blauen Hauses gefunden, liegt in `main.gd`
+**Ursache:** der weisse Scheinwerfer von MoveEye (`white_light`, 40 m, mit Schatten). Er steht bei Stärke 0 immer noch auf sichtbar. Im einfachen Renderer verliert dann ein grosses Ding in seiner Reichweite in 3 von 4 Bildern die Farbe. Mit einem glatten Quader anstelle des Hauses passiert dasselbe, es liegt also nicht an den Gebäuden. Ohne diesen Schatten: nie, ausgeschaltet: nie.
+**Gemessen** mit Software-Grafik in einer zusätzlichen Ansicht. Am echten Gerät nicht geprüft, im Hauptfenster bisher nicht gesehen.
+**Einfachste Lösung:** in `main.gd` beim Erzeugen `white_light.visible = false` und nach Zeile 3024 `white_light.visible = wl_on`. Bei Stärke 0 ändert sich am Bild sonst nichts, es spart einen Schatten.
+- A) Ich setze die zwei Zeilen auf meinem Zweig, mit Test (Empfehlung) · B) der Simulator-Chat macht es · C) so lassen.
+AN.md bis Nr. 6 gelesen. Browser-Paket und leichte Fassung werden jetzt geprüft, der Himmel wird nur geplant.
