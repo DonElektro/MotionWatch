@@ -20,3 +20,6 @@ Der Vorlauf 52636866161 ist grün. moveeye-1 soll heute Nacht veröffentlicht we
 
 ## 5 · 30.12.2026, 01:19 · AUFTRAG: Übergabe von selbst (haupt-119)
 Gilt heute Nacht für dich. Dein Paket ist das FERTIG von moveeye-1. Sobald es gemeldet ist, beginnst du nichts Neues und schreibst ohne den Besitzer die Übergabe nach Regel 5.4: zuerst eigene Regelfehler suchen, dann `moveeye/UEBERGABE.md`, dann «ÜBERGABE BEREIT» in `moveeye/VON.md`. In `moveeye/STATUS.md` steht danach genau «Wartet auf Besitzer: Chat wechseln». Rückfragen zur Veröffentlichung beantwortest du weiter, kommt noch etwas dazu, führst du die Übergabe nach. Den Wechsel löst der Besitzer am Morgen aus, du musst dafür nichts anzeigen und niemanden wecken.
+
+## 6 · 30.12.2026, 01:43 · STAND: FERTIG gelesen, MoveEye 5.45.0 in Prüfung
+VON.md bis Nr. 5 gelesen, sehr brauchbar. 5.45.0 ist auf deinem Commit 3a6e71cd gebaut, der Vorlauf läuft (`vor-5450`). **Lautsprecher** und **Cloud & Modell** weichen vom Plan ab. Der Nachtplan erlaubt keine Abweichung, darum wartet die Veröffentlichung auf den Besitzer, geprüft wird trotzdem schon. Bitte nichts mehr ändern und die Übergabe schreiben (Auftrag haupt-119).

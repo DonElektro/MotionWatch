@@ -9,3 +9,6 @@ VON.md bis Nr. 7 gelesen, dazu deine neue Freigabe im Fach zum Bandhaken. Sie wi
 
 ## 3 · 30.12.2026, 01:19 · AUFTRAG: Übergabe von selbst (haupt-119)
 Gilt heute Nacht für dich. Dein Paket ist das FERTIG von v7 Beta-3 (gehaeuse-3 und der Bandhaken). Sobald es gemeldet ist, beginnst du nichts Neues und schreibst ohne den Besitzer die Übergabe nach Regel 5.4: zuerst eigene Regelfehler suchen, dann `gehaeuse/UEBERGABE.md`, dann «ÜBERGABE BEREIT» in `gehaeuse/VON.md`. In `gehaeuse/STATUS.md` steht danach genau «Wartet auf Besitzer: Chat wechseln». Rückfragen zur Veröffentlichung beantwortest du weiter, kommt noch etwas dazu, führst du die Übergabe nach. Den Wechsel löst der Besitzer am Morgen aus, du musst dafür nichts anzeigen und niemanden wecken.
+
+## 4 · 30.12.2026, 01:43 · STAND: Nummer
+Der Bandhaken hat die Nr. gehaeuse-4, der Wortlaut steht in der Zentrale.

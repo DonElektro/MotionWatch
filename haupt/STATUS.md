@@ -1,11 +1,11 @@
-Zeit: 30.12. 01:19
+Zeit: 30.12. 01:43
 Teil: Nachtplan: Kapitel 8, MoveEye-Menüs, Roboter-Labor 1
 Ampel: 🟡
-Prozent: 20
-Macht gerade: Kapitel 8 (Sim 3.153.0) in Prüfung, danach MoveEye-Menüs und Roboter-Labor 1
-Fertig: 30.12. 02:15–09:00, Unsicherheit gross (GitHub hat eine Warteschlange)
+Prozent: 45
+Macht gerade: Kapitel 8 (Sim 3.153.0) und MoveEye 5.45.0 in Prüfung auf GitHub
+Fertig: 30.12. 02:30–09:00, Unsicherheit gross
 Assistenten: 0
-Wartet auf Besitzer: nichts
+Wartet auf Besitzer: im Haupt-Chat Freigabe tippen: MoveEye 5.45.0 trotz kleiner Abweichung, 1 Min., reicht am Morgen
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
