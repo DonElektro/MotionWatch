@@ -33,6 +33,8 @@ var stuerze := 0
 var umklappen := 0.0                   # (für roboter_labor.gd _move_text)
 var hand := {}                         # Antrieb -> Winkel von Hand (Regler), bis «Stehen» oder «Stopp»
 var gehalten := false
+var _auf = null                        # der laufende Versuch aufzustehen
+var _gescheitert := false
 var _gesehen := -1
 var _soll := Vector3.ZERO
 var _liegt := 0.0
@@ -92,6 +94,12 @@ func bereit() -> bool:
 	return b != null and m != null and m.built_ok and m.gesetzt == _gesehen
 
 
+func _hingestellt() -> void:
+	"""just placed anew and a command comes before the next step: begin first, or that step would forget the command"""
+	if m != null and m.built_ok and m.gesetzt != _gesehen:
+		aufgestellt()
+
+
 func im_stand() -> bool:
 	return bereit() and zustand == "" and not b.umgefallen and str(b.phase) == "stand"
 
@@ -139,11 +147,13 @@ func apply(d: Dictionary) -> void:
 
 func von_hand(id: String) -> void:
 	"""slider of a drive: it stays there"""
+	_hingestellt()
 	_geste = ""
 	hand[id] = null
 
 
 func start_ablauf(name: String) -> void:
+	_hingestellt()
 	if name == "aufstehen":
 		if zustand == "liegt":
 			_aufstehen()
@@ -160,6 +170,7 @@ func start_ablauf(name: String) -> void:
 
 func stossen(woher: String, ns := -1.0) -> void:
 	"""a push of ns N·s against the trunk; woher: vorne | hinten | links | rechts (the side it comes from, seen from him)"""
+	_hingestellt()
 	if not bereit():
 		return
 	var x: Vector3 = m.body_xf().basis.x
@@ -237,10 +248,6 @@ func step(dt: float) -> void:
 		(m.bodies[m.rumpf]["rb"] as RigidBody3D).apply_central_force(q[0] * minf(1.0, float(q[1]) / dt))
 		q[1] = float(q[1]) - dt
 	_stoss = _stoss.filter(func(q): return float(q[1]) > 1e-6)
-
-
-var _auf = null                        # der laufende Versuch
-var _gescheitert := false
 
 
 func _fahren(dt: float) -> void:
@@ -405,7 +412,7 @@ func hinweis(T) -> String:
 	if g != null and str(g) != "":
 		return uebersetzt(T, str(g))
 	if str(b.phase) != "stand" and _ruhe > RUHE_S:
-		return T.t("fängt sich ab")
+		return T.t("Fängt sich ab")
 	return ""
 
 

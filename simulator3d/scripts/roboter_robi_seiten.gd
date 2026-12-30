@@ -196,7 +196,7 @@ func seite_gelenke(pg: Control) -> void:
 		(box.get_meta("wrap") as Control).set_meta("servo_ui", true)
 		for sd in ["l", "r"]:
 			for g in GELENKE.slice(f[1], f[2]):
-				lab._servo_slider(box, g[0] + sd, "%s · %s" % [T.t("links") if sd == "l" else T.t("rechts"), T.t(g[1])])
+				lab._servo_slider(box, g[0] + sd, "%s · %s" % [T.t("Links") if sd == "l" else T.t("Rechts"), T.t(g[1])])
 
 
 func auffrischen() -> void:
@@ -206,7 +206,7 @@ func auffrischen() -> void:
 	var l = _w.get("zustand")
 	if l != null and is_instance_valid(l):
 		var t := zusatz_text()
-		(l as Label).text = T.t("Zustand: %s") % (t if t != "" else (T.t("geht") if bew.laeuft() else T.t("im Gleichgewicht")))
+		(l as Label).text = T.t("Zustand: %s") % (t if t != "" else (T.t("Geht") if bew.laeuft() else T.t("Im Gleichgewicht")))
 		(l as Label).add_theme_color_override("font_color", UI.ORG if t != "" else UI.TXT)
 	for e in [["bx", bew.arm.blick.x], ["by", bew.arm.blick.y], ["tempo", bew.tempo], ["stoss_n", bew.stoss_n]]:
 		var d: Dictionary = _w.get(e[0], {})
@@ -228,7 +228,7 @@ static func servo_name(id: String) -> String:
 			return T.t(e[1])
 	for e in GELENKE:
 		if e[0] == id.left(2):
-			return (T.t("links") if id.ends_with("l") else T.t("rechts")) + " · " + T.t(e[1])
+			return (T.t("Links") if id.ends_with("l") else T.t("Rechts")) + " · " + T.t(e[1])
 	return id
 
 

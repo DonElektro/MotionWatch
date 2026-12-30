@@ -2,7 +2,7 @@ extends "res://scripts/roboter_robi_modell.gd"
 ## Roboter-Labor «Robi» (Nr. robi-1): das Modell, wie das Labor es braucht. roboter_robi_modell.gd (Körper, Antriebe, Bein-Rechnung)
 ## bleibt unverändert; hier kommt nur dazu, was die Bedienung wissen will:
 ##   · Regler (FORM_R, PHYSIK_R, GRENZEN_R) · Power-Mode (Moment × 2.5, Antriebs-Tempo × 1.6, leuchtende Ringe an den Gelenken)
-##   · Last und Strom je Antrieb, rote Teile bei Berührung · Körper-Rahmen (body_xf), Seitenansicht
+##   · Last und Strom je Antrieb, Stützfläche aus ganzen Sohlen, rote Teile bei Berührung · Körper-Rahmen (body_xf), Seitenansicht
 ##   · place() stellt ihn immer aufrecht hin und zählt mit (gesetzt): der Antrieb beginnt danach neu (roboter_robi_antrieb.gd)
 ## Grösse: vorerst nur 1 × (die Bewegung greift direkt auf die Körper zu, der Stellvertreter roboter_masse.gd kann das nicht).
 
@@ -162,6 +162,26 @@ func spitzenlast() -> float:
 		for si in bein[s]["si"]:
 			l = maxf(l, minf(1.0, float(servos[si]["load"])))
 	return l
+
+
+func contact_points(kinds := []) -> Array:
+	"""a foot that stands counts with its whole sole (Godot reports only a few touching points of it, never all corners): support area"""
+	var out := []
+	for b in bodies:
+		if not kinds.is_empty() and not kinds.has(b["kind"]):
+			continue
+		var rb: RigidBody3D = b["rb"]
+		var st := PhysicsServer3D.body_get_direct_state(rb.get_rid())
+		if st == null or st.get_contact_count() == 0:
+			continue
+		if b["kind"] == "fuss" and rb.global_transform.basis.y.y > 0.8:
+			for x in [-u("fuss_hinten"), u("fuss_vorne")]:
+				for z in [-0.5, 0.5]:
+					out.append(rb.global_transform * Vector3(x, -u("fuss_hoehe"), z * u("fuss_breite")))
+			continue
+		for ci in range(st.get_contact_count()):
+			out.append(st.get_contact_local_position(ci))
+	return out
 
 
 func feet_on_ground() -> Array:
