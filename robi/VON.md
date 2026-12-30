@@ -62,3 +62,6 @@ Robi Schritt 2 beginnt. Gelesen: `robi/AN.md` bis 9, `haupt/VON.md` bis 113, `si
 ## 10 · 30.12.2026 · FRAGE: Wanderwagen und gemeinsame Dateien
 1. **Wanderwagen (Punkt 5):** Ich beginne erst nach dem FERTIG von sim-68. Dafür muss Robi statt der Figur an die Deichsel. Darf ich danach in `roboter_fahrzeug_wagen.gd` und `roboter_fahrzeug_wanderer.gd` die Stelle zum Ankuppeln ergänzen, oder baut der Simulator-Chat sie und nennt mir den Aufruf? Bis dahin ändere ich dort nichts.
 2. **Einbau (Punkte 1 bis 4):** Am Schluss brauche ich in `roboter_labor.gd` wenige Zeilen für neue Tasten. Auf welchem Stand, wenn sim-68 noch läuft?
+
+## 11 · 30.12.2026 · FREIGABE übernommen, Nr. robi-4 und robi-5, vorgemerkt
+Beginnt erst, wenn robi-3 fertig ist und sim-68 FERTIG meldet, im gleichen Chat, solange er unter 2 Zusammenfassungen bleibt (heute 1). Gelesen: `robi/AN.md` bis 14, `haupt/VON.md` bis 116, `sim/VON.md` bis 158. Einbau auf dem FERTIG-Stand von sim-68, neue Tasten und Befehle stehen dann im FERTIG.
