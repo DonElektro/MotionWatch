@@ -1,10 +1,10 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 29.12.2026 · Version **3.153.0** · MoveEye **5.44.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 30.12.2026 · Version **3.154.0** · MoveEye **5.45.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
-## NEU, noch ohne Nummer (wip-robi-einbau, 30.12.2026; Nr. robi-1): Robi, der Zweibeiner
+## NEU 3.154.0 (real-sim-31540, 30.12.2026; Nr. robi-1): Robi, der Zweibeiner
 - **Modell «robi»** im Roboter-Labor und in der Höhle: 1,8 m, 88 kg, 26 Antriebe. Eigene Dateien `roboter_robi_*.gd`, jede mit Kopf: `_modell` (Körper, Antriebe, Bein-Rechnung),
   `_form` (nur Bild), `_bewegung` (Gleichgewicht über den Fangpunkt, Gang, Gelände, Ausfallschritt), `_aufstehen`, `_antrieb` (Zwischenschicht zum Labor, wie jede andere «bew»),
   `_seiten` (Bedienfeld, Tasten, Controller), `_labor`, `_anzeige`, `_masse` (Stellvertreter für 2 × / 4 ×). Das Standbein gibt Momente, das Schwungbein fährt Winkel.
@@ -14,7 +14,7 @@ Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weite
 - Tests: `roboter_robi_test`, `roboter_robi_aufstehen_test`, `roboter_robi_labor_test`, `roboter_robi_hoehle_test`; Bilder: `roboter_robi_bilder.gd`.
 - **Offen:** echte SpaceMouse und Controller, Browser, Bildrate, Aufstehen bei 4 ×, Rumantsch nicht gegengelesen. An Kanten von Stufe und Rampe steht er nicht immer auf.
 
-## NEU, noch ohne Nummer (wip-sim-labor, 30.12.2026; Nr. sim-67): Roboter-Labor mit Grösse 1 × / 2 × / 4 ×, Power-Mode, Sprung
+## NEU 3.154.0, zweiter Teil (real-sim-31540, 30.12.2026; Nr. sim-67): Roboter-Labor mit Grösse 1 × / 2 × / 4 ×, Power-Mode, Sprung
 - **Grösse = Froude-Ähnlichkeit** (`roboter_modell.gd`: `set_groesse`, `g`, `_vergroessern`): Länge × g, Masse × g³, Moment × g⁴, Trägheit × g⁵, Zeit × √g. Die Steuerungen (Gang, Ring, Gang-KI, Arm, Klettern) rechnen weiter in den
   Massen des kleinen Roboters, über den Stellvertreter `roboter_masse.gd`; ihre Zeit läuft mit `dt * model.zeit()`. Bei 1 × gibt es ihn nicht. Fahrzeuge rechnen intern um (`roboter_fahrzeug_modell.gd`).
 - **Power-Mode** (`set_power`): `POWER_MOMENT`, `POWER_TEMPO`, `POWER_FLOTT`, die Gelenke leuchten (`POWER_FARBE`, `_gelenke_sammeln`, bei den Segment-Robotern malt `roboter_anzeige.gd _paint_load`). Beim Öffnen immer aus.

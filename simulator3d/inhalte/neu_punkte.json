@@ -1,6 +1,72 @@
 {
- "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0 bis 3.153.0: zum Korrekturlesen.",
+ "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0 bis 3.154.0: zum Korrekturlesen.",
  "sim": {
+  "3.154.0": {
+   "punkte": [
+    {
+     "id": "robi",
+     "ziel": {
+      "sim_aktion": {
+       "action": "roboter",
+       "do": "open",
+       "variante": "robi"
+      }
+     },
+     "name": {
+      "de": "Robi, der Zweibeiner",
+      "en": "Robi, the two-legged robot",
+      "fr": "Robi, le bipède",
+      "it": "Robi, il bipede",
+      "rm": "Robi, il bipedi"
+     },
+     "text": {
+      "de": "Neu im Roboter-Labor: Robi, ein 1,8 m grosser Zweibeiner. Er hält sich selbst im Gleichgewicht, geht über Stufen und Kies, fängt Stösse auf und steht nach einem Sturz wieder auf.",
+      "fr": "Nouveau dans le labo de robots : Robi, un bipède de 1,8 m. Il garde seul l’équilibre, marche sur les marches et le gravier, encaisse les poussées et se relève après une chute.",
+      "it": "Novità nel laboratorio dei robot: Robi, un bipede alto 1,8 m. Sta in equilibrio da solo, cammina su gradini e ghiaia, regge le spinte e si rialza dopo una caduta.",
+      "rm": "Nov en il labor da robots: Robi, in bipedi da 1,8 m. El tegna sez l’equiliber, va sur stgalims e gera, para stuschs e stat puspè si suenter ina crudada.",
+      "en": "New in the robot lab: Robi, a two-legged robot 1.8 m tall. He keeps his own balance, walks over steps and gravel, catches pushes and gets up again after a fall."
+     },
+     "link": {
+      "de": "Zu Robi ›",
+      "en": "To Robi ›",
+      "fr": "Vers Robi ›",
+      "it": "A Robi ›",
+      "rm": "Tar Robi ›"
+     }
+    },
+    {
+     "id": "labor_power",
+     "ziel": {
+      "sim_aktion": {
+       "action": "roboter",
+       "do": "open",
+       "variante": "kp"
+      }
+     },
+     "name": {
+      "de": "Grösse und Power-Mode",
+      "en": "Size and power mode",
+      "fr": "Taille et mode Power",
+      "it": "Grandezza e modalità Power",
+      "rm": "Grondezza e modus Power"
+     },
+     "text": {
+      "de": "Roboter-Labor: jeden Roboter 1 ×, 2 × oder 4 × so gross bauen, Power-Mode mit leuchtenden Gelenken, der Vierbeiner Pro springt. Die SpaceMouse fährt jetzt ohne gehaltene Taste.",
+      "fr": "Labo de robots : chaque robot en taille 1 ×, 2 × ou 4 ×, mode Power avec articulations lumineuses, le quadrupède Pro saute. La SpaceMouse conduit maintenant sans maintenir de touche.",
+      "it": "Laboratorio dei robot: ogni robot in grandezza 1 ×, 2 × o 4 ×, modalità Power con articolazioni luminose, il quadrupede Pro salta. La SpaceMouse guida ora senza tenere premuto un tasto.",
+      "rm": "Labor da robots: mintga robot en grondezza 1 ×, 2 × u 4 ×, modus Power cun giugadiras che sglischan, il quadruped Pro sigla. La SpaceMouse charrescha ussa senza tegnair in tast.",
+      "en": "Robot lab: build every robot 1 ×, 2 × or 4 × as big, power mode with glowing joints, the quadruped Pro jumps. The SpaceMouse now drives without holding a button."
+     },
+     "link": {
+      "de": "Zum Labor ›",
+      "en": "To the lab ›",
+      "fr": "Vers le labo ›",
+      "it": "Al laboratorio ›",
+      "rm": "Tar il labor ›"
+     }
+    }
+   ]
+  },
   "3.153.0": {
    "punkte": [
     {
