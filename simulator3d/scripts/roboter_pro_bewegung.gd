@@ -457,28 +457,31 @@ func _stoss_aus() -> void:
 	m.stoss_kraft = 1.0
 
 
-func springen() -> bool:
+func springen(satz := {}) -> bool:
 	"""weit und hoch, nur im Power-Mode; mit Fahrbefehl nach vorne, ohne senkrecht hoch"""
 	if not bool(m.power) or umklappen > 0.0 or lage < 0.0 or mode in ["umdrehen", "prog", "sprung"]:
 		return false
 	goal = null
 	_hand_weg()
+	sprung.nimm(satz)
 	sprung.start()
 	return true
 
 
 # ---- Können für Auto-Power (Schnittstelle: Kopf von roboter_autopower.gd) --------------------------------------------------------
 func koennen() -> Dictionary:
-	return {"hinauf": 0.35, "drueber": 0.35, "drueber_tiefe": 0.15, "weit": 0.35, "versucht": 1.3}
+	"""gemessen 30.12.2026, je 6 gestörte Sprünge, der schlechteste zählt: hinauf 0.35 m 6 von 6 (0.45 m 5 von 6), hinüber 0.30 m 6 von 6
+	(0.40 m 2 von 6); darüber versucht er es bis 1.3 ×, höchstens zweimal"""
+	return {"hinauf": 0.35, "drueber": 0.30, "drueber_tiefe": 0.16, "versucht": 1.3}
 
 
-func koennen_abstand(_art: String, _h: Dictionary) -> float:
-	return 0.46
+func koennen_abstand(art: String, _h: Dictionary) -> float:
+	return 0.40 if art == "drueber" else 0.50
 
 
-func koennen_start(_art: String, _h: Dictionary) -> bool:
+func koennen_start(art: String, _h: Dictionary) -> bool:
 	cmd = Vector3(0, 1, 0)
-	return springen()
+	return springen(sprung.UEBER if art == "drueber" else {})
 
 
 func koennen_laeuft() -> bool:

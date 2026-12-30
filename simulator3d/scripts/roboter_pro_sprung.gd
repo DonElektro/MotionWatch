@@ -19,6 +19,8 @@ var VORN := 0.043                      # m: so viel weniger strecken sich die vo
 var HINTEN := 0.008                    # … und die hinteren Beine
 var HOCH := {"stoss": 2.0, "kraft": 1.0, "duck": 0.17, "kp": 1.4, "kd": 0.03}      # senkrecht hoch: rund 0.5 m, höher kippt er in der Luft
 var ZUG := 0.24                        # m: so nahe zieht er die Beine in der Luft an
+# Auto-Power, über eine Mauer (Nr. sim-68): flacher und mit enger angezogenen Beinen; Zufallssuche mit 140 Sätzen, 30.12.2026
+const UEBER := {"STOSS": 3.389, "KRAFT": 0.964, "SCHRAEG": 0.746, "NICK": 0.545, "ZUG": 0.191, "KP": 0.973, "VORN": 0.044, "LANDE_H": 0.319}
 var LANDE_H := 0.333                    # m: so weit sind die Beine beim Aufsetzen ausgestreckt …
 var FEDER_H := 0.27                    # … und so tief federt er ein
 var VORAUS := 0.005                     # s: so weit setzt er die Füsse beim Landen voraus
@@ -38,10 +40,25 @@ var _y0 := 0.0
 var _x0 := Vector3.ZERO
 var _fz := 0.0
 var _dreh := 0.0
+var _alt := {}                         # die eigenen Werte, solange ein anderer Satz gilt
 
 
 func _duck() -> float:
 	return DUCK_H if vor != 0.0 else float(HOCH["duck"])
+
+
+func nimm(satz: Dictionary) -> void:
+	"""für den nächsten Sprung diese Werte; zurueck() stellt die eigenen wieder her"""
+	zurueck()
+	for k in satz:
+		_alt[k] = get(k)
+		set(k, satz[k])
+
+
+func zurueck() -> void:
+	for k in _alt:
+		set(k, _alt[k])
+	_alt = {}
 
 
 func in_luft() -> bool:

@@ -39,7 +39,7 @@ const KOERPER := {
 	"seg": {"halb": 0.20, "vorn": 0.10, "geht": 0.12, "schafft": 0.12, "hinab": 0.16, "luecke": 0.35, "kriecht": 0.15},
 	"k4": {"halb": 0.20, "vorn": 0.20, "geht": 0.12, "schafft": 0.12, "hinab": 0.16, "luecke": 0.35, "kriecht": 0.15},
 	"k6": {"halb": 0.20, "vorn": 0.22, "geht": 0.12, "schafft": 0.12, "hinab": 0.16, "luecke": 0.35, "kriecht": 0.15},
-	"kp": {"halb": 0.24, "vorn": 0.34, "geht": 0.085, "schafft": 0.30, "hinab": 0.30, "luecke": 0.35, "kriecht": 0.155},
+	"kp": {"halb": 0.24, "vorn": 0.34, "geht": 0.085, "schafft": 0.29, "hinab": 0.29, "luecke": 0.35, "kriecht": 0.155},
 	"q4": {"halb": 0.45, "vorn": 0.50, "geht": 0.24, "schafft": 0.24, "hinab": 0.30, "luecke": 0.35, "kriecht": 0.9},
 	"mover": {"halb": 0.52, "vorn": 0.58, "geht": 0.32, "schafft": 0.32, "hinab": 0.35, "luecke": 0.35, "kriecht": 0.9},
 	"wagen": {"halb": 0.55, "vorn": 0.35, "geht": 0.24, "schafft": 0.24, "hinab": 0.30, "luecke": 0.35, "kriecht": 1.9}}
@@ -539,7 +539,7 @@ func _wie_auto() -> bool:
 
 func _umweg_schritt(c: Vector3) -> Vector3:
 	var p := bezug().origin
-	var nah := maxf(0.24, float(koerper()["halb"]) * 1.1)
+	var nah := maxf(0.34, float(koerper()["halb"]) * 1.4)
 	while _wi < weg.size() - 1 and _flach((weg[_wi] as Vector3) - p).length() < nah:
 		_wi += 1
 	var rest := _flach((weg[weg.size() - 1] as Vector3) - p).length()
@@ -651,6 +651,8 @@ func _power_schritt(dz: float, c: Vector3) -> Vector3:
 		return _stehen()
 	if bew.has_method("koennen_bereit") and not bew.koennen_bereit():
 		return Vector3.ZERO
+	if zustand == "versuch" and _drueben():                    # (gestürzt, aber drüben: er ist aufgestanden und geht weiter)
+		return _weiter(c)
 	if bew.mode != "gang":
 		bew.start_gang(bew.gang)
 	# hinstellen: so weit vor die Kante, gerade davor
@@ -695,14 +697,8 @@ func _danach(c: Vector3) -> Vector3:
 		neu()
 		return c
 	if gut:
-		var z = ziel
-		neu()
-		if z != null:
-			lab.bew.set_goal(z * (_g if _fz() else 1.0))
-		else:
-			lab.bew.start_gang(lab.bew.gang)
-		return c
-	if versuche >= VERSUCHE:
+		return _weiter(c)
+	if versuche >= VERSUCHE and not _drueben():
 		if lab.bew.mode != "gang":
 			lab.bew.start_gang(lab.bew.gang)                    # (er steht im Gang und wartet)
 		return _stehen()
@@ -710,6 +706,22 @@ func _danach(c: Vector3) -> Vector3:
 	teil = "anlauf"
 	_fort = _zeit
 	return Vector3.ZERO
+
+
+func _weiter(c: Vector3) -> Vector3:
+	"""geschafft: weiter auf dem alten Weg"""
+	var z = ziel
+	neu()
+	if z != null:
+		lab.bew.set_goal(z * (_g if _fz() else 1.0))
+	else:
+		lab.bew.start_gang(lab.bew.gang)
+	return c
+
+
+func _drueben() -> bool:
+	"""gestürzt, aber schon hinter dem Hindernis"""
+	return str(hindernis["art"]) == "hindernis" and -_flach(bezug().origin - _kante).dot(_normal) > float(hindernis["tiefe"]) + 0.1
 
 
 func _klettern_sperren(on: bool) -> void:

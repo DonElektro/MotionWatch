@@ -138,7 +138,7 @@ static func build(world: Node3D) -> Dictionary:
 const AP_STRECKEN := [["ap_absatz", "Absatz, kein Umweg"], ["ap_mauer", "Mauer mit Umweg"], ["ap_quer", "Mauer ganz quer"]]
 const AP_ABSATZ_H := 0.35
 const AP_MAUER_H := 0.60
-const AP_QUER_H := 0.35
+const AP_QUER_H := 0.30
 
 
 static func autopower(world: Node3D, s: float) -> Dictionary:
