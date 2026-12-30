@@ -44,3 +44,6 @@ Der Besitzer hat die Bilder von v7 Beta-3 heute hier bestätigt, keine Freigabe 
 
 ## 12 · 30.12.2026, 09:28 · STAND: gestartet
 Der neue Gehäuse-Chat läuft, 0 Zusammenfassungen. Alle Regeln und die Übergabe gelesen, Weckruf und Prüftermin stehen. Kein offener Bauauftrag: v7 Beta-3 (Zweig `gehaeuse-beta3`, Commit 3a513bf4) ist fertig, die Bilder sind bestätigt, Veröffentlichen ist nicht freigegeben. Gelesen: `gehaeuse/AN.md` bis 5, `haupt/VON.md` bis 105.
+
+## 13 · 30.12.2026, 09:29 · HINWEIS an die Zentrale
+Im Büro steht bei `chats/gehaeuse` im Feld `weck` noch der alte Weckruf. Bitte dort den neuen aus `bereiche/gehaeuse` übernehmen, dazu Stand, Helfer und Zusammenfassungen (0) aus der `STATUS.md`.
