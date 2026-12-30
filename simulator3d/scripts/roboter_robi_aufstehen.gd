@@ -6,6 +6,7 @@ extends RefCounted
 ##   «schützt sich»  alle Beine «lage», Arme und Knie angezogen, bis er ruhig liegt
 ##   «dreht sich auf den Bauch» aus Rücken- oder Seitenlage auf den Bauch: oberes Bein und oberer Arm schwingen hinüber (FOLGEN ruecken / seite)
 ##   «macht die Arme frei» … «geht in die Hocke»: Bauch -> Arme nach vorne -> Knie unter den Rumpf, Hände stemmen -> Gewicht nach hinten über die Zehen -> Hocke (FOLGE bauch)
+##   «dreht sich zum Hang» am Hang: liegt der Kopf quer oder abwärts, schiebt er sich mit den Armen herum, bis er hangaufwärts zeigt
 ##   «richtet sich auf» sobald beide Sohlen flach stehen und der Schwerpunkt darüber liegt (_bereit): die Beine geben Momente wie im
 ##                   Stand (gleiche Rechnung wie roboter_robi_bewegung.gd), der Schwerpunkt steigt langsam auf Stehhöhe
 ##   Gemessen 30.12.2026: 120 von 120 zufälligen Stürzen (80–120 N·s; eben, 4° Hang, Reibung 0.6); bei 8° Hang nur 11 von 30.
@@ -19,6 +20,7 @@ extends RefCounted
 
 const G := 9.81
 const VERSUCHE := 4
+const RUNDEN := 9                      # so oft schiebt er sich beim Drehen zum Hang höchstens weiter (je Versuch)
 const FOLGEN := {
 	"ruecken": [
 		["dreht sich auf den Bauch", 0.60, 0.40, false, {"el": 30.0, "fk": 0.0, "hx": 0.0, "hy": 40.0, "hz": 0.0, "kn": -60.0, "sk": 20.0, "sx": 10.0, "sz": 0.0, "tk": 0.0, "tz": 0.0}],
@@ -41,6 +43,20 @@ const FOLGEN := {
 		["dreht sich auf den Bauch", 1.02, 0.10, false, {"el+": 46.9, "el-": 41.3, "hx-": 20.9, "hy+": -45.8, "hy-": 34.2, "hz-": -2.5, "kn+": -54.9, "kn-": -60.8, "sk+": -23.2, "sk-": 77.9, "sx+": 89.1, "sx-": 76.6, "tk": -24.8, "tz": -21.8}],
 		["dreht sich auf den Bauch", 0.60, 0.50, false, {"el": 20.0, "fk": -30.0, "hx": 0.0, "hy": 0.0, "hz": 0.0, "kn": -20.0, "sk": 0.0, "sx": 145.0, "sz": 0.0, "tk": 0.0, "tz": 0.0}],
 	],
+	"bauch_auf": [
+		["macht die Arme frei", 0.47, 0.10, false, {"el": 0.0, "fk": -14.8, "hy": -5.8, "kn": -22.5, "sk": -44.7, "sx": 49.0, "tk": 8.3}],
+		["legt sich zurecht", 0.67, 0.20, false, {"ah": 27.3, "el": 25.2, "fk": -12.4, "hx": 3.4, "hy": 4.3, "hz": 14.1, "kn": -17.4, "sk": -7.5, "sx": 143.6, "sz": -4.0, "tk": -13.6, "tz": 5.0}],
+		["zieht die Knie an", 1.94, 0.20, false, {"el": 72.8, "fk": -12.5, "fn": 17.9, "hx": 29.6, "hy": 103.6, "kn": -84.8, "sk": -4.1, "tk": -34.8}],
+		["stützt sich auf", 1.39, 0.30, true, {"el": 62.3, "fk": 9.2, "fn": -3.0, "hx": 13.1, "hy": 64.4, "kn": -133.8, "sk": -35.0, "tk": -44.6}],
+		["drückt sich zurück", 1.22, 0.10, true, {"el": 35.9, "fk": 48.7, "fn": -9.8, "hx": 3.3, "hy": 119.8, "kn": -128.9, "sk": -47.5, "tk": -56.4}],
+		["geht in die Hocke", 1.90, 0.10, true, {"el": 66.1, "fk": 34.4, "fn": -16.0, "hx": 14.7, "hy": 39.2, "kn": -120.6, "sk": 24.6, "sx": 128.8, "tk": -51.0}],
+		["geht in die Hocke", 0.72, 0.00, true, {"el": 0.0, "fk": 40.5, "fn": -14.6, "hx": 6.9, "hy": 93.1, "kn": -131.1, "sk": 61.1, "sx": 127.6, "tk": -56.7}],
+	],
+	"drehen": [
+		["dreht sich zum Hang", 0.50, 0.00, false, {"sx+": 40.0, "sk+": -30.0, "el+": 10.0, "sx-": 140.0, "sk-": -30.0, "el-": 10.0, "hy+": 0.0, "hy-": 0.0, "kn+": -60.0, "kn-": -60.0, "hx+": 0.0, "hx-": 0.0, "tz": 0.0, "tk": 0.0, "fk": -30.0}],
+		["dreht sich zum Hang", 0.35, 0.00, false, {"sx+": 40.0, "sk+": 25.0, "el+": 10.0, "sx-": 140.0, "sk-": 25.0, "el-": 10.0, "hy+": 0.0, "hy-": 0.0, "kn+": -60.0, "kn-": -60.0, "hx+": 0.0, "hx-": 0.0, "tz": 0.0, "tk": 0.0, "fk": -30.0}],
+		["dreht sich zum Hang", 0.80, 0.00, false, {"sx+": 135.0, "sk+": 25.0, "el+": 10.0, "sx-": 40.0, "sk-": 25.0, "el-": 10.0, "hy+": 0.0, "hy-": 0.0, "kn+": -60.0, "kn-": -60.0, "hx+": 0.0, "hx-": 0.0, "tz": 0.0, "tk": 0.0, "fk": -30.0}],
+	],
 }
 const SCHUTZ := {"hy": 50.0, "kn": -75.0, "hz": 0.0, "hx": 5.0, "fk": 0.0, "fn": 0.0, "tz": 0.0, "tk": -20.0, "sk": 35.0, "sx": 15.0,
 		"sz": 0.0, "el": 70.0, "hd": 0.0, "ay": 0.0, "ah": 0.0}
@@ -56,6 +72,9 @@ var lage_start := ""                   # erkannte Lage beim letzten Versuch
 var art := ""                          # schutz | folge | richten
 var folgen := FOLGEN                   # austauschbar für den Suchlauf
 var folge: Array = []
+var ist_bauch := false
+var hang := Vector2.ZERO             # Neigung des Bodens (°): längs (+ = steigt zum Kopf) und quer (+ = steigt nach rechts)
+var runden := 0
 var i := 0
 var t := 0.0
 var ruhig := 0.0
@@ -105,11 +124,15 @@ func step(dt: float) -> void:
 			_richten(dt)
 
 
-func uebergib(b) -> void:
-	"""hands over to the balance (roboter_robi_bewegung.gd) - with its own method when it has one"""
+func uebergib(b) -> bool:
+	"""hands over to the balance (roboter_robi_bewegung.gd) - with its own method when it has one.
+	false = it does not take over yet: then «fertig» is false again, just go on with step() and try later"""
 	if b.has_method("uebernimm"):
-		b.uebernimm()
-		return
+		if b.uebernimm() == false:
+			fertig = false
+			ruhig = 0.0
+			return false
+		return true
 	# --- eigene kleine Übergabe, bis bewegung.uebernimm() da ist ---
 	b.phase = "stand"
 	b.t = 0.0
@@ -117,6 +140,7 @@ func uebergib(b) -> void:
 	b.soll_v = Vector3.ZERO
 	b.umgefallen = false
 	b.yaw = yaw
+	return true
 
 
 # ---- Ablauf -----------------------------------------------------------------------------------------------------------------
@@ -149,6 +173,7 @@ func _misslungen(warum: String) -> void:
 func _beginne() -> void:
 	"""he lies still: which way up?"""
 	versuch += 1
+	runden = 0
 	lage_start = lage()
 	meldungen.append("%d: %s" % [versuch, lage_start])
 	var z: float = m.frame_of(m.rumpf).basis.z.y
@@ -160,16 +185,48 @@ func _beginne() -> void:
 
 func _starte_folge(welche: String) -> void:
 	art = "folge"
-	folge = folgen[welche]
+	ist_bauch = welche == "bauch"
+	if ist_bauch:
+		_miss_hang()
+		if _muss_drehen():
+			welche = "drehen"
+			ist_bauch = false
+			runden += 1
+			richt = 1 if hang.y > 0.0 else -1
+	folge = _fuer_hang() if ist_bauch else folgen[welche]
 	i = 0
 	t = 0.0
 	phase = folge[0][0]
 	_merke_ziele()
 
 
+func _muss_drehen() -> bool:
+	"""on a slope he gets up best with his head uphill"""
+	if runden >= RUNDEN or not folgen.has("drehen") or hang.length() < 5.0:
+		return false
+	return rad_to_deg(absf(atan2(hang.y, hang.x))) > (100.0 if hang.length() < 10.0 else 35.0)
+
+
+func _fuer_hang() -> Array:
+	"""the sequence for the slope along the body: between the ones for the flat ground and for 15° up or down"""
+	var w: String = "bauch_auf" if hang.x > 0.0 else "bauch_ab"
+	var a := clampf(absf(hang.x) / 15.0, 0.0, 1.0)
+	if not folgen.has(w) or a < 0.12:
+		return folgen["bauch"]
+	var out := []
+	for k in range(folgen["bauch"].size()):
+		var A: Array = folgen["bauch"][k]
+		var E: Array = folgen[w][k]
+		var p := {}
+		for q in A[4]:
+			p[q] = lerpf(float(A[4][q]), float(E[4][q]), a)
+		out.append([A[0], lerpf(A[1], E[1], a), lerpf(A[2], E[2], a), A[3], p])
+	return out
+
+
 func _folge() -> void:
 	var q: Array = folge[i]
-	if folge == folgen["bauch"] and i > 0 and lage() != "bauch" and absf(m.frame_of(m.rumpf).basis.z.y) > 0.8:
+	if ist_bauch and i > 0 and lage() != "bauch" and absf(m.frame_of(m.rumpf).basis.z.y) > 0.8:
 		_misslungen("zur Seite gekippt")
 		return
 	_ziele(q[4], clampf(t / float(q[1]), 0.0, 1.0))
@@ -183,7 +240,7 @@ func _folge() -> void:
 	_merke_ziele()
 	if i < folge.size():
 		phase = folge[i][0]
-	elif folge == folgen["bauch"]:
+	elif ist_bauch:
 		_misslungen("Hocke nicht erreicht")
 	elif lage() == "bauch":
 		_starte_folge("bauch")
@@ -211,17 +268,46 @@ func _z(id: String, w: float, a: float) -> void:
 	m.set_target(id, lerpf(von[id], w, a))
 
 
+func _boden_y(p: Vector3) -> float:
+	"""height of the ground under p (NAN: none within reach)"""
+	var r := PhysicsRayQueryParameters3D.create(p + Vector3(0, 0.8, 0), p + Vector3(0, -1.5, 0), m.LAYER_GELAENDE)
+	var d := PhysicsServer3D.space_get_direct_state(m.space_rid).intersect_ray(r)
+	return d["position"].y if not d.is_empty() else NAN
+
+
+func _miss_hang() -> void:
+	"""slope of the ground (°) along the body (+ = rises towards the head) and across (+ = rises to the right)"""
+	var x := flach(m.frame_of(m.rumpf).basis.y + m.frame_of(m.becken).basis.y).normalized()
+	var z := x.cross(Vector3.UP)
+	var c: Vector3 = m.com()
+	hang = Vector2.ZERO
+	for k in range(2):
+		var d: Vector3 = [x * 0.6, z * 0.4][k]
+		var h := _boden_y(c + d) - _boden_y(c - d)
+		if not is_nan(h):
+			hang[k] = clampf(rad_to_deg(atan2(h, d.length() * 2.0)), -20.0, 20.0)
+
+
+func _sohle_auf(s: int) -> bool:
+	"""the whole sole lies on the ground - whatever its slope"""
+	if not m.fuss_kontakt(s) or m.fuss_xf(s).basis.y.y < 0.85:
+		return false
+	for x in [-m.u("fuss_hinten") + 0.01, m.u("fuss_vorne") - 0.01]:
+		for z in [-0.05, 0.05]:
+			var p: Vector3 = m.fuss_xf(s) * Vector3(x, -m.u("fuss_hoehe"), z)
+			var y := _boden_y(p)
+			if is_nan(y) or p.y - y > 0.032:
+				return false
+	return true
+
+
 func _bereit() -> bool:
 	"""both soles flat on the ground and the capture point over them"""
-	if not (m.fuss_kontakt(-1) and m.fuss_kontakt(1)):
+	if not (_sohle_auf(-1) and _sohle_auf(1)):
 		return false
-	var o := []
-	for s in [-1, 1]:
-		if m.fuss_xf(s).basis.y.y < 0.985:
-			return false
-		o.append(sohle(s))
+	var o := [sohle(-1), sohle(1)]
 	var c: Vector3 = m.com()
-	var h: float = c.y - minf(o[0].y, o[1].y)
+	var h: float = c.y - (o[0].y + o[1].y) * 0.5
 	var xi := flach(c) + flach(m.com_tempo()) / sqrt(G / maxf(h, 0.3)) - flach(o[0] + o[1]) * 0.5
 	return h > 0.35 and xi.length() < 0.08
 
@@ -236,7 +322,9 @@ func _beginne_richten() -> void:
 		m.bein[s]["art"] = "moment"
 	var x: Vector3 = flach(m.frame_of(m.becken).basis.x)
 	yaw = atan2(-x.z, x.x)
-	hoehe = m.com().y - minf(sohle(-1).y, sohle(1).y)
+	hoehe = m.com().y - (sohle(-1).y + sohle(1).y) * 0.5
+	for s in [-1, 1]:
+		m.bein[s]["reib"] = 0.0
 	_merke_ziele()
 
 
@@ -249,14 +337,15 @@ func sohle(s: int) -> Vector3:
 
 
 func _in_sohle(s: int, q: Vector3, rand := 0.012) -> Vector3:
+	"""the nearest point to q inside the sole of foot s (in its plane, also on a slope)"""
 	var F: Transform3D = m.fuss_xf(s)
 	var o := sohle(s)
 	var x := flach(F.basis.x).normalized()
 	var z := flach(F.basis.z).normalized()
-	var d := q - o
+	var d := flach(q - o)
 	var lx: float = (m.u("fuss_vorne") + m.u("fuss_hinten")) * 0.5 - rand
 	var lz: float = m.u("fuss_breite") * 0.5 - rand
-	return o + x * clampf(d.dot(x), -lx, lx) + z * clampf(d.dot(z), -lz, lz)
+	return o + F.basis.x * clampf(d.dot(x), -lx, lx) + F.basis.z * clampf(d.dot(z), -lz, lz)
 
 
 func _richten(dt: float) -> void:
@@ -265,7 +354,7 @@ func _richten(dt: float) -> void:
 	var v: Vector3 = m.com_tempo()
 	var P: Transform3D = m.frame_of(m.becken)
 	var H := Basis(Vector3.UP, yaw)
-	var boden := minf(sohle(-1).y, sohle(1).y)
+	var boden := (sohle(-1).y + sohle(1).y) * 0.5
 	var A := flach(sohle(-1))
 	var B := flach(sohle(1))
 	var mitte := (A + B) * 0.5
