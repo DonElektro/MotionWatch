@@ -8,6 +8,7 @@ extends "res://scripts/roboter_klassisch_bewegung.gd"
 ##   roboter_robi_kunst.gd      Kunststücke «Rolle vorwärts» und «Salto» (nur im Power-Mode), nur bei normaler Schwerkraft. Er drosselt
 ##                              dabei die Antriebe: bei jedem Abbruch muss ende() laufen (_ohne_modul). Stopp und Power-Mode umschalten
 ##                              brechen ab: er lässt sich fallen und steht auf wie nach jedem Sturz
+## Können für Auto-Power (Schnittstelle: Kopf von roboter_autopower.gd): koennen…() ganz unten bei den Sprüngen; hilft_sich_selbst()
 ## Hier selbst: Fahrbefehl -> Soll-Tempo (sanft), Ziel anlaufen, Winken und Umschauen im Stand, Blick des Kopfs, Regler von Hand,
 ## Stösse zum Ausprobieren (die einzige Kraft von aussen: sie wirft ihn, sie hält ihn nie).
 ## Neu hingestellt wird er, sobald das Modell place() gezählt hat (roboter_robi_labor.gd gesetzt) - egal wer das war.
@@ -42,6 +43,9 @@ const HOCH := [0.40, 0.60]             # m: Sohlen beim «Hochsprung» [normal, 
 const WEIT := [1.00, 1.20]             # m: «Weitsprung»
 const NAHE := 0.45                     # m: weiter weg vom Hindernis springt er nicht sinnvoll ab
 const HINWEIS_S := 6.0                 # s: so lange steht da, warum er nicht springt
+# Können für Auto-Power (immer mit Power, gemessen 30.12.2026)
+const KANN := {"weit": 0.55, "drueber": 0.245, "drueber_tiefe": 0.22}   # m: Graben; Hindernis (Höhe, Dicke): dickere streift er manchmal
+const KANN_AB := 0.30                  # m: so weit steht die Mitte des Beckens vor der Kante
 const NOCH_NICHT := ["steht nicht ruhig", "Füsse stehen nicht nebeneinander", "Zuerst muss er ruhig stehen"]      # das gibt sich: er versucht es nochmals
 const SCHWERE := [9.81, 0.15]          # m/s² normal ± : nur so sind die Kunststücke geprüft
 const LIEGT_S := 0.6                   # s nach dem Sturz, dann steht er auf
@@ -75,6 +79,8 @@ var _auto_nein := false                # … und hat es dort schon versucht
 var _hinweis := ""
 var _hinweis_t := 0.0
 var _hinweis_satz := false             # … ein ganzer Satz (Kunststücke), ohne «Springt nicht»
+var _auftrag := false                  # Auto-Power hat diesen Sprung bestellt (koennen_start)
+var _dann_gang := false                # nach dem Sprung geht er weiter
 var letzter_sprung := {}               # {art, hoch, weit, hub}: gemessen, zum Anzeigen und Prüfen
 var _auf = null                        # der laufende Versuch aufzustehen
 var _gescheitert := false
@@ -168,14 +174,32 @@ func start_gang(g: String) -> void:
 	gang = g if g in ["gehen", "rennen"] else "gehen"
 	gang_abgleichen()
 	gang_now = gang
+	if zustand in ["springt", "kunst"] and not _auftrag and mode != "gang":
+		_spaeter()                                             # (in the air he cannot walk, and Auto-Power must not plan a way from there)
+		return
 	mode = "gang"
 	seq_name = ""
 	_geste = ""
+	_nicht_bestellt()
+
+
+func _spaeter() -> void:
+	"""a drive command during a jump or a trick ordered by hand: it holds as soon as he stands again"""
+	_dann_gang = true
+	mode = "ablauf"
+	seq_name = _akt_name
+
+
+func _nicht_bestellt() -> void:
+	"""an ordered jump that has not begun is off (one in the air he finishes)"""
 	_vor = ""
+	if zustand != "springt":
+		_auftrag = false
 
 
 func stop() -> void:
 	_kunst_abbruch()
+	_dann_gang = false
 	mode = ""
 	goal = null
 	goal_reached = false
@@ -183,7 +207,7 @@ func stop() -> void:
 	cmd = Vector3.ZERO
 	seq_name = ""
 	_geste = ""
-	_vor = ""
+	_nicht_bestellt()
 	hand = {}
 
 
@@ -231,7 +255,7 @@ func start_ablauf(name: String) -> void:
 	mode = "ablauf"                                        # (he stops first, then he waves or jumps: _gesten, _bestellt)
 	seq_name = name
 	_geste = ""
-	_vor = ""
+	_nicht_bestellt()
 	if kunst or name in SPRUENGE:
 		_vor = name
 		_vor_t = 0.0
@@ -286,6 +310,8 @@ func _ohne_modul() -> void:
 	_sperre = {}
 	_auto_t = 0.0
 	_auto_nein = false
+	_auftrag = false
+	_dann_gang = false
 
 
 func aufstehen_laeuft() -> bool:
@@ -362,6 +388,8 @@ func step(dt: float) -> void:
 
 func _will() -> Vector3:
 	"""the drive command [strafe, forward, turn], from the hand or from the goal"""
+	if _auftrag:                                               # (Auto-Power passes the drive command on: he stands until he jumps)
+		return Vector3.ZERO
 	var want := cmd if mode == "gang" else Vector3.ZERO
 	if goal != null and want == Vector3.ZERO and mode == "gang":
 		want = _plan_goal()
@@ -484,6 +512,41 @@ func _bestellt(dt: float) -> void:
 			_sag(warum)
 
 
+# ---- Können (Auto-Power, Schnittstelle: Kopf von roboter_autopower.gd; alles in den Massen des kleinen Robi) --------------------------
+func hilft_sich_selbst() -> bool:
+	"""true: Auto-Power lenkt ihn nicht um. Nur wenn der Schalter «Springt selbst über Hindernisse» an ist, sonst gilt Auto-Power unverändert"""
+	return springt_selbst
+
+
+func koennen() -> Dictionary:
+	return KANN
+
+
+func koennen_abstand(_art: String, _hindernis: Dictionary) -> float:
+	return KANN_AB
+
+
+func koennen_start(art: String, _hindernis: Dictionary) -> bool:
+	"""he measures the obstacle again himself (roboter_robi_sprung.gd miss) and jumps as soon as he stands calmly"""
+	if not art in ["weit", "drueber"] or not bereit() or zustand != "":
+		return false
+	_vor = "hindernis"
+	_vor_t = 0.0
+	_vor_ruhig = 0.0
+	_hinweis = ""
+	_auftrag = true
+	return true
+
+
+func koennen_laeuft() -> bool:
+	return _auftrag
+
+
+func koennen_bereit() -> bool:
+	"""false: he lies or gets up (by himself)"""
+	return bereit() and zustand == ""
+
+
 func _ist_kunst(name: String) -> bool:
 	return KUNST_R.any(func(e): return e[0] == name)
 
@@ -513,6 +576,7 @@ func _kunst_abbruch() -> void:
 
 func _nein(warum: String, satz := false) -> void:
 	_vor = ""
+	_auftrag = false
 	_sag(warum, satz)
 	if mode == "ablauf":
 		mode = ""
@@ -587,11 +651,13 @@ func _gelandet() -> void:
 		stuerze += 1
 	zustand = ""
 	_akt = null
+	_auftrag = false
 	_soll = Vector3.ZERO
 	_ruhe = 99.0
 	if mode == "ablauf":
-		mode = ""
+		mode = "gang" if _dann_gang else ""
 		seq_name = ""
+	_dann_gang = false
 
 
 func _plan_goal() -> Vector3:

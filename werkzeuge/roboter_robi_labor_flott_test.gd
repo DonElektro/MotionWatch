@@ -4,7 +4,13 @@ extends "roboter_robi_labor_test.gd"
 ## prüfen roboter_robi_rennen_test.gd und roboter_robi_sprung_test.gd. Geprüft wird hier:
 ##   · Rennen (Nr. robi-3): rennt, Kurve, hält, wechselt zum Gehen und zurück, bremst vor einer Wand (auch in der Kurve und bei 2 ×),
 ##     steht nach einem Sturz im Rennen auf; Tempo je Gangart, Regler bis 2.5 m/s nur beim Rennen
-##   · Sprünge: hoch, weit, über Lücke und Balken, nicht gegen eine Wand; «Springt selbst» aus: er bleibt stehen, an: er springt und geht weiter
+##   · Sprünge: hoch, weit, über Lücke und Balken, nicht gegen eine Wand; Power-Mode im Sprung umschalten bricht ihn nicht ab
+##   · Lücke und Balken, «Springt selbst» und Auto-Power aus: ohne roboter_autopower.gd bleibt er davor stehen, mit ihr geht er aussen herum
+##     oder bleibt stehen; nie hinein, nie ein Sprung. Taste «Über das Hindernis» vor der Kante: hinüber. «Springt selbst» an: er springt
+##   · hilft_sich_selbst() ist nur mit dem Schalter «Springt selbst» true; aus: Auto-Power gilt unverändert, auch mitten im Sprung.
+##     Vorwärts gehalten während des Sprungs: er springt fertig, dann geht er weiter, Auto-Power mischt sich in der Luft nicht ein
+##   · Auto-Power an (nur wenn es roboter_autopower.gd gibt, sonst sagt der Test, dass er das überspringt): Lücke und Balken quer über die
+##     ganze Bahn: Power an, hinüber, Power aus, weiter bis zum Ziel, auch bei 2 ×; zu breit: er bleibt stehen
 ##   cd simulator3d && <godot> --headless --fixed-fps 120 --path . -s "$PWD/../werkzeuge/roboter_robi_labor_flott_test.gd" [-- --nur Wand]
 ## Ende: «RoboterRobiLaborFlott-Test OK» oder «SCRIPT ERROR: RoboterRobiLaborFlott-Test: …» (Exit-Code 0 / 1).
 
@@ -16,6 +22,7 @@ func _plan() -> void:
 	_oeffnen()
 	_plan_rennen()
 	_plan_sprung()
+	_plan_auto(1.0)
 	dran("Power hoch", 7.0, func():
 		neu()
 		lab.control({"do": "power", "on": true})
@@ -39,6 +46,8 @@ func _plan() -> void:
 			neu()
 			lab.start_ablauf("weitsprung"), func():
 			check("%d ×: Weitsprung" % int(g), steht() and weg().x > 0.85 * g and b.letzter_sprung.has("weit"), "%.2f m, %s" % [weg().x, str(b.werte())]))
+		if g == 2.0:
+			_plan_auto(g)
 
 
 func aufrecht() -> bool:
@@ -82,10 +91,10 @@ func mauer(x: float, hoch := 2.5, z := 0.0, breit := 4.0) -> void:
 	merk["mauer"] = sb
 
 
-func vor(k: String) -> void:
-	"""he walks towards the test lane k"""
+func vor(k: String, ab := -0.9) -> void:
+	"""he walks towards the test lane k, from «ab» (m) after its beginning"""
 	neu()
-	m.root_xf = Transform3D(Basis(), Vector3(GEL.lane_x(k) - 0.9, 0, float(GEL.SPUREN[k])))
+	m.root_xf = Transform3D(Basis(), Vector3(GEL.lane_x(k) + ab, 0, float(GEL.SPUREN[k])))
 	lab.reset()
 	b.tempo = 0.4
 	lab.control({"do": "gang", "name": "gehen", "drive": 1.0, "strafe": 0.0, "turn": 0.0})
@@ -176,18 +185,141 @@ func _plan_sprung() -> void:
 		lab.start_ablauf("weitsprung"), func():
 		check("Wand: kein Weitsprung", steht() and b.letzter_sprung.is_empty() and lab.pro_seiten.zusatz_text().contains("Wand"), lab.pro_seiten.zusatz_text())
 		merk["mauer"].free())
-	for k in ["luecke_breit", "balken"]:
-		dran("Hindernis " + k, 18.0, func():
-			b.springt_selbst = false
-			vor(k), func():
-			check("«%s», Schalter aus: er bleibt davor stehen; auf Tastendruck springt er hinüber" % k, merk.get("stand", false) and steht() and b.letzter_sprung.get("art", "") == "hindernis" and m.com().x > GEL.lane_x(k) + (0.7 if k == "balken" else 0.95), "x %.2f, %s" % [m.com().x, str(b.werte())]), func(_dt): if jt > 9.0 and not merk.has("j"):
+	dran("Power im Sprung", 7.0, func():
+		neu()
+		b.letzter_sprung = {}
+		merk["st"] = b.stuerze
+		lab.start_ablauf("weitsprung"), func():
+		check("Power-Mode mitten im Sprung ein und aus: er springt fertig und steht", merk.get("n", 0) == 2 and not merk.has("auto_aus") and steht() and not lab.power and b.stuerze == int(merk["st"]) and float(b.letzter_sprung.get("weit", 0.0)) > 0.85, "%d × umgeschaltet, %s" % [merk.get("n", 0), str(b.letzter_sprung)]), func(_dt):
+		_hindernis_tick()
+		if b.zustand == "springt" and (int(merk.get("n", 0)) == 0 and b._akt.teil == "stoss" or int(merk.get("n", 0)) == 1 and b._akt.teil == "luft"):
+			merk["n"] = int(merk.get("n", 0)) + 1
+			lab.set_power(not lab.power))
+	dran("Power gehalten", 9.0, func():
+		vor("luecke_breit", GEL.HINDERNIS_AB - 0.33)
+		lab.control({"do": "stop"})
+		b.springt_selbst = false
+		b.letzter_sprung = {}
+		merk["st"] = b.stuerze, func():
+		taste(KEY_W, false)
+		check("Vorwärts gehalten während des Sprungs: er springt fertig und geht danach weiter", merk.get("w", false) and steht() and b.stuerze == int(merk["st"]) and str(b.letzter_sprung.get("art", "")) == "hindernis" and b.mode == "gang" and m.com().x > GEL.lane_x("luecke_breit") + 1.3, "x %.2f, %s, %s" % [m.com().x, b.mode, str(b.werte())])
+		if auto_da():
+			check("… und Auto-Power plant in der Luft nichts", merk.get("frei", true) and lab.auto.umwege == int(merk["u"]), "%d Umwege" % (lab.auto.umwege - int(merk["u"]))), func(_dt):
+		if jt > 1.0 and not merk.has("j"):
 			merk["j"] = true
-			merk["stand"] = b.zustand == "" and str(b.b.grund) != "" and m.com().x < GEL.lane_x(k) + 0.5
+			merk["u"] = lab.auto.umwege if auto_da() else 0
+			lab.pro_seiten.aktion("hindernis")
+		if b.zustand == "springt":
+			if not merk.has("w"):
+				merk["w"] = true
+				taste(KEY_W, true)
+			merk["frei"] = merk.get("frei", true) and (not auto_da() or lab.auto.zustand == "frei"))
+	for k in ["luecke_breit", "balken"]:
+		var kante: float = GEL.lane_x(k) + GEL.HINDERNIS_AB
+		dran("Hindernis " + k, 60.0, func():
+			b.springt_selbst = false
+			vor(k)
 			b.letzter_sprung = {}
+			merk["st"] = b.stuerze, func():
+			var stand: bool = b.zustand == "" and m.com().x < kante and (str(b.b.grund) != "" or auto_da() and lab.auto.zustand == "steht")
+			var herum: bool = auto_da() and merk.get("herum", false) and m.com().x > kante + 0.6
+			check("«%s», Schalter aus: er %s, springt nicht, fällt nicht" % [k, "geht aussen herum" if herum else "bleibt davor stehen"], (stand or herum) and steht() and b.letzter_sprung.is_empty() and not merk.has("sprang") and not lab.power
+					and b.stuerze == int(merk["st"]) and merk["tief"] > 0.7 and not merk.has("auto_aus"), "x %.2f in %.0f s, Becken nie unter %.2f m, %s" % [m.com().x, jt, merk["tief"], str(b.werte())]), func(_dt):
+			_hindernis_tick()
+			if absf(m.com().x - kante) < 0.2 and absf(m.com().z - float(GEL.SPUREN[k])) > 0.9:
+				merk["herum"] = true
+			if jt > 9.0 and not auto_da() or m.com().x > kante + 1.0:
+				job["dauer"] = minf(float(job["dauer"]), jt))
+		dran("Taste " + k, 9.0, func():
+			b.springt_selbst = false
+			if auto_da():                                          # (sonst steht er schon davor, vom Weg eben: auch das muss gehen)
+				vor(k, GEL.HINDERNIS_AB - 0.33)
+				lab.control({"do": "stop"})
+			b.letzter_sprung = {}
+			merk["st"] = b.stuerze
+			merk["davor"] = m.com().x < kante, func():
+			check("«%s», Schalter aus: auf Tastendruck springt er hinüber" % k, merk["davor"] and steht() and b.stuerze == int(merk["st"]) and b.letzter_sprung.get("art", "") == "hindernis" and m.com().x > kante + (0.2 if k == "balken" else 0.45), "x %.2f, %s" % [m.com().x, str(b.werte())]), func(_dt): if jt > 1.0 and not merk.has("j"):
+			merk["j"] = true
 			lab.pro_seiten.aktion("hindernis"))
 		dran("Springt selbst " + k, 16.0, func():
 			vor(k)
 			b.letzter_sprung = {}
 			(lab.pro_seiten._w["springt_selbst"] as CheckButton).button_pressed = true, func():
-			check("«%s», Schalter an: er springt selbst und geht dahinter weiter" % k, b.springt_selbst and steht() and str(b.letzter_sprung.get("art", "")) == "hindernis" and m.com().x > GEL.lane_x(k) + 1.4, "x %.2f, %s" % [m.com().x, str(b.werte())])
+			check("«%s», Schalter an: er springt selbst und geht dahinter weiter" % k, b.springt_selbst and b.hilft_sich_selbst() and steht() and str(b.letzter_sprung.get("art", "")) == "hindernis" and m.com().x > GEL.lane_x(k) + 1.4, "x %.2f, %s%s" % [m.com().x, str(b.werte()), "" if not auto_da() or not lab.auto.greift_ein() else ", Auto-Power lenkt ihn trotzdem um: roboter_autopower.gd greift_ein() fragt hilft_sich_selbst() nicht"])
 			(lab.pro_seiten._w["springt_selbst"] as CheckButton).button_pressed = false)
+
+
+# ---- Auto-Power (roboter_autopower.gd, Schnittstelle «Können») --------------------------------------------------------------------------
+func auto_da() -> bool:
+	return lab.get("auto") != null
+
+
+func _hindernis_tick() -> void:
+	if b.hilft_sich_selbst() or auto_da() and not lab.auto.greift_ein():      # (Schalter aus: Auto-Power gilt immer, auch im Sprung)
+		merk["auto_aus"] = true
+	merk["tief"] = minf(float(merk.get("tief", 9.0)), m.body_xf().origin.y / m.g)
+	if b.zustand == "springt":
+		merk["sprang"] = true
+		merk["ohne"] = merk.get("ohne", false) or not lab.power
+
+
+func bahn(z: float, art: String, a: float, d: float) -> void:
+	"""eine eigene Bahn, 3 m breit, ohne Boden daneben (kein Umweg): ein Graben a m breit oder ein Balken a m hoch, d m dick; Kante bei x = 0"""
+	for q in ([[-6.0, 0.0, -0.5, 0.0], [a, 8.0, -0.5, 0.0]] if art == "weit" else [[-6.0, 8.0, -0.5, 0.0], [0.0, d, 0.0, a]]):
+		var sb := StaticBody3D.new()
+		sb.collision_layer = m.LAYER_GELAENDE
+		var cs := CollisionShape3D.new()
+		var bx := BoxShape3D.new()
+		bx.size = Vector3(q[1] - q[0], q[3] - q[2], 3.0) * m.g
+		cs.shape = bx
+		sb.add_child(cs)
+		sb.position = Vector3(q[0] + q[1], q[2] + q[3], 0) * 0.5 * m.g + Vector3(0, 0, z)
+		m.get_parent().add_child(sb)
+		merk["bahn"] = merk.get("bahn", []) + [sb]
+
+
+func _plan_auto(g: float) -> void:
+	# [Art, Breite oder Höhe, Dicke, mit Ziel, springt er?]
+	for q in [["weit", 0.50, 0.0, false, true], ["drueber", 0.24, 0.12, true, true], ["weit", 0.80, 0.0, false, false]]:
+		var was: String = "%d ×, %s" % [int(g), "Lücke %d cm" % int(q[1] * 100) if q[0] == "weit" else "Balken %d cm" % int(q[1] * 100)]
+		dran("Auto-Power " + was, 40.0 * sqrt(g), func():
+			if not auto_da():
+				print("  --   übersprungen, roboter_autopower.gd fehlt hier: Auto-Power, " + was)
+				job["dauer"] = 0.0
+				return
+			b.springt_selbst = false
+			lab.stop_all()
+			lab.set_power(false)
+			bahn(60.0, q[0], q[1], q[2])
+			lab.set_autopower(true)
+			m.root_xf = Transform3D(Basis(Vector3.UP, 0.08), Vector3(-1.4 * g, 0, 60.0))
+			lab.reset()
+			b.tempo = 0.4
+			b.letzter_sprung = {}
+			merk["st"] = b.stuerze
+			merk["n"] = lab.auto.mit_power
+			if q[3]:
+				lab.control({"do": "goal", "pos": [1.8 * g, 0, 60.0]})
+			else:
+				lab.control({"do": "gang", "name": "gehen", "drive": 1.0, "strafe": 0.0, "turn": 0.0}), func():
+			if not auto_da():
+				return
+			var x: float = m.com().x / g
+			var info := "x %.2f in %.0f s, %d × Power, Becken nie unter %.2f m, %s, %s" % [x, jt, lab.auto.mit_power - int(merk["n"]), merk["tief"], lab.auto.zustand, str(b.werte())]
+			if q[4]:
+				check("Auto-Power an, %s ganz quer: mit Power hinüber, Power aus, weiter" % was, x > 1.4 and steht() and merk.get("sprang", false) and not merk["ohne"] and not merk.has("auto_aus") and not lab.power and lab.auto.mit_power == int(merk["n"]) + 1 and b.stuerze == int(merk["st"])
+						and str(b.letzter_sprung.get("art", "")) == "hindernis" and lab.auto.zustand == "frei" and (not q[3] or b.goal_reached), info)
+			else:
+				check("Auto-Power an, %s ganz quer, zu viel für ihn: er bleibt davor stehen und sagt es" % was, x < 0.0 and steht() and not merk.has("sprang") and not lab.power and lab.auto.zustand == "steht" and lab._move_text().contains(lab.auto.text()) and b.stuerze == int(merk["st"]), info)
+			lab.set_autopower(false)
+			lab.stop_all()
+			for k in merk["bahn"]:
+				k.free()
+			m.root_xf = lab.starts["start"]
+			lab.reset(), func(_dt):
+			if not auto_da():
+				return
+			_hindernis_tick()
+			if (b.goal_reached if q[3] else m.com().x > 1.5 * g) or lab.auto.zustand == "steht":
+				merk["da"] = float(merk.get("da", jt))
+				job["dauer"] = minf(float(job["dauer"]), float(merk["da"]) + 0.5))
