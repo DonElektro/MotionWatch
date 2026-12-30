@@ -455,6 +455,7 @@ func _physics_process(dt: float) -> void:
 	if last != null and _pause <= 0.0:
 		last.schritt(rahmen().basis, traeger().linear_velocity, dt)
 		if last.verloren():
+			last.fester()
 			zurueck_gut(T.t("Die Ladung ist umgekippt.") if last.zustand == "gekippt" else T.t("Die Ladung ist heruntergefallen."))
 		elif last.heil <= 0.0:
 			_gut["heil"] = 1.0
@@ -587,6 +588,8 @@ func _werten(dt: float) -> void:
 		return
 	if _s > float(_gut["s"]) + (12.0 if auf_steg() else GUT_M) and neben < 10.0 and auf > 0.9 and fest:
 		_gut = {"s": _s, "xf": _stelle(_s) if auf_steg() else Transform3D(r.richtung_basis(), hl.bt.WG(r.tal_pos().x, r.tal_pos().z)), "heil": last.heil if last != null else 1.0}
+		if last != null:
+			last.lockerer()
 		anzeige.gute_stelle()
 	var p: Vector3 = r.tal_pos()
 	var nah: bool = Vector2(p.x, p.z).distance_to(_ziel) < (2.0 if _ziel_h < INF else DA) + r.laenge() * 0.5

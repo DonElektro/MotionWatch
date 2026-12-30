@@ -70069,24 +70069,6 @@
   "it": "Ospizio al passo, 60 kg di legna su per la strada del passo",
   "rm": "Ospizi sin il pass, 60 kg laina si per la via dal pass"
  },
- "jeder andere": {
-  "en": "any other",
-  "fr": "tous les autres",
-  "it": "tutti gli altri",
-  "rm": "mintga auter"
- },
- "jeder andere, aber schwieriger": {
-  "en": "any other, but harder",
-  "fr": "tous les autres, mais plus difficile",
-  "it": "tutti gli altri, ma più difficile",
-  "rm": "mintga auter, ma pli difficil"
- },
- "jeder andere, das Holz rutscht leichter": {
-  "en": "any other, the wood slips more easily",
-  "fr": "tous les autres, le bois glisse plus vite",
-  "it": "tutti gli altri, la legna scivola più facilmente",
-  "rm": "mintga auter, la laina sglischa pli tgunsch"
- },
  "jeder, der über Steine kommt": {
   "en": "any that can cross rocks",
   "fr": "tous ceux qui passent les pierres",
@@ -70260,5 +70242,23 @@
   "fr": "✓ Réussi, tu peux la refaire.",
   "it": "✓ Fatto, puoi rifarlo.",
   "rm": "✓ Ademplì, ti pos la far anc ina giada."
+ },
+ "andere langsamer, mit 2 oder 3 Segmenten kaum": {
+  "en": "others more slowly, hardly with 2 or 3 segments",
+  "fr": "les autres plus lentement, à peine avec 2 ou 3 segments",
+  "it": "gli altri più lentamente, a malapena con 2 o 3 segmenti",
+  "rm": "auters pli plaun, strusch cun 2 u 3 segments"
+ },
+ "andere, aber langsamer": {
+  "en": "others, but slower",
+  "fr": "les autres, mais plus lentement",
+  "it": "gli altri, ma più lentamente",
+  "rm": "auters, ma pli plaun"
+ },
+ "andere, aber das Holz rutscht leichter": {
+  "en": "others, but the wood slips more easily",
+  "fr": "les autres, mais le bois glisse plus vite",
+  "it": "gli altri, ma la legna scivola più facilmente",
+  "rm": "auters, ma la laina sglischa pli tgunsch"
  }
 }

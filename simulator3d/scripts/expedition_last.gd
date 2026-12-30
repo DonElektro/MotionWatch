@@ -23,6 +23,7 @@ var art := "brot"                      # brot | holz
 var v := Vector2.ZERO                  # Verschiebung (vorne, rechts) in m bei Massstab 1
 var tempo := Vector2.ZERO
 var heil := 1.0
+var halt := 1.0                        # nach einem Verlust fester gezurrt (×), an der nächsten guten Stelle wieder lockerer
 var zustand := "fest"                  # fest | rutscht | gefallen | gekippt
 var schraeg := 0.0                     # quer / senkrecht, geglättet (Anzeige: 0 … KIPP)
 var _kipp_t := 0.0
@@ -123,12 +124,12 @@ func schritt(rahmen: Basis, geschw: Vector3, dt: float) -> void:
 		heil = maxf(0.0, heil - (stoss - STOSS) * 0.02 * dt / GLATT)
 	var k := quer.length() / druck if druck > 0.5 else 9.0
 	schraeg = lerpf(schraeg, minf(k, 2.0), clampf(dt * 6.0, 0.0, 1.0))
-	_kipp_t = _kipp_t + dt if k > KIPP else maxf(0.0, _kipp_t - dt * 2.0)
+	_kipp_t = _kipp_t + dt if k > KIPP * halt else maxf(0.0, _kipp_t - dt * 2.0)
 	if _kipp_t > KIPP_S:
 		zustand = "gekippt"
 		return
-	var zug := quer - v * GURT
-	var haft := HAFT * maxf(druck, 0.0)
+	var zug := quer - v * GURT * halt
+	var haft := HAFT * halt * maxf(druck, 0.0)
 	if tempo.length() < 0.01 and zug.length() <= haft:
 		tempo = Vector2.ZERO
 		zustand = "fest"
@@ -154,3 +155,12 @@ func zeigen(rahmen: Transform3D, platz: Vector3, mass: float) -> void:
 	elif zustand == "gefallen":
 		loc += Vector3(v.x, -0.4, v.y).normalized() * 0.35 * mass
 	global_transform = Transform3D(n * Basis.from_scale(Vector3.ONE * mass), rahmen.origin + b * loc)
+
+
+func fester() -> void:
+	"""ist die Ladung verloren gegangen, hält sie beim nächsten Mal besser: so kommt mit Geduld jeder Roboter ans Ziel"""
+	halt = minf(halt * 1.35, 4.0)
+
+
+func lockerer() -> void:
+	halt = maxf(halt * 0.85, 1.0)

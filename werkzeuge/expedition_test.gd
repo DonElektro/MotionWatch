@@ -96,6 +96,11 @@ func _ladung() -> void:
 		l.free()
 	var h = _last_lauf(0.0, 2.0, 5.0)
 	ok("harte Stösse kosten (%.2f)" % h.heil, h.heil < 0.98)
+	h.fester()
+	h.neu()
+	for i in range(36):
+		h.schritt(Basis(Vector3.RIGHT, deg_to_rad(33.0)), Vector3.ZERO, 1.0 / 120.0)
+	ok("nach einem Verlust hält sie besser", h.zustand == "fest" and h.halt > 1.3)
 	h.free()
 
 
