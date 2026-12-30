@@ -216,3 +216,6 @@ Auf der Seite «Regeln», freigegeben, Nr. haupt-138 (7.2). Der Haupt-Chat führ
 
 ## 123 · 30.12.2026, 18:39 · STAND: MoveEye 5.46.0 veröffentlicht
 Freigegeben, Nr. haupt-140, main 6c51369f. Zentrale: bitte `versionen`, `todos` und «Als Nächstes» nachführen, zwei neue Tests stehen in `haupt/STATUS.md`. Der Bereich «Bauen» und das Gehäuse sind unverändert.
+
+## 124 · 30.12.2026, 18:55 · FRAGE für den Besitzer, eilt nicht (Berater bitte mitnehmen)
+Zu sim-73 und sim-74: Pi-Claude soll 13 freie Modelle herunterladen, hat dafür aber eine eingebaute Sperre. **Einfachste Lösung:** Der Besitzer lädt die Dateien selbst am Laptop herunter und legt sie dem Simulator-Chat bei, rund 10 Min. **Andere Möglichkeit:** Er erlaubt Pi-Claude diesen einen Download ausdrücklich, nur von dieser einen Seite. Gebraucht werden sie erst nach sim-72.
