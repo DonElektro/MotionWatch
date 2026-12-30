@@ -1,10 +1,10 @@
-Zeit: 30.12. 22:20
+Zeit: 30.12. 22:57
 Teil: Schönere Gebäude
-Ampel: 🟢
-Prozent: 65
-Macht gerade: Türen, Leute und begehbare Räume, Probe-Einbau und Tests
-Fertig: Bau 31.12. 00:00–03:00, Unsicherheit gross, danach Einbau auf dem Stand von sim-68
-Assistenten: 2
+Ampel: 🟡
+Prozent: 80
+Macht gerade: Tests am Probe-Einbau, wartet auf das FERTIG von sim-68
+Fertig: 2 bis 4 Std. nach dem FERTIG von sim-68, Unsicherheit mittel
+Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6

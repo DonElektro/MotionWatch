@@ -32,3 +32,10 @@ Beginnt der Reihe nach, sobald die Gebäude (haeuser-1) fertig sind. Bis dahin w
 Der Eintrag verweist auf Einzelheiten einer früheren Fassung, die «weiter gelten». Diese Fassung steht nicht in `freigaben`, ich kenne sie nicht. Bitte vor dem Beginn dort nachtragen lassen, wo der Wortlaut hingehört (Zentrale).
 - A) Einzelheiten nachtragen (Empfehlung) · B) es gilt nur, was im Eintrag steht.
 - Dazu: Der Eintrag ersetzt sim-73. Bitte dem Simulator-Chat sagen, damit niemand doppelt baut.
+
+## 8 · 30.12.2026, 22:57 · STAND: Gebäude fertig gebaut, wartet auf sim-68
+`wip-haeuser-probe` 4f27fa6: alle Gebäude, drei begehbar mit Türen und Leuten, probeweise angeschlossen auf main 6c51369. AN.md bis Nr. 5 und der Nachtrag zu haeuser-3 sind gelesen.
+- Zeilen in fremden Dateien: `bib_objekte.gd` (const, `add()`), `geo.gd` (preload, `_building()`, `_finish_buildings()`), `scenes.gd` (preload, Ende von `hut()`). Nichts entfernt.
+- Tests, die Hindernisse, Höhen, Zufallsfolge und Türsensor zeigen: `haeuser_test.gd`, `haeuser_orte_test.gd`, dazu `haeuser_begehbar_test.gd`.
+- Ungeprüft: echte Grafikkarte, Pi, Handy, Browser-Paket, der Rest der betroffenen Tests. In Werkzeug-Bildern ohne Grafikkarte war ein Haus innen zeitweise einfarbig blau, im Hauptfenster nie, Ursache offen.
+Sobald sim-68 FERTIG ist, folgen Mischen, Vorlauf und Browser-Paket.
