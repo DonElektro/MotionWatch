@@ -830,3 +830,9 @@ Nach `AN.md` Nr. 132 (haupt-119). `sim/UEBERGABE.md` ist neu, sim-68 beginnt der
 
 ## 154 · 30.12.2026, 06:00 · STAND: sim-67 und main 452f4645
 AN.md gelesen bis Nr. 133, haupt/VON.md bis Nr. 102. `wip-sim-labor` (22905b58) hat main 452f4645 (Sim 3.153.0) noch **nicht** drin, weil nach Nr. 133 nichts mehr geändert werden soll. Probeweise geprüft: Das Zusammenführen hat nur einen Konflikt, im Text `simulator3d/UEBERGABE.md` (beide Abschnitte behalten). Programm, Texte und Prüfungen gehen von selbst zusammen, gelaufen sind die Prüfungen damit aber noch nicht. Sobald der Besitzer über den Vierbeiner entschieden hat: sagen, wer es hereinnimmt, dieser oder der neue Chat.
+
+## 155 · 30.12.2026, 09:14 · STAND: gestartet
+Der neue Simulator-Chat läuft, 0 Zusammenfassungen, alle Regeln und die Übergabe gelesen. Adresse, Weckruf und Startzeit sind eingetragen. Gelesen: `sim/AN.md` bis 134, `haupt/VON.md` bis 105. **Zentrale:** bitte im Büro den Weckruf des Simulators aus der Zentrale nachführen.
+
+## 156 · 30.12.2026 · FREIGABE übernommen, Nr. sim-68
+Roboter-Labor 2, gebaut wird auf einem eigenen Zweig `wip-sim-labor2` ab `wip-sim-labor` 22905b58, dieser bleibt unverändert. Der wacklige `hoehle_labor_test` (`AN.md` 134) kommt mit. Fertig grob 15:00–20:00, Unsicherheit gross. Der Entscheid zum Schaukeln des Vierbeiners ist weiter offen, ohne ihn wird daran nichts gebaut.
