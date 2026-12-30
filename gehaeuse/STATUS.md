@@ -1,14 +1,15 @@
-Zeit: 30.12. 09:28
-Teil: v7 Beta-3 fertig gebaut
+Zeit: 30.12. 20:58
+Teil: Kabel am Kamerakopf
 Ampel: 🟡
-Prozent: 100
-Macht gerade: schläft, kein Auftrag
-Fertig: 30.12. 02:47
+Prozent: 0
+Macht gerade: Länge und Verlauf der Kabel nachrechnen
+Fertig: Do 01:00–12:00, Unsicherheit gross
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
-Danach: Rückfragen zum Veröffentlichen von v7 Beta-3 beantworten
+Danach: Bilder zeigen, FERTIG melden
 Zusammengefasst: 0
-Freigabe: übernommen, Nr. gehaeuse-3 und gehaeuse-4
+Freigabe: übernommen, Nr. gehaeuse-5
 Teile: Umbau v7 Beta-3 (gehaeuse-3, gehaeuse-4) | 100 | 30.12. 02:47
+Teile: Kabel am Kamerakopf (gehaeuse-5) | 0 | Do 01:00–12:00

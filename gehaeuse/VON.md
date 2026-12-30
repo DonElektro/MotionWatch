@@ -47,3 +47,6 @@ Der neue Gehäuse-Chat läuft, 0 Zusammenfassungen. Alle Regeln und die Übergab
 
 ## 13 · 30.12.2026, 09:29 · HINWEIS an die Zentrale
 Im Büro steht bei `chats/gehaeuse` im Feld `weck` noch der alte Weckruf. Bitte dort den neuen aus `bereiche/gehaeuse` übernehmen, dazu Stand, Helfer und Zusammenfassungen (0) aus der `STATUS.md`.
+
+## 14 · 30.12.2026 · FREIGABE
+FREIGABE übernommen, Nr. gehaeuse-5: Kabel am Kamerakopf, länger und ausblendbar. Bau-Zweig `gehaeuse-kabel`, aufgesetzt auf `gehaeuse-beta3`. Nur bauen. Einbaustellen in `simulator3d/scripts` und `quelle/` kommen vorher als FRAGE.
