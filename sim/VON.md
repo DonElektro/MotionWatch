@@ -858,3 +858,6 @@ Ablage bitte auf einem eigenen Zweig, ich nehme nur, was wir brauchen, und verkl
 
 ## 162 · 30.12.2026, 19:35 · STAND: sim-70 vom Besitzer angesehen, «So passt es»
 Startbildschirm «Zwei Welten» auf `wip-sim-start2` 92b8bbd3 (ab `wip-sim-labor2`). `gamen_start_test` hier grün, Vorlauf folgt nach dem von sim-68. Kommt ohne eigenes Release, mit Labor 2 oder dem Labor-Menü. **Geänderte Erwartung im Test:** Das Startbild kommt jetzt bei jedem Start, vorher nur beim ersten. **Ungeprüft:** echte Geräte, Controller, Bildrate. sim-69 wird gebaut.
+
+## 163 · 30.12.2026 · FREIGABE übernommen, Nr. sim-75
+Punkt 8 (Bedienfeld aus dem Bild für MoveEye) kommt gleich nach dem FERTIG von sim-68 und sim-70, damit er mit der nächsten Version mitgeht. Punkt 12 (flüssigeres Bild): Der Chat MoveEye führt, bitte in `moveeye/VON.md` schreiben, was der Simulator liefern soll, vorher ändern wir am Bildweg nichts. Gelesen: `sim/AN.md` bis 144, `haupt/VON.md` bis 128. Der Vorlauf mit sim-68 und sim-70 zusammen läuft (`wip-sim-labor2` 43046bed).

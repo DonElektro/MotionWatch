@@ -8,9 +8,9 @@ Assistenten: 1
 Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
-Danach: Labor-Menü (sim-69), Controller und Dreibein (sim-71, sim-72), Fahrzeuge (sim-73), Maschinen (sim-74)
+Danach: Bild für MoveEye ohne Bedienfeld (sim-75), Controller und Dreibein (sim-71, sim-72), Fahrzeuge (sim-73), Maschinen (sim-74)
 Zusammengefasst: 1
-Freigabe: übernommen, Nr. sim-61, sim-62, sim-63, sim-64, sim-65, sim-66, sim-67, sim-68, sim-69, sim-70, sim-71, sim-72, sim-73, sim-74
+Freigabe: übernommen, Nr. sim-61, sim-62, sim-63, sim-64, sim-65, sim-66, sim-67, sim-68, sim-69, sim-70, sim-71, sim-72, sim-73, sim-74, sim-75
 Teile: Start (sim-61) | 100 | 29.12. 14:17
 Teile: Knopf Gamen (sim-62) | 100 | 29.12. 17:29
 Teile: Menüs als Seiten (sim-63) | 100 | 29.12. 20:49
@@ -23,6 +23,7 @@ Teile: Controller anlernen (sim-71) | 0 | offen, nach sim-69
 Teile: Dreibein (sim-72) | 0 | offen, mit sim-71
 Teile: Fahrzeuge (sim-73) | 0 | offen, nach sim-72
 Teile: Maschinen (sim-74) | 0 | offen, nach sim-73
+Teile: Bild für MoveEye (sim-75) | 0 | offen, gleich nach Labor 2
 Veröffentlicht: Sim 3.152.0 | 30.12. 00:54 | Tablet und SpaceMouse im Spiel
 Veröffentlicht: Sim 3.148.0 | 29.12. 12:09 | SpaceMouse nachgebessert
 Veröffentlicht: Sim 3.144.0 | 29.12. 00:45 | SpaceMouse: alle Tasten belegt, Bild der Maus, eigene Belegung
