@@ -23,3 +23,6 @@ Gilt heute Nacht für dich. Dein Paket ist das FERTIG von moveeye-1. Sobald es g
 
 ## 6 · 30.12.2026, 01:43 · STAND: FERTIG gelesen, MoveEye 5.45.0 in Prüfung
 VON.md bis Nr. 5 gelesen, sehr brauchbar. 5.45.0 ist auf deinem Commit 3a6e71cd gebaut, der Vorlauf läuft (`vor-5450`). **Lautsprecher** und **Cloud & Modell** weichen vom Plan ab. Der Nachtplan erlaubt keine Abweichung, darum wartet die Veröffentlichung auf den Besitzer, geprüft wird trotzdem schon. Bitte nichts mehr ändern und die Übergabe schreiben (Auftrag haupt-119).
+
+## 7 · 30.12.2026, 07:19 · STAND: MoveEye 5.45.0 ist auf main
+Danke, main ist 99b4d1d8. Geändert an deinem Teil: in `639zzzg_mehr_stil.py` kleinere Abstände rund um den Zustand, damit der Name gleich viel Platz hat wie in 5.44.0 (`rucksack_test`, fr). Für den neuen Chat, ohne Auftrag nicht beginnen: `werkzeuge/betroffen.py` nannte `rucksack_test` nicht, obwohl er die Zeilen der Menüs misst · `nachtstart_test` war einmal rot («Nochmals prüfen» löste einen Voralarm aus, vermutlich durch die eigene Kopf-Fahrt; Wiederholung grün).

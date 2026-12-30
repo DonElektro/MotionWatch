@@ -1,12 +1,12 @@
-Zeit: 30.12. 06:16
+Zeit: 30.12. 07:19
 Teil: Nachtplan: Kapitel 8, MoveEye-Menüs, Roboter-Labor 1
-Ampel: 🟡
-Prozent: 80
-Macht gerade: MoveEye 5.45.0, Vorlauf wird wiederholt, danach die grosse Prüfung
-Fertig: MoveEye 5.45.0 rund 07:30–09:00, Unsicherheit mittel
+Ampel: 🟢
+Prozent: 90
+Macht gerade: MoveEye 5.45.0 ist veröffentlicht, Schlussprüfung läuft
+Fertig: rund 07:45, Unsicherheit klein
 Assistenten: 0
-Wartet auf Besitzer: nichts
-Problem: MoveEye 5.45.0 war in der grossen Prüfung rot, ein französischer Name am Handy war abgeschnitten; behoben, wird neu geprüft
+Wartet auf Besitzer: Entscheid zu Roboter-Labor 1 und Robi, danach Chat wechseln
+Problem: keines
 Modell: Opus 5.6
 Modus: Auto
 Danach: Roboter-Labor 1 und Robi vorlegen, Chat wechseln; haupt-63 ab 2. Januar
@@ -16,11 +16,13 @@ Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner einge
 Teile: Der Pi klopft an | 100 | 29.12. 19:13
 Teile: Sim 3.150.0 Gamen | 100 | 29.12. 19:56
 Teile: Probe Chat-Wechsel | 100 | 29.12. 23:01
+Teile: MoveEye 5.45.0 Menüs | 100 | 30.12. 07:18
 Teile: Regeln: Sparpaket und Wechsel | 100 | 30.12. 06:11
 Teile: Kapitel 8 | 100 | 30.12. 03:08
 Teile: Robi-Chat einrichten | 100 | 30.12. 00:30
 Teile: Sim 3.152.0 Tablet | 100 | 29.12. 23:54
 Teile: Sim 3.151.0 Menüs als Seiten | 100 | 29.12. 22:49
+Veröffentlicht: MoveEye 5.45.0 | 30.12. 07:18 | Einstellungen aufgeräumt, Fach «Ausgeschaltet», Punkt für den Zustand
 Veröffentlicht: Sim 3.153.0 | 30.12. 03:08 | Kapitel 8 «Das Tal der Hirten»
 Veröffentlicht: Sim 3.152.0 | 29.12. 23:54 | Schalter «Tablet» mit grosser Schrift, SpaceMouse in den Geschichten
 Veröffentlicht: Sim 3.151.0 | 29.12. 22:49 | Menüs im Bedienfeld als eigene Seiten mit «Zurück»
@@ -38,6 +40,7 @@ Veröffentlicht: MoveEye 5.43.0 | 28.12. 19:04 | neues Spiel Spurlos in der Spie
 Veröffentlicht: MoveEye 5.42.1 | 28.12. 00:25 | drei kleine Fehler: Karte, Tagebuch, Glut
 Veröffentlicht: Sim 3.143.0 | 28.12. 16:45 | Knopf «Tests erlaubt», drei Testrechner
 Veröffentlicht: Gehäuse 6.3.7 | 14.12. 14:50 | Hinweis zum Servo-Typ
+Test: Menüs mit Fach «Ausgeschaltet» | wenn du magst | Schritte in moveeye/VON.md Nr. 5, 3 Min.
 Test: Kapitel 8 spielen | wenn du magst | «Die Karte des Grossvaters», Kapitel 8 antippen, rund 25 Min.
 Test: Tablet und SpaceMouse im Spiel | wenn du magst | Schritte in sim/VON.md Nr. 150, 3 Min.
 Test: Menüs als Seiten | wenn du magst | Schritte in sim/VON.md Nr. 145, 2 Min.

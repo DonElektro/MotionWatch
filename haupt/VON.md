@@ -128,3 +128,6 @@ Die Seite «Regeln» ist neu (haupt-112, haupt-114, haupt-118, haupt-119, haupt-
 - **2.5:** Erledigtes im eigenen Fach nach 1 Tag entfernen, Offenes und Einträge mit Testschritten behalten.
 - **9.2:** Pi nur vorschlagen, wenn er klar besser ist.
 **Zentrale:** bitte an Toolbox, Spiele, Berater und Gus & Co weitergeben, sobald der Besitzer dort schreibt.
+
+## 104 · 30.12.2026, 07:19 · VERÖFFENTLICHT: MoveEye 5.45.0
+Freigegeben, Nr. haupt-121. Menüs der Webseite aufgeräumt (moveeye-1), main ist 99b4d1d8. Die erste grosse Prüfung war rot: Der neue Punkt vor dem Zustand nahm dem Namen auf dem Handy Platz weg («Sac à dos numérique» abgeschnitten). Behoben, zweite grosse Prüfung grün. Die Schlussprüfung auf main läuft. Bau-Zweige bitte auf main bringen. **Zentrale:** bitte Versionen und Zeitstrahl nachführen.
