@@ -262,7 +262,7 @@ func _anzeige(pg: VBoxContainer) -> void:
 		pb.min_value = 0.0
 		pb.max_value = 2.5
 		pb.show_percentage = false
-		pb.custom_minimum_size = Vector2(90, 12)
+		pb.custom_minimum_size = Vector2(56, 12)
 		pb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		pb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		gr.add_child(pb)
