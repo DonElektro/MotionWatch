@@ -107,8 +107,7 @@ func tafel_zeigen(id := "") -> void:
 	x.tooltip_text = T.t("Schliessen")
 	kopf.add_child(x)
 	v.add_child(_karte())
-	var ti := UI.heading("%d · %s" % [int(au["nr"]), T.t(str(au["name"]))])
-	ti.add_theme_font_size_override("font_size", 24)
+	var ti := _text("%d · %s" % [int(au["nr"]), T.t(str(au["name"]))], 25)
 	ti.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(ti)
 	var geht: bool = A.gebaut(gewaehlt)
@@ -328,6 +327,7 @@ func gute_stelle() -> void:
 
 
 func fertig(au: Dictionary, neu: bool, heil: int) -> void:
+	_melde_t = 0.01
 	if _abschluss != null and is_instance_valid(_abschluss):
 		_abschluss.queue_free()
 	_abschluss = PanelContainer.new()
@@ -339,7 +339,7 @@ func fertig(au: Dictionary, neu: bool, heil: int) -> void:
 	v.add_theme_constant_override("separation", 8)
 	_abschluss.add_child(v)
 	v.add_child(UI.small(T.t("Auftrag geschafft")))
-	v.add_child(UI.heading(T.t(str(au["name"]))))
+	v.add_child(_text(T.t(str(au["name"])), 24))
 	if heil >= 0:
 		v.add_child(_text(T.t("Ladung zu {n} % heil abgeliefert", {"n": heil})))
 	if neu:
@@ -354,8 +354,11 @@ func fertig(au: Dictionary, neu: bool, heil: int) -> void:
 	v.add_child(b)
 
 
-func _text(t: String) -> Label:
+func _text(t: String, gross := 15) -> Label:
 	var l := Label.new()
+	l.add_theme_font_size_override("font_size", gross)
+	if gross > 20:
+		l.add_theme_color_override("font_color", Color.WHITE)
 	l.text = t
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	return l
@@ -368,7 +371,7 @@ func _legen() -> void:
 			tafel.position = Vector2(8, 8)
 			tafel.custom_minimum_size = Vector2(s.x - 16, s.y - 16)
 		else:
-			tafel.custom_minimum_size = Vector2(430, minf(620.0, s.y - 40))
+			tafel.custom_minimum_size = Vector2(430, minf(tafel.get_child(0).get_child(0).get_combined_minimum_size().y + 34.0, s.y - 40))
 			tafel.position = Vector2(maxf(20.0, s.x * 0.5 - 420), maxf(20.0, (s.y - tafel.custom_minimum_size.y) * 0.5))
 		tafel.size = tafel.custom_minimum_size
 	if leiste != null and is_instance_valid(leiste):

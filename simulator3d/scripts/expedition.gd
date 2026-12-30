@@ -15,6 +15,7 @@ const SS = preload("res://scripts/spielstand.gd")
 const A = preload("res://scripts/expedition_auftraege.gd")
 const LAST = preload("res://scripts/expedition_last.gd")
 const ANZEIGE = preload("res://scripts/expedition_anzeige.gd")
+const TEILE = preload("res://scripts/expedition_teile.gd")
 const SEILBAHN = preload("res://scripts/expedition_seilbahn.gd")
 
 const DA := 6.0                        # m: so nah am Ziel …
@@ -48,6 +49,10 @@ var _t := 0.0
 var _datei := ""
 var bahn: Node3D = null                # die Seilbahn, solange der Auftrag läuft
 var _faehrt := false                   # gerade auf der Seilbahn
+var ziel_n: Node3D = null              # Abladeplatz
+var tafel_n: Node3D = null             # die Tafel an der Wand der Halle
+var teil_n: Node3D = null              # verdienter Gepäckträger am Roboter
+var _teil_m = null                     # an diesem Modell
 var _pause := 0.0                      # s nach dem Umsetzen: noch nichts werten
 
 
@@ -117,6 +122,14 @@ func starten(id: String) -> bool:
 	var p0 := A.punkt(_weg, _s)
 	var unten := p0 - (A.punkt(_weg, _s + 8.0) - p0).normalized() * 6.0      # der Mast steht hinter dem Roboter
 	bahn.bauen(hl.bt, hl.tal_xz(-7.0, 3.5), unten, robo().umriss().z)
+	if au.has("last"):
+		ziel_n = TEILE.abladeplatz(T.t(str(au["ort"])))
+		hl.bt.tal.add_child(ziel_n)
+		var z: Vector2 = au["ziel"]
+		var r := (z - A.punkt(_weg, A.laenge(_weg) - 12.0)).normalized()
+		z += r * 2.6                                     # hinter dem Haltepunkt, die Schrift schaut dem Weg entgegen
+		var Bt = hl.bt.get_script()
+		ziel_n.transform = Transform3D(Basis(Vector3.UP, atan2(-r.x, -r.y)), Vector3(z.x, Bt.H(z.x, z.y), z.y))
 	_haken(true)
 	if str(hl.modus) == "wahl":
 		_faehrt = true
@@ -204,6 +217,9 @@ func beenden() -> void:
 	if bahn != null and is_instance_valid(bahn):
 		bahn.queue_free()
 	bahn = null
+	if ziel_n != null and is_instance_valid(ziel_n):
+		ziel_n.queue_free()
+	ziel_n = null
 	if last != null and is_instance_valid(last):
 		last.queue_free()
 	last = null
@@ -295,7 +311,40 @@ func _physics_process(dt: float) -> void:
 			zurueck_gut(T.t("Die Ladung ist kaputt."))
 
 
+func _halle_tick() -> void:
+	"""die Tafel hängt links neben dem Gang, solange die Halle gebaut ist"""
+	if hl.innen_n == null or not is_instance_valid(hl.innen_n):
+		tafel_n = null
+	elif tafel_n == null or not is_instance_valid(tafel_n):
+		laden()
+		tafel_n = TEILE.wandtafel(fertig)
+		tafel_n.transform = Transform3D(Basis(Vector3.UP, PI / 2), Vector3(hl.GANG_L + 0.05, 1.65, -3.2))
+		hl.innen_n.add_child(tafel_n)
+
+
+func _teile_tick() -> void:
+	var r = robo()
+	if r == null or not "brot" in fertig:
+		_teil_m = null
+		if teil_n != null and is_instance_valid(teil_n):
+			teil_n.queue_free()
+		teil_n = null
+		return
+	if _teil_m != r.model or not is_instance_valid(teil_n):
+		if is_instance_valid(teil_n):
+			teil_n.queue_free()
+		_teil_m = r.model
+		teil_n = TEILE.traeger()
+		r.holder.add_child(teil_n)
+		_ladeflaeche()
+	var f := rahmen().orthonormalized()
+	teil_n.global_transform = Transform3D(f.basis * Basis.from_scale(Vector3.ONE * _mass), f.origin + f.basis * _platz)
+
+
 func _process(dt: float) -> void:
+	if hl != null and hl.holder != null:
+		_halle_tick()
+		_teile_tick()
 	if aktiv == "":
 		return
 	var r = robo()
@@ -365,6 +414,9 @@ func _geschafft() -> void:
 		fertig.append(id)
 		_speichern()
 	var h := int(round(last.heil * 100.0)) if last != null else -1
+	if tafel_n != null and is_instance_valid(tafel_n):
+		tafel_n.queue_free()                             # mit dem neuen Haken
+	tafel_n = null
 	beenden()
 	anzeige.fertig(A.auftrag(id), neu, h)
 	geschafft.emit(id)
