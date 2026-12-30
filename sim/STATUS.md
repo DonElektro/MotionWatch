@@ -1,9 +1,9 @@
-Zeit: 30.12. 19:19
+Zeit: 30.12. 19:45
 Teil: Roboter-Labor 2 (sim-68)
 Ampel: 🟢
 Prozent: 98
-Macht gerade: Labor 2 in der letzten Prüfung, Labor-Menü begonnen
-Fertig: 19:30–20:30, Unsicherheit mittel
+Macht gerade: Labor 2 und Startbildschirm zusammen in der Prüfung, Labor-Menü im Bau
+Fertig: 20:35–21:30, Unsicherheit mittel
 Assistenten: 1
 Wartet auf Besitzer: nichts
 Problem: keines
@@ -16,7 +16,7 @@ Teile: Knopf Gamen (sim-62) | 100 | 29.12. 17:29
 Teile: Menüs als Seiten (sim-63) | 100 | 29.12. 20:49
 Teile: Tablet, SpaceMouse (sim-64 bis 66) | 100 | 29.12. 22:01
 Teile: Roboter-Labor (sim-67) | 100 | 30.12. 01:59
-Teile: Roboter-Labor 2 (sim-68) | 98 | 19:30–20:30
+Teile: Roboter-Labor 2 (sim-68) | 98 | 20:35–21:30
 Teile: Startbildschirm (sim-70) | 95 | Aussehen bestätigt, Prüfung folgt
 Teile: Labor-Menü (sim-69) | 5 | 22:00–00:30
 Teile: Controller anlernen (sim-71) | 0 | offen, nach sim-69
