@@ -1,6 +1,9 @@
 extends RefCounted
 ## Roboter-Labor: das Können der Segment-Roboter (Nr. sim-68), gemessen am 8-Segmenter. Alles nur mit den Antrieben.
-##   Querhang  der rollende Ring spürt die Neigung quer zur Fahrt und dreht rechtzeitig talwärts, statt zu kippen
+##   Querhang  der rollende Ring spürt die Neigung quer zur Fahrt, dreht talwärts und klappt ab 6.5° auf, statt zu kippen (danach geht er zu Fuss)
+##   Graben    er streckt sich gerade und hält sich steif, bis die vorderen Beine drüben stehen
+##   Mauer     er folgt einer Linie schräg hinauf, darüber und schräg hinunter (am sichersten mit Power-Mode)
+## Einfach benutzen: sehen() was liegt vor ihm, kann() was schafft er, machen() jetzt, laeuft(), stand = laeuft / fertig / misslungen, grund
 
 var b                                  # roboter_bewegung.gd
 var m:
@@ -484,7 +487,7 @@ func abbrechen() -> void:
 
 # ==== was er kann (für «Auto-Power») ======================================================================================
 # gemessen 30.12.2026: Segmente → [Mauer mit Power, Graben mit Power, Mauer ohne, Graben ohne] (m, 1 ×), je mit etwas Reserve
-const KANN := {8: [0.35, 0.40, 0.25, 0.30], 6: [0.25, 0.25, 0.0, 0.0], 4: [0.15, 0.10, 0.0, 0.0]}
+const KANN := {8: [0.30, 0.40, 0.25, 0.30], 6: [0.25, 0.25, 0.0, 0.0], 4: [0.15, 0.10, 0.0, 0.0]}
 
 
 func kann() -> Dictionary:
