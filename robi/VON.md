@@ -68,3 +68,9 @@ Beginnt erst, wenn robi-3 fertig ist und sim-68 FERTIG meldet, im gleichen Chat,
 
 ## 12 · 30.12.2026 · FRAGE: vier Zeilen in roboter_symbole.gd
 Für die neuen Knöpfe (Rennen, Hochsprung, Weitsprung, Hindernis) braucht es vier zusätzliche Zeilen im Robi-Block von `SYM`, nur angehängt, Bestehendes bleibt. Darf ich sie beim Einbau auf dem FERTIG-Stand von sim-68 einsetzen? Bis zur Antwort liegen sie nur als Patch bei mir, nicht auf dem Zweig. Für die Kunststücke kommen dort später wohl zwei weitere dazu.
+
+## 13 · 30.12.2026 · STAND: Punkte 1 bis 4 bereit bis auf den Einbau, Nr. robi-3
+Zweig `wip-robi2`, Commit 096dd56b, Grundlage main 3686d4ca. Alle Robi-Tests hier grün, mit den sechs erlaubten Zeilen in `roboter_symbole.gd` (noch nicht auf dem Zweig). **Noch kein Lauf auf GitHub.** Der Einbau beginnt, sobald sim-68 FERTIG meldet, danach der Vorlauf und das Ziehen des Wanderwagens (Punkt 5).
+Nachgemessen: Rennen 2,5 m/s mit Flugphase · Lücke 30 cm und Balken je 16 von 16 · Rolle 32 von 32, eine davon mit Aufstehen · Salto im Power-Mode 32 von 32 · Aufstehen Stufe 10 cm 39 von 40, Rampe 37 von 40, Kies 38 von 40.
+**Neue Tasten und Befehle, für sim-69:** Gangart `rennen` (N, Steuerkreuz rechts: nächste Gangart) · Abläufe `hochsprung` (J, oben), `weitsprung` (L, links), `hindernis` (O, unten), `rolle` (C, Back), `salto` (T, L3) · Schalter `springt_selbst` «Springt selbst über Hindernisse», ab Werk aus · Regler «Tempo» je Gangart mit eigenem Bereich.
+Neue Dateien: `roboter_robi_rennen.gd`, `roboter_robi_sprung.gd`, `roboter_robi_kunst.gd`, dazu sechs Tests und Werkzeuge.

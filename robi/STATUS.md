@@ -1,10 +1,10 @@
-Zeit: 30.12. 18:13
+Zeit: 30.12. 18:30
 Teil: Robi, der Zweibeiner, Schritt 2
 Ampel: 🟢
-Prozent: 94
-Macht gerade: letzte Tests mit Kunststücken und Aufstehen, danach Einbau auf den Stand von sim-68
-Fertig: 30.12. zwischen 19:00 und 21:00, Unsicherheit mittel, ohne Wanderwagen
-Assistenten: 1
+Prozent: 95
+Macht gerade: Punkte 1 bis 4 fertig, wartet auf sim-68 für den Einbau
+Fertig: rund 2–3 Std. nach dem FERTIG von sim-68, Unsicherheit gross (Wanderwagen)
+Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
@@ -15,5 +15,5 @@ Teile: Rennen | 100 | nachgemessen, 2,5 m/s, noch nicht eingebaut
 Teile: Springen | 100 | nachgemessen, noch nicht eingebaut
 Teile: Rolle und Salto | 100 | nachgemessen
 Teile: Aufstehen an Kanten | 100 | nachgemessen, Stufe 39 von 40, Rampe 37 von 40
-Teile: Einbau ins Labor | 90 | Tests laufen, dann auf den Stand von sim-68
+Teile: Einbau ins Labor | 95 | auf den Stand von sim-68, dann Prüfung auf GitHub
 Teile: Wanderwagen ziehen | 0 | wartet auf sim-68
