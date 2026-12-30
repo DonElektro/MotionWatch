@@ -4,6 +4,16 @@ Stand: 29.12.2026 · Version **3.153.0** · MoveEye **5.44.0** · Gehäuse **6.3
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
+## NEU, noch ohne Nummer (wip-robi-einbau, 30.12.2026; Nr. robi-1): Robi, der Zweibeiner
+- **Modell «robi»** im Roboter-Labor und in der Höhle: 1,8 m, 88 kg, 26 Antriebe. Eigene Dateien `roboter_robi_*.gd`, jede mit Kopf: `_modell` (Körper, Antriebe, Bein-Rechnung),
+  `_form` (nur Bild), `_bewegung` (Gleichgewicht über den Fangpunkt, Gang, Gelände, Ausfallschritt), `_aufstehen`, `_antrieb` (Zwischenschicht zum Labor, wie jede andere «bew»),
+  `_seiten` (Bedienfeld, Tasten, Controller), `_labor`, `_anzeige`, `_masse` (Stellvertreter für 2 × / 4 ×). Das Standbein gibt Momente, das Schwungbein fährt Winkel.
+- **Keine Kraft von aussen** hält oder hebt ihn, nur die Stoss-Knöpfe werfen ihn. Gegenproben dazu stehen in den Tests.
+- **Merke:** Rechnungen fragen immer `m` (Stellvertreter), Strahlen über `m.strahl()`, Schwerkraft über `m.schwere()`. Ändern sich Masse oder Form stark, Haltungen fürs Aufstehen neu suchen:
+  `werkzeuge/roboter_robi_suchlauf.gd`. Neue `roboter_robi_*.gd` gehören in `export_presets.cfg`, sonst fehlt er im Browser.
+- Tests: `roboter_robi_test`, `roboter_robi_aufstehen_test`, `roboter_robi_labor_test`, `roboter_robi_hoehle_test`; Bilder: `roboter_robi_bilder.gd`.
+- **Offen:** echte SpaceMouse und Controller, Browser, Bildrate, Aufstehen bei 4 ×, Rumantsch nicht gegengelesen. An Kanten von Stufe und Rampe steht er nicht immer auf.
+
 ## NEU, noch ohne Nummer (wip-sim-labor, 30.12.2026; Nr. sim-67): Roboter-Labor mit Grösse 1 × / 2 × / 4 ×, Power-Mode, Sprung
 - **Grösse = Froude-Ähnlichkeit** (`roboter_modell.gd`: `set_groesse`, `g`, `_vergroessern`): Länge × g, Masse × g³, Moment × g⁴, Trägheit × g⁵, Zeit × √g. Die Steuerungen (Gang, Ring, Gang-KI, Arm, Klettern) rechnen weiter in den
   Massen des kleinen Roboters, über den Stellvertreter `roboter_masse.gd`; ihre Zeit läuft mit `dt * model.zeit()`. Bei 1 × gibt es ihn nicht. Fahrzeuge rechnen intern um (`roboter_fahrzeug_modell.gd`).
