@@ -9,9 +9,14 @@ extends RefCounted
 ##   «dreht sich zum Hang» am Hang: liegt der Kopf quer oder abwärts, schiebt er sich mit den Armen herum, bis er hangaufwärts zeigt
 ##   «richtet sich auf» sobald beide Sohlen flach stehen und der Schwerpunkt darüber liegt (_bereit): die Beine geben Momente wie im
 ##                   Stand (gleiche Rechnung wie roboter_robi_bewegung.gd), der Schwerpunkt steigt langsam auf Stehhöhe
-##   Gemessen 30.12.2026 mit zufälligen Stürzen (80–120 N·s), werkzeuge/roboter_robi_suchlauf.gd: eben und Hang 15° 100 %, Hang 8° rund
-##   95 %, Kies und Geröll rund 90 %, an der Stufe 6 cm 85 %, 10 cm 75 %, an der Rampe (Seitenkante bis 37 cm) 70 %.
-##   Misslingt ein Schritt (falsche Lage, umgekippt, Zeit um), beginnt er von vorn, höchstens VERSUCHE mal, dann «gescheitert».
+##   «schiebt sich weg», «dreht sich von der Kante weg»: ist der Platz, den er zum Aufstehen braucht (rund 1.9 × 0.7 m), keine Ebene,
+##                   sucht er in einer Höhenkarte (m.strahl) den günstigsten Platz und kriecht dorthin, vorwärts oder rückwärts, oder
+##                   dreht sich (_zug, FOLGEN kriechen / kriechen_rueck / drehen). Bringt ein Zug nichts, kommt ein anderer.
+##   «drückt sich weg», «dreht sich auf den Rücken»: steht vor dem Bauch eine Wand (oder ging es so schon schief), drückt er sich
+##                   aus der Seitenlage auf den Rücken und rollt auf die freie Seite (FOLGE zurueck)
+##   MESSUNG
+##   Misslingt ein Schritt (falsche Lage, umgekippt, Zeit um), beginnt er von vorn, höchstens VERSUCHE mal, dann «gescheitert». Nach
+##   dem ersten Fehlversuch nimmt er es mit dem Platz genauer (auch Steine zählen).
 ## Benutzung: start(), dann jeden Physik-Schritt step(dt) statt bewegung.step(dt), danach modell.step(dt); wenn «fertig»:
 ## uebergib(bewegung), ab dann wieder bewegung.step(dt).
 ##
@@ -20,12 +25,14 @@ extends RefCounted
 ## (+ = nach aussen bei hz, hx, fn, sz, hd); «+» = Seite, zu der er rollt (richt), «-» = die andere.
 
 var G := 9.81                          # Schwerkraft (Regler im Labor)
+const MODELL = preload("res://scripts/roboter_modell.gd")
 const VERSUCHE := 6
 const RUNDEN := 9                      # so oft schiebt er sich beim Drehen zum Hang höchstens weiter (je Versuch)
 const RUNDEN_KANTE := 10               # … und so oft dreht oder schiebt er sich von einer Kante weg
 const KANTE := 0.008                   # m: so weit (Mittel) darf der Boden, den er zum Aufstehen braucht, von einer Ebene abweichen
 const RASTER := 0.08                   # m: Höhenkarte um ihn herum
 const KARTE_N := 26                    # … so viele Felder in jede Richtung
+const KARTE_B := KARTE_N * 2 + 1
 const PLATZ_X := 13                    # Länge des Platzes (× 15 cm), Breite 72 cm
 const PLATZ_MITTE := -0.10             # m: seine Mitte vor dem Becken
 const GRAD_RUNDE := 22.0               # ° je Runde «dreht sich»
@@ -112,7 +119,10 @@ var zug_hin := Vector3.ZERO            # dorthin will er
 var gesperrt := ""
 var nutzlos := 0
 var k_ort := Vector2i.ZERO
+var k_mitte := 0.0
+var k_roh := PackedFloat32Array()
 var k_hoch := PackedFloat32Array()
+var gedrosselt := false                # Power-Mode an: so stark wie ohne (_drosseln)
 var immer := ""                        # nur für den Suchlauf: diese Folge auf dem Bauch immer wiederholen
 var i := 0
 var t := 0.0
@@ -141,6 +151,21 @@ func start() -> void:
 	_schutz()
 
 
+func _drosseln(an: bool) -> void:
+	"""Power-Mode: the poses were found with the normal drives, so he gets up with those; afterwards everything is as before"""
+	if an != gedrosselt:
+		gedrosselt = an
+		m.stoss = 1.0 / MODELL.POWER_TEMPO if an else 1.0
+		m.stoss_kraft = 1.0 / MODELL.POWER_MOMENT if an else 1.0
+
+
+func _notification(was: int) -> void:
+	# «Neu aufstellen» mitten im Aufstehen: dieses Objekt verschwindet, die Antriebe müssen wieder voll da sein
+	if was == NOTIFICATION_PREDELETE and gedrosselt and m != null and is_instance_valid(m):
+		m.stoss = 1.0
+		m.stoss_kraft = 1.0
+
+
 func lage() -> String:
 	"""bauch | ruecken | seite (from the trunk)"""
 	var R: Basis = m.frame_of(m.rumpf).basis
@@ -153,6 +178,7 @@ func step(dt: float) -> void:
 	G = m.schwere()
 	if fertig or gescheitert:
 		return
+	_drosseln(m.power)
 	t += dt
 	match art:
 		"schutz":
@@ -174,6 +200,7 @@ func uebergib(b) -> bool:
 			fertig = false
 			ruhig = 0.0
 			return false
+		_drosseln(false)
 		return true
 	# --- eigene kleine Übergabe, bis bewegung.uebernimm() da ist ---
 	b.phase = "stand"
@@ -182,6 +209,7 @@ func uebergib(b) -> bool:
 	b.soll_v = Vector3.ZERO
 	b.umgefallen = false
 	b.yaw = yaw
+	_drosseln(false)
 	return true
 
 
@@ -210,6 +238,7 @@ func _misslungen(warum: String) -> void:
 		fehl += 1
 	if versuch >= VERSUCHE:
 		gescheitert = true
+		_drosseln(false)
 		phase = "kommt nicht hoch"
 		return
 	_schutz()
@@ -303,33 +332,45 @@ func _muss_drehen() -> bool:
 
 # ---- Kante: wo und wie herum liegt er besser? -----------------------------------------------------------------------------------------
 func _karte() -> void:
-	"""heights around him on a grid that lies still in the world; small stones are smoothed away (middle value of 3 × 3)"""
+	"""starts a map of the heights around him, on a grid that lies still in the world; _feld() fills in what is asked for"""
 	var c: Vector3 = m.com()
+	k_mitte = c.y
 	k_ort = Vector2i(roundi(c.x / RASTER) - KARTE_N, roundi(c.z / RASTER) - KARTE_N)
-	var n := KARTE_N * 2 + 1
-	var roh := PackedFloat32Array()
-	roh.resize(n * n)
-	for a in range(n):
-		for b in range(n):
-			var h := _boden_y(Vector3((k_ort.x + a) * RASTER, c.y, (k_ort.y + b) * RASTER))
-			roh[a * n + b] = c.y - 1.0 if is_nan(h) else h
-	k_hoch = roh.duplicate()
-	for a in range(1, n - 1):
-		for b in range(1, n - 1):
+	k_roh.resize(KARTE_B * KARTE_B)
+	k_roh.fill(INF)
+	k_hoch.resize(KARTE_B * KARTE_B)
+	k_hoch.fill(INF)
+
+
+func _strahl_feld(o: int) -> float:
+	if k_roh[o] == INF:
+		var h := _boden_y(Vector3((k_ort.x + o / KARTE_B) * RASTER, k_mitte, (k_ort.y + o % KARTE_B) * RASTER))
+		k_roh[o] = k_mitte - 1.0 if is_nan(h) else h
+	return k_roh[o]
+
+
+func _feld(o: int) -> float:
+	"""height of one field; small stones are smoothed away (middle value of 3 × 3) - after a failed attempt they count too"""
+	if k_hoch[o] == INF:
+		var a := o / KARTE_B
+		var b := o % KARTE_B
+		if fehl > 0 or a == 0 or b == 0 or a == KARTE_B - 1 or b == KARTE_B - 1:
+			k_hoch[o] = _strahl_feld(o)
+		else:
 			var q := []
-			for d in range(-1, 2):
-				for e in range(-1, 2):
-					q.append(roh[(a + d) * n + b + e])
+			for d in [o - KARTE_B, o, o + KARTE_B]:
+				q.append(_strahl_feld(d - 1))
+				q.append(_strahl_feld(d))
+				q.append(_strahl_feld(d + 1))
 			q.sort()
-			k_hoch[a * n + b] = q[4]
-	if fehl > 0:                                               # nach einem Fehlversuch zählen auch die Steine
-		k_hoch = roh
+			k_hoch[o] = q[4]
+	return k_hoch[o]
 
 
 func _platz(p: Vector3, x: Vector3) -> Vector3:
 	"""the place he needs for getting up, pelvis at p, head towards x: (how far it is from a plane in m, slope along, slope across)"""
 	var z := x.cross(Vector3.UP)
-	var n := KARTE_N * 2 + 1
+	var n := KARTE_B
 	var hs := PackedFloat32Array()
 	var su := 0.0
 	var sx := 0.0
@@ -341,9 +382,14 @@ func _platz(p: Vector3, x: Vector3) -> Vector3:
 		for j in range(-2, 3):
 			var w := j * 0.18
 			var q := p + x * (PLATZ_MITTE + u) + z * w
-			var a := clampi(roundi(q.x / RASTER) - k_ort.x, 0, n - 1)
-			var b := clampi(roundi(q.z / RASTER) - k_ort.y, 0, n - 1)
-			var h := k_hoch[a * n + b]
+			var fa := clampf(q.x / RASTER - k_ort.x, 0.0, n - 1.001)   # zwischen vier Feldern, damit ein Hang eben bleibt
+			var fb := clampf(q.z / RASTER - k_ort.y, 0.0, n - 1.001)
+			var a := int(fa)
+			var b := int(fb)
+			fa -= a
+			fb -= b
+			var o := a * n + b
+			var h := lerpf(lerpf(_feld(o), _feld(o + 1), fb), lerpf(_feld(o + n), _feld(o + n + 1), fb), fa)
 			hs.append(h)
 			su += h
 			sx += h * u

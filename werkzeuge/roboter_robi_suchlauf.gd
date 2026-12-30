@@ -13,6 +13,7 @@ extends SceneTree
 ##            schreibt laufend die Mitte der Verteilung als fertige Zeilen für FOLGEN; Beginn mit der vorhandenen Folge
 ##            (gibt es sie noch nicht: mit «bauch»). Evolutionsstrategie mit Schrittweite je Wert (sep-CMA-ES).
 ##            nur=7: nur den Roboter Nr. 7 dieser Reihe laufen lassen und jede halbe Sekunde seine Lage zeigen
+##            power=1: im Power-Mode
 ##   Kante:   boden=kante hoehe=0.10 (gerade Kante bei x = 0, oben ist x > 0), dazu ab=-0.3 (Ort des Beckens, sonst zufällig ±1 m);
 ##            karte=1: ein Raster aus Ort und Blick, je ein Versuch, als Tabelle (* = steht, r / s = Lage beim Ende auf Rücken / Seite, . = Bauch)
 ## Bewertung beim Suchen: steht er, zählt nur die Dauer; sonst wie nahe er an «Sohlen flach, Schwerpunkt darüber» kam.
@@ -93,6 +94,7 @@ func _setze(r: Dictionary, z: RandomNumberGenerator) -> void:
 		root.add_child(r["m"])
 	var m = r["m"]
 	m.space_rid = root.get_world_3d().space
+	m.power = par.has("power")
 	var art: String = par["lage"]
 	var blick := deg_to_rad(float(par["blick"]) + z.randf_range(-1, 1) * float(par["streuung"])) if par.has("blick") else z.randf() * TAU
 	var kipp: Basis = {"sturz": Basis(), "bauch": Basis(Vector3.BACK, deg_to_rad(-88)), "ruecken": Basis(Vector3.BACK, deg_to_rad(85)),
