@@ -619,7 +619,11 @@ func _physics_process(dt: float) -> void:
 				bew.start_ring()
 			else:
 				bew.start_gang(bew.gang)
-		var c: Vector3 = auto.tick(dz, wasd if wasd != Vector3.ZERO else manual)
+		var c: Vector3 = wasd if wasd != Vector3.ZERO else manual
+		if variante == "k6" and auto.zustand in ["frei", "steht"] and bew.klettert_selbst(c):
+			auto.neu()                                       # (Power-Mode an und vor ihm Felsstufen, die er schafft: er klettert selbst)
+		else:
+			c = auto.tick(dz, c)
 		bew.cmd = c
 		bew.keys = Vector2(clampf(c.z + c.x, -1.0, 1.0), c.y)       # in the ring: A / D and Q / E both steer
 		ki.setze_befehl(Vector3(c.y, c.x, c.z))                  # Gang-KI: the drive command (also from the stick / controller)

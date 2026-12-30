@@ -1,0 +1,228 @@
+extends SceneTree
+## CI: --fixed-fps 120
+## Test «Roboter-Labor: der Sechsbeiner klettert steile Felsen hinauf» (Nr. sim-68, 30.12.2026), im echten Labor, ohne Bild.
+## Die Felsen stellt der Test selbst auf (weit weg von den Bahnen des Labors), so gross wie der Roboter (1 ×, 2 ×, 4 ×).
+##   cd simulator3d && <godot> --headless --fixed-fps 120 --path . -s "$PWD/../werkzeuge/roboter_sechs_klettern_test.gd" [-- --nur hang,fels]
+## Messen statt prüfen: -- --mess hang:38:1 --mess fels:45:1 --mess absatz:0.20:4 [--laeufe 6] [--ohne] [--kraftlos] [--spur]
+##   (--ohne: das Klettern ist abgeschaltet, --kraftlos: ohne Power-Mode)
+## Ende: «RoboterSechsKlettern-Test OK» oder «SCRIPT ERROR: RoboterSechsKlettern-Test: …» (Exit-Code 0 / 1).
+
+const LANE_Z := 60.0
+const OBEN := 0.75                      # m (1 ×): so hoch ist der Hang, wenn nichts anderes gesagt ist
+
+var main
+var lab
+var errs := []
+var nur := []
+var fels: Node3D
+var ohne := false
+var kraftlos := false
+var spur := false
+
+
+func _initialize() -> void:
+	var p := ProjectSettings.globalize_path("user://roboter_labor.json")
+	if FileAccess.file_exists(p):
+		DirAccess.remove_absolute(p)
+	main = load("res://main.tscn").instantiate()
+	root.add_child(main)
+	current_scene = main
+	_lauf()
+
+
+func ok(name: String, gut: bool, detail := "") -> void:
+	print(("  ok   " if gut else "  FEHLER ") + name + ("" if detail == "" else "  (" + detail + ")"))
+	if not gut:
+		errs.append(name + ("" if detail == "" else " (" + detail + ")"))
+
+
+func warte(s: float) -> void:
+	for i in int(s * 120.0):
+		await physics_frame
+
+
+# ---- Felsen ------------------------------------------------------------------------------------------------------------------------
+func _koerper(form: Shape3D, xf: Transform3D) -> void:
+	var sb := StaticBody3D.new()
+	sb.collision_layer = 1
+	sb.collision_mask = 0
+	var cs := CollisionShape3D.new()
+	cs.shape = form
+	sb.add_child(cs)
+	sb.transform = xf
+	fels.add_child(sb)
+
+
+func _quader(a: Vector3, b: Vector3) -> void:
+	var f := BoxShape3D.new()
+	f.size = b - a
+	_koerper(f, Transform3D(Basis(), (a + b) * 0.5))
+
+
+func bauen(art: String, wert: float, s: float) -> Dictionary:
+	"""hang: glatte Schräge (°) · fels: unregelmässige Felsstufen mit dieser mittleren Neigung (°) · absatz: eine senkrechte Stufe (m)
+	-> {oben (Höhe, m, echt)}; der Fuss des Felsens liegt bei x = 0"""
+	if fels != null:
+		lab.world.remove_child(fels)
+		fels.free()
+	fels = Node3D.new()
+	fels.position = Vector3(0, 0, LANE_Z)
+	lab.world.add_child(fels)
+	var br := 1.0 * s
+	_quader(Vector3(-3.0 * s, -0.5 * s, -br), Vector3(0.05 * s, 0.0, br))
+	var hoch := OBEN * s
+	match art:
+		"hang":
+			var L := hoch / tan(deg_to_rad(wert))
+			var f := ConvexPolygonShape3D.new()
+			var pts := PackedVector3Array()
+			for z in [-br, br]:
+				pts.append_array([Vector3(0, 0, z), Vector3(L, hoch, z), Vector3(L, -0.5 * s, z), Vector3(0, -0.5 * s, z)])
+			f.points = pts
+			_koerper(f, Transform3D())
+			_quader(Vector3(L - 0.001 * s, -0.5 * s, -br), Vector3(L + 2.5 * s, hoch, br))
+		"fels":
+			var rng := RandomNumberGenerator.new()
+			rng.seed = 6806
+			var L := 0.0
+			for k in range(-4, 5):                      # neun Säulen nebeneinander, jede mit eigenen Stufen
+				var x := 0.0
+				var y := 0.0
+				var bz := 0.22 * s
+				while y < hoch - 0.001 * s:
+					var h := minf(rng.randf_range(0.045, 0.105) * s, hoch - y)
+					if hoch - y - h < 0.03 * s:
+						h = hoch - y
+					y += h
+					var t := h / tan(deg_to_rad(wert)) * rng.randf_range(0.8, 1.2)
+					var f := BoxShape3D.new()
+					f.size = Vector3(1.6 * s, 0.6 * s, bz)
+					# leicht gekippt um die Vorderkante: jeder Tritt liegt anders
+					var B := Basis(Vector3.BACK, deg_to_rad(rng.randf_range(-7.0, 7.0))) * Basis(Vector3.RIGHT, deg_to_rad(rng.randf_range(-5.0, 5.0)))
+					if y >= hoch - 0.001 * s:
+						B = Basis()
+					_koerper(f, Transform3D(B, Vector3(x, y, k * bz) + B * Vector3(0.8 * s, -0.3 * s, 0)))
+					x += t
+				L = maxf(L, x)
+			_quader(Vector3(L, -0.5 * s, -br), Vector3(L + 2.5 * s, hoch, br))
+		"absatz":
+			hoch = wert * s
+			_quader(Vector3(0, -0.5 * s, -br), Vector3(3.0 * s, hoch, br))
+	return {"oben": hoch}
+
+
+# ---- ein Lauf ------------------------------------------------------------------------------------------------------------------------
+func hinstellen(s: float, k: int, ab := 0.55) -> void:
+	"""vor den Fels, bei jedem Lauf leicht anders (Abstand, seitlich, Richtung)"""
+	lab.stop_all()
+	var dx: float = [0.0, 0.031, -0.027, 0.055, -0.048, 0.013][k % 6]
+	var dz: float = [0.0, 0.04, -0.03, -0.06, 0.02, 0.07][k % 6]
+	var gier: float = [0.0, 3.0, -2.0, 1.0, -4.0, 4.0][k % 6]
+	lab.model.root_xf = Transform3D(Basis(Vector3.UP, deg_to_rad(gier)), Vector3((-ab + dx) * s, 0.0, LANE_Z + dz * s))
+	lab.apply_pose("stehen", true)
+	await warte(0.6 * sqrt(s))
+
+
+func lauf(art: String, wert: float, s: float, k: int, sek := 45.0) -> Dictionary:
+	"""-> {oben: ist er oben, t (Sekunden), hoch (m, 1 ×), kipp (grösste Neigung gegen den Hang, °)}"""
+	var info := bauen(art, wert, s)
+	await hinstellen(s, k)
+	if art == "absatz" and not ohne:
+		lab.set_power(false)
+		lab.auto.neu()
+		lab.set_autopower(true)
+	else:
+		lab.set_autopower(false)
+		lab.set_power(not kraftlos)
+	var auf := false
+	lab.start_gang("auto")
+	var n := 0
+	var bis := int(sek * 120.0 * sqrt(s))
+	var hoechst := 0.0
+	var um := false
+	var letzt: float = lab.model.body_xf().origin.x / s
+	var seit := 0
+	while n < bis:
+		await physics_frame
+		n += 1
+		if n % 12 != 0:
+			continue
+		var x: Transform3D = lab.model.body_xf()
+		var tief := INF
+		for i in range(3):
+			for q in [-1, 1]:
+				tief = minf(tief, lab.model.foot_world(i, q).y)
+		hoechst = maxf(hoechst, x.origin.y / s)
+		if x.basis.y.y < 0.35:
+			um = true
+			break
+		if spur and (n % 120 == 0 or n % 24 == 0 and "--fein" in OS.get_cmdline_user_args()):
+			var kl = lab.bew.get("kletter")
+			print("    t %.0f  %.2v  auf %.2f  power %s  auto %s  %s" % [n / 120.0, x.origin / s - Vector3(0, 0, LANE_Z / s), x.basis.y.y, lab.power, lab.auto.zustand, kl.spur_text() if kl != null else ""])
+		if x.origin.x / s > letzt + 0.02:
+			letzt = x.origin.x / s
+			seit = n
+		if tief > float(info["oben"]) - 0.02 * s:
+			auf = true
+			break
+		if n - seit > int(12.0 * 120.0 * sqrt(s)) or x.origin.y < -0.3 * s:
+			break
+	if auf and art == "absatz" and not ohne:            # Auto-Power macht fertig und schaltet den Power-Mode wieder aus
+		for i in int(3.0 * 120.0 * sqrt(s)):
+			await physics_frame
+			if lab.auto.zustand == "frei":
+				break
+	lab.manual = Vector3.ZERO
+	return {"oben": auf, "t": n / 120.0, "hoch": hoechst, "um": um}
+
+
+func sechsmal(art: String, wert: float, s: float, laeufe := 6) -> Dictionary:
+	var gut := 0
+	var um := 0
+	var ts := []
+	var hs := []
+	for k in range(laeufe):
+		var r: Dictionary = await lauf(art, wert, s, k)
+		if r["oben"]:
+			gut += 1
+			ts.append("%.0f" % r["t"])
+		else:
+			hs.append("%.2f%s" % [r["hoch"], " um" if r["um"] else ""])
+		um += int(r["um"])
+	return {"gut": gut, "um": um, "text": "%d von %d, Sekunden %s, nicht oben (Höhe) %s" % [gut, laeufe, ",".join(ts), ",".join(hs)]}
+
+
+func _lauf() -> void:
+	for i in 30:
+		await process_frame
+	lab = main.roboter
+	lab.open()
+	await warte(0.3)
+	lab.set_variante("k6")
+	await warte(0.3)
+	var a := OS.get_cmdline_user_args()
+	ohne = "--ohne" in a
+	kraftlos = "--kraftlos" in a
+	spur = "--spur" in a
+	if ohne and "kletter_aus" in lab.bew:
+		lab.bew.kletter_aus = true
+	var laeufe := 6
+	var mess := []
+	for i in range(a.size() - 1):
+		if a[i] == "--mess":
+			mess.append(a[i + 1])
+		elif a[i] == "--laeufe":
+			laeufe = int(a[i + 1])
+		elif a[i] == "--nur":
+			nur = Array(a[i + 1].split(","))
+	if not mess.is_empty():
+		for e in mess:
+			var t: PackedStringArray = str(e).split(":")
+			var s := float(t[2])
+			if lab.groesse != s:
+				lab.set_groesse(s)
+			var r: Dictionary = await sechsmal(t[0], float(t[1]), s, laeufe)
+			print("MESS ", e, " ", r["text"])
+		quit(0)
+		return
+	quit(0)
