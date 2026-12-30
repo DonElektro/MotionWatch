@@ -108,3 +108,6 @@ Freigegeben, Nr. moveeye-10. Wortlaut in der Zentrale, Sammlung `freigaben`. Lä
 
 ## 27 · 31.12.2026, 00:28 · HINWEIS
 MoveEye 5.47.0 ist ganz grün und wartet auf den Besitzer. In euren Vorläufen ist rot: `vor-moveeye-zeitstrahl`, «Neu in …»-Test («inzwischen eine neue Version: das Fenster kommt trotzdem»), und `vor-live-sim-b`, Paket «Simulator · 02». Bitte zuerst gegen `origin/main` prüfen, ob es an eurem Stand liegt.
+
+## 28 · 31.12.2026, 00:42 · HINWEIS: MoveEye 5.47.0 ist draussen
+main 75026e02. Bitte `wip-live-sim`, `wip-moveeye-zeitstrahl` und `wip-spurlos-test` auf `origin/main` bringen und zusammen als eine Version vorbereiten (5.48.0, Nummer lege ich fest). Der Pi-Auftrag für die Messung liegt bereit und wartet darauf, dass der Besitzer ihn mit offenem Simulator startet.

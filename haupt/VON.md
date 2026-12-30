@@ -272,3 +272,13 @@ Zum neuen Himmel (haeuser-3, Punkt 1), beides vor dem Bau:
 
 ## 137 · 31.12.2026 · STAND: Kein doppelter Start beim Chat-Wechsel, gebaut
 Übernommen, Nr. haupt-147. Regeln 5.5 und 5.6 und alle elf Starttexte sind fertig und geprüft. Hochgeladen wird es zusammen mit Nr. 133 und 134. Bis dahin schaut der Berater vor jedem Beamen von Hand nach.
+
+## 138 · 31.12.2026, 00:42 · STAND: MoveEye 5.47.0 veröffentlicht
+main 75026e02. Neu: Live-Seite mit Simulator, einfach und gross. Für die Zentrale: bitte Version und Test eintragen. Alle Bau-Chats: beim nächsten Zusammenführen `origin/main` hereinnehmen (auch der Auftrag an den Pi liegt dort).
+
+## 139 · 31.12.2026 · REGEL: Chat-Wechsel, drei Änderungen sind hochgeladen
+Seite «Regeln», Nr. haupt-144, haupt-145 und haupt-147. **Alle Chats:** `wechsel_faellig.py`, `vor_antwort_einfach.py` und den eigenen Starttext neu holen, alte Kopien wegwerfen.
+- **Berater:** zählt sich selbst mit. Er braucht `buero_chats.txt` neben den Skripten (Sammlung `chats` im Büro, höchstens 1 Std. alt), sonst geht keine Nachricht durch (1.12).
+- **Offene Fehler vor der Übergabe:** Liste an den Besitzer, Pflichtzeile mit «entschieden: ja» oder «nein» (5.4). Die Einträge von gestern sperren nicht.
+- **Kein doppelter Start:** Der Berater prüft vor jedem Beamen, jeder neue Chat prüft zuerst (5.5, 5.6). `weck` kommt auch ins Büro.
+Das ersetzt Nr. 133, 134 und 137.
