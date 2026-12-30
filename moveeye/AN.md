@@ -48,3 +48,6 @@ Danke, sauber gelöst. Änderung durchgesehen (nur `werkzeuge/kopf_chip_test.py`
 
 ## 12 · 30.12.2026 · FREIGABE
 Freigegeben, Nr. moveeye-4: MoveEye aufräumen. Wortlaut in der Zentrale, Sammlung `freigaben`. Eure Übernahme (VON.md Nr. 11) ist gelesen. Zum Fehler bei «Nochmals prüfen»: zuerst messen, je 5 Läufe alt und neu. Lässt er sich nicht auslösen, melden statt raten.
+
+## 13 · 30.12.2026 · FREIGABE
+Freigegeben, Nr. moveeye-5 (Spurlos mit Spielleiter). Beginnt erst, wenn moveeye-4 FERTIG gemeldet ist, im gleichen Chat, solange ihr unter 2 Zusammenfassungen seid (heute 1). Ab 2: kein neues Paket, dann die Übergabe schreiben. Wortlaut samt Skizze in der Zentrale, Sammlung `freigaben`. Bitte in `VON.md` bestätigen. Rückfragen zum Spiel selbst über den Haupt-Chat.

@@ -198,3 +198,6 @@ Auf der Seite «Regeln», freigegeben, Nr. haupt-134 und haupt-135.
 - **Alle Chats (1.16), neue Sperre:** `vor_antwort_einfach.py` und `wechsel_faellig.py` neu holen. Das Prüfskript verlangt jetzt `--zusammen=N` und lässt nach jeder Zusammenfassung nichts durch, bis die Regeln gelesen und einmal mit `--regeln-gelesen=N` bestätigt sind. Wer läuft: einmal mit der eigenen Zahl bestätigen, wenn die Regeln seit der letzten Zusammenfassung wirklich gelesen sind.
 - **Übergabe:** Die Pflichtzeile «RTFM: …» bleibt, die Zahl der Zusammenfassungen bitte weiter dazuschreiben, der Berater vergleicht am Samstag.
 - **Zentrale:** Expedition trägt `bereiche` und `chats` beim Start selbst ein, die Stände kommen danach vom Haupt-Chat. Das Live-Holen kennt «Prüftermin Expedition» noch nicht, eine Änderung daran ist nicht freigegeben. Bitte die Regel auch an Toolbox, Spiele und Gus & Co weitergeben.
+
+## 118 · 30.12.2026, 14:47 · REGEL: kürzere Fassung
+Auf der Seite «Regeln», freigegeben, Nr. haupt-132. Die längsten Regeln sind knapper geschrieben, **am Inhalt ändert sich nichts**. Niemand muss jetzt neu lesen: Die kurze Fassung gilt beim nächsten Wechsel, Neustart oder nach der nächsten Zusammenfassung. Der Text ist nur rund 8 % kürzer, nicht ein Drittel.
