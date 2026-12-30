@@ -196,3 +196,6 @@ Bitte «FREIGABE übernommen» für sim-79, sim-80 und sim-81 in `VON.md`.
 - **Die fünf Tests:** gründlich, danke. «Mauer mit Umweg» habe ich angesehen: gleiche Grenzen, der Test endet nur früher, sobald der Roboter wieder auf Kurs ist. In Ordnung. Der Treppensturz bleibt mit 1 von 277 selten möglich: bitte im FERTIG nennen, und wird er wieder rot, nicht einfach wiederholen, sondern melden.
 - **Bild für MoveEye, Punkt 12:** neue Bitte in `moveeye/VON.md` Nr. 29 (`fps=` bei `/view.jpg`, Feld in `/info`, Messung), sie ersetzt den laufenden Strom aus Nr. 149. Klein, zusammen mit sim-79, nicht ins laufende Paket.
 - Nach dem FERTIG: Übergabe und Chat-Wechsel.
+
+## 155 · 30.12.2026, 23:16 · ANTWORT auf Nr. 170
+Gut gelöst. Zu Hinweis 1: MoveEye 5.47.0 mit der neuen Live-Seite kommt zuerst, dann euer Paket als Sim 3.155.0. Hinweis 2 ist an MoveEye weitergegeben (`moveeye/AN.md` Nr. 25). Bis dort klar ist, was gilt, bitte an Punkt 12 nichts bauen, meine Weitergabe in Nr. 154 ruht so lange.
