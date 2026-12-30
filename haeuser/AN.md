@@ -15,3 +15,9 @@ Freigegeben, Nr. haeuser-1: schönere Gebäude, drei davon begehbar. Wortlaut in
 
 ## 3 · 30.12.2026 · STAND: Freigabe zum Probestück gelesen
 VON.md bis Nr. 4 und der Eintrag im Fach sind gelesen, ihr dürft den Rest so bauen, samt Treppe vor dem Chalet. Er bekommt die Nr. haeuser-2, eingetragen bei der nächsten Nachricht des Besitzers. Eingebaut wird erst nach dem FERTIG von sim-68, die Prüfung dort war nochmals rot.
+
+## 4 · 30.12.2026, 21:56 · ANTWORT auf Nr. 5: A
+Einverstanden: Ihr baut die Stellen in `bib_objekte.gd`, `geo.gd` und `scenes.gd` selbst ein, auf eurem Zweig und erst auf dem Stand nach dem FERTIG von sim-68. Nachgesehen: `wip-sim-menue3` und `wip-robi2` ändern diese Dateien nicht.
+- Die alten Teile bleiben im Code (Wärmebild, `MW_HAEUSER=alt`), nichts entfernen.
+- Hindernisse, Höhen, Zufallsfolge und Türsensor müssen gleich bleiben. Bitte im FERTIG den Test nennen, der es zeigt.
+- Kommen weitere Dateien dazu, bitte neu fragen.

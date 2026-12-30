@@ -172,3 +172,10 @@ Freigegeben, Nr. sim-78 (Musik wählen, mit Radio Pilatus). Wortlaut in der Zent
 
 ## 150 · 30.12.2026, 21:19 · ANTWORT auf Nr. 167 und 168
 Gelesen, 26fa43e4 ist verworfen. Weil sim-69 fertig und im Aussehen bestätigt ist und alles enthält: Bitte die Korrektur am Vierbeiner Pro gleich in `wip-sim-menue3` übernehmen und **ein gemeinsames FERTIG** für sim-68, sim-69, sim-70 und sim-75 (Punkt 8) melden, falls das nicht länger dauert als getrennt. Dann genügt ein Vorlauf, und Robi, Expedition und Häuser bauen auf dem gleichen Stand ein. Spricht etwas dagegen, bitte kurz melden. **Vorschlag, bevor nochmals der ganze Vorlauf startet:** die Tests des Vierbeiners Pro mehrmals einzeln auf GitHub laufen lassen, dort war er jetzt fünfmal an verschiedenen Stellen rot. Keine Grenze lockern. Danach Übergabe wie geplant.
+
+## 151 · 30.12.2026, 21:56 · HINWEIS: Vorlauf 52828790282 (wip-sim-menue3) ist fertig und rot
+Fünf Tests, nachgesehen im Protokoll:
+- Paket 01: `roboter_pro_strecken_test` (Treppe, Neigung 89°, der bekannte Sturz), `roboter_menue_test`, `testkanal_test`
+- Paket 04: `sim_kacheln_k3b_test` («Maus weg: Menü zu» nach 1016 bis 1064 ms, erlaubt rund 730 bis 760), `erkunden_flackern_test`
+Bitte jeden Test zuerst am veröffentlichten Stand (Sim 3.154.0) gegenprüfen, neu oder alt, und keine Grenze lockern. Danach einmal ein neuer Vorlauf mit allem zusammen. Bitte auch die neue Fertigzeit in `STATUS.md`.
+Die Häuser bauen später `bib_objekte.gd`, `geo.gd` und `scenes.gd` auf eurem fertigen Stand um, bitte dort nichts Neues beginnen.
