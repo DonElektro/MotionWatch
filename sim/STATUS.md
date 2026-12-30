@@ -1,8 +1,8 @@
-Zeit: 30.12. 23:03
+Zeit: 30.12. 23:14
 Teil: Roboter-Labor 2 (sim-68)
 Ampel: 🟢
 Prozent: 98
-Macht gerade: Labor 2, Labor-Menü und Startbildschirm zusammen in der Prüfung
+Macht gerade: Labor 2, Labor-Menü, Startbildschirm und Bild für MoveEye zusammen in der Prüfung
 Fertig: 00:05–00:40, Unsicherheit mittel
 Assistenten: 0
 Wartet auf Besitzer: nichts
