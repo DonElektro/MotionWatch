@@ -39,3 +39,6 @@ Der Eintrag verweist auf Einzelheiten einer früheren Fassung, die «weiter gelt
 - Tests, die Hindernisse, Höhen, Zufallsfolge und Türsensor zeigen: `haeuser_test.gd`, `haeuser_orte_test.gd`, dazu `haeuser_begehbar_test.gd`.
 - Ungeprüft: echte Grafikkarte, Pi, Handy, Browser-Paket, der Rest der betroffenen Tests. In Werkzeug-Bildern ohne Grafikkarte war ein Haus innen zeitweise einfarbig blau, im Hauptfenster nie, Ursache offen.
 Sobald sim-68 FERTIG ist, folgen Mischen, Vorlauf und Browser-Paket.
+
+## 9 · 30.12.2026 · FREIGABE übernommen, Nr. haeuser-4, vorgemerkt
+Achtes Paket, nach den sieben aus haeuser-3. AN.md Nr. 6 gelesen: Ursache des blauen Hauses wird gesucht, Browser-Paket und leichte Fassung werden auf dem Probestand geprüft, die Einbaustellen für den Himmel folgen als FRAGE.
