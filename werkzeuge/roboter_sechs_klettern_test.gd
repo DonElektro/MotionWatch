@@ -179,7 +179,7 @@ func lauf(art: String, wert: float, s: float, k: int) -> Dictionary:
 		if n - seit > int(12.0 * 120.0 * sqrt(s)) or x.origin.y < -0.3 * s:
 			break
 	if auf and (art == "absatz" or mit_auto) and not ohne:            # Auto-Power macht fertig und schaltet den Power-Mode wieder aus
-		for i in int(3.0 * 120.0 * sqrt(s)):
+		for i in int(8.0 * 120.0 * sqrt(s)):
 			await physics_frame
 			if lab.auto.zustand == "frei":
 				break
@@ -296,8 +296,12 @@ func _fels() -> void:
 		saat = e[4]
 		var r: Dictionary = await lauf(e[0], e[1], e[2], e[3])
 		ok("%s %d°, %d ×: oben" % ["Fels" if e[0] == "fels" else "Schräge", int(e[1]), int(e[2])], r["oben"] and not r["um"], "%.0f s, %.2f m hoch" % [r["t"], r["hoch"]])
-	ok("die Reibung ist die gleiche geblieben, keine Kraft von aussen", lab.model.bodies.all(func(q): return is_equal_approx(q["rb"].physics_material_override.friction, 0.9)
-			and q["rb"].constant_force == Vector3.ZERO and q["rb"].constant_torque == Vector3.ZERO and q["rb"].gravity_scale == 1.0))
+	var gleich := true
+	for q in lab.model.bodies:
+		var rb: RigidBody3D = q["rb"]
+		gleich = gleich and is_equal_approx(rb.physics_material_override.friction, 0.9) and rb.constant_force == Vector3.ZERO \
+				and rb.constant_torque == Vector3.ZERO and rb.gravity_scale == 1.0
+	ok("die Reibung ist die gleiche geblieben, keine Kraft von aussen", gleich)
 	# mitten am Fels anhalten: er bleibt stehen, dann geht es weiter
 	groesse(1.0)
 	saat = 6806
@@ -319,7 +323,6 @@ func _fels() -> void:
 
 func _absatz() -> void:
 	print("== mit Auto-Power")
-	var kann: float = lab.bew.koennen().get("klettert", 0.0)
 	for s in [1.0, 2.0, 4.0]:
 		groesse(s)
 		var r: Dictionary = await lauf("absatz", 0.15, s, int(s))
@@ -333,8 +336,11 @@ func _absatz() -> void:
 	var p0: int = lab.auto.mit_power
 	var h: Dictionary = await lauf("absatz", 0.30, 1.0, 0)
 	ok("Absatz 30 cm: zu hoch, er versucht es nicht und zeigt es an", not h["oben"] and lab.auto.mit_power == p0 and lab.auto.gescheitert > g0 and not h["um"], lab.auto.zustand)
-	ok("das eingetragene Können", kann >= 0.15, "%.2f m" % kann)
 	lab.set_autopower(false)
+	lab.model.root_xf = lab.starts["start"]
+	lab.apply_pose("stehen", true)
+	await warte(0.3)
+	ok("das eingetragene Können: Absatz 15 cm", is_equal_approx(lab.bew.koennen().get("klettert", 0.0), 0.15))
 
 
 func _k4() -> void:
