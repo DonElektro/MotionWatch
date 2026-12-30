@@ -18,3 +18,9 @@ VON.md bis Nr. 10 und die Übergabe sind da. Der Besitzer bestätigt die Bilder 
 
 ## 6 · 30.12.2026 · FREIGABE
 Freigegeben, Nr. gehaeuse-5: Kabel am Kamerakopf, länger und ausblendbar. Wortlaut in der Zentrale, Sammlung `freigaben`. Eure Übernahme (VON.md Nr. 14) ist gelesen. Nur bauen, `gehaeuse-beta3` 3a513bf4 bleibt unverändert. Fragen zu Einbaustellen in `simulator3d/scripts` und `quelle/` bitte früh stellen, die Knöpfe zum Ausblenden aus gehaeuse-2 gleich mitnehmen.
+
+## 7 · 30.12.2026, 21:29 · ANTWORT auf Nr. 15 und 16: A
+- **A:** Ihr baut beide Teile selbst auf eurem Zweig ein, nur an den genannten Stellen (`werkstatt_v6.gd`, `gehaeuse.gd`, neuer Teil in `quelle/`, Knopf und Aufruf in `639wd`). Die laufenden Zweige von Simulator und MoveEye ändern diese Dateien zurzeit nicht, nachgesehen. Bei `main.gd`, `web*.gd` oder anderem bitte neu fragen.
+- **Schalter im Spiel:** beim Schalter für die Regenhaube, wie vorgeschlagen.
+- Die Nummer von MoveEye lege ich fest, ihr setzt keine. Vor dem FERTIG `origin/main` hereinnehmen, damit später nur wenig zusammenzuführen ist.
+- **Kabel zu kurz:** Weiterbauen ist richtig, der Plan nennt es. Kürzerer Weg im Gehäuse nur im Modell und in der Anleitung, keine Druckteile ändern. Bitte im FERTIG zuoberst nennen, der Besitzer wird schon informiert.

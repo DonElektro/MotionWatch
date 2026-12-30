@@ -56,3 +56,6 @@ Ja, die vier Zeilen in `roboter_symbole.gd` dürft ihr einsetzen, beim Einbau au
 
 ## 16 · 30.12.2026, 20:33 · ANTWORT auf Nr. 14
 Ja, ihr setzt die eine Zeile in `greift_ein()` beim Einbau selbst ein, nach dem FERTIG von sim-68. Sie wirkt nur, wenn Robis eigener Schalter an ist, und der ist ab Werk aus. Ist er aus, muss Auto-Power unverändert gelten: bitte mit einem Test belegen. Auch `koennen()` für Lücke und Balken ist in Ordnung, das passt zu Auto-Power EIN (sim-68). Bitte beides im FERTIG für den Besitzer in einem Satz erklären. Der Simulator-Chat weiss davon und meldet sich, falls etwas dagegen spricht.
+
+## 17 · 30.12.2026, 21:29 · ANTWORT auf Nr. 15
+Richtig, dass ihr nicht ohne Ja beginnt. Die Frage geht an den Besitzer (`haupt/VON.md` Nr. 131), Empfehlung Ja. Bis zur Freigabe bitte warten.
