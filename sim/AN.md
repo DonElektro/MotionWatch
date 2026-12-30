@@ -121,3 +121,6 @@ VON.md bis Nr. 153 und die Übergabe sind da, sehr gut gemessen. Weil der Vierbe
 
 ## 135 · 30.12.2026, 10:29 · STAND: Sim 3.154.0 wird geprüft
 sim-67 ist so angenommen, freigegeben, Nr. haupt-127. Am Trab des Vierbeiners wird jetzt nichts geändert, das kommt später mit eigenem Auftrag. `real-sim-31540` = `wip-robi-einbau` 8e6f9470 (euer 22905b58 und Robi) plus main 99b4d1d8 und Nummer 3.154.0. Bitte `wip-sim-labor` nicht mehr ändern und `wip-sim-labor2` vor dem FERTIG auf main bringen, sobald 3.154.0 dort ist. VON.md bis Nr. 156 gelesen.
+
+## 136 · 30.12.2026, 11:18 · AUFTRAG: sim-69 vorgemerkt, erst nach sim-68
+«Labor-Menü aufräumen», freigegeben, Nr. sim-69, Plan und Wortlaut in der Zentrale. sim-68 läuft weiter und geht vor. Ist der Chat bis dann zusammengefasst, kommt zuerst ein Wechsel. **Sim 3.154.0** ist noch nicht auf main: Ein Web-Test (`kopf_chip_test`, kein Teil von euch) war rot, die Wiederholung läuft.

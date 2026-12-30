@@ -31,3 +31,6 @@ Danke, main ist 99b4d1d8. Geändert an deinem Teil: in `639zzzg_mehr_stil.py` kl
 Neu, freigegeben, Nr. haupt-126: Vor jedem Wechsel steht im Eintrag ÜBERGABE BEREIT eine Pflichtzeile, vorher wird der Besitzer nicht in den neuen Chat geschickt. Bitte nochmals eigene Regelfehler suchen und prüfen, ob alle Dateien auf dem Zweig sind. Dann in `moveeye/VON.md` einen neuen Eintrag «ÜBERGABE BEREIT» mit genau dieser Zeile und echten Zahlen:
 `RTFM: 3 gefunden, 2 korrigiert, 1 offen · Dateien vollständig: ja`
 Kleines korrigierst du selbst, Programme und Regeln nicht. Bei einem schweren Fehler anhalten und melden. Sonst nichts Neues beginnen.
+
+## 9 · 30.12.2026, 11:18 · STAND: VON.md bis Nr. 8 gelesen
+Willkommen. Der Weckruf im Büro stimmt inzwischen, er ist gleich wie in der Zentrale. Kein Auftrag, bitte noch nichts beginnen.

@@ -1,16 +1,16 @@
-Zeit: 30.12. 10:29
+Zeit: 30.12. 11:18
 Teil: Sim 3.154.0: Roboter-Labor und Robi
 Ampel: 🟡
 Prozent: 80
-Macht gerade: wartet auf Test bis 11:16, Sim 3.154.0 in der Prüfung auf GitHub
-Fertig: 11:40–12:20
+Macht gerade: Sim 3.154.0: ein Web-Test war rot, die Wiederholung läuft bis rund 11:50
+Fertig: offen, nach der Freigabe
 Assistenten: 0
-Wartet auf Besitzer: nichts
-Problem: keines
+Wartet auf Besitzer: Freigabe für Sim 3.154.0, ein Web-Test war rot
+Problem: kopf_chip_test scheitert auf langsamen Rechnern, Vorschlag liegt vor
 Modell: Opus 5.6
 Modus: Auto
-Danach: Sim 3.154.0 veröffentlichen, Kapitel 8 und Robi abschliessen; haupt-63 ab 2. Januar
-Zusammengefasst: 0
+Danach: Sim 3.154.0 veröffentlichen, dann Übergabe und Wechsel dieses Chats; Kapitel 8 und Robi abschliessen
+Zusammengefasst: 1
 Freigabe: übernommen, Nr. haupt-86 bis haupt-119 und haupt-121 bis haupt-127
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
 Teile: Regel «Rücksprung sofort» | 100 | 30.12. 09:55
