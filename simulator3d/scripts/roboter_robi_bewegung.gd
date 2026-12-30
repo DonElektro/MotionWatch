@@ -14,6 +14,7 @@ extends RefCounted
 const G := 9.81
 const RATE_V := 0.45                   # m/s²: so schnell ändert er sein Tempo
 const STUFE_MAX := 0.13                # m: höher oder tiefer als das steigt er nicht mit einem Schritt
+const UEBER_MAX := 0.15                # m: höher hebt er den Fuss nicht über ein Hindernis
 const NEIGUNG_MAX := 0.42              # Steigung, die er noch geht (23°)
 const VERSATZ := [0.0, -0.04, 0.04, -0.08, 0.08, -0.12, 0.12, -0.16, 0.16]
 const V_RAUH := 0.45                   # m/s auf unebenem Boden
@@ -73,6 +74,7 @@ var _auflage := {-1: Vector2(-0.13, 0.13), 1: Vector2(-0.13, 0.13)}
 var _b := 0.0                          # ground level that carries him (follows the steps smoothly)
 var _b_v := 0.0
 var _rauh := 0.0                       # > 0: uneven ground, he goes slower
+var _sperre := Vector3.ZERO            # direction (world) in which he does not go on
 var grund := ""                        # why he stopped by himself
 
 
@@ -193,13 +195,13 @@ func _platz(o: Vector3, H: Basis, von_y: float) -> Dictionary:
 		au.x = -L
 	if au.y >= xs[4] - 0.001:
 		au.y = L
-	var ok := frei <= 5 and au.x < -0.02 and au.y > 0.02 and absf(bx) < NEIGUNG_MAX
+	var ok := frei <= 3 and au.x < -0.02 and au.y > 0.02 and absf(bx) < NEIGUNG_MAX
 	return {"ok": ok, "frei": frei, "y": a + ueber, "n": H * Vector3(-bx, 1.0, -cz).normalized(), "x": au}
 
 
-func _tritt_suchen(o: Vector3, H: Basis, s: int) -> Dictionary:
+func _tritt_suchen(o: Vector3, H: Basis, s: int, y_von = null) -> Dictionary:
 	"""the best place for the next foot near o: whole sole on the ground, not on an edge (moves it forward or back a little)"""
-	var y0: float = _by[-s]
+	var y0: float = _by[-s] if y_von == null else y_von
 	var beste := {}
 	var wert := 1e9
 	for d in VERSATZ:
@@ -216,13 +218,45 @@ func _tritt_suchen(o: Vector3, H: Basis, s: int) -> Dictionary:
 	return beste
 
 
+func _weiter(H: Basis, S_v: Vector3) -> void:
+	"""looks one step further: if there is no place for a foot he stops before it and says why"""
+	if S_v.length() < 0.03 or grund != "":
+		return
+	var y0: float = float(schwung["pl"]["y"])
+	var o := ziel + S_v
+	var why := ""
+	var hoch := _hoechstes(ziel, o, H, y0 + 0.6) - y0
+	if hoch > UEBER_MAX:
+		why = "Hindernis zu hoch (%d cm)" % int(round(hoch * 100.0))
+	elif _tritt_suchen(o, H, 1, y0).is_empty():
+		var pl := _platz(o, H, y0 + 0.45)
+		var dy: float = float(pl["y"]) - y0
+		if int(pl["frei"]) > 3:
+			why = "Lücke: kein Platz für den Fuss"
+		elif dy > STUFE_MAX:
+			why = "Stufe zu hoch (%d cm)" % int(round(dy * 100.0))
+		elif dy < -STUFE_MAX:
+			why = "Stufe zu tief (%d cm)" % int(round(-dy * 100.0))
+		else:
+			why = "Boden zu steil"
+	if why != "":
+		_halt(why, S_v)
+
+
+func _halt(why: String, richtung: Vector3) -> void:
+	grund = why
+	_sperre = flach(richtung).normalized()
+
+
 func _hoechstes(a: Vector3, b: Vector3, H: Basis, von_y: float) -> float:
 	"""highest ground the sole passes on the way from a to b"""
 	var g := -1e9
 	var L: float = (m.u("fuss_vorne") + m.u("fuss_hinten")) * 0.5
 	var r := H.inverse() * (b - a)
-	for i in range(9):
-		var hit := _strahl(a + H * Vector3(lerpf(minf(0.0, r.x) - L, maxf(0.0, r.x) + L, i / 8.0), 0, r.z * clampf(i / 8.0, 0, 1)), von_y)
+	var n := clampi(int((absf(r.x) + 2.0 * L) / 0.04) + 1, 8, 26)
+	for i in range(n + 1):
+		var q := float(i) / n
+		var hit := _strahl(a + H * Vector3(lerpf(minf(0.0, r.x) - L, maxf(0.0, r.x) + L, q), 0, r.z * q), von_y)
 		if not hit.is_empty():
 			g = maxf(g, float((hit["position"] as Vector3).y))
 	return g
@@ -315,7 +349,17 @@ func step(dt: float) -> void:
 	_rauh = maxf(0.0, _rauh - dt)
 	if _rauh > 0.0:
 		sv = Vector3(clampf(sv.x, -V_RAUH, V_RAUH), sv.y, clampf(sv.z, -V_RAUH, V_RAUH))
-	var dv := flach(sv - ist_v).limit_length(RATE_V * dt)
+	var will := gehen
+	var rate := RATE_V
+	if grund != "":
+		var ri := Basis(Vector3.UP, yaw) * flach(sv)
+		if gehen and ri.dot(_sperre) > 0.3 * ri.length() and ri.length() > 0.01:
+			sv = Vector3.ZERO                                  # blocked: he waits until he is sent another way
+			will = false
+			rate = 1.5
+		else:
+			grund = ""
+	var dv := flach(sv - ist_v).limit_length(rate * dt)
 	ist_v = Vector3(ist_v.x + dv.x, move_toward(ist_v.y, sv.y, 1.5 * dt), ist_v.z + dv.z)
 	if phase == "stand":
 		ist_v = Vector3.ZERO
@@ -339,7 +383,7 @@ func step(dt: float) -> void:
 		p_soll = flach(sohle(-1) + sohle(1)) * 0.5
 		xi_soll = p_soll
 		var raus := flach(xi - _in_beiden(xi, 0.03)).length()         # capture point outside the soles: he has to step
-		if (gehen and t > 0.3) or raus > 0.005:
+		if (will and t > 0.3) or raus > 0.005:
 			var seite := (xi - p_soll).dot(H.z)
 			phase = "ds"
 			t = 0.0
@@ -367,7 +411,7 @@ func step(dt: float) -> void:
 			schwung = {"p0": p_soll, "td": 0.04, "um": true}
 			stand_s = -stand_s
 			t = 0.0
-		elif t >= 0.04 and not gehen and _kann_halten(xi, H):
+		elif t >= 0.04 and not will and _kann_halten(xi, H):
 			phase = "stand"
 			t = 0.0
 		elif t >= Td:
@@ -406,11 +450,13 @@ func step(dt: float) -> void:
 		rel.z = -stand_s * clampf(-stand_s * rel.z, 0.15, 0.68)
 		ziel = p0 + H * rel
 		_ziel_boden(-stand_s, H, rest)
+		if schwung["tick"] == 2:
+			_weiter(H, S_v)
 		var aus := (xi - p0).dot(H.z) * stand_s
 		if aus > aus_ss and not schwung.has("ab"):               # pushed over the standing leg: foot down at once, then the other steps out
 			schwung["ab"] = sohle(-stand_s)
 		_schwungbein(-stand_s, P, H, dt)
-		var auf: bool = m.fuss_kontakt(-stand_s) and (t > T_ss * 0.6 or schwung.has("ab") and t > 0.03)
+		var auf: bool = m.fuss_kontakt(-stand_s) and (t > T_ss * 0.6 and sohle(-stand_s).y < ziel.y + 0.035 or t > T_ss * 1.05 or schwung.has("ab") and t > 0.03)
 		if auf or t > T_ss + 0.25:
 			phase = "ds"
 			t = 0.0
@@ -463,6 +509,15 @@ func _ziel_boden(s: int, H: Basis, rest: float) -> void:
 	schwung["tick"] += 1
 	if not schwung.has("pl") or (schwung["tick"] % 4 == 0 and rest > 0.08):
 		var pl := _tritt_suchen(ziel, H, s)
+		if pl.is_empty():                                      # no room there: nearer to the standing foot
+			var r := H.inverse() * (ziel - sohle(-s))
+			for k in [0.6, 0.3, 0.0]:
+				pl = _tritt_suchen(ziel - H * Vector3(r.x * (1.0 - k), 0, 0), H, s)
+				if not pl.is_empty():
+					pl["d"] = float(pl["d"]) - r.x * (1.0 - k)
+					break
+			if grund == "":
+				_halt("Kein Platz für den Fuss", ziel - schwung["p"])
 		if pl.is_empty():
 			pl = {"ok": false, "y": _by[-s], "n": Vector3.UP, "d": 0.0, "x": Vector2(-0.13, 0.13), "frei": 0}
 		schwung["pl"] = pl
@@ -483,11 +538,14 @@ func _schwungbein(s: int, P: Transform3D, H: Basis, dt: float) -> void:
 	var ag := a
 	if oben - von.y > hub + 0.02:                              # something in the way: up first, then forward
 		ag = clampf((a - 0.08) / 0.92, 0.0, 1.0)
+	elif oben - ziel.y > hub + 0.02:                           # down a step: first forward, then down
+		ag = clampf(a / 0.85, 0.0, 1.0)
 	var g := ag * ag * (3.0 - 2.0 * ag)
 	var q := von.lerp(ziel, g)
+	var hin := 0.62 if oben - ziel.y > hub + 0.02 else 0.45      # an edge behind him: stay up until the heel is past it
 	var auf := clampf(a / 0.45, 0.0, 1.0)
-	var ab := clampf((a - 0.45) / 0.55, 0.0, 1.0)
-	q.y = lerpf(von.y, oben, auf * auf * (3.0 - 2.0 * auf)) if a < 0.45 else lerpf(oben, ziel.y, ab * ab * (3.0 - 2.0 * ab))
+	var ab := clampf((a - hin) / (1.0 - hin), 0.0, 1.0)
+	q.y = lerpf(von.y, oben, auf * auf * (3.0 - 2.0 * auf)) if a < hin else lerpf(oben, ziel.y, ab * ab * (3.0 - 2.0 * ab))
 	if t > T_ss * 0.95:
 		q.y -= (t - T_ss * 0.95) * 0.35                        # still in the air: reach down
 	if schwung.has("ab"):
