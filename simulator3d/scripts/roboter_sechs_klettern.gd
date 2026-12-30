@@ -10,8 +10,9 @@ extends RefCounted
 ## Alle Längen in den Massen des kleinen Roboters (roboter_masse.gd), Zeit wie dt in step().
 
 const ANZ = preload("res://scripts/roboter_anzeige.gd")
-const KLETTERT := 0.15                 # m: so hohe Absätze schafft er sicher (Können für Auto-Power)
-const FELS_TAN := 0.80                 # so steil im Mittel darf ein ganzer Fels aus Stufen sein (sicher bis 35°)
+const KLETTERT := 0.13                 # m: so hohe Absätze schafft er sicher (Können für Auto-Power)
+const VERSUCHT := 1.17                 # × das: bis dahin (15 cm) versucht er es, fast immer mit Erfolg
+const FELS_TAN := 0.80                 # so steil im Mittel darf ein ganzer Fels aus Stufen sein, den er Auto-Power zusagt zu versuchen (35°)
 const KANTE_TAN := 0.55                # die Kante über einer glatten Schräge, die steiler ist als das
 const ANLAUF := 0.30                   # m: so weit vor der Kante steht dabei seine Mitte
 const REICH_MAX := 0.205               # m Hüfte bis Fuss (gestreckt 0.224)
@@ -53,11 +54,14 @@ var _steil := false
 var _flach_t := 0.0
 var _steh_t := 0.0
 var _auftrag_t := 0.0
-var spur := false
+var spur := false                      # tests: keep the refused plans (werte())
+var _abgelehnt := []
 var _y0 := 0.0
 var _lose := []                        # keys of the feet that touch nothing right now: they carry nothing
 var _grenze := {}                      # leg key -> [min, max reach, min outward, max fore / aft]: a leg that is beyond its limits may stay so
 var _frei_ab := 0
+var _fest_t := 0.0                     # so long without getting on
+var _fest_p := Vector3.ZERO
 var _vorrang := -1                     # the body moved for this foot: it goes next
 var _anlauf := 0.0
 var _anlauf_h := {}
@@ -71,8 +75,11 @@ static func key(i: int, s: int) -> int:
 	return i * 2 + (1 if s > 0 else 0)
 
 
-func spur_text() -> String:
-	return "climb %s %s steps %d refused %d %s pitch %.0f" % [an, teil, tritte, _fehl, grund, rad_to_deg(asin(clampf(_x.basis.x.y, -1, 1)))]
+func werte() -> Array:
+	"""for the tests: [climbing, state, steps, refused in a row, why, pitch °, the refused plans since the last call]"""
+	var l := _abgelehnt
+	_abgelehnt = []
+	return [an, teil, tritte, _fehl, grund, rad_to_deg(asin(clampf(_x.basis.x.y, -1, 1))), l]
 
 
 # ---- wann --------------------------------------------------------------------------------------------------------------------------------
@@ -109,13 +116,13 @@ func steil(want: Vector3) -> bool:
 func kletterbar(want: Vector3) -> bool:
 	"""Felsstufen im Blick (1.2 m), und keine ist höher, als er sicher schafft"""
 	var e := _stufig(want, 56)
-	return e[0] and float(e[1]) <= sicher + 0.005
+	return e[0] and float(e[1]) <= sicher * VERSUCHT + 0.005
 
 
 func fels_sicher(want: Vector3) -> bool:
 	"""kletterbar und im Mittel nicht steiler als FELS_TAN: das verspricht er Auto-Power"""
 	var e := _stufig(want, 56)
-	return e[0] and float(e[1]) <= sicher + 0.005 and float(e[2]) <= FELS_TAN
+	return e[0] and float(e[1]) <= sicher * VERSUCHT + 0.005 and float(e[2]) <= FELS_TAN
 
 
 func _stufig(want: Vector3, n: int) -> Array:
@@ -192,6 +199,8 @@ func start() -> void:
 	_hub = {}
 	_vorrang = -1
 	_frei_ab = tritte
+	_fest_t = 0.0
+	_fest_p = m.com()
 	fuss = {}
 	_messen()
 	_versatz = _x.basis.inverse() * (m.com() - _x.origin)
@@ -547,7 +556,7 @@ func _absetzen(k: int, l: Basis) -> bool:
 func _geht_nicht(g: String) -> void:
 	if spur:
 		var l := Basis(Vector3.UP, kurs)
-		print("   refused %d order %s %s loose %s  %s" % [_fehl, str(_reihe(l.x, l)), g, str(_lose), " ".join(fuss.values().map(func(q): return "%.2v" % (l.inverse() * (q - _x.origin))))])
+		_abgelehnt.append([_fehl, _reihe(l.x, l), g, _lose.duplicate(), fuss.values().map(func(q): return l.inverse() * (q - _x.origin))])
 	grund = g
 	_fehl += 1
 	_warte = 0.03
@@ -642,6 +651,10 @@ func step(dt: float, want: Vector3) -> void:
 	t += dt
 	if auftrag:
 		_auftrag_t += dt
+		_fest_t += dt
+		if ((m.com() as Vector3) - _fest_p).dot(Basis(Vector3.UP, kurs).x) > 0.02:
+			_fest_p = m.com()
+			_fest_t = 0.0
 		want = Vector3(0, 1, 0)
 		if teil == "halt" and _auftrag_t > 1.0:
 			_blick -= dt
@@ -652,7 +665,7 @@ func step(dt: float, want: Vector3) -> void:
 				auftrag = false                                # up
 				an = false
 				return
-		if _auftrag_t > 240.0 or _steh_t > 6.0 or (m.body_xf() as Transform3D).basis.y.y < 0.2:
+		if _auftrag_t > 240.0 or _fest_t > 20.0 or _steh_t > 6.0 or (m.body_xf() as Transform3D).basis.y.y < 0.2:
 			auftrag = false
 			return
 	if teil == "halt":
