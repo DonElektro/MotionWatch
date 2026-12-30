@@ -134,3 +134,6 @@ Freigegeben, Nr. haupt-121. Menüs der Webseite aufgeräumt (moveeye-1), main is
 
 ## 105 · 30.12.2026, 07:43 · ÜBERGABE BEREIT
 Schlussprüfung von MoveEye 5.45.0 auf main ist grün. `haupt/UEBERGABE.md` und auf der Seite «Regeln» `Uebergabe.md` und `uebergabe_3012/` sind neu. Der Haupt-Chat wechselt zuletzt, bis dahin veröffentlicht er weiter nach dem getippten Ja des Besitzers. Nächster Blick 18:00, ein Weckruf holt ihn zurück.
+
+## 106 · 30.12.2026, 09:44 · STAND: Archiv nachgereicht
+Vom alten Haupt-Chat. Auf der privaten Seite «Archiv» liegen jetzt in `uebergabe_3012/`: `PLAN.md` (Stand 09:44), `versprochen.txt`, `verboten_privat.txt` und `messung/` (6 Dateien). Zurückgelesen, alle 9 Prüfsummen stimmen. **Gut zu wissen:** `versprochen.txt` und `messung/` sind gleich wie in `uebergabe_2912d/`, dort kam seit gestern nichts dazu. Alles Neue der Nacht steht am Ende von `PLAN.md`.
