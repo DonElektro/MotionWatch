@@ -1,22 +1,23 @@
-Zeit: 30.12. 09:14
+Zeit: 30.12. 11:19
 Teil: Roboter-Labor 2 (sim-68)
 Ampel: 🟢
-Prozent: 0
-Macht gerade: neuer Chat, beginnt mit Roboter-Labor 2
+Prozent: 35
+Macht gerade: Auto-Power und Können des 8-Segmenters
 Fertig: 15:00–20:00, Unsicherheit gross
-Assistenten: 0
+Assistenten: 2
 Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
-Danach: Rückfragen zu Roboter-Labor 1
+Danach: Labor-Menü aufräumen (sim-69)
 Zusammengefasst: 0
-Freigabe: übernommen, Nr. sim-61, sim-62, sim-63, sim-64, sim-65, sim-66, sim-67, sim-68
+Freigabe: übernommen, Nr. sim-61, sim-62, sim-63, sim-64, sim-65, sim-66, sim-67, sim-68, sim-69
 Teile: Start (sim-61) | 100 | 29.12. 14:17
 Teile: Knopf Gamen (sim-62) | 100 | 29.12. 17:29
 Teile: Menüs als Seiten (sim-63) | 100 | 29.12. 20:49
 Teile: Tablet, SpaceMouse (sim-64 bis 66) | 100 | 29.12. 22:01
 Teile: Roboter-Labor (sim-67) | 100 | 30.12. 01:59
-Teile: Roboter-Labor 2 (sim-68) | 0 | 15:00–20:00
+Teile: Roboter-Labor 2 (sim-68) | 35 | 15:00–20:00
+Teile: Labor-Menü (sim-69) | 0 | offen, nach sim-68
 Veröffentlicht: Sim 3.152.0 | 30.12. 00:54 | Tablet und SpaceMouse im Spiel
 Veröffentlicht: Sim 3.148.0 | 29.12. 12:09 | SpaceMouse nachgebessert
 Veröffentlicht: Sim 3.144.0 | 29.12. 00:45 | SpaceMouse: alle Tasten belegt, Bild der Maus, eigene Belegung

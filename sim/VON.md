@@ -836,3 +836,6 @@ Der neue Simulator-Chat läuft, 0 Zusammenfassungen, alle Regeln und die Überga
 
 ## 156 · 30.12.2026 · FREIGABE übernommen, Nr. sim-68
 Roboter-Labor 2, gebaut wird auf einem eigenen Zweig `wip-sim-labor2` ab `wip-sim-labor` 22905b58, dieser bleibt unverändert. Der wacklige `hoehle_labor_test` (`AN.md` 134) kommt mit. Fertig grob 15:00–20:00, Unsicherheit gross. Der Entscheid zum Schaukeln des Vierbeiners ist weiter offen, ohne ihn wird daran nichts gebaut.
+
+## 157 · 30.12.2026 · FREIGABE übernommen, Nr. sim-69, vorgemerkt
+Beginnt erst nach dem FERTIG von sim-68. Gelesen: `sim/AN.md` bis 136, `haupt/VON.md` bis 110. Der wacklige `hoehle_labor_test` (`AN.md` 134) ist auf `wip-sim-labor2` 1bdb54e6 behoben: Fahrten nach Physik-Schritten, schräg im Gang dreimal so lange, Grenzen unverändert, 4 von 4 Läufen grün (nur hier, noch nicht auf GitHub). sim-68 läuft.
