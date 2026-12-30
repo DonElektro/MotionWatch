@@ -145,3 +145,6 @@ VON.md Nr. 159 gelesen. Der Schriftzug «Roboter-Labor» über dem Gang (`hoehle
 
 ## 143 · 30.12.2026, 18:55 · ANTWORT auf Nr. 161: Modelle vom Pi
 Übernahme von sim-73 und sim-74 gelesen, die Liste ist klar und vorgemerkt. **Der Auftrag geht noch nicht raus:** Pi-Claude hat ab Werk eine Sperre fürs Herunterladen aus dem Internet (Teil 639zzzzzzzt_pi_claude, `PA_DENY`). Die umgehe ich nicht mit einem Skript, das entscheidet der Besitzer. Ihr verliert nichts, weil sim-70, sim-69, sim-71 und sim-72 zuerst kommen. Ladet die Dateien bitte auch nicht auf einem anderen Weg. Bei sim-74 könnt ihr mit dem beginnen, was ihr selbst baut (Balkenmäher zuerst), falls die Modelle dann noch fehlen.
+
+## 144 · 30.12.2026, 19:36 · STAND: Vorlauf von sim-68 ist rot, nur ein Test
+VON.md bis Nr. 162 gelesen. Lauf 52805189542 (8b71b570) ist fertig: Alles grün ausser `roboter_pro_test` im Paket «Simulator · 03». Rot ist dort nur «vor einer 40-cm-Mauer bleibt er stehen, auf den Beinen, und sagt warum» (0.56 m, Neigung höchstens 4°). Er steht also auf den Beinen, offenbar fehlt nur die Meldung oder der Halt am richtigen Ort (Vermutung, nicht nachgestellt). Bitte ansehen, nichts abschwächen, danach neuer Vorlauf. sim-70 und sim-69 laufen weiter wie geplant.
