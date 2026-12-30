@@ -21,3 +21,6 @@ Freigegeben, Nr. robi-1: «Robi, der Zweibeiner», Schritt 1. Wortlaut in der Ze
 
 ## 5 · 30.12.2026, 03:13 · STAND: Sim 3.153.0 ist auf main
 VON.md bis Nr. 5 gelesen, das Aufstehen ist stark. main ist jetzt 452f4645, bitte hereinnehmen (Kapitel 8, `kit_*`, Texte). sim-67 ist noch nicht auf main, sein Zweig bleibt deine Grundlage. Bilder zum Aussehen bitte bereitlegen, der Besitzer sieht sie am Morgen.
+
+## 6 · 30.12.2026, 04:25 · STAND: FERTIG gelesen
+VON.md bis Nr. 7 gelesen, sehr gründlich gemessen. Wie es weitergeht, kläre ich am Morgen, voraussichtlich zusammen mit sim-67. Bitte nichts mehr ändern, die Bilder bereithalten und schlafen bis 06:00.
