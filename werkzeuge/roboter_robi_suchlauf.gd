@@ -6,11 +6,13 @@ extends SceneTree
 ##   Messen:  n=24 saat=1 boden=hang neigung=8 blick=90 lage=sturz     boden: eben | hang | rampe | kies | geroell | stufe | stufe_hoch
 ##            blick (°): 0 = Kopf bzw. Blick hangaufwärts, 90 = nach links gedreht, ohne Angabe zufällig, streuung=8 dazu; lage: sturz (Stoss 80–120 N·s
 ##            aus dem Stand) | bauch | ruecken | rechts | links
+##            suche=zurueck (mit boden=kante hoehe=0.37 ab=-0.35 blick=0 lage=rechts) wertet, ob er danach auf dem Rücken liegt
 ##            suche=kriechen wertet den Weg in vier Runden
 ##            suche=drehen (mit blick=120 …) wertet statt des Aufstehens den Winkel, um den er sich zum Hang dreht
 ##   Suchen:  suche=bauch_auf neigung=15 blick=0 lage=bauch lagen=4 pop=14 gen=40 sigma=0.2 aus=/tmp/folge.txt
 ##            schreibt laufend die Mitte der Verteilung als fertige Zeilen für FOLGEN; Beginn mit der vorhandenen Folge
 ##            (gibt es sie noch nicht: mit «bauch»). Evolutionsstrategie mit Schrittweite je Wert (sep-CMA-ES).
+##            nur=7: nur den Roboter Nr. 7 dieser Reihe laufen lassen und jede halbe Sekunde seine Lage zeigen
 ##   Kante:   boden=kante hoehe=0.10 (gerade Kante bei x = 0, oben ist x > 0), dazu ab=-0.3 (Ort des Beckens, sonst zufällig ±1 m);
 ##            karte=1: ein Raster aus Ort und Blick, je ein Versuch, als Tabelle (* = steht, r / s = Lage beim Ende auf Rücken / Seite, . = Bauch)
 ## Bewertung beim Suchen: steht er, zählt nur die Dauer; sonst wie nahe er an «Sohlen flach, Schwerpunkt darüber» kam.
@@ -99,7 +101,7 @@ func _setze(r: Dictionary, z: RandomNumberGenerator) -> void:
 	var ort := Vector3.ZERO
 	var k: String = par["boden"]
 	if k == "kante":
-		ort.x = float(par["ab"]) if par.has("ab") else z.randf_range(-1.0, 1.0)
+		ort.x = float(par["ab"]) + z.randf_range(-0.08, 0.08) if par.has("ab") else z.randf_range(-1.0, 1.0)
 	elif not k in ["eben", "hang"]:
 		ort = Vector3(BODEN.lane_x(k), 0, float(BODEN.SPUREN[k]))
 		ort.x += {"rampe": z.randf_range(0.4, 1.0), "stufe": z.randf_range(-0.8, 0.8), "stufe_hoch": z.randf_range(-0.8, 0.8)}.get(k, z.randf_range(0.7, 1.8))
@@ -175,6 +177,10 @@ func _baue() -> void:
 			var r := {}
 			_setze(r, z)
 			robis.append(r)
+			if par.has("nur") and i != int(par["nur"]):       # die anderen stehen still
+				r["art"] = "fertig"
+				for b in r["m"].bodies:
+					b["rb"].freeze = true
 		return
 	_wuerfeln()
 	var nr := 0
@@ -191,7 +197,7 @@ func _baue() -> void:
 			a.folgen = A.FOLGEN.duplicate()
 			a.folgen[par["suche"]] = f[0]
 			a.versuch = A.VERSUCHE - 1                          # nur ein Versuch
-			if par["suche"].begins_with("kriechen"):
+			if par["suche"].begins_with("kriechen") or par["suche"] == "zurueck":
 				a.immer = par["suche"]
 			r["yaw"] = NAN
 			nr += 1
@@ -201,6 +207,10 @@ func _schritt(r: Dictionary, dt: float) -> void:
 	var m = r["m"]
 	var a = r["a"]
 	r["t"] += dt
+	if par.has("nur") and Engine.get_physics_frames() % 60 == 0:
+		var R: Basis = m.frame_of(m.rumpf).basis
+		print("%5.1f s  %s %s  Becken %s Rumpf %s  Kopf zu %s Bauch zu %s  %s" % [r["t"], a.art, a.phase, m.frame_of(m.becken).origin.snappedf(0.01), m.frame_of(m.rumpf).origin.snappedf(0.01),
+				R.y.snappedf(0.1), R.x.snappedf(0.1), " · ".join(a.meldungen.slice(-2))])
 	if r["art"] == "auf":
 		if r["t"] <= 0.1 and r["stoss"] != Vector3.ZERO:
 			m.bodies[m.rumpf]["rb"].apply_central_force(r["stoss"] / 0.1)
@@ -215,7 +225,14 @@ func _schritt(r: Dictionary, dt: float) -> void:
 		elif a.gescheitert:
 			r["dauer"] = r["t"]
 			r["art"] = "fertig"
-		if par["suche"].begins_with("kriechen"):             # vier Runden, gezählt wird der Weg in Richtung Kopf (… _rueck: zu den Füssen)
+		if par["suche"] == "zurueck" and a.folge.size() > 0:     # von der Seite auf den Rücken, weg von einer Wand vor dem Bauch
+			if a.art != "folge" or a.i >= a.folge.size() - 1 and a.t > a.folge[-1][1] + a.folge[-1][2] - 0.02:
+				var R: Basis = m.frame_of(m.rumpf).basis
+				r["ok"] = R.x.y > 0.75
+				r["nah"] = 1.0 - R.x.y
+				r["dauer"] = r["t"]
+				r["art"] = "fertig"
+		elif par["suche"].begins_with("kriechen"):             # vier Runden, gezählt wird der Weg in Richtung Kopf (… _rueck: zu den Füssen)
 			if a.runden == 1 and is_nan(r["yaw"]):
 				r["yaw"] = _kopf(m)
 				r["c0"] = m.com()
@@ -284,7 +301,7 @@ func _bericht() -> void:
 			ok += 1
 			zeiten.append(r["dauer"])
 		else:
-			print("  NICHT  Ort %s Hang %s  %s%s" % [r["m"].com().snappedf(0.1), r["a"].hang.round(), " · ".join(r["a"].meldungen), "  danach umgefallen" if r["a"].fertig else ""])
+			print("  NICHT  Nr. %d Ort %s Hang %s  %s%s" % [robis.find(r), r["m"].com().snappedf(0.1), r["a"].hang.round(), " · ".join(r["a"].meldungen), "  danach umgefallen" if r["a"].fertig else ""])
 	zeiten.sort()
 	print("Aufstehen %s %s° blick %s lage %s: %d von %d (%.0f %%), Dauer Mitte %.1f s, längste %.1f s" % [par["boden"], par["neigung"], par.get("blick", "zufällig"),
 			par["lage"], ok, robis.size(), 100.0 * ok / robis.size(), zeiten[zeiten.size() / 2] if ok > 0 else 0.0, zeiten[-1] if ok > 0 else 0.0])

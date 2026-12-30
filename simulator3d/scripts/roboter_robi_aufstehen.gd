@@ -20,8 +20,16 @@ extends RefCounted
 ## (+ = nach aussen bei hz, hx, fn, sz, hd); «+» = Seite, zu der er rollt (richt), «-» = die andere.
 
 var G := 9.81                          # Schwerkraft (Regler im Labor)
-const VERSUCHE := 4
+const VERSUCHE := 6
 const RUNDEN := 9                      # so oft schiebt er sich beim Drehen zum Hang höchstens weiter (je Versuch)
+const RUNDEN_KANTE := 10               # … und so oft dreht oder schiebt er sich von einer Kante weg
+const KANTE := 0.008                   # m: so weit (Mittel) darf der Boden, den er zum Aufstehen braucht, von einer Ebene abweichen
+const RASTER := 0.08                   # m: Höhenkarte um ihn herum
+const KARTE_N := 26                    # … so viele Felder in jede Richtung
+const PLATZ_X := 13                    # Länge des Platzes (× 15 cm), Breite 72 cm
+const PLATZ_MITTE := -0.10             # m: seine Mitte vor dem Becken
+const GRAD_RUNDE := 35.0               # ° je Runde «dreht sich»
+const WEG_RUNDE := 0.42                # m je Runde «schiebt sich weg»
 const FOLGEN := {
 	"ruecken": [
 		["dreht sich auf den Bauch", 0.60, 0.40, false, {"el": 30.0, "fk": 0.0, "hx": 0.0, "hy": 40.0, "hz": 0.0, "kn": -60.0, "sk": 20.0, "sx": 10.0, "sz": 0.0, "tk": 0.0, "tz": 0.0}],
@@ -54,10 +62,15 @@ const FOLGEN := {
 		["geht in die Hocke", 0.51, 0.00, true, {"el": 4.5, "fk": 43.4, "fn": -18.0, "hx": -2.1, "hy": 87.1, "kn": -123.8, "sk": 62.2, "sx": 113.8, "tk": -51.2}],
 	],
 	"kriechen": [
-		["schiebt sich weg", 0.67, 0.00, false, {"sx": 139.8, "sk": -26.0, "el": 11.8, "hy": 65.4, "kn": -87.5, "hx": 36.2, "hz": 22.1, "tk": 4.6, "fk": 16.0}],
-		["schiebt sich weg", 0.65, 0.00, false, {"sx": 143.5, "sk": 37.8, "el": 19.1, "hy": 43.3, "kn": -100.6, "hx": 32.1, "hz": 2.2, "tk": 2.5, "fk": 23.6}],
-		["schiebt sich weg", 0.66, 0.00, false, {"sx": 95.7, "sk": 31.1, "el": 33.1, "hy": 6.1, "kn": -20.2, "hx": 31.6, "hz": 1.2, "tk": -0.6, "fk": 3.3}],
-		["schiebt sich weg", 0.44, 0.00, false, {"sx": 66.2, "sk": -31.3, "el": 35.3, "hy": 18.5, "kn": -14.2, "hx": 13.1, "hz": -16.4, "tk": 0.3, "fk": -22.7}],
+		["schiebt sich weg", 0.74, 0.00, false, {"sx": 136.5, "sk": -7.4, "el": 9.8, "hy": 43.4, "kn": -85.8, "hx": 25.7, "hz": 17.4, "tk": 5.6, "fk": -0.1}],
+		["schiebt sich weg", 0.86, 0.00, false, {"sx": 135.4, "sk": 43.9, "el": 5.9, "hy": 48.8, "kn": -108.5, "hx": 37.0, "hz": 8.2, "tk": -0.5, "fk": 13.2}],
+		["schiebt sich weg", 0.78, 0.00, false, {"sx": 108.6, "sk": 37.0, "el": 48.9, "hy": 42.3, "kn": -8.6, "hx": 36.7, "hz": -0.1, "tk": -7.2, "fk": 19.4}],
+		["schiebt sich weg", 0.51, 0.00, false, {"sx": 72.8, "sk": -26.5, "el": 59.1, "hy": 15.0, "kn": -21.8, "hx": 15.0, "hz": 1.7, "tk": -1.6, "fk": -28.4}],
+	],
+	"zurueck": [
+		["drückt sich weg", 0.83, 0.00, false, {"hy+": 107.2, "hy-": 63.1, "kn+": -121.9, "kn-": -132.7, "fk": -17.6, "sk+": 89.1, "sk-": 89.4, "sx+": 16.3, "sx-": 30.8, "el+": 103.1, "el-": 125.2, "tk": -25.8, "tz": -1.4}],
+		["drückt sich weg", 0.43, 0.00, false, {"hy+": 105.1, "hy-": 88.9, "kn+": -61.5, "kn-": -31.3, "fk": 20.0, "sk+": 46.9, "sk-": 86.2, "sx+": 13.9, "sx-": 11.5, "el+": 24.0, "el-": 34.7, "tk": -11.5, "tz": 30.4}],
+		["dreht sich auf den Rücken", 0.33, 0.40, false, {"hy+": 89.9, "hy-": -4.7, "kn+": -84.0, "kn-": -76.8, "fk": -12.0, "sk+": -19.4, "sk-": -73.8, "sx+": 40.6, "sx-": 86.8, "el+": 38.9, "el-": 12.1, "tk": 8.3, "tz": 44.6}],
 	],
 	"drehen": [
 		["dreht sich zum Hang", 0.70, 0.00, false, {"sx+": 53.2, "sk+": -51.0, "el+": 19.7, "sx-": 109.4, "sk-": -55.1, "el-": 23.5, "hy+": 22.6, "hy-": -10.5, "kn+": -58.2, "kn-": -54.3, "hx+": 5.0, "hx-": 10.5, "tz": -1.4, "tk": -20.4, "fk": -12.9}],
@@ -82,6 +95,18 @@ var folge: Array = []
 var ist_bauch := false
 var hang := Vector2.ZERO             # Neigung des Bodens (°): längs (+ = steigt zum Kopf) und quer (+ = steigt nach rechts)
 var runden := 0
+var kante := 0.0                      # wie uneben der Platz ist (m)
+var grenze := KANTE
+var fehl := 0                          # so oft kam er vom Bauch aus nicht hoch
+var grund := ""                        # warum der letzte Versuch misslang
+var zug_alt := ""                      # letzter Zug an der Kante, wo und wie herum er vorher lag, welcher Zug nichts bringt
+var zug_x := Vector3.ZERO
+var zug_p := Vector3.ZERO
+var zug_hin := Vector3.ZERO            # dorthin will er
+var gesperrt := ""
+var nutzlos := 0
+var k_ort := Vector2i.ZERO
+var k_hoch := PackedFloat32Array()
 var immer := ""                        # nur für den Suchlauf: diese Folge auf dem Bauch immer wiederholen
 var i := 0
 var t := 0.0
@@ -104,6 +129,8 @@ func start() -> void:
 	fertig = false
 	gescheitert = false
 	versuch = 0
+	fehl = 0
+	grund = ""
 	meldungen = []
 	_schutz()
 
@@ -172,6 +199,9 @@ func _schutz() -> void:
 
 func _misslungen(warum: String) -> void:
 	meldungen.append("%d: %s" % [versuch, warum])
+	grund = warum
+	if warum != "nicht_auf_bauch":
+		fehl += 1
 	if versuch >= VERSUCHE:
 		gescheitert = true
 		phase = "kommt nicht hoch"
@@ -179,17 +209,46 @@ func _misslungen(warum: String) -> void:
 	_schutz()
 
 
-func _beginne() -> void:
-	"""he lies still: which way up?"""
-	versuch += 1
+func _beginne(weiter := false) -> void:
+	"""he lies still: which way up? (weiter: still the same attempt)"""
+	if not weiter:
+		versuch += 1
 	runden = 0
+	zug_alt = ""
+	gesperrt = ""
+	nutzlos = 0
 	lage_start = lage()
 	meldungen.append("%d: %s" % [versuch, lage_start])
 	var z: float = m.frame_of(m.rumpf).basis.z.y
 	richt = 1 if z < 0.0 else -1                               # zur tieferen Seite
 	if lage_start == "ruecken" and versuch % 2 == 0 and absf(z) < 0.3:
 		richt = -richt                                         # zweiter Versuch: andere Seite
+	if lage_start == "ruecken":
+		var d := _hoch_neben(m.frame_of(m.rumpf).basis.z)
+		if absf(d) > 0.10:                                     # neben ihm steht etwas: auf die freie Seite drehen
+			richt = -1 if d > 0.0 else 1
+	elif lage_start == "seite" and not weiter and (grund == "nicht_auf_bauch" or _hoch_neben(m.frame_of(m.rumpf).basis.x) > 0.10):
+		meldungen.append("zurueck")
+		_starte_folge("zurueck")
+		return
+	if immer == "zurueck":
+		_starte_folge(immer)
+		return
 	_starte_folge(lage_start if folgen.has(lage_start) else "ruecken")
+
+
+func _hoch_neben(d: Vector3) -> float:
+	"""how much higher the ground is on his side towards d than on the other one"""
+	var c: Vector3 = m.com()
+	d = flach(d).normalized() * 0.42
+	var l := d.cross(Vector3.UP).normalized()
+	var best := 0.0
+	for k in [-0.35, 0.0, 0.35]:
+		var a := _boden_y(c + d + l * k)
+		var b := _boden_y(c - d + l * k)
+		if not (is_nan(a) or is_nan(b)) and absf(a - b) > absf(best):
+			best = a - b
+	return best
 
 
 func _starte_folge(welche: String) -> void:
@@ -201,12 +260,20 @@ func _starte_folge(welche: String) -> void:
 		runden += 1
 	elif ist_bauch:
 		_miss_hang()
-		if _muss_drehen():
+		var zug := _zug()
+		if zug != "":
+			welche = zug
+			ist_bauch = false
+			runden += 1
+			meldungen.append("%s%s %.0f" % [zug.left(2), "+" if richt > 0 else "-", kante * 1000.0])
+		elif kante < grenze and _muss_drehen():
 			welche = "drehen"
 			ist_bauch = false
 			runden += 1
 			richt = 1 if hang.y > 0.0 else -1
 	folge = _fuer_hang() if ist_bauch else folgen[welche]
+	if welche == "drehen" and kante >= grenze:
+		folge = folge.map(func(q): return ["dreht sich von der Kante weg"] + (q as Array).slice(1))
 	i = 0
 	t = 0.0
 	phase = folge[0][0]
@@ -218,6 +285,110 @@ func _muss_drehen() -> bool:
 	if runden >= RUNDEN or not folgen.has("drehen") or hang.length() < 5.0:
 		return false
 	return rad_to_deg(absf(atan2(hang.y, hang.x))) > (100.0 if hang.length() < 10.0 else 22.0)
+
+
+# ---- Kante: wo und wie herum liegt er besser? -----------------------------------------------------------------------------------------
+func _karte() -> void:
+	"""heights around him on a grid that lies still in the world; small stones are smoothed away (middle value of 3 × 3)"""
+	var c: Vector3 = m.com()
+	k_ort = Vector2i(roundi(c.x / RASTER) - KARTE_N, roundi(c.z / RASTER) - KARTE_N)
+	var n := KARTE_N * 2 + 1
+	var roh := PackedFloat32Array()
+	roh.resize(n * n)
+	for a in range(n):
+		for b in range(n):
+			var h := _boden_y(Vector3((k_ort.x + a) * RASTER, c.y, (k_ort.y + b) * RASTER))
+			roh[a * n + b] = c.y - 1.0 if is_nan(h) else h
+	k_hoch = roh.duplicate()
+	for a in range(1, n - 1):
+		for b in range(1, n - 1):
+			var q := []
+			for d in range(-1, 2):
+				for e in range(-1, 2):
+					q.append(roh[(a + d) * n + b + e])
+			q.sort()
+			k_hoch[a * n + b] = q[4]
+	if fehl > 0:                                               # nach einem Fehlversuch zählen auch die Steine
+		k_hoch = roh
+
+
+func _platz(p: Vector3, x: Vector3) -> Vector3:
+	"""the place he needs for getting up, pelvis at p, head towards x: (how far it is from a plane in m, slope along, slope across)"""
+	var z := x.cross(Vector3.UP)
+	var n := KARTE_N * 2 + 1
+	var hs := PackedFloat32Array()
+	var su := 0.0
+	var sx := 0.0
+	var sz := 0.0
+	var xx := 0.0
+	var zz := 0.0
+	for i in range(PLATZ_X):
+		var u := (i - (PLATZ_X - 1) * 0.5) * 0.15
+		for j in range(-2, 3):
+			var w := j * 0.18
+			var q := p + x * (PLATZ_MITTE + u) + z * w
+			var a := clampi(roundi(q.x / RASTER) - k_ort.x, 0, n - 1)
+			var b := clampi(roundi(q.z / RASTER) - k_ort.y, 0, n - 1)
+			var h := k_hoch[a * n + b]
+			hs.append(h)
+			su += h
+			sx += h * u
+			sz += h * w
+			xx += u * u
+			zz += w * w
+	su /= hs.size()
+	sx /= xx
+	sz /= zz
+	var r := 0.0
+	var k := 0
+	for i in range(PLATZ_X):
+		for j in range(-2, 3):
+			var d := hs[k] - su - sx * (i - (PLATZ_X - 1) * 0.5) * 0.15 - sz * j * 0.18
+			r += d * d
+			k += 1
+	return Vector3(sqrt(r / k), sx, sz)
+
+
+func _zug() -> String:
+	"""next move away from an edge: «» = get up here, «drehen» (richt = side) or «kriechen» (forwards)"""
+	var x := flach(m.frame_of(m.rumpf).basis.y).normalized()
+	var p: Vector3 = m.frame_of(m.becken).origin
+	_karte()
+	kante = _platz(p, x).x
+	grenze = KANTE / (1.0 + minf(fehl, 2.0))
+	if kante < grenze or runden >= RUNDEN_KANTE:
+		return ""
+	# hat der letzte Zug nichts gebracht (er hängt fest), kommt jetzt der andere
+	if zug_alt != "":
+		gesperrt = "" if (rad_to_deg(x.angle_to(zug_x)) > 6.0 if zug_alt == "drehen" else flach(p - zug_p).length() > 0.12) else zug_alt
+		nutzlos += int(gesperrt != "")
+		if nutzlos > 3:                                        # kommt nicht vom Fleck: es hier versuchen
+			return ""
+	zug_x = x
+	zug_p = p
+	var best := 1e9
+	var zug := ""
+	var hin := Vector3.ZERO
+	for i in range(-6, 7):
+		var y := x.rotated(Vector3.UP, i * PI / 6.0)
+		for k in range(0, 9):
+			if (i != 0 and gesperrt == "drehen") or (i == 0 and k > 0 and gesperrt == "kriechen") or (i == 0 and k == 0 and gesperrt != ""):
+				continue
+			var q := _platz(p + y * k * 0.21, y)
+			var schief := 0.0
+			if Vector2(q.y, q.z).length() > 0.09:              # Hang: Kopf lieber hangaufwärts
+				schief = absf(atan2(q.z, q.y)) / PI
+			var w := minf(q.x / grenze, 4.0) * 12.0 + schief * 10.0 + absf(i) * 30.0 / GRAD_RUNDE * 2.1 + k * 0.21 / WEG_RUNDE * 2.9
+			if zug_alt != "" and y.dot(zug_hin) < 0.75:         # nicht hin und her: beim gewählten Weg bleiben
+				w += 12.0
+			if w < best:
+				best = w
+				hin = y
+				zug = "" if i == 0 and k == 0 else ("kriechen" if i == 0 else "drehen")
+				richt = -1 if i > 0 else 1
+	zug_alt = zug
+	zug_hin = hin
+	return zug
 
 
 func _fuer_hang() -> Array:
@@ -253,6 +424,8 @@ func _folge() -> void:
 	_merke_ziele()
 	if i < folge.size():
 		phase = folge[i][0]
+	elif folge == folgen.get("zurueck"):
+		_beginne(true)
 	elif ist_bauch:
 		_misslungen("hocke_nicht_erreicht")
 	elif m.frame_of(m.rumpf).basis.x.y < -0.7:                 # genügt: «macht die Arme frei» legt ihn flach
