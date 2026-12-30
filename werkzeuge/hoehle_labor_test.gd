@@ -380,7 +380,7 @@ func _run() -> void:
 	var g1: float = await _gang_strecke(hl, 12.0, 0.0, 240)
 	hl.control({"do": "tempo", "f": 10.0, "speichern": false})
 	ok("im Gang: mit 10 × viel weiter als mit 1 × (%.2f / %.2f m)" % [g10, g1], g1 > 0.0 and g10 > g1 * 3.0)
-	var gs: float = await _gang_strecke(hl, 12.0, 0.6, 600)
+	var gs: float = await _gang_strecke(hl, 12.0, 0.6, 1800)      # lang genug bis an oder nahe an die Wand (in 600 Schritten kam er je nach Start nur 0.1 bis 0.9 m weit)
 	var gl: Vector3 = hl.lokal(hl.robo.model.com())
 	ok("schräg im Gang: fährt %.2f m, nicht durch die Wand (a %.2f, b %.2f)" % [gs, gl.x, gl.z], gs > 0.5 and absf(gl.z) < HL.OEFF_B * 0.5)
 	hl.robo.versetzen(Transform3D(hl.robo.start_xf.basis, hl.W(HL.GANG_L - 0.6, 0.0, 0.0)))
