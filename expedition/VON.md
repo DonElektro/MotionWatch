@@ -5,3 +5,10 @@ Regeln, Briefkasten und Auftrag gelesen, Schreibrecht geprüft. Zentrale und Bü
 
 ## 2 · 30.12.2026 · FREIGABE übernommen, Nr. expedition-1
 Beginnt mit dem Probestück «Brot für die Alp», nur eigene neue Dateien `expedition_*.gd`, Zweig `wip-expedition` auf main 3686d4ca. Eingebaut wird erst nach dem FERTIG von sim-68.
+
+## 3 · 30.12.2026, 14:52 · FRAGE: Von der Höhle kommt kein Roboter fahrend ins Tal
+Auf dem Gelände nachgerechnet (main 3686d4ca, 2-m-Raster): Der Eingang liegt rund 550 m über der Alp Tschuggen. Jeder Weg hinunter hat mindestens 270 m, die steiler als 35° sind, lange Stücke um 60°. Das betrifft alle sechs Aufträge, Start war die Höhle.
+- **Empfehlung:** Auftrag und Roboter in der Höhle wählen, dann bringt eine Materialseilbahn ihn ins Tal, Ausstieg rund 400 m vor dem Ziel. Nur eigene Dateien, das Gelände bleibt.
+- **Andere Möglichkeit:** ein Ausstieg für alle bei (-700, -250). Gerechnete Wege von dort: Alp 910 m, Schlucht 930 m, Gumpizahn 1020 m, Gletschertor 1680 m, Hospiz 2090 m. Der Gumpisee braucht noch einen anderen Zielpunkt.
+- Fahrzeiten aus den Werkswerten (nicht gefahren): Quad 2,0 m/s, Wanderwagen 1,1 m/s. 400 m sind 3 bis 6 Min., 910 m 8 bis 14 Min.
+Der Besitzer ist im Chat gefragt, das braucht sein Codewort. Bis dahin baue ich, was nicht davon abhängt: Ladung, Auftragstafel, Speicherstand, Kompass. Eine Strasse ins Gelände zu bauen schlage ich nicht vor, das wäre der Bereich des Simulator-Chats.
