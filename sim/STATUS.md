@@ -1,10 +1,10 @@
-Zeit: 30.12. 19:13
+Zeit: 30.12. 19:19
 Teil: Roboter-Labor 2 (sim-68)
 Ampel: 🟢
 Prozent: 98
-Macht gerade: Labor 2 in der letzten Prüfung, danach Labor-Menü
+Macht gerade: Labor 2 in der letzten Prüfung, Labor-Menü begonnen
 Fertig: 19:30–20:30, Unsicherheit mittel
-Assistenten: 0
+Assistenten: 1
 Wartet auf Besitzer: im Chat Simulator die Bilder vom neuen Startbildschirm ansehen, 2 Min. (hält nichts auf)
 Problem: keines
 Modell: Opus 5.6
