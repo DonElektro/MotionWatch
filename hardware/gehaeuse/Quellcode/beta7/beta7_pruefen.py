@@ -7,6 +7,11 @@ Kollisionen (Netze grob, Auflösung 0,5–0,7 mm -> Ergebnis ±0,5 mm):
   B mit Regenhaube: ±45° / ±20° gegen die Haube (kleinster Abstand)
   C fest: neue Teile im Unterteil gegen Innenleben (X1206, Pi, Lüfter, Luftkanal, Platinen), Innenhalter gegen RJ45,
     Haube gegen Unterteil / Deckel / Kammklemme
+  F Spiel der Deckelfuge und Blickrichtung der Weitwinkel-Kamera
+
+Beta-3 (Punkt 10): gemeldet wird alles, klar getrennt nach «NEU» (nur in der Beta) und «SCHON IN V6» (geerbt, bisher verschwiegen), dazu
+«BEHOBEN». Zusammenfassung oben im Bericht, im JSON unter «befunde». Eine Überschneidung kann gewollt sein (Klemmung) oder vom
+vereinfachten Modell des Bauteils kommen: ansehen, nicht blind glauben.
 """
 import json
 import math
@@ -67,14 +72,65 @@ def bewegt(kippen, schwenk, sg90=True):
 
 
 _cache = {}
+MELDEN_AB = 1.0                                            # mm³: darunter gilt eine Überschneidung als Netz-Ungenauigkeit
+FUGE_SOLL = 0.25                                           # mm: so weit muss sich der Deckel in jede Richtung schieben lassen
 
 
 def schnitt(a, b):
     return (a ^ b).volume()
 
 
+def einordnen(beta, v6):
+    """Überschneidung in mm³ (Beta, v6) -> {neu, schon_in_v6, behoben}, nur was MELDEN_AB übersteigt"""
+    geerbt = min(beta, v6)
+    e = dict(neu=beta - geerbt, schon_in_v6=geerbt, behoben=v6 - geerbt)
+    return {k: round(x, 1) for k, x in e.items() if x > MELDEN_AB}
+
+
+def melden(erg, txt, wo, beta, v6=0.0, zusatz=""):
+    """Befund in erg["befunde"] und als Zeile (nichts, wenn weder Beta noch v6 etwas zeigt)"""
+    e = einordnen(beta, v6)
+    if not e:
+        return
+    erg["befunde"].append(dict(wo=wo, beta_mm3=round(beta, 1), v6_mm3=round(v6, 1), **e))
+    teile = [f"{n} {e[k]:.1f} mm³" for k, n in (("neu", "NEU"), ("schon_in_v6", "SCHON IN V6"), ("behoben", "BEHOBEN")) if k in e]
+    txt.append(f"  {wo}: {beta:.1f} mm³ (v6: {v6:.1f}) -> " + ", ".join(teile) + zusatz)
+
+
+def zusammenfassung(erg):
+    """Zeilen für den Kopf des Berichts, NEU und SCHON IN V6 getrennt"""
+    out = []
+    for k, n in (("neu", "NEU in der Beta"), ("schon_in_v6", "SCHON IN V6 (geerbt)"), ("behoben", "BEHOBEN gegenüber v6")):
+        l = [b for b in erg["befunde"] if k in b]
+        out.append(f"{n}: {len(l)}")
+        out += [f"  - {b['wo']}: " + (f"{b[k]:.1f} mm³" if isinstance(b[k], (int, float)) and not isinstance(b[k], bool) else str(b[k])) for b in l]
+    return out
+
+
+def innen(k):
+    """Bauteil im Unterteil, wie es in der Beta sitzt (Beta-3: Weitwinkel-Kamera und Soundkarte verschoben), sonst wie v6"""
+    if k == "wcam":                                        # Masse wie der v6-Platzhalter: Platine 1 mm, Objektiv Ø 8 × 5
+        return bt.wc_lage(bt.U(bt.B(0, 1.0, -12.5, 12.5, -14.5, 9.5), bt.CX(0, 0, -5.0, 0.01, 8.0)))
+    m = bt.v6_manifold("i_" + k)
+    return m.translate([bt.K2_NACH_HINTEN, 0, 0]) if k == "hub" else m
+
+
+def fuge_pruefen(tub, lid, d=FUGE_SOLL):
+    """Deckel um d nach vorne / hinten / links / rechts: zusätzliche Überschneidung mit dem Unterteil in mm³ (0 = Spiel ist da)"""
+    ruhe = schnitt(tub, lid)
+    return {n: round(max(0.0, schnitt(tub, lid.translate(v)) - ruhe), 1)
+            for n, v in (("vorne", [-d, 0, 0]), ("hinten", [d, 0, 0]), ("links", [0, -d, 0]), ("rechts", [0, d, 0]))}
+
+
+def blick_weitwinkel():
+    """Neigung der Weitwinkel-Kamera in Grad aus der Lage in beta7_teile (minus = nach unten)"""
+    v = np.array(bt.wc_lage(bt.B(-100.0, -99.0, -0.5, 0.5, -0.5, 0.5)).bounding_box())
+    m = (v[:3] + v[3:]) / 2 - np.array(bt.WC_LAGE)
+    return math.degrees(math.atan2(m[2], -m[0]))
+
+
 def main(schnell=False):
-    erg = {"teile": {}, "kollision": {}}
+    erg = {"teile": {}, "kollision": {}, "befunde": []}
     txt = ["MoveEye Gehäuse v7 BETA – Prüfung (Entwurf, nicht gedruckt)", ""]
     teile = {}
     for nr, (name, fn, r, cnt, mat, stuetzen, bem) in bt.TEILE.items():
@@ -104,22 +160,29 @@ def main(schnell=False):
     for k in INNEN + ["luftkanal", "innenhalter"]:
         if k == "luftkanal":
             if lk is None:
+                txt.append("  Unterteil ∩ luftkanal: NICHT GEPRÜFT (21_lk.npz fehlt im Cache)")
                 continue
-            o = lk
+            o = o6 = lk
         elif k == "innenhalter":
-            o = inn
+            o, o6 = inn, inn_v6
         else:
-            o = bt.v6_manifold("i_" + k)
-        vb, v6 = schnitt(tub, o), schnitt(tub_v6, o if k != "innenhalter" else inn_v6)
-        neu = vb - v6
+            o, o6 = innen(k), bt.v6_manifold("i_" + k)
+        vb, v6 = schnitt(tub, o), schnitt(tub_v6, o6)
         erg["kollision"]["unterteil_" + k] = dict(beta_mm3=round(vb, 1), v6_mm3=round(v6, 1))
-        if neu > 1.0:
-            txt.append(f"  Unterteil Beta ∩ {k}: {vb:.1f} mm³ (v6: {v6:.1f}) -> NEU {neu:.1f} mm³")
+        melden(erg, txt, f"Unterteil ∩ {k}", vb, v6)
     for k in ("pi_ports", "x1206", "cells", "pi", "usba", "xh"):
         o = bt.v6_manifold("i_" + k)
         vb, v6 = schnitt(inn, o), schnitt(inn_v6, o)
         erg["kollision"]["innenhalter_" + k] = dict(beta_mm3=round(vb, 1), v6_mm3=round(v6, 1))
-        txt.append(f"  Innenhalter ∩ {k}: Beta {vb:.1f} mm³, v6 {v6:.1f} mm³")
+        if einordnen(vb, v6):
+            melden(erg, txt, f"Innenhalter ∩ {k}", vb, v6)
+        else:
+            txt.append(f"  Innenhalter ∩ {k}: Beta {vb:.1f} mm³, v6 {v6:.1f} mm³")
+    v = schnitt(innen("wcam"), innen("hub"))
+    v6 = schnitt(bt.v6_manifold("i_wcam"), bt.v6_manifold("i_hub"))
+    erg["kollision"]["wcam_soundkarte"] = dict(beta_mm3=round(v, 1), v6_mm3=round(v6, 1), abstand=round(innen("wcam").min_gap(innen("hub"), 20.0), 2))
+    melden(erg, txt, "Weitwinkel-Kamera ∩ Soundkarte", v, v6)
+    txt.append(f"  Weitwinkel-Kamera ↔ Soundkarte (ohne Stecker): kleinster Abstand {erg['kollision']['wcam_soundkarte']['abstand']:.1f} mm")
     rj = bt.v6_manifold("i_pi_ports")
     gap = inn.min_gap(rj, 10.0)
     erg["kollision"]["innenhalter_rj45_abstand"] = round(gap, 2)
@@ -130,6 +193,20 @@ def main(schnell=False):
         g = haube.min_gap(o, 10.0)
         erg["kollision"]["haube_" + nm] = dict(mm3=round(vb, 1), abstand=round(g, 2))
         txt.append(f"  Regenhaube ∩ {nm}: {vb:.1f} mm³, kleinster Abstand {g:.1f} mm")
+        melden(erg, txt, f"Regenhaube ∩ {nm}", vb)
+    # --- F Deckelfuge, Blickrichtung ---
+    txt += ["", f"F – Deckelfuge (Deckel in jede Richtung {FUGE_SOLL} mm schieben) und Blickrichtung der Weitwinkel-Kamera"]
+    f7, f6 = fuge_pruefen(tub, lid), fuge_pruefen(tub_v6, bt.v6_manifold("02_lid"))
+    erg["deckelfuge"] = dict(beta=f7, v6=f6)
+    for n in f7:
+        melden(erg, txt, f"Deckelfuge {n}: zu wenig Spiel", f7[n], f6[n])
+    if max(f7.values()) <= MELDEN_AB:
+        txt.append(f"  Deckelfuge: mindestens {FUGE_SOLL} mm Spiel rundum  OK")
+    w = blick_weitwinkel()
+    erg["weitwinkel_neigung_grad"] = round(w, 1)
+    txt.append(f"  Weitwinkel-Kamera schaut {abs(w):.0f}° nach {'unten  OK' if w < 0 else 'OBEN  FEHLER (abgemacht: nach unten)'}; v6: 12° nach oben")
+    erg["befunde"].append({"wo": "Weitwinkel-Kamera, Blickrichtung", **({"behoben": "v6 schaut 12° nach oben statt nach unten"} if w < 0 else
+                                                                        {"schon_in_v6": "schaut nach oben statt nach unten"})})
     # --- B mit Haube ---
     txt += ["", "B – mit Regenhaube: Schwenken ±45°, Neigen −20° … +5° (kleinster Abstand Haube ↔ Kopf/Bügel/Lampen)"]
     worst = (99.0, None)
@@ -170,7 +247,9 @@ def main(schnell=False):
     schr = bh.schrauben_modell()
     txt += ["", "E – U-Teil vorne 45 (an Haube 42 verschraubt): Kollision, Sicht, Stirnwand"]
     for nm, o in (("Unterteil", tub), ("Deckel", lid), ("Regenhaube 42", haube)):
-        txt.append(f"  U-Teil ∩ {nm}: {schnitt(u, o):.1f} mm³, kleinster Abstand {u.min_gap(o, 10.0):.2f} mm")
+        v = schnitt(u, o)
+        txt.append(f"  U-Teil ∩ {nm}: {v:.1f} mm³, kleinster Abstand {u.min_gap(o, 10.0):.2f} mm")
+        melden(erg, txt, f"U-Teil ∩ {nm}", v)
     gu = min(u.min_gap(bewegt(k, s), 40.0) for s in range(-45, 46, 15) for k in (-20, -10, 0, 5, 10, 20))
     erg["kollision"]["u_teil_kopf_min_abstand"] = round(gu, 2)
     txt.append(f"  U-Teil ↔ Kopf/Bügel/Lampen (Schwenken ±45°, Neigen −20 … +20°): kleinster Abstand {gu:.1f} mm  "
@@ -188,10 +267,14 @@ def main(schnell=False):
                f"Kammklemme {band.min_gap(gb_ := bt.v6_manifold('g_base'), 30.0):.1f} mm  " + ("OK" if gb >= 2.0 and vb < 1e-3 else "FEHLER"))
     ww = bh.sicht_weitwinkel()
     v = schnitt(ww, bt.U(u, haube, schr, band))
-    txt.append(f"  Weitwinkel (102° × 67°, 12° nach oben): Haube + U-Teil im Bild {v:.1f} mm³, Abstand {u.min_gap(ww, 30.0):.1f} mm  "
+    b = ww.bounding_box()                                    # Bildfeld aus beta7_haube: Mitte über oder unter der Linse?
+    hoch = (b[2] + b[5]) / 2 > bt.WC_LAGE[2]
+    if hoch != (blick_weitwinkel() > 0):
+        txt.append("  FEHLER: beta7_haube.sicht_weitwinkel und beta7_teile.WC_KIPP schauen in verschiedene Richtungen")
+    txt.append(f"  Weitwinkel (102° × 67°, 12° nach {'oben' if hoch else 'unten'}): Haube + U-Teil im Bild {v:.1f} mm³, Abstand {u.min_gap(ww, 30.0):.1f} mm  "
                + ("OK" if v < 1e-3 else "FEHLER"))
     for k in ("pir", "mic", "irled", "wcam"):
-        o = bt.v6_manifold("i_" + k)
+        o = innen(k)
         txt.append(f"  Stirnwand {k}: U-Teil {schnitt(u, o):.1f} mm³, Abstand {u.min_gap(o, 30.0):.1f} mm")
     txt += ["", "Einkauf Beta v7 (zusätzlich zu v6):"] + [f"  {n} × {t} – {z}" for n, t, z in bt.EINKAUF_BETA7]
     # --- A ohne Haube ---
@@ -199,18 +282,29 @@ def main(schnell=False):
     stat = {"Unterteil": tub, "Deckel": lid}
     stat_v6 = {"Unterteil": tub_v6, "Deckel": bt.v6_manifold("02_lid")}
     neu_max = {k: (0.0, None) for k in stat}
+    alt_max = {k: (0.0, None) for k in stat}                 # geerbt: das kleinere von Beta und v6 in derselben Stellung
     sch = range(-140, 141, 35 if schnell else 20)
     kip = (-70, 0, 70) if schnell else range(-70, 71, 35)
     for s in sch:
         for k in kip:
             b = bewegt(k, s)
             for nm in stat:
-                d_ = schnitt(stat[nm], b) - schnitt(stat_v6[nm], b)
+                vb, v6 = schnitt(stat[nm], b), schnitt(stat_v6[nm], b)
+                d_, g_ = vb - v6, min(vb, v6)
                 if d_ > neu_max[nm][0]:
                     neu_max[nm] = (d_, (s, k))
+                if g_ > alt_max[nm][0]:
+                    alt_max[nm] = (g_, (s, k))
     for nm, (d_, st) in neu_max.items():
         erg["kollision"]["ohne_haube_neu_" + nm] = dict(mm3=round(d_, 1), stellung=st)
         txt.append(f"  {nm}: neue Überschneidung gegenüber v6 höchstens {d_:.1f} mm³" + (f" (bei {st})" if st else ""))
+        g_, sg = alt_max[nm]
+        erg["kollision"]["ohne_haube_schon_in_v6_" + nm] = dict(mm3=round(g_, 1), stellung=sg)
+        txt.append(f"  {nm}: schon in v6 höchstens {g_:.1f} mm³" + (f" (bei {sg})" if sg else ""))
+        e = {k_: round(x, 1) for k_, x in (("neu", d_), ("schon_in_v6", g_)) if x > MELDEN_AB}
+        if e:
+            erg["befunde"].append(dict(wo=f"Kopf / Bügel ∩ {nm} (Schwenken ±140°, Neigen ±70°)", **e))
+    txt[1:1] = ["", "Zusammenfassung (Überschneidungen über 1 mm³; Kontakt kann gewollt sein oder vom vereinfachten Modell kommen)"] + zusammenfassung(erg)
     ziel = os.path.normpath(os.path.join(bt.OUT, ".."))
     os.makedirs(ziel, exist_ok=True)
     with open(os.path.join(ziel, "Pruefung_Beta7.json"), "w", encoding="utf-8") as fh:

@@ -1,7 +1,7 @@
 # Gehäuse v7 Beta-2: Liste zum Umbau aus der Platzprüfung mit allen Komponenten
 
 Stand 29.12.2026, gerechnet am 3D-Modell mit allen Bauteilen (`Quellcode/beta7/beta7_komp_a.py`, `beta7_komp_b.py`), nichts gedruckt.
-Nur Befunde, **noch nichts umgebaut**. «Angenommen» = Mass oder Lage nicht nachgemessen.
+Befunde zu Beta-2; was davon in Beta-3 umgesetzt ist, steht am Schluss. «Angenommen» = Mass oder Lage nicht nachgemessen.
 
 ## Berührt sich
 | Wo | Was | Mass | Vorschlag |
@@ -27,3 +27,10 @@ Nur Befunde, **noch nichts umgebaut**. «Angenommen» = Mass oder Lage nicht nac
 - 15 Löcher ohne Schraube in der Einkaufsliste v7: Seitendeckel 3, Camera Module 3 4, Wärmebild 2, Servos 5, Klemmschraube Lampenhalter 1.
 - Abstandhalter unter dem Pi (4 Stück, 18 mm angenommen) fehlen in Einkauf und Montage.
 - Weitwinkel-Kamera: Montage sagt M2 × 4, bau.json M2 × 6. Madenschraube M3 des IR-Moduls: kein Loch im Druckteil.
+
+## Umgesetzt in Beta-3 (Freigabe 29.12.2026 23:58)
+- Kammklemme 10 / 11 (engere Ecken), Mulden im U-Teil 45, Innenhalter mit M3 × 8, breitere Lippen für das Moosgummi.
+- Listen und Montage: alle 15 Schrauben (5 davon liegen den Servos bei), 4 Abstandhalter unter dem Pi (18 mm, angenommen).
+- Weitwinkel-Kamera überall M2 × 4: Platine 1 mm, 3 mm im Dom, die Spitze bleibt 1,4 mm vor der Aussenfläche. Mit M2 × 6 stiessen die zwei
+  oberen Schrauben durch die Stirnwand (Wand 2,5 mm). `bau.json` nennt weiter M2 × 6 und gilt für v6.
+- **Weiter offen:** Halter für MOSFET, Sicherung und geplante Teile, Öffnung für die Lade-LED, Tasche des Temperaturfühlers, Madenschraube des IR-Moduls.

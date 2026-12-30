@@ -13,6 +13,7 @@ Koordinaten: gebaut wie v6 im Modell (x quer, y vorne, z oben, Pan-Achse x = y =
 (geprüft: Unterteil v6 im Modell z -151,28 … -63,31 / Netz 0 … 88,1; Deckel oben -57,3 / 94).
 
 Änderung 14.12.2026 21:13 (Besitzer): Rand nur vorne 1,5 mm kürzer (Tropfleiste), vorderer TPU-Streifen 1,5 mm schmaler.
+Beta-3 (Besitzer 29.12.2026 23:58, Punkt 9): die Rippe, die den Bügel 05 berührte (Unterteil-x 27 … 29), ist unten 1 mm kürzer.
 
     python3 beta7_transport.py              # STL (Einbau-Koordinaten) nach $BETA7_OUT
     python3 beta7_transport.py pruefen      # Aufsetzen, Luft, Band, Druckbett, Stopfen / TPU (Text)
@@ -36,6 +37,8 @@ Z_OFF = 151.3                                               # Modell (v6-glb) ->
 # Besitzer 14.12.2026 21:13: «Bei der Haube kannst du auf die Kante etwas kürzen» -> Rand NUR VORNE 1,5 mm kürzer (stand auf der
 # Tropfleiste der Stirnwand auf: Leiste bis Unterteil-z 82,1, Rand ab 81,3). Vorderer TPU-Streifen 36 entsprechend 1,5 mm schmaler.
 VORNE_KUERZER = 1.5
+# Beta-3 Punkt 9: Querrippe bei y 12 im Modell (Unterteil-x 27 … 29) stand bei y 80 … 82 / z 165 auf der Kante des Bügels 05 auf
+RIPPE_KURZ_Y, RIPPE_KUERZER = 12.0, 1.0
 BAND_XB = (bt.AX - h6.BAND_Y - h6.BAND_W / 2, bt.AX - h6.BAND_Y + h6.BAND_W / 2)   # Band in Unterteil-x: 75 … 85
 
 
@@ -51,6 +54,16 @@ def leisten_ohne_laschen():
     return sols
 
 
+def rippen(xs, ys, Hd):
+    """Rippen aus haube6, die Querrippe am Bügel 05 (Ebene y = RIPPE_KURZ_Y) unten RIPPE_KUERZER kürzer (oben endet sie im Dach)."""
+    out = []
+    for m in h6.ribs(xs, ys, Hd):
+        b = m.bounding_box()
+        kurz = abs(b[1] - (RIPPE_KURZ_Y - h6.RIB_T / 2)) < 1e-3 and abs(b[4] - (RIPPE_KURZ_Y + h6.RIB_T / 2)) < 1e-3
+        out.append(m.translate([0, 0, RIPPE_KUERZER]) if kurz else m)
+    return out
+
+
 def haube_modell(mit_laschen=False):
     """wie haube6.build(); mit_laschen=True ergibt genau die v6-Haube (nur zur Kontrolle)."""
     if mit_laschen:
@@ -59,7 +72,7 @@ def haube_modell(mit_laschen=False):
     inner = h6.outer_solid(h6.WALL)
     shell = outer - inner
     P = h6.moving_cloud(); xs, ys, Hd = h6.heightmap(P)
-    rb = mf.Manifold.batch_boolean(h6.ribs(xs, ys, Hd), mf.OpType.Add) ^ inner
+    rb = mf.Manifold.batch_boolean(rippen(xs, ys, Hd), mf.OpType.Add) ^ inner
     lst = mf.Manifold.batch_boolean(leisten_ohne_laschen(), mf.OpType.Add) - inner
     pd = mf.Manifold.batch_boolean(h6.pads(), mf.OpType.Add) ^ inner
     plus = h6.rille()[1] ^ outer

@@ -1,8 +1,8 @@
 {
- "_hinweis": "Gehäuse v7 BETA-2 (ungetestet) für die Werkstatt «Bauen» in MoveEye (/build, Teil 639wd mit den Daten aus 639vg) und im Simulator (werkstatt_v6.gd, Linie «v7»). Eigene Linie neben v6 (Standard, bleibt Byte für Byte): Tag geh7-beta-N, Ordner hardware/gehaeuse_v7_beta/, Modell gehaeuse_v7_beta.glb. Quelle der Teile: hardware/gehaeuse/Quellcode/beta7/ (beta7_teile.py, beta7_transport.py; Paket beta7_paket.py). Beta-1 = ohne Teil 42 Regenhaube; Beta-2 = mit Regenhaube 42 + U-Teil 45 (Form beta7_haube.py, Besitzer 15.12.2026 08:41, Freigabe 09:16). Entscheide des Besitzers 14.12.2026 19:16 / 21:38 / 21:44 / 21:48, 15.12.2026 08:45 / 09:16. Von Hand gepflegt, 5 Sprachen; danach werkzeuge/gehaeuse_v7_beta.py --daten (MoveEye-Teil 639vg).",
+ "_hinweis": "Gehäuse v7 BETA-3 (ungetestet) für die Werkstatt «Bauen» in MoveEye (/build, Teil 639wd mit den Daten aus 639vg) und im Simulator (werkstatt_v6.gd, Linie «v7»). Eigene Linie neben v6 (Standard, bleibt Byte für Byte): Tag geh7-beta-N, Ordner hardware/gehaeuse_v7_beta/, Modell gehaeuse_v7_beta.glb. Quelle der Teile: hardware/gehaeuse/Quellcode/beta7/ (beta7_teile.py, beta7_transport.py; Paket beta7_paket.py). Beta-1 = ohne Teil 42 Regenhaube; Beta-2 = mit Regenhaube 42 + U-Teil 45 (Form beta7_haube.py, Besitzer 15.12.2026 08:41, Freigabe 09:16). Beta-3 = 15 Verbesserungen (Freigabe Besitzer 29.12.2026 23:58). Entscheide des Besitzers 14.12.2026 19:16 / 21:38 / 21:44 / 21:48, 15.12.2026 08:45 / 09:16. Von Hand gepflegt, 5 Sprachen; danach werkzeuge/gehaeuse_v7_beta.py --daten (MoveEye-Teil 639vg).",
  "id": "v7beta",
  "linie": "v7",
- "stand": "15.12.2026",
+ "stand": "29.12.2026",
  "zip_ordner": "MoveEye_Gehaeuse_v7_Beta",
  "download": {
   "tag": "geh7-beta-3",
@@ -19,11 +19,11 @@
   "rm": "Chascha v7 beta (betg testada)"
  },
  "hinweis": {
-  "de": "Beta – ungetestet. Gehäuse v7 Beta-2: noch kein Teil ist gedruckt oder zusammengebaut. Gehäuse v6 bleibt der Standard. Vor dem Druck die Punkte unten nachmessen und zuerst ein Probestück drucken (z. B. Teil 16 oder 02). Neu in Beta-2: Regenhaube 42 mit U-Teil 45 und Gummiband.",
-  "en": "Beta – untested. Case v7 beta-2: no part has been printed or assembled yet. Case v6 stays the standard. Before printing, measure the points below and print a test piece first (e.g. part 16 or 02). New in beta-2: rain hood 42 with U-part 45 and rubber band.",
-  "fr": "Bêta – non testé. Boîtier v7 bêta-2 : aucune pièce n'a encore été imprimée ni assemblée. Le boîtier v6 reste le standard. Avant d'imprimer, mesurer les points ci-dessous et imprimer d'abord une pièce d'essai (p. ex. pièce 16 ou 02). Nouveau dans la bêta-2 : capot de pluie 42 avec pièce en U 45 et élastique.",
-  "it": "Beta – non testata. Custodia v7 beta-2: nessun pezzo è ancora stato stampato o montato. La custodia v6 resta lo standard. Prima di stampare misurare i punti qui sotto e stampare prima un pezzo di prova (p. es. pezzo 16 o 02). Nuovo nella beta-2: cappa antipioggia 42 con pezzo a U 45 ed elastico.",
-  "rm": "Beta – betg testada. Chascha v7 beta-2: anc nagina part n'è stampada u montada. La chascha v6 resta il standard. Avant stampar mesirar ils puncts sutvart e stampar l'emprim in toc d'emprova (p. ex. part 16 u 02). Nov en la beta-2: chapitscha da plievgia 42 cun la part en U 45 ed il bindel da gumma."
+  "de": "Beta – ungetestet. Gehäuse v7 Beta-3: noch kein Teil ist gedruckt oder zusammengebaut. Gehäuse v6 bleibt der Standard. Vor dem Druck die Punkte unten nachmessen und zuerst ein Probestück drucken (z. B. Teil 16 oder 02). Neu in Beta-2: Regenhaube 42 mit U-Teil 45 und Gummiband. Neu in Beta-3: Verbesserungen an Kamera, Regenhaube, Deckel, Lüftung und Listen (siehe «Was neu ist»).",
+  "en": "Beta – untested. Case v7 beta-3: no part has been printed or assembled yet. Case v6 stays the standard. Before printing, measure the points below and print a test piece first (e.g. part 16 or 02). New in beta-2: rain hood 42 with U-part 45 and rubber band. New in beta-3: improvements to the camera, rain hood, lid, ventilation and lists (see “What is new”).",
+  "fr": "Bêta – non testé. Boîtier v7 bêta-3 : aucune pièce n'a encore été imprimée ni assemblée. Le boîtier v6 reste le standard. Avant d'imprimer, mesurer les points ci-dessous et imprimer d'abord une pièce d'essai (p. ex. pièce 16 ou 02). Nouveau dans la bêta-2 : capot de pluie 42 avec pièce en U 45 et élastique. Nouveau dans la bêta-3 : améliorations de la caméra, du capot de pluie, du couvercle, de la ventilation et des listes (voir « Nouveautés »).",
+  "it": "Beta – non testata. Custodia v7 beta-3: nessun pezzo è ancora stato stampato o montato. La custodia v6 resta lo standard. Prima di stampare misurare i punti qui sotto e stampare prima un pezzo di prova (p. es. pezzo 16 o 02). Nuovo nella beta-2: cappa antipioggia 42 con pezzo a U 45 ed elastico. Nuovo nella beta-3: miglioramenti a fotocamera, cappa antipioggia, coperchio, ventilazione ed elenchi (vedi «Novità»).",
+  "rm": "Beta – betg testada. Chascha v7 beta-3: anc nagina part n'è stampada u montada. La chascha v6 resta il standard. Avant stampar mesirar ils puncts sutvart e stampar l'emprim in toc d'emprova (p. ex. part 16 u 02). Nov en la beta-2: chapitscha da plievgia 42 cun la part en U 45 ed il bindel da gumma. Nov en la beta-3: meglieraziuns vi da la camera, la chapitscha da plievgia, il cuvertgel, la ventilaziun e las glistas (vesair «Novaziuns»)."
  },
  "masse": {
   "de": "Unterteil aussen ca. 172 × 153 × 88 mm (mit Lüftungshauben, Tropfleiste und Tropfnase; ohne Deckel und Kopf), Kopf 66 × 64 mm; jedes Teil passt aufs Bett des X2D; Regenhaube 42 ca. 249 × 232 × 153 mm (braucht eine ganze Platte)",
@@ -95,6 +95,13 @@
    "fr": "Capot de pluie 42 (bêta-2) : bord du toit tout autour à env. 115 mm de l'axe de rotation, ouvert sur les côtés seulement autant que les cônes de vue (pivot ±45°, inclinaison −20 … +5°) + 3 mm, bourrelet, larmiers ; tenu par un élastique (10 mm) dans deux crochets avec creux – pas de vis sur le boîtier. Pièce en U avant 45 fixée au capot avec 4 vis plastique 3 × 10.",
    "it": "Cappa antipioggia 42 (beta-2): bordo del tetto tutt'intorno a circa 115 mm dall'asse di rotazione, aperta ai lati solo quanto i coni di visuale (rotazione ±45°, inclinazione −20 … +5°) + 3 mm, bordino, gocciolatoi; tenuta da un elastico (10 mm) in due ganci con incavo – nessuna vite sulla custodia. Pezzo a U anteriore 45 fissato alla cappa con 4 viti in plastica 3 × 10.",
    "rm": "Chapitscha da plievgia 42 (beta-2): ur dal tetg dapertut circa 115 mm da l'axa da rotaziun, da las varts averta mo uschè lunsch sco ils cuns da vista (rotar ±45°, inclinar −20 … +5°) + 3 mm, bordura, urs da guttas; tegnida dad in bindel da gumma (10 mm) en dus crochets cun cavitad – nagins scrauvs vi da la chascha. Part en U davant 45 fixada a la chapitscha cun 4 scrauvs da plastic 3 × 10."
+  },
+  {
+   "de": "Beta-3: Weitwinkel-Kamera schaut 12° nach unten (vorher nach oben), Soundkarte rund 9 mm weiter hinten; Bandhaken der Regenhaube 42 und U-Teil 45 verstärkt, Mulden für die Deckelschrauben; Deckelfuge 0,3 mm Spiel; Loch Ø 10 im Tablar K3 für die Schraube des Innenhalters; Rippen unter den Lüftungshauben; Transporthaube 34 mit 1 mm kürzerer Rippe; Kammklemme 10 / 11 mit mehr Platz für die Schrauben; Auflagen für das Moosgummi am X1206. Anleitung: Schwenken höchstens ±105°, Schrauben vollständig, Drucklagen berichtigt.",
+   "en": "Beta-3: the wide-angle camera looks 12° down (before: up), sound card about 9 mm further back; band hooks of rain hood 42 and U-part 45 reinforced, recesses for the lid screws; lid joint with 0.3 mm play; hole Ø 10 in shelf K3 for the inner holder screw; ribs under the vent hoods; transport cover 34 with a rib 1 mm shorter; comb clamp 10 / 11 with more room for the screws; supports for the foam rubber on the X1206. Instructions: pan at most ±105°, screws complete, print positions corrected.",
+   "fr": "Bêta-3 : la caméra grand angle regarde 12° vers le bas (avant : vers le haut), carte son env. 9 mm plus en arrière ; crochets du capot de pluie 42 et pièce en U 45 renforcés, creux pour les vis du couvercle ; joint du couvercle avec 0,3 mm de jeu ; trou Ø 10 dans la tablette K3 pour la vis du support intérieur ; nervures sous les capots d'aération ; capot de transport 34 avec une nervure plus courte de 1 mm ; serre-câbles 10 / 11 avec plus de place pour les vis ; appuis pour le caoutchouc mousse de la X1206. Instructions : pan au plus ±105°, vis complètes, positions d'impression corrigées.",
+   "it": "Beta-3: la fotocamera grandangolare guarda 12° verso il basso (prima verso l'alto), scheda audio circa 9 mm più indietro; ganci della cappa antipioggia 42 e pezzo a U 45 rinforzati, incavi per le viti del coperchio; fuga del coperchio con 0,3 mm di gioco; foro Ø 10 nel ripiano K3 per la vite del supporto interno; nervature sotto le cappe di ventilazione; calotta di trasporto 34 con una nervatura più corta di 1 mm; morsetto 10 / 11 con più spazio per le viti; appoggi per la gomma spugnosa della X1206. Istruzioni: pan al massimo ±105°, viti complete, posizioni di stampa corrette.",
+   "rm": "Beta-3: la camera da gronda vista guarda 12° engiu (avant ensi), carta da tun circa 9 mm pli enavos; crochets da la chapitscha da plievgia 42 e part en U 45 rinforzads, fossas per ils scrauvs dal cuvertgel; fuga dal cuvertgel cun 0,3 mm gieu; fora Ø 10 en il tablar K3 per il scrauv dal tegnider dadens; costas sut las chapitschas da ventilaziun; cuverta da transport 34 cun ina costa 1 mm pli curta; clamma 10 / 11 cun dapli plaz per ils scrauvs; pozs per la gumma da spima vi da la X1206. Instrucziun: pan maximalmain ±105°, scrauvs cumplets, posiziuns da stampa curregidas."
   }
  ],
  "nicht_dabei": {
@@ -155,11 +162,11 @@
    "rm": "Chapitscha da transport 34 beta: a dretga giascha il bindel da gumma mo circa 2 mm (da 10 mm) sin la chapitscha da ventilaziun – observar tar il test sch'el sglischa. Tagliar la strivla TPU davant 1,5 mm pli stretga (5,7 empè da 7,2 mm)."
   },
   {
-   "de": "Seitendeckel 07 (SG90): braucht er beim Druck Stützen? Im Probedruck prüfen.",
-   "en": "Side cover 07 (SG90): does it need supports when printing? Check in the test print.",
-   "fr": "Couvercle latéral 07 (SG90) : a-t-il besoin de supports à l'impression ? Vérifier à l'impression d'essai.",
-   "it": "Coperchio laterale 07 (SG90): servono supporti in stampa? Verificare nella stampa di prova.",
-   "rm": "Cuvertgel lateral 07 (SG90): dovra el puntels tar la stampa? Verifitgar en la stampa d'emprova."
+   "de": "Seitendeckel 07 (SG90): druckt mit Stützen (gerechnet: nur rund 50 mm² liegen auf). Im Probedruck prüfen, ob sie sich sauber lösen.",
+   "en": "Side cover 07 (SG90): prints with supports (calculated: only about 50 mm² touch the bed). Check in the test print whether they come off cleanly.",
+   "fr": "Couvercle latéral 07 (SG90) : s'imprime avec supports (calculé : seulement env. 50 mm² touchent le plateau). Vérifier à l'impression d'essai s'ils se détachent proprement.",
+   "it": "Coperchio laterale 07 (SG90): si stampa con supporti (calcolato: solo circa 50 mm² poggiano sul piatto). Verificare nella stampa di prova se si staccano bene.",
+   "rm": "Cuvertgel lateral 07 (SG90): vegn stampà cun puntels (calculà: mo circa 50 mm² tutgan il letg). Verifitgar en la stampa d'emprova sch'els sa laschan distatgar bain."
   },
   {
    "de": "Servos: FeeTech FT90M (Lochabstand H 28,4 unsicher) im Deckel 02 und SG90 im Kopf 06 – Masse am eigenen Servo prüfen.",
@@ -237,6 +244,20 @@
    "fr": "Cônes de lumière des lampes (blanche, IR) pour le capot de pluie seulement supposés : comme le champ de la caméra, 66° × 41° (HYPOTHÈSE ; avec les lentilles 35° sans doute plus étroits). Vérifier si le capot fait de l'ombre.",
    "it": "Coni di luce delle lampade (bianca, IR) per la cappa antipioggia solo ipotizzati: come il campo della fotocamera, 66° × 41° (IPOTESI; con le lenti da 35° probabilmente più stretti). Verificare se la cappa fa ombra.",
    "rm": "Cuns da glisch da las lampas (alva, IR) per la chapitscha da plievgia mo supponids: sco il champ dal maletg da la camera, 66° × 41° (SUPPOSIZIUN; cun las lentas 35° probablamain pli stretgs). Controllar sche la chapitscha fa umbriva."
+  },
+  {
+   "de": "Abstandhalter zwischen X1206 und Pi: 18 mm und Gewinde M2.5 sind ANGENOMMEN. Am Gerät messen; die Kontaktstifte des X1206 müssen den Pi berühren.",
+   "en": "Standoffs between X1206 and Pi: 18 mm and thread M2.5 are ASSUMED. Measure on the device; the contact pins of the X1206 must touch the Pi.",
+   "fr": "Entretoises entre X1206 et Pi : 18 mm et filetage M2.5 sont SUPPOSÉS. Mesurer sur l'appareil ; les broches de contact de la X1206 doivent toucher le Pi.",
+   "it": "Distanziali tra X1206 e Pi: 18 mm e filettatura M2.5 sono PRESUNTI. Misurare sull'apparecchio; i contatti a molla della X1206 devono toccare il Pi.",
+   "rm": "Distanziaders tranter X1206 e Pi: 18 mm e filetta M2.5 èn SUPPONIDS. Mesirar vi da l'apparat; ils pins da contact da la X1206 ston tutgar il Pi."
+  },
+  {
+   "de": "Schraubenlängen ohne Beleg: Wärmebild 2 × M2 × 6 und Klemmschraube des Lampenhalters M3 × 10 sind ANGENOMMEN – am Teil prüfen, bevor sie fest angezogen werden.",
+   "en": "Screw lengths without proof: thermal camera 2 × M2 × 6 and clamp screw of the lamp holder M3 × 10 are ASSUMED – check on the part before tightening.",
+   "fr": "Longueurs de vis non attestées : caméra thermique 2 × M2 × 6 et vis de serrage du support des lampes M3 × 10 sont SUPPOSÉES – vérifier sur la pièce avant de serrer.",
+   "it": "Lunghezze delle viti non documentate: termocamera 2 × M2 × 6 e vite di serraggio del portalampade M3 × 10 sono PRESUNTE – verificare sul pezzo prima di stringere.",
+   "rm": "Lunghezzas da scrauvs betg cumprovadas: camera termica 2 × M2 × 6 e scrauv da strenscher dal tegnider da las lampas M3 × 10 èn SUPPONIDAS – controllar vi da la part avant che strenscher."
   }
  ],
  "dokumente": [
@@ -410,7 +431,7 @@
    "stueck": 1,
    "material": "PETG / ASA",
    "fuellung": "40 %",
-   "stuetzen": false,
+   "stuetzen": true,
    "g": 5,
    "h": 0.6,
    "name": {
@@ -421,11 +442,11 @@
     "rm": "Cuvertgel lateral SG90 (tub 10)"
    },
    "liegt": {
-    "de": "flach – Stützen nötig? beim Probedruck prüfen",
-    "en": "flat – supports needed? check in the test print",
-    "fr": "à plat – supports nécessaires ? vérifier à l'essai",
-    "it": "piatto – servono supporti? verificare nella prova",
-    "rm": "plat – puntels necessaris? verifitgar tar l'emprova"
+    "de": "flach; mit Stützen unter der Platte (sie schwebt 1,1 mm über dem Bett)",
+    "en": "flat; with supports under the plate (it floats 1.1 mm above the bed)",
+    "fr": "à plat ; avec supports sous la plaque (elle flotte à 1,1 mm du plateau)",
+    "it": "piatto; con supporti sotto la piastra (sospesa 1,1 mm sopra il piatto)",
+    "rm": "plat; cun puntels sut la platta (ella penda 1,1 mm sur il letg)"
    },
    "neu": true
   },
@@ -447,11 +468,11 @@
     "rm": "Tegnider da las lampas (fora per il bloc d'alu)"
    },
    "liegt": {
-    "de": "auf der Vorderseite (Linsenfenster unten); ASA wegen Wärme, nicht PLA",
-    "en": "on its front (lens windows down); ASA because of heat, not PLA",
-    "fr": "sur la face avant (fenêtres des lentilles en bas) ; ASA à cause de la chaleur, pas de PLA",
-    "it": "sul lato anteriore (finestre delle lenti in basso); ASA per il calore, non PLA",
-    "rm": "sin la vart davant (fanestras da las lentillas sut); ASA pervia da la chalur, betg PLA"
+    "de": "auf der Rückseite (Linsenfenster oben), ohne Stützen, Brücken bis rund 20 mm; ASA wegen Wärme, nicht PLA",
+    "en": "on its back (lens windows up), without supports, bridges up to about 20 mm; ASA because of heat, not PLA",
+    "fr": "sur la face arrière (fenêtres des lentilles en haut), sans supports, ponts jusqu'à env. 20 mm ; ASA à cause de la chaleur, pas de PLA",
+    "it": "sul lato posteriore (finestre delle lenti in alto), senza supporti, ponti fino a circa 20 mm; ASA per il calore, non PLA",
+    "rm": "sin la vart davos (fanestras da las lentillas sura), senza puntels, punts fin circa 20 mm; ASA pervia da la chalur, betg PLA"
    },
    "v6": true
   },
@@ -479,7 +500,7 @@
     "it": "capovolto",
     "rm": "volvì"
    },
-   "v6": true
+   "neu": true
   },
   {
    "nr": "11",
@@ -505,7 +526,7 @@
     "it": "capovolto",
     "rm": "volvì"
    },
-   "v6": true
+   "neu": true
   },
   {
    "nr": "12",
@@ -557,7 +578,7 @@
     "it": "piatto",
     "rm": "plat"
    },
-   "v6": true
+   "neu": true
   },
   {
    "nr": "14",
@@ -877,9 +898,9 @@
    "modell": "regenhaube",
    "datei": "STL/MoveEye_v7-Beta_42_Regenhaube.stl",
    "stueck": 1,
-   "material": "PETG / ASA",
+   "material": "PETG",
    "fuellung": "15 %, 3",
-   "stuetzen": false,
+   "stuetzen": true,
    "g": 280,
    "h": 11.0,
    "name": {
@@ -890,11 +911,11 @@
     "rm": "Chapitscha da plievgia (bindel da gumma en ils crochets, varts avertas mo uschè lunsch sco ils cuns da vista)"
    },
    "liegt": {
-    "de": "Dachfläche unten (umgedreht, 2° gekippt), ohne Stützen; braucht das ganze Bett mit einer Düse (Platte K)",
-    "en": "roof surface down (upside down, tilted 2°), without supports; needs the whole bed with one nozzle (plate K)",
-    "fr": "surface du toit en bas (retourné, incliné de 2°), sans supports ; occupe tout le plateau avec une buse (plateau K)",
-    "it": "superficie del tetto in basso (capovolta, inclinata di 2°), senza supporti; occupa tutto il piatto con un ugello (piatto K)",
-    "rm": "surfatscha dal tetg engiu (volvida, pendenta 2°), senza puntels; dovra l'entir letg cun ina dischetta (platta K)"
+    "de": "Dachfläche unten (umgedreht, 2° gekippt), Stützen nur unter den Fingern der Bandhaken; braucht das ganze Bett mit einer Düse (Platte K)",
+    "en": "roof surface down (upside down, tilted 2°), supports only under the fingers of the band hooks; needs the whole bed with one nozzle (plate K)",
+    "fr": "surface du toit en bas (retourné, incliné de 2°), supports seulement sous les doigts des crochets ; occupe tout le plateau avec une buse (plateau K)",
+    "it": "superficie del tetto in basso (capovolta, inclinata di 2°), supporti solo sotto le dita dei ganci; occupa tutto il piatto con un ugello (piatto K)",
+    "rm": "surfatscha dal tetg engiu (volvida, pendenta 2°), puntels mo sut ils dets dals crochets; dovra l'entir letg cun ina dischetta (platta K)"
    },
    "neu": true
   },
@@ -915,11 +936,11 @@
     "rm": "Pitschna chapitscha da plievgia (plazzaplazza, per ina bischla davos)"
    },
    "liegt": {
-    "de": "Flansch unten",
-    "en": "flange down",
-    "fr": "bride en bas",
-    "it": "flangia in basso",
-    "rm": "flansch engiu"
+    "de": "Dach unten, Öffnung oben, ohne Stützen",
+    "en": "roof down, opening up, without supports",
+    "fr": "toit en bas, ouverture en haut, sans supports",
+    "it": "tetto in basso, apertura in alto, senza supporti",
+    "rm": "tetg engiu, avertura ensi, senza puntels"
    },
    "neu": true
   },
@@ -953,7 +974,7 @@
    "modell": "u_teil",
    "datei": "STL/MoveEye_v7-Beta_45_Regenhaube_U_Teil_vorne.stl",
    "stueck": 1,
-   "material": "PETG / ASA",
+   "material": "PETG",
    "fuellung": "15 %, 3",
    "stuetzen": false,
    "g": 27,
@@ -1619,7 +1640,7 @@
    "teile": [
     "42"
    ],
-   "material": "PETG / ASA"
+   "material": "PETG"
   },
   {
    "id": "L",
@@ -1627,7 +1648,7 @@
    "teile": [
     "45"
    ],
-   "material": "PETG / ASA"
+   "material": "PETG"
   }
  ],
  "druck_hinweis": {
@@ -1799,11 +1820,11 @@
    "preis": 12,
    "schaetzung": true,
    "name": {
-    "de": "Schrauben M3 / M2 Edelstahl A2 (Liste im Montage-Text) – neu: 4 × M3 × 6 Linsenkopf (Sterne), 2 × M3 × 8 (Klotz), 3 × M2 × 8 (Deckel 19)",
-    "en": "Screws M3 / M2 stainless A2 (list in the assembly text) – new: 4 × M3 × 6 button head (stars), 2 × M3 × 8 (block), 3 × M2 × 8 (lid 19)",
-    "fr": "Vis M3 / M2 inox A2 (liste dans le texte de montage) – nouveau : 4 × M3 × 6 tête bombée (étoiles), 2 × M3 × 8 (bloc), 3 × M2 × 8 (couvercle 19)",
-    "it": "Viti M3 / M2 inox A2 (elenco nel testo di montaggio) – nuovo: 4 × M3 × 6 testa bombata (stelle), 2 × M3 × 8 (blocco), 3 × M2 × 8 (coperchio 19)",
-    "rm": "Scrauvs M3 / M2 inox A2 (glista en il text da muntascha) – nov: 4 × M3 × 6 chau radund (stailas), 2 × M3 × 8 (bloc), 3 × M2 × 8 (cuvercle 19)"
+    "de": "Schrauben M3 / M2 Edelstahl A2, vollständig für v7: M3 × 10 Zylinderkopf 7 × (Deckel 6, Klemmschraube Lampenhalter 1, Länge dort angenommen), M3 × 10 Linsenkopf 3 × (Seitendeckel 07), M3 × 8 Zylinderkopf 14 × (Innenhalter 4, Bügel 8, Klotz 2), M3 × 8 Linsenkopf 4 × (Kammklemme), M3 × 6 Linsenkopf 4 × (Sterne), M2 × 8 3 × (Deckel 19), M2 × 6 2 × (Wärmebild, Länge angenommen), M2 × 4 selbstschneidend 8 × (Camera Module 3 4, Weitwinkel-Kamera 4). Die 5 Servo-Schrauben liegen den Servos bei",
+    "en": "Screws M3 / M2 stainless A2, complete for v7: M3 × 10 cap head 7 × (lid 6, lamp holder clamp screw 1, length assumed there), M3 × 10 button head 3 × (side cover 07), M3 × 8 cap head 14 × (inner holder 4, brackets 8, block 2), M3 × 8 button head 4 × (comb clamp), M3 × 6 button head 4 × (stars), M2 × 8 3 × (lid 19), M2 × 6 2 × (thermal camera, length assumed), M2 × 4 self-tapping 8 × (Camera Module 3 4, wide-angle camera 4). The 5 servo screws come with the servos",
+    "fr": "Vis M3 / M2 inox A2, complètes pour v7 : M3 × 10 tête cylindrique 7 × (couvercle 6, vis de serrage du support des lampes 1, longueur supposée), M3 × 10 tête bombée 3 × (couvercle latéral 07), M3 × 8 tête cylindrique 14 × (support intérieur 4, étriers 8, bloc 2), M3 × 8 tête bombée 4 × (serre-câbles), M3 × 6 tête bombée 4 × (étoiles), M2 × 8 3 × (couvercle 19), M2 × 6 2 × (caméra thermique, longueur supposée), M2 × 4 autotaraudeuses 8 × (Camera Module 3 4, caméra grand angle 4). Les 5 vis des servos sont fournies avec les servos",
+    "it": "Viti M3 / M2 inox A2, complete per v7: M3 × 10 testa cilindrica 7 × (coperchio 6, vite di serraggio del portalampade 1, lunghezza presunta), M3 × 10 testa bombata 3 × (coperchio laterale 07), M3 × 8 testa cilindrica 14 × (supporto interno 4, staffe 8, blocco 2), M3 × 8 testa bombata 4 × (morsetto), M3 × 6 testa bombata 4 × (stelle), M2 × 8 3 × (coperchio 19), M2 × 6 2 × (termocamera, lunghezza presunta), M2 × 4 autofilettanti 8 × (Camera Module 3 4, fotocamera grandangolare 4). Le 5 viti dei servo sono fornite con i servo",
+    "rm": "Scrauvs M3 / M2 inox A2, cumplet per v7: M3 × 10 chau cilindric 7 × (cuvertgel 6, scrauv da strenscher dal tegnider da las lampas 1, lunghezza supponida), M3 × 10 chau radund 3 × (cuvertgel lateral 07), M3 × 8 chau cilindric 14 × (tegnider dadens 4, staffas 8, bloc 2), M3 × 8 chau radund 4 × (clamma), M3 × 6 chau radund 4 × (stailas), M2 × 8 3 × (cuvertgel 19), M2 × 6 2 × (camera termica, lunghezza supponida), M2 × 4 autofiletants 8 × (Camera Module 3 4, camera da gronda vista 4). Ils 5 scrauvs dals servos èn agiuntads als servos"
    },
    "gruppe": "v6"
   },
@@ -2061,6 +2082,20 @@
    "gruppe": "v6"
   },
   {
+   "id": "abstand_pi",
+   "menge": "4",
+   "preis": 0,
+   "wenn_nicht_vorhanden": true,
+   "name": {
+    "de": "Abstandhalter M2.5 × 18 mm mit Schrauben, zwischen X1206 und Pi 5 – Länge und Gewinde ANGENOMMEN, zuerst messen; liegen dem X1206 passende bei, diese nehmen (Preis nicht eingerechnet)",
+    "en": "Standoffs M2.5 × 18 mm with screws, between X1206 and Pi 5 – length and thread ASSUMED, measure first; if suitable ones come with the X1206, use those (price not included)",
+    "fr": "Entretoises M2.5 × 18 mm avec vis, entre X1206 et Pi 5 – longueur et filetage SUPPOSÉS, mesurer d'abord ; si la X1206 en fournit de compatibles, les utiliser (prix non compris)",
+    "it": "Distanziali M2.5 × 18 mm con viti, tra X1206 e Pi 5 – lunghezza e filettatura PRESUNTE, prima misurare; se la X1206 ne include di adatti, usare quelli (prezzo non incluso)",
+    "rm": "Distanziaders M2.5 × 18 mm cun scrauvs, tranter X1206 e Pi 5 – lunghezza e filetta SUPPONIDAS, mesirar l'emprim; sche la X1206 cuntegna adattads, duvrar quels (pretsch betg cumpiglià)"
+   },
+   "gruppe": "v6"
+  },
+  {
    "id": "kabelbinder25",
    "menge": "2",
    "preis": 3,
@@ -2158,9 +2193,10 @@
   "lader12",
   "solarreg",
   "strap",
-  "servo"
+  "servo",
+  "m2"
  ],
- "_einkauf_ohne_hinweis": "Entscheid des Besitzers 08.12.2026 (F8): Einträge der Grundliste (bau.json «bom»), die bei v6 NICHT bestellt werden (ersetzt durch eine Zeile in «einkauf» oder bei v6 nicht gebraucht). Die 5.4-Liste bleibt unverändert. «ersetzt» an einer einkauf-Zeile: sie steht nur in den Paketen, die den ersetzten Eintrag haben, an seiner Stelle (z. B. Netzteil nur ohne Akku, Ladequelle und Solar-Regler nur mit Akku; Besitzer 08.12.2026 12:15). «noch_offen»: nicht in der Summe (noch nicht bestellen). v7 Beta: wie v6, dazu «servo» (2 × MG90S → FT90M + SG90, Zeile «ft90m»).",
+ "_einkauf_ohne_hinweis": "Entscheid des Besitzers 08.12.2026 (F8): Einträge der Grundliste (bau.json «bom»), die bei v6 NICHT bestellt werden (ersetzt durch eine Zeile in «einkauf» oder bei v6 nicht gebraucht). Die 5.4-Liste bleibt unverändert. «ersetzt» an einer einkauf-Zeile: sie steht nur in den Paketen, die den ersetzten Eintrag haben, an seiner Stelle (z. B. Netzteil nur ohne Akku, Ladequelle und Solar-Regler nur mit Akku; Besitzer 08.12.2026 12:15). «noch_offen»: nicht in der Summe (noch nicht bestellen). v7 Beta: wie v6, dazu «servo» (2 × MG90S → FT90M + SG90, Zeile «ft90m»). Beta-3: «m2» (4 × M2 × 6) entfällt, die Weitwinkel-Kamera nimmt M2 × 4 (Zeile «schrauben»); bei M2 × 6 stiesse die Spitze der oberen Schrauben durch die Stirnwand.",
  "einkauf_hinweis": {
   "de": "Alles für ein Gerät mit Gehäuse v7 Beta in einer Liste: Elektronik und Gehäuseteile, je Paket (Basis / Komplett / Autark). Preise CHF ohne MWST, Händlerangaben vom 01.12.2026 oder Schätzung (≈). Filament: PETG ca. 0,75 kg, dazu ASA und TPU.",
   "en": "Everything for a device with case v7 beta in one list: electronics and case parts, per package (Basic / Complete / Autonomous). Prices CHF without VAT, shop prices of 01.12.2026 or estimate (≈). Filament: PETG about 0.75 kg, plus ASA and TPU.",
@@ -2206,11 +2242,11 @@
      "rm": "davos (paraid davos vers la planta, standard)"
     },
     "text": {
-     "de": "Der tote Bereich (90°) des Schwenkbereichs zeigt zum Stamm – die Kamera nutzt die übrigen 270°.",
-     "en": "The dead zone (90°) of the pan range points at the trunk – the camera uses the other 270°.",
-     "fr": "La zone morte (90°) de la plage de rotation est tournée vers le tronc – la caméra utilise les 270° restants.",
-     "it": "La zona morta (90°) del campo di brandeggio è rivolta al tronco – la fotocamera usa i restanti 270°.",
-     "rm": "La zona morta (90°) dal champ da sviar mussa vers il bist – la camera nizzegia ils ulteriurs 270°."
+     "de": "Der tote Bereich (150°) des Schwenkbereichs zeigt zum Stamm – die Kamera nutzt die übrigen 210°.",
+     "en": "The dead zone (150°) of the pan range points at the trunk – the camera uses the other 210°.",
+     "fr": "La zone morte (150°) de la plage de rotation est tournée vers le tronc – la caméra utilise les 210° restants.",
+     "it": "La zona morta (150°) del campo di brandeggio è rivolta al tronco – la fotocamera usa i restanti 210°.",
+     "rm": "La zona morta (150°) dal champ da sviar mussa vers il bist – la camera nizzegia ils ulteriurs 210°."
     }
    },
    {
@@ -2226,11 +2262,11 @@
    }
   ],
   "hinweis_schwenk": {
-   "de": "Schwenkbereich: Servo-Typ «FeeTech FT90M 280°» wählen (Einstellungen › Kopf › Servo-Typ) und «Schwenk-Grenze: max. Grad aus der Mitte» 135 (Eingabefelder pan_servo_type / pan_limit).",
-   "en": "Pan range: choose the servo type «FeeTech FT90M 280°» (Settings › Head › Servo type) and «Pan limit: max. degrees from the middle» 135 (fields pan_servo_type / pan_limit).",
-   "fr": "Plage de rotation : choisir le type de servo « FeeTech FT90M 280° » (Réglages › Tête › Type de servo) et « Limite panoramique : degrés max. depuis le centre » 135 (champs pan_servo_type / pan_limit).",
-   "it": "Campo di brandeggio: scegliere il tipo di servo «FeeTech FT90M 280°» (Impostazioni › Testa › Tipo di servo) e «Limite brandeggio: gradi max. dal centro» 135 (campi pan_servo_type / pan_limit).",
-   "rm": "Champ da sviar: tscherner il tip da servo «FeeTech FT90M 280°» (Parameters › Chau › Tip da servo) e «Limita da panorama: grads max. dal center» 135 (champs pan_servo_type / pan_limit)."
+   "de": "Schwenkbereich: Servo-Typ «FeeTech FT90M 280°» wählen (Einstellungen › Kopf › Servo-Typ) und «Schwenk-Grenze: max. Grad aus der Mitte» 105 (Eingabefelder pan_servo_type / pan_limit). Mehr als ±105° erlaubt die Kabelschlaufe (190 mm) nicht.",
+   "en": "Pan range: choose the servo type «FeeTech FT90M 280°» (Settings › Head › Servo type) and «Pan limit: max. degrees from the middle» 105 (fields pan_servo_type / pan_limit). The cable loop (190 mm) does not allow more than ±105°.",
+   "fr": "Plage de rotation : choisir le type de servo « FeeTech FT90M 280° » (Réglages › Tête › Type de servo) et « Limite panoramique : degrés max. depuis le centre » 105 (champs pan_servo_type / pan_limit). La boucle de câbles (190 mm) ne permet pas plus de ±105°.",
+   "it": "Campo di brandeggio: scegliere il tipo di servo «FeeTech FT90M 280°» (Impostazioni › Testa › Tipo di servo) e «Limite brandeggio: gradi max. dal centro» 105 (campi pan_servo_type / pan_limit). L'ansa dei cavi (190 mm) non permette più di ±105°.",
+   "rm": "Champ da sviar: tscherner il tip da servo «FeeTech FT90M 280°» (Parameters › Chau › Tip da servo) e «Limita da panorama: grads max. dal center» 105 (champs pan_servo_type / pan_limit). Il cuntrasch da cabels (190 mm) na permetta betg dapli che ±105°."
   }
  },
  "schritte": [
@@ -2292,11 +2328,11 @@
     "rm": "Components vi da K1–K4 (fix en la part sut)"
    },
    "text": {
-    "de": "Nichts kleben: die Halter sind Teil des Unterteils. K1 Mikrofon von oben in den Rahmen an der Stirnwand schieben, 2 mm Schaumstoff dahinter. K2 USB-Soundkarte auf das Tablar (21 mm) über dem Lautsprecher, 2 Kabelbinder 2,5 mm durch die Schlitze. K3 PCA9685 mit 4 × M2.5 × 6 selbstschneidend auf die Zapfen über dem Lüftungsauslass links. K4 PAM8403 von hinten in die Nut des Bocks hinter der Tasche des Temperaturfühlers. Vor X1206 und Pi (Schritt 4).",
-    "en": "Nothing to glue: the holders are part of the lower part. K1 push the microphone from above into the frame at the front wall, 2 mm foam behind it. K2 USB sound card on the shelf (21 mm) above the speaker, 2 cable ties 2.5 mm through the slots. K3 PCA9685 with 4 × M2.5 × 6 self-tapping onto the pins above the left vent outlet. K4 slide the PAM8403 from behind into the groove of the block behind the temperature probe pocket. Before the X1206 and the Pi (step 4).",
-    "fr": "Rien à coller : les supports font partie de la partie inférieure. K1 glisser le microphone par le haut dans le cadre de la paroi avant, 2 mm de mousse derrière. K2 carte son USB sur la tablette (21 mm) au-dessus du haut-parleur, 2 colliers 2,5 mm dans les fentes. K3 PCA9685 avec 4 × M2.5 × 6 autotaraudeuses sur les tétons au-dessus de la sortie d'air gauche. K4 glisser le PAM8403 par l'arrière dans la rainure du bloc derrière la poche de la sonde. Avant la X1206 et le Pi (étape 4).",
-    "it": "Niente da incollare: i supporti fanno parte della parte inferiore. K1 inserire il microfono dall'alto nel telaio della parete frontale, 2 mm di spugna dietro. K2 scheda audio USB sul ripiano (21 mm) sopra l'altoparlante, 2 fascette 2,5 mm nelle fessure. K3 PCA9685 con 4 × M2.5 × 6 autofilettanti sui perni sopra l'uscita d'aria sinistra. K4 infilare il PAM8403 da dietro nella scanalatura del blocchetto dietro la tasca della sonda. Prima della X1206 e del Pi (passo 4).",
-    "rm": "Nagut d'encollar: ils tegniders fan part da la part sut. K1 stuschar il microfon da sura en il rom vi da la paraid davant, 2 mm spima davos. K2 carta da tun USB sin il tablar (21 mm) sur l'autpledader, 2 ligiaders da cabels 2,5 mm tras las fessas. K3 PCA9685 cun 4 × M2.5 × 6 autofiletants sin ils zaps sur la sortida d'aria sanestra. K4 stuschar il PAM8403 da davos en il foss dal bloc davos la giaglioffa dal sensur. Avant la X1206 ed il Pi (pass 4)."
+    "de": "Nichts kleben: die Halter sind Teil des Unterteils. K1 Mikrofon von oben in den Rahmen an der Stirnwand schieben, 2 mm Schaumstoff dahinter. K2 USB-Soundkarte auf das Tablar (Beta-3: rund 9 mm weiter hinten, Platz für die Kamera) über dem Lautsprecher, 2 Kabelbinder 2,5 mm durch die Schlitze. K3 PCA9685 mit 4 × M2.5 × 6 selbstschneidend auf die Zapfen über dem Lüftungsauslass links. K4 PAM8403 von hinten in die Nut des Bocks hinter der Tasche des Temperaturfühlers. Vor X1206 und Pi (Schritt 4).",
+    "en": "Nothing to glue: the holders are part of the lower part. K1 push the microphone from above into the frame at the front wall, 2 mm foam behind it. K2 USB sound card on the shelf (beta-3: about 9 mm further back, room for the camera) above the speaker, 2 cable ties 2.5 mm through the slots. K3 PCA9685 with 4 × M2.5 × 6 self-tapping onto the pins above the left vent outlet. K4 slide the PAM8403 from behind into the groove of the block behind the temperature probe pocket. Before the X1206 and the Pi (step 4).",
+    "fr": "Rien à coller : les supports font partie de la partie inférieure. K1 glisser le microphone par le haut dans le cadre de la paroi avant, 2 mm de mousse derrière. K2 carte son USB sur la tablette (bêta-3 : env. 9 mm plus en arrière, place pour la caméra) au-dessus du haut-parleur, 2 colliers 2,5 mm dans les fentes. K3 PCA9685 avec 4 × M2.5 × 6 autotaraudeuses sur les tétons au-dessus de la sortie d'air gauche. K4 glisser le PAM8403 par l'arrière dans la rainure du bloc derrière la poche de la sonde. Avant la X1206 et le Pi (étape 4).",
+    "it": "Niente da incollare: i supporti fanno parte della parte inferiore. K1 inserire il microfono dall'alto nel telaio della parete frontale, 2 mm di spugna dietro. K2 scheda audio USB sul ripiano (beta-3: circa 9 mm più indietro, spazio per la fotocamera) sopra l'altoparlante, 2 fascette 2,5 mm nelle fessure. K3 PCA9685 con 4 × M2.5 × 6 autofilettanti sui perni sopra l'uscita d'aria sinistra. K4 infilare il PAM8403 da dietro nella scanalatura del blocchetto dietro la tasca della sonda. Prima della X1206 e del Pi (passo 4).",
+    "rm": "Nagut d'encollar: ils tegniders fan part da la part sut. K1 stuschar il microfon da sura en il rom vi da la paraid davant, 2 mm spima davos. K2 carta da tun USB sin il tablar (beta-3: circa 9 mm pli enavos, plaz per la camera) sur l'autpledader, 2 ligiaders da cabels 2,5 mm tras las fessas. K3 PCA9685 cun 4 × M2.5 × 6 autofiletants sin ils zaps sur la sortida d'aria sanestra. K4 stuschar il PAM8403 da davos en il foss dal bloc davos la giaglioffa dal sensur. Avant la X1206 ed il Pi (pass 4)."
    }
   },
   {
@@ -2315,11 +2351,11 @@
     "rm": "X1206 + Pi 5 cun tegnider intern"
    },
    "text": {
-    "de": "X1206 mit 4 × 21700 (gleiche Spannung) auf die Rippen, Pi darauf. Innenhalter (16) mit 4 × M3 × 10; Moosgummi so dick, dass die Platine leicht klemmt. Beta: der Innenhalter lässt RJ45 des Pi und USB-A der X1206 frei; Moosgummi 3 mm unter der X1206 (Annahme, siehe Nachmessen).",
-    "en": "X1206 with 4 × 21700 (same voltage) onto the ribs, Pi on top. Inner holder (16) with 4 × M3 × 10; foam rubber thick enough that the board is held lightly. Beta: the inner holder leaves the RJ45 of the Pi and the USB-A of the X1206 free; 3 mm foam rubber under the X1206 (assumption, see measuring).",
-    "fr": "X1206 avec 4 × 21700 (même tension) sur les nervures, Pi dessus. Support intérieur (16) avec 4 × M3 × 10 ; caoutchouc mousse assez épais pour que la carte soit légèrement serrée. Bêta : le support intérieur laisse libres le RJ45 du Pi et l'USB-A de la X1206 ; caoutchouc mousse de 3 mm sous la X1206 (hypothèse, voir à mesurer).",
-    "it": "X1206 con 4 × 21700 (stessa tensione) sulle nervature, Pi sopra. Supporto interno (16) con 4 × M3 × 10; gomma espansa spessa abbastanza da tenere leggermente la scheda. Beta: il supporto interno lascia liberi l'RJ45 del Pi e l'USB-A della X1206; gomma spugnosa di 3 mm sotto la X1206 (ipotesi, vedi da misurare).",
-    "rm": "X1206 cun 4 × 21700 (medema tensiun) sin las costas, Pi sisura. Tegnider intern (16) cun 4 × M3 × 10; gumma da spema uschè grossa che la platina vegn tegnida levamain. Beta: il tegnider dadens lascha liber il RJ45 dal Pi e l'USB-A da la X1206; gumma da spima da 3 mm sut la X1206 (supposiziun, vesair mesirar)."
+    "de": "Ausserhalb des Gehäuses vormontieren: X1206 mit 4 × 21700 (gleiche Spannung), Moosgummi auf die Ecken, so dick, dass die Platine leicht klemmt, dann den Innenhalter (16) um die Platine setzen (im Gehäuse geht das nicht: die USB-A-Buchsen stehen 2,3 mm vor). 4 Abstandhalter 18 mm (angenommen) auf die X1206, Pi darauf. Alles zusammen gekippt (35–55°) unter dem Tablar K3 hindurch ins Unterteil auf die Rippen setzen, mit 4 × M3 × 8 festschrauben (M3 × 10 stiessen am Boden an). Die Schraube vorne links (40 / 10) liegt unter dem Tablar K3: Schraubendreher durch das Loch Ø 10 im Tablar. Beta: der Innenhalter lässt RJ45 des Pi und USB-A der X1206 frei; Moosgummi 3 mm unter der X1206 (Annahme, siehe Nachmessen).",
+    "en": "Pre-assemble outside the case: X1206 with 4 × 21700 (same voltage), foam rubber on the corners, thick enough that the board is held lightly, then put the inner holder (16) around the board (not possible inside the case: the USB-A sockets stick out 2.3 mm). 4 standoffs 18 mm (assumed) onto the X1206, Pi on top. Put everything together, tilted (35–55°), under shelf K3 into the lower part onto the ribs and fix with 4 × M3 × 8 (M3 × 10 would hit the floor). The front left screw (40 / 10) is below shelf K3: screwdriver through the hole Ø 10 in the shelf. Beta: the inner holder leaves the RJ45 of the Pi and the USB-A of the X1206 free; 3 mm foam rubber under the X1206 (assumption, see measuring).",
+    "fr": "Prémonter hors du boîtier : X1206 avec 4 × 21700 (même tension), caoutchouc mousse sur les coins, assez épais pour que la carte soit légèrement serrée, puis poser le support intérieur (16) autour de la carte (impossible dans le boîtier : les prises USB-A dépassent de 2,3 mm). 4 entretoises 18 mm (supposé) sur la X1206, Pi dessus. Glisser le tout incliné (35–55°) sous la tablette K3 dans la partie inférieure, sur les nervures, et fixer avec 4 × M3 × 8 (M3 × 10 toucheraient le fond). La vis avant gauche (40 / 10) est sous la tablette K3 : passer le tournevis par le trou Ø 10 de la tablette. Bêta : le support intérieur laisse libres le RJ45 du Pi et l'USB-A de la X1206 ; caoutchouc mousse de 3 mm sous la X1206 (hypothèse, voir à mesurer).",
+    "it": "Premontare fuori dalla custodia: X1206 con 4 × 21700 (stessa tensione), gomma espansa sugli angoli, spessa abbastanza da tenere leggermente la scheda, poi mettere il supporto interno (16) attorno alla scheda (dentro la custodia non è possibile: le prese USB-A sporgono di 2,3 mm). 4 distanziali 18 mm (presunto) sulla X1206, Pi sopra. Inserire il tutto inclinato (35–55°) sotto il ripiano K3 nella parte inferiore, sulle nervature, e fissare con 4 × M3 × 8 (M3 × 10 toccherebbero il fondo). La vite anteriore sinistra (40 / 10) sta sotto il ripiano K3: cacciavite attraverso il foro Ø 10 del ripiano. Beta: il supporto interno lascia liberi l'RJ45 del Pi e l'USB-A della X1206; gomma spugnosa di 3 mm sotto la X1206 (ipotesi, vedi da misurare).",
+    "rm": "Premuntar ordaifer la chascha: X1206 cun 4 × 21700 (medema tensiun), gumma da spema sin ils chantuns, uschè grossa che la platina vegn tegnida levamain, lura metter il tegnider intern (16) enturn la platina (en la chascha na va quai betg: las bischlas USB-A stattan 2,3 mm ordaifer). 4 distanziaders 18 mm (supponì) sin la X1206, Pi sisura. Metter tut ensemen, pendent (35–55°), sut il tablar K3 en la part sut sin las costas e fixar cun 4 × M3 × 8 (M3 × 10 tutgassan il fund). Il scrauv davant a sanestra (40 / 10) è sut il tablar K3: scruvader tras la fora Ø 10 dal tablar. Beta: il tegnider dadens lascha liber il RJ45 dal Pi e l'USB-A da la X1206; gumma da spima da 3 mm sut la X1206 (supposiziun, vesair mesirar)."
    }
   },
   {
@@ -2357,11 +2393,11 @@
     "rm": "Davant: cameras, sensors, autpledader"
    },
    "text": {
-    "de": "Weitwinkel-Kamera mit 4 × M2 × 4; IR-Modul 120° von innen in die Hülse (Madenschraube M3), PIR von innen in die Hülse, Mikrofon mit Schaumstoff zwischen die Rippen; Lautsprecher in den Ring über dem Gitter.",
-    "en": "Wide-angle camera with 4 × M2 × 4; IR module 120° from inside into its sleeve (grub screw M3), PIR from inside into its sleeve, microphone with foam between the ribs; speaker into the ring above the grille.",
-    "fr": "Caméra grand angle avec 4 × M2 × 4 ; module IR 120° par l'intérieur dans sa douille (vis sans tête M3), PIR par l'intérieur dans sa douille, micro avec mousse entre les nervures ; haut-parleur dans l'anneau au-dessus de la grille.",
-    "it": "Fotocamera grandangolare con 4 × M2 × 4; modulo IR 120° dall'interno nella sua bussola (grano M3), PIR dall'interno nella sua bussola, microfono con gommapiuma tra le nervature; altoparlante nell'anello sopra la griglia.",
-    "rm": "Camera da gronda vista cun 4 × M2 × 4; modul IR 120° da l'intern en sia avertura (scrauva senza chau M3), PIR da l'intern en sia avertura, microfon cun material da spima tranter las costas; autpledader en il rinch sur la grada."
+    "de": "Weitwinkel-Kamera mit 4 × M2 × 4 (selbstschneidend, nicht länger: sonst durch die Stirnwand); sie schaut 12° nach unten; IR-Modul 120° von innen in die Hülse (Madenschraube M3), PIR von innen in die Hülse, Mikrofon mit Schaumstoff zwischen die Rippen; Lautsprecher in den Ring über dem Gitter.",
+    "en": "Wide-angle camera with 4 × M2 × 4 (self-tapping, no longer: otherwise through the front wall); it looks 12° down; IR module 120° from inside into its sleeve (grub screw M3), PIR from inside into its sleeve, microphone with foam between the ribs; speaker into the ring above the grille.",
+    "fr": "Caméra grand angle avec 4 × M2 × 4 (autotaraudeuses, pas plus longues : sinon à travers la paroi avant) ; elle regarde 12° vers le bas ; module IR 120° par l'intérieur dans sa douille (vis sans tête M3), PIR par l'intérieur dans sa douille, micro avec mousse entre les nervures ; haut-parleur dans l'anneau au-dessus de la grille.",
+    "it": "Fotocamera grandangolare con 4 × M2 × 4 (autofilettanti, non più lunghe: altrimenti attraversano la parete frontale); guarda 12° verso il basso; modulo IR 120° dall'interno nella sua bussola (grano M3), PIR dall'interno nella sua bussola, microfono con gommapiuma tra le nervature; altoparlante nell'anello sopra la griglia.",
+    "rm": "Camera da gronda vista cun 4 × M2 × 4 (autofiletants, betg pli lungs: uschiglio tras la paraid davant); ella guarda 12° engiu; modul IR 120° da l'intern en sia avertura (scrauva senza chau M3), PIR da l'intern en sia avertura, microfon cun material da spima tranter las costas; autpledader en il rinch sur la grada."
    }
   },
   {
@@ -2424,11 +2460,11 @@
     "rm": "Equipar il chau"
    },
    "text": {
-    "de": "Camera Module 3 oben, Thermal-90 darunter, Linsen genau übereinander; Tilt-Servo auf Mitte (1500 µs) einsetzen. Kabel hinten unten aus dem Schlitz. Beta: Neige-Servo SG90 (Kopf 06 und Seitendeckel 07 für SG90).",
-    "en": "Camera Module 3 on top, Thermal-90 below, lenses exactly one above the other; tilt servo in centre position (1500 µs). Cables out of the slot at the back bottom. Beta: tilt servo SG90 (head 06 and side cover 07 for SG90).",
-    "fr": "Camera Module 3 en haut, Thermal-90 dessous, lentilles exactement l'une au-dessus de l'autre ; servo d'inclinaison en position centrale (1500 µs). Câbles par la fente en bas à l'arrière. Bêta : servo d'inclinaison SG90 (tête 06 et couvercle latéral 07 pour SG90).",
-    "it": "Camera Module 3 sopra, Thermal-90 sotto, lenti esattamente una sopra l'altra; servo di inclinazione in posizione centrale (1500 µs). Cavi fuori dalla fessura in basso dietro. Beta: servo d'inclinazione SG90 (testa 06 e coperchio laterale 07 per SG90).",
-    "rm": "Camera Module 3 sura, Thermal-90 sutvart, lentillas exactamain ina sur l'autra; servo da pender en la posiziun dal center (1500 µs). Cabels or da la fessa davos sut. Beta: servo d'inclinar SG90 (chau 06 e cuvertgel lateral 07 per SG90)."
+    "de": "Camera Module 3 oben, Thermal-90 darunter, Linsen genau übereinander; Tilt-Servo auf Mitte (1500 µs) einsetzen. Kabel hinten unten aus dem Schlitz. Beta: Neige-Servo SG90 (Kopf 06 und Seitendeckel 07 für SG90). Schrauben: Camera Module 3 mit 4 × M2 × 4, Thermal-90 mit 2 × M2 × 6 (Länge angenommen), SG90 mit seinen 2 beiliegenden Schrauben.",
+    "en": "Camera Module 3 on top, Thermal-90 below, lenses exactly one above the other; tilt servo in centre position (1500 µs). Cables out of the slot at the back bottom. Beta: tilt servo SG90 (head 06 and side cover 07 for SG90). Screws: Camera Module 3 with 4 × M2 × 4, Thermal-90 with 2 × M2 × 6 (length assumed), SG90 with its 2 supplied screws.",
+    "fr": "Camera Module 3 en haut, Thermal-90 dessous, lentilles exactement l'une au-dessus de l'autre ; servo d'inclinaison en position centrale (1500 µs). Câbles par la fente en bas à l'arrière. Bêta : servo d'inclinaison SG90 (tête 06 et couvercle latéral 07 pour SG90). Vis : Camera Module 3 avec 4 × M2 × 4, Thermal-90 avec 2 × M2 × 6 (longueur supposée), SG90 avec ses 2 vis fournies.",
+    "it": "Camera Module 3 sopra, Thermal-90 sotto, lenti esattamente una sopra l'altra; servo di inclinazione in posizione centrale (1500 µs). Cavi fuori dalla fessura in basso dietro. Beta: servo d'inclinazione SG90 (testa 06 e coperchio laterale 07 per SG90). Viti: Camera Module 3 con 4 × M2 × 4, Thermal-90 con 2 × M2 × 6 (lunghezza presunta), SG90 con le sue 2 viti in dotazione.",
+    "rm": "Camera Module 3 sura, Thermal-90 sutvart, lentillas exactamain ina sur l'autra; servo da pender en la posiziun dal center (1500 µs). Cabels or da la fessa davos sut. Beta: servo d'inclinar SG90 (chau 06 e cuvertgel lateral 07 per SG90). Scrauvs: Camera Module 3 cun 4 × M2 × 4, Thermal-90 cun 2 × M2 × 6 (lunghezza supponida), SG90 cun ses 2 scrauvs agiuntads."
    }
   },
   {
@@ -2500,11 +2536,11 @@
     "rm": "Plat rotant, staffa dretga e chau"
    },
    "text": {
-    "de": "Pan-Horn von unten in die Tasche des Drehtellers (03). Teil 04 in die Mulde, 4 × M3 × 8 von unten. Rohr 10 × 1 (25 mm) in den Seitendeckel kleben, Seitendeckel an den Kopf, Litzen durch das Rohr; Kopf mit der Servo-Welle in das Horn der rechten Lasche.",
-    "en": "Pan horn from below into the pocket of the turntable (03). Part 04 into the recess, 4 × M3 × 8 from below. Glue the tube 10 × 1 (25 mm) into the side cover, side cover onto the head, wires through the tube; head with the servo shaft into the horn of the right tab.",
-    "fr": "Palonnier pan par le dessous dans la poche du plateau (03). Pièce 04 dans la cuvette, 4 × M3 × 8 par le dessous. Coller le tube 10 × 1 (25 mm) dans le couvercle latéral, couvercle sur la tête, fils dans le tube ; tête avec l'axe du servo dans le palonnier de la patte droite.",
-    "it": "Squadretta pan da sotto nella tasca del piatto (03). Pezzo 04 nella conca, 4 × M3 × 8 da sotto. Incollare il tubo 10 × 1 (25 mm) nel coperchio laterale, coperchio sulla testa, fili nel tubo; testa con l'albero del servo nella squadretta della linguetta destra.",
-    "rm": "Bratsch dal servo pan dal sut en la tastga dal plat rotant (03). Part 04 en la fossa, 4 × M3 × 8 dal sut. Tschollar il bischen 10 × 1 (25 mm) en il cuvercle lateral, cuvercle vid il chau, fils tras il bischen; chau cun l'axa dal servo en il bratsch da la lascha dretga."
+    "de": "Pan-Horn von unten in die Tasche des Drehtellers (03). Teil 04 in die Mulde, 4 × M3 × 8 von unten. Rohr 10 × 1 (25 mm) in den Seitendeckel kleben, Seitendeckel mit 3 × M3 × 10 Linsenkopf an den Kopf, Litzen durch das Rohr; Kopf mit der Servo-Welle in das Horn der rechten Lasche.",
+    "en": "Pan horn from below into the pocket of the turntable (03). Part 04 into the recess, 4 × M3 × 8 from below. Glue the tube 10 × 1 (25 mm) into the side cover, side cover onto the head with 3 × M3 × 10 button head, wires through the tube; head with the servo shaft into the horn of the right tab.",
+    "fr": "Palonnier pan par le dessous dans la poche du plateau (03). Pièce 04 dans la cuvette, 4 × M3 × 8 par le dessous. Coller le tube 10 × 1 (25 mm) dans le couvercle latéral, couvercle sur la tête avec 3 × M3 × 10 tête bombée, fils dans le tube ; tête avec l'axe du servo dans le palonnier de la patte droite.",
+    "it": "Squadretta pan da sotto nella tasca del piatto (03). Pezzo 04 nella conca, 4 × M3 × 8 da sotto. Incollare il tubo 10 × 1 (25 mm) nel coperchio laterale, coperchio sulla testa con 3 × M3 × 10 testa bombata, fili nel tubo; testa con l'albero del servo nella squadretta della linguetta destra.",
+    "rm": "Bratsch dal servo pan dal sut en la tastga dal plat rotant (03). Part 04 en la fossa, 4 × M3 × 8 dal sut. Tschollar il bischen 10 × 1 (25 mm) en il cuvercle lateral, cuvercle vid il chau cun 3 × M3 × 10 chau radund, fils tras il bischen; chau cun l'axa dal servo en il bratsch da la lascha dretga."
    }
   },
   {
@@ -2523,11 +2559,11 @@
     "rm": "Tegnider da las lampas e staffa sanestra"
    },
    "text": {
-    "de": "Halter (08) zwischen linke und mittlere Lasche, Teil 05 von links auf das Rohr schieben bis an die Fuge, 4 × M3 × 8 von unten. Stift Ø5 × 18 durch das 685 in die Aussenwand des Schachts (08) kleben, Klemmschraube nur mässig (Sollbruchstelle). Kopf von Hand kippen: nichts streift.",
-    "en": "Holder (08) between the left and middle tab, slide part 05 from the left onto the tube up to the joint, 4 × M3 × 8 from below. Glue the pin Ø5 × 18 through the 685 into the outer wall of the slot (08), clamp screw only moderately (breaking point). Tilt the head by hand: nothing rubs.",
-    "fr": "Support (08) entre la patte gauche et celle du milieu, glisser la pièce 05 depuis la gauche sur le tube jusqu'au joint, 4 × M3 × 8 par le dessous. Coller la goupille Ø5 × 18 à travers le 685 dans la paroi extérieure du support (08), vis de serrage modérément (point de rupture). Incliner la tête à la main : rien ne frotte.",
-    "it": "Supporto (08) tra la linguetta sinistra e quella centrale, infilare il pezzo 05 da sinistra sul tubo fino alla giunzione, 4 × M3 × 8 da sotto. Incollare la spina Ø5 × 18 attraverso il 685 nella parete esterna del vano (08), vite di serraggio solo moderata (punto di rottura). Inclinare la testa a mano: niente sfrega.",
-    "rm": "Tegnider (08) tranter la lascha sanestra e quella da mesa, stuschar la part 05 da sanestra sin il bischen fin tar la fuga, 4 × M3 × 8 dal sut. Tschollar il pivel Ø5 × 18 tras il 685 en la paraid ordaifer da la fora (08), scrauv da strenscher mo moderà (punct da rumper). Pender il chau a maun: nagut na fruscha."
+    "de": "Halter (08) zwischen linke und mittlere Lasche, Teil 05 von links auf das Rohr schieben bis an die Fuge, 4 × M3 × 8 von unten. Stift Ø5 × 18 durch das 685 in die Aussenwand des Schachts (08) kleben, Klemmschraube 1 × M3 × 10 (Länge angenommen) nur mässig (Sollbruchstelle). Kopf von Hand kippen: nichts streift.",
+    "en": "Holder (08) between the left and middle tab, slide part 05 from the left onto the tube up to the joint, 4 × M3 × 8 from below. Glue the pin Ø5 × 18 through the 685 into the outer wall of the slot (08), clamp screw 1 × M3 × 10 (length assumed) only moderately (breaking point). Tilt the head by hand: nothing rubs.",
+    "fr": "Support (08) entre la patte gauche et celle du milieu, glisser la pièce 05 depuis la gauche sur le tube jusqu'au joint, 4 × M3 × 8 par le dessous. Coller la goupille Ø5 × 18 à travers le 685 dans la paroi extérieure du support (08), vis de serrage 1 × M3 × 10 (longueur supposée) modérément (point de rupture). Incliner la tête à la main : rien ne frotte.",
+    "it": "Supporto (08) tra la linguetta sinistra e quella centrale, infilare il pezzo 05 da sinistra sul tubo fino alla giunzione, 4 × M3 × 8 da sotto. Incollare la spina Ø5 × 18 attraverso il 685 nella parete esterna del vano (08), vite di serraggio 1 × M3 × 10 (lunghezza presunta) solo moderata (punto di rottura). Inclinare la testa a mano: niente sfrega.",
+    "rm": "Tegnider (08) tranter la lascha sanestra e quella da mesa, stuschar la part 05 da sanestra sin il bischen fin tar la fuga, 4 × M3 × 8 dal sut. Tschollar il pivel Ø5 × 18 tras il 685 en la paraid ordaifer da la fora (08), scrauv da strenscher 1 × M3 × 10 (lunghezza supponida) mo moderà (punct da rumper). Pender il chau a maun: nagut na fruscha."
    }
   },
   {
@@ -2547,11 +2583,11 @@
     "rm": "Pan: plat rotant cun staffa"
    },
    "text": {
-    "de": "Kugeln in die Rille, Drehteller mit Bügel auf die Servo-Welle, Mittelschraube durch das Loch Ø6,5 in der Fuge anziehen. Abnehmen: Mittelschraube lösen, Teller abheben, Teil 05 nach links abziehen. Beta: Dreh-Servo FeeTech FT90M direkt in den Deckel 02 (Laschen in die Tasche, kein Dreh-Servo-Adapter); in MoveEye Servo-Typ «FeeTech FT90M 280°» wählen.",
-    "en": "Balls into the groove, turntable with bracket onto the servo shaft, tighten the centre screw through the hole Ø6.5 in the joint. To remove: loosen the centre screw, lift the turntable, pull part 05 off to the left. Beta: pan servo FeeTech FT90M directly into lid 02 (tabs into the pocket, no pan servo adapter); in MoveEye choose servo type «FeeTech FT90M 280°».",
-    "fr": "Billes dans la rainure, plateau avec étrier sur l'axe du servo, serrer la vis centrale par le trou Ø6,5 dans le joint. Pour démonter : desserrer la vis centrale, soulever le plateau, retirer la pièce 05 vers la gauche. Bêta : servo de rotation FeeTech FT90M directement dans le couvercle 02 (pattes dans la poche, sans adaptateur) ; dans MoveEye choisir le type de servo « FeeTech FT90M 280° ».",
-    "it": "Sfere nella scanalatura, piatto con staffa sull'albero del servo, stringere la vite centrale attraverso il foro Ø6,5 nella giunzione. Per smontare: allentare la vite centrale, sollevare il piatto, sfilare il pezzo 05 verso sinistra. Beta: servo di rotazione FeeTech FT90M direttamente nel coperchio 02 (linguette nella tasca, senza adattatore); in MoveEye scegliere il tipo di servo «FeeTech FT90M 280°».",
-    "rm": "Ballas en il canal, plat rotant cun staffa sin l'axa dal servo, strenscher il scrauv central tras la fora Ø6,5 en la fuga. Per prender giu: distatgar il scrauv central, auzar il plat, trair la part 05 vers sanestra. Beta: servo da volver FeeTech FT90M directamain en il cuvertgel 02 (lattas en la giaglioffa, senza adapter); en MoveEye tscherner il tip da servo «FeeTech FT90M 280°»."
+    "de": "Kugeln in die Rille, Drehteller mit Bügel auf die Servo-Welle, Mittelschraube (1, liegt dem Servo bei) durch das Loch Ø6,5 in der Fuge anziehen. Abnehmen: Mittelschraube lösen, Teller abheben, Teil 05 nach links abziehen. Beta: Dreh-Servo FeeTech FT90M direkt in den Deckel 02 (Laschen in die Tasche, 2 beiliegende Schrauben, kein Dreh-Servo-Adapter); in MoveEye Servo-Typ «FeeTech FT90M 280°» wählen. Schwenk-Grenze 105 einstellen.",
+    "en": "Balls into the groove, turntable with bracket onto the servo shaft, tighten the centre screw (1, comes with the servo) through the hole Ø6.5 in the joint. To remove: loosen the centre screw, lift the turntable, pull part 05 off to the left. Beta: pan servo FeeTech FT90M directly into lid 02 (tabs into the pocket, 2 supplied screws, no pan servo adapter); in MoveEye choose servo type «FeeTech FT90M 280°». Set the pan limit to 105.",
+    "fr": "Billes dans la rainure, plateau avec étrier sur l'axe du servo, serrer la vis centrale (1, fournie avec le servo) par le trou Ø6,5 dans le joint. Pour démonter : desserrer la vis centrale, soulever le plateau, retirer la pièce 05 vers la gauche. Bêta : servo de rotation FeeTech FT90M directement dans le couvercle 02 (pattes dans la poche, 2 vis fournies, sans adaptateur) ; dans MoveEye choisir le type de servo « FeeTech FT90M 280° ». Régler la limite panoramique à 105.",
+    "it": "Sfere nella scanalatura, piatto con staffa sull'albero del servo, stringere la vite centrale (1, in dotazione al servo) attraverso il foro Ø6,5 nella giunzione. Per smontare: allentare la vite centrale, sollevare il piatto, sfilare il pezzo 05 verso sinistra. Beta: servo di rotazione FeeTech FT90M direttamente nel coperchio 02 (linguette nella tasca, 2 viti in dotazione, senza adattatore); in MoveEye scegliere il tipo di servo «FeeTech FT90M 280°». Impostare il limite brandeggio a 105.",
+    "rm": "Ballas en il canal, plat rotant cun staffa sin l'axa dal servo, strenscher il scrauv central (1, agiuntà al servo) tras la fora Ø6,5 en la fuga. Per prender giu: distatgar il scrauv central, auzar il plat, trair la part 05 vers sanestra. Beta: servo da volver FeeTech FT90M directamain en il cuvertgel 02 (lattas en la giaglioffa, 2 scrauvs agiuntads, senza adapter); en MoveEye tscherner il tip da servo «FeeTech FT90M 280°». Endrizzar la limita da panorama sin 105."
    }
   },
   {
@@ -2568,11 +2604,11 @@
     "rm": "Cuntrasch da cabels"
    },
    "text": {
-    "de": "Kabel vom Kopf direkt zum Haken am Drehteller (kein Clip mehr), in Spiralband flach auf dem Deckel um den Drehteller zur Kammklemme (ca. 190 mm). Pan −90 … +90° ohne Zug prüfen.",
-    "en": "Cables from the head straight to the hook on the turntable (no clip any more), in spiral wrap flat on the lid around the turntable to the comb clamp (about 190 mm). Check pan −90 … +90° without pull.",
-    "fr": "Câbles de la tête directement au crochet du plateau (plus de clip), en gaine spirale à plat sur le couvercle autour du plateau jusqu'au serre-câbles (env. 190 mm). Vérifier pan −90 … +90° sans traction.",
-    "it": "Cavi dalla testa direttamente al gancio del piatto (niente più clip), in guaina a spirale piatti sul coperchio intorno al piatto fino al morsetto (circa 190 mm). Controllare pan −90 … +90° senza tirare.",
-    "rm": "Cabels dal chau directamain al crutsch dal plat (nagin clip pli), en bindel spiral plat sin il cuvercle enturn il plat tar la clamma (circa 190 mm). Controllar pan −90 … +90° senza trair."
+    "de": "Kabel vom Kopf direkt zum Haken am Drehteller (kein Clip mehr), in Spiralband flach auf dem Deckel um den Drehteller zur Kammklemme (ca. 190 mm). Schwenken höchstens ±105°: die Schlaufe reicht nur bis rund 108°, darüber zieht sie am Kabel. Pan −105 … +105° von Hand ohne Zug prüfen.",
+    "en": "Cables from the head straight to the hook on the turntable (no clip any more), in spiral wrap flat on the lid around the turntable to the comb clamp (about 190 mm). Pan at most ±105°: the loop only reaches to about 108°, beyond that it pulls on the cable. Check pan −105 … +105° by hand without pull.",
+    "fr": "Câbles de la tête directement au crochet du plateau (plus de clip), en gaine spirale à plat sur le couvercle autour du plateau jusqu'au serre-câbles (env. 190 mm). Pan au plus ±105° : la boucle ne suffit que jusqu'à env. 108°, au-delà elle tire sur le câble. Vérifier à la main pan −105 … +105° sans traction.",
+    "it": "Cavi dalla testa direttamente al gancio del piatto (niente più clip), in guaina a spirale piatti sul coperchio intorno al piatto fino al morsetto (circa 190 mm). Pan al massimo ±105°: l'ansa basta solo fino a circa 108°, oltre tira il cavo. Controllare a mano pan −105 … +105° senza tirare.",
+    "rm": "Cabels dal chau directamain al crutsch dal plat (nagin clip pli), en bindel spiral plat sin il cuvercle enturn il plat tar la clamma (circa 190 mm). Pan maximalmain ±105°: il cuntrasch tanscha mo fin circa 108°, sur quai trai el vi dal cabel. Controllar a maun pan −105 … +105° senza trair."
    }
   },
   {
@@ -2591,11 +2627,11 @@
     "rm": "Clamma da pettan"
    },
    "text": {
-    "de": "Flachdichtung (13) auf den Kragen, Kabel in die Kerben, TPU-Streifen (12) in die Nut, beide Hälften (10, 11) mit je 2 × M3 × 8 Linsenkopf.",
-    "en": "Flat gasket (13) onto the collar, cables into the notches, TPU strip (12) into the groove, both halves (10, 11) with 2 × M3 × 8 button head each.",
-    "fr": "Joint plat (13) sur le collet, câbles dans les encoches, bande TPU (12) dans la rainure, les deux moitiés (10, 11) avec chacune 2 × M3 × 8 tête bombée.",
-    "it": "Guarnizione (13) sul collare, cavi nelle tacche, striscia TPU (12) nella scanalatura, le due metà (10, 11) con 2 × M3 × 8 testa bombata ciascuna.",
-    "rm": "Stagnadira (13) sin il collar, cabels en ils entagls, strivla TPU (12) en il canal, las duas mesadads (10, 11) cun mintgamai 2 × M3 × 8 chau rodund."
+    "de": "Flachdichtung (13) auf den Kragen, Kabel in die Kerben, TPU-Streifen (12) in die Nut, beide Hälften (10, 11) mit je 2 × M3 × 8 Linsenkopf. Beta-3: 10, 11, 13 und Deckel 02 haben engere Ecken und passen nur zusammen, nicht zu Teilen aus v6 oder Beta-2.",
+    "en": "Flat gasket (13) onto the collar, cables into the notches, TPU strip (12) into the groove, both halves (10, 11) with 2 × M3 × 8 button head each. Beta-3: 10, 11, 13 and lid 02 have tighter corners and only fit each other, not parts from v6 or beta-2.",
+    "fr": "Joint plat (13) sur le collet, câbles dans les encoches, bande TPU (12) dans la rainure, les deux moitiés (10, 11) avec chacune 2 × M3 × 8 tête bombée. Bêta-3 : 10, 11, 13 et le couvercle 02 ont des coins plus serrés et ne vont qu'ensemble, pas avec des pièces de la v6 ou de la bêta-2.",
+    "it": "Guarnizione (13) sul collare, cavi nelle tacche, striscia TPU (12) nella scanalatura, le due metà (10, 11) con 2 × M3 × 8 testa bombata ciascuna. Beta-3: 10, 11, 13 e il coperchio 02 hanno angoli più stretti e vanno solo insieme, non con pezzi della v6 o della beta-2.",
+    "rm": "Stagnadira (13) sin il collar, cabels en ils entagls, strivla TPU (12) en il canal, las duas mesadads (10, 11) cun mintgamai 2 × M3 × 8 chau rodund. Beta-3: 10, 11, 13 ed il cuvertgel 02 han chantuns pli stretgs e van mo ensemen, betg cun parts da la v6 u da la beta-2."
    }
   },
   {
@@ -2653,11 +2689,11 @@
     "rm": "Test"
    },
    "text": {
-    "de": "Pan / Tilt über den ganzen Bereich langsam fahren, Lampen höchstens 5 Min. am Stück an, dann Pause (Klotz handwarm, unter ca. 55 °C). Abweichungen notieren.",
-    "en": "Move pan / tilt slowly over the whole range, lamps on for at most 5 min at a time, then a break (block hand-warm, below about 55 °C). Note any differences.",
-    "fr": "Parcourir lentement toute la plage pan / tilt, lampes allumées au plus 5 min d'affilée, puis une pause (bloc tiède, sous env. 55 °C). Noter les écarts.",
-    "it": "Muovere lentamente pan / tilt su tutta la corsa, lampade accese al massimo 5 min di fila, poi una pausa (blocco tiepido, sotto circa 55 °C). Annotare le differenze.",
-    "rm": "Mover plaun pan / tilt sur l'entir champ, lampas al pli 5 min. a la lunga en funcziun, lura ina pausa (bloc tiev, sut circa 55 °C). Notar las differenzas."
+    "de": "Pan / Tilt über den ganzen Bereich (Schwenken höchstens ±105°) langsam fahren, Lampen höchstens 5 Min. am Stück an, dann Pause (Klotz handwarm, unter ca. 55 °C). Abweichungen notieren.",
+    "en": "Move pan / tilt slowly over the whole range (pan at most ±105°), lamps on for at most 5 min at a time, then a break (block hand-warm, below about 55 °C). Note any differences.",
+    "fr": "Parcourir lentement toute la plage pan / tilt (pan au plus ±105°), lampes allumées au plus 5 min d'affilée, puis une pause (bloc tiède, sous env. 55 °C). Noter les écarts.",
+    "it": "Muovere lentamente pan / tilt su tutta la corsa (pan al massimo ±105°), lampade accese al massimo 5 min di fila, poi una pausa (blocco tiepido, sotto circa 55 °C). Annotare le differenze.",
+    "rm": "Mover plaun pan / tilt sur l'entir champ (pan maximalmain ±105°), lampas al pli 5 min. a la lunga en funcziun, lura ina pausa (bloc tiev, sut circa 55 °C). Notar las differenzas."
    }
   },
   {
@@ -2694,11 +2730,11 @@
     "rm": "Tegnider davos vi da la planta"
    },
    "text": {
-    "de": "Spannset 35 mm um den Stamm, beide Enden aussen an den Auflagen entlang durch die Schlitze der Streben, im Spalt zwischen Platte und Gerät quer; festziehen, bis die Auflagen anliegen. Gerät in die Wanne (Füsse in die Mulden), von unten Schraube 1/4\" in die Stativmutter. In MoveEye: Servo-Typ «FeeTech FT90M 280°» wählen (Einstellungen › Kopf › Servo-Typ), Schwenk-Grenze 135, Mitte nach vorne. Transport: Gummiband 10 mm quer über die Mitte der Haube, seitlich zwischen den Leisten, unten durch die Rinne.",
-    "en": "Ratchet strap 35 mm around the trunk, both ends along the outside of the pads through the slots in the struts, across in the gap between plate and device; tighten until the pads sit firmly. Device into the tray (feet into the recesses), 1/4\" screw from below into the tripod nut. In MoveEye: choose the servo type «FeeTech FT90M 280°» (Settings › Head › Servo type), pan limit 135, middle facing forward. Transport: rubber band 10 mm across the middle of the cover, at the sides between the ridges, underneath through the groove.",
-    "fr": "Sangle à cliquet 35 mm autour du tronc, les deux bouts le long de l'extérieur des appuis à travers les fentes des entretoises, en travers dans l'espace entre plaque et appareil ; serrer jusqu'à ce que les appuis portent bien. Appareil dans le bac (pieds dans les creux), vis 1/4\" par le dessous dans l'écrou de trépied. Dans MoveEye : choisir le type de servo « FeeTech FT90M 280° » (Réglages › Tête › Type de servo), limite panoramique 135, milieu vers l'avant. Transport : élastique 10 mm en travers du milieu du capot, sur les côtés entre les nervures, dessous dans la rainure.",
-    "it": "Cinghia a cricchetto 35 mm attorno al tronco, entrambe le estremità lungo l'esterno degli appoggi attraverso le fessure dei puntoni, di traverso nello spazio tra piastra e apparecchio; stringere finché gli appoggi aderiscono. Apparecchio nella vaschetta (piedini nelle conche), vite 1/4\" da sotto nel dado del treppiede. In MoveEye: scegliere il tipo di servo «FeeTech FT90M 280°» (Impostazioni › Testa › Tipo di servo), limite brandeggio 135, centro in avanti. Trasporto: elastico 10 mm di traverso al centro della calotta, ai lati tra le nervature, sotto nella scanalatura.",
-    "rm": "Tschinta da tensiun 35 mm enturn il bist, omadus fins ordaifer lung ils pozs tras las fessas dals sustegns, a travers en la fessa tranter platta ed apparat; trair, fin che ils pozs èn bain a la planta. Apparat en la vasca (peis en las fossas), da sut la stgaffa 1/4\" en la mutra dal stativ. En MoveEye: tscherner il tip da servo «FeeTech FT90M 280°» (Parameters › Chau › Tip da servo), limita da panorama 135, center vers davant. Transport: bindel da gomma 10 mm a travers il center da la cuverta, da las varts tranter las listas, sut tras il chanal."
+    "de": "Spannset 35 mm um den Stamm, beide Enden aussen an den Auflagen entlang durch die Schlitze der Streben, im Spalt zwischen Platte und Gerät quer; festziehen, bis die Auflagen anliegen. Gerät in die Wanne (Füsse in die Mulden), von unten Schraube 1/4\" in die Stativmutter. In MoveEye: Servo-Typ «FeeTech FT90M 280°» wählen (Einstellungen › Kopf › Servo-Typ), Schwenk-Grenze 105, Mitte nach vorne. Transport: Gummiband 10 mm quer über die Mitte der Haube, seitlich zwischen den Leisten, unten durch die Rinne.",
+    "en": "Ratchet strap 35 mm around the trunk, both ends along the outside of the pads through the slots in the struts, across in the gap between plate and device; tighten until the pads sit firmly. Device into the tray (feet into the recesses), 1/4\" screw from below into the tripod nut. In MoveEye: choose the servo type «FeeTech FT90M 280°» (Settings › Head › Servo type), pan limit 105, middle facing forward. Transport: rubber band 10 mm across the middle of the cover, at the sides between the ridges, underneath through the groove.",
+    "fr": "Sangle à cliquet 35 mm autour du tronc, les deux bouts le long de l'extérieur des appuis à travers les fentes des entretoises, en travers dans l'espace entre plaque et appareil ; serrer jusqu'à ce que les appuis portent bien. Appareil dans le bac (pieds dans les creux), vis 1/4\" par le dessous dans l'écrou de trépied. Dans MoveEye : choisir le type de servo « FeeTech FT90M 280° » (Réglages › Tête › Type de servo), limite panoramique 105, milieu vers l'avant. Transport : élastique 10 mm en travers du milieu du capot, sur les côtés entre les nervures, dessous dans la rainure.",
+    "it": "Cinghia a cricchetto 35 mm attorno al tronco, entrambe le estremità lungo l'esterno degli appoggi attraverso le fessure dei puntoni, di traverso nello spazio tra piastra e apparecchio; stringere finché gli appoggi aderiscono. Apparecchio nella vaschetta (piedini nelle conche), vite 1/4\" da sotto nel dado del treppiede. In MoveEye: scegliere il tipo di servo «FeeTech FT90M 280°» (Impostazioni › Testa › Tipo di servo), limite brandeggio 105, centro in avanti. Trasporto: elastico 10 mm di traverso al centro della calotta, ai lati tra le nervature, sotto nella scanalatura.",
+    "rm": "Tschinta da tensiun 35 mm enturn il bist, omadus fins ordaifer lung ils pozs tras las fessas dals sustegns, a travers en la fessa tranter platta ed apparat; trair, fin che ils pozs èn bain a la planta. Apparat en la vasca (peis en las fossas), da sut la stgaffa 1/4\" en la mutra dal stativ. En MoveEye: tscherner il tip da servo «FeeTech FT90M 280°» (Parameters › Chau › Tip da servo), limita da panorama 105, center vers davant. Transport: bindel da gomma 10 mm a travers il center da la cuverta, da las varts tranter las listas, sut tras il chanal."
    }
   },
   {
@@ -2759,11 +2795,11 @@
     "rm": "Metter si la chapitscha da plievgia 42 (bindel da gumma)"
    },
    "text": {
-    "de": "Noch nicht erprobt. Gummiband (10 mm, als Ring) wie einen Gurt ums Gehäuse legen: unter dem Boden durch und quer über den Deckel, hinter dem Kopf auf Höhe der Bandhaken. Haube 42 mit dem U-Teil senkrecht von oben aufsetzen, bis die 6 Auflagen auf dem Deckel liegen. Dann das Band auf jeder Seite von vorne in den Haken schieben, bis es hinten in die Mulde fällt. Kopf einmal ganz schwenken und neigen: nichts darf streifen. Für den Transport die Regenhaube abnehmen und die Transporthaube 34 nehmen (nie beide zusammen).",
-    "en": "Not tried yet. Put the rubber band (10 mm, as a ring) around the case like a strap: under the bottom and across the lid, behind the head at the height of the band hooks. Put hood 42 with the U-part on vertically from above until the 6 supports rest on the lid. Then on each side push the band from the front into the hook until it drops into the recess at the back. Pan and tilt the head fully once: nothing may rub. For transport take the rain hood off and use transport hood 34 (never both together).",
-    "fr": "Pas encore essayé. Passer l'élastique (10 mm, en anneau) autour du boîtier comme une sangle : sous le fond et en travers du couvercle, derrière la tête à la hauteur des crochets. Poser le capot 42 avec la pièce en U verticalement par le haut jusqu'à ce que les 6 appuis reposent sur le couvercle. Puis de chaque côté pousser l'élastique par l'avant dans le crochet jusqu'à ce qu'il tombe dans le creux à l'arrière. Faire pivoter et incliner la tête une fois complètement : rien ne doit frotter. Pour le transport, retirer le capot de pluie et utiliser le capot de transport 34 (jamais les deux ensemble).",
-    "it": "Non ancora provato. Passare l'elastico (10 mm, ad anello) attorno alla custodia come una cinghia: sotto il fondo e di traverso sopra il coperchio, dietro la testa all'altezza dei ganci. Appoggiare la cappa 42 con il pezzo a U verticalmente dall'alto finché i 6 appoggi poggiano sul coperchio. Poi su ogni lato spingere l'elastico da davanti nel gancio finché cade nell'incavo dietro. Ruotare e inclinare la testa una volta fino in fondo: nulla deve strisciare. Per il trasporto togliere la cappa antipioggia e usare la cappa da trasporto 34 (mai entrambe insieme).",
-    "rm": "Anc betg empruvà. Metter il bindel da gumma (10 mm, sco anè) enturn la chascha sco ina tschinta: sut il fund tras ed a traviers dal cuvertgel, davos il chau a l'autezza dals crochets. Metter si la chapitscha 42 cun la part en U vertical da sura, fin che las 6 sustegnas giaschan sin il cuvertgel. Lura da mintga vart stuschar il bindel davant en il crochet, fin ch'el croda davos en la cavitad. Rotar ed inclinar il chau ina giada dal tut: nagut na dastga sfruschar. Per il transport prender davent la chapitscha da plievgia e prender la chapitscha da transport 34 (mai omaduas ensemen)."
+    "de": "Noch nicht erprobt. Gummiband (10 mm, als Ring) wie einen Gurt ums Gehäuse legen: unter dem Boden durch und quer über den Deckel, hinter dem Kopf auf Höhe der Bandhaken. Haube 42 mit dem U-Teil senkrecht von oben aufsetzen, bis die 6 Auflagen auf dem Deckel liegen. Dann das Band auf jeder Seite von vorne in den Haken schieben, bis es hinten in die Mulde fällt. Kopf einmal ganz schwenken (höchstens ±105°) und neigen: nichts darf streifen. Für den Transport die Regenhaube abnehmen und die Transporthaube 34 nehmen (nie beide zusammen).",
+    "en": "Not tried yet. Put the rubber band (10 mm, as a ring) around the case like a strap: under the bottom and across the lid, behind the head at the height of the band hooks. Put hood 42 with the U-part on vertically from above until the 6 supports rest on the lid. Then on each side push the band from the front into the hook until it drops into the recess at the back. Pan (at most ±105°) and tilt the head fully once: nothing may rub. For transport take the rain hood off and use transport hood 34 (never both together).",
+    "fr": "Pas encore essayé. Passer l'élastique (10 mm, en anneau) autour du boîtier comme une sangle : sous le fond et en travers du couvercle, derrière la tête à la hauteur des crochets. Poser le capot 42 avec la pièce en U verticalement par le haut jusqu'à ce que les 6 appuis reposent sur le couvercle. Puis de chaque côté pousser l'élastique par l'avant dans le crochet jusqu'à ce qu'il tombe dans le creux à l'arrière. Faire pivoter et incliner la tête une fois complètement (pan au plus ±105°) : rien ne doit frotter. Pour le transport, retirer le capot de pluie et utiliser le capot de transport 34 (jamais les deux ensemble).",
+    "it": "Non ancora provato. Passare l'elastico (10 mm, ad anello) attorno alla custodia come una cinghia: sotto il fondo e di traverso sopra il coperchio, dietro la testa all'altezza dei ganci. Appoggiare la cappa 42 con il pezzo a U verticalmente dall'alto finché i 6 appoggi poggiano sul coperchio. Poi su ogni lato spingere l'elastico da davanti nel gancio finché cade nell'incavo dietro. Ruotare e inclinare la testa una volta fino in fondo (pan al massimo ±105°): nulla deve strisciare. Per il trasporto togliere la cappa antipioggia e usare la cappa da trasporto 34 (mai entrambe insieme).",
+    "rm": "Anc betg empruvà. Metter il bindel da gumma (10 mm, sco anè) enturn la chascha sco ina tschinta: sut il fund tras ed a traviers dal cuvertgel, davos il chau a l'autezza dals crochets. Metter si la chapitscha 42 cun la part en U vertical da sura, fin che las 6 sustegnas giaschan sin il cuvertgel. Lura da mintga vart stuschar il bindel davant en il crochet, fin ch'el croda davos en la cavitad. Rotar ed inclinar il chau ina giada dal tut (pan maximalmain ±105°): nagut na dastga sfruschar. Per il transport prender davent la chapitscha da plievgia e prender la chapitscha da transport 34 (mai omaduas ensemen)."
    }
   }
  ]

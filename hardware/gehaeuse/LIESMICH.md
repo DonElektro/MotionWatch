@@ -16,13 +16,25 @@
 > Alles darunter (ab «Gehäuse v5.1») beschreibt das **ältere Gehäuse 5.x** (v5.1 / v5.2 / v5.3, Stand 5.4.1): die Dateien bleiben
 > im Repository (Quelle, Druckdateien, `bau.json` als Grundliste der Elektronik), werden aber nicht mehr angeboten.
 
-## Gehäuse v7 Beta-2 (15.12.2026) – BETA, ungetestet, noch nicht gedruckt
+## Gehäuse v7 Beta-3 (29.12.2026) – BETA, ungetestet, noch nicht gedruckt
 
 > **v6 bleibt der Standard und Byte für Byte gleich.** v7 Beta ist eine eigene Linie daneben (Besitzer 14.12.2026 19:16: «… landet als
 > Beta Version d.h. das jetzige Modell bleibt nach wie vor auf der Homepage»). Beta-1 (geh7-beta-1, 14.12.2026) war ohne Regenhaube 42.
 > **Beta-2** (geh7-beta-2, Besitzer 15.12.2026 08:45 / 09:16) = mit **Regenhaube 42** + **U-Teil vorne 45** (Form `beta7_haube.py`,
 > Endfassung 08:41): Gummiband 10 mm in zwei Bandhaken mit Mulde, 4 Kunststoffschrauben 3 × 10 nur zwischen U-Teil und Haube –
 > weiterhin **ohne Dome / Schrauben am Unterteil** (Besitzer 14.12.2026 22:21: nie freigegeben).
+> **Beta-3** (Freigabe Besitzer 29.12.2026 23:58): Verbesserungen aus der Untersuchung von Beta-2, alles gerechnet, nichts gedruckt (Liste unten).
+
+**Änderungen in Beta-3**
+
+- **Kamera:** Weitwinkel 12° nach **unten** (v6 und Beta-2: nach oben), 2,5 mm weiter innen, neue Dome; Tablar K2 mit Soundkarte 9 mm nach hinten.
+- **Halt:** Schlitzende der Bandhaken 42 gerundet und Wand dort dicker, Front und Ecken des U-Teils 45 dicker.
+- **Passung:** Deckelfuge 0,3 mm rundum, Kammklemme 10 / 11 und Dichtung 13 mit engeren Ecken (nur zusammen mit Deckel 02 der Beta-3), Mulden im
+  U-Teil 45 für die Deckelschrauben, breitere Lippen am Innenhalter 16, Rippe der Transporthaube 34 1 mm kürzer.
+- **Druck:** Rippen unter den Lüftungshauben; 07 und 42 **mit Stützen**; 08 auf der Rückseite, 43 auf dem Dach liegend (beide ohne Stützen).
+- **Montage:** X1206 mit Innenhalter aussen vormontieren, Schrauben **M3 × 8**, die Schraube bei (40 / 10) durch das Loch Ø 10 im Tablar K3;
+  **Schwenken höchstens ±105°** (Kabelschlaufe 190 mm reicht bis rund 108°; 245 mm hätte in Grundstellung auf dem Deckel keinen Platz).
+- **Listen:** Schraubenliste vollständig, 4 Abstandhalter unter dem Pi (18 mm, angenommen), Weitwinkel-Kamera mit M2 × 4.
 
 | Was | Wo |
 |---|---|
@@ -40,13 +52,14 @@
   U-Teil 45 (Montage-Schritte 23 / 24).
 - **Spezialteile (provisorisch)** bleiben, bis v7 der Standard ist (Fragebogen 21:44).
 - **Nachmessen:** `Nachmessen_v7_Beta.md` im ZIP (Taster-Höhe, Moosgummi, Rastmasse, PETG-Brücken, Halt der Gaze, X1206, Gummiband rechts,
-  Seitendeckel 07 Stützen?, Servos FT90M / SG90 …; Beta-2: Bandzug, Schraubhalt PETG, U-Teil im Wärmebild bis ca. 8° bei Neigen −20°,
+  Seitendeckel 07 Stützen lösen, Abstandhalter Pi, Servos FT90M / SG90 …; Beta-2: Bandzug, Schraubhalt PETG, U-Teil im Wärmebild bis ca. 8° bei Neigen −20°,
   Lampe weiss bei +5° ca. 3,6° angeschnitten, Lichtkegel der Lampen angenommen).
 - **3D-Modell mit allen Komponenten (29.12.2026):** Bauteile, Anschlüsse, Schrauben, Einsätze und Kabel aus `Quellcode/beta7/beta7_komp_a.py` und
   `beta7_komp_b.py`; in `gehaeuse_v7_beta_modell.json` je Teil `art` (verbaut, anschluss, geplant, kleinteil, kabel), `masse` und `lage` (woher), weitere
-  Farben eines Bauteils als `teil_von`. Druckteile unverändert. Befunde: [Dokumente/Umbauliste_v7_Komponenten.md](Dokumente/Umbauliste_v7_Komponenten.md).
+  Farben eines Bauteils als `teil_von`. Druckteile damals unverändert. Befunde (in Beta-3 zum Teil umgesetzt): [Dokumente/Umbauliste_v7_Komponenten.md](Dokumente/Umbauliste_v7_Komponenten.md).
 - **Prüfung (gerechnet):** alle Teile passen aufs X2D-Bett; ohne Regenhaube Kopf FT90M ±140° / ±70° ohne neue Überschneidung gegenüber v6;
-  Innenhalter frei von RJ45 / USB-A. Offen: K4 (PAM8403) überschneidet das Platinenmodell um 19 mm³ (Klemmung der Nut?) – beim Probedruck ansehen.
+  Innenhalter frei von RJ45 / USB-A. K4 (PAM8403) überschneidet das Platinenmodell um 19 mm³: das Modell ist ein 6 mm hoher Kasten, die Platine selbst (1,6 mm) passt.
+  Ab Beta-3 meldet `beta7_pruefen.py` auch geerbte Fehler, getrennt nach «NEU» und «SCHON IN V6».
 
 ## Pinout und Stromlaufplan Pi 5 (Gehäuse 6.3.2, 12.12.2026)
 

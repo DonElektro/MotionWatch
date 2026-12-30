@@ -79,8 +79,8 @@ KIPP_Y, KIPP_Z = bt.AY - bt.TILT_O[1], bt.PAN_Z0 + bt.TILT_O[2]                 
 SCHRAUBEN = {                                   # Gruppe -> [(Zweck, Typ, Länge, [Sitze], Richtung, Quelle der Länge)]
     "base": [
         ("Deckel 02 auf Unterteil 01", "M3", 10, [(x, y, 92.2) for x, y in bt.LID_SCREWS], UNTEN, "Montage 17"),
-        ("Innenhalter 16", "M3", 10, [(x, y, 11.5) for x, y in RAHMEN], UNTEN, "Montage 4"),
-        ("Kammklemme 10 / 11", "M3L", 8, [(x, y, 102.2) for x, y in KLEMME], UNTEN, "Montage 16"),
+        ("Innenhalter 16", "M3", 8, [(x, y, 11.5) for x, y in RAHMEN], UNTEN, "Montage 4"),
+        ("Kammklemme 10 / 11", "M3L", 8, [(x, y, 102.3) for x, y in KLEMME], UNTEN, "Montage 16"),
         ("PCA9685 auf K3", "M2.5", 6, [(x, y, PCA[5]) for x, y in PCA_LOCH], UNTEN, "Montage 3 / Einkauf m25x6"),
         ("Dreh-Servo FT90M im Deckel", "M2S", 6, [(20.1, 66.0, 89.0), (48.5, 66.0, 89.0)], OBEN, "liegt dem Servo bei, Länge angenommen"),
     ],
@@ -114,13 +114,13 @@ EINSAETZE = {
 
 
 def weitwinkel_schrauben():
-    """4 × M2 × 4 der Weitwinkel-Kamera: mit der Platine 12° geneigt (v6_druck WC_HOLES, Platine bei x 1, 1 mm dick)."""
-    a = math.radians(12.0)
+    """4 × M2 × 4 der Weitwinkel-Kamera: mit der Platine 12° nach unten geneigt (Beta-3: beta7_teile.WC_LAGE / WC_KIPP, 1 mm dick)."""
+    a = math.radians(bt.WC_KIPP)
     c, s = math.cos(a), math.sin(a)
     out = []
     for dy in (-10.5, 10.5):
         for dz in (7.5, -5.0):
-            p = (1.0 + c * 1.0 + s * dz, 66.0 + dy, 64.0 - s * 1.0 + c * dz)
+            p = (bt.WC_LAGE[0] + c * 1.0 + s * dz, bt.WC_LAGE[1] + dy, bt.WC_LAGE[2] - s * 1.0 + c * dz)
             out.append(schraube("M2", 4, p, (-c, 0.0, s)))
     return out
 
@@ -290,7 +290,9 @@ def pca_stecker():
 def moosgummi():
     """Streifen 8 mm zwischen Platine X1206 (z 31) und Lippe des Innenhalters (z 39,4) an den Ecken, die noch eine Lippe haben."""
     z0, z1 = bt.X12_TOP, 39.4
-    return [B(44.0, 45.9, 14.0, 19.0, z0, z1), B(126.1, 129.0, 14.0, 19.0, z0, z1), B(126.1, 129.0, 117.0, 122.0, z0, z1)]
+    def ecke(p):
+        return mf.CrossSection([p]).extrude(z1 - z0).translate([0, 0, z0])
+    return [B(44.0, 45.0, 14.0, 23.5, z0, z1), ecke([(123.0, 14.0), (129.0, 14.0), (129.0, 20.0)]), ecke([(129.0, 117.5), (129.0, 122.0), (124.5, 122.0)])]
 
 
 # ======================= KABEL (Stützpunkte; Enden an den Steckern, dazwischen vereinfacht) ==========================
@@ -310,7 +312,7 @@ def kabel():
     K["kabel_schlaufe"] = ("Kabelschlaufe Kopf (Spiralband, 190 mm)", "base", "projekt",
         "Weg und Länge aus v6_entwurf loop_points_r4 / Montage 15, Bündel Ø 7 dort angenommen. Steht in Grundstellung, dreht im Modell nicht mit.",
         [(schlauch([HAKEN, (94, 65, 99.5), (97.8, 61.8, 98.0), (99.2, 67, 98.0), (101.6, 78, 98.0), (104, 89.2, 98.0), (107.2, 102.9, 98.0),
-                    (110, 113, 98.0), (111.6, 115, 98.0), (112, 109.5, 98.0), (111.4, 97.2, 98.0), (110.0, 81.7, 98.0), (108, 68, 98.4),
+                    (108.5, 113, 98.0), (110.1, 115, 98.0), (110.5, 109.5, 98.0), (109.9, 97.2, 98.0), (108.8, 81.7, 98.0), (108, 68, 98.4),
                     (108, 59, 101.5), (113, 56, 107.0), (124, 56, 109.8), (133, 56.5, 109.5), (136, 57, 104.5)], 7.0, 8, 3), SW)])
     unten = [(136, 57, 104), (136, 57, 92), (135, 55, 82), (127, 47, 78)]
     K["kabel_kopf"] = ("Kabel vom Kopf durch die Kammklemme zur Servo-Platine", "base", "angenommen",
@@ -337,7 +339,7 @@ def kabel():
     kx1 = (_pi_box("cam_disp1")[0] + _pi_box("cam_disp1")[1]) / 2
     K["kabel_weitwinkel"] = ("Flachkabel Weitwinkel-Kamera (CAM1)", "base", "angenommen",
         "bau.json cam1: 200 mm an CAM1. Weg in v7 nirgends beschrieben: hier über Soundkarte und Pi-Buchsen. Kreuzt beim Stecker das Kabel der Camera Module 3.",
-        [(flachkabel([((3.0, 55.5, 53), (3.0, 71.5, 53)), ((8.5, 55.5, 52), (8.5, 71.5, 52)), ((9.0, 55.5, 60), (9.0, 71.5, 60)), ((12, 60, 69.5), (12, 76, 69.5)),
+        [(flachkabel([((9.7, 55.5, 50), (9.7, 71.5, 50)), ((13.2, 55.5, 49.2), (13.2, 71.5, 49.2)), ((13.8, 55.5, 60), (13.8, 71.5, 60)), ((16, 60, 69.5), (16, 76, 69.5)),
                       ((34, 78, 69.5), (34, 94, 69.5)), ((62, 100, 69.0), (62, 116, 69.0)), ((kx1, 105.5, 66), (kx1, 121.5, 66)),
                       ((kx1, 105.5, zk), (kx1, 121.5, zk))]), WEISS)])
     gx = lambda pin: bt.PI_X0 + 85 - (7.08 + 0.95 + 0.32 + 2.54 * ((pin - 1) // 2))           # Pin 1 am Rand mit der microSD (hinten)
@@ -364,11 +366,11 @@ def kabel():
         [(schlauch(_versatz([x5("PSW (Taster) unten"), (128, 45, 48), (136, 44, 56), (143, 44, 58)], (0, d, 0)), 1.5, 6), f) for d, f in ((-0.9, GELB), (0.9, SW))])
     K["kabel_audio"] = ("Ton: Soundkarte, Verstärker, Lautsprecher", "base", "projekt",
         "bau.json pam_in / spk: Klinke zum Eingang, Ausgang L zum Lautsprecher. Weg angenommen.",
-        [(schlauch([(12, 71.8, 54), (15, 64, 52), (20, 55, 45), (21, 47.5, 38)], 2.6), SW)]
+        [(schlauch([(21, 116.8, 54.1), (21, 122.5, 53.0), (27, 124, 47.5), (32.5, 117, 42), (33, 100, 41), (33, 78, 41), (28, 60, 40.5), (21, 47.5, 38)], 2.6), SW)]
         + [(schlauch(_versatz([(12, 46, 38), (10, 56, 40), (14, 72, 34), (18, 86, 31.5), (20, 92, 30.5)], (d, 0, 0)), 1.3, 5), f) for d, f in ((-0.8, ROT), (0.8, SW))])
     K["kabel_usb"] = ("USB vom Pi zur Soundkarte und zum Mikrofon", "base", "angenommen",
         "bau.json hub / sound / mic (dort über Hub, der Hub ist nur geplant). Weg angenommen.",
-        [(schlauch([(38.6, 93, 63.4), (32, 95, 62.5), (24, 97, 59), (18.2, 98, 54.5)], 3.6), SW),
+        [(schlauch([(38.6, 93, 63.4), (33.5, 88, 63.2), (30.5, 77, 61), (26, 69.5, 57), (22.5, 69.0, 54.6), (21, 71.6, 54.1)], 3.6), SW),
          (schlauch([(38.6, 75, 63.4), (32, 72, 64), (30.5, 56, 67), (29, 46, 76), (22, 38, 83), (13, 28, 84.5), (6, 21, 83), (6, 20, 78.2)], 3.6), SW)])
     fx = _pi_box("fan_hdr")
     K["kabel_luefter"] = ("Lüfterkabel zum FAN-Stecker des Pi", "base", "projekt", "Montage 8: Stecker an FAN. Weg angenommen, Litzen als Bündel.",
@@ -434,7 +436,7 @@ def teile():
         "base", "kleinteil", "angenommen", "angenommen",
         "Fehlen in Einkauf und Montage. Im Modell 18 mm hoch (10 angenommen + 8 Reserve); die Pogo-Pins des X1206 verlangen am Gerät ein festes, kleineres Mass.")
     neu("moosgummi", "Moosgummi 8 mm auf dem X1206", [(_menge(moosgummi()), "#2e3136")], "base", "kleinteil", "projekt", "projekt",
-        "Einkauf 8 mm, zwischen Platine und Lippe des Innenhalters 16. Vorne rechts fehlt die Lippe (Ausschnitt RJ45). An den drei übrigen Ecken greift sie nur 1,0–1,5 × 1,5 mm über die Platine.")
+        "Einkauf 8 mm, zwischen Platine und Lippe des Innenhalters 16. Vorne rechts fehlt die Lippe (Ausschnitt RJ45). Beta-3: hinten links 18 mm² Auflage, hinten rechts 10 mm², vorne links nur 1,0 mm breit (USB-A-Buchse).")
     for k, (name, bezug, lage, notiz, st) in kabel().items():
         neu(k, name, st, bezug, "kabel", "angenommen", lage, notiz)
     return T

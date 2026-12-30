@@ -49,6 +49,9 @@ BETA_TEILE = {
     "lid": ("02", "teil_deckel", "unterteil", 1.2),
     "head": ("06", "teil_kopf", "kopf", 1.2),
     "side": ("07", "teil_seitendeckel", "kopf", 1.2),
+    "half_a": ("10", "klemme_a", "unterteil", 0.0),
+    "half_b": ("11", "klemme_b", "unterteil", 0.0),
+    "gasket": ("13", "dichtung", "unterteil", 0.0),
     "cage": ("15", "teil_kaefig", "unterteil", 0.0),
     "innen": ("16", "teil_innenhalter", "unterteil", 1.2),
     "haube": ("34", "transport", "unterteil", 0.0),
@@ -144,6 +147,19 @@ def baue_komponenten(teile, meta, gb, bt, org):
     print("  Komponenten: %d Bauteile, %d Modell-Teile, %d Dreiecke" % (sum(1 for m in n if not m.get("teil_von")), len(n), sum(m["dreiecke"] for m in n)))
 
 
+def neige_horn(bt):
+    """Horn des Neige-Servos in der Tasche der rechten Lasche (Teil 04), Beta-3: das v6-Modell zeichnet es 5 mm unter der Kippachse und
+    mitten im Servo. Einarmig, Arm nach unten (Montage 11), Welle auf der Kippachse. Nabe Ø 7, Arm 15 lang, 2 dick: angenommen,
+    passt in die Tasche (y 8,5 … 10, z 138,9 … 160,5)."""
+    y, z = 8.6, bt.PAN_Z0 + bt.TILT_O[2]                         # Taschenboden + 0,1; Kippachse
+    return bt.hull(bt.CY(bt.AX, z, y, y + 2.0, 7.0, 32), bt.CY(bt.AX, z - 15.0, y, y + 2.0, 4.0, 32))
+
+
+def weitwinkel_kamera(bt):
+    """Weitwinkel-Kamera in der Lage der Beta-3 (12° nach unten, 2,5 mm weiter innen); Masse wie v6_entwurf d["wcam"]."""
+    return bt.wc_lage(bt.U(bt.B(0, 1.0, -12.5, 12.5, -14.5, 9.5), bt.CX(0, 0, -5.0, 0.5, 8.0, 32)))
+
+
 def baue_modell():
     """das v6-Modell (Bytes der unveränderten Teile) + die Beta-Teile in denselben Koordinaten (Ursprung Kippachse, Godot X = y,
     Y = z, Z = x); K1–K4 fallen als eigene Teile weg (fest im Unterteil). Explosion wie v6."""
@@ -154,6 +170,7 @@ def baue_modell():
     import gehaeuse_v6_beta as g6                                # nur lesend: lies_glb
     import beta7_teile as bt                                     # noqa: E402
     import beta7_transport as btr                                # noqa: E402
+    import beta7_klemme as bk                                    # noqa: E402
     q = os.path.join(REPO, "hardware", "gehaeuse", "Quellcode")
     os.environ["V6_RUNDE"] = "12"
     sys.path.insert(0, q)
@@ -172,9 +189,17 @@ def baue_modell():
         if name in WEG:
             continue
         m = dict(meta6[name])
+        if name in ("horn2", "wcam"):
+            vv, ff = bt.netz(neige_horn(bt) if name == "horn2" else weitwinkel_kamera(bt))
+            g = gb.zu_godot(vv, org)
+            v, n, f = gb.normalen(g, ff)
+            m.update(dreiecke=int(len(f)), mitte=[round(float(x), 4) for x in (g.min(0) + g.max(0)) / 2],
+                     groesse=[round(float(x), 4) for x in g.max(0) - g.min(0)])
         if name in BETA_TEILE:
             nr, fn, ks, h = BETA_TEILE[name]
-            man = btr.teil_transporthaube() if fn == "transport" else getattr(bt, fn)()
+            sonder = {"transport": btr.teil_transporthaube, "klemme_a": lambda: bk.teil_klemme(-1), "klemme_b": lambda: bk.teil_klemme(+1),
+                      "dichtung": bk.teil_dichtung}
+            man = sonder[fn]() if fn in sonder else getattr(bt, fn)()
             vv, ff = bt.netz(man)
             if ks == "kopf":
                 vv = bt.kipp_nach_welt(vv)
@@ -209,8 +234,8 @@ def baue_modell():
     with open(GLB + ".import", "w") as fh:
         fh.write('[remap]\n\nimporter="keep"\n')
     man = {"_hinweis": "Erzeugt von werkzeuge/gehaeuse_v7_beta.py --modell: das v6-Modell (gehaeuse_v6_beta.glb) mit den Teilen der v7 Beta "
-                       "(hardware/gehaeuse/Quellcode/beta7/: 01, 02, 06, 07, 15, 16, 34; Beta-2 dazu Regenhaube 42, U-Teil 45, Gummiband) – "
-                       "nicht von Hand ändern. BETA-2, ungetestet. Zugekaufte Teile wie v6 (Servos als MG90S gezeichnet). Koordinaten wie gehaeuse_v6_beta.glb.",
+                       "(hardware/gehaeuse/Quellcode/beta7/: 01, 02, 06, 07, 10, 11, 13, 15, 16, 34; seit Beta-2 dazu Regenhaube 42, U-Teil 45, Gummiband) – "
+                       "nicht von Hand ändern. BETA-3, ungetestet. Zugekaufte Teile wie v6 (Servos als MG90S gezeichnet). Koordinaten wie gehaeuse_v6_beta.glb.",
            "glb_sha256": sha_datei(GLB), "dreiecke": sum(m["dreiecke"] for m in meta),
            "kippachse_ueber_boden_m": M6["kippachse_ueber_boden_m"], "fuesse_m": M6.get("fuesse_m", 0.0), "teile": meta}
     schreibe_json(MODELL, man)
@@ -276,14 +301,17 @@ def geraet_lage(M):
         lens[i] = r([m[0], m[1], m[2] - s[2] / 2])               # Mitte der Linse vorne
     d, ds = E["diff"]["mitte"], E["diff"]["groesse"]
     led = r([d[0], d[1] + ds[1] / 2, d[2]])                      # Diffusor der Status-LED, oben
-    # Weitwinkel in der Stirnwand (v6_entwurf R3_WC, WC_TILT 12° nach unten, Linse 5 mm vor dem Halter), IR-Modul R3_IRW daneben
-    a = math.radians(e.WC_TILT)
-    wc = g(1.0 - 5.0 * math.cos(a), e.R3_WC[0], e.R3_WC[1] + 5.0 * math.sin(a))
+    # Weitwinkel in der Stirnwand (Beta-3: beta7_teile WC_LAGE / WC_KIPP, 12° nach unten, Linse 5 mm vor der Platine), IR-Modul R3_IRW daneben
+    if BETA7 not in sys.path:
+        sys.path.insert(0, BETA7)
+    import beta7_teile as bt                                     # noqa: E402
+    a = math.radians(bt.WC_KIPP)
+    wc = g(bt.WC_LAGE[0] - 5.0 * math.cos(a), bt.WC_LAGE[1], bt.WC_LAGE[2] + 5.0 * math.sin(a))
     irw = g(-0.5, e.R3_IRW[0], e.R3_IRW[1])
     boden = min(E[i]["mitte"][1] - E[i]["groesse"][1] / 2 for i in ("feet", "tub"))
     return {"pan_achse": [round(pan[0], 4), round(pan[2], 4)], "kippachse": [round(x, 4) for x in kipp],
             "kamera": r(cam0), "waermebild": r(therm), "lampe_weiss": lens["lens_w"], "lampe_ir": lens["lens_ir"], "status_led": led,
-            "weitwinkel": r(wc), "weitwinkel_neigung_grad": -float(e.WC_TILT), "ir_weitwinkel": [round(irw[k] - wc[k], 4) for k in range(3)],
+            "weitwinkel": r(wc), "weitwinkel_neigung_grad": float(bt.WC_KIPP), "ir_weitwinkel": [round(irw[k] - wc[k], 4) for k in range(3)],
             "kippachse_ueber_boden_m": round(kipp[1] - boden, 4)}
 
 
@@ -317,7 +345,7 @@ def baue_geraet():
         fh.write('[remap]\n\nimporter="keep"\n')
     lage = geraet_lage(M)
     D = {"_hinweis": "Erzeugt von werkzeuge/gehaeuse_v7_beta.py --geraet aus gehaeuse_v7_beta.glb / gehaeuse_v7_beta_modell.json und dem "
-                     "Modell des Besitzers (v6_entwurf.py, Runde 12) – nicht von Hand ändern. Gehäuse v7 Beta-2 am Gerät in der Szene "
+                     "Modell des Besitzers (v6_entwurf.py, Runde 12) – nicht von Hand ändern. Gehäuse v7 Beta-3 am Gerät in der Szene "
                      "(gehaeuse.gd): fein = gehaeuse_v7_beta.glb, grob = gehaeuse_v7_lite.glb. Lage in Kipp-Koordinaten (m, Ursprung "
                      "Kippachse auf der Pan-Achse = main.head_pitch, vorne = −Z); «verschiebung» = so weit liegt das Modell (Ursprung) "
                      "neben der Kippachse.",
@@ -365,7 +393,9 @@ def setze_pin():
                      "startet den Workflow von selbst (Release schon da = nichts zu tun).",
          "tag": tag,
          "release_hinweis": "**Gehäuse v7 Beta-3 (BETA – ungetestet, noch nicht gedruckt).** Gehäuse v6 bleibt der Standard. Neu gegenüber "
-                            "Beta-2: nur das 3D-Modell der Werkstatt feiner (keine Knitter mehr), Beta-ZIP und Druckdateien Byte für Byte gleich. Beta-2 gegenüber "
+                            "Beta-2: Weitwinkel-Kamera schaut 12° nach unten, Tablar K2 weiter hinten, Bandhaken und U-Teil kräftiger, Mulden für die Deckelschrauben, "
+                            "Deckelfuge 0,3 mm, Kammklemme 10 / 11 mit Dichtung 13 und Deckel 02 neu (nur zusammen verwenden), Lüftungshauben mit Rippen, "
+                            "Druckangaben und Schraubenliste berichtigt, alle Komponenten im 3D-Modell. Beta-2 gegenüber "
                             "Beta-1: **Regenhaube 42** (Gummiband in den Bandhaken, keine Schrauben am Gehäuse) und **U-Teil vorne 45** (4 "
                             "Kunststoffschrauben 3 × 10 an die Haube). Sonst wie Beta-1: Lüftung als Z-Labyrinth mit Edelstahl-Gaze, Tropfleisten, "
                             "Taster PSW fest an der Rückwand (Höhe 33 mm = Annahme), K1–K4 fest im Unterteil, Innenhalter mit RJ45 / USB-A frei, "

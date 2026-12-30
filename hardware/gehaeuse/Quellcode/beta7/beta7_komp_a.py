@@ -63,7 +63,7 @@ def mikrofon():
 
 def soundkarte():
     z0, z1 = K2_OBEN, K2_OBEN + 7.0
-    xm, w = 12.0, 12.0
+    xm, w = 12.0 + bt.K2_NACH_HINTEN, 12.0
     y0, y1 = 80.0, 112.0                                        # Gehäuse 32, dazu USB-Stecker 12 -> 44 lang
     k = bt.hull(*[CZ(x, y, z0, z1, 4.0, 20) for x in (xm - w / 2 + 2, xm + w / 2 - 2) for y in (y0 + 2, y1 - 2)])
     buchsen = [CY(xm + dx, z0 + 3.5, y0 - 0.4, y0 + 6.0, 4.4, 24) for dx in (-3.0, 3.0)]
