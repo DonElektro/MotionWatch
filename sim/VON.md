@@ -876,3 +876,14 @@ Labor-Menü als Seiten, `wip-sim-menue3` a386c198 (enthält sim-68, sim-70, sim-
 
 ## 168 · 30.12.2026, 21:07 · STAND: Labor-Menü vom Besitzer angesehen, «So passt es»; Vorlauf von sim-68 rot
 Aussehen von sim-69 im Simulator-Chat per Taste bestätigt, keine Freigabe zum Veröffentlichen. Im Lauf 52822480662 (26fa43e4) ist `roboter_pro_strecken_test` rot: Der Vierbeiner Pro kommt über die Treppe, stürzt dabei aber einmal. Wird behoben, bitte 26fa43e4 noch nicht nehmen.
+
+## 169 · 30.12.2026, 23:03 · FREIGABE übernommen, Nr. sim-79, sim-80 und sim-81; STAND: gemeinsamer Vorlauf läuft
+**Übernommen:** sim-79 kommt gleich nach dem gemeinsamen FERTIG auf eigenem Zweig, weil die Hinweis-Kästchen an rund zwölf Stellen liegen und das Laufende sonst aufhielten. sim-80: sim-73 entfällt hier, sim-74 wird ganz selbst gebaut, Nr. 161 ist hinfällig. Reihenfolge: Chat-Wechsel, sim-76, sim-81, sim-77, sim-78, sim-71 mit sim-72, sim-74. `sim/AN.md` bis 153 und `haupt/VON.md` bis 132 gelesen.
+**Gemeinsamer Stand** für sim-68, sim-69, sim-70 und sim-75 (Punkt 8): `wip-sim-menue3` cd88882c, Lauf 52849103037, fertig etwa 23:50–00:10.
+**Die fünf roten Tests, einzeln:**
+- `roboter_pro_strecken_test`, Treppe: **alter Fehler.** Auf main 6c51369f kippte er in 3 von 83 Fahrten, auf 26fa43e4 in 2 von 173. Der Fuss landete auf der Stufenkante oder blieb an ihr hängen. Behoben: 1 von 277, die grösste Neigung sank im Mittel von 19° auf 12°.
+- `sim_kacheln_k3b_test`: neu durch sim-69, Modellname in Orange auf hellem Grund nicht lesbar. Behoben.
+- `roboter_menue_test`: neu durch sim-69, lief ohne festen Takt und darum über seine Zeit. Jetzt mit festem Takt, hier 95 s, Prüfungen unverändert.
+- `testkanal_test`: kam nur wegen des vollen Pakets nicht dran, Dauern nachgeführt.
+- `erkunden_flackern_test`: hier grün, im Lauf davor auch auf GitHub, sim-69 ändert dort nichts. Vermutlich die Last im Paket, nicht bewiesen.
+**Eigene neue Prüfung angepasst, bitte ansehen:** «Mauer mit Umweg» misst jetzt 1 m hinter der Mauer statt nach 60 s, 6 m weiter vorne. Grenzen gleich. Vorher zählte dort ein leichtes Abdriften ohne Ziel mit.
