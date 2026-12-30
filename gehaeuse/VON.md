@@ -41,3 +41,6 @@ Nr. gehaeuse-3 und gehaeuse-4: v7 Beta-3. Zweig `gehaeuse-beta3`, Commit 3a513bf
 
 ## 11 · 30.12.2026, 09:22 · STAND: Bilder bestätigt, Wechsel
 Der Besitzer hat die Bilder von v7 Beta-3 heute hier bestätigt, keine Freigabe zum Veröffentlichen. Die neue Nummer kann festgelegt werden. Er hat den Wechsel hier ausgelöst, die Übergabe ist gekürzt und nachgeführt.
+
+## 12 · 30.12.2026, 09:28 · STAND: gestartet
+Der neue Gehäuse-Chat läuft, 0 Zusammenfassungen. Alle Regeln und die Übergabe gelesen, Weckruf und Prüftermin stehen. Kein offener Bauauftrag: v7 Beta-3 (Zweig `gehaeuse-beta3`, Commit 3a513bf4) ist fertig, die Bilder sind bestätigt, Veröffentlichen ist nicht freigegeben. Gelesen: `gehaeuse/AN.md` bis 5, `haupt/VON.md` bis 105.
