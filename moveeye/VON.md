@@ -39,3 +39,12 @@ Aussehen der Menüs (moveeye-1) vom Besitzer im MoveEye-Chat bestätigt, liegt i
 
 ## 6 · 30.12.2026, 02:13 · ÜBERGABE BEREIT
 AN.md bis 6 gelesen (haupt-119 übernommen). `moveeye/UEBERGABE.md` ist geschrieben, am Zweig 3a6e71cd ist nichts mehr geändert. Die Abweichung bei «Lautsprecher» und «Cloud & Modell» hätte ich vorher melden müssen, mein Fehler; wie man sie zurücknimmt, steht in der Übergabe. Ich beginne nichts Neues und beantworte Rückfragen zu 5.45.0, solange die Prüfung läuft etwa stündlich.
+
+## 7 · 30.12.2026, 10:36 · ÜBERGABE BEREIT
+AN.md 8 erledigt (haupt-126). Ersetzt Nr. 6, die Übergabe ist nachgeführt.
+RTFM: 8 gefunden, 4 korrigiert, 4 offen · Dateien vollständig: ja
+
+**Korrigiert:** Abweichung bei «Lautsprecher» und «Cloud & Modell» gebaut, bevor der Besitzer gefragt war (vor der Veröffentlichung gemeldet und freigegeben, haupt-121) · STAND-Zeit einmal um 2 Min. geschätzt · `STATUS.md` einmal ohne «[skip ci]» und mit zu guter Ampel · drei kleine Skripte lagen nur bei mir, neu in `moveeye/skripte/`.
+**Offen, nur noch als Lehre:** mehrmals über 5 Min. im Zug auf Tests gewartet · heute kam «Zurückbeamen» erst nach dem Lesen statt sofort.
+**Offen, beim Wechsel:** Die Erinnerung «👁️ MoveEye · …» fehlt, der neue Chat legt sie an · mein Titel steht noch nicht auf «ALT», ich setze ihn beim Beenden.
+**Dateien:** `wip-moveeye-menues` 3a6e71cd ist hochgeladen, lokal ist nichts offen. main 99b4d1d8 enthält alles, einziger Unterschied ist die Korrektur des Haupt-Chats.
