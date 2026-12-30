@@ -3640,7 +3640,7 @@ func info() -> Dictionary:
 			"cameras": [{"id": 0, "name": "Head camera (NoIR)", "w": CAM_W[0], "h": CAM_H[0], "fps": CAM_FPS[0], "fov_h": CAM_FOV[0], "fov_v": 41.0, "on_head": true, "noir": true},
 						weit.cam_info()],          # 3D-4.17: the wide camera with its mount (weitwinkel.gd)
 			"thermal": simint.thermal_info() if simint != null else {"w": TH_W, "h": TH_H, "fps": th_fps, "fov_h": TH_FOV, "fov_v": 35.0, "unit": "C", "on_head": true},
-			"view": {"input": 1, "path": "/view.mjpg", "padview": 1},
+			"view": {"input": 1, "path": "/view.mjpg", "padview": 1, "fps": int(_mod("kamera").view_fps_max())},
 			"features": preload("res://scripts/ui_gemeinsam.gd").features(),   # P1: what this simulator can (menu1 = gids sys / extras …)
 			"sensors": [{"name": "Wohnwagen-Tür", "kind": "door"}, {"name": "PIR Zelt", "kind": "pir"}, {"name": "Gas Wohnwagen", "kind": "gas"}, {"name": "Velo", "kind": "tag"},
 						{"name": "PIR Gerät", "kind": "pir"}],     # real-pir-ton: AS312 at the front of the housing (pir.gd)
@@ -5933,7 +5933,7 @@ var _in_pos := Vector2.ZERO
 var _in_mask := 0
 var _rkeys := {}                       # keys held from MoveEye -> time when they are let go by themselves
 const VIEW_MAX_W := 1024
-# 3D-3.58: the browser asks for its size (width × pixel density), quality and WebP (/view.jpg?w=&q=&fmt=)
+# 3D-3.58: the browser asks for its size (width × pixel density), quality and WebP (/view.jpg?w=&q=&fmt=&fps=)
 var view_w := VIEW_MAX_W
 var view_q := 0.72
 var view_webp := false

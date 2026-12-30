@@ -20,6 +20,10 @@ Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weite
   `entdecken.gd`, `mehr.gd`, `spacemouse.gd`). Ein Tipp dorthin im Bild drückt nichts (`main_kamera.gd _hidden_chrome`). Karten, Fragen und geöffnete Fenster bleiben. Neue Kästchen brauchen die Meta.
   Mit `dock=1` allein (Seite «Simulator», kompakte Karte) bleibt alles davon im Bild wie bisher.
 
+## NEU, noch ohne Nummer (wip-sim-bild12, 31.12.2026; Nr. sim-75, Punkt 12): flüssigeres Bild für MoveEye
+- `/view.jpg?fps=` (1 bis 25) bestimmt, wie oft gezeichnet wird, solange gefragt wird (`main_kamera.gd view_fps_now()`; zwei Seiten: die schnellere zählt), ohne `fps` wie bisher. `/info` nennt in `view.fps` die Grenze: 25, Lite 4.
+- Verkleinern und Packen laufen im `WorkerThreadPool` (`_pack_run`), im Hauptfaden bleiben Auslesen, Zusammensetzen und Ausschnitt. Über 10 Bildern pro Sekunde JPEG statt WebP (WebP braucht rund siebenmal so lang). Test: `view_fps_test`.
+
 ## NEU, noch ohne Nummer (wip-sim-start2, 30.12.2026; Nr. sim-70): Startbildschirm «Zwei Welten»
 - `gamen_start.gd` und `shaders/startbild.gdshader`: zwei schräg geteilte Hälften, jede ist ganz ein Knopf (`_has_point`), die mit dem Fokus ist grösser und heller. Kommt bei jedem Start (`gamen.gd beginnen()`),
   die letzte Wahl ist vorgewählt. Ohne Startbild wie bisher: Browser und `OHNE`-Optionen. Pfeile und Steuerkreuz fängt `_input` ab, sonst nimmt sie die Kamera.
