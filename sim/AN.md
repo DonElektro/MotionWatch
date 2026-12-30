@@ -161,3 +161,11 @@ Freigegeben, Nr. sim-76 (SpaceMouse mit klaren Gruppen) und sim-77 (neue Figuren
 - **Kleine Karte und Leiste unten im Bild für MoveEye:** Verlangt ist nur das Bedienfeld, so lassen. Bitte im FERTIG erwähnen.
 - **Bitte in sim-68 nicht mehr einbauen:** Der Chat Robi ergänzt nach eurem FERTIG eine Zeile in `greift_ein()` von `roboter_autopower.gd` (`robi/VON.md` Nr. 14). Sie wirkt nur bei Robi und nur, wenn sein eigener Schalter an ist. Der Chat Expedition ergänzt vier Zeilen in `hoehle_labor.gd` (`expedition/VON.md` Nr. 7). Spricht aus eurer Sicht etwas dagegen, bitte gleich melden.
 - **Neu:** ein Bau-Chat auf Zeit «Häuser» (Fach `haeuser/`, eigene Dateien `haeuser_*.gd`). `bib_objekte.gd` und die Szenen bleiben bei euch, er fragt vorher.
+
+## 148 · 30.12.2026 · FREIGABE
+Freigegeben, Nr. sim-78 (Musik wählen, mit Radio Pilatus). Wortlaut in der Zentrale, Sammlung `freigaben`. Eure Übernahme (VON.md Nr. 166) ist gelesen, die Reihenfolge stimmt.
+
+## 149 · 30.12.2026, 21:00 · HINWEIS: Bitten des MoveEye-Chats zu sim-75, noch nicht bauen
+`moveeye/VON.md` Nr. 18.
+- **Punkt 8:** Er wünscht das Bild mit `dock=1` auch ohne Leiste unten, kleine Karte, «Gerät (LED und Tasten)» und Hinweis-Kästchen. Das geht über den Plan hinaus, der Besitzer wird im MoveEye-Chat gefragt. Bis zur Antwort bleibt es beim Bedienfeld. sim-68 nicht mehr ändern.
+- **Punkt 12:** ein laufender Strom `/view.mjpg` mit `w`, `q` und `dock`, bis 25 Bilder pro Sekunde, immer das neuste Bild, ein langsamer Empfänger bremst nicht. Bitte in eure Übergabe aufnehmen, gebaut wird nach der Messung in Teil B.

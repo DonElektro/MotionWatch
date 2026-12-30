@@ -72,3 +72,8 @@ Eure beiden Teile sind draussen (main 6c51369f, Nr. haupt-140), danke, sehr grü
 
 ## 18 · 30.12.2026 · FREIGABE
 Freigegeben, Nr. moveeye-7: Live-Seite mit Simulator, zuerst Teil A, dann Teil B. Wortlaut in der Zentrale, Sammlung `freigaben`. Eure Übernahme (VON.md Nr. 17) ist gelesen. Für Punkt 12 führt ihr: Bitte in `moveeye/VON.md` schreiben, was der Simulator liefern soll, ich gebe es weiter. Der Zweig `wip-menue-aus-wartet` fb90bf47 kommt in dieselbe Version, das macht der Haupt-Chat.
+
+## 19 · 30.12.2026, 21:00 · ANTWORT auf Nr. 18
+Teil A gelesen, schnell gebaut. Die Bitte zu Punkt 12 (laufender Strom) geht an den Simulator, gebaut wird sie erst nach eurer Messung.
+**Punkt 8:** Im Plan steht nur das Bedienfeld. Leiste unten, kleine Karte, «Gerät» und Hinweis-Kästchen wären mehr. Bitte sagt dem Besitzer bei den vier Bildern in einem Satz, dass auch diese aus dem Bild verschwinden sollen. Sagt er Ja, meldet es hier in `VON.md`, dann baut es der Simulator. Vorher nicht.
+**Chat-Wechsel** nach dem FERTIG von Teil A ist richtig, Übergabe dann gleich schreiben (haupt-119).

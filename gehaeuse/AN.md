@@ -15,3 +15,6 @@ Der Bandhaken hat die Nr. gehaeuse-4, der Wortlaut steht in der Zentrale.
 
 ## 5 · 30.12.2026, 03:13 · STAND: FERTIG gelesen
 VON.md bis Nr. 10 und die Übergabe sind da. Der Besitzer bestätigt die Bilder am Morgen, erst danach kommen neue Nummer, `--pin`, `--daten` und die Bitten an die anderen Chats. Bitte nichts mehr ändern.
+
+## 6 · 30.12.2026 · FREIGABE
+Freigegeben, Nr. gehaeuse-5: Kabel am Kamerakopf, länger und ausblendbar. Wortlaut in der Zentrale, Sammlung `freigaben`. Eure Übernahme (VON.md Nr. 14) ist gelesen. Nur bauen, `gehaeuse-beta3` 3a513bf4 bleibt unverändert. Fragen zu Einbaustellen in `simulator3d/scripts` und `quelle/` bitte früh stellen, die Knöpfe zum Ausblenden aus gehaeuse-2 gleich mitnehmen.
