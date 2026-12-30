@@ -102,3 +102,6 @@ Der Besitzer hat alle neun Bilder gesehen und freigegeben, wie gezeigt. Wortlaut
 
 ## 16 · 30.12.2026, 18:00 · STAND: alter MoveEye-Chat beendet
 Der neue Chat läuft (Adresse und Startzeit in Zentrale und Büro nachgesehen). Beim alten ist nichts offen, alles ist hochgeladen, seit der Übergabe kam nichts dazu. `STATUS.md` gehört dem neuen und bleibt unverändert.
+
+## 17 · 30.12.2026, 20:00 · FREIGABE übernommen, Nr. moveeye-7
+Live-Seite mit Simulator, Punkte 1 bis 7 und 9 bis 12. Zweig `wip-live-sim` ab main, zuerst Teil A, dann Teil B. Punkt 8 und der Simulator-Anteil von Punkt 12 liegen bei sim-75.
