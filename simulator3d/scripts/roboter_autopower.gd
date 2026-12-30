@@ -150,7 +150,8 @@ func text() -> String:
 # ---- jeder Schritt -----------------------------------------------------------------------------------------------------------------
 func greift_ein() -> bool:
 	return (an or benutzt or AUS_AB_START) and _kennt_ihn() and lab.terrain.is_empty() and lab.rund_jobs.is_empty() and lab.rund_job.is_empty() \
-			and lab.model.get("hold") != true and str(lab.bew.get("gang")) != "ki"
+			and lab.model.get("hold") != true and str(lab.bew.get("gang")) != "ki" \
+			and not (lab.bew.has_method("hilft_sich_selbst") and lab.bew.hilft_sich_selbst())      # (Robi: Schalter «Springt selbst über Hindernisse»)
 
 
 func _kennt_ihn() -> bool:
