@@ -163,8 +163,11 @@ func add(kind: String, p: Vector3, rot := 0.0, q := {}) -> Dictionary:
 		if neu:
 			var nah: bool = (to_world * p).length() < 45.0
 			_netz(Schoen.nachbar(q, Schoen.fein(m) if nah else 0), xf, str(d["lod"]), ck)
+		var haus: bool = Haeuser.an(m) and Haeuser.hat(kind)          # die alten Teile nur im Wärmebild
+		if haus:
+			Haeuser.stelle(m, root, kind, q, xf)
 		for part in d["p"]:
-			_part(part, xf, d["t"], str(d["lod"]), ck, neu and _glow_of(part[7]) == null)
+			_part(part, xf, d["t"], str(d["lod"]), ck, haus or (neu and _glow_of(part[7]) == null))
 	_extras(d, xf, rot)
 	if kind in SITZ_ARTEN and m.has_method("sitz_merken"):                                     # «Frei erkunden»: the own figure sits down on it (erkunden_welt.gd)
 		m.sitz_merken(to_world * p, float(SITZ_ARTEN[kind][0]) * sc, str(SITZ_ARTEN[kind][1]))
@@ -402,6 +405,7 @@ func _skip(part: Array) -> bool:
 
 
 const Schoen = preload("res://scripts/camping_schoen.gd")
+const Haeuser = preload("res://scripts/haeuser_einbau.gd")     # schöne Gebäude (Nr. haeuser-1)
 var _neu := {}                             # "Feld|lod|Oberfläche" -> [Ecken, Normalen, Farben] (schoen_netz.gd), nur sichtbares Bild
 
 
