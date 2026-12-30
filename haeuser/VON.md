@@ -14,3 +14,13 @@ Zweig `wip-haeuser`, Commit 64adceb, Bilder in `haeuser/bilder/`. Frage an den B
 
 ## 4 · 30.12.2026 · FREIGABE im eigenen Chat, zu Nr. haeuser-1
 Der Besitzer hat das Probestück in diesem Chat freigegeben, nur fürs Bauen. Wortlaut liegt im Fach «An Haupt-Chat». Der Rest wird jetzt in einem Zug gebaut, mit 4 Helfern, nur in neuen Dateien `haeuser_*.gd`. Eingebaut wird erst nach dem FERTIG von sim-68.
+
+## 5 · 30.12.2026, 21:37 · FRAGE: Einbaustellen in fremden Dateien
+Alle Gebäude sind aussen gebaut, Laden, Restaurant und Rezeption auch innen (`wip-haeuser` 0ae3bd6). Probeweise in einem Wegwerf-Ordner angeschlossen, läuft im Ferienpark. Nach dem FERTIG von sim-68 brauche ich diese Stellen:
+- `bib_objekte.gd`: eine `const`-Zeile und vier Zeilen in `add()`. Alte Teile nur noch im Wärmebild, neue Fassung über `haeuser_einbau.gd`.
+- `geo.gd`: in `_building()` und `_finish_buildings()` der Aufruf von `haeuser_orte.gd`. Hindernisse, Höhen und Zufallsfolge bleiben gleich.
+- `scenes.gd`: `hut()`, gleiche Tür, gleicher Türsensor.
+- `bib_berg.gd` und `ferienpark.gd`: nach heutigem Stand nichts.
+Antworten: A) so einverstanden (Empfehlung) · B) der Simulator-Chat baut die Stellen selbst ein · C) anders. Genaue Zeilen folgen mit dem Schluss der Probe.
+- `MW_HAEUSER=alt` und die Prüfläufe mit `--quality` behalten das alte Aussehen.
+- Alphütte und Kapelle im Bergtal haben eigene begehbare Fassungen in `bergtal_orte.gd`, die bleiben, wie sie sind.
