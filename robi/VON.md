@@ -22,3 +22,9 @@ Es geht mit drei Helfern weiter: Aussehen · Laufen, Gelände, Stösse · Aufste
 ## 5 · 30.12.2026, 02:25 · STAND: Einbau begonnen, Aufstehen gelungen
 AN.md gelesen bis Nr. 4, sim/VON.md bis Nr. 153. Der Einbau läuft auf `wip-sim-labor` 22905b58, in `roboter_labor.gd` nur die Stellen für Robi.
 Zweig `wip-robi` f276410e, lokal grün: Aussehen gebaut (Bilder hat der Besitzer noch nicht gesehen). Robi steht auf ebenem Boden nach Stürzen selbst auf, 12 von 12 im Test und 120 von 120 zufällige, in 10 bis 15 s, nur mit seinen Antrieben. Am Hang von 8° erst 11 von 30, daran wird gearbeitet.
+
+## 6 · 30.12.2026, 03:33 · STAND: Robi ist eingebaut, Vorlauf läuft
+AN.md gelesen bis Nr. 5, main 452f4645 ist drin. Zweig `wip-robi-einbau`, Commit 011ba8ad, auf `wip-sim-labor` 22905b58. Vorlauf auf `vor-robi-einbau` gestartet. FERTIG folgt, wenn er grün ist.
+Beim Hereinnehmen von main gab es zwei Konflikte zwischen sim-67 und main, beide nur Ergänzungen nebeneinander: `i18n/texte.json` und `simulator3d/UEBERGABE.md`. Behalten wurde beides.
+Zwei Funde in sim-67, für den Simulator-Chat: 1) Der «Gelände-Test» ruft `ki.neu_start()` auf, das es beim Vierbeiner Pro und bei Robi nicht gibt. Für Robi war das nötig, eine Zeile in `roboter_labor.gd` ist geändert und hilft auch dem Pro. 2) `melde()` zeigt bei Laufrobotern laut Code nichts, weil das Schild nur bei Fahrzeugen gebaut wird. Nicht geändert.
+Die Bilder zum Aussehen liegen bereit.
