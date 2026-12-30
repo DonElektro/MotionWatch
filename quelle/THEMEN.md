@@ -29,7 +29,7 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | [simulator](#thema-simulator) – Simulator (Godot-Tests ausser Bewegung, laufender Simulator, Simulator intern) | 40 | 18 |
 | [spiele](#thema-spiele) – Spielesammlung (games/) | 18 | 11 |
 | [pidienst](#thema-pidienst) – echtes systemd (Job «Pi-Dienst») | 5 | 2 |
-| Ohne sichere Zuordnung (= alle Tests) | 37 | alle |
+| Ohne sichere Zuordnung (= alle Tests) | 38 | alle |
 
 ## Kern
 
@@ -1240,6 +1240,7 @@ Kein Wort des Namens ist in `THEMA_WORT`: eine Änderung lässt **alle** Tests l
 - `639tb_kopf_scroll.py` – der Kopf fährt beim Scrollen als Ganzes weg und wieder herein (Logo/Version, Reiterleiste, Statusleiste, Unterreiter-Zeile mit Suche). · Einstieg: _pf_kopf_scroll() (in PAGE_FILTERS), KOPF_SCROLL_CSS / KOPF_SCROLL_JS (window.MWKS: show / hide / away)
 - `639wf_platte_bauen.py` – «Platte zusammenstellen» in der Werkstatt «Bauen» → Drucken (/build, 639w): Teile anhaken (alle Druckteile des Gehäuses v6 + Spezialteile), Menge, «A… · Einstieg: wp_teile(), wp_bauen() (/build/platte), _639wf_routes() (in ROUTE_HOOKS), WPB_JS (#wp-box, #wp-dl, window.WP_API); Vert…
 - `639wh_sicherheit_klappen.py` – Einstellungen › «Passwort & Benutzer» (Sicherheit, 573 / 547 / 530) mit einklappbaren Teilen – gleicher Baustein wie die Werkstatt (639wa: wkFold / w… · Einstieg: WEB_PAGE (WK_JS + WK_CSS aus 639wa, /*WKFOLD*/), _HX_SECF (hx_register); die Klappen selbst: secExtras (530, «sec-conn»…
+- `639zzzzeb_funktionsliste.py` – «Alle Funktionen» seit MoveEye 4.44 (Ergänzung zur gepackten Liste in 620 / 620a) und die Kartenreihe «Neu dazugekommen» der Gästeseite. · Einstieg: FL_NEU_TXT (eine Zeile je Funktion, fünf Sprachen), FL_KARTEN (sechs Karten, fünf Sprachen), fl_liste() (gepackte Liste…
 - `639zzzzzzzt_tailscale_zert.py` – echtes https-Zertifikat über Tailscale («tailscale cert <name>.ts.net») für die sichere Seite (https), in DATA_DIR (0600), selbst erneuert, Rückfall… · Einstieg: _ra_639zzzzzzzt_tailscale_zert() (ROLE_HOOKS), _639zzzzzzzt_tailscale_zert_routes() (ROUTE_HOOKS: /api/ts_cert (POST)),…
 - `639zzzzzzzzw_video_starten.py` – «🎬 Neues Video» – auf der Seite «🎬 Videos von GitHub» ein Video beim Workflow video.yml starten (Reihe Gus / Robi, Thema, Details, Budget), Liste «Be… · Einstieg: vs_reihe_name(), vs_check_input(), vs_can_read()
 - `639zzzzzzzzxp_ps5_durchreichen.py` – «🎮 An PS5 durchreichen» – PS + Options 1 s halten: alle Eingaben des Game-Controllers gehen per UDP an die PS5-Brücke auf dem Laptop (Remote Play), d… · Einstieg: ps5pad_take() (SIM_REPLY_HOOKS), _ps5pad_event() / _ps5pad_tick() / _ps5pad_wait() / _ps5pad_led() / _ps5pad_close() /…
