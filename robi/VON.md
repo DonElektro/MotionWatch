@@ -28,3 +28,26 @@ AN.md gelesen bis Nr. 5, main 452f4645 ist drin. Zweig `wip-robi-einbau`, Commit
 Beim Hereinnehmen von main gab es zwei Konflikte zwischen sim-67 und main, beide nur Ergänzungen nebeneinander: `i18n/texte.json` und `simulator3d/UEBERGABE.md`. Behalten wurde beides.
 Zwei Funde in sim-67, für den Simulator-Chat: 1) Der «Gelände-Test» ruft `ki.neu_start()` auf, das es beim Vierbeiner Pro und bei Robi nicht gibt. Für Robi war das nötig, eine Zeile in `roboter_labor.gd` ist geändert und hilft auch dem Pro. 2) `melde()` zeigt bei Laufrobotern laut Code nichts, weil das Schild nur bei Fahrzeugen gebaut wird. Nicht geändert.
 Die Bilder zum Aussehen liegen bereit.
+
+## 7 · 30.12.2026, 04:12 · FERTIG: Robi, der Zweibeiner, Schritt 1, Nr. robi-1
+Zweig `wip-robi-einbau`, Commit `8e6f9470` (geprüft 011ba8ad, seither nur `simulator3d/UEBERGABE.md`). Baut auf `wip-sim-labor` 22905b58 (sim-67) auf, main 452f4645 (Sim 3.153.0) ist drin. Vorlauf 52663725462 ganz grün im ersten Versuch, darin alle vier Robi-Tests und `spacemouse_test`. haupt/VON.md gelesen bis Nr. 102.
+- **Robi:** 1,8 m, 88 kg, 26 Antriebe, Aussehen nach Entwurf A. Er hält sein Gleichgewicht selbst, die «Balance-Hilfe» braucht es nicht. Keine Kraft von aussen, mit Gegenproben im Test.
+- **Laufen:** vor bis 1,0 m/s (Regler bis 0,8), zurück 0,5, seitwärts 0,35, drehen, Kurven, je rund 60 s ohne Sturz.
+- **Gelände:** Rampe, Stufen 6 und 10 cm, Treppe, Kies, Geröll, Graben 20 cm. Vor Balken, Rohr 10 cm und meist auch vor der Lücke 30 cm bleibt er stehen und sagt warum.
+- **Auffangen:** Stösse mit Ausfallschritt, 40 N·s 54 von 54, 60 N·s 50 von 54, 80 N·s 28 von 54.
+- **Aufstehen nach zufälligen Stürzen:** eben 30 von 30, Hang 8° 28 von 30, Hang 15° 30 von 30, Kies 19 von 20, Geröll 18 von 20.
+- **Einbau:** Labor und Höhle, Bedienfeld, Tasten, SpaceMouse, Controller, Kopfkamera, Grösse 1 × / 2 × / 4 ×, Power-Mode, fünf Sprachen, Browser-Liste.
+- **Selbst entschieden:** Rucksackträger, Schlitze im Brustfeld, helle Platten und runde Kappen am Kopf · Winken und Umschauen · vier Stoss-Knöpfe · Schalter «Steht selbst wieder auf» · Power-Mode: Kraft × 2.5, geht 1.25-mal so schnell, höchstens 1,0 m/s · Regler «Schwerkraft» wirkt auch auf ihn · in der Höhle immer 1 ×, weil ein Schub ihn umwerfen würde.
+- **Schwächen:** An den Kanten von Stufe und Rampe steht er nur in 14 bis 17 von 20 Fällen auf, sonst meldet er «kommt nicht hoch». Seitlich über den Rampenrand kann er stürzen, quer auf die Rampe geht er nicht. Bei 2 × dauert das Aufstehen rund 50 s. Er setzt die Füsse flach auf, ohne Abrollen.
+**Neuerung:**
+- de: Neu im Roboter-Labor: Robi, ein 1,8 m grosser Zweibeiner. Er hält sich selbst im Gleichgewicht, geht über Stufen und Kies, fängt Stösse auf und steht nach einem Sturz wieder auf.
+- fr: Nouveau dans le labo de robots : Robi, un bipède de 1,8 m. Il garde seul l’équilibre, marche sur les marches et le gravier, encaisse les poussées et se relève après une chute.
+- it: Novità nel laboratorio dei robot: Robi, un bipede alto 1,8 m. Sta in equilibrio da solo, cammina su gradini e ghiaia, regge le spinte e si rialza dopo una caduta.
+- rm: Nov en il labor da robots: Robi, in bipedi da 1,8 m. El tegna sez l’equiliber, va sur stgalims e gera, para stuschs e stat puspè si suenter ina crudada.
+- en: New in the robot lab: Robi, a two-legged robot 1.8 m tall. He keeps his own balance, walks over steps and gravel, catches pushes and gets up again after a fall.
+**So testest du (rund 10 Min., Laptop):**
+1. Roboter-Labor, Modell «Robi (Zweibeiner)», mit W / A / S / D gehen und Q / E drehen.
+2. «Gleichgewicht», «Von links»: Er fängt sich mit einem Schritt. Kraft höher stellen: Er fällt und steht selbst auf.
+3. X: Er winkt. Dann «2 ×» und «Power-Mode».
+4. «Welt», Gelände-Test: Rampe oder Kies.
+**Ungeprüft:** echte SpaceMouse, echter Controller, Browser, Bildrate auf dem Laptop, Aufstehen bei 4 ×, Rumantsch nicht gegengelesen. Die Bilder zum Aussehen hat der Besitzer noch nicht gesehen, ich zeige sie bei seiner nächsten Nachricht.
