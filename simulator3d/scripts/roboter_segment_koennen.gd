@@ -13,13 +13,27 @@ func _init(bewegung) -> void:
 
 # ==== Querhang (Ring) =====================================================================================================
 var hang_an := true
+var hang_halt := 2.0                   # ° Neigung: ab hier halten die Füsse den Ring am Hang (er rollt weder davon noch bleibt er stecken)
 var hang_ab := 5.0                     # ° quer: ab hier dreht er talwärts mit …
 var hang_voll := 9.0                   # ° … ab hier ganz (der Fahrer lenkt nicht mehr)
 var hang_gier := 2.0                   # so viel mehr drehen die Füsse den Ring dabei
 var hang_kv := 2.0                     # so viel stärker halten die Füsse das Tempo
 var hang_v := 0.5                      # Tempo am steilen Hang (Anteil)
 var hang_k := 0.0                      # 0 … 1: so stark greift es gerade ein
+var hang_hoch := 0.0                   # m so viel höher hält er die Mitte (am Hang läge der Ring sonst auf und rollte davon)
+var hang_luft := 0.01                  # m Luft dazu
+var hang_vor := 0.3                    # m so weit voraus spürt er den Hang
+var hang_hinauf := 5.0                 # ° steiler rollt er zum Aufklappen nicht mehr hinauf
+var hang_auf := 9.0                    # ° Neigung: steiler hielte er auch talwärts nicht, da klappt er auf und geht zu Fuss
+var hang_schraeg := 30.0               # ° so schräg liegt er am Hang schon fast: auch dann
+var hang_zeit := 1.5                   # s, in denen er sich streckt
+var aufgeklappt := 0                   # so oft
 var hang_info := {}
+var hang_ki := 1.0                     # 1 = wie weit er weg ist, holen die Füsse ganz nach
+var hang_i_max := 0.10
+var _hang_i := 0.0
+var _hang_t := 0.0
+var _seite := 1
 
 
 func _boden(p: Vector3, y: float) -> float:
@@ -44,24 +58,49 @@ func _neigung(c: Vector3, fw: Vector3) -> Vector2:
 	return s if is_finite(h0) and is_finite(s.x) and is_finite(s.y) and maxf(l.x, l.y) < 0.015 else Vector2(NAN, NAN)
 
 
+func hang_weg(dt: float, vt: float, v: float) -> float:
+	"""m the feet reach further because he is slower / faster than he should be on the slope (integral)"""
+	if hang_k <= 0.0:
+		_hang_i = 0.0
+		return 0.0
+	_hang_i = clampf(_hang_i + (vt - v) * dt, -hang_i_max, hang_i_max)
+	return hang_ki * _hang_i * hang_k
+
+
 func hang(dt: float, rs: Dictionary, dv: float, tv: float) -> Vector2:
 	"""the drive command of the ring [drive, turn] → the same, or on a cross slope turned downhill"""
 	if not hang_an or b.ring_methode != "c" or b.c_weit < 0.5:
 		hang_k = 0.0
+		hang_hoch = 0.0
 		return Vector2(dv, tv)
 	var c: Vector3 = rs["c"]
 	var fw: Vector3 = rs["fw"]
 	var dirv := 1.0 if b.drive >= 0.0 else -1.0
 	var hier := _neigung(c, fw)
-	var vorn := _neigung(c + fw * dirv * 0.3, fw)
+	var vorn := _neigung(c + fw * dirv * hang_vor, fw)
 	var g := hier if is_finite(hier.x) else vorn
 	if is_finite(vorn.x) and is_finite(hier.x) and absf(vorn.y) > absf(hier.y):
 		g = vorn
 	var quer := rad_to_deg(atan(g.y)) if is_finite(g.x) else 0.0
-	var steil := rad_to_deg(atan(g.length())) if is_finite(g.x) else 0.0
-	var soll := smoothstep(hang_ab, hang_voll, steil)
+	var steil_g := rad_to_deg(atan(g.length())) if is_finite(g.x) else 0.0
+	var soll := smoothstep(hang_halt, hang_ab + 1.0, steil_g)
 	var lenk := smoothstep(hang_ab, hang_voll, absf(quer))
 	hang_k = move_toward(hang_k, soll, dt * (3.0 if soll > hang_k else 1.0))
+	hang_hoch = hang_k * (b.ring_target() * (sqrt(1.0 + g.length_squared()) - 1.0) + hang_luft) if is_finite(g.x) else 0.0
+	var schraeg: float = absf(rs["lean"])
+	_hang_t = 3.0 if steil_g > hang_ab else maxf(0.0, _hang_t - dt)
+	if b.mode == "ablauf":                                    # he rolls the latch to the top before he opens
+		if _hang_t > 0.0 and schraeg > hang_schraeg:
+			b.seq[0] = {"t": 1.5, "pose": b.pose("ring")}      # falling over: lie down first, then open flat
+			b.seq_t = 0.0
+		var berg := g.normalized() * dirv if is_finite(g.x) and steil_g > hang_ab else Vector2(1, 0)
+		if berg.x < 0.0:
+			berg = -berg                                       # (along the slope line, down or up, whatever is closer)
+		return Vector2(dv, clampf(atan2(-berg.y, berg.x) / 0.5, -1.0, 1.0) * hang_k)
+	if steil_g > hang_auf or (_hang_t > 0.0 and schraeg > hang_schraeg):
+		var steiler: bool = is_finite(vorn.x) and is_finite(hier.x) and vorn.length() > hier.length() + 0.02
+		aufklappen(schraeg > hang_schraeg, steiler, dirv, rad_to_deg(atan(g.x * dirv)))
+		return Vector2.ZERO
 	hang_info = {"quer": snappedf(quer, 0.1), "laengs": snappedf(rad_to_deg(atan(g.x)), 0.1) if is_finite(g.x) else 0.0, "k": snappedf(hang_k, 0.01)}
 	if hang_k <= 0.0 or not is_finite(g.x):
 		return Vector2(dv, tv)
@@ -69,7 +108,52 @@ func hang(dt: float, rs: Dictionary, dv: float, tv: float) -> Vector2:
 	var tal := -g.normalized()
 	var err := atan2(-tal.y * dirv, tal.x * dirv)             # + = downhill is on the left of where he rolls
 	var t := clampf(err / 0.5, -1.0, 1.0)
-	return Vector2(lerpf(dv, dirv * hang_v, hang_k) if absf(dv) > 0.05 else dv, lerpf(tv, t, lenk))
+	return Vector2(lerpf(dv, dirv * hang_v, smoothstep(hang_ab, hang_voll, steil_g)) if absf(dv) > 0.05 else dv, lerpf(tv, t, lenk))
+
+
+func aufklappen(sofort: bool, steiler: bool, dirv: float, hinauf: float) -> void:
+	"""rolls the latch to the top (back to where he came from, if it gets steeper ahead), opens there and stands up; falling over: opens at once"""
+	var phi: float = b.latch_phi() * -1.0                   # rad the ring still has to roll forward (−π … π)
+	var zurueck := fposmod(-phi * dirv, TAU)                # … or back
+	var rolle := -dirv if zurueck < (TAU - deg_to_rad(40.0) if steiler else PI) else dirv
+	if absf(hinauf) > hang_hinauf:
+		rolle = -dirv * signf(hinauf)                       # (uphill he hardly comes on)
+	aufgeklappt += 1
+	hang_k = 0.0
+	hang_hoch = 0.0
+	_hang_t = 0.0
+	var N: int = m.n()
+	var fahrt: float = signf(b.drive) if absf(b.keys.y) > 0.05 or b.goal != null else 0.0
+	var ziel = b.goal
+	b.start_oeffnen("gerade")
+	var gerade := {}
+	for i in range(N - 1):
+		gerade["sy%d" % i] = 0.0
+		gerade["sp%d" % i] = 0.0
+	for i in range(N):
+		for sd in ["l", "r"]:
+			gerade["hy%d%s" % [i, sd]] = 0.0
+			gerade["hp%d%s" % [i, sd]] = 0.0
+			gerade["kn%d%s" % [i, sd]] = 0.0
+	b.seq = ([{"t": 1.5, "pose": b.pose("ring")}] if sofort else [{"t": 9.0, "roll": rolle}]) + [{"t": 0.0, "do": "latch_off"}, {"t": hang_zeit, "pose": gerade}, {"t": 0.6, "pose": gerade}, {"t": 0.1, "fn": func(_t: float) -> Dictionary: return _auf(0, fahrt, ziel)}]
+
+
+func _auf(versuch: int, fahrt: float, ziel) -> Dictionary:
+	"""stands up; still lying afterwards: again, over the other side"""
+	if versuch > 0 and (b._oben() > 0.75 or versuch > 4):
+		if fahrt != 0.0 or ziel != null:
+			b.start_gang(b.gang)
+			b.goal = ziel
+		return {}
+	b.start_ablauf("aufstehen")
+	b.goal = ziel
+	if versuch > 0:
+		_seite = -_seite
+		b._um_seite = _seite
+	else:
+		_seite = b._um_seite
+	b.seq.append({"t": 0.1, "fn": func(_t: float) -> Dictionary: return _auf(versuch + 1, fahrt, ziel)})
+	return {}
 
 
 # ==== Graben und Mauer ====================================================================================================
@@ -83,10 +167,10 @@ const DX := 0.01
 var aktion := ""                       # "" | "graben" | "mauer"
 var stand := ""                        # laeuft | fertig | misslungen
 var grund := ""                        # why it failed
-var steil := 60.0                      # ° so steil steigt er an der Mauer
+var steil := 70.0                      # ° so steil steigt er an der Mauer
 var frei_oben := 0.11                  # m Körpermitte über der Mauer
 var frei_vorn := 0.03                  # m so weit vor der Kante ist er oben
-var weg_stand := 0.10                  # m he moves while a foot stands
+var weg_stand := 0.07                  # m he moves while a foot stands
 var beta := 0.75                       # share of the time a foot stands
 var v_soll := 0.06                     # m/s
 var voraus := 0.03                     # m the wanted place may run ahead of the real one
@@ -108,7 +192,7 @@ var _zeit := 0.0
 
 
 func laeuft() -> bool:
-	return stand == "laeuft"
+	return stand == "laeuft" and b.mode == "koennen"
 
 
 func _blick() -> void:
@@ -396,3 +480,35 @@ func _ende(wie: String, warum: String) -> void:
 func abbrechen() -> void:
 	if laeuft():
 		_ende("misslungen", "abgebrochen")
+
+
+# ==== was er kann (für «Auto-Power») ======================================================================================
+# gemessen 30.12.2026: Segmente → [Mauer mit Power, Graben mit Power, Mauer ohne, Graben ohne] (m, 1 ×), je mit etwas Reserve
+const KANN := {8: [0.35, 0.40, 0.25, 0.30], 6: [0.25, 0.25, 0.0, 0.0], 4: [0.15, 0.10, 0.0, 0.0]}
+
+
+func kann() -> Dictionary:
+	"""{klettert: h, weit: b} with the Power-Mode, {mauer, graben}: now (Power-Mode as it is). {} = 2 / 3 segments or another shape"""
+	if m == null or not m.built_ok or m.n() < 4:
+		return {}
+	for k in ["massstab", "laenge_mittelteil", "halbe_breite", "oberschenkel", "unterschenkel", "masse_segment", "masse_bein", "moment_koerper", "moment_bein"]:
+		var st := float(preload("res://scripts/roboter_modell.gd").START[k])
+		if absf(float(m.bp[k]) - st) > 0.1 * st:
+			return {}                                          # (measured only with the shape and drives it comes with)
+	var w: Array = KANN[8 if m.n() >= 8 else 6 if m.n() >= 6 else 4]
+	return {"klettert": w[0], "weit": w[1], "mauer": w[0] if m.power else w[2], "graben": w[1] if m.power else w[3]}
+
+
+func anlauf(art: String, _hindernis: Dictionary) -> float:
+	"""m from the middle of his head to the edge when he begins (the rest of the way belongs to the skill)"""
+	return 0.25 if art == "weit" else 0.40
+
+
+func bereit() -> bool:
+	"""stands on his feet; if not, he gets up first"""
+	if b.mode == "ablauf":
+		return false
+	if b._oben() < 0.6:
+		b.start_ablauf("aufstehen")
+		return false
+	return true
