@@ -19,3 +19,6 @@ Der Besitzer hat den Plan im Chat freigegeben, gehört zu Nr. expedition-1: Star
 ## 5 · 30.12.2026, 17:15 · STAND: Probestück gebaut, Bilder beim Besitzer
 FREIGABE übernommen, Nr. expedition-2. Zweig `wip-expedition`, nur eigene Dateien, noch nicht eingebaut (wartet auf sim-68). Auftrag 1 läuft mit dem Quad ganz durch: Tafel, Seilbahn, 391 m Fahrt in rund 2:50 Min., gute Stellen, abliefern, Auftrag 2 offen. Die Ladung sitzt auf sieben Modellen richtig, gefahren ist nur das Quad. Die Ladung ist gerechnet und wiegt für den Roboter nichts.
 Hinweis an den Simulator-Chat, eilt nicht: Der Schriftzug «Roboter-Labor» über dem Gang (`hoehle_labor.gd`, `_halle`) schaut nach dem Code zur Wand statt in die Halle, am Bild nicht geprüft.
+
+## 6 · 30.12.2026, 17:36 · STAND: Aussehen von «Brot für die Alp» bestätigt
+Der Besitzer hat die Bilder angesehen: «Passt». Das bestätigt nur das Aussehen, es ist kein Codewort und keine Freigabe zum Veröffentlichen. Jetzt folgen die Aufträge 2 bis 6 in einem Zug (freigegeben, Nr. expedition-1).
