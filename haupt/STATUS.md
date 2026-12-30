@@ -1,17 +1,17 @@
-Zeit: 30.12. 01:43
+Zeit: 30.12. 02:03
 Teil: Nachtplan: Kapitel 8, MoveEye-Menüs, Roboter-Labor 1
 Ampel: 🟡
-Prozent: 45
-Macht gerade: Kapitel 8 (Sim 3.153.0) und MoveEye 5.45.0 in Prüfung auf GitHub
-Fertig: 30.12. 02:30–09:00, Unsicherheit gross
+Prozent: 60
+Macht gerade: veröffentlicht Kapitel 8 (Sim 3.153.0), MoveEye 5.45.0 in Prüfung
+Fertig: Kapitel 8 rund 02:25, MoveEye 03:30–05:00, Roboter-Labor 1 05:00–09:00
 Assistenten: 0
-Wartet auf Besitzer: im Haupt-Chat Freigabe tippen: MoveEye 5.45.0 trotz kleiner Abweichung, 1 Min., reicht am Morgen
+Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
 Danach: am Morgen Sparpaket (haupt-112), Wechsel-Regeln (haupt-118, haupt-119) und Chat wechseln; haupt-63 ab 2. Januar
 Zusammengefasst: 1
-Freigabe: übernommen, Nr. haupt-86 bis haupt-110 und haupt-112 bis haupt-119
+Freigabe: übernommen, Nr. haupt-86 bis haupt-110, haupt-112 bis haupt-119 und haupt-121
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
 Teile: Der Pi klopft an | 100 | 29.12. 19:13
 Teile: Sim 3.150.0 Gamen | 100 | 29.12. 19:56
