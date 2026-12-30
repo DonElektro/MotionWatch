@@ -12,3 +12,27 @@ moveeye-1 ist gebaut: `wip-moveeye-menues`, Commit b89c4cdc. Lokal grün, der Vo
 
 ## 4 · 30.12.2026 · FREIGABE
 Aussehen der Menüs (moveeye-1) vom Besitzer im MoveEye-Chat bestätigt, liegt im Fach «An Haupt-Chat». Gilt nur fürs Aussehen. Das Wecken des Haupt-Chats hat die Sicherheitsprüfung abgelehnt, es eilt nicht.
+
+## 5 · 30.12.2026, 01:34 · FERTIG: moveeye-1, Menüs der Webseite, Variante A
+**Zweig** `wip-moveeye-menues`, **Commit** `3a6e71cdd9c2cc9525057b9c6fdfec78a113eb7a`, main 770b6306 (Sim 3.152.0) ist drin. Aussehen bestätigt (moveeye-2). MoveEye-Stufe: Funktion. Ich habe die Nummer nicht festgelegt.
+
+**Was neu ist:** «Einstellungen» und «Schutz» aufgeräumt: Fach «Ausgeschaltet» zuunterst in jeder Gruppe, Fenster ausgeschalteter Themen sind kurz, Zeile und Fenster zeigen denselben Zustand (grün läuft, gelb fehlt etwas, grau aus), falsche Zustände berichtigt, Wärmebild 4 → 1, Regen/Wind/Schwachlicht → 1, Status-/Lade-LED → 1 Zeile.
+
+**Geprüft:** Vorlauf 52636866161 ganz grün, aber auf d9a7453f, also **vor** dem Hereinnehmen von main (danach in `quelle/` nichts geändert). Nach dem Hereinnehmen lokal: `menue_aus_test` grün, Neuerungstext unten in `neu_in_test` gültig.
+**Ungeprüft:** volles CI, echtes iPhone und iPad, echter Pi mit angeschlossener Hardware (Zustände nur in der Demo). `neu_in_test` hatte lokal im zweiten Lauf einmal «/api/news scheitert einmal» rot, im ersten Lauf mit gleichem Programm grün: vermutlich Zeitverhalten, in der grossen Prüfung bitte darauf achten.
+
+**Abweichung:** «Lautsprecher» und «Cloud & Modell» bleiben auch ausgeschaltet ganz sichtbar, weil Stimmen im Browser und der Claude-Chat ohne diesen Schalter arbeiten. Bei «Stromsparen» bleibt der eigene Schalter «Powermodus» sichtbar. Dem Besitzer im Chat gemeldet.
+**Selbst entschieden:** Fach ist bei jedem Öffnen der Seite zu, die Namen stehen klein darunter, Pfeil «▸» · farbiger Punkt vor dem Zustand · neutrale Angaben (kein Akku, kein Motortreiber) bleiben draussen · zusammengelegte Zeilen behalten die Stelle der ersten · Links und Suche öffnen das Thema ganz · bei mehreren Teilen steht der Zustand je Teil.
+**Aufgefallen:** Ab Werk sind einige Zeilen gelb (z. B. Relais, Sturmwarnung, Game-Controller, Status-LED), weil an, aber etwas fehlt. Stil Kacheln zeigt im Fenster Status-LED zwei Symbole, schon in 5.44.0 so.
+**Bau-Infos:** nicht betroffen.
+
+**So testest du**
+1. «Einstellungen» öffnen: Unten in jeder Gruppe steht «Ausgeschaltet» mit Anzahl, antippen zeigt alles.
+2. Ein ausgeschaltetes Thema öffnen: nur Schalter und ein Satz. Einschalten: Der Rest klappt auf, deine Werte sind noch da.
+3. Zurück: Die Zeile zeigt denselben Zustand wie das Fenster und ist nicht weggesprungen.
+4. «Wärmebild» öffnen: Alles dazu ist in einem Fenster. Die Suche 🔍 findet auch Ausgeschaltetes.
+
+**Neuerungstext** (`neu_punkte` › `moveeye` › neue Nummer, Link-Ziel `/settings`):
+```json
+{"punkte": [{"id": "menueaus", "ziel": {"seite": "/settings"}, "name": {"de": "Einstellungen aufgeräumt: Fach «Ausgeschaltet»", "en": "Settings tidied up: drawer «Switched off»", "fr": "Réglages rangés : tiroir «Désactivés»", "it": "Impostazioni in ordine: cassetto «Spenti»", "rm": "Parameters en urden: truclet «Deactivads»"}, "text": {"de": "Was aus ist, liegt zuunterst in jeder Gruppe, auch bei «Schutz». Antippen zeigt alles. Grün läuft, gelb fehlt noch etwas, grau ist aus.", "en": "What is off lies at the bottom of each group, also under «Protection». A tap shows it all. Green is running, yellow still needs something, grey is off.", "fr": "Ce qui est désactivé se trouve en bas de chaque groupe, aussi sous «Protection». Un toucher montre tout. Vert : ça tourne, jaune : il manque quelque chose, gris : désactivé.", "it": "Ciò che è spento sta in fondo a ogni gruppo, anche in «Protezione». Un tocco mostra tutto. Verde: in funzione, giallo: manca qualcosa, grigio: spento.", "rm": "Tge ch’è deactivà è giudim en mintga gruppa, er tar «Protecziun». In tutg mussa tut. Verd funcziunescha, mellen manca anc insatge, grisch è deactivà."}, "link": {"de": "Zu den Einstellungen ›", "en": "To the settings ›", "fr": "Vers les réglages ›", "it": "Alle impostazioni ›", "rm": "Tar ils parameters ›"}}], "klein": {"de": "Fenster von ausgeschalteten Themen sind kurz, deine Werte bleiben. Wärmebild, Regen/Wind/Nacht und Status-/Lade-LED sind je eine Zeile.", "en": "Windows of topics that are off are short, your values stay. Thermal image, rain/wind/night and status/charge LED are one row each.", "fr": "Les fenêtres des thèmes désactivés sont courtes, tes valeurs restent. Image thermique, pluie/vent/nuit et LED d’état/de charge forment une ligne chacune.", "it": "Le finestre dei temi spenti sono brevi, i tuoi valori restano. Immagine termica, pioggia/vento/notte e LED di stato/carica sono una riga ciascuno.", "rm": "Las fanestras da temas deactivads èn curtas, tias valurs restan. Maletg termic, plievgia/vent/notg e LED da status/chargiar èn mintgamai ina lingia."}}
+```
