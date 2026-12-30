@@ -19,6 +19,7 @@ var _gv := PackedVector3Array()                # klares Glas (begehbare Räume)
 var _gn := PackedVector3Array()
 var _zaehler := 0
 static var _stoff: ShaderMaterial
+static var _leicht: Shader                       # derselbe Schattierer mit EINFACH
 static var _glas: StandardMaterial3D
 
 
@@ -32,6 +33,16 @@ static func stoff() -> ShaderMaterial:
 		_stoff = ShaderMaterial.new()
 		_stoff.shader = SCHATTIERER
 	return _stoff
+
+
+static func einfach(an: bool) -> void:
+	"""leichte Fassung: ein eigener, kurzer Schattierer (ein Schalter im grossen spart auf schwacher Grafik nichts)"""
+	if an and _leicht == null:
+		_leicht = Shader.new()
+		_leicht.code = SCHATTIERER.code.replace("shader_type spatial;", "shader_type spatial;\n#define EINFACH").replace("render_mode cull_disabled;", "render_mode cull_back;")
+	var soll: Shader = _leicht if an else SCHATTIERER
+	if stoff().shader != soll:
+		stoff().shader = soll
 
 
 static func glas() -> StandardMaterial3D:

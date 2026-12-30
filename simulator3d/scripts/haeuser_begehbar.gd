@@ -7,7 +7,7 @@ extends Node3D
 ##     früher. Erst wenn die eigene Figur (oder ein Spieler am Handy) unter NAH_DRAN ist, treten Wände mit Türlücke, Tür und Möbel
 ##     an seine Stelle, danach wieder der Block.
 ##   * Boden: main.ground_fn wird solange ergänzt (Boden im Haus, Stufen als sanfte Rampe), danach ist sie wieder die alte.
-##   * Leute: Figuren von actor.gd, erst ab 40 m, nur auf der Ebene der Ansicht (main.HELPER_LAYER), ohne Wärmebild, ohne Schatten
+##   * Leute: Figuren von actor.gd, erst ab 40 m (leichte Fassung 10 m), nur auf der Ebene der Ansicht (main.HELPER_LAYER), ohne Wärmebild, ohne Schatten
 ##     und nicht in main.visitors: MoveEye sieht und zählt sie nie.
 ##   * Licht: höchstens zwei Lampen ohne Schatten, nur wenn jemand nah ist; in der leichten Fassung keine.
 
@@ -22,6 +22,7 @@ const NAH_DRAN := 8.0                        # m bis zur Hauswand: ab hier Wänd
 const WEG := 12.0
 const LEUTE_AB := 40.0
 const LEUTE_WEG := 50.0
+const LEUTE_LEICHT := 10.0                   # leichte Fassung: eine Figur sind rund 60 Zeichenaufrufe
 const LICHT_AB := 16.0
 const PARK := Vector2(1.0e6, 1.0e6)          # ein Hindernis, das gerade nicht gilt
 const ARM := 3.0                             # Kamera im Haus: kürzerer Arm
@@ -377,7 +378,8 @@ func _plaetze() -> Array:
 
 
 func _leute_tick(sicht: float) -> void:
-	if sicht > LEUTE_WEG:
+	var ab := LEUTE_LEICHT if _leicht() else LEUTE_AB
+	if sicht > (LEUTE_LEICHT + 5.0 if _leicht() else LEUTE_WEG):
 		for a in leute:
 			if is_instance_valid(a):
 				a.queue_free()
@@ -387,7 +389,7 @@ func _leute_tick(sicht: float) -> void:
 		_gemaeht = true
 		_maehen()
 	var pl := _plaetze()
-	if leute.size() < pl.size() and (sicht < LEUTE_AB or not leute.is_empty()):
+	if leute.size() < pl.size() and (sicht < ab or not leute.is_empty()):
 		_boden_an(true)                                            # sie stehen auf dem Boden des Hauses
 		leute.append(_jemand(pl[leute.size()]))                    # eine Figur aufs Mal: kein Ruck
 	for a in leute:
