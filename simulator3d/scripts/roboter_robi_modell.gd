@@ -245,7 +245,9 @@ func step(dt: float) -> void:
 			sv["load"] = absf(t) / lim
 			sv["cmd"] = sv["angle"]
 			sv["target"] = sv["angle"]
-			(sv["joint"] as HingeJoint3D).set_param(HingeJoint3D.PARAM_MOTOR_MAX_IMPULSE, 0.0)
+			var jo: HingeJoint3D = sv["joint"]                  # «reib»: Haltebremse gegen Zittern (Nm, 0 = frei)
+			jo.set_param(HingeJoint3D.PARAM_MOTOR_TARGET_VELOCITY, 0.0)
+			jo.set_param(HingeJoint3D.PARAM_MOTOR_MAX_IMPULSE, float(L.get("reib", 0.0)) * dt / float(LOESER))
 	for si in fk_order:
 		var sv: Dictionary = servos[si]
 		if sv["side"] != 0 and sv["mk"] in ["moment_huefte", "moment_knie", "moment_fuss"] and bein[sv["side"]]["art"] == "moment":

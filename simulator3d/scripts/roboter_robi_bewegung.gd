@@ -12,6 +12,7 @@ extends RefCounted
 ##     geplant, setzt er den Fuss früher auf.
 
 const G := 9.81
+const ZEIT := 1.0 / 120.0
 const RATE_V := 0.45                   # m/s²: so schnell ändert er sein Tempo
 const STUFE_MAX := 0.13                # m: höher oder tiefer als das steigt er nicht mit einem Schritt
 const UEBER_MAX := 0.15                # m: höher hebt er den Fuss nicht über ein Hindernis
@@ -80,6 +81,18 @@ var _v_rauh := V_RAUH
 var _plan := -1.0                      # length of the present step if the ground asks for a certain one (−1: free)
 var _letzt := 0.0
 var _hoehe_davor := 0.0
+var _abstand := Vector3.INF            # from foot to foot when he came to rest (heading frame)
+var _ab_alt := Vector3.ZERO
+var k_innen := -1500.0
+var k_innen2 := 0.0
+var reib := 20.0
+var reib_g := 3.0
+var _mi := Vector3.ZERO
+var k_zus := 0.15
+var _v_zus := Vector3.ZERO
+var _v_weg := Vector3.ZERO
+var _v_zeit := 0.0
+var _hi := 0.0
 var _rauh := 0.0                       # > 0: uneven ground, he goes slower
 var _sperre := Vector3.ZERO            # direction (world) in which he does not go on
 var grund := ""                        # why he stopped by himself
@@ -445,7 +458,13 @@ func step(dt: float) -> void:
 	var w := sqrt(G / _h)
 	var xi := flach(c) + flach(v) / w
 	var T := T_ss + T_ds
-	var S_v := H * Vector3(ist_v.x, 0, ist_v.z) * T
+	_v_weg += H.inverse() * flach(v) * dt
+	_v_zeit += dt
+	if phase == "stand":
+		_v_zus = Vector3.ZERO
+		_v_weg = Vector3.ZERO
+		_v_zeit = 0.0
+	var S_v := H * (Vector3(ist_v.x, 0, ist_v.z) + _v_zus) * T
 	var S_dann := S_v if grund == "" else Vector3.ZERO           # the step after this one
 	if _plan >= 0.0 and S_v.length() > 0.001:                  # a step that fits the ground ahead
 		S_v = S_v.normalized() * _plan
@@ -546,6 +565,12 @@ func step(dt: float) -> void:
 			m.bein[-stand_s]["art"] = "moment"
 			stand_s = -stand_s
 			schritte += 1
+			if schritte % 2 == 0:                              # two steps are one round: is he as fast as he should be?
+				if _rauh <= 0.0 and _plan < 0.0 and _eilt < 0.4 and will:
+					var fv := flach(ist_v) - _v_weg / maxf(_v_zeit, 0.1)
+					_v_zus = (_v_zus + fv.limit_length(0.1) * k_zus).limit_length(0.12)
+				_v_weg = Vector3.ZERO
+				_v_zeit = 0.0
 			last = {stand_s: 0.0, -stand_s: 1.0}
 			p_soll = p0
 			xi_soll = xi
@@ -657,14 +682,16 @@ func _standbeine(c: Vector3, v: Vector3, xi: Vector3, p_soll: Vector3, xi_soll: 
 	var M: float = m.total_mass
 	var beide: bool = float(last[-1]) > 0.0 and float(last[1]) > 0.0
 	var boden: float = _by[-1] * float(last[-1]) + _by[1] * float(last[1])
-	var fz := M * clampf(G + 60.0 * (_b + _h - c.y) + 14.0 * (_b_v - v.y), 3.0, 20.0)
+	_hi = clampf(_hi + (_b + _h - c.y) * 25.0 * ZEIT, -3.0, 3.0) if phase == "stand" else _hi * 0.98
+	var fz := M * clampf(G + _hi + 60.0 * (_b + _h - c.y) + 14.0 * (_b_v - v.y), 3.0, 20.0)
 	# keep the pelvis upright and turned to the heading: moment about the centre of mass
 	var q := (H * P.basis.orthonormalized().inverse()).get_rotation_quaternion()
 	if q.w < 0:
 		q = -q
 	var e := Vector3(q.x, q.y, q.z) * 2.0
 	var om: Vector3 = (m.bodies[m.becken]["rb"] as RigidBody3D).angular_velocity
-	var Mo := e * kp_r - om * kd_r
+	_mi = (_mi + e * 500.0 * ZEIT).limit_length(40.0) if phase == "stand" else Vector3.ZERO
+	var Mo := e * kp_r - om * kd_r + _mi
 	if phase == "ss" and t < T_ss * 0.25:
 		Mo *= lerpf(1.0, pd0, tempo_x)
 	Mo.y = clampf(e.y * 200.0 - om.y * 25.0, -30.0, 30.0)
@@ -710,10 +737,22 @@ func _standbeine(c: Vector3, v: Vector3, xi: Vector3, p_soll: Vector3, xi_soll: 
 	var f := (flach(c) - (pi - schub)) * (fz / h)
 	f = f.limit_length(fz * 0.6)
 	f.y = fz
+	# standing: the legs press against each other; without this the feet creep apart by some mm per second
+	var innen := Vector3.ZERO
+	for s in m.bein:
+		m.bein[s]["reib"] = reib if phase == "stand" else reib_g
+	if phase == "stand":
+		var ab := H.inverse() * flach(sohle(1) - sohle(-1))
+		if not _abstand.is_finite():
+			_abstand = ab
+		innen = H * ((ab - _abstand) * k_innen + (ab - _ab_alt) * k_innen2).limit_length(80.0)
+		_ab_alt = ab
+	else:
+		_abstand = Vector3.INF
 	for s in [-1, 1]:
 		if m.bein[s]["art"] != "moment":
 			continue
-		_momente(s, f * float(last[s]), pf.get(s, sohle(s)), Mo.y * float(last[s]))
+		_momente(s, f * float(last[s]) + innen * s, pf.get(s, sohle(s)), Mo.y * float(last[s]))
 	info["pt"] = pi
 	info["f"] = f
 	info["M"] = Vector3(-(schub.z), 0, schub.x) * fz
