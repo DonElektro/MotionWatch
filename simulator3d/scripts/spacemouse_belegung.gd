@@ -8,24 +8,24 @@ extends RefCounted
 
 const T = preload("res://scripts/i18n.gd")
 const BELEGUNGEN := [["ansicht", "Ansicht"], ["laufroboter", "Laufroboter"], ["fahrzeug", "Fahrzeug"]]
-const PLAETZE := ["1", "2", "3", "4", "T", "F", "F_lang", "R", "R_lang", "ROLL", "ROT", "FIT", "ALT", "CTRL", "SHIFT"]
+const PLAETZE := ["1", "1_lang", "2", "2_lang", "3", "4", "4_lang", "T", "F", "F_lang", "R", "R_lang", "ROLL", "ROT", "FIT", "ALT", "CTRL", "SHIFT"]
 const STANDARD := {
 	"ansicht": {"FIT": "zurueck", "T": "oben", "F": "vorne", "F_lang": "hinten", "R": "rechts", "R_lang": "links", "ROLL": "drehen90", "ROT": "sperre",
 		"1": "licht", "2": "ir", "3": "foto", "4": "folgen", "ALT": "wechsel"},
 	"laufroboter": {"FIT": "zurueck", "T": "oben", "F": "frei", "R": "seite", "ROLL": "robokamera", "ROT": "sperre",
-		"1": "gehen", "2": "gang", "3": "koerper", "4": "neu", "ALT": "pause"},
+		"1": "power", "1_lang": "gehen", "2": "spezial", "2_lang": "gang", "3": "koerper", "4": "groesse", "4_lang": "neu", "ALT": "pause"},
 	"fahrzeug": {"FIT": "zurueck", "T": "oben", "F": "frei", "R": "seite", "ROLL": "robokamera", "ROT": "sperre",
-		"1": "gang", "2": "tempo_hoch", "3": "tempo_tief", "4": "neu", "ALT": "pause"}}
+		"1": "power", "1_lang": "gang", "2": "tempo_hoch", "3": "tempo_tief", "4": "groesse", "4_lang": "neu", "ALT": "pause"}}
 # [Kennung, Name] je Belegung, in der Reihenfolge der Liste im Fenster
 const FUNKTIONEN := {
 	"ansicht": [["zurueck", "Ansicht zurück"], ["oben", "Von oben"], ["vorne", "Von vorne"], ["hinten", "Von hinten"], ["rechts", "Von rechts"], ["links", "Von links"],
 		["drehen90", "Um 90° drehen"], ["sperre", "Drehen sperren"], ["wechsel", "Kopfkamera"], ["licht", "Licht"], ["ir", "IR-Licht"], ["foto", "Foto"], ["folgen", "Folgen"],
 		["mitte", "Kopf zur Mitte"], ["stange_hoch", "Stange höher"], ["stange_tief", "Stange tiefer"]],
 	"laufroboter": [["zurueck", "Ansicht zurück"], ["oben", "Von oben"], ["seite", "Von der Seite"], ["frei", "Freie Ansicht"], ["robokamera", "Roboter-Kamera"], ["sperre", "Drehen sperren"],
-		["gehen", "Gehen ein / aus"], ["gang", "Nächste Gangart"], ["gang_zurueck", "Vorherige Gangart"], ["koerper", "Körper verschieben"], ["neu", "Neu aufstellen"], ["pause", "Pause"],
+		["power", "Power-Mode"], ["spezial", "Spezialkönnen"], ["groesse", "Grösse 1 × / 2 × / 4 ×"], ["gehen", "Gehen ein / aus"], ["gang", "Nächste Gangart"], ["gang_zurueck", "Vorherige Gangart"], ["koerper", "Körper verschieben"], ["neu", "Neu aufstellen"], ["pause", "Pause"],
 		["stange_hoch", "Kamera-Arm höher"], ["stange_tief", "Kamera-Arm tiefer"]],
 	"fahrzeug": [["zurueck", "Ansicht zurück"], ["oben", "Von oben"], ["seite", "Von der Seite"], ["frei", "Freie Ansicht"], ["robokamera", "Roboter-Kamera"], ["sperre", "Drehen sperren"],
-		["gang", "Nächste Lenkart"], ["gang_zurueck", "Vorherige Lenkart"], ["tempo_hoch", "Tempo höher"], ["tempo_tief", "Tempo tiefer"], ["neu", "Neu hinstellen"], ["pause", "Pause"]]}
+		["power", "Power-Mode"], ["groesse", "Grösse 1 × / 2 × / 4 ×"], ["gang", "Nächste Lenkart"], ["gang_zurueck", "Vorherige Lenkart"], ["tempo_hoch", "Tempo höher"], ["tempo_tief", "Tempo tiefer"], ["neu", "Neu hinstellen"], ["pause", "Pause"]]}
 const HALTEN := ["stange_hoch", "stange_tief"]      # wirken, solange die Taste gedrückt ist
 
 var sm                                   # spacemouse.gd
@@ -144,12 +144,21 @@ func _labor(l, f: String) -> void:
 				l.steu._k_ende()
 				l.start_gang(l.bew.gang)
 			l._paint_gang()
+		"power":
+			l.set_power(not l.power)
+			l.melde(T.t("Power-Mode ein") if l.power else T.t("Power-Mode aus"))
+		"spezial":
+			l.spezial()
+		"groesse":
+			l.groesse_weiter()
 		"gang":
 			l.steu.aktion("gang_weiter")
 		"gang_zurueck", "koerper", "neu", "tempo_hoch", "tempo_tief":
 			l.steu.aktion(f)
 		"licht", "mitte" when l.pro():
 			l.pro_seiten.aktion("licht" if f == "licht" else "blick_mitte")
+		"mitte" when l.robi():
+			l.pro_seiten.aktion("blick_mitte")
 		"licht", "ir", "foto", "folgen", "mitte":
 			_welt(f)
 

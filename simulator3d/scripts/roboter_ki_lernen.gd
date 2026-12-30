@@ -568,7 +568,7 @@ func _rest() -> float:
 	if labor == null or labor.get("model") == null or lauf.get("aufstell") == null:
 		return float(lauf.get("d0", 1.0)) * (1.0 - clampf(float(lauf.get("t", 0.0)) / ZEIT_MAX, 0.0, 1.0))
 	var a: Transform3D = lauf["aufstell"]
-	var m = labor.model
+	var m = ki.m
 	var hinten: Vector3 = m.segment_xf(m.n() - 1).origin
 	var vor := Vector3(a.basis.x.x, 0.0, a.basis.x.z).normalized()
 	return float(lauf["d0"]) - (hinten - a.origin).dot(vor)
@@ -577,10 +577,10 @@ func _rest() -> float:
 func _jetzt_xf():
 	if labor == null or labor.get("model") == null:
 		return null
-	var m = labor.model
+	var m = ki.m
 	var xf: Transform3D = m.segment_xf(0)
 	var x := Vector3(xf.basis.x.x, 0.0, xf.basis.x.z).normalized()
-	var y0: float = (labor.starts.get("start", Transform3D()) as Transform3D).origin.y if labor.get("starts") != null else 0.0
+	var y0: float = (labor.starts.get("start", Transform3D()) as Transform3D).origin.y / float(labor.model.g) if labor.get("starts") != null else 0.0
 	return Transform3D(Basis(Vector3.UP, atan2(-x.z, x.x)), Vector3(xf.origin.x, y0, xf.origin.z))
 
 
@@ -592,7 +592,7 @@ func _neu_aufstellen(h: Dictionary) -> void:
 		return
 	labor.bew.stop()
 	labor.manual = Vector3.ZERO
-	labor.model.root_xf = lauf["aufstell"]
+	ki.m.root_xf = lauf["aufstell"]
 	labor.apply_pose("gerade", true)
 
 

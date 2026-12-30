@@ -8,9 +8,9 @@ extends Node
 ##     «kopf»: am Bildschirm «Fahren»: schieben = fahren, drehen = der Mover dreht. Der Kopf bewegt sich nur mit ALT (Nr. sim-60).
 ##   * Tasten (Nr. sim-55): drei Belegungen «ansicht», «laufroboter», «fahrzeug» (spacemouse_belegung.gd), sie wechseln von selbst. MENU kurz:
 ##     ausserhalb des Labors Ansicht / Fahren (Ausgeschaltetes übersprungen), im Labor Roboter / Ansicht. MENU lang: das Bild ein / aus.
-##   * Halten und die Kappe bewegen (stick()): ALT = Kopf und Stange, im Labor Blick und Kamera-Arm (Vierbeiner Pro) · CTRL = Fahren
-##     (Mover, Fahrzeug, Laufroboter) · SHIFT = Körper des Laufroboters. Loslassen = Ansicht, was fährt, bleibt stehen. Dafür muss
-##     «Kopf, Rover und Roboter steuern» an sein. Ohne CTRL oder SHIFT steuert die Kappe im Labor keinen Roboter (Nr. sim-39).
+##   * Halten und die Kappe bewegen (stick()): ALT = Kopf und Stange · CTRL = Fahren (Mover). Loslassen = Ansicht, was fährt, bleibt
+##     stehen. Dafür muss «Kopf, Rover und Roboter steuern» an sein. Im Labor (Nr. sim-67) fährt die Kappe ohne Taste, ALT = umschauen,
+##     CTRL = Blick und Kamera-Arm (Vierbeiner Pro), SHIFT = Körper; ohne diesen Schalter bewegt sie dort nur die Ansicht.
 ##   * spacemouse_bild.gd = das kleine Bild der Maus, spacemouse_fenster.gd = «Eigene Belegung».
 ##   * Kommt 0,5 s nichts vom Hilfsprogramm oder ist das Gerät weg: alles steht, wie losgelassen.
 ##   * Gruppe «SpaceMouse» in Mover › Controller: Zeile «Gerät erkannt» mit Live-Werten, Warnungen (Treiber, Mausrad), «Werte kopieren».
@@ -102,6 +102,7 @@ func _ready() -> void:
 	add_child(fenster)
 	var cl := CanvasLayer.new()
 	cl.layer = 69
+	cl.add_to_group("spiel_bleibt")                            # Nr. sim-66: bleibt auch in den Geschichten (kit_abenteuer.gd, maggie_spiel.gd)
 	add_child(cl)
 	bild = Bild.new()
 	bild.name = "spacemouse_bild"
@@ -454,24 +455,35 @@ func belegung() -> String:
 	return "fahrzeug" if l.fahrzeug() else "laufroboter"
 
 
+func _stick_labor(l) -> String:
+	"""Roboter-Labor (Nr. sim-67): die Kappe fährt ohne gehaltene Taste (schieben = fahren, drehen = lenken); ALT = umschauen,
+	CTRL = Blick und Kamera-Arm (Vierbeiner Pro, sonst auch fahren), SHIFT = Körper; mit MENU auf «Ansicht»: alles die Ansicht"""
+	var sehen := "ansicht" if main.sm_ansicht_an or main.sm_kopf_an else ""
+	if haelt("ALT") or not main.sm_kopf_an:
+		return sehen
+	if haelt("CTRL"):
+		return "blick" if l.pro() else "fahren"
+	if haelt("SHIFT") and not l.fahrzeug():
+		return "koerper"
+	return sehen if labor_ansicht else "fahren"
+
+
 func stick() -> String:
 	"""was die Kappe gerade bewegt: ansicht | blick | nur_kopf | fahren | koerper | «» = nichts"""
 	if not da() or not frei():
 		return ""
 	var l = labor()
+	if l != null:
+		return _stick_labor(l)
 	var h = hoehlen_roboter()
 	var was := aktiv()
 	if haelt("ALT") and h == null:
-		was = "nur_kopf" if l == null else ("blick" if l.pro() else "")
+		was = "nur_kopf"
 	elif haelt("CTRL"):
-		if l != null:
-			was = "fahren"
-		elif h != null:
+		if h != null:
 			was = "fahren" if h.get_parent() != null and str(main.explore.get_node("hoehle_labor").modus) == "fahren" else ""
 		else:
 			was = "fahren" if main.mover_on and not (main.explore != null and main.explore.person_on()) else ""
-	elif haelt("SHIFT") and l != null and not l.fahrzeug():
-		was = "koerper"
 	elif was == "kopf":                                        # mit MENU auf «Fahren»: wie CTRL gehalten (Nr. sim-60)
 		was = "fahren" if main.mover_on and not (main.explore != null and main.explore.person_on()) else ""
 	else:
@@ -497,7 +509,7 @@ func _tipp() -> void:
 		if not main.sm_kopf_an:
 			t = T.t("Dafür zuerst «Kopf, Rover und Roboter steuern» einschalten (Mover › Controller › SpaceMouse).")
 		elif haelt("ALT"):
-			t = T.t("Den Kamera-Blick gibt es nur beim Vierbeiner Pro.") if l != null else ""
+			t = ""
 		elif haelt("CTRL") and l == null and hoehlen_roboter() == null:
 			t = T.t("Zum Fahren zuerst den Mover einschalten.") if not main.mover_on else ""
 		elif shift:                                             # den Körper gibt es nur beim Laufroboter im Labor (Nr. sim-60)
@@ -518,7 +530,8 @@ func _wechsel_halten() -> void:
 	if l != null and l.steu != null:
 		if _stick == "fahren":
 			l.steu.out = Vector3.ZERO                           # (sonst liefe die weiche Rampe den Gang gleich wieder an)
-			l.stop_all()
+			if l.manual == Vector3.ZERO and l.bew.mode == "gang" and l.bew.goal == null:
+				l.stop_all()                                   # (nicht, was mit einer Taste läuft, und keinen Sprung)
 		elif _stick == "koerper" and _koerper_sm:
 			l.steu.koerper_aus()
 		if neu == "koerper":
@@ -553,7 +566,7 @@ func zurueck() -> void:
 		l.set_view("frei")
 		l.yaw = -35.0
 		l.pitch = 22.0
-		l.dist = 3.2 if l.fahrzeug() else 1.9
+		l.dist = 3.2 if l.ist_gross(l.variante) else 1.9
 		l.follow = true
 		l._paint_toggles()
 		return
@@ -634,7 +647,7 @@ func _ansicht(dt: float) -> void:
 			l.pitch = clampf(l.pitch - dreh.y * 70.0 * k, -5.0, 88.0)
 		if schub != Vector3.ZERO:                            # wie mit zwei Fingern: verschieben, vor / zurück = näher / weiter
 			var b: Basis = l.cam.global_transform.basis
-			l.target += (b.x * schub.x + b.y * schub.y) * l.dist * 0.9 * k
+			l.target += (b.x * schub.x + b.y * schub.y) * l.dist * l.model.g * 0.9 * k
 			if l.view == "oben":
 				l.target.y = maxf(l.target.y, 0.0)
 			l.dist = clampf(l.dist * exp(schub.z * 1.5 * k), 0.3, 25.0)
@@ -711,7 +724,7 @@ func _process(dt: float) -> void:
 				_stange(minf(dt, 0.1))
 	spiel.tick(minf(dt, 0.1))
 	_wechsel_halten()
-	bild.zeigen_ob(main.sm_bild_an and (main.spiel_anzeigen == "immer" or not preload("res://scripts/gamen.gd").weg(main)) and da() and (frei() or spiel.aktiv()))
+	bild.zeigen_ob(main.sm_bild_an and not spiel.film() and da() and (frei() or spiel.aktiv()))
 	if _hinweis != null and _hinweis.visible:
 		_hinweis.reset_size()                                 # die Höhe steht erst fest, wenn der Text umgebrochen ist
 		if t > _hinweis_bis:
@@ -755,7 +768,8 @@ func zeigen(text: String, s: float) -> void:
 		return
 	if _hinweis == null:
 		var cl := CanvasLayer.new()
-		cl.layer = 70
+		cl.layer = 119                                         # (Nr. sim-66: auch über den Geschichten, sonst sähe man «Bild ein / aus» dort nicht)
+		cl.add_to_group("spiel_bleibt")
 		add_child(cl)
 		_hinweis = PanelContainer.new()
 		_hinweis.name = "spacemouse_hinweis"

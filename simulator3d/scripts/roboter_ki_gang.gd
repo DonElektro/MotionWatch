@@ -173,22 +173,21 @@ func sehen() -> Dictionary:
 	var lat := Vector3.UP.cross(fwd)              # + = links
 	var head := _kopf()
 	var ref := _boden_ref()
-	var space := _space()
 	for r in range(NX):
 		for c in range(NZ):
 			var p := head + fwd * ((r + 0.5) * ZELLE) + lat * (BREITE * 0.5 - (c + 0.5) * ZELLE)
 			var y := LEER
 			var dk := 0.0
-			if space != null:
-				var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(p.x, ref + 0.6, p.z), Vector3(p.x, ref - 0.6, p.z), m.LAYER_GELAENDE))
+			if m.is_inside_tree():
+				var hit: Dictionary = m.strahl(Vector3(p.x, ref + 0.6, p.z), Vector3(p.x, ref - 0.6, p.z))
 				if not hit.is_empty():
 					y = (hit["position"] as Vector3).y - ref
 					if y > 0.06:                  # high: air below? (a beam) - from inside a body the ray sees nothing
 						var top: float = (hit["position"] as Vector3).y
-						var h2 := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(p.x, top - 0.004, p.z), Vector3(p.x, ref - 0.6, p.z), m.LAYER_GELAENDE))
+						var h2: Dictionary = m.strahl(Vector3(p.x, top - 0.004, p.z), Vector3(p.x, ref - 0.6, p.z))
 						if not h2.is_empty():
 							var g2: float = (h2["position"] as Vector3).y
-							var h3 := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(p.x, g2 + 0.004, p.z), Vector3(p.x, top, p.z), m.LAYER_GELAENDE))
+							var h3: Dictionary = m.strahl(Vector3(p.x, g2 + 0.004, p.z), Vector3(p.x, top, p.z))
 							if not h3.is_empty() and (h3["position"] as Vector3).y - g2 > 0.05:
 								dk = (h3["position"] as Vector3).y - g2
 								y = g2 - ref
@@ -745,17 +744,9 @@ func _kopf() -> Vector3:
 	return o + _vorne() * (m.pitch_len() * 0.5)
 
 
-func _space() -> PhysicsDirectSpaceState3D:
-	var w3: World3D = m.get_world_3d() if m.is_inside_tree() else null
-	return w3.direct_space_state if w3 != null else null
-
-
 func _boden(p: Vector3, span: float) -> float:
 	"""ground height under p (ray from p.y + span down 2 × span), LEER if nothing"""
-	var sp := _space()
-	if sp == null:
-		return LEER
-	var hit := sp.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(p.x, p.y + span, p.z), Vector3(p.x, p.y - span, p.z), m.LAYER_GELAENDE))
+	var hit: Dictionary = m.strahl(Vector3(p.x, p.y + span, p.z), Vector3(p.x, p.y - span, p.z))
 	return float((hit["position"] as Vector3).y) if not hit.is_empty() else LEER
 
 

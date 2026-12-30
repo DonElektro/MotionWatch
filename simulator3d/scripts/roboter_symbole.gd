@@ -58,6 +58,12 @@ const SYM := {
 		+ "<circle cx=\"12\" cy=\"10\" r=\"1.8\" F/><circle cx=\"19\" cy=\"7\" r=\"1.8\" F/>"
 		+ "<path d=\"M5 5L12 3.5L19 7L12 10L5 12M5 5L12 10M5 12L12 3.5\" stroke-width=\"1.1\"/>"
 		+ "<path d=\"M8 21L10 15.5M16 21L14 15.5\"/><path d=\"M9 15.5H15\" stroke-width=\"2.4\"/>",
+	# ---- Grösse, Power-Mode, Springen (Nr. sim-67): der Roboter vor dem grössten Umriss, Blitz, Bogen über den Boden ----------
+	"groesse_1": "<rect x=\"3\" y=\"14.5\" width=\"6\" height=\"2.6\" rx=\"1\"/><path d=\"M4.2 17.1V20.5M7.8 17.1V20.5\"/><path d=\"M2 3.5H22V20.5\" stroke-width=\"1\" stroke-dasharray=\"1.6 1.8\"/>{boden}",
+	"groesse_2": "<rect x=\"3\" y=\"9.5\" width=\"11\" height=\"4\" rx=\"1.3\"/><path d=\"M5 13.5V20.5M12 13.5V20.5\"/><path d=\"M2 3.5H22V20.5\" stroke-width=\"1\" stroke-dasharray=\"1.6 1.8\"/>{boden}",
+	"groesse_4": "<rect x=\"2.5\" y=\"3.5\" width=\"19\" height=\"7\" rx=\"1.8\" stroke-width=\"2.4\"/><path d=\"M5.5 10.5V20.5M18.5 10.5V20.5\" stroke-width=\"2.4\"/>{boden}",
+	"power": "<path d=\"M13.5 2.5L5.5 13.5H11.5L10 21.5L18.5 10H12.5Z\" stroke-width=\"2\"/>",
+	"sprung": "<rect x=\"8\" y=\"5\" width=\"9\" height=\"3.2\" rx=\"1.2\"/><path d=\"M9.5 8.2L7 11M15.5 8.2L18 11\"/><path d=\"M2.5 19C5 9.5 9 13 12 13S19.5 11 21.5 18\" stroke-width=\"1.1\" stroke-dasharray=\"1.6 1.8\"/><path d=\"M19.6 16.6L21.6 18.4L22.8 16\" stroke-width=\"1.3\"/>{boden}",
 	# ---- Ring --------------------------------------------------------------------------------------------------------------
 	"ring": "<path d=\"M12 4L17.7 6.3L20 12L17.7 17.7L12 20L6.3 17.7L4 12L6.3 6.3Z\" stroke-width=\"2.8\"/>"
 		+ "<path d=\"M12 4V1.5M20 12H22.5M12 20V22.5M4 12H1.5\" stroke-width=\"1.3\"/>",
@@ -92,6 +98,12 @@ const SYM := {
 		+ "<path d=\"M11.5 19V12M9 14.5L11.5 12L14 14.5\" stroke-width=\"1.5\"/>",
 	"winken": "<rect x=\"2.5\" y=\"10\" width=\"13\" height=\"4\" rx=\"1.6\"/><path d=\"M4.5 14L4 20.5M11 14L11.5 20.5M15 11L19 8L18 3.5\"/>{boden}"
 		+ "<path d=\"M20.5 2.5A3 3 0 0 1 21.5 5.5M15.5 5.5A3 3 0 0 1 15.3 2.5\" stroke-width=\"1.2\"/>",
+	# Robi (Nr. robi-1), Mensch-Form von der Seite / von vorne; Stösse: Pfeil gegen den Rumpf
+	"umschauen": "<circle cx=\"12\" cy=\"9\" r=\"4.5\"/><circle cx=\"12\" cy=\"9\" r=\"1.5\" F/><path d=\"M12 13.5V18M7 21C8 18.6 16 18.6 17 21\"/><path d=\"M5.5 5L2.5 8L5.5 11M18.5 5L21.5 8L18.5 11\" stroke-width=\"1.5\"/>",
+	"stoss_vorne": "<circle cx=\"8\" cy=\"4.5\" r=\"2.2\" F/><path d=\"M8 7.5V14L5.5 20.5M8 14L11 20.5\"/><path d=\"M21.5 10.5H12.5M15.5 7.5L12.5 10.5L15.5 13.5\" stroke-width=\"1.7\"/>",
+	"stoss_hinten": "<circle cx=\"16\" cy=\"4.5\" r=\"2.2\" F/><path d=\"M16 7.5V14L13 20.5M16 14L18.5 20.5\"/><path d=\"M2.5 10.5H11.5M8.5 7.5L11.5 10.5L8.5 13.5\" stroke-width=\"1.7\"/>",
+	"stoss_links": "<circle cx=\"16\" cy=\"4.5\" r=\"2.2\" F/><path d=\"M16 7.5V14M13 9V13.5M19 9V13.5M14.5 14V20.5M17.5 14V20.5\"/><path d=\"M2 10.5H10M7 7.5L10 10.5L7 13.5\" stroke-width=\"1.7\"/>",
+	"stoss_rechts": "<circle cx=\"8\" cy=\"4.5\" r=\"2.2\" F/><path d=\"M8 7.5V14M5 9V13.5M11 9V13.5M6.5 14V20.5M9.5 14V20.5\"/><path d=\"M22 10.5H14M17 7.5L14 10.5L17 13.5\" stroke-width=\"1.7\"/>",
 	"knie_vorne": "<rect x=\"3\" y=\"6\" width=\"13\" height=\"4\" rx=\"1.6\" F/><path d=\"M14 10L18 15L14 20.5\" stroke-width=\"2\"/><path d=\"M14 10L10 15L14 20.5\" stroke-width=\"1.2\" opacity=\".55\"/><path d=\"M5 10V20.5\" stroke-width=\"1.2\"/>{boden}",
 	"knie_hinten": "<rect x=\"8\" y=\"6\" width=\"13\" height=\"4\" rx=\"1.6\" F/><path d=\"M10 10L6 15L10 20.5\" stroke-width=\"2\"/><path d=\"M10 10L14 15L10 20.5\" stroke-width=\"1.2\" opacity=\".55\"/><path d=\"M19 10V20.5\" stroke-width=\"1.2\"/>{boden}",
 	"drehen": "<rect x=\"5\" y=\"9.5\" width=\"14\" height=\"5\" rx=\"1.6\" F/><path d=\"M3.5 7.5A9.5 9.5 0 0 1 19.5 5.5\" stroke-width=\"1.7\"/><path d=\"M20 2.2V6H16.2\" stroke-width=\"1.7\"/>"
@@ -285,6 +297,9 @@ static func _modell(id: String) -> String:
 	if id == "kp":                                      # Vierbeiner Pro (23.12.2026), from the side like its sketch: knees out, camera arm
 		return "<rect x=\"3.5\" y=\"8\" width=\"13\" height=\"4.4\" rx=\"1.2\" F/><path d=\"M5.2 12L2.8 16L5.2 20M14.8 12L17.2 16L14.8 20\" stroke-width=\"1.7\"/>" \
 				+ "<path d=\"M3.6 20.8H6.8M13.2 20.8H16.4\" stroke-width=\"1.6\"/><path d=\"M16.5 9.6L18.8 5.4L20.4 4\" stroke-width=\"1.3\"/><rect x=\"19.8\" y=\"2.2\" width=\"3.4\" height=\"2.8\" rx=\"0.7\" F/>"
+	if id == "robi":                                    # Robi, walking to the right: head, trunk with backpack, arms, legs
+		return "<circle cx=\"13\" cy=\"3.8\" r=\"2.2\" F/><rect x=\"10.8\" y=\"6.8\" width=\"4.2\" height=\"7\" rx=\"1.4\" F/><rect x=\"6.6\" y=\"7.2\" width=\"3.2\" height=\"5.6\" rx=\"1\" stroke-width=\"1.3\"/>" \
+				+ "<path d=\"M12.4 14L9.8 17.4L7.8 21M13.4 14L15.8 17.2L16.2 21H18.4M7.8 21H9.6\" stroke-width=\"1.8\"/><path d=\"M14.8 8L17.6 10.6L19.4 9.4\" stroke-width=\"1.5\"/>"
 	var legs := 3 if id in ["k6", "sechs"] else 2
 	out += "<rect x=\"4\" y=\"9\" width=\"13\" height=\"6\" rx=\"2\" F/><rect x=\"17.5\" y=\"9.8\" width=\"4\" height=\"4.4\" rx=\"1.2\"/>"
 	for i in legs:

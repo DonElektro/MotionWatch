@@ -382,7 +382,7 @@ FAV_JS = r"""<script>
   const PAGEKEY = () => window.MS_PAGE || "";
   function rowStars() {
     if (!PAGEKEY() || PAGEKEY() === "live") return;             // Live: only the long press on the quick tiles
-    document.querySelectorAll("#ms-list .mi").forEach(r => {
+    document.querySelectorAll("#ms-list .mi[data-ms]").forEach(r => {
       let b = r.querySelector(":scope > .fv-star");
       if (!b) { const k = "row:" + PAGEKEY() + ":" + r.dataset.ms;
         b = starBtn({k, get l() { return (r.querySelector("b") || {}).textContent || ""; }, get i() { return (r.querySelector("i") || {}).textContent || ""; }});

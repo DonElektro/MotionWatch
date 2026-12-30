@@ -6,14 +6,14 @@ Lagen. Schlüssel = Dateiname in `klang/stimmen/`.
 
 | Figur | Dialog | Hinweise, Fotos, Code | zusammen |
 |---|---|---|---|
-| figur | 98 | 26 | 124 |
-| blinki | 66 | 133 | 199 |
+| figur | 119 | 32 | 151 |
+| blinki | 86 | 172 | 258 |
 | toni | 7 | 0 | 7 |
-| maggie | 9 | 1 | 10 |
-| lia | 1 | 20 | 21 |
+| maggie | 14 | 1 | 15 |
+| lia | 1 | 37 | 38 |
 | erzaehler | 0 | 0 | 0 |
 | grossvater | 0 | 0 | 0 |
-| **alle** | 181 | 180 | 361 |
+| **alle** | 227 | 242 | 469 |
 
 ## Kapitel 1
 
@@ -396,6 +396,119 @@ Lagen. Schlüssel = Dateiname in `klang/stimmen/`.
 | lia | Code | Links oder rechts? Sag an, ich schiebe! | ja | `79a31502a64a` |
 | blinki | Code | Der lose Stein muss nach links, dann stehen alle drei in einer Linie. | ja | `9f89f4dd4b6b` |
 | blinki | Code | Der lose Stein muss nach rechts, dann stehen alle drei in einer Linie. | ja | `1289f0b4d345` |
+
+## Kapitel 8
+
+| Figur | Art | Text | Stimme | Schlüssel |
+|---|---|---|---|---|
+| blinki | Foto | Eine Hütte. Drei Schritte lang, zwei breit. Wer hier schlief, hatte wenig dabei und viele Tiere. | ja | `b523b66be746` |
+| blinki | Foto | Murmeltiere. Eines pfeift, die anderen verschwinden. So ein Alarmsystem hätte ich auch gern. | ja | `742dbbcbf417` |
+| blinki | Foto | Diese Steine wachsen vielleicht einen Finger breit in tausend Jahren. Ich mache das Foto lieber heute. | ja | `e5b877731a86` |
+| blinki | Foto | Spannweite: fast drei Meter. Er frisst Knochen. Unsere interessieren ihn nicht. Ich habe nachgeschaut. | ja | `d45574d372ea` |
+| blinki | Foto | Ein Feuersalamander. Er hat es nicht eilig. Er hat es noch nie eilig gehabt. | ja | `5cef4b871680` |
+| blinki | Foto | Hände, grosse und ganz kleine. Die Hirten waren nicht allein hier. Sie hatten ihre Kinder dabei. | ja | `8fc123d6c954` |
+| blinki | Foto | Wasser, Sonne, richtiger Winkel. Ich könnte es erklären. Ich lasse es. | ja | `41b63284c705` |
+| lia | Hinweis | Er dreht sich! Halt dagegen! | ja | `d02ef576a0ae` |
+| lia | Hinweis | Noch einmal! Andere Seite! | ja | `e1e7714748c8` |
+| blinki | Hinweis | Halbzeit. Bitte nicht feiern. | ja | `92cb89e83562` |
+| blinki | Hinweis | Nichts passiert. Das Moos da unten ist weich. Noch einmal. | ja | `4520d19c1f92` |
+| figur | Hinweis | Der Rand! Er bricht! | ja | `1fd352d2c0d0` · `35d20748bb0e` |
+| blinki | Hinweis | Fels voraus! | ja | `e3f9a6454db0` |
+| lia | Hinweis | Nach links! | ja | `448e8dda256c` |
+| lia | Hinweis | Nach rechts! | ja | `817edc93d7e3` |
+| figur | Hinweis | Autsch! Weiter, weiter! | ja | `f60a9e680f83` · `479c1a59acaa` |
+| figur | Hinweis | Ganz ruhig, Maggie. Ich bin ja da. | ja | `d999c97692fb` · `b23d8b536409` |
+| lia | Hinweis | Langsam. Sie schaut dir zu. | ja | `30b22ffc52ed` |
+| blinki | Hinweis | Zu schnell. Bleib kurz stehen, bis sie wieder ruhig ist. | ja | `f990f454f529` |
+| lia | Hinweis | Spring, Maggie! Ich fange dich! | ja | `07a2cbc5a6d9` |
+| lia | Hinweis | Hab sie! | ja | `a279d81b6a50` |
+| figur | Hinweis | Ein Kreis. Sonst nichts. | ja | `3552625cfab4` · `29ae4ed1b4f4` |
+| figur | Hinweis | Drei Punkte, dicht beisammen. | ja | `36a55a7f0a38` · `b96bc1ffebb3` |
+| figur | Hinweis | Ein Strich. Er zeigt nach oben. | ja | `1273d00885f4` · `0e157fd8ed71` |
+| lia | Hinweis | Es knirscht, aber es geht nicht auf. Einer steht noch falsch. | ja | `690c421a78d6` |
+| lia | Hinweis | Der Griff bröckelt! Weiter! | ja | `e28e270537c5` |
+| lia | Hinweis | Hier hält es. Kurz durchatmen. | ja | `250cfdd224c6` |
+| lia | Hinweis | Nicht warten! Der nächste! | ja | `7c92f1779dc6` |
+| blinki | Hinweis | Noch zwei Griffe. Oder einer und Glück. | ja | `80817eaa535f` |
+| lia | Hinweis | Das Seil hält. Kurz schütteln, dann noch einmal. | ja | `e13f8c5bb5c4` |
+| lia | Hinweis | Sie bricht! Renn! | ja | `611e016d3b1c` |
+| lia | Hinweis | Spring! | ja | `30cd673d721d` |
+| lia | Hinweis | Nicht umdrehen! Renn! | ja | `87c992cf9bee` |
+| blinki | Hinweis | Schneller wäre jetzt gut. | ja | `c9f765611a59` |
+| lia | Hinweis | Meine Hand! Nimm meine Hand! | ja | `080fcaaeddbe` |
+| lia | Hinweis | Ich habe dich. | ja | `59b9c237320d` |
+| blinki | Hinweis | Das zählt nicht. Noch einmal, mit mehr Anlauf. | ja | `a95d3a2864e6` |
+| figur | Dialog | Maggie hat geschlafen. Auf meinen Füssen. | ja | `746908ca414f` · `44f90c5789a0` |
+| blinki | Dialog | Zehn nach acht. Kein Wind, keine Wolke. Ich habe nichts zu beanstanden. Das ist neu. | ja | `21fac260a48f` |
+| blinki | Hinweis | Das Zeichen ist noch da, wo wir es gestern gelassen haben. Davor: Aktion. | ja | `579ce1559b9e` |
+| figur | Dialog | Kreis, drei Punkte, Strich. Und der Strich zeigt nach Norden. | ja | `2f1ad4e56b65` · `300a97bf96bb` |
+| blinki | Dialog | Auf meiner Karte ist dort Fels. Meine Karte und ich müssen einmal reden. | ja | `753836e553df` |
+| blinki | Hinweis | Rechts neben dem Zeichen. Es ist schmal, aber es ist offen. | ja | `840477cd60d0` |
+| figur | Dialog | Mein {bezug} hätte jetzt den Hut geradegerückt und wäre losgegangen. | ja | `fbf7384bc23a` · `83ece6d1652d` · `a81310055e7a` · `cb1b00667500` |
+| blinki | Hinweis | Wer hier trödelt, sieht mehr. Links und rechts nachschauen lohnt sich. | ja | `15cc18de06e6` |
+| figur | Dialog | Dann waren hier einmal Hirten. | ja | `391677315ba5` · `35976e26ba3f` |
+| blinki | Dialog | Die Flechten auf den Steinen wachsen einen Millimeter im Jahr. Höchstens. Ich rechne. Oh. Das ist sehr lange her. | ja | `89ea17a3b3ec` |
+| blinki | Hinweis | Einer der Steine ist glatter als die anderen. Davor: Aktion. | ja | `9617bf2aa120` |
+| figur | Dialog | Dieselbe Hand wie unten am Rastplatz. Oder dieselbe Schule. | ja | `407b1e2623c5` · `e43b32974004` |
+| blinki | Dialog | Das ist die Sonne. Vermutlich. | ja | `639923fe29de` |
+| blinki | Hinweis | Es wird kühler und es rauscht von unten. Von unten ist selten gut. | ja | `7cf2e3fba189` |
+| blinki | Dialog | Er hält. Er hält nur nicht still. | ja | `546df0456421` |
+| maggie | Dialog | (Maggie stellt eine Pfote auf den Stamm. Und nimmt sie wieder weg.) | bleibt stumm |  |
+| figur | Dialog | Drüben. Meine Knie sind noch unterwegs. | ja | `f360414c79a1` · `78ba9cd63b89` |
+| blinki | Hinweis | Das Tal macht wieder einen Knick. Es scheint das zu mögen. | ja | `f5024575c95d` |
+| blinki | Dialog | Im Berg: Kristalle, und Tropfen, die genau in den Kragen fallen. Auf der Wiese: Sonne und Schmetterlinge. Beides endet am gleichen Ort. | ja | `e503d4f85601` |
+| blinki | Hinweis | In der Höhle geht die Lampe von selbst an. Auf der Wiese von selbst die Sonne. | ja | `f9e8fea554ef` |
+| figur | Dialog | Vielleicht gerade darum. Gras, Wasser, Sonne. Und niemand, der einen findet. | ja | `9b0085b9e6a2` · `51f624cab71e` |
+| blinki | Dialog | Mich findet hier auch niemand. Kompliment an die Hirten. | ja | `9cc80ec54a01` |
+| figur | Dialog | Mein {bezug} hätte sich gut mit ihnen verstanden. | ja | `5ed22a96dc1a` · `dc4144a0cff7` · `95d6f9d92a60` · `799a05d39c6b` |
+| blinki | Hinweis | Vorne ist viel Himmel. Das heisst meistens: wenig Boden. | ja | `2747af089a3d` |
+| maggie | Dialog | (Maggie bleibt zurück und knurrt den Boden an.) | bleibt stumm |  |
+| blinki | Dialog | Ich höre ein Knacken. Es ist nicht der Hund. | ja | `9e0f0b52b1f3` |
+| blinki | Hinweis | Links und rechts lenken. Bremsen ist nicht vorgesehen. | ja | `8ab9f185afd9` |
+| figur | Dialog | Alles dran. Wo ist Maggie? | ja | `5f26d7b6f368` · `202c0815f5f3` |
+| blinki | Dialog | Weiter hinten, weiter oben. Sie klingt gesund. Und ziemlich vorwurfsvoll. | ja | `5c17a969fb79` |
+| blinki | Hinweis | Sie bellt weiter vorne, oben an der Wand. Immer dem Tal nach. | ja | `97a46d666a5d` |
+| figur | Dialog | Ich hole sie. | ja | `06d4714ec005` · `43b49d6e3aeb` |
+| blinki | Dialog | Puls Maggie: hoch. Puls aller anderen: höher. | ja | `1a536ea7c548` |
+| blinki | Hinweis | Der Fels hat unten eine helle Kante. Davor: Aktion. | ja | `a602cf5838cb` |
+| blinki | Hinweis | Schritt für Schritt. Wird sie unruhig, bleib stehen und warte. | ja | `6c6e90796407` |
+| figur | Dialog | Maggie. Nächstes Mal rutschst du mit uns. | ja | `afec3ff16bec` · `53875bb13afc` |
+| maggie | Dialog | (Maggie wedelt. Dann schüttelt sie den ganzen Schreck aus dem Fell.) | bleibt stumm |  |
+| blinki | Dialog | Alle da, alle ganz. Ich habe zweimal gezählt. | ja | `fc7211dbf0a6` |
+| blinki | Hinweis | Maggie geht jetzt genau neben dir. Zufall ist das nicht. | ja | `4404eba73275` |
+| figur | Dialog | Und hier ist wieder etwas in den Fels geritzt. Bestimmt nicht zum letzten Mal. | ja | `e27e0aff8207` · `2133f6deb41f` |
+| blinki | Dialog | Der Pfad: trocken, mit Aussicht. Der Bach: nass, mit Geräusch. Ich bin im Rucksack und enthalte mich. | ja | `a161f8267346` |
+| blinki | Hinweis | Ein Zeichen vor der Gabelung, eines zwischen den Wegen, eines dahinter. Davor: Aktion. | ja | `3444ea5ded53` |
+| blinki | Hinweis | Am Tor stehen drei Drehsteine. Dreh jeden, bis er zeigt, was du unterwegs gelesen hast: Kreis, Punkte, Strich. | ja | `22cf32fa7025` |
+| figur | Dialog | Kreis, Punkte, Strich. Immer in dieser Reihenfolge. | ja | `fdcc79495b7c` · `d6d77cea49eb` |
+| blinki | Dialog | Ohne Postleitzahl. Das macht die Zustellung schwierig. | ja | `e17974dea4df` |
+| blinki | Hinweis | Es ist offen. Man darf hindurch. | ja | `5425821f3e04` |
+| blinki | Hinweis | Vorne steht Fels quer im Tal. Schon wieder. Dieses Tal hat ein Hobby. | ja | `3b63e6b2242b` |
+| blinki | Dialog | Ich empfehle Tempo. Das tue ich sonst nie. | ja | `fda50c99cae5` |
+| blinki | Hinweis | Kleine Steine rieseln? Dann ist der Griff gleich weg. Weiter zum nächsten. | ja | `dbfc77db1f80` |
+| blinki | Dialog | Griffe vorher: neun. Griffe jetzt: Ansichtssache. | ja | `f01c277f3789` |
+| figur | Dialog | Damals gab es bestimmt noch einen Weg. Der liegt jetzt unten in Stücken. | ja | `30af39a45422` · `d110da8a8abc` |
+| blinki | Hinweis | Wasser in der Luft, Sonne dahinter. Wer jetzt um die Ecke schaut, wird belohnt. | ja | `70f406e13e16` |
+| blinki | Dialog | Ich sehe Risse. Kleine. Ich sehe viele kleine. | ja | `78fac14e8036` |
+| figur | Dialog | Und wenn sie nicht hält? | ja | `53baadc53b35` · `b48556a51aff` |
+| blinki | Hinweis | Einfach losgehen. Und dann auf keinen Fall stehen bleiben. | ja | `c80229c3bac5` |
+| figur | Dialog | Du hast nicht losgelassen. | ja | `af7fe80605c3` · `1014b0585f1d` |
+| maggie | Dialog | (Maggie drängt sich zwischen euch beide und bleibt dort sitzen.) | bleibt stumm |  |
+| blinki | Dialog | Der Heimweg wird ein anderer. Darüber reden wir, wenn mein Puls wieder null ist. | ja | `71aff638b462` |
+| blinki | Hinweis | Die Wände kommen näher zusammen. Hier hört das Tal auf. Oder fängt etwas an. | ja | `8b645a45c191` |
+| blinki | Dialog | Ich flüstere bereits. | ja | `e1fcd5511141` |
+| blinki | Hinweis | Dort, wo das Licht hinfällt. Davor: Aktion. | ja | `948b3185bf9e` |
+| figur | Dialog | Hier sind Berge um den Kreis gezeichnet. Der Kreis ist ein Tal. | ja | `82f1ea1b6699` · `6d7cc71e42cc` |
+| figur | Dialog | Dann ist der Strich der Weg. Er sagt: Hier geht es weiter. | ja | `1fc11c81138e` · `05b5de2cc40c` |
+| blinki | Dialog | Ein Wegweiser. Ich habe drei Tage lang nach etwas Komplizierterem gesucht. | ja | `d513d0986302` |
+| figur | Dialog | «Vielleicht verstehst du es», hat mein {bezug} geschrieben. Jetzt verstehe ich es. | ja | `cb52a92fbe75` · `83976f425385` · `0bfda4921d5c` · `1d5d79670d4d` |
+| blinki | Hinweis | Hinten in der Höhle, an der glatten Wand. Davor: Aktion. | ja | `6caf01e8b2b7` |
+| figur | Dialog | Und da ist noch ein Kreis. Und dort. Und dort drüben auch. | ja | `82a81169661c` · `4305ffc00d7f` |
+| blinki | Dialog | Versteckte Täler auf dieser Karte: mehrere. Auf meiner: keines. Ich brauche eine neue Karte. | ja | `4aea31a09998` |
+| figur | Dialog | Heute keines mehr. Heute schauen wir nur. | ja | `47ec69dc03c1` · `30120b2f1f67` |
+| maggie | Dialog | (Maggie steht im Lichtfleck und macht die Augen zu.) | bleibt stumm |  |
+| blinki | Code | Drei Steine, drei Zeichen. Links der Kreis, in der Mitte die Punkte, rechts der Strich. | ja | `f18b5c6f8765` |
+| blinki | Code | Jedes Zeichen kommt genau einmal vor. Unterwegs sind sie in den Fels geritzt, der Reihe nach. | ja | `8e0e6d637fc9` |
 
 ## In allen Kapiteln (gemeinsamer Code)
 

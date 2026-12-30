@@ -496,6 +496,18 @@ MEHR SPIEL (ab 3D-3.25) – alles einzeln ein- und ausschaltbar (Spiel → Extra
 - 🏆 Rangliste des Abends über alle Runden, mit Rekorden; am nächsten Tag beginnt sie neu.
 - 🎯 Handicap für geübte Spieler (in MoveEye einstellbar, oder automatisch für den Ersten der Rangliste).
 
+NEU IN 3.154.0
+3.154.0: Neu im Roboter-Labor: Robi, ein 1,8 m grosser Zweibeiner. Er hält sich selbst im Gleichgewicht, geht über Stufen und Kies, fängt Stösse auf und steht nach einem Sturz wieder auf.
+So testest du: Roboter-Labor öffnen, Modell «Robi (Zweibeiner)», mit W / A / S / D gehen und Q / E drehen → «Gleichgewicht», «Von links»: Er fängt sich mit einem Schritt → «Vierbeiner Pro», «Power-Mode», vorwärts fahren und Taste 2: Er springt → «2 ×» und «4 ×» antippen.
+
+NEU IN 3.153.0
+3.153.0: Kapitel 8 «Das Tal der Hirten»: durch ein grünes Moostal nach Norden, über einen drehenden Stamm und eine Felsbrücke bis zu einer uralten Höhle.
+So testest du: Spielen → «Die Karte des Grossvaters» → Kapitel 8 antippen, dem Weg nach Norden folgen, rund 25 Min. → Am Baumstamm gegen das Kippen halten → Die Felsbrücke bricht hinter dir ein: rennen und springen.
+
+NEU IN 3.152.0
+3.152.0: Neuer Schalter «Tablet»: grössere Schrift, breitere Balken und Listen zum Wischen. Die SpaceMouse zeigt ihre Tasten jetzt auch in den Geschichten, ESC öffnet die Pause.
+So testest du: «MoveEye testen», in der Leiste ganz oben «Tablet» einschalten: Alles wird grösser → Mit dem Finger in einer Liste wischen, dann «Tablet» wieder ausschalten: alles wie vorher → Mit SpaceMouse: «Gamen», Grossvater starten. Links steht das Bild der Tasten, ESC öffnet die Pause.
+
 NEU IN 3.151.0
 3.151.0: Die Menüs im Bedienfeld öffnen als eigene Seiten, mit «Zurück» wie am Handy. Zuerst siehst du das Wichtigste, der Rest steht unter «Mehr».
 So testest du: «MoveEye testen», in der Leiste «Wetter» antippen: Es öffnet als eigene Seite → «Mehr Wetter», dann zweimal «Zurück» → In der Suche «wind» schreiben: Alle Treffer stehen da, × räumt sie weg.

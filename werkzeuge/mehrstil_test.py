@@ -32,7 +32,8 @@ import time
 import urllib.request
 
 # 639wl (4.96.0): the groups of rows in Einstellungen are folds (closed at first) - this test needs the rows visible
-LK_AUF = ("addEventListener('DOMContentLoaded', () => { const f = () => document.querySelectorAll('#ms-list details.lkm:not([open])').forEach(d => { d.open = true; });"
+LK_AUF = ("addEventListener('DOMContentLoaded', () => { const f = () => { document.querySelectorAll('#ms-list details.lkm:not([open])').forEach(d => { d.open = true; });"
+          " document.querySelectorAll('#ms-list .ms-aus[aria-expanded=false]').forEach(h => h.click()); };"   # 639zzzg: the drawer «Ausgeschaltet» of each group
           " f(); new MutationObserver(f).observe(document.body, {childList: true, subtree: true}); })")
 
 HIER = os.path.dirname(os.path.abspath(__file__))
@@ -57,19 +58,23 @@ FLIPS = [
     ("settings", "sec:Rain", "set", "rain_auto", [(False, r"^aus$"), (True, r"^automatisch$")]),
     ("settings", "sec:Wind", "set", "wind_auto", [(False, r"^aus$"), (True, r"^automatisch$")]),
     ("settings", "sec:Auto-tune", "set", "auto_tune", [(False, r"^aus$"), (True, r"^an$")]),
-    ("settings", "sec:Clap switch", "set", "clap_on", [(True, r"^an$"), (False, r"^aus$")]),
-    ("settings", "sec:Wake-up alarm", "set", "wake_on", [(True, r"^an$"), (False, r"^aus$")]),
+    ("settings", "sec:Clap switch", "set", "clap_on", [(True, r"^kein Mikrofon$"), (False, r"^aus$")]),
+    ("settings", "sec:Wake-up alarm", "set", "wake_on", [(True, r"^kein Lautsprecher$"), (False, r"^aus$")]),
     ("settings", "sec:Power saving", "set", "eco_on", [(True, r"^(an|spart gerade)$"), (False, r"^aus$")]),
-    ("settings", "sec:Bless you", "set", "sneeze_on", [(True, r"^an$"), (False, r"^aus$")]),
+    ("settings", "sec:Bless you", "set", "sneeze_on", [(True, r"^kein Mikrofon$"), (False, r"^aus$")]),
     ("settings", "sec:Camera / Servos", "set", "track_person", [(False, r"^bereit$"), (True, r"^folgt Personen$")]),
     ("settings", "sec:AI detection", "set", "ai_enabled", [(False, r"^aus$"), (True, r"^(an|Modell fehlt)$")]),
-    ("settings", "sec:Storm warning", "set", "storm_on", [(False, r"^aus$"), (True, r"^(an|kein Fühler)$")]),
+    ("settings", "sec:Storm warning", "set", "storm_on", [(False, r"^aus$"), (True, r"^kein Fühler$")]),
     ("settings", "sec:Updates", "text", "update_mode", [("auto", r"^automatisch( · keine Quelle)?$"), ("off", r"^von Hand( · keine Quelle)?$"),
                                                          ("dev", r"^Entwickler( · keine Quelle)?$")]),
     # Menü-Umbau 06.12.2026: Hauptort der Aufnahme = Einstellungen › Aufnahme (bis 21.12.2026 Kamera & Kopf) (Schutz: nur «→ …», Zeile @sec:Recording, Prüfung unten)
     ("settings", "sec:Recording", "set", "record", [(False, r"^aus$"), (True, r"^an$")]),
     ("protect", "report", "set", "report_on", [(False, r"^aus$"), (True, r"^an$")]),
-    ("protect", "sec:Theft protection", "set", "tamper_on", [(False, r"^aus$"), (True, r"^an$")]),
+    # 29.12.2026 (moveeye-1): gelb = an, aber etwas fehlt (hier: kein Mikrofon, kein Lautsprecher, kein Fühler); «Anheben & Strom weg» ist erst aus,
+    # wenn alle drei Schalter aus sind (vorher zählte die Zeile nur tamper_on, das Fenster alle drei)
+    ("protect", "sec:Theft protection", "set", "tamper_motion", [(True, r"^kein Fühler$"), (False, r"^an$"), (False, r"^aus$")]),
+    ("protect", "sec:Theft protection", "set", "tamper_power", [(True, r"^kein Fühler$"), (True, r"^an$"), (False, r"^aus$")]),
+    ("protect", "sec:Theft protection", "set", "tamper_on", [(True, r"^kein Fühler$"), (False, r"^an$"), (False, r"^aus$")]),
     ("protect", "sec:Notifications", "set", "notify_on", [(False, r"^aus$"), (True, r"^(an|nicht eingerichtet|pausiert|Ruhezeit)$")]),
 ]
 # the rucksack key is put together (639zzy: the old name never as one text in the source)
@@ -81,7 +86,9 @@ ROWS = """() => { const L = document.getElementById('ms-list'); if (!L) return n
             rows: [...g.querySelectorAll('.mi')].filter(vis).map(m => ({id: m.dataset.ms, b: m.querySelector('b').textContent, small: (m.querySelector('small') || {}).textContent || '',
                    st: (m.querySelector('.ms-st') || {}).textContent || '', ar: !!m.querySelector('.ar')}))})),
           oldst: [...document.querySelectorAll('.mst')].filter(vis).map(e => e.textContent)}; }"""
-STATE_OF = """id => { const m = [...document.querySelectorAll('#ms-list .mi')].find(x => x.dataset.ms === id); return m && !m.hidden ? (m.querySelector('.ms-st') || {}).textContent : null; }"""
+# a row that lies in another one (Regen, Wind, Schwachlicht): the state its part of the window shows
+STATE_OF = """id => { if (['sec:Rain', 'sec:Wind', 'sec:Low light'].includes(id)) { const z = MS_ZUSTAND(id); return z ? z[0] : null; }
+  const m = [...document.querySelectorAll('#ms-list .mi')].find(x => x.dataset.ms === id); return m && !m.hidden ? (m.querySelector('.ms-st') || {}).textContent : null; }"""
 SWITCH_OF = """k => { try { const x = ctrl[k]; if (x && x.input) return x.type === 'bool' ? x.input.checked : x.input.value; } catch (e) {}
   const s = document.querySelector('select[data-key="' + k + '"]'); return s ? s.value : null; }"""
 
@@ -307,6 +314,7 @@ def teil_fenster(datei):
         ns["simple_hidden"] = lambda *x: False
         groups = [list(g) for g in ns["TK_GROUPS"] if ns["TK_GROUP_TAB"].get(g[0], "settings") == "settings"]
         inner = tkm.Frame()
+        a._ms_faecher_auf = {g[0] for g in groups}               # moveeye-4: what is off lies in the drawer of its group - all drawers open here
         pruef(a._ms_tk_rows(inner, "settings", groups) is True and len(a._ms_rows) >= 15, "Fenster: Einstellungen als Zeilen (%d)" % len(a._ms_rows))
         made = tkm.Button.__mro__[1].made
         names_ = {ns["tr"](g_[1]) for g_ in a._ms_groups}               # 4.97.1: the title stands in the head of the group card

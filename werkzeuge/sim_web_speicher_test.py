@@ -52,6 +52,9 @@ def teil1():
     ok(j1 != js and sp.MARKE_JS in j1 and all(n in j1 for _, n in sp.JS_ERSATZ), "index.js gepatcht (2 Stellen)")
     ok("alert(" in j1 and j1.index("mwContextLost") < j1.index("alert("), "alert nur noch als Rückfall nach mwContextLost")
     ok(sp.patch_js(j1) == j1, "zweiter Lauf ändert nichts")
+    import sim_web_paket as wp                              # 30.12.2026: Kapitel 8 gab 17 Dateien, das Paket liess sich nicht bauen
+    teile = -(-wp.MAX_DATEI // wp.TEIL)                     # so viele Teile hat das grösste erlaubte index.pck
+    ok(8 + teile <= wp.MAX_DATEIEN <= 16, "Browser-Paket: auch mit dem grössten index.pck höchstens 16 Dateien (%d)" % (8 + teile))
     for i, (alt, _) in enumerate(sp.JS_ERSATZ):
         ok(wirft(sp.patch_js, js.replace(alt, "")), "Stelle %d fehlt -> Abbruch" % i)
     html = "<body><canvas id=canvas></canvas>" + sp.SCRIPT_TAG + "<script>x</script></body>"

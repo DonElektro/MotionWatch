@@ -218,7 +218,7 @@ def fake_sim_zip(ordner, wasm_extra=b""):
              "index.js": "function locate(path){ if (path.endsWith('.audio.worklet.js')) {\n return `${loadPath}.audio.worklet.js`;\n} }\n"
                          + "".join(a for a, _ in sb.JS_ERSATZ) + "".join(a for a, _ in sim_web_speicher.JS_ERSATZ),
              "index.audio.worklet.js": "class W extends AudioWorkletProcessor{}", "index.wasm": b"\0asm\x01\0\0\0" + os.urandom(3000) + wasm_extra,
-             "index.pck": os.urandom(12000000 + 5000), "index.png": b"\x89PNG-boot", "index.icon.png": b"\x89PNG-icon", "index.apple-touch-icon.png": b"\x89PNG-apple"}
+             "index.pck": os.urandom(14000000 + 5000), "index.png": b"\x89PNG-boot", "index.icon.png": b"\x89PNG-icon", "index.apple-touch-icon.png": b"\x89PNG-apple"}
     for n, d in files.items():
         with open(os.path.join(ex, n), "wb") as f:
             f.write(d.encode() if isinstance(d, str) else d)
@@ -588,7 +588,7 @@ def lauf(datei, tmp):
        "index.html mit den Kapiteln schon beim Lauf davor hochgeladen (Sim 3.95.0 übernommen)")
     ix = W.files["index.html"].decode("utf-8")
     want = ns["hp_gv_kapitel"]("3.95.0")
-    ok(want == [1, 2, 3, 4, 5, 6] and ns["hp_gv_kapitel"]("3.127.0") == [n for n, _v in ns["HP_GV_KAPITEL"]] == want + [7] and all('href="Sim/?grossvater=1&amp;kapitel=%d"' % n in ix for n in want)
+    ok(want == [1, 2, 3, 4, 5, 6] and ns["hp_gv_kapitel"]("3.127.0") == want + [7] and ns["hp_gv_kapitel"]("3.153.0") == [n for n, _v in ns["HP_GV_KAPITEL"]] == want + [7, 8] and all('href="Sim/?grossvater=1&amp;kapitel=%d"' % n in ix for n in want)
        and "kapitel=%d" % (len(want) + 1) not in ix, f"Sim 3.95.0: Kapitel-Knöpfe {want} (Parameter «kapitel»)")
     ok(ns["hp_gv_kapitel"]("3.76.0") == [] and ns["hp_gv_kapitel"]("") == [], "Sim 3.76.0 (ohne «kapitel»): keine Kapitel-Knöpfe")
     ok('<a class="tile t-r" href="Sim/?roboter=1">' in ix and ix.count('class="tile t-') == 6 and "🤖 Roboter-Labor" in ix

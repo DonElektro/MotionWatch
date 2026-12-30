@@ -99,6 +99,10 @@ func set_goal(p: Vector3) -> void:
 	mode = "gang"
 
 
+func set_power(_on: bool) -> void:
+	pass                                               # (m.flott(): the model knows it)
+
+
 func start_ring() -> void:
 	pass
 
@@ -165,7 +169,7 @@ func step(_dt: float) -> void:
 	gang_now = gang
 	m.bremsen = not fahrt
 	m.brems_anteil = 1.0
-	var vmax := float(m.p["tempo_max"])
+	var vmax: float = float(m.p["tempo_max"]) * float(m.flott())
 	if bremse > 0.02 and m.tempo > BREMS_V:                # L2 while it rolls forward: brake, as hard as it is pressed
 		m.bremsen = true
 		m.brems_anteil = bremse

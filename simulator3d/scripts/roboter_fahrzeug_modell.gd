@@ -103,6 +103,7 @@ const WAND_K := 20000.0                # N/m: so hart ist der Reifen gegen eine 
 const WAND_SCHRITT := 0.174533         # rad (10°): Abstand der Strahlen im Fächer
 const WAND_FAECHER := [-1.483530, -1.308997, -1.134464, -0.959931, -0.785398, -0.610865, -0.436332, -0.261799, -0.087266, 0.087266, 0.261799, 0.436332,
 		0.610865, 0.785398, 0.959931]      # −85° … +55° gegen die Fahrtrichtung (unten = eine Kante fast unter dem Rad)
+const POWER_FLOTT := 1.7                 # Power-Mode: Höchsttempo × dies
 const KIPP_WARNUNG := 10.0             # °: darunter «Kippgefahr»
 const INNEN_MAX := 1.134464            # rad (65°): weiter schlägt das kurveninnere Rad nie ein (Auto-Lenkung)
 const LENK_TEMPO := 360.0              # °/s: Lenk-Servo
@@ -143,6 +144,7 @@ var _v_alt := Vector3.ZERO
 var _kopf_basis: Node3D = null
 var _mat_cache := {}
 var _netze := {}                       # (roboter_fahrzeug_form.gd: Netze, die sich die Räder teilen)
+var _bild_n: Node3D = null             # what one sees hangs here (at 1× the body itself, bigger: a node that is scaled)
 var wippen_knoten := []                # Mover: [[Hauptwippe, Bogie] links, rechts]
 
 
@@ -363,6 +365,7 @@ func clear() -> void:
 
 func build(at: Transform3D, _angles := {}) -> void:
 	clear()
+	g = groesse
 	bp = p.duplicate(true)
 	root_xf = at
 	vereinfacht = Quality.lite()
@@ -403,16 +406,27 @@ func build(at: Transform3D, _angles := {}) -> void:
 			ss.shape = sp
 			ss.position = feder_oben_lokal(i)
 			rb.add_child(ss)
+	_bild_n = rb
+	if g != 1.0:
+		for c in rb.get_children():
+			if c is CollisionShape3D:
+				(c as CollisionShape3D).position *= g
+				form_mal((c as CollisionShape3D).shape, g)
+		_bild_n = Node3D.new()
+		_bild_n.name = "bild"
+		_bild_n.scale = Vector3.ONE * g
+		rb.add_child(_bild_n)
 	_massen()
-	_bild_rumpf(rb, rm)
+	_bild_rumpf(_bild_n, rm)
 	for i in nr:
-		_bild_rad(rb, i)
-	_bild_kopf(rb)
+		_bild_rad(_bild_n, i)
+	_bild_kopf(_bild_n)
+	_ringe_bauen()
 	bodies.append({"rb": rb, "kind": "seg", "seg": 0, "side": 0, "off": Transform3D(), "mis": [], "col": FARBE["koerper"], "cs": cs})
 	seg_body = [0, 0]
-	total_mass = rb.mass
+	total_mass = rb.mass / pow(g, 3.0)
 	_kugel = SphereShape3D.new()
-	_kugel.radius = r()
+	_kugel.radius = r() * g
 	_q = PhysicsShapeQueryParameters3D.new()
 	_q.shape = _kugel
 	_q.collision_mask = LAYER_GELAENDE
@@ -477,15 +491,133 @@ func _massen() -> void:
 		var d: Vector3 = (t[1] as Vector3) - c
 		var m := float(t[0])
 		I += Vector3(m * (d.y * d.y + d.z * d.z), m * (d.x * d.x + d.z * d.z), m * (d.x * d.x + d.y * d.y))
-	chassis.mass = M
-	chassis.center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
-	chassis.center_of_mass = c
-	chassis.inertia = I
+	_massen_setzen(M, c, I)
 	total_mass = M
 
 
+func _massen_setzen(M: float, c: Vector3, I: Vector3) -> void:
+	chassis.mass = M * pow(g, 3.0)
+	chassis.center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
+	chassis.center_of_mass = c * g
+	chassis.inertia = I * pow(g, 5.0)
+
+
+# ---- Grösse 2× und 4× (Nr. sim-67): dieses Skript rechnet immer in den Massen des kleinen Fahrzeugs, siehe roboter_masse.gd ------
+class Strahlen:
+	## the questions to the physics of the world, in the measures of the small vehicle
+	var st: PhysicsDirectSpaceState3D
+	var g := 1.0
+
+	func intersect_ray(q: PhysicsRayQueryParameters3D) -> Dictionary:
+		if g == 1.0:
+			return st.intersect_ray(q)
+		var a := q.from
+		var b := q.to
+		q.from = a * g
+		q.to = b * g
+		var h := st.intersect_ray(q)
+		q.from = a
+		q.to = b
+		if not h.is_empty():
+			h["position"] = (h["position"] as Vector3) / g
+		return h
+
+	func _gross(q: PhysicsShapeQueryParameters3D, frage: Callable) -> Variant:
+		var x := q.transform
+		var m := q.motion
+		q.transform = Transform3D(x.basis, x.origin * g)
+		q.motion = m * g
+		var r = frage.call(q)
+		q.transform = x
+		q.motion = m
+		return r
+
+	func cast_motion(q: PhysicsShapeQueryParameters3D) -> PackedFloat32Array:
+		return st.cast_motion(q) if g == 1.0 else _gross(q, st.cast_motion)
+
+	func get_rest_info(q: PhysicsShapeQueryParameters3D) -> Dictionary:
+		if g == 1.0:
+			return st.get_rest_info(q)
+		var h: Dictionary = _gross(q, st.get_rest_info)
+		if not h.is_empty():
+			h["point"] = (h["point"] as Vector3) / g
+		return h
+
+
+func _strahlen() -> Strahlen:
+	var s := PhysicsServer3D.space_get_direct_state(space_rid) if space_rid.is_valid() else null
+	if s == null:
+		return null
+	var o := Strahlen.new()
+	o.st = s
+	o.g = g
+	return o
+
+
+func _xf() -> Transform3D:
+	var x := chassis.global_transform
+	return Transform3D(x.basis, x.origin / g)
+
+
+func _v() -> Vector3:
+	return chassis.linear_velocity / sqrt(g)
+
+
+func _om() -> Vector3:
+	return chassis.angular_velocity * sqrt(g)
+
+
+func _kraft(f: Vector3, wo: Vector3) -> void:
+	chassis.apply_force(f * pow(g, 3.0), wo * g)
+
+
+func _root() -> Transform3D:
+	return Transform3D(root_xf.basis, root_xf.origin / g)
+
+
+func masse_echt() -> float:
+	return total_mass * pow(g, 3.0)
+
+
+func tempo_echt() -> float:
+	return tempo * sqrt(g)
+
+
+func flott() -> float:
+	return POWER_FLOTT if power else 1.0
+
+
+func _ringe_bauen() -> void:
+	"""a ring on every hub that glows in the Power-Mode (built only when it is switched on)"""
+	_leucht = []
+	if not power:
+		return
+	for w in raeder:
+		if not (w["dreh"] is Node3D):
+			continue
+		for s in [-1.0, 1.0]:
+			var tm := TorusMesh.new()
+			tm.inner_radius = r() * 0.34
+			tm.outer_radius = r() * 0.42
+			tm.rings = 24
+			tm.ring_segments = 6
+			var mat := StandardMaterial3D.new()
+			mat.albedo_color = POWER_FARBE
+			mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			var mi := _mi(w["dreh"], tm, Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(0, 0, s * rad_b() * 0.52)), mat)
+			mi.add_to_group("power_ring")
+			_leucht.append(mi)
+
+
+func _leuchten() -> void:
+	if power and _leucht.is_empty():
+		_ringe_bauen()
+	for mi in _leucht:
+		(mi as MeshInstance3D).visible = power
+
+
 func traegheit() -> Vector3:
-	return chassis.inertia if chassis != null else Vector3.ZERO
+	return chassis.inertia / pow(g, 5.0) if chassis != null else Vector3.ZERO
 
 
 # ---- Bild ------------------------------------------------------------------------------------------------------------------
@@ -510,18 +642,18 @@ func _mi(parent: Node3D, mesh: Mesh, xf: Transform3D, mat: Material) -> MeshInst
 	return mi
 
 
-func _bild_rumpf(rb: RigidBody3D, rm: Vector3) -> void:
+func _bild_rumpf(rb: Node3D, rm: Vector3) -> void:
 	"""Karosserie, Ablage, Stossstange; Mover: dazu die Wippen (roboter_fahrzeug_form.gd, nur Bild)"""
 	BILD.rumpf(self, rb, rm)
 	if tab["wippen"]:
 		BILD.wippen(self, rb)
 
 
-func _bild_rad(rb: RigidBody3D, i: int) -> void:
+func _bild_rad(rb: Node3D, i: int) -> void:
 	BILD.rad(self, rb, i)
 
 
-func _bild_kopf(rb: RigidBody3D) -> void:
+func _bild_kopf(rb: Node3D) -> void:
 	"""Mast + MoveEye-Kopf (Gehäuse v7 grob wie am Gerät in der Szene; fehlt es: ein Kasten)"""
 	var mx := _mast_x()
 	var mast := float(bp["mast"])
@@ -622,7 +754,7 @@ func _stand_xf(ein: Array) -> Transform3D:
 			hinten += float(ein[i]) * 0.5
 	# (rest position of the wheels = RUHE_ANTEIL of the stroke: more compression = the body sits lower)
 	var nick := atan2(hinten - vorne, float(bp["radstand"])) if not tab["wippen"] else 0.0
-	var xf := root_xf * Transform3D(Basis(Vector3(0, 0, 1), nick), Vector3(0, h_mitte - (mittel - fw * RUHE_ANTEIL) + 0.001, 0))
+	var xf := _root() * Transform3D(Basis(Vector3(0, 0, 1), nick), Vector3(0, h_mitte - (mittel - fw * RUHE_ANTEIL) + 0.001, 0))
 	xf.basis = xf.basis.orthonormalized()
 	return xf
 
@@ -636,6 +768,7 @@ func place(_snap_cmd := true) -> void:
 	bogie = [0.0, 0.0]
 	var ein := ruhe_einfederung()
 	var xf := _stand_xf(ein)
+	xf.origin *= g
 	chassis.global_transform = xf
 	chassis.linear_velocity = Vector3.ZERO
 	chassis.angular_velocity = Vector3.ZERO
@@ -742,7 +875,7 @@ func feet_on_ground() -> Array:
 	var out := []
 	for w in raeder:
 		if bool(w["kontakt"]):
-			out.append(w["pc"])
+			out.append((w["pc"] as Vector3) * g)
 	return out
 
 
@@ -812,7 +945,7 @@ func ziele_rechnen() -> void:
 	var wz := befehl.z
 	if lenkung == "auto":
 		vz = wz * _x_ref()                           # rear axle (fixed wheels) rolls without side slip
-	var vmax := float(bp["tempo_max"])
+	var vmax := float(bp["tempo_max"]) * flott()
 	var out := []
 	var groesste := 0.0
 	for w in raeder:
@@ -843,28 +976,33 @@ func ziele_rechnen() -> void:
 func _t_motor(w: Dictionary) -> float:
 	if not angetrieben(w):
 		return 0.0
-	var tm := float(bp["moment"])
+	var tm := float(bp["moment"]) * (POWER_MOMENT if power else 1.0)
 	var wv := absf(float(w["w"]))
-	return minf(tm, float(bp["leistung"]) / maxf(wv, 0.5)) if wv > 0.5 else tm
+	return minf(tm, float(bp["leistung"]) * (POWER_MOMENT * POWER_TEMPO if power else 1.0) / maxf(wv, 0.5)) if wv > 0.5 else tm
 
 
 # ---- Physik-Schritt ---------------------------------------------------------------------------------------------------------
 func step(dt: float) -> void:
+	"""(bigger: everything inside is still reckoned in the measures of the small vehicle, its clock runs slower)"""
+	_rechnen(dt * zeit())
+
+
+func _rechnen(dt: float) -> void:
 	if not built_ok or chassis == null or hold:
 		return
 	_tick += 1
 	if not space_rid.is_valid():
 		return
-	var st := PhysicsServer3D.space_get_direct_state(space_rid)
+	var st := _strahlen()
 	if st == null:
 		return
-	var xf := chassis.global_transform
+	var xf := _xf()
 	var bas := xf.basis.orthonormalized()
 	var up := bas.y
 	var fwd := bas.x
-	var c_w := xf * chassis.center_of_mass
-	var v := chassis.linear_velocity
-	var om := chassis.angular_velocity
+	var c_w := xf * com_lokal
+	var v := _v()
+	var om := _om()
 	var g := Vector3(0, -PhysicsServer3D.area_get_param(space_rid, PhysicsServer3D.AREA_PARAM_GRAVITY), 0)
 	var gl := maxf(0.5, g.length())
 	ziele_rechnen()
@@ -874,7 +1012,7 @@ func step(dt: float) -> void:
 	var rr := r()
 	var iw := 0.5 * float(bp["masse_rad"]) * rr * rr + 2.0e-3   # + Motor / Getriebe
 	var haft := float(bp["haftung"])
-	var tb := float(bp["bremse"])
+	var tb := float(bp["bremse"]) * (POWER_MOMENT if power else 1.0)
 	var m_rad := total_mass / float(raeder.size())
 	var asr := float(bp.get("asr", 1.0)) >= 0.5
 	kontakte = 0
@@ -1124,7 +1262,7 @@ func step(dt: float) -> void:
 				f += (c["ft"] as Vector3) * (f2.x + f_roll) + (c["lt"] as Vector3) * f2.y
 				if int(c["slot"]) == 0:
 					w["zug"] = lerpf(float(w["zug"]), clampf(f2.x / maxf(float(c["fn"]), 0.1), -1.5, 1.5), 0.3)
-			chassis.apply_force(f, pc - xf.origin)
+			_kraft(f, pc - xf.origin)
 			(w["kraefte"] as Array).append([xf.affine_inverse() * pc, bas.inverse() * f])   # (Mover: they turn the rockers)
 			if int(c["slot"]) == 1:
 				fax += f.dot(up)                                   # what the step face carries of this wheel (lifts the hub)
@@ -1177,7 +1315,7 @@ func _strom(dt: float) -> void:
 		w["spin"] = wrapf(float(w["spin"]) + float(w["w"]) * dt, -PI, PI)
 
 
-func _rad_geometrie(st: PhysicsDirectSpaceState3D, w: Dictionary, oben: Vector3, up: Vector3, h: Vector3, achse: Vector3,
+func _rad_geometrie(st: Strahlen, w: Dictionary, oben: Vector3, up: Vector3, h: Vector3, achse: Vector3,
 		fw: float, rr: float, kfed: float, cdam: float, dt: float) -> Dictionary:
 	"""Wo steht die Nabe auf ihrer Federachse und was berührt der Reifen? -> {comp (Einfederung m), boden ("" = keiner),
 	pc, nrm, tief (m in den Anschlag gedrückt), wand ({} oder p, n, pen, boden, seite)}.
@@ -1462,7 +1600,7 @@ func _bild_raeder() -> void:
 
 
 func _balken(nm: String, a: Vector3, b: Vector3, dick: float) -> void:
-	var mi := chassis.get_node_or_null(nm) as MeshInstance3D
+	var mi := _bild_n.get_node_or_null(nm) as MeshInstance3D
 	if mi == null:
 		mi = MeshInstance3D.new()
 		mi.name = nm
@@ -1470,7 +1608,7 @@ func _balken(nm: String, a: Vector3, b: Vector3, dick: float) -> void:
 		bm.size = Vector3(1, dick, dick)
 		mi.mesh = bm
 		mi.material_override = _mat(Color(0.9, 0.55, 0.1) if nm.ends_with("c") else Color(0.45, 0.45, 0.47), 0.5, 0.4)
-		chassis.add_child(mi)
+		_bild_n.add_child(mi)
 	var d := b - a
 	var ln := d.length()
 	if ln < 0.005:

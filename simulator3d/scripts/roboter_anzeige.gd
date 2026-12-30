@@ -166,6 +166,8 @@ func _paint_load() -> void:
 		if not show_load:
 			mat.albedo_color = (m.FARBE["knie"] if b["kind"] == "ober" else b["col"])
 			mat.emission_enabled = false
+			mat.set_meta("power", mat.albedo_color)
+			m._leuchten()
 			continue
 		var l := 0.0
 		for id in ids:
@@ -174,8 +176,12 @@ func _paint_load() -> void:
 				l = maxf(l, float(m.servos[si]["load"]))
 		var c := load_color(l)
 		mat.albedo_color = c
-		mat.emission_enabled = l >= 1.0
+		mat.emission_enabled = l >= 1.0 or m.power
 		mat.emission = ROT * 0.6
+		mat.emission_energy_multiplier = 1.0
+		if m.power and l < 1.0:                             # Power-Mode: die Gelenke leuchten, hohe Last bleibt orange, Überlast rot
+			mat.albedo_color = c.darkened(0.75)
+			mat.emission = m.POWER_FARBE.lerp(ORANGE, clampf((l - 0.5) * 2.0, 0.0, 1.0))
 	_painted = show_load
 
 

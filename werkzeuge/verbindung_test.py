@@ -193,7 +193,8 @@ def schalter(seite, base, cfg, bilder):
         auf = lambda ziel: (pg.goto("about:blank"), pg.goto(base + "/settings" + ziel), pg.wait_for_selector("#ms-list .mi", state="attached"), pg.wait_for_function("() => window.__lastState && window.msOpen"))
         for kid, gruppe, thema, wort, pfad in (("pr-turbo", "Akku & Strom", "sec:Power saving", "Powermodus", "turbo"), ("pr-as", "System & Updates", "system", "Autostart", "autostart")):
             auf(""); mi = '#ms-list .mi[data-ms="%s"]' % thema
-            pg.evaluate("m => { const d = document.querySelector(m).closest('details'); if (d) d.open = true; }", mi)
+            pg.evaluate("m => { const x = document.querySelector(m), d = x.closest('details'); if (d) d.open = true;"
+                        " const h = x.classList.contains('ms-fach') && x.parentNode.querySelector('.ms-aus[aria-expanded=false]'); if (h) h.click(); }", mi)   # 639zzzg: off = in the drawer «Ausgeschaltet»
             ok(gruppe in pg.evaluate("m => document.querySelector(m).closest('.mg').textContent", mi), "%d px %s: Thema in «%s»" % (w, wort, gruppe))
             pg.click(mi); pg.wait_for_timeout(700)
             da = pg.evaluate("k => { const e = document.querySelectorAll('#' + k), l = e[0] && e[0].closest('label'), r = l && l.getBoundingClientRect(); return [e.length, !!(l && l.closest('#ms-page') && l.checkVisibility({visibilityProperty: true}) && r.width > 100 && r.left >= 0 && r.right <= innerWidth)]; }", kid)

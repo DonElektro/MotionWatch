@@ -1,6 +1,137 @@
 {
- "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0 bis 3.151.0: zum Korrekturlesen.",
+ "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0 bis 3.154.0: zum Korrekturlesen.",
  "sim": {
+  "3.154.0": {
+   "punkte": [
+    {
+     "id": "robi",
+     "ziel": {
+      "sim_aktion": {
+       "action": "roboter",
+       "do": "open",
+       "variante": "robi"
+      }
+     },
+     "name": {
+      "de": "Robi, der Zweibeiner",
+      "en": "Robi, the two-legged robot",
+      "fr": "Robi, le bipède",
+      "it": "Robi, il bipede",
+      "rm": "Robi, il bipedi"
+     },
+     "text": {
+      "de": "Neu im Roboter-Labor: Robi, ein 1,8 m grosser Zweibeiner. Er hält sich selbst im Gleichgewicht, geht über Stufen und Kies, fängt Stösse auf und steht nach einem Sturz wieder auf.",
+      "fr": "Nouveau dans le labo de robots : Robi, un bipède de 1,8 m. Il garde seul l’équilibre, marche sur les marches et le gravier, encaisse les poussées et se relève après une chute.",
+      "it": "Novità nel laboratorio dei robot: Robi, un bipede alto 1,8 m. Sta in equilibrio da solo, cammina su gradini e ghiaia, regge le spinte e si rialza dopo una caduta.",
+      "rm": "Nov en il labor da robots: Robi, in bipedi da 1,8 m. El tegna sez l’equiliber, va sur stgalims e gera, para stuschs e stat puspè si suenter ina crudada.",
+      "en": "New in the robot lab: Robi, a two-legged robot 1.8 m tall. He keeps his own balance, walks over steps and gravel, catches pushes and gets up again after a fall."
+     },
+     "link": {
+      "de": "Zu Robi ›",
+      "en": "To Robi ›",
+      "fr": "Vers Robi ›",
+      "it": "A Robi ›",
+      "rm": "Tar Robi ›"
+     }
+    },
+    {
+     "id": "labor_power",
+     "ziel": {
+      "sim_aktion": {
+       "action": "roboter",
+       "do": "open",
+       "variante": "kp"
+      }
+     },
+     "name": {
+      "de": "Grösse und Power-Mode",
+      "en": "Size and power mode",
+      "fr": "Taille et mode Power",
+      "it": "Grandezza e modalità Power",
+      "rm": "Grondezza e modus Power"
+     },
+     "text": {
+      "de": "Roboter-Labor: jeden Roboter 1 ×, 2 × oder 4 × so gross bauen, Power-Mode mit leuchtenden Gelenken, der Vierbeiner Pro springt. Die SpaceMouse fährt jetzt ohne gehaltene Taste.",
+      "fr": "Labo de robots : chaque robot en taille 1 ×, 2 × ou 4 ×, mode Power avec articulations lumineuses, le quadrupède Pro saute. La SpaceMouse conduit maintenant sans maintenir de touche.",
+      "it": "Laboratorio dei robot: ogni robot in grandezza 1 ×, 2 × o 4 ×, modalità Power con articolazioni luminose, il quadrupede Pro salta. La SpaceMouse guida ora senza tenere premuto un tasto.",
+      "rm": "Labor da robots: mintga robot en grondezza 1 ×, 2 × u 4 ×, modus Power cun giugadiras che sglischan, il quadruped Pro sigla. La SpaceMouse charrescha ussa senza tegnair in tast.",
+      "en": "Robot lab: build every robot 1 ×, 2 × or 4 × as big, power mode with glowing joints, the quadruped Pro jumps. The SpaceMouse now drives without holding a button."
+     },
+     "link": {
+      "de": "Zum Labor ›",
+      "en": "To the lab ›",
+      "fr": "Vers le labo ›",
+      "it": "Al laboratorio ›",
+      "rm": "Tar il labor ›"
+     }
+    }
+   ]
+  },
+  "3.153.0": {
+   "punkte": [
+    {
+     "id": "kapitel8",
+     "ziel": {
+      "sim_aktion": {
+       "action": "kit",
+       "do": "grossvater"
+      }
+     },
+     "name": {
+      "de": "Kapitel 8 «Das Tal der Hirten»",
+      "en": "Chapter 8 “The Valley of the Herders”",
+      "fr": "Chapitre 8 « La vallée des bergers »",
+      "it": "Capitolo 8 «La valle dei pastori»",
+      "rm": "Chapitel 8 «La val dals pasturs»"
+     },
+     "text": {
+      "de": "Kapitel 8 «Das Tal der Hirten»: durch ein grünes Moostal nach Norden, über einen drehenden Stamm und eine Felsbrücke bis zu einer uralten Höhle.",
+      "fr": "Chapitre 8 « La vallée des bergers » : vers le nord par un vallon moussu, sur un tronc qui tourne et un pont de roche, jusqu’à une grotte très ancienne.",
+      "it": "Capitolo 8 «La valle dei pastori»: verso nord in una valle di muschio, su un tronco che gira e un ponte di roccia, fino a una grotta antichissima.",
+      "rm": "Chapitel 8 «La val dals pasturs»: vers nord tras ina val da mistgel, sur in bist che sa volva ed ina punt da grip, fin ad ina tauna fitg veglia.",
+      "en": "Chapter 8 “The Valley of the Herders”: north through a mossy valley, over a turning log and a bridge of rock, to an ancient cave."
+     },
+     "link": {
+      "de": "Zur Kapitelwahl ›",
+      "en": "To the chapters ›",
+      "fr": "Vers les chapitres ›",
+      "it": "Ai capitoli ›",
+      "rm": "Tar ils chapitels ›"
+     }
+    }
+   ]
+  },
+  "3.152.0": {
+   "punkte": [
+    {
+     "id": "tablet_spacemouse",
+     "ziel": {
+      "sim_einstellung": "sm_ansicht_an"
+     },
+     "name": {
+      "de": "Tablet und SpaceMouse",
+      "en": "Tablet and SpaceMouse",
+      "fr": "Tablette et SpaceMouse",
+      "it": "Tablet e SpaceMouse",
+      "rm": "Tablet e SpaceMouse"
+     },
+     "text": {
+      "de": "Neuer Schalter «Tablet»: grössere Schrift, breitere Balken und Listen zum Wischen. Die SpaceMouse zeigt ihre Tasten jetzt auch in den Geschichten, ESC öffnet die Pause.",
+      "fr": "Nouvel interrupteur «Tablette» : texte plus grand, barres plus larges et listes à faire défiler du doigt. La SpaceMouse montre ses touches aussi dans les histoires, ESC ouvre la pause.",
+      "it": "Nuovo interruttore «Tablet»: testo più grande, barre più larghe ed elenchi da scorrere col dito. La SpaceMouse mostra i suoi tasti anche nelle storie, ESC apre la pausa.",
+      "rm": "Nov interruptur «Tablet»: scrittira pli gronda, travs pli ladas e glistas per stritgar cun il det. La SpaceMouse mussa ses tasts uss er en las istorgias, ESC avra la pausa.",
+      "en": "New switch «Tablet»: larger text, wider bars and lists you can swipe. The SpaceMouse now shows its buttons in the stories too, ESC opens the pause menu."
+     },
+     "link": {
+      "de": "Zur SpaceMouse ›",
+      "en": "To the SpaceMouse ›",
+      "fr": "Vers la SpaceMouse ›",
+      "it": "Alla SpaceMouse ›",
+      "rm": "Tar la SpaceMouse ›"
+     }
+    }
+   ]
+  },
   "3.151.0": {
    "punkte": [
     {

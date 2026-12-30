@@ -73,7 +73,7 @@ func fs(sz: int) -> int:
 func _def(id: String) -> Dictionary:
 	match id:
 		"grossvater":
-			return {"title": T.t("Die Karte des Grossvaters"), "short": T.t("Mit Grossvaters alter Schatzkarte wanderst du in sieben Kapiteln durchs Bergtal – nachts bewacht MoveEye dein Lager."),
+			return {"title": T.t("Die Karte des Grossvaters"), "short": T.t("Mit Grossvaters alter Schatzkarte wanderst du in acht Kapiteln durchs Bergtal – nachts bewacht MoveEye dein Lager."),
 					"dauer": T.t("%d Kapitel, je 15–45 Min.", [preload("res://scripts/kit_abenteuer.gd").kapitel_liste().size()]), "figur": false, "level": true, "season": true}
 		"maggie":
 			return {"title": T.t("Maggie und der Bergkristall"), "short": T.t("Mit Maggie, dem kleinen Hund, bringst du einen leuchtenden Kristall durch vier Jahreszeiten zum Gipfel."),
@@ -235,6 +235,8 @@ func _process(dt: float) -> void:
 
 func _snap_maggie() -> void:
 	"""one picture of the region for Maggie's card: the 3D view without any buttons or windows (one frame), the middle of it"""
+	if DisplayServer.get_name() == "headless":         # (tests without a screen: there is no picture, frame_post_draw never comes and all layers would stay hidden)
+		return
 	var hidden := []                                   # all buttons, windows and notes off for this one picture
 	for n in get_tree().root.find_children("*", "CanvasLayer", true, false):
 		if (n as CanvasLayer).visible:

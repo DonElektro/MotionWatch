@@ -96,7 +96,7 @@ func _ruhe_an() -> void:
 	for n in get_tree().root.find_children("*", "CanvasLayer", true, false):
 		var neu := not _gesehen.has(n.get_instance_id())
 		_gesehen[n.get_instance_id()] = true
-		if not neu or _eigen(n) or fenster_an:
+		if not neu or _eigen(n) or fenster_an or n.is_in_group("spiel_bleibt"):   # (Nr. sim-66: Bild und Hinweise der SpaceMouse)
 			continue
 		if (n as CanvasLayer).visible:
 			_weg[n] = true

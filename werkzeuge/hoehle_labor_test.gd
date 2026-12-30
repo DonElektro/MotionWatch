@@ -106,6 +106,19 @@ func _strecke(robo, n: int) -> float:
 	return w
 
 
+func _gang_strecke(hl, a: float, dreh: float, n: int) -> float:
+	"""in the tunnel (12 m from the entrance, turned by dreh): drive forward n physics steps, way (flat, m)"""
+	hl.control({"do": "fahren"})
+	hl.robo.versetzen(Transform3D(hl.robo.start_xf.basis.rotated(Vector3.UP, dreh), hl.W(a, 0.0, 0.0)))
+	await _schritte(60)
+	var c: Vector3 = hl.robo.model.com()
+	hl.control({"do": "fahren", "v": 1.0, "r": 0.0})
+	await _schritte(n)
+	hl.control({"do": "fahren"})
+	var d: Vector3 = hl.robo.model.com() - c
+	return Vector2(d.x, d.z).length()
+
+
 func _ort() -> void:
 	"""1. the place - without a scene"""
 	Bt.generate()
@@ -358,6 +371,40 @@ func _run() -> void:
 	print("  in der Halle gefahren: %.2f m, %s" % [weg, hl.robo.info()])
 	ok("Roboter fährt in der Halle (%.2f m)" % weg, weg > 0.05)
 	ok("Roboter auf dem Boden der Höhle", absf(hl.lokal(hl.robo.model.com()).y) < 0.8)
+	# Nr. sim-67: im Gang schnell (Regler), in der Halle 1 ×, nie durch die Wand
+	hl.robo.versetzen(Transform3D(hl.robo.start_xf.basis, hl.W(12.0, 0.0, 0.0)))
+	await wait(0.4)
+	ok("im Gang: Faktor = Regler (%s)" % str(hl.robo.faktor()), hl.robo.innen and hl.robo.im_gang() and float(hl.robo.faktor()) == 10.0)
+	var g10: float = await _gang_strecke(hl, 12.0, 0.0, 240)
+	hl.control({"do": "tempo", "f": 1.0, "speichern": false})
+	var g1: float = await _gang_strecke(hl, 12.0, 0.0, 240)
+	hl.control({"do": "tempo", "f": 10.0, "speichern": false})
+	ok("im Gang: mit 10 × viel weiter als mit 1 × (%.2f / %.2f m)" % [g10, g1], g1 > 0.0 and g10 > g1 * 3.0)
+	var gs: float = await _gang_strecke(hl, 12.0, 0.6, 600)
+	var gl: Vector3 = hl.lokal(hl.robo.model.com())
+	ok("schräg im Gang: fährt %.2f m, nicht durch die Wand (a %.2f, b %.2f)" % [gs, gl.x, gl.z], gs > 0.5 and absf(gl.z) < HL.OEFF_B * 0.5)
+	hl.robo.versetzen(Transform3D(hl.robo.start_xf.basis, hl.W(HL.GANG_L - 0.6, 0.0, 0.0)))
+	await wait(0.3)
+	ok("am Übergang zur Halle: 1 ×", float(hl.robo.faktor()) == 1.0)
+	# Nr. sim-67: Grösse und Power-Mode, 4 × passt nicht in den Gang
+	hl.set_groesse(2.0, false)
+	await wait(0.4)
+	ok("2 ×: grösser gebaut, steht", hl.robo.model.g == 2.0 and hl.robo.model.com().y < 1.0e6)
+	hl.set_power(true)
+	ok("Power-Mode ein: Antriebe stärker, Gelenke leuchten", hl.robo.model.power and hl.robo.model._leucht.any(func(q): return q is StandardMaterial3D and q.emission_enabled))
+	hl.set_power(false)
+	var gm: String = hl.modell
+	hl.waehlen("q4")
+	await wait(0.4)
+	hl.set_groesse(4.0, false)
+	await wait(0.8)
+	ok("Quad 4 ×: zu gross für den Gang, steht draussen (%s)" % str(hl.robo.umriss()), not hl.robo.passt_in_gang(HL.OEFF_B, HL.OEFF_H) and hl.roboter_raum(b.V(hl.robo.model.com())) == "")
+	hl.set_groesse(1.0, false)
+	hl.waehlen(gm, "ki")
+	hl.set_groesse(1.0, false)
+	await wait(0.4)
+	ok("wieder 1 ×", hl.robo.model.g == 1.0 and hl.robo.passt_in_gang(HL.OEFF_B, HL.OEFF_H))
+	hl.control({"do": "fahren", "v": 1.0, "r": 0.0})
 	# out in the valley (put down on the forecourt, 9 m in front of the plate)
 	var aus := HL.tal_xz(-9.0, 2.0)
 	var aw: Vector3 = b.W(Vector3(aus.x, Bt.H(aus.x, aus.y), aus.y))

@@ -10,7 +10,7 @@ im Paket jede Datei genau einen Punkt, und die Verweise darauf sind angepasst:
 Dazu (offizielles Paket, wie die vom Besitzer geprüfte Fassung «sim_fix3»):
   - Sandbox-Patch aus sim_web_sandbox.py (index.js / index.html): läuft auch, wenn der Webspace die Seite in einer Sandbox
     ohne allow-same-origin ausliefert (iPhone: «Service Worker is disabled …»).
-  - index.pck zusätzlich in Teilen zu 12 MB: index_pck1.wasm … index_pckN.wasm. Der Webspace liefert grosse Dateien in der
+  - index.pck zusätzlich in Teilen zu 14 MB: index_pck1.wasm … index_pckN.wasm. Der Webspace liefert grosse Dateien in der
     Sandbox ohne CORS aus; die Teile lädt index.html selbst (fetch, Fortschritt), setzt sie zusammen und gibt sie Godot als
     index.pck (preloadFile + --main-pack). index.pck bleibt im Paket, weil MoveEye bis 4.6.0 (Teil 639zzzh, HP_SIM_NAMES)
     es als Pflichtdatei verlangt; die Seite lädt es nicht mehr.
@@ -56,18 +56,20 @@ import sim_web_speicher  # noqa: E402
 
 PFLICHT = ("index.html", "index.js", "index.wasm", "index.pck", "index_audio_worklet.js")
 NAME_RE = re.compile(r"^[A-Za-z0-9_-]{1,60}\.[a-z0-9]{1,12}$")        # genau ein Punkt: der Webspace ändert nichts mehr
+MAX_DATEIEN = 16                                                      # so prüft es auch jede schon installierte MoveEye-Version
 MAX_DATEI = 100 * 1024 * 1024                                         # Grenze des Webspace pro Datei
 MAX_SUMME = 400 * 1024 * 1024                                         # Platz: 500 MB, dazu Startseite / Funk
 WORKLET_ALT = "`${loadPath}.audio.worklet.js`"
 WORKLET_NEU = "`${loadPath}_audio_worklet.js`"
-TEIL = 12000000                                                       # Bytes pro Teil von index.pck
+TEIL = 14000000                                                       # Bytes pro Teil von index.pck (30.12.2026: vorher 12 MB, Kapitel 8
+                                                                      # gab 17 Dateien; MoveEye nimmt höchstens 16, hp_sim_files)
 TEIL_NAME = "index_pck%d.wasm"
 TEIL_RE = re.compile(r"^index_pck(\d{1,2})\.wasm$")
 JS_TAG_RE = re.compile(r'<script src="index\.js(?:\?v=[0-9a-z]+)?"></script>')
 LADER_MARKE = "/*mw-teile*/"
 LADER_ALT_RE = re.compile(r"\t\tsetStatusMode\('progress'\);\n\t\tengine\.startGame\(\{.*?\}, displayFailureNotice\);\n", re.S)
 LADER_NEU = r"""		setStatusMode('progress');
-		/*mw-teile*/ // Webspace des Besitzers: grosse Dateien kommen in der Sandbox ohne CORS - das Pack liegt in Teilen zu 12 MB
+		/*mw-teile*/ // Webspace des Besitzers: grosse Dateien kommen in der Sandbox ohne CORS - das Pack liegt in Teilen zu 14 MB
 		const PARTS = %(parts)s;
 		const TOTAL = %(total)d;
 		let done = 0;
@@ -186,7 +188,7 @@ def pruefen(pfad):
         with zipfile.ZipFile(pfad) as z:
             inf = z.infolist()
             namen = [i.filename for i in inf]
-            if len(inf) > 16:
+            if len(inf) > MAX_DATEIEN:
                 f.append("zu viele Dateien (%d)" % len(inf))
             for i in inf:
                 if not NAME_RE.match(i.filename):

@@ -75,6 +75,17 @@ var space_rid := RID()
 var hold := false                  # «Festhalten»: segment in the middle frozen in the air
 var total_current := 0.0
 var total_mass := 0.0
+# Grösse und Power-Mode (Nr. sim-67, 29.12.2026): siehe roboter_masse.gd
+const GROESSEN := [1.0, 2.0, 4.0]
+const POWER_MOMENT := 2.5              # Power-Mode: so viel stärker …
+const POWER_TEMPO := 1.6               # … und so viel schneller sind die Antriebe
+const POWER_FARBE := Color("#35c8ff")
+var groesse := 1.0                     # wanted size (1, 2, 4): the next build
+var g := 1.0                           # the size it was built with (all lengths × g, masses × g³, torques × g⁴, times × √g)
+var power := false                     # Power-Mode
+var stoss_kraft := 1.0
+var stoss := 1.0                       # für einen Augenblick noch schneller (Absprung, roboter_pro_sprung.gd)
+var _leucht := []                      # materials of the joints (they glow in the Power-Mode)
 var _mat_red: StandardMaterial3D
 var built_ok := false
 
@@ -87,7 +98,7 @@ func ring_ok() -> bool:                  # Gelenke ±90°: 3 × 120° / 2 × 180
 	return n() >= 4
 
 func u(k: String) -> float:
-	return float(bp[k]) * float(bp["massstab"])
+	return float(bp[k]) * float(bp["massstab"]) * g
 
 func run_len() -> float:                 # Länge der 45°-Schräge (Einheit Meter)
 	return maxf(0.0, u("halbe_breite") - u("halbe_breite_spitze"))
@@ -97,6 +108,125 @@ func pitch_len() -> float:               # Rastermass Segment zu Segment
 
 func actuator_count() -> int:            # Servos: 2 je Segmentgelenk + 3 je Bein + Kamera + Riegel
 	return 2 * (n() - 1) + 6 * n() + 2
+
+
+func zeit() -> float:
+	"""the clock of the controllers: a robot g times as big does everything √g times as slowly"""
+	return 1.0 / sqrt(g)
+
+
+func antrieb_moment(key: String) -> float:
+	"""N·m this drive gives now (size, Power-Mode)"""
+	return float(p[key]) * pow(g, 4.0) * (POWER_MOMENT if power else 1.0) * stoss_kraft
+
+
+func antrieb_tempo() -> float:
+	"""°/s of the drives now"""
+	return float(p["tempo_servo"]) * zeit() * (POWER_TEMPO if power else 1.0) * stoss
+
+
+func masse_echt() -> float:
+	return total_mass
+
+
+func set_groesse(v: float) -> void:
+	groesse = v if v in GROESSEN else 1.0
+
+
+func set_power(on: bool) -> void:
+	power = on
+	_leuchten()
+
+
+func _leuchten() -> void:
+	"""the joints glow while the Power-Mode is on"""
+	for q in _leucht:
+		var mat := q as StandardMaterial3D
+		if mat != null and (power or mat.has_meta("power")):
+			mat.emission_enabled = power
+			mat.emission = POWER_FARBE
+			mat.emission_energy_multiplier = 1.0
+			if not mat.has_meta("power"):
+				mat.set_meta("power", mat.albedo_color)
+			mat.albedo_color = (mat.get_meta("power") as Color).darkened(0.75) if power else (mat.get_meta("power") as Color)
+
+
+func _gelenke_sammeln(farben: Array) -> void:
+	"""after the build: the parts in the colours of the joints"""
+	_leucht = []
+	for b in bodies:
+		for c in (b["rb"] as Node).find_children("*", "MeshInstance3D", true, false):
+			var mat = c.get_meta("mat") if c.has_meta("mat") else null
+			if mat is StandardMaterial3D and farben.any(func(f): return (f as Color).is_equal_approx((mat as StandardMaterial3D).albedo_color)):
+				_leucht.append(mat)
+	_leuchten()
+
+
+static func raum_werte(sp: RID, s: float) -> void:
+	"""Godot lässt Körper 1 cm ineinander sinken: für einen 4-mal so grossen Roboter muss das auch 4-mal so viel sein, sonst steht
+	er auf viel spitzeren Füssen als der kleine und schwankt (gemessen 30.12.2026). s = 1: die Werte ab Werk"""
+	if sp.is_valid():
+		PhysicsServer3D.space_set_param(sp, PhysicsServer3D.SPACE_PARAM_CONTACT_MAX_ALLOWED_PENETRATION, 0.01 * s)
+		PhysicsServer3D.space_set_param(sp, PhysicsServer3D.SPACE_PARAM_CONTACT_RECYCLE_RADIUS, 0.01 * s)
+		PhysicsServer3D.space_set_param(sp, PhysicsServer3D.SPACE_PARAM_CONTACT_MAX_SEPARATION, 0.05 * s)
+
+
+func _vergroessern() -> void:
+	"""all parts and servos were made at 1×: now the whole robot × groesse (before the joints are made)"""
+	var s := groesse
+	if s == 1.0:
+		return
+	for b in bodies:
+		var rb: RigidBody3D = b["rb"]
+		rb.mass *= s * s * s
+		rb.inertia *= pow(s, 5.0)
+		rb.angular_damp /= sqrt(s)
+		if rb.center_of_mass_mode == RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM:
+			rb.center_of_mass *= s
+		var off: Transform3D = b["off"]
+		b["off"] = Transform3D(off.basis, off.origin * s)
+		for c in rb.get_children():
+			if c is CollisionShape3D:
+				(c as CollisionShape3D).position *= s
+				form_mal((c as CollisionShape3D).shape, s)
+			elif c is Node3D:
+				var t: Transform3D = (c as Node3D).transform
+				(c as Node3D).transform = Transform3D(t.basis * s, t.origin * s)
+	for sv in servos:
+		sv["pivot"] = (sv["pivot"] as Vector3) * s
+		sv["post"] = (sv["post"] as Vector3) * s
+	g = s
+
+
+static func form_mal(sh: Shape3D, s: float) -> void:
+	if sh is SphereShape3D:
+		sh.radius *= s
+	elif sh is CapsuleShape3D:
+		var h: float = sh.height
+		sh.height = h * maxf(s, 1.0)                   # (never shorter than two radii on the way)
+		sh.radius *= s
+		sh.height = h * s
+	elif sh is BoxShape3D:
+		sh.size *= s
+	elif sh is ConvexPolygonShape3D:
+		var pts := PackedVector3Array()
+		for q in (sh as ConvexPolygonShape3D).points:
+			pts.append(q * s)
+		sh.points = pts
+
+
+func form_punkte(bi: int) -> Array:
+	"""corners of the collision shape (segments)"""
+	var sh = (bodies[bi]["cs"] as CollisionShape3D).shape
+	return Array(sh.points) if sh is ConvexPolygonShape3D else []
+
+
+func strahl(von: Vector3, bis: Vector3) -> Dictionary:
+	"""ray against the ground (the controllers ask the model: roboter_masse.gd answers in the measures of the small robot)"""
+	var w3 := get_world_3d() if is_inside_tree() else null
+	if w3 == null:
+		return {}
+	return w3.direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(von, bis, LAYER_GELAENDE))
 
 
 func set_param(k: String, v) -> void:
@@ -112,6 +242,8 @@ func set_param(k: String, v) -> void:
 # ---- Aufbau --------------------------------------------------------------------------------------------------------------
 func clear() -> void:
 	unlock()
+	g = 1.0                                            # (the parts are made at 1×, _vergroessern)
+	_leucht = []
 	for c in get_children():
 		remove_child(c)
 		c.free()
@@ -164,6 +296,7 @@ func build(at: Transform3D, angles := {}) -> void:
 	# camera pan + latch (no body of their own)
 	pan_servo = _servo("pan", 0, 0, -1, -1, Vector3.UP, 1, Vector3.ZERO, Vector3.ZERO, -170, 170, "moment_bein")
 	_servo("riegel", N - 1, 0, -1, -1, Vector3.UP, 1, Vector3.ZERO, Vector3.ZERO, 0, 1, "moment_bein")
+	_vergroessern()
 	total_mass = 0.0
 	for b in bodies:
 		total_mass += (b["rb"] as RigidBody3D).mass
@@ -178,6 +311,7 @@ func build(at: Transform3D, angles := {}) -> void:
 	for k in angles:
 		set_target(str(k), float(angles[k]))
 	place(true)
+	_gelenke_sammeln([FARBE["gelenk"], FARBE["huefte"], FARBE["knie"]])
 	built_ok = true
 
 
@@ -468,7 +602,7 @@ func place(snap_cmd: bool) -> void:
 	for bi in range(bodies.size()):
 		for q in _low_points(bi):
 			low = minf(low, (fr[bi] * bodies[bi]["off"] * q).y)
-	var lift := root_xf.origin.y + 0.003 - low
+	var lift := root_xf.origin.y + 0.003 * g - low
 	for bi in range(bodies.size()):
 		var rb: RigidBody3D = bodies[bi]["rb"]
 		var xf: Transform3D = fr[bi] * bodies[bi]["off"]
@@ -553,7 +687,8 @@ func step(dt: float) -> void:
 		return
 	_tick += 1
 	read_angles()
-	var vmax := float(p["tempo_servo"])
+	var vmax := antrieb_tempo()
+	var k_lage := K_LAGE * zeit()
 	var iters := float(LOESER)
 	for sv in servos:
 		var tg := clampf(float(sv["target"]), float(sv["min"]), float(sv["max"]))
@@ -562,9 +697,9 @@ func step(dt: float) -> void:
 		if j == null:
 			continue
 		var err := float(sv["cmd"]) - float(sv["angle"])
-		var wv := clampf(K_LAGE * err, -vmax, vmax)            # °/s
+		var wv := clampf(k_lage * err, -vmax, vmax)            # °/s
 		j.set_param(HingeJoint3D.PARAM_MOTOR_TARGET_VELOCITY, -float(sv["k"]) * deg_to_rad(wv))
-		j.set_param(HingeJoint3D.PARAM_MOTOR_MAX_IMPULSE, float(p[sv["mk"]]) * dt / iters)
+		j.set_param(HingeJoint3D.PARAM_MOTOR_MAX_IMPULSE, antrieb_moment(sv["mk"]) * dt / iters)
 	if cam_head != null and pan_servo >= 0:
 		cam_head.rotation = Vector3(0, deg_to_rad(float(servos[pan_servo]["cmd"])), 0)
 	_latch_step(dt)
@@ -642,7 +777,7 @@ func _loads(_dt: float) -> void:
 	for si in range(servos.size()):
 		var sv: Dictionary = servos[si]
 		var tau: float = taus[si]
-		var tmax := float(p[sv["mk"]])
+		var tmax := antrieb_moment(sv["mk"])
 		sv["tau"] = tau
 		sv["load"] = absf(tau) / maxf(0.001, tmax)
 		var moving := absf(float(sv["target"]) - float(sv["cmd"])) > 0.5
@@ -757,12 +892,12 @@ func _latch_step(dt: float) -> void:
 	var front: RigidBody3D = bodies[seg_body[0]]["rb"]
 	var rear: RigidBody3D = bodies[seg_body[n() - 1]]["rb"]
 	var d: Vector3 = (e[3] as Vector3) - (e[2] as Vector3)
-	var k := 40.0 * total_mass
+	var k := 40.0 * total_mass / g
 	var f := d * k - (front.linear_velocity - rear.linear_velocity) * 2.0 * sqrt(k * front.mass)
 	f = f.limit_length(9.81 * total_mass * 0.5)
 	front.apply_force(f, (e[2] as Vector3) - front.global_position)
 	rear.apply_force(-f, (e[3] as Vector3) - rear.global_position)
-	if float(e[0]) < 0.004 and float(e[1]) < 6.0:
+	if float(e[0]) < 0.004 * g and float(e[1]) < 6.0:
 		var j := Generic6DOFJoint3D.new()           # all axes locked (default): the latch is rigid
 		j.name = "riegel_lock"
 		j.transform = Transform3D(Basis(), e[3])

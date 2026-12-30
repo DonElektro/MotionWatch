@@ -71,9 +71,10 @@ func update_all() -> void:
 	margin = float(m.kipp_reserve)
 	tipping = bool(m.kipp_warnung)
 	_im.clear_surfaces()
-	var c: Vector3 = m.com()
+	scale = Vector3.ONE * float(m.g)                     # (drawn in the measures of the small vehicle)
+	var c: Vector3 = (m.com() as Vector3) / float(m.g)
 	_com.visible = show_support
-	_com.global_position = c
+	_com.position = c
 	var any := false
 	var st: float = m.static_last()
 	if show_load:
@@ -123,7 +124,7 @@ func update_all() -> void:
 		_im.surface_end()
 	_goal.visible = goal != null
 	if goal != null:
-		_goal.global_position = (goal as Vector3) + Vector3(0, 0.02, 0)
+		_goal.position = (goal as Vector3) / float(m.g) + Vector3(0, 0.02, 0)
 
 
 func currents() -> Dictionary:

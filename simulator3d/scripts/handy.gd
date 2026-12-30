@@ -141,8 +141,23 @@ func wanted() -> bool:
 	var wd = main.get("web_demo")
 	if wd != null:                                      # Browser: nach den Punkten des Handys (web_demo.gd vergrössert sonst)
 		return wd.phone()
+	if UI.tablet:                                       # Nr. sim-65: der Schalter «Tablet» = Ansicht «Tablet-PC»; die eigene Wahl (mode) bleibt gemerkt
+		return false
 	var vs := view_size()
 	return mode == "phone" or (mode == "auto" and minf(vs.x, vs.y) < SHORT)
+
+
+var _schreib_t := 0.0
+
+
+func _schreibt(dt: float) -> bool:
+	"""ein Textfeld hat den Fokus, oder hatte ihn eben noch (bis die Bildschirmtastatur ganz weg ist)"""
+	var f := main.get_viewport().gui_get_focus_owner() as Control
+	if (f is LineEdit or f is TextEdit) and f.is_visible_in_tree():
+		_schreib_t = 2.0
+	else:
+		_schreib_t = maxf(0.0, _schreib_t - dt)
+	return _schreib_t > 0.0
 
 
 func landscape() -> bool:
@@ -434,6 +449,9 @@ func _rehide(c: CanvasItem) -> void:
 
 func _process(dt: float) -> void:
 	var w := wanted()
+	var schreibt := _schreibt(dt)
+	if w and not on and mode == "auto" and schreibt:   # Nr. sim-65: die Bildschirmtastatur macht das Fenster kürzer, das ist kein Handy
+		w = false
 	if w != on:
 		_set_on(w)
 	var k := _kapitel()

@@ -95,7 +95,7 @@ func n() -> int:
 
 
 func leg_x(i: int) -> float:
-	var x := u("huefte_x") + (u("koerper_laenge") - 0.64) * 0.5
+	var x := u("huefte_x") + (u("koerper_laenge") - 0.64 * g) * 0.5
 	return x if i == 0 else -x
 
 
@@ -157,6 +157,7 @@ func build(at: Transform3D, angles := {}) -> void:
 	var a2 := _teil("arm2", 0, 0, ma * 0.40, Vector3(al * 0.6, 0, 0))
 	_servo("ak", 0, 0, a1, a2, Vector3.BACK, 1, Vector3(al, -ARM_VERSATZ, 0), Vector3.ZERO, -185, 185, "moment_arm")
 	arm_bi = [a0, a1, a2]
+	_vergroessern()
 	total_mass = 0.0
 	for b in bodies:
 		total_mass += (b["rb"] as RigidBody3D).mass
@@ -171,6 +172,7 @@ func build(at: Transform3D, angles := {}) -> void:
 	for k in angles:
 		set_target(str(k), float(angles[k]))
 	place(true)
+	_gelenke_sammeln([FARBE_P["motor"]])
 	built_ok = true
 
 
@@ -378,6 +380,14 @@ func set_licht(on: bool) -> void:
 		licht.visible = on
 
 
+func _vergroessern() -> void:
+	super._vergroessern()
+	if g == 1.0:
+		return
+	if licht != null:
+		licht.spot_range *= g
+
+
 func _make_ball(f: Dictionary, fr: Array) -> void:
 	var j := PinJoint3D.new()
 	j.transform = Transform3D(Basis(), (fr[f["ui"]] as Transform3D) * Vector3(0, -u("unterschenkel"), 0))
@@ -440,7 +450,7 @@ func _low_points(bi: int) -> Array:
 		"unter":
 			return [Vector3(0, 0, 0)]
 		"ober":
-			return [Vector3(0, -0.026, 0), Vector3(0, -u("oberschenkel") - 0.026, 0), Vector3(0, -u("oberschenkel") + 0.026, 0)]
+			return [Vector3(0, -0.026 * g, 0), Vector3(0, -u("oberschenkel") - 0.026 * g, 0), Vector3(0, -u("oberschenkel") + 0.026 * g, 0)]
 		"arm1", "arm2":
 			return [Vector3.ZERO, Vector3(u("arm_laenge"), 0, 0)]
 		"seg":
@@ -466,16 +476,17 @@ func step(dt: float) -> void:
 	_tick += 1
 	_momente(dt)
 	read_angles()
-	var vmax := float(p["tempo_servo"])
+	var vmax := antrieb_tempo()
+	var k_pro := K_PRO * zeit()
 	for si in fk_order:
 		var sv: Dictionary = servos[si]
 		var tg := clampf(float(sv["target"]), float(sv["min"]), float(sv["max"]))
 		var alt := float(sv["cmd"])
 		sv["cmd"] = move_toward(alt, tg, vmax * dt)
 		var j: HingeJoint3D = sv["joint"]
-		var wv := clampf(K_PRO * (float(sv["cmd"]) - float(sv["angle"])) + (float(sv["cmd"]) - alt) / dt, -vmax, vmax)
+		var wv := clampf(k_pro * (float(sv["cmd"]) - float(sv["angle"])) + (float(sv["cmd"]) - alt) / dt, -vmax, vmax)
 		j.set_param(HingeJoint3D.PARAM_MOTOR_TARGET_VELOCITY, -float(sv["k"]) * deg_to_rad(wv))
-		j.set_param(HingeJoint3D.PARAM_MOTOR_MAX_IMPULSE, float(p[sv["mk"]]) * dt / float(LOESER))
+		j.set_param(HingeJoint3D.PARAM_MOTOR_MAX_IMPULSE, antrieb_moment(sv["mk"]) * dt / float(LOESER))
 	for k in fuss:
 		_fuss_regeln(fuss[k], dt)
 	if _tick % 4 == 0:
@@ -497,7 +508,7 @@ func _fuss_regeln(f: Dictionary, dt: float) -> void:
 		w = fuss_winkel(U.inverse() * (f["soll"] as Basis))
 	var alt := Vector3(servos[f["si"][0]]["cmd"], servos[f["si"][1]]["cmd"], servos[f["si"][2]]["cmd"])
 	for a in range(3):                                      # the servos have a range and a speed
-		w[a] = move_toward(alt[a], clampf(w[a], -FUSS_LIM[a], FUSS_LIM[a]), float(p["tempo_servo"]) * dt)
+		w[a] = move_toward(alt[a], clampf(w[a], -FUSS_LIM[a], FUSS_LIM[a]), antrieb_tempo() * dt)
 		servos[f["si"][a]]["cmd"] = w[a]
 		if f["art"] != "hand":
 			servos[f["si"][a]]["target"] = w[a]
@@ -506,8 +517,8 @@ func _fuss_regeln(f: Dictionary, dt: float) -> void:
 	if q.w < 0.0:
 		q = -q
 	var e := Vector3(q.x, q.y, q.z) * 2.0                   # small rotation vector (world)
-	var t := e * float(f["kp"]) - (fb.angular_velocity - ub.angular_velocity) * FUSS_KD
-	var lim := float(p["moment_fuss"])
+	var t := e * float(f["kp"]) * pow(g, 4.0) - (fb.angular_velocity - ub.angular_velocity) * FUSS_KD * pow(g, 4.5)
+	var lim := antrieb_moment("moment_fuss")
 	var tl := U.inverse() * t                               # x = lean, y = turn, z = tip (axes of the lower leg)
 	tl = tl.clamp(-Vector3.ONE * lim, Vector3.ONE * lim)
 	f["tau"] = tl
@@ -613,13 +624,13 @@ func _loads(d: float) -> void:
 	for sv in servos:
 		sv["tau"] = float(sv.get("tau_s", 0.0)) * 0.25     # mean of the last four steps
 		sv["tau_s"] = 0.0
-		sv["load"] = absf(float(sv["tau"])) / maxf(0.01, float(p[sv["mk"]]))
+		sv["load"] = absf(float(sv["tau"])) / maxf(0.01, antrieb_moment(sv["mk"]))
 	for k in fuss:                                          # known exactly: what the controller applied
 		var tl: Vector3 = fuss[k]["tau"]
 		for a in range(3):
 			var sv: Dictionary = servos[fuss[k]["si"][a]]
 			sv["tau"] = [tl.z, tl.x, tl.y][a]
-			sv["load"] = absf(float(sv["tau"])) / maxf(0.01, float(p["moment_fuss"]))
+			sv["load"] = absf(float(sv["tau"])) / maxf(0.01, antrieb_moment("moment_fuss"))
 	total_current = 0.0
 	var q := 0.0
 	# battery current: mechanical power + heat in the windings. Heat from the data sheet of the motor: at 3 N·m and 420 rpm it takes
@@ -629,13 +640,13 @@ func _loads(d: float) -> void:
 		var w := deg_to_rad(float(sv["angle"]) - float(sv.get("angle_alt", sv["angle"]))) / maxf(1.0e-4, d)
 		sv["angle_alt"] = sv["angle"]
 		var t := float(sv["tau"])
-		var waerme := 24.0 / 9.0 * t * t if gross else 8.0 * float(p["strom_spitze_klein"]) * pow(minf(1.0, float(sv["load"])), 2.0)
+		var waerme := 24.0 / 9.0 * t * t * pow(g, -4.5) if gross else 8.0 * float(p["strom_spitze_klein"]) * pow(g, 3.5) * pow(minf(1.0, float(sv["load"])), 2.0)
 		sv["current"] = float(p["strom_ruhe"]) + (waerme + absf(t * w)) / AKKU_V
 		total_current += sv["current"]
 		if gross:
 			_q2[sv["id"]] = lerpf(float(_q2.get(sv["id"], 0.0)), t * t, minf(1.0, d / 10.0))
 			q = maxf(q, float(_q2[sv["id"]]))
-	dauerlast_mittel = sqrt(q) / maxf(0.1, float(p["moment_dauer"]))
+	dauerlast_mittel = sqrt(q) / maxf(0.1, float(p["moment_dauer"]) * pow(g, 4.0))
 
 
 func masse_soll() -> float:
@@ -649,7 +660,7 @@ func dauerlast() -> float:
 	for sv in servos:
 		if sv["kind"] in ["hy", "hp", "kn"]:
 			t = maxf(t, absf(float(sv["tau"])))
-	return t / maxf(0.1, float(p["moment_dauer"]))
+	return t / maxf(0.1, float(p["moment_dauer"]) * pow(g, 4.0))
 
 
 # ---- Füsse -----------------------------------------------------------------------------------------------------------------

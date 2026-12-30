@@ -10,6 +10,7 @@ extends "res://scripts/roboter_klassisch_bewegung.gd"
 
 const ARM = preload("res://scripts/roboter_pro_arm.gd")
 const KLETTERN = preload("res://scripts/roboter_pro_klettern.gd")
+const SPRUNG = preload("res://scripts/roboter_pro_sprung.gd")
 const POSEN_P := [["stehen", "Stehen"], ["ducken", "Ducken"], ["strecken", "Strecken"], ["liegen", "Liegen"]]
 const GAENGE_P := [["schritt", "Schritt"], ["trab", "Trab"], ["krabbeln", "Krabbeln"], ["klettern", "Klettern"], ["auto", "Automatisch"]]
 const ABLAEUFE_P := [["aufstehen", "Aufstehen"], ["hinlegen", "Hinlegen"], ["winken", "Winken"], ["knie_vorne", "Knie vorne umschalten"],
@@ -31,6 +32,7 @@ var _fest := false
 var _dreh := Vector3.ZERO
 var _seite := 0.0                      # s lying on its side
 var arm = null
+var sprung = null                      # roboter_pro_sprung.gd (nur im Power-Mode)
 var kl = null                          # roboter_pro_klettern.gd
 var fuss_z := {}                       # leg id -> {schwingt, t, liegt}
 var breit := {}                        # leg id -> m beside the middle; changes only while the foot is in the air
@@ -61,6 +63,8 @@ func _init() -> void:
 	arm = ARM.new()
 	kl = KLETTERN.new()
 	kl.b = self
+	sprung = SPRUNG.new()
+	sprung.b = self
 
 
 func posen() -> Array:
@@ -184,7 +188,7 @@ func pose(name: String) -> Dictionary:
 
 func start_ablauf(name: String) -> void:
 	goal = null
-	if umklappen > 0.0 or mode in ["umdrehen", "prog"]:     # (first finish that)
+	if umklappen > 0.0 or mode in ["umdrehen", "prog", "sprung"]:     # (first finish that)
 		return
 	_hand_weg()
 	match name:
@@ -431,7 +435,7 @@ func _umdrehen_step(dt: float) -> void:
 
 
 func start_gang(g: String) -> void:
-	if umklappen > 0.0 or mode in ["umdrehen", "prog"]:     # first finish that; the gait comes afterwards
+	if umklappen > 0.0 or mode in ["umdrehen", "prog", "sprung"]:     # first finish that; the gait comes afterwards
 		var ids := gaenge().map(func(x): return x[0])
 		gang = g if g in ids else "auto"
 		return
@@ -447,7 +451,26 @@ func start_gang(g: String) -> void:
 	super.start_gang(g)
 
 
+func _stoss_aus() -> void:
+	m.stoss = 1.0
+	m.stoss_kraft = 1.0
+
+
+func springen() -> bool:
+	"""weit und hoch, nur im Power-Mode; mit Fahrbefehl nach vorne, ohne senkrecht hoch"""
+	if not bool(m.power) or umklappen > 0.0 or lage < 0.0 or mode in ["umdrehen", "prog", "sprung"]:
+		return false
+	goal = null
+	_hand_weg()
+	sprung.start()
+	return true
+
+
 func stop() -> void:
+	if mode == "sprung" and sprung.in_luft():
+		sprung.weiter = false                              # (he cannot stop in the air: he lands first)
+		return
+	_stoss_aus()
 	mode = ""
 	seq = []
 	seq_name = ""
@@ -476,6 +499,8 @@ func step(dt: float) -> void:
 		_prog_step(dt)
 	elif mode == "umdrehen":
 		_umdrehen_step(dt)
+	elif mode == "sprung":
+		sprung.step(dt)
 	else:
 		super.step(dt)
 	_fuesse(dt)
@@ -543,7 +568,6 @@ func _umsehen(dt: float, lvl: Basis, po: Vector3, richt: Vector2) -> void:
 		return
 	_seh_t = 0.1
 	var v := richt.normalized() if richt.length() > 0.05 else Vector2.ZERO
-	var w3: World3D = m.get_world_3d()
 	var boden := po.y - _hh
 	var tief := 9.0
 	# every 4 cm from behind the body to well ahead of it (a beam can be thin); the ground is followed from sample to sample, so
@@ -559,7 +583,7 @@ func _umsehen(dt: float, lvl: Basis, po: Vector3, richt: Vector2) -> void:
 				var p2: Vector3 = po + lvl * (Vector3(v.x, 0, v.y) if v != Vector2.ZERO else Vector3.RIGHT) * a + s2
 				hb = _ground_at(p2, hb + 0.13, hb - 0.05)
 				var u := Vector3(p2.x, hb + 0.10, p2.z)
-				var hit := w3.direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(u, u + Vector3(0, NIEDRIG - 0.10, 0), m.LAYER_GELAENDE))
+				var hit: Dictionary = m.strahl(u, u + Vector3(0, NIEDRIG - 0.10, 0))
 				if not hit.is_empty() and (hit["normal"] as Vector3).y < -0.5:
 					tief = minf(tief, float((hit["position"] as Vector3).y) - hb)
 	if tief < 1.0:
@@ -584,13 +608,13 @@ func _gang_step(dt: float) -> void:
 	side = move_toward(side, want.x, dt * 2.0)
 	drive = move_toward(drive, want.y, dt * 2.0)
 	turn = move_toward(turn, want.z, dt * 1.5)
-	var vx := drive * tempo
-	var vz := -side * tempo
+	var vx := drive * tempo * flott
+	var vz := -side * tempo * flott
 	var foot_z := 0.0                                      # (mean of the four feet: they change one after the other)
 	for i in range(2):
 		for s in [-1, 1]:
 			foot_z += float(breit.get_or_add(bein(i, s), clampf(absf((m.body_xf().affine_inverse() * m.knoechel(i, s)).z), 0.10, 0.42))) * 0.25
-	var om := turn * tempo / Vector2(m.leg_x(0), foot_z).length()
+	var om := turn * tempo * flott / Vector2(m.leg_x(0), foot_z).length()
 	var bx: Transform3D = m.body_xf()
 	var fx := bx.basis.x
 	fx.y = 0.0
@@ -812,10 +836,9 @@ func _vorschau(dt: float) -> void:
 				nah = maxf(nah, absf(sp))
 			alt = h
 	# a wall higher than the look from above: straight ahead at the height of the body
-	var w3: World3D = m.get_world_3d()
 	for z in [-0.15, 0.15]:
 		var o: Vector3 = bx.origin + qu * float(z)
-		var hit := w3.direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(o, o + fw * 0.9, m.LAYER_GELAENDE))
+		var hit: Dictionary = m.strahl(o, o + fw * 0.9)
 		if not hit.is_empty() and (hit["normal"] as Vector3).y < 0.3:
 			mauer_a = minf(mauer_a, o.distance_to(hit["position"]))
 	mauer = mauer_a
@@ -841,6 +864,7 @@ func aufgestellt() -> void:
 	_sturz = 0.0
 	_seite = 0.0
 	mode = ""
+	_stoss_aus()
 	prog = []
 	_weiter = false
 	knie_je = {}
@@ -869,7 +893,7 @@ func verschoben(d: Vector3) -> void:
 
 func rechnet_echt() -> bool:
 	"""climbing, changing knees, turning over, getting up: only at his own speed (no push in the valley)"""
-	return klettert or kl.an or umklappen > 0.0 or mode in ["prog", "umdrehen", "ablauf"]
+	return klettert or kl.an or umklappen > 0.0 or mode in ["prog", "umdrehen", "ablauf", "sprung"]
 
 
 func hinweis(T) -> String:
@@ -960,7 +984,8 @@ func _lage_pruefen(dt: float) -> void:
 		_uk_von = m.targets()
 		lage = -lage
 		knie_je = {}
-		if mode in ["prog", "umdrehen", "ablauf"]:
+		if mode in ["prog", "umdrehen", "ablauf", "sprung"]:
+			_stoss_aus()
 			mode = ""
 
 

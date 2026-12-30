@@ -169,6 +169,7 @@ func _build_ui() -> void:
 	box_.add_child(main.search_none)
 	main._mode_row = HBoxContainer.new()                 # 3D-3.94: one small line; Kinder | Erwachsene (Einfach | Experte is in the bar, real-layout-leiste)
 	main._mode_row.add_theme_constant_override("separation", 6)
+	main.tablet.knopf_bauen(box_)                        # Nr. sim-64: der Schalter «Tablet», zuoberst
 	box_.add_child(main._mode_row)
 	main.top_cards.append(main._mode_row)
 	main.quick = preload("res://scripts/quick.gd").new()            # 3D-3.86: the quick tiles, at the very top

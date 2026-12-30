@@ -131,11 +131,11 @@ func _gang_step(dt: float) -> void:
 	side = move_toward(side, want.x, dt * 2.0)
 	drive = move_toward(drive, want.y, dt * 2.0)
 	turn = move_toward(turn, want.z, dt * 1.5)
-	var vx := drive * tempo
-	var vz := -side * tempo                                     # + side = links = −Z
+	var vx := drive * tempo * flott
+	var vz := -side * tempo * flott                                     # + side = links = −Z
 	var foot_z: float = stand_foot(1).z
 	var rmax := maxf(0.05, Vector2(m.leg_x(0), foot_z).length())
-	var om := turn * tempo / rmax                               # rad/s, + = links: the outer feet at «tempo»
+	var om := turn * tempo * flott / rmax                               # rad/s, + = links: the outer feet at «tempo»
 	var speed := 0.0
 	for i in range(N):
 		for s in [-1, 1]:

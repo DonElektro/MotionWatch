@@ -1172,11 +1172,44 @@ func waehlen(m: String, g := "") -> void:
 		modell = neu
 		_robo_bauen()
 		if war_aktiv:
-			robo.losfahren()
+			losfahren()
 	else:
 		robo.set_gang(gangart)
 		gangart = robo.gang
 	_panel_fuellen()
+
+
+func set_groesse(v: float, speichern := true) -> void:
+	"""Grösse 1× / 2× / 4× (Nr. sim-67): er steht neu im Labor; zu gross für den Gang, startet er draussen vor der Höhle"""
+	if modus == "" or robo == null:
+		return
+	robo.set_groesse(v, speichern)
+	var war_aktiv: bool = robo.aktiv
+	_robo_bauen()
+	if war_aktiv:
+		losfahren()
+	_panel_fuellen()
+
+
+func set_power(on: bool) -> void:
+	if robo != null:
+		robo.set_power(on)
+	_panel_fuellen()
+
+
+func springen() -> void:
+	if robo == null or not robo.ist_pro():
+		return
+	if not robo.power:
+		main.start_info = T.t("Zum Springen zuerst den Power-Mode einschalten.")
+	elif not robo.springen():
+		main.start_info = T.t("Er kann gerade nicht springen.")
+
+
+func _nach_draussen() -> void:
+	"""vor die Platte auf den Vorplatz, mit dem Rücken zur Höhle"""
+	var q := tal_xz(-9.0 - robo.umriss().x * 0.5, 0.0)
+	robo.versetzen(Transform3D(robo.start_xf.basis, bt.W(Vector3(q.x, Bt.H(q.x, q.y), q.y))))
 
 
 func losfahren() -> void:
@@ -1187,11 +1220,16 @@ func losfahren() -> void:
 	platte_ziel = 1.0                                    # the way out is open
 	robo.set_gang(gangart)
 	robo.losfahren()
+	var draussen: bool = not robo.passt_in_gang(OEFF_B, OEFF_H)
+	if draussen:
+		_nach_draussen()
 	modus = "fahren"
 	_panel_zu()
 	_hud_zeigen()
 	var k := _taste_text()
 	main.start_info = T.t("Fahren: W A S D / Stick · {taste} = zurück zur Figur", {"taste": k})
+	if draussen:
+		main.start_info = T.t("Zu gross für den Gang: er startet draussen vor der Höhle.") + " · " + main.start_info
 
 
 func zurueck() -> void:
@@ -1230,6 +1268,21 @@ func roboter_innen(p: Vector3) -> bool:
 	if q.x > -2.0 and q.x <= GANG_L + 0.5 and absf(q.y) < OEFF_B * 0.5 + 0.6:
 		return true
 	return q.x > GANG_L - 0.5 and q.x < GANG_L + HALLE_L + 0.6 and absf(q.y) < HALLE_B * 0.5 + 0.6
+
+
+func roboter_raum(p: Vector3) -> String:
+	"""gang | halle | "" für einen Punkt im Tal (Tempo des Roboters, hoehle_roboter.gd); der letzte Meter vor der Halle zählt zur Halle"""
+	if p.y > _y0 + 2.2:
+		return ""
+	var q := lokal_xz(Vector2(p.x, p.z))
+	if q.x > GANG_L - 1.0 and q.x <= GANG_L + HALLE_L and absf(q.y) <= HALLE_B * 0.5:
+		return "halle"
+	return raum_bei(q.x, q.y)
+
+
+func gang_frei(p: Vector3, halb: float) -> bool:
+	"""hat er an dieser Stelle des Gangs links und rechts noch Platz? (halb = seine halbe Breite)"""
+	return absf(lokal_xz(Vector2(p.x, p.z)).y) + halb < OEFF_B * 0.5 - 0.05
 
 
 func boden_fuer_roboter(x: float, z: float, h: float, innen: bool) -> float:
@@ -1331,6 +1384,30 @@ func _panel_zeigen() -> void:
 	gg.add_theme_constant_override("v_separation", 6)
 	v.add_child(gg)
 	_w["gaenge"] = gg
+	v.add_child(UI.small(T.t("Grösse und Power-Mode")))
+	var gk := HFlowContainer.new()
+	gk.add_theme_constant_override("h_separation", 6)
+	gk.add_theme_constant_override("v_separation", 6)
+	v.add_child(gk)
+	_w["kraft"] = gk
+	for gv in RL.MODELL.GROESSEN:
+		var b := Button.new()
+		b.name = "groesse_%d" % int(gv)
+		b.text = "%d ×" % int(gv)
+		b.toggle_mode = true
+		b.focus_mode = Control.FOCUS_NONE
+		b.custom_minimum_size = Vector2(56, 38)
+		b.set_meta("groesse", gv)
+		b.pressed.connect(func(): set_groesse(gv))
+		gk.add_child(b)
+	var pwb := Button.new()
+	pwb.name = "power"
+	pwb.text = T.t("Power-Mode")
+	pwb.toggle_mode = true
+	pwb.focus_mode = Control.FOCUS_NONE
+	pwb.custom_minimum_size = Vector2(0, 38)
+	pwb.pressed.connect(func(): set_power(not robo.power))
+	gk.add_child(pwb)
 	var los := Button.new()
 	los.name = "losfahren"
 	los.text = T.t("Losfahren")
@@ -1398,6 +1475,9 @@ func _panel_fuellen() -> void:
 			b.custom_minimum_size = Vector2(0, 38)
 			b.pressed.connect(func(): waehlen("", gid))
 			gg.add_child(b)
+	if robo != null:
+		for b in (_w["kraft"] as Control).get_children():
+			(b as Button).set_pressed_no_signal(is_equal_approx(float(b.get_meta("groesse")), float(robo.groesse)) if b.has_meta("groesse") else bool(robo.power))
 	(_w["zurueck"] as Button).text = T.t("Zurück zur Figur ({taste})", {"taste": _taste_text()})
 
 
@@ -1476,6 +1556,26 @@ func _hud_zeigen() -> void:
 			pb.set_meta("aktion", e[2])
 			pb.pressed.connect(func(): robo.pro_aktion(pid))
 			pr.add_child(pb)
+		var kr := HBoxContainer.new()                      # Power-Mode und Springen beim Fahren (Nr. sim-67)
+		kr.name = "kraft"
+		kr.add_theme_constant_override("separation", 6)
+		vb.add_child(kr)
+		for e in [["power", "Power-Mode"], ["springen", "Springen"]]:
+			var kid: String = e[0]
+			var kb := Button.new()
+			kb.name = "kraft_" + kid
+			kb.focus_mode = Control.FOCUS_NONE
+			kb.custom_minimum_size = Vector2(0, 40)
+			kb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			kb.text = T.t(str(e[1]))
+			kb.toggle_mode = kid == "power"
+			kb.pressed.connect(func():
+				if kid == "power":
+					set_power(not robo.power)
+				else:
+					springen())
+			kr.add_child(kb)
+			_w["hud_" + kid] = kb
 		_hud = pc
 	_hud.visible = true
 	if robo != null:
@@ -1507,6 +1607,8 @@ func _hud_tick() -> void:
 	if _hud == null or not is_instance_valid(_hud) or not _hud.visible or robo == null:
 		return
 	(_w["pro"] as Control).visible = robo.ist_pro()
+	(_w["hud_springen"] as Button).visible = robo.ist_pro()
+	(_w["hud_power"] as Button).set_pressed_no_signal(bool(robo.power))
 	if robo.ist_pro():
 		for pb in (_w["pro"] as Control).get_children():
 			var tk := str(_person.tasten.text_von(str(pb.get_meta("aktion")))) if _person != null and _person.tasten != null else ""
@@ -1521,11 +1623,13 @@ func _hud_tick() -> void:
 			gname = T.t(str(g[1]))
 	_hud_lbl.text = "%s · %s · %s · %.2f m/s · × %d" % [name, gname, T.t(str(UNTERGRUND.get(str(robo.untergrund), "Gelände"))), float(robo.speed),
 			int(robo.faktor())]
-	if robo.ist_pro() and robo.bew.hinweis(T) != "":
+	if (robo.ist_pro() or robo.ist_robi()) and robo.bew.hinweis(T) != "":
 		_hud_lbl.text += " · " + robo.bew.hinweis(T)
-	(_w["tempo_text"] as Label).text = T.t("Tempo draussen: {f} ×", {"f": int(robo.tempo_draussen)}) + ("" if not bool(robo.innen) else "  (" + T.t("im Labor 1 ×") + ")")
+	(_w["tempo_text"] as Label).text = T.t("Tempo draussen und im Gang: {f} ×", {"f": int(robo.tempo_draussen)}) + ("" if not bool(robo.innen) or bool(robo.im_gang()) else "  (" + T.t("im Labor 1 ×") + ")")
 	if robo.has_method("ist_fahrzeug") and robo.ist_fahrzeug():      # Quad / Mover: echte Fahrdynamik, kein Schub
 		(_w["tempo_text"] as Label).text = T.t("Fahrzeug: echte Fahrdynamik, immer 1 ×")
+	elif robo.ist_robi():
+		(_w["tempo_text"] as Label).text = T.t("Robi hält sein Gleichgewicht selbst, immer 1 ×")
 	var s2: Vector2 = get_viewport().get_visible_rect().size
 	_hud.size = Vector2(0, 0)
 	var ms := _hud.get_combined_minimum_size()

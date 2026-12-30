@@ -33,7 +33,8 @@ import time
 import urllib.request
 
 # 639wl (4.96.0): the groups of rows in Einstellungen are folds (closed at first) - this test needs the rows visible
-LK_AUF = ("addEventListener('DOMContentLoaded', () => { const f = () => document.querySelectorAll('#ms-list details.lkm:not([open])').forEach(d => { d.open = true; });"
+LK_AUF = ("addEventListener('DOMContentLoaded', () => { const f = () => { document.querySelectorAll('#ms-list details.lkm:not([open])').forEach(d => { d.open = true; });"
+          " document.querySelectorAll('#ms-list .ms-aus[aria-expanded=false]').forEach(h => h.click()); };"   # 639zzzg: the drawer «Ausgeschaltet» of each group
           " f(); new MutationObserver(f).observe(document.body, {childList: true, subtree: true}); })")
 
 HIER = os.path.dirname(os.path.abspath(__file__))

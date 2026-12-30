@@ -12,8 +12,8 @@ extends Node
 ##     Im Gang / in der Halle (innen) wird die Höhenkarte dort abgesenkt: dann tragen Boden und Wände der Höhle (hoehle_labor.gd).
 ##   * Steuerung: die Eingaben der Figur (W A S D / Pfeile / grüner Stick / Controller, explore.command → person.cmd): vor /
 ##     zurück und drehen. Kamera hinter dem Roboter (Maus / R1 + Stick drehen, Rad = Abstand).
-##   * Tempo draussen (Besitzer 21.12.2026): ausserhalb der Höhle fährt er schneller, ab Werk 10 × so schnell wie im Labor,
-##     Regler 1 × … 10 × (TEMPO_MIN / TEMPO_MAX, gespeichert in user://hoehle_roboter.json); im Gang / in der Halle immer 1 ×.
+##   * Tempo draussen (Besitzer 21.12.2026, seit Nr. sim-67 auch im Felsgang): ausserhalb der Halle fährt er schneller, ab Werk 10 × so schnell wie im Labor,
+##     Regler 1 × … 10 × (TEMPO_MIN / TEMPO_MAX, gespeichert in user://hoehle_roboter.json), auch im Felsgang (Nr. sim-67, 29.12.2026); in der Halle immer 1 ×.
 ##     Die Gang-KI und die Physik rechnen dabei genau wie im Labor (gleiche Schritte, gleiche Kräfte); was sie in einem
 ##     Physik-Schritt vorwärts schaffen, schiebt «Schub» den ganzen Roboter zusätzlich (faktor − 1) × weiter, entlang seiner
 ##     Blickrichtung und dem Boden nach (alle Körper gleich: die Gelenke bleiben, wie sie sind). Folge: die Füsse gleiten etwas.
@@ -71,11 +71,15 @@ var untergrund := ""
 var tempo_draussen := TEMPO_WERK       # the owner's choice (Regler), 1 … 10
 var _schub_com := Vector3.ZERO
 var _schub_ok := false
+var _quer := 0.5                       # m: wie breit er ist (beim Losfahren gemessen)
+var groesse := 1.0               # 1× / 2× / 4× (Nr. sim-67, gespeichert)
+var power := false                     # Power-Mode (startet immer aus)
 var schub_summe := 0.0                 # m pushed so far (tests)
 
 
 func _ready() -> void:
 	tempo_draussen = tempo_lesen()
+	groesse = groesse_lesen()
 
 
 static func tempo_lesen() -> float:
@@ -87,21 +91,83 @@ static func tempo_lesen() -> float:
 	return TEMPO_WERK
 
 
+static func groesse_lesen() -> float:
+	var d = JSON.parse_string(FileAccess.get_file_as_string(TEMPO_DATEI)) if FileAccess.file_exists(TEMPO_DATEI) else null
+	var v := float(d.get("groesse", 1.0)) if d is Dictionary else 1.0
+	return v if v in MODELL.GROESSEN else 1.0
+
+
+func set_groesse(v: float, speichern := true) -> void:
+	"""gilt ab dem nächsten bauen()"""
+	groesse = v if v in MODELL.GROESSEN else 1.0
+	if speichern:
+		_speichern()
+
+
+func set_power(on: bool) -> void:
+	power = on
+	if gebaut():
+		model.set_power(on)
+		bew.set_power(on)
+
+
+func springen() -> bool:
+	return aktiv and gebaut() and bew.has_method("springen") and bew.springen()
+
+
+func umriss() -> Vector3:
+	"""Länge, Höhe und Breite, die er jetzt braucht (m), in seiner Blickrichtung"""
+	if not gebaut():
+		return Vector3.ZERO
+	var fw := richtung()
+	var lvl := Basis(fw, Vector3.UP, fw.cross(Vector3.UP))
+	var box := AABB()
+	var erst := true
+	for b in model.bodies:
+		for c in (b["rb"] as Node).get_children():
+			if not (c is CollisionShape3D):
+				continue
+			var cs := c as CollisionShape3D
+			var bb := Transform3D(lvl.inverse(), Vector3.ZERO) * cs.global_transform * cs.shape.get_debug_mesh().get_aabb()
+			box = bb if erst else box.merge(bb)
+			erst = false
+	var g := box.size
+	if ist_fahrzeug():
+		g.z = maxf(g.z, (float(model.bp["spur"]) + float(model.rad_b())) * float(model.g))
+		if model.get("figur") != null:
+			g.y = maxf(g.y, 1.85 * float(model.g))
+	return g
+
+
+func passt_in_gang(b: float, h: float) -> bool:
+	var u := umriss()
+	return u.z < b - 0.2 and u.y < h - 0.1
+
+
+func _speichern() -> void:
+	var fa := FileAccess.open(TEMPO_DATEI, FileAccess.WRITE)
+	if fa != null:
+		fa.store_string(JSON.stringify({"tempo_draussen": tempo_draussen, "groesse": groesse}))
+
+
 func set_tempo(f: float, speichern := true) -> void:
 	"""Regler «Tempo draussen» (1 × … 10 ×, ganze Schritte)"""
 	tempo_draussen = clampf(roundf(f), TEMPO_MIN, TEMPO_MAX)
 	if speichern:
-		var fa := FileAccess.open(TEMPO_DATEI, FileAccess.WRITE)
-		if fa != null:
-			fa.store_string(JSON.stringify({"tempo_draussen": tempo_draussen}))
+		_speichern()
 
 
 func faktor() -> float:
-	"""wie viel mal so schnell wie im Labor er gerade fährt: im Gang / in der Halle 1, draussen der Regler. Fahrzeuge (Quad,
+	"""wie viel mal so schnell wie im Labor er gerade fährt: in der Halle 1, im Gang und draussen der Regler. Fahrzeuge (Quad,
 	Mover; Besitzer 21.12.2026 Nr. 46: echte Fahrdynamik) immer 1 × - sie fahren selbst schnell genug, ohne Schub"""
-	if ist_fahrzeug() or (ist_pro() and bew.rechnet_echt()):
+	if ist_fahrzeug() or ist_robi() or (ist_pro() and bew.rechnet_echt()):
 		return 1.0
-	return 1.0 if innen else tempo_draussen
+	return 1.0 if innen and not im_gang() else tempo_draussen
+
+
+func im_gang() -> bool:
+	"""ganz im Felsgang (der Übergang zur Halle zählt schon zur Halle: dort bremst er ab)"""
+	return innen and gebaut() and hoehle != null and str(hoehle.roboter_raum(tal_pos())) == "gang"
 
 
 func ist_fahrzeug() -> bool:
@@ -111,6 +177,11 @@ func ist_fahrzeug() -> bool:
 func ist_pro() -> bool:
 	"""der «Vierbeiner Pro» (Kamera-Arm, Licht, Umdrehen: pro_aktion)"""
 	return model != null and is_instance_valid(model) and model.get("pro") == true and bew != null
+
+
+func ist_robi() -> bool:
+	"""Robi, der Zweibeiner: er hält sein Gleichgewicht selbst - ein Schub würde ihn umwerfen (faktor immer 1)"""
+	return model != null and is_instance_valid(model) and model.get("robi") == true and bew != null
 
 
 func pro_aktion(id: String) -> bool:
@@ -151,12 +222,14 @@ func bauen(bt_, v: String, xf: Transform3D, g: String) -> void:
 	ki = r["ki"]
 	last_pose = str(r["pose"])
 	anz.visible = false                               # (the lab's overlays: not in the valley)
+	RL.groesse_setzen(model, bew, anz, ki, groesse)
 	model.space_rid = holder.get_world_3d().space
 	start_xf = xf
 	model.build(start_xf, {})
 	bew.apply(bew.pose(last_pose))
 	model.place(true)
 	set_gang(g)
+	set_power(power)
 	_einfrieren(true)
 	innen = true
 	_cam_ok = false
@@ -202,6 +275,7 @@ func losfahren() -> void:
 	if sp.is_valid():
 		_old_iter = int(PhysicsServer3D.space_get_param(sp, PhysicsServer3D.SPACE_PARAM_SOLVER_ITERATIONS))
 		PhysicsServer3D.space_set_param(sp, PhysicsServer3D.SPACE_PARAM_SOLVER_ITERATIONS, MODELL.LOESER)
+		MODELL.raum_werte(sp, 1.0 if ist_fahrzeug() else float(model.groesse))
 	_einfrieren(false)
 	model.build(model.root_xf, {})                    # fresh joints (frozen bodies lose theirs in the physics server)
 	bew.apply(bew.pose(last_pose))
@@ -209,6 +283,7 @@ func losfahren() -> void:
 	_patch_neu(true)
 	_last_com = model.com()
 	_schub_ok = false
+	_quer = umriss().z
 	bew.gang = gang
 
 
@@ -220,6 +295,7 @@ func anhalten() -> void:
 	Engine.physics_ticks_per_second = _old_ticks
 	if model != null and is_instance_valid(model) and model.space_rid.is_valid() and _old_iter > 0:
 		PhysicsServer3D.space_set_param(model.space_rid, PhysicsServer3D.SPACE_PARAM_SOLVER_ITERATIONS, _old_iter)
+		MODELL.raum_werte(model.space_rid, 1.0)
 	eingabe = Vector2.ZERO
 	trigger = Vector2.ZERO
 	manual = Vector3.ZERO
@@ -296,8 +372,9 @@ func _physics_process(dt: float) -> void:
 		bew.bremse = trigger.y
 	bew.keys = Vector2(clampf(c.z + c.x, -1.0, 1.0), c.y)
 	ki.setze_befehl(Vector3(c.y, c.x, c.z))
-	ki.step(dt)
-	bew.step(dt)
+	var dz: float = dt * float(model.zeit())             # (bigger robots: their clock runs slower, roboter_masse.gd)
+	ki.step(dz)
+	bew.step(dz)
 	ki.vorne_neigen()
 	model.step(dt)
 	_boden_pruefen()
@@ -318,14 +395,21 @@ func _schub(an: bool) -> void:
 			var t0: Vector3 = bt.V(cp)
 			var t1: Vector3 = bt.V(cp + s)
 			var dy: float = (hoehle.hoehe_netz(t1.x, t1.z) - hoehle.hoehe_netz(t0.x, t0.z)) if hoehle != null else (bt.H(t1.x, t1.z) - bt.H(t0.x, t0.z))
-			if hoehle == null or not bool(hoehle.roboter_innen(t1)):
+			var gang_jetzt := im_gang()                      # Nr. sim-67: im Gang ebener Boden; nie durch eine Wand und nie bis in die Halle geschoben
+			var frei: bool = hoehle == null or not bool(hoehle.roboter_innen(t1))
+			if gang_jetzt:
+				frei = str(hoehle.roboter_raum(t1)) == "gang" and bool(hoehle.gang_frei(t1, _quer * 0.5))
+				dy = 0.0
+			elif innen:
+				frei = false
+			if frei:
 				s.y = dy
 				for b in model.bodies:
 					var rb: RigidBody3D = b["rb"]
 					rb.global_position += s
 				cp += s
 				if ist_pro():
-					bew.verschoben(s)
+					bew.verschoben(s / float(model.g))
 				schub_summe += Vector2(s.x, s.z).length()
 	_schub_com = cp
 	_schub_ok = true
@@ -352,7 +436,7 @@ func versetzen(xf: Transform3D) -> void:
 		return
 	var t: Vector3 = bt.V(xf.origin) if bt != null else xf.origin
 	if bt != null and not (hoehle != null and bool(hoehle.roboter_innen(t))):
-		var r := groesse() * 0.6 + 0.2                   # on a slope: the highest ground under it, a little above (no foot in it)
+		var r := laenge() * 0.6 + 0.2                   # on a slope: the highest ground under it, a little above (no foot in it)
 		var top := -INF
 		for i in range(13):
 			var q := Vector2(t.x, t.z) + (Vector2.from_angle(TAU * float(i) / 12.0) * r if i > 0 else Vector2.ZERO)
@@ -377,7 +461,7 @@ func _process(dt: float) -> void:
 		anz.update_all()
 		var cp: Vector3 = model.com()
 		var dv := Vector2(cp.x - _last_com.x, cp.z - _last_com.z).length() / 0.1
-		speed = lerpf(speed, dv, 0.3) if dv < 5.0 else speed
+		speed = lerpf(speed, dv, 0.3) if dv < 5.0 * groesse else speed
 		_last_com = cp
 		_patch_neu(false)
 
@@ -454,7 +538,7 @@ func _patch_weg() -> void:
 # ---- the camera behind the robot ---------------------------------------------------------------------------------------------
 func richtung() -> Vector3:
 	"""where the robot looks (world, flat)"""
-	if ist_pro() and gebaut():                        # (its camera looks around: the body tells where it goes)
+	if (ist_pro() or ist_robi()) and gebaut():        # (its camera looks around: the body tells where it goes)
 		var bf: Vector3 = model.body_xf().basis.x
 		bf.y = 0.0
 		return bf.normalized() if bf.length() > 0.01 else start_xf.basis.x
@@ -465,7 +549,7 @@ func richtung() -> Vector3:
 	return f.normalized() if f.length() > 0.01 else start_xf.basis.x
 
 
-func groesse() -> float:
+func laenge() -> float:
 	"""about how long the robot is (m)"""
 	if not gebaut():
 		return 1.0
@@ -475,17 +559,17 @@ func groesse() -> float:
 		var p: Vector3 = (b["rb"] as RigidBody3D).global_position
 		lo = lo.min(p)
 		hi = hi.max(p)
-	return clampf(Vector2(hi.x - lo.x, hi.z - lo.z).length(), 0.3, 4.0)
+	return clampf(Vector2(hi.x - lo.x, hi.z - lo.z).length(), 0.3 * groesse, 4.0 * groesse)
 
 
 func kamera(cam: Camera3D, dt: float, d_or: float, d_pi: float, d_di: float, pitch: float, klemmen: Callable) -> void:
 	"""chase camera: behind the robot, a little above; the player turns it (mouse / R1 + stick) and zooms (wheel)"""
 	if not gebaut():
 		return
-	var g := groesse()
+	var g := laenge()
 	if _cam_dist <= 0.0:
 		_cam_dist = 1.4 + g * 1.3
-	_cam_dist = clampf(_cam_dist + d_di * 0.6, 0.8, 14.0)
+	_cam_dist = clampf(_cam_dist + d_di * 0.6 * sqrt(groesse), 0.8, 14.0 * sqrt(groesse))
 	_cam_off = wrapf(_cam_off + d_or, -PI, PI)
 	if absf(eingabe.x) > 0.2 and absf(d_or) < 0.0001:
 		_cam_off = lerpf(_cam_off, 0.0, clampf(dt * 0.6, 0.0, 1.0))   # driving: slowly back behind it
@@ -507,6 +591,6 @@ func kamera(cam: Camera3D, dt: float, d_or: float, d_pi: float, d_di: float, pit
 
 func info() -> Dictionary:
 	var p := tal_pos()
-	return {"gebaut": gebaut(), "aktiv": aktiv, "faktor": faktor(), "tempo_draussen": tempo_draussen, "variante": variante, "gang": gang, "innen": innen, "untergrund": untergrund,
+	return {"gebaut": gebaut(), "aktiv": aktiv, "faktor": faktor(), "tempo_draussen": tempo_draussen, "groesse": groesse, "power": power, "variante": variante, "gang": gang, "innen": innen, "untergrund": untergrund,
 			"tempo": snappedf(speed, 0.01), "x": snappedf(p.x, 0.01), "y": snappedf(p.y, 0.01), "z": snappedf(p.z, 0.01),
 			"ticks": Engine.physics_ticks_per_second, "patch": _patch != null}
