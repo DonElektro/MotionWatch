@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 10792 (Stellen: 15352)
-Übersetzt: en 10791, fr 10791, it 10791, rm 10791
-Unsicher markiert: 1495
+Texte gesamt: 10799 (Stellen: 15363)
+Übersetzt: en 10798, fr 10798, it 10798, rm 10798
+Unsicher markiert: 1496
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 625 Stellen
 Nicht mehr im Code (noch in texte.json): 610
-HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 252 Stellen in roboter_symbole.gd 181, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, bergtal_stil_flora.gd 1, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, schlucht_optik.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 43949, schlüssel 33870, keine Wörter 22374, index 15395, technisch 6237, doc 4834, einheit 450, log 263, html 252, englisch 156, stringname 154, pfad 134, klasse 70, shader 20
+HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 255 Stellen in roboter_symbole.gd 184, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, bergtal_stil_flora.gd 1, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, schlucht_optik.gd 1, spieltest.gd 1, web_moveeye.gd 1
+Übersprungen (Grund: Anzahl): kennung 44006, schlüssel 33928, keine Wörter 22414, index 15441, technisch 6253, doc 4875, einheit 450, log 263, html 255, englisch 156, stringname 154, pfad 134, klasse 70, shader 20
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
@@ -16,8 +16,8 @@ Pro Datei (Texte / davon dynamische Stellen):
   kit_k6_daten.gd          253     0
   abenteuer_figuren_daten.gd   238     0
   kit_k8_daten.gd          233     0
+  roboter_labor.gd         222     1
   main.gd                  216    11
-  roboter_labor.gd         216     1
   game.gd                  211    32
   bergtal_abenteuer_daten.gd   197     0
   bergtal.gd               190     5
@@ -25,7 +25,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   kit_k7_daten.gd          155     0
   kit_k5_daten.gd          154     0
   abenteuer_raetsel.gd     145     2
-  roboter_steuerung.gd     132     0
+  roboter_steuerung.gd     134     0
   maggie_story.gd          114     2
   zwei_bausteine.gd        113     2
   abenteuer_moveeye.gd     110    14
@@ -82,10 +82,10 @@ Pro Datei (Texte / davon dynamische Stellen):
   bergtal_erleben_b.gd      55     0
   spacemouse.gd             53    11
   quick.gd                  53     1
+  spacemouse_belegung.gd    52     0
   erkunden_tasten.gd        52     0
   roboter_ki_gang.gd        51     0
   kit_k6.gd                 51     0
-  spacemouse_belegung.gd    50     0
   karte.gd                  49    10
   abenteuer_rucksack.gd     48     3
   erkunden_figur.gd         47     2
@@ -174,6 +174,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   devtool_kapitel.gd        19     0
   roboter_bewegung.gd       19     0
   tv.gd                     19     8
+  roboter_gelaende.gd       19     0
   surprise.gd               19     1
   spiel_pause.gd            18     0
   kompakt_dorf.gd           18     0
@@ -183,7 +184,6 @@ Pro Datei (Texte / davon dynamische Stellen):
   thermsensor.gd            18     0
   gamelearn.gd              18     0
   planner.gd                18     0
-  roboter_gelaende.gd       18     0
   kit_k4.gd                 17     3
   kompakt_hof.gd            17     0
   szenenplus.gd             17     1
@@ -1760,6 +1760,7 @@ Unsicher:
   'Geht': rm: Robi 30.12.2026 (Korrekturlesen)
   'Im Gleichgewicht': rm: Robi 30.12.2026 (Korrekturlesen)
   'Beine: %d %% der grössten Kraft': rm: Robi 30.12.2026 (Korrekturlesen)
+  'kommt nicht weiter': rm: Roboter-Labor 30.12.2026 (Korrekturlesen)
   'Belegung des Vierbeiners Pro: Tastatur und Controller': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
   'Der rechte Stick ist der Blick der Kamera, «Y umkehren» aus den Einstellungen gilt auch hier. Beim Körper verschieben: vor / zurück / seitwärts verschieben, drehen = gieren, höher / tiefer = heben / senken.': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
   'Robi hält sich selbst im Gleichgewicht: kein Körper verschieben': rm: Robi 30.12.2026 (Korrekturlesen)
@@ -2227,7 +2228,7 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   explore.gd:1121  'W A S D / Pfeile fahren · Shift schnell · V Ansicht · Bild ↑↓ Höhe der Kamera · C Beobachter · J Mitspieler · Esc'
   fahrzeuge.gd:90  'nie'
   jahreszeiten.gd:54  'nie'
-  roboter_labor.gd:1903  'nie'
+  roboter_labor.gd:1907  'nie'
   feedback.gd:539  ' · TESTMODUS: geht nur an '
   feedback.gd:555  '\nLetzter Fehler · %s: %s'
   feedback.gd:592  '\n\nPaket: %s (%s) · Preis auf Anfrage'

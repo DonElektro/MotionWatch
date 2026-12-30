@@ -209,6 +209,37 @@ func sechsmal(art: String, wert: float, s: float, laeufe := 6) -> Dictionary:
 	return {"gut": gut, "um": um, "text": "%d von %d, Sekunden %s, nicht oben (Höhe) %s" % [gut, laeufe, ",".join(ts), ",".join(hs)]}
 
 
+func _bahn() -> void:
+	"""der Weg des Besitzers: Knopf «Steiler Fels», Power-Mode ein, vorwärts (höchstens zwei Anläufe)"""
+	print("== Bahn «Steiler Fels»")
+	if fels != null:
+		lab.world.remove_child(fels)
+		fels.free()
+		fels = null
+	if lab.groesse != 1.0:
+		lab.set_groesse(1.0)
+	lab.set_autopower(false)
+	var oben := false
+	var anlauf := 0
+	var x := Vector3.ZERO
+	while not oben and anlauf < 2:
+		anlauf += 1
+		lab.stop_all()
+		lab.set_power(false)
+		(lab._w["ap_fels_btn"] as Button).pressed.emit()
+		await warte(0.5)
+		lab.set_power(true)
+		lab.start_gang("auto")
+		for i in 110 * 120:
+			await physics_frame
+			if i % 60 == 0:
+				x = lab.model.body_xf().origin
+				if x.x > 1.7 and x.x < 3.5 and x.y > 0.75:
+					oben = true
+					break
+	ok("Knopf «Steiler Fels»: mit Power oben auf dem Plateau (%d. Anlauf)" % anlauf, oben, "%.2v" % x)
+
+
 func _lauf() -> void:
 	for i in 30:
 		await process_frame
@@ -254,6 +285,8 @@ func _lauf() -> void:
 		await _fels()
 	if dran("absatz"):
 		await _absatz()
+	if dran("bahn"):
+		await _bahn()
 	if dran("k4"):
 		await _k4()
 	print("%.0f s" % ((Time.get_ticks_msec() - t0) / 1000.0))
