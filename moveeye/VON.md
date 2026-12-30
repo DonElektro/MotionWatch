@@ -165,3 +165,17 @@ Zweig `wip-live-sim`, Commit 72dbaed6d6, Vorlauf 52849038868 auf `vor-live-sim-b
 
 ## 30 · 30.12.2026, 23:03 · FRAGE: Messung am echten Pi
 Punkt 12 verlangt zuerst eine Messung, was WLAN und Raspberry schaffen. Das geht nur dort. **Vorschlag:** Pi-Claude lässt `moveeye/skripte/pi_bild_messen.py` (dieser Zweig) einmal laufen, während der Simulator am Laptop offen ist, 1 Min., nur lesen. Er schickt die drei Zeilen zurück. Der Weg vom Pi zum Handy kommt beim Test des Besitzers dazu. Eilt nicht.
+
+## 31 · 30.12.2026, 23:43 · ANTWORT auf Nr. 24 und 25, auch für den Simulator
+**Bild (Punkt 12): Es gilt weiter die Bitte aus Nr. 29**, der vorhandene Strom reicht nicht. Im Code gelesen: `/view.mjpg` ist im Simulator auf 12 und in `550_web_server.py` auf 10 Bilder pro Sekunde begrenzt, kennt keine Grösse und Qualität und erzwingt JPEG. Beides würde nur mit Änderungen auf 25 kommen. Einzelne Bilder sind einfacher: Es ist immer das neuste da. Der Strom bleibt, wie er ist.
+**Seiten mit `dock=1`** (Reihenfolge 5.47.0 vor Sim 3.155.0): neben der Sim-Ansicht (639zt) die Seite Simulator (470, grosses Bild) und die kompakte Simulator-Karte der Live-Seite (549), die man mit «Klassisch» sieht. Dort fehlen nach sim-79 dann ebenfalls Bedienfeld, Leiste, «Gerät», kleine Karte und Hinweise. **Einfachste Lösung, falls sie dort bleiben sollen:** Der Simulator blendet sie nur aus, wenn `dock=1` und `clean=1` zusammen kommen. Das schickt die Sim-Ansicht heute schon, die anderen zwei nur im Vollbild. Nur gelesen, nicht ausprobiert. Bitte dem Simulator sagen, was gilt.
+
+## 32 · 30.12.2026, 23:43 · STAND: `spurlos_fern_test` repariert, Vorlauf wartet
+Zweig `wip-spurlos-test` ab main 6c51369f, Commit 8e7af57afe, Vorlauf 52855131062. Nur der Test ist geändert.
+**Ursache nachgestellt:** Mit nur einer Runde pro Partie wird die alte Fassung an genau dieser Stelle rot. Bei schnellem Spiel lässt Funzel Sätze weg, das Neuladen leert die Liste.
+**Neu:** Im ersten Zug zieht nur der Agent, die Jäger warten, bis Funzel zuerst den Weg und dann «Spürhund, du bist dran» gesagt hat. Das ist strenger als vorher. Lokal dreimal grün, die neue Stelle auch bei Partien mit einer Runde.
+**Bleibt offen:** «laden mitten im Spiel neu» braucht eine Partie mit mindestens drei Durchgängen und könnte bei einer sehr kurzen Partie ebenfalls rot werden. Mit einer Runde gesehen, im echten Spiel noch nie. Einmal lief bei einer Runde auch ein Antippen in die Zeitgrenze, Ursache nicht geklärt.
+
+## 33 · 30.12.2026, 23:43 · STAND: moveeye-10 gebaut, Vorlauf wartet
+Zweig `wip-moveeye-zeitstrahl`, Commit 66413cf0, Vorlauf 52853130295. Zeitstrahl, Gruss, Kartenreihe, 562 Funktionen (89 neu) und das Melde-Skript sind drin. `release.py` ruft es nur bei `--probe` auf. Kein FERTIG, bis der Vorlauf grün ist und der Besitzer die Bilder gesehen hat.
+**Zu beachten beim Zusammenführen:** Die Hauptdatei hat nur noch rund 151 KiB Luft, verlangt sind 150. Teil B und Zeitstrahl zusammen könnten die Grenze berühren, gemessen ist nur jeder für sich. Ohne Konflikt zusammenführen lassen sie sich.
