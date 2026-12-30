@@ -1135,7 +1135,7 @@ func build(area: Control) -> void:
 		sch.add_child(sl)
 		area.add_child(sch)
 		_ui["schild"] = sch
-	_ui["s_tempo"] = _regler(fl, T.t("Tempo"), 0.2 if _fz() else (0.05 if _pro() else 0.1 if _robi() else 0.01), 6.0 if _fz() else (0.8 if _pro() else 0.6 if _robi() else 0.25), 0.1 if _fz() else 0.01, func(x: float):
+	_ui["s_tempo"] = _regler(fl, T.t("Tempo"), 0.2 if _fz() else (0.05 if _pro() else 0.1 if _robi() else 0.01), 6.0 if _fz() else (0.8 if _pro() else 0.8 if _robi() else 0.25), 0.1 if _fz() else 0.01, func(x: float):
 		lab.bew.tempo = x
 		lab.mark_dirty())
 	_ui["s_hoehe"] = _regler(fl, T.t("Höhe"), 0.0, 1.0, 0.01, func(x: float): _set_hoehe_anteil(x))

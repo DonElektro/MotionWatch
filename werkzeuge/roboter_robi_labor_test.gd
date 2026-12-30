@@ -2,10 +2,10 @@ extends SceneTree
 ## CI: --fixed-fps 120
 ## Test «Roboter-Labor, Robi im Labor» (Nr. robi-1): der Einbau, im echten Labor, ohne Bild. Das Gleichgewicht selbst prüft
 ## roboter_robi_test.gd. Geprüft wird hier:
-##   · Liste «Modell», 26 Antriebe, 26 Regler, Gruppen, nichts vom Ring, Grösse nur 1 ×, Symbole, jeder Text in 5 Sprachen
+##   · Liste «Modell», 26 Antriebe, 26 Regler, Gruppen, nichts vom Ring, Symbole, jeder Text in 5 Sprachen
 ##   · steht, geht mit den Bedienbefehlen (/control «gang»), rückwärts, seitwärts, dreht, geht zum Ziel, Gelände-Test startet, Stopp, Neu aufstellen
 ##   · Tasten und Controller: linker Stick laufen, rechter Stick Blick, «Y umkehren», LB / RB drehen
-##   · Winken, Umschauen, Regler am Arm, Festhalten, Stoss-Knopf, Kopfkamera, Last und Strom, Power-Mode (schneller, leuchtet)
+##   · Winken, Umschauen, Regler am Arm, Festhalten, Stoss-Knopf, Kopfkamera, Last und Strom, Power-Mode (schneller, leuchtet), Grösse 2 × / 4 ×
 ##   · Sturz: gemeldet, er steht selbst auf (Schalter aus: er bleibt liegen); «Neu aufstellen» hilft immer
 ##   · Wechsel zu jedem anderen Modell und zurück, seine Werte bleiben gespeichert
 ##   cd simulator3d && <godot> --headless --fixed-fps 120 --path . -s "$PWD/../werkzeuge/roboter_robi_labor_test.gd" [-- --nur geht]
@@ -87,7 +87,7 @@ func winkel(id: String) -> float:
 
 
 func steht() -> bool:
-	return b.zustand == "" and m.body_xf().basis.y.y > 0.95 and m.body_xf().origin.y > 0.75
+	return b.zustand == "" and m.body_xf().basis.y.y > 0.95 and m.body_xf().origin.y > 0.75 * m.g
 
 
 func geht(name: String, richtung: Vector3, meter: float) -> void:
@@ -161,8 +161,15 @@ func _plan() -> void:
 		check("Power-Mode: geht weiter in derselben Zeit, die Gelenke leuchten", d > 3.5 and steht() and m._leucht.size() >= 8 and m._leucht.all(func(q): return q.visible) and is_equal_approx(b.flott, b.FLOTT_R), "%.2f m" % d)
 		lab.control({"do": "power", "on": false})
 		check("Power-Mode aus: nichts leuchtet, Werte wie vorher", not m._leucht.any(func(q): return q.visible) and is_equal_approx(float(m.p["moment_knie"]), 320.0)))
-	dran("Grösse", 2.0, func(): lab.control({"do": "groesse", "value": 4.0}), func():
-		check("Grösse bleibt 1 ×", float(lab.groesse) == 1.0 and (lab._w["groesse_4"] as Button).disabled and steht()))
+	for g in [2.0, 4.0, 1.0]:
+		dran("Grösse %d" % int(g), 1.0, func(): lab.control({"do": "groesse", "value": g}), func(): check("%d × gebaut: %.0f-mal so schwer" % [int(g), pow(g, 3.0)],
+				absf(m.masse_echt() / pow(g, 3.0) - m.masse_soll()) < 0.1 and steht(), "%.0f kg" % m.masse_echt()))
+		if g > 1.0:
+			dran("Grösse %d geht" % int(g), 8.0 * sqrt(g), func(): lauf(Vector3(0, 1, 0)), func():
+				check("%d ×: geht wie der kleine, √%d-mal so schnell" % [int(g), int(g)], steht() and kipp < 15.0 and weg().x > 1.8 * g, "%.2f m in %.0f s, Neigung max. %.1f°" % [weg().x, jt, kipp]))
+			dran("Grösse %d Stoss" % int(g), 5.0 * sqrt(g), neu, func(): check("%d ×: fängt einen Stoss ab" % int(g), steht() and b.stuerze == int(merk.get("n", -1)), str(b.werte())), func(_dt): if jt > 1.0 and not merk.has("n"):
+				merk["n"] = b.stuerze
+				lab.control({"do": "stoss", "von": "links", "kraft": 25.0}))
 	dran("Sturz", 3.0, func():
 		neu()
 		b.selbst_auf = false, func():
@@ -175,6 +182,18 @@ func _plan() -> void:
 		neu()
 		b.selbst_auf = true, func():
 		check("steht nach dem Sturz selbst wieder auf", merk.has("lag") and steht(), "%.0f s, %s" % [jt, str(b.werte())]), func(_dt):
+		if jt > 0.5 and not merk.has("s"):
+			merk["s"] = true
+			lab.control({"do": "stoss", "von": "links", "kraft": 200.0})
+		if b.zustand != "":
+			merk["lag"] = true
+		if merk.has("lag") and b.zustand == "" and str(b.b.phase) == "stand" and b._ruhe > 100.5:
+			job["dauer"] = minf(float(job["dauer"]), jt))
+	dran("Sturz bei 2 ×", 100.0, func():
+		lab.control({"do": "groesse", "value": 2.0})
+		b.selbst_auf = true, func():
+		check("2 ×: steht nach dem Sturz selbst wieder auf", merk.has("lag") and steht(), "%.0f s, %s" % [jt, str(b.werte())])
+		lab.control({"do": "groesse", "value": 1.0}), func(_dt):
 		if jt > 0.5 and not merk.has("s"):
 			merk["s"] = true
 			lab.control({"do": "stoss", "von": "links", "kraft": 200.0})
@@ -287,11 +306,11 @@ func _check_bau() -> void:
 	for f in ["roboter_robi_seiten.gd", "roboter_robi_antrieb.gd"]:
 		for q in re.search_all(FileAccess.get_file_as_string("res://scripts/" + f)):
 			soll.append(q.get_string(1))
-	for e in [["bewegung", "(?:grund|why) = \"([^\"]+)\""], ["aufstehen", "\\bphase = \"([^\"]+)\""], ["aufstehen", "\\[\"([^\"]+)\", [\\d.]+, [\\d.]+, (?:true|false)"]]:
+	for e in [["bewegung", "(?:grund = |why = |_halt\\(|else \\(?)\"([^\"]+)\""], ["aufstehen", "\\bphase = \"([^\"]+)\""], ["aufstehen", "\\[\"([^\"]+)\", [\\d.]+, [\\d.]+, (?:true|false)"]]:
 		var r2 := RegEx.new()                               # what the balance and the getting up report
 		r2.compile(e[1])
 		for q in r2.search_all(FileAccess.get_file_as_string("res://scripts/roboter_robi_%s.gd" % e[0])):
-			if q.get_string(1) != "stand":
+			if q.get_string(1).length() > 3 and q.get_string(1) != "stand":
 				soll.append(q.get_string(1))
 	var fehlt := soll.filter(func(t): return not tx.has(t) or not ["en", "fr", "it", "rm"].all(func(s): return str(tx[t].get(s, "")) != ""))
 	check("alle %d Texte in fünf Sprachen" % soll.size(), fehlt.is_empty(), str(fehlt))

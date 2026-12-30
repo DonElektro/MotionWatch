@@ -68075,18 +68075,11 @@
   "rm": "Mument bratscha",
   "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
  },
- "Grösse rund 1.8 m · Bein %.2f m · Masse %.0f kg · %d Antriebe": {
-  "en": "About 1.8 m tall · leg %.2f m · mass %.0f kg · %d actuators",
-  "fr": "Environ 1.8 m de haut · jambe %.2f m · masse %.0f kg · %d actionneurs",
-  "it": "Alto circa 1.8 m · gamba %.2f m · massa %.0f kg · %d attuatori",
-  "rm": "Bunamain 1.8 m aut · chomma %.2f m · massa %.0f kg · %d motors",
-  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
- },
- "Robi gibt es vorerst nur in 1 ×.": {
-  "en": "For now Robi exists only at 1 ×.",
-  "fr": "Pour l’instant, Robi n’existe qu’en 1 ×.",
-  "it": "Per ora Robi esiste solo in 1 ×.",
-  "rm": "Per il mument datti Robi mo en 1 ×.",
+ "Grösse rund %.1f m · Bein %.2f m · Masse %.0f kg · %d Antriebe": {
+  "en": "About %.1f m tall · leg %.2f m · mass %.0f kg · %d actuators",
+  "fr": "Environ %.1f m de haut · jambe %.2f m · masse %.0f kg · %d actionneurs",
+  "it": "Alto circa %.1f m · gamba %.2f m · massa %.0f kg · %d attuatori",
+  "rm": "Bunamain %.1f m aut · chomma %.2f m · massa %.0f kg · %d motors",
   "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
  },
  "Robi hält sich selbst im Gleichgewicht: kein Körper verschieben": {
@@ -68115,6 +68108,13 @@
   "fr": "Trou : pas de place pour le pied",
   "it": "Varco: non c’è posto per il piede",
   "rm": "Fora: nagin plaz per il pe",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Kein Platz für den Fuss": {
+  "en": "No room for the foot",
+  "fr": "Pas de place pour le pied",
+  "it": "Non c’è posto per il piede",
+  "rm": "Nagin plaz per il pe",
   "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
  },
  "Stufe zu hoch (%d cm)": {

@@ -12,9 +12,11 @@ const AUFSTEHEN = preload("res://scripts/roboter_robi_aufstehen.gd")
 const POSEN_R := [["stehen", "Stehen"]]
 const GAENGE_R := [["gehen", "Gehen"]]
 const ABLAEUFE_R := [["winken", "Winken"], ["umschauen", "Umschauen"], ["aufstehen", "Aufstehen"]]
-const TEMPO := [0.1, 0.6]              # m/s Regler (vorwärts)
+const TEMPO := [0.1, 0.8]              # m/s Regler (vorwärts); geprüft ist die Bewegung bis 1.0
 const FLOTT_R := 1.25                  # Power-Mode: so viel schneller geht er (gehen, nicht rennen)
-const V_MAX := [0.6, 0.7]              # m/s höchstens vorwärts (normal, Power-Mode)
+const V_MAX := [0.8, 1.0]              # m/s höchstens vorwärts (normal, Power-Mode)
+const V_ZURUECK := 0.5
+const V_SEITE := 0.35
 const ANTEIL_ZURUECK := 0.75           # rückwärts, seitwärts: dieser Anteil des Tempos
 const ANTEIL_SEITE := 0.6
 const DREHEN := 0.5                    # rad/s bei vollem Befehl
@@ -238,7 +240,7 @@ func step(dt: float) -> void:
 				zustand = "liegt"
 	stuetz_fuesse = m.feet_on_ground().size()
 	for q in _stoss:
-		(m.bodies[m.rumpf]["rb"] as RigidBody3D).apply_central_force(q[0] * minf(1.0, float(q[1]) / dt))
+		m.kraft_auf(m.rumpf, q[0] * minf(1.0, float(q[1]) / dt))
 		q[1] = float(q[1]) - dt
 	_stoss = _stoss.filter(func(q): return float(q[1]) > 1e-6)
 
@@ -251,7 +253,7 @@ func _fahren(dt: float) -> void:
 	var v: float = tempo * flott
 	var soll := Vector3(want.y * v * (1.0 if want.y > 0.0 else ANTEIL_ZURUECK), want.z * DREHEN * clampf(v / 0.4, 0.6, 1.2), -want.x * v * ANTEIL_SEITE)
 	var vm: float = V_MAX[1 if flott > 1.0 else 0]
-	soll = Vector3(clampf(soll.x, -vm * ANTEIL_ZURUECK, vm), clampf(soll.y, -0.8, 0.8), clampf(soll.z, -vm * ANTEIL_SEITE, vm * ANTEIL_SEITE))
+	soll = Vector3(clampf(soll.x, -V_ZURUECK, vm), clampf(soll.y, -0.8, 0.8), clampf(soll.z, -V_SEITE, V_SEITE))
 	_soll = Vector3(move_toward(_soll.x, soll.x, SANFT * dt), move_toward(_soll.y, soll.y, 1.5 * dt), move_toward(_soll.z, soll.z, SANFT * dt))
 	drive = want.y
 	side = want.x

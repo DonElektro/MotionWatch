@@ -236,7 +236,7 @@ func _low_points(bi: int) -> Array:
 
 
 func _vergroessern() -> void:
-	"""Grösse 2 × / 4 × (Nr. sim-67): also the boxes that place() looks at; the movement cannot do it yet (roboter_robi_labor.gd)"""
+	"""Grösse 2 × / 4 × (Nr. sim-67): also the boxes that place() looks at"""
 	super._vergroessern()
 	for b in bodies:
 		b["g"] = (b["g"] as Vector3) * g
@@ -276,6 +276,7 @@ func step(dt: float) -> void:
 	read_angles()
 	var vmax := antrieb_tempo()
 	var k_lage := K_LAGE_R * zeit()
+	var gross := pow(g, 4.0)                                   # (the movement writes the torques of the small Robi)
 	for s in bein:
 		var L: Dictionary = bein[s]
 		if L["art"] != "moment":
@@ -283,7 +284,7 @@ func step(dt: float) -> void:
 		for k in range(6):
 			var sv: Dictionary = servos[L["si"][k]]
 			var lim := antrieb_moment(sv["mk"])
-			var t := clampf(float(L["tau"][k]), -lim, lim)
+			var t := clampf(float(L["tau"][k]) * gross, -lim, lim)
 			var pa: RigidBody3D = bodies[sv["parent"]]["rb"]
 			var ch: RigidBody3D = bodies[sv["child"]]["rb"]
 			var ax: Vector3 = pa.global_transform.basis * (sv["axis"] as Vector3)
@@ -293,7 +294,9 @@ func step(dt: float) -> void:
 			sv["load"] = absf(t) / lim
 			sv["cmd"] = sv["angle"]
 			sv["target"] = sv["angle"]
-			(sv["joint"] as HingeJoint3D).set_param(HingeJoint3D.PARAM_MOTOR_MAX_IMPULSE, 0.0)
+			var jo: HingeJoint3D = sv["joint"]                  # «reib»: Haltebremse gegen Zittern (Nm, 0 = frei)
+			jo.set_param(HingeJoint3D.PARAM_MOTOR_TARGET_VELOCITY, 0.0)
+			jo.set_param(HingeJoint3D.PARAM_MOTOR_MAX_IMPULSE, float(L.get("reib", 0.0)) * gross * dt / float(LOESER))
 	for si in fk_order:
 		var sv: Dictionary = servos[si]
 		if sv["side"] != 0 and sv["mk"] in ["moment_huefte", "moment_knie", "moment_fuss"] and bein[sv["side"]]["art"] == "moment":
@@ -315,6 +318,37 @@ func fuss_xf(s: int) -> Transform3D:
 func fuss_kontakt(s: int) -> bool:
 	var st := PhysicsServer3D.body_get_direct_state((bodies[bein[s]["bi"][5]]["rb"] as RigidBody3D).get_rid())
 	return st != null and st.get_contact_count() > 0
+
+
+# ---- ein Körper, wie ihn Bewegung und Aufstehen brauchen (bei 2 × / 4 × antwortet roboter_robi_masse.gd in kleinen Massen) ----------
+func masse_von(bi: int) -> float:
+	return (bodies[bi]["rb"] as RigidBody3D).mass
+
+
+func mitte_von(bi: int) -> Vector3:
+	"""centre of mass (world)"""
+	var rb: RigidBody3D = bodies[bi]["rb"]
+	return rb.global_transform * rb.center_of_mass
+
+
+func tempo_von(bi: int) -> Vector3:
+	return (bodies[bi]["rb"] as RigidBody3D).linear_velocity
+
+
+func dreh_von(bi: int) -> Vector3:
+	return (bodies[bi]["rb"] as RigidBody3D).angular_velocity
+
+
+func drall_von(bi: int) -> Vector3:
+	"""angular momentum about its own centre of mass (world)"""
+	var rb: RigidBody3D = bodies[bi]["rb"]
+	var B := rb.global_transform.basis
+	return B * (rb.inertia * (rb.angular_velocity * B))
+
+
+func kraft_auf(bi: int, f: Vector3) -> void:
+	"""only for the push buttons of the lab"""
+	(bodies[bi]["rb"] as RigidBody3D).apply_central_force(f)
 
 
 func com_tempo() -> Vector3:

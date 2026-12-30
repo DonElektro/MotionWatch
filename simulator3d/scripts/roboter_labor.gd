@@ -468,7 +468,7 @@ static func groesse_setzen(model, bew, anz, ki, v: float) -> void:
 	model.set_groesse(v)
 	if model.get("fahrzeug") == true:
 		return
-	var m = model if model.groesse == 1.0 else MASSE.new(model)
+	var m = model if model.groesse == 1.0 else model.stellvertreter() if model.has_method("stellvertreter") else MASSE.new(model)
 	bew.m = m
 	if "m" in ki:
 		ki.m = m                                        # (Vierbeiner Pro und Fahrzeuge: ohne Gang-KI)
@@ -2132,7 +2132,7 @@ func _refresh_form_info() -> void:
 	var legs: float = model.u("oberschenkel") + model.u("unterschenkel")
 	var mass: float = float(model.p["masse_koerper" if klassisch() else "masse_segment"]) * (1 if klassisch() else N) + float(model.p["masse_bein"]) * 2 * N
 	if robi():
-		l.text = T.t("Grösse rund 1.8 m · Bein %.2f m · Masse %.0f kg · %d Antriebe") % [legs, model.masse_soll(), model.actuator_count()]
+		l.text = T.t("Grösse rund %.1f m · Bein %.2f m · Masse %.0f kg · %d Antriebe") % [1.8 * model.g, legs, model.masse_soll() * pow(model.g, 3.0), model.actuator_count()]
 		return
 	if klassisch():
 		length = model.u("koerper_laenge")
@@ -2267,9 +2267,6 @@ func _page_kraft(pg: VBoxContainer) -> void:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.tooltip_text = T.t("Gewicht, Kraft und Tempo wachsen mit. Er steht danach neu am Start.")
 		_w["groesse_%d" % int(gv)] = b
-		if robi() and gv != 1.0:
-			b.disabled = true
-			b.tooltip_text = T.t("Robi gibt es vorerst nur in 1 ×.")
 	var pb := _button(pg, T.t("Power-Mode"), func(): set_power(not power), false, "power")
 	pb.tooltip_text = T.t("Stärkere und schnellere Antriebe, die Gelenke leuchten")
 	_w["power_btn"] = pb

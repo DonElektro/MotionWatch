@@ -26,6 +26,7 @@ func _bauen() -> void:
 		var mat := StandardMaterial3D.new()
 		mi.material_override = mat
 		mi.position = Vector3(0, 0, float(sv["side"]) * float(KUGELN[sv["kind"]][1]))
+		mi.transform = Transform3D(Basis() * scale.x, mi.position * scale.x)      # (the size of the robot: roboter_labor.gd groesse_setzen)
 		(m.bodies[sv["child"]]["rb"] as Node3D).add_child(mi)
 		_kugeln.append([m.servo_index(sv["id"]), mat, mi])
 

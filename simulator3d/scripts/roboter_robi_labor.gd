@@ -4,8 +4,7 @@ extends "res://scripts/roboter_robi_modell.gd"
 ##   · Regler (FORM_R, PHYSIK_R, GRENZEN_R) · Power-Mode: leuchtende Ringe an den Gelenken
 ##   · Last und Strom je Antrieb, Stützfläche aus ganzen Sohlen, rote Teile bei Berührung · Körper-Rahmen (body_xf), Seitenansicht
 ##   · place() stellt ihn immer aufrecht hin und zählt mit (gesetzt): der Antrieb beginnt danach neu (roboter_robi_antrieb.gd)
-## Grösse: vorerst nur 1 ×. Das Modell kann 2 × und 4 × (_vergroessern), aber die Bewegung und das Aufstehen lesen Masse, Lage und
-## Tempo direkt aus den RigidBody3D; dafür hat der Stellvertreter roboter_masse.gd keine umgerechneten Werte.
+## Grösse 2 × / 4 ×: stellvertreter() gibt roboter_robi_masse.gd, Bewegung und Aufstehen fragen nur ihn.
 
 const GRENZEN_R := {
 	"oberschenkel": [0.38, 0.44], "unterschenkel": [0.38, 0.44], "oberarm": [0.22, 0.36], "unterarm": [0.20, 0.34],
@@ -35,8 +34,9 @@ func set_param(k: String, v) -> void:
 		p[k] = clampf(float(v), float(GRENZEN_R[k][0]), float(GRENZEN_R[k][1]))
 
 
-func set_groesse(_v: float) -> void:
-	groesse = 1.0
+func stellvertreter():
+	"""what the movement asks at 2 × / 4 × (roboter_labor.gd groesse_setzen)"""
+	return load("res://scripts/roboter_robi_masse.gd").new(self)
 
 
 func pitch_len() -> float:
@@ -96,6 +96,7 @@ func build(at: Transform3D, angles := {}) -> void:
 				mt.emission = POWER_FARBE
 				mi.material_override = mt
 				(b["rb"] as Node3D).add_child(mi)
+				mi.transform = Transform3D(mi.transform.basis * g, mi.transform.origin * g)
 				_leucht.append(mi)
 	_leuchten()
 

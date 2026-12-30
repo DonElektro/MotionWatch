@@ -2,7 +2,7 @@ extends SceneTree
 ## CI: --fixed-fps 60
 ## Test «Robi in der Höhle im Bergtal» (Nr. robi-1), ohne Bild: dort gebaut mit derselben Stelle wie im Labor. Geprüft:
 ##   · wählbar, eine Gangart («Gehen»), eingefroren im Labor · geht in der Halle, im Felsgang und draussen auf dem Vorplatz, immer 1 ×
-##     (kein Schub: er würde ihn umwerfen) · dreht · Power-Mode · Grösse bleibt 1 × · die Leiste nennt ihn · zurück ins Labor
+##     (kein Schub: er würde ihn umwerfen) · dreht · Power-Mode · 2 × ist zu gross für den Gang · die Leiste nennt ihn · zurück ins Labor
 ##   cd simulator3d && <godot> --headless --fixed-fps 60 --path . -s "$PWD/../werkzeuge/roboter_robi_hoehle_test.gd" -- --no-update --no-tour
 ## Ende: «RoboterRobiHoehle-Test OK» oder «SCRIPT ERROR: RoboterRobiHoehle-Test: …» (Exit-Code 0 / 1).
 
@@ -101,9 +101,9 @@ func _run() -> void:
 	var robo = hl.robo
 	ok("gewählt und gebaut, Gangart «gehen»", robo.gebaut() and str(robo.variante) == "robi" and robo.ist_robi() and str(robo.gang) == "gehen", str(robo.info()))
 	ok("passt durch den Gang", robo.passt_in_gang(HL.OEFF_B, HL.OEFF_H), "%.2v m" % robo.umriss())
-	hl.set_groesse(4.0, false)
+	hl.set_groesse(2.0, false)
 	await wait(0.3)
-	ok("Grösse bleibt 1 ×", float(robo.model.groesse) == 1.0 and absf(robo.umriss().y - 1.8) < 0.1, "%.2v" % robo.umriss())
+	ok("2 × gebaut, zu gross für den Gang", absf(robo.umriss().y - 3.6) < 0.2 and not robo.passt_in_gang(HL.OEFF_B, HL.OEFF_H), "%.2v" % robo.umriss())
 	hl.set_groesse(1.0, false)
 	hl.control({"do": "los"})
 	await wait(0.3)
