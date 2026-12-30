@@ -27,7 +27,6 @@ var T := 0.0
 var zustand := "neu"
 # Suche
 var schema := []
-var x0 := []
 var mitte := PackedFloat64Array()
 var streu := PackedFloat64Array()
 var pfad_c := PackedFloat64Array()
@@ -63,6 +62,16 @@ func _initialize() -> void:
 		var w := Node3D.new()
 		root.add_child(w)
 		BODEN.build(w)
+		for q in [Vector3(0, -0.5, 60), Vector3(0, -0.5, -60), Vector3(60, -0.5, 0), Vector3(-60, -0.5, 0)]:    # die Welt endet sonst bei ±10 m
+			var sb := StaticBody3D.new()
+			sb.collision_layer = M.LAYER_GELAENDE
+			var cs := CollisionShape3D.new()
+			var bx := BoxShape3D.new()
+			bx.size = Vector3(220, 1, 100) if q.x == 0 else Vector3(100, 1, 20)
+			cs.shape = bx
+			sb.add_child(cs)
+			sb.position = q
+			root.add_child(sb)
 
 
 func _setze(r: Dictionary, z: RandomNumberGenerator) -> void:
@@ -228,7 +237,7 @@ func _bericht() -> void:
 			ok += 1
 			zeiten.append(r["dauer"])
 		else:
-			print("  NICHT  Hang %s  %s%s" % [r["a"].hang.round(), " · ".join(r["a"].meldungen), "  danach umgefallen" if r["a"].fertig else ""])
+			print("  NICHT  Ort %s Hang %s  %s%s" % [r["m"].com().snappedf(0.1), r["a"].hang.round(), " · ".join(r["a"].meldungen), "  danach umgefallen" if r["a"].fertig else ""])
 	zeiten.sort()
 	print("Aufstehen %s %s° blick %s lage %s: %d von %d (%.0f %%), Dauer Mitte %.1f s, längste %.1f s" % [par["boden"], par["neigung"], par.get("blick", "zufällig"),
 			par["lage"], ok, robis.size(), 100.0 * ok / robis.size(), zeiten[zeiten.size() / 2] if ok > 0 else 0.0, zeiten[-1] if ok > 0 else 0.0])

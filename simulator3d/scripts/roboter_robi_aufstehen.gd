@@ -9,7 +9,8 @@ extends RefCounted
 ##   «dreht sich zum Hang» am Hang: liegt der Kopf quer oder abwärts, schiebt er sich mit den Armen herum, bis er hangaufwärts zeigt
 ##   «richtet sich auf» sobald beide Sohlen flach stehen und der Schwerpunkt darüber liegt (_bereit): die Beine geben Momente wie im
 ##                   Stand (gleiche Rechnung wie roboter_robi_bewegung.gd), der Schwerpunkt steigt langsam auf Stehhöhe
-##   Gemessen 30.12.2026: 120 von 120 zufälligen Stürzen (80–120 N·s; eben, 4° Hang, Reibung 0.6); bei 8° Hang nur 11 von 30.
+##   Gemessen 30.12.2026 mit zufälligen Stürzen (80–120 N·s), werkzeuge/roboter_robi_suchlauf.gd: eben und Hang 15° 100 %, Hang 8° rund
+##   95 %, Kies und Geröll rund 90 %, an der Stufe 6 cm 85 %, 10 cm 75 %, an der Rampe (Seitenkante bis 37 cm) 70 %.
 ##   Misslingt ein Schritt (falsche Lage, umgekippt, Zeit um), beginnt er von vorn, höchstens VERSUCHE mal, dann «gescheitert».
 ## Benutzung: start(), dann jeden Physik-Schritt step(dt) statt bewegung.step(dt), danach modell.step(dt); wenn «fertig»:
 ## uebergib(bewegung), ab dann wieder bewegung.step(dt).
@@ -44,13 +45,13 @@ const FOLGEN := {
 		["dreht sich auf den Bauch", 0.60, 0.50, false, {"el": 20.0, "fk": -30.0, "hx": 0.0, "hy": 0.0, "hz": 0.0, "kn": -20.0, "sk": 0.0, "sx": 145.0, "sz": 0.0, "tk": 0.0, "tz": 0.0}],
 	],
 	"bauch_auf": [
-		["macht die Arme frei", 0.42, 0.10, false, {"el": 6.3, "fk": -10.9, "hy": -9.1, "kn": -18.0, "sk": -43.8, "sx": 30.3, "tk": 15.0}],
-		["legt sich zurecht", 0.64, 0.20, false, {"ah": 33.7, "el": 28.2, "fk": -11.7, "hx": 3.7, "hy": 17.7, "hz": 33.4, "kn": -22.0, "sk": -7.1, "sx": 147.2, "sz": -6.3, "tk": -14.1, "tz": 4.8}],
-		["zieht die Knie an", 1.81, 0.20, false, {"el": 70.7, "fk": -17.5, "fn": 24.7, "hx": 35.9, "hy": 86.3, "kn": -84.0, "sk": 10.2, "tk": -22.5}],
-		["stützt sich auf", 1.47, 0.30, true, {"el": 60.5, "fk": -7.5, "fn": -3.7, "hx": 16.3, "hy": 58.1, "kn": -131.7, "sk": -23.5, "tk": -48.1}],
-		["drückt sich zurück", 1.16, 0.10, true, {"el": 45.8, "fk": 49.8, "fn": -6.6, "hx": -6.8, "hy": 115.2, "kn": -134.2, "sk": -55.2, "tk": -56.5}],
-		["geht in die Hocke", 1.85, 0.10, true, {"el": 67.5, "fk": 27.5, "fn": -15.7, "hx": 23.1, "hy": 38.3, "kn": -123.4, "sk": 25.4, "sx": 133.4, "tk": -60.0}],
-		["geht in die Hocke", 0.58, 0.00, true, {"el": 3.2, "fk": 46.0, "fn": -13.0, "hx": 8.8, "hy": 86.1, "kn": -119.8, "sk": 58.0, "sx": 117.6, "tk": -52.0}],
+		["macht die Arme frei", 0.37, 0.10, false, {"el": 6.1, "fk": -11.7, "hy": -9.9, "kn": -18.2, "sk": -41.3, "sx": 36.9, "tk": 19.9}],
+		["legt sich zurecht", 0.67, 0.20, false, {"ah": 27.0, "el": 27.0, "fk": -4.8, "hx": 5.7, "hy": 13.0, "hz": 28.7, "kn": -24.1, "sk": -12.4, "sx": 143.8, "sz": -5.3, "tk": -17.0, "tz": 9.0}],
+		["zieht die Knie an", 1.81, 0.20, false, {"el": 70.5, "fk": -17.5, "fn": 20.8, "hx": 37.4, "hy": 89.7, "kn": -79.8, "sk": 2.5, "tk": -22.2}],
+		["stützt sich auf", 1.42, 0.30, true, {"el": 67.1, "fk": -9.8, "fn": -8.2, "hx": 4.1, "hy": 58.0, "kn": -130.3, "sk": -19.9, "tk": -51.0}],
+		["drückt sich zurück", 1.28, 0.10, true, {"el": 40.4, "fk": 48.5, "fn": -16.1, "hx": -7.4, "hy": 116.5, "kn": -122.5, "sk": -51.9, "tk": -54.2}],
+		["geht in die Hocke", 1.86, 0.10, true, {"el": 70.0, "fk": 24.0, "fn": -10.7, "hx": 21.5, "hy": 37.1, "kn": -137.1, "sk": 27.0, "sx": 131.4, "tk": -56.4}],
+		["geht in die Hocke", 0.51, 0.00, true, {"el": 4.5, "fk": 43.4, "fn": -18.0, "hx": -2.1, "hy": 87.1, "kn": -123.8, "sk": 62.2, "sx": 113.8, "tk": -51.2}],
 	],
 	"drehen": [
 		["dreht sich zum Hang", 0.70, 0.00, false, {"sx+": 53.2, "sk+": -51.0, "el+": 19.7, "sx-": 109.4, "sk-": -55.1, "el-": 23.5, "hy+": 22.6, "hy-": -10.5, "kn+": -58.2, "kn-": -54.3, "hx+": 5.0, "hx-": 10.5, "tz": -1.4, "tk": -20.4, "fk": -12.9}],
@@ -242,7 +243,7 @@ func _folge() -> void:
 		phase = folge[i][0]
 	elif ist_bauch:
 		_misslungen("Hocke nicht erreicht")
-	elif lage() == "bauch":
+	elif m.frame_of(m.rumpf).basis.x.y < -0.7:                 # genügt: «macht die Arme frei» legt ihn flach
 		_starte_folge("bauch")
 	else:
 		_misslungen("liegt nicht auf dem Bauch")
@@ -292,13 +293,17 @@ func _sohle_auf(s: int) -> bool:
 	"""the whole sole lies on the ground - whatever its slope"""
 	if not m.fuss_kontakt(s) or m.fuss_xf(s).basis.y.y < 0.85:
 		return false
+	var tief := 1.0
+	var hoch := -1.0
 	for x in [-m.u("fuss_hinten") + 0.01, m.u("fuss_vorne") - 0.01]:
 		for z in [-0.05, 0.05]:
 			var p: Vector3 = m.fuss_xf(s) * Vector3(x, -m.u("fuss_hoehe"), z)
 			var y := _boden_y(p)
-			if is_nan(y) or p.y - y > 0.032:
+			if is_nan(y):
 				return false
-	return true
+			tief = minf(tief, p.y - y)
+			hoch = maxf(hoch, p.y - y)
+	return hoch < 0.032 or (hoch < 0.07 and hoch - tief < 0.04)   # auf Steinen liegt sie höher
 
 
 func _bereit() -> bool:

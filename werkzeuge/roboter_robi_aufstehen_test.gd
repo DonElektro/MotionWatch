@@ -5,6 +5,7 @@ extends SceneTree
 ##     Rücken, beide Seiten). Fällt er vom Stoss nicht um, kommt 3 s später ein stärkerer.
 ##   · Ziel: innert 25 s nach dem Sturz steht er und danach 5 s sicher (mit dem Gleichgewicht von roboter_robi_bewegung.gd),
 ##     mindestens 7 von 8 Stürzen und 3 von 4 Ablagen
+##   · am Hang von 15° (Kopf oben, unten, quer) mindestens 3 von 4 innert 45 s
 ##   · Gegenprobe «keine Kraft von aussen»: in der Luft fällt sein Schwerpunkt genau mit der Schwerkraft, während er sich bewegt
 ##   · Gegenprobe «der Antrieb macht es»: ohne Drehmoment bleibt er liegen
 ## Die Roboter stossen nicht aneinander, darum laufen alle Fälle gleichzeitig nebeneinander.
@@ -24,6 +25,10 @@ const STUERZE := [["Stoss von hinten", Vector2(100, 0), Vector3.ZERO], ["Stoss v
 		["im Gehen von hinten", Vector2(110, 0), Vector3(0.4, 0, 0)], ["im Gehen von vorne", Vector2(-90, 0), Vector3(0.4, 0, 0)],
 		["im Gehen von links", Vector2(0, 120), Vector3(0.4, 0, 0)], ["im Gehen schräg", Vector2(-70, -90), Vector3(0.3, 0, 0)]]
 # [Name, Drehung um quer (Z), um längs (X)]
+# am Hang von 15° auf dem Bauch: [Name, Richtung des Kopfes (° nach links, 0 = hangaufwärts)]
+const HANG := 15.0
+const AM_HANG := [["Hang, Kopf oben", 0.0], ["Hang, Kopf unten", 180.0], ["Hang, quer links", 90.0], ["Hang, quer rechts", -90.0]]
+const ZEIT_HANG := 45.0
 const ABLAGEN := [["auf dem Bauch", -88.0, 0.0], ["auf dem Rücken", 85.0, 0.0], ["auf der rechten Seite", 0.0, 88.0], ["auf der linken Seite", 0.0, -88.0]]
 var faelle := []
 var luft := {}
@@ -96,6 +101,23 @@ func _aufbau() -> void:
 		f["a"].start()
 		faelle.append(f)
 		z += 5.0
+	if zufall == 0:
+		var sb := StaticBody3D.new()                            # eigene schiefe Platte, die Oberfläche geht bei x = 0 durch y = 0
+		sb.collision_layer = M.LAYER_GELAENDE
+		var cs := CollisionShape3D.new()
+		var bx := BoxShape3D.new()
+		bx.size = Vector3(30, 1, 30)
+		cs.shape = bx
+		cs.position.y = -0.5
+		sb.add_child(cs)
+		sb.position = Vector3(0, 20, -60)
+		sb.rotation.z = deg_to_rad(HANG)
+		root.add_child(sb)
+		for k in range(AM_HANG.size()):
+			var f := _robi(-66.0 + 4.0 * k, Basis(Vector3.BACK, deg_to_rad(HANG)) * Basis(Vector3.UP, deg_to_rad(AM_HANG[k][1])) * Basis(Vector3.BACK, deg_to_rad(-88)), 20.0)
+			f.merge({"name": AM_HANG[k][0], "n": Vector2.ZERO, "v": Vector3.ZERO, "gruppe": "hang", "art": "auf"}, true)
+			f["a"].start()
+			faelle.append(f)
 	luft = _robi(z, Basis(Vector3.BACK, deg_to_rad(80)), 3.0)
 	luft["a"].start()
 	luft["c0"] = null
@@ -184,10 +206,10 @@ func _luft(dt: float) -> void:
 
 
 func _auswertung() -> void:
-	var gut := {"sturz": 0, "ablage": 0}
-	var alle := {"sturz": 0, "ablage": 0}
+	var gut := {"sturz": 0, "ablage": 0, "hang": 0}
+	var alle := {"sturz": 0, "ablage": 0, "hang": 0}
 	for f in faelle:
-		var ok: bool = f["ok"] and f["dauer"] <= ZEIT
+		var ok: bool = f["ok"] and f["dauer"] <= (ZEIT_HANG if f["gruppe"] == "hang" else ZEIT)
 		gut[f["gruppe"]] += int(ok)
 		alle[f["gruppe"]] += 1
 		print("  %s %-22s %5.1f s  Stoss ×%.2f  %s%s" % ["steht  " if ok else "NICHT  ", f["name"], f["dauer"], f["stoss"], " · ".join(f["a"].meldungen),
@@ -197,6 +219,7 @@ func _auswertung() -> void:
 	else:
 		check("nach einem Stoss steht er wieder auf", gut["sturz"] >= 7, "%d von %d innert %.0f s, danach %.0f s sicher" % [gut["sturz"], alle["sturz"], ZEIT, SICHER])
 		check("abgelegt steht er auf", gut["ablage"] >= 3, "%d von %d" % [gut["ablage"], alle["ablage"]])
+		check("am Hang von %.0f° steht er auf" % HANG, gut["hang"] >= 3, "%d von %d innert %.0f s" % [gut["hang"], alle["hang"], ZEIT_HANG])
 	var g: Vector3 = luft["dv"] / float(luft["dt"])
 	check("Gegenprobe: in der Luft nur Schwerkraft", (g - Vector3(0, -9.81, 0)).length() < 0.1 and luft["dreh"] > 10.0,
 			"Beschleunigung %.3f / %.3f / %.3f m/s², Knie bewegt sich bis %.0f°" % [g.x, g.y, g.z, luft["dreh"]])
