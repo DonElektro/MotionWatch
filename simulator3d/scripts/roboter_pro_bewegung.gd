@@ -46,6 +46,10 @@ var kurs := 0.0                        # heading it keeps while it is not steere
 var kurs_da := false
 var fang := 0.10                       # s: how far a landing foot is set in the direction the body runs away to
 var _v := Vector3.ZERO                 # speed of the body, smoothed
+const KANTE_FREI := 0.05                # m: so weit neben einer Stufenkante setzt er den Fuss beim Schritt auf (Sohle 4 cm)
+const KANTE_WEG := [0.0, 0.015, -0.015, 0.03, -0.03, 0.045, -0.045, 0.06, -0.06]
+const HAENGT := 0.04                    # m: so weit hinter dem Soll berührt der Fuss etwas: er hängt an einer Stufe
+var kante := {}                        # leg id -> m along his way: this shift, kept while the foot stands
 var nach := {}                         # leg id -> Vector2: this shift, kept while the foot stands
 var sanft := 0.5                       # 0 … 1: how gently the foot comes down (1 = no speed at the end, but it drags)
 var mitlauf := 1.0
@@ -762,7 +766,14 @@ func _gang_step(dt: float) -> void:
 			if schwingt:
 				na = na.lerp(weg, clampf(dt * 25.0, 0.0, 1.0))
 				breit[id] = lerpf(float(breit[id]), foot_ziel, clampf(dt * 18.0, 0.0, 1.0))
+				if gang_now == "schritt" and anpassen and u / sw < 0.85:
+					var dorthin := Vector2(vx, vz) * (1.0 - u / sw) * sw * T      # (so weit kommt der Körper noch, bis der Fuss aufsetzt)
+					var ziel_f := po + lvl * Vector3(a2.x + na.x - schieben.x + dorthin.x, 0.0, q * float(breit[id]) + a2.y + na.y - schieben.y + dorthin.y)
+					kante[id] = move_toward(float(kante.get(id, 0.0)), _neben_kante(ziel_f, fx, po.y, float(ydes[i]) - hh), dt * 0.6)
+				elif gang_now != "schritt":
+					kante[id] = 0.0
 			nach[id] = na
+			na.x += float(kante.get(id, 0.0))
 			off += na
 			var f := Vector3(off.x - schieben.x, 0.0, q * float(breit[id]) + off.y - schieben.y)
 			if anpassen:
@@ -777,13 +788,28 @@ func _gang_step(dt: float) -> void:
 			else:
 				f.y = fh - hh + y
 			if schwingt and runter and m.foot_contact(i, s):      # touched down early (stone, step): it stays there
-				f.y = maxf(f.y, m.knoechel(i, s).y - float(ydes[i]))
-				schwingt = false
+				var kn: Vector3 = m.knoechel(i, s)
+				if gang_now == "schritt" and u / sw < 0.95 and (po + lvl * f - kn).dot(fx) * signf(vx) > HAENGT:
+					f.y = maxf(f.y, kn.y - float(ydes[i]) + 0.03)      # he hangs on the edge of a step: over it, not a short step
+				else:
+					f.y = maxf(f.y, kn.y - float(ydes[i]))
+					schwingt = false
 			if fuss_z.has(id):
 				fuss_z[id]["schwingt"] = schwingt
 			var rel := Vector3(xi + f.x, f.y + float(ydes[i]) - ym, f.z)       # from the middle of the body, level frame
 			_setze_gang(d, i, s, (ist if schwingt else soll).inverse() * rel)
 	apply(d)
+
+
+func _neben_kante(p: Vector3, fx: Vector3, oben: float, sonst: float) -> float:
+	"""m along his way: how far the landing foot has to move so that the whole sole lies on one step (on an edge it slips off)"""
+	for v in KANTE_WEG:
+		var g := []
+		for k in [-1.0, 0.0, 1.0]:
+			g.append(_ground_at(p + fx * (float(v) + k * KANTE_FREI), oben, sonst))
+		if absf(g[0] - 2.0 * g[1] + g[2]) < 0.02:              # (a slope is no edge)
+			return v
+	return 0.0
 
 
 func _stuetz_mitte(g: String, beta: float, ph: float, foot_z: float) -> Vector2:
