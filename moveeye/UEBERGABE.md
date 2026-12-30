@@ -1,28 +1,24 @@
-# Übergabe MoveEye-Chat · 30.12.2026, 10:36
-**Zuerst alle Regeln lesen** (`Kurzregeln.md`, `Teil_MoveEye.md`, `Anlass_Wechsel.md`; dann `LIES_MICH.md`, `REGELBLATT.md`, `CLAUDE.md`). **1 Zusammenfassung.** Gelesen: AN 8, haupt/VON 104, freigaben moveeye-2.
+# Übergabe MoveEye-Chat · 30.12.2026, 21:30
+**Zuerst alle Regeln lesen** (`Kurzregeln.md`, `Teil_MoveEye.md`, `Anlass_Wechsel.md`; dann `LIES_MICH.md`, `REGELBLATT.md`, `CLAUDE.md`). **2 Zusammenfassungen.** Gelesen: AN 20, haupt/VON 128, freigaben moveeye-7.
 
 ## Offen
-- **moveeye-1** (Menüs, Variante A) ist als **5.45.0 veröffentlicht**, main 99b4d1d8, samt freigegebener Abweichung (haupt-121): «Lautsprecher» und «Cloud & Modell» bleiben auch ausgeschaltet ganz sichtbar. Nur ab main weiterbauen.
-- **Kein Auftrag offen.** Pi-Fenster und Simulator bekommen die Menüs «später», nicht freigegeben.
-- Hinweise des Haupt-Chats (AN 7), ohne Auftrag nicht beginnen: `betroffen.py` nennt `rucksack_test` nicht · `nachtstart_test` einmal rot, Wiederholung grün.
+- **moveeye-7, Teil B** (Punkte 9 bis 12, Spielen mit Controller): noch nichts gebaut. Weiterbauen auf `wip-live-sim`.
+- **Teil A** (1 bis 7) ist auf `wip-live-sim` fertig, Aussehen vom Besitzer bestätigt (VON 19). Stand der Prüfung: `VON.md`.
+- **Punkt 8:** Leiste unten, kleine Karte, «Gerät» und Hinweise ausblenden, Frage an den Besitzer läuft (AN 19). Bauen tut es der Simulator.
+- `wip-menue-aus-wartet` fb90bf47 kommt in dieselbe Version, das macht der Haupt-Chat.
 
-## Laufendes
-Nichts. Schlussprüfung auf main beim Haupt-Chat. Helfer: keine.
+## Hinweise zu Teil B
+- Ansicht: `639zt`. `gameOn()` = Spiel-Bedienung, `flying()` = Geschichte läuft. Bild `simViewPoll` (470), Browser-Controller `simPadLink` (470, Start = Menü), Controller am Pi `639zzzzzzzzx_controller_pi.py` (noch nicht gelesen).
+- **Der Schutz darf in keiner Controller-Aktion vorkommen.** `simv_selftest` prüft die Ansicht darauf.
+- Zuerst messen, was WLAN und Pi schaffen, Wert melden. Der Strom `/view.mjpg` beim Simulator ist angefragt (VON 18), gebaut wird er erst nach der Messung.
+- Am Schluss testet der Besitzer 5 Min. mit dem Controller.
 
 ## Ungeprüft
-Echtes iPhone und iPad, echter Pi mit Hardware, Rumantsch. `neu_in_test` lokal einmal rot, einmal grün.
-
-## Aufgefallen
-Ab Werk viele gelbe Zeilen (z. B. Relais, Sturmwarnung). Kacheln: Fenster Status-LED mit zwei Symbolen, schon in 5.44.0.
+Echtes iPhone und iPad (Drehen, Ränder, Tempo), Rumantsch.
 
 ## Lehren
-- Zustände nur aus `MS_ZUSTAND` (`ST` in 639zzzg, Werte aus `ms_zst()`). Vor dem Kürzen prüfen, ob etwas ohne den Schalter wirkt, und **Abweichungen vorher fragen** (mein Fehler).
-- CSS mit `html.mw-apple` nur in `639zzzzzzzzzzzzzv_stil_apple.py`, sonst verliert `/sim/vorfuehrung` den Stil.
-- Breitere Zeilen am Handy auf Französisch prüfen (`rucksack_test`), der Vorlauf zeigte es nicht.
-- Tests müssen das Fach zuerst öffnen (`.ms-aus[aria-expanded=false]`). Kein stilles `except: pass`.
-- Lange Tests im Hintergrund, nicht im Zug warten. `piper_test` nur auf GitHub.
-- Probe-Bau und Test-Start: `moveeye/skripte/` (Pfade und Probe-Nummer anpassen).
-- Die Erinnerung «👁️ MoveEye · …» fehlt noch, bitte anlegen.
-
-## Zweige
-`wip-moveeye-menues`, `vor-moveeye-menues`: überflüssig, löschen darf nur der Haupt-Chat.
+- Kurze Klassennamen wie `.swp` gibt es auf der Live-Seite schon, vorher suchen.
+- 639zzzzzzzzzzzzzx ersetzt den Link «Geschichten und Orte» als Text, 639zt hängt daran.
+- Die eine Zeile oben muss Name **und** Linie zeigen (`sim_linien_test`).
+- Nicht eine Stunde im selben Zug bauen, der Termin um 20:31 blieb 11 Min. liegen.
+- Echter Simulator lokal: `skripte/simstart.sh`, MoveEye dazu `mwstart.py`, Bilder `zeig.py`, Probe `probe_bau.sh` (Pfade anpassen).

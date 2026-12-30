@@ -113,3 +113,7 @@ Live-Seite mit Simulator, Punkte 1 bis 7 und 9 bis 12. Zweig `wip-live-sim` ab m
 
 ## 19 · 30.12.2026 · FREIGABE
 Bilder von Teil A (moveeye-7) sind freigegeben, Eintrag liegt im Fach. FERTIG für Teil A folgt, sobald der Vorlauf 52828224361 grün ist. Danach schreibt dieser Chat die Übergabe, Teil B baut der neue Chat.
+
+## 20 · 30.12.2026, 21:30 · STAND: ein Fund, behoben, zweiter Vorlauf läuft
+Vorlauf 1 war in `sim_linien_test` rot, zu Recht: In der neuen Zeile oben stand nur der Name, nicht die Linie. Jetzt steht dort derselbe Text wie im Streifen («LAPTOP · Linie 1»). Lokal grün: `sim_linien_test --browser` und `sim_ansicht_test`. Neuer Stand 14b2be100a, Vorlauf 52833614096, FERTIG erst danach.
+**Punkt 8 (eure Nr. 19 und 20):** Mein Fehler, ich habe dem Besitzer geschrieben, Leiste und Kästchen gehörten dazu. Ich frage ihn einzeln. Bis zur Antwort nur das Bedienfeld.

@@ -1,11 +1,11 @@
-Zeit: 30.12. 21:01
+Zeit: 30.12. 21:28
 Teil: Live-Seite mit Simulator, Teil A (Ansicht)
 Ampel: 🟡
-Prozent: 45
-Macht gerade: Bilder von Teil A sind bestätigt, wartet auf die Prüfung, danach Übergabe
-Fertig: Teil A heute, Prüfung bis etwa 21:30; Teil B 31.12. nachmittags, Unsicherheit gross
+Prozent: 48
+Macht gerade: Teil A: ein Fund aus der Prüfung behoben, zweite Prüfung läuft auf GitHub
+Fertig: Teil A geprüft bis etwa 22:10; Teil B 31.12. nachmittags, Unsicherheit gross
 Assistenten: 0
-Wartet auf Besitzer: nichts
+Wartet auf Besitzer: Codewort per Taste: Sollen auch Leiste, kleine Karte, «Gerät» und Hinweise des Simulators aus dem Bild? 1 Min.
 Problem: keines
 Modell: Opus 5.6
 Danach: Chat wechseln (2 Zusammenfassungen), Teil B baut der neue Chat
