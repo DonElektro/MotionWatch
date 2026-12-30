@@ -7,7 +7,10 @@ extends SceneTree
 const ORTE := {"rezeption": ["reception", 0, Vector3(6.5, 2.2, 15.0), Vector3(-0.6, 1.8, 2.0)], "laden": ["shop", 0, Vector3(5.0, 2.0, 11.0), Vector3(0, 1.7, 2.0)],
 		"restaurant": ["restaurant", 0, Vector3(9.0, 3.2, 17.0), Vector3(0, 2.6, 2.0)], "chalets": ["chalet", 1, Vector3(9.0, 3.0, 16.0), Vector3(-2.0, 3.2, 0)],
 		"bungalows": ["bungalow", 2, Vector3(9.0, 3.0, 14.0), Vector3(-3.0, 1.8, 0)], "dorf": ["church", 0, Vector3(26.0, 5.0, 34.0), Vector3(-4.0, 7.0, 4.0)],
-		"innen": ["reception", 0, Vector3(5.2, 1.7, 3.3), Vector3(-1.4, 1.1, -2.2)]}
+		"innen": ["reception", 0, Vector3(5.2, 1.7, 3.3), Vector3(-1.4, 1.1, -2.2)],
+		"laden_innen": ["shop", 0, Vector3(2.7, 1.7, 2.6), Vector3(-1.2, 1.1, -1.2)], "gaststube": ["restaurant", 0, Vector3(0.9, 2.4, 1.6), Vector3(-5.6, 1.3, 0.4)],
+		"theke": ["restaurant", 0, Vector3(0.6, 2.3, 3.2), Vector3(5.6, 1.6, -1.4)],
+		"tisch": ["restaurant", 0, Vector3(-4.6, 2.0, 2.0), Vector3(-7.0, 1.1, 3.3)], "sofa": ["reception", 0, Vector3(-2.4, 1.5, 3.4), Vector3(-5.2, 0.7, 0.5)]}
 var main
 var vp: SubViewport
 var cam: Camera3D
@@ -71,7 +74,7 @@ func _run() -> void:
 	vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	root.add_child(vp)
 	cam = Camera3D.new()
-	cam.cull_mask = 1
+	cam.cull_mask = main.view_cam.cull_mask                    # wie die Ansicht: auch die Leute in den Häusern
 	cam.far = 4000.0
 	cam.fov = 58.0
 	vp.add_child(cam)
@@ -101,6 +104,7 @@ func _run() -> void:
 			var v: Node = main.scene_parent.find_child("haeuser", true, false)
 			if v != null:
 				v.stand(true)
+				await wait(float(_arg("--warten", "0")))        # Leute, Lampen, Tür (haeuser_begehbar.gd)
 			vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 			for i in range(5):
 				await RenderingServer.frame_post_draw
