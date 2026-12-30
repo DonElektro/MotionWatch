@@ -17,12 +17,14 @@ extends Node
 ## 3.51.x (Besitzer 02.11.2026): dock=1 copies in everything over the 3D view (cards of the stories and games, Tagebuch, windows
 ## such as «Gerät» / «Kameras» / Karte, «Mehr», popups, hints) - only the panel, the phone picture and the mover stick stay
 ## out (overlay_rects); also with the window small, so the hidden layer of _dock() is not used any more.
-## Nr. sim-79 (Besitzer 30.12.2026): dock=1 also leaves out the bar at the bottom with its menus, the small map, «Gerät (LED und Tasten)» and the
-## small hint boxes (a node with the meta «nur_fenster»). Cards of the stories, questions and windows opened on purpose stay.
+## Nr. sim-79 (Besitzer 30.12.2026): dock=1 and clean=1 in the same request (MoveEye's new live page) also leaves out the bar at the bottom with its
+## menus, the small map, «Gerät (LED und Tasten)» and the small hint boxes (a node with the meta «nur_fenster»). Cards of the stories, questions and
+## windows opened on purpose stay. With dock=1 alone (page «Simulator», compact card) they stay in the picture as before.
 
 var main
 var bare_t := -100.0
 var dock_t := -100.0                  # 3D-4.x: last picture asked for with dock=1
+var rein_t := -100.0                  # Nr. sim-79: last picture asked for with dock=1 and clean=1 together
 var _dock_on := false
 var _dock_layer: CanvasLayer
 var _dock_moved: Array = []           # [node, index in ui_layer]
@@ -244,6 +246,11 @@ func dock_compose() -> bool:
 	return t - dock_t < 3.0 and t - bare_t >= 3.0             # 3.51.x: also with the window small (remote_vp) - no hidden layer any more
 
 
+func rein() -> bool:
+	"""Nr. sim-79: the picture for MoveEye's live page (dock=1 and clean=1 together): without bar, small map, «Gerät» and hint boxes"""
+	return main.now() - rein_t < 3.0 and dock_compose()
+
+
 func compose(img: Image, k: float) -> Image:
 	"""the 3D view without anything on it, the dock (and its open menu) copied in from the window picture img (k = pixels
 	of img per point of the window). null = not ready yet (keep the last picture)."""
@@ -286,6 +293,15 @@ func compose(img: Image, k: float) -> Image:
 		return null
 	if out.get_format() != img.get_format():
 		out.convert(img.get_format())
+	var tb = main.toolbar
+	if tb != null and tb.is_visible_in_tree() and not rein():
+		for c in [tb, tb._sub, tb._hint, tb._help]:
+			if c == null or not (c as Control).is_visible_in_tree():
+				continue
+			var r: Rect2 = (c as Control).get_global_rect().grow(12.0)       # with the shadow
+			var ri := Rect2i(int(r.position.x * k), int(r.position.y * k), int(r.size.x * k), int(r.size.y * k)).intersection(Rect2i(Vector2i.ZERO, sz))
+			if ri.size.x > 0 and ri.size.y > 0:
+				out.blit_rect(img, ri, ri.position)
 	for r in overlay_rects():                          # 3.51.x: everything else that lies over the 3D view (cards, windows, hints, popups)
 		var ri := Rect2i(int(r.position.x * k), int(r.position.y * k), int(ceilf(r.size.x * k)), int(ceilf(r.size.y * k))).intersection(Rect2i(Vector2i.ZERO, sz))
 		if ri.size.x > 0 and ri.size.y > 0:
@@ -300,6 +316,7 @@ func compose(img: Image, k: float) -> Image:
 # the left, the mover stick - MoveEye shows its own) and the cross hair / the ring round the chosen visitor.
 var _ovl_layers: Array = []
 var _ovl_t := -100.0
+var _ohne_hinweise := false           # Nr. sim-79: leave out the nodes with the meta «nur_fenster»
 var _ovl_vp: Viewport = null
 
 
@@ -309,12 +326,13 @@ func chrome() -> Array:
 		var c = main.get(n)
 		if c != null and is_instance_valid(c) and c is Control:
 			out.append(c)
-	var tb = main.toolbar
-	for c in [tb, tb._sub if tb != null else null, tb._help if tb != null else null, main.minimap, main.statusled.tile if main.statusled != null else null]:
-		if c != null and is_instance_valid(c):
-			out.append(c)
-	if main.fenster != null and main.fenster.tab_host != null and main.fenster.tab_active == "map":
-		out.append(main.fenster.tab_host)                # the row of tabs above the small map, its frame lies around the map
+	if rein():
+		var tb = main.toolbar
+		for c in [tb, tb._sub if tb != null else null, tb._help if tb != null else null, main.minimap, main.statusled.tile if main.statusled != null else null]:
+			if c != null and is_instance_valid(c):
+				out.append(c)
+		if main.fenster != null and main.fenster.tab_host != null and main.fenster.tab_active == "map":
+			out.append(main.fenster.tab_host)            # the row of tabs above the small map, its frame lies around the map
 	if main.news != null and main.news._bg != null and is_instance_valid(main.news._bg):
 		out.append(main.news._bg)                        # the dark background of «Neu in dieser Version» covers the whole view
 	return out
@@ -336,6 +354,7 @@ func overlay_rects() -> Array:
 		_ovl_layers.sort_custom(func(a, b): return (a as CanvasLayer).layer < (b as CanvasLayer).layer)
 	var vs: Vector2 = vp.get_visible_rect().size
 	var ch := chrome()
+	_ohne_hinweise = rein()
 	var out := []
 	for l in _ovl_layers:
 		if is_instance_valid(l) and (l as CanvasLayer).visible:
@@ -355,7 +374,7 @@ func _ovl_walk(n: Node, out: Array, ch: Array, area: float) -> void:
 				_ovl_walk(c, out, ch, area)              # a plain Node / Node2D that holds Controls
 			continue
 		var ctl := c as Control
-		if not ctl.visible or ctl in ch or ctl.has_meta("nur_fenster") or ctl.modulate.a < 0.02 or ctl.self_modulate.a < 0.02 and ctl.get_child_count() == 0:
+		if not ctl.visible or ctl in ch or _ohne_hinweise and ctl.has_meta("nur_fenster") or ctl.modulate.a < 0.02 or ctl.self_modulate.a < 0.02 and ctl.get_child_count() == 0:
 			continue
 		var r: Rect2 = ctl.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, ctl.size)
 		var big := r.get_area() > 0.6 * area
