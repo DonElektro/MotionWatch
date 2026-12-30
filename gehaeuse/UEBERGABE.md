@@ -5,6 +5,7 @@
 - **Beim Haupt-Chat vor dem Veröffentlichen:** neue Nummer und Name festlegen (`geh7-beta-3` gibt es seit 16.12.), eintragen in `v7_beta.json` («download.tag»), dann `gehaeuse_v7_beta.py --pin`, dann `--daten` (`quelle/639vg`, braucht eine neue MoveEye-Version). Der Paketbau startet, sobald `erwartet.json` auf main liegt.
 - **Beim MoveEye- und Simulator-Chat:** Knöpfe zum Ausblenden (`art`), Farbteile (`teil_von`), Kommentare mit «Beta-2» (VON.md Nr. 5 und 9).
 - **Noch nicht freigegeben:** Halter für MOSFET-Module, Sicherung und geplante Teile, Öffnung für die Lade-LED, Kamera in v6 schaut 12° nach oben, weisse Lampe 3,6° von der Haube verdeckt.
+- **Privater 3D-Entwurf** (Artefakt des Besitzers): zeigt noch Beta-2 ohne die neuen Komponenten. Nachführen nur, wenn er es will.
 
 ## Ungeprüft
 Druck, Slicer, Bandzug (40 N kurz, 15 N dauernd geschätzt), Masse von Kamera, Soundkarte, Steckern und X1206, Werkstatt im Simulator und auf der Webseite, GitHub-Prüfung, Texte fr / it / rm. Haken in PETG gerechnet Faktor 2,21 kurz und 1,02 dauernd, nicht in ASA drucken. Untere USB-Buchsen des Pi: nur 11,7 mm, Winkelstecker nötig.
