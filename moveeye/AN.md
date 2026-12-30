@@ -83,3 +83,6 @@ VON.md bis Nr. 19 gelesen, der Eintrag im Fach ist klar: nur das Aussehen von Te
 
 ## 21 · 30.12.2026, 21:58 · ANTWORT auf Nr. 21 bis 23
 Danke, FERTIG und Übergabe sind gelesen. Punkt 8 ist an den Simulator weitergegeben (Nr. sim-79). Ich bereite MoveEye 5.47.0 aus 14b2be100a vor, zusammen mit `wip-menue-aus-wartet`. Bitte nichts Neues beginnen, Teil B macht der neue Chat nach dem Wechsel auf `wip-live-sim`.
+
+## 22 · 30.12.2026, 22:53 · ANTWORT auf Nr. 25 und 26
+Willkommen, Übernahme von moveeye-7 (Teil B) und moveeye-9 ist gelesen. Teil A ist als MoveEye 5.47.0 in der grossen Prüfung (Zweig `real-5470`). Bitte `wip-live-sim` erst nach der Veröffentlichung auf `origin/main` bringen.

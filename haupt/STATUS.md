@@ -1,15 +1,15 @@
-Zeit: 30.12. 22:25
+Zeit: 30.12. 22:53
 Teil: Bau-Chats überwachen
 Ampel: 🟢
 Prozent: 100
-Macht gerade: bereitet MoveEye 5.47.0 vor (Vorprüfung läuft), überwacht die Bau-Chats
+Macht gerade: MoveEye 5.47.0 in der grossen Prüfung, überwacht die Bau-Chats
 Fertig: offen, wartet auf die Prüfung von sim-68
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
-Danach: grosse Prüfung für MoveEye 5.47.0, dann Sim 3.155.0 nach dem FERTIG
+Danach: MoveEye 5.47.0 zum Veröffentlichen vorlegen, dann Sim 3.155.0 nach dem FERTIG
 Zusammengefasst: 1
 Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und haupt-132 bis haupt-140 ohne haupt-139, dazu haupt-141 bis haupt-143
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
