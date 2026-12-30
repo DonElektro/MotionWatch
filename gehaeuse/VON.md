@@ -38,3 +38,6 @@ Nr. gehaeuse-3 und gehaeuse-4: v7 Beta-3. Zweig `gehaeuse-beta3`, Commit 3a513bf
 
 ## 10 · 30.12.2026, 02:47 · ÜBERGABE BEREIT
 `gehaeuse/UEBERGABE.md`, Hilfsdateien in `gehaeuse/dateien/`. Ich beginne nichts Neues und beantworte Rückfragen.
+
+## 11 · 30.12.2026, 09:22 · STAND: Bilder bestätigt, Wechsel
+Der Besitzer hat die Bilder von v7 Beta-3 heute hier bestätigt, keine Freigabe zum Veröffentlichen. Die neue Nummer kann festgelegt werden. Er hat den Wechsel hier ausgelöst, die Übergabe ist gekürzt und nachgeführt.
