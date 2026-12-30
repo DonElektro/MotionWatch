@@ -29,7 +29,8 @@ const V_ZURUECK := 0.5
 const ZUG_MAX := 260.0                 # N im Mittel eines Doppelschritts: mehr zieht oder hält er nicht (die Figur 300)
 const LANGSAM := [50.0, 130.0]         # N: zwischen diesen Kräften geht er von V_VOR auf V_UNEBEN zurück
 const V_UNEBEN := 0.45                 # m/s: vor Rampen, Kuppen und Stufen, mit viel Zug, in engen Kurven
-const WEITSICHT := 1.8                 # m
+const WEITSICHT := 3.0                 # m
+const HALT_VOR := 1.7                  # m: so weit vor einer Kante oder Wand beginnt er anzuhalten
 const KURVE := 0.6                     # rad/s: so eng dreht er noch, dann mit V_UNEBEN
 const HAENGT_S := 0.6                  # s: so lange zieht er an einem Wagen, der nicht folgt, dann bleibt er stehen
 const TAU_HANG := 0.15                 # s: Neigung des Wagens
@@ -78,6 +79,8 @@ var _puffer: Array = []                # die übrige Kraft der letzten zwei Schr
 var _summe := Vector3.ZERO
 var _nr := 0
 var haengt := 0.0                      # ≠ 0: der Wagen folgt nicht (Vorzeichen = Richtung), er wartet auf einen anderen Befehl
+var halt := ""                         # Kante, Wand oder hoher Absatz: darum geht er nicht weiter vorwärts
+var _halt_yaw := 0.0
 var kein_weg := false                  # er kam nicht bis zur Deichsel
 var _will := false                     # ankuppeln, sobald er steht
 var _da := false                       # er steht vor der Kugel
@@ -170,6 +173,7 @@ func _stelle(xf: Transform3D) -> void:
 	f_wagen = Vector3.ZERO
 	_seil = Vector3.ZERO
 	haengt = 0.0
+	halt = ""
 	_haengt_t = 0.0
 	kein_weg = false
 	_will = false
@@ -271,7 +275,7 @@ func schritt(dt: float) -> void:
 		"steht", "zieht", "kommt":
 			var v := _befehl(dt)
 			_nr += 1
-			if _nr % 12 == 0 and v.x > V_UNEBEN:
+			if _nr % 12 == 0 and v.x > 0.05 and zustand == "zieht":
 				_vorausschauen()
 			gang.gehen = v != Vector3.ZERO
 			gang.soll_v = v
@@ -364,6 +368,10 @@ func _befehl(dt: float) -> Vector3:
 	if haengt != 0.0:
 		vt = -haengt * 0.2 if z * haengt > 40.0 else 0.0       # … and steps back until the drawbar is loose
 		wt = 0.0
+	if halt != "" and (w.geh_v <= 0.02 or absf(wrapf(gang.yaw - _halt_yaw, -PI, PI)) > 0.5):
+		halt = ""                                              # sent back or turned away: he looks again
+	if halt != "":
+		vt = minf(vt, 0.0)
 	var kn: float = w.knick()
 	if absf(kn) > w.KNICK_MAX and wt * kn > 0.0:
 		wt = 0.0
@@ -408,14 +416,38 @@ func deichsel_kraft(F: Vector3, wo: Vector3) -> void:
 
 
 func _vorausschauen() -> void:
-	"""vor einem Knick im Boden (Rampe, Kuppe, Stufe) wird er rechtzeitig langsamer: der Wagen schiebt sonst nach"""
-	var y0: float = gang._b
-	var vor: Vector3 = w._vor()
-	for i in range(1, 5):
-		var h = w._boden_unter(w.fig_pos + vor * (WEITSICHT * 0.25 * i), 0.6)
-		if h == null or absf(float(h) - y0) > 0.03:
-			gang._langsam(V_UNEBEN)
+	"""vor einem Knick im Boden (Rampe, Kuppe, Stufe) wird er rechtzeitig langsamer: der Wagen schiebt sonst nach. Vor einer Kante, einem
+	hohen Absatz oder einer Wand hält er früher an als ohne Wagen (HALT_VOR), denn 105 kg lassen sich nicht mit einem Schritt halten"""
+	var vor := Vector3(cos(gang.yaw), 0, -sin(gang.yaw))
+	var o: Vector3 = Vector3(w.fig_pos.x, gang._b, w.fig_pos.z)
+	for h in [0.55, 1.2]:
+		var wand: Dictionary = sicht.strahl(o + Vector3(0, h, 0), o + Vector3(0, h, 0) + vor * HALT_VOR)
+		if not wand.is_empty() and (wand["normal"] as Vector3).y < 0.5:
+			_stopp("Wand voraus")
 			return
+	var y: float = o.y
+	var schlecht := 0
+	for i in range(1, int(WEITSICHT / 0.15) + 1):
+		var q: Vector3 = o + vor * (0.15 * i)
+		var hit: Dictionary = sicht.strahl(Vector3(q.x, y + 0.6, q.z), Vector3(q.x, y - 0.6, q.z))
+		var dy: float = -1.0 if hit.is_empty() else (hit["position"] as Vector3).y - y
+		if absf(dy) > BEWEGUNG.STUFE_MAX:                          # (a gap of one ray is narrow: he steps over it, the wheels roll over it)
+			schlecht += 1
+			if schlecht >= 2:
+				gang._langsam(V_UNEBEN)
+				if 0.15 * (i - 1) < HALT_VOR:
+					_stopp("Kante: weiter geht es mit dem Wagen nicht" if dy < 0.0 else "Hindernis zu hoch (%d cm)" % int(round(dy * 100.0)))
+				return
+			continue
+		schlecht = 0
+		y += dy
+		if absf(y - o.y) > 0.03:
+			gang._langsam(V_UNEBEN)
+
+
+func _stopp(warum: String) -> void:
+	halt = warum
+	_halt_yaw = gang.yaw
 
 
 func _boden_suchen() -> void:
@@ -466,6 +498,7 @@ func losgelassen() -> void:
 	_puffer = []
 	_summe = Vector3.ZERO
 	haengt = 0.0
+	halt = ""
 	if zustand == "zieht":
 		zustand = "steht"
 
@@ -474,7 +507,7 @@ func grund() -> String:
 	"""warum er von selbst stehen geblieben ist"""
 	if kein_weg:
 		return "Er kommt nicht zur Deichsel"
-	return "Der Wagen hängt fest oder ist zu schwer" if haengt != 0.0 else gang.grund
+	return "Der Wagen hängt fest oder ist zu schwer" if haengt != 0.0 else halt if halt != "" else gang.grund
 
 
 func info() -> Dictionary:

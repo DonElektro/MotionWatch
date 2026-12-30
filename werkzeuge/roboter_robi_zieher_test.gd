@@ -46,6 +46,7 @@ const FAELLE := [
 	["Rampe 8°, Hilfe aus", 3, 60.0, {"ort": "hang", "grad": 8.0, "v": 1.0, "hilfe": "h0", "bis": 17.0}, "rampe"],
 	["Stufe 10 cm, voll: bleibt stehen", 2, 24.0, {"ort": "fels", "v": 1.0, "dx": 2.0}, "stufe"],
 	["Stufe 10 cm, leer: meist hinüber, nie ein Sturz", 3, 24.0, {"ort": "fels", "v": 1.0, "dx": 2.0, "last": 0.0, "bis": 6.2}, "leer"],
+	["Bodenkante: hält vorher an", 3, 20.0, {"ort": "rand", "v": 1.0}, "kante"],
 	["Loslassen und wieder ankuppeln", 3, 34.0, {"v": 1.0, "stopp": 4.0, "los": 6.0, "an": 9.0}, "wieder"],
 	["Sturz, steht auf, kuppelt an", 3, 90.0, {"v": 1.0, "stopp": 4.0, "sturz": 7.0, "an": 11.0}, "wieder"],
 	["2 × gross, Power-Mode", 1, 14.0, {"v": 1.0, "g": 2.0, "power": true, "stopp": 8.0}, "geht"],
@@ -100,6 +101,8 @@ func _gelaende(grad: float) -> void:
 		welt = Node3D.new()
 		root.add_child(welt)
 		st = GEL.build(welt, grad, "gras")
+		GEL._platte(welt, Vector3(95, -0.5, -5), Vector3(107, 0, 5), GEL._farbe("gras"), "gras", "insel")
+		st["fz_rand"] = Transform3D(Basis(), Vector3(100, 0, 0))
 		st["fz_platz"] = Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-5, 0, 27))
 	else:
 		GEL.hang(welt, grad, "gras")
@@ -308,6 +311,8 @@ func _pruefen() -> void:
 		"stufe":
 			gut = alle_so.call(func(x): return x.has("hing") or int(x["stuerze"]) > 0) and ste <= alle.size() / 2
 			text += ", «%s»" % alle[-1]["grund"]
+		"kante":
+			gut = gut and alle_so.call(func(x): return x["steht"] and x["angek"] and str(x["grund"]).begins_with("Kante"))
 		"leer":
 			var da := alle.filter(func(x): return float(x["x"]) > float(F[3]["bis"]) - 0.05).size()
 			gut = gut and da * 2 >= alle.size()
@@ -410,7 +415,7 @@ func _labor() -> void:
 	frei.free()
 	var tx = JSON.parse_string(FileAccess.get_file_as_string("res://i18n/texte.json"))
 	var S = load("res://scripts/roboter_fahrzeug_wagen_seiten.gd")
-	var texte: Array = S.WER.map(func(x): return x[1]) + S.ZUSTAND_R.values() + ["Wer zieht", "Robi zieht die Deichsel herauf", "Er kommt nicht zur Deichsel", "Der Wagen hängt fest oder ist zu schwer"]
+	var texte: Array = S.WER.map(func(x): return x[1]) + S.ZUSTAND_R.values() + ["Wer zieht", "Robi zieht die Deichsel herauf", "Er kommt nicht zur Deichsel", "Wand voraus", "Kante: weiter geht es mit dem Wagen nicht", "Der Wagen hängt fest oder ist zu schwer"]
 	var fehlt := []
 	for q in texte:
 		for l in ["en", "fr", "it", "rm"]:
