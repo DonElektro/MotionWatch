@@ -5757,6 +5757,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `roboter_robi_sprung_test.gd` – CI: --fixed-fps 120
 - `roboter_robi_suchlauf.gd` – CI: --fixed-fps 120
 - `roboter_robi_test.gd` – CI: --fixed-fps 120
+- `roboter_robi_zieher_test.gd` – CI: --fixed-fps 120
 - `roboter_sechs_klettern_test.gd` – CI: --fixed-fps 120
 - `roboter_segment_koennen_test.gd` – CI: --fixed-fps 120
 - `roboter_steuerung_test.gd` – Test «Roboter-Labor: Steuerung und Körper verschieben» (roboter_steuerung.gd, Besitzer 28.11.2026). Ohne Bild. Geprüft:
