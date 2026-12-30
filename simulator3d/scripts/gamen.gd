@@ -1,8 +1,8 @@
 extends Node
 ## Nr. sim-62 (Besitzer 29.12.2026): «Gamen» oder «MoveEye testen». EINE Stelle entscheidet, ob der Rahmen des Simulators
 ## (Bedienfeld, Leiste, Fenster, Handy-Leisten) versteckt ist: versteckt(). Die Teile fragen hier (weg(main)), sie verstecken nie selbst.
-##   * Startbild (gamen_start.gd) mit zwei Knöpfen: nur solange noch nichts gewählt ist (main.start_wahl ""), sonst geht es direkt in
-##     die letzte Wahl. Kein Startbild und «testen» für diesen Start, ohne die Wahl zu ändern: OHNE, im Browser.
+##   * Startbild (gamen_start.gd) mit zwei Hälften: bei jedem Start (Nr. sim-70), die letzte Wahl (main.start_wahl) ist vorgewählt, Enter
+##     genügt. Kein Startbild und «testen» für diesen Start, ohne die Wahl zu ändern: OHNE, im Browser.
 ##   * Beim Gamen ist immer etwas da: läuft kein Spiel und ist kein Fenster offen, kommt nach LEER_S der Spielbereich (ganzes Bild),
 ##     sein ✕ führt zum Startbild. Läuft gerade etwas ohne eigenen Ausgang (Spielrunde am Handy, Messung): Knopf «Spielen» oben rechts.
 ##   * MoveEye misst: ein Startbild geht zu, oben steht «MoveEye misst: …», danach kommt es wieder. /control und busy_with() fragen hier nie.
@@ -74,14 +74,11 @@ func versteckt() -> bool:
 
 
 func beginnen() -> void:
-	"""am Ende von main._ready(): Startbild, Spielbereich oder wie bisher"""
+	"""am Ende von main._ready(): das Startbild oder (ohne) wie bisher"""
 	_bereit = true
 	if ohne != "" or main.ein_fenster.spiele() != "" or not main.ein_fenster.offen().is_empty():
 		return
-	if main.start_wahl == "":
-		startbild()
-	elif an():
-		main.spielbereich.open()
+	startbild()                                              # bei jedem Start (Nr. sim-70), die letzte Wahl ist vorgewählt
 
 
 func waehlen(was: String, erwachsen := false) -> void:

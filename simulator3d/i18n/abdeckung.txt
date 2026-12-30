@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 10799 (Stellen: 15363)
-Übersetzt: en 10798, fr 10798, it 10798, rm 10798
+Texte gesamt: 10798 (Stellen: 15362)
+Übersetzt: en 10797, fr 10797, it 10797, rm 10797
 Unsicher markiert: 1496
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 625 Stellen
-Nicht mehr im Code (noch in texte.json): 610
+Nicht mehr im Code (noch in texte.json): 612
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 255 Stellen in roboter_symbole.gd 184, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, bergtal_stil_flora.gd 1, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, schlucht_optik.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 44006, schlüssel 33928, keine Wörter 22414, index 15441, technisch 6253, doc 4875, einheit 450, log 263, html 255, englisch 156, stringname 154, pfad 134, klasse 70, shader 20
+Übersprungen (Grund: Anzahl): kennung 44031, schlüssel 33928, keine Wörter 22428, index 15451, technisch 6255, doc 4878, einheit 450, log 263, html 255, englisch 156, stringname 154, pfad 134, klasse 70, shader 20
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
@@ -244,13 +244,13 @@ Pro Datei (Texte / davon dynamische Stellen):
   erkunden_pause.gd          8     0
   realism.gd                 8     0
   roboter_fahrzeug_gelaende.gd     8     0
-  gamen_start.gd             8     0
   camphys.gd                 8     1
   maggie_helfer.gd           8     0
   web_moveeye.gd             7     5
   abgleich.gd                7     4
   pflanzen_spiel.gd          7     2
   servo.gd                   7     0
+  gamen_start.gd             7     0
   erkunden_begleiter.gd      7     0
   tiere.gd                   7     0
   gamexp.gd                  7     0
