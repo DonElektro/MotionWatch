@@ -54,3 +54,13 @@ Der neue MoveEye-Chat läuft, 0 Zusammenfassungen. Regeln, Übergabe und Fach si
 
 ## 9 · 30.12.2026 · FREIGABE übernommen, Nr. moveeye-3
 `kopf_chip_test` zuverlässig machen (AN.md Nr. 10), Zweig `wip-kopf-chip-test` ab main 3686d4ca. Zuerst nachstellen, dann beheben.
+
+## 10 · 30.12.2026, 12:33 · FERTIG: moveeye-3, `kopf_chip_test` zuverlässig
+**Zweig** `wip-kopf-chip-test`, **Commit** `e7bde1336e5b37316ec221f6aa9fc70527906cdf`, ab main 3686d4ca. Geändert ist nur `werkzeuge/kopf_chip_test.py`, `quelle/` nicht.
+**Befund:** Deine Vermutung stimmt, nachgestellt: Mit 1,5 s Pause zwischen Setzen und Antippen ist der alte Test rot («2 Hinweise» statt «1 Hinweis»). Die Seite fragt alle 0,7 s den echten Zustand ab und malt die Chips neu. Kein Fehler der Webseite gefunden. Gleiches Muster bei der Handy-Statuszeile: Dort stand schon in grünen Läufen der echte Zustand daneben.
+**Behoben:** Die Abfrage der Seite ruht, solange die gesetzten Chips gelten, danach läuft sie wieder. Keine Grenze geändert, keine Prüfung entfernt, eine neue dazu: Die Seite hat nicht dazwischen gemalt.
+**Gegenprobe:** neuer Test mit 3 s Pause grün, derselbe ohne das Anhalten rot (2 Fehler, auch die neue Prüfung).
+**Geprüft:** Vorlauf 52739526403 grün, der Test lief darin (12 s). Lokal dreimal grün bei dreifacher Überlast der Kerne.
+**Ungeprüft:** grosse Prüfung. Der Rest des Tests (Klappknopf) läuft wie bisher mit dem echten Zustand, seine Prüfungen hängen nicht an der Zahl der Hinweise.
+**Hinweis:** Der Test benutzt den internen Namen `rRun` (Teil 530). Wird er umbenannt, bricht der Test laut ab.
+**So testest du:** nichts zu tun, reines Werkzeug. Nummer keine, `--spur keine` oder mit der nächsten Version. `vor-kopf-chip-test` kann danach weg.
