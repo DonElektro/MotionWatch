@@ -2,13 +2,13 @@ extends "res://scripts/roboter_klassisch_bewegung.gd"
 ## Roboter-Labor «Robi» (Nr. robi-1): die Zwischenschicht. Das Labor, die Steuerung und die Höhle sprechen mit ihr wie mit jeder
 ## anderen «bew» (mode, gang, cmd, tempo, set_goal, start_gang, start_ablauf, stop, step …); innen rechnen
 ##   roboter_robi_bewegung.gd   Gleichgewicht, Stehen, Gehen, Ausfallschritt (gehen, soll_v, stell_auf, step, umgefallen, phase, grund)
-##   roboter_robi_aufstehen.gd  nach einem Sturz aufstehen (start, step, fertig, gescheitert, phase, uebergib) - fehlt die Datei, bleibt er liegen
+##   roboter_robi_aufstehen.gd  nach einem Sturz aufstehen (start, step, fertig, gescheitert, phase, uebergib)
 ## Hier selbst: Fahrbefehl -> Soll-Tempo (sanft), Ziel anlaufen, Winken und Umschauen im Stand, Blick des Kopfs, Regler von Hand,
 ## Stösse zum Ausprobieren (die einzige Kraft von aussen: sie wirft ihn, sie hält ihn nie).
 ## Neu hingestellt wird er, sobald das Modell place() gezählt hat (roboter_robi_labor.gd gesetzt) - egal wer das war.
 
 const BEWEGUNG = preload("res://scripts/roboter_robi_bewegung.gd")
-const AUFSTEHEN := "res://scripts/roboter_robi_aufstehen.gd"
+const AUFSTEHEN = preload("res://scripts/roboter_robi_aufstehen.gd")
 const POSEN_R := [["stehen", "Stehen"]]
 const GAENGE_R := [["gehen", "Gehen"]]
 const ABLAEUFE_R := [["winken", "Winken"], ["umschauen", "Umschauen"], ["aufstehen", "Aufstehen"]]
@@ -24,7 +24,6 @@ const LIEGT_S := 0.6                   # s nach dem Sturz, dann steht er auf
 const RUHE_S := 2.5                    # s nach dem Gehen: tritt er danach ohne Befehl, fängt er sich ab
 
 var b = null                           # roboter_robi_bewegung.gd
-var auf = null                         # roboter_robi_aufstehen.gd
 var arm = Blick.new()                  # der Kopf (heisst wie der Kamera-Arm des Vierbeiners Pro: dieselben Wege für Stick und SpaceMouse)
 var selbst_auf := true                 # Schalter «Steht selbst wieder auf»
 var stoss_n := 25.0                    # N·s je Stoss-Knopf
@@ -62,8 +61,6 @@ func _init() -> void:
 	tempo = 0.4
 	gang = "gehen"
 	gang_now = "gehen"
-	if ResourceLoader.exists(AUFSTEHEN):
-		auf = load(AUFSTEHEN)
 
 
 func posen() -> Array:
@@ -86,17 +83,13 @@ func ring_methods() -> Array:
 	return []
 
 
-func kann_aufstehen() -> bool:
-	return auf != null
-
-
 func bereit() -> bool:
 	return b != null and m != null and m.built_ok and m.gesetzt == _gesehen
 
 
 func _hingestellt() -> void:
 	"""just placed anew and a command comes before the next step: begin first, or that step would forget the command"""
-	if m != null and m.built_ok and m.gesetzt != _gesehen:
+	if m != null and m.built_ok and not m.hold and m.gesetzt != _gesehen:
 		aufgestellt()
 
 
@@ -234,7 +227,7 @@ func step(dt: float) -> void:
 						m.set_target(id, float(hand[id]))
 		"liegt":
 			_liegt += dt
-			if selbst_auf and _liegt > LIEGT_S and not (auf != null and _gescheitert):
+			if selbst_auf and _liegt > LIEGT_S and not _gescheitert:
 				_aufstehen()
 		"steht_auf":
 			_auf.step(dt)
@@ -319,9 +312,7 @@ func _beine_lage() -> void:
 
 
 func _aufstehen() -> void:
-	if auf == null:
-		return
-	_auf = auf.new(m)
+	_auf = AUFSTEHEN.new(m)
 	_auf.start()
 	_gescheitert = false
 	zustand = "steht_auf"
@@ -329,7 +320,7 @@ func _aufstehen() -> void:
 
 func _uebergeben() -> void:
 	zustand = ""
-	_auf.uebergib(b) if _auf.has_method("uebergib") else b.uebernimm()
+	_auf.uebergib(b)
 	_soll = Vector3.ZERO
 	_ruhe = 99.0
 	_auf = null
@@ -401,11 +392,11 @@ func hinweis(T) -> String:
 	"""his state in words, "" = nothing special"""
 	match zustand:
 		"steht_auf":
-			return T.t("Steht auf") + (" · " + uebersetzt(T, str(_auf.phase)) if _auf != null and str(_auf.phase) != "" else "")
+			return T.t("Steht auf") + (" · " + T.t(str(_auf.phase)) if _auf != null and str(_auf.phase) != "" else "")
 		"liegt":
 			if _gescheitert:
 				return T.t("Umgefallen, er kommt nicht hoch: «Neu aufstellen» (R)")
-			return T.t("Umgefallen") + ("" if auf != null and selbst_auf else ": " + T.t("«Neu aufstellen» (R)"))
+			return T.t("Umgefallen") + ("" if selbst_auf else ": " + T.t("«Neu aufstellen» (R)"))
 	if not bereit():
 		return ""
 	var g = b.get("grund")
@@ -418,4 +409,4 @@ func hinweis(T) -> String:
 
 func werte() -> Dictionary:
 	return {"zustand": zustand, "phase": str(b.phase) if b != null else "", "grund": str(b.get("grund")) if b != null and b.get("grund") != null else "", "stuerze": stuerze,
-			"selbst_auf": selbst_auf, "kann_aufstehen": kann_aufstehen(), "soll": [_soll.x, _soll.y, _soll.z], "blick": [arm.blick.x, arm.blick.y], "stoss_n": stoss_n}
+			"selbst_auf": selbst_auf, "soll": [_soll.x, _soll.y, _soll.z], "blick": [arm.blick.x, arm.blick.y], "stoss_n": stoss_n}

@@ -12,7 +12,9 @@ extends "res://scripts/roboter_klassisch_modell.gd"
 ## Physik wie die anderen (RigidBody3D je Teil, HingeJoint3D je Achse). Neu: jedes Bein kennt zwei Arten (bein_art):
 ##   «lage»   der Motor des Scharniers fährt zum Winkel (Schwungbein, wie bei den anderen Robotern)
 ##   «moment» der Antrieb gibt genau das Moment, das roboter_robi_bewegung.gd rechnet (Standbein), begrenzt auf das Motor-Moment.
+##            (Aufstehen nach einem Sturz: roboter_robi_aufstehen.gd.)
 ##            Das Moment wirkt auf beide Teile gegengleich (innere Kraft). Es gibt KEINE Kraft von aussen, die ihn hält.
+## Moment und Tempo der Antriebe laufen über antrieb_moment() / antrieb_tempo() (Grösse und Power-Mode, roboter_modell.gd).
 ## Das Aussehen (nur Bild) steht in roboter_robi_form.gd; die Roboterkamera sitzt im Kopf in der grossen Linse.
 
 const Form = preload("res://scripts/roboter_robi_form.gd")
@@ -32,6 +34,8 @@ const START_R := {
 const ARM_TR := 0.05                   # kg·m²: Läufer × Übersetzung² der grossen Antriebe
 const ARM_KL := 0.012                  # der kleinen (Arme, Hals)
 const K_LAGE_R := 25.0                 # 1/s Lageregler der Scharniere
+# Rucksack und Rolltasche quer darüber: [Grösse, Mitte ab Oberkante Rumpf] - nur Kollision, 18 cm tief hinter dem Rumpf
+const RUCKSACK := [[Vector3(0.18, 0.40, 0.38), Vector3(-0.24, -0.22, 0)], [Vector3(0.13, 0.13, 0.44), Vector3(-0.215, 0.045, 0)]]
 const TEILE_BEIN := ["hz", "hx", "hy", "kn", "fk", "fn"]
 const GRENZE_BEIN := {"hz": [-50, 50], "hx": [-45, 45], "hy": [-60, 120], "kn": [-140, 0], "fk": [-60, 50], "fn": [-35, 35]}
 
@@ -125,6 +129,7 @@ func build(at: Transform3D, angles := {}) -> void:
 	_servo("tz", 0, 0, becken, bauch, Vector3.UP, 1, Vector3(0, u("becken_hoehe"), 0), Vector3.ZERO, -50, 50, "moment_taille")
 	rumpf = _teil("rumpf", 0, float(bp["masse_rumpf"]) + float(bp["masse_rucksack"]), Vector3(0.26, rh, 0.36), Vector3(-0.02, rh * 0.55, 0), ARM_TR)
 	_servo("tk", 0, 0, bauch, rumpf, Vector3.BACK, 1, Vector3.ZERO, Vector3.ZERO, -60, 20, "moment_taille")
+	_rucksack(rh)
 	var hals := _teil("hals", 0, 0.5, Vector3(0.08, 0.08, 0.08), Vector3.ZERO, ARM_KL)
 	_servo("ay", 0, 0, rumpf, hals, Vector3.UP, 1, Vector3(0.01, rh + 0.07, 0), Vector3.ZERO, -90, 90, "moment_kopf")
 	kopf_bi = _teil("kopf", 0, float(bp["masse_kopf"]), Vector3(0.20, 0.17, 0.20), Vector3(0.02, 0.10, 0), ARM_KL)
@@ -142,6 +147,7 @@ func build(at: Transform3D, angles := {}) -> void:
 		_servo("el", 0, s, a2, a3, Vector3.BACK, 1, Vector3(0, -la, 0), Vector3.ZERO, 0, 140, "moment_arm")
 		var a4 := _teil("hand", s, float(bp["masse_hand"]), Vector3(0.05, 0.12, 0.09), Vector3(0, -0.06, 0), ARM_KL * 0.5)
 		_servo("hd", 0, s, a3, a4, Vector3.UP, 1, Vector3(0, -lu, 0), Vector3.ZERO, -90, 90, "moment_kopf")
+	_vergroessern()
 	total_mass = 0.0
 	for b in bodies:
 		total_mass += (b["rb"] as RigidBody3D).mass
@@ -155,6 +161,20 @@ func build(at: Transform3D, angles := {}) -> void:
 		set_target(str(k), float(angles[k]))
 	place(true)
 	built_ok = true
+
+
+func _rucksack(rh: float) -> void:
+	"""backpack and roll bag as further collision shapes of the trunk (mass and centre of mass stay those of the trunk)"""
+	var zus := []
+	for q in RUCKSACK:
+		var cs := CollisionShape3D.new()
+		var sh := BoxShape3D.new()
+		sh.size = q[0]
+		cs.shape = sh
+		cs.position = (q[1] as Vector3) + Vector3(0, rh, 0)
+		(bodies[rumpf]["rb"] as RigidBody3D).add_child(cs)
+		zus.append([cs.position, sh.size])
+	bodies[rumpf]["zusatz"] = zus
 
 
 func _teil(kind: String, s: int, mass: float, g: Vector3, mitte: Vector3, arm: float) -> int:
@@ -210,7 +230,18 @@ func _low_points(bi: int) -> Array:
 		for y in [-0.5, 0.5]:
 			for z in [-0.5, 0.5]:
 				out.append((b["mitte"] as Vector3) + (b["g"] as Vector3) * Vector3(x, y, z))
+				for q in b.get("zusatz", []):
+					out.append((q[0] as Vector3) + (q[1] as Vector3) * Vector3(x, y, z))
 	return out
+
+
+func _vergroessern() -> void:
+	"""Grösse 2 × / 4 × (Nr. sim-67): also the boxes that place() looks at; the movement cannot do it yet (roboter_robi_labor.gd)"""
+	super._vergroessern()
+	for b in bodies:
+		b["g"] = (b["g"] as Vector3) * g
+		b["mitte"] = (b["mitte"] as Vector3) * g
+		b["zusatz"] = (b.get("zusatz", []) as Array).map(func(q): return [(q[0] as Vector3) * g, (q[1] as Vector3) * g])
 
 
 # ---- Bein-Rechnung ----------------------------------------------------------------------------------------------------------
@@ -243,14 +274,15 @@ func step(dt: float) -> void:
 		return
 	_tick += 1
 	read_angles()
-	var vmax := float(p["tempo_servo"])
+	var vmax := antrieb_tempo()
+	var k_lage := K_LAGE_R * zeit()
 	for s in bein:
 		var L: Dictionary = bein[s]
 		if L["art"] != "moment":
 			continue
 		for k in range(6):
 			var sv: Dictionary = servos[L["si"][k]]
-			var lim := float(p[sv["mk"]])
+			var lim := antrieb_moment(sv["mk"])
 			var t := clampf(float(L["tau"][k]), -lim, lim)
 			var pa: RigidBody3D = bodies[sv["parent"]]["rb"]
 			var ch: RigidBody3D = bodies[sv["child"]]["rb"]
@@ -269,10 +301,10 @@ func step(dt: float) -> void:
 		var tg := clampf(float(sv["target"]), float(sv["min"]), float(sv["max"]))
 		var alt := float(sv["cmd"])
 		sv["cmd"] = move_toward(alt, tg, vmax * dt)
-		var wv := clampf(K_LAGE_R * (float(sv["cmd"]) - float(sv["angle"])) + (float(sv["cmd"]) - alt) / dt, -vmax, vmax)
+		var wv := clampf(k_lage * (float(sv["cmd"]) - float(sv["angle"])) + (float(sv["cmd"]) - alt) / dt, -vmax, vmax)
 		var j: HingeJoint3D = sv["joint"]
 		j.set_param(HingeJoint3D.PARAM_MOTOR_TARGET_VELOCITY, -float(sv["k"]) * deg_to_rad(wv))
-		j.set_param(HingeJoint3D.PARAM_MOTOR_MAX_IMPULSE, float(p[sv["mk"]]) * dt / float(LOESER))
+		j.set_param(HingeJoint3D.PARAM_MOTOR_MAX_IMPULSE, antrieb_moment(sv["mk"]) * dt / float(LOESER))
 
 
 func fuss_xf(s: int) -> Transform3D:

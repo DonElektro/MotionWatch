@@ -281,6 +281,7 @@
   "roboter_kraft_test": 400,
   "roboter_menue_test": 43,
   "roboter_ring_oeffnen_test": 119,
+  "roboter_robi_aufstehen_test": 120, "roboter_robi_hoehle_test": 120, "roboter_robi_labor_test": 200, "roboter_robi_test": 60,
   "roboter_steuerung_test": 185,
   "roboter_test": 743,
   "roboter_web_test": 26,

@@ -230,7 +230,7 @@ func _open() -> void:
 
 func _check_bau() -> void:
 	var l: Array = RL.modell_liste().map(func(x): return x[0])
-	check("Liste «Modell»: Vierbeiner Pro nach dem Vierbeiner, alle anderen noch da", l == ["8", "6", "4", "3", "2", "k4", "kp", "k6", "q4", "mover", "wagen"], str(l))
+	check("Liste «Modell»: Vierbeiner Pro nach dem Vierbeiner, alle anderen noch da", l == ["8", "6", "4", "3", "2", "k4", "kp", "k6", "robi", "q4", "mover", "wagen"], str(l))
 	check("27 Antriebe (4 × 6 + 3)", m.actuator_count() == 27 and m.servos.size() == 27, "%d" % m.servos.size())
 	check("Gewicht 7.9 kg, wie die Regler sagen", absf(m.total_mass - 7.91) < 0.02 and absf(m.masse_soll() - m.total_mass) < 0.02, "%.2f / %.2f kg" % [m.total_mass, m.masse_soll()])
 	check("Masse der Skizze", is_equal_approx(m.u("koerper_laenge"), 0.64) and is_equal_approx(m.u("halbe_hoehe"), 0.06) and is_equal_approx(m.u("oberschenkel"), 0.24)

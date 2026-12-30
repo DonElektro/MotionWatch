@@ -1,10 +1,11 @@
 extends "res://scripts/roboter_robi_modell.gd"
-## Roboter-Labor «Robi» (Nr. robi-1): das Modell, wie das Labor es braucht. roboter_robi_modell.gd (Körper, Antriebe, Bein-Rechnung)
-## bleibt unverändert; hier kommt nur dazu, was die Bedienung wissen will:
-##   · Regler (FORM_R, PHYSIK_R, GRENZEN_R) · Power-Mode (Moment × 2.5, Antriebs-Tempo × 1.6, leuchtende Ringe an den Gelenken)
+## Roboter-Labor «Robi» (Nr. robi-1): das Modell, wie das Labor es braucht. Körper, Antriebe und Bein-Rechnung stehen
+## in roboter_robi_modell.gd; hier kommt dazu, was die Bedienung wissen will:
+##   · Regler (FORM_R, PHYSIK_R, GRENZEN_R) · Power-Mode: leuchtende Ringe an den Gelenken
 ##   · Last und Strom je Antrieb, Stützfläche aus ganzen Sohlen, rote Teile bei Berührung · Körper-Rahmen (body_xf), Seitenansicht
 ##   · place() stellt ihn immer aufrecht hin und zählt mit (gesetzt): der Antrieb beginnt danach neu (roboter_robi_antrieb.gd)
-## Grösse: vorerst nur 1 × (die Bewegung greift direkt auf die Körper zu, der Stellvertreter roboter_masse.gd kann das nicht).
+## Grösse: vorerst nur 1 ×. Das Modell kann 2 × und 4 × (_vergroessern), aber die Bewegung und das Aufstehen lesen Masse, Lage und
+## Tempo direkt aus den RigidBody3D; dafür hat der Stellvertreter roboter_masse.gd keine umgerechneten Werte.
 
 const GRENZEN_R := {
 	"oberschenkel": [0.38, 0.44], "unterschenkel": [0.38, 0.44], "oberarm": [0.22, 0.36], "unterarm": [0.20, 0.34],
@@ -123,15 +124,7 @@ func _make_excl() -> void:
 func step(dt: float) -> void:
 	if not built_ok:
 		return
-	var werte := p
-	if power:                                                  # stronger and quicker drives, nothing else changes
-		p = p.duplicate()
-		for k in PHYSIK_R:
-			if str(k[0]).begins_with("moment_"):
-				p[k[0]] = float(p[k[0]]) * POWER_MOMENT
-		p["tempo_servo"] = float(p["tempo_servo"]) * POWER_TEMPO
 	super.step(dt)
-	p = werte
 	if _tick % 4 == 0:
 		_lasten(dt * 4.0)
 	if _tick % 12 == 0:

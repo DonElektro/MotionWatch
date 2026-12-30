@@ -153,7 +153,6 @@ func seite_eigen() -> void:
 	var au: CheckButton = lab._toggle(pg, T.t("Steht selbst wieder auf"), bew.selbst_auf, func(on: bool):
 		lab.bew.selbst_auf = on
 		lab.mark_dirty())
-	au.disabled = not bew.kann_aufstehen()
 	_w["selbst_auf"] = au
 	var ab: Button = lab._button(pg, T.t("Aufstehen"), func(): aktion("aufstehen"), false, "aufstehen")
 	_w["aufstehen"] = ab
@@ -218,7 +217,7 @@ func auffrischen() -> void:
 		(c as CheckButton).set_pressed_no_signal(bew.selbst_auf)
 	var a = _w.get("aufstehen")
 	if a != null and is_instance_valid(a):
-		(a as Button).disabled = bew.zustand != "liegt" or not bew.kann_aufstehen()
+		(a as Button).disabled = bew.zustand != "liegt"
 
 
 # ---- Texte -----------------------------------------------------------------------------------------------------------------------

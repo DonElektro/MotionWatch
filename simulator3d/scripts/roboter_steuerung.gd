@@ -696,6 +696,8 @@ func schild(t: String) -> void:
 
 func _hoehe(dt: float, hv: float) -> void:
 	var bew = lab.bew
+	if _robi():                                            # (his height belongs to the balance)
+		return
 	if ist_ring():
 		bew.ring_hoehe = clampf(bew.ring_hoehe + hv * 0.05 * dt, 0.0, bew.ring_height_max())
 	else:
@@ -744,7 +746,7 @@ func aktion(akt: String) -> void:
 			else:
 				koerper_an()
 		_:
-			if _pro():
+			if _pro() or _robi():
 				lab.pro_seiten.aktion(akt)
 	refresh()
 
@@ -759,11 +761,21 @@ func _pro() -> bool:
 	return lab != null and lab.has_method("pro") and bool(lab.pro())
 
 
+func _robi() -> bool:
+	"""Robi, der Zweibeiner: eigenes Gleichgewicht, kein Ring, keine Körperhöhe von Hand, kein «Körper verschieben»"""
+	return lab != null and lab.has_method("robi") and bool(lab.robi())
+
+
 func pro_belegung(S) -> void:
 	"""vor laden(): eigene Aktionen (rechter Stick = Kamera-Arm), roboter_pro_seiten.gd"""
 	akt_liste = S.AKTIONEN
 	datei = S.SPEICHER
 	std_cb = S.belegung
+	var eigen: Dictionary = S.get_script_constant_map()
+	if eigen.has("TITEL"):                                 # (roboter_robi_seiten.gd brings its own words)
+		map_titel = eigen["TITEL"]
+		map_fuss = eigen["FUSS"]
+		return
 	map_titel = "Belegung des Vierbeiners Pro: Tastatur und Controller"
 	map_fuss = "Der rechte Stick ist der Blick der Kamera, «Y umkehren» aus den Einstellungen gilt auch hier. Beim Körper verschieben: vor / zurück / seitwärts verschieben, drehen = gieren, höher / tiefer = heben / senken."
 
@@ -774,7 +786,7 @@ func _hoehen() -> Vector2:
 
 
 func _gaenge() -> Array:
-	return lab.bew.gaenge() if (_fz() or _pro()) and lab.bew != null else _bew().GAENGE
+	return lab.bew.gaenge() if (_fz() or _pro() or _robi()) and lab.bew != null else _bew().GAENGE
 
 
 func gang_wechseln(dirn: int) -> void:
@@ -798,7 +810,7 @@ func set_gang(g: String) -> void:
 	bew.gang = g
 	if bew.mode == "gang":
 		bew.start_gang(g)
-	_melde(T.t("Gangart: %s") % T.t(str((_gaenge() if _pro() else _bew().GAENGE).filter(func(x): return x[0] == g)[0][1])))
+	_melde(T.t("Gangart: %s") % T.t(str((_gaenge() if _pro() or _robi() else _bew().GAENGE).filter(func(x): return x[0] == g)[0][1])))
 	lab._paint_gang()
 	refresh()
 
@@ -806,7 +818,7 @@ func set_gang(g: String) -> void:
 func set_modus(m: String) -> void:
 	var bew = lab.bew
 	var model = lab.model
-	if m == "ring" and _pro():                             # (no ring)
+	if m == "ring" and (_pro() or _robi()):                             # (no ring)
 		return
 	if m == "ring":
 		_k_ende()
@@ -843,6 +855,9 @@ func koerper_an() -> bool:
 		return false
 	if _fz():
 		_melde(T.t("Körper verschieben gibt es nur bei den Laufrobotern"))
+		return false
+	if _robi():
+		_melde(T.t("Robi hält sich selbst im Gleichgewicht: kein Körper verschieben"))
 		return false
 	if lab.model.latch["state"] == "locked" or lab.bew.mode == "ring":
 		_melde(T.t("Körper verschieben geht nur auf den Beinen – zuerst den Ring öffnen"))
@@ -1090,7 +1105,8 @@ func build(area: Control) -> void:
 			T.t("Auf der Stelle stehen, die Fahr-Eingaben verschieben den Körper (V / Back)"))
 	for e in [["m_gehen", "gehen"], ["m_ring", "ring"], ["m_koerper", "koerper"]]:     # symbols (roboter_symbole.gd, set by the lab)
 		(_ui[e[0]] as Button).set_meta("sym", e[1])
-	(_ui["m_ring"] as Button).visible = not _pro()
+	(_ui["m_ring"] as Button).visible = not (_pro() or _robi())
+	mo.visible = not _robi()                               # (only one way to go)
 	# Gangart
 	var ga := _gruppe(fl, T.t("Gangart"))
 	var ob := OptionButton.new()
@@ -1119,7 +1135,7 @@ func build(area: Control) -> void:
 		sch.add_child(sl)
 		area.add_child(sch)
 		_ui["schild"] = sch
-	_ui["s_tempo"] = _regler(fl, T.t("Tempo"), 0.2 if _fz() else (0.05 if _pro() else 0.01), 6.0 if _fz() else (0.8 if _pro() else 0.25), 0.1 if _fz() else 0.01, func(x: float):
+	_ui["s_tempo"] = _regler(fl, T.t("Tempo"), 0.2 if _fz() else (0.05 if _pro() else 0.1 if _robi() else 0.01), 6.0 if _fz() else (0.8 if _pro() else 0.6 if _robi() else 0.25), 0.1 if _fz() else 0.01, func(x: float):
 		lab.bew.tempo = x
 		lab.mark_dirty())
 	_ui["s_hoehe"] = _regler(fl, T.t("Höhe"), 0.0, 1.0, 0.01, func(x: float): _set_hoehe_anteil(x))
@@ -1344,7 +1360,7 @@ func refresh() -> void:
 	(_ui["s_neigen"]["sl"] as HSlider).set_value_no_signal(neigen)
 	(_ui["s_neigen"]["box"] as Control).visible = koerper
 	(_ui["zur_mitte"] as CheckButton).visible = koerper
-	if _fz():                                              # vehicles: no height / track of legs
+	if _fz() or _robi():                                   # vehicles: no height / track of legs; Robi: both belong to the balance
 		(_ui["s_hoehe"]["box"] as Control).visible = false
 		(_ui["s_spur"]["box"] as Control).visible = false
 	(_ui["zur_mitte"] as CheckButton).set_pressed_no_signal(zur_mitte)

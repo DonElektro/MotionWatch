@@ -160,7 +160,7 @@ func set_tempo(f: float, speichern := true) -> void:
 func faktor() -> float:
 	"""wie viel mal so schnell wie im Labor er gerade fährt: in der Halle 1, im Gang und draussen der Regler. Fahrzeuge (Quad,
 	Mover; Besitzer 21.12.2026 Nr. 46: echte Fahrdynamik) immer 1 × - sie fahren selbst schnell genug, ohne Schub"""
-	if ist_fahrzeug() or (ist_pro() and bew.rechnet_echt()):
+	if ist_fahrzeug() or ist_robi() or (ist_pro() and bew.rechnet_echt()):
 		return 1.0
 	return 1.0 if innen and not im_gang() else tempo_draussen
 
@@ -177,6 +177,11 @@ func ist_fahrzeug() -> bool:
 func ist_pro() -> bool:
 	"""der «Vierbeiner Pro» (Kamera-Arm, Licht, Umdrehen: pro_aktion)"""
 	return model != null and is_instance_valid(model) and model.get("pro") == true and bew != null
+
+
+func ist_robi() -> bool:
+	"""Robi, der Zweibeiner: er hält sein Gleichgewicht selbst - ein Schub würde ihn umwerfen (faktor immer 1)"""
+	return model != null and is_instance_valid(model) and model.get("robi") == true and bew != null
 
 
 func pro_aktion(id: String) -> bool:
@@ -270,7 +275,7 @@ func losfahren() -> void:
 	if sp.is_valid():
 		_old_iter = int(PhysicsServer3D.space_get_param(sp, PhysicsServer3D.SPACE_PARAM_SOLVER_ITERATIONS))
 		PhysicsServer3D.space_set_param(sp, PhysicsServer3D.SPACE_PARAM_SOLVER_ITERATIONS, MODELL.LOESER)
-		MODELL.raum_werte(sp, 1.0 if ist_fahrzeug() else groesse)
+		MODELL.raum_werte(sp, 1.0 if ist_fahrzeug() else float(model.groesse))
 	_einfrieren(false)
 	model.build(model.root_xf, {})                    # fresh joints (frozen bodies lose theirs in the physics server)
 	bew.apply(bew.pose(last_pose))
@@ -533,7 +538,7 @@ func _patch_weg() -> void:
 # ---- the camera behind the robot ---------------------------------------------------------------------------------------------
 func richtung() -> Vector3:
 	"""where the robot looks (world, flat)"""
-	if ist_pro() and gebaut():                        # (its camera looks around: the body tells where it goes)
+	if (ist_pro() or ist_robi()) and gebaut():        # (its camera looks around: the body tells where it goes)
 		var bf: Vector3 = model.body_xf().basis.x
 		bf.y = 0.0
 		return bf.normalized() if bf.length() > 0.01 else start_xf.basis.x

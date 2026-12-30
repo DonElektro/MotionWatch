@@ -157,6 +157,8 @@ func _labor(l, f: String) -> void:
 			l.steu.aktion(f)
 		"licht", "mitte" when l.pro():
 			l.pro_seiten.aktion("licht" if f == "licht" else "blick_mitte")
+		"mitte" when l.robi():
+			l.pro_seiten.aktion("blick_mitte")
 		"licht", "ir", "foto", "folgen", "mitte":
 			_welt(f)
 

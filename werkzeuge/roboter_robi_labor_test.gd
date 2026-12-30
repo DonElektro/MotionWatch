@@ -3,10 +3,10 @@ extends SceneTree
 ## Test «Roboter-Labor, Robi im Labor» (Nr. robi-1): der Einbau, im echten Labor, ohne Bild. Das Gleichgewicht selbst prüft
 ## roboter_robi_test.gd. Geprüft wird hier:
 ##   · Liste «Modell», 26 Antriebe, 26 Regler, Gruppen, nichts vom Ring, Grösse nur 1 ×, Symbole, jeder Text in 5 Sprachen
-##   · steht, geht mit den Bedienbefehlen (/control «gang»), rückwärts, seitwärts, dreht, geht zum Ziel, Stopp, Neu aufstellen
+##   · steht, geht mit den Bedienbefehlen (/control «gang»), rückwärts, seitwärts, dreht, geht zum Ziel, Gelände-Test startet, Stopp, Neu aufstellen
 ##   · Tasten und Controller: linker Stick laufen, rechter Stick Blick, «Y umkehren», LB / RB drehen
 ##   · Winken, Umschauen, Regler am Arm, Festhalten, Stoss-Knopf, Kopfkamera, Last und Strom, Power-Mode (schneller, leuchtet)
-##   · Sturz: gemeldet; mit roboter_robi_aufstehen.gd steht er selbst auf, sonst bleibt er liegen; «Neu aufstellen» hilft immer
+##   · Sturz: gemeldet, er steht selbst auf (Schalter aus: er bleibt liegen); «Neu aufstellen» hilft immer
 ##   · Wechsel zu jedem anderen Modell und zurück, seine Werte bleiben gespeichert
 ##   cd simulator3d && <godot> --headless --fixed-fps 120 --path . -s "$PWD/../werkzeuge/roboter_robi_labor_test.gd" [-- --nur geht]
 ## Ende: «RoboterRobiLabor-Test OK» oder «SCRIPT ERROR: RoboterRobiLabor-Test: …» (Exit-Code 0 / 1).
@@ -146,6 +146,12 @@ func _plan() -> void:
 		lab.control({"do": "goal", "pos": [merk["ziel"].x, 0, merk["ziel"].z]}), func():
 		var d: Vector3 = m.body_xf().origin - merk["ziel"]
 		check("geht zum angeklickten Ziel", b.goal_reached and Vector2(d.x, d.z).length() < 0.5 and steht(), "%.2f m daneben, %s" % [Vector2(d.x, d.z).length(), b.plan]))
+	dran("Gelände-Test", 3.5, func():
+		neu()
+		lab.control({"do": "gelaende", "name": "rampe"}), func():
+		check("Gelände-Test: startet vor der Rampe und geht los", str(lab.terrain.get("name", "")) == "rampe" and weg().x > 0.4 and steht(), "%.2f m, %s" % [weg().x, str(lab.terrain_results)])
+		lab.terrain = {}
+		lab.stop_all())
 	_plan_eingaben()
 	_plan_koerper()
 	dran("Power-Mode", 12.0, func():
@@ -168,17 +174,13 @@ func _plan() -> void:
 	dran("Sturz: aufstehen", 45.0, func():
 		neu()
 		b.selbst_auf = true, func():
-		if b.kann_aufstehen():
-			check("steht nach dem Sturz selbst wieder auf", merk.has("lag") and steht(), "%.0f s, %s" % [jt, str(b.werte())])
-		else:
-			check("ohne roboter_robi_aufstehen.gd bleibt er liegen, ohne Fehler", b.zustand == "liegt"), func(_dt):
+		check("steht nach dem Sturz selbst wieder auf", merk.has("lag") and steht(), "%.0f s, %s" % [jt, str(b.werte())]), func(_dt):
 		if jt > 0.5 and not merk.has("s"):
 			merk["s"] = true
 			lab.control({"do": "stoss", "von": "links", "kraft": 200.0})
-		merk["lag"] = true if b.zustand != "" or merk.has("lag") else null
-		if merk["lag"] == null:
-			merk.erase("lag")
-		if merk.has("lag") and (not b.kann_aufstehen() and jt > 6.0 or b.zustand == "" and str(b.b.phase) == "stand" and b._ruhe > 100.5):
+		if b.zustand != "":
+			merk["lag"] = true
+		if merk.has("lag") and b.zustand == "" and str(b.b.phase) == "stand" and b._ruhe > 100.5:
 			job["dauer"] = minf(float(job["dauer"]), jt))
 	for v in ["kp", "8", "k6", "q4", "wagen", "k4"]:
 		dran("Wechsel " + v, 1.0, func(): lab.control({"variante": v}), func():
@@ -285,13 +287,12 @@ func _check_bau() -> void:
 	for f in ["roboter_robi_seiten.gd", "roboter_robi_antrieb.gd"]:
 		for q in re.search_all(FileAccess.get_file_as_string("res://scripts/" + f)):
 			soll.append(q.get_string(1))
-	for f in ["roboter_robi_bewegung.gd", "roboter_robi_aufstehen.gd"]:      # what the balance and the getting up report
-		if FileAccess.file_exists("res://scripts/" + f):
-			var r2 := RegEx.new()
-			r2.compile("(?:grund|why|phase) = \"([A-ZÄÖÜa-zäöü][^\"]*)\"")
-			for q in r2.search_all(FileAccess.get_file_as_string("res://scripts/" + f)):
-				if not q.get_string(1) in ["stand", "ds", "ss"]:
-					soll.append(q.get_string(1))
+	for e in [["bewegung", "(?:grund|why) = \"([^\"]+)\""], ["aufstehen", "\\bphase = \"([^\"]+)\""], ["aufstehen", "\\[\"([^\"]+)\", [\\d.]+, [\\d.]+, (?:true|false)"]]:
+		var r2 := RegEx.new()                               # what the balance and the getting up report
+		r2.compile(e[1])
+		for q in r2.search_all(FileAccess.get_file_as_string("res://scripts/roboter_robi_%s.gd" % e[0])):
+			if q.get_string(1) != "stand":
+				soll.append(q.get_string(1))
 	var fehlt := soll.filter(func(t): return not tx.has(t) or not ["en", "fr", "it", "rm"].all(func(s): return str(tx[t].get(s, "")) != ""))
 	check("alle %d Texte in fünf Sprachen" % soll.size(), fehlt.is_empty(), str(fehlt))
 

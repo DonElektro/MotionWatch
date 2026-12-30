@@ -67766,5 +67766,453 @@
   "fr": "Fermer la fenêtre après le chargement",
   "it": "Chiudi la finestra dopo il caricamento",
   "rm": "Serrar la fanestra suenter chargiar"
+ },
+ "Robi (Zweibeiner)": {
+  "en": "Robi (biped)",
+  "fr": "Robi (bipède)",
+  "it": "Robi (bipede)",
+  "rm": "Robi (duas chommas)",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Zweibeiner – hält sich selbst im Gleichgewicht": {
+  "en": "Biped – keeps its own balance",
+  "fr": "Bipède – garde lui-même l’équilibre",
+  "it": "Bipede – si tiene da solo in equilibrio",
+  "rm": "Robot cun duas chommas – tegna sez l’equiliber",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Er hält sich nur mit seinen Antrieben und den Füssen am Boden aufrecht. Ein Stoss bringt ihn aus dem Gleichgewicht: er fängt sich mit einem Schritt ab, bei zu viel fällt er.": {
+  "en": "It stays upright only with its actuators and its feet on the ground. A push throws it off balance: it catches itself with a step, too much and it falls.",
+  "fr": "Il ne tient debout que par ses actionneurs et ses pieds au sol. Une poussée le déséquilibre : il se rattrape d’un pas, si elle est trop forte il tombe.",
+  "it": "Resta in piedi solo con i suoi attuatori e i piedi a terra. Una spinta lo sbilancia: si riprende con un passo, se è troppo forte cade.",
+  "rm": "El stat si mo cun ses motors e cun ils pes sin il plaun. In stausch al fa perder l’equiliber: el sa tegna cun in pass, sch’igl è memia ferm croda el.",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Stösst ihn einmal gegen den Rumpf": {
+  "en": "Pushes it once against the trunk",
+  "fr": "Le pousse une fois au niveau du buste",
+  "it": "Lo spinge una volta sul busto",
+  "rm": "Al stauscha ina giada vid il bist",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Stärke des Stosses": {
+  "en": "Strength of the push",
+  "fr": "Force de la poussée",
+  "it": "Forza della spinta",
+  "rm": "Forza dal stausch",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Steht selbst wieder auf": {
+  "en": "Gets up by itself",
+  "fr": "Se relève tout seul",
+  "it": "Si rialza da solo",
+  "rm": "Stat sez puspè si",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Die Kamera sitzt im Kopf. Von Hand: rechter Stick oder Pfeiltasten. Beim Laufen schaut er nach einer Weile wieder nach vorne.": {
+  "en": "The camera sits in the head. By hand: right stick or arrow keys. While walking it looks ahead again after a while.",
+  "fr": "La caméra est dans la tête. À la main : stick droit ou flèches. En marchant, il regarde de nouveau devant lui après un moment.",
+  "it": "La telecamera è nella testa. A mano: stick destro o frecce. Camminando, dopo un po’ guarda di nuovo avanti.",
+  "rm": "La camera è en il chau. A maun: stick dretg u frizzas. Cun ir guarda el suenter in mument puspè enavant.",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Er sucht jeden Tritt selbst. Vor einem Hindernis, das er nicht schafft, bleibt er stehen und sagt warum.": {
+  "en": "It looks for every foothold itself. In front of an obstacle it cannot manage it stops and says why.",
+  "fr": "Il cherche lui-même chaque appui. Devant un obstacle qu’il ne peut pas franchir, il s’arrête et dit pourquoi.",
+  "it": "Cerca da solo ogni appoggio. Davanti a un ostacolo che non riesce a superare si ferma e dice perché.",
+  "rm": "El tschertga sez mintga pass. Davant in obstachel ch’el na po betg surmuntar sa ferma el e di pertge.",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Vorwärts; rückwärts und seitwärts geht er langsamer.": {
+  "en": "Forwards; backwards and sideways it walks more slowly.",
+  "fr": "En avant ; en arrière et de côté il marche plus lentement.",
+  "it": "In avanti; all’indietro e di lato cammina più piano.",
+  "rm": "Enavant; enavos e da la vart va el pli plaun.",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Arme, Taille und Kopf gehen jederzeit von Hand. Die Beine braucht er fürs Gleichgewicht: sie folgen nur bei «Festhalten» (F).": {
+  "en": "Arms, waist and head can be moved by hand at any time. It needs the legs for its balance: they follow only with “Hold” (F).",
+  "fr": "Les bras, la taille et la tête se règlent à la main à tout moment. Il a besoin des jambes pour l’équilibre : elles ne suivent qu’avec « Maintenir » (F).",
+  "it": "Braccia, vita e testa si muovono a mano in ogni momento. Le gambe gli servono per l’equilibrio: seguono solo con «Tenere fermo» (F).",
+  "rm": "Bratscha, taglia e chau van adina a maun. Las chommas dovra el per l’equiliber: ellas suondan mo cun «Tegnair ferm» (F).",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Zustand: %s": {
+  "en": "State: %s",
+  "fr": "État : %s",
+  "it": "Stato: %s",
+  "rm": "Stadi: %s",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Geht": {
+  "en": "Walking",
+  "fr": "Marche",
+  "it": "Cammina",
+  "rm": "Va",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Im Gleichgewicht": {
+  "en": "In balance",
+  "fr": "En équilibre",
+  "it": "In equilibrio",
+  "rm": "En equiliber",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Beine: %d %% der grössten Kraft": {
+  "en": "Legs: %d %% of peak force",
+  "fr": "Jambes : %d %% de la force maximale",
+  "it": "Gambe: %d %% della forza massima",
+  "rm": "Chommas: %d %% da la forza maximala",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Hüfte drehen": {
+  "en": "Turn hip",
+  "fr": "Tourner la hanche",
+  "it": "Ruota l’anca",
+  "rm": "Volver l’anca",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Hüfte spreizen": {
+  "en": "Spread hip",
+  "fr": "Écarter la hanche",
+  "it": "Allarga l’anca",
+  "rm": "Slargiar l’anca",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Schulter vor / zurück": {
+  "en": "Shoulder forward / back",
+  "fr": "Épaule avant / arrière",
+  "it": "Spalla avanti / indietro",
+  "rm": "Spatla enavant / enavos",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Arm abspreizen": {
+  "en": "Raise arm sideways",
+  "fr": "Écarter le bras",
+  "it": "Allarga il braccio",
+  "rm": "Slargiar il bratsch",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Oberarm drehen": {
+  "en": "Turn upper arm",
+  "fr": "Tourner le bras",
+  "it": "Ruota il braccio",
+  "rm": "Volver il bratsch sura",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Ellbogen": {
+  "en": "Elbow",
+  "fr": "Coude",
+  "it": "Gomito",
+  "rm": "Cumbel",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Hand drehen": {
+  "en": "Turn hand",
+  "fr": "Tourner la main",
+  "it": "Ruota la mano",
+  "rm": "Volver il maun",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Kopf schwenken": {
+  "en": "Turn head",
+  "fr": "Tourner la tête",
+  "it": "Ruota la testa",
+  "rm": "Volver il chau",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Kopf nicken": {
+  "en": "Tilt head",
+  "fr": "Incliner la tête",
+  "it": "Inclina la testa",
+  "rm": "Inclinar il chau",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Taille drehen": {
+  "en": "Turn waist",
+  "fr": "Tourner la taille",
+  "it": "Ruota la vita",
+  "rm": "Volver la taglia",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Taille beugen": {
+  "en": "Bend waist",
+  "fr": "Plier la taille",
+  "it": "Piega la vita",
+  "rm": "Sbassar la taglia",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Arme": {
+  "en": "Arms",
+  "fr": "Bras",
+  "it": "Braccia",
+  "rm": "Bratscha",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Beine": {
+  "en": "Legs",
+  "fr": "Jambes",
+  "it": "Gambe",
+  "rm": "Chommas",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Belegung von Robi: Tastatur und Controller": {
+  "en": "Controls of Robi: keyboard and controller",
+  "fr": "Commandes de Robi : clavier et manette",
+  "it": "Comandi di Robi: tastiera e controller",
+  "rm": "Cumonds da Robi: tastatura e controller",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Der rechte Stick ist der Blick des Kopfs, «Y umkehren» aus den Einstellungen gilt auch hier.": {
+  "en": "The right stick is the look of the head; “Invert Y” from the settings applies here too.",
+  "fr": "Le stick droit dirige le regard de la tête ; « Inverser Y » des réglages vaut aussi ici.",
+  "it": "Lo stick destro è lo sguardo della testa; «Inverti Y» delle impostazioni vale anche qui.",
+  "rm": "Il stick dretg è l’egliada dal chau; «Invertir Y» dals parameters vala era qua.",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Pfeiltasten Blick · X winken · U umschauen · B aufstehen": {
+  "en": "Arrow keys look · X wave · U look around · B get up",
+  "fr": "Flèches regard · X faire signe · U regarder autour · B se relever",
+  "it": "Frecce sguardo · X salutare · U guardarsi intorno · B rialzarsi",
+  "rm": "Frizzas egliada · X salidar · U guardar enturn · B star si",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Gleichgewicht": {
+  "en": "Balance",
+  "fr": "Équilibre",
+  "it": "Equilibrio",
+  "rm": "Equiliber",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Kopf und Kamera": {
+  "en": "Head and camera",
+  "fr": "Tête et caméra",
+  "it": "Testa e telecamera",
+  "rm": "Chau e camera",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Steht auf": {
+  "en": "Getting up",
+  "fr": "Se relève",
+  "it": "Si rialza",
+  "rm": "Stat si",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Umgefallen": {
+  "en": "Fallen over",
+  "fr": "Tombé",
+  "it": "Caduto",
+  "rm": "Crudà",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Umgefallen, er kommt nicht hoch: «Neu aufstellen» (R)": {
+  "en": "Fallen over, it cannot get up: “Set up again” (R)",
+  "fr": "Tombé, il n’arrive pas à se relever : « Remettre en place » (R)",
+  "it": "Caduto, non riesce a rialzarsi: «Rimettere in piedi» (R)",
+  "rm": "Crudà, el na po betg star si: «Metter si da nov» (R)",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "«Neu aufstellen» (R)": {
+  "en": "“Set up again” (R)",
+  "fr": "« Remettre en place » (R)",
+  "it": "«Rimettere in piedi» (R)",
+  "rm": "«Metter si da nov» (R)",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Fängt sich ab": {
+  "en": "Catching itself",
+  "fr": "Se rattrape",
+  "it": "Si riprende",
+  "rm": "Sa tegna",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Oberarm": {
+  "en": "Upper arm",
+  "fr": "Bras (haut)",
+  "it": "Braccio superiore",
+  "rm": "Bratsch sura",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Unterarm": {
+  "en": "Forearm",
+  "fr": "Avant-bras",
+  "it": "Avambraccio",
+  "rm": "Bratsch sut",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Masse des Rucksacks": {
+  "en": "Mass of the backpack",
+  "fr": "Masse du sac à dos",
+  "it": "Massa dello zaino",
+  "rm": "Massa dal satgados",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Masse des Kopfs": {
+  "en": "Mass of the head",
+  "fr": "Masse de la tête",
+  "it": "Massa della testa",
+  "rm": "Massa dal chau",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Masse je Hand": {
+  "en": "Mass per hand",
+  "fr": "Masse par main",
+  "it": "Massa per mano",
+  "rm": "Massa per maun",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Moment Taille": {
+  "en": "Waist torque",
+  "fr": "Couple taille",
+  "it": "Coppia vita",
+  "rm": "Mument taglia",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Moment Arme": {
+  "en": "Arm torque",
+  "fr": "Couple bras",
+  "it": "Coppia braccia",
+  "rm": "Mument bratscha",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Grösse rund 1.8 m · Bein %.2f m · Masse %.0f kg · %d Antriebe": {
+  "en": "About 1.8 m tall · leg %.2f m · mass %.0f kg · %d actuators",
+  "fr": "Environ 1.8 m de haut · jambe %.2f m · masse %.0f kg · %d actionneurs",
+  "it": "Alto circa 1.8 m · gamba %.2f m · massa %.0f kg · %d attuatori",
+  "rm": "Bunamain 1.8 m aut · chomma %.2f m · massa %.0f kg · %d motors",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Robi gibt es vorerst nur in 1 ×.": {
+  "en": "For now Robi exists only at 1 ×.",
+  "fr": "Pour l’instant, Robi n’existe qu’en 1 ×.",
+  "it": "Per ora Robi esiste solo in 1 ×.",
+  "rm": "Per il mument datti Robi mo en 1 ×.",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Robi hält sich selbst im Gleichgewicht: kein Körper verschieben": {
+  "en": "Robi keeps its own balance: no moving of the body",
+  "fr": "Robi garde lui-même l’équilibre : pas de déplacement du corps",
+  "it": "Robi si tiene in equilibrio da solo: niente spostamento del corpo",
+  "rm": "Robi tegna sez l’equiliber: nagin spustar dal corp",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Robi hält sein Gleichgewicht selbst, immer 1 ×": {
+  "en": "Robi keeps its own balance, always 1 ×",
+  "fr": "Robi garde lui-même l’équilibre, toujours 1 ×",
+  "it": "Robi si tiene in equilibrio da solo, sempre 1 ×",
+  "rm": "Robi tegna sez l’equiliber, adina 1 ×",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Hindernis zu hoch (%d cm)": {
+  "en": "Obstacle too high (%d cm)",
+  "fr": "Obstacle trop haut (%d cm)",
+  "it": "Ostacolo troppo alto (%d cm)",
+  "rm": "Obstachel memia aut (%d cm)",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Lücke: kein Platz für den Fuss": {
+  "en": "Gap: no room for the foot",
+  "fr": "Trou : pas de place pour le pied",
+  "it": "Varco: non c’è posto per il piede",
+  "rm": "Fora: nagin plaz per il pe",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Stufe zu hoch (%d cm)": {
+  "en": "Step too high (%d cm)",
+  "fr": "Marche trop haute (%d cm)",
+  "it": "Gradino troppo alto (%d cm)",
+  "rm": "Stgalim memia aut (%d cm)",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Stufe zu tief (%d cm)": {
+  "en": "Step too deep (%d cm)",
+  "fr": "Marche trop basse (%d cm)",
+  "it": "Gradino troppo profondo (%d cm)",
+  "rm": "Stgalim memia profund (%d cm)",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Boden zu steil": {
+  "en": "Ground too steep",
+  "fr": "Sol trop raide",
+  "it": "Terreno troppo ripido",
+  "rm": "Terren memia stip",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "schützt sich": {
+  "en": "protecting itself",
+  "fr": "se protège",
+  "it": "si protegge",
+  "rm": "sa protegia",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "dreht sich auf den Bauch": {
+  "en": "rolling onto its front",
+  "fr": "se tourne sur le ventre",
+  "it": "si gira a pancia in giù",
+  "rm": "sa volva sin il venter",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "macht die Arme frei": {
+  "en": "freeing its arms",
+  "fr": "libère les bras",
+  "it": "libera le braccia",
+  "rm": "deliberescha la bratscha",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "legt sich zurecht": {
+  "en": "getting into position",
+  "fr": "se met en place",
+  "it": "si sistema",
+  "rm": "sa metta en posiziun",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "zieht die Knie an": {
+  "en": "drawing up its knees",
+  "fr": "ramène les genoux",
+  "it": "tira su le ginocchia",
+  "rm": "tira si ils schanugls",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "stützt sich auf": {
+  "en": "propping itself up",
+  "fr": "prend appui sur les bras",
+  "it": "si appoggia sulle braccia",
+  "rm": "sa pusa sin la bratscha",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "drückt sich zurück": {
+  "en": "pushing itself back",
+  "fr": "se repousse en arrière",
+  "it": "si spinge indietro",
+  "rm": "sa stauscha enavos",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "geht in die Hocke": {
+  "en": "squatting",
+  "fr": "s’accroupit",
+  "it": "si accovaccia",
+  "rm": "sa metta a quattas",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "richtet sich auf": {
+  "en": "straightening up",
+  "fr": "se redresse",
+  "it": "si raddrizza",
+  "rm": "sa drizza si",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "steht": {
+  "en": "standing",
+  "fr": "debout",
+  "it": "in piedi",
+  "rm": "stat en pe",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "kommt nicht hoch": {
+  "en": "cannot get up",
+  "fr": "n’arrive pas à se relever",
+  "it": "non riesce a rialzarsi",
+  "rm": "na po betg star si",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
  }
 }
