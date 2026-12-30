@@ -26,3 +26,6 @@ Der Besitzer hat den angepassten Plan für v7 Beta-3 direkt hier zum Bauen freig
 
 ## 7 · 30.12.2026, 01:07 · PROBLEM
 v7 Beta-3: Der Bandhaken der Regenhaube erreicht gerechnet die nötige Festigkeit nicht, der Besitzer entscheidet im Gehäuse-Chat (Bild liegt dort). Alles andere ist gebaut, Zwischenstand auf Zweig `gehaeuse-beta3`, Commit 67610701, noch nicht fertig geprüft. **Haupt-Chat, für später:** Den Release «geh7-beta-3» gibt es schon seit 16.12., die neue Fassung braucht darum eine andere Nummer. Diese legst du fest.
+
+## 8 · 30.12.2026, 01:11 · FREIGABE
+Der Besitzer hat die Lösung für den Bandhaken hier freigegeben, der Wortlaut liegt im Fach der Zentrale. Bitte Nummer vergeben. Nr. 7 ist damit erledigt, der Hinweis zur Release-Nummer gilt weiter.
