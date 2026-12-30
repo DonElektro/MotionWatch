@@ -1,7 +1,7 @@
 {
- "_hinweis": "Erzeugt von werkzeuge/gehaeuse_v7_beta.py --modell: das v6-Modell (gehaeuse_v6_beta.glb) mit den Teilen der v7 Beta (hardware/gehaeuse/Quellcode/beta7/: 01, 02, 06, 07, 15, 16, 34; Beta-2 dazu Regenhaube 42, U-Teil 45, Gummiband) – nicht von Hand ändern. BETA-2, ungetestet. Zugekaufte Teile wie v6 (Servos als MG90S gezeichnet). Koordinaten wie gehaeuse_v6_beta.glb.",
- "glb_sha256": "3a5bf69e24aeaa2cb9c21169001f5811890a13cfb406f2a2a7feebbfb67ca84f",
- "dreiecke": 305491,
+ "_hinweis": "Erzeugt von werkzeuge/gehaeuse_v7_beta.py --modell: das v6-Modell (gehaeuse_v6_beta.glb) mit den Teilen der v7 Beta (hardware/gehaeuse/Quellcode/beta7/: 01, 02, 06, 07, 10, 11, 13, 15, 16, 34; seit Beta-2 dazu Regenhaube 42, U-Teil 45, Gummiband) – nicht von Hand ändern. BETA-3, ungetestet. Zugekaufte Teile wie v6 (Servos als MG90S gezeichnet). Koordinaten wie gehaeuse_v6_beta.glb.",
+ "glb_sha256": "34b40f0a1f758eee8a342b6d57c62905d4a2720b15f6d839c5e722bdc4791dce",
+ "dreiecke": 308744,
  "kippachse_ueber_boden_m": 0.1593,
  "fuesse_m": 0.0,
  "teile": [
@@ -12,9 +12,9 @@
    "farbe": "#9a9ea3",
    "aussen": true,
    "druck": true,
-   "dreiecke": 20371,
+   "dreiecke": 20058,
    "mitte": [
-    0.0,
+    -0.0,
     -0.1073,
     0.0398
    ],
@@ -36,7 +36,7 @@
    "farbe": "#9a9ea3",
    "aussen": true,
    "druck": true,
-   "dreiecke": 11437,
+   "dreiecke": 11211,
    "mitte": [
     -0.0,
     -0.0579,
@@ -204,15 +204,15 @@
    "farbe": "#9a9ea3",
    "aussen": true,
    "druck": true,
-   "dreiecke": 1802,
+   "dreiecke": 1306,
    "mitte": [
     0.0,
-    -0.0519,
+    -0.0518,
     0.085
    ],
    "groesse": [
     0.062,
-    0.0082,
+    0.008,
     0.022
    ],
    "explosion": [
@@ -228,15 +228,15 @@
    "farbe": "#9a9ea3",
    "aussen": true,
    "druck": true,
-   "dreiecke": 1828,
+   "dreiecke": 1306,
    "mitte": [
     0.0,
-    -0.0519,
+    -0.0518,
     0.107
    ],
    "groesse": [
     0.062,
-    0.0082,
+    0.008,
     0.022
    ],
    "explosion": [
@@ -276,16 +276,16 @@
    "farbe": "#3a3f45",
    "aussen": true,
    "druck": true,
-   "dreiecke": 666,
+   "dreiecke": 1366,
    "mitte": [
-    -0.0,
-    -0.0515,
+    0.0,
+    -0.0516,
     0.096
    ],
    "groesse": [
-    0.0582,
-    0.0005,
-    0.0403
+    0.058,
+    0.0015,
+    0.04
    ],
    "explosion": [
     -0.0,
@@ -348,10 +348,10 @@
    "farbe": "#9a9ea3",
    "aussen": false,
    "druck": true,
-   "dreiecke": 1821,
+   "dreiecke": 1733,
    "mitte": [
     0.002,
-    -0.1266,
+    -0.1265,
     0.0465
    ],
    "groesse": [
@@ -570,16 +570,16 @@
    "farbe": "#c8c8c8",
    "aussen": false,
    "druck": false,
-   "dreiecke": 554,
+   "dreiecke": 140,
    "mitte": [
-    -0.0001,
-    -0.0899,
-    -0.0406
+    0.0,
+    -0.0896,
+    -0.0374
    ],
    "groesse": [
-    0.0251,
-    0.0234,
-    0.0081
+    0.025,
+    0.0237,
+    0.0097
    ],
    "explosion": [
     -0.0,
@@ -714,16 +714,16 @@
    "farbe": "#e6e6e6",
    "aussen": false,
    "druck": false,
-   "dreiecke": 754,
+   "dreiecke": 132,
    "mitte": [
-    -0.035,
-    0.0,
-    -0.0
+    -0.0564,
+    -0.0017,
+    0.0
    ],
    "groesse": [
     0.002,
-    0.0058,
-    0.032
+    0.0205,
+    0.007
    ],
    "explosion": [
     -0.021,
@@ -1074,7 +1074,7 @@
    "farbe": "#5b7fa6",
    "aussen": true,
    "druck": true,
-   "dreiecke": 6090,
+   "dreiecke": 6564,
    "mitte": [
     -0.0,
     -0.0075,
@@ -1146,7 +1146,7 @@
    "farbe": "#3f8f8a",
    "aussen": true,
    "druck": true,
-   "dreiecke": 98559,
+   "dreiecke": 102685,
    "mitte": [
     0.0,
     0.0116,
@@ -1170,16 +1170,16 @@
    "farbe": "#4fa860",
    "aussen": true,
    "druck": true,
-   "dreiecke": 2040,
+   "dreiecke": 2356,
    "mitte": [
     0.0,
     -0.0563,
-    0.0022
+    0.0009
    ],
    "groesse": [
-    0.1456,
+    0.1485,
     0.022,
-    0.0957
+    0.0983
    ],
    "explosion": [
     0.0,
@@ -1194,14 +1194,14 @@
    "farbe": "#2a2a2a",
    "aussen": true,
    "druck": false,
-   "dreiecke": 468,
+   "dreiecke": 516,
    "mitte": [
-    0.0013,
+    0.0,
     -0.0873,
     0.069
    ],
    "groesse": [
-    0.1524,
+    0.159,
     0.13,
     0.01
    ],
@@ -1305,7 +1305,7 @@
    "mitte": [
     0.034,
     -0.0972,
-    -0.028
+    -0.019
    ],
    "groesse": [
     0.032,
@@ -1318,7 +1318,7 @@
    "explosion": [
     0.0099,
     0.023,
-    -0.0239
+    -0.0208
    ]
   },
   {
@@ -1332,7 +1332,7 @@
    "mitte": [
     0.012,
     -0.0972,
-    -0.028
+    -0.019
    ],
    "groesse": [
     0.012,
@@ -1346,39 +1346,11 @@
    "explosion": [
     0.0099,
     0.023,
-    -0.0239
+    -0.0208
    ]
   },
   {
    "id": "soundkarte_3",
-   "nr": "",
-   "gruppe": "base",
-   "farbe": "#e58aa8",
-   "aussen": false,
-   "druck": false,
-   "dreiecke": 192,
-   "mitte": [
-    0.0472,
-    -0.0972,
-    -0.031
-   ],
-   "groesse": [
-    0.0064,
-    0.0044,
-    0.0044
-   ],
-   "art": "verbaut",
-   "masse": "projekt",
-   "lage": "projekt",
-   "teil_von": "soundkarte",
-   "explosion": [
-    0.0099,
-    0.023,
-    -0.0239
-   ]
-  },
-  {
-   "id": "soundkarte_4",
    "nr": "",
    "gruppe": "base",
    "farbe": "#5fbf6a",
@@ -1388,7 +1360,7 @@
    "mitte": [
     0.0472,
     -0.0972,
-    -0.025
+    -0.016
    ],
    "groesse": [
     0.0064,
@@ -1402,7 +1374,35 @@
    "explosion": [
     0.0099,
     0.023,
-    -0.0239
+    -0.0208
+   ]
+  },
+  {
+   "id": "soundkarte_4",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#e58aa8",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 192,
+   "mitte": [
+    0.0472,
+    -0.0972,
+    -0.022
+   ],
+   "groesse": [
+    0.0064,
+    0.0044,
+    0.0044
+   ],
+   "art": "verbaut",
+   "masse": "projekt",
+   "lage": "projekt",
+   "teil_von": "soundkarte",
+   "explosion": [
+    0.0099,
+    0.023,
+    -0.0208
    ]
   },
   {
@@ -3378,21 +3378,21 @@
    "dreiecke": 2592,
    "mitte": [
     0.0,
-    -0.0986,
-    0.0373
+    -0.0976,
+    0.0383
    ],
    "groesse": [
     0.1305,
-    0.1023,
-    0.1609
+    0.1004,
+    0.159
    ],
    "art": "kleinteil",
    "masse": "angenommen",
    "lage": "projekt",
    "explosion": [
     0.0,
-    0.022,
-    -0.0011
+    0.0227,
+    -0.0007
    ]
   },
   {
@@ -3618,7 +3618,7 @@
    "farbe": "#2e3136",
    "aussen": false,
    "druck": false,
-   "dreiecke": 36,
+   "dreiecke": 28,
    "mitte": [
     0.002,
     -0.1161,
@@ -3647,22 +3647,22 @@
    "druck": false,
    "dreiecke": 832,
    "mitte": [
-    0.0192,
+    0.0193,
     -0.0473,
     0.0707
    ],
    "groesse": [
-    0.066,
+    0.0659,
     0.0191,
-    0.0569
+    0.057
    ],
    "art": "kabel",
    "masse": "angenommen",
    "lage": "projekt",
    "explosion": [
-    0.0067,
+    0.0068,
     0.062,
-    0.0106
+    0.0107
    ]
   },
   {
@@ -3836,24 +3836,24 @@
    "farbe": "#eeeeea",
    "aussen": false,
    "druck": false,
-   "dreiecke": 98,
+   "dreiecke": 96,
    "mitte": [
     0.0225,
-    -0.0906,
-    -0.0024
+    -0.0919,
+    0.0009
    ],
    "groesse": [
     0.0664,
-    0.0179,
-    0.0696
+    0.0207,
+    0.0628
    ],
    "art": "kabel",
    "masse": "angenommen",
    "lage": "angenommen",
    "explosion": [
     0.0079,
-    0.0274,
-    -0.015
+    0.0265,
+    -0.0138
    ]
   },
   {
@@ -4194,24 +4194,24 @@
    "farbe": "#202020",
    "aussen": false,
    "druck": false,
-   "dreiecke": 318,
+   "dreiecke": 510,
    "mitte": [
-    0.003,
-    -0.1088,
-    -0.0237
+    0.0197,
+    -0.1087,
+    -0.0176
    ],
    "groesse": [
-    0.0465,
-    0.0252,
-    0.012
+    0.0799,
+    0.0253,
+    0.0244
    ],
    "art": "kabel",
    "masse": "angenommen",
    "lage": "projekt",
    "explosion": [
-    0.001,
-    0.0169,
-    -0.0227
+    0.0069,
+    0.017,
+    -0.0205
    ]
   },
   {
@@ -4237,9 +4237,9 @@
    "lage": "projekt",
    "teil_von": "kabel_audio",
    "explosion": [
-    0.001,
-    0.0169,
-    -0.0227
+    0.0069,
+    0.017,
+    -0.0205
    ]
   },
   {
@@ -4249,24 +4249,24 @@
    "farbe": "#202020",
    "aussen": false,
    "druck": false,
-   "dreiecke": 504,
+   "dreiecke": 592,
    "mitte": [
-    -0.007,
-    -0.0816,
-    -0.0186
+    -0.0096,
+    -0.0819,
+    -0.0182
    ],
    "groesse": [
-    0.0814,
-    0.033,
-    0.0354
+    0.0761,
+    0.0338,
+    0.036
    ],
    "art": "kabel",
    "masse": "angenommen",
    "lage": "angenommen",
    "explosion": [
-    -0.0024,
-    0.0345,
-    -0.0206
+    -0.0034,
+    0.0341,
+    -0.0205
    ]
   },
   {

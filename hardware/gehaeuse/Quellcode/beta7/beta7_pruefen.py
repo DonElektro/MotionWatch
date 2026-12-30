@@ -48,10 +48,23 @@ def ueberhang(m, grenze=45.0, bett=0.4):
     n = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
     a = np.linalg.norm(n, axis=1) / 2
     n = n / (np.linalg.norm(n, axis=1, keepdims=True) + 1e-12)
-    zmin = tri[:, :, 2].min(1)
+    zmax = tri[:, :, 2].max(1)                              # auch Flächen, die das Bett nur berühren (Beta-3; vorher ausgelassen)
     unten = n[:, 2] < -math.cos(math.radians(90 - grenze)) - 1e-6
-    sel = unten & (zmin > bett)
+    sel = unten & (zmax > bett)
     return float(a[sel].sum()), (float(tri[sel][:, :, 2].max()) if sel.any() else 0.0)
+
+
+def basis():
+    """feste Teile aussen: TPU, Kabel, Füsse, Servo aus v6, dazu Kammklemme 10 / 11 und Dichtung 13 der Beta-3"""
+    if "basis" not in _cache:
+        import beta7_klemme as bk
+        _cache["basis"] = bt.U(bt.v6_manifold("g_base_rest"), bk.teil_klemme(-1), bk.teil_klemme(+1), bk.teil_dichtung())
+    return _cache["basis"]
+
+
+def schraubenkoepfe():
+    """Köpfe der 6 Deckelschrauben M3 (Ø 5,5, 3 hoch, ANGENOMMEN) auf dem Sitz des Deckels z 92,2"""
+    return bt.U(*[bt.CZ(x, y, 92.2, 95.2, 5.5) for x, y in bt.LID_SCREWS])
 
 
 def bewegt(kippen, schwenk, sg90=True):
@@ -156,7 +169,7 @@ def main(schnell=False):
     tub, lid, inn, haube = teiled = teile["01"], teile["02"], teile["16"], teile["42"]
     tub_v6 = bt.v6_manifold("01_tub")
     inn_v6 = bt.v6_manifold("16_innen")
-    lk = bt.aus_netz(*np.load(os.path.join(bt.CACHE, "21_lk.npz")).values()) if os.path.isfile(os.path.join(bt.CACHE, "21_lk.npz")) else None
+    lk = bt.v6_manifold("21_lk")
     for k in INNEN + ["luftkanal", "innenhalter"]:
         if k == "luftkanal":
             if lk is None:
@@ -187,13 +200,22 @@ def main(schnell=False):
     gap = inn.min_gap(rj, 10.0)
     erg["kollision"]["innenhalter_rj45_abstand"] = round(gap, 2)
     txt.append(f"  Innenhalter ↔ Pi-Buchsen (Modell): kleinster Abstand {gap:.1f} mm")
-    gb = bt.v6_manifold("g_base")
+    gb = basis()
     for nm, o in (("Unterteil", tub), ("Deckel", lid), ("Kammklemme/Kabel/Füsse", gb)):
         vb = schnitt(haube, o)
         g = haube.min_gap(o, 10.0)
         erg["kollision"]["haube_" + nm] = dict(mm3=round(vb, 1), abstand=round(g, 2))
         txt.append(f"  Regenhaube ∩ {nm}: {vb:.1f} mm³, kleinster Abstand {g:.1f} mm")
         melden(erg, txt, f"Regenhaube ∩ {nm}", vb)
+    kp = schraubenkoepfe()
+    for nr, nm in (("34", "Transporthaube 34"), ("42", "Regenhaube 42"), ("45", "U-Teil 45")):
+        v = schnitt(teile[nr], kp)
+        txt.append(f"  {nm} ∩ Köpfe der Deckelschrauben: {v:.1f} mm³, kleinster Abstand {teile[nr].min_gap(kp, 10.0):.2f} mm")
+        melden(erg, txt, f"{nm} ∩ Köpfe der Deckelschrauben", v)
+    for nm, o in (("Unterteil", tub), ("Kammklemme/Kabel/Füsse", gb)):
+        v = schnitt(teile["34"], o)
+        txt.append(f"  Transporthaube 34 ∩ {nm}: {v:.1f} mm³")
+        melden(erg, txt, f"Transporthaube 34 ∩ {nm}", v)
     # --- F Deckelfuge, Blickrichtung ---
     txt += ["", f"F – Deckelfuge (Deckel in jede Richtung {FUGE_SOLL} mm schieben) und Blickrichtung der Weitwinkel-Kamera"]
     f7, f6 = fuge_pruefen(tub, lid), fuge_pruefen(tub_v6, bt.v6_manifold("02_lid"))
@@ -264,7 +286,7 @@ def main(schnell=False):
     gb = min(band.min_gap(bewegt(k, s), 40.0) for s in range(-45, 46, 15) for k in (-20, -10, 0, 5, 10, 20))
     vb = max(schnitt(bh.sicht(nm, s, k), band) for nm in bh.SENSOREN for s in bh.SICHT_SCHWENK for k in bh.SICHT_NEIGEN)
     txt.append(f"  Gummiband in den Bandhaken (x {bh.BAND_X[0]:.0f}–{bh.BAND_X[1]:.0f}, Mulde z {bh.MULDE_Z:.0f}): Kopf/Bügel kleinster Abstand {gb:.1f} mm, im Sichtkegel {vb:.1f} mm³, "
-               f"Kammklemme {band.min_gap(gb_ := bt.v6_manifold('g_base'), 30.0):.1f} mm  " + ("OK" if gb >= 2.0 and vb < 1e-3 else "FEHLER"))
+               f"Kammklemme {band.min_gap(gb_ := basis(), 30.0):.1f} mm  " + ("OK" if gb >= 2.0 and vb < 1e-3 else "FEHLER"))
     ww = bh.sicht_weitwinkel()
     v = schnitt(ww, bt.U(u, haube, schr, band))
     b = ww.bounding_box()                                    # Bildfeld aus beta7_haube: Mitte über oder unter der Linse?

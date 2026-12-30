@@ -23,7 +23,7 @@ Steg auf dem Deckel; 4 Kunststoffschrauben 3 × 10 (2 je Seite, x 72 / 82, z 105
 in den Steg, Kernloch Ø 2,5) – die einzigen Schrauben; unten 45°-Abrisskante statt Tropfnase (Druck auf der Stirnfläche liegend).
 Beta-3 (Besitzer 29.12.2026 23:58): Bandhaken mit rundem Schlitzende (Halbkreis R 5,5) und dickerer Wand aussen, Auflage dahinter
 höher und länger; U-Teil 45 vorne und an den Ecken aussen dicker, Mulden für 2 Deckelschrauben. Festigkeit (geschätzte Lasten): U-Teil
-erreicht Faktor 2 kurz, der Bandhaken NICHT (PETG rund 1,4 kurz bei 40 N, 0,7 dauernd bei 15 N / 50 °C).
+und Bandhaken erreichen in PETG Faktor 2 kurz (Haken 40 N), der Haken dauernd (15 N / 50 °C) nur knapp 1: Band beim Lagern abnehmen.
 
     python3 beta7_haube.py           # STL-Kennzahlen (in Einbau-Koordinaten des Unterteils)
 """
@@ -61,12 +61,13 @@ HAKEN_Z = (133.0, 139.0)                                    # Haken: Schlitz von
 MULDE_Z = 128.0                                             # Mulde am hinteren Ende, 5 mm tiefer: Band fällt hinein
 HAKEN_R = 2.5
 # Beta-3 (Besitzer 29.12.2026 23:58, Punkt 2): Schlitzende als echter Halbkreis (R = halbe Höhe der Mulde = 5,5, Ende x 120), Wand
-# rund um den Schlitz aussen aufgedickt (bestätigt 5 mm, gebaut 6,5: 5 mm rechnet sich nur mit Faktor 1,0). Die rohe Wand ist hier nur
+# rund um den Schlitz aussen aufgedickt (8 mm und bis zum Rahmen hinunter, Besitzer 30.12.2026 01:10, Vorschlag A: 5 mm rund um den Schlitz hielt nur halb so viel). Die rohe Wand ist hier nur
 # 1,5 … 2,4 mm dick, weil T_WAND im Profil radial zur Drehachse gemessen ist, die Wange aber schräg dazu steht; HAKEN_WAND gilt
 # darum quer zur Wange (y), nicht radial.
-HAKEN_WAND = 6.5
+HAKEN_WAND = 8.0
 HAKEN_RAND = 9.0                                            # volle Dicke so weit rund um den Schlitz
-HAKEN_AUSLAUF = 5.0                                         # danach auf dieser Länge auf die rohe Wand auslaufend (druckbar, keine Kerbe)
+HAKEN_AUSLAUF = 6.0                                         # danach auf dieser Länge auf die rohe Wand auslaufend (druckbar, keine Kerbe)
+HAKEN_UNTEN = (95.0, 135.0, 94.0)                          # Verstärkung unter dem Schlitz: x von, x bis, z bis (Rahmen)
 AUFLAGE_LUFT = 0.2                                          # Auflagen: so viel über dem Deckel (wie der Steg des U-Teils)
 N_THETA = 360
 M_PROFIL = 420
@@ -418,14 +419,18 @@ def _haken_anteil(x, z):
     """1 = volle Dicke HAKEN_WAND (bis HAKEN_RAND um den Schlitz), 0 = rohe Wand, dazwischen linear."""
     import shapely
     d = shapely.distance(shapely.Polygon(_haken_schlitz()), shapely.points(np.asarray(x, float), np.asarray(z, float)))
-    return np.clip((HAKEN_RAND + HAKEN_AUSLAUF - d) / HAKEN_AUSLAUF, 0.0, 1.0)
+    a = np.clip((HAKEN_RAND + HAKEN_AUSLAUF - d) / HAKEN_AUSLAUF, 0.0, 1.0)
+    x, z = np.asarray(x, float), np.asarray(z, float)          # dazu das Feld unter dem Schlitz bis zum Rahmen (HAKEN_UNTEN)
+    x0, x1, zu = HAKEN_UNTEN
+    d = np.hypot(np.maximum(np.maximum(x0 - x, x - x1), 0.0), np.maximum(zu - z, 0.0))
+    return np.maximum(a, np.where(z < MULDE_Z, np.clip(1.0 - d / HAKEN_AUSLAUF, 0.0, 1.0), 0.0))
 
 
 def haken_verstaerkung():
-    """Beta-3 Punkt 2: linke Wange rund um den Schlitz aussen auf HAKEN_WAND aufgedickt (innen bleibt sie, wie sie ist)."""
+    """Beta-3 Punkt 2: linke Wange rund um den Schlitz und darunter bis zum Rahmen aussen auf HAKEN_WAND aufgedickt (innen bleibt sie, wie sie ist)."""
     rand = HAKEN_RAND + HAKEN_AUSLAUF + 1.5
     xs = np.arange(50.0, BAND_X[1] + 6.0 + rand + 0.1, 0.5)
-    zs = np.arange(MULDE_Z - rand, HAKEN_Z[1] + rand + 0.1, 0.5)
+    zs = np.arange(HAKEN_UNTEN[2] - HAKEN_AUSLAUF - 1.5, HAKEN_Z[1] + rand + 0.1, 0.5)
     nx, nz = len(xs), len(zs)
     V = np.zeros((2, nz, nx, 3))
     for k, z in enumerate(zs):

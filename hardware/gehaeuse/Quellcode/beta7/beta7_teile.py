@@ -188,11 +188,13 @@ V6_TEILE = {                                   # Name -> (Ausdruck in v6_druck, 
     "01_tub": ("d.teil_unterteil()", 0.35),
     "02_lid": ("d.teil_deckel()", 0.3),
     "16_innen": ("d.teil_innenhalter()", 0.25),
+    "21_lk": ("d.e.part_luftkanal_r12()", 0.2),
 }
 V6_BEWEGT = {                                  # grob, nur für Prüfung / Bilder (Pan 180 = Grundstellung, Kippen 0)
     "g_tilt": "U(*[P[k] for k in ['head','side','holder','diff','cam3','therm','servo2','pin','lens_w','lens_ir','klotz','star_w','star_ir','lhdeckel','tube'] if k in P])",
     "g_pan": "U(*[P[k] for k in ['turntable','yoke','arm2','horn1','horn2','bearing2'] if k in P])",
     "g_base": "U(*[P[k] for k in ['half_a','half_b','tpu','gasket','cables','feet','servo1','balls'] if k in P])",
+    "g_base_rest": "U(*[P[k] for k in ['tpu','cables','feet','servo1','balls'] if k in P])",   # ohne Kammklemme 10 / 11 / 13 (Beta-3 eigen)
     "g_innen": "U(*[P[k] for k in ['cells','x1206','usba','pwrin','xh','x12parts','pi','pi_ports','gpio','cooler','fanplug','fanholder','duct','csi','speaker','hub','pam','pca','wcam','irled','pir','mic','probe'] if k in P])",
 }
 _SKRIPT = r'''
@@ -719,9 +721,9 @@ TEILE = {
     "16": ("Innenhalter_X1206", teil_innenhalter, [0, 0, 0], 1, "PETG", "nein", "Aussparung RJ45; Beta-3: breitere Ecklippen"),
     "34": ("Transporthaube_ohne_Laschen", lambda: __import__("beta7_transport").teil_transporthaube(), [180, 0, 0], 1, "PETG",
            "nein", "wie v6 34 ohne Laschen (Besitzer 14.12. 20:48); Dach unten; Stopfen 35 / TPU 36 aus v6"),
-    "42": ("Regenhaube", None, [0, 178, 0], 1, "PETG", "JA (nur unter den Fingern der Bandhaken)",
+    "42": ("Regenhaube", None, [0, 178, 0], 1, "PETG", "JA (unter den Fingern der Bandhaken und unter der Verstärkung)",
            "Dachfläche unten aufs Bett (umgedreht, 2° gekippt = beta7_haube.DRUCK_DREHUNG)"),
-    "43": ("Regenhaube_klein_Platzhalter", teil_regenhaube_klein, [180, 0, 0], 1, "PETG / ASA", "nein", "Dach unten, Öffnung oben"),
+    "43": ("Regenhaube_klein_Platzhalter", teil_regenhaube_klein, [180, -31, 0], 1, "PETG / ASA", "nein", "Dach unten, Öffnung oben"),
     "45": ("Regenhaube_U_Teil_vorne", lambda: __import__("beta7_haube").teil_u_vorne(), [0, -90, 0], 1, "PETG", "nein",
            "auf der Stirnfläche liegend; mit 4 Kunststoffschrauben 3 × 10 an Haube 42 (Besitzer 14.12. 23:26)"),
 }

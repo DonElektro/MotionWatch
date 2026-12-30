@@ -89,11 +89,13 @@ def nach_unterteil(m):
 
 
 _C = {}
+MULDEN_34 = [(5.0, 5.0), (5.0, 127.0), (80.0, 3.5), (80.0, 128.5)]
 
 
 def teil_transporthaube():
     if "h" not in _C:
-        _C["h"] = nach_unterteil(haube_modell())
+        # Beta-3: 4 Mulden, die Klötze standen 1,1 mm in den Köpfen der Deckelschrauben (schon in Beta-2)
+        _C["h"] = bt.D(nach_unterteil(haube_modell()), *[bt.CZ(x, y, 93.0, 95.7, 6.5) for x, y in MULDEN_34])
     return _C["h"]
 
 
