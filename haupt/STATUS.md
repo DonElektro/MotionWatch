@@ -1,4 +1,4 @@
-Zeit: 30.12. 22:11
+Zeit: 30.12. 22:24
 Teil: Bau-Chats überwachen
 Ampel: 🟢
 Prozent: 100
@@ -11,7 +11,7 @@ Modell: Opus 5.6
 Modus: Auto
 Danach: grosse Prüfung für MoveEye 5.47.0, dann Sim 3.155.0 nach dem FERTIG
 Zusammengefasst: 1
-Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und haupt-132 bis haupt-140 ohne haupt-139, dazu haupt-141 und haupt-142
+Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und haupt-132 bis haupt-140 ohne haupt-139, dazu haupt-141 bis haupt-143
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
 Teile: Chat-Wechsel nur am iPhone | 100 | 30.12. 21:29
 Teile: Neuer Chat Häuser | 100 | 30.12. 20:33

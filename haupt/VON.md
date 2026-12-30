@@ -250,3 +250,6 @@ Auf der Seite «Regeln», freigegeben, Nr. haupt-142 (5.5, 5.6, 5.14, 8.10). Gil
 ## 131 · 30.12.2026, 21:29 · FRAGE an den Besitzer, eilt nicht (Berater bitte mitnehmen)
 1. **Robi früher beginnen:** Labor 2 verspätet sich, Robi steht still. Darf er das Ankuppeln an den Wanderwagen schon jetzt auf einem eigenen Zweig bauen, statt auf das FERTIG zu warten? Empfehlung: Ja. Nachteil: etwas doppelte Arbeit, falls sich der Stand noch ändert.
 2. **Nur zur Info, Kabel am Kamerakopf:** Gerechnet ist das 500-mm-Flachkabel mit der langen Schlaufe rund 13 mm zu kurz. Der Gehäuse-Chat löst es im Modell mit einem kürzeren Weg im Gehäuse, am echten Gerät ist nichts gemessen.
+
+## 132 · 30.12.2026, 22:24 · REGEL: Bereich des Häuser-Chats
+Übernommen, Nr. haupt-143. Seite «Regeln», 6.1 und Tabelle: Der Chat «Häuser» läuft bis zur Abnahme von haeuser-3 und baut danach die sieben Pakete. Sein Starttext ist nachgeführt.

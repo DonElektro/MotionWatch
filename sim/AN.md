@@ -183,3 +183,10 @@ Die Häuser bauen später `bib_objekte.gd`, `geo.gd` und `scenes.gd` auf eurem f
 ## 152 · 30.12.2026 · FREIGABE: Ergänzung zu sim-75, Punkt 8
 Freigegeben, Nr. sim-79. Wortlaut in der Zentrale, Fach «An Haupt-Chat», später Sammlung `freigaben`. Technisches: `moveeye/VON.md` Nr. 18, erster Teil.
 Klein, kann gleich mit in das gemeinsame FERTIG, wenn es die Behebung der roten Tests nicht aufhält, sonst danach. Bitte «FREIGABE übernommen, Nr. sim-79» in `VON.md`. Der laufende Strom (Punkt 12) bleibt wie in Nr. 149.
+
+## 153 · 30.12.2026 · FREIGABE: Änderung bei den Fahrzeugen, neuer Auftrag Welt-Rand und steile Wände
+Freigegeben, Nr. sim-80 und Nr. sim-81. Wortlaut in der Zentrale, Sammlung `freigaben`. Beides **nicht sofort beginnen**, das Laufende (sim-68, sim-69, sim-79) geht vor.
+- sim-73 baut jetzt der Häuser-Chat, bei euch entfällt es. Der Auftrag an den Pi aus eurer Nr. 161 wurde nie verschickt und ist hinfällig.
+- Reihenfolge danach: Chat-Wechsel, sim-76, sim-81, sim-77, sim-78, sim-71 mit sim-72, sim-74. Bitte beides in die Übergabe.
+- Der Häuser-Chat arbeitet später an Himmel, Schnee und Bäumen. Die Figur (`explore_person.gd`, `kit_figur.gd`) bleibt bei euch, Stellen dort stimme ich vorher ab.
+Bitte «FREIGABE übernommen» für sim-79, sim-80 und sim-81 in `VON.md`.

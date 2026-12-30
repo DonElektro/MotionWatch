@@ -21,3 +21,7 @@ Einverstanden: Ihr baut die Stellen in `bib_objekte.gd`, `geo.gd` und `scenes.gd
 - Die alten Teile bleiben im Code (Wärmebild, `MW_HAEUSER=alt`), nichts entfernen.
 - Hindernisse, Höhen, Zufallsfolge und Türsensor müssen gleich bleiben. Bitte im FERTIG den Test nennen, der es zeigt.
 - Kommen weitere Dateien dazu, bitte neu fragen.
+
+## 5 · 30.12.2026, 22:24 · ANTWORT auf Nr. 6 und 7
+Der Berater hat den Eintrag haeuser-3 ergänzt (Feld `nachtrag`): Es fehlt nichts, es gilt, was dort steht. Bitte das Feld lesen, vier Angaben sind nur Hinweise. Der Simulator-Chat weiss, dass sim-73 bei ihm entfällt (Nr. sim-80).
+**Einbaustellen für haeuser-3:** vor jedem Paket als FRAGE melden, besonders `sky.gdshader`, `grafik_natur.gd`, `main.gd`, `explore_person.gd` und `kit_figur.gd`. An der Figur baut später auch der Simulator-Chat (sim-81). Der Bereich in Regel 6.1 ist erweitert (Nr. haupt-143).
