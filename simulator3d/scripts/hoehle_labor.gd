@@ -833,7 +833,7 @@ func _halle() -> void:
 	schild.pixel_size = 0.006
 	schild.modulate = Color(0.95, 0.62, 0.15)
 	schild.position = L(a0 + 0.04, 3.3, 0)
-	schild.rotation = Vector3(0, -PI / 2.0, 0)
+	schild.rotation = Vector3(0, PI / 2.0, 0)          # (readable from the hall)
 	hall.add_child(schild)
 	# the parking place of the robot (where it is put back): orange lines on the floor
 	var orange := _glow(Color(0.94, 0.62, 0.15), 0.6)
@@ -1113,6 +1113,10 @@ func hin() -> void:
 		robo.main = main
 		robo.hoehle = self
 		add_child(robo)
+	if get_node_or_null("expedition") == null:
+		var ex = load("res://scripts/expedition.gd").new()      # die Aufträge im Bergtal (Tafel in der Halle, Nr. expedition-1)
+		ex.name = "expedition"
+		add_child(ex)
 	_robo_bauen()
 	var cam: Camera3D = main.view_cam
 	var p0: Vector3 = cam.global_position

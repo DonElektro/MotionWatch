@@ -15,7 +15,7 @@ const STANDARD := {
 	"laufroboter": {"FIT": "zurueck", "T": "oben", "F": "frei", "R": "seite", "ROLL": "robokamera", "ROT": "sperre",
 		"1": "power", "1_lang": "gehen", "2": "spezial", "2_lang": "gang", "3": "koerper", "4": "groesse", "4_lang": "neu", "ALT": "pause"},
 	"fahrzeug": {"FIT": "zurueck", "T": "oben", "F": "frei", "R": "seite", "ROLL": "robokamera", "ROT": "sperre",
-		"1": "power", "1_lang": "gang", "2": "tempo_hoch", "3": "tempo_tief", "4": "groesse", "4_lang": "neu", "ALT": "pause"}}
+		"1": "power", "1_lang": "gang", "2": "tempo_hoch", "3": "tempo_tief", "4": "groesse", "4_lang": "neu", "ALT": "pause", "CTRL": "spezial", "SHIFT": "turbo"}}
 # [Kennung, Name] je Belegung, in der Reihenfolge der Liste im Fenster
 const FUNKTIONEN := {
 	"ansicht": [["zurueck", "Ansicht zurück"], ["oben", "Von oben"], ["vorne", "Von vorne"], ["hinten", "Von hinten"], ["rechts", "Von rechts"], ["links", "Von links"],
@@ -25,7 +25,7 @@ const FUNKTIONEN := {
 		["power", "Power-Mode"], ["spezial", "Spezialkönnen"], ["groesse", "Grösse 1 × / 2 × / 4 ×"], ["gehen", "Gehen ein / aus"], ["gang", "Nächste Gangart"], ["gang_zurueck", "Vorherige Gangart"], ["koerper", "Körper verschieben"], ["neu", "Neu aufstellen"], ["pause", "Pause"],
 		["stange_hoch", "Kamera-Arm höher"], ["stange_tief", "Kamera-Arm tiefer"]],
 	"fahrzeug": [["zurueck", "Ansicht zurück"], ["oben", "Von oben"], ["seite", "Von der Seite"], ["frei", "Freie Ansicht"], ["robokamera", "Roboter-Kamera"], ["sperre", "Drehen sperren"],
-		["power", "Power-Mode"], ["groesse", "Grösse 1 × / 2 × / 4 ×"], ["gang", "Nächste Lenkart"], ["gang_zurueck", "Vorherige Lenkart"], ["tempo_hoch", "Tempo höher"], ["tempo_tief", "Tempo tiefer"], ["neu", "Neu hinstellen"], ["pause", "Pause"]]}
+		["power", "Power-Mode"], ["turbo", "Turbo"], ["spezial", "Springen"], ["groesse", "Grösse 1 × / 2 × / 4 ×"], ["gang", "Nächste Lenkart"], ["gang_zurueck", "Vorherige Lenkart"], ["tempo_hoch", "Tempo höher"], ["tempo_tief", "Tempo tiefer"], ["neu", "Neu hinstellen"], ["pause", "Pause"]]}
 const HALTEN := ["stange_hoch", "stange_tief"]      # wirken, solange die Taste gedrückt ist
 
 var sm                                   # spacemouse.gd
@@ -148,7 +148,10 @@ func _labor(l, f: String) -> void:
 			l.set_power(not l.power)
 			l.melde(T.t("Power-Mode ein") if l.power else T.t("Power-Mode aus"))
 		"spezial":
-			l.spezial()
+			if not l.fahrzeug() or l.fz_koennen():             # (der Wanderwagen nicht)
+				l.spezial()
+		"turbo":
+			l.turbo()
 		"groesse":
 			l.groesse_weiter()
 		"gang":

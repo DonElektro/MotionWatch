@@ -314,6 +314,7 @@ def teil_fenster(datei):
         ns["simple_hidden"] = lambda *x: False
         groups = [list(g) for g in ns["TK_GROUPS"] if ns["TK_GROUP_TAB"].get(g[0], "settings") == "settings"]
         inner = tkm.Frame()
+        a._ms_faecher_auf = {g[0] for g in groups}               # moveeye-4: what is off lies in the drawer of its group - all drawers open here
         pruef(a._ms_tk_rows(inner, "settings", groups) is True and len(a._ms_rows) >= 15, "Fenster: Einstellungen als Zeilen (%d)" % len(a._ms_rows))
         made = tkm.Button.__mro__[1].made
         names_ = {ns["tr"](g_[1]) for g_ in a._ms_groups}               # 4.97.1: the title stands in the head of the group card

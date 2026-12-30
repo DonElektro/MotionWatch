@@ -945,7 +945,7 @@ class App:
         self.watch = watch
         self.web = web or WebStream(watch)
         self.root = tk.Tk()
-        self.root.title("MoveEye 5.45.0")
+        self.root.title("MoveEye 5.46.0")
         try:                                             # window / taskbar icon = the app icon
             import base64
             self._icon = tk.PhotoImage(data=base64.b64encode(app_icon_png(64)).decode())
@@ -1422,7 +1422,7 @@ class App:
             if not small:
                 vl = tk.Label(tl, text=APP_VERSION, bg=C["bg"], fg=C["mut"], font=("DejaVu Sans", 8), cursor="hand2"); vl.pack(side="left", padx=(8, 0), pady=(5, 0))
                 vl.bind("<Button-1>", self._ver_tap, add="+"); Tip(vl, tr("About MoveEye"))       # 2.98.33: one tap = «About MoveEye» (584)
-            Tip(nm, f"{tr('Build')} 5.45.0 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
+            Tip(nm, f"{tr('Build')} 5.46.0 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
             self._egg_taps = []
             for w_ in tl.winfo_children():                # little extra
                 w_.bind("<Button-1>", self._egg_tap, add="+")
@@ -2370,6 +2370,7 @@ class App:
             if s != sec or simple_hidden(key) or (CFG["lock_on"] and key in LOCK_DENY_KEYS): continue
             if key in TK_AI_MODEL_KEYS or key in TK_SPECIES_KEYS: continue      # 2.98.23 / aufr: in the groups «KI-Modell» / «Tierart» below
             tg = Toggle(sp, tr(label), CFG[key], lambda val, k=key: self._set(k, val)); tg.pack(fill="x", pady=3)
+            tg._ms_key = key                              # moveeye-4: the short view of a topic that is off keeps its main switch (639zzzg)
             self.vars[key] = tg; self._g2_q(tg, key)          # «?»: explanation + recommendation (584)
         for s, key, label, lo, hi, step in SLIDERS:
             if s != sec or simple_hidden(key) or key in TK_SPECIES_KEYS or tk_hidden_by(key): continue
@@ -2384,7 +2385,7 @@ class App:
             v = tk.DoubleVar(value=CFG[key]); self.vars[key] = v
             sc = ttk.Scale(sp, from_=lo, to=hi, variable=v, orient="horizontal",
                            command=lambda val, k=key, st=step: self._slide(k, float(val), st))
-            sc.pack(fill="x")
+            sc.pack(fill="x"); row._ms_key = sc._ms_key = key
             sc.bind("<ButtonPress-1>", lambda e, k=key: setattr(self, "dragging", k))
             sc.bind("<ButtonRelease-1>", lambda e: (setattr(self, "dragging", None), self.root.focus_set()))
         if sec == "Relays":
@@ -2792,10 +2793,10 @@ class App:
         for _s, key, label, kind, extra in specs:
             m_ = re.fullmatch(r"msg_(person|prealarm|warm|noise)_(title|text)", key)
             std = ("\n" + tr("standard") + ": " + msg_defaults()[m_.group(1)][0 if m_.group(2) == "title" else 1]) if m_ else ""
-            ttk.Label(parent, text=tr(label) + std, style="Mut.TLabel", wraplength=330, justify="left").pack(anchor="w", pady=(8, 0))
+            tl_ = ttk.Label(parent, text=tr(label) + std, style="Mut.TLabel", wraplength=330, justify="left"); tl_.pack(anchor="w", pady=(8, 0)); tl_._ms_key = key
             if kind == "enum":
                 pairs = text_choice_pairs(key); lab = dict(pairs); back = {l: c for c, l in pairs}
-                erow = tk.Frame(parent, bg=C["panel"]); erow.pack(fill="x", pady=(2, 0))      # 5.18.0: a row (TK_ENUM_HOOKS may add beside it)
+                erow = tk.Frame(parent, bg=C["panel"]); erow.pack(fill="x", pady=(2, 0)); erow._ms_key = key      # 5.18.0: a row (TK_ENUM_HOOKS may add beside it)
                 cb = ttk.Combobox(erow, values=[l for _c, l in pairs], state="readonly"); cb.set(lab.get(CFG[key], CFG[key]))
                 cb.bind("<<ComboboxSelected>>", lambda e, k=key, c=cb, bk=back: (self.root.focus_set(), self._text_set(k, bk.get(c.get(), c.get()), err),
                                                                     self._schedule_rebuild() if k in TK_REBUILD_KEYS else None))
@@ -2807,7 +2808,7 @@ class App:
                 cb.pack(side="left", fill="x", expand=True)
                 continue
             var = tk.StringVar(value="" if kind == "secret" else str(text_value(key)))
-            row = ttk.Frame(parent); row.pack(fill="x", pady=(2, 0))
+            row = ttk.Frame(parent); row.pack(fill="x", pady=(2, 0)); row._ms_key = key
             ent = tk.Entry(row, textvariable=var, show="•" if kind == "secret" else "", **ent_kw)
             ent.pack(side="left", fill="x", expand=True)
             for ev in ("<Return>", "<FocusOut>"):

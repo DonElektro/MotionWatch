@@ -4,6 +4,43 @@ Stand: 30.12.2026 · Version **3.154.0** · MoveEye **5.45.0** · Gehäuse **6.3
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
+## NEU, noch ohne Nummer (wip-sim-menue2, 30.12.2026; Nr. sim-69): Labor-Menü als Seiten
+- `roboter_menue.gd` legt fest, was wo liegt. Startseite (Kennung «fahren»): Modell, Gangart / Lenkung / Hilfe-Stufe ▾, Tempo, Stopp, Neu, Power, Auto-Power, darunter Haltung, Bauen, Welt, Messen. Jede Gruppe ist eine eigene Seite, Seltenes unter
+  «Mehr». Erklärungen und Tasten stehen hinter ⓘ (`_erklaeren` sammelt lange graue Texte ein), die Suche hinter der Lupe. Unten links nur «Ansicht».
+- **Neues Modell oder neue Gruppe:** wie bisher `lab.gruppe(id, Titel, Hauptseite)` füllen. Wer in `roboter_menue.gd` nicht vorkommt, bekommt von selbst eine Zeile auf seiner Hauptseite. Ein leeres Blatt bekommt keine.
+- Kennungen in `lab._w`, `/control «tab»` (auch die ganz alten Namen und jede Gruppe) und `UI.set_open(gruppe, true)` gelten weiter. Die Zeile einer Gruppe ist ihre Meta «card», «nie» daran = ausgeblendet.
+- Steuerleiste ab Werk zu (`roboter_steuerung.gd leiste`); wer sie schon gespeichert offen hatte, behält sie offen.
+- Test: `roboter_menue_test` klickt alle 12 Modelle in vier Bildgrössen durch und vergleicht mit `werkzeuge/testdaten/roboter_menue_vorher.json` (Bestand des alten Menüs). Kommt etwas weg, gehört es mit Grund in `WEG`, `ERSATZ` oder `EINMAL`.
+- Nebenbei: Der Schriftzug «Roboter-Labor» in der Höhle stand spiegelverkehrt (`hoehle_labor.gd _halle`), jetzt lesbar von der Halle aus.
+
+## NEU, noch ohne Nummer (wip-sim-bild, 30.12.2026; Nr. sim-75): Bild für MoveEye ohne Bedienfeld
+- `padview.gd overlay_rects()` zählte die Farbstimmung (`farbstimmung.gd`, Ebene −50, Fläche über das ganze Fenster) als Fenster, darum kam mit `dock=1` das ganze Fenster samt Bedienfeld ins Bild. Nur ausserhalb von Lite.
+  Ebenen unter −20 zählen nicht mehr. Im Bild für MoveEye fehlt dafür die Farbstimmung. Test: `padview_bild_test`.
+- **Nr. sim-79:** Mit `dock=1` fehlen neu auch Leiste unten samt Menüs, kleine Karte, «Gerät (LED und Tasten)» (`padview.gd chrome()`) und Hinweis-Kästchen (Meta `nur_fenster` am Kästchen: `toolbar.gd`,
+  `entdecken.gd`, `mehr.gd`, `spacemouse.gd`). Ein Tipp dorthin im Bild drückt nichts (`main_kamera.gd _hidden_chrome`). Karten, Fragen und geöffnete Fenster bleiben. Neue Kästchen brauchen die Meta.
+
+## NEU, noch ohne Nummer (wip-sim-start2, 30.12.2026; Nr. sim-70): Startbildschirm «Zwei Welten»
+- `gamen_start.gd` und `shaders/startbild.gdshader`: zwei schräg geteilte Hälften, jede ist ganz ein Knopf (`_has_point`), die mit dem Fokus ist grösser und heller. Kommt bei jedem Start (`gamen.gd beginnen()`),
+  die letzte Wahl ist vorgewählt. Ohne Startbild wie bisher: Browser und `OHNE`-Optionen. Pfeile und Steuerkreuz fängt `_input` ab, sonst nimmt sie die Kamera.
+- Bilder: `texturen/start_abenteuer.webp`, `start_technik.webp`, aufgenommen im Bergtal mit `werkzeuge/startbild_bilder.gd`, fertig gemacht mit `startbild_bilder_fertig.py`. Neue Aufnahme: `AUGE`, `ZIEL`, `MITTE` in `gamen_start.gd` nachführen.
+  Fehlen die Bilder (Fassung ohne `texturen/`), bleiben Farbverläufe. In Lite steht alles still.
+- **Merke:** Eine eigene Kamera braucht `cull_mask` von `view_cam`, sonst sieht sie die Körper fürs Wärmebild (grüner Himmel). Test: `gamen_start_test`.
+
+## NEU, noch ohne Nummer (wip-sim-labor2, 30.12.2026; Nr. sim-68): Roboter-Labor 2 mit Auto-Power
+- **Auto-Power** (Nr. sim-68, `roboter_autopower.gd`, vom Labor je Schritt mit `auto.tick`): Fahrbefehl hinein, Fahrbefehl hinaus. Ohne Hindernis unverändert. Was ein Roboter kann, steht in `koennen()` seiner Bewegung (Kopf der Datei);
+  Körpermasse und Grenzen je Variante in `KOERPER`. Bahnen: `roboter_gelaende.gd autopower()`, südlich z = −12, so gross wie der Roboter. Gelände-Test, Rund rollen, Ring, Abläufe und Gangart «KI» werden nie umgesteuert. Test: `roboter_autopower_test`.
+- **8-Segmenter** (`roboter_segment_koennen.gd`, `bew.segk`): Am Querhang spürt der Ring die Neigung 30 cm voraus, dreht talwärts oder klappt auf und geht weiter (wirkt von selbst, erst ab 2.5° Querneigung). Graben und Mauer: Der Körper
+  folgt einer Linie über das Hindernis, die Füsse stossen ihn. Gemeldete Grenzen mit Reserve: Mauer 30 cm, Graben 40 cm mit Power. Test: `roboter_segment_koennen_test`.
+- **Quad und Mover** (`roboter_fahrzeug_sprung.gd`): Turbo 1.5 s, danach 2 s Nachladen. Sprung nur mit den Federbeinen. T / J, Controller B / X, SpaceMouse SHIFT / CTRL kurz. Test: `roboter_fahrzeug_koennen_test`.
+- **Sechsbeiner** (`roboter_sechs_klettern.gd`, `bew.kletter`): klettert im Power-Mode an Felsstufen Tritt für Tritt, 1 bis 2 Füsse in der Luft, nur mit den Antrieben. Sicher ist ein Absatz von 13 cm, Felsen bis 35° nur als «versucht»
+  (rund jeder 20. Lauf bleibt an der Oberkante stecken, dann neu ansetzen). Glatte Schrägen geht er mit dem schnelleren Gang, die Reibung 0.9 endet bei 42°. Bahn «Steiler Fels» (`roboter_gelaende.gd _fels`). Auto-Power sieht viele kleine Stufen übereinander als einen Fels (`hindernis.stufig`): kein Weg führt darüber, der Sechsbeiner klettert ihn vom Fuss an, alle anderen gehen herum oder bleiben stehen. Test: `roboter_sechs_klettern_test`.
+- **Robi:** Auto-Power führt ihn aussen herum, ein Können hat er nicht (`KOERPER` «robi»). Gemessen bei 1 ×.
+- **Vierbeiner Pro am Graben** (`roboter_pro_klettern.gd`): Er setzt keinen Fuss mehr hinein, solange ein anderer Tritt geht (`_naechster`). Unten war das Bein fast gestreckt, beim Herausheben drückte das Knie auf die Kante und er kippte, oder er blieb stecken (auch in 3.154.0). Steht doch ein Hinterfuss unten, kommen die Vorderfüsse zu ihm zurück (`_fest`). Gemessen: 14 von 14 gestörten Fahrten ohne Sturz, Block 24 cm 8 von 8.
+- **Vierbeiner Pro an der Treppe** (`roboter_pro_bewegung.gd`): Beim Schritt setzt er den Fuss neben die Stufenkante (`_neben_kante`), und hängt der Fuss vorne an einer Stufe, geht er darüber, statt dort
+  zu stehen (`HAENGT`). Vorher kippte er in 2 bis 4 von 100 Fahrten (auch in 3.154.0), jetzt in 1 von 277.
+- **Merke:** Neue Hindernis-Bahnen und Können immer zusammen mit `roboter_autopower_test` prüfen: Wer neu etwas kann, bleibt dort nicht mehr stehen. `spacemouse_test` nur in Echtzeit, ohne `--fixed-fps`.
+- **Offen:** echte Geräte, Browser, Bildrate, Höhle (keine neuen Knöpfe). Kippt der Boden direkt unter dem Ring weg, fällt er weiterhin oft. Auf flachem Boden verlieren Räder manchmal für einen Schritt den Kontakt (schon vorher so).
+
 ## NEU 3.154.0 (real-sim-31540, 30.12.2026; Nr. robi-1): Robi, der Zweibeiner
 - **Modell «robi»** im Roboter-Labor und in der Höhle: 1,8 m, 88 kg, 26 Antriebe. Eigene Dateien `roboter_robi_*.gd`, jede mit Kopf: `_modell` (Körper, Antriebe, Bein-Rechnung),
   `_form` (nur Bild), `_bewegung` (Gleichgewicht über den Fangpunkt, Gang, Gelände, Ausfallschritt), `_aufstehen`, `_antrieb` (Zwischenschicht zum Labor, wie jede andere «bew»),

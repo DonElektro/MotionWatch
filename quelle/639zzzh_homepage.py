@@ -88,7 +88,7 @@ APPKEY_DENY_PATHS.update({"/api/homepage", "/homepage"})
 LOCK_DENY_PATHS.add("/api/homepage")
 
 # the games of the homepage (werkzeuge/spiele_web_paket.py writes this line)
-HP_SPIELE_PKG = {"file": "games/MoveEye_Spiele_Web_GS1_30.zip", "size": 8313958, "sha256": "ae8965bac2aa1ee091ccf15393b34e20549b8f5c2763a1d3dc43d04d3314ef68"}
+HP_SPIELE_PKG = {"file": "games/MoveEye_Spiele_Web_GS1_31.zip", "size": 8313958, "sha256": "ae8965bac2aa1ee091ccf15393b34e20549b8f5c2763a1d3dc43d04d3314ef68"}
 
 # Programmtext in der ZIP (Hauptdatei kleiner, 22.11.2026; Muster 639zzzzk / 639zzzzm): ab «HP_PY» steht der Teil in EINEM
 # Literal HP_PY - bauen.py legt es in die Zusatz-ZIP (über ZD_SHA256 mit signiert), zd_exec führt es hier aus (Zeilennummern wie
@@ -1379,6 +1379,7 @@ HP_GV_KAPITEL = (                                            # 4.21.0: «kapitel
     (5, "3.85.0"),                                          # 4.29.0: Kapitel 5 «Das Versprechen» + Finale = Sim 3.85.0 (sim-k5)
     (6, "3.87.0"),                                          # 4.31.0: Kapitel 6 «Das versteckte Tal» = Sim 3.87.0 (sim-k6-spiel)
     (7, "3.127.0"),                                         # 5.25.0: Kapitel 7 «Das Tal der drei Steine» = Sim 3.127.0 (real-sim-3127)
+    (8, "3.153.0"),                                         # 5.46.0: Kapitel 8 «Das Tal der Hirten» = Sim 3.153.0 (real-sim-31530)
 )
 HP_ROBOTER_SIM = "3.80.0"                                   # the first Sim whose browser version knows ?roboter=1 (Roboter-Labor)
 HP_GV_TX = {                                                 # the chips of the game tile: (de, en, fr, it, rm)
@@ -1925,7 +1926,8 @@ def homepage_selftest():
     assert hp_gv_kapitel("3.77.0") == [] and hp_gv_kapitel("3.78.0") == [1, 2, 3, 4] and hp_gv_kapitel("3.84.0") == [1, 2, 3, 4] \
         and hp_gv_kapitel("3.85.0") == [1, 2, 3, 4, 5] and hp_gv_kapitel("3.86.0") == [1, 2, 3, 4, 5] \
         and hp_gv_kapitel("3.87.0") == hp_gv_kapitel("3.126.0") == [1, 2, 3, 4, 5, 6] \
-        and hp_gv_kapitel("3.127.0") == [n for n, _v in HP_GV_KAPITEL] == [1, 2, 3, 4, 5, 6, 7] and hp_gv_kapitel("") == []
+        and hp_gv_kapitel("3.127.0") == hp_gv_kapitel("3.152.0") == [1, 2, 3, 4, 5, 6, 7] \
+        and hp_gv_kapitel("3.153.0") == [n for n, _v in HP_GV_KAPITEL] == [1, 2, 3, 4, 5, 6, 7, 8] and hp_gv_kapitel("") == []
     assert all(len(v) == 5 and all(v) for v in HP_GV_TX.values()), "chips: 5 languages"
     assert all(HP_SYM.get(x[1]) for x in HP_LINKS) and ix.count('<svg class="sym"') == 7 and ix5.count('<svg class="sym"') == 6 \
         and not any(ord(c) > 0x2000 for v in HP_SYM.values() for c in v), "28.11.2026: every tile has its symbol (SVG sketch, no emoji)"

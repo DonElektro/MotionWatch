@@ -1,4 +1,4 @@
-Motion Watch Spielesammlung GS-1.30
+Motion Watch Spielesammlung GS-1.31
 Die Spiele bis GS-1.3 sind Open Source (unten), dazu die Kevlaschef- und Quantum-Spiele (ganz unten). Angepasst nur für den Offline-Betrieb:
 Werbung, Statistik (Google Analytics), externe Schriften und nicht lizenzierte Musik/Töne entfernt.
 
@@ -89,7 +89,8 @@ Spurlos  (spurlos/)
   Lizenz: MIT
   Autor: MoveEye (eigenes Spiel, Idee: der Besitzer)
   Quelle: https://github.com/DonElektro/MotionWatch
-  Selbst geschrieben und gezeichnet für MoveEye, frei verwendbar (MIT). Keine fremden Texte, Bilder, Töne oder Bibliotheken.
+  Selbst geschrieben und gezeichnet für MoveEye, frei verwendbar (MIT). Keine fremden Texte, Bilder oder Bibliotheken.
+  Stimme des Spielleiters (stimme/): mit Piper aufgenommen, Stimme «thorsten» (CC0, https://github.com/thorstenMueller/Thorsten-Voice).
 
 Schach  (schach/)
   Lizenz: GPL-3.0-or-later (als Ganzes; die Bausteine einzeln wie unten)

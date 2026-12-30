@@ -225,7 +225,7 @@ def lauf(datei):
     ok(links_ok(idx), "4.19.1 B: alle Links (MoveEye · Karte des Grossvaters · Spielecke · Funkgerät · Simulator · Besucherseite, 5 Sprachen) und das bewegte Auge")
     ok("kapitel=" not in idx and 'data-t="gv.all"' in idx, "ohne veröffentlichten Browser-Simulator: nur «▶ Ganzes Spiel»")
     m_ = ns["sb_meta"]()
-    for ver, want in (("3.77.0", []), ("3.78.0", [1, 2, 3, 4]), ("3.126.0", [1, 2, 3, 4, 5, 6]), ("3.127.0", [1, 2, 3, 4, 5, 6, 7])):
+    for ver, want in (("3.77.0", []), ("3.78.0", [1, 2, 3, 4]), ("3.126.0", [1, 2, 3, 4, 5, 6]), ("3.127.0", [1, 2, 3, 4, 5, 6, 7]), ("3.153.0", [1, 2, 3, 4, 5, 6, 7, 8])):
         hk = ns["sb_page_html"]("A", lambda s_, k_: "x.webp", m_, ns["hp_gv_kapitel"](ver))
         got = [int(x) for x in re.findall(r'href="Sim/\?grossvater=1&amp;kapitel=(\d+)"', hk)]
         ok(got == want and (not want or hk.count('class="chip"') == len(want)), "A mit Sim %s: Kapitel-Knöpfe %s" % (ver, got))

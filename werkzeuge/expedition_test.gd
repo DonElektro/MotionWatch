@@ -184,16 +184,16 @@ func _run() -> void:
 	await wait(0.5)
 	var b = main.scenes.data["bergtal"]
 	var hl = main.explore.get_node("hoehle_labor")
-	var ex = hl.get_node_or_null("expedition")
-	if ex == null:                                       # noch nicht eingebaut: der Test hängt sie selbst an
-		ex = EX.new()
-		ex.name = "expedition"
-		hl.add_child(ex)
 	var vor: Vector2 = hl.tal_xz(-6.0, 0.0)
 	main.explore.person.place(b.W(Vector3(vor.x, Bt.H(vor.x, vor.y), vor.y)))
 	ok("Höhle gebaut", await _bis(func(): return bool(hl.info()["gebaut"]), 10.0))
 	hl.hin()
 	ok("Auswahl in der Halle", await _bis(func(): return str(hl.modus) == "wahl", 10.0))
+	var ex = hl.get_node_or_null("expedition")
+	ok("die Höhle bringt die Aufträge mit", ex != null)
+	if ex == null:
+		_ende()
+		return
 	ex.laden()
 	ex.fertig = []
 	var modell := OS.get_environment("MODELL") if OS.get_environment("MODELL") != "" else "q4"

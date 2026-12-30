@@ -77,16 +77,21 @@ if _mf_sp:
 HELP_MF = {
     "de": "<li><b>Pi-Fenster:</b> die Einstellungen im Fenster haben dieselben Gruppen, Zeilen und Unterabschnitte «Name ▸» wie die Web-Seite. Blinki, "
           "Blinki steuern, Claude, Cloud &amp; Modell und Homepage stellst du dort auch ein (nur der Administrator); was nur im Browser geht (z. B. Rechte von "
-          "Blinki, Preisliste, Apple Home), hat «🌐 Im Browser öffnen». Das Fenster «Blinki fragen» hat unten «⚙ Einstellungen».</li>",
+          "Blinki, Preisliste, Apple Home), hat «🌐 Im Browser öffnen». Das Fenster «Blinki fragen» hat unten «⚙ Einstellungen». "
+          "Was aus ist, liegt im Fenster und auf der Web-Seite zuunterst in jeder Gruppe im Fach «Ausgeschaltet». Grün läuft, gelb fehlt noch etwas, grau ist aus.</li>",
     "en": "<li><b>Pi window:</b> the settings in the window have the same groups, rows and sub-sections «Name ▸» as the web page. Blinki, Blinki control, "
           "Claude, cloud &amp; model and homepage can be set there too (only the administrator); what only works in the browser (e.g. the rights of Blinki, "
-          "the price list, Apple Home) has «🌐 Open in the browser». The window «Ask Blinki» has «⚙ Settings» at the bottom.</li>",
+          "the price list, Apple Home) has «🌐 Open in the browser». The window «Ask Blinki» has «⚙ Settings» at the bottom. "
+          "What is off lies at the bottom of each group in the drawer «Switched off», in the window and on the web page. Green is running, yellow still needs something, grey is off.</li>",
     "fr": "<li><b>Fenêtre du Pi :</b> les réglages de la fenêtre ont les mêmes groupes, lignes et sous-sections «Nom ▸» que la page web. Blinki, Claude, "
-          "cloud et modèle et le site web s’y règlent aussi (seulement l’administrateur) ; ce qui ne marche que dans le navigateur a «🌐 Ouvrir dans le navigateur».</li>",
+          "cloud et modèle et le site web s’y règlent aussi (seulement l’administrateur) ; ce qui ne marche que dans le navigateur a «🌐 Ouvrir dans le navigateur». "
+          "Ce qui est désactivé se trouve en bas de chaque groupe dans le tiroir «Désactivés», dans la fenêtre et sur la page web. Vert : ça tourne, jaune : il manque quelque chose, gris : désactivé.</li>",
     "it": "<li><b>Finestra del Pi:</b> le impostazioni nella finestra hanno gli stessi gruppi, righe e sottosezioni «Nome ▸» della pagina web. Blinki, Claude, "
-          "cloud e modello e sito web si impostano anche lì (solo l’amministratore); ciò che funziona solo nel browser ha «🌐 Apri nel browser».</li>",
+          "cloud e modello e sito web si impostano anche lì (solo l’amministratore); ciò che funziona solo nel browser ha «🌐 Apri nel browser». "
+          "Ciò che è spento sta in fondo a ogni gruppo nel cassetto «Spenti», nella finestra e sulla pagina web. Verde: in funzione, giallo: manca qualcosa, grigio: spento.</li>",
     "rm": "<li><b>Fanestra dal Pi:</b> ils parameters en la fanestra han las medemas gruppas, lingias e sutsecziuns «Num ▸» sco la pagina web. Blinki, Claude, "
-          "cloud e model e la pagina d’internet pon ins er reglar là (mo l’administratur); quai che va mo en il navigatur ha «🌐 Avrir en il navigatur».</li>",
+          "cloud e model e la pagina d’internet pon ins er reglar là (mo l’administratur); quai che va mo en il navigatur ha «🌐 Avrir en il navigatur». "
+          "Tge ch’è deactivà è giudim en mintga gruppa en il truclet «Deactivads», en la fanestra e sin la pagina web. Verd funcziunescha, mellen manca anc insatge, grisch è deactivà.</li>",
 }
 
 
