@@ -1,12 +1,12 @@
-Zeit: 30.12. 02:03
+Zeit: 30.12. 02:12
 Teil: Nachtplan: Kapitel 8, MoveEye-Menüs, Roboter-Labor 1
 Ampel: 🟡
 Prozent: 60
-Macht gerade: veröffentlicht Kapitel 8 (Sim 3.153.0), MoveEye 5.45.0 in Prüfung
-Fertig: Kapitel 8 rund 02:25, MoveEye 03:30–05:00, Roboter-Labor 1 05:00–09:00
+Macht gerade: Kapitel 8 (Sim 3.153.0) behoben und neu in Prüfung, MoveEye 5.45.0 in Prüfung
+Fertig: Kapitel 8 rund 60 Min. nach seiner Zustimmung, MoveEye danach
 Assistenten: 0
-Wartet auf Besitzer: nichts
-Problem: keines
+Wartet auf Besitzer: im Haupt-Chat Freigabe tippen: Sim 3.153.0 nach der Korrektur am Browser-Paket, 1 Min.
+Problem: Paketbau von Sim 3.153.0 war rot (17 statt 16 Dateien), behoben, wird neu geprüft
 Modell: Opus 5.6
 Modus: Auto
 Danach: am Morgen Sparpaket (haupt-112), Wechsel-Regeln (haupt-118, haupt-119) und Chat wechseln; haupt-63 ab 2. Januar
