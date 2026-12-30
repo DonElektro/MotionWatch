@@ -1,17 +1,17 @@
-Zeit: 30.12. 07:43
-Teil: MoveEye 5.45.0 und Regeln
-Ampel: 🟢
-Prozent: 100
-Macht gerade: schläft, Übergabe bereit
-Fertig: 07:18
+Zeit: 30.12. 09:53
+Teil: Regel «Rücksprung sofort»
+Ampel: 🟡
+Prozent: 0
+Macht gerade: neuer Haupt-Chat, beginnt mit der Regel «Rücksprung sofort»
+Fertig: offen, Umfang wird gerade nachgesehen
 Assistenten: 0
-Wartet auf Besitzer: Entscheid zu Sim 3.154.0 (Roboter-Labor und Robi), Chat wechseln
+Wartet auf Besitzer: Entscheid zu Sim 3.154.0 (Roboter-Labor und Robi)
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
-Danach: Roboter-Labor 1 und Robi vorlegen, Chat wechseln; haupt-63 ab 2. Januar
-Zusammengefasst: 2
-Freigabe: übernommen, Nr. haupt-86 bis haupt-119 und haupt-121 bis haupt-123
+Danach: Sim 3.154.0 nach dem Entscheid; haupt-63 ab 2. Januar
+Zusammengefasst: 0
+Freigabe: übernommen, Nr. haupt-86 bis haupt-119 und haupt-121 bis haupt-124
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
 Teile: Der Pi klopft an | 100 | 29.12. 19:13
 Teile: Sim 3.150.0 Gamen | 100 | 29.12. 19:56

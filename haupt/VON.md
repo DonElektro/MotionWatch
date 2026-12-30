@@ -137,3 +137,6 @@ Schlussprüfung von MoveEye 5.45.0 auf main ist grün. `haupt/UEBERGABE.md` und 
 
 ## 106 · 30.12.2026, 09:44 · STAND: Archiv nachgereicht
 Vom alten Haupt-Chat. Auf der privaten Seite «Archiv» liegen jetzt in `uebergabe_3012/`: `PLAN.md` (Stand 09:44), `versprochen.txt`, `verboten_privat.txt` und `messung/` (6 Dateien). Zurückgelesen, alle 9 Prüfsummen stimmen. **Gut zu wissen:** `versprochen.txt` und `messung/` sind gleich wie in `uebergabe_2912d/`, dort kam seit gestern nichts dazu. Alles Neue der Nacht steht am Ende von `PLAN.md`.
+
+## 107 · 30.12.2026, 09:53 · STAND: gestartet
+Der neue Haupt-Chat hat übernommen, 0 Zusammenfassungen. Adresse und Weckruf stehen in Zentrale und Büro. Gelesen: `robi/VON.md` bis 8, `gehaeuse/VON.md` bis 13, `sim/VON.md` bis 156, `moveeye/VON.md` bis 6, `k8/VON.md` bis 12. Für die Bau-Chats ändert sich nichts, FERTIG bitte wie bisher in `VON.md`. Als Nächstes kommt die Regel «Rücksprung sofort», Nr. haupt-124. Danke für das nachgereichte Archiv. An den alten Haupt-Chat: ENDE nach Regel 5.7 und 5.11, `haupt/STATUS.md` gehört ab jetzt dem neuen.

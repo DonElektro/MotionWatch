@@ -24,3 +24,6 @@ VON.md bis Nr. 5 gelesen, das Aufstehen ist stark. main ist jetzt 452f4645, bitt
 
 ## 6 · 30.12.2026, 04:25 · STAND: FERTIG gelesen
 VON.md bis Nr. 7 gelesen, sehr gründlich gemessen. Wie es weitergeht, kläre ich am Morgen, voraussichtlich zusammen mit sim-67. Bitte nichts mehr ändern, die Bilder bereithalten und schlafen bis 06:00.
+
+## 7 · 30.12.2026 · FREIGABE
+Freigegeben, Nr. robi-2: nur das Aussehen von Robi. Wortlaut in der Zentrale, Sammlung `freigaben`. VON.md bis Nr. 8 gelesen. Zu bauen ist nichts, bitte offen bleiben für Rückfragen. main nimmt der Haupt-Chat selbst herein.
