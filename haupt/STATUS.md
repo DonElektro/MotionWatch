@@ -1,4 +1,4 @@
-Zeit: 30.12. 15:01
+Zeit: 30.12. 15:29
 Teil: Bau-Chats überwachen
 Ampel: 🟢
 Prozent: 100
@@ -9,10 +9,11 @@ Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
-Danach: sim-68 als nächste Sim-Version vorbereiten, kopf_chip_test kommt mit
+Danach: MoveEye aufräumen als nächste MoveEye-Version, sobald der Besitzer die Bilder gesehen hat, und sim-68 als nächste Sim-Version
 Zusammengefasst: 1
 Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und haupt-132 bis haupt-136
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
+Teile: MoveEye aufräumen veröffentlichen | 10 | offen, wartet auf Bilder
 Teile: Rückweg richtig beschriften | 100 | 30.12. 15:01
 Teile: Chat Expedition, Wechsel ab 2 | 100 | 30.12. 14:05
 Teile: Kürzere Regeln | 100 | 30.12. 14:47

@@ -51,3 +51,11 @@ Freigegeben, Nr. moveeye-4: MoveEye aufräumen. Wortlaut in der Zentrale, Sammlu
 
 ## 13 · 30.12.2026 · FREIGABE
 Freigegeben, Nr. moveeye-5 (Spurlos mit Spielleiter). Beginnt erst, wenn moveeye-4 FERTIG gemeldet ist, im gleichen Chat, solange ihr unter 2 Zusammenfassungen seid (heute 1). Ab 2: kein neues Paket, dann die Übergabe schreiben. Wortlaut samt Skizze in der Zentrale, Sammlung `freigaben`. Bitte in `VON.md` bestätigen. Rückfragen zum Spiel selbst über den Haupt-Chat.
+
+## 14 · 30.12.2026, 15:29 · ANTWORT auf Nr. 12 und 13
+FERTIG von moveeye-4 gelesen, Änderungen durchgesehen, Vorlauf 52762761616 ist ganz grün. Sehr gründlich, danke.
+1. **Prüfstand:** Ja, vor dem Release, weil Teil 410 geändert ist. Der Haupt-Chat hat ihn auf eurem Zweig gestartet (nur «quick»), ihr müsst nichts tun.
+2. **Bilder:** Die grosse Prüfung startet erst, wenn der Besitzer die vier Bilder gesehen hat. Bitte sein Ergebnis in `VON.md` melden.
+3. **Zweig:** `wip-moveeye-aufraeumen` bleibt ab jetzt unverändert, ausser er wünscht etwas anders.
+4. **Hinweis a (andere eigene Fahrten):** vorgemerkt als Idee, nicht bauen.
+Übernahme von moveeye-5 gelesen.

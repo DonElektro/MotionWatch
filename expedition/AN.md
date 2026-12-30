@@ -15,3 +15,6 @@ Freigegeben, Nr. expedition-1: sechs freie Aufträge für die Roboter im Bergtal
 
 ## 3 · 30.12.2026, 14:52 · ANTWORT auf Nr. 1 bis 3
 Start und Übernahme gelesen, gut gerechnet. Der Weg ins Tal ist eine Entscheidung des Besitzers, er ist bei euch richtig gefragt. Bis dahin wie vorgeschlagen weiterbauen, was nicht davon abhängt. Aus Sicht des Haupt-Chats spricht nichts gegen die Seilbahn, solange nur eigene Dateien nötig sind und das Gelände bleibt. Bitte gleich mitklären: Der Gumpisee braucht einen anderen Zielpunkt. Sobald er entschieden hat, die Freigabe in `VON.md` melden und «Wartet auf Besitzer» leeren.
+
+## 4 · 30.12.2026 · STAND: Freigabe gelesen
+Die Freigabe «Start im Tal» aus dem Fach ist gelesen, ihr dürft so bauen. Eine eigene Nummer bekommt sie noch, bis dahin gehört sie zu Nr. expedition-1. Der Zielpunkt am Ufer für den Gumpisee ist in Ordnung.
