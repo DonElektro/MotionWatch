@@ -461,7 +461,7 @@ Zusatzdaten laden (moveeye_daten_X_Y_Z.zip neben dem Programm: grosse Web-Seiten
 - Entscheide (Kopf): Zusatzdatei (Besitzer 31.10.2026): grosse Literale in moveeye_daten_X_Y_Z.zip, die Signatur der Hauptdatei bürgt über ZD_SHA256; ohne ZIP läuft der Kern
 - Funktionen: `_zd_read`, `_zd_open`, `_zd`, `zd_exec`, `_zd_fn`, `_zd_hx`, `_zd_hx_en`, `_zd_hxk`, `zd_source`
 - Klassen: `_ZDDict` (1 Methoden)
-- genutzt von: 119 Teilen
+- genutzt von: 120 Teilen
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/markier_karte_test.py`
 
@@ -2892,7 +2892,7 @@ Gehäuse v7 BETA (Beta-2, ungetestet) in «Bauen» (/build, 639w / 639wd): dritt
 - Themen (CI): gehaeuse, programm
 - Tests: `werkzeuge/werkstatt_v7_test.gd`, `werkzeuge/werkstatt_v7_test.py` · Selbsttest `geh7_selftest`
 
-### `639wga_kabel_kopf.py` · 122 Zeilen
+### `639wga_kabel_kopf.py` · 126 Zeilen
 Kabel am Kamerakopf in «Bauen» (Gehäuse v7, 3D von 639wd): Flachbandkabel, Servo-, Lampen- und Sensorkabel laufen vom Kopf ins Gehäuse und biegen sich beim Schwenken und Neigen mit; zu kurz = rot. Nur Anzeige, gerechnet wird vorher (639vh)
 - Einstieg (Kopf): GEH7_KABEL_JS (in GEH6_3D_MEHR, 639wd: B.kab7), _639wga_routes() (/build/kabel_v7.json; in ROUTE_HOOKS)
 - Entscheide (Kopf): Kabel länger und ausblendbar, Knopf «Kabel zeigen» ab Werk an und gespeichert (Besitzer 30.12.2026, freigegeben, Nr. gehaeuse-5)

@@ -10,6 +10,8 @@
 # Netze in Kabel-Koordinaten (Weg 0..1, quer, hoch). Hier wird nur zwischen zwei Stellungen gemischt und gezeichnet. Das Format steht in
 # hardware/gehaeuse/Quellcode/beta7/beta7_kabel.py. 639wd ruft B.kab7 in paint6 auf, den Knopf «Kabel zeigen» hat es selbst (B.art6).
 # ----------------------------------------------------------------------------
+# Programmtext in der ZIP (wie 639wg): fehlt sie, fällt dieser Teil einfach weg und MoveEye startet im Kern.
+GEH7K_PY = r'''
 GEH7_KABEL_JS = r"""
 // ---- 639wga: the cables at the camera head of the case v7 (the same as gehaeuse_kabel.gd of the simulator)
 {
@@ -120,3 +122,5 @@ def geh7_kabel_selftest():
 
 
 SELFTEST_EXTRA.append(("Build: cables at the camera head (case v7)", geh7_kabel_selftest))
+'''
+zd_exec(GEH7K_PY and "\n" * 13 + GEH7K_PY, "639wga_kabel_kopf.py")   # 13 = the line before «GEH7K_PY = r'''»
