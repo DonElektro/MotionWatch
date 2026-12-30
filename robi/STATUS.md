@@ -1,9 +1,9 @@
-Zeit: 30.12. 17:42
+Zeit: 30.12. 18:13
 Teil: Robi, der Zweibeiner, Schritt 2
 Ampel: 🟢
-Prozent: 92
+Prozent: 94
 Macht gerade: letzte Tests mit Kunststücken und Aufstehen, danach Einbau auf den Stand von sim-68
-Fertig: 30.12. zwischen 18:00 und 21:00, Unsicherheit gross
+Fertig: 30.12. zwischen 19:00 und 21:00, Unsicherheit mittel, ohne Wanderwagen
 Assistenten: 1
 Wartet auf Besitzer: nichts
 Problem: keines
