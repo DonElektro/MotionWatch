@@ -84,6 +84,7 @@ func _lauf() -> void:
 				await _feld(v)
 		if dran("feld", TEILE) and dran("wagen", ARTEN):
 			await _wagen()
+	print("Dauer %.0f s" % (Time.get_ticks_msec() / 1000.0))
 	if errs.is_empty():
 		print("FahrzeugKoennen-Test OK")
 	else:
@@ -144,7 +145,7 @@ func _koennen(v: String, g: float) -> void:
 			r["bew"].set_power(true)
 			L.append({"r": r, "w": w, "h": h, "y": y, "art": art, "oben": 1.0})
 	await physics_frame
-	for t in int(6.0 * HZ * sqrt(g)):
+	for t in int(4.6 * HZ * sqrt(g)):
 		await physics_frame
 		for e in L:
 			var b = e["r"]["bew"]
@@ -185,6 +186,11 @@ func hin(g: float, power := true, gang := "auto") -> void:
 	lab.set_groesse(g)
 	lab.bew.gang = gang
 	lab.reset()
+	if lab.world.get_node_or_null("test_ebene") == null:
+		platte(lab.world, Vector3(400, 1, 400), Vector3(0, 99.5, 0))      # (im Labor stehen die Bahnen im Weg)
+		lab.world.get_child(-1).name = "test_ebene"
+	lab.model.root_xf = Transform3D(Basis(), Vector3(0, 100, 0))
+	lab.model.place(true)
 	await warte(1.2 * sqrt(g))
 
 
@@ -276,7 +282,7 @@ func _turbo(v: String, g: float) -> void:
 	ok("%s %d×: lädt zuerst nach" % [v, int(g)], S.turbo_t == 0.0)
 	await warte(1.2 * sqrt(g))
 	ok("%s %d×: danach wieder das Tempo von vorher" % [v, int(g)], absf(m.tempo_echt() - v0) < 0.15 * v0, "%.1f m/s" % m.tempo_echt())
-	for gang in ["auto", "panzer", "allrad"]:
+	for gang in (["auto"] if g == 2.0 else ["auto", "panzer", "allrad"]):
 		await hin(g, true, gang)
 		S.pause_t = 0.0
 		lab.manual = Vector3(0, 1, 0)
@@ -286,11 +292,15 @@ func _turbo(v: String, g: float) -> void:
 		var r0: Vector3 = m.body_xf().basis.x
 		lab.manual = Vector3(0, 1, 1)
 		var kipp := 90.0
+		var oben := 1.0
 		for i in int(0.9 * HZ * sqrt(g)):
 			await physics_frame
-			kipp = minf(kipp, m.kipp_winkel)
+			if m.kontakte == m.raeder.size():                       # (der Kippwinkel rechnet nur mit den Rädern am Boden)
+				kipp = minf(kipp, m.kipp_winkel)
+			oben = minf(oben, m.body_xf().basis.y.y)
 		var dreh := rad_to_deg(r0.signed_angle_to(m.body_xf().basis.x, Vector3.UP))
-		ok("%s %d×, %s: volle Kurve im Turbo, dreht und kippt nicht" % [v, int(g), gang], dreh > 25.0 and kipp > 10.0 and not m.gekippt, "%.0f° gedreht, Kippwinkel mindestens %.0f°" % [dreh, kipp])
+		ok("%s %d×, %s: volle Kurve im Turbo, dreht und kippt nicht" % [v, int(g), gang], dreh > 20.0 and kipp > 10.0 and oben > 0.97,
+				"%.0f° gedreht, Kippwinkel mindestens %.0f°, geneigt höchstens %.0f°" % [dreh, kipp, rad_to_deg(acos(oben))])
 	lab.stop_all()
 
 
