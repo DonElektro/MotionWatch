@@ -3191,7 +3191,7 @@ def _ms_tk_kurz(self, body, sec):
                 alle(c)
     alle(body)
     da = {k for k, _w in found}
-    found += [(k, w) for k, w in ((k, self.vars.get(k)) for k in keep if k not in da) if isinstance(w, tk.Misc) and w.winfo_exists() and str(w).startswith(pre)]
+    found += [(k, w) for k, w in ((k, getattr(self, "vars", {}).get(k)) for k in keep if k not in da) if isinstance(w, tk.Misc) and w.winfo_exists() and str(w).startswith(pre)]
 
     def kette(w):
         out = []
