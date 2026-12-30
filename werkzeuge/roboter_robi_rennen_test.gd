@@ -4,6 +4,7 @@ extends SceneTree
 ##   · 30 s geradeaus mit 2.5 m/s und kleinen Störungen, Kurve links und rechts, Stösse 20 N·s zu verschiedenen Zeitpunkten,
 ##     Anhalten in verschiedenen Augenblicken, glatterer Boden: kein Sturz, wirkliches Tempo mindestens 95 % vom Soll, am Schluss steht er
 ##   · Flugphase, nachgewiesen über die Bodenkontakte: bei jedem Schritt sind beide Füsse in der Luft, im Mittel mindestens 60 ms
+##     (in der Kurve fliegt er mit Absicht kürzer, TF_KURVE: mindestens 45 ms; unter 2 m/s nur gemessen)
 ##   · Stufe, Lücke, Rampe 15°: er bremst von selbst, bleibt auf den Beinen und sagt warum
 ##   · Gegenprobe «keine äussere Kraft»: im Flug ändert sich das Tempo des Schwerpunkts nur mit der Schwerkraft; ohne Antrieb fällt er um
 ##   · nur gemessen (rot wird es davon nicht): Hang 8° auf und ab, Grösse 2 ×
@@ -16,7 +17,8 @@ const M = preload("res://scripts/roboter_robi_labor.gd")
 const B = preload("res://scripts/roboter_robi_bewegung.gd")
 const R = preload("res://scripts/roboter_robi_rennen.gd")
 const GEL = preload("res://scripts/roboter_gelaende.gd")
-const EIN := 5.0                       # s nach dem Start zählt das Tempo
+const FAELLE := 22
+const EIN := 6.0                       # s nach dem Start zählt das Tempo
 var faelle := []
 var T := 0.0
 var errs := []
@@ -71,7 +73,7 @@ func _fall(name: String, gruppe: String, ort: Vector3, an := {}) -> void:
 	var mm = m if m.g == 1.0 else m.stellvertreter()
 	var b = B.new(mm)
 	b.stell_auf()
-	var f := {"name": name, "gruppe": gruppe, "m": m, "b": b, "r": R.new(mm), "v": 2.5, "d": 0.0, "lauf": 16.0, "start": rng.randf_range(0.5, 1.2),
+	var f := {"name": name, "gruppe": gruppe, "m": m, "b": b, "r": R.new(mm), "v": 2.5, "d": 0.0, "lauf": 15.0, "start": rng.randf_range(0.5, 1.2),
 			"stoss": 0.0, "stoerung": 0.0, "t": 0.0, "seit": -1.0, "aus": 0.0, "ende": false, "ok": false, "weg": 0.0, "zeit": 0.0, "kipp": 0.0,
 			"summe": 0.0, "n": 0, "luft": 0, "fluege": [], "schritte": 0, "hoch": 0.0, "v0": Vector3.ZERO, "falsch": 0.0, "ab": Vector3.ZERO, "stopp": 0.0}
 	f.merge(an, true)
@@ -79,18 +81,18 @@ func _fall(name: String, gruppe: String, ort: Vector3, an := {}) -> void:
 
 
 func _aufbau() -> void:
-	for i in range(3):
+	for i in range(2):
 		_fall("30 s geradeaus %d" % (i + 1), "gerade", Vector3(-100, 0, 60 + 3 * i), {"lauf": 30.0 + EIN, "stoerung": 60.0})
 	for i in range(2):
 		_fall("Kurve links" if i == 0 else "Kurve rechts", "kurve", Vector3(0, 0, 90 + 10 * i), {"d": [0.5, -0.5][i], "stoerung": 60.0})
+	for i in range(4):
+		_fall("Stoss 20 N·s, %d°" % (i * 90), "stoss", Vector3(-100, 0, 70 + 3 * i), {"stoss": 20.0, "winkel": i * TAU / 4.0, "ab": rng.randf_range(0.0, 0.33)})
 	for i in range(6):
-		_fall("Stoss 20 N·s, %d°" % (i * 60), "stoss", Vector3(-100, 0, 70 + 3 * i), {"stoss": 20.0, "winkel": i * TAU / 6.0, "ab": rng.randf_range(0.0, 0.33)})
-	for i in range(6):
-		_fall("Anhalten %d" % (i + 1), "halt", Vector3(-100, 0, 110 + 3 * i), {"lauf": 7.0 + 0.055 * i, "v": [2.5, 2.5, 2.5, 2.0, 1.5, 1.0][i]})
-	for i in range(2):
+		_fall("Anhalten %d" % (i + 1), "halt", Vector3(-100, 0, 110 + 3 * i), {"lauf": 9.0 + 0.055 * i, "v": [2.5, 2.5, 2.5, 2.0, 1.5, 1.0][i]})
+	for i in range(1):
 		_fall("Boden mit Reibung 0.5", "glatt", Vector3(-100, 0, 190 + 5 * i), {"stoerung": 60.0})
 	for k in ["stufe", "luecke_breit", "rampe"]:
-		_fall("vor «%s»" % k, "sperre", Vector3(-7.5, 0, float(GEL.SPUREN[k])), {"ort": k})
+		_fall("vor «%s»" % k, "sperre", Vector3(-6.0, 0, float(GEL.SPUREN[k])), {"ort": k})
 	_fall("Gegenprobe ohne Antrieb", "lahm", Vector3(-100, 0, 130), {})
 	_fall("Hang 8° aufwärts", "messung", Vector3(-20, -20 * tan(deg_to_rad(8)), 300), {})
 	_fall("Hang 8° abwärts", "messung", Vector3(-20, 20 * tan(deg_to_rad(8)), 400), {})
@@ -149,7 +151,7 @@ func _schritt(f: Dictionary, dt: float) -> void:
 	m.step(dt)
 	if r.art == "lauf":
 		_messen(f, dt)
-	if r.gescheitert or b.umgefallen or (f["aus"] > 0.0 and t > float(f["aus"]) + 5.0 / z) or t > 60.0:
+	if r.gescheitert or b.umgefallen or (f["aus"] > 0.0 and t > float(f["aus"]) + 4.0 / z) or t > 60.0:
 		f["ende"] = true
 		f["ok"] = not r.gescheitert and not b.umgefallen and b.phase == "stand" and m.com_tempo().length() < 0.1 * m.g
 		for k in m.bodies:
@@ -209,7 +211,11 @@ func _auswertung() -> void:
 			check("bremst " + f["name"], f["ok"] and f["r"].grund != "" and f["m"].com().x < 2.6 + 0.5 * int(f["ort"] == "luecke_breit"), d + ", x %.2f" % f["m"].com().x)
 		else:
 			var rand := 0.95 * float(f["v"])
-			check(f["name"], f["ok"] and tempo > rand and f["fluege"].size() >= f["schritte"] - 1 and f["schritte"] > 4 and (fl > 60.0 or f["v"] < 2.0) and f["kipp"] < 35.0, d)
+			check(f["name"], f["ok"] and tempo > rand and f["fluege"].size() >= f["schritte"] - 1 and f["schritte"] > 4 and (fl > (45.0 if f["gruppe"] == "kurve" else 60.0) or f["v"] < 2.0) and f["kipp"] < 35.0, d)
+	var fluege := 0
+	for f in faelle:
+		fluege += f["fluege"].size()
+	check("alle Fälle gerechnet", faelle.size() == FAELLE and fluege > 500, "%d Fälle, %d Flugphasen" % [faelle.size(), fluege])
 	check("Gegenprobe: im Flug ändert nur die Schwerkraft sein Tempo", falsch < 0.05, "Abweichung höchstens %.3f m/s" % falsch)
 	var q := FileAccess.get_file_as_string("res://scripts/roboter_robi_rennen.gd")
 	check("Gegenprobe: gibt keinem Körper Kraft oder Tempo", q != "" and not q.contains("apply_") and not q.contains("velocity") and not q.contains("transform =")

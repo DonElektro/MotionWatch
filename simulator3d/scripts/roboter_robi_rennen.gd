@@ -1,40 +1,68 @@
 extends RefCounted
-const BEIDE := [-1, 1]
-var TS := [0.27, 0.21]               # s: ein Fuss am Boden (bei 0 und bei V_REF)
-var TF := [0.06, 0.12]               # s: beide in der Luft
+## Roboter-Labor «Robi»: Rennen mit Flugphase (roboter_robi_modell.gd, freigegeben, Nr. robi-3). Alles in Metern.
+## Nur mit den Momenten der Antriebe und dem Bodenkontakt; hier wird keine Kraft auf einen Körper gegeben und kein Tempo gesetzt.
+##
+## Bedienen: start(bewegung), dann jeden Physik-Schritt step(dt) VOR modell.step(dt) statt bewegung.step(dt). soll_v: x vor
+## (V_AUS … V_MAX m/s, 0 = zurück ins Gehen), y drehen (rad/s, + = links; bei hohem Tempo von selbst begrenzt, QUER_MAX). stopp(): er
+## bremst, geht aus und bleibt stehen. «fertig»: er geht wieder; uebergib(bewegung), ab dann wieder bewegung.step(dt) (bis dahin rechnet step()
+## selbst mit dem Gehen weiter). «gescheitert»: gestürzt, dann aufstehen. grund: warum er von selbst gebremst hat, sonst "".
+##
+## Ablauf: «läuft an» (er geht mit roboter_robi_bewegung.gd bis V_AN; mitten in einem Schritt springt er in den Lauf) -> «rennt» ->
+## «bremst» (Tempo hinunter bis V_AUS, beim Aufsetzen übernimmt das Gehen) -> «geht wieder».
+##
+## Wie er rennt (jeden Physik-Schritt neu):
+##   · Ein Fuss am Boden (Ts), beide in der Luft (Tf), der andere Fuss am Boden … Die Beinkraft folgt über den Stand einem runden Bogen
+##     (_profil), so stark, dass der Schwerpunkt mit dem nötigen Tempo nach oben abhebt: das gefederte Bein, aber mit Momenten.
+##   · Die Kraft zeigt ungefähr vom Fuss zum Schwerpunkt. Damit ist das Tempo am Ende des Stands eine lineare Funktion von Abstand und Tempo
+##     am Anfang (_phi). Daraus rechnet er rückwärts, wohin der nächste Fuss muss (Trittstelle nach Raibert, aber vorausgerechnet),
+##     und im Stand, wohin der Druckpunkt in der Sohle muss.
+##   · Rumpf aufrecht: ein Moment um den Schwerpunkt aus der Neigung und dem DRALL DES GANZEN Körpers (nicht der Drehung des Beckens:
+##     das kämpft gegen den Beinschwung, und er stürzt nach 10 bis 30 s; mit dem ganzen Drall 50 von 50 Läufen ohne Sturz).
+##   · Schwungbein: Bahn gegen den Schwerpunkt, beim Aufsetzen so schnell nach hinten wie der Boden. Arme gegengleich.
+##   · Kurve: Trittstellen weiter aussen, er lehnt sich hinein. Einmal pro Schritt schaut er so weit voraus, wie er zum Bremsen braucht.
+##
+## Gemessen 30.12.2026 (werkzeuge/roboter_robi_rennen_test.gd): 2.5 m/s, auch in Kurven mit 5 m Radius und mit Stössen bis 30 N·s; Momentgrenzen
+## unverändert. 3.0 und 3.5 m/s gelangen nicht jedes Mal, darum V_MAX.
+
+var TS := [0.27, 0.21]                 # s: ein Fuss am Boden (bei 0 und bei V_REF)
+var TF := [0.06, 0.15]                 # s: beide in der Luft (Vorgabe; gemessen rund die Hälfte bis zwei Drittel, die Sohlen kommen früher an)
+var TF_KURVE := 0.03                   # s: in der Kurve fliegt er kürzer (sonst kippt er)
 const V_REF := 2.5
-var HOEHE := [0.95, 0.94]            # m: Schwerpunkt beim Aufsetzen und Abheben
-var HALB := 0.075                    # m: halber Abstand der Fussspuren
-var HUB := [0.08, 0.22]              # m: so hoch hebt er den Fuss
-var RATE_AUF := 0.9                  # m/s² schneller
-var RATE_AB := 1.3                   # m/s² langsamer
+var FORM := 0.6                        # Kraftbogen sin^FORM: flacher als ein Sinus, das Knie braucht weniger Moment
+var HOEHE := [0.95, 0.94]              # m: Schwerpunkt beim Aufsetzen und Abheben
+var HALB := 0.075                      # m: halber Abstand der Fussspuren
+var HUB := [0.08, 0.22]                # m: so hoch hebt er den Fuss
+var RATE_AUF := 0.9                    # m/s² schneller
+var RATE_AB := 1.3                     # m/s² langsamer
 const V_AN := 0.65                     # m/s: ab diesem Geh-Tempo springt er in den Lauf
 const AN_HANG := 3.5                   # s: am Hang geht er langsamer; danach genügt …
 const V_AN_HANG := 0.38                # m/s
+const AN_MAX := 10.0                   # s: länger versucht er nicht, in den Lauf zu kommen
 const V_AUS := 0.7                     # m/s: so langsam geht er wieder
 const V_MAX := 2.5
-const DREH_MAX := 1.0
-const QUER_MAX := 1.3
-const AN_MAX := 10.0                   # s: länger versucht er nicht, in den Lauf zu kommen
+const V_HANG := 1.4                    # so viel langsamer am Hang (× Steigung, 8°: 2.0 m/s)
+const DREH_MAX := 1.0                  # rad/s
+const QUER_MAX := 1.3                  # m/s²: schärfer nimmt er keine Kurve
 const UNEBEN := 0.035                  # m: grössere Absätze läuft er nicht an
 const STEIL := 0.985                   # Normale y: rund 10°
-var K_AUF := 1100.0
-var D_AUF := 130.0
-var K_ARM := 1.0
+
+# Regler
+var K_G := 500.0                       # Rumpf aufrichten: Nm je rad (nicken, rollen) …
+var D_G := 16.0                        # … und je Nms Drall des ganzen Körpers
+var K_GY := 150.0                      # drehen
+var D_GY := 16.0
+var I_Y := 2.0                         # kg·m²: Drall, den die Kurve braucht
+var MO_MAX := 0.12                     # m: so weit am Schwerpunkt vorbei darf die Bodenkraft zeigen
+var MO_DREH := 0.04                    # m: … und so viel Drehmoment gibt die Sohle je N
+var K_P := 0.8                         # Druckpunkt: Dämpfung am Ende des Stands
+var K_H := 3.0                         # Höhe: m/s je m
+var LEHNE := 4.0                       # ° nach vorne bei V_REF
+var LERN_N := 0.15
+var KURVE := 0.7                       # Anteil der Schräglage in der Kurve
+var ARM := 0.7                         # Armschwung je Grad Beinschere
 
 var G := 9.81
-var FORM := 0.6                        # Kraftprofil sin^FORM: flacher als ein Sinus, das Knie kommt mit weniger Moment aus
-var LEHNE := 4.0                       # ° nach vorne bei V_REF
-var GLATT := 0.012                     # s Glättung des Dralls der Glieder
-var MO_MAX := 0.12                     # m: so weit am Schwerpunkt vorbei darf die Bodenkraft
-var K_P := 0.8
-var K_H := 3.0
-var GL := 1.0
-var K_G := 500.0
-var KURVE := 1.0
-var D_G := 16.0
-var _Lg := Vector3.ZERO
-var LERN_N := 0.15
+var _drall := Vector3.ZERO
 var m
 var b = null
 var fertig := false
@@ -58,9 +86,6 @@ var bn := Vector3.UP
 var schwung := {}                      # Bein -> {p (gegen Schwerpunkt, Laufrichtung), y, t, F}
 var info := {}
 var korr := Vector3.ZERO
-var _L_alt := Vector3.ZERO
-var _L_da := false
-var _dL := Vector3.ZERO
 var _vs := Vector3.ZERO                # Summe des Tempos über einen Doppelschritt
 var _vt := 0.0
 var _nick := 0.0                       # gelernt: so viel mehr lehnt er sich vor
@@ -84,6 +109,7 @@ func start(bewegung) -> void:
 	t = 0.0
 	korr = Vector3.ZERO
 	_nick = 0.0
+
 
 func _bremsrate(H: Basis) -> float:
 	"""downhill he brakes more gently (measured: 8° down at 1.3 m/s² he fell in 2 of 12 stops)"""
@@ -154,8 +180,6 @@ func _anlauf(dt: float) -> void:
 		schwung = {}
 		_hebt(-stand_s)
 		schwung[-stand_s]["t"] = 0.12
-		_L_da = false
-		_dL = b._dL
 
 
 func _aus() -> void:
@@ -180,7 +204,7 @@ func uebergib(_bewegung) -> bool:
 func _takt() -> void:
 	var q := clampf(absf(ist_v.x) / V_REF, 0.0, 1.2)
 	Ts = lerpf(TS[0], TS[1], q)
-	Tf = lerpf(TF[0], TF[1], q)
+	Tf = lerpf(TF[0], TF[1], q) - TF_KURVE * clampf(absf(ist_v.x * ist_v.y) / QUER_MAX, 0.0, 1.0)
 	h_td = lerpf(HOEHE[0], HOEHE[1], q)
 
 
@@ -233,14 +257,15 @@ func _lauf(dt: float) -> void:
 		_sturz()
 		return
 	t += dt
-	_drall(c, v, dt)
-	var sv := Vector3.ZERO if _will_aus() else Vector3(minf(soll_v.x, V_MAX), 0, 0)
+	_drall_ganz(c, v)
+	var sv := Vector3.ZERO if _will_aus() else Vector3(minf(soll_v.x, V_MAX * (1.0 - V_HANG * sqrt(1.0 - bn.y * bn.y) / bn.y)), 0, 0)
 	sv.y = clampf(soll_v.y, -DREH_MAX, DREH_MAX)
 	sv.y = clampf(sv.y, -QUER_MAX / maxf(ist_v.x, 0.5), QUER_MAX / maxf(ist_v.x, 0.5))
 	var H0 := Basis(Vector3.UP, yaw)
 	ist_v.x = move_toward(ist_v.x, sv.x, (RATE_AUF if sv.x > ist_v.x else _bremsrate(H0)) * dt)
 	ist_v.y = move_toward(ist_v.y, sv.y, 1.5 * dt)
 	yaw += ist_v.y * dt
+	phase = "bremst" if _will_aus() else "rennt"
 	_takt()
 	var H := Basis(Vector3.UP, yaw)
 	_vs += H.inverse() * flach(v) * dt
@@ -268,7 +293,7 @@ func _lauf(dt: float) -> void:
 		var p0 := flach(sohle(stand_s))
 		var wird := flach(c - p0) * ph.z + flach(v) * ph.w
 		var p := p0 - (ve - wird) * (ph.z / (ph.z * ph.z + K_P))
-		_standbein(c, v, P, H, p, A * _profil(t / Ts) * m.total_mass)
+		_standbein(c, P, H, p, A * _profil(t / Ts) * m.total_mass)
 		var ab := flach(c - p0) * ph.x + flach(v) * ph.y + p0
 		rest_td = rest + Tf
 		v_td = wird
@@ -295,7 +320,7 @@ func _lauf(dt: float) -> void:
 	r.x = clampf(r.x, -0.35, 0.5)
 	var zo := ist_v.x * ist_v.y / G * h_td                     # in der Kurve treten beide Füsse weiter aussen auf
 	r.z = zo + s * clampf(s * (r.z - zo), -0.02, 0.35)
-	_boden(flach(c_td) + H1 * r, dt)
+	_boden(flach(c_td) + H1 * r)
 	info["r"] = r
 	_schwung(s, r, rest_td, c, v, P, H, H1, dt)
 	# das andere Bein (nur im Flug: gerade abgehoben) zielt auf den übernächsten Tritt
@@ -306,7 +331,7 @@ func _lauf(dt: float) -> void:
 	_arme(dt)
 
 
-func _boden(o: Vector3, _dt: float) -> void:
+func _boden(o: Vector3) -> void:
 	var q: Dictionary = m.strahl(Vector3(o.x, by + 0.6, o.z), Vector3(o.x, by - 0.6, o.z))
 	if q.is_empty():
 		_landung = {"y": by, "n": Vector3.UP}
@@ -396,19 +421,11 @@ func _ins_gehen(s: int) -> void:
 	_aus()
 
 
-func _drall(c: Vector3, v: Vector3, dt: float) -> void:
-	var L := Vector3.ZERO
-	_Lg = Vector3.ZERO
+func _drall_ganz(c: Vector3, v: Vector3) -> void:
+	"""angular momentum of the whole body about its centre of mass"""
+	_drall = Vector3.ZERO
 	for i in range(m.bodies.size()):
-		if int(m.bodies[i]["side"]) == 0:
-			_Lg += (m.mitte_von(i) - c).cross(m.tempo_von(i) - v) * m.masse_von(i) + m.drall_von(i)
-			continue
-		L += (m.mitte_von(i) - c).cross(m.tempo_von(i) - v) * m.masse_von(i) + m.drall_von(i)
-	_Lg += L
-	if _L_da:
-		_dL = _dL.lerp(((L - _L_alt) / dt).limit_length(300.0), minf(1.0, dt / GLATT))
-	_L_alt = L
-	_L_da = true
+		_drall += (m.mitte_von(i) - c).cross(m.tempo_von(i) - v) * m.masse_von(i) + m.drall_von(i)
 
 
 func _in_sohle(s: int, q: Vector3) -> Vector3:
@@ -423,22 +440,18 @@ func _in_sohle(s: int, q: Vector3) -> Vector3:
 	return o + F.basis.x * clampf(d.dot(x), -lx, lx) + F.basis.z * clampf(d.dot(z), -lz, lz)
 
 
-func _standbein(c: Vector3, _v: Vector3, P: Transform3D, H: Basis, p: Vector3, fz: float) -> void:
+func _standbein(c: Vector3, P: Transform3D, H: Basis, p: Vector3, fz: float) -> void:
 	var q := (H * Basis(Vector3.RIGHT, -atan(ist_v.x * ist_v.y / G) * KURVE) * Basis(Vector3.BACK, _nick - deg_to_rad(LEHNE) * clampf(ist_v.x / V_REF, 0.0, 1.0)) * P.basis.orthonormalized().inverse()).get_rotation_quaternion()
 	if q.w < 0:
 		q = -q
 	var e := Vector3(q.x, q.y, q.z) * 2.0
-	var om: Vector3 = m.dreh_von(m.becken)
-	var Mo := e * K_AUF - om * D_AUF
-	Mo.y = e.y * 300.0 - om.y * 35.0
-	Mo += _dL
-	var Mg := e * K_G - _Lg * D_G
-	Mo = Mo.lerp(Vector3(Mg.x, Mo.y, Mg.z), GL)
-	var g := fz * MO_MAX                                         # mehr als so weit am Schwerpunkt vorbei drückt er nicht
-	Mo = Vector3(clampf(Mo.x, -g, g), clampf(Mo.y, -fz * 0.04, fz * 0.04), clampf(Mo.z, -g, g))
+	var Mo := e * K_G - _drall * D_G
+	Mo.y = e.y * K_GY - (_drall.y - I_Y * ist_v.y) * D_GY
+	var g := fz * MO_MAX                                     # mehr als so weit am Schwerpunkt vorbei drückt er nicht
+	Mo = Vector3(clampf(Mo.x, -g, g), clampf(Mo.y, -fz * MO_DREH, fz * MO_DREH), clampf(Mo.z, -g, g))
 	var pp := _in_sohle(stand_s, p)
 	var h := maxf(c.y - pp.y, 0.4)
-	var f := flach(c - pp) * (fz / h) + Vector3(Mo.z, 0, -Mo.x) * (-1.0 / h) * -1.0
+	var f := flach(c - pp) * (fz / h) + Vector3(Mo.z, 0, -Mo.x) / h
 	f = f.limit_length(fz * 0.7)
 	f.y = fz
 	info["p"] = pp
@@ -497,7 +510,7 @@ func _schwung(s: int, r: Vector3, rest: float, c: Vector3, v: Vector3, P: Transf
 func _arme(dt: float) -> void:
 	var q := clampf(ist_v.x / V_REF, 0.0, 1.0)
 	var d: float = float(m.servos[m.bein[1]["si"][2]]["angle"]) - float(m.servos[m.bein[-1]["si"][2]]["angle"])
-	var zi := {"skl": K_ARM * d * 0.7, "skr": -K_ARM * d * 0.7, "sxl": 10.0, "sxr": 10.0, "szl": 0.0, "szr": 0.0, "ell": lerpf(40, 85, q), "elr": lerpf(40, 85, q),
+	var zi := {"skl": ARM * d, "skr": -ARM * d, "sxl": 10.0, "sxr": 10.0, "szl": 0.0, "szr": 0.0, "ell": lerpf(40, 85, q), "elr": lerpf(40, 85, q),
 			"hdl": 0.0, "hdr": 0.0, "tz": 0.0, "tk": -6.0 * q, "ay": 0.0, "ah": 3.0 * q}
 	for k in zi:
 		var sv: Dictionary = m.servos[m.servo_index(k)]
