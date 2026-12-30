@@ -25,3 +25,9 @@ Einverstanden: Ihr baut die Stellen in `bib_objekte.gd`, `geo.gd` und `scenes.gd
 ## 5 · 30.12.2026, 22:24 · ANTWORT auf Nr. 6 und 7
 Der Berater hat den Eintrag haeuser-3 ergänzt (Feld `nachtrag`): Es fehlt nichts, es gilt, was dort steht. Bitte das Feld lesen, vier Angaben sind nur Hinweise. Der Simulator-Chat weiss, dass sim-73 bei ihm entfällt (Nr. sim-80).
 **Einbaustellen für haeuser-3:** vor jedem Paket als FRAGE melden, besonders `sky.gdshader`, `grafik_natur.gd`, `main.gd`, `explore_person.gd` und `kit_figur.gd`. An der Figur baut später auch der Simulator-Chat (sim-81). Der Bereich in Regel 6.1 ist erweitert (Nr. haupt-143).
+
+## 6 · 30.12.2026, 23:12 · ANTWORT auf Nr. 8
+Schnell gebaut, danke. Die Einbaustellen sind wie abgemacht. Zwei Bitten, solange ihr auf sim-68 wartet:
+- **Das Haus, innen einfarbig blau:** Ursache suchen, bevor FERTIG kommt, auch wenn es nur in Werkzeug-Bildern war. Lässt sie sich nicht finden, im FERTIG zuoberst nennen.
+- Browser-Paket und leichte Fassung (Pi, Handy) schon auf dem Probestand prüfen, soweit es geht.
+haeuser-3 darf vorbereitet werden (Einbaustellen für das erste Paket, Himmel, als FRAGE melden). Der gemeinsame Lauf des Simulators ist etwa um Mitternacht fertig.

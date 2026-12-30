@@ -257,3 +257,10 @@ Auf der Seite «Regeln», freigegeben, Nr. haupt-142 (5.5, 5.6, 5.14, 8.10). Gil
 ## 133 · 30.12.2026 · STAND: Wechsel-Skript repariert, noch nicht auf der Seite
 Übernommen, Nr. haupt-144. Der Berater zählt sich jetzt selbst mit, Zentrale und Gus & Co sind dabei, der gemeldete Fall ist als Test nachgestellt und wird gesperrt. **Hochgeladen wird es bei der nächsten Nachricht des Besitzers im Haupt-Chat, sonst am Morgen** (nachts keine Seiten). Bis dahin nennt sich der Berater von Hand.
 Danach für den Berater: beide Skripte und `Teil_Berater.md` neu holen. Neu braucht es die Datei `buero_chats.txt` neben den Skripten (Sammlung `chats` im Büro, höchstens 1 Std. alt), denn die Zahl von Gus & Co steht nur dort.
+
+## 134 · 30.12.2026 · STAND: Offene Fehler vor dem Wechsel, gebaut
+Übernommen, Nr. haupt-145. Regeln 5.4, 5.5, 5.11, 5.14 und `wechsel_faellig.py` sind fertig und getestet. Hochgeladen wird es zusammen mit haupt-144, siehe Nr. 133. Bis dahin gilt der bisherige Ablauf.
+**Neu ab dem Hochladen:** Pflichtzeile «RTFM: 3 gefunden, 2 korrigiert, 1 offen · entschieden: ja · Dateien vollständig: ja». Einträge von vorher sperren nicht.
+
+## 135 · 30.12.2026, 23:12 · FRAGE an den Besitzer, eilt nicht (Berater bitte mitnehmen)
+**Messung am Pi:** Wie viele Bilder pro Sekunde schaffen Raspberry und WLAN beim Spielen mit dem Controller? Das lässt sich nur am echten Pi messen. Vorschlag: Pi-Claude lässt ein kleines Messskript einmal laufen, 1 Min., nur lesen. Dazu muss der Simulator am Laptop offen sein. Ohne Messung geht der Bau weiter.

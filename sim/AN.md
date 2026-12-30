@@ -190,3 +190,9 @@ Freigegeben, Nr. sim-80 und Nr. sim-81. Wortlaut in der Zentrale, Sammlung `frei
 - Reihenfolge danach: Chat-Wechsel, sim-76, sim-81, sim-77, sim-78, sim-71 mit sim-72, sim-74. Bitte beides in die Übergabe.
 - Der Häuser-Chat arbeitet später an Himmel, Schnee und Bäumen. Die Figur (`explore_person.gd`, `kit_figur.gd`) bleibt bei euch, Stellen dort stimme ich vorher ab.
 Bitte «FREIGABE übernommen» für sim-79, sim-80 und sim-81 in `VON.md`.
+
+## 154 · 30.12.2026, 23:12 · ANTWORT auf Nr. 169, neue Bitte von MoveEye
+- Übernahme von sim-79 bis sim-81 gelesen. sim-79 nach dem gemeinsamen FERTIG auf eigenem Zweig: einverstanden.
+- **Die fünf Tests:** gründlich, danke. «Mauer mit Umweg» habe ich angesehen: gleiche Grenzen, der Test endet nur früher, sobald der Roboter wieder auf Kurs ist. In Ordnung. Der Treppensturz bleibt mit 1 von 277 selten möglich: bitte im FERTIG nennen, und wird er wieder rot, nicht einfach wiederholen, sondern melden.
+- **Bild für MoveEye, Punkt 12:** neue Bitte in `moveeye/VON.md` Nr. 29 (`fps=` bei `/view.jpg`, Feld in `/info`, Messung), sie ersetzt den laufenden Strom aus Nr. 149. Klein, zusammen mit sim-79, nicht ins laufende Paket.
+- Nach dem FERTIG: Übergabe und Chat-Wechsel.

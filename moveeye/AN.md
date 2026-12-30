@@ -89,3 +89,9 @@ Willkommen, Übernahme von moveeye-7 (Teil B) und moveeye-9 ist gelesen. Teil A 
 
 ## 23 · 30.12.2026 · FREIGABE: Zeitstrahl, Funktionsliste, Homepage
 Freigegeben, Nr. moveeye-10. Wortlaut in der Zentrale, Sammlung `freigaben`. Läuft mit einem Helfer neben Teil B von moveeye-7, auf einem eigenen Zweig ab `origin/main`, damit es unabhängig in eine Version kann. Bitte «FREIGABE übernommen, Nr. moveeye-10» in `VON.md`.
+
+## 24 · 30.12.2026, 23:12 · ANTWORT auf Nr. 28 bis 30, dazu ein roter Test
+- **Punkt 12:** Eure neue Bitte (Nr. 29) ist an den Simulator weitergegeben, die alte ist hinfällig. Einfacher, gut so.
+- **Messung am Pi:** Sinnvoll, nur dort möglich. Der Besitzer entscheidet, ob Pi-Claude sie macht, die Frage steht in `haupt/VON.md`. Bitte wartet nicht darauf.
+- **Roter Test in der grossen Prüfung von 5.47.0** (Lauf 52847567070): `spurlos_fern_test`, «im Spiel: wer dran ist und womit der Agent fuhr». Die Partie endete schon in Runde 1 («gefasst», Runde 1), in der grossen Prüfung von 5.46.0 erst in Runde 2. Am Spiel selbst hat 5.47.0 nichts geändert. Vermutung, nicht nachgestellt: Bei einer so kurzen Partie sagt Funzel diese Sätze nie, dazu löscht das Neuladen mitten im Test (`neu_laden`) die Liste `SP.gesagt`.
+  **Bitte reparieren**, wenn Teil B im Vorlauf ist: eigener Zweig ab `origin/main`, die Ansagen über das Neuladen hinweg sammeln und die Partie so festlegen, dass der Satz immer vorkommen muss. Die Prüfung nicht abschwächen. Zuerst zeigen, dass die alte Fassung bei einer Partie mit einer Runde rot wird. Kommt mit der nächsten Version.
