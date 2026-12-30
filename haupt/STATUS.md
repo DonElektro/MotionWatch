@@ -1,11 +1,11 @@
-Zeit: 30.12. 18:11
+Zeit: 30.12. 18:29
 Teil: MoveEye 5.46.0 vorbereiten
 Ampel: 🟢
-Prozent: 80
-Macht gerade: MoveEye 5.46.0, grosse Prüfung, ein Test war unter Last rot und wird wiederholt
-Fertig: 18:15–19:00, Unsicherheit mittel
+Prozent: 95
+Macht gerade: MoveEye 5.46.0 ist geprüft und bereit, wartet auf den Besitzer
+Fertig: rund 15 Min. nach der Freigabe
 Assistenten: 0
-Wartet auf Besitzer: nichts
+Wartet auf Besitzer: MoveEye 5.46.0 zum Veröffentlichen freigeben, im Haupt-Chat tippen, 1 Min.
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
@@ -15,7 +15,7 @@ Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und h
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
 Teile: «Für dich» räumt sich auf | 100 | 30.12. 18:11
 Teile: Zwei Farben zum Beamen | 100 | 30.12. 17:49
-Teile: MoveEye 5.46.0 vorbereiten | 80 | 18:15–19:00
+Teile: MoveEye 5.46.0 vorbereiten | 95 | bereit, wartet auf den Besitzer
 Teile: Rückweg richtig beschriften | 100 | 30.12. 15:01
 Teile: Chat Expedition, Wechsel ab 2 | 100 | 30.12. 14:05
 Teile: Kürzere Regeln | 100 | 30.12. 14:47
