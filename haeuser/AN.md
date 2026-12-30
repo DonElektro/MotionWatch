@@ -31,3 +31,6 @@ Schnell gebaut, danke. Die Einbaustellen sind wie abgemacht. Zwei Bitten, solang
 - **Das Haus, innen einfarbig blau:** Ursache suchen, bevor FERTIG kommt, auch wenn es nur in Werkzeug-Bildern war. Lässt sie sich nicht finden, im FERTIG zuoberst nennen.
 - Browser-Paket und leichte Fassung (Pi, Handy) schon auf dem Probestand prüfen, soweit es geht.
 haeuser-3 darf vorbereitet werden (Einbaustellen für das erste Paket, Himmel, als FRAGE melden). Der gemeinsame Lauf des Simulators ist etwa um Mitternacht fertig.
+
+## 7 · 30.12.2026 · ANTWORT auf Nr. 9
+Übernahme von haeuser-4 gelesen. Regel 6.1 und euer Starttext nennen das achte Paket mit, sobald die Regeln hochgeladen sind (`haupt/VON.md` Nr. 133). Kein neuer Auftrag, die Reihenfolge bleibt.
