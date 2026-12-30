@@ -43,7 +43,7 @@ GLUT_RING = 2                     # px around the fire region that belong to it 
 GLUT_COOL_S = 600.0               # the same kind of alarm at most every 10 min
 GLUT_MAX_C = 400.0                # end of the range of the MI48
 GLUT = {"busy": False, "last": None, "jpg": None, "low": None, "next": 0.0, "need_until": 0.0, "note": "", "alarm": None, "cool": {},
-        "own_until": 0.0, "own_new": False,   # a check drives the head: no warm alarm from the own turn / the embers (glut_own_warm)
+        "own_until": 0.0, "own_new": False, "turn_t": 0.0,   # a check drives the head: no warm alarm from the own turn / the embers (glut_own_warm)
         "good": None}                     # good: the last real measurement (a failed check only replaces «last»), for 639zzzzzzzzzzzzzzx
 _GLUT_LOCK = threading.Lock()
 PERM_GET["arm"] = tuple(PERM_GET.get("arm", ())) + ("/api/glut",)        # /api/glut and /api/glut/bild.jpg
@@ -233,6 +233,19 @@ def glut_own_warm(boxes):
         return []
     GLUT["own_until"] = 0.0
     return boxes
+
+
+def glut_turning(now=None, tail=0.0):
+    """410 foreground: a check of the fire turns the head right now -> the whole picture «moves», that is no pre-alarm (30.12.2026: the siren went off
+    after «Nochmals prüfen», the background was learned on the way). Only while the head really moves (tail: so many seconds more) and only for
+    the own turn: at the fire and at home every movement counts, and persons (AI), noise and sabotage always do; the limit of glut_own_warm
+    ends it by itself."""
+    now = time.time() if now is None else now
+    if now >= GLUT["own_until"]:
+        return False
+    if SRV["moving"]:
+        GLUT["turn_t"] = now
+    return now - GLUT["turn_t"] <= tail
 
 
 # ---- the head: to the fire spot and back -----------------------------------------------------------------------------------

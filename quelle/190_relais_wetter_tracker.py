@@ -271,6 +271,11 @@ class WeatherAnalyzer:
         self.rain_hist.append(score)
         return float(np.mean(self.rain_hist))
 
+    def rain_hold(self, gray):
+        """the head turns by itself (glut_turning): a turned picture looks like rain - keep the value of before, go on from this picture"""
+        self.prev_gray = gray
+        return float(np.mean(self.rain_hist)) if self.rain_hist else 0.0
+
     def wind(self, fg_mask, person_boxes):
         mask = fg_mask.copy()
         for (x, y, w, h) in person_boxes:

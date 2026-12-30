@@ -368,6 +368,8 @@ class MotionWatch:
             if self.mt.get("pt") is not None and not CFG.get("patrol") and now_ - self.mt["moved"] > 0.6:
                 self.mt["hand"] = now_                           # (patrol and following keep looking while they turn)
             self.mt["pt"] = pt_
+        if glut_turning(now_):                                   # moveeye-4: the way to the fire and back - the target jumps at once, the head
+            self.mt["hand"] = now_                               # needs a second or more: calm until it stands, not only 0.35 s after the order
         hand_ = self.mt.get("hand", 0.0)
         mv = max(self.mt["moved"], hand_)
         calm_ = 0.7 if CFG.get("sim_on") else 0.35               # the head of the simulator still turns a moment after the order
@@ -940,7 +942,10 @@ class MotionWatch:
             if nv_on:
                 frame = NIGHTVISION.apply(frame)           # night vision look (the detection keeps using the normal picture)
 
-            rain_score = self.weather.rain(gray) if CFG["rain_auto"] else 0.0
+            turn_ = glut_turning(t0, 0.35)                 # moveeye-4: the own turn is no rain (rain mode on and off changed the picture = «movement»)
+            if turn_:
+                self.mask_buf.clear()
+            rain_score = (self.weather.rain_hold(gray) if turn_ else self.weather.rain(gray)) if CFG["rain_auto"] else 0.0
             rain_mode = (rain_score > CFG["rain_threshold"]) if CFG["rain_auto"] else CFG["rain_mode"]
             if rain_mode != STATE["rain_mode"]:
                 log_event("rain", "Rain mode ON - filtering rain" if rain_mode else "Rain mode OFF")
