@@ -272,7 +272,7 @@ func _entscheiden(c: Vector3) -> Vector3:
 		_heran_ab = _zeit
 	_heran_t = _zeit
 	var selbst := str(hindernis["art"]) != "abgrund" and float(hindernis["hoehe"]) <= float(k["schafft"])
-	if _zeit - _heran_ab > (20.0 if selbst or k.has("selbst") else 6.0) or (not selbst and (an or not k.has("selbst")) and float(hindernis["abstand"]) < float(k["vorn"]) + (0.6 if _fz() else 0.15)):
+	if _zeit - _heran_ab > (20.0 if selbst or (not an and k.has("selbst")) else 6.0) or (not selbst and (an or not k.has("selbst")) and float(hindernis["abstand"]) < float(k["vorn"]) + (0.6 if _fz() else 0.15)):
 		return _stehen()
 	ziel = null
 	return c
