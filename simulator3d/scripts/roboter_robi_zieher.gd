@@ -86,6 +86,7 @@ var _haengt_t := 0.0
 var _v_mittel := 0.0
 var _seil := Vector3.ZERO              # so weit ist die Kugel noch vom Gurt weg (Ankuppeln)
 var _seil_t := 0.0
+var _seil_bild: MeshInstance3D
 var _neu := 3                          # so viele Schritte lang wird der Boden unter ihm neu gesucht
 
 
@@ -105,9 +106,39 @@ func bauen() -> void:
 	sicht = Sicht.new(m)
 	gang = Gang.new(sicht)
 	m.tree_exiting.connect(_weg)
+	_kupplung_bild()
 	if Engine.physics_ticks_per_second < TICKS:
 		Engine.physics_ticks_per_second = TICKS
 	MODELL.raum_werte(w.space_rid, float(w.groesse))
+
+
+func _kupplung_bild() -> void:
+	"""nur Bild: Bügel mit Kugelpfanne an Gurt oder Rucksack, dazu das Seil fürs Ankuppeln"""
+	var hier := Node3D.new()
+	hier.name = "kupplung"
+	hier.scale = Vector3.ONE * float(m.g)
+	(m.bodies[_teil()]["rb"] as Node3D).add_child(hier)
+	var p := _punkt()
+	var ab := -0.10 if _teil() == m.becken else -0.30          # begins inside the pelvis / the rucksack
+	var stahl: Material = w._mat(Color("#8a8d92"), 0.4, 0.5)
+	w._kasten(hier, Vector3(ab - p.x - 0.03, 0.03, 0.05), Vector3((ab + p.x + 0.03) * 0.5, p.y, 0), stahl)
+	for z in [-1.0, 1.0]:                                      # the fork on both sides of the ball
+		w._kasten(hier, Vector3(0.06, 0.03, 0.008), Vector3(p.x + 0.01, p.y, z * 0.038), stahl)
+	w._kasten(hier, Vector3(0.012, 0.03, 0.084), Vector3(p.x + 0.044, p.y, 0), stahl)
+	_seil_bild = w._zyl(w, 0.006, 1.0, Transform3D(), w._mat(Color("#ef9f27")))
+	_seil_bild.name = "seil"
+	_seil_bild.visible = false
+
+
+func _seil_zeichnen() -> void:
+	_seil_bild.visible = _seil.length() > 0.05
+	if _seil_bild.visible:
+		var a := kupplung() * float(m.g)
+		var y: Vector3 = (w._xf() * w.kup_lokal()) * float(m.g) - a
+		var q := y.normalized()
+		var x := q.cross(Vector3(0.0, 0.1, 1.0)).normalized()
+		var B := Basis(x * float(m.g), y, x.cross(q) * float(m.g))
+		_seil_bild.global_transform = Transform3D(B, a + y * 0.5)
 
 
 func _weg() -> void:
@@ -261,6 +292,7 @@ func schritt(dt: float) -> void:
 				auf = null
 				zustand = "bleibt_liegen"
 	m.step(dt / float(w.zeit()))
+	_seil_zeichnen()
 	_melden()
 
 
