@@ -1,13 +1,13 @@
-Zeit: 30.12. 14:46
-Teil: MoveEye aufräumen
+Zeit: 30.12. 15:13
+Teil: Spurlos mit Spielleiter
 Ampel: 🟡
-Prozent: 90
-Macht gerade: vier rote Tests behoben oder erklärt, zweiter Vorlauf 52762761616 läuft
-Fertig: 15:00–16:00, Unsicherheit mittel
+Prozent: 2
+Macht gerade: moveeye-4 ist fertig gemeldet, jetzt Aufbau des Spielleiters auf dem iPad
+Fertig: 20:00–23:00, Unsicherheit gross
 Assistenten: 0
-Wartet auf Besitzer: nichts
+Wartet auf Besitzer: Bilder ansehen (Pi-Fenster, moveeye-4), 3 Min., hält das Bauen nicht auf
 Problem: keines
 Modell: Opus 5.6
-Danach: Bilder zeigen, dann FERTIG an den Haupt-Chat
+Danach: Bilder vom Spiel, dann FERTIG an den Haupt-Chat
 Zusammengefasst: 1
-Freigabe: übernommen, Nr. moveeye-4
+Freigabe: übernommen, Nr. moveeye-5
