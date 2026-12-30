@@ -65,9 +65,10 @@ body.mlobby #bild,body.mlobby #bild~p:not(#info),body.mlobby h1{display:none}bod
 #ton[aria-pressed=true]{background:#1d1126;color:#fff}#ton svg{width:30px;height:30px}
 #fKn{display:flex;gap:10px;flex:none}#fKn:empty{display:none}#fKn button{min-height:64px;font-size:19px;padding:8px 20px}
 #fKn button:not(.h){background:#eadff0;color:#1d1126}
-.fz-kopf{transform-origin:60px 118px;animation:fzN 4.6s ease-in-out infinite}.fz-aug{transform-origin:60px 60px;animation:fzB 5.2s infinite}.fz-mund{transform-origin:60px 76px}
-.fz-schein{animation:fzS 3s ease-in-out infinite}.redet .fz-mund{animation:fzM .28s ease-in-out infinite alternate}.redet .fz-arm{transform-origin:82px 112px;animation:fzA .7s ease-in-out infinite alternate}
-@keyframes fzN{50%{transform:rotate(3deg)}}@keyframes fzB{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}@keyframes fzS{50%{opacity:.55}}@keyframes fzM{from{transform:scaleY(.35)}to{transform:scaleY(1.25)}}@keyframes fzA{to{transform:rotate(-22deg)}}
+.fz-kopf{transform-origin:60px 118px}.redet .fz-kopf{animation:fzN 1.6s ease-in-out infinite}.fz-aug{transform-origin:60px 60px}.blinzelt .fz-aug{transform:scaleY(.1)}      /* in Ruhe steht er still: ein altes iPad zeichnet sonst dauernd neu */
+.fz-mund{transform-origin:60px 76px}
+.redet .fz-mund{animation:fzM .28s ease-in-out infinite alternate}.redet .fz-arm{transform-origin:82px 112px;animation:fzA .7s ease-in-out infinite alternate}
+@keyframes fzN{50%{transform:rotate(3deg)}}@keyframes fzM{from{transform:scaleY(.35)}to{transform:scaleY(1.25)}}@keyframes fzA{to{transform:rotate(-22deg)}}
 #lKopf,#lPl,#lErk,#lZur,#lWei{display:none}
 body.fuehrt.mlobby #titel{max-width:1240px;min-height:100vh;min-height:100dvh;padding:14px 22px 0;display:flex;flex-direction:column}
 body.fuehrt.mlobby #lobby{flex:1;display:grid;gap:14px 26px;align-content:stretch;grid-template-columns:minmax(0,1fr)}
@@ -100,18 +101,19 @@ body.fuehrt.mlobby #info{margin:0 0 6px;text-align:center}
 #fOben,#fLeiste{display:none}
 body.fuehrt.mon #mon{display:none}body.fuehrt.mon #spiel{flex-direction:column!important;max-width:none;padding:8px 14px 10px;gap:8px}
 body.fuehrt.mon #fOben{display:flex;align-items:center;gap:14px;flex:none;font-weight:700;font-size:20px}
-#fRunde{font-size:26px;white-space:nowrap}#fZeigt{margin-left:auto;color:#ffd0d6;text-align:right;line-height:1.15}#fOben button{min-width:52px;background:var(--fl)}
-#fSpur{display:flex;gap:5px;flex-wrap:wrap}#fSpur i{font-style:normal;min-width:34px;padding:0 7px;height:36px;border-radius:9px;background:var(--tief);display:grid;place-items:center;font-size:15px;color:var(--leise);border-bottom:5px solid var(--fl)}
+#fRunde{font-size:26px;white-space:nowrap;flex:none}#fZeigt{margin-left:auto;max-width:340px;color:#ffd0d6;text-align:right;line-height:1.15}#fOben button{min-width:52px;background:var(--fl)}
+#fSpur{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,46px);gap:4px;flex:1 1 0;min-width:0}#fSpur i{font-style:normal;height:36px;border-radius:9px;background:var(--tief);display:grid;place-items:center;font-size:14px;letter-spacing:-.02em;color:var(--leise);border-bottom:5px solid var(--fl)}
 #fSpur i.aug{outline:2px solid #ff9aa6;outline-offset:-2px}#fSpur .f{border-color:var(--weg);color:#fff}#fSpur .t{border-color:var(--tram);color:#fff}#fSpur .s{border-color:var(--seil);color:#fff}#fSpur .b{border-color:var(--boot);color:#fff}#fSpur .n{border-color:#fff;color:#fff}
-body.fuehrt.mon #feld{border-radius:22px;background:var(--tief)}
+#himmel{position:absolute;inset:0;width:100%;height:100%}body.fuehrt.mon #feld{border-radius:22px;background:var(--tief)}
 #fRest{display:none}body.fuehrt.mon #fRest{display:grid;gap:6px;position:absolute;left:10px;top:10px;pointer-events:none}
 #fRest div{display:flex;align-items:center;gap:8px;background:#1d1126d9;border-radius:14px;padding:4px 12px 4px 5px;font-size:15px;font-weight:600}#fRest svg{width:36px;height:36px}#fRest span{letter-spacing:2px;color:#ffe08a}
 body.fuehrt.mon #fLeiste{display:grid;grid-template-columns:3fr 4.4fr 3fr;gap:10px;flex:none;align-items:stretch}
 #fLeiste div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 12px;align-items:center;align-content:center;background:var(--tief);border-radius:20px;padding:8px 14px;min-height:78px}
 #fLeiste svg{width:54px;height:54px;grid-row:1/3}#fLeiste small{color:var(--leise);font-size:15px;font-weight:600;align-self:end}#fLeiste b{font-size:20px;line-height:1.15;align-self:start;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-#fLeiste .jetzt{background:var(--rf);color:#1d1126}#fLeiste .jetzt svg{width:70px;height:70px;animation:plN 1.1s ease-in-out infinite}#fLeiste .jetzt small{color:#1d1126;font-size:17px}#fLeiste .jetzt b{font-size:28px}@keyframes plN{50%{transform:translateY(-6px)}}
+#fLeiste .jetzt{background:var(--rf);color:#1d1126}#fLeiste .jetzt svg{width:70px;height:70px;animation:plN .8s ease-in-out 4}#fLeiste .jetzt small{color:#1d1126;font-size:17px}#fLeiste .jetzt b{font-size:28px}@keyframes plN{50%{transform:translateY(-6px)}}
 #fLeiste .leer{opacity:.55;grid-template-columns:1fr;justify-items:center}
 body.fuehrt.mon #leiter{flex:none}body.fuehrt.mon #leiter .wer{width:clamp(62px,6.4vw,78px);margin:-8px 0 -6px}body.fuehrt.mon #blase{min-height:78px;padding:10px 18px}body.fuehrt.mon #blase p{font-size:clamp(20px,2.3vw,30px)}
+@media(max-width:1000px){body.fuehrt.mon #fOben{flex-wrap:wrap;gap:6px 12px}#fSpur{order:5;flex:1 0 100%;grid-auto-columns:minmax(0,1fr)}}
 @media(max-width:700px){body.fuehrt.mon #fLeiste{grid-template-columns:1fr 1fr}#fLeiste .jetzt{grid-column:1/3;order:-1}#lPl,body.fuehrt.mlobby #rollen{grid-template-columns:1fr 1fr!important}#fSpur{display:none}#blase{flex-wrap:wrap}#fRest span{letter-spacing:0}}
 @media(max-height:700px){#fLeiste div{min-height:62px}#fLeiste .jetzt svg{width:54px;height:54px}body.fuehrt.mlobby #lQr{width:min(44vh,440px)}#lPl div{min-height:118px}#lPl svg{width:60px;height:60px}}
 /* gezeichnete Szenen: Fund, Flucht, Schluss */
@@ -209,7 +211,7 @@ body.mon #mon{display:flex;flex-direction:column;gap:12px;flex:none;padding:14px
   <div aria-live="polite"><p id="frage"></p><p id="hinweis"></p><div id="vorschau" hidden></div><p id="rat" hidden></p></div></div>
  <div id="fOben"><span id="fRunde"></span><div id="fSpur" role="img" aria-label="Spur des Agenten"></div><span id="fZeigt"></span><button id="menue3" aria-label="Menü">☰</button></div>
  <div id="mon"><div class="z"><span id="mRunde"></span><button id="menue2" aria-label="Menü">☰</button></div><p id="mFrage" aria-live="polite"></p><p id="mHin"></p><div id="mJ"></div><div id="mSpur"></div><div id="mKn"></div></div>
- <div id="feld"><canvas id="karte" role="img" aria-label="Stadtkarte"></canvas><p id="tip" hidden>Ziehen dreht die Karte, zwei Finger zoomen</p><button id="ganz" hidden></button><button id="zurueck" hidden aria-label="Ansicht zurücksetzen">⟲</button><div id="liste" class="vor"></div><div id="fRest"></div><button id="szene" hidden aria-label="Weiter"></button></div>
+ <div id="feld"><canvas id="himmel" hidden aria-hidden="true"></canvas><canvas id="karte" role="img" aria-label="Stadtkarte"></canvas><p id="tip" hidden>Ziehen dreht die Karte, zwei Finger zoomen</p><button id="ganz" hidden></button><button id="zurueck" hidden aria-label="Ansicht zurücksetzen">⟲</button><div id="liste" class="vor"></div><div id="fRest"></div><button id="szene" hidden aria-label="Weiter"></button></div>
  <div id="fLeiste"></div>
  <div id="leg"></div>
  <div id="kn"></div>
@@ -246,7 +248,7 @@ body.mon #mon{display:flex;flex-direction:column;gap:12px;flex:none;padding:14px
  "kann0": "Spürhund, möchtest du jetzt schnuppern?",
  "kann1": "Funkerin, möchtest du jetzt horchen?",
  "kann2": "Wächter, möchtest du jetzt einen Weg sperren?",
- "wegf": "Der Agent ging zu Fuss.",
+ "wegf": "Der Agent ist zu Fuss gegangen.",
  "wegt": "Der Agent fuhr mit dem Tram.",
  "wegs": "Der Agent nahm die Seilbahn.",
  "wegb": "Der Agent nahm das Kanalboot.",
@@ -762,7 +764,7 @@ function karteMalen() {                  // Szene aus dem Zustand
   const nx = ZEIGT.find(r => r > P.via.length), e = document.createElement("span"); e.textContent = nx ? (rolle === "agent" ? "Sichtbar in Runde " : "Er zeigt sich in Runde ") + nx : ""; L1.append(e);
 }
 function zeichne(t) {
-  mass(); const s = szene, m = massS; cx.setTransform(dpr, 0, 0, dpr, 0, 0); const fein = fuehrt() && !ruhig; if (fein) cx.drawImage(himmel(), 0, 0, cw, ch); else { cx.fillStyle = "#2a1a35"; cx.fillRect(0, 0, cw, ch); } cx.lineCap = cx.lineJoin = "round";
+  mass(); const s = szene, m = massS; cx.setTransform(dpr, 0, 0, dpr, 0, 0); const fein = fuehrt() && !ruhig; $("#himmel").hidden = !fein; if (fein) { himmel(); cx.clearRect(0, 0, cw, ch); } else { cx.fillStyle = "#2a1a35"; cx.fillRect(0, 0, cw, ch); } cx.lineCap = cx.lineJoin = "round";
   const E = [[-3, -3], [MASS[0] + 3, -3], [MASS[0] + 3, MASS[1] + 3], [-3, MASS[1] + 3]]; if (hf > .3) E.forEach((A, i) => { const B = E[(i + 1) % 4]; if ([[0, -1], [1, 0], [0, 1], [-1, 0]][i].reduce((q, w, j) => q + w * (j ? ca : sa), 0) > 0) flaeche([P3(...A), P3(...B), P3(...B, -9), P3(...A, -9)], "#1d1126"); });
   flaeche(E.map(q => P3(...q)), "#37254a"); VIERTEL.forEach(([, a, b, c, d, f]) => flaeche([P3(a, b), P3(c, b), P3(c, d), P3(a, d)], f)); if (fein) zug(FLUSS.map(q => P3(...q)), "#1d3f52", 27); zug(FLUSS.map(q => P3(...q)), "#276377", 20); if (!ruhig) { cx.lineDashOffset = still() ? 0 : -t / 90 * m; cx.lineCap = "butt"; zug(FLUSS.map(q => P3(...q)), "#3a8397", 2, [10, 22]); cx.lineDashOffset = 0; cx.lineCap = "round"; }
   KAN.forEach((k, i) => { if (k.v !== "b" && k.v !== "s") kante(i, k.v === "t" ? "#5f6f63" : "#5d4670", 2.2); }); const seile = KAN.map((k, i) => k.v === "s" ? i : -1).filter(i => i >= 0);
@@ -953,6 +955,7 @@ function weiterReden() {
 }
 function leiterNeu() { rede = []; redeBis = 0; jetztSatz = null; zuletzt = vorF = null; lobbyS = 1; plaetze = []; lernt = false; gewarnt = ""; empfang.war = ""; tonMalen(); }
 const mitName = (i, k) => { const n = P.na[i], r = i === 3 ? "Agent" : JAEGER[i][0]; return n ? SATZ[k].replace(r, r + " " + n) : SATZ[k]; };
+setInterval(() => { if (document.hidden || !fuehrt() || still()) return; const l = $("#leiter"); l.classList.add("blinzelt"); setTimeout(() => l.classList.remove("blinzelt"), 130); }, 4700);
 /* ---- Empfang: Anmelden, Rollen, Los ---- */
 function empfang() {
   const Lt = $("#leiter"); if (Lt.parentNode !== $("#lobby")) $("#lKopf").after(Lt); Lt.hidden = false; $("#fKn").textContent = ""; vorF = null; zuletzt = null; szeneZu();
@@ -1019,9 +1022,9 @@ function zeigeSzene(k) { if (still() || !SZENE[k]) return; const [t, svg] = SZEN
 $("#szene").onclick = szeneZu;
 /* ---- schönere Stadt auf dem grossen Bildschirm: Himmel, Laternenlicht, Bäume am Kanal ---- */
 function himmel() {
-  const k = cw + "x" + ch; if (himmel.k === k) return himmel.b; const c = document.createElement("canvas"), x = c.getContext("2d"); c.width = Math.max(1, Math.round(cw)); c.height = Math.max(1, Math.round(ch));
+  const k = cw + "x" + ch; if (himmel.k === k) return; const c = $("#himmel"), x = c.getContext("2d"); c.width = Math.max(1, Math.round(cw)); c.height = Math.max(1, Math.round(ch));
   const g = x.createLinearGradient(0, 0, 0, ch); g.addColorStop(0, "#1b1030"); g.addColorStop(.55, "#3a2048"); g.addColorStop(1, "#6b3658"); x.fillStyle = g; x.fillRect(0, 0, cw, ch); x.fillStyle = "#fff6fb"; for (let i = 0; i < 90; i++) { x.globalAlpha = .25 + i % 5 * .13; x.beginPath(); x.arc(i * 211.7 % cw, i * 97.3 % (ch * .8), .7 + i % 3 * .5, 0, 7); x.fill(); }
-  x.globalAlpha = 1; const mx = cw * .92, my = ch * .16, r = Math.min(cw, ch) * .055, h = x.createRadialGradient(mx, my, r * .6, mx, my, r * 4); h.addColorStop(0, "#ffe3a388"); h.addColorStop(1, "#ffe3a300"); x.fillStyle = h; x.fillRect(mx - r * 4, my - r * 4, r * 8, r * 8); x.fillStyle = "#ffe3a3"; x.beginPath(); x.arc(mx, my, r, 0, 7); x.fill(); himmel.k = k; return himmel.b = c;
+  x.globalAlpha = 1; const mx = cw * .92, my = ch * .16, r = Math.min(cw, ch) * .055, h = x.createRadialGradient(mx, my, r * .6, mx, my, r * 4); h.addColorStop(0, "#ffe3a388"); h.addColorStop(1, "#ffe3a300"); x.fillStyle = h; x.fillRect(mx - r * 4, my - r * 4, r * 8, r * 8); x.fillStyle = "#ffe3a3"; x.beginPath(); x.arc(mx, my, r, 0, 7); x.fill(); himmel.k = k;
 }
 function lichter() { if (lichter.b) return lichter.b; const c = document.createElement("canvas"), x = c.getContext("2d"); c.width = c.height = 64; const g = x.createRadialGradient(32, 32, 2, 32, 32, 32); g.addColorStop(0, "#ffcf7a5c"); g.addColorStop(.5, "#ffb4541f"); g.addColorStop(1, "#ffb45400"); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return lichter.b = c; }
 function baeumeDazu() {
