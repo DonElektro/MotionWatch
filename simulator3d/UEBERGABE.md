@@ -16,6 +16,8 @@ Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weite
 ## NEU, noch ohne Nummer (wip-sim-bild, 30.12.2026; Nr. sim-75): Bild für MoveEye ohne Bedienfeld
 - `padview.gd overlay_rects()` zählte die Farbstimmung (`farbstimmung.gd`, Ebene −50, Fläche über das ganze Fenster) als Fenster, darum kam mit `dock=1` das ganze Fenster samt Bedienfeld ins Bild. Nur ausserhalb von Lite.
   Ebenen unter −20 zählen nicht mehr. Im Bild für MoveEye fehlt dafür die Farbstimmung. Test: `padview_bild_test`.
+- **Nr. sim-79:** Mit `dock=1` fehlen neu auch Leiste unten samt Menüs, kleine Karte, «Gerät (LED und Tasten)» (`padview.gd chrome()`) und Hinweis-Kästchen (Meta `nur_fenster` am Kästchen: `toolbar.gd`,
+  `entdecken.gd`, `mehr.gd`, `spacemouse.gd`). Ein Tipp dorthin im Bild drückt nichts (`main_kamera.gd _hidden_chrome`). Karten, Fragen und geöffnete Fenster bleiben. Neue Kästchen brauchen die Meta.
 
 ## NEU, noch ohne Nummer (wip-sim-start2, 30.12.2026; Nr. sim-70): Startbildschirm «Zwei Welten»
 - `gamen_start.gd` und `shaders/startbild.gdshader`: zwei schräg geteilte Hälften, jede ist ganz ein Knopf (`_has_point`), die mit dem Fokus ist grösser und heller. Kommt bei jedem Start (`gamen.gd beginnen()`),

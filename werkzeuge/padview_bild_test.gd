@@ -56,7 +56,18 @@ func _lauf() -> void:
 		ok(sz + ": Bedienfeld offen, Bild wird zusammengesetzt", main.ui_root.is_visible_in_tree() and main.padview.dock_compose())
 		var tr := _treffer()
 		ok(sz + ": nichts vom Bedienfeld im Bild", tr.is_empty(), tr)
-		ok(sz + ": die Leiste unten bleibt im Bild", main.padview.overlay_rects().any(func(r): return (r as Rect2).encloses(main.toolbar.get_global_rect())))
+		var teile := {"Leiste unten": main.toolbar, "kleine Karte": main.minimap, "Gerät (LED und Tasten)": main.statusled.tile, "Hinweis der Leiste": main.toolbar._hint}
+		for n in teile:                                    # (Nr. sim-79) offen am Fenster, nicht im Bild
+			var c: Control = teile[n]
+			var war := c.visible
+			c.visible = true
+			if c.size.x < 20.0 or c.size.y < 20.0:
+				c.size = Vector2(120, 60)
+			await process_frame
+			c.visible = true
+			var mitte := c.get_global_rect().get_center()
+			ok("%s: «%s» ist nicht im Bild" % [sz, n], c.is_visible_in_tree() and not main.padview.overlay_rects().any(func(r): return (r as Rect2).has_point(mitte)), [c.get_global_rect(), c.is_visible_in_tree(), main.padview.overlay_rects()])
+			c.visible = war
 	var l := CanvasLayer.new()                             # Farbstimmung nachgestellt: Fläche über das ganze Fenster unter den Knöpfen
 	l.layer = -50
 	var c := ColorRect.new()
@@ -67,6 +78,23 @@ func _lauf() -> void:
 	await warte(1.3)
 	ok("eine Ebene unter den Knöpfen zählt nicht als Fenster", _treffer().is_empty(), _treffer())
 	l.queue_free()
+	var kl := CanvasLayer.new()                            # eine Karte einer Geschichte (eigene Ebene) bleibt, ein Hinweis-Kästchen daneben nicht
+	kl.layer = 60
+	main.add_child(kl)
+	var karte := Panel.new()
+	karte.position = Vector2(200, 200)
+	karte.size = Vector2(300, 160)
+	kl.add_child(karte)
+	var hin := Panel.new()
+	hin.position = Vector2(200, 420)
+	hin.size = Vector2(200, 60)
+	hin.set_meta("nur_fenster", true)
+	kl.add_child(hin)
+	await warte(1.3)
+	var re: Array = main.padview.overlay_rects()
+	ok("eine Karte bleibt im Bild", re.any(func(r): return (r as Rect2).encloses(karte.get_global_rect())), re)
+	ok("ein Hinweis-Kästchen nicht", not re.any(func(r): return (r as Rect2).has_point(hin.get_global_rect().get_center())), re)
+	kl.queue_free()
 	if errs.is_empty():
 		print("Padview-Bild-Test OK")
 	else:
