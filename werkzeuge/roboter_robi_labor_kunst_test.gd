@@ -5,6 +5,7 @@ extends "roboter_robi_labor_test.gd"
 ##   · Knöpfe, Tasten (C Rolle, T Salto) und Controller (Back, L3); keine Taste ist doppelt belegt
 ##   · Salto ohne Power-Mode, andere Schwerkraft, Wand: er beginnt nicht und sagt warum; aus dem Gehen und Rennen hält er zuerst an
 ##   · Abbruch mitten drin (Neu aufstellen, Stopp, Power-Mode, Grösse, Festhalten, anderes Modell): die Antriebe sind danach nie gedrosselt
+##   · dasselbe beim Aufstehen im Power-Mode (auch dort sind sie gedrosselt)
 ##   · ein absichtlich verpatzter Sprung und ein verpatzter Salto: er fällt und steht selbst wieder auf (Schalter aus: er bleibt liegen)
 ##   cd simulator3d && <godot> --headless --fixed-fps 120 --path . -s "$PWD/../werkzeuge/roboter_robi_labor_kunst_test.gd" [-- --nur Abbruch]
 ## Ende: «RoboterRobiLaborKunst-Test OK» oder «SCRIPT ERROR: RoboterRobiLaborKunst-Test: …» (Exit-Code 0 / 1).
@@ -19,6 +20,7 @@ func _plan() -> void:
 	_plan_kunst()
 	_plan_nein()
 	_plan_abbruch()
+	_plan_auf_abbruch()
 	_plan_verpatzt()
 	_plan_gross()
 	dran("Quote", 0.1, func(): pass, func(): check("die meisten Kunststücke kommen ohne Aufstehen auf die Füsse", direkt.count(true) >= ceili(direkt.size() * 0.75), "%d von %d" % [direkt.count(true), direkt.size()]))
@@ -223,6 +225,29 @@ func _plan_abbruch() -> void:
 		b.step(1.0 / 120.0)
 		merk["normal"] = antriebe_normal()
 		lab.control({"do": "hold", "on": false}), false)
+
+
+func _plan_auf_abbruch() -> void:
+	"""getting up in the Power-Mode also slows the drives down: broken off there they must be free again too"""
+	for q in [["Neu aufstellen", func(): lab.steu.aktion("neu")], ["Grösse 2 ×", func(): lab.control({"do": "groesse", "value": 2.0})], ["Power-Mode aus", func(): power(false)]]:
+		dran("Aufstehen, Abbruch " + q[0], 60.0, func():
+			neu()
+			power(true)
+			b.selbst_auf = true
+			lab.control({"do": "stoss", "von": "links", "kraft": 200.0}), func():
+			check("Aufstehen im Power-Mode, Abbruch «%s»: Antriebe wieder normal, er steht" % q[0], merk.get("leise", false) and merk.get("normal", false) and steht() and antriebe_normal(), "%s, %.0f s, %s" % [str(merk), jt, str(b.werte())])
+			if not is_equal_approx(m.g, 1.0):
+				lab.control({"do": "groesse", "value": 1.0})
+			power(false), func(_dt):
+			if merk.has("los"):
+				merk["normal"] = merk.get("normal", true) and antriebe_normal() if merk.get("n", 0) > 0 else true
+				merk["n"] = 1
+				if jt > float(merk["los"]) + 1.5 and fertig():
+					job["dauer"] = minf(float(job["dauer"]), jt)
+			elif b.zustand == "steht_auf" and not antriebe_normal() and b._auf.t > 0.3:
+				merk["leise"] = true
+				merk["los"] = jt
+				q[1].call())
 
 
 func _plan_verpatzt() -> void:

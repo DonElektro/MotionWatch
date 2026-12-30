@@ -195,18 +195,21 @@ func _plan() -> void:
 			merk["lag"] = true
 		if merk.has("lag") and b.zustand == "" and str(b.b.phase) == "stand" and b._ruhe > 100.5:
 			job["dauer"] = minf(float(job["dauer"]), jt))
-	dran("Sturz bei 2 ×", 100.0, func():
-		lab.control({"do": "groesse", "value": 2.0})
-		b.selbst_auf = true, func():
-		check("2 ×: steht nach dem Sturz selbst wieder auf", merk.has("lag") and steht(), "%.0f s, %s" % [jt, str(b.werte())])
-		lab.control({"do": "groesse", "value": 1.0}), func(_dt):
-		if jt > 0.5 and not merk.has("s"):
-			merk["s"] = true
-			lab.control({"do": "stoss", "von": "links", "kraft": 200.0})
-		if b.zustand != "":
-			merk["lag"] = true
-		if merk.has("lag") and b.zustand == "" and str(b.b.phase) == "stand" and b._ruhe > 100.5:
-			job["dauer"] = minf(float(job["dauer"]), jt))
+	# 4 ×: from the front, sideways he would fall over the edge of the floor (20 m, he is 7 m tall)
+	for g in [2.0, 4.0]:
+		dran("Sturz bei %d ×" % int(g), 70.0 * sqrt(g), func():
+			lab.control({"do": "groesse", "value": g})
+			b.selbst_auf = true, func():
+			check("%d ×: steht nach dem Sturz selbst wieder auf" % int(g), merk.has("lag") and steht() and m.gesetzt == int(merk.get("g", -1)), "%.0f s, %s" % [jt, str(b.werte())])
+			lab.control({"do": "groesse", "value": 1.0}), func(_dt):
+			if jt > 0.5 and not merk.has("s"):
+				merk["s"] = true
+				merk["g"] = m.gesetzt                       # (nobody may put him back upright)
+				lab.control({"do": "stoss", "von": "links" if g < 3.0 else "vorne", "kraft": 200.0})
+			if b.zustand != "":
+				merk["lag"] = true
+			if merk.has("lag") and b.zustand == "" and str(b.b.phase) == "stand" and b._ruhe > 100.5:
+				job["dauer"] = minf(float(job["dauer"]), jt))
 	for v in ["kp", "8", "k6", "q4", "wagen", "k4"]:
 		dran("Wechsel " + v, 1.0, func(): lab.control({"variante": v}), func():
 			holen()
