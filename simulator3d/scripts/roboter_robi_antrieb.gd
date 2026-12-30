@@ -281,6 +281,7 @@ func _ohne_modul() -> void:
 		_akt.ende()
 	_akt = null
 	_akt_name = ""
+	_auf = null                                                # (it lets go of the drives when it disappears: Power-Mode)
 	_vor = ""
 	_sperre = {}
 	_auto_t = 0.0

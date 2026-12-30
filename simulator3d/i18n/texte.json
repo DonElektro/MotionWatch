@@ -70230,5 +70230,33 @@
   "it": "Prima deve stare fermo",
   "rm": "L’emprim sto el star ruassaivel",
   "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "schiebt sich weg": {
+  "en": "pushing himself away",
+  "fr": "se dégage en rampant",
+  "it": "si sposta strisciando",
+  "rm": "sa stuscha davent",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "dreht sich von der Kante weg": {
+  "en": "turning away from the edge",
+  "fr": "se détourne du bord",
+  "it": "si gira via dal bordo",
+  "rm": "sa volva davent da l’ur",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "drückt sich weg": {
+  "en": "pushing off",
+  "fr": "se repousse",
+  "it": "si spinge via",
+  "rm": "sa chatscha davent",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "dreht sich auf den Rücken": {
+  "en": "rolling onto his back",
+  "fr": "se tourne sur le dos",
+  "it": "si gira sulla schiena",
+  "rm": "sa volva sin il dies",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
  }
 }

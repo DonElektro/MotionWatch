@@ -11,7 +11,7 @@ extends RefCounted
 ##                   Stand (gleiche Rechnung wie roboter_robi_bewegung.gd), der Schwerpunkt steigt langsam auf Stehhöhe
 ##   «schiebt sich weg», «dreht sich von der Kante weg»: ist der Platz, den er zum Aufstehen braucht (rund 1.9 × 0.7 m), keine Ebene,
 ##                   sucht er in einer Höhenkarte (m.strahl) den günstigsten Platz und kriecht dorthin, vorwärts oder rückwärts, oder
-##                   dreht sich (_zug, FOLGEN kriechen / kriechen_rueck / drehen). Bringt ein Zug nichts, kommt ein anderer.
+##                   dreht sich (_zug_beginne, _zug_weiter, FOLGEN kriechen / kriechen_rueck / drehen). Bringt ein Zug nichts, kommt ein anderer.
 ##   «drückt sich weg», «dreht sich auf den Rücken»: steht vor dem Bauch eine Wand (oder ging es so schon schief), drückt er sich
 ##                   aus der Seitenlage auf den Rücken und rollt auf die freie Seite (FOLGE zurueck)
 ##   Gemessen 30.12.2026 mit je 120 zufälligen Stürzen (80–120 N·s; roboter_robi_suchlauf.gd n=40, saat 1, 77 und 555), vorher -> jetzt:
@@ -39,6 +39,7 @@ const KARTE_B := KARTE_N * 2 + 1
 const PLATZ_X := 13                    # Länge des Platzes (× 15 cm), Breite 72 cm
 const PLATZ_MITTE := -0.10             # m: seine Mitte vor dem Becken
 const GRAD_RUNDE := 22.0               # ° je Runde «dreht sich»
+const JE_SCHRITT := 6                  # so viele Plätze prüft er je Physik-Schritt (sonst ruckelt es), rund 0.2 s im Ganzen
 const WEG_RUNDE := 0.42                # m je Runde «schiebt sich weg»
 const FOLGEN := {
 	"ruecken": [
@@ -105,7 +106,7 @@ var gescheitert := false
 var phase := ""
 var versuch := 0
 var lage_start := ""                   # erkannte Lage beim letzten Versuch
-var art := ""                          # schutz | folge | richten
+var art := ""                          # schutz | suche | folge | richten
 var folgen := FOLGEN                   # austauschbar für den Suchlauf
 var folge: Array = []
 var ist_bauch := false
@@ -120,6 +121,10 @@ var zug_x := Vector3.ZERO
 var zug_p := Vector3.ZERO
 var zug_hin := Vector3.ZERO            # dorthin will er
 var gesperrt := ""
+var offen: Array = []                  # [Richtung i, Weg k]: Plätze, die er noch prüfen muss (_zug_weiter)
+var zug_w := 1e9                       # der beste bisher
+var zug_neu := ""
+var zug_neu_hin := Vector3.ZERO
 var nutzlos := 0
 var k_ort := Vector2i.ZERO
 var k_mitte := 0.0
@@ -189,6 +194,8 @@ func step(dt: float) -> void:
 			ruhig = ruhig + dt if m.com_tempo().length() < 0.12 else 0.0
 			if (ruhig > 0.25 and t > 0.5) or t > 3.0:
 				_beginne()
+		"suche":
+			_zug_weiter()
 		"folge":
 			_folge()
 		"richten":
@@ -306,17 +313,32 @@ func _starte_folge(welche: String) -> void:
 		runden += 1
 	elif ist_bauch:
 		_miss_hang()
-		var zug := _zug()
-		if zug != "":
-			welche = zug
-			ist_bauch = false
-			runden += 1
-			meldungen.append("%s%s %.0f" % ["rü" if zug == "kriechen_rueck" else zug.left(2), "+" if richt > 0 else "-", kante * 1000.0])
-		elif kante < grenze and _muss_drehen():
-			welche = "drehen"
-			ist_bauch = false
-			runden += 1
-			richt = 1 if hang.y > 0.0 else -1
+		if _zug_beginne():
+			art = "suche"                                      # (he lies still while he looks for a better place)
+		else:
+			_nach_zug("")
+		return
+	_folge_los(welche)
+
+
+func _nach_zug(zug: String) -> void:
+	"""on his front, the place is known: get up here («») or first the move away from the edge"""
+	art = "folge"
+	var welche := "bauch"
+	if zug != "":
+		welche = zug
+		ist_bauch = false
+		runden += 1
+		meldungen.append("%s%s %.0f" % ["rk" if zug == "kriechen_rueck" else zug.left(2), "+" if richt > 0 else "-", kante * 1000.0])
+	elif kante < grenze and _muss_drehen():
+		welche = "drehen"
+		ist_bauch = false
+		runden += 1
+		richt = 1 if hang.y > 0.0 else -1
+	_folge_los(welche)
+
+
+func _folge_los(welche: String) -> void:
 	folge = _fuer_hang() if ist_bauch else folgen[welche]
 	if welche == "drehen" and kante >= grenze:
 		folge = folge.map(func(q): return ["dreht sich von der Kante weg"] + (q as Array).slice(1))
@@ -412,48 +434,63 @@ func _platz(p: Vector3, x: Vector3) -> Vector3:
 	return Vector3(sqrt(r / k), sx, sz)
 
 
-func _zug() -> String:
-	"""next move away from an edge: «» = get up here, «drehen» (richt = side) or «kriechen» (forwards) or «kriechen_rueck»"""
+func _zug_beginne() -> bool:
+	"""is there enough even ground here? false = yes (or nothing helps): get up here; true = _zug_weiter() looks for the next move"""
 	var x := flach(m.frame_of(m.rumpf).basis.y).normalized()
 	var p: Vector3 = m.frame_of(m.becken).origin
 	_karte()
 	kante = _platz(p, x).x
 	grenze = KANTE / (1.0 + minf(fehl, 2.0))
 	if kante < grenze or runden >= RUNDEN_KANTE:
-		return ""
+		return false
 	# hat der letzte Zug nichts gebracht (er hängt fest), kommt jetzt der andere
 	if zug_alt != "":
 		gesperrt = "" if (rad_to_deg(x.angle_to(zug_x)) > 14.0 if zug_alt == "drehen" else flach(p - zug_p).length() > 0.15) else zug_alt
 		nutzlos += int(gesperrt != "")
 		if nutzlos > 2:                                        # kommt nicht vom Fleck: es hier versuchen
-			return ""
+			return false
 	zug_x = x
 	zug_p = p
-	var best := 1e9
-	var zug := ""
-	var hin := Vector3.ZERO
+	zug_w = 1e9
+	zug_neu = ""
+	zug_neu_hin = Vector3.ZERO
+	offen = []
 	for i in range(-6, 7):
-		var y := x.rotated(Vector3.UP, i * PI / 6.0)
 		for k in range(-8 if i == 0 else 0, 9):                # k < 0: rückwärts, zu den Füssen hin
-			var art_k := "drehen" if i != 0 else ("kriechen" if k > 0 else ("kriechen_rueck" if k < 0 else ""))
-			if gesperrt != "" and (art_k == gesperrt or art_k == ""):
-				continue
-			var wohin := -y if k < 0 else y
-			var q := _platz(p + y * k * 0.21, y)
-			var schief := 0.0
-			if Vector2(q.y, q.z).length() > 0.09:              # Hang: Kopf lieber hangaufwärts
-				schief = absf(atan2(q.z, q.y)) / PI
-			var w := minf(q.x / grenze, 4.0) * 12.0 + schief * 10.0 + absf(i) * 30.0 / GRAD_RUNDE * 2.1 + absf(k) * 0.21 / WEG_RUNDE * 2.9
-			if zug_alt != "" and wohin.dot(zug_hin) < 0.75:         # nicht hin und her: beim gewählten Weg bleiben
-				w += 12.0
-			if w < best:
-				best = w
-				hin = wohin
-				zug = art_k
-				richt = -1 if i > 0 else 1
-	zug_alt = zug
-	zug_hin = hin
-	return zug
+			var art_k := _art_zug(i, k)
+			if gesperrt == "" or art_k != gesperrt and art_k != "":
+				offen.append([i, k])
+	return true
+
+
+func _art_zug(i: int, k: int) -> String:
+	return "drehen" if i != 0 else ("kriechen" if k > 0 else ("kriechen_rueck" if k < 0 else ""))
+
+
+func _zug_weiter() -> void:
+	"""looks at the next few places; when all are done he makes the best move: «» = get up here, «drehen» (richt = side), «kriechen», «kriechen_rueck»"""
+	for q0 in offen.slice(0, JE_SCHRITT):
+		var i: int = q0[0]
+		var k: int = q0[1]
+		var y := zug_x.rotated(Vector3.UP, i * PI / 6.0)
+		var wohin := -y if k < 0 else y
+		var q := _platz(zug_p + y * k * 0.21, y)
+		var schief := 0.0
+		if Vector2(q.y, q.z).length() > 0.09:                  # Hang: Kopf lieber hangaufwärts
+			schief = absf(atan2(q.z, q.y)) / PI
+		var w := minf(q.x / grenze, 4.0) * 12.0 + schief * 10.0 + absf(i) * 30.0 / GRAD_RUNDE * 2.1 + absf(k) * 0.21 / WEG_RUNDE * 2.9
+		if zug_alt != "" and wohin.dot(zug_hin) < 0.75:        # nicht hin und her: beim gewählten Weg bleiben
+			w += 12.0
+		if w < zug_w:
+			zug_w = w
+			zug_neu_hin = wohin
+			zug_neu = _art_zug(i, k)
+			richt = -1 if i > 0 else 1
+	offen = offen.slice(JE_SCHRITT)
+	if offen.is_empty():
+		zug_alt = zug_neu
+		zug_hin = zug_neu_hin
+		_nach_zug(zug_neu)
 
 
 func _fuer_hang() -> Array:

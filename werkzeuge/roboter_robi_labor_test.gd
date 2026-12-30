@@ -306,7 +306,7 @@ func _check_bau() -> void:
 	var tx: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://i18n/texte.json"))
 	var soll := RS.AKTIONEN.map(func(a): return a[1]) + RS.GELENKE.map(func(a): return a[1]) + RS.MITTE.map(func(a): return a[1]) + RS.STOESSE.map(func(a): return a[1]) \
 			+ RS.MODELL.FORM_R.map(func(a): return a[1]) + RS.MODELL.PHYSIK_R.map(func(a): return a[1]) + RS.ANTRIEB.ABLAEUFE_R.map(func(a): return a[1]) + RS.ANTRIEB.GAENGE_R.map(func(a): return a[1]) + RS.ANTRIEB.KUNST_R.map(func(a): return a[1]) \
-			+ [RS.TITEL, RS.FUSS, RS.TASTEN_TEXT, "Springt", "Rennt", "Gleichgewicht", "Kopf und Kamera", "Arme", "Beine", "Robi (Zweibeiner)"]
+			+ [RS.TITEL, RS.FUSS, RS.TASTEN_TEXT, "Springt", "Rennt", "dreht sich von der Kante weg", "Gleichgewicht", "Kopf und Kamera", "Arme", "Beine", "Robi (Zweibeiner)"]
 	var re := RegEx.new()
 	re.compile("T\\.t\\(\"((?:[^\"\\\\]|\\\\.)*)\"")
 	for f in ["roboter_robi_seiten.gd", "roboter_robi_antrieb.gd"]:
