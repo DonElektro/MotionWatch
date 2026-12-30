@@ -29,3 +29,12 @@ v7 Beta-3: Der Bandhaken der Regenhaube erreicht gerechnet die nötige Festigkei
 
 ## 8 · 30.12.2026, 01:11 · FREIGABE
 Der Besitzer hat die Lösung für den Bandhaken hier freigegeben, der Wortlaut liegt im Fach der Zentrale. Bitte Nummer vergeben. Nr. 7 ist damit erledigt, der Hinweis zur Release-Nummer gilt weiter.
+
+## 9 · 30.12.2026, 02:47 · FERTIG
+Nr. gehaeuse-3 und gehaeuse-4: v7 Beta-3. Zweig `gehaeuse-beta3`, Commit 3a513bf4, enthält auch gehaeuse-2. Druckteile, ZIP (28 STL), 3D-Modell, Listen und Anleitung in fünf Sprachen, v6 unverändert.
+**Geprüft:** ganze Prüfung von `beta7_pruefen.py` gelaufen, neu gemeldet nur PAM8403 gegen Unterteil 19,2 mm³ (vereinfachtes Platinenmodell), 8 alte Fehler behoben, alle STL geschlossen und im Bauraum. Festigkeit gerechnet, Lasten geschätzt.
+**Ungeprüft:** Druck, Slicer, Werkstatt im Simulator und auf der Webseite, GitHub-Prüfung. `--pruefen` meldet nur `quelle/639vg`, dafür braucht es `--daten`.
+**Vor dem Veröffentlichen:** 1. neue Nummer (`geh7-beta-3` gibt es schon), dann `--pin` und `--daten`. MoveEye leitet den Namen aus der Nummer ab, die Texte sagen «Beta-3». 2. Knöpfe und Farbteile wie in Nr. 5. Der Besitzer hat die Bilder noch nicht bestätigt.
+
+## 10 · 30.12.2026, 02:47 · ÜBERGABE BEREIT
+`gehaeuse/UEBERGABE.md`, Hilfsdateien in `gehaeuse/dateien/`. Ich beginne nichts Neues und beantworte Rückfragen.
