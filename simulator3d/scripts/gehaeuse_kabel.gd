@@ -104,6 +104,15 @@ func zeige(an: bool) -> void:
 			mi.visible = an
 
 
+func sichtbar() -> bool:
+	return is_instance_valid(schlaufe) and schlaufe.visible
+
+
+static func ersetzt() -> Array:
+	"""die starren Kabel-Teile des Modells, an deren Stelle diese hier treten"""
+	return daten().get("ersetzt", [])
+
+
 func weg() -> void:
 	for mi in [schlaufe, kopf]:
 		if is_instance_valid(mi):

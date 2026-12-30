@@ -95,6 +95,9 @@ var wmod: Node3D                               # sim-echte-kamera: Weitwinkel-Mo
 var lamp: Node3D                               # gaeste-licht: Drehpunkt der Lampen (kippt wie main.head_pitch)
 var _light_home := {}                          # gaeste-licht: wo die Lichter ohne Gehäuse hängen {name: [parent, position]}
 var G7 := {}                                   # sim-v7-geraet: geraet_v7.json
+const KABEL = preload("res://scripts/gehaeuse_kabel.gd")
+var kabel_an := true                           # gehaeuse-5 (Besitzer 30.12.2026): Kabel am Kopf, biegen sich mit (gespeichert, ab Werk an)
+var kabel = null                               # gehaeuse_kabel.gd; nur am ersten Gerät und nicht bei «Lite»
 var regen := false                             # Regenhaube 42 + U-Teil 45 + Gummiband am Gerät (gespeichert, ab Werk aus)
 var led_pos := LED_POS                         # Status-LED (v7: auf dem Diffusor 14 am Deckel des Lampenhalters)
 
@@ -105,6 +108,8 @@ func _ready() -> void:
 		on = bool(d["on"])
 	if typeof(d) == TYPE_DICTIONARY and d.has("regen"):
 		regen = bool(d["regen"])
+	if typeof(d) == TYPE_DICTIONARY and d.has("kabel"):
+		kabel_an = bool(d["kabel"])
 	call_deferred("build")
 
 
@@ -196,6 +201,10 @@ func build() -> void:
 				(mi as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	lists = L
 	tris = int(L["tris"])
+	if not lite:                                   # bis LOD_M wie die feinen Teile; «verschiebung» wie load_v7
+		kabel = KABEL.new()
+		if not kabel.bau(_base, pan, v3(G7.get("verschiebung"), Vector3.ZERO), CASE_LAYER, LOD_M):
+			kabel = null
 	led_pos = v3(G7.get("status_led"), LED_POS)
 	lamp = null                                    # v7: die Lampen sitzen im Lampenhalter am Kopf (Gruppe tilt) und kippen mit
 	ok = true
@@ -351,10 +360,16 @@ func set_regen(v: bool) -> void:
 	apply()
 
 
+func set_kabel(v: bool) -> void:
+	kabel_an = v
+	_save()
+	apply()
+
+
 func _save() -> void:
 	var f := FileAccess.open(FILE, FileAccess.WRITE)
 	if f != null:
-		f.store_string(JSON.stringify({"on": on, "regen": regen}))
+		f.store_string(JSON.stringify({"on": on, "regen": regen, "kabel": kabel_an}))
 
 
 static func materials(m: Dictionary) -> Dictionary:
@@ -536,6 +551,8 @@ func apply() -> void:
 	v53 = false
 	weit = wide_in_case(main)
 	show_regen(lists, real and regen)
+	if kabel != null:
+		kabel.zeige(real and kabel_an)
 	if main.get("head_box") != null:
 		main.head_box.visible = not real
 	if wmod != null and not real:
@@ -571,6 +588,8 @@ func _process(_dt: float) -> void:
 	if _led_keep == null and sl != null and sl.get("_rig") != null and is_instance_valid(sl._rig):
 		apply()                                       # the LED is built later than the case
 	lamp_follow(lamp, main.head_pitch)
+	if kabel != null and kabel_an:
+		kabel.stelle(-rad_to_deg(main.head.rotation.y), rad_to_deg(main.head_pitch.rotation.x), regen)
 	_glow_tick()
 	_wmod_tick()
 
@@ -719,7 +738,7 @@ func _wmod_tick() -> void:
 func info() -> Dictionary:
 	var hp: Vector3 = main.head.global_position if main.head != null and main.head.is_inside_tree() else Vector3.ZERO
 	return {"on": on, "ok": ok, "why": why, "lite": lite, "tris": tris, "version": "v7-beta-2" if ok else "", "modell": "v7" if ok else "",
-			"regen": regen, "regen_sichtbar": v7() and regen, "drop": snappedf(drop(), 0.0001), "v52": v52, "v53": v53, "weit": weit,
+			"regen": regen, "regen_sichtbar": v7() and regen, "kabel": kabel_an, "kabel_sichtbar": kabel != null and v7() and kabel.sichtbar(), "drop": snappedf(drop(), 0.0001), "v52": v52, "v53": v53, "weit": weit,
 			"lod": lod, "tris_lod": tris_lod, "glow": glow_on, "wmod": wmod != null and wmod.visible,
 			"lamp_tilt": snappedf(rad_to_deg(lamp.rotation.x), 0.1) if lamp != null else null,
 			"head_pos": [snappedf(hp.x, 0.001), snappedf(hp.y, 0.001), snappedf(hp.z, 0.001)],

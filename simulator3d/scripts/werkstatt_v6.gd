@@ -43,6 +43,15 @@ const TG := {"haube": ["haube", "stopfen"], "regen": ["regenhaube", "u_teil", "g
 # «Haube» (Transporthaube 34), nur wenn das Modell der Linie die Regenhaube hat; wie MoveEye 639wd TG6 «regen».
 const HAUBEN := ["haube", "regen"]
 var tg := {"haube": false, "regen": false, "halterung": false}
+# gehaeuse-5 (Besitzer 30.12.2026, «Kabel zeigen», ab Werk an, die Wahl bleibt gespeichert): Knöpfe nach der Art der Teile im Modell («art»,
+# nur v7) – Kabel, geplante Teile, Kleinteile; wie MoveEye 639wd B.art6. Die Kabel am Kopf biegen sich mit (gehaeuse_kabel.gd), sie
+# ersetzen dort die starren Teile kabel_schlaufe / kabel_kopf_innen.
+const KABEL = preload("res://scripts/gehaeuse_kabel.gd")
+const ARTEN := ["kabel", "geplant", "kleinteil"]
+const ZEIGEN_PFAD := "user://bauen_zeigen.json"
+var zeigen := {"kabel": true, "geplant": true, "kleinteil": true}
+var kabel = null                                 # gehaeuse_kabel.gd, nur bei der Linie v7
+var _kabel_pan: Node3D = null
 # real-werkstatt-mehrfach (Besitzer 10.12.2026): «mehrere Teile anwählen können um mir nur die Teile anzeigen lassen» – Antippen =
 # dazu / weg (im 3D, Häkchen in der Teileliste, Gruppen-Knöpfe), ausgewählte Teile blau, «Nur Auswahl», «Auswahl leeren»; wie MoveEye
 # 639wd (B.ms6, g6Toggle, g6Group, geh6_gruppen). sel = das Teil der Karte (das zuletzt dazu genommene), immer in msel.
@@ -63,6 +72,10 @@ var linie := ""
 func _init(werk) -> void:
 	w = werk
 	kopf = KOPF.new(self)
+	var z = JSON.parse_string(FileAccess.get_file_as_string(ZEIGEN_PFAD)) if FileAccess.file_exists(ZEIGEN_PFAD) else null
+	if z is Dictionary:
+		for k in ARTEN:
+			zeigen[k] = bool(z.get(k, true))
 	lade_linie("v6")
 
 
@@ -89,6 +102,7 @@ func lade_linie(k: String) -> void:
 	if root != null and is_instance_valid(root):
 		root.queue_free()
 	root = null
+	kabel = null
 	P = {}
 	sel = ""
 	step = 0
@@ -260,6 +274,11 @@ func teil(id: String) -> Dictionary:
 	return {}
 
 
+func haupt(id: String) -> String:
+	"""das Bauteil zu einer weiteren Farbe («teil_von» im Modell, z. B. mikrofon_2 -> mikrofon): Name, Auswahl und Knopf hat nur das Bauteil"""
+	return str((E.get(id, {}) as Dictionary).get("teil_von", id))
+
+
 func pname(id: String) -> String:
 	var t := teil(id)
 	if not t.is_empty():
@@ -331,6 +350,12 @@ static func knopf(k: String) -> Array:
 			return [T.t("Regenhaube"), T.t("Regenhaube (42, 45, Gummiband) ein- oder ausblenden")]
 		"halterung":
 			return [T.t("Halterung"), T.t("Halter (hinten, 37) ein- oder ausblenden")]
+		"kabel":
+			return [T.t("Kabel zeigen"), T.t("Kabel ein- oder ausblenden, die am Kopf biegen sich beim Schwenken und Neigen mit")]
+		"geplant":
+			return [T.t("Geplante Teile"), T.t("Teile, die noch nicht verbaut sind, ein- oder ausblenden")]
+		"kleinteil":
+			return [T.t("Kleinteile"), T.t("Schrauben, Gewindeeinsätze, Abstandhalter und Moosgummi ein- oder ausblenden")]
 	return [k, ""]
 
 
@@ -356,6 +381,22 @@ func build_toggles(v: VBoxContainer) -> void:
 		if k == "regen":
 			b.visible = E.has("regenhaube")               # real-v7-beta2: only a line whose model has the rain hood (v7)
 	r.visible = on
+	var ra := HBoxContainer.new()                         # gehaeuse-5: Kabel, geplante Teile, Kleinteile
+	ra.add_theme_constant_override("separation", 4)
+	v.add_child(ra)
+	_ui["art_row"] = ra
+	for k in ARTEN:
+		var b := Button.new()
+		b.text = knopf(k)[0]
+		b.tooltip_text = knopf(k)[1]
+		b.toggle_mode = true
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.clip_text = true
+		var kk: String = k
+		b.toggled.connect(func(p_on: bool): set_zeigen(kk, p_on))
+		ra.add_child(b)
+		_ui["art_" + k] = b
+	ra.visible = on and hat_arten()
 	kopf.build_ui(v)                                      # real-sim-werkstatt-kopf: «Kopf bewegen» right under the toggles
 	build_sel(v)
 
@@ -370,6 +411,8 @@ func gruppen() -> Array:
 		var ids := []
 		for e in M.get("teile", []):
 			var i := str(e.get("id", ""))
+			if e.has("teil_von"):                         # weitere Farbe eines Bauteils
+				continue
 			var ja := false
 			if k == "kleb":
 				ja = i.begins_with("kleb_")
@@ -585,6 +628,8 @@ func _sel_fill() -> void:
 		if P.has(i) and not (i in ids):
 			ids.append(i)
 	for e in M.get("teile", []):
+		if e.has("teil_von"):
+			continue
 		var i := str(e.get("id", ""))
 		if P.has(i) and not (i in ids):
 			ids.append(i)
@@ -640,7 +685,40 @@ func set_toggle(k: String, v: bool) -> void:
 		w._paint()
 
 
+func hat_arten() -> bool:
+	for id in E:
+		if str(E[id].get("art", "")) in ARTEN:
+			return true
+	return false
+
+
+func set_zeigen(k: String, v: bool) -> void:
+	"""gehaeuse-5: Kabel / geplante Teile / Kleinteile zeigen (gespeichert)"""
+	if not zeigen.has(k):
+		return
+	zeigen[k] = v
+	var f := FileAccess.open(ZEIGEN_PFAD, FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify(zeigen))
+		f.close()
+	if on:
+		w._paint()
+
+
+func _kabel_stellen() -> void:
+	"""die Kabel am Kopf zur Stellung der Schieber; beim Zerlegen und beim Einzelteil sind sie weg, bei «Nur Auswahl» nur, wenn gewählt"""
+	if kabel == null:
+		return
+	var gewaehlt := in_sel("kabel_schlaufe") or in_sel("kabel_kopf_innen") or sel in ["kabel_schlaufe", "kabel_kopf_innen"]
+	kabel.zeige(solo == "" and w.explode < 0.01 and (gewaehlt if nur_aktiv() else (gewaehlt or bool(zeigen["kabel"]))))
+	_kabel_pan.transform = kopf.pan_xf()
+	kabel.stelle(kopf.pan, kopf.tilt, bool(tg["regen"]), bool(tg["haube"]))
+
+
 func _hidden_by_toggle(id: String) -> bool:
+	var art := str((E.get(id, {}) as Dictionary).get("art", ""))
+	if art in ARTEN and not bool(zeigen[art]):
+		return true
 	for k in TG:
 		if id in TG[k]:
 			return not bool(tg.get(k, false))
@@ -655,6 +733,8 @@ func apply_ui() -> void:
 		(_ui["tg_row"] as Control).visible = on
 	if _ui.has("tg_regen") and is_instance_valid(_ui["tg_regen"]):   # real-v7-beta2: only a line with the rain hood in its model
 		(_ui["tg_regen"] as Control).visible = E.has("regenhaube")
+	if _ui.has("art_row") and is_instance_valid(_ui["art_row"]):
+		(_ui["art_row"] as Control).visible = on and hat_arten()
 	if _ui.has("sel_box") and is_instance_valid(_ui["sel_box"]):
 		(_ui["sel_box"] as Control).visible = on
 	if kopf != null:
@@ -722,12 +802,19 @@ func ensure_world() -> void:
 		if (ms[k] as MeshInstance3D).get_parent() == null:
 			(ms[k] as MeshInstance3D).free()
 	kopf.model_ready()
+	if linie == "v7":
+		kabel = KABEL.new()
+		_kabel_pan = Node3D.new()
+		root.add_child(_kabel_pan)
+		if not kabel.bau(root, _kabel_pan):
+			kabel = null
 
 
 func closed() -> void:
 	if kopf != null:
 		kopf.closed()
 	root = null
+	kabel = null
 	P = {}
 	sel = ""
 	solo = ""
@@ -797,9 +884,9 @@ func paint() -> void:
 		var p: Dictionary = P[id]
 		var mi: MeshInstance3D = p["mi"]
 		var e: Dictionary = E.get(id, {})
-		var hit: bool = id in cur
+		var hit: bool = haupt(id) in cur
 		if solo != "":                               # only this part, where it is built in, without explosion
-			mi.visible = id == solo
+			mi.visible = haupt(id) == solo
 			mi.transform = p.get("t0", Transform3D.IDENTITY)
 			kopf.overlay("", mi)
 			var ms: StandardMaterial3D = p["mat"]
@@ -807,8 +894,10 @@ func paint() -> void:
 			ms.albedo_color = Color(p["base"], 1.0)
 			ms.emission_enabled = false
 			continue
-		var ins: bool = in_sel(id) or id == sel
-		if only:
+		var ins: bool = in_sel(haupt(id)) or haupt(id) == sel
+		if kabel != null and id in kabel.ersetzt() and w.explode < 0.01:
+			mi.visible = false                       # dafür die Kabel, die sich mitbiegen
+		elif only:
 			mi.visible = ins
 		else:
 			mi.visible = ins or ((bool(e.get("druck", false)) or w.inner or hit) and (not _hidden_by_toggle(id) or hit))
@@ -836,6 +925,11 @@ func paint() -> void:
 		if _ui.has("tg_" + k) and is_instance_valid(_ui["tg_" + k]):
 			(_ui["tg_" + k] as Button).set_pressed_no_signal(bool(tg[k]))
 			(_ui["tg_" + k] as Button).disabled = solo != ""
+	for k in ARTEN:
+		if _ui.has("art_" + k) and is_instance_valid(_ui["art_" + k]):
+			(_ui["art_" + k] as Button).set_pressed_no_signal(bool(zeigen[k]))
+			(_ui["art_" + k] as Button).disabled = solo != ""
+	_kabel_stellen()
 	_sel_ui()
 	kopf.after_paint()
 	kopf._show()
@@ -929,7 +1023,7 @@ func pick_at(o: Vector3, d: Vector3) -> String:
 					best = id
 		if best != "" or not w.xray:
 			break
-	return best
+	return haupt(best)
 
 
 # ---- the pages (Teile, Einkauf, Drucken): v6 instead of 5.x; the other tabs keep 5.4 with the hint on top ---------------
@@ -1232,7 +1326,9 @@ func info() -> Dictionary:
 		var mt: StandardMaterial3D = P[id]["mat"]
 		if id in vis and mt.emission_enabled and mt.emission_energy_multiplier > 0.5:
 			blue.append(id)
-	return {"on": on, "ok": ok(), "linie": linie, "loaded": P.size(), "kopf": kopf.info() if kopf != null else {}, "visible": vis, "tg": tg.duplicate(), "sel": sel, "step": step, "steps": steps().size(), "solo": solo,
+	return {"on": on, "ok": ok(), "linie": linie, "loaded": P.size(), "kopf": kopf.info() if kopf != null else {}, "visible": vis, "tg": tg.duplicate(), "zeigen": zeigen.duplicate(),
+			"kabel": {"da": kabel != null, "sichtbar": kabel != null and kabel.sichtbar(), "variante": kabel.variante if kabel != null else "",
+				"zu_kurz": kabel != null and kabel.zu_kurz}, "sel": sel, "step": step, "steps": steps().size(), "solo": solo,
 			"msel": msel.duplicate(), "nur": nur_sel, "blue": blue, "framed": bool(_ui.get("framed", false)), "gruppen": gruppen(),
 			"dist": w.dist if w != null else 0.0,
 			"teile": (D.get("teile", []) as Array).size(), "download": dl.duplicate(), "pin": pin().duplicate(),

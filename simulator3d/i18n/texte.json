@@ -67652,5 +67652,53 @@
   "fr": "Fermer la fenêtre après le chargement",
   "it": "Chiudi la finestra dopo il caricamento",
   "rm": "Serrar la fanestra suenter chargiar"
+ },
+ "Geplante Teile": {
+  "en": "Planned parts",
+  "fr": "Pièces prévues",
+  "it": "Parti previste",
+  "rm": "Parts planisadas"
+ },
+ "Kabel am Gerät in der Szene (v7)": {
+  "en": "Cables on the device in the scene (v7)",
+  "fr": "Câbles sur l'appareil dans la scène (v7)",
+  "it": "Cavi sul dispositivo nella scena (v7)",
+  "rm": "Cabels vi da l'apparat en la scena (v7)"
+ },
+ "Kabel ein- oder ausblenden, die am Kopf biegen sich beim Schwenken und Neigen mit": {
+  "en": "Show or hide the cables; those at the head bend along when it pans and tilts",
+  "fr": "Afficher ou masquer les câbles ; ceux de la tête se plient avec elle quand elle pivote et s'incline",
+  "it": "Mostrare o nascondere i cavi; quelli della testa si piegano insieme quando ruota e si inclina",
+  "rm": "Mussar u zuppentar ils cabels; quels dal chau sa storschan cun el cur ch'el sa volva e s'inclina"
+ },
+ "Kabel vom Kamerakopf ins Gehäuse zeigen, zu sehen ab rund 6 m Nähe (nur mit echtem Gehäuse)": {
+  "en": "Show the cables from the camera head into the case, visible from about 6 m away or closer (only with the real case)",
+  "fr": "Afficher les câbles de la tête de caméra vers le boîtier, visibles à moins d'env. 6 m (seulement avec le vrai boîtier)",
+  "it": "Mostrare i cavi dalla testa della camera alla custodia, visibili da meno di circa 6 m (solo con la custodia vera)",
+  "rm": "Mussar ils cabels dal chau da la camera en la chascha, visibels sut circa 6 m distanza (mo cun la chascha vaira)"
+ },
+ "Kabel zeigen": {
+  "en": "Show cables",
+  "fr": "Afficher les câbles",
+  "it": "Mostra i cavi",
+  "rm": "Mussar ils cabels"
+ },
+ "Kleinteile": {
+  "en": "Small parts",
+  "fr": "Petites pièces",
+  "it": "Minuteria",
+  "rm": "Parts pitschnas"
+ },
+ "Schrauben, Gewindeeinsätze, Abstandhalter und Moosgummi ein- oder ausblenden": {
+  "en": "Show or hide screws, threaded inserts, spacers and foam rubber",
+  "fr": "Afficher ou masquer vis, inserts filetés, entretoises et caoutchouc mousse",
+  "it": "Mostrare o nascondere viti, inserti filettati, distanziali e gomma spugnosa",
+  "rm": "Mussar u zuppentar scrauvs, inserts cun filet, distanziaders e gumma da spima"
+ },
+ "Teile, die noch nicht verbaut sind, ein- oder ausblenden": {
+  "en": "Show or hide parts that are not installed yet",
+  "fr": "Afficher ou masquer les pièces pas encore montées",
+  "it": "Mostrare o nascondere le parti non ancora montate",
+  "rm": "Mussar u zuppentar las parts che n'èn anc betg montadas"
  }
 }
