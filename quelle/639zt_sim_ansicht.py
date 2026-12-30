@@ -41,7 +41,10 @@
 # Daten: /api/state (530 refresh → QSJ), /api/sim (gamewiz, ctl, pad, game, localplay), /snapshot.jpg. Kein neuer Begriff
 # auf dem Pi, keine neue Einstellung. Übersetzungen: unten (_HX_SIMV, alle 5 Sprachen).
 # ----------------------------------------------------------------------------
+# Programmtext in der Zusatz-ZIP (SIMV_PY, zd_exec; 31.12.2026, Platz in der Hauptdatei): gehört nicht zu Start, Schutz oder Alarm. Ohne ZIP
+#   fehlt nur diese Ansicht, die gewohnte Live-Seite (auch in der ZIP) ist dann ohnehin die Seite «Zusatzdaten fehlen».
 
+SIMV_PY = r'''
 SIMV_JS = r"""
 <style id="sv-css">
 #sv{--sk:clamp(92px,29.5vmin,150px);--sb:clamp(48px,14.2vmin,66px);--st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--su:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);
@@ -832,3 +835,5 @@ for _L in ("fr", "it", "rm"):
 
 
 SELFTEST_EXTRA.append(("Sim view: live screen in simulator operation, one-tap games, touch pad (639zt)", simv_selftest))
+'''
+zd_exec(SIMV_PY and "\n" * 46 + SIMV_PY, "639zt_sim_ansicht.py")   # same line numbers as this file
