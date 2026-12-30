@@ -1,4 +1,4 @@
-# Übergabe Haupt-Chat (Stand 30.12.2026, 18:56)
+# Übergabe Haupt-Chat (Stand 30.12.2026, 18:59)
 Läuft seit 30.12., 12:20, **2 ×** zusammengefasst. Einzelheiten: Seite «Regeln», `Uebergabe.md`.
 ## Offenes
 - **Simulator:** sim-68 (`wip-sim-labor2`) in der vierten Prüfung. Nach FERTIG als Sim 3.155.0 vorbereiten, Prüfung nach Thema. Danach sim-70, sim-69, sim-71 mit sim-72, sim-73, sim-74.
@@ -12,7 +12,7 @@ Läuft seit 30.12., 12:20, **2 ×** zusammengefasst. Einzelheiten: Seite «Regel
 - **haupt-63** ab Sa 2.1.2027, 05:00. Bericht zu «Auto» (haupt-50) überfällig.
 - Ungeprüft: MoveEye 5.46.0 auf echtem iPad und Pi-Bildschirm.
 ## Laufendes
-main 6c51369f (MoveEye 5.46.0). Schlussprüfung Lauf 52804462814 lief um 18:56 noch: nachsehen. Kein Helfer.
+main 6c51369f (MoveEye 5.46.0). Schlussprüfung grün (Lauf 52804462814). Kein Helfer.
 Gelesen: robi 13 · gehaeuse 13 · moveeye 16 · sim 161 · k8 12 · expedition 6. Nächste Nummern: haupt-141, sim-75, robi-6, moveeye-7, expedition-3, vorher nachsehen.
 ## Lehren
 - Nach jeder Zusammenfassung zuerst die Regeln lesen, auch wenn ein Termin wartet.

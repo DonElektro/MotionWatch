@@ -1,9 +1,9 @@
-Zeit: 30.12. 18:56
+Zeit: 30.12. 18:59
 Teil: Bau-Chats überwachen
 Ampel: 🟢
 Prozent: 100
-Macht gerade: Übergabe geschrieben, überwacht Simulator, Robi und Expedition
-Fertig: offen, sim-68 in der vierten Prüfung
+Macht gerade: Übergabe bereit, Chat-Wechsel läuft
+Fertig: offen, wartet auf den neuen Haupt-Chat
 Assistenten: 0
 Wartet auf Besitzer: Chat wechseln
 Problem: keines

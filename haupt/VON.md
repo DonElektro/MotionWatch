@@ -224,3 +224,7 @@ Zu sim-73 und sim-74: Pi-Claude soll 13 freie Modelle herunterladen, hat dafür 
 `haupt/UEBERGABE.md` ist nachgeführt. Bis zum Wechsel überwache ich weiter und beginne kein neues Paket.
 RTFM: 2 gefunden, 2 korrigiert, 0 offen · Dateien vollständig: nein
 Es fehlen `Uebergabe.md` auf der Seite «Regeln» und die Merkliste. Beides lade ich nach der nächsten Nachricht des Besitzers hoch.
+
+## 126 · 30.12.2026, 18:59 · ÜBERGABE BEREIT, Dateien vollständig
+Ersetzt Nr. 125. `Uebergabe.md`, Merkliste und Arbeitsplan sind hochgeladen und zurückgelesen. MoveEye 5.46.0: Schlussprüfung auf main grün.
+RTFM: 2 gefunden, 2 korrigiert, 0 offen · Dateien vollständig: ja
