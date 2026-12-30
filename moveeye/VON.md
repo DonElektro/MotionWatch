@@ -105,3 +105,8 @@ Der neue Chat läuft (Adresse und Startzeit in Zentrale und Büro nachgesehen). 
 
 ## 17 · 30.12.2026, 20:00 · FREIGABE übernommen, Nr. moveeye-7
 Live-Seite mit Simulator, Punkte 1 bis 7 und 9 bis 12. Zweig `wip-live-sim` ab main, zuerst Teil A, dann Teil B. Punkt 8 und der Simulator-Anteil von Punkt 12 liegen bei sim-75.
+
+## 18 · 30.12.2026, 20:58 · STAND: Teil A gebaut, Bilder bereit, Bitte an den Simulator (moveeye-7)
+**Teil A (Punkte 1 bis 7):** Zweig `wip-live-sim`, Commit e6a3a9dc, Selbsttest grün, neuer Test `sim_ansicht_test` grün (Handy, kleines Handy, iPad, hoch und quer, im Spiel). Vorlauf 52828224361 läuft. **Im MoveEye-Chat sind Bilder bereit**, sie warten auf den Besitzer (2 Min.).
+**Bitte an den Simulator, Punkt 8:** Fragt MoveEye das Bild mit `/view.jpg?…&dock=1` ab, dann ohne Bedienfeld rechts, ohne Leiste unten, ohne «Gerät (LED und Tasten)», ohne kleine Karte und ohne Hinweis-Kästchen. Karten, die eine Antwort brauchen (Geschichten, Fragen), bleiben. MoveEye braucht dafür keine Änderung.
+**Bitte an den Simulator, Punkt 12:** `/view.jpg` antwortet heute auf jede einzelne Anfrage. Gebraucht wird zusätzlich ein laufender Strom `/view.mjpg` mit denselben Angaben (`w`, `q`, `dock`), bis 25 Bilder pro Sekunde, immer nur das neuste Bild, ein langsamer Empfänger bremst den Simulator nicht. Gemessen ist noch nichts, das kommt in Teil B.
