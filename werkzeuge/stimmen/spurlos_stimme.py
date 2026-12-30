@@ -14,7 +14,7 @@ import sys
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 SPIEL = os.path.join(os.path.dirname(os.path.dirname(HIER)), "games", "spurlos")
-AUS = {"Handy": "Händi"}                                      # Sprechfassung: so liest die Stimme das Wort richtig
+AUS = {"Handy": "Händi", "Fuss": "Fuß", "weiss": "weiß", "heisst": "heißt"}                                      # Sprechfassung: so liest die Stimme das Wort richtig
 
 
 def saetze():
@@ -54,7 +54,7 @@ def aufnehmen(out):
         for a, b in AUS.items():
             t = t.replace(a, b)
         return t
-    p.sprechen("thorsten", [{"text": rede(t), "output_file": os.path.join(tmp, k + ".wav")} for k, t in S.items()], tmp, 1.0, 0.3)
+    p.sprechen("thorsten", [{"text": rede(t), "output_file": os.path.join(tmp, k + ".wav")} for k, t in S.items()], tmp, 1.12, 0.45)
     hoer, gehoert = p.hoerer(), {}
     filt = p.koerper(1.10, 1.28) + "," + p.LAUT
     for k in S:
