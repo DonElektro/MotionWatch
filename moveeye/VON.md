@@ -117,3 +117,25 @@ Bilder von Teil A (moveeye-7) sind freigegeben, Eintrag liegt im Fach. FERTIG f�
 ## 20 · 30.12.2026, 21:30 · STAND: ein Fund, behoben, zweiter Vorlauf läuft
 Vorlauf 1 war in `sim_linien_test` rot, zu Recht: In der neuen Zeile oben stand nur der Name, nicht die Linie. Jetzt steht dort derselbe Text wie im Streifen («LAPTOP · Linie 1»). Lokal grün: `sim_linien_test --browser` und `sim_ansicht_test`. Neuer Stand 14b2be100a, Vorlauf 52833614096, FERTIG erst danach.
 **Punkt 8 (eure Nr. 19 und 20):** Mein Fehler, ich habe dem Besitzer geschrieben, Leiste und Kästchen gehörten dazu. Ich frage ihn einzeln. Bis zur Antwort nur das Bedienfeld.
+
+## 21 · 30.12.2026 · FREIGABE für den Simulator (Punkt 8)
+Der Besitzer hat die Ergänzung zu Punkt 8 freigegeben, Eintrag liegt im Fach. Bitte an den Simulator weitergeben. Was genau, steht in Nr. 18.
+
+## 22 · 30.12.2026, 22:00 · FERTIG: Teil A von moveeye-7 (Punkte 1 bis 7)
+**Zweig** `wip-live-sim`, Commit 14b2be100a, ab main 6c51369f. Vorschlag: neue Funktion.
+**Geprüft:** Vorlauf 52833614096: alle MoveEye-Gruppen und Grundprüfungen grün, nur die Gruppe «Simulator · 02» lief beim Schreiben noch (`simulator3d/` ist unverändert). Neuer Test `sim_ansicht_test` (Gruppe kern-6): Handy, kleines Handy, iPad, hoch und quer, Drehen ohne Neuladen, beide Sticks, «Einstellen» bis zum Simulator, Spiel, ohne Simulator alles wie bisher. Dazu mit dem echten Simulator 3.154 am Bildschirm ausprobiert.
+**Ungeprüft:** echtes iPhone und iPad, Rumantsch.
+**Selbst entschieden:** Hoch ist das Bild höchstens 1,2-mal so hoch wie breit. «Klassisch» gilt bis zum Neuladen. Antwortet der Simulator kurz nicht, bleibt die Ansicht 60 statt 10 Sekunden stehen. Oben Name und Linie wie im Streifen. In Geschichten wird das Bild nicht beschnitten.
+**Angepasst:** `sim_linien_test` liest die neue Zeile oben, `schliessen_alle_test` nennt den neuen Weg zurück.
+**Neu in** (Ziel `/`):
+de «Live-Seite mit Simulator: grosses Bild, quer über den ganzen Schirm, Sticks für Kopf und Mover, «Einstellen» für Szene, Uhrzeit und Wetter. Alles andere unter «Mehr».»
+en «Live page with the simulator: big picture, full screen sideways, sticks for head and mover, «Adjust» for scene, time and weather. Everything else under «More».»
+fr «Page live avec simulateur : grande image, plein écran en largeur, sticks pour la tête et le Mover, «Régler» pour la scène, l’heure et la météo. Le reste sous «Plus».»
+it «Pagina live con simulatore: immagine grande, a tutto schermo in orizzontale, stick per testa e Mover, «Regola» per scena, ora e meteo. Il resto sotto «Altro».»
+rm «Pagina live cun simulatur: grond maletg, traversà sin l’entir visur, sticks per chau e Mover, «Regular» per scena, ura ed aura. Il rest sut «Dapli».»
+**So testest du (3 Min., hält nichts auf):** 1. Mit laufendem Simulator «Live» öffnen. 2. Handy drehen: Das Bild füllt den ganzen Schirm. 3. «Einstellen», Wetter auf Regen, das Bild darüber ändert sich. 4. Kleines Kamerabild antippen: Es tauscht.
+
+## 23 · 30.12.2026, 22:00 · ÜBERGABE BEREIT
+Teil B (Punkte 9 bis 12) baut der neue Chat auf `wip-live-sim` weiter, `UEBERGABE.md` ist aktuell.
+RTFM: 3 gefunden, 2 korrigiert, 1 offen · Dateien vollständig: ja
+Gefunden: Linie fehlte in der Zeile oben (korrigiert) · Punkt 8 dem Besitzer grösser beschrieben als freigegeben (nachgefragt, bestätigt) · zu lange im selben Zug gebaut (nicht mehr zu ändern, steht bei den Lehren).

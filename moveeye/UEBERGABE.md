@@ -1,10 +1,10 @@
-# Übergabe MoveEye-Chat · 30.12.2026, 21:30
+# Übergabe MoveEye-Chat · 30.12.2026, 22:00
 **Zuerst alle Regeln lesen** (`Kurzregeln.md`, `Teil_MoveEye.md`, `Anlass_Wechsel.md`; dann `LIES_MICH.md`, `REGELBLATT.md`, `CLAUDE.md`). **2 Zusammenfassungen.** Gelesen: AN 20, haupt/VON 128, freigaben moveeye-7.
 
 ## Offen
 - **moveeye-7, Teil B** (Punkte 9 bis 12, Spielen mit Controller): noch nichts gebaut. Weiterbauen auf `wip-live-sim`.
-- **Teil A** (1 bis 7) ist auf `wip-live-sim` fertig, Aussehen vom Besitzer bestätigt (VON 19). Stand der Prüfung: `VON.md`.
-- **Punkt 8:** Leiste unten, kleine Karte, «Gerät» und Hinweise ausblenden, Frage an den Besitzer läuft (AN 19). Bauen tut es der Simulator.
+- **Teil A** (1 bis 7) ist auf `wip-live-sim` fertig, Aussehen vom Besitzer bestätigt (VON 19). FERTIG: VON 22, Commit 14b2be100a.
+- **Punkt 8** samt Leiste, kleiner Karte, «Gerät» und Hinweisen ist freigegeben, baut der Simulator (VON 21).
 - `wip-menue-aus-wartet` fb90bf47 kommt in dieselbe Version, das macht der Haupt-Chat.
 
 ## Hinweise zu Teil B
