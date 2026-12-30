@@ -36,12 +36,13 @@ const VERSUCHE := 2
 # true: Umweg vor Unüberwindbarem schon ab dem Öffnen (Entscheid 30.12.2026); false: erst, wenn der Schalter einmal benutzt wurde
 const AUS_AB_START := true
 # Mitte bis aussen (halb), Mitte bis vorne, geht = Absatz im Gehen, schafft = aus eigener Kraft (geklettert), hinab, kriecht = drunter durch,
-# lang = so viel hängt hinter seiner Mitte (Kette, Anhänger): so weit hinter dem Hindernis kommt er wieder auf den Kurs
+# lang = so viel hängt hinter seiner Mitte (Kette, Anhänger): so weit hinter dem Hindernis kommt er wieder auf den Kurs;
+# selbst = er hält ohne Hilfe vor dem an, was er nicht schafft, und sagt warum
 const KOERPER := {
 	"seg": {"halb": 0.20, "vorn": 0.10, "geht": 0.12, "schafft": 0.12, "hinab": 0.16, "luecke": 0.35, "kriecht": 0.15, "lang": 1.2},
 	"k4": {"halb": 0.20, "vorn": 0.20, "geht": 0.12, "schafft": 0.12, "hinab": 0.16, "luecke": 0.35, "kriecht": 0.15},
 	"k6": {"halb": 0.20, "vorn": 0.22, "geht": 0.12, "schafft": 0.12, "hinab": 0.16, "luecke": 0.35, "kriecht": 0.15},
-	"kp": {"halb": 0.24, "vorn": 0.34, "geht": 0.085, "schafft": 0.29, "hinab": 0.29, "luecke": 0.35, "kriecht": 0.155},
+	"kp": {"halb": 0.24, "vorn": 0.34, "geht": 0.085, "schafft": 0.29, "hinab": 0.29, "luecke": 0.35, "kriecht": 0.155, "selbst": true},
 	"q4": {"halb": 0.45, "vorn": 0.50, "geht": 0.24, "schafft": 0.24, "hinab": 0.30, "luecke": 0.35, "kriecht": 0.9},
 	"mover": {"halb": 0.62, "vorn": 0.58, "geht": 0.32, "schafft": 0.32, "hinab": 0.35, "luecke": 0.35, "kriecht": 0.9},
 	"wagen": {"halb": 0.80, "vorn": 0.35, "geht": 0.24, "schafft": 0.24, "hinab": 0.30, "luecke": 0.35, "kriecht": 1.9, "lang": 2.2}}
@@ -197,7 +198,7 @@ func tick(dz: float, c: Vector3) -> Vector3:
 	if c == Vector3.ZERO:                                  # zum Ziel: nur bis dorthin
 		weite = minf(weite, _flach(_ziel_klein() - bezug().origin).length() + 0.05)
 	var h := voraus(r, weite)
-	if h.is_empty():
+	if h.is_empty() or (not an and str(h["art"]) == "abgrund" and float(h["abstand"]) > float(koerper()["vorn"]) + (1.2 if _fz() else 0.3)):
 		return c
 	hindernis = h
 	_kurs = atan2(-r.z, r.x)
@@ -263,7 +264,7 @@ func _entscheiden(c: Vector3) -> Vector3:
 		_heran_ab = _zeit
 	_heran_t = _zeit
 	var selbst := str(hindernis["art"]) != "abgrund" and float(hindernis["hoehe"]) <= float(k["schafft"])
-	if _zeit - _heran_ab > (20.0 if selbst else 6.0) or (not selbst and float(hindernis["abstand"]) < float(k["vorn"]) + (0.6 if _fz() else 0.15)):
+	if _zeit - _heran_ab > (20.0 if selbst else 6.0) or (not selbst and (an or not k.has("selbst")) and float(hindernis["abstand"]) < float(k["vorn"]) + (0.6 if _fz() else 0.15)):
 		return _stehen()
 	ziel = null
 	return c
@@ -367,11 +368,13 @@ func voraus(r: Vector3, weite: float) -> Dictionary:
 	var g0 := _boden_hier()
 	for zs in [-0.8, 0.0, 0.8]:
 		var z: float = zs * float(k["halb"])
-		var a: float = float(k["vorn"]) * 0.7
+		var a: float = float(k["vorn"]) * 0.7 + 0.0037       # (nie genau auf einer Fläche messen)
 		var vor := _treffer(p + r * a + q * z, g0, k["kriecht"])
 		if float(vor[0]) <= LEER + 1.0:
 			vor = [g0, 0.0]
 		var alt: float = vor[0]
+		var rand := maxf(_hoehe_bei(p - r * 0.15 + q * z, g0), _hoehe_bei(p - r * 0.3 + q * z, g0))                                      # Höhe und Ort der letzten Kante hinab: ein flacher Graben zählt nicht als Absatz
+		var rand_a := float(k["vorn"]) * 0.7                   # (vielleicht steht er schon darin)
 		while a < weite and a <= ab:
 			a += da
 			var t := _treffer(p + r * a + q * z, alt, k["kriecht"])
@@ -392,7 +395,10 @@ func voraus(r: Vector3, weite: float) -> Dictionary:
 				a = b
 				t = _treffer(p + r * a + q * z, alt, k["kriecht"])
 				hier = t[0]
-			if hier - alt - luft > grenze:
+			if alt - hier - luft > 0.05:
+				rand = maxf(alt, rand) if a - rand_a <= float(k["luecke"]) else alt
+				rand_a = a
+			if hier - alt - luft > grenze and not (hier <= rand + 0.02 and a - rand_a <= float(k["luecke"]) + da):
 				if a < ab:
 					ab = a
 					spur = z
@@ -406,7 +412,9 @@ func voraus(r: Vector3, weite: float) -> Dictionary:
 		var h: Dictionary = _w.strahl(o, o + r * minf(weite, ab))
 		if not h.is_empty() and absf((h["normal"] as Vector3).y) < 0.3:
 			var a2 := _flach((h["position"] as Vector3) - o).length()
-			if a2 < ab - da * 1.5 and _hoehe_bei(o + r * (a2 + 0.005), g0) - g0 > grenze:
+			var davor := _hoehe_bei(o + r * (a2 - da), g0)         # (bei einer Treppe zählt nur die eine Stufe)
+			if a2 < ab - da * 1.5 and davor > LEER + 1.0 and _hoehe_bei(o + r * (a2 + 0.005), g0) - davor > grenze \
+					and (a2 > float(k["luecke"]) or _hoehe_bei(o + r * (a2 + 0.005), g0) > maxf(_hoehe_bei(o - r * 0.15, g0), _hoehe_bei(o - r * 0.3, g0)) + 0.02):
 				ab = a2
 				spur = zs * float(k["halb"])
 				auf = true
@@ -573,7 +581,10 @@ func _wand(fest: PackedByteArray, a: Vector3, b: Vector3, y: float, p: Vector3, 
 	var v := _flach((h["position"] as Vector3) - (h["normal"] as Vector3) * 0.01 - p)
 	var i := HINTEN + int(round(v.dot(fw) / z))
 	var j := mz + int(round(v.dot(q) / z))
-	if i >= 0 and j >= 0 and i < NX and j < NZ and float(_treffer(p + v, y - 0.02, koerper()["kriecht"])[0]) > y - 0.02:      # (kein Balken)
+	if i < 0 or j < 0 or i >= NX or j >= NZ:
+		return
+	var davor := _hoehe_bei(p + v + _flach(h["normal"]).normalized() * z * 0.5, y - 0.02)
+	if davor > LEER + 1.0 and float(_treffer(p + v, y - 0.02, koerper()["kriecht"])[0]) - davor > y - 0.02 - _boden_hier():      # (kein Balken, keine Stufe)
 		fest[i * NZ + j] = 1
 
 
