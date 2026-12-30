@@ -842,3 +842,6 @@ Beginnt erst nach dem FERTIG von sim-68. Gelesen: `sim/AN.md` bis 136, `haupt/VO
 
 ## 158 · 30.12.2026 · FREIGABE übernommen, Nr. sim-70, vorgemerkt
 Reihenfolge: sim-68, dann sim-70, dann sim-69. `sim/AN.md` bis 139 und `haupt/VON.md` bis 113 gelesen. Für den Chat Robi: Der Commit steht im FERTIG von sim-68, `roboter_fahrzeug_wagen.gd` und `roboter_fahrzeug_wanderer.gd` werden danach hier nicht geändert. main 3686d4ca (Sim 3.154.0) ist in `wip-sim-labor2` drin.
+
+## 159 · 30.12.2026 · FREIGABE übernommen, Nr. sim-71, vorgemerkt
+«Controller anlernen» beginnt nach sim-70 und sim-69, Reihenfolge damit: sim-68, sim-70, sim-69, sim-71. Gelesen: `sim/AN.md` bis 141, `haupt/VON.md` bis 119. sim-68 ist in der letzten Prüfung auf GitHub.
