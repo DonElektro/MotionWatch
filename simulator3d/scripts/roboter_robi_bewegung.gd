@@ -202,7 +202,7 @@ func _platz(o: Vector3, H: Basis, von_y: float) -> Dictionary:
 		au.x = -L
 	if au.y >= xs[4] - 0.001:
 		au.y = L
-	var ok := leer <= 3 and (frei <= 5 or steine) and au.x < -0.02 and au.y > 0.02 and absf(bx) < NEIGUNG_MAX
+	var ok := leer <= 2 and (frei <= 5 or steine) and au.x < -0.05 and au.y > 0.05 and absf(bx) < NEIGUNG_MAX
 	return {"ok": ok, "frei": frei, "leer": leer, "steine": steine, "y": a + ueber, "n": H * Vector3(-bx, 1.0, -cz).normalized(), "x": au}
 
 
@@ -216,11 +216,14 @@ func _tritt_suchen(o: Vector3, H: Basis, s: int, y_von = null) -> Dictionary:
 		pl["d"] = d
 		if absf(float(pl["y"]) - y0) > STUFE_MAX:
 			pl["ok"] = false
-		var k := absf(d) + 0.03 * float(pl["frei"]) - (0.03 if schwung.has("d") and absf(float(schwung["d"]) - d) < 0.01 else 0.0)
+		var k := absf(d) * (1.0 if grund == "" else 3.0) + 0.03 * float(pl["frei"])
+		if y_von == null and schwung.has("wo"):                # keep to the place once chosen, late in the step for good
+			var weg: float = absf((H.inverse() * (o - (schwung["wo"] as Vector3))).x + d)
+			k += weg * 0.5 + (0.5 if weg > 0.07 and t > T_ss * 0.4 else 0.0)
 		if pl["ok"] and k < wert:
 			wert = k
 			beste = pl
-		if d == 0.0 and pl["ok"] and int(pl["frei"]) == 0:
+		if d == 0.0 and pl["ok"] and int(pl["frei"]) == 0 and k < 0.1:
 			break
 	return beste
 
@@ -238,7 +241,7 @@ func _weiter(H: Basis, S_v: Vector3) -> void:
 	elif _tritt_suchen(o, H, 1, y0).is_empty():
 		var pl := _platz(o, H, y0 + 0.45)
 		var dy: float = float(pl["y"]) - y0
-		if int(pl["leer"]) > 3:
+		if int(pl["leer"]) > 2:
 			why = "Lücke: kein Platz für den Fuss"
 		elif dy > STUFE_MAX:
 			why = "Stufe zu hoch (%d cm)" % int(round(dy * 100.0))
@@ -465,6 +468,8 @@ func step(dt: float) -> void:
 		_schwungbein(-stand_s, P, H, dt)
 		var auf: bool = m.fuss_kontakt(-stand_s) and (t > T_ss * 0.6 and (sohle(-stand_s).y < ziel.y + 0.035 or sohle(-stand_s).y - float(schwung.get("soll_y", 0.0)) > 0.012) or t > T_ss * 1.05 or schwung.has("ab") and t > 0.03)
 		if auf or t > T_ss + 0.25:
+			if schwung.has("kurz") and grund == "" and _eilt < 0.4:
+				_halt("Kein Platz für den Fuss", schwung["kurz"])
 			phase = "ds"
 			t = 0.0
 			schwung = {"p0": p0}
@@ -523,12 +528,14 @@ func _ziel_boden(s: int, H: Basis, rest: float) -> void:
 				if not pl.is_empty():
 					pl["d"] = float(pl["d"]) - r.x * (1.0 - k)
 					break
-			if grund == "":
-				_halt("Kein Platz für den Fuss", ziel - schwung["p"])
+			schwung["kurz"] = ziel - (schwung["p"] as Vector3)
+		else:
+			schwung.erase("kurz")
 		if pl.is_empty():
 			pl = {"ok": false, "y": _by[-s], "n": Vector3.UP, "d": 0.0, "x": Vector2(-0.13, 0.13), "frei": 0}
 		schwung["pl"] = pl
 		schwung["d"] = pl["d"]
+		schwung["wo"] = ziel + H * Vector3(pl["d"], 0, 0)
 		var von: Vector3 = schwung["p"]
 		var auf: float = maxf(maxf(von.y, float(pl["y"])), _hoechstes(von, ziel + H * Vector3(pl["d"], 0, 0), H, maxf(von.y, float(pl["y"])) + 0.4))
 		schwung["oben"] = auf + hub + (0.02 if pl.get("steine", false) else 0.0)
@@ -610,6 +617,8 @@ func _standbeine(c: Vector3, v: Vector3, xi: Vector3, p_soll: Vector3, xi_soll: 
 	# not enough sole for both: catching himself goes first, the trunk may lean for a moment
 	var eck := _in_beiden(pt) if beide else _in_sohle(stand_s, pt)
 	var zuviel := flach(pt - eck)
+	if schwung.has("pl"):
+		info["txt2"] = "ziel %.3f d %.2f au %s leer %d y %.3f %s" % [ziel.x, schwung["pl"]["d"], schwung["pl"]["x"], schwung["pl"].get("leer", -1), ziel.y, "kurz" if schwung.has("kurz") else ""]
 	info["txt"] = str(info.txt2) + " Mo %+.0f dL %+.0f zuviel %+.2f/%+.2f" % [(H.inverse() * Mo).z, (H.inverse() * _dL).z, (H.inverse() * zuviel).x, (H.inverse() * zuviel).z]
 	if zuviel.length() > 0.001:
 		var ng := lerpf(ng0, ng1, clampf(((xi - xi_soll).length() - 0.05) / 0.07, 0.0, 1.0))
