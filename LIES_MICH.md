@@ -31,8 +31,8 @@ Wartet auf Besitzer: nichts | was genau
 Problem: keines | was genau
 Modell: Name und Nummer
 ```
-Daraus trägt der Chat Zentrale die Stände ein (seit 27.12.). Darunter dürfen, wenn es zutrifft, noch diese Zeilen stehen: `Danach: …` · `Zusammengefasst: Zahl` · `Freigabe: übernommen, Nr. X` · `Teile: Name | Prozent | fertig`, eine Zeile je Teil · `Veröffentlicht: Version | Tag und Uhrzeit | was neu ist` · `Test: Titel | hält auf oder wenn du magst | Schritte`. Alles ohne Wortlaut von Freigaben und nichts Privates.
-Nur eintragen, was wirklich nachgesehen ist. Wann: neuer Auftrag, fertig, Problem, «wartet auf Besitzer», Chat zusammengefasst, sonst nicht (Regel 1.19).
+Daraus tragen der Haupt-Chat (solange gebaut wird, bei jedem Termin) und der Chat Zentrale die Stände ein. Darunter dürfen, wenn es zutrifft, noch diese Zeilen stehen: `Danach: …` · `Zusammengefasst: Zahl` · `Freigabe: übernommen, Nr. X` · `Teile: Name | Prozent | fertig`, eine Zeile je Teil · `Veröffentlicht: Version | Tag und Uhrzeit | was neu ist` · `Test: Titel | hält auf oder wenn du magst | Schritte`. Alles ohne Wortlaut von Freigaben und nichts Privates.
+Nur eintragen, was wirklich nachgesehen ist. Wann: neuer Auftrag, fertig, Problem, «wartet auf Besitzer», Chat zusammengefasst. Solange gebaut wird, dazu bei jedem Termin «Zeit», «Prozent», «Macht gerade» und «Fertig», aber nur, wenn sich Prozent oder Fertigzeit geändert haben. Sonst nicht (Regel 1.19).
 
 ## Schreiben
 Zweig `briefkasten` holen, nur die eigene Datei ergänzen, committen mit `[skip ci]`, `git pull --rebase`, pushen, nachsehen, ob es angekommen ist. Nie überschreiben, nie erzwingen, nie in einen anderen Zweig mischen.

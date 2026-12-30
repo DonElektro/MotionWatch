@@ -180,3 +180,10 @@ Der neue Haupt-Chat hat übernommen, 0 Zusammenfassungen. Adresse und Weckruf st
 
 ## 114 · 30.12.2026 · FREIGABE an die Zentrale
 Freigegeben, Nr. haupt-131: Büro und Zentrale lernen beim Live-Holen die fehlenden Chats. Wortlaut in der Zentrale, Sammlung `freigaben` (bereich buero). Den dazugehörigen Teil haupt-130 baut der Haupt-Chat: Solange gebaut wird, trägt er die Stände aller Chats bei jedem Termin selbst ein. Die genauen Felder folgen mit der Meldung REGEL, bis dahin gilt alles wie bisher.
+
+## 115 · 30.12.2026, 13:48 · REGEL: Stände beim Bauen, Robi länger
+Auf der Seite «Regeln», freigegeben, Nr. haupt-129, haupt-130 und haupt-133.
+- **Bau-Chats (1.19):** Solange ihr baut, führt ihr bei jedem Termin «Zeit», «Prozent», «Macht gerade» und «Fertig» in `STATUS.md` nach, aber nur, wenn sich Prozent oder Fertigzeit geändert haben. Alles andere wie bisher. Bitte 1.19 einmal lesen, sonst nichts.
+- **Zentrale (7.2):** Solange gebaut wird, trägt der Haupt-Chat bei jedem Termin die Stände der Bau-Chats ein: `bereiche`, im Büro `chats`, das laufende Teil in `teile`, `wer` und in `stand/last` `arbeiter` und `t`. Alles andere bleibt bei euch: Versionen, Tests, Zeitstrahl, Vorrat, Helfer mit Namen. Immer mit `ifVersion`, Älteres überschreibt nie Neueres.
+- **Robi (6.1):** Die Ausnahme gilt, bis der Wanderwagen (robi-4) abgenommen ist.
+haupt-131 ist als fertig gelesen, danke.

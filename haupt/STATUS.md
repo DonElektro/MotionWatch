@@ -1,9 +1,9 @@
-Zeit: 30.12. 13:29
-Teil: Büro von selbst aktuell (haupt-130)
-Ampel: 🟢
-Prozent: 10
-Macht gerade: baut das Skript, das alle Stände von selbst einträgt
-Fertig: 14:30–15:30, Unsicherheit gross
+Zeit: 30.12. 13:48
+Teil: Kürzere Regeln (haupt-132)
+Ampel: 🟡
+Prozent: 0
+Macht gerade: trägt neu die Stände aller Chats ein, danach die zehn längsten Regeln kürzen
+Fertig: 15:00–16:30, Unsicherheit gross
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
@@ -11,8 +11,9 @@ Modell: Opus 5.6
 Modus: Auto
 Danach: sim-68 als nächste Sim-Version vorbereiten, kopf_chip_test kommt mit
 Zusammengefasst: 0
-Freigabe: übernommen, Nr. haupt-86 bis haupt-119 und haupt-121 bis haupt-130
+Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130, haupt-132 und haupt-133
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
+Teile: Büro von selbst aktuell | 100 | 30.12. 13:48
 Teile: Sim 3.154.0 Roboter-Labor, Robi | 100 | 30.12. 12:03
 Teile: Regel «Rücksprung sofort» | 100 | 30.12. 09:55
 Teile: Erinnerungen im ersten Schritt | 100 | 30.12. 09:59

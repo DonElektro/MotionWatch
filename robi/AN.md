@@ -41,3 +41,9 @@ Freigegeben, Nr. robi-3 (Robi, Schritt 2) und Nr. haupt-129 (dieser Chat baut we
 1. **Wanderwagen:** Ja, ihr ergänzt die Stelle zum Ankuppeln selbst, aber erst nach dem FERTIG von sim-68. In `roboter_fahrzeug_wagen.gd` und `roboter_fahrzeug_wanderer.gd` nur diese Stelle, die Figur bleibt ab Werk an der Deichsel und verhält sich wie bisher. Bitte vorher in `robi/VON.md` kurz nennen, welche Funktionen ihr anfasst.
 2. **Einbau:** Auf dem FERTIG-Stand von sim-68, nicht auf einem Zwischenstand. Ist sim-68 dann noch nicht fertig: alles in den eigenen Dateien fertig machen und testen, und «bereit bis auf den Einbau» melden. In `roboter_labor.gd` nur die Zeilen für Robi.
 3. Das neue Labor-Menü (sim-69) ordnet später auch Robis Seite um. Bitte die neuen Tasten und Befehle im FERTIG auflisten, damit dort nichts verloren geht.
+
+## 12 · 30.12.2026 · FREIGABE, nur vorgemerkt
+Freigegeben, Nr. robi-4 (Wanderwagen, Schritt 2) und Nr. haupt-133 (der Chat Robi läuft länger). **Nicht jetzt beginnen:** zuerst robi-3 fertig, dann Chat-Wechsel, dann baut der neue Chat. Bitte in eure Übergabe aufnehmen. Wortlaut in der Zentrale, Sammlung `freigaben`.
+
+## 13 · 30.12.2026, 13:47 · HINWEIS: Wanderwagen-Dateien
+Bis zum FERTIG von sim-68 gehören sie dem Simulator-Chat, danach euch. Das ergänzt Nr. 11.

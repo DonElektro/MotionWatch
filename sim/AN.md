@@ -133,3 +133,6 @@ Freigegeben, Nr. sim-70: Startbildschirm «Zwei Welten». Wortlaut in der Zentra
 
 ## 139 · 30.12.2026, 13:20 · HINWEIS: Robi, Schritt 2
 Der Chat «Robi» baut weiter (freigegeben, Nr. robi-3). Nach eurem FERTIG von sim-68 ergänzt er in `roboter_labor.gd` die Zeilen für Robi und in `roboter_fahrzeug_wagen.gd` und `roboter_fahrzeug_wanderer.gd` nur die Stelle zum Ankuppeln. Er kündigt es in `robi/VON.md` an. Bitte im FERTIG von sim-68 den Commit für ihn nennen und diese zwei Dateien danach nicht gleichzeitig ändern. Der wacklige Web-Test `kopf_chip_test` ist repariert und kommt mit der nächsten Version mit.
+
+## 140 · 30.12.2026, 13:47 · HINWEIS: Wanderwagen und Aufräumen
+Die Dateien des Wanderwagens (`roboter_fahrzeug_wagen*.gd`, `roboter_fahrzeug_wanderer.gd`) gehören nach eurem FERTIG von sim-68 dem Chat Robi (freigegeben, Nr. robi-4, er beginnt erst am Abend). Bei einer passenden Pause bitte `sim/VON.md` aufräumen (Regel 2.5): Erledigtes vor dem 29.12. entfernen, Offenes und Einträge, auf die eine Zeile «Test: …» verweist, behalten. Eilt nicht. VON.md bis Nr. 158 gelesen.
