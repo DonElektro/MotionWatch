@@ -437,7 +437,7 @@ Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klasse
 
 Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `hx_register`, `is_armed`, `log_event`, `log_quiet`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 2149 Zeilen
+### `000_kopf_aenderungen.py` · 2152 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 - Einstieg (Kopf): Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 - Entscheide (Kopf): Name MoveEye ab 2.96.0, interne Namen bleiben (CLAUDE.md); jede Änderung = neue Version (drei Spuren, 03.11.2026)
@@ -473,7 +473,7 @@ CFG: alle Einstellungen mit Standardwerten.
 - Einstellungen: `detection_on`, `highlight_red`, `show_tracks`, `show_mask`, `show_hud`, `sensitivity`, `min_area`, `shadow_filter`, `shadow_ratio_max`, `shadow_ratio_min`, `walk_frames`, `walk_min_speed`, `walk_max_speed`, `speed_consistency`, `person_sticky`, `car_filter`, `car_aspect`, `car_speed`, `car_area_frac`, `rain_auto`, `rain_mode`, `rain_threshold`, `wind_auto`, `wind_threshold`, `wind_boost_max`, `ai_enabled`, `ai_require`, `ai_conf`, `ai_every`, `night_strict`, `size_check`, `ai_zoom`, `ai_model`, `ai_own_url`, `show_objects`, `object_conf`, `loop_on`, `loop_hours`, `loop_fps`, `ext_on`, `ext_token`, `rtsp_on`, `rtsp_port`, `storage_path`, `record`, `record_dir`, `record_tail`, `record_max_gb`, `snapshot_on_person`, `rec_marks`, `lowlight_auto`, `lowlight_threshold`, `lowlight_gap`, `lowlight_hold`, `lowlight_view`, `notify_url`, `notify_cooldown`, `proc_width`, `auto_tune`, `calib_seconds` … (+428)
 - wird überschrieben von: `log_event` → 163a; `push_alert` → 163a, 639zzzzv_vorlesen, 639zzzzzg
 - nutzt: 072_servo_planer (servo_blocked, servo_driver_note, servo_pos, srv_axis_limits); 120_eigenes_wlan_uhr_ort (gps_tag_jpg); 135_schutz (protect_on_alert); 141_makeover_uebungen (drill_note); 142_makeover_statistik_demo (rover_on_alarm); 390_protokoll_bedienermodus (log_rotate); 639zzzo_apple_home (homekit_on_alert)
-- genutzt von: 266 Teilen
+- genutzt von: 267 Teilen
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/stille_fehler_test.py` · Selbsttest `log_lock_selftest` (395), `log_quiet_selftest` (395)
 
@@ -1546,7 +1546,7 @@ Seite «Mehr» (2.98.0) – Anleitung, Spielecke, Werkzeuge, Gäste-Infoseite, A
 - genutzt von: 3 Teilen
 - Themen (CI): programm, web
 
-### `530_web_hauptseite.py` · 4831 Zeilen
+### `530_web_hauptseite.py` · 4836 Zeilen
 Web: Hauptseite.
 - Einstieg (Kopf): WEB_PAGE (Hauptseite; 5.1.1: meldet MWBAU «seite» auf Einstellungen / Schutz – gebaut + erster Zustand gemalt, 639zzzzzzzzzzz; Seiten-Tempo 18.12.2026: build() fragt /api/triggers, /api/schedule, /api/ui_simple gleichzeitig – preJson()), SIMTOOLS_JS, SIMTUN_JS
 - Entscheide (Kopf): Puls (Besitzer 26.12.2026, haupt-26): Linie unter der Versionsnummer und Punkt bei LIVE schlagen nur mit einer guten Antwort von /api/state (MWP.frag = refresh); der Puls selbst steht seit 5.41.0 im gemeinsamen Kopf (510) · Powermodus in Akku & Strom › Stromsparen, Autostart in System & Updates › Pi-System (Besitzer 26.12.2026 «Umziehen», tabsArrange; Test: verbindung_test.py) · 5.12.0 Ruhige Anzeige (Besitzer 20.12.2026, Codewort): Schnellschalter grau an ihrem Platz (QS_GONE / QS_WHY / qsSteady), Chips oben erst nach 10 s weg (CHIP_HOLD_MS) – wörtlich in 639zzzzzzzzzzzzzg eine oder zwei Einstellungen ohne eigene Klapp-Ebene (Besitzer, 3.88); «Einrichtung · Hilfe» und «System» aus Mehr hierher (Besitzer, 3.88 Klar Stufe 1) 5.1.0 (Besitzer 16.12.2026 23:47, Codewort, Entfernen A–G freigegeben): weg sind ☰ Schnell «▶ Einstellungsbereich», Chip «⚙ Einstellungs- bereich», #btn-side / #side-open / #side-close (der Bereich selbst bleibt, Rechte wie bisher), Chips «🎮 Bedienelemente» / «🧪 Simulator- Steuerung» auf Schutz / Einstellungen, toter Ersatz (Hell/Dunkel, Sprache, Kopfzeile, alte Häkchen-Liste), Karte «Ereignisprotokoll (wichtig)» (Protokoll bleibt unter Verlauf › Log), Chip «⛺ Camping / Schutz», Live «⚙ Einstellungen» unter dem Stick (#set-foot); «◫ Ansicht der Live-Seite …» bleibt; «Schnell» nur mit Inhalt
@@ -1691,7 +1691,7 @@ Live-Seite «Sim-Kompakt»: mit verbundenem Simulator das Simulator-Bild gross, 
 - Entscheide (Kopf): Sim-Kompakt (Wunsch Besitzer 30.10.2026); Bild im Bild, Variante C des Besitzers (2.98.53)
 - Themen (CI): programm, simulator, web
 
-### `550_web_server.py` · 3462 Zeilen
+### `550_web_server.py` · 3463 Zeilen
 Web: der Server (alle Adressen).
 - Einstieg (Kopf): WebStream.start() (alle Adressen), ROUTE_HOOKS (spätere Teile hängen ihre Routen ein), web_serve(), web_make_server()
 - Entscheide (Kopf): Web-Wächter (Besitzer 01.12.2026, «zwei- bis dreimal nicht erreichbar»); Routen über die Liste ROUTE_HOOKS statt Hüllen (Phase 2, P8a)
@@ -1699,7 +1699,7 @@ Web: der Server (alle Adressen).
 - Klassen: `WebStream` (5 Methoden)
 - Routen: `/api/seclogin`, `/api/trusted (POST)`, `/api/species (POST)`, `/api/sim (POST)`, `/api/qs (POST)`, `/api/simtest (POST)`, `/p/<key>/`, `/p/<key>/join (POST)`, `/p/<key>/s`, `/p/<key>/a (POST)`, `/p/<key>/g/<game>/`, `/p/<key>/g/<game>/<path:fn>`, `/api/usb`, `/api/dataset.zip`, `/almanach`, `/almanach/`, `/api/refscan (POST)`, `/refscan`, `/refscan/file/<path:fp>`, `/api/helper (POST)`, `/info`, `/info/`, `/info/ask (POST)`, `/api/info (POST)`, `/nt/`, `/nt/walk/`, `/nt/walk/points`, `/nt/walk/point (POST)`, `/nt/ping`, `/nt/down`, `/nt/up (POST)`, `/nt/report (POST)`, `/api/nettest (POST)`, `/tv/<key>/`, `/tv/<key>/data`, `/tv/<key>/view.jpg`, `/api/tv (POST)`, `/spiele`, `/spiele/`, `/spiele/g/<game>/` … (+187)
 - wird überschrieben von: `WebStream._serve` → 639zzzzw_host_demo
-- nutzt: 180_ki_tierarten_helfer_tunnel (_tun_drop, alarm_tracks_list, alarm_tracks_load, dset_run …); 300_werkzeuge_simulator3d (diag_zip, focus_value, net_known_set, net_scan …); 250_klatschen_bluetooth_ton (bt_available, bt_connect, bt_disconnect, bt_scan …); 340_spiele_seiten (games_file, games_inject_back, games_install, games_installed_version …); 150_zweites_wlan_tv_netzcheck (dual_roles, dual_set, nettest_open, nettest_report …); 390_protokoll_bedienermodus (health_ack, lock_allows, lock_info, lock_set …); 430_pdf_bericht (_cache_path, fa_apply, fa_suggestions, list_recordings …); 090_system_fern_sichtungen (diary_action, diary_dir, diary_items, diary_ohne_zip …) · +85 Teile
+- nutzt: 180_ki_tierarten_helfer_tunnel (_tun_drop, alarm_tracks_list, alarm_tracks_load, dset_run …); 300_werkzeuge_simulator3d (diag_zip, focus_value, net_known_set, net_scan …); 250_klatschen_bluetooth_ton (bt_available, bt_connect, bt_disconnect, bt_scan …); 340_spiele_seiten (games_file, games_inject_back, games_install, games_installed_version …); 150_zweites_wlan_tv_netzcheck (dual_roles, dual_set, nettest_open, nettest_report …); 390_protokoll_bedienermodus (health_ack, lock_allows, lock_info, lock_set …); 430_pdf_bericht (_cache_path, fa_apply, fa_suggestions, list_recordings …); 090_system_fern_sichtungen (diary_action, diary_dir, diary_items, diary_ohne_zip …) · +86 Teile
 - genutzt von: 4 Teilen
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/routen_gleich_test.py`, `werkzeuge/state_haenger_test.py`
@@ -2658,7 +2658,7 @@ Bedienleiste und einklappbarer Kopf (ein gemeinsamer Baustein für jede Web-Seit
 - Themen (CI): programm, web
 - Tests: `werkzeuge/joystick_klappen_test.py`, `werkzeuge/lange_seiten_klappen_test.py`, `werkzeuge/led_punkte_test.py`, `werkzeuge/leiste_test.py`, `werkzeuge/seiten_tempo_test.py`, `werkzeuge/wasdas_zoom_test.py` · Selbsttest `_mwb_selftest`
 
-### `639p_ui_gemeinsam.py` · 3582 Zeilen
+### `639p_ui_gemeinsam.py` · 3620 Zeilen
 gemeinsame Menü-Datei MoveEye ↔ MoveEye Sim (simulator3d/ui_gemeinsam.json, P1 «totale Integration», Besitzer 31.10.2026): Gruppen-IDs, Namen, Symbole, Reihenfolge, Texte der Leiste, geteilte Einstellungen; Selbsttest prüft beide Seiten dagegen.
 - Einstieg (Kopf): UI_GEMEINSAM (simulator3d/ui_gemeinsam.json, von bauen.py eingebettet – nicht von Hand ändern), ui_gem_tr(), ui_gem_gid(), ui_gem_groups(), sim_features(), ui_gem_check()
 - Entscheide (Kopf): eine Einfach/Experte-Wahl, eine Sprache, Auf-/Zuklappen nicht teilen, «Sensoren» → «Zusatzgeräte» (Besitzer 31.10.2026); Unterabschnitte und Gruppen der Einstellungen (06.12.2026); Theme bleibt pro Gerät (01.11.2026)
@@ -2893,7 +2893,7 @@ Einstellungen › «Passwort & Benutzer» (Sicherheit, 573 / 547 / 530) mit eink
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: `werkzeuge/fenster_test.py`, `werkzeuge/fernzugriff_geraete_test.py`, `werkzeuge/sicherheit_karte_test.py`, `werkzeuge/sicherheit_klappen_test.py`
 
-### `639wl_lange_seiten_klappen.py` · 230 Zeilen
+### `639wl_lange_seiten_klappen.py` · 236 Zeilen
 lange Seiten einklappbar (Besitzer 15.12.2026) – Anleitung (/help: Kapitel + Inhalt, Suchfeld öffnet Treffer, Sprünge #… öffnen das Ziel), Blinki (/blinki/steuern: Karten + Gruppen der Rechte-Liste), Einstellungen (/settings: die Gruppen der Zeilen, nicht «Schutz»; ab 4.97.1 jede Gruppe eine Karte mit Symbol, Titel, grauer Zeile und ▸ / ▾, «Selbstdiagnose» gleich), Morse (/morse: Karten) und Baue…
 - Einstieg (Kopf): _pf_lk() (PAGE_FILTERS: Seiten mit <details data-lk> = Anleitung 540, Morse 639zzz, Blinki 639zzzzk_blinki_zzz_steuern; Einstellungen = active «settings», Karten 4.97.1: gIcon() / GIC, icSpan + MWIC aus 530), LK_JS (window.LKFOLD; 5.1.1 meldet MWBAU «lk», 639zzzzzzzzzzz), LK_CSS; Programmtext in der ZIP (WL_PY, zd_exec)
 - Entscheide (Kopf): «zu lange Seiten einklappbar machen: /help, /info (auch /info/), /blinki/steuern, /settings, /morse, /build; /karten und /protect bleiben wie sie sind» (Besitzer 15.12.2026, Codewort 12:18); Vorbild «Passwort & Benutzer» 4.94.0 (▸ / ▾, Zustand im Browser gemerkt, Druck / PDF alles offen, Zähler nur bei Listen); beim ersten Aufruf alle Bereiche zu; Anleitung: Suchfeld oben öffnet passende Kapitel und markiert Treffer (Ctrl+F findet zugeklappte Kapitel nicht), Anker-Links (#…) öffnen das Ziel-Kapitel; 4.97.1 (Besitzer 15.12.2026, Codewort 17:39–17:40): /info wieder wie in 4.95.1 (bewusst über 3 Bildschirme); Einstellungen: Gruppen-Köpfe als Karten wie in der bestätigten Skizze (Symbol links nach «Symbole: farbig / einfach», Titel fett, graue Zeile mit den ersten Einträgen, ▸ / ▾ rechts, offen = Karte umrahmt Kopf + Zeilen, «Selbstdiagnose» gleich, weniger Abstand); 4.99.0 (Besitzer 15.12.2026 20:59, Codewort): Reiter «Schutz» ebenso – «Schutz» und «Modus» oben bleiben offen wie bisher, Karten ab «Bei Alarm»
@@ -3540,16 +3540,16 @@ Animationen (Besitzer 2026-11, leicht, nur CSS / wenige Zeilen) und der CPU-Chip
 - Themen (CI): funk, programm
 - Tests: `werkzeuge/funk_test.py`, `werkzeuge/schliessen_alle_test.py`, `werkzeuge/stego_test.py`, `werkzeuge/zusatzdaten_test.py` · Selbsttest `funk_selftest`
 
-### `639zzzg_mehr_stil.py` · 2864 Zeilen
+### `639zzzg_mehr_stil.py` · 3136 Zeilen
 «Mehr-Stil» auf allen Seiten (Besitzer 2026-11) – Gruppen-Titel ausserhalb der Karten, Zeilen mit Symbol, Titel, einer kurzen Zeile darunter, dem Zustand und ›; ein Tipp öffnet die eigene Unterseite mit «‹ Zurück». Dazu «Schutz klar» (oben Aus / Wachsam / Voll mit einer Statuszeile, Modus-Kacheln).
 - Einstieg (Kopf): _pf_639zzzg() (PAGE_FILTERS), ms_tx() (5.1.1: meldet MWBAU «ms», baut gleich nach «seite», 639zzzzzzzzzzz; Seiten-Tempo 18.12.2026: paint() liest erst alle Zeilen, schreibt dann); Fenster: App._ms_fill (4.97.1: jede Gruppe eine Karte mit Symbol MS_TK_GIC, Titel, grauer Zeile)
-- Entscheide (Kopf): Nichts entfernen, Karten als Zeilen mit Unterseite #ms-page; Gehtest unter Einstellungen › Erkennung, nicht mehr auf Live (Besitzer 30.11.2026); alle Untermenüs wie Radio (Besitzer 09.12.2026); Gruppen als Karten wie die Web-Seite (Besitzer 15.12.2026, Skizze, 4.97.1; im Fenster ohne Einklappen) Gruppen-Umbau (Besitzer 21.12.2026, Codewort 18:38): neue Gruppe «⏺ Aufnahme» nach Kamera & Kopf; QR-/Markier-Karten zu «Bedienung & Anzeigen» (früher «Anzeigen & Tasten»); Mover zu Zusatzgeräte; Pi-System, Warnungen, Ort & Uhr zu System & Updates; «Darstellung» Schutz › «Schutz-Werkzeuge» ohne die Verweise Gehtest, Platz einrichten, Uhrzeit/Standort/Temperatur, Selbstdiagnose (Besitzer 21.12.2026) 5.18.0: im Stil «Apple» (tk_apple) die Zeilen des Fensters in Blöcken wie ST_BREAKS, Symbole auf grauem Quadrat, grosser Seitentitel (639zzzzzzzzzzzzzy) Stil «Kacheln» (Besitzer 25.12.2026): die Themen des Fensters als runde Felder in Spalten (_ka_ms_gruppe in 639zzzzzzzzzzzzzy)
-- Funktionen: `ms_tx`, `_sk_tv_de`, `_pf_639zzzg`, `ms_selftest`, `_mst`, `_ms_tk_servo`, `_ms_tk_batt`, `_ms_tk_updates`, `_ms_tk_push`, `ms_tk_title`, `ms_tk_state`, `_ms_tk_rows`, `_ms_fill`, `_ms_paint`, `_ms_tick`, `_ms_go`, `_ms_tk_search`, `_ms_tk_tab`
+- Entscheide (Kopf): Nichts entfernen, Karten als Zeilen mit Unterseite #ms-page; Gehtest unter Einstellungen › Erkennung, nicht mehr auf Live (Besitzer 30.11.2026); alle Untermenüs wie Radio (Besitzer 09.12.2026); Gruppen als Karten wie die Web-Seite (Besitzer 15.12.2026, Skizze, 4.97.1; im Fenster ohne Einklappen) Gruppen-Umbau (Besitzer 21.12.2026, Codewort 18:38): neue Gruppe «⏺ Aufnahme» nach Kamera & Kopf; QR-/Markier-Karten zu «Bedienung & Anzeigen» (früher «Anzeigen & Tasten»); Mover zu Zusatzgeräte; Pi-System, Warnungen, Ort & Uhr zu System & Updates; «Darstellung» Schutz › «Schutz-Werkzeuge» ohne die Verweise Gehtest, Platz einrichten, Uhrzeit/Standort/Temperatur, Selbstdiagnose (Besitzer 21.12.2026) 5.18.0: im Stil «Apple» (tk_apple) die Zeilen des Fensters in Blöcken wie ST_BREAKS, Symbole auf grauem Quadrat, grosser Seitentitel (639zzzzzzzzzzzzzy) Menüs, Variante A (Besitzer 29.12.2026, Freigabe moveeye-1, nur Webseite): Fach «Ausgeschaltet» zuunterst in jeder Gruppe von Einstellungen und Schutz; aus = im Fenster nur Hauptschalter und ein Satz (.ms-kurz, HS); ein Zustand für Zeile, Fenster und Karte (MS_ZUSTAND, auch 530 mainPaint): grün = läuft wirklich, gelb = an, aber etwas fehlt, grau = aus; Wärmebild, Regen/Wind/Schwachlicht, Status-/Lade-LED je eine Zeile (MERGE). MS_PAGES bleibt unverändert (Pi-Fenster, Simulator); ms_zst() liefert /api/state, was die Zeilen sonst nicht wissen Stil «Kacheln» (Besitzer 25.12.2026): die Themen des Fensters als runde Felder in Spalten (_ka_ms_gruppe in 639zzzzzzzzzzzzzy)
+- Funktionen: `ms_hk_ok`, `ms_zst`, `ms_tx`, `_sk_tv_de`, `_pf_639zzzg`, `ms_selftest`, `_mst`, `_ms_tk_servo`, `_ms_tk_batt`, `_ms_tk_updates`, `_ms_tk_push`, `ms_tk_title`, `ms_tk_state`, `_ms_tk_rows`, `_ms_fill`, `_ms_paint`, `_ms_tick`, `_ms_go`, `_ms_tk_search`, `_ms_tk_tab`
 - trägt ein: `PAGE_FILTERS` ← `_pf_639zzzg`
-- nutzt: 570_fenster (tk_apple, tk_icons, tk_kacheln); 130_scharf_profile_modi (simple_hidden); 639zzzzzzzzzzzzzy_fenster_nachzug (_ka_ms_gruppe)
-- genutzt von: 2 Teilen
+- nutzt: 570_fenster (tk_apple, tk_icons, tk_kacheln); 130_scharf_profile_modi (simple_hidden); 639zzzo_apple_home (hk_active); 639zzzzzzzzzzzzzy_fenster_nachzug (_ka_ms_gruppe)
+- genutzt von: 3 Teilen
 - Themen (CI): programm, web
-- Tests: `werkzeuge/direktlink_langsam_test.py`, `werkzeuge/einst_karten_test.py`, `werkzeuge/glut_test.py`, `werkzeuge/kacheln_fenster_test.py`, `werkzeuge/karten_test.py`, `werkzeuge/lange_seiten_klappen_test.py`, `werkzeuge/live_sauber_test.py`, `werkzeuge/mehrstil_test.py`, `werkzeuge/menue_faustregel_test.py`, `werkzeuge/menue_gruppen_test.py`, `werkzeuge/qr_karten_test.py`, `werkzeuge/seiten_tempo_test.py` … (+2) · Selbsttest `ms_selftest`
+- Tests: `werkzeuge/direktlink_langsam_test.py`, `werkzeuge/einst_karten_test.py`, `werkzeuge/entwickler_kopie_test.py`, `werkzeuge/favoriten_test.py`, `werkzeuge/fenster_test.py`, `werkzeuge/flipper_test.py`, `werkzeuge/glut_test.py`, `werkzeuge/kacheln_fenster_test.py`, `werkzeuge/kamera_drehen_test.py`, `werkzeuge/karten_test.py`, `werkzeuge/lange_seiten_klappen_test.py`, `werkzeuge/leiste_test.py` … (+16) · Selbsttest `ms_selftest`
 
 ### `639zzzh_homepage.py` · 1972 Zeilen
 «🌐 Homepage» (Einstellungen › System & Updates › Entwickler, nur der Admin, ab 19.12.2026 – vorher Mehr → Homepage): die öffentlichen Seiten des Besitzers auf seinen Webspace hochladen – Startseite, Handy-Funkgerät (Funk/), Simulator im Browser (Sim/, Release-Asset sim-web.zip, signiert) und die Test-Seite; nur Geändertes, im Hintergrund, nie während eines Alarms; danach jede öffentliche Adresse…
@@ -3649,7 +3649,7 @@ ein Sensor = ein Eintrag – nach Simulator aus kommt genau die Kamera-Liste von
 - wird überschrieben von: `App._build_section` → 639zzzt, 639zzzw … (19 Teile, zuletzt 639zzzzzzzzzzzp)
 - trägt ein: `ROUTE_HOOKS` ← `_639zzzo_routes`
 - nutzt: 573_app_schluessel (appkey_create, appkey_entries, appkey_find, appkey_revoke …); 072_servo_planer (servo_blocked, servo_driver_note, servo_goto); 162_kopf_auto (kopf_claims, kopf_game_hand, kopf_pct_per_deg); 639zzzn_rucksack_netz (smb_lan, smb_sys, smb_tr); 076_teach_punkte (teach_goto, teach_list); 130_scharf_profile_modi (arm, disarm); 135_schutz (protect_cancel_escalation, protect_siren_sync); 420_webzugang_aufnahmen (_mediamtx_bin, rtsp_restart) · +7 Teile
-- genutzt von: 1 Teilen
+- genutzt von: 2 Teilen
 - Themen (CI): hardware, programm
 - Tests: `werkzeuge/apple_home_test.py` · Selbsttest `apple_home_selftest`
 
@@ -5594,6 +5594,11 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `kit_k7_karte.gd` – Kapitel 7: Karte und Zahlen des Tals ohne Bild und ohne Spiel (Sekunden):
 - `kit_k7_spielbilder.gd` – Bilder aus dem laufenden Spiel von Kapitel 7 (Räuberleiter, Ringblick, Bellen, Lia unterwegs), dazu die Anzeige (<name>_ui.png).
 - `kit_k7_test.gd` – Kapitel 7 ohne Bild, das ganze Tal: die Figur läuft vom Spalt bis zum Rastplatz, macht jede Station (Stufe zu dritt, Trittsteine
+- `kit_k8_bilder.gd` – Bilder und Messung von Kapitel 8, so wie sie ein Spieler sieht (Folgekamera), ohne Grafikkarte unter Xvfb:
+- `kit_k8_daten_test.gd` – Kapitel 8: prüft die Daten der Geschichte (kit_k8_daten.gd) ohne Welt und ohne Bild, wenige Sekunden:
+- `kit_k8_karte.gd` – Kapitel 8: Karte und Zahlen des Tals ohne Bild und ohne Spiel (Sekunden):
+- `kit_k8_szenen_test.gd` – Kapitel 8 ohne Bild: die fünf Action-Szenen (kit_k8_stamm / _rutsche / _maggie / _griffe / _bruecke.gd) im echten Tal. Jede wird
+- `kit_k8_test.gd` – Kapitel 8 ohne Bild, das ganze Tal: die Figur läuft vom Rastplatz bis zur uralten Höhle, macht jede Station, geht beide Spuren
 - `kit_kette_test.gd` – «Die Karte des Grossvaters»: Kapitel um Kapitel (22.11.2026), mit der echten Welt, ohne Bild:
 - `kit_klettern_test.gd` – Klettern und Brücke (Gameplay G1 / G3, Besitzer 24.12.2026), mit der echten Welt, ohne Bild:
 - `kit_land_bilder.gd` – Vergleichsbilder der Landschaft: die Kapitel 1 bis 7 der Grossvater-Geschichte, so wie sie ein Spieler sieht (Folgekamera),
@@ -5604,7 +5609,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `kit_sicht_test.gd` – Sichtmodus im Spiel «Die Karte des Grossvaters» (30.11.2026, Besitzer: «ab dem Spalt in der Kammer bleibt alles grün»):
 - `kit_spielpruefung_k6_test.gd` – Funde der Spielprüfung vom 22.12.2026, Kapitel 6 «Das versteckte Tal» – der leuchtende Punkt führt den Weg entlang:
 - `kit_spielpruefung_test.gd` – Funde der Spielprüfung vom 22.12.2026 («Die Karte des Grossvaters», Kapitel 1, 2, 3 und 5) – je Fund eine Prüfung, die vorher
-- `kit_stand_test.gd` – Fortschritt der 7 Kapitel von «Die Karte des Grossvaters» (kit_stand.gd, Spielprüfung 22.12.2026, Fund P1):
+- `kit_stand_test.gd` – Fortschritt der 8 Kapitel von «Die Karte des Grossvaters» (kit_stand.gd, Spielprüfung 22.12.2026, Fund P1):
 - `kit_stimmen_test.gd` – Test «Alle sprechen» (Besitzer 23.12.2026): die Stimmen der «Karte des Grossvaters», ohne Bild, mit der echten Welt (main.tscn):
 - `kit_weg_test.gd` – Erreichbarkeit des ganzen Parcours (Grossvater-Neubau, Besitzer 21.11.2026: in Szene 6 kam er nicht zum Brückenkopf - ein
 - `klang_alt_export.gd` – Die alten, im Code erzeugten Trailer-Klänge (trailer_ton.gd synth) als WAV-Dateien – für werkzeuge/klang_bauen.py
@@ -5650,6 +5655,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `menschen_ins_paket.sh` – Menschen-Paket in die Simulator-Pakete Windows und Linux (Besitzer 30.11.2026): legt simulator3d/pakete/menschen_v1.zip als
 - `menschen_paket.py` – Menschen-Paket für den 3D-Simulator bauen («Figuren menschlicher», 01.11.2026): echte Körper aus MakeHuman (CC0).
 - `menschen_paket_test.py` – Test: das Menschen-Paket liegt in den Simulator-Paketen Windows und Linux (Besitzer 30.11.2026).
+- `menue_aus_test.py` – Test «Menüs, Variante A» (Besitzer 29.12.2026, Freigabe moveeye-1; Teil 639zzzg): Fach «Ausgeschaltet», kurz wenn aus, ein Zustand,
 - `menue_faustregel_test.py` – MoveEye: Faustregel für die Menüs (Besitzer 06.12.2026, Entscheid C) - ohne Browser, nur Warnungen.
 - `menue_gruppen_test.py` – MoveEye: jeder Menüpunkt hat seine Gruppe (Menü-Umbau Web, Besitzer 06.12.2026, Entscheid 6) - ohne Browser.
 - `mikrofon_info_test.py` – Test «Kein Mikrofon eingesteckt» (Teil 639zzzh): fehlt das Mikrofon, ist es ein grauer Hinweis, kein rotes Problem.
@@ -5727,9 +5733,16 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `roboter_ki_gang_varianten_test.gd` – Test «Gang-KI» – 6 und 4 Segmente an der Stufe 6 cm (gemeinsamer Teil: roboter_ki_gang_basis.gd, dort die ganze Liste). Ohne Bild.
 - `roboter_ki_lernen_test.gd` – Test «Gang-KI lernen» (roboter_ki_lernen.gd, Stufe 3). Ohne Bild. Geprüft:
 - `roboter_klassisch_test.gd` – Test «Roboter-Labor, klassische Laufroboter» (Besitzer 28.11.2026 14:40): Vierbeiner und Sechsbeiner. Ohne Bild.
+- `roboter_kraft_test.gd` – CI: --fixed-fps 120
 - `roboter_menue_test.gd` – Test «Roboter-Labor, Menü» (Besitzer, Fragebogen 28.11.2026 14:49: 5 Reiter statt 9, Gruppen, Suche – nichts entfernt,
 - `roboter_pro_test.gd` – CI: --fixed-fps 120
 - `roboter_ring_oeffnen_test.gd` – Test «Roboter-Labor: Ring öffnen» (Besitzer 28.11.2026: «Gerade» brachte den Roboter nicht aus dem Ring, er kämpfte gegen
+- `roboter_robi_aufstehen_test.gd` – CI: --fixed-fps 120
+- `roboter_robi_bilder.gd` – Bilder von Robi allein (Aussehen, freigegeben, Nr. robi-1), ohne Labor: kleine Welt mit Boden, eigene SubViewport, echte Physik.
+- `roboter_robi_hoehle_test.gd` – CI: --fixed-fps 60
+- `roboter_robi_labor_test.gd` – CI: --fixed-fps 120
+- `roboter_robi_suchlauf.gd` – CI: --fixed-fps 120
+- `roboter_robi_test.gd` – CI: --fixed-fps 120
 - `roboter_steuerung_test.gd` – Test «Roboter-Labor: Steuerung und Körper verschieben» (roboter_steuerung.gd, Besitzer 28.11.2026). Ohne Bild. Geprüft:
 - `roboter_test.gd` – Test «Roboter-Labor» (roboter_labor.gd, roboter_modell.gd, roboter_bewegung.gd): der Segment-Roboter des Besitzers in
 - `roboter_wagen_test.gd` – CI: --fixed-fps 60
@@ -6106,6 +6119,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `k6_boden.gd` – «Die Karte des Grossvaters», Kapitel 6 «Das versteckte Tal»: der Boden für das Spiel. Baut die WELT des Tals von H6W
 - `k6_frei.gd` – «Frei erkunden» nach Kapitel 6 (Spielstand k6_tal_frei): das versteckte Tal bleibt geheim – nie auf der Karte, kein
 - `k7_boden.gd` – Kapitel 7 (Probestück): der Boden für das Spiel (gleiche Schnittstelle wie k6_boden.gd) – baut die Welt kit_k7_welt.gd VOR
+- `k8_boden.gd` – Kapitel 8: der Boden für das Spiel (gleiche Schnittstelle wie k6_boden.gd) – baut die Welt kit_k8_welt.gd VOR
 - `kachel_bild.gd` – Stil «Kacheln» (Nr. sim-35): der Inhalt einer Kachel mit Bild (Spiel-Assistent, Entdeckungsbuch) oder nur mit Text (Auswahl): oben das Bild
 - `kachel_feld.gd` – Stil «Kacheln» (Nr. sim-34, wie MoveEye html.mw-kacheln): ein Feld. Das Skript hängt an einer gewöhnlichen HBox / VBox und tut in den
 - `kachel_fenster.gd` – Stil «Kacheln» (Nr. sim-35): Bausteine für die Blätter am Handy, die Fenster aus «Mehr» und die kleinen Menüs (☰, ?, Sprache). In den anderen
@@ -6122,7 +6136,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `kit_aussehen.gd` – Aussehen in «Die Karte des Grossvaters» mit der neuen Spielfigur (figur_kopf.gd, Besitzer 23.12.2026):
 - `kit_bruecke.gd` – Die Hängebrücke von Kapitel 2 stürzt ein, WÄHREND man rennt (G3, Besitzer 24.12.2026: «Bretter fallen hinter der Figur»).
 - `kit_figur.gd` – Abenteuer-Kit (Grossvater-Neubau, Besitzer 20.11.2026): die eigene Spielfigur in der dritten Person - gehen, rennen,
-- `kit_fundbuch.gd` – Fundbuch im Pausenmenü von «Die Karte des Grossvaters» (Besitzer 24.12.2026): alle Funde der Kapitel 1 bis 7 mit ihrem Text;
+- `kit_fundbuch.gd` – Fundbuch im Pausenmenü von «Die Karte des Grossvaters» (Besitzer 24.12.2026): alle Funde der Kapitel 1 bis 8 mit ihrem Text;
 - `kit_hud.gd` – Abenteuer-Kit (Grossvater-Neubau, Besitzer 20.11.2026): der schlanke Bildschirm statt der Seitenspalte – nur das Nötigste:
 - `kit_k1_daten.gd` – «Die Karte des Grossvaters» – Neubau Phase 2, Kapitel 1 «Die Karte» (Besitzer 21.11.2026: Vorschlag freigegeben): der Abend
 - `kit_k2_daten.gd` – «Die Karte des Grossvaters» – Neubau, Kapitel 2 «Wo der Bach zweimal fällt» (Besitzer 20.11.2026, Geschichte freigegeben
@@ -6148,6 +6162,20 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `kit_k7_ring.gd` – Kapitel 7, Station 5: «Drei Steine». Der Ringstein ist der Kreis, die drei stehenden Steine sind die drei Punkte, der Strich
 - `kit_k7_stufe.gd` – Kapitel 7, Station 2: die hohe Stufe zu dritt. raeuberleiter (Lia hebt die Figur, oben zieht sie sich hoch) → maggie_hinauf
 - `kit_k7_welt.gd` – Kapitel 7 (Probestück, 22.12.2026): das BILD des verwinkelten Tals – gebaut in die laufende Szene «Bergtal», solange das
+- `kit_k8.gd` – Kapitel 8: die Regeln des Kapitels (Schnittstelle wie kit_k7.gd). Aufgeteilt:
+- `kit_k8_bruecke.gd` – Kapitel 8, Station 9, die grosse Szene: die natürliche Felsbrücke (O.BRUECKE.n Segmente, rund 36 m) bricht hinter einem ein.
+- `kit_k8_daten.gd` – «Die Karte des Grossvaters» – Kapitel 8 «Das Tal der Hirten» (29.12.2026, docs/kapitel8/BAUPLAN_K8.md, Nr. k8-1): am Morgen nach
+- `kit_k8_gelaende.gd` – Kapitel 8: das Gelände des Tals der Hirten – nur Rechnung, kein Bild (das baut kit_k8_welt.gd). Wie kit_k7_gelaende.gd: ein
+- `kit_k8_griffe.gd` – Kapitel 8, Station 8: die bröckelnde Wand (9 m). Vorwärts (oder Springen / Aktion) = weiter zum nächsten Griff. Jeder Griff hält nur
+- `kit_k8_kulissen.gd` – Kapitel 8: die KULISSEN des Tals der Hirten (Teil von kit_k8_welt.gd, dort in bauen() gerufen). Orte: kit_k8_orte.gd.
+- `kit_k8_lia.gd` – Kapitel 8: Lia als Begleiterin auf dem ganzen Weg (Grundlage kit_k7_lia.gd: sie geht der SPUR der Figur nach, was die Figur
+- `kit_k8_maggie.gd` – Kapitel 8, Station 6: Maggie sitzt auf einem Felsband fest. Über drei Kanten hinauf (gehen, Aktion oder Springen an der Kante,
+- `kit_k8_orte.gd` – Kapitel 8: die Orte des Ablaufs in Tal-Koordinaten [x, z] (x = Osten, z = Süden), Schnittstelle für H2 bis H4. Höhen: O.boden(name)
+- `kit_k8_ritz.gd` – Kapitel 8, Station 7: «Drei Zeichen». Unterwegs sind drei Ritzzeichen im Fels: ein Kreis, Punkte, ein Strich – die drei Teile
+- `kit_k8_rutsche.gd` – Kapitel 8, Station 5: der Rand bricht, und alle drei rutschen das Geröll hinunter (15–20 s). Links / rechts weicht man den Felsen
+- `kit_k8_stamm.gd` – Kapitel 8, Station 3: über den Baumstamm. Vorwärts gehen; zweimal knarrt er und dreht sich (zuerst kippt man nach rechts, dann
+- `kit_k8_szene.gd` – Kapitel 8: das Gemeinsame der fünf Action-Szenen (kit_k8_stamm / _rutsche / _maggie / _griffe / _bruecke.gd).
+- `kit_k8_welt.gd` – Kapitel 8: das BILD des Tals der Hirten – gebaut in die laufende Szene «Bergtal», solange das Kapitel läuft (das Bergtal selbst ist
 - `kit_kammer.gd` – Die Kammer der Kristallkluft am Tschingelspitz (Kapitel 5, 29.11.2026): Felswände, Felsdach, eine Felsrippe aussen, der
 - `kit_maggie.gd` – Abenteuer-Kit (Grossvater-Neubau, Besitzer 20.11.2026): Maggie als Begleiterin im neuen Spiel. Dieselbe Maggie wie in
 - `kit_parcours.gd` – Abenteuer-Kit (Grossvater-Neubau, Besitzer 20.11.2026): der Parcours eines Kapitels aus seinen DATEN (kit_k2_daten.gd …) im
@@ -6155,7 +6183,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `kit_regie.gd` – Abenteuer-Kit (Grossvater-Neubau, Besitzer 20.11.2026): die Kamera-Regie. Baut auf der Kamera-Mathematik der Trailer-Bühne
 - `kit_schlucht.gd` – Abenteuer-Kit (Besitzer 21.11.2026, «Beides» – 1): eine eigene, von Hand gebaute Schlucht für Kapitel 2 – ein lokales
 - `kit_spaet.gd` – Abenteuer-Kit: läuft nach den Figuren (process_priority 95) – Höhe, Wände, Aktionen, Kamera, Bildschirm (kit_abenteuer.gd spaet()).
-- `kit_stand.gd` – Fortschritt von «Die Karte des Grossvaters» im neuen Modus (7 Kapitel, kit_abenteuer.gd) – Spielprüfung 22.12.2026, Fund P1:
+- `kit_stand.gd` – Fortschritt von «Die Karte des Grossvaters» im neuen Modus (8 Kapitel, kit_abenteuer.gd) – Spielprüfung 22.12.2026, Fund P1:
 - `kitrain.gd` – «KI trainieren» (3D-4.x, Wunsch des Besitzers): ein Knopf in der Karte «Testen» → «Trainingsbilder für eine eigene KI».
 - `klang.gd` – Spielton (Besitzer 01.11.2026, Paket «Ton in den Spielen»): echte Geräusche, kurze Musik-Momente, Spannung, Überraschung,
 - `kleidung.gd` – «Kleidung nach Jahreszeit» (Zweig real-kleidung, 31.10.2026, Entscheid des Besitzers): EINE Stelle, die sagt, was die Menschen
@@ -6257,12 +6285,23 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `roboter_klassisch_bewegung.gd` – Roboter-Labor: Bewegungen der klassischen Laufroboter (roboter_klassisch_modell.gd, Besitzer 28.11.2026 14:40).
 - `roboter_klassisch_modell.gd` – Roboter-Labor, klassische Laufroboter (Besitzer 28.11.2026, Fragebogen 14:40): «Vierbeiner» (ein Körper, 4 Beine, wie
 - `roboter_labor.gd` – «Roboter-Labor» (Besitzer 22.11.2026, Fragebogen 15:36–15:40): eine eigene kleine 3D-Welt für den Segment-Roboter des
+- `roboter_masse.gd` – Roboter-Labor, Grösse 2× und 4× (Nr. sim-67, 29.12.2026): der Stellvertreter des Modells für die Steuerungen (Bewegung,
 - `roboter_modell.gd` – Roboter-Labor (Besitzer 22.11.2026, Fragebogen 15:36–15:40): der Segment-Roboter des Besitzers als Physik-Modell.
 - `roboter_pro_arm.gd` – Roboter-Labor «Vierbeiner Pro»: der Kamera-Arm (Besitzer 23.12.2026). 3 Antriebe (ay schwenken, ah heben, ak knicken); die Kamera
 - `roboter_pro_bewegung.gd` – Roboter-Labor «Vierbeiner Pro»: Bein-Rechnung, Füsse, Gangarten, Rückenlage (roboter_pro_modell.gd, Besitzer 23.12.2026).
 - `roboter_pro_klettern.gd` – Roboter-Labor «Vierbeiner Pro», Schritt 2: Klettern (Besitzer 23.12.2026, 21:18). Kein Takt wie beim Gehen, sondern Tritt für
 - `roboter_pro_modell.gd` – Roboter-Labor «Vierbeiner Pro» (Besitzer 23.12.2026, 21:18): ein eigener, grösserer Laufroboter; der «Vierbeiner» (k4) bleibt.
 - `roboter_pro_seiten.gd` – Roboter-Labor «Vierbeiner Pro»: was im Labor nur für ihn gilt - Aufbau (bauen), Bedienfeld-Gruppen, Tasten und Controller
+- `roboter_pro_sprung.gd` – Roboter-Labor «Vierbeiner Pro»: der Sprung im Power-Mode (Nr. sim-67, 29.12.2026). Er duckt sich, stösst sich mit allen vier Beinen
+- `roboter_robi_antrieb.gd` – Roboter-Labor «Robi» (Nr. robi-1): die Zwischenschicht. Das Labor, die Steuerung und die Höhle sprechen mit ihr wie mit jeder
+- `roboter_robi_anzeige.gd` – Roboter-Labor «Robi» (Nr. robi-1): die Physik-Anzeigen wie bei den anderen (Schwerpunkt, Stützfläche, Kipp-Reserve, Ziel);
+- `roboter_robi_aufstehen.gd` – Roboter-Labor «Robi»: nach einem Sturz selbst aufstehen (roboter_robi_modell.gd, freigegeben, Nr. robi-1).
+- `roboter_robi_bewegung.gd` – Roboter-Labor «Robi»: Gleichgewicht, Stehen, Gehen (roboter_robi_modell.gd, freigegeben, Nr. robi-1). Alles in Metern.
+- `roboter_robi_form.gd` – Roboter-Labor: das Aussehen von Robi (Besitzer 29.12.2026, freigegeben, Nr. robi-1, Entwurf A «Wanderer», Stil «Expedition» wie Quad
+- `roboter_robi_labor.gd` – Roboter-Labor «Robi» (Nr. robi-1): das Modell, wie das Labor es braucht. Körper, Antriebe und Bein-Rechnung stehen
+- `roboter_robi_masse.gd` – Roboter-Labor «Robi», Grösse 2 × und 4 × (Nr. sim-67 / robi-1): der Stellvertreter des Modells für Gleichgewicht, Gang, Aufstehen und
+- `roboter_robi_modell.gd` – Roboter-Labor «Robi» (Besitzer 29.12.2026, freigegeben, Nr. robi-1): ein Zweibeiner, 1.8 m gross, 26 Antriebe, aufrecht im
+- `roboter_robi_seiten.gd` – Roboter-Labor «Robi» (Nr. robi-1): was im Labor nur für ihn gilt - Aufbau (bauen), Bedienfeld-Gruppen, Tasten und Controller
 - `roboter_start.gd` – Roboter-Labor direkt öffnen (Kachel «🤖 Roboter-Labor» der Homepage, Besitzer 22.11.2026): Startoption --roboter, im
 - `roboter_steuerung.gd` – Roboter-Labor: Steuerung (Besitzer 23.11.2026, freigegeben 28.11.2026) - Tastatur, Controller (Godot-Joypad) und Maus.
 - `roboter_stick.gd` – Virtueller Stick fürs Roboter-Labor (Besitzer 28.11.2026 14:47): eine Komponente, mehrfach nutzbar (untere Leiste, Seite

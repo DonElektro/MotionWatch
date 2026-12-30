@@ -213,10 +213,11 @@ def browser(datei, bilder):
             ctx = kontext()
             pg = ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
             laden("/settings")
-            gl = pg.evaluate("""() => [...document.querySelectorAll('#ms-list > section.lkc')].map(s => { const ns = [...s.querySelectorAll('.mgl > .mi')]
-              .filter(m => !m.hidden).map(m => m.querySelector(':scope > span > b').textContent.trim()).filter(Boolean);
+            gl = pg.evaluate("""() => [...document.querySelectorAll('#ms-list > section.lkc')].map(s => { const m0 = [...s.querySelectorAll('.mgl > .mi')]
+              .filter(m => !m.hidden && !m.classList.contains('ms-fach')), an = m0.filter(m => !m.classList.contains('ms-aus'));   // not what lies in the drawer «Ausgeschaltet» (29.12.2026)
+              const ns = (an.length ? an : m0).map(m => m.querySelector(':scope > span > b').textContent.trim()).filter(Boolean);
               return [s.querySelector('.lks').textContent, ns.slice(0, 3).join(', ') + (ns.length > 3 ? ' …' : '')]; })""")
-            ok(gl and all(x[0] == x[1] for x in gl), "graue Zeile = Titel der ersten Zeilen (folgt Sprache, Einfach / Experte)")
+            ok(gl and all(x[0] == x[1] for x in gl), "graue Zeile = Titel der ersten Zeilen, ohne das Fach «Ausgeschaltet» (folgt Sprache, Einfach / Experte)")
             ok(not errs, "keine JS-Fehler (einfach) %s" % (errs[:3] if errs else ""))
             ctx.close()
             br.close()

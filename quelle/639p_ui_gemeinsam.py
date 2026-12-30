@@ -1402,6 +1402,44 @@ false
 },
 "neu_punkte":{
 "moveeye":{
+"5.45.0":{
+"punkte":[
+{
+"id":"menueaus",
+"ziel":{
+"seite":"/settings"
+},
+"name":{
+"de":"Einstellungen aufgeräumt: Fach «Ausgeschaltet»",
+"en":"Settings tidied up: drawer «Switched off»",
+"fr":"Réglages rangés : tiroir «Désactivés»",
+"it":"Impostazioni in ordine: cassetto «Spenti»",
+"rm":"Parameters en urden: truclet «Deactivads»"
+},
+"text":{
+"de":"Was aus ist, liegt zuunterst in jeder Gruppe, auch bei «Schutz». Antippen zeigt alles. Grün läuft, gelb fehlt noch etwas, grau ist aus.",
+"en":"What is off lies at the bottom of each group, also under «Protection». A tap shows it all. Green is running, yellow still needs something, grey is off.",
+"fr":"Ce qui est désactivé se trouve en bas de chaque groupe, aussi sous «Protection». Un toucher montre tout. Vert : ça tourne, jaune : il manque quelque chose, gris : désactivé.",
+"it":"Ciò che è spento sta in fondo a ogni gruppo, anche in «Protezione». Un tocco mostra tutto. Verde: in funzione, giallo: manca qualcosa, grigio: spento.",
+"rm":"Tge ch’è deactivà è giudim en mintga gruppa, er tar «Protecziun». In tutg mussa tut. Verd funcziunescha, mellen manca anc insatge, grisch è deactivà."
+},
+"link":{
+"de":"Zu den Einstellungen ›",
+"en":"To the settings ›",
+"fr":"Vers les réglages ›",
+"it":"Alle impostazioni ›",
+"rm":"Tar ils parameters ›"
+}
+}
+],
+"klein":{
+"de":"Fenster von ausgeschalteten Themen sind kurz, deine Werte bleiben. Wärmebild, Regen/Wind/Nacht und Status-/Lade-LED sind je eine Zeile.",
+"en":"Windows of topics that are off are short, your values stay. Thermal image, rain/wind/night and status/charge LED are one row each.",
+"fr":"Les fenêtres des thèmes désactivés sont courtes, tes valeurs restent. Image thermique, pluie/vent/nuit et LED d’état/de charge forment une ligne chacune.",
+"it":"Le finestre dei temi spenti sono brevi, i tuoi valori restano. Immagine termica, pioggia/vento/notte e LED di stato/carica sono una riga ciascuno.",
+"rm":"Las fanestras da temas deactivads èn curtas, tias valurs restan. Maletg termic, plievgia/vent/notg e LED da status/chargiar èn mintgamai ina lingia."
+}
+},
 "5.44.0":{
 "punkte":[
 {

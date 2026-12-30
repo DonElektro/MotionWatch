@@ -1,10 +1,20 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 29.12.2026 · Version **3.152.0** · MoveEye **5.44.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 30.12.2026 · Version **3.154.0** · MoveEye **5.45.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
-## NEU, noch ohne Nummer (wip-sim-labor, 30.12.2026; Nr. sim-67): Roboter-Labor mit Grösse 1 × / 2 × / 4 ×, Power-Mode, Sprung
+## NEU 3.154.0 (real-sim-31540, 30.12.2026; Nr. robi-1): Robi, der Zweibeiner
+- **Modell «robi»** im Roboter-Labor und in der Höhle: 1,8 m, 88 kg, 26 Antriebe. Eigene Dateien `roboter_robi_*.gd`, jede mit Kopf: `_modell` (Körper, Antriebe, Bein-Rechnung),
+  `_form` (nur Bild), `_bewegung` (Gleichgewicht über den Fangpunkt, Gang, Gelände, Ausfallschritt), `_aufstehen`, `_antrieb` (Zwischenschicht zum Labor, wie jede andere «bew»),
+  `_seiten` (Bedienfeld, Tasten, Controller), `_labor`, `_anzeige`, `_masse` (Stellvertreter für 2 × / 4 ×). Das Standbein gibt Momente, das Schwungbein fährt Winkel.
+- **Keine Kraft von aussen** hält oder hebt ihn, nur die Stoss-Knöpfe werfen ihn. Gegenproben dazu stehen in den Tests.
+- **Merke:** Rechnungen fragen immer `m` (Stellvertreter), Strahlen über `m.strahl()`, Schwerkraft über `m.schwere()`. Ändern sich Masse oder Form stark, Haltungen fürs Aufstehen neu suchen:
+  `werkzeuge/roboter_robi_suchlauf.gd`. Neue `roboter_robi_*.gd` gehören in `export_presets.cfg`, sonst fehlt er im Browser.
+- Tests: `roboter_robi_test`, `roboter_robi_aufstehen_test`, `roboter_robi_labor_test`, `roboter_robi_hoehle_test`; Bilder: `roboter_robi_bilder.gd`.
+- **Offen:** echte SpaceMouse und Controller, Browser, Bildrate, Aufstehen bei 4 ×, Rumantsch nicht gegengelesen. An Kanten von Stufe und Rampe steht er nicht immer auf.
+
+## NEU 3.154.0, zweiter Teil (real-sim-31540, 30.12.2026; Nr. sim-67): Roboter-Labor mit Grösse 1 × / 2 × / 4 ×, Power-Mode, Sprung
 - **Grösse = Froude-Ähnlichkeit** (`roboter_modell.gd`: `set_groesse`, `g`, `_vergroessern`): Länge × g, Masse × g³, Moment × g⁴, Trägheit × g⁵, Zeit × √g. Die Steuerungen (Gang, Ring, Gang-KI, Arm, Klettern) rechnen weiter in den
   Massen des kleinen Roboters, über den Stellvertreter `roboter_masse.gd`; ihre Zeit läuft mit `dt * model.zeit()`. Bei 1 × gibt es ihn nicht. Fahrzeuge rechnen intern um (`roboter_fahrzeug_modell.gd`).
 - **Power-Mode** (`set_power`): `POWER_MOMENT`, `POWER_TEMPO`, `POWER_FLOTT`, die Gelenke leuchten (`POWER_FARBE`, `_gelenke_sammeln`, bei den Segment-Robotern malt `roboter_anzeige.gd _paint_load`). Beim Öffnen immer aus.
@@ -15,6 +25,15 @@ Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weite
 - **Höhle** (`hoehle_roboter.gd im_gang`): Regler «Tempo» gilt auch im Felsgang, in der Halle 1 ×. Zu gross für den Gang (`passt_in_gang`) → startet auf dem Vorplatz.
 - **SpaceMouse im Labor** (`spacemouse.gd _stick_labor`): Kappe fährt ohne Taste, ALT = umschauen.
 - Test: `roboter_kraft_test`. **Offen:** echte SpaceMouse, Grafik auf dem Laptop, 3er und 2er stehen vom Rücken nicht auf.
+
+## NEU 3.153.0 (real-sim-31530, 30.12.2026; Nr. k8-1, k8-2): Kapitel 8 «Das Tal der Hirten»
+- **Unterlagen:** `docs/kapitel8/`. Weg rund 1,8 km (geplant 1,5), 10 Stationen, 2 Gabelungen, 7 Nischen. Dateien `kit_k8*.gd`, Aufbau wie Kapitel 7.
+- **Im Menü:** `kit_abenteuer.gd KAPITEL_FERTIG` und `kit_stand.gd KAPITEL` enthalten 8, `KAPITEL_PROBE` ist wieder leer. Wer Kapitel 7 fertig hat, spielt mit 8 weiter.
+- **Vom Bau-Chat gewählt:** Titel, Inhalt der Nischen, Verhalten bei einem Sturz. Maggie rutscht nicht mit, sie geht oben herum.
+- **Merke:** kein `draw_line` in der App, `sim_striche_test.py` zeigt immer nur den ersten Fund.
+- **Test:** `kit_k8_test`, `kit_k8_szenen_test`, dazu `kit_kette_test` und `kit_stand_test` mit Kapitel 8.
+- **Offen:** echtes Handy, Browser, Controller und Tempo (rund 2,2 Mio. Dreiecke, am Handy 0,45 Mio.); Stimmen nicht angehört; Italienisch und Rumantsch nicht gegengelesen; vom Besitzer nicht durchgespielt;
+  Homepage-Kachel (MoveEye, `quelle/639zzzh_homepage.py HP_GV_KAPITEL`) braucht für den Knopf «Kapitel 8» die Zeile `(8, "3.153.0")` in einem MoveEye-Release.
 
 ## NEU 3.152.0 (real-sim-31520, 29.12.2026; Nr. sim-64, sim-65, sim-66): Schalter «Tablet», SpaceMouse in den Geschichten
 - `tablet.gd` (`main.tablet`, gemerkt als `main.tablet_an`, für alle Bauteile `UI.tablet`): `content_scale_factor` 1.5 (kleine Fenster weniger, im Browser rechnet `web_demo._rescale()` damit), Zeilen in Listen

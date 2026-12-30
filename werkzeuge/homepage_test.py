@@ -218,7 +218,7 @@ def fake_sim_zip(ordner, wasm_extra=b""):
              "index.js": "function locate(path){ if (path.endsWith('.audio.worklet.js')) {\n return `${loadPath}.audio.worklet.js`;\n} }\n"
                          + "".join(a for a, _ in sb.JS_ERSATZ) + "".join(a for a, _ in sim_web_speicher.JS_ERSATZ),
              "index.audio.worklet.js": "class W extends AudioWorkletProcessor{}", "index.wasm": b"\0asm\x01\0\0\0" + os.urandom(3000) + wasm_extra,
-             "index.pck": os.urandom(12000000 + 5000), "index.png": b"\x89PNG-boot", "index.icon.png": b"\x89PNG-icon", "index.apple-touch-icon.png": b"\x89PNG-apple"}
+             "index.pck": os.urandom(14000000 + 5000), "index.png": b"\x89PNG-boot", "index.icon.png": b"\x89PNG-icon", "index.apple-touch-icon.png": b"\x89PNG-apple"}
     for n, d in files.items():
         with open(os.path.join(ex, n), "wb") as f:
             f.write(d.encode() if isinstance(d, str) else d)

@@ -566,7 +566,7 @@ func zurueck() -> void:
 		l.set_view("frei")
 		l.yaw = -35.0
 		l.pitch = 22.0
-		l.dist = 3.2 if l.fahrzeug() else 1.9
+		l.dist = 3.2 if l.ist_gross(l.variante) else 1.9
 		l.follow = true
 		l._paint_toggles()
 		return

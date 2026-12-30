@@ -46,6 +46,7 @@ const FZ_WAGEN = preload("res://scripts/roboter_fahrzeug_wagen.gd")
 const FZ_WAGEN_BEWEGUNG = preload("res://scripts/roboter_fahrzeug_wagen_bewegung.gd")
 const FZ_WAGEN_SEITEN = preload("res://scripts/roboter_fahrzeug_wagen_seiten.gd")
 const PRO_SEITEN = preload("res://scripts/roboter_pro_seiten.gd")       # Vierbeiner Pro (23.12.2026): Aufbau, Seiten, Tasten
+const ROBI_SEITEN = preload("res://scripts/roboter_robi_seiten.gd")     # Robi, Zweibeiner (Nr. robi-1): Aufbau, Seiten, Tasten
 const Quality = preload("res://scripts/quality.gd")
 const TICKS := 120
 # Zwei Varianten (Besitzer 22.11.2026 21:33): «8 Segmente» (Ring 8 × 45°) und «4 Segmente» (Ring 4 × 90°, die 45°-Schrägen
@@ -57,7 +58,7 @@ const VARIANTEN := [["8", "8 Segmente"], ["6", "6 Segmente"], ["4", "4 Segmente"
 const FEST := ["6", "4", "3", "2"]     # Varianten mit fester Segmentzahl (alle ausser dem 8er)
 const RING_HINWEIS := "Ring braucht mindestens 4 Segmente"
 # klassische Laufroboter (Besitzer 28.11.2026 14:40): ein Körper mit 4 / 6 Beinen (roboter_klassisch_modell.gd), kein Ring
-const VARIANTEN_K := [["k4", "Vierbeiner"], ["kp", "Vierbeiner Pro"], ["k6", "Sechsbeiner"]]   # kp: roboter_pro_*.gd
+const VARIANTEN_K := [["k4", "Vierbeiner"], ["kp", "Vierbeiner Pro"], ["k6", "Sechsbeiner"], ["robi", "Robi (Zweibeiner)"]]   # kp: roboter_pro_*.gd, robi: roboter_robi_*.gd
 const VARIANTEN_F := [["q4", "Quad (4 Räder)"], ["mover", "Mover (6 Räder)"], ["wagen", "Wanderwagen"]]   # Fahrzeuge (roboter_fahrzeug_modell.gd)
 const SPEICHER := "user://roboter_labor.json"
 const BEW_KEYS := ["hoehe", "spreiz", "tempo", "schritt_laenge", "schritt_hoehe", "anpassen", "ring_methode", "ring_hoehe", "spur_rollen"]
@@ -96,7 +97,7 @@ const GRUPPEN := [["kraft", "Grösse und Power-Mode", "fahren"], ["gang", "Ganga
 		["anzeigen", "Anzeigen", "messen"], ["rund", "Rund rollen", "messen"]]
 # Auswahlliste «Modell»: die Reihenfolge; was (noch) nicht in VARIANTEN steht, ist grau
 const MODELLE := [["8", "8 Segmente"], ["6", "6 Segmente"], ["4", "4 Segmente"], ["3", "3 Segmente"], ["2", "2 Segmente"],
-		["k4", "Vierbeiner"], ["kp", "Vierbeiner Pro"], ["k6", "Sechsbeiner"], ["q4", "Quad (4 Räder)"], ["mover", "Mover (6 Räder)"], ["wagen", "Wanderwagen"]]
+		["k4", "Vierbeiner"], ["kp", "Vierbeiner Pro"], ["k6", "Sechsbeiner"], ["robi", "Robi (Zweibeiner)"], ["q4", "Quad (4 Räder)"], ["mover", "Mover (6 Räder)"], ["wagen", "Wanderwagen"]]
 const AKZENT := Color("#ef9f27")       # Kopf und Logo: Orange wie die Kupplung (roboter_modell.gd FARBE["kupplung"])
 const VIEWS := [["frei", "Frei"], ["seite", "Seite"], ["oben", "Oben"], ["roboter", "Roboter-Kamera"]]
 const FORM := [   # [key, name, unit, step]
@@ -176,7 +177,7 @@ var _panel_w := PANEL_W                # the widest tab (set in _build_ui)
 var _ki_t := 0.0                       # Gang-KI picture: next refresh (s)
 var _such := ""                        # the text in the search field (lower case)
 var symbol_modus := SYMBOLE.STANDARD   # Knöpfe: «text» · «beide» (Symbol + Text) · «symbol» (nur Symbol); für alle Varianten
-var pro_seiten = null                  # roboter_pro_seiten.gd (nur beim Vierbeiner Pro)
+var pro_seiten = null                  # roboter_pro_seiten.gd (Vierbeiner Pro) oder roboter_robi_seiten.gd (Robi)
 var fz_seiten = null                   # roboter_fahrzeug_seiten.gd (nur bei den Fahrzeugen)
 var fz_ort := "fz_start"               # Fahrzeuge: wo es steht / neu aufgestellt wird (roboter_fahrzeug_gelaende.gd)
 var hang_grad := FZ_GELAENDE.HANG_WERK  # Fahrzeuge: Steigung des Hangs (°) und sein Untergrund
@@ -197,6 +198,8 @@ static func variante_aus(v) -> String:
 		return "kp"
 	if t in ["k6", "sechsbeiner"]:
 		return "k6"
+	if t in ["robi", "zweibeiner"]:
+		return "robi"
 	if t in ["q4", "quad"]:
 		return "q4"
 	if t in ["mover", "rover"]:
@@ -216,6 +219,16 @@ func pro() -> bool:
 	return variante == "kp"
 
 
+func robi() -> bool:
+	"""Robi, der Zweibeiner (Masse in Metern, eigenes Gleichgewicht, eigene Seiten und Tasten)"""
+	return variante == "robi"
+
+
+static func ist_gross(v: String) -> bool:
+	"""is looked at from farther away (vehicles, Robi)"""
+	return ist_fahrzeug(v) or v == "robi"
+
+
 func fahrzeug() -> bool:
 	"""Quad / Mover (Räder statt Beine)"""
 	return ist_fahrzeug(variante)
@@ -226,15 +239,15 @@ static func ist_fahrzeug(v: String) -> bool:
 
 
 func _form() -> Array:
-	return PRO_SEITEN.MODELL.FORM_P if pro() else KL_MODELL.FORM_K if klassisch() else FORM
+	return ROBI_SEITEN.MODELL.FORM_R if robi() else PRO_SEITEN.MODELL.FORM_P if pro() else KL_MODELL.FORM_K if klassisch() else FORM
 
 
 func _physik() -> Array:
-	return PRO_SEITEN.MODELL.PHYSIK_P if pro() else KL_MODELL.PHYSIK_K if klassisch() else PHYSIK
+	return ROBI_SEITEN.MODELL.PHYSIK_R if robi() else PRO_SEITEN.MODELL.PHYSIK_P if pro() else KL_MODELL.PHYSIK_K if klassisch() else PHYSIK
 
 
 func _grenzen() -> Dictionary:
-	return PRO_SEITEN.MODELL.GRENZEN_P if pro() else KL_MODELL.GRENZEN_K if klassisch() else MODELL.GRENZEN
+	return ROBI_SEITEN.MODELL.GRENZEN_R if robi() else PRO_SEITEN.MODELL.GRENZEN_P if pro() else KL_MODELL.GRENZEN_K if klassisch() else MODELL.GRENZEN
 
 
 func _posen() -> Array:
@@ -275,6 +288,10 @@ func open() -> void:
 		pro_seiten = PRO_SEITEN.new()
 		pro_seiten.lab = self
 		steu.pro_belegung(PRO_SEITEN)
+	elif robi():
+		pro_seiten = ROBI_SEITEN.new()
+		pro_seiten.lab = self
+		steu.pro_belegung(ROBI_SEITEN)
 	steu.laden()
 	_build_ui()
 	_knopf_zurueck()
@@ -336,6 +353,8 @@ func _build_world() -> void:
 		hang_boden = str(hs.get("boden", "gras")) if FZ_MODELL.BODEN.has(str(hs.get("boden", ""))) else "gras"
 		starts.merge(FZ_GELAENDE.build(world, hang_grad, hang_boden), true)
 		dist = maxf(dist, 3.2)
+	if robi():
+		dist = maxf(dist, 3.2)
 	cam = Camera3D.new()
 	cam.current = true
 	cam.near = 0.02
@@ -372,7 +391,7 @@ static func modell_liste() -> Array:
 
 
 static func ist_klassisch(v: String) -> bool:
-	return v in ["k4", "k6", "kp"]
+	return v in ["k4", "k6", "kp", "robi"]
 
 
 static func speicher_lesen() -> Dictionary:
@@ -393,6 +412,8 @@ static func roboter_bauen(v: String, store: Dictionary, ziel: Node3D, labor, mit
 		return fahrzeug_bauen(v, store, ziel)
 	if v == "kp":
 		return PRO_SEITEN.bauen(store, ziel)
+	if v == "robi":
+		return ROBI_SEITEN.bauen(store, ziel)
 	var kl := ist_klassisch(v)
 	var vs: Dictionary = store.get(v, {}) if store.get(v, {}) is Dictionary else {}
 	var model = KL_MODELL.new() if kl else MODELL.new()
@@ -447,7 +468,7 @@ static func groesse_setzen(model, bew, anz, ki, v: float) -> void:
 	model.set_groesse(v)
 	if model.get("fahrzeug") == true:
 		return
-	var m = model if model.groesse == 1.0 else MASSE.new(model)
+	var m = model if model.groesse == 1.0 else model.stellvertreter() if model.has_method("stellvertreter") else MASSE.new(model)
 	bew.m = m
 	if "m" in ki:
 		ki.m = m                                        # (Vierbeiner Pro und Fahrzeuge: ohne Gang-KI)
@@ -513,7 +534,7 @@ func _save_store() -> void:
 	if fahrzeug():
 		b = bew.werte()
 		_store["fz_hang"] = {"grad": hang_grad, "boden": hang_boden}
-	for k in ([] if fahrzeug() else BEW_KEYS + (["knie_auto"] if pro() else [])):
+	for k in ([] if fahrzeug() else BEW_KEYS + (["knie_auto"] if pro() else ROBI_SEITEN.KEYS if robi() else [])):
 		b[k] = bew.get(k)
 	var old: Dictionary = _store.get(variante, {})
 	_store[variante] = {"p": model.p.duplicate(), "pose": last_pose, "bew": b, "groesse": groesse, "ansicht": {"pip": pip, "info": info_on}, "rund": rund_summary() if not rund_rows.is_empty() else old.get("rund", []),
@@ -535,7 +556,7 @@ func set_variante(v: String) -> void:
 	v = variante_aus(v)
 	if v == variante and is_open():
 		return
-	if ist_fahrzeug(variante) and not ist_fahrzeug(v):
+	if ist_gross(variante) and not ist_gross(v):
 		dist = 1.9                                    # (the vehicles are seen from farther away)
 	var was_open := is_open()
 	if was_open:
@@ -1043,7 +1064,7 @@ func set_shape(key: String, v: float) -> void:
 	if key in ["reibung"]:
 		for b in model.bodies:
 			((b["rb"] as RigidBody3D).physics_material_override as PhysicsMaterial).friction = float(model.p["reibung"])
-	elif key in ["moment_koerper", "moment_bein", "tempo_servo"] or (pro() and key.begins_with("moment_")):
+	elif key in ["moment_koerper", "moment_bein", "tempo_servo"] or ((pro() or robi()) and key.begins_with("moment_")):
 		pass                                         # read every physics step
 	else:
 		_rebuild_t = 0.4                             # build again when the slider rests
@@ -1145,6 +1166,7 @@ func _build_ui() -> void:
 	pv.add_child(akz)
 	var sub := UI.small(T.t("Gepäckwagen, den eine Figur zieht – Hilfe, Bremsen und Akku ausprobieren") if variante == "wagen"
 			else T.t("Fahrzeug mit Rädern – Lenkung, Federung und Fahrdynamik ausprobieren") if fahrzeug()
+			else T.t("Zweibeiner – hält sich selbst im Gleichgewicht") if robi()
 			else (T.t("Laufroboter – Form, Gelenke und Physik ausprobieren") if klassisch() else T.t("Segment-Roboter – Form, Gelenke und Physik ausprobieren")))
 	pv.add_child(sub)
 	# Modell: one list with a small picture of each model (before: 3 buttons)
@@ -1264,6 +1286,8 @@ func _build_ui() -> void:
 	_page_steuerung()
 	if pro():
 		pro_seiten.seite_arm(gruppe("arm", "Kamera-Arm", "haltung"))
+	elif robi():
+		pro_seiten.seite_eigen()
 	else:
 		ki.baue_seite(gruppe("ki"), self)                  # Gang-KI (sim-gang-ki-a / -b): group «Gang-KI» in Fahren
 	UI.set_open(gruppe("ki"), false)                    # closed at the start: like the former tab «KI», the picture of what the robot
@@ -1276,6 +1300,8 @@ func _build_ui() -> void:
 	pv.add_child(keys)
 	if pro():
 		pv.add_child(UI.small(T.t("Pfeiltasten Blick der Kamera · C Kamera-Arm · L Licht · U umdrehen · J / B Knie vorne / hinten · V Körper verschieben")))
+	if robi():
+		pv.add_child(UI.small(T.t(ROBI_SEITEN.TASTEN_TEXT)))
 
 
 func _overlay(area: Control) -> void:
@@ -1542,6 +1568,15 @@ static func modell_bild(id: String) -> ImageTexture:
 		for k in 5:
 			img.fill_rect(Rect2i(31 + k, 6 - k, 1, 2), leg)
 		img.fill_rect(Rect2i(35, 1, 6, 3), seg.darkened(0.25))
+		return ImageTexture.create_from_image(img)
+	if id == "robi":                                  # Robi, from the front: head, trunk with backpack straps, arms, legs
+		img.fill_rect(Rect2i(19, 1, 6, 4), seg.darkened(0.25))
+		img.fill_rect(Rect2i(17, 6, 10, 7), seg)
+		for x in [14, 28]:
+			img.fill_rect(Rect2i(x, 6, 2, 8), leg)
+		for x in [18, 23]:
+			img.fill_rect(Rect2i(x, 13, 3, 7), leg)
+			img.fill_rect(Rect2i(x - 1, 20, 5, 2), leg)
 		return ImageTexture.create_from_image(img)
 	if id.is_valid_int():
 		var n := int(id)
@@ -1819,9 +1854,10 @@ func _paint_ring() -> void:
 			if b.has_meta("sym") and b.get_meta("sym") != gang_sym(g[0]):
 				b.set_meta("sym", gang_sym(g[0]))
 				_sym_btn(b)
-	if pro() and _gruppen.has("ki"):                 # (no Gang-KI: its gaits are its own)
-		((_gruppen["ki"] as Control).get_meta("card") as Control).set_meta("nie", true)
-		((_gruppen["ki"] as Control).get_meta("card") as Control).visible = false
+	for gid in (["ki", "koerper"] if robi() else ["ki"] if pro() else []):      # (no Gang-KI: its gaits are its own; Robi balances: no «Körper verschieben»)
+		if _gruppen.has(gid):
+			((_gruppen[gid] as Control).get_meta("card") as Control).set_meta("nie", true)
+			((_gruppen[gid] as Control).get_meta("card") as Control).visible = false
 	for gid in ["ring", "rund"]:                     # Vierbeiner / Sechsbeiner: no ring at all - these groups are not shown
 		if _gruppen.has(gid):
 			var card: Control = (_gruppen[gid] as Control).get_meta("card")
@@ -2058,7 +2094,7 @@ func _button(parent: Control, title: String, cb: Callable, primary := false, sym
 
 
 func _page_form(pg: VBoxContainer) -> void:
-	pg.add_child(UI.small(T.t("Masse in Metern und Kilogramm. Nach einer Änderung baut das Labor den Roboter neu auf.") if pro()
+	pg.add_child(UI.small(T.t("Masse in Metern und Kilogramm. Nach einer Änderung baut das Labor den Roboter neu auf.") if pro() or robi()
 			else T.t("Beine, Servos und Massen wie beim Segment-Roboter (Einheiten «E»). Nach einer Änderung baut das Labor den Roboter neu auf.") if klassisch()
 			else T.t("Startwerte aus modell.json (Einheiten der Vorlage, «E»). Nach einer Änderung baut das Labor den Roboter neu auf.")))
 	for f in _form():
@@ -2095,6 +2131,9 @@ func _refresh_form_info() -> void:
 	var length: float = model.pitch_len() * N
 	var legs: float = model.u("oberschenkel") + model.u("unterschenkel")
 	var mass: float = float(model.p["masse_koerper" if klassisch() else "masse_segment"]) * (1 if klassisch() else N) + float(model.p["masse_bein"]) * 2 * N
+	if robi():
+		l.text = T.t("Grösse rund %.1f m · Bein %.2f m · Masse %.0f kg · %d Antriebe") % [1.8 * model.g, legs, model.masse_soll() * pow(model.g, 3.0), model.actuator_count()]
+		return
 	if klassisch():
 		length = model.u("koerper_laenge")
 	if pro():
@@ -2120,6 +2159,9 @@ func _fill_servo_sliders() -> void:
 			pg.remove_child(c)
 			c.queue_free()
 	_sl = {}
+	if robi():
+		pro_seiten.seite_gelenke(pg)
+		return
 	var top := VBoxContainer.new()
 	top.set_meta("servo_ui", true)
 	pg.add_child(top)
@@ -2157,7 +2199,7 @@ func _servo_slider(parent: Control, id: String, title: String) -> void:
 		return
 	var sv: Dictionary = model.servos[si]
 	var d := _slider(parent, title, float(sv["min"]), float(sv["max"]), 1.0, float(sv["target"]), "°", func(x: float):
-		if pro():
+		if pro() or robi():
 			bew.von_hand(id)
 		model.set_target(id, x)
 		bew.mode = ""
@@ -2198,7 +2240,7 @@ func _page_posen(pg: VBoxContainer) -> void:
 	ob.tooltip_text = T.t("Der Ring rollt den Riegel nach oben, öffnet ihn und streckt sich weich in die Haltung «Gerade». Bei geschlossenem Ring nehmen alle Haltungen ausser «Ring» diesen Weg.")
 	_w["oeffnen_btn_posen"] = ob
 	_ring_need(ob)
-	if pro():                                        # (height and width of the feet: in «Tempo und Schritt»)
+	if pro() or robi():                              # (height and width of the feet: in «Tempo und Schritt»)
 		ob.visible = false
 		_button(pg, T.t("Neu aufstellen (R)"), reset, false, "neu_aufstellen")
 		return
@@ -2300,9 +2342,10 @@ func _page_bewegen(pg: VBoxContainer) -> void:
 		var b := _button(gg, gang_name(gn), func(): start_gang(gn), false, gang_sym(gn))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_w["gang_" + gn] = b
-	if pro():
+	if pro() or robi():
 		pro_seiten.seite_gang(pg)
-	_toggle(pg, T.t("Körper passt sich dem Untergrund an"), bew.anpassen, func(on: bool): bew.anpassen = on)
+	if not robi():                                   # (he always follows the ground)
+		_toggle(pg, T.t("Körper passt sich dem Untergrund an"), bew.anpassen, func(on: bool): bew.anpassen = on)
 	var gi := UI.small("", UI.TXT)
 	pg.add_child(gi)
 	_w["gang_info"] = gi
@@ -2327,7 +2370,7 @@ func _page_bewegen(pg: VBoxContainer) -> void:
 	_ring_hint(gring)
 	_w["turn_sl"] = _slider(gr, T.t("Kurve (− rechts, + links)"), -1.0, 1.0, 0.05, 0.0, "", func(x: float): manual.z = x)
 	var gt := gruppe("tempo")
-	if pro():
+	if pro() or robi():
 		pro_seiten.seite_tempo(gt)
 		return
 	_slider(gt, T.t("Tempo"), 0.01, 0.25, 0.01, bew.tempo, "m/s", func(x: float):
@@ -2710,7 +2753,7 @@ func _page_gelaende(pg: VBoxContainer) -> void:
 	mit_ki.focus_mode = Control.FOCUS_NONE
 	pg.add_child(mit_ki)
 	_w["terrain_ki"] = mit_ki
-	mit_ki.visible = not pro()
+	mit_ki.visible = not (pro() or robi())
 	for t in _strecken():
 		var tn: String = t[0]
 		var h := HBoxContainer.new()
@@ -2734,9 +2777,9 @@ func terrain_start(names: Array, ring := false, mit_ki := false) -> void:
 	var tn: String = names[0]
 	ring = ring and ring_ok()
 	stop_all()
-	ki.neu_start()
+	ki_neu()                                         # (KiAus has no neu_start: also the Vierbeiner Pro stopped here)
 	bew.angepasst = false
-	if not pro():
+	if not (pro() or robi()):
 		bew.hoehe = 0.9
 		bew.schritt_hoehe = 0.35
 	model.root_xf = starts.get(tn, starts.get("start", Transform3D()))
@@ -2760,6 +2803,8 @@ func terrain_start(names: Array, ring := false, mit_ki := false) -> void:
 func _terrain_x() -> float:
 	if terrain.get("ring", false):
 		return (bew.ring_state()["c"] as Vector3).x * float(model.g)
+	if robi():                                       # (his rear foot must be over it)
+		return minf(model.foot_world(0, -1).x, model.foot_world(0, 1).x)
 	return model.segment_xf(model.n() - 1).origin.x
 
 
@@ -2804,6 +2849,8 @@ func _tipped() -> bool:
 
 func servo_name(id: String) -> String:
 	"""sy3 -> «Gelenk 4 links/rechts», hp2l -> «Bein 3 links Hüfte hoch/runter»"""
+	if robi():
+		return ROBI_SEITEN.servo_name(id)
 	if pro() and not id.left(2) in ["hy", "hp", "kn"]:
 		return PRO_SEITEN.servo_name(id)
 	var k := id.substr(0, 2)
@@ -3135,6 +3182,8 @@ func info() -> Dictionary:
 			d["steuerung"] = steu.info()
 		if pro():
 			d["pro"] = {"lage": bew.lage, "umgefallen": bew.umgefallen, "knie": bew.knie, "arm": bew.arm.art, "hebel": bew.arm.hebel, "licht": model.licht_an, "dauerlast": model.dauerlast_mittel}
+		if robi():
+			d["robi"] = bew.werte()
 		if klassisch():
 			d["klassisch"] = true
 			d["beine"] = model.n() * 2
@@ -3232,12 +3281,21 @@ func control(d: Dictionary) -> Dictionary:
 		"ki":
 			ki.steuern(d)
 		"arm":                                         # Vierbeiner Pro: {"name": normal | hoch | tief | mulde, "x", "y" (° Blick)}, "licht": {"on"}
+			if robi() and (d.has("x") or d.has("y")):
+				pro_seiten.blick_setzen(Vector2(float(d.get("x", 0.0)), float(d.get("y", 0.0))))
 			if pro():
 				if d.has("name"):
 					pro_seiten.set_arm(str(d["name"]))
 				if d.has("x") or d.has("y"):
 					bew.arm.blick = Vector2(float(d.get("x", 0.0)), float(d.get("y", 0.0)))
 					bew.arm.fest = true
+		"stoss":                                       # Robi: {"von": vorne | hinten | links | rechts, "kraft": N·s}
+			if robi():
+				bew.stossen(str(d.get("von", "vorne")), float(d.get("kraft", -1.0)))
+		"selbst_auf":
+			if robi():
+				bew.selbst_auf = bool(d.get("on", true))
+				mark_dirty()
 		"licht":
 			if pro():
 				pro_seiten.set_licht(bool(d.get("on", true)))

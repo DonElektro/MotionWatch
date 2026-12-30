@@ -96,7 +96,7 @@ var fotos := 0
 
 
 # the released chapters (22.11.2026): the chooser, the chain from chapter to chapter and the homepage tile offer these
-const KAPITEL_FERTIG := [1, 2, 3, 4, 5, 6, 7]
+const KAPITEL_FERTIG := [1, 2, 3, 4, 5, 6, 7, 8]
 const KAPITEL_PROBE := []               # a chapter being built: only control {"do": "start", "kapitel": N} - in no menu, no chain, not saved
 const STORY_DATUM := {"year": 2026, "month": 11, "day": 21}  # the story's own day (02.12.2026): sunrise, evening light, night and
                                       # moon look the same all year - before, the real date counted, and from December the K5 sunrise

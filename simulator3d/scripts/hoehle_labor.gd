@@ -1623,11 +1623,13 @@ func _hud_tick() -> void:
 			gname = T.t(str(g[1]))
 	_hud_lbl.text = "%s · %s · %s · %.2f m/s · × %d" % [name, gname, T.t(str(UNTERGRUND.get(str(robo.untergrund), "Gelände"))), float(robo.speed),
 			int(robo.faktor())]
-	if robo.ist_pro() and robo.bew.hinweis(T) != "":
+	if (robo.ist_pro() or robo.ist_robi()) and robo.bew.hinweis(T) != "":
 		_hud_lbl.text += " · " + robo.bew.hinweis(T)
 	(_w["tempo_text"] as Label).text = T.t("Tempo draussen und im Gang: {f} ×", {"f": int(robo.tempo_draussen)}) + ("" if not bool(robo.innen) or bool(robo.im_gang()) else "  (" + T.t("im Labor 1 ×") + ")")
 	if robo.has_method("ist_fahrzeug") and robo.ist_fahrzeug():      # Quad / Mover: echte Fahrdynamik, kein Schub
 		(_w["tempo_text"] as Label).text = T.t("Fahrzeug: echte Fahrdynamik, immer 1 ×")
+	elif robo.ist_robi():
+		(_w["tempo_text"] as Label).text = T.t("Robi hält sein Gleichgewicht selbst, immer 1 ×")
 	var s2: Vector2 = get_viewport().get_visible_rect().size
 	_hud.size = Vector2(0, 0)
 	var ms := _hud.get_combined_minimum_size()
