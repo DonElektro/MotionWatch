@@ -73,7 +73,7 @@ const BEW_KEYS := ["hoehe", "spreiz", "tempo", "schritt_laenge", "schritt_hoehe"
 #   Stoss 4 von 4 aufrecht (vorher Kurve 0 von 2), quer am Hang mit 8° 5 von 6 (vorher 1 von 4), mit 15° 3 von 6
 const SPUR_8 := 0.358
 const SPUR_8_ALT := 0.247              # (gespeicherter alter Startwert: wird durch den neuen ersetzt)
-const RUND_START := {"8": {"ring_methode": "c", "ring_hoehe": 0.0, "spur_rollen": SPUR_8, "c_weit": 1.0, "c_tilt": -1.0, "c_quer": -0.3, "ring_lean_max": 6.0},   # 29.12.2026, Nr. sim-67: Beine weit aussen
+const RUND_START := {"8": {"ring_methode": "c", "ring_hoehe": 0.0, "spur_rollen": SPUR_8, "c_weit": 1.0, "c_tilt": -1.0, "c_quer": -0.3, "c_lean_max": 6.0},   # 29.12.2026, Nr. sim-67: Beine weit aussen
 		"4": {"ring_methode": "c", "ring_hoehe": 0.139, "spur_rollen": 0.336},
 		"6": {"ring_methode": "c", "ring_hoehe": 0.071, "spur_rollen": 0.247}}
 const RUND_VERSUCHE := 3
@@ -420,7 +420,7 @@ static func roboter_bauen(v: String, store: Dictionary, ziel: Node3D, labor, mit
 	for k in BEW_KEYS:
 		if sb.has(k):
 			bew.set(k, sb[k])
-	if v == "8" and is_equal_approx(bew.spur_rollen, SPUR_8_ALT):
+	if v == "8" and bew.ring_methode == "c" and is_equal_approx(bew.spur_rollen, SPUR_8_ALT):
 		bew.spur_rollen = SPUR_8
 	var anz = ANZEIGE.new()
 	anz.name = "anzeige"
@@ -562,6 +562,7 @@ func _start_physics() -> void:
 
 func _rebuild(new_pose: bool) -> void:
 	"""after a change of the shape: build again, the robot stands at the start in the last pose"""
+	MODELL.raum_werte(model.space_rid, 1.0 if fahrzeug() else float(model.groesse))
 	if fahrzeug():
 		model.build(_fz_start(fz_ort), {})
 		if fz_seiten != null:
@@ -961,6 +962,16 @@ func reset() -> void:
 	model.place(true)
 	follow = true
 	_paint_toggles()
+
+
+func set_ring_methode(me: String) -> void:
+	"""Methode fürs Rollen; der 8-Segmenter stellt die Beine nur bei «c» weit aus, a und b behalten ihre schmale Spur"""
+	if variante == "8" and me != bew.ring_methode:
+		if me != "c" and is_equal_approx(bew.spur_rollen, SPUR_8):
+			bew.spur_rollen = SPUR_8_ALT
+		elif me == "c" and is_equal_approx(bew.spur_rollen, SPUR_8_ALT):
+			bew.spur_rollen = SPUR_8
+	bew.ring_methode = me
 
 
 func ring_ok() -> bool:
@@ -2438,7 +2449,7 @@ func _page_rund(pg: VBoxContainer) -> void:
 	for rm in bew.ring_methods():
 		var mn: String = rm[0]
 		var b := _button(gm, T.t(rm[1]), func():
-			bew.ring_methode = mn
+			set_ring_methode(mn)
 			mark_dirty()
 			_paint_rund(), false, mn)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -3206,7 +3217,7 @@ func control(d: Dictionary) -> Dictionary:
 			bew.anpassen = bool(d.get("on", true))
 		"rund":
 			if d.has("methode"):
-				bew.ring_methode = str(d["methode"])
+				set_ring_methode(str(d["methode"]))
 			if d.has("hoehe"):
 				bew.ring_hoehe = float(d["hoehe"])
 			if d.has("spur"):

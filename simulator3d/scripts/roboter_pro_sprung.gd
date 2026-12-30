@@ -23,12 +23,6 @@ var FEDER_H := 0.27                    # … und so tief federt er ein
 var VORAUS := 0.005                     # s: so weit setzt er die Füsse beim Landen voraus
 var FEDER_T := 0.163                    # s
 
-# 2 × und 4 ×: gleiche Bewegung, aber die Physik rechnet dort feiner (mehr Schritte pro Sprung) - darum eigene gesuchte Werte
-const WERTE := [&"STOSS", &"KRAFT", &"DUCK_H", &"DUCK_X", &"SCHRAEG", &"NICK", &"KP", &"KD", &"VORN", &"HINTEN", &"LANDE_H", &"FEDER_H", &"FEDER_T", &"VORAUS"]
-const GROSS := {2: {&"DUCK_X": 0.06, &"SCHRAEG": 0.751, &"NICK": 0.4, &"KP": 1.154, &"KD": 0.0, &"STOSS": 2.88, &"KRAFT": 1.013, &"VORN": -0.0, &"HINTEN": 0.034, &"DUCK_H": 0.155, &"LANDE_H": 0.356, &"FEDER_H": 0.267, &"FEDER_T": 0.253, &"VORAUS": 0.038},
-		4: {&"DUCK_X": 0.052, &"SCHRAEG": 0.9, &"NICK": 0.302, &"KP": 0.711, &"KD": 0.0, &"STOSS": 3.0, &"KRAFT": 1.236, &"VORN": 0.018, &"HINTEN": 0.0, &"DUCK_H": 0.141, &"LANDE_H": 0.333, &"FEDER_H": 0.27, &"FEDER_T": 0.163, &"VORAUS": 0.005}}
-const GROSS_HOCH := {2: {}, 4: {}}
-
 var b                                  # roboter_pro_bewegung.gd
 var teil := ""                         # duck | stoss | luft | feder | auf
 var t := 0.0
@@ -38,8 +32,6 @@ var hoch := 0.0                        # m: how high the body came above its sta
 var weit := 0.0                        # m: from the take-off to the landing
 var aufprall := 0.0                    # m/s: how fast he came down
 var luft_t := 0.0                      # s in the air
-var _gr := 1
-var _werk := {}
 var _h0 := 0.0
 var _y0 := 0.0
 var _x0 := Vector3.ZERO
@@ -55,24 +47,7 @@ func in_luft() -> bool:
 	return teil in ["stoss", "luft", "feder"]
 
 
-func _satz() -> void:
-	"""die Werte für seine Grösse"""
-	var gr := int(round(float(b.m.w.g))) if "w" in b.m else 1
-	if gr == _gr:
-		return
-	if _werk.is_empty():
-		_werk = {"HOCH": HOCH.duplicate()}
-		for k in WERTE:
-			_werk[k] = get(k)
-	_gr = gr
-	for k in WERTE:
-		set(k, (GROSS.get(gr, {}) as Dictionary).get(k, _werk[k]))
-	HOCH = (_werk["HOCH"] as Dictionary).duplicate()
-	HOCH.merge(GROSS_HOCH.get(gr, {}), true)
-
-
 func start() -> void:
-	_satz()
 	weiter = b.mode == "gang"
 	var w: float = b.cmd.y if absf(b.cmd.y) > 0.1 else b.drive
 	vor = signf(w) if absf(w) > 0.3 else 0.0             # (nach vorne, zurück oder hoch: jedes hat seine erprobten Werte)

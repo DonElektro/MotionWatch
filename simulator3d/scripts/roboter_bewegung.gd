@@ -640,6 +640,7 @@ func _umdrehen(t: float) -> Dictionary:
 var ring_lean := 0.0                   # measured lean (°, + = top to the left)
 var ring_push := [5.0, 80.0]           # window behind the bottom (°) where the legs push
 var ring_lean_max := 14.0              # ° at full turn
+var c_lean_max := 0.0                  # c: own value (0 = ring_lean_max)
 var ring_k := 0.3                      # m of extra press per rad of lean error
 var ring_info := {}
 
@@ -902,7 +903,7 @@ func _ring_step(dt: float) -> void:
 	var w: float = m.u("halbe_breite")
 	var lat := ring_lat()
 	var dirv := 1.0 if drive >= 0.0 else -1.0
-	var lean_err := deg_to_rad(turn * ring_lean_max - ring_lean)
+	var lean_err := deg_to_rad(turn * (c_lean_max if meth == "c" and c_lean_max > 0.0 else ring_lean_max) - ring_lean)
 	if meth == "c":
 		_ring_c(dt, rs, lean_err)
 		return

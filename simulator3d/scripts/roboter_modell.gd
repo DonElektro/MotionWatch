@@ -162,6 +162,15 @@ func _gelenke_sammeln(farben: Array) -> void:
 	_leuchten()
 
 
+static func raum_werte(sp: RID, s: float) -> void:
+	"""Godot lässt Körper 1 cm ineinander sinken: für einen 4-mal so grossen Roboter muss das auch 4-mal so viel sein, sonst steht
+	er auf viel spitzeren Füssen als der kleine und schwankt (gemessen 30.12.2026). s = 1: die Werte ab Werk"""
+	if sp.is_valid():
+		PhysicsServer3D.space_set_param(sp, PhysicsServer3D.SPACE_PARAM_CONTACT_MAX_ALLOWED_PENETRATION, 0.01 * s)
+		PhysicsServer3D.space_set_param(sp, PhysicsServer3D.SPACE_PARAM_CONTACT_RECYCLE_RADIUS, 0.01 * s)
+		PhysicsServer3D.space_set_param(sp, PhysicsServer3D.SPACE_PARAM_CONTACT_MAX_SEPARATION, 0.05 * s)
+
+
 func _vergroessern() -> void:
 	"""all parts and servos were made at 1×: now the whole robot × groesse (before the joints are made)"""
 	var s := groesse

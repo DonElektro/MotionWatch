@@ -270,6 +270,7 @@ func losfahren() -> void:
 	if sp.is_valid():
 		_old_iter = int(PhysicsServer3D.space_get_param(sp, PhysicsServer3D.SPACE_PARAM_SOLVER_ITERATIONS))
 		PhysicsServer3D.space_set_param(sp, PhysicsServer3D.SPACE_PARAM_SOLVER_ITERATIONS, MODELL.LOESER)
+		MODELL.raum_werte(sp, 1.0 if ist_fahrzeug() else groesse)
 	_einfrieren(false)
 	model.build(model.root_xf, {})                    # fresh joints (frozen bodies lose theirs in the physics server)
 	bew.apply(bew.pose(last_pose))
@@ -289,6 +290,7 @@ func anhalten() -> void:
 	Engine.physics_ticks_per_second = _old_ticks
 	if model != null and is_instance_valid(model) and model.space_rid.is_valid() and _old_iter > 0:
 		PhysicsServer3D.space_set_param(model.space_rid, PhysicsServer3D.SPACE_PARAM_SOLVER_ITERATIONS, _old_iter)
+		MODELL.raum_werte(model.space_rid, 1.0)
 	eingabe = Vector2.ZERO
 	trigger = Vector2.ZERO
 	manual = Vector3.ZERO

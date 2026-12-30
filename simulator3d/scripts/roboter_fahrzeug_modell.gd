@@ -588,8 +588,10 @@ func flott() -> float:
 
 
 func _ringe_bauen() -> void:
-	"""a ring on every hub that glows in the Power-Mode"""
+	"""a ring on every hub that glows in the Power-Mode (built only when it is switched on)"""
 	_leucht = []
+	if not power:
+		return
 	for w in raeder:
 		if not (w["dreh"] is Node3D):
 			continue
@@ -597,16 +599,19 @@ func _ringe_bauen() -> void:
 			var tm := TorusMesh.new()
 			tm.inner_radius = r() * 0.34
 			tm.outer_radius = r() * 0.42
+			tm.rings = 24
+			tm.ring_segments = 6
 			var mat := StandardMaterial3D.new()
 			mat.albedo_color = POWER_FARBE
 			mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 			var mi := _mi(w["dreh"], tm, Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(0, 0, s * rad_b() * 0.52)), mat)
 			mi.add_to_group("power_ring")
 			_leucht.append(mi)
-	_leuchten()
 
 
 func _leuchten() -> void:
+	if power and _leucht.is_empty():
+		_ringe_bauen()
 	for mi in _leucht:
 		(mi as MeshInstance3D).visible = power
 

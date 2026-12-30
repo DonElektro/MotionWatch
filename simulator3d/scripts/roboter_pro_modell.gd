@@ -386,12 +386,6 @@ func _vergroessern() -> void:
 		return
 	if licht != null:
 		licht.spot_range *= g
-	for k in fuss:                                          # bodies always sink in 1 cm (SOHLE_TIEF), however big they are
-		var sh: ConvexPolygonShape3D = (bodies[fuss[k]["bi"]]["cs"] as CollisionShape3D).shape
-		var pts := PackedVector3Array()
-		for q in sh.points:
-			pts.append(q + Vector3(0, SOHLE_TIEF * (g - 1.0), 0) if q.y < -u("fuss_hoehe") else q)
-		sh.points = pts
 
 
 func _make_ball(f: Dictionary, fr: Array) -> void:
