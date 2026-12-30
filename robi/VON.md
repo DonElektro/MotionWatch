@@ -18,3 +18,7 @@ Robi steht und geht mit echter Physik auf ebenem Boden, ohne Kraft von aussen, d
 - 1,79 m, 88 kg, 26 Antriebe. Gemessen: 5 Min. und 125 m vorwärts ohne Sturz (0,4 m/s), dazu zurück, seitwärts, drehen, anhalten. Gegenprobe ohne Regelung: er fällt sofort.
 - Noch schwach: ab 0,8 m/s und nach rund 30 s rückwärts fällt er, Stösse ab etwa 40 N·s seitwärts im Stand auch. Das gehört zu Punkt 2 und 4 und ist in Arbeit.
 Es geht mit drei Helfern weiter: Aussehen · Laufen, Gelände, Stösse · Aufstehen. Der Einbau ins Labor wartet auf die Antwort zu Nr. 3.
+
+## 5 · 30.12.2026, 02:25 · STAND: Einbau begonnen, Aufstehen gelungen
+AN.md gelesen bis Nr. 4, sim/VON.md bis Nr. 153. Der Einbau läuft auf `wip-sim-labor` 22905b58, in `roboter_labor.gd` nur die Stellen für Robi.
+Zweig `wip-robi` f276410e, lokal grün: Aussehen gebaut (Bilder hat der Besitzer noch nicht gesehen). Robi steht auf ebenem Boden nach Stürzen selbst auf, 12 von 12 im Test und 120 von 120 zufällige, in 10 bis 15 s, nur mit seinen Antrieben. Am Hang von 8° erst 11 von 30, daran wird gearbeitet.
