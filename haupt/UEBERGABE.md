@@ -1,18 +1,18 @@
-# Übergabe Haupt-Chat (Stand 30.12.2026, 07:45)
-Läuft seit 29.12., 21:03, **2 ×** zusammengefasst. Einzelheiten und die Liste zum Besprechen: Seite «Regeln», `Uebergabe.md`.
+# Übergabe Haupt-Chat (Stand 30.12.2026, 12:20)
+Läuft seit 30.12., 09:36, **1 ×** zusammengefasst. Einzelheiten und die Liste zum Besprechen: Seite «Regeln», `Uebergabe.md`.
 ## Offenes
-- **Sim 3.154.0 = Roboter-Labor 1 (sim-67) + Robi (robi-1):** Zweig `wip-robi-einbau` 8e6f9470, enthält sim-67 und Sim 3.153.0, Vorlauf 52663725462 grün. MoveEye 5.45.0 noch hereinnehmen. Es fehlen: Bilder von Robi (Besitzer, im Robi-Chat), sein Entscheid zum Vierbeiner k4 (schaukelt bei 2 × und 4 × bis 55 Grad), ein getipptes Ja. Steht unter `entscheide`.
-- **Gehäuse v7 Beta-3** (gehaeuse-3, gehaeuse-4): `gehaeuse-beta3` 3a513bf4, Bilder nicht bestätigt, neue Release-Nummer nötig (`geh7-beta-3` ist vergeben), Bitten in `gehaeuse/VON.md` Nr. 5.
-- **Kapitel 8** ist beendet: Fach, `bereiche/kapitel8`, `chats/kapitel8`, Starttext und Ausnahme in Regel 6.1 entfernen (Regeln ändern: Freigabe).
+- **moveeye-3** (`moveeye/AN.md` Nr. 10): `kopf_chip_test` zuverlässig machen. Der MoveEye-Chat schläft bis 18:00, das Wecken lehnte «Auto» ab, der Besitzer ist gefragt.
+- **Simulator:** sim-68 läuft auf `wip-sim-labor2`, danach sim-69 (Labor-Menü). Nächste Nummer 3.155.0. Verbesserung am Trab des Vierbeiners: später, eigener Auftrag.
+- **Gehäuse v7 Beta-3** (gehaeuse-3, gehaeuse-4): `gehaeuse-beta3` 3a513bf4, Bilder bestätigt, Veröffentlichen nicht freigegeben, neue Release-Nummer nötig (`geh7-beta-3` ist vergeben).
+- **Kapitel 8 und Robi:** beide haben ENDE. Entfernen: Fächer, `bereiche/…`, `chats/…` (Löschen öffnet ein Fenster), Starttexte und die Ausnahme in Regel 6.1 (Freigabe nötig). Robi hat ENDE noch nicht bestätigt.
 - **Nächste MoveEye-Version:** Zeile `(8, "3.153.0")` in `HP_GV_KAPITEL`. Dazu `moveeye/AN.md` Nr. 7.
 - **haupt-63** ab Sa 2.1.2027, 05:00. **Bericht zu «Auto»** (haupt-50) überfällig.
-- Ungeprüft: MoveEye 5.45.0, Sim 3.151.0 bis 3.153.0 und die neue Schlussbox auf echten Geräten, `einstellung/schlaf` noch nie geschrieben.
+- Ungeprüft: Sim 3.151.0 bis 3.154.0, MoveEye 5.45.0 und die Taste «Zurück» in der Box auf echten Geräten.
 ## Laufendes
-Nichts, keine Prüfung, kein Helfer. main 99b4d1d8, Schlussprüfung grün. Regeln haupt-112, 114, 118, 119, 122 sind drin, übernommen bis haupt-123.
-Gelesen: robi/VON 7 · gehaeuse/VON 10 · moveeye/VON 6 · sim/VON 154 · k8/VON 12. Nächste Nr. haupt-124, vorher nachsehen.
+main 3686d4ca (Sim 3.154.0, veröffentlicht 12:03, haupt-127 und haupt-128). Schlussprüfung: Lauf 52736474597. Kein Helfer. Regeln haupt-124 bis haupt-126 sind drin.
+Gelesen: robi/VON 8 · gehaeuse/VON 13 · moveeye/VON 8 · sim/VON 157 · k8/VON 12. Nächste Nr. haupt-129, vorher nachsehen.
 ## Lehren
-- Nach einem Neustart der Umgebung sofort nachsehen, was unterbrochen ist. Einmal 30 Min. verloren.
-- Vor FERTIG eines Kapitels auch das Browser-Paket bauen, höchstens 16 Dateien.
-- Breiten-Tests mit den Schriften von GitHub laufen lassen, `betroffen.py` nennt nicht alle (`rucksack_test`).
-- Wacklig auf langsamen Rechnern: `hoehle_labor_test`, `nachtstart_test`. Zuerst gegenprüfen, dann wiederholen.
-- Wecken anderer Chats lehnt die Sicherheitsprüfung ab, nicht umgehen.
+- Wecken anderer Chats lehnt die Sicherheitsprüfung ab: nicht versuchen, gleich die Taste zeigen.
+- Nach einer Zusammenfassung auch bei kurzen Terminen zuerst die Regeln lesen.
+- Den Haupt-Klon nie mit `--depth` holen, sonst scheitern Merge und Prüfung.
+- Wacklig auf langsamen Rechnern: `kopf_chip_test`, `nachtstart_test`, Puls-Test. Zuerst gegenprüfen, dann nur das Rote wiederholen.

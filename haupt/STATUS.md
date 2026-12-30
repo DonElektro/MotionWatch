@@ -1,15 +1,15 @@
-Zeit: 30.12. 12:03
+Zeit: 30.12. 12:16
 Teil: Sim 3.154.0: Roboter-Labor und Robi
 Ampel: 🟢
 Prozent: 100
-Macht gerade: Sim 3.154.0 ist veröffentlicht, die Schlussprüfung auf main läuft
+Macht gerade: Übergabe geschrieben, Schlussprüfung von Sim 3.154.0 läuft
 Fertig: 30.12. 12:03
 Assistenten: 0
-Wartet auf Besitzer: nichts
+Wartet auf Besitzer: im Haupt-Chat kurz antworten (MoveEye-Chat wecken, Ja oder Nein), danach ist die Übergabe bereit
 Problem: kopf_chip_test scheitert auf langsamen Rechnern, der MoveEye-Chat behebt es (moveeye-3)
 Modell: Opus 5.6
 Modus: Auto
-Danach: Übergabe schreiben und Wechsel dieses Chats; Kapitel 8 und Robi aufräumen; haupt-63 ab 2. Januar
+Danach: Wechsel dieses Chats; Kapitel 8 und Robi aufräumen; haupt-63 ab 2. Januar
 Zusammengefasst: 1
 Freigabe: übernommen, Nr. haupt-86 bis haupt-119 und haupt-121 bis haupt-128
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
