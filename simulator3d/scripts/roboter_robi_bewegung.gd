@@ -1,6 +1,11 @@
 extends RefCounted
 ## Roboter-Labor «Robi»: Gleichgewicht, Stehen, Gehen (roboter_robi_modell.gd, freigegeben, Nr. robi-1). Alles in Metern.
 ##
+## Bedienen: _init(modell), stell_auf(), dann jeden Physik-Schritt step(dt) VOR modell.step(dt). gehen (an / aus), soll_v (x vor
+## −0.5 … 1.0 und z rechts ±0.35 m/s, y drehen ±0.8 rad/s), das Tempo führt er selbst weich nach (ist_v). Lesen: phase, schritte,
+## sohle(s), umgefallen, grund (warum er von selbst stehen geblieben ist, sonst ""). Nach einem Sturz (umgefallen) rechnet er nichts
+## mehr und die Beine sind kraftlos; ein anderes Modul stellt ihn auf, dann uebernimm(): er macht aus der Haltung weiter, in der er steht.
+##
 ## Wie er das Gleichgewicht hält (jeden Physik-Schritt neu, aus Schwerpunkt c und seinem Tempo v):
 ##   · Fangpunkt ξ = c + v / ω, ω = √(g / h): dort müsste er hintreten, um stehen zu bleiben.
 ##   · Druckpunkt p unter den Füssen: p = p_soll + K · (ξ − ξ_soll), nie ausserhalb der Sohlen. Er schiebt den Schwerpunkt.
@@ -8,11 +13,37 @@ extends RefCounted
 ##     Beine und Arme gerade brauchen). Die Antriebe des Standbeins geben genau die Momente, die diese Kraft am Fuss ergeben;
 ##     stehen beide Füsse, teilen sie sich die Last.
 ##   · Gehen: der nächste Tritt liegt dort, wo der Fangpunkt beim Aufsetzen sein wird (minus Abstand für das gewünschte Tempo).
-##     Wird er gestossen, tritt er darum von selbst weiter - das ist der Ausfallschritt. Ist der Fangpunkt schon weiter weg als
-##     geplant, setzt er den Fuss früher auf.
+##     Aus jedem Schritt lernt er zwei kleine Korrekturen: Trittstelle (_v_korr) und Tempo (_v_zus).
+##   · Stoss: der Tritt wandert mit dem Fangpunkt mit - das ist der Ausfallschritt. Läuft der Fangpunkt davon, setzt er den Fuss
+##     früher auf; geht es über das Standbein hinaus, stellt er den anderen Fuss sofort ab und tritt mit dem Standbein nach aussen.
+##   · Boden: Strahlen unter jeder Trittstelle (_platz) geben Höhe, Neigung und welcher Teil der Sohle aufliegt; er sucht bis 16 cm
+##     davor und dahinter die beste Stelle. Einmal pro Schritt schaut er 1.2 m voraus (_schau), passt die Schrittlänge an Kanten an,
+##     wird langsamer oder bleibt stehen (Lücke über rund 22 cm, Stufe über 13 cm, Balken, dickes Rohr) und sagt in «grund», warum.
 
 const G := 9.81
 const ZEIT := 1.0 / 120.0
+# Gang (bei 0 und bei vollem Tempo)
+const SS := [0.55, 0.42]               # s auf einem Bein
+const DS := [0.12, 0.10]               # s auf beiden
+const WEITE := 0.21                    # Abstand der Füsse
+const HUB := 0.06                      # so hoch hebt er den Fuss über das Höchste auf dem Weg
+const TIEFER := 0.045                  # so viel tiefer geht er bei 1 m/s (die Beine reichen weiter)
+const ARM := 0.7                       # Armschwung je Grad Beinschere
+# Regler
+const K_XI := 1.9                      # Fangpunkt -> Druckpunkt
+const K_AUF := 700.0                   # Rumpf aufrichten: Nm je rad
+const D_AUF := 120.0                   # … und Nm je rad/s
+const VORHALT_DS := 80.0               # Nm je m/s: der nächste Beinschwung drückt den Rumpf nach vorne, er lehnt sich vorher dagegen
+const VORHALT_SS := 200.0
+const LERN_TRITT := 0.3
+const LERN_TEMPO := 0.15
+const EILE_MAX := 2.5                  # so viel schneller setzt er den Fuss im Notfall
+const AUS_DS := 0.03                   # m: Fangpunkt so weit ausserhalb des neuen Standbeins -> zurück aufs andere
+const AUS_SS := 0.08                   # m: ebenso im Schwung -> Fuss sofort ab
+const REIB_STAND := 20.0               # Nm Haltebremse der Beingelenke im Stand (sonst kippelt der Fuss 30-mal pro s von Kante zu Kante)
+const REIB_GANG := 3.0
+const K_INNEN := 1500.0                # N/m: Füsse im Stand auf Abstand halten
+# Boden
 const RATE_V := 0.45                   # m/s²: so schnell ändert er sein Tempo
 const STUFE_MAX := 0.13                # m: höher oder tiefer als das steigt er nicht mit einem Schritt
 const UEBER_MAX := 0.15                # m: höher hebt er den Fuss nicht über ein Hindernis
@@ -29,50 +60,27 @@ var m                                  # roboter_robi_modell.gd
 var gehen := false
 var soll_v := Vector3.ZERO             # x vor, z rechts (m/s), y drehen (rad/s, + = links)
 var ist_v := Vector3.ZERO              # soll_v, weich nachgeführt
-var hoehe := 0.985                      # Schwerpunkt über dem Boden (aus dem Stand gemessen)
+var hoehe := 0.985                     # Schwerpunkt über dem Boden (aus dem Stand gemessen)
 var T_ss := 0.55
 var T_ds := 0.12
-var weite := 0.21                      # Abstand der Füsse
-var hub := 0.06
 var phase := "stand"                   # stand | ds | ss
 var t := 0.0
 var stand_s := 1                       # Standbein (bei «ds»: das Bein, das die Last übernimmt)
 var yaw := 0.0                         # Blickrichtung (Soll)
-var schwung := {}                      # Start des Schwungbeins
+var schwung := {}                      # Schwungbein: Start, Boden am Ziel, Notfall («ab» sofort absetzen, «um» Bein gewechselt)
 var ziel := Vector3.ZERO
 var info := {}
-var k_dcm := 1.9
 var umgefallen := false
 var schritte := 0
-var eile_max := 2.5
-var aus_ds := 0.03
-var aus_ss := 0.08
-var _eilt := 0.0
-var ng0 := 0.0
-var ng1 := 0.4
-var k_an := 80.0
-var k_an2 := 1.0
-var pd0 := 0.0
-var fr0 := 0.12
-var k_an3 := 200.0
-var tempo_x := 0.0
-var k_drall := 1.0                     # Anteil des Dralls von Beinen und Armen, den der Boden aufnimmt
-var tief := 0.045                      # so viel tiefer geht er bei 1 m/s
-var arm := 0.7
+var _eilt := 0.0                       # largest hurry in this step
+var nachgeben := 0.4                   # gestossen: so viel vom Aufrichten des Rumpfs opfert er fürs Auffangen (0 … 1)
+var tempo_x := 0.0                     # 0 … 1: how fast forward / back
 var _L_alt := Vector3.ZERO
 var _L_da := false
-var _dL := Vector3.ZERO
+var _dL := Vector3.ZERO                # change of the angular momentum of legs and arms
 var _L_auf := {-1: Vector3.ZERO, 1: Vector3.ZERO}      # angular momentum of the limbs at touch-down (per standing leg)
-var _h := 0.93
-var k_vor := 1.0
-var k_dds := 0.0
-var kp_r := 700.0
-var kd_r := 120.0
-var k_v := 0.3
-var tss1 := 0.42
-var tds1 := 0.10
-var _v_korr := Vector3.ZERO            # correction of the wanted speed (what the feet lose)
-var k_ss := 1.9
+var _h := 0.985                        # wanted height now
+var _v_korr := Vector3.ZERO            # learned: shift of the foothold
 var _by := {-1: 0.0, 1: 0.0}           # height of the ground under each foot
 var _bn := {-1: Vector3.UP, 1: Vector3.UP}             # and its normal
 var _auflage := {-1: Vector2(-0.13, 0.13), 1: Vector2(-0.13, 0.13)}
@@ -83,17 +91,11 @@ var _plan := -1.0                      # length of the present step if the groun
 var _letzt := 0.0
 var _hoehe_davor := 0.0
 var _abstand := Vector3.INF            # from foot to foot when he came to rest (heading frame)
-var _ab_alt := Vector3.ZERO
-var k_innen := -1500.0
-var k_innen2 := 0.0
-var reib := 20.0
-var reib_g := 3.0
-var _mi := Vector3.ZERO
-var k_zus := 0.15
-var _v_zus := Vector3.ZERO
+var _mi := Vector3.ZERO                # standing: slow part of the uprighting moment …
+var _v_zus := Vector3.ZERO             # learned: extra speed, so that the measured one is right
 var _v_weg := Vector3.ZERO
 var _v_zeit := 0.0
-var _hi := 0.0
+var _hi := 0.0                         # … and of the height
 var _rauh := 0.0                       # > 0: uneven ground, he goes slower
 var _sperre := Vector3.ZERO            # direction (world) in which he does not go on
 var grund := ""                        # why he stopped by himself
@@ -291,7 +293,7 @@ func _schau(H: Basis, S_v: Vector3) -> void:
 		return
 	var r := S_v / S
 	var y0: float = _by[stand_s]
-	var o := sohle(stand_s) + H.z * (-stand_s * weite * 0.5)   # between the feet
+	var o := sohle(stand_s) + H.z * (-stand_s * WEITE * 0.5)   # between the feet
 	o.y = y0
 	var glatt := true
 	var prof := []                                             # height every 3 cm
@@ -333,12 +335,12 @@ func _schau(H: Basis, S_v: Vector3) -> void:
 			a = x
 			yv = pl["y"]
 			continue
-		if float(pl["tief"]) > STUFE_MAX or absf(dy) > STUFE_MAX or absf((pl["n"] as Vector3).x) > 0.38:
+		if float(pl["tief"]) > STUFE_MAX or absf(dy) > STUFE_MAX or (pl["n"] as Vector3).y < 0.92:
 			schlimm = true
 		if why == "":
 			why = "Lücke: kein Platz für den Fuss"
 			if int(pl["leer"]) <= 2 or pl["ok"]:
-				why = "Stufe zu hoch (%d cm)" % int(round(dy * 100.0)) if dy > STUFE_MAX else ("Stufe zu tief (%d cm)" % int(round(-dy * 100.0)) if dy < -STUFE_MAX else "Boden zu steil")
+				why = "Stufe zu hoch (%d cm)" % int(round(dy * 100.0)) if dy > STUFE_MAX else ("Stufe zu TIEFER (%d cm)" % int(round(-dy * 100.0)) if dy < -STUFE_MAX else "Boden zu steil")
 	if why == "" or b > 1e8 and a > 0.95:
 		return                                                 # nothing, or still too far to tell
 	if b - a > S_WEIT and not schlimm:
@@ -405,7 +407,7 @@ func _kann_halten(xi: Vector3, H: Basis) -> bool:
 	"""feet side by side and the capture point well between them: he may stop stepping"""
 	var r := H.inverse() * (sohle(1) - sohle(-1))
 	var mi := flach(sohle(1) + sohle(-1)) * 0.5
-	return absf(r.x) < 0.06 and r.z < weite + 0.10 and flach(xi - mi).length() < 0.10
+	return absf(r.x) < 0.06 and r.z < WEITE + 0.10 and flach(xi - mi).length() < 0.10
 
 
 static func flach(v: Vector3) -> Vector3:
@@ -469,6 +471,8 @@ func step(dt: float) -> void:
 	var P: Transform3D = m.frame_of(m.becken)
 	if P.basis.y.y < 0.6 or c.y - _boden() < hoehe * 0.6:
 		umgefallen = true
+		for s in m.bein:
+			m.bein[s]["tau"] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
 	if umgefallen:
 		return
 	t += dt
@@ -495,9 +499,9 @@ func step(dt: float) -> void:
 	var H := Basis(Vector3.UP, yaw)
 	var tempo := clampf(maxf(maxf(absf(ist_v.x), absf(ist_v.z) / 0.35), absf(ist_v.y) * 0.5), 0.0, 1.0)
 	tempo_x = clampf(absf(ist_v.x), 0.0, 1.0)
-	T_ss = lerpf(0.55, tss1, tempo)
-	T_ds = lerpf(0.12, tds1, tempo)
-	_h = move_toward(_h, hoehe - tief * tempo * tempo, 0.15 * dt)
+	T_ss = lerpf(SS[0], SS[1], tempo)
+	T_ds = lerpf(DS[0], DS[1], tempo)
+	_h = move_toward(_h, hoehe - TIEFER * tempo * tempo, 0.15 * dt)
 	var w := sqrt(G / _h)
 	var xi := flach(c) + flach(v) / w
 	var T := T_ss + T_ds
@@ -513,11 +517,11 @@ func step(dt: float) -> void:
 		S_v = S_v.normalized() * _plan
 	elif _plan >= 0.0 and grund != "":
 		S_v = _sperre * _plan
-	var breite := weite + absf(ist_v.z) * T                    # going sideways: the feet never come closer than in the stand
+	var breite := WEITE + absf(ist_v.z) * T                    # going sideways: the feet never come closer than in the stand
 	var last := {-1: 0.5, 1: 0.5}
 	var p_soll := Vector3.ZERO
 	var xi_soll := Vector3.ZERO
-	info = {"txt2": "k %+.3f v %.2f" % [_v_korr.x, ist_v.x]}
+	info = {}
 	if phase == "stand":
 		p_soll = flach(sohle(-1) + sohle(1)) * 0.5
 		xi_soll = p_soll
@@ -545,7 +549,7 @@ func step(dt: float) -> void:
 		last[stand_s] = a
 		last[-stand_s] = 1.0 - a
 		var aus := (xi - neu).dot(H.z) * stand_s               # > 0: the capture point runs away on the outer side of the new leg
-		if t < Td * 0.7 and aus > aus_ds and not schwung.has("um") and (neu - flach(sohle(-stand_s))).dot(H.z) * stand_s < weite + 0.1:
+		if t < Td * 0.7 and aus > AUS_DS and not schwung.has("um") and (neu - flach(sohle(-stand_s))).dot(H.z) * stand_s < WEITE + 0.1:
 			# pushed over this leg: back onto the other one, this one steps out
 			schwung = {"p0": p_soll, "td": 0.04, "um": true}
 			stand_s = -stand_s
@@ -570,17 +574,17 @@ func step(dt: float) -> void:
 		var b := _takt(S_dann, S_w, w)
 		var rest := maxf(0.0, T_ss - t)
 		# the swinging leg pushes the mass forward and brakes it again: what is still to come until touch-down
-		var dl: Vector3 = (_L_auf[stand_s] - _L_alt) * k_vor
+		var dl: Vector3 = (_L_auf[stand_s] - _L_alt)
 		var kommt: Vector3 = Vector3(dl.z, 0, -dl.x) * (w / (m.total_mass * G) * exp(w * rest * 0.5))
 		xi_soll = p0 + (S_v + S_w + b - kommt) * exp(-w * rest)
 		var voraus := (xi - p0).length() - (xi_soll - p0).length()
-		var eile := clampf((voraus - 0.05) * 12.0, 0.0, eile_max)     # the capture point runs away: he puts the foot down sooner
+		var eile := clampf((voraus - 0.05) * 12.0, 0.0, EILE_MAX)     # the capture point runs away: he puts the foot down sooner
 		t += dt * eile
 		rest /= 1.0 + eile
 		_eilt = maxf(_eilt, eile)
 		last[stand_s] = 1.0
 		last[-stand_s] = 0.0
-		var pk := _in_sohle(stand_s, p0 + (xi - xi_soll) * k_ss)
+		var pk := _in_sohle(stand_s, p0 + (xi - xi_soll) * K_XI)
 		pk.y = 0
 		var xi_ende := pk + (xi - pk) * exp(w * rest) + kommt
 		var tritt := xi_ende - b + H * Vector3(_v_korr.x, 0, _v_korr.z)
@@ -591,17 +595,20 @@ func step(dt: float) -> void:
 		ziel = p0 + H * rel
 		_ziel_boden(-stand_s, H, rest)
 		var aus := (xi - p0).dot(H.z) * stand_s
-		if aus > aus_ss and not schwung.has("ab"):               # pushed over the standing leg: foot down at once, then the other steps out
+		if aus > AUS_SS and not schwung.has("ab"):               # pushed over the standing leg: foot down at once, then the other steps out
 			schwung["ab"] = sohle(-stand_s)
 		_schwungbein(-stand_s, P, H, dt)
-		var auf: bool = m.fuss_kontakt(-stand_s) and (t > T_ss * 0.6 and (sohle(-stand_s).y < ziel.y + 0.035 or sohle(-stand_s).y - float(schwung.get("soll_y", 0.0)) > 0.012) or t > T_ss * 1.05 or schwung.has("ab") and t > 0.03)
+		# touch-down: near the expected height or the ground holds the foot up against its target (a stone), not just the toe at a step
+		var sy := sohle(-stand_s).y
+		var unten := sy < ziel.y + 0.035 or sy - float(schwung.get("soll_y", 0.0)) > 0.012
+		var auf: bool = m.fuss_kontakt(-stand_s) and (t > T_ss * 0.6 and unten or t > T_ss * 1.05 or schwung.has("ab") and t > 0.03)
 		if auf or t > T_ss + 0.25:
 			if schwung.has("kurz") and grund == "" and _eilt < 0.4:
 				_halt("Kein Platz für den Fuss", schwung["kurz"])
 			phase = "ds"
 			t = 0.0
 			schwung = {"p0": p0}
-			if _eilt > 0.4 or aus > aus_ss:
+			if _eilt > 0.4 or aus > AUS_SS:
 				schwung["td"] = 0.04
 			_L_auf[stand_s] = _L_auf[stand_s].lerp(_L_alt, 0.4)
 			_fuss_steht(-stand_s, _platz(sohle(-stand_s), H, sohle(-stand_s).y + 0.25))
@@ -611,7 +618,7 @@ func step(dt: float) -> void:
 			if schritte % 2 == 0:                              # two steps are one round: is he as fast as he should be?
 				if _rauh <= 0.0 and _plan < 0.0 and _eilt < 0.4 and will:
 					var fv := flach(ist_v) - _v_weg / maxf(_v_zeit, 0.1)
-					_v_zus = (_v_zus + fv.limit_length(0.1) * k_zus).limit_length(0.12)
+					_v_zus = (_v_zus + fv.limit_length(0.1) * LERN_TEMPO).limit_length(0.12)
 				_v_weg = Vector3.ZERO
 				_v_zeit = 0.0
 			last = {stand_s: 0.0, -stand_s: 1.0}
@@ -630,12 +637,12 @@ func _lerne(fehl: Vector3) -> void:
 	"""after every step: was the capture point where it belongs? If it lags behind he has put the foot too far ahead"""
 	if fehl.length() > 0.25:
 		return                                                 # pushed: nothing to learn
-	_v_korr.x = clampf(_v_korr.x + clampf(fehl.x, -0.08, 0.08) * k_v, -0.15, 0.15)
+	_v_korr.x = clampf(_v_korr.x + clampf(fehl.x, -0.08, 0.08) * LERN_TRITT, -0.15, 0.15)
 
 
 func _haltung(dt: float) -> void:
 	"""arms, trunk, head: calm pose, the arms swing against the legs"""
-	var an := 0.0 if phase == "stand" else arm
+	var an := 0.0 if phase == "stand" else ARM
 	var schnell := 60.0 if phase == "stand" else 200.0         # °/s
 	var d: float = float(m.servos[m.bein[1]["si"][2]]["angle"]) - float(m.servos[m.bein[-1]["si"][2]]["angle"])
 	for k in HALTUNG:
@@ -673,7 +680,7 @@ func _ziel_boden(s: int, H: Basis, rest: float) -> void:
 		schwung["wo"] = ziel + H * Vector3(pl["d"], 0, 0)
 		var von: Vector3 = schwung["p"]
 		var auf: float = maxf(maxf(von.y, float(pl["y"])), _hoechstes(von, ziel + H * Vector3(pl["d"], 0, 0), H, maxf(von.y, float(pl["y"])) + 0.4))
-		schwung["oben"] = auf + hub + (0.02 if pl.get("steine", false) else 0.0)
+		schwung["oben"] = auf + HUB + (0.02 if pl.get("steine", false) else 0.0)
 		if absf(float(pl["y"]) - _by[-s]) > 0.02 or auf - maxf(von.y, float(pl["y"])) > 0.02 or (pl["n"] as Vector3).y < 0.99 or int(pl["frei"]) > 0:
 			_langsam(0.3 if pl.get("steine", false) else V_RAUH)
 	ziel += H * Vector3(float(schwung["d"]), 0, 0)
@@ -685,13 +692,13 @@ func _schwungbein(s: int, P: Transform3D, H: Basis, dt: float) -> void:
 	var von: Vector3 = schwung["p"]
 	var oben: float = schwung["oben"]
 	var ag := a
-	if oben - von.y > hub + 0.02:                              # something in the way: up first, then forward
+	if oben - von.y > HUB + 0.02:                              # something in the way: up first, then forward
 		ag = clampf((a - 0.08) / 0.92, 0.0, 1.0)
-	elif oben - ziel.y > hub + 0.02:                           # down a step: first forward, then down
+	elif oben - ziel.y > HUB + 0.02:                           # down a step: first forward, then down
 		ag = clampf(a / 0.85, 0.0, 1.0)
 	var g := ag * ag * (3.0 - 2.0 * ag)
 	var q := von.lerp(ziel, g)
-	var hin := 0.62 if oben - ziel.y > hub + 0.02 else 0.45      # an edge behind him: stay up until the heel is past it
+	var hin := 0.62 if oben - ziel.y > HUB + 0.02 else 0.45      # an edge behind him: stay up until the heel is past it
 	var auf := clampf(a / 0.45, 0.0, 1.0)
 	var ab := clampf((a - hin) / (1.0 - hin), 0.0, 1.0)
 	q.y = lerpf(von.y, oben, auf * auf * (3.0 - 2.0 * auf)) if a < hin else lerpf(oben, ziel.y, ab * ab * (3.0 - 2.0 * ab))
@@ -735,29 +742,26 @@ func _standbeine(c: Vector3, v: Vector3, xi: Vector3, p_soll: Vector3, xi_soll: 
 	var e := Vector3(q.x, q.y, q.z) * 2.0
 	var om: Vector3 = (m.bodies[m.becken]["rb"] as RigidBody3D).angular_velocity
 	_mi = (_mi + e * 500.0 * ZEIT).limit_length(40.0) if phase == "stand" else Vector3.ZERO
-	var Mo := e * kp_r - om * kd_r + _mi
-	if phase == "ss" and t < T_ss * 0.25:
-		Mo *= lerpf(1.0, pd0, tempo_x)
+	var Mo := e * K_AUF - om * D_AUF + _mi
+	if phase == "ss" and t < T_ss * 0.25:                      # while the leg starts he does not work against leaning back
+		Mo *= 1.0 - tempo_x
 	Mo.y = clampf(e.y * 200.0 - om.y * 25.0, -30.0, 30.0)
-	Mo = Vector3(clampf(Mo.x, -120, 120), Mo.y, clampf(Mo.z, -120, 120)) + _dL * (k_drall if phase == "ss" else k_dds)
-	if phase == "ss" and t < T_ss * fr0:
-		Mo += H * Vector3(-ist_v.z, 0, ist_v.x) * k_an3 * tempo_x
+	Mo = Vector3(clampf(Mo.x, -120, 120), Mo.y, clampf(Mo.z, -120, 120)) + (_dL if phase == "ss" else Vector3.ZERO)
+	if phase == "ss" and t < T_ss * 0.12:
+		Mo += H * Vector3(-ist_v.z, 0, ist_v.x) * VORHALT_SS * tempo_x
 	Mo = Vector3(clampf(Mo.x, -150, 150), clampf(Mo.y, -45, 45), clampf(Mo.z, -150, 150))
 	if phase == "ds":                                           # the next swing will push the trunk forward: lean against it first
-		Mo += H * Vector3(-ist_v.z, 0, ist_v.x) * k_an * (1.0 + (tempo_x - 0.4) * k_an2)
+		Mo += H * Vector3(-ist_v.z, 0, ist_v.x) * VORHALT_DS * (0.6 + tempo_x)
 	# where the ground force acts: p (moves the mass) + shift by the moment Mo
-	var pc := p_soll + (xi - xi_soll) * (k_ss if phase == "ss" else k_dcm)
+	var pc := p_soll + (xi - xi_soll) * (K_XI)
 	var h := c.y - boden
 	var schub := Vector3(Mo.z, 0, -Mo.x) / fz                   # (p − c) × f = Mo  ->  shift of the point of action
 	var pt := pc + schub
 	# not enough sole for both: catching himself goes first, the trunk may lean for a moment
 	var eck := _in_beiden(pt) if beide else _in_sohle(stand_s, pt)
 	var zuviel := flach(pt - eck)
-	if schwung.has("pl"):
-		info["txt2"] = "plan %.2f v %.2f " % [_plan, ist_v.x] + "ziel %.3f d %.2f au %s leer %d y %.3f %s" % [ziel.x, schwung["pl"]["d"], schwung["pl"]["x"], schwung["pl"].get("leer", -1), ziel.y, "kurz" if schwung.has("kurz") else ""]
-	info["txt"] = str(info.txt2) + " Mo %+.0f dL %+.0f zuviel %+.2f/%+.2f" % [(H.inverse() * Mo).z, (H.inverse() * _dL).z, (H.inverse() * zuviel).x, (H.inverse() * zuviel).z]
 	if zuviel.length() > 0.001:
-		var ng := lerpf(ng0, ng1, clampf(((xi - xi_soll).length() - 0.05) / 0.07, 0.0, 1.0))
+		var ng := lerpf(0.0, nachgeben, clampf(((xi - xi_soll).length() - 0.05) / 0.07, 0.0, 1.0))
 		schub -= zuviel.limit_length(schub.length()) * ng
 		pt = pc + schub
 	var pf := {}
@@ -781,16 +785,16 @@ func _standbeine(c: Vector3, v: Vector3, xi: Vector3, p_soll: Vector3, xi_soll: 
 	var f := (flach(c) - (pi - schub)) * (fz / h)
 	f = f.limit_length(fz * 0.6)
 	f.y = fz
-	# standing: the legs press against each other; without this the feet creep apart by some mm per second
+	# standing: the legs press against each other and the contacts of the physics creep slowly the way the friction points (measured,
+	# mm per second); a small inner pair of forces between the feet brings them back to the distance he stopped with
 	var innen := Vector3.ZERO
 	for s in m.bein:
-		m.bein[s]["reib"] = reib if phase == "stand" else reib_g
+		m.bein[s]["reib"] = lerpf(REIB_GANG, REIB_STAND, clampf((t - 0.6) / 0.8, 0.0, 1.0)) if phase == "stand" else REIB_GANG
 	if phase == "stand":
 		var ab := H.inverse() * flach(sohle(1) - sohle(-1))
 		if not _abstand.is_finite():
 			_abstand = ab
-		innen = H * ((ab - _abstand) * k_innen + (ab - _ab_alt) * k_innen2).limit_length(80.0)
-		_ab_alt = ab
+		innen = H * ((_abstand - ab) * K_INNEN).limit_length(80.0)
 	else:
 		_abstand = Vector3.INF
 	for s in [-1, 1]:
@@ -798,9 +802,6 @@ func _standbeine(c: Vector3, v: Vector3, xi: Vector3, p_soll: Vector3, xi_soll: 
 			continue
 		_momente(s, f * float(last[s]) + innen * s, pf.get(s, sohle(s)), Mo.y * float(last[s]))
 	info["pt"] = pi
-	info["f"] = f
-	info["M"] = Vector3(-(schub.z), 0, schub.x) * fz
-	info["zu"] = zuviel
 
 
 func _momente(s: int, f: Vector3, wo: Vector3, my: float) -> void:
