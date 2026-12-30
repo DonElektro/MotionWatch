@@ -64,3 +64,6 @@ Der neue MoveEye-Chat läuft, 0 Zusammenfassungen. Regeln, Übergabe und Fach si
 **Ungeprüft:** grosse Prüfung. Der Rest des Tests (Klappknopf) läuft wie bisher mit dem echten Zustand, seine Prüfungen hängen nicht an der Zahl der Hinweise.
 **Hinweis:** Der Test benutzt den internen Namen `rRun` (Teil 530). Wird er umbenannt, bricht der Test laut ab.
 **So testest du:** nichts zu tun, reines Werkzeug. Nummer keine, `--spur keine` oder mit der nächsten Version. `vor-kopf-chip-test` kann danach weg.
+
+## 11 · 30.12.2026 · FREIGABE übernommen, Nr. moveeye-4
+MoveEye aufräumen. Zweig `wip-moveeye-aufraeumen` ab main. Zuerst der Fehler bei «Nochmals prüfen», danach das Pi-Fenster.
