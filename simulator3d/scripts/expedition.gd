@@ -58,6 +58,8 @@ var suche: Node = null                 # Aufträge 3 und 4
 var steg: Node3D = null                # Auftrag 5
 var farbe := ""                        # gewählte Farbe (expedition_auftraege.gd FARBEN), "" = ab Werk
 var aus: Array = []                    # verdiente Teile, die gerade weggelassen sind
+var _gut_alt: Array = []               # frühere gute Stellen
+var _vergebens := 0                    # so oft schon an die gleiche zurück
 var verluste: Array = []               # warum es zurück ging (Test)
 var _weg_y: Array = []                 # Höhe je Punkt, wo der Weg nicht auf dem Boden liegt (Steg), sonst INF
 var _ziel := Vector2.ZERO
@@ -133,6 +135,8 @@ func starten(id: String) -> bool:
 	aktiv = id
 	phase = "hin"
 	verluste = []
+	_gut_alt = []
+	_vergebens = 0
 	fehler = 0
 	var au := A.auftrag(id)
 	if au.has("last"):
@@ -254,6 +258,7 @@ func gefunden(noch: int) -> void:
 		_ziel = _weg[-1]
 		_s = A.naechster(_weg, Vector2(robo().tal_pos().x, robo().tal_pos().z)).x
 		_gut = {"s": _s, "xf": _stelle(_s), "heil": 1.0}
+		_gut_alt = []
 		suche.laeuft = false
 		anzeige.sag(T.t("Alle gefunden! Führ sie langsam zurück zur Seilbahn."), 5.0)
 	else:
@@ -392,6 +397,10 @@ func zurueck_gut(grund := "") -> void:
 		return
 	fehler += 1
 	verluste.append([grund, snappedf(_s, 0.1), last.v if last != null else null, last.schraeg if last != null else 0.0])
+	_vergebens += 1
+	if _vergebens >= 3 and not _gut_alt.is_empty():        # hier geht es nicht weiter: eine gute Stelle weiter zurück
+		_gut = _gut_alt.pop_back()
+		_vergebens = 0
 	_hinstellen()
 	anzeige.sag(grund + " " + T.t("Weiter an der letzten guten Stelle.") if grund != "" else T.t("Weiter an der letzten guten Stelle."))
 
@@ -587,6 +596,8 @@ func _werten(dt: float) -> void:
 	if phase == "suchen":
 		return
 	if _s > float(_gut["s"]) + (12.0 if auf_steg() else GUT_M) and neben < 10.0 and auf > 0.9 and fest:
+		_gut_alt.append(_gut)
+		_vergebens = 0
 		_gut = {"s": _s, "xf": _stelle(_s) if auf_steg() else Transform3D(r.richtung_basis(), hl.bt.WG(r.tal_pos().x, r.tal_pos().z)), "heil": last.heil if last != null else 1.0}
 		if last != null:
 			last.lockerer()

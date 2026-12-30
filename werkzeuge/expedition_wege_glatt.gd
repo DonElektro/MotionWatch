@@ -12,9 +12,15 @@ func kippung(p: Vector2, d: Vector2) -> float:
 	var l := (h(p + d * 0.8) - h(p - d * 0.8)) / 1.6
 	var q := (h(p + n * 0.7) - h(p - n * 0.7)) / 1.4
 	return sqrt(l * l + q * q)
+func kante(p: Vector2, n: Vector2) -> float:
+	"""wie tief es bis 4 m neben dem Weg hinuntergeht (je m): nicht der Kante entlang"""
+	var t := 0.0
+	for q in [-4.0, -3.0, -2.0, 2.0, 3.0, 4.0]:
+		t = maxf(t, (h(p) - h(p + n * q)) / absf(q))
+	return t
 func _init():
 	Bt.generate()
-	for id in ["holz", "gletscher", "rettung"]:
+	for id in (OS.get_environment("WEG").split(",") if OS.get_environment("WEG") != "" else A.WEGE.keys()):
 		var w: Array = A.WEGE[id]
 		var L := A.laenge(w)
 		var P := []
@@ -44,7 +50,8 @@ func _init():
 					if d.length() < 0.3: continue
 					var m := (p + o) * 0.5
 					var kp := maxf(kippung(m, d.normalized()), kippung(p, d.normalized()))
-					var c: float = alt[k + W] + pow(kp / 0.3, 4.0) + 0.04 * absf(j - k) + 0.004 * absf(j) + 0.1 * d.length()
+					kp = maxf(kp, kante(p, N[i]) * 0.5)
+					var c: float = alt[k + W] + pow(kp / 0.3, 4.0) + 0.04 * absf(j - k) + 0.004 * absf(j) + 0.1 * d.length() + (50.0 if Bt.LAKES.any(func(lk): return Bt._ell(p, lk) < 1.015) else 0.0)
 					if c < best:
 						best = c
 						bk = k
@@ -62,12 +69,14 @@ func _init():
 			var mx := 0.0
 			var txt := ""
 			var ss := 0.0
+			var kt := 0.0
 			for i in range(u.size() - 1):
 				var d: Vector2 = u[i + 1] - u[i]
+				kt = maxf(kt, kante(u[i], d.normalized().orthogonal()))
 				var k := kippung((u[i] + u[i + 1]) * 0.5, d.normalized())
 				mx = maxf(mx, k)
 				if k > 0.45: txt += " %d m:%.2f" % [ss, k]
 				ss += d.length()
-			print("GL ", id, " ", nam, " lang ", int(ss), " groesste Neigung ", snappedf(mx, 0.01), " ueber 0.45:", txt)
+			print("GL ", id, " ", nam, " lang ", int(ss), " groesste Neigung ", snappedf(mx, 0.01), " Kante ", snappedf(kt, 0.01), " ueber 0.45:", txt)
 		print("WEG ", id, " [" + ", ".join(PackedStringArray(out.map(func(v): return "Vector2(%.1f, %.1f)" % [v.x, v.y]))) + "]")
 	quit()
