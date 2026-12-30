@@ -139,6 +139,12 @@ var _q: PhysicsShapeQueryParameters3D
 var _kugel: SphereShape3D
 var _ray: PhysicsRayQueryParameters3D
 var freilauf := false                  # (Tests / Messung: kein Befehl = die Räder rollen frei statt zu bremsen)
+# Turbo und Sprung (roboter_fahrzeug_sprung.gd, Nr. sim-68); so wie hier steht, federt und fährt es wie immer
+var turbo_v := 0.0                     # m/s: mindestens dieses Höchsttempo
+var bein_kraft := []                   # N je Rad: das Federbein stösst mit dieser Kraft statt mit der Feder ([] = Feder)
+var bein_tiefer := 0.0                 # m: die Feder gibt so viel nach (er duckt sich)
+var bein_aus := 0.0                    # m: das Rad hängt so viel weniger tief (−, hochgezogen)
+var bein_brems := 1.0                  # Dämpfer × dies
 var _acc := Vector3.ZERO
 var _v_alt := Vector3.ZERO
 var _kopf_basis: Node3D = null
@@ -584,7 +590,16 @@ func tempo_echt() -> float:
 
 
 func flott() -> float:
-	return POWER_FLOTT if power else 1.0
+	var f := POWER_FLOTT if power else 1.0
+	return maxf(f, turbo_v / maxf(float(p["tempo_max"]), 0.05)) if turbo_v > 0.0 else f
+
+
+func bein_ruhe() -> void:
+	"""die Federbeine sind wieder nur Federn"""
+	bein_kraft = []
+	bein_tiefer = 0.0
+	bein_aus = 0.0
+	bein_brems = 1.0
 
 
 func _ringe_bauen() -> void:
@@ -791,6 +806,8 @@ func place(_snap_cmd := true) -> void:
 		w["phi_t"] = 0.0
 	_v_alt = Vector3.ZERO
 	_acc = Vector3.ZERO
+	turbo_v = 0.0
+	bein_ruhe()
 	gekippt = false
 	latch["state"] = "open"
 	_bild_raeder()
@@ -1044,7 +1061,9 @@ func _rechnen(dt: float) -> void:
 		w["oy"] = ol.y
 		w["comp"] = comp
 		w["am_boden"] = hit
-		var fs := maxf(0.0, kfed * comp + cdam * xdot) if hit else 0.0
+		var fs := maxf(0.0, kfed * (comp - bein_tiefer) + cdam * bein_brems * xdot) if hit else 0.0
+		if hit and not bein_kraft.is_empty():
+			fs = float(bein_kraft[w["i"]])
 		w["fs"] = fs
 		# the contacts of this wheel: [slot (0 ground, 1 step face), point, normal, normal force, extra force, ground]
 		var K := []
@@ -1139,6 +1158,8 @@ func _rechnen(dt: float) -> void:
 			var vy := vc.dot(lt)
 			var mu := float(bd["mu"]) * haft
 			var m_eff := maxf(fg, 1.0) / gl                     # the share of the mass on this contact
+			if not bein_kraft.is_empty() or bein_brems != 1.0:      # (pushing off / landing: the force is much more than the weight)
+				m_eff = minf(m_eff, m_rad)
 			var m_t := m_eff * haft_masse
 			var k := minf(mu * fg / ANKER_WEG, 0.3 * m_t / (dt * dt))   # stable at every step size
 			k = maxf(k, 1.0)
@@ -1325,7 +1346,9 @@ func _rad_geometrie(st: Strahlen, w: Dictionary, oben: Vector3, up: Vector3, h: 
 	Strahlen in der Radebene (das Rad als Kreis: Berührpunkt und Normale an der Stufe / Kante - zweiter Kontakt NEBEN dem
 	Boden). Der Reifen gibt dort ein wenig nach (Kraft aus der Eindrückung), die Nabe hebt sich nur, wenn Stufe und Reibung
 	sie tragen (Rad ohne eigene Masse an Feder und Dämpfer). Bis der Fächer nichts mehr findet (Rad ganz oben)."""
-	var out := {"comp": 0.0, "boden": "", "pc": oben - up * (fw + rr), "nrm": up, "tief": 0.0, "wand": {}}
+	var lauf := fw + bein_aus                               # (so tief hängt das Rad höchstens; hochgezogen weniger)
+	var c0 := -bein_aus
+	var out := {"comp": c0, "boden": "", "pc": oben - up * (lauf + rr), "nrm": up, "tief": 0.0, "wand": {}}
 	_q.transform = Transform3D(Basis(), oben)
 	_q.motion = Vector3.ZERO
 	var info0 := st.get_rest_info(_q)
@@ -1339,16 +1362,16 @@ func _rad_geometrie(st: Strahlen, w: Dictionary, oben: Vector3, up: Vector3, h: 
 			out["boden"] = boden_von(instance_from_id(int(info0["collider_id"])))
 			out["tief"] = maxf(0.0, rr - (oben - pc0).length())
 			return out
-		_q.motion = -up * fw
+		_q.motion = -up * lauf
 		var res := st.cast_motion(_q)
 		if res.size() == 2 and res[1] < 1.0:
-			var comp := fw * (1.0 - res[0])
-			var mitte_u := oben - up * fw * res[1]
+			var comp := fw * (1.0 - res[0]) if bein_aus == 0.0 else fw - lauf * res[0]
+			var mitte_u := oben - up * lauf * res[1]
 			_q.transform = Transform3D(Basis(), mitte_u)
 			_q.motion = Vector3.ZERO
 			var info := st.get_rest_info(_q)
 			out["boden"] = "labor"
-			out["pc"] = oben - up * (fw * res[0] + rr)
+			out["pc"] = oben - up * (lauf * res[0] + rr)
 			if not info.is_empty():
 				var pc: Vector3 = info["point"]
 				var nrm := (info["normal"] as Vector3).normalized()
@@ -1360,11 +1383,11 @@ func _rad_geometrie(st: Strahlen, w: Dictionary, oben: Vector3, up: Vector3, h: 
 			out["comp"] = comp
 		if not steil:
 			return out
-		out = {"comp": 0.0, "boden": "", "pc": oben - up * (fw + rr), "nrm": up, "tief": 0.0, "wand": {}}
+		out = {"comp": c0, "boden": "", "pc": oben - up * (lauf + rr), "nrm": up, "tief": 0.0, "wand": {}}
 	# something steep at the wheel (it can touch the ground AND a step at the same time): the ground by a ray, the step
 	# by rays in the wheel plane
 	w["steil"] = true
-	var comp_geo := -1.0
+	var comp_geo := c0 - 1.0
 	_ray.from = oben
 	_ray.to = oben - up * (fw + rr * 2.0)
 	var hitr := st.intersect_ray(_ray)
@@ -1372,15 +1395,15 @@ func _rad_geometrie(st: Strahlen, w: Dictionary, oben: Vector3, up: Vector3, h: 
 		var nb := (hitr["normal"] as Vector3).normalized()
 		var cb := maxf(nb.dot(up), 0.3)
 		comp_geo = fw - ((oben - (hitr["position"] as Vector3)).dot(up) - rr / cb)
-		if comp_geo >= 0.0:
+		if comp_geo >= c0:
 			out["nrm"] = nb if nb.dot(up) >= 0.05 else up
 			out["boden"] = boden_von(instance_from_id(int(hitr["collider_id"])))
 			if comp_geo > fw:
 				out["tief"] = (comp_geo - fw) * cb
 				comp_geo = fw
-	var comp_frei := clampf((float(w["comp"]) + dt * float(w["fax"]) / maxf(cdam, 1.0)) / (1.0 + dt * kfed / maxf(cdam, 1.0)), 0.0, fw)
+	var comp_frei := clampf((float(w["comp"]) + dt * float(w["fax"]) / maxf(cdam, 1.0)) / (1.0 + dt * kfed / maxf(cdam, 1.0)), c0, fw)
 	var comp2 := maxf(comp_geo, comp_frei)
-	if comp_geo < 0.0 or comp_geo < comp_frei - 1.0e-4:
+	if comp_geo < c0 or comp_geo < comp_frei - 1.0e-4:
 		out["boden"] = ""                                  # lifted off the ground (the step face carries the wheel)
 		out["tief"] = 0.0
 	out["comp"] = comp2
@@ -1587,7 +1610,7 @@ func _bild_raeder() -> void:
 			continue
 		var bd: Dictionary = BODEN.get(str(w["boden"]), BODEN["labor"])
 		var oben := feder_oben_lokal(int(w["i"]))
-		var comp := float(w["comp"]) if (bool(w["kontakt"]) or bool(w["steil"])) else 0.0
+		var comp := float(w["comp"]) if (bool(w["kontakt"]) or bool(w["steil"])) else -bein_aus
 		var sink := float(bd["sinken"]) if bool(w["kontakt"]) else 0.0
 		var m := oben - Vector3(0, fw - comp + sink, 0)
 		k.position = m

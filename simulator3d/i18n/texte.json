@@ -14621,6 +14621,12 @@
   "it": "La cascata di tufo",
   "rm": "La cascada da tuf"
  },
+ "Der Turbo lädt noch nach.": {
+  "en": "The turbo is still recharging.",
+  "fr": "Le turbo se recharge encore.",
+  "it": "Il turbo si sta ancora ricaricando.",
+  "rm": "Il turbo chargia anc."
+ },
  "Der UPS HAT (E) und der 5-V-Wandler melden kein USB-PD. Ohne diese Zeile drosselt der Pi 5 USB auf 600 mA und meldet «schwaches Netzteil». Im Editor die Zeile PSU_MAX_CURRENT=5000 ergänzen, speichern, neu starten (schaltet auch usb_max_current_enable ein).": {
   "en": "The UPS HAT (E) and the 5 V converter do not offer USB PD. Without this line the Pi 5 limits USB to 600 mA and reports a «weak power supply». Add the line PSU_MAX_CURRENT=5000 in the editor, save, restart (also switches on usb_max_current_enable).",
   "fr": "Le UPS HAT (E) et le convertisseur 5 V n'ont pas d'USB PD. Sans cette ligne, le Pi 5 limite l'USB à 600 mA et signale une «alimentation faible». Ajouter la ligne PSU_MAX_CURRENT=5000 dans l'éditeur, enregistrer, redémarrer (active aussi usb_max_current_enable).",
@@ -15166,6 +15172,12 @@
   "fr": "La torche s'est éteinte. Tu en auras une nouvelle à la halte.",
   "it": "La torcia si è spenta. Al punto di sosta ne ricevi una nuova.",
   "rm": "La fatschla è stizzada. A la plazza da pausa survegns ti ina nova."
+ },
+ "Die Federbeine ziehen sich zusammen und stossen ihn ab: im Stand hoch, beim Fahren nach vorne.": {
+  "en": "The spring struts pull together and push it off: straight up when standing, forward when driving.",
+  "fr": "Les jambes à ressort se compriment puis le propulsent : vers le haut à l’arrêt, vers l’avant en roulant.",
+  "it": "Le gambe a molla si comprimono e lo spingono: in alto da fermo, in avanti in marcia.",
+  "rm": "Las chommas a molla sa cumprimeschan ed al stauschan: ad aut en il star, enavant en il viagiar."
  },
  "Die fehlende Ecke der Karte – Maggie hat sie im Holzstapel gefunden.": {
   "en": "The missing corner of the map – Maggie found it in the wood pile.",
@@ -24732,6 +24744,12 @@
   "fr": "pas encore de paquet de mise à jour pour le Raspberry Pi",
   "it": "ancora nessun pacchetto di aggiornamento per il Raspberry Pi",
   "rm": "anc nagin pachet d'actualisaziun per il Raspberry Pi"
+ },
+ "Für den Turbo zuerst den Power-Mode einschalten.": {
+  "en": "Switch on power mode first to use the turbo.",
+  "fr": "Pour le turbo, activez d’abord le mode Power.",
+  "it": "Per il turbo attiva prima la modalità Power.",
+  "rm": "Per il turbo l’emprim activar il modus Power."
  },
  "Für die Entwicklung: die normalen Knöpfe (Maggie, Schutzding, Kristall, Karten) bleiben sichtbar und leuchten auf, wenn der Autopilot sie drückt. Gilt auch für die Browser-Ansicht.": {
   "en": "For development: the normal buttons (Maggie, protective item, crystal, cards) stay visible and light up when the autopilot presses them. Also applies to the browser view.",
@@ -36476,6 +36494,12 @@
   "fr": "Jours courts, mélèzes jaunes, brouillard, glace vive au sommet, cerfs la nuit.",
   "it": "Giornate corte, larici gialli, nebbia, ghiaccio vivo in cima, cervi di notte.",
   "rm": "Dis curts, laresch mellen, tschajera, glatsch nitid sin il piz, tschiervs la notg."
+ },
+ "Kurzer Schub, danach geht er von selbst aus. Ohne Fahrbefehl fährt er geradeaus.": {
+  "en": "A short boost, then it switches itself off. Without a drive command it goes straight ahead.",
+  "fr": "Une courte poussée, puis il s’arrête tout seul. Sans commande, il roule tout droit.",
+  "it": "Una breve spinta, poi si spegne da solo. Senza comando va dritto.",
+  "rm": "In curt stausch, suenter sa deactivescha el da sez. Senza cumond va el dretg enavant."
  },
  "Kurzfassung": {
   "en": "Short version",
@@ -57779,6 +57803,18 @@
   "fr": "Tunnel : ",
   "it": "Tunnel: ",
   "rm": "Tunnel: "
+ },
+ "Turbo": {
+  "en": "Turbo",
+  "fr": "Turbo",
+  "it": "Turbo",
+  "rm": "Turbo"
+ },
+ "Turbo (Power-Mode)": {
+  "en": "Turbo (power mode)",
+  "fr": "Turbo (mode Power)",
+  "it": "Turbo (modalità Power)",
+  "rm": "Turbo (modus Power)"
  },
  "TV": {
   "en": "TV",

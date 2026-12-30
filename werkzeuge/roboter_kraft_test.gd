@@ -202,7 +202,10 @@ func _feld() -> void:
 	ok("Steuerbefehl: Grösse 1", lab.model.g == 1.0 and d.get("groesse") == 1.0)
 	lab.set_variante("q4")
 	await warte(0.3)
-	ok("Fahrzeug: gleiche Knöpfe", lab._w.has("groesse_4") and lab._w.has("power_btn") and not lab._w.has("spezial_btn"))
+	ok("Fahrzeug: gleiche Knöpfe, Quad mit Springen und Turbo", lab._w.has("groesse_4") and lab._w.has("power_btn") and lab._w.has("spezial_btn") and lab._w.has("turbo_btn"))
+	lab.set_variante("wagen")
+	await warte(0.3)
+	ok("Wanderwagen: ohne Spezialkönnen", lab._w.has("power_btn") and not lab._w.has("spezial_btn") and not lab._w.has("turbo_btn"))
 
 
 func _ende() -> void:
