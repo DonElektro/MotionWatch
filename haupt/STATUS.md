@@ -1,21 +1,22 @@
-Zeit: 30.12. 05:33
+Zeit: 30.12. 06:16
 Teil: Nachtplan: Kapitel 8, MoveEye-Menüs, Roboter-Labor 1
 Ampel: 🟡
 Prozent: 80
-Macht gerade: MoveEye 5.45.0, Fehler aus der grossen Prüfung behoben, Vorlauf läuft
+Macht gerade: MoveEye 5.45.0, Vorlauf wird wiederholt, danach die grosse Prüfung
 Fertig: MoveEye 5.45.0 rund 07:30–09:00, Unsicherheit mittel
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: MoveEye 5.45.0 war in der grossen Prüfung rot, ein französischer Name am Handy war abgeschnitten; behoben, wird neu geprüft
 Modell: Opus 5.6
 Modus: Auto
-Danach: am Morgen Roboter-Labor 1 vorlegen, Regeln (haupt-112, haupt-114, haupt-118, haupt-119, haupt-122) und Chat wechseln; haupt-63 ab 2. Januar
+Danach: Roboter-Labor 1 und Robi vorlegen, Chat wechseln; haupt-63 ab 2. Januar
 Zusammengefasst: 2
-Freigabe: übernommen, Nr. haupt-86 bis haupt-110, haupt-112 bis haupt-119 und haupt-121 bis haupt-123
+Freigabe: übernommen, Nr. haupt-86 bis haupt-119 und haupt-121 bis haupt-123
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
 Teile: Der Pi klopft an | 100 | 29.12. 19:13
 Teile: Sim 3.150.0 Gamen | 100 | 29.12. 19:56
 Teile: Probe Chat-Wechsel | 100 | 29.12. 23:01
+Teile: Regeln: Sparpaket und Wechsel | 100 | 30.12. 06:11
 Teile: Kapitel 8 | 100 | 30.12. 03:08
 Teile: Robi-Chat einrichten | 100 | 30.12. 00:30
 Teile: Sim 3.152.0 Tablet | 100 | 29.12. 23:54
