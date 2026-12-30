@@ -792,11 +792,22 @@ class Release:
         self.ende()
         if self.probe:
             self.zeile("")
+            self.aktuell_hinweis()
             self.zeile("PROBE: %d Schritt(e) rot, %d offen (würden im echten Lauf schreiben / warten). Nichts geschrieben." % (len(self.rot), len(self.offen)))
             for r in self.rot:
                 self.zeile("  ✗ " + r)
             return 1 if self.rot else 0
         return 4 if self.ci_main_rot else 0
+
+    def aktuell_hinweis(self):
+        """--probe: only a hint when the list of features or the timeline lags behind (aktuell_pruefen.py, owner 30.12.2026) -
+        never red, never stops"""
+        try:
+            import aktuell_pruefen
+            for z in aktuell_pruefen.hinweis(lies=lambda p: self.git_lesen("show", "%s:%s" % (self.a.commit, p))):
+                self.zeile(z)
+        except Exception as e:
+            self.zeile("Hinweis: Funktionsliste und Zeitstrahl nicht geprüft (%s)" % type(e).__name__)
 
     def ende(self):
         self.zeile("")
