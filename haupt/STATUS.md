@@ -1,9 +1,9 @@
-Zeit: 30.12. 17:16
+Zeit: 30.12. 17:49
 Teil: MoveEye 5.46.0 vorbereiten
 Ampel: 🟢
-Prozent: 75
-Macht gerade: Vorprüfung grün, grosse Prüfung für MoveEye 5.46.0 läuft
-Fertig: 17:50–18:30, Unsicherheit mittel
+Prozent: 80
+Macht gerade: MoveEye 5.46.0, grosse Prüfung, ein Test war unter Last rot und wird wiederholt
+Fertig: 18:15–19:00, Unsicherheit mittel
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
@@ -11,9 +11,10 @@ Modell: Opus 5.6
 Modus: Auto
 Danach: MoveEye 5.46.0 (aufräumen und Spurlos zusammen), dann Roboter-Labor 2 als Sim-Version
 Zusammengefasst: 1
-Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und haupt-132 bis haupt-136
+Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und haupt-132 bis haupt-137
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
-Teile: MoveEye 5.46.0 vorbereiten | 75 | 17:50–18:30
+Teile: Zwei Farben zum Beamen | 100 | 30.12. 17:49
+Teile: MoveEye 5.46.0 vorbereiten | 80 | 18:15–19:00
 Teile: Rückweg richtig beschriften | 100 | 30.12. 15:01
 Teile: Chat Expedition, Wechsel ab 2 | 100 | 30.12. 14:05
 Teile: Kürzere Regeln | 100 | 30.12. 14:47
