@@ -1,17 +1,17 @@
-Zeit: 30.12. 00:55
-Teil: Sim 3.152.0 ist veröffentlicht
-Ampel: 🟢
-Prozent: 100
-Macht gerade: überwacht die Bau-Chats (MoveEye, Simulator, Gehäuse, Robi), bereitet Kapitel 8 vor
-Fertig: Kapitel 8 vorbereitet am 30.12. am Morgen
+Zeit: 30.12. 01:05
+Teil: Nachtplan: Kapitel 8, MoveEye-Menüs, Roboter-Labor 1
+Ampel: 🟡
+Prozent: 20
+Macht gerade: Kapitel 8 (Sim 3.153.0) in Prüfung, danach MoveEye-Menüs und Roboter-Labor 1
+Fertig: 30.12. 02:15–09:00, Unsicherheit gross (GitHub hat eine Warteschlange)
 Assistenten: 0
-Wartet auf Besitzer: im Haupt-Chat Freigabe tippen: Nachtplan, 1 Min.
+Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
 Danach: Sparpaket am Morgen (haupt-112), Chat wechseln am Morgen; haupt-63 ab 2. Januar
 Zusammengefasst: 1
-Freigabe: übernommen, Nr. haupt-86 bis haupt-110 und haupt-112 bis haupt-116
+Freigabe: übernommen, Nr. haupt-86 bis haupt-110 und haupt-112 bis haupt-117
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
 Teile: Der Pi klopft an | 100 | 29.12. 19:13
 Teile: Sim 3.150.0 Gamen | 100 | 29.12. 19:56

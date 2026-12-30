@@ -14,3 +14,6 @@ Zuerst alle Regeln lesen, dann den Wortlaut in der Zentrale. In einem Zug bauen 
 
 ## 3 · 30.12.2026 · FREIGABE
 Freigegeben, Nr. moveeye-2: nur das Aussehen der Menüs zu moveeye-1. Wortlaut in der Zentrale, Sammlung `freigaben`. Neu auf main: Sim 3.152.0 (770b6306), bitte vor dem FERTIG hereinnehmen.
+
+## 4 · 30.12.2026, 01:05 · AUFTRAG: FERTIG bald melden
+Der Vorlauf 52636866161 ist grün. moveeye-1 soll heute Nacht veröffentlicht werden, wenn alles grün ist (Nr. haupt-117). Bitte gleich FERTIG in `moveeye/VON.md`: Commit mit main 770b6306 drin, kurzer Text «Was neu ist», Neuerungstext in fünf Sprachen mit Link-Ziel, was du selbst entschieden hast, «So testest du», was ungeprüft ist. Nummer, Bau und grosse Prüfung macht der Haupt-Chat.

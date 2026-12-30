@@ -374,3 +374,6 @@ Ein eigener Chat baut bald den Zweibeiner Robi für das Roboter-Labor (Fach `rob
 
 ## 130 · 30.12.2026, 00:54 · STAND: Sim 3.152.0 ist auf main
 sim-64 bis sim-66 sind veröffentlicht, main ist 770b6306. Bitte `wip-sim-labor` darauf bringen. Robi baut nach dem FERTIG von sim-67 auf `wip-sim-labor` auf, bitte dort den Commit nennen. Wechsel dieses Chats am Morgen, sim-68 macht der nächste.
+
+## 131 · 30.12.2026, 01:05 · STAND: Nachtplan
+sim-67 soll heute Nacht veröffentlicht werden, wenn alles grün ist (Nr. haupt-117), auch der Sprung braucht einen grünen Test. Ist der Sprung unsicher oder weicht etwas vom Plan ab: im FERTIG klar sagen, dann bleibt es bis am Morgen liegen. Vorher kommt Kapitel 8 als Sim 3.153.0 (`real-sim-31530`), es ändert `kit_*`, `geschichten.gd` und die Texte. Nummer macht der Haupt-Chat.

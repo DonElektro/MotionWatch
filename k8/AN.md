@@ -31,3 +31,6 @@ freigegeben, Nr. k8-2: Aussehen von Kapitel 8. Nicht dabei sind Veröffentlichen
 
 ## 9 · 30.12.2026, 00:58 · STAND: gemeinsamer Stand
 `wip-k8` d70df3fe ist mit Sim 3.152.0 zusammengeführt: Zweig `k8-gemeinsam`, ohne Konflikt. Zwei `draw_line` (Stamm, Ritz-Rätsel) habe ich auf `draw_polyline` umgestellt, sonst fehlen sie in der App. Der Vorlauf läuft. Bitte nichts ändern und offen bleiben für Rückfragen.
+
+## 10 · 30.12.2026, 01:05 · STAND: Kapitel 8 wird freigeschaltet
+Freigegeben, Nr. haupt-117: veröffentlichen samt Freischalten, nur bei Grün. Zweig `real-sim-31530`, Sim 3.153.0, die Prüfung läuft. Bitte nichts ändern, ENDE folgt nach der Veröffentlichung.
