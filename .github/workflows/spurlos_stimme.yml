@@ -19,6 +19,7 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
           curl -fsSL -o piper.tgz https://github.com/rhasspy/piper/releases/download/2023.11.14-2/piper_linux_x86_64.tar.gz
           tar xzf piper.tgz
+          pip install -q --break-system-packages faster-whisper numpy      # Rückerkennung: ist jeder Satz zu verstehen?
       - name: Sätze aufnehmen
         run: python3 werkzeuge/stimmen/spurlos_stimme.py "$RUNNER_TEMP/stimme"
       - name: Ergebnis auf den Zweig auftrag-spurlos-stimme
