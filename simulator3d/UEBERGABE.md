@@ -4,6 +4,15 @@ Stand: 30.12.2026 · Version **3.154.0** · MoveEye **5.45.0** · Gehäuse **6.3
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
+## NEU, noch ohne Nummer (wip-sim-labor2, 30.12.2026; Nr. sim-68): Roboter-Labor 2 mit Auto-Power
+- **Auto-Power** (Nr. sim-68, `roboter_autopower.gd`, vom Labor je Schritt mit `auto.tick`): Fahrbefehl hinein, Fahrbefehl hinaus. Ohne Hindernis unverändert. Was ein Roboter kann, steht in `koennen()` seiner Bewegung (Kopf der Datei);
+  Körpermasse und Grenzen je Variante in `KOERPER`. Bahnen: `roboter_gelaende.gd autopower()`, südlich z = −12, so gross wie der Roboter. Gelände-Test, Rund rollen, Ring, Abläufe und Gangart «KI» werden nie umgesteuert. Test: `roboter_autopower_test`.
+- **8-Segmenter** (`roboter_segment_koennen.gd`, `bew.segk`): Am Querhang spürt der Ring die Neigung 30 cm voraus, dreht talwärts oder klappt auf und geht weiter (wirkt von selbst, erst ab 2.5° Querneigung). Graben und Mauer: Der Körper
+  folgt einer Linie über das Hindernis, die Füsse stossen ihn. Gemeldete Grenzen mit Reserve: Mauer 30 cm, Graben 40 cm mit Power. Test: `roboter_segment_koennen_test`.
+- **Quad und Mover** (`roboter_fahrzeug_sprung.gd`): Turbo 1.5 s, danach 2 s Nachladen. Sprung nur mit den Federbeinen. T / J, Controller B / X, SpaceMouse SHIFT / CTRL kurz. Test: `roboter_fahrzeug_koennen_test`.
+- **Merke:** Neue Hindernis-Bahnen und Können immer zusammen mit `roboter_autopower_test` prüfen: Wer neu etwas kann, bleibt dort nicht mehr stehen. `spacemouse_test` nur in Echtzeit, ohne `--fixed-fps`.
+- **Offen:** echte Geräte, Browser, Bildrate, Höhle (keine neuen Knöpfe). Kippt der Boden direkt unter dem Ring weg, fällt er weiterhin oft. Auf flachem Boden verlieren Räder manchmal für einen Schritt den Kontakt (schon vorher so).
+
 ## NEU 3.154.0 (real-sim-31540, 30.12.2026; Nr. robi-1): Robi, der Zweibeiner
 - **Modell «robi»** im Roboter-Labor und in der Höhle: 1,8 m, 88 kg, 26 Antriebe. Eigene Dateien `roboter_robi_*.gd`, jede mit Kopf: `_modell` (Körper, Antriebe, Bein-Rechnung),
   `_form` (nur Bild), `_bewegung` (Gleichgewicht über den Fangpunkt, Gang, Gelände, Ausfallschritt), `_aufstehen`, `_antrieb` (Zwischenschicht zum Labor, wie jede andere «bew»),
@@ -24,8 +33,6 @@ Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weite
 - **8-Segmenter:** Ring mit weit gestellten Füssen (`c_weit`, `c_gier` lenkt, `_ring_fang` fängt ihn), steht vom Rücken auf (`_umdrehen`), Raupengang: die Welle läuft mit den Beinen.
 - **Höhle** (`hoehle_roboter.gd im_gang`): Regler «Tempo» gilt auch im Felsgang, in der Halle 1 ×. Zu gross für den Gang (`passt_in_gang`) → startet auf dem Vorplatz.
 - **SpaceMouse im Labor** (`spacemouse.gd _stick_labor`): Kappe fährt ohne Taste, ALT = umschauen.
-- **Auto-Power** (Nr. sim-68, `roboter_autopower.gd`, vom Labor je Schritt mit `auto.tick`): Fahrbefehl hinein, Fahrbefehl hinaus. Ohne Hindernis unverändert. Was ein Roboter kann, steht in `koennen()` seiner Bewegung (Kopf der Datei);
-  Körpermasse und Grenzen je Variante in `KOERPER`. Bahnen: `roboter_gelaende.gd autopower()`, südlich z = −12, so gross wie der Roboter. Gelände-Test, Rund rollen, Ring, Abläufe und Gangart «KI» werden nie umgesteuert. Test: `roboter_autopower_test`.
 - Test: `roboter_kraft_test`. **Offen:** echte SpaceMouse, Grafik auf dem Laptop, 3er und 2er stehen vom Rücken nicht auf.
 
 ## NEU 3.153.0 (real-sim-31530, 30.12.2026; Nr. k8-1, k8-2): Kapitel 8 «Das Tal der Hirten»
