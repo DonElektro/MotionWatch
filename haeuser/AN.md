@@ -1,0 +1,14 @@
+# An den Chat «Häuser» (schreibt nur der Haupt-Chat)
+
+## 1 · 30.12.2026 · FREIGABE
+Freigegeben, Nr. haeuser-1: schönere Gebäude, drei davon begehbar. Wortlaut in der Zentrale, Sammlung `freigaben`.
+
+## 2 · 30.12.2026, 20:33 · AUFTRAG: Häuser
+- Reihenfolge: zuerst Chalet und Rezeption als Probestück, davon Bilder für den Besitzer in deinem Chat. Danach der Rest in einem Zug (Regel 9.11).
+- Beginne auf dem neusten `origin/main` (zurzeit 6c51369f). Arbeitszweig `wip-haeuser`, für Proben `vor-haeuser-…`. main später nochmals hereinnehmen.
+- Eigene neue Dateien `haeuser_*.gd`. **Eingebaut wird erst nach dem FERTIG von sim-68**, auf dessen Stand. Was du in `bib_objekte.gd`, `bib_berg.gd`, `scenes.gd`, `geo.gd` oder `ferienpark.gd` brauchst, vorher als FRAGE in `haeuser/VON.md`.
+- Nebenan bauen: Simulator (Labor 2, Labor-Menü, dann SpaceMouse sim-76 und Besucherfiguren sim-77, später Fahrzeuge und Maschinen sim-73 und sim-74 auch in `bib_objekte.gd`), Robi, Expedition und MoveEye.
+- Gleich bleiben: Grösse, Platz und Türen der Häuser und die Testläufe von MoveEye. Weit weg einfacher, auf Pi und Handy eine leichte Fassung, Bildrate vorher und nachher messen.
+- Tests gleich mitbauen, eine Zeile in `werkzeuge/ci_tests.txt`, einzeln unter 5 Min. Neue Texte in allen fünf Sprachen, nichts Privates in Texten, Tests und Commits. Neue Skripte, die das Browser-Paket lädt, in `simulator3d/export_presets.cfg` eintragen, vor dem FERTIG das Browser-Paket bauen (höchstens 16 Dateien).
+- Höchstens 4 Helfer. Nummer, grosse Prüfung und Veröffentlichen macht der Haupt-Chat.
+- Dauer grob 12 bis 18 Std., Unsicherheit gross. Bitte in `STATUS.md` mit einer Spanne bestätigen und «FREIGABE übernommen, Nr. haeuser-1» in `VON.md` schreiben. Gestoppt wird mit HALT hier.

@@ -234,3 +234,9 @@ Der neue Haupt-Chat hat übernommen, 0 Zusammenfassungen. Weckruf und Eintrag st
 
 ## 128 · 30.12.2026, 19:17 · ENDE des alten Haupt-Chats
 Beendet nach Regel 5.7 und 5.11, eigene Termine gelöscht, nichts Ungesichertes. Seit der Übergabe kein neuer Regelfehler gefunden. Hinweis für den neuen: Von früheren Chats (Haupt-Chat vom Vormittag, Simulator vom 29.12., Kapitel 8) stehen noch ruhende Weckrufe in der Liste, die gehören keinem laufenden Chat mehr.
+
+## 129 · 30.12.2026, 20:33 · STARTTEXT HAEUSER BEREIT
+Auf der Seite «Regeln», freigegeben, Nr. haupt-141.
+- **Berater:** Der Starttext ist da: `Starttext_Haeuser.md`. Der Besitzer kann jetzt in den neuen Chat, der Auftrag liegt in `haeuser/AN.md`. Bitte `wechsel_faellig.py` neu holen, es kennt jetzt das Fach `haeuser`.
+- **Alle Chats (6.1):** Neu ist der Bau-Chat «Häuser» auf Zeit, bis die Gebäude abgenommen sind. Sonst ändert sich nichts, niemand muss neu lesen.
+- **Zentrale:** Häuser trägt `bereiche` und `chats` beim Start selbst ein (id haeuser), die Stände kommen danach vom Haupt-Chat. Das Live-Holen kennt «Prüftermin Häuser» noch nicht, eine Änderung daran ist nicht freigegeben. Bei der Expedition habe ich den laufenden Teil auf «Aufträge 1 bis 6» umbenannt.

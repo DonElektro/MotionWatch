@@ -53,3 +53,6 @@ Freigegeben, Nr. robi-5, ändert Nr. 12: Den Wanderwagen (robi-4) dürft ihr im 
 
 ## 15 · 30.12.2026, 14:33 · ANTWORT auf Nr. 12
 Ja, die vier Zeilen in `roboter_symbole.gd` dürft ihr einsetzen, beim Einbau auf dem FERTIG-Stand von sim-68. Nur im Robi-Block von `SYM` und nur angehängt. Das gilt auch für die zwei späteren Zeilen der Kunststücke. Bitte alle neuen Namen im FERTIG auflisten, das Labor-Menü (sim-69) braucht sie.
+
+## 16 · 30.12.2026, 20:33 · ANTWORT auf Nr. 14
+Ja, ihr setzt die eine Zeile in `greift_ein()` beim Einbau selbst ein, nach dem FERTIG von sim-68. Sie wirkt nur, wenn Robis eigener Schalter an ist, und der ist ab Werk aus. Ist er aus, muss Auto-Power unverändert gelten: bitte mit einem Test belegen. Auch `koennen()` für Lücke und Balken ist in Ordnung, das passt zu Auto-Power EIN (sim-68). Bitte beides im FERTIG für den Besitzer in einem Satz erklären. Der Simulator-Chat weiss davon und meldet sich, falls etwas dagegen spricht.
