@@ -293,6 +293,7 @@ def browser(ns, ws, a, ok, beta):
                 pg.evaluate("() => { BV.inner = true; BV.api.paint(); }")
                 I = lambda: pg.evaluate("() => BV.api.v6info()")
                 k = I()["kabel"]
+                ok("schrauben_regen" not in I()["visible"], name + ": Schrauben der Regenhaube nur mit der Regenhaube")
                 ok(k["an"] and k["variante"] == "lang" and not k["zu_kurz"] and k["spitze"] > 20 and "kabel_schlaufe" not in I()["visible"] and "kabel_i2c" in I()["visible"],
                    name + ": Kabel am Kopf ab Werk sichtbar, die starre Schlaufe weg (Zeichnen %s ms)" % k["ms"])
                 ok([pg.inner_text("#v6-art-" + x_).strip() for x_ in ("kabel", "geplant", "kleinteil")] == ["Kabel zeigen", "Geplante Teile", "Kleinteile"]

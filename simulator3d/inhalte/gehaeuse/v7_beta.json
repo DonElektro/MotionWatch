@@ -7,8 +7,8 @@
  "download": {
   "tag": "geh7-beta-3",
   "datei": "MoveEye_Gehaeuse_v7_Beta.zip",
-  "groesse": 25969077,
-  "sha256": "dacb5fcabcbeb8bd6eb0239141d39cfe98b689b75abbb82bb56e823234b51134",
+  "groesse": 25969136,
+  "sha256": "0522bf119b2b79fafb9747ecd316a93f01ade4a11e48bc8cfa9dca9eae9aece6",
   "url": "https://github.com/DonElektro/MotionWatch/releases/download/geh7-beta-3/MoveEye_Gehaeuse_v7_Beta.zip"
  },
  "titel": {
@@ -2420,11 +2420,11 @@
     "rm": "Cabels plats da las cameras"
    },
    "text": {
-    "de": "Rechts neben dem Pi hoch und unter dem Deckel nach hinten zur Kammklemme.",
-    "en": "Up on the right of the Pi and under the lid back to the comb clamp.",
-    "fr": "Monter à droite du Pi et, sous le couvercle, vers l'arrière jusqu'au serre-câbles.",
-    "it": "Su a destra del Pi e sotto il coperchio indietro fino al morsetto.",
-    "rm": "A dretga dal Pi ensi e sut il cuvercle enavos tar la clamma."
+    "de": "Kürzester Weg, rund 120 mm: vom Stecker am Pi gerade hoch, vor dem Luftkanal durch und unter dem Deckel schräg nach hinten zur Kammklemme. Danach den Deckel nur vorsichtig anheben, das Kabel hat rund 3 cm Reserve.",
+    "en": "Shortest way, about 120 mm: straight up from the connector on the Pi, in front of the air duct and under the lid diagonally back to the comb clamp. Afterwards lift the lid only carefully, the cable has about 3 cm to spare.",
+    "fr": "Chemin le plus court, env. 120 mm : monter tout droit depuis le connecteur du Pi, passer devant le conduit d'air et, sous le couvercle, en biais vers l'arrière jusqu'au serre-câbles. Ensuite, soulever le couvercle avec précaution, le câble a env. 3 cm de réserve.",
+    "it": "Via più corta, circa 120 mm: dal connettore del Pi dritto in su, davanti al canale dell'aria e sotto il coperchio in diagonale indietro fino al morsetto. Poi sollevare il coperchio con cautela, il cavo ha circa 3 cm di riserva.",
+    "rm": "La via la pli curta, circa 120 mm: dal connectur dal Pi grad ensi, davant il chanal d'aria e sut il cuvercle en diagonala enavos tar la clamma. Suenter auzar il cuvercle cun precauziun, il cabel ha circa 3 cm reserva."
    }
   },
   {
@@ -2611,11 +2611,11 @@
     "rm": "Cuntrasch da cabels"
    },
    "text": {
-    "de": "Kabel vom Kopf zum Haken am Drehteller (kein Clip mehr), dazwischen rund 80 mm lassen, sonst zieht es beim Neigen nach oben. Vom Haken zur Kammklemme rund 230 mm in Spiralband: die Schlaufe steht als Bogen hinter dem Kopf und reicht für ±140°. Mit Regenhaube nur rund 190 mm und höchstens ±105° (reicht bis rund 108°). Das Kamerakabel (500 mm) ist dafür knapp: im Gehäuse den kürzesten Weg nehmen. Ganzen Schwenk- und Neigebereich von Hand ohne Zug prüfen. Längen gerechnet, am echten Gerät nicht gemessen.",
-    "en": "Cables from the head to the hook on the turntable (no clip any more); leave about 80 mm in between, otherwise they pull when the head tilts up. From the hook to the comb clamp about 230 mm in spiral wrap: the loop stands as an arc behind the head and is enough for ±140°. With the rain hood only about 190 mm and at most ±105° (it reaches to about 108°). The camera cable (500 mm) is only just long enough: take the shortest way inside the case. Check the whole pan and tilt range by hand without pull. Lengths calculated, not measured on the real device.",
-    "fr": "Câbles de la tête au crochet du plateau (plus de clip) ; laisser env. 80 mm entre les deux, sinon ils tirent quand la tête s'incline vers le haut. Du crochet au serre-câbles env. 230 mm en gaine spirale : la boucle forme un arc derrière la tête et suffit pour ±140°. Avec le capot de pluie seulement env. 190 mm et au plus ±105° (elle suffit jusqu'à env. 108°). Le câble de la caméra (500 mm) est juste assez long : prendre le chemin le plus court dans le boîtier. Vérifier à la main toute la plage pan et tilt sans traction. Longueurs calculées, pas mesurées sur l'appareil réel.",
-    "it": "Cavi dalla testa al gancio del piatto (niente più clip); lasciare circa 80 mm in mezzo, altrimenti tirano quando la testa si inclina verso l'alto. Dal gancio al morsetto circa 230 mm in guaina a spirale: l'ansa sta ad arco dietro la testa e basta per ±140°. Con la cappa antipioggia solo circa 190 mm e al massimo ±105° (basta fino a circa 108°). Il cavo della fotocamera (500 mm) è appena sufficiente: nella custodia prendere la via più corta. Controllare a mano tutta la corsa pan e tilt senza tirare. Lunghezze calcolate, non misurate sull'apparecchio reale.",
-    "rm": "Cabels dal chau al crutsch dal plat (nagin clip pli); laschar circa 80 mm tranteren, uschiglio tiran els cur ch'il chau s'inclina ensi. Dal crutsch a la clamma circa 230 mm en bindel spiral: il cuntrasch stat sco artg davos il chau e tanscha per ±140°. Cun la chapitscha da plievgia mo circa 190 mm e maximalmain ±105° (el tanscha fin circa 108°). Il cabel da la camera (500 mm) è gist lung avunda: prender en la chascha la via la pli curta. Controllar a maun l'entir champ da pan e tilt senza trair. Lunghezzas calculadas, betg mesiradas vi da l'apparat real."
+    "de": "Kabel vom Kopf zum Haken am Drehteller (kein Clip mehr), dazwischen rund 80 mm lassen, sonst zieht es beim Neigen nach oben. Vom Haken zur Kammklemme rund 230 mm in Spiralband: die Schlaufe steht als Bogen hinter dem Kopf und reicht für ±140°. Mit Regenhaube nur rund 190 mm und höchstens ±105° (reicht bis rund 108°). Das Kamerakabel (500 mm) reicht dafür nur auf dem kurzen Weg im Gehäuse (Schritt 7). Ganzen Schwenk- und Neigebereich von Hand ohne Zug prüfen. Längen gerechnet, am echten Gerät nicht gemessen.",
+    "en": "Cables from the head to the hook on the turntable (no clip any more); leave about 80 mm in between, otherwise they pull when the head tilts up. From the hook to the comb clamp about 230 mm in spiral wrap: the loop stands as an arc behind the head and is enough for ±140°. With the rain hood only about 190 mm and at most ±105° (it reaches to about 108°). The camera cable (500 mm) is only long enough on the short way inside the case (step 7). Check the whole pan and tilt range by hand without pull. Lengths calculated, not measured on the real device.",
+    "fr": "Câbles de la tête au crochet du plateau (plus de clip) ; laisser env. 80 mm entre les deux, sinon ils tirent quand la tête s'incline vers le haut. Du crochet au serre-câbles env. 230 mm en gaine spirale : la boucle forme un arc derrière la tête et suffit pour ±140°. Avec le capot de pluie seulement env. 190 mm et au plus ±105° (elle suffit jusqu'à env. 108°). Le câble de la caméra (500 mm) ne suffit que par le chemin court dans le boîtier (étape 7). Vérifier à la main toute la plage pan et tilt sans traction. Longueurs calculées, pas mesurées sur l'appareil réel.",
+    "it": "Cavi dalla testa al gancio del piatto (niente più clip); lasciare circa 80 mm in mezzo, altrimenti tirano quando la testa si inclina verso l'alto. Dal gancio al morsetto circa 230 mm in guaina a spirale: l'ansa sta ad arco dietro la testa e basta per ±140°. Con la cappa antipioggia solo circa 190 mm e al massimo ±105° (basta fino a circa 108°). Il cavo della fotocamera (500 mm) basta solo con la via corta nella custodia (passo 7). Controllare a mano tutta la corsa pan e tilt senza tirare. Lunghezze calcolate, non misurate sull'apparecchio reale.",
+    "rm": "Cabels dal chau al crutsch dal plat (nagin clip pli); laschar circa 80 mm tranteren, uschiglio tiran els cur ch'il chau s'inclina ensi. Dal crutsch a la clamma circa 230 mm en bindel spiral: il cuntrasch stat sco artg davos il chau e tanscha per ±140°. Cun la chapitscha da plievgia mo circa 190 mm e maximalmain ±105° (el tanscha fin circa 108°). Il cabel da la camera (500 mm) tanscha mo sin la via curta en la chascha (pass 7). Controllar a maun l'entir champ da pan e tilt senza trair. Lunghezzas calculadas, betg mesiradas vi da l'apparat real."
    }
   },
   {

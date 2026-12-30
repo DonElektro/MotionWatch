@@ -155,6 +155,7 @@ func _test() -> void:
 	W.set_explode(0.0)
 	var ka: Dictionary = W.info()["v6"]["kabel"]
 	vis = W.info()["v6"]["visible"]
+	yes("v7: Schrauben der Regenhaube nur mit der Regenhaube", not ("schrauben_regen" in vis))
 	yes("v7: Kabel am Kopf da und ab Werk sichtbar", ka["da"] and ka["sichtbar"] and ka["variante"] == "lang")
 	yes("v7: starre Schlaufe weg, Kabel im Gehäuse da", not ("kabel_schlaufe" in vis) and not ("kabel_kopf_innen" in vis) and "kabel_i2c" in vis)
 	yes("v7: Knöpfe Kabel / Geplante Teile / Kleinteile", (W.v6._ui["art_row"] as Control).visible and str((W.v6._ui["art_kabel"] as Button).text) == "Kabel zeigen")

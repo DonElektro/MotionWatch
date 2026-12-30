@@ -1,7 +1,7 @@
 {
  "_hinweis": "Erzeugt von werkzeuge/gehaeuse_v7_beta.py --modell: das v6-Modell (gehaeuse_v6_beta.glb) mit den Teilen der v7 Beta (hardware/gehaeuse/Quellcode/beta7/: 01, 02, 06, 07, 10, 11, 13, 15, 16, 34; seit Beta-2 dazu Regenhaube 42, U-Teil 45, Gummiband) – nicht von Hand ändern. BETA-3, ungetestet. Zugekaufte Teile wie v6 (Servos als MG90S gezeichnet). Koordinaten wie gehaeuse_v6_beta.glb.",
- "glb_sha256": "34b40f0a1f758eee8a342b6d57c62905d4a2720b15f6d839c5e722bdc4791dce",
- "dreiecke": 308744,
+ "glb_sha256": "571489b2aef95f55e3b9731ddc8017ada2da05499709ee34cbc9bd2ff292da1d",
+ "dreiecke": 308724,
  "kippachse_ueber_boden_m": 0.1593,
  "fuesse_m": 0.0,
  "teile": [
@@ -3809,24 +3809,24 @@
    "farbe": "#eeeeea",
    "aussen": false,
    "druck": false,
-   "dreiecke": 154,
+   "dreiecke": 134,
    "mitte": [
-    0.034,
+    0.0298,
     -0.0708,
-    0.0585
+    0.0653
    ],
    "groesse": [
-    0.06,
+    0.0516,
     0.0514,
-    0.0754
+    0.0618
    ],
    "art": "kabel",
    "masse": "angenommen",
    "lage": "projekt",
    "explosion": [
-    0.0119,
+    0.0104,
     0.0439,
-    0.0064
+    0.0088
    ]
   },
   {

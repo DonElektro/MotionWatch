@@ -330,11 +330,11 @@ def kabel():
     zk = PI_O + 4.4
     kx = (_pi_box("cam_disp0")[0] + _pi_box("cam_disp0")[1]) / 2
     K["kabel_kamera"] = ("Flachkabel Camera Module 3 (Pi bis Kammklemme)", "base", "projekt",
-        "Montage 7: rechts neben dem Pi hoch, unter dem Deckel nach hinten. Breite 16 und die Faltung vor dem Dom der Deckelschraube "
-        "(80 / 128,5) angenommen: gerade nach rechts geführt stiesse das Kabel an den Dom.",
-        [(flachkabel([((kx, 105.6, zk), (kx, 121.4, zk)), ((kx - 0.4, 105.6, 59.0), (kx - 0.4, 121.4, 59.0)), ((76.0, 105.6, 60.0), (76.0, 121.4, 60.0)),
-                      ((61.0, 106.6, 60.4), (75.6, 121.2, 60.4)), ((61.0, 128.5, 60.6), (75.6, 128.5, 60.6)), ((61.0, 129.8, 62), (75.6, 129.8, 62)),
-                      ((61.0, 129.8, 87.5), (75.6, 129.8, 87.5)), ((62, 115.0, 89.6), (74, 125.5, 89.6)), ((122, 80, 89.6), (126, 96, 89.6)), ((134.5, 70.2, 89.6), (134.5, 85.8, 89.6)),
+        "Montage 7, kürzester Weg (gehaeuse-5): gerade hoch, vor dem Luftkanal durch (rund 1 mm Luft) und unter dem Deckel schräg nach hinten, rund "
+        "120 mm statt 162 (früher um den Dom der Deckelschraube bei 80 / 128,5): sonst reicht das 500-mm-Kabel nicht für die lange Schlaufe. Breite 16.",
+        [(flachkabel([((kx, 105.6, zk), (kx, 121.4, zk)), ((kx, 105.6, 58.5), (kx, 121.4, 58.5)), ((74.6, 105.6, 63), (74.6, 121.4, 63)),
+                      ((74.6, 105.6, 85.7), (74.6, 121.4, 85.7)), ((75.5, 105.6, 87.6), (75.5, 121.4, 87.6)), ((77.4, 105.6, 88.2), (77.4, 121.4, 88.2)),
+                      ((82.6, 101.5, 88.2), (87.6, 116.5, 88.2)), ((120, 80, 89.0), (126, 94.6, 89.0)), ((134.5, 70.2, 89.6), (134.5, 85.8, 89.6)),
                       ((136, 70.2, 91.5), (136, 85.8, 91.5)), ((136, 70.2, 106), (136, 85.8, 106))]), WEISS)])
     kx1 = (_pi_box("cam_disp1")[0] + _pi_box("cam_disp1")[1]) / 2
     K["kabel_weitwinkel"] = ("Flachkabel Weitwinkel-Kamera (CAM1)", "base", "angenommen",

@@ -6,14 +6,14 @@
   {
    "name": "MoveEye_Gehaeuse_v7_Beta.zip",
    "pfad": "hardware/gehaeuse_v7_beta/MoveEye_Gehaeuse_v7_Beta.zip",
-   "groesse": 25969077,
-   "sha256": "dacb5fcabcbeb8bd6eb0239141d39cfe98b689b75abbb82bb56e823234b51134"
+   "groesse": 25969136,
+   "sha256": "0522bf119b2b79fafb9747ecd316a93f01ade4a11e48bc8cfa9dca9eae9aece6"
   },
   {
    "name": "gehaeuse_v7_beta.glb",
    "pfad": "simulator3d/inhalte/gehaeuse/gehaeuse_v7_beta.glb",
-   "groesse": 7455120,
-   "sha256": "34b40f0a1f758eee8a342b6d57c62905d4a2720b15f6d839c5e722bdc4791dce"
+   "groesse": 7453704,
+   "sha256": "571489b2aef95f55e3b9731ddc8017ada2da05499709ee34cbc9bd2ff292da1d"
   }
  ]
 }

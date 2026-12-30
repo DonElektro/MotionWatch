@@ -36,7 +36,7 @@ var _http: HTTPRequest = null
 var pak := "komplett"              # 08.12.2026: the package of the complete v6 shopping list (Basis / Komplett / Autark)
 # real-haube-v6 (Besitzer 09.12.2026): «Haube» und «Halterung» separat ein- und ausblenden, beide aus beim Öffnen (wie MoveEye 639wd
 # TG6, werkzeuge/gehaeuse_v6_beta.py UMSCHALT_TEILE)
-const TG := {"haube": ["haube", "stopfen"], "regen": ["regenhaube", "u_teil", "gummiband"], "halterung": ["halter_hinten"],
+const TG := {"haube": ["haube", "stopfen"], "regen": ["regenhaube", "u_teil", "gummiband", "schrauben_regen"], "halterung": ["halter_hinten"],
 	"seitlich": ["halter"]}   # seitlich: ohne Knopf (nur gewählt / im Schritt)
 # real-sim-werkstatt-kopf (Besitzer 13.12.2026, «Mit Haube anzeigen»): die Hauben – je ein Knopf, höchstens eine aufs Mal.
 # real-v7-beta2 (Besitzer 15.12.2026 08:45 / 09:16): Regenhaube 42 + U-Teil 45 + Gummiband (nur v7 Beta-2) – Knopf «Regenhaube» neben

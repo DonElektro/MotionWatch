@@ -34,8 +34,8 @@
 - **Druck:** Rippen unter den Lüftungshauben; 07 und 42 **mit Stützen**; 08 auf der Rückseite, 43 auf dem Dach liegend (beide ohne Stützen).
 - **Montage:** X1206 mit Innenhalter aussen vormontieren, Schrauben **M3 × 8**, die Schraube bei (40 / 10) durch das Loch Ø 10 im Tablar K3;
   **Kabelschlaufe rund 230 mm und ±140° ohne Regenhaube** (steht als Bogen hinter dem Kopf), mit Regenhaube wie bisher 190 mm und höchstens
-  **±105°** (reicht bis rund 108°). Kopf bis Haken rund 80 mm. Das 500-mm-Kamerakabel ist gerechnet rund 13 mm zu kurz, wenn es wie
-  gezeichnet verlegt wird: im Gehäuse kürzer führen. Nur gerechnet, nicht gemessen.
+  **±105°** (reicht bis rund 108°). Kopf bis Haken rund 80 mm. Das 500-mm-Kamerakabel läuft im Gehäuse neu auf
+  dem kurzen Weg (rund 120 statt 162 mm, vor dem Luftkanal hoch): so bleiben rund 28 mm Reserve, vorher fehlten 13 mm. Nur gerechnet, nicht gemessen.
 - **Listen:** Schraubenliste vollständig, 4 Abstandhalter unter dem Pi (18 mm, angenommen), Weitwinkel-Kamera mit M2 × 4.
 
 | Was | Wo |

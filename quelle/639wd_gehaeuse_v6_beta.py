@@ -781,6 +781,7 @@ const S6 = window.G6, E6 = {}, P6 = {}, g6 = new THREE.Group(); g6.visible = fal
 let M6 = S6 ? S6.m3 : {teile: []}, ln6 = "v6";            // real-v7-beta1: the model of the chosen line (window.G6L, 639wd g6Line)
 const TG6 = {haube: ["haube", "stopfen"], regen: ["regenhaube", "u_teil", "gummiband"], halterung: ["halter_hinten"], seitlich: ["halter"]}, TGP = {};   // real-haube-v6: part -> its toggle (werkzeuge/gehaeuse_v6_beta.py UMSCHALT_TEILE)
 for (const k in TG6) TG6[k].forEach(i => TGP[i] = k);
+TGP.schrauben_regen = "regen";                             // gehaeuse-5: the screws of the rain hood come and go with it
 const haupt6 = id => (E6[id] || {}).teil_von || id;       // gehaeuse-5: a further colour belongs to its part (name, selection, buttons)
 const aus6 = id => { const a = (E6[id] || {}).art; return !!B.art6 && a in B.art6 && !B.art6[a]; };
 (M6.teile || []).forEach(e => E6[e.id] = e);
