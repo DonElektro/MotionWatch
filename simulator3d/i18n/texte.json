@@ -6434,6 +6434,12 @@
   "it": "Vista: zona morta",
   "rm": "Vista: zona morta"
  },
+ "Ansichten, Kamerabild, Info, Bedienfeld und Steuerung": {
+  "en": "Views, camera picture, info, panel and controls",
+  "fr": "Vues, image de la caméra, info, panneau et commandes",
+  "it": "Viste, immagine della camera, info, pannello e comandi",
+  "rm": "Vistas, maletg da la camera, info, panel e manaschament"
+ },
  "Anteil Kinder unter den Menschen, die von selbst kommen": {
   "en": "Share of children among the people who come by themselves",
   "fr": "Part d’enfants parmi les personnes qui viennent d’elles-mêmes",
@@ -7633,6 +7639,12 @@
   "fr": "Auto Power",
   "it": "Auto Power",
   "rm": "Auto-Power"
+ },
+ "Auto-Power ausprobieren": {
+  "en": "Try auto power",
+  "fr": "Essayer Auto Power",
+  "it": "Provare Auto Power",
+  "rm": "Empruvar Auto-Power"
  },
  "Auto-Power ausprobieren: hier hinstellen, dann vorwärts fahren.": {
   "en": "Try auto power: put it here, then drive forward.",
@@ -12302,6 +12314,12 @@
   "fr": "Le labo du robot est fait pour une souris, un clavier et un grand écran. Il fonctionne quand même sur le téléphone – ouvre le panneau avec «Panneau».",
   "it": "Il laboratorio robot è fatto per mouse, tastiera e uno schermo grande. Funziona comunque sul telefono – apri il pannello con «Pannello».",
   "rm": "Il labor dal robot è fatg per mieur, tastatura ed in grond visur. Sin il telefonin funcziuna el tuttina – il panel avras ti cun «Panel»."
+ },
+ "Das Roboter-Labor ist für Maus, Tastatur und einen grossen Bildschirm gebaut. Auf dem Handy geht es trotzdem – das Bedienfeld öffnest du unten mit «Ansicht».": {
+  "en": "The robot lab is made for a mouse, a keyboard and a large screen. It works on a phone anyway – open the panel with «View» at the bottom.",
+  "fr": "Le labo du robot est fait pour une souris, un clavier et un grand écran. Il fonctionne quand même sur le téléphone – ouvre le panneau en bas avec «Affichage».",
+  "it": "Il laboratorio robot è fatto per mouse, tastiera e uno schermo grande. Funziona comunque sul telefono – apri il pannello in basso con «Vista».",
+  "rm": "Il labor dal robot è fatg per mieur, tastatura ed in grond visur. Sin il telefonin funcziuna el tuttina – il panel avras ti giudim cun «Vista»."
  },
  "Das Rätsel": {
   "en": "The puzzle",
@@ -21605,6 +21623,12 @@
   "it": "Controllo del rilevamento ogni settimana",
   "rm": "Controlla da l’identificaziun mintga emna"
  },
+ "Erklärung und Tasten": {
+  "en": "Explanation and keys",
+  "fr": "Explications et touches",
+  "it": "Spiegazione e tasti",
+  "rm": "Explicaziun e tastas"
+ },
  "Erkunden": {
   "en": "Explore",
   "fr": "Explorer",
@@ -24985,6 +25009,12 @@
   "fr": "Jouer",
   "it": "Gioca",
   "rm": "Giugar"
+ },
+ "Gang und Schritt": {
+  "en": "Gait and step",
+  "fr": "Allure et pas",
+  "it": "Andatura e passo",
+  "rm": "Chaminada e pass"
  },
  "Gang zum WC / zur Dusche (nachts mit Taschenlampe)": {
   "en": "Walk to the toilet / shower (at night with a torch)",
@@ -30406,6 +30436,12 @@
   "it": "Idrante",
   "rm": "Idrant"
  },
+ "Hält an und bricht laufende Tests ab (Leertaste: nur anhalten)": {
+  "en": "Stops and cancels running tests (space bar: only stops)",
+  "fr": "Arrête et interrompt les tests en cours (barre d’espace : arrête seulement)",
+  "it": "Ferma e interrompe i test in corso (barra spaziatrice: ferma soltanto)",
+  "rm": "Ferma ed interrumpa ils tests en cursa (tasta da spazi: ferma mo)"
+ },
  "Hände, grosse und ganz kleine. Die Hirten waren nicht allein hier. Sie hatten ihre Kinder dabei.": {
   "en": "Hands, big ones and very small ones. The herders weren't alone here. They had their children with them.",
   "fr": "Des mains, des grandes et des toutes petites. Les bergers n'étaient pas seuls ici. Ils avaient leurs enfants avec eux.",
@@ -33305,6 +33341,12 @@
   "fr": "Tourner la caméra",
   "it": "Ruotare la telecamera",
   "rm": "Volver la camera"
+ },
+ "Kamera und Knöpfe": {
+  "en": "Camera and buttons",
+  "fr": "Caméra et boutons",
+  "it": "Camera e pulsanti",
+  "rm": "Camera e buttuns"
  },
  "Kamera von MoveEye": {
   "en": "MoveEye camera",
@@ -36698,6 +36740,12 @@
   "fr": "Construire",
   "it": "Costruire",
   "rm": "Construir"
+ },
+ "Labor|Neu": {
+  "en": "Reset",
+  "fr": "Replacer",
+  "it": "Da capo",
+  "rm": "Da nov"
  },
  "Lade %s …": {
   "en": "Loading %s …",
@@ -47389,6 +47437,12 @@
   "fr": "Arrêt du car postal près de la chapelle St-Jodern",
   "it": "Fermata dell'autopostale presso la cappella di San Teodulo",
   "rm": "Fermada da l'auto da posta sper la chaplutta Son Jodern"
+ },
+ "Power": {
+  "en": "Power",
+  "fr": "Power",
+  "it": "Power",
+  "rm": "Power"
  },
  "Power-Mode": {
   "en": "Power mode",

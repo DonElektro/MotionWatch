@@ -71,7 +71,7 @@ const KNOPF_NAMEN := ["A", "B", "X", "Y", "Back", "Guide", "Start", "L3", "R3", 
 var lab                                # roboter_labor.gd
 var profile := {}                      # eigene Profile: Name -> {tasten, pad, umkehren, totzone}
 var aktiv := STANDARD
-var leiste := true                     # untere Leiste sichtbar
+var leiste := false                    # untere Leiste sichtbar (ab Werk zu, Nr. sim-69; ein gespeicherter Stand bleibt)
 var zur_mitte := true                  # Körper verschieben: loslassen = sanft zurück zur Mitte
 var out := Vector3.ZERO                # sanfter Fahrbefehl (x seitwärts + links, y vor, z drehen + links)
 var roh := Vector3.ZERO                # ungeglättet, ohne Tempo-Faktor
@@ -359,7 +359,7 @@ func laden() -> void:
 			if str(k) != STANDARD and typeof(pr[k]) == TYPE_DICTIONARY:
 				profile[str(k)] = _sauber(pr[k], std_prof())
 	aktiv = str(d.get("aktiv", STANDARD)) if profile.has(str(d.get("aktiv", ""))) else STANDARD
-	leiste = bool(d.get("leiste", true))
+	leiste = bool(d.get("leiste", false))
 	zur_mitte = bool(d.get("zur_mitte", true))
 	if fz and FileAccess.file_exists(SPEICHER):            # the bar on / off holds for all models together
 		var g = JSON.parse_string(FileAccess.get_file_as_string(SPEICHER))
@@ -1190,20 +1190,19 @@ func build(area: Control) -> void:
 	ml.custom_minimum_size = Vector2(210, 0)
 	cv.add_child(ml)
 	_ui["meldung"] = ml
-	# chip «Steuerung» in the bar of the lab (views / camera / info): the drive bar on / off
-	var vb: Control = lab._w.get("viewbar")
+	# «Steuerung» in the field «Ansicht» of the lab: the drive bar on / off
+	var vb: Control = lab._w.get("ansicht_an")
 	if vb != null:
 		var chip := Button.new()
 		chip.text = T.t("Steuerung")
 		chip.set_meta("sym", "steuerung")
 		chip.tooltip_text = T.t("Untere Leiste mit Steuerung ein / aus")
 		chip.focus_mode = Control.FOCUS_NONE
-		chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		chip.custom_minimum_size = Vector2(130, 44)
+		chip.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		chip.pressed.connect(func(): set_leiste(not leiste))
 		vb.add_child(chip)
-		var hint: Control = lab._w.get("hint")
-		if hint != null:
-			vb.move_child(chip, hint.get_index())
 		_ui["chip"] = chip
 	if not Input.joy_connection_changed.is_connected(_joy_changed):
 		Input.joy_connection_changed.connect(_joy_changed)

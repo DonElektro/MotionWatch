@@ -29,6 +29,7 @@ const BEWEGUNG = preload("res://scripts/roboter_bewegung.gd")
 const GELAENDE = preload("res://scripts/roboter_gelaende.gd")
 const ANZEIGE = preload("res://scripts/roboter_anzeige.gd")
 const STEUERUNG = preload("res://scripts/roboter_steuerung.gd")
+const MENUE = preload("res://scripts/roboter_menue.gd")       # das Menü als Seiten: was wo liegt (Nr. sim-69)
 const STICK = preload("res://scripts/roboter_stick.gd")   # Tastatur, Controller, Maus, Körper verschieben (28.11.2026)
 const KI = preload("res://scripts/roboter_ki_gang.gd")
 const KI_LERNEN := "res://scripts/roboter_ki_lernen.gd"   # Stufe 3 (Helfer B), nur wenn vorhanden
@@ -80,21 +81,21 @@ const RUND_START := {"8": {"ring_methode": "c", "ring_hoehe": 0.0, "spur_rollen"
 		"6": {"ring_methode": "c", "ring_hoehe": 0.071, "spur_rollen": 0.247}}
 const RUND_VERSUCHE := 3
 const RUND_MAX := 40.0                 # s for one full turn, else «zu langsam»
-const PANEL_W := 380.0
-# Menü aufgeräumt (Besitzer, Fragebogen 28.11.2026 14:49): 5 Reiter statt 9, darin aufklappbare Gruppen wie im Simulator
-# (Suchfeld, «Alle zuklappen · Nur Gruppen · Alle aufklappen»); nichts entfernt, nur umsortiert. [id, Name, Symbol]
+const PANEL_W := 340.0
+# Menü als Seiten (Nr. sim-69, Besitzer 30.12.2026; roboter_menue.gd): Startseite (Kennung «fahren») und die vier Hauptseiten.
+# [id, Name]; die Kennungen gelten weiter für /control «tab» und info()["tab"]
 const TABS := [["fahren", "Fahren"], ["haltung", "Haltung"], ["bauen", "Labor|Bauen"], ["welt", "Welt"], ["messen", "Messen"]]
-# die früheren 9 Reiter (/control «tab», ältere Tests, Haken anderer Zweige) -> [neuer Reiter, Gruppe]
+# die ganz alten 9 Reiter (/control «tab», Haken anderer Zweige) -> [Hauptseite, Gruppe]
 const TAB_ALT := {"form": ["bauen", "form"], "gelenke": ["bauen", "gelenke"], "posen": ["haltung", "posen"],
 		"bewegen": ["fahren", "gang"], "anzeigen": ["messen", "anzeigen"], "rund": ["messen", "rund"],
 		"gelaende": ["welt", "gelaende"], "physik": ["welt", "physik"], "ansicht": ["welt", "ansicht"],
-		"ki": ["fahren", "ki"]}
-# die Gruppen in den Reitern, in dieser Reihenfolge: [id, Titel, Reiter]
-const GRUPPEN := [["kraft", "Grösse und Power-Mode", "fahren"], ["gang", "Gangart", "fahren"], ["richtung", "Richtung", "fahren"], ["tempo", "Tempo und Schritt", "fahren"],
-		["ring", "Im Ring rollen", "fahren"], ["ki", "Gang-KI", "fahren"], ["steuerung", "Steuerung", "fahren"],
-		["posen", "Posen", "haltung"], ["ablaeufe", "Ganze Abläufe", "haltung"], ["koerper", "Körper verschieben", "haltung"],
+		"ki": ["haltung", "ki"]}
+# die Gruppen der Laufroboter: [id, Titel, Hauptseite]; Platz und Reihenfolge: roboter_menue.gd
+const GRUPPEN := [["gang", "Gangart", "fahren"],
+		["posen", "Posen", "haltung"], ["ring", "Im Ring rollen", "haltung"], ["ablaeufe", "Ganze Abläufe", "haltung"], ["koerper", "Körper verschieben", "haltung"],
+		["tempo", "Gang und Schritt", "haltung"], ["ki", "Gang-KI", "haltung"], ["richtung", "Richtung", "haltung"], ["steuerung", "Steuerung", "haltung"],
 		["form", "Form", "bauen"], ["gelenke", "Gelenke", "bauen"],
-		["gelaende", "Gelände", "welt"], ["physik", "Physik", "welt"], ["ansicht", "Ansicht", "welt"],
+		["gelaende", "Gelände", "welt"], ["kraft", "Auto-Power ausprobieren", "welt"], ["physik", "Physik", "welt"], ["ansicht", "Kamera und Knöpfe", "welt"],
 		["anzeigen", "Anzeigen", "messen"], ["rund", "Rund rollen", "messen"]]
 # Auswahlliste «Modell»: die Reihenfolge; was (noch) nicht in VARIANTEN steht, ist grau
 const MODELLE := [["8", "8 Segmente"], ["6", "6 Segmente"], ["4", "4 Segmente"], ["3", "3 Segmente"], ["2", "2 Segmente"],
@@ -155,6 +156,7 @@ var feedback_on := false               # the button «Feedback» in the head: on
 var feedback_dlg = null                # roboter_feedback.gd (made at the first use)
 var _touches := {}                     # finger index -> position
 var _pinch := 0.0
+var _zu_tipp := false                  # this tap closed the field «Ansicht»: no goal for the robot
 var follow := true
 var gravity := 9.81
 var yaw := -35.0
@@ -174,7 +176,8 @@ var _drag := 0
 var _rebuild_t := -1.0
 var _ui_t := 0.0
 var _panel_on := true
-var _gruppen := {}                     # group id -> body (UI.fold_card)
+var menue = null                       # roboter_menue.gd: Seiten, Zurück, Suche, ⓘ
+var _gruppen := {}                     # group id -> body (roboter_menue.gd neue_gruppe)
 var _panel_w := PANEL_W                # the widest tab (set in _build_ui)
 var _ki_t := 0.0                       # Gang-KI picture: next refresh (s)
 var _such := ""                        # the text in the search field (lower case)
@@ -298,7 +301,9 @@ func open() -> void:
 	_build_ui()
 	_knopf_zurueck()
 	steu.build(_w["area"])
+	(_w["area"] as Control).move_child(_w["ansicht_feld"], -1)      # (over the drive bar, the picture and the info field)
 	symbole_anwenden()
+	menue.finger(win)
 	_start_physics()
 	set_view(view)
 	set_tab(tab)
@@ -315,8 +320,10 @@ func close() -> void:
 	win = null
 	_save_store()
 	model = null
+	menue = null
 	_sl = {}
 	_w = {}
+	_such = ""
 	Engine.physics_ticks_per_second = _old_ticks
 	get_viewport().disable_3d = _old_3d
 
@@ -774,6 +781,15 @@ func _view_input(ev: InputEvent) -> void:
 		return                                           # the emulated mouse of the first finger does not turn meanwhile
 	if ev is InputEventMouseButton:
 		var mb := ev as InputEventMouseButton
+		if mb.pressed and (_w["suche"] as Control).has_focus():
+			(_w["suche"] as Control).release_focus()         # the keys drive again
+		if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT and (_w["ansicht_feld"] as Control).visible:
+			ansicht_zeigen(false)                            # the first tap beside «Ansicht» only closes it
+			_zu_tipp = true
+			return
+		if not mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT and _zu_tipp:
+			_zu_tipp = false
+			return
 		if mb.pressed and mb.button_index == MOUSE_BUTTON_WHEEL_UP:
 			zoom(1)
 		elif mb.pressed and mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
@@ -846,6 +862,10 @@ func feedback_oeffnen() -> void:
 func _input(ev: InputEvent) -> void:
 	if feedback_dlg != null and feedback_dlg.visible:   # the form has the keyboard (text, contact; Esc closes it)
 		return
+	if is_open() and ev is InputEventKey and (ev as InputEventKey).keycode != KEY_ESCAPE:
+		var fo := get_viewport().gui_get_focus_owner()    # somebody writes (search, name of a profile): the letters belong to the field
+		if fo is LineEdit and win.is_ancestor_of(fo) and fo.is_visible_in_tree():
+			return
 	if is_open() and steu != null and steu.input(ev):    # bindings of the profile (roboter_steuerung.gd) first
 		get_viewport().set_input_as_handled()
 		return
@@ -916,6 +936,8 @@ func set_panel(on: bool) -> void:
 	var p: Control = _w.get("panel")
 	if p != null:
 		p.visible = on
+	if on and _schmal():
+		ansicht_zeigen(false)
 	_paint_chips()
 
 
@@ -986,9 +1008,30 @@ func _paint_kraft() -> void:
 	var pb: Button = _w.get("power_btn")
 	if pb != null:
 		_paint_btn(pb, power)
+		if not power and not UI.kacheln:                 # Power: blue frame while off, all blue while on
+			for st in ["normal", "hover", "pressed", "focus"]:
+				pb.add_theme_stylebox_override(st, UI.box(UI.FIELD, UI.ACC, 8, 6, 2))
+	var sb: Button = _w.get("stopp_btn")
+	if sb != null:
+		for st in ["normal", "hover", "pressed", "focus"]:
+			var rot := UI.box(Color("#b3261e") if st != "pressed" else Color("#8c1d18"), Color("#b3261e"), 8, 6, 1)
+			if UI.kacheln:
+				rot.set_corner_radius_all(12)
+			sb.add_theme_stylebox_override(st, rot)
+		sb.add_theme_color_override("font_color", Color.WHITE)
+		sb.add_theme_color_override("font_hover_color", Color.WHITE)
+		_sym_farbe(sb, Color.WHITE)
 	var ab: Button = _w.get("autopower_btn")
 	if ab != null and auto != null:
 		_paint_btn(ab, auto.an)
+
+
+func stopp_alles() -> void:
+	"""Knopf «Stopp» der Startseite: anhalten, laufende Tests (Gelände, Rund rollen) brechen ab"""
+	terrain = {}
+	rund_jobs = []
+	rund_job = {}
+	stop_all()
 
 
 func stop_all() -> void:
@@ -1152,196 +1195,45 @@ func _build_ui() -> void:
 	var pv := VBoxContainer.new()
 	pv.add_theme_constant_override("separation", 8)
 	panel.add_child(pv)
-	# Kopf (Besitzer 28.11.2026): eigenes Roboter-Symbol und Name in Orange (wie die Kupplung), rechts die Nummer des Simulators
-	var hd := HBoxContainer.new()
-	hd.add_theme_constant_override("separation", 8)
-	pv.add_child(hd)
-	var logo := _icon("roboter", AKZENT, Vector2(26, 26))
-	logo.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	hd.add_child(logo)
-	var tl := Label.new()
-	tl.text = T.t("Roboter-Labor")
-	tl.add_theme_font_override("font", UI.heading_font())
-	tl.add_theme_font_size_override("font_size", 17)
-	tl.add_theme_color_override("font_color", AKZENT)
-	tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hd.add_child(tl)
-	KF.titel(tl)
-	_w["titel"] = tl
-	if feedback_on:                                   # Besitzer 29.11.2026: «Feedback» over MoveEye at the host (roboter_feedback.gd)
-		var fbb := Button.new()
-		fbb.focus_mode = Control.FOCUS_NONE
-		fbb.tooltip_text = T.t("Feedback zum Roboter-Labor")
-		fbb.custom_minimum_size = Vector2(0, 32)
-		var fh := HBoxContainer.new()
-		fh.set_anchors_preset(Control.PRESET_FULL_RECT)
-		fh.alignment = BoxContainer.ALIGNMENT_CENTER
-		fh.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		fh.add_theme_constant_override("separation", 4)
-		var fi := FB_ICONS.icon("chat", UI.TXT, 16.0)
-		fi.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		fh.add_child(fi)
-		var fl := Label.new()
-		fl.text = T.t("Feedback")
-		fl.add_theme_font_size_override("font_size", 12)
-		fh.add_child(fl)
-		fbb.add_child(fh)
-		fbb.custom_minimum_size.x = fh.get_combined_minimum_size().x + 14
-		fbb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		fbb.pressed.connect(feedback_oeffnen)
-		hd.add_child(fbb)
-		_w["feedback"] = fbb
-	var ver := UI.small(T.t("Sim %s") % sim_version())
-	ver.autowrap_mode = TextServer.AUTOWRAP_OFF
-	ver.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	hd.add_child(ver)
-	_w["version"] = ver
-	var x := _close_btn(UI.TXT, T.t("Schliessen (Esc)"), close)
-	x.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	x.set_meta("k_x", true)
-	hd.add_child(x)
-	var akz := ColorRect.new()                        # a thin orange line under the head: the lab at a glance
-	akz.color = AKZENT
-	akz.custom_minimum_size = Vector2(0, 2)
-	pv.add_child(akz)
-	var sub := UI.small(T.t("Gepäckwagen, den eine Figur zieht – Hilfe, Bremsen und Akku ausprobieren") if variante == "wagen"
-			else T.t("Fahrzeug mit Rädern – Lenkung, Federung und Fahrdynamik ausprobieren") if fahrzeug()
-			else T.t("Zweibeiner – hält sich selbst im Gleichgewicht") if robi()
-			else (T.t("Laufroboter – Form, Gelenke und Physik ausprobieren") if klassisch() else T.t("Segment-Roboter – Form, Gelenke und Physik ausprobieren")))
-	pv.add_child(sub)
-	# Modell: one list with a small picture of each model (before: 3 buttons)
-	var mr := HBoxContainer.new()
-	mr.add_theme_constant_override("separation", 8)
-	pv.add_child(mr)
-	var ml := Label.new()
-	ml.text = T.t("Modell")
-	mr.add_child(ml)
-	var ob := OptionButton.new()
-	ob.focus_mode = Control.FOCUS_NONE
-	ob.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	ob.custom_minimum_size = Vector2(0, 36)
-	ob.expand_icon = false
-	var liste := modell_liste()
-	for i in liste.size():
-		var mid: String = liste[i][0]
-		ob.add_icon_item(modell_bild(mid), T.t(liste[i][1]), i)
-		ob.set_item_metadata(i, mid)
-		ob.set_item_disabled(i, not bool(liste[i][2]))
-		if mid == variante:
-			ob.select(i)
-	ob.item_selected.connect(func(i: int): set_variante.call_deferred(str(ob.get_item_metadata(i))))
-	mr.add_child(ob)
-	_w["modell"] = ob
-	# 5 tabs, each with a drawn symbol (the font has no emoji)
-	var tabs := HBoxContainer.new()
-	tabs.add_theme_constant_override("separation", 4)
-	pv.add_child(tabs)
-	for tb in TABS:
-		var b := Button.new()
-		b.focus_mode = Control.FOCUS_NONE
-		b.custom_minimum_size = Vector2(0, 50)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.tooltip_text = tx(tb[1])
-		b.pressed.connect(set_tab.bind(tb[0]))
-		var bv := VBoxContainer.new()
-		bv.set_anchors_preset(Control.PRESET_FULL_RECT)
-		bv.alignment = BoxContainer.ALIGNMENT_CENTER
-		bv.add_theme_constant_override("separation", 1)
-		bv.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		b.add_child(bv)
-		var ic := _icon("tab_" + tb[0], UI.TXT, Vector2(22, 22))
-		ic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		bv.add_child(ic)
-		var lb := Label.new()
-		lb.text = tx(tb[1])
-		lb.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		lb.add_theme_font_size_override("font_size", 12)
-		lb.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		bv.add_child(lb)
-		b.set_meta("icon", ic)
-		b.set_meta("label", lb)
-		tabs.add_child(b)
-		_w["tab_" + tb[0]] = b
-	# search and the three fold buttons, the same parts as in the menu of the simulator (ui_style.gd)
-	var tbar := HBoxContainer.new()
-	tbar.add_theme_constant_override("separation", 4)
-	pv.add_child(tbar)
-	var se := UI.search_field(T.t("Einstellung suchen …"))
-	se.custom_minimum_size = Vector2(0, 36)
-	se.text_changed.connect(suche)
-	tbar.add_child(se)
-	_w["suche"] = se
-	for fk in [["close", "Alle zuklappen"], ["groups", "Nur Gruppen"], ["open", "Alle aufklappen"]]:
-		var how: String = fk[0]
-		var fb := UI.icon_button(how, T.t(fk[1]))
-		fb.custom_minimum_size = Vector2(36, 36)
-		fb.pressed.connect(func(): fold_all(how))
-		tbar.add_child(fb)
-		_w["fold_" + how] = fb
-	var sc := ScrollContainer.new()
-	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	sc.set_meta("rad_scroll", true)
-	pv.add_child(sc)
-	_w["scroll"] = sc
-	var body := VBoxContainer.new()
-	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	body.add_theme_constant_override("separation", 8)
-	sc.add_child(body)
-	var none := UI.small(T.t("Kein Treffer"))
-	none.visible = false
-	body.add_child(none)
-	_w["kein_treffer"] = none
-	for tb in TABS:
-		var v := VBoxContainer.new()
-		v.add_theme_constant_override("separation", 8)
-		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		body.add_child(v)
-		_w["page_" + tb[0]] = v
+	menue = MENUE.new()
+	menue.lab = self
+	menue.rahmen(pv)
 	_gruppen = {}
-	if fahrzeug():                                    # Quad / Mover: their own groups in the same 5 tabs (roboter_fahrzeug_seiten.gd)
+	if fahrzeug():                                    # Quad / Mover: their own groups on the same pages (roboter_fahrzeug_seiten.gd)
 		fz_seiten = FZ_WAGEN_SEITEN.new() if variante == "wagen" else FZ_SEITEN.new()
 		fz_seiten.bauen(self)
-		for tb in TABS:
-			(_w["page_" + tb[0]] as Control).visible = true
-		_panel_w = maxf(PANEL_W, panel.get_combined_minimum_size().x)
-		if variante == "wagen":
-			pv.add_child(UI.small(T.t("W / S gehen · A / D oder Q / E abbiegen · Leertaste Stopp · G Gehen · 1 – 4 Ansicht · R neu hinstellen · P anhalten · F festhalten · K Kamerabild · I Info · H Bedienfeld · Esc schliessen")))
-			return
-		pv.add_child(UI.small(T.t("W / S vor / zurück · A / D oder Q / E lenken (Allradlenkung: A / D seitwärts) · Leertaste Stopp · G Fahren · 1 – 4 Ansicht · R neu hinstellen · P anhalten · F festhalten · K Kamerabild · I Info · H Bedienfeld · Esc schliessen")))
-		return
-	fz_seiten = null
-	for g in GRUPPEN:
-		gruppe(g[0], g[1], g[2])
-	_page_kraft(gruppe("kraft"))
-	_page_bewegen(gruppe("gang"))
-	_page_posen(gruppe("posen"))
-	_page_form(gruppe("form"))
-	_page_gelenke(gruppe("gelenke"))
-	_page_gelaende(gruppe("gelaende"))
-	_page_physik(gruppe("physik"))
-	_page_ansicht(gruppe("ansicht"))
-	_page_anzeigen(gruppe("anzeigen"))
-	_page_rund(gruppe("rund"))
-	_page_steuerung()
-	if pro():
-		pro_seiten.seite_arm(gruppe("arm", "Kamera-Arm", "haltung"))
-	elif robi():
-		pro_seiten.seite_eigen()
 	else:
-		ki.baue_seite(gruppe("ki"), self)                  # Gang-KI (sim-gang-ki-a / -b): group «Gang-KI» in Fahren
-	UI.set_open(gruppe("ki"), false)                    # closed at the start: like the former tab «KI», the picture of what the robot
-	                                                   # sees (sehen() + raster) is made only while someone looks at it
+		fz_seiten = null
+		for g in GRUPPEN:
+			gruppe(g[0], g[1], g[2])
+		_page_kraft(gruppe("kraft"))
+		_page_bewegen(gruppe("gang"))
+		_page_posen(gruppe("posen"))
+		_page_form(gruppe("form"))
+		_page_gelenke(gruppe("gelenke"))
+		_page_gelaende(gruppe("gelaende"))
+		_page_physik(gruppe("physik"))
+		_page_ansicht(gruppe("ansicht"))
+		_page_anzeigen(gruppe("anzeigen"))
+		_page_rund(gruppe("rund"))
+		_page_steuerung()
+		if pro():
+			pro_seiten.seite_arm(gruppe("arm", "Kamera-Arm", "haltung"))
+		elif robi():
+			pro_seiten.seite_eigen()
+		else:
+			ki.baue_seite(gruppe("ki"), self)              # Gang-KI: the picture of what the robot sees is made only while someone looks at it
+	menue.ordnen()
+	if feedback_on:                                   # Besitzer 29.11.2026: «Feedback» over MoveEye at the host (roboter_feedback.gd)
+		var fbb: Button = menue.zeilen_knopf(T.t("Feedback"), "", feedback_oeffnen)
+		fbb.tooltip_text = T.t("Feedback zum Roboter-Labor")
+		(_w["page_fahren"] as Control).add_child(fbb)
+		_w["feedback"] = fbb
 	_paint_ring()
-	for tb in TABS:                                   # one width for all tabs (the widest), the panel does not jump
-		(_w["page_" + tb[0]] as Control).visible = true
+	_paint_kraft()
+	for s in menue.seiten.values():                   # one width for all pages (the widest), the panel does not jump
+		(s["box"] as Control).visible = true
 	_panel_w = maxf(PANEL_W, panel.get_combined_minimum_size().x)
-	var keys := UI.small(T.t("W / S vor / zurück · A / D seitwärts · Q / E drehen · Leertaste Stopp · G Gehen · 1 – 4 Ansicht · R neu aufstellen · P anhalten · F festhalten · K Kamerabild · I Info · H Bedienfeld · Esc schliessen"))
-	pv.add_child(keys)
-	if pro():
-		pv.add_child(UI.small(T.t("Pfeiltasten Blick der Kamera · C Kamera-Arm · L Licht · U umdrehen · J / B Knie vorne / hinten · V Körper verschieben")))
-	if robi():
-		pv.add_child(UI.small(T.t(ROBI_SEITEN.TASTEN_TEXT)))
 
 
 func _overlay(area: Control) -> void:
@@ -1364,32 +1256,70 @@ func _overlay(area: Control) -> void:
 	sx.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	sh.add_child(sx)
 	sp.visible = info_on
-	# the bar at the bottom: views, show / hide, hints - it wraps on narrow screens
-	var vb := HFlowContainer.new()
-	vb.add_theme_constant_override("h_separation", 4)
-	vb.add_theme_constant_override("v_separation", 4)
-	vb.anchor_left = 0.0
-	vb.anchor_right = 1.0
+	# at the bottom only one button «Ansicht»; it opens a small field with the views and what is shown (Nr. sim-69)
+	var vb := HBoxContainer.new()
 	vb.anchor_top = 1.0
 	vb.anchor_bottom = 1.0
 	vb.offset_left = 12
-	vb.offset_right = -12
 	vb.offset_top = -10
 	vb.offset_bottom = -10
 	vb.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	area.add_child(vb)
 	_w["viewbar"] = vb
+	var ak := Button.new()
+	ak.text = T.t("Ansicht")
+	ak.set_meta("sym", "frei")
+	ak.tooltip_text = T.t("Ansichten, Kamerabild, Info, Bedienfeld und Steuerung")
+	ak.focus_mode = Control.FOCUS_NONE
+	ak.custom_minimum_size = Vector2(0, 44)
+	ak.pressed.connect(func(): ansicht_zeigen(not (_w["ansicht_feld"] as Control).visible))
+	vb.add_child(ak)
+	_w["ansicht_btn"] = ak
+	var af := PanelContainer.new()
+	af.add_theme_stylebox_override("panel", UI.box(UI.PANEL, UI.LINE, 10, 10, 1))
+	af.anchor_top = 1.0
+	af.anchor_bottom = 1.0
+	af.offset_left = 12
+	af.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	af.visible = false
+	area.add_child(af)
+	_w["ansicht_feld"] = af
+	var av := VBoxContainer.new()
+	av.add_theme_constant_override("separation", 6)
+	af.add_child(av)
+	var ah := HBoxContainer.new()
+	av.add_child(ah)
+	var at := Label.new()
+	at.text = T.t("Ansicht")
+	at.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ah.add_child(at)
+	var ax := _close_btn(UI.TXT, T.t("Schliessen"), func(): ansicht_zeigen(false), 44.0)
+	ax.set_meta("k_x", true)
+	ah.add_child(ax)
+	var g1 := GridContainer.new()
+	var g2 := GridContainer.new()
+	for g in [g1, g2]:
+		g.columns = 2
+		g.set_meta("sym_cols", 2)
+		g.add_theme_constant_override("h_separation", 6)
+		g.add_theme_constant_override("v_separation", 6)
+	av.add_child(g1)
+	var tr0 := ColorRect.new()
+	tr0.color = UI.LINE
+	tr0.custom_minimum_size = Vector2(0, 1)
+	av.add_child(tr0)
+	av.add_child(g2)
+	_w["ansicht_an"] = g2                             # (roboter_steuerung.gd adds «Steuerung»)
 	for v in VIEWS:
 		var b := Button.new()
 		b.text = T.t(v[1])
 		b.set_meta("sym", v[0])
 		b.focus_mode = Control.FOCUS_NONE
 		b.pressed.connect(set_view.bind(v[0]))
-		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		vb.add_child(b)
+		g1.add_child(b)
 		_w["view_" + v[0]] = b
-	for c in [["chip_pip", "Kamera", "Kamerabild ein / aus (K)", func(): set_pip(not pip), "bild_klein"],
+	for c in [["chip_pip", "Kamerabild", "Kamerabild ein / aus (K)", func(): set_pip(not pip), "bild_klein"],
 			["chip_info", "Info", "Info-Feld ein / aus (I)", func(): set_info(not info_on), "info"],
 			["chip_panel", "Bedienfeld", "Bedienfeld ein / aus (H)", func(): set_panel(not _panel_on), "bedienfeld"]]:
 		var b := Button.new()
@@ -1398,17 +1328,12 @@ func _overlay(area: Control) -> void:
 		b.tooltip_text = T.t(c[2])
 		b.focus_mode = Control.FOCUS_NONE
 		b.pressed.connect(c[3])
-		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		vb.add_child(b)
+		g2.add_child(b)
 		_w[c[0]] = b
-	var hint := UI.small(T.t("1 Finger: drehen · 2 Finger: zoomen, verschieben") if touch
-			else T.t("ziehen = drehen · rechts ziehen = verschieben · Rad = zoomen"), Color("#2a3644"))
-	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	hint.custom_minimum_size = Vector2(160, 0)
-	hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hint.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	vb.add_child(hint)
-	_w["hint"] = hint
+	for b in g1.get_children() + g2.get_children():
+		b.custom_minimum_size = Vector2(130, 44)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	# the picture of the front camera (bottom right of the view, smaller on narrow screens)
 	pip_vp = SubViewport.new()
 	pip_vp.size = Vector2i(320, 200)
@@ -1422,7 +1347,7 @@ func _overlay(area: Control) -> void:
 	add_child_pip()
 	KF.fenster.call_deferred(main, sp, {})
 	KF.fenster.call_deferred(main, vb, {"einzeln": true})
-	hint.set_meta("k_lassen", true)
+	KF.fenster.call_deferred(main, af, {"rand": 10})
 	sx.set_meta("k_x", true)
 	var box := PanelContainer.new()
 	box.add_theme_stylebox_override("panel", UI.box(UI.PANEL, UI.ACC, 8, 4, 2))
@@ -1460,16 +1385,17 @@ func _overlay(area: Control) -> void:
 	pip_box = box
 
 
-func _close_btn(col: Color, tip: String, cb: Callable) -> Button:
+func _close_btn(col: Color, tip: String, cb: Callable, gross := 28.0) -> Button:
 	"""a small drawn cross to hide a field (the font has no «✕»; bigger for a finger on touch screens)"""
 	var b := Button.new()
 	b.flat = true
 	b.tooltip_text = tip
 	b.focus_mode = Control.FOCUS_NONE
 	b.mouse_filter = Control.MOUSE_FILTER_STOP
-	b.custom_minimum_size = Vector2(36, 32) if touch else Vector2(22, 20)
+	gross = 44.0 if touch else gross
+	b.custom_minimum_size = Vector2(gross, gross)
 	var d := _icon("kreuz", col, Vector2.ZERO)
-	d.set_anchors_preset(Control.PRESET_FULL_RECT)
+	d.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, int((gross - 22.0) / 2.0))
 	b.add_child(d)
 	b.pressed.connect(cb)
 	return b
@@ -1517,6 +1443,17 @@ static func draw_icon(d: Control, kind: String, col: Color) -> void:
 				d.draw_rect(Rect2(c + Vector2(-8.5 + i * 6.0, 5) * s, Vector2(5, 4) * s), col)
 			d.draw_polyline(PackedVector2Array([c + Vector2(-9, 9) * s, c + Vector2(-10.5, 11) * s]), col, w * 0.7)
 			d.draw_polyline(PackedVector2Array([c + Vector2(9, 9) * s, c + Vector2(10.5, 11) * s]), col, w * 0.7)
+		"lupe":
+			d.draw_arc(c + Vector2(-1.5, -1.5) * s, 6.0 * s, 0, TAU, 24, col, w, true)
+			d.draw_polyline(PackedVector2Array([c + Vector2(3, 3) * s, c + Vector2(8, 8) * s]), col, w * 1.2, true)
+		"info":
+			d.draw_arc(c, 8.5 * s, 0, TAU, 32, col, w * 0.8, true)
+			d.draw_circle(c + Vector2(0, -4) * s, 1.4 * s, col)
+			d.draw_polyline(PackedVector2Array([c + Vector2(0, -0.8) * s, c + Vector2(0, 5) * s]), col, w, true)
+		"pf_rechts":
+			d.draw_polyline(PackedVector2Array([c + Vector2(-3, -6) * s, c + Vector2(4, 0) * s, c + Vector2(-3, 6) * s]), col, w, true)
+		"pf_unten":
+			d.draw_polyline(PackedVector2Array([c + Vector2(-6, -3) * s, c + Vector2(0, 4) * s, c + Vector2(6, -3) * s]), col, w, true)
 		"kreuz":
 			d.draw_polyline(PackedVector2Array([c + Vector2(-4, -4) * s, c + Vector2(4, 4) * s]), col, w, true)
 			d.draw_polyline(PackedVector2Array([c + Vector2(-4, 4) * s, c + Vector2(4, -4) * s]), col, w, true)
@@ -1639,7 +1576,7 @@ static func modell_bild(id: String) -> ImageTexture:
 
 
 func gruppe(id: String, title := "", tab_id := "") -> VBoxContainer:
-	"""the body of a group (a fold card like in the simulator); made the first time with title and tab"""
+	"""the body of a group; made the first time with title and main page (its place: roboter_menue.gd)"""
 	if _gruppen.has(id):
 		return _gruppen[id]
 	if tab_id == "":
@@ -1649,10 +1586,7 @@ func gruppe(id: String, title := "", tab_id := "") -> VBoxContainer:
 				tab_id = g[2]
 		if tab_id == "":
 			tab_id = "fahren"
-	var pg: VBoxContainer = _w["page_" + tab_id]
-	var b := UI.fold_card(pg, T.t(title if title != "" else id), true)
-	b.set_meta("gruppe", id)
-	b.set_meta("reiter", tab_id)
+	var b: VBoxContainer = menue.neue_gruppe(id, title if title != "" else id, tab_id)
 	_gruppen[id] = b
 	return b
 
@@ -1660,15 +1594,6 @@ func gruppe(id: String, title := "", tab_id := "") -> VBoxContainer:
 func gruppe_reiter(id: String) -> String:
 	var b: Control = _gruppen.get(id)
 	return str(b.get_meta("reiter", "")) if b != null else ""
-
-
-func fold_all(how: String) -> void:
-	"""«close» = all groups shut, «groups» = groups open and their parts shut, «open» = everything open (as in the simulator)"""
-	for id in _gruppen:
-		var b: Control = _gruppen[id]
-		UI.set_open(b, how != "close")
-		for sb in _sub_folds(b):
-			UI.set_sub_open(sb, how == "open")
 
 
 func _sub_folds(n: Node) -> Array:
@@ -1695,48 +1620,18 @@ static func texte(n: Node) -> String:
 
 
 func suche(q: String) -> void:
-	"""type into the search field: the matching rows of every tab stay, their groups open; empty = as before"""
-	q = q.strip_edges().to_lower()
-	_such = q
-	var any := false
-	for id in _gruppen:
-		var b: Control = _gruppen[id]
-		var card: Control = b.get_meta("card")
-		var title_hit := q != "" and str(b.get_meta("title", "")).to_lower().contains(q)
-		var hit := false
-		for row in b.get_children():
-			if not row is Control:
-				continue
-			var r := row as Control
-			if q == "":
-				if r.has_meta("such_aus"):
-					r.visible = true
-					r.remove_meta("such_aus")
-				continue
-			var ok := title_hit or texte(r).to_lower().contains(q)
-			if ok:
-				hit = true
-				if r.has_meta("such_aus"):
-					r.visible = true
-					r.remove_meta("such_aus")
-				for sb in _sub_folds(r):
-					if texte(sb).to_lower().contains(q):
-						UI.set_sub_open(sb, true)
-			elif r.visible:
-				r.visible = false
-				r.set_meta("such_aus", true)
-		card.visible = (q == "" or hit) and not card.has_meta("nie")
-		if hit:
-			any = true
-			UI.set_open(b, true)
-	var none: Control = _w.get("kein_treffer")
-	if none != null:
-		none.visible = q != "" and not any
-	set_tab(tab)
+	menue.suche(q)
+
+
+func ansicht_zeigen(on: bool) -> void:
+	"""das kleine Feld «Ansicht» unten links"""
+	(_w["ansicht_feld"] as Control).visible = on
+	_paint_btn(_w["ansicht_btn"], on)
+	_layout_overlay()
 
 
 func _knopf_zurueck() -> void:
-	"""«Kacheln» on a phone held upright: the panel covers the whole picture, the same chip «Bedienfeld» stands at its lower end"""
+	"""a phone held upright: the panel covers the whole picture, the same chip «Bedienfeld» stands at its lower end"""
 	var b := Button.new()
 	b.text = T.t("Bedienfeld")
 	b.set_meta("sym", "bedienfeld")
@@ -1744,14 +1639,15 @@ func _knopf_zurueck() -> void:
 	b.focus_mode = Control.FOCUS_NONE
 	b.pressed.connect(set_panel.bind(false))
 	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	b.custom_minimum_size = Vector2(0, 44)
 	b.visible = false
 	(_w["panel"] as Control).get_child(0).add_child(b)
 	_w["chip_schmal"] = b
 
 
 func _schmal() -> bool:
-	"""«Kacheln» with the panel open and no room for the view beside it (only 16 px of it were left at the edge)"""
-	return UI.kacheln and _panel_on and get_viewport().get_visible_rect().size.x < PANEL_W + 100.0
+	"""the panel open and no room for the view beside it (only a strip of it was left at the edge)"""
+	return _panel_on and get_viewport().get_visible_rect().size.x < PANEL_W + 100.0
 
 
 func compact() -> bool:
@@ -1784,7 +1680,14 @@ func _layout_overlay() -> void:
 	if vb.offset_bottom != -10.0 - up:
 		vb.offset_bottom = -10.0 - up
 		vb.offset_top = -10.0 - up
-	pip_box.offset_bottom = -(vb.size.y + 18.0 + up)
+	var af: Control = _w["ansicht_feld"]
+	if af.visible:                                    # above the button, in low windows over it
+		var a: float = (_w["area"] as Control).size.y
+		var h := af.get_combined_minimum_size().y
+		af.offset_bottom = -clampf(10.0 + up + vb.size.y + 6.0, 8.0, maxf(8.0, a - h - 8.0))
+		af.offset_top = af.offset_bottom - h
+	var eng_pip: bool = (_w["area"] as Control).size.x < pip_box.size.x + vb.size.x + 36.0      # no room beside «Ansicht»
+	pip_box.offset_bottom = -((vb.size.y + 18.0 if eng_pip else 10.0) + up)
 	pip_box.offset_top = pip_box.offset_bottom
 	pip_box.offset_left = pip_box.offset_right
 
@@ -1801,24 +1704,19 @@ func add_child_pip() -> void:
 
 
 func set_tab(t: String) -> void:
-	"""one of the 5 tabs; an old name (form, posen, bewegen …) opens its new tab and its group"""
+	"""one of the 5 main pages («fahren» = the front page); an old name (form, posen, bewegen …) or a group opens its page"""
 	var grp := ""
 	if TAB_ALT.has(t):
 		grp = TAB_ALT[t][1]
 		t = TAB_ALT[t][0]
-	tab = t if t in TABS.map(func(x): return x[0]) else "fahren"
-	if klassisch() and grp in ["rund", "ring"]:
-		grp = ""                                       # no ring on the walking robots
-	for tb in TABS:
-		var pg: Control = _w.get("page_" + tb[0])
-		if pg != null:
-			pg.visible = tb[0] == tab or _such != ""      # while searching: the hits of every tab
-		var b: Button = _w.get("tab_" + tb[0])
-		if b != null:
-			_paint_tab(b, tb[0] == tab and _such == "")
-	if grp != "" and _gruppen.has(grp):
-		UI.set_open(_gruppen[grp], true)
-	_sync_servo_sliders()
+		if not _gruppen.has(grp) and _gruppen.has("fz_" + grp):
+			grp = "fz_" + grp
+	elif _gruppen.has(t):
+		grp = t
+	if grp != "" and _gruppen.has(grp) and not ((_gruppen[grp] as Control).get_meta("card") as Control).has_meta("nie"):
+		menue.auf(grp)
+	else:
+		menue.auf(t if t in TABS.map(func(x): return x[0]) else "fahren")
 
 
 func _stil_neu() -> void:
@@ -1829,43 +1727,19 @@ func _stil_neu() -> void:
 	for b in sym_knoepfe():
 		if b.has_meta("k_an"):
 			_paint_btn(b, bool(b.get_meta("k_an")[0]))
-	for tb in TABS:
-		if _w.get("tab_" + tb[0]) != null:
-			_paint_tab(_w["tab_" + tb[0]], tb[0] == tab and _such == "")
+	menue.stil()
+	_paint_kraft()
 	for x in VIEWS:
 		if _w.get("view_" + x[0]) != null:
 			_paint_btn(_w["view_" + x[0]], x[0] == view)
 	_paint_chips()
 
 
-func _paint_tab(b: Button, on: bool) -> void:
-	"""a tab: blue when active (like the active states in the simulator), symbol and name white"""
-	_paint_btn(b, on)
-	var col := Color.WHITE if on else UI.TXT
-	if UI.kacheln:
-		col = UI.ka("akz_t" if on else "txt")
-	var ic: Control = b.get_meta("icon", null)
-	if ic != null:
-		ic.set_meta("col", col)
-		ic.queue_redraw()
-	var lb: Label = b.get_meta("label", null)
-	if lb != null:
-		lb.add_theme_color_override("font_color", col)
-
-
 func _ring_need(c: Control) -> void:
-	"""a control that needs the ring (≥ 4 segments): greyed out with a short hint at 2 / 3 segments"""
+	"""a control that needs the ring (≥ 4 segments): not shown at 2 / 3 segments (Nr. sim-69; still locked as well)"""
 	if not _w.has("ring_need"):
 		_w["ring_need"] = []
 	_w["ring_need"].append(c)
-
-
-func _ring_hint(pg: Control) -> void:
-	var l := UI.small(T.t("Ring braucht mindestens 4 Segmente"), UI.ORG)
-	pg.add_child(l)
-	if not _w.has("ring_hints"):
-		_w["ring_hints"] = []
-	_w["ring_hints"].append(l)
 
 
 func _paint_ring() -> void:
@@ -1874,6 +1748,8 @@ func _paint_ring() -> void:
 	for c in _w.get("ring_need", []):
 		if not is_instance_valid(c):
 			continue
+		if (c as Control).get_parent() != null and not c is HSlider:
+			(c as Control).visible = ok
 		if c is BaseButton:
 			(c as BaseButton).disabled = not ok
 		elif c is Range:
@@ -1881,9 +1757,6 @@ func _paint_ring() -> void:
 		if not (c as Control).has_meta("tip0"):
 			(c as Control).set_meta("tip0", str((c as Control).get_meta("sym_tip", (c as Control).tooltip_text)))     # keep an own tooltip (e.g. «Ring öffnen»)
 		set_tip(c as Control, str((c as Control).get_meta("tip0")) if ok else T.t("Ring braucht mindestens 4 Segmente"))
-	for l in _w.get("ring_hints", []):
-		if is_instance_valid(l):
-			(l as Control).visible = not ok and not klassisch()
 	var tr: CheckButton = _w.get("terrain_ring")
 	if tr != null and not ok:
 		tr.set_pressed_no_signal(false)
@@ -1898,14 +1771,16 @@ func _paint_ring() -> void:
 		if _gruppen.has(gid):
 			((_gruppen[gid] as Control).get_meta("card") as Control).set_meta("nie", true)
 			((_gruppen[gid] as Control).get_meta("card") as Control).visible = false
-	for gid in ["ring", "rund"]:                     # Vierbeiner / Sechsbeiner: no ring at all - these groups are not shown
+	for gid in ["ring", "rund"]:                     # only robots with a ring show these pages
 		if _gruppen.has(gid):
 			var card: Control = (_gruppen[gid] as Control).get_meta("card")
-			if klassisch():
+			if not ok or klassisch():
 				card.set_meta("nie", true)
 			elif card.has_meta("nie"):
 				card.remove_meta("nie")
-			card.visible = not klassisch()
+			card.visible = ok and not klassisch()
+			if not card.visible and menue != null and menue.pfad[-1] == gid:
+				menue.zurueck()
 
 
 func gang_name(g: String) -> String:
@@ -2033,13 +1908,6 @@ func symbole_anwenden() -> void:
 			gc.set_meta("sym_cols", gc.columns)
 		var c0 := int(gc.get_meta("sym_cols"))
 		gc.columns = maxi(c0, 4) if symbol_modus == "symbol" else c0
-	for tb in TABS:                                    # the tabs: drawn symbol and / or name
-		var b: Button = _w.get("tab_" + tb[0])
-		if b == null:
-			continue
-		(b.get_meta("icon") as Control).visible = symbol_modus != "text"
-		(b.get_meta("label") as Control).visible = symbol_modus != "symbol"
-		b.custom_minimum_size.y = 40.0 if symbol_modus != "beide" else 50.0
 	var ob: OptionButton = _w.get("modell")
 	if ob != null:                                    # the list «Modell»: a sketch of each model (drawn, sharp)
 		var k := _sym_scale()
@@ -2086,7 +1954,7 @@ func _slider(parent: Control, title: String, lo: float, hi: float, stp: float, v
 	l.text = title
 	l.add_theme_font_size_override("font_size", 13)
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	l.clip_text = true
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	h.add_child(l)
 	var vl := Label.new()
 	vl.add_theme_font_size_override("font_size", 13)
@@ -2201,6 +2069,7 @@ func _fill_servo_sliders() -> void:
 	_sl = {}
 	if robi():
 		pro_seiten.seite_gelenke(pg)
+		menue.gelenke_neu()
 		return
 	var top := VBoxContainer.new()
 	top.set_meta("servo_ui", true)
@@ -2214,7 +2083,7 @@ func _fill_servo_sliders() -> void:
 		else:
 			model.latch_wanted = on)
 	_w["latch_ok"] = lt
-	lt.visible = not klassisch()
+	lt.visible = not klassisch() and ring_ok()
 	var N: int = model.n()
 	for i in range(0 if klassisch() else N - 1):
 		var b := UI.sub_fold(pg, T.t("Segmentgelenk %d (zwischen Segment %d und %d)") % [i + 1, i + 1, i + 2], i == 0)
@@ -2231,6 +2100,7 @@ func _fill_servo_sliders() -> void:
 			_servo_slider(b, "kn%d%s" % [i, sd], "%s · %s" % [side, T.t("Knie")])
 			if pro():
 				pro_seiten.seite_gelenke(b, i, sd, side)
+	menue.gelenke_neu()
 
 
 func _servo_slider(parent: Control, id: String, title: String) -> void:
@@ -2273,61 +2143,16 @@ func _page_posen(pg: VBoxContainer) -> void:
 		_w["pose_" + pname] = b
 		if pname == "ring":
 			_ring_need(b)
-	_ring_hint(pg)
 	pg.add_child(snap)
 	_w["snap"] = snap
-	var ob := _button(pg, T.t("Ring öffnen (gerade)"), func(): ring_oeffnen("gerade"), false, "oeffnen")
-	ob.tooltip_text = T.t("Der Ring rollt den Riegel nach oben, öffnet ihn und streckt sich weich in die Haltung «Gerade». Bei geschlossenem Ring nehmen alle Haltungen ausser «Ring» diesen Weg.")
-	_w["oeffnen_btn_posen"] = ob
-	_ring_need(ob)
-	if pro() or robi():                              # (height and width of the feet: in «Tempo und Schritt»)
-		ob.visible = false
-		_button(pg, T.t("Neu aufstellen (R)"), reset, false, "neu_aufstellen")
-		return
-	_slider(pg, T.t("Körperhöhe über dem Boden"), 0.3, 1.8, 0.05, bew.hoehe, "E", func(x: float):
-		bew.hoehe = x
-		if last_pose in ["gerade", "kurve_links", "kurve_rechts", "bogen", "stehen", "sitzen"]:
-			apply_pose(last_pose))
-	_slider(pg, T.t("Füsse seitlich"), 0.3, 2.0, 0.05, bew.spreiz, "E", func(x: float):
-		bew.spreiz = x
-		if last_pose in ["gerade", "kurve_links", "kurve_rechts", "bogen", "stehen", "sitzen"]:
-			apply_pose(last_pose))
-	_button(pg, T.t("Neu aufstellen (R)"), reset, false, "neu_aufstellen")
 
 
 func _page_kraft(pg: VBoxContainer) -> void:
-	"""Grösse 1× / 2× / 4×, Power-Mode, Spezialkönnen (Nr. sim-67) - auch bei den Fahrzeugen"""
-	var gr := GridContainer.new()
-	gr.columns = 3
-	gr.add_theme_constant_override("h_separation", 6)
-	pg.add_child(gr)
-	for v in MODELL.GROESSEN:
-		var gv: float = v
-		var b := _button(gr, "%d ×" % int(gv), func(): set_groesse(gv), false, "groesse_%d" % int(gv))
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.tooltip_text = T.t("Gewicht, Kraft und Tempo wachsen mit. Er steht danach neu am Start.")
-		_w["groesse_%d" % int(gv)] = b
-	var pb := _button(pg, T.t("Power-Mode"), func(): set_power(not power), false, "power")
-	pb.tooltip_text = T.t("Stärkere und schnellere Antriebe, die Gelenke leuchten")
-	_w["power_btn"] = pb
-	var ab := _button(pg, T.t("Auto-Power"), func(): set_autopower(not auto.an), false, "autopower")
-	ab.tooltip_text = T.t("Geht aussen herum, wenn es einfach geht. Sonst schaltet er Power ein, springt oder klettert und schaltet Power wieder aus.")
-	_w["autopower_btn"] = ab
-	var sn := spezial_name()
-	if sn != "":
-		_w["spezial_btn"] = _button(pg, sn, func(): spezial(), false, "sprung" if pro() else ("fz_sprung" if fahrzeug() else "ring_rollen"))
-	if fz_koennen():
-		(_w["spezial_btn"] as Button).tooltip_text = T.t("Die Federbeine ziehen sich zusammen und stossen ihn ab: im Stand hoch, beim Fahren nach vorne.")
-		_w["turbo_btn"] = _button(pg, T.t("Turbo (Power-Mode)"), func(): turbo(), false, "turbo")
-		(_w["turbo_btn"] as Button).tooltip_text = T.t("Kurzer Schub, danach geht er von selbst aus. Ohne Fahrbefehl fährt er geradeaus.")
+	"""die vier Bahnen für Auto-Power (auch bei den Fahrzeugen); Grösse, Power und das Spezialkönnen baut roboter_menue.gd"""
 	pg.add_child(UI.small(T.t("Auto-Power ausprobieren: hier hinstellen, dann vorwärts fahren.")))
-	var ga := HFlowContainer.new()
-	pg.add_child(ga)
 	for e in GELAENDE.AP_STRECKEN:
 		var ek: String = e[0]
-		_w[ek + "_btn"] = _button(ga, T.t(e[1]), func(): ap_hinstellen(ek), false, ek)
-	pg.add_child(UI.small(T.t("Gewicht, Kraft und Tempo wachsen mit. 4 × ist rund 64-mal so schwer. Bei 1 × ohne Power-Mode ist alles so echt wie bisher.")))
-	_paint_kraft()
+		_w[ek + "_btn"] = _button(pg, T.t(e[1]), func(): ap_hinstellen(ek), false, ek)
 
 
 func fz_koennen() -> bool:
@@ -2386,8 +2211,8 @@ func groesse_weiter() -> void:
 
 
 func _page_bewegen(pg: VBoxContainer) -> void:
-	"""the former tab «Bewegen», now in groups: Gangart · Richtung · Tempo und Schritt · Im Ring rollen (Fahren) and Ganze
-	Abläufe (Haltung); pg = the group «Gangart»"""
+	"""in groups: Gangart · Steuerung (Stick) · Gang und Schritt · Im Ring rollen · Ganze Abläufe; pg = the group «Gangart»"""
+	var gt := gruppe("tempo")
 	var gab := gruppe("ablaeufe")
 	var ga := GridContainer.new()
 	ga.columns = 2
@@ -2413,12 +2238,9 @@ func _page_bewegen(pg: VBoxContainer) -> void:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_w["gang_" + gn] = b
 	if pro() or robi():
-		pro_seiten.seite_gang(pg)
+		pro_seiten.seite_gang(gt if pro() else pg)
 	if not robi():                                   # (he always follows the ground)
-		_toggle(pg, T.t("Körper passt sich dem Untergrund an"), bew.anpassen, func(on: bool): bew.anpassen = on)
-	var gi := UI.small("", UI.TXT)
-	pg.add_child(gi)
-	_w["gang_info"] = gi
+		_toggle(gt, T.t("Körper passt sich dem Untergrund an"), bew.anpassen, func(on: bool): bew.anpassen = on)
 	var gr := gruppe("richtung")
 	# Besitzer 28.11.2026 14:47: ein virtueller Stick statt der Richtungsknöpfe (roboter_stick.gd, wie in der Leiste unten)
 	gr.add_child(UI.small(T.t("Stick ziehen: hoch = vorwärts, zur Seite = seitwärts, schräg geht auch; der Regler daneben dreht an Ort. Loslassen = Stopp. Tasten: W A S D, Q / E.")))
@@ -2435,24 +2257,25 @@ func _page_bewegen(pg: VBoxContainer) -> void:
 	ob.tooltip_text = T.t("Der Ring rollt den Riegel nach oben, öffnet ihn und streckt sich weich in die Haltung «Gerade». Bei geschlossenem Ring nehmen alle Haltungen ausser «Ring» diesen Weg.")
 	_w["oeffnen_btn"] = ob
 	_ring_need(ob)
-	rb.visible = not klassisch()
-	ob.visible = not klassisch()
-	_ring_hint(gring)
 	_w["turn_sl"] = _slider(gr, T.t("Kurve (− rechts, + links)"), -1.0, 1.0, 0.05, 0.0, "", func(x: float): manual.z = x)
-	var gt := gruppe("tempo")
+	var gi := UI.small("", UI.TXT)
+	gr.add_child(gi)
+	_w["gang_info"] = gi
 	if pro() or robi():
 		pro_seiten.seite_tempo(gt)
 		return
-	_slider(gt, T.t("Tempo"), 0.01, 0.25, 0.01, bew.tempo, "m/s", func(x: float):
+	_w["regler_tempo"] = _slider(gt, T.t("Tempo"), 0.01, 0.25, 0.01, bew.tempo, "m/s", func(x: float):
 		bew.tempo = x
 		mark_dirty())
-	_slider(gt, T.t("Körperhöhe über dem Boden"), 0.3, 1.8, 0.05, bew.hoehe, "E", func(x: float):
+	_w["regler_hoehe"] = _slider(gt, T.t("Körperhöhe über dem Boden"), 0.3, 1.8, 0.05, bew.hoehe, "E", func(x: float):
 		bew.hoehe = x
+		_pose_nachziehen()
 		mark_dirty())
 	_slider(gt, T.t("Spurbreite beim Gehen (Fuss links bis Fuss rechts)"), bew.m.u("halbe_breite") * 200.0 + 2.0,
 			(bew.m.u("halbe_breite") + (bew.m.u("oberschenkel") + bew.m.u("unterschenkel")) * 0.95) * 200.0, 0.5, bew.spur_gehen() * 100.0, "cm",
 			func(x: float):
 		bew.set_spur_gehen(x / 100.0)
+		_pose_nachziehen()
 		mark_dirty())
 	_slider(gt, T.t("Schrittlänge"), 0.2, 1.4, 0.05, bew.schritt_laenge, "E", func(x: float):
 		bew.schritt_laenge = x
@@ -2462,20 +2285,28 @@ func _page_bewegen(pg: VBoxContainer) -> void:
 		mark_dirty())
 
 
+func _pose_nachziehen() -> void:
+	"""he stands in a pose: the new height / width shows at once (walking: with the next steps)"""
+	if bew.mode == "" and last_pose in ["gerade", "kurve_links", "kurve_rechts", "bogen", "stehen", "sitzen"]:
+		apply_pose(last_pose)
+
+
 func _page_steuerung() -> void:
-	"""sim-robo-steuerung in the panel: «Steuerung» (Fahren: drive bar, key / controller map) and «Körper verschieben» (Haltung);
-	the drive bar under the view stays as it is"""
+	"""«Steuerung»: key / controller map (the drive bar itself: field «Ansicht» at the bottom) and «Körper verschieben»"""
 	if steu == null:
 		return
-	var gs := gruppe("steuerung")
-	_w["t_leiste"] = _toggle(gs, T.t("Untere Leiste mit Steuerung ein / aus"), steu.leiste, func(on: bool): steu.set_leiste(on))
-	var bl := _button(gs, T.t("Belegung …"), func(): steu.open_map(), false, "belegung")
+	var bl := _button(gruppe("steuerung"), T.t("Belegung …"), func(): steu.open_map(), false, "belegung")
 	bl.tooltip_text = T.t("Tasten und Controller frei belegen, Profile")
 	var gk := gruppe("koerper")
 	gk.add_child(UI.small(T.t("Auf der Stelle stehen, die Fahr-Eingaben verschieben den Körper (V / Back)")))
 	var kb := _button(gk, T.t("Körper verschieben"), func(): steu.aktion("koerper"), false, "koerper")
 	_w["koerper_btn"] = kb
-	_w["t_zur_mitte"] = _toggle(gk, T.t("Loslassen = zur Mitte"), steu.zur_mitte, func(on: bool):
+	var kz := VBoxContainer.new()                     # only while it is on
+	kz.visible = false
+	gk.add_child(kz)
+	menue._w["koerper_zusatz"] = kz
+	_w["regler_neigen"] = _slider(kz, T.t("Neigen"), -1.0, 1.0, 0.05, steu.neigen, "", func(x: float): steu.neigen = x)
+	_w["t_zur_mitte"] = _toggle(kz, T.t("Loslassen = zur Mitte"), steu.zur_mitte, func(on: bool):
 		steu.zur_mitte = on
 		steu.speichern())
 
@@ -2512,10 +2343,9 @@ func _paint_gang() -> void:
 	var r: Button = _w.get("ring_btn")
 	if r != null:
 		_paint_btn(r, bew.mode == "ring")
-	for k in ["oeffnen_btn", "oeffnen_btn_posen"]:
-		var o: Button = _w.get(k)
-		if o != null:
-			_paint_btn(o, bew.mode == "ablauf" and bew.seq_name == "oeffnen")
+	var o: Button = _w.get("oeffnen_btn")
+	if o != null:
+		_paint_btn(o, bew.mode == "ablauf" and bew.seq_name == "oeffnen")
 
 
 func _page_anzeigen(pg: VBoxContainer) -> void:
@@ -2553,7 +2383,6 @@ func _page_anzeigen(pg: VBoxContainer) -> void:
 
 # ---- Rund rollen (Besitzer 22.11.2026 21:33 – 21:40) -----------------------------------------------------------------------
 func _page_rund(pg: VBoxContainer) -> void:
-	_ring_hint(pg)
 	pg.add_child(UI.small(T.t("Wie rund rollt der Ring? Gemessen über eine ganze Drehung: Schwankung der Mittenhöhe, des Tempos, Zahl der Bodenkontakte (Ziel: immer mindestens 3) und Kipp-Reserve. Je Einstellung 3 Versuche.")))
 	var gm := GridContainer.new()
 	gm.columns = 1
@@ -2816,7 +2645,6 @@ func _page_gelaende(pg: VBoxContainer) -> void:
 	pg.add_child(ring)
 	_w["terrain_ring"] = ring
 	_ring_need(ring)
-	_ring_hint(pg)
 	ring.visible = not klassisch()
 	var mit_ki := CheckButton.new()
 	mit_ki.text = T.t("Mit der Gang-KI gehen")
@@ -2824,21 +2652,25 @@ func _page_gelaende(pg: VBoxContainer) -> void:
 	pg.add_child(mit_ki)
 	_w["terrain_ki"] = mit_ki
 	mit_ki.visible = not (pro() or robi())
+	var oben := HBoxContainer.new()
+	oben.add_theme_constant_override("separation", 6)
+	pg.add_child(oben)
+	var al := _button(oben, T.t("Alle nacheinander"), func(): terrain_start(_strecken().map(func(x): return x[0]), ring.button_pressed), true, "alle")
+	al.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_button(oben, T.t("Abbrechen"), func():
+		terrain = {}
+		stop_all(), false, "abbrechen")
 	for t in _strecken():
 		var tn: String = t[0]
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 8)
 		pg.add_child(h)
 		var b := _button(h, T.t(t[1]), func(): terrain_start([tn], ring.button_pressed), false, tn)
-		b.custom_minimum_size = Vector2(130, 0)
+		b.custom_minimum_size = Vector2(170, 0)
 		var l := UI.small("–", UI.MUT)
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		h.add_child(l)
 		_w["terrain_" + tn] = l
-	_button(pg, T.t("Alle nacheinander"), func(): terrain_start(_strecken().map(func(x): return x[0]), ring.button_pressed), true, "alle")
-	_button(pg, T.t("Abbrechen"), func():
-		terrain = {}
-		stop_all(), false, "abbrechen")
 
 
 func terrain_start(names: Array, ring := false, mit_ki := false) -> void:
@@ -2935,29 +2767,19 @@ func servo_name(id: String) -> String:
 
 func _page_physik(pg: VBoxContainer) -> void:
 	pg.add_child(UI.small(T.t("Schwerkraft, Reibung und Servo-Grenzen. Die Servos halten höchstens ihr Moment – mehr Last = sie geben nach (rot).")))
+	_w["t_pause"] = _toggle(pg, T.t("Physik anhalten (P)"), paused, set_paused)
+	_w["t_hold"] = _toggle(pg, T.t("Festhalten: mittleres Segment in der Luft (F)"), false, set_hold)
 	_slider(pg, T.t("Schwerkraft"), 0.0, 20.0, 0.1, gravity, "m/s²", set_gravity)
 	for f in _physik():
 		var g: Array = _grenzen()[f[0]]
 		var key: String = f[0]
 		_w["form_" + key] = _slider(pg, T.t(f[1]), g[0], g[1], f[3], float(model.p[key]), f[2], func(x: float): set_shape(key, x))
-	_w["t_pause"] = _toggle(pg, T.t("Physik anhalten (P)"), paused, set_paused)
-	_w["t_hold"] = _toggle(pg, T.t("Festhalten: mittleres Segment in der Luft (F)"), false, set_hold)
 	var info := UI.small("", UI.TXT)
 	pg.add_child(info)
 	_w["phys_info"] = info
 
 
 func _page_ansicht(pg: VBoxContainer) -> void:
-	var gr := GridContainer.new()
-	gr.columns = 2
-	gr.add_theme_constant_override("h_separation", 6)
-	gr.add_theme_constant_override("v_separation", 6)
-	pg.add_child(gr)
-	for v in VIEWS:
-		var b := _button(gr, T.t(v[1]), set_view.bind(v[0]), false, v[0])
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_w["t_pip"] = _toggle(pg, T.t("Kamerabild klein einblenden (K)"), pip, set_pip)
-	_w["t_info"] = _toggle(pg, T.t("Info-Feld oben links einblenden (I)"), info_on, set_info)
 	_w["t_follow"] = _toggle(pg, T.t("Ansicht folgt dem Roboter"), follow, func(on: bool):
 		follow = on)
 	pg.add_child(UI.small(T.t("Rot = Teile des Roboters, die sich berühren oder durchdringen (z. B. Knie am Körper).")))
@@ -2975,7 +2797,7 @@ func _page_ansicht(pg: VBoxContainer) -> void:
 
 
 func _paint_toggles() -> void:
-	for k in [["t_pause", paused], ["t_hold", model != null and model.hold], ["t_pip", pip], ["t_info", info_on], ["t_follow", follow]]:
+	for k in [["t_pause", paused], ["t_hold", model != null and model.hold], ["t_follow", follow]]:
 		var c: CheckButton = _w.get(k[0])
 		if c != null:
 			c.set_pressed_no_signal(bool(k[1]))
@@ -2998,16 +2820,13 @@ func _refresh() -> void:
 		lines[2] += " · " + pro_seiten.dauer_text()
 		pro_seiten.auffrischen()
 	(_w["status"] as Label).text = "\n".join(lines)
-	for k in ["oeffnen_btn", "oeffnen_btn_posen"]:                 # «Ring öffnen» blue while it opens, then off again
-		var o: Button = _w.get(k)
-		if o != null:
-			_paint_btn(o, bew.mode == "ablauf" and bew.seq_name == "oeffnen")
+	menue.auffrischen()
+	var o: Button = _w.get("oeffnen_btn")                          # «Ring öffnen» blue while it opens, then off again
+	if o != null:
+		_paint_btn(o, bew.mode == "ablauf" and bew.seq_name == "oeffnen")
 	var kb: Button = _w.get("koerper_btn")
 	if kb != null and steu != null:
 		_paint_btn(kb, bool(steu.koerper))
-	var tlb: CheckButton = _w.get("t_leiste")
-	if tlb != null and steu != null and tlb.button_pressed != bool(steu.leiste):
-		tlb.set_pressed_no_signal(bool(steu.leiste))
 	var pi: Label = _w.get("phys_info")
 	if pi != null and pi.is_visible_in_tree():
 		var c: Vector3 = model.com()
@@ -3044,8 +2863,8 @@ func _refresh() -> void:
 	if _ki_t <= 0.0 and _gruppen.has("ki") and (_gruppen["ki"] as Control).is_visible_in_tree():
 		_ki_t = 0.5                                    # the group «Gang-KI» open and on screen: at most 2 × per second
 		ki.auffrischen()
-	if _sichtbar("gang_info") or _sichtbar("ring_btn"):
-		(_w["gang_info"] as Label).text = _move_text()
+	(_w["gang_info"] as Label).text = _move_text()
+	if _sichtbar("panel"):
 		_paint_gang()
 	if _sichtbar("latch_ok"):
 		for id in _sl:
@@ -3068,9 +2887,7 @@ func _refresh_fz() -> void:
 	if fz_seiten != null and not fz_seiten.status_zeilen().is_empty():
 		lines = fz_seiten.status_zeilen()
 	(_w["status"] as Label).text = "\n".join(lines)
-	var tlb: CheckButton = _w.get("t_leiste")
-	if tlb != null and steu != null and tlb.button_pressed != bool(steu.leiste):
-		tlb.set_pressed_no_signal(bool(steu.leiste))
+	menue.auffrischen()
 	if fz_seiten != null:
 		fz_seiten.auffrischen()
 

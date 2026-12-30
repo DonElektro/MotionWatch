@@ -74,8 +74,9 @@ func _lenkung(pg: VBoxContainer) -> void:
 		var id: String = e[0]
 		var b: Button = lab._button(pg, T.t(e[1]), func(): lab.set_lenkung(id))
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.tooltip_text = T.t(LENK_TEXT[id])
 		lab._w["gang_" + id] = b
-		pg.add_child(UI.small(T.t(LENK_TEXT[id])))
+		pg.add_child(UI.small(T.t(e[1]) + ": " + T.t(LENK_TEXT[id])))     # (hinter ⓘ)
 
 
 func _fahren(pg: VBoxContainer) -> void:
@@ -92,7 +93,6 @@ func _fahren(pg: VBoxContainer) -> void:
 		var b: Button = lab._button(gr, T.t(e[0]), func(): lab.drive_dir(c))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.clip_text = true
-	lab._button(pg, T.t("Neu hinstellen (R)"), func(): lab.reset())
 	var gi := UI.small("", UI.TXT)
 	pg.add_child(gi)
 	lab._w["gang_info"] = gi
@@ -108,7 +108,6 @@ func _fahren(pg: VBoxContainer) -> void:
 func _steuerung(pg: VBoxContainer) -> void:
 	if lab.steu == null:
 		return
-	lab._w["t_leiste"] = lab._toggle(pg, T.t("Untere Leiste mit Steuerung ein / aus"), lab.steu.leiste, func(on: bool): lab.steu.set_leiste(on))
 	var bl: Button = lab._button(pg, T.t("Belegung …"), func(): lab.steu.open_map(), false, "belegung")
 	bl.tooltip_text = T.t("Tasten und Controller frei belegen, Profile")
 

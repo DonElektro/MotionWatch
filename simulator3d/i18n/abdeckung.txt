@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 10798 (Stellen: 15362)
-Übersetzt: en 10797, fr 10797, it 10797, rm 10797
+Texte gesamt: 10803 (Stellen: 15372)
+Übersetzt: en 10794, fr 10794, it 10794, rm 10794
 Unsicher markiert: 1496
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 625 Stellen
-Nicht mehr im Code (noch in texte.json): 612
+Nicht mehr im Code (noch in texte.json): 616
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 255 Stellen in roboter_symbole.gd 184, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, bergtal_stil_flora.gd 1, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, schlucht_optik.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 44031, schlüssel 33928, keine Wörter 22428, index 15451, technisch 6255, doc 4878, einheit 450, log 263, html 255, englisch 156, stringname 154, pfad 134, klasse 70, shader 20
+Übersprungen (Grund: Anzahl): kennung 44177, schlüssel 33946, keine Wörter 22465, index 15566, technisch 6273, doc 4901, einheit 450, log 263, html 255, englisch 156, stringname 154, pfad 134, klasse 70, shader 20
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
@@ -16,10 +16,10 @@ Pro Datei (Texte / davon dynamische Stellen):
   kit_k6_daten.gd          253     0
   abenteuer_figuren_daten.gd   238     0
   kit_k8_daten.gd          233     0
-  roboter_labor.gd         222     1
   main.gd                  216    11
   game.gd                  211    32
   bergtal_abenteuer_daten.gd   197     0
+  roboter_labor.gd         193     1
   bergtal.gd               190     5
   bergtal_horror.gd        160     3
   kit_k7_daten.gd          155     0
@@ -41,9 +41,9 @@ Pro Datei (Texte / davon dynamische Stellen):
   testrun.gd                95     4
   templates.gd              94     6
   kit_k4_daten.gd           91     0
-  roboter_fahrzeug_seiten.gd    90     0
   toolbar.gd                89     3
   ferienpark.gd             89     0
+  roboter_fahrzeug_seiten.gd    88     0
   werkstatt.gd              85     1
   maggie_hund.gd            85     0
   abenteuer_action.gd       83     1
@@ -94,6 +94,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   maggie_zwei_team.gd       46     0
   mwpc.gd                   46    12
   horror_raetsel.gd         45     0
+  roboter_menue.gd          45     0
   gamerules.gd              45     4
   symbole.gd                44     1
   spiel_optionen.gd         44    12
@@ -299,7 +300,6 @@ Pro Datei (Texte / davon dynamische Stellen):
   ui_style.gd                3     0
   stil_apple.gd              3     0
   padtest.gd                 3     1
-  roboter_start.gd           3     0
   roboter_pro_klettern.gd     3     0
   roboter_symbole.gd         3     0
   roboter_segment_koennen.gd     2     1
@@ -314,6 +314,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   kidaten.gd                 2     0
   versionen.gd               2     0
   mover_fahrwerk.gd          2     0
+  roboter_start.gd           2     0
   kachel_feld.gd             1     1
   kacheln_fenster.gd         1     1
   grossvater_web.gd          1     0
@@ -1644,11 +1645,11 @@ Unsicher:
   'Letzter Versuch: %s': rm: Gang-KI lernen 28.11.2026 (Korrekturlesen)
   'Vierbeiner Pro': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
   'Robi (Zweibeiner)': rm: Robi 30.12.2026 (Korrekturlesen)
-  'Zweibeiner – hält sich selbst im Gleichgewicht': rm: Robi 30.12.2026 (Korrekturlesen)
-  'Pfeiltasten Blick der Kamera · C Kamera-Arm · L Licht · U umdrehen · J / B Knie vorne / hinten · V Körper verschieben': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
   'Masse in Metern und Kilogramm. Nach einer Änderung baut das Labor den Roboter neu auf.': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
   'Grösse rund %.1f m · Bein %.2f m · Masse %.0f kg · %d Antriebe': rm: Robi 30.12.2026 (Korrekturlesen)
   'Stillstand': rm: «fermà» (Korrekturlesen)
+  'Zweibeiner – hält sich selbst im Gleichgewicht': rm: Robi 30.12.2026 (Korrekturlesen)
+  'Pfeiltasten Blick der Kamera · C Kamera-Arm · L Licht · U umdrehen · J / B Knie vorne / hinten · V Körper verschieben': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
   'Strecken': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
   'Krabbeln': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
   'Klettern': rm: Vierbeiner Pro 24.12.2026 (Korrekturlesen)
@@ -2228,7 +2229,7 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   explore.gd:1121  'W A S D / Pfeile fahren · Shift schnell · V Ansicht · Bild ↑↓ Höhe der Kamera · C Beobachter · J Mitspieler · Esc'
   fahrzeuge.gd:90  'nie'
   jahreszeiten.gd:54  'nie'
-  roboter_labor.gd:1907  'nie'
+  roboter_labor.gd:1780  'nie'
   feedback.gd:539  ' · TESTMODUS: geht nur an '
   feedback.gd:555  '\nLetzter Fehler · %s: %s'
   feedback.gd:592  '\n\nPaket: %s (%s) · Preis auf Anfrage'
