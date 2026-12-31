@@ -1,15 +1,15 @@
-Zeit: 31.12. 05:55
-Teil: SpaceMouse-Gruppen (sim-76)
+Zeit: 31.12. 06:26
+Teil: Controller und Dreibein (sim-71, sim-72)
 Ampel: 🟡
 Prozent: 90
-Macht gerade: Musik und Radio gebaut, zwei Prüfungen laufen; als Nächstes Controller anlernen und Dreibein
+Macht gerade: Controller und Dreibein gebaut, drei Prüfungen laufen; als Nächstes Maschinen
 Fertig: 07:30–10:00, das meiste ist Warten auf GitHub
 Assistenten: 0
-Wartet auf Besitzer: Bilder der neuen Besucher im Simulator-Chat ansehen, 2 Min. (hält nur sim-77 auf)
+Wartet auf Besitzer: Bilder der neuen Besucher und des Dreibeins im Simulator-Chat ansehen, 3 Min. (hält nur sim-77 und sim-72 auf)
 Problem: keines
 Modell: Opus 5.6
-Danach: Welt-Rand und steile Wände (sim-81), Figuren für Besucher (sim-77), Musik und Radio (sim-78), Controller und Dreibein (sim-71, sim-72), Maschinen (sim-74)
-Zusammengefasst: 1
+Danach: Welt-Rand und steile Wände (sim-81), Musik und Radio (sim-78), Maschinen (sim-74)
+Zusammengefasst: 2
 Freigabe: übernommen, Nr. sim-61, sim-62, sim-63, sim-64, sim-65, sim-66, sim-67, sim-68, sim-69, sim-70, sim-71, sim-72, sim-73, sim-74, sim-75, sim-76, sim-77, sim-78, sim-79, sim-80, sim-81
 Teile: Start (sim-61) | 100 | 29.12. 14:17
 Teile: Knopf Gamen (sim-62) | 100 | 29.12. 17:29
@@ -19,9 +19,9 @@ Teile: Roboter-Labor (sim-67) | 100 | 30.12. 01:59
 Teile: Roboter-Labor 2 (sim-68) | 100 | 31.12. 00:15
 Teile: Startbildschirm (sim-70) | 100 | 31.12. 00:15
 Teile: Labor-Menü (sim-69) | 100 | 31.12. 00:15
-Teile: Controller anlernen (sim-71) | 0 | offen, nach sim-69
-Teile: Dreibein (sim-72) | 0 | offen, mit sim-71
-Teile: Maschinen (sim-74) | 0 | offen, nach sim-73
+Teile: Controller anlernen (sim-71) | 90 | 08:00–11:00
+Teile: Dreibein (sim-72) | 80 | wartet auf Bilder
+Teile: Maschinen (sim-74) | 0 | offen, als Nächstes
 Teile: SpaceMouse-Gruppen (sim-76) | 90 | 06:30–09:00
 Teile: Figuren für Besucher (sim-77) | 80 | wartet auf Bilder
 Teile: Musik und Radio (sim-78) | 90 | 07:30–10:00

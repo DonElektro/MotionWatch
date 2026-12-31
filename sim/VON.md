@@ -452,3 +452,12 @@ Lauf 52862083770, alles andere grün:
 - **Lizenz geprüft:** Alle drei Stücke stehen in der Liste von Kevin MacLeod, CC BY 4.0, Namensnennung ist in `klang/LIZENZEN.txt`. Geladen mit dem Workflow «Sim-Pakete» (`musik-ganz`, Lauf 52903186698). Der Zweig `auftrag-musik-ganz` wird nicht mehr gebraucht.
 - **Wichtig für die Veröffentlichung:** Das Spiel lädt die Stücke von main (`simulator3d/pakete/musik/`, zusammen 5,3 MB). Vor dem Veröffentlichen kommt darum nur der Hinweis und «Ruhig».
 - **Radio:** Die Browser-Logik ist mit einem nachgestellten Sender geprüft (spielt, tippen, Sender weg, MoveEye spielt schon). **Ungeprüft:** echter Sender im Spiel und iPhone.
+
+## 182 · 31.12.2026, 06:26 · STAND: sim-71 und sim-72 übernommen und gebaut
+**sim-71 Controller anlernen**, `wip-sim-controller` 8a0d6110 (auf `wip-sim-rand`), Vorlauf 52908200700 auf `vor-sim-controller` läuft, FERTIG folgt.
+- Taste bei Mover › Controller, 16 Tasten und 4 Stick-Richtungen, überspringen mit Taste, Leertaste oder A lang. Ersatz mit gehaltenem Menu wie im Plan, beenden beim Kanex nach 3 s, Testfenster in der Mitte mit allen Tasten und ✕.
+- **Selbst entschieden:** Menu + L2 und so weiter gelten nur für Tasten, die beim Anlernen übersprungen wurden. Dazu ein Hinweis, wenn ein unbekannter Controller angesteckt wird, und «Angelerntes vergessen».
+- **Ungeprüft:** der echte Kanex. Geprüft ist mit einem nachgestellten Controller (andere Nummern, kein Kreuz, Auslöser in Ruhe auf -1).
+**sim-72 Dreibein**, `wip-sim-dreibein` 76b77968, eigener Test grün. Der Besitzer sieht zuerst die Bilder hier im Chat, das hält nur sim-72 auf. Noch kein Vorlauf.
+- **Selbst entschieden:** Nur die eigene Kopfkamera blendet es aus, die Weitwinkel-Kamera sieht die Beine wie bisher die Stange. Am Hang steht jeder Fuss auf dem Boden, am Startplatz auf der Ladeplatte.
+- sim-75 Punkt 12, sim-76, sim-81 (52903083192) und sim-78 (52904744287) laufen noch.
