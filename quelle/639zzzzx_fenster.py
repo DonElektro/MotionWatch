@@ -158,7 +158,7 @@ UF_JS = r"""<script>
     if (w.style.getPropertyValue("--fx-kopf") !== v) w.style.setProperty("--fx-kopf", v);
     if (w.classList.contains("fx-fr")) return;                 // (a page in a frame: prep() knows its edge)
     const a = [...document.querySelectorAll("#ms-list,main>:is(.ap-lt,section,div,details)")].find(x => x !== w && !x.contains(w) && x.getClientRects().length && x.offsetWidth > 200), r = a && a.getBoundingClientRect();
-    if (r) w.style.setProperty("--fx-pad", Math.max(12, Math.round(r.left)) + "px"); }
+    if (r) w.style.setProperty("--fx-pad", Math.max(12, Math.round(r.left - w.offsetLeft)) + "px"); }
   if (HEAD && window.ResizeObserver) new ResizeObserver(masse).observe(HEAD, {box: "border-box"});   // (its padding changes too)
   addEventListener("resize", masse);
   const radioOn = () => { try { const P = window.mwRadioP, R = window.mwReadP; return !!((P && P.S && P.S.on) || (R && R.S && R.S.on)); } catch (e) { return false; } };   // radio or read aloud (639zzzzv)
