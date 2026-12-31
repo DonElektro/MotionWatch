@@ -25,6 +25,7 @@ func ok(was: String, cond: bool) -> void:
 
 
 func _initialize() -> void:
+	OS.set_environment("MW_SCHNEE", "alt")               # schnee.gd bleibt aus: hier stellt nur dieser Test den Schnee
 	if DisplayServer.get_name() != "headless":
 		root.disable_3d = true
 		RenderingServer.render_loop_enabled = false     # gezeichnet wird nur für den Bildvergleich (_foto)
@@ -243,6 +244,7 @@ func _bilder() -> void:
 		dinge.weg()
 		_lage(Vector4.ZERO)
 		if main.scene != ort[0]:
+			main.bt_season = "sommer"
 			main.jahreszeiten.set_mode("sommer")                  # (Bergtal-Winter: dort liegt der Schnee schon für alle Kameras)
 			main.set_scene(ort[0])
 			await create_timer(8.0).timeout

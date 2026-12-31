@@ -71,7 +71,8 @@ var _grob := {}                        # Vector2i -> [Boden, Mulde, Hang-Anteil,
 var _grob_h := {}
 var _nahe := {}                        # Vector2i (4 m) -> Hindernisse
 var _wege := {}                        # Vector2i (4 m) -> [[a, b, halbe Breite] …], Welt x / z: Wege und Strassen
-var _netz := {}                        # Wege des Bergtals (Tal-Meter)
+var _linien: Array = []                # [Linie (Welt x / z), halbe Breite]: alle Wege der Welt; _wege nur die in der Nähe
+var _wege_mitte := Vector2.INF
 var _bt = null
 var _strasse := INF
 var _hohl: Array = []                  # [Mitte, halbe Grösse, Drehung]
@@ -237,6 +238,7 @@ func _fassung(f: Dictionary) -> void:
 	_innen = null
 	_fl = null
 	_fl_mat = null
+	_fl_bau = []
 	_mats.clear()
 	_tex = null
 	_spur = null
@@ -296,11 +298,12 @@ func _welt_neu() -> void:
 	_grob_h.clear()
 	_nahe.clear()
 	_wege.clear()
-	_netz = Hang.wege(_bt) if _bt != null else {}
+	_linien.clear()
+	_wege_mitte = Vector2.INF
 	_haeuser = main.obstacles.filter(func(o: Dictionary) -> bool: return o.has("h") and not o.get("wasser", false) and _haus(o))
 	_innenraeume.clear()
 	_tueren.clear()
-	for hv in main.scene_parent.find_children("haeuser", "", true, false):          # haeuser_einbau.gd: begehbare Häuser
+	for hv in _verwalter():                                  # haeuser_einbau.gd: begehbare Häuser
 		for e in (hv.get("haeuser") if hv.get("haeuser") is Array else []):
 			var b = e["node"].get_node_or_null("begehbar") if is_instance_valid(e["node"]) else null
 			if b == null:
@@ -319,13 +322,19 @@ func _welt_neu() -> void:
 		_strasse = float(main.scenes.data["road_z"]) - 1.2
 	if main.gelaende != null and main.gelaende.on:
 		for pa in main.gelaende.paths:
-			_weg_dazu(pa[0], float(pa[1]) + 0.1)
+			_linien.append([pa[0], float(pa[1]) + 0.1])
 	if _bt != null:                                          # die Passstrasse
 		var l := PackedVector2Array()
 		for q in _bt.road_pts:
 			var w: Vector3 = _bt.W(Vector3(q.x, 0.0, q.y))
 			l.append(Vector2(w.x, w.z))
-		_weg_dazu(l, 3.2)
+		_linien.append([l, 3.2])
+		for tr in _bt.TRAILS + Hang.STEIGE + ([["", _bt.via_ferrata]] if _bt.via_ferrata.size() > 1 else []) + Hang.Touren.WEGE.values().map(func(w): return ["", w]):
+			var l3 := PackedVector2Array()                   # wie erkunden_hang.wege()
+			for q in tr[1]:
+				var w3: Vector3 = _bt.W(Vector3(q.x, 0.0, q.y))
+				l3.append(Vector2(w3.x, w3.z))
+			_linien.append([l3, 0.9])
 	elif fp != null and fp.has_method("WG"):
 		var alle: Array = [[[Vector2(-185.0, -104.0), Vector2(-185.0, 72.0)], 3.2], [[Vector2(-330.0, -58.0), Vector2(-185.0, -58.0)], 3.2],
 				[[Vector2(-291.0, -58.0), Vector2(-291.0, 35.0)], 3.2], [fp.FOREST_PATH, 1.0], [fp.BRIDGE_PATH, 1.0]]      # wie ferienpark._strassen_neu
@@ -336,11 +345,40 @@ func _welt_neu() -> void:
 			for q in a[0]:
 				var w2: Vector3 = fp.WG(q.x, q.y)
 				l2.append(Vector2(w2.x, w2.z))
-			_weg_dazu(l2, a[1])
+			_linien.append([l2, a[1]])
 
 
-func _weg_dazu(l: PackedVector2Array, hw: float) -> void:
+func _verwalter() -> Array:
+	var out: Array = []
+	var stufe: Array = [main.scene_parent]
+	for tiefe_ in range(3):                                  # hängt höchstens drei Knoten tief (Szene, Park)
+		var neu: Array = []
+		for n in stufe:
+			var h = (n as Node).get_node_or_null("haeuser")
+			if h != null and h.get("haeuser") is Array:
+				out.append(h)
+			elif tiefe_ < 2:
+				neu.append_array((n as Node).get_children())
+		stufe = neu
+	return out
+
+
+func _wege_nah() -> void:
+	"""nur die Wege bis 110 m ins Raster; nach 50 m Weg neu"""
+	var z := _zentrum()
+	var p := Vector2(z.x, z.z)
+	if p.distance_to(_wege_mitte) < 50.0:
+		return
+	_wege_mitte = p
+	_wege.clear()
+	for l in _linien:
+		_weg_dazu(l[0], l[1], p)
+
+
+func _weg_dazu(l: PackedVector2Array, hw: float, nah: Vector2) -> void:
 	for i in range(l.size() - 1):
+		if (l[i] - nah).length() - (l[i + 1] - l[i]).length() > 110.0:
+			continue
 		var st := maxi(1, int(ceil(l[i].distance_to(l[i + 1]) / 2.0)))
 		var e := [l[i], l[i + 1], hw]
 		for j in range(st + 1):
@@ -432,9 +470,6 @@ func _auf_weg(x: float, z: float) -> bool:
 		for g in main.geo.road_segs.get(Vector2i(floori(x / 8.0), floori(z / 8.0)), []):
 			if Geometry2D.get_closest_point_to_segment(p, g[0], g[1]).distance_to(p) < float(g[2]) - 0.9:
 				return true
-	if _bt != null:
-		var v: Vector3 = _bt.V(Vector3(x, 0.0, z))
-		return Hang.auf_weg(_netz, Vector2(v.x, v.z), 0.9)
 	return false
 
 
@@ -577,8 +612,8 @@ func _bau_los() -> void:
 	_bau.resize(N * N * 4)
 
 
-func _reihe(ziel: PackedFloat32Array, von: Vector2i, schritt: Vector2i, y: float) -> void:
-	for i in range(N):
+func _reihe(ziel: PackedFloat32Array, von: Vector2i, schritt: Vector2i, y: float, n: int) -> void:
+	for i in range(n):
 		var c := von + schritt * i
 		var v := _punkt(c.x * ZELLE, c.y * ZELLE)
 		var j := ((c.y & (N - 1)) * N + (c.x & (N - 1))) * 4
@@ -593,13 +628,14 @@ func _karte() -> void:
 		return
 	var t0 := Time.get_ticks_usec()
 	var h := N / 2
+	_wege_nah()
 	if _bau_z >= 0:
 		if _bau_z == 0:
 			_bau_y = float(main.ground_y(_bau_mitte.x * ZELLE, _bau_mitte.y * ZELLE))
-		while _bau_z < N and Time.get_ticks_usec() - t0 < BUDGET_US:
-			_reihe(_bau, _bau_mitte + Vector2i(-h, _bau_z - h), Vector2i(1, 0), _bau_y)
+		while _bau_z < N * 4 and Time.get_ticks_usec() - t0 < BUDGET_US:           # Viertelreihen: kein Ruck
+			_reihe(_bau, _bau_mitte + Vector2i((_bau_z % 4) * N / 4 - h, _bau_z / 4 - h), Vector2i(1, 0), _bau_y, N / 4)
 			_bau_z += 1
-		if _bau_z >= N:
+		if _bau_z >= N * 4:
 			_bau_z = -1
 			_k = _bau.duplicate()
 			_y0 = _bau_y
@@ -614,15 +650,16 @@ func _karte() -> void:
 		_bau_los()
 		return
 	var neu := false
-	while w != Vector2i.ZERO and Time.get_ticks_usec() - t0 < BUDGET_US:
+	var zeit := BUDGET_US if maxi(absi(w.x), absi(w.y)) > 6 else 200          # sonst eine Reihe je Bild
+	while w != Vector2i.ZERO and Time.get_ticks_usec() - t0 < zeit:
 		if absi(w.x) >= absi(w.y):
 			var dx := signi(w.x)
 			_mitte.x += dx
-			_reihe(_k, _mitte + Vector2i(h - 1 if dx > 0 else -h, -h), Vector2i(0, 1), _y0)
+			_reihe(_k, _mitte + Vector2i(h - 1 if dx > 0 else -h, -h), Vector2i(0, 1), _y0, N)
 		else:
 			var dz := signi(w.y)
 			_mitte.y += dz
-			_reihe(_k, _mitte + Vector2i(-h, h - 1 if dz > 0 else -h), Vector2i(1, 0), _y0)
+			_reihe(_k, _mitte + Vector2i(-h, h - 1 if dz > 0 else -h), Vector2i(1, 0), _y0, N)
 		neu = true
 		w = s - _mitte
 	if neu:
@@ -977,15 +1014,24 @@ func _spuren_tick() -> void:
 
 
 # ---- Flocken -----------------------------------------------------------------------------------------------------------
+var _fl_bau: Array = []                # beim Bauen: [Zufall, v, uv, uv2, ix, nächste Flocke]
+
+
 func _flocken_bauen() -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 5
+	"""400 Flocken je Bild, damit nichts ruckt"""
+	if _fl_bau.is_empty():
+		var r0 := RandomNumberGenerator.new()
+		r0.seed = 5
+		_fl_bau = [r0, PackedVector3Array(), PackedVector2Array(), PackedVector2Array(), PackedInt32Array(), 0]
+	var rng: RandomNumberGenerator = _fl_bau[0]
 	var v := PackedVector3Array()
 	var uv := PackedVector2Array()
 	var uv2 := PackedVector2Array()
 	var ix := PackedInt32Array()
 	var viele: int = _f["flocken"]
-	for i in range(viele + int(_f["koerner"])):
+	var alle: int = viele + int(_f["koerner"])
+	var bis := mini(alle, int(_fl_bau[5]) + 400)
+	for i in range(int(_fl_bau[5]), bis):
 		var art := 0 if i < viele * 0.14 else (1 if i < viele * 0.5 else (2 if i < viele else 3))
 		var o := Vector3(rng.randf(), rng.randf(), rng.randf())
 		var z := Vector2(art + rng.randf() * 0.99, rng.randf())
@@ -995,12 +1041,20 @@ func _flocken_bauen() -> void:
 			uv2.append(z)
 		for k in [0, 1, 2, 0, 2, 3]:
 			ix.append(i * 4 + k)
+	_fl_bau[1] = _fl_bau[1] + v
+	_fl_bau[2] = _fl_bau[2] + uv
+	_fl_bau[3] = _fl_bau[3] + uv2
+	_fl_bau[4] = _fl_bau[4] + ix
+	_fl_bau[5] = bis
+	if bis < alle:
+		return
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
-	arr[Mesh.ARRAY_VERTEX] = v
-	arr[Mesh.ARRAY_TEX_UV] = uv
-	arr[Mesh.ARRAY_TEX_UV2] = uv2
-	arr[Mesh.ARRAY_INDEX] = ix
+	arr[Mesh.ARRAY_VERTEX] = _fl_bau[1]
+	arr[Mesh.ARRAY_TEX_UV] = _fl_bau[2]
+	arr[Mesh.ARRAY_TEX_UV2] = _fl_bau[3]
+	arr[Mesh.ARRAY_INDEX] = _fl_bau[4]
+	_fl_bau = []
 	var m := ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	_fl = MeshInstance3D.new()
@@ -1026,7 +1080,7 @@ func _kaesten() -> Array:
 
 func _flocken(dt: float) -> void:
 	var schneit: bool = str(main.weather) == "snow"
-	_alte_flocken(schneit)
+	_alte_flocken(schneit and _fl != null)
 	var koerner: bool = fegen > 0.02 and _da and offen > 0.005
 	if not schneit and not koerner:
 		if _fl != null:
@@ -1034,6 +1088,8 @@ func _flocken(dt: float) -> void:
 		return
 	if _fl == null:
 		_flocken_bauen()
+		if _fl == null:
+			return
 	_fl.visible = true
 	var wind_ms: float = float(main.wind) / 3.6 * float(main.gust())
 	var wd: Vector2 = Wetter.WIND_DIR.normalized()
