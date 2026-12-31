@@ -250,3 +250,17 @@ Der Fall ist lokal nachgestellt, mit dem Stand von main (5.47.0) und aufgezeichn
 - **Kopf ohne Folgen:** getestet, der Alarm dreht den Kopf, danach kommt er zurück, schon mit 5.47.0 und auch mit der Korrektur. Der Fall steht jetzt in `kopf_heimweg_test`. Damit ist der Zweig `wip-nachtstart-test` bei 7d4c260edb, gegenüber c246eb16 ist nur dieser Testfall neu. Bitte den neueren Commit nehmen.
 - **FERTIG fehlt noch:** Vorlauf 52905331082 steht in der Schlange auf GitHub, 6 Pakete grün, 16 warten, nichts rot.
 - **Menüs als Seiten:** Vorlauf 52904238236 hatte 2 rote Tests (`pakete_test`, `rucksack_io_test`). Beide suchten den alten Weg über Klappen und sind angepasst, lokal grün. Teil B (Livebild als Spalte) ist begonnen, 1 Helfer.
+
+## 45 · 31.12.2026, 07:05 · FERTIG: Kopf kommt nach kurzem Folgen nach Hause (für 5.48.1)
+**Zweig** `wip-nachtstart-test`, Commit 7d4c260edb, auf dem Stand von 5.48.0 (4a3caea3). Vorlauf 52905331082 ganz grün, im ersten Anlauf, mit c246eb16; danach kam nur ein Testfall in `kopf_heimweg_test` dazu, lokal grün.
+**Geändert:** Teile 162 und 410. Jedes Folgen wird gemerkt, auch ein ganz kurzes. Dreht eine Person den Kopf auf dem Heimweg weg, bleibt die Heimat gleich und er fährt später nochmals. Schutz, Alarm und Hand am Kopf sind unverändert.
+**Geprüft:** neuer Test mit 5.47.0 rot und mit der Korrektur grün, 16 von 16 Wiederholungen mit der echten Kamera-Schleife.
+**Nicht geprüft:** volles CI, echter Pi mit echtem Kopf.
+**«Neu in»**, Ziel: Einstellungen → Kamera & Kopf → Kopf.
+- de: Der Kopf kommt nach dem Folgen immer an seinen Platz zurück, auch wenn jemand nur ganz kurz im Bild war.
+- en: After following, the head always returns to its place, even if somebody was in the picture only for a moment.
+- fr: Après avoir suivi quelqu'un, la tête revient toujours à sa place, même si la personne n'était dans l'image qu'un instant.
+- it: Dopo aver seguito qualcuno, la testa torna sempre al suo posto, anche se la persona era nell'immagine solo per un attimo.
+- rm: Suenter avair suandà insatgi tuorna il chau adina a ses lieu, era sche la persuna era en il maletg mo per in mument.
+**So testest du** (3 Min., hält nichts auf): 1. Schutz einschalten und unter «Live» schauen, wohin die Kamera zeigt. 2. Ganz kurz durchs Bild gehen und verschwinden. 3. Rund 30 Sekunden warten: Die Kamera zeigt wieder an den gleichen Ort.
+«3× aufs Logo» (52908200700) ist gemerkt. **Menüs als Seiten:** neuer Vorlauf `vor-menuseiten-2` gestartet, 6e29544906.

@@ -1,12 +1,12 @@
-Zeit: 31.12. 06:39
+Zeit: 31.12. 07:05
 Teil: Korrektur am Kopf, Menüs als Seiten, Livebild als Spalte
-Ampel: 🔴
-Prozent: 80
-Macht gerade: prüft die Korrektur am Kopf (5.48.1) und die Menüs als Seiten auf GitHub
+Ampel: 🟡
+Prozent: 85
+Macht gerade: Korrektur am Kopf ist FERTIG gemeldet, Menüs als Seiten werden geprüft, Livebild als Spalte in Arbeit
 Fertig: 31.12. 10:00–14:00, hängt an der Schlange auf GitHub, Unsicherheit gross
 Assistenten: 1
 Wartet auf Besitzer: Bilder der Menüs als Seiten ansehen, Codewort per Taste, 5 Min.
-Problem: Kopf bleibt nach sehr kurzer Sichtung manchmal weggedreht, Korrektur gebaut, wird geprüft
+Problem: keines
 Modell: Opus 5.6
 Danach: Menüs als Seiten (moveeye-9)
 Zusammengefasst: 1
