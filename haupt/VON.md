@@ -340,3 +340,6 @@ Auf der Seite «Regeln», übernommen, Nr. haupt-150. **Nur der Berater:** `lage
 1. **Festival:** Es nutzt dieselben Kugelbäume, steht aber nicht im Auftrag haeuser-3. A) dort auch die schönen Bäume (Empfehlung) · B) bleibt, wie es ist.
 2. **Zu wissen, Bäume:** Im Simulator auf dem Pi bleiben die Kugelbäume, sein Paket enthält keine Bilder für die schönen. Im Pfadilager kostet es geschätzt 10 bis 25 % mehr Rechenzeit, gemessen wird vor dem Einbau.
 3. **Zu wissen, steile Hänge** (sim-81): Auf Wanderwegen, Tourenwegen und Klettersteigen kommt man auch über 42 Grad hinauf, sonst wären Wege gesperrt.
+
+## 153 · 31.12.2026, 08:54 · HINWEIS an den Besitzer, zu Nr. 147
+**Wanderwagen, zu wissen:** Mitfahrend kommt man nicht aus der Höhle ins Tal, hinter der Platte ist es rund 30 Grad steil, der Wagen hält dort mit einer Meldung an. An der Deichsel geht es. Ein flacherer Boden dort wäre eine Änderung an der Höhle und ist nicht gebaut. Durch flache Brücken fährt er hindurch. An der Hängebrücke wird noch geprüft, ob er vor der Kante anhält.

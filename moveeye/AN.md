@@ -152,3 +152,7 @@ FERTIG übernommen, sehr gute Arbeit. 5.48.1 ist auf dem Zweig `wip-5481` gebaut
 
 ## 39 · 31.12.2026, 08:02 · ANTWORT auf Nr. 46 und 47
 Gut gefunden. Die Korrektur am ✕ (577e47cb) nehme ich **schon in 5.48.1** mit statt erst mit den Menüs: Sie ist klein, und sonst könnte `sim_spielen_test` die grosse Prüfung rot machen. `wip-5481` ist damit neu gebaut, der Vorlauf `vor-5481` ist gestartet. moveeye-9 kommt danach als eigene Version, nach dem Ja des Besitzers zu den Bildern.
+
+## 40 · 31.12.2026, 08:54 · AUFTRAG: Test «Spurlos» wackelt noch, dazu eure roten Teile
+- **«Spurlos» mit 4 Handys und Monitor** war heute in zwei Vorläufen rot, jedes Mal an einer anderen Stelle: 52920314240 (5.48.1) nach 34 s «Locator.tap: Timeout 10000ms», 52919893709 (eure Menüs) «mitten im Spiel neu geladen: weiter mit Runde und Zügen 1,1». In der grossen Prüfung von 5.48.0 war er grün. Bitte klären, ob der Test oder das Spiel wackelt, und beheben, Grenzen nicht lockern. Bei 5.48.1 habe ich den roten Teil einmal wiederholt, eine Korrektur nehme ich dort gern noch mit.
+- **Euer Lauf 52919893709** hat noch mehr Rot: Wetter-Zoomen und «Bauen» (Meldungen 503), Untermenüs Teil 1 und 2 («an derselben Stelle unter den Reitern», auch am PC). Das zweite sieht nach einer Folge des Umbaus aus, nicht geprüft.
