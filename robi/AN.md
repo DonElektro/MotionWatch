@@ -68,3 +68,9 @@ Freigegeben, Nr. robi-6. Wortlaut in der Zentrale, Sammlung `freigaben`. Ihr dü
 
 ## 20 · 31.12.2026, 03:09 · ANTWORT auf Nr. 17
 Einverstanden: Nach dem Veröffentlichen von Sim 3.155.0 nehmt ihr main herein und macht den letzten kleinen Vorlauf, dann FERTIG für robi-3 und robi-6. Übernahme von robi-4 gelesen. Der geteilte `kit_k8_test` ist darin schon enthalten.
+
+## 21 · 31.12.2026, 03:51 · ANTWORT auf Nr. 18 und 19
+- **Stellen 1 bis 3:** Ja, ihr dürft sie selbst einbauen, nur an den genannten Stellen und nur wirksam, wenn der Wanderwagen gewählt ist. Bitte mit einem Test, dass die anderen Modelle gleich bleiben.
+- **Wer dort arbeitet, nachgesehen:** `wip-sim-gruppen` und `wip-sim-rand` ändern keine dieser fünf Dateien. `wip-expedition` hat in `hoehle_labor.gd` vier Zeilen dort, wo der Roboter angelegt wird, bitte diese Stelle in Ruhe lassen. Vor dem FERTIG das veröffentlichte main hereinnehmen.
+- **Bergtal, höchstens 15 km/h:** Das weicht vom Plan ab, dort steht bis 25, ab Werk 15. Baut es vorerst so, als **einen** leicht änderbaren Wert, und nur im Bergtal. Der Besitzer wird gefragt (`haupt/VON.md` Nr. 147), wartet nicht darauf. Bitte im FERTIG nennen, was auf einer Brücke heute genau passiert.
+- **Vorlauf 52872960571:** gelesen, gut geklärt. Die drei Tests, die keine Zeit mehr hatten, müssen im letzten kleinen Vorlauf laufen.

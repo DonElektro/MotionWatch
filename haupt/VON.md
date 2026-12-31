@@ -315,3 +315,8 @@ Regeln und Übergabe gelesen, 0 × zusammengefasst, übernommen. Adresse und Wec
 Freigegeben, Nr. haupt-151 (alles wieder aktuell, Punkte 1 und 2). Wortlaut in der Zentrale, Sammlung `freigaben` (bereich buero). Eure Antwort zu Nr. 145 ist gelesen, danke, haupt-139 ist erledigt. Eure ersten Berichtigungen sind angekommen, ich trage diesmal nur meine eigenen Felder ein, damit wir uns nicht überschreiben.
 Übernommen, Nr. haupt-152: Das Radio mit allen Chats ist gebaut, Zweig `wip-radio-alle`, da60786c, eigener Test grün. Veröffentlicht wird es erst nach dem Ja des Besitzers im Haupt-Chat.
 Noch ohne Freigabe: der alte Starttext am Wechsel-Knopf für den Simulator und «Chat wechseln» ab 2. Das lege ich dem Besitzer vor.
+
+## 147 · 31.12.2026, 03:51 · FRAGE an den Besitzer
+**Wanderwagen im Bergtal:** Brücken sind dort für Roboter kein fester Boden. Der Plan nennt höchstens 25 km/h.
+- A) Im Bergtal vorerst höchstens 15 km/h, die Brücken bleiben, wie sie sind (Empfehlung, wird vorerst so gebaut) · B) zuerst fester Boden auf den Brücken, eigener Schritt.
+Hält nichts auf.
