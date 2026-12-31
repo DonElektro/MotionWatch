@@ -3,7 +3,8 @@ extends SceneTree
 ##   cd simulator3d && <godot> --headless --path . -s "$PWD/../werkzeuge/schnee_dinge_test.gd" -- --no-update --no-inhalte
 ## Mit Bild (xvfb-run -a … --rendering-driver opengl3) kommt der Bildvergleich dazu: ohne Schnee ist jedes Bild gleich wie mit den
 ## Shadern ohne Schnee, und mit Schnee sieht eine Kamera ohne die Ebenen 128 und 1024 genau dasselbe wie ohne (höchstens 0,5 von 255).
-##   --nur 0|1|2: nur dieser Ort   --aus <ordner>: Bilder ablegen
+##   --nur 0|1|2: nur dieser Ort   --nur-bild: nur der Bildvergleich   --ohne-tausch: nur die Kameras vergleichen
+##   --aus <ordner>: Bilder ablegen
 ##   --alt <ordner>: dort liegende frühere Fassungen der Shader (<name>.gdshader) statt der ausgeschalteten von heute vergleichen
 ## Ende: «Schnee-Dinge-Test OK» oder «SCRIPT ERROR: …» (Exit-Code 0 / 1)
 
@@ -71,6 +72,11 @@ func _run() -> void:
 		await process_frame
 	dinge = load("res://scripts/schnee_dinge.gd").new()
 	dinge.main = main
+	if "--nur-bild" in OS.get_cmdline_user_args():
+		main.add_child(dinge)
+		await _bilder()
+		_ende()
+		return
 	var boden: Array = []
 	for i in range(200):
 		boden.append(main.ground_y(-30.0 + i * 0.3, 20.0 - i * 0.37))
@@ -162,6 +168,10 @@ func _run() -> void:
 	await process_frame
 	ok("Knoten weg: alles weg", _alle().is_empty())
 	_lage(Vector4.ZERO)
+	_ende()
+
+
+func _ende() -> void:
 	print("Schnee-Dinge-Test OK" if errs == 0 else "SCRIPT ERROR: Schnee-Dinge-Test: %d Fehler" % errs)
 	quit(0 if errs == 0 else 1)
 
@@ -170,8 +180,7 @@ func _run() -> void:
 func _foto(v: SubViewport) -> Image:
 	RenderingServer.render_loop_enabled = true
 	v.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	for i in range(3):
-		await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
 	var im: Image = null                                 # hellstes von vier (Zeichenfehler der Software-Grafik)
 	var hell := -1.0
 	for i in range(4):
@@ -230,6 +239,7 @@ func _bilder() -> void:
 		dinge.weg()
 		_lage(Vector4.ZERO)
 		if main.scene != ort[0]:
+			main.jahreszeiten.set_mode("sommer")                  # (Bergtal-Winter: dort liegt der Schnee schon für alle Kameras)
 			main.set_scene(ort[0])
 			await create_timer(8.0).timeout
 		main.set_hour(12.5)
@@ -249,24 +259,27 @@ func _bilder() -> void:
 		var fenster: int = main.view_cam.cull_mask
 		cam.cull_mask = fenster
 		var ohne := await _foto(vp)
-		var nochmals := await _foto(vp)
-		var rauschen := _anders(ohne, nochmals)
-		var merk := {}
-		for n in SHADER:                                      # dieselben Materialien mit den Shadern ohne Schnee
-			var sh := load("res://shaders/%s.gdshader" % n) as Shader
-			merk[sh] = sh.code
-			sh.code = FileAccess.get_file_as_string(alt.path_join(n + ".gdshader")) if alt != "" \
-					else sh.code.replace("schnee_deckung(CAMERA_VISIBLE_LAYERS)", "0.0")
-		var frueher := await _foto(vp)
-		for sh in merk:                                       # Gegenprobe: der Tausch der Shader wirkt wirklich
-			(sh as Shader).code = str(merk[sh]).replace("schnee_deckung(CAMERA_VISIBLE_LAYERS)", "1.0")
-		var gegen := _anders(ohne, await _foto(vp))
-		ok("%s: Gegenprobe, eingeschaltete Shader ändern das Bild (%.2f)" % [ort[0], gegen[0]], gegen[0] > 0.3)
-		for sh in merk:
-			(sh as Shader).code = merk[sh]
-		var d := _anders(ohne, frueher)
-		ok("%s: ohne Schnee wie früher, Abweichung %.3f, grösste %d (Rauschen %.3f / %d)%s" % [ort[0], d[0], d[1], rauschen[0], rauschen[1],
-				" gegen frühere Shader" if alt != "" else ""], d[0] <= 0.5)
+		var frueher := ohne
+		var d: Array = []
+		if not "--ohne-tausch" in a:
+			var nochmals := await _foto(vp)
+			var rauschen := _anders(ohne, nochmals)
+			var merk := {}
+			for n in SHADER:                                      # dieselben Materialien mit den Shadern ohne Schnee
+				var sh := load("res://shaders/%s.gdshader" % n) as Shader
+				merk[sh] = sh.code
+				sh.code = FileAccess.get_file_as_string(alt.path_join(n + ".gdshader")) if alt != "" \
+						else sh.code.replace("schnee_deckung(CAMERA_VISIBLE_LAYERS)", "0.0")
+			frueher = await _foto(vp)
+			for sh in merk:                                       # Gegenprobe: der Tausch der Shader wirkt wirklich
+				(sh as Shader).code = str(merk[sh]).replace("schnee_deckung(CAMERA_VISIBLE_LAYERS)", "1.0")
+			var gegen := _anders(ohne, await _foto(vp))
+			ok("%s: Gegenprobe, eingeschaltete Shader ändern das Bild (%.2f)" % [ort[0], gegen[0]], gegen[0] > 0.3)
+			for sh in merk:
+				(sh as Shader).code = merk[sh]
+			d = _anders(ohne, frueher)
+			ok("%s: ohne Schnee wie früher, Abweichung %.3f, grösste %d (Rauschen %.3f / %d)%s" % [ort[0], d[0], d[1], rauschen[0], rauschen[1],
+					" gegen frühere Shader" if alt != "" else ""], d[0] <= 0.5)
 		cam.cull_mask = fenster & ~1152
 		var kam_ohne := await _foto(vp)
 		var kopf: SubViewport = main.vps[0]
@@ -291,5 +304,3 @@ func _bilder() -> void:
 		paused = false
 	dinge.weg()
 	_lage(Vector4.ZERO)
-	main.set_scene("camping")
-	await create_timer(2.0).timeout
