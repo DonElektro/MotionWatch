@@ -1,11 +1,11 @@
-Zeit: 31.12. 11:34
+Zeit: 31.12. 11:47
 Teil: Sim 3.156.0 und MoveEye 5.48.1
 Ampel: 🟡
 Prozent: 85
 Macht gerade: Sim 3.155.0 samt Radio ist veröffentlicht, Sim 3.156.0 und MoveEye 5.48.1 warten auf die Prüfung
 Fertig: Sim 3.156.0 31.12. 11:30–14:00, MoveEye 5.48.1 31.12. 13:00–17:00, hängt an der Schlange auf GitHub
 Assistenten: 0
-Wartet auf Besitzer: im Haupt-Chat entscheiden: Not-Aus der Servos mit dem Kanex, 1 Min.
+Wartet auf Besitzer: nichts
 Problem: MoveEye: Kopf bleibt nach ganz kurzer Sichtung manchmal weggedreht, Korrektur ist gebaut und kommt als 5.48.1
 Modell: Opus 5.6
 Modus: Auto
