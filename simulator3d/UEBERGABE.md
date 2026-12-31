@@ -1,10 +1,10 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 31.12.2026 · Version **3.156.0** · MoveEye **5.47.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 31.12.2026 · Version **3.157.0** · MoveEye **5.47.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
-## NEU, noch ohne Nummer (wip-sim-maschinen, 31.12.2026; Nr. sim-74): Maschinen und Geräte
+## NEU 3.157.0 (real-sim-31570, 31.12.2026; Nr. sim-74): Maschinen und Geräte
 - `maschinen.gd`: 16 selbst gebaute Geräte (Balkenmäher, Heureihe, Transporter, Bandrechen, Milchkannen, Weidezaun-Gerät, Spaltbock, Motorsäge, Rückewagen, Leiterwagen, Auffahrkeile,
   Kanister, Roller, Schneefräse, Schneeschaufeln, Schlitten) mit dem Baukasten `haeuser_netz.gd`, je ein feines und ein einfaches Netz. Nur Kulisse.
 - `maschinen_orte.gd`: wo sie stehen (`ORTE`, je Ort wenige), passend zur Jahreszeit («heu», «schnee», «trocken»), mit Hindernis und Zwilling im Wärmebild. Prüfläufe von MoveEye (Flora «alt»): nichts davon.

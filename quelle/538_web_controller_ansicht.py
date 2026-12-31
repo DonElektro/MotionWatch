@@ -406,7 +406,7 @@ body.pv-on #toast{z-index:205;bottom:calc(max(10px,env(safe-area-inset-bottom,0p
   window.mwPadAsk = e => {
     const nm = String((e && e.gamepad && e.gamepad.id) || "").replace(/\(.*?\)/g, "").trim().slice(0, 40);
     if (PV.open) { toastT("🎮 " + T("Controller connected") + (nm ? ": " + nm : "")); return true; }
-    if (!handy() || P.ask === false) return false;
+    if (!handy() || P.ask === false || (window.SIMV && window.SIMV.open)) return false;      // the Sim-Ansicht (639zt) plays with it right away
     ASK.textContent = ""; ASK.appendChild(E("span", "", "🎮 " + T("Controller connected") + (nm ? ": " + nm : "") + " – " + T("Open the controller view?")));
     const b1 = E("button", "", T("Open")), b2 = E("button", "sec", T("Not now")), b3 = E("button", "sec", T("Don't ask again"));
     [b1, b2, b3].forEach(b => { b.type = "button"; });

@@ -3,7 +3,7 @@
 #@ Einstieg: kopf_may(), kopf_track_blocked(), kopf_game_hand()
 #@ Überschreibt: light_alarm (070)
 #@ Startet: –
-#@ Tests: kopf_deter_selftest
+#@ Tests: kopf_deter_selftest, werkzeuge/kopf_heimweg_test.py, werkzeuge/nachtstart_test.py
 #@ Entscheide: –
 # ----------------------------------------------------------------------------
 # 2.98.30 (Wunsch Besitzer): the pan / tilt head moves by itself - but always only ONE mover at a time. Who may move it:
@@ -30,7 +30,7 @@ for _k, _v in {"kopf_on": True, "kopf_round": True, "kopf_round_dwell": 8.0, "ko
     DEFAULTS.setdefault(_k, _v)
 KOPF = {"started": False, "home": None, "home_t": 0.0, "home_pos": None, "back": None, "alarm": None, "turn_req": None,
         "turn_t": 0.0, "glance": "", "glance_next": 0.0, "glance_last": None, "round_on": False, "tamper": False,
-        "armed_was": None, "noise_was": False, "noise_log": 0.0, "track_was": False, "wl_n": 0, "wild_photo_t": 0.0,
+        "armed_was": None, "noise_was": False, "noise_log": 0.0, "track_was": False, "track_seen": False, "wl_n": 0, "wild_photo_t": 0.0,
         "wild_photos": 0, "status": "", "val_cool": {}, "save_why": ""}
 KOPF_PRIO = ("manual", "follow", "alarm", "walktest", "glance", "round", "park")   # «follow» = «🎒 Folge mir» (639zzzzzzzzzzzzzzf)
 KOPF_CLAIM_HOOKS = []   # fn() -> name of a mover in KOPF_PRIO that holds the head now, or "" (list instead of a wrapper of kopf_claims)
@@ -412,8 +412,12 @@ def _kopf_tick():
     if hpt:
         KOPF["home"] = (round(hpt[0], 1), round(hpt[1], 1))
     # ---- following started (410): remember where to come back ----
-    if tracking and not KOPF["track_was"] and not KOPF["back"] and KOPF["home"] and not KOPF["round_on"]:
-        KOPF["back"] = {"pos": KOPF["home"], "since": 0.0, "why": "after following"}
+    # (31.12.2026: also when it lasted less than the 0.25 s between two looks - the head stayed turned away and that place became «home»)
+    seen = KOPF["track_seen"]; KOPF["track_seen"] = False
+    if seen and not tracking and KOPF["back"]:
+        KOPF["back"]["since"] = now                      # followed again for a moment: wait anew
+    if (tracking and not KOPF["track_was"] or seen and not manual_active()) and not KOPF["back"] and KOPF["home"] and not KOPF["round_on"]:
+        KOPF["back"] = {"pos": KOPF["home"], "since": 0.0 if tracking else now, "why": "after following"}
     KOPF["track_was"] = tracking
     # ---- walk test: where the walker was lost ----
     _kopf_walk_tick(now)
@@ -455,11 +459,15 @@ def _kopf_tick():
                 KOPF["back"] = None
                 log_event("servo", f"Back to the home position ({bk['why']}): pan {p[0]:.0f} % / tilt {p[1]:.0f} %")
                 KOPF["alarm"] = {"t": time.time(), "why": "back"}       # holds the rank while driving
+                there = False
                 try:
-                    kopf_move(p[0], p[1], "alarm")
+                    there = kopf_move(p[0], p[1], "alarm")
                 finally:
                     KOPF["alarm"] = None
-                KOPF["home"] = (round(float(CFG["pan"]), 1), round(float(CFG["tilt"]), 1)); KOPF["home_t"] = time.time()
+                if not there and not KOPF["back"] and (STATE.get("tracking") or KOPF["track_seen"]) and not servo_hold():
+                    KOPF["back"] = dict(bk, since=time.time())       # following turned the head away on the way home: home stays home, once more later
+                else:
+                    KOPF["home"] = (round(float(CFG["pan"]), 1), round(float(CFG["tilt"]), 1)); KOPF["home_t"] = time.time()
     # ---- quick look at the valuables ----
     _kopf_glance_tick(now)
     own = kopf_owner()

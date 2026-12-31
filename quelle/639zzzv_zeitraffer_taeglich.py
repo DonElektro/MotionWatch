@@ -169,7 +169,7 @@ def tld_tick(now=None):
     if TLD["night"] == night:
         return "done tonight"
     days = tld_days(now)
-    pdays = pnr_tl_days(now)                              # 639zzzzzzzzzzzzzf: the panorama / 360° timelapse too
+    pdays = pnr_tl_days(now) if "pnr_tl_days" in globals() else []                              # 639zzzzzzzzzzzzzf: the panorama / 360° timelapse too
     if not days and not pdays:
         TLD["night"] = night
         return "nothing to do"

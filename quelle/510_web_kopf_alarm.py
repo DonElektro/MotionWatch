@@ -723,7 +723,7 @@ KEEP_JS = r"""function keepStream(img, opt) {
       const a = now();
       const r = await fetch(snap + (snap.indexOf("?") < 0 ? "?" : "&") + "r=" + a, {cache: "no-store", signal: sig});
       if (g !== gen) return;
-      if (r.ok) { const b = await r.blob(); if (g !== gen) return;
+      if (r.ok) { const b = await r.blob(); if (g !== gen) return; if (opt.onresp) opt.onresp(r);   // (what else the answer says: 639…yc)
         if (b.size) { const u = URL.createObjectURL(b), old = cur; cur = u; img.src = u; if (old && old.startsWith("blob:")) setTimeout(() => URL.revokeObjectURL(old), 3000); got(); } }
       else if (r.status !== 503) throw new Error("http " + r.status);   // 503 = no picture yet: keep asking, the watchdog decides
       await new Promise(res => setTimeout(res, Math.max(60, (r.ok ? every : 1000) - (now() - a))));

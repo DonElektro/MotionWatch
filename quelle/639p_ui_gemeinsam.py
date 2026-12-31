@@ -1402,6 +1402,68 @@ false
 },
 "neu_punkte":{
 "moveeye":{
+"5.49.0":{
+"punkte":[
+{
+"id":"menueseiten",
+"ziel":{
+"seite":"/settings"
+},
+"name":{
+"de":"Einstellungen kürzer, Livebild daneben",
+"en":"Shorter settings, live picture alongside",
+"fr":"Réglages plus courts, image en direct à côté",
+"it":"Impostazioni più corte, immagine dal vivo accanto",
+"rm":"Parameters pli curts, maletg live dasperas"
+},
+"text":{
+"de":"Das Wichtige steht zuoberst, der Rest hat eigene Seiten mit «‹ Zurück». Auf dem Tablet läuft das Livebild daneben mit. Der Kopf kommt nach dem Folgen immer an seinen Platz zurück.",
+"en":"The important things are at the top, the rest has its own pages with «‹ Back». On a tablet the live picture runs alongside. After following, the head always returns to its place.",
+"fr":"L’essentiel est tout en haut, le reste a ses propres pages avec «‹ Retour». Sur une tablette, l’image en direct reste visible à côté. Après avoir suivi quelqu’un, la tête revient toujours à sa place.",
+"it":"Le cose importanti sono in alto, il resto ha pagine proprie con «‹ Indietro». Sul tablet l’immagine dal vivo resta visibile accanto. Dopo aver seguito qualcuno, la testa torna sempre al suo posto.",
+"rm":"L’impurtant è sisum, il rest ha atgnas paginas cun «‹ Enavos». Sin il tablet curra il maletg live dasperas. Suenter avair suandà insatgi tuorna il chau adina a ses lieu."
+},
+"link":{
+"de":"Zu den Einstellungen ›",
+"en":"To the settings ›",
+"fr":"Vers les réglages ›",
+"it":"Alle impostazioni ›",
+"rm":"Tar ils parameters ›"
+}
+}
+]
+},
+"5.48.0":{
+"punkte":[
+{
+"id":"simspielen",
+"ziel":{
+"seite":"/"
+},
+"name":{
+"de":"Spielen auf der Live-Seite, auch mit Controller",
+"en":"Playing on the live page, also with a controller",
+"fr":"Jouer sur la page live, aussi avec une manette",
+"it":"Giocare nella pagina live, anche con un controller",
+"rm":"Giugar sin la pagina live, er cun in controller"
+},
+"text":{
+"de":"«Spielen» zeigt alle Spiele und Geschichten des Simulators, das Bild wird gross. Ein Controller geht am Handy, am Tablet oder direkt am Pi. «Über MoveEye» und die Homepage sind nachgeführt.",
+"en":"«Play» shows all games and stories of the simulator, and the picture gets big. A controller works on the phone, the tablet or right on the Pi. «About MoveEye» and the homepage are up to date.",
+"fr":"«Jouer» montre tous les jeux et histoires du simulateur, et l’image s’agrandit. Une manette marche sur le téléphone, la tablette ou directement sur le Pi. «À propos de MoveEye» et la page d’accueil sont à jour.",
+"it":"«Gioca» mostra tutti i giochi e le storie del simulatore e l’immagine diventa grande. Un controller funziona sul telefono, sul tablet o direttamente sul Pi. «Informazioni su MoveEye» e la homepage sono aggiornate.",
+"rm":"«Giugar» mussa tut ils gieus e las istorgias dal simulatur ed il maletg vegn grond. In controller va vi dal telefonin, vi dal tablet u directamain vi dal Pi. «Davart MoveEye» e la homepage èn actualisads."
+},
+"link":{
+"de":"Zur Live-Seite ›",
+"en":"To the live page ›",
+"fr":"Vers la page live ›",
+"it":"Alla pagina live ›",
+"rm":"Tar la pagina live ›"
+}
+}
+]
+},
 "5.47.0":{
 "punkte":[
 {

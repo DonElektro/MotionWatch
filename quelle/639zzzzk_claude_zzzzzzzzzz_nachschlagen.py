@@ -12,7 +12,7 @@
 #  Wissensdatei  «MoveEye-Wissen», Markdown in Kapiteln («## …», Abschnitte «### …»). Erzeugt ZUR LAUFZEIT aus den Daten der laufenden
 #                Version (Entscheid: robuster als eine Datei beim Bauen – braucht keine Entwickler-Kopie, keine Datei in der ZIP, passt
 #                immer genau zur Version; einmal pro Prozess beim ersten Nachschlagen, danach im Speicher). Nichts von Hand gepflegt:
-#                  Funktionen       Liste «Alle … Funktionen» der Gästeseite (AFG / AFF in INFO_HTML_GZ, Teil 620)
+#                  Funktionen       Liste «Alle … Funktionen» der Gästeseite (AFG / AFF in INFO_HTML_GZ, Teil 620 + fl_liste(), Teil 639zzzzeb)
 #                  Menüs Webseite   Leiste und Mehr (_cci_menus, Teil 639zzzzk_claude_z_regeln: NAV_ITEMS, MORE_PAGE, MORE_GROUPS);
 #                                   Einstellungen und Unterseiten aus MS_PAGES (639zzzg, = ui_gemeinsam.json «einstellungen») mit den
 #                                   Karten, ihren Beschreibungen und den Einstellungen (TOGGLES / SLIDERS / TEXTS, MZ_ITEMS, Schlüssel)
@@ -109,6 +109,8 @@ def _ckn_features():
         i = h.find("const %s = " % name)
         return json.JSONDecoder().raw_decode(h[i + len("const %s = " % name):])[0] if i >= 0 else []
     groups, feats = arr("AFG"), arr("AFF")
+    if "fl_liste" in globals():                                # 639zzzzeb: what came since the list was packed
+        feats = fl_liste(feats)
     out = ["Alle %d Funktionen, die MoveEye heute schon kann (Liste «Alle Funktionen» der Gästeseite /info/, nach Bereichen). «neu» = neu "
            "in den letzten Versionen." % len(feats)]
     for g in groups:

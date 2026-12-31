@@ -289,6 +289,9 @@ def lauf(br, a, pruef, geheim):
     pg.evaluate("""() => fetch('/api/users', {method: 'POST', headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({action: 'update', name: 'Testkind', perms: ['settings'], lang: 'de'})}).then(r => r.json())""")
     pruef(holen(a.port, "/api/state", "Testkind", USER_PW1)[0] == 200, "Benutzer meldet sich mit seinem Passwort an")
+    # 31.12.2026 (moveeye-9): «Person hinzufügen» ist eine eigene Seite, die auch das Neuzeichnen der Liste übersteht; «‹ Zurück» führt zur Liste
+    pruef(pg.evaluate("() => MWFX.levels() === 1 && !!document.querySelector('#ms-page .us-new.sg-on')") and pg.is_visible("#us-name"), "«Person hinzufügen» bleibt offen, wenn sich die Liste neu zeichnet")
+    pg.click("#ms-back"); pg.wait_for_timeout(500)
     pg.once("dialog", lambda d: d.accept(USER_PW2))
     weg(pg)
     pg.evaluate("() => { document.querySelector('#users-box .us-card[data-u=\"Testkind\"]').open = true; }"); pg.wait_for_timeout(300)
