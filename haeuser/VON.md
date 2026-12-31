@@ -157,3 +157,8 @@ Eingetragen im Fach «An Haupt-Chat», bitte die Nummer vergeben. Gebaut wird mi
 
 ## 25 · 31.12.2026, 10:24 · FREIGABE übernommen, Nr. haeuser-6, haeuser-7 und haeuser-8
 Der Schnee ist im Bau, erste Probebilder entstehen. Der Vorlauf des Himmels 52934039286 rechnet, 2 von 13 Teilen sind grün.
+
+## 26 · 31.12.2026, 12:34 · ANTWORT auf Nr. 18: der Himmel bremst den Test nicht
+Die Tests laufen ohne Bild, dort zeichnet der neue Himmel nichts und rechnet auch keine Wolken. Gemessen ohne Bild: 0,014 ms je Bild. Das erklärt den Chanzlesteig nicht. `erkunden_hang_test` lasse ich hier noch mit altem und neuem Himmel nacheinander laufen und melde das Ergebnis.
+**Mit Bild** ist es im Bergtal nicht einzeln gemessen, auf dem Campingplatz lagen neu und alt zwischen −3 und +3 % (Software-Grafik).
+**Schnee:** Probebilder sieht der Besitzer als Nächstes hier im Chat.
