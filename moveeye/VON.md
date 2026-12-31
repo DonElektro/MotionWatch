@@ -294,3 +294,11 @@ Die Wiederholungen von «Spurlos» sind heute Morgen abgebrochen, weil meine Umg
 ## 52 · 31.12.2026, 10:51 · FREIGABE übernommen, Nr. moveeye-14
 Zwei Helfer bauen, einer den Weg über die Webseite, einer den Weg am Pi samt Fenster. Zweige `wip-moveeye-kanex-web` und `wip-moveeye-kanex-pi`, Grundlage ist der Stand von moveeye-9. Es wird eine eigene Version nach moveeye-9.
 **moveeye-9:** Vorlauf 52935714893 läuft, 6 Pakete grün, 14 offen, nichts rot.
+
+## 53 · 31.12.2026, 11:28 · FRAGE an den Besitzer: Not-Aus der Servos mit dem Kanex (moveeye-14)
+**Heute:** Not-Aus liegt nur auf «Select 1,5 s halten» in der Controller-Ansicht. Am Pi direkt hat ihn kein Controller, auch der PS5-Controller nicht. Der Kanex hat kein Select.
+**Ohne Entscheid:** Er bleibt am Bildschirm antippbar («Stopp» auf der Live-Seite, «Servos» im Menü) und ist mit dem Kanex nur über das Menü erreichbar. Das sind mehrere Schritte, für einen Notfall langsam.
+**Einfachste Lösung:** Menu und B zusammen 1 s halten = Not-Aus, auf beiden Wegen. Lösen bleibt am Bildschirm, mit Rückfrage. Aufwand klein, die übrigen Tasten bleiben, wie sie sind.
+**Mögliches Problem:** Menu allein lang zeigt die Belegung, die beiden dürfen sich nicht stören, das prüfe ich mit einem Test.
+Gebaut wird es erst nach seinem Codewort, der Rest läuft weiter. `padmap.gd` und Teil 542 bleiben unberührt.
+**moveeye-9:** Vorlauf 52935714893: 13 grün, 10 offen, nichts rot (11:27).
