@@ -27,6 +27,9 @@ void fragment() {
 	n = normalize(n + vec3(0.0, 1e-9, 0.0));
 	n *= dot(n, w - CAMERA_POSITION_WORLD) > 0.0 ? -1.0 : 1.0;                 // zum Auge hin
 	float hang = smoothstep(-0.15, 0.75, dot(n, normalize(vec3(sonne_dir.x, 0.12, sonne_dir.z))));
+	// weit weg ist die Tiefe zu ungenau für die Neigung: dort leuchtet, was der Sonne gegenüber liegt
+	float fern = smoothstep(0.0, 0.9, 0.35 - dot(normalize(w.xz - CAMERA_POSITION_WORLD.xz + vec2(1e-3)), normalize(sonne_dir.xz + vec2(1e-5))));
+	hang = mix(hang, fern, smoothstep(450.0, 900.0, len));
 	float a = smoothstep(unten, oben, w.y) * hang * exp(-len * dunst) * kraft;
 	a *= z > 0.0000008 ? smoothstep(60.0, 200.0, len) : 0.0;                    // nicht auf den Himmel, nicht auf nahe Bäume
 	ALBEDO = farbe * a;

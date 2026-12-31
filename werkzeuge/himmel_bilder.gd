@@ -214,6 +214,10 @@ func _messen(name: String, n: int) -> void:
 func _vergleich(name: String) -> void:
 	var werte := []
 	var kopf: SubViewport = main.vps[0]
+	main.inhalte.mode = "aus"                    # ohne Foto-Himmel vergleichen (nicht gespeichert)
+	main.inhalte._update_sky()
+	main._update_sky()
+	await wait(1.0)
 	paused = true
 	for neu in [false, true, false]:
 		OS.set_environment("MW_HIMMEL", "" if neu else "alt")

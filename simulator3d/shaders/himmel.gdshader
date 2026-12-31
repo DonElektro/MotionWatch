@@ -79,7 +79,7 @@ vec4 reihe(float ang, float y, float tb, float gr, float art, float da, float k,
 		u += u < -1.5707963 ? 6.2831853 : 0.0;
 		float x = (u + weg * tb / 1200.0) / (gr * 4.0) + k * 0.37 + float(i) * 0.53;
 		float yb = y - tb * (1.0 + 0.1 * sin(x * 1.9 + k * 2.3) + 0.03 * sin(x * 8.7));
-		float v = 0.08 + yb / gr;
+		float v = 0.08 + yb / (art > 1.5 ? gr * 1.55 : gr);          // Türme: hoch statt breit
 		if (v < 0.03 || v > 0.95) {
 			continue;
 		}
@@ -174,7 +174,7 @@ void fragment() {
 					continue;
 				}
 				float art = bank > 0.5 ? (k == 1 || k == 3 ? 0.0 : 1.0) : 0.0;
-				vec4 r = reihe(ang, y, tb, gr, art, menge, float(k), rho, L);
+				vec4 r = reihe(ang, y, tb, gr, art, k == 0 ? menge * 0.8 : menge, float(k), rho, L);
 				float fern = k == 0 ? 0.05 : (k == 1 ? 0.14 : (k == 2 ? 0.32 : 0.58));   // Dunst der Ferne
 				r.rgb = mix(r.rgb, dunstfarbe * r.a, fern);
 				r *= (1.0 - decke) * (k == 0 ? 1.0 - smoothstep(0.68, 0.95, y) : 1.0);
@@ -201,10 +201,10 @@ void fragment() {
 				float band = 1.0 - smoothstep(0.25, 0.8, y + 0.12 * (t2.g - 0.5));
 				dc = mix(dc, dunstfarbe * vec3(0.92, 0.98, 1.05), band * 0.85 * tuerme);
 				if (y < 0.9) {
-					vec4 r = reihe(ang, y, 0.05, 0.86, 2.0, 0.7, 5.0, rho, L);
+					vec4 r = reihe(ang, y, 0.09, 0.52, 2.0, 0.85, 5.0, rho, L);
 					if (r.a > 0.003) {
 						vec3 rc = r.rgb / r.a;
-						float hoch = smoothstep(0.12, 0.7, y);
+						float hoch = smoothstep(0.1, 0.55, y);
 						float lum = dot(rc, vec3(0.3, 0.5, 0.2));
 						rc = mix(vec3(lum), rc, 0.6) * mix(0.4, 0.9, hoch) + blitz * vec3(0.7, 0.75, 1.0) * (0.3 + lum);
 						dc = mix(dc, rc, r.a * 0.97 * tuerme);
@@ -231,7 +231,7 @@ void fragment() {
 				dc = mix(dc, grau * decke_hell * 0.62 + blitz * 0.2, vs * schleier * 0.75);
 			}
 			// Regen und Schnee in der Luft: zum Horizont hin wird alles so grau wie die fernen Berge
-			dc = mix(dc, nebel_farbe, (1.0 - smoothstep(0.17, mix(0.52, 0.36, tuerme), y)) * 0.96);
+			dc = mix(dc, nebel_farbe, (1.0 - smoothstep(0.17, mix(0.52, 0.3, tuerme), y)) * 0.96);
 			col = mix(col, dc, decke * wolken_da);
 		}
 	}
