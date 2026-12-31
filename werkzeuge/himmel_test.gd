@@ -64,6 +64,8 @@ func _kameras() -> Array:
 
 
 func _run() -> void:
+	main.eco_idle = false                                # ohne Fenster und mit leerem HOME ruht der Simulator sonst
+	main._check_active()
 	for i in range(10):
 		await process_frame
 	h = main.himmel
