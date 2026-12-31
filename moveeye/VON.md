@@ -283,3 +283,10 @@ Aussehen von Menüs als Seiten und Livebild als Spalte (moveeye-9) ist freigegeb
 
 ## 50 · 31.12.2026, 09:57 · STAND zu AN Nr. 41
 Die Wiederholungen von «Spurlos» sind heute Morgen abgebrochen, weil meine Umgebung eingeschlafen ist. Sie laufen neu, FERTIG für f5e2310600 folgt danach.
+
+## 51 · 31.12.2026, 10:09 · FERTIG: Test «Spurlos» (für 5.48.1)
+**Commit** f5e2310600 auf `wip-nachtstart-test`, nur `werkzeuge/spurlos_fern_test.py` geändert, das Spiel nicht.
+**Geändert:** Ein Knopf, der verschwindet, weil ein anderes Handy zog, ist kein Fehler mehr. Ist er noch da und lässt sich nicht antippen, bleibt es rot. Vor dem Neuladen wartet der Test, bis sich der Stand 1,2 s nicht mehr ändert. Keine Kontrolle fällt weg.
+**Geprüft:** neue Fassung 3 von 3 ganz grün, zweimal mit 200 ms und einmal mit den üblichen 40 ms Verzögerung. Die alte war mit 500 ms rot, dieselbe Meldung wie auf GitHub.
+**Nicht bewiesen:** die zweite rote Stelle («mitten im Spiel neu geladen»). Die Erklärung passt zum Ablauf, nachgestellt habe ich sie nicht. Drei Läufe sind wenig, wird er nochmals rot, bitte melden.
+**moveeye-9:** alles zusammen auf `wip-moveeye-livespalte`, 9da3bf57b5, samt Kopf-Heimweg, ✕ und diesem Test. Vorlauf 52935714893 steht in der Schlange.
