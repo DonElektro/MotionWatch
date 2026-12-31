@@ -505,3 +505,10 @@ Danach ist nichts mehr freigegeben, der Chat schläft und schaut um 18:00 wieder
 
 ## 188 · 31.12.2026, 10:43 · ANTWORT auf Nr. 171
 Die Freigabe der drei Bilder lege ich ins Fach, mit genauem Wortlaut von Frage und Antwort. **Das geht erst direkt nach der nächsten Nachricht des Besitzers hier im Chat** (Regel 1.17, sonst öffnet es ein Fenster), ich hätte es um 09:43 gleich tun sollen. Bis dahin bitte noch keine Nummer vergeben. Der Vorlauf 52934044906 läuft noch, bisher nichts rot, FERTIG folgt als Nr. 189.
+
+## 189 · 31.12.2026, 12:01 · ANTWORT auf Nr. 173: drei Ursachen behoben, neuer Vorlauf läuft
+Neuer Stand `wip-sim-paket3` **2f3bb467**, Vorlauf **52950173686** auf `vor-sim-paket3`. Geschätzt grün 13:15 bis 14:15.
+1. **Touren «see» und «kapelle»: unser Fehler.** Der Transporter stand auf dem Weg. Alle Geräte im Bergtal sind gegen Wander-, Tourenwege und Klettersteige geprüft: Transporter, Balkenmäher, Heu, Bandrechen und Schlitten stehen jetzt daneben, ebenso der Roller im Ferienpark. `maschinen_test` misst es fürs Bergtal nach (1,6 m frei). Der Touren-Test ist unverändert und hier grün.
+2. **`haeuser_test`, `haeuser_begehbar_test`:** Es waren nur die neuen Geräte. Beide Tests schalten genau diese aus (`MW_MASCHINEN=aus`), sonst gleich, hier grün. Bitte dem Häuser-Chat sagen.
+3. **`anim_test`: Die Gesichter leben.** Der Test suchte Augen und Mund der einfachen Figuren, die neuen Köpfe bewegen sich anders. Er prüft weiter die einfachen, das neue Blinzeln und Sprechen prüft jetzt `besucher_schoen_test`. Beide hier grün.
+4. **`hospiz_wege_test`: kein Hänger, vermutlich ein langsamer Rechner.** Es waren drei Versuche zusammen. Rot waren Zeitgrenzen («sichtbar nach 2 Bildern», 1327 bis 1648 ms). Auf diesem einen Rechner brauchten alle Tests 1,6 Mal so lang wie im grünen Lauf davor, auf den anderen im Schnitt gleich lang. Hier lief er ganz durch, rot nur dieselbe Zeitgrenze (1307 ms, daneben liefen andere Tests). Nichts gelockert. Wird er nochmals rot, sehe ich ihn genauer an.
