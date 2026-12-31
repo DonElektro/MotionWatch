@@ -60,6 +60,8 @@ const SANFT := 1.0                     # m/s²: Loslassen - so sanft wird gebrem
 const ZUG_MAX := 300.0                 # N: mehr zieht / hält die Figur nicht
 const GEH_BESCHL := 0.8                # m/s²
 const DREH_GEHEN := 0.8                # rad/s
+const ABGRUND := [0.5, 1.0, 1.5]        # m voraus: so weit schaut die Figur draussen im Bergtal auf den Boden …
+const ABGRUND_STEIL := 1.2             # … fällt er steiler als das (m je m, rund 50°), bleibt sie stehen
 const KNICK_MAX := 1.31                # rad (75°): weiter dreht sich die Figur nicht gegen die Deichsel
 const K_LAENGS := 3000.0               # N/m: Gurt und Körper geben nach …
 const K_QUER := 3000.0
@@ -112,6 +114,7 @@ var tempo_grenze: float:               # km/h, Mitfahren
 	set(v):
 		p["v_fahrt"] = clampf(v, TEMPO_GRENZE[0], TEMPO_GRENZE[1])
 var tempo_deckel := INF                # km/h, mehr geht hier nicht (das Bergtal, hoehle_roboter.gd), beim Mitfahren und am Zugbügel
+var abgrund := false                   # draussen im Bergtal: vor ihr (rückwärts: hinter dem Wagen) geht es steil hinunter, sie bleibt stehen
 var blinker: int:                      # −1 links, 0 aus, +1 rechts (aus der Lenkung; beim Ziehen immer 0)
 	get:
 		return 0 if fahrt == null else int(fahrt.blinker())
@@ -760,6 +763,9 @@ func _figur_step(dt: float) -> void:
 		var hw := st.intersect_ray(_ray)
 		if not hw.is_empty() and (hw["normal"] as Vector3).y < 0.5:
 			vt = 0.0
+	abgrund = tempo_deckel < INF and absf(vt) > 0.01 and _abgrund(signf(vt))
+	if abgrund:
+		vt = 0.0
 	fig_v = move_toward(fig_v, vt, GEH_BESCHL * dt * (2.0 if absf(vt) < absf(fig_v) else 1.0))
 	fig_wz = move_toward(fig_wz, wt, 3.0 * dt)
 	fig_yaw = wrapf(fig_yaw + fig_wz * dt, -PI, PI)
@@ -776,6 +782,23 @@ func _figur_step(dt: float) -> void:
 			fig_pos.y += clampf(float(y) - fig_pos.y, -lim, lim)
 	if angekuppelt:
 		huefte_h = move_toward(huefte_h, kup_h(), 0.5 * dt)
+
+
+func _abgrund(r: float) -> bool:
+	"""fällt der Boden auf dem Weg vor ihr (r < 0: hinter dem Wagen) steil ab? Nur draussen gefragt, im Labor bleibt alles gleich"""
+	var x := _xf()
+	var hinten := -Vector3(x.basis.x.x, 0, x.basis.x.z).normalized()
+	var d := _vor() if r > 0.0 else hinten
+	var von := fig_pos if r > 0.0 else x * Vector3(-LAENGE * 0.5, h_lokal(0.0), 0)
+	var alt = _boden_unter(von, 0.6)
+	var weg := 0.0
+	for a in ABGRUND:
+		var y = _boden_unter(von + d * float(a), 1.5)
+		if y == null or (alt != null and float(alt) - float(y) > ABGRUND_STEIL * (float(a) - weg)):
+			return true
+		alt = y
+		weg = float(a)
+	return false
 
 
 func huefte() -> Vector3:
