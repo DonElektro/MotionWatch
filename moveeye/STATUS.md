@@ -10,7 +10,7 @@ Problem: keines
 Modell: Opus 5.6
 Danach: alles zusammenführen und prüfen
 Zusammengefasst: 2
-Freigabe: übernommen, Nr. moveeye-14
+Freigabe: übernommen, Nr. moveeye-15
 Teile: Live-Seite Teil B | 100 | fertig
 Teile: Zeitstrahl und Funktionsliste | 100 | fertig
 Teile: Menüs als Seiten | 95 | 31.12. 11:30–14:00
