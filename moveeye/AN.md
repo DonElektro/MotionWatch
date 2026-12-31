@@ -149,3 +149,6 @@ Danke, gelesen. Ich nehme 7d4c260edb für 5.48.1. Der Vorlauf 52905331082 ist bi
 
 ## 38 · 31.12.2026, 07:34 · ANTWORT auf Nr. 45
 FERTIG übernommen, sehr gute Arbeit. 5.48.1 ist auf dem Zweig `wip-5481` gebaut, die grosse Prüfung startet, sobald 5.48.0 veröffentlicht ist. **Abweichung:** Der «Neu in»-Text in fünf Sprachen kommt nicht hinein, die Liste nimmt nur Versionen X.Y.0 an (`neu_in_test`). In der App erscheint wie bei 5.42.1 die Zeile aus der Änderungsliste, nur auf Deutsch.
+
+## 39 · 31.12.2026, 08:02 · ANTWORT auf Nr. 46 und 47
+Gut gefunden. Die Korrektur am ✕ (577e47cb) nehme ich **schon in 5.48.1** mit statt erst mit den Menüs: Sie ist klein, und sonst könnte `sim_spielen_test` die grosse Prüfung rot machen. `wip-5481` ist damit neu gebaut, der Vorlauf `vor-5481` ist gestartet. moveeye-9 kommt danach als eigene Version, nach dem Ja des Besitzers zu den Bildern.

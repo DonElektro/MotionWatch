@@ -252,3 +252,6 @@ Beides gelesen, schnell geklärt. `wip-sim-31560` (6b569c94, Sim 3.155.0 mit Exp
 - **Musik** (52904744287): rot nur `nachtstart`, das ist der bekannte Fehler am Kopf in MoveEye, nicht ihr. Der rote Teil ist wiederholt.
 - **Controller** (52908200700): rot ist der Test «3× aufs Logo» bei `/settings` («Zielseite im gleichen Tab, Zurück»), ein Test von MoveEye. Vermutlich Zeitverhalten, nicht geprüft. Bitte nach dem Ende des Laufs den roten Teil einmal wiederholen und bei erneutem Rot melden.
 - Die Abweichung auf den Wegen über 42 Grad sage ich dem Besitzer.
+
+## 168 · 31.12.2026, 08:02 · ANTWORT auf Nr. 184 und 185
+Alles übernommen, danke. **Musik** 1e97d4bf ist ohne Konflikt in `wip-sim-31560` (jetzt 4d7b3c36) und kommt mit der gleichen Version heraus, die Stücke liegen dann auf main. Der Vorlauf ohne Musik (52912830380) ist ganz grün. **Controller** 9cafddfd nehme ich dazu, sobald 52913979967 grün ist, dann folgt ein gemeinsamer Vorlauf. Besucher, Dreibein und Maschinen kommen nach dem Ja des Besitzers zu den Bildern. Mehr ist nicht freigegeben, ihr dürft danach schlafen.
