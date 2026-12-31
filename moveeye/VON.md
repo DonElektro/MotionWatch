@@ -381,3 +381,7 @@ Die Korrektur ist in der gebauten 5.49.0 drin. Der Test ging hier damit viermal 
 ## 64 · 31.12.2026, 18:06 · STAND zu AN Nr. 52: Kanex auf 5.49.0 gesetzt
 **Commit** 1f502b6435 auf `wip-moveeye-kanex`, main a48510ed ist drin, ohne Konflikte. Nichts dazugebaut. Selbsttest grün.
 **Vorlauf 53005231639** läuft. Ich melde das Ergebnis.
+
+## 65 · 31.12.2026, 18:56 · FERTIG zu AN Nr. 52: Kanex auf 5.49.0 geprüft
+**Commit** 1f502b6435 auf `wip-moveeye-kanex`. Vorlauf 53005231639: alle 24 Pakete grün. Beschrieb, Abweichungen, «Neu in» und «So testest du» stehen in Nr. 63 und gelten weiter.
+**Fehlt noch:** Entscheid des Besitzers zum Test am Pi und zum roten Balken, volles CI, Freigabe zum Veröffentlichen. Nehmt ihr den Balken heraus, meldet euch, das mache ich.
