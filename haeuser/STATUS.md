@@ -1,9 +1,9 @@
-Zeit: 31.12. 12:59
+Zeit: 31.12. 16:36
 Teil: Schnee
 Ampel: 🟢
-Prozent: 55
-Macht gerade: Himmel FERTIG gemeldet, Schnee wird fertig gebaut
-Fertig: Schnee 31.12. 18:00–21:00, Unsicherheit gross
+Prozent: 75
+Macht gerade: Schnee, letzte Messungen und Tests
+Fertig: Schnee 31.12. 19:00–22:00, Unsicherheit mittel
 Assistenten: 1
 Wartet auf Besitzer: –
 Problem: keines
