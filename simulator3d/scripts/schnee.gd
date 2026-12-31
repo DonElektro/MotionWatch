@@ -6,13 +6,16 @@ extends Node3D
 ## Karte: 128 × 128 Punkte alle 0,5 m rund um die Figur (sonst um die Kamera), umlaufend; beim Gehen kommen nur neue Reihen dazu.
 ## Je Punkt: Boden, Anteil der offenen Tiefe (höchstens 12 cm), Verwehung an Wänden, Hecken und in Mulden (zusammen höchstens
 ## 45 cm), Schatten am Fuss. Spuren: zweite Karte, 512 × 512 Punkte zu 5 cm, dazu die letzten Abdrücke zum Neuzeichnen.
+## Leichte Fassung (quality.gd lite: Pi, Handy, Browser, schwache PCs): kleineres Netz bis 12 m, 900 Flocken, ohne Glitzern und ohne
+## Rand an den Spuren (vom Besitzer so bestätigt).
 ## Aus (alles wie früher): --quality, MW_SCHNEE=alt, laufender Testlauf oder Prüfstand.
 ## Test: werkzeuge/schnee_test.gd, Bilder: werkzeuge/schnee_bilder.gd
 
 const Natur = preload("res://scripts/grafik_natur.gd")
 const Wetter = preload("res://scripts/wetter.gd")
 const Hang = preload("res://scripts/erkunden_hang.gd")
-const N := 128
+const Anim = preload("res://scripts/anim_mensch.gd")
+const Quality = preload("res://scripts/quality.gd")
 const ZELLE := 0.5
 const OFFEN := 0.12                    # m: höchste Tiefe auf offener Fläche
 const HOECHST := 0.45                  # m: höchste Tiefe überhaupt (Knie)
@@ -21,14 +24,18 @@ const WEG_K := 0.25                    # auf Wegen und Strassen: höchstens 3 cm
 const STEIL_A := 0.6                   # Steigung: ab hier wird es weniger, ab STEIL_B (gut 40°) nichts mehr
 const STEIL_B := 0.85
 const GROB := 2.0                      # m: Raster für Mulden, Hang, Wasser
-const SPUR_N := 512
 const SPUR_M := 25.6
+# Fassungen: Punkte der Karte je Seite, Reichweite m, Auslauf m, Netz aussen, feines Netz, Punkte der Spurkarte, Flocken, Körner beim Schneefegen
+const LEICHT := {"n": 64, "weit": 12.0, "auslauf": 4.0, "aussen": 49, "innen": 0, "spur": 256, "flocken": 760, "koerner": 140}
+const NORMAL := {"n": 128, "weit": 30.0, "auslauf": 8.0, "aussen": 129, "innen": 161, "spur": 512, "flocken": 4000, "koerner": 800}
+const HOCH := {"n": 128, "weit": 30.0, "auslauf": 8.0, "aussen": 129, "innen": 201, "spur": 512, "flocken": 8000, "koerner": 1600}
+const VOLL := 100.0                    # Schneefall-Uhr: nach so viel ist eine Spur wieder zugeschneit ...
+const VOLL_S := 600.0                  # ... bei mittlerem Schneefall (8 mm/h) nach 10 Minuten, bei stärkerem schneller
 const SPUR_MAX := 1500
 const INNEN := 0.05                    # m: Maschen des feinen Netzes, gleich wie die Spurkarte
-const INNEN_N := 201
 const BUDGET_US := 3000                # höchstens so lange je Bild an der Karte rechnen
-const KASTEN := [Vector3(5, 4.5, 5), Vector3(14, 10, 14), Vector3(36, 18, 36)]
-const FLOCKEN := 4000                  # Vierecke (Normal)
+const KASTEN := [Vector3(5, 4.5, 5), Vector3(14, 10, 14), Vector3(36, 18, 36), Vector3(26, 1, 26)]
+const KASTEN_LEICHT := [Vector3(4, 3.6, 4), Vector3(9, 7, 9), Vector3(22, 12, 22), Vector3(14, 1, 14)]
 const DINGE := "res://scripts/schnee_dinge.gd"
 
 var main
@@ -40,6 +47,18 @@ var _an := false
 var _t := 0.0
 var _key := ""
 var _rausch := FastNoiseLite.new()
+var _f: Dictionary = NORMAL           # die Fassung, die gerade gebaut ist
+var N: int = 128
+var SPUR_N: int = 512
+var fegen := 0.0                       # Schneefegen 0 … 1 (Wind ab etwa 20 km/h über losem Schnee)
+var _fegen_weg := 0.0
+var _fuell := 0.0                      # Schneefall-Uhr
+var _kopf_r := Vector2(1.5, 2.6)       # MoveEye: so weit bleibt es frei (fährt der Mover, weniger)
+var _rad_t := 0.0
+var _rad := {}                         # wer -> letzter Ort (Fahrspuren, Schritte ohne anim_spuren)
+var _haeuser: Array = []               # Hindernisse, die Häuser sind
+var _innenraeume: Array = []           # [Mitte, halbe Grösse, Drehung]: begehbare Häuser
+var _tueren: Array = []                # [Mitte, nach aussen, halbe Breite]
 var _k := PackedFloat32Array()         # Karte, umlaufend, 4 Zahlen je Punkt
 var _mitte := Vector2i.ZERO            # Zelle in der Mitte der geladenen Karte
 var _da := false
@@ -62,12 +81,11 @@ var _mats: Array = []
 var _spur: Image
 var _spur_tex: ImageTexture
 var _spur_mitte := Vector2i.ZERO       # in Punkten zu 5 cm
-var _abdruecke: Array = []             # [Ort, Richtung, Pfote, Tiefe, von]
+var _abdruecke: Array = []             # [Ort, Richtung, Art (0 Fuss, 1 Pfote, 2 Rad), Tiefe, von, Schneefall-Uhr]
 var _spur_neu := false
-var _letzter := {}                     # Fuss (Seite) -> Ort: die Furche im tiefen Schnee
 var _fl: MeshInstance3D
 var _fl_mat: ShaderMaterial
-var _fl_weg := [Vector3.ZERO, Vector3.ZERO, Vector3.ZERO]
+var _fl_weg := [Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO]
 var _fl_zeit := 0.0
 var _alt_mat: ShaderMaterial
 var _alt_vorher: Material = null
@@ -100,16 +118,26 @@ func _process(dt: float) -> void:
 	if not _an:
 		return
 	_karte()
+	_uhr(dt)
+	_rad_t -= dt
+	if _rad_t <= 0.0 and _da:
+		_rad_t = 0.1
+		_fahrspuren()
 	_spuren_tick()
 	_flocken(dt)
 	if _da and _aussen != null:
 		var c := _kamera()
+		var kopf: Vector3 = main.head.global_position
 		var zur: Vector3 = main.sun.global_transform.basis.z.normalized()
 		var hell := clampf(float(main.sun.light_energy), 0.55, 1.0) if main.sun.visible else 0.4
 		for m in _mats:
 			m.set_shader_parameter("auge", c)
 			m.set_shader_parameter("sonne", zur)
 			m.set_shader_parameter("form", hell)
+			m.set_shader_parameter("kopf", Vector4(kopf.x, kopf.z, _kopf_r.x, _kopf_r.y))
+			m.set_shader_parameter("fuell", fposmod(_fuell, 256.0))
+			m.set_shader_parameter("fegen", fegen)
+			m.set_shader_parameter("fegen_weg", _fegen_weg)
 
 
 func _exit_tree() -> void:
@@ -146,19 +174,26 @@ func _lage() -> void:
 			offen = 0.0
 		verweh = smoothstep(0.0, 0.08, offen) * lerpf(0.9, 1.15, smoothstep(12.0, 50.0, cm))
 	var neu := a and (offen > 0.005 or fall)
-	RenderingServer.global_shader_parameter_set("schnee_lage", Vector4(deckung, offen, 0.0, 1.0) if neu else Vector4.ZERO)
+	RenderingServer.global_shader_parameter_set("schnee_lage", Vector4(deckung, offen, _glitzern(), 1.0) if neu else Vector4.ZERO)
 	if neu != _an:
 		_an = neu
 		if not neu:
 			_aus()
 	if not _an:
 		return
+	var fs: Dictionary = LEICHT if Quality.lite() else (HOCH if str(main.get("grafik_mode")) in ["hoch", "ultra"] else NORMAL)
+	if not is_same(fs, _f) or _spur_n_falsch():
+		_fassung(fs)
+	fegen = smoothstep(17.0, 40.0, float(main.wind) * float(main.gust())) * smoothstep(0.02, 0.05, offen) * (1.0 if float(main.ambient) < 1.0 else 0.0)
+	if str(main.weather) == "rain":
+		fegen = 0.0
 	var key := "%s|%d|%s" % [main.scene, main.obstacles.size(), str(b.get("season")) if b != null else ""]
 	if key != _key:
 		if key.get_slice("|", 0) != _key.get_slice("|", 0):
 			_da = false
 			_abdruecke.clear()
 			_spur = null
+			_rad.clear()
 		_key = key
 		_bt = b
 		_welt_neu()
@@ -170,7 +205,8 @@ func _lage() -> void:
 		_bauen()
 	if _aussen != null:
 		_aussen.visible = da and _da
-		_innen.visible = da and _da
+		if _innen != null:
+			_innen.visible = da and _da
 		for m in _mats:
 			m.set_shader_parameter("verweh", verweh)
 			m.set_shader_parameter("ton", Vector3(0.97, 0.975, 0.985).lerp(Vector3(1.09, 1.08, 1.06), float(main.sun_behind_hills())) if b != null else (Vector3(0.95, 0.955, 0.965) if fall else Vector3(0.905, 0.915, 0.935)))
@@ -181,6 +217,48 @@ func _lage() -> void:
 			add_child(dinge)
 	if dinge != null:
 		dinge.stellen(deckung, _zentrum())
+
+
+func _spur_n_falsch() -> bool:
+	return N != int(_f["n"]) or SPUR_N != int(_f["spur"])
+
+
+func _fassung(f: Dictionary) -> void:
+	"""Grafikstufe gewechselt: Netze, Karte und Flocken in der anderen Grösse neu"""
+	_f = f
+	N = f["n"]
+	SPUR_N = f["spur"]
+	for n in [_aussen, _innen, _fl]:
+		if n != null:
+			n.free()
+	_aussen = null
+	_innen = null
+	_fl = null
+	_fl_mat = null
+	_mats.clear()
+	_tex = null
+	_spur = null
+	_spur_tex = null
+	_da = false
+	_bau_z = -1
+	_key = ""
+
+
+func _glitzern() -> float:
+	"""nur bei direkter Sonne, nicht bei Schneefall, nicht in der leichten Fassung"""
+	if Quality.lite() or not str(main.weather) in ["clear", "cloudy"] or not main.sun.visible:
+		return 0.0
+	return clampf(1.15 - float(main.clouds()), 0.0, 1.0) * smoothstep(1.0, 6.0, float(main.sun_el())) * (1.0 - float(main.sun_behind_hills()))
+
+
+func _uhr(dt: float) -> void:
+	if str(main.weather) == "snow" and float(main.ambient) < 2.0:
+		_fuell += VOLL / VOLL_S * float(main.wetter.rain_mmh()) / 8.0 * dt * float(main.speed)
+	_fegen_weg += float(main.wind) / 3.6 * float(main.gust()) * 0.6 * dt
+	if _fegen_weg > 4000.0:
+		_fegen_weg = 0.0
+	var faehrt: bool = bool(main.mover_on) and Vector2(main.rig.position.x - main.home_pos.x, main.rig.position.z - main.home_pos.z).length() > 0.5
+	_kopf_r = _kopf_r.lerp(Vector2(0.5, 0.85) if faehrt else Vector2(1.5, 2.6), clampf(dt * 1.5, 0.0, 1.0))
 
 
 func _aus() -> void:
@@ -216,6 +294,22 @@ func _welt_neu() -> void:
 	_nahe.clear()
 	_wege.clear()
 	_netz = Hang.wege(_bt) if _bt != null else {}
+	_haeuser = main.obstacles.filter(func(o: Dictionary) -> bool: return o.has("h") and not o.get("wasser", false) and _haus(o))
+	_innenraeume.clear()
+	_tueren.clear()
+	for hv in main.scene_parent.find_children("haeuser", "", true, false):          # haeuser_einbau.gd: begehbare Häuser
+		for e in (hv.get("haeuser") if hv.get("haeuser") is Array else []):
+			var b = e["node"].get_node_or_null("begehbar") if is_instance_valid(e["node"]) else null
+			if b == null:
+				continue
+			var t: Transform3D = (b as Node3D).global_transform
+			var ra: Rect2 = b.plan["raum"]
+			var m: Vector3 = t * Vector3(ra.get_center().x, 0.0, ra.get_center().y)
+			_innenraeume.append([Vector2(m.x, m.z), ra.size * 0.5 + Vector2(0.1, 0.1), t.basis.get_euler().y])
+			var tu: Array = b.plan["tuer"]
+			var tm: Vector3 = t * Vector3(tu[0], 0.0, tu[1])
+			var ta: Vector3 = t.basis * Vector3(0.0, 0.0, 1.0)
+			_tueren.append([Vector2(tm.x, tm.z), Vector2(ta.x, ta.z).normalized(), float(tu[2]) * 0.5])
 	_strasse = INF
 	var fp = main.scenes.data.get("ferienpark")
 	if main.scenes.data.has("road_z") and not main.scenes.data.has("road_line") and _bt == null:
@@ -262,8 +356,11 @@ func _hohl_nah() -> void:
 	var hier := _zentrum()
 	var p := Vector2(hier.x, hier.z)
 	var alle: Array = []
-	for o in main.obstacles:
-		if o.has("h") and not o.get("wasser", false) and _haus(o) and p.distance_to(o["c"]) < 60.0:
+	for r in _innenraeume:
+		if p.distance_to(r[0]) < 60.0:
+			alle.append(r)
+	for o in _haeuser:
+		if p.distance_to(o["c"]) < 60.0:
 			alle.append([o["c"], (o["h"] as Vector2) - Vector2(0.15, 0.15), (o["b"] as Basis).get_euler().y])
 	if _bt != null:
 		for d in _bt.decks:
@@ -413,9 +510,14 @@ func _punkt(x: float, z: float) -> Vector4:
 	if _auf_weg(x, z):
 		off *= WEG_K
 		hoch = 0.0
-	# 1,5 m um MoveEye bleibt frei
-	var kopf: Vector3 = main.head.global_position
-	k *= smoothstep(1.5, 2.6, Vector2(x - kopf.x, z - kopf.z).length())
+	for t in _tueren:                                        # vor der Ladentür ist geräumt
+		var tv: Vector2 = p - (t[0] as Vector2)
+		var raus: float = tv.dot(t[1])
+		if raus > -0.6 and raus < 3.0:
+			var frei := smoothstep(float(t[2]) + 0.2, float(t[2]) + 0.9, absf(tv.dot((t[1] as Vector2).orthogonal()))) 
+			frei = maxf(frei, smoothstep(1.8, 3.0, raus))
+			hoch *= frei
+			off *= lerpf(WEG_K, 1.0, frei)
 	return Vector4(h, off * k, hoch * k, dunkel * k)
 
 
@@ -434,6 +536,8 @@ func tiefe(x: float, z: float) -> float:
 	if not _an or offen <= 0.005 or _im_haus(Vector2(x, z)):
 		return 0.0
 	var v := _punkt(x, z)
+	var kopf: Vector3 = main.head.global_position                 # um MoveEye bleibt es frei
+	v *= smoothstep(_kopf_r.x, _kopf_r.y, Vector2(x - kopf.x, z - kopf.z).length())
 	var e := 0.5                                                 # wie im Shader: an der Felswand hält nichts
 	var st := Vector2(float(main.ground_y(x + e, z)) - float(main.ground_y(x - e, z)), float(main.ground_y(x, z + e)) - float(main.ground_y(x, z - e))).length() / (2.0 * e)
 	return clampf(offen * v.y + verweh * v.z, 0.0, HOECHST) * (1.0 - smoothstep(STEIL_A, STEIL_B, st))
@@ -502,7 +606,7 @@ func _karte() -> void:
 		return
 	var s := _soll()
 	var w := s - _mitte
-	if not _da or maxi(absi(w.x), absi(w.y)) > 40:
+	if not _da or maxi(absi(w.x), absi(w.y)) > N * 5 / 16:
 		_da = false
 		_bau_los()
 		return
@@ -535,27 +639,11 @@ func _hochladen() -> void:
 
 
 # ---- Fläche ------------------------------------------------------------------------------------------------------------
-static func _gitter(n: int, s: float) -> ArrayMesh:
-	var v := PackedVector3Array()
-	v.resize(n * n)
-	for z in range(n):
-		for x in range(n):
-			v[z * n + x] = Vector3((x - (n - 1) / 2) * s, 0.0, (z - (n - 1) / 2) * s)
-	var ix := PackedInt32Array()
-	ix.resize((n - 1) * (n - 1) * 6)
-	var i := 0
-	for z in range(n - 1):
-		for x in range(n - 1):
-			var a := z * n + x
-			for k in [a, a + 1, a + n, a + 1, a + n + 1, a + n]:
-				ix[i] = k
-				i += 1
-	var arr := []
-	arr.resize(Mesh.ARRAY_MAX)
-	arr[Mesh.ARRAY_VERTEX] = v
-	arr[Mesh.ARRAY_INDEX] = ix
-	var m := ArrayMesh.new()
-	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+static func _gitter(n: int, s: float) -> PlaneMesh:
+	var m := PlaneMesh.new()
+	m.size = Vector2.ONE * (n - 1) * s
+	m.subdivide_width = n - 2
+	m.subdivide_depth = n - 2
 	return m
 
 
@@ -565,27 +653,48 @@ func _im_fenster(mi: GeometryInstance3D) -> void:
 	mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 
 
+static var _leicht_shader: Shader = null
+
+
+static func _flaeche_shader(leicht: bool) -> Shader:
+	var sh: Shader = load("res://shaders/schnee_flaeche.gdshader")
+	if not leicht:
+		return sh
+	if _leicht_shader == null:
+		_leicht_shader = Shader.new()
+		_leicht_shader.code = sh.code.replace("shader_type spatial;", "shader_type spatial;\n#define LEICHT")
+	return _leicht_shader
+
+
 func _bauen() -> void:
-	for teil in range(2):
+	var fein: int = _f["innen"]
+	for teil in range(1 if fein == 0 else 2):
 		var mi := MeshInstance3D.new()
 		mi.name = ["schnee_aussen", "schnee_innen"][teil]
-		mi.mesh = _gitter(129, ZELLE) if teil == 0 else _gitter(INNEN_N, INNEN)
+		mi.mesh = _gitter(int(_f["aussen"]), ZELLE) if teil == 0 else _gitter(fein, INNEN)
 		var m := ShaderMaterial.new()
-		m.shader = load("res://shaders/schnee_flaeche.gdshader")
+		m.shader = _flaeche_shader(is_same(_f, LEICHT))
+		m.render_priority = -100              # zuerst: was unter dem Schnee liegt, muss dann nicht gerechnet werden
 		m.set_shader_parameter("noise_tex", main.noise_tex)
 		m.set_shader_parameter("fein", teil == 1)
 		m.set_shader_parameter("wind_dir", Wetter.WIND_DIR.normalized())
 		m.set_shader_parameter("hoechst", HOECHST)
-		m.set_shader_parameter("weit", N * ZELLE * 0.5 - 2.0)
-		m.set_shader_parameter("innen_halb", INNEN * (INNEN_N - 1) * 0.5)
+		m.set_shader_parameter("kart_n", N)
+		m.set_shader_parameter("spur_n", SPUR_N)
+		m.set_shader_parameter("spur_halb", SPUR_M * 0.5)
+		m.set_shader_parameter("weit", _f["weit"])
+		m.set_shader_parameter("auslauf", _f["auslauf"])
+		m.set_shader_parameter("innen_halb", INNEN * (fein - 1) * 0.5 if fein > 0 else 0.0)
 		mi.material_override = m
 		_im_fenster(mi)
 		mi.custom_aabb = AABB(Vector3(-33, -60, -33), Vector3(66, 120, 66))
 		mi.visible = false
 		add_child(mi)
 		_mats.append(m)
-	_aussen = get_node("schnee_aussen")
-	_innen = get_node("schnee_innen")
+		if teil == 0:
+			_aussen = mi
+		else:
+			_innen = mi
 	_spur_bild()
 	if _tex != null:
 		_stellen()
@@ -599,8 +708,9 @@ func _stellen() -> void:
 	var z := _zentrum()
 	var i := (Vector2(z.x, z.z) / (INNEN * 4.0)).round() * INNEN * 4.0
 	_aussen.global_position = Vector3(m.x, _y0, m.y)
-	_innen.global_position = Vector3(i.x, _y0, i.y)
-	for mt in _mats:
+	if _innen != null:
+		_innen.global_position = Vector3(i.x, _y0, i.y)
+	for mt in _mats + ([_fl_mat] if _fl_mat != null else []):
 		mt.set_shader_parameter("karte", _tex)
 		mt.set_shader_parameter("mitte", m)
 		mt.set_shader_parameter("innen", i)
@@ -610,13 +720,8 @@ func _stellen() -> void:
 # ---- Spuren ------------------------------------------------------------------------------------------------------------
 func tritt(p: Vector3, heading: float, pfote: bool) -> void:
 	"""von anim_spuren.gd bei jedem Schritt (Figur, Besucher, Hund, Tiere)"""
-	if not _an or not _da:
-		return
-	var z := _zentrum()
-	if Vector2(p.x - z.x, p.z - z.z).length() > 40.0:
-		return
-	var d := tiefe(p.x, p.z)
-	if d < 0.02:
+	var d := _hier_tief(p)
+	if d <= 0.0:
 		return
 	var q := Vector2(p.x, p.z)
 	var von := q
@@ -626,16 +731,96 @@ func tritt(p: Vector3, heading: float, pfote: bool) -> void:
 			var a: Array = _abdruecke[i]
 			var quer := absf((q - (a[0] as Vector2)).dot(Vector2(cos(heading), -sin(heading))))
 			var weit := q.distance_to(a[0])
-			if not a[2] and weit < best and weit > 0.2 and quer < 0.11:
+			if int(a[2]) == 0 and weit < best and weit > 0.2 and quer < 0.11:
 				best = weit
 				von = a[0]
-	var e := [q, heading, pfote, d, von]
+	_dazu([q, heading, 1 if pfote else 0, d, von, _fuell])
+
+
+func _hier_tief(p: Vector3) -> float:
+	if not _an or not _da:
+		return 0.0
+	var z := _zentrum()
+	if Vector2(p.x - z.x, p.z - z.z).length() > 40.0 or absf(p.y - float(main.ground_y(p.x, p.z))) > 0.35:      # (Brücke, Bank: kein Abdruck)
+		return 0.0
+	var d := tiefe(p.x, p.z)
+	return d if d >= 0.012 else 0.0
+
+
+func _dazu(e: Array) -> void:
 	_abdruecke.append(e)
 	if _abdruecke.size() > SPUR_MAX:
 		_abdruecke.pop_front()
 	if _spur != null:
 		_stempel(e)
 		_spur_neu = true
+
+
+func _fahrspuren() -> void:
+	"""alle 0,1 s: Autos und der Mover ziehen zwei Rillen, Velos eine; wo anim_spuren.gd nicht läuft (einfachere Grafik), kommen auch
+	die Schritte von hier (Ort alle 0,65 m, wie tracks.gd)"""
+	var schritte: bool = not Anim.hoch(main)
+	if bool(main.mover_on):
+		_rillen("mover", main.rig.global_position, 0.37, 0.07)
+	else:
+		_rad.erase("mover")
+	if main.visitors != null:
+		for v in main.visitors.get_children():
+			if not v is Node3D or v.get("kind") == null or v.get("cur_speed") == null or float(v.cur_speed) < 0.05 or bool(v.get("preview")):
+				continue
+			var k := str(v.kind)
+			if k == "car":
+				_rillen(v, (v as Node3D).global_position, 0.78, 0.1)
+			elif k == "person" and str(v.get("variant")) in ["cyclist", "escooter"]:
+				_rillen(v, (v as Node3D).global_position, 0.0, 0.03)
+			elif schritte and not k in ["bats", "owl"]:
+				_schritt(v, k)
+	if schritte:
+		var p = _figur()
+		if p != null and str(p.figur.zustand) == "boden":
+			_schritt(p.actor, "person")
+			if p.hund != null and p.hund.bereit():
+				_schritt(p.hund.gang.a, "dog")
+
+
+func _rillen(wer: Variant, p: Vector3, halb: float, r: float) -> void:
+	var k: Variant = wer if wer is String else (wer as Object).get_instance_id()
+	if not _rad.has(k):
+		_rad[k] = [p, false]
+		return
+	var a: Vector3 = _rad[k][0]
+	var w := Vector2(p.x - a.x, p.z - a.z)
+	if w.length() < 0.3:
+		return
+	_rad[k][0] = p
+	if w.length() > 6.0:                                         # versetzt, nicht gefahren
+		return
+	var quer := w.normalized().orthogonal() * halb
+	for s in ([-1.0, 1.0] if halb > 0.0 else [0.0]):
+		var q: Vector2 = Vector2(p.x, p.z) + quer * float(s)
+		var d := _hier_tief(Vector3(q.x, p.y, q.y))
+		if d > 0.0:
+			_dazu([q, r, 2, d, Vector2(a.x, a.z) + quer * float(s), _fuell])
+
+
+func _schritt(wer: Node3D, art: String) -> void:
+	var k := wer.get_instance_id()
+	var p := wer.global_position
+	if not _rad.has(k):
+		_rad[k] = [p, false]
+		return
+	var a: Vector3 = _rad[k][0]
+	var w := Vector2(p.x - a.x, p.z - a.z)
+	var mensch := art == "person"
+	if w.length() < (0.65 if mensch else 0.45):
+		return
+	var links: bool = _rad[k][1]
+	_rad[k] = [p, not links]
+	if w.length() > 4.0:
+		return
+	w = w.normalized()
+	var q := Vector2(p.x, p.z) + w.orthogonal() * (0.09 if mensch else 0.05) * (1.0 if links else -1.0)
+	tritt(Vector3(q.x, p.y, q.y), atan2(-w.x, -w.y), not mensch)
 
 
 func gespurt(x: float, z: float) -> float:
@@ -646,61 +831,116 @@ func gespurt(x: float, z: float) -> float:
 	var w := (c - _spur_mitte).abs()
 	if maxi(w.x, w.y) >= SPUR_N / 2:
 		return 0.0
-	return _spur.get_pixel(posmod(c.x, SPUR_N), posmod(c.y, SPUR_N)).r
+	var f := _spur.get_pixel(posmod(c.x, SPUR_N), posmod(c.y, SPUR_N))
+	return f.r * _frisch(f.b8)
+
+
+func _frisch(uhr: int) -> float:
+	"""1 = neu, 0 = wieder zugeschneit"""
+	return clampf(1.0 - float(posmod(int(_fuell) - uhr, 256)) / VOLL, 0.0, 1.0)
 
 
 func _spur_bild() -> void:
-	_spur = Image.create(SPUR_N, SPUR_N, false, Image.FORMAT_RG8)
+	_spur = Image.create(SPUR_N, SPUR_N, false, Image.FORMAT_RGBA8)
 	var z := _zentrum()
 	_spur_mitte = Vector2i(floori(z.x * SPUR_N / SPUR_M), floori(z.z * SPUR_N / SPUR_M))
-	for a in _abdruecke:
-		_stempel(a)
+	_nachholen = _abdruecke.duplicate()                             # nach und nach (_spuren_tick)
 	_spur_neu = true
 
 
-func _stempel(a: Array) -> void:
-	"""ein Abdruck: eingedrückt mit weicher Wand, rundherum ein kleiner Rand"""
+var _nachholen: Array = []
+
+
+func _kasten(a: Array) -> Array:
+	"""[e0, e1, Radius, Rand, kleinster und grösster Punkt]"""
 	var m := SPUR_M / SPUR_N
 	var q: Vector2 = a[0]
 	var von: Vector2 = a[4]
-	var tief := float(a[3])
-	var pfote: bool = a[2]
-	var vorn := Vector2(-sin(float(a[1])), -cos(float(a[1])))
-	var halb := 0.03 if pfote else 0.09                             # halbe Länge der Sohle ohne Rundung
-	var r := 0.035 if pfote else 0.05 + 0.05 * smoothstep(0.1, 0.35, tief)
-	var rand := 0.09 if not pfote else 0.05
-	var e0 := q - vorn * halb
-	var e1 := q + vorn * halb
+	var art: int = a[2]
+	var e0 := von
+	var e1 := q
+	var r: float = a[1]
+	var rand := 0.07
+	if art < 2:
+		var vorn := Vector2(-sin(float(a[1])), -cos(float(a[1]))) * (0.03 if art == 1 else 0.09)      # halbe Länge der Sohle ohne Rundung
+		e0 = q - vorn
+		e1 = q + vorn
+		r = 0.035 if art == 1 else 0.05 + 0.05 * smoothstep(0.1, 0.35, float(a[3]))
+		rand = 0.05 if art == 1 else 0.09
+	r = maxf(r, m * 0.55)
 	var lo := e0.min(e1).min(von) - Vector2.ONE * (r + rand + m)
 	var hi := e0.max(e1).max(von) + Vector2.ONE * (r + rand + m)
-	for z in range(floori(lo.y / m), ceili(hi.y / m) + 1):
-		if absi(z - _spur_mitte.y) >= SPUR_N / 2:
-			continue
-		for x in range(floori(lo.x / m), ceili(hi.x / m) + 1):
-			if absi(x - _spur_mitte.x) >= SPUR_N / 2:
-				continue
+	return [e0, e1, r, rand, Vector2i((lo / m).floor()), Vector2i((hi / m).ceil())]
+
+
+func _stempel(a: Array) -> void:
+	"""ein Abdruck: eingedrückt mit weicher Wand, rundherum ein kleiner Rand (nicht in der leichten Fassung)"""
+	var k := _kasten(a)
+	var lo: Vector2i = k[4]
+	var hi: Vector2i = k[5]
+	var h := SPUR_N / 2
+	if lo.x - _spur_mitte.x >= h or _spur_mitte.x - hi.x >= h or lo.y - _spur_mitte.y >= h or _spur_mitte.y - hi.y >= h:
+		return
+	var m := SPUR_M / SPUR_N
+	var weich := m * 0.5
+	var q: Vector2 = a[0]
+	var von: Vector2 = a[4]
+	var furche: bool = int(a[2]) == 0 and von != q
+	var mit_rand: bool = not is_same(_f, LEICHT)
+	var r: float = k[2]
+	var rand: float = k[3]
+	var uhr := int(a[5]) & 255
+	for z in range(maxi(lo.y, _spur_mitte.y - h + 1), mini(hi.y, _spur_mitte.y + h - 1) + 1):
+		for x in range(maxi(lo.x, _spur_mitte.x - h + 1), mini(hi.x, _spur_mitte.x + h - 1) + 1):
 			var p := Vector2(x + 0.5, z + 0.5) * m
-			var d := Geometry2D.get_closest_point_to_segment(p, e0, e1).distance_to(p)
-			var druck := 1.0 - smoothstep(r - 0.03, r + 0.05, d)
-			if von != q:
+			var d := Geometry2D.get_closest_point_to_segment(p, k[0], k[1]).distance_to(p)
+			var druck := 1.0 - smoothstep(r - 0.045, r + weich + 0.035, d)
+			if furche:
 				var f := Geometry2D.get_closest_point_to_segment(p, von, q).distance_to(p)
-				druck = maxf(druck, 0.72 * (1.0 - smoothstep(r - 0.035, r + 0.06, f)))
+				druck = maxf(druck, 0.72 * (1.0 - smoothstep(r - 0.035, r + weich + 0.035, f)))
 				d = minf(d, f)
-			var wulst := smoothstep(r, r + 0.045, d) * (1.0 - smoothstep(r + 0.05, r + rand, d))
-			var alt := _spur.get_pixel(posmod(x, SPUR_N), posmod(z, SPUR_N))
-			var dr := maxf(alt.r, druck)
-			_spur.set_pixel(posmod(x, SPUR_N), posmod(z, SPUR_N), Color(dr, maxf(alt.g, wulst) * (1.0 - dr), 0.0))
+			if d > r + rand + m:
+				continue
+			var wulst := smoothstep(r, r + 0.055, d) * (1.0 - smoothstep(r + 0.055, r + rand + 0.015, d)) if mit_rand else 0.0
+			var px := posmod(x, SPUR_N)
+			var pz := posmod(z, SPUR_N)
+			var alt := _spur.get_pixel(px, pz)
+			var fr := _frisch(alt.b8) if alt.r + alt.g > 0.0 else 0.0
+			var dr := maxf(alt.r * fr, druck)
+			var c := Color(dr, maxf(alt.g * fr, wulst) * (1.0 - dr), 0.0)
+			c.b8 = alt.b8 if fr > _frisch(uhr) else uhr
+			_spur.set_pixel(px, pz, c)
+
+
+func _alte_weg() -> void:
+	"""was ganz zugeschneit ist, wird gelöscht (sonst käme es nach einer Runde der Uhr wieder)"""
+	for i in range(12):
+		if _abdruecke.is_empty() or _fuell - float(_abdruecke[0][5]) < VOLL + 5.0:
+			return
+		var k := _kasten(_abdruecke.pop_front())
+		var h := SPUR_N / 2
+		for z in range(k[4].y, k[5].y + 1):
+			for x in range(k[4].x, k[5].x + 1):
+				if absi(x - _spur_mitte.x) < h and absi(z - _spur_mitte.y) < h:
+					var c := _spur.get_pixel(posmod(x, SPUR_N), posmod(z, SPUR_N))
+					if c.r + c.g > 0.0 and _frisch(c.b8) <= 0.0:
+						_spur.set_pixel(posmod(x, SPUR_N), posmod(z, SPUR_N), Color(0, 0, 0))
+		_spur_neu = true
 
 
 func _spuren_tick() -> void:
 	if _spur == null:
-		return
+		if _aussen == null or not _da:
+			return
+		_spur_bild()
+	var t0 := Time.get_ticks_usec()
 	var z := _zentrum()
 	var c := Vector2i(floori(z.x * SPUR_N / SPUR_M), floori(z.z * SPUR_N / SPUR_M))
 	var w := c - _spur_mitte
+	var m := SPUR_M / SPUR_N
 	if maxi(absi(w.x), absi(w.y)) >= SPUR_N / 2:
 		_spur_bild()
-	elif maxi(absi(w.x), absi(w.y)) >= 16:                         # neue Streifen leeren und neu stempeln
+	elif maxi(absi(w.x), absi(w.y)) >= SPUR_N / 32:                # neue Streifen leeren und neu stempeln
 		var alt := _spur_mitte
 		_spur_mitte = c
 		var h := SPUR_N / 2
@@ -710,14 +950,18 @@ func _spuren_tick() -> void:
 		for i in range(absi(w.y)):
 			var y := (alt.y + h + i) if w.y > 0 else (alt.y - h - 1 - i)
 			_spur.fill_rect(Rect2i(0, posmod(y, SPUR_N), SPUR_N, 1), Color(0, 0, 0))
-		var m := SPUR_M / SPUR_N
+		var luft := ceili(1.5 / m)
 		for a in _abdruecke:
 			var q := (a[0] as Vector2) / m
 			var rel := (q - Vector2(alt)).abs()
 			var neu := (q - Vector2(c)).abs()
-			if maxf(rel.x, rel.y) > h - 30 and maxf(neu.x, neu.y) < h + 30:
-				_stempel(a)
+			if maxf(rel.x, rel.y) > h - luft and maxf(neu.x, neu.y) < h + luft:
+				_nachholen.append(a)
 		_spur_neu = true
+	while not _nachholen.is_empty() and Time.get_ticks_usec() - t0 < 2000:
+		_stempel(_nachholen.pop_front())
+		_spur_neu = true
+	_alte_weg()
 	if _spur_neu and not _mats.is_empty():
 		_spur_neu = false
 		if _spur_tex == null:
@@ -726,11 +970,7 @@ func _spuren_tick() -> void:
 			_spur_tex.update(_spur)
 		for mt in _mats:
 			mt.set_shader_parameter("spur", _spur_tex)
-			mt.set_shader_parameter("spur_mitte", Vector2(_spur_mitte) * m_spur())
-
-
-static func m_spur() -> float:
-	return SPUR_M / SPUR_N
+			mt.set_shader_parameter("spur_mitte", Vector2(_spur_mitte) * m)
 
 
 # ---- Flocken -----------------------------------------------------------------------------------------------------------
@@ -741,8 +981,9 @@ func _flocken_bauen() -> void:
 	var uv := PackedVector2Array()
 	var uv2 := PackedVector2Array()
 	var ix := PackedInt32Array()
-	for i in range(FLOCKEN):
-		var art := 0 if i < FLOCKEN * 0.14 else (1 if i < FLOCKEN * 0.5 else 2)
+	var viele: int = _f["flocken"]
+	for i in range(viele + int(_f["koerner"])):
+		var art := 0 if i < viele * 0.14 else (1 if i < viele * 0.5 else (2 if i < viele else 3))
 		var o := Vector3(rng.randf(), rng.randf(), rng.randf())
 		var z := Vector2(art + rng.randf() * 0.99, rng.randf())
 		for e in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]:
@@ -764,18 +1005,27 @@ func _flocken_bauen() -> void:
 	_fl.mesh = m
 	_fl_mat = ShaderMaterial.new()
 	_fl_mat.shader = load("res://shaders/schnee_flocken.gdshader")
-	_fl_mat.set_shader_parameter("kasten", KASTEN)
+	_fl_mat.set_shader_parameter("kasten", _kaesten())
+	_fl_mat.set_shader_parameter("kart_n", N)
+	_fl_mat.set_shader_parameter("weit", _f["weit"])
 	_fl.material_override = _fl_mat
 	_im_fenster(_fl)
 	_fl.custom_aabb = AABB(Vector3.ONE * -1.0e5, Vector3.ONE * 2.0e5)
 	add_child(_fl)
+	if _tex != null:
+		_stellen()
 	_hohl_nah()
+
+
+func _kaesten() -> Array:
+	return KASTEN_LEICHT if is_same(_f, LEICHT) else KASTEN
 
 
 func _flocken(dt: float) -> void:
 	var schneit: bool = str(main.weather) == "snow"
 	_alte_flocken(schneit)
-	if not schneit:
+	var koerner: bool = fegen > 0.02 and _da and offen > 0.005
+	if not schneit and not koerner:
 		if _fl != null:
 			_fl.visible = false
 		return
@@ -785,17 +1035,20 @@ func _flocken(dt: float) -> void:
 	var wind_ms: float = float(main.wind) / 3.6 * float(main.gust())
 	var wd: Vector2 = Wetter.WIND_DIR.normalized()
 	_fl_zeit = fmod(_fl_zeit + dt, 10000.0)
-	for i in range(3):
-		var f: float = [1.0, 0.92, 0.85][i]
+	for i in range(4):
+		var f: float = [1.0, 0.92, 0.85, 0.75][i]
 		var w: Vector3 = _fl_weg[i] + Vector3(wd.x * wind_ms * f, -1.0 * f, wd.y * wind_ms * f) * dt
-		_fl_weg[i] = w.posmodv(KASTEN[i])
+		_fl_weg[i] = w.posmodv(_kaesten()[i])
+	_fl_mat.set_shader_parameter("fegen", fegen if koerner else 0.0)
+	_fl_mat.set_shader_parameter("offen", offen)
+	_fl_mat.set_shader_parameter("verweh", verweh)
 	var tag := clampf((float(main.sun_el()) + 6.0) / 18.0, 0.0, 1.0)
 	_fl_mat.set_shader_parameter("weg", _fl_weg)
 	_fl_mat.set_shader_parameter("zeit", _fl_zeit)
 	_fl_mat.set_shader_parameter("auge", _kamera())
 	_fl_mat.set_shader_parameter("bahn", Vector3(wd.x * wind_ms, -1.0, wd.y * wind_ms))
 	_fl_mat.set_shader_parameter("wirbel", clampf(0.12 + wind_ms * 0.05, 0.12, 0.5))
-	_fl_mat.set_shader_parameter("menge", clampf(sqrt(float(main.wetter.rain_mmh()) / 12.0), 0.25, 1.0))
+	_fl_mat.set_shader_parameter("menge", clampf(sqrt(float(main.wetter.rain_mmh()) / 12.0), 0.25, 1.0) if schneit else 0.0)
 	_fl_mat.set_shader_parameter("farbe", Vector3(1.0, 1.0, 1.0) * lerpf(0.1, 1.0, tag))
 
 
@@ -819,4 +1072,4 @@ func _alte_flocken(weg: bool) -> void:
 
 
 func info() -> Dictionary:
-	return {"an": _an, "da": _da, "deckung": snappedf(deckung, 0.01), "offen": snappedf(offen, 0.001), "verweh": snappedf(verweh, 0.01), "abdruecke": _abdruecke.size(), "hohl": _hohl.size(), "mitte": _mitte}
+	return {"an": _an, "da": _da, "deckung": snappedf(deckung, 0.01), "offen": snappedf(offen, 0.001), "verweh": snappedf(verweh, 0.01), "abdruecke": _abdruecke.size(), "hohl": _hohl.size(), "leicht": is_same(_f, LEICHT), "fegen": snappedf(fegen, 0.01), "uhr": snappedf(_fuell, 0.1), "mitte": _mitte}
