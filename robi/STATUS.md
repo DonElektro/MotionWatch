@@ -1,9 +1,9 @@
-Zeit: 31.12. 11:00
+Zeit: 31.12. 18:00
 Teil: Robi Schritt 2 und Wanderwagen Schritt 2
 Ampel: 🟢
 Prozent: 100
-Macht gerade: schläft, wartet auf die Veröffentlichung mit Sim 3.157.0
-Fertig: 31.12. 11:00, alles geprüft und grün
+Macht gerade: schläft, alles ist mit Sim 3.157.0 veröffentlicht
+Fertig: 31.12. 16:11, veröffentlicht
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
