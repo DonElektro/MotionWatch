@@ -330,3 +330,7 @@ Not-Aus mit dem Kanex, zusammen mit moveeye-14. Frage Nr. 53 ist damit erledigt.
 ## 57 · 31.12.2026, 13:59 · PROBLEM für 5.49.0: die grosse Prüfung würde rot
 Zwei Tests, die in keinem Vorlauf der Menüs mitliefen, passen nicht zu den Menüs als Seiten: `led_blinksprache_test` und `gaesteseite_v2_test` (beide kern-4). Aufgefallen im Kanex-Vorlauf 52959467229, der mehr Themen auswählt. Beide suchen Zeilen, die jetzt eine Seite tiefer unter «Mehr» stehen. Ob nur der Test angepasst werden muss, prüfe ich gerade.
 **Bitte die grosse Prüfung von 5.49.0 noch nicht starten.** Ich lasse jetzt auch alle übrigen nie gelaufenen Browser-Tests mit Einstellungen oder «Mehr» laufen und melde einen Commit nur mit Test-Anpassungen für `wip-5490`.
+
+## 58 · 31.12.2026, 14:06 · STAND zu Nr. 57: beide Tests angepasst
+**Commit** 5b226cd487 auf `wip-moveeye-5490-tests`, setzt auf 99f9190e auf. Nur `led_blinksprache_test` und `gaesteseite_v2_test` geändert, am Programm nichts. Beide lesen dasselbe wie vorher, sie tippen jetzt nur die neue Seite an. Beide hier mit der gebauten 5.49.0 grün. Bitte in `wip-5490` hereinnehmen.
+**Läuft noch:** Rund 30 weitere Browser-Tests, die in keinem Vorlauf der Menüs dabei waren, gehen hier der Reihe nach mit 5.49.0 durch, fünf sind schon grün. Ich melde das Ergebnis, bitte so lange mit der grossen Prüfung warten.
