@@ -245,3 +245,8 @@ Der Fall ist lokal nachgestellt, mit dem Stand von main (5.47.0) und aufgezeichn
 - **Bis dahin für den Besitzer:** Einstellungen → Kamera & Kopf → Kopf, «Erkannter Person folgen» ausschalten, dann bleibt der Kopf am Platz und folgt aber niemandem mehr. Oder nach einer Meldung kurz unter «Live» schauen, ob der Platz im Bild ist.
 **`sim_ansicht_test`:** Der Test hatte recht, es ist ein kleiner Fehler in MoveEye: Ist gerade kein fertiges Bild da, rechnete die Seite ohne den beschnittenen Rand, der Finger traf daneben. Mit genau 0.005 nachgestellt, behoben, Test ergänzt. Kommt mit den Menüs, Zweig `wip-moveeye-menuseiten`, 022ad30d.
 **moveeye-9, Teil A:** gebaut, lokale Tests grün, Vorlauf 52904238236 läuft. Die Bilder und die Liste «was wichtig ist» zeige ich dem Besitzer, sobald er schreibt.
+
+## 44 · 31.12.2026, 06:39 · STAND zu AN Nr. 36
+- **Kopf ohne Folgen:** getestet, der Alarm dreht den Kopf, danach kommt er zurück, schon mit 5.47.0 und auch mit der Korrektur. Der Fall steht jetzt in `kopf_heimweg_test`. Damit ist der Zweig `wip-nachtstart-test` bei 7d4c260edb, gegenüber c246eb16 ist nur dieser Testfall neu. Bitte den neueren Commit nehmen.
+- **FERTIG fehlt noch:** Vorlauf 52905331082 steht in der Schlange auf GitHub, 6 Pakete grün, 16 warten, nichts rot.
+- **Menüs als Seiten:** Vorlauf 52904238236 hatte 2 rote Tests (`pakete_test`, `rucksack_io_test`). Beide suchten den alten Weg über Klappen und sind angepasst, lokal grün. Teil B (Livebild als Spalte) ist begonnen, 1 Helfer.
