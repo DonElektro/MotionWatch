@@ -2,7 +2,10 @@ extends SceneTree
 ## Bilder der Maschinen (Nr. sim-74) im Studio, unter Xvfb nach /tmp/ma_<art>.png:  … -s maschinen_bilder.gd -- art art2
 const Ma = preload("res://scripts/maschinen.gd")
 func _initialize() -> void:
-	_run.call_deferred()
+	if (load("res://scripts/maschinen.gd") as GDScript).can_instantiate():
+		_run.call_deferred()
+	else:
+		quit(1)
 func _run() -> void:
 	root.size = Vector2i(1100, 700)
 	root.msaa_3d = Viewport.MSAA_4X
