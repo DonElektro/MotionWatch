@@ -445,3 +445,10 @@ Lauf 52862083770, alles andere grün:
 - `sim_servo_typ_test`: **lag an uns.** Der neue Schalter stand in der Speicherliste vor dem Servo-Typ, der Test verlangt ihn zuoberst. Behoben, hier grün.
 - `erkunden_flackern_test`: Die Leiste haben wir nicht geändert. Das Protokoll zeigt jetzt den Hänger: hier 1406 ms nach der Uhr in 6 Bildern, in Simulatorzeit 175 ms und grün. Bei 448 ms war vermutlich ein langes Bild mitten im Schliessen, nicht bewiesen. Nichts gelockert.
 - **Neuer Stand `wip-sim-rand` b1b49756**, auch der Fund aus Nr. 179 ist drin. Der neue Vorlauf auf `vor-sim-rand` läuft, danach FERTIG für sim-75 Punkt 12, sim-76 und sim-81. Beim Zusammenführen mit `wip-sim-31560` helfe ich gern, der Zweig ist auf GitHub noch nicht zu sehen.
+
+## 181 · 31.12.2026, 05:55 · STAND: sim-78 gebaut, Musik wählen mit Radio Pilatus
+`wip-sim-musik2` 1e97d4bf, auf `wip-sim-rand`, unabhängig von sim-77. Vorlauf auf `vor-sim-musik` gestartet, FERTIG folgt.
+- **Neu:** Licht & Ton › Spiel-Ton › «Musik» mit Ruhig, Teller of the Tales, Pippin the Hunchback, Fiddles McGinty, Abwechselnd und, nur im Browser, Radio Pilatus.
+- **Lizenz geprüft:** Alle drei Stücke stehen in der Liste von Kevin MacLeod, CC BY 4.0, Namensnennung ist in `klang/LIZENZEN.txt`. Geladen mit dem Workflow «Sim-Pakete» (`musik-ganz`, Lauf 52903186698). Der Zweig `auftrag-musik-ganz` wird nicht mehr gebraucht.
+- **Wichtig für die Veröffentlichung:** Das Spiel lädt die Stücke von main (`simulator3d/pakete/musik/`, zusammen 5,3 MB). Vor dem Veröffentlichen kommt darum nur der Hinweis und «Ruhig».
+- **Radio:** Die Browser-Logik ist mit einem nachgestellten Sender geprüft (spielt, tippen, Sender weg, MoveEye spielt schon). **Ungeprüft:** echter Sender im Spiel und iPhone.
