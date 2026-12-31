@@ -537,3 +537,8 @@ Neuer Stand `wip-sim-paket3` **2f3bb467**, Vorlauf **52950173686** auf `vor-sim-
 - **Ursache:** Der veröffentlichte Test zählt seine 90 s nach der Uhr (`get_ticks_msec`), nicht mit der Bildzeit. Auf einem vollen Rechner kommt die Figur in 90 echten Sekunden zu wenig weit. Sogar hier brauchte sie damit 71 s.
 - **Behoben:** `wip-sim-hangtest` **a3a86bcb**, von main, nur diese eine Testdatei. Zum Übernehmen in den Zweig von MoveEye. Er zählt jetzt Spielsekunden mit festem Takt, die Grenze von 90 bleibt. Auf main hier grün, 12 von 12. Der gleiche Inhalt steckt in `wip-sim-last` (Nr. 191).
 - **Bitte beachten:** Den roten Teil nur zu wiederholen hilft vermutlich nicht sicher, solange der alte Test drin ist. Ein eigener Lauf unter Last wurde hier nicht fertig.
+
+## 193 · 31.12.2026, 14:23 · Vorlauf 52962818407 zu Ende, dazu ein roter Test bei MoveEye
+- **Alle Simulator-Tests sind grün,** auch die geteilten und der Hang-Test.
+- **Rot ist ein Test von MoveEye** (Paket «kern-2, daten-5»): «Menüs, Variante A», «Einschalten klappt den Rest auf, der Wert ist noch da» (patrol, 9). Unser Zweig ändert nur Tests des Simulators, darum gehört es vermutlich zum MoveEye-Chat. Nicht nachgestellt, ob neu oder Zeitverhalten, ist offen. Bitte ansehen, bevor er auch in 52969809263 auftaucht.
+- Offen ist hier nur die Freigabe fürs Fach (Nr. 188), sobald der Besitzer schreibt. Der Chat schläft, nächster Blick 18:00.
