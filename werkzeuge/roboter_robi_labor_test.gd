@@ -7,6 +7,7 @@ extends SceneTree
 ##   · Tasten und Controller: linker Stick laufen, rechter Stick Blick, «Y umkehren», LB / RB drehen
 ##   · Winken, Umschauen, Regler am Arm, Festhalten, Stoss-Knopf, Kopfkamera, Last und Strom, Power-Mode (schneller, leuchtet), Grösse 2 × / 4 ×
 ##   · Sturz: gemeldet, er steht selbst auf (Schalter aus: er bleibt liegen); «Neu aufstellen» hilft immer
+##   Rennen und Springen im Labor: roboter_robi_labor_flott_test.gd (eigener Test, damit er nicht zu lang wird; er erbt von dieser Datei)
 ##   · Wechsel zu jedem anderen Modell und zurück, seine Werte bleiben gespeichert
 ##   cd simulator3d && <godot> --headless --fixed-fps 120 --path . -s "$PWD/../werkzeuge/roboter_robi_labor_test.gd" [-- --nur geht]
 ## Ende: «RoboterRobiLabor-Test OK» oder «SCRIPT ERROR: RoboterRobiLabor-Test: …» (Exit-Code 0 / 1).
@@ -19,6 +20,7 @@ var lab
 var m
 var b
 var errs := []
+var name_ := "RoboterRobiLabor-Test"
 var jobs := []                         # [{name, dauer, do, check, tick}]
 var job := {}
 var jt := 0.0
@@ -116,11 +118,15 @@ func knopf(i: int, down: bool) -> void:
 	lab._input(e)
 
 
-func _plan() -> void:
+func _oeffnen() -> void:
 	dran("öffnen", 2.0, func():
 		var d: Dictionary = main.control({"action": "roboter", "do": "open", "variante": "robi"})
 		holen()
 		check("offen als «robi»", str(d.get("variante", "")) == "robi" and d.has("robi"), str(d.get("variante"))), _check_bau)
+
+
+func _plan() -> void:
+	_oeffnen()
 	dran("steht", 6.0, neu, func():
 		check("steht 6 s im Gleichgewicht", steht() and kipp < 3.0 and weg().length() < 0.1 and str(b.b.phase) == "stand", "Neigung max. %.1f°, %.2f m" % [kipp, weg().length()])
 		check("nichts ist rot (Teile berühren sich nicht)", m.colliding_names().is_empty(), str(m.colliding_names()))
@@ -189,18 +195,21 @@ func _plan() -> void:
 			merk["lag"] = true
 		if merk.has("lag") and b.zustand == "" and str(b.b.phase) == "stand" and b._ruhe > 100.5:
 			job["dauer"] = minf(float(job["dauer"]), jt))
-	dran("Sturz bei 2 ×", 100.0, func():
-		lab.control({"do": "groesse", "value": 2.0})
-		b.selbst_auf = true, func():
-		check("2 ×: steht nach dem Sturz selbst wieder auf", merk.has("lag") and steht(), "%.0f s, %s" % [jt, str(b.werte())])
-		lab.control({"do": "groesse", "value": 1.0}), func(_dt):
-		if jt > 0.5 and not merk.has("s"):
-			merk["s"] = true
-			lab.control({"do": "stoss", "von": "links", "kraft": 200.0})
-		if b.zustand != "":
-			merk["lag"] = true
-		if merk.has("lag") and b.zustand == "" and str(b.b.phase) == "stand" and b._ruhe > 100.5:
-			job["dauer"] = minf(float(job["dauer"]), jt))
+	# 4 ×: from the front, sideways he would fall over the edge of the floor (20 m, he is 7 m tall)
+	for g in [2.0, 4.0]:
+		dran("Sturz bei %d ×" % int(g), 70.0 * sqrt(g), func():
+			lab.control({"do": "groesse", "value": g})
+			b.selbst_auf = true, func():
+			check("%d ×: steht nach dem Sturz selbst wieder auf" % int(g), merk.has("lag") and steht() and m.gesetzt == int(merk.get("g", -1)), "%.0f s, %s" % [jt, str(b.werte())])
+			lab.control({"do": "groesse", "value": 1.0}), func(_dt):
+			if jt > 0.5 and not merk.has("s"):
+				merk["s"] = true
+				merk["g"] = m.gesetzt                       # (nobody may put him back upright)
+				lab.control({"do": "stoss", "von": "links" if g < 3.0 else "vorne", "kraft": 200.0})
+			if b.zustand != "":
+				merk["lag"] = true
+			if merk.has("lag") and b.zustand == "" and str(b.b.phase) == "stand" and b._ruhe > 100.5:
+				job["dauer"] = minf(float(job["dauer"]), jt))
 	for v in ["kp", "8", "k6", "q4", "wagen", "k4"]:
 		dran("Wechsel " + v, 1.0, func(): lab.control({"variante": v}), func():
 			holen()
@@ -299,18 +308,21 @@ func _check_bau() -> void:
 	# every German word of his own files is translated
 	var tx: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://i18n/texte.json"))
 	var soll := RS.AKTIONEN.map(func(a): return a[1]) + RS.GELENKE.map(func(a): return a[1]) + RS.MITTE.map(func(a): return a[1]) + RS.STOESSE.map(func(a): return a[1]) \
-			+ RS.MODELL.FORM_R.map(func(a): return a[1]) + RS.MODELL.PHYSIK_R.map(func(a): return a[1]) + RS.ANTRIEB.ABLAEUFE_R.map(func(a): return a[1]) + RS.ANTRIEB.GAENGE_R.map(func(a): return a[1]) \
-			+ [RS.TITEL, RS.FUSS, RS.TASTEN_TEXT, "Gleichgewicht", "Kopf und Kamera", "Arme", "Beine", "Robi (Zweibeiner)"]
+			+ RS.MODELL.FORM_R.map(func(a): return a[1]) + RS.MODELL.PHYSIK_R.map(func(a): return a[1]) + RS.ANTRIEB.ABLAEUFE_R.map(func(a): return a[1]) + RS.ANTRIEB.GAENGE_R.map(func(a): return a[1]) + RS.ANTRIEB.KUNST_R.map(func(a): return a[1]) \
+			+ [RS.TITEL, RS.FUSS, RS.TASTEN_TEXT, "Springt", "Rennt", "dreht sich von der Kante weg", "Gleichgewicht", "Kopf und Kamera", "Arme", "Beine", "Robi (Zweibeiner)"]
 	var re := RegEx.new()
 	re.compile("T\\.t\\(\"((?:[^\"\\\\]|\\\\.)*)\"")
 	for f in ["roboter_robi_seiten.gd", "roboter_robi_antrieb.gd"]:
 		for q in re.search_all(FileAccess.get_file_as_string("res://scripts/" + f)):
 			soll.append(q.get_string(1))
-	for e in [["bewegung", "(?:grund = |why = |_halt\\(|else \\(?)\"([^\"]+)\""], ["aufstehen", "\\bphase = \"([^\"]+)\""], ["aufstehen", "\\[\"([^\"]+)\", [\\d.]+, [\\d.]+, (?:true|false)"]]:
+	for e in [["bewegung", "(?:grund = |why = |_halt\\(|else \\(?)\"([^\"]+)\""], ["aufstehen", "\\bphase = \"([^\"]+)\""],
+			["rennen", "(?:_bremse\\(|\\bphase = |else )\"([^\"]+)\""], ["sprung", "(?:grund = |r\\[\"grund\"\\] = |\\bphase = |_neu\\(\"\\w+\", |else )\"([^\"]+)\""],
+			["antrieb", "(?:return |_nein\\(|else )\"([a-zäöü][^\"]+ [^\"]+)\""], ["aufstehen", "\\[\"([^\"]+)\", [\\d.]+, [\\d.]+, (?:true|false)"],
+			["kunst", "(?:return |_neu\\(\"\\w+\", |\\bphase = |\\[)\"([^\"]+)\"(?:\\)|\\n|, [\\d.]+, [\\d.]+, [\\d.]+, \\{)"], ["antrieb", "return \"([A-ZÄÖÜ][^\"]+ [^\"]+)\""]]:
 		var r2 := RegEx.new()                               # what the balance and the getting up report
 		r2.compile(e[1])
 		for q in r2.search_all(FileAccess.get_file_as_string("res://scripts/roboter_robi_%s.gd" % e[0])):
-			if q.get_string(1).length() > 3 and q.get_string(1) != "stand":
+			if q.get_string(1).length() > 3 and not q.get_string(1) in ["stand", "luecke", "hindernis", "stufe"]:
 				soll.append(q.get_string(1))
 	var fehlt := soll.filter(func(t): return not tx.has(t) or not ["en", "fr", "it", "rm"].all(func(s): return str(tx[t].get(s, "")) != ""))
 	check("alle %d Texte in fünf Sprachen" % soll.size(), fehlt.is_empty(), str(fehlt))
@@ -322,9 +334,9 @@ func _physics_process(dt: float) -> bool:
 	if job.is_empty():
 		if jobs.is_empty():
 			if errs.is_empty():
-				print("RoboterRobiLabor-Test OK")
+				print(name_ + " OK")
 			else:
-				printerr("SCRIPT ERROR: RoboterRobiLabor-Test: " + " | ".join(errs))
+				printerr("SCRIPT ERROR: %s: " % name_ + " | ".join(errs))
 			quit(0 if errs.is_empty() else 1)
 			return true
 		job = jobs.pop_front()

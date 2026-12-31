@@ -1,6 +1,40 @@
 {
- "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0 bis 3.156.0: zum Korrekturlesen.",
+ "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0 bis 3.157.0: zum Korrekturlesen.",
  "sim": {
+  "3.157.0": {
+   "punkte": [
+    {
+     "id": "wanderwagen",
+     "ziel": {
+      "sim_aktion": {
+       "action": "roboter",
+       "do": "open"
+      }
+     },
+     "name": {
+      "de": "Wanderwagen zum Mitfahren, Robi rennt und springt",
+      "en": "Ride on the hiking cart, Robi runs and jumps",
+      "fr": "Monter sur le chariot de randonnée, Robi court et saute",
+      "it": "In viaggio sul carrello da escursione, Robi corre e salta",
+      "rm": "Ir cun il char da viandar, Robi curra e siglia"
+     },
+     "text": {
+      "de": "Robi rennt, springt, macht eine Rolle und im Power-Mode einen Salto, und er zieht auf Wunsch den Wanderwagen. Auf dem Wanderwagen kannst du jetzt mitfahren oder dich von ihm ziehen lassen, dazu kommen Zelt, Licht und MoveEye auf einem Mast, auch in Höhle und Bergtal. Dazu schönere Besucher, Maschinen und Geräte im Bergtal und ein neuer Himmel.",
+      "fr": "Robi court, saute, fait une roulade et, en Power-Mode, un salto, et il tire si tu veux le chariot de randonnée. Tu peux maintenant monter sur le chariot ou te laisser tirer par lui, avec en plus une tente, de la lumière et MoveEye sur un mât, aussi dans la grotte et la vallée. En plus, de plus beaux visiteurs, des machines et des outils dans la vallée et un nouveau ciel.",
+      "it": "Robi corre, salta, fa una capriola e, in Power-Mode, un salto mortale, e se vuoi traina il carrello da escursione. Ora puoi salire sul carrello o farti trainare, con in più tenda, luci e MoveEye su un palo, anche nella grotta e nella valle. Inoltre visitatori più belli, macchine e attrezzi nella valle e un nuovo cielo.",
+      "rm": "Robi curra, siglia, fa ina rudlada ed en il Power-Mode in salto, e tira sch'ti vuls il char da viandar. Uss pos ti ir cun il char u ta laschar trair, plinavant datti ina tenda, glisch e MoveEye sin in mast, er en la tauna ed en la val. Plinavant visitaders pli bels, maschinas ed utensils en la val ed in nov tschiel.",
+      "en": "Robi runs, jumps, does a forward roll and, in Power-Mode, a somersault, and pulls the hiking cart if you like. You can now ride on the cart or let it pull you, and there is a tent, lights and MoveEye on a mast, also in the cave and the mountain valley. Plus nicer visitors, machines and tools in the mountain valley and a new sky."
+     },
+     "link": {
+      "de": "Zum Roboter-Labor ›",
+      "en": "To the robot lab ›",
+      "fr": "Vers le labo de robots ›",
+      "it": "Al laboratorio dei robot ›",
+      "rm": "Tar il labor da robots ›"
+     }
+    }
+   ]
+  },
   "3.156.0": {
    "punkte": [
     {

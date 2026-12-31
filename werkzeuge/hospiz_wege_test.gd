@@ -20,6 +20,7 @@ var m = null
 var h = null
 var w = null
 var nur := ""
+var teile := ["browser", "spur"]          # der Rest («kasten», «hospiz», «lite»): hospiz_wege_haus_test.gd (31.12.2026 geteilt, die Zeit reichte auf vollen Rechnern nicht)
 
 
 func _init() -> void:
@@ -197,12 +198,13 @@ func _lauf() -> void:
 			return
 		if a.begins_with("--nur="):                          # beim Entwickeln: nur ein Teil (ohne den Browser-Vergleich)
 			nur = a.trim_prefix("--nur=")
+			teile = [nur] if nur != "hospiz" else ["hospiz", "lite"]
 	_striche()
 	Engine.set_meta("hospiz_wie_web", true)
 	if not await _start():
 		_ende()
 		return
-	if nur == "":
+	if "browser" in teile:
 		await _browser_pruefen()
 	Engine.remove_meta("hospiz_wie_web")
 	pruef(w.an(), "PC / Handy-App: hospiz_wege.gd ist an")
@@ -211,19 +213,19 @@ func _lauf() -> void:
 	pruef(h.filme.laeuft() and h._card == null and str(w.modus) == "", "Nacht 1: zuerst der Film «Ankunft»")
 	h.filme.ueberspringen()
 	pruef(not h.filme.laeuft() and h._card != null, "danach die Karte der ersten Nacht")
-	if nur in ["", "spur"]:
+	if "spur" in teile:
 		await _spur()
-	if nur in ["", "kasten"]:
-		if nur != "":
+	if "kasten" in teile:
+		if not "spur" in teile:
 			h.begin(2)
 			await _warte(0.5)
 		await _kasten()
-	if nur in ["", "hospiz"]:
-		if nur != "":
+	if "hospiz" in teile:
+		if not "kasten" in teile:
 			h.begin(2)
 			await _warte(0.5)
 		await _hospiz(false)
-	if nur in ["", "hospiz", "lite"]:
+	if "lite" in teile:
 		await _hospiz(true)
 	_ende()
 
@@ -420,7 +422,8 @@ func _erste_bilder(wo: String, los: Callable, ms: int) -> void:
 
 
 func _drehen(wo: String, ms: int) -> void:
-	"""nach dem Drehen: in höchstens rund einer Sekunde Echtzeit wieder sichtbar, ab dem ersten sichtbaren Bild richtig"""
+	"""nach dem Drehen: in höchstens rund einer Sekunde wieder sichtbar, ab dem ersten sichtbaren Bild richtig. ms = so langsam ist das
+	gespielte Gerät je Bild; was der Rechner darüber hinaus braucht (volle CI, 31.12.2026: 100 bis 300 ms je Bild), zählt nicht mit"""
 	for gr in [Vector2i(390, 844), Vector2i(844, 390), Vector2i(390, 844), Vector2i(1280, 720)]:
 		m.explore.person.touch.forced = 1 if gr != Vector2i(1280, 720) else 0
 		var pr := Probe.new()
@@ -436,7 +439,12 @@ func _drehen(wo: String, ms: int) -> void:
 		var e := _auswerten(pr.bilder.slice(ab))
 		var zeit := -1
 		if int(e["erstes"]) > 0:
-			zeit = int(pr.zeiten[ab + int(e["erstes"]) - 1]) - t0
+			var vor := t0
+			zeit = 0
+			for i in range(ab, ab + int(e["erstes"])):
+				var dauer: int = int(pr.zeiten[i]) - vor
+				zeit += mini(dauer, ms + 33) if ms > 0 else dauer       # (33 ms: ein Bild auf dem Gerät selbst)
+				vor = int(pr.zeiten[i])
 		pr.queue_free()
 		pruef(zeit >= 0 and zeit <= 1300, "%s, gedreht auf %d × %d: sichtbar nach %d Bildern, %d ms" % [wo, gr.x, gr.y, e["erstes"], zeit])
 		pruef((e["schlecht"] as Dictionary).is_empty(), "%s, gedreht auf %d × %d: dann steht alles richtig %s" % [wo, gr.x, gr.y, e["schlecht"] if not (e["schlecht"] as Dictionary).is_empty() else ""])
@@ -505,6 +513,18 @@ func _teile_liste() -> Dictionary:
 	return was
 
 
+func _texte_halten(n: int) -> void:
+	"""n Bilder (30 = eine Spielsekunde): die Texte oben laufen nach der Uhr ab, der Test rechnet in Bildern. Auf einem vollen Rechner
+	dauern 30 Bilder länger als die 9 s des Textes, dann wäre er weg, bevor nachgesehen wird (31.12.2026, dreimal rot)"""
+	for i in range(n):
+		h.spiel._sag_bis = maxf(h.spiel._sag_bis, h.spiel._now() + 5.0)
+		if h._hud.visible:
+			var bis: float = Time.get_ticks_msec() / 1000.0 + 5.0
+			h._sub_until = maxf(h._sub_until, bis)
+			h._alarm_until = maxf(h._alarm_until, bis)
+		await process_frame
+
+
 func _nichts_ueberdeckt(wo: String, leiste := true) -> void:
 	"""Handy hoch / quer, iPad, PC: keine zwei Teile übereinander, alle ganz im Bild (Besitzer 25.12.2026)"""
 	var p = m.explore.person
@@ -515,7 +535,7 @@ func _nichts_ueberdeckt(wo: String, leiste := true) -> void:
 		if h._hud.visible:
 			h._sub("Ganz nah, im Nebel: «Hier oben … hier!»", 9.0)
 			h._alarm("MoveEye: Alarm – PIR Zelt. Im Kamerabild: niemand.")
-		await _warte(1.0)
+		await _texte_halten(30)
 		var d := _rechtecke()
 		if h._hud.visible and not (d.has("MoveEye-Bilder") and d.has("Untertitel") and d.has("Alarm") and d.has("Camp")):
 			pruef(false, "nachts bei %d × %d: Bilder, Untertitel, Alarm und «Camp» sind da" % [gr.x, gr.y])
