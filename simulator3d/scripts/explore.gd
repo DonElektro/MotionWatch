@@ -522,6 +522,24 @@ func state() -> Dictionary:
 			"pad_name": Pads.geraete_name(Pads.geraete()[0]) if not Pads.geraete().is_empty() else ""}
 
 
+var _wisch := preload("res://scripts/finger_tasten.gd").Zug.new()
+
+
+func finger_umsehen(ev: InputEvent) -> bool:
+	"""Nr. sim-83, Schalter «Tablet»: beim Erkunden dreht Wischen über das Bild die Ansicht (main.gd _unhandled_input: nur, was kein Knopf nahm)"""
+	const UI = preload("res://scripts/ui_style.gd")
+	if not UI.tablet or not on or fly or (person != null and person.pause != null and person.pause.offen()):
+		_wisch.los()
+		return false
+	var z := _wisch.nimm(ev)
+	if z.is_empty():
+		return false
+	if str(z["art"]) == "zug":
+		orbit -= (z["rel"] as Vector2).x * 0.006
+		pitch = clampf(pitch + (z["rel"] as Vector2).y * 0.004, 0.05, 1.3)
+	return true
+
+
 func _set_device(d: String) -> void:
 	if d != device:
 		device = d

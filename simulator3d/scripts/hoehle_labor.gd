@@ -1016,7 +1016,7 @@ func touch() -> bool:
 	"""Handy / iPad: gesteuert wird mit dem grünen Stick (wie erkunden_touch.gd zeigen())"""
 	if test_touch >= 0:
 		return test_touch == 1
-	if DisplayServer.is_touchscreen_available():
+	if UI.finger():
 		return true
 	var ex = main.get("explore") if main != null else null
 	return ex != null and str(ex.get("device")) == "touch"

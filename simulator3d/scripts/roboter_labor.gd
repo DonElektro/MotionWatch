@@ -281,7 +281,7 @@ func open() -> void:
 	add_child(layer)
 	_old_ticks = Engine.physics_ticks_per_second
 	Engine.physics_ticks_per_second = 60 if fahrzeug() and Quality.lite() else TICKS   # Fahrzeug auf schwachen Geräten: gröber
-	touch = DisplayServer.is_touchscreen_available() or "--touch" in OS.get_cmdline_user_args()
+	touch = UI.finger() or "--touch" in OS.get_cmdline_user_args()
 	_old_3d = get_viewport().disable_3d
 	get_viewport().disable_3d = true                  # the window shows only the lab: the world of MoveEye is not drawn meanwhile
 	_build_world()
@@ -302,6 +302,8 @@ func open() -> void:
 	_build_ui()
 	_knopf_zurueck()
 	steu.build(_w["area"])
+	_finger = preload("res://scripts/finger_tasten.gd").new()   # Nr. sim-83
+	(_w["area"] as Control).add_child(_finger)
 	(_w["area"] as Control).move_child(_w["ansicht_feld"], -1)      # (over the drive bar, the picture and the info field)
 	symbole_anwenden()
 	menue.finger(win)
@@ -685,6 +687,7 @@ func _process(dt: float) -> void:
 			_refresh_form_info()
 	_camera(dt)
 	_layout_overlay()
+	_finger_tick()
 	if steu != null:
 		steu.process(dt)
 	_anz_t -= dt
@@ -1694,6 +1697,38 @@ func _layout_overlay() -> void:
 	pip_box.offset_top = pip_box.offset_bottom
 	pip_box.offset_right = -12.0                      # (reset_size above moves it: always at the right edge)
 	pip_box.offset_left = -12.0
+
+
+var _finger = null                      # finger_tasten.gd: der grosse Stick zum Fahren, nur mit dem Schalter «Tablet»
+var _finger_war := false
+var _finger_art := ""
+
+
+func _finger_tick() -> void:
+	if _finger == null or steu == null:
+		return
+	var art := "%s|%s|%s" % [steu.fz, robi(), T.lang()]
+	if art != _finger_art:                                   # drehen kann man halten; springen kann nur der Zweibeiner
+		_finger_art = art
+		var grau := Color(0.8, 0.85, 0.9)
+		var l := []
+		if not steu.fz:
+			l = [["« " + T.t("Drehen"), grau, func(): steu.maus_dreh = -1.0, steu._stick_los],
+					[T.t("Drehen") + " »", grau, func(): steu.maus_dreh = 1.0, steu._stick_los]]
+		if robi():
+			l.append([T.t("Hochsprung"), Color(0.4, 0.75, 1.0), func(): steu.aktion("hochsprung")])
+		_finger.setzen(l)
+	_finger.links = true
+	_finger.ab = _finger.stick.size.x + 10.0
+	_finger.stick_hoeher = float((_w["viewbar"] as Control).size.y) + 14.0 + steu.lift()
+	_finger.hoeher = _finger.stick_hoeher
+	_finger.zeigen(is_open() and not steu.map_open() and not (_w["ansicht_feld"] as Control).visible)
+	var haelt: bool = _finger.stick.zug.haelt()
+	if haelt:
+		steu.maus = Vector2(_finger.mv.x, -_finger.mv.y)
+	elif _finger_war:
+		steu._stick_los()
+	_finger_war = haelt
 
 
 func _paint_chips() -> void:

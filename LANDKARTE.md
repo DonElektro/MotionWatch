@@ -5539,6 +5539,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `figur_kopf_test.gd` – Neue Spielfigur (figur_kopf.gd, Köpfe-Paket), ohne Bild:
 - `figuren_matt_test.gd` – Test «Figuren matt» (Idee #45, 28.11.2026), ohne Bild, mit der echten Welt (main.tscn):
 - `figuren_paket.py` – Figuren-Paket für den 3D-Simulator bauen (F5, 31.10.2026): Quaternius-Figuren (CC0) mit Skelett und Animationen.
+- `finger_tasten_test.gd` – Nr. sim-83, Schalter «Tablet»: im Spiel stehen Finger-Tasten (UI.finger() in ui_style.gd, finger_tasten.gd, tablet.gd, kit_hud.gd,
 - `flipper_app_test.py` – Test der Flipper-App MoveEye (flipper/moveeye_app/) ohne Flipper und ohne Firmware-SDK – nur gcc.
 - `werkzeuge/flipper_host/` (Ordner)
 - `flipper_test.py` – Test «🐬 Flipper Zero» (MoveEye Teil 639zzzzzzzzzzs, Paket 1) – an der gebauten Datei, in einem eigenen Temp-Datenordner.
@@ -6171,6 +6172,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `figur_mensch.gd` – «Figuren menschlicher» (01.11.2026): Menschen aus dem Menschen-Paket (MakeHuman / MPFB2, CC0) für Grafik mittel / hoch.
 - `figur_paket.gd` – F5 «Figuren-Paket» (31.10.2026): Menschen aus einem nachladbaren Paket (Quaternius, CC0) mit echtem Skelett und
 - `figur_pflicht.gd` – «Spielfigur immer schön» (Besitzer 29.11.2026): die eigene Spielfigur (actor.gd controlled: Grossvater-Karte, Maggie und
+- `finger_tasten.gd` – Nr. sim-83: Stick und runde Knöpfe für den Finger, wo ein Spiel noch keine hat (Maggies Geschichte, Schleicher und Wächter am PC).
 - `flora.gd` – «Flora und Fauna» (Idee Nr. 5 des Besitzers, Phase 1 – erster Ausschnitt zur Freigabe): Pflanzen sollen echter aussehen.
 - `fotomodus.gd` – 3D-4.27 Foto-Modus (Paket «Fotorealismus F4», Besitzer 31.10.2026): das echte Foto des Platzes IST die Welt.
 - `gaeste.gd` – «Gäste besuchen das Zelt» (gaeste-licht, Wunsch des Besitzers 21.11.2026): ein oder zwei Gäste kommen von weit her (aus dem

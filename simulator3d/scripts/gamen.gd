@@ -43,7 +43,7 @@ static func fenster_weg(m, id: String) -> bool:
 	if not weg(m) or id == "blinki":
 		return false
 	return not (id == "mover" and m.explore != null and bool(m.explore.on)
-			and (DisplayServer.is_touchscreen_available() or "--touch" in OS.get_cmdline_user_args()))
+			and (UI.finger() or "--touch" in OS.get_cmdline_user_args()))
 
 
 static func start_ohne(args, kiosk := false) -> String:
