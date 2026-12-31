@@ -1,10 +1,10 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 31.12.2026 · Version **3.155.0** · MoveEye **5.47.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 31.12.2026 · Version **3.156.0** · MoveEye **5.47.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
-## NEU, noch ohne Nummer (wip-sim-musik2, 31.12.2026; Nr. sim-78): Musik wählen, mit Radio Pilatus
+## NEU 3.156.0 (real-sim-31560, 31.12.2026; Nr. sim-78): Musik wählen, mit Radio Pilatus
 - Licht & Ton › Spiel-Ton › «Musik» (`st_wahl`): `musik_wahl.gd`, ein Kind von `klang.gd`, gefragt in `klang.gd musik_wahl()`. Gespeichert in `user://spielton.json` («wahl»).
 - Stücke `pakete/musik/wahl_*.ogg` (nicht im Programm, erst beim Wählen von main geladen, Prüfsumme). Neu bauen: Workflow «Sim-Pakete» mit `auftrag=musik-ganz`, Dateien vom Zweig `auftrag-musik-ganz` holen,
   dann `python3 werkzeuge/musik/eintragen.py`. **Erst nach dem Veröffentlichen auf main ladbar.**
