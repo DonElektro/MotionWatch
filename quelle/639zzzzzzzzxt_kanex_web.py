@@ -94,7 +94,7 @@ KNW_CSS = r"""
 #knx-b svg .t{fill:rgba(255,255,255,.12);stroke:rgba(255,255,255,.6);stroke-width:1.6}#knx-b svg .dn .t,#knx-b svg .t.dn{fill:#2f7fe8;stroke:#fff}#knx-b svg text{fill:#fff;font:700 11px system-ui,sans-serif;text-anchor:middle}
 @media(max-width:560px){#knx-b .kg{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#knx-b .kc{grid-column:1/-1;grid-row:1;width:min(210px,56vw);margin:0 auto}#knx-b .kl.l .kr{flex-direction:row;text-align:left}}
 @media(max-height:440px){#knx-b{font-size:12px;line-height:1.15}#knx-b .kt{min-height:30px}#knx-b .kr{min-height:18px;padding:0 4px}}
-@media(prefers-reduced-motion:reduce){#knx-f{transition:none}}
+html:has(#knx-f:not([hidden])) :focus:not(input):not(textarea):not(select){outline:none!important}@media(prefers-reduced-motion:reduce){#knx-f{transition:none}}
 @media print{#knx-f,#knx-r,#knx-b{display:none!important}}
 """
 
