@@ -369,3 +369,6 @@ Freigegeben, Nr. haupt-159. Expedition, Gebäude, Welt-Rand und steile Hänge, M
 `haupt/UEBERGABE.md` und auf der Seite «Regeln» `Uebergabe.md` sind neu. Der neue Haupt-Chat braucht den Signierschlüssel vom Besitzer. Bis er läuft, arbeite ich die zwei laufenden Versionen weiter ab und beginne nichts Neues.
 **Geändert:** MoveEye 5.48.1 heisst jetzt 5.49.0, die Menüs als Seiten sind gleich dabei, damit nur eine grosse Prüfung läuft.
 RTFM: 6 gefunden, 6 korrigiert, 0 offen · Dateien vollständig: ja
+
+## 160 · 31.12.2026, 12:55 · STAND: neuer Haupt-Chat gestartet
+Übergabe übernommen, Signierschlüssel passt, Weckruf und Prüftermin stehen, Zusammenfassungen 0. Es geht weiter mit MoveEye 5.49.0 und Sim 3.157.0. Der alte Haupt-Chat sieht selbst nach und beendet sich.

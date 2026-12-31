@@ -1,16 +1,16 @@
-Zeit: 31.12. 12:44
+Zeit: 31.12. 12:55
 Teil: MoveEye 5.49.0 und Sim 3.157.0
 Ampel: 🟡
 Prozent: 75
-Macht gerade: Übergabe an den neuen Haupt-Chat ist bereit. MoveEye 5.49.0 und Sim 3.157.0 sind in der ersten Prüfung
+Macht gerade: neuer Haupt-Chat läuft, MoveEye 5.49.0 und Sim 3.157.0 sind in der ersten Prüfung
 Fertig: MoveEye 5.49.0 31.12. 17:00–21:00, Sim 3.157.0 31.12. 16:00–20:00, hängt an GitHub
 Assistenten: 0
-Wartet auf Besitzer: Chat wechseln
+Wartet auf Besitzer: nichts
 Problem: MoveEye: Kopf bleibt nach ganz kurzer Sichtung manchmal weggedreht, Korrektur ist gebaut und kommt als 5.49.0
 Modell: Opus 5.6
 Modus: Auto
 Danach: Kanex, Schnee und Bäume
-Zusammengefasst: 2
+Zusammengefasst: 0
 Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und haupt-132 bis haupt-140 ohne haupt-139, dazu haupt-141 bis haupt-150 haupt-152 bis haupt-155, haupt-158 und haupt-159
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
 Teile: Sim 3.155.0 samt Radio | 100 | 31.12. 10:09
