@@ -17,3 +17,7 @@ Meldet das Skript einen Fehler (z. B. kein Simulator offen): den Fehler ohne Adr
 ## Wie testen
 
 Kein Test nötig, es ändert sich keine Datei.
+
+## Ergebnis (MoveEye)
+
+- fertig · Einsendung `einsendung/2026-12-31_auftrag-2026-12-31_bilder-messen` · Kosten $0.1300 · 31.12.2026 12:01
