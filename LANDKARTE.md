@@ -838,7 +838,7 @@ Netz-Automatik, Patrouille.
 - genutzt von: 7 Teilen
 - Themen (CI): hardware, programm
 
-### `162_kopf_auto.py` · 878 Zeilen
+### `162_kopf_auto.py` · 886 Zeilen
 Automatische Kopfbewegung (wer bewegt den Kopf: Hand > Alarm/Folgen > Gehtest > Wertsachen-Blick > Runde > Parken), kluge Runde, zum Alarm drehen, Parken bei «Aus», Wertsachen-Blick, sparsam bei Akku / tiefer Nacht, Wildtier-Modus, Abdeckung / Verdrehen prüfen, 360°-Servos.
 - Einstieg (Kopf): kopf_may(), kopf_track_blocked(), kopf_game_hand()
 - Funktionen: `kopf_pct_per_deg`, `kopf_pan_add`, `kopf_tilt_add`, `kopf_pic_to_pan`, `servo_estimated`, `kopf_items`, `kopf_stops`, `kopf_best`, `kopf_ignored`, `kopf_save_active`, `kopf_wild_active`, `kopf_motion_gain`, `kopf_wild_quiet`, `light_alarm`, `kopf_game_hand`, `kopf_track_blocked`, `kopf_claims`, `kopf_owner`, `kopf_may`, `kopf_move`, `kopf_patrol_plan`, `kopf_frame`, `_kopf_loop`, `_kopf_status`, `_kopf_tick`, `_kopf_noise_tick`, `kopf_walk_follow`, `_kopf_walk_tick`, `kopf_walk_where`, `kopf_walk_lost_text`, `_kopf_val_dir`, `_kopf_val_reset`, `kopf_valuables`, `_kopf_glance_tick`, `kopf_glance_now`, `_kopf_glance_abort`, `_kopf_glance_run`, `_kopf_val_check`, `_kopf_val_alarm`, `kopf_tamper_wanted`, `_kopf_gray`, `kopf_tamper_look`, `kopf_state`, `kopf_text`, `kopf_ov_cam`, `kopf_ov_fov`, `kopf_ov_deg`, `kopf_ov_target`, `kopf_ov_calibrate`, `_kopf_ov_tick`
@@ -847,7 +847,7 @@ Automatische Kopfbewegung (wer bewegt den Kopf: Hand > Alarm/Folgen > Gehtest > 
 - nutzt: 315_referenz_scan (_refscan_grab, _refscan_mark, _refscan_mark_watch, _refscan_settle …); 072_servo_planer (servo_goto, servo_park_target, servo_pos); 076_teach_punkte (teach_point_by_name, wp_name, wp_patrol); 020_einstellungen (manual_active, push_alert); 290_simulator_verbindung (cam_fov, servo_half); 415_entfernung_gehtest (dist_round, walktest_on); 070_hardware_servos_licht (light_alarm); 080_waermebild_modul (Hardware) · +10 Teile
 - genutzt von: 26 Teilen
 - Themen (CI): alle (keine sichere Zuordnung)
-- Tests: Selbsttest `kopf_deter_selftest` (396)
+- Tests: `werkzeuge/kopf_heimweg_test.py` · Selbsttest `kopf_deter_selftest` (396)
 
 ### `163_weitwinkel.py` · 214 Zeilen
 Weitwinkel-Kamera (Camera Module 3 Wide NoIR) als Übersicht – Montage aus dem Simulator (/info cameras[1]), «Übersicht lenkt den Kopf» von selbst, Kopf-Montage (Richtung = Kopf + Versatz, Eigenbewegung ausblenden), zweites IR-Licht breit auf PCA9685 Kanal 4.
@@ -5647,6 +5647,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `koepfe_paket.py` – Köpfe-Paket für die Spielfigur bauen (Besitzer 22.12.2026, «Gesicht, Haare, Kopfbedeckung»): PROBESTÜCK.
 - `kommentar_schluckt_test.py` – Kein JavaScript hinter einem //-Kommentar in derselben Zeile (23.12.2026, 5.24.0).
 - `kopf_chip_test.py` – Test «Kopf-Chip alles ok» (Teil 530, compactHeader): «✓ alles ok» nur, wenn kein Chip warnt.
+- `kopf_heimweg_test.py` – Der Kopf kommt nach dem Folgen immer nach Hause (Teile 162 / 410; 31.12.2026).
 - `kopf_scroll_test.py` – Test «Kopf fährt beim Scrollen als Ganzes weg» (Teil 639tb, Besitzer 12.12.2026, Variante B).
 - `kopf_selbst_test.gd` – Test «Kopf steuern ohne MoveEye» (scripts/kopf_selbst.gd) - ohne Bild, ohne Welt, mit einer Ersatz-Hauptszene:
 - `labor_feedback_test.py` – Test «Feedback aus dem Roboter-Labor» (Teil 639zzzzw_labor_feedback, Besitzer 29.11.2026): die Labor-Seite auf der
