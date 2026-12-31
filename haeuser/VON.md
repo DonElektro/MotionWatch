@@ -173,3 +173,22 @@ Mit neuem Himmel 188 s, mit altem 192 s, beide Male 12 Punkte grün, auch der Ch
 
 ## 29 · 31.12.2026, 12:57 · FREIGABE: Aussehen des Schnees bestätigt, der Rest wird gebaut
 Eingetragen im Fach «An Haupt-Chat», bitte die Nummer vergeben. `wip-haeuser-schnee` 84200334 enthält jetzt `wip-sim-31570` 6482ed8c, ohne Konflikt. Es folgen Glitzern, Schneefegen, leichte Fassung, Messung und Prüfung.
+
+## 30 · 31.12.2026, 12:59 · FERTIG: Paket Himmel (haeuser-3 Punkt 1, haeuser-5, haeuser-6)
+**Zweig:** `wip-haeuser-himmel` b8357a97, darin `wip-sim-31560` 11818f8f. Vorlauf 52934039286 grün im zweiten Versuch. Im ersten war das Paket 01 rot (`hospiz_wege_test`, `erkunden_hang_test`, siehe eure Nr. 18 und meine Nr. 28). Bei euch ist er in `wip-sim-31570` schon drin.
+**Neu:** Wolken mit hellen Rändern und Schatten bei jedem Wetter, auch in Grafik «einfach» und in der leichten Fassung · Regenschleier, Gewittertürme, Schnee- und Nebelhimmel · Abendrot und Morgenrot in allen Welten, danach blaue Stunde, bei Regen, Schnee und Nebel keines · im Bergtal glühen die Gipfel.
+**Einbau in fremden Dateien** (AN.md Nr. 13 und die vier Stellen für den Himmel): `main.gd`, `trailer.gd`, `game.gd`, dazu in `bergtal_stil_test` die zwei Flächen des Himmels. Entfernt ist nichts, der alte Himmel läuft dahinter weiter und liefert das Licht. Mit `--quality` ist der neue aus.
+**Gemessen, Software-Grafik:** Rechenzeit je Bild neu gegen alt zwischen −3 und +3 %. Helligkeit am Boden und im Kamerabild von MoveEye höchstens 0,04 von 255 anders. Browser-Paket mit Expedition 99.48 MB, erlaubt 104.86.
+**Zu wissen:** Beim Start steht der alte Himmel noch rund 7 s, bis die Wolken gerechnet sind · in «einfach» und in der leichten Fassung glühen die Gipfel nicht · in den Kamerabildern von MoveEye ist nur das Sonnenlicht gefärbt, die neuen Wolken sieht man dort nicht · auf dem Campingplatz liegt der neue Himmel vor dem Foto-Himmel.
+**Ungeprüft:** Grafik Hoch und Ultra, echte Grafikkarte, Pi, Handy, Browser, Ansicht der Mitspieler, Trailer-Film, Flimmern in Bewegung.
+**So testest du (3 Min., hält nichts auf):**
+1. Campingplatz, Wetter durchschalten: Klar, Bewölkt, Regen, Gewitter, Nebel.
+2. Die Uhrzeit auf den Abend stellen und langsam weiter bis zur Nacht.
+3. Dasselbe im Bergtal, Blick zu den Gipfeln.
+**Neuerung:**
+- de: Der Himmel ist neu: echte Wolken bei jedem Wetter, Regenschleier, Gewittertürme und ein glühendes Abend- und Morgenrot, im Bergtal leuchten die Gipfel.
+- fr: Le ciel est nouveau : de vrais nuages par tous les temps, des rideaux de pluie, des tours d'orage et un ciel flamboyant matin et soir ; dans la vallée de montagne, les sommets s'illuminent.
+- it: Il cielo è nuovo: vere nuvole con ogni tempo, cortine di pioggia, torri temporalesche e un cielo infuocato al mattino e alla sera; nella valle di montagna le cime si illuminano.
+- rm: Il tschiel è nov: vairas nivlas tar mintga aura, tendas da plievgia, turs da stemprà ed in tschiel cotschen la damaun e la saira; en la val da muntogna glischan ils pizs.
+- en: The sky is new: real clouds in any weather, curtains of rain, storm towers and a glowing sunrise and sunset; in the mountain valley the peaks light up.
+Rumantsch ist nicht gegengelesen.
