@@ -118,6 +118,13 @@ func _process(_dt: float) -> bool:
 		_check(main.gehaeuse.cam_off(0) == Vector3(0, 0, -0.13), "ohne Gehäuse: Kamera wie bisher (vor dem Kasten)")
 		main.control({"action": "werkstatt", "do": "real_case", "on": true})
 		main.control({"action": "werkstatt", "do": "regenhaube", "on": false})
+		# gehaeuse-5: Kabel am Gerät (ab Werk an, Schalter, gespeichert, kurze Schlaufe mit Regenhaube)
+		_check(gh.kabel != null and gh.kabel_an and gh.kabel.sichtbar(), "Kabel am Gerät ab Werk an")
+		main.control({"action": "werkstatt", "do": "kabel", "on": false})
+		_check(not gh.kabel.sichtbar(), "Kabel ausgeblendet (/control)")
+		var dk = JSON.parse_string(FileAccess.get_file_as_string(GH.FILE))
+		_check(dk is Dictionary and dk.get("kabel") == false, "Wahl Kabel gespeichert")
+		main.control({"action": "werkstatt", "do": "kabel", "on": true})
 		_check(not rh.visible, "Regenhaube wieder aus")
 		# Pan-Servo: FT90M mit v7 (ohne eigene Wahl), ±140°
 		main.servo_typ = {}

@@ -1,14 +1,14 @@
 {
- "_hinweis": "Erzeugt von werkzeuge/gehaeuse_v7_beta.py --geraet aus gehaeuse_v7_beta.glb / gehaeuse_v7_beta_modell.json und dem Modell des Besitzers (v6_entwurf.py, Runde 12) – nicht von Hand ändern. Gehäuse v7 Beta-2 am Gerät in der Szene (gehaeuse.gd): fein = gehaeuse_v7_beta.glb, grob = gehaeuse_v7_lite.glb. Lage in Kipp-Koordinaten (m, Ursprung Kippachse auf der Pan-Achse = main.head_pitch, vorne = −Z); «verschiebung» = so weit liegt das Modell (Ursprung) neben der Kippachse.",
+ "_hinweis": "Erzeugt von werkzeuge/gehaeuse_v7_beta.py --geraet aus gehaeuse_v7_beta.glb / gehaeuse_v7_beta_modell.json und dem Modell des Besitzers (v6_entwurf.py, Runde 12) – nicht von Hand ändern. Gehäuse v7 Beta-3 am Gerät in der Szene (gehaeuse.gd): fein = gehaeuse_v7_beta.glb, grob = gehaeuse_v7_lite.glb. Lage in Kipp-Koordinaten (m, Ursprung Kippachse auf der Pan-Achse = main.head_pitch, vorne = −Z); «verschiebung» = so weit liegt das Modell (Ursprung) neben der Kippachse.",
  "fein": {
   "datei": "gehaeuse_v7_beta.glb",
-  "sha256": "f377999593feadb21033b748d4121cc312037b32c71e112877d56404839f5729"
+  "sha256": "571489b2aef95f55e3b9731ddc8017ada2da05499709ee34cbc9bd2ff292da1d"
  },
  "grob": {
   "datei": "gehaeuse_v7_lite.glb",
-  "sha256": "effe3cc195e18901de5e931b0a1c5f3db0a688d37c41026a70e389d5d273faf3",
-  "groesse": 932848,
-  "dreiecke": 27789,
+  "sha256": "845674bc1cbc78b553b78b96e864c211a3addf26a9b4b1ac627add2b0b99f981",
+  "groesse": 943876,
+  "dreiecke": 27797,
   "zelle_mm": 4.0,
   "zelle_gross_mm": 6.0
  },
@@ -43,29 +43,29 @@
   "cam3",
   "therm"
  ],
- "dreiecke_fein": 113770,
+ "dreiecke_fein": 112913,
  "dreiecke_grob": {
-  "tub": 3391,
-  "lid": 1705,
+  "tub": 3554,
+  "lid": 1721,
   "turntable": 1655,
   "yoke": 1078,
   "arm2": 1433,
   "head": 3322,
   "side": 492,
   "holder": 2258,
-  "half_a": 453,
-  "half_b": 469,
+  "half_a": 157,
+  "half_b": 148,
   "tpu": 120,
-  "gasket": 148,
+  "gasket": 159,
   "diff": 96,
   "cage": 38,
   "feet": 322,
   "lens_w": 171,
   "lens_ir": 186,
   "lhdeckel": 210,
-  "regenhaube": 9577,
-  "u_teil": 593,
-  "gummiband": 72
+  "regenhaube": 9881,
+  "u_teil": 714,
+  "gummiband": 82
  },
  "pan_servo": "ft90m",
  "verschiebung": [
@@ -109,14 +109,14 @@
  ],
  "weitwinkel": [
   0.0,
-  -0.0913,
-  -0.0439
+  -0.0933,
+  -0.0414
  ],
  "weitwinkel_neigung_grad": -12.0,
  "ir_weitwinkel": [
   -0.026,
-  -0.001,
-  0.0034
+  0.001,
+  0.0009
  ],
  "kippachse_ueber_boden_m": 0.1623
 }

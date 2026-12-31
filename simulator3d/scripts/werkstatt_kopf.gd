@@ -238,6 +238,12 @@ func _mitte(id: String) -> Vector3:
 	return Vector3(float(m[0]), float(m[1]), float(m[2]))
 
 
+func pan_xf() -> Transform3D:
+	"""die Drehung des Drehtellers (für die Kabel am Kopf, gehaeuse-5)"""
+	var bp := Basis(Vector3.UP, deg_to_rad(-pan))
+	return Transform3D(bp, pan_c - bp * pan_c)
+
+
 func xf(id: String) -> Transform3D:
 	"""the movement of a part: tilt inside pan (like the real head), the base stays"""
 	var g := str((v6.E.get(id, {}) as Dictionary).get("gruppe", ""))

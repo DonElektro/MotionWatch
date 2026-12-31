@@ -38,6 +38,7 @@ ORDNER = os.path.join(REPO, "hardware", "gehaeuse_v7_beta")
 ZIP = os.path.join(ORDNER, "MoveEye_Gehaeuse_v7_Beta.zip")
 ERWARTET = os.path.join(ORDNER, "erwartet.json")
 MW_OUT = os.path.join(REPO, "quelle", "639vg_daten_v7_beta.py")
+KABEL_OUT = os.path.join(REPO, "quelle", "639vh_daten_kabel.py")   # gehaeuse-5: kabel_v7.json für 639wga
 BETA7 = os.path.join(REPO, "hardware", "gehaeuse", "Quellcode", "beta7")
 LANGS = ("de", "en", "fr", "it", "rm")
 TAG_RE = re.compile(r"^geh7-beta-\d{1,3}$")
@@ -49,6 +50,9 @@ BETA_TEILE = {
     "lid": ("02", "teil_deckel", "unterteil", 1.2),
     "head": ("06", "teil_kopf", "kopf", 1.2),
     "side": ("07", "teil_seitendeckel", "kopf", 1.2),
+    "half_a": ("10", "klemme_a", "unterteil", 0.0),
+    "half_b": ("11", "klemme_b", "unterteil", 0.0),
+    "gasket": ("13", "dichtung", "unterteil", 0.0),
     "cage": ("15", "teil_kaefig", "unterteil", 0.0),
     "innen": ("16", "teil_innenhalter", "unterteil", 1.2),
     "haube": ("34", "transport", "unterteil", 0.0),
@@ -63,6 +67,12 @@ NEU_TEILE = {
     "gummiband": ("", "band", "#2a2a2a", [0.0, 0.0, 0.0], 0.0),
 }
 UMSCHALT_REGEN = ("regenhaube", "u_teil", "gummiband")
+# Alle Komponenten (Besitzer 29.12.2026): Bauteile, Anschlüsse, Kleinteile und Kabel aus beta7_komp_a.py / beta7_komp_b.py. Web und Sim
+# färben je Modell-Teil eine Farbe, darum je weitere Farbe ein eigenes Teil «<id>_2», «<id>_3» … mit «teil_von». «art»: verbaut | anschluss |
+# geplant (noch nicht verbaut) | kleinteil | kabel; «masse» / «lage»: woher (angenommen = nicht nachgemessen). pi und pca ersetzen die
+# v6-Fassung (dort beim Vereinfachen auf 0,3 mm zusammengefallen, 3-mm-Zellen). Kein cluster_qem: die Körper sind schon einfach.
+KOMP_MODULE = ("beta7_komp_a", "beta7_komp_b")
+KOMP_ARTEN = ("verbaut", "anschluss", "geplant", "kleinteil", "kabel")
 
 
 def lade(p):
@@ -84,6 +94,73 @@ def schreibe_json(p, d):
 
 
 # ---------------------------------------------------------------------------------------------------------------- 3D-Modell
+def komp_explosion(bezug, mitte):
+    """wie v6: seitlich 0,35 (Unterteil) bzw. 0,6 (Kopf) der Lage, Höhe nach der Schicht im Gerät"""
+    import numpy as np
+    if bezug == "base":
+        y = float(np.interp(mitte[1], (-0.1365, -0.1017, -0.0867, -0.05), (0.005, 0.02, 0.03, 0.062)))
+        return [round(mitte[0] * 0.35, 4), round(y, 4), round((mitte[2] - 0.0403) * 0.35, 4)]
+    return [round(mitte[0] * 0.6, 4), 0.095 if bezug == "pan" else 0.14, round(mitte[2] * 0.6, 4)]
+
+
+def baue_komponenten(teile, meta, gb, bt, org):
+    """Bauteile, Anschlüsse, Kleinteile, Kabel an das Modell hängen (pi, pca am Platz ersetzen)"""
+    import importlib
+    import numpy as np
+    import manifold3d as mf
+    platz = {t[0]: i for i, t in enumerate(teile)}
+    for mod in KOMP_MODULE:
+        for kid, k in importlib.import_module(mod).teile().items():
+            if k["art"] not in KOMP_ARTEN or k["bezug"] not in ("base", "pan", "tilt"):
+                sys.exit("%s: art / bezug unbekannt" % kid)
+            farben = {}
+            for man, col in k["stuecke"]:
+                farben.setdefault(col.lower(), []).append(man)
+            gross = sorted(farben, key=lambda c: -sum(m.volume() for m in farben[c]))   # Hauptfarbe = grösstes Volumen
+            netze = [(c, mf.Manifold.batch_boolean(farben[c], mf.OpType.Add) if len(farben[c]) > 1 else farben[c][0]) for c in gross]
+            alle = None
+            for nr, (col, man) in enumerate(netze, 1):
+                vv, ff = bt.netz(man)
+                g = gb.zu_godot(vv, org)
+                v, n, f = gb.normalen(g, ff)
+                alle = [np.minimum(alle[0], g.min(0)), np.maximum(alle[1], g.max(0))] if alle else [g.min(0), g.max(0)]
+                name = kid if nr == 1 else "%s_%d" % (kid, nr)
+                m = {"id": name, "nr": "", "gruppe": k["bezug"], "farbe": col, "aussen": False, "druck": False, "dreiecke": int(len(f)),
+                     "mitte": [round(float(x), 4) for x in (g.min(0) + g.max(0)) / 2],
+                     "groesse": [round(float(x), 4) for x in g.max(0) - g.min(0)], "art": k["art"], "masse": k["masse"], "lage": k["lage"]}
+                if nr > 1:
+                    m["teil_von"] = kid
+                eintrag = (name, v, n, f, col)
+                if name in platz:
+                    if name not in ("pi", "pca"):
+                        sys.exit("Komponente %s: Name schon vergeben" % name)
+                    m["explosion"] = meta[platz[name]]["explosion"]
+                    teile[platz[name]], meta[platz[name]] = eintrag, m
+                else:
+                    platz[name] = len(teile)
+                    teile.append(eintrag)
+                    meta.append(m)
+            ex = komp_explosion(k["bezug"], [float(x) for x in (alle[0] + alle[1]) / 2])
+            for m in meta:                                       # alle Farben eines Bauteils bleiben beisammen
+                if (m["id"] == kid or m.get("teil_von") == kid) and kid not in ("pi", "pca"):
+                    m["explosion"] = ex
+    n = [m for m in meta if m.get("art")]
+    print("  Komponenten: %d Bauteile, %d Modell-Teile, %d Dreiecke" % (sum(1 for m in n if not m.get("teil_von")), len(n), sum(m["dreiecke"] for m in n)))
+
+
+def neige_horn(bt):
+    """Horn des Neige-Servos in der Tasche der rechten Lasche (Teil 04), Beta-3: das v6-Modell zeichnet es 5 mm unter der Kippachse und
+    mitten im Servo. Einarmig, Arm nach unten (Montage 11), Welle auf der Kippachse. Nabe Ø 7, Arm 15 lang, 2 dick: angenommen,
+    passt in die Tasche (y 8,5 … 10, z 138,9 … 160,5)."""
+    y, z = 8.6, bt.PAN_Z0 + bt.TILT_O[2]                         # Taschenboden + 0,1; Kippachse
+    return bt.hull(bt.CY(bt.AX, z, y, y + 2.0, 7.0, 32), bt.CY(bt.AX, z - 15.0, y, y + 2.0, 4.0, 32))
+
+
+def weitwinkel_kamera(bt):
+    """Weitwinkel-Kamera in der Lage der Beta-3 (12° nach unten, 2,5 mm weiter innen); Masse wie v6_entwurf d["wcam"]."""
+    return bt.wc_lage(bt.U(bt.B(0, 1.0, -12.5, 12.5, -14.5, 9.5), bt.CX(0, 0, -5.0, 0.5, 8.0, 32)))
+
+
 def baue_modell():
     """das v6-Modell (Bytes der unveränderten Teile) + die Beta-Teile in denselben Koordinaten (Ursprung Kippachse, Godot X = y,
     Y = z, Z = x); K1–K4 fallen als eigene Teile weg (fest im Unterteil). Explosion wie v6."""
@@ -94,6 +171,7 @@ def baue_modell():
     import gehaeuse_v6_beta as g6                                # nur lesend: lies_glb
     import beta7_teile as bt                                     # noqa: E402
     import beta7_transport as btr                                # noqa: E402
+    import beta7_klemme as bk                                    # noqa: E402
     q = os.path.join(REPO, "hardware", "gehaeuse", "Quellcode")
     os.environ["V6_RUNDE"] = "12"
     sys.path.insert(0, q)
@@ -112,9 +190,17 @@ def baue_modell():
         if name in WEG:
             continue
         m = dict(meta6[name])
+        if name in ("horn2", "wcam"):
+            vv, ff = bt.netz(neige_horn(bt) if name == "horn2" else weitwinkel_kamera(bt))
+            g = gb.zu_godot(vv, org)
+            v, n, f = gb.normalen(g, ff)
+            m.update(dreiecke=int(len(f)), mitte=[round(float(x), 4) for x in (g.min(0) + g.max(0)) / 2],
+                     groesse=[round(float(x), 4) for x in g.max(0) - g.min(0)])
         if name in BETA_TEILE:
             nr, fn, ks, h = BETA_TEILE[name]
-            man = btr.teil_transporthaube() if fn == "transport" else getattr(bt, fn)()
+            sonder = {"transport": btr.teil_transporthaube, "klemme_a": lambda: bk.teil_klemme(-1), "klemme_b": lambda: bk.teil_klemme(+1),
+                      "dichtung": bk.teil_dichtung}
+            man = sonder[fn]() if fn in sonder else getattr(bt, fn)()
             vv, ff = bt.netz(man)
             if ks == "kopf":
                 vv = bt.kipp_nach_welt(vv)
@@ -144,12 +230,13 @@ def baue_modell():
                      "mitte": [round(float(x), 4) for x in (g.min(0) + g.max(0)) / 2],
                      "groesse": [round(float(x), 4) for x in g.max(0) - g.min(0)], "explosion": ex})
         print(f"  {name:10s} {nr or '–':2s} Beta-2: {len(f):6d} Dreiecke", flush=True)
+    baue_komponenten(teile, meta, gb, bt, org)
     gb.schreibe_glb(GLB, teile)
     with open(GLB + ".import", "w") as fh:
         fh.write('[remap]\n\nimporter="keep"\n')
     man = {"_hinweis": "Erzeugt von werkzeuge/gehaeuse_v7_beta.py --modell: das v6-Modell (gehaeuse_v6_beta.glb) mit den Teilen der v7 Beta "
-                       "(hardware/gehaeuse/Quellcode/beta7/: 01, 02, 06, 07, 15, 16, 34; Beta-2 dazu Regenhaube 42, U-Teil 45, Gummiband) – "
-                       "nicht von Hand ändern. BETA-2, ungetestet. Zugekaufte Teile wie v6 (Servos als MG90S gezeichnet). Koordinaten wie gehaeuse_v6_beta.glb.",
+                       "(hardware/gehaeuse/Quellcode/beta7/: 01, 02, 06, 07, 10, 11, 13, 15, 16, 34; seit Beta-2 dazu Regenhaube 42, U-Teil 45, Gummiband) – "
+                       "nicht von Hand ändern. BETA-3, ungetestet. Zugekaufte Teile wie v6 (Servos als MG90S gezeichnet). Koordinaten wie gehaeuse_v6_beta.glb.",
            "glb_sha256": sha_datei(GLB), "dreiecke": sum(m["dreiecke"] for m in meta),
            "kippachse_ueber_boden_m": M6["kippachse_ueber_boden_m"], "fuesse_m": M6.get("fuesse_m", 0.0), "teile": meta}
     schreibe_json(MODELL, man)
@@ -215,14 +302,17 @@ def geraet_lage(M):
         lens[i] = r([m[0], m[1], m[2] - s[2] / 2])               # Mitte der Linse vorne
     d, ds = E["diff"]["mitte"], E["diff"]["groesse"]
     led = r([d[0], d[1] + ds[1] / 2, d[2]])                      # Diffusor der Status-LED, oben
-    # Weitwinkel in der Stirnwand (v6_entwurf R3_WC, WC_TILT 12° nach unten, Linse 5 mm vor dem Halter), IR-Modul R3_IRW daneben
-    a = math.radians(e.WC_TILT)
-    wc = g(1.0 - 5.0 * math.cos(a), e.R3_WC[0], e.R3_WC[1] + 5.0 * math.sin(a))
+    # Weitwinkel in der Stirnwand (Beta-3: beta7_teile WC_LAGE / WC_KIPP, 12° nach unten, Linse 5 mm vor der Platine), IR-Modul R3_IRW daneben
+    if BETA7 not in sys.path:
+        sys.path.insert(0, BETA7)
+    import beta7_teile as bt                                     # noqa: E402
+    a = math.radians(bt.WC_KIPP)
+    wc = g(bt.WC_LAGE[0] - 5.0 * math.cos(a), bt.WC_LAGE[1], bt.WC_LAGE[2] + 5.0 * math.sin(a))
     irw = g(-0.5, e.R3_IRW[0], e.R3_IRW[1])
     boden = min(E[i]["mitte"][1] - E[i]["groesse"][1] / 2 for i in ("feet", "tub"))
     return {"pan_achse": [round(pan[0], 4), round(pan[2], 4)], "kippachse": [round(x, 4) for x in kipp],
             "kamera": r(cam0), "waermebild": r(therm), "lampe_weiss": lens["lens_w"], "lampe_ir": lens["lens_ir"], "status_led": led,
-            "weitwinkel": r(wc), "weitwinkel_neigung_grad": -float(e.WC_TILT), "ir_weitwinkel": [round(irw[k] - wc[k], 4) for k in range(3)],
+            "weitwinkel": r(wc), "weitwinkel_neigung_grad": float(bt.WC_KIPP), "ir_weitwinkel": [round(irw[k] - wc[k], 4) for k in range(3)],
             "kippachse_ueber_boden_m": round(kipp[1] - boden, 4)}
 
 
@@ -256,7 +346,7 @@ def baue_geraet():
         fh.write('[remap]\n\nimporter="keep"\n')
     lage = geraet_lage(M)
     D = {"_hinweis": "Erzeugt von werkzeuge/gehaeuse_v7_beta.py --geraet aus gehaeuse_v7_beta.glb / gehaeuse_v7_beta_modell.json und dem "
-                     "Modell des Besitzers (v6_entwurf.py, Runde 12) – nicht von Hand ändern. Gehäuse v7 Beta-2 am Gerät in der Szene "
+                     "Modell des Besitzers (v6_entwurf.py, Runde 12) – nicht von Hand ändern. Gehäuse v7 Beta-3 am Gerät in der Szene "
                      "(gehaeuse.gd): fein = gehaeuse_v7_beta.glb, grob = gehaeuse_v7_lite.glb. Lage in Kipp-Koordinaten (m, Ursprung "
                      "Kippachse auf der Pan-Achse = main.head_pitch, vorne = −Z); «verschiebung» = so weit liegt das Modell (Ursprung) "
                      "neben der Kippachse.",
@@ -283,6 +373,9 @@ def pruefe_geraet(M):
         p.append("gehaeuse_v7_lite.glb passt nicht zu geraet_v7.json (--geraet)")
     if (D.get("teile"), D.get("regenhaube")) != tuple(geraet_teile(M)):
         p.append("geraet_v7.json: Teile passen nicht zum Modell (--geraet)")
+    kabel = os.path.join(SIMDIR, "kabel_v7.json")                # biegsame Kabel am Kopf (beta7_kabel.py)
+    if not os.path.isfile(kabel) or lade(kabel).get("modell_sha256") != M.get("glb_sha256"):
+        p.append("kabel_v7.json fehlt oder gehört zu einem anderen gehaeuse_v7_beta.glb (hardware/gehaeuse/Quellcode/beta7/beta7_kabel.py)")
     return p
 
 
@@ -304,7 +397,9 @@ def setze_pin():
                      "startet den Workflow von selbst (Release schon da = nichts zu tun).",
          "tag": tag,
          "release_hinweis": "**Gehäuse v7 Beta-3 (BETA – ungetestet, noch nicht gedruckt).** Gehäuse v6 bleibt der Standard. Neu gegenüber "
-                            "Beta-2: nur das 3D-Modell der Werkstatt feiner (keine Knitter mehr), Beta-ZIP und Druckdateien Byte für Byte gleich. Beta-2 gegenüber "
+                            "Beta-2: Weitwinkel-Kamera schaut 12° nach unten, Tablar K2 weiter hinten, Bandhaken und U-Teil kräftiger, Mulden für die Deckelschrauben, "
+                            "Deckelfuge 0,3 mm, Kammklemme 10 / 11 mit Dichtung 13 und Deckel 02 neu (nur zusammen verwenden), Lüftungshauben mit Rippen, "
+                            "Druckangaben und Schraubenliste berichtigt, alle Komponenten im 3D-Modell. Beta-2 gegenüber "
                             "Beta-1: **Regenhaube 42** (Gummiband in den Bandhaken, keine Schrauben am Gehäuse) und **U-Teil vorne 45** (4 "
                             "Kunststoffschrauben 3 × 10 an die Haube). Sonst wie Beta-1: Lüftung als Z-Labyrinth mit Edelstahl-Gaze, Tropfleisten, "
                             "Taster PSW fest an der Rückwand (Höhe 33 mm = Annahme), K1–K4 fest im Unterteil, Innenhalter mit RJ45 / USB-A frei, "
@@ -388,6 +483,15 @@ def pruefe_daten(D, M=None):
                 if i not in ids:
                     p.append("schritt %s: Modell-Teil %s fehlt" % (s["nr"], i))
         named = {t.get("modell") for t in D.get("teile") or []} | set(D.get("modell_namen") or {})
+        for m in M.get("teile") or []:                           # weitere Farben eines Bauteils heissen wie das Bauteil
+            if m.get("teil_von"):
+                named.add(m["id"])
+                if m["teil_von"] not in ids:
+                    p.append("Modell-Teil %s: teil_von %s fehlt" % (m["id"], m["teil_von"]))
+            if m.get("art") and (m["art"] not in KOMP_ARTEN or not m.get("masse") or not m.get("lage")):
+                p.append("Modell-Teil %s: art / masse / lage" % m["id"])
+            if m["id"] in ("pi", "pca") and not 0.0014 <= m["groesse"][1] <= 0.0018:
+                p.append("Modell-Teil %s: Platine %.1f mm dick statt 1,6 mm" % (m["id"], m["groesse"][1] * 1000))
         for i in sorted(ids - named):
             p.append("Modell-Teil %s ohne Namen (teile.modell oder modell_namen)" % i)
         if os.path.isfile(GLB) and sha_datei(GLB) != M.get("glb_sha256"):
@@ -435,7 +539,8 @@ def mw_text():
     D = lade(DATEN)
     M = lade(MODELL)
     mt = {"kippachse_ueber_boden_m": M["kippachse_ueber_boden_m"], "fuesse_m": M.get("fuesse_m", 0.0),
-          "teile": [{k: m[k] for k in ("id", "nr", "gruppe", "aussen", "druck", "mitte", "groesse", "explosion", "farbe")} for m in M["teile"]]}
+          "teile": [{k: m[k] for k in ("id", "nr", "gruppe", "aussen", "druck", "mitte", "groesse", "explosion", "farbe")}
+                    | {k: m[k] for k in ("art", "teil_von") if m.get(k)} for m in M["teile"]]}
     J = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":"))
     dl = D["download"]
     glb_url = dl["url"].rsplit("/", 1)[0] + "/" + os.path.basename(GLB)
@@ -461,7 +566,26 @@ def mw_text():
             "GEH7_M3 = json.loads(r\"\"\"" + J(mt) + "\"\"\")\n")
 
 
+def kabel_text():
+    """gehaeuse-5: die Zahlen der Kabel am Kopf (kabel_v7.json) für MoveEye, Teil 639wga"""
+    K = lade(os.path.join(SIMDIR, "kabel_v7.json"))
+    return ("#@ MoveEye – Teil 639vh: Zahlen der Kabel am Kamerakopf (Gehäuse v7) für «Bauen» (639wga): Lagen je Stellung und Netze. Erzeugt von "
+            "werkzeuge/gehaeuse_v7_beta.py --daten aus simulator3d/inhalte/gehaeuse/kabel_v7.json (hardware/gehaeuse/Quellcode/beta7/"
+            "beta7_kabel.py) – NICHT VON HAND ÄNDERN. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.\n"
+            "#@ Thema: gehaeuse\n"
+            "#@ Einstieg: GEH7_KABEL (JSON-Text, gelesen von 639wga)\n"
+            "#@ Überschreibt: –\n"
+            "#@ Startet: –\n"
+            "#@ Tests: werkzeuge/werkstatt_v7_test.py, werkzeuge/werkstatt_kabel_test.gd\n"
+            "#@ Entscheide: Kabel länger und ausblendbar (Besitzer 30.12.2026, freigegeben, Nr. gehaeuse-5)\n"
+            "# ----------------------------------------------------------------------------\n"
+            "GEH7_KABEL = r\"\"\"" + json.dumps({k: v for k, v in K.items() if not k.startswith("_")}, ensure_ascii=False, separators=(",", ":"))
+            + "\"\"\"\n")
+
+
 def schreibe_mw():
+    with open(KABEL_OUT, "w", encoding="utf-8") as f:
+        f.write(kabel_text())
     t = mw_text()
     with open(MW_OUT, "w", encoding="utf-8") as f:
         f.write(t)
@@ -514,6 +638,9 @@ def main():
                           % (m.group(1), D["download"]["tag"]))
                 else:
                     p.append("quelle/639vg_daten_v7_beta.py passt nicht zu v7_beta.json / dem Modell – --daten")
+        kab = open(KABEL_OUT, encoding="utf-8").read() if os.path.isfile(KABEL_OUT) else ""
+        if kab != kabel_text():
+            p.append("quelle/639vh_daten_kabel.py passt nicht zu kabel_v7.json – --daten")
         print("\n".join(p) if p else "v7 Beta: Daten, Modell, ZIP, Pin und 639vg passen zusammen")
         if p:
             sys.exit(1)

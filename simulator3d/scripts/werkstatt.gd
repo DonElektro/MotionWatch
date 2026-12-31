@@ -303,6 +303,8 @@ func _build_ui() -> void:
 	# sim-v7-geraet (Besitzer 19.12.2026 «Schalter, ab Werk aus»): Regenhaube 42 + U-Teil 45 + Gummiband am Gerät v7 in der Szene
 	_w["regen"] = _check(v, T.t("Regenhaube am Gerät in der Szene (v7)"), func(on): set_regen(on))
 	(_w["regen"] as CheckButton).tooltip_text = T.t("Regenhaube 42 mit U-Teil 45 und Gummiband am Gerät zeigen (nur mit echtem Gehäuse)")
+	_w["kabel"] = _check(v, T.t("Kabel am Gerät in der Szene (v7)"), func(on): set_kabel(on))   # gehaeuse-5, ab Werk an
+	(_w["kabel"] as CheckButton).tooltip_text = T.t("Kabel vom Kamerakopf ins Gehäuse zeigen, zu sehen ab rund 6 m Nähe (nur mit echtem Gehäuse)")
 	var rb := Button.new()
 	rb.text = T.t("Ansicht zurücksetzen")
 	rb.pressed.connect(func():
@@ -494,6 +496,9 @@ func _paint_geraet() -> void:
 	if _w.has("regen") and is_instance_valid(_w["regen"]):
 		(_w["regen"] as CheckButton).set_pressed_no_signal(main.gehaeuse != null and main.gehaeuse.regen)
 		(_w["regen"] as CheckButton).disabled = main.gehaeuse == null or not main.gehaeuse.on
+	if _w.has("kabel") and is_instance_valid(_w["kabel"]):
+		(_w["kabel"] as CheckButton).set_pressed_no_signal(main.gehaeuse != null and main.gehaeuse.kabel_an)
+		(_w["kabel"] as CheckButton).disabled = main.gehaeuse == null or not main.gehaeuse.on
 
 
 func _paint_fertig() -> void:
@@ -948,6 +953,13 @@ func set_regen(on: bool) -> void:
 	"""sim-v7-geraet: die Regenhaube am Gerät in der Szene (gespeichert in gehaeuse.gd)"""
 	if main.gehaeuse != null:
 		main.gehaeuse.set_regen(on)
+	_paint()
+
+
+func set_kabel(on: bool) -> void:
+	"""gehaeuse-5: die Kabel am Gerät in der Szene (gespeichert in gehaeuse.gd)"""
+	if main.gehaeuse != null:
+		main.gehaeuse.set_kabel(on)
 	_paint()
 
 
@@ -1713,6 +1725,12 @@ func control(d: Dictionary) -> Dictionary:
 			if main.gehaeuse != null:
 				main.gehaeuse.set_regen(bool(d.get("on", true)))
 			_paint()
+		"kabel":                                       # gehaeuse-5: Kabel am Gerät in der Szene (on)
+			if main.gehaeuse != null:
+				main.gehaeuse.set_kabel(bool(d.get("on", true)))
+			_paint()
+		"zeigen":                                      # gehaeuse-5: kabel | geplant | kleinteil in «Bauen» (id, on)
+			v6.set_zeigen(str(d.get("id", "kabel")), bool(d.get("on", true)))
 		"tab":                                        # real-bauen: one of the tabs (uebersicht … wartung)
 			set_tab(str(d.get("name", "uebersicht")))
 		"unterlagen":                                 # real-werkstatt-unterlagen: open a picture / document (id), "" = close

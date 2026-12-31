@@ -149,6 +149,41 @@ func _test() -> void:
 	yes("v7: nur eine Haube aufs Mal (Transporthaube ein = Regenhaube aus)", "haube" in vis and not ("regenhaube" in vis))
 	eq("v7: Knopf Regenhaube wieder aus", (W.v6._ui["tg_regen"] as Button).button_pressed, false)
 	W.v6.set_toggle("haube", false)
+	# gehaeuse-5: Kabel am Kopf (biegen sich mit), Knöpfe nach Art, weitere Farben gehören zum Bauteil
+	W.v6.set_zeigen("kabel", true)
+	W.set_inner(true)
+	W.set_explode(0.0)
+	var ka: Dictionary = W.info()["v6"]["kabel"]
+	vis = W.info()["v6"]["visible"]
+	yes("v7: Schrauben der Regenhaube nur mit der Regenhaube", not ("schrauben_regen" in vis))
+	yes("v7: Kabel am Kopf da und ab Werk sichtbar", ka["da"] and ka["sichtbar"] and ka["variante"] == "lang")
+	yes("v7: starre Schlaufe weg, Kabel im Gehäuse da", not ("kabel_schlaufe" in vis) and not ("kabel_kopf_innen" in vis) and "kabel_i2c" in vis)
+	yes("v7: Knöpfe Kabel / Geplante Teile / Kleinteile", (W.v6._ui["art_row"] as Control).visible and str((W.v6._ui["art_kabel"] as Button).text) == "Kabel zeigen")
+	W.v6.set_toggle("regen", true)
+	eq("v7: mit Regenhaube die kurze Schlaufe", W.info()["v6"]["kabel"]["variante"], "kurz")
+	W.v6.kabel.stelle(130.0, 0.0, true)
+	yes("v7: kurze Schlaufe über 108° zu kurz (rot)", W.info()["v6"]["kabel"]["zu_kurz"])
+	W.v6.set_toggle("regen", false)
+	W.v6.set_zeigen("kabel", false)
+	vis = W.info()["v6"]["visible"]
+	yes("v7: «Kabel zeigen» aus = alle Kabel weg", not W.info()["v6"]["kabel"]["sichtbar"] and not ("kabel_i2c" in vis) and not ("kabel_i2c_2" in vis))
+	var gem = JSON.parse_string(FileAccess.get_file_as_string("user://bauen_zeigen.json"))
+	yes("v7: Wahl gespeichert", gem is Dictionary and gem["kabel"] == false)
+	W.v6.set_zeigen("kabel", true)
+	W.v6.set_zeigen("geplant", false)
+	vis = W.info()["v6"]["visible"]
+	yes("v7: geplante Teile aus", not ("relais" in vis) and not ("relais_2" in vis) and "mikrofon" in vis)
+	W.v6.set_zeigen("geplant", true)
+	W.set_explode(1.0)
+	yes("v7: zerlegt keine biegsamen Kabel", not W.info()["v6"]["kabel"]["sichtbar"])
+	W.set_explode(0.0)
+	eq("v7: weitere Farbe gehört zum Bauteil", W.v6.haupt("mikrofon_2"), "mikrofon")
+	var gr_ok := true
+	for g in W.v6.gruppen():
+		if "mikrofon_2" in (g["teile"] as Array):
+			gr_ok = false
+	yes("v7: weitere Farben nicht in den Gruppen", gr_ok)
+	W.set_inner(false)
 	yes("v7: Regenhaube und Transporthaube unterscheidbar (Farbe)", str(W.v6.E["regenhaube"]["farbe"]) != str(W.v6.E["haube"]["farbe"]))
 	i = W.control({"do": "pick", "id": "tub"})
 	eq("v7: Teil anklicken", i["v6"]["sel"], "tub")
@@ -189,6 +224,7 @@ func _test() -> void:
 	eq("zurück auf v6", i["v6"]["linie"], "v6")
 	yes("v6: wieder mit den Klebehaltern", "kleb_mic" in (i["v6"]["visible"] as Array))
 	yes("v6: Hinweis v6", W.v6.tx(W.v6.D["hinweis"]).find("v7") < 0)
+	yes("v6: keine Kabel am Kopf, keine Knöpfe dafür", not i["v6"]["kabel"]["da"] and not (W.v6._ui["art_row"] as Control).visible)
 	yes("v6: kein Knopf «Regenhaube»", not (W.v6._ui["tg_regen"] as Control).visible)
 	var n6 := 0
 	for p in W.wu.teile():

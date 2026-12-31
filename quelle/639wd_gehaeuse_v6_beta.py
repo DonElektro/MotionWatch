@@ -97,6 +97,16 @@ GEH6_TX = {   # English key: (de, fr, it, rm)
     "Electronics, wiring and software: as case 5.4.": ("Elektronik, Verkabeln und Software: wie Gehäuse 5.4.", "Électronique, câblage et logiciel : comme le boîtier 5.4.",
                                                        "Elettronica, cablaggio e software: come la custodia 5.4.", "Electronica, cablar e software: sco la chascha 5.4."),
     "Steps": ("Schritte", "Étapes", "Passi", "Pass"),
+    # gehaeuse-5 (Besitzer 30.12.2026): buttons by the kind of the parts (v7)
+    "Show cables": ("Kabel zeigen", "Afficher les câbles", "Mostra i cavi", "Mussar ils cabels"),
+    "Planned parts": ("Geplante Teile", "Pièces prévues", "Parti previste", "Parts planisadas"),
+    "Small parts": ("Kleinteile", "Petites pièces", "Minuteria", "Parts pitschnas"),
+    "Show or hide the cables, those at the head bend when it pans and tilts": (
+        "Kabel ein- oder ausblenden, die am Kopf biegen sich beim Schwenken und Neigen mit",
+        "Afficher ou masquer les câbles ; ceux de la tête se plient avec elle quand elle pivote et s'incline", "Mostrare o nascondere i cavi; quelli della testa si piegano insieme quando ruota e si inclina", "Mussar u zuppentar ils cabels; quels dal chau sa storschan cun el cur ch'el sa volva e s'inclina"),
+    "Show or hide parts that are not built in yet": ("Teile, die noch nicht verbaut sind, ein- oder ausblenden", "Afficher ou masquer les pièces pas encore montées", "Mostrare o nascondere le parti non ancora montate", "Mussar u zuppentar las parts che n'èn anc betg montadas"),
+    "Show or hide screws, threaded inserts, spacers and foam rubber": (
+        "Schrauben, Gewindeeinsätze, Abstandhalter und Moosgummi ein- oder ausblenden", "Afficher ou masquer vis, inserts filetés, entretoises et caoutchouc mousse", "Mostrare o nascondere viti, inserti filettati, distanziali e gomma spugnosa", "Mussar u zuppentar scrauvs, inserts cun filet, distanziaders e gumma da spima"),
     # real-haube-v6 (Besitzer 09.12.2026): two toggle buttons next to the view controls, both off when the page opens
     "Hood": ("Haube", "Capot", "Cappuccio", "Chapitscha"),
     "Mounting bracket": ("Halterung", "Support", "Supporto", "Tegnider"),
@@ -329,7 +339,7 @@ def geh6_pending(retry):
 GEH6_CSS = (".g6{display:none}body.v6 .g6{display:block}body.v6 .g5,body.v6 #g-vd,body.v6 #g-sum,body.v6 #p-uebersicht>.gc.warn,"
             "body.v6 #p-teile>.gc:not(.g6),body.v6 #p-einkauf>.gc:not(.g6),body.v6 #p-drucken>.gc:not(.g6),body.v6 #p-montage>.gc:not(:first-child):not(.g6),"
             "body.v6 #p-montage>.gc>.vctl,body.v6 #v-plates,body.v6 #v-trans-l,body.v6 #v-trans-w{display:none!important}"
-            "#v6-tg{display:none}body.v6 #v6-tg{display:inline-flex}"
+            "#v6-tg,#v6-art{display:none}body.v6 #v6-tg,body.v6 #v6-art:not([hidden]){display:inline-flex}"
             "#g6-warn{border-left:4px solid #d97706;background:color-mix(in srgb,#d97706 12%,var(--panel))}#g6-warn b{display:block;margin-bottom:4px}"
             "#g6-warn ul{margin:6px 0 0;padding-left:18px}#g6-warn li{margin:2px 0;font-size:13px}"
             ".tag.b6{background:#d97706;color:#fff;font-weight:700}#g-case{margin:6px 0 2px}"
@@ -372,6 +382,10 @@ B.v6 = false; B.sel6 = ""; B.step6 = 0; B.solo6 = "";
 B.ms6 = []; B.only6 = false; B.ml6 = false;               // real-werkstatt-mehrfach: the selection (ids, in order) and «Only the selection»
 B.k6 = {pan: 0, tilt: 0, half: (S.kopf || {}).pan || 90, tmax: (S.kopf || {}).tilt || 70, pairs: []};   // real-build-kopf: the head (degrees, + = right / up)
 B.tg6 = {haube: false, regen: false, halterung: false};    // real-haube-v6: «Haube» / «Halterung» - all off when the page opens; real-v7-beta2: «Regenhaube»          // solo6: mw-werkstatt-solo, only this part (like gSolo of 639wc)
+// gehaeuse-5 (Besitzer 30.12.2026, «Kabel zeigen», ab Werk an, die Wahl bleibt gespeichert): buttons by the kind of the parts in the model
+// («art», v7 only) – cables, planned parts, small parts; the same as werkstatt_v6.gd ARTEN. The bending cables themselves: 639wga (B.kab7).
+B.art6 = {kabel: true, geplant: true, kleinteil: true};
+try { const z = JSON.parse(localStorage.getItem("mwbau-zeigen") || "{}"); for (const k in B.art6) if (z && z[k] === false) B.art6[k] = false; } catch (e) {}
 B.v6 = !!S.std;                                           // mw-v6standard: bau.json «gehaeuse_standard» = v6 -> v6 ab Werk
 try {                                                     // F7 (Besitzer 08.12.2026): a remembered 5.4 switches ONCE to v6,
   const g = localStorage.getItem("mwbau-geh");            // afterwards an own choice 5.4 stays («mwbau-geh-v6std» = done)
@@ -590,7 +604,7 @@ function g6MSel() {                                       // the bar «Selection
   if (window.wkBind) wkBind(ml, "v6-ml", !!B.ml6);
   ml.addEventListener("toggle", () => { B.ml6 = ml.open; });
   const ls = el("div", "ml6");
-  const ids = (D.teile || []).map(p => p.modell).filter((x, i, a) => E6[x] && a.indexOf(x) === i).concat(Object.keys(E6).filter(x => !(D.teile || []).some(p => p.modell === x)));
+  const ids = (D.teile || []).map(p => p.modell).filter((x, i, a) => E6[x] && a.indexOf(x) === i).concat(Object.keys(E6).filter(x => !E6[x].teil_von && !(D.teile || []).some(p => p.modell === x)));
   ids.forEach(id => { const lb = el("label"); const ck = g6Tick(id); ck.disabled = dis; lb.append(ck, el("span", "", pname(id))); ls.appendChild(lb); });
   ml.appendChild(ls); fb.appendChild(ml);
   fb.appendChild(el("div", "mut", t("Tap = add / remove · double-tap = only this part")));
@@ -685,6 +699,21 @@ function g6Toggles() {
     b.onclick = () => { B.tg6[k] = !B.tg6[k]; if (B.tg6[k] && k === "haube") B.tg6.regen = false; if (B.tg6[k] && k === "regen") B.tg6.haube = false; g6Toggles(); bv("paint"); };
     sg.appendChild(b);
   });
+  g6Arten(sg);
+}
+const ART6 = [["kabel", "Show cables", "Show or hide the cables, those at the head bend when it pans and tilts"], ["geplant", "Planned parts", "Show or hide parts that are not built in yet"],
+              ["kleinteil", "Small parts", "Show or hide screws, threaded inserts, spacers and foam rubber"]];
+function g6Arten(nach) {                                  // gehaeuse-5: only for a line whose model names the kind of its parts (v7)
+  let sg = document.getElementById("v6-art");
+  if (!sg) { sg = el("span", "seg noprint"); sg.id = "v6-art"; sg.setAttribute("role", "group"); nach.after(sg); }
+  sg.textContent = ""; sg.hidden = !Object.values(E6).some(e => e.art in B.art6);
+  if (sg.hidden) return;
+  ART6.forEach(([k, n, tip]) => {
+    const on = B.art6[k], b = el("button", on ? "on" : "", t(n)); b.type = "button"; b.id = "v6-art-" + k; b.title = t(tip);
+    b.setAttribute("aria-pressed", on ? "true" : "false"); b.disabled = !!B.solo6;
+    b.onclick = () => { B.art6[k] = !B.art6[k]; try { localStorage.setItem("mwbau-zeigen", JSON.stringify(B.art6)); } catch (e) {} g6Toggles(); bv("paint"); };
+    sg.appendChild(b);
+  });
 }
 const _gW = window.gWhole;
 window.gWhole = () => { if (B.v6) g6Solo(""); else if (_gW) _gW(); };
@@ -752,6 +781,9 @@ const S6 = window.G6, E6 = {}, P6 = {}, g6 = new THREE.Group(); g6.visible = fal
 let M6 = S6 ? S6.m3 : {teile: []}, ln6 = "v6";            // real-v7-beta1: the model of the chosen line (window.G6L, 639wd g6Line)
 const TG6 = {haube: ["haube", "stopfen"], regen: ["regenhaube", "u_teil", "gummiband"], halterung: ["halter_hinten"], seitlich: ["halter"]}, TGP = {};   // real-haube-v6: part -> its toggle (werkzeuge/gehaeuse_v6_beta.py UMSCHALT_TEILE)
 for (const k in TG6) TG6[k].forEach(i => TGP[i] = k);
+TGP.schrauben_regen = "regen";                             // gehaeuse-5: the screws of the rain hood come and go with it
+const haupt6 = id => (E6[id] || {}).teil_von || id;       // gehaeuse-5: a further colour belongs to its part (name, selection, buttons)
+const aus6 = id => { const a = (E6[id] || {}).art; return !!B.art6 && a in B.art6 && !B.art6[a]; };
 (M6.teile || []).forEach(e => E6[e.id] = e);
 const bench0 = bench.position.y;
 // real-build-kopf (Besitzer 13.12.2026, wie Sim 3.100.0 werkstatt_kopf.gd): pan turns the groups «pan» + «tilt» about the vertical axis
@@ -767,11 +799,14 @@ function k6axes() {
   let n = 0, y = 0, z = 0; ["bearing", "bearing2", "pin", "tube"].forEach(i => { const c = mi(i); if (c) { y += c.y; z += c.z; n++; } });
   K6.tc = new THREE.Vector3(0, n ? y / n : 0.005, n ? z / n : 0);
 }
+function k6about(pan) {                                    // the turn of the head about the vertical axis through the balls
+  if (!K6.pc) k6axes();
+  const c = K6.pc; return new THREE.Matrix4().makeTranslation(c.x, c.y, c.z).multiply(new THREE.Matrix4().makeRotationY(-pan * Math.PI / 180)).multiply(new THREE.Matrix4().makeTranslation(-c.x, -c.y, -c.z));
+}
 function k6mat(id) {                                      // the movement of a part (null = it stays)
   const g = (E6[id] || {}).gruppe; if (g !== "pan" && g !== "tilt") return null;
-  if (!K6.pc) k6axes();
   const K = B.k6 || {pan: 0, tilt: 0}, about = (c, r) => new THREE.Matrix4().makeTranslation(c.x, c.y, c.z).multiply(r).multiply(new THREE.Matrix4().makeTranslation(-c.x, -c.y, -c.z));
-  const mp = about(K6.pc, new THREE.Matrix4().makeRotationY(-K.pan * Math.PI / 180));
+  const mp = k6about(K.pan);
   return g === "pan" ? mp : mp.multiply(about(K6.tc, new THREE.Matrix4().makeRotationX(K.tilt * Math.PI / 180)));
 }
 function k6data(id) {                                     // once per part: surface points in buckets + the columns of the body
@@ -874,6 +909,7 @@ function load6() {
 function frame6() {                                      // the camera frames the single part (like X.frame of 639wc)
   const m = P6[B.solo6]; if (!m) return;
   m.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(m);
+  for (const i in P6) if (i !== B.solo6 && haupt6(i) === B.solo6) b.expandByObject(P6[i]);
   const c = b.getCenter(new THREE.Vector3()), r = Math.max(0.006, b.getSize(new THREE.Vector3()).length() / 2);
   ctl.minDistance = Math.max(0.008, r * 0.5); cam.near = Math.max(0.0005, r / 60); cam.updateProjectionMatrix();
   const v = cam.fov * Math.PI / 180, fit = Math.min(v, 2 * Math.atan(Math.tan(v / 2) * (cam.aspect || 1)));   // phone upright: the width
@@ -894,13 +930,16 @@ function paint6() {
   const cur = ((L6().beta.schritte || [])[B.step6 - 1] || {}).teile || [], solo = B.solo6 && P6[B.solo6] ? B.solo6 : "";
   const ms = B.ms6 || [], only = !!B.only6 && ms.some(i => P6[i]);   // real-werkstatt-mehrfach: the selection (blue), «Only the selection»
   bench.visible = !solo && !only;
+  // gehaeuse-5: the bending cables at the head (639wga) instead of the stiff ones, not when the case is taken apart
+  const k7 = B.kab7 && B.kab7.bereit(ln6, g6, paint) && !(B.explode > 0.01) ? B.kab7.ersetzt : [], k7s = k7.some(i => ms.includes(i) || i === B.sel6);
   for (const id in P6) {
     if (solo) {                                           // only this part, where it is built in, without explosion
-      const m = P6[id], mat = m.material; m.visible = id === solo; m.position.set(0, 0, 0); m.quaternion.identity();
+      const m = P6[id], mat = m.material; m.visible = haupt6(id) === solo; m.position.set(0, 0, 0); m.quaternion.identity();
       mat.transparent = false; mat.opacity = 1; mat.depthWrite = true; mat.emissive.set(0x000000); mat.emissiveIntensity = 0; continue;
     }
-    const m = P6[id], e = E6[id] || {}, ex = e.explosion || [0, 0, 0], on = cur.includes(id), k = B.explode, ins = ms.includes(id) || id === B.sel6;
-    m.visible = only ? ins : ins || ((!!e.druck || B.inner || on) && (!TGP[id] || !!(B.tg6 || {})[TGP[id]] || on));   // hood / holder: only with their button (or in the step, selected)
+    const m = P6[id], e = E6[id] || {}, ex = e.explosion || [0, 0, 0], on = cur.includes(haupt6(id)), k = B.explode, ins = ms.includes(haupt6(id)) || haupt6(id) === B.sel6;
+    m.visible = only ? ins : ins || ((!!e.druck || B.inner || on) && (!aus6(id) || on) && (!TGP[id] || !!(B.tg6 || {})[TGP[id]] || on));   // hood / holder: only with their button (or in the step, selected)
+    if (k7.includes(id)) m.visible = false;
     m.position.set(ex[0] * k, ex[1] * k, ex[2] * k); m.quaternion.identity();
     const km = k6mat(id);                                 // real-build-kopf: pan / tilt like the servos (explosion in the moved frame)
     if (km) km.multiply(new THREE.Matrix4().makeTranslation(ex[0] * k, ex[1] * k, ex[2] * k)).decompose(m.position, m.quaternion, m.scale);
@@ -910,6 +949,7 @@ function paint6() {
     mat.emissive.set(hi ? (ins ? 0x3b82f6 : 0xf59a4a) : 0x000000); mat.emissiveIntensity = hi ? (ins ? 0.55 : 0.45) : 0;
     if (K6.hit[id] && m.visible) { mat.emissive.set(0xff1a0d); mat.emissiveIntensity = 0.85; }   // real-build-kopf: parts that touch = red
   }
+  if (B.kab7) B.kab7.stelle(k7.length > 0 && !solo && (k7s || (!only && B.art6.kabel)), B.k6 || {pan: 0, tilt: 0}, B.tg6 || {}, k6about);
   if (k6sig() !== K6.sig) { clearTimeout(K6.timer); K6.timer = setTimeout(k6check, 120); }   // moved / hood on or off: check a moment later
   if (solo !== solo6) {                                   // in: frame the part; out: the whole model as before (or the selection)
     solo6 = solo;
@@ -945,7 +985,7 @@ renderer.domElement.addEventListener("pointerup", ev => {
   rc.setFromCamera(new THREE.Vector2((ev.clientX - r.left) / r.width * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1), cam);
   let hits = rc.intersectObjects(Object.values(P6).filter(m => m.visible), false);
   if (B.xray) { const inner = hits.filter(h => !(E6[h.object.name] || {}).druck); if (inner.length) hits = inner; }
-  const id = hits.length ? hits[0].object.name : "";
+  const id = hits.length ? haupt6(hits[0].object.name) : "";
   const now = performance.now(), lt = B._lt6;               // mw-werkstatt-solo: a second tap on the same part = only this part
   if (id && lt && lt[1] === id && now - lt[0] < 450) {      // (the first tap removed it again: keep it in the selection)
     B._lt6 = null; if (B.onTap6) B.onTap6(id, true); if (B.onSolo6) B.onSolo6(id); return;
@@ -956,7 +996,7 @@ renderer.domElement.addEventListener("pointerup", ev => {
 B.api.paint = paint;
 B.api.kopf6 = now => { paint(); if (now) k6check(); };   // real-build-kopf: the sliders moved (now = check at once: «Grundstellung», tests)
 B.api.v6 = () => { if (B.v6 && l6 === 3) l6 = 0; if (B.v6) view(145, 22, 0.56); else view(145, 24, 0.5); paint(); };
-B.api.v6info = () => ({tg: Object.assign({}, B.tg6 || {}), loaded: l6, parts: Object.keys(P6).length, visible: g6.visible ? Object.values(P6).filter(m => m.visible).map(m => m.name) : [],
+B.api.v6info = () => ({tg: Object.assign({}, B.tg6 || {}), art: Object.assign({}, B.art6 || {}), kabel: B.kab7 ? B.kab7.info() : null, loaded: l6, parts: Object.keys(P6).length, visible: g6.visible ? Object.values(P6).filter(m => m.visible).map(m => m.name) : [],
   v5visible: Object.values(parts).filter(p => p.mesh.visible).length, sel: B.sel6, step: B.step6, solo: solo6, dist: cam.position.distanceTo(ctl.target),
   ms: (B.ms6 || []).slice(), only: !!B.only6, framed: only6,
   kopf: {pan: (B.k6 || {}).pan, tilt: (B.k6 || {}).tilt, half: (B.k6 || {}).half, tmax: (B.k6 || {}).tmax, pairs: K6.pairs.map(p => p.slice()), ms: K6.ms,
@@ -1023,6 +1063,8 @@ def geh6_gruppen(m3=None):
     T_ = (m3 or GEH6_M3).get("teile") or []
     def wer(k_, e_):
         i_ = e_["id"]
+        if e_.get("teil_von"):                              # gehaeuse-5: a further colour of a part
+            return False
         if k_ == "kleb":
             return i_.startswith("kleb_")
         if i_ in GEH6_UMSCHALT:
@@ -1055,6 +1097,7 @@ def geh6_kopf():
 # real-v7-beta1 (Besitzer 14.12.2026): further lines of the case next to v6 - each entry is a function -> the data of one line for the
 # page (k, wahl, beta, m3, pin, glb, grp_sel, pak, grp6, zip, api, glbu, ver, de); 639wg appends v7 beta. Listen statt Hüllen.
 GEH6_LINIEN = []
+GEH6_3D_MEHR = []                                         # gehaeuse-5: more JS for the 3D of the page (module scope of GEH_3D_JS), 639wga: cables
 
 
 def _geh_page_v6(*a, **k):                               # geh_page(off=…) (offline file) passes through; v6 stays out there
@@ -1065,7 +1108,7 @@ def _geh_page_v6(*a, **k):                               # geh_page(off=…) (of
     data["linien"] = [f_() for f_ in GEH6_LINIEN]
     off = (a[0] if a else None) or k.get("off")
     js = GEH6_JS.replace("/*GEH6DATA*/null", "null" if off else J(data), 1)
-    return _geh_page_v6_base(*a, **k).replace("/*GEH6*/", js, 1).replace("/*GEH6_3D*/", GEH6_3D, 1)
+    return _geh_page_v6_base(*a, **k).replace("/*GEH6*/", js, 1).replace("/*GEH6_3D*/", GEH6_3D + "".join(GEH6_3D_MEHR), 1)
 
 
 _geh_page_v6_base = geh_page

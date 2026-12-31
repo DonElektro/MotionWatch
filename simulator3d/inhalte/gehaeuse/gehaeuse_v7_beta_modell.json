@@ -1,7 +1,7 @@
 {
- "_hinweis": "Erzeugt von werkzeuge/gehaeuse_v7_beta.py --modell: das v6-Modell (gehaeuse_v6_beta.glb) mit den Teilen der v7 Beta (hardware/gehaeuse/Quellcode/beta7/: 01, 02, 06, 07, 15, 16, 34; Beta-2 dazu Regenhaube 42, U-Teil 45, Gummiband) – nicht von Hand ändern. BETA-2, ungetestet. Zugekaufte Teile wie v6 (Servos als MG90S gezeichnet). Koordinaten wie gehaeuse_v6_beta.glb.",
- "glb_sha256": "f377999593feadb21033b748d4121cc312037b32c71e112877d56404839f5729",
- "dreiecke": 275635,
+ "_hinweis": "Erzeugt von werkzeuge/gehaeuse_v7_beta.py --modell: das v6-Modell (gehaeuse_v6_beta.glb) mit den Teilen der v7 Beta (hardware/gehaeuse/Quellcode/beta7/: 01, 02, 06, 07, 10, 11, 13, 15, 16, 34; seit Beta-2 dazu Regenhaube 42, U-Teil 45, Gummiband) – nicht von Hand ändern. BETA-3, ungetestet. Zugekaufte Teile wie v6 (Servos als MG90S gezeichnet). Koordinaten wie gehaeuse_v6_beta.glb.",
+ "glb_sha256": "571489b2aef95f55e3b9731ddc8017ada2da05499709ee34cbc9bd2ff292da1d",
+ "dreiecke": 308724,
  "kippachse_ueber_boden_m": 0.1593,
  "fuesse_m": 0.0,
  "teile": [
@@ -12,9 +12,9 @@
    "farbe": "#9a9ea3",
    "aussen": true,
    "druck": true,
-   "dreiecke": 20371,
+   "dreiecke": 20058,
    "mitte": [
-    0.0,
+    -0.0,
     -0.1073,
     0.0398
    ],
@@ -36,7 +36,7 @@
    "farbe": "#9a9ea3",
    "aussen": true,
    "druck": true,
-   "dreiecke": 11437,
+   "dreiecke": 11211,
    "mitte": [
     -0.0,
     -0.0579,
@@ -204,15 +204,15 @@
    "farbe": "#9a9ea3",
    "aussen": true,
    "druck": true,
-   "dreiecke": 1802,
+   "dreiecke": 1306,
    "mitte": [
     0.0,
-    -0.0519,
+    -0.0518,
     0.085
    ],
    "groesse": [
     0.062,
-    0.0082,
+    0.008,
     0.022
    ],
    "explosion": [
@@ -228,15 +228,15 @@
    "farbe": "#9a9ea3",
    "aussen": true,
    "druck": true,
-   "dreiecke": 1828,
+   "dreiecke": 1306,
    "mitte": [
     0.0,
-    -0.0519,
+    -0.0518,
     0.107
    ],
    "groesse": [
     0.062,
-    0.0082,
+    0.008,
     0.022
    ],
    "explosion": [
@@ -276,16 +276,16 @@
    "farbe": "#3a3f45",
    "aussen": true,
    "druck": true,
-   "dreiecke": 666,
+   "dreiecke": 1366,
    "mitte": [
-    -0.0,
-    -0.0515,
+    0.0,
+    -0.0516,
     0.096
    ],
    "groesse": [
-    0.0582,
-    0.0005,
-    0.0403
+    0.058,
+    0.0015,
+    0.04
    ],
    "explosion": [
     -0.0,
@@ -348,10 +348,10 @@
    "farbe": "#9a9ea3",
    "aussen": false,
    "druck": true,
-   "dreiecke": 1821,
+   "dreiecke": 1733,
    "mitte": [
     0.002,
-    -0.1266,
+    -0.1265,
     0.0465
    ],
    "groesse": [
@@ -468,17 +468,20 @@
    "farbe": "#2f8a4a",
    "aussen": false,
    "druck": false,
-   "dreiecke": 1008,
+   "dreiecke": 388,
    "mitte": [
     0.028,
-    -0.1017,
+    -0.1015,
     0.0445
    ],
    "groesse": [
-    0.0563,
-    0.0003,
-    0.0853
+    0.056,
+    0.0016,
+    0.085
    ],
+   "art": "verbaut",
+   "masse": "projekt",
+   "lage": "projekt",
    "explosion": [
     0.0098,
     0.02,
@@ -540,17 +543,20 @@
    "farbe": "#3b5bb8",
    "aussen": false,
    "druck": false,
-   "dreiecke": 336,
+   "dreiecke": 220,
    "mitte": [
-    -0.0374,
-    -0.0867,
-    0.0291
+    -0.0373,
+    -0.0865,
+    0.0292
    ],
    "groesse": [
-    0.0256,
-    0.0004,
-    0.0629
+    0.0254,
+    0.0016,
+    0.0625
    ],
+   "art": "verbaut",
+   "masse": "projekt",
+   "lage": "projekt",
    "explosion": [
     -0.0131,
     0.03,
@@ -564,16 +570,16 @@
    "farbe": "#c8c8c8",
    "aussen": false,
    "druck": false,
-   "dreiecke": 554,
+   "dreiecke": 140,
    "mitte": [
-    -0.0001,
-    -0.0899,
-    -0.0406
+    0.0,
+    -0.0896,
+    -0.0374
    ],
    "groesse": [
-    0.0251,
-    0.0234,
-    0.0081
+    0.025,
+    0.0237,
+    0.0097
    ],
    "explosion": [
     -0.0,
@@ -708,16 +714,16 @@
    "farbe": "#e6e6e6",
    "aussen": false,
    "druck": false,
-   "dreiecke": 754,
+   "dreiecke": 132,
    "mitte": [
-    -0.035,
-    0.0,
-    -0.0
+    -0.0564,
+    -0.0017,
+    0.0
    ],
    "groesse": [
     0.002,
-    0.0058,
-    0.032
+    0.0205,
+    0.007
    ],
    "explosion": [
     -0.021,
@@ -1068,7 +1074,7 @@
    "farbe": "#5b7fa6",
    "aussen": true,
    "druck": true,
-   "dreiecke": 6090,
+   "dreiecke": 6564,
    "mitte": [
     -0.0,
     -0.0075,
@@ -1140,7 +1146,7 @@
    "farbe": "#3f8f8a",
    "aussen": true,
    "druck": true,
-   "dreiecke": 98559,
+   "dreiecke": 102685,
    "mitte": [
     0.0,
     0.0116,
@@ -1164,16 +1170,16 @@
    "farbe": "#4fa860",
    "aussen": true,
    "druck": true,
-   "dreiecke": 2040,
+   "dreiecke": 2356,
    "mitte": [
     0.0,
     -0.0563,
-    0.0022
+    0.0009
    ],
    "groesse": [
-    0.1456,
+    0.1485,
     0.022,
-    0.0957
+    0.0983
    ],
    "explosion": [
     0.0,
@@ -1188,14 +1194,14 @@
    "farbe": "#2a2a2a",
    "aussen": true,
    "druck": false,
-   "dreiecke": 468,
+   "dreiecke": 516,
    "mitte": [
-    0.0013,
+    0.0,
     -0.0873,
     0.069
    ],
    "groesse": [
-    0.1524,
+    0.159,
     0.13,
     0.01
    ],
@@ -1203,6 +1209,3146 @@
     0.0,
     0.0,
     0.0
+   ]
+  },
+  {
+   "id": "mikrofon",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#1f2226",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 92,
+   "mitte": [
+    -0.046,
+    -0.0793,
+    -0.0335
+   ],
+   "groesse": [
+    0.015,
+    0.012,
+    0.009
+   ],
+   "art": "verbaut",
+   "masse": "projekt",
+   "lage": "projekt",
+   "explosion": [
+    -0.0161,
+    0.0365,
+    -0.0256
+   ]
+  },
+  {
+   "id": "mikrofon_2",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#3a3f45",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 12,
+   "mitte": [
+    -0.046,
+    -0.0818,
+    -0.0276
+   ],
+   "groesse": [
+    0.015,
+    0.007,
+    0.002
+   ],
+   "art": "verbaut",
+   "masse": "projekt",
+   "lage": "projekt",
+   "teil_von": "mikrofon",
+   "explosion": [
+    -0.0161,
+    0.0365,
+    -0.0256
+   ]
+  },
+  {
+   "id": "mikrofon_3",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#c4c8cc",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 124,
+   "mitte": [
+    -0.046,
+    -0.0793,
+    -0.0385
+   ],
+   "groesse": [
+    0.008,
+    0.008,
+    0.001
+   ],
+   "art": "verbaut",
+   "masse": "projekt",
+   "lage": "projekt",
+   "teil_von": "mikrofon",
+   "explosion": [
+    -0.0161,
+    0.0365,
+    -0.0256
+   ]
+  },
+  {
+   "id": "soundkarte",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#f0f0ea",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 300,
+   "mitte": [
+    0.034,
+    -0.0972,
+    -0.019
+   ],
+   "groesse": [
+    0.032,
+    0.007,
+    0.012
+   ],
+   "art": "verbaut",
+   "masse": "projekt",
+   "lage": "projekt",
+   "explosion": [
+    0.0099,
+    0.023,
+    -0.0208
+   ]
+  },
+  {
+   "id": "soundkarte_2",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#c4c8cc",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 28,
+   "mitte": [
+    0.012,
+    -0.0972,
+    -0.019
+   ],
+   "groesse": [
+    0.012,
+    0.0045,
+    0.012
+   ],
+   "art": "verbaut",
+   "masse": "projekt",
+   "lage": "projekt",
+   "teil_von": "soundkarte",
+   "explosion": [
+    0.0099,
+    0.023,
+    -0.0208
+   ]
+  },
+  {
+   "id": "soundkarte_3",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#5fbf6a",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 192,
+   "mitte": [
+    0.0472,
+    -0.0972,
+    -0.016
+   ],
+   "groesse": [
+    0.0064,
+    0.0044,
+    0.0044
+   ],
+   "art": "verbaut",
+   "masse": "projekt",
+   "lage": "projekt",
+   "teil_von": "soundkarte",
+   "explosion": [
+    0.0099,
+    0.023,
+    -0.0208
+   ]
+  },
+  {
+   "id": "soundkarte_4",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#e58aa8",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 192,
+   "mitte": [
+    0.0472,
+    -0.0972,
+    -0.022
+   ],
+   "groesse": [
+    0.0064,
+    0.0044,
+    0.0044
+   ],
+   "art": "verbaut",
+   "masse": "projekt",
+   "lage": "projekt",
+   "teil_von": "soundkarte",
+   "explosion": [
+    0.0099,
+    0.023,
+    -0.0208
+   ]
+  },
+  {
+   "id": "verstaerker",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#2f5fb0",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 12,
+   "mitte": [
+    -0.027,
+    -0.1165,
+    -0.022
+   ],
+   "groesse": [
+    0.018,
+    0.0016,
+    0.02
+   ],
+   "art": "verbaut",
+   "masse": "projekt",
+   "lage": "projekt",
+   "explosion": [
+    -0.0094,
+    0.0146,
+    -0.0218
+   ]
+  },
+  {
+   "id": "verstaerker_2",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#c4c8cc",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 108,
+   "mitte": [
+    -0.027,
+    -0.1135,
+    -0.028
+   ],
+   "groesse": [
+    0.005,
+    0.0044,
+    0.005
+   ],
+   "art": "verbaut",
+   "masse": "projekt",
+   "lage": "projekt",
+   "teil_von": "verstaerker",
+   "explosion": [
+    -0.0094,
+    0.0146,
+    -0.0218
+   ]
+  },
+  {
+   "id": "verstaerker_3",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#1f2226",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 12,
+   "mitte": [
+    -0.027,
+    -0.1149,
+    -0.022
+   ],
+   "groesse": [
+    0.006,
+    0.0016,
+    0.006
+   ],
+   "art": "verbaut",
+   "masse": "projekt",
+   "lage": "projekt",
+   "teil_von": "verstaerker",
+   "explosion": [
+    -0.0094,
+    0.0146,
+    -0.0218
+   ]
+  },
+  {
+   "id": "verstaerker_4",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#d6b04a",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 312,
+   "mitte": [
+    -0.027,
+    -0.1156,
+    -0.0136
+   ],
+   "groesse": [
+    0.0144,
+    0.0003,
+    0.0017
+   ],
+   "art": "verbaut",
+   "masse": "projekt",
+   "lage": "projekt",
+   "teil_von": "verstaerker",
+   "explosion": [
+    -0.0094,
+    0.0146,
+    -0.0218
+   ]
+  },
+  {
+   "id": "pir_melder",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#f0f0ea",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 460,
+   "mitte": [
+    0.034,
+    -0.0813,
+    -0.038
+   ],
+   "groesse": [
+    0.0122,
+    0.0122,
+    0.012
+   ],
+   "art": "verbaut",
+   "masse": "datenblatt",
+   "lage": "projekt",
+   "explosion": [
+    0.0119,
+    0.0347,
+    -0.0243
+   ]
+  },
+  {
+   "id": "pir_melder_2",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#2f8a4a",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 12,
+   "mitte": [
+    0.034,
+    -0.0813,
+    -0.024
+   ],
+   "groesse": [
+    0.01,
+    0.0016,
+    0.016
+   ],
+   "art": "verbaut",
+   "masse": "datenblatt",
+   "lage": "projekt",
+   "teil_von": "pir_melder",
+   "explosion": [
+    0.0119,
+    0.0347,
+    -0.0243
+   ]
+  },
+  {
+   "id": "pir_melder_3",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#c4c8cc",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 124,
+   "mitte": [
+    0.034,
+    -0.0813,
+    -0.0318
+   ],
+   "groesse": [
+    0.0092,
+    0.0092,
+    0.0035
+   ],
+   "art": "verbaut",
+   "masse": "datenblatt",
+   "lage": "projekt",
+   "teil_von": "pir_melder",
+   "explosion": [
+    0.0119,
+    0.0347,
+    -0.0243
+   ]
+  },
+  {
+   "id": "pir_melder_4",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#d6b04a",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 36,
+   "mitte": [
+    0.034,
+    -0.0799,
+    -0.017
+   ],
+   "groesse": [
+    0.0058,
+    0.0007,
+    0.006
+   ],
+   "art": "verbaut",
+   "masse": "datenblatt",
+   "lage": "projekt",
+   "teil_von": "pir_melder",
+   "explosion": [
+    0.0119,
+    0.0347,
+    -0.0243
+   ]
+  },
+  {
+   "id": "temperaturfuehler",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#c4c8cc",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 956,
+   "mitte": [
+    -0.044,
+    -0.1463,
+    -0.02
+   ],
+   "groesse": [
+    0.0063,
+    0.0063,
+    0.018
+   ],
+   "art": "verbaut",
+   "masse": "angenommen",
+   "lage": "projekt",
+   "explosion": [
+    -0.0154,
+    0.005,
+    -0.0204
+   ]
+  },
+  {
+   "id": "temperaturfuehler_2",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#1f2226",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 440,
+   "mitte": [
+    -0.044,
+    -0.1408,
+    -0.0093
+   ],
+   "groesse": [
+    0.004,
+    0.015,
+    0.0045
+   ],
+   "art": "verbaut",
+   "masse": "angenommen",
+   "lage": "projekt",
+   "teil_von": "temperaturfuehler",
+   "explosion": [
+    -0.0154,
+    0.005,
+    -0.0204
+   ]
+  },
+  {
+   "id": "ladebuchse",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#1f2226",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 478,
+   "mitte": [
+    -0.048,
+    -0.1023,
+    0.1157
+   ],
+   "groesse": [
+    0.015,
+    0.015,
+    0.0175
+   ],
+   "art": "verbaut",
+   "masse": "projekt",
+   "lage": "angenommen",
+   "explosion": [
+    -0.0168,
+    0.0197,
+    0.0255
+   ]
+  },
+  {
+   "id": "ladebuchse_2",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#c4c8cc",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 252,
+   "mitte": [
+    -0.048,
+    -0.1023,
+    0.1123
+   ],
+   "groesse": [
+    0.0147,
+    0.017,
+    0.0205
+   ],
+   "art": "verbaut",
+   "masse": "projekt",
+   "lage": "angenommen",
+   "teil_von": "ladebuchse",
+   "explosion": [
+    -0.0168,
+    0.0197,
+    0.0255
+   ]
+  },
+  {
+   "id": "sicherung",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#1f2226",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 28,
+   "mitte": [
+    -0.043,
+    -0.1448,
+    0.1075
+   ],
+   "groesse": [
+    0.03,
+    0.008,
+    0.013
+   ],
+   "art": "verbaut",
+   "masse": "projekt",
+   "lage": "angenommen",
+   "explosion": [
+    -0.0151,
+    0.005,
+    0.0235
+   ]
+  },
+  {
+   "id": "sicherung_2",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#3a3f45",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 28,
+   "mitte": [
+    -0.043,
+    -0.1399,
+    0.1075
+   ],
+   "groesse": [
+    0.014,
+    0.0022,
+    0.011
+   ],
+   "art": "verbaut",
+   "masse": "projekt",
+   "lage": "angenommen",
+   "teil_von": "sicherung",
+   "explosion": [
+    -0.0151,
+    0.005,
+    0.0235
+   ]
+  },
+  {
+   "id": "sicherung_3",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#c0392b",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 152,
+   "mitte": [
+    -0.043,
+    -0.1448,
+    0.1075
+   ],
+   "groesse": [
+    0.04,
+    0.0026,
+    0.0086
+   ],
+   "art": "verbaut",
+   "masse": "projekt",
+   "lage": "angenommen",
+   "teil_von": "sicherung",
+   "explosion": [
+    -0.0151,
+    0.005,
+    0.0235
+   ]
+  },
+  {
+   "id": "sicherung_4",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#d8a05a",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 12,
+   "mitte": [
+    -0.043,
+    -0.139,
+    0.1075
+   ],
+   "groesse": [
+    0.009,
+    0.0016,
+    0.0036
+   ],
+   "art": "verbaut",
+   "masse": "projekt",
+   "lage": "angenommen",
+   "teil_von": "sicherung",
+   "explosion": [
+    -0.0151,
+    0.005,
+    0.0235
+   ]
+  },
+  {
+   "id": "taster_hinten",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#1f2226",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 952,
+   "mitte": [
+    -0.03,
+    -0.0843,
+    0.1164
+   ],
+   "groesse": [
+    0.052,
+    0.014,
+    0.0168
+   ],
+   "art": "verbaut",
+   "masse": "projekt",
+   "lage": "angenommen",
+   "explosion": [
+    -0.0105,
+    0.0321,
+    0.0261
+   ]
+  },
+  {
+   "id": "taster_hinten_2",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#c4c8cc",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 456,
+   "mitte": [
+    -0.03,
+    -0.0843,
+    0.1185
+   ],
+   "groesse": [
+    0.052,
+    0.0162,
+    0.003
+   ],
+   "art": "verbaut",
+   "masse": "projekt",
+   "lage": "angenommen",
+   "teil_von": "taster_hinten",
+   "explosion": [
+    -0.0105,
+    0.0321,
+    0.0261
+   ]
+  },
+  {
+   "id": "taster_hinten_3",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#8a8f95",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 372,
+   "mitte": [
+    -0.03,
+    -0.0843,
+    0.1247
+   ],
+   "groesse": [
+    0.047,
+    0.009,
+    0.0027
+   ],
+   "art": "verbaut",
+   "masse": "projekt",
+   "lage": "angenommen",
+   "teil_von": "taster_hinten",
+   "explosion": [
+    -0.0105,
+    0.0321,
+    0.0261
+   ]
+  },
+  {
+   "id": "taster_hinten_4",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#d6b04a",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 72,
+   "mitte": [
+    -0.03,
+    -0.0843,
+    0.1063
+   ],
+   "groesse": [
+    0.0454,
+    0.0008,
+    0.0045
+   ],
+   "art": "verbaut",
+   "masse": "projekt",
+   "lage": "angenommen",
+   "teil_von": "taster_hinten",
+   "explosion": [
+    -0.0105,
+    0.0321,
+    0.0261
+   ]
+  },
+  {
+   "id": "lade_led",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#e9f3ff",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 662,
+   "mitte": [
+    -0.029,
+    -0.1023,
+    0.1222
+   ],
+   "groesse": [
+    0.0058,
+    0.0058,
+    0.0085
+   ],
+   "art": "verbaut",
+   "masse": "datenblatt",
+   "lage": "angenommen",
+   "explosion": [
+    -0.0101,
+    0.0197,
+    0.0266
+   ]
+  },
+  {
+   "id": "lade_led_2",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#1f2226",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 256,
+   "mitte": [
+    -0.029,
+    -0.1023,
+    0.1185
+   ],
+   "groesse": [
+    0.008,
+    0.008,
+    0.003
+   ],
+   "art": "verbaut",
+   "masse": "datenblatt",
+   "lage": "angenommen",
+   "teil_von": "lade_led",
+   "explosion": [
+    -0.0101,
+    0.0197,
+    0.0266
+   ]
+  },
+  {
+   "id": "lade_led_3",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#c4c8cc",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 48,
+   "mitte": [
+    -0.029,
+    -0.1023,
+    0.112
+   ],
+   "groesse": [
+    0.0043,
+    0.0005,
+    0.0121
+   ],
+   "art": "verbaut",
+   "masse": "datenblatt",
+   "lage": "angenommen",
+   "teil_von": "lade_led",
+   "explosion": [
+    -0.0101,
+    0.0197,
+    0.0266
+   ]
+  },
+  {
+   "id": "mosfet_module",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#b0332b",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 348,
+   "mitte": [
+    0.028,
+    -0.1273,
+    0.1182
+   ],
+   "groesse": [
+    0.064,
+    0.028,
+    0.0016
+   ],
+   "art": "verbaut",
+   "masse": "projekt",
+   "lage": "angenommen",
+   "explosion": [
+    0.0098,
+    0.009,
+    0.027
+   ]
+  },
+  {
+   "id": "mosfet_module_2",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#f0f0ea",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 36,
+   "mitte": [
+    0.028,
+    -0.1273,
+    0.1195
+   ],
+   "groesse": [
+    0.058,
+    0.02,
+    0.001
+   ],
+   "art": "verbaut",
+   "masse": "projekt",
+   "lage": "angenommen",
+   "teil_von": "mosfet_module",
+   "explosion": [
+    0.0098,
+    0.009,
+    0.027
+   ]
+  },
+  {
+   "id": "mosfet_module_3",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#1f2226",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 72,
+   "mitte": [
+    0.0282,
+    -0.127,
+    0.1162
+   ],
+   "groesse": [
+    0.0573,
+    0.0065,
+    0.0024
+   ],
+   "art": "verbaut",
+   "masse": "projekt",
+   "lage": "angenommen",
+   "teil_von": "mosfet_module",
+   "explosion": [
+    0.0098,
+    0.009,
+    0.027
+   ]
+  },
+  {
+   "id": "mosfet_module_4",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#d6b04a",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 864,
+   "mitte": [
+    0.028,
+    -0.1273,
+    0.1181
+   ],
+   "groesse": [
+    0.0595,
+    0.0246,
+    0.002
+   ],
+   "art": "verbaut",
+   "masse": "projekt",
+   "lage": "angenommen",
+   "teil_von": "mosfet_module",
+   "explosion": [
+    0.0098,
+    0.009,
+    0.027
+   ]
+  },
+  {
+   "id": "ir_modul",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#c4c8cc",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 1340,
+   "mitte": [
+    -0.026,
+    -0.0873,
+    -0.0323
+   ],
+   "groesse": [
+    0.0188,
+    0.0188,
+    0.0125
+   ],
+   "art": "verbaut",
+   "masse": "projekt",
+   "lage": "projekt",
+   "explosion": [
+    -0.0091,
+    0.0296,
+    -0.0247
+   ]
+  },
+  {
+   "id": "ir_modul_2",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#5a2a2a",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 268,
+   "mitte": [
+    -0.026,
+    -0.0873,
+    -0.0395
+   ],
+   "groesse": [
+    0.017,
+    0.017,
+    0.0021
+   ],
+   "art": "verbaut",
+   "masse": "projekt",
+   "lage": "projekt",
+   "teil_von": "ir_modul",
+   "explosion": [
+    -0.0091,
+    0.0296,
+    -0.0247
+   ]
+  },
+  {
+   "id": "ir_modul_3",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#c0392b",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 120,
+   "mitte": [
+    -0.026,
+    -0.0873,
+    -0.0232
+   ],
+   "groesse": [
+    0.0056,
+    0.0016,
+    0.0065
+   ],
+   "art": "verbaut",
+   "masse": "projekt",
+   "lage": "projekt",
+   "teil_von": "ir_modul",
+   "explosion": [
+    -0.0091,
+    0.0296,
+    -0.0247
+   ]
+  },
+  {
+   "id": "luefterrad",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#3a3f45",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 352,
+   "mitte": [
+    0.032,
+    -0.0914,
+    0.0562
+   ],
+   "groesse": [
+    0.0269,
+    0.0065,
+    0.0262
+   ],
+   "art": "verbaut",
+   "masse": "angenommen",
+   "lage": "projekt",
+   "explosion": [
+    0.0112,
+    0.0269,
+    0.0056
+   ]
+  },
+  {
+   "id": "luefterrad_2",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#e8c33a",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 124,
+   "mitte": [
+    0.032,
+    -0.0881,
+    0.056
+   ],
+   "groesse": [
+    0.011,
+    0.0001,
+    0.011
+   ],
+   "art": "verbaut",
+   "masse": "angenommen",
+   "lage": "projekt",
+   "teil_von": "luefterrad",
+   "explosion": [
+    0.0112,
+    0.0269,
+    0.0056
+   ]
+  },
+  {
+   "id": "lagesensor",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#8e6bbf",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 180,
+   "mitte": [
+    0.0225,
+    -0.1475,
+    0.108
+   ],
+   "groesse": [
+    0.021,
+    0.0016,
+    0.016
+   ],
+   "art": "geplant",
+   "masse": "angenommen",
+   "lage": "angenommen",
+   "explosion": [
+    0.0079,
+    0.005,
+    0.0237
+   ]
+  },
+  {
+   "id": "lagesensor_2",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#d6b04a",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 416,
+   "mitte": [
+    0.0225,
+    -0.1475,
+    0.1016
+   ],
+   "groesse": [
+    0.0193,
+    0.0018,
+    0.0016
+   ],
+   "art": "geplant",
+   "masse": "angenommen",
+   "lage": "angenommen",
+   "teil_von": "lagesensor",
+   "explosion": [
+    0.0079,
+    0.005,
+    0.0237
+   ]
+  },
+  {
+   "id": "lagesensor_3",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#c9b6e4",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 12,
+   "mitte": [
+    0.0225,
+    -0.1462,
+    0.109
+   ],
+   "groesse": [
+    0.004,
+    0.0009,
+    0.004
+   ],
+   "art": "geplant",
+   "masse": "angenommen",
+   "lage": "angenommen",
+   "teil_von": "lagesensor",
+   "explosion": [
+    0.0079,
+    0.005,
+    0.0237
+   ]
+  },
+  {
+   "id": "luftdrucksensor",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#8e6bbf",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 180,
+   "mitte": [
+    0.0642,
+    -0.0973,
+    0.105
+   ],
+   "groesse": [
+    0.0016,
+    0.02,
+    0.022
+   ],
+   "art": "geplant",
+   "masse": "projekt",
+   "lage": "angenommen",
+   "explosion": [
+    0.0219,
+    0.0229,
+    0.0226
+   ]
+  },
+  {
+   "id": "luftdrucksensor_2",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#c9b6e4",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 12,
+   "mitte": [
+    0.0612,
+    -0.1043,
+    0.105
+   ],
+   "groesse": [
+    0.0044,
+    0.005,
+    0.01
+   ],
+   "art": "geplant",
+   "masse": "projekt",
+   "lage": "angenommen",
+   "teil_von": "luftdrucksensor",
+   "explosion": [
+    0.0219,
+    0.0229,
+    0.0226
+   ]
+  },
+  {
+   "id": "luftdrucksensor_3",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#f0f0ea",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 12,
+   "mitte": [
+    0.0655,
+    -0.0983,
+    0.105
+   ],
+   "groesse": [
+    0.001,
+    0.01,
+    0.014
+   ],
+   "art": "geplant",
+   "masse": "projekt",
+   "lage": "angenommen",
+   "teil_von": "luftdrucksensor",
+   "explosion": [
+    0.0219,
+    0.0229,
+    0.0226
+   ]
+  },
+  {
+   "id": "luftdrucksensor_4",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#c4c8cc",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 12,
+   "mitte": [
+    0.0629,
+    -0.0968,
+    0.105
+   ],
+   "groesse": [
+    0.001,
+    0.003,
+    0.003
+   ],
+   "art": "geplant",
+   "masse": "projekt",
+   "lage": "angenommen",
+   "teil_von": "luftdrucksensor",
+   "explosion": [
+    0.0219,
+    0.0229,
+    0.0226
+   ]
+  },
+  {
+   "id": "relais",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#c9b6e4",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 12,
+   "mitte": [
+    0.0295,
+    -0.0956,
+    0.1097
+   ],
+   "groesse": [
+    0.019,
+    0.0155,
+    0.0154
+   ],
+   "art": "geplant",
+   "masse": "projekt",
+   "lage": "angenommen",
+   "explosion": [
+    0.0102,
+    0.0239,
+    0.0247
+   ]
+  },
+  {
+   "id": "relais_2",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#8e6bbf",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 316,
+   "mitte": [
+    0.029,
+    -0.0958,
+    0.1182
+   ],
+   "groesse": [
+    0.05,
+    0.023,
+    0.0016
+   ],
+   "art": "geplant",
+   "masse": "projekt",
+   "lage": "angenommen",
+   "teil_von": "relais",
+   "explosion": [
+    0.0102,
+    0.0239,
+    0.0247
+   ]
+  },
+  {
+   "id": "relais_3",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#6fae8a",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 12,
+   "mitte": [
+    0.0458,
+    -0.0957,
+    0.1124
+   ],
+   "groesse": [
+    0.0076,
+    0.0152,
+    0.01
+   ],
+   "art": "geplant",
+   "masse": "projekt",
+   "lage": "angenommen",
+   "teil_von": "relais",
+   "explosion": [
+    0.0102,
+    0.0239,
+    0.0247
+   ]
+  },
+  {
+   "id": "relais_4",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#f0f0ea",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 12,
+   "mitte": [
+    0.029,
+    -0.0953,
+    0.1195
+   ],
+   "groesse": [
+    0.034,
+    0.012,
+    0.001
+   ],
+   "art": "geplant",
+   "masse": "projekt",
+   "lage": "angenommen",
+   "teil_von": "relais",
+   "explosion": [
+    0.0102,
+    0.0239,
+    0.0247
+   ]
+  },
+  {
+   "id": "relais_5",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#c4c8cc",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 204,
+   "mitte": [
+    0.0458,
+    -0.0956,
+    0.1076
+   ],
+   "groesse": [
+    0.0035,
+    0.0138,
+    0.0009
+   ],
+   "art": "geplant",
+   "masse": "projekt",
+   "lage": "angenommen",
+   "teil_von": "relais",
+   "explosion": [
+    0.0102,
+    0.0239,
+    0.0247
+   ]
+  },
+  {
+   "id": "relais_6",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#d6b04a",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 36,
+   "mitte": [
+    0.0075,
+    -0.0958,
+    0.1134
+   ],
+   "groesse": [
+    0.0007,
+    0.0058,
+    0.008
+   ],
+   "art": "geplant",
+   "masse": "projekt",
+   "lage": "angenommen",
+   "teil_von": "relais",
+   "explosion": [
+    0.0102,
+    0.0239,
+    0.0247
+   ]
+  },
+  {
+   "id": "usb_hub",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#8e6bbf",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 168,
+   "mitte": [
+    -0.03,
+    -0.1018,
+    0.078
+   ],
+   "groesse": [
+    0.056,
+    0.014,
+    0.022
+   ],
+   "art": "geplant",
+   "masse": "datenblatt",
+   "lage": "angenommen",
+   "explosion": [
+    -0.0105,
+    0.02,
+    0.0132
+   ]
+  },
+  {
+   "id": "usb_hub_2",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#c9b6e4",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 48,
+   "mitte": [
+    -0.0298,
+    -0.1009,
+    0.0817
+   ],
+   "groesse": [
+    0.0508,
+    0.0018,
+    0.0125
+   ],
+   "art": "geplant",
+   "masse": "datenblatt",
+   "lage": "angenommen",
+   "teil_von": "usb_hub",
+   "explosion": [
+    -0.0105,
+    0.02,
+    0.0132
+   ]
+  },
+  {
+   "id": "pca_stecker",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#1f2226",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 24,
+   "mitte": [
+    -0.0351,
+    -0.0844,
+    0.0265
+   ],
+   "groesse": [
+    0.0189,
+    0.0025,
+    0.0557
+   ],
+   "art": "anschluss",
+   "masse": "angenommen",
+   "lage": "angenommen",
+   "explosion": [
+    -0.0131,
+    0.0346,
+    -0.0048
+   ]
+  },
+  {
+   "id": "pca_stecker_2",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#2f7bd0",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 12,
+   "mitte": [
+    -0.046,
+    -0.0815,
+    0.029
+   ],
+   "groesse": [
+    0.007,
+    0.0085,
+    0.008
+   ],
+   "art": "anschluss",
+   "masse": "angenommen",
+   "lage": "angenommen",
+   "teil_von": "pca_stecker",
+   "explosion": [
+    -0.0131,
+    0.0346,
+    -0.0048
+   ]
+  },
+  {
+   "id": "pca_stecker_3",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#d8b04a",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 576,
+   "mitte": [
+    -0.0296,
+    -0.0802,
+    0.0293
+   ],
+   "groesse": [
+    0.0057,
+    0.006,
+    0.0469
+   ],
+   "art": "anschluss",
+   "masse": "angenommen",
+   "lage": "angenommen",
+   "teil_von": "pca_stecker",
+   "explosion": [
+    -0.0131,
+    0.0346,
+    -0.0048
+   ]
+  },
+  {
+   "id": "pi_ports",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#b8bcc0",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 132,
+   "mitte": [
+    0.0278,
+    -0.0925,
+    0.0097
+   ],
+   "groesse": [
+    0.052,
+    0.0164,
+    0.0219
+   ],
+   "art": "anschluss",
+   "masse": "datenblatt",
+   "lage": "projekt",
+   "explosion": [
+    0.0097,
+    0.0261,
+    -0.0107
+   ]
+  },
+  {
+   "id": "pi_ports_2",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#2a62c8",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 24,
+   "mitte": [
+    0.027,
+    -0.0912,
+    0.0035
+   ],
+   "groesse": [
+    0.0114,
+    0.0098,
+    0.0084
+   ],
+   "art": "anschluss",
+   "masse": "datenblatt",
+   "lage": "projekt",
+   "teil_von": "pi_ports",
+   "explosion": [
+    0.0097,
+    0.0261,
+    -0.0107
+   ]
+  },
+  {
+   "id": "pi_ports_3",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#1f2226",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 24,
+   "mitte": [
+    0.009,
+    -0.0912,
+    0.0035
+   ],
+   "groesse": [
+    0.0114,
+    0.0098,
+    0.0084
+   ],
+   "art": "anschluss",
+   "masse": "datenblatt",
+   "lage": "projekt",
+   "teil_von": "pi_ports",
+   "explosion": [
+    0.0097,
+    0.0261,
+    -0.0107
+   ]
+  },
+  {
+   "id": "pi_usbc",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#b8bcc0",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 28,
+   "mitte": [
+    0.0537,
+    -0.0991,
+    0.0758
+   ],
+   "groesse": [
+    0.0073,
+    0.0032,
+    0.0088
+   ],
+   "art": "anschluss",
+   "masse": "datenblatt",
+   "lage": "projekt",
+   "explosion": [
+    0.0188,
+    0.0217,
+    0.0124
+   ]
+  },
+  {
+   "id": "pi_usbc_2",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#1f2226",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 12,
+   "mitte": [
+    0.0545,
+    -0.0991,
+    0.0758
+   ],
+   "groesse": [
+    0.0042,
+    0.0007,
+    0.006
+   ],
+   "art": "anschluss",
+   "masse": "datenblatt",
+   "lage": "projekt",
+   "teil_von": "pi_usbc",
+   "explosion": [
+    0.0188,
+    0.0217,
+    0.0124
+   ]
+  },
+  {
+   "id": "pi_hdmi",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#b8bcc0",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 56,
+   "mitte": [
+    0.0534,
+    -0.099,
+    0.0545
+   ],
+   "groesse": [
+    0.0086,
+    0.0034,
+    0.02
+   ],
+   "art": "anschluss",
+   "masse": "datenblatt",
+   "lage": "projekt",
+   "explosion": [
+    0.0187,
+    0.0218,
+    0.005
+   ]
+  },
+  {
+   "id": "pi_hdmi_2",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#1f2226",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 24,
+   "mitte": [
+    0.0548,
+    -0.099,
+    0.0545
+   ],
+   "groesse": [
+    0.0042,
+    0.0007,
+    0.0174
+   ],
+   "art": "anschluss",
+   "masse": "datenblatt",
+   "lage": "projekt",
+   "teil_von": "pi_hdmi",
+   "explosion": [
+    0.0187,
+    0.0218,
+    0.005
+   ]
+  },
+  {
+   "id": "gpio",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#1f2226",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 12,
+   "mitte": [
+    0.0036,
+    -0.0994,
+    0.0545
+   ],
+   "groesse": [
+    0.005,
+    0.0025,
+    0.0507
+   ],
+   "art": "anschluss",
+   "masse": "datenblatt",
+   "lage": "projekt",
+   "explosion": [
+    0.0012,
+    0.0235,
+    0.005
+   ]
+  },
+  {
+   "id": "gpio_2",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#d8b04a",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 480,
+   "mitte": [
+    0.0036,
+    -0.0952,
+    0.0546
+   ],
+   "groesse": [
+    0.0032,
+    0.0061,
+    0.0489
+   ],
+   "art": "anschluss",
+   "masse": "datenblatt",
+   "lage": "projekt",
+   "teil_von": "gpio",
+   "explosion": [
+    0.0012,
+    0.0235,
+    0.005
+   ]
+  },
+  {
+   "id": "csi",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#eeeeea",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 24,
+   "mitte": [
+    0.0476,
+    -0.0993,
+    0.0353
+   ],
+   "groesse": [
+    0.0155,
+    0.0029,
+    0.0091
+   ],
+   "art": "anschluss",
+   "masse": "datenblatt",
+   "lage": "projekt",
+   "explosion": [
+    0.0166,
+    0.022,
+    -0.0018
+   ]
+  },
+  {
+   "id": "csi_2",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#1f2226",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 24,
+   "mitte": [
+    0.0476,
+    -0.0972,
+    0.0353
+   ],
+   "groesse": [
+    0.0147,
+    0.0012,
+    0.0085
+   ],
+   "art": "anschluss",
+   "masse": "datenblatt",
+   "lage": "projekt",
+   "teil_von": "csi",
+   "explosion": [
+    0.0166,
+    0.022,
+    -0.0018
+   ]
+  },
+  {
+   "id": "pi_kleinstecker",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#1f2226",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 24,
+   "mitte": [
+    0.0349,
+    -0.0965,
+    0.0544
+   ],
+   "groesse": [
+    0.0282,
+    0.0085,
+    0.0628
+   ],
+   "art": "anschluss",
+   "masse": "datenblatt",
+   "lage": "projekt",
+   "explosion": [
+    0.013,
+    0.0235,
+    0.0049
+   ]
+  },
+  {
+   "id": "pi_kleinstecker_2",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#eeeeea",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 24,
+   "mitte": [
+    0.0518,
+    -0.0985,
+    0.061
+   ],
+   "groesse": [
+    0.0039,
+    0.0044,
+    0.018
+   ],
+   "art": "anschluss",
+   "masse": "datenblatt",
+   "lage": "projekt",
+   "teil_von": "pi_kleinstecker",
+   "explosion": [
+    0.013,
+    0.0235,
+    0.0049
+   ]
+  },
+  {
+   "id": "usba",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#b8bcc0",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 56,
+   "mitte": [
+    -0.0472,
+    -0.1168,
+    0.026
+   ],
+   "groesse": [
+    0.0143,
+    0.007,
+    0.04
+   ],
+   "art": "anschluss",
+   "masse": "angenommen",
+   "lage": "angenommen",
+   "explosion": [
+    -0.0165,
+    0.0135,
+    -0.005
+   ]
+  },
+  {
+   "id": "usba_2",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#2a62c8",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 24,
+   "mitte": [
+    -0.0493,
+    -0.1158,
+    0.0258
+   ],
+   "groesse": [
+    0.0086,
+    0.0018,
+    0.0363
+   ],
+   "art": "anschluss",
+   "masse": "angenommen",
+   "lage": "angenommen",
+   "teil_von": "usba",
+   "explosion": [
+    -0.0165,
+    0.0135,
+    -0.005
+   ]
+  },
+  {
+   "id": "pwrin",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#1f2226",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 92,
+   "mitte": [
+    -0.0245,
+    -0.1148,
+    0.0095
+   ],
+   "groesse": [
+    0.013,
+    0.011,
+    0.013
+   ],
+   "art": "anschluss",
+   "masse": "angenommen",
+   "lage": "angenommen",
+   "explosion": [
+    -0.0086,
+    0.0144,
+    -0.0108
+   ]
+  },
+  {
+   "id": "pwrin_2",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#b8bcc0",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 36,
+   "mitte": [
+    -0.0245,
+    -0.1143,
+    0.0085
+   ],
+   "groesse": [
+    0.002,
+    0.0021,
+    0.01
+   ],
+   "art": "anschluss",
+   "masse": "angenommen",
+   "lage": "angenommen",
+   "teil_von": "pwrin",
+   "explosion": [
+    -0.0086,
+    0.0144,
+    -0.0108
+   ]
+  },
+  {
+   "id": "xh",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#eeeeea",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 140,
+   "mitte": [
+    -0.0265,
+    -0.1173,
+    0.051
+   ],
+   "groesse": [
+    0.037,
+    0.006,
+    0.07
+   ],
+   "art": "anschluss",
+   "masse": "angenommen",
+   "lage": "angenommen",
+   "explosion": [
+    -0.0088,
+    0.0133,
+    0.0037
+   ]
+  },
+  {
+   "id": "xh_2",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#1f2226",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 12,
+   "mitte": [
+    -0.0075,
+    -0.119,
+    0.0555
+   ],
+   "groesse": [
+    0.005,
+    0.0025,
+    0.007
+   ],
+   "art": "anschluss",
+   "masse": "angenommen",
+   "lage": "angenommen",
+   "teil_von": "xh",
+   "explosion": [
+    -0.0088,
+    0.0133,
+    0.0037
+   ]
+  },
+  {
+   "id": "xh_3",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#d8b04a",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 132,
+   "mitte": [
+    -0.0241,
+    -0.1173,
+    0.0505
+   ],
+   "groesse": [
+    0.0359,
+    0.004,
+    0.0646
+   ],
+   "art": "anschluss",
+   "masse": "angenommen",
+   "lage": "angenommen",
+   "teil_von": "xh",
+   "explosion": [
+    -0.0088,
+    0.0133,
+    0.0037
+   ]
+  },
+  {
+   "id": "x12parts",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#505458",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 12,
+   "mitte": [
+    -0.0135,
+    -0.1173,
+    0.033
+   ],
+   "groesse": [
+    0.011,
+    0.006,
+    0.012
+   ],
+   "art": "anschluss",
+   "masse": "angenommen",
+   "lage": "angenommen",
+   "explosion": [
+    -0.0047,
+    0.0133,
+    -0.0026
+   ]
+  },
+  {
+   "id": "schrauben_base",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#c0c4c8",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 2592,
+   "mitte": [
+    0.0,
+    -0.0976,
+    0.0383
+   ],
+   "groesse": [
+    0.1305,
+    0.1004,
+    0.159
+   ],
+   "art": "kleinteil",
+   "masse": "angenommen",
+   "lage": "projekt",
+   "explosion": [
+    0.0,
+    0.0227,
+    -0.0007
+   ]
+  },
+  {
+   "id": "schrauben_pan",
+   "nr": "",
+   "gruppe": "pan",
+   "farbe": "#c0c4c8",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 972,
+   "mitte": [
+    0.0,
+    -0.0454,
+    0.0
+   ],
+   "groesse": [
+    0.0415,
+    0.0149,
+    0.0215
+   ],
+   "art": "kleinteil",
+   "masse": "angenommen",
+   "lage": "projekt",
+   "explosion": [
+    0.0,
+    0.095,
+    0.0
+   ]
+  },
+  {
+   "id": "schrauben_tilt",
+   "nr": "",
+   "gruppe": "tilt",
+   "farbe": "#c0c4c8",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 1980,
+   "mitte": [
+    0.0009,
+    0.0089,
+    0.0025
+   ],
+   "groesse": [
+    0.1003,
+    0.0663,
+    0.0411
+   ],
+   "art": "kleinteil",
+   "masse": "angenommen",
+   "lage": "projekt",
+   "explosion": [
+    0.0006,
+    0.14,
+    0.0015
+   ]
+  },
+  {
+   "id": "schrauben_regen",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#8a8f94",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 432,
+   "mitte": [
+    0.0,
+    -0.0518,
+    0.042
+   ],
+   "groesse": [
+    0.1532,
+    0.0086,
+    0.0156
+   ],
+   "art": "kleinteil",
+   "masse": "angenommen",
+   "lage": "projekt",
+   "explosion": [
+    0.0,
+    0.0604,
+    0.0006
+   ]
+  },
+  {
+   "id": "einsaetze_base",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#c9a24a",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 1120,
+   "mitte": [
+    0.0,
+    -0.1004,
+    0.04
+   ],
+   "groesse": [
+    0.1292,
+    0.0962,
+    0.1542
+   ],
+   "art": "kleinteil",
+   "masse": "projekt",
+   "lage": "projekt",
+   "explosion": [
+    0.0,
+    0.0209,
+    -0.0001
+   ]
+  },
+  {
+   "id": "einsaetze_pan",
+   "nr": "",
+   "gruppe": "pan",
+   "farbe": "#c9a24a",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 640,
+   "mitte": [
+    0.0,
+    -0.0411,
+    -0.0
+   ],
+   "groesse": [
+    0.0402,
+    0.0057,
+    0.0202
+   ],
+   "art": "kleinteil",
+   "masse": "projekt",
+   "lage": "projekt",
+   "explosion": [
+    0.0,
+    0.095,
+    -0.0
+   ]
+  },
+  {
+   "id": "stativmutter",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#c0c4c8",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 72,
+   "mitte": [
+    -0.011,
+    -0.1459,
+    -0.01
+   ],
+   "groesse": [
+    0.0111,
+    0.0055,
+    0.0128
+   ],
+   "art": "kleinteil",
+   "masse": "angenommen",
+   "lage": "projekt",
+   "explosion": [
+    -0.0038,
+    0.005,
+    -0.0176
+   ]
+  },
+  {
+   "id": "schraube_stativ",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#c0c4c8",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 108,
+   "mitte": [
+    -0.011,
+    -0.1543,
+    -0.01
+   ],
+   "groesse": [
+    0.016,
+    0.022,
+    0.016
+   ],
+   "art": "kleinteil",
+   "masse": "angenommen",
+   "lage": "projekt",
+   "explosion": [
+    -0.0038,
+    0.005,
+    -0.0176
+   ]
+  },
+  {
+   "id": "abstand_pi",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#c9a24a",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 80,
+   "mitte": [
+    0.028,
+    -0.1113,
+    0.0545
+   ],
+   "groesse": [
+    0.0533,
+    0.018,
+    0.063
+   ],
+   "art": "kleinteil",
+   "masse": "angenommen",
+   "lage": "angenommen",
+   "explosion": [
+    0.0098,
+    0.0159,
+    0.005
+   ]
+  },
+  {
+   "id": "moosgummi",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#2e3136",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 28,
+   "mitte": [
+    0.002,
+    -0.1161,
+    0.0465
+   ],
+   "groesse": [
+    0.108,
+    0.0084,
+    0.085
+   ],
+   "art": "kleinteil",
+   "masse": "projekt",
+   "lage": "projekt",
+   "explosion": [
+    0.0007,
+    0.0138,
+    0.0022
+   ]
+  },
+  {
+   "id": "kabel_schlaufe",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#202020",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 832,
+   "mitte": [
+    0.0193,
+    -0.0473,
+    0.0707
+   ],
+   "groesse": [
+    0.0659,
+    0.0191,
+    0.057
+   ],
+   "art": "kabel",
+   "masse": "angenommen",
+   "lage": "projekt",
+   "explosion": [
+    0.0068,
+    0.062,
+    0.0107
+   ]
+  },
+  {
+   "id": "kabel_kopf",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#7a50a8",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 300,
+   "mitte": [
+    -0.0052,
+    -0.0683,
+    0.0781
+   ],
+   "groesse": [
+    0.0208,
+    0.042,
+    0.039
+   ],
+   "art": "kabel",
+   "masse": "angenommen",
+   "lage": "angenommen",
+   "explosion": [
+    -0.0045,
+    0.0461,
+    0.0131
+   ]
+  },
+  {
+   "id": "kabel_kopf_2",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#8a8f94",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 252,
+   "mitte": [
+    -0.0229,
+    -0.0627,
+    0.0777
+   ],
+   "groesse": [
+    0.0156,
+    0.0308,
+    0.0399
+   ],
+   "art": "kabel",
+   "masse": "angenommen",
+   "lage": "angenommen",
+   "teil_von": "kabel_kopf",
+   "explosion": [
+    -0.0045,
+    0.0461,
+    0.0131
+   ]
+  },
+  {
+   "id": "kabel_kopf_innen",
+   "nr": "",
+   "gruppe": "pan",
+   "farbe": "#202020",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 336,
+   "mitte": [
+    -0.0085,
+    -0.0314,
+    0.0251
+   ],
+   "groesse": [
+    0.0228,
+    0.0332,
+    0.042
+   ],
+   "art": "kabel",
+   "masse": "angenommen",
+   "lage": "angenommen",
+   "explosion": [
+    -0.0051,
+    0.095,
+    0.015
+   ]
+  },
+  {
+   "id": "kabel_lampen",
+   "nr": "",
+   "gruppe": "tilt",
+   "farbe": "#c03028",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 444,
+   "mitte": [
+    0.0076,
+    -0.0027,
+    0.0085
+   ],
+   "groesse": [
+    0.0507,
+    0.0256,
+    0.0191
+   ],
+   "art": "kabel",
+   "masse": "angenommen",
+   "lage": "projekt",
+   "explosion": [
+    0.0046,
+    0.14,
+    0.0051
+   ]
+  },
+  {
+   "id": "kabel_lampen_2",
+   "nr": "",
+   "gruppe": "tilt",
+   "farbe": "#202020",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 444,
+   "mitte": [
+    0.0076,
+    -0.0047,
+    0.0085
+   ],
+   "groesse": [
+    0.0507,
+    0.0215,
+    0.0191
+   ],
+   "art": "kabel",
+   "masse": "angenommen",
+   "lage": "projekt",
+   "teil_von": "kabel_lampen",
+   "explosion": [
+    0.0046,
+    0.14,
+    0.0051
+   ]
+  },
+  {
+   "id": "kabel_kamera",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#eeeeea",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 134,
+   "mitte": [
+    0.0298,
+    -0.0708,
+    0.0653
+   ],
+   "groesse": [
+    0.0516,
+    0.0514,
+    0.0618
+   ],
+   "art": "kabel",
+   "masse": "angenommen",
+   "lage": "projekt",
+   "explosion": [
+    0.0104,
+    0.0439,
+    0.0088
+   ]
+  },
+  {
+   "id": "kabel_weitwinkel",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#eeeeea",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 96,
+   "mitte": [
+    0.0225,
+    -0.0919,
+    0.0009
+   ],
+   "groesse": [
+    0.0664,
+    0.0207,
+    0.0628
+   ],
+   "art": "kabel",
+   "masse": "angenommen",
+   "lage": "angenommen",
+   "explosion": [
+    0.0079,
+    0.0265,
+    -0.0138
+   ]
+  },
+  {
+   "id": "kabel_i2c",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#c03028",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 210,
+   "mitte": [
+    -0.0191,
+    -0.0824,
+    0.0395
+   ],
+   "groesse": [
+    0.051,
+    0.0238,
+    0.0807
+   ],
+   "art": "kabel",
+   "masse": "angenommen",
+   "lage": "projekt",
+   "explosion": [
+    -0.0067,
+    0.035,
+    -0.0003
+   ]
+  },
+  {
+   "id": "kabel_i2c_2",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#e0b020",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 210,
+   "mitte": [
+    -0.0178,
+    -0.082,
+    0.0383
+   ],
+   "groesse": [
+    0.0483,
+    0.0246,
+    0.0781
+   ],
+   "art": "kabel",
+   "masse": "angenommen",
+   "lage": "projekt",
+   "teil_von": "kabel_i2c",
+   "explosion": [
+    -0.0067,
+    0.035,
+    -0.0003
+   ]
+  },
+  {
+   "id": "kabel_i2c_3",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#3a9a4a",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 210,
+   "mitte": [
+    -0.0164,
+    -0.0815,
+    0.037
+   ],
+   "groesse": [
+    0.0457,
+    0.0256,
+    0.0756
+   ],
+   "art": "kabel",
+   "masse": "angenommen",
+   "lage": "projekt",
+   "teil_von": "kabel_i2c",
+   "explosion": [
+    -0.0067,
+    0.035,
+    -0.0003
+   ]
+  },
+  {
+   "id": "kabel_i2c_4",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#202020",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 210,
+   "mitte": [
+    -0.0165,
+    -0.081,
+    0.037
+   ],
+   "groesse": [
+    0.0403,
+    0.0266,
+    0.0755
+   ],
+   "art": "kabel",
+   "masse": "angenommen",
+   "lage": "projekt",
+   "teil_von": "kabel_i2c",
+   "explosion": [
+    -0.0067,
+    0.035,
+    -0.0003
+   ]
+  },
+  {
+   "id": "kabel_sensoren",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#202020",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 300,
+   "mitte": [
+    -0.019,
+    -0.1108,
+    0.0326
+   ],
+   "groesse": [
+    0.0518,
+    0.0543,
+    0.0799
+   ],
+   "art": "kabel",
+   "masse": "angenommen",
+   "lage": "projekt",
+   "explosion": [
+    -0.0016,
+    0.0173,
+    -0.0042
+   ]
+  },
+  {
+   "id": "kabel_sensoren_2",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#8a8f94",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 252,
+   "mitte": [
+    0.0193,
+    -0.0863,
+    0.0148
+   ],
+   "groesse": [
+    0.0327,
+    0.0163,
+    0.0619
+   ],
+   "art": "kabel",
+   "masse": "angenommen",
+   "lage": "projekt",
+   "teil_von": "kabel_sensoren",
+   "explosion": [
+    -0.0016,
+    0.0173,
+    -0.0042
+   ]
+  },
+  {
+   "id": "kabel_strom5v",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#202020",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 592,
+   "mitte": [
+    -0.0326,
+    -0.092,
+    0.0261
+   ],
+   "groesse": [
+    0.0288,
+    0.0434,
+    0.0789
+   ],
+   "art": "kabel",
+   "masse": "angenommen",
+   "lage": "projekt",
+   "explosion": [
+    -0.0114,
+    0.0265,
+    -0.005
+   ]
+  },
+  {
+   "id": "kabel_strom5v_2",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#c03028",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 592,
+   "mitte": [
+    -0.0336,
+    -0.092,
+    0.025
+   ],
+   "groesse": [
+    0.0268,
+    0.0434,
+    0.0767
+   ],
+   "art": "kabel",
+   "masse": "angenommen",
+   "lage": "projekt",
+   "teil_von": "kabel_strom5v",
+   "explosion": [
+    -0.0114,
+    0.0265,
+    -0.005
+   ]
+  },
+  {
+   "id": "kabel_laden",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#c03028",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 492,
+   "mitte": [
+    -0.0336,
+    -0.1041,
+    0.0496
+   ],
+   "groesse": [
+    0.0304,
+    0.0247,
+    0.1044
+   ],
+   "art": "kabel",
+   "masse": "angenommen",
+   "lage": "angenommen",
+   "explosion": [
+    -0.0117,
+    0.0194,
+    0.0032
+   ]
+  },
+  {
+   "id": "kabel_laden_2",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#202020",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 492,
+   "mitte": [
+    -0.0336,
+    -0.1019,
+    0.0496
+   ],
+   "groesse": [
+    0.0304,
+    0.0247,
+    0.1044
+   ],
+   "art": "kabel",
+   "masse": "angenommen",
+   "lage": "angenommen",
+   "teil_von": "kabel_laden",
+   "explosion": [
+    -0.0117,
+    0.0194,
+    0.0032
+   ]
+  },
+  {
+   "id": "kabel_taster",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#202020",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 156,
+   "mitte": [
+    -0.0204,
+    -0.1031,
+    0.0925
+   ],
+   "groesse": [
+    0.0031,
+    0.0209,
+    0.0212
+   ],
+   "art": "kabel",
+   "masse": "angenommen",
+   "lage": "angenommen",
+   "explosion": [
+    -0.0075,
+    0.0194,
+    0.0183
+   ]
+  },
+  {
+   "id": "kabel_taster_2",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#e0b020",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 156,
+   "mitte": [
+    -0.0222,
+    -0.1031,
+    0.0925
+   ],
+   "groesse": [
+    0.0031,
+    0.0209,
+    0.0212
+   ],
+   "art": "kabel",
+   "masse": "angenommen",
+   "lage": "angenommen",
+   "teil_von": "kabel_taster",
+   "explosion": [
+    -0.0075,
+    0.0194,
+    0.0183
+   ]
+  },
+  {
+   "id": "kabel_audio",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#202020",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 510,
+   "mitte": [
+    0.0197,
+    -0.1087,
+    -0.0176
+   ],
+   "groesse": [
+    0.0799,
+    0.0253,
+    0.0244
+   ],
+   "art": "kabel",
+   "masse": "angenommen",
+   "lage": "projekt",
+   "explosion": [
+    0.0069,
+    0.017,
+    -0.0205
+   ]
+  },
+  {
+   "id": "kabel_audio_2",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#c03028",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 170,
+   "mitte": [
+    0.003,
+    -0.116,
+    -0.0258
+   ],
+   "groesse": [
+    0.0465,
+    0.0108,
+    0.0111
+   ],
+   "art": "kabel",
+   "masse": "angenommen",
+   "lage": "projekt",
+   "teil_von": "kabel_audio",
+   "explosion": [
+    0.0069,
+    0.017,
+    -0.0205
+   ]
+  },
+  {
+   "id": "kabel_usb",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#202020",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 592,
+   "mitte": [
+    -0.0096,
+    -0.0819,
+    -0.0182
+   ],
+   "groesse": [
+    0.0761,
+    0.0338,
+    0.036
+   ],
+   "art": "kabel",
+   "masse": "angenommen",
+   "lage": "angenommen",
+   "explosion": [
+    -0.0034,
+    0.0341,
+    -0.0205
+   ]
+  },
+  {
+   "id": "kabel_luefter",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#8a8f94",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 156,
+   "mitte": [
+    0.0162,
+    -0.0926,
+    0.0308
+   ],
+   "groesse": [
+    0.0104,
+    0.007,
+    0.0245
+   ],
+   "art": "kabel",
+   "masse": "angenommen",
+   "lage": "projekt",
+   "explosion": [
+    0.0057,
+    0.026,
+    -0.0033
+   ]
+  },
+  {
+   "id": "kabel_ir",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#c03028",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 170,
+   "mitte": [
+    -0.0283,
+    -0.0803,
+    -0.0089
+   ],
+   "groesse": [
+    0.0044,
+    0.0152,
+    0.0344
+   ],
+   "art": "kabel",
+   "masse": "angenommen",
+   "lage": "angenommen",
+   "explosion": [
+    -0.0096,
+    0.0356,
+    -0.0172
+   ]
+  },
+  {
+   "id": "kabel_ir_2",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#202020",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 170,
+   "mitte": [
+    -0.0267,
+    -0.0803,
+    -0.0089
+   ],
+   "groesse": [
+    0.0044,
+    0.0152,
+    0.0344
+   ],
+   "art": "kabel",
+   "masse": "angenommen",
+   "lage": "angenommen",
+   "teil_von": "kabel_ir",
+   "explosion": [
+    -0.0096,
+    0.0356,
+    -0.0172
    ]
   }
  ]

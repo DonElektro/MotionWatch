@@ -266,30 +266,30 @@ _HELP7 = {
           "Z-Labyrinth mit Gaze, Tropfleisten, Taster PSW fest an der Rückwand, Halter K1–K4 fest, Kopf SG90, Deckel FT90M, Transporthaube "
           "ohne Laschen; neu Regenhaube 42 mit U-Teil 45 und Gummiband, Knopf «Regenhaube») im 3D mit denselben Knöpfen wie v6, dazu Teile, Einkauf, Drucken (auch «Platte "
           "zusammenstellen»), Montage und die Liste «Nachmessen». Noch nichts ist gedruckt. Die Druckdaten sind ein eigenes ZIP (Release "
-          "«geh7-beta-N»): MoveEye holt es beim ersten Mal von GitHub und nimmt nur genau diese Datei (SHA-256). v6 bleibt der Standard.",
+          "«geh7-beta-N»): MoveEye holt es beim ersten Mal von GitHub und nimmt nur genau diese Datei (SHA-256). v6 bleibt der Standard. Die Kabel am Kopf biegen sich beim Schwenken und Neigen mit, rot = Schlaufe zu kurz; «Kabel zeigen», «Geplante Teile» und «Kleinteile» blenden sie aus und ein (gemerkt).",
     "en": "<b>Case v7 beta (untested):</b> choose «v7 beta (untested)» at the top of Build – the new case (beta-2: ventilation as a Z "
           "labyrinth with mesh, drip strips, button PSW built into the rear wall, holders K1–K4 built in, head SG90, lid FT90M, transport hood "
           "without tabs; new rain hood 42 with U-part 45 and rubber band, button «Rain hood») in 3D with the same buttons as v6, with parts, shopping, printing (also «Put together a print "
           "plate»), assembly and the list «Measure». Nothing has been printed yet. The print data are a ZIP of its own (release «geh7-beta-N»): "
-          "MoveEye fetches it from GitHub the first time and only accepts exactly this file (SHA-256). v6 stays the standard.",
+          "MoveEye fetches it from GitHub the first time and only accepts exactly this file (SHA-256). v6 stays the standard. The cables at the head bend when it pans and tilts, red = loop too short; «Show cables», «Planned parts» and «Small parts» hide and show them (remembered).",
     "fr": "<b>Boîtier v7 bêta (non testé) :</b> choisir «v7 bêta (non testé)» en haut de Construire – le nouveau boîtier (bêta-2 : aération "
           "en labyrinthe Z avec toile, larmiers, bouton PSW intégré à la paroi arrière, supports K1–K4 intégrés, tête SG90, couvercle FT90M, "
           "capot de transport sans pattes ; nouveau capot de pluie 42 avec pièce en U 45 et élastique, bouton «Capot de pluie») en 3D avec les mêmes boutons que la v6, avec pièces, achats, impression "
           "(aussi «Composer un plateau»), montage et la liste «À mesurer». Rien n'est encore imprimé. Les données d'impression sont un ZIP à "
           "part (release «geh7-beta-N») : MoveEye le télécharge depuis GitHub la première fois et n'accepte qu'exactement ce fichier "
-          "(SHA-256). La v6 reste le standard.",
+          "(SHA-256). La v6 reste le standard. Les câbles de la tête suivent le pivotement et l'inclinaison, rouge = boucle trop courte ; «Afficher les câbles», «Pièces prévues» et «Petites pièces» les masquent ou les affichent (mémorisé).",
     "it": "<b>Custodia v7 beta (non testata):</b> scegliere «v7 beta (non testata)» in alto in Costruire – la nuova custodia (beta-2: "
           "aerazione a labirinto Z con rete, gocciolatoi, pulsante PSW integrato nella parete posteriore, supporti K1–K4 integrati, testa "
           "SG90, coperchio FT90M, cappa da trasporto senza linguette; nuova cappa antipioggia 42 con pezzo a U 45 ed elastico, pulsante «Cappa antipioggia») in 3D con gli stessi pulsanti della v6, con "
           "pezzi, acquisti, stampa (anche «Comporre un piatto»), montaggio e la lista «Da misurare». Non è ancora stampato nulla. I dati di "
           "stampa sono uno ZIP a parte (release «geh7-beta-N»): MoveEye lo scarica da GitHub la prima volta e accetta solo esattamente "
-          "questo file (SHA-256). La v6 resta lo standard.",
+          "questo file (SHA-256). La v6 resta lo standard. I cavi della testa seguono la rotazione e l'inclinazione, rosso = ansa troppo corta; «Mostra i cavi», «Parti previste» e «Minuteria» li nascondono o li mostrano (memorizzato).",
     "rm": "<b>Chascha v7 beta (betg testada):</b> tscherner sura en Construir «v7 beta (betg testada)» – la nova chascha (beta-2: "
           "ventilaziun sco labirint Z cun taila, listas da guttas, buttun PSW fix en la paraid davos, tegniders K1–K4 fix, chau SG90, "
           "cuvertgel FT90M, chapitscha da transport senza lattas; nova chapitscha da plievgia 42 cun la part en U 45 ed il bindel da gumma, buttun «Chapitscha da plievgia») en 3D cun ils medems buttuns sco v6, cun "
           "parts, cumpras, stampar (er «Cumponer ina platta»), muntascha e la glista «Mesirar». Anc nagut n'è stampà. Las datas da stampa "
           "èn in agen ZIP (release «geh7-beta-N»): MoveEye al chargia l'emprima giada da GitHub e accepta mo exactamain questa datoteca "
-          "(SHA-256). v6 resta il standard.",
+          "(SHA-256). v6 resta il standard. Ils cabels dal chau sa stortan cun volver ed inclinar, cotschen = cuntrasch memia curt; «Mussar ils cabels», «Parts planisadas» e «Parts pitschnas» als zuppentan u mussan (memorisà).",
 }
 
 
