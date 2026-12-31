@@ -1,11 +1,11 @@
-Zeit: 31.12. 09:35
+Zeit: 31.12. 09:58
 Teil: Wanderwagen Schritt 2 (robi-4), dazu Prüfung von Robi Schritt 2
 Ampel: 🟢
 Prozent: 98
-Macht gerade: Alles gebaut, an der Schlucht stürzt der Wagen nicht mehr ab. Die Schlussprüfung zusammen mit der nächsten Version läuft
-Fertig: 31.12. zwischen 10:15 und 11:30, Prüfung
+Macht gerade: Aussehen ist bestätigt, die Schlussprüfung auf GitHub läuft
+Fertig: 31.12. zwischen 10:45 und 12:00, Prüfung
 Assistenten: 0
-Wartet auf Besitzer: Bilder von Robi und vom Wanderwagen ansehen, 2 Min., im Robi-Chat (hält nur die Veröffentlichung auf)
+Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
 Danach: nichts

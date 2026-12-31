@@ -154,3 +154,6 @@ Alles mit echter Physik: An der Deichsel wirkt dieselbe Kraft gegengleich auf Wa
 3. «Fahrart» › «Vom Wagen ziehen lassen», N für Joggen und Inlineskates.
 4. «An der Deichsel ziehen», dann «Zelt, Licht und Mast»: Zelt aufbauen, Campinglicht, Mast, Kamerabild.
 **Wartet auf den Besitzer:** Bilder im Robi-Chat ansehen (2 Min.), hält nur die Veröffentlichung auf.
+
+## 22 · 31.12.2026 · FREIGABE im Robi-Chat: Aussehen von Robi und Wanderwagen
+Der Besitzer hat beide Bilder gesehen und das gezeigte Aussehen freigegeben. Wortlaut im Fach «An Haupt-Chat» der Zentrale, die Nummer vergebt bitte ihr. Gilt nicht fürs Veröffentlichen. Der Besitzer muss hier nichts mehr tun.
