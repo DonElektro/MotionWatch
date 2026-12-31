@@ -1,11 +1,11 @@
-Zeit: 31.12. 11:47
+Zeit: 31.12. 12:08
 Teil: Sim 3.156.0 und MoveEye 5.48.1
-Ampel: 🟡
+Ampel: 🔴
 Prozent: 85
-Macht gerade: Sim 3.155.0 samt Radio ist veröffentlicht, Sim 3.156.0 und MoveEye 5.48.1 warten auf die Prüfung
+Macht gerade: Sim 3.156.0 ist grün und bereit, MoveEye 5.48.1 ist in der Prüfung
 Fertig: Sim 3.156.0 31.12. 11:30–14:00, MoveEye 5.48.1 31.12. 13:00–17:00, hängt an der Schlange auf GitHub
 Assistenten: 0
-Wartet auf Besitzer: nichts
+Wartet auf Besitzer: im Haupt-Chat freigeben (tippen): Sim 3.156.0 veröffentlichen, 1 Min.
 Problem: MoveEye: Kopf bleibt nach ganz kurzer Sichtung manchmal weggedreht, Korrektur ist gebaut und kommt als 5.48.1
 Modell: Opus 5.6
 Modus: Auto
@@ -16,7 +16,7 @@ Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner einge
 Teile: Sim 3.155.0 samt Radio | 100 | 31.12. 10:09
 Teile: Sim 3.157.0, Robi, Wanderwagen, Besucher, Maschinen, Himmel | 70 | 31.12. 14:00–18:00
 Teile: MoveEye 5.48.1, Controller auf der Live-Seite, Kopf | 85 | 31.12. 13:00–17:00
-Teile: Sim 3.156.0, Expedition, Gebäude, Musik, Controller | 90 | 31.12. 11:30–14:00
+Teile: Sim 3.156.0, Expedition, Gebäude, Musik, Controller | 98 | wartet auf die Freigabe
 Teile: Büro stimmt sofort (haupt-154, haupt-155) | 100 | 31.12. 10:26
 Teile: Berater führt Teile nach (haupt-158) | 100 | 31.12. 11:34
 Teile: Prüfskript des Beraters | 100 | 31.12. 06:06
