@@ -192,3 +192,8 @@ Eingetragen im Fach «An Haupt-Chat», bitte die Nummer vergeben. `wip-haeuser-s
 - rm: Il tschiel è nov: vairas nivlas tar mintga aura, tendas da plievgia, turs da stemprà ed in tschiel cotschen la damaun e la saira; en la val da muntogna glischan ils pizs.
 - en: The sky is new: real clouds in any weather, curtains of rain, storm towers and a glowing sunrise and sunset; in the mountain valley the peaks light up.
 Rumantsch ist nicht gegengelesen.
+
+## 31 · 31.12.2026, 13:12 · FRAGE: eine Einbaustelle mehr für den Schnee
+Der Schnee liegt auf Tannen, Büschen, Hecken, Zelten, Autos und Dächern, aber noch nicht auf **kahlen Ästen**. Der Auftrag nennt sie ausdrücklich («auf Ästen»), in unserer Liste hat die Rinde gefehlt. **Lösung:** `rinde.gdshader`, eine Einbindung und zwei Zeilen, ab Werk 0 = wie heute, Kameras von MoveEye sehen es nicht. A) Ja (Empfehlung) · B) nein, kahle Äste bleiben ohne Schnee, dann sage ich es dem Besitzer.
+**Geprüft:** Ohne Schnee ist das Bild auf dem Campingplatz genau gleich wie mit den alten Shadern, mit Schnee sieht die Kamera am Kopf von MoveEye keinen Unterschied, Campingplatz und Bergtal.
+**Zu beobachten:** `pflanzen_schalter` war hier 3 von 6 Mal rot («kein Sprung»), ohne unsere Änderung 1 von 5 Mal. Vermutlich der langsame Rechner, ich gehe dem vor dem Vorlauf nach.
