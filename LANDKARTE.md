@@ -5553,6 +5553,8 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `haeuser_scheinwerfer_test.gd` – Test Weisslicht am Kopf (Nr. haeuser-1), ohne Bild:
 - `haeuser_test.gd` – Test Häuser (Nr. haeuser-1), ohne Bild:
 - `hauptdatei_groesse_test.py` – Test «Hauptdatei-Grösse» (Paket «Hauptdatei kleiner», 12.11.2026): die Programmdatei webcam_bewegung_X_Y_Z.py bleibt klar
+- `himmel_bilder.gd` – Neuer Himmel (himmel.gd): Bilder vorher / nachher, Rechenzeit und Helligkeit, unter Xvfb aus simulator3d/:
+- `himmel_test.gd` – Test (ohne Bild): neuer Himmel (himmel.gd).
 - `hoch_schutz_test.sh` – Prüfung «Hoch-Schutz» (grafik_hoch.gd, Besitzer 08.11.2026): Vulkan nur in Software -> sofort Normal; kein erstes Bild nach
 - `hoehle_labor_test.gd` – Test «Geheime Höhle mit Roboter-Labor im Bergtal» (Idee 48, Besitzer 20.12.2026), ohne Bild, mit der echten Welt (main.tscn):
 - `homepage_test.py` – Test «🌐 Homepage» (Teil 639zzzh) gegen einen falschen Webspace auf localhost – nie gegen den echten.
@@ -6169,6 +6171,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `haeuser_orte.gd` – Häuser (Nr. haeuser-1): die einfachen Häuser der echten Orte (geo.gd, Daten aus OpenStreetMap) im Stil von haeuser_netz.gd.
 - `handy.gd` – «Handy-Modus» (Besitzer 15.11.2026): auf dem Handy (Browser-Demo und Simulator in einem schmalen Fenster, auch quer)
 - `headpad.gd` – 3D-3.77: «Kopf steuern» - turn the head of MoveEye from the simulator window: big arrows (hold = keeps turning),
+- `himmel.gd` – «Neuer Himmel» (Nr. haeuser-3, haeuser-5): echte Wolken mit Form, hellen Rändern und Schatten in allen Grafikstufen (auch
 - `hoehle_labor.gd` – Geheime Höhle mit Roboter-Labor im Bergtal (Idee 48; Besitzer 30.11.2026, Fragebögen 20.12.2026). Nur im «Frei erkunden»
 - `hoehle_roboter.gd` – Geheime Höhle mit Roboter-Labor im Bergtal (Idee 48, Besitzer 30.11. / 20.12.2026): der Roboter, der aus der Höhle hinaus
 - `home_editor.gd` – 3D-3.73: «Mein Zuhause bauen» - a little building kit. Choose a thing, click into the world to place it (fence, hedge,
