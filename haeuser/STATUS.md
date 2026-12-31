@@ -10,4 +10,4 @@ Problem: keines
 Modell: Opus 5.6
 Danach: Probebilder vom Schnee, etwa 12:00–14:00, dann Bäume
 Zusammengefasst: 1
-Freigabe: übernommen, Nr. haeuser-1, dazu vorgemerkt haeuser-3, haeuser-4 und haeuser-5
+Freigabe: übernommen, Nr. haeuser-1, haeuser-3 bis haeuser-8

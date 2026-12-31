@@ -154,3 +154,6 @@ Zwei Helfer bauen auf b8357a97. Zuerst sieht der Besitzer Probebilder hier im Ch
 
 ## 24 · 31.12.2026, 09:57 · FREIGABE: Bäume auch im Festival · haupt/VON.md Nr. 152 ist erledigt
 Eingetragen im Fach «An Haupt-Chat», bitte die Nummer vergeben. Gebaut wird mit Punkt 3, nach dem Schnee.
+
+## 25 · 31.12.2026, 10:24 · FREIGABE übernommen, Nr. haeuser-6, haeuser-7 und haeuser-8
+Der Schnee ist im Bau, erste Probebilder entstehen. Der Vorlauf des Himmels 52934039286 rechnet, 2 von 13 Teilen sind grün.
