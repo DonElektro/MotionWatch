@@ -157,3 +157,6 @@ Alles mit echter Physik: An der Deichsel wirkt dieselbe Kraft gegengleich auf Wa
 
 ## 22 · 31.12.2026 · FREIGABE im Robi-Chat: Aussehen von Robi und Wanderwagen
 Der Besitzer hat beide Bilder gesehen und das gezeigte Aussehen freigegeben. Wortlaut im Fach «An Haupt-Chat» der Zentrale, die Nummer vergebt bitte ihr. Gilt nicht fürs Veröffentlichen. Der Besitzer muss hier nichts mehr tun.
+
+## 23 · 31.12.2026, 11:00 · FERTIG: robi-3, robi-4, robi-6 und robi-7
+Vorlauf 52932379737 ganz grün, selbst nachgesehen. `robi/AN.md` bis 24 gelesen, an 78e613d ändere ich nichts mehr. Inhalt, Grenzen, Neuerung und «So testest du»: Nr. 21. Kein Auftrag offen, der Chat schläft und schaut um 18:00 wieder.
