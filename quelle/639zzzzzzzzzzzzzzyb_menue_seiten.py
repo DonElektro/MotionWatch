@@ -76,14 +76,15 @@ section.sg-on>details[open]>:is(.mgl,.kmb):not(#_):not(#_){margin:0!important;bo
 section.sg-on>details[open]>:is(.mgl,.kmb):not(#_):not(#_)>.mi{padding-left:14px!important}
 html.mw-apple section.sg-on>details[open]>:is(.mgl,.kmb):not(#_):not(#_){border:0!important;border-radius:12px!important}
 html.mw-apple section.sg-on>details[open]>:is(.mgl,.kmb):not(#_):not(#_)>.mi:not([hidden])::before{left:52px!important}
-html.mw-kacheln section.sg-on>details[open]>.mgl:not(#_):not(#_){background:none!important;overflow:visible}
-.sg-kopf>.fx-ic:empty:not(#_){display:none!important}
+html.mw-kacheln section.kmc.sg-on>details[open]>.mgl:not(#_):not(#_){background:none!important;overflow:visible}html.mw-kacheln section.sg-on>details[open]>:is(.mgl,.kmb):not(#_):not(#_){border-radius:var(--k-rund)!important}
+html.mw-kacheln section.kmc.sg-on>details[open]>.mgl:not(#_):not(#_){border-radius:0!important}
+.sg-kopf>.fx-ic{display:flex;align-items:center;justify-content:center;min-width:28px;font-size:24px;font-style:normal;line-height:1}.sg-kopf>.fx-ic:empty:not(#_){display:none!important}.sg-kopf>.fx-ic:empty+b{grid-column:1/3!important}
 .sg-on .ms-aus .ar:not(#_){font-size:0!important;transform:none!important}.sg-on .ms-aus .ar:not(#_)::before{content:"›";font-size:20px}
 .fx-seite .g2-q:not(#_){font-size:0!important;border:0!important;background:none!important;color:var(--acc)!important}.fx-seite .g2-q:not(#_)::before{content:"";width:18px;height:18px;background:currentColor;-webkit-mask:var(--sg-i) center/contain no-repeat;mask:var(--sg-i) center/contain no-repeat}
 :root{--sg-i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9.2'/%3E%3Cpath d='M12 11v5.4'/%3E%3Cpath d='M12 7.6v.1' stroke-width='2.4'/%3E%3C/svg%3E")}
 #ms-page.fx-seite .sg-txt{display:none!important}
-#ms-page .ms-body .sg-on:is(details):not(#_){display:block!important;border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:10px 14px;margin:0}
-html.mw-apple #ms-page .ms-body .sg-on:is(details):not(#_){border:0;border-radius:12px}html.mw-kacheln #ms-page .ms-body .sg-on:is(details):not(#_){background:none;padding:0}
+#ms-page .ms-body .sg-on:is(details):not(#_){display:block!important;border:0!important;background:none;padding:0;margin:0}
+html.mw-kacheln #ms-page .ms-body .sg-on:is(details):not(#_){background:var(--k-karte);border-radius:var(--k-rund);padding:6px 14px}#ms-page.sg-tief .ms-bst:not(#_){display:none}
 }
 </style>"""
 
@@ -98,6 +99,7 @@ SG_JS = r"""<script id="sg-js">
   const put = (e, v) => { if (e && e.textContent !== v) e.textContent = v; }, kl = (e, c, on) => { if (e.classList.contains(c) !== on) e.classList.toggle(c, on); };
   const FR = () => !!(window.MWFX && MWFX.frame);              // the page lies in a frame of the shell: its title row shows our title
   const ISVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M12 11v5.4"/><path d="M12 7.6v.1" stroke-width="2.4"/></svg>';
+  const MSVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg>';
   // ---- 1. groups --------------------------------------------------------------------------------------------------------------
   const GRP = "#ms-list section.mg>details.lkm,section.kmc>details,#statcard,#flt-d,body[data-tab=settings] #hcard", ist = d => !!(d && d.matches && d.matches(GRP));
   const kasten = d => (d.parentElement.matches("section.mg,section.kmc") ? d.parentElement : d), klappe = el => (el.tagName === "DETAILS" ? el : el.querySelector(":scope>details"));
@@ -162,13 +164,13 @@ SG_JS = r"""<script id="sg-js">
   }
   function teilen(sec, box, rs, wichtig, vor) {
     const rest = rs.filter(r => !r.hidden && !r.classList.contains("ms-fach") && !wichtig(r)), da = rest.length > 1; rs.forEach(r => kl(r, "sg-r", da && rest.includes(r)));
-    let m = box.querySelector(":scope>.sg-mehr"); if (!m) { if (!da) return; m = E("button", "mi sg-mehr"); m.type = "button"; const i = E("i", "", "⋯"), s = E("span"); s.append(E("b"), E("small")); m.append(i, s, E("span", "ar", "›")); }
+    let m = box.querySelector(":scope>.sg-mehr"); if (!m) { if (!da) return; m = E("button", "mi sg-mehr"); m.type = "button"; const i = E("i"), s = E("span"); i.innerHTML = MSVG; s.append(E("b"), E("small")); m.append(i, s, E("span", "ar", "›")); }
     if (m.hidden === da) m.hidden = !da; const nach = vor || null; if (m.parentNode !== box || (nach ? m.nextElementSibling !== nach : m !== box.lastElementChild && !box.querySelector(":scope>.ms-fach"))) box.insertBefore(m, nach);
     put(m.querySelector("b"), mehr(name(sec))); put(m.querySelector("small"), rest.map(r => ((r.querySelector("b") || {}).textContent || "").trim()).filter(Boolean).join(", ")); }
   // ---- 2. a topic (#ms-page): its folds are pages too, long texts behind the ⓘ ---------------------------------------------------
   let F = [], skip = 0, mo = null, moT = 0, dk0 = "", voll0 = "";                                // F = the folds that are open as a page: {d, y, war, lv, p}
   const pg = () => D.getElementById("ms-page"), body = () => { const p = pg(); return p && p.querySelector(":scope>.ms-body"); };
-  function weg2() { const b = body(); if (!b) return; [b, ...Q(".sg-pfad,.sg-on", b)].forEach(e => e.classList.remove("sg-pfad", "sg-on")); const t = F[F.length - 1]; if (t) { pfad(t.d, b, true); t.d.classList.add("sg-on"); } }
+  function weg2() { const b = body(); if (!b) return; [b, ...Q(".sg-pfad,.sg-on", b)].forEach(e => e.classList.remove("sg-pfad", "sg-on")); const t = F[F.length - 1]; kl(pg(), "sg-tief", !!t); if (t) { pfad(t.d, b, true); t.d.classList.add("sg-on"); } }
   const thema1 = () => { const b = pg() && pg().querySelector("#ms-bar>b"); return b ? b.textContent : ""; };
   function tief(d) {
     const s = d.querySelector(":scope>summary"), h = s && (s.querySelector(".sn,[data-i18n]") || s), fine = d.matches(".ffold:not(.msub)"), [ic, tx] = split((h ? h.textContent : "").replace(/\s*\(\d+\)\s*$/, "").split("\n")[0]);

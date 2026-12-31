@@ -43,7 +43,7 @@ def pruef(ok, text):
 
 
 # what the page says about every row, read in one go
-ZEILEN = """() => [...document.querySelectorAll('#ms-list .mg')].filter(g => !g.hidden).map(g => { const m = [...g.querySelectorAll('.mi')].filter(x => !x.hidden), h = m.findIndex(x => x.classList.contains('ms-aus'));
+ZEILEN = """() => [...document.querySelectorAll('#ms-list .mg')].filter(g => !g.hidden).map(g => { const m = [...g.querySelectorAll('.mi:not(.sg-mehr)')].filter(x => !x.hidden), h = m.findIndex(x => x.classList.contains('ms-aus'));
   return {g: g.querySelector('.mgh').textContent, fach: h, n: h < 0 ? 0 : +m[h].querySelector('.ms-st').textContent, auf: !!g.querySelector('.ms-auf'),
     z: m.filter(x => !x.classList.contains('ms-aus')).map((x, i) => ({id: x.dataset.ms, st: x.querySelector('.ms-st').textContent, k: x.querySelector('.ms-st').className.replace('ms-st', '').trim(),
       f: x.classList.contains('ms-fach'), v: !!x.getClientRects().length, nach: h >= 0 && m.indexOf(x) > h}))}; })"""

@@ -138,45 +138,37 @@ def browser(datei, bilder):
                "«Selbstdiagnose» gleiches Aussehen (Höhe %s / %s px)" % (h and round(h["h"]), round(g[0]["h"])))
             ok(h and h["titel"] and "🩺" not in h["titel"] and not h["sub"].startswith("·"), "«Selbstdiagnose»: «%s» / «%s»" % (h and h["titel"], h and h["sub"]))
             bild("settings_zu")
+            # 31.12.2026 (moveeye-9, part A): a tap opens the group as a page of its own (#g=…); nothing is remembered as «open» any more
             pg.click("#ms-list section.mg >> nth=0 >> summary"); pg.wait_for_timeout(400)
             o = pg.evaluate("""() => { const s = document.querySelector('#ms-list section.mg'), r = s.getBoundingClientRect();
               const ms = [...s.querySelectorAll('.mgl > .mi')].filter(m => !m.hidden && m.getClientRects().length);
               return {n: ms.length, drin: ms.every(m => { const q = m.getBoundingClientRect(); return q.top >= r.top && q.bottom <= r.bottom + 1 && q.left >= r.left; }),
                       hoch: ms.length ? Math.round(ms[0].getBoundingClientRect().height) : 0, zu: JSON.parse(localStorage.getItem('mwbau-zu') || '{}'),
                       wk: s.querySelector('details.lkm').dataset.wk}; }""")
-            ok(o["n"] >= 3 and o["drin"], "offen: die Karte umrahmt Kopf + %d Zeilen" % o["n"])
+            ok(o["n"] >= 3 and o["drin"], "offen: die Seite zeigt %d Zeilen" % o["n"])
             ok(o["hoch"] >= 56, "Zeilen-Aussehen unverändert (Zeile %d px hoch)" % o["hoch"])
-            ok(o["zu"].get(o["wk"]) is True, "Antippen gemerkt (%s)" % o["wk"])
+            ok(o["wk"] not in o["zu"] and pg.evaluate("() => MWSG.zeigt()") == [o["wk"], ""] and "#g=" in pg.url, "die Gruppe ist eine Seite mit eigener Adresse, nicht als «offen» gemerkt (%s)" % pg.url)
             bild("settings_offen")
-            laden("/settings")
-            ok(pg.evaluate("id => document.querySelector('details[data-wk=\"' + id + '\"]').open", o["wk"]), "nach dem Neuladen noch offen (Browser merkt sich)")
-            nur = pg.evaluate("() => [[...document.querySelectorAll('#ms-list details.lkm')].filter(d => d.open).map(d => d.dataset.wk), Object.entries(JSON.parse(localStorage.getItem('mwbau-zu') || '{}')).filter(x => x[1]).map(x => x[0])]")
-            ok(nur == [[o["wk"]], [o["wk"]]], "nur die angetippte Gruppe ist offen und gemerkt, keine zweite (%s)" % nur)
-            ansi = pg.evaluate("() => Object.keys(MWB.ansicht().map).filter(k => k === 'wk:' + document.querySelector('#ms-list details.lkm').dataset.wk || k.startsWith('t:📷'))")
-            ok(ansi == ["wk:" + o["wk"]], "gemerkte Ansicht: feste Kennung, nicht der Text der Gruppe (%s)" % ansi)
-            pg.click("#ms-list section.mg >> nth=0 >> summary"); pg.wait_for_timeout(300)
+            pg.reload(wait_until="domcontentloaded"); pg.wait_for_timeout(3500)
+            ok(pg.evaluate("() => MWSG.zeigt()") == [o["wk"], ""], "neu geladen mit dieser Adresse: dieselbe Seite (%s)" % pg.url)
+            pg.click("#sg-back"); pg.wait_for_timeout(500)
+            ok(pg.evaluate("() => MWSG.zeigt()") is None and "#" not in pg.url and pg.evaluate("() => [...document.querySelectorAll('#ms-list details.lkm')].every(d => !d.open)"), "«‹ Zurück»: die Übersicht, alle Karten zu (%s)" % pg.url)
             pg.evaluate("() => window.dispatchEvent(new Event('beforeprint'))")
             ok(pg.evaluate("() => [...document.querySelectorAll('#ms-list details.lkm')].every(d => d.open)"), "Drucken: alles offen")
             pg.evaluate("() => window.dispatchEvent(new Event('afterprint'))")
             ok(pg.evaluate("() => [...document.querySelectorAll('#ms-list details.lkm')].every(d => !d.open)"), "nach dem Drucken wieder wie vorher")
-            # 23.12.2026: the kept view (/api/ansicht) answers late - what the user tapped meanwhile wins, on the page and on the MoveEye
-            pg.wait_for_timeout(1500)
-            pg.click("#ms-list section.mg >> nth=0 >> summary"); pg.wait_for_timeout(1800)                # kept: the first group open
-            ctx2 = kontext("localStorage.setItem('mwbau-zu',JSON.stringify({[%s]:true,'ms-sec:Recording':false}));" % json.dumps(o["wk"]))
+            # what older versions remembered as open (in the browser and on the MoveEye) opens no card any more; a page opened early stays when the kept view answers late
+            pg.evaluate("wk => fetch('/api/ansicht', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({seite: 'settings', offen: ['wk:' + wk], zu: []})})", o["wk"])
+            ctx2 = kontext("localStorage.setItem('mwbau-zu',JSON.stringify({[%s]:true,'ms-sec:Recording':true}));" % json.dumps(o["wk"]))
             ctx2.add_init_script("(() => { const f = window.fetch; window.SPAET = 0; window.fetch = (u, p) => { const g = f(u, p); return String(u).includes('/api/ansicht') && !(p && p.method === 'POST')"
                                  " ? g.then(r => new Promise(k => setTimeout(() => { window.SPAET = 1; k(r); }, 5000))) : g; }; })()")
             p2 = ctx2.new_page(); p2.goto(base + "/settings", wait_until="domcontentloaded"); p2.wait_for_timeout(2500)
-            G_ = "() => [...document.querySelectorAll('#ms-list section.mg')].slice(0, 2).map(s => s.querySelector('details.lkm').open)"
+            G_ = "() => [...document.querySelectorAll('#ms-list section.mg')].filter(s => s.querySelector('details.lkm').open).length"
             a_ = p2.evaluate(G_); frueh = p2.evaluate("SPAET") == 0
-            p2.click("#ms-list section.mg >> nth=0 >> summary"); p2.click("#ms-list section.mg >> nth=1 >> summary"); p2.wait_for_timeout(300); b_ = p2.evaluate(G_)
-            p2.wait_for_function("() => SPAET === 1", timeout=20000); p2.wait_for_timeout(1000); c_ = p2.evaluate(G_)
-            soll = [not x for x in a_]
-            ok(frueh and a_ == [True, False] and b_ == soll, "gemerkter Zustand kommt spät: vorher schon angetippt (%s -> %s)" % (a_, b_))
-            ok(c_ == soll, "die späte Antwort ändert nichts am eigenen Antippen (%s)" % c_)
-            p2.wait_for_timeout(1500); p2.goto(base + "/settings", wait_until="domcontentloaded"); p2.wait_for_function("() => window.SPAET === 1", timeout=20000); p2.wait_for_timeout(1500)
-            d_ = p2.evaluate(G_); ctx2.close(); laden("/settings")
-            ok(d_ == soll, "nach dem Neuladen, mit der Antwort von MoveEye: immer noch so (%s)" % d_)
-            pg.evaluate("() => { document.querySelectorAll('#ms-list section.mg').forEach((s, i) => { const d = s.querySelector('details.lkm'); if (i < 2 && d.open) d.querySelector('summary').click(); }); }"); pg.wait_for_timeout(1500)
+            p2.click("#ms-list section.mg >> nth=1 >> summary"); p2.wait_for_timeout(300); b_ = p2.evaluate("() => MWSG.zeigt()")
+            p2.wait_for_function("() => SPAET === 1", timeout=20000); p2.wait_for_timeout(1000); c_ = p2.evaluate("() => MWSG.zeigt()")
+            ok(frueh and a_ == 0 and b_ and b_ == c_ and p2.evaluate(G_) == 1, "früher Gemerktes öffnet keine Karte, die späte Antwort ändert nichts an der offenen Seite (%s, %s, %s)" % (a_, b_, c_))
+            ctx2.close(); laden("/settings")
             pg.click("#ms-find"); pg.wait_for_timeout(300); pg.fill("#ms-qi", "akku"); pg.wait_for_timeout(600)
             ok(pg.evaluate("() => { const v = [...document.querySelectorAll('#ms-list section.mg')].filter(s => s.getClientRects().length);"
                            " return v.length > 0 && v.every(s => s.querySelector('details.lkm').open); }"), "🔍 «akku»: Treffer-Gruppen offen")
@@ -197,7 +189,7 @@ def browser(datei, bilder):
             pg.click("#ms-list section.lkc >> nth=0 >> summary"); pg.wait_for_timeout(400)
             w = pg.evaluate("() => document.querySelector('#ms-list section.lkc details.lkm').dataset.wk")
             laden("/protect")
-            ok(pg.evaluate("id => document.querySelector('details[data-wk=\"' + id + '\"]').open", w), "/protect: auf/zu gemerkt (%s)" % w)
+            ok(not pg.evaluate("id => document.querySelector('details[data-wk=\"' + id + '\"]').open", w), "/protect: neu geladen wieder die Übersicht (%s)" % w)
             ok(not errs, "keine JS-Fehler %s" % (errs[:3] if errs else ""))
             ctx.close()
             # symbols «einfach» (plain)
@@ -214,7 +206,7 @@ def browser(datei, bilder):
             pg = ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
             laden("/settings")
             gl = pg.evaluate("""() => [...document.querySelectorAll('#ms-list > section.lkc')].map(s => { const m0 = [...s.querySelectorAll('.mgl > .mi')]
-              .filter(m => !m.hidden && !m.classList.contains('ms-fach')), an = m0.filter(m => !m.classList.contains('ms-aus'));   // not what lies in the drawer «Ausgeschaltet» (29.12.2026)
+              .filter(m => !m.hidden && !m.classList.contains('ms-fach') && !m.classList.contains('sg-mehr')), an = m0.filter(m => !m.classList.contains('ms-aus'));   // not what lies in the drawer «Ausgeschaltet» (29.12.2026)
               const ns = (an.length ? an : m0).map(m => m.querySelector(':scope > span > b').textContent.trim()).filter(Boolean);
               return [s.querySelector('.lks').textContent, ns.slice(0, 3).join(', ') + (ns.length > 3 ? ' …' : '')]; })""")
             ok(gl and all(x[0] == x[1] for x in gl), "graue Zeile = Titel der ersten Zeilen, ohne das Fach «Ausgeschaltet» (folgt Sprache, Einfach / Experte)")

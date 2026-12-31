@@ -124,16 +124,11 @@ if (document.readyState === "loading") document.addEventListener("DOMContentLoad
 
 # the manual (HELP_PAGE 540 + HELP_X): one sentence in the chapter «Schnellstart» (start), after the one about folding (639wl)
 _HELP_KM = {
-    "de": "<b>Karten:</b> eine offene Karte hat einen blauen Rahmen, ihre Zeilen liegen auf einer dunkleren Fläche. Auch unter Mehr (ab «Fragen & "
-          "Assistenten») und Mehr › Werkzeuge ist jede Gruppe eine Karte – antippen klappt sie auf, der Browser merkt es sich.",
-    "en": "<b>Cards:</b> an open card has a blue frame, its rows lie on a darker area. Under More (from «Questions & assistants» on) and More › "
-          "Tools every group is a card too – tap it to open it, the browser remembers it.",
-    "fr": "<b>Cartes :</b> une carte ouverte a un cadre bleu, ses lignes sont sur une surface plus foncée. Sous Plus (à partir de « Questions et "
-          "assistants ») et Plus › Outils, chaque groupe est aussi une carte – la toucher l’ouvre, le navigateur s’en souvient.",
-    "it": "<b>Schede:</b> una scheda aperta ha una cornice blu, le sue righe stanno su una superficie più scura. Anche in Altro (da «Domande e "
-          "assistenti») e Altro › Strumenti ogni gruppo è una scheda – toccarla la apre, il browser se lo ricorda.",
-    "rm": "<b>Cartas:</b> ina carta averta ha in rom blau, sias lingias èn sin ina surfatscha pli stgira. Er sut Dapli (a partir da «Dumondas ed "
-          "assistents») e Dapli › Utensils è mintga gruppa ina carta – tutgar l’avra, il navigatur sa regorda.",
+    "de": "<b>Karten:</b> auch unter Mehr (ab «Fragen & Hilfe») und Mehr › Werkzeuge ist jede Gruppe eine Karte – antippen öffnet sie als Seite, «‹ Zurück» führt zurück.",
+    "en": "<b>Cards:</b> under More (from «Questions & help» on) and More › Tools every group is a card too – tap it to open it as a page, «‹ Back» leads back.",
+    "fr": "<b>Cartes :</b> sous Plus (à partir de « Questions et aide ») et Plus › Outils, chaque groupe est aussi une carte – la toucher l’ouvre comme une page, « ‹ Retour » ramène.",
+    "it": "<b>Schede:</b> anche in Altro (da «Domande e aiuto») e Altro › Strumenti ogni gruppo è una scheda – toccarla la apre come pagina, «‹ Indietro» riporta indietro.",
+    "rm": "<b>Cartas:</b> er sut Dapli (a partir da «Dumondas ed agid») e Dapli › Utensils è mintga gruppa ina carta – tutgar l’avra sco pagina, «‹ Enavos» maina enavos.",
 }
 
 

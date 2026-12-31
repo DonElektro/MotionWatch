@@ -7,7 +7,7 @@
 #@ Tests: werkzeuge/claude_vollbild_zurueck_test.py, werkzeuge/claude_vorschau_test.py, werkzeuge/fenster_test.py, werkzeuge/ki_test.py,, werkzeuge/seiten_tempo_test.py
 #@    werkzeuge/schliessen_alle_test.py, werkzeuge/sicherheit_karte_test.py, werkzeuge/gaesteseite_v2_test.py, _uf_selftest
 #@ Entscheide: Unterseiten als Fenster, Stil wählbar (Besitzer 15.11.2026); ab Werk «Ganze Seite» (09.12.2026);
-#@    eine Hülle für jedes Untermenü (09.12.2026); Gästeseite im Rahmen mit Titelbild (13.12.2026)
+#@    eine Hülle für jedes Untermenü (09.12.2026); in Einstellungen, Schutz, Verlauf, Mehr eine Seite unter den Reitern, .fx-seite (moveeye-9, 31.12.2026); Gästeseite im Rahmen mit Titelbild (13.12.2026)
 # ----------------------------------------------------------------------------
 # Entscheide des Besitzers (15.11.2026):
 #   - 09.12.2026 (Besitzer, «alle Untermenüs wie Radio»): EINE Hülle für jedes Untermenü - Symbol + Titel oben links, rundes ✕
@@ -63,7 +63,8 @@ body.fx-sp>header{position:sticky!important;top:0!important}html.fx-lock>body.fx
 :is(.fx-win.fx-seite>.fx-bar,.fx-win.fx-seite>#ms-bar,.sg-kopf){display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;column-gap:10px;row-gap:0;
   border-bottom:0;cursor:default;touch-action:auto;user-select:auto;-webkit-user-select:auto;min-height:0}
 .fx-win.fx-seite>.fx-bar,.fx-win.fx-seite>#ms-bar{margin:0 calc(-1*var(--fx-pad,14px)) 8px;padding:4px var(--fx-pad,14px) 8px}.sg-kopf{margin:0;padding:0 0 10px;background:none}
-.fx-win.fx-seite .fx-grab{display:none!important}
+.fx-win.fx-seite .fx-grab{display:none!important}.fx-win.fx-seite .fx-x:not(#_){background:none!important;color:var(--acc)!important;border-radius:0!important}
+:is(.fx-win.fx-seite .fx-x,.sg-kopf .sg-z):focus-visible{outline-offset:-5px!important}
 :is(.fx-win.fx-seite .fx-x,.sg-kopf .sg-z){grid-column:1/-1;grid-row:1;justify-self:start;order:0;width:auto;height:auto;min-width:44px;min-height:44px!important;padding:0 12px 0 0!important;margin:0;
   border:0!important;border-radius:0!important;background:none!important;color:var(--acc)!important;font-size:17px;font-weight:500;line-height:1.2;box-shadow:none;cursor:pointer;text-align:left}
 :is(.fx-win.fx-seite>.fx-bar,.fx-win.fx-seite>#ms-bar,.sg-kopf)>.fx-ic{grid-row:2;grid-column:1;order:0}
@@ -158,7 +159,7 @@ UF_JS = r"""<script>
     if (w.classList.contains("fx-fr")) return;                 // (a page in a frame: prep() knows its edge)
     const a = [...document.querySelectorAll("#ms-list,main>:is(.ap-lt,section,div,details)")].find(x => x !== w && !x.contains(w) && x.getClientRects().length && x.offsetWidth > 200), r = a && a.getBoundingClientRect();
     if (r) w.style.setProperty("--fx-pad", Math.max(12, Math.round(r.left)) + "px"); }
-  if (HEAD && window.ResizeObserver) new ResizeObserver(masse).observe(HEAD);
+  if (HEAD && window.ResizeObserver) new ResizeObserver(masse).observe(HEAD, {box: "border-box"});   // (its padding changes too)
   addEventListener("resize", masse);
   const radioOn = () => { try { const P = window.mwRadioP, R = window.mwReadP; return !!((P && P.S && P.S.on) || (R && R.S && R.S.on)); } catch (e) { return false; } };   // radio or read aloud (639zzzzv)
   const FOC = 'a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),iframe,[tabindex]:not([tabindex="-1"]),summary';
@@ -277,7 +278,7 @@ UF_JS = r"""<script>
   function lvPaint(c) { const t = c.lv.length ? c.lv[c.lv.length - 1] : c.base; if (t && c.o.bar) head(c.o.bar, t.ic, t.title); }
   function push(c, o) {
     if (!c.lv.length) { const bar = c.o.bar, i = bar && bar.querySelector(":scope > .fx-ic"), b = bar && bar.querySelector(":scope > b");
-      c.base = {ic: i ? (i.firstElementChild ? i.firstElementChild.cloneNode(true) : i.textContent) : "", title: b ? b.textContent : ""}; }
+      c.base = {ic: i ? (i.firstElementChild && !i.textContent.trim() ? i.firstElementChild.cloneNode(true) : i.textContent) : "", title: b ? b.textContent : ""}; }
     const L = {o, ic: o.ic || "", title: o.title || ""}; c.lv.push(L); lvHide(o.hide, true); lvPaint(c);
     return {close: () => { const k = c.lv.indexOf(L); if (k < 0) return; c.lv.splice(k, 1); lvHide(o.hide, false); if (cur === c) lvPaint(c); },
             retitle: (ic, t) => { if (ic != null) L.ic = ic; if (t != null) L.title = t; if (cur === c) lvPaint(c); }, level: L};
@@ -568,11 +569,11 @@ UF_TX_JS = r"""{
 "Leger ad auta vusch"
 ],
 "fx-note": [
-"How the pages of Settings, Protection, History and More open: over the page or as a full page. Live stays as it is. Close: ✕, tap beside the window, Esc or back; or drag the title row down (from the side: to the right).",
-"So öffnen sich die Unterseiten von Einstellungen, Schutz, Verlauf und Mehr: über der Seite oder als ganze Seite. Live bleibt, wie es ist. Schliessen: ✕, neben das Fenster tippen, Esc oder Zurück; oder die Titelzeile nach unten ziehen (von der Seite: nach rechts).",
-"Comment s’ouvrent les sous-pages de Réglages, Protection, Historique et Plus : par-dessus la page ou en page entière. Direct reste tel quel. Fermer : ✕, toucher à côté de la fenêtre, Échap ou retour ; ou tirer la ligne de titre vers le bas (par le côté : vers la droite).",
-"Come si aprono le sottopagine di Impostazioni, Protezione, Cronologia e Altro: sopra la pagina o a pagina intera. Live resta com’è. Chiudere: ✕, toccare accanto alla finestra, Esc o indietro; oppure trascinare la riga del titolo in basso (dal lato: a destra).",
-"Uschia s’avran las sutpaginas da Parameters, Protecziun, Cronologia e Dapli: sur la pagina u sco pagina entira. Live resta sco ch’el è. Serrar: ✕, tutgar sper la fanestra, Esc u enavos; u trair la lingia dal titel engiu (da la vart: a dretga)."
+"Settings, Protection, History and More open their menus as pages. This choice is for the other windows, e.g. the radio over Live and the tab Simulator: over the page or on the whole screen. Close: ✕, tap beside the window, Esc or back; or drag the title row down (from the side: to the right).",
+"Einstellungen, Schutz, Verlauf und Mehr öffnen ihre Menüs als Seiten. Diese Wahl gilt für die übrigen Fenster, z. B. das Radio über Live und den Reiter Simulator: über der Seite oder auf dem ganzen Bildschirm. Schliessen: ✕, neben das Fenster tippen, Esc oder Zurück; oder die Titelzeile nach unten ziehen (von der Seite: nach rechts).",
+"Réglages, Protection, Historique et Plus ouvrent leurs menus comme des pages. Ce choix vaut pour les autres fenêtres, p. ex. la radio par-dessus Direct et l’onglet Simulateur : par-dessus la page ou sur tout l’écran. Fermer : ✕, toucher à côté de la fenêtre, Échap ou retour ; ou tirer la ligne de titre vers le bas (par le côté : vers la droite).",
+"Impostazioni, Protezione, Cronologia e Altro aprono i loro menu come pagine. Questa scelta vale per le altre finestre, p. es. la radio sopra Live e la scheda Simulatore: sopra la pagina o a tutto schermo. Chiudere: ✕, toccare accanto alla finestra, Esc o indietro; oppure trascinare la riga del titolo in basso (dal lato: a destra).",
+"Parameters, Protecziun, Cronologia e Dapli avran lur menus sco paginas. Questa tscherna vala per las autras fanestras, p.ex. il radio sur Live ed il register Simulatur: sur la pagina u sin l’entir visur. Serrar: ✕, tutgar sper la fanestra, Esc u enavos; u trair la lingia dal titel engiu (da la vart: a dretga)."
 ]
 }"""   # key: [en, de, fr, it, rm] (one JSON literal: werkzeuge/bauen.py puts it into the data zip)
 try:
@@ -592,11 +593,11 @@ def uf_tx():
 
 # the manual: one paragraph in «Tipps & Tricks» (HELP_PAGE de / en of 540, HELP_X fr / it / rm of 600) - one JSON literal (data zip)
 UF_HELP_JS = r"""{
-"de": "<p><b>🪟 Unterseiten als Fenster:</b> Tippst du in Einstellungen, Schutz, Verlauf oder Mehr auf eine Zeile, öffnet sich die Unterseite als Fenster über der Seite – die Seite bleibt dahinter sichtbar. Wie, wählst du in Einstellungen → Darstellung → Unterseiten: Von unten, Mitte, Von der Seite oder Ganze Seite (ab Werk; über den ganzen Bildschirm, wie das Radio). Jedes Untermenü – auch Bereiche wie «Dateien» im Rucksack oder ein Werkzeug – öffnet so, immer mit Symbol und Titel oben links und dem runden ✕ oben rechts; ✕ geht einen Schritt zurück. Jedes Gerät merkt sich das selbst. Schliessen: ✕, neben das Fenster tippen, Esc oder Zurück; oder die Titelzeile nach unten ziehen (Von der Seite: nach rechts). Live bleibt, wie es ist. Ein Radio im Fenster spielt weiter, wenn du das Fenster schliesst.</p>",
-"en": "<p><b>🪟 Sub-pages as a window:</b> tap a row in Settings, Protection, History or More and the sub-page opens as a window over the page – the page stays visible behind it. Choose how in Settings → Display → Sub-pages: From below, Middle, From the side or Full page (default; the whole screen, like the radio). Every sub-menu – also parts like «Files» in the backpack or a tool – opens this way, always with symbol and title top left and the round ✕ top right; ✕ goes one step back. Every device remembers it by itself. Close: ✕, tap beside the window, Esc or back; or drag the title row down (From the side: to the right). Live stays as it is. A radio in the window keeps playing when you close the window.</p>",
-"fr": "<p><b>🪟 Sous-pages en fenêtre :</b> touche une ligne dans Réglages, Protection, Historique ou Plus et la sous-page s’ouvre en fenêtre par-dessus la page – la page reste visible derrière. Choisis comment dans Réglages → Affichage → Sous-pages : Par le bas, Au milieu, Par le côté ou Page entière (par défaut ; tout l’écran, comme la radio). Chaque sous-menu – aussi les parties comme «Fichiers» dans le sac à dos ou un outil – s’ouvre ainsi, toujours avec symbole et titre en haut à gauche et le ✕ rond en haut à droite ; ✕ revient d’un pas. Chaque appareil s’en souvient. Fermer : ✕, toucher à côté de la fenêtre, Échap ou retour ; ou tirer la ligne de titre vers le bas (Par le côté : vers la droite). Direct reste tel quel. Une radio dans la fenêtre continue de jouer quand tu fermes la fenêtre.</p>",
-"it": "<p><b>🪟 Sottopagine in una finestra:</b> tocca una riga in Impostazioni, Protezione, Cronologia o Altro e la sottopagina si apre in una finestra sopra la pagina – la pagina resta visibile dietro. Scegli come in Impostazioni → Visualizzazione → Sottopagine: Dal basso, Al centro, Dal lato o Pagina intera (predefinito; tutto lo schermo, come la radio). Ogni sottomenu – anche parti come «File» nello zaino o uno strumento – si apre così, sempre con simbolo e titolo in alto a sinistra e la ✕ rotonda in alto a destra; ✕ torna indietro di un passo. Ogni dispositivo se lo ricorda. Chiudere: ✕, toccare accanto alla finestra, Esc o indietro; oppure trascinare la riga del titolo in basso (Dal lato: a destra). Live resta com’è. Una radio nella finestra continua a suonare quando chiudi la finestra.</p>",
-"rm": "<p><b>🪟 Sutpaginas sco fanestra:</b> tutga ina lingia en Parameters, Protecziun, Cronologia u Dapli e la sutpagina s’avra sco fanestra sur la pagina – la pagina resta visibla davos. Tscherna co en Parameters → Preschentaziun → Sutpaginas: Da sut, Amez, Da la vart u Pagina entira (da fabrica; l’entir visur, sco il radio). Mintga sutmenu – er parts sco «Datotecas» en il satgados u in utensil – s’avra uschia, adina cun simbol e titel sura a sanestra e la ✕ radunda sura a dretga; ✕ va in pass enavos. Mintga apparat sa regorda da quai. Serrar: ✕, tutgar sper la fanestra, Esc u enavos; u trair la lingia dal titel engiu (Da la vart: a dretga). Live resta sco ch’el è. In radio en la fanestra suna vinavant, sche ti serras la fanestra.</p>"
+"de": "<p><b>🪟 Unterseiten und Fenster:</b> In Einstellungen, Schutz, Verlauf und Mehr öffnet jedes Untermenü als Seite an derselben Stelle: oben «‹ Zurück» (ein Schritt zurück), darunter Symbol und Titel, die Reiter bleiben sichtbar. Fenster gibt es noch an anderen Orten, z. B. das Radio über Live und am Reiter Simulator. Wie sie aufgehen, wählst du in Einstellungen → Darstellung → Unterseiten: Von unten, Mitte, Von der Seite oder Ganze Seite (ab Werk). Jedes Gerät merkt sich das selbst. Ein Fenster schliessen: ✕, neben das Fenster tippen, Esc oder Zurück; oder die Titelzeile nach unten ziehen (Von der Seite: nach rechts). Ein Radio spielt weiter, wenn du seine Seite oder sein Fenster schliesst.</p>",
+"en": "<p><b>🪟 Sub-pages and windows:</b> in Settings, Protection, History and More every sub-menu opens as a page in the same place: «‹ Back» on top (one step back), below it symbol and title, the tabs stay visible. Windows are still used elsewhere, e.g. the radio over Live and on the tab Simulator. Choose how they open in Settings → Display → Sub-pages: From below, Middle, From the side or Full page (default). Every device remembers it by itself. Close a window: ✕, tap beside it, Esc or back; or drag the title row down (From the side: to the right). A radio keeps playing when you close its page or window.</p>",
+"fr": "<p><b>🪟 Sous-pages et fenêtres :</b> dans Réglages, Protection, Historique et Plus, chaque sous-menu s’ouvre comme une page au même endroit : « ‹ Retour » en haut (un pas en arrière), dessous symbole et titre, les onglets restent visibles. Il y a encore des fenêtres ailleurs, p. ex. la radio par-dessus Direct et sous l’onglet Simulateur. Choisis comment elles s’ouvrent dans Réglages → Affichage → Sous-pages : Par le bas, Au milieu, Par le côté ou Page entière (par défaut). Chaque appareil s’en souvient. Fermer une fenêtre : ✕, toucher à côté, Échap ou retour ; ou tirer la ligne de titre vers le bas (Par le côté : vers la droite). Une radio continue de jouer quand tu fermes sa page ou sa fenêtre.</p>",
+"it": "<p><b>🪟 Sottopagine e finestre:</b> in Impostazioni, Protezione, Cronologia e Altro ogni sottomenu si apre come pagina nello stesso posto: in alto «‹ Indietro» (un passo indietro), sotto simbolo e titolo, le schede restano visibili. Le finestre ci sono ancora altrove, p. es. la radio sopra Live e nella scheda Simulatore. Scegli come si aprono in Impostazioni → Visualizzazione → Sottopagine: Dal basso, Al centro, Dal lato o Pagina intera (predefinito). Ogni dispositivo se lo ricorda. Chiudere una finestra: ✕, toccare accanto, Esc o indietro; oppure trascinare la riga del titolo in basso (Dal lato: a destra). Una radio continua a suonare quando chiudi la sua pagina o finestra.</p>",
+"rm": "<p><b>🪟 Sutpaginas e fanestras:</b> en Parameters, Protecziun, Cronologia e Dapli s’avra mintga sutmenu sco pagina al medem lieu: sura «‹ Enavos» (in pass enavos), sutvart simbol e titel, ils registers restan visibels. Fanestras datti anc en auters lieus, p.ex. il radio sur Live ed en il register Simulatur. Tscherna co ch’ellas s’avran en Parameters → Preschentaziun → Sutpaginas: Da sut, Amez, Da la vart u Pagina entira (da fabrica). Mintga apparat sa regorda da quai. Serrar ina fanestra: ✕, tutgar sper ella, Esc u enavos; u trair la lingia dal titel engiu (Da la vart: a dretga). In radio suna vinavant, sche ti serras sia pagina u fanestra.</p>"
 }"""
 try:
     UF_HELP = json.loads(UF_HELP_JS)
@@ -668,7 +669,7 @@ def _uf_selftest():
     for L in ("de", "en", "fr", "it", "rm"):
         assert "🪟" in UF_HELP.get(L, ""), "639zzzzx: manual " + L
     if '<section id="tips"' in HELP_PAGE:
-        assert HELP_PAGE.count("🪟 Unterseiten als Fenster") == 1 and HELP_PAGE.count("🪟 Sub-pages as a window") == 1, "639zzzzx: manual de / en"
+        assert HELP_PAGE.count("🪟 Unterseiten und Fenster") == 1 and HELP_PAGE.count("🪟 Sub-pages and windows") == 1, "639zzzzx: manual de / en"
     for k in ('lsg("mw-sheet", "full")', '"/protect", "/recordings", "/settings", "/more"', "history.pushState({fx:", "T.MWFX.radio(a, ", "radioOn()", "window.mwReadP", "prefers-reduced-motion",
               'card.id = "fx-card"', 'setAttribute("aria-modal", "true")'):
         assert k in UF_JS or k in UF_CSS, "639zzzzx: " + k

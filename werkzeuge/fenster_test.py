@@ -2,6 +2,9 @@
 """Test «Unterseiten als Fenster» (Teil 639zzzzx, Besitzer 15.11.2026).
 
 Startet MoveEye ohne Fenster mit der Demo und prüft mit Playwright (iPhone 13, dunkel; dazu kurz PC und «Bewegung reduzieren»):
+  0. 31.12.2026 (moveeye-9, Teil A «Menüs als Seiten»): in Einstellungen, Schutz, Verlauf und Mehr ist ein Untermenü eine SEITE unter den Reitern («‹ Zurück»,
+     grosser Titel, kein Abdunkeln, keine Fokusfalle), egal was bei «Unterseiten» gewählt ist; die vier Arten gelten für die übrigen Fenster: hier am
+     Reiter Simulator und an 📻 auf Live geprüft
   1. ab Werk «Ganze Seite» (ab 4.66.0; eine eigene Wahl bleibt), dann «Mitte»: Einstellungen → eine Zeile öffnet ein Fenster über der Liste (dialog, aria-modal, Fokus auf ✕, die Liste
      bleibt dahinter sichtbar, #s=… in der Adresse); Tab bleibt im Fenster; Esc schliesst, Fokus zurück auf die Zeile
   2. schliessen mit ✕, Tipp auf den Hintergrund, Zurück des Browsers (vorwärts öffnet wieder)
@@ -51,17 +54,18 @@ def pruef(ok, text):
 
 WIN = """() => { const p = document.getElementById('ms-page'), d = document.getElementById('fx-dim'), L = document.getElementById('ms-list');
   const a = document.activeElement;
-  return {win: !!(p && p.classList.contains('fx-win')), cls: p ? [...p.classList].filter(c => /^fx-(bottom|mid|side|full)$/.test(c)).join('') : '',
+  return {win: !!(p && p.classList.contains('fx-win')), cls: p ? [...p.classList].filter(c => /^fx-(bottom|mid|side|full|seite)$/.test(c)).join('') : '',
           dim: !!(d && d.isConnected), sub: document.body.classList.contains('ms-sub'), pg: !!document.querySelector('.ms-pg'),
           modal: p ? p.getAttribute('aria-modal') : null, role: p ? p.getAttribute('role') : null, hash: location.hash,
           title: (document.querySelector('#ms-bar b') || {}).textContent || '', focus: a ? (a.id || a.dataset.ms || a.tagName) : '',
           inside: !!(p && a && p.contains(a)), list: !!(L && L.getClientRects().length && getComputedStyle(L).display !== 'none'),
-          lock: document.documentElement.classList.contains('fx-lock'), x: (document.getElementById('ms-back') || {}).textContent || ''}; }"""
+          lock: document.documentElement.classList.contains('fx-lock'), nav: (() => { const n = document.querySelector('header nav.nav a.on'), q = n && n.getBoundingClientRect(); return !!q && q.height > 10 && !!(document.elementFromPoint(q.x + q.width / 2, q.y + q.height / 2) || n).closest('header'); })(),
+          oben: p ? Math.round(p.getBoundingClientRect().top - document.querySelector('header').getBoundingClientRect().bottom) : null, x: (document.getElementById('ms-back') || {}).textContent || ''}; }"""
 FR = """() => { const w = document.getElementById('fx-frame'), f = w && w.querySelector('iframe');
   let i = null; try { const d = f.contentDocument, v = e => !!(e && e.getClientRects().length && getComputedStyle(e).display !== 'none');
     i = {src: f.contentWindow.location.pathname + f.contentWindow.location.search, cls: d.documentElement.classList.contains('mw-fenster'),
          header: v(d.querySelector('header')), back: v(d.querySelector('main a[href="/more"]')), h2: v(d.querySelector('main h2'))}; } catch (e) {}
-  return {open: !!(w && w.classList.contains('fx-win')), cls: w ? [...w.classList].filter(c => /^fx-(bottom|mid|side|full)$/.test(c)).join('') : '',
+  return {open: !!(w && w.classList.contains('fx-win')), cls: w ? [...w.classList].filter(c => /^fx-(bottom|mid|side|full|seite)$/.test(c)).join('') : '',
           title: w ? (((w.querySelector('.fx-bar .fx-ic') || {}).textContent || '') + ' ' + ((w.querySelector('.fx-bar b') || {}).textContent || '')).trim() : '', hash: location.hash, path: location.pathname, inner: i,
           parked: !!document.querySelector('.fx-park'), dim: !!document.getElementById('fx-dim')}; }"""
 
@@ -106,8 +110,8 @@ def main():
                 time.sleep(1)
         # 8. the manual
         h = get("/help")
-        pruef(h.count("🪟 Unterseiten als Fenster") == 1 and h.count("🪟 Sub-pages as a window") == 1, "Anleitung Deutsch / Englisch: der Absatz")
-        for L, w in (("fr", "Sous-pages en fenêtre"), ("it", "Sottopagine in una finestra"), ("rm", "Sutpaginas sco fanestra")):
+        pruef(h.count("🪟 Unterseiten und Fenster") == 1 and h.count("🪟 Sub-pages and windows") == 1, "Anleitung Deutsch / Englisch: der Absatz")
+        for L, w in (("fr", "Sous-pages et fenêtres"), ("it", "Sottopagine e finestre"), ("rm", "Sutpaginas e fanestras")):
             pruef(w in get("/i18n/%s.js?h=1" % L), "Anleitung %s: der Absatz in «Tipps & Tricks»" % L)
         from playwright.sync_api import sync_playwright
         with sync_playwright() as pw:
@@ -146,11 +150,20 @@ def main():
             laden("/settings")
             pruef(pg.evaluate("() => MWFX.mode()") == "full" and pg.evaluate("() => localStorage.getItem('mw-sheet')") is None,
                   "ab Werk (ab 4.66.0): «Ganze Seite», nichts gespeichert")
-            setze("mid"); laden("/settings")                          # an own choice stays (no forced switch)
+            SEITE = lambda w: w["win"] and w["cls"] == "fx-seite" and not w["dim"] and w["modal"] is None and w["role"] == "region" and w["nav"] and abs(w["oben"]) <= 1 and w["x"] == "‹ Zurück"
+            for v in ("mid", "bottom", "side", "full"):
+                setze(v); zeile("sec:Updates"); w = W()
+                pruef(SEITE(w) and w["title"] == "Updates" and w["hash"].startswith("#s="), "Einstellungen → Updates mit «%s»: eine Seite unter den Reitern, «‹ Zurück» (%s)" % (v, w))
+                pg.locator("#ms-back").click(); pruef(zu() and not W()["hash"], "«‹ Zurück» schliesst die Seite")
+            zeile("sec:Updates"); pg.keyboard.press("Escape"); pruef(zu(), "Esc führt zurück")
+            zeile("sec:Updates"); pg.go_back(); pg.wait_for_timeout(700); pruef(zu() and pg.evaluate("() => location.pathname") == "/settings", "Zurück des Browsers: wieder die Übersicht")
+            pg.go_forward(); pg.wait_for_timeout(700); pruef(SEITE(W()) and W()["title"] == "Updates", "Vorwärts öffnet die Seite wieder"); pg.locator("#ms-back").click(); pg.wait_for_timeout(600)
+            setze("mid"); laden("/sim")                          # an own choice stays (no forced switch); from here on the windows: the tab Simulator
             pruef(pg.evaluate("() => MWFX.mode()") == "mid", "eigene Wahl «Mitte» bleibt nach dem Neuladen")
-            zeile("sec:Updates"); w = W()
+            T0 = pg.evaluate("() => document.querySelector('#ms-list .mi[data-ms=\"#c-conn\"] b').textContent")
+            zeile("#c-conn"); w = W()
             pruef(w["win"] and w["cls"] == "fx-mid" and w["dim"] and w["modal"] == "true" and w["role"] == "dialog" and w["list"] and w["hash"].startswith("#s=")
-                  and w["title"] == "Updates" and w["x"] == "✕" and w["lock"], "Einstellungen → Updates: Fenster «Mitte» über der Liste (%s)" % w)
+                  and w["title"] == T0 and w["x"] == "✕" and w["lock"], "Simulator → erste Zeile: Fenster «Mitte» über der Liste (%s)" % w)
             pruef(w["focus"] == "ms-back", "Fokus auf ✕ (%s)" % w["focus"])
             bild(pg, "einstellungen_mitte")
             for _ in range(25):
@@ -159,16 +172,16 @@ def main():
             pg.keyboard.press("Shift+Tab"); pruef(W()["inside"], "Shift+Tab bleibt im Fenster")
             pg.keyboard.press("Escape"); pg.wait_for_timeout(600); w = W()
             pruef(not w["win"] and not w["sub"] and not w["dim"] and not w["hash"] and not w["lock"] and w["x"].startswith("‹"), "Esc schliesst (%s)" % w)
-            pruef(w["focus"] == "sec:Updates", "Fokus zurück auf die Zeile (%s)" % w["focus"])
+            pruef(w["focus"] == "#c-conn", "Fokus zurück auf die Zeile (%s)" % w["focus"])
             # 2. ✕, background, back / forward
-            zeile("sec:Updates"); pg.locator("#ms-back").click(); pg.wait_for_timeout(600)
+            zeile("#c-conn"); pg.locator("#ms-back").click(); pg.wait_for_timeout(600)
             pruef(zu() and not W()["hash"], "✕ schliesst")
-            zeile("sec:Updates"); pg.mouse.click(4, 420); pg.wait_for_timeout(600)
+            zeile("#c-conn"); pg.mouse.click(4, 420); pg.wait_for_timeout(600)
             pruef(zu(), "Tipp auf den Hintergrund schliesst")
-            zeile("sec:Updates"); pg.go_back(); pg.wait_for_timeout(700)
-            pruef(zu() and pg.evaluate("() => location.pathname") == "/settings", "Zurück des Browsers schliesst (bleibt auf Einstellungen)")
+            zeile("#c-conn"); pg.go_back(); pg.wait_for_timeout(700)
+            pruef(zu() and pg.evaluate("() => location.pathname") == "/sim", "Zurück des Browsers schliesst (bleibt auf Simulator)")
             pg.go_forward(); pg.wait_for_timeout(700)
-            pruef(W()["win"] and W()["title"] == "Updates", "Vorwärts öffnet das Fenster wieder")
+            pruef(W()["win"] and W()["title"] == T0, "Vorwärts öffnet das Fenster wieder")
             pg.locator("#ms-back").click(); pg.wait_for_timeout(600)
 
             def zieh(dx, dy, sel="#ms-bar", at=None):
@@ -179,20 +192,21 @@ def main():
                     pg.mouse.move(x0 + dx * i / 8, y0 + dy * i / 8); pg.wait_for_timeout(16)
                 pg.mouse.up(); pg.wait_for_timeout(700)
             # 3. swipe
-            zeile("sec:Updates"); zieh(0, 220)
+            zeile("#c-conn"); zieh(0, 220)
             pruef(zu(), "«Mitte»: Titel nach unten ziehen schliesst")
-            setze("bottom"); zeile("sec:Updates"); pruef(W()["cls"] == "fx-bottom", "«Von unten» gewählt")
+            setze("bottom"); zeile("#c-conn"); pruef(W()["cls"] == "fx-bottom", "«Von unten» gewählt")
             bild(pg, "einstellungen_von_unten")
             b = pg.locator("#ms-page .ms-body").bounding_box()
             zieh(0, 200, at=(b["x"] + 40, b["y"] + 60)); pruef(W()["win"], "«Von unten»: im Inhalt ziehen schliesst nicht")
             zieh(0, 30); pruef(W()["win"], "«Von unten»: kurz ziehen = federt zurück")
             zieh(0, 220); pruef(zu(), "«Von unten»: Titelzeile nach unten ziehen schliesst")
-            setze("side"); zeile("sec:Updates"); pruef(W()["cls"] == "fx-side", "«Von der Seite» gewählt")
+            setze("side"); zeile("#c-conn"); pruef(W()["cls"] == "fx-side", "«Von der Seite» gewählt")
             bild(pg, "einstellungen_von_der_seite")
             zieh(0, 220); pruef(W()["win"], "«Von der Seite»: nach unten ziehen schliesst nicht")
             zieh(200, 0); pruef(zu(), "«Von der Seite»: nach rechts ziehen schliesst")
             setze("mid")
-            # 4. tabOpen while open: the content changes, one window, no new history entry
+            # 4. tabOpen while open: the content changes, one page, no new history entry
+            laden("/settings")
             zeile("sec:Updates"); n0 = pg.evaluate("() => history.length")
             pg.evaluate("() => tabOpen('sec:Patrol')"); pg.wait_for_timeout(700); w = W()
             pruef(w["win"] and w["title"] != "Updates" and pg.locator("#ms-page").count() == 1 and pg.evaluate("() => history.length") == n0
@@ -239,13 +253,13 @@ def main():
             pruef(k == ["Ganze Seite", "Von unten", "Mitte*", "Von der Seite"], "vier Knöpfe, «Mitte» gewählt (%s)" % k)
             bild(pg, "unterseiten_wahl")
             pg.locator('#fx-card .fx-pick button[data-v="bottom"]').click(); pg.wait_for_timeout(400)
-            pruef(W()["cls"] == "fx-bottom" and pg.evaluate("() => localStorage.getItem('mw-sheet')") == "bottom", "«Von unten» gewählt: das offene Fenster wechselt sofort, gemerkt")
+            pruef(W()["cls"] == "fx-seite" and pg.evaluate("() => localStorage.getItem('mw-sheet')") == "bottom", "«Von unten» gewählt und gemerkt, die offene Seite bleibt eine Seite")
             bild(pg, "unterseiten_wahl_von_unten")
             laden("/settings")
             st = pg.evaluate("() => document.querySelector('#ms-list .mi[data-ms=\"#fx-card\"] .ms-st').textContent")
             pruef(st == "Von unten" and pg.evaluate("() => MWFX.mode()") == "bottom", "nach dem Neuladen: «Von unten» (%s)" % st)
             pruef('"mw-sheet"' in get("/settings"), "pro Gerät: mw-sheet in der Liste der Geräte-Schlüssel (wird nicht auf den Pi kopiert)")
-            setze("full"); zeile("sec:Updates"); w = W()
+            laden("/sim"); setze("full"); zeile("#c-conn"); w = W()
             pruef(w["win"] and w["cls"] == "fx-full" and w["sub"] and w["x"] == "✕", "«Ganze Seite»: das Fenster über den ganzen Bildschirm wie das Radio (%s)" % w)
             pg.locator("#ms-back").click(); pg.wait_for_timeout(600)
             pruef(zu(), "«Ganze Seite»: ✕ schliesst")
@@ -256,27 +270,29 @@ def main():
                 laden(path)
                 pg.evaluate("() => { const r = [...document.querySelectorAll('#ms-list .mi')].find(m => !m.hidden && m.tagName === 'BUTTON'); r.scrollIntoView({block: 'center'}); r.click(); }")
                 pg.wait_for_timeout(800); w = W()
-                pruef(w["win"] and w["cls"] == "fx-mid" and w["list"], "%s: Unterseite als Fenster (%s)" % (name, w["title"]))
+                pruef(SEITE(w), "%s: Unterseite als Seite unter den Reitern (%s)" % (name, w["title"]))
                 bild(pg, "%s_mitte" % name.lower())
                 pg.keyboard.press("Escape"); pg.wait_for_timeout(600)
             laden("/recordings", "#statcard > summary")
             pg.locator("#statcard > summary").click(); pg.wait_for_timeout(600); w = W()
-            pruef(not w["win"] and pg.evaluate("() => document.getElementById('statcard').open && !document.getElementById('statcard').closest('#ms-hide, #ms-page')"),
-                  "Verlauf: «Statistik» klappt auf der Seite auf, kein Fenster (%s)" % w)
+            pruef(not w["win"] and pg.evaluate("() => document.getElementById('statcard').open && MWSG.zeigt()[0] === 'statcard' && document.getElementById('sg-titel').textContent === 'Statistik' && !document.getElementById('flt-d').getClientRects().length"),
+                  "Verlauf: «Statistik» ist eine eigene Seite mit Titel (%s)" % w)
+            pg.locator("#sg-back").click(); pg.wait_for_timeout(500)
+            pruef(pg.evaluate("() => !document.getElementById('statcard').open && !!document.getElementById('flt-d').getClientRects().length"), "Verlauf: «‹ Zurück» zeigt wieder die Aufnahmen")
             # Live (30.11.2026): no rows any more - the walk test is a row of Einstellungen › Erkennung (a window like the others)
             pg.goto(base + "/", wait_until="domcontentloaded"); pg.wait_for_selector("#video", timeout=20000); pg.wait_for_timeout(1500)
             pruef(not pg.evaluate("() => !!document.getElementById('ms-list') || !!document.getElementById('ms-page')"), "Live: keine Zeilen, keine Unterseite")
             laden("/settings", '#ms-list .mi[data-ms="#wt-card"]:not([hidden])')
             zeile("#wt-card"); w = W()
-            pruef(w["win"] and w["cls"] == "fx-mid" and w["title"] == "Gehtest", "Einstellungen → Gehtest: Fenster «Mitte» (%s)" % w)
+            pruef(SEITE(w) and w["title"] == "Gehtest", "Einstellungen → Gehtest: eine Seite (%s)" % w)
             pg.keyboard.press("Escape"); pg.wait_for_timeout(600)
             # 7. Mehr → Radio
             laden("/more", "main a.mi[href='/radio']")
             pg.evaluate("() => document.querySelector('main a.mi[href=\"/radio\"]').scrollIntoView({block: 'center'})")
             n0 = pg.evaluate("() => history.length")
             pg.locator("main a.mi[href='/radio']").click(); pg.wait_for_timeout(2500); f = pg.evaluate(FR)
-            pruef(f["open"] and f["cls"] == "fx-mid" and f["path"] == "/more" and f["hash"] == "#f=%2Fradio" and f["title"] == "📻 Radio",
-                  "Mehr → Radio: Fenster über Mehr, #f=/radio (%s)" % {k: f[k] for k in ("open", "cls", "path", "hash", "title")})
+            pruef(f["open"] and f["cls"] == "fx-seite" and not f["dim"] and W()["nav"] and f["path"] == "/more" and f["hash"] == "#f=%2Fradio" and f["title"] == "📻 Radio",
+                  "Mehr → Radio: eine Seite unter den Reitern, #f=/radio (%s)" % {k: f[k] for k in ("open", "cls", "path", "hash", "title")})
             i = f["inner"] or {}
             pruef(i.get("src") == "/radio?fenster=1" and i.get("cls") and not i.get("header") and not i.get("back") and not i.get("h2"),
                   "im Rahmen: /radio?fenster=1 ohne Kopf, «‹ Mehr» und doppelten Titel (%s)" % i)
@@ -285,7 +301,7 @@ def main():
             pruef(not f["open"] and not f["dim"] and not f["hash"] and pg.evaluate("() => history.length") == n0 + 1, "✕ schliesst das Radio-Fenster")
             for v, n in (("bottom", "radio_von_unten"), ("side", "radio_von_der_seite")):
                 setze(v); pg.locator("main a.mi[href='/radio']").click(); pg.wait_for_timeout(2200)
-                pruef(pg.evaluate(FR)["cls"] == "fx-" + v, "Radio-Fenster «%s»" % v)
+                pruef(pg.evaluate(FR)["cls"] == "fx-seite", "Radio unter Mehr mit «%s»: eine Seite" % v)
                 bild(pg, n)
                 pg.go_back(); pg.wait_for_timeout(700)
                 pruef(not pg.evaluate(FR)["open"], "Zurück schliesst das Radio-Fenster («%s»)" % v)
@@ -325,7 +341,7 @@ def main():
             # 📻 in the header of that page: the radio window of the main page
             pg.frame_locator("#fx-frame iframe").locator("body").evaluate("b => { const a = document.createElement('a'); a.id = 'fx-t-r'; a.href = '/radio'; a.textContent = 'R'; b.prepend(a); }")
             pg.frame_locator("#fx-frame iframe").locator("#fx-t-r").click(); pg.wait_for_timeout(2200); f = pg.evaluate(FR)
-            pruef(f["open"] and f["title"] == "📻 Radio" and f["cls"] == "fx-mid" and pg.evaluate("() => window.__fxMark") == 7, "📻 in einer Seite darüber: das Radio-Fenster der Hauptseite")
+            pruef(f["open"] and f["title"] == "📻 Radio" and f["cls"] == "fx-seite" and pg.evaluate("() => window.__fxMark") == 7, "📻 in einer Seite darüber: das Radio-Fenster der Hauptseite")
             pg.go_back(); pg.wait_for_timeout(800)
             pg.evaluate("() => { delete window.mwRadioP; }")
             pg.goto(base + "/more", wait_until="domcontentloaded"); pg.wait_for_timeout(1500)
@@ -334,7 +350,7 @@ def main():
             pg.evaluate("() => { let a = document.getElementById('mwk-radio'); if (a) a.hidden = false; else { a = document.createElement('a'); a.id = 'mwk-radio'; a.href = '/radio'; a.textContent = '📻'; document.querySelector('header').appendChild(a); } a.click(); }")
             # (in einem Zug: Live blendet die Kopfzeile nach ein paar Sekunden ohne Tippen aus - unter Last kam der Klick sonst zu spät)
             pg.wait_for_timeout(2200); f = pg.evaluate(FR)
-            pruef(f["open"] and f["path"] == "/" and f["title"] == "📻 Radio" and f["hash"] == "#f=%2Fradio", "Live: 📻 öffnet das Radio-Fenster über Live (%s)" % {k: f[k] for k in ("open", "path", "hash")})
+            pruef(f["open"] and f["cls"] == "fx-mid" and f["dim"] and f["path"] == "/" and f["title"] == "📻 Radio" and f["hash"] == "#f=%2Fradio", "Live: 📻 öffnet das Radio-Fenster über Live (%s)" % {k: f[k] for k in ("open", "path", "hash")})
             bild(pg, "live_radio_mitte")
             pg.go_back(); pg.wait_for_timeout(700)
             pruef(not pg.evaluate(FR)["open"] and not W()["win"], "Live: Zurück schliesst, Live unverändert")
@@ -356,9 +372,9 @@ def main():
             ctx.add_init_script(LK_AUF)
             pg = ctx.new_page(); jsf = []
             pg.on("pageerror", lambda e: jsf.append(str(e)[:300]))
-            laden("/settings")
+            laden("/sim")
             setze("mid")                                             # 4.66.0: «Ganze Seite» by default - the PC window width is the one of «Mitte»
-            zeile("sec:Updates")
+            zeile("#c-conn")
             r = pg.evaluate("() => { const r = document.getElementById('ms-page').getBoundingClientRect(); return [r.width, getComputedStyle(document.getElementById('ms-page')).animationName]; }")
             pruef(W()["win"] and r[0] <= 762 and r[1] in ("none", ""), "PC: Fenster höchstens 760 px breit, ohne Bewegung (%s)" % r)
             bild(pg, "pc_einstellungen_mitte")

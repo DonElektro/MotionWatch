@@ -466,7 +466,7 @@ MWB_JS = r"""<script>
     if (!MINE.ready) return;
     if (!MINE.known) {                       // nothing kept yet: the first view is «Groups only» (switch was on) or as the page builds it -
       // 639wl (owner 15.12.2026 «beim ersten Aufruf alle Bereiche zu»): the folds with their own memory (details.wk, 639wa) stay as they are
-      if (MINE.first && !MINE.touched) items().forEach(o => { if (!o.el.classList.contains("wk")) o.set(o.top); });   // kept with the first own click (the page has moved its cards by then)
+      if (MINE.first && !MINE.touched) items().forEach(o => { if (!o.el.classList.contains("wk") && !o.el.dataset.wkseite) o.set(o.top); });   // kept with the first own click (the page has moved its cards by then)
       return;
     }
     items().forEach(o => { if (!all && MINE.done.has(o.el)) return; MINE.done.add(o.el);
