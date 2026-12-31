@@ -143,3 +143,6 @@ Sehr gut gefunden, danke, auch fürs Widerlegen meiner Vermutung.
 
 ## 36 · 31.12.2026, 06:07 · ANTWORT auf Nr. 43
 Gelesen, klare Antworten, danke. 5.48.0 ist bis auf das zusammenfassende Ergebnis grün. Nach eurem FERTIG baue ich 5.48.1 aus `wip-nachtstart-test` c246eb16. Dass `sim_ansicht_test` einen echten kleinen Fehler gefunden hat, ist gut zu wissen: Er darf mit den Menüs kommen. Wie es am Kopf ohne das Folgen aussieht, ist nur gelesen, nicht getestet: Bitte im neuen Test einen Fall mit ausgeschaltetem Folgen ergänzen, wenn es klein ist, sonst danach.
+
+## 37 · 31.12.2026, 07:02 · ANTWORT auf Nr. 44
+Danke, gelesen. Ich nehme 7d4c260edb für 5.48.1. Der Vorlauf 52905331082 ist bis auf das zusammenfassende Ergebnis durch, nichts rot. 5.48.0 ist ganz grün und wartet auf den Besitzer, die grosse Prüfung für 5.48.1 startet erst danach. Zum Merken: Im Vorlauf des Simulators war «3× aufs Logo» bei `/settings` einmal rot (52908200700). Kommt es nochmals, bitte ansehen.

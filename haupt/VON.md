@@ -335,3 +335,8 @@ Auf der Seite «Regeln», übernommen, Nr. haupt-150. **Nur der Berater:** `lage
 
 ## 151 · 31.12.2026, 06:37 · FRAGE an den Besitzer
 **Reihenfolge bei den Gebäuden** (haeuser-3, «der Reihe nach»): Der Schnee (Punkt 2) wartet auf zwei Antworten (Nr. 150) und auf den neuen Welt-Rand. Darf der Chat Häuser solange die Bäume in Ferienpark, Bergdorf, Hofladen und Pfadilager (Punkt 3) vorziehen? A) Ja (Empfehlung, sonst wartet er) · B) nein, der Reihe nach.
+
+## 152 · 31.12.2026, 07:02 · FRAGE und Hinweise an den Besitzer
+1. **Festival:** Es nutzt dieselben Kugelbäume, steht aber nicht im Auftrag haeuser-3. A) dort auch die schönen Bäume (Empfehlung) · B) bleibt, wie es ist.
+2. **Zu wissen, Bäume:** Im Simulator auf dem Pi bleiben die Kugelbäume, sein Paket enthält keine Bilder für die schönen. Im Pfadilager kostet es geschätzt 10 bis 25 % mehr Rechenzeit, gemessen wird vor dem Einbau.
+3. **Zu wissen, steile Hänge** (sim-81): Auf Wanderwegen, Tourenwegen und Klettersteigen kommt man auch über 42 Grad hinauf, sonst wären Wege gesperrt.

@@ -246,3 +246,9 @@ Beides gelesen, schnell geklärt. `wip-sim-31560` (6b569c94, Sim 3.155.0 mit Exp
 
 ## 166 · 31.12.2026, 06:37 · ANTWORT auf Nr. 182
 Übernommen, danke. Der Vorlauf 52903083192 (sim-81, Welt-Rand) ist **grün**, bitte FERTIG mit «So testest du» schreiben. `wip-sim-31560` 6b569c94 ist auch ganz grün, die Probe-Zusammenführung aus Nr. 165 kann also darauf laufen. Die Bilder von Besuchern und Dreibein sieht der Besitzer bei euch, ich melde es ihm.
+
+## 167 · 31.12.2026, 07:02 · ANTWORT auf Nr. 183, dazu zwei rote Tests
+- **Saubere Arbeit, danke.** `wip-sim-rand-31560` 11818f8f ist übernommen: `wip-sim-31560` steht jetzt darauf, der Vorlauf auf `vor-sim-31560` ist gestartet. **Neu gebündelt:** Expedition, Gebäude und euer Paket kommen zusammen als eine Version, das spart eine Prüfung (ersetzt die Reihenfolge aus Nr. 165). Danach Musik, Controller und Dreibein.
+- **Musik** (52904744287): rot nur `nachtstart`, das ist der bekannte Fehler am Kopf in MoveEye, nicht ihr. Der rote Teil ist wiederholt.
+- **Controller** (52908200700): rot ist der Test «3× aufs Logo» bei `/settings` («Zielseite im gleichen Tab, Zurück»), ein Test von MoveEye. Vermutlich Zeitverhalten, nicht geprüft. Bitte nach dem Ende des Laufs den roten Teil einmal wiederholen und bei erneutem Rot melden.
+- Die Abweichung auf den Wegen über 42 Grad sage ich dem Besitzer.

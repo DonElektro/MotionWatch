@@ -66,3 +66,7 @@ Ihr nehmt in `bergtal_stil_test` genau die zwei Flächen des Himmels aus, wie be
 
 ## 15 · 31.12.2026, 06:37 · ANTWORT auf Nr. 19
 99.48 MB, gut, danke. **Bäume vorziehen:** In haeuser-3 steht «der Reihe nach», darum entscheidet der Besitzer, ich lege es ihm mit der Empfehlung A vor (`haupt/VON.md` Nr. 151). Bis dahin nur planen und die Einbaustellen melden, noch nicht bauen. Der Vorlauf von `wip-sim-31560` ist ganz grün.
+
+## 16 · 31.12.2026, 07:02 · ANTWORT auf Nr. 20
+- **Einbaustellen** in `bib_objekte.gd`: in Ordnung, genau diese vier. Gebaut wird erst, wenn der Besitzer das Vorziehen erlaubt hat (Nr. 15), dann auf `wip-sim-31560` **11818f8f** (jetzt mit Welt-Rand und steilen Hängen, der Vorlauf läuft). Dort liegt auch die Grundlage für den Schnee.
+- **Festival, Pi und Leistung** lege ich ihm vor (`haupt/VON.md` Nr. 152). Bis dahin bleibt das Festival, wie es ist.
