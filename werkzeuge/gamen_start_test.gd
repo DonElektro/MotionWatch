@@ -2,7 +2,7 @@ extends SceneTree
 ## Test «Knopf Gamen, Start und Modus» (Nr. sim-62, Paket 1), echter Simulator, ohne Bild:
 ##   cd simulator3d && HOME=<test-home> <godot> --headless --path . -s "$PWD/../werkzeuge/gamen_start_test.gd" -- --no-update --no-tour
 ## 1. Startoptionen: jede aus der Liste ohne Startbild, ohne die Wahl zu ändern; Kiosk trotz --stream mit Startbild
-## 2. noch keine Wahl: Startbild mit zwei Knöpfen; ✕ = wie bisher; die Wahl steht in der Datei und gilt beim nächsten Start direkt
+## 2. bei jedem Start das Startbild mit zwei Hälften; ✕ = wie bisher; die Wahl steht in der Datei und ist beim nächsten Start vorgewählt
 ## 3. Gamen: Rahmen weg (Bedienfeld, Leiste, Fenster, Handy-Teile), Spielbereich im ganzen Bild, nie leer; Zurück (✕, Esc, B) führt zum
 ##    Startbild; Frei erkunden und Hinreisen als Figur, danach wieder der Spielbereich; Taste H, TV-Modus
 ## 4. «MoveEye testen»: genau wie vorher; Controller, SpaceMouse, Kinder-Modus, Kiosk, Handy; /control gleich; Messung schliesst das Startbild
@@ -190,7 +190,25 @@ func _erster_start() -> void:
 	ok("die Wahl steht in der Datei", main.start_wahl == "testen", main.start_wahl)
 	g.beginnen()
 	await wait(0.8)
-	ok("nächster Start: direkt «MoveEye testen»", not g.startbild_offen() and gleich(vor).is_empty(), gleich(vor))
+	var fo = root.gui_get_focus_owner()
+	ok("nächster Start: wieder das Startbild, «MoveEye testen» ist vorgewählt (Nr. sim-70)", g.startbild_offen() and fo != null and str(fo.name) == "testen", fo)
+	ok("die vorgewählte Hälfte ist grösser", g.bild._halb[1].size.x > g.bild._halb[0].size.x and g.bild._taste[1].scale.x > g.bild._taste[0].scale.x)
+	await taste(KEY_LEFT)
+	await wait(0.8)
+	ok("Pfeil links: «Gamen» ist gewählt und grösser", str(root.gui_get_focus_owner().name) == "gamen" and g.bild._halb[0].size.x > g.bild._halb[1].size.x, [root.gui_get_focus_owner(), g.bild._wahl, g.bild._soll()])
+	await taste(KEY_RIGHT)
+	var gr: Vector2 = root.get_visible_rect().size
+	var wo := [_haelfte_bei(Vector2(gr.x * 0.05, gr.y * 0.3)), _haelfte_bei(Vector2(gr.x * 0.95, gr.y * 0.3)), _haelfte_bei(Vector2(gr.x * 0.30, gr.y * 0.95)), _haelfte_bei(Vector2(gr.x * 0.70, gr.y * 0.05))]
+	ok("die ganze Hälfte ist Knopf, auch an der schrägen Linie nie beide", wo == ["gamen", "testen", "gamen", "testen"], wo)
+	await taste(KEY_ENTER)
+	await wait(0.5)
+	ok("einmal Enter genügt: «MoveEye testen»", not g.startbild_offen() and main.start_wahl == "testen" and gleich(vor).is_empty(), gleich(vor))
+
+
+func _haelfte_bei(p: Vector2) -> String:
+	"""welche Hälfte hier den Tipp bekommt («» = keine oder beide)"""
+	var l: Array = g.bild._halb.filter(func(b): return b._has_point(b.get_global_transform().affine_inverse() * p))
+	return str(l[0].name) if l.size() == 1 else ""
 
 
 func _gamen() -> void:
@@ -198,7 +216,10 @@ func _gamen() -> void:
 	main.start_wahl = "gamen"
 	g.beginnen()
 	await wait(0.5)
-	ok("nächster Start: direkt in den Spielbereich", main.spielbereich.is_open() and not g.startbild_offen())
+	ok("nächster Start: Startbild, «Gamen» vorgewählt", g.startbild_offen() and str(root.gui_get_focus_owner().name) == "gamen" and not main.spielbereich.is_open())
+	await taste(KEY_ENTER)
+	await wait(0.5)
+	ok("Enter: Spielbereich", main.spielbereich.is_open() and not g.startbild_offen())
 	ok("Spielbereich füllt das Bild", main.mehr.win.get_global_rect().size.is_equal_approx(root.get_visible_rect().size), main.mehr.win.get_global_rect())
 	ok("✕ gross genug für den Finger", main.mehr.win.find_child("schliessen", true, false).size.x >= 44.0)
 	ok("Rahmen weg", sichtbar().is_empty(), sichtbar())
@@ -404,7 +425,7 @@ func _handy() -> void:
 			gut = gut and vr.encloses(b.get_global_rect()) and b.size.y >= 44.0
 			for l in b.find_children("*", "Label", true, false):
 				gut = gut and b.get_global_rect().encloses(l.get_global_rect())
-		ok("Startbild %s: alles im Bild, Text im Knopf" % str(d), gut and g.bild.get_combined_minimum_size().y <= vr.size.y, [g.bild.get_combined_minimum_size(), vr.size])
+		ok("Startbild %s: alles im Bild, Text im Knopf" % str(d), gut and g.bild._taste.all(func(p): return vr.encloses(p.get_global_rect())), [g.bild.get_combined_minimum_size(), vr.size])
 	root.size = Vector2i(390, 844)
 	await druecke("gamen")
 	main.spielbereich.frei_erkunden()

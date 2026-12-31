@@ -102,14 +102,18 @@ func _maus(p: Vector2, button := false) -> void:
 
 
 func _zu_nach(tb) -> Array:
-	"""mouse away: after how many ms the menu is closed, and the limit: 200 ms (a slow machine: 120 ms + 3 of its frames)"""
+	"""mouse away: after how many ms the menu is closed, and the limit: 200 ms (a slow machine: 120 ms + 3 of its frames).
+	Counted in the time of the simulator (the dt of its frames, toolbar.gd counts the same), not on the clock: one hitch of a busy
+	machine (five tests at once, 31.12.2026) made 878 ms out of five frames although the menu closed as soon as it could"""
 	var t0 := Time.get_ticks_msec()
-	var n := 0
+	var n := 1
 	await _maus(Vector2(5, 5))
-	while tb._sub.visible and Time.get_ticks_msec() - t0 < 1500:
+	var s := root.get_process_delta_time()
+	while tb._sub.visible and Time.get_ticks_msec() - t0 < 8000:
 		await process_frame
+		s += root.get_process_delta_time()
 		n += 1
-	var ms := Time.get_ticks_msec() - t0
+	var ms := int(s * 1000.0)
 	return [ms, maxi(200, int(120.0 + 3.0 * float(ms) / float(maxi(n, 1))))]
 
 

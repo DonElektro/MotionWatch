@@ -5621,6 +5621,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `kit_k7_test.gd` – Kapitel 7 ohne Bild, das ganze Tal: die Figur läuft vom Spalt bis zum Rastplatz, macht jede Station (Stufe zu dritt, Trittsteine
 - `kit_k8_bilder.gd` – Bilder und Messung von Kapitel 8, so wie sie ein Spieler sieht (Folgekamera), ohne Grafikkarte unter Xvfb:
 - `kit_k8_daten_test.gd` – Kapitel 8: prüft die Daten der Geschichte (kit_k8_daten.gd) ohne Welt und ohne Bild, wenige Sekunden:
+- `kit_k8_geschichte_test.gd` – CI: --fixed-fps 30
 - `kit_k8_karte.gd` – Kapitel 8: Karte und Zahlen des Tals ohne Bild und ohne Spiel (Sekunden):
 - `kit_k8_szenen_test.gd` – Kapitel 8 ohne Bild: die fünf Action-Szenen (kit_k8_stamm / _rutsche / _maggie / _griffe / _bruecke.gd) im echten Tal. Jede wird
 - `kit_k8_test.gd` – Kapitel 8 ohne Bild, das ganze Tal: die Figur läuft vom Rastplatz bis zur uralten Höhle, macht jede Station, geht beide Spuren
@@ -5705,6 +5706,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `packlisten_test.py` – Test «🎒 Packlisten» im Datentausch (Teil 639zzw) – ohne Kamera, ohne echten USB-Stick:
 - `pad_ps5_test.gd` – Test «PS5-Standard» (Besitzer 29.11.2026, 18:10), ohne Bild, echte Welt, mit dem Controller im Browser (padmap.gd WEB,
 - `pads_test.gd` – Test «Controller und SpaceMouse zusammen» (Nr. sim-45), echte Welt, ohne Bild, ohne Gerät:
+- `padview_bild_test.gd` – Test «Bild für MoveEye ohne Bedienfeld» (Nr. sim-75): mit view.jpg?dock=1 darf keine Fläche aus dem Fenster kopiert werden, die das
 - `pakete_test.py` – Test «📦 Pakete» (Teil 639zzzzzzzzzzzp): zentrale Liste aller optionalen Pakete, «Alle laden» / «Ausgewählte laden».
 - `panorama_test.py` – Test «📸 Panorama / 360°-Foto» (Teil 639zzzzzzzzzzzzzf) – ohne Kamera und ohne Servos: MW_PANO_TEST=1 gibt dem Kopf eine
 - `pdf_einrichten_test.py` – Test «PDF lesen einrichten» (Teil 639zzzzzzzp): pdftotext / poppler-utils für Claude und «Vorlesen».
@@ -5747,10 +5749,12 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `release_skript_test.py` – Test für werkzeuge/release.py (Veröffentlichen nur über das Release-Skript, Besitzer 09.12.2026 17:30) – ohne Netz.
 - `roboter23_test.gd` – CI: --fixed-fps 60
 - `roboter4_test.gd` – Test «Roboter-Labor, 4 Segmente» (Besitzer 22.11.2026 21:33): die zweite Variante neben der mit 8 Segmenten. Ohne Bild.
+- `roboter_autopower_test.gd` – CI: --fixed-fps 120
 - `roboter_fahrzeug_aussehen_bilder.gd` – Bilder von Quad und Mover allein (Aussehen, Besitzer 22.12.2026), ohne Labor: kleine Welt mit Boden und Fels, eigene SubViewport.
 - `roboter_fahrzeug_aussehen_test.gd` – CI: --fixed-fps 60
 - `roboter_fahrzeug_bilder.gd` – Bilder der Fahrzeuge im Roboter-Labor (Quad, Mover; Besitzer 21.12.2026 Nr. 46) und Rechenzeit je Bild - mit Bild (Xvfb), nur
 - `roboter_fahrzeug_hoehle_test.gd` – CI: --fixed-fps 60
+- `roboter_fahrzeug_koennen_test.gd` – CI: --fixed-fps 120
 - `roboter_fahrzeug_steuerung_test.gd` – CI: --fixed-fps 60
 - `roboter_fahrzeug_test.gd` – CI: --fixed-fps 60
 - `roboter_feedback_test.gd` – Test «Feedback im Roboter-Labor» (Besitzer 29.11.2026, roboter_feedback.gd): die eigene Labor-Seite (labor.tscn) mit dem
@@ -5761,7 +5765,8 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `roboter_ki_lernen_test.gd` – Test «Gang-KI lernen» (roboter_ki_lernen.gd, Stufe 3). Ohne Bild. Geprüft:
 - `roboter_klassisch_test.gd` – Test «Roboter-Labor, klassische Laufroboter» (Besitzer 28.11.2026 14:40): Vierbeiner und Sechsbeiner. Ohne Bild.
 - `roboter_kraft_test.gd` – CI: --fixed-fps 120
-- `roboter_menue_test.gd` – Test «Roboter-Labor, Menü» (Besitzer, Fragebogen 28.11.2026 14:49: 5 Reiter statt 9, Gruppen, Suche – nichts entfernt,
+- `roboter_menue_test.gd` – CI: --fixed-fps 120
+- `roboter_pro_strecken_test.gd` – CI: --fixed-fps 120
 - `roboter_pro_test.gd` – CI: --fixed-fps 120
 - `roboter_ring_oeffnen_test.gd` – Test «Roboter-Labor: Ring öffnen» (Besitzer 28.11.2026: «Gerade» brachte den Roboter nicht aus dem Ring, er kämpfte gegen
 - `roboter_robi_aufstehen_test.gd` – CI: --fixed-fps 120
@@ -5770,6 +5775,8 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `roboter_robi_labor_test.gd` – CI: --fixed-fps 120
 - `roboter_robi_suchlauf.gd` – CI: --fixed-fps 120
 - `roboter_robi_test.gd` – CI: --fixed-fps 120
+- `roboter_sechs_klettern_test.gd` – CI: --fixed-fps 120
+- `roboter_segment_koennen_test.gd` – CI: --fixed-fps 120
 - `roboter_steuerung_test.gd` – Test «Roboter-Labor: Steuerung und Körper verschieben» (roboter_steuerung.gd, Besitzer 28.11.2026). Ohne Bild. Geprüft:
 - `roboter_test.gd` – Test «Roboter-Labor» (roboter_labor.gd, roboter_modell.gd, roboter_bewegung.gd): der Segment-Roboter des Besitzers in
 - `roboter_wagen_test.gd` – CI: --fixed-fps 60
@@ -5858,6 +5865,9 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `stand.py` – Zeiten für den «St»: gemessen statt geschätzt (Besitzer 23.12.2026: «Zeiten im St rechnet ein Skript»).
 - `start_hell_test.gd` – CI: --fixed-fps 60
 - `start_sicher_test.py` – Test «Start nach Stromausfall» (Teile 010, 040, 390, 578, 120, 140) – das echte Programm mit eigenem Ordner, eigenem Port und einem
+- `startbild_bilder.gd` – Die zwei Bilder des Startbildschirms «Zwei Welten» (Nr. sim-70), aufgenommen in der Landschaft des Simulators (Bergtal):
+- `startbild_bilder_fertig.py` – Die zwei Aufnahmen von startbild_bilder.gd fertig machen (Nr. sim-70): Schatten etwas heller, die Nacht blau statt schwarz, als WebP
+- `startbild_bilder_hp.py` – Bilder für den Startbildschirm «Zwei Welten» (startbild_bilder.gd, Nr. sim-70) über den HP-Testweg (docs/regeln/Testen_CI.md),
 - `startbilder_test.py` – Test «🏞 Startseite: Bilder» (MoveEye Teil 639zzzzf) – eigene Fotos für die Startseite der Homepage, gegen einen falschen
 - `state_haenger_test.py` – /api/state darf nie hängen (5.23.0, Teile 550 / 020): Funktionen, die /api/state ruft, schreiben ins Protokoll, und
 - `statusbox_test.py` – Status-Anzeige am Pi-Bildschirm und Web-Wächter (Teil 639zzzzzzzs, 145, 550; Besitzer 01.12.2026: «zwei- bis dreimal über den
@@ -6094,7 +6104,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `gamemission.gd` – «Missionen mit Gegenständen» (Gameplay ausfeilen, Punkt 4, Besitzer 31.10.2026): the game goal «🎒 Mission» with the things of
 - `gamemore.gd` – «Gameplay ausfeilen» (alle Punkte gewählt vom Besitzer am 31.10.2026 01:58).
 - `gamen.gd` – Nr. sim-62 (Besitzer 29.12.2026): «Gamen» oder «MoveEye testen». EINE Stelle entscheidet, ob der Rahmen des Simulators
-- `gamen_start.gd` – Nr. sim-62: das Startbild mit den zwei grossen Knöpfen «Gamen» und «MoveEye testen» (gamen.gd öffnet es: startbild()).
+- `gamen_start.gd` – Das Startbild «Zwei Welten» (Nr. sim-70, vorher Nr. sim-62): zwei schräg geteilte Hälften, links Abenteuer mit «Gamen», rechts Technik
 - `gamenacht.gd` – Gameplay ausfeilen, Punkte 5 / 6 / 8 (Besitzer 31.10.2026 01:58) - three rules of the referee, kept by gamemore.gd:
 - `gameplus.gd` – 3D-4.x: four extras of the phone games that also help MoveEye (Besitzer, 29.10.2026). Set up only in the wizard (gamewiz.gd).
 - `gamerules.gd` – 3D-4.x Spielkonzept (Besitzer, 30.10.2026) - the rules around a round, here so game.gd stays small:
@@ -6296,13 +6306,15 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `recorder.gd` – Recording and replay (3D-3.27): an interesting situation (who walked where, how, at which time of day, in which
 - `replay.gd` – Alarm-Rückblick in 3D (3D-3.44): MoveEye sends what its camera saw around an alarm - where its head looked and where in
 - `roboter_anzeige.gd` – Roboter-Labor: Physik-Anzeigen in der 3D-Welt (Besitzer 22.11.2026)
+- `roboter_autopower.gd` – Roboter-Labor «Auto-Power» (Nr. sim-68, 30.12.2026): der Roboter sieht das Gelände vor sich und hilft sich selbst.
 - `roboter_bewegung.gd` – Roboter-Labor: Bewegungen des Segment-Roboters (roboter_modell.gd) - Bein-Rechnung (inverse Kinematik), fertige Posen.
 - `roboter_fahrzeug_anzeige.gd` – Roboter-Labor, Fahrzeuge: Anzeigen in der 3D-Welt (Besitzer 21.12.2026 Nr. 46) - gleiche Schnittstelle wie roboter_anzeige.gd
 - `roboter_fahrzeug_bewegung.gd` – Roboter-Labor: Fahren der Fahrzeuge (roboter_fahrzeug_modell.gd, Besitzer 21.12.2026 Nr. 46). Gleiche Schnittstelle wie die
 - `roboter_fahrzeug_form.gd` – Roboter-Labor: das Aussehen von Quad und Mover (Besitzer 22.12.2026, Stil «Expedition», Vorlage Skizze 2). NUR BILD: Masse,
 - `roboter_fahrzeug_gelaende.gd` – Roboter-Labor: Gelände für die Fahrzeuge (Besitzer 21.12.2026 Nr. 46: «Schlamm, Schnee, Fels, Hang», Hang mit einstellbarer
 - `roboter_fahrzeug_modell.gd` – Roboter-Labor: Fahrzeuge mit Rädern (Besitzer 21.12.2026, Nr. 46): «Quad» (4 Räder, jedes Rad einzeln an einer Schwinge mit
-- `roboter_fahrzeug_seiten.gd` – Roboter-Labor: das Bedienfeld der Fahrzeuge (Quad, Mover; Besitzer 21.12.2026 Nr. 46). Gleiche Reiter und aufklappbare
+- `roboter_fahrzeug_seiten.gd` – Roboter-Labor: das Bedienfeld der Fahrzeuge (Quad, Mover; Besitzer 21.12.2026 Nr. 46). Gleiche Seiten wie bei
+- `roboter_fahrzeug_sprung.gd` – Roboter-Labor, Quad und Mover: Turbo und Sprung im Power-Mode (Nr. sim-68, 30.12.2026).
 - `roboter_fahrzeug_wagen.gd` – Roboter-Labor: der «Wanderwagen» (Besitzer 22.12.2026, Schritt 1 von 2): motorisierter Gepäckwagen mit 2 Rädern (Ø 50 cm,
 - `roboter_fahrzeug_wagen_bewegung.gd` – Roboter-Labor, Wanderwagen (Besitzer 22.12.2026): der Fahrbefehl geht an die FIGUR (gehen, stehen, abbiegen), nicht an die
 - `roboter_fahrzeug_wagen_seiten.gd` – Roboter-Labor: das Bedienfeld des Wanderwagens (Besitzer 22.12.2026, Schritt 1) - gleiche fünf Reiter und aufklappbare Gruppen
@@ -6315,6 +6327,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `roboter_klassisch_modell.gd` – Roboter-Labor, klassische Laufroboter (Besitzer 28.11.2026, Fragebogen 14:40): «Vierbeiner» (ein Körper, 4 Beine, wie
 - `roboter_labor.gd` – «Roboter-Labor» (Besitzer 22.11.2026, Fragebogen 15:36–15:40): eine eigene kleine 3D-Welt für den Segment-Roboter des
 - `roboter_masse.gd` – Roboter-Labor, Grösse 2× und 4× (Nr. sim-67, 29.12.2026): der Stellvertreter des Modells für die Steuerungen (Bewegung,
+- `roboter_menue.gd` – Roboter-Labor: das Menü als Seiten (Nr. sim-69, Besitzer 30.12.2026: «vereinfacht, klein, Optionen nur, wenn sie gebraucht werden»).
 - `roboter_modell.gd` – Roboter-Labor (Besitzer 22.11.2026, Fragebogen 15:36–15:40): der Segment-Roboter des Besitzers als Physik-Modell.
 - `roboter_pro_arm.gd` – Roboter-Labor «Vierbeiner Pro»: der Kamera-Arm (Besitzer 23.12.2026). 3 Antriebe (ay schwenken, ah heben, ak knicken); die Kamera
 - `roboter_pro_bewegung.gd` – Roboter-Labor «Vierbeiner Pro»: Bein-Rechnung, Füsse, Gangarten, Rückenlage (roboter_pro_modell.gd, Besitzer 23.12.2026).
@@ -6331,6 +6344,8 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `roboter_robi_masse.gd` – Roboter-Labor «Robi», Grösse 2 × und 4 × (Nr. sim-67 / robi-1): der Stellvertreter des Modells für Gleichgewicht, Gang, Aufstehen und
 - `roboter_robi_modell.gd` – Roboter-Labor «Robi» (Besitzer 29.12.2026, freigegeben, Nr. robi-1): ein Zweibeiner, 1.8 m gross, 26 Antriebe, aufrecht im
 - `roboter_robi_seiten.gd` – Roboter-Labor «Robi» (Nr. robi-1): was im Labor nur für ihn gilt - Aufbau (bauen), Bedienfeld-Gruppen, Tasten und Controller
+- `roboter_sechs_klettern.gd` – Roboter-Labor «Sechsbeiner»: im Power-Mode steile Felsen hinauf (Nr. sim-68, 30.12.2026). Kein Takt wie beim Gehen, sondern Tritt
+- `roboter_segment_koennen.gd` – Roboter-Labor: das Können der Segment-Roboter (Nr. sim-68), gemessen am 8-Segmenter. Alles nur mit den Antrieben.
 - `roboter_start.gd` – Roboter-Labor direkt öffnen (Kachel «🤖 Roboter-Labor» der Homepage, Besitzer 22.11.2026): Startoption --roboter, im
 - `roboter_steuerung.gd` – Roboter-Labor: Steuerung (Besitzer 23.11.2026, freigegeben 28.11.2026) - Tastatur, Controller (Godot-Joypad) und Maus.
 - `roboter_stick.gd` – Virtueller Stick fürs Roboter-Labor (Besitzer 28.11.2026 14:47): eine Komponente, mehrfach nutzbar (untere Leiste, Seite

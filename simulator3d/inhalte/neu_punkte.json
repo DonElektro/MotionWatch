@@ -1,6 +1,40 @@
 {
- "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0 bis 3.154.0: zum Korrekturlesen.",
+ "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0 bis 3.155.0: zum Korrekturlesen.",
  "sim": {
+  "3.155.0": {
+   "punkte": [
+    {
+     "id": "labor2",
+     "ziel": {
+      "sim_aktion": {
+       "action": "roboter",
+       "do": "open"
+      }
+     },
+     "name": {
+      "de": "Roboter-Labor 2 und neuer Start",
+      "en": "Robot lab 2 and new start",
+      "fr": "Labo de robots 2 et nouvel accueil",
+      "it": "Laboratorio dei robot 2 e nuovo avvio",
+      "rm": "Labor da robots 2 e nov cumenzament"
+     },
+     "text": {
+      "de": "Roboter-Labor: Mit Auto-Power gehen die Roboter selbst um Hindernisse herum oder springen und klettern darüber. Der Sechsbeiner klettert steile Felsen, Quad und Mover haben Turbo und Sprung. Das Menü im Labor ist aufgeräumt. Neuer Startbildschirm mit zwei Welten: Abenteuer und Technik. Im Bild für MoveEye ist das Bedienfeld nicht mehr zu sehen.",
+      "fr": "Labo de robots : avec Auto-Power, les robots contournent eux-mêmes les obstacles, ou les franchissent en sautant ou en grimpant. Le robot à six pattes grimpe des rochers raides, le quad et le Mover ont un turbo et un saut. Le menu du labo est rangé. Nouvel écran d'accueil avec deux mondes : aventure et technique. Le panneau de commande n'apparaît plus dans l'image pour MoveEye.",
+      "it": "Laboratorio dei robot: con Auto-Power i robot aggirano da soli gli ostacoli oppure li superano saltando o arrampicandosi. Il robot a sei zampe scala rocce ripide, quad e Mover hanno turbo e salto. Il menu del laboratorio è riordinato. Nuova schermata iniziale con due mondi: avventura e tecnica. Il pannello di comando non compare più nell'immagine per MoveEye.",
+      "rm": "Labor da robots: cun Auto-Power van ils robots sezs enturn ils obstachels u siglian e raivan sur els vi. Il robot cun sis chommas raiva sin grippa stippa, quad e Mover han turbo e sigl. Il menu dal labor è ruma. Nov maletg d'avrir cun dus munds: aventura e tecnica. Il panel da commando n'è betg pli visibel en il maletg per MoveEye.",
+      "en": "Robot lab: with Auto-Power the robots walk around obstacles by themselves, or jump and climb over them. The six-legged robot climbs steep rock, quad and Mover have a turbo and a jump. The lab menu is tidied up. New start screen with two worlds: adventure and technology. The control panel no longer appears in the picture for MoveEye."
+     },
+     "link": {
+      "de": "Zum Roboter-Labor ›",
+      "en": "To the robot lab ›",
+      "fr": "Vers le labo de robots ›",
+      "it": "Al laboratorio dei robot ›",
+      "rm": "Tar il labor da robots ›"
+     }
+    }
+   ]
+  },
   "3.154.0": {
    "punkte": [
     {

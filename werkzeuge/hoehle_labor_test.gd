@@ -366,7 +366,7 @@ func _run() -> void:
 	hl.test_touch = 0
 	await wait(0.2)
 	hl.control({"do": "fahren", "v": 1.0, "r": 0.0})
-	await wait(6.0)
+	await _schritte(720)                                 # 6 s Physik, unabhängig vom Tempo des Rechners
 	var weg := Vector2(hl.robo.model.com().x - start.x, hl.robo.model.com().z - start.z).length()
 	print("  in der Halle gefahren: %.2f m, %s" % [weg, hl.robo.info()])
 	ok("Roboter fährt in der Halle (%.2f m)" % weg, weg > 0.05)
@@ -380,7 +380,7 @@ func _run() -> void:
 	var g1: float = await _gang_strecke(hl, 12.0, 0.0, 240)
 	hl.control({"do": "tempo", "f": 10.0, "speichern": false})
 	ok("im Gang: mit 10 × viel weiter als mit 1 × (%.2f / %.2f m)" % [g10, g1], g1 > 0.0 and g10 > g1 * 3.0)
-	var gs: float = await _gang_strecke(hl, 12.0, 0.6, 600)
+	var gs: float = await _gang_strecke(hl, 12.0, 0.6, 1800)      # lang genug bis an oder nahe an die Wand (in 600 Schritten kam er je nach Start nur 0.1 bis 0.9 m weit)
 	var gl: Vector3 = hl.lokal(hl.robo.model.com())
 	ok("schräg im Gang: fährt %.2f m, nicht durch die Wand (a %.2f, b %.2f)" % [gs, gl.x, gl.z], gs > 0.5 and absf(gl.z) < HL.OEFF_B * 0.5)
 	hl.robo.versetzen(Transform3D(hl.robo.start_xf.basis, hl.W(HL.GANG_L - 0.6, 0.0, 0.0)))
@@ -411,7 +411,7 @@ func _run() -> void:
 	hl.robo.versetzen(Transform3D(hl.robo.start_xf.basis, aw))
 	await wait(0.5)
 	var s2: Vector3 = hl.robo.model.com()
-	await wait(6.0)
+	await _schritte(720)
 	var e2: Vector3 = hl.robo.model.com()
 	var tv: Vector3 = b.V(e2)
 	var gh := Bt.H(tv.x, tv.z)

@@ -201,7 +201,7 @@ func seite_tempo(gt: VBoxContainer) -> void:
 	for e in [["tempo", "Tempo", "m/s", 0.05], ["hoehe", "Körperhöhe über dem Boden", "m", 0.01], ["spreiz", "Füsse seitlich", "m", 0.01],
 			["schritt_laenge", "Schrittlänge", "m", 0.01], ["schritt_hoehe", "Schritthöhe", "m", 0.01]]:
 		var k: String = e[0]
-		lab._slider(gt, T.t(e[1]), BEREICH[k][0], BEREICH[k][1], e[3], float(bew.get(k)), e[2], func(x: float):
+		_w[k] = lab._slider(gt, T.t(e[1]), BEREICH[k][0], BEREICH[k][1], e[3], float(bew.get(k)), e[2], func(x: float):
 			bew.set(k, x)
 			if bew.mode == "" and lab.last_pose == "stehen" and k in ["hoehe", "spreiz"]:
 				lab.apply_pose("stehen")

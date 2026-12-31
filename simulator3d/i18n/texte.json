@@ -3611,456 +3611,6 @@
   "it": "? mancato",
   "rm": "? surveis"
  },
- "Anzeigen beim Gamen": {
-  "en": "Displays while playing",
-  "fr": "Affichages pendant le jeu",
-  "it": "Indicazioni durante il gioco",
-  "rm": "Indicaziuns durant il gieu"
- },
- "Automatisch: nur wenn nötig, zum Beispiel bei einem neuen Ziel oder wenn du stehen bleibst. Untertitel und Warnungen bleiben immer.": {
-  "en": "Automatic: only when needed, for example with a new goal or when you stand still. Subtitles and warnings always stay.",
-  "fr": "Automatique : seulement si nécessaire, par exemple pour un nouveau but ou quand tu t’arrêtes. Les sous-titres et les alertes restent toujours.",
-  "it": "Automatico: solo se serve, per esempio con una nuova meta o quando ti fermi. Sottotitoli e avvisi restano sempre.",
-  "rm": "Automatic: mo sche necessari, per exempel tar ina nova finamira u sche ti ta fermas. Sutitels ed avertiments restan adina."
- },
- "Autostart": {
-  "en": "Autostart",
-  "fr": "Démarrage auto",
-  "it": "Avvio automatico",
-  "rm": "Avviament automatic"
- },
- "Beendet das Spiel und zeigt den ganzen Simulator.": {
-  "en": "Ends the game and shows the whole simulator.",
-  "fr": "Termine le jeu et affiche tout le simulateur.",
-  "it": "Termina il gioco e mostra tutto il simulatore.",
-  "rm": "Terminescha il gieu e mussa l’entir simulatur."
- },
- "Beim Spielen ist nur das Spiel im Bild.": {
-  "en": "While playing, only the game is on screen.",
-  "fr": "Pendant le jeu, seul le jeu est à l’écran.",
-  "it": "Mentre giochi, sullo schermo c’è solo il gioco.",
-  "rm": "Durant giugar è mo il gieu en il maletg."
- },
- "Besuch, der von allein kommt: wie oft, wer und wann.": {
-  "en": "Visits that come by themselves: how often, who and when.",
-  "fr": "Des visites qui viennent toutes seules : à quelle fréquence, qui et quand.",
-  "it": "Visite che arrivano da sole: quanto spesso, chi e quando.",
-  "rm": "Visitas che vegnan da sasez: quant savens, tgi e cura."
- },
- "Bewegung reduzieren": {
-  "en": "Reduce motion",
-  "fr": "Réduire les animations",
-  "it": "Ridurre il movimento",
-  "rm": "Reducir il moviment"
- },
- "Bewegungsmelder": {
-  "en": "Motion detector",
-  "fr": "Détecteur de mouvement",
-  "it": "Rilevatore di movimento",
-  "rm": "Detectur da moviment"
- },
- "Blinki im Rundgang zeigen": {
-  "en": "Show Blinki in the tour",
-  "fr": "Afficher Blinki dans la visite",
-  "it": "Mostra Blinki nel tour",
-  "rm": "Mussar Blinki en il gir"
- },
- "Das Spiel endet zuerst, dein Stand bleibt gespeichert. Danach wählst du, wer spielt.": {
-  "en": "The game ends first, your progress stays saved. Then you choose who plays.",
-  "fr": "Le jeu s’arrête d’abord, ta progression reste enregistrée. Ensuite, tu choisis qui joue.",
-  "it": "Prima il gioco finisce, i tuoi progressi restano salvati. Poi scegli chi gioca.",
-  "rm": "L’emprim finescha il gieu, tes stadi resta memorisà. Suenter tschernas ti tgi che gioga."
- },
- "Der Simulator merkt sich die Wahl. Wechseln geht jederzeit in der Pause oder im Menü.": {
-  "en": "The simulator remembers your choice. You can switch at any time in the pause or in the menu.",
-  "fr": "Le simulateur retient ton choix. Tu peux changer à tout moment dans la pause ou dans le menu.",
-  "it": "Il simulatore ricorda la scelta. Puoi cambiare in ogni momento nella pausa o nel menu.",
-  "rm": "Il simulatur sa regorda da la tscherna. Midar pos ti da tut temp en la pausa u en il menu."
- },
- "Der Simulator mit Bedienfeld, Kameras und Messungen.": {
-  "en": "The simulator with control panel, cameras and measurements.",
-  "fr": "Le simulateur avec panneau de commande, caméras et mesures.",
-  "it": "Il simulatore con pannello di controllo, telecamere e misurazioni.",
-  "rm": "Il simulatur cun panel da controlla, cameras e mesiraziuns."
- },
- "Die Menüs": {
-  "en": "The menus",
-  "fr": "Les menus",
-  "it": "I menu",
-  "rm": "Ils menus"
- },
- "Die Runde läuft weiter.": {
-  "en": "The round keeps running.",
-  "fr": "La manche continue.",
-  "it": "Il turno continua.",
-  "rm": "La runda cuntinuescha."
- },
- "Dieb, Einbruch, Paket und andere Besuche, die von Anfang bis Ende ablaufen.": {
-  "en": "Thief, break-in, parcel and other visits that run from beginning to end.",
-  "fr": "Voleur, cambriolage, colis et autres visites qui se déroulent du début à la fin.",
-  "it": "Ladro, furto, pacco e altre visite che si svolgono dall'inizio alla fine.",
-  "rm": "Lader, enguladitsch, pachet ed autras visitas che sa splegan dal cumenzament fin a la fin."
- },
- "Diebstahlschutz": {
-  "en": "Theft protection",
-  "fr": "Protection antivol",
-  "it": "Protezione antifurto",
-  "rm": "Protecziun cunter enguladitsch"
- },
- "Ein": {
-  "en": "On",
-  "fr": "Activé",
-  "it": "Acceso",
-  "rm": "Activà"
- },
- "Einbruch": {
-  "en": "Break-in",
-  "fr": "Cambriolage",
-  "it": "Furto con scasso",
-  "rm": "Enguladitsch"
- },
- "Einzelne Menschen": {
-  "en": "Single people",
-  "fr": "Personnes seules",
-  "it": "Persone singole",
-  "rm": "Persunas singulas"
- },
- "Empfindlichkeit beim Umschauen": {
-  "en": "Sensitivity when looking around",
-  "fr": "Sensibilité du regard",
-  "it": "Sensibilità nel guardarsi intorno",
-  "rm": "Sensibladad cun guardar enturn"
- },
- "Erschwerte Sicht": {
-  "en": "Difficult view",
-  "fr": "Vue difficile",
-  "it": "Vista difficile",
-  "rm": "Vista difficila"
- },
- "Fenster des Simulators zeigen": {
-  "en": "Show the windows of the simulator",
-  "fr": "Afficher les fenêtres du simulateur",
-  "it": "Mostra le finestre del simulatore",
-  "rm": "Mussar las fanestras dal simulatur"
- },
- "Folge mir": {
-  "en": "Follow me",
-  "fr": "Suis-moi",
-  "it": "Seguimi",
-  "rm": "Suonda mai"
- },
- "Für diesen Ort gibt es keine Karte.": {
-  "en": "There is no map of this place.",
-  "fr": "Il n’y a pas de carte de ce lieu.",
-  "it": "Non c’è una mappa di questo luogo.",
-  "rm": "Per quest lieu na datti nagina charta."
- },
- "Für den Finger: grössere Schrift und Zeilen, breiter Balken, Listen durch Wischen schieben.": {
-  "en": "For your finger: larger text and rows, wide scroll bar, move lists by swiping.",
-  "fr": "Pour le doigt : texte et lignes plus grands, barre large, listes à faire glisser.",
-  "it": "Per il dito: testo e righe più grandi, barra larga, elenchi da scorrere.",
-  "rm": "Per il det: scrittira e lingias pli grondas, trav larga, glistas per stritgar."
- },
- "Gamen": {
-  "en": "Play",
-  "fr": "Jouer",
-  "it": "Gioca",
-  "rm": "Giugar"
- },
- "Geräusche": {
-  "en": "Sounds",
-  "fr": "Bruits",
-  "it": "Rumori",
-  "rm": "Ramurs"
- },
- "Geschichten, Entdecken und Frei erkunden. Nur das Spiel, ohne Menüs am Rand.": {
-  "en": "Stories, discovering and free exploring. Just the game, no menus at the edge.",
-  "fr": "Histoires, découvertes et exploration libre. Rien que le jeu, sans menus sur les bords.",
-  "it": "Storie, scoperte ed esplorazione libera. Solo il gioco, senza menu ai bordi.",
-  "rm": "Istorgias, scuvrir ed explorar libramain. Mo il gieu, senza menus a l’ur."
- },
- "Gilt beim «Gamen». Unter «MoveEye testen» siehst du immer alle Anzeigen.": {
-  "en": "Applies to “Gaming”. Under “Test MoveEye” you always see all displays.",
-  "fr": "Vaut pour « Jouer ». Sous « Tester MoveEye », tu vois toujours tous les affichages.",
-  "it": "Vale per «Giocare». In «Provare MoveEye» vedi sempre tutti gli indicatori.",
-  "rm": "Vala per «Giugar». Sut «Testar MoveEye» vesas ti adina tut las indicaziuns."
- },
- "Gruppen": {
-  "en": "Groups",
-  "fr": "Groupes",
-  "it": "Gruppi",
-  "rm": "Gruppas"
- },
- "Haustiere": {
-  "en": "Pets and farm",
-  "fr": "Animaux domestiques",
-  "it": "Animali domestici",
-  "rm": "Animals da chasa"
- },
- "Hier gibt es keine Karte.": {
-  "en": "There is no map here.",
-  "fr": "Ici, il n’y a pas de carte.",
-  "it": "Qui non c’è nessuna mappa.",
-  "rm": "Qua na datti nagina charta."
- },
- "Hier ohne Spielstand": {
-  "en": "No save slot here",
-  "fr": "Pas de sauvegarde ici",
-  "it": "Qui niente salvataggi",
-  "rm": "Qua senza stadi da gieu"
- },
- "Hund und Pferd": {
-  "en": "Dog and horse",
-  "fr": "Chien et cheval",
-  "it": "Cane e cavallo",
-  "rm": "Chaun e chaval"
- },
- "Im «Schnellzugriff»: Szene, Tageszeit, Wetter, Besuch, Gegenstände, echter Ort und Aufstellen – ein Klick, oder ein kleines Menü direkt an der Kachel.": {
-  "en": "In «Quick access»: scene, time of day, weather, visit, things, real place and set up – one click, or a small menu right at the tile.",
-  "fr": "Dans l’«Accès rapide» : scène, heure du jour, météo, visite, objets, vrai lieu et installer – un clic, ou un petit menu directement sur la tuile.",
-  "it": "Nell’«Accesso rapido»: scena, ora del giorno, meteo, visita, oggetti, luogo reale e installare – un clic, o un piccolo menu direttamente sul riquadro.",
-  "rm": "En l’«Access rapid»: scena, temp dal di, aura, visita, objects, lieu vair e montar – in clic, u in pitschen menu directamain tar la platta."
- },
- "Immer": {
-  "en": "Always",
-  "fr": "Toujours",
-  "it": "Sempre",
-  "rm": "Adina"
- },
- "In der Hütte gibt es keine Karte.": {
-  "en": "There is no map inside the hut.",
-  "fr": "Dans la cabane, il n’y a pas de carte.",
-  "it": "Nella capanna non c’è nessuna mappa.",
-  "rm": "En la chamona na datti nagina charta."
- },
- "Jede Zeile öffnet ihr Menü als eigene Seite. «‹ Zurück» führt wieder hierher. Die erste Zeile ist der «Schnellzugriff»: Kacheln für das, was man oft braucht.": {
-  "en": "Each row opens its menu as a page of its own. «‹ Back» brings you back here. The first row is «Quick access»: tiles for what you need often.",
-  "fr": "Chaque ligne ouvre son menu sur sa propre page. «‹ Retour» ramène ici. La première ligne est l’«Accès rapide» : des tuiles pour ce dont on a souvent besoin.",
-  "it": "Ogni riga apre il suo menu come pagina propria. «‹ Indietro» riporta qui. La prima riga è l’«Accesso rapido»: riquadri per ciò che serve spesso.",
-  "rm": "Mintga lingia avra ses menu sco atgna pagina. «‹ Enavos» maina puspè qua. L’emprima lingia è l’«Access rapid»: plattas per quai ch’ins dovra savens."
- },
- "Karte, Livebild": {
-  "en": "Map, live picture",
-  "fr": "Carte, image en direct",
-  "it": "Mappa, immagine dal vivo",
-  "rm": "Charta, maletg live"
- },
- "Kraft, Hunger, Durst und Kälte wie in echt": {
-  "en": "Strength, hunger, thirst and cold as in real life",
-  "fr": "Force, faim, soif et froid comme en vrai",
-  "it": "Forza, fame, sete e freddo come nella realtà",
-  "rm": "Forza, fom, said e fraid sco en realitad"
- },
- "LED und Tasten": {
-  "en": "LED and buttons",
-  "fr": "LED et boutons",
-  "it": "LED e tasti",
-  "rm": "LED e buttuns"
- },
- "Letzter Speicherpunkt: %s": {
-  "en": "Last save point: %s",
-  "fr": "Dernier point de sauvegarde : %s",
-  "it": "Ultimo punto di salvataggio: %s",
-  "rm": "Ultim punct da memorisaziun: %s"
- },
- "Mehr %s": {
-  "en": "More: %s",
-  "fr": "Plus : %s",
-  "it": "Altro: %s",
-  "rm": "Dapli: %s"
- },
- "Menü-Klicks": {
-  "en": "Menu clicks",
-  "fr": "Clics du menu",
-  "it": "Clic del menu",
-  "rm": "Clics dal menu"
- },
- "MoveEye misst: %s": {
-  "en": "MoveEye is measuring: %s",
-  "fr": "MoveEye mesure : %s",
-  "it": "MoveEye misura: %s",
-  "rm": "MoveEye mesira: %s"
- },
- "MoveEye testen": {
-  "en": "Test MoveEye",
-  "fr": "Tester MoveEye",
-  "it": "Prova MoveEye",
-  "rm": "Testar MoveEye"
- },
- "N": {
-  "en": "N",
-  "fr": "N",
-  "it": "N",
-  "rm": "N"
- },
- "Nur das Spiel, ohne Bedienfeld und Fenster. Zurück: im Spielbereich ✕, dann «MoveEye testen».": {
-  "en": "Just the game, without control panel and windows. Back: ✕ on the play screen, then «Test MoveEye».",
-  "fr": "Rien que le jeu, sans panneau de commande ni fenêtres. Retour : ✕ dans l’espace de jeu, puis «Tester MoveEye».",
-  "it": "Solo il gioco, senza pannello di controllo e finestre. Indietro: ✕ nell’area di gioco, poi «Prova MoveEye».",
-  "rm": "Mo il gieu, senza panel da controlla e fanestras. Enavos: ✕ en il champ da gieu, lura «Testar MoveEye»."
- },
- "Näher": {
-  "en": "Closer",
-  "fr": "Plus près",
-  "it": "Più vicino",
-  "rm": "Pli datiers"
- },
- "Optionen": {
-  "en": "Options",
-  "fr": "Options",
-  "it": "Opzioni",
-  "rm": "Opziuns"
- },
- "Ort auf der Karte": {
-  "en": "Place on the map",
-  "fr": "Lieu sur la carte",
-  "it": "Luogo sulla mappa",
-  "rm": "Lieu sin la charta"
- },
- "Platz-Foto": {
-  "en": "Place photo",
-  "fr": "Photo du lieu",
-  "it": "Foto del posto",
-  "rm": "Foto da la plazza"
- },
- "Schnellzugriff": {
-  "en": "Quick access",
-  "fr": "Accès rapide",
-  "it": "Accesso rapido",
-  "rm": "Access rapid"
- },
- "SpaceMouse": {
-  "en": "SpaceMouse",
-  "fr": "SpaceMouse",
-  "it": "SpaceMouse",
-  "rm": "SpaceMouse"
- },
- "Speichern und zur Auswahl": {
-  "en": "Save and go to the selection",
-  "fr": "Enregistrer et choisir",
-  "it": "Salva e vai alla scelta",
-  "rm": "Memorisar ed ir a la tscherna"
- },
- "Startet in": {
-  "en": "Starts in",
-  "fr": "Démarre dans",
-  "it": "Si avvia in",
-  "rm": "Cumenza en"
- },
- "Sticks tauschen": {
-  "en": "Swap sticks",
-  "fr": "Inverser les sticks",
-  "it": "Scambia gli stick",
-  "rm": "Sbarattar ils sticks"
- },
- "Stimme (Piper)": {
-  "en": "Voice (Piper)",
-  "fr": "Voix (Piper)",
-  "it": "Voce (Piper)",
-  "rm": "Vusch (Piper)"
- },
- "Tarnung und Diebe": {
-  "en": "Camouflage and thieves",
-  "fr": "Camouflage et voleurs",
-  "it": "Mimetismo e ladri",
-  "rm": "Camuflascha e laders"
- },
- "Tipps & Rundgänge": {
-  "en": "Tips & tours",
-  "fr": "Conseils & visites guidées",
-  "it": "Consigli & visite guidate",
-  "rm": "Tips & gir guidads"
- },
- "Tunnel": {
-  "en": "Tunnel",
-  "fr": "Tunnel",
-  "it": "Tunnel",
-  "rm": "Tunnel"
- },
- "Ultra": {
-  "en": "Ultra",
-  "fr": "Ultra",
-  "it": "Ultra",
-  "rm": "Ultra"
- },
- "Unter der Erde hilft keine Karte.": {
-  "en": "Underground, no map helps.",
-  "fr": "Sous terre, aucune carte n’aide.",
-  "it": "Sotto terra nessuna mappa aiuta.",
-  "rm": "Sut terra na gida nagina charta."
- },
- "Vibration": {
-  "en": "Vibration",
-  "fr": "Vibration",
-  "it": "Vibrazione",
-  "rm": "Vibraziun"
- },
- "Vögel, Kleintiere": {
-  "en": "Birds, small animals",
-  "fr": "Oiseaux, petits animaux",
-  "it": "Uccelli, piccoli animali",
-  "rm": "Utschels, pitschens animals"
- },
- "Was möchtest du machen?": {
-  "en": "What would you like to do?",
-  "fr": "Que veux-tu faire ?",
-  "it": "Che cosa vuoi fare?",
-  "rm": "Tge vuls far?"
- },
- "Weiter weg": {
-  "en": "Farther away",
-  "fr": "Plus loin",
-  "it": "Più lontano",
-  "rm": "Pli lontan"
- },
- "Weitwinkel": {
-  "en": "Wide angle",
-  "fr": "Grand-angle",
-  "it": "Grandangolo",
-  "rm": "Grond angul"
- },
- "Wie das System": {
-  "en": "Like the system",
-  "fr": "Comme le système",
-  "it": "Come il sistema",
-  "rm": "Sco il sistem"
- },
- "Wolken, Nebel, Schnee": {
-  "en": "Clouds, fog, snow",
-  "fr": "Nuages, brouillard, neige",
-  "it": "Nuvole, nebbia, neve",
-  "rm": "Nivels, tschajera, naiv"
- },
- "Ziel, Kompass und Zusätze im Spiel. «Automatisch» zeigt sie nur, wenn du sie brauchst.": {
-  "en": "Goal, compass and extras in the game. «Automatic» shows them only when you need them.",
-  "fr": "But, boussole et compléments dans le jeu. «Automatique» ne les montre que si tu en as besoin.",
-  "it": "Obiettivo, bussola ed extra nel gioco. «Automatico» li mostra solo quando ti servono.",
-  "rm": "Finamira, cumpass ed extras en il gieu. «Automatic» als mussa mo sche ti als dovras."
- },
- "Ziel, Kompass und mehr": {
-  "en": "Goal, compass and more",
-  "fr": "But, boussole et plus",
-  "it": "Meta, bussola e altro",
-  "rm": "Finamira, cumpass e dapli"
- },
- "Zu mir": {
-  "en": "To me",
-  "fr": "Vers moi",
-  "it": "Da me",
-  "rm": "Tar mai"
- },
- "Zu «Gamen»": {
-  "en": "Go to “Gaming”",
-  "fr": "Vers « Jouer »",
-  "it": "Vai a «Giocare»",
-  "rm": "Tar «Giugar»"
- },
- "Zu «MoveEye testen»": {
-  "en": "Go to “Test MoveEye”",
-  "fr": "Vers « Tester MoveEye »",
-  "it": "Vai a «Provare MoveEye»",
-  "rm": "Tar «Testar MoveEye»"
- },
  "[LB]": {
   "en": "[LB]",
   "fr": "[LB]",
@@ -4339,6 +3889,12 @@
   "fr": "usure de la carte (autodiagnostic) ; faire une sauvegarde, garder une carte de rechange.",
   "it": "usura della scheda (autodiagnosi); fare un backup, tenere una scheda di ricambio.",
   "rm": "consum da la carta (autodiagnosa); far ina copia, tegnair ina carta da reserva."
+ },
+ "Absatz, kein Umweg": {
+  "en": "Ledge, no way round",
+  "fr": "Marche, sans détour",
+  "it": "Gradino, nessuna deviazione",
+  "rm": "Stgalim, nagina sviada"
  },
  "Abschnitt": {
   "en": "Part",
@@ -6878,6 +6434,12 @@
   "it": "Vista: zona morta",
   "rm": "Vista: zona morta"
  },
+ "Ansichten, Kamerabild, Info, Bedienfeld und Steuerung": {
+  "en": "Views, camera picture, info, panel and controls",
+  "fr": "Vues, image de la caméra, info, panneau et commandes",
+  "it": "Viste, immagine della camera, info, pannello e comandi",
+  "rm": "Vistas, maletg da la camera, info, panel e manaschament"
+ },
  "Anteil Kinder unter den Menschen, die von selbst kommen": {
   "en": "Share of children among the people who come by themselves",
   "fr": "Part d’enfants parmi les personnes qui viennent d’elles-mêmes",
@@ -6961,6 +6523,12 @@
   "fr": "Affichages",
   "it": "Indicatori",
   "rm": "Indicaziuns"
+ },
+ "Anzeigen beim Gamen": {
+  "en": "Displays while playing",
+  "fr": "Affichages pendant le jeu",
+  "it": "Indicazioni durante il gioco",
+  "rm": "Indicaziuns durant il gieu"
  },
  "Anzünden": {
   "en": "Light",
@@ -8066,6 +7634,24 @@
   "it": "Auto parcheggia (parcheggio)",
   "rm": "Auto parca (parcadi)"
  },
+ "Auto-Power": {
+  "en": "Auto power",
+  "fr": "Auto Power",
+  "it": "Auto Power",
+  "rm": "Auto-Power"
+ },
+ "Auto-Power ausprobieren": {
+  "en": "Try auto power",
+  "fr": "Essayer Auto Power",
+  "it": "Provare Auto Power",
+  "rm": "Empruvar Auto-Power"
+ },
+ "Auto-Power ausprobieren: hier hinstellen, dann vorwärts fahren.": {
+  "en": "Try auto power: put it here, then drive forward.",
+  "fr": "Essayer Auto Power : place-le ici, puis avance.",
+  "it": "Prova Auto Power: mettilo qui, poi vai avanti.",
+  "rm": "Empruvar Auto-Power: al metter qua, alura ir enavant."
+ },
  "Autologon wird geladen …": {
   "en": "Loading Autologon …",
   "fr": "Chargement d’Autologon …",
@@ -8144,6 +7730,12 @@
   "it": "Automaticamente più leggero se il PC è troppo lento",
   "rm": "Automaticamain pli lev, sch’il PC è memia plaun"
  },
+ "Automatisch: nur wenn nötig, zum Beispiel bei einem neuen Ziel oder wenn du stehen bleibst. Untertitel und Warnungen bleiben immer.": {
+  "en": "Automatic: only when needed, for example with a new goal or when you stand still. Subtitles and warnings always stay.",
+  "fr": "Automatique : seulement si nécessaire, par exemple pour un nouveau but ou quand tu t’arrêtes. Les sous-titres et les alertes restent toujours.",
+  "it": "Automatico: solo se serve, per esempio con una nuova meta o quando ti fermi. Sottotitoli e avvisi restano sempre.",
+  "rm": "Automatic: mo sche necessari, per exempel tar ina nova finamira u sche ti ta fermas. Sutitels ed avertiments restan adina."
+ },
  "automatisch: wenige Bilder pro Sekunde beim Start": {
   "en": "automatic: few frames per second at the start",
   "fr": "automatique : peu d’images par seconde au démarrage",
@@ -8173,6 +7765,12 @@
   "fr": "Voitures, gens, camionnettes",
   "it": "Auto, persone, furgoni",
   "rm": "Autos, glieud, camiunets"
+ },
+ "Autostart": {
+  "en": "Autostart",
+  "fr": "Démarrage auto",
+  "it": "Avvio automatico",
+  "rm": "Avviament automatic"
  },
  "Autostart: ": {
   "en": "Autostart: ",
@@ -8673,6 +8271,12 @@
   "it": "Termina, menu",
   "rm": "Finir, menu"
  },
+ "Beendet das Spiel und zeigt den ganzen Simulator.": {
+  "en": "Ends the game and shows the whole simulator.",
+  "fr": "Termine le jeu et affiche tout le simulateur.",
+  "it": "Termina il gioco e mostra tutto il simulatore.",
+  "rm": "Terminescha il gieu e mussa l’entir simulatur."
+ },
  "Beerenstrauch": {
   "en": "Berry bush",
   "fr": "Buisson de baies",
@@ -9016,6 +8620,12 @@
   "it": "Vicino alla baracca della piscina qualcuno siede pazientissimo davanti a un muro …",
   "rm": "Sper la chamona da la piscina sesa insatgi fitg pazient davant in mir …"
  },
+ "Beim Spielen ist nur das Spiel im Bild.": {
+  "en": "While playing, only the game is on screen.",
+  "fr": "Pendant le jeu, seul le jeu est à l’écran.",
+  "it": "Mentre giochi, sullo schermo c’è solo il gioco.",
+  "rm": "Durant giugar è mo il gieu en il maletg."
+ },
  "Beim Start gewählt": {
   "en": "Chosen at the start",
   "fr": "Choisi au départ",
@@ -9120,18 +8730,18 @@
   "it": "Esempio",
   "rm": "Exempel"
  },
+ "Belebt": {
+  "en": "Busy",
+  "fr": "Animé",
+  "it": "Animato",
+  "rm": "Animà"
+ },
  "belebt": {
   "en": "busy",
   "fr": "animé",
   "it": "animato",
   "rm": "viv",
   "?": "rm: Texte Spielprüfung 22.12.2026 (Korrekturlesen)"
- },
- "Belebt": {
-  "en": "Busy",
-  "fr": "Animé",
-  "it": "Animato",
-  "rm": "Animà"
  },
  "Belebter Campingplatz – viele Menschen": {
   "en": "Busy campsite – lots of people",
@@ -9497,6 +9107,12 @@
   "it": "Un visitatore si siede sulla panchina (Posto divertente)",
   "rm": "Visita sa tschenta sin il banc (Plaz legher)"
  },
+ "Besuch, der von allein kommt: wie oft, wer und wann.": {
+  "en": "Visits that come by themselves: how often, who and when.",
+  "fr": "Des visites qui viennent toutes seules : à quelle fréquence, qui et quand.",
+  "it": "Visite che arrivano da sole: quanto spesso, chi e quando.",
+  "rm": "Visitas che vegnan da sasez: quant savens, tgi e cura."
+ },
  "Besucher hinsetzen": {
   "en": "Seat visitors",
   "fr": "Faire asseoir les visiteurs",
@@ -9618,6 +9234,12 @@
   "it": "Movimento nella nebbia",
   "rm": "Moviment en la tschajera"
  },
+ "Bewegung reduzieren": {
+  "en": "Reduce motion",
+  "fr": "Réduire les animations",
+  "it": "Ridurre il movimento",
+  "rm": "Reducir il moviment"
+ },
  "Bewegung reduzieren (Logo, Blinki, Wippen, Trailer sanfter)": {
   "en": "Reduce motion (logo, Blinki, bobbing, gentler trailers)",
   "fr": "Réduire les animations (logo, Blinki, balancement, bandes-annonces plus douces)",
@@ -9642,6 +9264,12 @@
   "fr": "Mouvement : personne jusqu’à %d m",
   "it": "Movimento: persona fino a %d m",
   "rm": "Moviment: persuna fin %d m"
+ },
+ "Bewegungsmelder": {
+  "en": "Motion detector",
+  "fr": "Détecteur de mouvement",
+  "it": "Rilevatore di movimento",
+  "rm": "Detectur da moviment"
  },
  "Bewegungsmelder (PIR)": {
   "en": "Motion detector (PIR)",
@@ -10192,6 +9820,12 @@
   "fr": "Blinki",
   "it": "Blinki",
   "rm": "Blinki"
+ },
+ "Blinki im Rundgang zeigen": {
+  "en": "Show Blinki in the tour",
+  "fr": "Afficher Blinki dans la visite",
+  "it": "Mostra Blinki nel tour",
+  "rm": "Mussar Blinki en il gir"
  },
  "Blinki kommt mit": {
   "en": "Blinki comes along",
@@ -12681,6 +12315,12 @@
   "it": "Il laboratorio robot è fatto per mouse, tastiera e uno schermo grande. Funziona comunque sul telefono – apri il pannello con «Pannello».",
   "rm": "Il labor dal robot è fatg per mieur, tastatura ed in grond visur. Sin il telefonin funcziuna el tuttina – il panel avras ti cun «Panel»."
  },
+ "Das Roboter-Labor ist für Maus, Tastatur und einen grossen Bildschirm gebaut. Auf dem Handy geht es trotzdem – das Bedienfeld öffnest du unten mit «Ansicht».": {
+  "en": "The robot lab is made for a mouse, a keyboard and a large screen. It works on a phone anyway – open the panel with «View» at the bottom.",
+  "fr": "Le labo du robot est fait pour une souris, un clavier et un grand écran. Il fonctionne quand même sur le téléphone – ouvre le panneau en bas avec «Affichage».",
+  "it": "Il laboratorio robot è fatto per mouse, tastiera e uno schermo grande. Funziona comunque sul telefono – apri il pannello in basso con «Vista».",
+  "rm": "Il labor dal robot è fatg per mieur, tastatura ed in grond visur. Sin il telefonin funcziuna el tuttina – il panel avras ti giudim cun «Vista»."
+ },
  "Das Rätsel": {
   "en": "The puzzle",
   "fr": "L'énigme",
@@ -12741,6 +12381,12 @@
   "fr": "le panneau solaire",
   "it": "il pannello solare",
   "rm": "il panel solar"
+ },
+ "Das Spiel endet zuerst, dein Stand bleibt gespeichert. Danach wählst du, wer spielt.": {
+  "en": "The game ends first, your progress stays saved. Then you choose who plays.",
+  "fr": "Le jeu s’arrête d’abord, ta progression reste enregistrée. Ensuite, tu choisis qui joue.",
+  "it": "Prima il gioco finisce, i tuoi progressi restano salvati. Poi scegli chi gioca.",
+  "rm": "L’emprim finescha il gieu, tes stadi resta memorisà. Suenter tschernas ti tgi che gioga."
  },
  "Das Spiel ist voll": {
   "en": "The game is full",
@@ -14829,6 +14475,18 @@
   "it": "Il simulatore è occupato al momento (%s).",
   "rm": "Il simulatur è gist occupà (%s)."
  },
+ "Der Simulator merkt sich die Wahl. Wechseln geht jederzeit in der Pause oder im Menü.": {
+  "en": "The simulator remembers your choice. You can switch at any time in the pause or in the menu.",
+  "fr": "Le simulateur retient ton choix. Tu peux changer à tout moment dans la pause ou dans le menu.",
+  "it": "Il simulatore ricorda la scelta. Puoi cambiare in ogni momento nella pausa o nel menu.",
+  "rm": "Il simulatur sa regorda da la tscherna. Midar pos ti da tut temp en la pausa u en il menu."
+ },
+ "Der Simulator mit Bedienfeld, Kameras und Messungen.": {
+  "en": "The simulator with control panel, cameras and measurements.",
+  "fr": "Le simulateur avec panneau de commande, caméras et mesures.",
+  "it": "Il simulatore con pannello di controllo, telecamere e misurazioni.",
+  "rm": "Il simulatur cun panel da controlla, cameras e mesiraziuns."
+ },
  "Der Simulator startet neu …": {
   "en": "The simulator restarts …",
   "fr": "Le simulateur redémarre …",
@@ -14980,6 +14638,12 @@
   "fr": "La cascade de tuf",
   "it": "La cascata di tufo",
   "rm": "La cascada da tuf"
+ },
+ "Der Turbo lädt noch nach.": {
+  "en": "The turbo is still recharging.",
+  "fr": "Le turbo se recharge encore.",
+  "it": "Il turbo si sta ancora ricaricando.",
+  "rm": "Il turbo chargia anc."
  },
  "Der UPS HAT (E) und der 5-V-Wandler melden kein USB-PD. Ohne diese Zeile drosselt der Pi 5 USB auf 600 mA und meldet «schwaches Netzteil». Im Editor die Zeile PSU_MAX_CURRENT=5000 ergänzen, speichern, neu starten (schaltet auch usb_max_current_enable ein).": {
   "en": "The UPS HAT (E) and the 5 V converter do not offer USB PD. Without this line the Pi 5 limits USB to 600 mA and reports a «weak power supply». Add the line PSU_MAX_CURRENT=5000 in the editor, save, restart (also switches on usb_max_current_enable).",
@@ -15526,6 +15190,12 @@
   "fr": "La torche s'est éteinte. Tu en auras une nouvelle à la halte.",
   "it": "La torcia si è spenta. Al punto di sosta ne ricevi una nuova.",
   "rm": "La fatschla è stizzada. A la plazza da pausa survegns ti ina nova."
+ },
+ "Die Federbeine ziehen sich zusammen und stossen ihn ab: im Stand hoch, beim Fahren nach vorne.": {
+  "en": "The spring struts pull together and push it off: straight up when standing, forward when driving.",
+  "fr": "Les jambes à ressort se compriment puis le propulsent : vers le haut à l’arrêt, vers l’avant en roulant.",
+  "it": "Le gambe a molla si comprimono e lo spingono: in alto da fermo, in avanti in marcia.",
+  "rm": "Las chommas a molla sa cumprimeschan ed al stauschan: ad aut en il star, enavant en il viagiar."
  },
  "Die fehlende Ecke der Karte – Maggie hat sie im Holzstapel gefunden.": {
   "en": "The missing corner of the map – Maggie found it in the wood pile.",
@@ -16231,6 +15901,12 @@
   "it": "ha scoperto più animali",
   "rm": "ha scuvert ils pli blers animals"
  },
+ "Die Menüs": {
+  "en": "The menus",
+  "fr": "Les menus",
+  "it": "I menu",
+  "rm": "Ils menus"
+ },
  "Die Messerschneide. Einer nach dem anderen.": {
   "en": "The knife edge. One at a time.",
   "fr": "L'arête en lame de couteau. L'un après l'autre.",
@@ -16439,6 +16115,12 @@
   "fr": "La boîte rouge sous le Chüebodehorn a une porte.",
   "it": "La scatola rossa sotto il Chüebodehorn ha una porta.",
   "rm": "La stgatla cotschna sut il Chüebodehorn ha in isch."
+ },
+ "Die Runde läuft weiter.": {
+  "en": "The round keeps running.",
+  "fr": "La manche continue.",
+  "it": "Il turno continua.",
+  "rm": "La runda cuntinuescha."
  },
  "Die Runde startet nicht: %s": {
   "en": "The round does not start: %s",
@@ -17146,6 +16828,12 @@
   "it": "Ladro con torcia",
   "rm": "Lader cun cazzola"
  },
+ "Dieb, Einbruch, Paket und andere Besuche, die von Anfang bis Ende ablaufen.": {
+  "en": "Thief, break-in, parcel and other visits that run from beginning to end.",
+  "fr": "Voleur, cambriolage, colis et autres visites qui se déroulent du début à la fin.",
+  "it": "Ladro, furto, pacco e altre visite che si svolgono dall'inizio alla fine.",
+  "rm": "Lader, enguladitsch, pachet ed autras visitas che sa splegan dal cumenzament fin a la fin."
+ },
  "Diebe wie echt: auskundschaften, warten, Licht meiden, Deckung, Ablenkung zu zweit, Flucht. Jeder Ablauf ist ein Zufall mit Seed und findet Ziel und Deckung in jeder Szene selbst. Für Pushes muss der Schutz von MoveEye an sein.": {
   "en": "Thieves like real ones: scouting, waiting, avoiding light, cover, distraction by two, escape. Every run is random with a seed and finds its target and cover in every scene itself. For pushes the protection of MoveEye must be on.",
   "fr": "Des voleurs comme en vrai : repérage, attente, éviter la lumière, se cacher, diversion à deux, fuite. Chaque scénario est aléatoire avec un seed et trouve lui-même cible et cachette dans chaque scène. Pour les push, la protection de MoveEye doit être activée.",
@@ -17175,6 +16863,12 @@
   "fr": "Vol : porter le vélo ou la glacière à la sortie",
   "it": "Furto: portare la bici o la borsa frigo all’uscita",
   "rm": "Engul: purtar il velo u la chista da fraid a la sortida"
+ },
+ "Diebstahlschutz": {
+  "en": "Theft protection",
+  "fr": "Protection antivol",
+  "it": "Protezione antifurto",
+  "rm": "Protecziun cunter enguladitsch"
  },
  "Diebstahlschutz prüfen (Referenz-Scan, Sabotage, Überraschung)": {
   "en": "Check theft protection (reference scan, sabotage, surprise)",
@@ -19316,6 +19010,12 @@
   "it": "Passa di fretta o di corsa",
   "rm": "Passa en prescha u currind"
  },
+ "Ein": {
+  "en": "On",
+  "fr": "Activé",
+  "it": "Acceso",
+  "rm": "Activà"
+ },
  "ein": {
   "en": "on",
   "fr": "activé",
@@ -20336,6 +20036,12 @@
   "it": "Sovrapposizione: percorso della figura, raggio visivo, curva d’errore (solo per te)",
   "rm": "Surposiziun: via da la figura, radi da vista, curva d’errur (mo per tai)"
  },
+ "Einbruch": {
+  "en": "Break-in",
+  "fr": "Cambriolage",
+  "it": "Furto con scasso",
+  "rm": "Enguladitsch"
+ },
  "Einbruch-Ablauf": {
   "en": "Break-in run",
   "fr": "Scénario d’effraction",
@@ -21137,6 +20843,12 @@
   "it": "Configura",
   "rm": "Installar"
  },
+ "einrichten": {
+  "en": "set up",
+  "fr": "configurer",
+  "it": "configura",
+  "rm": "endrizzar"
+ },
  "Einrollen und rollen": {
   "en": "Curl up and roll",
   "fr": "S'enrouler et rouler",
@@ -21247,6 +20959,12 @@
   "it": "Singoli file dallo ZIP",
   "rm": "Singulas datotecas dal ZIP"
  },
+ "Einzelne Menschen": {
+  "en": "Single people",
+  "fr": "Personnes seules",
+  "it": "Persone singole",
+  "rm": "Persunas singulas"
+ },
  "Einzelne STL und Platten: im ZIP oder in MoveEye (Bauen → Drucken).": {
   "en": "Single STL and plates: in the ZIP or in MoveEye (Build → Printing).",
   "fr": "STL et plateaux seuls : dans le ZIP ou dans MoveEye (Construire → Impression).",
@@ -21307,6 +21025,12 @@
   "fr": "Pies au sol (sautillent, s’envolent)",
   "it": "Gazze a terra (saltellano, si alzano in volo)",
   "rm": "Pitgas sin il terren (sautan, sgolan si)"
+ },
+ "Empfindlichkeit beim Umschauen": {
+  "en": "Sensitivity when looking around",
+  "fr": "Sensibilité du regard",
+  "it": "Sensibilità nel guardarsi intorno",
+  "rm": "Sensibladad cun guardar enturn"
  },
  "Empfindlichkeit von Kopf und Ansicht (Stick)": {
   "en": "Sensitivity of head and view (stick)",
@@ -21425,12 +21149,6 @@
   "it": "Energia [",
   "rm": "Energia ["
  },
- "einrichten": {
-  "en": "set up",
-  "fr": "configurer",
-  "it": "configura",
-  "rm": "endrizzar"
- },
  "eng (6 m)": {
   "en": "tight (6 m)",
   "fr": "serré (6 m)",
@@ -21510,6 +21228,12 @@
   "fr": "Passage des canards sur la promenade",
   "it": "Passaggio delle anatre sulla passeggiata",
   "rm": "Passadi da las andas sur la promenada"
+ },
+ "Enter startet deine letzte Wahl. Wechseln geht jederzeit in der Pause oder im Menü.": {
+  "en": "Enter starts your last choice. You can switch any time in the pause or in the menu.",
+  "fr": "Enter lance ton dernier choix. Tu peux changer à tout moment dans la pause ou dans le menu.",
+  "it": "Enter avvia la tua ultima scelta. Puoi cambiare in ogni momento nella pausa o nel menu.",
+  "rm": "Enter cumenza cun tia ultima tscherna. Ti pos midar da tut temp en la pausa u en il menu."
  },
  "Entfernen": {
   "en": "Remove",
@@ -21710,6 +21434,12 @@
   "it": "Batte piano sulla roccia. «I cristalli si trovano dove ci sono vene di quarzo.»",
   "rm": "El picca precautamain al crap. «Cristals chatta ins nua ch'i ha venas da quarz.»"
  },
+ "Er kommt hier nicht weiter.": {
+  "en": "It cannot get any further here.",
+  "fr": "Il ne peut pas aller plus loin ici.",
+  "it": "Qui non può proseguire.",
+  "rm": "El na po betg cuntinuar qua."
+ },
  "Er lacht, als er die Karte sieht: «Eine Glocke? Hier bei uns hat jede Kuh eine. Und der einzige Brunnen weit und breit steht bei meinem Stall.»": {
   "en": "He laughs when he sees the map: «A bell? Every cow here has one. And the only fountain far and wide is by my barn.»",
   "fr": "Il rit en voyant la carte : «Une cloche ? Ici chaque vache en a une. Et la seule fontaine à des kilomètres est près de mon étable.»",
@@ -21893,6 +21623,12 @@
   "it": "Controllo del rilevamento ogni settimana",
   "rm": "Controlla da l’identificaziun mintga emna"
  },
+ "Erklärung und Tasten": {
+  "en": "Explanation and keys",
+  "fr": "Explications et touches",
+  "it": "Spiegazione e tasti",
+  "rm": "Explicaziun e tastas"
+ },
  "Erkunden": {
   "en": "Explore",
   "fr": "Explorer",
@@ -22006,6 +21742,12 @@
   "fr": "Effrayer",
   "it": "Spaventare",
   "rm": "Spaventar"
+ },
+ "Erschwerte Sicht": {
+  "en": "Difficult view",
+  "fr": "Vue difficile",
+  "it": "Vista difficile",
+  "rm": "Vista difficila"
  },
  "Erschöpft": {
   "en": "Exhausted",
@@ -23246,6 +22988,12 @@
   "it": "Aggancia le finestre automaticamente",
   "rm": "Fixar las fanestras automaticamain"
  },
+ "Fenster des Simulators zeigen": {
+  "en": "Show the windows of the simulator",
+  "fr": "Afficher les fenêtres du simulateur",
+  "it": "Mostra le finestre del simulatore",
+  "rm": "Mussar las fanestras dal simulatur"
+ },
  "Fenster mit Vorhang (Fernseher flackert)": {
   "en": "Window with curtain (TV flickers)",
   "fr": "Fenêtre avec rideau (la TV scintille)",
@@ -24075,6 +23823,12 @@
   "it": "Segui la traccia di Maggie",
   "rm": "Suonda il fastitg da Maggie",
   "?": "rm: Neubau-Texte 21.11.2026 (Korrekturlesen)"
+ },
+ "Folge mir": {
+  "en": "Follow me",
+  "fr": "Suis-moi",
+  "it": "Seguimi",
+  "rm": "Suonda mai"
  },
  "Folge mir: der Quad folgt im Roboter-Labor – er ist noch nicht angebunden, der Mover bleibt stehen": {
   "en": "Follow me: the quad follows in the robot lab – it is not connected yet, the mover stays where it is",
@@ -25003,6 +24757,12 @@
   "it": "Per il coperchio stampare fine la scanalatura (altezza strato variabile 0,12–0,16 mm).",
   "rm": "Per il viertgel stampar fin la foppa (autezza da strat variabla 0,12–0,16 mm)."
  },
+ "Für den Finger: grössere Schrift und Zeilen, breiter Balken, Listen durch Wischen schieben.": {
+  "en": "For your finger: larger text and rows, wide scroll bar, move lists by swiping.",
+  "fr": "Pour le doigt : texte et lignes plus grands, barre large, listes à faire glisser.",
+  "it": "Per il dito: testo e righe più grandi, barra larga, elenchi da scorrere.",
+  "rm": "Per il det: scrittira e lingias pli grondas, trav larga, glistas per stritgar."
+ },
  "Für den Raspberry Pi (arm64) gibt es auf GitHub noch kein Update-Paket.": {
   "en": "There is no update package for the Raspberry Pi (arm64) on GitHub yet.",
   "fr": "Il n'y a pas encore de paquet de mise à jour pour le Raspberry Pi (arm64) sur GitHub.",
@@ -25014,6 +24774,12 @@
   "fr": "pas encore de paquet de mise à jour pour le Raspberry Pi",
   "it": "ancora nessun pacchetto di aggiornamento per il Raspberry Pi",
   "rm": "anc nagin pachet d'actualisaziun per il Raspberry Pi"
+ },
+ "Für den Turbo zuerst den Power-Mode einschalten.": {
+  "en": "Switch on power mode first to use the turbo.",
+  "fr": "Pour le turbo, activez d’abord le mode Power.",
+  "it": "Per il turbo attiva prima la modalità Power.",
+  "rm": "Per il turbo l’emprim activar il modus Power."
  },
  "Für die Entwicklung: die normalen Knöpfe (Maggie, Schutzding, Kristall, Karten) bleiben sichtbar und leuchten auf, wenn der Autopilot sie drückt. Gilt auch für die Browser-Ansicht.": {
   "en": "For development: the normal buttons (Maggie, protective item, crystal, cards) stay visible and light up when the autopilot presses them. Also applies to the browser view.",
@@ -25051,6 +24817,12 @@
   "fr": "Pour la Thermal-90 : télécharger «Thermal_Camera_Hat.zip» du wiki Waveshare, installer dans le dossier pysenxor-master.",
   "it": "Per la Thermal-90: scaricare «Thermal_Camera_Hat.zip» dal wiki Waveshare, installare nella cartella pysenxor-master.",
   "rm": "Per la Thermal-90: chargiar «Thermal_Camera_Hat.zip» dal wiki Waveshare, installar en l'ordinatur pysenxor-master."
+ },
+ "Für diesen Ort gibt es keine Karte.": {
+  "en": "There is no map of this place.",
+  "fr": "Il n’y a pas de carte de ce lieu.",
+  "it": "Non c’è una mappa di questo luogo.",
+  "rm": "Per quest lieu na datti nagina charta."
  },
  "Für dieses System gibt es keine Testversion.": {
   "en": "There is no test version for this system.",
@@ -25231,6 +25003,18 @@
   "fr": "Guêtre en cuir",
   "it": "Ghetta di cuoio",
   "rm": "Gamascha da curom"
+ },
+ "Gamen": {
+  "en": "Play",
+  "fr": "Jouer",
+  "it": "Gioca",
+  "rm": "Giugar"
+ },
+ "Gang und Schritt": {
+  "en": "Gait and step",
+  "fr": "Allure et pas",
+  "it": "Andatura e passo",
+  "rm": "Chaminada e pass"
  },
  "Gang zum WC / zur Dusche (nachts mit Taschenlampe)": {
   "en": "Walk to the toilet / shower (at night with a torch)",
@@ -25931,6 +25715,18 @@
   "it": "Va a MoveEye «%s», che lo inoltra in forma anonima come tutti i feedback (tipo %s, %d stelle%s).",
   "rm": "Va a MoveEye «%s», che la tramet vinavant anonimamain sco tut las respostas (gener %s, %d stailas%s)."
  },
+ "Geht aussen herum": {
+  "en": "Going around",
+  "fr": "Fait le tour",
+  "it": "Gira intorno",
+  "rm": "Va enturn"
+ },
+ "Geht aussen herum, wenn es einfach geht. Sonst schaltet er Power ein, springt oder klettert und schaltet Power wieder aus.": {
+  "en": "Goes around if that is easy. Otherwise it switches power on, jumps or climbs and switches power off again.",
+  "fr": "Fait le tour si c’est facile. Sinon, il active la puissance, saute ou grimpe, puis la désactive.",
+  "it": "Gira intorno se è facile. Altrimenti attiva la potenza, salta o si arrampica e poi la disattiva.",
+  "rm": "Va enturn sch’i va simplamain. Uschiglio activescha el Power, siglia u raiva e deactivescha puspè Power."
+ },
  "Geht geduckt": {
   "en": "Crouching",
   "fr": "Accroupi",
@@ -26392,6 +26188,12 @@
   "it": "Ping sonoro",
   "rm": "Ping da tun"
  },
+ "Geräusche": {
+  "en": "Sounds",
+  "fr": "Bruits",
+  "it": "Rumori",
+  "rm": "Ramurs"
+ },
  "Geräusche (Klatschschalter, Gesundheit, Lärm)": {
   "en": "Sounds (clap switch, health, noise)",
   "fr": "Bruits (interrupteur à claquement, santé, bruit)",
@@ -26549,6 +26351,12 @@
   "fr": "Histoires",
   "it": "Storie",
   "rm": "Istorgias"
+ },
+ "Geschichten, Entdecken und Frei erkunden. Nur das Spiel, ohne Menüs am Rand.": {
+  "en": "Stories, discovering and free exploring. Just the game, no menus at the edge.",
+  "fr": "Histoires, découvertes et exploration libre. Rien que le jeu, sans menus sur les bords.",
+  "it": "Storie, scoperte ed esplorazione libera. Solo il gioco, senza menu ai bordi.",
+  "rm": "Istorgias, scuvrir ed explorar libramain. Mo il gieu, senza menus a l’ur."
  },
  "Geschlecht": {
   "en": "Gender",
@@ -26868,6 +26676,12 @@
   "fr": "Il y a beaucoup d'animaux ici ?",
   "it": "Ci sono molti animali qui?",
   "rm": "Datti qua bleras bestgas?"
+ },
+ "Gilt beim «Gamen». Unter «MoveEye testen» siehst du immer alle Anzeigen.": {
+  "en": "Applies to “Gaming”. Under “Test MoveEye” you always see all displays.",
+  "fr": "Vaut pour « Jouer ». Sous « Tester MoveEye », tu vois toujours tous les affichages.",
+  "it": "Vale per «Giocare». In «Provare MoveEye» vedi sempre tutti gli indicatori.",
+  "rm": "Vala per «Giugar». Sut «Testar MoveEye» vesas ti adina tut las indicaziuns."
  },
  "gilt nur mit 220 Ω auf dem PCA9685-Board (Adafruit 815 oder Klon?) – klärt Elektro": {
   "en": "only with 220 Ω on the PCA9685 board (Adafruit 815 or clone?) – Elektro checks",
@@ -27782,6 +27596,12 @@
   "fr": "Groupe de quatre",
   "it": "Gruppo di quattro",
   "rm": "Gruppa da quatter"
+ },
+ "Gruppen": {
+  "en": "Groups",
+  "fr": "Groupes",
+  "it": "Gruppi",
+  "rm": "Gruppas"
  },
  "Gruppen und Alltag": {
   "en": "Groups and everyday life",
@@ -28788,6 +28608,12 @@
   "it": "Animali domestici e da reddito",
   "rm": "Animals da chasa e da niz"
  },
+ "Haustiere": {
+  "en": "Pets and farm",
+  "fr": "Animaux domestiques",
+  "it": "Animali domestici",
+  "rm": "Animals da chasa"
+ },
  "Haustiere im Schlafzimmer: Hamster (nachts im Laufrad) und Wellensittich (am Tag)": {
   "en": "Pets in the bedroom: hamster (in the wheel at night) and budgie (by day)",
   "fr": "Animaux dans la chambre : hamster (la nuit dans sa roue) et perruche (le jour)",
@@ -29147,6 +28973,12 @@
   "it": "Qui non c'è un punto stretto per infilarsi.",
   "rm": "Qua n'esi nagin lieu stretg per sbrinzlar tras."
  },
+ "Hier gibt es keine Karte.": {
+  "en": "There is no map here.",
+  "fr": "Ici, il n’y a pas de carte.",
+  "it": "Qui non c’è nessuna mappa.",
+  "rm": "Qua na datti nagina charta."
+ },
  "Hier gibt es nichts zum Hochklettern": {
   "en": "Nothing to climb up here",
   "fr": "Rien à escalader ici",
@@ -29320,6 +29152,12 @@
   "fr": "Une gourde est quelque part ici. Maggie peut sûrement la trouver.",
   "it": "Qui da qualche parte c'è una borraccia. Maggie la troverà di sicuro.",
   "rm": "Qua è insanua ina buttiglia d'aua. Maggie la sa segir chattar."
+ },
+ "Hier ohne Spielstand": {
+  "en": "No save slot here",
+  "fr": "Pas de sauvegarde ici",
+  "it": "Qui niente salvataggi",
+  "rm": "Qua senza stadi da gieu"
  },
  "Hier passt es! Und der Block da vorne – darunter ist etwas.": {
   "en": "It fits here! And the block in front – there's something under it.",
@@ -30525,6 +30363,12 @@
   "it": "Guidare il cane",
   "rm": "Manizzar il chaun"
  },
+ "Hund und Pferd": {
+  "en": "Dog and horse",
+  "fr": "Chien et cheval",
+  "it": "Cane e cavallo",
+  "rm": "Chaun e chaval"
+ },
  "Hund-Leiste ein / aus": {
   "en": "Dog bar on / off",
   "fr": "Barre du chien oui / non",
@@ -30591,6 +30435,12 @@
   "fr": "Borne d'incendie",
   "it": "Idrante",
   "rm": "Idrant"
+ },
+ "Hält an und bricht laufende Tests ab (Leertaste: nur anhalten)": {
+  "en": "Stops and cancels running tests (space bar: only stops)",
+  "fr": "Arrête et interrompt les tests en cours (barre d’espace : arrête seulement)",
+  "it": "Ferma e interrompe i test in corso (barra spaziatrice: ferma soltanto)",
+  "rm": "Ferma ed interrumpa ils tests en cursa (tasta da spazi: ferma mo)"
  },
  "Hände, grosse und ganz kleine. Die Hirten waren nicht allein hier. Sie hatten ihre Kinder dabei.": {
   "en": "Hands, big ones and very small ones. The herders weren't alone here. They had their children with them.",
@@ -31772,11 +31622,23 @@
   "it": "Al traguardo! 🎉",
   "rm": "A la finala! 🎉"
  },
+ "Im «Schnellzugriff»: Szene, Tageszeit, Wetter, Besuch, Gegenstände, echter Ort und Aufstellen – ein Klick, oder ein kleines Menü direkt an der Kachel.": {
+  "en": "In «Quick access»: scene, time of day, weather, visit, things, real place and set up – one click, or a small menu right at the tile.",
+  "fr": "Dans l’«Accès rapide» : scène, heure du jour, météo, visite, objets, vrai lieu et installer – un clic, ou un petit menu directement sur la tuile.",
+  "it": "Nell’«Accesso rapido»: scena, ora del giorno, meteo, visita, oggetti, luogo reale e installare – un clic, o un piccolo menu direttamente sul riquadro.",
+  "rm": "En l’«Access rapid»: scena, temp dal di, aura, visita, objects, lieu vair e montar – in clic, u in pitschen menu directamain tar la platta."
+ },
  "Imbisswagen": {
   "en": "Food truck",
   "fr": "Food truck",
   "it": "Furgone dello street food",
   "rm": "Char da snacks"
+ },
+ "Immer": {
+  "en": "Always",
+  "fr": "Toujours",
+  "it": "Sempre",
+  "rm": "Adina"
  },
  "immer": {
   "en": "always",
@@ -31971,6 +31833,12 @@
   "fr": "Cuisiné à la cabane",
   "it": "Cucinato nella capanna",
   "rm": "Cuschinà en la chamona"
+ },
+ "In der Hütte gibt es keine Karte.": {
+  "en": "There is no map inside the hut.",
+  "fr": "Dans la cabane, il n’y a pas de carte.",
+  "it": "Nella capanna non c’è nessuna mappa.",
+  "rm": "En la chamona na datti nagina charta."
  },
  "In der kleinen Kapelle brennen immer ein paar Kerzen – wer zündet sie wohl an?": {
   "en": "A few candles always burn in the little chapel – who lights them?",
@@ -32843,6 +32711,12 @@
   "it": "Ogni stagione è una valle con i suoi pericoli. Scegline una.",
   "rm": "Mintga stagiun è ina atgna val cun atgns privels. Tscherna ina."
  },
+ "Jede Zeile öffnet ihr Menü als eigene Seite. «‹ Zurück» führt wieder hierher. Die erste Zeile ist der «Schnellzugriff»: Kacheln für das, was man oft braucht.": {
+  "en": "Each row opens its menu as a page of its own. «‹ Back» brings you back here. The first row is «Quick access»: tiles for what you need often.",
+  "fr": "Chaque ligne ouvre son menu sur sa propre page. «‹ Retour» ramène ici. La première ligne est l’«Accès rapide» : des tuiles pour ce dont on a souvent besoin.",
+  "it": "Ogni riga apre il suo menu come pagina propria. «‹ Indietro» riporta qui. La prima riga è l’«Accesso rapido»: riquadri per ciò che serve spesso.",
+  "rm": "Mintga lingia avra ses menu sco atgna pagina. «‹ Enavos» maina puspè qua. L’emprima lingia è l’«Access rapid»: plattas per quai ch’ins dovra savens."
+ },
  "Jeden 5-V-Ausgang (XH des X1206, Step-Down) zuerst ohne Last messen (5,0–5,2 V), erst dann Pi, Servos oder Verstärker anschliessen. Nie unter Strom verkabeln.": {
   "en": "Measure every 5 V output (XH of the X1206, step-down) without load first (5.0–5.2 V), only then connect the Pi, servos or amplifier. Never wire while powered.",
   "fr": "Mesurer d'abord chaque sortie 5 V (XH du X1206, abaisseur) à vide (5,0–5,2 V), seulement ensuite brancher le Pi, les servos ou l'ampli. Jamais câbler sous tension.",
@@ -33467,6 +33341,12 @@
   "fr": "Tourner la caméra",
   "it": "Ruotare la telecamera",
   "rm": "Volver la camera"
+ },
+ "Kamera und Knöpfe": {
+  "en": "Camera and buttons",
+  "fr": "Caméra et boutons",
+  "it": "Camera e pulsanti",
+  "rm": "Camera e buttuns"
  },
  "Kamera von MoveEye": {
   "en": "MoveEye camera",
@@ -34176,6 +34056,12 @@
   "fr": "Carte, boussole, SmallTV et CPU en onglets",
   "it": "Mappa, bussola, SmallTV e CPU come schede",
   "rm": "Charta, bussola, SmallTV e CPU sco registers"
+ },
+ "Karte, Livebild": {
+  "en": "Map, live picture",
+  "fr": "Carte, image en direct",
+  "it": "Mappa, immagine dal vivo",
+  "rm": "Charta, maletg live"
  },
  "Karte, Luftbild und 3D-Gebäude © swisstopo · Gebäude, Wald, Strassen © OpenStreetMap-Mitwirkende · Höhen © swisstopo / Terrarium": {
   "en": "Map, aerial image and 3D buildings © swisstopo · Buildings, forest, roads © OpenStreetMap contributors · Heights © swisstopo / Terrarium",
@@ -35818,6 +35704,19 @@
   "rm": "na po betg star si",
   "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
  },
+ "Kommt nicht weiter": {
+  "en": "Cannot get any further",
+  "fr": "Ne peut pas continuer",
+  "it": "Non può proseguire",
+  "rm": "Na po betg cuntinuar"
+ },
+ "kommt nicht weiter": {
+  "en": "cannot get any further",
+  "fr": "ne peut pas continuer",
+  "it": "non può proseguire",
+  "rm": "na po betg cuntinuar",
+  "?": "rm: Roboter-Labor 30.12.2026 (Korrekturlesen)"
+ },
  "kommt zum abgeschlossenen Velo, lange am Schloss, fährt oder trägt es weg": {
   "en": "comes to the locked bike, works on the lock for a long time, rides or carries it away",
   "fr": "vient vers le vélo cadenassé, s’acharne longtemps sur le cadenas, part avec en roulant ou en le portant",
@@ -36196,6 +36095,12 @@
   "fr": "Force −%d",
   "it": "Forza −%d",
   "rm": "Forza −%d"
+ },
+ "Kraft, Hunger, Durst und Kälte wie in echt": {
+  "en": "Strength, hunger, thirst and cold as in real life",
+  "fr": "Force, faim, soif et froid comme en vrai",
+  "it": "Forza, fame, sete e freddo come nella realtà",
+  "rm": "Forza, fom, said e fraid sco en realitad"
  },
  "Kraft, Hunger, Durst, Kälte: «Echt» (aus = «Entspannt»)": {
   "en": "Strength, hunger, thirst, cold: «Real» (off = «Relaxed»)",
@@ -36638,6 +36543,12 @@
   "it": "Giornate corte, larici gialli, nebbia, ghiaccio vivo in cima, cervi di notte.",
   "rm": "Dis curts, laresch mellen, tschajera, glatsch nitid sin il piz, tschiervs la notg."
  },
+ "Kurzer Schub, danach geht er von selbst aus. Ohne Fahrbefehl fährt er geradeaus.": {
+  "en": "A short boost, then it switches itself off. Without a drive command it goes straight ahead.",
+  "fr": "Une courte poussée, puis il s’arrête tout seul. Sans commande, il roule tout droit.",
+  "it": "Una breve spinta, poi si spegne da solo. Senza comando va dritto.",
+  "rm": "In curt stausch, suenter sa deactivescha el da sez. Senza cumond va el dretg enavant."
+ },
  "Kurzfassung": {
   "en": "Short version",
   "fr": "Version courte",
@@ -36829,6 +36740,12 @@
   "fr": "Construire",
   "it": "Costruire",
   "rm": "Construir"
+ },
+ "Labor|Neu": {
+  "en": "Reset",
+  "fr": "Replacer",
+  "it": "Da capo",
+  "rm": "Da nov"
  },
  "Lade %s …": {
   "en": "Loading %s …",
@@ -37522,6 +37439,12 @@
   "it": "LED Modul 18mm weiss",
   "rm": "LED Modul 18mm weiss"
  },
+ "LED und Tasten": {
+  "en": "LED and buttons",
+  "fr": "LED et boutons",
+  "it": "LED e tasti",
+  "rm": "LED e buttuns"
+ },
  "LED-Platinen der Scheinwerfer": {
   "en": "LED boards of the spotlights",
   "fr": "Platines LED des projecteurs",
@@ -37852,6 +37775,12 @@
   "fr": "Dernier passage : %s",
   "it": "Ultimo passaggio: %s",
   "rm": "Ultim passagi: %s"
+ },
+ "Letzter Speicherpunkt: %s": {
+  "en": "Last save point: %s",
+  "fr": "Dernier point de sauvegarde : %s",
+  "it": "Ultimo punto di salvataggio: %s",
+  "rm": "Ultim punct da memorisaziun: %s"
  },
  "Letzter Versuch: %s": {
   "en": "Last attempt: %s",
@@ -40022,11 +39951,23 @@
   "it": "Muro / muro di sostegno",
   "rm": "Mir / mir da sustegn"
  },
+ "Mauer ganz quer": {
+  "en": "Wall right across",
+  "fr": "Mur sur toute la largeur",
+  "it": "Muro su tutta la larghezza",
+  "rm": "Mir sur tut la largezza"
+ },
  "Mauer mit Mauslöchern": {
   "en": "Wall with mouse holes",
   "fr": "Mur avec trous de souris",
   "it": "Muro con buchi dei topi",
   "rm": "Mir cun foras da mieurs"
+ },
+ "Mauer mit Umweg": {
+  "en": "Wall with a way round",
+  "fr": "Mur avec détour",
+  "it": "Muro con deviazione",
+  "rm": "Mir cun sviada"
  },
  "Mauern. Niedrig, ohne Mörtel, Stein auf Stein. Sie machen einen Bogen und lassen vorne eine Lücke.": {
   "en": "Walls. Low, without mortar, stone on stone. They make a curve and leave a gap at the front.",
@@ -40106,6 +40047,12 @@
   "fr": "Plus",
   "it": "Altro",
   "rm": "Dapli"
+ },
+ "Mehr %s": {
+  "en": "More: %s",
+  "fr": "Plus : %s",
+  "it": "Altro: %s",
+  "rm": "Dapli: %s"
  },
  "mehr als %d Kacheln – Rest weggelassen": {
   "en": "more than %d tiles – the rest left out",
@@ -40430,6 +40377,12 @@
   "fr": "Menu fermé",
   "it": "Menu chiuso",
   "rm": "Menu serrà"
+ },
+ "Menü-Klicks": {
+  "en": "Menu clicks",
+  "fr": "Clics du menu",
+  "it": "Clic del menu",
+  "rm": "Clics dal menu"
  },
  "Menü: ✚ / linker Stick wählen · A auswählen · B zurück · Start schliessen": {
   "en": "Menu: ✚ / left stick choose · A select · B back · Start close",
@@ -40792,6 +40745,12 @@
   "it": "Con batteria (X1206 V2.0): 9–18 V, consigliati 12 V – niente fonti a 24 V, niente pannello solare diretto (a vuoto sopra 18 V). Senza batteria (D36V50F5): 12–40 V. 2 contatti in parallelo per + e −",
   "rm": "Cun accu (X1206 V2.0): 9–18 V, 12 V recumandà – naginas funtaunas da 24 V, nagin panel solar directamain (vid sur 18 V). Senza accu (D36V50F5): 12–40 V. Mintgamai 2 contacts en parallel per + e −"
  },
+ "Mit Auto-Power versucht er es.": {
+  "en": "With auto power it will try.",
+  "fr": "Avec Auto Power, il essaie.",
+  "it": "Con Auto Power ci prova.",
+  "rm": "Cun Auto-Power emprova el."
+ },
  "mit Beute": {
   "en": "with the loot",
   "fr": "avec le butin",
@@ -40956,17 +40915,17 @@
   "it": "Con un grande zaino (sagoma diversa)",
   "rm": "Cun in grond satgados (auter contur)"
  },
- "Mit Grossvaters alter Schatzkarte wanderst du in sechs Kapiteln durchs Bergtal – nachts bewacht MoveEye dein Lager.": {
-  "en": "With grandfather’s old treasure map you hike through the mountain valley in six chapters – at night MoveEye guards your camp.",
-  "fr": "Avec la vieille carte au trésor du grand-père, tu traverses la vallée en six chapitres – la nuit, MoveEye garde ton camp.",
-  "it": "Con la vecchia mappa del tesoro del nonno attraversi la valle in sei capitoli – di notte MoveEye sorveglia il tuo campo.",
-  "rm": "Cun la veglia charta da stgazi dal tat viagias ti en sis chapitels tras la val – la notg survegli MoveEye tes champ."
- },
  "Mit Grossvaters alter Schatzkarte wanderst du in acht Kapiteln durchs Bergtal – nachts bewacht MoveEye dein Lager.": {
   "en": "With grandfather’s old treasure map you hike through the mountain valley in eight chapters – at night MoveEye guards your camp.",
   "fr": "Avec la vieille carte au trésor du grand-père, tu traverses la vallée en huit chapitres – la nuit, MoveEye garde ton camp.",
   "it": "Con la vecchia mappa del tesoro del nonno attraversi la valle in otto capitoli – di notte MoveEye sorveglia il tuo campo.",
   "rm": "Cun la veglia charta da stgazi dal tat viagias ti en otg chapitels tras la val – la notg survegli MoveEye tes champ."
+ },
+ "Mit Grossvaters alter Schatzkarte wanderst du in sechs Kapiteln durchs Bergtal – nachts bewacht MoveEye dein Lager.": {
+  "en": "With grandfather’s old treasure map you hike through the mountain valley in six chapters – at night MoveEye guards your camp.",
+  "fr": "Avec la vieille carte au trésor du grand-père, tu traverses la vallée en six chapitres – la nuit, MoveEye garde ton camp.",
+  "it": "Con la vecchia mappa del tesoro del nonno attraversi la valle in sei capitoli – di notte MoveEye sorveglia il tuo campo.",
+  "rm": "Cun la veglia charta da stgazi dal tat viagias ti en sis chapitels tras la val – la notg survegli MoveEye tes champ."
  },
  "Mit Heckantrieb ziehen nur die hinteren Räder: im Schlamm und am Hang kommt es weniger weit als mit Allrad.": {
   "en": "With rear-wheel drive only the rear wheels pull: in mud and on slopes it gets less far than with all-wheel drive.",
@@ -41040,6 +40999,18 @@
   "fr": "Avec un pansement et une bande, ça repart. «Merci, je ne l'oublierai pas !»",
   "it": "Con cerotto e benda va di nuovo. «Grazie, non lo dimenticherò!»",
   "rm": "Cun plaster e binda va ei puspè. «Grazia, quai na emblid jau betg!»"
+ },
+ "Mit Power hinauf": {
+  "en": "Up with power",
+  "fr": "Monte avec Power",
+  "it": "Sale con Power",
+  "rm": "Ensi cun Power"
+ },
+ "Mit Power hinüber": {
+  "en": "Over it with power",
+  "fr": "Passe par-dessus avec Power",
+  "it": "Passa sopra con Power",
+  "rm": "Sur l’obstachel cun Power"
  },
  "Mit Referenz vergleichen": {
   "en": "Compare with reference",
@@ -42194,6 +42165,12 @@
   "it": "MoveEye segnala",
   "rm": "MoveEye annunzia"
  },
+ "MoveEye misst: %s": {
+  "en": "MoveEye is measuring: %s",
+  "fr": "MoveEye mesure : %s",
+  "it": "MoveEye misura: %s",
+  "rm": "MoveEye mesira: %s"
+ },
  "MoveEye nicht erreichbar (%s:%d)": {
   "en": "MoveEye not reachable (%s:%d)",
   "fr": "MoveEye injoignable (%s:%d)",
@@ -42356,6 +42333,12 @@
   "fr": "Laisser MoveEye comme piège photo de jour (accéléré, 2 min)",
   "it": "Lasciare MoveEye come fototrappola di giorno (accelerato, 2 min)",
   "rm": "Laschar MoveEye sco camera da selvaschina il di (accelerà, 2 min.)"
+ },
+ "MoveEye testen": {
+  "en": "Test MoveEye",
+  "fr": "Tester MoveEye",
+  "it": "Prova MoveEye",
+  "rm": "Testar MoveEye"
  },
  "MoveEye und Karte": {
   "en": "MoveEye and map",
@@ -43154,6 +43137,12 @@
   "fr": "Bonnet",
   "it": "Berretto",
   "rm": "Chapitscha"
+ },
+ "N": {
+  "en": "N",
+  "fr": "N",
+  "it": "N",
+  "rm": "N"
  },
  "Na endlich. Ich dachte schon, du gehst im Nebel verloren.": {
   "en": "Finally. I thought you got lost in the fog.",
@@ -44733,6 +44722,12 @@
   "it": "Prendi abiti mimetici, ombrello o scatolone (da scegliere prima del turno) e striscia fino alla tenda. Qui gli abiti mimetici aiutano di più – ma solo di giorno. MoveEye sorveglia.",
   "rm": "Prenda vestgadira da camuflascha, parasol u cartun (tscherner avant la runda) e sa tira fin a la tenda. Qua gida la vestgadira da camuflascha dapli – ma mo dal di. MoveEye fa attenziun."
  },
+ "Nimmt Anlauf": {
+  "en": "Getting into position",
+  "fr": "Prend son élan",
+  "it": "Prende la rincorsa",
+  "rm": "Prenda schlantsch"
+ },
  "Nina": {
   "en": "Nina",
   "fr": "Nina",
@@ -45328,6 +45323,12 @@
   "it": "Solo immagini con riquadri, nessun dato cartografico. Addestrare p. es. con: yolo detect train data=data.yaml model=yolov8n.pt",
   "rm": "Mo datas da maletgs cun rom, naginas datas da chartas. Trenar p. ex. cun: yolo detect train data=data.yaml model=yolov8n.pt"
  },
+ "Nur das Spiel, ohne Bedienfeld und Fenster. Zurück: im Spielbereich ✕, dann «MoveEye testen».": {
+  "en": "Just the game, without control panel and windows. Back: ✕ on the play screen, then «Test MoveEye».",
+  "fr": "Rien que le jeu, sans panneau de commande ni fenêtres. Retour : ✕ dans l’espace de jeu, puis «Tester MoveEye».",
+  "it": "Solo il gioco, senza pannello di controllo e finestre. Indietro: ✕ nell’area di gioco, poi «Prova MoveEye».",
+  "rm": "Mo il gieu, senza panel da controlla e fanestras. Enavos: ✕ en il champ da gieu, lura «Testar MoveEye»."
+ },
  "nur das Spiel, ohne Leisten": {
   "en": "just the game, without bars",
   "fr": "rien que le jeu, sans barres",
@@ -45599,6 +45600,12 @@
   "fr": "Chapitre suivant ›",
   "it": "Capitolo successivo ›",
   "rm": "Proxim chapitel ›"
+ },
+ "Näher": {
+  "en": "Closer",
+  "fr": "Plus près",
+  "it": "Più vicino",
+  "rm": "Pli datiers"
  },
  "Nüdelistock (Gipfel Ost)": {
   "en": "Nüdelistock (summit east)",
@@ -46143,6 +46150,12 @@
   "it": "Opzionale (non nel totale)",
   "rm": "Opziunal (betg en il total)"
  },
+ "Optionen": {
+  "en": "Options",
+  "fr": "Options",
+  "it": "Opzioni",
+  "rm": "Opziuns"
+ },
  "Options": {
   "en": "Options",
   "fr": "Options",
@@ -46214,6 +46227,12 @@
   "fr": "Cliquer un lieu – terrain, photo aérienne, maisons de swisstopo / OpenStreetMap sont chargés.",
   "it": "Cliccare un luogo – terreno, foto aerea, case da swisstopo / OpenStreetMap vengono caricati.",
   "rm": "Cliccar in lieu – terren, fotografia aviatica, chasas da swisstopo / OpenStreetMap vegnan chargiads."
+ },
+ "Ort auf der Karte": {
+  "en": "Place on the map",
+  "fr": "Lieu sur la carte",
+  "it": "Luogo sulla mappa",
+  "rm": "Lieu sin la charta"
  },
  "Ort auf der Karte wählen (Schweiz)": {
   "en": "Choose a place on the map (Switzerland)",
@@ -47251,6 +47270,12 @@
   "it": "Posto del secondo apparecchio",
   "rm": "Lieu dal segund apparat"
  },
+ "Platz-Foto": {
+  "en": "Place photo",
+  "fr": "Photo du lieu",
+  "it": "Foto del posto",
+  "rm": "Foto da la plazza"
+ },
  "Platz-Nummer": {
   "en": "Pitch number",
   "fr": "Numéro d’emplacement",
@@ -47412,6 +47437,12 @@
   "fr": "Arrêt du car postal près de la chapelle St-Jodern",
   "it": "Fermata dell'autopostale presso la cappella di San Teodulo",
   "rm": "Fermada da l'auto da posta sper la chaplutta Son Jodern"
+ },
+ "Power": {
+  "en": "Power",
+  "fr": "Power",
+  "it": "Power",
+  "rm": "Power"
  },
  "Power-Mode": {
   "en": "Power mode",
@@ -50743,6 +50774,12 @@
   "it": "ACCESSO RAPIDO",
   "rm": "ACCESS SVELT"
  },
+ "Schnellzugriff": {
+  "en": "Quick access",
+  "fr": "Accès rapide",
+  "it": "Accesso rapido",
+  "rm": "Access rapid"
+ },
  "Schnittstelle zu MoveEye": {
   "en": "Interface to MoveEye",
   "fr": "Interface avec MoveEye",
@@ -52975,6 +53012,12 @@
   "it": "Tramonto oggi nella valle: %s · alba: %s",
   "rm": "Rendiu dal sulegl oz en la val: %s · levada: %s"
  },
+ "SpaceMouse": {
+  "en": "SpaceMouse",
+  "fr": "SpaceMouse",
+  "it": "SpaceMouse",
+  "rm": "SpaceMouse"
+ },
  "SpaceMouse eingerichtet": {
   "en": "SpaceMouse set up",
   "fr": "SpaceMouse configurée",
@@ -53071,6 +53114,12 @@
   "fr": "Sauvegarder et quitter",
   "it": "Salva ed esci",
   "rm": "Memorisar e terminar"
+ },
+ "Speichern und zur Auswahl": {
+  "en": "Save and go to the selection",
+  "fr": "Enregistrer et choisir",
+  "it": "Salva e vai alla scelta",
+  "rm": "Memorisar ed ir a la tscherna"
  },
  "Speicherplatz für Aufnahmen": {
   "en": "Storage for recordings",
@@ -54052,6 +54101,12 @@
   "it": "Avvia il ponte da solo appena MoveEye è collegato e lo ferma quando la connessione si interrompe.",
   "rm": "Avia la punt da sasez uschespert che MoveEye è collià e la ferma, cura che la colliaziun è interrutta."
  },
+ "Startet in": {
+  "en": "Starts in",
+  "fr": "Démarre dans",
+  "it": "Si avvia in",
+  "rm": "Cumenza en"
+ },
  "Startet mit dem PC": {
   "en": "Starts with the PC",
   "fr": "Démarre avec le PC",
@@ -54357,6 +54412,12 @@
   "fr": "Raccourcis raides, changements de temps, une journée où l'on se dépasse.",
   "it": "Scorciatoie ripide, cambi di tempo, un giorno in cui si supera sé stessi.",
   "rm": "Scursanidas stippas, midadas da l'aura, in di che ins crescha sur sasez ora."
+ },
+ "Steiler Fels": {
+  "en": "Steep rock",
+  "fr": "Rocher raide",
+  "it": "Roccia ripida",
+  "rm": "Grip stip"
  },
  "Steimandli-Wald": {
   "en": "Steimandli-Wald",
@@ -54774,6 +54835,12 @@
   "it": "Non toccare gli stick – misuro 2 s …",
   "rm": "Betg tutgar ils sticks – mesirar 2 s …"
  },
+ "Sticks tauschen": {
+  "en": "Swap sticks",
+  "fr": "Inverser les sticks",
+  "it": "Scambia gli stick",
+  "rm": "Sbarattar ils sticks"
+ },
  "Sticks tauschen (links Mover / gehen, rechts Kopf / schauen)": {
   "en": "Swap sticks (left mover / walk, right head / look)",
   "fr": "Inverser les sticks (gauche mover / marcher, droite tête / regarder)",
@@ -54830,6 +54897,12 @@
   "fr": "Voix (narrateur, démonstration, bande-annonce)",
   "it": "Voce (narratore, dimostrazione, trailer)",
   "rm": "Vusch (narratur, preschentaziun, trailer)"
+ },
+ "Stimme (Piper)": {
+  "en": "Voice (Piper)",
+  "fr": "Voix (Piper)",
+  "it": "Voce (Piper)",
+  "rm": "Vusch (Piper)"
  },
  "Stimme: Einstellungen → Licht & Ton → Lautsprecher": {
   "en": "Voice: Settings → Light & sound → Loudspeaker",
@@ -56064,6 +56137,12 @@
   "it": "Abiti mimetici: abbassato, poi striscia a terra",
   "rm": "Vestgadira da camuflascha: bassà, lura sa tira sin il terren"
  },
+ "Tarnung und Diebe": {
+  "en": "Camouflage and thieves",
+  "fr": "Camouflage et voleurs",
+  "it": "Mimetismo e ladri",
+  "rm": "Camuflascha e laders"
+ },
  "Tarnung: ": {
   "en": "Camouflage: ",
   "fr": "Camouflage : ",
@@ -57082,6 +57161,12 @@
   "rm": "Tutgar! Adina puspè sigliar / tschiffar – betg laschar ir!",
   "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
  },
+ "Tipps & Rundgänge": {
+  "en": "Tips & tours",
+  "fr": "Conseils & visites guidées",
+  "it": "Consigli & visite guidate",
+  "rm": "Tips & gir guidads"
+ },
  "Tipps und Wildkamera-Aufgaben": {
   "en": "Tips and camera-trap tasks",
   "fr": "Conseils et missions piège photo",
@@ -57749,6 +57834,12 @@
   "it": "Cascata di tufo nello Schattwald",
   "rm": "Cascada da tuf en il Schattwald"
  },
+ "Tunnel": {
+  "en": "Tunnel",
+  "fr": "Tunnel",
+  "it": "Tunnel",
+  "rm": "Tunnel"
+ },
  "Tunnel offen, aber MoveEye steuert diesen Simulator nicht – in MoveEye die Simulation einschalten und diesen Simulator wählen": {
   "en": "Tunnel open, but MoveEye does not steer this simulator – switch on the simulation in MoveEye and choose this simulator",
   "fr": "Tunnel ouvert, mais MoveEye ne commande pas ce simulateur – active la simulation dans MoveEye et choisis ce simulateur",
@@ -57778,6 +57869,18 @@
   "fr": "Tunnel : ",
   "it": "Tunnel: ",
   "rm": "Tunnel: "
+ },
+ "Turbo": {
+  "en": "Turbo",
+  "fr": "Turbo",
+  "it": "Turbo",
+  "rm": "Turbo"
+ },
+ "Turbo (Power-Mode)": {
+  "en": "Turbo (power mode)",
+  "fr": "Turbo (mode Power)",
+  "it": "Turbo (modalità Power)",
+  "rm": "Turbo (modus Power)"
  },
  "TV": {
   "en": "TV",
@@ -57922,6 +58025,12 @@
   "fr": "Oh, ce chapeau ! Tout le monde le connaît ici - tu es le petit-fils du guide. Viens, assieds-toi un moment.",
   "it": "Oh, questo cappello! Qui lo conoscono tutti - sei il nipote della guida alpina. Vieni, siediti un attimo.",
   "rm": "Oi, quest chapè! Quel enconuscha qua mintgin - ti es il biadi dal guid da muntogna. Ve, sesa giu in mument."
+ },
+ "Ultra": {
+  "en": "Ultra",
+  "fr": "Ultra",
+  "it": "Ultra",
+  "rm": "Ultra"
  },
  "ultra (für starke Grafikkarten; mit Vulkan noch mehr Effekte)": {
   "en": "ultra (for strong graphics cards; with Vulkan even more effects)",
@@ -58578,6 +58687,12 @@
   "fr": "Sous la Bluemenmatte se trouve une balle jaune – et elle ne reste pas longtemps immobile.",
   "it": "Sotto la Bluemenmatte c'è una pallina gialla – e non resta ferma a lungo.",
   "rm": "Sut la Bluemenmatte è ina balla mellna – ed ella na resta betg ditg là."
+ },
+ "Unter der Erde hilft keine Karte.": {
+  "en": "Underground, no map helps.",
+  "fr": "Sous terre, aucune carte n’aide.",
+  "it": "Sotto terra nessuna mappa aiuta.",
+  "rm": "Sut terra na gida nagina charta."
  },
  "Unter einem Karton (eine Kiste, die sich bewegt)": {
   "en": "Under a cardboard box (a box that moves)",
@@ -59739,6 +59854,12 @@
   "it": "Indice non leggibile: ",
   "rm": "Register betg legibel: "
  },
+ "Vibration": {
+  "en": "Vibration",
+  "fr": "Vibration",
+  "it": "Vibrazione",
+  "rm": "Vibraziun"
+ },
  "Vibration (erwischt, Treffer, Alarm, die Kamera sieht dich)": {
   "en": "Vibration (caught, hit, alarm, the camera sees you)",
   "fr": "Vibration (attrapé, touché, alarme, la caméra te voit)",
@@ -60535,6 +60656,12 @@
   "it": "Uccelli e piccoli animali",
   "rm": "Utschels e pitschens animals"
  },
+ "Vögel, Kleintiere": {
+  "en": "Birds, small animals",
+  "fr": "Oiseaux, petits animaux",
+  "it": "Uccelli, piccoli animali",
+  "rm": "Utschels, pitschens animals"
+ },
  "W / S gehen vor / zurück · A / D oder Q / E abbiegen · Leertaste Stopp. Klick in die Welt = die Figur geht dorthin.": {
   "en": "W / S walk forward / back · A / D or Q / E turn off · space bar stop. Click into the world = the figure walks there.",
   "fr": "W / S marcher en avant / en arrière · A / D ou Q / E tourner · espace stop. Clic dans le monde = le personnage y va.",
@@ -61113,6 +61240,12 @@
   "fr": "Ce que voit MoveEye (dans le panneau)",
   "it": "Ciò che vede MoveEye (nel pannello)",
   "rm": "Quai che MoveEye vesa (en la panela)"
+ },
+ "Was möchtest du machen?": {
+  "en": "What would you like to do?",
+  "fr": "Que veux-tu faire ?",
+  "it": "Che cosa vuoi fare?",
+  "rm": "Tge vuls far?"
  },
  "Was nimmst du mit? Leichter = schneller, schwerer = langsamer und öfter Pause. MoveEye kommt immer mit und zählt nicht als Gewicht.": {
   "en": "What do you take? Lighter = faster, heavier = slower and more breaks. MoveEye always comes along and does not count as weight.",
@@ -61767,6 +61900,12 @@
   "it": "Continua a giocare",
   "rm": "Giugar vinavant"
  },
+ "Weiter weg": {
+  "en": "Farther away",
+  "fr": "Plus loin",
+  "it": "Più lontano",
+  "rm": "Pli lontan"
+ },
  "Weiter zum Steinmann": {
   "en": "On to the cairn",
   "fr": "Continue jusqu'au cairn",
@@ -61893,6 +62032,12 @@
   "fr": "Continuer : %s, %s (%d %%)",
   "it": "Continua: %s, %s (%d %%)",
   "rm": "Giugar vinavant: %s, %s (%d %%)"
+ },
+ "Weitwinkel": {
+  "en": "Wide angle",
+  "fr": "Grand-angle",
+  "it": "Grandangolo",
+  "rm": "Grond angul"
  },
  "Weitwinkel am Mast: Richtung": {
   "en": "Wide angle on the mast: direction",
@@ -62540,6 +62685,12 @@
   "fr": "Comment le véhicule braque – changer à tout moment (aussi avec «Allure suivante» des commandes).",
   "it": "Come sterza il veicolo – cambiare in ogni momento (anche con «Andatura successiva» dei comandi).",
   "rm": "Co il vehichel manischa – midar adina (er cun «Proxima moda da chaminar» dal manischar)."
+ },
+ "Wie das System": {
+  "en": "Like the system",
+  "fr": "Comme le système",
+  "it": "Come il sistema",
+  "rm": "Sco il sistem"
  },
  "Wie das Tarp, nur halb so schwer.": {
   "en": "Like the tarp, only half the weight.",
@@ -63425,6 +63576,12 @@
   "it": "Nuvole",
   "rm": "Nivels"
  },
+ "Wolken, Nebel, Schnee": {
+  "en": "Clouds, fog, snow",
+  "fr": "Nuages, brouillard, neige",
+  "it": "Nuvole, nebbia, neve",
+  "rm": "Nivels, tschajera, naiv"
+ },
  "Wolkenbruch (60 mm/h)": {
   "en": "Cloudburst (60 mm/h)",
   "fr": "Averse diluvienne (60 mm/h)",
@@ -64301,6 +64458,18 @@
   "it": "Traguardo · il turno è finito",
   "rm": "Finala · la runda è finida"
  },
+ "Ziel, Kompass und mehr": {
+  "en": "Goal, compass and more",
+  "fr": "But, boussole et plus",
+  "it": "Meta, bussola e altro",
+  "rm": "Finamira, cumpass e dapli"
+ },
+ "Ziel, Kompass und Zusätze im Spiel. «Automatisch» zeigt sie nur, wenn du sie brauchst.": {
+  "en": "Goal, compass and extras in the game. «Automatic» shows them only when you need them.",
+  "fr": "But, boussole et compléments dans le jeu. «Automatique» ne les montre que si tu en as besoin.",
+  "it": "Obiettivo, bussola ed extra nel gioco. «Automatico» li mostra solo quando ti servono.",
+  "rm": "Finamira, cumpass ed extras en il gieu. «Automatic» als mussa mo sche ti als dovras."
+ },
  "Ziel: %s. Folge dem grünen Pfeil oben rechts. Du bist %s.": {
   "en": "Goal: %s. Follow the green arrow at the top right. You are %s.",
   "fr": "But : %s. Suis la flèche verte en haut à droite. Tu es %s.",
@@ -64573,6 +64742,12 @@
   "rm": "Raiver si tar Maggie",
   "?": "rm: Kapitel 8 29.12.2026 (Korrekturlesen)"
  },
+ "Zu mir": {
+  "en": "To me",
+  "fr": "Vers moi",
+  "it": "Da me",
+  "rm": "Tar mai"
+ },
  "Zu nah am Feuer": {
   "en": "Too close to the fire",
   "fr": "Trop près du feu",
@@ -64742,6 +64917,18 @@
   "fr": "À deux : celui qui s'approche trop ou court est suivi par les vaches.",
   "it": "In due: chi si avvicina troppo o corre viene seguito dalle mucche.",
   "rm": "En dus: tgi che vegn memia datiers u curra, vegn suandà da las vatgas."
+ },
+ "Zu «Gamen»": {
+  "en": "Go to “Gaming”",
+  "fr": "Vers « Jouer »",
+  "it": "Vai a «Giocare»",
+  "rm": "Tar «Giugar»"
+ },
+ "Zu «MoveEye testen»": {
+  "en": "Go to “Test MoveEye”",
+  "fr": "Vers « Tester MoveEye »",
+  "it": "Vai a «Provare MoveEye»",
+  "rm": "Tar «Testar MoveEye»"
  },
  "Zuerst beenden: %s.": {
   "en": "First end: %s.",
@@ -66201,12 +66388,6 @@
   "rm": "«… l’orcan è vegnì pli svelt ch’ensà. Jau al hai empermess quai.»",
   "?": "rm: Neubau-Texte 21.11.2026 (Korrekturlesen)"
  },
- "· Jede Zeile im Bedienfeld öffnet ihr Menü als eigene Seite, «‹ Zurück» führt wieder zur Übersicht.\n· «Schnellzugriff» (Welt · Testen · Lernen · Spielen) tut das Häufigste mit einem Klick.\n· «Einfach» zeigt das Wichtigste, «Experte» alles; das Suchfeld findet jede Einstellung.\n· Die ganze Anleitung steht in MoveEye: Reiter Mehr → Anleitung (Kapitel 3D-Simulator).": {
-  "en": "· Each row in the control panel opens its menu as a page of its own, «‹ Back» returns to the overview.\n· «Quick access» (World · Testing · Learning · Playing) does the most common things with one click.\n· «Simple» shows the most important, «Expert» everything; the search field finds every setting.\n· The full manual is in MoveEye: tab More → Manual (chapter 3D simulator).",
-  "fr": "· Chaque ligne du panneau de commande ouvre son menu sur sa propre page, «‹ Retour» ramène à la vue d’ensemble.\n· L’«Accès rapide» (Monde · Tester · Apprendre · Jouer) fait le plus courant en un clic.\n· «Simple» montre l’essentiel, «Expert» tout ; le champ de recherche trouve chaque réglage.\n· Le mode d’emploi complet se trouve dans MoveEye : onglet Plus → Mode d’emploi (chapitre Simulateur 3D).",
-  "it": "· Ogni riga del pannello di comando apre il suo menu come pagina propria, «‹ Indietro» riporta alla panoramica.\n· L’«Accesso rapido» (Mondo · Testare · Imparare · Giocare) fa le cose più frequenti con un clic.\n· «Semplice» mostra l’essenziale, «Esperto» tutto; il campo di ricerca trova ogni impostazione.\n· Le istruzioni complete sono in MoveEye: scheda Altro → Istruzioni (capitolo Simulatore 3D).",
-  "rm": "· Mintga lingia dal panel da cumond avra ses menu sco atgna pagina, «‹ Enavos» maina puspè a la survista.\n· L’«Access rapid» (Mund · Testar · Emprender · Giugar) fa il pli frequent cun in clic.\n· «Simpel» mussa il pli impurtant, «Expert» tut; il champ da tschertga chatta mintga configuraziun.\n· Las instrucziuns cumplettas èn en MoveEye: register Dapli → Instrucziuns (chapitel Simulatur 3D)."
- },
  "· ausser Sicht der Kamera": {
   "en": "· out of the camera’s view",
   "fr": "· hors de vue de la caméra",
@@ -66219,6 +66400,12 @@
   "it": "· I riquadri in alto (Mondo · Testare · Imparare · Giocare) fanno le cose più frequenti con un clic.\n· «Semplice» mostra l’essenziale, «Esperto» tutto; il campo di ricerca trova ogni impostazione.\n· Le istruzioni complete sono in MoveEye: scheda Altro → Istruzioni (capitolo Simulatore 3D).",
   "rm": "· Las plattas sisum (Mund · Testar · Emprender · Giugar) fan il pli frequent cun in clic.\n· «Simpel» mussa il pli impurtant, «Expert» tut; il champ da tschertga chatta mintga configuraziun.\n· Las instrucziuns cumplettas èn en MoveEye: register Dapli → Instrucziuns (chapitel Simulatur 3D)."
  },
+ "· Jede Zeile im Bedienfeld öffnet ihr Menü als eigene Seite, «‹ Zurück» führt wieder zur Übersicht.\n· «Schnellzugriff» (Welt · Testen · Lernen · Spielen) tut das Häufigste mit einem Klick.\n· «Einfach» zeigt das Wichtigste, «Experte» alles; das Suchfeld findet jede Einstellung.\n· Die ganze Anleitung steht in MoveEye: Reiter Mehr → Anleitung (Kapitel 3D-Simulator).": {
+  "en": "· Each row in the control panel opens its menu as a page of its own, «‹ Back» returns to the overview.\n· «Quick access» (World · Testing · Learning · Playing) does the most common things with one click.\n· «Simple» shows the most important, «Expert» everything; the search field finds every setting.\n· The full manual is in MoveEye: tab More → Manual (chapter 3D simulator).",
+  "fr": "· Chaque ligne du panneau de commande ouvre son menu sur sa propre page, «‹ Retour» ramène à la vue d’ensemble.\n· L’«Accès rapide» (Monde · Tester · Apprendre · Jouer) fait le plus courant en un clic.\n· «Simple» montre l’essentiel, «Expert» tout ; le champ de recherche trouve chaque réglage.\n· Le mode d’emploi complet se trouve dans MoveEye : onglet Plus → Mode d’emploi (chapitre Simulateur 3D).",
+  "it": "· Ogni riga del pannello di comando apre il suo menu come pagina propria, «‹ Indietro» riporta alla panoramica.\n· L’«Accesso rapido» (Mondo · Testare · Imparare · Giocare) fa le cose più frequenti con un clic.\n· «Semplice» mostra l’essenziale, «Esperto» tutto; il campo di ricerca trova ogni impostazione.\n· Le istruzioni complete sono in MoveEye: scheda Altro → Istruzioni (capitolo Simulatore 3D).",
+  "rm": "· Mintga lingia dal panel da cumond avra ses menu sco atgna pagina, «‹ Enavos» maina puspè a la survista.\n· L’«Access rapid» (Mund · Testar · Emprender · Giugar) fa il pli frequent cun in clic.\n· «Simpel» mussa il pli impurtant, «Expert» tut; il champ da tschertga chatta mintga configuraziun.\n· Las instrucziuns cumplettas èn en MoveEye: register Dapli → Instrucziuns (chapitel Simulatur 3D)."
+ },
  "× Beenden": {
   "en": "× Quit",
   "fr": "× Quitter",
@@ -66230,12 +66417,6 @@
   "fr": "Âgé",
   "it": "Anziano",
   "rm": "Pli vegl"
- },
- "Überraschung jetzt auslösen (bewertet MoveEye; nachts von selbst: Wetter → Mehr Wetter → Überraschungsnacht):": {
-  "en": "Trigger surprise now (rates MoveEye; at night by itself: Weather → More: Weather → Surprise night):",
-  "fr": "Déclencher une surprise maintenant (évalue MoveEye ; la nuit automatiquement : Météo → Plus : Météo → Nuit surprise) :",
-  "it": "Far scattare una sorpresa ora (valuta MoveEye; di notte da sola: Meteo → Altro: Meteo → Notte a sorpresa):",
-  "rm": "Provocar ussa ina surpraisa (valitescha MoveEye; da notg da sasez: Aura → Dapli: Aura → Notg da surpraisa):"
  },
  "ältere Intel-Grafik (%s)": {
   "en": "older Intel graphics (%s)",
@@ -66565,6 +66746,12 @@
   "fr": "Appliquer",
   "it": "Applica",
   "rm": "Applitgar"
+ },
+ "Überraschung jetzt auslösen (bewertet MoveEye; nachts von selbst: Wetter → Mehr Wetter → Überraschungsnacht):": {
+  "en": "Trigger surprise now (rates MoveEye; at night by itself: Weather → More: Weather → Surprise night):",
+  "fr": "Déclencher une surprise maintenant (évalue MoveEye ; la nuit automatiquement : Météo → Plus : Météo → Nuit surprise) :",
+  "it": "Far scattare una sorpresa ora (valuta MoveEye; di notte da sola: Meteo → Altro: Meteo → Notte a sorpresa):",
+  "rm": "Provocar ussa ina surpraisa (valitescha MoveEye; da notg da sasez: Aura → Dapli: Aura → Notg da surpraisa):"
  },
  "Überraschung jetzt auslösen (bewertet MoveEye; nachts von selbst: Wetter → Überraschungsnacht):": {
   "en": "Trigger surprise now (rates MoveEye; at night by itself: Weather → Surprise night):",

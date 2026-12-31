@@ -772,6 +772,7 @@ func zeigen(text: String, s: float) -> void:
 		cl.add_to_group("spiel_bleibt")
 		add_child(cl)
 		_hinweis = PanelContainer.new()
+		_hinweis.set_meta("nur_fenster", true)                 # nicht im Bild der Live-Seite von MoveEye (padview.gd rein())
 		_hinweis.name = "spacemouse_hinweis"
 		_hinweis.theme = UI.theme()
 		_hinweis.mouse_filter = Control.MOUSE_FILTER_IGNORE

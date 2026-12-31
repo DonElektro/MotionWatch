@@ -1,12 +1,15 @@
 extends SceneTree
-## Test «Roboter-Labor, Menü» (Besitzer, Fragebogen 28.11.2026 14:49: 5 Reiter statt 9, Gruppen, Suche – nichts entfernt,
-## nur umsortiert). Ohne Bild. Geprüft:
-##   · Kopf: «Roboter-Labor» in Orange, Versionsanzeige rechts = «Sim » + VERSION aus main.gd, gezeichnetes Logo
-##   · Genau 5 Reiter (Fahren, Haltung, Bauen, Welt, Messen); die alten 9 Namen (/control «tab») führen in den neuen Reiter
+## CI: --fixed-fps 120
+## Test «Roboter-Labor, Menü als Seiten» (Nr. sim-69, Besitzer 30.12.2026; vorher 5 Reiter, 28.11.2026). Ohne Bild. Geprüft:
+##   · Kopf: Modell in Orange, hinter ⓘ «Roboter-Labor», Versionsanzeige = «Sim » + VERSION aus main.gd, Erklärungen, Tasten
+##   · Startseite und vier Hauptseiten; die alten Reiter-Namen (/control «tab») führen auf ihre Seite; «‹ Zurück»; UI.set_open
 ##   · Auswahlliste «Modell» mit Bild je Eintrag; jede Variante aus VARIANTEN ist wählbar, die aktive ist ausgewählt
-##   · JEDE frühere Bedienfunktion (Liste VORHER: Knöpfe, Schalter, Regler der 9 alten Reiter) ist in der neuen Struktur da,
-##     mindestens so oft wie vorher, und erreichbar (ihr Reiter gewählt, ihre Gruppe offen → sichtbar)
-##   · «Alle zuklappen · Nur Gruppen · Alle aufklappen» und das Suchfeld (Treffer aus allen Reitern, «Kein Treffer»)
+##   · ALLE 12 MODELLE DURCHGEKLICKT, nur über sichtbare Knöpfe: jedes Bedienelement von vor dem Umbau (Bestand in
+##     testdaten/roboter_menue_vorher.json, aufgenommen im alten Menü, mit Anzahl) ist noch da und erreichbar. Was weg ist, steht in
+##     WEG (vom Besitzer gestrichen), was anders heisst in ERSATZ, was es vorher doppelt gab in EINMAL, Ring-Teile ohne Ring in OHNE_RING
+##   · breit, Tablet, Handy quer und hoch: auf jeder Seite × oder «‹ Zurück», nichts ragt hinaus, am Finger jeder Knopf mindestens 44 hoch
+##   · «Körper verschieben» zeigt seine Regler erst, wenn es an ist; Steuerleiste ab Werk zu, ein gespeicherter Stand bleibt
+##   · das Suchfeld (Treffer aus allen Seiten, «Kein Treffer»), auch mit der Tastatur (die Buchstaben fahren dann nicht)
 ##   · Kein Zeichen im Bedienfeld, das die Schrift nicht kann (leere Kästchen; ▾ ▸ der Simulator-Gruppen ausgenommen)
 ##   · Symbole (Besitzer 28.11.2026 23:38): jeder Knopf des Labors (Bedienfeld, Leiste in der Ansicht, Fahr-Leiste) hat eine
 ##     gezeichnete Skizze, jede Skizze lässt sich rendern; Schalter «Text» / «Symbol + Text» / «Nur Symbol» wirkt (Text weg,
@@ -21,47 +24,24 @@ const MAIN_GD = preload("res://scripts/main.gd")
 const L = preload("res://scripts/roboter_labor.gd")
 const MODELL = preload("res://scripts/roboter_modell.gd")
 const SYM = preload("res://scripts/roboter_symbole.gd")
+const UI = preload("res://scripts/ui_style.gd")
 
-# Die Bedienfunktionen VOR dem Umbau (9 Reiter, Stand main 28.11.2026 + sim-ring-oeffnen): [Text, Art, wie oft mindestens]
-#   Art «=»: Text eines Knopfs / Schalters / Regler-Titels genau so; «~»: Text enthält es; «tip»: Tooltip genau so
-const VORHER := [
-	# Form
-	["Segmente", "=", 1], ["Halbe Breite", "=", 1], ["Halbe Breite Spitze", "=", 1], ["Länge Mittelteil", "=", 1],
-	["Abstand im Gelenk", "=", 1], ["Oberschenkel", "=", 1], ["Unterschenkel", "=", 1], ["Mast der Kamera", "=", 1],
-	["Massstab (Meter pro Einheit)", "=", 1], ["Masse je Segment", "=", 1], ["Masse je Bein", "=", 1],
-	["Startwerte (modell.json)", "=", 1],
-	# Gelenke
-	["Kamera schwenken", "=", 1], ["Riegel darf schliessen (Ring)", "=", 1], ["Segmentgelenk 1", "~", 1], ["Beine an Segment 1", "~", 1],
-	# Posen
-	["Sofort (ohne Weg)", "=", 1], ["Füsse seitlich", "=", 1], ["Neu aufstellen (R)", "=", 1],
-	["Körperhöhe über dem Boden", "=", 2], ["Ring öffnen (gerade)", "=", 2],
-	# Bewegen
-	["Körper passt sich dem Untergrund an", "=", 1], ["Im Ring rollen (die Füsse stossen, Kurve = Ring neigen)", "=", 1],
-	["Kurve (− rechts, + links)", "=", 1], ["Tempo", "=", 1], ["Spurbreite beim Gehen (Fuss links bis Fuss rechts)", "=", 1],
-	["Schrittlänge", "=", 1], ["Schritthöhe", "=", 1],
-	# (die 9 Richtungsknöpfe und «an Ort drehen links / rechts» ersetzt der Besitzer am 28.11.2026 14:47 durch einen Stick mit
-	#  Dreh-Regler, sim-robo-steuerung: geprüft unten unter «Stick in der Gruppe Richtung»)
-	# Anzeigen
-	["Servo-Last an den Gelenken (grün bis rot)", "=", 1], ["Schwerpunkt und Stützfläche", "=", 1],
-	# Rund rollen
-	["Höhe über Boden (0 = auf den Ecken, mehr = auf Stelzen)", "=", 1], ["Spurbreite beim Rollen (Fuss links bis Fuss rechts)", "=", 1],
-	["Im Ring rollen", "=", 1], ["Stopp", "=", 1], ["Messen (diese Methode)", "=", 1], ["Alle Methoden vergleichen", "=", 1],
-	["Reihe Höhe (C)", "=", 1], ["Reihe Spurbreite (C)", "=", 1], ["Beste Methode als Standard übernehmen", "=", 1],
-	# Gelände
-	["Im Ring rollen statt gehen", "=", 1], ["Alle nacheinander", "=", 1], ["Abbrechen", "=", 1],
-	# Physik
-	["Schwerkraft", "=", 1], ["Servo-Moment Segmentgelenk", "=", 1], ["Servo-Moment Bein", "=", 1], ["Servo-Tempo", "=", 1],
-	["Reibung am Boden", "=", 1], ["Physik anhalten (P)", "=", 1], ["Festhalten: mittleres Segment in der Luft (F)", "=", 1],
-	# Ansicht
-	["Kamerabild klein einblenden (K)", "=", 1], ["Info-Feld oben links einblenden (I)", "=", 1], ["Ansicht folgt dem Roboter", "=", 1],
-	# Kopf
-	["Schliessen (Esc)", "tip", 1],
-	# sim-robo-steuerung (28.11.2026): im Bedienfeld
-	["Untere Leiste mit Steuerung ein / aus", "=", 1], ["Belegung …", "=", 1], ["Körper verschieben", "=", 1],
-	["Loslassen = zur Mitte", "=", 1],
-	# sim-gang-ki-a / -b: Gruppe «Gang-KI» (Fahren) und der Schalter im Gelände-Test
-	["Mit der KI gehen", "=", 1], ["Mit der Gang-KI gehen", "=", 1],
-]
+# «Art Name» wie in testdaten/roboter_menue_vorher.json
+const WEG := ["Knopf Alle zuklappen", "Knopf Nur Gruppen", "Knopf Alle aufklappen",      # vom Besitzer gestrichen
+	"Knopf Fahren"]                                          # der frühere Reiter «Fahren» ist die Startseite selbst
+const ERSATZ := {"Knopf Power-Mode": "Knopf Power", "Knopf Neu aufstellen (R)": "Knopf Neu", "Knopf Neu hinstellen (R)": "Knopf Neu",
+	"Schalter Untere Leiste mit Steuerung ein / aus": "Knopf Steuerung", "Schalter Kamerabild klein einblenden (K)": "Knopf Kamerabild",
+	"Schalter Info-Feld oben links einblenden (I)": "Knopf Info", "Knopf Kamera": "Knopf Kamerabild",
+	"Regler Füsse seitlich": "Regler Spurbreite beim Gehen (Fuss links bis Fuss rechts)"}      # derselbe Wert (spreiz); der Pro hat nur den ersten
+const EINMAL := ["Knopf Frei", "Knopf Seite", "Knopf Oben", "Knopf Roboter-Kamera", "Regler Körperhöhe über dem Boden", "Knopf Ring öffnen (gerade)",
+	"Knopf Neu aufstellen (R)", "Schalter Physik anhalten (P)"]
+const OHNE_RING := ["Knopf Ring rollen / öffnen", "Knopf Im Ring rollen (die Füsse stossen, Kurve = Ring neigen)", "Knopf Ring öffnen (gerade)", "Knopf Einrollen und öffnen",
+	"Schalter Riegel darf schliessen (Ring)", "Schalter Im Ring rollen statt gehen", "Knopf Nur stossen", "Knopf A: Beine stemmen an den Ecken",
+	"Knopf B: Beine als Speichen-Kreis", "Knopf C: Füsse passen sich an", "Regler Höhe über Boden (0 = auf den Ecken, mehr = auf Stelzen)",
+	"Regler Spurbreite beim Rollen (Fuss links bis Fuss rechts)", "Knopf Im Ring rollen", "Knopf Messen (diese Methode)",
+	"Knopf Alle Methoden vergleichen", "Knopf Reihe Höhe (C)", "Knopf Reihe Spurbreite (C)", "Schalter Beste Methode als Standard übernehmen",
+	"Knopf Ring"]                                          # (der Modus «Ring» der Steuerleiste bleibt, die Pose «Ring» nicht)
+const MODELLE_ALLE := ["8", "6", "4", "3", "2", "k4", "kp", "k6", "robi", "q4", "mover", "wagen"]
 
 var main
 var lab
@@ -92,17 +72,6 @@ func now() -> float:
 	return Time.get_ticks_msec() / 1000.0
 
 
-static func vorher() -> Array:
-	"""VORHER plus the lists that come from the constants (every pose, gait, sequence, ring method, terrain, view, variant)"""
-	var out := VORHER.duplicate()
-	for lst in [BEW.POSEN, BEW.GAENGE, BEW.ABLAEUFE, BEW.RING_METHODEN, GEL.NAMEN]:
-		for e in lst:
-			out.append([e[1], "=", 1])
-	for v in [["Frei"], ["Seite"], ["Oben"], ["Roboter-Kamera"]]:
-		out.append([v[0], "=", 1])                         # the group «Ansicht» (the bar in the view is outside the panel)
-	return out
-
-
 func controls(n: Node, out: Array) -> Array:
 	if n is Control:
 		out.append(n)
@@ -124,18 +93,8 @@ static func passt(c: Control, txt: String, art: String) -> bool:
 	return t.strip_edges() == txt if art == "=" else t.contains(txt)
 
 
-func page_of(c: Node) -> String:
-	var n := c
-	while n != null:
-		for tb in L.TABS:
-			if lab._w.get("page_" + tb[0]) == n:
-				return tb[0]
-		n = n.get_parent()
-	return ""
-
-
 func _process(_dt: float) -> bool:
-	if now() - t_start > 200.0:
+	if now() - t_start > 700.0:
 		errs.append("Zeit abgelaufen in Schritt %d" % step)
 		return _end()
 	match step:
@@ -149,29 +108,43 @@ func _process(_dt: float) -> bool:
 		1:
 			if now() - t0 < 1.5:
 				return false
-			# Kopf
+			# Kopf und ⓘ
 			var ver: Label = lab._w.get("version")
 			var soll: String = "Sim " + MAIN_GD.VERSION
-			check("Versionsanzeige = «Sim » + VERSION (main.gd)", ver != null and ver.text == soll and ver.is_visible_in_tree(),
-					"%s / %s" % [ver.text if ver != null else "-", soll])
+			check("ⓘ ist zu, bis man es antippt", not ver.is_visible_in_tree())
+			(lab.menue._w["info"] as Button).pressed.emit()
+			check("ⓘ: Versionsanzeige = «Sim » + VERSION (main.gd)", ver.text == soll and ver.is_visible_in_tree(), "%s / %s" % [ver.text, soll])
 			var tl: Label = lab._w.get("titel")
-			check("Kopf «Roboter-Labor» in Orange wie die Kupplung", tl != null and tl.get_theme_color("font_color").is_equal_approx(Color("#ef9f27"))
+			check("ⓘ: «Roboter-Labor» in Orange wie die Kupplung", tl.is_visible_in_tree() and tl.get_theme_color("font_color").is_equal_approx(Color("#ef9f27"))
 					and L.AKZENT.is_equal_approx(MODELL.FARBE["kupplung"]))
-			# Reiter
-			check("5 Reiter: Fahren, Haltung, Bauen, Welt, Messen", L.TABS.map(func(x): return x[0]) == ["fahren", "haltung", "bauen", "welt", "messen"])
-			var bl: Label = (lab._w["tab_bauen"] as Button).get_meta("label")
-			check("Reiter «Bauen» mit eigenem Schlüssel «Labor|Bauen» (en «Build»), angezeigt ohne «Labor|»",
-					bl.text == L.tx("Labor|Bauen") and not bl.text.contains("|") and T.lookup("Labor|Bauen", "en") == "Build", bl.text)
+			var it: Label = lab.menue._w["info_text"]
+			check("ⓘ: Erklärung und Tasten", it.text.contains(T.t("Tasten")) and it.text.count("\n") > 15, str(it.text.length()))
+			(lab.menue._w["info"] as Button).pressed.emit()
+			check("Modell im Kopf in Orange", (lab._w["modell"] as Control).is_visible_in_tree() and (lab._w["modell"] as Control).get_theme_color("font_color").is_equal_approx(L.AKZENT))
+			# Seiten
+			check("Startseite und 4 Hauptseiten: Haltung, Bauen, Welt, Messen", L.TABS.map(func(x): return x[0]) == ["fahren", "haltung", "bauen", "welt", "messen"]
+					and ["haltung", "bauen", "welt", "messen"].all(func(t): return (lab._w["tab_" + t] as Button).is_visible_in_tree()))
+			check("Zeile «Bauen» mit eigenem Schlüssel «Labor|Bauen» (en «Build»), angezeigt ohne «Labor|»", (lab._w["tab_bauen"] as Button).text == L.tx("Labor|Bauen")
+					and not (lab._w["tab_bauen"] as Button).text.contains("|") and T.lookup("Labor|Bauen", "en") == "Build", (lab._w["tab_bauen"] as Button).text)
 			var alt_ok := true
 			var alt_det := []
-			for alt in ["form", "gelenke", "posen", "bewegen", "anzeigen", "rund", "gelaende", "physik", "ansicht"]:
+			for alt in L.TAB_ALT:
 				lab.control({"do": "tab", "value": alt})
 				var want: String = L.TAB_ALT[alt][0]
 				var grp: Control = lab._gruppen.get(L.TAB_ALT[alt][1])
-				if lab.tab != want or not (lab._w["page_" + want] as Control).visible or grp == null or not grp.is_visible_in_tree():
+				if lab.tab != want or lab.info().get("tab") != want or grp == null or not grp.is_visible_in_tree():
 					alt_ok = false
 					alt_det.append(alt)
-			check("Alte Reiter-Namen führen in den neuen Reiter, ihre Gruppe offen", alt_ok, ", ".join(alt_det))
+			check("Alte Reiter-Namen führen auf die Seite ihrer Gruppe", alt_ok, ", ".join(alt_det))
+			lab.set_tab("fahren")
+			UI.set_open(lab._gruppen["ki"], true)              # («Mehr» auf der Seite Haltung geht dafür nicht auf, die Seite schon)
+			var ki_da: bool = lab._gruppen["ki"].is_visible_in_tree() and lab.menue.pfad == ["fahren", "haltung", "ki"]
+			var zb: Button = lab.menue._w["zurueck"]
+			zb.pressed.emit()
+			var hal: bool = lab.tab == "haltung" and (lab._w["page_haltung"] as Control).visible and zb.is_visible_in_tree()
+			zb.pressed.emit()
+			check("Seite öffnen, «‹ Zurück» zweimal bis zur Startseite", ki_da and hal and lab.tab == "fahren" and not zb.is_visible_in_tree() and (lab._w["page_fahren"] as Control).visible,
+					"%s %s %s" % [ki_da, hal, lab.tab])
 			# Modell
 			var ob: OptionButton = lab._w.get("modell")
 			var ids := []
@@ -184,62 +157,55 @@ func _process(_dt: float) -> bool:
 			var all_in := want_ids.all(func(v): return v in ids)
 			check("Auswahlliste «Modell»: jede Variante wählbar, mit Bild, aktive ausgewählt", all_in and pics
 					and str(ob.get_item_metadata(ob.selected)) == lab.variante, "%s / %s" % [ids, want_ids])
-			# jede frühere Funktion da und erreichbar
-			lab.fold_all("open")
-			var cs := controls(lab._w["panel"], [])
-			var fehlt := []
-			var weg := []
-			for e in vorher():
-				var txt: String = T.t(e[0])
-				var found := cs.filter(func(c): return passt(c, txt, e[1]))
-				if found.size() < int(e[2]):
-					fehlt.append("%s (%d/%d)" % [e[0], found.size(), e[2]])
-					continue
-				for c in found:
-					var pg := page_of(c)
-					if pg != "":
-						lab.set_tab(pg)
-					var ctl: Control = c
-					if not ctl.is_visible_in_tree():
-						weg.append(e[0])
-						break
-			check("Jede frühere Bedienfunktion ist im neuen Menü (%d Einträge)" % vorher().size(), fehlt.is_empty(), ", ".join(fehlt))
-			check("… und erreichbar (Reiter gewählt, Gruppen offen → sichtbar)", weg.is_empty(), ", ".join(weg))
 			var stick_ok := false
-			lab.set_tab("fahren")
+			lab.set_tab("richtung")
 			for c in controls(lab._gruppen["richtung"], []):
 				if c.get_script() == load("res://scripts/roboter_stick.gd") and (c as Control).is_visible_in_tree():
 					stick_ok = true
-			check("Stick in der Gruppe «Richtung» (Reiter Fahren)", stick_ok)
-			# zuklappen / Nur Gruppen / aufklappen
-			(lab._w["fold_close"] as Button).pressed.emit()
-			var zu: bool = lab._gruppen.values().all(func(b): return not (b as Control).visible)
-			(lab._w["fold_groups"] as Button).pressed.emit()
-			var gr_auf: bool = lab._gruppen.values().all(func(b): return (b as Control).visible)
-			var sub_zu: bool = lab._sub_folds(lab._gruppen["gelenke"]).all(func(b): return not (b.get_meta("fold") as Control).visible)
-			(lab._w["fold_open"] as Button).pressed.emit()
-			var sub_auf: bool = lab._sub_folds(lab._gruppen["gelenke"]).all(func(b): return (b.get_meta("fold") as Control).visible)
-			check("Alle zuklappen · Nur Gruppen · Alle aufklappen", zu and gr_auf and sub_zu and sub_auf, "%s %s %s %s" % [zu, gr_auf, sub_zu, sub_auf])
-			# Suche: über alle Reiter
+			check("Stick in der Gruppe «Richtung» (Seite Steuerung)", stick_ok and lab.menue.pfad[-1] == "steuerung")
+			check("Steuerleiste ab Werk zu, unten nur «Ansicht»", not lab.steu.leiste and not (lab.steu._ui["bar"] as Control).visible
+					and (lab._w["viewbar"] as Control).get_child_count() == 1 and not (lab._w["ansicht_feld"] as Control).visible)
+			var ST = load("res://scripts/roboter_steuerung.gd").new()
+			lab.steu.set_leiste(true)
+			ST.laden()
+			var an: bool = ST.leiste
+			lab.steu.set_leiste(false)
+			check("Steuerleiste: der gespeicherte Stand bleibt", an)
+			# Suche: über alle Seiten
 			lab.set_tab("fahren")
-			lab.fold_all("close")
+			lab.menue.suche_zeigen(true)
 			lab.suche(T.t("Reibung am Boden").to_lower())
 			var hit: Control = null
 			for c in controls(lab._w["panel"], []):
 				if passt(c, T.t("Reibung am Boden"), "="):
 					hit = c
-			var other_hidden: bool = not (lab._gruppen["gang"].get_meta("card") as Control).visible
-			check("Suche findet «Reibung am Boden» (Reiter Welt) vom Reiter Fahren aus", hit != null and hit.is_visible_in_tree() and other_hidden)
+			var other_hidden: bool = not (lab._gruppen["gang"] as Control).is_visible_in_tree() and not (lab._w["stopp_btn"] as Control).is_visible_in_tree()
+			check("Suche findet «Reibung am Boden» (Welt › Physik) von der Startseite aus", hit != null and hit.is_visible_in_tree() and other_hidden)
 			lab.suche("zzzz-nichts")
 			check("Suche ohne Treffer: «Kein Treffer»", (lab._w["kein_treffer"] as Control).visible)
 			lab.suche("")
-			check("Suche leer: alles wie vorher (nur der aktive Reiter)", not (lab._w["kein_treffer"] as Control).visible
+			check("Suche leer: alles wie vorher (nur die offene Seite)", not (lab._w["kein_treffer"] as Control).visible
 					and (lab._w["page_fahren"] as Control).visible and not (lab._w["page_welt"] as Control).visible
-					and (lab._gruppen["gang"].get_meta("card") as Control).visible)
+					and (lab._w["stopp_btn"] as Control).is_visible_in_tree() and not (lab._gruppen["gang"] as Control).visible
+					and not (lab.menue.seiten["physik"]["box"] as Control).visible, "%s %s %s %s %s %s" % [(lab._w["kein_treffer"] as Control).visible, (lab._w["page_fahren"] as Control).visible,
+					(lab._w["page_welt"] as Control).visible, (lab._w["stopp_btn"] as Control).is_visible_in_tree(), (lab._gruppen["gang"] as Control).visible, (lab.menue.seiten["physik"]["box"] as Control).visible])
+			lab.suche(T.t("Posen").to_lower())
+			(lab.menue.seiten["posen"]["zeile"] as Button).pressed.emit()
+			check("Treffer antippen öffnet seine Seite, die Suche ist zu", lab.menue.pfad[-1] == "posen" and lab._such == "" and not (lab._w["suche"] as Control).visible
+					and (lab._w["pose_bogen"] as Control).is_visible_in_tree())
+			lab.set_tab("fahren")
+			(lab.menue._w["lupe"] as Button).pressed.emit()
+			for e in [[KEY_W, 119], [KEY_E, 101]]:
+				var ev := InputEventKey.new()
+				ev.keycode = e[0]
+				ev.unicode = e[1]
+				ev.pressed = true
+				root.push_input(ev)
+			check("Lupe: die Tastatur schreibt ins Suchfeld, der Roboter fährt nicht", (lab._w["suche"] as LineEdit).text == "we" and not lab.steu._keys.has(KEY_W), (lab._w["suche"] as LineEdit).text)
+			lab.menue.suche_zeigen(false)
 			# Zeichen, die die Schrift nicht kann
 			var f: Font = lab._w["panel"].get_theme_default_font()
 			var miss := {}
-			lab.fold_all("open")
 			for c in controls(lab._w["panel"], []):
 				var t := ""
 				if c is Button:
@@ -276,13 +242,10 @@ func _process(_dt: float) -> bool:
 			if now() - t0 < 1.5:
 				return false
 			lab = main.roboter
-			var hint_ok := false
-			lab.set_tab("fahren")
-			for c in controls(lab._gruppen["ring"], []):
-				if passt(c, T.t("Ring braucht mindestens 4 Segmente"), "=") and c.is_visible_in_tree():
-					hint_ok = true
-			check("2 Segmente: Ring-Knopf gesperrt, Hinweis «Ring braucht mindestens 4 Segmente» in «Im Ring rollen»",
-					lab.model.n() == 2 and hint_ok and (lab._w["ring_btn"] as Button).disabled)
+			var ring_teile: Array = lab._w["ring_need"]
+			check("2 Segmente: kein Ring, darum keine Zeile «Ring» / «Rund rollen» und keine Ring-Knöpfe, sie sind auch gesperrt",
+					lab.model.n() == 2 and (lab._w["ring_btn"] as Button).disabled and not (lab._gruppen["ring"].get_meta("card") as Control).visible
+					and not (lab._gruppen["rund"].get_meta("card") as Control).visible and ring_teile.all(func(c): return c is HSlider or not (c as Control).visible))
 			_pick(lab._w["modell"], "k4")
 			t0 = now()
 			step = 4
@@ -299,20 +262,210 @@ func _process(_dt: float) -> bool:
 			var ohne := knoepfe().filter(func(b): return not (b as Button).has_meta("sym") or (b as Button).icon == null)
 			check("Vierbeiner: jeder Knopf mit Symbol (Posen, Gangarten, Abläufe)", ohne.is_empty(),
 					", ".join(ohne.map(func(b): return (b as Button).text)))
-			main.roboter.control({"do": "close"})
+			step = 5
+			_begehen_alle()
+		6:
 			return _end()
 	return false
 
 
+# ---- alle Modelle durchklicken ----------------------------------------------------------------------------------------------------------
+func name_von(c: Control) -> String:
+	"""wie beim Aufnehmen des Bestands im alten Menü"""
+	if c is OptionButton:
+		return "Liste " + c.tooltip_text
+	if c is CheckButton:
+		return "Schalter " + (c as Button).text
+	if c is Button:
+		return "Knopf " + ((c as Button).text if (c as Button).text != "" else c.tooltip_text)
+	if c is HSlider:
+		var b := c.get_parent().get_child(0)
+		if not b is Label:
+			return "Regler " + (b.get_child(0) as Label).text
+		var t := (b as Label).text
+		for i in t.length():
+			if t[i].is_valid_int() or t[i] == "-":
+				return "Regler " + t.left(i).strip_edges()
+		return "Regler " + t
+	if c is LineEdit:
+		return "Feld " + (c as LineEdit).placeholder_text
+	if c.get_script() == load("res://scripts/roboter_stick.gd"):
+		return "Stick " + str(c.achsen)
+	return ""
+
+
+var gesehen := {}                      # instance id -> «Art Name»
+var maengel := {}
+var ort := ""
+
+
+func _sehen() -> void:
+	"""alles, was jetzt sichtbar ist, und wie es liegt"""
+	for i in 3:
+		await process_frame
+	var bild: Vector2 = lab.get_viewport().get_visible_rect().size
+	var pn: Control = lab._w["panel"]
+	for c in controls(lab.win, []):
+		if not c.is_visible_in_tree():
+			continue
+		var nm := name_von(c)
+		if nm.contains(" ") and nm.split(" ", true, 1)[1] != "":
+			gesehen[c.get_instance_id()] = nm
+		if not (c is BaseButton or c is HSlider or c is LineEdit):
+			continue
+		var r: Rect2 = c.get_global_rect()
+		var im_feld := pn.is_ancestor_of(c)
+		var rechts: float = pn.get_global_rect().end.x if im_feld else (pn.global_position.x if pn.visible and (lab._w["area"] as Control).visible else bild.x)
+		if r.position.x < -1.0 or r.end.x > rechts + 1.0:
+			maengel["%s: %s ragt hinaus (%d … %d von %d)" % [ort, nm, r.position.x, r.end.x, rechts]] = true
+		if c.size.x + 1.0 < c.get_combined_minimum_size().x:
+			maengel["%s: %s ist zu schmal" % [ort, nm]] = true
+		if lab.touch and c is BaseButton and r.size.y < 43.5:
+			maengel["%s: %s nur %d hoch" % [ort, nm, r.size.y]] = true
+	if pn.visible:
+		var x_da := controls(pn, []).any(func(c): return c is Button and c.tooltip_text == T.t("Schliessen (Esc)") and c.is_visible_in_tree())
+		var z_da: bool = (lab.menue._w["zurueck"] as Control).is_visible_in_tree()
+		if not x_da or z_da == (lab.menue.pfad.size() < 2):
+			maengel["%s: × oder «‹ Zurück» fehlt" % ort] = true
+
+
+func _druecken(b: Button) -> void:
+	if not b.is_visible_in_tree() or b.disabled:
+		maengel["%s: «%s» nicht anzutippen" % [ort, b.text]] = true
+	b.pressed.emit()
+
+
+func _seite(v: String) -> void:
+	"""diese Seite: ansehen, jede Klappe öffnen, jede Zeile hinein und wieder zurück"""
+	var id: String = lab.menue.pfad[-1]
+	var box: Control = lab.menue.seiten[id]["box"]
+	ort = "%s %s" % [v, id]
+	await _sehen()
+	if id == "fahren" and lab.menue._w.has("wahl"):
+		_druecken(lab.menue._w["wahl"])
+		await _sehen()
+		_druecken(lab.menue._w["wahl"])
+	if (lab.menue._w["info"] as Control).is_visible_in_tree():
+		_druecken(lab.menue._w["info"])
+		await _sehen()
+		_druecken(lab.menue._w["info"])
+	for z in controls(box, []).filter(func(c): return c.has_meta("ziel") and c.is_visible_in_tree()):
+		await _hinein(z, v, id)
+	for b in lab._sub_folds(box):
+		var k: Button = (b.get_meta("wrap") as Node).get_child(1)
+		if not k.is_visible_in_tree():
+			continue
+		_druecken(k)
+		ort = "%s %s «%s»" % [v, id, k.text]
+		await _sehen()
+		for z in controls(b, []).filter(func(c): return c.has_meta("ziel") and c.is_visible_in_tree()):
+			await _hinein(z, v, id)
+			ort = "%s %s «%s»" % [v, id, k.text]
+
+
+func _hinein(z: Button, v: String, von: String) -> void:
+	_druecken(z)
+	if lab.menue.pfad[-1] != str(z.get_meta("ziel")):
+		maengel["%s: «%s» öffnet %s" % [v, z.text, lab.menue.pfad[-1]]] = true
+		return
+	await _seite(v)
+	_druecken(lab.menue._w["zurueck"])
+	if lab.menue.pfad[-1] != von:
+		maengel["%s: Zurück von %s führt nach %s" % [v, z.text, lab.menue.pfad[-1]]] = true
+
+
+func _begehen_alle() -> void:
+	T.set_lang("de")                                       # (der Bestand ist deutsch aufgenommen)
+	var alt: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join("../werkzeuge/testdaten/roboter_menue_vorher.json")))
+	check("Bestand für alle 12 Modelle", alt.size() == 12 and MODELLE_ALLE.all(func(v): return alt.has(v)))
+	lab.feedback_on = true
+	for groesse in [[Vector2i(1280, 720), false, "breit"], [Vector2i(1180, 820), true, "Tablet"], [Vector2i(844, 390), true, "quer"], [Vector2i(390, 844), true, "hoch"]]:
+		root.size = groesse[0]
+		for v in MODELLE_ALLE:
+			var tt := now()
+			lab.control({"do": "close"})
+			lab.control({"do": "open", "variante": v})
+			lab.touch = groesse[1]
+			lab.menue.finger(lab.win)
+			lab.steu.set_leiste(false)
+			for i in 8:
+				await process_frame
+			var kz: Control = lab.menue._w.get("koerper_zusatz")
+			var kz_zu := kz == null or not kz.visible
+			if not lab.fahrzeug() and v != "robi" and groesse[2] == "breit":
+				lab.set_tab("koerper")
+				for i in 60:                                  # (er muss erst still stehen)
+					await process_frame
+				lab.steu.aktion("koerper")
+				for i in 40:
+					await process_frame
+				check("%s: «Körper verschieben» zeigt seine Regler erst, wenn es an ist" % v, kz_zu and lab.steu.koerper and kz.is_visible_in_tree())
+			lab.set_paused(true)
+			gesehen = {}
+			lab.set_panel(true)
+			lab.set_tab("fahren")
+			await _seite("%s %s" % [groesse[2], v])
+			if groesse[2] == "breit":
+				(lab.menue._w["lupe"] as Button).pressed.emit()
+				await _sehen()
+				(lab.menue._w["lupe"] as Button).pressed.emit()
+			# «Ansicht» und die Steuerleiste (auf dem Handy bei geschlossenem Bedienfeld)
+			lab.set_panel(not lab._schmal())
+			ort = "%s %s Ansicht" % [groesse[2], v]
+			await process_frame
+			_druecken(lab._w["ansicht_btn"])
+			await _sehen()
+			var af: Rect2 = (lab._w["ansicht_feld"] as Control).get_global_rect()
+			if af.position.y < 0.0 or af.end.y > root.size.y:
+				maengel[ort + ": Feld «Ansicht» ragt hinaus %s" % af] = true
+			_druecken(lab.steu._ui["chip"])
+			lab.ansicht_zeigen(false)
+			ort = "%s %s Leiste" % [groesse[2], v]
+			await _sehen()
+			if groesse[2] == "breit":
+				_vergleich(v, alt[v])
+			print("  %s %s: %d Elemente, %.1f s" % [groesse[2], v, gesehen.size(), now() - tt])
+			lab.set_paused(false)
+		check("%s: alle 12 Modelle durchgeklickt, nichts ragt hinaus, alles gross genug" % groesse[2], maengel.is_empty(), "\n      ".join(maengel.keys()))
+		maengel = {}
+	main.roboter.control({"do": "close"})
+	step = 6
+
+
+func _vergleich(v: String, alt: Dictionary) -> void:
+	var jetzt := {}
+	for t in gesehen.values():
+		jetzt[t] = int(jetzt.get(t, 0)) + 1
+	var ring := v in ["8", "6", "4"]
+	var fehlt := []
+	for t in alt:
+		var n := int(alt[t])
+		var such: String = t
+		if t in WEG:
+			continue
+		if t in OHNE_RING and not ring:
+			if t != "Knopf Ring" or not v in ["3", "2"]:
+				continue
+			n = 1                                             # (die Steuerleiste hat den Modus «Ring» weiter)
+		if t.begins_with("Knopf Anleitung"):              # steht hinter ⓘ der Seite «Steuerung»
+			if not "\n".join(lab.menue.seiten["steuerung"]["info"]).contains("Controller"):
+				fehlt.append(t)
+			continue
+		if ERSATZ.has(t) and not (t == "Regler Füsse seitlich" and v == "kp"):
+			such = ERSATZ[t]
+			n = 1
+		if t in EINMAL:
+			n = 1
+		if int(jetzt.get(such, 0)) < n:
+			fehlt.append("%s (%d von %d)" % [t, int(jetzt.get(such, 0)), n])
+	check("%s: jede frühere Bedienfunktion erreichbar (%d Einträge)" % [v, alt.size()], fehlt.is_empty(), ", ".join(fehlt))
+
+
 func knoepfe() -> Array:
-	"""every plain button of the lab (no switches, lists, tabs, fold buttons or drawn crosses)"""
+	"""every plain button of the lab (no switches, lists, rows that open a page, fold rows or drawn crosses)"""
 	var out := []
 	for c in controls(lab.win, []):
-		if not c is Button or c is CheckButton or c is OptionButton or (c as Button).flat:
-			continue
-		if L.TABS.any(func(tb): return lab._w.get("tab_" + tb[0]) == c):
-			continue
-		if ["fold_close", "fold_groups", "fold_open"].any(func(k): return lab._w.get(k) == c):
+		if not c is Button or c is CheckButton or c is OptionButton or (c as Button).flat or c.has_meta("rahmen"):
 			continue
 		out.append(c)
 	return out
@@ -350,8 +503,8 @@ func _symbole() -> void:
 			or not (b as Button).tooltip_text.contains(str((b as Button).get_meta("sym_txt")))))
 	check("«Nur Symbol»: kein Text, Symbol da, Text im Tooltip", leer.is_empty() and gang.tooltip_text.begins_with(txt),
 			", ".join(leer.map(func(b): return str((b as Button).get_meta("sym_txt")))))
-	check("«Nur Symbol»: Reiter ohne Namen, mehr Knöpfe pro Zeile", not ((lab._w["tab_fahren"] as Button).get_meta("label") as Control).visible
-			and (gang.get_parent() as GridContainer).columns >= 4)
+	check("«Nur Symbol»: mehr Knöpfe pro Zeile, die Zeilen der Seiten behalten ihren Namen", (gang.get_parent() as GridContainer).columns >= 4
+			and (lab._w["tab_welt"] as Button).text == T.t("Welt"))
 	lab.set_tab("haltung")
 	lab.suche(txt.to_lower())
 	check("«Nur Symbol»: Suche findet «%s» über den Tooltip" % txt, gang.is_visible_in_tree())
@@ -362,7 +515,7 @@ func _symbole() -> void:
 	check("Ansichtsart gespeichert", typeof(d) == TYPE_DICTIONARY and str(d.get("symbole", "")) == "symbol")
 	lab.control({"do": "symbole", "value": "text"})
 	var mit := ks.filter(func(b): return (b as Button).icon != null and not (b as Button).has_meta("sym_fest"))
-	check("«Text»: keine Symbole, Text zurück", mit.is_empty() and gang.text == txt and not ((lab._w["tab_fahren"] as Button).get_meta("icon") as Control).visible
+	check("«Text»: keine Symbole, Text zurück", mit.is_empty() and gang.text == txt
 			and (gang.get_parent() as GridContainer).columns == 2)
 	lab.control({"do": "symbole", "value": "beide"})
 	check("«Symbol + Text» wieder: Symbol und Text", gang.icon != null and gang.text == txt and lab.info().get("symbole") == "beide")
