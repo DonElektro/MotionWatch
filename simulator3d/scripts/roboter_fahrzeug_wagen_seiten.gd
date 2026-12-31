@@ -95,6 +95,8 @@ func _platz() -> void:
 	"""Fahrart zuoberst auf der Startseite, Zelt, Licht und Mast unter Auto-Power"""
 	if not lab.is_open() or lab.fz_seiten != self:
 		return
+	for id in ["fz_modus", "fz_aufbau"]:
+		(lab._gruppen[id] as Control).set_meta("reiter", "fahren")
 	var pg: Control = lab._w["page_fahren"]
 	var zm: Button = lab.menue.seiten["fz_modus"]["zeile"]
 	pg.move_child(zm, (lab.menue._w["wahl"] as Control).get_index())
@@ -417,8 +419,8 @@ func _fahrt_text() -> String:
 
 
 func _zelt_text() -> String:
-	var z = lab.model.aufbau.zelt
-	if z.zu():
+	var z = lab.model.aufbau.zelt if lab.model.aufbau != null else null
+	if z == null or z.zu():
 		return ""
 	if z.steht():
 		return T.t("Das Zelt steht")
@@ -462,7 +464,7 @@ func _bewegt() -> String:
 
 func status_zeilen() -> Array:
 	var m = lab.model
-	var licht: float = m.aufbau.watt()
+	var licht: float = m.aufbau.watt() if m.aufbau != null else 0.0
 	return [T.t("Roboter-Labor") + " · " + (T.t("Physik angehalten") if lab.paused else T.t("Physik läuft")) + (" · " + T.t("Rumpf festgehalten") if m.hold else "")
 			+ (" · " + T.t("Feststellbremse") if m.feststell else ""), _deichsel_text(), _akku_kurz() + (" (" + T.t("Licht und Mast %.0f W") % licht + ")" if licht > 0.0 else "") + " · " + T.t("Neigung %.0f°") % m.neigung.x,
 			_warnung() + T.t("Kipp-Reserve %.0f°") % m.kipp_winkel + " · " + _bewegt()]
@@ -472,6 +474,8 @@ func _schritt2() -> void:
 	"""Fahrart, Zelt, Licht und Mast"""
 	var m = lab.model
 	var a = m.aufbau
+	if a == null:
+		return
 	if w.has("modus_zeile"):
 		(w["modus_zeile"] as Label).text = T.t(m.modus_info()["name"])
 	var zieht: bool = m.modus == "ziehen"
