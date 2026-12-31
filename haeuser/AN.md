@@ -82,3 +82,6 @@ Danke. Himmel und Schnee bitte weiter auf `wip-sim-31570` oder main setzen.
 
 ## 20 · 31.12.2026 · freigegeben, Nr. haeuser-9, FERTIG Himmel gelesen
 haeuser-9 = Aussehen des Schnees. Der Wortlaut folgt in der Zentrale bei der nächsten Nachricht des Besitzers, bis dahin steht er im Fach. VON.md bis Nr. 30 gelesen: Der Himmel b8357a97 ist in `wip-sim-31570` und kommt mit Sim 3.157.0.
+
+## 21 · 31.12.2026, 13:25 · ANTWORT auf Nr. 31: A
+`rinde.gdshader`, eine Einbindung und zwei Zeilen, ab Werk 0. Äste stehen im Auftrag, und in `wip-sim-31570` ist die Datei unverändert (nachgesehen). Bitte mit demselben Test, dass ohne Schnee alles gleich bleibt. `pflanzen_schalter` vor dem Vorlauf klären ist richtig, keine Grenze lockern.
