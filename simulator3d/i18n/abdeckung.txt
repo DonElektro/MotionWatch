@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 10826 (Stellen: 15427)
-Übersetzt: en 10826, fr 10826, it 10826, rm 10826
-Unsicher markiert: 1516
-Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 625 Stellen
+Texte gesamt: 10835 (Stellen: 15444)
+Übersetzt: en 10833, fr 10833, it 10833, rm 10833
+Unsicher markiert: 1521
+Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 628 Stellen
 Nicht mehr im Code (noch in texte.json): 616
-HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 255 Stellen in roboter_symbole.gd 184, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, bergtal_stil_flora.gd 1, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, schlucht_optik.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 44313, schlüssel 34017, keine Wörter 22560, index 15594, technisch 6288, doc 4938, einheit 452, log 263, html 255, englisch 157, stringname 154, pfad 134, klasse 70, shader 21
+HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 256 Stellen in roboter_symbole.gd 184, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, bergtal_stil_flora.gd 1, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, musik_wahl.gd 1, phone.gd 1, schlucht_optik.gd 1, spieltest.gd 1, web_moveeye.gd 1
+Übersprungen (Grund: Anzahl): kennung 44476, schlüssel 34042, keine Wörter 22638, index 15644, technisch 6294, doc 4947, einheit 452, log 263, html 256, stringname 161, englisch 160, pfad 138, klasse 70, shader 21
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
@@ -223,6 +223,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   maggie_modell.gd          12     3
   geschichten_faden.gd      12     0
   roboter_klassisch_modell.gd    12     0
+  musik_wahl.gd             11     3
   replay.gd                 11     1
   bergtal_ziele.gd          11     0
   objekte_plus.gd           11     0
@@ -1640,6 +1641,11 @@ Unsicher:
   'Pflanzen im Spiel': rm: Nr. sim-37 (Korrekturlesen)
   'Stimmen: Piper (MIT) mit den Stimmen «Thorsten» (Thorsten-Voice, CC0) und «Kerstin» (CC0)': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   'Musik und Stimmen': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Abwechselnd': rm: 31.12.2026 (Korrekturlesen)
+  'Dieses Stück lässt sich gerade nicht laden, es spielt «Ruhig».': rm: 31.12.2026 (Korrekturlesen)
+  'Das Radio läuft schon in MoveEye, hier bleibt es aus.': rm: 31.12.2026 (Korrekturlesen)
+  'Einmal tippen, dann spielt das Radio.': rm: 31.12.2026 (Korrekturlesen)
+  'Das Radio ist gerade nicht erreichbar, es spielt «Ruhig».': rm: 31.12.2026 (Korrekturlesen)
   '--%s\r\nContent-Type: image/jpeg\r\nContent-Length: %d\r\n\r\n': technisch (HTTP) – nicht umhüllen
   'Steuerung': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   'Wie stark sich Gras, Büsche und Bäume im Wind bewegen, solange du spielst (auch bei «Frei erkunden»). «Aus»: ganz still. «Ruhig»: kleiner und langsamer. Ausserhalb der Spiele und bei der Patrouille mit der echten Erkennung bewegen sie sich immer normal.': rm: Nr. sim-37 (Korrekturlesen)
@@ -2167,6 +2173,9 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   main_status.gd:75  ' · Treffer %d von %d Schüssen, %d Punkte'
   main_status.gd:76  ' · Update: '
   mini.gd:212  'aus'
+  musik_wahl.gd:23  'aus'
+  musik_wahl.gd:35  'aus'
+  musik_wahl.gd:44  'aus'
   padmap.gd:72  ' – mehrere Controller: Bedienfeld Mover › Controller › «Controller zuteilen»'
   padmap.gd:94  'Browser'
   padmap.gd:611  'Licht '
