@@ -5786,6 +5786,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `roboter_wagen_hoehle_test.gd` – CI: --fixed-fps 60
 - `roboter_wagen_labor_bilder.gd` – Bilder vom Wanderwagen im echten Labor (Nr. robi-4): Bedienfeld in Handy- und Laptop-Breite, zwei Fahrten. Nur das Labor (labor.tscn):
 - `roboter_wagen_labor_test.gd` – CI: --fixed-fps 60
+- `roboter_wagen_schlucht_test.gd` – CI: --fixed-fps 60
 - `roboter_wagen_test.gd` – CI: --fixed-fps 60
 - `roboter_web_browser_test.py` – Test «Roboter-Labor im Browser» (Besitzer 28.11.2026): das Paket roboter-web.zip (Vorlage «Roboter-Labor Web»,
 - `roboter_web_test.gd` – Test «Roboter-Labor im Browser» (Besitzer 28.11.2026): die Hauptszene der kleinen Web-Ausgabe (labor.tscn, labor_web.gd,
