@@ -1076,7 +1076,7 @@ class MotionWatch:
                     self.track(target, pw, ph)
                     if not STATE["tracking"]:
                         log_event("servo", "Tracking person - patrol paused")
-                    STATE["tracking"] = True
+                    STATE["tracking"] = KOPF["track_seen"] = True     # track_seen: 162 looks only every 0.25 s and must not miss a short one
                 elif (CFG["track_motion"] or kopf_wild_active()) and not manual and (mt_box := self.motion_target(candidates + persons, rec_animals, pw, ph, gray)) is not None:
                     if t0 - self.mt["moved"] > 0.4:                # move, let the picture settle a moment, look again
                         p0, q0 = CFG["pan"], CFG["tilt"]
@@ -1085,7 +1085,7 @@ class MotionWatch:
                             self.mt["moved"] = t0
                     if not STATE["tracking"]:
                         log_event("servo", "Following movement (animal or something unknown) - patrol paused")
-                    STATE["tracking"] = True; STATE["track_what"] = "motion"
+                    STATE["tracking"] = KOPF["track_seen"] = True; STATE["track_what"] = "motion"
                     mx_, my_, mw_, mh_ = [int(v) for v in (mt_box[0] * sx, mt_box[1] * sy, mt_box[2] * sx, mt_box[3] * sy)]
                     cv2.rectangle(frame, (mx_, my_), (mx_ + mw_, my_ + mh_), (0, 220, 255), 2)
                     cv2.putText(frame, "FOLLOW", (mx_, max(14, my_ - 5)), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 220, 255), 1, cv2.LINE_AA)
