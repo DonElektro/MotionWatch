@@ -24,7 +24,7 @@ const HUETTE_HOCH := 2.7                         # m: so viel höher sitzt die E
 const BILD := {"tanne": Vector2(1.0, 1.11), "buche": Vector2(0.885, 0.97), "ahorn": Vector2(0.925, 0.985), "esche": Vector2(0.975, 0.94),
 		"obst": Vector2(0.72, 0.81), "eiche": Vector2(0.735, 1.0)}
 # Bauplan der nahen Bäume im selben Umriss, Teile wie in bib_objekte.gd: [Form, Radius, Höhe, Radius unten, x, y, z]
-const LAUB := [["c", 0.18, 3.0, 0.24, 0.0, 1.5, 0.0], ["s", 1.0, 1.9, 0.0, 0.0, 4.55, 0.0], ["s", 0.95, 1.6, 0.0, 0.75, 4.0, 0.2],
+const LAUB := [["c", 0.15, 3.0, 0.19, 0.0, 1.5, 0.0], ["s", 1.0, 1.9, 0.0, 0.0, 4.55, 0.0], ["s", 0.95, 1.6, 0.0, 0.75, 4.0, 0.2],
 		["s", 0.95, 1.6, 0.0, -0.7, 4.1, 0.4], ["s", 0.9, 1.5, 0.0, 0.25, 3.75, -0.75], ["s", 0.85, 1.5, 0.0, -0.3, 3.8, 0.15]]
 const PLAN := {
 	"tanne": [["c", 0.12, 2.0, 0.22, 0.0, 1.0, 0.0], ["k", 1.4, 4.8, 0.0, 0.0, 3.6, 0.0], ["k", 0.95, 3.9, 0.0, 0.0, 5.95, 0.0]],
@@ -36,6 +36,11 @@ const PLAN := {
 # so viel kleiner wird das nahe Netz gebaut (und grösser aufgestellt): gleicher Umriss, aber weniger, dafür grössere Zweige.
 # Bei der Tanne rund halb so viele Karten; mit allen kostete der Tannenwald im Ferienpark 35 % mehr Bildzeit.
 const WENIGER := {"tanne": 0.65}
+# nah so gefärbt wie das 3D-Bild (Teiler je Farbe, ausgemessen mit park_baeume_bilder.gd --farben): kein Sprung beim Näherkommen.
+const FARBE_NAH := {"tanne": Vector3(1.54, 0.68, 0.91), "buche": Vector3(1.5, 0.76, 0.83), "ahorn": Vector3(1.17, 0.72, 1.04),
+		"esche": Vector3(0.82, 0.47, 0.72), "obst": Vector3(0.96, 0.44, 0.61), "eiche": Vector3(1.4, 0.75, 0.9)}
+const MATT := 0.51                               # Laub im matten Zweig von baum_karten.gdshader (> 0.5): spiegelt den Himmel nur halb so stark
+const SCHATTEN_K := 0.7                          # Schatten der alten Teile: so breit im Vergleich zur Krone (im Wald der Szenen 0.55)
 const HUETTE_STAMM := ["c", 0.39, 5.9, 0.5, 0.0, 2.95, 0.0, "4a3624", 0, 0, 0, "tree"]   # der alte Stamm bis unter das Dach (darüber die Eiche)
 const FRUCHT_R := 0.1                            # Kugeln bis zu diesem Radius sind Früchte
 
@@ -144,8 +149,18 @@ func _alte_stellen(e: Array) -> void:
 	elif e[2] == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
 		g.visible = false
 	else:
-		g.material_override = Baeume.schatten_mat()
+		g.material_override = _schatten()
 		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+
+
+static var _schatten_mat: ShaderMaterial = null
+
+
+static func _schatten() -> ShaderMaterial:
+	if _schatten_mat == null:
+		_schatten_mat = Baeume.schatten_mat().duplicate()
+		_schatten_mat.set_shader_parameter("k", SCHATTEN_K)
+	return _schatten_mat
 
 
 func _farbe(name: String, col: Color, laub: bool) -> ShaderMaterial:
@@ -301,6 +316,13 @@ func _bauen() -> void:
 	var nah: float = NAH.get(stufe, 0.0)
 	for m: ShaderMaterial in groups[-1][1]:
 		m.set_shader_parameter("near_d", nah)
+		if m.shader.resource_path.ends_with("baum_karten.gdshader"):
+			var art: String = (m.get_shader_parameter("foto_tex") as Resource).resource_path.get_file().trim_prefix("baum_").trim_suffix(".webp")
+			var ref: Color = (m.get_shader_parameter("foto_ref") as Color).srgb_to_linear()
+			var t: Vector3 = FARBE_NAH[art]
+			if art != "tanne":
+				m.set_shader_parameter("conifer", MATT)
+			m.set_shader_parameter("foto_ref", Color(ref.r * t.x, ref.g * t.y, ref.b * t.z).linear_to_srgb())
 		if stufe == "lite" and m.shader.resource_path.ends_with("baum_fern.gdshader"):
 			_bilder.append([m, (m.get_shader_parameter("imp_tex") as Resource).resource_path.get_file().trim_prefix("baum_imp_").trim_suffix(".webp"),
 					groups[-1][0], false])

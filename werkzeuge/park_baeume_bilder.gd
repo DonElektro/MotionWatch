@@ -98,7 +98,7 @@ func _run() -> void:
 	vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	var g := _arg("--gross", "960x540").split("x")
 	vp.size = Vector2i(int(g[0]), int(g[1]))
-	if _hat("--probe"):
+	if _hat("--probe") or _hat("--farben"):
 		vp.own_world_3d = true
 	else:
 		vp.world_3d = root.world_3d
@@ -107,7 +107,9 @@ func _run() -> void:
 	cam.cull_mask = main.view_cam.cull_mask
 	vp.add_child(cam)
 	cam.current = true
-	if _hat("--probe"):
+	if _hat("--farben"):
+		await _farben()
+	elif _hat("--probe"):
 		await _probe()
 	else:
 		for w in WELTEN:
@@ -297,7 +299,7 @@ func _teile(name: String, n: int) -> void:
 	"""--teile: was kostet wie viel? Bildzeit, wenn ein Teil der neuen Bäume fehlt"""
 	var alle := {}
 	for r in range(int(_arg("--runden", "3"))):
-		for was in ["alt", "neu", "ohne baum_karten", "ohne rinde", "ohne baum_fern", "ohne Schatten"]:
+		for was in (Array(_arg("--welche").split(",")) if _arg("--welche") != "" else ["alt", "neu", "ohne baum_karten", "ohne rinde", "ohne baum_fern", "ohne Schatten"]):
 			OS.set_environment("MW_PARKBAEUME", "alt" if was == "alt" else "")
 			await wait(1.0)
 			for v in main.visitors.get_children():
@@ -313,6 +315,13 @@ func _teile(name: String, n: int) -> void:
 					aus.append_array(k._alte.map(func(e): return e[0]).filter(func(g): return g.visible))
 			for g in aus:
 				g.visible = false
+			for k in _knoten():                              # Versuche: fern zuletzt gezeichnet, nur ein Bild ohne Licht aus dem Bild, nah 20 m
+				for m: ShaderMaterial in k.groups[0][1]:
+					var fern: bool = m.shader.resource_path.ends_with("baum_fern.gdshader")
+					m.render_priority = 1 if was == "zuletzt" and fern else 0
+					m.set_shader_parameter("near_d", 20.0 if was == "nah 20" else k.NAH.get(k.stufe, 0.0))
+					if fern:
+						m.set_shader_parameter("einfach", 1.0 if was == "einfach" else 0.0)
 			vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 			for i in range(3):
 				await RenderingServer.frame_post_draw
@@ -327,6 +336,91 @@ func _teile(name: String, n: int) -> void:
 	for was in alle:
 		alle[was].sort()
 		print("PARKBAEUME TEIL %s %s: %.1f ms %s" % [name, was, alle[was][alle[was].size() / 2], alle[was]])
+
+
+func _mittel(im: Image) -> Vector3:
+	"""mittlere Farbe (linear) der Krone vor einfarbigem Grund: alles über der Unterkante, ohne den Stamm"""
+	var g := im.get_pixel(0, 0)
+	var s := Vector3.ZERO
+	var n := 0
+	for y in range(im.get_height()):
+		for x in range(im.get_width()):
+			var c := im.get_pixel(x, y)
+			if absf(c.r - g.r) + absf(c.g - g.g) + absf(c.b - g.b) > 0.35 and (im.get_height() - y) * 12.0 / im.get_height() - 0.5 > _ab:
+				var l := c.srgb_to_linear()
+				s += Vector3(l.r, l.g, l.b)
+				n += 1
+	return s / maxf(1.0, n)
+
+
+var _ab := 2.6
+
+
+func _farben() -> void:
+	"""--farben: im Licht des Ferienparks um 12.30 Uhr je Art nah und fern dieselbe mittlere Farbe suchen (park_baeume.gd FARBE_NAH)"""
+	main.set_scene("ferienpark")
+	await wait(3.0)
+	main.weather = "clear"
+	main.set_hour(12.5)
+	main._sun_cache = [-1.0, Vector2.ZERO]
+	main._update_sky()
+	await wait(1.0)
+	var env := WorldEnvironment.new()
+	env.environment = main.env.duplicate()
+	print("PARKBAEUME Umgebung: Licht ", env.environment.ambient_light_source, ", Spiegel ", env.environment.reflected_light_source)
+	if env.environment.ambient_light_source == Environment.AMBIENT_SOURCE_BG:
+		env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	if env.environment.reflected_light_source == Environment.REFLECTION_SOURCE_BG:
+		env.environment.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+	env.environment.background_mode = Environment.BG_COLOR
+	env.environment.background_color = Color(1, 0, 1)
+	env.environment.fog_enabled = false
+	env.environment.glow_enabled = false
+	vp.add_child(env)
+	var li: DirectionalLight3D = (main.sun as DirectionalLight3D).duplicate()
+	vp.add_child(li)
+	li.global_transform = main.sun.global_transform
+	vp.size = Vector2i(200, 200)
+	vp.msaa_3d = Viewport.MSAA_DISABLED                    # sonst mischt sich der Grund in die Ränder der Blätter
+	paused = true
+	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
+	cam.size = 12.0
+	cam.cull_mask = 1
+	for e in [["conifer", "tanne", 1.4], ["tree", "buche", 2.6], ["tree", "ahorn", 2.6], ["tree", "esche", 2.6], ["orchard_tree", "obst", 1.6]]:
+		_ab = e[2]
+		var h := Node3D.new()
+		vp.add_child(h)
+		var bib = Bib.new(main, main.scenes, h)
+		load("res://scripts/baeume.gd").force = e[1] if e[0] == "tree" else ""
+		var liste := []                                   # fünf Bäume an fünf Orten: jeder hat sein eigenes Grün (hue)
+		for i in range(5):
+			liste.append([Vector3(i * 40.0 + 7.3, 0, i * 13.1), i * 1.3])
+		bib.many(e[0], liste)
+		load("res://scripts/baeume.gd").force = ""
+		await process_frame
+		var k = h.get_node("park_baeume")
+		var f := Vector3.ONE
+		var karten: ShaderMaterial = null
+		for m: ShaderMaterial in k.groups[0][1]:
+			if m.shader.resource_path.ends_with("baum_karten.gdshader"):
+				karten = m
+		var basis: Color = karten.get_shader_parameter("foto_ref").srgb_to_linear()
+		for runde in range(5):
+			var mi := [Vector3.ZERO, Vector3.ZERO]
+			for fern in range(2):
+				for m: ShaderMaterial in k.groups[0][1]:
+					m.set_shader_parameter("near_d", 0.0 if fern == 1 else 500.0)
+				for i in range(5):
+					var a := i * 1.256
+					var p: Vector3 = liste[i][0]
+					cam.look_at_from_position(p + Vector3(sin(a) * 28.0, 5.5, cos(a) * 28.0), p + Vector3(0, 5.5, 0))
+					mi[fern] += _mittel(await _bild(1, 1)) / 5.0
+			print("PARKBAEUME FARBE %s Runde %d: nah %s fern %s, Faktor bisher %s" % [e[1], runde, mi[0].snapped(Vector3.ONE * 0.001), mi[1].snapped(Vector3.ONE * 0.001), f.snapped(Vector3.ONE * 0.01)])
+			if runde < 4:
+				f *= (mi[0] / mi[1]).clamp(Vector3.ONE * 0.5, Vector3.ONE * 2.0)
+				f = f.clamp(Vector3.ONE * 0.4, Vector3.ONE * 3.0)
+				karten.set_shader_parameter("foto_ref", Color(basis.r * f.x, basis.g * f.y, basis.b * f.z).linear_to_srgb())
+		h.free()
 
 
 # ---- jede Art allein ----------------------------------------------------------------------------------------------------
