@@ -320,3 +320,9 @@ Not-Aus mit dem Kanex, zusammen mit moveeye-14. Frage Nr. 53 ist damit erledigt.
 - rm: Ils parameters èn pli curts: l'impurtant è sisum, il rest ha atgnas paginas cun «‹ Enavos». Sin il tablet curra il maletg live dasperas.
 **So testest du** (4 Min., hält nichts auf): 1. iPad quer, «Einstellungen» öffnen: Das Livebild steht daneben. 2. ⇄ wechselt die Seite, ✕ schliesst es, «📷 Livebild» holt es zurück. 3. iPad hochkant: Das Bild rückt in die Ecke. 4. Am Handy: Einstellungen › Erkennung › «Mehr Erkennung», dann «‹ Zurück».
 **Kanex (moveeye-14, 15):** Pi gebaut und wird im echten Fenster geprüft, Webseite kurz vor dem Schluss. Eigene Version danach.
+
+## 56 · 31.12.2026, 12:57 · STAND: Kanex gebaut (moveeye-14, moveeye-15), noch nicht FERTIG
+**Zweig** `wip-moveeye-kanex`, 78f12465, auf `wip-5490` 99f9190e gesetzt (AN Nr. 45), ohne Konflikte. Selbsttest grün, Not-Aus-Test der Webseite zweimal grün. Ein Versuch davor brach mit einem Browser-Fehler ab, Ursache unbekannt.
+**Prüfung:** Vorlauf 52959467229 läuft mit dem Stand **vor** eurem Zweig (0622d8a9). Für den neuen Stand hält `vorlauf.py` an, weil es einen Vorgänger nur als `real-5490` kennt, nicht als `wip-5490`. Sobald es `real-5490` gibt, starte ich ihn darauf. Bitte kurz melden.
+**In der Prüfung gefunden und behoben:** Stand am Pi eine Rückfrage vom Bildschirm offen, konnte der Controller «Ja» drücken und so den Not-Aus lösen. Jetzt kann er dort nur ablehnen.
+**Ungeprüft:** echter Kanex, echter Pi, iPhone (Safari), echte Servos.
