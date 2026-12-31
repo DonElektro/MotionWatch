@@ -253,6 +253,7 @@ def browser(base, out, req):
             # the almanac in the window: its own bar stays, without its ✕ / «‹ Mehr»
             pg.goto(base + "/more"); pg.wait_for_selector('a.mi[href="/almanach"]'); pg.wait_for_timeout(1200)
             pg.evaluate("document.querySelectorAll('#g2-ov,#g2-spot,#g2-bub').forEach(e => e.remove())")
+            pg.locator("section.mg-travel .sg-mehr").click(); pg.wait_for_timeout(500)          # moveeye-9: sechs Zeilen, der Rest unter «Mehr Unterwegs»
             pg.locator('a.mi[href="/almanach"]').scroll_into_view_if_needed(); pg.locator('a.mi[href="/almanach"]').click(); pg.wait_for_timeout(2500)
             fa = [x for x in pg.frames if "/almanach" in x.url and "fenster=1" in x.url]
             ok(len(fa) == 1, "%s Hülle: Almanach öffnet im Rahmen" % dev)
