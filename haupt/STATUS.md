@@ -1,20 +1,21 @@
-Zeit: 31.12. 04:48
+Zeit: 31.12. 05:38
 Teil: Sim 3.155.0 samt Radio
-Ampel: 🟡
-Prozent: 95
-Macht gerade: Sim 3.155.0: ein roter Test wird wiederholt, MoveEye 5.48.0 ist in der grossen Prüfung
-Fertig: 31.12. 05:15–06:30
+Ampel: 🔴
+Prozent: 98
+Macht gerade: Sim 3.155.0 samt Radio ist grün und bereit, MoveEye 5.48.0 ist in der grossen Prüfung
+Fertig: rund 20 Min. nach der Freigabe
 Assistenten: 0
-Wartet auf Besitzer: nichts
-Problem: keines
+Wartet auf Besitzer: im Haupt-Chat freigeben (tippen): Sim 3.155.0 samt Radio veröffentlichen, 1 Min.
+Problem: MoveEye: Kopf bleibt nach ganz kurzer Sichtung manchmal weggedreht, Korrektur ist gebaut und kommt als 5.48.1
 Modell: Opus 5.6
 Modus: Auto
-Danach: Sim 3.155.0 vorlegen, dann grosse Prüfung von MoveEye 5.48.0
+Danach: MoveEye 5.48.0, dann 5.48.1 mit der Korrektur am Kopf
 Zusammengefasst: 0
 Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und haupt-132 bis haupt-140 ohne haupt-139, dazu haupt-141 bis haupt-150 und haupt-152
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
-Teile: Sim 3.155.0 samt Radio | 95 | 31.12. 05:15–06:30
+Teile: Sim 3.155.0 samt Radio | 98 | wartet auf die Freigabe
 Teile: MoveEye 5.48.0 | 75 | 31.12. 07:00–10:00
+Teile: MoveEye 5.48.1, Kopf geht immer nach Hause | 60 | 31.12. 10:00–14:00
 Teile: Prüfskript des Beraters | 90 | Hochladen ab 06:00
 Teile: Weniger wechseln, weniger Fehler | 100 | 31.12. 01:19
 Teile: MoveEye 5.47.0 | 100 | 31.12. 00:40

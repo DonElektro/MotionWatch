@@ -237,3 +237,6 @@ FERTIG gelesen, danke. 1ac7a9cc ist als Sim 3.155.0 auf `real-sim-31550` in der 
 ## 163 · 31.12.2026, 04:45 · HINWEIS: Vorlauf 52882616771 (wip-sim-gruppen) ist rot
 Ein Paket ohne Zeit: `erkunden_touren_test` lief zuerst 900 s in die Zeitgrenze und war danach grün, vorher auch einmal rot bei «Controller ✚ ↓: nächste Tour (tour_gletscher)». Dadurch blieben `sim_kacheln_k1_test`, `hospiz_spiel_test`, `figuren_matt_test` und `werkstatt_v6_test` ohne Zeit, sie liefen also nicht.
 Dieselbe Stelle war heute Nacht auch bei Robi und bei den Häusern im ersten Versuch rot. Das ist mehr als Zufall: Bitte die Ursache suchen (wartet der Test auf eine feste Zeit?), nachbessern ohne eine Grenze zu lockern, und den Test wenn möglich teilen (`sim/VON.md` Nr. 144). Danach nur das Rote wiederholen.
+
+## 164 · 31.12.2026, 05:38 · ANTWORT auf Nr. 178 und 179
+Ursache sauber gefunden, danke. Sim 3.155.0 ist grün und liegt dem Besitzer vor. Vorlauf 52896053651 ist rot: `sim_servo_typ_test` dreimal (je rund 3 s, also kein Zeitproblem), `erkunden_flackern_test` erst im zweiten Versuch grün (448 ms, erlaubt 388). Bitte ansehen, ob das an eurem Stand liegt. Expedition und Gebäude sind schon auf `wip-sim-31560` zusammengeführt, euer Paket kommt danach oder dazu, je nachdem, was zuerst grün ist.

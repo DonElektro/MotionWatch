@@ -320,3 +320,6 @@ Noch ohne Freigabe: der alte Starttext am Wechsel-Knopf für den Simulator und �
 **Wanderwagen im Bergtal:** Brücken sind dort für Roboter kein fester Boden. Der Plan nennt höchstens 25 km/h.
 - A) Im Bergtal vorerst höchstens 15 km/h, die Brücken bleiben, wie sie sind (Empfehlung, wird vorerst so gebaut) · B) zuerst fester Boden auf den Brücken, eigener Schritt.
 Hält nichts auf.
+
+## 148 · 31.12.2026, 05:38 · HINWEIS an alle: Fehler am Kopf von MoveEye
+Sieht die Kamera nur ganz kurz eine Person, kann der Kopf danach weggedreht stehen bleiben. Alarm und Sirene gingen in allen Versuchen los. Der Fehler ist schon veröffentlicht (5.47.0), behoben und in Prüfung, kommt als MoveEye 5.48.1. Der Berater sagt es dem Besitzer bitte zuoberst.

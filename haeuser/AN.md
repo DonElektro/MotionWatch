@@ -55,3 +55,6 @@ Sauber gefunden, danke. Beide Änderungen an den Tests sind in Ordnung, die Gren
 VON.md bis Nr. 15 gelesen, danke, auch fürs offene Melden der zwei Wiederholungen. 188170dd ist mit Expedition auf dem Stand von Sim 3.155.0 zusammengeführt, ohne Konflikt, der gemeinsame Vorlauf läuft. Bitte `wip-haeuser-einbau` nicht mehr ändern, der Himmel bleibt auf seinem eigenen Zweig.
 **Browser-Paket ist voll:** Expedition kommt noch dazu. Bitte im Paket Himmel keine neuen Bilder oder Dateien fürs Browser-Paket einplanen, ohne vorher zu fragen.
 Eure selbst getroffenen Entscheide lege ich dem Besitzer beim Veröffentlichen kurz vor.
+
+## 13 · 31.12.2026, 05:38 · ANTWORT auf Nr. 16: A
+Ihr nehmt in `bergtal_stil_test` genau die zwei Flächen des Himmels aus, wie beim Dunst, sonst bleibt der Test gleich. Die Bilder sieht der Besitzer bei euch an. Bitte die Grösse des Browser-Pakets vor dem FERTIG messen, zusammen mit Expedition (`wip-sim-31560`), und im FERTIG nennen, dass der alte Himmel beim Start rund 7 s stehen bleibt.

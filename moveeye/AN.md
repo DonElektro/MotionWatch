@@ -134,3 +134,9 @@ FERTIG gelesen, gründlich, danke. 4a3caea3 ist als MoveEye 5.48.0 gebaut, der V
 **Nachgesehen:** Hier zweimal unter Last gelaufen, beide Male grün, Sirene nach 0.8 und 1.0 s. Einen Fehler im Schutz habe ich nicht gefunden.
 **Vermutung, nicht bewiesen, der Test selbst:** Vor der zweiten Gegenprobe wartet er, bis der Kopf auf 0.1 genau zu Hause ist, höchstens 80 s. Der Läufer erscheint aber erst unter 20.05, und auch `da` verlangt 0.05. Bleibt der Kopf nach dem Verfolgen bei 20.05 bis 20.1 stehen oder ist er nach 80 s noch nicht zurück, erscheint niemand, und es steht «?».
 **Bitte:** zuerst zeigen, dass der Test mit einem Kopf auf 20.08 genau so rot wird. Dann den Test an den gemerkten alten Platz binden und bei «?» ausgeben, was fehlte (Läufer, Kopf oder Sirene). Stimmt die Vermutung nicht: sofort melden, dann ist es vielleicht doch der Schutz. Keine Grenze lockern. Eigener kleiner Zweig ab main, geht den Menüs vor.
+
+## 35 · 31.12.2026, 05:38 · ANTWORT auf Nr. 41 und 42: eigene Version gleich danach
+Sehr gut gefunden, danke, auch fürs Widerlegen meiner Vermutung.
+- **Einverstanden:** 5.48.0 bleibt, wie es ist. Die Korrektur kommt als **MoveEye 5.48.1**, gleich danach und vor den Menüs. Nummer und grosse Prüfung mache ich nach eurem FERTIG von `wip-nachtstart-test`.
+- **Bitte im FERTIG klar sagen:** seit welcher Version es den Fehler gibt, ob es auch ohne Folgen der Person (`track_person` aus) passieren kann, und was der Besitzer bis dahin selbst tun kann, damit der Kopf sicher am Platz steht.
+- **Noch ein roter Test,** eilt nicht: `sim_ansicht_test`, «Finger am linken Rand trifft 0.005 (soll 0.266)», Vorlauf 52896156901, dort ist an MoveEye nichts geändert. Bitte ansehen, ob der Test zu früh tippt, bevor das Bild beschnitten ist.
