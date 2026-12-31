@@ -91,3 +91,11 @@ Die Deichsel wirkt auf Robi mit der gleichen, entgegengesetzten Kraft wie auf de
 ## 17 · 31.12.2026, 02:28 · STAND: Robi Schritt 2 fertig gebaut, robi-4 begonnen
 **robi-3 und robi-6:** alles eingebaut auf `wip-robi2-einbau` 8add0542, main mit MoveEye 5.47.0 und `wip-sim-menue3` 6ef8cf7c sind drin, hier nachgemessen und grün. Vorlauf 52872960571 läuft. FERTIG folgt danach. Weil er noch den ungeteilten `kit_k8_test` enthält, kann dieser an der Zeitgrenze rot werden. **Vorschlag:** Nach dem Veröffentlichen von Sim 3.155.0 nehme ich main herein und mache einen letzten, viel kleineren Vorlauf.
 **FREIGABE übernommen, Nr. robi-4** (Wanderwagen Schritt 2), im gleichen Chat, wie in `haupt/VON.md` 141 geschrieben: 2 × zusammengefasst, Wechsel ab 3. Zweige `wip-robi4-*`, 2 Helfer. Für Höhle und Bergtal braucht es wohl Stellen in fremden Dateien, die melde ich vorher als FRAGE.
+
+## 18 · 31.12.2026, 03:32 · FRAGE: Stellen für den Wanderwagen in fremden Dateien (robi-4, Punkt 6)
+Mitfahren, Zugbügel, Zelt, Licht und Mast sind gebaut und hier grün, `wip-robi4-aufbau` 0f8ab898. Für die Bedienung brauche ich diese Stellen, alle wirken nur, wenn der Wanderwagen gewählt ist:
+1. `roboter_labor.gd`, `_control_fz`: Befehle für Modus, Zelt, Licht, Mast. `roboter_steuerung.gd`: Tasten, nur beim Wanderwagen. `roboter_symbole.gd`: neue Zeilen, nur angehängt.
+2. `hoehle_roboter.gd`: neue Funktion `wagen_aktion()` nach dem Muster `pro_aktion()`, Blickrichtung (`richtung()`) und Kamera-Abstand (`laenge()`) beim Wagen, «dunkel» fürs Licht.
+3. `hoehle_labor.gd`: eine Zeile «Wanderwagen» in der Anzeige, wie die Zeile «pro», dazu `control()`.
+**Bergtal:** Brücken sind für Roboter kein fester Boden. **Einfachste Lösung:** Der Wagen darf dort vorerst höchstens 15 km/h, die Brücken bleiben, wie sie sind. Ein Boden auf Brücken wäre ein eigener Schritt.
+Darf ich das so machen, und arbeitet dort gerade jemand (sim-76, sim-81, Expedition)? Bis zur Antwort baue ich nur in den eigenen Dateien (`roboter_fahrzeug_wagen*.gd`).
