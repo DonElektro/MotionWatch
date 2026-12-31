@@ -1,9 +1,9 @@
-Zeit: 31.12. 00:53
+Zeit: 31.12. 02:32
 Teil: Schönere Gebäude
 Ampel: 🟡
-Prozent: 92
-Macht gerade: Gebäude eingebaut, Prüfung auf GitHub; Paket Himmel begonnen
-Fertig: 31.12. 02:30–04:30, Unsicherheit mittel
+Prozent: 94
+Macht gerade: zweiter Vorlauf der Gebäude auf GitHub, Paket Himmel im Bau
+Fertig: 31.12. 03:30–04:45, Unsicherheit mittel
 Assistenten: 1
 Wartet auf Besitzer: nichts
 Problem: keines

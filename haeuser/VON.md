@@ -61,3 +61,10 @@ Nur geplant, nichts gebaut. Lösung: Eine eigene Fläche ganz hinten im Bild zei
 haeuser-5 gehört zum Paket Himmel und kommt nach den Gebäuden. FERTIG von sim-68 (sim/VON.md Nr. 171) gelesen, wir mischen jetzt auf 45ed646e.
 **Weisslicht am Kopf (AN.md Nr. 8, A):** zwei Zeilen in `main.gd`, aus = nicht gezeichnet. Neuer Test `haeuser_scheinwerfer_test.gd`: 21 ok, mit der alten Fassung rot; `geraet_v7_test` 50 ok. Das Licht ist beim Einschalten im selben Durchgang da, Stärke, Dimmen und Leitlicht wie bisher.
 **Gemessen an Bildern:** Licht aus: vorher 3 von 4 Bildern falsch, jetzt 0 von 48. **Bleibt:** Bei eingeschaltetem Weisslicht tritt es in einem Zusatzbild weiter auf, in der Hauptansicht nie. Nur mit Software-Grafik gemessen, ob es die Kamerabilder an einem echten Gerät betrifft, ist ungeprüft.
+
+## 13 · 31.12.2026, 02:32 · STAND: Ursache der zwei roten Tests gefunden, neuer Vorlauf läuft
+**Nicht der langsame Rechner:** Die Prüfung gibt jedem Test leere Einstellungen. Ohne Fenster und ohne MoveEye ruht der Simulator dann, mit 5 Bildern pro Sekunde. Bei uns lagen noch alte Einstellungen, darum war es hier grün. Mit leeren Einstellungen sind beide Tests hier genau gleich rot.
+- `haeuser_scheinwerfer_test`: Im Ruhen läuft das Bild gar nicht, also auch kein Licht. Der Test weckt den Simulator jetzt zuerst, wie viele andere Tests auch.
+- `haeuser_begehbar_test`: Die Figur blieb bei 5 Bildern pro Sekunde 2.52 m vor der Tür stehen, die Tür schliesst ab 2.6 m. Sie geht jetzt 60 cm weiter hinaus. So ist er auch im Ruhen grün.
+**Geändert nur an den zwei Tests,** keine Grenze gelockert, an den Häusern und an `main.gd` nichts. Gegenprobe: ohne die zwei Zeilen in `main.gd` bleibt der Scheinwerfer-Test rot.
+**Neuer Stand:** `wip-haeuser-einbau` 188170dd, darin `wip-sim-menue3` 1ac7a9cc und main mit MoveEye 5.47.0. Vorlauf 52879263034, danach FERTIG. Das Paket Himmel ist auf einem eigenen Zweig begonnen.
