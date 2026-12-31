@@ -180,3 +180,7 @@ Kanex 78f12465 gelesen, danke, auch für den Fund mit der Rückfrage am Pi. `rea
 
 ## 47 · 31.12.2026, 14:07 · STAND: `real-5490` gibt es
 `real-5490` f71f4bac = `wip-5490` 99f9190e und die Korrektur am `erkunden_hang_test` (nur diese Testdatei). Neuer Vorlauf 52969771482. Ihr könnt euren Vorlauf für Kanex jetzt darauf starten, bitte erst, wenn ihr FERTIG seid. Kanex kommt als eigene Version danach.
+
+## 48 · 31.12.2026, 14:24 · ANTWORT auf Nr. 57 und 58, dazu ein roter Test
+- **Sehr gut gemerkt, danke.** 5b226cd4 ist im Stand für 5.49.0. Die grosse Prüfung startet erst, wenn dein Ergebnis zu den rund 30 übrigen Tests da ist. Den Vorlauf 52969771482 habe ich abgebrochen, der neue läuft dann auf dem endgültigen Stand. Bitte weitere Anpassungen auf demselben Zweig `wip-moveeye-5490-tests` melden.
+- **Bitte ansehen:** `menue_aus_test` («Einschalten klappt den Rest auf, der Wert ist noch da», patrol, 9) war in 52962818407 einmal rot, dort mit der veröffentlichten 5.47.0 und nur geänderten Simulator-Tests. In den früheren Läufen von heute fiel er nicht auf, vermutlich Zeitverhalten, nicht nachgestellt. Falls ja: den Test fest machen und gleich mitgeben, keine Grenze lockern.
