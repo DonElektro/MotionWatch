@@ -1,0 +1,286 @@
+extends SceneTree
+## Test: Schnee auf Pflanzen, Zelten und festen Dingen (schnee_dinge.gd, schnee_ding.gdshader, zwölf Pflanzen- und Zelt-Shader).
+##   cd simulator3d && <godot> --headless --path . -s "$PWD/../werkzeuge/schnee_dinge_test.gd" -- --no-update --no-inhalte
+## Mit Bild (xvfb-run -a … --rendering-driver opengl3) kommt der Bildvergleich dazu: ohne Schnee ist jedes Bild gleich wie mit den
+## Shadern ohne Schnee, und mit Schnee sieht eine Kamera ohne die Ebenen 128 und 1024 genau dasselbe wie ohne (höchstens 0,5 von 255).
+##   --alt <ordner>: dort liegende frühere Fassungen der Shader (<name>.gdshader) statt der ausgeschalteten von heute vergleichen
+## Ende: «Schnee-Dinge-Test OK» oder «SCRIPT ERROR: …» (Exit-Code 0 / 1)
+
+const SHADER := ["grass_wind", "gras_halme", "halme_nah", "blumen_streu", "farn", "foliage", "blatt_karten", "baum_karten", "baum_fern",
+		"zeltstoff", "tent_wind", "zeltwind"]
+const LAGE := Vector4(1.0, 0.12, 0.0, 1.0)
+var errs := 0
+var main
+var dinge
+var vp: SubViewport
+var cam: Camera3D
+
+
+func ok(was: String, cond: bool) -> void:
+	print("  ok      " if cond else "  FEHLER  ", was)
+	if not cond:
+		errs += 1
+
+
+func _initialize() -> void:
+	if DisplayServer.get_name() != "headless":
+		root.disable_3d = true
+	main = load("res://main.tscn").instantiate()
+	root.add_child(main)
+	current_scene = main
+	_run.call_deferred()
+
+
+func _lage(v: Vector4) -> void:
+	RenderingServer.global_shader_parameter_set("schnee_lage", v)
+
+
+func _stellen(mitte: Vector3) -> int:
+	"""anlegen lassen, bis alles steht; gibt die Anzahl Bilder zurück"""
+	dinge.stellen(1.0, mitte)
+	dinge._t = 0.0
+	dinge._mitte_alt = Vector3.INF
+	var n := 0
+	while n < 3000:
+		n += 1
+		await process_frame
+		if dinge.fertig():
+			break
+	return n
+
+
+func _alle() -> Array:
+	return root.find_children("*", "GeometryInstance3D", true, false).filter(func(g: Node) -> bool:
+			var o: Material = (g as GeometryInstance3D).material_overlay
+			return o is ShaderMaterial and (o as ShaderMaterial).shader.resource_path.ends_with("schnee_ding.gdshader"))
+
+
+func _run() -> void:
+	main.eco_idle = false                                # ohne Fenster und mit leerem HOME ruht der Simulator sonst
+	main._check_active()
+	main.auto_perf = false
+	main.control({"action": "set", "id": "auto", "value": false})
+	main.set_grafik_mode("normal")
+	main._set_quality("nice")
+	for i in range(10):
+		await process_frame
+	main.set_scene("camping")
+	for i in range(30):
+		await process_frame
+	dinge = load("res://scripts/schnee_dinge.gd").new()
+	dinge.main = main
+	var boden: Array = []
+	for i in range(200):
+		boden.append(main.ground_y(-30.0 + i * 0.3, 20.0 - i * 0.37))
+	# 1. feste Dinge
+	main.scenes.static_car(Vector3(6.0, 0.0, -9.0), 0.5, Color(0.6, 0.1, 0.1))
+	var auto: Node3D = main.scenes.root.get_child(main.scenes.root.get_child_count() - 1)
+	main.scenes._fence(Vector3(0, 0, -13), Vector3(10, 0, -13))
+	var karussell := MeshInstance3D.new()                # bewegt sich
+	karussell.mesh = BoxMesh.new()
+	karussell.material_override = StandardMaterial3D.new()
+	main.scene_parent.add_child(karussell)
+	karussell.position = Vector3(2, 1, -3)
+	var fremd := MeshInstance3D.new()                    # trägt schon eine andere zweite Schicht
+	fremd.mesh = BoxMesh.new()
+	fremd.material_override = StandardMaterial3D.new()
+	fremd.material_overlay = StandardMaterial3D.new()
+	main.scene_parent.add_child(fremd)
+	fremd.position = Vector3(3, 1, -3)
+	_lage(LAGE)
+	dinge.stellen(1.0, Vector3(0, 2, 0))
+	ok("hängt sich selbst ein", dinge.is_inside_tree())
+	var bilder := await _stellen(Vector3(0, 2, 0))
+	var da := _alle()
+	ok("angelegt: %d Schichten in %d Bildern (verteilt)" % [da.size(), bilder], da.size() >= 20 and da.size() <= 150 and bilder >= 10)
+	ok("Buchführung stimmt", da.size() == dinge.an.size())
+	var autoteile := auto.get_children().filter(func(c: Node) -> bool: return c in da).size()
+	ok("Auto trägt Schnee (%d Teile)" % autoteile, autoteile >= 3)
+	var falsch: Array = []
+	for g in da:
+		var x := g as GeometryInstance3D
+		var mo: Material = x.material_override
+		if not main.scene_parent.is_ancestor_of(x) or main.visitors.is_ancestor_of(x) or (x.layers & 1) == 0:
+			falsch.append(["Ort", x])
+		if mo is BaseMaterial3D and ((mo as BaseMaterial3D).albedo_color.is_equal_approx(Color(0.15, 0.2, 0.25)) or (mo as BaseMaterial3D).emission_enabled \
+				or (mo as BaseMaterial3D).transparency != BaseMaterial3D.TRANSPARENCY_DISABLED):
+			falsch.append(["Glas oder Licht", x])
+		if mo is ShaderMaterial or mo == main.window_mat:
+			falsch.append(["Stoff", x])
+	ok("nichts auf Menschen, Tieren, Glas, Leuchten, Stoff %s" % [falsch], falsch.is_empty())
+	ok("fremde zweite Schicht bleibt", fremd.material_overlay is StandardMaterial3D)
+	ok("Karussell trägt Schnee, solange es steht", karussell in da)
+	karussell.rotation.y = 0.4
+	await _stellen(Vector3(0, 2, 0))
+	ok("was sich bewegt, verliert ihn", karussell.material_overlay == null)
+	await _stellen(Vector3(0, 2, 0))
+	ok("und bekommt ihn nicht wieder", karussell.material_overlay == null)
+	# 2. Boden, Hindernisse
+	var gleich := true
+	for i in range(200):
+		gleich = gleich and boden[i] == main.ground_y(-30.0 + i * 0.3, 20.0 - i * 0.37)
+	ok("ground_y unverändert", gleich)
+	# 3. abräumen
+	dinge.stellen(0.0, Vector3.ZERO)
+	ok("Deckung 0: alles weg", _alle().is_empty() and dinge.an.is_empty())
+	ok("fremde Schicht bleibt auch jetzt", fremd.material_overlay is StandardMaterial3D)
+	await _stellen(Vector3(0, 2, 0))
+	ok("wieder da", not _alle().is_empty())
+	dinge.weg()
+	ok("weg(): alles weg", _alle().is_empty())
+	for i in range(20):
+		await process_frame
+	ok("weg() bleibt weg", _alle().is_empty())
+	# 4. Lite: höchstens 30 bis 25 m
+	Engine.set_meta("lite", true)
+	await _stellen(Vector3(0, 2, 0))
+	ok("Lite: %d Schichten" % _alle().size(), _alle().size() > 0 and _alle().size() <= 30)
+	Engine.set_meta("lite", false)
+	# 5. die Shader haben ihren Schalter
+	for n in SHADER + ["schnee_ding"]:
+		var code: String = (load("res://shaders/%s.gdshader" % n) as Shader).code
+		ok("%s fragt die Ebenen der Kamera" % n, code.count("schnee_deckung(CAMERA_VISIBLE_LAYERS)") == 1 and code.contains("schnee_teile.gdshaderinc"))
+	ok("Schicht wirft keinen Schatten (durchsichtig gezeichnet)", (load("res://shaders/schnee_ding.gdshader") as Shader).code.contains("depth_draw_never"))
+	if DisplayServer.get_name() == "headless":
+		print("  (ohne Bild: Bildvergleich ausgelassen)")
+	else:
+		await _bilder()
+	# 6. Szene wechseln, während Schichten liegen und gesucht wird
+	_lage(LAGE)
+	await _stellen(Vector3(0, 2, 0))
+	dinge._t = 0.0
+	await process_frame
+	main.set_scene("bauernhof")
+	for i in range(20):
+		await process_frame
+	await _stellen(Vector3(0, 2, 0))
+	ok("Bauernhof: %d Schichten" % _alle().size(), _alle().size() >= 10 and _alle().size() == dinge.an.size())
+	dinge.queue_free()
+	await process_frame
+	await process_frame
+	ok("Knoten weg: alles weg", _alle().is_empty())
+	_lage(Vector4.ZERO)
+	print("Schnee-Dinge-Test OK" if errs == 0 else "SCRIPT ERROR: Schnee-Dinge-Test: %d Fehler" % errs)
+	quit(0 if errs == 0 else 1)
+
+
+# ---- Bildvergleich --------------------------------------------------------------------------------------------------------
+func _foto(v: SubViewport) -> Image:
+	v.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	for i in range(3):
+		await RenderingServer.frame_post_draw
+	var im: Image = null                                 # hellstes von vier (Zeichenfehler der Software-Grafik)
+	var hell := -1.0
+	for i in range(4):
+		await RenderingServer.frame_post_draw
+		var b := v.get_texture().get_image()
+		b.convert(Image.FORMAT_RGB8)
+		var s := 0
+		for x in b.get_data():
+			s += x
+		if s > hell:
+			hell = s
+			im = b
+	v.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	return im
+
+
+func _anders(a: Image, b: Image) -> Array:
+	"""[mittlere, grösste Abweichung] von 255"""
+	var x := a.get_data()
+	var y := b.get_data()
+	var s := 0
+	var g := 0
+	for i in range(x.size()):
+		var d := absi(x[i] - y[i])
+		s += d
+		g = maxi(g, d)
+	return [float(s) / x.size(), g]
+
+
+func _bilder() -> void:
+	var a := OS.get_cmdline_user_args()
+	var alt := a[a.find("--alt") + 1] if "--alt" in a else ""
+	for v in main.vps:
+		(v as SubViewport).render_target_update_mode = SubViewport.UPDATE_DISABLED
+	main.white_light.visible = false
+	for l in root.find_children("*", "SpotLight3D", true, false):
+		if (l as SpotLight3D).light_energy <= 0.0:
+			(l as SpotLight3D).visible = false
+	vp = SubViewport.new()
+	vp.world_3d = root.world_3d
+	vp.size = Vector2i(400, 225)
+	vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	vp.process_mode = Node.PROCESS_MODE_ALWAYS
+	root.add_child(vp)
+	cam = Camera3D.new()
+	cam.fov = 62.0
+	vp.add_child(cam)
+	cam.current = true
+	dinge.process_mode = Node.PROCESS_MODE_ALWAYS
+	for ort in [["camping", Vector3(5.6, 1.9, -3.4), Vector3(1.4, 0.6, -8.2)], ["camping", Vector3(-3, 2.2, -14), Vector3(10, 2.8, -34)],
+			["bergtal", Vector3(-142, 1.8, -332), Vector3(-120, 3.0, -355)]]:
+		dinge.weg()
+		_lage(Vector4.ZERO)
+		if main.scene != ort[0]:
+			main.set_scene(ort[0])
+			await create_timer(8.0).timeout
+		main.set_hour(12.5)
+		main._sun_cache = [-1.0, Vector2.ZERO]
+		main._update_sky()
+		await create_timer(1.0).timeout
+		var p: Vector3 = ort[1]
+		var z: Vector3 = ort[2]
+		if ort[0] == "bergtal":
+			var bt: Object = main.scenes.data["bergtal"]
+			p = bt.W(bt.P(p.x, p.z, p.y))
+			z = bt.W(bt.P(z.x, z.z, z.y))
+		cam.look_at_from_position(p, z)
+		cam.far = main.view_cam.far
+		main.view_cam.global_transform = cam.global_transform
+		await create_timer(1.0).timeout
+		paused = true
+		Engine.time_scale = 0.0                               # auch die Uhr der Shader steht
+		var fenster: int = main.view_cam.cull_mask
+		cam.cull_mask = fenster
+		var ohne := await _foto(vp)
+		var nochmals := await _foto(vp)
+		var rauschen := _anders(ohne, nochmals)
+		var merk := {}
+		for n in SHADER:                                      # dieselben Materialien mit den Shadern ohne Schnee
+			var sh := load("res://shaders/%s.gdshader" % n) as Shader
+			merk[sh] = sh.code
+			sh.code = FileAccess.get_file_as_string(alt.path_join(n + ".gdshader")) if alt != "" \
+					else sh.code.replace("schnee_deckung(CAMERA_VISIBLE_LAYERS)", "0.0")
+		var frueher := await _foto(vp)
+		for sh in merk:
+			(sh as Shader).code = merk[sh]
+		var d := _anders(ohne, frueher)
+		ok("%s: ohne Schnee wie früher, Abweichung %.3f, grösste %d (Rauschen %.3f / %d)%s" % [ort[0], d[0], d[1], rauschen[0], rauschen[1],
+				" gegen frühere Shader" if alt != "" else ""], d[0] <= 0.5)
+		cam.cull_mask = fenster & ~1152
+		var kam_ohne := await _foto(vp)
+		var kopf: SubViewport = main.vps[0]
+		var kopf_ohne := await _foto(kopf)
+		_lage(LAGE)
+		await _stellen(cam.global_position)
+		var kam_mit := await _foto(vp)
+		var kopf_mit := await _foto(kopf)
+		cam.cull_mask = fenster
+		var mit := await _foto(vp)
+		d = _anders(kam_ohne, kam_mit)
+		ok("%s: Kamera ohne die Ebenen 128 und 1024 sieht keinen Schnee, Abweichung %.3f, grösste %d, %d Schichten" % [ort[0], d[0], d[1], dinge.an.size()], d[0] <= 0.5)
+		d = _anders(kopf_ohne, kopf_mit)
+		ok("%s: Kopf-Kamera von MoveEye gleich, Abweichung %.3f, grösste %d" % [ort[0], d[0], d[1]], d[0] <= 0.5)
+		d = _anders(ohne, mit)
+		ok("%s: das Fenster sieht ihn, Abweichung %.1f" % [ort[0], d[0]], d[0] > 1.0)
+		if "--aus" in a:
+			var o := a[a.find("--aus") + 1]
+			for e in [["ohne", ohne], ["frueher", frueher], ["mit", mit], ["kam_ohne", kam_ohne], ["kam_mit", kam_mit]]:
+				(e[1] as Image).save_png("%s/%s%d_%s.png" % [o, ort[0], int(p.x), e[0]])
+		Engine.time_scale = 1.0
+		paused = false
+	dinge.weg()
+	_lage(Vector4.ZERO)
+	main.set_scene("camping")
+	await create_timer(2.0).timeout

@@ -186,6 +186,9 @@ void fragment() {
 		// snow lies ON the sprays: on cards seen from above, thick along the axis of the spray, thinning to the needle tips;
 		// from below the spray stays green and dark (round 2: before whole cards went white = hard white streaks)
 		float top = smoothstep(0.15, 0.6, cn.y);
+		if (sl > schnee && conifer < 0.5) {                    // broad leaves hang steeply: only in the window also the tufts on top of the crown
+			top = max(top, smoothstep(0.35, 0.85, outn.y) * 0.9);
+		}
 		float axis = 1.0 - smoothstep(0.1, 0.45, abs(UV.x - 0.5));
 		// in clumps (about half a metre), and the needles still show through: never a flat white board
 		float clump = mix(0.45, 1.0, smoothstep(0.3, 0.7, texture(noise_tex, wpos.xz * 0.6 + wpos.y * 0.4).r));   // soft: no zebra stripes
