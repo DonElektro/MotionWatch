@@ -1402,6 +1402,37 @@ false
 },
 "neu_punkte":{
 "moveeye":{
+"5.48.0":{
+"punkte":[
+{
+"id":"simspielen",
+"ziel":{
+"seite":"/"
+},
+"name":{
+"de":"Spielen auf der Live-Seite, auch mit Controller",
+"en":"Playing on the live page, also with a controller",
+"fr":"Jouer sur la page live, aussi avec une manette",
+"it":"Giocare nella pagina live, anche con un controller",
+"rm":"Giugar sin la pagina live, er cun in controller"
+},
+"text":{
+"de":"«Spielen» zeigt alle Spiele und Geschichten des Simulators, das Bild wird gross. Ein Controller geht am Handy, am Tablet oder direkt am Pi. «Über MoveEye» und die Homepage sind nachgeführt.",
+"en":"«Play» shows all games and stories of the simulator, and the picture gets big. A controller works on the phone, the tablet or right on the Pi. «About MoveEye» and the homepage are up to date.",
+"fr":"«Jouer» montre tous les jeux et histoires du simulateur, et l’image s’agrandit. Une manette marche sur le téléphone, la tablette ou directement sur le Pi. «À propos de MoveEye» et la page d’accueil sont à jour.",
+"it":"«Gioca» mostra tutti i giochi e le storie del simulatore e l’immagine diventa grande. Un controller funziona sul telefono, sul tablet o direttamente sul Pi. «Informazioni su MoveEye» e la homepage sono aggiornate.",
+"rm":"«Giugar» mussa tut ils gieus e las istorgias dal simulatur ed il maletg vegn grond. In controller va vi dal telefonin, vi dal tablet u directamain vi dal Pi. «Davart MoveEye» e la homepage èn actualisads."
+},
+"link":{
+"de":"Zur Live-Seite ›",
+"en":"To the live page ›",
+"fr":"Vers la page live ›",
+"it":"Alla pagina live ›",
+"rm":"Tar la pagina live ›"
+}
+}
+]
+},
 "5.47.0":{
 "punkte":[
 {
