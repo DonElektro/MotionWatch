@@ -115,7 +115,7 @@ func _ready() -> void:
 		_labels[id] = l
 	# what to do while setting points / the area
 	_hint = PanelContainer.new()
-	_hint.set_meta("nur_fenster", true)                 # nicht im Bild für MoveEye (padview.gd)
+	_hint.set_meta("nur_fenster", true)                 # nicht im Bild der Live-Seite von MoveEye (padview.gd rein())
 	_hint.add_theme_stylebox_override("panel", UI.box(Color(0.05, 0.07, 0.09, 0.9), Color(1.0, 0.85, 0.35, 0.6), 10, 6, 1))
 	var hh := HBoxContainer.new()
 	hh.add_theme_constant_override("separation", 8)

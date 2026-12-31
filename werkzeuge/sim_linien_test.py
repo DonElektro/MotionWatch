@@ -468,8 +468,12 @@ def browser(M, A, B, bilder):
             pg.goto(M.base + "/", wait_until="domcontentloaded")
             chip = lambda: pg.evaluate("(document.getElementById('b-sim')||{}).textContent || ''")
             ok(bis(lambda: "· Linie 1" in chip() and "⚠" not in chip(), 20), f"{name} Hauptseite: {chip()!r}")
-            streif = lambda: pg.evaluate("(e => e && e.offsetParent !== null && e.getBoundingClientRect().height > 8 ? e.textContent : '')(document.querySelector('.mwsimbar .mwsimn'))")
-            ok(bis(lambda: "· Linie 1" in streif() and "⚠" not in streif(), 20) and "SIMULATION" in pg.evaluate("document.querySelector('.mwsimbar').innerText"),
+            # die eine Zeile oben: in der Sim-Ansicht (639zt, moveeye-7) steht dort Name + Linie, Probleme als rotes ⚠; sonst der Streifen (138)
+            oben = lambda: pg.evaluate("""() => { const da = e => e && e.offsetParent !== null && e.getBoundingClientRect().height > 8, q = s => document.querySelector(s), sv = q('#sv');
+              if (sv && !sv.hidden) return [q('#sv-sim').innerText, q('#sv-top .sv-nm').textContent + (q('#sv-prob').dataset.go === 'sim' && !q('#sv-prob').hidden ? ' ⚠' : '')];
+              const e = q('.mwsimbar .mwsimn'); return da(e) ? [q('.mwsimbar').innerText, e.textContent] : ['', '']; }""")
+            streif = lambda: oben()[1]
+            ok(bis(lambda: "· Linie 1" in streif() and "⚠" not in streif(), 20) and "SIMULATION" in oben()[0],
                f"{name} Streifen oben, sichtbar: {streif()!r}")
             ok(breit(), f"{name} Hauptseite nicht zu breit"); bild("haupt")
             pg.goto(M.base + "/sim#wahl", wait_until="domcontentloaded")

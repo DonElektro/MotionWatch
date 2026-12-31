@@ -243,6 +243,8 @@ func view_request(q: Dictionary) -> void:
 		main.padview.bare_t = main.now()                  # «Controller-Ansicht»: the picture without the buttons of the window
 	if str(q.get("dock", "")) == "1" and main.padview != null:
 		main.padview.dock_t = main.now()                  # 3D-4.x: MoveEye's simulator page: only the 3D view and the dock (padview.gd)
+		if str(q.get("clean", "")) == "1":
+			main.padview.rein_t = main.now()              # Nr. sim-79: both together = MoveEye's live page: also without bar, small map and hints
 
 
 func view_rect() -> Rect2:
