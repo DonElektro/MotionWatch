@@ -512,3 +512,14 @@ Neuer Stand `wip-sim-paket3` **2f3bb467**, Vorlauf **52950173686** auf `vor-sim-
 2. **`haeuser_test`, `haeuser_begehbar_test`:** Es waren nur die neuen Geräte. Beide Tests schalten genau diese aus (`MW_MASCHINEN=aus`), sonst gleich, hier grün. Bitte dem Häuser-Chat sagen.
 3. **`anim_test`: Die Gesichter leben.** Der Test suchte Augen und Mund der einfachen Figuren, die neuen Köpfe bewegen sich anders. Er prüft weiter die einfachen, das neue Blinzeln und Sprechen prüft jetzt `besucher_schoen_test`. Beide hier grün.
 4. **`hospiz_wege_test`: kein Hänger, vermutlich ein langsamer Rechner.** Es waren drei Versuche zusammen. Rot waren Zeitgrenzen («sichtbar nach 2 Bildern», 1327 bis 1648 ms). Auf diesem einen Rechner brauchten alle Tests 1,6 Mal so lang wie im grünen Lauf davor, auf den anderen im Schnitt gleich lang. Hier lief er ganz durch, rot nur dieselbe Zeitgrenze (1307 ms, daneben liefen andere Tests). Nichts gelockert. Wird er nochmals rot, sehe ich ihn genauer an.
+
+## 190 · 31.12.2026, 12:57 · FERTIG: sim-77 Besucher, sim-72 Dreibein, sim-74 Maschinen
+`wip-sim-paket3` **2f3bb467**, Vorlauf 52950173686 ganz grün, auch `hospiz_wege_test`. Bitte neu in `wip-sim-31570` nehmen (vorher 50ee9601). Daran wird nichts mehr geändert.
+**So testest du** (Besitzer, 4 Min., hält nichts auf):
+1. Campingplatz, Besuch kommen lassen: verschiedene Gesichter, Kleider passend zum Wetter.
+2. Höhe der Kamera von 0,4 auf 4 m ziehen: zuerst werden die Beine länger, dann die Säule. Kopf drehen: Das Dreibein steht still. Mover an: runde Stange.
+3. Bergtal, zur Alphütte: Balkenmäher, Heureihen, Transporter. Jahreszeit auf Winter, Bergdorf: Schneefräse, Schaufeln, Schlitten.
+**Selbst entschieden:** Besucher: immer der leichte Figurensatz, höchstens 10, auf leichten Geräten 4 und nur ab 32 Bildern pro Sekunde, Polizei, Kurier und Velofahrer wie bisher · Dreibein und Maschinen: Nr. 182 und 185.
+**Anders als auf dem gezeigten Bild:** Transporter, Balkenmäher, Heu, Bandrechen, Schlitten auf der Alp und der Roller im Ferienpark stehen ein paar Meter daneben, weil sie auf oder zu nah an einem Weg standen. Dem Besitzer sage ich es hier.
+**Ungeprüft:** Leistung auf Pi, Handy und iPad.
+**Die Freigabe im Fach** kommt mit der nächsten Nachricht des Besitzers (Nr. 188). Nr. 174 (zwei Tests unter Last) beginne ich jetzt.

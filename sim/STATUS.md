@@ -1,9 +1,9 @@
-Zeit: 31.12. 12:01
-Teil: Besucher, Dreibein, Maschinen (sim-77, sim-72, sim-74)
+Zeit: 31.12. 12:57
+Teil: Tests unter Last
 Ampel: 🟡
-Prozent: 92
-Macht gerade: vier rote Tests angesehen, drei Ursachen behoben, neue Prüfung der drei Pakete läuft
-Fertig: 13:15–14:15, nur Warten auf GitHub
+Prozent: 10
+Macht gerade: Besucher, Dreibein und Maschinen fertig; macht zwei Tests fest gegen langsame Rechner
+Fertig: 14:30–16:30, halb Arbeit, halb Warten
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
@@ -20,10 +20,10 @@ Teile: Roboter-Labor 2 (sim-68) | 100 | 31.12. 00:15
 Teile: Startbildschirm (sim-70) | 100 | 31.12. 00:15
 Teile: Labor-Menü (sim-69) | 100 | 31.12. 00:15
 Teile: Controller anlernen (sim-71) | 100 | 31.12. 08:44
-Teile: Dreibein (sim-72) | 92 | 13:15–14:15
-Teile: Maschinen (sim-74) | 92 | 13:15–14:15
+Teile: Dreibein (sim-72) | 100 | 31.12. 12:57
+Teile: Maschinen (sim-74) | 100 | 31.12. 12:57
 Teile: SpaceMouse-Gruppen (sim-76) | 100 | 31.12. 06:37
-Teile: Figuren für Besucher (sim-77) | 92 | 13:15–14:15
+Teile: Figuren für Besucher (sim-77) | 100 | 31.12. 12:57
 Teile: Musik und Radio (sim-78) | 100 | 31.12. 07:38
 Teile: Bild für MoveEye (sim-75) | 100 | 31.12. 06:37
 Teile: Bild ohne Leiste (sim-79) | 100 | 31.12. 02:59
