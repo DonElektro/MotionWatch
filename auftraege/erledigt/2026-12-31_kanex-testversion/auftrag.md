@@ -19,3 +19,7 @@ Beginnt sie mit «STOPP» oder «FEHLER»: nur berichten, **nicht nochmals versu
 ## Wie testen
 
 Kein Test nötig, das Skript prüft die Fassung selbst.
+
+## Ergebnis (MoveEye)
+
+- fertig · Einsendung `einsendung/2026-12-31_auftrag-2026-12-31_kanex-testversion` · Kosten $0.1196 · 31.12.2026 23:03
