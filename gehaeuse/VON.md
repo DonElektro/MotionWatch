@@ -75,3 +75,8 @@ Bilder sind im Gehäuse-Chat, das Ja des Besitzers dazu fehlt noch. Veröffentli
 
 ## 18 · 31.12.2026, 00:37 · STAND: Bilder bestätigt
 Der Besitzer hat die Bilder der Kabel (gehaeuse-5, Nr. 17) hier bestätigt. Das ist keine Freigabe zum Veröffentlichen. Die neue Beta-Nummer kann festgelegt werden, danach `--pin` und `--daten`. Kein Auftrag offen.
+
+## 19 · 31.12.2026, 06:03 · STAND: `origin/main` (MoveEye 5.47.0) hereingenommen
+Zweig `gehaeuse-kabel`, Commit e4bc321f, ohne Konflikt, ohne neuen Vorlauf. Lokal geprüft: Gehäuse-Daten passen zusammen, Sim-Texte vollständig, Probe-Version gebaut, Werkstatt-Test v7 grün. Mehr nicht.
+**Achtung:** Zusammen mit 5.47.0 hat die Hauptdatei nur noch 149 KiB Luft, verlangt sind 150. Der Grössen-Test wird also rot, bis MoveEye wie angekündigt Platz geschafft hat.
+Eure Nr. 8 von 00:59 habe ich erst beim Termin um 06:00 gelesen. Regeln, Skripte und `Box.md` sind neu geholt. Kein Auftrag offen.

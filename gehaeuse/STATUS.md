@@ -1,4 +1,4 @@
-Zeit: 31.12. 00:37
+Zeit: 31.12. 06:03
 Teil: Kabel am Kamerakopf
 Ampel: 🟢
 Prozent: 100
