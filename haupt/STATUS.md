@@ -1,4 +1,4 @@
-Zeit: 31.12. 10:18
+Zeit: 31.12. 10:19
 Teil: Sim 3.156.0 und MoveEye 5.48.1
 Ampel: 🟡
 Prozent: 85
@@ -11,11 +11,12 @@ Modell: Opus 5.6
 Modus: Auto
 Danach: Sim 3.157.0 mit Robi, Wanderwagen, Besuchern, Dreibein, Maschinen und Himmel, dann MoveEye mit den Menüs als Seiten
 Zusammengefasst: 1
-Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und haupt-132 bis haupt-140 ohne haupt-139, dazu haupt-141 bis haupt-150 haupt-152 und haupt-153
+Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und haupt-132 bis haupt-140 ohne haupt-139, dazu haupt-141 bis haupt-150 haupt-152 bis haupt-154
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
 Teile: Sim 3.155.0 samt Radio | 100 | 31.12. 10:09
 Teile: MoveEye 5.48.1, Controller auf der Live-Seite, Kopf | 85 | 31.12. 13:00–17:00
 Teile: Sim 3.156.0, Expedition, Gebäude, Musik, Controller | 90 | 31.12. 11:30–14:00
+Teile: Büro stimmt sofort (haupt-154) | 0 | 31.12. 11:00–12:30
 Teile: Prüfskript des Beraters | 100 | 31.12. 06:06
 Teile: Weniger wechseln, weniger Fehler | 100 | 31.12. 01:19
 Teile: MoveEye 5.47.0 | 100 | 31.12. 00:40
