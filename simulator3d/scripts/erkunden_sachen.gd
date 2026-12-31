@@ -76,6 +76,7 @@ var seite := ""                      # the page of the menu: "" = the things | "
 var _wahl := ""                      # the button chosen with the controller (name)
 var _nav := Vector2.ZERO
 var _nav_t := 0.0
+var _nav_uhr := 0.0                   # Bildzeit, höchstens 0,1 s je Bild: bei einem Hänger springt die Auswahl nicht zwei Zeilen weiter
 var auge_y := 46.0                   # beim Gamen: hier steht das Auge, unter Kompass und Balken (erkunden_begleiter.gd)
 var _tour_l: Label                   # below the compass: the tour, the next find, the way left
 var _fg: Control                     # binocular overlay
@@ -588,7 +589,7 @@ func menu(v: bool) -> void:
 	_wahl = ""
 	if v and main.padmap != null:                            # (the ✚ that opened the menu does not move in it at once)
 		_nav = main.padmap.dpad()
-		_nav_t = main.now() + 0.45
+		_nav_t = _nav_uhr + 0.45
 	if v:
 		_menu_bauen()
 
@@ -789,9 +790,9 @@ func pad_menue(pm) -> void:
 	if v == Vector2.ZERO:
 		_nav = v
 		return
-	if v == _nav and main.now() < _nav_t:
+	if v == _nav and _nav_uhr < _nav_t:
 		return
-	_nav_t = main.now() + (0.45 if v != _nav else 0.16)
+	_nav_t = _nav_uhr + (0.45 if v != _nav else 0.16)
 	_nav = v
 	if person.ex != null:
 		person.ex._set_device("pad")
@@ -813,6 +814,7 @@ func pad_menue(pm) -> void:
 
 # ---- every frame --------------------------------------------------------------------------------------------------------------
 func _process(dt: float) -> void:
+	_nav_uhr += minf(dt, 0.1)
 	if person == null:
 		return
 	var an := _an()
