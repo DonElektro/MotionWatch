@@ -11,9 +11,7 @@ const FAELLE := {
 	"probe_3_flocken": ["camping", "snow", 13.0, Vector3(6.0, 1.9, 3.5), Vector3(-1.5, 0.9, -9.0), 62.0, 28.0, 20.0, []],
 	"probe_5_spuren": ["camping", "clear", 15.4, Vector3(-9.7, 2.3, -17.3), Vector3(-12.3, 0.1, -18.7), 56.0, 10.0, 25.0,
 			[Vector2(-17.0, -20.1), Vector2(-13.3, -20.0), Vector2(-11.3, -18.2), Vector2(-11.6, -14.8)]],
-	"probe_4_bergtal": ["bergtal", "clear", 14.5, Vector3(1.6, 1.9, 11.0), Vector3(10.0, 0.35, 15.4), 58.0, 10.0, 0.0, [], "biwak"],
-	"t_c": ["bergtal", "clear", 12.5, Vector3(17.0, 2.0, 13.0), Vector3(8.0, 0.0, 22.0), 60.0, 10.0, 0.0, [], "pass"],
-	"t_d": ["bergtal", "clear", 14.5, Vector3(-3.0, 2.2, -3.0), Vector3(4.0, 0.0, 1.0), 60.0, 10.0, 0.0, [], "felsnische"]}
+	"probe_4_bergtal": ["bergtal", "clear", 14.5, Vector3(1.6, 1.9, 11.0), Vector3(10.0, 0.35, 15.4), 58.0, 10.0, 0.0, [], "biwak"]}
 var main
 var vp: SubViewport
 var cam: Camera3D

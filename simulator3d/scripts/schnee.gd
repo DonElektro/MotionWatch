@@ -173,7 +173,7 @@ func _lage() -> void:
 		_innen.visible = da and _da
 		for m in _mats:
 			m.set_shader_parameter("verweh", verweh)
-			m.set_shader_parameter("ton", Vector3(0.93, 0.94, 0.955).lerp(Vector3(1.09, 1.08, 1.06), float(main.sun_behind_hills())) if b != null else (Vector3(0.95, 0.955, 0.965) if fall else Vector3(0.93, 0.94, 0.955)))
+			m.set_shader_parameter("ton", Vector3(0.97, 0.975, 0.985).lerp(Vector3(1.09, 1.08, 1.06), float(main.sun_behind_hills())) if b != null else (Vector3(0.95, 0.955, 0.965) if fall else Vector3(0.905, 0.915, 0.935)))
 	if dinge == null and ResourceLoader.exists(DINGE):
 		dinge = load(DINGE).new()
 		dinge.main = main

@@ -83,7 +83,10 @@ float steil(vec4 dx, vec4 dz) {              // an der Felswand hält nichts (sc
 
 vec2 spur_hier(vec2 w) {
 	vec2 a = abs(w - spur_mitte);
-	return texture(spur, w / SPUR_M).rg * (1.0 - smoothstep(11.6, 12.4, max(a.x, a.y)));
+	vec2 u = w / SPUR_M;
+	float h = 0.5 / 512.0;                   // vier Stellen gemittelt: runde Kanten statt Zacken im 5-cm-Raster
+	vec2 s = (texture(spur, u + vec2(h, h)).rg + texture(spur, u + vec2(-h, h)).rg + texture(spur, u + vec2(h, -h)).rg + texture(spur, u + vec2(-h, -h)).rg) * 0.25;
+	return s * (1.0 - smoothstep(11.6, 12.4, max(a.x, a.y)));
 }
 
 float mit_spur(float d, vec2 s) {
