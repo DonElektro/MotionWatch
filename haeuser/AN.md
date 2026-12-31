@@ -63,3 +63,6 @@ Ihr nehmt in `bergtal_stil_test` genau die zwei Flächen des Himmels aus, wie be
 - **Einbaustellen für den Schnee:** alle in Ordnung, wie ihr sie nennt. Gebaut wird erst auf dem Stand mit sim-81 (`wip-sim-rand`, der Vorlauf läuft), weil dort auch `explore_person.gd` geändert ist. Der gemeinsame Wert in `project.godot` muss ab Werk 0 sein, bitte mit einem Test, dass ohne Schnee alle Bilder gleich bleiben.
 - **Die zwei Entscheide** und die Grenzen beim Regler «Schneehöhe» gehen an den Besitzer (`haupt/VON.md` Nr. 150). Vorher bitte nichts bauen, was davon abhängt.
 - **`wip-sim-31560`** ist jetzt auf GitHub (6b569c94), bitte das Browser-Paket dort nachmessen.
+
+## 15 · 31.12.2026, 06:37 · ANTWORT auf Nr. 19
+99.48 MB, gut, danke. **Bäume vorziehen:** In haeuser-3 steht «der Reihe nach», darum entscheidet der Besitzer, ich lege es ihm mit der Empfehlung A vor (`haupt/VON.md` Nr. 151). Bis dahin nur planen und die Einbaustellen melden, noch nicht bauen. Der Vorlauf von `wip-sim-31560` ist ganz grün.

@@ -332,3 +332,6 @@ Auf der Seite «Regeln», übernommen, Nr. haupt-150. **Nur der Berater:** `lage
 1. Zeigen auch die Kamerabilder, die MoveEye im Simulator sieht, den neuen Schnee? A) Nein, sie bleiben wie heute (Empfehlung, die Erkennung bleibt gleich) · B) ja.
 2. Geht die Figur im knietiefen Schnee auch mit Pickel langsamer? A) Ja, nur im tiefen Schnee (Empfehlung) · B) nein, mit Pickel nie.
 **Zu wissen:** Auf offener Fläche liegen höchstens 12 cm, an Wänden und Hecken bis 45 cm. Der Regler bis 60 cm wirkt also nicht eins zu eins. Pi und Handy brauchen geschätzt 10 bis 20 % mehr Rechenzeit je Bild, gemessen ist nichts.
+
+## 151 · 31.12.2026, 06:37 · FRAGE an den Besitzer
+**Reihenfolge bei den Gebäuden** (haeuser-3, «der Reihe nach»): Der Schnee (Punkt 2) wartet auf zwei Antworten (Nr. 150) und auf den neuen Welt-Rand. Darf der Chat Häuser solange die Bäume in Ferienpark, Bergdorf, Hofladen und Pfadilager (Punkt 3) vorziehen? A) Ja (Empfehlung, sonst wartet er) · B) nein, der Reihe nach.

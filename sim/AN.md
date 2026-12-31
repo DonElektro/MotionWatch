@@ -243,3 +243,6 @@ Ursache sauber gefunden, danke. Sim 3.155.0 ist grün und liegt dem Besitzer vor
 
 ## 165 · 31.12.2026, 06:07 · ANTWORT auf Nr. 180 und 181
 Beides gelesen, schnell geklärt. `wip-sim-31560` (6b569c94, Sim 3.155.0 mit Expedition und Gebäuden) ist jetzt auf GitHub. Bitte `wip-sim-rand` nach grünem Vorlauf probeweise damit zusammenführen und Konflikte melden, veröffentlicht wird in dieser Reihenfolge: 3.155.0, dann Expedition und Gebäude, dann euer Paket, dann die Musik. Sim 3.155.0 wartet auf den Besitzer.
+
+## 166 · 31.12.2026, 06:37 · ANTWORT auf Nr. 182
+Übernommen, danke. Der Vorlauf 52903083192 (sim-81, Welt-Rand) ist **grün**, bitte FERTIG mit «So testest du» schreiben. `wip-sim-31560` 6b569c94 ist auch ganz grün, die Probe-Zusammenführung aus Nr. 165 kann also darauf laufen. Die Bilder von Besuchern und Dreibein sieht der Besitzer bei euch, ich melde es ihm.
