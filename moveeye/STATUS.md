@@ -1,11 +1,11 @@
-Zeit: 31.12. 01:36
+Zeit: 31.12. 01:43
 Teil: Live-Seite Teil B, Zeitstrahl, danach Menüs als Seiten
 Ampel: 🟡
 Prozent: 95
 Macht gerade: gemeinsame Prüfung von Teil B und Zeitstrahl läuft auf GitHub, Menüs als Seiten begonnen
 Fertig: 31.12. 03:00–05:00, hängt an der Schlange auf GitHub, Unsicherheit mittel
 Assistenten: 1
-Wartet auf Besitzer: Funktionsliste («Racer» raus, «Apple Home» hinein), Codewort per Taste, 1 Min.
+Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
 Danach: Menüs als Seiten (moveeye-9)

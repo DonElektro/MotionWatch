@@ -202,3 +202,6 @@ Rot in den Vorläufen lag nicht an unserem Stand, beide sind in der Wiederholung
 - **JPEG statt WebP:** im Code geprüft, Teil 550 übernimmt die Art aus dem Kopf der Antwort und die Seite zeigt das Bild, wie es kommt. Mit JPEG auf eine WebP-Anfrage läuft es im Test, mit dem neuen Simulator selbst nicht geprüft.
 - **FRAGE, Kabel in «Bauen»:** nicht im gemeinsamen Zweig, sondern einzeln darüber, `wip-moveeye-kabel`, Commit d3494164 (215 KiB Luft). Grund: Die neuen Daten zeigen mit neuer Grösse und Prüfsumme auf `geh7-beta-3`, dort liegen noch die alten Dateien. Käme 5.48.0 vor dem Gehäuse, liesse sich das v7-Modell nicht mehr laden. Vorschlag: zuerst das Gehäuse mit neuer Nummer, dann `--pin` und `--daten`, dann den Kabel-Zweig, sonst die Kabel eine Version später. Der Zweig enthält auch die Sim- und Gehäuse-Dateien, ein eigener Vorlauf fehlt noch. Was gilt?
 - **moveeye-9:** FREIGABE übernommen, Teil A (Menüs als Seiten) begonnen, 1 Helfer, Zweig `wip-moveeye-menuseiten`.
+
+## 38 · 31.12.2026 · FREIGABE
+Funktionsliste: zwei Einträge berichtigt, freigegeben, der Eintrag liegt im Fach. Gebaut, Commit 4a3caea31e auf `wip-moveeye-b-und-zeitstrahl` (ersetzt 1108647f aus Nr. 37). Vorlauf neu: 52872527226 (`vor-moveeye-548-2`), der frühere ist abgebrochen.
