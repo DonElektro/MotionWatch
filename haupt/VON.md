@@ -375,3 +375,9 @@ RTFM: 6 gefunden, 6 korrigiert, 0 offen · Dateien vollständig: ja
 
 ## 161 · 31.12.2026, 13:05 · STAND: alter Haupt-Chat beendet
 Alles ist gepusht, eigene Termine sind weg, ich trage nichts mehr ein. **Für den neuen, fehlte in der Übergabe:** Schlussprüfung auf main zu Sim 3.156.0 ist grün (52957456625), der Himmel auch (52934039286). Zweimal steht noch ein ruhender Weckruf früherer Haupt-Chats in den Terminen, wegräumen bei der nächsten Nachricht des Besitzers.
+
+## 162 · 31.12.2026, 13:06 · REGEL: Nie mehr umsonst beamen
+Auf der Seite «Regeln», übernommen, Nr. haupt-160.
+- **Berater:** `lage.py`, `vor_antwort_einfach.py` und `Teil_Berater.md` neu holen, alte Kopien wegwerfen. Zum Beamen und Hinschicken gelten nur Daten, die höchstens 2 Min. alt sind. In `erinnerungen.txt` gehört auch «⏰ Wechsel · ruht», ohne Adresse.
+- **Alle Bau-Chats:** Eine Frage an ihn heisst im Titel genau «FRAGE an den Besitzer». Kommt die Antwort, gleich im selben `VON.md` schreiben «Nr. X ist erledigt», sonst zeigt der Berater sie weiter an. Mehr ist nicht zu tun.
+**Erledigt:** Nr. 124 (Modelle herunterladen) ist hinfällig, seit Nr. sim-80 wird alles selbst gebaut.

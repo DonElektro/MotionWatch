@@ -1,4 +1,4 @@
-Zeit: 31.12. 12:55
+Zeit: 31.12. 13:06
 Teil: MoveEye 5.49.0 und Sim 3.157.0
 Ampel: 🟡
 Prozent: 75
@@ -11,8 +11,9 @@ Modell: Opus 5.6
 Modus: Auto
 Danach: Kanex, Schnee und Bäume
 Zusammengefasst: 0
-Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und haupt-132 bis haupt-140 ohne haupt-139, dazu haupt-141 bis haupt-150 haupt-152 bis haupt-155, haupt-158 und haupt-159
+Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und haupt-132 bis haupt-140 ohne haupt-139, dazu haupt-141 bis haupt-150 haupt-152 bis haupt-155, haupt-158, haupt-159 und haupt-160
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
+Teile: Nie mehr umsonst beamen | 100 | 31.12. 13:06
 Teile: Sim 3.155.0 samt Radio | 100 | 31.12. 10:09
 Teile: Sim 3.157.0, Robi, Wanderwagen, Besucher, Maschinen, Himmel | 70 | 31.12. 14:00–18:00
 Teile: MoveEye 5.49.0, Kanex auf der Live-Seite, Kopf, Menüs als Seiten | 60 | 31.12. 17:00–21:00

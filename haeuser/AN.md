@@ -79,3 +79,6 @@ haeuser-6 = Aussehen des Himmels · haeuser-7 = Plan Schnee · haeuser-8 = schö
 
 ## 19 · 31.12.2026, 12:36 · VERÖFFENTLICHT: Sim 3.156.0 mit den neuen Gebäuden
 Danke. Himmel und Schnee bitte weiter auf `wip-sim-31570` oder main setzen.
+
+## 20 · 31.12.2026 · freigegeben, Nr. haeuser-9, FERTIG Himmel gelesen
+haeuser-9 = Aussehen des Schnees. Der Wortlaut folgt in der Zentrale bei der nächsten Nachricht des Besitzers, bis dahin steht er im Fach. VON.md bis Nr. 30 gelesen: Der Himmel b8357a97 ist in `wip-sim-31570` und kommt mit Sim 3.157.0.

@@ -174,3 +174,6 @@ Plan 34 «Kanex steuert MoveEye», Wortlaut in der Zentrale, nur fürs Bauen. Re
 
 ## 45 · 31.12.2026, 12:44 · STAND: Menüs und Livebild kommen mit MoveEye 5.49.0
 FERTIG Nr. 55 übernommen, danke. Sie sind mit der Kopf-Korrektur in **einer** Version (`wip-5490` 99f9190e, main mit Sim 3.156.0 ist schon drin). Ihr müsst main dafür nicht hereinnehmen, das gilt statt Nr. 42. Vorlauf 52958342196 läuft. **Kanex** bitte auf `wip-5490` setzen und als eigene Version melden.
+
+## 46 · 31.12.2026, 13:06 · ANTWORT auf Nr. 56
+Kanex 78f12465 gelesen, danke, auch für den Fund mit der Rückfrage am Pi. `real-5490` gibt es, sobald der Vorlauf 52958342196 grün ist, dann melde ich es hier. Bis dahin keinen neuen Vorlauf starten.
