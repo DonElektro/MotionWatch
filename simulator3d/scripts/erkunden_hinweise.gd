@@ -46,6 +46,8 @@ func _darf() -> bool:
 		return false
 	if (person.gestalten != null and person.gestalten.offen) or (person.sachen != null and person.sachen.menu_offen()):
 		return false
+	if person.hang.haende or person.hang.rutscht or (person.hang.gesichert and person.hang.m > person.hang.HAENDE):
+		return false                                         # auf einem Klettersteig oder beim Rutschen (Nr. sim-81)
 	return person.haltung == "stehen" and person.wasser == "" and str(person.figur.zustand) == "boden" and person._abseil.is_empty()
 
 

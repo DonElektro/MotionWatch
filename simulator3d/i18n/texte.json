@@ -10766,6 +10766,12 @@
   "it": "Chanzle über dem Gumpisee",
   "rm": "Chanzle über dem Gumpisee"
  },
+ "Chanzlesteig": {
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
+ },
  "Checkpoints (+150 Punkte)": {
   "en": "Checkpoints (+150 points)",
   "fr": "Checkpoints (+150 points)",
@@ -45642,6 +45648,12 @@
   "it": "Più vicino",
   "rm": "Pli datiers"
  },
+ "Nüdelisteig": {
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
+ },
  "Nüdelistock (Gipfel Ost)": {
   "en": "Nüdelistock (summit east)",
   "fr": "Nüdelistock (sommet est)",
@@ -50101,6 +50113,12 @@
   "fr": "Schafgrat (sentier de crête)",
   "it": "Schafgrat (sentiero di cresta)",
   "rm": "Schafgrat (senda da cresta)"
+ },
+ "Schafgratsteig": {
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Schafherde": {
   "en": "Flock of sheep",
@@ -64922,6 +64940,13 @@
   "it": "Troppo ripido – con una corda puoi calarti qui",
   "rm": "Memia stip – cun ina corda pos ti ta laschar giu qua"
  },
+ "Zu steil, hier rutschst du ab. Such einen Weg oder einen Klettersteig.": {
+  "en": "Too steep, you slip here. Look for a path or a via ferrata.",
+  "fr": "Trop raide, tu glisses ici. Cherche un chemin ou une via ferrata.",
+  "it": "Troppo ripido, qui scivoli. Cerca un sentiero o una via ferrata.",
+  "rm": "Memia stip, qua sglischas ti. Tschertga ina senda u ina via ferrata.",
+  "?": "rm: 31.12.2026 (Korrekturlesen)"
+ },
  "Zu viele Nachrichten – bitte später nochmals versuchen.": {
   "en": "Too many messages – please try again later.",
   "fr": "Trop de messages – réessaie plus tard, s’il te plaît.",
@@ -66779,6 +66804,13 @@
   "fr": "Sur une paroi de tuf vert mousse, l'eau ruisselle en de nombreux filets dans une vasque claire. Ça clapote.",
   "it": "Su una parete di tufo verde muschio l'acqua scorre in tanti fili in una pozza limpida. Gorgoglia.",
   "rm": "Sur ina paraid da tuf verd-mustga cula l'aua en blers fils en in gump cler. Igl sbitga."
+ },
+ "Überall hochlaufen (steile Wände halten nicht auf, zum Testen)": {
+  "en": "Walk up anywhere (steep walls do not stop you, for testing)",
+  "fr": "Monter partout (les parois raides n’arrêtent pas, pour les tests)",
+  "it": "Salire ovunque (le pareti ripide non fermano, per i test)",
+  "rm": "Ir si dapertut (paraids stippas na fermian betg, per testar)",
+  "?": "rm: 31.12.2026 (Korrekturlesen)"
  },
  "überall im Tal": {
   "en": "all over the valley",

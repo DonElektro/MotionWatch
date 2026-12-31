@@ -23,6 +23,7 @@ var person                               # explore_person.gd
 var main
 var haende := false                      # gerade mit den Händen unterwegs
 var rutscht := false
+var hinunter := false                    # am Klettersteig hinab: rückwärts, das Gesicht zur Wand
 var m := 0.0                             # Steigung unter der Figur
 var auf := Vector2.ZERO                  # ... bergauf (Welt x / z)
 var gesichert := false                   # auf einem Wanderweg oder Klettersteig
@@ -84,6 +85,7 @@ func vor(dt: float, ein: Dictionary) -> void:
 	if rutscht:
 		ein["mv"] = Vector2.ZERO
 		ein["sprung"] = false
+	hinunter = hinauf < -0.05 * mv.length()
 	haende = not rutscht and str(person.figur.zustand) == "boden" and person.haltung == "stehen" and mv.length() > 0.08 \
 			and ((m > SANFT and hinauf > 0.2 * mv.length()) or (gesichert and m > HAENDE))
 	if haende:
@@ -95,7 +97,7 @@ func vor(dt: float, ein: Dictionary) -> void:
 		ein["sprung"] = false
 	elif rutscht:
 		a.ctl_posture = 1
-	a.hang_lage = lerpf(a.hang_lage, atan(m) * (1.0 if hinauf >= 0.0 or not haende else -1.0) if haende else 0.0, clampf(dt * 6.0, 0.0, 1.0))
+	a.hang_lage = lerpf(a.hang_lage, atan(m) if haende else 0.0, clampf(dt * 6.0, 0.0, 1.0))
 
 
 func _darf(von: Vector3, nach: Vector3) -> bool:
@@ -113,6 +115,8 @@ func nach(dt: float) -> void:
 			_v = 0.0
 		return
 	var a: Node3D = person.actor
+	if haende and hinunter:
+		a.rotation.y = float(a.heading) + PI
 	var p: Vector3 = a.position
 	var s := steigung(main, p.x, p.z)
 	var st := s.length()

@@ -1885,7 +1885,7 @@ func _animate_person(dt: float, spd: float, now: float, sw: float, amp: float, k
 	body_root.rotation.z = sin(phase) * 0.07 * pr * _crawl_m + kurve_lage * (1.0 - pr)          # crawling: the body rolls a little from side to side
 	if hang_lage != 0.0:
 		body_root.position.y -= 0.95 * pr * sc * sin(hang_lage)
-	body_root.position.z = 0.95 * pr * sc * cos(hang_lage)                              # lying down: the hips stay where the player is
+	body_root.position.z = 0.95 * pr * sc * cos(hang_lage) + 0.22 * sin(hang_lage) * pr                              # lying down: the hips stay where the player is
 	body_root.position.x = sin(phase) * 0.025 * clamp(amp / 0.35, 0.0, 1.0) * (1.0 - pr) + still * 0.018 * sin(now * 0.45 + seed_t)
 	if variant == "drunk":                                         # sways and staggers
 		body_root.rotation.z = sin(now * 1.3 + seed_t) * 0.14 + sin(now * 3.1) * 0.04

@@ -1,16 +1,16 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 10813 (Stellen: 15403)
-Übersetzt: en 10813, fr 10813, it 10813, rm 10813
-Unsicher markiert: 1506
+Texte gesamt: 10818 (Stellen: 15410)
+Übersetzt: en 10815, fr 10815, it 10815, rm 10815
+Unsicher markiert: 1508
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 625 Stellen
 Nicht mehr im Code (noch in texte.json): 616
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 255 Stellen in roboter_symbole.gd 184, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, bergtal_stil_flora.gd 1, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, schlucht_optik.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 44250, schlüssel 33988, keine Wörter 22541, index 15584, technisch 6284, doc 4924, einheit 451, log 263, html 255, englisch 157, stringname 154, pfad 134, klasse 70, shader 20
+Übersprungen (Grund: Anzahl): kennung 44272, schlüssel 33998, keine Wörter 22543, index 15588, technisch 6287, doc 4931, einheit 451, log 263, html 255, englisch 157, stringname 154, pfad 134, klasse 70, shader 20
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
-  main_einstellungen.gd    450    32
+  main_einstellungen.gd    451    32
   bergtal_abenteuer.gd     285     7
   gamewiz.gd               254    15
   kit_k6_daten.gd          253     0
@@ -270,6 +270,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   kit_k6_gelaende.gd         6     0
   roboter_robi_bewegung.gd     6     0
   autostart.gd               5     0
+  erkunden_hang.gd           5     0
   visitlog.gd                5     0
   kit_fundbuch.gd            5     0
   erkunden_ruhe.gd           5     0
@@ -361,6 +362,7 @@ Unsicher:
   'Farben': rm: Sim 3.129.0 (Korrekturlesen)
   'Die neuen Figuren werden noch geladen. Bis dahin wirken viele Knöpfe nicht.': rm: Sim 3.129.0 (Korrekturlesen)
   'Die neuen Figuren fehlen noch (kein Internet?). Darum wirken viele Knöpfe nicht. Beim nächsten Start wird es nochmals versucht.': rm: Sim 3.129.0 (Korrekturlesen)
+  'Zu steil, hier rutschst du ab. Such einen Weg oder einen Klettersteig.': rm: 31.12.2026 (Korrekturlesen)
   'Hochklettern': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   'II': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   'Pause (Esc)': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
@@ -1624,6 +1626,7 @@ Unsicher:
   'Gas Wohnwagen': Sensorname an MoveEye (/info) – nicht umhüllen
   'Im Bild alle Tasten zeigen': rm: 31.12.2026 (Korrekturlesen)
   'Lenken als Figur (links weich, rechts direkt)': rm: 31.12.2026 (Korrekturlesen)
+  'Überall hochlaufen (steile Wände halten nicht auf, zum Testen)': rm: 31.12.2026 (Korrekturlesen)
   'Lockvogel erlaubt (lockt die Kamera weg, Teampunkte)': rm: Lockvogel
   'Pflanzen im Spiel': rm: Nr. sim-37 (Korrekturlesen)
   'Stimmen: Piper (MIT) mit den Stimmen «Thorsten» (Thorsten-Voice, CC0) und «Kerstin» (CC0)': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
@@ -2044,27 +2047,27 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   main_einstellungen.gd:435  'aus'
   main_einstellungen.gd:453  'an'
   main_einstellungen.gd:453  'aus'
-  main_einstellungen.gd:538  'keine'
-  main_einstellungen.gd:564  'Wächter an MoveEye: '
-  main_einstellungen.gd:596  'aus'
-  main_einstellungen.gd:596  'immer'
-  main_einstellungen.gd:597  'Aus'
-  main_einstellungen.gd:597  'Immer'
-  main_einstellungen.gd:597  'aus'
-  main_einstellungen.gd:597  'immer'
-  main_einstellungen.gd:648  'immer'
-  main_einstellungen.gd:650  'aus'
-  main_einstellungen.gd:657  'aus'
-  main_einstellungen.gd:657  'aus'
-  main_einstellungen.gd:658  'immer'
-  main_einstellungen.gd:663  'aus'
-  main_einstellungen.gd:667  'aus'
-  main_einstellungen.gd:667  'aus'
-  main_einstellungen.gd:674  'ohne'
+  main_einstellungen.gd:540  'keine'
+  main_einstellungen.gd:566  'Wächter an MoveEye: '
+  main_einstellungen.gd:598  'aus'
+  main_einstellungen.gd:598  'immer'
+  main_einstellungen.gd:599  'Aus'
+  main_einstellungen.gd:599  'Immer'
+  main_einstellungen.gd:599  'aus'
+  main_einstellungen.gd:599  'immer'
+  main_einstellungen.gd:650  'immer'
+  main_einstellungen.gd:652  'aus'
+  main_einstellungen.gd:659  'aus'
+  main_einstellungen.gd:659  'aus'
+  main_einstellungen.gd:660  'immer'
+  main_einstellungen.gd:665  'aus'
+  main_einstellungen.gd:669  'aus'
+  main_einstellungen.gd:669  'aus'
   main_einstellungen.gd:676  'ohne'
-  main_einstellungen.gd:693  'aus'
-  main_einstellungen.gd:697  'aus'
-  main_einstellungen.gd:892  'Karte öffnen: '
+  main_einstellungen.gd:678  'ohne'
+  main_einstellungen.gd:695  'aus'
+  main_einstellungen.gd:699  'aus'
+  main_einstellungen.gd:894  'Karte öffnen: '
   mehr.gd:271  ' · Leistung: %d Bilder/s, Lite %s'
   mehr.gd:271  'an'
   mehr.gd:271  'aus'
@@ -2131,17 +2134,17 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   kit_k4.gd:412  'aus'
   kit_k4.gd:413  'aus'
   licht.gd:42  'aus'
-  main.gd:307  'heute'
-  main.gd:850  ' (Port %d)'
-  main.gd:1854  '  %.0f Mbit/s'
-  main.gd:2567  ' (von MoveEye)'
-  main.gd:2596  'Der Simulator ist belegt: '
-  main.gd:3500  'aus'
-  main.gd:3500  'ein'
-  main.gd:3577  'Sabotage-Test: '
-  main.gd:3577  'aus'
-  main.gd:3631  ' · letzter Vergleich: %d fehlt, %d neu, %d verändert'
-  main.gd:3634  '\n🚨 Bewacht und weg: '
+  main.gd:308  'heute'
+  main.gd:851  ' (Port %d)'
+  main.gd:1855  '  %.0f Mbit/s'
+  main.gd:2568  ' (von MoveEye)'
+  main.gd:2597  'Der Simulator ist belegt: '
+  main.gd:3501  'aus'
+  main.gd:3501  'ein'
+  main.gd:3578  'Sabotage-Test: '
+  main.gd:3578  'aus'
+  main.gd:3632  ' · letzter Vergleich: %d fehlt, %d neu, %d verändert'
+  main.gd:3635  '\n🚨 Bewacht und weg: '
   main_status.gd:14  'Echt-Abgleich: '
   main_status.gd:24  'Trainingspaket: '
   main_status.gd:33  ' · %d offen · %.1f MB'
@@ -2196,8 +2199,8 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   bergtal.gd:269  'Aussicht: '
   bergtal.gd:278  'Schlafplatz: '
   bergtal.gd:280  'Aussicht: '
-  bergtal.gd:2725  'Schlafplatz: '
-  bergtal.gd:2727  'Aussicht: '
+  bergtal.gd:2766  'Schlafplatz: '
+  bergtal.gd:2768  'Aussicht: '
   diagnose.gd:33  ' · virtuelle Maschine'
   diagnose.gd:35  ' · Fenster klein / versteckt'
   diagnose.gd:73  ' · Ersatz-Port, 8765 war besetzt'
