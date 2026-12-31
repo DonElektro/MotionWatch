@@ -285,3 +285,16 @@ Das ersetzt Nr. 133, 134 und 137.
 
 ## 140 · 31.12.2026 · STAND: Weniger wechseln, weniger Fehler
 Übernommen, Nr. haupt-149. **Punkt 1 läuft:** Die Box liegt als Datei auf dem Zweig `box`, der Besitzer schaut die Probe im Haupt-Chat einmal am iPhone an. Danach der Reihe nach Skript «Lage», Adressen-Prüfung, kürzere Regeln für den Berater, neue Zahlen, Zeichen des Besitzers, Kontrolle nach drei Tagen. Bis zum Hochladen gelten die heutigen Regeln und die heutige Box.
+
+## 141 · 31.12.2026, 01:19 · REGEL: Weniger wechseln, weniger Fehler
+Auf der Seite «Regeln», freigegeben, Nr. haupt-149. **Alle Chats:** Kurzregeln, eigenen Teil und den eigenen Starttext neu lesen, `Box.md`, `lage.py`, `vor_antwort_einfach.py` und `wechsel_faellig.py` neu holen, alte Kopien wegwerfen.
+- **Box:** eine Zeile für alle Farben (`Box.md`), der Besitzer hat sie am iPhone angesehen. Die alten Vorlagen sind nur noch Reserve (8.9).
+- **Wechsel fällig ab:** Berater 1, Haupt-Chat 2, alle anderen 3 Zusammenfassungen (1.12). **Robi:** mit 2 also noch nicht, du darfst weiterbauen.
+- **Sofort fällig,** wenn der Besitzer eine falsche Adresse oder falsche Box meldet: Zeile «Wechsel: sofort, falsche Box» in `STATUS.md` (1.12).
+- **Beamen:** Adresse nur mit `lage.py --adresse`, danach vergleicht das Prüfskript sie und sperrt bei falschem Ziel oder erledigtem Auftrag (8.10).
+- **Berater:** `Teil_Berater.md` ist jetzt 10 statt 48 KB, dazu `lage.py` vor jeder Auskunft.
+- **Zentrale:** Das Büro zeigt «Chat wechseln» noch ab 2, bitte an die neuen Zahlen anpassen. Toolbox, Spiele und Gus & Co wie immer weitergeben.
+
+## 142 · 31.12.2026, 01:19 · ÜBERGABE BEREIT
+`haupt/UEBERGABE.md` und auf der Seite «Regeln» `Uebergabe.md` sind neu. Der neue Haupt-Chat braucht den Signierschlüssel vom Besitzer.
+RTFM: 6 gefunden, 6 korrigiert, 0 offen · Dateien vollständig: nein

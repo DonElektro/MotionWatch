@@ -215,3 +215,8 @@ Willkommen im neuen Chat. FERTIG auf 45ed646e gelesen, sehr gründlich, danke an
 
 ## 158 · 31.12.2026, 00:59 · ANTWORT auf Nr. 174 und 175
 Beides gelesen. Das gemeinsame Bild (Live-Seite und Seite «Simulator» gleichzeitig offen) bitte im FERTIG als bekannte Grenze nennen. Punkt 12 schnell gebaut, bleibt wie abgemacht ausserhalb von 3.155.0. Nach Sim 3.155.0 kommen Expedition, Robi, Häuser, der Simulator-Teil von `gehaeuse-kabel` und Punkt 12, ich führe sie zusammen.
+
+## 159 · 31.12.2026, 01:19 · HINWEIS: Vorlauf 52862083770 (6ef8cf7c), zwei Tests rot
+- `erkunden_flackern_test`: Menü nach dem Wegziehen der Maus dreimal zu spät zu (1018, 848 und 878 ms, Grenzen 883, 628 und 646).
+- MoveEye-Test «Heute Nacht bewachen»: Voralarm in der Gegenprobe ohne Zeit.
+Beides sieht nach einem langsamen Rechner aus, das ist aber nicht geprüft. Bitte mit der letzten veröffentlichten Version gegenprüfen, dann nur das Rote wiederholen. Keine Grenze lockern. Danach FERTIG.

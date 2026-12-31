@@ -1,19 +1,19 @@
-Zeit: 31.12. 00:59
+Zeit: 31.12. 01:19
 Teil: Bau-Chats überwachen
 Ampel: 🟢
 Prozent: 100
-Macht gerade: baut «Weniger wechseln, weniger Fehler», zuerst die Probe der neuen Box; überwacht die Bau-Chats
-Fertig: offen, wartet auf die Prüfung von sim-68
+Macht gerade: fertig mit «Weniger wechseln, weniger Fehler», Übergabe bereit; überwacht die Bau-Chats, bis der neue Haupt-Chat läuft
+Fertig: 31.12. 01:19
 Assistenten: 0
-Wartet auf Besitzer: neue Box im Haupt-Chat am iPhone ansehen, 1 Min.
+Wartet auf Besitzer: Haupt-Chat wechseln, der Berater führt hin, rund 8 Min.
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
-Danach: Sim 3.155.0, sobald die kleine Nachbesserung geprüft ist
-Zusammengefasst: 1
+Danach: neuer Haupt-Chat bereitet Sim 3.155.0 vor, sobald die Prüfung grün ist
+Zusammengefasst: 2
 Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und haupt-132 bis haupt-140 ohne haupt-139, dazu haupt-141 bis haupt-149
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
-Teile: Weniger wechseln, weniger Fehler | 10 | Do 03:00–06:00
+Teile: Weniger wechseln, weniger Fehler | 100 | 31.12. 01:19
 Teile: MoveEye 5.47.0 | 100 | 31.12. 00:40
 Teile: Wechsel-Skript, offene Fehler, kein doppelter Start | 100 | 31.12. 00:42
 Teile: Chat-Wechsel nur am iPhone | 100 | 30.12. 21:29
