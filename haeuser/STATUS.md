@@ -1,9 +1,9 @@
-Zeit: 31.12. 20:40
+Zeit: 31.12. 23:03
 Teil: Bäume
 Ampel: 🟢
-Prozent: 35
-Macht gerade: Bäume statt Kugeln, Schnee ist FERTIG (Nr. 33)
-Fertig: Bäume 31.12. 23:30 bis 01.01. 04:00, Unsicherheit gross
+Prozent: 65
+Macht gerade: Bäume statt Kugeln, Rechenzeit im Wald senken
+Fertig: Bäume 01.01. 01:00–05:00, Unsicherheit gross
 Assistenten: 1
 Wartet auf Besitzer: –
 Problem: keines
