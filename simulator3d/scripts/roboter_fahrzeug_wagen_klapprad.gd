@@ -3,8 +3,10 @@ extends RefCounted
 ## roboter_fahrzeug_wagen_fahren.gd (Mitfahren und Zugbügel); beim Ziehen an der Deichsel gibt es dieses Objekt nicht.
 ##
 ## Kraft: gerechnet wie die beiden grossen Räder (roboter_fahrzeug_modell.gd: Kugel entlang der Federachse, Feder + Dämpfer, Haft-Anker
-## mit Haftkreis und Stribeck, Stufen über _rad_geometrie), aber ohne Motor und ohne Bremse: es rollt frei, lenkt und trägt. Kleineres Rad = mehr
+## mit Haftkreis und Stribeck, Stufen über _rad_geometrie), aber ohne Motor: es rollt, lenkt, trägt und bremst. Kleineres Rad = mehr
 ## Rollwiderstand (× 25 / 15). Die Kraft geht am Berührpunkt auf den Wagen, sonst nichts.
+## Bremse: eine kleine Scheibe (bremse in N·m, von roboter_fahrzeug_wagen_fahren.gd). In Fahrt höchstens BREMS_HAFT der Haftung am Boden, und
+## rutscht es, lässt sie nach (ABS), damit es weiter lenkt; bremse_v = Tempo, auf das sie bremst (sanft anhalten). Im Stand hält sie das Rad fest, soweit es haftet.
 ## Ausfahren (f = 0 … 1): das Rad liegt flach unter dem Bug, senkt sich und stellt sich dabei auf, fährt zwischen den beiden Gummi-Kufen nach
 ## vorne und drückt sich am Schluss auf den Boden. Es hängt an einem Joch, das links und rechts aus dem Rahmen gleitet.
 
@@ -19,6 +21,8 @@ const RUHE := 0.17                     # Einfederung in Ruhe (Anteil)
 const FEDER := 15000.0                 # N/m
 const DAEMPFER := 900.0                # N·s/m
 const MASSE := 1.2                     # kg (das Rad allein, für seine Drehträgheit)
+const BREMSE := 120.0                  # N·m: mehr schafft die Scheibe nicht (am 30°-Hang liegen rund 900 N auf diesem Rad)
+const BREMS_HAFT := 0.9
 const LENK_TEMPO := 90.0               # °/s
 const JOCH_H := 0.36                   # Höhe des Jochs über dem Boden
 const AUF := 0.4                       # bis hier steht es auf, danach fährt es nach vorne
@@ -33,6 +37,10 @@ var kontakt := false
 var gleitet := false
 var kraft := Vector3.ZERO              # N, dieser Schritt auf den Wagen
 var spin := 0.0
+var bremse := 0.0                      # N·m, verlangt
+var bremse_v := 0.0                    # m/s: langsamer bremst sie es nicht
+var abs_f := 1.0
+var bremskraft := 0.0                  # N am Boden, dieser Schritt
 var _q: PhysicsShapeQueryParameters3D
 var _d := {}                           # what _rad_geometrie() wants to know of a wheel
 var _teile := {}                       # pictures
@@ -51,6 +59,9 @@ func null_stellen() -> void:
 	fn = 0.0
 	kontakt = false
 	kraft = Vector3.ZERO
+	bremse = 0.0
+	bremse_v = 0.0
+	bremskraft = 0.0
 
 
 # ---- Lage ---------------------------------------------------------------------------------------------------------------------
@@ -96,6 +107,7 @@ func schritt(dt: float) -> void:
 	kontakt = false
 	gleitet = false
 	fn = 0.0
+	bremskraft = 0.0
 	var st = w._strahlen()
 	if st == null or f <= AUF:
 		return
@@ -180,7 +192,16 @@ func schritt(dt: float) -> void:
 		c["roll"] = float(bd["roll"]) * 0.25 / R
 		sA += re * re * float(c["A"])
 		sAv += re * (float(c["A"]) * float(c["vx"]) - (c["B"] as Vector2).x)
-	var wn := (a * w_alt + sAv) / (a + sA)
+	var tb := clampf(bremse, 0.0, BREMSE) if traegt() else 0.0
+	if absf(w_alt * R) > 0.15:                             # rolling: it never locks
+		var haelt := 0.0
+		for c in K:
+			if c.has("ft"):
+				haelt += float(c["mu"]) * float(c["fn"]) * float(c["r"])
+		tb = minf(tb, BREMS_HAFT * abs_f * haelt)
+	var traege := a + sA
+	var frei := (a * w_alt + sAv) / traege
+	var wn := _gebremst(a * w_alt + sAv, a + sA, tb)
 	for lauf in 2:                                         # the second time with the sliding contacts at their limit
 		var fest := 0.0
 		var sA2 := 0.0
@@ -201,7 +222,9 @@ func schritt(dt: float) -> void:
 				sA2 += float(c["r"]) * float(c["r"]) * float(c["A"])
 				sAv2 += float(c["r"]) * (float(c["A"]) * float(c["vx"]) - (c["B"] as Vector2).x)
 		if lauf == 0 and gleitet:
-			wn = (a * w_alt + sAv2 - fest) / (a + sA2)
+			wn = _gebremst(a * w_alt + sAv2 - fest, a + sA2, tb)
+			traege = a + sA2
+			frei = (a * w_alt + sAv2 - fest) / traege
 		else:
 			break
 	var ee := [Vector2.ZERO, Vector2.ZERO]
@@ -221,9 +244,23 @@ func schritt(dt: float) -> void:
 			_d["fax"] = float(_d["fax"]) + fo.dot(up)
 	_d["e"] = ee
 	_d["w"] = wn
+	abs_f = abs_neu(abs_f, absf(wn * R - (v + om.cross((K[0]["p"] as Vector3) - c_w)).dot(h)), dt)
+	bremskraft = absf(frei - wn) * traege / R
 	fn = K[0]["fn"]
 	pc = K[0]["p"]
 	spin = wrapf(spin + wn * dt, -PI, PI)
+
+
+static func abs_neu(f: float, gleiten: float, dt: float) -> float:
+	"""ABS: gleiten = m/s, um die der Reifen am Boden rutscht -> Anteil der Bremse"""
+	return maxf(0.7, f * (1.0 - 25.0 * dt)) if gleiten > 0.2 else minf(1.0, f + 4.0 * dt)
+
+
+func _gebremst(moment: float, traege: float, tb: float) -> float:
+	"""rad/s des Rads nach diesem Schritt: die Scheibe nimmt höchstens tb N·m und dreht es nie rückwärts"""
+	var frei := moment / traege
+	var soll := signf(frei) * minf(absf(frei), maxf(0.0, bremse_v) / R)
+	return move_toward(frei, soll, tb / traege)
 
 
 # ---- Bild ---------------------------------------------------------------------------------------------------------------------
@@ -242,6 +279,8 @@ func bild_bauen(bei: Node3D) -> void:
 	for i in 5:                                            # one sees it turn
 		var q := TAU * i / 5.0
 		w._kasten(dreh, Vector3(0.02, 0.034, 0.02), Vector3(cos(q), 0, sin(q)) * 0.07, w._mat(Color(0.9, 0.55, 0.1)) if i == 0 else dunkel)
+	w._zyl(dreh, 0.066, 0.004, Transform3D(Basis(), Vector3(0, -0.038, 0)), w._mat(Color(0.75, 0.76, 0.78), 0.25, 0.8))    # brake disc
+	w._kasten(kipp, Vector3(0.034, 0.012, 0.034), Vector3(-0.055, -0.038, 0.0), w._mat(Color(0.75, 0.15, 0.1)))            # caliper (does not turn)
 	w._zyl(kipp, 0.012, 0.11, Transform3D(), dunkel)
 	_teile = {"lenk": lenk, "kipp": kipp, "dreh": dreh}
 	for s in ["gl", "gr", "kopf"]:

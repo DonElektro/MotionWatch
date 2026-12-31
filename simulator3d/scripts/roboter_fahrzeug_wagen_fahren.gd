@@ -3,6 +3,7 @@ extends RefCounted
 ## (roboter_fahrzeug_wagen.gd, dort «fahrt») und verschwindet, sobald er wieder an der Deichsel gezogen wird: dann rechnet alles wie vorher.
 ##   roboter_fahrzeug_wagen_klapprad.gd  drittes Rad: Bodenkraft, Lenkung, Bild
 ##   roboter_fahrzeug_wagen_buegel.gd    Zugbügel: die Figur hinter dem Wagen
+##   roboter_fahrzeug_wagen_hangschutz.gd  tastet den Boden voraus ab: steil hinunter im Schritttempo, hält an, bevor er kippen würde
 ##
 ## Umbau (nur im Stand, die Scheiben halten): eine Liste von Stufen, je Stufe ein paar Werte 0 … 1 und ein Weg der Figur. Solange das Klapprad
 ## nicht trägt, hält die Figur den Wagen an der Deichsel (dieselbe Kraft wie beim Ziehen).
@@ -13,6 +14,8 @@ extends RefCounted
 ## Anfahrschutz: der Schwerpunkt liegt nur rund 10 cm vor der Achse. Der Wagen beschleunigt nur so stark, dass das Klapprad am Boden bleibt.
 ## Antrieb: Tempo-Regler auf die Kraft der beiden Nabenmotoren, dazu die Hangkraft aus Neigung × gewogenem Gewicht. Was die Motoren nicht
 ## bremsen können (Leistung, voller Akku), übernehmen die Scheiben. Im Stand halten die Scheiben.
+## Bremse am Klapprad: bergab liegt das Gewicht vorne, die Hinterräder rutschen. Mehr als HINTEN der Last auf den Hinterrädern bremst darum das
+## Klapprad (_vorne_bremsen); es lässt nach, wenn hinten weniger als HINTEN_REST des Gewichts bleibt, sonst kippte er nach vorne.
 ## Kurvenbremse: so viel Seitenkraft hält der Wagen, bis ein Hinterrad abhebt (Kante Hinterrad - Klapprad):
 ##   a_kipp = g · (b / h · cos φ ∓ sin φ), b = halbe Spur · (Klapprad − Schwerpunkt) / Radstand, h = Höhe des Schwerpunkts, φ = Querneigung
 ## Davon bleibt RESERVE des ebenen Werts immer frei. Will der Fahrer enger lenken, bremst der Wagen ab, und die Lenkung gibt den
@@ -21,6 +24,7 @@ extends RefCounted
 ## Loslassen, Sturz: Motoren aus, die Scheiben bremsen sanft bis zum Halt (roboter_fahrzeug_wagen.gd _antrieb_step wie beim Ziehen).
 
 const KLAPPRAD = preload("res://scripts/roboter_fahrzeug_wagen_klapprad.gd")
+const HANG = preload("res://scripts/roboter_fahrzeug_wagen_hangschutz.gd")
 const BUEGEL = preload("res://scripts/roboter_fahrzeug_wagen_buegel.gd")
 
 const DAUER := {"rad": 2.0, "deichsel": 1.6, "lenker": 0.8, "sitz": 1.2, "buegel": 0.8}     # s
@@ -34,6 +38,11 @@ const BESCHL := 1.0                    # m/s²
 const ROLLEN := 1.0                    # m/s²: Gas weg (die Motoren bremsen und laden)
 const BREMSEN := 3.0                   # m/s²: Bremse ganz gezogen
 const KURVE_BREMSEN := 2.0             # m/s²: die Kurvenbremse
+const HANG_BREMSEN := 2.0              # m/s²: der Hangschutz
+const QUER_AB := 0.07                  # rad (4°): ab dieser Querneigung bremst er höchstens so, dass er nicht zur Seite kippt …
+const QUER_BREMSEN := 0.8              # m/s²: … aber immer mindestens so
+const HINTEN := 0.45                   # Bremskraft / Last der Hinterräder, darüber hilft das Klapprad
+const HINTEN_REST := 0.12
 const KP := 500.0                      # N je m/s
 const KI := 500.0                      # N je m
 const RESERVE := 0.40                  # so viel der Kippgrenze auf ebenem Boden bleibt frei
@@ -65,6 +74,9 @@ var stufen: Array = []                 # noch zu tun
 var stufen_zahl := 1
 var deichsel_an := true                # die Figur hält noch / wieder die Deichsel
 var gestuerzt := false
+var hang                               # HANG
+var hangschutz := true                 # (nur für die Gegenprobe im Test)
+var vorne_bremse := true               # (ebenso)
 var kurvenbremse := true               # (nur für die Gegenprobe im Test)
 var gas := 0.0                         # Befehl −1 … 1 (roboter_fahrzeug_wagen_bewegung.gd)
 var lenken := 0.0                      # −1 … 1, + = links
@@ -80,6 +92,7 @@ var _lehnt_m := Vector2.ZERO                  # damit sind die Massen gerechnet
 var _a := 0.0                          # m/s², jetzt verlangt (+ = schneller vorwärts)
 var _i := 0.0
 var _hang := 0.0                       # rad, geglättet: Querneigung, + = rechts tiefer
+var _leer := 0.0                       # s: so lange ist das Klapprad schon in der Luft
 var _verz := 0.0                       # m/s², jetzt verlangte Verzögerung
 var _pfad: Array = []
 var _seite := 1.0
@@ -91,6 +104,7 @@ func _init(wagen) -> void:
 	w = wagen
 	rad = KLAPPRAD.new(w)
 	buegel = BUEGEL.new(w, self)
+	hang = HANG.new(w, self)
 
 
 # ---- Umbau --------------------------------------------------------------------------------------------------------------------
@@ -324,6 +338,7 @@ func stand_xf(ein: Array) -> Transform3D:
 
 func hinstellen() -> void:
 	rad.hinstellen(rad_last())
+	hang.null_stellen()
 	v_soll = 0.0
 	lenk_wunsch = 0.0
 	v_kurve = INF
@@ -488,6 +503,9 @@ func _antrieb(dt: float) -> void:
 	"""Tempo-Regler -> Moment der Nabenmotoren und der Scheiben"""
 	if not w.angekuppelt or w.feststell or umbau():
 		w._antrieb_step(dt)                                  # let go / parking brake: exactly as with the drawbar
+		_vorne_mit()
+		zu_steil = false
+		hang.null_stellen()
 		if umbau() and w.angekuppelt and not w.feststell:
 			_halten()
 		v_soll = w.tempo
@@ -521,6 +539,13 @@ func _antrieb(dt: float) -> void:
 	var a_an := a_anfahren()
 	var geht := a_anfahren((LEHNEN[1] - lehnt) * M_RUMPF / w.total_mass if ziel == "mitfahren" else 0.0)     # … once he has leaned forward
 	zu_steil = vt > 0.0 and (geht < -0.05 or zu_steil and geht < 0.03)
+	hang.schritt(vt if hangschutz else 0.0)
+	if hang.v_max < INF:
+		vt = signf(vt) * minf(absf(vt), hang.v_max)
+		if absf(v) > hang.v_max + 0.05:
+			ab = maxf(ab, HANG_BREMSEN)
+	if hangschutz and v > 0.0 and absf(_hang) > QUER_AB:
+		ab = minf(ab, _quer_bremsen())
 	if zu_steil:                                           # going on would lift the front wheel: he stops
 		vt = 0.0
 	a_an = maxf(a_an, 0.08)
@@ -542,6 +567,11 @@ func _antrieb(dt: float) -> void:
 	_i = clampf(_i + KI * fehl * dt, -400.0, 400.0)
 	var hang: float = w._gew * w._xf().basis.x.y
 	var kraft: float = hang + w._gew / w._g() * clampf((v_soll - alt) / dt, -BREMSEN, BREMSEN) + KP * fehl + _i
+	_leer = _leer + dt if not rad.kontakt else 0.0
+	if _leer > 0.05 and kraft > 0.0 and gas > 0.0:         # the front wheel is off the ground: pushing on would lift it further
+		kraft = 0.0
+		_i = minf(_i, 0.0)
+	kraft -= _vorne_bremsen(kraft, v)
 	var T: float = kraft * rr * 0.5
 	var voll := true
 	w.motorkraft = 0.0
@@ -552,24 +582,67 @@ func _antrieb(dt: float) -> void:
 			lim *= clampf(100.0 - w.soc, 0.0, 1.0)
 		elif w.soc <= 0.0:
 			lim = 0.0
-		var tm := clampf(T, -lim, lim)
+		var Tq := T
+		if bremst and vorne_bremse:                          # ABS on the rear wheels
+			q["abs_f"] = rad.abs_neu(float(q.get("abs_f", 1.0)), absf(float(q["w"]) * rr - w.tempo), dt)
+			var mu := float((w.BODEN.get(str(q["boden"]), w.BODEN["labor"]) as Dictionary)["mu"]) * float(w.bp["haftung"])
+			var hoechstens: float = rad.BREMS_HAFT * float(q["abs_f"]) * mu * maxf(float(q["fn"]), 20.0) * rr
+			Tq = clampf(T, -hoechstens, hoechstens)
+		var tm := clampf(Tq, -lim, lim)
 		voll = voll and absf(T) > lim and not bremst
 		var fa := float(q.get("asr_f", 1.0))
-		if float(w.bp["asr"]) >= 0.5 and bool(q["kontakt"]) and absf(float(q["schlupf"])) > 0.2 and absf(v) > 0.3:
+		if bremst and vorne_bremse:
+			fa = 1.0
+		elif float(w.bp["asr"]) >= 0.5 and bool(q["kontakt"]) and absf(float(q["schlupf"])) > 0.2 and absf(v) > 0.3:
 			fa = maxf(0.05, fa * 0.9)
 		else:
 			fa = minf(1.0, fa + dt * 1.5)
 		q["asr_f"] = fa
 		q["tc"] = tm * fa
 		q["scheibe_v"] = 0.0
-		q["scheibe"] = minf(float(w.bp["bremse"]), (absf(T) - absf(tm)) * fa) if bremst else 0.0
+		q["scheibe"] = minf(float(w.bp["bremse"]), (absf(Tq) - absf(tm)) * fa) if bremst else 0.0
 		w.motorkraft += tm * fa / rr
 	if voll:                                               # the motors are at their limit: the integral must not run away
 		_i -= KI * fehl * dt
 
 
+func _quer_bremsen() -> float:
+	"""m/s²: Bremsen bringt Gewicht aufs Klapprad, dort hat er seitlich keinen Halt. Quer am Hang bremst er darum nur so stark, dass Reserve bleibt"""
+	var h: float = w.com_lokal.y + w.h_mitte
+	var L := radstand()
+	var braucht := h * (tan(absf(_hang)) + 0.05) - absf(w.com_lokal.z)
+	var vor: float = w.com_lokal.x - float(w._rad_x()[0]) - h * w._xf().basis.x.y
+	return maxf(QUER_BREMSEN, (L - vor - braucht * 2.0 * L / float(w.bp["spur"])) * w._g() / h)
+
+
+func _vorne_bremsen(kraft: float, v: float) -> float:
+	"""N (mit Vorzeichen): so viel der verlangten Bremskraft übernimmt das Klapprad"""
+	rad.bremse = 0.0
+	rad.bremse_v = 0.0
+	if not vorne_bremse or kraft * v >= 0.0 or absf(v) < 0.02:
+		return 0.0
+	var hinten := 0.0
+	var kann := 0.0
+	for q in w.raeder:
+		hinten += float(q["fn"])
+		kann += minf(absf(kraft) * 0.5, HINTEN * float(q["fn"]))
+	var kippt := clampf((hinten / maxf(w._gew, 1.0) - HINTEN_REST) / 0.08, 0.0, 1.0)
+	var f := minf((absf(kraft) - kann), rad.BREMSE / rad.R) * kippt
+	rad.bremse = f * rad.R
+	return signf(kraft) * float(rad.bremskraft) if f > 0.0 else 0.0
+
+
+func _vorne_mit() -> void:
+	"""losgelassen oder Feststellbremse: das Klapprad bremst wie die Scheiben hinten"""
+	var q: Dictionary = w.raeder[0]
+	rad.bremse = rad.BREMSE if vorne_bremse and float(q["scheibe"]) > 0.0 else 0.0
+	rad.bremse_v = absf(float(q["scheibe_v"])) * w.r()
+
+
 func _halten() -> void:
 	w.motorkraft = 0.0
+	rad.bremse = rad.BREMSE if vorne_bremse else 0.0
+	rad.bremse_v = 0.0
 	for q in w.raeder:
 		q["tc"] = 0.0
 		q["scheibe"] = float(w.bp["bremse"])
@@ -593,7 +666,8 @@ func info() -> Dictionary:
 			"grenze_kmh": snappedf(hoechst() * 3.6, 0.1), "kurve_kmh": snappedf(minf(v_kurve, 99.0) * 3.6, 0.1) if v_kurve < 27.0 else -1.0,
 			"kurve_bremst": kurvenbremse and v_kurve < absf(w.tempo) - 0.05, "lenkung": snappedf(rad_to_deg(rad.phi), 0.1),
 			"lenk_wunsch": snappedf(rad_to_deg(lenk_wunsch), 0.1), "rad_last": snappedf(rad.fn, 0.1), "fahrer_kg": snappedf(fahrer_kg(), 0.1),
-			"haelt": w.angekuppelt, "gestuerzt": gestuerzt, "zu_steil": zu_steil, "gangart": buegel.gangart, "buegel_n": snappedf(buegel.zug, 0.1),
+			"haelt": w.angekuppelt, "gestuerzt": gestuerzt, "zu_steil": zu_steil or hang.halt == "hinauf", "hang_halt": hang.halt,
+			"hang_langsam": hang.langsam and absf(float(hang.v_max)) < absf(w.tempo) + 0.4, "gangart": buegel.gangart, "buegel_n": snappedf(buegel.zug, 0.1),
 			"lehnt": snappedf(lehnt, 0.01), "kipp_a": snappedf(minf(a_kipp(true), a_kipp(false)), 0.01)}
 
 

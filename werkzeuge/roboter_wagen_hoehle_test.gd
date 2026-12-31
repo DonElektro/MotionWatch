@@ -92,6 +92,16 @@ func _run() -> void:
 		await _streifzug()
 		quit(0)
 		return
+	if "--ausgang" in a:
+		hl.control({"do": "wahl", "modell": "wagen", "gang": "h3"})
+		hl.control({"do": "los"})
+		await _sek(0.5)
+		tu("gepaeck", 35)
+		tu("fahrart", "mitfahren")
+		await umgebaut("mitfahren")
+		print("Höhlenausgang: ", await _ausgang(10))
+		quit(0)
+		return
 	if "--bruecke" in a:
 		await _bruecke()
 		quit(0)
@@ -399,8 +409,9 @@ func _streifzug() -> void:
 	tu("fahrart", "mitfahren")
 	await umgebaut("mitfahren")
 	var rng := RandomNumberGenerator.new()
-	rng.seed = 7
+	rng.seed = _zahl("--saat", 7)
 	var z := {}
+	var summe := 0.0
 	for k in 40:
 		var p := Vector2.ZERO
 		var n := 99.0
@@ -413,8 +424,11 @@ func _streifzug() -> void:
 		var alt: Vector3 = robo.tal_pos()
 		hl.control({"do": "fahren", "v": 0.5, "r": 0.0})
 		var aus := "fährt"
+		var spur := []
 		for i in 150:
 			await _sek(0.1)
+			var mm = robo.model
+			spur.append("%.1f/%.0f/%.0f" % [mm.tempo * 3.6, mm.neigung.x, mm.neigung.y])
 			steil = maxf(steil, maxf(absf(robo.model.neigung.x), absf(robo.model.neigung.y)))
 			weg += robo.tal_pos().distance_to(alt)
 			alt = robo.tal_pos()
@@ -424,5 +438,60 @@ func _streifzug() -> void:
 			if robo.model.modus_info()["zu_steil"]:
 				aus = "zu steil, steht"
 		z[aus] = int(z.get(aus, 0)) + 1
+		summe += weg
 		print("  %2d %-16s Weg %5.1f m, steilste Neigung %.0f°, %s" % [k, aus, weg, steil, robo.untergrund])
-	print("Streifzug: ", z)
+		if aus == "gekippt":
+			print("     km/h / Nicken / Rollen: ", " ".join(PackedStringArray(spur.slice(-14))))
+	print("Streifzug, Saat %d: %s, zusammen %.0f m" % [rng.seed, z, summe])
+
+
+func _zahl(schalter: String, ab_werk: int) -> int:
+	var a := OS.get_cmdline_user_args()
+	return int(a[a.find(schalter) + 1]) if a.find(schalter) >= 0 and a.find(schalter) + 1 < a.size() else ab_werk
+
+
+func _ausgang(n: int) -> Dictionary:
+	"""n-mal mitfahrend aus der Halle durch den Gang ins Tal, mit verschiedenem Gas und etwas neben der Mitte; -> {Ausgang: Anzahl}"""
+	var z := {}
+	var rng := RandomNumberGenerator.new()
+	rng.seed = _zahl("--saat", 7)
+	for k in n:
+		var gas := rng.randf_range(0.4, 1.0)
+		var quer := rng.randf_range(-0.3, 0.3)
+		robo._wagen_stellen(hl.W(5.0, 0.0, quer), (hl.W(0.0, 0.0, quer) - hl.W(5.0, 0.0, quer)).normalized())
+		await warten(func(): return hl.platte_offen(), 30.0)
+		var aus := "kommt nicht hinaus"
+		var spur := []
+		var still := 0.0
+		var pause := 4.0
+		for i in 600:
+			var q: Vector3 = hl.lokal(robo.model.com())
+			if robo.model.gekippt:
+				aus = "gekippt"
+				break
+			if q.x < -14.0:
+				aus = "draussen"
+				break
+			if k % 2 == 1 and q.x < -8.0 and pause > 0.0:       # every second time he lets go of the throttle in the middle of the slope
+				pause -= 0.1
+				hl.control({"do": "fahren", "v": 0.0, "r": 0.0})
+			else:
+				lenken_zu(hl.W(q.x - 3.0, q.y, quer), gas)
+			await _sek(0.1)
+			var mm = robo.model
+			spur.append("%.1f:%.1f/%.0f/%.0f%s" % [q.x, mm.tempo * 3.6, mm.neigung.x, mm.neigung.y, str(mm.modus_info().get("hang_halt", "")).left(2)])
+			still = still + 0.1 if absf(mm.tempo) < 0.03 and q.x < 1.0 else 0.0
+			if still > 6.0:
+				aus = "hält an"
+				break
+		var grund := text()
+		hl.control({"do": "fahren", "v": 0.0, "r": 0.0})
+		await _sek(4.0)                                    # … and stops there without tipping over
+		if robo.model.gekippt:
+			aus = "gekippt"
+		var q2: Vector3 = hl.lokal(robo.model.com())
+		z[aus] = int(z.get(aus, 0)) + 1
+		print("  Ausgang %d: %s bei x %.1f, Höhe %.1f, Gas %.1f, %.0f s, %s" % [k, aus, q2.x, q2.y, gas, spur.size() * 0.1, grund])
+		if "--spur" in OS.get_cmdline_user_args() or aus == "gekippt":
+			print("     x : km/h / Nicken / Rollen: ", " ".join(PackedStringArray(spur.slice(-40))))
+	return z

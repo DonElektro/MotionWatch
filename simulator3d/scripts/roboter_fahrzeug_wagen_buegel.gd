@@ -162,6 +162,11 @@ func zug_erwartet() -> float:
 	return maxf(0.0, (S * HANG_TEIL + float(ZUG_ZIEL[gangart])) * leicht)
 
 
+func zug_am_hang(steigung: float) -> float:
+	"""N: so viel zieht sie an einer Stelle mit dieser Steigung (Sinus) mindestens nach hinten (Hangschutz; zu Fuss gibt sie nach)"""
+	return maxf(0.0, MASSE * w._g() * (steigung + ROLLEN)) if gangart == "skates" else 0.0
+
+
 func _hang() -> float:
 	var vor: Vector3 = w._vor()
 	var a = w._boden_unter((w.fig_pos as Vector3) + vor * 0.15, 0.6)

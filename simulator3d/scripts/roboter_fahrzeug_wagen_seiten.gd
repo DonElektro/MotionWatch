@@ -491,6 +491,12 @@ func _fahrt_text() -> String:
 	a += " · " + T.t("%.0f von %.0f km/h") % [absf(float(i["tempo_kmh"])), i["grenze_kmh"]]
 	if i["zu_steil"]:
 		a += " · " + T.t("zu steil, er bleibt stehen")
+	elif i["hang_halt"] == "runter":
+		a += " · " + T.t("zu steil hinunter, er hält an: rückwärts oder anders lenken")
+	elif i["hang_halt"] == "quer":
+		a += " · " + T.t("zu schräg, er hält an: rückwärts oder anders lenken")
+	elif i["hang_langsam"]:
+		a += " · " + T.t("langsam wegen des Hangs")
 	elif i["kurve_bremst"]:
 		a += " · " + T.t("bremst vor der Kurve")
 	elif float(i["buegel_n"]) > 5.0:

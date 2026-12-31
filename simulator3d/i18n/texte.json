@@ -71019,5 +71019,26 @@
   "it": "Lasciare / riagganciare",
   "rm": "Laschar ir / fixar puspè",
   "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "zu steil hinunter, er hält an: rückwärts oder anders lenken": {
+  "en": "too steep down, it stops: back up or steer another way",
+  "fr": "descente trop raide, il s’arrête : reculer ou braquer autrement",
+  "it": "discesa troppo ripida, si ferma: indietro o sterzare altrove",
+  "rm": "memia stip engiu, el sa ferma: enavos u manischar autramain",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "zu schräg, er hält an: rückwärts oder anders lenken": {
+  "en": "too much side slope, it stops: back up or steer another way",
+  "fr": "trop de dévers, il s’arrête : reculer ou braquer autrement",
+  "it": "troppo inclinato di lato, si ferma: indietro o sterzare altrove",
+  "rm": "memia inclinà da la vart, el sa ferma: enavos u manischar autramain",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "langsam wegen des Hangs": {
+  "en": "slow because of the slope",
+  "fr": "lent à cause de la pente",
+  "it": "lento per la pendenza",
+  "rm": "plaun pervia da la spunda",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
  }
 }
