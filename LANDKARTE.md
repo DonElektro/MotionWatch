@@ -3773,11 +3773,11 @@ Gästeseite v2 auf dem Gerät und auf der Homepage (Besitzer 19.12.2026: nur noc
 - Themen (CI): homepage, programm
 - Tests: `werkzeuge/gaesteseite_v2_test.py` · Selbsttest `produktseite_abstimmung_selftest`
 
-### `639zzzzeb_funktionsliste.py` · 375 Zeilen
+### `639zzzzeb_funktionsliste.py` · 385 Zeilen
 «Alle Funktionen» seit MoveEye 4.44 (Ergänzung zur gepackten Liste in 620 / 620a) und die Kartenreihe «Neu dazugekommen» der Gästeseite.
 - Einstieg (Kopf): FL_NEU_TXT (eine Zeile je Funktion, fünf Sprachen), FL_KARTEN (sechs Karten, fünf Sprachen), fl_liste() (gepackte Liste + Ergänzung), _if_639zzzzeb() (INFO_FILTERS, 620: Liste und Zahlen in v1 und v2, Kartenreihe nur v2)
 - Entscheide (Kopf): Liste mit allem seit 4.44, Marke «neu» und Zahl neu, nichts Internes, Reihe «Neu dazugekommen» mit Wetter, Karte und Touren, Panorama, Tresor, Letzte Nacht, Spurlos im heutigen Stil, fünf Sprachen (Besitzer 30.12.2026, Freigabe moveeye-10)
-- Funktionen: `_fl_zeilen`, `fl_liste`, `_fl_js`, `_fl_reihe`, `_fl_neu`, `_if_639zzzzeb`, `_fl_woerter`, `funktionsliste_selftest`
+- Funktionen: `_fl_zeilen`, `_fl_ist_neu`, `fl_liste`, `_fl_js`, `_fl_reihe`, `_fl_neu`, `_if_639zzzzeb`, `_fl_woerter`, `funktionsliste_selftest`
 - nutzt: 620_daten_produktseite (info_html)
 - genutzt von: 1 Teilen
 - Themen (CI): alle (keine sichere Zuordnung)
