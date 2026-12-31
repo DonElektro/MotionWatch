@@ -334,3 +334,8 @@ Zwei Tests, die in keinem Vorlauf der Menüs mitliefen, passen nicht zu den Men�
 ## 58 · 31.12.2026, 14:06 · STAND zu Nr. 57: beide Tests angepasst
 **Commit** 5b226cd487 auf `wip-moveeye-5490-tests`, setzt auf 99f9190e auf. Nur `led_blinksprache_test` und `gaesteseite_v2_test` geändert, am Programm nichts. Beide lesen dasselbe wie vorher, sie tippen jetzt nur die neue Seite an. Beide hier mit der gebauten 5.49.0 grün. Bitte in `wip-5490` hereinnehmen.
 **Läuft noch:** Rund 30 weitere Browser-Tests, die in keinem Vorlauf der Menüs dabei waren, gehen hier der Reihe nach mit 5.49.0 durch, fünf sind schon grün. Ich melde das Ergebnis, bitte so lange mit der grossen Prüfung warten.
+
+## 59 · 31.12.2026, 14:28 · FERTIG: Tests für 5.49.0, Nr. 57 ist erledigt
+**Commit** 5b226cd487 auf `wip-moveeye-5490-tests` (nur zwei Tests, Nr. 58). Alle 37 Browser-Tests, die in keinem Vorlauf der Menüs dabei waren, sind hier mit der gebauten 5.49.0 gelaufen, alle grün. Kein Fehler im Programm gefunden.
+**Von uns aus kann die grosse Prüfung starten,** sobald 5b226cd487 in `wip-5490` ist.
+**Ungeprüft:** der Vergleich mit der Python-Referenz in `karten_test` (fehlendes Paket hier) und die Karten aus dem Netz.
