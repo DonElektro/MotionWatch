@@ -17,6 +17,7 @@ var _rumpf: Node3D                     # alles über der Hüfte
 var _arm2 := []                        # [Oberarm, Unterarm] links / rechts, erst mit sitzen() / laufen()
 var _haken: Array = []                 # Kupplung der Deichsel
 var _skates: Array = []
+var _dazu: Array = []                  # Schultern und Hosenboden für sitzen() / laufen()
 var _schuh: Array = []                 # Schuhe von gehen() (fest am Unterschenkel)
 var _fuss: Array = []                  # Füsse mit Knöchel für sitzen() / laufen()
 var _pose := ""
@@ -173,6 +174,8 @@ func _grundstellung() -> void:
 		if not _arm2.is_empty():
 			(_arm2[i][0] as Node3D).visible = false
 			(_fuss[i] as Node3D).visible = false
+	for t in _dazu:
+		(t as Node3D).visible = false
 
 
 func _glieder() -> void:
@@ -195,6 +198,12 @@ func _glieder() -> void:
 			_teil(u, _kapsel(0.041, UNTERARM + 0.04), Vector3(0, -UNTERARM * 0.5 + 0.01, 0), Color("#2f6f9f"))
 			_teil(u, _kugel(0.045), Vector3(0, -UNTERARM, 0), Color("#d9a883"))
 			_arm2.append([o, u])
+		# shoulders, and trousers all round: bent arms and thighs would show gaps there
+		var sch := _teil(_rumpf, _kapsel(0.058, 2.0 * SCHULTER.z + 0.09), SCHULTER * Vector3(1, 1, 0) + Vector3(0, -0.01, 0), Color("#2f6f9f"))
+		sch.rotation = Vector3(PI * 0.5, 0, 0)
+		_dazu = [sch, _teil(_rumpf, _kasten(Vector3(0.31, 0.13, 0.32)), Vector3(0, 0.015, 0), Color("#3b4148"))]
+	(_dazu[0] as Node3D).visible = true
+	(_dazu[1] as Node3D).visible = _pose == "sitzt"
 	for i in 2:
 		(_arm[i] as Node3D).visible = false
 		(_schuh[i] as Node3D).visible = false
@@ -237,11 +246,12 @@ func _haende_zu(hand: Array, halten: float) -> void:
 		var s := -1.0 if i == 0 else 1.0
 		var sch := Vector3(SCHULTER.x, SCHULTER.y, s * SCHULTER.z)
 		var ruhe := sch + Vector3(0.10, -0.52, s * 0.03)
-		_glied(_arm2[i][0], _arm2[i][1], sch, ruhe.lerp(iv * (hand[i] as Vector3), halten), OBERARM, UNTERARM, Vector3(-0.5, -0.6, s * 0.7))
+		_glied(_arm2[i][0], _arm2[i][1], sch, ruhe.lerp(iv * (hand[i] as Vector3), halten), OBERARM, UNTERARM, Vector3(-0.35, -1.0, s * 0.45))
 
 
-func sitzen(a: float, vor: float, quer: float, fuss: Array, hand: Array, haelt: bool) -> void:
-	"""a = 0 (steht) … 1 (sitzt); vor / quer = Rumpf nach vorne / nach rechts geneigt (rad); fuss / hand = Rasten und Griffe links, rechts (Rahmen der Figur, Hüfte auf HUEFTE)"""
+func sitzen(a: float, vor: float, quer: float, seite: float, versatz: Vector3, fuss: Array, hand: Array, haelt: bool) -> void:
+	"""a = 0 (steht) … 1 (sitzt); vor / quer = Rumpf nach vorne / nach rechts geneigt (rad); seite = von dort steigt sie auf (+1 rechts),
+	versatz = so weit hat sie sich seit dem Stand verschoben (das nahe Bein bleibt zuerst am Boden, das andere geht über den Deckel); fuss / hand = Rasten und Griffe links, rechts (Rahmen der Figur, Hüfte auf HUEFTE)"""
 	_pose = "sitzt"
 	_glieder()
 	_rumpf.transform = Transform3D(Basis(Vector3(0, 0, 1), -(0.06 + vor) * a) * Basis(Vector3(1, 0, 0), quer * a), Vector3(0, HUEFTE, 0))
@@ -249,8 +259,9 @@ func sitzen(a: float, vor: float, quer: float, fuss: Array, hand: Array, haelt: 
 		var s := -1.0 if i == 0 else 1.0
 		var steht := Vector3(0.05, 0, s * 0.09)
 		var raste: Vector3 = (fuss[i] as Vector3) + Vector3(-0.010, 0.017, 0)
-		var ziel := steht.lerp(raste, a) + Vector3(0, 0.55 * sin(PI * a), 0)
-		_bein_zu(i, Vector3(0, HUEFTE, s * 0.09), ziel, 0.05, 0.3 * a, Vector3(1, 0, 0).lerp(Vector3(0.4, 1.0, s * 1.0), a).normalized())
+		var b := smoothstep(0.35, 1.0, a) if s == seite else smoothstep(0.0, 0.75, a)
+		var ziel := (steht - versatz).lerp(raste, b) + Vector3(0, (0.10 if s == seite else 0.62) * sin(PI * b), 0)
+		_bein_zu(i, Vector3(0, HUEFTE, s * 0.09), ziel, 0.05, 0.3 * b, Vector3(1, 0, 0).lerp(Vector3(0.4, 1.0, s * 1.0), b).normalized())
 	_haende_zu(hand, smoothstep(0.6, 1.0, a) if haelt else 0.0)
 
 
@@ -273,8 +284,8 @@ func laufen(weg: float, v: float, art: String, hand: Array, haelt: bool) -> void
 	var zyklus := 0.55 + 0.52 * t if jog else 0.45 + 0.45 * t   # m per double step
 	_phase = wrapf(_phase + weg / zyklus * TAU, -PI, PI)
 	var ph := fposmod(_phase / TAU, 1.0)
-	var hb := (0.845 + 0.025 * cos(4.0 * PI * (ph - stand * 0.5 - 0.25))) if jog else 0.855 + 0.012 * cos(4.0 * PI * (ph - 0.3))
-	hb = lerpf(0.90, hb, an)
+	var hb := (0.865 + 0.025 * cos(4.0 * PI * (ph - stand * 0.5 - 0.25))) if jog else 0.88 + 0.012 * cos(4.0 * PI * (ph - 0.3))
+	hb = lerpf(0.91, hb, an)
 	_rumpf.transform = Transform3D(Basis(Vector3(0, 0, 1), -(0.13 if jog else 0.05) * an), Vector3(-0.02, hb, 0))
 	var halb := zyklus * stand * 0.5
 	var auf := -0.75 if jog else -0.55                       # rad: toe-off

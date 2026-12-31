@@ -36,13 +36,13 @@ const BREMSEN := 3.0                   # m/s²: Bremse ganz gezogen
 const KURVE_BREMSEN := 2.0             # m/s²: die Kurvenbremse
 const KP := 500.0                      # N je m/s
 const KI := 500.0                      # N je m
-const RESERVE := 0.35                  # so viel der Kippgrenze auf ebenem Boden bleibt frei
-const QUER_RUCK := 4.0                 # m/s³: so schnell darf die Seitenkraft wachsen
+const RESERVE := 0.40                  # so viel der Kippgrenze auf ebenem Boden bleibt frei
+const QUER_RUCK := 3.0                 # m/s³: so schnell darf die Seitenkraft wachsen
 const LENK_HAND := 80.0                # °/s: so schnell lenkt der Fahrer
 const HEBEL := 0.5                     # Winkel von Fussstange und Lenker / Winkel des Rads
 const STAB := 22000.0                  # N/m: Drehstab-Stabilisator zwischen den Schwingen
 const DAEMPFER := 2400.0               # N·s/m je Hinterrad mit Klapprad
-const VOR_MIN := 0.09                  # m: so weit soll der Schwerpunkt (mit Hang und Beschleunigung) vor der Achse bleiben, dafür lehnt er sich
+const VOR_MIN := 0.06                  # m: so weit soll der Schwerpunkt (mit Hang und Beschleunigung) vor der Achse bleiben, dafür lehnt er sich
 const VOR_MAX := 0.22
 const VOR_REST := 0.015                # m: … und so weit lässt ihn der Anfahrschutz höchstens zurück
 const LEHNEN := [-0.10, 0.24]          # m: so weit bringt er seinen Rumpf nach hinten / vorne
@@ -270,7 +270,7 @@ func _lehnen(dt: float) -> void:
 		lehnt = move_toward(lehnt, 0.0, LEHN_V * dt)
 		lehnt_z = move_toward(lehnt_z, 0.0, LEHN_V * dt)
 		return
-	var v: float = _vor() - (w.com_lokal.y + w.h_mitte) * _a / w._g()
+	var v: float = _vor() - (w.com_lokal.y + w.h_mitte) * maxf(_a, 0.0) / w._g()      # (slowing down uphill he stays in front)
 	var fehlt := maxf(0.0, VOR_MIN - v) - maxf(0.0, v - VOR_MAX)
 	if fehlt == 0.0:                                        # room to spare: upright again
 		fehlt = clampf(-lehnt * M_RUMPF / w.total_mass, minf(0.0, VOR_MIN + 0.01 - v), maxf(0.0, VOR_MAX - 0.01 - v))
@@ -281,13 +281,15 @@ func _lehnen(dt: float) -> void:
 		w._massen()
 
 
-func a_anfahren() -> float:
-	"""m/s²: stärker beschleunigt er nicht, sonst hebt das Klapprad ab (am Zugbügel zieht die Figur 1 m über dem Boden nach hinten). < 0: zu steil"""
+func a_anfahren(vorgelehnt := 0.0) -> float:
+	"""m/s²: stärker beschleunigt er nicht, sonst hebt das Klapprad ab (am Zugbügel zieht die Figur 1 m über dem Boden nach hinten). < 0: zu steil.
+	vorgelehnt = m, um die der Schwerpunkt noch weiter nach vorne käme"""
+	var vor := _vor() + vorgelehnt
 	var h: float = w.com_lokal.y + w.h_mitte
 	var M: float = w.total_mass
 	if ziel == "buegel":
-		return minf(BESCHL, (M * w._g() * (_vor() - VOR_REST) - float(buegel.zug_erwartet()) * BUEGEL.GRIFF.y) / (M * h + BUEGEL.MASSE * BUEGEL.GRIFF.y))
-	return minf(BESCHL, (_vor() - VOR_REST) / h * w._g())
+		return minf(BESCHL, (M * w._g() * (vor - VOR_REST) - float(buegel.zug_erwartet()) * BUEGEL.GRIFF.y) / (M * h + BUEGEL.MASSE * BUEGEL.GRIFF.y))
+	return minf(BESCHL, (vor - VOR_REST) / h * w._g())
 
 
 func kipp_hinten() -> float:
@@ -517,7 +519,8 @@ func _antrieb(dt: float) -> void:
 		if absf(v) > vk + 0.05:
 			ab = maxf(ab, KURVE_BREMSEN)
 	var a_an := a_anfahren()
-	zu_steil = vt > 0.0 and (a_an < -0.05 or zu_steil and a_an < 0.03)
+	var geht := a_anfahren((LEHNEN[1] - lehnt) * M_RUMPF / w.total_mass if ziel == "mitfahren" else 0.0)     # … once he has leaned forward
+	zu_steil = vt > 0.0 and (geht < -0.05 or zu_steil and geht < 0.03)
 	if zu_steil:                                           # going on would lift the front wheel: he stops
 		vt = 0.0
 	a_an = maxf(a_an, 0.08)
@@ -609,8 +612,8 @@ func kraft_linien() -> Array:
 # ---- Bild -----------------------------------------------------------------------------------------------------------------------
 func bild_bauen() -> void:
 	"""nach dem Aufbau des Wagens (seine Knoten sind neu)"""
+	bild_weg()                                             # (after another mode the old parts are still there)
 	var bei: Node3D = w._bild_n
-	rad.weg()
 	rad.bild_bauen(bei)
 	var alu: Material = w._mat(Color(0.62, 0.64, 0.66), 0.4, 0.5)
 	var dunkel: Material = w._mat(Color(0.12, 0.13, 0.13))
@@ -692,8 +695,9 @@ func figur_bild() -> bool:
 		return buegel.figur_bild()
 	fig.skates_zeigen(false)
 	var a := smoothstep(0.0, 1.0, t)
-	var wo := Vector3(SITZ.x, w.h_lokal(0.0) + (SITZ.y - fig.HUEFTE) * a + 0.22 * sin(PI * a), _seite * NEBEN * (1.0 - a))
+	var wo := Vector3(SITZ.x, w.h_lokal(0.0) + (SITZ.y - fig.HUEFTE) * a + 0.10 * sin(PI * a), _seite * NEBEN * (1.0 - a))
 	fig.transform = Transform3D(Basis(), wo)
 	var haelt: bool = w.angekuppelt
-	fig.sitzen(a, asin(clampf(lehnt / 0.34, -0.6, 0.8)), asin(clampf(lehnt_z / 0.34, -0.5, 0.5)), [_fuss(-1) - wo, _fuss(1) - wo], [_griff(-1) - wo, _griff(1) - wo], haelt or umbau())
+	fig.sitzen(a, asin(clampf(lehnt / 0.34, -0.6, 0.8)), asin(clampf(lehnt_z / 0.34, -0.5, 0.5)), _seite,
+			wo - Vector3(SITZ.x, w.h_lokal(0.0), _seite * NEBEN), [_fuss(-1) - wo, _fuss(1) - wo], [_griff(-1) - wo, _griff(1) - wo], haelt or umbau())
 	return true

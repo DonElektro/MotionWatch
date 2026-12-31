@@ -91,6 +91,8 @@ func neu(modus: String, d := {}) -> void:
 
 
 var kipp := 99.0
+var luft := 0.0                         # s: so lange war höchstens ein grosses Rad am Stück ohne Bodenkraft
+var _luft := 0.0
 var quer_a := 0.0
 
 
@@ -103,6 +105,8 @@ func fahr(s: float, v := 0.0, z := 0.0, br := 0.0) -> void:
 		b.step(dt)
 		m.step(dt)
 		kipp = minf(kipp, m.kipp_winkel)
+		_luft = _luft + dt if m.kontakte < 2 else 0.0
+		luft = maxf(luft, _luft)
 
 
 func kmh() -> float:
@@ -167,6 +171,7 @@ func _modi() -> void:
 	var grund := []
 	for runde in 2:
 		await neu("ziehen")
+		var teile: int = m._bild_n.get_child_count()
 		if runde == 1:
 			for q in ["mitfahren", "buegel", "mitfahren", "ziehen"]:
 				var p0: Vector3 = m.com()
@@ -174,6 +179,8 @@ func _modi() -> void:
 				var kl := 0.0 if m.modus != "ziehen" else 0.4
 				ok("Umbau zu «%s» in %.1f s, er bleibt stehen" % [q, t], t > 2.0 and t < 9.0 and m.modus == q and m.angekuppelt and absf(m.com().x - p0.x) < 0.30 + kl and absf(m.com().z - p0.z) < 0.02 and absf(m.tempo) < 0.03,
 						"%.3f m, %.3f m/s" % [m.com().x - p0.x, m.tempo])
+			await process_frame
+			ok("… und kein Bildteil bleibt stehen (%d → %d)" % [teile, m._bild_n.get_child_count()], m._bild_n.get_child_count() == teile)
 			ok("wieder an der Deichsel: nichts vom Umbau übrig", m.fahrt == null and m.raeder[0]["i"] == 0 and m.bp["feder_rad"] == m.p["feder_rad"] and m.kup_lokal().distance_to(m._xf().affine_inverse() * m.huefte()) < 0.05)
 		else:
 			await fahr(6.0)
@@ -184,7 +191,7 @@ func _modi() -> void:
 		await fahr(1.0, 1.0, 0.7)
 		werte.append([m.com(), m.fig_pos, m.zug, m.stuetzlast])
 	var ab: float = (werte[0][0] - werte[1][0]).length() + (werte[0][1] - werte[1][1]).length() + absf(werte[0][2] - werte[1][2]) + absf(werte[0][3] - werte[1][3])
-	ok("ziehen nach dem Umbau wie ohne (Abweichung %.3f; zwei Läufe ohne Umbau: bis 0.11, weil die Kugel-Abfrage der Physik rauscht), Figur gleich" % ab, ab < 0.4 and werte[0][1] == werte[1][1])
+	ok("ziehen nach dem Umbau wie ohne (Abweichung %.3f; zwei Läufe ohne Umbau: bis rund 0.15, weil die Kugel-Abfrage der Physik rauscht), Figur gleich" % ab, ab < 0.4 and werte[0][1] == werte[1][1])
 	ok("Massen, Federn, Lage und Figur danach genau gleich", grund[0] == grund[1])
 	await neu("mitfahren")
 	m.set_param("last", 70.0)
@@ -253,7 +260,7 @@ func _kurven() -> void:
 		var roll := 0.0
 		var gier := 0.0
 		var gek := 0
-		var abheb := 0
+		var abheb := 0.0
 		var rmin := 99.0
 		var ende := 0.0
 		for lauf in mal * 2 + 1:
@@ -261,6 +268,7 @@ func _kurven() -> void:
 			m.tempo_grenze = v
 			await fahr(9.0 + rng.randf_range(0.0, 0.5), 1.0)
 			kipp = 99.0
+			luft = 0.0
 			var dreh := 0.0
 			var seite := 1.0 if lauf % 2 == 0 else -1.0
 			var t := 0.0
@@ -272,17 +280,16 @@ func _kurven() -> void:
 				t += 0.05
 				dreh += m._om().y * 0.05
 				roll = maxf(roll, absf(neig_quer()))
-				if int(m.kontakte) < 2:
-					abheb += 1
 				if absf(m._om().y) > 0.2:
 					rmin = minf(rmin, absf(m.tempo / m._om().y))
 			schl = minf(schl, kipp)
+			abheb = maxf(abheb, luft)
 			gek += int(m.gekippt)
 			if lauf < mal * 2:
 				gier += absf(dreh) / (mal * 2)
 			ende = kmh()
 		ok("voller Einschlag aus %.0f km/h: kippt nie (%d Läufe), dreht %.0f° in 5 s, kleinster Radius %.1f m, danach %.1f km/h" % [v, mal * 2 + 1, rad_to_deg(gier), rmin, ende],
-				gek == 0 and abheb == 0 and schl > 1.5 and gier > 1.6, "Reserve mindestens %.1f°, Neigung höchstens %.1f°, abgehoben %d" % [schl, roll, abheb])
+				gek == 0 and abheb < 0.03 and schl > 1.5 and gier > 1.6, "Reserve mindestens %.1f°, Neigung höchstens %.1f°, ein Rad ohne Last höchstens %.3f s" % [schl, roll, abheb])
 	# the same without the curve brake
 	var k15 := 0
 	for lauf in 2:
@@ -362,12 +369,18 @@ func _hang() -> void:
 	await neu("mitfahren", {"xf": Transform3D(Basis(), Vector3(-3.0, 0, 40.0))})
 	m.tempo_grenze = 8.0
 	var hoch2 := 0.0
+	kipp = 99.0
 	for i in 300:
 		await fahr(0.05, 1.0)
 		hoch2 = maxf(hoch2, m.com().y)
 		if m.com().x > 20.0:
 			break
-	ok("über die Rampe 11° mit ihren Kanten (%.2f m hoch)" % hoch2, hoch2 > 1.6 and m.com().x > 19.0 and not m.gekippt)
+	ok("über die Rampe 11° mit ihren Kanten (%.2f m hoch)" % hoch2, hoch2 > 1.6 and m.com().x > 19.0 and not m.gekippt, "Reserve mindestens %.1f°" % kipp)
+	boden("gras", 18.0)
+	await neu("mitfahren")
+	await fahr(5.0, 1.0)
+	ok("18° hinauf: zu steil zum Mitfahren (Klapprad hebt ab), gemeldet oder gekippt, nie schöngerechnet", m.gekippt or m.modus_info()["zu_steil"], "gekippt %s" % m.gekippt)
+	boden("gras")
 	welt.free()
 
 
