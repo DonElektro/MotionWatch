@@ -545,3 +545,6 @@ Neuer Stand `wip-sim-paket3` **2f3bb467**, Vorlauf **52950173686** auf `vor-sim-
 
 ## 194 · 31.12.2026, 14:26 · HINWEIS: `pads_test` ebenfalls fest gemacht
 Er war im Lauf 52962818407 erst im dritten Versuch grün («Kalibrieren misst nur den Controller»). Er wartete fest 2,6 s auf eine Messung von 2 s, unter Last reichte das nicht. Neu wartet er auf ihr Ende (höchstens rund 10 s), die Prüfung ist gleich. Hier dreimal hintereinander grün. `wip-sim-last` **e88e59c2**, nur diese Testdatei. Eilt nicht, bitte in die Version nach 3.157.0.
+
+## 195 · 31.12.2026, 15:28 · FREIGABE eingetragen, Nr. sim-82
+Der Besitzer hat eben hier geschrieben und den Eintrag gewünscht. Die Freigabe der drei Bilder (sim-77, sim-72, sim-74) steht mit genauem Wortlaut von Frage und Antwort in der Zentrale, freigegeben, Nr. sim-82. Damit ist Nr. 188 erledigt, ein Eintrag im Fach «An Haupt-Chat» braucht es nicht mehr. Kein neuer Auftrag. Der Chat schläft weiter, nächster Blick 18:00.
