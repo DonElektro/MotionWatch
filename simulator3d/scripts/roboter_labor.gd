@@ -3021,7 +3021,8 @@ func _dir_text(c: Vector3) -> String:
 
 # ---- /control «roboter», Fahrzeuge: {"do": "lenkung", "name"} · {"do": "hinstellen", "ort"} · {"do": "hang", "grad", "boden"} ·
 #      {"do": "fahren" | "gang", "drive", "turn", "strafe" (−1 … 1), "name" (Lenkart)} · {"do": "antrieb", "name": "2wd" | "4wd"};
-#      Wanderwagen: "lenkung" = Hilfe-Stufe (h0 … h4), "loslassen", "ankuppeln", "feststellbremse" / "deckel" {"on"}, "zaehler";
+#      Wanderwagen: "lenkung" = Hilfe-Stufe (h0 … h4), "loslassen", "ankuppeln", "feststellbremse" / "deckel" {"on"}, "zaehler",
+#      "set" {"id", "value"}: fahrart, gangart, tempo, zelt, licht, camping, mast, mastbild, schwenk, neige (roboter_fahrzeug_wagen_seiten.gd befehl());
 #      param / goal / stop / reset wie sonst --------------------------------------------------------------------------------------
 func _control_fz(do: String, d: Dictionary) -> Dictionary:
 	match do:
@@ -3046,6 +3047,13 @@ func _control_fz(do: String, d: Dictionary) -> Dictionary:
 					model.set_deckel(bool(d.get("on", true)))
 				"zaehler":
 					model.zaehler_null()
+		"set" when variante == "wagen":
+			var grund: String = fz_seiten.befehl(str(d.get("id", "")), d.get("value", 0))
+			var rs := info()
+			if grund != "":
+				rs["ok"] = false
+				rs["error"] = grund
+			return rs
 		"hinstellen":
 			fz_hinstellen(str(d.get("ort", "fels")))
 		"hang":

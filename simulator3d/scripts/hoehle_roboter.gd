@@ -33,6 +33,7 @@ const TEMPO_MAX := 10.0
 const TEMPO_WERK := 10.0
 const TEMPO_DATEI := "user://hoehle_roboter.json"
 const SCHUB_MAX := 0.05                # m per physics step the robot itself may move forward (more: a jolt, no push)
+const WAGEN_TAL_KMH := 15.0            # Wanderwagen, Mitfahren und Zugbügel: draussen im Bergtal höchstens so schnell (nur hier; im Labor bis 25)
 const REIBUNG := {"rock": 0.9, "scree": 0.55, "snow": 0.35, "glacier": 0.3, "meadow": 0.75, "forest": 0.7, "moor": 0.5,
 		"road": 0.85, "pass": 0.8}
 
@@ -74,6 +75,10 @@ var _schub_ok := false
 var _quer := 0.5                       # m: wie breit er ist (beim Losfahren gemessen)
 var groesse := 1.0               # 1× / 2× / 4× (Nr. sim-67, gespeichert)
 var power := false                     # Power-Mode (startet immer aus)
+var wagen_grund := ""                  # Wanderwagen: warum er das Letzte nicht getan hat (deutscher Text)
+var _wagen_grund_t := 0.0              # s: so lange steht er schon da
+var _wagen_zu := false                 # das Zelt wird eingepackt, danach wieder ankuppeln
+var _wagen_text = null
 var schub_summe := 0.0                 # m pushed so far (tests)
 
 
@@ -199,6 +204,117 @@ func pro_aktion(id: String) -> bool:
 		_:
 			return false
 	return true
+
+
+func ist_wagen() -> bool:
+	return ist_fahrzeug() and str(model.art) == "wagen"
+
+
+func wagen_aktion(id: String, wert = null) -> bool:
+	"""fahrart | gangart | licht | camping | zelt | mast | mastbild | schwenk | neige | gepaeck (kg) | tempo (km/h) | los (Knöpfe der Roboter-Leiste,
+	hoehle_labor.gd); ohne wert = das Nächste. false: wagen_grund sagt warum. Die Bremse fürs Zelt zieht und löst er hier selbst"""
+	wagen_grund = ""
+	_wagen_grund_t = 0.0
+	if not ist_wagen() or not aktiv:
+		return false
+	var m = model
+	var a = m.aufbau
+	match id:
+		"fahrart":
+			var ids: Array = m.modi().map(func(x): return x[0])
+			bew.stop()
+			wagen_grund = m.set_modus(str(wert) if wert != null else str(ids[(ids.find(m.modus) + 1) % ids.size()]))
+		"gangart":
+			var gs: Array = m.gangarten().map(func(x): return x[0])
+			m.set_gangart(str(wert) if wert != null else str(gs[(int(m.p["gangart"]) + 1) % gs.size()]))
+		"tempo":
+			m.set_param("v_fahrt" if m.modus != "buegel" else "v_" + str(m.fahrt.buegel.gangart), float(wert))
+		"gepaeck":
+			_wagen_laden(float(wert) if wert != null else (70.0 if float(m.p["last"]) < 70.0 and m.modus != "mitfahren" else 35.0))
+		"los":
+			if m.gekippt:
+				_wagen_stellen(m.com(), richtung())
+			elif m.angekuppelt:
+				m.loslassen()
+			else:
+				m.ankuppeln()
+				if not m.angekuppelt:
+					wagen_grund = a.grund()
+		"zelt":
+			var auf: bool = bool(int(wert)) if wert != null else not a.zelt.auf
+			if auf:
+				bew.stop()
+				m.set_feststell(true)
+			if not a.setze("zelt", int(auf)):
+				wagen_grund = a.grund()
+				m.set_feststell(false)
+			_wagen_zu = not auf and not a.zelt.zu()
+		_:
+			var w = wert
+			if w == null:
+				w = a.LICHT.ARTEN[(a.LICHT.ARTEN.find(a.licht.modus) + 1) % 3] if id == "licht" else (a.mast.stufe + 1) % 3 if id == "mast" else 1
+			if not a.setze(id, w):
+				wagen_grund = a.grund()
+	return wagen_grund == ""
+
+
+func _wagen_laden(kg: float) -> void:
+	"""anderes Gepäck: er wird an Ort und Stelle neu gebaut"""
+	if absf(model.tempo) > 0.15:
+		wagen_grund = "Nur im Stand: zuerst anhalten."
+		return
+	if not model.aufbau.fahrbereit():
+		wagen_grund = model.aufbau.grund()
+		return
+	var ort: Vector3 = model.com()
+	var hin := richtung()
+	model.set_param("last", kg)
+	model.build(model.root_xf, {})
+	_wagen_stellen(ort, hin)
+
+
+func _wagen_stellen(ort: Vector3, hin: Vector3) -> void:
+	"""hier (Welt) wieder auf die Räder, dem Hang nach geneigt; liegt der Hang quer (über 5°), schaut er danach hinunter, sonst kippte er
+	gleich wieder"""
+	var t: Vector3 = bt.V(ort)
+	if hoehle != null and bool(hoehle.roboter_innen(t)):
+		model.root_xf = Transform3D(Basis(Vector3.UP, atan2(-hin.z, hin.x)), Vector3(ort.x, start_xf.origin.y, ort.z))
+	else:
+		var h := func(d: Vector3) -> float:
+			var q: Vector3 = bt.V(ort + d)
+			return float(hoehle.hoehe_netz(q.x, q.z)) if hoehle != null else float(bt.H(q.x, q.z))
+		var n := Vector3(h.call(Vector3(-0.6, 0, 0)) - h.call(Vector3(0.6, 0, 0)), 1.2, h.call(Vector3(0, 0, -0.6)) - h.call(Vector3(0, 0, 0.6))).normalized()
+		if absf(n.dot(hin.cross(Vector3.UP))) > sin(deg_to_rad(5.0)):
+			hin = Vector3(n.x, 0, n.z).normalized()
+		var f := (hin - n * hin.dot(n)).normalized()
+		model.root_xf = Transform3D(Basis(f, n, f.cross(n)), bt.W(Vector3(t.x, h.call(Vector3.ZERO), t.z)))
+	model.place(true)
+	_patch_neu(true)
+	_schub_ok = false
+
+
+func _wagen_tick() -> void:
+	"""Licht «automatisch»: dunkel in der Höhle und nachts · draussen langsamer · nach dem Zelt Bremse los und wieder ankuppeln"""
+	model.aufbau.licht.dunkel = innen or (main != null and main.has_method("is_dark") and bool(main.is_dark()))
+	model.tempo_deckel = INF if innen else WAGEN_TAL_KMH
+	_wagen_grund_t += 0.1
+	if _wagen_grund_t > 6.0 or model.gekippt:
+		wagen_grund = ""
+	if model.feststell and model.aufbau.zelt.zu():
+		model.set_feststell(false)
+		if _wagen_zu:
+			model.ankuppeln()
+		_wagen_zu = false
+
+
+func wagen_text() -> String:
+	"""eine Zeile wie im Info-Feld des Labors: Fahrart, Tempo, zu steil, bremst vor der Kurve, Zelt, Akku - oder der letzte Grund"""
+	if _wagen_text == null:
+		_wagen_text = RL.FZ_WAGEN_SEITEN.new()
+		_wagen_text.lab = self
+	if wagen_grund != "":
+		return _wagen_text.T.t(wagen_grund)
+	return (_wagen_text.T.t("UMGEKIPPT") if model.gekippt else _wagen_text._deichsel_text()) + " · " + _wagen_text._akku_kurz()
 
 
 func gebaut() -> bool:
@@ -464,6 +580,8 @@ func _process(dt: float) -> void:
 		speed = lerpf(speed, dv, 0.3) if dv < 5.0 * groesse else speed
 		_last_com = cp
 		_patch_neu(false)
+		if ist_wagen():
+			_wagen_tick()
 
 
 # ---- the ground: a patch of the height map under the robot -----------------------------------------------------------------
@@ -538,6 +656,10 @@ func _patch_weg() -> void:
 # ---- the camera behind the robot ---------------------------------------------------------------------------------------------
 func richtung() -> Vector3:
 	"""where the robot looks (world, flat)"""
+	if ist_wagen() and gebaut():                      # (the camera on the mast turns: at the drawbar the hiker leads, else the wagon)
+		var wf: Vector3 = (model.figur_xf() if model.fahrt == null else model.body_xf()).basis.x
+		wf.y = 0.0
+		return wf.normalized() if wf.length() > 0.01 else start_xf.basis.x
 	if (ist_pro() or ist_robi()) and gebaut():        # (its camera looks around: the body tells where it goes)
 		var bf: Vector3 = model.body_xf().basis.x
 		bf.y = 0.0
@@ -553,6 +675,8 @@ func laenge() -> float:
 	"""about how long the robot is (m)"""
 	if not gebaut():
 		return 1.0
+	if ist_wagen():                                   # (one body: with the hiker he is longer)
+		return float(model.pitch_len()) * float(model.g)
 	var lo := Vector3(INF, INF, INF)
 	var hi := -lo
 	for b in model.bodies:

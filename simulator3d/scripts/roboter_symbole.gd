@@ -228,6 +228,14 @@ const SYM := {
 	"modus_text": "<path d=\"M3 7H21M3 12H21M3 17H14\" stroke-width=\"2\"/>",
 	"modus_beide": "<rect x=\"2.5\" y=\"6.5\" width=\"8\" height=\"11\" rx=\"1.5\"/><path d=\"M4.5 15L6.5 10.5L8.5 15\" stroke-width=\"1.2\"/><path d=\"M13.5 9H21.5M13.5 14H19\" stroke-width=\"2\"/>",
 	"modus_symbol": "<rect x=\"5\" y=\"4\" width=\"14\" height=\"16\" rx=\"2\"/><path d=\"M8 16.5L12 8L16 16.5\" stroke-width=\"1.6\"/>",
+	# ---- Wanderwagen Schritt 2 (Nr. robi-4): Fahrart, Gangart am Zugbügel, Zelt; der Wagen von der Seite, vorne = rechts ------------
+	"w_ziehen": "<rect x=\"2\" y=\"11\" width=\"9\" height=\"4.5\" rx=\"1\"/><circle cx=\"6\" cy=\"18\" r=\"2.8\"/><path d=\"M11 13L18 10.5\"/><circle cx=\"19\" cy=\"4.5\" r=\"2\" F/><path d=\"M19 7V13.5L17 20.5M19 13.5L21.5 20.5\"/>",
+	"w_mitfahren": "<rect x=\"2\" y=\"12.5\" width=\"15\" height=\"3.5\" rx=\"1\"/><circle cx=\"6.5\" cy=\"18.5\" r=\"2.8\"/><circle cx=\"20\" cy=\"19.3\" r=\"2\"/><path d=\"M17 14.5L20 17\"/><circle cx=\"8\" cy=\"3.8\" r=\"2\" F/><path d=\"M8 6.3V12L14.5 12.5L17.5 17M8 8.5L14 9.5\"/>",
+	"w_buegel": "<rect x=\"10\" y=\"12\" width=\"10\" height=\"4\" rx=\"1\"/><circle cx=\"14\" cy=\"18.5\" r=\"2.6\"/><circle cx=\"21\" cy=\"19.5\" r=\"1.6\"/><path d=\"M10 13L7.5 9.5H5\"/><circle cx=\"3.5\" cy=\"4\" r=\"2\" F/><path d=\"M3.5 6.5V13L2 20.5M3.5 13L6.5 20.5M3.5 8.5L6 9.5\"/>",
+	"w_gehen": "<circle cx=\"12\" cy=\"4\" r=\"2.2\" F/><path d=\"M12 7V13.5L9 20.5M12 13.5L15.5 20.5M12 8.5L8.5 12M12 8.5L15.5 11.5\"/>{boden}",
+	"w_joggen": "<circle cx=\"15\" cy=\"4\" r=\"2.2\" F/><path d=\"M13.5 7L11.5 13L15.5 15.5L14 20.5M11.5 13L8 16.5L4 15.5M13.2 8L9 10L8 13M13.2 8L17 11L19.5 9\"/>{boden}",
+	"w_skates": "<circle cx=\"14\" cy=\"4\" r=\"2.2\" F/><path d=\"M13 6.8L10.5 12L14.5 14.5L14 18H17M10.5 12L6 16.5L3.5 15M12.5 8L17 10.5\"/><circle cx=\"13.5\" cy=\"20\" r=\"1\" F/><circle cx=\"17.5\" cy=\"20\" r=\"1\" F/>",
+	"w_zelt": "<path d=\"M2 15C2 5 22 5 22 15Z\"/><path d=\"M9 15C9 10 15 10 15 15\" stroke-width=\"1.4\"/><path d=\"M3.5 15V20.5M20.5 15V20.5\"/><circle cx=\"12\" cy=\"18.5\" r=\"2.3\"/>",
 }
 
 # Symbol-Schlüssel für Einträge, deren Namen anders heissen (Gangarten / Posen / Abläufe / Methoden)
