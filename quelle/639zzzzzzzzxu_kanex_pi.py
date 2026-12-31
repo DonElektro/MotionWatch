@@ -46,6 +46,9 @@ KXP = {"kind": "ps", "id": "", "keys": {}, "axes": {}, "dig": {}, "ui": _kxq.Sim
        "learn_msg": "", "steer": 0.0, "chord": False, "es_t": 0.0}
 KXP_LOCK = threading.Lock()
 _HX_KXP = {
+    "Game controller taught: {0} buttons / sticks": ("Game-Controller angelernt: {0} Tasten / Sticks", "Manette apprise : {0} touches / sticks", "Controller appreso: {0} tasti / stick", "Controller emprendì: {0} tastas / sticks"),
+    "Game controller: not allowed in the menu (protection)": ("Game-Controller: im Menü nicht erlaubt (Schutz)", "Manette : non autorisé dans le menu (protection)", "Controller: non consentito nel menu (protezione)", "Controller: betg lubì en il menu (protecziun)"),
+    "Window: game controller: {0}": ("Fenster: Game-Controller: {0}", "Fenêtre : manette : {0}", "Finestra: controller: {0}", "Fanestra: controller: {0}"),
     "Buttons of the new mapping": ("Neue Belegung", "Nouvelle attribution", "Nuova assegnazione", "Nova attribuziun"),
     "New mapping (wheel and menu) for other controllers": ("Neue Belegung (Rad und Menü) für andere Controller",
         "Nouvelle attribution (roue et menu) pour les autres manettes", "Nuova assegnazione (ruota e menu) per altri controller",

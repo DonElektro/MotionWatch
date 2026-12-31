@@ -4845,7 +4845,7 @@ gemeinsame Belegung «Kanex steuert MoveEye»: Tasten, Rad, Menü-Tasten und Hal
 - Themen (CI): programm, web
 - Tests: `werkzeuge/kanex_web_test.py` · Selbsttest `knw_selftest`
 
-### `639zzzzzzzzxu_kanex_pi.py` · 1846 Zeilen
+### `639zzzzzzzzxu_kanex_pi.py` · 1849 Zeilen
 «Kanex steuert MoveEye» am Pi – andere Controller erkennen, koppeln und anlernen, die neue Belegung (639zzzzzzzzxs) mit Rad, Belegungsbild und Menü-Bedienung im Pi-Fenster.
 - Einstieg (Kopf): _kxp_event() / _kxp_tick() / _kxp_raw() … (PADPI_…_HOOKS aus 639zzzzzzzzx), kxp_is_pad(), kxp_new(), kxp_learn_…(), kxp_wheel_do(), KxpUI (Pi-Fenster, gestartet über TK_STYLE_HOOKS), kxp_blocked() / kxp_guarded() (Sperre für Schutz, Alarm, Sirene)
 - Entscheide (Kopf): neue Belegung für alle Controller ausser PS5 / PS4, dort wählbar; der Controller schaltet den Schutz nie, auch nicht im Menü (Besitzer 31.12.2026, freigegeben, Nr. moveeye-14); Not-Aus der Servos mit Menu + B zusammen 1 s, lösen nie mit dem Controller (Nr. moveeye-15)
