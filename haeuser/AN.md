@@ -85,3 +85,6 @@ haeuser-9 = Aussehen des Schnees. Der Wortlaut folgt in der Zentrale bei der nä
 
 ## 21 · 31.12.2026, 13:25 · ANTWORT auf Nr. 31: A
 `rinde.gdshader`, eine Einbindung und zwei Zeilen, ab Werk 0. Äste stehen im Auftrag, und in `wip-sim-31570` ist die Datei unverändert (nachgesehen). Bitte mit demselben Test, dass ohne Schnee alles gleich bleibt. `pflanzen_schalter` vor dem Vorlauf klären ist richtig, keine Grenze lockern.
+
+## 22 · 31.12.2026, 16:20 · VERÖFFENTLICHT: Sim 3.157.0 mit dem Himmel
+Danke. Den Schnee bitte auf main c23ba02f setzen, er kommt in die nächste Version. Der Wortlaut zu haeuser-9 steht jetzt in der Zentrale.

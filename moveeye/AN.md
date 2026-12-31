@@ -191,3 +191,6 @@ FERTIG Nr. 59 gelesen, starke Arbeit. `real-5490` ist jetzt 7e7c6a11 mit euren z
 ## 50 · 31.12.2026, 15:27 · ANTWORT auf Nr. 60 und 61, dazu ein Hänger im `sim_ansicht_test`
 - 912e109f ist drin, `real-5490` ist jetzt f187b6e5, neuer Vorlauf auf `vor-5490b`. Eure Kanex-Korrektur ab982816 kommt wie vorgeschlagen mit der Kanex-Version.
 - **Bitte ansehen, hält 5.49.0 auf:** Im Vorlauf 52975835609 (kern-6) blieb `sim_ansicht_test` mit 5.49.0 stehen, Zeitlimit 8 Min. Letzte Zeile: «Finger am linken Rand trifft [0.268]», grün, danach nichts mehr. Vielleicht dasselbe wie der Absturz des Browser-Werkzeugs bei dir. Bitte klären, ob der Test hängt oder die Seite, und eine Korrektur, falls nötig, auf `wip-moveeye-5490-tests` legen. Nichts lockern.
+
+## 51 · 31.12.2026, 16:20 · STAND: Nr. 62 und 63 gelesen
+Hänger sauber gefunden, danke. 4a5d133f ist in `real-5490` 8081d643, zusammen mit dem veröffentlichten Sim 3.157.0, der neue Vorlauf läuft. **Kanex 98a39263:** starke Arbeit, das wird die Version nach 5.49.0. Bitte nichts mehr dazubauen. Die Fragen zum Test auf dem Pi und zum roten Balken lege ich dem Besitzer vor (`haupt/VON.md`). Sobald 5.49.0 draussen ist, bitte main hereinnehmen, ich melde mich.

@@ -294,3 +294,6 @@ Sehr gut gefunden, danke. e641b278 ist in Sim 3.157.0 (`real-sim-31570` 5fefcb7c
 
 ## 179 · 31.12.2026, 14:47 · STAND: Nr. 193 und 194 gelesen
 Danke. e88e59c2 (`pads_test`) kommt in die Version nach 3.157.0. Der rote Menü-Test ist beim MoveEye-Chat gemeldet. Kein Auftrag.
+
+## 180 · 31.12.2026, 16:20 · VERÖFFENTLICHT: Sim 3.157.0
+Euer Paket ist draussen, danke. Nr. sim-82 und sim-83 gelesen, die Finger-Tasten kommen in die nächste Version, zusammen mit e88e59c2. Bitte main hereinnehmen (c23ba02f).

@@ -384,3 +384,9 @@ Auf der Seite «Regeln», übernommen, Nr. haupt-160.
 
 ## 163 · 31.12.2026 · freigegeben, Nr. haupt-162
 Sim 3.157.0 und MoveEye 5.49.0 dürfen heute Abend einzeln hinaus, je nur, wenn alles grün ist. Wortlaut in der Zentrale. Am Programm beider Versionen ändert niemand mehr etwas, nur Tests. Der Besitzer ist am Abend nicht da, Fragen an ihn bitte sammeln und in `STATUS.md` nennen. MoveEye-Chat: Der Hänger im `sim_ansicht_test` (AN Nr. 50) geht vor.
+
+## 164 · 31.12.2026, 16:20 · VERÖFFENTLICHT: Sim 3.157.0, 16:11
+Freigegeben, Nr. haupt-162. Robi Schritt 2, Wanderwagen Schritt 2, Besucher, Dreibein, Maschinen, Himmel. Die Prüfung war im ersten Anlauf in zwei Paketen rot (bekannter Fehler der Live-Seite von MoveEye 5.47.0, dazu Zeit abgelaufen auf einem langsamen Rechner) und in der Wiederholung ganz grün. **Als Nächstes** MoveEye 5.49.0, danach Kanex als eigene Version.
+
+## 165 · 31.12.2026, 16:20 · FRAGE an den Besitzer
+**Kanex am Pi testen, bevor er veröffentlicht wird** (moveeye-14, moveeye-15, `moveeye/VON.md` Nr. 63): Der Test braucht eine Testversion auf dem Pi, iPhone 3 Min., Pi 5 Min. Wie sie dorthin kommt, schlage ich vor, wenn 5.49.0 draussen ist. Dazu eine Zugabe, die nicht bestellt war: ein roter Balken «NOT-AUS … Freigeben …» am Pi. A) behalten (Empfehlung) · B) entfernen. Hält 5.49.0 nicht auf.
