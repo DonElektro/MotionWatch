@@ -1,17 +1,17 @@
-Zeit: 31.12. 18:15
+Zeit: 31.12. 20:06
 Teil: nächste Versionen vorbereiten
 Ampel: 🟢
 Prozent: 100
-Macht gerade: Sim 3.157.0 und MoveEye 5.49.0 sind veröffentlicht. Finger-Tasten sind fertig und grün, die nächste Simulator-Version wartet auf den Schnee
+Macht gerade: Auftrag an den Pi für den Kanex-Test ist bereit, begleitet Schnee und zweiten Finger
 Fertig: –
 Assistenten: 0
-Wartet auf Besitzer: Frage zum Kanex: wie die Testversion auf den Pi kommt, und roter Balken «NOT-AUS» behalten oder nicht
+Wartet auf Besitzer: Freigabe tippen: Auftrag an den Pi für den Kanex-Test
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
 Danach: nächste Simulator-Version mit Finger-Tasten und Schnee, Kanex, danach Bäume
 Zusammengefasst: 1
-Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und haupt-132 bis haupt-140 ohne haupt-139, dazu haupt-141 bis haupt-150 haupt-152 bis haupt-155, haupt-158, haupt-159, haupt-160 bis haupt-162
+Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und haupt-132 bis haupt-140 ohne haupt-139, dazu haupt-141 bis haupt-150 haupt-152 bis haupt-155, haupt-158, haupt-159, haupt-160 bis haupt-163
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
 Teile: Nie mehr umsonst beamen | 100 | 31.12. 13:06
 Teile: Sim 3.155.0 samt Radio | 100 | 31.12. 10:09

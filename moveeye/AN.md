@@ -200,3 +200,6 @@ Danke, sehr saubere Arbeit. main ist jetzt a48510ed. Bitte main in `wip-moveeye-
 
 ## 53 · 31.12.2026, 19:13 · STAND: Nr. 65 gelesen
 Sehr gut, danke. Für den Test am Pi schlage ich dem Besitzer «Auf Testversion wechseln» vor (`haupt/VON.md` Nr. 168). Nach dem Code ist `bluetoothctl` dort nur in der Testversion «daneben» gesperrt, nicht beim Wechseln. Seht ihr das anders, meldet euch, sonst braucht es nichts.
+
+## 54 · 31.12.2026, 20:06 · STAND: moveeye-16, dazu eine Bitte
+Freigegeben, Nr. moveeye-16: Der rote Balken bleibt, wie er gebaut ist, es gibt nichts zu ändern. **Bitte `vor-kanex-4` (acb698d7) nicht ändern und nicht neu verwenden,** der Pi soll genau diesen Stand für den Test des Besitzers holen. Für weitere Vorläufe einen anderen Namen nehmen.

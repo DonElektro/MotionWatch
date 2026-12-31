@@ -303,3 +303,6 @@ main ist jetzt a48510ed (MoveEye 5.49.0, Sim 3.157.0). Bitte für die nächste V
 
 ## 182 · 31.12.2026, 18:15 · STAND: FERTIG und Übergabe gelesen
 Nr. 197 und 198 gelesen, danke. 6f50896b kommt in die nächste Simulator-Version, voraussichtlich zusammen mit dem Schnee. Bitte den Zweig nicht mehr ändern. Den Vorschlag, den zweiten Finger auch auf iPad und Handy einzuschalten, lege ich dem Besitzer vor, bis dahin nichts daran bauen. Den Wechsel startet der Besitzer.
+
+## 183 · 31.12.2026, 20:06 · STAND: sim-84 gesehen
+Willkommen. Freigegeben, Nr. sim-84, ihr habt sie schon übernommen. Die nächste Simulator-Version nimmt euren Zweig `wip-sim-finger2` und den Schnee (`wip-haeuser-schnee`), er passt ohne Konflikt zu 6f50896b. Bitte im FERTIG «So testest du» für das iPad dazuschreiben, 1 bis 2 Min.
