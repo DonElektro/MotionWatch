@@ -209,7 +209,9 @@ func _lage() -> void:
 	if _aussen != null:
 		_aussen.visible = da and _da
 		if _innen != null:
-			_innen.visible = da and _da
+			_innen.visible = da and _da and _spur_nahe()
+			for m in _mats:
+				m.set_shader_parameter("innen_halb", _innen_halb() if _innen.visible else 0.0)
 		for m in _mats:
 			m.set_shader_parameter("verweh", verweh)
 			m.set_shader_parameter("ton", Vector3(0.97, 0.975, 0.985).lerp(Vector3(1.09, 1.08, 1.06), float(main.sun_behind_hills())) if b != null else (Vector3(0.95, 0.955, 0.965) if fall else Vector3(0.905, 0.915, 0.935)))
@@ -240,6 +242,7 @@ func _fassung(f: Dictionary) -> void:
 	_fl_mat = null
 	_fl_bau = []
 	_mats.clear()
+	_kasten_y = Vector2.INF
 	_tex = null
 	_spur = null
 	_spur_tex = null
@@ -263,6 +266,21 @@ func _uhr(dt: float) -> void:
 		_fegen_weg = 0.0
 	var faehrt: bool = bool(main.mover_on) and Vector2(main.rig.position.x - main.home_pos.x, main.rig.position.z - main.home_pos.z).length() > 0.5
 	_kopf_r = _kopf_r.lerp(Vector2(0.5, 0.85) if faehrt else Vector2(1.5, 2.6), clampf(dt * 1.5, 0.0, 1.0))
+
+
+func _innen_halb() -> float:
+	return INNEN * (int(_f["innen"]) - 1) * 0.5
+
+
+func _spur_nahe() -> bool:
+	"""das feine Netz gibt es nur, wo Abdrücke liegen; sonst zeichnet das grobe allein (sieht gleich aus)"""
+	var z := _zentrum()
+	var p := Vector2(z.x, z.z)
+	var weit := _innen_halb() + 1.0
+	for i in range(_abdruecke.size() - 1, -1, -1):
+		if p.distance_squared_to(_abdruecke[i][0]) < weit * weit:
+			return true
+	return false
 
 
 func _aus() -> void:
@@ -608,6 +626,7 @@ func _soll() -> Vector2i:
 
 
 func _bau_los() -> void:
+	_hoehen = Vector2.ZERO
 	_bau_mitte = _soll()
 	_bau_z = 0
 	_bau.resize(N * N * 4)
@@ -619,6 +638,7 @@ func _reihe(ziel: PackedFloat32Array, von: Vector2i, schritt: Vector2i, y: float
 		var v := _punkt(c.x * ZELLE, c.y * ZELLE)
 		var j := ((c.y & (N - 1)) * N + (c.x & (N - 1))) * 4
 		ziel[j] = v.x - y
+		_hoehen = Vector2(minf(_hoehen.x, v.x - y), maxf(_hoehen.y, v.x - y))
 		ziel[j + 1] = v.y
 		ziel[j + 2] = v.z
 		ziel[j + 3] = v.w
@@ -668,6 +688,8 @@ func _karte() -> void:
 
 
 var _bau_y := 0.0
+var _hoehen := Vector2.ZERO            # tiefster und höchster Boden der Karte (für die Kästen der Kacheln)
+var _kasten_y := Vector2.INF
 
 
 func _hochladen() -> void:
@@ -725,7 +747,7 @@ func _bauen() -> void:
 		m.set_shader_parameter("spur_halb", SPUR_M * 0.5)
 		m.set_shader_parameter("weit", _f["weit"])
 		m.set_shader_parameter("auslauf", _f["auslauf"])
-		m.set_shader_parameter("innen_halb", INNEN * (fein - 1) * 0.5 if fein > 0 else 0.0)
+		m.set_shader_parameter("innen_halb", 0.0)
 		var maschen: int = (int(_f["aussen"]) if teil == 0 else fein) - 1
 		var weite: float = ZELLE if teil == 0 else INNEN
 		var k: int = 4 if maschen == 128 else 2                    # Kacheln je Seite
@@ -755,6 +777,13 @@ func _bauen() -> void:
 func _stellen() -> void:
 	if _aussen == null:
 		return
+	# flache Kästen: sonst rechnet die Grafik jede Lampe weit darüber oder darunter mit
+	var ky := Vector2(floorf(_hoehen.x) - 0.5, ceilf(_hoehen.y) + 1.0)
+	if ky != _kasten_y:
+		_kasten_y = ky
+		for t in _aussen.get_children() + (_innen.get_children() if _innen != null else []):
+			var b: AABB = (t as MeshInstance3D).custom_aabb
+			(t as MeshInstance3D).custom_aabb = AABB(Vector3(b.position.x, ky.x, b.position.z), Vector3(b.size.x, ky.y - ky.x, b.size.z))
 	var m := Vector2(_mitte) * ZELLE
 	var z := _zentrum()
 	var i := (Vector2(z.x, z.z) / (INNEN * 4.0)).round() * INNEN * 4.0

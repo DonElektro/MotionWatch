@@ -305,7 +305,10 @@ func _messen(name: String, n: int) -> void:
 func _teile(name: String, n: int) -> void:
 	"""--teile N: was kostet wie viel? Uhr je Bild, wenn ein Teil fehlt"""
 	var s = main.schnee
-	for was in ["alles", "ohne feines Netz", "ohne Fläche", "ohne Dinge", "ohne Flocken", "Pflanzen ohne", "alt", "alles"]:
+	var liste: Array = ["alles", "ohne feines Netz", "ohne Fläche", "ohne Dinge", "ohne Flocken", "Pflanzen ohne", "alt", "alles"]
+	if _arg("--welche") != "":
+		liste = Array(_arg("--welche").split(","))
+	for was in liste:
 		OS.set_environment("MW_SCHNEE", "alt" if was == "alt" else "")
 		await wait(3.0)
 		for v in main.visitors.get_children():

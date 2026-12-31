@@ -45,6 +45,7 @@ varying vec3 welt;
 varying vec4 v_g;                            // Steigung: Boden und Buckel (xy), Tiefe (zw)
 varying vec4 v_t;                            // Tiefe ohne Spuren, Schatten, Stärke des Rands k, Rippeln
 varying vec3 v_r;                            // Phase der Rippeln und ihre Steigung
+varying vec4 v_s;                            // satt, Deckkraft Wulst, Mulde in der Spur, Ferne der Rippeln
 varying vec2 v_n;                            // nahe an einem Haus (> 0), Versatz der Schleier
 
 vec4 punkt(ivec2 c) {
@@ -133,6 +134,7 @@ void vertex() {
 	if (fegen > 0.0) {
 		v_n.y = (rauschen(w.xz * 0.03 + fegen_weg * 0.004) - 0.5) * 5.0;          // schlängeln, keine geraden Strahlen
 	}
+	v_s = vec4(k * smoothstep(0.02, 0.09, d0), 0.045 * smoothstep(0.03, 0.12, d0), smoothstep(0.03, 0.3, d0), (1.0 - smoothstep(5.0, 14.0, dist)) * 0.0045 * v_t.w);
 	float d = d0;
 	if (fein && spuren) {
 		vec2 a = abs(w.xz - innen);
@@ -194,25 +196,27 @@ void fragment() {
 			vec2 sx = (b + e - a - c) * fr;
 			vec2 sz = (c + e - a - b) * fr;
 			float senk = d0 - min(d0 * 0.45, 0.025);
-			float wulst = 0.045 * smoothstep(0.03, 0.12, d0);
+			float wulst = v_s.y;
 			gs = (vec2(sx.g, sz.g) * wulst - vec2(sx.r, sz.r) * senk) * (1.0 - smoothstep(12.0, 20.0, dist));
 		}
 	}
-	float d = mit_spur(d0, s);
+	float d = mix(d0, min(d0 * 0.45, 0.025), s.r) + s.g * v_s.y;
 	if (d < 0.006 + 0.02 * korn * (1.0 - s.r)) {              // ausgefranster Rand; dahinter der weisse Boden von heute
 		discard;
 	}
 	vec2 g = v_g.xy + v_g.zw * (1.0 - s.r) + gs;
 	float p = v_r.x;                                          // Windrippeln quer zum Wind, mit Lücken
-	g += (cos(p) + 0.6 * cos(p * 2.0 + 0.9)) * 0.0045 * v_t.w * v_r.yz * (1.0 - smoothstep(5.0, 14.0, dist)) * (1.0 - 0.8 * s.r);
+	if (v_s.w > 0.0) {
+		g += (cos(p) + 0.6 * cos(p * 2.0 + 0.9)) * v_s.w * v_r.yz * (1.0 - 0.8 * s.r);
+	}
 	vec3 n = normalize(vec3(-g.x, 1.0, -g.y));
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 	// Schatten in Mulden, am Fuss der Dinge und in den Spuren: bläulich, nicht grau
-	float loch = s.r * smoothstep(0.03, 0.3, d0);
+	float loch = s.r * v_s.z;
 	float ao = clamp(v_t.y + loch * 0.6, 0.0, 0.85);
 	vec3 c = schnee_farbe.rgb * (0.93 + 0.07 * korn);
 	// offene Fläche etwas unter dem Weiss des Bodens, damit Buckel und Schatten sichtbar bleiben; zum Rand hin gleich wie er
-	float satt = v_t.z * smoothstep(0.02, 0.09, d0);
+	float satt = v_s.x;
 	float zur = dot(n, sonne) - sonne.y;
 	c *= mix(vec3(1.0), ton * clamp(1.0 + zur * 1.3 * form, 0.55, 1.2), satt);
 	c *= mix(vec3(1.0), vec3(0.84, 0.93, 1.06), satt * smoothstep(0.02, 0.3, -zur));      // von der Sonne weg: bläulich
