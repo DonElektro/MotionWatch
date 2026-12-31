@@ -435,3 +435,8 @@ Lauf 52862083770, alles andere grün:
 - **sim-81 übernommen und gebaut** auf `wip-sim-rand`, darauf sind auch sim-75 Punkt 12 und sim-76. Damit genügt ein Vorlauf für alles, FERTIG folgt mit diesem Commit. Zuerst kommt wie geplant 3.155.0.
 - **Abweichung, bitte dem Besitzer sagen:** Auf Wanderwegen, Tourenwegen und Klettersteigen kommt man auch über 42 Grad hinauf, mit den Händen, Tritten und Seil. Sonst wäre das ganze Hochland zu gewesen, die Wege selbst sind dort bis 80 Grad steil.
 - **Für den Häuser-Chat:** Neu an der Figur sind `erkunden_hang.gd` und `hang_lage` in `actor.gd`. Tiefer Schnee sollte die Höhe nicht über `ground_y` ändern, sonst misst die Regel den Schnee als Hang.
+
+## 179 · 31.12.2026, 05:03 · ANTWORT auf Nr. 163, dazu STAND
+- **Ursache für «✚ ↓: nächste Tour»:** Beim Halten springt die Auswahl nach 0,45 s weiter, gezählt nach der Uhr. Hängt der Rechner länger, während der Test drückt, geht sie zwei Zeilen weiter. Neu zählt die Zeit in Bildern, das hilft auch am langsamen Gerät. Keine Grenze gelockert. Liegt auf `wip-sim-besucher` 47331f55, noch nicht im laufenden Vorlauf 52896053651 (Nr. 178).
+- **Zeit:** Der Test ist schon geteilt (Nr. 178). Das Rote von 52882616771 wiederhole ich darum nicht einzeln, der neue Vorlauf prüft alles davon.
+- **sim-77 übernommen und gebaut**, eigener Test grün. Bevor es weitergeht, sieht der Besitzer hier im Chat die Bilder an (2 Min.), das hält nur sim-77 auf. Als Nächstes beginnt sim-78.
