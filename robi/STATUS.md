@@ -1,9 +1,9 @@
-Zeit: 31.12. 04:11
+Zeit: 31.12. 05:02
 Teil: Wanderwagen Schritt 2 (robi-4), dazu Prüfung von Robi Schritt 2
 Ampel: 🟢
-Prozent: 80
-Macht gerade: Bedienfeld für den Wanderwagen steht, jetzt Tasten, Höhle und Bergtal
-Fertig: 31.12. zwischen 06:00 und 10:00, Unsicherheit mittel
+Prozent: 85
+Macht gerade: Bedienfeld und Tasten im Labor stehen, jetzt Höhle und Bergtal
+Fertig: 31.12. zwischen 07:00 und 11:00, der letzte Vorlauf hängt an Sim 3.155.0
 Assistenten: 1
 Wartet auf Besitzer: nichts
 Problem: keines
