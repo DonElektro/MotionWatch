@@ -70754,13 +70754,6 @@
   "rm": "Ir cun el",
   "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
  },
- "Mitfahren und Zugbügel: R2 (RT) = Gas, L2 (LT) = Bremse und dann rückwärts, linker Stick = lenken. Mit der Tastatur W / S und A / D.": {
-  "en": "Riding along and pull bar: R2 (RT) = throttle, L2 (LT) = brake and then backwards, left stick = steer. On the keyboard W / S and A / D.",
-  "fr": "Monter dessus et barre de traction : R2 (RT) = accélérer, L2 (LT) = freiner puis reculer, stick gauche = diriger. Au clavier W / S et A / D.",
-  "it": "A bordo e con la barra di traino: R2 (RT) = accelerare, L2 (LT) = frenare e poi indietro, stick sinistro = sterzare. Con la tastiera W / S e A / D.",
-  "rm": "Ir cun el e maniglia da trair: R2 (RT) = gas, L2 (LT) = frain e lura enavos, stick sanester = manischar. Cun la tastatura W / S ed A / D.",
-  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
- },
  "Mitfahren: vorne klappt ein drittes Rad aus, die Figur sitzt auf dem Deckel und lenkt mit Füssen und Lenker. Bis 25 km/h. Vor engen Kurven bremst der Wagen selbst, bergab lädt er den Akku. Auf den Deckel gehört dann kein Gepäck (höchstens 35 kg, alles in der Wanne).": {
   "en": "Ride along: a third wheel folds out at the front, the figure sits on the lid and steers with feet and handlebar. Up to 25 km/h. Before tight curves the trailer brakes by itself, downhill it charges the battery. Then there must be no luggage on the lid (at most 35 kg, all in the tub).",
   "fr": "Monter dessus : une troisième roue se déplie à l’avant, le personnage est assis sur le couvercle et dirige avec les pieds et le guidon. Jusqu’à 25 km/h. Avant les virages serrés, le chariot freine de lui-même, à la descente il recharge la batterie. Pas de bagages sur le couvercle (35 kg au plus, tout dans le bac).",
@@ -70990,6 +70983,41 @@
   "fr": "Raccrocher d’abord.",
   "it": "Prima riagganciare.",
   "rm": "L’emprim fixar puspè.",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Mitfahren und Zugbügel: R2 (RT) = Gas, L2 (LT) = Bremse und dann rückwärts, linker Stick = lenken, Steuerkreuz hoch / runter = Tempo. Mit der Tastatur W / S und A / D.": {
+  "en": "Riding along and pull bar: R2 (RT) = throttle, L2 (LT) = brake and then backwards, left stick = steer, d-pad up / down = speed. On the keyboard W / S and A / D.",
+  "fr": "Monter dessus et barre de traction : R2 (RT) = accélérer, L2 (LT) = freiner puis reculer, stick gauche = diriger, croix haut / bas = vitesse. Au clavier W / S et A / D.",
+  "it": "A bordo e con la barra di traino: R2 (RT) = accelerare, L2 (LT) = frenare e poi indietro, stick sinistro = sterzare, croce su / giù = velocità. Con la tastiera W / S e A / D.",
+  "rm": "Ir cun el e maniglia da trair: R2 (RT) = gas, L2 (LT) = frain e lura enavos, stick sanester = manischar, crusch si / giu = tempo. Cun la tastatura W / S ed A / D.",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Tasten: M (Controller X) = nächste Fahrart, L (B) = Licht, X (Back) = loslassen oder wieder ankuppeln, N (R1 / L1) = am Zugbügel Gehen, Joggen, Inlineskates.": {
+  "en": "Keys: M (controller X) = next way of travelling, L (B) = light, X (Back) = let go or attach again, N (R1 / L1) = at the pull bar walk, jogging, inline skates.",
+  "fr": "Touches : M (manette X) = mode de conduite suivant, L (B) = lumière, X (Back) = lâcher ou raccrocher, N (R1 / L1) = à la barre de traction marcher, jogging, rollers.",
+  "it": "Tasti: M (controller X) = prossimo modo di guida, L (B) = luce, X (Back) = lasciare o riagganciare, N (R1 / L1) = alla barra di traino camminare, jogging, pattini.",
+  "rm": "Tastas: M (controller X) = proxima moda dad ir, L (B) = glisch, X (Back) = laschar ir u fixar puspè, N (R1 / L1) = vi da la maniglia da trair ir, jogging, skates.",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Nächste Fahrart": {
+  "en": "Next way of travelling",
+  "fr": "Mode de conduite suivant",
+  "it": "Prossimo modo di guida",
+  "rm": "Proxima moda dad ir",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Licht aus / automatisch / ein": {
+  "en": "Light off / automatic / on",
+  "fr": "Lumière éteinte / automatique / allumée",
+  "it": "Luce spenta / automatica / accesa",
+  "rm": "Glisch deactivada / automatica / activada",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Loslassen / wieder ankuppeln": {
+  "en": "Let go / attach again",
+  "fr": "Lâcher / raccrocher",
+  "it": "Lasciare / riagganciare",
+  "rm": "Laschar ir / fixar puspè",
   "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
  }
 }

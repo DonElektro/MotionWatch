@@ -8,7 +8,8 @@ extends SceneTree
 ##   4. Zelt: Feststellbremse, Gepäck, aufbauen, abbauen, wieder ankuppeln · Licht · Mast mit Kamerabild, schwenken, neigen
 ##   5. speichern, schliessen, laden: Fahrart, Tempo, Gangart, Licht und Mast wieder da, das Zelt eingepackt
 ##   6. Modellwechsel hin und zurück mit offenem Zelt und beim Mitfahren, mitten im Umbau: kein Körper und kein Fehler bleibt
-##   7. Robi an der Deichsel: Mitfahren abgelehnt · Umkippen gemeldet · alle Texte in 5 Sprachen · Suche
+##   7. Tasten, Controller und /control «set» · alle anderen Modelle: Tasten, Aktionen und Kamera Zahl für Zahl wie vorher (ANDERE)
+##   8. Robi an der Deichsel: Mitfahren abgelehnt · Umkippen gemeldet · alle Texte in 5 Sprachen · Suche
 ##   cd simulator3d && HOME=<test-home> <godot> --headless --fixed-fps 60 --path . -s "$PWD/../werkzeuge/roboter_wagen_labor_test.gd" -- --no-update --no-tour
 ## Ende: «WagenLabor-Test OK» oder «SCRIPT ERROR: WagenLabor-Test: …» (Exit-Code 0 / 1).
 
@@ -16,6 +17,8 @@ const S = preload("res://scripts/roboter_fahrzeug_wagen_seiten.gd")
 const WG = preload("res://scripts/roboter_fahrzeug_wagen.gd")
 const DATEI := "user://roboter_labor.json"
 
+# Modell -> [Zahl der Aktionen, Prüfsumme von Aktionen und Standard-Belegung, Prüfsumme der Knopf-Symbole aller Seiten], gemessen vor dem Umbau
+const ANDERE := { "8": [18, 584789893, 2011662816], "2": [18, 584789893, 1206227574], "k4": [18, 584789893, 3317742703], "kp": [25, 889304735, 4121015106], "robi": [24, 443873875, 2526818532], "q4": [18, 3397766364, 1288842518], "mover": [18, 3397766364, 1288842518] }
 var errs := []
 var n_ok := 0
 var lab
@@ -108,7 +111,7 @@ func _run() -> void:
 	lab = n.roboter
 	lab.control({"do": "open", "variante": "wagen"})
 	await _sek(1.0)
-	for t in [_start, _mitfahren, _buegel, _aufbau, _speichern, _wechsel, _rest]:
+	for t in [_start, _mitfahren, _buegel, _aufbau, _speichern, _wechsel, _tasten, _rest, _andere]:
 		print("== ", t.get_method(), "  ", Time.get_ticks_msec() / 1000, " s")
 		await (t as Callable).call()
 	lab.control({"do": "close"})
@@ -354,3 +357,80 @@ func _rest() -> void:
 			if not tx.has(q) or str(tx[q].get(l, "")) == "":
 				fehlt.append(q + " [" + l + "]")
 	ok("%d Texte in 5 Sprachen" % texte.size(), fehlt.is_empty() and texte.size() > 60, ", ".join(PackedStringArray(fehlt)))
+
+
+func taste(code: int) -> void:
+	for an in [true, false]:
+		var ev := InputEventKey.new()
+		ev.keycode = code
+		ev.pressed = an
+		lab.steu.input(ev)
+
+
+func knopf(i: int) -> void:
+	for an in [true, false]:
+		var ev := InputEventJoypadButton.new()
+		ev.button_index = i
+		ev.pressed = an
+		lab.steu.input(ev)
+
+
+func _tasten() -> void:
+	var m = lab.model
+	lab.control({"do": "stop"})
+	lab.model.set_feststell(false)
+	lab.set_shape("last", 20.0)
+	await _sek(1.5)
+	ok("eigene Aktionen, nichts doppelt belegt", lab.steu.akt_liste.size() == lab.steu.AKTIONEN_FZ.size() - 2 + 3 and lab.steu.doppelt().is_empty(), str(lab.steu.doppelt()))
+	taste(KEY_M)
+	ok("M = nächste Fahrart", await warten(func(): return m.modus == "mitfahren" and not m.fahrt.umbau(), 20.0))
+	var v := float(m.p["v_fahrt"])
+	knopf(JOY_BUTTON_DPAD_UP)
+	ok("Steuerkreuz hoch: 1 km/h schneller, das Gehtempo bleibt", float(m.p["v_fahrt"]) == v + 1.0 and float(m.p["tempo_max"]) == 1.1)
+	taste(KEY_L)
+	ok("L = Licht", m.aufbau.licht.modus == "ein")
+	var h: String = m.lenkung
+	taste(KEY_N)
+	ok("N beim Mitfahren: die Hilfe-Stufe bleibt", m.lenkung == h)
+	taste(KEY_X)
+	ok("X = loslassen", not m.angekuppelt)
+	taste(KEY_X)
+	ok("X nochmals = wieder festhalten", m.angekuppelt)
+	knopf(JOY_BUTTON_X)
+	ok("Controller X = nächste Fahrart (Zugbügel)", await warten(func(): return m.modus == "buegel" and not m.fahrt.umbau(), 20.0))
+	lab.set_shape("gangart", 0.0)
+	taste(KEY_N)
+	ok("N am Zugbügel: Joggen", m.fahrt.buegel.gangart == "joggen" and m.lenkung == h)
+	var r: Dictionary = lab.control({"do": "set", "id": "fahrart", "value": "ziehen"})
+	ok("/control «set» fahrart", r["ok"] == true and await warten(func(): return m.fahrt == null, 20.0))
+	r = lab.control({"do": "set", "id": "zelt", "value": 1})
+	ok("/control «set» zelt: abgelehnt mit Grund", r["ok"] == false and str(r["error"]).contains("Feststellbremse"), str(r["error"]))
+	taste(KEY_N)
+	ok("N an der Deichsel: Hilfe-Stufe wie bisher", m.lenkung != h)
+	knopf(JOY_BUTTON_DPAD_UP)
+	ok("Steuerkreuz an der Deichsel: Gehtempo + 0,1 m/s", is_equal_approx(float(m.p["tempo_max"]), 1.2))
+	var b: Button = w("modus_mitfahren")
+	ok("Knöpfe mit gezeichneter Skizze", b.icon != null and w("zelt").icon != null and w("gangart_skates").icon != null)
+
+
+func _andere() -> void:
+	"""die anderen Modelle: gleich wie vor dem Umbau"""
+	var alle := {}
+	for v in ["8", "2", "k4", "kp", "robi", "q4", "mover"]:
+		lab.control({"do": "open", "variante": v})
+		await _sek(0.4)
+		var kn: Array = lab.sym_knoepfe().map(func(b): return str(b.get_meta("sym")) + ("1" if b.icon != null else "0"))
+		alle[v] = [lab.steu.akt_liste.size(), hash(JSON.stringify([lab.steu.akt_liste, lab.steu.std_prof(), lab.steu.datei])), hash(kn)]
+	if "--messen" in OS.get_cmdline_user_args():
+		print("MESSEN ", alle)
+		return
+	for v in alle:
+		ok("%s: Aktionen, Belegung und Symbole unverändert" % v, ANDERE.get(v) == alle[v], "%s / %s" % [ANDERE.get(v), alle[v]])
+	lab.control({"do": "open", "variante": "q4"})
+	await _sek(0.4)
+	var r: Dictionary = lab.control({"do": "set", "id": "licht", "value": "ein"})
+	ok("Quad: /control «set» gibt es weiterhin nicht", r["ok"] == false and r["error"] == "not for vehicles")
+	taste(KEY_M)
+	taste(KEY_L)
+	taste(KEY_X)
+	ok("Quad: M, L und X tun nichts", lab.steu.akt_liste == lab.steu.AKTIONEN_FZ and not lab.steu.AKTIONEN_FZ.any(func(a): return a[0].begins_with("w_")))

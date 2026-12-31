@@ -53,7 +53,8 @@ const ANLEITUNG_W := [
 	"Kippen: der Wagen ist nur 60 cm breit. Quer an einem steilen Hang (ab etwa 20°) kippt er mit hohem Gepäck um – die Kipp-Reserve in den Fahrdaten warnt vorher.",
 	"Controller: linker Stick = abbiegen, R2 (RT) = gehen, L2 (LT) = anhalten und dann rückwärts, Steuerkreuz hoch / runter = Gehtempo, R1 / L1 (RB / LB) = Hilfe-Stufe.",
 	"Wer zieht: die Figur geht immer genau, wie du steuerst. Robi hält sich beim Ziehen selbst im Gleichgewicht, die Deichsel zieht und schiebt wirklich an ihm. Stürzt er oder lässt er los, bremst der Wagen sanft. Er steht auf und geht mit «Wieder ankuppeln» zur Deichsel zurück.",
-	"Mitfahren und Zugbügel: R2 (RT) = Gas, L2 (LT) = Bremse und dann rückwärts, linker Stick = lenken. Mit der Tastatur W / S und A / D.",
+	"Mitfahren und Zugbügel: R2 (RT) = Gas, L2 (LT) = Bremse und dann rückwärts, linker Stick = lenken, Steuerkreuz hoch / runter = Tempo. Mit der Tastatur W / S und A / D.",
+	"Tasten: M (Controller X) = nächste Fahrart, L (B) = Licht, X (Back) = loslassen oder wieder ankuppeln, N (R1 / L1) = am Zugbügel Gehen, Joggen, Inlineskates.",
 	"Akku: die Verluste in Motor, Regler, Akku und Elektronik sind mitgerechnet. Die Hochrechnung zeigt, für wie viele Höhenmeter ein voller Akku reicht.",
 ]
 
@@ -389,6 +390,77 @@ func _akku(pg: VBoxContainer) -> void:
 	w["akku"] = _zeile(pg)
 	w["prognose"] = _zeile(pg)
 	lab._button(pg, T.t("Zähler auf null"), func(): lab.model.zaehler_null())
+
+
+# ---- Tasten, Controller (roboter_steuerung.gd) und /control «set» ------------------------------------------------------------------
+func befehl(id: String, wert) -> String:
+	"""dasselbe wie die Bedienelemente; -> "" oder der Grund, warum nicht"""
+	var m = lab.model
+	match id:
+		"fahrart":
+			var name := str(wert)
+			if not name in WG.MODI.map(func(x): return x[0]):
+				return "Diesen Modus gibt es nicht."
+			modus_waehlen(name)
+			return "" if m.modus == name else m.modus_frei(name)
+		"gangart":
+			if not m.set_gangart(str(wert)):
+				return m.aufbau.GRUENDE["unbekannt"]
+		"tempo":
+			lab.set_shape(_tempo_k(), float(wert))
+		_:
+			if not m.aufbau.setze(id, wert):
+				return m.aufbau.grund()
+	lab.mark_dirty()
+	auffrischen()
+	return ""
+
+
+func _tempo_k() -> String:
+	"""der Regler, der bei dieser Fahrart das Höchsttempo gibt"""
+	var m = lab.model
+	return "tempo_max" if m.modus == "ziehen" else "v_fahrt" if m.modus == "mitfahren" else "v_" + str(m.gangarten()[int(roundf(float(m.p["gangart"])))][0])
+
+
+func aktion(akt: String) -> void:
+	var m = lab.model
+	match akt:
+		"w_fahrart":
+			var ids := WG.MODI.map(func(x): return x[0])
+			var id: String = ids[posmod(ids.find(m.modus) + 1, ids.size())]
+			modus_waehlen(id)
+			var g: String = "" if m.modus == id else m.modus_frei(id)
+			lab.steu.schild(T.t(g) if g != "" else T.t(m.modus_info()["name"]))
+		"w_licht":
+			var i := posmod(int(roundf(float(m.p["licht"]))) + 1, LICHT_W.size())
+			lab.set_shape("licht", float(i))
+			lab.steu.schild(T.t("Licht") + ": " + T.t(LICHT_W[i][1]))
+		"w_los":
+			lab.wagen_loslassen(m.angekuppelt)
+	auffrischen()
+
+
+func tempo_stufe(d: int) -> bool:
+	"""Mitfahren, Zugbügel: 1 km/h schneller / langsamer; false = an der Deichsel (Gehtempo wie bisher)"""
+	var k := _tempo_k()
+	if k == "tempo_max":
+		return false
+	lab.set_shape(k, roundf(float(lab.model.p[k])) + d)
+	lab.steu.schild(T.t("Tempo") + " %d km/h" % int(lab.model.p[k]))
+	return true
+
+
+func gang_wechseln(d: int) -> bool:
+	"""am Zugbügel Gehen / Joggen / Inlineskates; beim Mitfahren nichts; false = an der Deichsel (Hilfe-Stufe wie bisher)"""
+	var m = lab.model
+	if m.modus == "ziehen":
+		return false
+	if m.modus == "buegel":
+		var i := posmod(int(roundf(float(m.p["gangart"]))) + d, m.gangarten().size())
+		lab.set_shape("gangart", float(i))
+		lab.steu.schild(T.t(m.gangarten()[i][1]))
+		auffrischen()
+	return true
 
 
 # ---- Texte ---------------------------------------------------------------------------------------------------------------
