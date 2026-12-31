@@ -1938,7 +1938,7 @@ class App:
             dict(id="photo", ic="⊡", lb=tr("Photo"), tip=tr("Photo into the recordings"), on=lambda: False,
                  go=lambda: quick_photo(self.watch.frame_out), flash=True),
             dict(id="pano", ic="◠", lb=tr("Panorama"), tip=tr("Panorama / 360° photo: the head turns round step by step and joins the pictures"),
-                 on=lambda: bool(PNR["busy"]), ok=lambda: bool(_pnr_has_head()), go=lambda: pnr_window_go(self)),   # 5.10.0 (639zzzzzzzzzzzzzf)
+                 on=lambda: bool(PNR["busy"]) if "PNR" in globals() else False, ok=lambda: "_pnr_has_head" in globals() and bool(_pnr_has_head()), go=lambda: pnr_window_go(self)),   # 5.10.0 (639zzzzzzzzzzzzzf)
             dict(id="games", ic="♣", lb=tr("Games"), tip=tr("All games for the phones: game corner, game collection and the simulator game - one QR code"),
                  on=party_on, go=self._games_toggle)]                # 2.98.7
         for i, r in enumerate(RELAYS):
