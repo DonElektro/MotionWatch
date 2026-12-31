@@ -400,6 +400,7 @@ def teil_b(datei, tmp, browser, bilder):
                     rows = pg.locator("#pkpanel .pk-grp[data-g=maps] .pk-row").count()
                     t2 = pg.inner_text("#pkpanel .pk-grp[data-g=maps]")
                     ok(rows >= 6 and "Offline-Karte Schweiz" in t2 and "1.3 GB" in t2 and "⬜" in t2, "%s: Karten aufgeklappt, %d Pakete mit Grösse und Stand" % (name, rows))
+                    pg.click("#ms-back"); pg.wait_for_timeout(300)          # moveeye-9: jede Gruppe ist eine eigene Seite, «‹ Zurück» führt zur Karte Pakete
                     pg.click("#pkpanel .pk-grp[data-g=ai] > summary"); pg.wait_for_timeout(300)
                     ki = pg.evaluate("""() => ['ki_personen', 'ki_eigen', 'bioclip'].map(i => { const r = document.querySelector('#pkpanel .pk-row[data-id=' + i + ']');
                                         return r ? [r.querySelector('input').checked, r.innerText] : null; })""")
@@ -407,6 +408,7 @@ def teil_b(datei, tmp, browser, bilder):
                        and "schaltet nach dem Laden die KI-Erkennung ein" in ki[1][1], "%s: KI-Modelle nicht angehakt, mit Hinweis" % name)
                     pg.locator("#pkpanel .pk-grp[data-g=ai]").scroll_into_view_if_needed()
                     png = os.path.join(bilder, "pakete_%s_ki.png" % name); pg.screenshot(path=png); to_jpg(png)
+                    pg.click("#ms-back"); pg.wait_for_timeout(300)
                     pg.locator("#pkpanel .pk-grp[data-g=maps]").scroll_into_view_if_needed()
                     png = os.path.join(bilder, "pakete_%s_karten.png" % name); pg.screenshot(path=png); to_jpg(png)
                     msgs.clear()
