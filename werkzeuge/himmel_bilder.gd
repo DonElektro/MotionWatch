@@ -94,6 +94,9 @@ func _mittel(im: Image, y0: float, y1: float) -> Vector3:
 
 
 func _bild(n := 4) -> Image:
+	for l in root.find_children("*", "SpotLight3D", true, false):      # Scheinwerfer mit Stärke 0: Fehler der Software-Grafik (haeuser-1)
+		if (l as SpotLight3D).light_energy <= 0.0:
+			(l as SpotLight3D).visible = false
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	for i in range(n):
 		await RenderingServer.frame_post_draw

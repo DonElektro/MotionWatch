@@ -80,7 +80,7 @@ vec4 reihe(float ang, float y, float tb, float gr, float art, float da, float k,
 		u += u < -1.5707963 ? 6.2831853 : 0.0;
 		float x = (u + weg * tb / 1200.0) / (gr * 4.0) + k * 0.37 + float(i) * 0.53;
 		float yb = y - tb * (1.0 + 0.1 * sin(x * 1.9 + k * 2.3) + 0.03 * sin(x * 8.7));
-		float v = 0.08 + yb / (art > 1.5 ? gr * 1.55 : gr);          // Türme: hoch statt breit
+		float v = 0.08 + yb / (art > 1.5 ? gr * 0.79 : gr);
 		if (v < 0.03 || v > 0.95) {
 			continue;
 		}
@@ -207,13 +207,13 @@ void fragment() {
 				float band = 1.0 - smoothstep(0.25, 0.8, y + 0.12 * (t2.g - 0.5));
 				dc = mix(dc, dunstfarbe * vec3(0.92, 0.98, 1.05), band * 0.85 * tuerme);
 				if (y < 0.9) {
-					vec4 r = reihe(ang, y, 0.09, 0.52, 2.0, 0.85, 5.0, rho, L);
+					vec4 r = reihe(ang, y, 0.07, 1.2, 2.0, 1.3, 5.0, rho, L);
 					if (r.a > 0.003) {
 						vec3 rc = r.rgb / r.a;
 						float hoch = smoothstep(0.1, 0.55, y);
 						float lum = dot(rc, vec3(0.3, 0.5, 0.2));
-						rc = mix(vec3(lum), rc, 0.6) * mix(0.4, 0.9, hoch) + blitz * vec3(0.7, 0.75, 1.0) * (0.3 + lum);
-						dc = mix(dc, rc, r.a * 0.97 * tuerme);
+						rc = mix(vec3(lum), rc, 0.6) * mix(0.34, 0.86, hoch) + blitz * vec3(0.7, 0.75, 1.0) * (0.3 + lum);
+						dc = mix(dc, rc, r.a * 0.94 * tuerme * smoothstep(0.1, 0.3, y));
 					}
 				}
 			}

@@ -233,19 +233,21 @@ func _werte() -> void:
 	var hl := (top * 0.75 + hor * 0.4) * (0.25 + 0.75 * day) + Color(0.012, 0.015, 0.024) + Color(0.03, 0.035, 0.045) * mond
 	var bl := (Color(0.42, 0.43, 0.45) * day + hor * 0.25) * (1.0 - 0.2 * cl) + Color(0.006, 0.007, 0.01)
 	mat.set_shader_parameter("sonne_licht", sl)
+	var blau := smoothstep(-13.0, -5.0, el) * (1.0 - smoothstep(-4.0, 0.0, el)) * klar * (1.0 - cl * 0.5)
+	hl += Color(0.07, 0.1, 0.19) * blau                  # blaue Stunde: Wolken blaugrau
 	mat.set_shader_parameter("himmel_licht", hl)
 	mat.set_shader_parameter("boden_licht", bl)
 	# Abendrot / Morgenrot auf den Unterseiten: am stärksten bei Sonne -2° … 3°, keines bei Regen, Schnee, Nebel, dichter Decke
 	abendrot = smoothstep(-6.5, -1.5, el) * (1.0 - smoothstep(2.0, 9.0, el)) * klar * (1.0 - cl * 0.6)
 	var ton := Color(1.0, 0.42, 0.34).lerp(Color(1.0, 0.5, 0.2), smoothstep(-2.0, 4.0, el))
-	ton = Color(0.42, 0.24, 0.4).lerp(ton, smoothstep(-5.5, -2.0, el))
+	ton = Color(0.15, 0.2, 0.38).lerp(ton, smoothstep(-4.6, -2.0, el))
 	mat.set_shader_parameter("glut", ton * abendrot)
 	mat.set_shader_parameter("rot", abendrot)
 	mat.set_shader_parameter("leicht", Natur.stufe(main) == 0)
 	# am Tag im Mittel so hell wie der alte Himmel (gemessen mit himmel_bilder.gd --vergleich)
 	var gleich: float = ({"clear": 0.82, "cloudy": 0.92} if Natur.stufe(main) == 0 else {"clear": 0.85}).get(w, 1.0)
 	mat.set_shader_parameter("ausgleich", lerpf(1.0, gleich, smoothstep(5.0, 15.0, el)))
-	mat.set_shader_parameter("blau", smoothstep(-13.0, -5.0, el) * (1.0 - smoothstep(-4.0, 0.0, el)) * klar * (1.0 - cl * 0.5))
+	mat.set_shader_parameter("blau", blau)
 	mat.set_shader_parameter("dunst", 0.45 if klar > 0.0 else 0.2)
 	mat.set_shader_parameter("nebel_farbe", main.env.fog_light_color)
 	mat.set_shader_parameter("nebel_k", clampf(main.env.fog_sky_affect, 0.0, 1.0) if main.env.fog_enabled else 0.0)

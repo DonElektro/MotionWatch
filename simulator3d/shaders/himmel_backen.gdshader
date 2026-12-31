@@ -54,16 +54,16 @@ float ballen(vec3 p, vec3 per) {
 // ---- von der Seite: x 0 … 4 (nahtlos), y 0 … 1, z Tiefe: jede Wolke ist ein Haufen aus Kugeln, unten flach abgeschnitten ----
 float huelle(vec3 p, int art) {
 	float best = -1.0;
-	int n = art == 0 ? 7 : (art == 1 ? 6 : 3);
-	int m = art == 2 ? 16 : (art == 1 ? 13 : 10);
+	int n = art == 0 ? 7 : (art == 1 ? 6 : 2);
+	int m = art == 2 ? 24 : (art == 1 ? 13 : 10);
 	for (int k = 0; k < n; k++) {
 		vec3 r = h33(vec3(float(k) * 3.0 + 1.0, float(art) * 7.0 + 2.0, 5.0));
 		float fk = (float(k) + 0.5 + (r.x - 0.5) * 0.7) / float(n) * 4.0;
 		float dx = p.x - fk;
 		dx -= 4.0 * floor(dx / 4.0 + 0.5);
-		float w = art == 0 ? mix(0.13, 0.34, r.y) : (art == 1 ? mix(0.4, 0.62, r.y) : mix(0.3, 0.42, r.y));
-		float h = art == 0 ? w * mix(0.85, 1.3, r.z) + 0.05 : (art == 1 ? mix(0.32, 0.6, r.z) : mix(0.5, 0.74, r.z));
-		if (abs(dx) > w * 2.0 + 0.1) {
+		float w = art == 0 ? mix(0.13, 0.34, r.y) : (art == 1 ? mix(0.4, 0.62, r.y) : (k == 0 ? 0.25 : 0.2));
+		float h = art == 0 ? w * mix(0.85, 1.3, r.z) + 0.05 : (art == 1 ? mix(0.32, 0.6, r.z) : (k == 0 ? 0.74 : 0.52));
+		if (abs(dx) > w * (art == 2 ? 3.2 : 2.0) + 0.1) {
 			continue;
 		}
 		for (int j = 0; j < m; j++) {
@@ -73,8 +73,10 @@ float huelle(vec3 p, int art) {
 			float ra;
 			if (art == 2) {
 				// Turm: Kugeln übereinander, unten breit, in der Mitte schlank, oben der Amboss
-				c = vec3((q.x - 0.5) * w * mix(2.3, 1.5, smoothstep(0.0, 0.9, fj)), pow(fj, 1.1) * h * 0.95, (q.z - 0.5) * 0.36);
-				ra = w * mix(0.56, 0.6, smoothstep(0.0, 0.6, fj)) * mix(0.85, 1.15, q.y);
+				// (unten breiter Fuss, der im Dunst verschwindet; nach oben schmaler, ohne Taille)
+				float v = pow(fj, 1.15);
+				c = vec3((fract(float(j) * 0.618 + q.x * 0.25) - 0.5) * w * mix(3.4, 1.7, smoothstep(0.0, 0.8, v)), v * h * 0.93, (q.z - 0.5) * 0.3);
+				ra = w * mix(0.78, 0.72, v) * mix(0.8, 1.15, q.y);
 			} else {
 				float ax = (fj * 2.0 - 1.0) + (q.x - 0.5) * 0.4;
 				float mitte = 1.0 - ax * ax * 0.85;
@@ -84,9 +86,10 @@ float huelle(vec3 p, int art) {
 			best = max(best, ra - length(vec3(dx, p.y, p.z) - c));
 		}
 		if (art == 2) {
-			// Amboss: flache, breite Linse mit ausgefranstem Rand
-			vec3 e = vec3((dx - 0.45 * w) / (w * 1.55), (p.y - h * 1.02) / mix(0.15, 0.08, clamp(abs(dx) / w, 0.0, 1.0)), p.z / 0.55);
-			best = max(best, (1.0 - length(e)) * 0.16);
+			// Amboss: läuft nach beiden Seiten dünn aus (mit dem Höhenwind etwas weiter nach rechts)
+			float ex = (dx - 0.25 * w) / (w * 2.7);
+			float ey = (p.y - h * 0.93) / mix(0.24, 0.05, smoothstep(0.05, 0.85, abs(ex)));
+			best = max(best, (1.0 - length(vec3(ex, ey, p.z / 0.5))) * 0.13);
 		}
 	}
 	return best;
@@ -110,7 +113,7 @@ float dichte_s(vec3 p, int art, bool fein) {
 	} else {
 		b += 0.2;
 	}
-	return clamp((r - (0.8 - b) * amp) * 15.0, 0.0, 1.0);
+	return clamp((r - (0.8 - b) * amp) * (art == 2 ? mix(12.0, 6.0, smoothstep(0.3, 0.55, q.y)) : 15.0), 0.0, 1.0);
 }
 
 // ---- von unten: x / z 0 … 1 (nahtlos), y Höhe ----
