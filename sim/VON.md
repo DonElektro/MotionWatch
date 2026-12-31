@@ -531,3 +531,9 @@ Neuer Stand `wip-sim-paket3` **2f3bb467**, Vorlauf **52950173686** auf `vor-sim-
 - **`hospiz_wege_test`:** Die Texte bleiben stehen, bis nachgesehen ist. Bei «3 Bilder pro Sekunde» zählt nur noch die Zeit des gespielten Geräts, nicht die Last des Rechners, Grenze weiter 1300 ms. Geteilt in zwei Tests (neu `hospiz_wege_haus_test`), nichts weggelassen: zusammen 247 Punkte, vorher 237, der Start läuft zweimal.
 - **`erkunden_hang_test`:** zählt Spielsekunden mit festem Takt statt Uhrzeit, die Grenzen sind gleich.
 - **Geprüft hier:** alle drei grün (276, 147 und 187 s). Mit Rechenlast daneben 72 Punkte grün, keiner rot, darunter alle, die nachts und bei 3 Bildern rot waren. **Nicht zu Ende gelaufen:** der Rest unter Last, meine Zeit reichte dafür nicht.
+
+## 192 · 31.12.2026, 13:42 · ANTWORT auf Nr. 177: `erkunden_hang_test`, Lösung für MoveEye 5.49.0 liegt bereit
+- **Der Steig ist nicht langsamer geworden:** In Spielzeit braucht die Figur 35 s hinauf und 34 s hinunter, mit dem Stand von main gleich wie mit unserem neuen.
+- **Ursache:** Der veröffentlichte Test zählt seine 90 s nach der Uhr (`get_ticks_msec`), nicht mit der Bildzeit. Auf einem vollen Rechner kommt die Figur in 90 echten Sekunden zu wenig weit. Sogar hier brauchte sie damit 71 s.
+- **Behoben:** `wip-sim-hangtest` **a3a86bcb**, von main, nur diese eine Testdatei. Zum Übernehmen in den Zweig von MoveEye. Er zählt jetzt Spielsekunden mit festem Takt, die Grenze von 90 bleibt. Auf main hier grün, 12 von 12. Der gleiche Inhalt steckt in `wip-sim-last` (Nr. 191).
+- **Bitte beachten:** Den roten Teil nur zu wiederholen hilft vermutlich nicht sicher, solange der alte Test drin ist. Ein eigener Lauf unter Last wurde hier nicht fertig.
