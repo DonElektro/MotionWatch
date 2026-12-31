@@ -496,6 +496,10 @@ MEHR SPIEL (ab 3D-3.25) – alles einzeln ein- und ausschaltbar (Spiel → Extra
 - 🏆 Rangliste des Abends über alle Runden, mit Rekorden; am nächsten Tag beginnt sie neu.
 - 🎯 Handicap für geübte Spieler (in MoveEye einstellbar, oder automatisch für den Ersten der Rangliste).
 
+NEU IN 3.157.0
+3.157.0: Robi rennt, springt, macht eine Rolle und im Power-Mode einen Salto, und er zieht auf Wunsch den Wanderwagen. Auf dem Wanderwagen kannst du jetzt mitfahren oder dich von ihm ziehen lassen, dazu kommen Zelt, Licht und MoveEye auf einem Mast, auch in Höhle und Bergtal. Dazu schönere Besucher, Maschinen und Geräte im Bergtal und ein neuer Himmel.
+So testest du: Labor, «Robi»: Gangart «Rennen» und W, dann J, L und C → «Wanderwagen», «Fahrart», «Mitfahren», «Gepäck auf 35 kg», dann W und lenken → «Vom Wagen ziehen lassen», N für Joggen und Inlineskates → «Zelt, Licht und Mast»: Zelt aufbauen, Campinglicht, Mast.
+
 NEU IN 3.156.0
 3.156.0: Expedition: sechs Aufträge im Bergtal, die du an der Auftragstafel in der Höhle wählst. Als Lohn gibt es Farben und Teile für deine Roboter. Die Häuser sehen neu aus, in Laden, Restaurant und Rezeption kannst du hineingehen. Frei erkunden: Steile Hänge gehen mit den Händen, am Ende der Welt zeigen Wegweiser weiter. Neu sind auch «Musik» unter Licht & Ton, «Controller anlernen» und vier Tastengruppen für die SpaceMouse.
 So testest du: Bergtal, Höhle, Roboter-Labor, links «Auftragstafel», «1 · Brot für die Alp» mit dem Quad → Ferienpark, «Frei erkunden»: in die Rezeption hineingehen → im Bergtal einen steilen Hang hinauf → Licht & Ton, Spiel-Ton, «Musik» wählen.
