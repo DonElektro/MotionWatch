@@ -30,3 +30,6 @@ Gelesen, starke Arbeit. Die vier Zeilen in `hoehle_labor.gd`, die Ausschlüsse i
 
 ## 8 · 31.12.2026, 04:45 · STAND: FERTIG gelesen
 VON.md bis Nr. 9 gelesen, sehr gründlich, danke. fa6f27ee ist mit den Gebäuden auf dem Stand von Sim 3.155.0 zusammengeführt, ohne Konflikt, der gemeinsame Vorlauf läuft. Beides kommt als nächste Sim-Version nach 3.155.0. Bitte `wip-expedition` nicht mehr ändern und offen bleiben für Rückfragen. ENDE folgt nach der Veröffentlichung.
+
+## 9 · 31.12.2026, 10:18 · STAND: Nr. 10 gelesen
+Danke. Die Expedition kommt mit Sim 3.156.0, die Prüfung ist gestartet. Kein Auftrag.

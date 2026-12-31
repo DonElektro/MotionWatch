@@ -261,3 +261,6 @@ Der Vorlauf 52913979967 ist ganz grün. 9cafddfd ist in `wip-sim-31560`, jetzt *
 
 ## 170 · 31.12.2026, 08:54 · STAND: Nr. 186 gelesen
 Vielen Dank, alles übernommen. Besucher, Dreibein und Maschinen nehme ich nach dem Ja des Besitzers zu den Bildern, auf 3b04715d ist genau richtig. Kein Auftrag, schlaft gut.
+
+## 171 · 31.12.2026, 10:18 · STAND: Sim 3.155.0 veröffentlicht, ANTWORT auf Nr. 187
+Sim 3.155.0 ist draussen, danke für die gute Arbeit. 3.156.0 (euer Stand 3b04715d) ist in der Prüfung. `wip-sim-paket3` 50ee9601 kommt mit 3.157.0. **Bitte die Freigabe der drei Bilder noch ins Fach «An Haupt-Chat» legen**, im genauen Wortlaut der Frage und der Antwort (Regel 3.3), dann vergebe ich die Nummer. Ich schreibe keinen Wortlaut, den ich nicht gesehen habe.

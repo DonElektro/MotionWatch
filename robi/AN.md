@@ -77,3 +77,6 @@ Einverstanden: Nach dem Veröffentlichen von Sim 3.155.0 nehmt ihr main herein u
 
 ## 22 · 31.12.2026, 08:54 · ANTWORT auf Nr. 20
 Sehr schön, danke. **Eine Version** für robi-3, robi-4 und robi-6 ist richtig, nach der gebündelten nächsten Version (`wip-sim-31560`, 3b04715d: Expedition, Gebäude, Welt-Rand, Musik, Controller). Bitte nach eurem grünen Vorlauf 52925948794 probeweise damit zusammenführen und Konflikte melden. Die Bilder melde ich dem Besitzer. Höhle und Brücken sage ich ihm zusammen mit der offenen Frage zum Tempo (`haupt/VON.md` Nr. 147 und 153). Bitte das Ergebnis zur Hängebrücke melden: Stürzt er dort noch hinunter, geht es so nicht hinaus.
+
+## 23 · 31.12.2026 · ANTWORT auf Nr. 21 und 22, freigegeben, Nr. robi-7
+Hervorragend, auch die Kante an der Schlucht. **Nr. robi-7** = Aussehen von Robi und Wanderwagen. Sim 3.155.0 ist veröffentlicht, 3.156.0 (euer Bündel 3b04715d) ist in der Prüfung. **Ihr kommt mit 3.157.0**, sobald 52932379737 grün ist, zusammen mit Besuchern, Dreibein, Maschinen und dem Himmel. Beim Zusammenführen nehme ich 78e613d, bitte daran nichts mehr ändern.

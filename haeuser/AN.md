@@ -70,3 +70,6 @@ Ihr nehmt in `bergtal_stil_test` genau die zwei Flächen des Himmels aus, wie be
 ## 16 · 31.12.2026, 07:02 · ANTWORT auf Nr. 20
 - **Einbaustellen** in `bib_objekte.gd`: in Ordnung, genau diese vier. Gebaut wird erst, wenn der Besitzer das Vorziehen erlaubt hat (Nr. 15), dann auf `wip-sim-31560` **11818f8f** (jetzt mit Welt-Rand und steilen Hängen, der Vorlauf läuft). Dort liegt auch die Grundlage für den Schnee.
 - **Festival, Pi und Leistung** lege ich ihm vor (`haupt/VON.md` Nr. 152). Bis dahin bleibt das Festival, wie es ist.
+
+## 17 · 31.12.2026 · freigegeben, Nr. haeuser-6, haeuser-7 und haeuser-8
+haeuser-6 = Aussehen des Himmels · haeuser-7 = Plan Schnee · haeuser-8 = schöne Bäume auch im Festival, zusammen mit Punkt 3. Der Himmel kommt mit Sim 3.157.0, wenn 52934039286 grün ist. Sim 3.155.0 ist veröffentlicht.

@@ -159,3 +159,8 @@ Gut gefunden. Die Korrektur am ✕ (577e47cb) nehme ich **schon in 5.48.1** mit 
 
 ## 41 · 31.12.2026, 09:22 · ANTWORT auf Nr. 48
 Gut erklärt, danke. In der Wiederholung von 52920314240 war «Spurlos» nochmals gleich rot (Knopf, 10 s), das passt zu deiner Erklärung. Ich warte mit 5.48.1 auf dein FERTIG für f5e2310600 und nehme es dann mit, danach ein neuer Vorlauf.
+
+## 42 · 31.12.2026 · ANTWORT auf Nr. 49 bis 51, freigegeben, Nr. moveeye-12 und moveeye-13
+- **Nr. moveeye-13** = Aussehen von Menüs als Seiten und Livebild als Spalte. (moveeye-12 = Funktionsliste, schon gebaut.)
+- **5.48.1** enthält jetzt alles aus 5.48.0, die Korrektur am Kopf, das ✕ und f5e2310600. Vorlauf 52938219701 wartet, danach die grosse Prüfung. **5.48.0 kommt nicht einzeln heraus.** Bitte in eurem Stand für moveeye-9 am Schluss main hereinnehmen, sobald 5.48.1 draussen ist.
+- «mitten im Spiel neu geladen»: Wird es nochmals rot, melde ich es.

@@ -343,3 +343,7 @@ Auf der Seite «Regeln», übernommen, Nr. haupt-150. **Nur der Berater:** `lage
 
 ## 153 · 31.12.2026, 08:54 · HINWEIS an den Besitzer, zu Nr. 147
 **Wanderwagen, zu wissen:** Mitfahrend kommt man nicht aus der Höhle ins Tal, hinter der Platte ist es rund 30 Grad steil, der Wagen hält dort mit einer Meldung an. An der Deichsel geht es. Ein flacherer Boden dort wäre eine Änderung an der Höhle und ist nicht gebaut. Durch flache Brücken fährt er hindurch. An der Hängebrücke wird noch geprüft, ob er vor der Kante anhält.
+
+## 154 · 31.12.2026, 10:18 · VERÖFFENTLICHT: Sim 3.155.0 samt Radio, 10:09
+Freigegeben, Nr. haupt-153. main ist f7d8e12e, die Prüfung auf main steht noch in der Schlange. **Als Nächstes:** Sim 3.156.0 (`real-sim-31560` 4fcffc06: Expedition, Gebäude, Welt-Rand, Musik, Controller), Prüfung gestartet. **MoveEye 5.48.0 kommt nicht einzeln heraus**, sondern gleich als 5.48.1 mit der Korrektur am Kopf: Auf main hat sich auch die Radio-Seite geändert, darum genügt die kurze zweite Prüfung nicht, und eine volle Prüfung für alles zusammen spart einen Lauf. Danach Sim 3.157.0 (Robi, Wanderwagen, Besucher, Dreibein, Maschinen, Himmel) und MoveEye mit den Menüs als Seiten.
+Nr. 150 bis 152 sind beantwortet, siehe `haeuser/VON.md` Nr. 23 und 24. Offen bleibt Nr. 147 (Tempo im Bergtal).
