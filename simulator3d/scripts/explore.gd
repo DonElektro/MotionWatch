@@ -22,6 +22,7 @@ extends Control
 ## bleibt beim Mover auf C), der Knopf «Tempo» stellt das Rennen der Figur (1,8 … 40 m/s, nur mit «Schnelllauf» im Entwickler-Bereich).
 
 const Pads = preload("res://scripts/pads.gd")   # die eine Controller-Liste, ohne SpaceMouse
+const SmSpiel = preload("res://scripts/spacemouse_spiel.gd")   # Hinweise mit den Tasten der SpaceMouse (Nr. sim-76)
 const T = preload("res://scripts/i18n.gd")
 const Person = preload("res://scripts/explore_person.gd")
 const Sym = preload("res://scripts/symbole.gd")
@@ -1089,6 +1090,8 @@ func _blocked(a: Vector3, b: Vector3) -> bool:
 
 
 func _help() -> String:
+	if Pads.maus_vorn and person_on() and not person.hund_steuert():
+		return SmSpiel.hilfe("frei")
 	if device == "pad" and person != null and person.get("tasten") != null and person.tasten.ps5():
 		if person_on():                                  # 29.11.2026 PS5-Standard: die Hilfe aus der Belegung (✕ ○ □ △ bei PS)
 			return person.tasten.pad_hilfe()

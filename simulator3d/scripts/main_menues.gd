@@ -829,6 +829,9 @@ func _build_view_bar(layer: CanvasLayer, th: Theme) -> void:
 	main.padmap = preload("res://scripts/padmap.gd").new()         # 3D-4.13: ONE controller mapping (window, explore, game, MoveEye)
 	main.padmap.main = main
 	main.add_child(main.padmap)
+	main.padlernen = preload("res://scripts/pad_lernen.gd").new()   # Nr. sim-71: «Controller anlernen»
+	main.padlernen.main = main
+	main.add_child(main.padlernen)
 	main.padhud = preload("res://scripts/padhud.gd").new()         # 3D-4.13: chips, direction, focus ring of the controller
 	main.padhud.main = main
 	main.padhud.pm = main.padmap

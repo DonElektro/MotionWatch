@@ -98,7 +98,7 @@
     "host": "Rechnername -> 300 Simulatoren im Netz",
     "cameras": "Kameras mit Bildwinkel -> 290, 318, 163",
     "thermal": "Waermebild -> 230, 318",
-    "view": "Simulator-Fenster als Bild (nur 3D) -> 340, 290 (sim_files nur an den Python-Simulator)",
+    "view": "Simulator-Fenster als Bild (nur 3D); fps = hoechstens so viele Bilder pro Sekunde mit /view.jpg?fps= (25, Lite 4) -> 340, 290 (sim_files nur an den Python-Simulator), 639zt",
     "sensors": "Sensoren der Szene (auch «PIR Geraet» AS312 vorne am Gehaeuse, pir.gd: active true / false) -> 350 hello (Zusatz-Sensoren)",
     "helper": "KI-Helfer auf diesem PC -> 180",
     "features": "was der Simulator kann (P1 ui_gemeinsam: \"menu1\" = Gruppen-IDs sys / extras, Teil Kinder-Modus; aeltere senden es nicht) -> 639p sim_features, Seite Simulator 470"

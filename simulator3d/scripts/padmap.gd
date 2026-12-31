@@ -384,7 +384,12 @@ func _process(dt: float) -> void:
 			if s[k] and not bool(p.get(k, false)):
 				_down_t[key] = t
 				_long_done[key] = false
-			if s[k] and not bool(_long_done.get(key, false)) and t - float(_down_t.get(key, t)) >= float(MAP.get("long", {}).get(k, 1000)) / 1000.0:
+			var lang: float = float(MAP.get("long", {}).get(k, 1000)) / 1000.0
+			var fertig = null
+			if k == "start" and d != WEB:
+				lang = Pads.menu_lang(d, lang)                # Nr. sim-71: Kanex 3 s
+				fertig = main.padlernen.start_lang(d) if main.padlernen != null else null
+			if s[k] and not bool(_long_done.get(key, false)) and (bool(fertig) if fertig != null else t - float(_down_t.get(key, t)) >= lang):
 				_long_done[key] = true
 				ev.append(k + "_long")
 			if not s[k] and bool(p.get(k, false)) and not bool(_long_done.get(key, false)):
@@ -860,7 +865,7 @@ func rumble(kind: String, devs = null) -> void:
 		if d == WEB:
 			_web_rumble = kind
 		else:
-			Input.start_joy_vibration(d, float(r[1]), float(r[0]), float(r[2]) / 1000.0)
+			Input.start_joy_vibration(Pads.echt(d), float(r[1]), float(r[0]), float(r[2]) / 1000.0)
 
 
 func take_web_rumble() -> String:

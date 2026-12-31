@@ -114,6 +114,7 @@ func _zu_nach(tb) -> Array:
 		s += root.get_process_delta_time()
 		n += 1
 	var ms := int(s * 1000.0)
+	print("  (nach der Uhr: %d ms in %d Bildern)" % [Time.get_ticks_msec() - t0, n])      # nur zur Ansicht, prüft nichts: ein echter Hänger beim Schliessen
 	return [ms, maxi(200, int(120.0 + 3.0 * float(ms) / float(maxi(n, 1))))]
 
 

@@ -20,14 +20,15 @@ immer zurück zur Ansicht, und was fährt, bleibt stehen. **Im Roboter-Labor fä
 
 Dafür muss **Kopf, Rover und Roboter steuern** eingeschaltet sein.
 
-**Tasten:** drei Belegungen, sie wechseln von selbst.
+**Tasten:** drei Belegungen, sie wechseln von selbst. Im Bild der Maus sind sie nach Gruppen gefärbt: grün 1 und 2 = Bewegung ·
+orange 3 und 4 = Können · blau rechter Block = Ansicht · violett linker Block = Umschalten, was die Kappe bewegt · rot ESC = Stopp oder zurück.
 
 | Taste | Ansicht | Laufroboter (Labor) | Fahrzeug (Labor) |
 |---|---|---|---|
-| 1 | Licht | Power-Mode, lang: Gehen ein / aus | Power-Mode, lang: nächste Lenkart |
-| 2 | IR-Licht | Spezialkönnen, lang: nächste Gangart | Tempo höher |
-| 3 | Foto | Körper verschieben | Tempo tiefer |
-| 4 | Folgen | Grösse 1 × / 2 × / 4 ×, lang: neu aufstellen | Grösse 1 × / 2 × / 4 ×, lang: neu hinstellen |
+| 1 | Licht | Gehen ein / aus, lang: neu aufstellen | langsamer, lang: neu hinstellen |
+| 2 | IR-Licht | nächste Gangart, lang: vorherige | schneller, lang: vorherige Lenkart |
+| 3 | Foto | Spezialkönnen | nächste Lenkart |
+| 4 | Folgen | Power-Mode, lang: Grösse 1 × / 2 × / 4 × | Power-Mode, lang: Grösse 1 × / 2 × / 4 × |
 | T | von oben | von oben | von oben |
 | F | von vorne, lang: hinten | freie Ansicht | freie Ansicht |
 | R | von rechts, lang: links | von der Seite | von der Seite |
@@ -37,8 +38,8 @@ Dafür muss **Kopf, Rover und Roboter steuern** eingeschaltet sein.
 | ALT kurz | Kopfkamera / frei | Pause | Pause |
 | ESC | Erkunden oder Flug beenden | Stopp | Stopp |
 
-**MENU** kurz wechselt: ausserhalb des Labors Ansicht / Fahren (schieben = fahren, drehen = der Mover dreht), im Labor Roboter / Ansicht. **MENU lang** blendet das kleine
-Bild der Maus ein und aus. Mit **Eigene Belegung** (gleiche Gruppe) bekommt jede Taste ausser MENU und ESC eine andere Funktion.
+**MENU** kurz wechselt: ausserhalb des Labors Ansicht / Fahren (schieben = fahren, drehen = der Mover dreht), im Labor Roboter / Ansicht. **MENU lang** schaltet das kleine
+Bild der Maus weiter: vier Tasten und Kappe, alle Tasten, aus. Oben in der Mitte steht, was die Kappe gerade bewegt; antippen wechselt wie MENU. Mit **Eigene Belegung** (gleiche Gruppe) bekommt jede Taste ausser MENU und ESC eine andere Funktion.
 
 **Spiele, Geschichten, Menüs und grosse Fenster:** Die SpaceMouse meldet sich von selbst wie ein normaler Controller.
 
@@ -53,7 +54,10 @@ Bild der Maus ein und aus. Mit **Eigene Belegung** (gleiche Gruppe) bekommt jede
 | T · F · ROLL · R | Steuerkreuz hoch · runter · links · rechts |
 | MENU | Start (Pause) |
 
-- **Als Figur in «Frei erkunden»:** schieben = gehen, drehen = umschauen, FIT = springen, 1 = Aktion, 4 = Camp, ESC = Erkunden beenden.
+- **Als Figur in «Frei erkunden»:** schieben = gehen, dabei drehen = lenken (Regler «Lenken», weich bis direkt), im Stehen drehen = umschauen,
+  1 = Rennen ein / aus, 2 = Ducken, 3 = Aktion (lang: Camp), 4 = Springen, FIT = Ansicht zurück, ESC = Erkunden beenden.
+- **In den Geschichten:** 1 = Rennen (Grossvater lang: Foto), 2 = Ducken (lang: Maggie), 3 = Aktion, 4 = Springen, FIT = A. Als Maggie: 2 = Kristall, 4 = nichts.
+  Bei einer Entscheidung wählen 1 bis 4 die Antwort. Die Hinweise nennen die Tasten der SpaceMouse, solange sie zuletzt benutzt wurde.
 - **Zeiger:** Auf der Karte, im Planer, bei «Bauen», der Patrouille, der Rätselkarte und im Camp-Fenster bewegt die Kappe einen Zeiger. FIT klickt,
   gehalten zieht es, hochziehen und runterdrücken zoomt, ESC schliesst.
 - **ESC** öffnet draussen das Menü, wenn gerade nichts zu beenden ist.

@@ -14,6 +14,7 @@ const STEIL := 1.1                   # the figure walks up to 1.25 (kit_figur.ST
 
 var main
 var errs := []
+var teile := ["menue", "see", "kapelle"]                     # «gletscher» und «pass»: erkunden_touren_fern_test.gd (31.12.2026: zusammen 15 Min. im CI)
 var n_ok := 0
 
 
@@ -243,13 +244,19 @@ func _run() -> void:
 	var p = main.explore.person
 	ok("Frei erkunden im Bergtal, Touren möglich", main.explore.person_on() and p.touren.warum_nicht() == "")
 	ok("ohne Tour: kein Pfeil, keine Zeile", p.touren.kompass_ziel() == null and p.touren.zeile() == "")
-	await _menue(p)
+	if "menue" in teile:
+		await _menue(p)
 	main.ex_schnell = true
 	p.set_tempo(8.0)
 	for id in Touren.WEGE:
+		if not id in teile:
+			continue                                          # (steht im anderen Teil)
 		if OS.get_environment("TOUREN") == "" or id in OS.get_environment("TOUREN").split(","):   # (by hand: only these)
 			await _laufen(p, id)
 	main.ex_schnell = false
+	if not "menue" in teile:                                   # the rest is in the first part
+		_schluss()
+		return
 	# ---- winter and the saving level: other trees, stones and snow ----
 	main.bt_season = "winter"
 	await _szene()
@@ -265,6 +272,10 @@ func _run() -> void:
 	main.set_scene("camping")
 	await wait(2.0)
 	ok("andere Welt: keine Tagestouren, mit Grund", p.touren.warum_nicht() != "" and p.touren.aktiv == "")
+	_schluss()
+
+
+func _schluss() -> void:
 	if errs.is_empty():
 		print("Erkunden-Touren-Test OK (%d)" % n_ok)
 	else:
