@@ -197,3 +197,7 @@ Rumantsch ist nicht gegengelesen.
 Der Schnee liegt auf Tannen, Büschen, Hecken, Zelten, Autos und Dächern, aber noch nicht auf **kahlen Ästen**. Der Auftrag nennt sie ausdrücklich («auf Ästen»), in unserer Liste hat die Rinde gefehlt. **Lösung:** `rinde.gdshader`, eine Einbindung und zwei Zeilen, ab Werk 0 = wie heute, Kameras von MoveEye sehen es nicht. A) Ja (Empfehlung) · B) nein, kahle Äste bleiben ohne Schnee, dann sage ich es dem Besitzer.
 **Geprüft:** Ohne Schnee ist das Bild auf dem Campingplatz genau gleich wie mit den alten Shadern, mit Schnee sieht die Kamera am Kopf von MoveEye keinen Unterschied, Campingplatz und Bergtal.
 **Zu beobachten:** `pflanzen_schalter` war hier 3 von 6 Mal rot («kein Sprung»), ohne unsere Änderung 1 von 5 Mal. Vermutlich der langsame Rechner, ich gehe dem vor dem Vorlauf nach.
+
+## 32 · 31.12.2026, 17:39 · FRAGE: ein fremder Test, wie bei Nr. 13
+`bergtal_stil_test` (Zeile 138) erlaubt auf der Foto-Ebene nur Pflanzen, Dunst und Himmel. Die Schneefläche ist jetzt in Kacheln aufgeteilt, das spart Rechenzeit, und der Test findet sie. Vorher war er mit dem Schnee grün. A) Wir nehmen dort genau die Flächen des Schnees aus, dazu das Wort «Schnee» in der Meldung, sonst bleibt der Test gleich (Empfehlung) · B) Der Schnee fehlt auf den Fotos im Fotomodus. Bis zur Antwort ändern wir am Test nichts.
+**Stand Schnee:** Kameras von MoveEye ohne Unterschied, 20 von 21 Tests hier grün, Bildzeit wird nochmals gemessen. Danach mischen wir main c23ba02f dazu und starten den Vorlauf.
