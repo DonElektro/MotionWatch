@@ -34,6 +34,9 @@ func _schritt(lights: Dictionary) -> void:
 func _run() -> void:
 	for i in range(5):
 		await process_frame
+	main.eco_idle = false                             # ohne Fenster und ohne MoveEye ruht der Simulator sonst (leeres HOME, wie im CI)
+	main._check_active()
+	ok("Simulator läuft", main.sim_active)
 	var l: SpotLight3D = main.white_light
 	ok("Weisslicht da", l != null)
 	main.set_process(false)

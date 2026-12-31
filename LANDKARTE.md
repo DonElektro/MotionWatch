@@ -437,7 +437,7 @@ Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klasse
 
 Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `hx_register`, `is_armed`, `log_event`, `log_quiet`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 2155 Zeilen
+### `000_kopf_aenderungen.py` · 2157 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 - Einstieg (Kopf): Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 - Entscheide (Kopf): Name MoveEye ab 2.96.0, interne Namen bleiben (CLAUDE.md); jede Änderung = neue Version (drei Spuren, 03.11.2026)
@@ -1454,7 +1454,7 @@ Web: Seite Werkzeuge.
 - Entscheide (Kopf): eine Stelle pro Einstellung, hier nur «→ …» (Besitzer 06.12.2026, Menü-Umbau); ein Werkzeug öffnet in der Hülle MWFX.level (Besitzer 09.12.2026, «alle Untermenüs wie Radio»)
 - Themen (CI): programm, web
 
-### `470_web_simulatorseite.py` · 1632 Zeilen
+### `470_web_simulatorseite.py` · 1633 Zeilen
 Web: Seite Simulator.
 - Einstieg (Kopf): SIM_PAGE, NAV_ITEMS / NAV_SUB / NAV_OF, nav_html(), PWA_HEAD, ui_seed_script(), SIMMAP_JS
 - Entscheide (Kopf): keine eigene Klapp-Ebene für eine oder zwei Einstellungen (Besitzer, 3.88)
@@ -2659,7 +2659,7 @@ Bedienleiste und einklappbarer Kopf (ein gemeinsamer Baustein für jede Web-Seit
 - Themen (CI): programm, web
 - Tests: `werkzeuge/joystick_klappen_test.py`, `werkzeuge/lange_seiten_klappen_test.py`, `werkzeuge/led_punkte_test.py`, `werkzeuge/leiste_test.py`, `werkzeuge/seiten_tempo_test.py`, `werkzeuge/wasdas_zoom_test.py` · Selbsttest `_mwb_selftest`
 
-### `639p_ui_gemeinsam.py` · 3678 Zeilen
+### `639p_ui_gemeinsam.py` · 3709 Zeilen
 gemeinsame Menü-Datei MoveEye ↔ MoveEye Sim (simulator3d/ui_gemeinsam.json, P1 «totale Integration», Besitzer 31.10.2026): Gruppen-IDs, Namen, Symbole, Reihenfolge, Texte der Leiste, geteilte Einstellungen; Selbsttest prüft beide Seiten dagegen.
 - Einstieg (Kopf): UI_GEMEINSAM (simulator3d/ui_gemeinsam.json, von bauen.py eingebettet – nicht von Hand ändern), ui_gem_tr(), ui_gem_gid(), ui_gem_groups(), sim_features(), ui_gem_check()
 - Entscheide (Kopf): eine Einfach/Experte-Wahl, eine Sprache, Auf-/Zuklappen nicht teilen, «Sensoren» → «Zusatzgeräte» (Besitzer 31.10.2026); Unterabschnitte und Gruppen der Einstellungen (06.12.2026); Theme bleibt pro Gerät (01.11.2026)
@@ -3025,14 +3025,14 @@ Ausbauvarianten ohne alle Teile (Basis, Komplett, Autark): ehrliche Selbstdiagno
 - Themen (CI): gehaeuse, programm
 - Tests: Selbsttest `varianten_sw_selftest`
 
-### `639zt_sim_ansicht.py` · 596 Zeilen
-«Sim-Ansicht» der Live-Seite im Simulator-Betrieb (Handy / Tablet zuerst): grosses Simulator-Bild, grosse Touch-Knöpfe (IR, Licht, Sirene, Aufnahme, Kopf-Stick, Folgen), «🎮 Spielen» mit einem Tipp (eigene Spielauswahl im Browser, Spielknöpfe und Spielanzeige im Browser), «⋯ Mehr» und «Klassisch».
+### `639zt_sim_ansicht.py` · 758 Zeilen
+«Sim-Ansicht» der Live-Seite im Simulator-Betrieb (Handy / Tablet zuerst): grosses Simulator-Bild, quer über den ganzen Schirm, Kamera klein in der Ecke (antippen tauscht), Sticks für Kopf und Mover, Folgen, Licht, IR-Licht, Aufnahme, dazu «🎛 Einstellen» (Szene, Uhrzeit, Wetter …), «🎮 Spielen» mit einem Tipp (eigene Spielauswahl im Browser, Spielknöpfe und Spielanzeige im Browser) und «⋯ Mehr» (S…
 - Einstieg (Kopf): SIMV_JS (Sim-Ansicht der Live-Seite in WEB_PAGE, nur im Simulator-Betrieb), _help_simv()
-- Entscheide (Kopf): Sim-Ansicht nur im Simulator-Betrieb, alles andere hinter «⋯ Mehr», nichts entfernt (Besitzer 02.11.2026, Paket «spielmodus»)
+- Entscheide (Kopf): Sim-Ansicht nur im Simulator-Betrieb, alles andere hinter «⋯ Mehr», nichts entfernt (Besitzer 02.11.2026, Paket «spielmodus»); mit Simulator öffnet immer die Sim-Ansicht, einfach und gross (Besitzer 30.12.2026, Nr. moveeye-7)
 - Funktionen: `simv_selftest`, `_help_simv`
 - nutzt: 012_zusatzdaten (zd_source)
 - Themen (CI): erkennung, programm, simulator
-- Tests: `werkzeuge/schliessen_alle_test.py` · Selbsttest `simv_selftest`
+- Tests: `werkzeuge/schliessen_alle_test.py`, `werkzeuge/sim_ansicht_test.py`, `werkzeuge/sim_linien_test.py` · Selbsttest `simv_selftest`
 
 ### `639zu_hp_rechnet.py` · 536 Zeilen
 «HP rechnet» – vom Handy aus zuschauen, was der Simulator-PC (HP) gerade rechnet (Dauerrechnen 3.55.0).
@@ -5466,12 +5466,19 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `erkunden_figur_test.gd` – Test «Frei erkunden mit eigener Figur», Etappe 2 (Besitzer 21.11.2026), ohne Bild, mit der echten Welt (main.tscn):
 - `erkunden_flackern_test.gd` – Test «Anzeigen flackern» beim Frei erkunden (Fehler des Besitzers 29.11.2026, Sim 3.83.0) und die untere Menüleiste.
 - `erkunden_fund_menue_test.gd` – Test «Fund-Meldung und das Menü Rucksack / Tagestouren» (sim-34): entdecken.gd _found_warten.
+- `erkunden_hang_karte.gd` – Werkzeug (kein Test): wohin kommt man im Bergtal, im Ferienpark … zu Fuss, wenn über 42 Grad niemand hochkommt (Nr. sim-81)?
+- `erkunden_hang_test.gd` – Test «Steile Wände beim Frei erkunden» (Nr. sim-81, B): bis 35 Grad normal, bis 42 Grad langsam mit den Händen, darüber rutschen,
 - `erkunden_hinweise_test.gd` – Test «Hinweise beim Frei erkunden» (E1, Freigabe des Besitzers 24.12.2026): Meldung bei Funden trotz ruhigem Bildschirm,
 - `erkunden_hund_test.gd` – Test «Frei erkunden: Person ODER Hund steuern» (Besitzer 29.11.2026), ohne Bild, mit der echten Welt (main.tscn):
+- `erkunden_rand_test.gd` – Test «Ende der Welt beim Frei erkunden» (Nr. sim-81, A): echter Rand, umkehren mit Nebel, Wegweiser, Auswahl, Reisen in jede Welt.
 - `erkunden_sachen_test.gd` – Test «Frei erkunden mit eigener Figur», Etappe 3 (Besitzer 21.11.2026): Rucksack und Sachen, Kraft «Entspannt» / «Echt».
+- `erkunden_touren_fern_test.gd` – Tagestouren, zweiter Teil: Gletschertour und Passwanderung von der echten Figur gelaufen (alles steht in erkunden_touren_test.gd).
 - `erkunden_touren_test.gd` – Test «Tagestouren» (E2, Freigabe des Besitzers 24.12.2026): jede Tour von Anfang bis Ende begehbar auf der Landschaft des
 - `erkunden_touren_wege.gd` – Werkzeug (kein Test): rechnet die Wege der Tagestouren (simulator3d/scripts/erkunden_touren.gd, WEGE) auf der Landschaft des
 - `erststart_test.py` – Test «Eins nach dem anderen» (Teil 639zzs): beim Öffnen der Startseite ist nie mehr als eines sichtbar.
+- `expedition_test.gd` – Test «Expedition» (Nr. expedition-1, 30.12.2026), ohne Bild, mit der echten Welt (main.tscn):
+- `expedition_wege.gd` – Werkzeug (kein Test): rechnet die Wege der Expedition (simulator3d/scripts/expedition_auftraege.gd, WEGE) auf der Landschaft
+- `expedition_wege_glatt.gd` – Werkzeug (kein Test): schiebt die Punkte der Expeditions-Wege seitlich, bis der Roboter möglichst wenig kippt (längs und quer).
 - `farbstimmung_pruefen.gd` – Prüfung «Flora und Fauna» Paket 2: die Farbstimmung der freien Ansicht (scripts/farbstimmung.gd) darf die Bilder der
 - `favoriten_test.py` – Test «★ Favoriten» (Teil 639zzzi).
 - `fehler_qr_test.gd` – Test Fehler-QR im Simulator (ohne Bild): res://fehler_katalog.json (20–40 Fehler, real-bauen: + Hardware, 5 Sprachen, Aktionen), die Zuordnung zur
@@ -5607,6 +5614,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `kit_k7_test.gd` – Kapitel 7 ohne Bild, das ganze Tal: die Figur läuft vom Spalt bis zum Rastplatz, macht jede Station (Stufe zu dritt, Trittsteine
 - `kit_k8_bilder.gd` – Bilder und Messung von Kapitel 8, so wie sie ein Spieler sieht (Folgekamera), ohne Grafikkarte unter Xvfb:
 - `kit_k8_daten_test.gd` – Kapitel 8: prüft die Daten der Geschichte (kit_k8_daten.gd) ohne Welt und ohne Bild, wenige Sekunden:
+- `kit_k8_geschichte_test.gd` – CI: --fixed-fps 30
 - `kit_k8_karte.gd` – Kapitel 8: Karte und Zahlen des Tals ohne Bild und ohne Spiel (Sekunden):
 - `kit_k8_szenen_test.gd` – Kapitel 8 ohne Bild: die fünf Action-Szenen (kit_k8_stamm / _rutsche / _maggie / _griffe / _bruecke.gd) im echten Tal. Jede wird
 - `kit_k8_test.gd` – Kapitel 8 ohne Bild, das ganze Tal: die Figur läuft vom Rastplatz bis zur uralten Höhle, macht jede Station, geht beide Spuren
@@ -5799,6 +5807,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `sim_anhang.py` – Simulator-Anhang: Windows- und Linux-Paket des Simulators als Release-Asset (ab der Version NACH Sim 3.67.2) holen und
 - `sim_anhang_test.gd` – Test ohne Bild für den Simulator-Anhang (update.gd, Sim 3.67.2): Windows- und Linux-Paket als Release-Asset.
 - `sim_anhang_test.py` – Simulator-Anhang, MoveEye-Seite (/sim): Windows- und Linux-Paket des Simulators als Release-Asset («sim.anhang» in der
+- `sim_ansicht_test.py` – Test «Sim-Ansicht der Live-Seite, einfach und gross» (Teil 639zt; Besitzer 30.12.2026, Nr. moveeye-7, Teil A).
 - `sim_drei_wuensche_test.gd` – Drei Wünsche des Besitzers (02.12.2026):
 - `sim_einst_karten_test.gd` – Sim 3.106.0: die Karten des Bedienfelds im Stil der Einstellungs-Karten von MoveEye 4.97.1 (Besitzer 15.12.2026, Codewort 21:28:
 - `sim_fenster_handy_test.gd` – Test «Handy-Modus und Fenster» (Besitzer 15.11.2026): der echte Simulator in 390 × 844 Punkten (Handy hoch) oder 844 × 390
@@ -5909,6 +5918,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `versionshinweis_test.gd` – Test ohne Bild für den Versionshinweis (abgleich.gd, 3.44.2): Platz unten rechts im 3D-Bild bei 1920×1080 mit offenem
 - `versteck_test.py` – Test «🔏 Verstecktes im Kanal» (Digitaler Rucksack, Teil 639zzzzzzzzzzzzzm_rucksack_versteck, Besitzer 22.12.2026).
 - `videos_holen_test.py` – Test «🎬 Videos von GitHub» (Teil 639zzzzzzzzv): fertige Videos aus dem Repository Videos in den Rucksack «Nur für mich».
+- `view_fps_test.gd` – Test «Flüssigeres Bild für MoveEye» (Nr. sim-75, Punkt 12): /view.jpg?fps= bestimmt, wie oft das Bild für MoveEye gezeichnet wird, /info nennt
 - `vnc_bildschirm_test.py` – Test «🖥 Pi-Bildschirm (VNC)» (Teil 639zzzzzzzzzzzzb, noVNC aus 639zzzzzzzzzzzza).
 - `vorlauf.py` – Vorlauf starten, immer mit Probe-Version (Besitzer 25.12.2026, 01:51, Codewort: «Neues immer an einer Probe-Version prüfen. Das baue
 - `vorlauf_test.py` – Test für werkzeuge/vorlauf.py (Vorlauf immer mit Probe-Version, Besitzer 25.12.2026, 01:51) – ohne Netz.
@@ -6042,9 +6052,11 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `erkunden_extras.gd` – «Frei erkunden mit eigener Figur», Etappe 4 (Besitzer 21.11.2026): Fotomodus, Ort merken / weiter am gemerkten Ort,
 - `erkunden_figur.gd` – «Frei erkunden mit eigener Figur», Etappe 2 (Besitzer 21.11.2026): wie die eigene Figur aussieht. Nur Daten - gebaut wird
 - `erkunden_gestalten.gd` – «Frei erkunden mit eigener Figur», Etappe 2 (Besitzer 21.11.2026): das Fenster «Figur gestalten». Knopf «🎨 Figur» in der
+- `erkunden_hang.gd` – «Frei erkunden», steile Wände (Nr. sim-81, B): bis 35 Grad geht die Figur normal, bis 42 Grad langsam mit den Händen, darüber
 - `erkunden_hinweise.gd` – «Frei erkunden», Hinweise (E1, Freigabe des Besitzers 24.12.2026): vor einer Kante «Hochklettern», vor einem Abgrund
 - `erkunden_hund.gd` – «Frei erkunden»: Person ODER Hund steuern (Besitzer 29.11.2026, Fragebogen 00:30). Ein Kind von explore_person.gd
 - `erkunden_pause.gd` – Nr. sim-62 «Gamen», Frei erkunden: das freie Bild und die Pause. Ein Kind von explore_person.gd («person»).
+- `erkunden_rand.gd` – «Frei erkunden», Ende der Welt (Nr. sim-81, A). In den grossen Welten (Bergtal, Ferienpark) geht es bis an den echten Rand, in den
 - `erkunden_rucksack.gd` – «Frei erkunden mit eigener Figur», Etappe 3 (Besitzer 21.11.2026): der Rucksack - packen wie im Abenteuer (30 / 50 / 70 L,
 - `erkunden_ruhe.gd` – «Ruhiger Bildschirm» beim Frei erkunden (Fragebogen des Besitzers 22.11.2026, Frage 8): solange man als Figur erkundet, sind
 - `erkunden_sachen.gd` – «Frei erkunden mit eigener Figur», Etappe 3 (Besitzer 21.11.2026): was die Sachen im Rucksack tun, und die Kraft.
@@ -6054,6 +6066,14 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `erkunden_welt.gd` – «Frei erkunden mit eigener Figur» (Besitzer 21.11.2026, Etappe 1): was die Welt der Figur beim Erkunden bietet -
 - `erlebniswelt.gd` – 3D-4.x «Erlebniswelt Ferienpark am See» (Besitzer 31.10.2026, Vignetten 1–19 + Schnecken-Rennen aus 22, Stil «dezent»):
 - `events.gd` – Little stories that play by themselves (from 3D-3.40): a break-in attempt, a barbecue evening, coming home late, a
+- `expedition.gd` – Expedition, Stufe 1 (Nr. expedition-1, 30.12.2026): freie Aufträge für die Roboter im Bergtal. Ein Kind von hoehle_labor.gd,
+- `expedition_anzeige.gd` – Expedition: was am Bildschirm steht. Die Auftragstafel (Karte mit den sechs Punkten, Auftrag, Roboter, «Losfahren»), unterwegs die
+- `expedition_auftraege.gd` – Expedition (Nr. expedition-1, 30.12.2026): die sechs freien Aufträge, ihre Reihenfolge und Belohnungen. Nur Daten und
+- `expedition_last.gd` – Expedition (Nr. expedition-1, 30.12.2026): die Ladung auf dem Roboter. GERECHNET, kein eigener Körper: sie wiegt für den Roboter
+- `expedition_seilbahn.gd` – Expedition: die Materialseilbahn von der Höhle ins Tal (Besitzer 30.12.2026, «Start im Tal»). Vom Eingang der Höhle führt kein
+- `expedition_steg.gd` – Expedition, Auftrag 5: der Holzsteg um den Gumpizahn. Der Felsturm steht frei (30 m), im Gelände führt nichts hinauf. Darum windet sich
+- `expedition_suche.gd` – Expedition: Suchen und Retten (Aufträge 3 und 4). Im letzten Teil des Wegs beginnt das Suchgebiet: der Pfeil geht aus, gefunden wird mit dem
+- `expedition_teile.gd` – Expedition: Dinge zum Anschauen, ohne eigene Regeln: die Auftragstafel an der Wand der Halle, der Abladeplatz am Ziel und die
 - `explore.gd` – 3D-3.55: «Erkunden» - drive the rover (the mover) through the world and look around, to try out and develop the
 - `explore_person.gd` – «Als Person gehen» (Besitzer 13.11.2026) - ab «Frei erkunden mit eigener Figur» (Besitzer 21.11.2026, Etappe 1) mit der
 - `fahrzeuge.gd` – Paket «Fahrzeuge» (31.10.2026, Zweig real-fahrzeuge): Autos, Lieferwagen, Wohnmobile, Töffs, Traktoren, Velos und
@@ -6358,6 +6378,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `sleeper.gd` – 3D-3.96: the person in the bed of the bedroom scene - to test the wake-up alarm of MoveEye 2.98.9 (gestures at the
 - `smalltv.gd` – Virtueller Zusatz-Bildschirm «GeekMagic SmallTV Ultra» (Plan des Besitzers 30.10.2026, docs/SmallTV_Anzeige_Plan.md):
 - `spacemouse.gd` – SpaceMouse Pro als zusätzliche Steuerung (Freigabe Nr. sim-39). Der normale Controller bleibt, wie er ist, und geht daneben weiter.
+- `spacemouse_anzeige.gd` – SpaceMouse: oben in der Mitte ein kleines Feld mit Symbolen, was die Kappe gerade bewegt (Nr. sim-76). Das Aktive leuchtet, die anderen zeigen,
 - `spacemouse_belegung.gd` – SpaceMouse Pro: was die Tasten tun (Freigabe Nr. sim-55). Drei Belegungen: «ansicht» (überall ausserhalb des Labors), «laufroboter» und
 - `spacemouse_bild.gd` – Die SpaceMouse Pro von oben, gezeichnet (Nr. sim-55). Zwei Orte: klein und halb durchsichtig über dem Bild (spacemouse.gd, MENU lang = ein /
 - `spacemouse_einrichten.gd` – SpaceMouse unter Linux ohne Terminal einrichten (Freigabe Nr. sim-48). Fehlt das Leserecht, fragt der Simulator «SpaceMouse einrichten?».

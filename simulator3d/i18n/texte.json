@@ -9355,6 +9355,13 @@
   "it": "Mostrare l’immagine della SpaceMouse",
   "rm": "Mussar il maletg da la SpaceMouse"
  },
+ "Bild der SpaceMouse: alle Tasten": {
+  "en": "Picture of the SpaceMouse: all buttons",
+  "fr": "Image de la SpaceMouse : toutes les touches",
+  "it": "Immagine della SpaceMouse: tutti i tasti",
+  "rm": "Maletg da la SpaceMouse: tut las tastas",
+  "?": "rm: 31.12.2026 (Korrekturlesen)"
+ },
  "Bild in die Welt ziehen – oder anklicken und dann in die Welt klicken. Die Knöpfe weiter unten schicken Besuch, der von selbst daherkommt.": {
   "en": "Drag a picture into the world – or click it and then click into the world. The buttons further down send visitors who come by themselves.",
   "fr": "Glisser une image dans le monde – ou cliquer dessus puis dans le monde. Les boutons plus bas envoient des visites qui arrivent d’elles-mêmes.",
@@ -10687,6 +10694,13 @@
   "it": "Campeggio",
   "rm": "Plaz da campadi"
  },
+ "Campingplatz": {
+  "en": "Campsite",
+  "fr": "Camping",
+  "it": "Campeggio",
+  "rm": "Campadi",
+  "?": "rm: 31.12.2026 (Korrekturlesen)"
+ },
  "Campingplatz nach Saison belegt (Hochsaison voll, Nebensaison leer)": {
   "en": "Campsite occupancy by season (full in high season, empty off-season)",
   "fr": "Camping occupé selon la saison (plein en haute saison, vide hors saison)",
@@ -10758,6 +10772,12 @@
   "fr": "Chanzle über dem Gumpisee",
   "it": "Chanzle über dem Gumpisee",
   "rm": "Chanzle über dem Gumpisee"
+ },
+ "Chanzlesteig": {
+  "en": "Chanzlesteig",
+  "fr": "Chanzlesteig",
+  "it": "Chanzlesteig",
+  "rm": "Chanzlesteig"
  },
  "Checkpoints (+150 Punkte)": {
   "en": "Checkpoints (+150 points)",
@@ -23218,6 +23238,13 @@
   "it": "Tenere: scocca in aria (F)",
   "rm": "Tegnair: corp en l’aria (F)"
  },
+ "Festival": {
+  "en": "Festival",
+  "fr": "Festival",
+  "it": "Festival",
+  "rm": "Festival",
+  "?": "rm: 31.12.2026 (Korrekturlesen)"
+ },
  "Festival · Eingang": {
   "en": "Festival · Entrance",
   "fr": "Festival · Entrée",
@@ -25683,6 +25710,13 @@
   "fr": "Marche oui / non",
   "it": "Camminata sì / no",
   "rm": "Ir en / ora"
+ },
+ "Gehen, lenken": {
+  "en": "Walk, steer",
+  "fr": "Marcher, diriger",
+  "it": "Camminare, sterzare",
+  "rm": "Ir, manar",
+  "?": "rm: 31.12.2026 (Korrekturlesen)"
  },
  "Gehen, wählen": {
   "en": "Walk, select",
@@ -28955,6 +28989,20 @@
   "it": "Qui il bambino non trova un posto per giocare.",
   "rm": "Qua na chatta l'uffant nagin plaz per giugar."
  },
+ "Hier geht es nicht weiter.": {
+  "en": "This is the end.",
+  "fr": "On ne peut pas aller plus loin.",
+  "it": "Qui non si prosegue.",
+  "rm": "Qua na vai betg vinavant.",
+  "?": "rm: 31.12.2026 (Korrekturlesen)"
+ },
+ "Hier geht es nicht weiter. An der Strasse steht ein Wegweiser.": {
+  "en": "This is the end. There is a signpost at the road.",
+  "fr": "On ne peut pas aller plus loin. Il y a un poteau indicateur à la route.",
+  "it": "Qui non si prosegue. Alla strada c’è un cartello.",
+  "rm": "Qua na vai betg vinavant. A la via stat in mussavia.",
+  "?": "rm: 31.12.2026 (Korrekturlesen)"
+ },
  "Hier geht es weiter – %s.": {
   "en": "This is your way – %s.",
   "fr": "C’est par ici – %s.",
@@ -31171,6 +31219,13 @@
   "fr": "dans l’image",
   "it": "nell’immagine",
   "rm": "en il maletg"
+ },
+ "Im Bild alle Tasten zeigen": {
+  "en": "Show all buttons in the picture",
+  "fr": "Montrer toutes les touches dans l’image",
+  "it": "Mostrare tutti i tasti nell’immagine",
+  "rm": "Mussar tut las tastas en il maletg",
+  "?": "rm: 31.12.2026 (Korrekturlesen)"
  },
  "Im Bild ziehen = Kopf drehen": {
   "en": "Drag in the picture = turn the head",
@@ -36186,6 +36241,13 @@
   "it": "si avvicina strisciando, porta via la borsa frigo chinato",
   "rm": "sa rampa natiers, porta davent la chascha da fraid sbassà"
  },
+ "Kristall": {
+  "en": "Crystal",
+  "fr": "Cristal",
+  "it": "Cristallo",
+  "rm": "Cristal",
+  "?": "rm: 31.12.2026 (Korrekturlesen)"
+ },
  "Kristall %d s": {
   "en": "Crystal %d s",
   "fr": "Cristal %d s",
@@ -37653,6 +37715,13 @@
   "fr": "Lena, randonneuse",
   "it": "Lena, escursionista",
   "rm": "Lena, viandanta"
+ },
+ "Lenken als Figur (links weich, rechts direkt)": {
+  "en": "Steering as a figure (left soft, right direct)",
+  "fr": "Direction du personnage (à gauche douce, à droite directe)",
+  "it": "Sterzata del personaggio (a sinistra morbida, a destra diretta)",
+  "rm": "Manar la figura (a sanestra lom, a dretga direct)",
+  "?": "rm: 31.12.2026 (Korrekturlesen)"
  },
  "Lenken links (Allradlenkung: seitwärts)": {
   "en": "Steer left (all-wheel steering: sideways)",
@@ -45607,6 +45676,12 @@
   "it": "Più vicino",
   "rm": "Pli datiers"
  },
+ "Nüdelisteig": {
+  "en": "Nüdelisteig",
+  "fr": "Nüdelisteig",
+  "it": "Nüdelisteig",
+  "rm": "Nüdelisteig"
+ },
  "Nüdelistock (Gipfel Ost)": {
   "en": "Nüdelistock (summit east)",
   "fr": "Nüdelistock (sommet est)",
@@ -48609,11 +48684,25 @@
   "it": "Corsa (Maiusc): %s m/s",
   "rm": "Currer (Shift): %s m/s"
  },
+ "Rennen aus": {
+  "en": "Run off",
+  "fr": "Courir : non",
+  "it": "Corsa no",
+  "rm": "Currer: na",
+  "?": "rm: 31.12.2026 (Korrekturlesen)"
+ },
  "Rennen beim Erkunden": {
   "en": "Running while exploring",
   "fr": "Courir en exploration",
   "it": "Correre durante l’esplorazione",
   "rm": "Currer durant explorar"
+ },
+ "Rennen ein": {
+  "en": "Run on",
+  "fr": "Courir : oui",
+  "it": "Corsa sì",
+  "rm": "Currer: gea",
+  "?": "rm: 31.12.2026 (Korrekturlesen)"
  },
  "Rennen: %s m/s ›": {
   "en": "Run: %s m/s ›",
@@ -50052,6 +50141,12 @@
   "fr": "Schafgrat (sentier de crête)",
   "it": "Schafgrat (sentiero di cresta)",
   "rm": "Schafgrat (senda da cresta)"
+ },
+ "Schafgratsteig": {
+  "en": "Schafgratsteig",
+  "fr": "Schafgratsteig",
+  "it": "Schafgratsteig",
+  "rm": "Schafgratsteig"
  },
  "Schafherde": {
   "en": "Flock of sheep",
@@ -53047,6 +53142,27 @@
   "fr": "SpaceMouse: ",
   "it": "SpaceMouse: ",
   "rm": "SpaceMouse: "
+ },
+ "SpaceMouse: schieben gehen, dabei drehen lenkt · im Stehen drehen umschauen · 1 rennen · 2 ducken · 3 Aktion · 4 springen": {
+  "en": "SpaceMouse: push to walk, twist to steer · standing still, twist to look around · 1 run · 2 crouch · 3 action · 4 jump",
+  "fr": "SpaceMouse : pousser pour marcher, tourner pour diriger · à l’arrêt, tourner pour regarder · 1 courir · 2 s’accroupir · 3 action · 4 sauter",
+  "it": "SpaceMouse: spingere per camminare, girare per sterzare · da fermi, girare per guardarsi intorno · 1 correre · 2 accovacciarsi · 3 azione · 4 saltare",
+  "rm": "SpaceMouse: stuschar per ir, volver per manischar · en pe, volver per guardar enturn · 1 currer · 2 sa sbassar · 3 acziun · 4 siglir",
+  "?": "rm: 31.12.2026 (Korrekturlesen)"
+ },
+ "SpaceMouse: schieben gehen, dabei drehen lenkt · im Stehen drehen umschauen · 1 rennen · 2 Kristall · 3 Aktion · ESC Pause": {
+  "en": "SpaceMouse: push to walk, twist to steer · standing still, twist to look around · 1 run · 2 crystal · 3 action · ESC pause",
+  "fr": "SpaceMouse : pousser pour marcher, tourner pour diriger · à l’arrêt, tourner pour regarder · 1 courir · 2 cristal · 3 action · ESC pause",
+  "it": "SpaceMouse: spingere per camminare, girare per sterzare · da fermi, girare per guardarsi intorno · 1 correre · 2 cristallo · 3 azione · ESC pausa",
+  "rm": "SpaceMouse: stuschar per ir, volver per manischar · en pe, volver per guardar enturn · 1 currer · 2 cristal · 3 acziun · ESC pausa",
+  "?": "rm: 31.12.2026 (Korrekturlesen)"
+ },
+ "SpaceMouse: schieben gehen, dabei drehen lenkt · im Stehen drehen umschauen · 1 rennen, lang Foto · 2 ducken, lang Maggie · 3 Aktion · 4 springen / greifen · ESC Pause": {
+  "en": "SpaceMouse: push to walk, twist to steer · standing still, twist to look around · 1 run, long photo · 2 crouch, long Maggie · 3 action · 4 jump / grab · ESC pause",
+  "fr": "SpaceMouse : pousser pour marcher, tourner pour diriger · à l’arrêt, tourner pour regarder · 1 courir, long photo · 2 s’accroupir, long Maggie · 3 action · 4 sauter / saisir · ESC pause",
+  "it": "SpaceMouse: spingere per camminare, girare per sterzare · da fermi, girare per guardarsi intorno · 1 correre, lungo foto · 2 accovacciarsi, lungo Maggie · 3 azione · 4 saltare / afferrare · ESC pausa",
+  "rm": "SpaceMouse: stuschar per ir, volver per manischar · en pe, volver per guardar enturn · 1 currer, lung foto · 2 sa sbassar, lung Maggie · 3 acziun · 4 siglir / tschiffar · ESC pausa",
+  "?": "rm: 31.12.2026 (Korrekturlesen)"
  },
  "Spalt im Boden 1.5 m, Brett mit Seil drüben (s 45)": {
   "en": "",
@@ -56081,6 +56197,13 @@
   "fr": "Station aval du téléphérique de matériel (intérieur)",
   "it": "Stazione a valle della teleferica (interno)",
   "rm": "Staziun giusut da la funicula da material (endadens)"
+ },
+ "Talstrasse": {
+  "en": "Valley road",
+  "fr": "Route de la vallée",
+  "it": "Strada della valle",
+  "rm": "Via da la val",
+  "?": "rm: 31.12.2026 (Korrekturlesen)"
  },
  "Tanne": {
   "en": "Fir tree",
@@ -62015,6 +62138,13 @@
   "it": "Proseguire e cercare aiuto",
   "rm": "Ir vinavant e clamar agid"
  },
+ "Weiterreisen": {
+  "en": "Travel on",
+  "fr": "Continuer le voyage",
+  "it": "Proseguire il viaggio",
+  "rm": "Viagiar vinavant",
+  "?": "rm: 31.12.2026 (Korrekturlesen)"
+ },
  "Weiterspielen": {
   "en": "Keep playing",
   "fr": "Continuer à jouer",
@@ -63479,6 +63609,13 @@
   "it": "Dove prima?",
   "rm": "Nua l’emprim?"
  },
+ "Wohin?": {
+  "en": "Where to?",
+  "fr": "Où aller ?",
+  "it": "Dove?",
+  "rm": "Nua?",
+  "?": "rm: 31.12.2026 (Korrekturlesen)"
+ },
  "wohin?": {
   "en": "where to?",
   "fr": "où ?",
@@ -64852,6 +64989,13 @@
   "it": "Troppo ripido – con una corda puoi calarti qui",
   "rm": "Memia stip – cun ina corda pos ti ta laschar giu qua"
  },
+ "Zu steil, hier rutschst du ab. Such einen Weg oder einen Klettersteig.": {
+  "en": "Too steep, you slip here. Look for a path or a via ferrata.",
+  "fr": "Trop raide, tu glisses ici. Cherche un chemin ou une via ferrata.",
+  "it": "Troppo ripido, qui scivoli. Cerca un sentiero o una via ferrata.",
+  "rm": "Memia stip, qua sglischas ti. Tschertga ina senda u ina via ferrata.",
+  "?": "rm: 31.12.2026 (Korrekturlesen)"
+ },
  "Zu viele Nachrichten – bitte später nochmals versuchen.": {
   "en": "Too many messages – please try again later.",
   "fr": "Trop de messages – réessaie plus tard, s’il te plaît.",
@@ -64996,6 +65140,13 @@
   "fr": "Va d’abord à un point de vue (voyage rapide ou en volant) – il y a une longue-vue ou des jumelles.",
   "it": "Prima vai a un belvedere (viaggio rapido o in volo) – lì c’è un cannocchiale o un binocolo.",
   "rm": "L’emprim ir en in punct da vista (viadi svelt u sgulond) – là datti in telescop u in binocul."
+ },
+ "Zufahrt": {
+  "en": "Access road",
+  "fr": "Voie d’accès",
+  "it": "Strada d’accesso",
+  "rm": "Access",
+  "?": "rm: 31.12.2026 (Korrekturlesen)"
  },
  "Zufall": {
   "en": "Seed",
@@ -66709,6 +66860,13 @@
   "fr": "Sur une paroi de tuf vert mousse, l'eau ruisselle en de nombreux filets dans une vasque claire. Ça clapote.",
   "it": "Su una parete di tufo verde muschio l'acqua scorre in tanti fili in una pozza limpida. Gorgoglia.",
   "rm": "Sur ina paraid da tuf verd-mustga cula l'aua en blers fils en in gump cler. Igl sbitga."
+ },
+ "Überall hochlaufen (steile Wände halten nicht auf, zum Testen)": {
+  "en": "Walk up anywhere (steep walls do not stop you, for testing)",
+  "fr": "Monter partout (les parois raides n’arrêtent pas, pour les tests)",
+  "it": "Salire ovunque (le pareti ripide non fermano, per i test)",
+  "rm": "Ir si dapertut (paraids stippas na fermian betg, per testar)",
+  "?": "rm: 31.12.2026 (Korrekturlesen)"
  },
  "überall im Tal": {
   "en": "all over the valley",
@@ -70039,5 +70197,413 @@
   "fr": "🪨 Lance une pierre : «Lancer» (PC : F) – la caméra regarde vers le bruit, pas vers toi",
   "it": "🪨 Lancia un sasso: «Lanciare» (PC: F) – la telecamera guarda verso il rumore, non verso di te",
   "rm": "🪨 Bitta in crap: «Bittar» (PC: F) – la camera guarda vers la canera, betg vers tai"
+ },
+ "Alle gefunden! Führ sie langsam zurück zur Seilbahn.": {
+  "en": "Everyone found! Lead them slowly back to the cable car.",
+  "fr": "Tous retrouvés ! Ramène-les lentement au téléphérique.",
+  "it": "Trovati tutti! Riportali piano alla funivia.",
+  "rm": "Chattà tuts! Maina els plaun enavos a la pendiculara."
+ },
+ "Alp Tschuggen, 40 kg heil abliefern": {
+  "en": "Alp Tschuggen, deliver 40 kg undamaged",
+  "fr": "Alp Tschuggen, livrer 40 kg en bon état",
+  "it": "Alp Tschuggen, consegnare 40 kg intatti",
+  "rm": "Alp Tschuggen, consegnar 40 kg intacts"
+ },
+ "Am besten": {
+  "en": "Best with",
+  "fr": "Le mieux",
+  "it": "Ideale",
+  "rm": "Il meglier"
+ },
+ "Auf den Gumpizahn": {
+  "en": "Up the Gumpizahn",
+  "fr": "Sur le Gumpizahn",
+  "it": "Sul Gumpizahn",
+  "rm": "Sin il Gumpizahn"
+ },
+ "Auftrag abbrechen": {
+  "en": "Cancel job",
+  "fr": "Annuler la mission",
+  "it": "Annulla incarico",
+  "rm": "Interrumper l’incumbensa"
+ },
+ "Auftrag abgebrochen": {
+  "en": "Job cancelled",
+  "fr": "Mission annulée",
+  "it": "Incarico annullato",
+  "rm": "Incumbensa interrutta"
+ },
+ "Auftrag geschafft": {
+  "en": "Job done",
+  "fr": "Mission accomplie",
+  "it": "Incarico compiuto",
+  "rm": "Incumbensa ademplida"
+ },
+ "Auftragstafel": {
+  "en": "Job board",
+  "fr": "Tableau des missions",
+  "it": "Bacheca degli incarichi",
+  "rm": "Tavla d’incumbensas"
+ },
+ "Auftragstafel in der Höhle": {
+  "en": "Job board in the cave",
+  "fr": "Tableau des missions dans la grotte",
+  "it": "Bacheca degli incarichi nella grotta",
+  "rm": "Tavla d’incumbensas en la chaverna"
+ },
+ "Aufträge": {
+  "en": "Jobs",
+  "fr": "Missions",
+  "it": "Incarichi",
+  "rm": "Incumbensas"
+ },
+ "Aussehen": {
+  "en": "Appearance",
+  "fr": "Apparence",
+  "it": "Aspetto",
+  "rm": "Aspect"
+ },
+ "Brot für die Alp": {
+  "en": "Bread for the alp",
+  "fr": "Du pain pour l’alpage",
+  "it": "Pane per l’alpe",
+  "rm": "Paun per l’alp"
+ },
+ "Der Roboter liegt um.": {
+  "en": "The robot has tipped over.",
+  "fr": "Le robot s’est renversé.",
+  "it": "Il robot si è rovesciato.",
+  "rm": "Il robot è sa rolà."
+ },
+ "Die Ladung ist heruntergefallen.": {
+  "en": "The load has fallen off.",
+  "fr": "Le chargement est tombé.",
+  "it": "Il carico è caduto.",
+  "rm": "La chargia è crudada giu."
+ },
+ "Die Ladung ist kaputt.": {
+  "en": "The load is broken.",
+  "fr": "Le chargement est cassé.",
+  "it": "Il carico è rotto.",
+  "rm": "La chargia è rutta."
+ },
+ "Die Ladung ist umgekippt.": {
+  "en": "The load has tipped over.",
+  "fr": "Le chargement s’est renversé.",
+  "it": "Il carico si è ribaltato.",
+  "rm": "La chargia è sa volvida."
+ },
+ "Dieser Auftrag kommt noch.": {
+  "en": "This job is still to come.",
+  "fr": "Cette mission arrive bientôt.",
+  "it": "Questo incarico arriva ancora.",
+  "rm": "Questa incumbensa vegn anc."
+ },
+ "Du bekommst": {
+  "en": "You get",
+  "fr": "Tu reçois",
+  "it": "Ricevi",
+  "rm": "Ti survegns"
+ },
+ "Den steilen Hang hinauf bis zum Eis": {
+  "en": "Up the steep slope to the ice",
+  "fr": "Par la pente raide jusqu’à la glace",
+  "it": "Su per il ripido pendio fino al ghiaccio",
+  "rm": "Si per la spunda stippa fin tar il glatsch"
+ },
+ "Eine Wanderin im Nebel finden, mit dem Wärmebild": {
+  "en": "Find a hiker in the fog, using the thermal image",
+  "fr": "Trouver une randonneuse dans le brouillard, avec l’image thermique",
+  "it": "Trovare un’escursionista nella nebbia, con l’immagine termica",
+  "rm": "Chattar ina viandanta en la tschajera, cun il maletg termic"
+ },
+ "Farbe ab Werk": {
+  "en": "Factory colour",
+  "fr": "Couleur d’origine",
+  "it": "Colore di fabbrica",
+  "rm": "Colur originala"
+ },
+ "Farbe Gletscherblau": {
+  "en": "Glacier blue colour",
+  "fr": "Couleur bleu glacier",
+  "it": "Colore blu ghiacciaio",
+  "rm": "Colur blau glatscher"
+ },
+ "Farbe Hüttenrot": {
+  "en": "Hut red colour",
+  "fr": "Couleur rouge cabane",
+  "it": "Colore rosso capanna",
+  "rm": "Colur cotschen chamona"
+ },
+ "Farbe Rettungsgelb": {
+  "en": "Rescue yellow colour",
+  "fr": "Couleur jaune secours",
+  "it": "Colore giallo soccorso",
+  "rm": "Colur mellen salvament"
+ },
+ "Folge dem Pfeil.": {
+  "en": "Follow the arrow.",
+  "fr": "Suis la flèche.",
+  "it": "Segui la freccia.",
+  "rm": "Suonda la frizza."
+ },
+ "Folge dem Pfeil. Fahr ruhig, dann bleibt die Ladung heil.": {
+  "en": "Follow the arrow. Drive gently and the load stays intact.",
+  "fr": "Suis la flèche. Roule doucement et le chargement reste intact.",
+  "it": "Segui la freccia. Guida con calma e il carico resta intatto.",
+  "rm": "Suonda la frizza. Va plaunsieu, lura resta la chargia intacta."
+ },
+ "Gefunden! Noch {n} fehlt.": {
+  "en": "Found! {n} still missing.",
+  "fr": "Trouvé ! Il en manque encore {n}.",
+  "it": "Trovato! Ne manca ancora {n}.",
+  "rm": "Chattà! I manca anc {n}."
+ },
+ "Geht auch": {
+  "en": "Also possible",
+  "fr": "Possible aussi",
+  "it": "Va anche",
+  "rm": "Va era"
+ },
+ "Gepäckträger": {
+  "en": "Luggage rack",
+  "fr": "Porte-bagages",
+  "it": "Portapacchi",
+  "rm": "Portabagascha"
+ },
+ "Gipfelfahne": {
+  "en": "Summit flag",
+  "fr": "Drapeau du sommet",
+  "it": "Bandiera di vetta",
+  "rm": "Bandiera dal piz"
+ },
+ "Gletschertor": {
+  "en": "Glacier gate",
+  "fr": "Porte du glacier",
+  "it": "Porta del ghiacciaio",
+  "rm": "Porta dal glatscher"
+ },
+ "Gumpizahn": {
+  "en": "Gumpizahn",
+  "fr": "Gumpizahn",
+  "it": "Gumpizahn",
+  "rm": "Gumpizahn"
+ },
+ "Gute Stelle gemerkt": {
+  "en": "Safe spot saved",
+  "fr": "Bon endroit enregistré",
+  "it": "Punto sicuro salvato",
+  "rm": "Bun lieu memorisà"
+ },
+ "Hier irgendwo. Such mit dem Wärmebild: Menschen leuchten hell.": {
+  "en": "Somewhere here. Search with the thermal image: people glow brightly.",
+  "fr": "Quelque part ici. Cherche avec l’image thermique : les gens brillent.",
+  "it": "Da qualche parte qui. Cerca con l’immagine termica: le persone brillano.",
+  "rm": "Insanua qua. Tschertga cun il maletg termic: umans glischan cler."
+ },
+ "Holz fürs Hospiz": {
+  "en": "Wood for the hospice",
+  "fr": "Du bois pour l’hospice",
+  "it": "Legna per l’ospizio",
+  "rm": "Laina per l’ospizi"
+ },
+ "Hospiz am Pass, 60 kg Holz die Passstrasse hinauf": {
+  "en": "Hospice on the pass, 60 kg of wood up the pass road",
+  "fr": "Hospice du col, 60 kg de bois par la route du col",
+  "it": "Ospizio al passo, 60 kg di legna su per la strada del passo",
+  "rm": "Ospizi sin il pass, 60 kg laina si per la via dal pass"
+ },
+ "jeder, der über Steine kommt": {
+  "en": "any that can cross rocks",
+  "fr": "tous ceux qui passent les pierres",
+  "it": "tutti quelli che superano i sassi",
+  "rm": "mintgin che passa sur craps"
+ },
+ "Ladung": {
+  "en": "Load",
+  "fr": "Chargement",
+  "it": "Carico",
+  "rm": "Chargia"
+ },
+ "Ladung zu {n} % heil abgeliefert": {
+  "en": "Load delivered {n} % intact",
+  "fr": "Chargement livré intact à {n} %",
+  "it": "Carico consegnato intatto al {n} %",
+  "rm": "Chargia consegnada {n} % intacta"
+ },
+ "sitzt gut": {
+  "en": "secure",
+  "fr": "tient bien",
+  "it": "ben fissato",
+  "rm": "tegna bain"
+ },
+ "rutscht!": {
+  "en": "slipping!",
+  "fr": "glisse !",
+  "it": "scivola!",
+  "rm": "sglischa!"
+ },
+ "ist weg": {
+  "en": "gone",
+  "fr": "perdu",
+  "it": "perso",
+  "rm": "è davent"
+ },
+ "Mit der Seilbahn ins Tal …": {
+  "en": "Down to the valley by cable car …",
+  "fr": "En téléphérique vers la vallée …",
+  "it": "In funivia verso la valle …",
+  "rm": "Cun la pendiculara en la val …"
+ },
+ "Nebel am Gumpisee": {
+  "en": "Fog at the Gumpisee",
+  "fr": "Brouillard au Gumpisee",
+  "it": "Nebbia al Gumpisee",
+  "rm": "Tschajera al Gumpisee"
+ },
+ "Neu für deine Roboter: {teil}": {
+  "en": "New for your robots: {teil}",
+  "fr": "Nouveau pour tes robots : {teil}",
+  "it": "Nuovo per i tuoi robot: {teil}",
+  "rm": "Nov per tes robots: {teil}"
+ },
+ "Neuer Auftrag offen: {name}": {
+  "en": "New job open: {name}",
+  "fr": "Nouvelle mission disponible : {name}",
+  "it": "Nuovo incarico disponibile: {name}",
+  "rm": "Nova incumbensa averta: {name}"
+ },
+ "Noch zu: zuerst den Auftrag davor schaffen.": {
+  "en": "Still locked: finish the job before it first.",
+  "fr": "Encore fermé : réussis d’abord la mission précédente.",
+  "it": "Ancora chiuso: prima completa l’incarico precedente.",
+  "rm": "Anc serrà: ademplescha l’emprim l’incumbensa precedenta."
+ },
+ "noch {n} vermisst": {
+  "en": "{n} still missing",
+  "fr": "encore {n} à trouver",
+  "it": "ancora {n} da trovare",
+  "rm": "anc {n} da chattar"
+ },
+ "Quad": {
+  "en": "Quad",
+  "fr": "Quad",
+  "it": "Quad",
+  "rm": "Quad"
+ },
+ "Quad oder Mover": {
+  "en": "Quad or Mover",
+  "fr": "Quad ou Mover",
+  "it": "Quad o Mover",
+  "rm": "Quad u Mover"
+ },
+ "Quad, Mover oder Wanderwagen": {
+  "en": "Quad, Mover or hiking trailer",
+  "fr": "Quad, Mover ou chariot de randonnée",
+  "it": "Quad, Mover o carrello da escursione",
+  "rm": "Quad, Mover u char da viandar"
+ },
+ "Rettung in der Schlucht": {
+  "en": "Rescue in the gorge",
+  "fr": "Sauvetage dans la gorge",
+  "it": "Soccorso nella gola",
+  "rm": "Salvament en la stretga"
+ },
+ "Roboter mit Beinen langsam, der Mover kippt am Steg leicht": {
+  "en": "legged robots slowly, the Mover tips easily on the walkway",
+  "fr": "les robots à pattes lentement, le Mover bascule vite sur la passerelle",
+  "it": "i robot con gambe lentamente, il Mover si ribalta facilmente sulla passerella",
+  "rm": "robots cun chommas plaun, il Mover sa rola tgunsch sin la punt"
+ },
+ "Roboter mit Beinen rutschen am steilen Hang leicht ab": {
+  "en": "legged robots slip easily on the steep slope",
+  "fr": "les robots à pattes glissent vite sur la pente raide",
+  "it": "i robot con gambe scivolano facilmente sul pendio ripido",
+  "rm": "robots cun chommas sglischan tgunsch en la spunda stippa"
+ },
+ "Suchlampe": {
+  "en": "Search lamp",
+  "fr": "Lampe de recherche",
+  "it": "Lampada di ricerca",
+  "rm": "Lampa da tschertga"
+ },
+ "Vom Steg gefallen.": {
+  "en": "Fell off the walkway.",
+  "fr": "Tombé de la passerelle.",
+  "it": "Caduto dalla passerella.",
+  "rm": "Crudà da la punt."
+ },
+ "Wanderwagen, Quad oder Robi": {
+  "en": "Hiking trailer, Quad or Robi",
+  "fr": "Chariot de randonnée, Quad ou Robi",
+  "it": "Carrello da escursione, Quad o Robi",
+  "rm": "Char da viandar, Quad u Robi"
+ },
+ "Weiter an der letzten guten Stelle.": {
+  "en": "Carry on from the last safe spot.",
+  "fr": "On continue au dernier bon endroit.",
+  "it": "Si riparte dall’ultimo punto sicuro.",
+  "rm": "Vinavant a l’ultim bun lieu."
+ },
+ "Weiterfahren": {
+  "en": "Drive on",
+  "fr": "Continuer",
+  "it": "Continuare",
+  "rm": "Cuntinuar"
+ },
+ "Zum Gletschertor": {
+  "en": "To the glacier gate",
+  "fr": "Vers la porte du glacier",
+  "it": "Alla porta del ghiacciaio",
+  "rm": "A la porta dal glatscher"
+ },
+ "Zurück an die letzte gute Stelle": {
+  "en": "Back to the last safe spot",
+  "fr": "Retour au dernier bon endroit",
+  "it": "Torna all’ultimo punto sicuro",
+  "rm": "Enavos a l’ultim bun lieu"
+ },
+ "Zwei Leute im Bachbett finden und zur Seilbahn führen": {
+  "en": "Find two people in the stream bed and lead them to the cable car",
+  "fr": "Trouver deux personnes dans le lit du ruisseau et les mener au téléphérique",
+  "it": "Trovare due persone nel letto del ruscello e portarle alla funivia",
+  "rm": "Chattar duas persunas en il letg da l’aual e manar ellas a la pendiculara"
+ },
+ "{teil}, dazu Auftrag {nr}": {
+  "en": "{teil}, plus job {nr}",
+  "fr": "{teil}, et la mission {nr}",
+  "it": "{teil}, più l’incarico {nr}",
+  "rm": "{teil}, plus l’incumbensa {nr}"
+ },
+ "Über den Holzsteg auf den Felsturm, 30 m hoch": {
+  "en": "Up the wooden walkway onto the rock tower, 30 m high",
+  "fr": "Par la passerelle en bois sur la tour rocheuse, 30 m de haut",
+  "it": "Sulla passerella di legno fino alla torre di roccia, alta 30 m",
+  "rm": "Sur la punt da lain sin la tur da grip, 30 m auta"
+ },
+ "✓ Geschafft, du kannst ihn nochmals fahren.": {
+  "en": "✓ Done, you can drive it again.",
+  "fr": "✓ Réussi, tu peux la refaire.",
+  "it": "✓ Fatto, puoi rifarlo.",
+  "rm": "✓ Ademplì, ti pos la far anc ina giada."
+ },
+ "andere langsamer, mit 2 oder 3 Segmenten kaum": {
+  "en": "others more slowly, hardly with 2 or 3 segments",
+  "fr": "les autres plus lentement, à peine avec 2 ou 3 segments",
+  "it": "gli altri più lentamente, a malapena con 2 o 3 segmenti",
+  "rm": "auters pli plaun, strusch cun 2 u 3 segments"
+ },
+ "andere, aber langsamer": {
+  "en": "others, but slower",
+  "fr": "les autres, mais plus lentement",
+  "it": "gli altri, ma più lentamente",
+  "rm": "auters, ma pli plaun"
+ },
+ "andere, aber das Holz rutscht leichter": {
+  "en": "others, but the wood slips more easily",
+  "fr": "les autres, mais le bois glisse plus vite",
+  "it": "gli altri, ma la legna scivola più facilmente",
+  "rm": "auters, ma la laina sglischa pli tgunsch"
  }
 }

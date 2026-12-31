@@ -1,6 +1,7 @@
 extends SceneTree
 ## Test «Bild für MoveEye ohne Bedienfeld» (Nr. sim-75): mit view.jpg?dock=1 darf keine Fläche aus dem Fenster kopiert werden, die das
-## Bedienfeld trifft (padview.gd overlay_rects). Das Bedienfeld ist offen, mit und ohne Farbstimmung über der 3D-Ansicht, in mehreren Szenen.
+## Bedienfeld trifft (padview.gd overlay_rects). Mit dock=1 und clean=1 zusammen (Live-Seite, Nr. sim-79) fehlen auch Leiste, kleine Karte,
+## «Gerät» und Hinweise, mit dock=1 allein bleiben sie. Das Bedienfeld ist offen, mit und ohne Farbstimmung über der 3D-Ansicht, in mehreren Szenen.
 ##   cd simulator3d && HOME=<test-home> <godot> --headless --path . -s "$PWD/../werkzeuge/padview_bild_test.gd" -- --no-update --no-tour
 ## Ende: «Padview-Bild-Test OK» oder «SCRIPT ERROR: Padview-Bild-Test: …» (Exit-Code 0 / 1).
 
@@ -31,6 +32,17 @@ func _treffer() -> Array:
 	return main.padview.overlay_rects().filter(func(r): return (r as Rect2).intersects(feld))
 
 
+func _frage(live: bool) -> void:
+	"""like MoveEye asks: the new live page with dock=1 and clean=1, the page «Simulator» and the compact card with dock=1 alone"""
+	main.padview.dock_t = -100.0
+	main.padview.rein_t = -100.0
+	main.view_request({"w": "960", "q": "72", "dock": "1", "clean": "1"} if live else {"w": "960", "q": "72", "dock": "1"})
+
+
+func _drin(p: Vector2) -> bool:
+	return main.padview.overlay_rects().any(func(r): return (r as Rect2).has_point(p))
+
+
 func _lauf() -> void:
 	await warte(1.0)
 	main.news_popup = false
@@ -52,7 +64,7 @@ func _lauf() -> void:
 	for sz in ["camping", "bergtal"]:
 		main.set_scene(sz)
 		await warte(5.0)
-		main.padview.dock_t = main.now()
+		_frage(true)
 		ok(sz + ": Bedienfeld offen, Bild wird zusammengesetzt", main.ui_root.is_visible_in_tree() and main.padview.dock_compose())
 		var tr := _treffer()
 		ok(sz + ": nichts vom Bedienfeld im Bild", tr.is_empty(), tr)
@@ -66,7 +78,12 @@ func _lauf() -> void:
 			await process_frame
 			c.visible = true
 			var mitte := c.get_global_rect().get_center()
-			ok("%s: «%s» ist nicht im Bild" % [sz, n], c.is_visible_in_tree() and not main.padview.overlay_rects().any(func(r): return (r as Rect2).has_point(mitte)), [c.get_global_rect(), c.is_visible_in_tree(), main.padview.overlay_rects()])
+			_frage(true)
+			ok("%s: Live-Seite, «%s» ist nicht im Bild" % [sz, n], c.is_visible_in_tree() and not _drin(mitte), [c.get_global_rect(), c.is_visible_in_tree(), main.padview.overlay_rects()])
+			_frage(false)
+			ok("%s: dock=1 allein, «%s» bleibt im Bild" % [sz, n], _drin(mitte), [c.get_global_rect(), main.padview.overlay_rects()])
+			ok("%s: dock=1 allein, nichts vom Bedienfeld im Bild" % sz, _treffer().is_empty(), _treffer())
+			ok("%s: dock=1 allein, ein Tipp auf «%s» kommt an" % [sz, n], not main._mod("kamera")._hidden_chrome(mitte))
 			c.visible = war
 	var l := CanvasLayer.new()                             # Farbstimmung nachgestellt: Fläche über das ganze Fenster unter den Knöpfen
 	l.layer = -50
@@ -91,9 +108,12 @@ func _lauf() -> void:
 	hin.set_meta("nur_fenster", true)
 	kl.add_child(hin)
 	await warte(1.3)
+	_frage(true)
 	var re: Array = main.padview.overlay_rects()
 	ok("eine Karte bleibt im Bild", re.any(func(r): return (r as Rect2).encloses(karte.get_global_rect())), re)
-	ok("ein Hinweis-Kästchen nicht", not re.any(func(r): return (r as Rect2).has_point(hin.get_global_rect().get_center())), re)
+	ok("Live-Seite: ein Hinweis-Kästchen nicht", not re.any(func(r): return (r as Rect2).has_point(hin.get_global_rect().get_center())), re)
+	_frage(false)
+	ok("dock=1 allein: Karte und Hinweis-Kästchen bleiben", _drin(karte.get_global_rect().get_center()) and _drin(hin.get_global_rect().get_center()), main.padview.overlay_rects())
 	kl.queue_free()
 	if errs.is_empty():
 		print("Padview-Bild-Test OK")

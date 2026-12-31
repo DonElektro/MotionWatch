@@ -89,6 +89,7 @@ func _run() -> void:
 	Begehbar = load("res://scripts/haeuser_begehbar.gd")
 	Begehbar.ohne_luecke = "--ohne-luecke" in OS.get_cmdline_user_args()
 	main.auto_perf = false
+	main.eco_idle = false                                         # sonst ruht der Simulator hier (leeres HOME, wie im CI)
 	var war := [main.ex_schnell, main.ex_ptempo]
 	main.control({"action": "set", "id": "auto", "value": false})
 	main._set_quality("medium")
@@ -181,7 +182,7 @@ func _run() -> void:
 		# hinaus
 		fp.place(drin)
 		await wait(0.3)
-		await _geh(aussen, 9.0)
+		await _geh(aussen + lage.basis * Vector3(0, 0, 0.6), 9.0)      # klar weiter weg als TUER_ZU (2.6 m), auch bei 5 Bildern je Sekunde
 		q = b._lage_i * fp.figur.pos()
 		ok(art + ": wieder heraus %s" % q.snapped(Vector3.ONE * 0.01), q.z > t[1] + 2.4)
 		await wait(1.2)
