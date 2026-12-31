@@ -479,7 +479,7 @@ body.sv-on #lv-side,body.sv-on #lv-tools,body.sv-on #lv-editbar,body.sv-on #lv-m
   const bEnd = E("button", "svt", "× " + T("Quit")); bEnd.type = "button"; bEnd.id = "sv-quit";
   const bAdj2 = E("button", "svt", "⚙"); bAdj2.type = "button"; bAdj2.title = T("Customise"); bAdj2.onclick = () => { location.href = "/sim#gw"; };
   bEnd.onclick = async () => { full(false);
-    if (!SV.game) { SV.free = false; if (SV.wait) { SV.wait = SV.story = false; } SV.small = !!SV.story; paintBig(); sayMode(); return; }      // a story goes on in the simulator, only the big picture ends («Spielen» leads back)
+    if (!SV.game) { SV.free = false; SV.small = !!SV.story; SV.weg = Date.now(); if (SV.wait) { SV.wait = SV.story = false; } paintBig(); sayMode(); return; }      // a story goes on in the simulator, only the big picture ends («Spielen» leads back)
     bEnd.disabled = true; await P("/api/sim", {action: "localplay", do: "stop", lang: LANG}); bEnd.disabled = false; gameOn(false); };
   function gameOn(on) {
     SV.game = on; R.classList.toggle("game", on); gctl.hidden = !on; ctl.hidden = on; gtop.hidden = !on; bEnd.hidden = !on; bAdj2.hidden = !on;
@@ -558,6 +558,7 @@ body.sv-on #lv-side,body.sv-on #lv-tools,body.sv-on #lv-editbar,body.sv-on #lv-m
   setInterval(async () => { if (!SV.open || SV.game || document.hidden) return; const j = await fetch("/api/play", {cache: "no-store"}).then(x => x.ok ? x.json() : null).catch(() => null);
     if (!j || j.offline) return;      // no answer (the simulator builds a scene): nothing is over yet
     const on = !!j.playing; if (on) { SV.wait = false; SV.off = 0; } else if (SV.story && !SV.wait && !SV.off) { SV.off = 1; return; } else if (SV.story && SV.wait) return;      // started here, the simulator first asks for the game state or builds the scene: stay big until it runs or ✕
+    if (!on && !SV.story && SV.small && Date.now() - (SV.weg || 0) > 60000) SV.small = false;      // ✕ before the story was seen running: it stays small when it then starts
     if (SV.story && !on) { SV.small = false; full(false); } SV.story = on; SV.off = 0; }, 4000);
   function backBtn(show) {                         // on the usual live screen: the way back (card «Simulator-Steuerung»)
     let b = document.getElementById("sv-back"); const w = document.getElementById("lv-simw");
