@@ -6,6 +6,7 @@ extends SceneTree
 
 # Name: [Szene, Ort der Kamera, Ziel, Monat, Bildwinkel]; Orte relativ zum Boden
 const FAELLE := {
+	"zelt_auto_zaun": ["camping", Vector3(-1.2, 2.1, -3.2), Vector3(4.2, 0.5, -9.6), "winter", 60.0],
 	"zelt": ["camping", Vector3(5.6, 1.9, -3.4), Vector3(1.4, 0.6, -8.2), "winter", 58.0],
 	"auto": ["camping", Vector3(8.6, 1.7, -5.4), Vector3(6.3, 0.7, -10.2), "winter", 50.0],
 	"wohnwagen": ["camping", Vector3(-1.5, 2.0, -3.0), Vector3(-5.0, 1.0, -8.5), "winter", 58.0],
@@ -13,9 +14,12 @@ const FAELLE := {
 	"baeume_winter": ["camping", Vector3(-3.0, 2.2, -14.0), Vector3(10.0, 2.8, -34.0), "winter", 62.0],
 	"wiese": ["camping", Vector3(3.0, 1.5, 5.0), Vector3(9.0, 0.1, 13.0), "sommer", 62.0],
 	"wiese_winter": ["camping", Vector3(3.0, 1.5, 5.0), Vector3(9.0, 0.1, 13.0), "winter", 62.0],
+	"hecke": ["camping", Vector3(-9.0, 1.8, -15.5), Vector3(-17.0, 1.2, -21.3), "winter", 62.0],
 	"garten": ["garten", Vector3(-6.0, 2.2, -20.5), Vector3(-12.0, 0.8, -27.0), "winter", 62.0],
 	"hof": ["bauernhof", Vector3(9.5, 2.0, -6.0), Vector3(3.0, 0.6, -13.0), "winter", 60.0],
 	"berg": ["bergtal", Vector3(7.0, 2.2, 9.0), Vector3(-3.0, 1.2, -6.0), "winter", 62.0],
+	"huette_innen": ["bergtal", Vector3(27.5, 1.7, -8.6), Vector3(24.0, 0.7, -13.0), "winter", 80.0],
+	"huette": ["bergtal", Vector3(16.0, 6.5, -24.0), Vector3(26.2, 4.2, -10.7), "winter", 62.0],
 	"berg_wald": ["bergtal", Vector3(-7.0, 2.4, -9.0), Vector3(-30.0, 5.0, -45.0), "winter", 62.0]}
 var main
 var vp: SubViewport

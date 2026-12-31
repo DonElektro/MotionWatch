@@ -49,6 +49,7 @@ varying float v_bl;
 varying float v_fade;
 varying float v_ao;
 varying float v_drop;
+varying vec3 v_mitte;                // centre of the crown part (snow: where in the crown, not how the card is turned)
 varying float f_dir;                 // fragment -> light: how much of the direct light gets through (shade inside the crown)
 
 void vertex() {
@@ -113,6 +114,7 @@ void vertex() {
 		v_ao = 1.0;
 	}
 	v_drop = drop;
+	v_mitte = cw - vec3(0.0, 0.01, 0.0);
 }
 
 float dither(vec2 p) {
@@ -187,7 +189,7 @@ void fragment() {
 		// from below the spray stays green and dark (round 2: before whole cards went white = hard white streaks)
 		float top = smoothstep(0.15, 0.6, cn.y);
 		if (sl > schnee && conifer < 0.5) {                    // broad leaves hang steeply: only in the window also the tufts on top of the crown
-			top = max(top, smoothstep(0.35, 0.85, outn.y) * 0.9);
+			top = max(top, smoothstep(0.55, 0.9, normalize(wpos - v_mitte).y) * 0.9);
 		}
 		float axis = 1.0 - smoothstep(0.1, 0.45, abs(UV.x - 0.5));
 		// in clumps (about half a metre), and the needles still show through: never a flat white board

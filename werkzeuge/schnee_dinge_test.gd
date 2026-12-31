@@ -123,6 +123,10 @@ func _run() -> void:
 	ok("was sich bewegt, verliert ihn", karussell.material_overlay == null)
 	await _stellen(Vector3(0, 2, 0))
 	ok("und bekommt ihn nicht wieder", karussell.material_overlay == null)
+	var h: Array = dinge.hauben.values()
+	ok("Hecken tragen eine Haube (%d), nur auf den Ebenen des Fensters und ohne Schatten" % h.size(), h.size() >= 2 and h.all(func(x: Array) -> bool:
+			var g := x[1] as GeometryInstance3D
+			return g.layers == 1152 and g.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF))
 	# 2. Boden, Hindernisse
 	var gleich := true
 	for i in range(200):
@@ -135,7 +139,7 @@ func _run() -> void:
 	await _stellen(Vector3(0, 2, 0))
 	ok("wieder da", not _alle().is_empty())
 	dinge.weg()
-	ok("weg(): alles weg", _alle().is_empty())
+	ok("weg(): alles weg", _alle().is_empty() and dinge.hauben.is_empty() and dinge.get_child_count() == 0)
 	for i in range(20):
 		await process_frame
 	ok("weg() bleibt weg", _alle().is_empty())
