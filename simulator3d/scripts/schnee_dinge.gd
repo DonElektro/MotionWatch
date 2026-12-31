@@ -151,6 +151,8 @@ func _suchen() -> void:
 
 func _zu(n: Node) -> bool:
 	"""Äste des Baums, in denen nichts zu suchen ist: Figuren und das Innere der Häuser"""
+	if n.name == &"zelt_dach":                 # Firstzelt (camping_schoen.gd): der Zeltboden bleibt frei
+		_raeume.append([(n as Node3D).global_transform.affine_inverse(), AABB(Vector3(-1.25, -0.2, -1.2), Vector3(2.5, 0.7, 2.4))])
 	if n.name == &"begehbar":
 		var p = n.get("plan")
 		if typeof(p) == TYPE_DICTIONARY and p.has("raum"):
