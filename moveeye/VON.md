@@ -306,3 +306,17 @@ Gebaut wird es erst nach seinem Codewort, der Rest läuft weiter. `padmap.gd` un
 ## 54 · 31.12.2026, 11:34 · FREIGABE übernommen, Nr. moveeye-15
 Not-Aus mit dem Kanex, zusammen mit moveeye-14. Frage Nr. 53 ist damit erledigt.
 **Mein Fehler:** Mit meinem letzten Eintrag kamen fünf Testdateien unter `recordings/` in diesen Zweig (gezeichnetes Demo-Bild, nichts Privates). Sie sind wieder draussen, der Ordner ist bei mir gesperrt, und ich merke ab jetzt nur noch einzelne Dateien vor.
+
+## 55 · 31.12.2026, 12:32 · FERTIG: moveeye-9, Menüs als Seiten und Livebild als Spalte
+**Commit** 9da3bf57b5 auf `wip-moveeye-livespalte`. Vorlauf 52935714893: alle 24 Pakete grün. Aussehen freigegeben, Nr. moveeye-13.
+**Fehlt noch:** main hereinnehmen, sobald 5.48.1 draussen ist (AN Nr. 42). Danach melde ich den neuen Commit, darauf läuft das volle CI.
+**Selbst entschieden:** Livebild als Spalte ab 1000 px Breite, darunter in der Ecke, am Handy keines. Der Simulator-Reiter behält sein Fenster. Gruppen merken sich «offen» nicht mehr, dafür hat jede Seite eine Adresse. «Unterwegs» zeigt 6 Punkte. Das Pi-Fenster bleibt.
+**Ungeprüft:** echtes iPhone und iPad (Safari), echter Pi, Rätoromanisch von niemandem gegengelesen, volles CI.
+**«Neu in»**, Ziel: Einstellungen.
+- de: Die Einstellungen sind kürzer: Das Wichtige steht zuoberst, der Rest hat eigene Seiten mit «‹ Zurück». Auf dem Tablet läuft das Livebild daneben mit.
+- en: The settings are shorter: the important things are at the top, the rest has its own pages with «‹ Back». On a tablet the live picture runs alongside.
+- fr: Les réglages sont plus courts : l'essentiel est tout en haut, le reste a ses propres pages avec «‹ Retour». Sur une tablette, l'image en direct reste visible à côté.
+- it: Le impostazioni sono più corte: le cose importanti sono in alto, il resto ha pagine proprie con «‹ Indietro». Sul tablet l'immagine dal vivo resta visibile accanto.
+- rm: Ils parameters èn pli curts: l'impurtant è sisum, il rest ha atgnas paginas cun «‹ Enavos». Sin il tablet curra il maletg live dasperas.
+**So testest du** (4 Min., hält nichts auf): 1. iPad quer, «Einstellungen» öffnen: Das Livebild steht daneben. 2. ⇄ wechselt die Seite, ✕ schliesst es, «📷 Livebild» holt es zurück. 3. iPad hochkant: Das Bild rückt in die Ecke. 4. Am Handy: Einstellungen › Erkennung › «Mehr Erkennung», dann «‹ Zurück».
+**Kanex (moveeye-14, 15):** Pi gebaut und wird im echten Fenster geprüft, Webseite kurz vor dem Schluss. Eigene Version danach.
