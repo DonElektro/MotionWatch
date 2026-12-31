@@ -15,6 +15,11 @@ Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weite
   darum dreht nur noch der Kopf. Gerät 2 (`device.gd`) hat ein eigenes, auf dem Mover steht eine runde Stange (`mast_pole`, jetzt auch im `rig`). Beides wählt `main.stange(ab)`.
 - Ebene 256 / 512 wie das Gehäuse: Die eigene Kopfkamera sieht es nicht, alle anderen schon. Test: `dreibein_test`, Bilder: `werkzeuge/dreibein_bilder.gd`.
 
+## NEU, noch ohne Nummer (wip-sim-besucher, 31.12.2026; Nr. sim-77): Besucher mit den neuen Figuren
+- `besucher_schoen.gd`: `menschen.gd before_build` holt dort Gesicht, Haare, Bart, Hut, Brille und Kleider und legt sie als «figur» und «stil» in `Actor.npc_look`. Ort, Wetter und Jahreszeit entscheiden wie bisher.
+- Immer der leichte Satz (`stufe` «einfach», 55 000 bis 78 000 Dreiecke statt 180 000 bis 255 000). Höchstens 10 gleichzeitig, auf leichten Geräten 4 und nur ab 32 Bildern pro Sekunde, der Rest wie früher.
+- Wie früher bleiben: Testläufe, Prüfstand, Spielrunden (`menschen.gd real()`), Polizei, Kurier, Velofahrer und alles ohne Pakete. Test `besucher_schoen_test`, Gruppenbild `werkzeuge/besucher_bilder.gd`.
+
 ## NEU, noch ohne Nummer (wip-sim-musik2, 31.12.2026; Nr. sim-78): Musik wählen, mit Radio Pilatus
 - Licht & Ton › Spiel-Ton › «Musik» (`st_wahl`): `musik_wahl.gd`, ein Kind von `klang.gd`, gefragt in `klang.gd musik_wahl()`. Gespeichert in `user://spielton.json` («wahl»).
 - Stücke `pakete/musik/wahl_*.ogg` (nicht im Programm, erst beim Wählen von main geladen, Prüfsumme). Neu bauen: Workflow «Sim-Pakete» mit `auftrag=musik-ganz`, Dateien vom Zweig `auftrag-musik-ganz` holen,

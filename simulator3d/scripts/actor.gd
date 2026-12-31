@@ -352,7 +352,7 @@ func _build_person() -> void:
 	var story: bool = not controlled and not preview and bool(npc_look.get("schoen", false))
 	var styled: bool = not controlled and not camo and not story and variant in ["", "elderly", "child", "stroller", "drunk"]
 	if styled:                                                  # «Figuren menschlicher»: Kleidung, Bau, Zubehör pro Szene
-		stil = MenschStil.wahl(main, variant, variant == "child", variant == "elderly")
+		stil = npc_look["stil"] if npc_look.has("stil") else MenschStil.wahl(main, variant, variant == "child", variant == "elderly")
 		jacket = stil["jacke"]
 	var shirt: Color = [Color(0.9, 0.9, 0.88), Color(0.2, 0.25, 0.35), Color(0.6, 0.15, 0.15), Color(0.85, 0.75, 0.4)][randi() % 4]
 	var trousers: Color = Color(0.3, 0.3, 0.2) if camo else (Color(0.1, 0.1, 0.12) if jog or variant == "burglar" else _pick("trousers"))
@@ -423,7 +423,8 @@ func _build_person() -> void:
 	if bool(nl.get("schoen", false)):
 		schoen = true
 	_schoen_ok = FigurPflicht.pflicht(self) and FigurPflicht.bereit(main, self)   # Spielfigur: immer MakeHuman (auch Lite)
-	if _schoen_ok or Figur.wanted(main):
+	var neu: bool = nl.has("figur") and nl.has("stil")                       # besucher_schoen.gd: ein Besucher mit neuem Gesicht
+	if _schoen_ok or neu or Figur.wanted(main):
 		_figure_body(jacket, shirt, trousers, skin, hair, shoe, hand_c, cloth_t, shorts, open_jacket, cold, jog, kid, old_, wide)
 	else:
 		_shape_body(jacket, shirt, trousers, skin, hair, shoe, hand_c, cloth_t, shorts, open_jacket, cold, jog, kid, old_)
@@ -760,7 +761,7 @@ func _figure_body(jacket: Color, shirt: Color, trousers: Color, skin: Color, hai
 		p["haar"] = str(nl2["haar"])
 	p["alter"] = "kind" if kid else ("alt" if old_ else "erw")
 	p["stil"] = str(stil.get("stil", ""))
-	if _schoen_ok or FigurMensch.wanted(main):                            # «Figuren menschlicher»: MakeHuman (figur_mensch.gd)
+	if _schoen_ok or (nl2.has("figur") and nl2.has("stil")) or FigurMensch.wanted(main):                            # «Figuren menschlicher»: MakeHuman (figur_mensch.gd)
 		fig = FigurMensch.new()
 		if _schoen_ok:
 			add_to_group("figur_schoen")
