@@ -6,6 +6,7 @@ extends RefCounted
 ## Entwickler-Schalter «Überall hochlaufen» (main.ex_ueberall): aus = diese Regeln, ein = wie früher.
 
 const T = preload("res://scripts/i18n.gd")
+const Touren = preload("res://scripts/erkunden_touren.gd")
 const Worlds = preload("res://scripts/worlds.gd")
 
 const SANFT := 0.7                       # tan 35°: bis hier normal
@@ -167,7 +168,7 @@ const STEIGE := [
 static func wege(b) -> Dictionary:
 	"""Vector2i (4 m, Tal-Meter) -> [[a, c], …]: the pieces of the trails and climbing routes near each cell"""
 	var o := {}
-	for tr in b.TRAILS + STEIGE + ([["Klettersteig Gratspitz", b.via_ferrata]] if b.via_ferrata.size() > 1 else []):
+	for tr in b.TRAILS + STEIGE + ([["Klettersteig Gratspitz", b.via_ferrata]] if b.via_ferrata.size() > 1 else []) + Touren.WEGE.values().map(func(w): return ["", w]):
 		var pts: Array = tr[1]
 		for i in range(pts.size() - 1):
 			var a: Vector2 = pts[i]

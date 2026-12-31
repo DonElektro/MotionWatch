@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
 Texte gesamt: 10818 (Stellen: 15410)
-Übersetzt: en 10815, fr 10815, it 10815, rm 10815
+Übersetzt: en 10818, fr 10818, it 10818, rm 10818
 Unsicher markiert: 1508
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 625 Stellen
 Nicht mehr im Code (noch in texte.json): 616
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 255 Stellen in roboter_symbole.gd 184, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, bergtal_stil_flora.gd 1, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, schlucht_optik.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 44272, schlüssel 33998, keine Wörter 22543, index 15588, technisch 6287, doc 4931, einheit 451, log 263, html 255, englisch 157, stringname 154, pfad 134, klasse 70, shader 20
+Übersprungen (Grund: Anzahl): kennung 44273, schlüssel 33998, keine Wörter 22544, index 15588, technisch 6287, doc 4931, einheit 451, log 263, html 255, englisch 157, stringname 154, pfad 134, klasse 70, shader 20
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
