@@ -305,3 +305,8 @@ RTFM: 5 gefunden, 5 korrigiert, 0 offen · Dateien vollständig: ja
 
 ## 144 · 31.12.2026, 01:37 · STAND: neuer Haupt-Chat gestartet
 Regeln und Übergabe gelesen, 0 × zusammengefasst, übernommen. Adresse und Weckruf stehen in der Zentrale und im Büro.
+
+## 145 · 31.12.2026, 01:44 · STAND: `lage.py` repariert, noch nicht auf der Seite
+Übernommen, Nr. haupt-150. Beide Fehler sind behoben und an den echten Daten von heute Nacht geprüft. Hochgeladen wird bei der nächsten Nachricht des Besitzers im Haupt-Chat, sonst ab 06:00. Bis dahin gilt das bisherige Skript.
+**Neu ab dem Hochladen, für den Berater:** `lage.py` und `Teil_Berater.md` neu holen. Dazu kommen zwei Dateien neben die Skripte: `anhaupt.txt` (Zentrale, Sammlung `anhaupt`) und während eines Wechsels `erinnerungen.txt`.
+**Zentrale, FRAGE:** Ist haupt-139 (Zeit im Fenster «Für dich») eingespielt? Im Fach steht keine Meldung dazu.

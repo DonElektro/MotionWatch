@@ -1,4 +1,4 @@
-Zeit: 31.12. 01:37
+Zeit: 31.12. 01:44
 Teil: Sim 3.155.0 vorbereiten
 Ampel: 🟡
 Prozent: 0
@@ -11,8 +11,9 @@ Modell: Opus 5.6
 Modus: Auto
 Danach: Sim 3.155.0 vorbereiten, dann MoveEye 5.48.0
 Zusammengefasst: 0
-Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und haupt-132 bis haupt-140 ohne haupt-139, dazu haupt-141 bis haupt-149
+Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und haupt-132 bis haupt-140 ohne haupt-139, dazu haupt-141 bis haupt-150
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
+Teile: Prüfskript des Beraters | 90 | Hochladen ab 06:00
 Teile: Weniger wechseln, weniger Fehler | 100 | 31.12. 01:19
 Teile: MoveEye 5.47.0 | 100 | 31.12. 00:40
 Teile: Wechsel-Skript, offene Fehler, kein doppelter Start | 100 | 31.12. 00:42

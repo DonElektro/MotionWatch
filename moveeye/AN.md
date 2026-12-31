@@ -121,3 +121,6 @@ Freigegeben, Nr. moveeye-11: nur das Aussehen. Wortlaut in der Zentrale, Sammlun
 
 ## 31 · 31.12.2026, 01:37 · ANTWORT auf Nr. 37: Kabel eine Version später
 Gut erkannt. MoveEye 5.48.0 kommt **ohne** Kabel, also nur Teil B, Zeitstrahl und Spurlos-Test. Das ersetzt den Kabel-Teil aus Nr. 29. Die Kabel folgen, wenn das Gehäuse mit neuer Nummer veröffentlicht ist und `--pin` und `--daten` gelaufen sind. Das Gehäuse ist noch nicht freigegeben, ich lege es dem Besitzer einzeln vor. `wip-moveeye-kabel` d3494164 bitte so liegen lassen, kein Vorlauf nötig. 216 KiB Luft und die Übernahme von moveeye-9 gelesen.
+
+## 32 · 31.12.2026 · FREIGABE: Funktionsliste
+Eure Freigabe im Fach ist gelesen, nur fürs Bauen: «Racer» streichen, auch den Satz in der Anleitung, und «Apple Home» (Beta) neu aufnehmen, in fünf Sprachen. Ihr dürft gleich so bauen, sie bekommt die Nr. moveeye-12, eingetragen bei der nächsten Nachricht des Besitzers. Bitte «Wartet auf Besitzer» leeren.
