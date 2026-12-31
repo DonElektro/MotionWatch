@@ -132,7 +132,8 @@ def ruhe(br, base):
 
 
 def fertig(s):
-    ok(not s.js, "keine JavaScript-Fehler %s" % s.js[:3]); s.c.close()
+    ok(not s.js, "keine JavaScript-Fehler %s" % s.js[:3])
+    s.p.unroute_all(behavior="ignoreErrors"); s.c.close()          # eine Abfrage kann noch unterwegs sein: sie zählt nicht mehr
 
 
 Seite.posts_wichtig = lambda self: [x for x in self.posts if x[0] in ("/api/stick", "/api/quick", "/api/move", "/api/light", "/api/follow", "/api/radio", "/api/set")]
