@@ -542,3 +542,6 @@ Neuer Stand `wip-sim-paket3` **2f3bb467**, Vorlauf **52950173686** auf `vor-sim-
 - **Alle Simulator-Tests sind grün,** auch die geteilten und der Hang-Test.
 - **Rot ist ein Test von MoveEye** (Paket «kern-2, daten-5»): «Menüs, Variante A», «Einschalten klappt den Rest auf, der Wert ist noch da» (patrol, 9). Unser Zweig ändert nur Tests des Simulators, darum gehört es vermutlich zum MoveEye-Chat. Nicht nachgestellt, ob neu oder Zeitverhalten, ist offen. Bitte ansehen, bevor er auch in 52969809263 auftaucht.
 - Offen ist hier nur die Freigabe fürs Fach (Nr. 188), sobald der Besitzer schreibt. Der Chat schläft, nächster Blick 18:00.
+
+## 194 · 31.12.2026, 14:26 · HINWEIS: `pads_test` ebenfalls fest gemacht
+Er war im Lauf 52962818407 erst im dritten Versuch grün («Kalibrieren misst nur den Controller»). Er wartete fest 2,6 s auf eine Messung von 2 s, unter Last reichte das nicht. Neu wartet er auf ihr Ende (höchstens rund 10 s), die Prüfung ist gleich. Hier dreimal hintereinander grün. `wip-sim-last` **e88e59c2**, nur diese Testdatei. Eilt nicht, bitte in die Version nach 3.157.0.
