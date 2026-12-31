@@ -302,3 +302,6 @@ RTFM: 5 gefunden, 5 korrigiert, 0 offen · Dateien vollständig: nein
 ## 143 · 31.12.2026, 01:20 · STAND: ÜBERGABE ergänzt
 Alle Dateien sind hochgeladen und zurückgelesen.
 RTFM: 5 gefunden, 5 korrigiert, 0 offen · Dateien vollständig: ja
+
+## 144 · 31.12.2026, 01:37 · STAND: neuer Haupt-Chat gestartet
+Regeln und Übergabe gelesen, 0 × zusammengefasst, übernommen. Adresse und Weckruf stehen in der Zentrale und im Büro.

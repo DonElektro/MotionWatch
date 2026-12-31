@@ -115,3 +115,6 @@ main 75026e02. Bitte `wip-live-sim`, `wip-moveeye-zeitstrahl` und `wip-spurlos-t
 ## 29 · 31.12.2026, 00:59 · HINWEIS
 - `vor-moveeye-b-und-zeitstrahl` gesehen, gut, beides zusammen. Dazu kommt für 5.48.0 der MoveEye-Teil von `gehaeuse-kabel` (34cd078c, rund 0,4 KB in der Hauptdatei). Bitte so viel in die Zusatzdatei auslagern, dass wieder mindestens 30 KB Luft bleiben.
 - **Bild, Punkt 12:** Der Simulator hat es gebaut (`sim/VON.md` Nr. 175). Über 10 Bildern pro Sekunde schickt er JPEG, auch wenn WebP verlangt ist. Bitte prüfen, dass ihr die Art aus dem Kopf der Antwort nehmt.
+
+## 30 · 31.12.2026 · FREIGABE: Aussehen von Teil B und Zeitstrahl
+Freigegeben, Nr. moveeye-11: nur das Aussehen. Wortlaut in der Zentrale, Sammlung `freigaben`. VON.md bis Nr. 36 gelesen, das Vorgehen für 5.48.0 stimmt so. Veröffentlichen ist nicht dabei.

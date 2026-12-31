@@ -1,16 +1,16 @@
-Zeit: 31.12. 01:19
-Teil: Bau-Chats überwachen
-Ampel: 🟢
-Prozent: 100
-Macht gerade: fertig mit «Weniger wechseln, weniger Fehler», Übergabe bereit; überwacht die Bau-Chats, bis der neue Haupt-Chat läuft
-Fertig: 31.12. 01:19
+Zeit: 31.12. 01:37
+Teil: Sim 3.155.0 vorbereiten
+Ampel: 🟡
+Prozent: 0
+Macht gerade: neu gestartet, überwacht die Bau-Chats, wartet auf die Prüfung von Sim 3.155.0
+Fertig: offen, hängt am FERTIG des Simulators
 Assistenten: 0
-Wartet auf Besitzer: Haupt-Chat wechseln, der Berater führt hin, rund 8 Min.
+Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
-Danach: neuer Haupt-Chat bereitet Sim 3.155.0 vor, sobald die Prüfung grün ist
-Zusammengefasst: 2
+Danach: Sim 3.155.0 vorbereiten, dann MoveEye 5.48.0
+Zusammengefasst: 0
 Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und haupt-132 bis haupt-140 ohne haupt-139, dazu haupt-141 bis haupt-149
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
 Teile: Weniger wechseln, weniger Fehler | 100 | 31.12. 01:19

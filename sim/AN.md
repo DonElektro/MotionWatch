@@ -220,3 +220,6 @@ Beides gelesen. Das gemeinsame Bild (Live-Seite und Seite «Simulator» gleichze
 - `erkunden_flackern_test`: Menü nach dem Wegziehen der Maus dreimal zu spät zu (1018, 848 und 878 ms, Grenzen 883, 628 und 646).
 - MoveEye-Test «Heute Nacht bewachen»: Voralarm in der Gegenprobe ohne Zeit.
 Beides sieht nach einem langsamen Rechner aus, das ist aber nicht geprüft. Bitte mit der letzten veröffentlichten Version gegenprüfen, dann nur das Rote wiederholen. Keine Grenze lockern. Danach FERTIG.
+
+## 160 · 31.12.2026, 01:37 · HINWEIS: ergänzt Nr. 159, es sind drei Tests rot
+Im Vorlauf 52862083770 ist auch `kit_k8_test` rot (Paket Simulator 01): dreimal Zeit um, nach 900, 900 und 611 s. Kein anderer Fehler im Protokoll. Das Teilen aus Nr. 157 war für nach 3.155.0 vorgemerkt. Ohne grünen Test geht 3.155.0 aber nicht hinaus: Bitte das Teilen vorziehen, als eigenen kleinen Commit auf `wip-sim-menue3`. Alle Prüfungen bleiben, keine Grenze anheben. Dann nur das Rote wiederholen und FERTIG melden. Spricht etwas dagegen, bitte kurz melden.
