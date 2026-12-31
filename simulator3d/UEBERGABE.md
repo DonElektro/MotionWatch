@@ -4,6 +4,13 @@ Stand: 30.12.2026 · Version **3.154.0** · MoveEye **5.45.0** · Gehäuse **6.3
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
+## NEU, noch ohne Nummer (wip-sim-musik2, 31.12.2026; Nr. sim-78): Musik wählen, mit Radio Pilatus
+- Licht & Ton › Spiel-Ton › «Musik» (`st_wahl`): `musik_wahl.gd`, ein Kind von `klang.gd`, gefragt in `klang.gd musik_wahl()`. Gespeichert in `user://spielton.json` («wahl»).
+- Stücke `pakete/musik/wahl_*.ogg` (nicht im Programm, erst beim Wählen von main geladen, Prüfsumme). Neu bauen: Workflow «Sim-Pakete» mit `auftrag=musik-ganz`, Dateien vom Zweig `auftrag-musik-ganz` holen,
+  dann `python3 werkzeuge/musik/eintragen.py`. **Erst nach dem Veröffentlichen auf main ladbar.**
+- Radio nur im Browser: `RADIO_JS` legt `window.mwSimRadio` an (Adresse aus radio-browser.info, Reserve wie `radio/index.html`). Es schweigt, wenn MoveEye schon Radio spielt, und in `klang.gd still()`.
+- Test `musik_wahl_test` (Radio nachgestellt, nie das echte Internet).
+
 ## NEU, noch ohne Nummer (wip-sim-rand, 31.12.2026; Nr. sim-81): Ende der Welt und steile Wände beim freien Erkunden
 - `erkunden_rand.gd`: echter Rand (Bergtal 1006 m, Ferienpark 312 m ab Mitte, sonst 178 m), Nebel und Wind auf den letzten 45 m, umkehren mit Bellen. Wegweiser in `tore_von()`:
   Taste «Weiterreisen» oder bis ans Ende der Strasse gehen, Auswahl als Seite «reisen» im Rucksack-Fenster, `reisen(szene)` blendet über. Der Mover behält seine 180 m.
