@@ -31,6 +31,7 @@ uniform float blitz = 0.0;
 uniform float weg = 0.0;                  // so weit sind die Wolken gezogen (m)
 uniform vec2 wind_dir = vec2(0.94, 0.34);
 uniform float kontrast = 1.0;
+uniform bool leicht = false;              // «einfach» / Lite: ohne die feinen Ränder über dem Kopf
 uniform float rot = 0.0;                  // Abend- / Morgenrot am Himmel (0 … 1)
 uniform float blau = 0.0;                 // blaue Stunde
 uniform float ausgleich = 1.0;            // Helligkeit wie beim alten Himmel
@@ -137,23 +138,26 @@ void fragment() {
 		float hl = max(length(d.xz), 1e-3);
 		float y = h / hl;
 		vec2 f = d.xz / hl;
-		float ang = atan(f.x * -wind_dir.y + f.y * wind_dir.x, dot(f, wind_dir));      // Winkel zur Windrichtung, nach rechts wachsend
+		float ang = y < 1.0 ? atan(f.x * -wind_dir.y + f.y * wind_dir.x, dot(f, wind_dir)) : 0.0;      // Winkel zur Windrichtung, nach rechts wachsend
 		vec3 L = vec3(dot(S.xz, vec2(-f.y, f.x)), S.y, dot(S.xz, f));       // rechts, oben, von hinten
 		vec4 vorn = vec4(0.0);                                             // was schon davor liegt (Farbe, Deckung)
 		// --- über dem Kopf ---
 		float oben = smoothstep(0.3, 0.72, y) * (1.0 - decke);
 		if (oben > 0.01) {
 			vec2 p = d.xz / h * 0.27 + wind_dir * -weg * 0.000225;
-			float lod = max(log2(512.0 * 0.27 * rho / (h * h)), 0.0);
-			vec4 t = textureLod(feld, p, min(lod, 5.0));
 			float ma = 0.5 + 0.3 * sin(p.x * 3.7 + 1.0) * sin(p.y * 3.1 + 2.0) + 0.2 * sin(p.x * 8.3 + p.y * 6.1);
-			float dm = t.r * smoothstep(ma - 0.12, ma + 0.18, menge);
+			float md = smoothstep(ma - 0.12, ma + 0.18, menge);
+			if (md > 0.01) {
+			float lod = min(max(log2(512.0 * 0.27 * rho / (h * h)), 0.0), 5.0);
+			vec4 t = textureLod(feld, p, lod);
+			float dm = t.r * md;
 			if (dm > 0.02) {
 				// feine, ausgefranste Ränder: dasselbe Bild nochmals, viel kleiner
-				float fein = textureLod(feld, p * 3.7 + vec2(0.31, 0.17), min(lod + 1.9, 6.0)).r;
+				float fein = leicht ? 0.62 : textureLod(feld, p * 3.7 + vec2(0.31, 0.17), min(lod + 1.9, 6.0)).r;
 				dm = clamp(dm * 1.5 - (1.0 - fein) * 0.5 * (1.0 - dm * 0.7), 0.0, 1.0);
 			}
 			float a = smoothstep(0.0, 0.9, dm) * oben;
+			if (a > 0.004) {
 			float gx = S.x > 0.0 ? t.b : 2.0 * t.g - t.b;
 			float gz = S.z > 0.0 ? t.a : 2.0 * t.g - t.a;
 			float wx = abs(S.x);
@@ -163,6 +167,8 @@ void fragment() {
 			li = mix(0.55, li, kontrast);
 			vec3 c = sonne_licht * li * (0.8 + 0.45 * nah * (1.0 - t.r * 0.6)) + mix(boden_licht, himmel_licht, 0.55) * (0.4 + 0.25 * t.g) + glut * (0.15 + 0.95 * li * li) * mix(vec3(0.72, 0.5, 0.78), vec3(1.15, 1.0, 0.72), clamp(0.5 + 0.6 * dot(d.xz, S.xz), 0.0, 1.0));
 			vorn = vec4(c * a, a);
+			}
+			}
 		}
 		// --- in der Ferne: vorne (hoch) nach hinten (tief) ---
 		if (y < 0.95 && decke < 0.99) {

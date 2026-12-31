@@ -241,6 +241,7 @@ func _werte() -> void:
 	ton = Color(0.42, 0.24, 0.4).lerp(ton, smoothstep(-5.5, -2.0, el))
 	mat.set_shader_parameter("glut", ton * abendrot)
 	mat.set_shader_parameter("rot", abendrot)
+	mat.set_shader_parameter("leicht", Natur.stufe(main) == 0)
 	# am Tag im Mittel so hell wie der alte Himmel (gemessen mit himmel_bilder.gd --vergleich)
 	var gleich: float = ({"clear": 0.88, "cloudy": 0.92} if Natur.stufe(main) == 0 else {"clear": 0.96}).get(w, 1.0)
 	mat.set_shader_parameter("ausgleich", lerpf(1.0, gleich, smoothstep(5.0, 15.0, el)))

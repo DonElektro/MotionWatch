@@ -77,6 +77,7 @@ vec3 himmel_grund(vec3 d) {
 		// Dunst am Horizont (tagsüber weisslich, abends warm)
 		vec3 haze = mix(vec3(0.78, 0.84, 0.9), vec3(1.0, 0.72, 0.45), tw) * dayk * max(energy, 0.2);
 		a0 = mix(a0, haze, dunst * exp(-hp * 9.0) * 0.55 * (1.0 - cloud_cover * 0.6));
+		if (se < 0.3) {                       // nur Dämmerung: am Tag ist alles davon 0
 		// Glühen über der Sonne: unten rot, darüber orange, gelb
 		float low = exp(-hp * mix(9.0, 4.0, toward));
 		vec3 glow = mix(vec3(0.95, 0.28, 0.08), vec3(1.0, 0.62, 0.25), smoothstep(0.0, 0.12, hp));
@@ -92,18 +93,23 @@ vec3 himmel_grund(vec3 d) {
 		float tw2 = smoothstep(0.12, 0.0, se) * smoothstep(-0.16, -0.01, se);
 		g0 += vec3(0.32, 0.17, 0.22) * belt * anti * tw2 * 0.8 * (1.0 - cloud_cover * 0.7);
 		a0 = mix(a0, vec3(0.2, 0.24, 0.36) * max(energy, 0.3), shade * anti * tw2 * 0.45 * (1.0 - cloud_cover * 0.7));
+		}
 		// Glanz um die Sonne (auch tagsüber, Dunst)
 		float sdot = max(dot(d, sd3), 0.0);
-		a0 += sonne_licht * (pow(sdot, 12.0) * 0.12 + pow(sdot, 90.0) * 0.18) * dunst * (1.0 - cloud_cover * 0.8) * step(-0.05, h);
+		if (sdot > 0.4) {
+			a0 += sonne_licht * (pow(sdot, 12.0) * 0.12 + pow(sdot, 90.0) * 0.18) * dunst * (1.0 - cloud_cover * 0.8) * step(-0.05, h);
+		}
 		col = mix(col, a0, atmo);
 		atmo_add = g0 * atmo;
 	}
 	if (sonne_an > 0.0) {
 		float sd = dot(d, normalize(sonne_dir));
+		if (sd > 0.2) {
 		float disk = smoothstep(0.99955, 0.99975, sd);
 		float halo = pow(max(sd, 0.0), 300.0) * 0.8 + pow(max(sd, 0.0), 24.0) * 0.18;
 		float hz = pow(max(sd, 0.0), 6.0) * 0.25 * (1.0 - clamp(h * 3.0, 0.0, 1.0));
 		col += sonne_farbe * (disk * 12.0 + halo + hz) * sonne_an * (1.0 - cloud_cover * 0.85);
+		}
 	}
 	col *= energy;
 	col += atmo_add;
