@@ -1,11 +1,11 @@
-Zeit: 31.12. 08:44
-Teil: Bilder für den Besitzer
+Zeit: 31.12. 09:47
+Teil: Besucher, Dreibein, Maschinen (sim-77, sim-72, sim-74)
 Ampel: 🟡
-Prozent: 90
-Macht gerade: schläft, wartet auf den Besitzer; alles Freigegebene ist gebaut
-Fertig: rund 2 Std. nach dem Ja zu den Bildern, meist Warten auf GitHub
+Prozent: 92
+Macht gerade: Bilder sind bestätigt, gemeinsame Prüfung der drei Pakete läuft
+Fertig: 10:45–12:30, nur Warten auf GitHub
 Assistenten: 0
-Wartet auf Besitzer: Bilder von Besuchern, Dreibein und Maschinen im Simulator-Chat ansehen, 5 Min. (hält sim-77, sim-72 und sim-74 auf)
+Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
 Danach: nichts mehr freigegeben
@@ -20,10 +20,10 @@ Teile: Roboter-Labor 2 (sim-68) | 100 | 31.12. 00:15
 Teile: Startbildschirm (sim-70) | 100 | 31.12. 00:15
 Teile: Labor-Menü (sim-69) | 100 | 31.12. 00:15
 Teile: Controller anlernen (sim-71) | 100 | 31.12. 08:44
-Teile: Dreibein (sim-72) | 80 | wartet auf Bilder
-Teile: Maschinen (sim-74) | 85 | wartet auf Bilder
+Teile: Dreibein (sim-72) | 92 | 10:45–12:30
+Teile: Maschinen (sim-74) | 92 | 10:45–12:30
 Teile: SpaceMouse-Gruppen (sim-76) | 100 | 31.12. 06:37
-Teile: Figuren für Besucher (sim-77) | 80 | wartet auf Bilder
+Teile: Figuren für Besucher (sim-77) | 92 | 10:45–12:30
 Teile: Musik und Radio (sim-78) | 100 | 31.12. 07:38
 Teile: Bild für MoveEye (sim-75) | 100 | 31.12. 06:37
 Teile: Bild ohne Leiste (sim-79) | 100 | 31.12. 02:59

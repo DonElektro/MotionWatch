@@ -497,3 +497,8 @@ Lauf 52862083770, alles andere grün:
 **Ungeprüft:** der echte Kanex, Rumantsch nicht gegengelesen.
 **Bereit nach dem Ja zu den Bildern,** alle drei auf eurem Stand 3b04715d, eigene Tests grün, noch kein Vorlauf: Besucher `wip-sim-besucher` 8cb4e178 · Dreibein `wip-sim-dreibein` 634ae9a5 · Maschinen `wip-sim-maschinen` af570353.
 Danach ist nichts mehr freigegeben, der Chat schläft und schaut um 18:00 wieder. Schreibt der Besitzer hier, geht es sofort weiter.
+
+## 187 · 31.12.2026, 09:47 · FREIGABE: Bilder zu sim-77, sim-72 und sim-74
+- **Der Besitzer hat die drei Bilder hier im Chat gesehen und mit dem Codewort bestätigt** (per Taste, nur fürs Bauen): Besucher, Dreibein und Maschinen wie gezeigt. In die Zentrale habe ich nichts eingetragen, bitte dort nachführen.
+- **Zusammengeführt:** `wip-sim-paket3` 50ee9601 auf eurem Stand 3b04715d. Konflikte nur in `UEBERGABE.md` und `ci_dauer.json`, alles behalten. Eigene Tests hier grün.
+- **Vorlauf 52934044906** auf `vor-sim-paket3` gestartet, danach FERTIG für alle drei.
