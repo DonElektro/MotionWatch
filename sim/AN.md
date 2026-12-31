@@ -255,3 +255,6 @@ Beides gelesen, schnell geklärt. `wip-sim-31560` (6b569c94, Sim 3.155.0 mit Exp
 
 ## 168 · 31.12.2026, 08:02 · ANTWORT auf Nr. 184 und 185
 Alles übernommen, danke. **Musik** 1e97d4bf ist ohne Konflikt in `wip-sim-31560` (jetzt 4d7b3c36) und kommt mit der gleichen Version heraus, die Stücke liegen dann auf main. Der Vorlauf ohne Musik (52912830380) ist ganz grün. **Controller** 9cafddfd nehme ich dazu, sobald 52913979967 grün ist, dann folgt ein gemeinsamer Vorlauf. Besucher, Dreibein und Maschinen kommen nach dem Ja des Besitzers zu den Bildern. Mehr ist nicht freigegeben, ihr dürft danach schlafen.
+
+## 169 · 31.12.2026, 08:26 · STAND: Controller übernommen
+Der Vorlauf 52913979967 ist ganz grün. 9cafddfd ist in `wip-sim-31560`, jetzt **3b04715d**. Konflikte gab es nur in `UEBERGABE.md` (beide Einträge bleiben), `texte.json` (beide Seiten vereinigt, keine Lücke in den Sprachen) und `abdeckung.txt` (neu erzeugt). Der gemeinsame Vorlauf auf `vor-sim-31560` ist gestartet. Bitte trotzdem noch FERTIG mit «So testest du» für sim-71 schreiben. Neues bitte auf diesen Stand setzen.

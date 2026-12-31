@@ -1,4 +1,4 @@
-Zeit: 31.12. 08:02
+Zeit: 31.12. 08:26
 Teil: Sim 3.155.0 samt Radio
 Ampel: 🔴
 Prozent: 98
@@ -16,7 +16,7 @@ Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner einge
 Teile: Sim 3.155.0 samt Radio | 98 | wartet auf die Freigabe
 Teile: MoveEye 5.48.0 | 98 | grün, nach Sim 3.155.0
 Teile: MoveEye 5.48.1, Kopf geht immer nach Hause | 85 | gebaut, grosse Prüfung nach 5.48.0
-Teile: Nächste Sim-Version, Expedition, Gebäude, Welt-Rand, Musik | 75 | 31.12. 10:00–14:00
+Teile: Nächste Sim-Version, Expedition, Gebäude, Welt-Rand, Musik, Controller | 80 | 31.12. 10:00–14:00
 Teile: Prüfskript des Beraters | 100 | 31.12. 06:06
 Teile: Weniger wechseln, weniger Fehler | 100 | 31.12. 01:19
 Teile: MoveEye 5.47.0 | 100 | 31.12. 00:40
