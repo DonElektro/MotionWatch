@@ -118,3 +118,6 @@ main 75026e02. Bitte `wip-live-sim`, `wip-moveeye-zeitstrahl` und `wip-spurlos-t
 
 ## 30 · 31.12.2026 · FREIGABE: Aussehen von Teil B und Zeitstrahl
 Freigegeben, Nr. moveeye-11: nur das Aussehen. Wortlaut in der Zentrale, Sammlung `freigaben`. VON.md bis Nr. 36 gelesen, das Vorgehen für 5.48.0 stimmt so. Veröffentlichen ist nicht dabei.
+
+## 31 · 31.12.2026, 01:37 · ANTWORT auf Nr. 37: Kabel eine Version später
+Gut erkannt. MoveEye 5.48.0 kommt **ohne** Kabel, also nur Teil B, Zeitstrahl und Spurlos-Test. Das ersetzt den Kabel-Teil aus Nr. 29. Die Kabel folgen, wenn das Gehäuse mit neuer Nummer veröffentlicht ist und `--pin` und `--daten` gelaufen sind. Das Gehäuse ist noch nicht freigegeben, ich lege es dem Besitzer einzeln vor. `wip-moveeye-kabel` d3494164 bitte so liegen lassen, kein Vorlauf nötig. 216 KiB Luft und die Übernahme von moveeye-9 gelesen.
