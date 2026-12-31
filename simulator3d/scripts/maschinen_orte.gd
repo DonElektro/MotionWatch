@@ -16,7 +16,7 @@ const ORTE := {
 			["transporter", 82.0, -12.0, 70.0, ""], ["milchkannen", 72.5, -9.5, 0.0, "trocken"], ["zaungeraet", 95.0, -69.4, 0.0, "trocken"],
 			["leiterwagen", 50.0, -6.0, 130.0, "trocken"], ["schlitten", 55.0, -6.0, 40.0, "schnee"],
 			["rueckewagen", -30.0, -620.0, 60.0, ""], ["spaltbock", -38.0, -612.0, 0.0, ""], ["motorsaege", -36.4, -613.6, 120.0, ""]],
-	"bergdorf": [["schneefraese", 19.4, -6.2, 200.0, "schnee"], ["motorroller", 19.4, -6.2, 200.0, "trocken"], ["schneeschaufeln", 20.0, -10.2, 0.0, "schnee"],
+	"bergdorf": [["schneefraese", 17.6, -5.4, 200.0, "schnee"], ["motorroller", 17.6, -5.4, 200.0, "trocken"], ["schneeschaufeln", 20.0, -10.2, 0.0, "schnee"],
 			["schlitten", 6.5, -5.0, 120.0, "schnee"], ["leiterwagen", 6.5, -5.0, 60.0, "trocken"]],
 	"hofladen": [["balkenmaeher", -4.0, -6.0, 40.0, "trocken"], ["transporter", -20.0, -2.0, 200.0, ""], ["milchkannen", 7.0, -14.8, 0.0, ""],
 			["spaltbock", -17.0, 4.0, 0.0, ""]],
