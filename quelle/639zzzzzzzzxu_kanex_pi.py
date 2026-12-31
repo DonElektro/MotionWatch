@@ -24,6 +24,7 @@ for _k, _v in KXP_DEF.items():
 USER_SETTINGS_DENY.update(KXP_DEF); APPKEY_DENY_KEYS.update(KXP_DEF); LOCK_DENY_KEYS.update(KXP_DEF)
 
 KXP_PY = r'''
+import copy as _kxcopy
 import queue as _kxq
 import types
 
@@ -93,6 +94,8 @@ _HX_KXP = {
     "Not with the controller: protection, alarm and siren": ("Nicht mit dem Controller: Schutz, Alarm und Sirene", "Pas avec la manette : protection, alarme et sirène",
         "Non con il controller: protezione, allarme e sirena", "Betg cun il controller: protecziun, alarm e sirena"),
     "Release only on the screen": ("Lösen nur am Bildschirm", "Débloquer seulement à l’écran", "Sbloccare solo sullo schermo", "Schliar mo al visur"),
+    "Answer this question on the screen": ("Diese Frage am Bildschirm beantworten", "Réponds à cette question à l’écran", "Rispondi a questa domanda sullo schermo",
+                                           "Respunda a questa dumonda al visur"),
     "Let go: nothing": ("Loslassen: nichts", "Relâcher : rien", "Lasciare: niente", "Laschar dar: nagut"),
 }
 hx_register(_HX_KXP)
@@ -412,7 +415,7 @@ def _kxp_quiet():
 def _kxp_stop_head():
     if PADPI["stick_on"]:
         PADPI["stick_on"] = False
-        stick_camera(0.0, 0.0, 30.0, "controller")
+        stick_camera(0.0, 0.0, 30.0, PADPI_WHO)
 
 
 def kxp_ui():
@@ -598,7 +601,7 @@ def _kxp_tick(now):
     if K["es_t"] and now - K["es_t"] >= KNX_T["estop"]:       # also with an open menu or wheel, also without a window
         K["es_t"] = 0.0
         _kxp_stop_head()
-        servo_estop(("controller", "Game controller"))       # only this way round: releasing is never possible here
+        servo_estop(PADPI_WHO)       # only this way round: releasing is never possible here
         padpi_rumble("off")
         _kxp_say("toast", "Emergency stop", "Release only on the screen")
     x, y, m = _kxp_dir(ABS_X, ABS_Y, KNX_T["dead"])
@@ -625,7 +628,7 @@ def _kxp_tick(now):
         return True
     sp = float(CFG.get("padpi_speed") or 40.0)
     if m and not K["lock"]:
-        stick_camera(x, y, sp, "controller")
+        stick_camera(x, y, sp, PADPI_WHO)
         PADPI["stick_on"] = True
         K["steer"] = now
     else:
@@ -633,7 +636,7 @@ def _kxp_tick(now):
         if fm and simplay_mode(now) == "view" and MOVER["avail"]:
             fm = 0.0                                       # in the simulator's view this stick drives the mover (639zzzzzzzzxr)
         if fm:
-            stick_camera(fx, fy, sp * KNX_T["fine"], "controller")
+            stick_camera(fx, fy, sp * KNX_T["fine"], PADPI_WHO)
             PADPI["stick_on"] = True
             K["steer"] = now
         else:
@@ -932,7 +935,7 @@ def kxp_guarded(fn, root=None):
     """run fn() for the controller: a call that changes the protection, the alarm or the siren is stopped -> True = nothing was stopped"""
     KXP["stopped"] = ""
     old, t0 = sys.getprofile(), time.time()
-    snap = {k: CFG.get(k) for k in KXP_SNAP}
+    snap = {k: _kxcopy.deepcopy(CFG.get(k)) for k in list(CFG) if k in KXP_SNAP or KXP_KEY_RE.search(k)}
     rep = root.__dict__.get("report_callback_exception") if root is not None else None
     if root is not None:                                  # Tk catches the exceptions of its callbacks itself: ours stays quiet
         base = root.report_callback_exception
@@ -956,7 +959,7 @@ def kxp_guarded(fn, root=None):
             else:
                 root.report_callback_exception = rep
     if time.time() - t0 < 0.3:                              # the last net: a click that writes the setting directly is taken back at once
-        bad = [k for k in KXP_SNAP if CFG.get(k) != snap[k] and not (k == "servo_estop" and CFG.get(k))]     # (stopping is allowed, releasing not)
+        bad = [k for k in snap if CFG.get(k) != snap[k] and not (k.startswith("servo_estop") and CFG.get("servo_estop"))]     # (stopping is allowed, releasing not)
         if bad:
             CFG.update({k: snap[k] for k in bad})
             save_settings()
@@ -992,8 +995,8 @@ def _kxp_fit(d, text, size, w, lines=2, bold=False):
         size -= 1
 
 
-def kxp_wheel_img(px, sel, fields, hint=""):
-    """the wheel: fields = [(symbol, text, on, possible)] – RGBA"""
+def kxp_wheel_img(px, sel, fields, hint="", why=""):
+    """the wheel: fields = [(symbol, text, on, possible)], why = the reason when the chosen one is grey – RGBA"""
     from PIL import Image, ImageDraw
     S = 2; R = px * S // 2
     im = Image.new("RGBA", (2 * R, 2 * R), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
@@ -1015,8 +1018,14 @@ def kxp_wheel_img(px, sel, fields, hint=""):
             d.text((x, y + R * 0.075 + j * f.size * 1.1), l, font=f, fill=col, anchor="mm")
     text = fields[sel][1] if 0 <= sel < n else hint
     f, L = _kxp_fit(d, text, int(R * 0.095), r0 * 1.6, 3, bold=sel >= 0)
-    for j, l in enumerate(L):
-        d.text((R, R + (j - (len(L) - 1) / 2.0) * f.size * 1.15), l, font=f, fill=_KXP_WHITE, anchor="mm")
+    T = [(l, f, _KXP_WHITE) for l in L]
+    if why and sel >= 0:
+        f, L = _kxp_fit(d, why, int(R * 0.068), r0 * 1.7, 4)
+        T += [(l, f, (255, 205, 120, 255)) for l in L]
+    y = R - sum(f.size * 1.15 for _l, f, _c in T) / 2.0
+    for l, f, col in T:
+        d.text((R, y + f.size * 0.575), l, font=f, fill=col, anchor="mm")
+        y += f.size * 1.15
     return im.resize((px, px), Image.LANCZOS)
 
 
@@ -1037,7 +1046,6 @@ def kxp_pic_img(w, rows, down=(), sticks=None, foot=""):
     for box in ((206, 92, 306, 292), (334, 92, 466, 292)):     # the grips, then the body over them (a plain sketch of a controller)
         d.rounded_rectangle(q(*box), 48 * k, fill=body)
     d.rounded_rectangle(q(206, 84, 466, 236), 56 * k, fill=body)
-    f = _font(int(12.5 * k), False)
     for side, names in enumerate(KXP_PIC_ROWS):
         step = 270.0 / len(names)
         for i, b in enumerate(names):
@@ -1046,11 +1054,11 @@ def kxp_pic_img(w, rows, down=(), sticks=None, foot=""):
             x, y, hx, hy = KXP_PIC_KEY[b]; ty = 36 + step * (i + 0.5) - 8; on = b in down
             tx = 172 if side == 0 else 484
             d.line(q(tx + (4 if side == 0 else -4), ty, x + (-hx if side == 0 else hx), y), fill=(150, 162, 180, 150), width=max(1, int(k)))
-            ft, L = _kxp_fit(d, rows[b], int(12.5 * k), 158 * k)
+            ft, L = _kxp_fit(d, rows[b], int(16 * k), 146 * k)
             for j, l in enumerate(L):
-                d.text((tx * k, (ty + (j - (len(L) - 1) / 2.0) * 14) * k), l, font=ft, fill=(120, 180, 255, 255) if on else _KXP_WHITE, anchor="rm" if side == 0 else "lm")
+                d.text((tx * k, ty * k + (j - (len(L) - 1) / 2.0) * ft.size * 1.12), l, font=ft, fill=(120, 180, 255, 255) if on else _KXP_WHITE, anchor="rm" if side == 0 else "lm")
     if foot:
-        ft, L = _kxp_fit(d, foot, int(12.5 * k), 600 * k, 1)
+        ft, L = _kxp_fit(d, foot, int(16 * k), 600 * k, 1)
         d.text((KXP_PIC[0] * k / 2, 311 * k), L[0], font=ft, fill=(255, 190, 120, 255) if {"start", "b"} <= set(down) else _KXP_WHITE, anchor="mm")
     names = {"ls": "L", "rs": "R", "start": "≡"}
     for b, (x, y, hx, hy) in KXP_PIC_KEY.items():
@@ -1097,6 +1105,20 @@ def kxp_next(items, cur, d):
     return min(best.values())[1] if best else cur
 
 
+def _kxp_kids(w):
+    """winfo_children without the parts Tk itself made (the list of a choice field, its questions): tkinter raises a KeyError for them"""
+    try:
+        return list(w.winfo_children() or [])
+    except KeyError:
+        out = []
+        for n in w.tk.splitlist(w.tk.call("winfo", "children", str(w))):
+            try:
+                out.append(w.nametowidget(n))
+            except KeyError:
+                pass                                       # quiet: not a widget of Python
+        return out
+
+
 KXP_PRESS = ("TButton", "Button", "TCheckbutton", "Checkbutton", "TRadiobutton", "Radiobutton")
 
 
@@ -1109,7 +1131,7 @@ def kxp_texts(w, n=6):
             out.append(str(t))
     except Exception:
         pass                                               # quiet: a widget without a text
-    for c in list(w.winfo_children() or [])[:8] if n > 0 else []:
+    for c in _kxp_kids(w)[:8] if n > 0 else []:
         out += kxp_texts(c, n - 1)
     return out
 
@@ -1124,8 +1146,8 @@ def kxp_blocked(app, w):
     p, n = w, 0
     while p is not None and n < 40:
         key = key or str(getattr(p, "_ms_key", "") or "")
-        if n and p.winfo_class() == "Toplevel" and kxp_word(p.title()):
-            return True
+        if n and p.winfo_class() == "Toplevel" and (kxp_word(p.title()) or callable(getattr(type(p), "buttonbox", None)) and not getattr(getattr(app, "_kxp", None), "depth", 0)):
+            return True                                    # (buttonbox: a window that asks for a text or a PIN, opened on the screen)
         if p is getattr(app, "right_f", None) and getattr(app, "tab", "") == "protect":
             return True                                    # the page «Schutz»: nothing in it
         p, n = getattr(p, "master", None), n + 1
@@ -1146,7 +1168,7 @@ class KxpUI:
     def __init__(self, app):
         self.app, self.root = app, app.root
         self.ov, self.marks, self.cur, self.box, self.pick, self.adj, self.acc = {}, [], None, None, None, None, 0.0
-        self.open = False
+        self.open, self.depth, self.q_id, self.q_own, self.want, self.corner = False, 0, "", False, None, 0
         self.root.after(500, self.poll)
 
     # -- the beat
@@ -1165,7 +1187,7 @@ class KxpUI:
                 if K["ui"].empty():
                     break
                 self.do(*K["ui"].get())
-            self.wheel(); self.pic()
+            self.wheel(); self.pic(); self.stopped()
             if self.open:
                 self.scroll(); self.frame()
             L = getattr(self.app, "_lupe", None)
@@ -1204,8 +1226,9 @@ class KxpUI:
         lupe_tk_set(L, x + (s - n) / 2.0, y + (s - n) / 2.0, n)
 
     # -- wheel and buttons over the picture
-    def show(self, name, sig, make, place):
-        """a half transparent picture over the live picture: the part of the live picture under it is copied each time (Tk knows no transparent fields)"""
+    def show(self, name, sig, make, place, solid=False):
+        """a half transparent picture over the live picture: the part of the live picture under it is copied each time (Tk knows no transparent
+        fields). solid = there is too little of the live picture: a plain field with an edge instead"""
         o = self.ov.get(name)
         if o is None or not o["cv"].winfo_exists():
             o = self.ov[name] = {"cv": tk.Canvas(self.root, bd=0, highlightthickness=0, bg=C["panel"]), "sig": None, "bg": None}
@@ -1219,11 +1242,17 @@ class KxpUI:
         x, y = place(o["w"], o["h"])
         cv.place(x=x, y=y)
         cv.delete("all")
-        o["bg"] = self.under(x, y, o["w"], o["h"])
+        o["bg"] = None if solid else self.under(x, y, o["w"], o["h"])
+        if o.get("solid") is not solid:
+            o["solid"] = solid
+            cv.config(highlightthickness=1 if solid else 0, highlightbackground=C["mut"], bg="#3a4555" if solid else "#000000")
         if o["bg"] is not None:
             cv.create_image(0, 0, image=o["bg"], anchor="nw")
         cv.create_image(0, 0, image=o["im"], anchor="nw")
         cv.tk.call("raise", str(cv))                         # (Canvas.lift means its drawings)
+        lb = getattr(self.app, "_qsw_lbl", None)
+        if lb is not None and lb.winfo_exists() and lb.winfo_ismapped():
+            lb.lift()                                      # a short notice («Emergency stop …») is never hidden
 
     def hide(self, name):
         o = self.ov.pop(name, None)
@@ -1251,34 +1280,89 @@ class KxpUI:
         self.root.tk.call(str(im), "copy", str(ph), "-from", a0 - ox, b0 - oy, a1 - ox, b1 - oy, "-to", a0 - x, b0 - y)
         return im
 
+    def area(self):
+        """(x, y, w, h, solid) for wheel and buttons: the live picture; when it is too small (800 × 480) or not there the whole window"""
+        x, y, w, h = self.live_box()
+        v = self.app.video
+        if w >= 700 and h >= 400 and v is not None and v.winfo_exists() and v.winfo_ismapped():
+            return x, y, w, h, False
+        return 0, 0, self.root.winfo_width(), self.root.winfo_height(), True
+
+    def sizes(self):
+        """(wheel, width of the buttons): both fit side by side, nothing jumps when the second one comes"""
+        _x, _y, w, h, _s = self.area()
+        b = int(max(300, min(640, 0.54 * w, 1.75 * h)))
+        if _s and w >= 1000 and KXP["menu"]:
+            b = 390                                        # beside the page of the settings, not over it
+        px = int(max(220, min(520, 0.72 * h, w - b - 30 if self.pic_on() else w)))
+        return px // 2 * 2, b
+
+    def pic_on(self):
+        return bool(KXP["pic"] and kxp_new())
+
     def wheel(self):
         if not KXP["wheel"]:
             return self.hide("wheel")
-        vx, vy, vw, vh = self.live_box()
-        px = int(max(220, min(520, 0.72 * min(vw, vh)))) // 2 * 2
+        vx, vy, vw, vh, solid = self.area()
+        px, _b = self.sizes()
         F = [(KXP_SYM[k], tr(n), kxp_is_on(k), kxp_avail(k)[0]) for k, _i, n in KNX_WHEEL]
-        sel = KXP["sel"]
-        self.show("wheel", (px, sel, tuple(F)), lambda: kxp_wheel_img(px, sel, F, _kxp_t("Let go: nothing")),
-                  lambda w, h: (max(0, vx + (vw - w) // 2), max(0, vy + (vh - h) // 2)))
+        sel, both = KXP["sel"], self.pic_on()
+        why = "" if sel < 0 or F[sel][3] else tr(kxp_avail(KNX_WHEEL[sel][0])[1])
+        self.show("wheel", (px, sel, tuple(F), why), lambda: kxp_wheel_img(px, sel, F, _kxp_t("Let go: nothing"), why),
+                  lambda w, h: (max(0, vx + (vw - w - 10 if both else (vw - w) // 2)), max(0, vy + (vh - h) // 2)), solid)
 
     def pic(self):
-        if not KXP["pic"] or not kxp_new():
+        if not self.pic_on():
             return self.hide("pic")
-        vx, vy, vw, vh = self.live_box()
-        w = int(max(380, min(640, 0.42 * vw)))
+        vx, vy, vw, vh, solid = self.area()
+        _px, w = self.sizes()
         T = KNX_MENU if KXP["menu"] else KNX_KEYS
         rows = {k: tr(n) for k, _a, n in T}
         rows.setdefault("start", tr("Menu (hold: show the buttons)"))
         ax = PADPI["axes"]
         st = {n: (round(ax.get(a, 0.0) * 2) / 2.0, round(-ax.get(b, 0.0) * 2) / 2.0) for n, a, b in (("ls", ABS_X, ABS_Y), ("rs", ABS_RX, ABS_RY))}
         down = tuple(sorted(KXP["down"]))
-        self.show("pic", (w, KXP["menu"], down, tuple(st.values()), cur_lang()), lambda: kxp_pic_img(w, rows, down, st, tr(KNX_ESTOP[2])),
-                  lambda a, b: (max(0, vx + 10), max(0, vy + vh - b - 10)))
+
+        def place(a, b):
+            """bottom left (bottom right on a page without the live picture); with the menu the first corner that leaves the framed field free"""
+            P = [(vx + 10, vy + vh - b - 10), (vx + vw - a - 10, vy + vh - b - 10), (vx + 10, vy + 10), (vx + vw - a - 10, vy + 10)]
+            if solid and vw >= 1000:
+                P = [P[1], P[0], P[3], P[2]]
+            if not self.open or not self.box:
+                self.corner = 0
+            else:
+                x0, y0 = self.box[0] - self.root.winfo_rootx() - 6, self.box[1] - self.root.winfo_rooty() - 6
+                x1, y1 = self.box[2] - self.root.winfo_rootx() + 6, self.box[3] - self.root.winfo_rooty() + 6
+                free = [i for i, (x, y) in enumerate(P) if x + a <= x0 or x >= x1 or y + b <= y0 or y >= y1]
+                if free and self.corner not in free:
+                    self.corner = free[0]
+            return max(0, P[self.corner][0]), max(0, P[self.corner][1])
+        self.show("pic", (w, KXP["menu"], down, tuple(st.values()), cur_lang()), lambda: kxp_pic_img(w, rows, down, st, tr(KNX_ESTOP[2])), place, solid)
+
+    def stopped(self):
+        """emergency stop, and the red line of the camera controls is not to be seen (folded, small screen, another page): say it here.
+        A tap on it asks «Release?» – for the finger and the mouse, never for the controller (items() leaves it out)"""
+        o, app = getattr(self, "es_lb", None), self.app
+        l = getattr(app, "l_ctl_status", None)
+        on = PADPI.get("fd") is not None and servo_blocked() == "estop" and not (l is not None and l.winfo_exists() and l.winfo_viewable())
+        if not on:
+            if o is not None and o.winfo_exists():
+                o.destroy()
+            self.es_lb = None
+            return
+        text = "⛔ " + tr("EMERGENCY STOP") + " – " + trf("pressed by {who}", who=CFG.get("servo_estop_by") or "?") + "   ▸ " + tr("Release") + " …"
+        if o is None or not o.winfo_exists():
+            o = self.es_lb = tk.Label(self.root, bg="#b62324", fg="#ffffff", font=("DejaVu Sans", 11, "bold"), padx=14, pady=8, cursor="hand2")
+            o.bind("<ButtonRelease-1>", lambda e: app._srv_estop_btn() if servo_blocked() == "estop" else None)
+            o.place(relx=0.5, rely=1.0, y=-66, anchor="s")
+        if o.cget("text") != text:
+            o.config(text=text)
+        o.lift()
 
     # -- the menu: a frame around one field
     def menu(self, on):
         self.close_pick()
-        self.adj = None
+        self.adj, self.want = None, None
         if on and self.app.video_only:
             self.app.toggle_video_only()
         was, self.open = self.open, on
@@ -1288,7 +1372,7 @@ class KxpUI:
             self.cur = t if t is not None and not kxp_blocked(self.app, t) else None
         else:
             self.unframe()
-            if was and self.app.tab != "live":
+            if was and self.app.tab != "live" and KXP["learn"] is None:     # (teaching started in the menu: its page with the steps stays)
                 self.app._tab("live")
 
     def end(self):
@@ -1297,40 +1381,55 @@ class KxpUI:
 
     def top(self):
         """the window in front: the last open one, else the main window"""
-        L = [w for w in self.root.winfo_children() if w.winfo_class() == "Toplevel" and w.winfo_viewable()]
-        L += [x for w in L for x in w.winfo_children() if x.winfo_class() == "Toplevel" and x.winfo_viewable()]
+        L = [w for w in _kxp_kids(self.root) if w.winfo_class() == "Toplevel" and w.winfo_viewable()]
+        L += [x for w in L for x in _kxp_kids(w) if x.winfo_class() == "Toplevel" and x.winfo_viewable()]
         return L[-1] if L else self.root
 
     def popup(self):
         """an open pop-up list (tk.Menu)"""
-        return next((w for w in self.root.winfo_children() if w.winfo_class() == "Menu" and w.winfo_ismapped()), None)
+        return next((w for w in _kxp_kids(self.root) if w.winfo_class() == "Menu" and w.winfo_ismapped()), None)
 
     def question(self):
-        """a question of the program (tk_messageBox is made in Tcl, Python does not know it) -> its buttons or []"""
+        """a question or a file window (made in Tcl, Python does not know them; also in front of another window) -> its buttons or []"""
         t = self.root.tk
-        for w in t.splitlist(t.call("winfo", "children", ".")):
-            if "__tk__messagebox" in str(w) and int(t.call("winfo", "viewable", w)):
+        tops = ["."] + [str(w) for w in _kxp_kids(self.root) if w.winfo_class() == "Toplevel"]
+        for w in [x for p in tops for x in t.splitlist(t.call("winfo", "children", p))]:
+            if ("__tk__messagebox" in str(w) or "__tk_filedialog" in str(w)) and int(t.call("winfo", "viewable", w)):
                 out, todo = [], [str(w)]
                 while todo:
                     p = todo.pop(0)
-                    if str(t.call("winfo", "class", p)) in ("TButton", "Button"):
+                    if str(t.call("winfo", "class", p)) in ("TButton", "Button") and int(t.call("winfo", "viewable", p)) and not p.endswith(".up"):   # (.up: «one folder up» of the file window)
                         out.append(p)
                     todo += [str(x) for x in t.splitlist(t.call("winfo", "children", p))]
-                return sorted(out, key=lambda p: int(t.call("winfo", "rootx", p)))
+                Q = sorted(out, key=lambda p: (int(t.call("winfo", "rootx", p)), int(t.call("winfo", "rooty", p) or 0)))
+                n = str(t.call("winfo", "id", w))
+                if Q and self.q_id != n:                     # a new question: it stands on the last button (No / Cancel)
+                    self.q_id, self.q_own = n, self.depth > 0
+                    self.q_mark(Q, Q[-1])
+                return Q
+        self.q_id = ""
         return []
+
+    def q_mark(self, Q, b):
+        """choose this button of the question: the only blue one"""
+        t = self.root.tk
+        t.call("focus", "-force", b)
+        for p in Q:
+            if str(t.call("winfo", "class", p)) == "TButton":
+                t.call(p, "configure", "-style", "TButton" if p == b else "Sec.TButton")
 
     def items(self):
         """every field that can be pressed now: [(widget, rectangle with group)] – what belongs to the protection is not in it"""
         app, out = self.app, []
-        skip = {id(app.video), id(getattr(app, "stick", None)), id(getattr(app, "mstick", None))} | {id(o["cv"]) for o in self.ov.values()} | {id(m) for m in self.marks}
+        skip = {id(app.video), id(getattr(app, "stick", None)), id(getattr(app, "mstick", None))} | {id(o["cv"]) for o in self.ov.values()} | {id(m) for m in self.marks} | {id(getattr(self, "es_lb", None))}
 
         def walk(p, grp, clip):
-            for w in p.winfo_children():
+            for w in _kxp_kids(p):
                 cl = w.winfo_class()
                 if id(w) in skip or cl in ("Toplevel", "Menu") or not w.winfo_viewable():
                     continue
                 g, cl_ = grp, clip
-                if cl == "Canvas" and w.winfo_children():
+                if cl == "Canvas" and _kxp_kids(w):
                     g = str(w); cl_ = (w.winfo_rooty(), w.winfo_rooty() + w.winfo_height())
                 elif self.can(w, cl):
                     if not kxp_blocked(app, w):
@@ -1352,16 +1451,34 @@ class KxpUI:
         return cl in ("Label", "Frame", "Canvas") and str(w.cget("cursor")) == "hand2" and any(s in ("<Button-1>", "<ButtonPress-1>", "<ButtonRelease-1>", "<Button>") for s in w.bind() or ())
 
     def place(self):
-        """(items, index of the framed one); gone after a rebuild: the nearest one"""
-        I = self.items()
+        """(items, index of the framed one); gone after a rebuild: what belongs there (self.want), else the nearest one"""
+        I, app = self.items(), self.app
         i = next((n for n, x in enumerate(I) if x[0] is self.cur), -1)
-        if i < 0 and I:
-            t = (getattr(self.app, "tab_btns", None) or {}).get(self.app.tab)
-            if self.box:
+        tabs = getattr(app, "tab_btns", None) or {}
+        if I and (i < 0 or self.want):                        # (what belongs there stays, also when the page is built twice, until the stick moves)
+            w = None
+            k = self.want or ("tab" if not self.box else "")
+            if k == "tab":
+                w = tabs.get(app.tab)
+            elif k == "page":
+                w = getattr(app, "_ms_back", None) if getattr(app, "_ms_cur", None) else None
+            elif k:                                        # ("sec", name): the row of this topic, back from its page
+                w = dict(getattr(app, "_ms_rows", None) or []).get(k[1])
+            j = -1
+            for _n in range(4):                            # the row around the label
+                j = next((n for n, x in enumerate(I) if x[0] is w), -1)
+                w = getattr(w, "master", None)
+                if j >= 0 or w is None:
+                    break
+            if j >= 0:
+                i = j
+                if isinstance(k, tuple) and I[i][0] is not self.cur:
+                    self.see(I[i])
+            elif i < 0 and self.box:
                 b = self.box
                 i = min(range(len(I)), key=lambda n: abs(I[n][1][0] - b[0]) + 2 * abs(I[n][1][1] - b[1]))
-            else:
-                i = next((n for n, x in enumerate(I) if x[0] is t), 0)
+            elif i < 0:
+                i = 0
         if i >= 0:
             self.cur, self.box = I[i][0], I[i][1]
         return I, i
@@ -1370,10 +1487,11 @@ class KxpUI:
         t = self.root.tk
         Q = self.question()
         if Q:
+            if not self.q_own:                              # somebody asked for it on the screen: only No / Cancel with the controller
+                return self.no("Answer this question on the screen")
             f = str(t.call("focus"))
             i = Q.index(f) if f in Q else len(Q) - 1
-            t.call("focus", "-force", Q[max(0, min(len(Q) - 1, i + (1 if d in ("right", "down") else -1)))])
-            return
+            return self.q_mark(Q, Q[max(0, min(len(Q) - 1, i + (1 if d in ("right", "down") else -1)))])
         m = self.popup()
         if m is not None:
             n, i = m.index("end"), m.index("active")
@@ -1394,6 +1512,14 @@ class KxpUI:
         I, i = self.place()
         if i < 0:
             return
+        self.want = None
+        off = lambda x: x[2] is not None and (x[1][3] <= x[2][0] or x[1][1] >= x[2][1])
+        if off(I[i]):                                      # rolled away with the right stick: go on with what is to be seen
+            L = [n for n, x in enumerate(I) if x[1][4] == I[i][1][4] and not off(x)]
+            if L:
+                j = min(L, key=lambda n: abs(I[n][1][1] - I[i][1][1]))
+                self.cur, self.box = I[j][0], I[j][1]
+                return self.see(I[j])
         now = [n for n, x in enumerate(I) if x[2] is None or x[1][3] > x[2][0] and x[1][1] < x[2][1] or x[1][4] == I[i][1][4]]
         j = now[kxp_next([I[n][1] for n in now], now.index(i), d)] if i in now else i
         self.cur, self.box = I[j][0], I[j][1]
@@ -1416,7 +1542,7 @@ class KxpUI:
         Q = self.question()
         if Q:                                              # «Ja» / «Nein»: from the start the last one (Nein); «Ja» only when it was chosen
             f = str(t.call("focus"))
-            q = f if f in Q and getattr(self, "q_seen", "") == Q[0] else Q[-1]
+            q = f if f in Q and self.q_own else Q[-1]          # what follows a question of the mouse runs outside of kxp_guarded: never «Yes» there
             return self.click(lambda: t.call(q, "invoke"))
         m = self.popup()
         if m is not None:
@@ -1447,7 +1573,15 @@ class KxpUI:
         """press this field for the controller (the lock is asked again)"""
         if kxp_blocked(self.app, w):
             return self.no()
-        cl = w.winfo_class()
+        cl, sec, tab = w.winfo_class(), getattr(self.app, "_ms_cur", None), self.app.tab
+        self.go_(w, cl)
+        now = getattr(self.app, "_ms_cur", None)
+        if self.app.tab != tab:
+            self.want = "tab"
+        elif now != sec:
+            self.want = "page" if now else ("sec", sec)
+
+    def go_(self, w, cl):
         if isinstance(w, Toggle):
             self.click(w._click)
         elif cl in KXP_PRESS:
@@ -1462,12 +1596,17 @@ class KxpUI:
             self.click(lambda: (w.event_generate("<ButtonPress-1>", **a), w.event_generate("<ButtonRelease-1>", **a) if w.winfo_exists() else None))
 
     def click(self, fn):
-        if not kxp_guarded(fn, self.root):
+        self.depth += 1                                    # > 0: a question that opens now belongs to the controller
+        try:
+            ok = kxp_guarded(fn, self.root)
+        finally:
+            self.depth -= 1
+        if not ok:
             self.no()
 
-    def no(self):
+    def no(self, why="Not with the controller: protection, alarm and siren"):
         padpi_rumble("off")
-        self.app._qs_why({"id": "kxp", "lb": tr("Game controller"), "why": "Not with the controller: protection, alarm and siren"})
+        self.app._qs_why({"id": "kxp", "lb": tr("Game controller"), "why": why})
 
     def slide(self, d):
         w = self.adj
@@ -1523,7 +1662,7 @@ class KxpUI:
             self.cur = None
             return
         if getattr(app, "_ms_cur", None) and app.tab in ("settings", "protect", "sim"):
-            self.cur = None
+            self.want = ("sec", app._ms_cur)
             app._ms_go(None)
             return
         self.end()
@@ -1534,13 +1673,13 @@ class KxpUI:
             return
         top = self.top()
         if top is not self.root:                             # a window with own tabs
-            nb = next((w for w in top.winfo_children() if w.winfo_class() == "TNotebook"), None)
+            nb = next((w for w in _kxp_kids(top) if w.winfo_class() == "TNotebook"), None)
             if nb is not None:
                 nb.select((nb.index("current") + d) % nb.index("end")); self.cur = None
             return
         T = [k for k, _l in self.app._tabs() if k != "protect"]
         i = T.index(self.app.tab) if self.app.tab in T else 0
-        self.adj, self.cur, self.box = None, None, None
+        self.adj, self.want = None, "tab"
         self.app._tab(T[(i + d) % len(T)])
 
     def scroll(self):
@@ -1556,7 +1695,7 @@ class KxpUI:
         best, todo = None, [self.top()]
         while todo:                                        # the largest field that can scroll
             w = todo.pop()
-            for c in w.winfo_children():
+            for c in _kxp_kids(w):
                 if c.winfo_class() in ("Canvas", "Text") and c.winfo_viewable() and tuple(c.yview()) != (0.0, 1.0):
                     a = c.winfo_width() * c.winfo_height()
                     if best is None or a > best[0]:
@@ -1573,23 +1712,25 @@ class KxpUI:
 
     def frame(self):
         """four thin lines around the chosen field"""
-        Q = self.question()
-        if Q:
-            if getattr(self, "q_seen", "") != Q[0]:             # a new question: start on the last button (No / Cancel)
-                self.q_seen = Q[0]
-                self.root.tk.call("focus", "-force", Q[-1])
+        if self.question():
             return
-        self.q_seen = ""
         I, i = self.place()
         top = self.top()
         if i < 0:
             return self.unframe()
         if not self.marks or any(not m.winfo_exists() or m.master is not top for m in self.marks):
             self.unframe()
-            self.marks = [tk.Frame(top, bg=C["acc"]) for _x in range(4)]
+            self.marks = [tk.Frame(top, bg="#ffffff", highlightthickness=1, highlightbackground=C["acc"]) for _x in range(4)]   # white with a blue edge: also seen on blue fields
         x0, y0, x1, y1, _g = I[i][1]
+        clip = I[i][2]
+        if clip is not None:                               # only as far as the page shows it
+            y0, y1 = max(y0, clip[0] + 3), min(y1, clip[1] - 3)
+            if y1 - y0 < 6:
+                for m in self.marks:
+                    m.place_forget()
+                return
         x0, x1, y0, y1 = x0 - top.winfo_rootx() - 3, x1 - top.winfo_rootx() + 3, y0 - top.winfo_rooty() - 3, y1 - top.winfo_rooty() + 3
-        b = 5 if self.adj is not None else 3
+        b = 7 if self.adj is not None else 4
         for m, (x, y, w, h) in zip(self.marks, ((x0, y0, x1 - x0, b), (x0, y1 - b, x1 - x0, b), (x0, y0, b, y1 - y0), (x1 - b, y0, b, y1 - y0))):
             m.place(x=x, y=y, width=max(1, w), height=max(1, h)); m.lift()
 

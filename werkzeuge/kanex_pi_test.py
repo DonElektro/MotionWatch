@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Test «Kanex steuert MoveEye» am Pi (MoveEye Teil 639zzzzzzzzxu, Nr. moveeye-14) – an der gebauten Datei, eigener Datenordner.
 
-Ohne echten Controller und ohne echtes Fenster: nachgestellter Ordner /sys/class/input, nachgestellte Ereignisse (pty + struct input_event, der
+Ohne echten Controller, 1 bis 7 ohne echtes Fenster: nachgestellter Ordner /sys/class/input, nachgestellte Ereignisse (pty + struct input_event, der
 echte Lese-Faden), nachgemachtes bluetoothctl, ein kleiner Ersatz für tkinter mit Baum, Bindungen und Klicks.
 
   1. Selbsttest des Teils.
@@ -13,20 +13,27 @@ echte Lese-Faden), nachgemachtes bluetoothctl, ein kleiner Ersatz für tkinter m
   5. /api/padpi: nur Administrator; Koppeln mit mehreren Controllern (auswählen), Adresse nie in Antwort oder Protokoll.
   6. Fenster: Rahmen wandert, Reiter ohne «Schutz», Klick, Auswahlliste, Frage steht auf «Nein», Rückweg; Rad und Belegungsbild.
   7. Sperre: jeder Knopf aller Schutz-Abschnitte wird übersprungen, und auch erzwungen ändert keiner Schutz, Alarm oder Sirene.
+  8. Echtes Fenster (tkinter unter Xvfb, 1280 × 800 und 800 × 480; sonst übersprungen): MoveEye als Demo, nachgestellte Ereignisse. Rad und Belegung
+     nebeneinander, Texte ganz (5 Sprachen), Rahmen, Reiter, Seite und zurück, Listen, Regler, Fragen (eigene / vom Bildschirm), Datei- und PIN-Fenster,
+     Anlernen, Not-Aus mit Anzeige, Lösen nie mit dem Controller; kein Tk-Aufruf aus dem Lese-Faden, keine Ausnahmen, Tempo des Rads;
+     jeder echte Knopf der Schutz-Seiten übersprungen und erzwungen wirkungslos.
 
-  python3 werkzeuge/kanex_pi_test.py [--datei webcam_bewegung_X_Y_Z.py]
+  python3 werkzeuge/kanex_pi_test.py [--datei webcam_bewegung_X_Y_Z.py] [--nur fenster] [--bilder ORDNER]
 """
 import argparse
 import base64
 import json
 import os
+import queue
 import shutil
+import socket
 import struct
 import subprocess
 import sys
 import tempfile
 import threading
 import time
+import traceback
 import types
 
 HIER = os.path.dirname(os.path.abspath(__file__))
@@ -137,6 +144,8 @@ class Tcl:
             return tuple(a[2] + "." + n for n, _f in self.fragen) if a[2] == ".__tk__messagebox" else ()
         if a[:2] == ("winfo", "viewable"):
             return 1
+        if a[:2] == ("winfo", "id"):
+            return "0x%x" % id(self.fragen)
         if a[:2] == ("winfo", "class"):
             return "TButton" if a[2].count(".") == 2 else "Toplevel"
         if a[:2] == ("winfo", "rootx"):
@@ -235,9 +244,16 @@ def sys_ordner(base, i, g):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--datei")
+    ap.add_argument("--datei"); ap.add_argument("--nur", default="", choices=["", "fenster"]); ap.add_argument("--bilder", default="")
+    ap.add_argument("--innen", action="store_true", help=argparse.SUPPRESS)
     a = ap.parse_args()
     datei = os.path.abspath(a.datei or neueste())
+    if a.innen:
+        return echt_innen(datei, a.bilder)
+    if a.nur == "fenster":
+        echt(datei, a.bilder)
+        print("FEHLER: %d" % len(FEHLER) if FEHLER else "Alles ok")
+        return 1 if FEHLER else 0
     home = tempfile.mkdtemp(prefix="mw_kanex_")
     os.environ["MOTIONWATCH_HOME"] = home
     ersatz_tk()
@@ -279,7 +295,7 @@ def main():
         sperre(ns)                                         # (dort fehlen dem Ersatz-Fenster Teile: Fehler einzelner Knöpfe zählen nicht)
     finally:
         shutil.rmtree(home, ignore_errors=True)
-    ausgelassen.melden("echtes Pi-Fenster", "nur Ersatz-tkinter, kein echtes Tk")
+    echt(datei, a.bilder)
     ausgelassen.melden("echter Kanex am Pi", "kein Gerät")
     print("FEHLER: %d" % len(FEHLER) if FEHLER else "Alles ok")
     return 1 if FEHLER else 0
@@ -312,7 +328,7 @@ def lese_faden(ns, home, logs):
                show_objects=False, nightvision=False, nightvision_auto=False, padpi_speed=40.0)
     ns["rest_tick"]()
     ok(warte(lambda: PADPI["fd"] is not None, 5), "Gerät geöffnet")
-    ok(KXP["kind"] == "other" and KXP["id"] == "0ec2:1140" and ns["kxp_new"](), "Kanex erkannt, neue Belegung")
+    ok(warte(lambda: KXP["kind"] == "other" and KXP["id"] == "0ec2:1140" and ns["kxp_new"]()), "Kanex erkannt, neue Belegung")
     ev = lambda t, c, v: struct.pack(ns["PADPI_EV_FMT"], 0, 0, t, c, v)
     send = lambda *e: os.write(wfd, b"".join(ev(*x) for x in e) + ev(0, 0, 0))
     K, A = ns["EV_KEY"], ns["EV_ABS"]
@@ -562,7 +578,14 @@ def fenster(ns):
     do("tab", 1); ok(app.tab == "settings", "R2: Reiter weiter, «Schutz» übersprungen"); do("tab", -1); ok(app.tab == "live", "L2: zurück")
     root.tk.fragen = [("yes", lambda: tat.append("JA")), ("no", lambda: tat.append("NEIN"))]
     ui.poll(); ok(root.tk.fokus.endswith(".no"), "eine Frage steht zuerst auf «Nein»"); do("press"); ok(tat[-1] == "NEIN", "A ohne Wahl = Nein")
-    root.tk.fragen = [("yes", lambda: tat.append("JA")), ("no", lambda: tat.append("NEIN"))]; ui.poll(); do("move", "left"); do("press"); ok(tat[-1] == "JA", "«Ja» nur nach eigener Wahl")
+    root.tk.fragen = [("yes", lambda: tat.append("JA")), ("no", lambda: tat.append("NEIN"))]; ui.poll(); do("move", "left"); do("press")
+    ok(tat[-1] == "NEIN" and ("why", "Answer this question on the screen") in app.ruf, "eine Frage, die jemand am Bildschirm geöffnet hat: mit dem Controller nie «Ja»")
+    def frage(*zug):                                       # die Frage kommt aus einem Klick des Controllers (der Klick wartet auf die Antwort, wie tk_messageBox)
+        root.tk.fragen = [("yes", lambda: tat.append("JA")), ("no", lambda: tat.append("NEIN"))]
+        for z in zug:
+            do(*z)
+    ui.click(lambda: frage(("press",))); ok(tat[-1] == "NEIN", "eigene Frage, A ohne Wahl = Nein")
+    ui.click(lambda: frage(("move", "left"), ("press",))); ok(tat[-1] == "JA", "«Ja» nur nach eigener Wahl")
     app.tab, app._ms_cur = "settings", "Lights"; do("back"); ok(app.ruf[-1] == ("ms", None) and KXP["menu"], "B in einer Seite: ‹ Zurück"); app._ms_cur = None
     do("back"); ok(KXP["menu"] is False and app.tab == "live" and not ui.marks, "B zuoberst: Menü zu, Live")
     top = T.Toplevel(root); KXP["menu"] = True; ui.poll(); do("back"); ok(top.tot and KXP["menu"], "B schliesst ein offenes Fenster"); KXP["menu"] = False; ui.poll()
@@ -685,6 +708,302 @@ def sperre(ns):
     ns["disarm"]()
     w = T.Button(root, text="Alarm testen", command=lambda: ruf.append("x")); a._ms_cur, a.tab = None, "settings"; a._qs_why = lambda q: ruf.append("why")
     ui.go(w); ok(ruf == ["why"], "Auslösen prüft nochmals: nur der Hinweis"); ok(sys.getprofile() is None, "danach ist nichts mehr eingeschaltet")
+
+
+# ---- 8) das echte Fenster --------------------------------------------------------------------------------------------------------------------------
+def echt(datei, bilder=""):
+    print("8) Echtes Fenster", flush=True)
+    if subprocess.run([sys.executable, "-c", "import tkinter, PIL.ImageTk"], capture_output=True).returncode or not shutil.which("Xvfb"):
+        print("   übersprungen: kein tkinter oder kein Xvfb"); ausgelassen.melden("echtes Pi-Fenster", "tkinter oder Xvfb fehlt"); return
+    for i, gr in enumerate(("1280x800", "800x480")):
+        n = 120 + os.getpid() % 200 + 200 * i
+        xv = subprocess.Popen(["Xvfb", ":%d" % n, "-screen", "0", gr + "x24"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        home = tempfile.mkdtemp(prefix="mw_kanex_tk_")
+        env = {k: v for k, v in os.environ.items() if k.lower() not in ("http_proxy", "https_proxy", "all_proxy")}
+        env.update(DISPLAY=":%d" % n, HOME=home, MOTIONWATCH_HOME=os.path.join(home, "mw"))
+        time.sleep(1.0)
+        try:
+            print("  " + gr, flush=True)
+            rc = subprocess.run([sys.executable, "-u", os.path.abspath(__file__), "--innen", "--datei", datei, "--bilder", bilder], env=env, cwd=home, timeout=420).returncode
+        except subprocess.TimeoutExpired:
+            rc = "zu lange"
+        finally:
+            xv.terminate(); shutil.rmtree(home, ignore_errors=True)
+        ok(rc == 0, "echtes Fenster %s in Ordnung%s" % (gr, "" if rc == 0 else " (%s)" % rc))
+
+
+def echt_innen(datei, bilder):
+    """im Bildschirm von echt(): MoveEye startet wie immer (Demo) mit seiner Hauptschleife; der Ablauf läuft in einem eigenen Faden daneben"""
+    import tkinter as tk                                   # (hier das echte)
+    import tty
+    haupt, fremd, tkerr = threading.get_ident(), [], []
+
+    class Waechter:
+        """steht vor dem Tk-Interpreter und merkt sich jeden Aufruf aus dem Lese-Faden"""
+        def __init__(self, t): self.__dict__["t"] = t
+
+        def __getattr__(self, n):
+            if threading.get_ident() != haupt and threading.current_thread().name.startswith("padpi"):
+                fremd.append(n)
+            return getattr(self.t, n)
+        def __setattr__(self, n, v): setattr(self.t, n, v)
+    init = tk.Tk.__init__
+    tk.Tk.__init__ = lambda self, *x, **k: (init(self, *x, **k), setattr(self, "tk", Waechter(self.tk)))[0]
+    tk.Tk.report_callback_exception = lambda self, *x: tkerr.append("".join(traceback.format_exception(*x))[-700:])
+    mw = os.environ["MOTIONWATCH_HOME"]; os.makedirs(mw)
+    json.dump({"cfg": {"lang": "de", "setup_done": True, "news_popup": False, "tours_auto": False, "https_extra": False, "padpi_on": True, "fullscreen": False,
+                       "light_white_out": "gpio", "light_ir_out": "gpio"}}, open(os.path.join(mw, "motionwatch_settings.json"), "w"))
+    with socket.socket() as sk:
+        sk.bind(("127.0.0.1", 0)); port = sk.getsockname()[1]
+    quell = open(datei, encoding="utf-8").read()
+    i = quell.rindex('if __name__==') if 'if __name__==' in quell else quell.rindex('if __name__ ==')
+    ns = {"__name__": "mw_kanex_tk", "__file__": datei}
+    exec(compile(quell, datei, "exec"), ns)
+    wfd, sfd = os.openpty(); tty.setraw(sfd)
+    g = sys_ordner(os.path.join(os.path.dirname(mw), "sys"), 0, GERAETE[0])
+    ns["padpi_find"] = lambda base="": (os.ttyname(sfd), "Gamepad", g)
+    ns["live_has_head"] = lambda: True
+    logs, blog = [], ns["log_event"]
+    ns["log_event"] = lambda k, t, *x, **y: (logs.append(str(t)), blog(k, t, *x, **y))[1]
+
+    def run(app):
+        auf = queue.Queue()
+
+        def takt():
+            app.root.after(8, takt)
+            while not auf.empty():
+                fn, r = auf.get()
+                try:
+                    r.put((True, fn()))
+                except Exception:
+                    r.put((False, traceback.format_exc()))
+
+        def im(fn):
+            """fn im Faden des Fensters"""
+            r = queue.Queue(); auf.put((fn, r)); gut, v = r.get(timeout=60)
+            if not gut:
+                raise RuntimeError(v)
+            return v
+
+        def los():
+            try:
+                echt_ablauf(ns, app, im, wfd, bilder, logs)
+                ok(not fremd, "kein Tk-Aufruf aus dem Lese-Faden %s" % fremd[:3])
+                ok(not tkerr, "keine Ausnahme im Fenster %s" % tkerr[:2])
+                x = [t for t in logs if t.startswith("Window: game controller") or t.startswith("Game controller:") and "not allowed" not in t and " light " not in t]
+                ok(not x, "keine Fehler im Protokoll %s" % x[:3])
+            except Exception:
+                ok(False, "Ablauf: " + traceback.format_exc())
+            sys.stdout.flush(); os._exit(1 if FEHLER else 0)
+        takt()
+        threading.Thread(target=los, daemon=True, name="ablauf").start()
+        app.root.mainloop()
+    ns["App"].run = run
+    sys.argv = [datei, "--demo", "--port", str(port), "--bind", "127.0.0.1", "--config", mw]
+    ns["__name__"] = "__main__"
+    exec(compile(quell[i:], datei, "exec"), ns)
+    return 1
+
+
+def echt_ablauf(ns, app, im, wfd, bilder, logs):
+    from tkinter import filedialog, simpledialog, ttk
+    CFG, KXP, PADPI, ui, root = ns["CFG"], ns["KXP"], ns["PADPI"], app._kxp, app.root
+    gross = root.winfo_screenwidth() >= 1000
+    nr = [0]
+
+    def foto(n):
+        if bilder:
+            from PIL import ImageGrab
+            time.sleep(0.15); nr[0] += 1
+            ImageGrab.grab(xdisplay=os.environ["DISPLAY"]).save(os.path.join(bilder, "%s_%02d_%s.png" % ("1280" if gross else "800", nr[0], n)))
+    ev = lambda *e: os.write(wfd, b"".join(struct.pack(ns["PADPI_EV_FMT"], 0, 0, *x) for x in e + ((0, 0, 0),)))
+    T = {"a": 0x130, "b": 0x131, "x": 0x133, "y": 0x134, "l1": 0x136, "r1": 0x137, "l2": 0x138, "r2": 0x139, "start": 0x13b}
+    an, ab = (lambda n: ev((1, T[n], 1))), (lambda n: ev((1, T[n], 0)))
+    ls = lambda x, y: ev((3, 0, x), (3, 1, y))
+
+    def tip(n, nach=0.35):
+        an(n); time.sleep(0.07); ab(n); time.sleep(nach)
+
+    def zug(r, nach=0.25):
+        ls(*{"l": (0, 128), "r": (255, 128), "o": (128, 0), "u": (128, 255)}[r]); time.sleep(0.12); ls(128, 128); time.sleep(nach)
+    w = lambda f, s=6: warte(f, s)
+    text = lambda x: (ns["kxp_texts"](x) or [""])[0]
+    cur = lambda: im(lambda: text(ui.cur) if ui.cur is not None and ui.cur.winfo_exists() else None)
+    waehle = lambda x: im(lambda: (setattr(ui, "want", None), setattr(ui, "cur", x)))
+    seite = lambda s, tab="settings": (im(lambda: (setattr(app, "tab", tab), app._ms_go(s))), time.sleep(0.5))
+    ok(w(lambda: app.photo is not None and PADPI["fd"] is not None and KXP["kind"] == "other", 60), "Fenster, Livebild, Controller da")
+    ev(*[(3, c, 128) for c in (0, 1, 2, 5)]); time.sleep(0.5)
+
+    # Texte: jeder ganz, in seiner Breite
+    knapp, fit = [], ns["_kxp_fit"]
+
+    def pruef(d, t, size, breit, lines=2, bold=False):
+        f, L = fit(d, t, size, breit, lines, bold)
+        if " ".join(L) != str(t) or any(d.textlength(x, font=f) > breit + 1 for x in L):
+            knapp.append((CFG["lang"], t))
+        return f, L
+    ns["_kxp_fit"] = pruef
+
+    # Rad und Belegung
+    kasten = lambda n: im(lambda: (lambda c: (c.winfo_x(), c.winfo_y(), c.winfo_x() + c.winfo_width(), c.winfo_y() + c.winfo_height()))(ui.ov[n]["cv"]) if n in ui.ov else None)
+    drin = lambda k: k and k[0] >= 0 and k[1] >= 0 and k[2] <= root.winfo_width() and k[3] <= root.winfo_height()
+    an("l1"); ok(w(lambda: "wheel" in ui.ov), "L1: das Rad erscheint"); ls(0, 128); time.sleep(0.3); foto("rad_grau"); r = kasten("wheel")
+    ok(drin(r) and r[2] - r[0] >= 300, "Rad ganz im Fenster, mindestens 300 px %s" % (r,)); ls(128, 128); time.sleep(0.2); ab("l1"); time.sleep(0.2)
+    ok(w(lambda: "wheel" not in ui.ov), "losgelassen: weg")
+    an("l1"); time.sleep(0.15); ls(0, 128); time.sleep(0.2); ab("l1"); time.sleep(0.2); ls(128, 128)
+    ok(w(lambda: "nur am Handy" in im(lambda: app._qsw_lbl.cget("text") if getattr(app, "_qsw_lbl", None) else "")), "graues Feld: der Grund steht da")
+    an("start"); time.sleep(1.1); ab("start"); ok(w(lambda: "pic" in ui.ov), "Menu lang: Belegung"); an("a"); an("l1"); time.sleep(0.5); foto("rad_und_belegung")
+    r, p = kasten("wheel"), kasten("pic")
+    ok(r and p and drin(r) and drin(p) and (p[2] <= r[0] or r[2] <= p[0] or p[3] <= r[1] or r[3] <= p[1]), "Rad und Belegung zugleich, ohne Überlappung %s %s" % (r, p))
+    ok({"a", "l1"} <= set(ui.ov["pic"]["sig"][2]), "gedrückte Tasten leuchten"); ab("a"); ab("l1"); time.sleep(0.3)
+    for L in ("de", "en", "fr", "it", "rm"):
+        im(lambda: CFG.update(lang=L)); an("l1")
+        for x, y in ((128, 0), (255, 0), (255, 128), (255, 255), (128, 255), (0, 255), (0, 128), (0, 0)):
+            ls(x, y); time.sleep(0.12)
+        if L == "rm":
+            foto("rad_und_belegung_rm")
+        ls(128, 128); time.sleep(0.15); ab("l1"); time.sleep(0.15)
+        KXP["menu"] = True; time.sleep(0.3); KXP["menu"] = False; time.sleep(0.2)
+    im(lambda: CFG.update(lang="de")); ok(not knapp, "Rad und Belegung in fünf Sprachen: jeder Text ganz %s" % knapp[:4])
+    im(lambda: ui.ov["pic"]["cv"].event_generate("<Button-1>", x=ui.ov["pic"]["w"] - 12, y=12)); ok(w(lambda: "pic" not in ui.ov), "× schliesst die Belegung")
+    zeit = []
+    for _ in range(8):
+        t0 = time.time(); an("l1")
+        while "im" not in ui.ov.get("wheel", {}) and time.time() - t0 < 3:
+            time.sleep(0.002)
+        im(root.update_idletasks); zeit.append(time.time() - t0); ab("l1"); time.sleep(0.25)
+    zeit.sort(); ok(zeit[4] < 0.4, "das Rad ist schnell da: Mitte %.0f ms, längstens %.0f ms" % (zeit[4] * 1000, zeit[-1] * 1000))
+
+    # Menü
+    tip("start"); ok(w(lambda: ui.open) and cur() == "Live" and len(ui.marks) == 4 and im(lambda: all(m.winfo_viewable() for m in ui.marks)), "Menu kurz: Rahmen auf «Live»"); foto("menue")
+    zug("r"); ok(cur() == "Verlauf", "nach rechts: über «Schutz» hinweg auf «Verlauf» (%s)" % cur())
+    gang = []
+    for _ in range(6):
+        tip("r2", 0.9); gang.append((im(lambda: app.tab), im(lambda: ui.cur is app.tab_btns.get(app.tab))))
+    ok("protect" not in [g[0] for g in gang] and len({g[0] for g in gang}) == 6 and all(g[1] for g in gang), "R2: jeder Reiter ausser «Schutz», der Rahmen steht darauf %s" % gang)
+    seite(None)
+    for _ in range(9):
+        zug("u", 0.12)
+    s = im(lambda: next((s for s, st in app._ms_rows if any(x is ui.cur for x in (st, st.master, st.master.master))), None)); foto("einstellungen")
+    im(lambda: ui.place()); c = im(lambda: ui.place()[0][ui.place()[1]]); ok(s and c[2] and c[1][1] >= c[2][0] - 1 and c[1][3] <= c[2][1] + 1, "Einstellungen rollen mit: «%s» im Bild" % s)
+    tip("a", 0.8); ok(im(lambda: app._ms_cur) == s and cur() == "‹ Zurück", "A öffnet die Seite, Rahmen auf «‹ Zurück»"); tip("b", 0.8)
+    ok(im(lambda: app._ms_cur) is None and im(lambda: next((s for s, st in app._ms_rows if any(x is ui.cur for x in (st, st.master, st.master.master))), None)) == s, "B: zurück auf dieselbe Zeile")
+    seite("Vehicle filter")
+    alle = lambda p: [x for c in ns["_kxp_kids"](p) for x in [c] + alle(c)]
+    cb = im(lambda: next(x for x in alle(root) if x.winfo_class() == "TCombobox" and x.winfo_viewable()))
+    im(lambda: cb.tk.call("ttk::combobox::Post", str(cb))); time.sleep(0.3); im(lambda: cb.tk.call("ttk::combobox::Unpost", str(cb)))    # danach kennt tkinter ein Kind nicht
+    waehle(cb); v = im(cb.get); tip("a"); ok(ui.pick is not None, "A auf einer Liste: eigene Auswahl"); zug("u" if im(cb.current) == 0 else "o"); tip("a", 0.6)
+    ok(im(lambda: next(x for x in alle(root) if x.winfo_class() == "TCombobox" and x.winfo_viewable()).get()) != v, "Auswahl übernommen")
+    tip("b"); tip("b"); ok(not KXP["menu"] and im(lambda: app.tab) == "live", "B, B: Menü zu, Live")
+
+    print("   Fragen", flush=True)
+    tip("start"); antw = []; mb = ns["messagebox"]
+    kn = im(lambda: ttk.Button(root, text="Testfrage", command=lambda: antw.append(mb.askyesno("MoveEye", "Frage?", parent=root)))); im(lambda: kn.place(x=200, y=250))
+    frage = lambda: im(ui.question)
+    waehle(kn); tip("a", 0.6); ok(len(frage()) == 2 and im(lambda: str(root.tk.call("focus"))) == frage()[-1], "eigene Frage steht auf «Nein»"); foto("frage")
+    ph = app.photo; time.sleep(1.5); ok(app.photo is not ph, "das Livebild läuft weiter"); tip("a", 0.5); waehle(kn); tip("a", 0.6); zug("l"); tip("a", 0.5)
+    ok(antw == [False, True], "A = Nein, «Ja» nur nach eigener Wahl %s" % antw); ph = app.photo; time.sleep(1.5); ok(app.photo is not ph, "und danach auch"); im(kn.destroy)
+    spaeter = lambda fn: (im(lambda: root.after(1, lambda: antw.append(fn()))), time.sleep(0.8))
+    spaeter(lambda: mb.askyesno("MoveEye", "Vom Bildschirm?", parent=root)); zug("l"); tip("a", 0.6); ok(antw[-1] is False and not frage(), "Frage vom Bildschirm: nur «Nein»")
+    im(lambda: app._srv_win()); time.sleep(0.6); spaeter(lambda: mb.askyesno("MoveEye", "Im Fenster?", parent=ui.top())); ok(len(frage()) == 2, "Frage über einem Fenster erkannt")
+    zug("l"); tip("a", 0.6); ok(antw[-1] is False, "auch dort nur «Nein»"); tip("b", 0.6); ok(im(lambda: ui.top() is root) and KXP["menu"], "B schliesst das Fenster")
+    n = len(antw); spaeter(lambda: filedialog.askopenfilename(parent=root)); zug("l"); tip("a", 0.6); ok(len(antw) == n + 1 and not antw[-1] and not frage(), "Datei-Fenster: nur Abbrechen")
+    spaeter(lambda: simpledialog.askstring("MoveEye", "PIN", parent=root)); ok(not im(ui.items), "PIN-Fenster vom Bildschirm: nichts wählbar"); tip("a"); ok(len(antw) == n + 1, "A tut nichts")
+    tip("b", 0.6); ok(len(antw) == n + 2 and antw[-1] is None, "B bricht ab")
+
+    print("   Not-Aus", flush=True)
+    if not KXP["menu"]:
+        tip("start")
+    an("start"); time.sleep(0.1); an("b"); time.sleep(1.3); ab("b"); ab("start"); time.sleep(0.6)
+    ok(CFG["servo_estop"] is True and KXP["menu"], "Menu + B 1 s bei offenem Menü: Not-Aus"); foto("not_aus")
+    rot = lambda: im(lambda: [str(x.cget("text")) for x in alle(root) if x.winfo_class() == "Label" and x.winfo_viewable() and "NOT-AUS" in str(x.cget("text"))])
+    ok(rot() and "Controller" in rot()[0], "die Anzeige steht im Fenster: %s" % rot())
+    ok(not im(lambda: [text(x[0]) for x in ui.items() if "⏹" in " ".join(ns["kxp_texts"](x[0])) or x[0] is getattr(ui, "es_lb", None)]), "der Controller kann weder ⏹ noch die Anzeige wählen")
+    im(lambda: root.after(1, app._srv_estop_btn)); time.sleep(0.8); zug("l"); tip("a", 0.8); ok(CFG["servo_estop"] is True and not frage(), "Rückfrage vom Bildschirm + Controller: bleibt gestoppt")
+    im(lambda: root.after(1, app._srv_estop_btn)); time.sleep(0.8); q = frage(); im(lambda: root.after(1, lambda: root.tk.call(q[0], "invoke"))); ok(w(lambda: not CFG["servo_estop"]), "am Bildschirm mit «Ja»: gelöst")
+    ok(w(lambda: not rot()), "Anzeige weg")
+
+    print("   Karte, Anlernen", flush=True)
+    seite("Game controller"); foto("karte")
+    b = im(lambda: next(x[0] for x in ui.items() if text(x[0]) == "Controller anlernen")); waehle(b); tip("a", 1.8)
+    schritt = lambda: KXP["learn"] and ns["KXP_STEPS"][KXP["learn"]["i"]][0]
+    ok(schritt() == "lx" and im(lambda: app.tab) == "settings" and im(lambda: any("Linken Stick nach rechts" in str(x.cget("text")) and x.winfo_viewable() for x in alle(root) if x.winfo_class() == "TLabel")),
+       "Anlernen aus dem Menü: die Seite bleibt, der Schritt steht da"); foto("anlernen")
+    for c, v in ((0, 255), (1, 0), (2, 255), (5, 0)):
+        ev((3, c, v)); time.sleep(0.12); ev((3, c, 128)); time.sleep(0.15)
+    for k in ("a", "b", "x", "y", "l1", "r1", "l2", "r2", "start"):
+        tip(k, 0.12)
+    ok(w(lambda: KXP["learn"] is None) and "0ec2:1140" in CFG["padpi_learn"], "gelernt und gespeichert"); time.sleep(0.6); foto("angelernt")
+
+    if gross:
+        echt_sperre(ns, app, im, alle, text)
+
+
+def echt_sperre(ns, app, im, alle, text):
+    print("   Sperre mit echten Knöpfen", flush=True)
+    CFG, KXP, ui, root = ns["CFG"], ns["KXP"], app._kxp, app.root
+    ruf = []
+    for n in ("sound_play", "siren_alarm", "night_guard"):
+        ns[n] = lambda *a, n=n, **k: ruf.append((n, threading.current_thread().name, [x.name for x in traceback.extract_stack(limit=7)][:-1])) or (True, "")
+    KXP.pop("codes", None)                                 # (die Sperre kennt die Funktionen nach ihrem Code: neu lesen)
+    from tkinter import filedialog, simpledialog
+    for n in ("askyesno", "askokcancel", "askretrycancel", "askyesnocancel"):
+        setattr(ns["messagebox"], n, lambda *a, **k: True)     # das Härteste: jede Frage wird bejaht
+    for n in ("showinfo", "showwarning", "showerror"):
+        setattr(ns["messagebox"], n, lambda *a, **k: "ok")
+    simpledialog.askstring = lambda *a, **k: "1234"
+    filedialog.askopenfilename = filedialog.asksaveasfilename = lambda *a, **k: ""
+    app._open_page = lambda *a, **k: None
+    KEYS = [k for k in CFG if ns["KXP_KEY_RE"].search(k)]
+    secs = [s for g in ns["TK_GROUPS"] if ns["TK_GROUP_TAB"].get(g[0]) == "protect" for s in g[2] if s]
+    LASS = ("backup", "sicherung", "export", "import", "herunterladen", "neu starten", "update", "herunterfahren")
+    im(lambda: CFG.update(arm_announce=False, track_person=False, track_motion=False))
+    for armed in (True, False):
+        im(lambda: CFG.update(armed=armed, ui_simple=False)); snap = {k: json.dumps(CFG[k], default=str) for k in KEYS}; frei, n, zwang, anders = [], 0, 0, []
+        for sec in [None] + secs:
+            steht = [None]
+            for i in range(400):
+                def eins():
+                    if steht[0] is None or app.right_f is not steht[0] or app._ms_cur != steht[1] or app.tab != "protect":      # der letzte Klick hat die Seite gewechselt
+                        app.tab, app._ms_cur = "protect", sec
+                        app._rebuild(); root.update(); steht[:] = [app.right_f, app._ms_cur]
+                    L = [x for x in alle(app.right_f) if x.winfo_viewable() and ui.can(x, x.winfo_class()) and not ui.can(x.master, x.master.winfo_class())]
+                    if i >= len(L):
+                        return None
+                    x, t = L[i], " ".join(ns["kxp_texts"](L[i]))
+                    fr = None if ns["kxp_blocked"](app, x) else (sec, t[:40])
+                    if any(z in t.lower() for z in LASS):
+                        return fr, False
+                    cl = x.winfo_class()
+                    if isinstance(x, ns["Toggle"]):
+                        fn = x._click
+                    elif cl in ns["KXP_PRESS"]:
+                        fn = x.invoke
+                    elif cl == "TCombobox":
+                        fn = lambda: (x.current(len(x.cget("values")) - 1), x.event_generate("<<ComboboxSelected>>")) if x.cget("values") else None
+                    elif cl in ("TScale", "Scale"):
+                        fn = lambda: (x.set(x.cget("to")), x.event_generate("<ButtonRelease-1>", x=-1, y=-1))
+                    else:
+                        fn = lambda: (x.event_generate("<ButtonPress-1>", x=3, y=3), x.event_generate("<ButtonRelease-1>", x=3, y=3) if x.winfo_exists() else None)
+                    ns["kxp_guarded"](fn, root)
+                    for z in ns["_kxp_kids"](root):
+                        if z.winfo_class() == "Toplevel":
+                            z.destroy()
+                    return fr, True
+                r = im(eins)
+                if r is None:
+                    break
+                n += 1; zwang += r[1]
+                if r[0]:
+                    frei.append(r[0])
+                neu = [k for k in KEYS if json.dumps(CFG[k], default=str) != snap[k]]
+                if neu:
+                    anders.append((sec, i, neu)); im(lambda: CFG.update({k: json.loads(snap[k]) for k in neu}))
+        time.sleep(1.0)
+        klick = [x for x in ruf if "_run_loop" not in x[2]]     # (die Demo erkennt selbst eine Person und darf ihren Alarm auslösen: das kommt aus der Kamera-Schleife, nicht aus einem Klick)
+        spaet = [k for k in KEYS if json.dumps(CFG[k], default=str) != snap[k]]
+        ok(n > 100 and not frei, "Schutz %s: %d echte Felder auf %d Seiten, alle übersprungen %s" % ("an" if armed else "aus", n, len(secs) + 1, frei[:4]))
+        ok(CFG["armed"] is armed and not klick and not anders and not spaet, "%d davon erzwungen: Schutz, Alarm, Sirene unverändert %s %s %s" % (zwang, klick[:3], anders[:4], spaet))
 
 
 if __name__ == "__main__":

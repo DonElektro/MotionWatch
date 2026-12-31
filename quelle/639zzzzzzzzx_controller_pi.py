@@ -70,6 +70,7 @@ PADPI = {"thread": None, "fd": None, "path": "", "name": "", "sys": "", "abs": {
          "charging": False, "bat_t": 0.0, "err": "", "pairing": False, "msg": "", "msg_err": False, "light_prev": {}, "n": 0,
          "last": "", "found": []}
 # hook lists for later parts (lists instead of wrappers; first user: 639zzzzzzzzxp «🎮 An PS5 durchreichen»)
+PADPI_WHO = ("controller", "Controller")     # (key, what people read) for «steered by …» and «pressed by …»: the same word in all languages
 PADPI_EVENT_HOOKS = []   # fn(etype, code, value) -> None (normal) or the result of padpi_event (the event is taken)
 PADPI_TICK_HOOKS = []    # fn(now) -> True = the head does nothing in this tick (the hook does its own work)
 PADPI_WAIT_HOOKS = []    # fn(moving) -> seconds for select() or None (the shortest counts)
@@ -308,7 +309,7 @@ def padpi_do(action, who="controller"):
     if action not in PADPI_ACTIONS or action == "stick":
         return False, ""
     if action in ("center", "up", "down", "left", "right"):
-        return bool(move_camera(action, 3.0, who)), ("tap" if action == "center" else "")
+        return bool(move_camera(action, 3.0, PADPI_WHO if who == "controller" else who)), ("tap" if action == "center" else "")
     if action in ("light", "ir"):
         ok, st = _padpi_light("white" if action == "light" else "ir")
         log_event("sys", "Game controller: %s light %s" % ("white" if action == "light" else "infrared", st))
@@ -432,18 +433,18 @@ def padpi_tick(now=None):
     x, y = padpi_stick()
     moving = False
     if x or y:
-        stick_camera(x, y, float(CFG.get("padpi_speed") or 40.0), "controller")
+        stick_camera(x, y, float(CFG.get("padpi_speed") or 40.0), PADPI_WHO)
         PADPI["stick_on"] = moving = True
     elif PADPI["stick_on"]:
         PADPI["stick_on"] = False
-        stick_camera(0.0, 0.0, 30.0, "controller")         # released: the head stops (no lead)
+        stick_camera(0.0, 0.0, 30.0, PADPI_WHO)         # released: the head stops (no lead)
     held = [b for b in ("up", "down", "left", "right") if b in PADPI["down"]]
     if held:
         moving = True
         if now >= PADPI["rep_t"]:
             a = padpi_action_of(held[0])
             if a in ("up", "down", "left", "right"):
-                move_camera(a, 3.0, "controller")
+                move_camera(a, 3.0, PADPI_WHO)
             PADPI["rep_t"] = now + 0.15
     return moving
 
@@ -521,7 +522,7 @@ def _padpi_close(why=""):
             log_event("sys", "Game controller disconnected")
     if PADPI.get("stick_on"):
         try:
-            stick_camera(0.0, 0.0, 30.0, "controller")
+            stick_camera(0.0, 0.0, 30.0, PADPI_WHO)
         except Exception as _qe:
             log_quiet("head.pad_stop", _qe)
     PADPI.update(fd=None, path="", name="", sys="", stick_on=False, down={}, axes={}, bat=None, charging=False, rest=b"")
