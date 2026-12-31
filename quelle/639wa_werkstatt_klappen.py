@@ -56,7 +56,7 @@ function wkBind(d, id, offen) {
   // «Meine Ansicht» (639o / 639r, on the Pi per user) may open / close it too: keep in step (only while it is on the page, not for printing)
   // data-wkq (639wl, 4.96.0): only the tap on the title counts - a search or a jump that opens it (help, settings) is not remembered
   if (!d.dataset.wkon) { d.dataset.wkon = "1";
-    d.addEventListener("toggle", () => { if (!d.isConnected || d.dataset.wkpr || d.dataset.wkq) return; if (M[d.dataset.wk] !== d.open) { M[d.dataset.wk] = d.open; save(); } }); }
+    d.addEventListener("toggle", () => { if (!d.isConnected || d.dataset.wkpr || d.dataset.wkq || d.dataset.wkseite) return; if (M[d.dataset.wk] !== d.open) { M[d.dataset.wk] = d.open; save(); } }); }
   return d;
 }
 function wkTitle(d, titel) {

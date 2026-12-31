@@ -400,7 +400,7 @@ def main():
                                         laden(pg, L); break
                                 if s2 and s2["lv"] == 0 and s2["title"] == s["title"] and s2["path"] == L and s2["id"] == s["id"]:
                                     pruef(False, "%s: öffnet nicht als Ebene der Hülle (Titel bleibt %r)" % (wo2, s2["title"])); break
-                                if s2 and s2["lv"] == 0:
+                                if s2 and (s2["lv"] == 0 or s2["path"] != L):    # (a jump may lead into a fold: a page below the topic)
                                     # another window (e.g. a jump to another tab's sub-menu): it must be a shell too
                                     hulle_ok(s2, modus, wo2 + " (neue Hülle)")
                                     inventar.setdefault("%s › %s" % (wo.split(" ", 1)[1], ir["t"][:36]), "Hülle: %s %s" % (s2["ic"], s2["title"]))

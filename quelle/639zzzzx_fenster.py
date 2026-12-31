@@ -60,11 +60,11 @@ html.fx-lock,html.fx-lock>body{overflow:hidden!important;overscroll-behavior:non
 .fx-win.fx-seite{top:var(--fx-kopf,0px);left:0;right:0;bottom:0;z-index:29;border:0;border-radius:0;box-shadow:none;padding-left:var(--fx-pad,14px);padding-right:var(--fx-pad,14px);animation:fx-fade .15s ease-out}
 .fx-win.fx-seite.fx-out{animation:fx-fade-out .12s ease-in forwards}
 body.fx-sp>header{position:sticky!important;top:0!important}html.fx-lock>body.fx-sp{overflow:visible!important}body.fx-sp>main{visibility:hidden}body.fx-sp>main :is(.fx-seite,[data-fx-up]){visibility:visible}
-:is(.fx-win.fx-seite>.fx-bar,.fx-win.fx-seite>#ms-bar,.sg-kopf){display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;column-gap:10px;row-gap:0;
+:is(.fx-win.fx-seite>.fx-bar,.fx-win.fx-seite>#ms-bar,.sg-kopf){display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;column-gap:10px;row-gap:5px;
   border-bottom:0;cursor:default;touch-action:auto;user-select:auto;-webkit-user-select:auto;min-height:0}
 .fx-win.fx-seite>.fx-bar,.fx-win.fx-seite>#ms-bar{margin:0 calc(-1*var(--fx-pad,14px)) 8px;padding:4px var(--fx-pad,14px) 8px}.sg-kopf{margin:0;padding:0 0 10px;background:none}
 .fx-win.fx-seite .fx-grab{display:none!important}.fx-win.fx-seite .fx-x:not(#_){background:none!important;color:var(--acc)!important;border-radius:0!important}
-:is(.fx-win.fx-seite .fx-x,.sg-kopf .sg-z):focus-visible{outline-offset:-5px!important}
+:is(.fx-win.fx-seite .fx-x,.sg-kopf .sg-z):focus-visible{outline-offset:1px!important;outline-width:2px}
 :is(.fx-win.fx-seite .fx-x,.sg-kopf .sg-z){grid-column:1/-1;grid-row:1;justify-self:start;order:0;width:auto;height:auto;min-width:44px;min-height:44px!important;padding:0 12px 0 0!important;margin:0;
   border:0!important;border-radius:0!important;background:none!important;color:var(--acc)!important;font-size:17px;font-weight:500;line-height:1.2;box-shadow:none;cursor:pointer;text-align:left}
 :is(.fx-win.fx-seite>.fx-bar,.fx-win.fx-seite>#ms-bar,.sg-kopf)>.fx-ic{grid-row:2;grid-column:1;order:0}
@@ -190,7 +190,7 @@ UF_JS = r"""<script>
     up.forEach(el => { const v = el.dataset.fxUp; delete el.dataset.fxUp; if (v === "-") el.style.removeProperty("z-index"); else el.style.setProperty("z-index", v); });
     up = []; base = new Set();
   }
-  const dialog = () => !!document.querySelector(".mwt-ov,.g2m,#gw") || up.some(el => el.isConnected && el.matches(DLG) && seen(el));
+  const dialog = () => !!document.querySelector(".mwt-ov,.g2m,#gw:not([hidden])") || up.some(el => el.isConnected && el.matches(DLG) && seen(el));
   const overlay = t => !!(t && t.closest && t.closest("[data-fx-up]," + OVSEL + ",#g2-bub,#g2-pop,#g2-ov") && !t.closest(".fx-win"));
   function keys(e) {
     if (!cur) return;

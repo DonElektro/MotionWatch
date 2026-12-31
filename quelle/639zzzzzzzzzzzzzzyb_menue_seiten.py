@@ -179,6 +179,9 @@ SG_JS = r"""<script id="sg-js">
     F.push(f); weg2(); pg().scrollTop = 0; try { history.pushState(Object.assign({}, history.state, {t: F.length}), ""); f.p = true; } catch (e) {} text();
   }
   function raus() { const f = F.pop(); if (!f) return; f.d.open = f.war; weg2(); if (f.lv) f.lv.close(); if (pg()) pg().scrollTop = f.y; text(); }
+  // the part drew itself anew (users, devices …): the page takes the new fold in the place of the old one, or goes one step back
+  function frisch() { const f = F[F.length - 1]; if (!f || f.d.isConnected) return; const b = body(), s = x => [x.classList[0] || "", x.dataset.k || "", x.dataset.u || x.id || (x.querySelector(":scope>summary") || {textContent: ""}).textContent.replace(/\s*\(\d+\)\s*$/, "").trim()].join("|"), k = s(f.d);
+    const n = b && Q("details", b).find(x => s(x) === k); if (n) { f.d = n; n.dataset.wkseite = "1"; n.open = true; weg2(); } else { const p = f.p; raus(); if (p && history.state && history.state.t) { skip = 1; history.back(); } } }
   function heim() { if (mo) { mo.disconnect(); mo = null; } while (F.length) { const f = F.pop(); f.d.open = f.war; if (f.lv) f.lv.close(); } weg2(); const p = pg(); if (p) Q(".sg-itx,.sg-i", p).forEach(e => e.remove()); }
   addEventListener("popstate", e => { const s = e.state;
     if (skip) { skip = 0; e.stopImmediatePropagation(); return; }
@@ -217,7 +220,7 @@ SG_JS = r"""<script id="sg-js">
     if (unten) { const g = r.closest("section.mg"), d = g && klappe(g); if (d && ist(d)) zeige(g, wo(r), r); }
     if (!D.body.classList.contains("fx-sp")) return; const L0 = D.getElementById("ms-list"), such = L0 && L0.classList.contains("ms-such");
     dk0 = dk && !/^→/.test(dk) ? dk : ""; voll0 = r.dataset.voll || ""; if (!such) Q(":is(details.ffold,details.wk)[open]", body()).forEach(d => { if (!d.parentElement.matches(".ms-body,.ms-teile")) d.open = false; });
-    text(); if (mo) mo.disconnect(); mo = new MutationObserver(() => { if (!moT) moT = setTimeout(() => { moT = 0; if (mo) text(); }, 150); }); mo.observe(body(), {childList: true, subtree: true});
+    text(); if (mo) mo.disconnect(); mo = new MutationObserver(() => { frisch(); if (!moT) moT = setTimeout(() => { moT = 0; if (mo) text(); }, 150); }); mo.observe(body(), {childList: true, subtree: true});
   }
   // ---- taps -------------------------------------------------------------------------------------------------------------------
   D.addEventListener("click", e => {

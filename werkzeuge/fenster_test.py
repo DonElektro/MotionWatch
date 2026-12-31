@@ -160,8 +160,8 @@ def main():
             pg.go_forward(); pg.wait_for_timeout(700); pruef(SEITE(W()) and W()["title"] == "Updates", "Vorwärts öffnet die Seite wieder"); pg.locator("#ms-back").click(); pg.wait_for_timeout(600)
             setze("mid"); laden("/sim")                          # an own choice stays (no forced switch); from here on the windows: the tab Simulator
             pruef(pg.evaluate("() => MWFX.mode()") == "mid", "eigene Wahl «Mitte» bleibt nach dem Neuladen")
-            T0 = pg.evaluate("() => document.querySelector('#ms-list .mi[data-ms=\"#c-conn\"] b').textContent")
-            zeile("#c-conn"); w = W()
+            T0 = pg.evaluate("() => document.querySelector('#ms-list .mi[data-ms=\"#c-help\"] b').textContent")
+            zeile("#c-help"); w = W()
             pruef(w["win"] and w["cls"] == "fx-mid" and w["dim"] and w["modal"] == "true" and w["role"] == "dialog" and w["list"] and w["hash"].startswith("#s=")
                   and w["title"] == T0 and w["x"] == "✕" and w["lock"], "Simulator → erste Zeile: Fenster «Mitte» über der Liste (%s)" % w)
             pruef(w["focus"] == "ms-back", "Fokus auf ✕ (%s)" % w["focus"])
@@ -172,13 +172,13 @@ def main():
             pg.keyboard.press("Shift+Tab"); pruef(W()["inside"], "Shift+Tab bleibt im Fenster")
             pg.keyboard.press("Escape"); pg.wait_for_timeout(600); w = W()
             pruef(not w["win"] and not w["sub"] and not w["dim"] and not w["hash"] and not w["lock"] and w["x"].startswith("‹"), "Esc schliesst (%s)" % w)
-            pruef(w["focus"] == "#c-conn", "Fokus zurück auf die Zeile (%s)" % w["focus"])
+            pruef(w["focus"] == "#c-help", "Fokus zurück auf die Zeile (%s)" % w["focus"])
             # 2. ✕, background, back / forward
-            zeile("#c-conn"); pg.locator("#ms-back").click(); pg.wait_for_timeout(600)
+            zeile("#c-help"); pg.locator("#ms-back").click(); pg.wait_for_timeout(600)
             pruef(zu() and not W()["hash"], "✕ schliesst")
-            zeile("#c-conn"); pg.mouse.click(4, 420); pg.wait_for_timeout(600)
+            zeile("#c-help"); pg.mouse.click(4, 420); pg.wait_for_timeout(600)
             pruef(zu(), "Tipp auf den Hintergrund schliesst")
-            zeile("#c-conn"); pg.go_back(); pg.wait_for_timeout(700)
+            zeile("#c-help"); pg.go_back(); pg.wait_for_timeout(700)
             pruef(zu() and pg.evaluate("() => location.pathname") == "/sim", "Zurück des Browsers schliesst (bleibt auf Simulator)")
             pg.go_forward(); pg.wait_for_timeout(700)
             pruef(W()["win"] and W()["title"] == T0, "Vorwärts öffnet das Fenster wieder")
@@ -192,15 +192,15 @@ def main():
                     pg.mouse.move(x0 + dx * i / 8, y0 + dy * i / 8); pg.wait_for_timeout(16)
                 pg.mouse.up(); pg.wait_for_timeout(700)
             # 3. swipe
-            zeile("#c-conn"); zieh(0, 220)
+            zeile("#c-help"); zieh(0, 220)
             pruef(zu(), "«Mitte»: Titel nach unten ziehen schliesst")
-            setze("bottom"); zeile("#c-conn"); pruef(W()["cls"] == "fx-bottom", "«Von unten» gewählt")
+            setze("bottom"); zeile("#c-help"); pruef(W()["cls"] == "fx-bottom", "«Von unten» gewählt")
             bild(pg, "einstellungen_von_unten")
             b = pg.locator("#ms-page .ms-body").bounding_box()
             zieh(0, 200, at=(b["x"] + 40, b["y"] + 60)); pruef(W()["win"], "«Von unten»: im Inhalt ziehen schliesst nicht")
             zieh(0, 30); pruef(W()["win"], "«Von unten»: kurz ziehen = federt zurück")
             zieh(0, 220); pruef(zu(), "«Von unten»: Titelzeile nach unten ziehen schliesst")
-            setze("side"); zeile("#c-conn"); pruef(W()["cls"] == "fx-side", "«Von der Seite» gewählt")
+            setze("side"); zeile("#c-help"); pruef(W()["cls"] == "fx-side", "«Von der Seite» gewählt")
             bild(pg, "einstellungen_von_der_seite")
             zieh(0, 220); pruef(W()["win"], "«Von der Seite»: nach unten ziehen schliesst nicht")
             zieh(200, 0); pruef(zu(), "«Von der Seite»: nach rechts ziehen schliesst")
@@ -228,7 +228,7 @@ def main():
                   o.innerHTML = '<div class="card"><input id="t-in" type="password"><button id="t-save" type="button">Speichern</button></div>';
                   o.querySelector('#t-save').onclick = () => { window.__saved = (window.__saved || 0) + 1; o.remove(); };
                   o.addEventListener('keydown', e => { if (e.key === 'Escape') o.remove(); }); document.body.appendChild(o); o.querySelector('#t-in').focus(); };
-                document.querySelector('#ms-page #secpanel').prepend(b); }""")
+                (document.querySelector('#ms-page .sg-on') || document.querySelector('#ms-page #secpanel')).append(b); }""")
             pg.locator("#t-open").click(); pg.wait_for_timeout(400)
             d = pg.evaluate("""() => { const o = document.getElementById('t-ov'), w = document.getElementById('ms-page'), b = document.getElementById('t-save'), r = b.getBoundingClientRect();
                 const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
@@ -241,7 +241,9 @@ def main():
             pruef(W()["win"] and not pg.evaluate("() => !!document.getElementById('t-ov')"), "Esc schliesst den Dialog, nicht das Fenster darunter")
             pg.locator("#t-open").click(); pg.wait_for_timeout(400); pg.locator("#t-save").click(); pg.wait_for_timeout(300)
             pruef(pg.evaluate("() => window.__saved") == 1 and W()["win"], "Tipp auf «Speichern» im Dialog kommt an")
-            pg.locator("#ms-back").click(); pg.wait_for_timeout(700)
+            pg.locator("#ms-back").click(); pg.wait_for_timeout(500)                 # («Web-Passwort» is a page of its own: two steps back)
+            if W()["win"]:
+                pg.locator("#ms-back").click(); pg.wait_for_timeout(700)
             z = pg.evaluate("() => { const o = document.getElementById('toast'); return o ? o.style.zIndex : ''; }")
             pruef(not W()["win"] and z == "", "Fenster zu, gehobene Ebenen wieder wie vorher (%r)" % z)
             # 5. the choice
@@ -259,7 +261,7 @@ def main():
             st = pg.evaluate("() => document.querySelector('#ms-list .mi[data-ms=\"#fx-card\"] .ms-st').textContent")
             pruef(st == "Von unten" and pg.evaluate("() => MWFX.mode()") == "bottom", "nach dem Neuladen: «Von unten» (%s)" % st)
             pruef('"mw-sheet"' in get("/settings"), "pro Gerät: mw-sheet in der Liste der Geräte-Schlüssel (wird nicht auf den Pi kopiert)")
-            laden("/sim"); setze("full"); zeile("#c-conn"); w = W()
+            laden("/sim"); setze("full"); zeile("#c-help"); w = W()
             pruef(w["win"] and w["cls"] == "fx-full" and w["sub"] and w["x"] == "✕", "«Ganze Seite»: das Fenster über den ganzen Bildschirm wie das Radio (%s)" % w)
             pg.locator("#ms-back").click(); pg.wait_for_timeout(600)
             pruef(zu(), "«Ganze Seite»: ✕ schliesst")
@@ -374,7 +376,7 @@ def main():
             pg.on("pageerror", lambda e: jsf.append(str(e)[:300]))
             laden("/sim")
             setze("mid")                                             # 4.66.0: «Ganze Seite» by default - the PC window width is the one of «Mitte»
-            zeile("#c-conn")
+            zeile("#c-help")
             r = pg.evaluate("() => { const r = document.getElementById('ms-page').getBoundingClientRect(); return [r.width, getComputedStyle(document.getElementById('ms-page')).animationName]; }")
             pruef(W()["win"] and r[0] <= 762 and r[1] in ("none", ""), "PC: Fenster höchstens 760 px breit, ohne Bewegung (%s)" % r)
             bild(pg, "pc_einstellungen_mitte")
