@@ -1,16 +1,16 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 10803 (Stellen: 15372)
-Übersetzt: en 10794, fr 10794, it 10794, rm 10794
-Unsicher markiert: 1496
+Texte gesamt: 10808 (Stellen: 15382)
+Übersetzt: en 10808, fr 10808, it 10808, rm 10808
+Unsicher markiert: 1501
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 625 Stellen
 Nicht mehr im Code (noch in texte.json): 616
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 255 Stellen in roboter_symbole.gd 184, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, bergtal_stil_flora.gd 1, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, schlucht_optik.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 44177, schlüssel 33946, keine Wörter 22465, index 15566, technisch 6273, doc 4901, einheit 450, log 263, html 255, englisch 156, stringname 154, pfad 134, klasse 70, shader 20
+Übersprungen (Grund: Anzahl): kennung 44209, schlüssel 33968, keine Wörter 22512, index 15581, technisch 6279, doc 4916, einheit 450, log 263, html 255, englisch 157, stringname 154, pfad 134, klasse 70, shader 20
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
-  main_einstellungen.gd    448    32
+  main_einstellungen.gd    449    32
   bergtal_abenteuer.gd     285     7
   gamewiz.gd               254    15
   kit_k6_daten.gd          253     0
@@ -19,7 +19,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   main.gd                  216    11
   game.gd                  211    32
   bergtal_abenteuer_daten.gd   197     0
-  roboter_labor.gd         193     1
+  roboter_labor.gd         192     1
   bergtal.gd               190     5
   bergtal_horror.gd        160     3
   kit_k7_daten.gd          155     0
@@ -94,12 +94,12 @@ Pro Datei (Texte / davon dynamische Stellen):
   maggie_zwei_team.gd       46     0
   mwpc.gd                   46    12
   horror_raetsel.gd         45     0
-  roboter_menue.gd          45     0
   gamerules.gd              45     4
   symbole.gd                44     1
   spiel_optionen.gd         44    12
   hp_kiosk.gd               44     7
   trailer_buehne.gd         44     0
+  roboter_menue.gd          44     0
   ferienpark_leben.gd       43     2
   geo.gd                    43     9
   testkanal.gd              43     0
@@ -126,6 +126,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_unterlagen.gd    37     2
   gamemore.gd               36     1
   maggie_vorfuehrung.gd     35     7
+  spacemouse_spiel.gd       35     0
   erkunden_hund.gd          35     2
   tour.gd                   34     1
   erkunden_touren.gd        34     1
@@ -144,7 +145,6 @@ Pro Datei (Texte / davon dynamische Stellen):
   gamemission.gd            29     0
   main_status.gd            28    12
   power.gd                  28    10
-  spacemouse_spiel.gd       27     0
   devtool_spieltest.gd      27     0
   inhalte.gd                26    13
   roboter_fahrzeug_modell.gd    26     0
@@ -1621,6 +1621,7 @@ Unsicher:
   'Head camera (NoIR)': Kameraname an MoveEye (/info) – nicht umhüllen
   'Wohnwagen-Tür': Sensorname an MoveEye (/info) – nicht umhüllen
   'Gas Wohnwagen': Sensorname an MoveEye (/info) – nicht umhüllen
+  'Lenken als Figur (links weich, rechts direkt)': rm: 31.12.2026 (Korrekturlesen)
   'Lockvogel erlaubt (lockt die Kamera weg, Teampunkte)': rm: Lockvogel
   'Pflanzen im Spiel': rm: Nr. sim-37 (Korrekturlesen)
   'Stimmen: Piper (MIT) mit den Stimmen «Thorsten» (Thorsten-Voice, CC0) und «Kerstin» (CC0)': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
@@ -1774,6 +1775,10 @@ Unsicher:
   "'# MoveEye: SpaceMouse Pro, vom Simulator eingerichtet. Entfernen: diese Datei loeschen.'": technisch – nicht umhüllen
   'set -eu': technisch – nicht umhüllen
   "printf '%s\\n' ": technisch – nicht umhüllen
+  'Rennen aus': rm: 31.12.2026 (Korrekturlesen)
+  'Rennen ein': rm: 31.12.2026 (Korrekturlesen)
+  'Kristall': rm: 31.12.2026 (Korrekturlesen)
+  'Gehen, lenken': rm: 31.12.2026 (Korrekturlesen)
   'kein JSON': rm: Testkanal 21.11.2026 (Korrekturlesen)
   'falscher Kanal': rm: Testkanal 21.11.2026 (Korrekturlesen)
   'Commit fehlt': rm: Testkanal 21.11.2026 (Korrekturlesen)
@@ -1927,15 +1932,15 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   gamewiz.gd:1307  ' Regeln (%d)'
   spacemouse.gd:44  'aus'
   spacemouse.gd:180  'aus'
-  spacemouse.gd:548  'aus'
-  spacemouse.gd:555  'SpaceMouse: '
-  spacemouse.gd:559  'SpaceMouse: '
-  spacemouse.gd:697  'aus'
-  spacemouse.gd:866  'ja'
-  spacemouse.gd:866  'nein'
-  spacemouse.gd:870  'ja'
-  spacemouse.gd:870  'keine'
-  spacemouse.gd:870  'nein'
+  spacemouse.gd:553  'aus'
+  spacemouse.gd:560  'SpaceMouse: '
+  spacemouse.gd:564  'SpaceMouse: '
+  spacemouse.gd:702  'aus'
+  spacemouse.gd:872  'ja'
+  spacemouse.gd:872  'nein'
+  spacemouse.gd:876  'ja'
+  spacemouse.gd:876  'keine'
+  spacemouse.gd:876  'nein'
   web_moveeye.gd:24  'aus'
   web_moveeye.gd:88  'aus'
   web_moveeye.gd:88  'nein'
@@ -2022,51 +2027,51 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   kids.gd:393  ' Du hast jetzt %d Sterne.'
   kopf.gd:141  'an'
   kopf.gd:141  'aus'
-  main_einstellungen.gd:421  'heute'
-  main_einstellungen.gd:430  'an'
-  main_einstellungen.gd:430  'an'
-  main_einstellungen.gd:430  'aus'
-  main_einstellungen.gd:430  'aus'
-  main_einstellungen.gd:433  'an'
-  main_einstellungen.gd:433  'aus'
+  main_einstellungen.gd:422  'heute'
+  main_einstellungen.gd:431  'an'
+  main_einstellungen.gd:431  'an'
+  main_einstellungen.gd:431  'aus'
+  main_einstellungen.gd:431  'aus'
   main_einstellungen.gd:434  'an'
   main_einstellungen.gd:434  'aus'
-  main_einstellungen.gd:452  'an'
-  main_einstellungen.gd:452  'aus'
-  main_einstellungen.gd:537  'keine'
-  main_einstellungen.gd:563  'Wächter an MoveEye: '
-  main_einstellungen.gd:595  'aus'
-  main_einstellungen.gd:595  'immer'
-  main_einstellungen.gd:596  'Aus'
-  main_einstellungen.gd:596  'Immer'
+  main_einstellungen.gd:435  'an'
+  main_einstellungen.gd:435  'aus'
+  main_einstellungen.gd:453  'an'
+  main_einstellungen.gd:453  'aus'
+  main_einstellungen.gd:538  'keine'
+  main_einstellungen.gd:564  'Wächter an MoveEye: '
   main_einstellungen.gd:596  'aus'
   main_einstellungen.gd:596  'immer'
-  main_einstellungen.gd:647  'immer'
-  main_einstellungen.gd:649  'aus'
-  main_einstellungen.gd:656  'aus'
-  main_einstellungen.gd:656  'aus'
-  main_einstellungen.gd:657  'immer'
-  main_einstellungen.gd:662  'aus'
-  main_einstellungen.gd:666  'aus'
-  main_einstellungen.gd:666  'aus'
-  main_einstellungen.gd:673  'ohne'
-  main_einstellungen.gd:675  'ohne'
-  main_einstellungen.gd:692  'aus'
-  main_einstellungen.gd:696  'aus'
-  main_einstellungen.gd:891  'Karte öffnen: '
-  mehr.gd:270  ' · Leistung: %d Bilder/s, Lite %s'
-  mehr.gd:270  'an'
-  mehr.gd:270  'aus'
-  mehr.gd:334  'Hell / Dunkel / Rotlicht: '
-  mehr.gd:681  'aus'
-  mehr.gd:681  'ein'
-  mehr.gd:683  ' · Tunnel %s:%d (%s)'
-  mehr.gd:684  ' · Update: '
-  mehr.gd:686  ' · virtuelle Maschine'
-  mehr.gd:690  'Simulator '
-  mehr.gd:690  'frei %s von %s · '
-  mehr.gd:691  ' (zuletzt %s)'
-  mehr.gd:691  'nicht verbunden'
+  main_einstellungen.gd:597  'Aus'
+  main_einstellungen.gd:597  'Immer'
+  main_einstellungen.gd:597  'aus'
+  main_einstellungen.gd:597  'immer'
+  main_einstellungen.gd:648  'immer'
+  main_einstellungen.gd:650  'aus'
+  main_einstellungen.gd:657  'aus'
+  main_einstellungen.gd:657  'aus'
+  main_einstellungen.gd:658  'immer'
+  main_einstellungen.gd:663  'aus'
+  main_einstellungen.gd:667  'aus'
+  main_einstellungen.gd:667  'aus'
+  main_einstellungen.gd:674  'ohne'
+  main_einstellungen.gd:676  'ohne'
+  main_einstellungen.gd:693  'aus'
+  main_einstellungen.gd:697  'aus'
+  main_einstellungen.gd:892  'Karte öffnen: '
+  mehr.gd:271  ' · Leistung: %d Bilder/s, Lite %s'
+  mehr.gd:271  'an'
+  mehr.gd:271  'aus'
+  mehr.gd:335  'Hell / Dunkel / Rotlicht: '
+  mehr.gd:682  'aus'
+  mehr.gd:682  'ein'
+  mehr.gd:684  ' · Tunnel %s:%d (%s)'
+  mehr.gd:685  ' · Update: '
+  mehr.gd:687  ' · virtuelle Maschine'
+  mehr.gd:691  'Simulator '
+  mehr.gd:691  'frei %s von %s · '
+  mehr.gd:692  ' (zuletzt %s)'
+  mehr.gd:692  'nicht verbunden'
   schnittstelle.gd:69  'Schnittstelle: '
   schnittstelle.gd:113  ' · Schutz '
   schnittstelle.gd:113  'an'
@@ -2229,7 +2234,7 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   explore.gd:1121  'W A S D / Pfeile fahren · Shift schnell · V Ansicht · Bild ↑↓ Höhe der Kamera · C Beobachter · J Mitspieler · Esc'
   fahrzeuge.gd:90  'nie'
   jahreszeiten.gd:54  'nie'
-  roboter_labor.gd:1780  'nie'
+  roboter_labor.gd:1784  'nie'
   feedback.gd:539  ' · TESTMODUS: geht nur an '
   feedback.gd:555  '\nLetzter Fehler · %s: %s'
   feedback.gd:592  '\n\nPaket: %s (%s) · Preis auf Anfrage'
@@ -2333,9 +2338,9 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   handy.gd:660  '● MoveEye · '
   headpad.gd:117  '\nAuslöser: Bildmitte (Kreis) auf einen Spieler, dann der runde Knopf im Bild oder R2 am Controller.'
   headpad.gd:119  '\nController: '
-  toolbar.gd:189  '\nController: '
-  toolbar.gd:459  'Ansicht: '
-  toolbar.gd:461  'Patrouille: '
+  toolbar.gd:190  '\nController: '
+  toolbar.gd:460  'Ansicht: '
+  toolbar.gd:462  'Patrouille: '
   home_editor.gd:103  ' – Anfang'
   home_editor.gd:103  ' – Ende'
   home_editor.gd:103  '. Rechtsklick auf ein Ding = weg. Nochmals drücken = nichts setzen.'

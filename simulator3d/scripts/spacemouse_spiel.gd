@@ -9,7 +9,10 @@ extends RefCounted
 ##   * Zeiger: Wo man auf eine Stelle klicken oder zeichnen muss (ZEIGER_FENSTER, Patrouille, Rätselkarte), bewegt die Kappe einen Zeiger:
 ##     schieben = Zeiger, FIT = Klick (halten = ziehen), hochziehen / runterdrücken = Mausrad, ESC = Fenster zu.
 ##   * Als Figur in «Frei erkunden» (Nr. sim-57): schieben = gehen (über spacemouse.gd fahren(), der normale Controller hat dort andere Sticks),
-##     drehen = umschauen, FIT = springen, 1 = Aktion, 4 = Camp, ESC = Erkunden beenden. Camp aufstellen: FIT = hier, 1 / 2 = drehen, ESC = nein.
+##     FIT = Ansicht hinter die Figur, ESC = Erkunden beenden. Camp aufstellen: FIT = hier, 1 / 2 = drehen, ESC = nein.
+##   * Als Figur, auch in den Geschichten (rolle(), Nr. sim-76): 1 = Rennen ein / aus, 2 = Ducken, 3 = Aktion (lang: Camp), 4 = Springen. Beim Grossvater
+##     1 lang = Foto, 2 lang = Maggie; bei Maggie 2 = in den Kristall schauen (dort gibt es kein Ducken und kein Springen).
+##     Gehen und Drehen gehen gleichzeitig: Beim Laufen lenkt das Drehen (lenken(), main.sm_lenken), im Stehen schaut man um.
 ##   * Geschichten (Nr. sim-66): ESC = zurück; gibt es nichts, wohin es zurückgeht, die Pause.
 ##   * Rundgang: FIT oder nach rechts = weiter, nach links = zurück, ESC = später.
 ##   * ROT kurz = R3, lang = L3.
@@ -43,6 +46,110 @@ var teil := ""                           # schieben | drehen
 var _menue := false                      # das Menü nur wegen eines grossen Fensters geöffnet: es geht mit dem Fenster wieder zu
 var _kn := {}                            # Knopf -> gedrückt
 var _ax := {}                            # Achse -> Wert
+
+
+var _renn := false                       # als Figur: 1 hat das Rennen eingeschaltet, es endet beim Anhalten
+var _still := 0.0
+var _tipp := {}                          # Knopf -> kurz gedrückt bis
+
+
+func rolle() -> String:
+	"""ist man gerade selbst als Figur unterwegs, ohne Karte, Menü und Pause? frei (Frei erkunden) | kit (Grossvater) | maggie | «»"""
+	if not aktiv() or main.padmap.menu or _pause_da() or zeiger_noetig() or _camp() == "vorschau" or _rundgang() or not antworten().is_empty():
+		return ""
+	if figur() != null:
+		return "" if _rucksack() else "frei"
+	return geschichte() if _pause_frei() else ""
+
+
+func rennt() -> bool:
+	return _renn
+
+
+func mit_lang() -> Array:
+	"""welche der Tasten 1 bis 4 haben gerade auch «lang»? (sie wirken erst beim Loslassen)"""
+	match rolle():
+		"kit":
+			return ["1", "2"]
+		"frei":
+			return ["3"] if _camp() == "knopf" else []
+	return []
+
+
+func rolle_text(n: String) -> String:
+	var r := rolle()
+	if r == "" or not n in ["1", "2", "3", "4"]:
+		return ""
+	match n:
+		"1":
+			return T.t("Rennen aus") if _renn else T.t("Rennen ein")
+		"2":
+			return T.t("Kristall") if r == "maggie" else T.t("Ducken")
+		"3":
+			return T.t("Aktion")
+	return "–" if r == "maggie" else T.t("Springen")
+
+
+func rolle_lang(n: String) -> String:
+	return {"1": T.t("Foto"), "2": "Maggie", "3": T.t("Camp")}[n] if n in mit_lang() else ""
+
+
+func rolle_taste(n: String, lang: bool) -> void:
+	"""1 bis 4 als Figur; das Springen in den Geschichten hält tick() so lange wie die Taste (weiter springen)"""
+	var r := rolle()
+	if n == "1" and not lang:
+		_renn = not _renn
+		_still = 0.0
+	elif r == "frei":
+		match n:
+			"2":
+				figur().tasten.aktion("haltung", "pad")
+			"3":
+				if lang:
+					figur().camp.menu(true)
+				else:
+					figur().tasten.aktion("klettern", "pad")
+			"4":
+				figur().tasten.aktion("sprung", "pad")
+	elif r == "kit":
+		match n:
+			"1":
+				main.kit._foto_wunsch = true
+			"2":
+				if lang:
+					main.kit._wechsel_wunsch = true
+				else:
+					tippe(JOY_BUTTON_DPAD_DOWN)
+			"3":
+				tippe(JOY_BUTTON_X)
+	elif r == "maggie":
+		match n:
+			"2":
+				tippe(JOY_BUTTON_Y)
+			"3":
+				tippe(JOY_BUTTON_X)
+
+
+static func lenken(d: float, v: float, direkt: float) -> float:
+	"""beim Laufen: d = wie stark die Kappe gedreht ist (−1 … 1), v = Tempo in m/s, direkt 0 … 1 -> so stark dreht die Richtung (−1 … 1).
+	Weich: grössere Totzone, weniger Wirkung. Je schneller, desto weiter die Kurve."""
+	var tot := lerpf(0.25, 0.08, direkt)
+	var x := clampf((absf(d) - tot) / (1.0 - tot), 0.0, 1.0)
+	return signf(d) * pow(x, lerpf(1.6, 1.0, direkt)) * lerpf(0.45, 1.0, direkt) / (1.0 + maxf(v, 0.0) / 8.0)
+
+
+func tempo() -> float:
+	"""m/s der Figur"""
+	match rolle():
+		"frei":
+			return figur().speed_now()
+		"kit":
+			var f = main.kit.get("figur")
+			return float(f.a.cur_speed) if f != null and f.ok() else 0.0
+		"maggie":
+			var a = main.maggie.spieler()
+			return float(a.cur_speed) if a != null else 0.0
+	return 0.0
 
 
 func aktiv() -> bool:
@@ -122,10 +229,11 @@ func text(taste: String) -> String:
 		return {"FIT": T.t("Klicken, ziehen"), "ESC": T.t("Zurück")}.get(taste, "–")
 	if taste in ["1", "2", "3", "4"] and not antworten().is_empty():
 		return T.t("Antwort %s", [taste])
+	var rt := rolle_text(taste)
+	if rt != "":
+		return rt + ("\n" + T.t("lang: %s", [rolle_lang(taste)]) if rolle_lang(taste) != "" else "")
 	if figur() != null and not _rucksack() and not main.padmap.menu and not _pause_da():
-		var t: String = {"MENU": T.t("Menü"), "FIT": T.t("Springen"), "1": T.t("Aktion"), "ESC": T.t("Pause") if main.gamen != null and main.gamen.an() else T.t("Beenden")}.get(taste, "")
-		if taste == "4" and _camp() == "knopf":
-			t = T.t("Camp")
+		var t: String = {"MENU": T.t("Menü"), "FIT": T.t("Ansicht zurück"), "ESC": T.t("Pause") if main.gamen != null and main.gamen.an() else T.t("Beenden")}.get(taste, "")
 		if t != "":
 			return t
 	if taste == "ESC" and _pause_frei():
@@ -137,6 +245,8 @@ func text(taste: String) -> String:
 func stick_name() -> String:
 	if zeiger_noetig():
 		return T.t("Zeiger")
+	if rolle() != "":
+		return T.t("Umschauen") if teil == "drehen" else T.t("Gehen, lenken")
 	return T.t("Umschauen") if teil == "drehen" else T.t("Gehen, wählen")
 
 
@@ -299,15 +409,11 @@ func gedrueckt(n: String) -> void:
 			"ESC":
 				c.vorschau_ende()
 		return
-	if figur() != null and not _rucksack() and not main.padmap.menu and not _pause_da() and (n in ["FIT", "1", "ESC"] or (n == "4" and _camp() == "knopf")):
+	if figur() != null and not _rucksack() and not main.padmap.menu and not _pause_da() and n in ["FIT", "ESC"]:
 		sm._fertig[n] = true
 		match n:
 			"FIT":
-				figur().tasten.aktion("sprung", "pad")
-			"1":
-				figur().tasten.aktion("klettern", "pad")
-			"4":
-				figur().camp.menu(true)
+				sm.zurueck()
 			"ESC":
 				if (main.ein_fenster == null or not main.ein_fenster.zu_oben()) and not main.padmap.erkunden_pause():
 					main.padmap.do_sim("exit")
@@ -325,6 +431,10 @@ func gedrueckt(n: String) -> void:
 	if a.size() >= int(n):
 		sm._fertig[n] = true                                  # diese Taste ist verbraucht, nicht auch noch X, Y …
 		(a[int(n) - 1] as Button).pressed.emit()
+	elif rolle() != "" and not n in mit_lang():
+		if n != "4" or rolle() != "kit":                               # (dort hält tick() den Sprung)
+			sm._fertig[n] = true
+		rolle_taste(n, false)
 
 
 func _taste(k: int) -> void:
@@ -338,7 +448,7 @@ func _taste(k: int) -> void:
 
 func gehen() -> Vector2:
 	"""als Figur: (vorwärts, rechts) für rover_pad.gd"""
-	if not aktiv() or teil != "schieben" or figur() == null or _rucksack() or main.padmap.menu or _pause_da() or zeiger_noetig():
+	if teil != "schieben" or rolle() != "frei":
 		return Vector2.ZERO
 	var a: Dictionary = sm.achsen("ansicht")
 	return Vector2(a["vor"], a["rechts"]).limit_length(1.0)
@@ -360,6 +470,7 @@ func tippe(b: int) -> void:
 	"""einen Knopf kurz drücken"""
 	if not an:
 		_da(true)
+	_tipp[b] = sm.uhr() + 0.1                                       # (tick() liesse ihn sonst gleich wieder los)
 	_knopf(b, true)
 	await main.get_tree().create_timer(0.1).timeout
 	_knopf(b, false)
@@ -384,8 +495,14 @@ func tick(dt: float) -> void:
 	var a: Dictionary = sm.achsen("ansicht")
 	var s := Vector2(a["rechts"], -a["vor"]).limit_length(1.0)
 	var d := Vector2(-a["links"], -a["auf"]).limit_length(1.0)
+	var ro := rolle()
+	_still = 0.0 if s != Vector2.ZERO and ro != "" else _still + dt
+	if _still > 0.6:                                              # angehalten: das Rennen ist wieder aus
+		_renn = false
 	if s == Vector2.ZERO and d == Vector2.ZERO:
 		teil = ""
+	elif ro != "" and s.length() > (0.05 if teil == "schieben" else 0.35):
+		teil = "schieben"                                          # als Figur unterwegs: das Drehen lenkt nur, sie bleibt nicht stehen (Nr. sim-76)
 	elif teil == "" or (teil == "schieben" and d.length() > s.length() * WECHSEL) or (teil == "drehen" and s.length() > d.length() * WECHSEL):
 		teil = "drehen" if d.length() > s.length() else "schieben"
 	if not an:
@@ -404,6 +521,8 @@ func tick(dt: float) -> void:
 				_kreuz[e[0]] = e[1]
 		elif teil == "drehen":
 			_umschauen(a, dt)
+		elif teil == "schieben":
+			main.explore.orbit += lenken(a["links"], tempo(), float(main.sm_lenken)) * 2.2 * dt
 		s = Vector2.ZERO
 		d = Vector2.ZERO
 	else:
@@ -411,15 +530,19 @@ func tick(dt: float) -> void:
 	if teil != "schieben":
 		s = Vector2.ZERO
 	if teil != "drehen":
-		d = Vector2.ZERO
+		d = Vector2(lenken(d.x, tempo(), float(main.sm_lenken)), 0.0) if teil == "schieben" and ro in ["kit", "maggie"] else Vector2.ZERO
+	if ro == "kit" and s != Vector2.ZERO:                           # ganz aussen rennt der Grossvater: nur mit 1
+		s = s.normalized() if _renn else s.limit_length(0.94)
 	_achse(JOY_AXIS_LEFT_X, s.x)
 	_achse(JOY_AXIS_LEFT_Y, s.y)
 	_achse(JOY_AXIS_RIGHT_X, d.x)
 	_achse(JOY_AXIS_RIGHT_Y, d.y)
 	for n in KNOPF:
-		_knopf(KNOPF[n], (sm.haelt(n) and not sm._fertig.has(n)) or bool(_kreuz.get(n, false)))
+		if ro != "" and n in ["1", "2"]:
+			continue                                                 # rolle_taste()
+		_knopf(KNOPF[n], float(_tipp.get(KNOPF[n], 0.0)) > sm.uhr() or (sm.haelt(n) and not sm._fertig.has(n)) or bool(_kreuz.get(n, false)) or (n == "FIT" and ro == "kit" and sm.haelt("4") and not sm._fertig.has("4")))
 	for n in ZUG:
-		_achse(ZUG[n], 1.0 if sm.haelt(n) and not sm._fertig.has(n) else 0.0)
+		_achse(ZUG[n], (1.0 if sm.haelt(n) and not sm._fertig.has(n) else 0.0) if ro == "" else (1.0 if ro == "maggie" and n == "4" and _renn else 0.0))
 
 
 func _da(ja: bool) -> void:
@@ -431,6 +554,7 @@ func _da(ja: bool) -> void:
 			main.padmap.set_menu(true)                           # ein grosses Fenster ist offen: gleich darin wählen, ohne zuerst Start zu drücken
 		return
 	teil = ""
+	_renn = false
 	_kreuz = {}
 	for k in _kn.keys():
 		_knopf(k, false)

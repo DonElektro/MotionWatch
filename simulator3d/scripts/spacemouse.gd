@@ -377,7 +377,7 @@ func haelt(n: String) -> bool:
 func _wartet(n: String) -> bool:
 	"""wirkt diese Taste erst beim Loslassen? (sie hat auch «lang» oder ist zum Halten da)"""
 	if spiel.aktiv():
-		return n in ["MENU", "ROT"]
+		return n in ["MENU", "ROT"] or n in spiel.mit_lang()
 	return n in HALTE or n == "MENU" or (bel.hat_lang(belegung(), n) and not bel.funktion(belegung(), n) in Belegung.HALTEN)
 
 
@@ -404,6 +404,9 @@ func _los(n: String, s: float) -> void:
 			wechseln()
 	elif n == "ROT" and spiel.aktiv():
 		spiel.tippe(JOY_BUTTON_RIGHT_STICK)
+	elif spiel.aktiv():
+		if n in spiel.mit_lang():
+			spiel.rolle_taste(n, false)
 	elif _wartet(n) and frei() and (s < KURZ_S or not n in HALTE):
 		bel.tun(bel.funktion(belegung(), n))
 
@@ -413,7 +416,7 @@ func _gehalten(dt: float) -> void:
 	for n in _seit.keys():
 		if _fertig.has(n):
 			continue
-		if spiel.aktiv() and not n in ["MENU", "ROT"]:
+		if spiel.aktiv() and not _wartet(n):
 			continue                                      # spacemouse_spiel.gd liest die gehaltenen Tasten selbst
 		if n in HALTE:
 			if _bewegt_t > float(_seit[n]):
@@ -427,8 +430,10 @@ func _gehalten(dt: float) -> void:
 				main.sm_bild_an = not main.sm_bild_an
 				main._settings_dirty = true
 				zeigen(T.t("Bild der SpaceMouse ein") if main.sm_bild_an else T.t("Bild der SpaceMouse aus"), 2.0)
-			elif spiel.aktiv():
+			elif spiel.aktiv() and n == "ROT":
 				spiel.tippe(JOY_BUTTON_LEFT_STICK)              # ROT lang
+			elif spiel.aktiv():
+				spiel.rolle_taste(n, true)
 			elif frei():
 				bel.tun(bel.funktion(belegung(), n + "_lang"))
 

@@ -4,18 +4,20 @@ extends RefCounted
 ##   * Platz = Name der Taste, «F_lang» / «R_lang» = lange gedrückt. MENU (wechseln, lang: Bild ein / aus) und ESC (Stopp) sind fest.
 ##   * ALT, CTRL, SHIFT: kurz = ihr Platz hier, halten und die Kappe bewegen = Kopf / Fahren / Körper (spacemouse.gd stick()).
 ##   * Eigenes steht in main.sm_tasten {Belegung: {Platz: Funktion}}, nur was vom Standard abweicht («» = nichts).
+##   * Gruppen (Nr. sim-76): 1 und 2 = Bewegung, 3 und 4 = Können, rechter Block = Ansicht, linker Block = Umschalten, ESC = Stopp. Seltenes liegt
+##     auf langem Drücken (1 neu aufstellen, 2 vorherige Gangart, 4 Grösse). Als Spielfigur: spacemouse_spiel.gd rolle().
 ## Test: werkzeuge/spacemouse_test.gd.
 
 const T = preload("res://scripts/i18n.gd")
 const BELEGUNGEN := [["ansicht", "Ansicht"], ["laufroboter", "Laufroboter"], ["fahrzeug", "Fahrzeug"]]
-const PLAETZE := ["1", "1_lang", "2", "2_lang", "3", "4", "4_lang", "T", "F", "F_lang", "R", "R_lang", "ROLL", "ROT", "FIT", "ALT", "CTRL", "SHIFT"]
+const PLAETZE := ["1", "1_lang", "2", "2_lang", "3", "3_lang", "4", "4_lang", "T", "F", "F_lang", "R", "R_lang", "ROLL", "ROT", "FIT", "ALT", "CTRL", "SHIFT"]
 const STANDARD := {
 	"ansicht": {"FIT": "zurueck", "T": "oben", "F": "vorne", "F_lang": "hinten", "R": "rechts", "R_lang": "links", "ROLL": "drehen90", "ROT": "sperre",
 		"1": "licht", "2": "ir", "3": "foto", "4": "folgen", "ALT": "wechsel"},
 	"laufroboter": {"FIT": "zurueck", "T": "oben", "F": "frei", "R": "seite", "ROLL": "robokamera", "ROT": "sperre",
-		"1": "power", "1_lang": "gehen", "2": "spezial", "2_lang": "gang", "3": "koerper", "4": "groesse", "4_lang": "neu", "ALT": "pause"},
+		"1": "gehen", "1_lang": "neu", "2": "gang", "2_lang": "gang_zurueck", "3": "spezial", "4": "power", "4_lang": "groesse", "ALT": "pause"},
 	"fahrzeug": {"FIT": "zurueck", "T": "oben", "F": "frei", "R": "seite", "ROLL": "robokamera", "ROT": "sperre",
-		"1": "power", "1_lang": "gang", "2": "tempo_hoch", "3": "tempo_tief", "4": "groesse", "4_lang": "neu", "ALT": "pause", "CTRL": "spezial", "SHIFT": "turbo"}}
+		"1": "tempo_tief", "1_lang": "neu", "2": "tempo_hoch", "2_lang": "gang_zurueck", "3": "gang", "4": "power", "4_lang": "groesse", "ALT": "pause", "CTRL": "spezial", "SHIFT": "turbo"}}
 # [Kennung, Name] je Belegung, in der Reihenfolge der Liste im Fenster
 const FUNKTIONEN := {
 	"ansicht": [["zurueck", "Ansicht zurück"], ["oben", "Von oben"], ["vorne", "Von vorne"], ["hinten", "Von hinten"], ["rechts", "Von rechts"], ["links", "Von links"],

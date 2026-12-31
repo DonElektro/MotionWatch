@@ -25684,6 +25684,13 @@
   "it": "Camminata sì / no",
   "rm": "Ir en / ora"
  },
+ "Gehen, lenken": {
+  "en": "Walk, steer",
+  "fr": "Marcher, diriger",
+  "it": "Camminare, sterzare",
+  "rm": "Ir, manar",
+  "?": "rm: 31.12.2026 (Korrekturlesen)"
+ },
  "Gehen, wählen": {
   "en": "Walk, select",
   "fr": "Marcher, choisir",
@@ -36186,6 +36193,13 @@
   "it": "si avvicina strisciando, porta via la borsa frigo chinato",
   "rm": "sa rampa natiers, porta davent la chascha da fraid sbassà"
  },
+ "Kristall": {
+  "en": "Crystal",
+  "fr": "Cristal",
+  "it": "Cristallo",
+  "rm": "Cristal",
+  "?": "rm: 31.12.2026 (Korrekturlesen)"
+ },
  "Kristall %d s": {
   "en": "Crystal %d s",
   "fr": "Cristal %d s",
@@ -37653,6 +37667,13 @@
   "fr": "Lena, randonneuse",
   "it": "Lena, escursionista",
   "rm": "Lena, viandanta"
+ },
+ "Lenken als Figur (links weich, rechts direkt)": {
+  "en": "Steering as a figure (left soft, right direct)",
+  "fr": "Direction du personnage (à gauche douce, à droite directe)",
+  "it": "Sterzata del personaggio (a sinistra morbida, a destra diretta)",
+  "rm": "Manar la figura (a sanestra lom, a dretga direct)",
+  "?": "rm: 31.12.2026 (Korrekturlesen)"
  },
  "Lenken links (Allradlenkung: seitwärts)": {
   "en": "Steer left (all-wheel steering: sideways)",
@@ -48609,11 +48630,25 @@
   "it": "Corsa (Maiusc): %s m/s",
   "rm": "Currer (Shift): %s m/s"
  },
+ "Rennen aus": {
+  "en": "Run off",
+  "fr": "Courir : non",
+  "it": "Corsa no",
+  "rm": "Currer: na",
+  "?": "rm: 31.12.2026 (Korrekturlesen)"
+ },
  "Rennen beim Erkunden": {
   "en": "Running while exploring",
   "fr": "Courir en exploration",
   "it": "Correre durante l’esplorazione",
   "rm": "Currer durant explorar"
+ },
+ "Rennen ein": {
+  "en": "Run on",
+  "fr": "Courir : oui",
+  "it": "Corsa sì",
+  "rm": "Currer: gea",
+  "?": "rm: 31.12.2026 (Korrekturlesen)"
  },
  "Rennen: %s m/s ›": {
   "en": "Run: %s m/s ›",
