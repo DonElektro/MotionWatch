@@ -3,6 +3,7 @@ extends SceneTree
 ##   cd simulator3d && <godot> --headless --path . -s "$PWD/../werkzeuge/schnee_dinge_test.gd" -- --no-update --no-inhalte
 ## Mit Bild (xvfb-run -a … --rendering-driver opengl3) kommt der Bildvergleich dazu: ohne Schnee ist jedes Bild gleich wie mit den
 ## Shadern ohne Schnee, und mit Schnee sieht eine Kamera ohne die Ebenen 128 und 1024 genau dasselbe wie ohne (höchstens 0,5 von 255).
+##   --nur 0|1|2: nur dieser Ort   --aus <ordner>: Bilder ablegen
 ##   --alt <ordner>: dort liegende frühere Fassungen der Shader (<name>.gdshader) statt der ausgeschalteten von heute vergleichen
 ## Ende: «Schnee-Dinge-Test OK» oder «SCRIPT ERROR: …» (Exit-Code 0 / 1)
 
@@ -25,6 +26,7 @@ func ok(was: String, cond: bool) -> void:
 func _initialize() -> void:
 	if DisplayServer.get_name() != "headless":
 		root.disable_3d = true
+		RenderingServer.render_loop_enabled = false     # gezeichnet wird nur für den Bildvergleich (_foto)
 	main = load("res://main.tscn").instantiate()
 	root.add_child(main)
 	current_scene = main
@@ -166,6 +168,7 @@ func _run() -> void:
 
 # ---- Bildvergleich --------------------------------------------------------------------------------------------------------
 func _foto(v: SubViewport) -> Image:
+	RenderingServer.render_loop_enabled = true
 	v.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	for i in range(3):
 		await RenderingServer.frame_post_draw
@@ -182,6 +185,7 @@ func _foto(v: SubViewport) -> Image:
 			hell = s
 			im = b
 	v.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	RenderingServer.render_loop_enabled = false
 	return im
 
 
@@ -218,8 +222,11 @@ func _bilder() -> void:
 	vp.add_child(cam)
 	cam.current = true
 	dinge.process_mode = Node.PROCESS_MODE_ALWAYS
-	for ort in [["camping", Vector3(5.6, 1.9, -3.4), Vector3(1.4, 0.6, -8.2)], ["camping", Vector3(-3, 2.2, -14), Vector3(10, 2.8, -34)],
-			["bergtal", Vector3(-142, 1.8, -332), Vector3(-120, 3.0, -355)]]:
+	var orte := [["camping", Vector3(5.6, 1.9, -3.4), Vector3(1.4, 0.6, -8.2)], ["camping", Vector3(-3, 2.2, -14), Vector3(10, 2.8, -34)],
+			["bergtal", Vector3(7.0, 2.2, 9.0), Vector3(-3.0, 1.2, -6.0)]]
+	if "--nur" in a:                                          # 0, 1 oder 2: nur dieser Ort (jeder braucht mit der Software-Grafik Minuten)
+		orte = [orte[int(a[a.find("--nur") + 1])]]
+	for ort in orte:
 		dinge.weg()
 		_lage(Vector4.ZERO)
 		if main.scene != ort[0]:
@@ -231,10 +238,8 @@ func _bilder() -> void:
 		await create_timer(1.0).timeout
 		var p: Vector3 = ort[1]
 		var z: Vector3 = ort[2]
-		if ort[0] == "bergtal":
-			var bt: Object = main.scenes.data["bergtal"]
-			p = bt.W(bt.P(p.x, p.z, p.y))
-			z = bt.W(bt.P(z.x, z.z, z.y))
+		p.y += main.ground_y(p.x, p.z)
+		z.y += main.ground_y(z.x, z.z)
 		cam.look_at_from_position(p, z)
 		cam.far = main.view_cam.far
 		main.view_cam.global_transform = cam.global_transform
@@ -253,6 +258,10 @@ func _bilder() -> void:
 			sh.code = FileAccess.get_file_as_string(alt.path_join(n + ".gdshader")) if alt != "" \
 					else sh.code.replace("schnee_deckung(CAMERA_VISIBLE_LAYERS)", "0.0")
 		var frueher := await _foto(vp)
+		for sh in merk:                                       # Gegenprobe: der Tausch der Shader wirkt wirklich
+			(sh as Shader).code = str(merk[sh]).replace("schnee_deckung(CAMERA_VISIBLE_LAYERS)", "1.0")
+		var gegen := _anders(ohne, await _foto(vp))
+		ok("%s: Gegenprobe, eingeschaltete Shader ändern das Bild (%.2f)" % [ort[0], gegen[0]], gegen[0] > 0.3)
 		for sh in merk:
 			(sh as Shader).code = merk[sh]
 		var d := _anders(ohne, frueher)

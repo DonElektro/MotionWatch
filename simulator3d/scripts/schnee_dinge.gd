@@ -12,8 +12,8 @@ extends Node
 
 const Quality = preload("res://scripts/quality.gd")
 const GLAS := Color(0.15, 0.2, 0.25)       # scenes.gd static_car, caravan: Scheiben ohne durchsichtiges Material
-const NEU_AB := 6.0                        # m Weg der Ansicht: neu suchen
-const NEU_S := 3.0                         # s: sonst so oft (neue Dinge, Bewegtes)
+const NEU_AB := 8.0                        # m Weg der Ansicht: neu suchen
+const NEU_S := 8.0                         # s: sonst so oft (neue Dinge, Bewegtes)
 const JE_BILD_US := 700                    # so lange wird je Bild gesucht
 const JE_BILD := 6                         # so viele Schichten je Bild anlegen oder abräumen
 
@@ -191,8 +191,10 @@ func _pruefen(g: GeometryInstance3D) -> float:
 	var gr: Array = grenzen()
 	if d > float(gr[0]) or maxf(box.size.x, box.size.z) > 260.0:
 		return INF
-	if box.size.y < 0.05 and minf(box.size.x, box.size.z) > 1.5:          # Platten am Boden deckt die Schneefläche zu
+	if maxf(box.size.x, maxf(box.size.y, box.size.z)) < 0.04 * d:          # zu klein auf diese Entfernung (Äpfel, Schrauben)
 		return INF
+	if box.size.y < 0.05 and maxf(box.size.x, box.size.z) > 0.5 and absf(box.end.y - float(main.ground_y(nah.x, nah.z))) < 0.15:
+		return INF                             # Platten und Striche am Boden deckt die Schneefläche zu
 	if box.size.y > 2.2 and maxf(box.size.x, box.size.z) < 0.7:            # Masten und gerade Stämme: oben nichts zu sehen
 		return INF
 	if g.visibility_range_end > 0.0 and d > g.visibility_range_end:

@@ -4,7 +4,7 @@ extends SceneTree
 ##       --aus <ordner/> [--nur baeume,zelt] [--gross 960x540] [--deckung 1.0] [--messen N] [--lite] [--nur-neu]
 ## Setzt schnee_lage selbst (sonst scripts/schnee.gd). Auto und Zaun auf dem Campingplatz stellt nur dieses Werkzeug hin.
 
-# Name: [Szene, Ort der Kamera, Ziel, Monat, Bildwinkel]; Orte relativ zum Boden, im Bergtal Tal-Koordinaten
+# Name: [Szene, Ort der Kamera, Ziel, Monat, Bildwinkel]; Orte relativ zum Boden
 const FAELLE := {
 	"zelt": ["camping", Vector3(5.6, 1.9, -3.4), Vector3(1.4, 0.6, -8.2), "winter", 58.0],
 	"auto": ["camping", Vector3(8.6, 1.7, -5.4), Vector3(6.3, 0.7, -10.2), "winter", 50.0],
@@ -15,7 +15,8 @@ const FAELLE := {
 	"wiese_winter": ["camping", Vector3(3.0, 1.5, 5.0), Vector3(9.0, 0.1, 13.0), "winter", 62.0],
 	"garten": ["garten", Vector3(-6.0, 2.2, -20.5), Vector3(-12.0, 0.8, -27.0), "winter", 62.0],
 	"hof": ["bauernhof", Vector3(9.5, 2.0, -6.0), Vector3(3.0, 0.6, -13.0), "winter", 60.0],
-	"berg": ["bergtal", Vector3(-142, 1.8, -332), Vector3(-120, 3.0, -355), "sommer", 62.0]}
+	"berg": ["bergtal", Vector3(7.0, 2.2, 9.0), Vector3(-3.0, 1.2, -6.0), "winter", 62.0],
+	"berg_wald": ["bergtal", Vector3(-7.0, 2.4, -9.0), Vector3(-30.0, 5.0, -45.0), "winter", 62.0]}
 var main
 var vp: SubViewport
 var cam: Camera3D
@@ -157,13 +158,8 @@ func _run() -> void:
 		cam.fov = f[4]
 		var p: Vector3 = f[1]
 		var z: Vector3 = f[2]
-		if szene == "bergtal":
-			var bt: Object = main.scenes.data["bergtal"]
-			p = bt.W(bt.P(p.x, p.z, p.y))
-			z = bt.W(bt.P(z.x, z.z, z.y))
-		else:
-			p.y += main.ground_y(p.x, p.z)
-			z.y += main.ground_y(z.x, z.z)
+		p.y += main.ground_y(p.x, p.z)
+		z.y += main.ground_y(z.x, z.z)
 		cam.look_at_from_position(p, z)
 		main.view_cam.global_transform = cam.global_transform
 		main._update_sky()

@@ -106,8 +106,8 @@ void fragment() {
 	}
 	if (sd > 0.0 && s_up > 0.0) {                                            // snow on top, in clumps, leaves look through the frayed edge
 		float sk = texture(noise_tex, w.xz * 0.9 + w.y * 0.35).r * 0.55 + texture(noise_tex, w.xz * 3.1 - w.y * 1.3).r * 0.45;
-		float sm = smoothstep(0.0, 0.09, s_up * 1.05 + (sk - 0.5) * 1.5 - mix(1.25, 0.5, sd));
-		col = mix(col, vec3(0.84, 0.87, 0.93) * (0.86 + 0.2 * sk), sm * (1.0 - 0.7 * bare));
+		float sm = smoothstep(0.0, 0.09, s_up * 1.05 + (sk - 0.5) * 1.5 - mix(1.25, 0.58, sd));
+		col = mix(col, vec3(0.84, 0.87, 0.93) * (0.8 + 0.2 * sk), sm * (0.95 - 0.7 * bare));
 	}
 	ALBEDO = col * (1.0 - cloud_amt * smoothstep(0.52, 0.68, texture(noise_tex, (w.xz + cloud_off) * 0.0035).r));   // gelaende.gd: cloud shadows
 	ROUGHNESS = 0.9;
