@@ -1,11 +1,11 @@
-Zeit: 31.12. 06:52
-Teil: Maschinen (sim-74)
+Zeit: 31.12. 07:38
+Teil: Controller anlernen (sim-71)
 Ampel: 🟡
-Prozent: 45
-Macht gerade: 16 Geräte und Maschinen sind gebaut, als Nächstes in die Orte stellen; Prüfungen Musik und Controller laufen
-Fertig: 09:00–11:00, danach Bilder für den Besitzer
+Prozent: 90
+Macht gerade: alles Freigegebene ist gebaut; Prüfung Controller läuft, sonst warten auf Bilder
+Fertig: 09:00–11:30, nur Warten auf GitHub
 Assistenten: 0
-Wartet auf Besitzer: Bilder der neuen Besucher und des Dreibeins im Simulator-Chat ansehen, 3 Min. (hält nur sim-77 und sim-72 auf)
+Wartet auf Besitzer: Bilder von Besuchern, Dreibein und Maschinen im Simulator-Chat ansehen, 5 Min. (hält sim-77, sim-72 und sim-74 auf)
 Problem: keines
 Modell: Opus 5.6
 Danach: nichts mehr freigegeben
@@ -19,12 +19,12 @@ Teile: Roboter-Labor (sim-67) | 100 | 30.12. 01:59
 Teile: Roboter-Labor 2 (sim-68) | 100 | 31.12. 00:15
 Teile: Startbildschirm (sim-70) | 100 | 31.12. 00:15
 Teile: Labor-Menü (sim-69) | 100 | 31.12. 00:15
-Teile: Controller anlernen (sim-71) | 90 | 08:00–11:00
+Teile: Controller anlernen (sim-71) | 90 | 09:00–11:30
 Teile: Dreibein (sim-72) | 80 | wartet auf Bilder
-Teile: Maschinen (sim-74) | 45 | 09:00–11:00
+Teile: Maschinen (sim-74) | 85 | wartet auf Bilder
 Teile: SpaceMouse-Gruppen (sim-76) | 100 | 31.12. 06:37
 Teile: Figuren für Besucher (sim-77) | 80 | wartet auf Bilder
-Teile: Musik und Radio (sim-78) | 90 | 07:30–10:00
+Teile: Musik und Radio (sim-78) | 100 | 31.12. 07:38
 Teile: Bild für MoveEye (sim-75) | 100 | 31.12. 06:37
 Teile: Bild ohne Leiste (sim-79) | 100 | 31.12. 02:59
 Teile: Welt-Rand, steile Wände (sim-81) | 100 | 31.12. 06:37

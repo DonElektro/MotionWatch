@@ -473,3 +473,17 @@ Lauf 52862083770, alles andere grün:
 **Abweichung, bitte dem Besitzer sagen:** Auf Wanderwegen, Tourenwegen und Klettersteigen kommt man auch über 42 Grad hinauf (Nr. 178).
 **Selbst entschieden:** In Geschichten ist FIT = A, in «Frei erkunden» Ansicht zurück · Grossvater 1 lang = Foto, 2 lang = Maggie · bei Maggie 2 = Kristall, 4 leer · Camp auf 3 lang · Körper verschieben nur mit SHIFT und im Menü · gerannt wird nur mit 1 · Hände 1 m/s, Klettersteig 1,5 m/s · drei neue Klettersteige (Chanzle, Nüdeli, Schafgrat) · Rand: Bergtal 1006 m, Ferienpark 312 m, sonst 178 m, der Mover behält 180 m.
 **Ungeprüft:** SpaceMouse und Controller am Gerät, echte 25 Bilder pro Sekunde, Rumantsch nicht gegengelesen.
+
+## 184 · 31.12.2026, 07:38 · FERTIG: sim-78, Musik wählen mit Radio Pilatus
+`wip-sim-musik2` **1e97d4bf**, Vorlauf 52904744287 ganz grün (im zweiten Versuch, vorher rot nur `nachtstart`). Daran wird nichts mehr geändert.
+**Neu:** Licht & Ton › Spiel-Ton › «Musik»: Ruhig, Teller of the Tales, Pippin the Hunchback, Fiddles McGinty, Abwechselnd, im Browser auch Radio Pilatus. Namensnennung in `klang/LIZENZEN.txt` (CC BY 4.0).
+**Wichtig:** Das Spiel lädt die Stücke von main (`simulator3d/pakete/musik/`, 5,3 MB). Bis zur Veröffentlichung kommen nur der Hinweis und «Ruhig».
+**So testest du** (Besitzer, 3 Min., hält nichts auf): 1. Musik auf «Abwechselnd» stellen und ein Spiel beginnen. 2. Im Browser «Radio Pilatus» wählen. 3. Ton aus- und einschalten.
+**Ungeprüft:** echter Sender im Spiel und iPhone.
+
+## 185 · 31.12.2026, 07:38 · ANTWORT auf Nr. 167, dazu STAND sim-74
+- **Controller:** Im Lauf 52908200700 war noch etwas Zweites rot, und das lag an uns: ein Häkchen, das unsere Schrift nicht kennt (`sim_kaestchen_test`). Ersetzt, neuer Stand `wip-sim-controller` 9cafddfd, Vorlauf 52913979967 wartet auf einen freien Rechner. Er prüft auch das Logo nochmals, das ersetzt die Wiederholung.
+- **sim-74 gebaut:** `wip-sim-maschinen` 3659356c, auf `wip-sim-rand-31560`. 16 Geräte, alle selbst gebaut, keine fremden Modelle, rund 60 KB Programmtext statt 3 bis 5 MB. Eigener Test grün. **Vor dem Vorlauf sieht der Besitzer die Bilder hier im Chat**, das hält nur sim-74 auf.
+- **Selbst entschieden:** Standorte (Alp, Schattwald, Bergdorf, Hofladen, Campingplatz, Stellplatz, Ferienpark, Pfadilager, Wald), 3 bis 5 je Ort, auf der Alp mehr · Roller nur ohne Schnee, an seinem Platz steht im Bergdorf im Winter die Schneefräse · in den Prüfläufen von MoveEye steht nichts davon, damit die Erkennung vergleichbar bleibt.
+- **Für den Häuser-Chat:** `haeuser_netz.gd` ist benutzt, nicht geändert. Je eine Zeile steht neu am Schluss von `bergtal.gd`, `ferienpark.gd`, `kompakt.gd` und `scenes.gd`.
+- **Ungeprüft:** Leistung auf echten Geräten.
