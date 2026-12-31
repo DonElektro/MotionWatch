@@ -122,7 +122,10 @@ func _ready() -> void:
 		b.tooltip_text = T.t(str(e[1]))
 		b.mouse_filter = Control.MOUSE_FILTER_STOP
 		var bid := b.id
-		b.tap = func(): person.touch_tipp(bid)
+		b.tap = func():
+			if bid == "sprung" and person.main.get("rover_pad") != null:
+				person.main.rover_pad.nachlauf()                  # Nr. sim-83
+			person.touch_tipp(bid)
 		root.add_child(b)
 		knoepfe[b.id] = b
 	get_viewport().size_changed.connect(_layout)
@@ -186,7 +189,7 @@ func mitte() -> Rect2:
 func zeigen() -> bool:
 	if forced >= 0:
 		return forced == 1
-	return DisplayServer.is_touchscreen_available() or (person != null and person.ex != null and str(person.ex.device) == "touch")
+	return preload("res://scripts/ui_style.gd").finger() or (person != null and person.ex != null and str(person.ex.device) == "touch")
 
 
 func tick() -> void:

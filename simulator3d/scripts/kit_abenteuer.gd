@@ -822,7 +822,7 @@ func _layers_zurueck() -> void:
 func touch_an() -> bool:
 	if _touch_force >= 0:
 		return _touch_force == 1
-	return DisplayServer.is_touchscreen_available()
+	return preload("res://scripts/ui_style.gd").finger()
 
 
 # =======================================================================================================================

@@ -4982,6 +4982,8 @@ func _over_hud(p: Vector2) -> bool:
 
 
 func _unhandled_input(ev: InputEvent) -> void:
+	if tablet_an and explore != null and explore.finger_umsehen(ev):
+		return                                         # Nr. sim-83
 	if home_editor != null and home_editor.handle_input(ev):
 		return                                         # 3D-3.73: the building kit (right click = away)
 	if patrol != null and patrol.handle_input(ev):

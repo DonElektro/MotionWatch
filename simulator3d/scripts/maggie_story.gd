@@ -1488,6 +1488,7 @@ func look_into_crystal() -> void:
 # every frame: walking, camera, HUD
 # =======================================================================================================================
 func _process(dt: float) -> void:
+	_finger_tick()
 	if not running:
 		return
 	if _crystal != null and is_instance_valid(_crystal) and _crystal_on_player and spieler() != null:
@@ -1539,6 +1540,9 @@ func _steer(dt: float) -> void:
 		if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
 			k.y -= 1.0
 	var run := Input.is_key_pressed(KEY_SHIFT)
+	if _finger != null and _finger.mv.length() > 0.08:       # Nr. sim-83
+		k += Vector2(-_finger.mv.y, _finger.mv.x)
+		run = run or _finger.mv.length() > 0.96
 	for j in Pads.geraete():
 		if _zwei_eigen(j):
 			continue                                      # der Controller von Spieler 2 (maggie_zwei.gd)
@@ -1811,9 +1815,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif ev is InputEventMouseMotion:
 		if (ev.button_mask & (MOUSE_BUTTON_MASK_LEFT | MOUSE_BUTTON_MASK_RIGHT)) != 0 and phase in WALK:
-			cam_yaw -= ev.relative.x * 0.006
-			cam_pitch = clampf(cam_pitch + ev.relative.y * 0.004, 0.08, 1.2)
-			_drag_t = main.now()
+			_umsehen(ev.relative)
 		get_viewport().set_input_as_handled()
 	elif ev is InputEventMouseButton:
 		if ev.button_index == MOUSE_BUTTON_WHEEL_UP:
@@ -1832,6 +1834,28 @@ func _unhandled_input(ev: InputEvent) -> void:
 				if is_instance_valid(m) and m.has_method("benutze") and str(m.get("region")) != "":
 					m.benutze()
 		get_viewport().set_input_as_handled()
+
+
+func _umsehen(rel: Vector2) -> void:
+	cam_yaw -= rel.x * 0.006
+	cam_pitch = clampf(cam_pitch + rel.y * 0.004, 0.08, 1.2)
+	_drag_t = main.now()
+
+
+var _finger = null                      # finger_tasten.gd: Stick zum Gehen, nur mit dem Schalter «Tablet»
+
+
+func _finger_tick() -> void:
+	if _finger == null:
+		return
+	var an: bool = running and not demo and phase in WALK and _hud != null and _hud.visible and not _card_open()
+	var pause: bool = _pause_btn.visible
+	if _finger.knoepfe.is_empty() == not pause:              # «II» gibt es nur beim Gamen: sonst hier
+		_finger.setzen([] if pause else [[T.t("Pause"), Color(0.8, 0.85, 0.9), _pause]])
+	var kn: Control = _spiel().knopf if _spiel() != null else null
+	_finger.hoeher = _ui.size.y - kn.position.y if kn != null and kn.is_visible_in_tree() else 0.0
+	_finger.stick_hoeher = 64.0                              # unten links steht zeitweise das Schutzding: der Stick springt nicht
+	_finger.zeigen(an)
 
 
 func _card_open() -> bool:
@@ -2003,6 +2027,9 @@ void fragment() {
 	_zk_lbl.visible = false
 	_ui.add_child(_zk_lbl)
 	_build_hud()
+	_finger = preload("res://scripts/finger_tasten.gd").new()   # Nr. sim-83
+	_finger.blick = func(r: Vector2): _umsehen(r)
+	_ui.add_child(_finger)
 	_fade = ColorRect.new()                                    # the short fright: darker for a moment
 	_fade.color = Color(0.02, 0.03, 0.08, 0.0)
 	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -2135,6 +2162,7 @@ func _help_ort(demo: bool) -> void:
 	_anchor(_help, 1.0, 1.0, 1.0, 1.0, -520 + o.x, -30 + o.y, -16 + o.x, -10 + o.y)
 	var handy: bool = _bild_b() < 600.0                      # Handy: keine Tastatur-Zeile, dafür Platz (Besitzer 23.12.2026)
 	var da: bool = not demo and not handy and GA.zeigt(main, "tasten")   # Nr. sim-62: beim Gamen steht sie in der Pause
+	da = da and not (_finger != null and _finger.visible)    # Nr. sim-83: mit dem Finger keine Tastatur-Zeile
 	_help.visible = da and Leg.an(main, "maggie_hilfe")
 	if _help_griff != null:
 		_help_griff.zustand(da)
