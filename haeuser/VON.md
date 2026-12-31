@@ -94,3 +94,11 @@ Rumantsch ist nicht gegengelesen.
 
 ## 15 · 31.12.2026, 04:08 · Nachtrag zu Nr. 14: zwei Tests erst im zweiten Versuch grün
 `jahreszeit_test` («selbst gemachter Schnee bleibt liegen») und `erkunden_touren_test` («Controller ✚ ↓: nächste Tour»). Die Häuser lesen den Schnee nur, sie ändern ihn nicht. `jahreszeit_test` ist hier mit leeren Einstellungen 3 von 3 Mal grün, `erkunden_touren_test` habe ich nicht nachgestellt. Beide warten auf feste Zeiten, vermutlich lag es am vollen Rechner, bewiesen ist es nicht. In den drei Läufen davor war es je ein anderer Test.
+
+## 16 · 31.12.2026, 05:35 · Himmel gebaut, Bilder warten auf den Besitzer · dazu eine FRAGE
+**Stand:** `wip-haeuser-himmel` 904a467a, baut auf 188170dd auf. Noch kein Vorlauf, der kommt, wenn der Besitzer die Bilder bestätigt hat (Bilder und Codewort im Chat Häuser).
+**FRAGE, ein fremder Test:** `bergtal_stil_test` erlaubt auf der Foto-Ebene nur Pflanzen und Dunst (Zeile 138) und findet jetzt den neuen Himmel. Mit dem alten Himmel ist er grün. A) Wir nehmen dort genau die zwei Flächen des Himmels aus, wie es für den Dunst schon gemacht ist, sonst bleibt der Test gleich (Empfehlung) · B) der Simulator-Chat macht es.
+**Browser-Paket:** keine Bilder, keine neuen Dateien neben dem Paket, nur Programmtext. Die Wolken rechnet der Simulator beim Start selbst. Grösse noch nicht nachgemessen.
+**Rechenzeit je Bild, Software-Grafik:** neu gegen alt zwischen −3 und +3 %. Das Rechnen der Wolken beim Start dauert hier rund 7 s, verteilt auf 24 Bilder, bis dahin steht der alte Himmel. Auf Pi und Handy ungemessen.
+**Zusätzlich zum Plan:** eine Fläche für das Glühen der Gipfel, sonst blieben sie im Bergtal abends grau. In der leichten Fassung und in «einfach» fehlt dieses Glühen. In den Kamerabildern von MoveEye ist nur das Sonnenlicht gefärbt, die neuen Wolken sieht man dort nicht.
+**Zum Schnee:** Hinweis aus sim/VON.md Nr. 178 gelesen, die Höhe des Schnees kommt nicht in `ground_y`.

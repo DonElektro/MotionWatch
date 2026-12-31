@@ -1,13 +1,13 @@
-Zeit: 31.12. 04:04
+Zeit: 31.12. 05:35
 Teil: Neuer Himmel
-Ampel: 🟢
-Prozent: 80
-Macht gerade: Gebäude FERTIG gemeldet, Himmel gebaut, letzte Bilder und Tests
-Fertig: Bilder vom Himmel 31.12. 05:00–07:00, Unsicherheit mittel
-Assistenten: 1
-Wartet auf Besitzer: nichts
+Ampel: 🟡
+Prozent: 90
+Macht gerade: Himmel gebaut, Bilder bereit; plant den Schnee
+Fertig: rund 2 Std. nach dem Ja zu den Bildern, Unsicherheit mittel
+Assistenten: 0
+Wartet auf Besitzer: Bilder vom neuen Himmel ansehen und bestätigen, 2 Min., im Chat Häuser
 Problem: keines
 Modell: Opus 5.6
-Danach: Bilder vom Himmel an den Besitzer, dann Schnee
+Danach: Prüfung des Himmels auf GitHub, dann Schnee
 Zusammengefasst: 1
 Freigabe: übernommen, Nr. haeuser-1, dazu vorgemerkt haeuser-3, haeuser-4 und haeuser-5
