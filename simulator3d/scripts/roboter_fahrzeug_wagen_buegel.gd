@@ -32,7 +32,10 @@ const TEMPO_GRENZEN := {"gehen": [2.0, 7.0], "joggen": [5.0, 15.0], "skates": [5
 const ZUG_ZIEL := {"gehen": 25.0, "joggen": 40.0, "skates": 0.0}
 
 var w                                  # roboter_fahrzeug_wagen.gd
-var fahrt                              # roboter_fahrzeug_wagen_fahren.gd
+var _fahrt_w: WeakRef                  # (weak: «fahrt» holds this one, two that hold each other are never freed)
+var fahrt:                             # roboter_fahrzeug_wagen_fahren.gd
+	get:
+		return _fahrt_w.get_ref()
 var gangart := "gehen"
 var tempo := TEMPO.duplicate()
 var zug := 0.0                         # N, geglättet: + = der Wagen zieht die Figur, − = sie stösst ihn
@@ -49,7 +52,7 @@ var _teile := {}
 
 func _init(wagen, f) -> void:
 	w = wagen
-	fahrt = f
+	_fahrt_w = weakref(f)
 
 
 func grenze() -> float:
