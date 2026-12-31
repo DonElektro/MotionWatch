@@ -12,6 +12,8 @@ var on := false
 var place := "opposite"
 var rig: Node3D
 var head: Node3D
+var dreibein: Node3D = null           # dreibein.gd (Nr. sim-72)
+var _drop := 0.0
 var head_pitch: Node3D
 var white: SpotLight3D
 var ir: SpotLight3D
@@ -131,6 +133,8 @@ func _put() -> void:
 		to = -p
 	p.y = main.ground_y(p.x, p.z)
 	rig.position = p
+	if dreibein != null:
+		dreibein.setze.call_deferred(main.HEAD_H - _drop)   # its feet on the ground there
 	rig.rotation.y = atan2(-to.x, -to.z)                  # it looks towards the first device / the guarded thing
 
 
@@ -194,11 +198,9 @@ func _build() -> void:
 		hm.mesh = main.box(0.25, 0.18, 0.2)
 		hm.material_override = main.mat(Color(0.75, 0.2, 0.15))   # a red head: the second device is easy to find
 		head_pitch.add_child(hm)
-	var pole := MeshInstance3D.new()
-	pole.mesh = main.box(0.06, main.HEAD_H - drop, 0.06)
-	pole.position = Vector3(0, (main.HEAD_H - drop) / 2.0, 0)   # in the rig: from the ground up to the feet of the case
-	pole.material_override = main.mat(Color(0.2, 0.2, 0.2))
-	rig.add_child(pole)
+	dreibein = preload("res://scripts/dreibein.gd").bauen(main, rig, 512)       # Nr. sim-72: from the ground up to the feet of the case
+	_drop = drop
+	dreibein.setze(main.HEAD_H - drop)
 	for i in range(2):
 		var vp := SubViewport.new()
 		vp.size = Vector2i(main.CAM_W[i], main.CAM_H[i])
