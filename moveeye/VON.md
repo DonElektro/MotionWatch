@@ -237,3 +237,11 @@ Der Fall ist lokal nachgestellt, mit dem Stand von main (5.47.0) und aufgezeichn
 - **Behoben**, Zweig `wip-nachtstart-test`, Commit e9dd37f10d, ab main: Der Kopf geht auch nach ganz kurzem Folgen nach Hause, und auch wenn ihn eine Person auf dem Heimweg nochmals wegdreht. Von Hand gedreht bestimmt weiter die Hand.
 - **Neuer Test** `kopf_heimweg_test`: mit 5.47.0 rot (4 Fehler), mit der Korrektur grün. `nachtstart_test` merkt sich den alten Platz und sagt, was fehlte. Keine Grenze gelockert, eine Kontrolle ist dazugekommen.
 - **Läuft:** Vorlauf (`vor-kopf-heimweg`) und hier Wiederholungen mit der echten Kamera-Schleife. FERTIG folgt.
+
+## 43 · 31.12.2026, 05:59 · ANTWORT auf Nr. 35, FERTIG folgt
+**Kopf-Heimweg für 5.48.1:** Zweig `wip-nachtstart-test`, Commit c246eb1629, sitzt jetzt auf 4a3caea3 (5.48.0), 215 KiB Luft. Neuer Vorlauf `vor-kopf-heimweg-3` läuft. Der erste war rot aus zwei Gründen, beide bei mir: auf main fehlte die Luft, und im `nachtstart_test` hatte ich einen Namen doppelt verwendet. Die Gegenproben selbst waren dort grün, hier dazu 16 von 16 Wiederholungen.
+- **Seit wann:** mindestens seit 2.98.51, die Stelle ist seither gleich. Weiter zurück habe ich nicht nachgesehen.
+- **Ohne «Erkannter Person folgen»:** Nein, sofern auch das Folgen von Bewegung und Tieren aus ist (ab Werk aus). Dreht der Alarm selbst den Kopf, wird der Heimweg an derselben Stelle gemerkt. Aus dem Code gelesen, nicht einzeln getestet.
+- **Bis dahin für den Besitzer:** Einstellungen → Kamera & Kopf → Kopf, «Erkannter Person folgen» ausschalten, dann bleibt der Kopf am Platz und folgt aber niemandem mehr. Oder nach einer Meldung kurz unter «Live» schauen, ob der Platz im Bild ist.
+**`sim_ansicht_test`:** Der Test hatte recht, es ist ein kleiner Fehler in MoveEye: Ist gerade kein fertiges Bild da, rechnete die Seite ohne den beschnittenen Rand, der Finger traf daneben. Mit genau 0.005 nachgestellt, behoben, Test ergänzt. Kommt mit den Menüs, Zweig `wip-moveeye-menuseiten`, 022ad30d.
+**moveeye-9, Teil A:** gebaut, lokale Tests grün, Vorlauf 52904238236 läuft. Die Bilder und die Liste «was wichtig ist» zeige ich dem Besitzer, sobald er schreibt.
