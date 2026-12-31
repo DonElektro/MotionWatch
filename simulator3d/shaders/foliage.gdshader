@@ -2,6 +2,7 @@
 shader_type spatial;
 render_mode cull_disabled;
 #include "res://shaders/pflanzen_wind.gdshaderinc"
+#include "res://shaders/schnee_teile.gdshaderinc"
 
 uniform vec4 color : source_color = vec4(0.18, 0.4, 0.17, 1.0);
 uniform float wind = 0.0;      // km/h
@@ -54,6 +55,8 @@ void vertex() {
 
 void fragment() {
 	vec3 w = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	float sd = schnee_deckung(CAMERA_VISIBLE_LAYERS);
+	float s_up = sd > 0.0 ? (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y : 0.0;   // before the leaf bumps
 	float n = texture(noise_tex, w.xz * 0.15 + w.y * 0.1).r;
 	vec3 col = color.rgb * (0.65 + 0.6 * n);
 	if (bare > 0.0 || blossom > 0.0) {
@@ -100,6 +103,11 @@ void fragment() {
 	}
 	if (kern > 0.0) {
 		col *= kern_dark;
+	}
+	if (sd > 0.0 && s_up > 0.0) {                                            // snow on top, in clumps, leaves look through the frayed edge
+		float sk = texture(noise_tex, w.xz * 0.9 + w.y * 0.35).r * 0.55 + texture(noise_tex, w.xz * 3.1 - w.y * 1.3).r * 0.45;
+		float sm = smoothstep(0.0, 0.09, s_up * 1.05 + (sk - 0.5) * 1.5 + (texture(noise_tex, w.xz * 0.17 + w.y * 0.23).r - 0.5) * 0.9 * (1.0 - s_up) - mix(1.25, 0.58, sd));
+		col = mix(col, vec3(0.84, 0.87, 0.93) * (0.8 + 0.2 * sk), sm * (0.95 - 0.7 * bare));
 	}
 	ALBEDO = col * (1.0 - cloud_amt * smoothstep(0.52, 0.68, texture(noise_tex, (w.xz + cloud_off) * 0.0035).r));   // gelaende.gd: cloud shadows
 	ROUGHNESS = 0.9;

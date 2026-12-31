@@ -42,6 +42,7 @@ var GrafikHoch = preload("res://scripts/grafik_hoch.gd")   # F1 «Grafikstufe Ho
 var hoch                              # grafik_hoch.gd (null until _ready)
 var natur                             # grafik_natur.gd: Wasser und Himmel (echte Wolken, Morgen-/Abendrot, Dunst; nicht Lite)
 var himmel                            # himmel.gd: neuer Himmel nur im Fenster
+var schnee                            # schnee.gd: tiefer Schnee nur im Fenster
 var TestRun = preload("res://scripts/testrun.gd")
 var Life = preload("res://scripts/life.gd")
 var stories                           # events.gd: break-in, barbecue, coming home ... (3D-3.40)
@@ -553,6 +554,9 @@ func _ready() -> void:
 	himmel = preload("res://scripts/himmel.gd").new()
 	himmel.main = self
 	add_child(himmel)
+	schnee = preload("res://scripts/schnee.gd").new()
+	schnee.main = self
+	add_child(schnee)
 	if hoch.stufe in ["hoch", "ultra"]:        # the file of grafik_hoch.gd decides (it falls back to Normal if Vulkan failed)
 		grafik_mode = hoch.stufe
 	elif grafik_mode in ["hoch", "ultra"]:

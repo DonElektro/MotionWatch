@@ -69,7 +69,8 @@ void vertex() {
 }
 
 void fragment() {
-	int a = int(art + 0.5);
+	bool drin = art > 50.0;                       // Innenraum: kein Schnee, keine Nässe
+	int a = int(art + 0.5) - (drin ? 100 : 0);
 	vec2 p = UV;
 	float s = zahl;
 	vec3 c = pow(COLOR.rgb, vec3(2.2));
@@ -231,10 +232,11 @@ void fragment() {
 	}
 #endif
 	float deck = schnee * smoothstep(0.45, 0.75, weltn.y);
-	c = mix(c, vec3(0.86, 0.90, 0.96), a == 5 ? 0.0 : deck);
-	c *= 1.0 - 0.25 * nass;
+	c = mix(c, vec3(0.86, 0.90, 0.96), (a == 5 || drin) ? 0.0 : deck);
+	float feucht = drin ? 0.0 : nass;
+	c *= 1.0 - 0.25 * feucht;
 	ALBEDO = c;
-	ROUGHNESS = mix(r, r * 0.5, nass);
+	ROUGHNESS = mix(r, r * 0.5, feucht);
 	METALLIC = met;
 	SPECULAR = spez;
 	EMISSION = em;

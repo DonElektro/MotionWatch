@@ -266,7 +266,9 @@ static func rezeption(q: Dictionary, stufe: int):
 		n.kugel(n.GLATT, Vector3(x, 6.05, z1 + 1.0), Vector3.ONE * 0.07, "d8b040")
 	if stufe > 0:
 		_vor_rezeption(n, w, z1, laerche, schnee)
+		n.innen = true
 		Innen.rezeption(n, w, d, tl)
+		n.innen = false
 	return n
 
 

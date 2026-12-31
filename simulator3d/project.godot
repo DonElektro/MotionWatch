@@ -53,6 +53,11 @@ common/physics_ticks_per_second=30
 
 [shader_globals]
 
+; tiefer Schnee nur im Fenster (Nr. haeuser-3): shaders/schnee_teile.gdshaderinc, gesetzt von scripts/schnee.gd, 0 = wie ohne
+schnee_lage={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
 ; gemeinsamer Wind aller Pflanzen (Nr. sim-37): shaders/pflanzen_wind.gdshaderinc, gesetzt von scripts/wind_fx.gd
 pflanzen_takt={
 "type": "vec4",
