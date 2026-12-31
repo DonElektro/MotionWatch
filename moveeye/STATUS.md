@@ -1,17 +1,19 @@
-Zeit: 31.12. 10:09
-Teil: Korrektur am Kopf, Menüs als Seiten, Livebild als Spalte
+Zeit: 31.12. 10:51
+Teil: Kanex steuert MoveEye
 Ampel: 🟡
-Prozent: 95
-Macht gerade: Spurlos-Test ist FERTIG gemeldet, gemeinsame Prüfung von Menüs und Livebild wartet auf GitHub
-Fertig: 31.12. 11:00–13:00, hängt an GitHub, Unsicherheit mittel
-Assistenten: 0
+Prozent: 5
+Macht gerade: Kanex: Webseite und Pi werden gebaut. Menüs und Livebild warten auf die Prüfung bei GitHub
+Fertig: 31.12. 15:00–20:00 ohne Prüfungen, Unsicherheit gross
+Assistenten: 2
 Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
-Danach: Menüs als Seiten (moveeye-9)
-Zusammengefasst: 1
-Freigabe: übernommen, Nr. moveeye-12
+Danach: alles zusammenführen und prüfen
+Zusammengefasst: 2
+Freigabe: übernommen, Nr. moveeye-14
 Teile: Live-Seite Teil B | 100 | fertig
 Teile: Zeitstrahl und Funktionsliste | 100 | fertig
-Teile: Menüs als Seiten | 95 | 31.12. 09:00–11:00
-Teile: Livebild als Spalte | 90 | 31.12. 09:00–11:00
+Teile: Menüs als Seiten | 95 | 31.12. 11:30–14:00
+Teile: Livebild als Spalte | 95 | 31.12. 11:30–14:00
+Teile: Kanex Webseite | 5 | 31.12. 15:00–20:00
+Teile: Kanex Pi | 5 | 31.12. 15:00–20:00

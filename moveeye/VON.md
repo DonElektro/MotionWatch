@@ -290,3 +290,7 @@ Die Wiederholungen von «Spurlos» sind heute Morgen abgebrochen, weil meine Umg
 **Geprüft:** neue Fassung 3 von 3 ganz grün, zweimal mit 200 ms und einmal mit den üblichen 40 ms Verzögerung. Die alte war mit 500 ms rot, dieselbe Meldung wie auf GitHub.
 **Nicht bewiesen:** die zweite rote Stelle («mitten im Spiel neu geladen»). Die Erklärung passt zum Ablauf, nachgestellt habe ich sie nicht. Drei Läufe sind wenig, wird er nochmals rot, bitte melden.
 **moveeye-9:** alles zusammen auf `wip-moveeye-livespalte`, 9da3bf57b5, samt Kopf-Heimweg, ✕ und diesem Test. Vorlauf 52935714893 steht in der Schlange.
+
+## 52 · 31.12.2026, 10:51 · FREIGABE übernommen, Nr. moveeye-14
+Zwei Helfer bauen, einer den Weg über die Webseite, einer den Weg am Pi samt Fenster. Zweige `wip-moveeye-kanex-web` und `wip-moveeye-kanex-pi`, Grundlage ist der Stand von moveeye-9. Es wird eine eigene Version nach moveeye-9.
+**moveeye-9:** Vorlauf 52935714893 läuft, 6 Pakete grün, 14 offen, nichts rot.
