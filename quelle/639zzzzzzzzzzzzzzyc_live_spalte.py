@@ -58,7 +58,7 @@ def _ls_routes(app, reply, body):
     def cam_snap_spalte():
         jpg = ls_bild()
         if not jpg:
-            return Response("no picture yet", 503, headers={"Cache-Control": "no-store"})
+            return Response(status=204, headers={"Cache-Control": "no-store"})      # no picture yet: nothing wrong, so no error in the console (503 did that)
         return Response(jpg, mimetype="image/jpeg", headers={"Cache-Control": "no-store", "X-Persons": str(int(STATE.get("persons") or 0))})
 
 
@@ -127,7 +127,7 @@ LS_JS = r"""<script id="ls-js">
     const alt = img.dataset.hold !== "1"; box.classList.toggle("ls-halt", !zeigt); if (alt === zeigt) return; if (zeigt) delete img.dataset.hold; else { img.dataset.hold = "1"; rot = 0; person(); }
     if (K) K.restart(); else if (zeigt && typeof keepStream === "function") K = keepStream(img, {snap: "/cam_snap/spalte", every: EVERY, onlost: weg, onresp: antwort}); }
   function weg(on) { box.classList.toggle("ls-weg", on); if (on && rot) { rot = 0; person(); } }
-  function antwort(r) { box.classList.remove("ls-neu"); const n = +(r.headers.get("X-Persons") || 0), t0 = Date.now(), war = rot > 0; if (n > 0) rot = t0; else if (rot && t0 - rot > 1500) rot = 0; if (war !== rot > 0) person(); }
+  function antwort(r) { if (r.status === 204) return; box.classList.remove("ls-neu"); const n = +(r.headers.get("X-Persons") || 0), t0 = Date.now(), war = rot > 0; if (n > 0) rot = t0; else if (rot && t0 - rot > 1500) rot = 0; if (war !== rot > 0) person(); }
   seite.onclick = () => setz({s: S.s === "l" ? "r" : "l"}); zu.onclick = () => { setz({an: false}); auf.focus({preventScroll: true}); }; auf.onclick = () => { setz({an: true}); zu.focus({preventScroll: true}); };
   function start() { lies(); D.body.append(box, auf); texte(); malen();
     const h = D.querySelector("body>header"); if (window.ResizeObserver) { const o = new ResizeObserver(() => { kopf(); hoch(); }); if (h) o.observe(h, {box: "border-box"}); o.observe(box); }

@@ -102,6 +102,7 @@ SHELL_JS = r"""() => {
   else scan(w, 0);
   return {cls: [...w.classList].filter(c => /^fx-(full|bottom|mid|side|seite)$/.test(c)).join(""), id: w.id || w.className,
           rect: [r.left, r.top, r.width, r.height].map(Math.round), W, H,
+          sp: (() => { const l = document.querySelector("#ls[data-m=spalte]"); if (!vis(l)) return [0, 0]; const q = l.getBoundingClientRect(); return l.dataset.s === "r" ? [0, Math.round(W - q.left)] : [Math.round(q.right), 0]; })(),
           ic: ic ? (ic.querySelector("svg, img") ? "[Bild]" : ic.textContent.trim()) : "", icl: icr ? Math.round(icr.left - r.left) : -1,
           title: b ? b.textContent.trim() : "", gross: b ? parseFloat(getComputedStyle(b).fontSize) : 0, kopf: Math.round(document.querySelector("header") ? document.querySelector("header").getBoundingClientRect().bottom : 0), tl: br ? Math.round(br.left - r.left) : -1, tt: br ? Math.round(br.top - r.top) : -1,
           x: xr ? [xr.left, xr.top, xr.width, xr.height].map(Math.round) : null, xround: x ? parseFloat(getComputedStyle(x).borderTopLeftRadius) >= Math.min(xr.width, xr.height) * 0.45 : false,
@@ -134,7 +135,9 @@ def hulle_ok(s, modus, wo, vorher_titel=None):
         p(s["cls"] == "fx-seite" and s["xtxt"].startswith("‹ ") and xl - rl < s["W"] / 3 and xt - rt < 60 and xh >= 40 and xw >= 40, "eine Seite mit «‹ Zurück» oben links (%s, %r, %s in %s)" % (s["cls"], s["xtxt"], s["x"], s["rect"]))
         p(s["xhit"], "«‹ Zurück» antippbar (nichts liegt darüber)")
         p(s["gross"] >= 20 and s["icl"] < s["tl"], "grosser Titel (%s px), Symbol davor" % s["gross"])
-        p(s["tabs"] >= 5 and abs(rt - s["kopf"]) <= 1 and rl <= 1 and rw >= s["W"] - 2 and rt + rh >= s["H"] - 2, "an derselben Stelle unter den Reitern (%d Reiter sichtbar, %s, Kopf bis %s)" % (s["tabs"], s["rect"], s["kopf"]))
+        # neben dem Livebild als Spalte (moveeye-9, Teil B) beginnt die Seite gleich daneben, sonst ganz links; sie füllt den ganzen Rest
+        l_, r_ = s["sp"]
+        p(s["tabs"] >= 5 and abs(rt - s["kopf"]) <= 1 and (l_ <= rl <= l_ + 16 if l_ else rl <= 1) and (r_ <= s["W"] - rl - rw <= r_ + 16 if r_ else rl + rw >= s["W"] - 2) and rt + rh >= s["H"] - 2, "an derselben Stelle unter den Reitern (%d Reiter sichtbar, %s, Kopf bis %s)" % (s["tabs"], s["rect"], s["kopf"]))
         p(not s["backs"], "kein zweites «‹ Zurück» sichtbar (%s)" % s["backs"])
         if vorher_titel is not None:
             p(s["title"] != vorher_titel, "Titel wechselt auf das Untermenü (%r)" % s["title"])
@@ -244,7 +247,10 @@ def main():
                 while time.time() < end:
                     s = shell(pg)
                     if s and s["title"] and (not s["inner"] or "fenster=1" in s["inner"]):
-                        pg.wait_for_timeout(350); return shell(pg)
+                        pg.wait_for_timeout(350); s = shell(pg)
+                        if s and s["cls"] == "fx-seite" and abs(s["rect"][1] - s["kopf"]) > 1:      # the head is just changing its height (0.2 s): measure again when it stands
+                            pg.wait_for_timeout(600); s = shell(pg)
+                        return s
                     pg.wait_for_timeout(150)
                 return s
 
