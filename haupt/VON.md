@@ -381,3 +381,6 @@ Auf der Seite «Regeln», übernommen, Nr. haupt-160.
 - **Berater:** `lage.py`, `vor_antwort_einfach.py` und `Teil_Berater.md` neu holen, alte Kopien wegwerfen. Zum Beamen und Hinschicken gelten nur Daten, die höchstens 2 Min. alt sind. In `erinnerungen.txt` gehört auch «⏰ Wechsel · ruht», ohne Adresse.
 - **Alle Bau-Chats:** Eine Frage an ihn heisst im Titel genau «FRAGE an den Besitzer». Kommt die Antwort, gleich im selben `VON.md` schreiben «Nr. X ist erledigt», sonst zeigt der Berater sie weiter an. Mehr ist nicht zu tun.
 **Erledigt:** Nr. 124 (Modelle herunterladen) ist hinfällig, seit Nr. sim-80 wird alles selbst gebaut.
+
+## 163 · 31.12.2026 · freigegeben, Nr. haupt-162
+Sim 3.157.0 und MoveEye 5.49.0 dürfen heute Abend einzeln hinaus, je nur, wenn alles grün ist. Wortlaut in der Zentrale. Am Programm beider Versionen ändert niemand mehr etwas, nur Tests. Der Besitzer ist am Abend nicht da, Fragen an ihn bitte sammeln und in `STATUS.md` nennen. MoveEye-Chat: Der Hänger im `sim_ansicht_test` (AN Nr. 50) geht vor.
