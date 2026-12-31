@@ -4,6 +4,7 @@ extends SceneTree
 ##   cd simulator3d && HOME=<test-home> <godot> --headless --fixed-fps 60 --path . -s "$PWD/../werkzeuge/finger_tasten_test.gd" -- --no-update --no-tour
 ## Aus = nichts davon zu sehen; Ein = Stick und Knöpfe, gehen, umsehen, springen; Controller = weg, Tipp = wieder da.
 ## Nur ein Teil: FINGER_NUR=erkunden|kit|maggie|hospiz|pc|labor. Bilder (xvfb-run, --rendering-driver opengl3): FINGER_BILD=<ordner>.
+## Nr. sim-84: beim Grossvater auch mit einem echten Touchscreen ohne «Tablet» (iPad, Handy), zwei Finger zugleich.
 ## Ende: «Finger-Tasten-Test OK» oder «SCRIPT ERROR: Finger-Tasten-Test: …».
 ## CI: --fixed-fps 60
 
@@ -292,8 +293,52 @@ func kit() -> void:
 	main.tablet.setzen(false)
 	await wait(0.4)
 	ok("Grossvater, wieder Aus: weg", not h.stick.visible)
+	await _touchscreen(h, da)
 	main.control({"action": "kit", "do": "stop"})
 	await wait(1.5)
+
+
+func _touchscreen(h, da: Callable) -> void:
+	"""Nr. sim-84: iPad und Handy. Godot kennt den Touchscreen selbst (hier nachgestellt), der Schalter «Tablet» ist aus, die Finger kommen echt"""
+	Input.emulate_touch_from_mouse = true
+	ok("Touchscreen ohne «Tablet»: Stick, Aktion, Springen", not UI.tablet and DisplayServer.is_touchscreen_available() and await bis(da, 2.0))
+	await wait(0.3)
+	var n := {"ab": 0, "auf": 0, "akt": 0}
+	h._btn_sprung.button_down.connect(func(): n["ab"] += 1)
+	h._btn_sprung.button_up.connect(func(): n["auf"] += 1)
+	h._btn_akt.button_down.connect(func(): n["akt"] += 1)
+	var c := mitte(h.stick)
+	var vor := c + Vector2(0, -60)
+	var ds := mitte(h._btn_sprung)
+	await finger(0, ds, true)
+	await finger(0, ds, false)
+	ok("Touchscreen: ein Finger allein drückt Springen genau einmal %s" % n, n["ab"] == 1 and n["auf"] == 1 and not h.halt_sprung)
+	await finger(0, c, true)
+	await zieh2(0, vor, c)
+	await finger(1, ds, true)
+	ok("Touchscreen: der zweite Finger drückt Springen, der erste geht weiter", n["ab"] == 2 and h.halt_sprung and h.stick_v.y < -0.5)
+	await finger(1, ds, false)
+	ok("Touchscreen: und lässt es los", n["auf"] == 2 and not h.halt_sprung and h.stick_v.y < -0.5)
+	await finger(1, mitte(h._btn_akt), true)
+	await finger(1, mitte(h._btn_akt), false)
+	ok("Touchscreen: der zweite Finger drückt Aktion", n["akt"] == 1)
+	finger(1, ds, true)                                       # ab und auf im gleichen Bild (langsames Gerät)
+	await finger(1, ds, false)
+	await wait(0.1)
+	ok("Touchscreen: ganz kurz getippt, gedrückt und wieder los %s" % n, n["ab"] == 3 and n["auf"] == 3 and not h.halt_sprung)
+	await finger(0, vor, false)
+	await finger(5, c, true)                                  # umgekehrt: der Finger am Stick ist nicht der, den Godot auch als Maus schickt
+	await finger(0, ds, true)
+	await finger(0, ds, false)
+	finger(0, ds, true)
+	await finger(0, ds, false)
+	await wait(0.1)
+	ok("Touchscreen: kein Tipp zählt doppelt %s" % n, n["ab"] == 5 and n["auf"] == 5 and not h.halt_sprung)
+	await finger(5, c, false)
+	ok("Touchscreen: Stick los", h.stick_v == Vector2.ZERO)
+	Input.emulate_touch_from_mouse = false
+	await wait(0.4)
+	ok("ohne Touchscreen und «Tablet»: wieder weg", not h.stick.visible)
 
 
 func maggie() -> void:

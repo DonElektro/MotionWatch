@@ -256,25 +256,38 @@ func _rund(text: String, col: Color) -> Button:
 	b.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 	b.add_theme_constant_override("outline_size", 4)
 	b.gui_input.connect(_zweiter.bind(b))
+	b.button_down.connect(func():
+		if not b.has_meta("zweit"):
+			b.set_meta("maus_bild", Engine.get_process_frames()))
 	root.add_child(b)
 	return b
 
 
 func _zweiter(ev: InputEvent, b: Button) -> void:
-	"""Nr. sim-83, Tablet: Godot drückt einen Knopf nur mit dem ersten Finger (als Maus). Ein zweiter, während der erste geht, drückt ihn hier"""
-	if not UI.tablet or not ev is InputEventScreenTouch:
+	"""Godot drückt einen Knopf nur mit dem ersten Finger (als Maus). Ein zweiter, während der erste geht, drückt ihn hier: mit dem Schalter
+	«Tablet» (Nr. sim-83) und auf jedem Touchscreen, also auch iPad und Handy (Nr. sim-84)"""
+	if not ev is InputEventScreenTouch:
 		return
 	if ev.pressed:
-		_zweit_ab.call_deferred(b, ev.index)
-	elif b.has_meta("zweit") and int(b.get_meta("zweit")) == ev.index:
+		if UI.finger():
+			b.set_meta("tipp", ev.index)
+			_zweit_ab.call_deferred(b, ev.index)
+		return
+	if int(b.get_meta("tipp", -1)) == ev.index:
+		b.remove_meta("tipp")
+	if int(b.get_meta("zweit", -1)) == ev.index:
 		b.remove_meta("zweit")
 		b.button_up.emit()
 
 
 func _zweit_ab(b: Button, idx: int) -> void:
-	if not b.is_pressed() and _stick_idx != -2 and _stick_idx != idx:
-		b.set_meta("zweit", idx)
-		b.button_down.emit()
+	if b.is_pressed() or _stick_idx == -2 or _stick_idx == idx or int(b.get_meta("maus_bild", -1)) == Engine.get_process_frames():
+		return                                               # (maus_bild: Godot hat ihn in diesem Bild schon selbst gedrückt)
+	b.set_meta("zweit", idx)
+	b.button_down.emit()
+	if int(b.get_meta("tipp", -1)) != idx:                   # ganz kurz getippt: der Finger ist schon wieder weg
+		b.remove_meta("zweit")
+		b.button_up.emit()
 
 
 func _bau_menu() -> void:

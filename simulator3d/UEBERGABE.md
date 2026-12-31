@@ -9,6 +9,7 @@ Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weite
 - `finger_tasten.gd`: Stick und runde Knöpfe für Spiele, die keine hatten: Maggie (`maggie_story.gd`), Schleicher / Wächter (`localplay.gd`), Roboter-Labor (`roboter_labor.gd _finger_tick`). `Zug` nimmt Finger oder linke Maus, je nachdem, was zuerst kommt.
 - Grossvater, Erkunden, Hospiz: die vorhandenen Tasten. Neu dort: Wischen mit der Maus (`kit_hud.gd _swipe_input`, `explore.gd finger_umsehen`), zweiter Finger auf Knopf und grünem Stick.
 - **Umweg, falls das Tablet nur einen Finger meldet:** Stick loslassen und innert 0,6 s «Springen» = der Sprung geht nach vorn (`_nachlauf`, `nachlauf`).
+- **Zweiter Finger überall (Nr. sim-84, wip-sim-finger2):** Beim Grossvater drückt ein zweiter Finger die runden Knöpfe auch auf iPad und Handy (`kit_hud.gd _zweiter`, fragt `UI.finger()` statt `UI.tablet`). Kurze Tipps zählen genau einmal. **Offen:** echtes iPad und Handy.
 - Aus = nichts davon. Test: `finger_tasten_test` (`FINGER_NUR=…`, Bilder `FINGER_BILD=<ordner>`). **Offen:** echtes Tablet.
 
 ## NEU 3.157.0 (real-sim-31570, 31.12.2026; Nr. sim-74): Maschinen und Geräte
