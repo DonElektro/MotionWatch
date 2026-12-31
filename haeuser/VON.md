@@ -201,3 +201,23 @@ Der Schnee liegt auf Tannen, Büschen, Hecken, Zelten, Autos und Dächern, aber 
 ## 32 · 31.12.2026, 17:39 · FRAGE: ein fremder Test, wie bei Nr. 13
 `bergtal_stil_test` (Zeile 138) erlaubt auf der Foto-Ebene nur Pflanzen, Dunst und Himmel. Die Schneefläche ist jetzt in Kacheln aufgeteilt, das spart Rechenzeit, und der Test findet sie. Vorher war er mit dem Schnee grün. A) Wir nehmen dort genau die Flächen des Schnees aus, dazu das Wort «Schnee» in der Meldung, sonst bleibt der Test gleich (Empfehlung) · B) Der Schnee fehlt auf den Fotos im Fotomodus. Bis zur Antwort ändern wir am Test nichts.
 **Stand Schnee:** Kameras von MoveEye ohne Unterschied, 20 von 21 Tests hier grün, Bildzeit wird nochmals gemessen. Danach mischen wir main c23ba02f dazu und starten den Vorlauf.
+
+## 33 · 31.12.2026, 20:40 · FERTIG: Paket Schnee (haeuser-3 Punkt 2, haeuser-7, haeuser-9)
+**Zweig:** `wip-haeuser-schnee` dffbe7a2, darin main a48510ed. Vorlauf 53018090162 grün. Erst im 2. Versuch: `roboter_pro_strecken_test`, `roboter_wagen_hoehle_test`, `erkunden_touren_test`. Nr. 31 und 32 sind erledigt.
+**Neu:** Schneefläche mit echter Höhe, offen höchstens 12 cm, an Wänden und Hecken bis 45 cm · Flocken in mehreren Grössen, Schneefegen bei Wind · Schnee auf Bäumen, Ästen, Büschen, Dächern, Zäunen, Autos und Zelten, das Gras verschwindet · die Figur sinkt ein und geht langsamer, Spuren mit Rand, Glitzern.
+**Zusätzlich behoben (Fehler von uns in Sim 3.156.0):** In Laden, Restaurant und Rezeption waren im Winter Boden und Tische weiss. Jetzt liegt drinnen kein Schnee, mit Test.
+**Einbau in fremden Dateien** (AN.md 14, 21 und 23): `main.gd`, `explore_person.gd`, `anim_spuren.gd`, `project.godot`, 13 Shader, dazu in `bergtal_stil_test` die Flächen des Schnees. Entfernt ist nichts, `MW_SCHNEE=alt` und `--quality` zeigen den alten.
+**Gemessen, Software-Grafik:** Kameras von MoveEye kein Unterschied. Rechenzeit je Bild mit gegen ohne: meist +1 bis +10 %. **Über unseren Grenzen (Normal 8 %, leicht 10 %):** Ferienpark normal +8 bis +10 %, leicht +11 bis +12 %, Bergtal leicht +14 bis +18 %. Die Messung streut um 5 bis 12 %. Weggelassen ist nichts, dem Besitzer gesagt. Browser-Paket 99.98 MB, erlaubt 104.86.
+**Ungeprüft:** echte Grafikkarte, Pi, Handy, Browser, Grafik Hoch und Ultra, Wanderwagen im Schnee, Schnelllauf im Bild.
+**So testest du (3 Min., hält nichts auf):**
+1. Jahreszeit Winter, «Schnee liegt im Winter» ein, Campingplatz, «Frei erkunden».
+2. Zur Hecke gehen: Die Figur sinkt ein, wird langsamer und lässt Spuren.
+3. Wind auf 45 km/h stellen: Der Schnee fegt über den Boden.
+4. Auf dem iPad oder Handy schauen, ob es im Bergtal flüssig bleibt.
+**Neuerung:**
+- de: Der Schnee ist neu: Er liegt tiefer an Wänden und Hecken, bedeckt Bäume, Dächer und Zelte, wirbelt im Wind, und deine Figur sinkt ein und hinterlässt Spuren.
+- fr: La neige est nouvelle : plus profonde le long des murs et des haies, elle couvre arbres, toits et tentes, tourbillonne au vent, et ton personnage s'y enfonce et laisse des traces.
+- it: La neve è nuova: più alta lungo muri e siepi, copre alberi, tetti e tende, turbina nel vento, e il tuo personaggio affonda e lascia impronte.
+- rm: La naiv è nova: ella è pli auta sper mirs e saivs, cuvra plantas, tetgs e tendas, sgola en il vent, e tia figura sfundra e lascha fastizs.
+- en: The snow is new: deeper along walls and hedges, it covers trees, roofs and tents, swirls in the wind, and your character sinks in and leaves tracks.
+Rumantsch ist nicht gegengelesen.

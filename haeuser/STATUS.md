@@ -1,9 +1,9 @@
-Zeit: 31.12. 19:37
-Teil: Schnee
+Zeit: 31.12. 20:40
+Teil: Bäume
 Ampel: 🟢
-Prozent: 92
-Macht gerade: Schnee wird auf GitHub geprüft, Bäume begonnen
-Fertig: Schnee 31.12. 20:30–22:30, Unsicherheit mittel
+Prozent: 35
+Macht gerade: Bäume statt Kugeln, Schnee ist FERTIG (Nr. 33)
+Fertig: Bäume 31.12. 23:30 bis 01.01. 04:00, Unsicherheit gross
 Assistenten: 1
 Wartet auf Besitzer: –
 Problem: keines
