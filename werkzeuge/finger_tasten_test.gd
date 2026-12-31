@@ -3,8 +3,9 @@ extends SceneTree
 ## rover_pad.gd, explore.gd). Der Finger kommt wie unter Linux als linke Maustaste, dazu einmal als echter zweiter Finger.
 ##   cd simulator3d && HOME=<test-home> <godot> --headless --fixed-fps 60 --path . -s "$PWD/../werkzeuge/finger_tasten_test.gd" -- --no-update --no-tour
 ## Aus = nichts davon zu sehen; Ein = Stick und Knöpfe, gehen, umsehen, springen; Controller = weg, Tipp = wieder da.
-## Nur ein Teil: FINGER_NUR=erkunden|kit|maggie|pc|labor. Bilder (xvfb-run, --rendering-driver opengl3): FINGER_BILD=<ordner>.
-## Ende: «Finger-Tasten-Test OK» oder «SCRIPT ERROR: Finger-Tasten-Test: …». CI: --fixed-fps 60
+## Nur ein Teil: FINGER_NUR=erkunden|kit|maggie|hospiz|pc|labor. Bilder (xvfb-run, --rendering-driver opengl3): FINGER_BILD=<ordner>.
+## Ende: «Finger-Tasten-Test OK» oder «SCRIPT ERROR: Finger-Tasten-Test: …».
+## CI: --fixed-fps 60
 
 const UI := preload("res://scripts/ui_style.gd")
 
@@ -413,6 +414,47 @@ func pc() -> void:
 	await wait(0.5)
 
 
+func hospiz() -> void:
+	var h = main.horror
+	h.set_password("%d" % (1000 + randi() % 9000))         # irgendeines, nur im Test-HOME
+	main.kids_on = false
+	h.command({"do": "start", "chapter": 1, "strength": 0.0, "end": "offen"})
+	var lauf: bool = await bis_echt(func(): return h.running and str(h.phase) == "intro", 90.0)
+	ok("Hospiz: Nacht 1 bereit", lauf)
+	if not lauf:
+		return
+	h._night_go()
+	h._morning()
+	await wait(0.3)
+	h.raetsel._found()
+	h.raetsel._done()
+	h._choose("d1", "follow")
+	await wait(1.0)
+	var p = main.explore.person
+	var pad = main.rover_pad
+	ok("Hospiz: man geht selbst", main.explore.person_on() and str(h.wege.modus) == "spur")
+	ok("Hospiz, Aus: keine Finger-Tasten", not p.touch.visible)
+	main.tablet.setzen(true)
+	var da := func() -> bool: return p.touch.visible and pad.is_visible_in_tree() and pad.modulate.a > 0.5
+	ok("Hospiz, Ein: Knöpfe und Stick zu sehen", await bis(da, 2.0))
+	await wait(1.0)
+	ok("Hospiz: alles im Bild, nichts übereinander", im_bild(p.touch.knoepfe.values() + [pad]))
+	await foto("hospiz")
+	var c: Vector2 = pad.get_global_rect().position + pad.center()
+	var a: Vector3 = p.figur.pos()
+	await maus(c, "ab")
+	await maus(c + Vector2(0, -50), "zieh", c)
+	await wait(1.2)
+	ok("Hospiz: Stick, die Figur geht %.1f m" % p.figur.pos().distance_to(a), p.figur.pos().distance_to(a) > 0.5)
+	await maus(c + Vector2(0, -50), "auf")
+	await pad_weg("Hospiz", da)
+	main.tablet.setzen(false)
+	await wait(0.4)
+	ok("Hospiz, wieder Aus: weg", not p.touch.visible)
+	h.command({"do": "stop"})
+	await wait(1.0)
+
+
 func labor() -> void:
 	main.tablet.setzen(true)
 	main.control({"action": "roboter", "do": "open"})
@@ -469,7 +511,7 @@ func _run() -> void:
 	if main.news != null and main.news.visible:
 		main.news.close(false)
 	var nur := OS.get_environment("FINGER_NUR")
-	for t in ["erkunden", "kit", "maggie", "pc", "labor"]:
+	for t in ["erkunden", "kit", "maggie", "hospiz", "pc", "labor"]:
 		if nur == "" or nur == t:
 			await call(t)
 	if errs.is_empty():
