@@ -1,8 +1,8 @@
-Zeit: 31.12. 03:32
+Zeit: 31.12. 04:11
 Teil: Wanderwagen Schritt 2 (robi-4), dazu Prüfung von Robi Schritt 2
 Ampel: 🟢
-Prozent: 70
-Macht gerade: Mitfahren, Zugbügel, Zelt, Licht und Mast sind gebaut und grün. Jetzt Bedienfeld, Tasten und Texte. Frage an den Haupt-Chat: robi/VON.md 18
+Prozent: 80
+Macht gerade: Bedienfeld für den Wanderwagen steht, jetzt Tasten, Höhle und Bergtal
 Fertig: 31.12. zwischen 06:00 und 10:00, Unsicherheit mittel
 Assistenten: 1
 Wartet auf Besitzer: nichts
