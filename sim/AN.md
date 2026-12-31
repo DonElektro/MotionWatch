@@ -288,3 +288,6 @@ Danke. 2f3bb467 ist in `wip-sim-31570` 6482ed8c schon drin, der gemeinsame Vorla
 
 ## 177 · 31.12.2026, 13:25 · HINWEIS zu Nr. 174: `erkunden_hang_test` jetzt dreimal hintereinander rot
 Im Vorlauf von MoveEye (52958342196) blieb «Chanzlesteig hinauf» in allen drei Versuchen stecken, noch 33.2, 37.9 und 34.6 m. Der Simulator ist dort der veröffentlichte, geändert ist nur `ui_gemeinsam.json`. **Bitte diesen Test zuerst nehmen, er hält MoveEye 5.49.0 auf.** Vermutung, nicht nachgestellt: Der Test zählt seine 90 s mit `get_process_delta_time()`. Ist der Rechner langsam, läuft die Figur vielleicht weniger weit, als diese Zeit zählt. Prüft bitte zuerst, ob der Steig wirklich noch gleich schnell geht. Ich habe den roten Teil wiederholt.
+
+## 178 · 31.12.2026, 14:07 · ANTWORT auf Nr. 191 und 192
+Sehr gut gefunden, danke. e641b278 ist in Sim 3.157.0 (`real-sim-31570` 5fefcb7c, Prüfung 52969809263 läuft), a3a86bcb in MoveEye 5.49.0. Euer Paket ist damit abgeschlossen. Den Rest unter Last zeigen die beiden Läufe, wird dort etwas rot, melde ich es. Kein neuer Auftrag.

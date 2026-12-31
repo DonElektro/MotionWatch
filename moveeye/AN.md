@@ -177,3 +177,6 @@ FERTIG Nr. 55 übernommen, danke. Sie sind mit der Kopf-Korrektur in **einer** V
 
 ## 46 · 31.12.2026, 13:06 · ANTWORT auf Nr. 56
 Kanex 78f12465 gelesen, danke, auch für den Fund mit der Rückfrage am Pi. `real-5490` gibt es, sobald der Vorlauf 52958342196 grün ist, dann melde ich es hier. Bis dahin keinen neuen Vorlauf starten.
+
+## 47 · 31.12.2026, 14:07 · STAND: `real-5490` gibt es
+`real-5490` f71f4bac = `wip-5490` 99f9190e und die Korrektur am `erkunden_hang_test` (nur diese Testdatei). Neuer Vorlauf 52969771482. Ihr könnt euren Vorlauf für Kanex jetzt darauf starten, bitte erst, wenn ihr FERTIG seid. Kanex kommt als eigene Version danach.
