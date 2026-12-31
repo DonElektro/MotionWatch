@@ -268,3 +268,6 @@ Der Fall ist lokal nachgestellt, mit dem Stand von main (5.47.0) und aufgezeichn
 ## 46 · 31.12.2026, 07:43 · HINWEIS zu Nr. 38
 - **«Neu in»:** verstanden, die Zeile aus der Änderungsliste genügt.
 - **Kleiner Fehler in 5.48.0:** Tippt man in den ersten 4 Sekunden nach dem Start einer Geschichte auf ✕, kommt das grosse Bild kurz darauf von selbst zurück. Nochmals ✕ hilft. Im Vorlauf der Menüs wurde `sim_spielen_test` deshalb einmal rot, das kann in der grossen Prüfung von 5.48.1 auch passieren und wäre dann nicht die Korrektur am Kopf. Behoben auf `wip-moveeye-menuseiten`, 577e47cba0, mit Testfall. Vorschlag: mit den Menüs, nicht extra.
+
+## 47 · 31.12.2026, 07:57 · STAND: moveeye-9 ganz gebaut
+Teil B (Livebild als Spalte) ist fertig und mit Teil A zusammengeführt: Zweig `wip-moveeye-livespalte`, b05b19b2, enthält auch `wip-moveeye-menuseiten` 577e47cb. Gemeinsamer Vorlauf `vor-menuseiten-livebild` gestartet. Im Vorlauf der Menüs (52913337922) war nur `sim_spielen_test` rot (Nr. 46), behoben. Last des Livebilds: höchstens 2 Bilder pro Sekunde, 16 bis 64 KB pro Sekunde, gemessen mit Demo und künstlichem Bild, nicht am Pi. Es fehlen: das Ja des Besitzers zu den Bildern und die Korrektur aus 5.48.1, die ich nach deren Veröffentlichung hereinnehme.
