@@ -9,7 +9,11 @@ const FAELLE := {
 	"probe_1_verwehung": ["camping", "clear", 15.2, Vector3(-8.8, 1.6, -17.4), Vector3(-16.0, 0.5, -20.9), 58.0, 10.0, 25.0, []],
 	"probe_2_figur": ["camping", "clear", 14.0, Vector3(-9.6, 1.5, -16.6), Vector3(-12.9, 0.6, -20.0), 52.0, 10.0, 25.0, [Vector2(-18.0, -20.15), Vector2(-12.6, -20.0)]],
 	"probe_3_flocken": ["camping", "snow", 13.0, Vector3(6.0, 1.9, 3.5), Vector3(-1.5, 0.9, -9.0), 62.0, 28.0, 20.0, []],
-	"probe_4_bergtal": ["bergtal", "clear", 13.0, Vector3(14.5, 1.9, -1.0), Vector3(23.5, 0.5, -10.0), 60.0, 10.0, 0.0, []]}
+	"probe_5_spuren": ["camping", "clear", 15.4, Vector3(-9.7, 2.3, -17.3), Vector3(-12.3, 0.1, -18.7), 56.0, 10.0, 25.0,
+			[Vector2(-17.0, -20.1), Vector2(-13.3, -20.0), Vector2(-11.3, -18.2), Vector2(-11.6, -14.8)]],
+	"probe_4_bergtal": ["bergtal", "clear", 14.5, Vector3(1.6, 1.9, 11.0), Vector3(10.0, 0.35, 15.4), 58.0, 10.0, 0.0, [], "biwak"],
+	"t_c": ["bergtal", "clear", 12.5, Vector3(17.0, 2.0, 13.0), Vector3(8.0, 0.0, 22.0), 60.0, 10.0, 0.0, [], "pass"],
+	"t_d": ["bergtal", "clear", 14.5, Vector3(-3.0, 2.2, -3.0), Vector3(4.0, 0.0, 1.0), 60.0, 10.0, 0.0, [], "felsnische"]}
 var main
 var vp: SubViewport
 var cam: Camera3D
@@ -103,9 +107,11 @@ func _run() -> void:
 		if nur != "" and not name in nur.split(","):
 			continue
 		var f: Array = FAELLE[name]
-		if str(f[0]) != szene:
-			szene = f[0]
-			main.set_scene(szene)
+		if str(f[0]) + (str(f[9]) if f.size() > 9 else "") != szene:
+			szene = str(f[0]) + (str(f[9]) if f.size() > 9 else "")
+			if f.size() > 9:
+				main.bt_spot = f[9]
+			main.set_scene(f[0])
 			await wait(5.0)
 			main.snow.emitting = false
 			main.snow.restart()
@@ -153,20 +159,26 @@ func _gehen(w: Array) -> void:
 	await wait(1.0)
 	var p = main.explore.person
 	var a: Vector2 = w[0]
-	var b: Vector2 = w[1]
+	main.schnee._abdruecke.clear()                            # nur die Spur dieses Bildes
+	main.schnee._spur_bild()
 	p.place(Vector3(a.x, 0.0, a.y))
 	await wait(2.5)
-	var r := (b - a).normalized()
-	p.figur.setzen(p.figur.pos(), atan2(-r.x, -r.y))
-	p.test_walk(Vector2(1, 0), 60.0, false)
 	var t0 := Time.get_ticks_msec()
 	var weg := 0.0
-	while Time.get_ticks_msec() - t0 < 25000:
-		await wait(0.05)
-		var q: Vector3 = p.figur.pos()
-		weg = (Vector2(q.x, q.z) - a).dot(r)
-		if weg > a.distance_to(b):
-			break
+	for i in range(1, w.size()):
+		var b: Vector2 = w[i]
+		var q0: Vector3 = p.figur.pos()
+		a = Vector2(q0.x, q0.z)
+		var r := (b - a).normalized()
+		p.figur.setzen(q0, atan2(-r.x, -r.y))
+		p.test_walk(Vector2(1, 0), 60.0, false)
+		var t1 := Time.get_ticks_msec()
+		while Time.get_ticks_msec() - t1 < 20000:
+			await wait(0.05)
+			var q: Vector3 = p.figur.pos()
+			if (Vector2(q.x, q.z) - a).dot(r) > a.distance_to(b):
+				break
+		weg += a.distance_to(b)
 	p.test_walk(Vector2.ZERO, 0.0, false)
 	await wait(0.6)
 	var qq: Vector3 = p.figur.pos()

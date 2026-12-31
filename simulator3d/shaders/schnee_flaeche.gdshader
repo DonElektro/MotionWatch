@@ -17,7 +17,7 @@ uniform float weit = 30.0;                   // m: hier läuft der Schnee auf 0 
 uniform float verweh = 1.0;
 uniform float hoechst = 0.45;
 uniform vec2 innen = vec2(0.0);              // Mitte des feinen Netzes
-uniform float innen_halb = 6.4;
+uniform float innen_halb = 5.0;
 uniform bool fein = false;
 uniform vec2 spur_mitte = vec2(0.0);
 uniform vec3 auge = vec3(0.0, 100.0, 0.0);
@@ -77,6 +77,10 @@ float tief(vec4 v, float k) {
 	return clamp(schnee_lage.y * v.g + verweh * v.b, 0.0, hoechst) * k;
 }
 
+float steil(vec4 dx, vec4 dz) {              // an der Felswand hält nichts (schnee.gd STEIL_A, STEIL_B)
+	return 1.0 - smoothstep(0.6, 0.85, length(vec2(dx.r, dz.r)));
+}
+
 vec2 spur_hier(vec2 w) {
 	vec2 a = abs(w - spur_mitte);
 	return texture(spur, w / SPUR_M).rg * (1.0 - smoothstep(11.6, 12.4, max(a.x, a.y)));
@@ -92,7 +96,7 @@ void vertex() {
 	vec4 dx;
 	vec4 dz;
 	feld(w.xz, v, dx, dz);
-	float d = tief(v, rand_k(w.xz));
+	float d = tief(v, rand_k(w.xz) * steil(dx, dz));
 	if (fein) {
 		vec2 a = abs(w.xz - innen);
 		vec2 s = spur_hier(w.xz) * (1.0 - smoothstep(innen_halb - 0.8, innen_halb - 0.2, max(a.x, a.y)));
@@ -108,11 +112,15 @@ void vertex() {
 	NORMAL = vec3(0.0, 1.0, 0.0);
 }
 
-float wellen(vec2 w) {                       // vom Wind gezogene feine Rippen und weiche Buckel, in m
-	vec2 l = vec2(dot(w, wind_dir), dot(w, vec2(-wind_dir.y, wind_dir.x)));
-	float gr = texture(noise_tex, l * vec2(0.055, 0.02)).r;
-	float ri = texture(noise_tex, l * vec2(0.34, 0.09) + 0.37).r;
-	return gr * 0.12 + ri * 0.03;
+float wellen(vec2 w) {                       // weiche, breite Buckel ohne Richtung, in m
+	return texture(noise_tex, w * 0.021).r * 0.3 + texture(noise_tex, w * 0.075 + 0.37).r * 0.05;
+}
+
+float rippeln(vec2 w) {                      // kleine Windrippeln quer zum Wind, mit Lücken, in m
+	float stelle = texture(noise_tex, w * 0.045 + 0.61).r;
+	float biegt = texture(noise_tex, w * 0.11 + 0.13).r;
+	float p = dot(w, wind_dir) * 21.0 + biegt * 16.0;
+	return (sin(p) + 0.3 * sin(p * 2.0 + 0.9)) * 0.0045 * smoothstep(0.42, 0.62, stelle);
 }
 
 void fragment() {
@@ -134,7 +142,7 @@ void fragment() {
 	vec4 dx;
 	vec4 dz;
 	feld(w, v, dx, dz);
-	float k = rand_k(w);
+	float k = rand_k(w) * steil(dx, dz);
 	float d0 = tief(v, k);
 	vec2 s = spur_hier(w);
 	float d = mit_spur(d0, s);
@@ -150,20 +158,25 @@ void fragment() {
 		float az = mit_spur(d0, spur_hier(w + vec2(0.0, e))) - mit_spur(d0, spur_hier(w - vec2(0.0, e)));
 		g += vec2(ax, az) / (2.0 * e) * (1.0 - smoothstep(10.0, 16.0, dist));
 	}
-	float we = 0.12;                                          // Rippen vom Wind
+	float ruhig = (1.0 - 0.8 * s.r) * smoothstep(0.03, 0.1, d0);
+	float we = 0.5;
 	float h0 = wellen(w);
-	g += vec2(wellen(w + vec2(we, 0.0)) - h0, wellen(w + vec2(0.0, we)) - h0) / we * (1.0 - smoothstep(15.0, 32.0, dist)) * (1.0 - 0.8 * s.r)
-			* smoothstep(0.03, 0.1, d0);
+	g += vec2(wellen(w + vec2(we, 0.0)) - h0, wellen(w + vec2(0.0, we)) - h0) / we * (1.0 - smoothstep(18.0, 32.0, dist)) * ruhig;
+	if (dist < 14.0) {
+		float r0 = rippeln(w);
+		g += vec2(rippeln(w + vec2(0.03, 0.0)) - r0, rippeln(w + vec2(0.0, 0.03)) - r0) / 0.03 * (1.0 - smoothstep(5.0, 14.0, dist)) * ruhig;
+	}
 	vec3 n = normalize(vec3(-g.x, 1.0, -g.y));
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 	// Schatten in Mulden, am Fuss der Dinge und in den Spuren: bläulich, nicht grau
 	float loch = s.r * smoothstep(0.03, 0.3, d0);
-	float ao = clamp(v.a * 0.55 * k + loch * 0.6 + (0.5 - texture(noise_tex, vec2(dot(w, wind_dir) * 0.055, dot(w, vec2(-wind_dir.y, wind_dir.x)) * 0.02)).r) * 0.25, 0.0, 0.85);
+	float ao = clamp(v.a * 0.55 * k + loch * 0.6 + (0.45 - texture(noise_tex, w * 0.021).r) * 0.5, 0.0, 0.85);
 	vec3 c = schnee_farbe.rgb * (0.93 + 0.07 * korn);
 	// offene Fläche etwas unter dem Weiss des Bodens, damit Buckel und Schatten sichtbar bleiben; zum Rand hin gleich wie er
 	float satt = k * smoothstep(0.02, 0.09, d0);
 	float zur = dot(n, sonne) - sonne.y;
-	c *= mix(vec3(1.0), ton * clamp(1.0 + zur * 1.5 * form, 0.55, 1.22), satt);
+	c *= mix(vec3(1.0), ton * clamp(1.0 + zur * 1.3 * form, 0.55, 1.2), satt);
+	c *= mix(vec3(1.0), vec3(0.84, 0.93, 1.06), satt * smoothstep(0.02, 0.3, -zur));      // von der Sonne weg: bläulich
 	ALBEDO = c * mix(vec3(1.0), vec3(0.5, 0.58, 0.72), ao);
 	ROUGHNESS = 0.92;
 	SPECULAR = 0.25;

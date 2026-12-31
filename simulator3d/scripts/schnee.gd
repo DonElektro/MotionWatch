@@ -18,11 +18,14 @@ const OFFEN := 0.12                    # m: höchste Tiefe auf offener Fläche
 const HOECHST := 0.45                  # m: höchste Tiefe überhaupt (Knie)
 const WAND := 0.35                     # m: Verwehung am Fuss einer Wand
 const WEG_K := 0.25                    # auf Wegen und Strassen: höchstens 3 cm
+const STEIL_A := 0.6                   # Steigung: ab hier wird es weniger, ab STEIL_B (gut 40°) nichts mehr
+const STEIL_B := 0.85
 const GROB := 2.0                      # m: Raster für Mulden, Hang, Wasser
 const SPUR_N := 512
 const SPUR_M := 25.6
 const SPUR_MAX := 1500
-const INNEN := 0.08                    # m: Maschen des feinen Netzes (161 × 161)
+const INNEN := 0.05                    # m: Maschen des feinen Netzes, gleich wie die Spurkarte
+const INNEN_N := 201
 const BUDGET_US := 3000                # höchstens so lange je Bild an der Karte rechnen
 const KASTEN := [Vector3(5, 4.5, 5), Vector3(14, 10, 14), Vector3(36, 18, 36)]
 const FLOCKEN := 4000                  # Vierecke (Normal)
@@ -48,7 +51,7 @@ var _tex: ImageTexture
 var _grob := {}                        # Vector2i -> [Boden, Mulde, Hang-Anteil, Wasser]
 var _grob_h := {}
 var _nahe := {}                        # Vector2i (4 m) -> Hindernisse
-var _wege := {}                        # Vector2i (0,5 m) -> true
+var _wege := {}                        # Vector2i (4 m) -> [[a, b, halbe Breite] …], Welt x / z: Wege und Strassen
 var _netz := {}                        # Wege des Bergtals (Tal-Meter)
 var _bt = null
 var _strasse := INF
@@ -170,7 +173,7 @@ func _lage() -> void:
 		_innen.visible = da and _da
 		for m in _mats:
 			m.set_shader_parameter("verweh", verweh)
-			m.set_shader_parameter("ton", Vector3(1.09, 1.08, 1.06) if b != null else (Vector3(0.95, 0.955, 0.965) if fall else Vector3(0.9, 0.91, 0.93)))
+			m.set_shader_parameter("ton", Vector3(0.93, 0.94, 0.955).lerp(Vector3(1.09, 1.08, 1.06), float(main.sun_behind_hills())) if b != null else (Vector3(0.95, 0.955, 0.965) if fall else Vector3(0.93, 0.94, 0.955)))
 	if dinge == null and ResourceLoader.exists(DINGE):
 		dinge = load(DINGE).new()
 		dinge.main = main
@@ -214,22 +217,44 @@ func _welt_neu() -> void:
 	_wege.clear()
 	_netz = Hang.wege(_bt) if _bt != null else {}
 	_strasse = INF
-	if main.scenes.data.has("road_z"):
+	var fp = main.scenes.data.get("ferienpark")
+	if main.scenes.data.has("road_z") and not main.scenes.data.has("road_line") and _bt == null:
 		_strasse = float(main.scenes.data["road_z"]) - 1.2
 	if main.gelaende != null and main.gelaende.on:
 		for pa in main.gelaende.paths:
-			var line: PackedVector2Array = pa[0]
-			var r: float = float(pa[1]) + 0.1
-			for i in range(line.size() - 1):
-				var st := maxi(1, int(ceil(line[i].distance_to(line[i + 1]) / 0.4)))
-				for j in range(st):
-					var q := line[i].lerp(line[i + 1], float(j) / st)
-					var n := int(ceil(r / ZELLE))
-					var c := Vector2i((q / ZELLE).round())
-					for x in range(-n, n + 1):
-						for z in range(-n, n + 1):
-							if (Vector2(c.x + x, c.y + z) * ZELLE).distance_to(q) <= r:
-								_wege[c + Vector2i(x, z)] = true
+			_weg_dazu(pa[0], float(pa[1]) + 0.1)
+	if _bt != null:                                          # die Passstrasse
+		var l := PackedVector2Array()
+		for q in _bt.road_pts:
+			var w: Vector3 = _bt.W(Vector3(q.x, 0.0, q.y))
+			l.append(Vector2(w.x, w.z))
+		_weg_dazu(l, 3.2)
+	elif fp != null and fp.has_method("WG"):
+		var alle: Array = [[[Vector2(-185.0, -104.0), Vector2(-185.0, 72.0)], 3.2], [[Vector2(-330.0, -58.0), Vector2(-185.0, -58.0)], 3.2],
+				[[Vector2(-291.0, -58.0), Vector2(-291.0, 35.0)], 3.2], [fp.FOREST_PATH, 1.0], [fp.BRIDGE_PATH, 1.0]]      # wie ferienpark._strassen_neu
+		for ln in fp.LANES:
+			alle.append([[Vector2(ln[1], ln[0]), Vector2(ln[2], ln[0])], 2.2])
+		for a in alle:
+			var l2 := PackedVector2Array()
+			for q in a[0]:
+				var w2: Vector3 = fp.WG(q.x, q.y)
+				l2.append(Vector2(w2.x, w2.z))
+			_weg_dazu(l2, a[1])
+
+
+func _weg_dazu(l: PackedVector2Array, hw: float) -> void:
+	for i in range(l.size() - 1):
+		var st := maxi(1, int(ceil(l[i].distance_to(l[i + 1]) / 2.0)))
+		var e := [l[i], l[i + 1], hw]
+		for j in range(st + 1):
+			var k := Vector2i((l[i].lerp(l[i + 1], float(j) / st) / 4.0).floor())
+			for x in [-1, 0, 1]:
+				for z in [-1, 0, 1]:
+					var kk := k + Vector2i(x, z)
+					if not _wege.has(kk):
+						_wege[kk] = []
+					if not e in _wege[kk]:
+						_wege[kk].append(e)
 
 
 func _hohl_nah() -> void:
@@ -299,10 +324,18 @@ func _grob_punkt(c: Vector2i) -> Array:
 func _auf_weg(x: float, z: float) -> bool:
 	if absf(z - _strasse) < 2.7:
 		return true
+	var p := Vector2(x, z)
+	for e in _wege.get(Vector2i(floori(x / 4.0), floori(z / 4.0)), []):
+		if Geometry2D.get_closest_point_to_segment(p, e[0], e[1]).distance_to(p) < float(e[2]):
+			return true
+	if bool(main.terrain) and _bt == null and main.geo != null:       # ein echter Ort: die Strassen der Karte (Rand 1 m inbegriffen)
+		for g in main.geo.road_segs.get(Vector2i(floori(x / 8.0), floori(z / 8.0)), []):
+			if Geometry2D.get_closest_point_to_segment(p, g[0], g[1]).distance_to(p) < float(g[2]) - 0.9:
+				return true
 	if _bt != null:
 		var v: Vector3 = _bt.V(Vector3(x, 0.0, z))
 		return Hang.auf_weg(_netz, Vector2(v.x, v.z), 0.9)
-	return _wege.has(Vector2i(roundi(x / ZELLE), roundi(z / ZELLE)))
+	return false
 
 
 func _punkt(x: float, z: float) -> Vector4:
@@ -323,6 +356,7 @@ func _punkt(x: float, z: float) -> Vector4:
 	var dunkel := clampf(mulde * 0.5, 0.0, 0.35)
 	var auf := 0.0
 	var ab := 0.0
+	var deckel := HOECHST                                    # niedrige Dinge (Zelt, Klotz, Bank) versinken nicht
 	var p := Vector2(x, z)
 	var zelle := Vector2i(floori(x / 4.0), floori(z / 4.0))
 	var nahe = _nahe.get(zelle)
@@ -338,6 +372,8 @@ func _punkt(x: float, z: float) -> Vector4:
 		if dd > 2.6:
 			continue
 		var ht: float = float(o["ht"]) if o.get("ht") != null else -1.0
+		if ht > 0.0:
+			deckel = minf(deckel, lerpf(clampf(ht * 0.25, 0.08, HOECHST), HOECHST, smoothstep(0.2, 1.5, dd)))
 		var kraft := 0.0
 		var breit := 1.5
 		if o.has("r"):
@@ -365,12 +401,15 @@ func _punkt(x: float, z: float) -> Vector4:
 		var lee := n.dot(Wetter.WIND_DIR.normalized())
 		breit *= 1.0 + 0.6 * maxf(lee, 0.0)
 		kraft *= (0.86 + 0.14 * lee) * clampf(0.88 + 0.35 * _rausch.get_noise_2d(p.x * 0.45 + 40.0, p.y * 0.45), 0.7, 1.0)
-		var f := clampf(1.2 - maxf(dd, 0.0) / breit, 0.0, 1.0)      # am Fuss ein Stück gleich hoch
+		breit *= 1.0 + 0.3 * _rausch.get_noise_2d(p.x * 0.3 - 70.0, p.y * 0.3)
+		# Profil einer Wächte: am Fuss hoch, bis zur Kante wenig fallend, dann steil hinunter
+		var u := maxf(dd, 0.0) / breit
+		var f := (1.0 - 0.3 * u) * (1.0 - smoothstep(0.5, 1.0, u))
 		if dd < -0.4 and not _haus(o):
 			f *= 1.0 - smoothstep(0.4, 1.0, -dd)
-		auf = maxf(auf, kraft * f * f * (3.0 - 2.0 * f))
+		auf = maxf(auf, kraft * f)
 		dunkel = maxf(dunkel, (0.9 if kraft > 0.1 else 0.5) * exp(-maxf(dd, 0.0) / 0.45))
-	hoch += auf + ab
+	hoch = minf(hoch + auf + ab, maxf(deckel - OFFEN * off, 0.0))
 	if _auf_weg(x, z):
 		off *= WEG_K
 		hoch = 0.0
@@ -395,7 +434,9 @@ func tiefe(x: float, z: float) -> float:
 	if not _an or offen <= 0.005 or _im_haus(Vector2(x, z)):
 		return 0.0
 	var v := _punkt(x, z)
-	return clampf(offen * v.y + verweh * v.z, 0.0, HOECHST)
+	var e := 0.5                                                 # wie im Shader: an der Felswand hält nichts
+	var st := Vector2(float(main.ground_y(x + e, z)) - float(main.ground_y(x - e, z)), float(main.ground_y(x, z + e)) - float(main.ground_y(x, z - e))).length() / (2.0 * e)
+	return clampf(offen * v.y + verweh * v.z, 0.0, HOECHST) * (1.0 - smoothstep(STEIL_A, STEIL_B, st))
 
 
 func tempo(person) -> float:
@@ -528,7 +569,7 @@ func _bauen() -> void:
 	for teil in range(2):
 		var mi := MeshInstance3D.new()
 		mi.name = ["schnee_aussen", "schnee_innen"][teil]
-		mi.mesh = _gitter(129, ZELLE) if teil == 0 else _gitter(161, INNEN)
+		mi.mesh = _gitter(129, ZELLE) if teil == 0 else _gitter(INNEN_N, INNEN)
 		var m := ShaderMaterial.new()
 		m.shader = load("res://shaders/schnee_flaeche.gdshader")
 		m.set_shader_parameter("noise_tex", main.noise_tex)
@@ -536,7 +577,7 @@ func _bauen() -> void:
 		m.set_shader_parameter("wind_dir", Wetter.WIND_DIR.normalized())
 		m.set_shader_parameter("hoechst", HOECHST)
 		m.set_shader_parameter("weit", N * ZELLE * 0.5 - 2.0)
-		m.set_shader_parameter("innen_halb", INNEN * 80.0)
+		m.set_shader_parameter("innen_halb", INNEN * (INNEN_N - 1) * 0.5)
 		mi.material_override = m
 		_im_fenster(mi)
 		mi.custom_aabb = AABB(Vector3(-33, -60, -33), Vector3(66, 120, 66))
@@ -640,10 +681,10 @@ func _stempel(a: Array) -> void:
 				continue
 			var p := Vector2(x + 0.5, z + 0.5) * m
 			var d := Geometry2D.get_closest_point_to_segment(p, e0, e1).distance_to(p)
-			var druck := 1.0 - smoothstep(r - 0.02, r + 0.045, d)
+			var druck := 1.0 - smoothstep(r - 0.03, r + 0.05, d)
 			if von != q:
 				var f := Geometry2D.get_closest_point_to_segment(p, von, q).distance_to(p)
-				druck = maxf(druck, 0.72 * (1.0 - smoothstep(r - 0.03, r + 0.06, f)))
+				druck = maxf(druck, 0.72 * (1.0 - smoothstep(r - 0.035, r + 0.06, f)))
 				d = minf(d, f)
 			var wulst := smoothstep(r, r + 0.045, d) * (1.0 - smoothstep(r + 0.05, r + rand, d))
 			var alt := _spur.get_pixel(posmod(x, SPUR_N), posmod(z, SPUR_N))
@@ -765,8 +806,9 @@ func _alte_flocken(weg: bool) -> void:
 	_alt_weg = weg
 	if weg:
 		if _alt_mat == null:
+			# -1 = alle Ebenen: der Durchgang für die Schatten; die Schatten der Kügelchen bleiben, sonst ändert sich das Kamerabild
 			var s := Shader.new()
-			s.code = "shader_type spatial;\nrender_mode unshaded;\nvoid vertex() {\n\tif ((int(CAMERA_VISIBLE_LAYERS) & 1152) != 0) {\n\t\tVERTEX = vec3(0.0);\n\t}\n}\n" \
+			s.code = "shader_type spatial;\nrender_mode unshaded;\nvoid vertex() {\n\tint e = int(CAMERA_VISIBLE_LAYERS);\n\tif (e != -1 && (e & 1152) != 0) {\n\t\tVERTEX = vec3(0.0);\n\t}\n}\n" \
 					+ "uniform vec4 farbe : source_color = vec4(0.95, 0.95, 0.97, 1.0);\nvoid fragment() {\n\tALBEDO = farbe.rgb;\n}\n"
 			_alt_mat = ShaderMaterial.new()
 			_alt_mat.shader = s
