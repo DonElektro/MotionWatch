@@ -4828,10 +4828,10 @@ gemeinsame Belegung «Kanex steuert MoveEye»: Tasten, Rad, Menü-Tasten und Hal
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: Selbsttest `knx_selftest`
 
-### `639zzzzzzzzxt_kanex_web.py` · 540 Zeilen
+### `639zzzzzzzzxt_kanex_web.py` · 550 Zeilen
 «Kanex steuert MoveEye», Weg der Webseite (iPhone, iPad, PC; Freigabe moveeye-14, Pakete 1 und 3): neue Belegung für jeden Controller, der kein PS5-Controller ist, auf der Live-Seite und in der Controller-Ansicht; Rad (L1), Belegungsbild (Menu lang), Menüs mit dem Controller bedienen (Menu kurz).
 - Einstieg (Kopf): KNW_JS (/kanex/ui.js, window.MWKNX: stand / klick / sperrt / neu), knw_sperrt(path, d) (was der Controller nie auslöst), _knw_routes() (ROUTE_HOOKS), _pf_knw() (PAGE_FILTERS); Tabellen aus 639zzzzzzzzxs (knx_json); Haken: pvPadSkip / pvHelpHook / pvMenuHook / pvAct / pvOk (538), mwPadNeu (470), MW_FETCH_GUARDS (639zzk), mwLupe.zoom (639zzzl)
-- Entscheide (Kopf): Plan moveeye-14 (Besitzer 31.12.2026): neue Belegung für alle Controller ausser dem PS5-Controller, dort wählbar; der Controller schaltet den Schutz nie, auch nicht im Menü; in Spielen gilt die Belegung des Simulators
+- Entscheide (Kopf): Plan moveeye-14 (Besitzer 31.12.2026): neue Belegung für alle Controller ausser dem PS5-Controller, dort wählbar; der Controller schaltet den Schutz nie, auch nicht im Menü; in Spielen gilt die Belegung des Simulators; Not-Aus der Servos mit Menu + B zusammen 1 s, auch im Menü, lösen nur am Bildschirm (Besitzer 31.12.2026, Nr. moveeye-15)
 - Funktionen: `_pf_knw`, `knw_sperrt`, `knw_ui_js`, `_knw_routes`, `knw_tag`, `_help_knw`, `knw_selftest`
 - Routen: `/kanex/ui.js`
 - trägt ein: `PAGE_FILTERS` ← `_pf_knw`, `ROUTE_HOOKS` ← `_knw_routes`

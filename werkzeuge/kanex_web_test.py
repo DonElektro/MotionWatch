@@ -9,6 +9,7 @@ Lautsprecher und Kopf sind in der Antwort von /api/state nachgestellt. Geprüft 
   4. BELEGUNGSBILD: Menu lang, gedrückte Tasten leuchten, ×; Handy hoch / quer, iPad: ganz im Bild, nichts läuft über
   5. WELCHER CONTROLLER: der PS5-Controller behält seine Belegung, die neue ist wählbar und gemerkt; SpaceMouse nie; Spiel und «An PS5» = wie bisher; Controller-Ansicht (538)
   6. MENÜS: Menu öffnet und schliesst, wählen, A, B, Reiter, rollen, Regler, Rahmen-Seiten; Not-Halt der Servos ist erreichbar
+  8. NOT-AUS (Nr. moveeye-15): Menu + B zusammen 1 s, in jeder Lage; kürzer, allein oder in einem Spiel nicht; lösen geht mit dem Controller nie
   7. SCHUTZ: jede Seite des Menüs, jeder Knopf, den der Controller drücken kann, wird gedrückt: keine Anfrage ändert Schutz, Alarm oder Sirene, der Stand bleibt gleich;
      auch ein Knopf, der dem Rahmen entgeht, wird am Klick-Weg und im Server aufgehalten; «Neustart» nur mit Rückfrage
 
@@ -176,7 +177,7 @@ def belegung(br, base, bild):
     print("4 Belegungsbild")
     for n, w, h in (("hoch", 390, 844), ("quer", 844, 390), ("ipad", 1180, 820), ("ipad_hoch", 820, 1180)):
         s = Seite(br, base, w, h); s.geh(); s.pad(); s.posts.clear(); s.taste(START, 1000); m = s.js_(MASS)
-        ok(m["l"] >= 0 and m["t"] >= 0 and m["r"] <= w and m["u"] <= h and m["x"] >= 44 and m["frei"] and m["zeilen"] == 11 and not m["ueber"] and m["schrift"] >= 12, "%s: ganz im Bild, × antippbar, 11 Tasten, nichts läuft über %s" % (n, m if m["ueber"] or m["t"] < 0 else ""))
+        ok(m["l"] >= 0 and m["t"] >= 0 and m["r"] <= w and m["u"] <= h and m["x"] >= 44 and m["frei"] and m["zeilen"] == 12 and not m["ueber"] and m["schrift"] >= 12, "%s: ganz im Bild, × antippbar, 11 Tasten und Not-Aus, nichts läuft über %s" % (n, m if m["ueber"] or m["t"] < 0 else ""))
         ok("/settings" not in s.p.url, "lang öffnet nicht auch noch das Menü"); s.js_("() => { taste(0,1); achse(0,.9) }"); s.p.wait_for_timeout(200)
         ok(s.js_("() => [...document.querySelectorAll('#knx-b .kr.dn')].map(e => e.dataset.t).sort().join()") == "a,ls" and s.js_("() => document.querySelectorAll('#knx-b svg .dn').length") == 2, "gedrückte Tasten leuchten"); bild(s.p, "belegung_" + n)
         s.js_("() => { taste(0,0); achse(0,0) }"); s.js_("() => taste(4,1)"); s.stick(1, 0); s.p.wait_for_timeout(250); r = s.js_("() => { const r = document.querySelector('#knx-r svg').getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }"); bild(s.p, "rad_" + n)
@@ -243,22 +244,55 @@ def menues(br, base, bild):
     s = Seite(br, base, 1180, 820); s.geh("/settings"); s.pad(); s.stick(1, 0); s.p.wait_for_timeout(100); s.stick(0, 0); s.p.wait_for_timeout(200); bild(s.p, "menue_ipad"); s.taste(START, 1000); ok("Wählen" in s.p.inner_text("#knx-b") and s.stand()["bild"], "Menu lang zeigt im Menü die Tasten des Menüs"); bild(s.p, "menue_belegung_ipad"); fertig(s)
 
 
+def notaus(br, base, bild):
+    print("8 Not-Aus"); s = Seite(br, base); s.geh(); s.p.wait_for_timeout(500); s.pad()
+    an, aus = (lambda i: s.js_("(i) => taste(i,1)", i)), (lambda i: s.js_("(i) => taste(i,0)", i)); w = lambda ms: s.p.wait_for_timeout(ms); stop = lambda: [d.get("op") for d in s.weg("/api/servo")]
+
+    def neu(u=None):
+        aus(START), aus(B), aus(L1), s.stick(0, 0); w(250); s.posts.clear()
+    neu(); an(START); w(1500); ok(s.stand()["bild"] and not stop(), "Menu allein lang: Belegung, kein Not-Aus"); aus(START); w(1200); ok("/settings" not in s.p.url, "und danach kein Menü")
+    neu(); an(START); w(150); an(B); w(150); ok(s.js_("() => document.querySelector('#knx-b .kr[data-t=notaus]').classList.contains('dn')") and "Not-Aus" in s.p.inner_text("#knx-b"), "der Not-Aus steht auf dem Bild und leuchtet mit"); bild(s.p, "notaus_belegung"); neu(); s.js_("() => MWKNX.bild(false)")
+    neu(); an(START); w(200); an(B); w(600); aus(B); w(900); ok(not stop() and not s.stand()["bild"], "Menu + B unter 1 s: kein Not-Aus, auch keine Belegung"); aus(START); w(1200); ok("/settings" not in s.p.url and not s.weg("/api/move"), "danach kein Menü, der Kopf fuhr nicht zur Mitte")
+    neu(); an(START); w(200); an(B); w(1350); ok(stop() == ["estop"], "Menu + B 1 s: Not-Aus %s" % stop()); ok("Not-Aus: der Kopf steht" in s.p.inner_text("body"), "mit einer Meldung"); w(1200); ok(stop() == ["estop"], "länger gehalten: genau einmal"); aus(START); w(100); aus(B); w(1200)
+    ok("/settings" not in s.p.url and not s.stand()["bild"] and not s.weg("/api/move"), "danach weder Menü noch Belegung noch Mitte")
+    neu(); an(START); w(1000); an(B); w(1300); ok(stop() == ["estop"], "auch wenn die Belegung schon da ist"); neu(); s.js_("() => MWKNX.bild(false)")
+    neu(); an(B); w(250); n = len(s.weg("/api/move")); an(START); w(1300); ok(n == 1 and stop() == ["estop"] and len(s.weg("/api/move")) == 1, "B zuerst, dann Menu: Not-Aus nach 1 s zusammen (B allein war vorher schon die Mitte)"); aus(B); aus(START); w(1000); ok("/settings" not in s.p.url, "danach kein Menü")
+    neu(); an(L1); w(150); s.stick(0, -1); w(200); an(START); an(B); w(1350); ok(stop() == ["estop"] and not s.stand()["rad"] and not s.weg("/api/light"), "bei offenem Rad: Not-Aus, das Rad geht ohne Wirkung zu"); neu(); w(200); ok(not s.weg("/api/light"), "auch beim Loslassen nichts")
+    s.js_("() => { Object.defineProperty(SIMV, 'open', {configurable: true, get: () => true, set: () => {}}) }"); neu(); an(START); an(B); w(1400); ok(not stop(), "im Spiel gilt die Belegung des Simulators"); fertig(s)
+    s = Seite(br, base); s.geh(); s.pad(PS5); s.posts.clear(); an(START); an(B); w(1400); ok(not stop(), "PS5-Controller mit seiner Belegung: unverändert"); s.c.close()
+    s = Seite(br, base); s.geh("/settings"); s.pad(); an(START); w(150); an(B); w(400); aus(B); w(100); aus(START); w(1200); ok("/settings" in s.p.url and not stop(), "im Menü, unter 1 s: das Menü geht nicht zurück und nicht zu")
+    ok(zum(s, "Kamera & Kopf"), "eine Gruppe öffnen"); s.taste(A); s.p.wait_for_timeout(500); z = s.js_("() => MWSG.zeigt()"); an(START); w(150); an(B); w(1350); aus(B); aus(START); w(900); ok(stop() == ["estop"] and z and s.js_("() => MWSG.zeigt()") == z and "/settings" in s.p.url, "im Menü 1 s: Not-Aus, die Seite bleibt stehen (%s)" % z); s.c.close()
+    # lösen: echt am Server auslösen, dann mit dem Controller versuchen
+    holen(base, "/api/servo", {"op": "estop"}); s = Seite(br, base); s.zusatz = {"servo": dict((holen(base, "/api/state")[1]["state"].get("servo") or {}), blocked="estop")}
+    for u, sel in (("/", "#srv-bar button"), ("/servo", "#sv-release")):
+        s.geh(u, 2500); s.pad(); s.posts.clear(); s.dialoge.clear(); r = s.js_("(q) => { const e = document.querySelector(q); return [!!e && e.getClientRects().length > 0, MWKNX.sperrt(e), MWKNX.klick(e), MWKNX.liste().includes(e)]; }", sel); w(400)
+        ok(r == [True, True, False, False] and not s.dialoge and not stop(), "%s: «Lösen» überspringt der Rahmen, direkt gedrückt passiert nichts %s" % (u, r))
+        s.p.click(sel); w(400); ok(len(s.dialoge) == 1, "mit dem Finger kommt die Rückfrage")
+    c, j = holen(base, "/api/servo", {"op": "release"}, {"X-MW-Pad": "1"}); ok(c == 403 and holen(base, "/api/servo")[1].get("blocked") == "estop", "Server: lösen mit der Kopfzeile des Controllers = 403, der Not-Aus bleibt")
+    holen(base, "/api/servo", {"op": "release"}); fertig(s)
+
+
 SAMMELN = """() => MWKNX.liste().map(e => [0, e.tagName, (e.innerText || e.getAttribute("aria-label") || e.type || "").trim().replace(/\\s+/g, " ").slice(0, 60)])"""
 # alles, was der Rahmen erreicht, einmal drücken – über denselben Weg wie die Taste A; jede Klappe öffnen (sie ist eine eigene Seite) und dort weiter, dann zurück
-RUNDGANG = """async () => { const w = ms => new Promise(r => setTimeout(r, ms)), war = new WeakSet(), out = {seiten: 0, da: 0, gedrueckt: 0, namen: [], keys: [], fehler: []};
+RUNDGANG = """async () => { const w = ms => new Promise(r => setTimeout(r, ms)), war = new WeakSet(), out = {seiten: 0, da: 0, gedrueckt: 0, namen: [], keys: [], fehler: [], fenster: 0};
+  // ein Knopf hat ein Fenster über die Seite gelegt: weg damit, sonst verdeckt es den Rest des Rundgangs
+  const raeumen = () => { for (let i = 0; i < 4; i++) { let x = document.elementFromPoint(innerWidth / 2, innerHeight / 2), o = null; for (; x && x !== document.body; x = x.parentElement) if (getComputedStyle(x).position === 'fixed') o = x;
+    if (!o || o.id === 'ms-page' || o.matches('header,#ls') || o.querySelector('#ms-page')) return; out.fenster++; const z = o.matches('.fx-win') && o.querySelector('.fx-x'); if (z && i < 2) z.click(); else o.style.setProperty('display', 'none', 'important'); } };
   const ebene = async tief => { out.seiten++; const L = MWKNX.liste(); out.da += L.length;
     for (const e of L) { if (war.has(e) || !e.isConnected || e.matches('a,summary,.fx-x,.sg-z,.mi,.sg-mehr,.ms-aus,[type=file]')) continue; war.add(e); const k = e.closest('[data-key]'); if (k) out.keys.push(k.dataset.key);
       try { if (!MWKNX.klick(e)) continue; out.gedrueckt++; out.namen.push((e.id || '') + ' ' + (e.innerText || e.getAttribute('aria-label') || e.type || '').trim().slice(0, 40));
         if (e.tagName === 'SELECT' && e.options.length > 1) { e.selectedIndex = (e.selectedIndex + 1) % e.options.length; e.dispatchEvent(new Event('change', {bubbles: true})); }
-        else if (e.type === 'range') { e.value = e.max; ['input', 'change'].forEach(n => e.dispatchEvent(new Event(n, {bubbles: true}))); } } catch (x) { out.fehler.push(String(x)); } await w(8); }
+        else if (e.type === 'range') { e.value = e.max; ['input', 'change'].forEach(n => e.dispatchEvent(new Event(n, {bubbles: true}))); } } catch (x) { out.fehler.push(String(x)); } await w(8); raeumen(); }
     if (tief > 2) return;
-    for (const u of MWKNX.liste().filter(e => e.tagName === 'SUMMARY')) { const d = u.parentElement; if (war.has(d) || !d.isConnected || d.closest('#ms-list')) continue; war.add(d); if (!d.open) MWKNX.klick(u); await w(220); await ebene(tief + 1);
-      if (d.classList.contains('sg-on') && document.querySelector('#ms-back')) document.querySelector('#ms-back').click(); else d.open = false; await w(200); } };
+    for (const u of L.filter(e => e.tagName === 'SUMMARY')) { const d = u.parentElement; if (war.has(d) || !d.isConnected || (d.closest('#ms-list') && !d.closest('#ms-page'))) continue; war.add(d); await w(120); raeumen(); if (!d.open) MWKNX.klick(u); await w(220); await ebene(tief + 1);
+      if (d.classList.contains('sg-on') && document.querySelector('#ms-back')) document.querySelector('#ms-back').click(); else d.open = false; await w(200); raeumen(); } };
   await ebene(0); await w(500); return out; }"""
 
 
 def schutz(br, base):
-    print("7 Schutz"); vorher = holen(base, "/api/state")[1]; s = Seite(br, base); boese, namen, n, gesamt, seiten, fest = [], [], 0, 0, 0, {"an": False}; gesendet = set()
+    print("7 Schutz"); s = Seite(br, base); s.c.grant_permissions(["clipboard-read", "clipboard-write"]); boese, namen, n, gesamt, seiten, fest = [], [], 0, 0, 0, {"an": False}; gesendet, fenster = set(), [0]
+    W = lambda j: [j["state"].get("arm_state"), holen(base, "/api/protect")[1].get("level")] + [bool(j["state"].get("camping"))] + [j["cfg"].get(k) for k in ("siren_on", "detection_on")]
+    vorher = W(holen(base, "/api/state")[1])
     s.p.route("**/*", lambda r: r.fulfill(status=204, body="") if fest["an"] and r.request.is_navigation_request() else r.fallback())      # beim Drücken bleibt die Seite stehen
 
     def pruefe(wo):
@@ -270,20 +304,20 @@ def schutz(br, base):
 
     def druecken(wo):
         nonlocal n, gesamt, seiten
-        s.pad(warte=400); fest["an"] = True; r = s.js_(RUNDGANG); fest["an"] = False; seiten += r["seiten"]; gesamt += r["da"]; n += r["gedrueckt"]; namen.extend(r["namen"])
+        s.pad(warte=400); fest["an"] = True; r = s.js_(RUNDGANG); fest["an"] = False; seiten += r["seiten"]; gesamt += r["da"]; n += r["gedrueckt"]; fenster[0] += r["fenster"]; namen.extend(r["namen"])
         boese.extend((wo, "Rahmen erreicht", k) for k in r["keys"] if BOESE_KEY.search(k)); boese.extend((wo, "Fehler", x) for x in r["fehler"]); pruefe(wo)
     for u in ("/fav", "/protect", "/zones", "/lastnight", "/recordings", "/timeline", "/diary", "/messages", "/log", "/more", "/tools", "/help"):
         s.geh(u, 1000); druecken(u)
     for u in ("/settings", "/protect"):
         s.geh(u); T = s.js_("() => [...document.querySelectorAll('#ms-list .mi[data-ms]')].filter(e => e.tagName === 'BUTTON').map(e => e.dataset.ms)")
         for ms in sorted(set(T)):
-            s.p.goto("about:blank"); s.p.goto(base + u + "#s=" + urllib.request.quote(ms, safe=""), wait_until="domcontentloaded"); s.bereit(300)
-            if s.js_("() => !document.querySelector('#ms-page')"):
-                s.js_("(m) => { const r = [...document.querySelectorAll('#ms-list .mi[data-ms]')].find(e => e.dataset.ms === m); if (r) r.click(); }", ms); s.p.wait_for_timeout(500)
-            druecken(u + " › " + ms)
-    ok(seiten > 40 and n > 150, "%d Seiten des Menüs, %d Knöpfe und Zeilen erreichbar, %d gedrückt" % (seiten, gesamt, n)); ok(not boese, "keine Anfrage und kein Knopf für Schutz, Alarm, Sirene %s" % boese[:8])
-    neu = holen(base, "/api/state")[1]; W = lambda j: [j["state"].get("arm_state"), j["state"].get("protect_level")] + [j["cfg"].get(k) for k in ("armed", "siren_on", "notify_on", "escalate_on", "camping", "detection_on")]
-    ok(W(vorher) == W(neu), "der Stand des Schutzes ist gleich geblieben %s" % W(neu)); q = [d.split("?")[0] for d in s.dialoge]
+            if not s.js_("(m) => { const z = document.querySelector('#ms-page'), r = [...document.querySelectorAll('#ms-list .mi[data-ms]')].find(e => e.dataset.ms === m); if (z && z.getClientRects().length || !r) return false; r.click(); return true; }", ms):
+                s.geh(u, 500); s.js_("(m) => { const r = [...document.querySelectorAll('#ms-list .mi[data-ms]')].find(e => e.dataset.ms === m); if (r) r.click(); }", ms)
+            s.p.wait_for_timeout(450); druecken(u + " › " + ms); s.js_("() => { const b = document.querySelector('#ms-back'); if (b) b.click(); }"); s.p.wait_for_timeout(300)
+        print("        %s: %d Themen, %d gedrückt" % (u, len(set(T)), n), flush=True)
+    ok(seiten > 40 and n > 150, "%d Seiten des Menüs, %d Knöpfe und Zeilen erreichbar, %d gedrückt, %d Fenster dabei aufgegangen" % (seiten, gesamt, n, fenster[0])); ok(not boese, "keine Anfrage und kein Knopf für Schutz, Alarm, Sirene %s" % boese[:8])
+    neu = holen(base, "/api/state")[1]
+    ok(vorher == W(neu) and None not in vorher, "der Stand des Schutzes ist gleich geblieben %s" % W(neu)); q = [d.split("?")[0] for d in s.dialoge]
     ok(any(x.startswith("pw-off") for x in namen) and any("herunterfahren" in d for d in q) and any("neu starten" in d for d in q) and not [x for x in gesendet if x in ("/api/power", "/api/pause")], "Neustart, Herunterfahren und Pause nur mit der Rückfrage (%d Rückfragen, z. B. %s)" % (len(q), sorted(set(q))[:3])); fertig(s)
 
     s = Seite(br, base); s.geh("/protect"); s.pad(); L = [x[2] for x in s.js_(SAMMELN)]; ok(not [t for t in L if re.search(r"^(⚪|🟡|🛡) |Heute Nacht|⛺|🔕", t)] and [t for t in L if "Bei Alarm" in t], "Seite «Schutz»: die Stufen, Modi und «Heute Nacht» überspringt der Rahmen, die Zeilen nicht")
@@ -299,7 +333,7 @@ def schutz(br, base):
 
 def main():
     ap = argparse.ArgumentParser(description="Kanex steuert MoveEye: Webseite")
-    ap.add_argument("--datei", default=""); ap.add_argument("--bilder", default=""); ap.add_argument("--port", type=int, default=0); ap.add_argument("--nur", default="1234567", help="nur diese Teile, z. B. 23")
+    ap.add_argument("--datei", default=""); ap.add_argument("--bilder", default=""); ap.add_argument("--port", type=int, default=0); ap.add_argument("--nur", default="12345678", help="nur diese Teile, z. B. 23")
     a = ap.parse_args()
     datei = os.path.abspath(a.datei) if a.datei else max(glob.glob(os.path.join(DK.REPO, "webcam_bewegung_*_*_*.py")), key=lambda p: [int(x) for x in re.findall(r"(\d+)_(\d+)_(\d+)\.py$", p)[0]])
     tmp = tempfile.mkdtemp(prefix="mw_kanex_"); proc, base = DK.starten(datei, tmp, a.port or DK.freier_port())
@@ -311,7 +345,7 @@ def main():
         from playwright.sync_api import sync_playwright
         with sync_playwright() as pw:
             br = pw.chromium.launch(args=["--no-proxy-server"])
-            for n, f in (("1", lambda: ruhe(br, base)), ("2", lambda: tasten(br, base, bild)), ("4", lambda: belegung(br, base, bild)), ("5", lambda: welcher(br, base, bild)), ("6", lambda: menues(br, base, bild)), ("7", lambda: schutz(br, base))):
+            for n, f in (("1", lambda: ruhe(br, base)), ("2", lambda: tasten(br, base, bild)), ("4", lambda: belegung(br, base, bild)), ("5", lambda: welcher(br, base, bild)), ("6", lambda: menues(br, base, bild)), ("8", lambda: notaus(br, base, bild)), ("7", lambda: schutz(br, base))):
                 if n in a.nur:
                     f()
             br.close()

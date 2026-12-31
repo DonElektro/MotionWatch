@@ -6,7 +6,7 @@
 #@ Startet: –
 #@ Tests: werkzeuge/kanex_web_test.py, knw_selftest
 #@ Entscheide: Plan moveeye-14 (Besitzer 31.12.2026): neue Belegung für alle Controller ausser dem PS5-Controller, dort wählbar; der Controller schaltet den Schutz nie, auch nicht im Menü;
-#@   in Spielen gilt die Belegung des Simulators
+#@   in Spielen gilt die Belegung des Simulators; Not-Aus der Servos mit Menu + B zusammen 1 s, auch im Menü, lösen nur am Bildschirm (Besitzer 31.12.2026, Nr. moveeye-15)
 # ----------------------------------------------------------------------------
 # Wie es geht:
 #   * Wer liest: ein Controller mit der neuen Belegung (mwPadNeu) gehört diesem Teil; 538 und 470 lassen ihn aus (Listen, keine Hüllen). Sim-Ansicht, Spielrunde und
@@ -17,6 +17,8 @@
 #   * Menüs: ein Rahmen über den sichtbaren Knöpfen und Zeilen der obersten Ebene (auch Fenster MWFX und ihre Rahmen), A = click(), sonst nichts Eigenes.
 #   * Schutz, dreifach: (1) Sperrliste – solche Knöpfe überspringt der Rahmen, (2) am Klick-Weg – nach einem Klick mit dem Controller lässt MW_FETCH_GUARDS 15 s lang (oder bis
 #     zur nächsten Berührung) nur Anfragen durch, die in KNW_FREI stehen: was dort fehlt, ist gesperrt, auch alles Neue, (3) dieselbe Tabelle im Server (Kopfzeile X-MW-Pad).
+#   * Not-Aus (KNX_ESTOP): Menu und B zusammen KNX_T["estop"] s, egal in welcher Reihenfolge. Solange Menu gehalten ist, macht B nichts anderes; war B dabei, öffnet Menu weder
+#     Menü noch Belegung. Die Knöpfe «Lösen» überspringt der Rahmen, die Anfrage dazu lässt weder die Seite noch der Server durch.
 #   * Gemerkt pro Gerät: localStorage «mw-kanex» {ps5: neue Belegung am PS5-Controller, andere}. Ohne ZIP fehlt das alles, der Controller geht dann wie früher.
 KNW_PY = r'''
 _HX_KNW = {   # English (key): Deutsch, Français, Italiano, Rumantsch
@@ -34,6 +36,9 @@ _HX_KNW = {   # English (key): Deutsch, Français, Italiano, Rumantsch
     "no head": ("kein Kopf angeschlossen", "pas de tête connectée", "nessuna testa collegata", "nagin chau collià"),
     "only one camera view": ("nur eine Ansicht", "une seule vue", "una sola vista", "mo ina vista"),
     "no sound": ("gerade kein Ton", "pas de son", "nessun suono", "nagin tun"),
+    "Emergency stop: the head stands still": ("Not-Aus: der Kopf steht", "Arrêt d’urgence : la tête est immobile", "Arresto d’emergenza: la testa è ferma", "Stop d’urgenza: il chau stat airi"),
+    "Release only on the screen": ("Lösen nur am Bildschirm", "Déblocage seulement à l’écran", "Sblocco solo sullo schermo", "Deliberar mo sin il visur"),
+    "Emergency stop did not work": ("Not-Aus hat nicht geklappt", "L’arrêt d’urgence n’a pas fonctionné", "L’arresto d’emergenza non ha funzionato", "Il stop d’urgenza n’ha betg funcziunà"),
     "Close": ("Schliessen", "Fermer", "Chiudi", "Serrar"),
 }
 hx_register(_HX_KNW)
@@ -51,7 +56,7 @@ KNW_AKT = {"/api/quick": ["action", ["photo", "rec", "patrol"]], "/api/action": 
 KNW_KEY = (r"alarm|siren|protect|escal|tamper|theft|deter|^arm|_arm|armed|^camp|presence|^away_|^back_|^auto_(wait|retry)|^mode|notify|push|ntfy|quiet|^sms|^email|telegram|^msg_|mqtt|^btn_|^xbtn|"
            r"^clap|cled_tap|^refscan|^detection|^det_|^prof_|^obj_|^ai_|night_strict|size_check|^thermal_(source|delta|need|min|person|hot)|^noise|^gps_theft|^sens_|^rf433|^zigbee|^ble_on|tag_missing|"
            r"^sleep_|^eco_on|cam_paused|^sim_|_auto$|audio_out|audio_in|^lock|pin$|password|token|^users|^trusted|autostart|^update|^tunnel|^guest|^net_mode|^hotspot|^relay|"
-           r"sensitivity|wind_guard|shadow_|min_area|fusion_|highlight_red|person_sticky|^walk_|speed_consistency|^fp_|^car_|^veh_|^rain_|^wind_|^flipper|^qrk_|^mk_on|^homekit|^ext_|^web_|^public|^sched")
+           r"sensitivity|wind_guard|shadow_|min_area|fusion_|highlight_red|person_sticky|^walk_|speed_consistency|^fp_|^servo_(estop|stop|uv)|^car_|^veh_|^rain_|^wind_|^flipper|^qrk_|^mk_on|^homekit|^ext_|^web_|^public|^sched")
 KNW_SEKT = ("sec:Theft protection", "sec:Deterrence", "sec:Notifications", "sec:SMS (LTE stick)", "sec:Presence", "sec:Camping / protection", "sec:Detection", "sec:Detection profile",
             "sec:Reference scan", "sec:Buttons", "sec:Clap switch", "sec:Messages", "sec:Night time", "sec:MQTT / Home Assistant", "sec:Extra sensors", "schedule", "protect", "grp:security")
 KNW_SEKT_KEYS = ("Theft protection", "Deterrence", "Notifications", "SMS (LTE stick)", "Presence", "Camping / protection", "Detection", "Detection profile", "Reference scan", "Buttons",
@@ -219,17 +224,17 @@ KNW_JS = r"""(function () {                                 // 639zzzzzzzzxt: a 
 
   // ---- 5. the picture of the buttons (Menu held) ----------------------------------------------------------------------------------------------------
   const BB = E("div"); BB.id = "knx-b"; BB.hidden = true; BB.setAttribute("role", "dialog"); let bbK = "", bbS = "", bbN = {};
-  const TN = {ls: "L ◉", rs: "R ◉", start: "Menu"}, tn = k => TN[k] || k.toUpperCase();
+  const TN = {ls: "L ◉", rs: "R ◉", start: "Menu", notaus: "⛔"}, tn = k => TN[k] || k.toUpperCase();
   const FO = {l2: ["r", 46, 1, 34, 12], r2: ["r", 160, 1, 34, 12], l1: ["r", 42, 15, 44, 12], r1: ["r", 154, 15, 44, 12], ls: ["c", 62, 76, 17], rs: ["c", 150, 108, 17], start: ["c", 141, 62, 6],
               y: ["c", 182, 58, 9.5], x: ["c", 164, 76, 9.5], b: ["c", 200, 76, 9.5], a: ["c", 182, 94, 9.5]};
   function bbBau(M) {
-    const T = tab()[M ? "menu" : "keys"], links = ["l2", "l1", "ls", "start"], kx = E("button", "kx", "×"), t = E("div", "kt"), g = E("div", "kg"), s = S("svg", {viewBox: "0 0 240 160", "aria-hidden": "true"}); BB.textContent = ""; bbN = {};
+    const T = tab()[M ? "menu" : "keys"], links = ["l2", "l1", "ls", "start", "notaus"], kx = E("button", "kx", "×"), t = E("div", "kt"), g = E("div", "kg"), s = S("svg", {viewBox: "0 0 240 160", "aria-hidden": "true"}); BB.textContent = ""; bbN = {};
     kx.type = "button"; kx.title = tr("Close"); kx.setAttribute("aria-label", tr("Close")); kx.onclick = e => { e.stopPropagation(); bbZeig(false); }; t.append(E("span", "", "🎮 " + tr("Buttons of the controller")), E("small", "", ""));
     s.append(S("path", {class: "t", d: "M62 34C88 28 152 28 178 34C206 38 222 74 229 112C234 142 214 156 198 142C186 131 180 122 164 122H76C60 122 54 131 42 142C26 156 6 142 11 112C18 74 34 38 62 34Z"}));
     for (const k in FO) { const f = FO[k], q = S("g", {"data-t": k}); q.append(f[0] === "c" ? S("circle", {class: "t", cx: f[1], cy: f[2], r: f[3]}) : S("rect", {class: "t", x: f[1], y: f[2], width: f[3], height: f[4], rx: 5}));
       const x = f[0] === "c" ? f[1] : f[1] + f[3] / 2, y = f[0] === "c" ? f[2] : f[2] + f[4] / 2; q.append(S("text", {x: x, y: y + 4}, k === "start" ? "≡" : k === "ls" ? "L" : k === "rs" ? "R" : k.toUpperCase())); s.append(q); bbN[k] = [q]; }
     const kl = E("div", "kl l"), kr = E("div", "kl r"), kc = E("div", "kc"); kc.append(s);
-    const ord = ["l2", "l1", "ls", "start", "r2", "r1", "y", "x", "b", "a", "rs"], Z = T.concat(M ? [["start", "zu", "Live"]] : []).sort((a, b) => ord.indexOf(a[0]) - ord.indexOf(b[0]));
+    const ord = ["l2", "l1", "ls", "start", "r2", "r1", "y", "x", "b", "a", "rs", "notaus"], Z = T.concat(M ? [["start", "zu", "Live"]] : [], [["notaus", "notaus", tab().estop[2]]]).sort((a, b) => ord.indexOf(a[0]) - ord.indexOf(b[0]));
     Z.forEach(r => { const z = E("div", "kr"), x = E("span", "", r[2]); z.dataset.t = r[0]; z.dataset.a = r[1]; z.append(E("b", "", tn(r[0])), x); x.append(E("small", "", "")); (links.includes(r[0]) ? kl : kr).append(z); (bbN[r[0]] = bbN[r[0]] || []).push(z); });
     g.append(kl, kc, kr); BB.append(kx, t, g);
   }
@@ -237,7 +242,7 @@ KNW_JS = r"""(function () {                                 // 639zzzzzzzzxt: a 
     if (BB.hidden) return; const k = L() + M; if (k !== bbK) { bbK = k; bbS = ""; bbBau(M); } heim(BB);
     const zu = D.body.classList.contains("pv-on") && D.querySelector("#pv:not(.calm) #pv-bar"), u = (zu ? zu.offsetHeight + 12 : 0) + "px"; if (BB.style.getPropertyValue("--knx-u") !== u) BB.style.setProperty("--knx-u", u);
     const nm = BB.querySelector(".kt small"); if (nm.textContent !== s.name) nm.textContent = s.name;
-    const dn = {ls: mag(s.l) > 0, rs: mag(s.r) > 0}, sig = Object.keys(bbN).map(t => { const on = !!(dn[t] || s.b[t]); const w = (t === "l2" || t === "r2") && !s.trig ? tr("this browser does not report the button") : ""; return [t, on, w]; });
+    const dn = {ls: mag(s.l) > 0, rs: mag(s.r) > 0, notaus: s.b.start && s.b.b}, sig = Object.keys(bbN).map(t => { const on = !!(dn[t] || s.b[t]); const w = (t === "l2" || t === "r2") && !s.trig ? tr("this browser does not report the button") : ""; return [t, on, w]; });
     const z = M ? [] : [...BB.querySelectorAll(".kr")].map(e => fehlt(e.dataset.a)), S0 = JSON.stringify([sig, z]); if (S0 === bbS) return; bbS = S0;
     sig.forEach(([t, on, w]) => bbN[t].forEach(e => { e.classList.toggle("dn", on); if (e.dataset.a) { const g = w || (M ? "" : fehlt(e.dataset.a)); e.classList.toggle("na", !!g); e.querySelector("small").textContent = g; } }));
   }
@@ -247,7 +252,7 @@ KNW_JS = r"""(function () {                                 // 639zzzzzzzzxt: a 
   // ---- 6. the menus: a frame over the visible buttons and rows; A = click ---------------------------------------------------------------------------
   const F = E("div"); F.id = "knx-f"; F.hidden = true; let ziel = null, edit = null, sig0 = "", alt = null; const MEM = new Map(), GESPERRT = new WeakSet(); let letzterKlick = null;
   const NAVSEL = "a[href],summary,.mi,.sg-mehr,.ms-aus,.fx-x,.sg-z,.sg-i,.ln-x,[aria-expanded]", KNOPF = "a[href],button,summary,input:not([type=hidden]),select,textarea,[role=button],[role=switch],[role=tab]";
-  const ZUSEL = "#b-arm,#btn-sound,#sk-top,#sk-mode,#mode-box,#protect-box,#sk-v-tools,.prt-seg,.night-btn,#mw-pin-ok,#mw-pin-in,#alarm-chain input,[data-k^='row:'][data-k*='arm']";
+  const ZUSEL = "#b-arm,#btn-sound,#sk-top,#sk-mode,#mode-box,#protect-box,#sk-v-tools,.prt-seg,.night-btn,#mw-pin-ok,#mw-pin-in,#sv-release,#srv-bar button,#alarm-chain input,[data-k^='row:'][data-k*='arm']";
   const NIE = ".fv-star,.g2-q,.sg-q,.g2-ttx,.mwb-grip,#knx-b *,nav.nav a,.hdr-ctl *,#mwbar *,.chips *,h1 *,#ls *,#ls-auf";
   const zuK = e => { for (let q = e, p = e.closest("details:not([open])"); p; q = p, p = p.parentElement && p.parentElement.closest("details:not([open])")) if (!(q !== p && p.querySelector(":scope>summary") && p.querySelector(":scope>summary").contains(e)) && e !== p) return true; return false; };   // in a closed fold
   const sicht = e => { const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2 || zuK(e)) return false; const c = e.ownerDocument.defaultView.getComputedStyle(e); return c.visibility !== "hidden" && c.display !== "none" && +c.opacity > .05; };
@@ -323,7 +328,7 @@ KNW_JS = r"""(function () {                                 // 639zzzzzzzzxt: a 
   const rollen = (x, y, w) => { roller(w).scrollBy({left: x, top: y, behavior: "instant"}); };
   const feuer = (x, n) => x.dispatchEvent(new (x.ownerDocument.defaultView.Event)(n, {bubbles: true}));
   function klick(x) {                                           // the ONE way a controller presses something
-    if (!x || sperrt(x)) { sag("🛡 " + tr("Protection, alarm and siren: not with the controller")); return false; }
+    if (!x || sperrt(x)) { sag(x && x.closest("#sv-release,#srv-bar") ? "⛔ " + tr("Release only on the screen") : "🛡 " + tr("Protection, alarm and siren: not with the controller")); return false; }
     if (!an_doc(x.ownerDocument)) { sag(tr("Please tap this with the finger")); return false; }
     an_doc(D); vonPad = Date.now(); letzterKlick = zurueckK(x) || x.matches("summary,.mi,nav a") ? null : x; const ty = x.type || "";
     if (x.tagName === "SELECT" || ty === "range") { edit = {x: x, v: x.value}; return true; }
@@ -367,15 +372,20 @@ KNW_JS = r"""(function () {                                 // 639zzzzzzzzxt: a 
   const schritt = (k, w, X) => { if (edit) return stellen(edit.x.tagName === "SELECT" ? (k === "d" || k === "r" ? 1 : -1) : k === "r" || k === "u" ? 1 : -1); geh(k === "r" ? 1 : k === "l" ? -1 : 0, k === "d" ? 1 : k === "u" ? -1 : 0, w, X); };
 
   // ---- 7. the loop -------------------------------------------------------------------------------------------------------------------------------------
+  // emergency stop: Menu and B together (KNX_ESTOP), in every state; never released from here
+  let notT = 0, notDa = false;
+  function notaus() { if (rad.an) radZu(false); edit = null; sperreL = true; kopf.still = true; const w = "⛔ " + tr("Emergency stop: the head stands still");
+    senden("/api/servo", {op: "estop", lang: L()}).then(r => { sag(r.ok === false ? "🔴 " + tr("Emergency stop did not work") + (r.error ? ": " + r.error : "") : w); if (window.servoPoll) servoPoll(); }); if (window.MWPad) MWPad.rumble(null, "alarm"); letzte = "notaus"; }
   let vor = {}, zuletzt = null, startT = 0, lang = false, sperreL = false, war = null, letzte = "", begr = false;
-  function ruhe() { if (rad.an) radZu(false); if (!kopf.still) drehen([0, 0], 0); F.hidden = true; vor = {}; startT = 0; zuletzt = null; ri = ""; }
+  function ruhe() { if (rad.an) radZu(false); if (!kopf.still) drehen([0, 0], 0); F.hidden = true; vor = {}; startT = 0; notT = 0; notDa = false; zuletzt = null; ri = ""; }
   function tick() {
     const now = Date.now(), s = document.hidden ? null : alle(now);
     if (!s) { if (zuletzt) { ruhe(); bbZeig(false); } return; }
     if (!zuletzt && !begr) { begr = true; if (LIVE) sag("🎮 " + (s.name || "Controller") + " · " + tr("Hold Menu: show the buttons")); }
-    const M = menue(), dn = k => s.b[k] && !vor[k], up = k => !s.b[k] && vor[k]; zuletzt = s;
+    const M = menue(), dn = k => s.b[k] && !vor[k] && !(k === "b" && s.b.start), up = k => !s.b[k] && vor[k]; zuletzt = s;
     if (M !== war) { if (war !== null) { if (rad.an) radZu(false); sperreL = true; drehen([0, 0], now); } war = M; ri = "x"; riT = now + 1e6; if (!M) F.hidden = true; }     // menu <-> live: the stick must come back first
     if (dn("start")) { startT = now; lang = false; }
+    if (s.b.start && s.b.b) { lang = lang || !!startT; if (!notT) { notT = now; notDa = false; } if (!notDa && now - notT >= C.estop * 1000) { notDa = true; notaus(); } } else notT = 0;      // lang = true: neither the menu nor the picture follows
     if (s.b.start && startT && !lang && now - startT >= C.long * 1000) { lang = true; bbZeig(BB.hidden); }
     const kurz = up("start") && startT && !lang; if (up("start")) startT = 0;
     if (mag(s.l) === 0) { sperreL = false; if (ri === "x") ri = ""; }
@@ -400,7 +410,7 @@ KNW_JS = r"""(function () {                                 // 639zzzzzzzzxt: a 
     const g = pads().find(pad) || null, a = g ? (ps5(g) ? "ps5" : "andere") : "ps5", l = E("label", "row knx-wahl"), i = E("input", "sw"), t = E("span", "", "🎮 " + tr("New button layout") + " · " + (g ? name(g) : "PS5")); l.style.cssText = "display:flex;align-items:center;gap:8px;margin:8px 0;min-height:44px"; t.style.flex = "1";
     i.type = "checkbox"; i.checked = !!W[a]; i.setAttribute("aria-label", t.textContent); i.onchange = () => { W[a] = i.checked; merken(); ALT.clear(); if (!i.checked) bbZeig(false); }; l.addEventListener("click", e => e.stopPropagation()); l.append(t, i); return l;
   }
-  function tafel() { const t = E("table", "mwpad-help"); tab().keys.forEach(r => { const z = E("tr"); z.append(E("td", "", tn(r[0])), E("td", "", r[2])); t.append(z); }); return t; }
+  function tafel() { const t = E("table", "mwpad-help"); tab().keys.forEach(r => { const z = E("tr"); z.append(E("td", "", tn(r[0])), E("td", "", r[2])); t.append(z); }); const z = E("tr"); z.append(E("td", "", "⛔"), E("td", "", tab().estop[2])); t.append(z); return t; }
   if (window.pvHelpHook) pvHelpHook(H => { const eigen = pads().some(neu); if (eigen) H.append(tafel()); H.append(schalter()); return eigen && !pads().some(g => !neu(g)); });
   if (window.pvMenuHook) pvMenuHook((MN, E_, T_) => { const b = E("button", "sec", "🎮 " + tr("Show the buttons of the controller")); b.type = "button"; b.style.cssText = "width:100%;margin-top:6px"; b.onclick = e => { e.stopPropagation(); MN.hidden = true; bbZeig(true); }; MN.append(b, schalter()); });
   window.MWKNX = {neu, ps5, klick, sperrt, zuAnfrage, liste: () => liste(wurzel()), ziel: () => ziel, bild: bbZeig,
@@ -452,31 +462,31 @@ HELP_KNW = {
           "in der Controller-Ansicht: linker Stick = Kopf, rechter Stick = Kopf fein, A Foto, B Kopf zur Mitte, X Folgen, Y Video, R1 Kamera-Ansicht, L2 / R2 Zoom (die Lupe). <b>Rad:</b> L1 halten, mit dem linken "
           "Stick zeigen, loslassen – Licht, Infrarot, Nachtsicht, Wärmebild, Markierungen, Patrouille, Mithören, Radio; ohne Richtung passiert nichts, Graues ist nicht da. <b>Menu</b> kurz öffnet das Menü: linker "
           "Stick wählt, A öffnet, B zurück, L2 / R2 wechseln den Reiter, rechter Stick rollt, Menu geht zurück zu Live. Bei Reglern und Auswahlen: A, mit dem Stick ändern, A behält, B stellt zurück. Menu "
-          "<b>halten</b> zeigt die Belegung, gedrückte Tasten leuchten. Schutz, Alarm und Sirene lassen sich mit dem Controller nie schalten. In Spielen gilt die Belegung des Simulators. Ein PS5-Controller "
+          "<b>halten</b> zeigt die Belegung, gedrückte Tasten leuchten. <b>Not-Aus der Servos:</b> Menu und B zusammen 1 Sekunde halten, auch im Menü; lösen geht nur am Bildschirm. Schutz, Alarm und Sirene lassen sich mit dem Controller nie schalten. In Spielen gilt die Belegung des Simulators. Ein PS5-Controller "
           "behält seine Belegung; die neue wählst du in der Hilfe der Controller-Ansicht oder unter ◫ Ansicht («Neue Tastenbelegung», pro Gerät).",
     "en": "<b>🎮 Controller at the phone, tablet or PC (e.g. Kanex GoPlay Sidekick):</b> connect the controller with the device by Bluetooth, open MoveEye, press a button. On the live page and in the controller "
           "view: left stick = head, right stick = head finely, A photo, B head to the centre, X follow, Y video, R1 camera view, L2 / R2 zoom (the magnifier). <b>Wheel:</b> hold L1, point with the left stick, let go – "
           "light, infrared, night vision, thermal picture, marks, patrol, listen in, radio; without a direction nothing happens, grey is not there. <b>Menu</b> (short) opens the menu: left stick chooses, A opens, "
           "B back, L2 / R2 change the tab, right stick scrolls, Menu goes back to Live. Sliders and choices: A, change with the stick, A keeps, B puts it back. <b>Hold</b> Menu to see the buttons, pressed ones "
-          "light up. Protection, alarm and siren can never be switched with the controller. In games the layout of the simulator counts. A PS5 controller keeps its layout; choose the new one in the help of the "
+          "light up. <b>Emergency stop of the servos:</b> hold Menu and B together for 1 second, also in the menu; release only on the screen. Protection, alarm and siren can never be switched with the controller. In games the layout of the simulator counts. A PS5 controller keeps its layout; choose the new one in the help of the "
           "controller view or under ◫ View («New button layout», per device).",
     "fr": "<b>🎮 Manette sur le téléphone, la tablette ou le PC (p. ex. Kanex GoPlay Sidekick) :</b> relie la manette à l’appareil par Bluetooth, ouvre MoveEye, appuie sur une touche. Sur la page Live et dans la vue "
           "manette : stick gauche = tête, stick droit = tête finement, A photo, B tête au centre, X suivre, Y vidéo, R1 vue de la caméra, L2 / R2 zoom (la loupe). <b>Roue :</b> maintiens L1, indique avec le stick "
           "gauche, relâche – lumière, infrarouge, vision nocturne, image thermique, marquages, patrouille, écouter, radio ; sans direction rien ne se passe, le gris n’est pas là. <b>Menu</b> (court) ouvre le menu : "
           "le stick gauche choisit, A ouvre, B retour, L2 / R2 changent d’onglet, le stick droit fait défiler, Menu revient à Live. Curseurs et choix : A, changer avec le stick, A garde, B rétablit. <b>Maintenir</b> "
-          "Menu montre les touches, celles appuyées s’allument. Protection, alarme et sirène ne se commandent jamais avec la manette. Dans les jeux, les touches du simulateur comptent. Une manette PS5 garde ses "
+          "Menu montre les touches, celles appuyées s’allument. <b>Arrêt d’urgence des servos :</b> maintenir Menu et B ensemble 1 seconde, aussi dans le menu ; déblocage seulement à l’écran. Protection, alarme et sirène ne se commandent jamais avec la manette. Dans les jeux, les touches du simulateur comptent. Une manette PS5 garde ses "
           "touches ; choisis les nouvelles dans l’aide de la vue manette ou sous ◫ Affichage (« Nouvelles touches », par appareil).",
     "it": "<b>🎮 Controller su telefono, tablet o PC (p. es. Kanex GoPlay Sidekick):</b> collega il controller al dispositivo via Bluetooth, apri MoveEye, premi un tasto. Nella pagina Live e nella vista controller: "
           "stick sinistro = testa, stick destro = testa con precisione, A foto, B testa al centro, X seguire, Y video, R1 vista della camera, L2 / R2 zoom (la lente). <b>Ruota:</b> tieni premuto L1, indica con lo stick "
           "sinistro, rilascia – luce, infrarosso, visione notturna, immagine termica, marcature, pattuglia, ascoltare, radio; senza direzione non succede nulla, il grigio non c’è. <b>Menu</b> (breve) apre il menu: lo "
           "stick sinistro sceglie, A apre, B indietro, L2 / R2 cambiano scheda, lo stick destro scorre, Menu torna a Live. Cursori e scelte: A, cambia con lo stick, A mantiene, B ripristina. <b>Tenere premuto</b> Menu "
-          "mostra i tasti, quelli premuti si illuminano. Protezione, allarme e sirena non si comandano mai con il controller. Nei giochi valgono i tasti del simulatore. Un controller PS5 mantiene i suoi tasti; scegli "
+          "mostra i tasti, quelli premuti si illuminano. <b>Arresto d’emergenza dei servo:</b> tieni premuti insieme Menu e B per 1 secondo, anche nel menu; sblocco solo sullo schermo. Protezione, allarme e sirena non si comandano mai con il controller. Nei giochi valgono i tasti del simulatore. Un controller PS5 mantiene i suoi tasti; scegli "
           "i nuovi nell’aiuto della vista controller o sotto ◫ Vista («Nuova disposizione dei tasti», per dispositivo).",
     "rm": "<b>🎮 Controller al telefonin, tablet u PC (p.ex. Kanex GoPlay Sidekick):</b> collia il controller cun l’apparat via Bluetooth, avra MoveEye, smatga ina tasta. Sin la pagina Live ed en la vista dal controller: "
           "stick sanester = chau, stick dretg = chau fin, A foto, B chau en il center, X suandar, Y video, R1 vista da la camera, L2 / R2 zoom (la marella). <b>Roda:</b> tegna L1, mussa cun il stick sanester, lascha – "
           "glisch, infracotschen, visiun da notg, maletg termic, marcaziuns, patruglia, tadlar, radio; senza direcziun na capita nagut, grisch n’è betg qua. <b>Menu</b> (curt) avra il menu: il stick sanester tscherna, A "
           "avra, B enavos, L2 / R2 midan il register, il stick dretg rulla, Menu turna a Live. Reguladers e tschernas: A, midar cun il stick, A tegna, B metta enavos. <b>Tegnair</b> Menu mussa las tastas, quellas "
-          "smatgadas glischan. Protecziun, alarm e sirena na sa laschan mai commutar cun il controller. En gieus vala l’occupaziun dal simulatur. In controller PS5 tegna sia occupaziun; la nova tschernas ti en "
+          "smatgadas glischan. <b>Stop d’urgenza dals servos:</b> tegna Menu e B ensemen durant 1 secunda, er en il menu; deliberar mo sin il visur. Protecziun, alarm e sirena na sa laschan mai commutar cun il controller. En gieus vala l’occupaziun dal simulatur. In controller PS5 tegna sia occupaziun; la nova tschernas ti en "
           "l’agid da la vista dal controller u sut ◫ Vista («Nova occupaziun da las tastas», per apparat).",
 }
 
@@ -507,7 +517,7 @@ def knw_selftest():
         assert knw_sperrt("/api/set", {"key": k}) and knw_sperrt("/api/text", {"key": k}), k
     for p, d in (("/api/arm", {"action": "arm"}), ("/api/protect", {"action": "level", "level": "off"}), ("/api/night", {}), ("/api/nachtstart", {}), ("/api/mode", {"mode": "transport"}), ("/api/camping", {"on": False}),
                  ("/api/audio", {"action": "siren"}), ("/api/audio", {"action": "stop"}), ("/api/sim", {"on": True, "confirm": True}), ("/api/sim", {"action": "pad", "on": True}), ("/api/simintern", {"action": "start"}),
-                 ("/api/fleet", {"action": "disarm", "id": "all"}), ("/api/transport", {}), ("/api/schedule", {}), ("/api/zones", {}), ("/api/factory", {}), ("/api/rec/delete", {}), ("/api/servo", {"op": "release"}),
+                 ("/api/fleet", {"action": "disarm", "id": "all"}), ("/api/transport", {}), ("/api/schedule", {}), ("/api/zones", {}), ("/api/factory", {}), ("/api/rec/delete", {}), ("/api/servo", {"op": "release"}), ("/api/servo", {}), ("/api/set", {"key": "servo_estop"}), ("/api/set", {"key": "servo_stop_btn"}),
                  ("/api/etwas_neues", {}), ("/api/set", {}), ("/api/ki/steuern", {}), ("/api/pushpause", {}), ("/api/campause", {}), ("/api/zentral", {})):
         assert knw_sperrt(p, d), "%s %s must be refused" % (p, d)
     for p, d in (("/api/quick", {"action": "photo"}), ("/api/light", {"light": "white", "mode": "on"}), ("/api/set", {"key": "thermal_on"}), ("/api/set", {"key": "show_objects"}), ("/api/set", {"key": "nightvision"}),
