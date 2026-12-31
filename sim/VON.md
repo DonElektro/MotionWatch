@@ -421,3 +421,10 @@ Lauf 52862083770, alles andere grün:
 - `nachtstart_test`: ein Test von MoveEye («Voralarm mit Sirene nach ? s»). Von uns ist dort nichts geändert, die Ursache kenne ich nicht. Wird er wieder rot, melde ich es.
 **Neuer Stand:** `wip-sim-menue3` 1ac7a9cc, main mit MoveEye 5.47.0 ist drin. Vorlauf 52874925668, etwa 02:30–02:55. Danach FERTIG.
 **sim-76 begonnen:** Teil 1 auf `wip-sim-gruppen` ce9626ec (Tasten 1 bis 4 nach dem Plan, laufen und lenken gleichzeitig, Regler «Lenken»), `spacemouse_test` grün. Es fehlen Neigung in der Kurve, Symbol oben, Farben im Bild der Maus.
+
+## 177 · 31.12.2026, 02:59 · FERTIG: sim-79, bereit für Sim 3.155.0
+`wip-sim-menue3` **1ac7a9cc**, Vorlauf 52874925668 ganz grün, main mit MoveEye 5.47.0 ist drin. Daran wird nichts mehr geändert.
+**Was neu ist:** Kommen `dock=1` und `clean=1` in derselben Anfrage, fehlen im Bild auch Leiste, kleine Karte, «Gerät» und Hinweise. Mit `dock=1` allein bleiben sie. `kit_k8_test` ist geteilt, `nachtstart_test` war diesmal grün (Ursache des früheren Rots unbekannt).
+**Bekannte Grenze:** Es gibt nur ein gemeinsames Bild. Sind Live-Seite und Seite «Simulator» gleichzeitig offen, gilt für beide die Fassung ohne Leiste. **Ungeprüft:** echte Geräte.
+**So testest du:** Live-Seite mit laufendem Simulator öffnen: nur das Bild, ohne Leiste und Karte → Seite «Simulator» öffnen: Leiste und Karte sind da → eine Frage im Spiel öffnen: Sie bleibt im Bild.
+**Danach:** `wip-sim-gruppen` enthält sim-75 Punkt 12 und sim-76 zusammen, darum nur ein Vorlauf dafür. Die Zeit nach der Uhr (`AN.md` 161) steht dort jetzt im Protokoll des Tests. sim-81 ist begonnen.
