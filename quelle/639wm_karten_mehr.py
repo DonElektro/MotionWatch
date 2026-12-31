@@ -77,7 +77,7 @@ function gi(e) { const s = document.createElement("span"); s.className = "gi";
 function card(sec, head, body, id, e) {
   const d = document.createElement("details"), sm = document.createElement("summary"), tt = document.createElement("span"), sub = document.createElement("small");
   tt.className = "kmt"; sub.className = "kms"; tt.append(head, sub); sm.append(gi(e), tt);
-  body.classList.add("kmb"); d.dataset.wkq = "1"; d.append(sm, body); sec.appendChild(d); sec.classList.add("kmc");
+  body.classList.add("kmb"); d.dataset.wkq = "1"; if (window.MWSG) d.dataset.wkseite = "1"; d.append(sm, body); sec.appendChild(d); sec.classList.add("kmc");
   window.wkBind(d, id, false); return d; }
 const name = r => ((r.querySelector(":scope > span > b, .tln > b, b") || {}).textContent || "").trim();
 const shown = r => !r.hidden && r.style.display !== "none";
@@ -86,7 +86,7 @@ function subs() {
     const ns = Q(".kmb > .mi, .kmb > .tli", sec).filter(shown).map(name).filter(Boolean);
     const tx = ns.slice(0, 3).join(", ") + (ns.length > 3 ? " …" : ""); if (sub.textContent !== tx) sub.textContent = tx; });
   // the tool that is open (pick: .tli.on): open its card - not remembered (data-wkq)
-  Q("nav.tlist.kmk .tli.on").forEach(r => { const d = r.closest("details"); if (d && !d.open) d.open = true; });
+  if (!window.MWSG) Q("nav.tlist.kmk .tli.on").forEach(r => { const d = r.closest("details"); if (d && !d.open) d.open = true; });
 }
 // (2) «Mehr» › Übersicht: from «Fragen & Assistenten» on (owner: «Unterwegs kannst du sein lassen»)
 function more() {

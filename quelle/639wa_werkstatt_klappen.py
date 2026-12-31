@@ -48,11 +48,11 @@ try { M = JSON.parse(localStorage.getItem(K) || "{}") || {}; } catch (e) { M = {
 const save = () => { try { localStorage.setItem(K, JSON.stringify(M)); } catch (e) {} };
 function wkBind(d, id, offen) {
   d.classList.add("wk"); d.dataset.wk = id;
-  d.open = Object.prototype.hasOwnProperty.call(M, id) ? !!M[id] : !!offen;
+  d.open = d.dataset.wkseite ? false : Object.prototype.hasOwnProperty.call(M, id) ? !!M[id] : !!offen;   // data-wkseite (31.12.2026): opens as a page, nothing to remember
   // remembered at once on the tap of the title (click on <summary>, also Enter / Space): the «toggle» event comes later, and the
   // list may be drawn anew (gRender) before it - so it would read the old state
   const s = d.querySelector(":scope>summary");
-  if (s && !s.dataset.wkon) { s.dataset.wkon = "1"; s.addEventListener("click", () => { M[d.dataset.wk] = !d.open; save(); }); }
+  if (s && !s.dataset.wkon) { s.dataset.wkon = "1"; s.addEventListener("click", () => { if (d.dataset.wkseite) return; M[d.dataset.wk] = !d.open; save(); }); }
   // «Meine Ansicht» (639o / 639r, on the Pi per user) may open / close it too: keep in step (only while it is on the page, not for printing)
   // data-wkq (639wl, 4.96.0): only the tap on the title counts - a search or a jump that opens it (help, settings) is not remembered
   if (!d.dataset.wkon) { d.dataset.wkon = "1";

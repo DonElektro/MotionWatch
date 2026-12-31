@@ -448,7 +448,7 @@ MWB_JS = r"""<script>
   const MINE = {on: true, page: "", map: {}, ready: false, done: new WeakSet(), first: false, local: false, timer: 0, early: {}};
   const LSK = p => "mwa:ansicht:" + p;
   const foldKey = o => o.el.dataset && o.el.dataset.wk ? "wk:" + o.el.dataset.wk : o.id;      // (the id of a group comes from its text, and the text still changes while the page is built)
-  const tapped = o => { if (!o) return; if (MINE.ready) ansichtMerken(o.id, o.get()); else if (MINE.on) MINE.early[foldKey(o)] = o.get(); };
+  const tapped = o => { if (!o || o.el.dataset.wkseite) return; if (MINE.ready) ansichtMerken(o.id, o.get()); else if (MINE.on) MINE.early[foldKey(o)] = o.get(); };
   async function mineLoad() {
     const p = pageId(); MINE.page = p; MINE.ready = false; MINE.done = new WeakSet(); MINE.touched = false; MINE.early = {};
     let j = null;
@@ -470,6 +470,7 @@ MWB_JS = r"""<script>
       return;
     }
     items().forEach(o => { if (!all && MINE.done.has(o.el)) return; MINE.done.add(o.el);
+      if (o.el.dataset.wkseite) { if (all && o.el.open && !o.el.closest(".sg-on")) o.set(false); return; }   // 31.12.2026 (moveeye-9): a group that opens as a page has no kept state
       if (o.id in MINE.map) o.set(!!MINE.map[o.id]); });
   }
   // the ONE function per change (P2 can hang the simulator in here): one card opened / closed by the user

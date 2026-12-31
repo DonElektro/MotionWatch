@@ -55,6 +55,27 @@ html.fx-lock,html.fx-lock>body{overflow:hidden!important;overscroll-behavior:non
 .fx-win.fx-full{inset:0;border:0;border-radius:0;box-shadow:none;animation:fx-fade .15s ease-out}.fx-win.fx-full.fx-out{animation:fx-fade-out .15s ease-in forwards}
 .fx-win.fx-full>.fx-bar,.fx-win.fx-full>#ms-bar{padding-top:max(8px,env(safe-area-inset-top,0px))}.fx-win.fx-drag{animation:none!important;transition:none!important}
 .fx-win.fx-back{transition:transform .2s ease-out}
+/* 31.12.2026 (moveeye-9, part A): on Schutz, Verlauf, Einstellungen and Mehr a sub-menu is a PAGE at the place of the page: the tabs stay on top,
+   «‹ Back» and a large title, nothing dimmed. --fx-kopf = lower edge of the header, --fx-pad = the left edge of the page's content */
+.fx-win.fx-seite{top:var(--fx-kopf,0px);left:0;right:0;bottom:0;z-index:29;border:0;border-radius:0;box-shadow:none;padding-left:var(--fx-pad,14px);padding-right:var(--fx-pad,14px);animation:fx-fade .15s ease-out}
+.fx-win.fx-seite.fx-out{animation:fx-fade-out .12s ease-in forwards}
+body.fx-sp>header{position:sticky!important;top:0!important}html.fx-lock>body.fx-sp{overflow:visible!important}body.fx-sp>main{visibility:hidden}body.fx-sp>main :is(.fx-seite,[data-fx-up]){visibility:visible}
+:is(.fx-win.fx-seite>.fx-bar,.fx-win.fx-seite>#ms-bar,.sg-kopf){display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;column-gap:10px;row-gap:0;
+  border-bottom:0;cursor:default;touch-action:auto;user-select:auto;-webkit-user-select:auto;min-height:0}
+.fx-win.fx-seite>.fx-bar,.fx-win.fx-seite>#ms-bar{margin:0 calc(-1*var(--fx-pad,14px)) 8px;padding:4px var(--fx-pad,14px) 8px}.sg-kopf{margin:0;padding:0 0 10px;background:none}
+.fx-win.fx-seite .fx-grab{display:none!important}
+:is(.fx-win.fx-seite .fx-x,.sg-kopf .sg-z){grid-column:1/-1;grid-row:1;justify-self:start;order:0;width:auto;height:auto;min-width:44px;min-height:44px!important;padding:0 12px 0 0!important;margin:0;
+  border:0!important;border-radius:0!important;background:none!important;color:var(--acc)!important;font-size:17px;font-weight:500;line-height:1.2;box-shadow:none;cursor:pointer;text-align:left}
+:is(.fx-win.fx-seite>.fx-bar,.fx-win.fx-seite>#ms-bar,.sg-kopf)>.fx-ic{grid-row:2;grid-column:1;order:0}
+.fx-win.fx-seite>:is(.fx-bar,#ms-bar)>.fx-ic:is(:empty,.fx-lvh)+b,.sg-kopf>.fx-ic:empty+b{grid-column:1/3}
+:is(.fx-win.fx-seite>.fx-bar,.fx-win.fx-seite>#ms-bar,.sg-kopf)>b{grid-row:2;grid-column:2;order:0;font-size:26px;font-weight:700;line-height:1.15;letter-spacing:-.02em;white-space:normal;overflow:visible;overflow-wrap:break-word;hyphens:auto}
+.fx-win.fx-seite>#ms-bar>.ms-bst{grid-row:2;grid-column:3;order:0;max-width:34vw;margin:0}
+:is(.fx-win.fx-seite>.fx-bar,.fx-win.fx-seite>#ms-bar,.sg-kopf)>.sg-i{grid-row:2;grid-column:4}
+.fx-win.fx-seite.fx-fr{padding:0}.fx-win.fx-seite.fx-fr>.fx-bar{margin:0}
+@media(max-width:1200px),(max-height:600px){body:is(.fx-sp,.sg-auf)>header>:not(nav.nav){display:none!important}body:is(.fx-sp,.sg-auf)>header{padding-top:max(4px,env(safe-area-inset-top,0px))!important;padding-bottom:4px!important}}
+@media(max-height:500px){.fx-win.fx-seite>#ms-bar{position:static}:is(.fx-win.fx-seite>.fx-bar,.fx-win.fx-seite>#ms-bar,.sg-kopf){grid-template-columns:auto auto minmax(0,1fr) auto auto}
+  :is(.fx-win.fx-seite .fx-x,.sg-kopf .sg-z){grid-column:1}:is(.fx-win.fx-seite>.fx-bar,.fx-win.fx-seite>#ms-bar,.sg-kopf)>.fx-ic{grid-row:1;grid-column:2}
+  :is(.fx-win.fx-seite>.fx-bar,.fx-win.fx-seite>#ms-bar,.sg-kopf)>b{grid-row:1;grid-column:3!important;font-size:20px}.fx-win.fx-seite>#ms-bar>.ms-bst{grid-row:1;grid-column:4}:is(.fx-win.fx-seite>.fx-bar,.fx-win.fx-seite>#ms-bar,.sg-kopf)>.sg-i{grid-row:1;grid-column:5}}
 @keyframes fx-fade{from{opacity:0}}@keyframes fx-fade-out{to{opacity:0}}
 @keyframes fx-up{from{transform:translateY(100%)}}@keyframes fx-down-out{to{transform:translateY(100%)}}
 @keyframes fx-pop{from{opacity:0;transform:scale(.96)}}@keyframes fx-pop-out{to{opacity:0;transform:translateY(24px) scale(.97)}}
@@ -126,7 +147,19 @@ UF_JS = r"""<script>
   const still = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } };
   let dim = null, cur = null;                                  // cur = {win, o, ret, done, timer}
   // the style: the chosen one; «Full page» (only the radio while it plays, a page while the radio plays) = the whole screen
-  function variant(w) { w.classList.remove("fx-bottom", "fx-mid", "fx-side", "fx-full"); w.classList.add("fx-" + (w.dataset.fxForce || mode())); }
+  function variant(w) { w.classList.remove("fx-bottom", "fx-mid", "fx-side", "fx-full", "fx-seite"); w.classList.add("fx-" + (w.dataset.fxForce || (w.dataset.fxSeite ? "seite" : mode()))); }
+  // 31.12.2026 (moveeye-9, part A «Menüs als Seiten»): on these tabs a sub-menu is a page at the same place, never a window. The choice «Unterseiten» stays
+  // for the windows elsewhere (Live, Sim)
+  const SEITEN = ["/protect", "/recordings", "/lastnight", "/settings", "/more"], alsSeite = () => SEITEN.includes(topTab());
+  const HEAD = document.querySelector("header");
+  function masse() {                                           // the place of the page: below the header, its text at the edge of the page's content
+    if (!cur || !cur.seite) return; const w = cur.win, h = HEAD && HEAD.parentNode === B && getComputedStyle(HEAD).display !== "none" ? HEAD.offsetHeight : 0, v = h + "px";
+    if (w.style.getPropertyValue("--fx-kopf") !== v) w.style.setProperty("--fx-kopf", v);
+    if (w.classList.contains("fx-fr")) return;                 // (a page in a frame: prep() knows its edge)
+    const a = [...document.querySelectorAll("#ms-list,main>:is(.ap-lt,section,div,details)")].find(x => x !== w && !x.contains(w) && x.getClientRects().length && x.offsetWidth > 200), r = a && a.getBoundingClientRect();
+    if (r) w.style.setProperty("--fx-pad", Math.max(12, Math.round(r.left)) + "px"); }
+  if (HEAD && window.ResizeObserver) new ResizeObserver(masse).observe(HEAD);
+  addEventListener("resize", masse);
   const radioOn = () => { try { const P = window.mwRadioP, R = window.mwReadP; return !!((P && P.S && P.S.on) || (R && R.S && R.S.on)); } catch (e) { return false; } };   // radio or read aloud (639zzzzv)
   const FOC = 'a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),iframe,[tabindex]:not([tabindex="-1"]),summary';
   // ---- dialogs opened from a window lie above it (Web-Passwort #pwd-ov, «Neuer Benutzer», menus, pickers, toasts …): every overlay
@@ -162,7 +195,7 @@ UF_JS = r"""<script>
     if (!cur) return;
     if (dialog() || overlay(e.target)) return;                // Esc / Tab belong to the dialog on top
     if (e.key === "Escape") { e.preventDefault(); back1(); return; }
-    if (e.key !== "Tab") return;
+    if (e.key !== "Tab" || cur.seite) return;                 // (a page holds no focus: the tabs above it are part of it)
     const f = [...cur.win.querySelectorAll(FOC)].filter(x => x.getClientRects().length && !x.closest("[hidden],#ms-hide"));
     if (!f.length) { e.preventDefault(); cur.win.focus(); return; }
     const a = document.activeElement, first = f[0], last = f[f.length - 1];
@@ -170,12 +203,12 @@ UF_JS = r"""<script>
     else if (e.shiftKey && (a === first || a === cur.win)) { e.preventDefault(); last.focus(); }
     else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
   }
-  function focusIn(e) { if (cur && !cur.win.contains(e.target) && !overlay(e.target) && !dialog()) { try { (cur.x || cur.win).focus({preventScroll: true}); } catch (_) {} } }
+  function focusIn(e) { if (cur && !cur.seite && !cur.win.contains(e.target) && !overlay(e.target) && !dialog()) { try { (cur.x || cur.win).focus({preventScroll: true}); } catch (_) {} } }
   // drag the grip / the title row: down (from below, middle) or right (from the side) - far or fast enough = close
   function drag(w, bar) {
     if (bar.dataset.fxDrag) return; bar.dataset.fxDrag = "1"; let s = null;
     bar.addEventListener("pointerdown", e => {
-      if (!cur || cur.win !== w || e.button || e.target.closest("button,a,input,select,textarea")) return;
+      if (!cur || cur.win !== w || cur.seite || e.button || e.target.closest("button,a,input,select,textarea")) return;
       s = {x: e.clientX, y: e.clientY, t: Date.now(), d: 0, id: e.pointerId}; try { bar.setPointerCapture(e.pointerId); } catch (_) {}
       // a text selection that reaches the title row (e.g. after dragging in the content) would turn this into a native drag of the
       // text (dragstart -> pointercancel): the window would only spring back. Clear it; the title row is never dragged as text.
@@ -197,15 +230,17 @@ UF_JS = r"""<script>
     if (cur && cur.win === w) { clearTimeout(cur.timer); if (cur.done) { cur.done = null; w.classList.remove("fx-out"); if (dim) dim.classList.remove("fx-out"); } cur.o = o; return; }
     if (cur) finish(true);
     if (!dim) { dim = E("div"); dim.id = "fx-dim"; dim.addEventListener("click", () => { if (cur) back1(); }); }
-    dim.classList.remove("fx-out"); if (!o.solo) B.appendChild(dim); else dim.remove();   // (a whole page over it: no dim)
+    const S = !o.solo && !w.dataset.fxForce && alsSeite(); if (S) w.dataset.fxSeite = "1"; else delete w.dataset.fxSeite;
+    dim.classList.remove("fx-out"); if (!o.solo && !S) B.appendChild(dim); else dim.remove();   // (a whole page over it: no dim)
     w.classList.remove("fx-out", "fx-drag", "fx-back", "fx-park"); w.style.transform = ""; w.classList.add("fx-win"); variant(w);
-    w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); w.tabIndex = -1;
+    if (S) { w.setAttribute("role", "region"); w.removeAttribute("aria-modal"); } else { w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); } w.tabIndex = -1;
     const bar = o.bar; if (bar) { if (!bar.querySelector(".fx-grab")) bar.prepend(E("i", "fx-grab")); drag(w, bar);
       const t = bar.querySelector("b"); if (t) { if (!t.id) t.id = "fx-t-" + (w.id || "w"); w.setAttribute("aria-labelledby", t.id); } }
-    const x = o.x; if (x) { if (x.dataset.fxTxt == null) x.dataset.fxTxt = x.textContent; x.textContent = "✕"; x.classList.add("fx-x"); x.title = tr("Close"); x.setAttribute("aria-label", tr("Close"));
+    const x = o.x; if (x) { if (x.dataset.fxTxt == null) x.dataset.fxTxt = x.textContent; x.textContent = S ? "‹ " + tr("Back") : "✕"; x.classList.add("fx-x"); x.title = tr(S ? "Back" : "Close"); x.setAttribute("aria-label", x.title);
       if (!x.dataset.fxLv) { x.dataset.fxLv = "1";                // ✕ with a level open: one step back (where you came from)
         x.addEventListener("click", e => { if (cur && cur.x === x && cur.lv.length) { e.preventDefault(); e.stopImmediatePropagation(); back1(); } }, true); } }
-    cur = {win: w, o, x, ret: o.ret || document.activeElement, done: null, timer: 0, lv: [], base: null};
+    cur = {win: w, o, x, ret: o.ret || document.activeElement, done: null, timer: 0, lv: [], base: null, seite: S};
+    if (S) { try { if (window.MWKS) MWKS.show(); } catch (e) {} cur.y = [scrollY]; B.classList.add("fx-sp"); masse(); w.scrollTop = 0; }
     D.classList.add("fx-lock"); B.classList.add("fx-open");
     document.addEventListener("keydown", keys, true); document.addEventListener("focusin", focusIn); watch();
     setTimeout(() => { try { (x || w).focus({preventScroll: true}); } catch (_) {} }, 30);
@@ -214,11 +249,13 @@ UF_JS = r"""<script>
     if (!cur) return; const c = cur; cur = null; clearTimeout(c.timer);
     c.lv.forEach(L => lvHide(L.o.hide, false)); c.lv = [];
     document.removeEventListener("keydown", keys, true); document.removeEventListener("focusin", focusIn); unwatch();
-    const w = c.win; w.classList.remove("fx-win", "fx-out", "fx-bottom", "fx-mid", "fx-side", "fx-full", "fx-drag", "fx-back"); w.style.transform = "";
+    const w = c.win; w.classList.remove("fx-win", "fx-out", "fx-bottom", "fx-mid", "fx-side", "fx-full", "fx-seite", "fx-drag", "fx-back"); w.style.transform = "";
+    delete w.dataset.fxSeite; if (c.seite) { B.classList.remove("fx-sp"); w.style.removeProperty("--fx-kopf"); w.style.removeProperty("--fx-pad"); }
     w.removeAttribute("role"); w.removeAttribute("aria-modal"); w.removeAttribute("aria-labelledby");
     if (c.x) { c.x.textContent = c.x.dataset.fxTxt || c.x.textContent; delete c.x.dataset.fxTxt; c.x.classList.remove("fx-x"); c.x.removeAttribute("aria-label"); c.x.removeAttribute("title"); }
     if (dim) { dim.classList.remove("fx-out"); dim.remove(); }
     D.classList.remove("fx-lock"); B.classList.remove("fx-open");
+    if (c.y && Math.abs(scrollY - c.y[0]) > 1) scrollTo({top: c.y[0], behavior: "instant"});   // (the header was lower meanwhile: the list stands where it stood)
     if (c.done) { const d = c.done; c.done = null; d(); }
     if (c.o.end) { try { c.o.end(); } catch (e) {} }
     if (!quick && c.ret && c.ret.isConnected) { try { c.ret.focus({preventScroll: true}); } catch (_) {} }
@@ -291,6 +328,8 @@ UF_JS = r"""<script>
     d.documentElement.classList.add("mw-fenster");
     const s = d.createElement("style"); s.textContent = FRAME_CSS; (d.head || d.documentElement).appendChild(s);
     const tidy = () => {
+      if (cur && cur.win === w && cur.seite) { const m = d.querySelector("main"), r = m && m.getBoundingClientRect();     // the title begins where the text of the page begins
+        if (r && r.width) w.style.setProperty("--fx-pad", Math.max(12, Math.min(innerWidth / 3, Math.round(r.left + parseFloat(d.defaultView.getComputedStyle(m).paddingLeft || 0)))) + "px"); }
       const nav = new Set(navHrefs().concat(n.paths));
       d.querySelectorAll("main a[href]").forEach(a => { try { if (/^\s*‹/.test(a.textContent) && nav.has(new URL(a.href, d.baseURI).pathname)) a.classList.add("fx-hide"); } catch (e) {} });
       // the title row: symbol + title (a level opened by a link without a symbol takes the one of the page's heading)
@@ -451,7 +490,7 @@ UF_JS = r"""<script>
       e.preventDefault(); const v = MODES[(i + d + MODES.length) % MODES.length]; set(v); g.querySelector('[data-v="' + v + '"]').focus(); });
     card.append(E("h3"), g, E("p", "mut")); S.appendChild(card); paintCard();
   }
-  window.MWFX = {on, mode, set, label: () => tr(NAMES[mode()]), show, hide, finish, open: () => !!cur, frame: false, radio, head, level, panel, splitIc,
+  window.MWFX = {on, zurueck: () => tr("Back"), mode, set, label: () => tr(NAMES[mode()]), show, hide, finish, open: () => !!cur, frame: false, radio, head, level, panel, splitIc,
                  levels: () => (cur ? cur.lv.length : 0), back: () => back1(),
                  openFrame: (href, title) => { const u = new URL(href, location.href), a = [...document.querySelectorAll(ROWS)].find(x => eligible(x) && eligible(x).pathname === u.pathname), t = a ? rowTitle(a) : {};
                    openFrame(u, title || t.text || u.pathname.slice(1), document.activeElement, true, "sub", title ? "" : t.ic); }};
@@ -471,6 +510,13 @@ UF_TX_JS = r"""{
 "Fermer",
 "Chiudi",
 "Serrar"
+],
+"Back": [
+"Back",
+"Zurück",
+"Retour",
+"Indietro",
+"Enavos"
 ],
 "Connection": [
 "Connection",

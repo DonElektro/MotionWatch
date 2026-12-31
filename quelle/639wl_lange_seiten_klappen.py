@@ -69,7 +69,7 @@ if (window.LKFOLD) return; window.LKFOLD = 1;
 const Q = (s, r) => [...(r || document).querySelectorAll(s)];
 // 1. the folds of a page template: <details data-lk="id"> - closed at first, the browser remembers the tap on the title
 function bindStatic() { if (!window.wkBind) return;
-  Q("details[data-lk]:not([data-wk])").forEach(d => { d.dataset.wkq = "1"; wkBind(d, d.dataset.lk, false); }); }
+  Q("details[data-lk]:not([data-wk])").forEach(d => { d.dataset.wkq = "1"; if (window.MWSG && MWSG.ist(d)) d.dataset.wkseite = "1"; wkBind(d, d.dataset.lk, false); }); }
 // 2. Einstellungen: the groups of rows (639zzzg #ms-list) - the tab «Einstellungen» and from 4.99.0 the tab «Schutz» (owner 15.12.2026 20:59:
 // «die ersten zwei Bereiche, den Schutz und den Modus belassen und erst ab bei Alarm klappbar machen»; until then «/protect bleibt wie es ist»)
 // 4.97.1 (owner's sketch 15.12.2026): every group is a card - symbol (follows «Symbole: farbig / einfach»: icSpan of 530), title, a grey
@@ -112,12 +112,13 @@ function msFold() {
     // a stable id in every language: the first row of the group (its data-ms)
     // 21.12.2026 (Gruppen-Umbau): a new group starts as open / closed as the group its rows came from (LK_FROM), then its own memory
     const wid = "ms-" + String(sec.dataset.ms1 || (r && r.dataset.ms) || h.textContent).slice(0, 60), st0 = window.wkState ? wkState() : {};
+    if (window.MWSG) d.dataset.wkseite = "1";                 // 31.12.2026 (moveeye-9): the group opens as a page (639zzzzzzzzzzzzzzyb) - always closed here
     // 23.12.2026: once - it was never kept, so opening «Kamera & Kopf» alone opened «Aufnahme» too on every later visit
-    if (LK_FROM[wid] && window.wkErst) wkErst(wid, !!st0[LK_FROM[wid]]);
+    else if (LK_FROM[wid] && window.wkErst) wkErst(wid, !!st0[LK_FROM[wid]]);
     wkBind(d, wid, LK_FROM[wid] ? !!st0[LK_FROM[wid]] : false); neu = true; });
   // the grey line: the first three topics the page shows (Einfach / Experte, rights), «…» when there are more
   Q(":scope > section.lkc", L).forEach(sec => { const sub = sec.querySelector(".lks"); if (!sub) return;
-    const ms = Q(".mgl > .mi", sec).filter(m => !m.hidden && !m.classList.contains("ms-fach")), an = ms.filter(m => !m.classList.contains("ms-aus"));   // (639zzzg: not what lies
+    const ms = Q(".mgl > .mi", sec).filter(m => !m.hidden && !m.classList.contains("sg-mehr") && !m.classList.contains("ms-fach")), an = ms.filter(m => !m.classList.contains("ms-aus"));   // (639zzzg: not what lies
     const ns = (an.length ? an : ms).map(m => ((m.querySelector(":scope > span > b") || {}).textContent || "").trim()).filter(Boolean);                              // in the drawer «Ausgeschaltet»; its name only when nothing else is on)
     const tx = ns.slice(0, 3).join(", ") + (ns.length > 3 ? " …" : ""); if (sub.textContent !== tx) sub.textContent = tx; });
   const hc = document.getElementById("hcard"), hs = hc && hc.querySelector(":scope > summary");
@@ -136,7 +137,7 @@ function msFold() {
 // 🔍 of the settings: while something stands in the field every group is open (not remembered), then again as remembered
 function msq() {
   const qi = document.getElementById("ms-qi"), on = !!(qi && qi.value.trim()), st = window.wkState ? wkState() : {};
-  Q("#ms-list details.lkm").forEach(d => { const k = d.dataset.wk, v = k in st ? st[k] : (LK_FROM[k] ? st[LK_FROM[k]] : false);   // 21.12.2026: LK_FROM
+  Q("#ms-list details.lkm").forEach(d => { const k = d.dataset.wk, v = d.dataset.wkseite ? d.closest(".sg-on") : k in st ? st[k] : (LK_FROM[k] ? st[LK_FROM[k]] : false);   // 21.12.2026: LK_FROM
     const w = on || !!v; if (d.open !== w) d.open = w; });
 }
 document.addEventListener("input", e => { if (e.target && e.target.id === "ms-qi") setTimeout(msq, 0); }, true);

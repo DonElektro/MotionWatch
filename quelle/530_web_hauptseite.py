@@ -4190,7 +4190,7 @@ async function healthLoad() {
     r.append(d, b); L.appendChild(r); });
 }
 // 5.18.0: on Schutz the card is put aside (639zzzg #ms-hide, no row there since 21.12.2026) - 🩺 opens it in Einstellungen
-function healthOpen() { const c = $("#hcard"); if (!c) return; if (c.closest("#ms-hide") && document.body.dataset.tab !== "settings") { location.href = "/settings?health=1"; return; } let p = c; while (p) { if (p.tagName === "DETAILS") p.open = true; p = p.parentElement; }
+function healthOpen() { const c = $("#hcard"); if (!c) return; if (c.closest("#ms-hide") && document.body.dataset.tab !== "settings") { location.href = "/settings?health=1"; return; } if (window.MWSG && MWSG.auf(c)) { healthLoad(); return; } let p = c; while (p) { if (p.tagName === "DETAILS") p.open = true; p = p.parentElement; }
   healthLoad(); c.scrollIntoView({behavior: "smooth", block: "start"}); }
 (function () { const c = document.getElementById("hcard"); if (!c) return;
   if (/[?&]health=1\b/.test(location.search)) setTimeout(healthOpen, 1200);              // 5.18.0: from 🩺 on Schutz / an old favourite
