@@ -23,6 +23,7 @@ uniform vec2 spur_mitte = vec2(0.0);
 uniform vec3 auge = vec3(0.0, 100.0, 0.0);
 uniform vec2 wind_dir = vec2(0.94, 0.34);
 uniform vec3 sonne = vec3(0.0, 1.0, 0.0);     // zur Sonne
+uniform vec3 ton = vec3(0.9, 0.91, 0.93);     // Helligkeit der offenen Fläche gegenüber dem weissen Boden
 uniform float form = 1.0;                    // wie stark Buckel im Sonnenlicht hervortreten (0 = Sonne weg)
 uniform int hohl_n = 0;                      // Häuser: innen kein Schnee (Mitte, halbe Grösse; cos, sin)
 uniform vec4 hohl_a[16];
@@ -162,8 +163,8 @@ void fragment() {
 	// offene Fläche etwas unter dem Weiss des Bodens, damit Buckel und Schatten sichtbar bleiben; zum Rand hin gleich wie er
 	float satt = k * smoothstep(0.02, 0.09, d0);
 	float zur = dot(n, sonne) - sonne.y;
-	c *= mix(vec3(1.0), vec3(0.8, 0.83, 0.88) * clamp(1.0 + zur * 1.5 * form, 0.55, 1.22), satt);
-	ALBEDO = c * mix(vec3(1.0), vec3(0.42, 0.53, 0.72), ao);
+	c *= mix(vec3(1.0), ton * clamp(1.0 + zur * 1.5 * form, 0.55, 1.22), satt);
+	ALBEDO = c * mix(vec3(1.0), vec3(0.5, 0.58, 0.72), ao);
 	ROUGHNESS = 0.92;
 	SPECULAR = 0.25;
 }

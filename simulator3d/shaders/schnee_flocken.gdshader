@@ -42,7 +42,7 @@ void vertex() {
 		}
 	}
 	grau = smoothstep(0.02, 0.35, rel.y / max(d, 0.01));      // gegen den hellen Himmel wirken Flocken grau, vor dem Land weiss
-	float r = (art == 0 ? mix(0.010, 0.022, z2) : (art == 1 ? mix(0.018, 0.036, z2) : mix(0.032, 0.058, z2)));
+	float r = (art == 0 ? mix(0.008, 0.017, z2) : (art == 1 ? mix(0.018, 0.036, z2) : mix(0.032, 0.058, z2)));
 	if (fract(z1 * 7.13 + z2 * 3.7) > menge || deck < 0.01) {
 		r = 0.0;
 	}
@@ -59,6 +59,6 @@ void vertex() {
 
 void fragment() {
 	vec2 q = UV * 2.0 - 1.0;
-	ALBEDO = farbe * mix(1.0, 0.55, grau);
+	ALBEDO = farbe * mix(1.0, 0.74, grau);
 	ALPHA = deck * (1.0 - smoothstep(0.45, 1.0, length(q)));
 }

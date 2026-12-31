@@ -24,7 +24,7 @@ const SPUR_M := 25.6
 const SPUR_MAX := 1500
 const INNEN := 0.08                    # m: Maschen des feinen Netzes (161 × 161)
 const BUDGET_US := 3000                # höchstens so lange je Bild an der Karte rechnen
-const KASTEN := [Vector3(7, 6, 7), Vector3(20, 13, 20), Vector3(46, 22, 46)]
+const KASTEN := [Vector3(5, 4.5, 5), Vector3(14, 10, 14), Vector3(36, 18, 36)]
 const FLOCKEN := 4000                  # Vierecke (Normal)
 const DINGE := "res://scripts/schnee_dinge.gd"
 
@@ -102,7 +102,7 @@ func _process(dt: float) -> void:
 	if _da and _aussen != null:
 		var c := _kamera()
 		var zur: Vector3 = main.sun.global_transform.basis.z.normalized()
-		var hell := clampf(float(main.sun.light_energy), 0.0, 1.0) if main.sun.visible else 0.0
+		var hell := clampf(float(main.sun.light_energy), 0.55, 1.0) if main.sun.visible else 0.4
 		for m in _mats:
 			m.set_shader_parameter("auge", c)
 			m.set_shader_parameter("sonne", zur)
@@ -170,6 +170,7 @@ func _lage() -> void:
 		_innen.visible = da and _da
 		for m in _mats:
 			m.set_shader_parameter("verweh", verweh)
+			m.set_shader_parameter("ton", Vector3(1.09, 1.08, 1.06) if b != null else (Vector3(0.95, 0.955, 0.965) if fall else Vector3(0.9, 0.91, 0.93)))
 	if dinge == null and ResourceLoader.exists(DINGE):
 		dinge = load(DINGE).new()
 		dinge.main = main
@@ -363,8 +364,8 @@ func _punkt(x: float, z: float) -> Vector4:
 		var n: Vector2 = e[2]
 		var lee := n.dot(Wetter.WIND_DIR.normalized())
 		breit *= 1.0 + 0.6 * maxf(lee, 0.0)
-		kraft *= (0.86 + 0.14 * lee) * clampf(0.88 + 0.35 * _rausch.get_noise_2d(p.x * 0.45 + 40.0, p.y * 0.45), 0.6, 1.0)
-		var f := clampf(1.0 - maxf(dd, 0.0) / breit, 0.0, 1.0)
+		kraft *= (0.86 + 0.14 * lee) * clampf(0.88 + 0.35 * _rausch.get_noise_2d(p.x * 0.45 + 40.0, p.y * 0.45), 0.7, 1.0)
+		var f := clampf(1.2 - maxf(dd, 0.0) / breit, 0.0, 1.0)      # am Fuss ein Stück gleich hoch
 		if dd < -0.4 and not _haus(o):
 			f *= 1.0 - smoothstep(0.4, 1.0, -dd)
 		auf = maxf(auf, kraft * f * f * (3.0 - 2.0 * f))
@@ -753,7 +754,7 @@ func _flocken(dt: float) -> void:
 	_fl_mat.set_shader_parameter("auge", _kamera())
 	_fl_mat.set_shader_parameter("bahn", Vector3(wd.x * wind_ms, -1.0, wd.y * wind_ms))
 	_fl_mat.set_shader_parameter("wirbel", clampf(0.12 + wind_ms * 0.05, 0.12, 0.5))
-	_fl_mat.set_shader_parameter("menge", clampf(sqrt(float(main.wetter.rain_mmh()) / 20.0), 0.25, 1.0))
+	_fl_mat.set_shader_parameter("menge", clampf(sqrt(float(main.wetter.rain_mmh()) / 12.0), 0.25, 1.0))
 	_fl_mat.set_shader_parameter("farbe", Vector3(1.0, 1.0, 1.0) * lerpf(0.1, 1.0, tag))
 
 

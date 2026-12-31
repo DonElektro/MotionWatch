@@ -6,10 +6,10 @@ extends SceneTree
 
 # Name: [Szene, Wetter, Stunde, Auge (x, Höhe über Boden, z), Ziel, Bildwinkel, Wind km/h, Schneehöhe cm, Figur [[Ort, Ziel] …] oder []]
 const FAELLE := {
-	"probe_1_verwehung": ["camping", "clear", 14.0, Vector3(-8.5, 1.7, -15.0), Vector3(-15.5, 0.5, -21.0), 58.0, 10.0, 25.0, []],
+	"probe_1_verwehung": ["camping", "clear", 15.2, Vector3(-8.8, 1.6, -17.4), Vector3(-16.0, 0.5, -20.9), 58.0, 10.0, 25.0, []],
 	"probe_2_figur": ["camping", "clear", 14.0, Vector3(-9.6, 1.5, -16.6), Vector3(-12.9, 0.6, -20.0), 52.0, 10.0, 25.0, [Vector2(-18.0, -20.15), Vector2(-12.6, -20.0)]],
 	"probe_3_flocken": ["camping", "snow", 13.0, Vector3(6.0, 1.9, 3.5), Vector3(-1.5, 0.9, -9.0), 62.0, 28.0, 20.0, []],
-	"probe_4_bergtal": ["bergtal", "clear", 13.0, Vector3(12.0, 2.2, 4.0), Vector3(26.0, 0.8, -9.0), 60.0, 10.0, 0.0, []]}
+	"probe_4_bergtal": ["bergtal", "clear", 13.0, Vector3(14.5, 1.9, -1.0), Vector3(23.5, 0.5, -10.0), 60.0, 10.0, 0.0, []]}
 var main
 var vp: SubViewport
 var cam: Camera3D
@@ -107,6 +107,8 @@ func _run() -> void:
 			szene = f[0]
 			main.set_scene(szene)
 			await wait(5.0)
+			main.snow.emitting = false
+			main.snow.restart()
 		for v in main.visitors.get_children():
 			v.queue_free()
 		main.white_light.visible = false
@@ -124,6 +126,8 @@ func _run() -> void:
 		cam.far = main.view_cam.far
 		cam.fov = f[5]
 		cam.look_at_from_position(auge, ziel)
+		if main.explore.on:
+			main.explore.set_on(false)
 		main.view_cam.global_transform = cam.global_transform
 		OS.set_environment("MW_SCHNEE", "")
 		await wait(4.0)
