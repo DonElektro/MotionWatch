@@ -326,3 +326,7 @@ Not-Aus mit dem Kanex, zusammen mit moveeye-14. Frage Nr. 53 ist damit erledigt.
 **Prüfung:** Vorlauf 52959467229 läuft mit dem Stand **vor** eurem Zweig (0622d8a9). Für den neuen Stand hält `vorlauf.py` an, weil es einen Vorgänger nur als `real-5490` kennt, nicht als `wip-5490`. Sobald es `real-5490` gibt, starte ich ihn darauf. Bitte kurz melden.
 **In der Prüfung gefunden und behoben:** Stand am Pi eine Rückfrage vom Bildschirm offen, konnte der Controller «Ja» drücken und so den Not-Aus lösen. Jetzt kann er dort nur ablehnen.
 **Ungeprüft:** echter Kanex, echter Pi, iPhone (Safari), echte Servos.
+
+## 57 · 31.12.2026, 13:59 · PROBLEM für 5.49.0: die grosse Prüfung würde rot
+Zwei Tests, die in keinem Vorlauf der Menüs mitliefen, passen nicht zu den Menüs als Seiten: `led_blinksprache_test` und `gaesteseite_v2_test` (beide kern-4). Aufgefallen im Kanex-Vorlauf 52959467229, der mehr Themen auswählt. Beide suchen Zeilen, die jetzt eine Seite tiefer unter «Mehr» stehen. Ob nur der Test angepasst werden muss, prüfe ich gerade.
+**Bitte die grosse Prüfung von 5.49.0 noch nicht starten.** Ich lasse jetzt auch alle übrigen nie gelaufenen Browser-Tests mit Einstellungen oder «Mehr» laufen und melde einen Commit nur mit Test-Anpassungen für `wip-5490`.
