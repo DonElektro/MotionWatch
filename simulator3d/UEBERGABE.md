@@ -4,6 +4,14 @@ Stand: 30.12.2026 · Version **3.154.0** · MoveEye **5.45.0** · Gehäuse **6.3
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
+## NEU, noch ohne Nummer (wip-sim-rand, 31.12.2026; Nr. sim-81): Ende der Welt und steile Wände beim freien Erkunden
+- `erkunden_rand.gd`: echter Rand (Bergtal 1006 m, Ferienpark 312 m ab Mitte, sonst 178 m), Nebel und Wind auf den letzten 45 m, umkehren mit Bellen. Wegweiser in `tore_von()`:
+  Taste «Weiterreisen» oder bis ans Ende der Strasse gehen, Auswahl als Seite «reisen» im Rucksack-Fenster, `reisen(szene)` blendet über. Der Mover behält seine 180 m.
+- `erkunden_hang.gd`: bis 35 Grad normal, bis 42 Grad mit den Händen, darüber rutschen (`steigung()` misst das Gelände, eine Stufe zählt nicht). Nur über `kit_figur.gd grenze` und `steil`,
+  darum bleiben die Geschichten gleich. Gesichert sind Wanderwege, Tourenwege und Klettersteige (`STEIGE`, Tritte und Seil in `bergtal.gd _steige()`): dort geht es überall hinauf.
+- Schalter «Überall hochlaufen» (`main.ex_ueberall`, Entwickler, ab Werk aus). Tests: `erkunden_rand_test`, `erkunden_hang_test`, `erkunden_touren_test`.
+- **Nach jeder Änderung am Gelände oder an Zielen:** `werkzeuge/erkunden_hang_karte.gd` nennt Ziele, die niemand mehr erreicht (im Bergtal heute keines von 148), und malt `/tmp/hang_<szene>.png`.
+
 ## NEU, noch ohne Nummer (wip-sim-gruppen, 31.12.2026; Nr. sim-76): SpaceMouse mit klaren Gruppen
 - Tasten 1 bis 4 nach Gruppen (`spacemouse_belegung.gd STANDARD`, `3_lang` neu), als Figur `spacemouse_spiel.gd rolle()`, `rolle_taste()`. Eigene Belegungen in `sm_tasten` bleiben.
 - Laufen und lenken gleichzeitig: `spacemouse_spiel.gd lenken()`, bei hohem Tempo weitere Kurve, Regler `main.sm_lenken`. Neigung bis 10 Grad: `actor.gd kurve_neigung()`, auch mit dem Controller.

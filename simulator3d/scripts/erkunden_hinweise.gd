@@ -55,6 +55,8 @@ func pruefen() -> String:
 	"""what E would do here: "" | klettern | abseilen | seil_fehlt"""
 	if not _darf():
 		return ""
+	if person.rand.gilt() and not person.rand.am_tor(person.actor.position).is_empty():
+		return "reisen"
 	var p: Vector3 = person.figur.pos()
 	var fw: Vector3 = person.figur.vorne()
 	var k: Dictionary = Welt.kante(main, p, float(person.actor.heading), person.kletter_hoehe())
@@ -92,6 +94,8 @@ func text() -> String:
 	match art:
 		"klettern":
 			s = T.t("Hochklettern")
+		"reisen":
+			s = T.t("Weiterreisen")
 		"abseilen":
 			s = T.t("Abseilen")
 		"seil_fehlt":

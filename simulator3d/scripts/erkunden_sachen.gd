@@ -673,6 +673,11 @@ func _menu_bauen() -> void:
 	for c in _menu_box.get_children():
 		_menu_box.remove_child(c)
 		c.queue_free()
+	if seite == "reisen":
+		person.rand.seite_bauen(_menu_box)
+		KF.neu(_menu)
+		_wahl_zeigen()
+		return
 	if seite == "touren" and person.touren != null and person.touren.warum_nicht() == "":
 		person.touren.seite_bauen(_menu_box)
 		KF.neu(_menu)
@@ -762,7 +767,7 @@ func _wahl_zeigen() -> void:
 func pad_menue(pm) -> void:
 	"""from erkunden_tasten.pad_tick while the menu is open: the controller buttons belong to the menu"""
 	if pm.hit("b"):
-		if seite != "":
+		if seite == "touren":
 			seite = ""
 			_wahl = "touren"
 			_menu_bauen()

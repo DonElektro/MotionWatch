@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 10818 (Stellen: 15410)
-Übersetzt: en 10818, fr 10818, it 10818, rm 10818
-Unsicher markiert: 1508
+Texte gesamt: 10826 (Stellen: 15427)
+Übersetzt: en 10822, fr 10822, it 10822, rm 10822
+Unsicher markiert: 1512
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 625 Stellen
 Nicht mehr im Code (noch in texte.json): 616
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 255 Stellen in roboter_symbole.gd 184, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, bergtal_stil_flora.gd 1, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, schlucht_optik.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 44273, schlüssel 33998, keine Wörter 22544, index 15588, technisch 6287, doc 4931, einheit 451, log 263, html 255, englisch 157, stringname 154, pfad 134, klasse 70, shader 20
+Übersprungen (Grund: Anzahl): kennung 44313, schlüssel 34017, keine Wörter 22560, index 15594, technisch 6288, doc 4938, einheit 452, log 263, html 255, englisch 157, stringname 154, pfad 134, klasse 70, shader 21
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
@@ -203,6 +203,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_kopf.gd         15     0
   roboter_robi_labor.gd     15     0
   abenteuer_blinki.gd       14     0
+  erkunden_rand.gd          14     0
   gamewiz_kacheln.gd        14     1
   kit_k7.gd                 14     0
   home_editor.gd            14     3
@@ -281,6 +282,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   gras.gd                    4     0
   device.gd                  4     2
   main_steuerung.gd          4     1
+  erkunden_hinweise.gd       4     0
   rover_pad.gd               4     0
   gamebots.gd                4     0
   kit_pause.gd               4     0
@@ -295,7 +297,6 @@ Pro Datei (Texte / davon dynamische Stellen):
   bergtal_ei.gd              3     0
   hospiz_filme.gd            3     0
   gamen.gd                   3     0
-  erkunden_hinweise.gd       3     0
   hund_beissziele.gd         3     0
   kit_k7_ring.gd             3     0
   mover_folge.gd             3     1
@@ -364,6 +365,10 @@ Unsicher:
   'Die neuen Figuren fehlen noch (kein Internet?). Darum wirken viele Knöpfe nicht. Beim nächsten Start wird es nochmals versucht.': rm: Sim 3.129.0 (Korrekturlesen)
   'Zu steil, hier rutschst du ab. Such einen Weg oder einen Klettersteig.': rm: 31.12.2026 (Korrekturlesen)
   'Hochklettern': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Weiterreisen': rm: 31.12.2026 (Korrekturlesen)
+  'Hier geht es nicht weiter. An der Strasse steht ein Wegweiser.': rm: 31.12.2026 (Korrekturlesen)
+  'Hier geht es nicht weiter.': rm: 31.12.2026 (Korrekturlesen)
+  'Wohin?': rm: 31.12.2026 (Korrekturlesen)
   'II': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   'Pause (Esc)': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   'Dieselbe Runde zweimal: zuerst bewacht ein Mensch (Wächter mit Auslöser – oder der Bot-Wächter), dann die echte Erkennung von MoveEye – mit genau denselben Wegen der Schleicher und denselben Kamerabildern. Am Schluss: Wer hat mehr erwischt? Was der Mensch sah und MoveEye verpasste, wird ein Lernbild und ein Prüfstand-Weg.': rm: Formulierung prüfen

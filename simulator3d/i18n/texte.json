@@ -10694,6 +10694,12 @@
   "it": "Campeggio",
   "rm": "Plaz da campadi"
  },
+ "Campingplatz": {
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
+ },
  "Campingplatz nach Saison belegt (Hochsaison voll, Nebensaison leer)": {
   "en": "Campsite occupancy by season (full in high season, empty off-season)",
   "fr": "Camping occupé selon la saison (plein en haute saison, vide hors saison)",
@@ -23231,6 +23237,12 @@
   "it": "Tenere: scocca in aria (F)",
   "rm": "Tegnair: corp en l’aria (F)"
  },
+ "Festival": {
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
+ },
  "Festival · Eingang": {
   "en": "Festival · Entrance",
   "fr": "Festival · Entrée",
@@ -28974,6 +28986,20 @@
   "fr": "Ici l'enfant ne trouve pas d'endroit pour jouer.",
   "it": "Qui il bambino non trova un posto per giocare.",
   "rm": "Qua na chatta l'uffant nagin plaz per giugar."
+ },
+ "Hier geht es nicht weiter.": {
+  "en": "This is the end.",
+  "fr": "On ne peut pas aller plus loin.",
+  "it": "Qui non si prosegue.",
+  "rm": "Qua na vai betg vinavant.",
+  "?": "rm: 31.12.2026 (Korrekturlesen)"
+ },
+ "Hier geht es nicht weiter. An der Strasse steht ein Wegweiser.": {
+  "en": "This is the end. There is a signpost at the road.",
+  "fr": "On ne peut pas aller plus loin. Il y a un poteau indicateur à la route.",
+  "it": "Qui non si prosegue. Alla strada c’è un cartello.",
+  "rm": "Qua na vai betg vinavant. A la via stat in mussavia.",
+  "?": "rm: 31.12.2026 (Korrekturlesen)"
  },
  "Hier geht es weiter – %s.": {
   "en": "This is your way – %s.",
@@ -56170,6 +56196,12 @@
   "it": "Stazione a valle della teleferica (interno)",
   "rm": "Staziun giusut da la funicula da material (endadens)"
  },
+ "Talstrasse": {
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
+ },
  "Tanne": {
   "en": "Fir tree",
   "fr": "Sapin",
@@ -62103,6 +62135,13 @@
   "it": "Proseguire e cercare aiuto",
   "rm": "Ir vinavant e clamar agid"
  },
+ "Weiterreisen": {
+  "en": "Travel on",
+  "fr": "Continuer le voyage",
+  "it": "Proseguire il viaggio",
+  "rm": "Viagiar vinavant",
+  "?": "rm: 31.12.2026 (Korrekturlesen)"
+ },
  "Weiterspielen": {
   "en": "Keep playing",
   "fr": "Continuer à jouer",
@@ -63566,6 +63605,13 @@
   "fr": "Où d’abord ?",
   "it": "Dove prima?",
   "rm": "Nua l’emprim?"
+ },
+ "Wohin?": {
+  "en": "Where to?",
+  "fr": "Où aller ?",
+  "it": "Dove?",
+  "rm": "Nua?",
+  "?": "rm: 31.12.2026 (Korrekturlesen)"
  },
  "wohin?": {
   "en": "where to?",
@@ -65091,6 +65137,12 @@
   "fr": "Va d’abord à un point de vue (voyage rapide ou en volant) – il y a une longue-vue ou des jumelles.",
   "it": "Prima vai a un belvedere (viaggio rapido o in volo) – lì c’è un cannocchiale o un binocolo.",
   "rm": "L’emprim ir en in punct da vista (viadi svelt u sgulond) – là datti in telescop u in binocul."
+ },
+ "Zufahrt": {
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Zufall": {
   "en": "Seed",
