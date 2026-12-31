@@ -1,15 +1,15 @@
-Zeit: 31.12. 02:00
+Zeit: 31.12. 02:40
 Teil: SpaceMouse-Gruppen (sim-76)
 Ampel: 🟡
-Prozent: 45
-Macht gerade: SpaceMouse mit klaren Gruppen, daneben läuft die Prüfung für das Bild für MoveEye
-Fertig: 05:00–08:00, grobe Schätzung
+Prozent: 85
+Macht gerade: SpaceMouse-Gruppen fertig gebaut, warten auf die Prüfung; danach Welt-Rand und steile Wände
+Fertig: 04:30–06:00, das meiste ist Warten auf GitHub
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
 Danach: Welt-Rand und steile Wände (sim-81), Figuren für Besucher (sim-77), Musik und Radio (sim-78), Controller und Dreibein (sim-71, sim-72), Maschinen (sim-74)
-Zusammengefasst: 0
+Zusammengefasst: 1
 Freigabe: übernommen, Nr. sim-61, sim-62, sim-63, sim-64, sim-65, sim-66, sim-67, sim-68, sim-69, sim-70, sim-71, sim-72, sim-73, sim-74, sim-75, sim-76, sim-77, sim-78, sim-79, sim-80, sim-81
 Teile: Start (sim-61) | 100 | 29.12. 14:17
 Teile: Knopf Gamen (sim-62) | 100 | 29.12. 17:29
@@ -22,11 +22,11 @@ Teile: Labor-Menü (sim-69) | 100 | 31.12. 00:15
 Teile: Controller anlernen (sim-71) | 0 | offen, nach sim-69
 Teile: Dreibein (sim-72) | 0 | offen, mit sim-71
 Teile: Maschinen (sim-74) | 0 | offen, nach sim-73
-Teile: SpaceMouse-Gruppen (sim-76) | 45 | 05:00–08:00
+Teile: SpaceMouse-Gruppen (sim-76) | 85 | 04:30–06:00
 Teile: Figuren für Besucher (sim-77) | 0 | offen, nach sim-76
 Teile: Musik und Radio (sim-78) | 0 | offen, nach sim-77
 Teile: Bild für MoveEye (sim-75) | 98 | offen, Prüfung nach sim-79
-Teile: Bild ohne Leiste (sim-79) | 98 | 02:30–02:55
+Teile: Bild ohne Leiste (sim-79) | 98 | 03:00–03:30
 Teile: Welt-Rand, steile Wände (sim-81) | 0 | offen, nach sim-76
 Veröffentlicht: Sim 3.152.0 | 30.12. 00:54 | Tablet und SpaceMouse im Spiel
 Veröffentlicht: Sim 3.148.0 | 29.12. 12:09 | SpaceMouse nachgebessert
