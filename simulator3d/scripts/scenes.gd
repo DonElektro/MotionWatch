@@ -94,6 +94,7 @@ const Flora = preload("res://scripts/flora.gd")      # «Flora und Fauna» Phase
 const Veg = preload("res://scripts/vegetation.gd")
 const Wege = preload("res://scripts/wege.gd")        # «Wege und Strassen»: Asphalt, Feldwege (Normal / Hoch)
 const Schoen = preload("res://scripts/camping_schoen.gd")   # Grafik «Campingplatz» (22.12.2026): neue Formen an denselben Orten
+const Haeuser = preload("res://scripts/haeuser_einbau.gd")   # schöne Gebäude (Nr. haeuser-1)
 var clip := 0.0
 var excl: Array = []
 var no_road := false
@@ -570,6 +571,8 @@ func hut(p: Vector3, rot_y: float, col := Color(0.45, 0.3, 0.18)) -> Node3D:
 	put(m.door_node, m.box(0.8, 1.9, 0.05), Vector3(0.4, 0.95, 0), col.darkened(0.2), "caravan")
 	door_light_at(h, Vector3(0.9, 1.8, 2.2))
 	m.obj["door"] = h.transform * Vector3(0.9, 0, 2.6)
+	if Haeuser.an(m):
+		Haeuser.huette(self, h, col)
 	return h
 
 

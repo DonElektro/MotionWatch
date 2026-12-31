@@ -1113,6 +1113,10 @@ func hin() -> void:
 		robo.main = main
 		robo.hoehle = self
 		add_child(robo)
+	if get_node_or_null("expedition") == null:
+		var ex = load("res://scripts/expedition.gd").new()      # die Aufträge im Bergtal (Tafel in der Halle, Nr. expedition-1)
+		ex.name = "expedition"
+		add_child(ex)
 	_robo_bauen()
 	var cam: Camera3D = main.view_cam
 	var p0: Vector3 = cam.global_position

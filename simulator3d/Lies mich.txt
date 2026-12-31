@@ -496,6 +496,10 @@ MEHR SPIEL (ab 3D-3.25) – alles einzeln ein- und ausschaltbar (Spiel → Extra
 - 🏆 Rangliste des Abends über alle Runden, mit Rekorden; am nächsten Tag beginnt sie neu.
 - 🎯 Handicap für geübte Spieler (in MoveEye einstellbar, oder automatisch für den Ersten der Rangliste).
 
+NEU IN 3.155.0
+3.155.0: Roboter-Labor: Mit Auto-Power gehen die Roboter selbst um Hindernisse herum oder springen und klettern darüber. Der Sechsbeiner klettert steile Felsen, Quad und Mover haben Turbo und Sprung. Das Menü im Labor ist aufgeräumt. Neuer Startbildschirm mit zwei Welten: Abenteuer und Technik. Im Bild für MoveEye ist das Bedienfeld nicht mehr zu sehen.
+So testest du: Simulator neu starten: Die zwei Welten erscheinen → Roboter-Labor, «Vierbeiner Pro», «Auto-Power» ein, «Mauer mit Umweg» antippen und vorwärts: Er geht aussen herum → «Quad», «Power» ein, T für Turbo, J für Sprung → «Sechsbeiner», «Steiler Fels», «Power» ein, vorwärts: Er klettert hinauf.
+
 NEU IN 3.154.0
 3.154.0: Neu im Roboter-Labor: Robi, ein 1,8 m grosser Zweibeiner. Er hält sich selbst im Gleichgewicht, geht über Stufen und Kies, fängt Stösse auf und steht nach einem Sturz wieder auf.
 So testest du: Roboter-Labor öffnen, Modell «Robi (Zweibeiner)», mit W / A / S / D gehen und Q / E drehen → «Gleichgewicht», «Von links»: Er fängt sich mit einem Schritt → «Vierbeiner Pro», «Power-Mode», vorwärts fahren und Taste 2: Er springt → «2 ×» und «4 ×» antippen.

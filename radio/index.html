@@ -122,10 +122,11 @@ button svg{width:30px;height:30px;fill:currentColor}
 }());
 </script>
 <script>
-// MoveEye-Stand: liest die STATUS.md der vier Fächer (Zeilen «Name: Wert») und zeigt sie als Text. Fehlt etwas, bleibt es weg.
+// MoveEye-Stand: liest die STATUS.md aller Chats (Zeilen «Name: Wert») und zeigt sie als Text. Fehlt etwas, bleibt es weg.
 (function () {
   "use strict";
-  var ORT = "https://raw.githubusercontent.com/DonElektro/MotionWatch/briefkasten/", FACH = ["haupt", "moveeye", "sim", "gehaeuse"];
+  var ORT = "https://raw.githubusercontent.com/DonElektro/MotionWatch/briefkasten/", FACH = ["haupt", "moveeye", "sim", "robi", "expedition", "haeuser", "gehaeuse"];
+  var CHAT = {haupt: "Haupt-Chat", moveeye: "MoveEye", sim: "Simulator", robi: "Robi", expedition: "Expedition", haeuser: "Häuser", gehaeuse: "Gehäuse"}, KACHELN = 3;
   var TAKT = 5 * 60000, STILL = 90, SPUREN = ["MoveEye", "Sim", "Gehäuse"];
   var s = document.getElementById("s"), letzte = {}, geholt = 0, laeuft = false;
 
@@ -164,6 +165,8 @@ button svg{width:30px;height:30px;fill:currentColor}
   }
   function nummer(a) { return a.split(".").reduce(function (x, y) { return x * 1000 + (+y); }, 0); }
 
+  function prozent(o) { return Math.max(0, Math.min(100, parseInt(o.Prozent, 10) || 0)); }
+
   function zeichne() {
     var F = FACH.map(function (f) { return letzte[f]; }).filter(Boolean), du = [], probleme = [], arbeit = [], tests = [], best = {};
     if (!F.length) { s.textContent = ""; s.appendChild(el("p", "w", "MoveEye-Stand nicht erreichbar")); s.hidden = false; return; }
@@ -177,16 +180,20 @@ button svg{width:30px;height:30px;fill:currentColor}
         if (m && (!best[m[1]] || nummer(m[2]) > nummer(best[m[1]][0]))) { best[m[1]] = [m[2], (m[3] || "").trim()]; }
       });
     });
+    arbeit = arbeit.filter(function (o) { return minuten(o.Zeit) <= STILL; }).concat(arbeit.filter(function (o) { return !(minuten(o.Zeit) <= STILL); }));   // alte Stände zuletzt
     s.textContent = "";
     s.appendChild(du.length ? kachel("du", "Du: " + du[0], du.length > 1 ? "+ " + (du.length - 1) : "") :
       kachel("gut", "Du: nichts zu tun", probleme.length ? "" : "keine Probleme"));
     probleme.slice(0, 2).forEach(function (p) { s.appendChild(kachel("rot", "Problem", "", p)); });
-    arbeit.slice(0, 3).forEach(function (o) {
-      var p = Math.max(0, Math.min(100, parseInt(o.Prozent, 10) || 0)), alt = minuten(o.Zeit) > STILL;
+    arbeit.slice(0, KACHELN).forEach(function (o) {
+      var p = prozent(o), alt = minuten(o.Zeit) > STILL;
       var ende = o.Fertig && /^\d/.test(o.Fertig) ? "fertig " + o.Fertig : o.Fertig || "";
       var k = kachel(alt ? "alt" : "", o.Teil || "Arbeit", p + " %", o["Macht gerade"] + (alt ? " · Stand " + o.Zeit : ende ? " · " + ende : ""));
       var b = el("div", "b"), i = el("i"); i.style.width = p + "%"; b.appendChild(i); k.appendChild(b); s.appendChild(k);
     });
+    if (arbeit.length > KACHELN) {                       // die übrigen in einer Zeile, damit niemand still wegfällt (Nr. haupt-152)
+      s.appendChild(el("p", "v", "Dazu: " + arbeit.slice(KACHELN).map(function (o) { return o.chat + " " + prozent(o) + " %"; }).join(" · ")));
+    }
     if (tests.length) { s.appendChild(kachel("", "Offene Tests", String(tests.length), tests.join(" · "))); }
     var v = SPUREN.filter(function (n) { return best[n]; }).map(function (n) { return n + " " + best[n][0] + (best[n][1] ? " (" + best[n][1] + ")" : ""); });
     if (v.length) { s.appendChild(el("p", "v", "Draussen: " + v.join(" · "))); }
@@ -203,8 +210,11 @@ button svg{width:30px;height:30px;fill:currentColor}
     Promise.all(FACH.map(function (f) {
       var c = window.AbortController ? new AbortController() : null, u = c && setTimeout(function () { c.abort(); }, 15000);
       return fetch(ORT + f + "/STATUS.md", {cache: "no-cache", signal: c ? c.signal : undefined})
-        .then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.text(); })
-        .then(function (t) { letzte[f] = lies(t); return true; })
+        .then(function (r) { if (r.status === 404) { return null; } if (!r.ok) { throw new Error(r.status); } return r.text(); })
+        .then(function (t) {                             // 404: Chat auf Zeit ist beendet, sein Fach ist weg
+          if (t === null) { delete letzte[f]; } else { letzte[f] = lies(t); letzte[f].chat = CHAT[f]; }
+          return true;
+        })
         .catch(function () { return false; })
         .then(function (gut) { clearTimeout(u); return gut; });
     })).then(function (l) { if (l.every(Boolean) || (!geholt && l.some(Boolean))) { geholt = Date.now(); } zeichne(); })

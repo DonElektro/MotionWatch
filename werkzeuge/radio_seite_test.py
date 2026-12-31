@@ -28,7 +28,8 @@ NORMAL = {"haupt": status(mehr="Veröffentlicht: MoveEye 5.43.0 | 28.12. 19:04 |
                                "Veröffentlicht: Gehäuse 6.3.7 | 14.12. 14:50 | Servo\nTest: Pflanzen im Spiel | wenn du magst | x\n"),
           "sim": status(30, Teil="Testrechner im Organigramm", Prozent="100", **{"Macht gerade": "schläft, fertig", "Wartet auf Besitzer": "nichts, ein Wechsel ist vorgeschlagen"},
                         mehr="Veröffentlicht: Sim 3.99.0 | 27.12. 11:37 | alt\nVeröffentlicht: Sim 3.143.0 | 28.12. 16:45 | Tests\nTest: Pflanzen im Spiel | wenn du magst | y\n"),
-          "moveeye": RUHT, "gehaeuse": RUHT}
+          "moveeye": RUHT, "gehaeuse": RUHT, "robi": RUHT, "expedition": RUHT, "haeuser": RUHT}
+CHATS = len(NORMAL)
 
 
 def pruefe(gut, text):
@@ -69,6 +70,8 @@ def main():
                 if u.startswith(STAND):
                     lage["stand"] += 1
                     t = lage["fach"].get(u[len(STAND):].split("/")[0])
+                    if t == 404:
+                        return r.fulfill(status=404, body="404: Not Found", headers={"access-control-allow-origin": "*"})
                     return r.fulfill(body=t, content_type="text/plain; charset=utf-8", headers={"access-control-allow-origin": "*"}) if t else r.abort()
                 lage["abrufe"].append(u)
                 if u in kaputt:
@@ -136,7 +139,7 @@ def main():
         lage["fach"]["haupt"] = status(**{"Wartet auf Besitzer": "Codewort zu <img src=x onerror=alert(1)>", "Problem": "Prüfung rot"}); n = lage["stand"]
         s.evaluate("Date.now = (d => () => d() + 120000)(Date.now); document.dispatchEvent(new Event('visibilitychange'))"); s.wait_for_timeout(500)
         t = text(s)
-        pruefe(lage["stand"] == n + 4 and "Du: Codewort zu <img src=x" in t and s.locator("#s img").count() == 0 and s.locator("#s .du").count() == 1, "zurück auf der Seite: neu geholt, Fremdes nur als Text")
+        pruefe(lage["stand"] == n + CHATS and "Du: Codewort zu <img src=x" in t and s.locator("#s img").count() == 0 and s.locator("#s .du").count() == 1, "zurück auf der Seite: neu geholt, Fremdes nur als Text")
         pruefe("Prüfung rot" in t and s.locator("#s .rot").count() == 1 and "keine Probleme" not in t, "Problem sichtbar")
         pruefe(s.evaluate("navigator.mediaSession.metadata.artist").startswith("Du: Codewort") and s.inner_text("#z") == "spielt", "Zeile beim Radio nachgeführt, es spielt weiter")
         s.close()
@@ -150,6 +153,21 @@ def main():
         s = oeffnen(gut, stand={k: "Unsinn\n::::\nProzent: abc\nMacht gerade: x\n" for k in NORMAL}); s.click("#k")
         pruefe(stand(s, "spielt") and "0 %" in text(s), "Unsinn im Stand: kein Skriptfehler, Radio spielt")
         s.close()
+        # alle Chats (Nr. haupt-152): drei Kacheln, die übrigen in einer Zeile, alte Stände zuletzt, beendete Chats stören nicht
+        arbeitet = {k: status(200 if k == "haupt" else 5, Teil="Teil " + k, Prozent=str(20 + i), **{"Macht gerade": "baut"}) for i, k in enumerate(NORMAL)}
+        s = oeffnen(gut, stand={**arbeitet, "gehaeuse": RUHT})
+        t = text(s)
+        pruefe(s.locator("#s .b").count() == 3 and all("Teil " + k in t for k in ("sim", "moveeye", "robi")), "sechs arbeiten: drei Kacheln, die frischen zuerst")
+        pruefe("Dazu: Expedition 25 % · Häuser 26 % · Haupt-Chat 20 %" in t, "die übrigen mit Name und Prozent, alter Stand zuletzt")
+        s.close()
+        s = oeffnen(gut, stand={**NORMAL, "robi": status(Teil="Zweibeiner", Prozent="98"), "expedition": 404, "haeuser": 404})
+        t = text(s)
+        pruefe("Zweibeiner" in t and "98 %" in t and "Dazu:" not in t, "Robi mit eigener Kachel, bei drei oder weniger keine Zusatzzeile")
+        n = lage["stand"]; vorher = t.strip().splitlines()[-1]
+        s.evaluate("Date.now = (d => () => d() + 3600000)(Date.now); document.dispatchEvent(new Event('visibilitychange'))"); s.wait_for_timeout(500)
+        pruefe(lage["stand"] == n + CHATS and text(s).strip().splitlines()[-1] != vorher and "alt" not in (s.get_attribute("#s", "class") or ""),
+               "beendeter Chat (Fach weg): der Stand läuft trotzdem weiter")
+        s.close()
         voll = status(Teil="Ein sehr langer Name für eine laufende Arbeit mit allem Drum und Dran", **{"Macht gerade": "macht gerade etwas mit einer langen Beschreibung " * 3,
                       "Wartet auf Besitzer": "Veröffentlichen von MoveEye 5.44.0, getippt im Haupt-Chat"})
         for w in (320, 390):
@@ -160,7 +178,7 @@ def main():
         s.route("**/*", lambda r: (takt.append(1) if r.request.url.startswith(STAND) else 0, r.fulfill(body=SEITE if "seite.test" in r.request.url else NORMAL["haupt"],
                 content_type="text/html; charset=utf-8", headers={"access-control-allow-origin": "*"}))[-1])
         s.goto("https://seite.test/radio/"); s.wait_for_timeout(300); n = len(takt); s.clock.fast_forward(5 * 60000 + 1000); s.wait_for_timeout(500)
-        pruefe(n == 4 and len(takt) == 8, "holt den Stand alle 5 Min. selbst")
+        pruefe(n == CHATS and len(takt) == 2 * CHATS, "holt den Stand alle 5 Min. selbst")
         s.close()
         b.close()
     print("radio_seite_test: " + ("ROT, %d Fehler" % len(fehler) if fehler else "alles grün"))
