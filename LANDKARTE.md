@@ -5472,6 +5472,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `erkunden_hund_test.gd` – Test «Frei erkunden: Person ODER Hund steuern» (Besitzer 29.11.2026), ohne Bild, mit der echten Welt (main.tscn):
 - `erkunden_rand_test.gd` – Test «Ende der Welt beim Frei erkunden» (Nr. sim-81, A): echter Rand, umkehren mit Nebel, Wegweiser, Auswahl, Reisen in jede Welt.
 - `erkunden_sachen_test.gd` – Test «Frei erkunden mit eigener Figur», Etappe 3 (Besitzer 21.11.2026): Rucksack und Sachen, Kraft «Entspannt» / «Echt».
+- `erkunden_touren_fern_test.gd` – Tagestouren, zweiter Teil: Gletschertour und Passwanderung von der echten Figur gelaufen (alles steht in erkunden_touren_test.gd).
 - `erkunden_touren_test.gd` – Test «Tagestouren» (E2, Freigabe des Besitzers 24.12.2026): jede Tour von Anfang bis Ende begehbar auf der Landschaft des
 - `erkunden_touren_wege.gd` – Werkzeug (kein Test): rechnet die Wege der Tagestouren (simulator3d/scripts/erkunden_touren.gd, WEGE) auf der Landschaft des
 - `erststart_test.py` – Test «Eins nach dem anderen» (Teil 639zzs): beim Öffnen der Startseite ist nie mehr als eines sichtbar.
