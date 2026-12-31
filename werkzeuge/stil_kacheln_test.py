@@ -440,7 +440,11 @@ def main():
                     for w in (390, 360):
                         pg.set_viewport_size({"width": w, "height": 844}); pg.wait_for_timeout(500)
                         r = pg.evaluate(SCHNITT, False)
-                        pruef(r["n"] >= (18 if u == "/more" else 1) and not r["ab"], "%s %s %d px: %d Unterzeilen, keine abgeschnitten %s" % (L, u, w, r["n"], r["ab"][:4]))
+                        pruef(r["n"] >= 1 and not r["ab"], "%s %s %d px: %d Unterzeilen, keine abgeschnitten %s" % (L, u, w, r["n"], r["ab"][:4]))
+                    if u == "/more":                                 # 31.12.2026 (moveeye-9): the later entries of «Unterwegs» are a page of their own
+                        pg.evaluate("() => MWSG.auf(document.querySelector('.mg-travel'), 'mehr')"); pg.wait_for_timeout(400); r2 = pg.evaluate(SCHNITT, False)
+                        pruef(r2["n"] >= 2 and r["n"] + r2["n"] >= 18 and not r2["ab"], "%s «Mehr Unterwegs»: %d + %d Unterzeilen, keine abgeschnitten %s" % (L, r["n"], r2["n"], r2["ab"][:4])); r["kurz"] += r2["kurz"]
+                        pg.go_back(); pg.wait_for_timeout(400)
                     for i, v in r["kurz"]:
                         alle.setdefault(i, {})[L] = v
                     if u == "/more":

@@ -282,11 +282,11 @@ def teil_b(datei, bilder):
                         break
                 clean()
                 pg.wait_for_function("document.documentElement.lang === 'de'", timeout=15000)
-                pg.evaluate("""() => { const a = document.querySelector('a[href="/api/settings/export"]'); const d = a.closest('details');
-                    if (typeof tabOpen === "function") try { tabOpen("sysblk:pw"); } catch (e) {}
-                    if (d) d.open = true;
-                    let p = d && d.parentElement; while (p) { if (p.tagName === 'DETAILS') p.open = true; p = p.parentElement; }
-                    a.scrollIntoView({block: 'center'}); }""")
+                # moveeye-9: «System» öffnet als Seite, die Klappe «Einstellungsdatei» darin beim Antippen ebenso
+                pg.evaluate("() => { if (typeof tabOpen === 'function') try { tabOpen('sysblk:pw'); } catch (e) {} }"); pg.wait_for_timeout(900)
+                pg.evaluate("""() => { const a = document.querySelector('a[href="/api/settings/export"]'), d = a.closest('details'); let p = d && d.parentElement;
+                    while (p) { if (p.tagName === 'DETAILS') p.open = true; p = p.parentElement; }
+                    if (d && !d.open) d.querySelector(':scope > summary').click(); a.scrollIntoView({block: 'center'}); }"""); pg.wait_for_timeout(600)
                 sb = pg.locator('a[href="/api/settings/export"] + button.rk-btn')
                 ok(sb.count() == 1 and "In den Rucksack" in sb.inner_text() and sb.is_visible(), f"Einstellungen: Knopf «🎒 In den Rucksack» ({sb.count()}, {sb.all_inner_texts()})")
                 pb = pg.locator('button.rk-btn[data-rk-for="imp-file"]')

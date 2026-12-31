@@ -7,6 +7,9 @@ Teil 639zzzzx (MWFX: Fenster für Mehr-Seiten im Rahmen, #ms-page der Einstellun
 MWFX.panel für Inhalte auf Abruf); der Stil folgt Einstellungen → Darstellung → «Unterseiten» (mw-sheet):
 «Ganze Seite» = der ganze Bildschirm über den Leisten, sonst Von unten / Mitte / Von der Seite.
 
+31.12.2026 (moveeye-9, Teil A «Menüs als Seiten»): in Einstellungen, Schutz, Verlauf und Mehr ist die Hülle eine SEITE unter den Reitern (.fx-seite), egal was
+gewählt ist: «‹ Zurück» oben links, darunter Symbol + grosser Titel, die Reiter bleiben sichtbar. Der Reiter Simulator behält die Fenster.
+
 Das Inventar wird NICHT fest verdrahtet: der Test liest die Reiter und die Unterreiter (Übersicht / Spielen / Anleitung /
 Werkzeuge …) aus der Seite, sammelt auf jeder Seite die Zeilen, die ein Untermenü öffnen (.mi, .tli, .tz-row, a.tz-card und
 jeder Knopf / Link, dessen Text mit «›» endet), öffnet jede und darin (Seite im Rahmen) noch einmal jede Zeile. Neue Untermenüs
@@ -54,6 +57,7 @@ AUSNAHMEN = {
     "TV-Anzeige": "Zeile mit Knöpfen («🔗 Link öffnen» öffnet die TV-Anzeige in einem neuen Reiter, «📋» kopiert) – kein Untermenü",
 }
 # Reiter, die keine Untermenü-Zeilen haben dürfen / nicht betroffen sind
+FENSTER_REITER = ("/sim", "/")                                # hier bleiben die Fenster («Unterseiten»); sonst überall Seiten
 REITER_OHNE = {"/": "Live bleibt, wie es ist (Kurzregel «Den Live-Reiter nicht ändern»; Live hat keine Zeilen)"}
 
 ROWS_JS = r"""(doc) => { doc = doc || document;
@@ -65,7 +69,7 @@ ROWS_JS = r"""(doc) => { doc = doc || document;
   doc.querySelectorAll("main a[href], main button, main [role=button]").forEach(e => { if (arrow(e) && !e.closest(".mi,.tli,.tz-row,.tz-card")) set.add(e); });
   const out = [];
   const W = (doc.defaultView || window).innerWidth;
-  [...set].forEach((e, i) => { if (!v(e) || e.closest(".fx-win, header, .ms-hidebox, [hidden]")) return;
+  [...set].forEach((e, i) => { if (!v(e) || e.closest(".sg-mehr, .fx-win, header, .ms-hidebox, [hidden]")) return;
     const q = e.getBoundingClientRect(); if (q.right <= 0 || q.left >= W) return;      // (parts parked out of sight)
     const t = e.textContent.replace(/\s+/g, " ").trim().slice(0, 70);
     const key = e.dataset.ms ? "ms:" + e.dataset.ms : e.dataset.k ? "k:" + e.dataset.k : e.id ? "id:" + e.id : e.getAttribute("href") ? "h:" + e.getAttribute("href")
@@ -96,10 +100,11 @@ SHELL_JS = r"""() => {
   const f = w.querySelector(":scope > iframe"); let inner = null;
   if (f) { try { const d = f.contentDocument; if (d) { scan(d, f.getBoundingClientRect().top); inner = d.location.pathname + d.location.search + d.location.hash; } } catch (e) {} }
   else scan(w, 0);
-  return {cls: [...w.classList].filter(c => /^fx-(full|bottom|mid|side)$/.test(c)).join(""), id: w.id || w.className,
+  return {cls: [...w.classList].filter(c => /^fx-(full|bottom|mid|side|seite)$/.test(c)).join(""), id: w.id || w.className,
           rect: [r.left, r.top, r.width, r.height].map(Math.round), W, H,
+          sp: (() => { const l = document.querySelector("#ls[data-m=spalte]"); if (!vis(l)) return [0, 0]; const q = l.getBoundingClientRect(); return l.dataset.s === "r" ? [0, Math.round(W - q.left)] : [Math.round(q.right), 0]; })(),
           ic: ic ? (ic.querySelector("svg, img") ? "[Bild]" : ic.textContent.trim()) : "", icl: icr ? Math.round(icr.left - r.left) : -1,
-          title: b ? b.textContent.trim() : "", tl: br ? Math.round(br.left - r.left) : -1, tt: br ? Math.round(br.top - r.top) : -1,
+          title: b ? b.textContent.trim() : "", gross: b ? parseFloat(getComputedStyle(b).fontSize) : 0, kopf: Math.round(document.querySelector("header") ? document.querySelector("header").getBoundingClientRect().bottom : 0), tl: br ? Math.round(br.left - r.left) : -1, tt: br ? Math.round(br.top - r.top) : -1,
           x: xr ? [xr.left, xr.top, xr.width, xr.height].map(Math.round) : null, xround: x ? parseFloat(getComputedStyle(x).borderTopLeftRadius) >= Math.min(xr.width, xr.height) * 0.45 : false,
           xtxt: x ? x.textContent.trim() : "", xhit: !!(hit && x && (hit === x || x.contains(hit))), tabs, backs, inner,
           lv: (window.MWFX && MWFX.levels) ? MWFX.levels() : 0, path: location.pathname}; }"""
@@ -125,6 +130,18 @@ def hulle_ok(s, modus, wo, vorher_titel=None):
         ok = ok and c
     p(s["ic"] != "", "Symbol oben links (%r)" % s["ic"])
     p(s["title"] != "", "Titel oben links (%r)" % s["title"])
+    if s["path"] not in FENSTER_REITER:
+        rl, rt, rw, rh = s["rect"]; xl, xt, xw, xh = s["x"] or (999, 999, 0, 0)
+        p(s["cls"] == "fx-seite" and s["xtxt"].startswith("‹ ") and xl - rl < s["W"] / 3 and xt - rt < 60 and xh >= 40 and xw >= 40, "eine Seite mit «‹ Zurück» oben links (%s, %r, %s in %s)" % (s["cls"], s["xtxt"], s["x"], s["rect"]))
+        p(s["xhit"], "«‹ Zurück» antippbar (nichts liegt darüber)")
+        p(s["gross"] >= 20 and s["icl"] < s["tl"], "grosser Titel (%s px), Symbol davor" % s["gross"])
+        # neben dem Livebild als Spalte (moveeye-9, Teil B) beginnt die Seite gleich daneben, sonst ganz links; sie füllt den ganzen Rest
+        l_, r_ = s["sp"]
+        p(s["tabs"] >= 5 and abs(rt - s["kopf"]) <= 1 and (l_ <= rl <= l_ + 16 if l_ else rl <= 1) and (r_ <= s["W"] - rl - rw <= r_ + 16 if r_ else rl + rw >= s["W"] - 2) and rt + rh >= s["H"] - 2, "an derselben Stelle unter den Reitern (%d Reiter sichtbar, %s, Kopf bis %s)" % (s["tabs"], s["rect"], s["kopf"]))
+        p(not s["backs"], "kein zweites «‹ Zurück» sichtbar (%s)" % s["backs"])
+        if vorher_titel is not None:
+            p(s["title"] != vorher_titel, "Titel wechselt auf das Untermenü (%r)" % s["title"])
+        return ok
     p(0 <= s["icl"] < 80 and s["icl"] <= s["tl"], "Symbol links vor dem Titel (Symbol %s px, Titel %s px)" % (s["icl"], s["tl"]))
     p(bool(s["x"]) and s["xtxt"] in ("✕", "×") and s["xround"], "rundes × (%s, %r)" % (s["x"], s["xtxt"]))
     if s["x"]:
@@ -194,7 +211,7 @@ def main():
                 ctx.add_init_script("try{localStorage.setItem('mw-lang','de');localStorage.setItem('mw-theme','dark');localStorage.setItem('mw-sheet','%s');"
                                     "localStorage.setItem('mw-tours-seen','[\"live\",\"protect\",\"history\",\"settings\",\"sim\",\"more\",\"cams\",\"tools\",\"play\"]')}catch(e){}"
                                     "document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');"
-                                    "s.textContent='#g2-ov,#g2-spot,#g2-bub,#gd-card,.g2-tt{display:none!important}';document.head.appendChild(s);});" % modus)
+                                    "s.textContent='#g2-ov,#g2-spot,#g2-bub,#gd-card,.g2-tt{display:none!important}.mg-travel .mi.sg-r:not(#_):not(#_):not([hidden]){display:flex!important}';document.head.appendChild(s);});" % modus)
                 ctx.add_init_script(LK_AUF)
                 pg = ctx.new_page(); pg.set_default_timeout(15000)
                 pg.on("pageerror", lambda e: jsf.append(str(e)[:300]))
@@ -230,7 +247,10 @@ def main():
                 while time.time() < end:
                     s = shell(pg)
                     if s and s["title"] and (not s["inner"] or "fenster=1" in s["inner"]):
-                        pg.wait_for_timeout(350); return shell(pg)
+                        pg.wait_for_timeout(350); s = shell(pg)
+                        if s and s["cls"] == "fx-seite" and abs(s["rect"][1] - s["kopf"]) > 1:      # the head is just changing its height (0.2 s): measure again when it stands
+                            pg.wait_for_timeout(600); s = shell(pg)
+                        return s
                     pg.wait_for_timeout(150)
                 return s
 
@@ -386,7 +406,7 @@ def main():
                                         laden(pg, L); break
                                 if s2 and s2["lv"] == 0 and s2["title"] == s["title"] and s2["path"] == L and s2["id"] == s["id"]:
                                     pruef(False, "%s: öffnet nicht als Ebene der Hülle (Titel bleibt %r)" % (wo2, s2["title"])); break
-                                if s2 and s2["lv"] == 0:
+                                if s2 and (s2["lv"] == 0 or s2["path"] != L):    # (a jump may lead into a fold: a page below the topic)
                                     # another window (e.g. a jump to another tab's sub-menu): it must be a shell too
                                     hulle_ok(s2, modus, wo2 + " (neue Hülle)")
                                     inventar.setdefault("%s › %s" % (wo.split(" ", 1)[1], ir["t"][:36]), "Hülle: %s %s" % (s2["ic"], s2["title"]))

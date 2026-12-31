@@ -602,7 +602,7 @@ main{padding:16px;max-width:1600px;margin:0 auto}
 .dates{display:flex;gap:6px}
 .quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .quick button{padding:3px 10px;font-size:12px}
-.seg{width:100%}.seg button{flex:1;padding:6px 10px;font-size:13px}
+.seg{width:100%}.seg button{flex:1;padding:6px 10px;font-size:13px}@media(max-width:600px){#f-kind{display:grid!important;grid-auto-flow:row!important;grid-template-columns:repeat(3,1fr)!important}#f-kind button{white-space:nowrap}}
 .seg button.sel{background:var(--acc);color:#fff}
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
 .bar .sp{flex:1}

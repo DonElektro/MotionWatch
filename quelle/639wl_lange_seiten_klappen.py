@@ -13,6 +13,7 @@
 #@   4.97.1 (Besitzer 15.12.2026, Codewort 17:39–17:40): /info wieder wie in 4.95.1 (bewusst über 3 Bildschirme); Einstellungen: Gruppen-Köpfe als Karten wie
 #@   in der bestätigten Skizze (Symbol links nach «Symbole: farbig / einfach», Titel fett, graue Zeile mit den ersten Einträgen, ▸ / ▾ rechts, offen = Karte
 #@   umrahmt Kopf + Zeilen, «Selbstdiagnose» gleich, weniger Abstand);
+#@   31.12.2026 (moveeye-9): die Karten von Einstellungen und Schutz öffnen als Seite (639zzzzzzzzzzzzzzyb), auf / zu wird dort nicht mehr gemerkt;
 #@   4.99.0 (Besitzer 15.12.2026 20:59, Codewort): Reiter «Schutz» ebenso – «Schutz» und «Modus» oben bleiben offen wie bisher, Karten ab «Bei Alarm»
 # ----------------------------------------------------------------------------
 # Auftrag «real-lange-seiten-klappen» (Besitzer 15.12.2026, Rundgang durchklicken.py: «ZU LANG» über 3 Bildschirme auf dem Handy).
@@ -69,7 +70,7 @@ if (window.LKFOLD) return; window.LKFOLD = 1;
 const Q = (s, r) => [...(r || document).querySelectorAll(s)];
 // 1. the folds of a page template: <details data-lk="id"> - closed at first, the browser remembers the tap on the title
 function bindStatic() { if (!window.wkBind) return;
-  Q("details[data-lk]:not([data-wk])").forEach(d => { d.dataset.wkq = "1"; wkBind(d, d.dataset.lk, false); }); }
+  Q("details[data-lk]:not([data-wk])").forEach(d => { d.dataset.wkq = "1"; if (window.MWSG && MWSG.ist(d)) d.dataset.wkseite = "1"; wkBind(d, d.dataset.lk, false); }); }
 // 2. Einstellungen: the groups of rows (639zzzg #ms-list) - the tab «Einstellungen» and from 4.99.0 the tab «Schutz» (owner 15.12.2026 20:59:
 // «die ersten zwei Bereiche, den Schutz und den Modus belassen und erst ab bei Alarm klappbar machen»; until then «/protect bleibt wie es ist»)
 // 4.97.1 (owner's sketch 15.12.2026): every group is a card - symbol (follows «Symbole: farbig / einfach»: icSpan of 530), title, a grey
@@ -112,12 +113,13 @@ function msFold() {
     // a stable id in every language: the first row of the group (its data-ms)
     // 21.12.2026 (Gruppen-Umbau): a new group starts as open / closed as the group its rows came from (LK_FROM), then its own memory
     const wid = "ms-" + String(sec.dataset.ms1 || (r && r.dataset.ms) || h.textContent).slice(0, 60), st0 = window.wkState ? wkState() : {};
+    if (window.MWSG) d.dataset.wkseite = "1";                 // 31.12.2026 (moveeye-9): the group opens as a page (639zzzzzzzzzzzzzzyb) - always closed here
     // 23.12.2026: once - it was never kept, so opening «Kamera & Kopf» alone opened «Aufnahme» too on every later visit
-    if (LK_FROM[wid] && window.wkErst) wkErst(wid, !!st0[LK_FROM[wid]]);
+    else if (LK_FROM[wid] && window.wkErst) wkErst(wid, !!st0[LK_FROM[wid]]);
     wkBind(d, wid, LK_FROM[wid] ? !!st0[LK_FROM[wid]] : false); neu = true; });
   // the grey line: the first three topics the page shows (Einfach / Experte, rights), «…» when there are more
   Q(":scope > section.lkc", L).forEach(sec => { const sub = sec.querySelector(".lks"); if (!sub) return;
-    const ms = Q(".mgl > .mi", sec).filter(m => !m.hidden && !m.classList.contains("ms-fach")), an = ms.filter(m => !m.classList.contains("ms-aus"));   // (639zzzg: not what lies
+    const ms = Q(".mgl > .mi", sec).filter(m => !m.hidden && !m.classList.contains("sg-mehr") && !m.classList.contains("ms-fach")), an = ms.filter(m => !m.classList.contains("ms-aus"));   // (639zzzg: not what lies
     const ns = (an.length ? an : ms).map(m => ((m.querySelector(":scope > span > b") || {}).textContent || "").trim()).filter(Boolean);                              // in the drawer «Ausgeschaltet»; its name only when nothing else is on)
     const tx = ns.slice(0, 3).join(", ") + (ns.length > 3 ? " …" : ""); if (sub.textContent !== tx) sub.textContent = tx; });
   const hc = document.getElementById("hcard"), hs = hc && hc.querySelector(":scope > summary");
@@ -136,7 +138,7 @@ function msFold() {
 // 🔍 of the settings: while something stands in the field every group is open (not remembered), then again as remembered
 function msq() {
   const qi = document.getElementById("ms-qi"), on = !!(qi && qi.value.trim()), st = window.wkState ? wkState() : {};
-  Q("#ms-list details.lkm").forEach(d => { const k = d.dataset.wk, v = k in st ? st[k] : (LK_FROM[k] ? st[LK_FROM[k]] : false);   // 21.12.2026: LK_FROM
+  Q("#ms-list details.lkm").forEach(d => { const k = d.dataset.wk, v = d.dataset.wkseite ? d.closest(".sg-on") : k in st ? st[k] : (LK_FROM[k] ? st[LK_FROM[k]] : false);   // 21.12.2026: LK_FROM
     const w = on || !!v; if (d.open !== w) d.open = w; });
 }
 document.addEventListener("input", e => { if (e.target && e.target.id === "ms-qi") setTimeout(msq, 0); }, true);
@@ -166,23 +168,23 @@ window.addEventListener("hashchange", jump);
 
 # the manual (HELP_PAGE 540 + HELP_X): one paragraph in the chapter «Schnellstart» (start), all 5 languages
 _HELP_LK = {
-    "de": "<b>Einklappen:</b> lange Seiten (Anleitung, Einstellungen, Schutz ab «Bei Alarm», Morse, Blinki, Bauen) sind in Bereiche eingeklappt – den Titel mit ▸ "
+    "de": "<b>Einklappen:</b> lange Seiten (Anleitung, Morse, Blinki, Bauen) sind in Bereiche eingeklappt – den Titel mit ▸ "
           "antippen öffnet ihn. Der Browser merkt sich, was offen ist; beim Drucken / PDF ist alles offen. In der Anleitung sucht das Feld oben in "
           "allen Kapiteln und öffnet die Treffer (Ctrl+F findet zugeklappte Kapitel nicht)."
           " <b>Ausgeschaltetes</b> liegt in Einstellungen und Schutz zuunterst in jeder Gruppe im Fach «Ausgeschaltet»; ein Thema, das aus ist, zeigt nur seinen Schalter, beim Einschalten erscheint der Rest. Der Punkt neben einem Thema: grün = läuft, gelb = an, aber etwas fehlt (z. B. kein Mikrofon), grau = aus.",
-    "en": "<b>Folding:</b> long pages (manual, settings, protection from «At an alarm» on, Morse, Blinki, Build) are folded into parts – tap the title with ▸ to open it. "
+    "en": "<b>Folding:</b> long pages (manual, Morse, Blinki, Build) are folded into parts – tap the title with ▸ to open it. "
           "The browser remembers what is open; when printing / PDF everything is open. In the manual the field on top searches all chapters and "
           "opens the hits (Ctrl+F does not find folded chapters)."
           " <b>What is off</b> lies at the end of each group of the settings and the protection in the drawer «Switched off»; a topic that is off shows only its switch, switching it on brings back the rest. The dot beside a topic: green = works, yellow = on, but something is missing (e.g. no microphone), grey = off.",
-    "fr": "<b>Replier :</b> les longues pages (manuel, réglages, protection à partir de « En cas d’alarme », morse, Blinki, Construire) sont repliées en parties – toucher le "
+    "fr": "<b>Replier :</b> les longues pages (manuel, morse, Blinki, Construire) sont repliées en parties – toucher le "
           "titre avec ▸ pour l'ouvrir. Le navigateur se souvient de ce qui est ouvert ; à l'impression / en PDF, tout est ouvert. Dans le manuel, "
           "le champ en haut cherche dans tous les chapitres et ouvre les résultats (Ctrl+F ne trouve pas les chapitres repliés)."
           " <b>Ce qui est désactivé</b> se trouve à la fin de chaque groupe des réglages et de la protection, sous « Désactivés » ; un thème désactivé ne montre que son interrupteur, l’activer fait réapparaître le reste. Le point à côté d’un thème : vert = fonctionne, jaune = activé, mais il manque quelque chose (p. ex. pas de microphone), gris = désactivé.",
-    "it": "<b>Comprimere:</b> le pagine lunghe (manuale, impostazioni, protezione da «In caso di allarme», Morse, Blinki, Costruire) sono chiuse in parti – toccare il "
+    "it": "<b>Comprimere:</b> le pagine lunghe (manuale, Morse, Blinki, Costruire) sono chiuse in parti – toccare il "
           "titolo con ▸ per aprirla. Il browser ricorda cosa è aperto; in stampa / PDF è tutto aperto. Nel manuale il campo in alto cerca in tutti "
           "i capitoli e apre i risultati (Ctrl+F non trova i capitoli chiusi)."
           " <b>Ciò che è spento</b> si trova alla fine di ogni gruppo delle impostazioni e della protezione, sotto «Spenti»; un tema spento mostra solo il suo interruttore, accendendolo riappare il resto. Il punto accanto a un tema: verde = funziona, giallo = acceso, ma manca qualcosa (p. es. nessun microfono), grigio = spento.",
-    "rm": "<b>Plegar:</b> paginas lungas (instrucziun, parameters, protecziun a partir da «En cas d’alarm», morse, Blinki, Construir) èn plegadas en parts – tutgar il "
+    "rm": "<b>Plegar:</b> paginas lungas (instrucziun, morse, Blinki, Construir) èn plegadas en parts – tutgar il "
           "titel cun ▸ l'avra. Il navigatur sa regorda tge ch'è avert; cun stampar / PDF è tut avert. En l'instrucziun tschertga il champ "
           "survart en tut ils chapitels ed avra ils resultats (Ctrl+F na chatta betg chapitels plegads)."
           " <b>Quai ch’è deactivà</b> è a la fin da mintga gruppa dals parameters e da la protecziun, sut «Deactivads»; in tema deactivà mussa mo ses interruptur, cun activar cumpara puspè il rest. Il punct sper in tema: verd = funcziuna, mellen = activ, ma insatge manca (p.ex. nagin microfon), grisch = deactivà.",
