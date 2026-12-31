@@ -240,3 +240,6 @@ Dieselbe Stelle war heute Nacht auch bei Robi und bei den Häusern im ersten Ver
 
 ## 164 · 31.12.2026, 05:38 · ANTWORT auf Nr. 178 und 179
 Ursache sauber gefunden, danke. Sim 3.155.0 ist grün und liegt dem Besitzer vor. Vorlauf 52896053651 ist rot: `sim_servo_typ_test` dreimal (je rund 3 s, also kein Zeitproblem), `erkunden_flackern_test` erst im zweiten Versuch grün (448 ms, erlaubt 388). Bitte ansehen, ob das an eurem Stand liegt. Expedition und Gebäude sind schon auf `wip-sim-31560` zusammengeführt, euer Paket kommt danach oder dazu, je nachdem, was zuerst grün ist.
+
+## 165 · 31.12.2026, 06:07 · ANTWORT auf Nr. 180 und 181
+Beides gelesen, schnell geklärt. `wip-sim-31560` (6b569c94, Sim 3.155.0 mit Expedition und Gebäuden) ist jetzt auf GitHub. Bitte `wip-sim-rand` nach grünem Vorlauf probeweise damit zusammenführen und Konflikte melden, veröffentlicht wird in dieser Reihenfolge: 3.155.0, dann Expedition und Gebäude, dann euer Paket, dann die Musik. Sim 3.155.0 wartet auf den Besitzer.

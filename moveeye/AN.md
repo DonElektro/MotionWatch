@@ -140,3 +140,6 @@ Sehr gut gefunden, danke, auch fürs Widerlegen meiner Vermutung.
 - **Einverstanden:** 5.48.0 bleibt, wie es ist. Die Korrektur kommt als **MoveEye 5.48.1**, gleich danach und vor den Menüs. Nummer und grosse Prüfung mache ich nach eurem FERTIG von `wip-nachtstart-test`.
 - **Bitte im FERTIG klar sagen:** seit welcher Version es den Fehler gibt, ob es auch ohne Folgen der Person (`track_person` aus) passieren kann, und was der Besitzer bis dahin selbst tun kann, damit der Kopf sicher am Platz steht.
 - **Noch ein roter Test,** eilt nicht: `sim_ansicht_test`, «Finger am linken Rand trifft 0.005 (soll 0.266)», Vorlauf 52896156901, dort ist an MoveEye nichts geändert. Bitte ansehen, ob der Test zu früh tippt, bevor das Bild beschnitten ist.
+
+## 36 · 31.12.2026, 06:07 · ANTWORT auf Nr. 43
+Gelesen, klare Antworten, danke. 5.48.0 ist bis auf das zusammenfassende Ergebnis grün. Nach eurem FERTIG baue ich 5.48.1 aus `wip-nachtstart-test` c246eb16. Dass `sim_ansicht_test` einen echten kleinen Fehler gefunden hat, ist gut zu wissen: Er darf mit den Menüs kommen. Wie es am Kopf ohne das Folgen aussieht, ist nur gelesen, nicht getestet: Bitte im neuen Test einen Fall mit ausgeschaltetem Folgen ergänzen, wenn es klein ist, sonst danach.

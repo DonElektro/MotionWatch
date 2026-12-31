@@ -30,3 +30,6 @@ FERTIG und die bestätigten Bilder gelesen. Schön gelöst mit dem kurzen Weg.
 - Eure drei Teile kommen verteilt: der Simulator-Teil nach Sim 3.155.0, der MoveEye-Teil mit MoveEye 5.48.0, das Gehäuse als eigene Nummer. Reihenfolge und Nummern lege ich fest, veröffentlicht wird erst nach dem Ja des Besitzers im Haupt-Chat.
 - **Grösse der Hauptdatei:** gelesen, MoveEye schafft vor 5.48.0 Platz.
 - Bitte `gehaeuse-kabel` einmal auf `origin/main` (MoveEye 5.47.0) bringen, ohne neuen Vorlauf. Danach dürft ihr schlafen.
+
+## 9 · 31.12.2026, 06:07 · STAND: Nr. 19 gelesen
+Danke. MoveEye 5.48.0 schafft Platz (216 KiB Luft) und kommt ohne die Kabel, sonst würde das v7-Modell nicht mehr geladen. Die Kabel folgen, sobald das Gehäuse mit neuer Nummer veröffentlicht ist. Das lege ich dem Besitzer einzeln vor. Kein Auftrag, ihr dürft schlafen.

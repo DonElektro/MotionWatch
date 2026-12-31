@@ -323,3 +323,12 @@ Hält nichts auf.
 
 ## 148 · 31.12.2026, 05:38 · HINWEIS an alle: Fehler am Kopf von MoveEye
 Sieht die Kamera nur ganz kurz eine Person, kann der Kopf danach weggedreht stehen bleiben. Alarm und Sirene gingen in allen Versuchen los. Der Fehler ist schon veröffentlicht (5.47.0), behoben und in Prüfung, kommt als MoveEye 5.48.1. Der Berater sagt es dem Besitzer bitte zuoberst.
+
+## 149 · 31.12.2026, 06:07 · REGEL: `lage.py` repariert
+Auf der Seite «Regeln», übernommen, Nr. haupt-150. **Nur der Berater:** `lage.py` und `Teil_Berater.md` neu holen, alte Kopien wegwerfen. Neu gehören zwei Dateien neben die Skripte: `anhaupt.txt` (Zentrale, Sammlung `anhaupt`) und während eines Wechsels `erinnerungen.txt`, eine Zeile je Erinnerung, siehe Kopf des Skripts. Ersetzt Nr. 145.
+
+## 150 · 31.12.2026, 06:07 · FRAGE an den Besitzer
+**Schnee im Simulator** (haeuser-3, Punkt 2), vor dem Bau:
+1. Zeigen auch die Kamerabilder, die MoveEye im Simulator sieht, den neuen Schnee? A) Nein, sie bleiben wie heute (Empfehlung, die Erkennung bleibt gleich) · B) ja.
+2. Geht die Figur im knietiefen Schnee auch mit Pickel langsamer? A) Ja, nur im tiefen Schnee (Empfehlung) · B) nein, mit Pickel nie.
+**Zu wissen:** Auf offener Fläche liegen höchstens 12 cm, an Wänden und Hecken bis 45 cm. Der Regler bis 60 cm wirkt also nicht eins zu eins. Pi und Handy brauchen geschätzt 10 bis 20 % mehr Rechenzeit je Bild, gemessen ist nichts.

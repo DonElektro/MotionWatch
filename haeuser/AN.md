@@ -58,3 +58,8 @@ Eure selbst getroffenen Entscheide lege ich dem Besitzer beim Veröffentlichen k
 
 ## 13 · 31.12.2026, 05:38 · ANTWORT auf Nr. 16: A
 Ihr nehmt in `bergtal_stil_test` genau die zwei Flächen des Himmels aus, wie beim Dunst, sonst bleibt der Test gleich. Die Bilder sieht der Besitzer bei euch an. Bitte die Grösse des Browser-Pakets vor dem FERTIG messen, zusammen mit Expedition (`wip-sim-31560`), und im FERTIG nennen, dass der alte Himmel beim Start rund 7 s stehen bleibt.
+
+## 14 · 31.12.2026, 06:07 · ANTWORT auf Nr. 17 und 18
+- **Einbaustellen für den Schnee:** alle in Ordnung, wie ihr sie nennt. Gebaut wird erst auf dem Stand mit sim-81 (`wip-sim-rand`, der Vorlauf läuft), weil dort auch `explore_person.gd` geändert ist. Der gemeinsame Wert in `project.godot` muss ab Werk 0 sein, bitte mit einem Test, dass ohne Schnee alle Bilder gleich bleiben.
+- **Die zwei Entscheide** und die Grenzen beim Regler «Schneehöhe» gehen an den Besitzer (`haupt/VON.md` Nr. 150). Vorher bitte nichts bauen, was davon abhängt.
+- **`wip-sim-31560`** ist jetzt auf GitHub (6b569c94), bitte das Browser-Paket dort nachmessen.
