@@ -9,21 +9,21 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | Thema | Teile | Tests im CI |
 |---|---:|---:|
 | Kern (jede Änderung = alle Tests) | 34 | alle |
-| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 408 | 19 |
-| [web](#thema-web) – Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen | 142 | 80 |
-| [fenster](#thema-fenster) – Pi-Fenster (Tkinter): jeder Test, der das Fenster (auch mit Ersatz-tkinter) prüft | 22 | 34 |
+| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 409 | 19 |
+| [web](#thema-web) – Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen | 142 | 81 |
+| [fenster](#thema-fenster) – Pi-Fenster (Tkinter): jeder Test, der das Fenster (auch mit Ersatz-tkinter) prüft | 22 | 35 |
 | [erkennung](#thema-erkennung) – Kamera, Live-Bild, Erkennung, Wärmebild, Zonen | 86 | 34 |
-| [hardware](#thema-hardware) – Akku, Servos, Licht, LEDs, Netz, Transport | 49 | 33 |
+| [hardware](#thema-hardware) – Akku, Servos, Licht, LEDs, Netz, Transport | 49 | 34 |
 | [push](#thema-push) – Meldungen / Push | 17 | 14 |
 | [medien](#thema-medien) – Aufnahmen, Zeitraffer, Radio, Ton, Stimme | 23 | 18 |
 | [wandern](#thema-wandern) – Wandern / Tour, GoPro, Zusatzkameras | 6 | 5 |
-| [rechte](#thema-rechte) – Benutzer, Rechte, PIN, Schutz, QR-Karten | 15 | 29 |
+| [rechte](#thema-rechte) – Benutzer, Rechte, PIN, Schutz, QR-Karten | 15 | 30 |
 | [funk](#thema-funk) – Morse, Funk, Botschaft im Bild | 3 | 7 |
 | [karte](#thema-karte) – Offline-Karten, Touren, Orte, Bergtal, Wildcamp | 16 | 17 |
 | [rucksack](#thema-rucksack) – Digitaler Rucksack, Almanach, Packlisten, Vorlesen | 16 | 24 |
 | [homepage](#thema-homepage) – Homepage, Produkt- / Startbilder, Demo beim Host | 11 | 13 |
 | [blinki](#thema-blinki) – Blinki, Chatten mit Claude, Claude-Führer | 41 | 33 |
-| [pi-claude](#thema-pi-claude) – Pi-Claude, Entwickler-Kopie, Testversion | 8 | 7 |
+| [pi-claude](#thema-pi-claude) – Pi-Claude, Entwickler-Kopie, Testversion | 9 | 7 |
 | [gehaeuse](#thema-gehaeuse) – Gehäuse, Werkstatt «Bauen», Bausatz | 14 | 12 |
 | [update](#thema-update) – Update, Versionen, Start, Simulator-Pakete | 8 | 9 |
 | [simulator](#thema-simulator) – Simulator (Godot-Tests ausser Bewegung, laufender Simulator, Simulator intern) | 41 | 20 |
@@ -74,7 +74,7 @@ Von sehr vielen Teilen gebraucht oder Rahmen des Programms: eine Änderung läss
 
 läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken)
 
-Alle 408 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
+Alle 409 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
 
 - `000_kopf_aenderungen.py` – Kopf: Beschreibung und die Liste aller Änderungen (neueste oben). · Einstieg: Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 
@@ -331,6 +331,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema web):
 - `werkzeuge/led_punkte_test.py` (Gruppe kern-6) – LED-Farbpunkte (Teil 639zzzzzzzzzzzzzw, Besitzer 21.12.2026): 21 Farbauswahlen mit Punkt + Blinkmuster, «aus» = Ring; Leiste kompakt (🎓 ohn…
 - `werkzeuge/sim_ansicht_test.py` (Gruppe kern-6) – Sim-Ansicht der Live-Seite, einfach und gross (Teil 639zt, Besitzer 30.12.2026, moveeye-7): laufendes MoveEye + nachgebauter Simulator, Han…
 - `werkzeuge/sim_spielen_test.py` (Gruppe kern-6) – Spielen in der Sim-Ansicht mit dem Controller (Teile 639zt, 639zzzzzzzzxr, Besitzer 30.12.2026, moveeye-7 Teil B): laufendes MoveEye + nach…
+- `werkzeuge/kanex_pi_test.py` (Gruppe kern-6) – «Kanex steuert MoveEye» am Pi (Teil 639zzzzzzzzxu, Besitzer 31.12.2026, moveeye-14): nachgestelltes /sys/class/input (Kanex, Xbox, HID ja;…
 
 ## Thema fenster
 
@@ -397,6 +398,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema fenster):
 - `werkzeuge/neu_fenster_test.py` (Gruppe kern) – Fenster «Neu in dieser Version» (Teil 137 / 530 / 570, Besitzer 23.12.2026 15:24): jede Zeile führt ans Ziel und bekommt ✓, wieder da bis a…
 - `werkzeuge/buero_status_test.py` (Gruppe kern) – «Status fürs Büro ablegen» (Teil 639sc, Besitzer 24.12.2026 17:03): ~/Public/moveeye-status.json mit genau den abgemachten Schlüsseln, null…
 - `werkzeuge/sicherheit_klappen_fenster_test.py` (Gruppe rechte) – Pi-Fenster «Passwort & Benutzer» einklappbar wie die Webseite 4.94.0 (Teil 573 + 570, MoveEye 4.95.1; echtes tkinter unter Xvfb): sechs Kla…
+- `werkzeuge/kanex_pi_test.py` (Gruppe kern-6) – «Kanex steuert MoveEye» am Pi (Teil 639zzzzzzzzxu, Besitzer 31.12.2026, moveeye-14): nachgestelltes /sys/class/input (Kanex, Xbox, HID ja;…
 
 ## Thema erkennung
 
@@ -619,6 +621,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema hardware):
 - `werkzeuge/folge_mir_sim_test.py` (Gruppe simlive) – 🎒 Folge mir im Bergtal gegen den laufenden Simulator (FmKern + fm_tracks aus $MW, mover_folge.gd): die Figur geht einen Weg mit zwei Kurven…
 - `werkzeuge/led_punkte_test.py` (Gruppe kern-6) – LED-Farbpunkte (Teil 639zzzzzzzzzzzzzw, Besitzer 21.12.2026): 21 Farbauswahlen mit Punkt + Blinkmuster, «aus» = Ring; Leiste kompakt (🎓 ohn…
 - `werkzeuge/sim_spielen_test.py` (Gruppe kern-6) – Spielen in der Sim-Ansicht mit dem Controller (Teile 639zt, 639zzzzzzzzxr, Besitzer 30.12.2026, moveeye-7 Teil B): laufendes MoveEye + nach…
+- `werkzeuge/kanex_pi_test.py` (Gruppe kern-6) – «Kanex steuert MoveEye» am Pi (Teil 639zzzzzzzzxu, Besitzer 31.12.2026, moveeye-14): nachgestelltes /sys/class/input (Kanex, Xbox, HID ja;…
 
 ## Thema push
 
@@ -786,6 +789,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema rechte):
 - `werkzeuge/anzeige_logo_test.py` (Gruppe kern) – «Anzeige»: 3× aufs Logo (Teil 639sb, Besitzer 23.12.2026 23:26): gleicher Tab und Zurück, 1 / 2 / 4 / langsame 3 nichts, 7× Murmeltier, Ver…
 - `werkzeuge/sicherheit_klappen_fenster_test.py` (Gruppe rechte) – Pi-Fenster «Passwort & Benutzer» einklappbar wie die Webseite 4.94.0 (Teil 573 + 570, MoveEye 4.95.1; echtes tkinter unter Xvfb): sechs Kla…
 - `werkzeuge/qr_knoepfe_test.py` (Gruppe rechte) – Knöpfe «QR-Code zeigen» in den Einstellungen (Teil 587, Fehler bis 5.36.0): Push-Adresse und Adresse für Links bei jedem Aufruf da, auch we…
+- `werkzeuge/kanex_pi_test.py` (Gruppe kern-6) – «Kanex steuert MoveEye» am Pi (Teil 639zzzzzzzzxu, Besitzer 31.12.2026, moveeye-14): nachgestelltes /sys/class/input (Kanex, Xbox, HID ja;…
 
 ## Thema funk
 
@@ -1022,7 +1026,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema blinki):
 
 Pi-Claude, Entwickler-Kopie, Testversion
 
-Teile (8):
+Teile (9):
 
 - `258_entwickler.py` – Entwickler-Bereich (2.98.7). · Einstieg: dev_available(), dev_pin_set(), dev_unlock()
 - `639s_dev_zugang.py` – schneller Zugang zum Entwickler-Bereich – langer Druck (etwa 0,8 s) aufs MoveEye-Logo. · Einstieg: _pf_devz() (in PAGE_FILTERS), devz_ok() (Entwickler-Bereich an UND Besitzer), DEVZ_JS, DEVZ_HOLD_MS, App._build_header…
@@ -1030,6 +1034,7 @@ Teile (8):
 - `639zzzzzzzt_pi_claude.py` – «Claude Code einrichten» (Anthropic-Schlüssel aus MoveEye nach Rückfrage in ~/.config/claude-api/key, Kurzbefehl claude-api) und «Aufträge an den Pi-… · Einstieg: _ra_639zzzzzzzt_pi_claude() (ROLE_HOOKS), _639zzzzzzzt_pi_claude_routes() (ROUTE_HOOKS: /api/piclaude (POST)), pc_paths…
 - `639zzzzzzzu_testversion.py` – «Testversion» – die Entwickler-Kopie (639zzzzzzzt) bauen und NEBEN dem echten MoveEye starten (eigener Port, eigene Datenkopie, ohne Hardware, Standb… · Einstieg: _ra_639zzzzzzzu_testversion() (ROLE_HOOKS), _639zzzzzzzu_routes() (ROUTE_HOOKS: /api/testv_child (POST), /api/testversi…
 - `639zzzzzzzzx_controller_pi.py` – «🎮 Game-Controller» – ein PS5-Controller (DualSense) per Bluetooth direkt am Pi (Besitzer 07.12.2026, Auftrag controller-pi): Kopf drehen, Kopf zur M… · Einstieg: _ra_639zzzzzzzzx_controller_pi() (ROLE_HOOKS), _639zzzzzzzzx_routes() (ROUTE_HOOKS: /api/padpi (POST)), padpi_btn_ok(),…
+- `639zzzzzzzzxu_kanex_pi.py` – «Kanex steuert MoveEye» am Pi – andere Controller erkennen, koppeln und anlernen, die neue Belegung (639zzzzzzzzxs) mit Rad, Belegungsbild und Menü-B… · Einstieg: _kxp_event() / _kxp_tick() / _kxp_raw() … (PADPI_…_HOOKS aus 639zzzzzzzzx), kxp_is_pad(), kxp_new(), kxp_learn_…(), kxp…
 - `639zzzzzzzzzzu_pi_system_updates.py` – «🔄 Pi-System aktualisieren» – die Betriebssystem-Pakete des Pi (apt) prüfen und installieren, nur von Hand (Knopf), Einstellungen › System & Updates… · Einstieg: allow_apt() (--allow-apt), _ra_639zzzzzzzzzzu_pi_system_updates() (ROLE_HOOKS), _639zzzzzzzzzzu_routes() (ROUTE_HOOKS:…
 - `639zzzzzzzzzzy_pi_auftraege_karte.py` – Karte «📨 Pi-Aufträge» auf der Entwickler-Seite (Besitzer 15.12.2026 20:33) – NUR Anzeige: wie viele Aufträge an den Pi-Claude warten / laufen (mit bi… · Einstieg: PAK_PY (zd_exec, Zusatz-ZIP): pa_karte(), pa_karte_text(), pa_tk() (Fenster), _639zzzzzzzzzzy_routes() (ROUTE_HOOKS: /a…
 

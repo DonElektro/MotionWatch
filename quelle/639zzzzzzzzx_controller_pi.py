@@ -2,7 +2,9 @@
 #@ Thema: hardware, pi-claude, programm
 #@ Einstieg: _ra_639zzzzzzzzx_controller_pi() (ROLE_HOOKS), _639zzzzzzzzx_routes() (ROUTE_HOOKS: /api/padpi (POST)), padpi_btn_ok(), padpi_map(),
 #@    padpi_set_map(); Haken-Listen PADPI_EVENT_HOOKS / PADPI_TICK_HOOKS / PADPI_WAIT_HOOKS / PADPI_LED_HOOKS / PADPI_CLOSE_HOOKS /
-#@    PADPI_STATE_HOOKS (für 639zzzzzzzzxp «An PS5 durchreichen»), PADPI_TK_HOOKS (Fenster-Karte, 639zzzzzzzzxq Tastatur an PS5)
+#@    PADPI_STATE_HOOKS (für 639zzzzzzzzxp «An PS5 durchreichen»), PADPI_TK_HOOKS (Fenster-Karte, 639zzzzzzzzxq Tastatur an PS5),
+#@    PADPI_DEV_HOOKS / PADPI_OPEN_HOOKS / PADPI_RAW_HOOKS / PADPI_BT_HOOKS / PADPI_API_HOOKS und window.padPiHooks (andere Controller,
+#@    neue Belegung, Anlernen: 639zzzzzzzzxu, Nr. moveeye-14)
 #@ Überschreibt: App._build_section (639zzzzzzzzv), rest_tick (390)
 #@ Startet: –
 #@ Tests: werkzeuge/controller_pi_test.py, werkzeuge/ps5_quellen_test.py, padpi_selftest
@@ -66,7 +68,7 @@ PADPI_LED_COL = {"alarm": (255, 0, 0), "armed": (0, 160, 0), "off": (0, 0, 60)}
 PADPI = {"thread": None, "fd": None, "path": "", "name": "", "sys": "", "abs": {}, "axes": {}, "down": {}, "hat": {"x": 0, "y": 0},
          "stick_on": False, "rep_t": 0.0, "ff": False, "ff_id": -1, "led_ok": None, "led_col": None, "led_t": 0.0, "bat": None,
          "charging": False, "bat_t": 0.0, "err": "", "pairing": False, "msg": "", "msg_err": False, "light_prev": {}, "n": 0,
-         "last": ""}
+         "last": "", "found": []}
 # hook lists for later parts (lists instead of wrappers; first user: 639zzzzzzzzxp «🎮 An PS5 durchreichen»)
 PADPI_EVENT_HOOKS = []   # fn(etype, code, value) -> None (normal) or the result of padpi_event (the event is taken)
 PADPI_TICK_HOOKS = []    # fn(now) -> True = the head does nothing in this tick (the hook does its own work)
@@ -74,6 +76,11 @@ PADPI_WAIT_HOOKS = []    # fn(moving) -> seconds for select() or None (the short
 PADPI_LED_HOOKS = []     # fn() -> key of PADPI_LED_COL or None (after «alarm», before protection on / off)
 PADPI_CLOSE_HOOKS = []   # fn(why) -> None: the controller is gone / closed
 PADPI_STATE_HOOKS = []   # fn(state, L) -> None: add fields to padpi_state (page + window)
+PADPI_DEV_HOOKS = []     # fn(name, sys folder of the input device) -> True: this is a controller too (639zzzzzzzzxu: not only PS5 / PS4)
+PADPI_OPEN_HOOKS = []    # fn(name, sys folder) -> None: a controller was opened
+PADPI_RAW_HOOKS = []     # fn(etype, code, value) -> None (as it is) or a list of events in the codes of hid-playstation instead
+PADPI_BT_HOOKS = []      # fn(device of bt_list) -> True: a controller of another maker
+PADPI_API_HOOKS = []     # fn(d) -> None (not mine) or (ok, error): more actions of POST /api/padpi
 PADPI_TK_HOOKS = []      # fn(app, sbody) -> None: more rows in the window section «Game controller» (639zzzzzzzzxq: keyboard -> PS5)
 
 
@@ -181,6 +188,8 @@ _HX_PADPI = {
          "Aucune manette trouvée – maintiens PS + Create jusqu’à ce que la barre clignote et réessaie.",
          "Nessun controller trovato – tieni PS + Create finché la barra lampeggia e riprova.",
          "Nagin controller chattà – tegna PS + Create fin che la trav cligna ed emprova anc ina giada."),
+    "Several controllers found – choose one.": ("Mehrere Controller gefunden – wähle einen aus.", "Plusieurs manettes trouvées – choisis-en une.",
+                                                "Trovati più controller – scegline uno.", "Chattà plirs controllers – tscherna in."),
     "Pairing failed – try again.": ("Koppeln fehlgeschlagen – nochmals versuchen.", "Le couplage a échoué – réessaie.", "Accoppiamento fallito – riprova.",
                                     "Il colliar n’è betg reussì – emprova anc ina giada."),
     "Controller removed": ("Controller entkoppelt", "Manette découplée", "Controller disaccoppiato", "Controller decollià"),
@@ -388,9 +397,16 @@ def padpi_feed(data):
     done = []
     for i in range(0, len(data) - PADPI_EV_SIZE + 1, PADPI_EV_SIZE):
         _s, _u, et, code, val = _pst.unpack_from(PADPI_EV_FMT, data, i)
-        a = padpi_event(et, code, val)
-        if a:
-            done.append(a)
+        evs = [(et, code, val)]
+        for h in PADPI_RAW_HOOKS:
+            r = h(et, code, val)
+            if r is not None:
+                evs = r
+                break
+        for e in evs:
+            a = padpi_event(*e)
+            if a:
+                done.append(a)
     return done
 
 
@@ -446,6 +462,7 @@ def padpi_find(base="/sys/class/input"):
         names = sorted(os.listdir(base), key=lambda n: int(n[5:]) if n[5:].isdigit() else 0)
     except OSError:
         return None
+    other = None                                           # a PS5 / PS4 controller comes first (as always), then another one
     for n in names:
         if not n.startswith("event"):
             continue
@@ -456,7 +473,9 @@ def padpi_find(base="/sys/class/input"):
             continue
         if padpi_is_pad(nm):
             return "/dev/input/" + n, nm[:60], os.path.join(base, n, "device")
-    return None
+        if other is None and any(h(nm, os.path.join(base, n, "device")) for h in PADPI_DEV_HOOKS):
+            other = ("/dev/input/" + n, nm[:60], os.path.join(base, n, "device"))
+    return other
 
 
 def _padpi_open(found):
@@ -484,6 +503,8 @@ def _padpi_open(found):
                 PADPI["abs"][code] = (lo, hi)
         except Exception:
             pass
+    for h in PADPI_OPEN_HOOKS:
+        h(nm, sysd)
     log_event("sys", "Game controller connected: " + nm)
     padpi_rumble("on")
     return True
@@ -658,19 +679,39 @@ def rest_tick():                                               # + 639zzzzzzzzx:
 
 # ---- Bluetooth: pair / unpair (bluetoothctl like the loudspeaker, part 250 - without root) --------------------------------------------
 def _padpi_bt_pads():
-    return [d for d in bt_list() if padpi_is_pad(d.get("name"))]
+    return [d for d in bt_list() if padpi_is_pad(d.get("name")) or any(h(d) for h in PADPI_BT_HOOKS)]
 
 
 def _padpi_msg(k, err=False):
     PADPI.update(msg=k, msg_err=err)
 
 
-def _padpi_pair_work():
+def _padpi_pair_one(mac):
+    """pair, trust and connect this one (the address never leaves this part)"""
+    _padpi_msg("Please wait …")
+    if not bt_info(mac)["paired"]:
+        _btctl("--agent", "NoInputNoOutput", "pair", mac, timeout=30)
+        if not bt_info(mac)["paired"]:
+            _btctl("pair", mac, timeout=30)
+    _btctl("trust", mac, timeout=8)
+    if not bt_info(mac)["connected"]:
+        _btctl("connect", mac, timeout=25)
+    info = bt_info(mac)
+    if info["paired"] and info["connected"]:
+        _padpi_msg("Controller paired and connected")
+        log_event("sys", "Game controller paired: " + str(info.get("name") or "")[:40])
+    else:
+        _padpi_msg("Pairing failed – try again.", True)
+
+
+def _padpi_pair_work(mac=None):
     try:
+        if mac:                                              # chosen from several
+            return _padpi_pair_one(mac)
         _padpi_msg("Searching for the controller …")
         _btctl("power", "on", timeout=8)
         _btctl("pairable", "on", timeout=8)
-        pad = None
+        pads = []
         for _round in range(3):
             if not BT["scanning"]:
                 bt_scan(10)
@@ -679,39 +720,43 @@ def _padpi_pair_work():
                 time.sleep(0.5)
             pads = [d for d in _padpi_bt_pads()]
             pads.sort(key=lambda d: (d["connected"], d["paired"]))  # a new one (not paired yet) first
-            pad = pads[0] if pads else None
-            if pad:
+            if pads and (not pads[0]["paired"] or _round):          # only an old one there: look once more for a new one
                 break
-        if not pad:
+        if not pads:
             _padpi_msg("No controller found – hold PS + Create until the bar blinks and try again.", True)
             return
-        mac = pad["mac"]
-        _padpi_msg("Please wait …")
-        if not bt_info(mac)["paired"]:
-            _btctl("--agent", "NoInputNoOutput", "pair", mac, timeout=30)
-            if not bt_info(mac)["paired"]:
-                _btctl("pair", mac, timeout=30)
-        _btctl("trust", mac, timeout=8)
-        if not bt_info(mac)["connected"]:
-            _btctl("connect", mac, timeout=25)
-        info = bt_info(mac)
-        if info["paired"] and info["connected"]:
-            _padpi_msg("Controller paired and connected")
-            log_event("sys", "Game controller paired: " + str(info.get("name") or "")[:40])
-        else:
-            _padpi_msg("Pairing failed – try again.", True)
+        new = [d for d in pads if not d["paired"]] or [d for d in pads if not d["connected"]]
+        if len(new) > 1:                                     # several: the owner chooses (only names go out)
+            PADPI["found"] = [(d["mac"], str(d.get("name") or "")[:40]) for d in new[:8]]
+            _padpi_msg("Several controllers found – choose one.")
+            return
+        _padpi_pair_one(pads[0]["mac"])
     except Exception as e:
         _padpi_msg("Pairing failed – try again.", True)
-        log_event("sys", ("Game controller pairing: %s" % e)[:160])
+        log_event("sys", ("Game controller pairing: %s" % type(e).__name__)[:160])   # never the text: it could hold the address
     finally:
         PADPI["pairing"] = False
+
+
+def padpi_pair_pick(i):
+    """one of several found controllers (number in PADPI["found"])"""
+    try:
+        i = int(i)
+        mac = PADPI["found"][i][0] if i >= 0 else None
+    except (TypeError, ValueError, IndexError):
+        mac = None
+    if not mac or PADPI["pairing"]:
+        return False, "invalid value"
+    PADPI.update(pairing=True, found=[])
+    threading.Thread(target=_padpi_pair_work, args=(mac,), daemon=True, name="padpi-pair").start()
+    return True, ""
 
 
 def padpi_pair():
     if not bt_available():
         return False, "bluetoothctl is missing (sudo apt install bluez)"
     if not PADPI["pairing"]:
-        PADPI["pairing"] = True
+        PADPI.update(pairing=True, found=[])
         _padpi_msg("Searching for the controller …")
         threading.Thread(target=_padpi_pair_work, daemon=True, name="padpi-pair").start()
     return True, ""
@@ -721,11 +766,11 @@ def padpi_unpair():
     if not bt_available():
         return False, "bluetoothctl is missing (sudo apt install bluez)"
     n = 0
-    for d in _padpi_bt_pads():
-        if d["paired"] or d["connected"]:
-            _btctl("disconnect", d["mac"], timeout=10)
-            _btctl("remove", d["mac"], timeout=10)
-            n += 1
+    pads = [d for d in _padpi_bt_pads() if d["paired"] or d["connected"]]
+    for d in [d for d in pads if d["connected"]] or pads:     # several paired: only the connected one goes, the others stay paired
+        _btctl("disconnect", d["mac"], timeout=10)
+        _btctl("remove", d["mac"], timeout=10)
+        n += 1
     _padpi_close("removed" if n else "")
     _padpi_msg("Controller removed" if n else "No paired controller", not n)
     if n:
@@ -760,14 +805,14 @@ def padpi_state(L=None):
     st = {"ok": True, "on": bool(CFG.get("padpi_on", True)), "rumble": bool(CFG.get("padpi_rumble", True)), "led": bool(CFG.get("padpi_led", True)),
             "speed": padpi_speed_name(), "connected": con, "battery": bat, "line": line, "notes": notes, "pairing": bool(PADPI["pairing"]),
             "msg": t(PADPI["msg"]) if PADPI["msg"] else "", "msg_err": bool(PADPI["msg_err"]), "map": m,
-            "standard": m == PADPI_DEFAULT_MAP,
+            "standard": m == PADPI_DEFAULT_MAP, "found": [n for _m, n in PADPI["found"]],
             "actions": [[a, t(PADPI_ACT_TEXT[a])] for a in PADPI_ACTIONS],
             "buttons": [["", "– " + t("none") + " –"]] + [list(b) for b in PADPI_BUTTONS],
             "sticks": [["", "– " + t("none") + " –"]] + [[k, t(v)] for k, v in PADPI_STICKS],
             "speeds": [[k, t(k)] for k, _v in PADPI_SPEEDS],
             "t": {k: t(k) for k in ("Game controller", "Pair controller", "Unpair", "pad-what", "pad-guide", "pad-one", "pad-led",
                                      "Use the controller", "Vibrate on actions", "Light bar shows the protection", "Head speed",
-                                     "Button mapping", "Back to standard", "The controller never switches the protection on or off.")}}
+                                     "Button mapping", "Back to standard", "Several controllers found – choose one.", "The controller never switches the protection on or off.")}}
     for h in PADPI_STATE_HOOKS:
         try:
             h(st, L)
@@ -798,8 +843,14 @@ def padpi_api(d):
         return padpi_reset_map()
     if a == "pair":
         return padpi_pair()
+    if a == "pick":
+        return padpi_pair_pick(d.get("i"))
     if a == "unpair":
         return padpi_unpair()
+    for h in PADPI_API_HOOKS:
+        r = h(d)
+        if r is not None:
+            return r
     return False, "unknown action"
 
 
@@ -889,7 +940,10 @@ PADPI_JS = r"""
       c2.appendChild(sel(a === "stick" ? j.sticks : j.buttons, j.map[a], v => act({action: "map", act: a, btn: v}))); tr.append(c1, c2); tb.appendChild(tr); });
     q(".pp-reset").textContent = "↺ " + t["Back to standard"]; q(".pp-reset").disabled = !!j.standard;
     q(".pp-never").textContent = "🛡 " + t["The controller never switches the protection on or off."];
-    wake(j.pairing || (j.ps5 && j.ps5.state === "on") ? 1500 : 4000);
+    const fd = q(".pp-found"); fd.textContent = "";           // several found: one button each
+    if (!j.pairing) (j.found || []).forEach((n, i) => { const b = E("button", "sec", "🎮 " + n + (j.found.length > 1 ? " (" + (i + 1) + ")" : "")); b.type = "button"; b.onclick = () => act({action: "pick", i: i}); fd.appendChild(b); });
+    (window.padPiHooks || []).forEach(h => { try { h(j, BOX, act, E); } catch (e) {} });   // later parts (639zzzzzzzzxu)
+    wake(j.fast ? 500 : j.pairing || (j.ps5 && j.ps5.state === "on") ? 1500 : 4000);
   }
   const load = () => fetch("/api/padpi?lang=" + L(), {cache: "no-store"}).then(r => r.json()).then(show).catch(() => {});
   function wake(ms) { clearTimeout(TM); TM = setTimeout(() => { if (BOX && BOX.offsetParent !== null && !document.hidden) load(); else wake(5000); }, ms); }
@@ -911,7 +965,7 @@ PADPI_JS = r"""
     const gb = E("div", "pp-box"); gb.append(E("div", "pp-guide"), E("div", "mut pp-one"));
     const bb = E("div", "btns"), b1 = E("button", "pp-pair"), b2 = E("button", "sec pp-unpair"); b1.type = b2.type = "button";
     b1.onclick = () => act({action: "pair"}); b2.onclick = () => act({action: "unpair"}); bb.append(b1, b2); gb.appendChild(bb);
-    gb.appendChild(E("div", "pp-msg mut")); BOX.appendChild(gb);
+    gb.append(E("div", "pp-msg mut"), E("div", "btns pp-found")); BOX.appendChild(gb);
     ["on", "rumble", "led"].forEach(k => { const l = E("label"), c = E("input", "pp-c-" + k); c.type = "checkbox";
       c.onchange = () => act({action: k, on: c.checked}); l.append(c, E("span", "pp-l-" + k)); BOX.appendChild(l); });
     BOX.appendChild(E("div", "mut pp-ledhint"));
@@ -978,6 +1032,17 @@ def _padpi_tk_panel(app, sbody):
     W["unpair"] = ttk.Button(bf, text=t["Unpair"], style="Sec.TButton", command=lambda: act(action="unpair"))
     W["pair"].pack(side="left", expand=True, fill="x", padx=(0, 4)); W["unpair"].pack(side="left", expand=True, fill="x")
     msg.pack(anchor="w", pady=(4, 0))
+    ff = ttk.Frame(sbody); ff.pack(fill="x")
+    fsig = [None]
+
+    def found(L):
+        if fsig[0] == L:
+            return
+        fsig[0] = list(L)
+        for w in list(ff.winfo_children() or []):
+            w.destroy()
+        for i, n in enumerate(L):
+            ttk.Button(ff, text="🎮 %s (%d)" % (n, i + 1), style="Sec.TButton", command=lambda i=i: act(action="pick", i=i)).pack(fill="x", pady=(2, 0))
     V = {}
     for k, lb in (("on", "Use the controller"), ("rumble", "Vibrate on actions"), ("led", "Light bar shows the protection")):
         V[k] = tk.BooleanVar(value=s0[k])
@@ -1013,6 +1078,7 @@ def _padpi_tk_panel(app, sbody):
         x5 = j.get("ps5") or {}
         p5.config(text=("🎮 " + x5["line"]) if x5 else ""); p5h.config(text=x5.get("help", ""))
         msg.config(text=(("⏳ " if j["pairing"] else "⚠ " if j["msg_err"] else "✓ ") + j["msg"]) if j["msg"] else "")
+        found([] if j["pairing"] else j["found"])
         for k in ("on", "rumble", "led"):
             V[k].set(bool(j[k]))
         spv.set(sp_names.get(j["speed"], ""))
@@ -1199,6 +1265,17 @@ def padpi_selftest():
         finally:
             PADPI_TICK_HOOKS.remove(th)
             padpi_feed(ev(EV_ABS, ABS_X, 128)); padpi_tick()
+        # 639zzzzzzzzxu: a raw hook gives other events instead; an unknown action goes to the hooks, «arm» to nobody
+        rh = lambda t, c, v: [(EV_KEY, 0x130, v)] if t == EV_KEY else None
+        PADPI_RAW_HOOKS.insert(0, rh)
+        try:
+            CFG["light_white"] = "off"
+            assert padpi_feed(ev(EV_KEY, 0x2ff, 1)) == ["light"] and CFG["light_white"] == "on", "raw hook: another code -> ✕"
+            padpi_feed(ev(EV_KEY, 0x2ff, 0))
+        finally:
+            PADPI_RAW_HOOKS.remove(rh)
+        assert all(h({"action": x}) is None for h in PADPI_API_HOOKS for x in ("arm", "disarm", "siren", "")), "no hook knows the protection"
+        assert padpi_pair_pick(0)[0] is False and padpi_pair_pick(-1)[0] is False, "nothing found: nothing to choose"
         return "ok"
     finally:
         CFG.update(keep); g_.update(keep_fn); PADPI.update(keep_pad); MANUAL["until"] = keep_man

@@ -128,6 +128,7 @@ def main():
             ok(st["connected"] and "77 %" in st["line"] and "Verbunden" in st["line"], "verbunden + Akku: " + st["line"])
             ok(warte(lambda: any("Lichtleiste" in n for n in ns["padpi_state"]("de")["notes"])), "Lichtleiste ohne Rechte -> Hinweis")
             ok(any("Game controller connected" in x for x in logs), "Protokoll: verbunden")
+            ok(ns["KXP"]["kind"] == "ps" and st["kanex"]["active"] is False and st["kanex"]["other"] is False, "PS5-Controller: die bisherige Belegung gilt (639zzzzzzzzxu)")
             press(0x130); ok(warte(lambda: CFG["light_white"] == "on"), "✕ -> Licht weiss an")
             press(0x130); ok(warte(lambda: CFG["light_white"] == "off"), "✕ -> Licht weiss aus")
             press(0x131); ok(warte(lambda: CFG["light_ir"] == "on"), "◯ -> Infrarot an")
@@ -385,6 +386,8 @@ def main():
             ok(ns["tr"]("Pair controller", L) == w, "Text %s: %s" % (L, w))
         ok(ns["HELP_PAGE"].count('id="padpi-help"') == 2 and all('id="padpi-help"' in ns["HELP_X"].get(L, "") for L in ("fr", "it", "rm")),
            "Anleitung de / en / fr / it / rm")
+        ok(ns["HELP_PAGE"].count('id="kxp-help"') == 2 and all('id="kxp-help"' in ns["HELP_X"].get(L, "") for L in ("fr", "it", "rm")),
+           "Anleitung «andere Controller» de / en / fr / it / rm")
         ok("nur ein Gerät" in ns["HELP_PAGE"] and "only" in ns["HELP_PAGE"], "Anleitung: DualSense merkt sich nur ein Gerät")
         ok(ns["HELP_PAGE"].count('id="ps5pad-help"') == 2 and all('id="ps5pad-help"' in ns["HELP_X"].get(L, "") for L in ("fr", "it", "rm")),
            "Anleitung PS5 de / en / fr / it / rm")
