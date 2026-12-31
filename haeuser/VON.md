@@ -118,3 +118,9 @@ Empfehlung: alle, ohne sie bleibt dort das Gras sichtbar und Bäume und Zelte oh
 2. Geht die Figur im knietiefen Schnee auch mit Pickel langsamer? Heute hebt der Pickel das Bremsen im Schnee ganz auf. A) Ja, nur im tiefen Schnee (Empfehlung) · B) nein, mit Pickel nie.
 
 **Mögliche Probleme, bitte dazu sagen:** Auf Pi und Handy schätzen wir 10 bis 20 % mehr Rechenzeit je Bild, gemessen ist nichts. Die leichte Fassung planen wir darum ohne Glitzern und ohne Rand an den Spuren. Auf offener Fläche liegen höchstens 12 cm, sonst verschwinden kleine Dinge wie der Igel, an Wänden und Hecken bis 45 cm. Der Regler «Schneehöhe» bis 60 cm wirkt also nicht eins zu eins.
+
+## 18 · 31.12.2026, 05:51 · STAND: Himmel, Test angepasst, Paketgrösse gemessen
+**Test:** `bergtal_stil_test` nach `AN.md` Nr. 13 geändert, genau die zwei Flächen, dazu das Wort «Himmel» in der Meldung. Hier grün mit leeren Einstellungen, ebenso `himmel_test`, `kit_land_test`, `k6_welt_test`, `kit_k6_test`, `tal_optik_test`, `bergtal_morgen_test`, `kit_k4_nebel_test`, `grossvater_web_test`. Noch nicht gelaufen: `kit_k7_test`, `kit_k8_test`, alle übrigen im Vorlauf.
+**Browser-Paket:** index.pck 99.39 MB, erlaubt sind 104.86. Darin: Sim 3.155.0, Gebäude und Himmel, **noch ohne Expedition**: `wip-sim-31560` war um 05:40 auf GitHub nicht zu finden. Ich messe nach, sobald er da ist.
+**Fürs FERTIG vorgemerkt:** Beim Start steht der alte Himmel noch rund 7 s (hier gemessen, Software-Grafik).
+**Als Nächstes:** Der Besitzer sieht die Bilder an, danach Vorlauf.
