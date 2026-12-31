@@ -23,6 +23,8 @@ Features
   * Native desktop app (Tkinter) + web page (Flask, port 5000) with live stream, pan/tilt pad,
     all settings, snapshot, CPU graph and event log  ->  http://<pi-ip>:5000/
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
+  * 5.49.0: Einstellungen als eigene Seiten mit «‹ Zurück», das Wichtige zuoberst, auf dem Tablet läuft das Livebild als Spalte
+    daneben mit (freigegeben, Nr. moveeye-9 und moveeye-13)
   * 5.48.1: Der Kopf kommt nach dem Folgen immer an seinen Platz zurück, auch wenn jemand nur ganz kurz im Bild war (gemeldet
     vom Test «Heute Nacht bewachen»). Live-Seite: ✕ gleich nach dem Start einer Geschichte gilt, das grosse Bild bleibt zu
   * 5.48.0: Live-Seite: «Spielen» zeigt alle Spiele und Geschichten des Simulators, das Bild wird gross, Controller am Handy,
@@ -82,8 +84,6 @@ Features
     Programmdatei ist kleiner.
   * 5.32.0: Homepage: Knopf «Testen» – Simulator und MoveEye in einem Fenster, mit den Ansichten Geteilt, Handy im Bild und
     Klein; testet schon jemand, kann man warten.
-  * 5.31.0: Tresor im Digitalen Rucksack: Dokumente, Fotos, Notizen und Zugangsdaten verschlüsselt, mit Notfall-Papier,
-    Sicherungsdatei und «MoveEye sichern».
 
 Install:  sudo apt install python3-pil.imagetk python3-tk python3-gpiozero ffmpeg python3-picamera2 alsa-utils
           pip install opencv-python numpy pillow flask psutil
@@ -92,10 +92,10 @@ AI model (optional, put next to the script):
           tar xzf ssd_mobilenet_v2_coco_2018_03_29.tar.gz
           cp ssd_mobilenet_v2_coco_2018_03_29/frozen_inference_graph.pb .
           wget https://raw.githubusercontent.com/opencv/opencv_extra/master/testdata/dnn/ssd_mobilenet_v2_coco_2018_03_29.pbtxt -O ssd_mobilenet_v2_coco.pbtxt
-Run:      python3 webcam_bewegung_5_48_1.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
+Run:      python3 webcam_bewegung_5_49_0.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
                                             [--web-password SECRET] [--bind 127.0.0.1] [--https [--cert F --key F]]
-Autostart: python3 webcam_bewegung_5_48_1.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
-           sudo python3 webcam_bewegung_5_48_1.py --headless --web-password SECRET --https --install-service
+Autostart: python3 webcam_bewegung_5_49_0.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
+           sudo python3 webcam_bewegung_5_49_0.py --headless --web-password SECRET --https --install-service
 Web pages: /  live + settings   /cams  all cameras   /recordings  preview   /zones  zone editor
             --web        start the web page right away      --headless   no desktop window (web only)
             --web-password  protect the web page (user name: anything)
@@ -146,7 +146,7 @@ try:
 	tempfile.gettempdir()
 except OSError:
 	tempfile.tempdir=next((d for d in("/dev/shm","/run/user/%d"%getattr(os,"getuid",int)())if os.access(d,os.W_OK)),HERE)
-APP_VERSION = "5.48.1"
+APP_VERSION = "5.49.0"
 
 
 def default_data_dir():
@@ -339,8 +339,8 @@ def prepare_settings_file():
 
 
 
-ZD_FILE = "moveeye_daten_5_48_1.zip"
-ZD_SHA256 = "fab902f827db3c2fc600151aa6d5f43f424d65048a47a415b5830a7b40867d4b"
+ZD_FILE = "moveeye_daten_5_49_0.zip"
+ZD_SHA256 = "02a9601ee80041d64c0f1027ff3475f3bf46970c4a9b354ef014e3cae0de069d"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -53800,7 +53800,7 @@ class App:
 		self.watch=watch
 		self.web=web or WebStream(watch)
 		self.root=tk.Tk()
-		self.root.title("MoveEye 5.48.1")
+		self.root.title("MoveEye 5.49.0")
 		try:
 			import base64
 			self._icon=tk.PhotoImage(data=base64.b64encode(app_icon_png(64)).decode())
@@ -54277,7 +54277,7 @@ class App:
 			if not small:
 				vl=tk.Label(tl,text=APP_VERSION,bg=C["bg"],fg=C["mut"],font=("DejaVu Sans",8),cursor="hand2");vl.pack(side="left",padx=(8,0),pady=(5,0))
 				vl.bind("<Button-1>",self._ver_tap,add="+");Tip(vl,tr("About MoveEye"))
-			Tip(nm,f"{tr('Build')} 5.48.1 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
+			Tip(nm,f"{tr('Build')} 5.49.0 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
 			self._egg_taps=[]
 			for w_ in tl.winfo_children():
 				w_.bind("<Button-1>",self._egg_tap,add="+")
@@ -60976,7 +60976,7 @@ App._refresh = _kr_tk_refresh
 
 
 
-INFO_PARTS = 478
+INFO_PARTS = 480
 INFO_START = "2026-10-16"
 FBX = {"shot": None, "shot_t": 0.0, "lines": 0}
 
@@ -71375,6 +71375,37 @@ false
 },
 "neu_punkte":{
 "moveeye":{
+"5.49.0":{
+"punkte":[
+{
+"id":"menueseiten",
+"ziel":{
+"seite":"/settings"
+},
+"name":{
+"de":"Einstellungen kürzer, Livebild daneben",
+"en":"Shorter settings, live picture alongside",
+"fr":"Réglages plus courts, image en direct à côté",
+"it":"Impostazioni più corte, immagine dal vivo accanto",
+"rm":"Parameters pli curts, maletg live dasperas"
+},
+"text":{
+"de":"Das Wichtige steht zuoberst, der Rest hat eigene Seiten mit «‹ Zurück». Auf dem Tablet läuft das Livebild daneben mit. Der Kopf kommt nach dem Folgen immer an seinen Platz zurück.",
+"en":"The important things are at the top, the rest has its own pages with «‹ Back». On a tablet the live picture runs alongside. After following, the head always returns to its place.",
+"fr":"L’essentiel est tout en haut, le reste a ses propres pages avec «‹ Retour». Sur une tablette, l’image en direct reste visible à côté. Après avoir suivi quelqu’un, la tête revient toujours à sa place.",
+"it":"Le cose importanti sono in alto, il resto ha pagine proprie con «‹ Indietro». Sul tablet l’immagine dal vivo resta visibile accanto. Dopo aver seguito qualcuno, la testa torna sempre al suo posto.",
+"rm":"L’impurtant è sisum, il rest ha atgnas paginas cun «‹ Enavos». Sin il tablet curra il maletg live dasperas. Suenter avair suandà insatgi tuorna il chau adina a ses lieu."
+},
+"link":{
+"de":"Zu den Einstellungen ›",
+"en":"To the settings ›",
+"fr":"Vers les réglages ›",
+"it":"Alle impostazioni ›",
+"rm":"Tar ils parameters ›"
+}
+}
+]
+},
 "5.48.0":{
 "punkte":[
 {
@@ -120633,6 +120664,66 @@ SELFTEST_EXTRA.append(("«Last night» (639zzzzzzzzzzzzzzx)", letzte_nacht_selft
 
 AKKU_REICHT_PY = _zd('639zzzzzzzzzzzzzzy_akku_reicht/AKKU_REICHT_PY', "")
 zd_exec(AKKU_REICHT_PY, '639zzzzzzzzzzzzzzy_akku_reicht.py')
+
+
+
+
+
+
+
+
+
+
+
+SG_PY = _zd('639zzzzzzzzzzzzzzyb_menue_seiten/SG_PY', "")
+zd_exec(SG_PY and "\n" * 20 + SG_PY, "639zzzzzzzzzzzzzzyb_menue_seiten.py")
+
+
+
+def _pf_sg(out, active, page):
+	fn=globals().get("sg_inject")
+	return fn(out)if fn is not None and active in("settings","protect","cams","rec","more","tools")and "</head>"in out else out
+
+
+PAGE_FILTERS.append(_pf_sg)
+
+
+
+
+
+
+
+
+
+
+
+LS_PY = _zd('639zzzzzzzzzzzzzzyc_live_spalte/LS_PY', "")
+zd_exec(LS_PY and "\n" * 20 + LS_PY, "639zzzzzzzzzzzzzzyc_live_spalte.py")
+
+LS_TABS = {"fav", "protect", "ln", "rec", "tl", "diary", "msgs", "log", "settings", "more", "help", "tools"}
+LS_PFAD = re.compile(r"^/(fav|protect|lastnight|recordings|timeline|diary|messages|log|settings|more|help|tools)/?$")
+
+
+def ls_da(active):
+	""
+	if active not in LS_TABS:
+		return False
+	from flask import g,has_request_context,request
+	if not has_request_context():
+		return True
+	if not LS_PFAD.match(request.path)or request.args.get("fenster"):
+		return False
+	perms=user_req_perms(g)
+	return perms is None or "live"in perms
+
+
+
+def _pf_ls(out, active, page):
+	fn=globals().get("ls_inject")
+	return fn(out)if fn is not None and "</head>"in out and ls_da(active)else out
+
+
+PAGE_FILTERS.append(_pf_ls)
 if __name__ == "__main__":
 	ap=argparse.ArgumentParser()
 	ap.add_argument("--cam",type=int,default=None,help="USB camera number (same as --source usb:N)")

@@ -1402,6 +1402,37 @@ false
 },
 "neu_punkte":{
 "moveeye":{
+"5.49.0":{
+"punkte":[
+{
+"id":"menueseiten",
+"ziel":{
+"seite":"/settings"
+},
+"name":{
+"de":"Einstellungen kürzer, Livebild daneben",
+"en":"Shorter settings, live picture alongside",
+"fr":"Réglages plus courts, image en direct à côté",
+"it":"Impostazioni più corte, immagine dal vivo accanto",
+"rm":"Parameters pli curts, maletg live dasperas"
+},
+"text":{
+"de":"Das Wichtige steht zuoberst, der Rest hat eigene Seiten mit «‹ Zurück». Auf dem Tablet läuft das Livebild daneben mit. Der Kopf kommt nach dem Folgen immer an seinen Platz zurück.",
+"en":"The important things are at the top, the rest has its own pages with «‹ Back». On a tablet the live picture runs alongside. After following, the head always returns to its place.",
+"fr":"L’essentiel est tout en haut, le reste a ses propres pages avec «‹ Retour». Sur une tablette, l’image en direct reste visible à côté. Après avoir suivi quelqu’un, la tête revient toujours à sa place.",
+"it":"Le cose importanti sono in alto, il resto ha pagine proprie con «‹ Indietro». Sul tablet l’immagine dal vivo resta visibile accanto. Dopo aver seguito qualcuno, la testa torna sempre al suo posto.",
+"rm":"L’impurtant è sisum, il rest ha atgnas paginas cun «‹ Enavos». Sin il tablet curra il maletg live dasperas. Suenter avair suandà insatgi tuorna il chau adina a ses lieu."
+},
+"link":{
+"de":"Zu den Einstellungen ›",
+"en":"To the settings ›",
+"fr":"Vers les réglages ›",
+"it":"Alle impostazioni ›",
+"rm":"Tar ils parameters ›"
+}
+}
+]
+},
 "5.48.0":{
 "punkte":[
 {
