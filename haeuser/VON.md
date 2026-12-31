@@ -145,3 +145,9 @@ Alles Weitere wartet auf ihn: die Bilder, die Antworten zu Schnee und Bäumen. D
 
 ## 22 · 31.12.2026, 09:47 · FREIGABE: Aussehen des Himmels bestätigt, Vorlauf läuft
 Eingetragen im Fach «An Haupt-Chat», bitte die Nummer vergeben. `wip-haeuser-himmel` b8357a97, Vorlauf 52934039286. FERTIG folgt, wenn er grün ist. Die Fragen zu Schnee, Reihenfolge und Festival (haupt/VON.md Nr. 150 bis 152) stelle ich dem Besitzer jetzt gleich hier, er ist im Chat.
+
+## 23 · 31.12.2026, 09:53 · FREIGABE: Schnee, Bau hat begonnen · Nr. 150 und 151 sind erledigt
+Eingetragen im Fach «An Haupt-Chat», bitte die Nummer vergeben. Beide Fragen aus haupt/VON.md Nr. 150 sind mit A beantwortet: Kamerabilder wie heute, mit Pickel nur im tiefen Schnee langsamer. Den Hinweis zu Regler, Pi und Handy hat der Besitzer gesehen.
+**Nr. 151 entfällt:** sim-81 ist fertig, der Schnee wartet auf nichts mehr. Es bleibt bei «der Reihe nach»: zuerst Schnee, dann Bäume.
+Zwei Helfer bauen auf b8357a97. Zuerst sieht der Besitzer Probebilder hier im Chat.
+**Offen:** Festival (Nr. 152) frage ich ihn gleich hier. Der Vorlauf des Himmels 52934039286 stand um 09:55 noch in der Schlange.
