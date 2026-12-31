@@ -50,6 +50,20 @@ def dauer(p):
         return 0.0
 
 
+def incompetech(titel):
+    """Kevin MacLeod: steht das Stück in seiner eigenen Liste, und nennt seine Lizenz-Seite CC BY 4.0? (Text fürs LIESMICH)"""
+    basis = "https://incompetech.com/music/royalty-free/"
+    try:
+        liste = json.loads(holen(basis + "pieces.json").decode("utf-8", "replace"))
+        da = [p for p in liste if str(p.get("title", "")).strip().lower() == titel.lower()]
+        seite = " ".join(re.sub(r"<[^>]+>", " ", holen(basis + "licenses/").decode("utf-8", "replace")).split())
+        cc = re.search(r"[^.]{0,60}Attribution 4\.0[^.]{0,60}", seite)
+        return "Stück in der Liste: %s%s; Lizenz-Seite: %s" % ("ja" if da else "NEIN", " (ISRC %s)" % da[0].get("isrc") if da else "",
+                                                             "«%s»" % cc.group(0).strip() if cc else "kein CC BY 4.0 gefunden")
+    except Exception as e:  # noqa: BLE001
+        return "nicht geprüft: %s" % str(e)[:80]
+
+
 def main():
     out = sys.argv[1]
     ganz = "--ganz" in sys.argv
@@ -99,6 +113,8 @@ def main():
             ok_n += 1
             laenge = "%d:%02d" % (int(d) // 60, int(d) % 60) if d else "?"
             quelle = "%s (Datei: %s)" % (quelle, url)
+            if k["zustand"].startswith("wahl_"):
+                lic = "%s (%s)" % (lic, incompetech(k["titel"]))
         except Exception as e:  # noqa: BLE001
             status = "FEHLT: %s" % str(e)[:80]
             laenge = ""

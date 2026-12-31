@@ -5391,6 +5391,8 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `bergtal_stil_bilder.gd` – Vergleichsbilder «Bergtal im Stil von Kapitel 7» (bergtal_stil.gd): jede Stelle im selben Lauf mit und ohne Stil (gleiche Uhrzeit,
 - `bergtal_stil_hp.py` – Vergleichsbilder und Nachweis für bergtal_stil.gd auf dem HP (docs/regeln/Testen_CI.md «HP-Testweg»), eine Zeile in hp_test.txt je Lauf:
 - `bergtal_stil_test.gd` – Bergtal im Stil von Kapitel 7 (bergtal_stil.gd) ist NUR das Fenster des Spielers, ohne Bild geprüft:
+- `besucher_bilder.gd` – Gruppenbild von Besuchern (Nr. sim-77): --aus <prefix> --arten person,child,… --samen 5 --alt (wie früher). Eigene kleine Welt.
+- `besucher_schoen_test.gd` – Test «Besucher mit den neuen Figuren» (Nr. sim-77, besucher_schoen.gd): bunt gemischt, höchstens 10, Testläufe wie früher, ohne Paket wie früher.
 - `betroffen.py` – Welche Tests betrifft diese Änderung? – die betroffenen ZUERST, die grosse Prüfung einmal am Schluss (Besitzer 23.12.2026,
 - `bildstrom_test.py` – Test der Kamerabilder im Browser (3.55.2, Fehler «Bilder oft schwarz – noch kein Bild» am iPhone / iPad).
 - `bioclip_bauen.py` – BioCLIP-Dateien für «🌿 Bestimmen» im Datentausch (MoveEye Teil 639zzd) bauen – läuft im Workflow «BioCLIP»
@@ -5448,6 +5450,8 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `demo_start_test.py` – Test für demo_start.py («MoveEye beim Host», Teil 639zzzzw) – ohne Netz, ohne Browser, mit einem Wegwerf-Schlüssel.
 - `deutsch_luecken_test.py` – Test «deutsche Lücken» (Teil 639zzl): keine englischen Texte im deutschen Web, wo es den deutschen Text gibt.
 - `direktlink_langsam_test.py` – Direktlinks auf langsamen Geräten (MoveEye 5.38.0, Teile 530 / 639zzzg / 639zzzzzzzzzzz): /settings#s=batt öffnete ein leeres Fenster «Akku».
+- `dreibein_bilder.gd` – Bilder vom Dreibein (Nr. sim-72) unter Xvfb nach /tmp/db_<name>.png: fünf Höhen, Hang, Mover.
+- `dreibein_test.gd` – Dreibein (Nr. sim-72): nur der Kopf dreht, Höhe 0,4 … 4 m (zuerst Beine, dann Säule), Füsse am Boden, Mover = eine Stange,
 - `druck_lage.py` – Druck-Lage: wie jedes Druckteil auf der Druckplatte liegt (Einzelteil-Vorschau «Bauen», Paket real-einzelteil-vorschau, 01.11.2026).
 - `durchklicken.py` – Rundgang: das gemeinsame Prüf-Skript vor «fertig» (Besitzer 13.12.2026, CLAUDE.md Regel 12).
 - `durchklicken_laenge_test.py` – Test der Längen-Grenze im Rundgang (werkzeuge/durchklicken.py, Prüfung (g); Besitzer 15.12.2026 09:49 / 09:51).
@@ -5669,6 +5673,9 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `maggie_zaun_test.gd` – «Maggie und der Bergkristall», Einstieg (Spielprüfung 22.12.2026, Fund M1): zwischen dem Start bei der Alp Tschuggen und
 - `werkzeuge/markier_karte/` (Ordner)
 - `markier_karte_test.py` – Test «📍 Markier-Karte» (MoveEye Teil 639zzzzm) – ohne echte Kamera:
+- `maschinen_bilder.gd` – Bilder der Maschinen (Nr. sim-74) im Studio, unter Xvfb nach /tmp/ma_<art>.png: … -s maschinen_bilder.gd -- art art2
+- `maschinen_orte_bilder.gd` – Bilder der Maschinen an ihrem Ort (Nr. sim-74) unter Xvfb nach /tmp/mo_<ort>_<nr>.png: … -- ort:art,art[:monat] …
+- `maschinen_test.gd` – Maschinen und Geräte (Nr. sim-74): Netze (Masse, Grösse, Dreiecke), aufgestellt in jedem Ort, frei von Hindernissen, nicht auf dem
 - `mehrstil_test.py` – Test «Mehr-Stil» (Teil 639zzzg): Zeilen statt Karten, eine Unterseite pro Thema, richtige Zustände.
 - `meldungen_ankommen_test.py` – Test «Meldungen kommen auch bei schwachem Netz an» (MoveEye Teile 060, 100, 140) – ohne Internet, ohne Hardware.
 - `menschen_ins_paket.sh` – Menschen-Paket in die Simulator-Pakete Windows und Linux (Besitzer 30.11.2026): legt simulator3d/pakete/menschen_v1.zip als
@@ -5683,6 +5690,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `morse_test.py` – Test und Prüfstand «Morse-Modus» (MoveEye Teil 639zzz) – ohne echte Kamera, ohne echte Lampe.
 - `mover_fahrwerk_test.gd` – Test «Fahrwerk des Movers» (Wunsch des Besitzers 20.12.2026: geländegängig, 6 Ballonreifen an Wippen), ohne Bild:
 - `werkzeuge/musik/` (Ordner)
+- `musik_wahl_test.gd` – Test «Musik wählen, mit Radio» (Nr. sim-78, musik_wahl.gd): nie mit dem echten Internet, das Radio ist nachgestellt.
 - `nachtsicht_test.py` – Test «🌙 Nachtsicht» – die Kachel schaltet die Nachtsicht wirklich aus (Fehler 3.86.1, iPhone, 13.11.2026).
 - `nachtstart_test.py` – Test «Heute Nacht bewachen» mit Feuer und Nachtwetter (MoveEye Teil 639zzzzzzzzzzzzzzx, Besitzer 25.12.2026, 11:13 / 11:50, Codewort).
 - `namen_sprache_test.py` – Test Eigennamen in der Spracherkennung (Teil 639zzzzk_blinki_namen) – ohne Netz, mit Ersatz-«whisper-cli».
@@ -5696,6 +5704,8 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `orte_test.py` – MoveEye: Test «📌 Eigene Orte» auf der Offline-Karte (Teil 639zzzzo, mit 639zzx kt_parse und dem Digitalen Rucksack 639zzc).
 - `werkzeuge/osm_pakete/` (Ordner)
 - `packlisten_test.py` – Test «🎒 Packlisten» im Datentausch (Teil 639zzw) – ohne Kamera, ohne echten USB-Stick:
+- `pad_lernen_bilder.gd` – Bilder von «Controller anlernen» und dem Testfenster (Nr. sim-71) unter Xvfb nach /tmp/pl_<name>.png.
+- `pad_lernen_test.gd` – «Controller anlernen» (Nr. sim-71), echte Welt, ohne Gerät: ein nachgestellter Controller wie der Kanex (andere Tastennummern, kein Kreuz,
 - `pad_ps5_test.gd` – Test «PS5-Standard» (Besitzer 29.11.2026, 18:10), ohne Bild, echte Welt, mit dem Controller im Browser (padmap.gd WEB,
 - `pads_test.gd` – Test «Controller und SpaceMouse zusammen» (Nr. sim-45), echte Welt, ohne Bild, ohne Gerät:
 - `padview_bild_test.gd` – Test «Bild für MoveEye ohne Bedienfeld» (Nr. sim-75): mit view.jpg?dock=1 darf keine Fläche aus dem Fenster kopiert werden, die das
@@ -5764,13 +5774,28 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `roboter_robi_aufstehen_test.gd` – CI: --fixed-fps 120
 - `roboter_robi_bilder.gd` – Bilder von Robi allein (Aussehen, freigegeben, Nr. robi-1), ohne Labor: kleine Welt mit Boden, eigene SubViewport, echte Physik.
 - `roboter_robi_hoehle_test.gd` – CI: --fixed-fps 60
+- `roboter_robi_kunst_suchlauf.gd` – CI: --fixed-fps 120
+- `roboter_robi_kunst_test.gd` – CI: --fixed-fps 120
+- `roboter_robi_labor_flott_test.gd` – CI: --fixed-fps 120
+- `roboter_robi_labor_kunst_test.gd` – CI: --fixed-fps 120
 - `roboter_robi_labor_test.gd` – CI: --fixed-fps 120
+- `roboter_robi_rennen_test.gd` – CI: --fixed-fps 120
+- `roboter_robi_sprung_test.gd` – CI: --fixed-fps 120
 - `roboter_robi_suchlauf.gd` – CI: --fixed-fps 120
 - `roboter_robi_test.gd` – CI: --fixed-fps 120
+- `roboter_robi_zieher_test.gd` – CI: --fixed-fps 120
 - `roboter_sechs_klettern_test.gd` – CI: --fixed-fps 120
 - `roboter_segment_koennen_test.gd` – CI: --fixed-fps 120
 - `roboter_steuerung_test.gd` – Test «Roboter-Labor: Steuerung und Körper verschieben» (roboter_steuerung.gd, Besitzer 28.11.2026). Ohne Bild. Geprüft:
 - `roboter_test.gd` – Test «Roboter-Labor» (roboter_labor.gd, roboter_modell.gd, roboter_bewegung.gd): der Segment-Roboter des Besitzers in
+- `roboter_wagen_aufbau_bilder.gd` – Bilder «Wanderwagen: Zelt, Licht, Mast» (Nr. robi-4, Punkte 3 bis 5), mit Bild (Xvfb), eigene kleine Welt ohne Labor-Fenster:
+- `roboter_wagen_aufbau_test.gd` – CI: --fixed-fps 60
+- `roboter_wagen_fahren_bilder.gd` – Bilder vom Wanderwagen, Schritt 2 (Mitfahren, Zugbügel, Umbau), kleine Welt ohne Labor, echte Physik:
+- `roboter_wagen_fahren_test.gd` – CI: --fixed-fps 120
+- `roboter_wagen_hoehle_test.gd` – CI: --fixed-fps 60
+- `roboter_wagen_labor_bilder.gd` – Bilder vom Wanderwagen im echten Labor (Nr. robi-4): Bedienfeld in Handy- und Laptop-Breite, zwei Fahrten. Nur das Labor (labor.tscn):
+- `roboter_wagen_labor_test.gd` – CI: --fixed-fps 60
+- `roboter_wagen_schlucht_test.gd` – CI: --fixed-fps 60
 - `roboter_wagen_test.gd` – CI: --fixed-fps 60
 - `roboter_web_browser_test.py` – Test «Roboter-Labor im Browser» (Besitzer 28.11.2026): das Paket roboter-web.zip (Vorlage «Roboter-Labor Web»,
 - `roboter_web_test.gd` – Test «Roboter-Labor im Browser» (Besitzer 28.11.2026): die Hauptszene der kleinen Web-Ausgabe (labor.tscn, labor_web.gd,
@@ -6018,6 +6043,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `bergtal_wegweiser.gd` – «Bergtal · Wegweiser» (Besitzer 31.10.2026, Paket real-berg-orte): die gelben Wegweiser der Schweizer Wanderwege an den
 - `bergtal_ziele.gd` – «Bergtal · Ziele» (Besitzer 31.10.2026, Paket real-berg-orte, Vorlage: Fotos des Besitzers): zwei neue Orte im Bergtal (bergtal.gd).
 - `besuch_stufe.gd` – Nr. sim-61 (Besitzer 29.12.2026): «Wie viel los ist» – Ruhig · Normal · Belebt, ein Schalter direkt unter der Szene (Haken «besuch_stufe»).
+- `besucher_schoen.gd` – Besucher mit den neuen Figuren (Nr. sim-77): Gesicht, Haare, Bart, Hut, Brille, Kleider, Schuhe und Rucksack aus dem Köpfe-Paket
 - `bib_berg.gd` – 3D-4.x «Bergtal» (Besitzer, 31.10.2026): Dinge für die Berge - eine Erweiterung der Szenen-Bibliothek (bib_objekte.gd), gleiche
 - `bib_objekte.gd` – 3D-4.x «Szenen-Bibliothek» (Besitzer, 31.10.2026, Variante A): gemeinsame Bausteine für grosse Szenen (Ferienpark am See,
 - `blindmap.gd` – 3D-3.85 (Makeover 22 + 23): blinde Flecken / Nacht-Generalprobe. Eine Person steht nacheinander an Punkten rund um MoveEye
@@ -6042,6 +6068,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `devzugang.gd` – Schneller Zugang zum Entwickler-Fenster (Besitzer 1.11.2026, Wahl 2 und 4; Gegenstück zu MoveEye Teil 639s):
 - `diagnose.gd` – 3D-4.2x «Mehr» → Selbstdiagnose (Wunsch des Besitzers 30.10.2026), wie «Selbstdiagnose» von MoveEye (120 health_check, 530):
 - `draco.gd` – Draco decoder in GDScript (from 3.65.0): unpacks the meshes of glTF with KHR_draco_mesh_compression, which Godot 4.3 cannot read.
+- `dreibein.gd` – Das Stativ von MoveEye (Nr. sim-72): drei ausziehbare Beine mit orangen Klemmen und Gummifüssen, eine Säule zum Ausziehen. Steht im
 - `ein_fenster.gd` – Ein Fenster aufs Mal (Besitzer 23.12.2026: «dass immer nur ein Fenster offen ist»): geht ein grosses Fenster auf, geht das
 - `einbruch.gd` – Einbruch-Abläufe (Paket «real-einbruch», 31.10.2026): echte Diebstahl- und Einbruch-Muster auf dem Campingplatz als
 - `entdecken.gd` – «Entdecken belohnen» (Erlebniswelt Punkt 20–23, Besitzer 31.10.2026, Stil «dezent»): ein System für ALLE Szenen.
@@ -6274,6 +6301,8 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `main_status.gd` – Teil von main.gd (Vorschlag 24 «main.gd zerlegen»): Netzwerk und Status: Statuszeile, Gruppen-Symbole der Karten, Abgleich der Bedienelemente, Rechnername.
 - `main_steuerung.gd` – Teil von main.gd (Vorschlag 24 «main.gd zerlegen»): die Fernsteuerung: alle /control-Aktionen (Fenster, Web-Seite von MoveEye, Tests).
 - `markierkarte.gd` – «📍 Markier-Karte» (Vorschau, MoveEye mw-markier-karte): eine gedruckte Karte mit einem grossen ArUco-Marker und einem
+- `maschinen.gd` – Maschinen und Geräte in der Welt (Nr. sim-74), selbst gebaut mit dem Baukasten haeuser_netz.gd: ein Netz je Gegenstand, vorn = +z,
+- `maschinen_orte.gd` – Stellt die Maschinen und Geräte (Nr. sim-74, maschinen.gd) in die Orte: wenige je Ort, passend zur Jahreszeit. Die Welten rufen
 - `mehr.gd` – 3D-4.2x «Mehr» (Wunsch des Besitzers 30.10.2026): der Simulator übernimmt die Seite «Mehr» von MoveEye (525 / 584 / 516 / 586 /
 - `mehr_icons.gd` – 3D-4.2x «Mehr» (Wunsch des Besitzers 30.10.2026): gezeichnete Symbole für «Mehr», Rückmeldung, Selbstdiagnose, Protokoll,
 - `menschen.gd` – P10 «Menschen-Verhalten» (Zweig real-menschen, 31.10.2026): Besucher bewegen und verhalten sich wie echte Menschen auf
@@ -6284,6 +6313,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `minimap.gd` – Overview map in the corner of the view (from 3D-3.12): north up, MoveEye in the middle, what the cameras see (cones),
 - `mover_fahrwerk.gd` – «Fahrwerk» des Movers (Wunsch des Besitzers 20.12.2026: geländegängig, Federung, Ballonreifen):
 - `mover_folge.gd` – «🎒 Folge mir» (MoveEye Teil 639zzzzzzzzzzzzzzf, Besitzer 21.12.2026): was der Simulator dafür rechnet – ein Kind von main
+- `musik_wahl.gd` – Spiel-Ton, Auswahl «Musik» (Nr. sim-78): Ruhig (wie früher), drei Wanderstücke, Abwechselnd oder Radio Pilatus. Ein Kind von klang.gd.
 - `mw_logo.gd` – 3D-3.62: the orange MoveEye symbol (like «Classic» in MoveEye) at the top left of the panel.
 - `mwpc.gd` – «MoveEye auf diesem PC» (from 3D-1.9): runs the real MoveEye next to the simulator, without a Raspberry Pi, so that
 - `nachtlauf.gd` – Nacht-Testlauf (Paket «Nacht-Testlauf», Besitzer 31.10.2026): MoveEye (Seite «Sim», nur der Besitzer) startet eine ganze
@@ -6294,6 +6324,8 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `objekte_neu.gd` – 3D-4.x «Gegenstände» (Wunsch des Besitzers, 30.10.2026): mehr Dinge für den Katalog - Obst & Essen, Wertsachen zum Stehlen,
 - `objekte_plus.gd` – 3D-4.x «Gegenstände» (Wunsch des Besitzers, 30.10.2026): was die neuen Dinge des Katalogs (objekte_neu.gd) können.
 - `overlay3d.gd` – 3D-3.83 (Makeover 10 + 11), nur für den Bediener (HELPER_LAYER - die Kameras von MoveEye sehen nichts davon):
+- `pad_lernen.gd` – «Controller anlernen» (Nr. sim-71): Controller, die Godot nicht oder falsch kennt. Der Besitzer drückt einmal jede Taste (Fenster:
+- `pad_lernen_fenster.gd` – Das Fenster «Controller anlernen» (Nr. sim-71, pad_lernen.gd): fragt eine Taste nach der anderen ab. Überspringen: Taste im Fenster,
 - `padhud.gd` – 3D-4.13: what the game controller shows on the screen (padmap.gd), drawn the same in the window and in the game at the PC:
 - `padmap.gd` – 3D-4.13 «Ein Controller-Konzept» (wish of Elektro 30.10.2026): ONE mapping of the game controller for the whole simulator
 - `padroles.gd` – 3D-4.13 «Controller zuteilen» (padmap.gd): every controller presses A to join and chooses its role with ◀ ▶ - Wächter
@@ -6328,8 +6360,16 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `roboter_fahrzeug_seiten.gd` – Roboter-Labor: das Bedienfeld der Fahrzeuge (Quad, Mover; Besitzer 21.12.2026 Nr. 46). Gleiche Seiten wie bei
 - `roboter_fahrzeug_sprung.gd` – Roboter-Labor, Quad und Mover: Turbo und Sprung im Power-Mode (Nr. sim-68, 30.12.2026).
 - `roboter_fahrzeug_wagen.gd` – Roboter-Labor: der «Wanderwagen» (Besitzer 22.12.2026, Schritt 1 von 2): motorisierter Gepäckwagen mit 2 Rädern (Ø 50 cm,
+- `roboter_fahrzeug_wagen_aufbau.gd` – Roboter-Labor, Wanderwagen Schritt 2 (Nr. robi-4, Punkte 3 bis 5): die Hülle für alles, was auf den Wagen kommt - Zelt (…_wagen_zelt.gd), Licht
 - `roboter_fahrzeug_wagen_bewegung.gd` – Roboter-Labor, Wanderwagen (Besitzer 22.12.2026): der Fahrbefehl geht an die FIGUR (gehen, stehen, abbiegen), nicht an die
-- `roboter_fahrzeug_wagen_seiten.gd` – Roboter-Labor: das Bedienfeld des Wanderwagens (Besitzer 22.12.2026, Schritt 1) - gleiche fünf Reiter und aufklappbare Gruppen
+- `roboter_fahrzeug_wagen_buegel.gd` – Roboter-Labor, Wanderwagen Schritt 2: der Zugbügel. Der Wagen fährt auf seinen drei Rädern (roboter_fahrzeug_wagen_fahren.gd: Antrieb, Lenkung,
+- `roboter_fahrzeug_wagen_fahren.gd` – Roboter-Labor, Wanderwagen Schritt 2: Umbau zwischen den Modi, Fahrantrieb und Mitfahren. Entsteht mit set_modus() des Wagens
+- `roboter_fahrzeug_wagen_hangschutz.gd` – Roboter-Labor, Wanderwagen Schritt 2: der Hangschutz beim Mitfahren und am Zugbügel (gebraucht von roboter_fahrzeug_wagen_fahren.gd).
+- `roboter_fahrzeug_wagen_klapprad.gd` – Roboter-Labor, Wanderwagen Schritt 2: das Klapprad (Ø 30 cm), das vorne ausfährt - Bodenkraft, Lenkung und Bild. Gebraucht von
+- `roboter_fahrzeug_wagen_licht.gd` – Roboter-Labor, Wanderwagen Schritt 2 (Nr. robi-4, Punkt 4): Licht. Vorne und hinten sitzt je eine Leiste mit Weiss, Rot und Blinker: das Weisse
+- `roboter_fahrzeug_wagen_mast.gd` – Roboter-Labor, Wanderwagen Schritt 2 (Nr. robi-4, Punkt 5): MoveEye auf einem Mast, abnehmbar, in zwei Höhen (STUFEN). Der Mast steckt in einer Hülse
+- `roboter_fahrzeug_wagen_seiten.gd` – Roboter-Labor: das Bedienfeld des Wanderwagens (Besitzer 22.12.2026, Schritt 2: Nr. robi-4) - gleiche Seiten wie Quad und Mover
+- `roboter_fahrzeug_wagen_zelt.gd` – Roboter-Labor, Wanderwagen Schritt 2 (Nr. robi-4, Punkt 3): das Zelt auf dem Deckel. Zwei Klappen (je 50 cm) liegen auf dem Deckel und
 - `roboter_fahrzeug_wanderer.gd` – Roboter-Labor, Wanderwagen: die gehende Figur, die den Wagen zieht (nur Bild, einfache Körper; Besitzer 22.12.2026). Sie steht
 - `roboter_feedback.gd` – «Feedback» im Roboter-Labor im Browser (Besitzer, Fragebogen 29.11.2026 00:25): Art Fehler / Wunsch / Lob / Frage,
 - `roboter_gelaende.gd` – Roboter-Labor: der Boden mit Raster und die Prüfstrecken (Besitzer 22.11.2026: Rampe, Stufe, Kies, Graben).
@@ -6352,10 +6392,14 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `roboter_robi_aufstehen.gd` – Roboter-Labor «Robi»: nach einem Sturz selbst aufstehen (roboter_robi_modell.gd, freigegeben, Nr. robi-1).
 - `roboter_robi_bewegung.gd` – Roboter-Labor «Robi»: Gleichgewicht, Stehen, Gehen (roboter_robi_modell.gd, freigegeben, Nr. robi-1). Alles in Metern.
 - `roboter_robi_form.gd` – Roboter-Labor: das Aussehen von Robi (Besitzer 29.12.2026, freigegeben, Nr. robi-1, Entwurf A «Wanderer», Stil «Expedition» wie Quad
+- `roboter_robi_kunst.gd` – Roboter-Labor «Robi»: Kunststücke (Schritt 2, freigegeben, Nr. robi-3): Rolle vorwärts und Salto rückwärts.
 - `roboter_robi_labor.gd` – Roboter-Labor «Robi» (Nr. robi-1): das Modell, wie das Labor es braucht. Körper, Antriebe und Bein-Rechnung stehen
 - `roboter_robi_masse.gd` – Roboter-Labor «Robi», Grösse 2 × und 4 × (Nr. sim-67 / robi-1): der Stellvertreter des Modells für Gleichgewicht, Gang, Aufstehen und
 - `roboter_robi_modell.gd` – Roboter-Labor «Robi» (Besitzer 29.12.2026, freigegeben, Nr. robi-1): ein Zweibeiner, 1.8 m gross, 26 Antriebe, aufrecht im
+- `roboter_robi_rennen.gd` – Roboter-Labor «Robi»: Rennen mit Flugphase (roboter_robi_modell.gd, freigegeben, Nr. robi-3). Alles in Metern.
 - `roboter_robi_seiten.gd` – Roboter-Labor «Robi» (Nr. robi-1): was im Labor nur für ihn gilt - Aufbau (bauen), Bedienfeld-Gruppen, Tasten und Controller
+- `roboter_robi_sprung.gd` – Roboter-Labor «Robi»: der beidbeinige Sprung aus dem Stand, hoch und weit (roboter_robi_modell.gd, freigegeben, Nr. robi-3).
+- `roboter_robi_zieher.gd` – Roboter-Labor, Wanderwagen: Robi geht an der Deichsel statt der Figur (freigegeben, Nr. robi-3 Punkt 5 und robi-6). Auswahl «Wer
 - `roboter_sechs_klettern.gd` – Roboter-Labor «Sechsbeiner»: im Power-Mode steile Felsen hinauf (Nr. sim-68, 30.12.2026). Kein Takt wie beim Gehen, sondern Tritt
 - `roboter_segment_koennen.gd` – Roboter-Labor: das Können der Segment-Roboter (Nr. sim-68), gemessen am 8-Segmenter. Alles nur mit den Antrieben.
 - `roboter_start.gd` – Roboter-Labor direkt öffnen (Kachel «🤖 Roboter-Labor» der Homepage, Besitzer 22.11.2026): Startoption --roboter, im

@@ -222,6 +222,7 @@ func _build(sc, sid: String) -> void:
 		_ground()
 	if Wege.an(m):
 		_wege_neu()                                      # «Wege und Strassen» 2b: asphalt and gravel in the new look
+	preload("res://scripts/maschinen_orte.gd").stelle(m, park, id, P)     # Nr. sim-74
 	bib.finish()
 	_lights_and_fx()
 	_hiding()

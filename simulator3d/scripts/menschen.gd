@@ -32,6 +32,7 @@ extends Node
 ## Testläufe / Prüfstand: die Streuung (Look, Tempo, Umwege) ist dann aus, damit die Zahlen vergleichbar bleiben;
 ## die Schnittstelle wirkt immer.
 
+const Schoen = preload("res://scripts/besucher_schoen.gd")
 const Stufe := preload("res://scripts/besuch_stufe.gd")
 const ActorS = preload("res://scripts/actor.gd")
 const Quality = preload("res://scripts/quality.gd")
@@ -250,6 +251,8 @@ func before_build(kind: String) -> void:
 			nl["umbrella"] = wet and kind != "jogger" and randf() < 0.55
 	for k in extra:
 		nl[k] = extra[k]
+	if real():
+		Schoen.waehlen(main, kind, nl)                        # Nr. sim-77: die neuen Figuren (besucher_schoen.gd)
 	ActorS.npc_look = nl
 
 
@@ -261,6 +264,7 @@ func after_build(v, kind: String) -> void:
 		return
 	if not real() and not nl.has("force"):
 		return
+	Schoen.gebaut(v, nl)
 	stats["spawned"] += 1
 	if str(nl.get("lamp", "")) == "torch":
 		stats["torches"] += 1

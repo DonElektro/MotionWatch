@@ -1,6 +1,40 @@
 {
- "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0 bis 3.155.0: zum Korrekturlesen.",
+ "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0 bis 3.156.0: zum Korrekturlesen.",
  "sim": {
+  "3.156.0": {
+   "punkte": [
+    {
+     "id": "expedition",
+     "ziel": {
+      "sim_aktion": {
+       "action": "roboter",
+       "do": "open"
+      }
+     },
+     "name": {
+      "de": "Expedition im Bergtal, schönere Häuser",
+      "en": "Expedition in the mountain valley, nicer buildings",
+      "fr": "Expédition dans la vallée, bâtiments plus beaux",
+      "it": "Spedizione nella valle, edifici più belli",
+      "rm": "Expediziun en la val, edifizis pli bels"
+     },
+     "text": {
+      "de": "Expedition: sechs Aufträge im Bergtal, die du an der Auftragstafel in der Höhle wählst. Als Lohn gibt es Farben und Teile für deine Roboter. Die Häuser sehen neu aus, in Laden, Restaurant und Rezeption kannst du hineingehen. Frei erkunden: Steile Hänge gehen mit den Händen, am Ende der Welt zeigen Wegweiser weiter. Neu sind auch «Musik» unter Licht & Ton, «Controller anlernen» und vier Tastengruppen für die SpaceMouse.",
+      "en": "Expedition: six jobs in the mountain valley, chosen at the job board in the cave. You earn colours and parts for your robots. The buildings have a new look, and you can walk into the shop, the restaurant and the reception. Free exploring: use your hands on steep slopes, and signposts lead on at the end of the world. Also new: «Music» under Light & sound, teaching a controller, and four button groups for the SpaceMouse.",
+      "fr": "Expédition : six missions dans la vallée, à choisir au tableau des missions dans la grotte. En récompense : des couleurs et des pièces pour tes robots. Les bâtiments ont un nouvel aspect, tu peux entrer dans le magasin, le restaurant et la réception. Exploration libre : les pentes raides se grimpent avec les mains, au bout du monde des panneaux montrent la suite. Nouveau aussi : «Musique» sous Lumière et son, l'apprentissage d'une manette et quatre groupes de touches pour la SpaceMouse.",
+      "it": "Spedizione: sei incarichi nella valle, da scegliere alla bacheca nella grotta. In premio colori e pezzi per i tuoi robot. Gli edifici hanno un nuovo aspetto, puoi entrare nel negozio, nel ristorante e nella reception. Esplorazione libera: i pendii ripidi si salgono con le mani, alla fine del mondo i cartelli indicano dove proseguire. Nuovi anche «Musica» sotto Luce e suono, l'apprendimento di un controller e quattro gruppi di tasti per la SpaceMouse.",
+      "rm": "Expediziun: sis incumbensas en la val, che ti tschernas a la tavla en la chaverna. Sco paja datti colurs e parts per tes robots. Ils edifizis han in nov aspect, ti pos entrar en la butia, en l'ustaria ed en la recepziun. Explorar liber: spundas stippas van cun ils mauns, a la fin dal mund mussan tavlas co i va vinavant. Nov èn era «Musica» sut Glisch e tun, emprender in controller e quatter gruppas da tastas per la SpaceMouse."
+     },
+     "link": {
+      "de": "Zum Roboter-Labor ›",
+      "en": "To the robot lab ›",
+      "fr": "Vers le labo de robots ›",
+      "it": "Al laboratorio dei robot ›",
+      "rm": "Tar il labor da robots ›"
+     }
+    }
+   ]
+  },
   "3.155.0": {
    "punkte": [
     {
