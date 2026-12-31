@@ -160,7 +160,10 @@ func _run() -> void:
 			ziel = Vector3(z2.x, 0.7, z2.y)
 			print("TUEREN ", main.schnee._tueren)
 		if tat.begins_with("maschine"):
-			var ma = main.scene_parent.find_child("maschinen", true, false)
+			var ma = null
+			for k in root.find_children("*", "Node3D", true, false):
+				if k.get("fehlt") is Array and str(k.get("ort")) == str(f[0]):
+					ma = k
 			print("MASCHINEN ", ma.dinge.map(func(d): return [d["art"], (d["node"] as Node3D).global_position.snapped(Vector3.ONE * 0.1), d["node"].visible]), " fehlt ", ma.fehlt)
 			var d: Dictionary = ma.dinge[mini(int(tat.get_slice(" ", 1)), ma.dinge.size() - 1)]
 			ziel = (d["node"] as Node3D).global_position

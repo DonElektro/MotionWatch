@@ -1110,6 +1110,7 @@ func _flocken(dt: float) -> void:
 	_fl_mat.set_shader_parameter("wirbel", clampf(0.12 + wind_ms * 0.05, 0.12, 0.5))
 	_fl_mat.set_shader_parameter("menge", clampf(sqrt(float(main.wetter.rain_mmh()) / 12.0), 0.25, 1.0) if schneit else 0.0)
 	_fl_mat.set_shader_parameter("farbe", Vector3(1.0, 1.0, 1.0) * lerpf(0.1, 1.0, tag))
+	_fl_mat.set_shader_parameter("dicht", lerpf(0.4, 1.0, tag))          # nachts nur ein Hauch: vor Lampenlicht sonst dunkle Flecken
 
 
 func _bluemchen(zu: bool) -> void:

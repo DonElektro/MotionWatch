@@ -14,6 +14,7 @@ uniform float zeit = 0.0;
 uniform float wirbel = 0.2;
 uniform float menge = 1.0;                  // Anteil der fallenden Flocken, die gezeichnet werden (0 = es schneit nicht)
 uniform float fegen = 0.0;
+uniform float dicht = 1.0;
 uniform sampler2D karte : filter_nearest, repeat_disable;
 uniform int kart_n = 128;
 uniform vec2 mitte = vec2(0.0);
@@ -89,5 +90,5 @@ void vertex() {
 void fragment() {
 	vec2 q = UV * 2.0 - 1.0;
 	ALBEDO = farbe * mix(1.0, 0.74, grau);
-	ALPHA = deck * (1.0 - smoothstep(0.45, 1.0, length(q)));
+	ALPHA = dicht * deck * (1.0 - smoothstep(0.45, 1.0, length(q)));
 }
