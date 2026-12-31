@@ -95,6 +95,27 @@ func _run() -> void:
 	ok("der Rest wie früher, aber da (%d)" % main.visitors.get_child_count(), main.visitors.get_child_count() >= 16)
 	_weg()
 	ok("gehen sie, ist wieder Platz", S.zahl(main) == 0 and S.erlaubt(main))
+	# das neue Gesicht lebt: es blinzelt von selbst und der Mund bewegt sich beim Sprechen
+	_weg()
+	var sp = main.spawn("person", main.head.global_position * Vector3(1, 0, 1) + Vector3(0, 0, -3.0))
+	await wait(0.5)
+	var kopf = sp.find_child("figur", true, false).get("kopf_neu")
+	var lid := 0.0
+	var mund := 0.0
+	var bis_t := Time.get_ticks_msec() + 15000                    # (alle 2 bis 6 s ein Blinzeln)
+	while Time.get_ticks_msec() < bis_t and (lid < 0.5 or mund < 0.1):
+		if sp.anim != null and mund < 0.1:
+			sp.sprechen(2.0)
+		await process_frame
+		for n in kopf.netze:
+			var i: int = n.find_blend_shape_by_name("blinzeln_l")
+			if i >= 0:
+				lid = maxf(lid, n.get_blend_shape_value(i))
+			i = n.find_blend_shape_by_name("mund_auf")
+			if i >= 0:
+				mund = maxf(mund, n.get_blend_shape_value(i))
+	ok("neues Gesicht: blinzelt (%.2f) und spricht (%.2f)" % [lid, mund], lid >= 0.5 and mund >= 0.1)
+	_weg()
 	# Messungen bleiben vergleichbar
 	main.pruef.running = true
 	ok("Prüfstand: Figuren wie früher", not _neu(main.spawn("person")))

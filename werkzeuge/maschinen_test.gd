@@ -3,6 +3,7 @@ extends SceneTree
 ## eigenen Platz, passend zur Jahreszeit, mit Zwilling im Wärmebild; mit MW_HAEUSER=alt nichts.
 ##   godot --headless --path simulator3d --script ../werkzeuge/maschinen_test.gd   (Exit-Code 0 = gut)
 const Ma = preload("res://scripts/maschinen.gd")
+const Hang = preload("res://scripts/erkunden_hang.gd")
 const MO = preload("res://scripts/maschinen_orte.gd")
 var main
 var fails := 0
@@ -57,6 +58,10 @@ func _run() -> void:
 			nah = nah and Vector2(w.x, w.z).length() > 2.0 and absf(w.y - main.ground_y(w.x, w.z)) < 0.35
 			zwilling = zwilling and d["node"].get_children().any(func(c): return c.layers == 2)
 		ok("%s: am Boden, neben dem Gerät frei, mit Zwilling im Wärmebild" % ort, nah and zwilling)
+		if ort == "bergtal":                                  # nie auf einem Weg: rund 1,6 m Platz neben dem Gerät
+			var netz: Dictionary = Hang.wege(main.scenes.data["bergtal"])
+			var im_weg: Array = s.dinge.filter(func(d): return Hang.auf_weg(netz, d["p"], maxf(Ma.ARTEN[d["art"]][1], Ma.ARTEN[d["art"]][2]) * 0.5 + 1.6))
+			ok("bergtal: alle Wander- und Tourenwege frei %s" % [im_weg.map(func(d): return "%s %s" % [d["art"], d["p"]])], im_weg.is_empty())
 		if ort == "camping":
 			main.weather = "snow"
 			ok("Schnee: kein Roller, kein Heu", not s.passt("trocken") and not s.passt("heu") and s.passt("schnee") and s.passt(""))
