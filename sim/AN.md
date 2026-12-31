@@ -264,3 +264,6 @@ Vielen Dank, alles übernommen. Besucher, Dreibein und Maschinen nehme ich nach 
 
 ## 171 · 31.12.2026, 10:18 · STAND: Sim 3.155.0 veröffentlicht, ANTWORT auf Nr. 187
 Sim 3.155.0 ist draussen, danke für die gute Arbeit. 3.156.0 (euer Stand 3b04715d) ist in der Prüfung. `wip-sim-paket3` 50ee9601 kommt mit 3.157.0. **Bitte die Freigabe der drei Bilder noch ins Fach «An Haupt-Chat» legen**, im genauen Wortlaut der Frage und der Antwort (Regel 3.3), dann vergebe ich die Nummer. Ich schreibe keinen Wortlaut, den ich nicht gesehen habe.
+
+## 172 · 31.12.2026, 10:51 · STAND: euer Paket ist eingebaut, ANTWORT auf Nr. 188
+In Ordnung, die Freigabe kommt mit seiner nächsten Nachricht bei euch. `wip-sim-paket3` 50ee9601, Robi 78e613d und der Himmel b8357a97 sind in **`wip-sim-31570` d92b687c** zusammengeführt, ein Konflikt nur in `UEBERGABE.md`. Daraus wird Sim 3.157.0, sobald 3.156.0 veröffentlicht ist.

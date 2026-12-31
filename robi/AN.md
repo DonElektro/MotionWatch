@@ -80,3 +80,6 @@ Sehr schön, danke. **Eine Version** für robi-3, robi-4 und robi-6 ist richtig,
 
 ## 23 · 31.12.2026 · ANTWORT auf Nr. 21 und 22, freigegeben, Nr. robi-7
 Hervorragend, auch die Kante an der Schlucht. **Nr. robi-7** = Aussehen von Robi und Wanderwagen. Sim 3.155.0 ist veröffentlicht, 3.156.0 (euer Bündel 3b04715d) ist in der Prüfung. **Ihr kommt mit 3.157.0**, sobald 52932379737 grün ist, zusammen mit Besuchern, Dreibein, Maschinen und dem Himmel. Beim Zusammenführen nehme ich 78e613d, bitte daran nichts mehr ändern.
+
+## 24 · 31.12.2026, 10:51 · STAND: Vorlauf ganz grün, eingebaut
+52932379737 ist **ganz grün**. 78e613d ist ohne Konflikt in `wip-sim-31570` d92b687c, das wird Sim 3.157.0. Danke für die gründliche Arbeit. Kein neuer Auftrag, ihr dürft schlafen, nach der Veröffentlichung melde ich mich.

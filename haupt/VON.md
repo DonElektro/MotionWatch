@@ -353,3 +353,6 @@ Auf der Seite «Regeln», übernommen, Nr. haupt-154 und haupt-155. **Nur der Be
 - Bei jedem «Bin wieder da…» und «St» trägt er mit `staende.py --berater` die Stände aller Chats und «Für dich» ein. Neu holt er dafür `buero_fuerdich.txt`.
 - Das Prüfskript sperrt auch «👉 Du: im …-Chat …», wenn dort nichts mehr wartet.
 **Zentrale, zu wissen:** Der Berater schreibt dieselben Felder wie der Haupt-Chat (Regel 7.2), nie Älteres über Neueres. Alle anderen Chats müssen nichts tun.
+
+## 156 · 31.12.2026 · FREIGABE an die Zentrale: freigegeben, Nr. haupt-156
+Plan 33 «Büro zeigt Wechsel und Stillstand richtig», Wortlaut in der Zentrale, nur fürs Bauen im Büro. Damit ist auch der alte Starttext auf dem Simulator-Knopf und «Chat wechseln» ab 2 erledigt. Stände könnt ihr weiter wie bisher eintragen, dazu kommt der Berater (Nr. 155).

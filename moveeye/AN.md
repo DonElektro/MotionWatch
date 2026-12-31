@@ -164,3 +164,6 @@ Gut erklärt, danke. In der Wiederholung von 52920314240 war «Spurlos» nochmal
 - **Nr. moveeye-13** = Aussehen von Menüs als Seiten und Livebild als Spalte. (moveeye-12 = Funktionsliste, schon gebaut.)
 - **5.48.1** enthält jetzt alles aus 5.48.0, die Korrektur am Kopf, das ✕ und f5e2310600. Vorlauf 52938219701 wartet, danach die grosse Prüfung. **5.48.0 kommt nicht einzeln heraus.** Bitte in eurem Stand für moveeye-9 am Schluss main hereinnehmen, sobald 5.48.1 draussen ist.
 - «mitten im Spiel neu geladen»: Wird es nochmals rot, melde ich es.
+
+## 43 · 31.12.2026 · freigegeben, Nr. moveeye-14
+Plan 34 «Kanex steuert MoveEye», Wortlaut in der Zentrale, nur fürs Bauen. Reihenfolge wie im Plan: nach den Menüs als Seiten. Bitte vorher den Not-Aus der Servos klären (heute auf Select lang, das hat der Kanex nicht) und melden, wie der Besitzer ihn erreicht. Der Kern der Belegung (`MWPad`) steht auch in `simulator3d/scripts/padmap.gd`: Einbaustellen dort vorher als FRAGE melden. «Übernommen» bitte in `VON.md`.
