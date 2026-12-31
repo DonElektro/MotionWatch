@@ -733,7 +733,7 @@ func _kasten_ebene(zeigen: bool) -> void:
 func _finger() -> bool:
 	"""bedient man mit dem Finger (Touchscreen oder Handy-Modus)?"""
 	var ha = _main().get("handy")
-	return DisplayServer.is_touchscreen_available() or (ha != null and bool(ha.on)) or str(_ex().device) == "touch"
+	return UI.finger() or (ha != null and bool(ha.on)) or str(_ex().device) == "touch"
 
 
 func _kasten_text() -> void:

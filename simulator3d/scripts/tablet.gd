@@ -4,7 +4,9 @@ extends Node
 ##   * Zeilen, Knöpfe, Regler und Felder in Listen höher (ZEILE), der Balken breiter (ui_style.gd scroll_box, UI.tablet).
 ##   * Wischen: jede Liste lässt sich am Inhalt schieben, auch über Knöpfen und Reglern. Der Druck wird zuerst zurückgehalten: Geht der Finger
 ##     nach oben oder unten, rollt die Liste und nichts wird gedrückt; sonst bekommt ihn das Feld darunter. Godot kann das unter Linux nicht
-##     selbst (is_touchscreen_available() ist dort immer falsch); emulate_touch_from_mouse hätte überall auch die Touch-Knöpfe gebracht.
+##     selbst (is_touchscreen_available() ist dort immer falsch).
+##   * Finger-Tasten im Spiel (Nr. sim-83): UI.finger() (ui_style.gd) sagt mit dem Schalter Ja. Ein Controller oder die SpaceMouse blendet sie
+##     aus (_wer_lenkt), der nächste Tipp bringt sie zurück.
 ##   * Ansicht «Tablet-PC» von selbst (handy.gd wanted()), die eigene Wahl dort bleibt gemerkt und gilt danach wieder.
 ## Der Schalter: Zeile zuoberst im Bedienfeld (knopf_bauen), gemerkt als main.tablet_an.
 
@@ -41,6 +43,7 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	UI.tablet = false
+	UI.pad_vorn = false
 	if _gestellt:
 		get_tree().root.content_scale_factor = 1.0
 
@@ -63,6 +66,8 @@ func setzen(an: bool) -> void:
 	_loslassen()
 	main.tablet_an = an
 	UI.tablet = an
+	UI.pad_vorn = false
+	_tipp_t = main.now()
 	main._settings_dirty = true
 	_massstab()
 	main.set_stil(main.ui_stil)                          # Balken und Kopfzeilen neu (ruft auch zeilen())
@@ -163,7 +168,35 @@ func _neue() -> void:
 
 
 # ---- Wischen -----------------------------------------------------------------------------------------------------------------
+var _tipp_t := 0.0                       # der letzte Tipp (main.now())
+var _maus_war := false
+var _sm_t := -100.0                      # SpaceMouse: die letzte Bewegung, die schon gezählt ist
+
+
+func _wer_lenkt() -> void:
+	"""Controller oder SpaceMouse nach dem letzten Tipp benutzt: die Finger-Tasten gehen weg"""
+	if not main.tablet_an:
+		return
+	var maus := Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+	if maus and not _maus_war:                             # (localplay.gd nimmt sich die Maus schon vor _input() hier)
+		UI.pad_vorn = false
+		_tipp_t = main.now()
+	_maus_war = maus
+	if UI.pad_vorn:
+		return
+	var sm = main.get("spacemouse")
+	var bewegt := false
+	if sm != null:
+		bewegt = sm._bewegt_t > _sm_t or int(sm._b) != 0
+		_sm_t = sm._bewegt_t
+	if bewegt or (main.padmap != null and float(main.padmap.last_use) > _tipp_t):
+		UI.pad_vorn = true
+
+
 func _input(ev: InputEvent) -> void:
+	if main.tablet_an and not _selbst and ((ev is InputEventMouseButton and ev.pressed) or (ev is InputEventScreenTouch and ev.pressed)):
+		UI.pad_vorn = false
+		_tipp_t = main.now()
 	if not main.tablet_an or _selbst or not (ev is InputEventMouse):
 		return
 	if ev is InputEventMouseButton:
@@ -226,6 +259,7 @@ func _weiter(ev: InputEvent) -> void:
 
 
 func _process(dt: float) -> void:
+	_wer_lenkt()
 	if _art == "wartet":
 		_t += dt
 		if _t > HALTEN:

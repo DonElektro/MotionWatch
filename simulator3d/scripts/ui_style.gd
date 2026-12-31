@@ -43,6 +43,15 @@ const CL := {"bg": BG, "panel": PANEL, "panel2": PANEL2, "line": LINE, "txt": TX
 # von MoveEye ist (vor() ist seine eigene Umkehrung). acc = blaue Schrift, akz = blaue Fläche mit weisser Schrift (akz_t).
 static var kacheln := false
 static var tablet := false                # Nr. sim-64: Schalter «Tablet» (tablet.gd): breiter Balken, hohe Zeilen
+static var pad_vorn := false              # Nr. sim-83: Tablet, aber zuletzt ein Controller oder die SpaceMouse (tablet.gd)
+
+
+static func finger() -> bool:
+	"""spielt man mit dem Finger? Die eine Frage für alle Finger-Tasten (Nr. sim-83): ein Touchscreen, den Godot kennt (Handy, iPad), oder
+	der Schalter «Tablet» - unter Linux kennt Godot keinen. Mit «Tablet» gehen die Tasten weg, solange ein Controller oder die SpaceMouse lenkt"""
+	return DisplayServer.is_touchscreen_available() or (tablet and not pad_vorn)
+
+
 const KA := {"bg": Color("#0b0b0c"), "panel": Color("#232326"), "karte_aus": Color("#232326"), "txt": Color("#ffffff"), "mut": Color("#b1b1b7"),
 		"fill": Color("#38383c"), "chev": Color("#8e8e95"), "sw": Color("#66666d"), "akz": Color("#1f6feb"), "akz_t": Color("#ffffff"),
 		"acc": Color("#74b3ff"), "regler": Color("#3b8cff"), "sym": Color("#ffb469"), "an": Color("#f4f4f6"), "an_t": Color("#111113"),

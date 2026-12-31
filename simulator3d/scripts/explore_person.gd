@@ -576,6 +576,8 @@ func _haltung_tick(ein: Dictionary) -> void:
 	if sachen != null:
 		k = sachen.tempo_faktor()                           # Etappe 3: strength, snow without ice axe, hurt
 	k *= _hang_k()                                           # really steep uphill: gently slower (never a drop to walking)
+	if main.get("schnee") != null:
+		k *= main.schnee.tempo(self)                         # knietiefer Schnee: langsamer (schnee.gd)
 	Haltung.tick(self, ein, _wunsch, k, sachen == null or sachen.darf_rennen(), renn_tempo(main))
 
 

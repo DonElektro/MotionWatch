@@ -71929,5 +71929,23 @@
   "fr": "🪨 Lance une pierre : «Lancer» (PC : F) – la caméra regarde vers le bruit, pas vers toi",
   "it": "🪨 Lancia un sasso: «Lanciare» (PC: F) – la telecamera guarda verso il rumore, non verso di te",
   "rm": "🪨 Bitta in crap: «Bittar» (PC: F) – la camera guarda vers la canera, betg vers tai"
+ },
+ "Erwischt!": {
+  "en": "Caught!",
+  "fr": "Attrapé !",
+  "it": "Preso!",
+  "rm": "Tschiffà!"
+ },
+ "Stein": {
+  "en": "Stone",
+  "fr": "Caillou",
+  "it": "Sasso",
+  "rm": "Crap"
+ },
+ "Lampe": {
+  "en": "Lamp",
+  "fr": "Lampe",
+  "it": "Lampada",
+  "rm": "Lampa"
  }
 }

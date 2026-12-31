@@ -10,6 +10,7 @@ const SCHATTIERER = preload("res://shaders/haeuser.gdshader")
 
 var stufe := 2
 var saat := 0.0
+var innen := false                              # im Raum: dort liegt kein Schnee und es wird nicht nass (UV2.x + 100)
 var _v := PackedVector3Array()
 var _n := PackedVector3Array()
 var _u := PackedVector2Array()
@@ -75,7 +76,7 @@ func dreieck(art: int, p: Array, nn: Array, uv: Array, cc: Array, z: float) -> v
 		_v.append(p[i])
 		_n.append(nn[i])
 		_u.append(uv[i])
-		_w.append(Vector2(art, z))
+		_w.append(Vector2(art + (100 if innen else 0), z))
 		_c.append(cc[i])
 
 

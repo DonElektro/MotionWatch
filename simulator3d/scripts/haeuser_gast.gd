@@ -323,7 +323,9 @@ static func laden(q: Dictionary, stufe: int):
 	_auslage(n, w, z1, holz, stufe)
 	if stufe > 0:
 		n.kiste(n.FLIESEN, Vector3(tx, 0.012, z1 + 0.4), Vector3(1.5, 0.024, 0.75), "4a4a48")
+		n.innen = true
 		_laden_innen(n, q, w, d, lo, seiten)
+		n.innen = false
 		_fluegel_ins_netz(n, "shop", q)
 	return n
 
@@ -727,7 +729,9 @@ static func restaurant(q: Dictionary, stufe: int):
 		n.kiste(n.GLATT, tm + Vector3(0, 0, 0.028), Vector3(0.52, 0.76, 0.006), "26302c")
 	_stufen(n, z1 + 0.09, schnee)
 	if stufe > 0:
+		n.innen = true
 		_restaurant_innen(n, q, w, d, loecher)
+		n.innen = false
 		_fluegel_ins_netz(n, "restaurant", q)
 	return n
 

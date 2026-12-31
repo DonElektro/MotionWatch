@@ -4,7 +4,7 @@ extends Node3D
 ## day and night, weather, lights, visitors, sensors, the window on the PC and the connection (net.gd).
 
 const Laden = preload("res://scripts/laden.gd")       # der Herzschlag beim Laden (Nr. sim-59)
-const VERSION := "3.157.0"
+const VERSION := "3.158.0"
 const Versionen = preload("res://scripts/versionen.gd")   # Versionierung 3.0.0: from 3.0.0 VERSION = "X.Y.Z" like MoveEye (see there)
 const Stimme = preload("res://scripts/abenteuer_stimme.gd")   # 3.23: the one switch «Stimme» (an | aus | untertitel)
 const TestrunS := preload("res://scripts/testrun.gd")    # 3D-3.90: plan names and times for the card «Testen»
@@ -42,6 +42,7 @@ var GrafikHoch = preload("res://scripts/grafik_hoch.gd")   # F1 «Grafikstufe Ho
 var hoch                              # grafik_hoch.gd (null until _ready)
 var natur                             # grafik_natur.gd: Wasser und Himmel (echte Wolken, Morgen-/Abendrot, Dunst; nicht Lite)
 var himmel                            # himmel.gd: neuer Himmel nur im Fenster
+var schnee                            # schnee.gd: tiefer Schnee nur im Fenster
 var TestRun = preload("res://scripts/testrun.gd")
 var Life = preload("res://scripts/life.gd")
 var stories                           # events.gd: break-in, barbecue, coming home ... (3D-3.40)
@@ -553,6 +554,9 @@ func _ready() -> void:
 	himmel = preload("res://scripts/himmel.gd").new()
 	himmel.main = self
 	add_child(himmel)
+	schnee = preload("res://scripts/schnee.gd").new()
+	schnee.main = self
+	add_child(schnee)
 	if hoch.stufe in ["hoch", "ultra"]:        # the file of grafik_hoch.gd decides (it falls back to Normal if Vulkan failed)
 		grafik_mode = hoch.stufe
 	elif grafik_mode in ["hoch", "ultra"]:
@@ -4982,6 +4986,8 @@ func _over_hud(p: Vector2) -> bool:
 
 
 func _unhandled_input(ev: InputEvent) -> void:
+	if tablet_an and explore != null and explore.finger_umsehen(ev):
+		return                                         # Nr. sim-83
 	if home_editor != null and home_editor.handle_input(ev):
 		return                                         # 3D-3.73: the building kit (right click = away)
 	if patrol != null and patrol.handle_input(ev):

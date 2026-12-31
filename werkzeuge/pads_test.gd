@@ -89,7 +89,10 @@ func _zusammen(wie: String) -> void:
 	ok(wie + ": ein Knopf der SpaceMouse gilt nicht", not ex._btn(JOY_BUTTON_A, 0) and not ex._pad_btn(JOY_BUTTON_A))
 	knopf(1, JOY_BUTTON_A, false)
 	ex.calibrate()
-	await wait(2.6)
+	for i in range(100):                                         # gemessen wird 2 s nach der Uhr: auf einem vollen Rechner war 2,6 s später noch nichts fertig
+		await wait(0.1)
+		if ex._cal.is_empty():
+			break
 	var c: Array = main.pad_center
 	ok(wie + ": Kalibrieren misst nur den Controller (%s, Totzone %.2f)" % [str(c), main.pad_dead],
 			range(4).all(func(i): return absf(float(c[i]) - float(RUHE[i])) < 0.01) and main.pad_dead < 0.1)
