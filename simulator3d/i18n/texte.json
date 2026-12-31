@@ -3611,6 +3611,18 @@
   "it": "? mancato",
   "rm": "? surveis"
  },
+ "@@name": {
+  "en": "@@name",
+  "fr": "@@name",
+  "it": "@@name",
+  "rm": "@@name"
+ },
+ "@@reserve": {
+  "en": "@@reserve",
+  "fr": "@@reserve",
+  "it": "@@reserve",
+  "rm": "@@reserve"
+ },
  "[LB]": {
   "en": "[LB]",
   "fr": "[LB]",
@@ -3979,6 +3991,13 @@
   "fr": "Distances : module IR–fenêtre caméra (pont 3,2 mm, séparateur 2 mm devant la paroi), module IR–haut-parleur 11 mm, câbles–ventilateur 4 mm / aspiration 8 mm, câbles–fentes 9 mm",
   "it": "Distanze: modulo IR–finestra fotocamera (ponte 3,2 mm, separatore 2 mm davanti alla parete), modulo IR–altoparlante 11 mm, cavi–ventola 4 mm / aspirazione 8 mm, cavi–fessure 9 mm",
   "rm": "Distanzas: modul IR–fanestra da la camera (punt 3,2 mm, separader 2 mm davant la paraid), modul IR–autpledader 11 mm, cabels–ventilatur 4 mm / aspiraziun 8 mm, cabels–fessas 9 mm"
+ },
+ "Abwechselnd": {
+  "en": "Alternating",
+  "fr": "En alternance",
+  "it": "Alternati",
+  "rm": "Alternant",
+  "?": "rm: 31.12.2026 (Korrekturlesen)"
  },
  "Abzeichen": {
   "en": "Badge",
@@ -12322,6 +12341,20 @@
   "it": "L’autopostale sale sulla strada del passo e suona il suo tritono prima del tornante stretto – lo si sente in tutta la valle.",
   "rm": "L’auto da posta va si per la via dal pass e tuna cun ses tritun avant la storta stretga – quai auda ins en l’entira val."
  },
+ "Das Radio ist gerade nicht erreichbar, es spielt «Ruhig».": {
+  "en": "The radio cannot be reached right now, “Quiet” is playing.",
+  "fr": "La radio n’est pas joignable pour le moment, «Calme» joue.",
+  "it": "La radio non è raggiungibile ora, suona «Tranquillo».",
+  "rm": "Il radio n’è betg cuntanschibel il mument, i suna «Quiet».",
+  "?": "rm: 31.12.2026 (Korrekturlesen)"
+ },
+ "Das Radio läuft schon in MoveEye, hier bleibt es aus.": {
+  "en": "The radio is already playing in MoveEye, it stays off here.",
+  "fr": "La radio joue déjà dans MoveEye, ici elle reste éteinte.",
+  "it": "La radio suona già in MoveEye, qui resta spenta.",
+  "rm": "Il radio suna gia en MoveEye, qua resta el giu.",
+  "?": "rm: 31.12.2026 (Korrekturlesen)"
+ },
  "Das Ritzzeichen lesen": {
   "en": "Read the carved sign",
   "fr": "Lire le signe gravé",
@@ -17022,6 +17055,13 @@
   "it": "Questo documento è disponibile solo in tedesco.",
   "rm": "Quest document è mo disponibel per tudestg."
  },
+ "Dieses Stück lässt sich gerade nicht laden, es spielt «Ruhig».": {
+  "en": "This piece cannot be loaded right now, “Quiet” is playing.",
+  "fr": "Ce morceau ne peut pas être chargé pour le moment, «Calme» joue.",
+  "it": "Questo brano non si può caricare ora, suona «Tranquillo».",
+  "rm": "Quest toc na sa lascha betg chargiar il mument, i suna «Quiet».",
+  "?": "rm: 31.12.2026 (Korrekturlesen)"
+ },
  "Diesmal lässt niemand jemanden zurück.": {
   "en": "This time nobody leaves anybody behind.",
   "fr": "Cette fois, personne n'abandonne personne.",
@@ -20833,6 +20873,13 @@
   "it": "raggiungere il traguardo una volta",
   "rm": "cuntanscher ina giada la mira"
  },
+ "Einmal tippen, dann spielt das Radio.": {
+  "en": "Tap once, then the radio plays.",
+  "fr": "Touche une fois, puis la radio joue.",
+  "it": "Tocca una volta, poi suona la radio.",
+  "rm": "Smatga ina giada, lura suna il radio.",
+  "?": "rm: 31.12.2026 (Korrekturlesen)"
+ },
  "Einmannzelt": {
   "en": "One-person tent",
   "fr": "Tente une place",
@@ -23322,6 +23369,12 @@
   "fr": "Épicéa",
   "it": "Abete rosso",
   "rm": "Pign"
+ },
+ "Fiddles McGinty": {
+  "en": "Fiddles McGinty",
+  "fr": "Fiddles McGinty",
+  "it": "Fiddles McGinty",
+  "rm": "Fiddles McGinty"
  },
  "Figur": {
   "en": "Build",
@@ -48061,6 +48114,12 @@
   "fr": "Gommer",
   "it": "Cancella",
   "rm": "Stizzar"
+ },
+ "Radio Pilatus": {
+  "en": "Radio Pilatus",
+  "fr": "Radio Pilatus",
+  "it": "Radio Pilatus",
+  "rm": "Radio Pilatus"
  },
  "Radstand": {
   "en": "Wheelbase",
