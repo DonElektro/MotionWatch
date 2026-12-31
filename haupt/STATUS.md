@@ -1,19 +1,19 @@
-Zeit: 31.12. 22:08
-Teil: Sim 3.158.0
+Zeit: 31.12. 22:30
+Teil: Auftrag an den Pi, Kanex-Test
 Ampel: 🟡
-Prozent: 95
-Macht gerade: Sim 3.158.0 ist ganz grün geprüft, der Auftrag an den Pi auch, beides wartet auf den Besitzer
-Fertig: rund 20 Min. nach der Freigabe
+Prozent: 80
+Macht gerade: Sim 3.158.0 ist veröffentlicht. Der Auftrag an den Pi für den Kanex-Test ist in der kurzen Prüfung
+Fertig: Auftrag an den Pi 31.12. 22:50–23:20
 Assistenten: 0
-Wartet auf Besitzer: Freigabe tippen: Sim 3.158.0 veröffentlichen, danach den Auftrag an den Pi für den Kanex-Test
+Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
-Danach: Kanex, danach Bäume
+Danach: Kanex nach dem Test, danach Bäume
 Zusammengefasst: 1
-Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und haupt-132 bis haupt-140 ohne haupt-139, dazu haupt-141 bis haupt-150 haupt-152 bis haupt-155, haupt-158, haupt-159, haupt-160 bis haupt-163
+Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und haupt-132 bis haupt-140 ohne haupt-139, dazu haupt-141 bis haupt-150 haupt-152 bis haupt-155, haupt-158, haupt-159, haupt-160 bis haupt-164
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
-Teile: Sim 3.158.0, Finger-Tasten und Schnee | 95 | nach der Freigabe
+Teile: Sim 3.158.0, Finger-Tasten und Schnee | 100 | 31.12. 22:27
 Teile: Nie mehr umsonst beamen | 100 | 31.12. 13:06
 Teile: Sim 3.155.0 samt Radio | 100 | 31.12. 10:09
 Teile: Sim 3.157.0, Robi, Wanderwagen, Besucher, Maschinen, Himmel | 100 | 31.12. 16:11
@@ -47,6 +47,7 @@ Teile: Kapitel 8 | 100 | 30.12. 03:08
 Teile: Robi-Chat einrichten | 100 | 30.12. 00:30
 Teile: Sim 3.152.0 Tablet | 100 | 29.12. 23:54
 Teile: Sim 3.151.0 Menüs als Seiten | 100 | 29.12. 22:49
+Veröffentlicht: Sim 3.158.0 | 31.12. 22:27 | Neuer Schnee, Finger-Tasten mit «Tablet», zweiter Finger auf iPad und Handy
 Veröffentlicht: MoveEye 5.49.0 | 31.12. 17:55 | Kopf kommt immer zurück, Menüs als eigene Seiten, Livebild daneben, Spielen auf der Live-Seite
 Veröffentlicht: Sim 3.157.0 | 31.12. 16:11 | Robi rennt und springt, Wanderwagen zum Mitfahren, neue Besucher, Dreibein, Maschinen, neuer Himmel
 Veröffentlicht: Sim 3.156.0 | 31.12. 12:35 | Expedition im Bergtal, schönere Gebäude, steile Hänge, Musik wählen, Controller anlernen
@@ -73,6 +74,9 @@ Veröffentlicht: MoveEye 5.43.0 | 28.12. 19:04 | neues Spiel Spurlos in der Spie
 Veröffentlicht: MoveEye 5.42.1 | 28.12. 00:25 | drei kleine Fehler: Karte, Tagebuch, Glut
 Veröffentlicht: Sim 3.143.0 | 28.12. 16:45 | Knopf «Tests erlaubt», drei Testrechner
 Veröffentlicht: Gehäuse 6.3.7 | 14.12. 14:50 | Hinweis zum Servo-Typ
+Test: Neuer Schnee | wenn du magst | Schritte in haeuser/VON.md Nr. 33, 3 Min.
+Test: Finger-Tasten am Tablet | wenn du magst | Schritte in sim/VON.md Nr. 197, 3 Min.
+Test: Gehen und springen am iPad | wenn du magst | Schritte in sim/VON.md Nr. 201, 2 Min.
 Test: Kopf kommt zurück | wenn du magst | Schritte in moveeye/VON.md Nr. 45, 3 Min.
 Test: Menüs als Seiten, Livebild daneben | wenn du magst | Schritte in moveeye/VON.md Nr. 55, 4 Min.
 Test: Spielen auf der Live-Seite | wenn du magst | Schritte in moveeye/VON.md Nr. 39, 5 Min.

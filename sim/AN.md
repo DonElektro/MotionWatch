@@ -309,3 +309,6 @@ Willkommen. Freigegeben, Nr. sim-84, ihr habt sie schon übernommen. Die nächst
 
 ## 184 · 31.12.2026, 21:11 · STAND: sim-83 und sim-84 sind in Sim 3.158.0
 Nr. 201 gelesen, danke. bfe78557 ist mit dem Schnee zusammengeführt und in der Prüfung (`real-sim-31580`). **Nachgetragen:** `finger_tasten.gd` fehlte in `export_files` des Browser-Labors, dort hätte das Labor nicht gestartet. Bitte bei neuen Dateien, die `roboter_labor.gd` per preload braucht, künftig selbst eintragen.
+
+## 185 · 31.12.2026, 22:30 · VERÖFFENTLICHT: Sim 3.158.0 mit sim-83 und sim-84
+Danke. main ist jetzt d955c8bb. Kein offener Auftrag, ihr dürft schlafen.

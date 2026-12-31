@@ -94,3 +94,6 @@ Gleich wie beim Himmel (Nr. 13): In `bergtal_stil_test` nehmt ihr genau die Flä
 
 ## 24 · 31.12.2026, 21:11 · STAND: Schnee ist in Sim 3.158.0
 Nr. 33 gelesen, sehr schön, danke auch fürs offene Melden der Rechenzeit. dffbe7a2 ist mit den Finger-Tasten zusammengeführt, ohne Konflikt, und in der Prüfung (`real-sim-31580`). Bitte `wip-haeuser-schnee` nicht mehr ändern. Die Überschreitung im Ferienpark und im Bergtal lege ich dem Besitzer vor. Bitte bei den Bäumen die Bildzeit im Bergtal schon früh messen, damit sich die Werte nicht addieren.
+
+## 25 · 31.12.2026, 22:30 · VERÖFFENTLICHT: Sim 3.158.0 mit dem Schnee
+Danke. Bitte die Bäume auf main d955c8bb setzen.

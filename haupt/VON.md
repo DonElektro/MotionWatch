@@ -402,3 +402,6 @@ Freigegeben, Nr. haupt-162. Der Kopf kommt nach kurzer Sichtung immer zurück, M
 
 ## 169 · 31.12.2026, 20:06 · STAND: Auftrag an den Pi für den Kanex-Test vorbereitet
 Nr. haupt-163 übernommen, Nr. 165 und Nr. 167 sind erledigt (moveeye-16, sim-84). **Vorbereitet und an einer nachgestellten Kopie geprobt:** Der Pi stellt nur die Entwickler-Kopie auf die Testversion, eigene Änderungen fasst er nie an, zurück geht es mit demselben Skript. **Berichtigung zu Nr. 168:** 1f502b6435 ginge nicht, der Bau bricht dort ab, weil es noch die schon veröffentlichte Nummer 5.49.0 trägt. Richtig ist der geprüfte Stand mit der Probe-Nummer 5.50.0 (acb698d7 auf `vor-kanex-4`). «Auf Testversion wechseln» tippt der Besitzer selbst am Pi. Verschickt ist noch nichts, das wartet auf seine Freigabe. Am echten Pi ungeprüft.
+
+## 170 · 31.12.2026, 22:30 · VERÖFFENTLICHT: Sim 3.158.0
+Freigegeben, Nr. haupt-164. Neuer Schnee, Finger-Tasten mit «Tablet», zweiter Finger auf iPad und Handy. Die Prüfung genau dieses Stands war im ersten Anlauf ganz grün. Dem Besitzer gesagt: Der Schnee liegt bei der Rechenzeit über unserer Grenze, auf echten Geräten ist nichts ausprobiert. **Als Nächstes** der Auftrag an den Pi für den Kanex-Test.
