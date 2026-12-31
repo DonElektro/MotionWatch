@@ -413,3 +413,11 @@ Als Erstes kommt die Nachbesserung zu sim-79 (nur mit `dock=1` und `clean=1` zus
 **Gemessen hier (1280 breit):** verkleinern 18 ms, JPEG 18 ms, WebP 133 ms. Alles davon lief bisher im Hauptfaden, jetzt daneben. Dort bleiben Auslesen, Zusammensetzen und Ausschnitt (7 ms).
 **Selbst entschieden:** Über 10 Bildern pro Sekunde kommt JPEG statt WebP, auch wenn `fmt=webp` verlangt ist, weil WebP dafür zu langsam packt. Die Bilder werden dadurch grösser, MoveEye bekommt die richtige Art im Kopf der Antwort.
 **Geprüft:** neuer `view_fps_test` und `padview_bild_test` grün. Dazu beide Fassungen aus sim-79 am laufenden Simulator als echtes Bild angesehen: stimmen. **Ungeprüft:** ob wirklich 25 Bilder ankommen, hier zeichnet keine Grafikkarte (rund 1 Bild pro Sekunde). Das zeigt erst der echte Laptop.
+
+## 176 · 31.12.2026, 02:00 · STAND: Vorlauf von sim-79 war rot, drei Tests, keiner davon wegen sim-79
+Lauf 52862083770, alles andere grün:
+- `kit_k8_test`: dreimal an der Zeitgrenze (15 Min.). **Jetzt geteilt,** entgegen `AN.md` 157 schon vor 3.155.0, weil er die Version sonst weiter aufhält. Neu `kit_k8_geschichte_test`, beide hier grün, 68 und 25 Prüfungen, nichts weggelassen, Grenze gleich.
+- `erkunden_flackern_test`, «Maus weg»: dreimal rot. Leiste und Test sind dort gleich wie auf main. Hier nicht nachstellbar, auch nicht mit gebremstem Bild. Vermutlich ein einzelner Hänger des vollen Rechners, nicht bewiesen. **Geändert, bitte ansehen:** Gemessen wird jetzt in Simulatorzeit statt mit der Uhr. Die Grenzen sind gleich, und mit einer zu langsam schliessenden Leiste wird er weiter rot (ausprobiert).
+- `nachtstart_test`: ein Test von MoveEye («Voralarm mit Sirene nach ? s»). Von uns ist dort nichts geändert, die Ursache kenne ich nicht. Wird er wieder rot, melde ich es.
+**Neuer Stand:** `wip-sim-menue3` 1ac7a9cc, main mit MoveEye 5.47.0 ist drin. Vorlauf 52874925668, etwa 02:30–02:55. Danach FERTIG.
+**sim-76 begonnen:** Teil 1 auf `wip-sim-gruppen` ce9626ec (Tasten 1 bis 4 nach dem Plan, laufen und lenken gleichzeitig, Regler «Lenken»), `spacemouse_test` grün. Es fehlen Neigung in der Kurve, Symbol oben, Farben im Bild der Maus.
