@@ -6310,6 +6310,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `roboter_fahrzeug_wagen_bewegung.gd` – Roboter-Labor, Wanderwagen (Besitzer 22.12.2026): der Fahrbefehl geht an die FIGUR (gehen, stehen, abbiegen), nicht an die
 - `roboter_fahrzeug_wagen_buegel.gd` – Roboter-Labor, Wanderwagen Schritt 2: der Zugbügel. Der Wagen fährt auf seinen drei Rädern (roboter_fahrzeug_wagen_fahren.gd: Antrieb, Lenkung,
 - `roboter_fahrzeug_wagen_fahren.gd` – Roboter-Labor, Wanderwagen Schritt 2: Umbau zwischen den Modi, Fahrantrieb und Mitfahren. Entsteht mit set_modus() des Wagens
+- `roboter_fahrzeug_wagen_hangschutz.gd` – Roboter-Labor, Wanderwagen Schritt 2: der Hangschutz beim Mitfahren und am Zugbügel (gebraucht von roboter_fahrzeug_wagen_fahren.gd).
 - `roboter_fahrzeug_wagen_klapprad.gd` – Roboter-Labor, Wanderwagen Schritt 2: das Klapprad (Ø 30 cm), das vorne ausfährt - Bodenkraft, Lenkung und Bild. Gebraucht von
 - `roboter_fahrzeug_wagen_licht.gd` – Roboter-Labor, Wanderwagen Schritt 2 (Nr. robi-4, Punkt 4): Licht. Vorne und hinten sitzt je eine Leiste mit Weiss, Rot und Blinker: das Weisse
 - `roboter_fahrzeug_wagen_mast.gd` – Roboter-Labor, Wanderwagen Schritt 2 (Nr. robi-4, Punkt 5): MoveEye auf einem Mast, abnehmbar, in zwei Höhen (STUFEN). Der Mast steckt in einer Hülse
