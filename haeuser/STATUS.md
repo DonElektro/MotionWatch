@@ -1,13 +1,13 @@
-Zeit: 31.12. 09:57
+Zeit: 31.12. 12:41
 Teil: Himmel und Schnee
 Ampel: 🟡
-Prozent: 45
-Macht gerade: Schnee im Bau, Himmel in der Prüfung auf GitHub
-Fertig: Himmel 31.12. 11:00–12:30, Schnee 31.12. 17:00–21:00, Unsicherheit gross
-Assistenten: 2
-Wartet auf Besitzer: –
+Prozent: 60
+Macht gerade: Probebilder vom Schnee sind bereit; Himmel, letzter Teil der Prüfung auf GitHub
+Fertig: Himmel 31.12. 13:00–14:30, Schnee rund 5 bis 8 Std. nach dem Ja zu den Bildern, Unsicherheit gross
+Assistenten: 1
+Wartet auf Besitzer: Probebilder vom Schnee ansehen und bestätigen, 2 Min., im Chat Häuser
 Problem: keines
 Modell: Opus 5.6
-Danach: Probebilder vom Schnee, etwa 12:00–14:00, dann Bäume
+Danach: Schnee fertig bauen und prüfen, dann Bäume
 Zusammengefasst: 1
 Freigabe: übernommen, Nr. haeuser-1, haeuser-3 bis haeuser-8

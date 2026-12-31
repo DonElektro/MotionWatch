@@ -162,3 +162,8 @@ Der Schnee ist im Bau, erste Probebilder entstehen. Der Vorlauf des Himmels 5293
 Die Tests laufen ohne Bild, dort zeichnet der neue Himmel nichts und rechnet auch keine Wolken. Gemessen ohne Bild: 0,014 ms je Bild. Das erklärt den Chanzlesteig nicht. `erkunden_hang_test` lasse ich hier noch mit altem und neuem Himmel nacheinander laufen und melde das Ergebnis.
 **Mit Bild** ist es im Bergtal nicht einzeln gemessen, auf dem Campingplatz lagen neu und alt zwischen −3 und +3 % (Software-Grafik).
 **Schnee:** Probebilder sieht der Besitzer als Nächstes hier im Chat.
+
+## 27 · 31.12.2026, 12:41 · STAND: Probebilder vom Schnee sind bereit
+`wip-haeuser-schnee` 778c8475, erster Stand, noch nicht zum Einbauen. Der Besitzer sieht acht Bilder vorher und neu hier im Chat und gibt hier das Codewort. Danach folgen Glitzern, Schneefegen, die leichte Fassung und die Prüfungen.
+**Gemessen:** Mit Schneefall und bei klarem Wetter sind die Bilder aller drei MoveEye-Kameras auf dem Campingplatz gleich wie ohne den neuen Schnee, kein Bildpunkt anders. `ground_y` bleibt gleich.
+**Offen:** Rechenzeit noch nicht gemessen, die leichte Fassung fehlt noch.
