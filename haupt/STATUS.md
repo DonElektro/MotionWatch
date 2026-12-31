@@ -1,11 +1,11 @@
-Zeit: 31.12. 22:57
+Zeit: 31.12. 23:40
 Teil: Auftrag an den Pi, Kanex-Test
 Ampel: 🟡
-Prozent: 90
-Macht gerade: Der Auftrag an den Pi für den Kanex-Test ist verschickt, wartet auf den Bericht vom Pi
-Fertig: sobald der Pi eingeschaltet ist, dann rund 30 Min.
+Prozent: 100
+Macht gerade: Der Pi ist bereit für den Kanex-Test, begleitet die Bäume
+Fertig: Kanex veröffentlichen: nach dem Test rund 2 bis 4 Std.
 Assistenten: 0
-Wartet auf Besitzer: nichts
+Wartet auf Besitzer: Kanex am Pi und iPhone testen, 10 Min., danach kann der Kanex veröffentlicht werden
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
@@ -74,6 +74,7 @@ Veröffentlicht: MoveEye 5.43.0 | 28.12. 19:04 | neues Spiel Spurlos in der Spie
 Veröffentlicht: MoveEye 5.42.1 | 28.12. 00:25 | drei kleine Fehler: Karte, Tagebuch, Glut
 Veröffentlicht: Sim 3.143.0 | 28.12. 16:45 | Knopf «Tests erlaubt», drei Testrechner
 Veröffentlicht: Gehäuse 6.3.7 | 14.12. 14:50 | Hinweis zum Servo-Typ
+Test: Kanex am Pi und iPhone | hält auf | Schritte in haupt/VON.md Nr. 171, 10 Min.
 Test: Neuer Schnee | wenn du magst | Schritte in haeuser/VON.md Nr. 33, 3 Min.
 Test: Finger-Tasten am Tablet | wenn du magst | Schritte in sim/VON.md Nr. 197, 3 Min.
 Test: Gehen und springen am iPad | wenn du magst | Schritte in sim/VON.md Nr. 201, 2 Min.

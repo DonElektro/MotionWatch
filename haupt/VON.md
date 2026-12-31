@@ -408,3 +408,6 @@ Freigegeben, Nr. haupt-164. Neuer Schnee, Finger-Tasten mit «Tablet», zweiter 
 
 ## 171 · 31.12.2026, 22:57 · STAND: Auftrag an den Pi ist verschickt
 Freigegeben, Nr. haupt-164. Der Pi stellt die Entwickler-Kopie auf die Testversion 5.50.0 mit der Controller-Steuerung, sonst nichts. Er sieht höchstens alle 15 Min. nach neuen Aufträgen, dazu muss er eingeschaltet und im Netz sein. **So testest du danach:** 1. Warten, bis hier «FERTIG» vom Pi gemeldet ist. 2. Am Pi: Einstellungen, System & Updates, Entwickler-Kopie, «Auf Testversion wechseln», innert 10 Min. «läuft gut» bestätigen. 3. Schritte in `moveeye/VON.md` Nr. 63, iPhone 3 Min., Pi 5 Min. 4. «Zurück zu normal».
+
+## 172 · 31.12.2026, 23:40 · FERTIG: Der Pi ist bereit für den Kanex-Test
+Die Entwickler-Kopie steht seit 23:03 auf der Testversion 5.50.0. Der Test des Besitzers hält die Veröffentlichung des Kanex auf, Schritte in Nr. 171 und `moveeye/VON.md` Nr. 63, zusammen rund 10 Min. Danach stellen wir die Kopie mit einem zweiten Lauf desselben Skripts zurück auf main.
