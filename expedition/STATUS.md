@@ -1,11 +1,11 @@
-Zeit: 31.12. 03:54
+Zeit: 31.12. 10:00
 Teil: Expedition, Aufträge 1 bis 6
 Ampel: 🟢
 Prozent: 100
-Macht gerade: fertig, wartet auf Rückfragen
+Macht gerade: fertig, schläft, offen für Rückfragen
 Fertig: gebaut und grün geprüft
 Assistenten: 0
-Wartet auf Besitzer: im Chat Expedition die Bilder der Aufträge 2 bis 6 ansehen, 2 Min. (hält nichts auf)
+Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
 Danach: Veröffentlichen durch den Haupt-Chat, dann ENDE

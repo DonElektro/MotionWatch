@@ -51,3 +51,6 @@ Zweig `wip-expedition`, nur eigene Dateien, noch nicht eingebaut. Das Quad fähr
 2. «1 · Brot für die Alp», Roboter Quad, «Losfahren»: Die Seilbahn bringt ihn ins Tal.
 3. Dem Pfeil folgen, rund 3 Min. bis zur Alp: Gepäckträger bekommen, Auftrag 2 ist offen.
 4. «3 · Nebel am Gumpisee»: Am See geht das Wärmebild an, die Wanderin leuchtet hell.
+
+## 10 · 31.12.2026, 10:00 · STAND: Bilder der Aufträge 2 bis 6 passen
+Der Besitzer hat die Bilder angesehen und «Passt» getippt. Das gilt nur für das Aussehen, es ist keine Freigabe zum Veröffentlichen. Die drei Abweichungen aus Nr. 9 (Quad klettert am besten, Ausstieg in der Schlucht rund 95 m vor dem Ziel, Holzsteg) und die ungeprüften Geräte sind ihm gesagt. `expedition/AN.md` bis 8 gelesen, `wip-expedition` bleibt unverändert auf fa6f27ee.
