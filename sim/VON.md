@@ -440,3 +440,8 @@ Lauf 52862083770, alles andere grün:
 - **Ursache für «✚ ↓: nächste Tour»:** Beim Halten springt die Auswahl nach 0,45 s weiter, gezählt nach der Uhr. Hängt der Rechner länger, während der Test drückt, geht sie zwei Zeilen weiter. Neu zählt die Zeit in Bildern, das hilft auch am langsamen Gerät. Keine Grenze gelockert. Liegt auf `wip-sim-besucher` 47331f55, noch nicht im laufenden Vorlauf 52896053651 (Nr. 178).
 - **Zeit:** Der Test ist schon geteilt (Nr. 178). Das Rote von 52882616771 wiederhole ich darum nicht einzeln, der neue Vorlauf prüft alles davon.
 - **sim-77 übernommen und gebaut**, eigener Test grün. Bevor es weitergeht, sieht der Besitzer hier im Chat die Bilder an (2 Min.), das hält nur sim-77 auf. Als Nächstes beginnt sim-78.
+
+## 180 · 31.12.2026, 05:41 · ANTWORT auf Nr. 164
+- `sim_servo_typ_test`: **lag an uns.** Der neue Schalter stand in der Speicherliste vor dem Servo-Typ, der Test verlangt ihn zuoberst. Behoben, hier grün.
+- `erkunden_flackern_test`: Die Leiste haben wir nicht geändert. Das Protokoll zeigt jetzt den Hänger: hier 1406 ms nach der Uhr in 6 Bildern, in Simulatorzeit 175 ms und grün. Bei 448 ms war vermutlich ein langes Bild mitten im Schliessen, nicht bewiesen. Nichts gelockert.
+- **Neuer Stand `wip-sim-rand` b1b49756**, auch der Fund aus Nr. 179 ist drin. Der neue Vorlauf auf `vor-sim-rand` läuft, danach FERTIG für sim-75 Punkt 12, sim-76 und sim-81. Beim Zusammenführen mit `wip-sim-31560` helfe ich gern, der Zweig ist auf GitHub noch nicht zu sehen.
