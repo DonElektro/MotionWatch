@@ -86,13 +86,15 @@ func _run() -> void:
 		await _kamera()
 		_ende()
 		return
-	for szene in ["camping", "garten", "bergtal"]:
+	for szene in ["camping", "garten", "ferienpark", "bergtal"]:
 		await _szene(szene)
+	await _stufe2()
 	# Testlauf und Prüfstand
 	main.weather = "snow"
 	main.wetter.snow_cm = 40.0
 	s._lage()
-	s._process(0.02)
+	for i in range(20):                           # die Flocken entstehen in Stücken
+		s._process(0.02)
 	ok("vorher an, Flocken da", s._an and s._fl != null and s._fl.visible and main.snow.material_override == s._alt_mat)
 	main.set_process(false)                       # sonst arbeitet der Testlauf wirklich
 	for o in [["Testlauf", main.testrun], ["Prüfstand", main.pruef]]:
@@ -181,6 +183,19 @@ func _szene(szene: String) -> void:
 			if Vector2(w.x, w.z).length() < 45.0:
 				n_haus += 1
 				ok("bergtal: Hüttenboden ohne Schnee", s.tiefe(w.x, w.z) == 0.0)
+	if szene == "ferienpark":
+		ok("ferienpark: begehbare Häuser gefunden (%d)" % s._innenraeume.size(), s._innenraeume.size() >= 2 and s._tueren.size() == s._innenraeume.size())
+		for i in range(s._innenraeume.size()):
+			var rm: Array = s._innenraeume[i]
+			var tu: Array = s._tueren[i]
+			s._hohl = [rm]                                       # (sonst nur im Umkreis von 60 m)
+			var drin: float = s.tiefe(rm[0].x, rm[0].y)
+			var vorn := 0.0
+			for m in [0.3, 0.8, 1.4]:
+				var q: Vector2 = tu[0] + (tu[1] as Vector2) * float(m)
+				vorn = maxf(vorn, s.tiefe(q.x, q.y))
+			ok("ferienpark: Haus %d innen 0, vor der Tür geräumt (%.3f)" % [i, vorn], drin == 0.0 and vorn <= 0.0301)
+		s._hohl_nah()
 	if szene != "camping":
 		ok("%s: Haus gefunden" % szene, n_haus > 0)
 
@@ -274,3 +289,147 @@ func _kamera() -> void:
 				ok("Gegenprobe: die alten Flocken sind im Kamerabild", f.y > 20)
 	paused = false
 	Engine.time_scale = 1.0
+
+
+# ---- Stufe 2 ---------------------------------------------------------------------------------------------------------------
+func _karte_da() -> void:
+	for i in range(300):
+		await _warten(0.1)
+		if s._da and i > 3 and s._key != "":
+			return
+
+
+func _schichten() -> int:
+	var n := 0
+	for g in main.scene_parent.find_children("*", "GeometryInstance3D", true, false):
+		if (g as GeometryInstance3D).material_overlay != null and s.dinge != null and s.dinge._unser(g):
+			n += 1
+		if s._blume_mat != null and (g as GeometryInstance3D).material_override == s._blume_mat:
+			n += 1
+	return n
+
+
+func _stufe2() -> void:
+	main.set_scene("camping")
+	main.weather = "clear"
+	main.wetter.snow_cm = 25.0
+	main.wind = 8.0
+	main.set_hour(13.0)
+	main._sun_cache = [-1.0, Vector2.ZERO]
+	await _karte_da()
+	# Glitzern, Schneefegen
+	s._lage()
+	ok("Glitzern bei Sonne (%.2f)" % s._glitzern(), s._glitzern() > 0.5)
+	ok("kein Schneefegen bei 8 km/h", s.fegen == 0.0)
+	main.wind = 45.0
+	s._lage()
+	ok("Schneefegen bei 45 km/h, auch ohne Schneefall (%.2f)" % s.fegen, s.fegen > 0.8)
+	main.weather = "snow"
+	ok("kein Glitzern bei Schneefall", s._glitzern() == 0.0)
+	main.weather = "clear"
+	main.set_hour(23.0)
+	main._sun_cache = [-1.0, Vector2.ZERO]
+	ok("kein Glitzern in der Nacht", s._glitzern() == 0.0)
+	main.set_hour(13.0)
+	main._sun_cache = [-1.0, Vector2.ZERO]
+	main.wind = 8.0
+	s._lage()
+	# Spuren: Tritt, Reifen, zuschneien
+	s.set_process(false)
+	s._spuren_tick()
+	s._abdruecke.clear()
+	s._spur_bild()
+	var z: Vector3 = s._zentrum()
+	var q := Vector3(z.x + 3.0, 0.0, z.z + 4.0)
+	q.y = main.ground_y(q.x, q.z)
+	s.tritt(q, 0.4, false)
+	ok("Tritt drückt den Schnee ein (%.2f)" % s.gespurt(q.x, q.z), s.gespurt(q.x, q.z) > 0.9)
+	var n0: int = s._abdruecke.size()
+	for i in range(8):
+		var p := Vector3(z.x - 3.0 + i * 0.5, 0.0, z.z - 4.0)
+		p.y = main.ground_y(p.x, p.z)
+		s._rillen("test", p, 0.78, 0.1)
+	ok("ein Auto zieht zwei Rillen", s._abdruecke.size() == n0 + 14 and s.gespurt(z.x - 1.0, z.z - 4.78) > 0.8 and s.gespurt(z.x - 1.0, z.z - 3.22) > 0.8
+			and s.gespurt(z.x - 1.0, z.z - 4.0) < 0.05)
+	s._fuell += 50.0
+	ok("nach etwas Neuschnee halb gefüllt (%.2f)" % s.gespurt(q.x, q.z), s.gespurt(q.x, q.z) > 0.35 and s.gespurt(q.x, q.z) < 0.65)
+	s._fuell += 60.0
+	for i in range(20):
+		s._spuren_tick()
+	ok("dann ganz zu und vergessen", s.gespurt(q.x, q.z) == 0.0 and s._abdruecke.is_empty())
+	s._fuell += 190.0                                      # die Uhr läuft im Kreis: nichts darf wieder auftauchen
+	ok("und bleibt zu", s.gespurt(q.x, q.z) == 0.0)
+	s.set_process(true)
+	# der Mover räumt um sich nur wenig und lässt Rillen zurück
+	main.mover_on = true
+	for i in range(40):
+		main.mw["drive"] = {"l": 1.0, "r": 0.95}
+		main.mw_t = main.now()
+		await _warten(0.1)
+	main.mw["drive"] = {"l": 0.0, "r": 0.0}
+	var weg: float = main.rig.global_position.distance_to(Vector3(0.0, main.rig.global_position.y, 0.0))
+	ok("Mover gefahren (%.1f m), Rillen (%d)" % [weg, s._abdruecke.size()], weg > 1.0 and s._abdruecke.size() >= 4)
+	ok("beim Fahren kleiner freier Kreis (%.2f)" % s._kopf_r.x, s._kopf_r.x < 0.8)
+	main.mover_on = false
+	# Regler Schneehöhe
+	var letzte := -1.0
+	var steigt := true
+	for cm in [0.0, 5.0, 12.0, 30.0, 60.0]:
+		main.wetter.snow_cm = cm
+		s._lage()
+		var t: float = s.tiefe(-15.9, -20.2)
+		steigt = steigt and t >= letzte and t <= 0.4501
+		letzte = t
+	ok("Regler 0 bis 60 cm: an der Hecke nie weniger, höchstens 45 cm (%.2f)" % letzte, steigt)
+	# Winter aus und wieder ein
+	for i in range(100):
+		await _warten(0.1)
+		if s.dinge == null or s.dinge.fertig():
+			break
+	ok("Schichten angelegt (%d)" % _schichten(), _schichten() > 5)
+	main.wetter.snow_cm = 0.0
+	main.jahreszeiten.set_mode("sommer")
+	main.jahreszeiten.snow_mode = "off"
+	main._update_sky()
+	main.wetter._snow(0.0)
+	s._lage()
+	ok("Sommer: alles weg (%d Schichten, %.2f)" % [_schichten(), s.offen], not s._an and _schichten() == 0 and s.tiefe(-15.9, -20.2) == 0.0)
+	_winter()
+	main.wetter._snow(0.0)
+	s._lage()
+	await _karte_da()
+	ok("wieder Winter: alles da", s._an and s._da and s._aussen.visible)
+	# Szenenwechsel mitten im Gehen
+	main.explore.frei_erkunden()
+	await _warten(0.5)
+	if main.explore.person_on():
+		main.explore.person.test_walk(Vector2(1, 0), 3.0, true)
+		await _warten(0.8)
+	main.set_scene("garten")
+	await _karte_da()
+	ok("Szenenwechsel im Gehen: neue Karte (%s)" % s.info(), s._an and s._da and s._key.begins_with("garten"))
+	main.explore.set_on(false)
+	# leichte Fassung
+	main.set_grafik_mode("lite")
+	main.weather = "snow"
+	s._lage()
+	await _karte_da()
+	for i in range(20):
+		s._flocken(0.02)
+	ok("leicht: kleines Netz, kleine Karte", bool(s.info()["leicht"]) and s._innen == null and s._k.size() == 64 * 64 * 4 and s._spur.get_width() == 256)
+	ok("leicht: 900 Flocken", s._fl != null and (s._fl.mesh as ArrayMesh).surface_get_array_len(0) == 900 * 4)
+	ok("leicht: kein Glitzern", s._glitzern() == 0.0)
+	z = s._zentrum()
+	q = Vector3(z.x + 2.0, main.ground_y(z.x + 2.0, z.z), z.z)
+	s._dazu([Vector2(q.x, q.z), 0.0, 0, 0.12, Vector2(q.x, q.z), s._fuell])
+	var rand := 0.0
+	for y in range(0, 256):
+		for x in range(0, 256):
+			rand = maxf(rand, s._spur.get_pixel(x, y).g)
+	ok("leicht: Spur ohne Rand", s.gespurt(q.x, q.z) > 0.5 and rand == 0.0)
+	main.set_grafik_mode("normal")
+	main.weather = "clear"
+	s._lage()
+	main.set_scene("camping")
+	await _karte_da()
+	ok("zurück auf normal", not bool(s.info()["leicht"]) and s._innen != null and s._da)
