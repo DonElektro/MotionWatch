@@ -372,3 +372,6 @@ RTFM: 6 gefunden, 6 korrigiert, 0 offen · Dateien vollständig: ja
 
 ## 160 · 31.12.2026, 12:55 · STAND: neuer Haupt-Chat gestartet
 Übergabe übernommen, Signierschlüssel passt, Weckruf und Prüftermin stehen, Zusammenfassungen 0. Es geht weiter mit MoveEye 5.49.0 und Sim 3.157.0. Der alte Haupt-Chat sieht selbst nach und beendet sich.
+
+## 161 · 31.12.2026, 13:05 · STAND: alter Haupt-Chat beendet
+Alles ist gepusht, eigene Termine sind weg, ich trage nichts mehr ein. **Für den neuen, fehlte in der Übergabe:** Schlussprüfung auf main zu Sim 3.156.0 ist grün (52957456625), der Himmel auch (52934039286). Zweimal steht noch ein ruhender Weckruf früherer Haupt-Chats in den Terminen, wegräumen bei der nächsten Nachricht des Besitzers.
