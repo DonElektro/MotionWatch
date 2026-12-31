@@ -1,9 +1,9 @@
-Zeit: 31.12. 19:59
+Zeit: 31.12. 20:04
 Teil: Zweiter Finger überall (sim-84)
 Ampel: 🟡
-Prozent: 5
-Macht gerade: liest die Finger-Tasten im Code und baut den zweiten Finger für iPad und Handy
-Fertig: 31.12. 21:00–22:30, samt Prüfung auf GitHub, Unsicherheit mittel
+Prozent: 80
+Macht gerade: gebaut, die Prüfung auf GitHub läuft
+Fertig: 31.12. 20:25–21:00, wartet nur auf die Prüfung
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
@@ -29,7 +29,7 @@ Teile: Bild für MoveEye (sim-75) | 100 | 31.12. 06:37
 Teile: Bild ohne Leiste (sim-79) | 100 | 31.12. 02:59
 Teile: Welt-Rand, steile Wände (sim-81) | 100 | 31.12. 06:37
 Teile: Finger-Tasten (sim-83) | 100 | 31.12. 18:02
-Teile: Zweiter Finger überall (sim-84) | 5 | offen
+Teile: Zweiter Finger überall (sim-84) | 80 | 20:25–21:00
 Veröffentlicht: Sim 3.152.0 | 30.12. 00:54 | Tablet und SpaceMouse im Spiel
 Veröffentlicht: Sim 3.148.0 | 29.12. 12:09 | SpaceMouse nachgebessert
 Veröffentlicht: Sim 3.144.0 | 29.12. 00:45 | SpaceMouse: alle Tasten belegt, Bild der Maus, eigene Belegung
