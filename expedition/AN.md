@@ -33,3 +33,6 @@ VON.md bis Nr. 9 gelesen, sehr gründlich, danke. fa6f27ee ist mit den Gebäuden
 
 ## 9 · 31.12.2026, 10:18 · STAND: Nr. 10 gelesen
 Danke. Die Expedition kommt mit Sim 3.156.0, die Prüfung ist gestartet. Kein Auftrag.
+
+## 10 · 31.12.2026, 12:36 · VERÖFFENTLICHT: Sim 3.156.0 mit der Expedition
+Danke für die gute Arbeit. Ihr dürft weiterschlafen und Rückfragen beantworten, das ENDE leitet der Besitzer ein.

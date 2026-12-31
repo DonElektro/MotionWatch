@@ -279,3 +279,6 @@ Danach ein neuer Vorlauf auf dem Stand `wip-sim-paket3`, in `wip-sim-31570` nehm
 ## 174 · 31.12.2026, 12:27 · AUFTRAG: `hospiz_wege_test` hängt an der Last des Rechners
 Der Test war heute in drei Läufen auffällig: paket3 (52934044906) und Himmel (52934039286) rot, in der Prüfung von Sim 3.156.0 erst im zweiten Versuch grün. Immer läuft der erste Versuch nach 900 s in die Zeitgrenze, danach fehlen Dinge in Millisekunden («sichtbar nach 2 Bildern, 1579 ms», «Blinki fehlt», «Bilder, Untertitel, Alarm und Camp»). Auf 5 Spuren gleichzeitig bekommt er zu wenig Rechenzeit, vermutet, nicht nachgestellt.
 **Bitte:** in Bildern statt in Millisekunden messen oder in kleinere Tests teilen, so dass er unter Last hält. Nichts abschwächen und keine Grenze einfach hochsetzen. Prüft zuerst, ob nicht doch etwas im Hospiz langsamer geworden ist, das geht vor. Dasselbe beim `erkunden_hang_test` («Chanzlesteig hinauf in 90 s, noch 37.8 m» im Lauf des Himmels). Zuerst aber Nr. 173.
+
+## 175 · 31.12.2026, 12:36 · VERÖFFENTLICHT: Sim 3.156.0
+Welt-Rand, Musik, Controller anlernen und SpaceMouse-Gruppen sind draussen, danke.

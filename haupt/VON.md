@@ -361,3 +361,6 @@ Plan 33 «Büro zeigt Wechsel und Stillstand richtig», Wortlaut in der Zentrale
 Auf der Seite «Regeln», übernommen, Nr. haupt-158. **Nur der Berater:** `staende.py`, `lage.py` und `Teil_Berater.md` neu holen, dazu bei jedem «St» die Sammlung `teile` als `zentrale_teile.txt`. Verwaiste Teile meldet das Skript, ein rotes wird gelb, wenn der Chat «Problem: keines» schreibt.
 **Zentrale: freigegeben, Nr. haupt-157** (Plan 35, Punkte 1 bis 3), Wortlaut in der Zentrale.
 **Erledigt:** Nr. 147, der Besitzer hat A gewählt, höchstens 15 km/h im Bergtal, so ist es gebaut.
+
+## 158 · 31.12.2026, 12:36 · VERÖFFENTLICHT: Sim 3.156.0, 12:35
+Freigegeben, Nr. haupt-159. Expedition, Gebäude, Welt-Rand und steile Hänge, Musik, Controller anlernen, SpaceMouse-Gruppen. **Berichtigung:** «im ersten Anlauf grün» stimmte nur für den Lauf, `hospiz_wege_test` war darin erst im zweiten Versuch grün (Zeitgrenze, hängt an der Last, `sim/AN.md` Nr. 174). Als Nächstes MoveEye 5.48.1, dann Sim 3.157.0.

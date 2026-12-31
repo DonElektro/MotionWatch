@@ -1,22 +1,22 @@
-Zeit: 31.12. 12:12
-Teil: Sim 3.156.0 und MoveEye 5.48.1
+Zeit: 31.12. 12:36
+Teil: MoveEye 5.48.1 und Sim 3.157.0
 Ampel: 🟡
-Prozent: 85
-Macht gerade: veröffentlicht Sim 3.156.0, MoveEye 5.48.1 ist in der Prüfung
-Fertig: Sim 3.156.0 31.12. 11:30–14:00, MoveEye 5.48.1 31.12. 13:00–17:00, hängt an der Schlange auf GitHub
+Prozent: 75
+Macht gerade: Sim 3.156.0 ist veröffentlicht, MoveEye 5.48.1 ist in der Prüfung, Sim 3.157.0 wird zusammengestellt
+Fertig: MoveEye 5.48.1 31.12. 15:00–18:00, Sim 3.157.0 31.12. 16:00–20:00, hängt an GitHub
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: MoveEye: Kopf bleibt nach ganz kurzer Sichtung manchmal weggedreht, Korrektur ist gebaut und kommt als 5.48.1
 Modell: Opus 5.6
 Modus: Auto
-Danach: Sim 3.157.0 mit Robi, Wanderwagen, Besuchern, Dreibein, Maschinen und Himmel, dann MoveEye mit den Menüs als Seiten
+Danach: MoveEye mit den Menüs als Seiten, dann Kanex
 Zusammengefasst: 1
 Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und haupt-132 bis haupt-140 ohne haupt-139, dazu haupt-141 bis haupt-150 haupt-152 bis haupt-155, haupt-158 und haupt-159
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
 Teile: Sim 3.155.0 samt Radio | 100 | 31.12. 10:09
 Teile: Sim 3.157.0, Robi, Wanderwagen, Besucher, Maschinen, Himmel | 70 | 31.12. 14:00–18:00
 Teile: MoveEye 5.48.1, Controller auf der Live-Seite, Kopf | 85 | 31.12. 13:00–17:00
-Teile: Sim 3.156.0, Expedition, Gebäude, Musik, Controller | 98 | wartet auf die Freigabe
+Teile: Sim 3.156.0, Expedition, Gebäude, Musik, Controller | 100 | 31.12. 12:35
 Teile: Büro stimmt sofort (haupt-154, haupt-155) | 100 | 31.12. 10:26
 Teile: Berater führt Teile nach (haupt-158) | 100 | 31.12. 11:34
 Teile: Prüfskript des Beraters | 100 | 31.12. 06:06
@@ -45,6 +45,7 @@ Teile: Kapitel 8 | 100 | 30.12. 03:08
 Teile: Robi-Chat einrichten | 100 | 30.12. 00:30
 Teile: Sim 3.152.0 Tablet | 100 | 29.12. 23:54
 Teile: Sim 3.151.0 Menüs als Seiten | 100 | 29.12. 22:49
+Veröffentlicht: Sim 3.156.0 | 31.12. 12:35 | Expedition im Bergtal, schönere Gebäude, steile Hänge, Musik wählen, Controller anlernen
 Veröffentlicht: Sim 3.155.0 | 31.12. 10:09 | Roboter-Labor 2 mit Auto-Power, Startbild «Zwei Welten», Labor-Menü als Seiten
 Veröffentlicht: Radiofenster | 31.12. 10:09 | zeigt alle Chats, höchstens 3 Kacheln, die übrigen in einer Zeile
 Veröffentlicht: MoveEye 5.47.0 | 31.12. 00:40 | Live-Seite mit Simulator, einfach und gross, zwei Sticks, «Einstellen» und «Mehr»
@@ -68,6 +69,11 @@ Veröffentlicht: MoveEye 5.43.0 | 28.12. 19:04 | neues Spiel Spurlos in der Spie
 Veröffentlicht: MoveEye 5.42.1 | 28.12. 00:25 | drei kleine Fehler: Karte, Tagebuch, Glut
 Veröffentlicht: Sim 3.143.0 | 28.12. 16:45 | Knopf «Tests erlaubt», drei Testrechner
 Veröffentlicht: Gehäuse 6.3.7 | 14.12. 14:50 | Hinweis zum Servo-Typ
+Test: Expedition, sechs Aufträge | wenn du magst | Schritte in expedition/VON.md Nr. 9, 5 Min.
+Test: Neue Gebäude ansehen | wenn du magst | Schritte in haeuser/VON.md Nr. 14, 3 Min.
+Test: Steile Hänge und Ende der Welt | wenn du magst | Schritte in sim/VON.md Nr. 183, 5 Min.
+Test: Musik wählen | wenn du magst | Schritte in sim/VON.md Nr. 184, 3 Min.
+Test: Controller anlernen mit dem Kanex | wenn du magst | Schritte in sim/VON.md Nr. 186, 3 Min.
 Test: Roboter-Labor 2 mit Auto-Power | wenn du magst | Schritte in sim/VON.md Nr. 171, 5 Min.
 Test: Startbild «Zwei Welten» | wenn du magst | Schritte in sim/VON.md Nr. 177, 2 Min.
 Test: Radio mit allen Chats | wenn du magst | Radio öffnen, unten bei den Ständen nachsehen, 1 Min.

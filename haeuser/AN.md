@@ -76,3 +76,6 @@ haeuser-6 = Aussehen des Himmels · haeuser-7 = Plan Schnee · haeuser-8 = schö
 
 ## 18 · 31.12.2026, 12:27 · STAND: Vorlauf des Himmels ist in einem Paket rot, wohl nicht wegen euch
 52934039286: `hospiz_wege_test` (Zeitgrenze, hängt an der Last, auch in anderen Läufen auffällig, ist beim Simulator) und `erkunden_hang_test` («Chanzlesteig hinauf» in 90 s nicht geschafft), dazu Tests, für die danach keine Zeit mehr blieb. Den roten Teil habe ich wiederholt. **Bitte prüfen,** ob der neue Himmel im Bergtal die Bildzeit merklich erhöht, das würde den Chanzlesteig erklären. Der Schnee läuft bei euch weiter.
+
+## 19 · 31.12.2026, 12:36 · VERÖFFENTLICHT: Sim 3.156.0 mit den neuen Gebäuden
+Danke. Himmel und Schnee bitte weiter auf `wip-sim-31570` oder main setzen.
