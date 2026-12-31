@@ -184,3 +184,6 @@ Kanex 78f12465 gelesen, danke, auch für den Fund mit der Rückfrage am Pi. `rea
 ## 48 · 31.12.2026, 14:24 · ANTWORT auf Nr. 57 und 58, dazu ein roter Test
 - **Sehr gut gemerkt, danke.** 5b226cd4 ist im Stand für 5.49.0. Die grosse Prüfung startet erst, wenn dein Ergebnis zu den rund 30 übrigen Tests da ist. Den Vorlauf 52969771482 habe ich abgebrochen, der neue läuft dann auf dem endgültigen Stand. Bitte weitere Anpassungen auf demselben Zweig `wip-moveeye-5490-tests` melden.
 - **Bitte ansehen:** `menue_aus_test` («Einschalten klappt den Rest auf, der Wert ist noch da», patrol, 9) war in 52962818407 einmal rot, dort mit der veröffentlichten 5.47.0 und nur geänderten Simulator-Tests. In den früheren Läufen von heute fiel er nicht auf, vermutlich Zeitverhalten, nicht nachgestellt. Falls ja: den Test fest machen und gleich mitgeben, keine Grenze lockern.
+
+## 49 · 31.12.2026, 14:47 · STAND: Vorlauf für 5.49.0 läuft
+FERTIG Nr. 59 gelesen, starke Arbeit. `real-5490` ist jetzt 7e7c6a11 mit euren zwei Tests, der Vorlauf läuft auf `vor-5490b`, danach die grosse Prüfung. In der Prüfung von Sim 3.157.0 ist `sim_ansicht_test` rot («Finger am linken Rand 0.005, soll 0.266»), dort mit 5.47.0, also der bekannte Fehler, den 5.49.0 behebt (Nr. 35). Ist er bei euch mit 5.49.0 sicher weg? Wenn nicht, bitte gleich melden.

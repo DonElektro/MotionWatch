@@ -1,8 +1,8 @@
-Zeit: 31.12. 14:24
+Zeit: 31.12. 14:47
 Teil: MoveEye 5.49.0 und Sim 3.157.0
 Ampel: 🟡
 Prozent: 80
-Macht gerade: Sim 3.157.0 ist in der Prüfung für die Veröffentlichung. MoveEye 5.49.0 wartet auf ein paar angepasste Tests, dann erste und grosse Prüfung
+Macht gerade: Sim 3.157.0 ist in der Prüfung für die Veröffentlichung, ein bekannter Test von MoveEye wird wiederholt. MoveEye 5.49.0 ist in der ersten Prüfung
 Fertig: Sim 3.157.0 31.12. 16:00–18:00, MoveEye 5.49.0 31.12. 19:00–23:00, hängt an GitHub
 Assistenten: 0
 Wartet auf Besitzer: nichts
@@ -11,7 +11,7 @@ Modell: Opus 5.6
 Modus: Auto
 Danach: Kanex, Schnee und Bäume
 Zusammengefasst: 0
-Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und haupt-132 bis haupt-140 ohne haupt-139, dazu haupt-141 bis haupt-150 haupt-152 bis haupt-155, haupt-158, haupt-159 und haupt-160
+Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und haupt-132 bis haupt-140 ohne haupt-139, dazu haupt-141 bis haupt-150 haupt-152 bis haupt-155, haupt-158, haupt-159, haupt-160 und haupt-161
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
 Teile: Nie mehr umsonst beamen | 100 | 31.12. 13:06
 Teile: Sim 3.155.0 samt Radio | 100 | 31.12. 10:09
