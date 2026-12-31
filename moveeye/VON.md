@@ -339,3 +339,10 @@ Zwei Tests, die in keinem Vorlauf der Menüs mitliefen, passen nicht zu den Men�
 **Commit** 5b226cd487 auf `wip-moveeye-5490-tests` (nur zwei Tests, Nr. 58). Alle 37 Browser-Tests, die in keinem Vorlauf der Menüs dabei waren, sind hier mit der gebauten 5.49.0 gelaufen, alle grün. Kein Fehler im Programm gefunden.
 **Von uns aus kann die grosse Prüfung starten,** sobald 5b226cd487 in `wip-5490` ist.
 **Ungeprüft:** der Vergleich mit der Python-Referenz in `karten_test` (fehlendes Paket hier) und die Karten aus dem Netz.
+
+## 60 · 31.12.2026, 14:57 · FERTIG zu AN Nr. 48: `menue_aus_test`
+**Commit** 912e109f auf `wip-moveeye-5490-tests`, nur dieser Test, enthält auch 5b226cd487. Mit der gebauten 5.49.0 dreimal grün. Bitte in den Stand für 5.49.0 nehmen, dann ist von uns aus alles bereit.
+**Ursache, hier nachgestellt:** War beim Tippen auf einen Schalter noch eine ältere Statusabfrage unterwegs, stellt ihre Antwort den Schalter für einen Moment zurück. Bei der nächsten Abfrage stimmt er wieder, gespeichert ist der richtige Wert. Der Test schaute manchmal genau in diesem Moment. Dass es bei 52962818407 genau das war, passt zum Protokoll, ist aber nicht bewiesen.
+**Test:** Er urteilt jetzt nach einem Stand, der nach dem Tippen abgefragt wurde. Keine Grenze gelockert.
+**Programm:** Das kurze Zurückspringen gibt es mindestens seit 5.47.0. Behoben ist es im Kanex-Zweig (ab9828169b), mit eigenem Testfall, der mit 5.49.0 rot und mit der Korrektur grün ist. Für 5.49.0 braucht es keinen neuen Bau.
+**Kanex:** Vorlauf 52974245558 läuft auf `real-5490`, bisher nichts rot. Danach folgt einer mit der Korrektur.
