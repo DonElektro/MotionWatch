@@ -136,6 +136,9 @@ def ablauf(br, base, bilder):
     ok(bis(lambda: pg.wait_for_timeout(300) or f() == {"25"}, 10), f"Simulator zeichnet 25, beim Spielen: {f()}")
     t0, n = time.time(), len(FRAGEN); pg.wait_for_timeout(3000); fps = (len(FRAGEN) - n) / (time.time() - t0); print("        gemessen hier: %.1f Bilder/s" % fps); ok(fps > 12, "spürbar mehr als 10")
     pg.click("#sv-quit"); ok(bis(lambda: pg.wait_for_timeout(300) or f() == {"10"}, 10), "danach wieder 10")
+    # 31.12.2026: ✕ gleich nach dem Start, bevor die Seite die laufende Geschichte bemerkt hat (sie fragt alle 4 s): das grosse Bild kam zurück
+    pg.wait_for_timeout(4500); SPIEL["laeuft"] = False; pg.wait_for_timeout(8500); pg.click("#sv-play"); pg.click("[data-story=grossvater]"); pg.wait_for_timeout(300); pg.click("#sv-quit")
+    pg.wait_for_timeout(9000); ok(SPIEL["laeuft"] and pg.is_visible("#sv-wide") and not pg.is_visible("#sv-quit"), "✕ gleich nach dem Start: es bleibt bei der Ansicht, auch wenn die Geschichte dann läuft")
 
     def alt(r):                                     # ein älterer Simulator sagt nichts über seine Bilder pro Sekunde
         a = r.fetch(); d = a.json(); ((d.get("state") or d).get("sim") or {}).update(view_fps=0); r.fulfill(response=a, json=d)
