@@ -74,7 +74,7 @@ LS_CSS = r"""<style id="ls-css">
 #ls .ls-k{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel);color:var(--txt)}
 #ls .ls-b{display:flex;align-items:center;padding:0 2px 0 12px;height:44px}
 #ls .ls-l{flex:1;font:700 13px/1 system-ui,sans-serif;letter-spacing:.04em;white-space:nowrap}#ls .ls-l i{font-style:normal;color:var(--grn)}
-#ls button:not(#_){flex:none;width:44px;height:44px;min-width:0;min-height:44px;margin:0;padding:0;border:0;border-radius:10px;background:none;box-shadow:none;color:var(--acc);font:400 20px/44px system-ui,sans-serif;cursor:pointer}
+#ls button:not(#_){flex:none;width:44px;height:44px;min-width:0;min-height:44px;margin:0;padding:0;border:0;border-radius:10px;background:none;box-shadow:none;color:var(--txt)!important;font:400 20px/44px system-ui,sans-serif;cursor:pointer}
 #ls a{display:flex;align-items:center;justify-content:center;position:relative;min-height:120px;background:#000;color:#aab4c0;text-decoration:none;cursor:pointer}
 #ls img{display:block;width:100%;height:auto;max-height:calc(100vh - var(--ls-top,64px) - 90px);object-fit:contain;pointer-events:none}#ls[data-m=ecke] img{max-height:42vh}
 #ls a::after{content:none;padding:12px;font-size:14px;text-align:center}
