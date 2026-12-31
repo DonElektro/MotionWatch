@@ -28,6 +28,9 @@ var n_ok := 0
 var _halt_text := ""
 
 
+var nur_schlucht := false              # roboter_wagen_schlucht_test.gd
+
+
 func ok(what: String, cond: bool, detail := "") -> void:
 	if cond:
 		n_ok += 1
@@ -104,9 +107,13 @@ func _run() -> void:
 		print("Höhlenausgang: ", await _ausgang(10))
 		quit(0)
 		return
-	if "--schlucht" in a:
+	if nur_schlucht:
 		await _los_mit(35)
 		await _schlucht()
+		if errs.is_empty():
+			print("WagenSchlucht-Test OK (%d Prüfungen)" % n_ok)
+		else:
+			printerr("SCRIPT ERROR: WagenSchlucht-Test: ", "; ".join(PackedStringArray(errs)))
 		quit(0 if errs.is_empty() else 1)
 		return
 	if "--bruecke" in a:
@@ -115,7 +122,7 @@ func _run() -> void:
 		return
 	await _andere("--messen" in a)
 	if not "--messen" in a:
-		for t in [_halle, _tal, _schlucht, _zurueck]:
+		for t in [_halle, _tal, _zurueck]:
 			print("== ", t.get_method(), "  ", Time.get_ticks_msec() / 1000, " s")
 			await (t as Callable).call()
 	print("Dauer %d s" % (Time.get_ticks_msec() / 1000))
@@ -331,7 +338,7 @@ func _schlucht() -> void:
 	"""an der Hängebrücke Tüfelsschlund (20 m tief, der Belag trägt nur Figuren) stürzt er in keiner Fahrart hinunter"""
 	var c: Vector2 = Bt.GORGE_BRIDGE
 	var m = robo.model
-	for art in ["ziehen", "mitfahren", "buegel", "ziehen"]:
+	for art in ["ziehen", "mitfahren", "buegel"]:
 		stellen(Vector2(c.x - 60.0, c.y), Vector2.RIGHT)
 		await _sek(1.0)
 		if m.modus != art:

@@ -284,7 +284,7 @@
   "roboter_autopower_test": 240, "roboter_fahrzeug_koennen_test": 180, "roboter_segment_koennen_test": 280, "roboter_sechs_klettern_test": 400,
   "roboter_menue_test": 240, "padview_bild_test": 60, "view_fps_test": 40, "roboter_pro_test": 260, "erkunden_touren_test": 520, "erkunden_touren_fern_test": 480, "erkunden_hang_test": 200, "erkunden_rand_test": 120, "pad_lernen_test": 60, "hospiz_wege_test": 1000, "roboter_pro_strecken_test": 900,
   "roboter_ring_oeffnen_test": 119,
-  "roboter_robi_aufstehen_test": 120, "roboter_robi_hoehle_test": 120, "roboter_robi_kunst_test": 30, "roboter_robi_labor_test": 390, "roboter_robi_labor_flott_test": 570, "roboter_robi_labor_kunst_test": 330, "roboter_robi_rennen_test": 150, "roboter_robi_sprung_test": 145, "roboter_robi_test": 260, "roboter_robi_zieher_test": 400, "roboter_wagen_fahren_test": 135, "roboter_wagen_aufbau_test": 275, "roboter_wagen_labor_test": 185, "roboter_wagen_hoehle_test": 700,
+  "roboter_robi_aufstehen_test": 120, "roboter_robi_hoehle_test": 120, "roboter_robi_kunst_test": 30, "roboter_robi_labor_test": 390, "roboter_robi_labor_flott_test": 570, "roboter_robi_labor_kunst_test": 330, "roboter_robi_rennen_test": 150, "roboter_robi_sprung_test": 145, "roboter_robi_test": 260, "roboter_robi_zieher_test": 400, "roboter_wagen_fahren_test": 135, "roboter_wagen_aufbau_test": 275, "roboter_wagen_labor_test": 185, "roboter_wagen_hoehle_test": 600, "roboter_wagen_schlucht_test": 380,
   "roboter_steuerung_test": 185,
   "roboter_test": 743,
   "roboter_web_test": 26,
