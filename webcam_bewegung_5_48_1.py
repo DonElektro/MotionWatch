@@ -24,7 +24,7 @@ Features
     all settings, snapshot, CPU graph and event log  ->  http://<pi-ip>:5000/
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
   * 5.48.1: Der Kopf kommt nach dem Folgen immer an seinen Platz zurück, auch wenn jemand nur ganz kurz im Bild war (gemeldet
-    vom Test «Heute Nacht bewachen»)
+    vom Test «Heute Nacht bewachen»). Live-Seite: ✕ gleich nach dem Start einer Geschichte gilt, das grosse Bild bleibt zu
   * 5.48.0: Live-Seite: «Spielen» zeigt alle Spiele und Geschichten des Simulators, das Bild wird gross, Controller am Handy,
     Tablet oder direkt am Pi. Zeitstrahl in «Über MoveEye», Funktionsliste und Homepage nachgeführt (freigegeben, Nr. moveeye-7,
     moveeye-10, moveeye-11, moveeye-12)
@@ -340,7 +340,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_5_48_1.zip"
-ZD_SHA256 = "cdd2ad4170e0af70301fc5f90353290514b6d8aacf7baca05b3648e9365646c8"
+ZD_SHA256 = "fab902f827db3c2fc600151aa6d5f43f424d65048a47a415b5830a7b40867d4b"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 

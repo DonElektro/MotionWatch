@@ -657,7 +657,7 @@ Features
   * 2.95.37: 3D simulator 3D-3.33 (new sky with clouds, stars and moon, four graphics levels, lightning, realistic
     infrared night picture - persons near the camera are now seen at night).
   * 5.48.1: Der Kopf kommt nach dem Folgen immer an seinen Platz zurück, auch wenn jemand nur ganz kurz im Bild war (gemeldet
-    vom Test «Heute Nacht bewachen»)
+    vom Test «Heute Nacht bewachen»). Live-Seite: ✕ gleich nach dem Start einer Geschichte gilt, das grosse Bild bleibt zu
   * 5.48.0: Live-Seite: «Spielen» zeigt alle Spiele und Geschichten des Simulators, das Bild wird gross, Controller am Handy,
     Tablet oder direkt am Pi. Zeitstrahl in «Über MoveEye», Funktionsliste und Homepage nachgeführt (freigegeben, Nr. moveeye-7,
     moveeye-10, moveeye-11, moveeye-12)
