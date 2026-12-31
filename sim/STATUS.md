@@ -1,9 +1,9 @@
-Zeit: 31.12. 06:40
+Zeit: 31.12. 06:52
 Teil: Maschinen (sim-74)
 Ampel: 🟡
-Prozent: 5
-Macht gerade: Welt-Rand, steile Wände und SpaceMouse fertig; Balkenmäher begonnen, Prüfungen Musik und Controller laufen
-Fertig: 11:00–14:00, Unsicherheit gross, danach Bilder für den Besitzer
+Prozent: 45
+Macht gerade: 16 Geräte und Maschinen sind gebaut, als Nächstes in die Orte stellen; Prüfungen Musik und Controller laufen
+Fertig: 09:00–11:00, danach Bilder für den Besitzer
 Assistenten: 0
 Wartet auf Besitzer: Bilder der neuen Besucher und des Dreibeins im Simulator-Chat ansehen, 3 Min. (hält nur sim-77 und sim-72 auf)
 Problem: keines
@@ -21,7 +21,7 @@ Teile: Startbildschirm (sim-70) | 100 | 31.12. 00:15
 Teile: Labor-Menü (sim-69) | 100 | 31.12. 00:15
 Teile: Controller anlernen (sim-71) | 90 | 08:00–11:00
 Teile: Dreibein (sim-72) | 80 | wartet auf Bilder
-Teile: Maschinen (sim-74) | 5 | 11:00–14:00
+Teile: Maschinen (sim-74) | 45 | 09:00–11:00
 Teile: SpaceMouse-Gruppen (sim-76) | 100 | 31.12. 06:37
 Teile: Figuren für Besucher (sim-77) | 80 | wartet auf Bilder
 Teile: Musik und Radio (sim-78) | 90 | 07:30–10:00
