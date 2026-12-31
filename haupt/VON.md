@@ -405,3 +405,6 @@ Nr. haupt-163 übernommen, Nr. 165 und Nr. 167 sind erledigt (moveeye-16, sim-84
 
 ## 170 · 31.12.2026, 22:30 · VERÖFFENTLICHT: Sim 3.158.0
 Freigegeben, Nr. haupt-164. Neuer Schnee, Finger-Tasten mit «Tablet», zweiter Finger auf iPad und Handy. Die Prüfung genau dieses Stands war im ersten Anlauf ganz grün. Dem Besitzer gesagt: Der Schnee liegt bei der Rechenzeit über unserer Grenze, auf echten Geräten ist nichts ausprobiert. **Als Nächstes** der Auftrag an den Pi für den Kanex-Test.
+
+## 171 · 31.12.2026, 22:57 · STAND: Auftrag an den Pi ist verschickt
+Freigegeben, Nr. haupt-164. Der Pi stellt die Entwickler-Kopie auf die Testversion 5.50.0 mit der Controller-Steuerung, sonst nichts. Er sieht höchstens alle 15 Min. nach neuen Aufträgen, dazu muss er eingeschaltet und im Netz sein. **So testest du danach:** 1. Warten, bis hier «FERTIG» vom Pi gemeldet ist. 2. Am Pi: Einstellungen, System & Updates, Entwickler-Kopie, «Auf Testversion wechseln», innert 10 Min. «läuft gut» bestätigen. 3. Schritte in `moveeye/VON.md` Nr. 63, iPhone 3 Min., Pi 5 Min. 4. «Zurück zu normal».

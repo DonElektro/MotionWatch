@@ -1,9 +1,9 @@
-Zeit: 31.12. 22:30
+Zeit: 31.12. 22:57
 Teil: Auftrag an den Pi, Kanex-Test
 Ampel: 🟡
-Prozent: 80
-Macht gerade: Sim 3.158.0 ist veröffentlicht. Der Auftrag an den Pi für den Kanex-Test ist in der kurzen Prüfung
-Fertig: Auftrag an den Pi 31.12. 22:50–23:20
+Prozent: 90
+Macht gerade: Der Auftrag an den Pi für den Kanex-Test ist verschickt, wartet auf den Bericht vom Pi
+Fertig: sobald der Pi eingeschaltet ist, dann rund 30 Min.
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
