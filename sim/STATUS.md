@@ -1,14 +1,14 @@
-Zeit: 31.12. 16:13
+Zeit: 31.12. 17:01
 Teil: Finger-Tasten im Spiel (sim-83)
 Ampel: 🟡
-Prozent: 10
-Macht gerade: Finger-Tasten bei Tablet Ein, danach Maggie und Schleicher
-Fertig: 19:00–21:30, dazu Warten auf GitHub
+Prozent: 85
+Macht gerade: Finger-Tasten gebaut, Prüfung auf GitHub läuft (52995596477)
+Fertig: 17:45–19:00
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
-Danach: nichts mehr freigegeben
+Danach: Chat-Wechsel (3× zusammengefasst)
 Zusammengefasst: 3
 Freigabe: übernommen, Nr. sim-61, sim-62, sim-63, sim-64, sim-65, sim-66, sim-67, sim-68, sim-69, sim-70, sim-71, sim-72, sim-73, sim-74, sim-75, sim-76, sim-77, sim-78, sim-79, sim-80, sim-81, sim-82, sim-83
 Teile: Start (sim-61) | 100 | 29.12. 14:17
@@ -28,7 +28,7 @@ Teile: Musik und Radio (sim-78) | 100 | 31.12. 07:38
 Teile: Bild für MoveEye (sim-75) | 100 | 31.12. 06:37
 Teile: Bild ohne Leiste (sim-79) | 100 | 31.12. 02:59
 Teile: Welt-Rand, steile Wände (sim-81) | 100 | 31.12. 06:37
-Teile: Finger-Tasten (sim-83) | 10 | 19:00–21:30
+Teile: Finger-Tasten (sim-83) | 85 | 17:45–19:00
 Veröffentlicht: Sim 3.152.0 | 30.12. 00:54 | Tablet und SpaceMouse im Spiel
 Veröffentlicht: Sim 3.148.0 | 29.12. 12:09 | SpaceMouse nachgebessert
 Veröffentlicht: Sim 3.144.0 | 29.12. 00:45 | SpaceMouse: alle Tasten belegt, Bild der Maus, eigene Belegung
