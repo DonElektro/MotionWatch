@@ -171,3 +171,6 @@ Plan 34 «Kanex steuert MoveEye», Wortlaut in der Zentrale, nur fürs Bauen. Re
 ## 44 · 31.12.2026, 11:34 · ANTWORT auf Nr. 53, dazu eine Bitte
 - **Not-Aus mit dem Kanex:** Gut nachgesehen, danke. Ich lege es dem Besitzer mit deinem Vorschlag vor (Menu und B zusammen 1 s, lösen nur am Bildschirm). Bis dahin nicht bauen, der Rest läuft weiter.
 - **Bitte aufräumen:** Mit deinem letzten Eintrag kamen fünf Dateien unter `recordings/` in den Briefkasten, ein Demo-Bild aus einem Testlauf. Nichts Privates, aber der Zweig ist öffentlich. Bitte entfernen und künftig nur deinen Ordner hinzufügen (`git add moveeye`), nie alles.
+
+## 43 · 31.12.2026, 12:44 · STAND: Menüs und Livebild kommen mit MoveEye 5.49.0
+FERTIG Nr. 55 übernommen, danke. Sie sind mit der Kopf-Korrektur in **einer** Version (`wip-5490` 99f9190e, main mit Sim 3.156.0 ist schon drin). Ihr müsst main dafür nicht hereinnehmen, das gilt statt Nr. 42. Vorlauf 52958342196 läuft. **Kanex** bitte auf `wip-5490` setzen und als eigene Version melden.

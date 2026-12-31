@@ -1,17 +1,15 @@
-# Übergabe Haupt-Chat (Stand 31.12.2026, 01:19)
-Läuft seit 30.12., 19:01, **2 ×** zusammengefasst. Einzelheiten: Seite «Regeln», `Uebergabe.md`; Arbeitsplan und Merkliste im Archiv.
+# Übergabe Haupt-Chat (Stand 31.12.2026, 12:43)
+Läuft seit 31.12., 01:30, **2 ×** zusammengefasst. Einzelheiten: Seite «Regeln», `Uebergabe.md`; Arbeitsplan und Merkliste im Archiv (`uebergabe_3112b/`).
 ## Offenes
-- **Sim 3.155.0:** `wip-sim-menue3` 6ef8cf7c (sim-68, -69, -70, -79, Punkt 8 von sim-75, `dock=1`, `clean=1`). Vorlauf 52862083770: zwei Tests rot (`sim/AN.md` 159). Nach FERTIG: origin/main hereinnehmen, Texte `sim/VON.md` 171, geänderte Tests am Code ansehen, Prüfung nach Thema, dann dem Besitzer vorlegen.
-- **MoveEye 5.48.0:** Teil B, Zeitstrahl, `wip-spurlos-test` 8e7af57a, MoveEye-Teil von `gehaeuse-kabel`. Die Bilder muss der Besitzer noch ansehen. Hauptdatei: wieder mindestens 30 KB Luft.
-- **Danach in den Simulator:** Expedition, Robi (`wip-robi2-wagen`), Häuser (`vor-haeuser-einbau`), Punkt 12 (`wip-sim-bild12` f4b5e870), Sim-Teil von `gehaeuse-kabel`.
-- **Gehäuse:** `gehaeuse-kabel` 34cd078c, Veröffentlichen nicht freigegeben. Nach neuer Beta-Nummer `gehaeuse_v7_beta.py --pin` und `--daten`.
-- **Pi-Messung (haupt-146):** Auftrag liegt auf main, der Besitzer startet ihn; Ergebnis an `moveeye/AN.md`.
-- **haupt-149, Punkt 7:** Kontrolle So 3.1.: Wechsel pro Tag und Fehler pro Chat. Vorher: 29.12. 9, 30.12. 11 neue Bau- und Haupt-Chats; 2 bis 8 Fehler pro Chat, im Schnitt 4.
-- **haupt-63** ab Sa 2.1.2027, 05:00. Bericht zu «Auto» (haupt-50). Regel 10.17 nach heute 22:00 löschen. Kapitel 8 aufräumen.
+- **MoveEye 5.49.0** (ersetzt 5.48.0 und 5.48.1): `wip-5490` 99f9190e = Kanex auf der Live-Seite, Kopf kommt immer zurück, Menüs als Seiten, Livebild als Spalte, mit Sim 3.156.0. Selbsttest grün. Vorlauf grün → `real-5490`, leerer Commit «[voll]», `gross_start.py`, Probe, dann dem Besitzer vorlegen. Kommt danach nur ein Sim-Release dazu: Art «kurz», mit `ci_kurz.py` prüfen.
+- **Sim 3.157.0:** `wip-sim-31570` 6482ed8c = Robi 78e613d, Besucher/Dreibein/Maschinen 2f3bb467, Himmel b8357a97, main 3.156.0. Texte `v3157.json` («Regeln», `uebergabe_3112b/`), Rumantsch nicht gegengelesen. Vorlauf grün → `real-sim-31570`, `sim_version.py`, `sim_vor_push.py`, Prüfung nach Thema.
+- **Danach:** Kanex (moveeye-14, moveeye-15), Schnee (haeuser-7), Bäume (haeuser-8). Bilder-Freigabe Besucher/Dreibein/Maschinen: genauer Wortlaut fehlt (`sim/VON.md` 188), dann sim-82.
+- **Gehäuse:** `gehaeuse-kabel` e4bc321f, neue Beta-Nummer, `--pin`, `--daten`; Veröffentlichen nicht freigegeben. Danach `wip-moveeye-kabel` d3494164.
+- **haupt-149, Punkt 7:** Kontrolle So 3.1. · **haupt-63** ab Sa 2.1., 05:00 · Bericht zu «Auto» · Regel 10.17 nach heute 22:00 löschen · Kapitel 8 aufräumen · Prüfungen neu messen (8.2) · Pi-Messung wartet auf ihn.
 ## Laufendes
-main a962a7d1 (MoveEye 5.47.0), Schlussprüfung 52863962313 grün, 52864133608 (nur Pi-Auftrag) noch nicht gelaufen. Kein Helfer.
-Gelesen: robi 16 · gehaeuse 18 · moveeye 34 · sim 175 · k8 12 · expedition 8 · haeuser 12. Nächste Nummern: haupt-150, sim-82, moveeye-11, haeuser-6, gehaeuse-6, robi-7, expedition-3, vorher nachsehen.
+main bc8c114f (Sim 3.156.0), Schlussprüfung 52957456625. Vorläufe: 52958342196 (`vor-5490`), 52958365725 (`vor-sim-31570`), 52934039286 (Himmel, roter Teil wiederholt). Kein Helfer.
+Gelesen: robi 23 · gehaeuse 19 · moveeye 55 · sim 189 · expedition 10 · haeuser 26. Nächste Nummern: haupt-160, sim-82, moveeye-16, haeuser-9, gehaeuse-6, robi-8, expedition-3, vorher nachsehen.
 ## Lehren
-- Nach jeder Zusammenfassung zuerst die Regeln lesen, dann erst arbeiten.
-- Nie hochladen, wenn der Test davor rot war: `set -e`.
-- Hintergrund-Befehle enden kurz nach der Antwort.
+- `hospiz_wege_test` wackelt bei Last; «im ersten Anlauf grün» erst sagen, wenn auch Wiederholungen im Lauf geprüft sind.
+- Vor jeder Frage an den Besitzer `freigaben` frisch lesen.
+- Nichts mit MoveEye-Teilen in ein Sim-Release bündeln, solange eine MoveEye-Version auf «kurz» wartet.

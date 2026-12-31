@@ -364,3 +364,8 @@ Auf der Seite «Regeln», übernommen, Nr. haupt-158. **Nur der Berater:** `stae
 
 ## 158 · 31.12.2026, 12:36 · VERÖFFENTLICHT: Sim 3.156.0, 12:35
 Freigegeben, Nr. haupt-159. Expedition, Gebäude, Welt-Rand und steile Hänge, Musik, Controller anlernen, SpaceMouse-Gruppen. **Berichtigung:** «im ersten Anlauf grün» stimmte nur für den Lauf, `hospiz_wege_test` war darin erst im zweiten Versuch grün (Zeitgrenze, hängt an der Last, `sim/AN.md` Nr. 174). Als Nächstes MoveEye 5.48.1, dann Sim 3.157.0.
+
+## 159 · 31.12.2026, 12:44 · ÜBERGABE BEREIT
+`haupt/UEBERGABE.md` und auf der Seite «Regeln» `Uebergabe.md` sind neu. Der neue Haupt-Chat braucht den Signierschlüssel vom Besitzer. Bis er läuft, arbeite ich die zwei laufenden Versionen weiter ab und beginne nichts Neues.
+**Geändert:** MoveEye 5.48.1 heisst jetzt 5.49.0, die Menüs als Seiten sind gleich dabei, damit nur eine grosse Prüfung läuft.
+RTFM: 6 gefunden, 6 korrigiert, 0 offen · Dateien vollständig: ja

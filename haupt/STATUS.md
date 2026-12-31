@@ -1,21 +1,21 @@
-Zeit: 31.12. 12:36
-Teil: MoveEye 5.48.1 und Sim 3.157.0
+Zeit: 31.12. 12:44
+Teil: MoveEye 5.49.0 und Sim 3.157.0
 Ampel: 🟡
 Prozent: 75
-Macht gerade: Sim 3.156.0 ist veröffentlicht, MoveEye 5.48.1 ist in der Prüfung, Sim 3.157.0 wird zusammengestellt
-Fertig: MoveEye 5.48.1 31.12. 15:00–18:00, Sim 3.157.0 31.12. 16:00–20:00, hängt an GitHub
+Macht gerade: Übergabe an den neuen Haupt-Chat ist bereit. MoveEye 5.49.0 und Sim 3.157.0 sind in der ersten Prüfung
+Fertig: MoveEye 5.49.0 31.12. 17:00–21:00, Sim 3.157.0 31.12. 16:00–20:00, hängt an GitHub
 Assistenten: 0
-Wartet auf Besitzer: nichts
-Problem: MoveEye: Kopf bleibt nach ganz kurzer Sichtung manchmal weggedreht, Korrektur ist gebaut und kommt als 5.48.1
+Wartet auf Besitzer: Chat wechseln
+Problem: MoveEye: Kopf bleibt nach ganz kurzer Sichtung manchmal weggedreht, Korrektur ist gebaut und kommt als 5.49.0
 Modell: Opus 5.6
 Modus: Auto
-Danach: MoveEye mit den Menüs als Seiten, dann Kanex
-Zusammengefasst: 1
+Danach: Kanex, Schnee und Bäume
+Zusammengefasst: 2
 Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und haupt-132 bis haupt-140 ohne haupt-139, dazu haupt-141 bis haupt-150 haupt-152 bis haupt-155, haupt-158 und haupt-159
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
 Teile: Sim 3.155.0 samt Radio | 100 | 31.12. 10:09
 Teile: Sim 3.157.0, Robi, Wanderwagen, Besucher, Maschinen, Himmel | 70 | 31.12. 14:00–18:00
-Teile: MoveEye 5.48.1, Controller auf der Live-Seite, Kopf | 85 | 31.12. 13:00–17:00
+Teile: MoveEye 5.49.0, Kanex auf der Live-Seite, Kopf, Menüs als Seiten | 60 | 31.12. 17:00–21:00
 Teile: Sim 3.156.0, Expedition, Gebäude, Musik, Controller | 100 | 31.12. 12:35
 Teile: Büro stimmt sofort (haupt-154, haupt-155) | 100 | 31.12. 10:26
 Teile: Berater führt Teile nach (haupt-158) | 100 | 31.12. 11:34
