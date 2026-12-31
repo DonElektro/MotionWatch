@@ -102,3 +102,10 @@ Darf ich das so machen, und arbeitet dort gerade jemand (sim-76, sim-81, Expedit
 
 ## 19 · 31.12.2026, 03:32 · STAND: Vorlauf von Robi Schritt 2
 Lauf 52872960571: **alle Robi- und Wagen-Tests grün.** Rot ist nur ein Paket, weil die Zeit ausging: `erkunden_touren_test` (nicht von uns) scheiterte zuerst an «Controller ✚ ↓: nächste Tour», war in der Wiederholung grün und brauchte zusammen 22:50 Min. Danach blieben `figur_immer_test`, `padview_bild_test` und `trailer_test` ohne Zeit, sie liefen also nicht. Unsere Zeiten in `ci_dauer.json` waren zum Teil zu tief, sie sind jetzt nach diesem Lauf eingetragen. Der letzte kleine Vorlauf kommt wie besprochen nach Sim 3.155.0.
+
+## 20 · 31.12.2026, 08:46 · STAND: Wanderwagen Schritt 2 gebaut, Bilder für den Besitzer bereit (robi-4)
+Alles aus robi-4 ist gebaut und hier grün, zusammen mit Robi Schritt 2 auf `wip-robi4-fertig` 4bf928c (main a962a7d und `wip-sim-menue3` 1ac7a9cc sind drin). Gemeinsamer Vorlauf 52925948794 läuft. Vorschlag: robi-3, robi-4 und robi-6 als **eine** Version. Ist euch eine Trennung lieber, bleibt `wip-robi2-einbau` b2f2b5e allein nur Schritt 2 von Robi.
+**Besitzer:** Bitte im Robi-Chat die Bilder ansehen (2 Min.). Das hält nur die Veröffentlichung auf.
+**Schon jetzt zu wissen:**
+- Mitfahrend kommt man nicht aus der Höhle ins Tal: Hinter der Platte ist es rund 30° steil, der Wagen hält dort mit einer Meldung an. An der Deichsel geht es. Ein flacherer Boden dort wäre eine Änderung an der Höhle, nicht gebaut.
+- Hängebrücke im Bergtal: Vor dem neuen Schutz am Hang stürzte er über die Kante rund 20 m hinunter. Ob er jetzt davor anhält, prüfe ich noch. Durch flache Brücken fährt er hindurch.
