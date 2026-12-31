@@ -5,6 +5,7 @@ extends SceneTree
 ##   2. Mitfahren: Lasten im Stand = Rechnung, Tempo 5 / 15 / 25 km/h, Bremsweg, rückwärts, Loslassen
 ##   3. Kurven bei 5 / 15 / 25 km/h aus voller Fahrt ohne Kippen, links / rechts / Schlangenlinie; Gegenprobe ohne Kurvenbremse kippt er
 ##   4. Steigung hinauf und hinunter mit Laden, voller Akku, echte Rampe 11°, Querhang, Kies, Schnee
+##      Hangschutz und Bremse am Klapprad: steil hinunter im Schritttempo und anhalten, hält vor zu schräg / zu steil, rückwärts weg; Gegenproben
 ##   5. Impuls: ohne Boden bleibt nur das Gewicht (und beim Bügel die gemessene Kraft); Bügel: Kräfte gegengleich
 ##   6. Zugbügel: Gehen, Joggen, Inlineskates; Kurve, Hang, Loslassen
 ##   7. Bild: Füsse auf den Rasten, Hände am Griff, Beine nicht im Deckel, Rad nicht in der Wanne; Grösse 2 ×, 60 Schritte / s
@@ -122,7 +123,7 @@ func _run() -> void:
 	PhysicsServer3D.space_set_param(root.get_world_3d().space, PhysicsServer3D.SPACE_PARAM_SOLVER_ITERATIONS, WG.LOESER)
 	rng.seed = saat
 	boden("gras")
-	for e in [["modi", _modi], ["fahren", _fahren], ["kurven", _kurven], ["hang", _hang], ["impuls", _impuls], ["buegel", _buegel], ["bild", _bild]]:
+	for e in [["modi", _modi], ["fahren", _fahren], ["kurven", _kurven], ["hang", _hang], ["schutz", _schutz], ["impuls", _impuls], ["buegel", _buegel], ["bild", _bild]]:
 		if nur == "" or nur == e[0]:
 			print("== ", e[0], "  ", Time.get_ticks_msec() / 1000, " s")
 			await (e[1] as Callable).call()
@@ -382,6 +383,82 @@ func _hang() -> void:
 	ok("18° hinauf: zu steil zum Mitfahren (Klapprad hebt ab), gemeldet oder gekippt, nie schöngerechnet", m.gekippt or m.modus_info()["zu_steil"], "gekippt %s" % m.gekippt)
 	boden("gras")
 	welt.free()
+
+
+func gelaende(h: Callable) -> void:
+	"""Wiese mit der Höhe h(x, z), Raster 1 m wie im Bergtal"""
+	if platte != null:
+		platte.free()
+	platte = StaticBody3D.new()
+	platte.collision_layer = 1
+	platte.set_meta("boden", "gras")
+	var sh := HeightMapShape3D.new()
+	sh.map_width = 81
+	sh.map_depth = 81
+	var d := PackedFloat32Array()
+	for j in 81:
+		for i in 81:
+			d.append(h.call(float(i - 40), float(j - 40)))
+	sh.map_data = d
+	var cs := CollisionShape3D.new()
+	cs.shape = sh
+	platte.add_child(cs)
+	root.add_child(platte)
+
+
+func _schutz() -> void:
+	# standing still in the middle of a steep slope: only with the brake on the front wheel
+	var rutscht := []
+	for mit in [true, false]:
+		boden("gras", -24.0)
+		await neu("mitfahren")
+		m.fahrt.vorne_bremse = mit
+		m.fahrt.hangschutz = mit
+		m.tempo_grenze = 4.0
+		await fahr(3.0, 1.0)
+		var x0: float = m.com().x
+		await fahr(5.0, 0.0, 0.0, 1.0)
+		rutscht.append([m.com().x - x0, absf(m.tempo), m.gekippt])
+	ok("24° hinunter, Bremse ganz gezogen: steht nach %.1f m; ohne die Bremse am Klapprad rutscht er %.1f m" % [rutscht[0][0], rutscht[1][0]],
+			rutscht[0][0] < 2.0 and rutscht[0][1] < 0.03 and not rutscht[0][2] and (rutscht[1][0] > 2.0 * rutscht[0][0] + 0.5 or rutscht[1][2]), "%s" % [rutscht])
+	var steil := func(x: float, _z: float) -> float: return -tan(deg_to_rad(24.0)) * clampf(x - 10.0, 0.0, 8.0)
+	gelaende(steil)
+	await neu("mitfahren", {"xf": Transform3D(Basis(), Vector3(-5, 0, 0))})
+	var v_kante := 0.0
+	var v_hang := 0.0
+	for i in 500:
+		await fahr(0.05, 1.0)
+		if absf(m.com().x - 10.0) < 0.2:
+			v_kante = maxf(v_kante, kmh())
+		if m.com().x > 11.5 and m.com().x < 16.5:
+			v_hang = maxf(v_hang, kmh())
+		if m.com().x > 22.0:
+			break
+	ok("mit 15 km/h auf eine Kante zu, dahinter 8 m weit 24° hinunter: an der Kante %.1f, am Hang höchstens %.1f km/h, unten ohne Kippen" % [v_kante, v_hang],
+			m.com().x > 22.0 and not m.gekippt and v_kante < 7.0 and v_hang < 6.5 and v_hang > 1.0)
+	# places where he would tip over: [name, reason, ground]
+	for e in [["quer 22°", "quer", func(x: float, z: float) -> float: return -tan(deg_to_rad(22.0)) * smoothstep(9.0, 14.0, x) * z],
+			["45° hinunter", "runter", func(x: float, _z: float) -> float: return -clampf(x - 10.0, 0.0, 6.0)],
+			["25° hinauf", "hinauf", func(x: float, _z: float) -> float: return tan(deg_to_rad(25.0)) * clampf(x - 10.0, 0.0, 8.0)]]:
+		gelaende(e[2])
+		await neu("mitfahren", {"xf": Transform3D(Basis(), Vector3(-5, 0, 0))})
+		await fahr(12.0, 1.0)
+		var h: String = m.modus_info()["hang_halt"]
+		var p0: Vector3 = m.com()
+		await fahr(4.0, 1.0)
+		var ruhig: float = m.com().distance_to(p0)
+		var gk: bool = m.gekippt
+		await fahr(4.0, -1.0)
+		ok("%s voraus: hält bei x = %.1f m an («%s»), steht (%.1f mm), rückwärts fährt er weg" % [e[0], p0.x, h, ruhig * 1000.0],
+				not gk and h == e[1] and p0.x > 6.0 and p0.x < 13.0 and ruhig < 0.01 and not m.gekippt and m.com().x < p0.x - 1.5)
+		await neu("mitfahren", {"xf": Transform3D(Basis(), Vector3(-5, 0, 0))})
+		m.fahrt.hangschutz = false
+		var v_max := 0.0
+		for i in 280:
+			await fahr(0.05, 1.0)
+			v_max = maxf(v_max, kmh())
+		ok("… Gegenprobe ohne Hangschutz: %s" % ("er kippt um" if m.gekippt else "er schiesst mit %.0f km/h hinunter" % v_max), m.gekippt or e[1] == "runter" and v_max > 20.0, "x = %.1f m" % m.com().x)
+	boden("gras")
 
 
 func _impuls() -> void:

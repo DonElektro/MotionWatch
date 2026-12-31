@@ -10,7 +10,8 @@ extends SceneTree
 ##   4. zurück ins Labor und wieder hinaus: Zelt eingepackt, nichts klemmt
 ##   cd simulator3d && HOME=<test-home> <godot> --headless --fixed-fps 60 --path . -s "$PWD/../werkzeuge/roboter_wagen_hoehle_test.gd" -- --no-update --no-tour
 ##   Schalter: --messen (nur Zahlen für ANDERE) · --bruecke (nur Bericht: was auf den Brücken passiert) ·
-##     --hang (nur Bericht: 40 Fahrten geradeaus im Tal)
+##     --hang (nur Bericht: 40 Fahrten geradeaus im Tal, Weg und Ausgang) · --ausgang (nur Bericht: 10-mal mitfahrend aus der Höhle; --spur = mit
+##     allen Werten) · --saat 7
 ## Ende: «WagenHöhle-Test OK» oder «SCRIPT ERROR: WagenHöhle-Test: …» (Exit-Code 0 / 1).
 
 const Bt = preload("res://scripts/bergtal.gd")
@@ -24,6 +25,7 @@ var b
 var robo
 var errs := []
 var n_ok := 0
+var _halt_text := ""
 
 
 func ok(what: String, cond: bool, detail := "") -> void:
@@ -192,7 +194,15 @@ func _halle() -> void:
 	hl.control({"do": "fahren", "v": 0.0, "r": 0.0})
 	ok("in der Halle: er fährt", m.tempo * 3.6 > 4.0 and not m.gekippt, "%.1f km/h" % (m.tempo * 3.6))
 	await warten(func(): return absf(m.tempo) < 0.03 and hl.platte_offen(), 60.0)
-	# (right behind the plate the ground falls by 30° for 3 m: riding, only the two rear wheels brake there - he slides and tips over)
+	# (right behind the plate the ground falls by 30° and then lies across: riding he would tip over there, so he stops at the top)
+	var z := await _ausgang(2)
+	ok("mitfahrend hinaus: er kippt nicht, sondern hält am Ausgang an und sagt warum", int(z.get("hält an", 0)) == 2 and _halt_text.contains("er hält an"), "%s, %s" % [z, _halt_text])
+	var x0: float = hl.lokal(m.com()).x
+	hl.control({"do": "fahren", "v": -0.6, "r": 0.0})
+	await _sek(3.0)
+	hl.control({"do": "fahren", "v": 0.0, "r": 0.0})
+	ok("… und rückwärts kommt er wieder weg", hl.lokal(m.com()).x > x0 + 1.0 and not m.gekippt, "%.1f m" % (hl.lokal(m.com()).x - x0))
+	await warten(func(): return absf(m.tempo) < 0.03 and hl.platte_offen(), 60.0)
 	ok("Umbau zur Deichsel", tu("fahrart", "ziehen") and await umgebaut("ziehen"))
 	ok("hinaus durch den Gang", await _hinaus(), "%s, gekippt %s" % [hl.lokal(m.com()), m.gekippt])
 
@@ -485,6 +495,7 @@ func _ausgang(n: int) -> Dictionary:
 				aus = "hält an"
 				break
 		var grund := text()
+		_halt_text = grund
 		hl.control({"do": "fahren", "v": 0.0, "r": 0.0})
 		await _sek(4.0)                                    # … and stops there without tipping over
 		if robo.model.gekippt:
