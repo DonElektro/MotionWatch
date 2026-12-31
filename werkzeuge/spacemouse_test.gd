@@ -375,7 +375,13 @@ func _geschichten() -> void:
 	await wait(1.5)
 	await druck(14)
 	ok("Grossvater: 3 = X (Aktion)", await bis(func(): return main.padmap.raw_btn("x", G), 1.0))
+	kit.eingabe_geraet = "pad"
+	ok("Grossvater: die Hinweise nennen die Tasten der Maus (%s, %s)" % [kit.taste_text("aktion"), kit.taste_text("sprung")], kit.taste_text("aktion") == "3" and kit.taste_text("sprung") == "4"
+			and kit.hud._hilfe_text() == T.t(sm.spiel.hilfe("kit")))
+	load("res://scripts/pads.gd").maus_vorn = false
+	ok("Grossvater: mit dem Controller wie bisher (%s, %s)" % [kit.taste_text("aktion"), kit.taste_text("sprung")], kit.taste_text("aktion") in ["X", "□"] and kit.taste_text("sprung") in ["A", "✕"])
 	await wait(0.5)
+	main.sm_bild_alles = true                                    # (vier Tasten → alle → aus)
 	await setz({"b": 1})                                         # (halten, bis es wirkt: feste Zeiten sind unter Last zu kurz)
 	var aus: bool = await bis(func(): return not main.sm_bild_an, 6.0)
 	var hinweis: bool = await bis(func(): return sm._hinweis != null and sm._hinweis.is_visible_in_tree() and (sm._hinweis.get_parent() as CanvasLayer).visible, 1.5)
@@ -434,11 +440,42 @@ func _geschichten() -> void:
 	ok("danach steht das Bild wieder auf seiner alten Ebene", (sm.bild.get_parent() as CanvasLayer).layer == 69 or not sm.bild.visible)
 
 
+func _anzeige() -> void:
+	"""Nr. sim-76: oben in der Mitte steht, was die Kappe bewegt; antippen wechselt wie MENU"""
+	main.sm_ansicht_an = true
+	main.sm_kopf_an = true
+	main.set_mover(true)
+	sm.modus = "ansicht"
+	await wait(0.2)
+	var a = sm.anzeige
+	ok("Anzeige: Ansicht leuchtet, Fahren und Kopf stehen daneben (%s, %s)" % [a.aktiv_jetzt, a.liste()], a.is_visible_in_tree() and a.aktiv_jetzt == "ansicht" and a.liste() == ["fahren", "ansicht", "nur_kopf"])
+	var ev := InputEventMouseButton.new()
+	ev.button_index = MOUSE_BUTTON_LEFT
+	ev.pressed = true
+	a._gui_input(ev)
+	await wait(0.1)
+	ok("Anzeige angetippt: wie MENU, jetzt Fahren", sm.modus == "kopf" and a.aktiv_jetzt == "fahren")
+	a._gui_input(ev)
+	await setz({"b": 1 << 23})
+	await wait(0.1)
+	ok("ALT gehalten: der Kopf leuchtet", a.aktiv_jetzt == "nur_kopf")
+	await setz({"b": 1 << 23, "a": [0, 0, 0, 0, 0, 200]})
+	await setz({})
+	main.padmap.set_menu(true)
+	await wait(0.2)
+	ok("Menü offen: keine Anzeige", not a.visible)
+	main.padmap.set_menu(false)
+	await wait(0.2)
+
+
 func _lenken_teile() -> void:
 	"""Nr. sim-76: beim Laufen lenken, weich bis direkt, bei hohem Tempo weitere Kurven"""
 	var S = SM.Spiel
 	ok("Lenken: in der Totzone nichts, links und rechts gleich", S.lenken(0.05, 2.0, 0.5) == 0.0 and is_equal_approx(S.lenken(0.8, 2.0, 0.5), -S.lenken(-0.8, 2.0, 0.5)))
 	ok("Lenken: direkt dreht stärker als weich", S.lenken(0.6, 2.0, 1.0) > S.lenken(0.6, 2.0, 0.5) and S.lenken(0.6, 2.0, 0.5) > S.lenken(0.6, 2.0, 0.0) and S.lenken(0.6, 2.0, 0.0) > 0.0)
+	var AC = load("res://scripts/actor.gd")
+	ok("Neigung: in die Kurve, höchstens 10°, im Stehen keine", AC.kurve_neigung(5.0, 2.0) > 0.0 and is_equal_approx(AC.kurve_neigung(5.0, 2.0), -AC.kurve_neigung(5.0, -2.0))
+			and AC.kurve_neigung(40.0, 9.0) <= deg_to_rad(10.01) and AC.kurve_neigung(0.2, 9.0) == 0.0)
 	ok("Lenken: je schneller, desto weiter die Kurve", S.lenken(1.0, 10.0, 0.5) < S.lenken(1.0, 2.0, 0.5) * 0.7)
 
 
@@ -468,10 +505,15 @@ func _figur() -> void:
 	await wait(1.0)
 	ok("laufen und drehen: sie läuft weiter (%.2f m) und die Richtung dreht (%.2f)" % [f.figur.pos().distance_to(p1), angle_difference(f.regie.yaw, y0)],
 			f.figur.pos().distance_to(p1) > 0.3 and angle_difference(y0, f.regie.yaw) < -0.3)
+	ok("Anzeige als Figur: Gehen leuchtet", sm.anzeige.is_visible_in_tree() and sm.anzeige.aktiv_jetzt == "gehen")
 	await setz({"a": [0, -300, 0, 0, 0, 0]})
 	await setz({"a": [0, -300, 0, 0, 0, 0], "b": 1 << 12})
+	await setz({"a": [0, -300, 0, 0, 0, 350]})
+	await wait(1.2)
+	ok("rennen und nach rechts drehen: sie neigt sich nach rechts (%.1f°)" % rad_to_deg(f.actor.body_root.rotation.z), f.actor.body_root.rotation.z < -0.01 and f.actor.body_root.rotation.z > -0.18)
 	await setz({"a": [0, -300, 0, 0, 0, 0]})
 	await wait(1.0)
+	ok("geradeaus: wieder aufrecht (%.1f°)" % rad_to_deg(f.actor.body_root.rotation.z), absf(f.actor.body_root.rotation.z) < 0.02)
 	var schnell: float = f.speed_now()
 	ok("1: sie rennt (%.1f m/s)" % schnell, sm.spiel.rennt() and f.run and schnell > 2.2 and sm.spiel.text("1") == T.t("Rennen aus"))
 	await setz({"a": [0, -300, 0, 0, 0, 0], "b": 1 << 12})
@@ -742,11 +784,17 @@ func _belegung_ansicht() -> void:
 		ok("Rundgang: ESC = später", not main.mehr.tour.active)
 	else:
 		ok("Testaufbau: Rundgang läuft", false)
-	ok("Bild der Maus: sichtbar ab Werk", sm.bild.visible)
+	ok("Bild der Maus: sichtbar ab Werk, zuerst nur vier Tasten und die Kappe", sm.bild.visible and sm.bild.klein() and sm.bild.size.y < 0.5 * SM.Bild.GR.y * sm.bild.k)
+	await lang(0)
+	await process_frame
+	ok("MENU lang: alle Tasten", sm.bild.visible and main.sm_bild_alles and not sm.bild.klein() and "sm_bild_alles" in main.KEEP)
 	await lang(0)
 	ok("MENU lang: Bild aus, gemerkt, kein Wechsel", not sm.bild.visible and not main.sm_bild_an and sm.modus == "ansicht" and "sm_bild_an" in main.KEEP)
 	await lang(0)
-	ok("MENU lang: Bild wieder an", sm.bild.visible)
+	ok("MENU lang: Bild wieder an, vier Tasten", sm.bild.visible and sm.bild.klein())
+	var ohne := SM.TASTEN.values().filter(func(n): return SM.Bild.gruppe(n) == "")
+	ok("jede Taste gehört zu einer Gruppe mit Farbe %s" % str(ohne), ohne.is_empty() and SM.Bild.GRUPPEN.keys().all(func(g): return SM.Bild.FARBEN.has(g)))
+	await _anzeige()
 
 
 func _eigene() -> void:
@@ -1287,7 +1335,35 @@ func _bilder_spiel(o: String) -> void:
 	main.explore.set_person(true)
 	await wait(1.0)
 	await _foto(o + "/spiel_figur.png")
+	main.sm_bild_alles = true
+	await _foto(o + "/spiel_figur_alles.png")
+	main.sm_bild_alles = false
+	await setz({"a": [0, -300, 0, 0, 0, 0], "b": 1 << 12})
+	await setz({"a": [0, -300, 0, 0, 0, 320]})
+	RenderingServer.render_loop_enabled = false
+	await wait(1.5)
+	RenderingServer.render_loop_enabled = true
+	for i in range(3):
+		await process_frame
+	root.get_texture().get_image().save_png(o + "/spiel_kurve.png")
+	RenderingServer.render_loop_enabled = false
+	await setz({})
 	main.explore.set_on(false)
+	main.sm_kopf_an = true
+	main.set_mover(true)
+	await _foto(o + "/welt.png")
+	main.gamen.waehlen("gamen")                                 # so spielt der Besitzer
+	main.explore.set_on(true)
+	main.explore.set_person(true)
+	await wait(1.5)
+	await _foto(o + "/gamen_figur.png")
+	main.explore.set_person(false)
+	main.explore.set_on(false)
+	main.gamen.waehlen("testen")
+	main.roboter.open()
+	await wait(1.0)
+	await _foto(o + "/labor.png")
+	main.roboter.close()
 	main.open_map()
 	await wait(0.6)
 	await kappe(0, 200, 0.3)

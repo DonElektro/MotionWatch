@@ -63,6 +63,7 @@ extends Node
 ##   = Welt) | "pause" | "weiter" | "stop" | "reset"}
 
 const Pads = preload("res://scripts/pads.gd")   # die eine Controller-Liste, ohne SpaceMouse
+const SmSpiel = preload("res://scripts/spacemouse_spiel.gd")   # Hinweise mit den Tasten der SpaceMouse (Nr. sim-76)
 const AnimKamera = preload("res://scripts/anim_kamera.gd")
 const T = preload("res://scripts/i18n.gd")
 const UI = preload("res://scripts/ui_style.gd")
@@ -1909,6 +1910,8 @@ func steuerung_text() -> String:
 	"""die Tasten des Geräts, mit dem gerade gespielt wird"""
 	var sp = _spiel()
 	if main.padmap != null and main.padmap.zuletzt_pad():
+		if Pads.maus_vorn:
+			return SmSpiel.hilfe("maggie")
 		return T.t("Controller: linker Stick gehen · rechter Stick umschauen · R2 rennen · Y Kristall · Start Pause")
 	return T.t("W A S D gehen · Shift rennen · Maus ziehen umschauen · K Kristall · Esc Pause") + (sp.hilfe_text() if sp != null else "")
 

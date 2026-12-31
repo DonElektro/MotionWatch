@@ -9355,6 +9355,13 @@
   "it": "Mostrare l’immagine della SpaceMouse",
   "rm": "Mussar il maletg da la SpaceMouse"
  },
+ "Bild der SpaceMouse: alle Tasten": {
+  "en": "Picture of the SpaceMouse: all buttons",
+  "fr": "Image de la SpaceMouse : toutes les touches",
+  "it": "Immagine della SpaceMouse: tutti i tasti",
+  "rm": "Maletg da la SpaceMouse: tut las tastas",
+  "?": "rm: 31.12.2026 (Korrekturlesen)"
+ },
  "Bild in die Welt ziehen – oder anklicken und dann in die Welt klicken. Die Knöpfe weiter unten schicken Besuch, der von selbst daherkommt.": {
   "en": "Drag a picture into the world – or click it and then click into the world. The buttons further down send visitors who come by themselves.",
   "fr": "Glisser une image dans le monde – ou cliquer dessus puis dans le monde. Les boutons plus bas envoient des visites qui arrivent d’elles-mêmes.",
@@ -31178,6 +31185,13 @@
   "fr": "dans l’image",
   "it": "nell’immagine",
   "rm": "en il maletg"
+ },
+ "Im Bild alle Tasten zeigen": {
+  "en": "Show all buttons in the picture",
+  "fr": "Montrer toutes les touches dans l’image",
+  "it": "Mostrare tutti i tasti nell’immagine",
+  "rm": "Mussar tut las tastas en il maletg",
+  "?": "rm: 31.12.2026 (Korrekturlesen)"
  },
  "Im Bild ziehen = Kopf drehen": {
   "en": "Drag in the picture = turn the head",
@@ -53082,6 +53096,27 @@
   "fr": "SpaceMouse: ",
   "it": "SpaceMouse: ",
   "rm": "SpaceMouse: "
+ },
+ "SpaceMouse: schieben gehen, dabei drehen lenkt · im Stehen drehen umschauen · 1 rennen · 2 ducken · 3 Aktion · 4 springen": {
+  "en": "SpaceMouse: push to walk, twist to steer · standing still, twist to look around · 1 run · 2 crouch · 3 action · 4 jump",
+  "fr": "SpaceMouse : pousser pour marcher, tourner pour diriger · à l’arrêt, tourner pour regarder · 1 courir · 2 s’accroupir · 3 action · 4 sauter",
+  "it": "SpaceMouse: spingere per camminare, girare per sterzare · da fermi, girare per guardarsi intorno · 1 correre · 2 accovacciarsi · 3 azione · 4 saltare",
+  "rm": "SpaceMouse: stuschar per ir, volver per manischar · en pe, volver per guardar enturn · 1 currer · 2 sa sbassar · 3 acziun · 4 siglir",
+  "?": "rm: 31.12.2026 (Korrekturlesen)"
+ },
+ "SpaceMouse: schieben gehen, dabei drehen lenkt · im Stehen drehen umschauen · 1 rennen · 2 Kristall · 3 Aktion · ESC Pause": {
+  "en": "SpaceMouse: push to walk, twist to steer · standing still, twist to look around · 1 run · 2 crystal · 3 action · ESC pause",
+  "fr": "SpaceMouse : pousser pour marcher, tourner pour diriger · à l’arrêt, tourner pour regarder · 1 courir · 2 cristal · 3 action · ESC pause",
+  "it": "SpaceMouse: spingere per camminare, girare per sterzare · da fermi, girare per guardarsi intorno · 1 correre · 2 cristallo · 3 azione · ESC pausa",
+  "rm": "SpaceMouse: stuschar per ir, volver per manischar · en pe, volver per guardar enturn · 1 currer · 2 cristal · 3 acziun · ESC pausa",
+  "?": "rm: 31.12.2026 (Korrekturlesen)"
+ },
+ "SpaceMouse: schieben gehen, dabei drehen lenkt · im Stehen drehen umschauen · 1 rennen, lang Foto · 2 ducken, lang Maggie · 3 Aktion · 4 springen / greifen · ESC Pause": {
+  "en": "SpaceMouse: push to walk, twist to steer · standing still, twist to look around · 1 run, long photo · 2 crouch, long Maggie · 3 action · 4 jump / grab · ESC pause",
+  "fr": "SpaceMouse : pousser pour marcher, tourner pour diriger · à l’arrêt, tourner pour regarder · 1 courir, long photo · 2 s’accroupir, long Maggie · 3 action · 4 sauter / saisir · ESC pause",
+  "it": "SpaceMouse: spingere per camminare, girare per sterzare · da fermi, girare per guardarsi intorno · 1 correre, lungo foto · 2 accovacciarsi, lungo Maggie · 3 azione · 4 saltare / afferrare · ESC pausa",
+  "rm": "SpaceMouse: stuschar per ir, volver per manischar · en pe, volver per guardar enturn · 1 currer, lung foto · 2 sa sbassar, lung Maggie · 3 acziun · 4 siglir / tschiffar · ESC pausa",
+  "?": "rm: 31.12.2026 (Korrekturlesen)"
  },
  "Spalt im Boden 1.5 m, Brett mit Seil drüben (s 45)": {
   "en": "",

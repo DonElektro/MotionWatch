@@ -29,6 +29,7 @@ const GUID := "6d0400002bc60000"          # 046d:c62b, wie Godot es in der Kennu
 const TASTEN := {0: "MENU", 1: "FIT", 2: "T", 4: "R", 5: "F", 8: "ROLL", 12: "1", 13: "2", 14: "3", 15: "4", 22: "ESC", 23: "ALT", 24: "SHIFT", 25: "CTRL", 26: "ROT"}
 const Belegung = preload("res://scripts/spacemouse_belegung.gd")
 const Bild = preload("res://scripts/spacemouse_bild.gd")
+const Anzeige = preload("res://scripts/spacemouse_anzeige.gd")
 const Fenster = preload("res://scripts/spacemouse_fenster.gd")
 const Spiel = preload("res://scripts/spacemouse_spiel.gd")
 const LANG_S := 0.5                      # so lange gedrückt = lang
@@ -62,6 +63,7 @@ var sperre := false                      # ROT: Drehen gesperrt
 var labor_ansicht := false               # im Labor mit MENU auf «Ansicht» gestellt
 var bel                                  # spacemouse_belegung.gd
 var bild                                 # spacemouse_bild.gd
+var anzeige                              # spacemouse_anzeige.gd
 var fenster                              # spacemouse_fenster.gd
 var spiel                                # spacemouse_spiel.gd
 var _tipp_t := -100.0
@@ -110,6 +112,15 @@ func _ready() -> void:
 	bild.visible = false
 	bild.add_to_group("ruhe_bleibt")                          # Nr. sim-60: erkunden_ruhe.gd blendete es als Figur alle 0,25 s für ein Bild aus
 	cl.add_child(bild)
+	anzeige = Anzeige.new()
+	anzeige.name = "spacemouse_anzeige"
+	anzeige.sm = self
+	anzeige.visible = false
+	var ca := CanvasLayer.new()
+	ca.layer = 118                                             # über den Geschichten und dem Labor, unter dem Hinweis
+	ca.add_to_group("spiel_bleibt")
+	add_child(ca)
+	ca.add_child(anzeige)
 
 
 # ---- Hilfsprogramm --------------------------------------------------------------------------------------------------------
@@ -427,15 +438,26 @@ func _gehalten(dt: float) -> void:
 		elif uhr() - float(_seit[n]) >= LANG_S:
 			_fertig[n] = true
 			if n == "MENU":
-				main.sm_bild_an = not main.sm_bild_an
-				main._settings_dirty = true
-				zeigen(T.t("Bild der SpaceMouse ein") if main.sm_bild_an else T.t("Bild der SpaceMouse aus"), 2.0)
+				bild_weiter()
 			elif spiel.aktiv() and n == "ROT":
 				spiel.tippe(JOY_BUTTON_LEFT_STICK)              # ROT lang
 			elif spiel.aktiv():
 				spiel.rolle_taste(n, true)
 			elif frei():
 				bel.tun(bel.funktion(belegung(), n + "_lang"))
+
+
+func bild_weiter() -> void:
+	"""MENU lang: das Bild mit vier Tasten, mit allen, aus (Nr. sim-76)"""
+	if not main.sm_bild_an:
+		main.sm_bild_an = true
+		main.sm_bild_alles = false
+	elif not main.sm_bild_alles:
+		main.sm_bild_alles = true
+	else:
+		main.sm_bild_an = false
+	main._settings_dirty = true
+	zeigen(T.t("Bild der SpaceMouse aus") if not main.sm_bild_an else (T.t("Bild der SpaceMouse: alle Tasten") if main.sm_bild_alles else T.t("Bild der SpaceMouse ein")), 2.0)
 
 
 func _stopp() -> void:
@@ -730,6 +752,7 @@ func _process(dt: float) -> void:
 	spiel.tick(minf(dt, 0.1))
 	_wechsel_halten()
 	bild.zeigen_ob(main.sm_bild_an and not spiel.film() and da() and (frei() or spiel.aktiv()))
+	anzeige.auffrischen(not spiel.film() and da() and not fenster.offen())
 	if _hinweis != null and _hinweis.visible:
 		_hinweis.reset_size()                                 # die Höhe steht erst fest, wenn der Text umgebrochen ist
 		if t > _hinweis_bis:
@@ -801,7 +824,7 @@ func zeigen(text: String, s: float) -> void:
 	var b := minf(vw - 24.0, 260.0 if text.length() < 40 else 460.0)
 	_hinweis_l.custom_minimum_size = Vector2(b - 24.0, 0)
 	_hinweis.reset_size()
-	_hinweis.position = Vector2((vw - b) * 0.5, 64.0)
+	_hinweis.position = Vector2((vw - b) * 0.5, maxf(64.0, anzeige.position.y + anzeige.size.y + 8.0 if anzeige.visible else 0.0))
 	_hinweis.visible = true
 	_hinweis_bis = uhr() + s
 

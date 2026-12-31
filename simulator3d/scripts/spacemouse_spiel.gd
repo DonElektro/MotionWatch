@@ -496,6 +496,10 @@ func tick(dt: float) -> void:
 	var s := Vector2(a["rechts"], -a["vor"]).limit_length(1.0)
 	var d := Vector2(-a["links"], -a["auf"]).limit_length(1.0)
 	var ro := rolle()
+	if s != Vector2.ZERO or d != Vector2.ZERO or not sm._seit.is_empty():
+		Pads.maus_vorn = true
+	elif Pads.maus_vorn and _controller():
+		Pads.maus_vorn = false
 	_still = 0.0 if s != Vector2.ZERO and ro != "" else _still + dt
 	if _still > 0.6:                                              # angehalten: das Rennen ist wieder aus
 		_renn = false
@@ -545,6 +549,24 @@ func tick(dt: float) -> void:
 		_achse(ZUG[n], (1.0 if sm.haelt(n) and not sm._fertig.has(n) else 0.0) if ro == "" else (1.0 if ro == "maggie" and n == "4" and _renn else 0.0))
 
 
+func _controller() -> bool:
+	"""bewegt gerade jemand einen richtigen Controller?"""
+	for g in Pads.geraete():
+		if g != GERAET and (range(15).any(func(b): return Input.is_joy_button_pressed(g, b)) or range(6).any(func(x): return absf(Input.get_joy_axis(g, x)) > 0.5)):
+			return true
+	return false
+
+
+static func hilfe(r: String) -> String:
+	"""die Tasten der SpaceMouse als Figur, für die Hilfe in Spielen: frei | kit | maggie"""
+	match r:
+		"kit":
+			return T.t("SpaceMouse: schieben gehen, dabei drehen lenkt · im Stehen drehen umschauen · 1 rennen, lang Foto · 2 ducken, lang Maggie · 3 Aktion · 4 springen / greifen · ESC Pause")
+		"maggie":
+			return T.t("SpaceMouse: schieben gehen, dabei drehen lenkt · im Stehen drehen umschauen · 1 rennen · 2 Kristall · 3 Aktion · ESC Pause")
+	return T.t("SpaceMouse: schieben gehen, dabei drehen lenkt · im Stehen drehen umschauen · 1 rennen · 2 ducken · 3 Aktion · 4 springen")
+
+
 func _da(ja: bool) -> void:
 	an = ja
 	if ja:
@@ -561,6 +583,7 @@ func _da(ja: bool) -> void:
 	for x in _ax.keys():
 		_achse(x, 0.0)
 	Pads.gedacht = -1
+	Pads.maus_vorn = false
 
 
 func _knopf(b: int, ja: bool) -> void:

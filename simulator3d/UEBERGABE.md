@@ -4,6 +4,12 @@ Stand: 30.12.2026 · Version **3.154.0** · MoveEye **5.45.0** · Gehäuse **6.3
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
+## NEU, noch ohne Nummer (wip-sim-gruppen, 31.12.2026; Nr. sim-76): SpaceMouse mit klaren Gruppen
+- Tasten 1 bis 4 nach Gruppen (`spacemouse_belegung.gd STANDARD`, `3_lang` neu), als Figur `spacemouse_spiel.gd rolle()`, `rolle_taste()`. Eigene Belegungen in `sm_tasten` bleiben.
+- Laufen und lenken gleichzeitig: `spacemouse_spiel.gd lenken()`, bei hohem Tempo weitere Kurve, Regler `main.sm_lenken`. Neigung bis 10 Grad: `actor.gd kurve_neigung()`, auch mit dem Controller.
+- `spacemouse_anzeige.gd`: Symbole oben, was die Kappe bewegt. `spacemouse_bild.gd`: Gruppenfarben, kompakt (`klein()`), alles mit `main.sm_bild_alles`; MENU lang = `bild_weiter()`.
+- Hinweise in Spielen: `pads.gd maus_vorn` (zuletzt SpaceMouse), `spacemouse_spiel.gd hilfe()`. Test: `spacemouse_test` (`SM_NUR=figur`, Bilder: `SM_BILDER=<Ordner> SM_NUR=spiel`).
+
 ## NEU, noch ohne Nummer (wip-sim-menue2, 30.12.2026; Nr. sim-69): Labor-Menü als Seiten
 - `roboter_menue.gd` legt fest, was wo liegt. Startseite (Kennung «fahren»): Modell, Gangart / Lenkung / Hilfe-Stufe ▾, Tempo, Stopp, Neu, Power, Auto-Power, darunter Haltung, Bauen, Welt, Messen. Jede Gruppe ist eine eigene Seite, Seltenes unter
   «Mehr». Erklärungen und Tasten stehen hinter ⓘ (`_erklaeren` sammelt lange graue Texte ein), die Suche hinter der Lupe. Unten links nur «Ansicht».

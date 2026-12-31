@@ -9,6 +9,7 @@ const NAMEN := ["3dconnexion", "spacemouse", "space mouse", "spacenavigator", "s
 static var probe = null                   # nur Tests: {Gerät: {"guid", "name"}} statt der angeschlossenen Controller
 
 static var gedacht := -1                  # die SpaceMouse als Controller in Spielen und Menüs (spacemouse_spiel.gd), -1 = nicht da
+static var maus_vorn := false             # zuletzt spielte die SpaceMouse, kein richtiger Controller: Hinweise nennen ihre Tasten (Nr. sim-76)
 
 
 static func alle() -> Array:

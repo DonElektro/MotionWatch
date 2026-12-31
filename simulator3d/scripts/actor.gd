@@ -75,6 +75,8 @@ var gait_amp := 0.0           # persons (3D-3.21): swing of the legs, matched to
 var gait_fs := 0.0            # steps per second
 var want_heading := 0.0       # players: where the stick points (the head turns there first)
 var last_spd := 0.0
+var kurve_lage := 0.0        # rad: eine gesteuerte Figur neigt sich in die Kurve, + = nach links (Nr. sim-76)
+var _kurve_hd := 0.0
 var lean_acc := 0.0           # leaning into a start, back when stopping
 var seed_t := randf() * 10.0  # standing: breathing and shifting the weight, not all in step
 var power := ""               # players: «cloak» / «turbo» for a few seconds (game.gd, 3D-3.21)
@@ -1623,6 +1625,11 @@ func _turn(dt: float, standing: bool) -> void:
 	rotation.y = heading
 
 
+static func kurve_neigung(v: float, dreht: float) -> float:
+	"""rad: so weit neigt man sich beim Laufen in die Kurve (v m/s, dreht rad/s, + = nach links), höchstens 10°"""
+	return clampf(atan(v * dreht / 9.81) * 0.7, -deg_to_rad(10.0), deg_to_rad(10.0)) if v > 0.8 else 0.0
+
+
 func _animate(dt: float, spd: float, now: float) -> void:
 	"""walking, running, crawling, standing about - persons with hips and upper body swinging against each other (3D-2.7),
 	animals with their own ways (hopping, jumping when fleeing, stalking, grazing, sniffing, rooting, sitting up)"""
@@ -1651,6 +1658,9 @@ func _animate(dt: float, spd: float, now: float) -> void:
 		amp = gait_amp
 		lean_acc = lerp(lean_acc, clamp((spd - last_spd) / max(dt, 0.001) * 0.06, -0.15, 0.15), clamp(dt * 5.0, 0.0, 1.0))
 		last_spd = spd
+		var dreht: float = wrapf(heading - _kurve_hd, -PI, PI) / maxf(dt, 0.001)
+		_kurve_hd = heading
+		kurve_lage = lerpf(kurve_lage, kurve_neigung(spd, dreht) if controlled else 0.0, clampf(dt * 5.0, 0.0, 1.0))
 	else:
 		phase += dt * spd * (9.0 if kind in ["cat", "hedgehog", "hare", "marten", "squirrel"] else 6.5) / max(0.5, body_root.scale.y)
 		amp = clamp(spd / 1.2, 0.0, 1.0) * 0.55 * (1.0 + 0.25 * clamp(spd - 1.8, 0.0, 1.0))
@@ -1871,7 +1881,7 @@ func _animate_person(dt: float, spd: float, now: float, sw: float, amp: float, k
 	if sit_k > 0.0:                                                # P10: the hips down on the seat
 		body_root.position.y = lerpf(body_root.position.y, sit_seat + 0.07 - 0.95 * sc, sit_k)
 	body_root.rotation.x = -1.52 * pr
-	body_root.rotation.z = sin(phase) * 0.07 * pr * _crawl_m          # crawling: the body rolls a little from side to side
+	body_root.rotation.z = sin(phase) * 0.07 * pr * _crawl_m + kurve_lage * (1.0 - pr)          # crawling: the body rolls a little from side to side
 	body_root.position.z = 0.95 * pr * sc                              # lying down: the hips stay where the player is
 	body_root.position.x = sin(phase) * 0.025 * clamp(amp / 0.35, 0.0, 1.0) * (1.0 - pr) + still * 0.018 * sin(now * 0.45 + seed_t)
 	if variant == "drunk":                                         # sways and staggers
