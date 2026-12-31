@@ -374,7 +374,7 @@ func auftrag(au: Dictionary) -> void:
 		var wb := _knopf(T.t("Wärmebild"), func(): ex.suche.bild(not ex.suche.bild_an))
 		wb.name = "waermebild"
 		h.add_child(wb)
-	var g := _knopf("↺", func(): ex.zurueck_gut())
+	var g := _knopf("⟲", func(): ex.zurueck_gut())
 	g.name = "gute_stelle"
 	g.tooltip_text = T.t("Zurück an die letzte gute Stelle")
 	h.add_child(g)
