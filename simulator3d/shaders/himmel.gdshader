@@ -180,7 +180,7 @@ void fragment() {
 					continue;
 				}
 				float art = bank > 0.5 ? (k == 1 || k == 3 ? 0.0 : 1.0) : 0.0;
-				vec4 r = reihe(ang, y, tb, gr, art, k == 0 ? menge * 0.8 : menge, float(k), rho, L);
+				vec4 r = reihe(ang, y, tb, gr, art, k == 0 && bank > 0.5 ? menge * 0.8 : menge, float(k), rho, L);
 				float fern = k == 0 ? 0.05 : (k == 1 ? 0.14 : (k == 2 ? 0.32 : 0.58));   // Dunst der Ferne
 				r.rgb = mix(r.rgb, dunstfarbe * r.a, fern);
 				r *= (1.0 - decke) * (k == 0 ? 1.0 - smoothstep(0.68, 0.95, y) : 1.0);

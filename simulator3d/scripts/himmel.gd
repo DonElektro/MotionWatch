@@ -16,7 +16,7 @@ const Wetter = preload("res://scripts/wetter.gd")
 const SCHATTEN_WEIT := 200.0
 # Wetter: [menge, bank, decke, decke_hell, decke_form, fetzen, schleier, tuerme, nebel, kontrast]
 const WETTER := {
-	"clear": [0.5, 0.0, 0.0, 1.0, 0.5, 0.0, 0.0, 0.0, 0.0, 1.0],
+	"clear": [0.56, 0.0, 0.0, 1.0, 0.5, 0.0, 0.0, 0.0, 0.0, 1.0],
 	"cloudy": [0.8, 1.0, 0.0, 1.0, 0.5, 0.0, 0.0, 0.0, 0.0, 1.0],
 	"rain": [0.9, 1.0, 1.0, 0.6, 1.35, 1.0, 1.0, 0.0, 0.0, 0.8],
 	"thunder": [0.9, 1.0, 1.0, 0.5, 1.3, 0.9, 0.7, 1.0, 0.0, 1.0],
@@ -243,7 +243,7 @@ func _werte() -> void:
 	mat.set_shader_parameter("rot", abendrot)
 	mat.set_shader_parameter("leicht", Natur.stufe(main) == 0)
 	# am Tag im Mittel so hell wie der alte Himmel (gemessen mit himmel_bilder.gd --vergleich)
-	var gleich: float = ({"clear": 0.88, "cloudy": 0.92} if Natur.stufe(main) == 0 else {"clear": 0.96}).get(w, 1.0)
+	var gleich: float = ({"clear": 0.82, "cloudy": 0.92} if Natur.stufe(main) == 0 else {"clear": 0.85}).get(w, 1.0)
 	mat.set_shader_parameter("ausgleich", lerpf(1.0, gleich, smoothstep(5.0, 15.0, el)))
 	mat.set_shader_parameter("blau", smoothstep(-13.0, -5.0, el) * (1.0 - smoothstep(-4.0, 0.0, el)) * klar * (1.0 - cl * 0.5))
 	mat.set_shader_parameter("dunst", 0.45 if klar > 0.0 else 0.2)
