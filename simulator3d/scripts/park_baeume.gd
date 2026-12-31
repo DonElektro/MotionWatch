@@ -14,7 +14,8 @@ const Flora = preload("res://scripts/flora.gd")
 const Worlds = preload("res://scripts/worlds.gd")
 const ARTEN := {"conifer": ["tanne"], "tree": ["buche", "ahorn", "esche"], "knothole_tree": ["buche", "ahorn", "esche"],
 		"orchard_tree": ["obst"], "tree_house": ["eiche"]}
-const NAH := {"normal": 45.0, "hoch": 70.0}      # m: bis hier Äste und Blätter
+const NAH := {"normal": 30.0, "hoch": 70.0}      # m: bis hier Äste und Blätter (normal 45 m war im Pfadilager zu schwer)
+const FELD_NAH := 32.0                           # m: Gruppen der nahen Bäume (weiter weg rechnet die Grafik sie gar nicht)
 const FELD := 256.0                              # m: Gruppen der 3D-Bilder (leichte Fassung: 128 m, bis LITE_WEIT)
 const LITE_FELD := 128.0
 const LITE_WEIT := 320.0
@@ -26,7 +27,7 @@ const BILD := {"tanne": Vector2(1.0, 1.11), "buche": Vector2(0.885, 0.97), "ahor
 const LAUB := [["c", 0.18, 3.0, 0.24, 0.0, 1.5, 0.0], ["s", 1.0, 1.9, 0.0, 0.0, 4.55, 0.0], ["s", 0.95, 1.6, 0.0, 0.75, 4.0, 0.2],
 		["s", 0.95, 1.6, 0.0, -0.7, 4.1, 0.4], ["s", 0.9, 1.5, 0.0, 0.25, 3.75, -0.75], ["s", 0.85, 1.5, 0.0, -0.3, 3.8, 0.15]]
 const PLAN := {
-	"tanne": [["c", 0.12, 2.0, 0.22, 0.0, 1.0, 0.0], ["k", 1.4, 5.2, 0.0, 0.0, 3.4, 0.0], ["k", 0.95, 3.9, 0.0, 0.0, 5.95, 0.0]],
+	"tanne": [["c", 0.12, 2.0, 0.22, 0.0, 1.0, 0.0], ["k", 1.4, 4.8, 0.0, 0.0, 3.6, 0.0], ["k", 0.95, 3.9, 0.0, 0.0, 5.95, 0.0]],
 	"buche": LAUB, "ahorn": LAUB, "esche": LAUB,
 	"obst": [["c", 0.1, 1.6, 0.13, 0.0, 0.8, 0.0], ["s", 0.55, 1.0, 0.0, 0.0, 2.5, 0.0], ["s", 0.55, 0.9, 0.0, 0.55, 2.1, 0.1],
 			["s", 0.55, 0.9, 0.0, -0.45, 2.15, 0.4], ["s", 0.5, 0.9, 0.0, -0.1, 2.05, -0.5]],
@@ -195,7 +196,7 @@ func _dazu(bib, kind: String, q: Dictionary, xf: Transform3D) -> void:
 		var netz: Dictionary = _bm["netz"]
 		if not netz.has(art):
 			netz[art] = {"d": plan, "cells": {}}
-		var key := Baeume._cell(_bm, fuss.origin, Baeume.NETZ_CELL)
+		var key := Baeume._cell(_bm, fuss.origin, FELD_NAH)
 		if not netz[art]["cells"].has(key):
 			netz[art]["cells"][key] = []
 		netz[art]["cells"][key].append([fuss, Color(k, 0, 0, 0)])
@@ -304,7 +305,7 @@ func _bauen() -> void:
 			g.visibility_range_begin = 0.0           # Gruppen von 256 m: nah / fern entscheidet der Shader je Baum
 			g.visibility_range_end = LITE_WEIT if stufe == "lite" else 0.0
 		else:
-			g.visibility_range_end = nah + Baeume.NETZ_CELL * 0.75
+			g.visibility_range_end = nah + FELD_NAH * 0.75
 		g.visible = not alt
 		_schoene.append(g)
 	_bm = {}
