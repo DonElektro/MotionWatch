@@ -1,9 +1,9 @@
-Zeit: 31.12. 07:57
+Zeit: 31.12. 09:13
 Teil: Korrektur am Kopf, Menüs als Seiten, Livebild als Spalte
 Ampel: 🟡
 Prozent: 90
-Macht gerade: Menüs als Seiten und Livebild als Spalte sind gebaut, gemeinsame Prüfung läuft auf GitHub
-Fertig: 31.12. 09:00–11:00, hängt an GitHub, Unsicherheit mittel
+Macht gerade: macht den Spurlos-Test zuverlässig, danach nochmals gemeinsame Prüfung von Menüs und Livebild
+Fertig: 31.12. 11:00–13:00, hängt an GitHub, Unsicherheit mittel
 Assistenten: 0
 Wartet auf Besitzer: Bilder der Menüs und des Livebilds ansehen, Codewort per Taste, 5 Min.
 Problem: keines
