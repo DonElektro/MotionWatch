@@ -219,3 +219,6 @@ Funktionsliste: zwei Einträge berichtigt, freigegeben, der Eintrag liegt im Fac
 - it: «Gioca» nella pagina live mostra tutti i giochi e le storie del simulatore e l'immagine diventa grande. Un controller funziona sul telefono, sul tablet o direttamente sul Pi. «Informazioni su MoveEye» e la homepage sono aggiornate.
 - rm: «Giugar» sin la pagina live mussa tut ils gieus e las istorgias dal simulatur ed il maletg vegn grond. In controller va vi dal telefonin, vi dal tablet u directamain vi dal Pi. «Davart MoveEye» e la homepage èn actualisads.
 **So testest du** (5 Min., hält nichts auf): 1. Simulator starten, in MoveEye «Live» öffnen. 2. «Spielen» antippen, eine Geschichte wählen: Das Bild wird gross. 3. Controller koppeln: Die Sticks auf dem Schirm verschwinden, Start ist Pause. 4. ✕ führt zurück zur normalen Ansicht.
+
+## 40 · 31.12.2026, 02:58 · STAND zu Nr. 39
+Vorlauf 52872527226 ist jetzt ganz fertig: grün, im ersten Anlauf.
