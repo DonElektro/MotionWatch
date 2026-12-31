@@ -291,14 +291,16 @@ function scFineP(w) {                                // 639d: «▸ Feineinstell
 // ---- the simulator window (3D-3.18): mouse / finger / keys on a picture of /sim/view.mjpg go to the simulator ----
 function simViewBind(VI, opt) {
   opt = opt || {};
-  let Q = [], qT = null;
+  let Q = [], qT = null, NS = [0, 0];
+  VI.addEventListener("load", () => { if (VI.naturalWidth) NS = [VI.naturalWidth, VI.naturalHeight]; });
   const flush = () => { qT = null; if (!Q.length) return; const ev = Q; Q = [];
     post("/api/sim", {action: "view_in", ev: ev, lang: LANG}).catch(() => {}); };
   const push = (e, now) => { if (e.t === "move" && Q.length && Q[Q.length - 1].t === "move") Q[Q.length - 1] = e; else Q.push(e);
     if (now) { clearTimeout(qT); flush(); } else if (!qT) qT = setTimeout(flush, 70); };
   // 3.43.2: with object-fit: contain the picture may sit in black bars (window limited in height, full screen): count only the picture
   const pos = (ev) => { const r = VI.getBoundingClientRect(); let L = r.left, T = r.top, W = r.width || 1, H = r.height || 1;
-    const nw = VI.naturalWidth, nh = VI.naturalHeight, of = nw && nh ? getComputedStyle(VI).objectFit : "";
+    if (VI.naturalWidth && VI.naturalHeight) NS = [VI.naturalWidth, VI.naturalHeight];      // 0 while the next picture loads: then the size of the last one counts
+    const nw = NS[0], nh = NS[1], of = nw && nh ? getComputedStyle(VI).objectFit : "";
     if (of === "contain" || of === "scale-down") { const k = of === "scale-down" ? Math.min(1, W / nw, H / nh) : Math.min(W / nw, H / nh), w = nw * k, h = nh * k; L += (W - w) / 2; T += (H - h) / 2; W = w || 1; H = h || 1; }
     if (of === "cover") { const k = Math.max(W / nw, H / nh), w = nw * k, h = nh * k; L += (W - w) / 2; T += (H - h) / 2; W = w || 1; H = h || 1; }   // Sim-Ansicht (639zt): cut at the edges, the finger still meets the right place
     return {x: Math.max(0, Math.min(1, (ev.clientX - L) / W)), y: Math.max(0, Math.min(1, (ev.clientY - T) / H))}; };
