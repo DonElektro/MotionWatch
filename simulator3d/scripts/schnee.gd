@@ -703,7 +703,8 @@ static func _flaeche_shader(leicht: bool) -> Shader:
 		return sh
 	if _leicht_shader == null:
 		_leicht_shader = Shader.new()
-		_leicht_shader.code = sh.code.replace("shader_type spatial;", "shader_type spatial;\n#define LEICHT")
+		_leicht_shader.code = sh.code.replace("shader_type spatial;", "shader_type spatial;\n#define LEICHT") \
+				.replace("render_mode cull_disabled;", "render_mode cull_disabled, diffuse_lambert, specular_disabled;")
 	return _leicht_shader
 
 

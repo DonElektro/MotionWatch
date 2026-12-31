@@ -266,13 +266,23 @@ func _tun(was: String, ziel: Vector3) -> void:
 
 
 func _messen(name: String, n: int) -> void:
+	"""die Welt steht dabei still (paused), gezeichnet wird nur die eine Ansicht: so ist jede Runde gleich"""
 	var best := {true: INF, false: INF}
-	var roh := {true: INF, false: INF}
+	var alle := {true: [], false: []}
 	for r in range(int(_arg("--runden", "3"))):
-		for neu in [true, false]:
+		for neu in ([true, false] if r % 2 == 0 else [false, true]):
 			OS.set_environment("MW_SCHNEE", "" if neu else "alt")
+			for v in main.visitors.get_children():
+				v.queue_free()
 			await wait(2.5)
+			for i in range(60):
+				if not neu or (main.schnee._da and main.schnee.dinge.fertig()):
+					break
+				await wait(0.1)
+			for v in main.visitors.get_children():
+				v.free()
 			root.disable_3d = true                     # nur diese eine Ansicht
+			paused = true
 			vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 			for i in range(3):
 				await RenderingServer.frame_post_draw
@@ -280,30 +290,36 @@ func _messen(name: String, n: int) -> void:
 				var t0 := Time.get_ticks_usec()
 				for i in range(n):
 					await RenderingServer.frame_post_draw
-				best[neu] = minf(best[neu], (Time.get_ticks_usec() - t0) / 1000.0 / n)
+				var t := (Time.get_ticks_usec() - t0) / 1000.0 / n
+				best[neu] = minf(best[neu], t)
+				alle[neu].append(t)
 			vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
-			var t1 := Time.get_ticks_usec()
-			for i in range(20):
-				main.schnee._process(0.0)
-			roh[neu] = minf(roh[neu], (Time.get_ticks_usec() - t1) / 20000.0)
-	print("SCHNEE MESSEN %s %s: mit %.1f ohne %.1f ms je Bild (%+.1f %%), schnee.gd %.2f ms" % [name, "leicht" if main.schnee.Quality.lite() else "normal",
-			best[true], best[false], (best[true] / best[false] - 1.0) * 100.0, roh[true]])
+			paused = false
+	for k in alle:
+		alle[k].sort()
+	var mi: float = alle[true][alle[true].size() / 2] / alle[false][alle[false].size() / 2]
+	print("SCHNEE MESSEN %s %s: mit %.1f ohne %.1f ms je Bild (%+.1f %%, in der Mitte %+.1f %%)" % [name, "leicht" if main.schnee.Quality.lite() else "normal",
+			best[true], best[false], (best[true] / best[false] - 1.0) * 100.0, (mi - 1.0) * 100.0])
 
 
 func _teile(name: String, n: int) -> void:
 	"""--teile N: was kostet wie viel? Uhr je Bild, wenn ein Teil fehlt"""
 	var s = main.schnee
-	for was in ["alles", "ohne feines Netz", "ohne Fläche", "ohne Dinge", "ohne Flocken", "alt", "alles"]:
+	for was in ["alles", "ohne feines Netz", "ohne Fläche", "ohne Dinge", "ohne Flocken", "Pflanzen ohne", "alt", "alles"]:
 		OS.set_environment("MW_SCHNEE", "alt" if was == "alt" else "")
 		await wait(3.0)
+		for v in main.visitors.get_children():
+			v.free()
 		root.disable_3d = true
-		s.set_process(false)
+		paused = true
 		if was in ["ohne feines Netz", "ohne Fläche"] and s._innen != null:
 			s._innen.visible = false
 		if was == "ohne Fläche":
 			s._aussen.visible = false
 		if was == "ohne Flocken" and s._fl != null:
 			s._fl.visible = false
+		if was == "Pflanzen ohne":
+			RenderingServer.global_shader_parameter_set("schnee_lage", Vector4(0.0, s.offen, 0.0, 1.0))
 		if was == "ohne Dinge" and s.dinge != null:
 			s.dinge.weg()
 		vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
@@ -316,5 +332,5 @@ func _teile(name: String, n: int) -> void:
 				await RenderingServer.frame_post_draw
 			best = minf(best, (Time.get_ticks_usec() - t0) / 1000.0 / n)
 		vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
-		s.set_process(true)
+		paused = false
 		print("SCHNEE TEILE %s %s: %.1f ms, %d Zeichenaufrufe, Dinge %d" % [name, was, best, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), s.dinge.an.size() if s.dinge != null else -1])

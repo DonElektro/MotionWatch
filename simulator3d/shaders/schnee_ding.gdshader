@@ -51,14 +51,14 @@ void fragment() {
 			oben = (INV_VIEW_MATRIX * vec4(geo, 0.0)).y;
 		}
 	}
+	if (v_deck <= 0.0 || (oben < 0.3 && (kiste < 0.0 || oben < -0.1))) {
+		discard;
+	}
 	for (int i = 0; i < raeume; i++) {
 		vec3 q = (raum_inv[i] * vec4(wpos, 1.0)).xyz;
 		if (all(greaterThan(q, raum_min[i])) && all(lessThan(q, raum_max[i]))) {
 			discard;
 		}
-	}
-	if (v_deck <= 0.0 || (oben < 0.3 && (kiste < 0.0 || oben < -0.1))) {
-		discard;
 	}
 	float k1 = texture(noise_tex, wpos.xz * 0.7 + wpos.y * 0.3).r;
 	float k2 = texture(noise_tex, wpos.xz * 3.7 - wpos.y * 0.9).r;
@@ -70,6 +70,9 @@ void fragment() {
 		h = lippe - v_tief;
 		ALPHA = smoothstep(0.0, 0.006, h) * smoothstep(0.35, 0.7, v_deck);
 		h = 0.15 + h * 3.0;
+	}
+	if (ALPHA < 0.004) {                 // nichts zu sehen: kein Licht rechnen
+		discard;
 	}
 	ALBEDO = vec3(0.84, 0.87, 0.93) * mix(0.8, 1.02, smoothstep(0.0, 0.3, h)) * (0.95 + 0.1 * k2);
 	// Wölbung aus der Dicke (Ableitung im Bild, wie foliage.gdshader)
