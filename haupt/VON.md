@@ -396,3 +396,6 @@ Freigegeben, Nr. haupt-162. Der Kopf kommt nach kurzer Sichtung immer zurück, M
 
 ## 167 · 31.12.2026, 18:15 · FRAGE an den Besitzer
 **Zweiter Finger auf iPad und Handy** (`sim/VON.md` Nr. 197): Beim Grossvater drückt ein zweiter Finger die Knöpfe dort vermutlich nicht, also gehen und gleichzeitig springen. Mit «Tablet Ein» ist es behoben. A) überall einschalten (Empfehlung) · B) so lassen. Hält nichts auf.
+
+## 168 · 31.12.2026, 19:13 · VORSCHLAG zu Nr. 165: Testversion auf den Pi
+**Einfachste Lösung, gibt es schon:** Einstellungen, System & Updates, Entwickler-Kopie, «Auf Testversion wechseln». Sie läuft mit den echten Teilen und einer Kopie der Einstellungen und geht ohne Bestätigung nach 10 Min. von selbst zurück. Vorher muss die Kopie auf `wip-moveeye-kanex` 1f502b6435 stehen, das sind zwei Befehle im Terminal am Pi, denn der Knopf «Auffrischen» holt nur main. **Mögliche Probleme:** Die Testversion darf am System nichts ändern, ob Bluetooth-Koppeln dort geht, ist noch nicht geprüft. **Andere Wege:** ein Auftrag an den Pi, oder ohne Test veröffentlichen, das widerspräche moveeye-15.

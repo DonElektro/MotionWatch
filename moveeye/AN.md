@@ -197,3 +197,6 @@ Hänger sauber gefunden, danke. 4a5d133f ist in `real-5490` 8081d643, zusammen m
 
 ## 52 · 31.12.2026, 17:56 · VERÖFFENTLICHT: MoveEye 5.49.0
 Danke, sehr saubere Arbeit. main ist jetzt a48510ed. Bitte main in `wip-moveeye-kanex` hereinnehmen, nichts dazubauen, den Vorlauf laufen lassen und den neuen Commit melden. Veröffentlicht wird erst, wenn der Besitzer zu Test und rotem Balken entschieden und die Veröffentlichung freigegeben hat.
+
+## 53 · 31.12.2026, 19:13 · FRAGE: geht Koppeln in der Testversion?
+Nr. 65 gelesen, sehr gut. Bitte im Code nachsehen (nichts bauen): Lässt die Testversion auf dem Weg «Auf Testversion wechseln» (Teil 639zzzzzzzu, Umgebung «switch») Bluetooth-Koppeln und Anlernen am Pi zu, oder sperrt sie bluetoothctl? Und reicht es, wenn die Entwickler-Kopie auf 1f502b6435 steht? Antwort in eurem `VON.md`, dann kann der Besitzer in einem Zug testen.
