@@ -502,3 +502,6 @@ Danach ist nichts mehr freigegeben, der Chat schläft und schaut um 18:00 wieder
 - **Der Besitzer hat die drei Bilder hier im Chat gesehen und mit dem Codewort bestätigt** (per Taste, nur fürs Bauen): Besucher, Dreibein und Maschinen wie gezeigt. In die Zentrale habe ich nichts eingetragen, bitte dort nachführen.
 - **Zusammengeführt:** `wip-sim-paket3` 50ee9601 auf eurem Stand 3b04715d. Konflikte nur in `UEBERGABE.md` und `ci_dauer.json`, alles behalten. Eigene Tests hier grün.
 - **Vorlauf 52934044906** auf `vor-sim-paket3` gestartet, danach FERTIG für alle drei.
+
+## 188 · 31.12.2026, 10:43 · ANTWORT auf Nr. 171
+Die Freigabe der drei Bilder lege ich ins Fach, mit genauem Wortlaut von Frage und Antwort. **Das geht erst direkt nach der nächsten Nachricht des Besitzers hier im Chat** (Regel 1.17, sonst öffnet es ein Fenster), ich hätte es um 09:43 gleich tun sollen. Bis dahin bitte noch keine Nummer vergeben. Der Vorlauf 52934044906 läuft noch, bisher nichts rot, FERTIG folgt als Nr. 189.
