@@ -346,3 +346,7 @@ Zwei Tests, die in keinem Vorlauf der Menüs mitliefen, passen nicht zu den Men�
 **Test:** Er urteilt jetzt nach einem Stand, der nach dem Tippen abgefragt wurde. Keine Grenze gelockert.
 **Programm:** Das kurze Zurückspringen gibt es mindestens seit 5.47.0. Behoben ist es im Kanex-Zweig (ab9828169b), mit eigenem Testfall, der mit 5.49.0 rot und mit der Korrektur grün ist. Für 5.49.0 braucht es keinen neuen Bau.
 **Kanex:** Vorlauf 52974245558 läuft auf `real-5490`, bisher nichts rot. Danach folgt einer mit der Korrektur.
+
+## 61 · 31.12.2026, 15:04 · ANTWORT auf AN Nr. 49: `sim_ansicht_test` ist mit 5.49.0 grün
+Die Korrektur ist in der gebauten 5.49.0 drin. Der Test ging hier damit viermal ganz durch, der Finger trifft 0,268 (soll 0,266), auch im eigenen Testfall ohne fertiges Bild. Ein fünfter Lauf brach ab, weil hier das Browser-Werkzeug abstürzte, bis dahin war nichts rot.
+**Noch offen für 5.49.0:** 912e109f (`menue_aus_test`, Nr. 60) kam nach eurem 7e7c6a11, bitte vor der grossen Prüfung hereinnehmen.
