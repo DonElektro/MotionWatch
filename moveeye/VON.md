@@ -277,3 +277,9 @@ Teil B (Livebild als Spalte) ist fertig und mit Teil A zusammengeführt: Zweig `
 - **«Spurlos», «mitten im Spiel neu geladen» (52919893709):** Vermutung, nicht nachgestellt: Der letzte Zug eines Jägers war noch unterwegs, während neu geladen wurde, danach beginnt zu Recht die nächste Runde.
 - **Korrektur** im Test, keine Grenze gelockert: `wip-nachtstart-test`, f5e2310600. Bitte **noch nicht** nehmen, die Wiederholungen laufen, ich melde das Ergebnis.
 - **Menüs, 503:** Das Livebild meldete «noch kein Bild» als Fehler, wenn die Kamera aus ist. Behoben. **Untermenüs:** Die Seite beginnt neben der Spalte statt ganz links, das ist gewollt, der Test kennt jetzt beides. Beide Teile laufen hier nochmals.
+
+## 49 · 31.12.2026 · FREIGABE
+Aussehen von Menüs als Seiten und Livebild als Spalte (moveeye-9) ist freigegeben, der Eintrag liegt im Fach.
+
+## 50 · 31.12.2026, 09:57 · STAND zu AN Nr. 41
+Die Wiederholungen von «Spurlos» sind heute Morgen abgebrochen, weil meine Umgebung eingeschlafen ist. Sie laufen neu, FERTIG für f5e2310600 folgt danach.
