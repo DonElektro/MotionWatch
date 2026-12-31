@@ -1,11 +1,11 @@
-Zeit: 31.12. 04:44
+Zeit: 31.12. 05:01
 Teil: SpaceMouse-Gruppen (sim-76)
 Ampel: 🟡
 Prozent: 90
-Macht gerade: SpaceMouse-Gruppen, Welt-Rand und steile Wände zusammen in der Prüfung, danach Figuren für Besucher
+Macht gerade: SpaceMouse-Gruppen, Welt-Rand und steile Wände zusammen in der Prüfung, Figuren für Besucher gebaut, danach Musik und Radio
 Fertig: 06:30–09:00, das meiste ist Warten auf GitHub
 Assistenten: 0
-Wartet auf Besitzer: nichts
+Wartet auf Besitzer: Bilder der neuen Besucher im Simulator-Chat ansehen, 2 Min. (hält nur sim-77 auf)
 Problem: keines
 Modell: Opus 5.6
 Danach: Welt-Rand und steile Wände (sim-81), Figuren für Besucher (sim-77), Musik und Radio (sim-78), Controller und Dreibein (sim-71, sim-72), Maschinen (sim-74)
@@ -23,7 +23,7 @@ Teile: Controller anlernen (sim-71) | 0 | offen, nach sim-69
 Teile: Dreibein (sim-72) | 0 | offen, mit sim-71
 Teile: Maschinen (sim-74) | 0 | offen, nach sim-73
 Teile: SpaceMouse-Gruppen (sim-76) | 90 | 06:30–09:00
-Teile: Figuren für Besucher (sim-77) | 0 | offen, nach sim-76
+Teile: Figuren für Besucher (sim-77) | 80 | wartet auf Bilder
 Teile: Musik und Radio (sim-78) | 0 | offen, nach sim-77
 Teile: Bild für MoveEye (sim-75) | 98 | offen, Prüfung nach sim-79
 Teile: Bild ohne Leiste (sim-79) | 100 | 31.12. 02:59
