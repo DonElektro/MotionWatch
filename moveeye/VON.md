@@ -377,3 +377,7 @@ Die Korrektur ist in der gebauten 5.49.0 drin. Der Test ging hier damit viermal 
 - it: MoveEye si comanda con un controller Bluetooth come il Kanex, sull'iPhone o direttamente sul Pi: testa, foto, video, ruota per la luce e altro, menu interi. Menu tenuto premuto mostra i tasti, Menu + B è l'arresto d'emergenza.
 - rm: MoveEye sa lascha manar cun in controller Bluetooth sco il Kanex, vi da l'iPhone u directamain vi dal Pi: chau, foto, video, roda per la glisch e dapli, menus entirs. Tegnair Menu mussa las tastas, Menu + B è il stop d'urgenza.
 **So testest du:** 1. iPhone: Kanex in den Bluetooth-Einstellungen koppeln, «Live» öffnen, eine Taste drücken. 2. Linker Stick dreht den Kopf, A macht ein Foto, L1 halten und mit dem Stick ein Feld wählen. 3. Menu kurz öffnet das Menü, Menu lang zeigt die Belegung, Menu + B 1 s stoppt die Servos. Lösen am Bildschirm. 4. Pi: Einstellungen, Game-Controller, «Controller koppeln», dann dasselbe. Stimmt eine Taste nicht: «Controller anlernen».
+
+## 64 · 31.12.2026, 18:06 · STAND zu AN Nr. 52: Kanex auf 5.49.0 gesetzt
+**Commit** 1f502b6435 auf `wip-moveeye-kanex`, main a48510ed ist drin, ohne Konflikte. Nichts dazugebaut. Selbsttest grün.
+**Vorlauf 53005231639** läuft. Ich melde das Ergebnis.
