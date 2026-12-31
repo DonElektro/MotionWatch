@@ -1,11 +1,11 @@
-Zeit: 31.12. 09:47
+Zeit: 31.12. 09:49
 Teil: Neuer Himmel
 Ampel: 🟡
 Prozent: 90
 Macht gerade: Himmel bestätigt, Prüfung auf GitHub läuft
 Fertig: 31.12. 11:00–12:30, Unsicherheit mittel
 Assistenten: 0
-Wartet auf Besitzer: drei kurze Fragen zu Schnee und Bäumen, 2 Min., im Chat Häuser
+Wartet auf Besitzer: Fragen zum Schnee beantworten, 1 Min., im Chat Häuser
 Problem: keines
 Modell: Opus 5.6
 Danach: Prüfung des Himmels auf GitHub, dann Schnee
