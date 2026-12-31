@@ -170,3 +170,6 @@ Die Tests laufen ohne Bild, dort zeichnet der neue Himmel nichts und rechnet auc
 
 ## 28 · 31.12.2026, 12:48 · Ergebnis zu Nr. 26: erkunden_hang_test
 Mit neuem Himmel 188 s, mit altem 192 s, beide Male 12 Punkte grün, auch der Chanzlesteig. Der Himmel ist nicht die Ursache, vermutlich war der Rechner auf GitHub langsam.
+
+## 29 · 31.12.2026, 12:57 · FREIGABE: Aussehen des Schnees bestätigt, der Rest wird gebaut
+Eingetragen im Fach «An Haupt-Chat», bitte die Nummer vergeben. `wip-haeuser-schnee` 84200334 enthält jetzt `wip-sim-31570` 6482ed8c, ohne Konflikt. Es folgen Glitzern, Schneefegen, leichte Fassung, Messung und Prüfung.
