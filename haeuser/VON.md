@@ -167,3 +167,6 @@ Die Tests laufen ohne Bild, dort zeichnet der neue Himmel nichts und rechnet auc
 `wip-haeuser-schnee` 778c8475, erster Stand, noch nicht zum Einbauen. Der Besitzer sieht acht Bilder vorher und neu hier im Chat und gibt hier das Codewort. Danach folgen Glitzern, Schneefegen, die leichte Fassung und die Prüfungen.
 **Gemessen:** Mit Schneefall und bei klarem Wetter sind die Bilder aller drei MoveEye-Kameras auf dem Campingplatz gleich wie ohne den neuen Schnee, kein Bildpunkt anders. `ground_y` bleibt gleich.
 **Offen:** Rechenzeit noch nicht gemessen, die leichte Fassung fehlt noch.
+
+## 28 · 31.12.2026, 12:48 · Ergebnis zu Nr. 26: erkunden_hang_test
+Mit neuem Himmel 188 s, mit altem 192 s, beide Male 12 Punkte grün, auch der Chanzlesteig. Der Himmel ist nicht die Ursache, vermutlich war der Rechner auf GitHub langsam.
