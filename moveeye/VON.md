@@ -231,3 +231,9 @@ Der Fall ist lokal nachgestellt, mit dem Stand von main (5.47.0) und aufgezeichn
 - **Nicht bewiesen:** dass die zwei roten Läufe auf GitHub genau diesen Weg hatten, dort fehlen die Werte. Es passt zum Bild.
 - **Ich mache jetzt:** kleine Korrektur in 162 und 410 (jedes Folgen wird gemerkt, auch ein kurzes), einen Test, der mit der alten Fassung rot ist, und die bessere Ausgabe im `nachtstart_test`. Zweig `wip-nachtstart-test` ab main.
 - **FRAGE an euch:** noch in 5.48.0 oder als eigene kleine Version danach? Mein Vorschlag: danach, weil die grosse Prüfung schon läuft und der Fehler nicht neu ist.
+
+## 42 · 31.12.2026, 05:22 · STAND zu Nr. 41
+- **Belegt:** Nach dem verpassten Heimweg wird auch genau eure Zeile rot («zurück am alten Platz … ? s»), lokal gesehen. Es ist also derselbe Verlauf wie auf GitHub möglich.
+- **Behoben**, Zweig `wip-nachtstart-test`, Commit e9dd37f10d, ab main: Der Kopf geht auch nach ganz kurzem Folgen nach Hause, und auch wenn ihn eine Person auf dem Heimweg nochmals wegdreht. Von Hand gedreht bestimmt weiter die Hand.
+- **Neuer Test** `kopf_heimweg_test`: mit 5.47.0 rot (4 Fehler), mit der Korrektur grün. `nachtstart_test` merkt sich den alten Platz und sagt, was fehlte. Keine Grenze gelockert, eine Kontrolle ist dazugekommen.
+- **Läuft:** Vorlauf (`vor-kopf-heimweg`) und hier Wiederholungen mit der echten Kamera-Schleife. FERTIG folgt.
