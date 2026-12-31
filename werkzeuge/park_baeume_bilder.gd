@@ -399,6 +399,9 @@ func _farben() -> void:
 		load("res://scripts/baeume.gd").force = ""
 		await process_frame
 		var k = h.get_node("park_baeume")
+		main.colors._tag = -1                              # Farbe der Jahreszeit (--monat)
+		main._update_sky()
+		k._stand()
 		var f := Vector3.ONE
 		var karten: ShaderMaterial = null
 		for m: ShaderMaterial in k.groups[0][1]:

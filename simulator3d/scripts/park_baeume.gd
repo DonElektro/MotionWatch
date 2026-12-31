@@ -56,6 +56,7 @@ var _alte: Array = []                            # [Netz, Material, Schatten, si
 var _schoene: Array = []                         # die neuen Netze
 var _fruechte: Array = []
 var _bilder: Array = []                          # leichte Fassung: [Material, Art, Farben, kahl?]
+var _karten: Array = []                          # [Material der nahen Blätter, Art, seine Bezugsfarbe (linear), Kronenfarbe beim letzten Abgleich]
 var _geplant := false
 var _t := 0.0
 
@@ -318,11 +319,9 @@ func _bauen() -> void:
 		m.set_shader_parameter("near_d", nah)
 		if m.shader.resource_path.ends_with("baum_karten.gdshader"):
 			var art: String = (m.get_shader_parameter("foto_tex") as Resource).resource_path.get_file().trim_prefix("baum_").trim_suffix(".webp")
-			var ref: Color = (m.get_shader_parameter("foto_ref") as Color).srgb_to_linear()
-			var t: Vector3 = FARBE_NAH[art]
+			_karten.append([m, art, (m.get_shader_parameter("foto_ref") as Color).srgb_to_linear(), Color(-1, 0, 0)])
 			if art != "tanne":
 				m.set_shader_parameter("conifer", MATT)
-			m.set_shader_parameter("foto_ref", Color(ref.r * t.x, ref.g * t.y, ref.b * t.z).linear_to_srgb())
 		if stufe == "lite" and m.shader.resource_path.ends_with("baum_fern.gdshader"):
 			_bilder.append([m, (m.get_shader_parameter("imp_tex") as Resource).resource_path.get_file().trim_prefix("baum_imp_").trim_suffix(".webp"),
 					groups[-1][0], false])
@@ -383,6 +382,35 @@ func _soll_alt() -> bool:
 	return main.get("pruef") != null and main.pruef.running
 
 
+static func _grau(c: Vector3) -> Vector3:
+	return Vector3.ONE * c.dot(Vector3(0.3, 0.6, 0.1))
+
+
+func _angleichen(e: Array) -> void:
+	"""die nahe Farbe folgt dem 3D-Bild durchs ganze Jahr: der matte Zweig des Shaders mischt 26 % Grau dazu, darum gilt der im Sommer
+	ausgemessene Teiler (FARBE_NAH) nur für die Sommerfarbe und wird für die heutige Kronenfarbe umgerechnet"""
+	var wie := "tanne" if e[1] == "tanne" else ("obst" if e[1] == "obst" else "laub")
+	var fm: ShaderMaterial = null
+	for name: String in _farben:
+		if name.begins_with(wie):
+			fm = _farben[name]
+			break
+	var heute: Color = fm.get_shader_parameter("color")
+	if heute == e[3]:
+		return
+	e[3] = heute
+	var c0: Color = (fm.get_meta("base", heute) as Color).srgb_to_linear()
+	var c1 := heute.srgb_to_linear()
+	var sommer := Vector3(c0.r, c0.g, c0.b)
+	var jetzt := Vector3(c1.r, c1.g, c1.b)
+	var vor: Vector3 = sommer / (FARBE_NAH[e[1]] as Vector3)
+	var ziel: Vector3 = (vor * 0.74 + _grau(vor) * 0.26) / sommer * jetzt          # so viel Farbe soll herauskommen
+	vor = ((ziel - _grau(ziel) * 0.26) / 0.74).max(jetzt * 0.15)
+	var t := jetzt / vor
+	var ref: Color = e[2]
+	(e[0] as ShaderMaterial).set_shader_parameter("foto_ref", Color(ref.r * t.x, ref.g * t.y, ref.b * t.z).linear_to_srgb())
+
+
 func _process(dt: float) -> void:
 	_t -= dt
 	if _t > 0.0:
@@ -401,6 +429,8 @@ func _stand() -> void:
 			g.visible = not alt
 	for g: Array in groups:
 		Baeume.sync_group(g)
+	for e: Array in _karten:
+		_angleichen(e)
 	for e: Array in _bilder:                                    # leichte Fassung: ein Bild je Art, im Winter das kahle
 		var kahl: bool = e[1] in Baeume.IMP_KAHL and _wert(e[2], "bare") > 0.6
 		var p := "res://texturen/baum_imp_%s%s.webp" % [e[1], "_kahl" if kahl else ""]
