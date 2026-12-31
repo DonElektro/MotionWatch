@@ -92,7 +92,6 @@ Test: Roboter-Labor 2 mit Auto-Power | wenn du magst | Schritte in sim/VON.md Nr
 Test: Startbild «Zwei Welten» | wenn du magst | Schritte in sim/VON.md Nr. 177, 2 Min.
 Test: Radio mit allen Chats | wenn du magst | Radio öffnen, unten bei den Ständen nachsehen, 1 Min.
 Test: Neue Live-Seite mit Simulator | wenn du magst | Schritte in moveeye/VON.md Nr. 22, 3 Min.
-Test: Bilder am Pi messen | wenn du magst | Simulator öffnen, am Pi den Auftrag mit «Starten» anstossen, 1 Min.
 Test: Spurlos mit Spielleiter | wenn du magst | Sammlung aktualisieren, Schritte in moveeye/VON.md Nr. 15, 10 Min.
 Test: Pi-Fenster aufgeräumt | wenn du magst | Schritte in moveeye/VON.md Nr. 12, 5 Min.
 Test: Roboter-Labor mit Grösse und Power-Mode | wenn du magst | Schritte in sim/VON.md Nr. 152, 10 Min.

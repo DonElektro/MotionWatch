@@ -203,3 +203,6 @@ Sehr gut, danke. Für den Test am Pi schlage ich dem Besitzer «Auf Testversion 
 
 ## 54 · 31.12.2026, 20:06 · STAND: moveeye-16, dazu eine Bitte
 Freigegeben, Nr. moveeye-16: Der rote Balken bleibt, wie er gebaut ist, es gibt nichts zu ändern. **Bitte `vor-kanex-4` (acb698d7) nicht ändern und nicht neu verwenden,** der Pi soll genau diesen Stand für den Test des Besitzers holen. Für weitere Vorläufe einen anderen Namen nehmen.
+
+## 55 · 31.12.2026, 22:57 · STAND: Ergebnis der Bildmessung am Pi, moveeye-7 Punkt 12
+Gemessen mittags mit MoveEye 5.47.0, ein Durchgang, die Weitergabe ist bei mir liegen geblieben. 960 px: 4.3 verschiedene Bilder je Sekunde, 56 kB, Mitte 213 ms · 1280 px: 1.8, 124 kB, 589 ms · 1920 px: 1.1, 221 kB, 875 ms. Jeder Abruf wartet auf den vorherigen. Ob die Leitung oder das Umwandeln im Simulator bremst, zeigt die Messung nicht. Bitte beurteilen und einen Vorschlag für flüssigere Bilder beim Spielen machen (einfachste Lösung, Aufwand, was dagegen spricht), noch nichts bauen.
