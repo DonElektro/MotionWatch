@@ -131,7 +131,7 @@ func _szene(szene: String) -> void:
 	ok("%s: Hindernisse und Temperatur gleich" % szene, ob_an == main.obstacles.size() and t_an == main.ambient)
 	_tick(true)
 	# Ebenen
-	for n in [s._aussen, s._innen]:
+	for n in [s._aussen.get_child(0), s._aussen.get_child(15), s._innen.get_child(0)]:
 		ok("%s: %s nur im Fenster" % [szene, n.name], n.layers == 1152 and n.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 		for v in main.vps:
 			for c in (v as Node).find_children("*", "Camera3D", true, false):

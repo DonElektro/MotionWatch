@@ -76,8 +76,8 @@ var _wege_mitte := Vector2.INF
 var _bt = null
 var _strasse := INF
 var _hohl: Array = []                  # [Mitte, halbe Grösse, Drehung]
-var _aussen: MeshInstance3D
-var _innen: MeshInstance3D
+var _aussen: Node3D = null             # Netz in Kacheln (_kacheln): was nicht im Bild ist, wird nicht gerechnet
+var _innen: Node3D = null
 var _mats: Array = []
 var _spur: Image
 var _spur_tex: ImageTexture
@@ -710,9 +710,8 @@ static func _flaeche_shader(leicht: bool) -> Shader:
 func _bauen() -> void:
 	var fein: int = _f["innen"]
 	for teil in range(1 if fein == 0 else 2):
-		var mi := MeshInstance3D.new()
+		var mi := Node3D.new()
 		mi.name = ["schnee_aussen", "schnee_innen"][teil]
-		mi.mesh = _gitter(int(_f["aussen"]), ZELLE) if teil == 0 else _gitter(fein, INNEN)
 		var m := ShaderMaterial.new()
 		m.shader = _flaeche_shader(is_same(_f, LEICHT))
 		m.render_priority = -100              # zuerst: was unter dem Schnee liegt, muss dann nicht gerechnet werden
@@ -726,9 +725,19 @@ func _bauen() -> void:
 		m.set_shader_parameter("weit", _f["weit"])
 		m.set_shader_parameter("auslauf", _f["auslauf"])
 		m.set_shader_parameter("innen_halb", INNEN * (fein - 1) * 0.5 if fein > 0 else 0.0)
-		mi.material_override = m
-		_im_fenster(mi)
-		mi.custom_aabb = AABB(Vector3(-33, -60, -33), Vector3(66, 120, 66))
+		var maschen: int = (int(_f["aussen"]) if teil == 0 else fein) - 1
+		var weite: float = ZELLE if teil == 0 else INNEN
+		var k: int = 4 if maschen == 128 else 2                    # Kacheln je Seite
+		var netz := _gitter(maschen / k + 1, weite)
+		var seite: float = maschen / k * weite
+		for i in range(k * k):
+			var ka := MeshInstance3D.new()
+			ka.mesh = netz
+			ka.material_override = m
+			_im_fenster(ka)
+			ka.custom_aabb = AABB(Vector3(-seite * 0.5, -40.0, -seite * 0.5), Vector3(seite, 80.0, seite))
+			ka.position = Vector3((i % k - (k - 1) * 0.5) * seite, 0.0, (i / k - (k - 1) * 0.5) * seite)
+			mi.add_child(ka)
 		mi.visible = false
 		add_child(mi)
 		_mats.append(m)
@@ -1010,6 +1019,7 @@ func _spuren_tick() -> void:
 		else:
 			_spur_tex.update(_spur)
 		for mt in _mats:
+			mt.set_shader_parameter("spuren", not _abdruecke.is_empty())
 			mt.set_shader_parameter("spur", _spur_tex)
 			mt.set_shader_parameter("spur_mitte", Vector2(_spur_mitte) * m)
 

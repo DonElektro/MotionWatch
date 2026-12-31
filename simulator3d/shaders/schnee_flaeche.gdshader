@@ -25,6 +25,7 @@ uniform float innen_halb = 0.0;
 uniform bool fein = false;
 uniform vec2 spur_mitte = vec2(0.0);
 uniform float spur_halb = 12.8;
+uniform bool spuren = false;                 // gibt es überhaupt Abdrücke?
 uniform int spur_n = 512;
 uniform float fuell = 0.0;                   // Schneefall-Uhr jetzt (0 … 256, 100 = eine Spur ist voll)
 uniform vec3 auge = vec3(0.0, 100.0, 0.0);
@@ -44,6 +45,7 @@ varying vec3 welt;
 varying vec4 v_g;                            // Steigung: Boden und Buckel (xy), Tiefe (zw)
 varying vec4 v_t;                            // Tiefe ohne Spuren, Schatten, Stärke des Rands k, Rippeln
 varying vec3 v_r;                            // Phase der Rippeln und ihre Steigung
+varying vec2 v_n;                            // nahe an einem Haus (> 0), Versatz der Schleier
 
 vec4 punkt(ivec2 c) {
 	return texelFetch(karte, ivec2(c.x & (kart_n - 1), c.y & (kart_n - 1)), 0);
@@ -123,8 +125,16 @@ void vertex() {
 	v_r.yz = wind_dir * 21.0 + vec2(rauschen((w.xz + vec2(0.3, 0.0)) * 0.11 + 0.13) - bieg, rauschen((w.xz + vec2(0.0, 0.3)) * 0.11 + 0.13) - bieg) / 0.3 * 16.0;
 	v_t = vec4(d0, clamp(v.a, 0.0, 1.0) * 0.55 * k * frei + (0.45 - rauschen(w.xz * 0.021)) * 0.5, k,
 			smoothstep(0.42, 0.62, rauschen(w.xz * 0.045 + 0.61)) * ruhig);
+	v_n = vec2(0.0);
+	for (int i = 0; i < hohl_n; i++) {        // grosszügig: Eckpunkte bis 1 m neben dem Haus prüfen je Bildpunkt genau
+		vec2 r = w.xz - hohl_a[i].xy;
+		v_n.x = max(v_n.x, 1.0 - step(length(hohl_a[i].zw) + 1.0, length(r)));
+	}
+	if (fegen > 0.0) {
+		v_n.y = (rauschen(w.xz * 0.03 + fegen_weg * 0.004) - 0.5) * 5.0;          // schlängeln, keine geraden Strahlen
+	}
 	float d = d0;
-	if (fein) {
+	if (fein && spuren) {
 		vec2 a = abs(w.xz - innen);
 		vec2 u = w.xz / (spur_halb * 2.0);
 		float h = 0.8 / float(spur_n);
@@ -156,7 +166,7 @@ void fragment() {
 			discard;
 		}
 	}
-	for (int i = 0; i < hohl_n; i++) {
+	for (int i = 0; i < hohl_n && v_n.x > 0.0; i++) {
 		vec2 r = w - hohl_a[i].xy;
 		vec2 q = vec2(r.x * hohl_b[i].x - r.y * hohl_b[i].y, r.x * hohl_b[i].y + r.y * hohl_b[i].x);
 		if (abs(q.x) < hohl_a[i].z && abs(q.y) < hohl_a[i].w) {
@@ -168,7 +178,7 @@ void fragment() {
 	float dist = length(VERTEX);
 	vec2 s = vec2(0.0);
 	vec2 gs = vec2(0.0);                                       // Steigung aus den Spuren
-	float in_spur = spur_rand(w).x;
+	float in_spur = spuren ? spur_rand(w).x : 0.0;
 	if (in_spur > 0.0 && dist < 20.0) {
 		vec2 u = w / (spur_halb * 2.0);
 		float t = 1.05 / float(spur_n);
@@ -209,7 +219,7 @@ void fragment() {
 	c *= mix(vec3(1.0), vec3(0.5, 0.58, 0.72), ao);
 	if (fegen > 0.0) {                                        // Schneefegen: Schleier ziehen mit dem Wind über die Fläche
 		vec2 l = vec2(dot(w, wind_dir) - fegen_weg, dot(w, vec2(-wind_dir.y, wind_dir.x)));
-		l.y += (texture(noise_tex, w * 0.03 + fegen_weg * 0.004).r - 0.5) * 5.0;       // schlängeln, keine geraden Strahlen
+		l.y += v_n.y;
 		float zug = texture(noise_tex, l * vec2(0.05, 0.16)).r * 0.55 + texture(noise_tex, (l + vec2(-fegen_weg * 0.35, 0.0)) * vec2(0.16, 0.42) + 0.3).r * 0.45;
 		c *= 1.0 + (smoothstep(0.42, 0.68, zug) - 0.35) * 0.13 * fegen * satt * (1.0 - smoothstep(18.0, 30.0, dist));
 	}
