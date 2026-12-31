@@ -49,6 +49,7 @@ const PRIO := {"fund": 1, "raetsel": 2, "kapitel": 3, "tusch": 4}
 const MOMENT_DB := {"fund": -4.0, "fanfare": -5.0, "kapitel": -4.0, "tusch": -3.0, "pauke": -4.0}
 const MUSIK_DB := -4.0                 # the loops are quiet already (−26 LUFS); with the bus at 35 % about −39 LUFS
 const ECHT := {"wind": "wind", "rain": "regen", "water": "wasser"}   # mikrofon.gd kinds -> recordings of klang/
+const KIT_DB := -7.0                   # Stücke mit −18 LUFS (klang/spielton.json kit_…, musik_wahl.gd)
 const ECHT_DB := -6.0
 # Abenteuer-Kit: the music states -> stems (placeholders until the orchestra / alpine stems exist: sp_kit_<zustand>.ogg wins)
 const KIT_MUSIK := {"explore": "", "spannung": "pad_dunkel", "action": "ostinato", "entdeckung": "pad_hell"}
@@ -57,7 +58,10 @@ const KIT_TON := {"sprung": ["whoosh", -14.0, 1.25], "landen": ["schritte", -10.
 		"abzeichen": ["sp_fanfare", -5.0, 1.0], "riegel": ["knacken", -4.0, 0.7], "einsturz": ["boom", -2.0, 0.8],
 		"wind": ["wind", -6.0, 1.0], "klick": ["knacken", -14.0, 1.9], "donner": ["donner", -6.0, 1.0]}
 
+const MusikWahl = preload("res://scripts/musik_wahl.gd")   # Auswahl «Musik»: Stücke, Abwechselnd, Radio (Nr. sim-78)
+
 static var inst = null
+var wahl_                               # musik_wahl.gd
 
 var main
 var musik_an := true
@@ -185,6 +189,11 @@ static func erleben(id: String) -> void:
 func _ready() -> void:
 	name = "klang"
 	inst = self
+	wahl_ = MusikWahl.new()
+	wahl_.name = "musik_wahl"
+	wahl_.klang = self
+	wahl_.main = main
+	add_child(wahl_)
 	_laden()
 	busse()
 	_ui = AudioStreamPlayer.new()
@@ -229,6 +238,7 @@ func _laden() -> void:
 	var d = JSON.parse_string(FileAccess.get_file_as_string(FILE))
 	if d is Dictionary:
 		musik_an = bool(d.get("musik", musik_an))
+		wahl_.wahl = str(d.get("wahl", ""))
 		var v = d.get("vol", {})
 		if v is Dictionary:
 			for b in BUSSE:
@@ -239,7 +249,7 @@ func _laden() -> void:
 func save() -> void:
 	var f := FileAccess.open(FILE, FileAccess.WRITE)
 	if f != null:
-		f.store_string(JSON.stringify({"musik": musik_an, "vol": vol}))
+		f.store_string(JSON.stringify({"musik": musik_an, "vol": vol, "wahl": wahl_.wahl}))
 
 
 func busse() -> void:
@@ -291,6 +301,8 @@ func add_controls() -> void:
 	var S := {"sub": "Spiel-Ton"}
 	main.add_control("toggle", "st_musik", "Begleitmusik in Spielen und Geschichten (Tests und Überwachung bleiben still)",
 			func(): return musik_an, func(v): musik_an = bool(v); _pegel(); save(), g, S)
+	main.add_control("select", "st_wahl", "Musik", func(): return wahl_.wahl, func(v): wahl_.setze(str(v)), g,
+			{"sub": "Spiel-Ton", "options": wahl_.optionen()})
 	for e in [["st_vol_musik", "Musik", "Lautstärke Musik"], ["st_vol_eff", "Effekte", "Lautstärke Effekte (Fund, Fanfare, Spannung, Tusch)"],
 			["st_vol_umg", "Umgebung", "Lautstärke Umgebung im Spiel (Wind, Regen, Bach, Feuer, Schritte, Tiere)"],
 			["st_vol_ui", "UI", "Lautstärke Menü-Klicks"]]:
@@ -383,6 +395,14 @@ func _stream(nm: String, ersatz := true) -> Array:
 		_info = _json(ORDNER + "spielton.json")
 		_info_alt = _json(ORDNER + "klaenge.json")
 	var out := []
+	if nm.begins_with("wahl_"):                             # musik_wahl.gd: a piece loaded on demand (the same loudness as the kit: −18 LUFS)
+		var wd: String = MusikWahl.datei(nm)
+		var wo = AudioStreamOggVorbis.load_from_buffer(FileAccess.get_file_as_bytes(wd)) if wd != "" else null
+		if wo == null or wo.get_length() <= 0.0:
+			return []                                       # (not kept: it may arrive later)
+		wo.loop = true
+		_cache[nm] = [wo, KIT_DB, true]
+		return _cache[nm]
 	for e in [["sp_" + nm, _info.get(nm, null)], [nm, _info_alt.get(nm, null)]]:
 		var p: String = ORDNER + str(e[0]) + ".ogg"
 		if out.is_empty() and FileAccess.file_exists(p):
@@ -529,6 +549,10 @@ func jahreszeit() -> String:
 
 
 func musik_wahl() -> String:
+	return wahl_.ersetze(_musik_werk())
+
+
+func _musik_werk() -> String:
 	match kontext:
 		"maggie":
 			var r := str(main.maggie.get("region"))
@@ -578,6 +602,7 @@ func kit_ton(nm: String) -> void:
 
 
 func _musik_tick(dt: float) -> void:
+	wahl_.tick(dt)
 	var nm := musik_wahl() if (aktiv() and musik_an) else ""
 	if nm != _mus_nm[_mus_i]:
 		if _mus_nm[_mus_i] != "":
@@ -591,7 +616,7 @@ func _musik_tick(dt: float) -> void:
 				p.set_meta("db", float(e[1]))
 				_mus_g[_mus_i] = 0.0
 				p.volume_db = -80.0
-				p.play(0.0 if nm.begins_with("kit_") else randf() * maxf(0.0, p.stream.get_length() - 1.0))   # (the pieces of the kit: from the start)
+				p.play(0.0 if nm.begins_with("kit_") or nm.begins_with("wahl_") else randf() * maxf(0.0, p.stream.get_length() - 1.0))   # (the pieces of the kit: from the start)
 				_merke("musik:" + nm)
 		_mus_nm[_mus_i] = nm
 	var duck := 1.0 if _t > _duck_bis else 0.4
@@ -805,7 +830,7 @@ func info() -> Dictionary:
 			lim = true
 	return {"ok": true, "kontext": kontext, "ton_am_pc": ton_am_pc(), "musik_an": musik_an, "musik": _mus_nm[_mus_i],
 			"musik_g": snappedf(_mus_g[_mus_i], 0.01), "spannung": snappedf(_spannung, 0.01), "busse": busse_, "begrenzer": lim,
-			"feuer": _feuer.size(), "log": log_.slice(-12)}
+			"feuer": _feuer.size(), "log": log_.slice(-12), "wahl": wahl_.info()}
 
 
 func control(d: Dictionary) -> Dictionary:

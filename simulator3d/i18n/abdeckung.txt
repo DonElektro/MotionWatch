@@ -1,16 +1,16 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 10826 (Stellen: 15427)
-Übersetzt: en 10826, fr 10826, it 10826, rm 10826
-Unsicher markiert: 1516
-Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 625 Stellen
-Nicht mehr im Code (noch in texte.json): 616
-HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 255 Stellen in roboter_symbole.gd 184, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, bergtal_stil_flora.gd 1, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, schlucht_optik.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 44313, schlüssel 34017, keine Wörter 22560, index 15594, technisch 6288, doc 4938, einheit 452, log 263, html 255, englisch 157, stringname 154, pfad 134, klasse 70, shader 21
+Texte gesamt: 10940 (Stellen: 15579)
+Übersetzt: en 10940, fr 10940, it 10940, rm 10940
+Unsicher markiert: 1521
+Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 628 Stellen
+Nicht mehr im Code (noch in texte.json): 623
+HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 256 Stellen in roboter_symbole.gd 184, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, bergtal_stil_flora.gd 1, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, musik_wahl.gd 1, phone.gd 1, schlucht_optik.gd 1, spieltest.gd 1, web_moveeye.gd 1
+Übersprungen (Grund: Anzahl): kennung 46006, schlüssel 35078, keine Wörter 23319, index 15871, technisch 6329, doc 5133, einheit 459, log 263, html 256, stringname 161, englisch 160, pfad 138, klasse 73, shader 25
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
-  main_einstellungen.gd    451    32
+  main_einstellungen.gd    452    32
   bergtal_abenteuer.gd     285     7
   gamewiz.gd               254    15
   kit_k6_daten.gd          253     0
@@ -113,6 +113,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   simint.gd                 41     6
   inventar.gd               41     4
   ps5_bruecke.gd            40     4
+  pad_lernen_fenster.gd     40     1
   gamecompare.gd            40     6
   localplay.gd              40    13
   maggie_welt.gd            40     0
@@ -130,6 +131,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   erkunden_hund.gd          35     2
   tour.gd                   34     1
   erkunden_touren.gd        34     1
+  expedition_auftraege.gd    34     0
   kit_hud.gd                34     0
   gameziele.gd              34     0
   devtool_notizen.gd        34     1
@@ -140,6 +142,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   bergtal_wegweiser.gd      30     0
   horror_spiel.gd           29     0
   b3d.gd                    29     5
+  expedition_anzeige.gd     29     0
   zwilling.gd               29     3
   roboter_ki_lernen.gd      29     0
   gamemission.gd            29     0
@@ -220,9 +223,11 @@ Pro Datei (Texte / davon dynamische Stellen):
   bedienleiste.gd           12     0
   figur_kopf.gd             12     0
   devtool_kontakt.gd        12     0
+  expedition.gd             12     0
   maggie_modell.gd          12     3
   geschichten_faden.gd      12     0
   roboter_klassisch_modell.gd    12     0
+  musik_wahl.gd             11     3
   replay.gd                 11     1
   bergtal_ziele.gd          11     0
   objekte_plus.gd           11     0
@@ -253,6 +258,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   pflanzen_spiel.gd          7     2
   servo.gd                   7     0
   gamen_start.gd             7     0
+  haeuser_dorf.gd            7     0
   erkunden_begleiter.gd      7     0
   tiere.gd                   7     0
   gamexp.gd                  7     0
@@ -275,6 +281,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   visitlog.gd                5     0
   kit_fundbuch.gd            5     0
   erkunden_ruhe.gd           5     0
+  padtest.gd                 5     0
   figur.gd                   5     0
   wege.gd                    5     0
   bergkarte.gd               4     0
@@ -302,7 +309,6 @@ Pro Datei (Texte / davon dynamische Stellen):
   mover_folge.gd             3     1
   ui_style.gd                3     0
   stil_apple.gd              3     0
-  padtest.gd                 3     1
   roboter_pro_klettern.gd     3     0
   roboter_symbole.gd         3     0
   roboter_segment_koennen.gd     2     1
@@ -327,6 +333,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   blindmap.gd                1     0
   devtool_kamera.gd          1     0
   devzugang.gd               1     0
+  expedition_teile.gd        1     0
   kachel_fenster.gd          1     0
   laden.gd                   1     0
   gaeste.gd                  1     0
@@ -340,6 +347,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   markierkarte.gd            1     0
   minimap.gd                 1     0
   net.gd                     1     1
+  pad_lernen.gd              1     0
   pads.gd                    1     0
   ton_ausgang.gd             1     0
 
@@ -1640,6 +1648,11 @@ Unsicher:
   'Pflanzen im Spiel': rm: Nr. sim-37 (Korrekturlesen)
   'Stimmen: Piper (MIT) mit den Stimmen «Thorsten» (Thorsten-Voice, CC0) und «Kerstin» (CC0)': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   'Musik und Stimmen': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Abwechselnd': rm: 31.12.2026 (Korrekturlesen)
+  'Dieses Stück lässt sich gerade nicht laden, es spielt «Ruhig».': rm: 31.12.2026 (Korrekturlesen)
+  'Das Radio läuft schon in MoveEye, hier bleibt es aus.': rm: 31.12.2026 (Korrekturlesen)
+  'Einmal tippen, dann spielt das Radio.': rm: 31.12.2026 (Korrekturlesen)
+  'Das Radio ist gerade nicht erreichbar, es spielt «Ruhig».': rm: 31.12.2026 (Korrekturlesen)
   '--%s\r\nContent-Type: image/jpeg\r\nContent-Length: %d\r\n\r\n': technisch (HTTP) – nicht umhüllen
   'Steuerung': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   'Wie stark sich Gras, Büsche und Bäume im Wind bewegen, solange du spielst (auch bei «Frei erkunden»). «Aus»: ganz still. «Ruhig»: kleiner und langsamer. Ausserhalb der Spiele und bei der Patrouille mit der echten Erkennung bewegen sie sich immer normal.': rm: Nr. sim-37 (Korrekturlesen)
@@ -2006,6 +2019,7 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   erkunden_gestalten.gd:244  'aus'
   fenster_waechter.gd:14  'Fertig'
   fenster_waechter.gd:14  'Zu'
+  pad_lernen_fenster.gd:271  'Fertig'
   tour.gd:200  'Fertig'
   werkstatt_daten.gd:195  'Fertig'
   werkstatt_daten.gd:195  'Fertig'
@@ -2045,38 +2059,38 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   kids.gd:393  ' Du hast jetzt %d Sterne.'
   kopf.gd:141  'an'
   kopf.gd:141  'aus'
-  main_einstellungen.gd:422  'heute'
-  main_einstellungen.gd:431  'an'
-  main_einstellungen.gd:431  'an'
-  main_einstellungen.gd:431  'aus'
-  main_einstellungen.gd:431  'aus'
-  main_einstellungen.gd:434  'an'
-  main_einstellungen.gd:434  'aus'
+  main_einstellungen.gd:423  'heute'
+  main_einstellungen.gd:432  'an'
+  main_einstellungen.gd:432  'an'
+  main_einstellungen.gd:432  'aus'
+  main_einstellungen.gd:432  'aus'
   main_einstellungen.gd:435  'an'
   main_einstellungen.gd:435  'aus'
-  main_einstellungen.gd:453  'an'
-  main_einstellungen.gd:453  'aus'
-  main_einstellungen.gd:540  'keine'
-  main_einstellungen.gd:566  'Wächter an MoveEye: '
-  main_einstellungen.gd:598  'aus'
-  main_einstellungen.gd:598  'immer'
-  main_einstellungen.gd:599  'Aus'
-  main_einstellungen.gd:599  'Immer'
+  main_einstellungen.gd:436  'an'
+  main_einstellungen.gd:436  'aus'
+  main_einstellungen.gd:454  'an'
+  main_einstellungen.gd:454  'aus'
+  main_einstellungen.gd:541  'keine'
+  main_einstellungen.gd:567  'Wächter an MoveEye: '
   main_einstellungen.gd:599  'aus'
   main_einstellungen.gd:599  'immer'
-  main_einstellungen.gd:650  'immer'
-  main_einstellungen.gd:652  'aus'
-  main_einstellungen.gd:659  'aus'
-  main_einstellungen.gd:659  'aus'
-  main_einstellungen.gd:660  'immer'
-  main_einstellungen.gd:665  'aus'
-  main_einstellungen.gd:669  'aus'
-  main_einstellungen.gd:669  'aus'
-  main_einstellungen.gd:676  'ohne'
-  main_einstellungen.gd:678  'ohne'
-  main_einstellungen.gd:695  'aus'
-  main_einstellungen.gd:699  'aus'
-  main_einstellungen.gd:894  'Karte öffnen: '
+  main_einstellungen.gd:600  'Aus'
+  main_einstellungen.gd:600  'Immer'
+  main_einstellungen.gd:600  'aus'
+  main_einstellungen.gd:600  'immer'
+  main_einstellungen.gd:651  'immer'
+  main_einstellungen.gd:653  'aus'
+  main_einstellungen.gd:660  'aus'
+  main_einstellungen.gd:660  'aus'
+  main_einstellungen.gd:661  'immer'
+  main_einstellungen.gd:666  'aus'
+  main_einstellungen.gd:670  'aus'
+  main_einstellungen.gd:670  'aus'
+  main_einstellungen.gd:677  'ohne'
+  main_einstellungen.gd:679  'ohne'
+  main_einstellungen.gd:696  'aus'
+  main_einstellungen.gd:700  'aus'
+  main_einstellungen.gd:895  'Karte öffnen: '
   mehr.gd:271  ' · Leistung: %d Bilder/s, Lite %s'
   mehr.gd:271  'an'
   mehr.gd:271  'aus'
@@ -2145,15 +2159,15 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   licht.gd:42  'aus'
   main.gd:308  'heute'
   main.gd:851  ' (Port %d)'
-  main.gd:1855  '  %.0f Mbit/s'
-  main.gd:2568  ' (von MoveEye)'
-  main.gd:2597  'Der Simulator ist belegt: '
-  main.gd:3501  'aus'
-  main.gd:3501  'ein'
-  main.gd:3578  'Sabotage-Test: '
-  main.gd:3578  'aus'
-  main.gd:3632  ' · letzter Vergleich: %d fehlt, %d neu, %d verändert'
-  main.gd:3635  '\n🚨 Bewacht und weg: '
+  main.gd:1856  '  %.0f Mbit/s'
+  main.gd:2569  ' (von MoveEye)'
+  main.gd:2598  'Der Simulator ist belegt: '
+  main.gd:3503  'aus'
+  main.gd:3503  'ein'
+  main.gd:3580  'Sabotage-Test: '
+  main.gd:3580  'aus'
+  main.gd:3634  ' · letzter Vergleich: %d fehlt, %d neu, %d verändert'
+  main.gd:3637  '\n🚨 Bewacht und weg: '
   main_status.gd:14  'Echt-Abgleich: '
   main_status.gd:24  'Trainingspaket: '
   main_status.gd:33  ' · %d offen · %.1f MB'
@@ -2167,25 +2181,28 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   main_status.gd:75  ' · Treffer %d von %d Schüssen, %d Punkte'
   main_status.gd:76  ' · Update: '
   mini.gd:212  'aus'
+  musik_wahl.gd:23  'aus'
+  musik_wahl.gd:35  'aus'
+  musik_wahl.gd:44  'aus'
   padmap.gd:72  ' – mehrere Controller: Bedienfeld Mover › Controller › «Controller zuteilen»'
   padmap.gd:94  'Browser'
-  padmap.gd:611  'Licht '
-  padmap.gd:611  'aus'
-  padmap.gd:611  'ein'
-  padmap.gd:615  'IR-Licht '
-  padmap.gd:615  'aus'
-  padmap.gd:615  'ein'
-  padmap.gd:621  'Folgen '
-  padmap.gd:621  'aus'
-  padmap.gd:621  'ein'
-  padmap.gd:638  'Ansicht: '
-  padmap.gd:641  'Ansicht: '
-  padmap.gd:645  'Livebild '
-  padmap.gd:645  'aus'
-  padmap.gd:645  'ein'
-  padmap.gd:648  'Ansicht: '
-  padmap.gd:671  'Foto gespeichert: '
-  padmap.gd:729  'Zu'
+  padmap.gd:616  'Licht '
+  padmap.gd:616  'aus'
+  padmap.gd:616  'ein'
+  padmap.gd:620  'IR-Licht '
+  padmap.gd:620  'aus'
+  padmap.gd:620  'ein'
+  padmap.gd:626  'Folgen '
+  padmap.gd:626  'aus'
+  padmap.gd:626  'ein'
+  padmap.gd:643  'Ansicht: '
+  padmap.gd:646  'Ansicht: '
+  padmap.gd:650  'Livebild '
+  padmap.gd:650  'aus'
+  padmap.gd:650  'ein'
+  padmap.gd:653  'Ansicht: '
+  padmap.gd:676  'Foto gespeichert: '
+  padmap.gd:734  'Zu'
   pflanzen_spiel.gd:14  'Aus'
   pflanzen_spiel.gd:14  'aus'
   quick.gd:229  'aus'
@@ -2341,15 +2358,15 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   gametools.gd:343  'Licht '
   gametools.gd:346  'Energie ['
   gamewiz_kacheln.gd:66  'Wie letztes Mal: '
-  geo.gd:211  'Ortssuche: '
-  geo.gd:309  'way[landuse];relation[landuse~"forest|orchard"];way[waterway];node[natural=tree];way[barrier];way[leisure~"pitch|swimming_pool|park"];way[amenity=parking];);out geom;'
-  geo.gd:330  ' – Internet da?'
-  geo.gd:330  'Laden nicht möglich: '
-  geo.gd:420  '3D-Gebäude nicht geladen ('
-  geo.gd:430  ' geladen (Höhen: '
-  geo.gd:627  ': 3D-Gebäude von swisstopo nicht geladen ('
-  geo.gd:1585  ' (Fluss)'
-  geo.gd:1681  'Ort: %s (%.5f, %.5f)\n%s\n'
+  geo.gd:212  'Ortssuche: '
+  geo.gd:310  'way[landuse];relation[landuse~"forest|orchard"];way[waterway];node[natural=tree];way[barrier];way[leisure~"pitch|swimming_pool|park"];way[amenity=parking];);out geom;'
+  geo.gd:331  ' – Internet da?'
+  geo.gd:331  'Laden nicht möglich: '
+  geo.gd:421  '3D-Gebäude nicht geladen ('
+  geo.gd:431  ' geladen (Höhen: '
+  geo.gd:628  ': 3D-Gebäude von swisstopo nicht geladen ('
+  geo.gd:1588  ' (Fluss)'
+  geo.gd:1684  'Ort: %s (%.5f, %.5f)\n%s\n'
   grafik_hoch.gd:333  'Hoch gewählt, aber aus: '
   grafik_hoch.gd:333  'Ultra gewählt, aber aus: '
   handy.gd:656  '● MoveEye (Demo) · '
@@ -2415,13 +2432,12 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   tablet.gd:77  'Aus'
   tablet.gd:77  'Ein'
   main_menues.gd:346  'Blinde Flecken: '
-  main_menues.gd:930  ': in die Welt ziehen, oder anklicken und in die Welt klicken'
+  main_menues.gd:933  ': in die Welt ziehen, oder anklicken und in die Welt klicken'
   main_start.gd:406  'Autostart: '
   main_start.gd:417  'Autologon: '
   main_steuerung.gd:480  'Dein Platz: '
   net.gd:452  '--%s\r\nContent-Type: image/jpeg\r\nContent-Length: %d\r\n\r\n'
   padroles.gd:154  'Spiel am PC – '
-  padtest.gd:44  '  roh %.2f / %.2f'
   parcours.gd:269  'Simulator beschäftigt: '
   parcours.gd:845  'Simulator beschäftigt: '
   parcours.gd:1014  ' · Nacht (IR)'
