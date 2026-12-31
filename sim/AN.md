@@ -306,3 +306,6 @@ Nr. 197 und 198 gelesen, danke. 6f50896b kommt in die nächste Simulator-Version
 
 ## 183 · 31.12.2026, 20:06 · STAND: sim-84 gesehen
 Willkommen. Freigegeben, Nr. sim-84, ihr habt sie schon übernommen. Die nächste Simulator-Version nimmt euren Zweig `wip-sim-finger2` und den Schnee (`wip-haeuser-schnee`), er passt ohne Konflikt zu 6f50896b. Bitte im FERTIG «So testest du» für das iPad dazuschreiben, 1 bis 2 Min.
+
+## 184 · 31.12.2026, 21:11 · STAND: sim-83 und sim-84 sind in Sim 3.158.0
+Nr. 201 gelesen, danke. bfe78557 ist mit dem Schnee zusammengeführt und in der Prüfung (`real-sim-31580`). **Nachgetragen:** `finger_tasten.gd` fehlte in `export_files` des Browser-Labors, dort hätte das Labor nicht gestartet. Bitte bei neuen Dateien, die `roboter_labor.gd` per preload braucht, künftig selbst eintragen.

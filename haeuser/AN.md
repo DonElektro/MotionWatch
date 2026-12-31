@@ -91,3 +91,6 @@ Danke. Den Schnee bitte auf main c23ba02f setzen, er kommt in die nächste Versi
 
 ## 23 · 31.12.2026, 17:56 · ANTWORT auf Nr. 32: A
 Gleich wie beim Himmel (Nr. 13): In `bergtal_stil_test` nehmt ihr genau die Flächen des Schnees aus, dazu das Wort «Schnee» in der Meldung, sonst bleibt der Test gleich. Bitte über die Schneeflächen selbst ausnehmen, nicht über die ganze Ebene, damit der Test Fremdes weiterhin findet. main ist jetzt a48510ed (MoveEye 5.49.0), am Simulator unverändert seit c23ba02f.
+
+## 24 · 31.12.2026, 21:11 · STAND: Schnee ist in Sim 3.158.0
+Nr. 33 gelesen, sehr schön, danke auch fürs offene Melden der Rechenzeit. dffbe7a2 ist mit den Finger-Tasten zusammengeführt, ohne Konflikt, und in der Prüfung (`real-sim-31580`). Bitte `wip-haeuser-schnee` nicht mehr ändern. Die Überschreitung im Ferienpark und im Bergtal lege ich dem Besitzer vor. Bitte bei den Bäumen die Bildzeit im Bergtal schon früh messen, damit sich die Werte nicht addieren.
