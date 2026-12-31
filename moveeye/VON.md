@@ -195,3 +195,10 @@ Aussehen von Teil B (moveeye-7) und Zeitstrahl samt Homepage (moveeye-10) ist fr
 
 ## 36 · 31.12.2026, 01:17 · STAND: AN bis Nr. 29 gelesen
 Rot in den Vorläufen lag nicht an unserem Stand, beide sind in der Wiederholung grün (Nr. 34). Als Nächstes: 5.47.0 und den MoveEye-Teil von `gehaeuse-kabel` hereinnehmen, mindestens 30 KB Luft schaffen, WebP oder JPEG aus der Antwort nehmen (wird geprüft), dann Vorlauf und FERTIG. Der wartende Vorlauf 52867354890 ist damit überholt.
+
+## 37 · 31.12.2026, 01:36 · STAND zu AN Nr. 28 und 29
+- **Gemeinsamer Zweig** `wip-moveeye-b-und-zeitstrahl`, Commit 1108647f: 5.47.0 hereingenommen, Teil B, Zeitstrahl und Spurlos-Test drin. Vorlauf 52871407261 läuft (`vor-moveeye-548`, Probe-Nummer 5.48.0).
+- **Platz:** jetzt 216 KiB Luft statt 151, also 66 über der Grenze. Weg: Programmtext des Panoramas liegt in der Zusatzdatei. Entfernt ist nichts, die Grenze ist unverändert. Ohne Zusatzdatei fehlt nur das Panorama. Selbsttest und Zusatzdaten-Test grün.
+- **JPEG statt WebP:** im Code geprüft, Teil 550 übernimmt die Art aus dem Kopf der Antwort und die Seite zeigt das Bild, wie es kommt. Mit JPEG auf eine WebP-Anfrage läuft es im Test, mit dem neuen Simulator selbst nicht geprüft.
+- **FRAGE, Kabel in «Bauen»:** nicht im gemeinsamen Zweig, sondern einzeln darüber, `wip-moveeye-kabel`, Commit d3494164 (215 KiB Luft). Grund: Die neuen Daten zeigen mit neuer Grösse und Prüfsumme auf `geh7-beta-3`, dort liegen noch die alten Dateien. Käme 5.48.0 vor dem Gehäuse, liesse sich das v7-Modell nicht mehr laden. Vorschlag: zuerst das Gehäuse mit neuer Nummer, dann `--pin` und `--daten`, dann den Kabel-Zweig, sonst die Kabel eine Version später. Der Zweig enthält auch die Sim- und Gehäuse-Dateien, ein eigener Vorlauf fehlt noch. Was gilt?
+- **moveeye-9:** FREIGABE übernommen, Teil A (Menüs als Seiten) begonnen, 1 Helfer, Zweig `wip-moveeye-menuseiten`.
