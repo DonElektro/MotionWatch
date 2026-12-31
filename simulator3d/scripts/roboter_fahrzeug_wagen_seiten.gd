@@ -524,6 +524,8 @@ func _deichsel_text() -> String:
 		return ro + " · " + T.t("Losgelassen – Motoren aus, die Bremsen halten")
 	if not m.angekuppelt:
 		return T.t("Losgelassen – Motoren aus, die Bremsen halten")
+	if m.abgrund:
+		return T.t("Kante: weiter geht es mit dem Wagen nicht")
 	var z: float = m.zug
 	var a := (T.t("Zug %.0f N (%.1f kg)") if z >= 0.0 else T.t("Druck %.0f N (%.1f kg)")) % [absf(z), absf(z) / 9.81]
 	return (ro + " · " if ro != "" else "") + a + " · " + T.t("Gewicht an der Deichsel %.1f kg") % (float(m.stuetzlast) / 9.81)

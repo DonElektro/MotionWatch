@@ -104,13 +104,18 @@ func _run() -> void:
 		print("Höhlenausgang: ", await _ausgang(10))
 		quit(0)
 		return
+	if "--schlucht" in a:
+		await _los_mit(35)
+		await _schlucht()
+		quit(0 if errs.is_empty() else 1)
+		return
 	if "--bruecke" in a:
 		await _bruecke()
 		quit(0)
 		return
 	await _andere("--messen" in a)
 	if not "--messen" in a:
-		for t in [_halle, _tal, _zurueck]:
+		for t in [_halle, _tal, _schlucht, _zurueck]:
 			print("== ", t.get_method(), "  ", Time.get_ticks_msec() / 1000, " s")
 			await (t as Callable).call()
 	print("Dauer %d s" % (Time.get_ticks_msec() / 1000))
@@ -313,6 +318,42 @@ func _tal() -> void:
 	knopf("los")
 	await _sek(1.0)
 	ok("steht wieder, er sitzt", not m.gekippt and m.angekuppelt and m.fahrt.werte["sitz"] == 1.0 and absf(m.tempo) < 0.1)
+
+
+func _los_mit(kg: int) -> void:
+	hl.control({"do": "wahl", "modell": "wagen", "gang": "h3"})
+	hl.control({"do": "los"})
+	await _sek(0.5)
+	tu("gepaeck", kg)
+
+
+func _schlucht() -> void:
+	"""an der Hängebrücke Tüfelsschlund (20 m tief, der Belag trägt nur Figuren) stürzt er in keiner Fahrart hinunter"""
+	var c: Vector2 = Bt.GORGE_BRIDGE
+	var m = robo.model
+	for art in ["ziehen", "mitfahren", "buegel", "ziehen"]:
+		stellen(Vector2(c.x - 60.0, c.y), Vector2.RIGHT)
+		await _sek(1.0)
+		if m.modus != art:
+			tu("fahrart", art)
+			await umgebaut(art)
+		stellen(Vector2(c.x - 16.0, c.y), Vector2.RIGHT)
+		await _sek(1.0)
+		var t := ""
+		for i in 40:
+			var p: Vector3 = robo.tal_pos()
+			lenken_zu(b.W(Vector3(p.x + 4.0, p.y, c.y)), 0.6)
+			await _sek(0.5)
+			if text().contains("Kante") or text().contains("er hält an"):
+				t = text()
+		var q: Vector3 = robo.tal_pos()
+		hl.control({"do": "fahren", "v": 0.0, "r": 0.0})
+		ok("Schlucht, %s: bleibt oben und sagt warum" % art, not m.gekippt and m.angekuppelt and q.y > 95.0 and q.x < c.x - 7.0 and t != "", "x %+.1f m, Höhe %.1f, %s" % [q.x - c.x, q.y, t])
+		if art == "ziehen":
+			hl.control({"do": "fahren", "v": -1.0, "r": 0.0})
+			await _sek(4.0)
+			hl.control({"do": "fahren", "v": 0.0, "r": 0.0})
+			ok("… und rückwärts kommt er wieder weg", robo.tal_pos().x < q.x - 0.8 and not m.gekippt, "%.1f m" % (q.x - robo.tal_pos().x))
 
 
 func _zurueck() -> void:
