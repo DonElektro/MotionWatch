@@ -76,6 +76,12 @@ func weg() -> void:
 	_nie.clear()
 
 
+func neu() -> void:
+	"""die Szene ist neu gebaut: gleich suchen, nicht erst nach NEU_S"""
+	_t = 0.0
+	_mitte_alt = Vector3.INF
+
+
 func fertig() -> bool:
 	"""alles angelegt, was gerade nötig ist (Test, Bilder)"""
 	return _soll and not _suche and _dazu.is_empty() and _ab.is_empty() and _mitte_alt != Vector3.INF

@@ -205,6 +205,8 @@ func _lage() -> void:
 		_welt_neu()
 		_bau_z = -1
 		_bau_los()
+		if dinge != null:
+			dinge.neu()
 	_bluemchen(true)
 	_hohl_nah()
 	var da := offen > 0.005
