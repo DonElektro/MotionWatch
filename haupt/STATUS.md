@@ -1,11 +1,11 @@
-Zeit: 31.12. 21:11
+Zeit: 31.12. 22:08
 Teil: Sim 3.158.0
 Ampel: 🟡
-Prozent: 80
-Macht gerade: Sim 3.158.0 mit Finger-Tasten und neuem Schnee ist in der Prüfung, der Auftrag an den Pi ist bereit
-Fertig: Sim 3.158.0 geprüft 31.12. 22:15 bis 01.01. 00:30
+Prozent: 95
+Macht gerade: Sim 3.158.0 ist ganz grün geprüft, der Auftrag an den Pi auch, beides wartet auf den Besitzer
+Fertig: rund 20 Min. nach der Freigabe
 Assistenten: 0
-Wartet auf Besitzer: Freigabe tippen: Auftrag an den Pi für den Kanex-Test
+Wartet auf Besitzer: Freigabe tippen: Sim 3.158.0 veröffentlichen, danach den Auftrag an den Pi für den Kanex-Test
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
@@ -13,7 +13,7 @@ Danach: Kanex, danach Bäume
 Zusammengefasst: 1
 Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und haupt-132 bis haupt-140 ohne haupt-139, dazu haupt-141 bis haupt-150 haupt-152 bis haupt-155, haupt-158, haupt-159, haupt-160 bis haupt-163
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
-Teile: Sim 3.158.0, Finger-Tasten und Schnee | 80 | 31.12. 22:15 bis 01.01. 00:30
+Teile: Sim 3.158.0, Finger-Tasten und Schnee | 95 | nach der Freigabe
 Teile: Nie mehr umsonst beamen | 100 | 31.12. 13:06
 Teile: Sim 3.155.0 samt Radio | 100 | 31.12. 10:09
 Teile: Sim 3.157.0, Robi, Wanderwagen, Besucher, Maschinen, Himmel | 100 | 31.12. 16:11
