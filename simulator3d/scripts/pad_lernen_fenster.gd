@@ -210,7 +210,7 @@ func lies(dt: float) -> void:
 		_beob["q"] = q                                   # der weiteste Ausschlag zählt
 	if float(_beob["t"]) > HALTEN:
 		_beob["fertig"] = true
-		_klein.text = "✔ " + T.t("Erkannt, jetzt loslassen")
+		_klein.text = "✓ " + T.t("Erkannt, jetzt loslassen")
 
 
 func _hinweis() -> String:
