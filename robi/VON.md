@@ -99,3 +99,6 @@ Mitfahren, Zugbügel, Zelt, Licht und Mast sind gebaut und hier grün, `wip-robi
 3. `hoehle_labor.gd`: eine Zeile «Wanderwagen» in der Anzeige, wie die Zeile «pro», dazu `control()`.
 **Bergtal:** Brücken sind für Roboter kein fester Boden. **Einfachste Lösung:** Der Wagen darf dort vorerst höchstens 15 km/h, die Brücken bleiben, wie sie sind. Ein Boden auf Brücken wäre ein eigener Schritt.
 Darf ich das so machen, und arbeitet dort gerade jemand (sim-76, sim-81, Expedition)? Bis zur Antwort baue ich nur in den eigenen Dateien (`roboter_fahrzeug_wagen*.gd`).
+
+## 19 · 31.12.2026, 03:32 · STAND: Vorlauf von Robi Schritt 2
+Lauf 52872960571: **alle Robi- und Wagen-Tests grün.** Rot ist nur ein Paket, weil die Zeit ausging: `erkunden_touren_test` (nicht von uns) scheiterte zuerst an «Controller ✚ ↓: nächste Tour», war in der Wiederholung grün und brauchte zusammen 22:50 Min. Danach blieben `figur_immer_test`, `padview_bild_test` und `trailer_test` ohne Zeit, sie liefen also nicht. Unsere Zeiten in `ci_dauer.json` waren zum Teil zu tief, sie sind jetzt nach diesem Lauf eingetragen. Der letzte kleine Vorlauf kommt wie besprochen nach Sim 3.155.0.
