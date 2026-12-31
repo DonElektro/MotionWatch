@@ -70544,11 +70544,11 @@
   "rm": "%.0f da %.0f km/h",
   "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
  },
- "Abgenommen": {
-  "en": "Taken off",
-  "fr": "Retiré",
-  "it": "Tolto",
-  "rm": "Prendì davent",
+ "Ohne Mast": {
+  "en": "Without mast",
+  "fr": "Sans mât",
+  "it": "Senza palo",
+  "rm": "Senza mast",
   "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
  },
  "An der Deichsel ziehen": {
@@ -70658,7 +70658,7 @@
  },
  "Feststellbremse anziehen": {
   "en": "Apply the parking brake",
-  "fr": "Serrer le frein de stationnement",
+  "fr": "Serrer le frein",
   "it": "Tirare il freno di stazionamento",
   "rm": "Trair il frain da parcar",
   "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
@@ -70679,16 +70679,16 @@
  },
  "Inlineskates": {
   "en": "Inline skates",
-  "fr": "Rollers en ligne",
+  "fr": "Rollers",
   "it": "Pattini in linea",
   "rm": "Skates en lingia",
   "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
  },
  "Joggen": {
   "en": "Jogging",
-  "fr": "Faire du jogging",
-  "it": "Fare jogging",
-  "rm": "Far jogging",
+  "fr": "Jogging",
+  "it": "Jogging",
+  "rm": "Jogging",
   "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
  },
  "Kamera neigen": {

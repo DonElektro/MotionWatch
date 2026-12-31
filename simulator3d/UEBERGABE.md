@@ -429,7 +429,7 @@ Text `cpu_text_von()` in `main.gd`; im Fenster in der Titelzeile (`_titel_setzen
 
 ## NEU 3.122.0 (wip-wanderwagen, 22.12.2026): Wanderwagen im Roboter-Labor, Schritt 1
 
-- **Was:** drittes Fahrzeug in der Modell-Liste (auch in der Höhle): Gepäckwagen mit 2 Rädern, den eine gehende Figur an der Deichsel zieht. Er hilft bergauf nach Hilfe-Stufe (aus / 30 / 60 / 80 / 95 %), bremst bergab immer selbst (90 %) und lädt; voller Akku → Scheibenbremsen; Loslassen / Sturz = Motoren aus, sanft bis Halt; Feststellbremse. **Schritt 2 (Mitfahren, Zugbügel, Zelt, Licht, Mast) ist nicht gebaut**; das Klapprad liegt nur als Bild und Masse eingeklappt vorne.
+- **Was:** drittes Fahrzeug in der Modell-Liste (auch in der Höhle): Gepäckwagen mit 2 Rädern, den eine gehende Figur an der Deichsel zieht. Er hilft bergauf nach Hilfe-Stufe (aus / 30 / 60 / 80 / 95 %), bremst bergab immer selbst (90 %) und lädt; voller Akku → Scheibenbremsen; Loslassen / Sturz = Motoren aus, sanft bis Halt; Feststellbremse. Mitfahren, Zugbügel, Zelt, Licht und Mast: Schritt 2 unten.
 - **Dateien:** `roboter_fahrzeug_wagen.gd` (erbt von `…_modell.gd`: Form, Massen, Figur, Deichsel, Regler, Energie, Kippen, Bild), `…_wagen_bewegung.gd` (Befehl → Figur; «Gangart» = Hilfe-Stufe), `…_wagen_seiten.gd` (Bedienfeld, «Anleitung: Wanderwagen»), `…_wanderer.gd` (Figur, nur Bild). Alle vier im Export «labor». Test `werkzeuge/roboter_wagen_test.gd`.
 - **Physik:** Deichsel starr am Wagen, Kugelgelenk an der Figur; Kraft = Feder + Dämpfer in 3 Richtungen, implizit (`_deichsel_step`). Regler (`_antrieb_step`) kennt weder Masse noch Boden: nötige Kraft = gemessener Zug + eigene Radkraft (0,15 s gefiltert), schneller Teil aus Neigung × gewogenem Gewicht. Räder, Federung und Haft-Anker vom Quad, aber mit vorgegebenem Moment (`tab["moment_regler"]`: `tc` Motor, `scheibe` / `scheibe_v` Scheibenbremse).
 - **Energie:** Radleistung + Wicklung (`VERLUST` 20 % der Leistung am vollen Moment) + Leerlauf 0,25 N·m je Motor, Regler 95 %, Akku 97 % je Richtung, Elektronik 6 W. Annahmen, nicht gemessen.
@@ -438,6 +438,15 @@ Text `cpu_text_von()` in `main.gd`; im Fenster in der Titelzeile (`_titel_setzen
 - **Vereinfacht:** die Figur ist eine geführte Bewegung (zieht höchstens 300 N, fällt nicht um), Gepäck fest verzurrt.
 - **Tabelle je Art** (`ARTEN` in `roboter_fahrzeug_modell.gd`) ersetzt die Abfragen `art == "mover"`; Schritt 2 der Anleitung «Neues Fahrzeug hinzufügen» unten heisst jetzt: eine Zeile in `ARTEN`; weicht das Fahrzeug stark ab, eine eigene Klasse wie `roboter_fahrzeug_wagen.gd`.
 - **/control «roboter»:** `variante: "wagen"`, `lenkung` = h0 … h4, `loslassen`, `ankuppeln`, `feststellbremse` / `deckel` {on}, `zaehler`.
+
+### Schritt 2 (Nr. robi-4, 31.12.2026): Mitfahren, Zugbügel, Zelt, Licht, Mast
+
+- **Dateien:** `…_wagen_fahren.gd` (Umbau, Antrieb, Kurvenbremse, Fahrer), `…_klapprad.gd` (drittes Rad), `…_buegel.gd` (Figur am Zugbügel); `…_aufbau.gd` (Hülle: `setze(name, wert)`, `grund()`) mit `…_zelt.gd`, `…_licht.gd`, `…_mast.gd`. Die Köpfe sagen, was gerechnet wird. An der Deichsel ist `fahrt == null` und alles rechnet Zahl für Zahl wie in Schritt 1.
+- **Physik:** nichts hält ihn aufrecht ausser Rädern und Stützen. Mitfahren: Kurvenbremse mit Reserve zur Kippgrenze, der Fahrer lehnt sich, zu steil = er bleibt stehen (`zu_steil`), bevor das Klapprad abhebt.
+- **Wahl und Speichern:** `WAHL_W` in `p` (modus, v_fahrt, gangart, v_gehen / v_joggen / v_skates, licht, camping, mast, mastbild), gesetzt über `set_param()`; das Labor speichert `p` wie bisher. `einrichten()` (nur das Bedienfeld ruft es) stellt alles vor dem ersten Bau wieder her, das Zelt ist immer eingepackt. Höhle und Bergtal beginnen immer an der Deichsel.
+- **Bedienfeld:** Zeilen «Fahrart» (oben) und «Zelt, Licht und Mast» (unter Auto-Power), `_platz()` in `…_wagen_seiten.gd`. Lehnt der Wagen ab, steht der Grund dort (`_grundzeile`), daneben je nach Grund ein Knopf (`HILFEN`: Gepäck auf 35 kg, Feststellbremse anziehen, Zelt abbauen, Wieder ankuppeln). Neuer Grund mit Knopf = eine Zeile in `HILFEN`.
+- **Tests:** `roboter_wagen_fahren_test`, `roboter_wagen_aufbau_test` (ohne Bedienfeld), `roboter_wagen_labor_test` (alles über die Knöpfe, speichern, Modellwechsel). Bilder: `roboter_wagen_labor_bilder.gd`, `…_fahren_bilder.gd`, `…_aufbau_bilder.gd`.
+- **Falle:** `fahrt` hält `buegel`, darum kennt `buegel` seine `fahrt` nur schwach (`weakref`); sonst werden beide nie frei.
 
 ## NEU 3.121.0 (real-sim-grafik, 22.12.2026): Grafik Schritt 3 «Boden» + Schritt 4 «Streuobjekte» im Bergtal
 

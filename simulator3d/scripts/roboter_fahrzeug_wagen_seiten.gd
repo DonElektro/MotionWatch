@@ -29,7 +29,7 @@ const AUFBAU_TEXT := [
 	"MoveEye-Mast: derselbe Kopf wie bei Quad und Mover, abnehmbar. Er hebt den Schwerpunkt etwas an. Das Kamerabild erscheint im kleinen Bild der Ansicht.",
 ]
 const LICHT_W := [["aus", "Aus"], ["auto", "Automatisch"], ["ein", "Ein"]]
-const MAST_W := ["Abgenommen", "Niedrig (1,45 m)", "Hoch (2,10 m)"]
+const MAST_W := ["Ohne Mast", "Niedrig (1,45 m)", "Hoch (2,10 m)"]
 const TEMPO_W := {"gehen": "Tempo beim Gehen", "joggen": "Tempo beim Joggen", "skates": "Tempo auf Inlineskates"}
 # Was einen Grund behebt: Grund -> [Knopf, was er tut (_helfen)]
 const HILFEN := {
@@ -120,6 +120,11 @@ static func _sym(k: String) -> String:
 	return k if SYMBOLE.SYM.has(k) else ""
 
 
+static func _fest(t: String) -> String:
+	"""Zahl und Einheit bleiben beim Umbrechen beisammen («1,45 m», «35 kg»)"""
+	return t.replace(" m)", "\u00a0m)").replace(" kg", "\u00a0kg")
+
+
 func _reihe(pg: Control) -> HBoxContainer:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 4)
@@ -153,6 +158,7 @@ func _fahrart(pg: VBoxContainer) -> void:
 		b.custom_minimum_size.y = 44
 		w["modus_" + id] = b
 	_grundzeile(pg, "modus")
+	w["fest_hier"] = lab._toggle(pg, T.t("Feststellbremse"), false, func(on: bool): lab.model.set_feststell(on))   # (only while it is on: it holds him)
 	w["modus_info"] = _zeile(pg)
 	_regler(pg, ["v_fahrt", "Höchsttempo", "km/h", 1.0])
 	var h := _reihe(pg)
@@ -195,7 +201,7 @@ func _aufbau(pg: VBoxContainer) -> void:
 	pg.add_child(UI.small(T.t("MoveEye-Mast")))
 	var hm := _reihe(pg)
 	for i in MAST_W.size():
-		var b: Button = lab._button(hm, T.t(MAST_W[i]), func(): mast_waehlen(i))
+		var b: Button = lab._button(hm, _fest(T.t(MAST_W[i])), func(): mast_waehlen(i))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		w["mast_%d" % i] = b
 	_grundzeile(pg, "mast")
@@ -261,8 +267,9 @@ func _gruende() -> void:
 		b.visible = HILFEN.has(g)
 		if b.visible:
 			b.set_meta("tut", HILFEN[g][1])
-			if b.text != T.t(HILFEN[g][0]):
-				b.text = T.t(HILFEN[g][0])
+			var t := _fest(T.t(HILFEN[g][0]))
+			if b.text != t:
+				b.text = t
 
 
 func _helfen(k: String) -> void:
@@ -491,6 +498,8 @@ func _schritt2() -> void:
 	for e in WG.MODI:
 		lab._paint_btn(w["modus_" + str(e[0])], e[0] == m.modus)
 	_gruende()
+	(w["fest_hier"] as CheckButton).set_pressed_no_signal(m.feststell)
+	_sichtbar(w["fest_hier"], m.feststell)
 	_sichtbar(w["modus_info"], not zieht or m.fahrt != null)
 	if (w["modus_info"] as Control).is_visible_in_tree():
 		(w["modus_info"] as Label).text = _fahrt_text() + "\n" + _akku_kurz()
