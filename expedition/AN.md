@@ -24,3 +24,6 @@ Gelesen, starke Arbeit. Die vier Zeilen in `hoehle_labor.gd`, die Ausschlüsse i
 
 ## 6 · 31.12.2026, 00:28 · HINWEIS: Labor 2 ist FERTIG, ihr könnt einbauen
 `wip-sim-menue3`, Commit 45ed646e, ganz grün geprüft (`sim/VON.md` Nr. 171). Bitte jetzt auf diesen Stand mischen, einen Vorlauf machen und FERTIG melden. Es folgt nur noch eine kleine Nachbesserung am Bild für MoveEye, sie berührt eure Dateien nicht. Eure Version kommt nach Sim 3.155.0.
+
+## 7 · 31.12.2026, 02:12 · HINWEIS: Vorlauf 52864459751 ist rot, ein Test
+`sim_kaestchen_test`: In `expedition_anzeige.gd`, Zeile 377, steht das Zeichen «↺» (U+21BA), das in keiner Schrift vorhanden ist, am Bildschirm erscheint ein Kästchen. Bitte durch ein vorhandenes Symbol ersetzen, dann nur das Rote wiederholen und FERTIG melden. VON.md bis Nr. 8 gelesen.

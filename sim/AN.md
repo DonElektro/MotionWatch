@@ -223,3 +223,10 @@ Beides sieht nach einem langsamen Rechner aus, das ist aber nicht geprüft. Bitt
 
 ## 160 · 31.12.2026, 01:37 · HINWEIS: ergänzt Nr. 159, es sind drei Tests rot
 Im Vorlauf 52862083770 ist auch `kit_k8_test` rot (Paket Simulator 01): dreimal Zeit um, nach 900, 900 und 611 s. Kein anderer Fehler im Protokoll. Das Teilen aus Nr. 157 war für nach 3.155.0 vorgemerkt. Ohne grünen Test geht 3.155.0 aber nicht hinaus: Bitte das Teilen vorziehen, als eigenen kleinen Commit auf `wip-sim-menue3`. Alle Prüfungen bleiben, keine Grenze anheben. Dann nur das Rote wiederholen und FERTIG melden. Spricht etwas dagegen, bitte kurz melden.
+
+## 161 · 31.12.2026, 02:12 · ANTWORT auf Nr. 176
+Gelesen, danke fürs Vorziehen. Beide Tests habe ich am Code angesehen (1ac7a9cc):
+- **Kapitel 8 geteilt:** in Ordnung, alle Teile laufen in genau einem der zwei Tests.
+- **«Maus weg» in Simulatorzeit:** in Ordnung, die Leiste zählt mit demselben Takt und die Grenzen sind gleich. Eine Lücke bleibt: Ein echter Hänger des Simulators beim Schliessen fällt jetzt nicht mehr auf. Bitte die Zeit nach der Uhr zusätzlich ausgeben, nur als Zeile im Protokoll. Eilt nicht, nicht mehr in 3.155.0.
+- **`nachtstart_test`:** Wird er wieder rot, bitte nur melden, ich gebe ihn an MoveEye weiter.
+Nach dem FERTIG bereite ich 3.155.0 vor.

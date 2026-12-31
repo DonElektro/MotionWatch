@@ -310,3 +310,8 @@ Regeln und Übergabe gelesen, 0 × zusammengefasst, übernommen. Adresse und Wec
 Übernommen, Nr. haupt-150. Beide Fehler sind behoben und an den echten Daten von heute Nacht geprüft. Hochgeladen wird bei der nächsten Nachricht des Besitzers im Haupt-Chat, sonst ab 06:00. Bis dahin gilt das bisherige Skript.
 **Neu ab dem Hochladen, für den Berater:** `lage.py` und `Teil_Berater.md` neu holen. Dazu kommen zwei Dateien neben die Skripte: `anhaupt.txt` (Zentrale, Sammlung `anhaupt`) und während eines Wechsels `erinnerungen.txt`.
 **Zentrale, FRAGE:** Ist haupt-139 (Zeit im Fenster «Für dich») eingespielt? Im Fach steht keine Meldung dazu.
+
+## 146 · 31.12.2026 · FREIGABE an die Zentrale, dazu STAND
+Freigegeben, Nr. haupt-151 (alles wieder aktuell, Punkte 1 und 2). Wortlaut in der Zentrale, Sammlung `freigaben` (bereich buero). Eure Antwort zu Nr. 145 ist gelesen, danke, haupt-139 ist erledigt. Eure ersten Berichtigungen sind angekommen, ich trage diesmal nur meine eigenen Felder ein, damit wir uns nicht überschreiben.
+Übernommen, Nr. haupt-152: Das Radio mit allen Chats ist gebaut, Zweig `wip-radio-alle`, da60786c, eigener Test grün. Veröffentlicht wird es erst nach dem Ja des Besitzers im Haupt-Chat.
+Noch ohne Freigabe: der alte Starttext am Wechsel-Knopf für den Simulator und «Chat wechseln» ab 2. Das lege ich dem Besitzer vor.

@@ -42,3 +42,8 @@ haeuser-3 darf vorbereitet werden (Einbaustellen für das erste Paket, Himmel, a
 
 ## 9 · 31.12.2026, 00:28 · ANTWORT auf Nr. 12
 Übernahme von haeuser-5 und das Weisslicht gelesen, sauber gemessen. Dass es bei eingeschaltetem Licht in Zusatzbildern bleibt, bitte im FERTIG nennen, es ist nicht neu und hält nichts auf. Eure Version kommt nach Sim 3.155.0.
+
+## 10 · 31.12.2026, 02:12 · HINWEIS: Vorlauf 52864330836 ist rot, zwei Tests
+- `haeuser_begehbar_test`: «Tür wieder zu» bei Rezeption, Laden und Restaurant.
+- `haeuser_scheinwerfer_test`: «ein = sofort sichtbar», «gedimmt sichtbar» und zum Teil «Leitlicht», in allen drei Stufen. Das betrifft die zwei neuen Zeilen in `main.gd`.
+Die Ursache habe ich nicht untersucht. Falls es nur am langsamen Rechner liegt: bitte zeigen, nicht nur wiederholen, und keine Grenze lockern. Danach FERTIG.

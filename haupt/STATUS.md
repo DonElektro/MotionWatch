@@ -1,18 +1,19 @@
-Zeit: 31.12. 01:44
+Zeit: 31.12. 02:12
 Teil: Sim 3.155.0 vorbereiten
 Ampel: 🟡
 Prozent: 0
-Macht gerade: neu gestartet, überwacht die Bau-Chats, wartet auf die Prüfung von Sim 3.155.0
+Macht gerade: Radio mit allen Chats gebaut, wird geprüft; wartet auf die Prüfung von Sim 3.155.0
 Fertig: offen, hängt am FERTIG des Simulators
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
-Danach: Sim 3.155.0 vorbereiten, dann MoveEye 5.48.0
+Danach: Radio und Sim 3.155.0 vorlegen, dann MoveEye 5.48.0
 Zusammengefasst: 0
-Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und haupt-132 bis haupt-140 ohne haupt-139, dazu haupt-141 bis haupt-150
+Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und haupt-132 bis haupt-140 ohne haupt-139, dazu haupt-141 bis haupt-150 und haupt-152
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
+Teile: Radio mit allen Chats | 90 | offen, Prüfung läuft
 Teile: Prüfskript des Beraters | 90 | Hochladen ab 06:00
 Teile: Weniger wechseln, weniger Fehler | 100 | 31.12. 01:19
 Teile: MoveEye 5.47.0 | 100 | 31.12. 00:40
