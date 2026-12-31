@@ -5766,6 +5766,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `roboter_wagen_aufbau_test.gd` – CI: --fixed-fps 60
 - `roboter_wagen_fahren_bilder.gd` – Bilder vom Wanderwagen, Schritt 2 (Mitfahren, Zugbügel, Umbau), kleine Welt ohne Labor, echte Physik:
 - `roboter_wagen_fahren_test.gd` – CI: --fixed-fps 120
+- `roboter_wagen_hoehle_test.gd` – CI: --fixed-fps 60
 - `roboter_wagen_labor_bilder.gd` – Bilder vom Wanderwagen im echten Labor (Nr. robi-4): Bedienfeld in Handy- und Laptop-Breite, zwei Fahrten. Nur das Labor (labor.tscn):
 - `roboter_wagen_labor_test.gd` – CI: --fixed-fps 60
 - `roboter_wagen_test.gd` – CI: --fixed-fps 60

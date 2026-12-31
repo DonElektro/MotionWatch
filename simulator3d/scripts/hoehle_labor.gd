@@ -1556,31 +1556,7 @@ func _hud_zeigen() -> void:
 			pb.set_meta("aktion", e[2])
 			pb.pressed.connect(func(): robo.pro_aktion(pid))
 			pr.add_child(pb)
-		var wr := HFlowContainer.new()                     # Wanderwagen (Nr. robi-4): was sie tun, hoehle_roboter.gd wagen_aktion()
-		wr.name = "wagen"
-		wr.add_theme_constant_override("h_separation", 6)
-		wr.add_theme_constant_override("v_separation", 6)
-		vb.add_child(wr)
-		_w["wagen"] = wr
-		for wid in ["fahrart", "gangart", "los", "licht", "zelt", "mast", "gepaeck"]:
-			var wb := Button.new()
-			wb.name = "wagen_" + wid
-			wb.focus_mode = Control.FOCUS_NONE
-			wb.custom_minimum_size = Vector2(0, 40)
-			wb.pressed.connect(func(): robo.wagen_aktion(wid))
-			wr.add_child(wb)
-			_w["wagen_" + wid] = wb
-		var wl := Label.new()
-		wl.name = "wagen_text"
-		vb.add_child(wl)
-		_w["wagen_text"] = wl
-		var wt := TextureRect.new()                        # the camera on the mast (not on Lite)
-		wt.name = "wagen_bild"
-		wt.custom_minimum_size = Vector2(240, 135)
-		wt.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		wt.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		vb.add_child(wt)
-		_w["wagen_bild"] = wt
+		_wagen_feld()
 		var kr := HBoxContainer.new()                      # Power-Mode und Springen beim Fahren (Nr. sim-67)
 		kr.name = "kraft"
 		kr.add_theme_constant_override("separation", 6)
@@ -1609,6 +1585,8 @@ func _hud_zeigen() -> void:
 
 
 func _hud_zu() -> void:
+	if _w.has("wagen") and is_instance_valid(_w["wagen"]):
+		(_w["wagen"] as Control).visible = false
 	if _hud != null and is_instance_valid(_hud):
 		_hud.visible = false
 
@@ -1617,13 +1595,56 @@ const UNTERGRUND := {"hoehle": "Höhle", "rock": "Fels", "scree": "Geröll", "sn
 		"meadow": "Wiese", "forest": "Wald", "moor": "Moor", "road": "Strasse", "pass": "Passhöhe"}
 
 
+func _wagen_feld() -> void:
+	"""Wanderwagen (Nr. robi-4): eigenes Feld oben links, damit der Wagen in der Mitte frei bleibt; die Zeile «Wanderwagen» klappt die Knöpfe
+	ein und aus (auf kleinen Bildschirmen zuerst zu). Was sie tun: hoehle_roboter.gd wagen_aktion()"""
+	var pc := PanelContainer.new()
+	pc.name = "wagen"
+	pc.add_theme_stylebox_override("panel", UI.box(Color(0.08, 0.1, 0.13, 0.85), Color(0.94, 0.62, 0.15, 0.6), 10, 8, 1))
+	pc.position = Vector2(8, 8)
+	(_w["root"] as Control).add_child(pc)
+	_w["wagen"] = pc
+	var v := VBoxContainer.new()
+	v.custom_minimum_size = Vector2(216, 0)
+	v.add_theme_constant_override("separation", 4)
+	pc.add_child(v)
+	var kn := VBoxContainer.new()
+	kn.add_theme_constant_override("separation", 4)
+	kn.visible = not _klein()
+	for wid in ["zeile", "fahrart", "gangart", "los", "licht", "zelt", "mast", "gepaeck"]:
+		var wb := Button.new()
+		wb.name = "wagen_" + wid
+		wb.focus_mode = Control.FOCUS_NONE
+		wb.custom_minimum_size = Vector2(0, 40)
+		wb.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		if wid == "zeile":
+			wb.pressed.connect(func(): kn.visible = not kn.visible)
+			v.add_child(wb)
+			v.add_child(kn)
+		else:
+			wb.pressed.connect(func(): robo.wagen_aktion(wid))
+			kn.add_child(wb)
+		_w["wagen_" + wid] = wb
+	_w["wagen_knoepfe"] = kn
+	var wl := Label.new()
+	wl.name = "wagen_text"
+	wl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(wl)
+	_w["wagen_text"] = wl
+	var wt := TextureRect.new()                            # the camera on the mast (not on Lite)
+	wt.name = "wagen_bild"
+	wt.custom_minimum_size = Vector2(216, 122)
+	wt.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	wt.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	v.add_child(wt)
+	_w["wagen_bild"] = wt
+
+
 func _wagen_zeile() -> void:
-	"""die Zeile «Wanderwagen» der Roboter-Leiste"""
+	"""das Feld «Wanderwagen» nachführen"""
 	var an: bool = robo.ist_wagen() and robo.gebaut()
-	for k in ["wagen", "wagen_text"]:
-		(_w[k] as Control).visible = an
+	(_w["wagen"] as Control).visible = an
 	if not an:
-		(_w["wagen_bild"] as Control).visible = false
 		return
 	var m = robo.model
 	var a = m.aufbau
@@ -1638,9 +1659,11 @@ func _wagen_zeile() -> void:
 		if b.text != tx[k]:
 			b.text = tx[k]
 	(_w["wagen_text"] as Label).text = robo.wagen_text()
+	(_w["wagen_zeile"] as Button).text = T.t("Wanderwagen") + ("  –" if (_w["wagen_knoepfe"] as Control).visible else "  +")
 	var wt: TextureRect = _w["wagen_bild"]
 	wt.texture = a.mast.bild(wt) if a.mast.stufe > 0 else null
 	wt.visible = wt.texture != null
+	(_w["wagen"] as Control).size = Vector2.ZERO
 
 
 func _hud_tick() -> void:

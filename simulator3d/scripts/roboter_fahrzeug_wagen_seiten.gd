@@ -538,15 +538,20 @@ func _warnung() -> String:
 	return T.t("KIPPGEFAHR") + " · " if m.kipp_warnung else ""
 
 
+static func _null(v: float, stufe: float) -> float:
+	"""gerundet, und 0 ohne Minus"""
+	return snappedf(v, stufe) + 0.0
+
+
 func _bewegt() -> String:
-	return lab._move_text() if lab.model.fahrt == null else lab._dir_text(lab.bew.cmd) if lab.bew.cmd != Vector3.ZERO else T.t("Stillstand") if absf(lab.model.tempo) < 0.05 else T.t("Rollt aus")
+	return lab._move_text().replace("-0.00 ", "0.00 ") if lab.model.fahrt == null else lab._dir_text(lab.bew.cmd) if lab.bew.cmd != Vector3.ZERO else T.t("Stillstand") if absf(lab.model.tempo) < 0.05 else T.t("Rollt aus")
 
 
 func status_zeilen() -> Array:
 	var m = lab.model
 	var licht: float = m.aufbau.watt() if m.aufbau != null else 0.0
 	return [T.t("Roboter-Labor") + " · " + (T.t("Physik angehalten") if lab.paused else T.t("Physik läuft")) + (" · " + T.t("Rumpf festgehalten") if m.hold else "")
-			+ (" · " + T.t("Feststellbremse") if m.feststell else ""), _deichsel_text(), _akku_kurz() + (" (" + T.t("Licht und Mast %.0f W") % licht + ")" if licht > 0.0 else "") + " · " + T.t("Neigung %.0f°") % m.neigung.x,
+			+ (" · " + T.t("Feststellbremse") if m.feststell else ""), _deichsel_text(), _akku_kurz() + (" (" + T.t("Licht und Mast %.0f W") % licht + ")" if licht > 0.0 else "") + " · " + T.t("Neigung %.0f°") % _null(m.neigung.x, 1.0),
 			_warnung() + T.t("Kipp-Reserve %.0f°") % m.kipp_winkel + " · " + _bewegt()]
 
 
@@ -645,8 +650,8 @@ func auffrischen() -> void:
 		var kl: Label = lab._w["fz_kipp"]
 		kl.text = _warnung() + T.t("Kipp-Reserve %.0f°") % m.kipp_winkel
 		kl.add_theme_color_override("font_color", UI.RED if (m.kipp_warnung or m.gekippt) else UI.GRN)
-		(lab._w["fz_werte"] as Label).text = T.t("Tempo %.2f m/s (%.1f km/h) · Schlupf %.0f %%") % [m.tempo, absf(m.tempo) * 3.6, m.schlupf_mittel() * 100.0] + "\n" \
-				+ T.t("Neigung: nicken %.1f° · rollen %.1f°") % [m.neigung.x, m.neigung.y]
+		(lab._w["fz_werte"] as Label).text = T.t("Tempo %.2f m/s (%.1f km/h) · Schlupf %.0f %%") % [_null(m.tempo, 0.01), absf(m.tempo) * 3.6, m.schlupf_mittel() * 100.0] + "\n" \
+				+ T.t("Neigung: nicken %.1f° · rollen %.1f°") % [_null(m.neigung.x, 0.1), _null(m.neigung.y, 0.1)]
 		var rows: Array = lab._w.get("fz_raeder", [])
 		var st: float = m.static_last()
 		for i in mini(rows.size(), m.raeder.size()):

@@ -76,6 +76,7 @@ var _quer := 0.5                       # m: wie breit er ist (beim Losfahren gem
 var groesse := 1.0               # 1× / 2× / 4× (Nr. sim-67, gespeichert)
 var power := false                     # Power-Mode (startet immer aus)
 var wagen_grund := ""                  # Wanderwagen: warum er das Letzte nicht getan hat (deutscher Text)
+var _wagen_grund_t := 0.0              # s: so lange steht er schon da
 var _wagen_zu := false                 # das Zelt wird eingepackt, danach wieder ankuppeln
 var _wagen_text = null
 var schub_summe := 0.0                 # m pushed so far (tests)
@@ -213,6 +214,7 @@ func wagen_aktion(id: String, wert = null) -> bool:
 	"""fahrart | gangart | licht | camping | zelt | mast | mastbild | schwenk | neige | gepaeck (kg) | tempo (km/h) | los (Knöpfe der Roboter-Leiste,
 	hoehle_labor.gd); ohne wert = das Nächste. false: wagen_grund sagt warum. Die Bremse fürs Zelt zieht und löst er hier selbst"""
 	wagen_grund = ""
+	_wagen_grund_t = 0.0
 	if not ist_wagen() or not aktiv:
 		return false
 	var m = model
@@ -295,6 +297,9 @@ func _wagen_tick() -> void:
 	"""Licht «automatisch»: dunkel in der Höhle und nachts · draussen langsamer · nach dem Zelt Bremse los und wieder ankuppeln"""
 	model.aufbau.licht.dunkel = innen or (main != null and main.has_method("is_dark") and bool(main.is_dark()))
 	model.tempo_deckel = INF if innen else WAGEN_TAL_KMH
+	_wagen_grund_t += 0.1
+	if _wagen_grund_t > 6.0 or model.gekippt:
+		wagen_grund = ""
 	if model.feststell and model.aufbau.zelt.zu():
 		model.set_feststell(false)
 		if _wagen_zu:

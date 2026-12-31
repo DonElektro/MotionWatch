@@ -138,8 +138,7 @@ func _andere(messen: bool) -> void:
 		hl.control({"do": "wahl", "modell": v, "gang": "auto"})
 		hl.control({"do": "los"})
 		await _sek(0.3)
-		ok("%s: keine Zeile «Wanderwagen», /control «wagen» ohne Wirkung" % v, not (hl._w["wagen"] as Control).visible and not (hl._w["wagen_text"] as Control).visible
-				and not (hl._w["wagen_bild"] as Control).visible and not tu("licht") and (hl._w["pro"] as Control).visible == (v == "kp"))
+		ok("%s: keine Zeile «Wanderwagen», /control «wagen» ohne Wirkung" % v, not (hl._w["wagen"] as Control).visible and not tu("licht") and (hl._w["pro"] as Control).visible == (v == "kp"))
 		robo.ins_labor()
 		hl.modus = "wahl"
 
@@ -151,6 +150,9 @@ func _halle() -> void:
 	var m = robo.model
 	ok("beginnt an der Deichsel mit 70 kg, Zeile «Wanderwagen» da", m.modus == "ziehen" and float(m.p["last"]) == 70.0 and (hl._w["wagen"] as Control).is_visible_in_tree()
 			and not (hl._w["wagen_gangart"] as Control).visible, text())
+	knopf("zeile")
+	ok("die Zeile klappt die Knöpfe ein …", not (hl._w["wagen_fahrart"] as Control).is_visible_in_tree())
+	knopf("zeile")
 	knopf("fahrart")
 	await _sek(0.1)
 	ok("Mitfahren mit 70 kg: abgelehnt, der Grund steht da", m.modus == "ziehen" and text().contains("höchstens 35 kg"), text())
@@ -272,6 +274,8 @@ func _tal() -> void:
 	ok("mit offenem Zelt fährt er nicht", absf(m.tempo) < 0.05 and text().contains("Zelt"), text())
 	hl.control({"do": "fahren", "v": 0.0, "r": 0.0})
 	ok("Mitfahren mit offenem Zelt: abgelehnt", not tu("fahrart", "mitfahren") and robo.wagen_grund.contains("Zelt"), robo.wagen_grund)
+	await _sek(7.0)
+	ok("… der Grund verschwindet nach ein paar Sekunden", robo.wagen_grund == "" and text().contains("Das Zelt steht"), text())
 	knopf("zelt")
 	ok("abgebaut, Bremse los, wieder angekuppelt", await warten(func(): return m.aufbau.zelt.zu() and not m.feststell and m.angekuppelt and not m.wird_angehoben(), 30.0))
 	v = await _fahrt(4.0)
@@ -307,6 +311,7 @@ func _zurueck() -> void:
 	ok("mit halbem Zelt zurück und wieder los: eingepackt, Bremse los, angekuppelt", m.aufbau.zelt.zu() and not m.feststell and m.angekuppelt)
 	hl.control({"do": "zurueck"})
 	await _sek(0.3)
+	ok("bei der Figur ist das Feld weg", not (hl._w["wagen"] as Control).is_visible_in_tree())
 	robo.set_groesse(2.0, false)
 	hl.control({"do": "hin"})
 	await warten(func(): return str(hl.modus) == "wahl", 30.0)
@@ -336,6 +341,35 @@ func _bruecke() -> void:
 	hl.control({"do": "los"})
 	await _sek(0.5)
 	tu("gepaeck", 35)
+	tu("fahrart", "mitfahren")
+	await umgebaut("mitfahren")
+	for d in b.decks:                                       # every bridge along its longer side, riding, 7 m before … 7 m behind
+		var h: Vector2 = d[1]
+		var laengs := (Vector2.RIGHT if h.x >= h.y else Vector2.DOWN).rotated(float(d[2]))
+		stellen((d[0] as Vector2) - laengs * (maxf(h.x, h.y) + 7.0), laengs)
+		await _sek(0.6)
+		var tief := INF
+		var aus := "kommt nicht bis zur Brücke"
+		for i in 100:
+			var p: Vector3 = robo.tal_pos()
+			var q: Vector2 = Vector2(p.x, p.z) + laengs * 4.0
+			var quer: Vector2 = q - (d[0] as Vector2)
+			q -= laengs.orthogonal() * quer.dot(laengs.orthogonal())
+			lenken_zu(b.W(Vector3(q.x, p.y, q.y)), 0.5)
+			await _sek(0.1)
+			var l := (Vector2(p.x, p.z) - (d[0] as Vector2)).dot(laengs)
+			if absf(l) < maxf(h.x, h.y):
+				tief = minf(tief, p.y - 0.55 - float(d[3]))
+				aus = "auf der Brücke"
+			if l > maxf(h.x, h.y):
+				aus = "drüben"
+			if robo.model.gekippt:
+				aus += ", gekippt"
+				break
+		print("Fahrt %s: %s, Räder tiefstens %.1f m gegenüber dem Belag" % [d[0], aus, tief])
+	stellen(Vector2(c.x - 60.0, c.y), Vector2.RIGHT)
+	tu("fahrart", "ziehen")
+	await umgebaut("ziehen")
 	for art in ["ziehen", "mitfahren", "buegel"]:
 		stellen(Vector2(c.x - 60.0, c.y), Vector2.RIGHT)
 		await _sek(1.0)

@@ -41,6 +41,7 @@ var _rumpf: Node3D = null
 var _cam_alt = null                    # robot_cam des Wagens ohne Mast
 var _vp: SubViewport = null
 var _vp_cam: Camera3D = null
+var _vp_folgt: RemoteTransform3D = null    # hängt am Kopf: das Bild ist nie einen Schritt hinter ihm (sonst sähe er sich von hinten)
 var _vp_t := 0.0
 var _vp_zeigt: Control = null
 
@@ -213,8 +214,7 @@ func bild(zeigt: Control) -> Texture2D:
 		_vp.add_child(_vp_cam)
 		w.add_child(_vp)
 		_vp_t = 0.0
-		if is_instance_valid(kamera):
-			_vp_cam.global_transform = kamera.global_transform
+		_vp_folgt = null
 	return _vp.get_texture()
 
 
@@ -236,7 +236,17 @@ func schritt(dt: float) -> void:
 	_vp_t -= dt
 	if _vp_t <= 0.0 and is_instance_valid(kamera) and is_instance_valid(_vp_zeigt) and _vp_zeigt.is_visible_in_tree():
 		_vp_t = BILD_S
-		_vp_cam.global_transform = kamera.global_transform.orthonormalized()
+		if not is_instance_valid(_vp_folgt) or _vp_folgt.get_parent() != kamera:      # (new mast, new head)
+			_vp_folgt = RemoteTransform3D.new()
+			_vp_folgt.update_scale = false
+			kamera.add_child(_vp_folgt)
+			_vp_folgt.remote_path = _vp_folgt.get_path_to(_vp_cam)
+		var vc: Camera3D = w.get_viewport().get_camera_3d()                           # (as the view: its sky, no helper marks, no thermal layer)
+		if vc != null and vc != _vp_cam:
+			_vp_cam.environment = vc.environment
+			_vp_cam.attributes = vc.attributes
+			_vp_cam.cull_mask = vc.cull_mask
+			_vp_cam.far = vc.far
 		_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 

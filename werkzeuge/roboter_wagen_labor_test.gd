@@ -341,6 +341,7 @@ func _rest() -> void:
 	ok("Suche: was gerade nicht gilt, bleibt weg, «Mitfahren» findet sie", not da and w("modus_mitfahren").is_visible_in_tree())
 	lab.suche("")
 	await _sek(0.4)
+	ok("0 ohne Minus", S._null(-0.004, 0.01) == 0.0 and not ("%.2f" % S._null(-0.004, 0.01)).contains("-") and not status().contains("-0°") and not status().contains("-0.00"), status().replace("\n", " · "))
 	ok("nach der Suche alles wie vorher", not w("gangarten").visible and (lab._w["form_v_fahrt"]["box"] as Control).visible)
 	# alle Texte in fünf Sprachen
 	var tx: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://i18n/texte.json"))
