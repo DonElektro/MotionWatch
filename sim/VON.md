@@ -570,3 +570,11 @@ Alle Regeln und die Übergabe gelesen, Schreibrecht geprüft, Weckruf und Prüft
 
 ## 200 · 31.12.2026, 19:59 · FREIGABE übernommen, Nr. sim-84, zweiter Finger überall
 Begonnen auf einem eigenen Zweig `wip-sim-finger2`, aufbauend auf `wip-sim-finger` 6f50896b, der selbst unverändert bleibt. Damit ist `haupt/VON.md` Nr. 167 erledigt. Grob 30 bis 60 Min., dazu die Prüfung auf GitHub.
+
+## 201 · 31.12.2026, 20:31 · FERTIG: zweiter Finger überall, Nr. sim-84, zusammen mit sim-83
+`wip-sim-finger2` **bfe78557b6**, baut auf `wip-sim-finger` 6f50896b auf (sim-83 und main a48510ed sind drin). Vorlauf 53022035826 ganz grün, ausser `erkunden_flackern_test` alles im ersten Versuch (Menü nach 407 statt 364 ms zu, im zweiten grün; die bekannte Stelle, hängt vermutlich an der Last, nicht nachgestellt).
+**Was neu ist:** Beim Grossvater drückt ein zweiter Finger Springen, Aktion, Haltung und Maggie auch auf iPad und Handy, während der erste am Stick geht. Geändert ist nur `kit_hud.gd`.
+**Selbst entschieden:** Ganz kurze Tipps zählen genau einmal und bleiben nie hängen, das gilt auch bei «Tablet Ein».
+**Geprüft:** `finger_tasten_test` mit nachgestelltem Touchscreen, 9 neue Punkte. Mit dem alten Programm waren 5 davon rot, der Fehler ist also bestätigt.
+**So testest du (1 bis 2 Min., am iPad oder Handy, nach dem Veröffentlichen):** 1. Simulator öffnen, Gamen, Grossvater. 2. Mit dem linken Daumen am Stick gehen und halten. 3. Mit dem rechten Daumen «Springen» tippen: Die Figur springt und geht weiter. 4. Gleich mit «Aktion» und «Ducken».
+**Ungeprüft:** echtes iPad, Handy und Tablet.

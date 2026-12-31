@@ -1,14 +1,14 @@
-Zeit: 31.12. 20:04
+Zeit: 31.12. 20:31
 Teil: Zweiter Finger überall (sim-84)
-Ampel: 🟡
-Prozent: 80
-Macht gerade: gebaut, die Prüfung auf GitHub läuft
-Fertig: 31.12. 20:25–21:00, wartet nur auf die Prüfung
+Ampel: 🟢
+Prozent: 100
+Macht gerade: schläft bis 06:00, sim-83 und sim-84 fertig
+Fertig: 31.12. 20:31
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
-Danach: sim-83 und sim-84 zusammen melden
+Danach: nichts, beides kommt in die nächste Sim-Version (VON.md Nr. 201)
 Zusammengefasst: 0
 Freigabe: übernommen, Nr. sim-61, sim-62, sim-63, sim-64, sim-65, sim-66, sim-67, sim-68, sim-69, sim-70, sim-71, sim-72, sim-73, sim-74, sim-75, sim-76, sim-77, sim-78, sim-79, sim-80, sim-81, sim-82, sim-83, sim-84
 Teile: Start (sim-61) | 100 | 29.12. 14:17
@@ -29,7 +29,7 @@ Teile: Bild für MoveEye (sim-75) | 100 | 31.12. 06:37
 Teile: Bild ohne Leiste (sim-79) | 100 | 31.12. 02:59
 Teile: Welt-Rand, steile Wände (sim-81) | 100 | 31.12. 06:37
 Teile: Finger-Tasten (sim-83) | 100 | 31.12. 18:02
-Teile: Zweiter Finger überall (sim-84) | 80 | 20:25–21:00
+Teile: Zweiter Finger überall (sim-84) | 100 | 31.12. 20:31
 Veröffentlicht: Sim 3.152.0 | 30.12. 00:54 | Tablet und SpaceMouse im Spiel
 Veröffentlicht: Sim 3.148.0 | 29.12. 12:09 | SpaceMouse nachgebessert
 Veröffentlicht: Sim 3.144.0 | 29.12. 00:45 | SpaceMouse: alle Tasten belegt, Bild der Maus, eigene Belegung
@@ -38,6 +38,7 @@ Veröffentlicht: Sim 3.142.0 | 28.12. 11:40 | SpaceMouse unter Linux ohne Termin
 Veröffentlicht: Sim 3.139.0 | 27.12. 11:37 | Simulator startet hell
 Veröffentlicht: Sim 3.141.0 | 28.12. | Schalter «Pflanzen im Spiel», Pflanzen springen nicht mehr
 Veröffentlicht: Sim 3.140.0 | 27.12. 13:51 | SpaceMouse, und sie stört den Controller nicht mehr
+Test: Zweiter Finger beim Grossvater, iPad oder Handy | wenn du magst | Schritte in VON.md Nr. 201, 2 Min., erst nach dem Veröffentlichen
 Test: Finger-Tasten am Tablet | wenn du magst | Schritte in VON.md Nr. 197, 3 Min., erst nach dem Veröffentlichen
 Test: Roboter-Labor, Power-Mode und Sprung | wenn du magst | Schritte in VON.md Nr. 152, erst nach dem Veröffentlichen
 Test: Sim 3.140.0 SpaceMouse und Controller | wenn du magst | Schritte in VON.md Nr. 86, der Besitzer macht es später
