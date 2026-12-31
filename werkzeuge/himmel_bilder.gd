@@ -143,7 +143,7 @@ func _run() -> void:
 		if str(f[0]) != szene:
 			szene = f[0]
 			main.set_scene(szene)
-			await wait(4.0)
+			await wait(float(_arg("--vorlauf", "4")))              # das Bergtal braucht länger, bis Dunst und Boden stehen
 		for v in main.visitors.get_children():
 			v.queue_free()
 		main.white_light.visible = false            # (Fehler der Software-Grafik mit dem Scheinwerfer, siehe haeuser-1)
