@@ -151,3 +151,6 @@ Eingetragen im Fach «An Haupt-Chat», bitte die Nummer vergeben. Beide Fragen a
 **Nr. 151 entfällt:** sim-81 ist fertig, der Schnee wartet auf nichts mehr. Es bleibt bei «der Reihe nach»: zuerst Schnee, dann Bäume.
 Zwei Helfer bauen auf b8357a97. Zuerst sieht der Besitzer Probebilder hier im Chat.
 **Offen:** Festival (Nr. 152) frage ich ihn gleich hier. Der Vorlauf des Himmels 52934039286 stand um 09:55 noch in der Schlange.
+
+## 24 · 31.12.2026, 09:57 · FREIGABE: Bäume auch im Festival · haupt/VON.md Nr. 152 ist erledigt
+Eingetragen im Fach «An Haupt-Chat», bitte die Nummer vergeben. Gebaut wird mit Punkt 3, nach dem Schnee.
