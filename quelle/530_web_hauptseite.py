@@ -3228,7 +3228,7 @@ Object.assign(I18N.de, {"Install simulator on the Pi": "Simulator auf dem Pi ins
     simTouchPad(VI.parentElement, VB, () => vOn && (vctl || VW.classList.contains("big")));
     $("#lv-vbig").onclick = () => { VW.classList.toggle("big"); $("#lv-vbig").textContent = VW.classList.contains("big") ? "✕" : "⛶"; };
     const vtick = () => {
-      const S_ = QSJ && QSJ.state && QSJ.state.sim, want = !!(S_ && S_.on && S_.ok && S_.view) && D.open && !document.hidden && !W.hidden && !document.body.classList.contains("pv-on");   // 538: the controller view has its own picture
+      const S_ = QSJ && QSJ.state && QSJ.state.sim, want = !!(S_ && S_.on && S_.ok && S_.view) && D.open && !document.hidden && !W.hidden && !document.body.classList.contains("pv-on") && !document.body.classList.contains("sv-on");   // 538 / 639zt: the controller view and the Sim-Ansicht have their own picture (this one is covered)
       VW.hidden = !(S_ && S_.view);
       if (!VW.hidden) { const h = t("sim-view-help"); if (h !== "sim-view-help") $("#lv-vhelp").textContent = h; }
       if (want && !vOn) { vOn = true; VP.start(); }
@@ -4190,7 +4190,7 @@ async function healthLoad() {
     r.append(d, b); L.appendChild(r); });
 }
 // 5.18.0: on Schutz the card is put aside (639zzzg #ms-hide, no row there since 21.12.2026) - 🩺 opens it in Einstellungen
-function healthOpen() { const c = $("#hcard"); if (!c) return; if (c.closest("#ms-hide") && document.body.dataset.tab !== "settings") { location.href = "/settings?health=1"; return; } let p = c; while (p) { if (p.tagName === "DETAILS") p.open = true; p = p.parentElement; }
+function healthOpen() { const c = $("#hcard"); if (!c) return; if (c.closest("#ms-hide") && document.body.dataset.tab !== "settings") { location.href = "/settings?health=1"; return; } if (window.MWSG && MWSG.auf(c)) { healthLoad(); return; } let p = c; while (p) { if (p.tagName === "DETAILS") p.open = true; p = p.parentElement; }
   healthLoad(); c.scrollIntoView({behavior: "smooth", block: "start"}); }
 (function () { const c = document.getElementById("hcard"); if (!c) return;
   if (/[?&]health=1\b/.test(location.search)) setTimeout(healthOpen, 1200);              // 5.18.0: from 🩺 on Schutz / an old favourite

@@ -174,7 +174,7 @@ def menue_ueberall(pg, base, name):
                 pg.touchscreen.tap(*r); pg.wait_for_timeout(1500); pg.evaluate(weg)
         f = mitte("#mwb-fold")
         if not f:
-            pruef(path in ("/more", "/sim"), "%s %s: «⇕» da (nur wo es Klappkarten gibt)" % (name, path))
+            pruef(path in ("/more", "/sim", "/settings#unter"), "%s %s: «⇕» da (nur wo es Klappkarten gibt)" % (name, path))
             continue
         pg.touchscreen.tap(*mitte("#mwb-fold")); pg.wait_for_timeout(500)
         v = pg.evaluate(VPOP)

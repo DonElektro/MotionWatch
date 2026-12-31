@@ -6,6 +6,7 @@
 #@ Tests: werkzeuge/schliessen_alle_test.py, fbx_selftest, werkzeuge/ueber_moveeye_test.py
 #@ Entscheide: Rückmeldung von überall und «Über MoveEye» (Wunsch Besitzer, 2.98.33); Dialog in der Hülle von 639zzzzx (Besitzer 09.12.2026);
 #@   4.97.1 (Besitzer 15.12.2026 18:36): Zahl «Versionen in der Änderungsliste» repariert (info_versions), 18 Meilensteine 3.40–4.87 dazu, keine Klappe (darf lang sein)
+#@   30.12.2026 (Besitzer, Freigabe moveeye-10): Zeitstrahl 18.12. bis 30.12. mit Gruss an Anthropic; werkzeuge/aktuell_pruefen.py meldet, wenn er zurückliegt
 # ----------------------------------------------------------------------------
 # 2.98.33 (Wunsch Besitzer):
 #   A) Rückmeldung an den Entwickler von überall: ein dezentes 💬 im Kopf jeder Webseite (ein Dialog für alle Seiten, hier
@@ -19,7 +20,7 @@
 #      bleibt für die kleine Überraschung) und «Über MoveEye» unten in Mehr. Geschichte, Entwickler «Elektro»,
 #      Zeitleiste, Zahlen (zur Laufzeit gezählt), aufklappbar «Für Technik-Interessierte». Texte: 622.
 # ----------------------------------------------------------------------------
-INFO_PARTS = 476                       # number of parts in quelle/ (written by werkzeuge/bauen.py --neue-version)
+INFO_PARTS = 480                       # number of parts in quelle/ (written by werkzeuge/bauen.py --neue-version)
 INFO_START = "2026-10-16"              # the first lines (a small webcam program for the Pi 5)
 FBX = {"shot": None, "shot_t": 0.0, "lines": 0}
 
@@ -62,6 +63,22 @@ INFO_TEXT = {"timeline": [
     ("05.12.2026", "4.39", "Chat with Claude, with web search"),
     ("08.12.2026", "4.51", "Case v6 standard"),
     ("14.12.2026", "4.87", "Weather: rain radar, satellite, wind, forecast"),
+    # 30.12.2026 (Besitzer, Freigabe moveeye-10): 18.12. bis 30.12. und der Gruss an Anthropic - Datum = Tag der Veröffentlichung (git)
+    ("18.12.2026", "5.2", "Almanac extended, in five languages"),
+    ("20.12.2026", "5.10", "Panorama and 360° photo"),
+    ("21.12.2026", "", "Thank you, Anthropic! Over the holidays the usage of Claude went twice as far. Only this made the many new things of these days possible."),
+    ("22.12.2026", "5.20", "«Follow me» (in the simulator)"),
+    ("23.12.2026", "5.24", "Sheet scanner, games on the homepage"),
+    ("23.12.2026", "5.27", "Tour as a flight over the map"),
+    ("24.12.2026", "5.29", "«Look around» on the 3D map"),
+    ("24.12.2026", "5.31", "Vault in the digital backpack"),
+    ("24.12.2026", "5.32", "Test page: simulator and MoveEye in one window"),
+    ("25.12.2026", "5.35", "Style «Tiles»"),
+    ("26.12.2026", "5.39", "«Last night», «Battery lasts until …», «Connection»"),
+    ("28.12.2026", "5.43", "Game «Without a trace» (Spurlos)"),
+    ("30.12.2026", "", "In the simulator: chapter 8 (Sim 3.153), robot Robi (Sim 3.154)"),
+    ("30.12.2026", "5.45", "Menus tidied up"),
+    # Stand Zeitstrahl: MoveEye 5.48.0 · Sim 3.154.0   (liest werkzeuge/aktuell_pruefen.py; bei jedem Nachführen anpassen)
 ], "story": [
     "MoveEye was born while camping, from a simple question: who keeps an eye on the tent while we sleep or are away? Instead of an expensive alarm system Elektro wanted something of his own - a small camera on a pan / tilt head that recognises wild animals and persons and quietly reports to the phone.",
     "The developer is Elektro from Switzerland. Elektro is a robotics developer by profession - but MoveEye was honestly built together with Claude, an AI by Anthropic. Elektro brings the ideas, the wishes and the tests on the real device, Claude writes and explains the code. Out of the joy of tinkering a small webcam script quickly became a whole system - with web page, window, 3D simulator and games for the campfire.",

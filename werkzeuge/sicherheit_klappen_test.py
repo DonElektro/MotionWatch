@@ -139,28 +139,17 @@ def main():
                     ok(h <= 3.0, "zu: Fenster %.1f Bildschirme hoch (höchstens 3)" % h)
                     if a.bilder:
                         pg.screenshot(path=os.path.join(a.bilder, "zu_handy.png"))
-                # tap: open + remembered
-                pg.click("#wk-sec-users > summary")
-                pg.click("#wk-sec-trust > summary")
-                pg.wait_for_timeout(300)
-                m = pg.evaluate("() => JSON.parse(localStorage.getItem('mwbau-zu') || '{}')")
-                ok(m.get("sec-users") is True and m.get("sec-trust") is True, "Antippen öffnet und wird gemerkt: %s" % m)
-                pg.evaluate("() => { usersLoad(); }")                     # redraw (also redraws the trusted devices)
-                pg.wait_for_timeout(1500)
-                z = {x["id"]: x for x in zustand()}
-                ok(z["sec-users"]["open"] and z["sec-trust"]["open"] and not z["sec-keys"]["open"], "nach dem Neuzeichnen noch offen (die anderen zu)")
-                oeffnen()
-                z = {x["id"]: x for x in zustand()}
-                ok(z["sec-users"]["open"] and z["sec-trust"]["open"] and not z["sec-pw"]["open"], "nach dem Neuladen noch offen")
-                pg.click("#wk-sec-trust > summary")
-                pg.wait_for_timeout(300)
-                ok(pg.evaluate("() => JSON.parse(localStorage.getItem('mwbau-zu') || '{}')['sec-trust']") is False, "wieder zu – gemerkt")
-                # «My view» opens / closes from outside (d.open): kept in the same memory
-                pg.evaluate("() => { document.getElementById('wk-sec-keys').open = true; }")
-                pg.wait_for_timeout(300)
-                ok(pg.evaluate("() => JSON.parse(localStorage.getItem('mwbau-zu') || '{}')['sec-keys']") is True, "von aussen geöffnet («Meine Ansicht») = gemerkt")
-                pg.evaluate("() => { document.getElementById('wk-sec-keys').open = false; }")
-                pg.wait_for_timeout(300)
+                # 31.12.2026 (moveeye-9, part A): a tap opens the part as a page of its own («‹ Zurück», its title), nothing is remembered as open
+                for i_, t_ in (("sec-users", "Benutzer"), ("sec-trust", "Vertrauenswürdige Geräte")):
+                    pg.click("#wk-%s > summary" % i_); pg.wait_for_timeout(300)
+                    if i_ == "sec-users":
+                        pg.evaluate("() => { usersLoad(); }"); pg.wait_for_timeout(1500)         # redraw (also redraws the trusted devices)
+                    s_ = pg.evaluate("i => { const d = document.getElementById('wk-' + i); return [d.open, document.querySelector('#ms-bar b').textContent, [...document.querySelectorAll('#secpanel details.wk')].filter(x => x !== d && x.getClientRects().length).length]; }", i_)
+                    ok(s_ == [True, t_, 0], "«%s» ist eine eigene Seite, auch nach dem Neuzeichnen (%s)" % (t_, s_))
+                    pg.click("#ms-back"); pg.wait_for_timeout(400)
+                    ok(all(x["vis"] and not x["open"] for x in zustand()) and pg.evaluate("() => document.querySelector('#ms-bar b').textContent") == "Passwort & Benutzer", "«‹ Zurück»: wieder alle Teile, zu")
+                ok(not any(v for v in pg.evaluate("() => JSON.parse(localStorage.getItem('mwbau-zu') || '{}')").values()), "nichts als «offen» gemerkt")
+                pg.click("#wk-sec-users > summary"); pg.wait_for_timeout(300)                    # (stays open for the print check below)
                 # print: everything open, afterwards as before
                 pg.evaluate("() => window.dispatchEvent(new Event('beforeprint'))")
                 ok(all(x["open"] for x in zustand()), "beforeprint: alles offen")
@@ -168,7 +157,7 @@ def main():
                 z = {x["id"]: x for x in zustand()}
                 ok(z["sec-users"]["open"] and not z["sec-trust"]["open"] and not z["sec-keys"]["open"], "afterprint: wie vorher")
                 m = pg.evaluate("() => JSON.parse(localStorage.getItem('mwbau-zu') || '{}')")
-                ok(m.get("sec-users") is True and m.get("sec-trust") is False and m.get("sec-keys") is False, "Drucken ändert das Gemerkte nicht")
+                ok(not any(m.values()), "Drucken ändert das Gemerkte nicht")
                 pg.emulate_media(media="print")
                 ok(pg.evaluate("() => { const b = document.querySelector('#wk-sec-keys #ak-add'); return !!b && b.getClientRects().length > 0; }"),
                    "@media print: Inhalt einer zugeklappten Klappe sichtbar")

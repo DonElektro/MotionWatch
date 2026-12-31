@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-31 16:09",
+ "generated": "2026-12-31 17:51",
  "versions": [
+  {
+   "version": "5.49.0",
+   "file": "webcam_bewegung_5_49_0.py",
+   "url": "",
+   "sha256": "7dd8a07e854dd10b67a22945be36779d7710756d74dadf084e8b7ab7f1c93882",
+   "date": "2026-12-31 17:50",
+   "notes": "Einstellungen als eigene Seiten mit «‹ Zurück», das Wichtige zuoberst, auf dem Tablet läuft das Livebild als Spalte daneben mit (freigegeben, Nr. moveeye-9 und moveeye-13)",
+   "size": 3977585,
+   "sig": "19b6d90cee9e1f642d7be847032ae25379f0ac1fff44211ad8b58db9ea00c3dc71a80ed9edce54429cb8a7a6a95ce90b0ef2a6f4c435215dc6d12daba7ebf909",
+   "data": {
+    "file": "moveeye_daten_5_49_0.zip",
+    "url": "",
+    "sha256": "02a9601ee80041d64c0f1027ff3475f3bf46970c4a9b354ef014e3cae0de069d",
+    "size": 30305847,
+    "sig": "a4d824d7e41a1ce53375346961f1d68100b5d6fea7ee6a8aec3fa27ab20e80a73f29223da5ecb87f92979fae1d908e140cefd2b61259ed0518ac06fba082dc03"
+   }
+  },
   {
    "version": "5.47.0",
    "file": "webcam_bewegung_5_47_0.py",

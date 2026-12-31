@@ -33,7 +33,7 @@ WIN = """() => { const w = [...document.querySelectorAll('.fx-win')].find(x => x
   let fp = ''; try { fp = f ? f.contentWindow.location.pathname : ''; } catch (e) {}
   return {open: !!w, path: location.pathname, frame: fp, title: b && b.querySelector('b') ? b.querySelector('b').textContent : '',
           ic: b && b.querySelector('.fx-ic') ? b.querySelector('.fx-ic').textContent : '', x: !!x && x.getBoundingClientRect().width >= 40,
-          cls: w ? [...w.classList].filter(c => /^fx-(bottom|mid|side|full)$/.test(c)).join('') : '', mode: window.MWFX ? MWFX.mode() : ''}; }"""
+          cls: w ? [...w.classList].filter(c => /^fx-(bottom|mid|side|full|seite)$/.test(c)).join('') : '', mode: window.MWFX ? MWFX.mode() : ''}; }"""
 HEAD = """() => { const h = document.getElementById('ck-head'); if (!h || getComputedStyle(h).display === 'none') return null;
   const p = h.querySelector('.ck-hp'), e = h.firstChild, r = h.getBoundingClientRect();
   return {em: e ? e.textContent : '', pct: p ? p.textContent : '', below: !!p && !!p.textContent && p.getBoundingClientRect().top >= e.getBoundingClientRect().bottom - 2,
@@ -75,8 +75,8 @@ def teil(datei, tmp, bilder, budget):
             pg.wait_for_function("() => { const f = document.querySelector('.fx-win iframe'); try { return f && f.contentDocument && f.contentDocument.getElementById('cc-face') && !f.contentDocument.getElementById('cc-face').hidden; } catch (e) { return false; } }", timeout=30000)
             pg.wait_for_timeout(1500)
             w0 = pg.evaluate(WIN)
-            ok(w0["open"] and w0["frame"] == "/claude" and w0["x"] and "Claude" in w0["title"] and w0["cls"] == "fx-full",
-               "%s: Mehr → Chat im Fenster mit Titel und rundem × (%s)" % (tag, w0))
+            ok(w0["open"] and w0["frame"] == "/claude" and w0["x"] and "Claude" in w0["title"] and w0["cls"] == "fx-seite",
+               "%s: Mehr → Chat als Seite unter den Reitern mit Titel und «‹ Zurück» (%s)" % (tag, w0))
             f = frame(pg)
             hd = f.evaluate(HEAD) if f else None
             if budget:

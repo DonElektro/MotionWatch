@@ -73,13 +73,26 @@ LOOK = r"""(sel) => {
 }"""
 
 
-def offen_gut(x, was):
-    ok(x["offen"] and x["rahmenFarbe"] == x["acc"] and (x["rahmen"] >= 2 or "inset" in x["schatten"]),
-       "%s offen: Rahmen 2 px Akzentblau (%s, %s)" % (was, x["rahmenFarbe"], x["schatten"][:40]))
-    ok(x["titelFarbe"] == x["acc"] and x["pfeilFarbe"] == x["acc"] and "▾" in x["pfeil"], "%s offen: Titel und ▾ blau" % was)
-    ok(x["bodyBg"] == x["field"] and x["strich"] == 3 and x["strichFarbe"] == x["acc"] and x["rund"] >= 8,
-       "%s offen: Zeilen auf dunklerer Fläche, 3 px Strich links, abgerundet" % was)
-    ok(x["abstand"] and all(7 <= a <= 10 for a in x["abstand"]), "%s offen: 8 px Abstand zum Kartenrand (%s)" % (was, x["abstand"]))
+# 31.12.2026 (moveeye-9, part A): a group opens as a page at the same place (639zzzzzzzzzzzzzzyb) - before, the card unfolded where it stood
+SEITE = r"""(sel) => { const vis = e => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== "hidden", c = document.querySelector(sel), k = document.querySelector(".sg-kopf");
+  const d = c.matches("details") ? c : c.querySelector(":scope > details"), nav = document.querySelector("header nav.nav a.on"), n = nav && nav.getBoundingClientRect(), b = k && k.querySelector("b");
+  return {kopf: vis(k), zurueck: k ? k.querySelector("#sg-back").textContent.trim() : "", titel: b ? b.textContent.trim() : "", gross: b ? parseFloat(getComputedStyle(b).fontSize) : 0,
+    offen: d.open && vis(d.querySelector(":scope > .mgl, :scope > .kmb, :scope > :not(summary)")), summary: vis(d.querySelector(":scope > summary")),
+    andere: [...document.querySelectorAll("#ms-list > section.mg, main > section.mg, nav.tlist > section, #tm, #sk-top")].filter(e => e !== c && !e.contains(c) && vis(e)).length,
+    leiste: !!n && n.height > 10 && n.bottom <= innerHeight && !!document.elementFromPoint(n.x + n.width / 2, n.y + n.height / 2).closest("header"), breit: document.documentElement.scrollWidth - innerWidth}; }"""
+
+
+def seite_gut(pg, sel, titel, was):
+    x = pg.evaluate(SEITE, sel)
+    ok(x["kopf"] and x["zurueck"].startswith("‹ ") and x["titel"] == titel and x["gross"] >= 20, "%s: eigene Seite mit «‹ Zurück» und grossem Titel (%s)" % (was, x))
+    ok(x["offen"] and not x["summary"] and x["andere"] == 0, "%s: nur diese Gruppe ist zu sehen, ganz offen" % was)
+    ok(x["leiste"] and x["breit"] <= 0, "%s: die Reiter bleiben sichtbar, nichts seitlich zu scrollen" % was)
+
+
+def zurueck_gut(pg, sel, was):
+    pg.click("#sg-back"); pg.wait_for_timeout(500)
+    ok(pg.evaluate("s => { const c = document.querySelector(s), d = c.matches('details') ? c : c.querySelector(':scope > details'); return !document.querySelector('.sg-kopf, .sg-on, .sg-pfad') && !d.open && c.getClientRects().length > 0; }", sel),
+       "%s: «‹ Zurück» führt zur Übersicht, die Karte ist wieder zu" % was)
 
 
 def zu_gut(x, was, dreh=False):          # dreh: «Selbstdiagnose» draws ▾ turned by -90° (450 details.card) = ▸
@@ -138,13 +151,16 @@ def browser(datei, bilder):
             ok(m["h"] <= 3.0, "/more: %.2f Bildschirme" % m["h"])
             bild("more_zu")
             pg.click("main > section.mg-help > details > summary"); pg.wait_for_timeout(400)
-            x = [k for k in pg.evaluate(LOOK, "main > section.kmc") if "mg-help" in k["id"]][0]
-            offen_gut(x, "/more «Hilfe & Drucken»")
+            seite_gut(pg, "main > section.mg-help", next(k["titel"] for k in K if "mg-help" in k["id"]), "/more «Hilfe & Drucken»")
             bild("more_offen")
+            zurueck_gut(pg, "main > section.mg-help", "/more «Hilfe & Drucken»")
             laden("/more")
-            st = pg.evaluate("() => [...document.querySelectorAll('main > section.kmc > details')].map(d => d.open)")
-            ok(st.count(True) == 1 and pg.evaluate("() => document.querySelector('main > section.mg-help > details').open"), "/more: nach Neuladen gemerkt")
-            pg.click("main > section.mg-help > details > summary"); pg.wait_for_timeout(300)
+            ok(not pg.evaluate("() => [...document.querySelectorAll('main > section.kmc > details')].some(d => d.open)"), "/more: nach dem Neuladen die Übersicht, alle Karten zu")
+            # «Unterwegs»: the first six, the rest under «Mehr Unterwegs»
+            U = "() => [...document.querySelectorAll('.mg-travel > .mgl > .mi:not(.sg-mehr)')].filter(m => m.getClientRects().length).map(m => m.getAttribute('href'))"
+            erst = pg.evaluate(U); pg.click(".mg-travel .sg-mehr"); pg.wait_for_timeout(400); rest = pg.evaluate(U)
+            ok(len(erst) == 6 and len(rest) >= 2 and not set(erst) & set(rest), "/more: «Unterwegs» zeigt zuerst 6 Einträge, «Mehr Unterwegs» die anderen (%s | %s)" % (erst, rest))
+            pg.go_back(); pg.wait_for_timeout(500); ok(pg.evaluate(U) == erst and "/more" in pg.url, "/more: «Zurück» des Browsers führt zur Übersicht")
 
             # ---- /tools --------------------------------------------------------------------------------------------
             t0 = ctx.request.get(base + "/tools").text()
@@ -161,11 +177,14 @@ def browser(datei, bilder):
                 zu_gut(x, "/tools «%s»" % x["titel"])
             bild("tools_zu")
             pg.click("nav.tlist > section.kmc >> nth=0 >> summary"); pg.wait_for_timeout(400)
-            offen_gut(pg.evaluate(LOOK, "nav.tlist > section.kmc")[0], "/tools «%s»" % K[0]["titel"])
+            seite_gut(pg, "nav.tlist > section.kmc", K[0]["titel"], "/tools «%s»" % K[0]["titel"])
             bild("tools_offen")
             pg.click("nav.tlist .tli[data-k='net']"); pg.wait_for_timeout(800)
             ok(pg.evaluate("() => { const s = document.getElementById('c-net'); return !!s && !s.hidden && s.getClientRects().length > 0; }"),
                "/tools: ein Werkzeug antippen öffnet es wie bisher")
+            pg.click(".fx-win .fx-x"); pg.wait_for_timeout(600)
+            ok(pg.evaluate("() => { const t = document.querySelector('.sg-kopf b'); return !!t && t.getClientRects().length > 0 && !document.querySelector('.fx-win'); }"), "/tools: «‹ Zurück» im Werkzeug führt in seine Gruppe")
+            zurueck_gut(pg, "nav.tlist > section.kmc", "/tools")
 
             # ---- /settings -----------------------------------------------------------------------------------------
             laden("/settings")
@@ -174,12 +193,12 @@ def browser(datei, bilder):
             for x in K[:2]:
                 zu_gut(x, "/settings «%s»" % x["titel"])
             pg.click("#ms-list section.mg >> nth=0 >> summary"); pg.wait_for_timeout(400)
-            offen_gut(pg.evaluate(LOOK, "#ms-list > section.lkc")[0], "/settings «%s»" % K[0]["titel"])
+            seite_gut(pg, "#ms-list > section.lkc", K[0]["titel"], "/settings «%s»" % K[0]["titel"]); zurueck_gut(pg, "#ms-list > section.lkc", "/settings")
             if pg.evaluate("() => !!document.querySelector('#hcard.lkc')"):
                 if not pg.evaluate("() => document.getElementById('hcard').open"):     # (open at first when it has something to say)
                     zu_gut(pg.evaluate(LOOK, "#hcard.lkc")[0], "/settings «Selbstdiagnose»", True)
                     pg.click("#hcard > summary"); pg.wait_for_timeout(400)
-                offen_gut(pg.evaluate(LOOK, "#hcard.lkc")[0], "/settings «Selbstdiagnose»")
+                seite_gut(pg, "#hcard", "Selbstdiagnose", "/settings «Selbstdiagnose»")
             bild("settings_offen")
 
             # ---- /protect (cards from 4.99.0 on) -------------------------------------------------------------------
@@ -188,7 +207,7 @@ def browser(datei, bilder):
             if K:
                 zu_gut(K[0], "/protect «%s»" % K[0]["titel"])
                 pg.click("#ms-list > section.lkc >> nth=0 >> summary"); pg.wait_for_timeout(400)
-                offen_gut(pg.evaluate(LOOK, "#ms-list > section.lkc")[0], "/protect «%s»" % K[0]["titel"])
+                seite_gut(pg, "#ms-list > section.lkc", K[0]["titel"], "/protect «%s»" % K[0]["titel"])
                 bild("protect_offen")
             else:
                 print("  · /protect: noch ohne Karten (kommen mit 4.99.0)")
@@ -208,8 +227,8 @@ def browser(datei, bilder):
             pg.goto(base + "/tools", wait_until="domcontentloaded"); pg.wait_for_timeout(2500)
             pg.evaluate("() => { const r = document.querySelector('.tli[data-k=\"audio\"]'); if (typeof pick === 'function') pick('audio'); }")
             pg.wait_for_timeout(600)
-            ok(pg.evaluate("() => { const r = document.querySelector('.tli[data-k=\"audio\"]'); return !!r && r.closest('details').open && r.getClientRects().length > 0; }"),
-               "iPad /tools: die Karte des gewählten Werkzeugs geht auf")
+            ok(pg.evaluate("() => { const w = document.querySelector('.fx-win.fx-seite'), s = document.getElementById('c-audio'); return !!w && w.contains(s) && s.getClientRects().length > 0; }"),
+               "iPad /tools: das gewählte Werkzeug öffnet als Seite")
             pg.goto(base + "/more", wait_until="domcontentloaded"); pg.wait_for_timeout(2000)
             ok(pg.evaluate("() => getComputedStyle(document.querySelector('main > section.mg-travel > .mgl')).display === 'grid'"),
                "iPad /more: «Unterwegs» weiter als Kacheln")

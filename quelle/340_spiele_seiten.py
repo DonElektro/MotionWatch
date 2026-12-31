@@ -780,12 +780,21 @@ def sim_live():
     return bool(CFG["sim_on"] and SIM["ok"] and time.time() - SIM["t"] < 5 and sim_picture_ok())
 
 
+def _sim_view_fps():
+    """how many pictures per second the simulator draws of its window for /view.jpg (info.view.fps); 0 = it does not say (older: about 6)"""
+    try:
+        return max(0, min(25, int(((SIM.get("info") or {}).get("view") or {}).get("fps") or 0))) if CFG["sim_on"] else 0
+    except (TypeError, ValueError, AttributeError):
+        return 0
+
+
 def sim_status():
     return {"game": sim_game(), "found": sim_found(), "auto": bool(CFG.get("sim_auto")), "autostart": bool(CFG.get("sim_autostart")), "auto_on": bool(CFG.get("sim_auto_on")), "autoupd": bool(CFG.get("sim_autoupd", True)), "stats": sim_stats(), "eco": bool(CFG.get("sim_eco")), "fps": int(CFG.get("sim_fps") or 6),
             "sim3d": {"version": SIM3D["version"], "size_mb": round(SIM3D["size"] / 1e6), "ready": sim3d_ready()},
             "sim3d_linux": {"version": SIM3D_LINUX["version"], "size_mb": round(SIM3D_LINUX["size"] / 1e6), "ready": sim3d_ready(SIM3D_LINUX)},
             "simpy": {"version": SIMPY["version"], "size_kb": round(SIMPY["size"] / 1e3), "ready": sim3d_ready(SIMPY)},
             "view": bool(((SIM.get("info") or {}).get("view") or {}).get("input")) if CFG["sim_on"] else False,
+            "view_fps": _sim_view_fps(),                     # pictures per second of the window (/view.jpg), as the simulator says it
             "versions": sim_versions() if CFG["sim_on"] and SIM["ok"] else None,
             "scan": {k: v for k, v in SIMSCAN.items()}, "on": bool(CFG["sim_on"]), "tunnel": {"active": tunnel_active()}, "title": sim_title(), "pick": sim_pick_info(), "ok": SIM["ok"] and time.time() - SIM["t"] < 5, "pic": sim_picture_ok(), "msg": SIM["msg"], "url": sim_base(),
             "dark": SIM["dark"], "ambient": SIM["ambient"], "sent": SIM["sent"]}

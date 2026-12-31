@@ -115,7 +115,7 @@ MO_JS = r"""
   function init() {
     const sec = document.querySelector("main section.mg-travel"); if (!sec || sec.querySelector(".mo-ed")) return;
     const L = sec.querySelector(":scope > .mgl"); if (!L) return;
-    const items = () => [...L.children].filter(x => x.classList.contains("mi"));
+    const items = () => [...L.children].filter(x => x.classList.contains("mi") && !x.classList.contains("sg-mehr"));   // («Mehr Unterwegs» is no entry)
     const shown = () => items().filter(x => !x.hidden);
     const ed = E("button", "sec mo-ed", "✎ " + T("Reorder")); ed.type = "button"; ed.id = "mo-ed";
     const bar = E("div", "mo-bar"); bar.id = "mo-bar"; bar.hidden = true;

@@ -24,6 +24,8 @@
 #@   MoveEye aufräumen (Besitzer 30.12.2026, Freigabe moveeye-4): das Pi-Fenster wie die Webseite – Fach (_ms_fach, _ms_auf), kurz wenn aus
 #@    (_ms_tk_kurz, MS_TK_HS), ein Zustand (MS_TK_Z, gleiche Regeln wie ST), zusammengelegte Zeilen (MS_TK_MERGE). Wer ST, HS, SK2 oder MERGE im
 #@    Web ändert, ändert die MS_TK_-Tabelle mit: der Test vergleicht beide mit tausenden Werten
+#@   Menüs als Seiten (Besitzer 30.12.2026, Freigabe moveeye-9, Teil A, nur Webseite): Gruppen, «Mehr …», «Ausgeschaltet» und Klappen im Thema sind Seiten (639zzzzzzzzzzzzzzyb,
+#@    window.MWSG); kurze Namen MS_KURZ, der lange (x.voll) bleibt in der Suche
 #@   Stil «Kacheln» (Besitzer 25.12.2026): die Themen des Fensters als runde Felder in Spalten (_ka_ms_gruppe in 639zzzzzzzzzzzzzy)
 # ----------------------------------------------------------------------------
 # Nichts wird entfernt: die Karten / Gruppen der Seite bleiben, wie sie sind (ids, Schalter, Hüllen anderer Teile). Diese Schicht
@@ -2474,7 +2476,7 @@ MS_JS = r"""<script>
     const w = v.trim().toLowerCase();
     list.classList.toggle("ms-such", !!w);                   // 🔍 also shows what lies in the drawer «Ausgeschaltet»
     rows.forEach(x => { const els = away(x) ? [] : teile(x);
-      const txt = [x.b.textContent, x.dk ? tr(x.dk) : "", x.st.textContent].concat((x.teile || []).map(y => y.dk ? tr(y.dk) : ""), els.map(e => e.textContent)).join(" ").toLowerCase(); x.hit = !w || txt.includes(w); });
+      const txt = [x.b.textContent, x.voll || "", x.dk ? tr(x.dk) : "", x.st.textContent].concat((x.teile || []).map(y => y.dk ? tr(y.dk) : ""), els.map(e => e.textContent)).join(" ").toLowerCase(); x.hit = !w || txt.includes(w); });
     paint(); let any = false;
     list.querySelectorAll(".mg").forEach(g => { const n = [...g.querySelectorAll(".mi:not(.ms-aus)")].some(m => !m.hidden); g.classList.toggle("ms-none", !n); if (n) any = true; });
     if (!none) { none = E("div", "ms-q-none", tr("Nothing found")); list.appendChild(none); } none.hidden = any || !w;
@@ -2517,12 +2519,15 @@ MS_JS = r"""<script>
       const [el, vis] = seen[i];
       if (x.r.hidden !== !vis) x.r.hidden = !vis; if (!vis) return;
       if (!x.i.firstChild) x.i.appendChild(x.ic ? document.createTextNode(x.ic) : iconOf(el));
-      const ti = x.ti ? ((TX[L()] || {})[x.ti] ? tr(x.ti) : tt(x.ti)) : titleOf(el); if (ti && x.b.textContent !== ti) x.b.textContent = ti;
+      let ti = x.ti ? ((TX[L()] || {})[x.ti] ? tr(x.ti) : tt(x.ti)) : titleOf(el); const kn = (window.MS_KURZ || {})[x.id];
+      if (kn && ti) { x.voll = ti; x.r.dataset.voll = ti; ti = tr(kn); }                                   // 31.12.2026 (moveeye-9): a short name, the long one behind the ⓘ of its page and in 🔍
+      if (ti && x.b.textContent !== ti) x.b.textContent = ti;
       const v = x.sk || SK2[x.id] ? zustand(x.id, d, true) : null; x.aus = !!(v && v[2]); zu.push([x, v]); zeig(x.st, v, "ms-st");
     });
     einordnen(zu);
     list.querySelectorAll(".mg").forEach(g => { g.hidden = ![...g.querySelectorAll(".mi:not(.ms-aus)")].some(m => !m.hidden); });
     fensterMalen(d);
+    if (window.MWSG) MWSG.malen();                           // 31.12.2026 (moveeye-9): what is important, «Mehr …», the open group page
   }
   function zeig(e, v, k) { const tx = v ? v[0] : "", cl = k + (v && v[1] ? " " + v[1] : ""); if (e.textContent !== tx) e.textContent = tx; if (e.className !== cl) e.className = cl; }
   // ---- the open window: the same state as its row in the title line; a topic that is off = its main switch and one sentence (.ms-kurz) -------
@@ -2569,6 +2574,7 @@ MS_JS = r"""<script>
     // a window already open (tabOpen, a hit of 🔍): its content changes, no second window in the history
     if (push) { try { history[was && fx ? "replaceState" : "pushState"]({ms: row.id}, "", "#s=" + encodeURIComponent(row.id)); } catch (e) {} }
     if (!fx) window.scrollTo(0, 0);
+    if (window.MWSG) MWSG.thema(row.r, !push && !(history.state && history.state.ms), row.dk ? tr(row.dk) : "");      // (opened by a link: its group lies below it)
   }
   function close(keep) {
     if (!cur) return;
@@ -2577,12 +2583,13 @@ MS_JS = r"""<script>
   }
   function shut(keep, fx) {
     if (!cur) return;
+    if (window.MWSG) MWSG.heim();                             // (a fold of the topic that is open as a page of its own)
     weg.forEach(m => { const e = m.el; e.classList.remove("ms-kurz"); e.querySelectorAll(".ms-haupt").forEach(h => h.classList.remove("ms-haupt")); e.querySelectorAll(":scope > .ms-satz").forEach(h => h.remove());
       if (!page.contains(e)) { m.mark.remove(); return; }           // (regroup() took it to its new place)
       if (m.mark.parentNode) { m.mark.replaceWith(e); if (e.tagName === "DETAILS" && !m.war) e.open = false; } else hideBox.appendChild(e); });
     weg = []; page.lastChild.textContent = ""; const was = cur; cur = null;
     if (!keep) { host.classList.remove("ms-pg"); document.body.classList.remove("ms-sub"); paint();
-      const bx = was.r.parentNode; if (was.fach && bx && !bx.classList.contains("ms-auf")) fachAuf(bx, true);      // opened by a link: its row lies in the drawer
+      const bx = was.r.parentNode; if (was.fach && bx && !window.MWSG && !bx.classList.contains("ms-auf")) fachAuf(bx, true);      // opened by a link: its row lies in the drawer
       if (!fx) setTimeout(() => was.r.scrollIntoView({block: "center"}), 0);
       if (location.hash.startsWith("#s=")) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} } }
   }
@@ -2622,8 +2629,8 @@ MS_JS = r"""<script>
     if (!r) {                                              // a whole group (grp:sys …): show its first row in the list and mark it
       const g = viewEls(v).find(e => e.classList.contains("grp")); if (!g) return false;
       const fr = rows.find(x => { const t_ = x.href ? null : target(x.id); return t_ && g.contains(t_) && !x.r.hidden && !x.fach; }) || rows.find(x => { const t_ = x.href ? null : target(x.id); return t_ && g.contains(t_) && !x.r.hidden; }); if (!fr) return false;
-      if (cur) close(); if (fr.fach) fachAuf(fr.r.parentNode, true); fr.r.classList.remove("mw-hl"); void fr.r.offsetWidth; fr.r.classList.add("mw-hl");
-      for (let p = fr.r.parentElement; p && p !== list; p = p.parentElement) if (p.tagName === "DETAILS" && !p.open) p.open = true;   // 639wl: its group folded
+      if (cur) close(); const sg = window.MWSG && MWSG.zeile(fr.r, push); if (fr.fach && !sg) fachAuf(fr.r.parentNode, true); fr.r.classList.remove("mw-hl"); void fr.r.offsetWidth; fr.r.classList.add("mw-hl");
+      if (!sg) for (let p = fr.r.parentElement; p && p !== list; p = p.parentElement) if (p.tagName === "DETAILS" && !p.open) p.open = true;   // 639wl: its group folded
       setTimeout(() => fr.r.scrollIntoView({behavior: "smooth", block: "center"}), 80); return true;
     }
     if (cur !== (r.in || r)) open(r, push);

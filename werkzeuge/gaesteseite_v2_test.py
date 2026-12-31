@@ -23,6 +23,10 @@ MoveEye (gebaute Datei, --demo --headless, eigener Daten-Ordner, Passwort, ein B
   * 4.85.1 Almanach in der Hülle (Besitzer 13.12.2026 «Ja»): Mehr → Almanach im Rahmen – die eigene Leiste bleibt (Suche, ☰, A+, ◐, 🔊),
     ohne eigenes ✕ und ohne «‹ Mehr» (die Hülle hat ihr ×); in einem Kapitel ist «‹ Zurück» da.
 
+  * 30.12.2026 (Besitzer, moveeye-10): Reihe «Neu dazugekommen» nach den Highlights (Wetter, Karte und Touren, Panorama, Tresor,
+    Letzte Nacht, Spurlos), jede Karte öffnet ihr Fenster, fünf Sprachen; Karte «Alle … Funktionen» mit der Zahl der Liste und der
+    Anzahl «neu» (Teil 639zzzzeb).
+
   python3 werkzeuge/gaesteseite_v2_test.py [--datei X.py] [--browser] [--bilder ORDNER]
 """
 import argparse
@@ -103,6 +107,32 @@ BREITE_JS = """() => { const W = document.documentElement.clientWidth;
   return {W, page: document.documentElement.scrollWidth > innerWidth + 1, anteil: Math.max(...ws) / W, rails}; }"""
 
 
+NEU_DAZU = {"de": ("Neu dazugekommen", ["Wetter", "Karte und Touren", "Panorama", "Tresor", "Letzte Nacht", "Spurlos"]),
+            "fr": ("Nouveautés", ["Météo", "Carte et randonnées", "Panorama", "Coffre-fort", "La nuit dernière", "Sans laisser de trace"]),
+            "it": ("Novità", ["Meteo", "Carta ed escursioni", "Panorama", "Cassaforte", "La notte scorsa", "Senza traccia"]),
+            "rm": ("Nov vegnì latiers", ["Aura", "Charta e turas", "Panorama", "Tresor", "La notg passada", "Senza fastiz"]),
+            "en": ("Newly added", ["Weather", "Map and tours", "Panorama", "Vault", "Last night", "Without a trace"])}
+
+
+def neu_pruefen(pg, dev, L):
+    """30.12.2026: the row «Neu dazugekommen» with its windows, the numbers on the card «Alle … Funktionen»"""
+    row = pg.locator("#neu-dazu + .rail")
+    d = [pg.locator("#neu-dazu h3").inner_text().strip(), [x.strip() for x in row.locator(".tile b").all_inner_texts()]]
+    ok(tuple(d) == NEU_DAZU[L], "%s: Reihe «%s» auf %s %s" % (dev, d[0], L, d[1]))
+    tx = []
+    for i in range(6):
+        t = row.locator(".tile").nth(i); t.scroll_into_view_if_needed(); t.click()
+        pg.wait_for_selector("#sh.open"); pg.wait_for_timeout(150)
+        tx.append([pg.locator("#sh-t").inner_text().strip(), pg.locator("#sh-b p").count(), pg.locator("#sh-b").inner_text()])
+        pg.locator(".sh-x").click(); pg.wait_for_selector("#sh", state="hidden")
+    ok([x[0] for x in tx] == NEU_DAZU[L][1] and all(x[1] == 3 for x in tx), "%s: sechs Fenster öffnen auf %s, je drei Absätze" % (dev, L))
+    ok(("nternet" in tx[0][2]) and (L == "de" or "Regen" not in tx[0][2]), "%s: Wetter nennt das Internet (%s)" % (dev, L))
+    z = pg.evaluate("""() => { const a = JSON.parse(document.getElementById('af-data').textContent), t = document.querySelector('.tile[data-t="alle"]');
+        return [a.f.length, a.f.filter(f => f[3]).length, a.x.f.length, t.querySelector('.t').textContent, document.getElementById('tp-alle').dataset.title]; }""")
+    ok(z[0] == z[2] > 473 and z[1] >= 89 and str(z[1]) in z[3] and str(z[0]) in z[4], "%s: «Alle Funktionen» %d, davon %d neu (%s)" % (dev, z[0], z[1], z[3]))
+    pg.wait_for_function("n => document.querySelector('.tile[data-t=\"alle\"] b').textContent.includes(String(n))", arg=z[0], timeout=5000)
+
+
 def breite_pruefen(b, base, out):
     """4.85.1: wide screens use the width (cards as a grid), the phone keeps its rows to swipe"""
     for dev, vp, mob in (("handy", (390, 844), True), ("ipad_quer", (1180, 820), True), ("ipad_hoch", (820, 1180), True), ("pc", (1280, 900), False)):
@@ -164,6 +194,8 @@ def browser(base, out, req):
                 ok(h2 == H2_WAS[L] and not left and pg.evaluate("document.documentElement.lang") == L,
                    "%s: Sprache %s – Überschrift «%s», kein deutscher Text übrig %s" % (dev, L, h2, left))
                 ok(pg.locator('label[for="f-msg"]').text_content().strip() == ASK_L[L], "%s: Anfrage-Formular auf %s" % (dev, L))
+                if dev == "handy" or L == "de":
+                    neu_pruefen(pg, dev, L)
                 if dev == "handy" or L in ("de", "rm"):
                     pg.locator('.tile[data-t="technik"]').scroll_into_view_if_needed(); pg.locator('.tile[data-t="technik"]').click()
                     pg.wait_for_selector("#sh.open"); pg.wait_for_timeout(350)
@@ -221,6 +253,7 @@ def browser(base, out, req):
             # the almanac in the window: its own bar stays, without its ✕ / «‹ Mehr»
             pg.goto(base + "/more"); pg.wait_for_selector('a.mi[href="/almanach"]'); pg.wait_for_timeout(1200)
             pg.evaluate("document.querySelectorAll('#g2-ov,#g2-spot,#g2-bub').forEach(e => e.remove())")
+            pg.locator("section.mg-travel .sg-mehr").click(); pg.wait_for_timeout(500)          # moveeye-9: sechs Zeilen, der Rest unter «Mehr Unterwegs»
             pg.locator('a.mi[href="/almanach"]').scroll_into_view_if_needed(); pg.locator('a.mi[href="/almanach"]').click(); pg.wait_for_timeout(2500)
             fa = [x for x in pg.frames if "/almanach" in x.url and "fenster=1" in x.url]
             ok(len(fa) == 1, "%s Hülle: Almanach öffnet im Rahmen" % dev)
