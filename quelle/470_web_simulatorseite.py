@@ -445,9 +445,10 @@ const SIMPAD = {name: "", on: false};
   if (window._simPad || !navigator.getGamepads) return; window._simPad = true;
   let last = "", lastT = 0, idle = true;
   const tick = () => {
-    let g = null; try { g = [...navigator.getGamepads()].find(x => x && x.connected); } catch (e) {}
+    let g = null, P = []; try { P = [...navigator.getGamepads()].filter(x => x && x.connected); g = P[0] || null; } catch (e) {}
     SIMPAD.on = !!g; SIMPAD.name = g ? String(g.id).replace(/\(.*?\)/g, "").trim().slice(0, 40) : "";
     if (!g || document.hidden || (typeof window.mwPadOwn === "function" && window.mwPadOwn())) return;   // the «Controller-Ansicht» (538) has its own mapping
+    if (typeof window.mwPadNeu === "function") { g = P.find(x => !window.mwPadNeu(x)); if (!g) return; }   // 639zzzzzzzzxt: a controller with the new layout steers MoveEye
     // 2.98.10: the sticks go to the simulator unchanged - it takes off the drift itself (rest position + round dead zone)
     const ax = [0, 1, 2, 3].map(i => Math.round((g.axes[i] || 0) * 1000) / 1000);
     const bt = g.buttons.slice(0, 17).map(b => Math.round((b.value || (b.pressed ? 1 : 0)) * 100) / 100);
@@ -458,7 +459,7 @@ const SIMPAD = {name: "", on: false};
     post("/api/sim", {action: "pad", ax: ax, bt: bt, name: SIMPAD.name}).then(r => { if (r && r.rumble && window.MWPad) MWPad.rumble(g, r.rumble); });   // 2.98.41: the simulator lets it vibrate (542)
   };
   setInterval(tick, 66);
-  addEventListener("gamepadconnected", e => { if (typeof window.mwPadAsk === "function" && window.mwPadAsk(e)) return; try { toast("🎮 " + t("Controller connected") + ": " + String(e.gamepad.id).replace(/\(.*?\)/g, "").trim().slice(0, 40) + " – " + t("Start = menu of the simulator, left stick = head, right stick = mover")); } catch (x) {} });
+  addEventListener("gamepadconnected", e => { if (typeof window.mwPadAsk === "function" && window.mwPadAsk(e)) return; if (typeof window.mwPadNeu === "function" && window.mwPadNeu(e.gamepad)) return; try { toast("🎮 " + t("Controller connected") + ": " + String(e.gamepad.id).replace(/\(.*?\)/g, "").trim().slice(0, 40) + " – " + t("Start = menu of the simulator, left stick = head, right stick = mover")); } catch (x) {} });
 })();
 function simQBox(VP) {                             // «Bildqualität» under the picture of the simulator window
   try { if (I18N && I18N.de) Object.assign(I18N.de, {"Controller connected": "Controller verbunden", "Start = menu of the simulator, left stick = head, right stick = mover": "Start = Menü des Simulators, linker Stick = Kopf, rechter Stick = Mover", "Picture quality": "Bildqualität", "automatic": "automatisch", "very high": "sehr hoch", "high": "hoch", "medium": "mittel", "low": "niedrig"}); } catch (e) {}

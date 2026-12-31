@@ -5,7 +5,7 @@
 #@ Startet: –
 #@ Tests: knx_selftest
 #@ Entscheide: eine Belegung für Kanex und andere Controller auf beiden Wegen; der Controller schaltet den Schutz nie, auch nicht im Menü;
-#@    am PS5-Controller bleibt seine Belegung (Besitzer 31.12.2026, freigegeben, Nr. moveeye-14)
+#@    am PS5-Controller bleibt seine Belegung (Besitzer 31.12.2026, freigegeben, Nr. moveeye-14); Not-Aus mit Menu + B (Nr. moveeye-15)
 # ----------------------------------------------------------------------------
 # Nur Daten, damit Webseite und Pi nie auseinanderlaufen. Tasten-Namen wie überall (MWPad 542, PADPI_BUTTONS): a b x y l1 r1 l2 r2 start ls rs.
 # Der Kanex GoPlay Sidekick hat kein verlässliches Kreuz, kein Select und kein Stick-Drücken: darum kommt hier nichts davon vor.
@@ -19,13 +19,17 @@ KNX_WHEEL = (("light", "💡", "White light"), ("ir", "🔴", "Infrared"), ("nv"
              ("marks", "🏷", "Marks"), ("patrol", "⇄", "Patrol"), ("listen", "🎧", "Listen in"), ("radio", "📻", "Radio"))
 KNX_MENU = (("ls", "choose", "Choose"), ("a", "open", "Open"), ("b", "back", "Back"), ("l2", "tab_prev", "Tab to the left"), ("r2", "tab_next", "Tab to the right"),
             ("rs", "scroll", "Scroll"))
-KNX_T = {"long": 0.8, "wheel_dead": 0.45, "dead": 0.15, "fine": 0.25, "rep0": 0.4, "rep": 0.16}     # seconds / parts of the way of the stick
+# emergency stop of the servos (Nr. moveeye-15): Menu held, B in addition, together «estop» seconds. While Menu is held B does nothing else.
+# Release only on the screen, with the question. Works on both ways, also with an open menu
+KNX_ESTOP = ("start", "b", "Hold Menu + B: emergency stop")
+KNX_T = {"estop": 1.0, "long": 0.8, "wheel_dead": 0.45, "dead": 0.15, "fine": 0.25, "rep0": 0.4, "rep": 0.16}     # seconds / parts of the way of the stick
 _HX_KNX = {
     "Turn the head finely": ("Kopf fein drehen", "Tourner la tête finement", "Girare la testa con precisione", "Volver il chau fin"),
     "Zoom out": ("Zoom weg", "Zoom arrière", "Zoom indietro", "Zoom enavos"),
     "Zoom in": ("Zoom heran", "Zoom avant", "Zoom avanti", "Zoom enavant"),
     "Hold: wheel": ("Halten: Rad", "Maintenir : roue", "Tenere premuto: ruota", "Tegnair: roda"),
     "Menu (hold: show the buttons)": ("Menü (halten: Belegung)", "Menu (maintenir : touches)", "Menu (tenere premuto: tasti)", "Menu (tegnair: tastas)"),
+    "Hold Menu + B: emergency stop": ("Menu + B halten: Not-Aus", "Maintenir Menu + B : arrêt d'urgence", "Tenere premuti Menu + B: arresto d'emergenza", "Tegnair Menu + B: stop d'urgenza"),
     "Infrared": ("Infrarot", "Infrarouge", "Infrarosso", "Infracotschen"),
     "Night vision": ("Nachtsicht", "Vision nocturne", "Visione notturna", "Visiun da notg"),
     "Marks": ("Markierungen", "Marquages", "Marcature", "Marcaziuns"),
@@ -41,7 +45,7 @@ hx_register(_HX_KNX)
 def knx_json(L=None):
     """the same tables for the web page, texts in the language"""
     f = lambda T: [[r[0], r[1]] + [tr(x, L) for x in r[2:]] for r in T]
-    return {"keys": f(KNX_KEYS), "wheel": [[k, i, tr(n, L)] for k, i, n in KNX_WHEEL], "menu": f(KNX_MENU), "t": dict(KNX_T)}
+    return {"keys": f(KNX_KEYS), "wheel": [[k, i, tr(n, L)] for k, i, n in KNX_WHEEL], "menu": f(KNX_MENU), "estop": f((("start", "b") + KNX_ESTOP[2:],))[0], "t": dict(KNX_T)}
 
 
 def knx_selftest():
@@ -50,7 +54,7 @@ def knx_selftest():
     assert not any(w in a for a in alle for w in ("arm", "protect", "siren", "alarm")), "never the protection"
     assert not {"select", "l3", "r3", "up", "down", "left", "right"} & {r[0] for r in KNX_KEYS + KNX_MENU}, "only buttons the Kanex has"
     for L in ("de", "fr", "it", "rm"):
-        for r in KNX_KEYS + KNX_MENU + tuple((a, b, c) for a, b, c in KNX_WHEEL):
+        for r in KNX_KEYS + KNX_MENU + (KNX_ESTOP,) + tuple((a, b, c) for a, b, c in KNX_WHEEL):
             assert tr(r[2], L) and (L != "de" or tr(r[2], L) != r[2] or r[2] in ("Radio",)), "text %s %s" % (L, r[2])
     return "%d buttons, 8 fields, menu, 5 languages, never the protection" % len(KNX_KEYS)
 
