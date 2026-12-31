@@ -138,16 +138,20 @@ func _stand() -> Dictionary:
 	var o := _orte()
 	var hind := []
 	for h in main.obstacles:
-		hind.append([(h["c"] as Vector2).snapped(Vector2.ONE * 0.001), h.get("r", 0.0), h.get("h", Vector2.ZERO), h.get("ht", 0.0), h["po"]])
+		hind.append([(h["c"] as Vector2).snapped(Vector2.ONE * 0.001), h.get("r", 0.0), h.get("h", Vector2.ZERO), snappedf(float(h.get("ht", 0.0)), 0.001), h["po"]])
 	var boden := []
 	for i in range(40):
 		boden.append(snappedf(float(main.ground_y(-100.0 + i * 5.0, 60.0 - i * 3.0)), 0.001))
 	return {"hind": hind, "spots": main.tree_spots.duplicate(true), "trees": o.map(func(x): return x.info.get("trees", -1)), "rng": o.map(func(x): return x.rng.state), "rng_s": main.scenes.rng.state,
-			"boden": boden, "warm": _warm(), "stats": o.map(func(x): return x.bib.stats.duplicate())}
+			"boden": boden, "warm": _warm(), "stats": o.map(func(x): 
+				var st: Dictionary = x.bib.stats.duplicate()
+				st.erase("nets")                                 # Astloch und Baumhütte liegen in eigenen Netzen fürs Wärmebild (wie die Häuser)
+				return st)}
 
 
 func _bauen(w: String, alt: bool) -> void:
 	OS.set_environment("MW_PARKBAEUME", "alt" if alt else "")
+	seed(4711)                                           # einzelne Dinge im Bergtal würfeln mit dem gemeinsamen Zufall
 	main.set_scene(w)
 	await process_frame
 
@@ -163,6 +167,11 @@ func _welt(w: String) -> void:
 			ok("%s: Wärmebild gleich (%d Materialien)" % [w, a[k].size()], _gleich(a[k], b[k]))
 		else:
 			ok("%s: %s gleich" % [w, k], str(a[k]) == str(b[k]))
+			if str(a[k]) != str(b[k]):
+				print("    Länge ", a[k].size(), " / ", b[k].size())
+				for i in range(mini(a[k].size(), b[k].size())):
+					if str(a[k][i]) != str(b[k][i]):
+						print("    verschieden bei ", i, ": ", a[k][i], " / ", b[k][i])
 	var kn := _knoten()
 	ok(w + ": ein Knoten je Ort mit Bäumen (%d)" % kn.size(), kn.size() == (2 if w == "hofladen" else 1))
 	for p in kn:
@@ -253,9 +262,13 @@ func _run() -> void:
 		ok("Umriss %s: %.2f × %.2f m statt %.2f × %.2f" % [art, m.x, m.y, s.x, s.y], absf(m.x / s.x - 1.0) <= 0.05 and absf(m.y / s.y - 1.0) <= 0.05)
 	var a := OS.get_cmdline_user_args()
 	var nur: String = a[a.find("--nur") + 1] if "--nur" in a else ""
+	await _bauen("hofladen", true)                        # der allererste Bau einer Sitzung zählt nicht mit
 	for w in WELTEN:
 		if nur == "" or w == nur:
 			await _welt(w)
+	if nur != "":
+		_ende()
+		return
 	_umschalten()
 	# ---- Jahreszeit (die letzte Welt: Ferienpark mit allen Arten)
 	var p = _knoten()[0]
@@ -284,7 +297,17 @@ func _run() -> void:
 		await process_frame
 		if d.fertig():
 			break
-	ok("Schnee: fertig gesucht, %d Dinge weiss, keine alte Kugel darunter" % d.an.size(), d.fertig() and p._alte.all(func(e): return e[0].material_overlay == null))
+	ok("Schnee: fertig gesucht, keine alte Kugel weiss", d.fertig() and p._alte.all(func(e): return e[0].material_overlay == null))
+	var weiss := [0, 0]                                  # Gegenprobe: stünden die Kugeln da, würden sie überzogen
+	for i in range(2):
+		OS.set_environment("MW_PARKBAEUME", "alt" if i == 1 else "")
+		p._stand()
+		for e in p._alte:                                 # (ohne Bildschirm kennt nur ein einzelnes Netz seine Grösse, kein MultiMesh)
+			d._mitte = (e[0] as Node3D).global_position
+			weiss[i] += 1 if e[0].visible and d._pruefen(e[0]) < INF else 0
+	OS.set_environment("MW_PARKBAEUME", "")
+	p._stand()
+	ok("Schnee: alte Kugeln, die weiss würden: jetzt %d, wenn sie da stünden %d" % weiss, weiss[0] == 0 and weiss[1] > 0)
 	d.weg()
 	d.queue_free()
 	_tag(196)
@@ -312,6 +335,10 @@ func _run() -> void:
 	await wait(0.5)
 	ok("Szenenwechsel: aufgeräumt, keine Farben übrig", _knoten().is_empty() and main.foliage_mats.size() == vorher)
 	main.jahreszeiten.set_mode(modus)
+	_ende()
+
+
+func _ende() -> void:
 	if errs.is_empty():
 		print("Parkbaeume-Test OK (%d Prüfungen)" % n_ok)
 	else:
