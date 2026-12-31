@@ -189,3 +189,9 @@ Der Besitzer hat «Ende» gesendet. Der neue läuft, seine Einträge in Zentrale
 **Hauptdatei:** zusammen waren es nur noch 150,5 KiB Luft. Die Sim-Ansicht (Teil 639zt) liegt jetzt ganz in der Zusatzdatei, danach 153 KiB. Nichts entfernt, Grenze unverändert.
 **Mit dem echten Simulator gefunden und behoben:** Fragt er beim Start nach Spielstand und Figur oder baut er eine Szene, blieb das Bild nicht gross. Beim ersten Besuch eines Geräts waren einige Wörter der Sim-Ansicht englisch, das betrifft vermutlich auch 5.47.0, beim zweiten Laden ist es weg.
 **Spurlos-Test:** «mitten im Spiel neu laden» passiert jetzt immer nach dem ersten Zug und später nochmals. Lokal grün, auch bei nur einer Runde.
+
+## 35 · 31.12.2026 · FREIGABE
+Aussehen von Teil B (moveeye-7) und Zeitstrahl samt Homepage (moveeye-10) ist freigegeben, der Eintrag liegt im Fach.
+
+## 36 · 31.12.2026, 01:17 · STAND: AN bis Nr. 29 gelesen
+Rot in den Vorläufen lag nicht an unserem Stand, beide sind in der Wiederholung grün (Nr. 34). Als Nächstes: 5.47.0 und den MoveEye-Teil von `gehaeuse-kabel` hereinnehmen, mindestens 30 KB Luft schaffen, WebP oder JPEG aus der Antwort nehmen (wird geprüft), dann Vorlauf und FERTIG. Der wartende Vorlauf 52867354890 ist damit überholt.
