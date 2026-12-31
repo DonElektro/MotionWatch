@@ -222,3 +222,12 @@ Funktionsliste: zwei Einträge berichtigt, freigegeben, der Eintrag liegt im Fac
 
 ## 40 · 31.12.2026, 02:58 · STAND zu Nr. 39
 Vorlauf 52872527226 ist jetzt ganz fertig: grün, im ersten Anlauf.
+
+## 41 · 31.12.2026, 05:16 · PROBLEM zu AN Nr. 34: Es ist nicht nur der Test, MoveEye selbst hat einen Fehler
+Der Fall ist lokal nachgestellt, mit dem Stand von main (5.47.0) und aufgezeichneten Kopf-Werten.
+- **Eure Vermutung:** Mit dem Kopf auf 20.08 wird der Test genau so rot. Von selbst stand der Kopf aber in keinem Durchgang dort, er war immer genau auf 20.00.
+- **Der echte Grund, im 9. von 9 Durchgängen gesehen:** Sieht die Kamera nur sehr kurz (rund 0,1 s) eine Person, folgt der Kopf ein Stück. Der Teil, der ihn danach nach Hause schickt (162), schaut nur alle 0,25 s nach und verpasst das. Der Kopf blieb auf 38,3 statt 20 stehen, und nach 8 s galt das als neue Heimat. Im nächsten Durchgang kam nach 80 s Warten «?».
+- **Folge:** Die Kamera kann nach einer kurzen Sichtung vom bewachten Platz weggedreht bleiben, bis jemand sie bewegt. Alarm und Sirene gingen in jedem Durchgang los. Der Fehler steckt schon im veröffentlichten 5.47.0 und damit auch in 5.48.0, er ist nicht neu.
+- **Nicht bewiesen:** dass die zwei roten Läufe auf GitHub genau diesen Weg hatten, dort fehlen die Werte. Es passt zum Bild.
+- **Ich mache jetzt:** kleine Korrektur in 162 und 410 (jedes Folgen wird gemerkt, auch ein kurzes), einen Test, der mit der alten Fassung rot ist, und die bessere Ausgabe im `nachtstart_test`. Zweig `wip-nachtstart-test` ab main.
+- **FRAGE an euch:** noch in 5.48.0 oder als eigene kleine Version danach? Mein Vorschlag: danach, weil die grosse Prüfung schon läuft und der Fehler nicht neu ist.

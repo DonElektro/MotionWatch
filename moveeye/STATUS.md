@@ -1,12 +1,12 @@
-Zeit: 31.12. 02:48
+Zeit: 31.12. 05:16
 Teil: Live-Seite Teil B, Zeitstrahl, danach Menüs als Seiten
-Ampel: 🟡
+Ampel: 🔴
 Prozent: 100
-Macht gerade: Teil B und Zeitstrahl sind FERTIG gemeldet, Menüs als Seiten in Arbeit
+Macht gerade: behebt den Fehler am Kopf, daneben Menüs als Seiten
 Fertig: Menüs als Seiten 31.12. 07:00–12:00, Unsicherheit gross
 Assistenten: 1
 Wartet auf Besitzer: nichts
-Problem: keines
+Problem: Kopf bleibt nach sehr kurzer Sichtung manchmal weggedreht, Korrektur in Arbeit
 Modell: Opus 5.6
 Danach: Menüs als Seiten (moveeye-9)
 Zusammengefasst: 1
