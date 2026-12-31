@@ -1,10 +1,10 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 31.12.2026 · Version **3.157.0** · MoveEye **5.47.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 31.12.2026 · Version **3.158.0** · MoveEye **5.47.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
-## NEU, noch ohne Nummer (wip-sim-finger, 31.12.2026; Nr. sim-83): Finger-Tasten mit dem Schalter «Tablet»
+## NEU 3.158.0 (real-sim-31580, 31.12.2026; Nr. sim-83, sim-84, haeuser-9): Finger-Tasten mit dem Schalter «Tablet», zweiter Finger, Schnee
 - **Eine Frage für alle:** `UI.finger()` (`ui_style.gd`) = Touchscreen, den Godot kennt, oder Schalter «Tablet» und zuletzt kein Controller / keine SpaceMouse (`UI.pad_vorn`, gesetzt in `tablet.gd _wer_lenkt`, ein Tipp nimmt es zurück). Nie mehr direkt `DisplayServer.is_touchscreen_available()` fragen (nur `fenster.gd` und `web_demo.gd` tun es noch, mit Absicht).
 - `finger_tasten.gd`: Stick und runde Knöpfe für Spiele, die keine hatten: Maggie (`maggie_story.gd`), Schleicher / Wächter (`localplay.gd`), Roboter-Labor (`roboter_labor.gd _finger_tick`). `Zug` nimmt Finger oder linke Maus, je nachdem, was zuerst kommt.
 - Grossvater, Erkunden, Hospiz: die vorhandenen Tasten. Neu dort: Wischen mit der Maus (`kit_hud.gd _swipe_input`, `explore.gd finger_umsehen`), zweiter Finger auf Knopf und grünem Stick.
