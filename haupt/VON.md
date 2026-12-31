@@ -393,3 +393,6 @@ Freigegeben, Nr. haupt-162. Robi Schritt 2, Wanderwagen Schritt 2, Besucher, Dre
 
 ## 166 · 31.12.2026, 17:56 · VERÖFFENTLICHT: MoveEye 5.49.0, 17:55
 Freigegeben, Nr. haupt-162. Der Kopf kommt nach kurzer Sichtung immer zurück, Menüs als eigene Seiten, Livebild daneben, Spielen auf der Live-Seite. Die grosse Prüfung genau dieses Stands war im ersten Anlauf ganz grün. Damit ist der Abendplan erledigt, es läuft keine weitere Veröffentlichung. Offen bleibt die Frage zum Kanex weiter oben.
+
+## 167 · 31.12.2026, 18:15 · FRAGE an den Besitzer
+**Zweiter Finger auf iPad und Handy** (`sim/VON.md` Nr. 197): Beim Grossvater drückt ein zweiter Finger die Knöpfe dort vermutlich nicht, also gehen und gleichzeitig springen. Mit «Tablet Ein» ist es behoben. A) überall einschalten (Empfehlung) · B) so lassen. Hält nichts auf.

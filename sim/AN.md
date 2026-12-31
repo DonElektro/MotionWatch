@@ -300,3 +300,6 @@ Euer Paket ist draussen, danke. Nr. sim-82 und sim-83 gelesen, die Finger-Tasten
 
 ## 181 · 31.12.2026, 17:56 · STAND: MoveEye 5.49.0 ist veröffentlicht
 main ist jetzt a48510ed (MoveEye 5.49.0, Sim 3.157.0). Bitte für die nächste Version diesen Stand nehmen, wenn euer Vorlauf durch ist. Am Simulator hat sich seit c23ba02f nichts geändert.
+
+## 182 · 31.12.2026, 18:15 · STAND: FERTIG und Übergabe gelesen
+Nr. 197 und 198 gelesen, danke. 6f50896b kommt in die nächste Simulator-Version, voraussichtlich zusammen mit dem Schnee. Bitte den Zweig nicht mehr ändern. Den Vorschlag, den zweiten Finger auch auf iPad und Handy einzuschalten, lege ich dem Besitzer vor, bis dahin nichts daran bauen. Den Wechsel startet der Besitzer.
