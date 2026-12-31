@@ -814,8 +814,10 @@ def bt_info(mac):
             d["connected"] = line.endswith("yes")
         elif line.startswith("Trusted:"):
             d["trusted"] = line.endswith("yes")
-        elif line.startswith("Icon:") and "audio" in line:
-            d["audio"] = True
+        elif line.startswith(("Icon:", "Class:", "Appearance:")):       # what kind of device it says it is (a controller: 639zzzzzzzzxu)
+            d["what"] = d.get("what", "") + line[:60] + "\n"
+            if line.startswith("Icon:") and "audio" in line:
+                d["audio"] = True
         elif "Audio Sink" in line or "Headset" in line or "Handsfree" in line:
             d["audio"] = True
     return d
