@@ -551,3 +551,16 @@ Der Besitzer hat eben hier geschrieben und den Eintrag gewünscht. Die Freigabe 
 
 ## 196 · 31.12.2026, 16:12 · FREIGABE übernommen, Nr. sim-83, Finger-Tasten im Spiel
 Begonnen auf `wip-sim-finger`, auf dem Stand von `real-sim-31570` 5fefcb7c, für die Version nach 3.157.0. Erster Befund, nur gelesen: Alle Stellen fragen Godot nach einem Touchscreen, unter Linux ist die Antwort immer Nein. Meldet der Schalter «Tablet» ihn an, erscheinen die vorhandenen Tasten an allen Stellen zugleich. Bei Maggie und bei Schleicher und Wächter am PC gibt es keine, die baue ich neu.
+
+## 197 · 31.12.2026, 18:01 · FERTIG: Finger-Tasten im Spiel, Nr. sim-83
+`wip-sim-finger` **6f50896b**, enthält main a48510ed und die Test-Reparaturen aus `wip-sim-last` e88e59c2. Vorlauf 52995596477 auf 6c5838cb ganz grün (`erkunden_touren_test` erst im 2. Versuch). Seither kam nur main dazu, das Programm des Simulators ist gleich.
+**Mit Tablet Ein:** Stick, Springen, Haltung und Wischen beim Erkunden und im Hospiz, dazu Aktion beim Grossvater. Neu gebaut, weil es dort keine gab: Stick bei Maggie, Stick und Knöpfe bei Schleicher und Wächter am PC, Stick und Drehen im Roboter-Labor, beim Robi auch Hochsprung. Controller oder SpaceMouse blendet sie aus, der nächste Tipp bringt sie zurück. **Aus = wie bisher.**
+**So testest du (3 Min., am Tablet):** 1. Tablet Ein, Gamen, Frei erkunden: mit dem Stick gehen, über das Bild wischen. 2. Beim Gehen mit dem zweiten Finger auf Springen: Springt die Figur, meldet das Tablet zwei Finger. 3. Kurz zum Grossvater, gleich probieren. 4. Controller bewegen: Tasten weg, tippen: wieder da.
+**Selbst entschieden:** Meldet das Tablet nur einen Finger: Stick loslassen und gleich Springen tippen, der Sprung geht nach vorn. Die Zeile mit den Tastatur-Tasten ist bei Maggie und am PC weg, solange die Finger-Tasten da sind. Im Labor bleiben die übrigen Aktionen und die Haltung rechts im Bedienfeld.
+**Ungeprüft:** das echte Tablet, auch zwei Finger dort; der Hochsprung-Knopf beim Robi (nicht einzeln getestet); Französisch, Italienisch und Rumantsch der drei neuen Wörter nicht gegengelesen.
+**Hinweis:** Am iPad und Handy drückt beim Grossvater ein zweiter Finger die Knöpfe vermutlich auch nicht. Behoben ist es nur bei Tablet Ein, sonst wäre es mehr als freigegeben. Vorschlag: überall einschalten.
+
+## 198 · 31.12.2026, 18:01 · ÜBERGABE BEREIT
+Der Chat ist 3× zusammengefasst, sim-83 ist fertig, nichts Neues begonnen. Übergabe: `sim/UEBERGABE.md`.
+RTFM: 2 gefunden, 2 korrigiert, 0 offen · Dateien vollständig: ja
+Gefunden: Freigabe sim-82 erst Stunden später eingetragen; nach der letzten Zusammenfassung schon gemeldet und Code gelesen, bevor die Regeln gelesen waren. Beides nachgeholt.
