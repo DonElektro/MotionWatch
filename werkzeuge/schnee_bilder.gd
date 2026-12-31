@@ -298,8 +298,9 @@ func _messen(name: String, n: int) -> void:
 	for k in alle:
 		alle[k].sort()
 	var mi: float = alle[true][alle[true].size() / 2] / alle[false][alle[false].size() / 2]
-	print("SCHNEE MESSEN %s %s: mit %.1f ohne %.1f ms je Bild (%+.1f %%, in der Mitte %+.1f %%)" % [name, "leicht" if main.schnee.Quality.lite() else "normal",
-			best[true], best[false], (best[true] / best[false] - 1.0) * 100.0, (mi - 1.0) * 100.0])
+	print("SCHNEE MESSEN %s %s: mit %.1f ohne %.1f ms je Bild (%+.1f %%, in der Mitte %+.1f %%), Streuung mit %.0f bis %.0f, ohne %.0f bis %.0f" % [name, "leicht" if main.schnee.Quality.lite() else "normal",
+			best[true], best[false], (best[true] / best[false] - 1.0) * 100.0, (mi - 1.0) * 100.0,
+			alle[true][0], alle[true][-1], alle[false][0], alle[false][-1]])
 
 
 func _teile(name: String, n: int) -> void:
