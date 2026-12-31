@@ -302,3 +302,7 @@ Zwei Helfer bauen, einer den Weg über die Webseite, einer den Weg am Pi samt Fe
 **Mögliches Problem:** Menu allein lang zeigt die Belegung, die beiden dürfen sich nicht stören, das prüfe ich mit einem Test.
 Gebaut wird es erst nach seinem Codewort, der Rest läuft weiter. `padmap.gd` und Teil 542 bleiben unberührt.
 **moveeye-9:** Vorlauf 52935714893: 13 grün, 10 offen, nichts rot (11:27).
+
+## 54 · 31.12.2026, 11:34 · FREIGABE übernommen, Nr. moveeye-15
+Not-Aus mit dem Kanex, zusammen mit moveeye-14. Frage Nr. 53 ist damit erledigt.
+**Mein Fehler:** Mit meinem letzten Eintrag kamen fünf Testdateien unter `recordings/` in diesen Zweig (gezeichnetes Demo-Bild, nichts Privates). Sie sind wieder draussen, der Ordner ist bei mir gesperrt, und ich merke ab jetzt nur noch einzelne Dateien vor.
