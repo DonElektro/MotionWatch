@@ -1,8 +1,8 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
 Texte gesamt: 10826 (Stellen: 15427)
-Übersetzt: en 10822, fr 10822, it 10822, rm 10822
-Unsicher markiert: 1512
+Übersetzt: en 10826, fr 10826, it 10826, rm 10826
+Unsicher markiert: 1516
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 625 Stellen
 Nicht mehr im Code (noch in texte.json): 616
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 255 Stellen in roboter_symbole.gd 184, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, bergtal_stil_flora.gd 1, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, schlucht_optik.gd 1, spieltest.gd 1, web_moveeye.gd 1
@@ -366,6 +366,10 @@ Unsicher:
   'Zu steil, hier rutschst du ab. Such einen Weg oder einen Klettersteig.': rm: 31.12.2026 (Korrekturlesen)
   'Hochklettern': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   'Weiterreisen': rm: 31.12.2026 (Korrekturlesen)
+  'Festival': rm: 31.12.2026 (Korrekturlesen)
+  'Campingplatz': rm: 31.12.2026 (Korrekturlesen)
+  'Talstrasse': rm: 31.12.2026 (Korrekturlesen)
+  'Zufahrt': rm: 31.12.2026 (Korrekturlesen)
   'Hier geht es nicht weiter. An der Strasse steht ein Wegweiser.': rm: 31.12.2026 (Korrekturlesen)
   'Hier geht es nicht weiter.': rm: 31.12.2026 (Korrekturlesen)
   'Wohin?': rm: 31.12.2026 (Korrekturlesen)

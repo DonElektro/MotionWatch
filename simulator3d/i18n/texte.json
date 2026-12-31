@@ -10695,10 +10695,11 @@
   "rm": "Plaz da campadi"
  },
  "Campingplatz": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
+  "en": "Campsite",
+  "fr": "Camping",
+  "it": "Campeggio",
+  "rm": "Campadi",
+  "?": "rm: 31.12.2026 (Korrekturlesen)"
  },
  "Campingplatz nach Saison belegt (Hochsaison voll, Nebensaison leer)": {
   "en": "Campsite occupancy by season (full in high season, empty off-season)",
@@ -23238,10 +23239,11 @@
   "rm": "Tegnair: corp en l’aria (F)"
  },
  "Festival": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
+  "en": "Festival",
+  "fr": "Festival",
+  "it": "Festival",
+  "rm": "Festival",
+  "?": "rm: 31.12.2026 (Korrekturlesen)"
  },
  "Festival · Eingang": {
   "en": "Festival · Entrance",
@@ -56197,10 +56199,11 @@
   "rm": "Staziun giusut da la funicula da material (endadens)"
  },
  "Talstrasse": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
+  "en": "Valley road",
+  "fr": "Route de la vallée",
+  "it": "Strada della valle",
+  "rm": "Via da la val",
+  "?": "rm: 31.12.2026 (Korrekturlesen)"
  },
  "Tanne": {
   "en": "Fir tree",
@@ -65139,10 +65142,11 @@
   "rm": "L’emprim ir en in punct da vista (viadi svelt u sgulond) – là datti in telescop u in binocul."
  },
  "Zufahrt": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
+  "en": "Access road",
+  "fr": "Voie d’accès",
+  "it": "Strada d’accesso",
+  "rm": "Access",
+  "?": "rm: 31.12.2026 (Korrekturlesen)"
  },
  "Zufall": {
   "en": "Seed",

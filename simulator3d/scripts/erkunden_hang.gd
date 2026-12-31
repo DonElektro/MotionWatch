@@ -12,7 +12,8 @@ const Worlds = preload("res://scripts/worlds.gd")
 const SANFT := 0.7                       # tan 35°: bis hier normal
 const HAENDE := 0.9                      # tan 42°: bis hier langsam, mit den Händen; steiler rutscht man
 const HALT := 0.78                       # tan 38°: hier hört das Rutschen auf (kein Zittern an der Grenze)
-const D := 0.6                           # m: so weit nach jeder Seite wird gemessen
+const D := 0.6                           # m: so weit nach jeder Seite wird gemessen ...
+const WEIT := 1.6                        # ... und so weit, damit ein kurzer Buckel nicht zählt
 
 
 const V_HAENDE := 1.0                    # m/s dem Hang nach, mit den Händen
@@ -121,7 +122,9 @@ func nach(dt: float) -> void:
 	var p: Vector3 = a.position
 	var s := steigung(main, p.x, p.z)
 	var st := s.length()
-	if (st > HAENDE or (rutscht and st > HALT)) and not _weg(p):
+	var h := float(a.heading)
+	var rennt_ab: bool = not rutscht and float(a.cur_speed) > 3.0 and Vector2(-sin(h), -cos(h)).dot(s) < 0.0     # running down over it: on it goes
+	if (st > HAENDE or (rutscht and st > HALT)) and not rennt_ab and not _weg(p):
 		if not rutscht:
 			rutscht = true
 			_v = 0.6
@@ -144,16 +147,25 @@ func info() -> Dictionary:
 
 
 static func steigung(main, x: float, z: float) -> Vector2:
-	"""the slope of the ground (rise / run), pointing uphill (world x / z); a single step counts as flat"""
+	"""the slope of the ground (rise / run), pointing uphill (world x / z); a step or a bump of a metre or two counts as flat:
+	per axis the flattest of four measures (0.6 m and 1.6 m to both sides)"""
 	var h: float = main.ground_y(x, z)
-	return Vector2(_achse(float(main.ground_y(x + D, z)) - h, h - float(main.ground_y(x - D, z))),
-			_achse(float(main.ground_y(x, z + D)) - h, h - float(main.ground_y(x, z - D))))
+	var sx := _achse(float(main.ground_y(x + D, z)) - h, h - float(main.ground_y(x - D, z)), D)
+	var sz := _achse(float(main.ground_y(x, z + D)) - h, h - float(main.ground_y(x, z - D)), D)
+	if Vector2(sx, sz).length() <= SANFT:
+		return Vector2(sx, sz)
+	return Vector2(_kleiner(sx, _achse(float(main.ground_y(x + WEIT, z)) - h, h - float(main.ground_y(x - WEIT, z)), WEIT)),
+			_kleiner(sz, _achse(float(main.ground_y(x, z + WEIT)) - h, h - float(main.ground_y(x, z - WEIT)), WEIT)))
 
 
-static func _achse(vor: float, zurueck: float) -> float:
-	if vor * zurueck <= 0.0:
+static func _achse(vor: float, zurueck: float, d: float) -> float:
+	return _kleiner(vor, zurueck) / d
+
+
+static func _kleiner(a: float, b: float) -> float:
+	if a * b <= 0.0:
 		return 0.0
-	return (vor if absf(vor) < absf(zurueck) else zurueck) / D
+	return a if absf(a) < absf(b) else b
 
 
 # ---- gesicherte Wege: auf den Wanderwegen und Klettersteigen kommt man überall hinauf ------------------------------------
