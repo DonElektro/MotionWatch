@@ -8,8 +8,8 @@ folgt der Kopf ein Stück, und niemand schickte ihn zurück - nach 8 s galt die 
 nicht mehr im Bild. Hier laufen die echten _kopf_tick und servo_goto (ohne Servo) mit gestellter Uhr:
   1. langes Folgen, 2. ganz kurzes Folgen, 3. kurzes Folgen während der Heimfahrt, 4. mehrmals kurz: immer zurück auf den alten Platz,
   5. von Hand gedreht: die Hand bestimmt die Heimat (bleibt so), 6. «zurück nach Hause» aus: der Kopf bleibt (bleibt so),
-  7. in 410 merkt sich jedes Folgen (Person und Bewegung) den Vermerk track_seen.
-In 5.47.0 waren 2, 3, 4 und 7 rot."""
+  7. ohne Folgen: dreht der Alarm selbst den Kopf, kommt er auch zurück, 8. in 410 merkt sich jedes Folgen (Person und Bewegung) den Vermerk track_seen.
+In 5.47.0 waren 2, 3, 4 und 8 rot."""
 import argparse
 import glob
 import os
@@ -107,6 +107,8 @@ def main():
     neu(); folge(38.3); M["until"] = U.t + 5; C["pan"] = 65.0; lauf(200)
     ok(C["pan"] == 65.0 and K["home"] == (65.0, 50.0) and not wege, "kurzes Folgen, dann von Hand auf 65: die Hand bestimmt (%.1f)" % C["pan"])
     neu(kopf_return=False); folge(38.3); lauf(200); ok(C["pan"] == 38.3 and not wege, "«zurück nach Hause» aus: der Kopf bleibt (%.1f)" % C["pan"])
+    neu(track_person=False, track_motion=False); C["kopf_alarm"] = True; K["turn_req"] = (60.0, 50.0, "siren"); lauf(3); weg = C["pan"]; lauf(200)
+    ok(weg == 60.0 and C["pan"] == 20.0 and K["home"] == (20.0, 50.0), "ohne Folgen, der Alarm dreht den Kopf auf %.0f: danach wieder auf 20 (%.1f, Heimat %s)" % (weg, C["pan"], K["home"]))
     q = open(datei, encoding="utf-8").read()
     alle = re.findall(r'STATE\["tracking"\] *= *(KOPF\["track_seen"\] *= *)?True', q)       # the built file has no spaces round «=»
     ok(len(alle) >= 2 and sum(bool(x) for x in alle) == 2 and len(alle) <= 3, "410 vermerkt jedes Folgen, Person und Bewegung (%d von %d Stellen, eine weitere nur im Selbsttest von 396)" % (sum(bool(x) for x in alle), len(alle)))
