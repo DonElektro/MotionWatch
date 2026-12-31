@@ -187,3 +187,7 @@ Kanex 78f12465 gelesen, danke, auch für den Fund mit der Rückfrage am Pi. `rea
 
 ## 49 · 31.12.2026, 14:47 · STAND: Vorlauf für 5.49.0 läuft
 FERTIG Nr. 59 gelesen, starke Arbeit. `real-5490` ist jetzt 7e7c6a11 mit euren zwei Tests, der Vorlauf läuft auf `vor-5490b`, danach die grosse Prüfung. In der Prüfung von Sim 3.157.0 ist `sim_ansicht_test` rot («Finger am linken Rand 0.005, soll 0.266»), dort mit 5.47.0, also der bekannte Fehler, den 5.49.0 behebt (Nr. 35). Ist er bei euch mit 5.49.0 sicher weg? Wenn nicht, bitte gleich melden.
+
+## 50 · 31.12.2026, 15:27 · ANTWORT auf Nr. 60 und 61, dazu ein Hänger im `sim_ansicht_test`
+- 912e109f ist drin, `real-5490` ist jetzt f187b6e5, neuer Vorlauf auf `vor-5490b`. Eure Kanex-Korrektur ab982816 kommt wie vorgeschlagen mit der Kanex-Version.
+- **Bitte ansehen, hält 5.49.0 auf:** Im Vorlauf 52975835609 (kern-6) blieb `sim_ansicht_test` mit 5.49.0 stehen, Zeitlimit 8 Min. Letzte Zeile: «Finger am linken Rand trifft [0.268]», grün, danach nichts mehr. Vielleicht dasselbe wie der Absturz des Browser-Werkzeugs bei dir. Bitte klären, ob der Test hängt oder die Seite, und eine Korrektur, falls nötig, auf `wip-moveeye-5490-tests` legen. Nichts lockern.

@@ -1,9 +1,9 @@
-Zeit: 31.12. 14:47
+Zeit: 31.12. 15:27
 Teil: MoveEye 5.49.0 und Sim 3.157.0
 Ampel: 🟡
 Prozent: 80
-Macht gerade: Sim 3.157.0 ist in der Prüfung für die Veröffentlichung, ein bekannter Test von MoveEye wird wiederholt. MoveEye 5.49.0 ist in der ersten Prüfung
-Fertig: Sim 3.157.0 31.12. 16:00–18:00, MoveEye 5.49.0 31.12. 19:00–23:00, hängt an GitHub
+Macht gerade: Sim 3.157.0: die letzten zwei Prüfpakete laufen nochmals. MoveEye 5.49.0 ist in der ersten Prüfung, ein Test blieb hängen und wird angesehen
+Fertig: Sim 3.157.0 31.12. 16:15–18:00, MoveEye 5.49.0 31.12. 19:30–23:30, hängt an GitHub
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: MoveEye: Kopf bleibt nach ganz kurzer Sichtung manchmal weggedreht, Korrektur ist gebaut und kommt als 5.49.0
@@ -15,8 +15,8 @@ Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und h
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
 Teile: Nie mehr umsonst beamen | 100 | 31.12. 13:06
 Teile: Sim 3.155.0 samt Radio | 100 | 31.12. 10:09
-Teile: Sim 3.157.0, Robi, Wanderwagen, Besucher, Maschinen, Himmel | 80 | 31.12. 16:00–18:00
-Teile: MoveEye 5.49.0, Kanex auf der Live-Seite, Kopf, Menüs als Seiten | 65 | 31.12. 19:00–23:00
+Teile: Sim 3.157.0, Robi, Wanderwagen, Besucher, Maschinen, Himmel | 90 | 31.12. 16:15–18:00
+Teile: MoveEye 5.49.0, Kanex auf der Live-Seite, Kopf, Menüs als Seiten | 65 | 31.12. 19:30–23:30
 Teile: Sim 3.156.0, Expedition, Gebäude, Musik, Controller | 100 | 31.12. 12:35
 Teile: Büro stimmt sofort (haupt-154, haupt-155) | 100 | 31.12. 10:26
 Teile: Berater führt Teile nach (haupt-158) | 100 | 31.12. 11:34
