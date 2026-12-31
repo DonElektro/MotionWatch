@@ -88,6 +88,7 @@ func _run() -> void:
 		return
 	for szene in ["camping", "garten", "ferienpark", "bergtal"]:
 		await _szene(szene)
+	await _anderer_platz()
 	await _stufe2()
 	# Testlauf und Prüfstand
 	main.weather = "snow"
@@ -307,6 +308,24 @@ func _schichten() -> int:
 		if s._blume_mat != null and (g as GeometryInstance3D).material_override == s._blume_mat:
 			n += 1
 	return n
+
+
+func _anderer_platz() -> void:
+	"""dieselbe Szene an einem anderen Platz (Bergtal, Schlafplatz): das alte Tal ist weg, die Karte muss neu gerechnet sein"""
+	main.bt_spot = "biwak"
+	main.set_scene("bergtal")
+	await _warten(0.02)
+	s._hohl_nah()
+	s._process(0.02)
+	ok("Bergtal, anderer Schlafplatz: das neue Tal gilt", s._bt == main.scenes.data["bergtal"])
+	await _karte_da()
+	var fehl := 0.0
+	for i in range(0, 60, 7):
+		var c: Vector2i = s._mitte + Vector2i(i - 30, 20 - i)
+		var j: int = ((c.y & (s.N - 1)) * s.N + (c.x & (s.N - 1))) * 4
+		fehl = maxf(fehl, absf(s._k[j] + s._y0 - float(main.ground_y(c.x * 0.5, c.y * 0.5))))
+	ok("Bergtal, anderer Schlafplatz: Karte passt zum Boden (%.3f)" % fehl, s._da and fehl < 0.01)
+	main.bt_spot = "huette"
 
 
 func _stufe2() -> void:

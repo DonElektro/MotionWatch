@@ -189,11 +189,22 @@ void fragment() {
 		vec2 e = textureLod(spur, u + vec2(t, t), 0.0).rg;
 		s = (a + b + c + e) * 0.25;
 		if (s.r + s.g > 0.004) {
+			// weich gelesen über vier Stellen des 5-cm-Rasters: runde Kanten statt Zacken (nur wo ein Abdruck ist)
+			float h = 0.5 / float(spur_n);
+			vec2 p0 = textureLod(spur, u + vec2(-h, -h), 0.0).rg;
+			vec2 p1 = textureLod(spur, u + vec2(h, -h), 0.0).rg;
+			vec2 p2 = textureLod(spur, u + vec2(-h, h), 0.0).rg;
+			vec2 p3 = textureLod(spur, u + vec2(h, h), 0.0).rg;
+			s = (p0 + p1 + p2 + p3) * 0.25;
+			vec2 sx = p1 + p3 - p0 - p2 + textureLod(spur, u + vec2(3.0 * h, -h), 0.0).rg + textureLod(spur, u + vec2(3.0 * h, h), 0.0).rg
+					- textureLod(spur, u + vec2(-3.0 * h, -h), 0.0).rg - textureLod(spur, u + vec2(-3.0 * h, h), 0.0).rg;
+			vec2 sz = p2 + p3 - p0 - p1 + textureLod(spur, u + vec2(-h, 3.0 * h), 0.0).rg + textureLod(spur, u + vec2(h, 3.0 * h), 0.0).rg
+					- textureLod(spur, u + vec2(-h, -3.0 * h), 0.0).rg - textureLod(spur, u + vec2(h, -3.0 * h), 0.0).rg;
 			float fr = frisch(u) * in_spur;
 			s *= fr;
-			fr /= 4.0 * t * spur_halb * 2.0;
-			vec2 sx = (b + e - a - c) * fr;
-			vec2 sz = (c + e - a - b) * fr;
+			fr *= float(spur_n) / (spur_halb * 2.0) / 8.0;
+			sx *= fr;
+			sz *= fr;
 			float senk = d0 - min(d0 * 0.45, 0.025);
 			float wulst = v_s.y;
 			gs = (vec2(sx.g, sz.g) * wulst - vec2(sx.r, sz.r) * senk) * (1.0 - smoothstep(12.0, 20.0, dist));

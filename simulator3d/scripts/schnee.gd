@@ -114,6 +114,9 @@ func an() -> bool:
 
 func _process(dt: float) -> void:
 	_t -= dt
+	if _bt != null and not is_instance_valid(_bt.tal):           # das Bergtal ist gerade weg: sofort neu ablesen
+		_bt = null
+		_t = 0.0
 	if _t <= 0.0:
 		_t = 0.25
 		_lage()
@@ -189,7 +192,8 @@ func _lage() -> void:
 	fegen = smoothstep(17.0, 40.0, float(main.wind) * float(main.gust())) * smoothstep(0.02, 0.05, offen) * (1.0 if float(main.ambient) < 1.0 else 0.0)
 	if str(main.weather) == "rain":
 		fegen = 0.0
-	var key := "%s|%d|%s" % [main.scene, main.obstacles.size(), str(b.get("season")) if b != null else ""]
+	var wurzel: Variant = main.scenes.root                     # jeder Bau einer Szene hat einen neuen Knoten: auch dieselbe Szene an einem anderen Platz
+	var key := "%s %d|%d|%s" % [main.scene, (wurzel as Object).get_instance_id() if is_instance_valid(wurzel) else 0, main.obstacles.size(), str(b.get("season")) if b != null else ""]
 	if key != _key:
 		if key.get_slice("|", 0) != _key.get_slice("|", 0):
 			_da = false
