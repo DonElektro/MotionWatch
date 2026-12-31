@@ -2,6 +2,8 @@ extends SceneTree
 ## Test «Steile Wände beim Frei erkunden» (Nr. sim-81, B): bis 35 Grad normal, bis 42 Grad langsam mit den Händen, darüber rutschen,
 ## auch nach einem Sprung; Wanderwege und Klettersteige gehen überall; Schalter «Überall hochlaufen»; alle Ziele bleiben erreichbar.
 ##   cd simulator3d && HOME=<test-home> <godot> --headless --path . -s "$PWD/../werkzeuge/erkunden_hang_test.gd" -- --no-update --no-tour
+## CI: --fixed-fps 30
+## (fester Takt: gezählt wird in Spielsekunden, auf einem vollen Rechner lief die Figur sonst in der gleichen Zeit weniger weit)
 ## Ob jedes Ziel erreichbar ist, rechnet werkzeuge/erkunden_hang_karte.gd (PRUEFEN=1). Ende: «Erkunden-Hang-Test OK» oder «SCRIPT ERROR: …».
 
 const Hang = preload("res://scripts/erkunden_hang.gd")
@@ -33,11 +35,12 @@ func wait(s: float) -> void:
 
 
 func _bis(f: Callable, s: float) -> bool:
-	var t0 := Time.get_ticks_msec()
-	while Time.get_ticks_msec() - t0 < s * 1000.0:
+	var t := 0.0
+	while t < s:
 		if f.call():
 			return true
 		await process_frame
+		t += root.get_process_delta_time()
 	return f.call()
 
 
