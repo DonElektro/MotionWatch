@@ -13,6 +13,7 @@ shader_type spatial;
 render_mode cull_disabled, depth_draw_opaque;
 
 #include "res://shaders/pflanzen_wind.gdshaderinc"
+#include "res://shaders/schnee_teile.gdshaderinc"
 #include "res://shaders/baum_wind.gdshaderinc"
 
 uniform sampler2D leaf_tex : filter_linear_mipmap, repeat_disable;
@@ -180,15 +181,19 @@ void fragment() {
 	float occ_a = bake_occ > 0.5 || foto < 0.5 ? occ : mix(1.0, occ, 0.4) * 1.3;
 	f_dir = occ / occ_a;
 	col *= occ_a;
-	if (schnee > 0.0) {
+	float sl = max(schnee, schnee_deckung(CAMERA_VISIBLE_LAYERS));      // Bergtal winter, or snow only in the window
+	if (sl > 0.0) {
 		// snow lies ON the sprays: on cards seen from above, thick along the axis of the spray, thinning to the needle tips;
 		// from below the spray stays green and dark (round 2: before whole cards went white = hard white streaks)
 		float top = smoothstep(0.15, 0.6, cn.y);
+		if (sl > schnee && conifer < 0.5) {                    // broad leaves hang steeply: only in the window also the tufts on top of the crown
+			top = max(top, smoothstep(0.35, 0.85, outn.y) * 0.9);
+		}
 		float axis = 1.0 - smoothstep(0.1, 0.45, abs(UV.x - 0.5));
 		// in clumps (about half a metre), and the needles still show through: never a flat white board
 		float clump = mix(0.45, 1.0, smoothstep(0.3, 0.7, texture(noise_tex, wpos.xz * 0.6 + wpos.y * 0.4).r));   // soft: no zebra stripes
 		float det = foto > 0.5 ? clamp(dot(texture(foto_tex, UV).rgb, vec3(0.3, 0.6, 0.1)) / max(dot(foto_ref.rgb, vec3(0.3, 0.6, 0.1)), 0.02), 0.35, 1.5) : 1.0;
-		float sn = schnee * top * clump * (0.45 + 0.55 * axis) * leafy * 0.9;
+		float sn = sl * top * clump * (0.45 + 0.55 * axis) * leafy * 0.9;
 		col = mix(col, vec3(0.84, 0.87, 0.93) * (0.8 + 0.14 * det) * mix(0.75, 1.0, occ_a), sn);
 	}
 	col *= 1.0 - cloud_amt * smoothstep(0.52, 0.68, texture(noise_tex, (wpos.xz + cloud_off) * 0.0035).r);

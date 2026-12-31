@@ -3,6 +3,7 @@
 shader_type spatial;
 render_mode cull_disabled;
 #include "res://shaders/pflanzen_wind.gdshaderinc"
+#include "res://shaders/schnee_teile.gdshaderinc"
 
 uniform vec4 color : source_color = vec4(0.3, 0.5, 0.18, 1.0);
 uniform float wind = 8.0;          // km/h, with gusts (main.wind * main.gust())
@@ -24,6 +25,10 @@ void vertex() {
 	vec3 off = vec3(dir.x, 0.0, dir.y) * bend * 0.16 * h * h;
 	off.y = -abs(bend) * 0.05 * h * h;                               // bending also makes it a bit lower
 	VERTEX += inverse(mat3(MODEL_MATRIX)) * off;
+	float sd = schnee_deckung(CAMERA_VISIBLE_LAYERS);                // snow: the tuft goes down into its foot (centre of the prism = half way up)
+	if (sd > 0.0) {
+		VERTEX = vec3(0.0, -blade_h * 0.5, 0.0) + (VERTEX + vec3(0.0, blade_h * 0.5, 0.0)) * (1.0 - smoothstep(0.0, 0.9, sd));
+	}
 }
 
 void fragment() {
