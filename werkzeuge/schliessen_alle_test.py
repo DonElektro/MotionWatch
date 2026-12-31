@@ -82,7 +82,7 @@ OVERLAYS = {
     "#g2-hs": "✕ (Rundgang 516)", "#g2-ov": OVERLAY_OHNE["#g2-ov"], "#gw": "‹ Zurück / ✕ (Spiel-Assistent 470)",
     "#tl-pick": "‹ Zurück (Trailer-Auswahl 639n)", "#pv": "✕ (Live-Vorschau 538)", "#pw-ov": "✕ (Passwort 530)", "#pwd-ov": "Abbrechen (530)", "#qr-ov": "Schliessen (587)",
     "#ra-frame": "‹ Zurück im Radio (639zzzzd)", "#rk-ov": "✕ / Abbrechen (Rucksack 639zzzzr)", "#rs-ed": "✕ / Abbrechen (Werkzeuge 460)",
-    "#sv": "‹ Zurück (Sim-Ansicht 639zt)", "#talk-ov": "Schliessen (Sprechen 530)", "#tl-img": OVERLAY_OHNE["#tl-img"],
+    "#sv": "«⋯ Mehr» › «▦ Klassische Live-Seite», Untermenüs mit ✕ (Sim-Ansicht 639zt; oben nur eine Zeile, Besitzer 30.12.2026)", "#talk-ov": "Schliessen (Sprechen 530)", "#tl-img": OVERLAY_OHNE["#tl-img"],
     "#tp-dlg": "Abbrechen (Transportmodus 639zzzt)", "#unt-up": "✕ (Untersuchen 639zze)", "#v": OVERLAY_OHNE["#v"],
     "#vf-img": OVERLAY_OHNE["#vf-img"], "#vf-start": OVERLAY_OHNE["#vf-start"], "#viewer": "✕ fest oben rechts, ✕ Schliessen, Esc (Zeitleiste 523, neu 341)",
     ".big": "✕ oben rechts in gross (Weitwinkel 591, neu 341)", ".fs": "✕ (Simulator-Vollbild 470)",

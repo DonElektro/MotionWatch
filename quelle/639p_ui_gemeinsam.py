@@ -1402,6 +1402,37 @@ false
 },
 "neu_punkte":{
 "moveeye":{
+"5.47.0":{
+"punkte":[
+{
+"id":"simansicht",
+"ziel":{
+"seite":"/"
+},
+"name":{
+"de":"Live-Seite mit Simulator, einfach und gross",
+"en":"Live page with the simulator, simple and big",
+"fr":"Page live avec simulateur, simple et grande",
+"it":"Pagina live con simulatore, semplice e grande",
+"rm":"Pagina live cun simulatur, simpla e gronda"
+},
+"text":{
+"de":"Grosses Bild, quer über den ganzen Schirm, Sticks für Kopf und Mover, «Einstellen» für Szene, Uhrzeit und Wetter. Alles andere unter «Mehr».",
+"en":"Big picture, full screen sideways, sticks for head and mover, «Adjust» for scene, time and weather. Everything else under «More».",
+"fr":"Grande image, plein écran en largeur, sticks pour la tête et le Mover, «Régler» pour la scène, l’heure et la météo. Le reste sous «Plus».",
+"it":"Immagine grande, a tutto schermo in orizzontale, stick per testa e Mover, «Regola» per scena, ora e meteo. Il resto sotto «Altro».",
+"rm":"Grond maletg, traversà sin l’entir visur, sticks per chau e Mover, «Regular» per scena, ura ed aura. Il rest sut «Dapli»."
+},
+"link":{
+"de":"Zur Live-Seite ›",
+"en":"To the live page ›",
+"fr":"Vers la page live ›",
+"it":"Alla pagina live ›",
+"rm":"Tar la pagina live ›"
+}
+}
+]
+},
 "5.46.0":{
 "punkte":[
 {
