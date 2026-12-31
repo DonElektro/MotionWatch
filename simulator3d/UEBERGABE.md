@@ -11,6 +11,12 @@ Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weite
 - Radio nur im Browser: `RADIO_JS` legt `window.mwSimRadio` an (Adresse aus radio-browser.info, Reserve wie `radio/index.html`). Es schweigt, wenn MoveEye schon Radio spielt, und in `klang.gd still()`.
 - Test `musik_wahl_test` (Radio nachgestellt, nie das echte Internet).
 
+## NEU, noch ohne Nummer (wip-sim-controller, 31.12.2026; Nr. sim-71): «Controller anlernen»
+- `pad_lernen.gd` + `pad_lernen_fenster.gd` (Mover › Controller): fragt 16 Tasten und 4 Stick-Richtungen ab, gemerkt pro Kennung in `main.pad_gelernt`. Danach steht in `pads.gd geraete()` statt des
+  echten ein gedachter Controller (Gerät 70 + Nummer, `ersatz`, zurück mit `echt()`), gleicher Weg wie bei der SpaceMouse. Kein Spiel muss etwas davon wissen.
+- Fehlende Tasten mit gehaltenem Menu (`ERSATZ`): Y / B / A / X = Kreuz, L1 = L3 (rennen), R1 = R3 (Ansicht), L2 = Select. Menu kurz wirkt dann beim Loslassen. Kanex (0ec2:1140): beenden erst nach 3 s
+  (`pads.gd menu_lang`). Testfenster `padtest.gd` in der Mitte, zeigt alle Tasten. Test: `pad_lernen_test`, Bilder: `werkzeuge/pad_lernen_bilder.gd`. Nicht am echten Kanex geprüft.
+
 ## NEU, noch ohne Nummer (wip-sim-rand, 31.12.2026; Nr. sim-81): Ende der Welt und steile Wände beim freien Erkunden
 - `erkunden_rand.gd`: echter Rand (Bergtal 1006 m, Ferienpark 312 m ab Mitte, sonst 178 m), Nebel und Wind auf den letzten 45 m, umkehren mit Bellen. Wegweiser in `tore_von()`:
   Taste «Weiterreisen» oder bis ans Ende der Strasse gehen, Auswahl als Seite «reisen» im Rucksack-Fenster, `reisen(szene)` blendet über. Der Mover behält seine 180 m.
