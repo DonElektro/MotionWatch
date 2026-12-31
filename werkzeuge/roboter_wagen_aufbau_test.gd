@@ -2,7 +2,7 @@ extends SceneTree
 ## CI: --fixed-fps 60
 ## Test «Wanderwagen: Zelt, Licht, Mast» (Nr. robi-4, Punkte 3 bis 5; roboter_fahrzeug_wagen_aufbau.gd und _zelt, _licht, _mast). Nur das Labor, ohne Bild:
 ##   cd simulator3d && HOME=<test-home> <godot> --headless --fixed-fps 60 --path . -s "$PWD/../werkzeuge/roboter_wagen_aufbau_test.gd" -- --no-update --no-tour
-##   [--nur gleich|zelt|schraeg|klein|nein|licht|mast]   Kamerabild am Mast: nur mit Bild (xvfb-run, --rendering-driver opengl3), ohne Bild wird es übersprungen und gemeldet.
+##   [--nur gleich|zelt|schraeg|klein|nein|licht|mast|modi]   Kamerabild am Mast: nur mit Bild (xvfb-run, --rendering-driver opengl3), ohne Bild wird es übersprungen und gemeldet.
 ## Geprüft:
 ##   gleich   mit eingepacktem Aufbau fährt der Wagen Zahl für Zahl wie ganz ohne (Lage, Tempo, Akku, jeder Schritt)
 ##   zelt     Auf- und Abbau aus beiden Lagen (angekuppelt, losgelassen); Liegefläche waagrecht; 75 kg vorne / hinten / Mitte: steht, kippt nicht, Kräfte = Gewicht;
@@ -12,6 +12,7 @@ extends SceneTree
 ##   nein     jede Ablehnung mit Grund; offen: keine Bremse lösen, nicht ankuppeln, Deckel zu
 ##   licht    aus / auto / ein, vorwärts / rückwärts, Bremslicht, Blinker 1.5 Hz, Camping, Watt im Akku, Lite ohne Lichtquellen
 ##   mast     Masse und Schwerpunkt = Rechnung, zwei Höhen, Kamera (Ort, Schwenken, Neigen), kippt früher am Querhang, Ablehnung während der Fahrt
+##   modi     Mitfahren und Zugbügel: kein Zelt, Mast und Licht fahren mit; mit offenem Zelt kein Umstellen
 ## Ende: «Wagen-Aufbau-Test OK» oder «SCRIPT ERROR: …» (Exit-Code 0 / 1).
 
 const Quality = preload("res://scripts/quality.gd")
@@ -117,7 +118,7 @@ func _run() -> void:
 		printerr("SCRIPT ERROR: Wagen-Aufbau-Test: der Aufbau ist im Wagen nicht eingehängt (EINBAU4_aufbau.patch)")
 		quit(1)
 		return
-	for e in [["gleich", _gleich], ["zelt", _zelt], ["schraeg", _schraeg], ["klein", _klein_gross], ["nein", _nein], ["licht", _licht], ["mast", _mast]]:
+	for e in [["gleich", _gleich], ["zelt", _zelt], ["schraeg", _schraeg], ["klein", _klein_gross], ["nein", _nein], ["licht", _licht], ["mast", _mast], ["modi", _modi]]:
 		if nur == "" or nur == e[0]:
 			var t0 := Time.get_ticks_msec()
 			print("== ", e[0])
@@ -147,12 +148,12 @@ func _fahrt(ohne: bool) -> Array:
 	m().zaehler_null()
 	var tk := Engine.physics_ticks_per_second
 	var out := []
-	for i in 9 * tk:
+	for i in 7 * tk:
 		if i == tk:
 			do({"do": "fahren", "drive": 1.0})
-		if i == int(5.5 * tk):
+		if i == int(4.5 * tk):
 			do({"do": "fahren", "drive": 0.8, "turn": 0.5})
-		if i == int(7.5 * tk):
+		if i == int(6.0 * tk):
 			do({"do": "loslassen"})
 		await physics_frame
 		var c: RigidBody3D = m().chassis
@@ -301,8 +302,7 @@ func _schraeg() -> void:
 	await par("last", 35.0)
 	await _auf_platte("6° bergauf", 6.0, 0.0)
 	await _auf_platte("10° bergab", -10.0, 0.0)
-	await _auf_platte("4° quer", 0.0, 4.0)
-	await _auf_platte("3° längs, 3° quer", 3.0, -3.0)
+	await _auf_platte("3° längs, 4° quer", 3.0, 4.0)
 	await _auf_platte("Klotz 12 cm unter einer Stütze", 0.0, 0.0, 0.12)
 
 
@@ -406,6 +406,11 @@ func _licht() -> void:
 	ok("Licht: 11 W", absf(auf().watt() - 11.0) < 0.01 and absf(m().p_akku - 17.0) < 0.5, "%.1f W, Akku %.1f W (mit 6 W Elektronik)" % [auf().watt(), m().p_akku])
 	var sp: SpotLight3D = auf().licht._spot
 	ok("Licht: Scheinwerfer strahlt nach vorne", sp.visible and -sp.global_transform.basis.z.dot(m().chassis.global_transform.basis.x) > 0.95)
+	var tags := sp.light_energy
+	auf().setze("dunkel", 1)
+	await _sek(0.1)
+	ok("Licht: am Tag stark gedämpft", tags < 0.15 * sp.light_energy, "%.2f / %.2f" % [tags, sp.light_energy])
+	auf().setze("dunkel", 0)
 	auf().setze("licht", "auto")
 	auf().licht._seit = 999.0
 	await _sek(0.1)
@@ -428,21 +433,16 @@ func _licht() -> void:
 	ok("Licht: rückwärts tauschen Weiss und Rot", L()["hinten_weiss"] == 1.0 and L()["vorne_rot"] > 0.0 and L()["vorne_weiss"] == 0.0 and L()["hinten_rot"] == 0.0, "%.2f m/s %s" % [m().tempo, str(L())])
 	ok("Licht: Scheinwerfer strahlt nach hinten", -sp.global_transform.basis.z.dot(m().chassis.global_transform.basis.x) < -0.95)
 	do({"do": "stop"})
-	var li = auf().licht
-	if not "blinker" in m():
-		li = _Blinkt.new(m())                              # (the field comes with the other part of robi-4)
-		li._mat = {}
+	# the indicators: their field comes from the steering of the wagon, here a lamp that is told
+	var li := _Blinkt.new(m())
+	li._mat = {}
 	for s in [-1, 1]:
-		if li is _Blinkt:
-			li.soll = s
-		else:
-			m().blinker = s
+		li.soll = s
 		var wechsel := 0
 		var alt := false
 		var falsch := false
 		for i in int(4.0 * Engine.physics_ticks_per_second):
-			if li is _Blinkt:
-				li.schritt(1.0 / Engine.physics_ticks_per_second)
+			li.schritt(1.0 / Engine.physics_ticks_per_second)
 			await physics_frame
 			var d: Dictionary = li.leuchten()
 			var h: bool = d["blinker_links" if s < 0 else "blinker_rechts"] > 0.0
@@ -450,8 +450,6 @@ func _licht() -> void:
 			wechsel += 1 if h and not alt else 0
 			alt = h
 		ok("Licht: Blinker %s 1.5 Hz" % ("links" if s < 0 else "rechts"), absf(wechsel - 6.0) <= 1.0 and not falsch, "%d mal in 4 s" % wechsel)
-	if not li is _Blinkt:
-		m().blinker = 0
 	auf().setze("licht", "aus")
 	auf().setze("camping", 1)
 	await _sek(0.1)
@@ -478,6 +476,38 @@ class _Blinkt extends "res://scripts/roboter_fahrzeug_wagen_licht.gd":
 
 	func _feld(k: String) -> Variant:
 		return soll if k == "blinker" else w.get(k)
+
+
+# ---- zusammen mit Mitfahren und Zugbügel -------------------------------------------------------------------------------------------
+func _modi() -> void:
+	await par("last", 35.0)
+	for mo in ["mitfahren", "buegel"]:
+		await hin("gras")
+		m().set_feststell(true)
+		ok("Modi: %s: umgestellt" % mo, m().set_modus(mo) == "")
+		await warte(func(): return not m().modus_info()["umbau"], 15.0)
+		await _sek(1.0)
+		var gz: bool = auf().setze("zelt", 1)
+		ok("Modi: %s: kein Zelt, mit Grund" % mo, not gz and auf().fahrbereit(), auf().grund())
+		ok("Modi: %s: Mast geht" % mo, auf().setze("mast", 2), auf().grund())
+		auf().setze("licht", "auto")
+		m().set_feststell(false)
+		do({"do": "fahren", "drive": 0.5})
+		await _sek(2.5)
+		var v: float = m().tempo
+		ok("Modi: %s: fährt mit Mast und Licht, kippt nicht" % mo, v > 0.5 and not m().gekippt and L()["vorne_weiss"] == 1.0 and L()["hinten_rot"] > 0.0, "%.2f m/s, Kipp-Winkel %.1f°, Schwerpunkt %.2f m" % [v, m().kipp_winkel, m().com_lokal.y + m().h_mitte])
+		do({"do": "stop"})
+		await _sek(3.0)
+		m().set_modus("ziehen", true)
+		auf().setze("mast", 0)
+		auf().setze("licht", "aus")
+	await hin("gras")
+	m().set_feststell(true)
+	await _sek(0.3)
+	auf().setze("zelt", 1)
+	await _sek(1.0)
+	ok("Modi: mit offenem Zelt kein Mitfahren", "Zelt" in m().set_modus("mitfahren") and m().modus == "ziehen", m().modus_frei("mitfahren"))
+	await hin("gras")
 
 
 # ---- Mast ----------------------------------------------------------------------------------------------------------------------

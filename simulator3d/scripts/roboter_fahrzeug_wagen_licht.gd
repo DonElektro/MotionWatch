@@ -11,9 +11,11 @@ const Quality = preload("res://scripts/quality.gd")
 const ARTEN := ["aus", "auto", "ein"]
 const HZ := 1.5
 const NACHLAUF := 20.0                 # s
+const BREMS_S := 2.0                   # s: so lange leuchtet das Bremslicht nach dem Halt noch
 const TOTBAND := 0.06                  # m/s: darunter steht er
 const WECHSEL_S := 0.3                 # s: so lange rollt er andersherum, bis Weiss und Rot tauschen
 const P := {"weiss": 10.0, "rot": 1.0, "brems": 4.0, "blink": 4.0, "camping": 2.0}      # W
+const TAG := 0.10                      # am Tag sieht man vom Licht am Boden fast nichts (nachts und in der Höhle: dunkel = true)
 const WEISS := Color(0.95, 0.97, 1.0)
 const ROT := Color(1.0, 0.06, 0.03)
 const ORANGE := Color(1.0, 0.30, 0.0)
@@ -94,7 +96,7 @@ func bauen(rumpf: Node3D) -> void:
 	if not Quality.lite():
 		_spot = SpotLight3D.new()
 		_spot.light_color = WEISS
-		_spot.light_energy = 4.0
+		_spot.light_energy = 2.6
 		_spot.spot_range = 14.0
 		_spot.spot_angle = 46.0
 		_spot.spot_attenuation = 0.8
@@ -142,7 +144,7 @@ func schritt(dt: float) -> void:
 	if br == null:                                         # the wheels hold it back: motors or discs against the motion, or let go
 		var f: float = w.motorkraft + w.scheibenkraft
 		br = absf(v) > TOTBAND and (f * v < 0.0 and absf(f) > 15.0 or not w.angekuppelt)
-	brems = bool(br) and modus != "aus" and (an or modus == "auto")
+	brems = bool(br) and an and _seit < BREMS_S            # (parked on its brakes it does not glow all night)
 	var bl = _feld("blinker")
 	var neu := clampi(int(bl), -1, 1) if bl != null else 0
 	if neu != blink:
@@ -177,6 +179,7 @@ func leuchten() -> Dictionary:
 func bild() -> void:
 	var l := leuchten()
 	l["zelt"] = im_zelt
+	l["dunkel"] = dunkel
 	if l == _alt or _mat.is_empty():
 		return
 	_alt = l
@@ -192,14 +195,17 @@ func bild() -> void:
 	if _spot == null or not is_instance_valid(_spot):
 		return
 	var y: float = w.h_lokal(LEISTE_H)
+	var hell := 1.0 if dunkel else TAG
 	_spot.visible = an
+	_spot.light_energy = 2.6 * hell
+	_spot.spot_angle_attenuation = 1.4 if dunkel else 4.0      # (by day a soft edge)
 	_spot.transform = Transform3D(Basis(Vector3.UP, -PI * 0.5 * vorne) * Basis(Vector3.RIGHT, -deg_to_rad(7.0)), Vector3(vorne * 0.53, y, 0))
 	var r := maxf(float(l["vorne_rot"]), float(l["hinten_rot"]))
 	_rot.visible = r > 0.0
-	_rot.light_energy = 0.55 * r
+	_rot.light_energy = 0.55 * r * hell
 	_rot.position = Vector3(-vorne * 0.70, y, 0)
 	_warm.visible = camping_an()
-	_warm.light_energy = 1.6 if im_zelt else 0.8
+	_warm.light_energy = (1.6 if im_zelt else 0.8) * (1.0 if dunkel else 0.35)
 	_warm.position = _laterne.position + Vector3(0, -0.08, 0) if im_zelt else Vector3(0, w.h_lokal(0.52), 0.46)
 
 

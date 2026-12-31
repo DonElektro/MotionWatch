@@ -51,6 +51,7 @@ const GRUENDE := {
 	"faehrt": "Zelt: Zuerst anhalten.",
 	"bremse": "Zelt: Zuerst die Feststellbremse anziehen.",
 	"faehrt_mit": "Zelt: Zuerst absteigen.",
+	"buegel": "Zelt: Zuerst auf «An der Deichsel ziehen» umstellen (der Zugbügel ist im Weg).",
 	"gepaeck": "Zelt: Zuerst das Gepäck vom Deckel nehmen (höchstens 35 kg, alles in der Wanne).",
 	"deckel": "Zelt: Zuerst den Deckel schliessen.",
 	"haelt": "Zelt: Der Wagen hängt in der Luft («Festhalten» ist an).",
@@ -83,6 +84,7 @@ var _formen := []
 var _n := {}                           # Bild
 var _stoff: StandardMaterial3D = null
 var _tick := 0
+var _d_bild := 0.0
 
 
 func _init(wagen) -> void:
@@ -146,8 +148,8 @@ func pruefen() -> String:
 		return "kippt"
 	if absf(w.tempo) > 0.03 or absf(w.fig_v) > 0.03 or w._om().length() > 0.15:
 		return "faehrt"
-	if bool(w.get("mitfahren")) if w.get("mitfahren") != null else false:
-		return "faehrt_mit"
+	if w.modus != "ziehen":
+		return "faehrt_mit" if w.modus == "mitfahren" else "buegel"
 	if not w.feststell:
 		return "bremse"
 	if not w.deckel_frei():
@@ -338,9 +340,8 @@ func _umbau() -> void:
 			cs.position = Vector3(s * 0.75, w.h_lokal(FLAECHE_H - 0.015), 0) * w.g
 			w.chassis.add_child(cs)
 			_formen.append(cs)
-	var dk = w.get("deichsel_form")
-	if dk != null and is_instance_valid(dk):
-		(dk as CollisionShape3D).disabled = deichsel > 0.0
+	if w._deichsel_form != null and is_instance_valid(w._deichsel_form):
+		w._deichsel_form.disabled = deichsel > 0.0
 
 
 func _formen_weg() -> void:
@@ -500,6 +501,7 @@ func bauen(deckel: Node3D, rumpf: Node3D) -> void:
 	"""deckel: der Deckel des Wagens (Scharnier links); alles, was daran hängt, geht mit ihm auf"""
 	_n = {}
 	_formen = []
+	_d_bild = 0.0
 	var alu: Material = w._mat(Color(0.62, 0.64, 0.66), 0.4, 0.5)
 	var dunkel: Material = w._mat(Color(0.12, 0.13, 0.13))
 	var platte: Material = w._mat(Color(0.28, 0.31, 0.25))
@@ -536,7 +538,6 @@ func bauen(deckel: Node3D, rumpf: Node3D) -> void:
 		fu.radial_segments = 14
 		teile.append(w._mi(rumpf, fu, Transform3D(), dunkel))
 		_n["b%d" % i] = teile
-	# drawbar (a node of the wagon, see EINBAU4)
 	_zelt_bauen(mitte)
 	bild()
 
@@ -714,15 +715,9 @@ func bild() -> void:
 	if z.visible:                                          # first it is drawn out lengthwise, then the poles stand it up
 		var l := smoothstep(0.0, 0.45, zelt)
 		z.scale = Vector3(lerpf(0.18, 1.0, l), lerpf(0.06, 1.0, smoothstep(0.3, 1.0, zelt)), 1.0)
-	var dk = w.get("deichsel_bild")
-	if dk != null and is_instance_valid(dk):
-		var s := smoothstep(0.0, 1.0, deichsel)
-		var an := Vector3(w.LAENGE * 0.5 - 0.02, w.h_lokal(w.DEICHSEL_H), 0)
-		var ku: Vector3 = w.kup_lokal() - an
-		var win := atan2(ku.y, ku.x)
-		# it goes level, its two parts slide into each other, then it lies under the lid
-		var B := Basis.from_scale(Vector3(lerpf(1.0, 0.54, s), 1, 1)) * Basis(Vector3.BACK, -win * s)
-		(dk as Node3D).transform = Transform3D(B, an + Vector3(-0.83 * s, -0.014 * s, 0) - B * an)
+	if deichsel != _d_bild:
+		_d_bild = deichsel
+		w._deichsel_stellen(deichsel)
 	_stuetzen_bild()
 
 

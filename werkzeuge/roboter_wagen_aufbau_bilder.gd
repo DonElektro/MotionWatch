@@ -3,7 +3,7 @@ extends SceneTree
 ##   cd simulator3d && HOME=<test-home> xvfb-run -a -s "-screen 0 800x600x24" <godot> --rendering-driver opengl3 --fixed-fps 60 --path . \
 ##     -s "$PWD/../werkzeuge/roboter_wagen_aufbau_bilder.gd" -- --aus /tmp/aufbau_ [--nur zu,ablauf,zelt_tag] [--lite]
 ## Ansichten: zu (eingepackt), ablauf (acht Momente des Aufbaus), zelt_tag, zelt_hinten, zelt_eingang, stuetze, hang, zelt_nacht, licht_vorne, licht_hinten,
-## licht_rueck, licht_brems, mast1, mast2 (mit Kamerabild im Bild), mast_zelt. Die gehende Figur (1.75 m) steht als Massstab daneben.
+## licht_rueck, licht_brems, mast1, mast2 (mit Kamerabild im Bild), mast_zelt, mast_kopf, mitfahren, buegel. Die gehende Figur (1.75 m) steht als Massstab daneben.
 
 const WAGEN = preload("res://scripts/roboter_fahrzeug_wagen.gd")
 const WANDERER = preload("res://scripts/roboter_fahrzeug_wanderer.gd")
@@ -93,6 +93,8 @@ func _platte(gr: Vector3, xf: Transform3D, col := Color("#6f7d4f")) -> StaticBod
 
 
 func tag(on: bool) -> void:
+	if m != null:
+		m.aufbau.setze("dunkel", 0 if on else 1)
 	env.background_color = Color("#cfdce6") if on else Color("#0a0e16")
 	env.ambient_light_color = Color("#cfdbe6") if on else Color("#5a6a90")
 	env.ambient_light_energy = 0.35 if on else 0.10
@@ -240,4 +242,15 @@ func _run() -> void:
 		stelle("schwenk", -40)
 		await sek(0.2)
 		await bild("mast_kopf", Vector3(0.35, 1.85, 1.1), Vector3(-0.46, 1.5, 0.33))
+	for mo in ["mitfahren", "buegel"]:                     # with the other two ways to move
+		if will(mo):
+			stelle("mast", 1)
+			stelle("licht", "ein")
+			m.set_feststell(false)
+			print(mo, " ", m.set_modus(mo, true))
+			m.set_feststell(true)
+			await sek(1.0)
+			await bild(mo, Vector3(3.4, 1.9, 3.8), Vector3(-0.1, 0.9, 0))
+			await bild(mo + "_hinten", Vector3(-3.4, 1.6, 2.6), Vector3(0, 0.8, 0))
+			m.set_modus("ziehen", true)
 	quit(0)
