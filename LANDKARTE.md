@@ -5391,6 +5391,8 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `bergtal_stil_bilder.gd` – Vergleichsbilder «Bergtal im Stil von Kapitel 7» (bergtal_stil.gd): jede Stelle im selben Lauf mit und ohne Stil (gleiche Uhrzeit,
 - `bergtal_stil_hp.py` – Vergleichsbilder und Nachweis für bergtal_stil.gd auf dem HP (docs/regeln/Testen_CI.md «HP-Testweg»), eine Zeile in hp_test.txt je Lauf:
 - `bergtal_stil_test.gd` – Bergtal im Stil von Kapitel 7 (bergtal_stil.gd) ist NUR das Fenster des Spielers, ohne Bild geprüft:
+- `besucher_bilder.gd` – Gruppenbild von Besuchern (Nr. sim-77): --aus <prefix> --arten person,child,… --samen 5 --alt (wie früher). Eigene kleine Welt.
+- `besucher_schoen_test.gd` – Test «Besucher mit den neuen Figuren» (Nr. sim-77, besucher_schoen.gd): bunt gemischt, höchstens 10, Testläufe wie früher, ohne Paket wie früher.
 - `betroffen.py` – Welche Tests betrifft diese Änderung? – die betroffenen ZUERST, die grosse Prüfung einmal am Schluss (Besitzer 23.12.2026,
 - `bildstrom_test.py` – Test der Kamerabilder im Browser (3.55.2, Fehler «Bilder oft schwarz – noch kein Bild» am iPhone / iPad).
 - `bioclip_bauen.py` – BioCLIP-Dateien für «🌿 Bestimmen» im Datentausch (MoveEye Teil 639zzd) bauen – läuft im Workflow «BioCLIP»
@@ -6007,6 +6009,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `bergtal_wegweiser.gd` – «Bergtal · Wegweiser» (Besitzer 31.10.2026, Paket real-berg-orte): die gelben Wegweiser der Schweizer Wanderwege an den
 - `bergtal_ziele.gd` – «Bergtal · Ziele» (Besitzer 31.10.2026, Paket real-berg-orte, Vorlage: Fotos des Besitzers): zwei neue Orte im Bergtal (bergtal.gd).
 - `besuch_stufe.gd` – Nr. sim-61 (Besitzer 29.12.2026): «Wie viel los ist» – Ruhig · Normal · Belebt, ein Schalter direkt unter der Szene (Haken «besuch_stufe»).
+- `besucher_schoen.gd` – Besucher mit den neuen Figuren (Nr. sim-77): Gesicht, Haare, Bart, Hut, Brille, Kleider, Schuhe und Rucksack aus dem Köpfe-Paket
 - `bib_berg.gd` – 3D-4.x «Bergtal» (Besitzer, 31.10.2026): Dinge für die Berge - eine Erweiterung der Szenen-Bibliothek (bib_objekte.gd), gleiche
 - `bib_objekte.gd` – 3D-4.x «Szenen-Bibliothek» (Besitzer, 31.10.2026, Variante A): gemeinsame Bausteine für grosse Szenen (Ferienpark am See,
 - `blindmap.gd` – 3D-3.85 (Makeover 22 + 23): blinde Flecken / Nacht-Generalprobe. Eine Person steht nacheinander an Punkten rund um MoveEye

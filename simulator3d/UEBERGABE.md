@@ -4,6 +4,11 @@ Stand: 30.12.2026 · Version **3.154.0** · MoveEye **5.45.0** · Gehäuse **6.3
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
+## NEU, noch ohne Nummer (wip-sim-besucher, 31.12.2026; Nr. sim-77): Besucher mit den neuen Figuren
+- `besucher_schoen.gd`: `menschen.gd before_build` holt dort Gesicht, Haare, Bart, Hut, Brille und Kleider und legt sie als «figur» und «stil» in `Actor.npc_look`. Ort, Wetter und Jahreszeit entscheiden wie bisher.
+- Immer der leichte Satz (`stufe` «einfach», 55 000 bis 78 000 Dreiecke statt 180 000 bis 255 000). Höchstens 10 gleichzeitig, auf leichten Geräten 4 und nur ab 32 Bildern pro Sekunde, der Rest wie früher.
+- Wie früher bleiben: Testläufe, Prüfstand, Spielrunden (`menschen.gd real()`), Polizei, Kurier, Velofahrer und alles ohne Pakete. Test `besucher_schoen_test`, Gruppenbild `werkzeuge/besucher_bilder.gd`.
+
 ## NEU, noch ohne Nummer (wip-sim-rand, 31.12.2026; Nr. sim-81): Ende der Welt und steile Wände beim freien Erkunden
 - `erkunden_rand.gd`: echter Rand (Bergtal 1006 m, Ferienpark 312 m ab Mitte, sonst 178 m), Nebel und Wind auf den letzten 45 m, umkehren mit Bellen. Wegweiser in `tore_von()`:
   Taste «Weiterreisen» oder bis ans Ende der Strasse gehen, Auswahl als Seite «reisen» im Rucksack-Fenster, `reisen(szene)` blendet über. Der Mover behält seine 180 m.
