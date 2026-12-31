@@ -569,13 +569,14 @@ func _im_haus(p: Vector2) -> bool:
 	return false
 
 
-func tiefe(x: float, z: float) -> float:
+func tiefe(x: float, z: float, kreis := true) -> float:
 	"""so tief liegt der Schnee hier (m), ohne Spuren; 0 = keiner oder alles aus"""
 	if not _an or offen <= 0.005 or _im_haus(Vector2(x, z)):
 		return 0.0
 	var v := _punkt(x, z)
 	var kopf: Vector3 = main.head.global_position                 # um MoveEye bleibt es frei
-	v *= smoothstep(_kopf_r.x, _kopf_r.y, Vector2(x - kopf.x, z - kopf.z).length())
+	if kreis:
+		v *= smoothstep(_kopf_r.x, _kopf_r.y, Vector2(x - kopf.x, z - kopf.z).length())
 	var e := 0.5                                                 # wie im Shader: an der Felswand hält nichts
 	var st := Vector2(float(main.ground_y(x + e, z)) - float(main.ground_y(x - e, z)), float(main.ground_y(x, z + e)) - float(main.ground_y(x, z - e))).length() / (2.0 * e)
 	return clampf(offen * v.y + verweh * v.z, 0.0, HOECHST) * (1.0 - smoothstep(STEIL_A, STEIL_B, st))
@@ -777,13 +778,13 @@ func tritt(p: Vector3, heading: float, pfote: bool) -> void:
 	_dazu([q, heading, 1 if pfote else 0, d, von, _fuell])
 
 
-func _hier_tief(p: Vector3) -> float:
+func _hier_tief(p: Vector3, kreis := true) -> float:
 	if not _an or not _da:
 		return 0.0
 	var z := _zentrum()
 	if Vector2(p.x - z.x, p.z - z.z).length() > 40.0 or absf(p.y - float(main.ground_y(p.x, p.z))) > 0.35:      # (Brücke, Bank: kein Abdruck)
 		return 0.0
-	var d := tiefe(p.x, p.z)
+	var d := tiefe(p.x, p.z, kreis)
 	return d if d >= 0.012 else 0.0
 
 
@@ -838,7 +839,7 @@ func _rillen(wer: Variant, p: Vector3, halb: float, r: float) -> void:
 	var quer := w.normalized().orthogonal() * halb
 	for s in ([-1.0, 1.0] if halb > 0.0 else [0.0]):
 		var q: Vector2 = Vector2(p.x, p.z) + quer * float(s)
-		var d := _hier_tief(Vector3(q.x, p.y, q.y))
+		var d := _hier_tief(Vector3(q.x, p.y, q.y), not wer is String)          # (der Mover fährt in seinem eigenen freien Kreis)
 		if d > 0.0:
 			_dazu([q, r, 2, d, Vector2(a.x, a.z) + quer * float(s), _fuell])
 

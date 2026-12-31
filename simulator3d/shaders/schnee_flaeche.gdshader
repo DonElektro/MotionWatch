@@ -229,6 +229,7 @@ void fragment() {
 			NORMAL = normalize((VIEW_MATRIX * vec4(h, 0.0)).xyz);
 			ROUGHNESS = 0.22;
 			SPECULAR = 1.0;
+			AO = 0.5;                             // nur die Sonne, nicht der helle Himmel
 		}
 	}
 #endif

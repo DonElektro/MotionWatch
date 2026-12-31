@@ -25,7 +25,12 @@ const FAELLE := {
 	"14_laden": ["ferienpark", "clear", 13.0, Vector3(0, 0, 0), Vector3(0, 0, 0), 62.0, 10.0, 20.0, [], "", "laden"],
 	"15_laden_innen": ["ferienpark", "clear", 13.0, Vector3(0, 0, 0), Vector3(0, 0, 0), 75.0, 10.0, 20.0, [], "", "innen"],
 	"m_berg": ["bergtal", "clear", 14.5, Vector3(12.0, 2.2, 4.0), Vector3(26.0, 0.8, -9.0), 60.0, 30.0, 0.0, [], "huette", ""],
-	"16_dorf": ["bergdorf", "clear", 13.0, Vector3(13.0, 2.0, -9.5), Vector3(19.0, 0.4, -6.0), 60.0, 10.0, 0.0, [], "", ""],
+	"16_fraese": ["bergdorf", "clear", 13.0, Vector3(0, 0, 0), Vector3(0, 0, 0), 55.0, 10.0, 0.0, [], "", "maschine 0"],
+	"18_schaufeln": ["bergdorf", "clear", 13.0, Vector3(0, 0, 0), Vector3(0, 0, 0), 55.0, 10.0, 0.0, [], "", "maschine 2"],
+	"19_schlitten": ["bergdorf", "clear", 13.0, Vector3(0, 0, 0), Vector3(0, 0, 0), 55.0, 10.0, 0.0, [], "", "maschine 3"],
+	"20_transporter": ["hofladen", "clear", 13.0, Vector3(0, 0, 0), Vector3(0, 0, 0), 55.0, 10.0, 0.0, [], "", "maschine 1"],
+	"21_kannen": ["hofladen", "clear", 13.0, Vector3(0, 0, 0), Vector3(0, 0, 0), 55.0, 10.0, 0.0, [], "", "maschine 2"],
+	"22_spaltbock": ["hofladen", "clear", 13.0, Vector3(0, 0, 0), Vector3(0, 0, 0), 55.0, 10.0, 0.0, [], "", "maschine 3"],
 	"17_dorf_weit": ["bergdorf", "clear", 13.0, Vector3(2.0, 2.6, 4.0), Vector3(12.0, 1.0, -8.0), 65.0, 10.0, 0.0, [], "", ""]}
 var main
 var vp: SubViewport
@@ -154,6 +159,14 @@ func _run() -> void:
 			auge = Vector3(a2.x, 1.8, a2.y)
 			ziel = Vector3(z2.x, 0.7, z2.y)
 			print("TUEREN ", main.schnee._tueren)
+		if tat.begins_with("maschine"):
+			var ma = main.scene_parent.find_child("maschinen", true, false)
+			print("MASCHINEN ", ma.dinge.map(func(d): return [d["art"], (d["node"] as Node3D).global_position.snapped(Vector3.ONE * 0.1), d["node"].visible]), " fehlt ", ma.fehlt)
+			var d: Dictionary = ma.dinge[mini(int(tat.get_slice(" ", 1)), ma.dinge.size() - 1)]
+			ziel = (d["node"] as Node3D).global_position
+			var hin := Vector3(-ziel.x, 0.0, -ziel.z).normalized().rotated(Vector3.UP, 0.7) * 3.4
+			auge = Vector3(ziel.x + hin.x, 1.8, ziel.z + hin.z)
+			ziel.y = 0.5
 		auge.y += main.ground_y(auge.x, auge.z)
 		ziel.y += main.ground_y(ziel.x, ziel.z)
 		cam.far = main.view_cam.far
