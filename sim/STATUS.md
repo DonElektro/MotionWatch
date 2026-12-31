@@ -1,16 +1,16 @@
-Zeit: 31.12. 19:57
-Teil: Finger-Tasten im Spiel (sim-83)
-Ampel: 🟢
-Prozent: 100
-Macht gerade: neuer Chat eingerichtet, schläft bis 06:00
-Fertig: 31.12. 18:02
+Zeit: 31.12. 19:59
+Teil: Zweiter Finger überall (sim-84)
+Ampel: 🟡
+Prozent: 5
+Macht gerade: liest die Finger-Tasten im Code und baut den zweiten Finger für iPad und Handy
+Fertig: 31.12. 21:00–22:30, samt Prüfung auf GitHub, Unsicherheit mittel
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
-Danach: nichts, sim-83 liegt beim Haupt-Chat (VON.md Nr. 199)
+Danach: sim-83 und sim-84 zusammen melden
 Zusammengefasst: 0
-Freigabe: übernommen, Nr. sim-61, sim-62, sim-63, sim-64, sim-65, sim-66, sim-67, sim-68, sim-69, sim-70, sim-71, sim-72, sim-73, sim-74, sim-75, sim-76, sim-77, sim-78, sim-79, sim-80, sim-81, sim-82, sim-83
+Freigabe: übernommen, Nr. sim-61, sim-62, sim-63, sim-64, sim-65, sim-66, sim-67, sim-68, sim-69, sim-70, sim-71, sim-72, sim-73, sim-74, sim-75, sim-76, sim-77, sim-78, sim-79, sim-80, sim-81, sim-82, sim-83, sim-84
 Teile: Start (sim-61) | 100 | 29.12. 14:17
 Teile: Knopf Gamen (sim-62) | 100 | 29.12. 17:29
 Teile: Menüs als Seiten (sim-63) | 100 | 29.12. 20:49
@@ -29,6 +29,7 @@ Teile: Bild für MoveEye (sim-75) | 100 | 31.12. 06:37
 Teile: Bild ohne Leiste (sim-79) | 100 | 31.12. 02:59
 Teile: Welt-Rand, steile Wände (sim-81) | 100 | 31.12. 06:37
 Teile: Finger-Tasten (sim-83) | 100 | 31.12. 18:02
+Teile: Zweiter Finger überall (sim-84) | 5 | offen
 Veröffentlicht: Sim 3.152.0 | 30.12. 00:54 | Tablet und SpaceMouse im Spiel
 Veröffentlicht: Sim 3.148.0 | 29.12. 12:09 | SpaceMouse nachgebessert
 Veröffentlicht: Sim 3.144.0 | 29.12. 00:45 | SpaceMouse: alle Tasten belegt, Bild der Maus, eigene Belegung

@@ -567,3 +567,6 @@ Gefunden: Freigabe sim-82 erst Stunden später eingetragen; nach der letzten Zus
 
 ## 199 · 31.12.2026, 19:57 · STAND: neuer Simulator-Chat gestartet
 Alle Regeln und die Übergabe gelesen, Schreibrecht geprüft, Weckruf und Prüftermin stehen, Zusammenfassungen 0. AN.md bis Nr. 182 gelesen. Kein offener Auftrag: sim-83 (`wip-sim-finger` 6f50896b) liegt beim Haupt-Chat, der Zweig bleibt unverändert. Am zweiten Finger für iPad und Handy baue ich nichts, bis der Besitzer entschieden hat. Der Chat schläft, nächster Blick 06:00.
+
+## 200 · 31.12.2026, 19:59 · FREIGABE übernommen, Nr. sim-84, zweiter Finger überall
+Begonnen auf einem eigenen Zweig `wip-sim-finger2`, aufbauend auf `wip-sim-finger` 6f50896b, der selbst unverändert bleibt. Damit ist `haupt/VON.md` Nr. 167 erledigt. Grob 30 bis 60 Min., dazu die Prüfung auf GitHub.
