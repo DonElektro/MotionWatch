@@ -111,6 +111,7 @@ var tempo_grenze: float:               # km/h, Mitfahren
 		return float(p.get("v_fahrt", TEMPO_WERK))
 	set(v):
 		p["v_fahrt"] = clampf(v, TEMPO_GRENZE[0], TEMPO_GRENZE[1])
+var tempo_deckel := INF                # km/h, mehr geht hier nicht (das Bergtal, hoehle_roboter.gd), beim Mitfahren und am Zugbügel
 var blinker: int:                      # −1 links, 0 aus, +1 rechts (aus der Lenkung; beim Ziehen immer 0)
 	get:
 		return 0 if fahrt == null else int(fahrt.blinker())

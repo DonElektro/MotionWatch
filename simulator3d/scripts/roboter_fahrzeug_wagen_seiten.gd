@@ -168,6 +168,7 @@ func _fahrart(pg: VBoxContainer) -> void:
 		var id: String = e[0]
 		var b: Button = lab._button(h, T.t(e[1]), func(): lab.set_shape("gangart", _index(lab.model.gangarten(), id)), false, _sym("w_" + id))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.size_flags_stretch_ratio = 1.5 if id == "skates" else 1.0      # (the long word fits on one line)
 		w["gangart_" + id] = b
 	for k in TEMPO_W:
 		_regler(pg, ["v_" + str(k), TEMPO_W[k], "km/h", 1.0])

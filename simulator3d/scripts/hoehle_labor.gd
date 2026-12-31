@@ -1556,6 +1556,31 @@ func _hud_zeigen() -> void:
 			pb.set_meta("aktion", e[2])
 			pb.pressed.connect(func(): robo.pro_aktion(pid))
 			pr.add_child(pb)
+		var wr := HFlowContainer.new()                     # Wanderwagen (Nr. robi-4): was sie tun, hoehle_roboter.gd wagen_aktion()
+		wr.name = "wagen"
+		wr.add_theme_constant_override("h_separation", 6)
+		wr.add_theme_constant_override("v_separation", 6)
+		vb.add_child(wr)
+		_w["wagen"] = wr
+		for wid in ["fahrart", "gangart", "los", "licht", "zelt", "mast", "gepaeck"]:
+			var wb := Button.new()
+			wb.name = "wagen_" + wid
+			wb.focus_mode = Control.FOCUS_NONE
+			wb.custom_minimum_size = Vector2(0, 40)
+			wb.pressed.connect(func(): robo.wagen_aktion(wid))
+			wr.add_child(wb)
+			_w["wagen_" + wid] = wb
+		var wl := Label.new()
+		wl.name = "wagen_text"
+		vb.add_child(wl)
+		_w["wagen_text"] = wl
+		var wt := TextureRect.new()                        # the camera on the mast (not on Lite)
+		wt.name = "wagen_bild"
+		wt.custom_minimum_size = Vector2(240, 135)
+		wt.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		wt.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		vb.add_child(wt)
+		_w["wagen_bild"] = wt
 		var kr := HBoxContainer.new()                      # Power-Mode und Springen beim Fahren (Nr. sim-67)
 		kr.name = "kraft"
 		kr.add_theme_constant_override("separation", 6)
@@ -1592,6 +1617,32 @@ const UNTERGRUND := {"hoehle": "Höhle", "rock": "Fels", "scree": "Geröll", "sn
 		"meadow": "Wiese", "forest": "Wald", "moor": "Moor", "road": "Strasse", "pass": "Passhöhe"}
 
 
+func _wagen_zeile() -> void:
+	"""die Zeile «Wanderwagen» der Roboter-Leiste"""
+	var an: bool = robo.ist_wagen() and robo.gebaut()
+	for k in ["wagen", "wagen_text"]:
+		(_w[k] as Control).visible = an
+	if not an:
+		(_w["wagen_bild"] as Control).visible = false
+		return
+	var m = robo.model
+	var a = m.aufbau
+	var S := RL.FZ_WAGEN_SEITEN
+	(_w["wagen_gangart"] as Control).visible = m.modus == "buegel"
+	var tx := {"fahrart": T.t("Fahrart") + ": " + T.t(m.modus_info()["name"]), "gangart": T.t(m.gangarten()[int(m.p["gangart"])][1]),
+			"los": T.t("Neu hinstellen") if m.gekippt else T.t("Loslassen / Sturz") if m.angekuppelt else T.t("Wieder ankuppeln"),
+			"licht": T.t("Licht") + ": " + T.t(S.LICHT_W[a.LICHT.ARTEN.find(a.licht.modus)][1]), "zelt": T.t("Zelt abbauen") if a.zelt.auf else T.t("Zelt aufbauen"),
+			"mast": T.t("MoveEye-Mast") + ": " + T.t(S.MAST_W[a.mast.stufe]), "gepaeck": T.t("Gepäck") + ": %d kg" % int(m.p["last"])}
+	for k in tx:
+		var b: Button = _w["wagen_" + str(k)]
+		if b.text != tx[k]:
+			b.text = tx[k]
+	(_w["wagen_text"] as Label).text = robo.wagen_text()
+	var wt: TextureRect = _w["wagen_bild"]
+	wt.texture = a.mast.bild(wt) if a.mast.stufe > 0 else null
+	wt.visible = wt.texture != null
+
+
 func _hud_tick() -> void:
 	if _stein_btn != null and is_instance_valid(_stein_btn):
 		var nah := am_stein()
@@ -1608,6 +1659,7 @@ func _hud_tick() -> void:
 		return
 	(_w["pro"] as Control).visible = robo.ist_pro()
 	(_w["hud_springen"] as Button).visible = robo.ist_pro()
+	_wagen_zeile()
 	(_w["hud_power"] as Button).set_pressed_no_signal(bool(robo.power))
 	if robo.ist_pro():
 		for pb in (_w["pro"] as Control).get_children():
@@ -1668,6 +1720,11 @@ func control(d: Dictionary) -> Dictionary:
 			test_eingabe = Vector2(float(d.get("v", 0.0)), float(d.get("r", 0.0))) if d.has("v") else null
 		"zurueck":
 			zurueck()
+		"wagen":                                         # {"id", "value"}: hoehle_roboter.gd wagen_aktion()
+			var iw := info()
+			iw["ok"] = robo != null and robo.wagen_aktion(str(d.get("id", "")), d.get("value"))
+			iw["error"] = robo.wagen_grund if robo != null else ""
+			return iw
 		"tempo":
 			if robo != null:
 				robo.set_tempo(float(d.get("f", Robo.TEMPO_WERK)), bool(d.get("speichern", true)))

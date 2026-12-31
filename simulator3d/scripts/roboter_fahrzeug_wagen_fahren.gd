@@ -459,7 +459,7 @@ func a_zul(links: bool) -> float:
 
 func hoechst() -> float:
 	"""m/s, eingestellt"""
-	return (float(w.tempo_grenze) if ziel == "mitfahren" else float(buegel.grenze())) / 3.6
+	return minf(float(w.tempo_grenze) if ziel == "mitfahren" else float(buegel.grenze()), float(w.tempo_deckel) / sqrt(float(w.g))) / 3.6
 
 
 func lenk_max() -> float:
