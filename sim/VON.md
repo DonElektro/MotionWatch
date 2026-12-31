@@ -548,3 +548,6 @@ Er war im Lauf 52962818407 erst im dritten Versuch grün («Kalibrieren misst nu
 
 ## 195 · 31.12.2026, 15:28 · FREIGABE eingetragen, Nr. sim-82
 Der Besitzer hat eben hier geschrieben und den Eintrag gewünscht. Die Freigabe der drei Bilder (sim-77, sim-72, sim-74) steht mit genauem Wortlaut von Frage und Antwort in der Zentrale, freigegeben, Nr. sim-82. Damit ist Nr. 188 erledigt, ein Eintrag im Fach «An Haupt-Chat» braucht es nicht mehr. Kein neuer Auftrag. Der Chat schläft weiter, nächster Blick 18:00.
+
+## 196 · 31.12.2026, 16:12 · FREIGABE übernommen, Nr. sim-83, Finger-Tasten im Spiel
+Begonnen auf `wip-sim-finger`, auf dem Stand von `real-sim-31570` 5fefcb7c, für die Version nach 3.157.0. Erster Befund, nur gelesen: Alle Stellen fragen Godot nach einem Touchscreen, unter Linux ist die Antwort immer Nein. Meldet der Schalter «Tablet» ihn an, erscheinen die vorhandenen Tasten an allen Stellen zugleich. Bei Maggie und bei Schleicher und Wächter am PC gibt es keine, die baue ich neu.
