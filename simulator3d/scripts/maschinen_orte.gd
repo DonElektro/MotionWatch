@@ -4,17 +4,18 @@ extends Node3D
 ##   Eintrag: [Art, x, z, Drehung in Grad, wann]   wann: "" immer · "heu" Juni bis August ohne Schnee · "schnee" nur bei Schnee ·
 ##   "trocken" nur ohne Schnee. Zwei Einträge am gleichen Punkt teilen sich ein Hindernis (Schneefräse im Winter, Roller im Sommer).
 ## Nur Kulisse. Im Wärmebild ein Zwilling (Ebene 2). Leichte Fassung: einfache Netze, nur in der Nähe.
-## Prüfläufe von MoveEye (Flora «alt») und MW_HAEUSER=alt: nichts davon, damit die Erkennung vergleichbar bleibt.
+## Nie auf einem Wander- oder Tourenweg (maschinen_test misst es nach): dort gehen Figuren, Maggie und die Geschichten.
+## MW_MASCHINEN=aus: keine (Vergleichstests der Häuser). Prüfläufe von MoveEye (Flora «alt») und MW_HAEUSER=alt: nichts davon, damit die Erkennung vergleichbar bleibt.
 
 const Ma = preload("res://scripts/maschinen.gd")
 const Netz = preload("res://scripts/haeuser_netz.gd")
 const Haeuser = preload("res://scripts/haeuser_einbau.gd")
 
 const ORTE := {
-	"bergtal": [["balkenmaeher", 20.0, 40.0, 200.0, "trocken"], ["heureihe", 13.0, 42.0, 20.0, "heu"], ["heureihe", 11.0, 36.5, 22.0, "heu"],
-			["heureihe", 26.0, 38.0, 18.0, "heu"], ["heureihe", 28.0, 43.5, 20.0, "heu"], ["bandrechen", 34.0, 46.0, 200.0, "heu"],
-			["transporter", 82.0, -12.0, 70.0, ""], ["milchkannen", 72.5, -9.5, 0.0, "trocken"], ["zaungeraet", 95.0, -69.4, 0.0, "trocken"],
-			["leiterwagen", 50.0, -6.0, 130.0, "trocken"], ["schlitten", 55.0, -6.0, 40.0, "schnee"],
+	"bergtal": [["balkenmaeher", 30.5, 38.5, 200.0, "trocken"], ["heureihe", 24.0, 47.5, 20.0, "heu"], ["heureihe", 27.4, 46.3, 20.0, "heu"],
+			["heureihe", 30.8, 45.1, 18.0, "heu"], ["heureihe", 34.2, 43.9, 20.0, "heu"], ["bandrechen", 38.5, 47.0, 200.0, "heu"],
+			["transporter", 78.0, -0.5, 80.0, ""], ["milchkannen", 72.5, -9.5, 0.0, "trocken"], ["zaungeraet", 95.0, -69.4, 0.0, "trocken"],
+			["leiterwagen", 50.0, -6.0, 130.0, "trocken"], ["schlitten", 50.0, -6.0, 40.0, "schnee"],
 			["rueckewagen", -30.0, -620.0, 60.0, ""], ["spaltbock", -38.0, -612.0, 0.0, ""], ["motorsaege", -36.4, -613.6, 120.0, ""]],
 	"bergdorf": [["schneefraese", 17.6, -5.4, 200.0, "schnee"], ["motorroller", 17.6, -5.4, 200.0, "trocken"], ["schneeschaufeln", 20.0, -10.2, 0.0, "schnee"],
 			["schlitten", 6.5, -5.0, 120.0, "schnee"], ["leiterwagen", 6.5, -5.0, 60.0, "trocken"]],
@@ -24,7 +25,7 @@ const ORTE := {
 			["auffahrkeile", -1.0, -9.7, 118.0, ""]],
 	"stellplatz": [["auffahrkeile", 4.0, -17.2, 0.0, ""], ["kanister", -3.0, -17.4, 20.0, ""], ["motorroller", 6.4, -16.0, 230.0, "trocken"]],
 	"ferienpark": [["leiterwagen", -50.0, -56.0, 60.0, "trocken"], ["kanister", 14.0, -16.0, 0.0, ""], ["auffahrkeile", 16.0, -24.0, 0.0, ""],
-			["motorroller", 18.0, -14.2, 200.0, "trocken"]],
+			["motorroller", 20.0, -18.0, 200.0, "trocken"]],
 	"pfadilager": [["spaltbock", 9.0, 9.0, 0.0, ""], ["leiterwagen", -9.0, 8.0, 70.0, "trocken"], ["kanister", 6.0, -8.0, 0.0, ""]],
 	"wald": [["spaltbock", 8.0, 7.0, 0.0, ""], ["motorsaege", 9.7, 5.8, 130.0, ""], ["rueckewagen", -14.0, 10.0, 60.0, ""]]}
 
@@ -43,7 +44,7 @@ static var _netze := {}
 
 
 static func an(main) -> bool:
-	return Haeuser.an(main)
+	return Haeuser.an(main) and OS.get_environment("MW_MASCHINEN") != "aus"
 
 
 static func stelle(main, wurzel: Node3D, ort_: String, boden: Callable, gesperrt := Callable()) -> Node3D:
