@@ -1,5 +1,5 @@
 extends SceneTree
-## Test: Schnee auf Pflanzen, Zelten und festen Dingen (schnee_dinge.gd, schnee_ding.gdshader, zwölf Pflanzen- und Zelt-Shader).
+## Test: Schnee auf Pflanzen, Zelten und festen Dingen (schnee_dinge.gd, schnee_ding.gdshader, dreizehn Pflanzen- und Zelt-Shader).
 ##   cd simulator3d && <godot> --headless --path . -s "$PWD/../werkzeuge/schnee_dinge_test.gd" -- --no-update --no-inhalte
 ## Mit Bild (xvfb-run -a … --rendering-driver opengl3) kommt der Bildvergleich dazu: ohne Schnee ist jedes Bild gleich wie mit den
 ## Shadern ohne Schnee, und mit Schnee sieht eine Kamera ohne die Ebenen 128 und 1024 genau dasselbe wie ohne (höchstens 0,5 von 255).
@@ -9,7 +9,7 @@ extends SceneTree
 ## Ende: «Schnee-Dinge-Test OK» oder «SCRIPT ERROR: …» (Exit-Code 0 / 1)
 
 const SHADER := ["grass_wind", "gras_halme", "halme_nah", "blumen_streu", "farn", "foliage", "blatt_karten", "baum_karten", "baum_fern",
-		"zeltstoff", "tent_wind", "zeltwind"]
+		"zeltstoff", "tent_wind", "zeltwind", "rinde"]
 const LAGE := Vector4(1.0, 0.12, 0.0, 1.0)
 var errs := 0
 var main

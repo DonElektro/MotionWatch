@@ -2,7 +2,7 @@ extends SceneTree
 ## Tiefer Schnee (schnee.gd): Bilder vorher / nachher, unter Xvfb aus simulator3d/:
 ##   xvfb-run -a <godot> --path . --rendering-driver opengl3 -s "$PWD/../werkzeuge/schnee_bilder.gd" -- --no-update --no-tour --no-inhalte
 ##       --aus <ordner/> [--nur probe_1_verwehung,…] [--nur-neu] [--gross 960x540]
-## --lite: leichte Fassung. --messen N: Uhr je Bild mit und ohne, N Bilder je Block, 4 Runden im Wechsel, je der ruhigste Block.
+## --lite: leichte Fassung. --messen N: Uhr je Bild mit und ohne, N Bilder je Block, 4 Runden im Wechsel, --runden N (3), je der ruhigste Block.
 ## Die Kamera hat die Maske der grossen Ansicht, ohne Bedienung. alt = MW_SCHNEE=alt. Hellstes von vier Bildern (Software-Grafik).
 
 # Name: [Szene, Wetter, Stunde, Auge (x, Höhe über Boden, z), Ziel, Bildwinkel, Wind km/h, Schneehöhe cm, Figur [[Ort, Ziel] …] oder []]
@@ -170,6 +170,9 @@ func _run() -> void:
 		main.view_cam.global_transform = cam.global_transform
 		await wait(1.5)
 		print("SCHNEE ", (Time.get_ticks_msec() - _t0) / 1000, " s ", name, " ", main.schnee.info(), " Sonne ", snappedf(main.sun_el(), 0.1), " tief ", snappedf(main.schnee.tiefe(ziel.x, ziel.z), 0.01))
+		if int(_arg("--teile", "0")) > 0:
+			await _teile(name, int(_arg("--teile")))
+			continue
 		if int(_arg("--messen", "0")) > 0:
 			await _messen(name, int(_arg("--messen")))
 			continue
@@ -249,10 +252,11 @@ func _tun(was: String, ziel: Vector3) -> void:
 func _messen(name: String, n: int) -> void:
 	var best := {true: INF, false: INF}
 	var roh := {true: INF, false: INF}
-	for r in range(4):
+	for r in range(int(_arg("--runden", "3"))):
 		for neu in [true, false]:
 			OS.set_environment("MW_SCHNEE", "" if neu else "alt")
 			await wait(2.5)
+			root.disable_3d = true                     # nur diese eine Ansicht
 			vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 			for i in range(3):
 				await RenderingServer.frame_post_draw
@@ -268,3 +272,33 @@ func _messen(name: String, n: int) -> void:
 			roh[neu] = minf(roh[neu], (Time.get_ticks_usec() - t1) / 20000.0)
 	print("SCHNEE MESSEN %s %s: mit %.1f ohne %.1f ms je Bild (%+.1f %%), schnee.gd %.2f ms" % [name, "leicht" if main.schnee.Quality.lite() else "normal",
 			best[true], best[false], (best[true] / best[false] - 1.0) * 100.0, roh[true]])
+
+
+func _teile(name: String, n: int) -> void:
+	"""--teile N: was kostet wie viel? Uhr je Bild, wenn ein Teil fehlt"""
+	var s = main.schnee
+	for was in ["alles", "ohne feines Netz", "ohne Fläche", "ohne Dinge", "ohne Flocken", "alt", "alles"]:
+		OS.set_environment("MW_SCHNEE", "alt" if was == "alt" else "")
+		await wait(3.0)
+		root.disable_3d = true
+		s.set_process(false)
+		if was in ["ohne feines Netz", "ohne Fläche"] and s._innen != null:
+			s._innen.visible = false
+		if was == "ohne Fläche":
+			s._aussen.visible = false
+		if was == "ohne Flocken" and s._fl != null:
+			s._fl.visible = false
+		if was == "ohne Dinge" and s.dinge != null:
+			s.dinge.weg()
+		vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		for i in range(3):
+			await RenderingServer.frame_post_draw
+		var best := INF
+		for b in range(3):
+			var t0 := Time.get_ticks_usec()
+			for i in range(n):
+				await RenderingServer.frame_post_draw
+			best = minf(best, (Time.get_ticks_usec() - t0) / 1000.0 / n)
+		vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		s.set_process(true)
+		print("SCHNEE TEILE %s %s: %.1f ms, %d Zeichenaufrufe, Dinge %d" % [name, was, best, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), s.dinge.an.size() if s.dinge != null else -1])

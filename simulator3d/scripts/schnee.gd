@@ -27,7 +27,7 @@ const GROB := 2.0                      # m: Raster für Mulden, Hang, Wasser
 const SPUR_M := 25.6
 # Fassungen: Punkte der Karte je Seite, Reichweite m, Auslauf m, Netz aussen, feines Netz, Punkte der Spurkarte, Flocken, Körner beim Schneefegen
 const LEICHT := {"n": 64, "weit": 12.0, "auslauf": 4.0, "aussen": 49, "innen": 0, "spur": 256, "flocken": 760, "koerner": 140}
-const NORMAL := {"n": 128, "weit": 30.0, "auslauf": 8.0, "aussen": 129, "innen": 161, "spur": 512, "flocken": 4000, "koerner": 800}
+const NORMAL := {"n": 128, "weit": 30.0, "auslauf": 8.0, "aussen": 129, "innen": 121, "spur": 512, "flocken": 4000, "koerner": 800}
 const HOCH := {"n": 128, "weit": 30.0, "auslauf": 8.0, "aussen": 129, "innen": 201, "spur": 512, "flocken": 8000, "koerner": 1600}
 const VOLL := 100.0                    # Schneefall-Uhr: nach so viel ist eine Spur wieder zugeschneit ...
 const VOLL_S := 600.0                  # ... bei mittlerem Schneefall (8 mm/h) nach 10 Minuten, bei stärkerem schneller
@@ -90,6 +90,7 @@ var _fl_zeit := 0.0
 var _alt_mat: ShaderMaterial
 var _alt_vorher: Material = null
 var _alt_weg := false
+var _blume_mat: ShaderMaterial = null
 
 
 func _ready() -> void:
@@ -199,6 +200,7 @@ func _lage() -> void:
 		_welt_neu()
 		_bau_z = -1
 		_bau_los()
+	_bluemchen(true)
 	_hohl_nah()
 	var da := offen > 0.005
 	if da and _aussen == null:
@@ -266,6 +268,7 @@ func _aus() -> void:
 		if n != null:
 			n.visible = false
 	_alte_flocken(false)
+	_bluemchen(false)
 	if dinge != null:
 		dinge.weg()
 
@@ -1050,6 +1053,26 @@ func _flocken(dt: float) -> void:
 	_fl_mat.set_shader_parameter("wirbel", clampf(0.12 + wind_ms * 0.05, 0.12, 0.5))
 	_fl_mat.set_shader_parameter("menge", clampf(sqrt(float(main.wetter.rain_mmh()) / 12.0), 0.25, 1.0) if schneit else 0.0)
 	_fl_mat.set_shader_parameter("farbe", Vector3(1.0, 1.0, 1.0) * lerpf(0.1, 1.0, tag))
+
+
+func _bluemchen(zu: bool) -> void:
+	"""die Blümchen der einfachen Wiese (scenes.gd meadow, Standardmaterial): derselbe Stoff als Shader, der sie nur im Fenster unter dem
+	Schnee verschwinden lässt"""
+	if zu and _blume_mat == null:
+		var sh := Shader.new()
+		sh.code = "shader_type spatial;\nrender_mode blend_mix, depth_draw_opaque, cull_back, diffuse_burley, specular_schlick_ggx;\n" \
+				+ "#include \"res://shaders/schnee_teile.gdshaderinc\"\nvoid vertex() {\n\tVERTEX *= 1.0 - smoothstep(0.2, 0.6, schnee_deckung(CAMERA_VISIBLE_LAYERS));\n}\n" \
+				+ "void fragment() {\n\tALBEDO = COLOR.rgb;\n\tMETALLIC = 0.0;\n\tSPECULAR = 0.5;\n\tROUGHNESS = 1.0;\n}\n"
+		_blume_mat = ShaderMaterial.new()
+		_blume_mat.shader = sh
+	for n in get_tree().get_nodes_in_group("meadow"):
+		var mi := n as MultiMeshInstance3D
+		if mi == null or mi.multimesh == null or not mi.multimesh.mesh is SphereMesh:
+			continue
+		if zu and mi.material_override == null and (mi.multimesh.mesh as SphereMesh).material is StandardMaterial3D:
+			mi.material_override = _blume_mat
+		elif not zu and mi.material_override == _blume_mat:
+			mi.material_override = null
 
 
 func _alte_flocken(weg: bool) -> void:
