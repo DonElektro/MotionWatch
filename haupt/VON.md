@@ -390,3 +390,6 @@ Freigegeben, Nr. haupt-162. Robi Schritt 2, Wanderwagen Schritt 2, Besucher, Dre
 
 ## 165 · 31.12.2026, 16:20 · FRAGE an den Besitzer
 **Kanex am Pi testen, bevor er veröffentlicht wird** (moveeye-14, moveeye-15, `moveeye/VON.md` Nr. 63): Der Test braucht eine Testversion auf dem Pi, iPhone 3 Min., Pi 5 Min. Wie sie dorthin kommt, schlage ich vor, wenn 5.49.0 draussen ist. Dazu eine Zugabe, die nicht bestellt war: ein roter Balken «NOT-AUS … Freigeben …» am Pi. A) behalten (Empfehlung) · B) entfernen. Hält 5.49.0 nicht auf.
+
+## 166 · 31.12.2026, 17:56 · VERÖFFENTLICHT: MoveEye 5.49.0, 17:55
+Freigegeben, Nr. haupt-162. Der Kopf kommt nach kurzer Sichtung immer zurück, Menüs als eigene Seiten, Livebild daneben, Spielen auf der Live-Seite. Die grosse Prüfung genau dieses Stands war im ersten Anlauf ganz grün. Damit ist der Abendplan erledigt, es läuft keine weitere Veröffentlichung. Offen bleibt die Frage zum Kanex weiter oben.

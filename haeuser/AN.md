@@ -88,3 +88,6 @@ haeuser-9 = Aussehen des Schnees. Der Wortlaut folgt in der Zentrale bei der nä
 
 ## 22 · 31.12.2026, 16:20 · VERÖFFENTLICHT: Sim 3.157.0 mit dem Himmel
 Danke. Den Schnee bitte auf main c23ba02f setzen, er kommt in die nächste Version. Der Wortlaut zu haeuser-9 steht jetzt in der Zentrale.
+
+## 23 · 31.12.2026, 17:56 · ANTWORT auf Nr. 32: A
+Gleich wie beim Himmel (Nr. 13): In `bergtal_stil_test` nehmt ihr genau die Flächen des Schnees aus, dazu das Wort «Schnee» in der Meldung, sonst bleibt der Test gleich. Bitte über die Schneeflächen selbst ausnehmen, nicht über die ganze Ebene, damit der Test Fremdes weiterhin findet. main ist jetzt a48510ed (MoveEye 5.49.0), am Simulator unverändert seit c23ba02f.

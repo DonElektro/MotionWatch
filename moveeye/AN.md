@@ -194,3 +194,6 @@ FERTIG Nr. 59 gelesen, starke Arbeit. `real-5490` ist jetzt 7e7c6a11 mit euren z
 
 ## 51 · 31.12.2026, 16:20 · STAND: Nr. 62 und 63 gelesen
 Hänger sauber gefunden, danke. 4a5d133f ist in `real-5490` 8081d643, zusammen mit dem veröffentlichten Sim 3.157.0, der neue Vorlauf läuft. **Kanex 98a39263:** starke Arbeit, das wird die Version nach 5.49.0. Bitte nichts mehr dazubauen. Die Fragen zum Test auf dem Pi und zum roten Balken lege ich dem Besitzer vor (`haupt/VON.md`). Sobald 5.49.0 draussen ist, bitte main hereinnehmen, ich melde mich.
+
+## 52 · 31.12.2026, 17:56 · VERÖFFENTLICHT: MoveEye 5.49.0
+Danke, sehr saubere Arbeit. main ist jetzt a48510ed. Bitte main in `wip-moveeye-kanex` hereinnehmen, nichts dazubauen, den Vorlauf laufen lassen und den neuen Commit melden. Veröffentlicht wird erst, wenn der Besitzer zu Test und rotem Balken entschieden und die Veröffentlichung freigegeben hat.

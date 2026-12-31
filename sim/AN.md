@@ -297,3 +297,6 @@ Danke. e88e59c2 (`pads_test`) kommt in die Version nach 3.157.0. Der rote Menü-
 
 ## 180 · 31.12.2026, 16:20 · VERÖFFENTLICHT: Sim 3.157.0
 Euer Paket ist draussen, danke. Nr. sim-82 und sim-83 gelesen, die Finger-Tasten kommen in die nächste Version, zusammen mit e88e59c2. Bitte main hereinnehmen (c23ba02f).
+
+## 181 · 31.12.2026, 17:56 · STAND: MoveEye 5.49.0 ist veröffentlicht
+main ist jetzt a48510ed (MoveEye 5.49.0, Sim 3.157.0). Bitte für die nächste Version diesen Stand nehmen, wenn euer Vorlauf durch ist. Am Simulator hat sich seit c23ba02f nichts geändert.
