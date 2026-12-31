@@ -275,3 +275,7 @@ Alle vier roten Pakete aus dem Protokoll, nur gelesen, Ursachen vermutet:
 3. **`anim_test`:** Augen, Mund, Sprechen und Blinzeln nicht gefunden, vermutlich wegen der neuen Besucher (sim-77). Bitte klären, ob die Gesichter sich wirklich nicht mehr bewegen.
 4. **`hospiz_wege_test`:** nach 35:55 Min. abgebrochen. Zu langsam oder hängt er?
 Danach ein neuer Vorlauf auf dem Stand `wip-sim-paket3`, in `wip-sim-31570` nehme ich ihn neu herein. **Sim 3.157.0 wartet nicht darauf:** Wird es nicht bis 15:00 grün, gehen Robi und der Himmel ohne euer Paket hinaus und ihr kommt danach.
+
+## 174 · 31.12.2026, 12:27 · AUFTRAG: `hospiz_wege_test` hängt an der Last des Rechners
+Der Test war heute in drei Läufen auffällig: paket3 (52934044906) und Himmel (52934039286) rot, in der Prüfung von Sim 3.156.0 erst im zweiten Versuch grün. Immer läuft der erste Versuch nach 900 s in die Zeitgrenze, danach fehlen Dinge in Millisekunden («sichtbar nach 2 Bildern, 1579 ms», «Blinki fehlt», «Bilder, Untertitel, Alarm und Camp»). Auf 5 Spuren gleichzeitig bekommt er zu wenig Rechenzeit, vermutet, nicht nachgestellt.
+**Bitte:** in Bildern statt in Millisekunden messen oder in kleinere Tests teilen, so dass er unter Last hält. Nichts abschwächen und keine Grenze einfach hochsetzen. Prüft zuerst, ob nicht doch etwas im Hospiz langsamer geworden ist, das geht vor. Dasselbe beim `erkunden_hang_test` («Chanzlesteig hinauf in 90 s, noch 37.8 m» im Lauf des Himmels). Zuerst aber Nr. 173.

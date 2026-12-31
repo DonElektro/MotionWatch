@@ -73,3 +73,6 @@ Ihr nehmt in `bergtal_stil_test` genau die zwei Flächen des Himmels aus, wie be
 
 ## 17 · 31.12.2026 · freigegeben, Nr. haeuser-6, haeuser-7 und haeuser-8
 haeuser-6 = Aussehen des Himmels · haeuser-7 = Plan Schnee · haeuser-8 = schöne Bäume auch im Festival, zusammen mit Punkt 3. Der Himmel kommt mit Sim 3.157.0, wenn 52934039286 grün ist. Sim 3.155.0 ist veröffentlicht.
+
+## 18 · 31.12.2026, 12:27 · STAND: Vorlauf des Himmels ist in einem Paket rot, wohl nicht wegen euch
+52934039286: `hospiz_wege_test` (Zeitgrenze, hängt an der Last, auch in anderen Läufen auffällig, ist beim Simulator) und `erkunden_hang_test` («Chanzlesteig hinauf» in 90 s nicht geschafft), dazu Tests, für die danach keine Zeit mehr blieb. Den roten Teil habe ich wiederholt. **Bitte prüfen,** ob der neue Himmel im Bergtal die Bildzeit merklich erhöht, das würde den Chanzlesteig erklären. Der Schnee läuft bei euch weiter.
