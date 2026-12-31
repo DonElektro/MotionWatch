@@ -1,23 +1,24 @@
-Zeit: 31.12. 11:19
+Zeit: 31.12. 11:34
 Teil: Sim 3.156.0 und MoveEye 5.48.1
 Ampel: 🟡
 Prozent: 85
 Macht gerade: Sim 3.155.0 samt Radio ist veröffentlicht, Sim 3.156.0 und MoveEye 5.48.1 warten auf die Prüfung
 Fertig: Sim 3.156.0 31.12. 11:30–14:00, MoveEye 5.48.1 31.12. 13:00–17:00, hängt an der Schlange auf GitHub
 Assistenten: 0
-Wartet auf Besitzer: nichts
+Wartet auf Besitzer: im Haupt-Chat entscheiden: Not-Aus der Servos mit dem Kanex, 1 Min.
 Problem: MoveEye: Kopf bleibt nach ganz kurzer Sichtung manchmal weggedreht, Korrektur ist gebaut und kommt als 5.48.1
 Modell: Opus 5.6
 Modus: Auto
 Danach: Sim 3.157.0 mit Robi, Wanderwagen, Besuchern, Dreibein, Maschinen und Himmel, dann MoveEye mit den Menüs als Seiten
 Zusammengefasst: 1
-Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und haupt-132 bis haupt-140 ohne haupt-139, dazu haupt-141 bis haupt-150 haupt-152 bis haupt-155
+Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und haupt-132 bis haupt-140 ohne haupt-139, dazu haupt-141 bis haupt-150 haupt-152 bis haupt-155 und haupt-158
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
 Teile: Sim 3.155.0 samt Radio | 100 | 31.12. 10:09
 Teile: Sim 3.157.0, Robi, Wanderwagen, Besucher, Maschinen, Himmel | 70 | 31.12. 14:00–18:00
 Teile: MoveEye 5.48.1, Controller auf der Live-Seite, Kopf | 85 | 31.12. 13:00–17:00
 Teile: Sim 3.156.0, Expedition, Gebäude, Musik, Controller | 90 | 31.12. 11:30–14:00
 Teile: Büro stimmt sofort (haupt-154, haupt-155) | 100 | 31.12. 10:26
+Teile: Berater führt Teile nach (haupt-158) | 100 | 31.12. 11:34
 Teile: Prüfskript des Beraters | 100 | 31.12. 06:06
 Teile: Weniger wechseln, weniger Fehler | 100 | 31.12. 01:19
 Teile: MoveEye 5.47.0 | 100 | 31.12. 00:40

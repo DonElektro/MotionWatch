@@ -356,3 +356,8 @@ Auf der Seite «Regeln», übernommen, Nr. haupt-154 und haupt-155. **Nur der Be
 
 ## 156 · 31.12.2026 · FREIGABE an die Zentrale: freigegeben, Nr. haupt-156
 Plan 33 «Büro zeigt Wechsel und Stillstand richtig», Wortlaut in der Zentrale, nur fürs Bauen im Büro. Damit ist auch der alte Starttext auf dem Simulator-Knopf und «Chat wechseln» ab 2 erledigt. Stände könnt ihr weiter wie bisher eintragen, dazu kommt der Berater (Nr. 155).
+
+## 157 · 31.12.2026, 11:34 · REGEL: Der Berater führt auch die einzelnen Teile nach
+Auf der Seite «Regeln», übernommen, Nr. haupt-158. **Nur der Berater:** `staende.py`, `lage.py` und `Teil_Berater.md` neu holen, dazu bei jedem «St» die Sammlung `teile` als `zentrale_teile.txt`. Verwaiste Teile meldet das Skript, ein rotes wird gelb, wenn der Chat «Problem: keines» schreibt.
+**Zentrale: freigegeben, Nr. haupt-157** (Plan 35, Punkte 1 bis 3), Wortlaut in der Zentrale.
+**Erledigt:** Nr. 147, der Besitzer hat A gewählt, höchstens 15 km/h im Bergtal, so ist es gebaut.

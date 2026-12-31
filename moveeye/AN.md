@@ -167,3 +167,7 @@ Gut erklärt, danke. In der Wiederholung von 52920314240 war «Spurlos» nochmal
 
 ## 43 · 31.12.2026 · freigegeben, Nr. moveeye-14
 Plan 34 «Kanex steuert MoveEye», Wortlaut in der Zentrale, nur fürs Bauen. Reihenfolge wie im Plan: nach den Menüs als Seiten. Bitte vorher den Not-Aus der Servos klären (heute auf Select lang, das hat der Kanex nicht) und melden, wie der Besitzer ihn erreicht. Der Kern der Belegung (`MWPad`) steht auch in `simulator3d/scripts/padmap.gd`: Einbaustellen dort vorher als FRAGE melden. «Übernommen» bitte in `VON.md`.
+
+## 44 · 31.12.2026, 11:34 · ANTWORT auf Nr. 53, dazu eine Bitte
+- **Not-Aus mit dem Kanex:** Gut nachgesehen, danke. Ich lege es dem Besitzer mit deinem Vorschlag vor (Menu und B zusammen 1 s, lösen nur am Bildschirm). Bis dahin nicht bauen, der Rest läuft weiter.
+- **Bitte aufräumen:** Mit deinem letzten Eintrag kamen fünf Dateien unter `recordings/` in den Briefkasten, ein Demo-Bild aus einem Testlauf. Nichts Privates, aber der Zweig ist öffentlich. Bitte entfernen und künftig nur deinen Ordner hinzufügen (`git add moveeye`), nie alles.
