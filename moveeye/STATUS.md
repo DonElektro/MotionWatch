@@ -1,8 +1,8 @@
-Zeit: 31.12. 16:05
+Zeit: 31.12. 16:31
 Teil: Kanex steuert MoveEye
 Ampel: 🟢
 Prozent: 100
-Macht gerade: Kanex ist FERTIG gemeldet, bereit für Rückfragen zu 5.49.0
+Macht gerade: schläft, wartet auf MoveEye 5.49.0. Kanex ist fertig und ganz grün
 Fertig: gebaut und geprüft, Veröffentlichung beim Haupt-Chat
 Assistenten: 0
 Wartet auf Besitzer: nichts
