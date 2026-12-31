@@ -2,11 +2,17 @@ extends SceneTree
 ## Bilder von Robi allein (Aussehen, freigegeben, Nr. robi-1), ohne Labor: kleine Welt mit Boden, eigene SubViewport, echte Physik.
 ##   cd simulator3d && HOME=<test-home> flock /tmp/godot_render.lock xvfb-run -a -s "-screen 0 800x600x24" <godot> --rendering-driver opengl3 \
 ##     --fixed-fps 120 --path . -s "$PWD/../werkzeuge/roboter_robi_bilder.gd" -- --aus /tmp/robi_ [--nur vorne,geht] [--lite]
+## Bildfolgen (Nr. robi-3), acht Momente nebeneinander, von der Seite: rennt, springt, rolle, salto (nur wenn in --nur genannt; allein genannt
+## fallen die andern Ansichten weg).
 ## Ansichten: vorne, schraeg, seite, hinten, geht (läuft wirklich), dazu zur Kontrolle: kopf, fuss, auge (Blick der Roboterkamera),
 ## beuge (Glieder weit gebeugt, ohne Physik: klafft etwas?), rot (Kollisionsanzeige). Am Schluss: Netze, Dreiecke, Lage der Sohlen.
 
 const M = preload("res://scripts/roboter_robi_modell.gd")
 const B = preload("res://scripts/roboter_robi_bewegung.gd")
+const RENNEN = preload("res://scripts/roboter_robi_rennen.gd")
+const SPRUNG = preload("res://scripts/roboter_robi_sprung.gd")
+const KUNST = preload("res://scripts/roboter_robi_kunst.gd")
+const FOLGEN := ["rennt", "springt", "rolle", "salto"]
 const Quality = preload("res://scripts/quality.gd")
 
 var vp: SubViewport
@@ -84,6 +90,13 @@ func _run() -> void:
 	await physics_frame
 	var space: RID = welt.get_world_3d().space
 	PhysicsServer3D.space_set_param(space, PhysicsServer3D.SPACE_PARAM_SOLVER_ITERATIONS, M.LOESER)
+	var nur := Array(_arg("--nur").split(",", false))
+	for f in FOLGEN:
+		if f in nur:
+			await folge(f, space)
+	if not nur.is_empty() and nur.all(func(q): return q in FOLGEN):
+		quit(0)
+		return
 	m = M.new()
 	welt.add_child(m)
 	m.space_rid = space
@@ -153,6 +166,70 @@ func laufen(v: Vector3, sek: float) -> void:
 		b.soll_v = (b.soll_v as Vector3).move_toward(v, 0.5 / 120.0)
 		b.step(1.0 / 120.0)
 		m.step(1.0 / 120.0)
+
+
+func folge(name: String, space: RID) -> void:
+	"""real physics; pictures at these moments (s after the start; running: after 4 s, about one double step)"""
+	var zeiten: Array = {"rennt": [4.0, 4.07, 4.14, 4.21, 4.28, 4.35, 4.42, 4.49], "springt": [0.9, 1.25, 1.38, 1.48, 1.6, 1.72, 1.9, 2.6], "rolle": [0.5, 0.9, 1.15, 1.45, 1.75, 2.1, 2.6, 4.5],
+			"salto": [0.75, 1.0, 1.15, 1.35, 1.55, 1.75, 1.95, 3.5]}[name]
+	m = M.new()
+	welt.add_child(m)
+	m.space_rid = space
+	m.set_power(name == "salto")
+	m.build(Transform3D())
+	b = B.new(m)
+	b.stell_auf()
+	await laufen(Vector3.ZERO, 1.0)
+	var a = RENNEN.new(m) if name == "rennt" else SPRUNG.new(m) if name == "springt" else KUNST.new(m)
+	var ok = true
+	if name == "rennt":
+		a.start(b)
+		a.soll_v = Vector3(2.5, 0, 0)
+	elif name == "springt":
+		ok = a.start(1.0, 0.15)
+	else:
+		ok = a.start(name)
+	if not ok:
+		print("FEHLER: %s beginnt nicht: %s" % [name, a.grund])
+	var alle := Image.create(380 * zeiten.size(), 560, false, Image.FORMAT_RGBA8)
+	vp.size = Vector2i(380, 560)
+	var t := 0.0
+	var i := 0
+	var neig := []
+	while i < zeiten.size():
+		RenderingServer.render_loop_enabled = false
+		await physics_frame
+		a.step(1.0 / 120.0)
+		m.step(1.0 / 120.0)
+		t += 1.0 / 120.0
+		if name == "rennt" and t > 3.0:
+			var x: Vector3 = m.frame_of(m.rumpf).basis.y
+			neig.append(rad_to_deg(atan2(x.x, x.y)))
+		if t < zeiten[i]:
+			continue
+		var c: Vector3 = m.com()
+		cam.fov = 36.0 if name == "salto" else 30.0
+		cam.global_position = Vector3(c.x, 1.15, 5.0)
+		cam.look_at(Vector3(c.x, 1.05, 0))
+		RenderingServer.render_loop_enabled = true
+		paused = true
+		PhysicsServer3D.set_active(false)
+		vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+		await process_frame
+		await process_frame
+		var q := vp.get_texture().get_image()
+		q.convert(Image.FORMAT_RGBA8)
+		alle.blit_rect(q, Rect2i(0, 0, 380, 560), Vector2i(380 * i, 0))
+		PhysicsServer3D.set_active(true)
+		paused = false
+		print("  %s %.2f s: %s, Schwerpunkt %.2f m, Boden %s / %s" % [name, t, a.phase, c.y, m.fuss_kontakt(-1), m.fuss_kontakt(1)])
+		i += 1
+	if not neig.is_empty():
+		print("  Rumpf beim Rennen: %.0f bis %.0f° nach vorne" % [neig.min(), neig.max()])
+	alle.save_png(aus + name + ".png")
+	print("BILD ", aus + name + ".png")
+	vp.size = Vector2i(760, 900)
+	m.free()
 
 
 func bild(name: String, von: Vector3, ziel: Vector3, fov := 24.0) -> void:

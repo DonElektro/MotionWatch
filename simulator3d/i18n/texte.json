@@ -70928,5 +70928,1006 @@
   "fr": "🪨 Lance une pierre : «Lancer» (PC : F) – la caméra regarde vers le bruit, pas vers toi",
   "it": "🪨 Lancia un sasso: «Lanciare» (PC: F) – la telecamera guarda verso il rumore, non verso di te",
   "rm": "🪨 Bitta in crap: «Bittar» (PC: F) – la camera guarda vers la canera, betg vers tai"
+ },
+ "Rennen": {
+  "en": "Run",
+  "fr": "Courir",
+  "it": "Correre",
+  "rm": "Currer",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Rennt": {
+  "en": "Running",
+  "fr": "Court",
+  "it": "Corre",
+  "rm": "Curra",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Hochsprung": {
+  "en": "High jump",
+  "fr": "Saut en hauteur",
+  "it": "Salto in alto",
+  "rm": "Sigl ad aut",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Weitsprung": {
+  "en": "Long jump",
+  "fr": "Saut en longueur",
+  "it": "Salto in lungo",
+  "rm": "Sigl en lung",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Über das Hindernis": {
+  "en": "Over the obstacle",
+  "fr": "Par-dessus l’obstacle",
+  "it": "Oltre l’ostacolo",
+  "rm": "Sur l’obstachel",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Rolle vorwärts": {
+  "en": "Forward roll",
+  "fr": "Roulade avant",
+  "it": "Capriola in avanti",
+  "rm": "Rolla enavant",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Salto": {
+  "en": "Somersault",
+  "fr": "Salto",
+  "it": "Salto mortale",
+  "rm": "Salto",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Springt": {
+  "en": "Jumping",
+  "fr": "Saute",
+  "it": "Salta",
+  "rm": "Siglia",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Springt nicht": {
+  "en": "Does not jump",
+  "fr": "Ne saute pas",
+  "it": "Non salta",
+  "rm": "Na siglia betg",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Wand voraus": {
+  "en": "Wall ahead",
+  "fr": "Mur devant",
+  "it": "Muro davanti",
+  "rm": "Paraid davantvart",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Lücke voraus": {
+  "en": "Gap ahead",
+  "fr": "Trou devant",
+  "it": "Varco davanti",
+  "rm": "Fora davantvart",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Boden voraus zu uneben zum Rennen": {
+  "en": "Ground ahead too uneven to run",
+  "fr": "Sol devant trop irrégulier pour courir",
+  "it": "Terreno davanti troppo irregolare per correre",
+  "rm": "Terren davantvart memia nungual per currer",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Boden voraus zu steil zum Rennen": {
+  "en": "Ground ahead too steep to run",
+  "fr": "Sol devant trop raide pour courir",
+  "it": "Terreno davanti troppo ripido per correre",
+  "rm": "Terren davantvart memia tais per currer",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Kommt hier nicht in Schwung": {
+  "en": "Cannot get up to speed here",
+  "fr": "N’arrive pas à prendre de l’élan ici",
+  "it": "Qui non riesce a prendere slancio",
+  "rm": "Na vegn betg en sfrain qua",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "läuft an": {
+  "en": "starting to run",
+  "fr": "prend son élan",
+  "it": "prende slancio",
+  "rm": "prenda sfrain",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "rennt": {
+  "en": "running",
+  "fr": "court",
+  "it": "corre",
+  "rm": "curra",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "bremst": {
+  "en": "braking",
+  "fr": "freine",
+  "it": "frena",
+  "rm": "frenescha",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "geht wieder": {
+  "en": "walking again",
+  "fr": "remarche",
+  "it": "cammina di nuovo",
+  "rm": "va puspè",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "duckt sich": {
+  "en": "crouching",
+  "fr": "s’accroupit",
+  "it": "si accovaccia",
+  "rm": "sa sbassa",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "stösst sich ab": {
+  "en": "pushing off",
+  "fr": "prend appui et pousse",
+  "it": "si dà la spinta",
+  "rm": "sa stauscha davent",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "fliegt": {
+  "en": "in the air",
+  "fr": "en l’air",
+  "it": "in volo",
+  "rm": "en l’aria",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "federt ab": {
+  "en": "absorbing the landing",
+  "fr": "amortit",
+  "it": "ammortizza",
+  "rm": "amortisescha",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "ist gestürzt": {
+  "en": "has fallen",
+  "fr": "est tombé",
+  "it": "è caduto",
+  "rm": "è crudà",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "zu hoch (%d cm)": {
+  "en": "too high (%d cm)",
+  "fr": "trop haut (%d cm)",
+  "it": "troppo alto (%d cm)",
+  "rm": "memia aut (%d cm)",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "zu weit (%d cm)": {
+  "en": "too far (%d cm)",
+  "fr": "trop loin (%d cm)",
+  "it": "troppo lontano (%d cm)",
+  "rm": "memia lontan (%d cm)",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "zu weit: kein Boden zum Landen in Sicht": {
+  "en": "too far: no ground to land on in sight",
+  "fr": "trop loin : pas de sol en vue pour atterrir",
+  "it": "troppo lontano: nessun terreno in vista per atterrare",
+  "rm": "memia lontan: nagin terren en vista per atterrar",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Landeplatz zu hoch (%d cm)": {
+  "en": "landing place too high (%d cm)",
+  "fr": "point d’atterrissage trop haut (%d cm)",
+  "it": "punto di atterraggio troppo alto (%d cm)",
+  "rm": "plaz d’atterrar memia aut (%d cm)",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Landeplatz zu tief (%d cm)": {
+  "en": "landing place too low (%d cm)",
+  "fr": "point d’atterrissage trop bas (%d cm)",
+  "it": "punto di atterraggio troppo basso (%d cm)",
+  "rm": "plaz d’atterrar memia bass (%d cm)",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "steht nicht ruhig": {
+  "en": "not standing still",
+  "fr": "n’est pas stable",
+  "it": "non sta fermo",
+  "rm": "na stat betg ruassaivel",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Füsse stehen nicht nebeneinander": {
+  "en": "feet are not side by side",
+  "fr": "les pieds ne sont pas côte à côte",
+  "it": "i piedi non sono affiancati",
+  "rm": "ils pes na stattan betg in sper l’auter",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "kein Boden am Ziel": {
+  "en": "no ground at the target",
+  "fr": "pas de sol à l’arrivée",
+  "it": "nessun terreno all’arrivo",
+  "rm": "nagin terren a la destinaziun",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "kein Hindernis voraus": {
+  "en": "no obstacle ahead",
+  "fr": "pas d’obstacle devant",
+  "it": "nessun ostacolo davanti",
+  "rm": "nagin obstachel davantvart",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "zu weit weg, zuerst näher heran": {
+  "en": "too far away, move closer first",
+  "fr": "trop loin, s’approcher d’abord",
+  "it": "troppo distante, prima avvicinarsi",
+  "rm": "memia lontan davent, l’emprim vegnir pli datiers",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "zu wenig Platz über dem Kopf": {
+  "en": "not enough room above the head",
+  "fr": "pas assez de place au-dessus de la tête",
+  "it": "troppo poco spazio sopra la testa",
+  "rm": "memia pauc plaz sur il chau",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Rennen: vorwärts, auch in Kurven. Seitwärts und rückwärts geht er. Vor einer Wand, einer Lücke oder unebenem Boden bremst er selbst.": {
+  "en": "Running: forwards, also in curves. Sideways and backwards it walks. In front of a wall, a gap or uneven ground it brakes by itself.",
+  "fr": "Courir : en avant, aussi dans les virages. De côté et en arrière, il marche. Devant un mur, un trou ou un sol irrégulier, il freine de lui-même.",
+  "it": "Correre: in avanti, anche in curva. Di lato e all’indietro cammina. Davanti a un muro, un varco o un terreno irregolare frena da solo.",
+  "rm": "Currer: enavant, era en curvas. Da la vart ed enavos va el. Davant ina paraid, ina fora u terren nungual frenescha el sez.",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Springt selbst über Hindernisse": {
+  "en": "Jumps over obstacles by itself",
+  "fr": "Saute de lui-même les obstacles",
+  "it": "Salta da solo gli ostacoli",
+  "rm": "Siglia sez sur obstachels",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Bleibt er vor einer Lücke oder einem Balken stehen, springt er von selbst hinüber, wenn er es schafft": {
+  "en": "If it stops in front of a gap or a beam, it jumps across by itself if it can make it",
+  "fr": "S’il s’arrête devant un trou ou une poutre, il saute de lui-même par-dessus s’il y arrive",
+  "it": "Se si ferma davanti a un varco o a una trave, salta da solo dall’altra parte se ce la fa",
+  "rm": "Sch’el sa ferma davant ina fora u ina trav, siglia el sez vi da l’autra vart, sch’el reussescha",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Der Salto geht nur im Power-Mode": {
+  "en": "The somersault only works in power mode",
+  "fr": "Le salto n’est possible qu’en mode Power",
+  "it": "Il salto mortale funziona solo in modalità Power",
+  "rm": "Il salto va mo en il modus Power",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Dieses Kunststück kennt er nicht": {
+  "en": "He does not know this trick",
+  "fr": "Il ne connaît pas cette figure",
+  "it": "Non conosce questa acrobazia",
+  "rm": "El na conuscha betg quest artifizi",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "dreht sich in der Luft": {
+  "en": "turning in the air",
+  "fr": "tourne en l’air",
+  "it": "gira in aria",
+  "rm": "sa volva en l’aria",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "federt die Landung ab": {
+  "en": "cushioning the landing",
+  "fr": "amortit l’atterrissage",
+  "it": "ammortizza l’atterraggio",
+  "rm": "amortisescha l’atterrada",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "fängt sich in der Hocke": {
+  "en": "finding his balance in the squat",
+  "fr": "retrouve l’équilibre accroupi",
+  "it": "ritrova l’equilibrio accovacciato",
+  "rm": "chatta l’equiliber a quattas",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Hier ist der Boden nicht eben genug": {
+  "en": "The ground is not level enough here",
+  "fr": "Le sol n’est pas assez plat ici",
+  "it": "Qui il terreno non è abbastanza piano",
+  "rm": "Qua n’è il terren betg avunda plat",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "holt Schwung": {
+  "en": "winding up",
+  "fr": "prend son élan",
+  "it": "prende slancio",
+  "rm": "prenda schlantsch",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "kommt auf die Füsse": {
+  "en": "getting onto the feet",
+  "fr": "revient sur ses pieds",
+  "it": "torna in piedi",
+  "rm": "vegn sin ils pes",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Kunststücke gehen nur bei normaler Schwerkraft": {
+  "en": "Tricks only work with normal gravity",
+  "fr": "Les figures ne sont possibles qu’avec une gravité normale",
+  "it": "Le acrobazie funzionano solo con gravità normale",
+  "rm": "Artifizis van mo cun gravitad normala",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Pfeiltasten Blick · N gehen / rennen · J Hochsprung · L Weitsprung · O über das Hindernis · C Rolle vorwärts · T Salto · X winken · U umschauen · B aufstehen": {
+  "en": "Arrow keys look · N walk / run · J high jump · L long jump · O over the obstacle · C forward roll · T somersault · X wave · U look around · B get up",
+  "fr": "Flèches regard · N marcher / courir · J saut en hauteur · L saut en longueur · O par-dessus l’obstacle · C roulade avant · T salto · X faire signe · U regarder autour · B se relever",
+  "it": "Frecce sguardo · N camminare / correre · J salto in alto · L salto in lungo · O oltre l’ostacolo · C capriola in avanti · T salto mortale · X salutare · U guardarsi intorno · B rialzarsi",
+  "rm": "Frizzas egliada · N ir / currer · J sigl ad aut · L sigl en lung · O sur l’obstachel · C rolla enavant · T salto · X salidar · U guardar enturn · B star si",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "rollt ab": {
+  "en": "rolling over",
+  "fr": "roule",
+  "it": "rotola",
+  "rm": "rolla giu",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "setzt die Hände auf": {
+  "en": "putting the hands down",
+  "fr": "pose les mains",
+  "it": "appoggia le mani",
+  "rm": "metta giu ils mauns",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "springt ab": {
+  "en": "taking off",
+  "fr": "décolle",
+  "it": "stacca da terra",
+  "rm": "siglia davent",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "streckt sich zum Landen": {
+  "en": "stretching out to land",
+  "fr": "se déplie pour atterrir",
+  "it": "si distende per atterrare",
+  "rm": "sa stenda per atterrar",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Zu wenig Höhe für den Salto": {
+  "en": "Not enough headroom for the somersault",
+  "fr": "Pas assez de hauteur pour le salto",
+  "it": "Troppo poca altezza per il salto mortale",
+  "rm": "Memia pauca autezza per il salto",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Zu wenig Platz für das Kunststück": {
+  "en": "Not enough room for the trick",
+  "fr": "Pas assez de place pour la figure",
+  "it": "Troppo poco spazio per l’acrobazia",
+  "rm": "Memia pauc plaz per l’artifizi",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Zuerst muss er ruhig stehen": {
+  "en": "He has to stand still first",
+  "fr": "Il doit d’abord être immobile",
+  "it": "Prima deve stare fermo",
+  "rm": "L’emprim sto el star ruassaivel",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "schiebt sich weg": {
+  "en": "pushing himself away",
+  "fr": "se dégage en rampant",
+  "it": "si sposta strisciando",
+  "rm": "sa stuscha davent",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "dreht sich von der Kante weg": {
+  "en": "turning away from the edge",
+  "fr": "se détourne du bord",
+  "it": "si gira via dal bordo",
+  "rm": "sa volva davent da l’ur",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "drückt sich weg": {
+  "en": "pushing off",
+  "fr": "se repousse",
+  "it": "si spinge via",
+  "rm": "sa chatscha davent",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "dreht sich auf den Rücken": {
+  "en": "rolling onto his back",
+  "fr": "se tourne sur le dos",
+  "it": "si gira sulla schiena",
+  "rm": "sa volva sin il dies",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Wer zieht": {
+  "en": "Who pulls",
+  "fr": "Qui tire",
+  "it": "Chi tira",
+  "rm": "Tgi che tira",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Gehende Figur": {
+  "en": "Walking figure",
+  "fr": "Personnage qui marche",
+  "it": "Figura che cammina",
+  "rm": "Figura che chamina",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Robi": {
+  "en": "Robi",
+  "fr": "Robi",
+  "it": "Robi",
+  "rm": "Robi",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Robi geht zur Deichsel": {
+  "en": "Robi is walking to the drawbar",
+  "fr": "Robi va vers le timon",
+  "it": "Robi va al timone",
+  "rm": "Robi va tar il timun",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Robi ist umgefallen": {
+  "en": "Robi has fallen over",
+  "fr": "Robi est tombé",
+  "it": "Robi è caduto",
+  "rm": "Robi è crudà",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Robi steht auf": {
+  "en": "Robi is getting up",
+  "fr": "Robi se relève",
+  "it": "Robi si rialza",
+  "rm": "Robi stat si",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Robi zieht die Deichsel herauf": {
+  "en": "Robi is pulling the drawbar up",
+  "fr": "Robi remonte le timon",
+  "it": "Robi tira su il timone",
+  "rm": "Robi tira si il timun",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Robi kommt nicht hoch: «Wieder ankuppeln» stellt ihn neu hin": {
+  "en": "Robi cannot get up: «Attach again» puts him back on his feet",
+  "fr": "Robi n’arrive pas à se relever : «Raccrocher» le remet debout",
+  "it": "Robi non riesce a rialzarsi: «Riagganciare» lo rimette in piedi",
+  "rm": "Robi na po betg star si: «Fixar puspè» al metta danovamain en pe",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Der Wagen hängt fest oder ist zu schwer": {
+  "en": "The trailer is stuck or too heavy",
+  "fr": "Le chariot est bloqué ou trop lourd",
+  "it": "Il carrello è bloccato o troppo pesante",
+  "rm": "Il char è bloccà u memia grev",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Er kommt nicht zur Deichsel": {
+  "en": "He cannot reach the drawbar",
+  "fr": "Il n’arrive pas jusqu’au timon",
+  "it": "Non riesce ad arrivare al timone",
+  "rm": "El na vegn betg fin tar il timun",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Robi geht mit dem Wagen höchstens %s m/s, rückwärts %s m/s, in engen Kurven, an Rampen und mit viel Zug langsamer. Er zieht höchstens rund %d N. Wird es zu schwer, bleibt er stehen.": {
+  "en": "With the trailer Robi walks at most %s m/s, backwards %s m/s, and slower in tight bends, on ramps and when pulling hard. He pulls at most about %d N. If it gets too heavy, he stops.",
+  "fr": "Avec le chariot, Robi marche au plus à %s m/s, en arrière à %s m/s, plus lentement dans les virages serrés, sur les rampes et quand il tire fort. Il tire au plus environ %d N. Si c’est trop lourd, il s’arrête.",
+  "it": "Con il carrello Robi cammina al massimo a %s m/s, all’indietro a %s m/s, più piano nelle curve strette, sulle rampe e quando tira forte. Tira al massimo circa %d N. Se diventa troppo pesante, si ferma.",
+  "rm": "Cun il char va Robi maximalmain %s m/s, enavos %s m/s, pli plaun en stortas stretgas, sin rampas e cur ch’el tira ferm. El tira maximalmain var %d N. Sch’i vegn memia grev, sa ferma el.",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Wer zieht: die Figur geht immer genau, wie du steuerst. Robi hält sich beim Ziehen selbst im Gleichgewicht, die Deichsel zieht und schiebt wirklich an ihm. Stürzt er oder lässt er los, bremst der Wagen sanft. Er steht auf und geht mit «Wieder ankuppeln» zur Deichsel zurück.": {
+  "en": "Who pulls: the figure always walks exactly as you steer. Robi keeps his own balance while pulling, the drawbar really pulls and pushes on him. If he falls or lets go, the trailer brakes gently. He gets up and with «Attach again» walks back to the drawbar.",
+  "fr": "Qui tire : le personnage marche toujours exactement comme tu le diriges. Robi garde lui-même l’équilibre en tirant, le timon le tire et le pousse vraiment. S’il tombe ou lâche, le chariot freine en douceur. Il se relève et, avec «Raccrocher», retourne au timon.",
+  "it": "Chi tira: la figura cammina sempre esattamente come la guidi. Robi mantiene da solo l’equilibrio mentre tira, il timone lo tira e lo spinge davvero. Se cade o lascia, il carrello frena dolcemente. Si rialza e con «Riagganciare» torna al timone.",
+  "rm": "Tgi che tira: la figura va adina exact sco ti la manischas. Robi tegna sez l’equiliber cun trair, il timun tira e stauscha propi vi dad el. Sch’el croda u lascha ir, franescha il char plaunet. El stat si e turna cun «Fixar puspè» tar il timun.",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "Kante: weiter geht es mit dem Wagen nicht": {
+  "en": "Edge: with the trailer it goes no further",
+  "fr": "Bord : avec le chariot, on ne va pas plus loin",
+  "it": "Bordo: con il carrello non si va oltre",
+  "rm": "Ur: cun il char na vai betg pli lunsch",
+  "?": "rm: Robi 30.12.2026 (Korrekturlesen)"
+ },
+ "%.0f von %.0f km/h": {
+  "en": "%.0f of %.0f km/h",
+  "fr": "%.0f sur %.0f km/h",
+  "it": "%.0f di %.0f km/h",
+  "rm": "%.0f da %.0f km/h",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Ohne Mast": {
+  "en": "Without mast",
+  "fr": "Sans mât",
+  "it": "Senza palo",
+  "rm": "Senza mast",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "An der Deichsel ziehen": {
+  "en": "Pull by the drawbar",
+  "fr": "Tirer par le timon",
+  "it": "Tirare con il timone",
+  "rm": "Trair vi dal timun",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "An der Deichsel ziehen: die Figur geht voraus, der Wagen hilft und bremst.": {
+  "en": "Pull by the drawbar: the figure walks ahead, the trailer helps and brakes.",
+  "fr": "Tirer par le timon : le personnage marche devant, le chariot aide et freine.",
+  "it": "Tirare con il timone: la figura cammina davanti, il carrello aiuta e frena.",
+  "rm": "Trair vi dal timun: la figura va ordavant, il char gida e franescha.",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Auf dem Deckel liegt Gepäck: zum Mitfahren höchstens 35 kg laden.": {
+  "en": "There is luggage on the lid: load at most 35 kg to ride along.",
+  "fr": "Il y a des bagages sur le couvercle : pour monter dessus, charger 35 kg au plus.",
+  "it": "C’è del bagaglio sul coperchio: per salire caricare al massimo 35 kg.",
+  "rm": "Sin il viertgel è bagascha: per ir cun el chargiar maximalmain 35 kg.",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "bremst vor der Kurve": {
+  "en": "braking before the curve",
+  "fr": "freine avant le virage",
+  "it": "frena prima della curva",
+  "rm": "franescha avant la curva",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Campinglicht": {
+  "en": "Camping light",
+  "fr": "Lumière de camping",
+  "it": "Luce da campeggio",
+  "rm": "Glisch da camping",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Das gibt es am Wagen nicht.": {
+  "en": "The trailer does not have that.",
+  "fr": "Le chariot n’a pas cela.",
+  "it": "Il carrello non ha questo.",
+  "rm": "Quai na dat i betg vi dal char.",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Das Zelt ist offen: Zuerst abbauen.": {
+  "en": "The tent is up: take it down first.",
+  "fr": "La tente est ouverte : la démonter d’abord.",
+  "it": "La tenda è aperta: prima smontarla.",
+  "rm": "La tenda è averta: l’emprim la spazzar.",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Das Zelt steht": {
+  "en": "The tent is up",
+  "fr": "La tente est montée",
+  "it": "La tenda è montata",
+  "rm": "La tenda stat",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Das Zelt wird abgebaut: %.0f %%": {
+  "en": "Taking down the tent: %.0f %%",
+  "fr": "Démontage de la tente : %.0f %%",
+  "it": "Smontaggio della tenda: %.0f %%",
+  "rm": "La tenda vegn spazzada: %.0f %%",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Das Zelt wird aufgebaut: %.0f %%": {
+  "en": "Setting up the tent: %.0f %%",
+  "fr": "Montage de la tente : %.0f %%",
+  "it": "Montaggio della tenda: %.0f %%",
+  "rm": "La tenda vegn montada: %.0f %%",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Der Wagen ist umgekippt: zuerst neu hinstellen.": {
+  "en": "The trailer has tipped over: set it up again first.",
+  "fr": "Le chariot s’est renversé : le remettre en place d’abord.",
+  "it": "Il carrello si è ribaltato: prima rimetterlo in posizione.",
+  "rm": "Il char è cupitgà: l’emprim al metter da nov.",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Der Wagen wird festgehalten.": {
+  "en": "The trailer is being held.",
+  "fr": "Le chariot est maintenu.",
+  "it": "Il carrello è tenuto fermo.",
+  "rm": "Il char vegn tegnì ferm.",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Der Wagen wird gerade umgebaut.": {
+  "en": "The trailer is just being converted.",
+  "fr": "Le chariot est en train d’être transformé.",
+  "it": "Il carrello è in fase di trasformazione.",
+  "rm": "Il char vegn gist transfurmà.",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Diesen Modus gibt es nicht.": {
+  "en": "There is no such mode.",
+  "fr": "Ce mode n’existe pas.",
+  "it": "Questa modalità non esiste.",
+  "rm": "Quest modus n’exista betg.",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Fahrart": {
+  "en": "Way of travelling",
+  "fr": "Mode de conduite",
+  "it": "Modo di guida",
+  "rm": "Moda dad ir",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Feststellbremse anziehen": {
+  "en": "Apply the parking brake",
+  "fr": "Serrer le frein",
+  "it": "Tirare il freno di stazionamento",
+  "rm": "Trair il frain da parcar",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Gepäck auf 35 kg": {
+  "en": "Luggage to 35 kg",
+  "fr": "Bagages à 35 kg",
+  "it": "Bagaglio a 35 kg",
+  "rm": "Bagascha sin 35 kg",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Hoch (2,10 m)": {
+  "en": "High (2.10 m)",
+  "fr": "Haut (2,10 m)",
+  "it": "Alto (2,10 m)",
+  "rm": "Aut (2,10 m)",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Inlineskates": {
+  "en": "Inline skates",
+  "fr": "Rollers",
+  "it": "Pattini in linea",
+  "rm": "Skates en lingia",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Joggen": {
+  "en": "Jogging",
+  "fr": "Jogging",
+  "it": "Jogging",
+  "rm": "Jogging",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Kamera neigen": {
+  "en": "Tilt the camera",
+  "fr": "Incliner la caméra",
+  "it": "Inclinare la telecamera",
+  "rm": "Inclinar la camera",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Kamerabild vom Mast": {
+  "en": "Camera picture from the mast",
+  "fr": "Image de la caméra du mât",
+  "it": "Immagine della telecamera sul palo",
+  "rm": "Maletg da la camera sin il mast",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Licht und Mast %.0f W": {
+  "en": "light and mast %.0f W",
+  "fr": "lumière et mât %.0f W",
+  "it": "luce e palo %.0f W",
+  "rm": "glisch e mast %.0f W",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Licht und Mast brauchen %.0f W": {
+  "en": "Light and mast use %.0f W",
+  "fr": "La lumière et le mât consomment %.0f W",
+  "it": "Luce e palo consumano %.0f W",
+  "rm": "Glisch e mast dovran %.0f W",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Licht: weiss in Fahrtrichtung, rot hinten, dazu Bremslicht und Blinker. «Automatisch» leuchtet beim Fahren und kurz danach.": {
+  "en": "Light: white in the direction of travel, red at the back, plus brake light and indicators. «Automatic» shines while moving and shortly afterwards.",
+  "fr": "Lumière : blanche dans le sens de la marche, rouge à l’arrière, avec feu de freinage et clignotants. «Automatique» éclaire pendant la conduite et peu après.",
+  "it": "Luce: bianca nel senso di marcia, rossa dietro, con luce di freno e frecce. «Automatico» è accesa durante la marcia e poco dopo.",
+  "rm": "Glisch: alva en direcziun da viadi, cotschna davos, latiers glisch da frain e signals da direcziun. «Automatic» glischa durant il viadi e curt suenter.",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Mast: Der Wagen ist umgekippt.": {
+  "en": "Mast: the trailer has tipped over.",
+  "fr": "Mât : le chariot s’est renversé.",
+  "it": "Palo: il carrello si è ribaltato.",
+  "rm": "Mast: il char è cupitgà.",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Mast: Hier ist es zu niedrig.": {
+  "en": "Mast: the ceiling is too low here.",
+  "fr": "Mât : c’est trop bas ici.",
+  "it": "Palo: qui è troppo basso.",
+  "rm": "Mast: qua è quai memia bass.",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Mast: Zuerst anhalten.": {
+  "en": "Mast: stop first.",
+  "fr": "Mât : s’arrêter d’abord.",
+  "it": "Palo: prima fermarsi.",
+  "rm": "Mast: l’emprim sa fermar.",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Mitfahren": {
+  "en": "Ride along",
+  "fr": "Monter dessus",
+  "it": "Salire a bordo",
+  "rm": "Ir cun el",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Mitfahren: vorne klappt ein drittes Rad aus, die Figur sitzt auf dem Deckel und lenkt mit Füssen und Lenker. Bis 25 km/h. Vor engen Kurven bremst der Wagen selbst, bergab lädt er den Akku. Auf den Deckel gehört dann kein Gepäck (höchstens 35 kg, alles in der Wanne).": {
+  "en": "Ride along: a third wheel folds out at the front, the figure sits on the lid and steers with feet and handlebar. Up to 25 km/h. Before tight curves the trailer brakes by itself, downhill it charges the battery. Then there must be no luggage on the lid (at most 35 kg, all in the tub).",
+  "fr": "Monter dessus : une troisième roue se déplie à l’avant, le personnage est assis sur le couvercle et dirige avec les pieds et le guidon. Jusqu’à 25 km/h. Avant les virages serrés, le chariot freine de lui-même, à la descente il recharge la batterie. Pas de bagages sur le couvercle (35 kg au plus, tout dans le bac).",
+  "it": "Salire a bordo: davanti si apre una terza ruota, la figura siede sul coperchio e sterza con i piedi e il manubrio. Fino a 25 km/h. Prima delle curve strette il carrello frena da solo, in discesa ricarica la batteria. Sul coperchio non deve esserci bagaglio (al massimo 35 kg, tutto nella vasca).",
+  "rm": "Ir cun el: davant s’avra ina terza roda, la figura sesa sin il viertgel e manischa cun ils pes ed il manischunz. Fin 25 km/h. Avant curvas stretgas franescha il char sez, da la muntogna giu chargia el l’accu. Sin il viertgel na dastga lura betg esser bagascha (maximalmain 35 kg, tut en la vanna).",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "MoveEye-Mast": {
+  "en": "MoveEye mast",
+  "fr": "Mât MoveEye",
+  "it": "Palo MoveEye",
+  "rm": "Mast MoveEye",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "MoveEye-Mast: derselbe Kopf wie bei Quad und Mover, abnehmbar. Er hebt den Schwerpunkt etwas an. Das Kamerabild erscheint im kleinen Bild der Ansicht.": {
+  "en": "MoveEye mast: the same head as on Quad and Mover, removable. It raises the centre of gravity a little. The camera picture appears in the small picture of the view.",
+  "fr": "Mât MoveEye : la même tête que sur le Quad et le Mover, amovible. Il élève un peu le centre de gravité. L’image de la caméra apparaît dans la petite image de la vue.",
+  "it": "Palo MoveEye: la stessa testa di Quad e Mover, removibile. Alza un po’ il baricentro. L’immagine della telecamera appare nel riquadro piccolo della vista.",
+  "rm": "Mast MoveEye: il medem chau sco tar Quad e Mover, demontabel. El auza in pau il center da gravitad. Il maletg da la camera cumpara en il pitschen maletg da la vista.",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Niedrig (1,45 m)": {
+  "en": "Low (1.45 m)",
+  "fr": "Bas (1,45 m)",
+  "it": "Basso (1,45 m)",
+  "rm": "Bass (1,45 m)",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Nur im Stand: zuerst anhalten.": {
+  "en": "Only at a standstill: stop first.",
+  "fr": "Seulement à l’arrêt : s’arrêter d’abord.",
+  "it": "Solo da fermo: prima fermarsi.",
+  "rm": "Mo en posa: l’emprim sa fermar.",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Robi kann nur ziehen: zuerst die gehende Figur wählen.": {
+  "en": "Robi can only pull: choose the walking figure first.",
+  "fr": "Robi ne sait que tirer : choisir d’abord le personnage qui marche.",
+  "it": "Robi può solo tirare: prima scegliere la figura che cammina.",
+  "rm": "Robi po mo trair: l’emprim tscherner la figura che chamina.",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Rollt aus": {
+  "en": "Coasting to a stop",
+  "fr": "S’arrête en roulant",
+  "it": "Rallenta fino a fermarsi",
+  "rm": "Rolla fin al fermar",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Tempo auf Inlineskates": {
+  "en": "Speed on inline skates",
+  "fr": "Vitesse en rollers",
+  "it": "Velocità sui pattini in linea",
+  "rm": "Tempo sin skates en lingia",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Tempo beim Gehen": {
+  "en": "Speed when walking",
+  "fr": "Vitesse à la marche",
+  "it": "Velocità camminando",
+  "rm": "Tempo cun ir",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Tempo beim Joggen": {
+  "en": "Speed when jogging",
+  "fr": "Vitesse au jogging",
+  "it": "Velocità facendo jogging",
+  "rm": "Tempo cun far jogging",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "umgekippt: «Neu» stellt ihn wieder hin": {
+  "en": "tipped over: «Reset» sets it up again",
+  "fr": "renversé : «Replacer» le remet en place",
+  "it": "ribaltato: «Da capo» lo rimette in piedi",
+  "rm": "cupitgà: «Da nov» al metta puspè si",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Umstellen geht nur im Stand. Wird es zu steil, bleibt der Wagen stehen, bevor das vordere Rad abhebt.": {
+  "en": "Changing only works at a standstill. If it gets too steep, the trailer stops before the front wheel lifts off.",
+  "fr": "Le changement n’est possible qu’à l’arrêt. Si la pente devient trop raide, le chariot s’arrête avant que la roue avant ne se soulève.",
+  "it": "Si può cambiare solo da fermo. Se diventa troppo ripido, il carrello si ferma prima che la ruota anteriore si sollevi.",
+  "rm": "Midar va mo en posa. Sch’i vegn memia stip, sa ferma il char avant che la roda davant s’auza.",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Vom Wagen ziehen lassen": {
+  "en": "Be pulled by the trailer",
+  "fr": "Se faire tirer par le chariot",
+  "it": "Farsi tirare dal carrello",
+  "rm": "Sa laschar trair dal char",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Vom Wagen ziehen lassen: die Figur hält hinten den Zugbügel mit Gas und Lenkung. Lässt sie los, bremst der Wagen sanft bis zum Halt.": {
+  "en": "Be pulled by the trailer: the figure holds the pull bar at the back, with throttle and steering. If she lets go, the trailer brakes gently to a stop.",
+  "fr": "Se faire tirer par le chariot : le personnage tient à l’arrière la barre de traction avec accélérateur et direction. S’il lâche, le chariot freine en douceur jusqu’à l’arrêt.",
+  "it": "Farsi tirare dal carrello: la figura tiene dietro la barra di traino con acceleratore e sterzo. Se la lascia, il carrello frena dolcemente fino a fermarsi.",
+  "rm": "Sa laschar trair dal char: la figura tegna davos la maniglia da trair cun gas e direcziun. Sch’ella lascha ir, franescha il char plaunet fin ch’el stat.",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "wird umgebaut: %.0f %%": {
+  "en": "converting: %.0f %%",
+  "fr": "transformation : %.0f %%",
+  "it": "trasformazione: %.0f %%",
+  "rm": "vegn transfurmà: %.0f %%",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Zelt abbauen": {
+  "en": "Take down the tent",
+  "fr": "Démonter la tente",
+  "it": "Smontare la tenda",
+  "rm": "Spazzar la tenda",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Zelt aufbauen": {
+  "en": "Set up the tent",
+  "fr": "Monter la tente",
+  "it": "Montare la tenda",
+  "rm": "Montar la tenda",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Zelt, Licht und Mast": {
+  "en": "Tent, light and mast",
+  "fr": "Tente, lumière et mât",
+  "it": "Tenda, luce e palo",
+  "rm": "Tenda, glisch e mast",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Zelt: Der Boden ist zu uneben, die Stützen reichen nicht.": {
+  "en": "Tent: the ground is too uneven, the supports do not reach.",
+  "fr": "Tente : le sol est trop irrégulier, les appuis ne suffisent pas.",
+  "it": "Tenda: il terreno è troppo irregolare, i sostegni non arrivano.",
+  "rm": "Tenda: il terren è memia malguliv, ils sustegns na tanschan betg.",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Zelt: Der Wagen hängt in der Luft («Festhalten» ist an).": {
+  "en": "Tent: the trailer hangs in the air («Hold» is on).",
+  "fr": "Tente : le chariot est suspendu en l’air («Maintenir» est activé).",
+  "it": "Tenda: il carrello è sospeso in aria («Tenere fermo» è attivo).",
+  "rm": "Tenda: il char penda en l’aria («Tegnair ferm» è activà).",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Zelt: Der Wagen ist umgekippt.": {
+  "en": "Tent: the trailer has tipped over.",
+  "fr": "Tente : le chariot s’est renversé.",
+  "it": "Tenda: il carrello si è ribaltato.",
+  "rm": "Tenda: il char è cupitgà.",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Zelt: die Klappen gehen nach vorne und hinten auf, vier Stützen tragen die Liegefläche von 200 × 60 cm. Es braucht Platz, höchstens 12° Neigung und die Feststellbremse. Mit offenem Zelt fährt der Wagen nicht.": {
+  "en": "Tent: the flaps open to the front and the back, four supports carry the bed of 200 × 60 cm. It needs room, a slope of at most 12° and the parking brake. With the tent up the trailer does not move.",
+  "fr": "Tente : les volets s’ouvrent vers l’avant et l’arrière, quatre appuis portent la couchette de 200 × 60 cm. Il faut de la place, une pente de 12° au plus et le frein de stationnement. Avec la tente montée, le chariot ne roule pas.",
+  "it": "Tenda: le ribalte si aprono in avanti e indietro, quattro sostegni reggono il letto di 200 × 60 cm. Servono spazio, una pendenza di al massimo 12° e il freno di stazionamento. Con la tenda montata il carrello non si muove.",
+  "rm": "Tenda: las alas s’avran enavant ed enavos, quatter sustegns portan il letg da 200 × 60 cm. I dovra plazza, maximalmain 12° pendenza ed il frain da parcar. Cun la tenda averta na va il char betg.",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Zelt: Hier ist es zu steil (höchstens 12°).": {
+  "en": "Tent: it is too steep here (at most 12°).",
+  "fr": "Tente : c’est trop raide ici (12° au plus).",
+  "it": "Tenda: qui è troppo ripido (al massimo 12°).",
+  "rm": "Tenda: qua èsi memia stip (maximalmain 12°).",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Zelt: Hier ist zu wenig Platz (2 m lang, 1,6 m hoch).": {
+  "en": "Tent: there is not enough room here (2 m long, 1.6 m high).",
+  "fr": "Tente : il n’y a pas assez de place ici (2 m de long, 1,6 m de haut).",
+  "it": "Tenda: qui non c’è abbastanza spazio (2 m di lunghezza, 1,6 m di altezza).",
+  "rm": "Tenda: qua è memia pauca plazza (2 m lung, 1,6 m aut).",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Zelt: Zuerst absteigen.": {
+  "en": "Tent: get off first.",
+  "fr": "Tente : descendre d’abord.",
+  "it": "Tenda: prima scendere.",
+  "rm": "Tenda: l’emprim ir giu.",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Zelt: Zuerst anhalten.": {
+  "en": "Tent: stop first.",
+  "fr": "Tente : s’arrêter d’abord.",
+  "it": "Tenda: prima fermarsi.",
+  "rm": "Tenda: l’emprim sa fermar.",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Zelt: Zuerst auf «An der Deichsel ziehen» umstellen (der Zugbügel ist im Weg).": {
+  "en": "Tent: change to «Pull by the drawbar» first (the pull bar is in the way).",
+  "fr": "Tente : passer d’abord à «Tirer par le timon» (la barre de traction gêne).",
+  "it": "Tenda: prima passare a «Tirare con il timone» (la barra di traino è d’intralcio).",
+  "rm": "Tenda: l’emprim midar sin «Trair vi dal timun» (la maniglia da trair è en via).",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Zelt: Zuerst das Gepäck vom Deckel nehmen (höchstens 35 kg, alles in der Wanne).": {
+  "en": "Tent: take the luggage off the lid first (at most 35 kg, all in the tub).",
+  "fr": "Tente : enlever d’abord les bagages du couvercle (35 kg au plus, tout dans le bac).",
+  "it": "Tenda: prima togliere il bagaglio dal coperchio (al massimo 35 kg, tutto nella vasca).",
+  "rm": "Tenda: l’emprim prender davent la bagascha dal viertgel (maximalmain 35 kg, tut en la vanna).",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Zelt: Zuerst den Deckel schliessen.": {
+  "en": "Tent: close the lid first.",
+  "fr": "Tente : fermer d’abord le couvercle.",
+  "it": "Tenda: prima chiudere il coperchio.",
+  "rm": "Tenda: l’emprim serrar il viertgel.",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Zelt: Zuerst die Feststellbremse anziehen.": {
+  "en": "Tent: apply the parking brake first.",
+  "fr": "Tente : serrer d’abord le frein de stationnement.",
+  "it": "Tenda: prima tirare il freno di stazionamento.",
+  "rm": "Tenda: l’emprim trair il frain da parcar.",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "zieht mit %.0f N": {
+  "en": "pulling with %.0f N",
+  "fr": "tire avec %.0f N",
+  "it": "tira con %.0f N",
+  "rm": "tira cun %.0f N",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "zu steil, er bleibt stehen": {
+  "en": "too steep, it stops",
+  "fr": "trop raide, il s’arrête",
+  "it": "troppo ripido, si ferma",
+  "rm": "memia stip, el sa ferma",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Zuerst wieder ankuppeln.": {
+  "en": "Attach again first.",
+  "fr": "Raccrocher d’abord.",
+  "it": "Prima riagganciare.",
+  "rm": "L’emprim fixar puspè.",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Mitfahren und Zugbügel: R2 (RT) = Gas, L2 (LT) = Bremse und dann rückwärts, linker Stick = lenken, Steuerkreuz hoch / runter = Tempo. Mit der Tastatur W / S und A / D.": {
+  "en": "Riding along and pull bar: R2 (RT) = throttle, L2 (LT) = brake and then backwards, left stick = steer, d-pad up / down = speed. On the keyboard W / S and A / D.",
+  "fr": "Monter dessus et barre de traction : R2 (RT) = accélérer, L2 (LT) = freiner puis reculer, stick gauche = diriger, croix haut / bas = vitesse. Au clavier W / S et A / D.",
+  "it": "A bordo e con la barra di traino: R2 (RT) = accelerare, L2 (LT) = frenare e poi indietro, stick sinistro = sterzare, croce su / giù = velocità. Con la tastiera W / S e A / D.",
+  "rm": "Ir cun el e maniglia da trair: R2 (RT) = gas, L2 (LT) = frain e lura enavos, stick sanester = manischar, crusch si / giu = tempo. Cun la tastatura W / S ed A / D.",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Tasten: M (Controller X) = nächste Fahrart, L (B) = Licht, X (Back) = loslassen oder wieder ankuppeln, N (R1 / L1) = am Zugbügel Gehen, Joggen, Inlineskates.": {
+  "en": "Keys: M (controller X) = next way of travelling, L (B) = light, X (Back) = let go or attach again, N (R1 / L1) = at the pull bar walk, jogging, inline skates.",
+  "fr": "Touches : M (manette X) = mode de conduite suivant, L (B) = lumière, X (Back) = lâcher ou raccrocher, N (R1 / L1) = à la barre de traction marcher, jogging, rollers.",
+  "it": "Tasti: M (controller X) = prossimo modo di guida, L (B) = luce, X (Back) = lasciare o riagganciare, N (R1 / L1) = alla barra di traino camminare, jogging, pattini.",
+  "rm": "Tastas: M (controller X) = proxima moda dad ir, L (B) = glisch, X (Back) = laschar ir u fixar puspè, N (R1 / L1) = vi da la maniglia da trair ir, jogging, skates.",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Nächste Fahrart": {
+  "en": "Next way of travelling",
+  "fr": "Mode de conduite suivant",
+  "it": "Prossimo modo di guida",
+  "rm": "Proxima moda dad ir",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Licht aus / automatisch / ein": {
+  "en": "Light off / automatic / on",
+  "fr": "Lumière éteinte / automatique / allumée",
+  "it": "Luce spenta / automatica / accesa",
+  "rm": "Glisch deactivada / automatica / activada",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "Loslassen / wieder ankuppeln": {
+  "en": "Let go / attach again",
+  "fr": "Lâcher / raccrocher",
+  "it": "Lasciare / riagganciare",
+  "rm": "Laschar ir / fixar puspè",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "zu steil hinunter, er hält an: rückwärts oder anders lenken": {
+  "en": "too steep down, it stops: back up or steer another way",
+  "fr": "descente trop raide, il s’arrête : reculer ou braquer autrement",
+  "it": "discesa troppo ripida, si ferma: indietro o sterzare altrove",
+  "rm": "memia stip engiu, el sa ferma: enavos u manischar autramain",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "zu schräg, er hält an: rückwärts oder anders lenken": {
+  "en": "too much side slope, it stops: back up or steer another way",
+  "fr": "trop de dévers, il s’arrête : reculer ou braquer autrement",
+  "it": "troppo inclinato di lato, si ferma: indietro o sterzare altrove",
+  "rm": "memia inclinà da la vart, el sa ferma: enavos u manischar autramain",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
+ },
+ "langsam wegen des Hangs": {
+  "en": "slow because of the slope",
+  "fr": "lent à cause de la pente",
+  "it": "lento per la pendenza",
+  "rm": "plaun pervia da la spunda",
+  "?": "rm: Wanderwagen 31.12.2026 (Korrekturlesen)"
  }
 }
