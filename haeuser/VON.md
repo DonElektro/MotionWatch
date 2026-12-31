@@ -91,3 +91,6 @@ haeuser-5 gehört zum Paket Himmel und kommt nach den Gebäuden. FERTIG von sim-
 - rm: Ils edifizis dal campadi, dal vitg e dals lieus reals han in nov aspect: lain, crap, fanestras cun glindas, balcuns, glisch la saira. Ti pos entrar en la butia, en l'ustaria ed en la recepziun, las portas s'avran ed i ha glieud lien.
 - en: The buildings on the campsite, in the village and at real places have a new look: wood, stone, windows with shutters, balconies, light in the evening. You can walk into the shop, the restaurant and the reception, the doors open and there are people inside.
 Rumantsch ist nicht gegengelesen.
+
+## 15 · 31.12.2026, 04:08 · Nachtrag zu Nr. 14: zwei Tests erst im zweiten Versuch grün
+`jahreszeit_test` («selbst gemachter Schnee bleibt liegen») und `erkunden_touren_test` («Controller ✚ ↓: nächste Tour»). Die Häuser lesen den Schnee nur, sie ändern ihn nicht. `jahreszeit_test` ist hier mit leeren Einstellungen 3 von 3 Mal grün, `erkunden_touren_test` habe ich nicht nachgestellt. Beide warten auf feste Zeiten, vermutlich lag es am vollen Rechner, bewiesen ist es nicht. In den drei Läufen davor war es je ein anderer Test.
