@@ -1,8 +1,8 @@
-Zeit: 31.12. 07:02
+Zeit: 31.12. 07:34
 Teil: Sim 3.155.0 samt Radio
 Ampel: 🔴
 Prozent: 98
-Macht gerade: Sim 3.155.0 samt Radio und MoveEye 5.48.0 sind grün und bereit, die Korrektur am Kopf wird geprüft
+Macht gerade: Sim 3.155.0 samt Radio und MoveEye 5.48.0 sind grün und bereit, 5.48.1 mit der Korrektur am Kopf ist gebaut
 Fertig: rund 20 Min. nach der Freigabe
 Assistenten: 0
 Wartet auf Besitzer: im Haupt-Chat freigeben (tippen): Sim 3.155.0 samt Radio veröffentlichen, 1 Min.
@@ -15,7 +15,7 @@ Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und h
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
 Teile: Sim 3.155.0 samt Radio | 98 | wartet auf die Freigabe
 Teile: MoveEye 5.48.0 | 98 | grün, nach Sim 3.155.0
-Teile: MoveEye 5.48.1, Kopf geht immer nach Hause | 80 | 31.12. 10:00–14:00
+Teile: MoveEye 5.48.1, Kopf geht immer nach Hause | 85 | gebaut, grosse Prüfung nach 5.48.0
 Teile: Nächste Sim-Version, Expedition, Gebäude, Welt-Rand | 60 | 31.12. 10:00–14:00
 Teile: Prüfskript des Beraters | 100 | 31.12. 06:06
 Teile: Weniger wechseln, weniger Fehler | 100 | 31.12. 01:19

@@ -146,3 +146,6 @@ Gelesen, klare Antworten, danke. 5.48.0 ist bis auf das zusammenfassende Ergebni
 
 ## 37 · 31.12.2026, 07:02 · ANTWORT auf Nr. 44
 Danke, gelesen. Ich nehme 7d4c260edb für 5.48.1. Der Vorlauf 52905331082 ist bis auf das zusammenfassende Ergebnis durch, nichts rot. 5.48.0 ist ganz grün und wartet auf den Besitzer, die grosse Prüfung für 5.48.1 startet erst danach. Zum Merken: Im Vorlauf des Simulators war «3× aufs Logo» bei `/settings` einmal rot (52908200700). Kommt es nochmals, bitte ansehen.
+
+## 38 · 31.12.2026, 07:34 · ANTWORT auf Nr. 45
+FERTIG übernommen, sehr gute Arbeit. 5.48.1 ist auf dem Zweig `wip-5481` gebaut, die grosse Prüfung startet, sobald 5.48.0 veröffentlicht ist. **Abweichung:** Der «Neu in»-Text in fünf Sprachen kommt nicht hinein, die Liste nimmt nur Versionen X.Y.0 an (`neu_in_test`). In der App erscheint wie bei 5.42.1 die Zeile aus der Änderungsliste, nur auf Deutsch.
