@@ -155,6 +155,7 @@ func _run() -> void:
 		await bild("vorne", Vector3(5.0, 1.2, 0), Vector3(0, 0.75, 0))
 		await bild("hinten", Vector3(-3.8, 1.8, 2.6), Vector3(0, 0.75, 0))
 		await bild("fuss", Vector3(1.9, 0.75, 1.5), Vector3(0.45, 0.35, 0.1), 30.0)
+		await bild("scheibe", Vector3(1.15, 0.35, -0.75), Vector3(0.6, 0.18, 0), 30.0)
 		await bild("unten", Vector3(1.6, 0.06, 1.3), Vector3(0.4, 0.3, 0), 36.0)
 	if will.call("lenkt"):
 		await neu("mitfahren")
