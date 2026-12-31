@@ -27,6 +27,7 @@ func ok(what: String, cond: bool) -> void:
 
 
 func _initialize() -> void:
+	OS.set_environment("MW_MASCHINEN", "aus")             # Nr. sim-74: die Geräte sind neu und gewollt, hier zählen nur die Häuser
 	main = load("res://main.tscn").instantiate()
 	root.add_child(main)
 	current_scene = main

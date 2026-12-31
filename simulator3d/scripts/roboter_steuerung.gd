@@ -58,6 +58,9 @@ const AKTIONEN_FZ := [
 	["gang_weiter", "Nächste Lenkart", "druck"], ["gang_zurueck", "Vorherige Lenkart", "druck"],
 	["stopp", "Stopp", "druck"], ["neu", "Neu hinstellen", "druck"],
 	["turbo", "Turbo", "druck"], ["springen", "Springen", "druck"]]                # Quad und Mover im Power-Mode (Nr. sim-68)
+# dazu nur beim Wanderwagen (Nr. robi-4; was sie tun: roboter_fahrzeug_wagen_seiten.gd aktion()); Turbo und Springen hat er nicht
+const AKTIONEN_W := [["w_fahrart", "Nächste Fahrart", "druck"], ["w_licht", "Licht aus / automatisch / ein", "druck"],
+	["w_los", "Loslassen / wieder ankuppeln", "druck"]]
 const FZ_SPEICHER := "user://fahrzeug_steuerung.json"
 const TEMPO_STUFE := 0.5               # m/s je Druck (Wanderwagen: TEMPO_STUFE_W)
 const TEMPO_STUFE_W := 0.1
@@ -155,12 +158,23 @@ static func standard_fz() -> Dictionary:
 	return s
 
 
+static func standard_wagen() -> Dictionary:
+	"""(Turbo und Springen bleiben darin stehen: ein hier angelegtes Profil gilt auch für Quad und Mover)"""
+	var s := standard_fz()
+	(s["tasten"] as Dictionary).merge({"w_fahrart": KEY_M, "w_licht": KEY_L, "w_los": KEY_X})
+	(s["pad"] as Dictionary).merge({"w_fahrart": _bt(JOY_BUTTON_X), "w_licht": _bt(JOY_BUTTON_B), "w_los": _bt(JOY_BUTTON_BACK)})
+	return s
+
+
 func fahrzeug_belegung() -> void:
 	"""vor laden(): dieselben Profile und dasselbe Fenster mit den Aktionen der Fahrzeuge"""
 	fz = true
 	akt_liste = AKTIONEN_FZ
 	datei = FZ_SPEICHER
 	std_cb = standard_fz
+	if _wagen():
+		akt_liste = AKTIONEN_FZ.filter(func(a): return not a[0] in ["turbo", "springen"]) + AKTIONEN_W
+		std_cb = standard_wagen
 	map_titel = "Belegung der Fahrzeuge: Tastatur und Controller"
 	map_fuss = "Der linke Stick lenkt bei «Wie ein Auto» und Panzerlenkung; bei Allradlenkung fährt er seitwärts. «Drehen / lenken» wirkt bei jeder Lenkart. Die Laufroboter haben ihre eigene Belegung."
 
@@ -358,6 +372,12 @@ func laden() -> void:
 		for k in pr:
 			if str(k) != STANDARD and typeof(pr[k]) == TYPE_DICTIONARY:
 				profile[str(k)] = _sauber(pr[k], std_prof())
+	if _wagen():                                           # own profiles from before step 2: its three actions are new there
+		for p in profile.values():
+			if not AKTIONEN_W.any(func(a): return p["tasten"].has(a[0]) or p["pad"].has(a[0])):
+				for a in AKTIONEN_W:
+					p["tasten"][a[0]] = std_prof()["tasten"][a[0]]
+					p["pad"][a[0]] = std_prof()["pad"][a[0]]
 	aktiv = str(d.get("aktiv", STANDARD)) if profile.has(str(d.get("aktiv", ""))) else STANDARD
 	leiste = bool(d.get("leiste", false))
 	zur_mitte = bool(d.get("zur_mitte", true))
@@ -670,6 +690,8 @@ func lenken(r: Vector3) -> Vector3:
 
 func tempo_stufe(d: int) -> void:
 	"""Steuerkreuz hoch / runter: das Höchsttempo eine Stufe höher / tiefer (= Regler «Tempo»)"""
+	if _wagen() and lab.fz_seiten.tempo_stufe(d):          # (riding or at the pull bar: 1 km/h)
+		return
 	var st := TEMPO_STUFE_W if lab.variante == "wagen" else TEMPO_STUFE
 	var t: float = lab.bew.tempo
 	lab.bew.tempo = snappedf((floorf(t / st + 0.001) + 1.0) * st if d > 0 else maxf((ceilf(t / st - 0.001) - 1.0) * st, st), 0.01)
@@ -736,6 +758,8 @@ func aktion(akt: String) -> void:
 			tempo_stufe(1)
 		"tempo_tief":
 			tempo_stufe(-1)
+		"w_fahrart", "w_licht", "w_los" when _wagen():
+			lab.fz_seiten.aktion(akt)
 		"turbo", "springen" when _fz():
 			if lab.fz_koennen():                               # (der Wanderwagen nicht)
 				if akt == "turbo":
@@ -762,6 +786,11 @@ func aktion(akt: String) -> void:
 func _fz() -> bool:
 	"""das Labor zeigt ein Fahrzeug (Quad / Mover): «Gangart» = Lenkart, kein Ring, kein Körper verschieben"""
 	return lab != null and lab.has_method("fahrzeug") and bool(lab.fahrzeug())
+
+
+func _wagen() -> bool:
+	"""der Wanderwagen: Fahrart, Licht und Loslassen auf Tasten, Tempo und Gangart je Fahrart"""
+	return _fz() and lab.variante == "wagen"
 
 
 func _pro() -> bool:
@@ -798,6 +827,8 @@ func _gaenge() -> Array:
 
 
 func gang_wechseln(dirn: int) -> void:
+	if _wagen() and lab.fz_seiten.gang_wechseln(dirn):
+		return
 	var bew = lab.bew
 	var ids: Array = _gaenge().map(func(x): return x[0])
 	var i := ids.find(bew.gang)

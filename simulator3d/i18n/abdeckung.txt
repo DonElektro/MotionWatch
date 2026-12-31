@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 10940 (Stellen: 15579)
-Übersetzt: en 10940, fr 10940, it 10940, rm 10940
-Unsicher markiert: 1521
-Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 628 Stellen
-Nicht mehr im Code (noch in texte.json): 623
-HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 256 Stellen in roboter_symbole.gd 184, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, bergtal_stil_flora.gd 1, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, musik_wahl.gd 1, phone.gd 1, schlucht_optik.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 46006, schlüssel 35078, keine Wörter 23319, index 15871, technisch 6329, doc 5133, einheit 459, log 263, html 256, stringname 161, englisch 160, pfad 138, klasse 73, shader 25
+Texte gesamt: 11078 (Stellen: 15796)
+Übersetzt: en 11078, fr 11078, it 11078, rm 11078
+Unsicher markiert: 1659
+Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 640 Stellen
+Nicht mehr im Code (noch in texte.json): 628
+HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 269 Stellen in roboter_symbole.gd 197, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, bergtal_stil_flora.gd 1, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, musik_wahl.gd 1, phone.gd 1, schlucht_optik.gd 1, spieltest.gd 1, web_moveeye.gd 1
+Übersprungen (Grund: Anzahl): kennung 46750, schlüssel 35775, keine Wörter 23741, index 16522, technisch 6432, doc 5344, einheit 463, html 269, log 263, stringname 161, englisch 160, pfad 138, klasse 73, shader 25
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
@@ -25,7 +25,8 @@ Pro Datei (Texte / davon dynamische Stellen):
   kit_k7_daten.gd          155     0
   kit_k5_daten.gd          154     0
   abenteuer_raetsel.gd     145     2
-  roboter_steuerung.gd     134     0
+  roboter_fahrzeug_wagen_seiten.gd   141     4
+  roboter_steuerung.gd     137     0
   maggie_story.gd          114     2
   zwei_bausteine.gd        113     2
   abenteuer_moveeye.gd     110    14
@@ -58,8 +59,8 @@ Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_v6.gd           76     2
   diagnose.gd               76    10
   kids.gd                   75     2
-  roboter_fahrzeug_wagen_seiten.gd    74     0
   explore.gd                73     4
+  roboter_robi_seiten.gd    73     0
   pruefstand.gd             72     8
   erkunden_gestalten.gd     69     3
   geschichten.gd            69     0
@@ -70,7 +71,6 @@ Pro Datei (Texte / davon dynamische Stellen):
   seiten_inhalt.gd          63     0
   spielbereich.gd           63     0
   parcours.gd               63    10
-  roboter_robi_seiten.gd    63     0
   erkunden_sachen.gd        62     0
   bergtal_erleben_a.gd      62     0
   erlebniswelt.gd           62     0
@@ -84,6 +84,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   quick.gd                  53     1
   spacemouse_belegung.gd    52     0
   erkunden_tasten.gd        52     0
+  hoehle_labor.gd           51     0
   roboter_ki_gang.gd        51     0
   kit_k6.gd                 51     0
   karte.gd                  49    10
@@ -109,7 +110,6 @@ Pro Datei (Texte / davon dynamische Stellen):
   sicherung.gd              42     1
   pir.gd                    41     0
   statisten.gd              41     7
-  hoehle_labor.gd           41     0
   simint.gd                 41     6
   inventar.gd               41     4
   ps5_bruecke.gd            40     4
@@ -148,7 +148,9 @@ Pro Datei (Texte / davon dynamische Stellen):
   gamemission.gd            29     0
   main_status.gd            28    12
   power.gd                  28    10
+  roboter_fahrzeug_wagen.gd    27     0
   devtool_spieltest.gd      27     0
+  roboter_robi_antrieb.gd    27     0
   inhalte.gd                26    13
   roboter_fahrzeug_modell.gd    26     0
   wetter.gd                 26     0
@@ -194,7 +196,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   kit_figur.gd              17     0
   gameturnier.gd            17     0
   roboter_pro_modell.gd     17     0
-  roboter_fahrzeug_wagen.gd    16     0
+  roboter_robi_kunst.gd     17     0
   servo_typ.gd              16     0
   weitwinkel.gd             16     0
   main_start.gd             16     2
@@ -205,6 +207,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   kit_k8.gd                 15     0
   werkstatt_kopf.gd         15     0
   roboter_robi_labor.gd     15     0
+  roboter_robi_aufstehen.gd    15     0
   abenteuer_blinki.gd       14     0
   erkunden_rand.gd          14     0
   gamewiz_kacheln.gd        14     1
@@ -219,6 +222,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   explore_person.gd         13     0
   gamekihilfe.gd            13     4
   gameturm.gd               13     0
+  roboter_robi_sprung.gd    13     0
   tunnel.gd                 12     2
   bedienleiste.gd           12     0
   figur_kopf.gd             12     0
@@ -234,13 +238,13 @@ Pro Datei (Texte / davon dynamische Stellen):
   smalltv.gd                11     4
   gamenacht.gd              11     0
   recorder.gd               11     2
-  roboter_robi_aufstehen.gd    11     0
+  roboter_fahrzeug_wagen_zelt.gd    11     0
   schnittstelle.gd          10     7
   spiel_karte.gd            10     0
   hund_tricks.gd            10     0
-  roboter_robi_antrieb.gd    10     0
   padroles.gd               10     1
   headpad.gd                10     2
+  roboter_robi_rennen.gd     9     3
   spacemouse_fenster.gd      9     1
   kit_k8_ritz.gd             9     0
   kit_k6_bib.gd              9     0
@@ -255,6 +259,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   maggie_helfer.gd           8     0
   web_moveeye.gd             7     5
   abgleich.gd                7     4
+  roboter_fahrzeug_wagen_aufbau.gd     7     2
   pflanzen_spiel.gd          7     2
   servo.gd                   7     0
   gamen_start.gd             7     0
@@ -283,6 +288,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   erkunden_ruhe.gd           5     0
   padtest.gd                 5     0
   figur.gd                   5     0
+  roboter_robi_zieher.gd     5     0
   wege.gd                    5     0
   bergkarte.gd               4     0
   erkunden_extras.gd         4     0
@@ -305,6 +311,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   hospiz_filme.gd            3     0
   gamen.gd                   3     0
   hund_beissziele.gd         3     0
+  roboter_fahrzeug_wagen_buegel.gd     3     0
   kit_k7_ring.gd             3     0
   mover_folge.gd             3     1
   ui_style.gd                3     0
@@ -314,12 +321,14 @@ Pro Datei (Texte / davon dynamische Stellen):
   roboter_segment_koennen.gd     2     1
   abenteuer_bestenliste.gd     2     0
   web.gd                     2     2
+  roboter_fahrzeug_wagen_licht.gd     2     3
   spiel_anzeigen.gd          2     2
   anim_mensch.gd             2     0
   kit_stand.gd               2     0
   kit_k8_maggie.gd           2     0
   geschichten_anzeigen.gd     2     0
   figur_haltung.gd           2     0
+  hoehle_roboter.gd          2     0
   kidaten.gd                 2     0
   versionen.gd               2     0
   mover_fahrwerk.gd          2     0
@@ -403,7 +412,12 @@ Unsicher:
   'Kamera-Arm': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
   'Licht an der Kamera': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
   'Umdrehen': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
+  'Fahrart': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'Zelt abbauen': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'Zelt aufbauen': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'MoveEye-Mast': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
   'Robi hält sein Gleichgewicht selbst, immer 1 ×': rm: Robi 30.12.2026 (Korrekturlesen)
+  'Nur im Stand: zuerst anhalten.': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
   'Fenster zeigen': rm: Bergkristall-Gameplay 29.11.2026 (Korrekturlesen)
   'PS5-Controller per Bluetooth koppeln, Liste mit Akku, Trennen, Vergessen': rm: Fachwörter (herunterfahren / BIOS / Browser) ohne Vorlage aus MoveEye übersetzt
   'Öffnet den Browser über dem Simulator. Der Simulator hält solange an. Zurück: Leiste oben oder Ctrl+Alt+Z': rm: Fachwörter (herunterfahren / BIOS / Browser) ohne Vorlage aus MoveEye übersetzt
@@ -1659,6 +1673,82 @@ Unsicher:
   'Bei der Patrouille mit der echten Erkennung bewegen sich die Pflanzen immer normal.': rm: Nr. sim-37 (Korrekturlesen)
   '&vo=1': technisch – nicht umhüllen
   'Browser (WebGL 2)': rm automatisch
+  'An der Deichsel ziehen': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'Mitfahren': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'Vom Wagen ziehen lassen': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'Diesen Modus gibt es nicht.': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'Robi kann nur ziehen: zuerst die gehende Figur wählen.': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'Der Wagen wird festgehalten.': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'Der Wagen ist umgekippt: zuerst neu hinstellen.': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'Der Wagen wird gerade umgebaut.': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'Zuerst wieder ankuppeln.': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'Auf dem Deckel liegt Gepäck: zum Mitfahren höchstens 35 kg laden.': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'Mast: Zuerst anhalten.': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'Mast: Der Wagen ist umgekippt.': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'Mast: Hier ist es zu niedrig.': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'Das Zelt ist offen: Zuerst abbauen.': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'Das gibt es am Wagen nicht.': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'Joggen': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'Inlineskates': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'Gehende Figur': rm: Robi 30.12.2026 (Korrekturlesen)
+  'Robi': rm: Robi 30.12.2026 (Korrekturlesen)
+  'Robi geht zur Deichsel': rm: Robi 30.12.2026 (Korrekturlesen)
+  'Robi ist umgefallen': rm: Robi 30.12.2026 (Korrekturlesen)
+  'Robi steht auf': rm: Robi 30.12.2026 (Korrekturlesen)
+  'Robi kommt nicht hoch: «Wieder ankuppeln» stellt ihn neu hin': rm: Robi 30.12.2026 (Korrekturlesen)
+  'An der Deichsel ziehen: die Figur geht voraus, der Wagen hilft und bremst.': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'Mitfahren: vorne klappt ein drittes Rad aus, die Figur sitzt auf dem Deckel und lenkt mit Füssen und Lenker. Bis 25 km/h. Vor engen Kurven bremst der Wagen selbst, bergab lädt er den Akku. Auf den Deckel gehört dann kein Gepäck (höchstens 35 kg, alles in der Wanne).': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'Vom Wagen ziehen lassen: die Figur hält hinten den Zugbügel mit Gas und Lenkung. Lässt sie los, bremst der Wagen sanft bis zum Halt.': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'Umstellen geht nur im Stand. Wird es zu steil, bleibt der Wagen stehen, bevor das vordere Rad abhebt.': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'Zelt: die Klappen gehen nach vorne und hinten auf, vier Stützen tragen die Liegefläche von 200 × 60 cm. Es braucht Platz, höchstens 12° Neigung und die Feststellbremse. Mit offenem Zelt fährt der Wagen nicht.': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'Licht: weiss in Fahrtrichtung, rot hinten, dazu Bremslicht und Blinker. «Automatisch» leuchtet beim Fahren und kurz danach.': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'MoveEye-Mast: derselbe Kopf wie bei Quad und Mover, abnehmbar. Er hebt den Schwerpunkt etwas an. Das Kamerabild erscheint im kleinen Bild der Ansicht.': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'Ohne Mast': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'Niedrig (1,45 m)': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'Hoch (2,10 m)': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'Tempo beim Gehen': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'Tempo beim Joggen': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'Tempo auf Inlineskates': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'Gepäck auf 35 kg': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'Zelt: Zuerst das Gepäck vom Deckel nehmen (höchstens 35 kg, alles in der Wanne).': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'Zelt: Zuerst die Feststellbremse anziehen.': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'Feststellbremse anziehen': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'Zelt, Licht und Mast': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'Wer zieht: die Figur geht immer genau, wie du steuerst. Robi hält sich beim Ziehen selbst im Gleichgewicht, die Deichsel zieht und schiebt wirklich an ihm. Stürzt er oder lässt er los, bremst der Wagen sanft. Er steht auf und geht mit «Wieder ankuppeln» zur Deichsel zurück.': rm: Robi 30.12.2026 (Korrekturlesen)
+  'Mitfahren und Zugbügel: R2 (RT) = Gas, L2 (LT) = Bremse und dann rückwärts, linker Stick = lenken, Steuerkreuz hoch / runter = Tempo. Mit der Tastatur W / S und A / D.': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'Tasten: M (Controller X) = nächste Fahrart, L (B) = Licht, X (Back) = loslassen oder wieder ankuppeln, N (R1 / L1) = am Zugbügel Gehen, Joggen, Inlineskates.': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'Campinglicht': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'Kamerabild vom Mast': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'Kamera neigen': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'Wer zieht': rm: Robi 30.12.2026 (Korrekturlesen)
+  'Robi zieht die Deichsel herauf': rm: Robi 30.12.2026 (Korrekturlesen)
+  'wird umgebaut: %.0f %%': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'umgekippt: «Neu» stellt ihn wieder hin': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  '%.0f von %.0f km/h': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'zu steil, er bleibt stehen': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'zu steil hinunter, er hält an: rückwärts oder anders lenken': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'zu schräg, er hält an: rückwärts oder anders lenken': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'langsam wegen des Hangs': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'bremst vor der Kurve': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'zieht mit %.0f N': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'Das Zelt steht': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'Das Zelt wird aufgebaut: %.0f %%': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'Das Zelt wird abgebaut: %.0f %%': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'Kante: weiter geht es mit dem Wagen nicht': rm: Robi 30.12.2026 (Korrekturlesen)
+  'Stillstand': rm: «fermà» (Korrekturlesen)
+  'Rollt aus': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'Licht und Mast %.0f W': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'Licht und Mast brauchen %.0f W': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'Robi geht mit dem Wagen höchstens %s m/s, rückwärts %s m/s, in engen Kurven, an Rampen und mit viel Zug langsamer. Er zieht höchstens rund %d N. Wird es zu schwer, bleibt er stehen.': rm: Robi 30.12.2026 (Korrekturlesen)
+  'Zelt: Der Wagen ist umgekippt.': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'Zelt: Zuerst anhalten.': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'Zelt: Zuerst absteigen.': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'Zelt: Zuerst auf «An der Deichsel ziehen» umstellen (der Zugbügel ist im Weg).': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'Zelt: Zuerst den Deckel schliessen.': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'Zelt: Der Wagen hängt in der Luft («Festhalten» ist an).': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'Zelt: Hier ist es zu steil (höchstens 12°).': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'Zelt: Der Boden ist zu uneben, die Stützen reichen nicht.': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'Zelt: Hier ist zu wenig Platz (2 m lang, 1,6 m hoch).': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
   'kein Fortschritt': rm: Gang-KI lernen 28.11.2026 (Korrekturlesen)
   'zu schwer': rm: Gang-KI lernen 28.11.2026 (Korrekturlesen)
   'Geländestufe': rm: Gang-KI lernen 28.11.2026 (Korrekturlesen)
@@ -1675,7 +1765,6 @@ Unsicher:
   'Robi (Zweibeiner)': rm: Robi 30.12.2026 (Korrekturlesen)
   'Masse in Metern und Kilogramm. Nach einer Änderung baut das Labor den Roboter neu auf.': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
   'Grösse rund %.1f m · Bein %.2f m · Masse %.0f kg · %d Antriebe': rm: Robi 30.12.2026 (Korrekturlesen)
-  'Stillstand': rm: «fermà» (Korrekturlesen)
   'Zweibeiner – hält sich selbst im Gleichgewicht': rm: Robi 30.12.2026 (Korrekturlesen)
   'Pfeiltasten Blick der Kamera · C Kamera-Arm · L Licht · U umdrehen · J / B Knie vorne / hinten · V Körper verschieben': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
   'Strecken': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
@@ -1730,10 +1819,27 @@ Unsicher:
   'Dreht sich um': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
   'auf dem Rücken': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
   'Hüfte und Knie: %d %% des Dauermoments': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
+  'Rennen': rm: Robi 30.12.2026 (Korrekturlesen)
+  'Hochsprung': rm: Robi 30.12.2026 (Korrekturlesen)
+  'Weitsprung': rm: Robi 30.12.2026 (Korrekturlesen)
+  'Über das Hindernis': rm: Robi 30.12.2026 (Korrekturlesen)
+  'Rolle vorwärts': rm: Robi 30.12.2026 (Korrekturlesen)
+  'Salto': rm: Robi 30.12.2026 (Korrekturlesen)
+  'steht nicht ruhig': rm: Robi 30.12.2026 (Korrekturlesen)
+  'Füsse stehen nicht nebeneinander': rm: Robi 30.12.2026 (Korrekturlesen)
+  'Zuerst muss er ruhig stehen': rm: Robi 30.12.2026 (Korrekturlesen)
+  'Kunststücke gehen nur bei normaler Schwerkraft': rm: Robi 30.12.2026 (Korrekturlesen)
+  'Der Salto geht nur im Power-Mode': rm: Robi 30.12.2026 (Korrekturlesen)
+  'kein Hindernis voraus': rm: Robi 30.12.2026 (Korrekturlesen)
+  'Wand voraus': rm: Robi 30.12.2026 (Korrekturlesen)
+  'zu weit weg, zuerst näher heran': rm: Robi 30.12.2026 (Korrekturlesen)
+  'zu wenig Platz über dem Kopf': rm: Robi 30.12.2026 (Korrekturlesen)
   'Steht auf': rm: Robi 30.12.2026 (Korrekturlesen)
   'Umgefallen, er kommt nicht hoch: «Neu aufstellen» (R)': rm: Robi 30.12.2026 (Korrekturlesen)
   'Umgefallen': rm: Robi 30.12.2026 (Korrekturlesen)
   '«Neu aufstellen» (R)': rm: Robi 30.12.2026 (Korrekturlesen)
+  'Springt': rm: Robi 30.12.2026 (Korrekturlesen)
+  'Springt nicht': rm: Robi 30.12.2026 (Korrekturlesen)
   'Fängt sich ab': rm: Robi 30.12.2026 (Korrekturlesen)
   'dreht sich auf den Bauch': rm: Robi 30.12.2026 (Korrekturlesen)
   'macht die Arme frei': rm: Robi 30.12.2026 (Korrekturlesen)
@@ -1742,9 +1848,13 @@ Unsicher:
   'stützt sich auf': rm: Robi 30.12.2026 (Korrekturlesen)
   'drückt sich zurück': rm: Robi 30.12.2026 (Korrekturlesen)
   'geht in die Hocke': rm: Robi 30.12.2026 (Korrekturlesen)
+  'schiebt sich weg': rm: Robi 30.12.2026 (Korrekturlesen)
+  'drückt sich weg': rm: Robi 30.12.2026 (Korrekturlesen)
+  'dreht sich auf den Rücken': rm: Robi 30.12.2026 (Korrekturlesen)
   'dreht sich zum Hang': rm: Robi 30.12.2026 (Korrekturlesen)
   'schützt sich': rm: Robi 30.12.2026 (Korrekturlesen)
   'kommt nicht hoch': rm: Robi 30.12.2026 (Korrekturlesen)
+  'dreht sich von der Kante weg': rm: Robi 30.12.2026 (Korrekturlesen)
   'richtet sich auf': rm: Robi 30.12.2026 (Korrekturlesen)
   'Hindernis zu hoch (%d cm)': rm: Robi 30.12.2026 (Korrekturlesen)
   'Lücke: kein Platz für den Fuss': rm: Robi 30.12.2026 (Korrekturlesen)
@@ -1752,6 +1862,19 @@ Unsicher:
   'Stufe zu tief (%d cm)': rm: Robi 30.12.2026 (Korrekturlesen)
   'Boden zu steil': rm: Robi 30.12.2026 (Korrekturlesen)
   'Kein Platz für den Fuss': rm: Robi 30.12.2026 (Korrekturlesen)
+  'setzt die Hände auf': rm: Robi 30.12.2026 (Korrekturlesen)
+  'rollt ab': rm: Robi 30.12.2026 (Korrekturlesen)
+  'kommt auf die Füsse': rm: Robi 30.12.2026 (Korrekturlesen)
+  'holt Schwung': rm: Robi 30.12.2026 (Korrekturlesen)
+  'Dieses Kunststück kennt er nicht': rm: Robi 30.12.2026 (Korrekturlesen)
+  'Hier ist der Boden nicht eben genug': rm: Robi 30.12.2026 (Korrekturlesen)
+  'Zu wenig Platz für das Kunststück': rm: Robi 30.12.2026 (Korrekturlesen)
+  'Zu wenig Höhe für den Salto': rm: Robi 30.12.2026 (Korrekturlesen)
+  'springt ab': rm: Robi 30.12.2026 (Korrekturlesen)
+  'dreht sich in der Luft': rm: Robi 30.12.2026 (Korrekturlesen)
+  'streckt sich zum Landen': rm: Robi 30.12.2026 (Korrekturlesen)
+  'federt die Landung ab': rm: Robi 30.12.2026 (Korrekturlesen)
+  'fängt sich in der Hocke': rm: Robi 30.12.2026 (Korrekturlesen)
   'Oberarm': rm: Robi 30.12.2026 (Korrekturlesen)
   'Unterarm': rm: Robi 30.12.2026 (Korrekturlesen)
   'Masse des Rucksacks': rm: Robi 30.12.2026 (Korrekturlesen)
@@ -1759,9 +1882,14 @@ Unsicher:
   'Masse je Hand': rm: Robi 30.12.2026 (Korrekturlesen)
   'Moment Taille': rm: Robi 30.12.2026 (Korrekturlesen)
   'Moment Arme': rm: Robi 30.12.2026 (Korrekturlesen)
+  'läuft an': rm: Robi 30.12.2026 (Korrekturlesen)
+  'Kommt hier nicht in Schwung': rm: Robi 30.12.2026 (Korrekturlesen)
+  'Lücke voraus': rm: Robi 30.12.2026 (Korrekturlesen)
+  'Boden voraus zu uneben zum Rennen': rm: Robi 30.12.2026 (Korrekturlesen)
+  'Boden voraus zu steil zum Rennen': rm: Robi 30.12.2026 (Korrekturlesen)
   'Belegung von Robi: Tastatur und Controller': rm: Robi 30.12.2026 (Korrekturlesen)
   'Der rechte Stick ist der Blick des Kopfs, «Y umkehren» aus den Einstellungen gilt auch hier.': rm: Robi 30.12.2026 (Korrekturlesen)
-  'Pfeiltasten Blick · X winken · U umschauen · B aufstehen': rm: Robi 30.12.2026 (Korrekturlesen)
+  'Pfeiltasten Blick · N gehen / rennen · J Hochsprung · L Weitsprung · O über das Hindernis · C Rolle vorwärts · T Salto · X winken · U umschauen · B aufstehen': rm: Robi 30.12.2026 (Korrekturlesen)
   'Hüfte drehen': rm: Robi 30.12.2026 (Korrekturlesen)
   'Hüfte spreizen': rm: Robi 30.12.2026 (Korrekturlesen)
   'Schulter vor / zurück': rm: Robi 30.12.2026 (Korrekturlesen)
@@ -1781,15 +1909,34 @@ Unsicher:
   'Kopf und Kamera': rm: Robi 30.12.2026 (Korrekturlesen)
   'Die Kamera sitzt im Kopf. Von Hand: rechter Stick oder Pfeiltasten. Beim Laufen schaut er nach einer Weile wieder nach vorne.': rm: Robi 30.12.2026 (Korrekturlesen)
   'Er sucht jeden Tritt selbst. Vor einem Hindernis, das er nicht schafft, bleibt er stehen und sagt warum.': rm: Robi 30.12.2026 (Korrekturlesen)
+  'Rennen: vorwärts, auch in Kurven. Seitwärts und rückwärts geht er. Vor einer Wand, einer Lücke oder unebenem Boden bremst er selbst.': rm: Robi 30.12.2026 (Korrekturlesen)
+  'Springt selbst über Hindernisse': rm: Robi 30.12.2026 (Korrekturlesen)
+  'Bleibt er vor einer Lücke oder einem Balken stehen, springt er von selbst hinüber, wenn er es schafft': rm: Robi 30.12.2026 (Korrekturlesen)
   'Vorwärts; rückwärts und seitwärts geht er langsamer.': rm: Robi 30.12.2026 (Korrekturlesen)
   'Arme, Taille und Kopf gehen jederzeit von Hand. Die Beine braucht er fürs Gleichgewicht: sie folgen nur bei «Festhalten» (F).': rm: Robi 30.12.2026 (Korrekturlesen)
   'Arme': rm: Robi 30.12.2026 (Korrekturlesen)
   'Beine': rm: Robi 30.12.2026 (Korrekturlesen)
   'Zustand: %s': rm: Robi 30.12.2026 (Korrekturlesen)
+  'Rennt': rm: Robi 30.12.2026 (Korrekturlesen)
   'Geht': rm: Robi 30.12.2026 (Korrekturlesen)
   'Im Gleichgewicht': rm: Robi 30.12.2026 (Korrekturlesen)
   'Beine: %d %% der grössten Kraft': rm: Robi 30.12.2026 (Korrekturlesen)
+  'zu hoch (%d cm)': rm: Robi 30.12.2026 (Korrekturlesen)
+  'zu weit: kein Boden zum Landen in Sicht': rm: Robi 30.12.2026 (Korrekturlesen)
+  'zu weit (%d cm)': rm: Robi 30.12.2026 (Korrekturlesen)
+  'Landeplatz zu hoch (%d cm)': rm: Robi 30.12.2026 (Korrekturlesen)
+  'Landeplatz zu tief (%d cm)': rm: Robi 30.12.2026 (Korrekturlesen)
+  'kein Boden am Ziel': rm: Robi 30.12.2026 (Korrekturlesen)
+  'duckt sich': rm: Robi 30.12.2026 (Korrekturlesen)
+  'stösst sich ab': rm: Robi 30.12.2026 (Korrekturlesen)
+  'ist gestürzt': rm: Robi 30.12.2026 (Korrekturlesen)
+  'federt ab': rm: Robi 30.12.2026 (Korrekturlesen)
+  'Er kommt nicht zur Deichsel': rm: Robi 30.12.2026 (Korrekturlesen)
+  'Der Wagen hängt fest oder ist zu schwer': rm: Robi 30.12.2026 (Korrekturlesen)
   'kommt nicht weiter': rm: Roboter-Labor 30.12.2026 (Korrekturlesen)
+  'Nächste Fahrart': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'Licht aus / automatisch / ein': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
+  'Loslassen / wieder ankuppeln': rm: Wanderwagen 31.12.2026 (Korrekturlesen)
   'Belegung des Vierbeiners Pro: Tastatur und Controller': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
   'Der rechte Stick ist der Blick der Kamera, «Y umkehren» aus den Einstellungen gilt auch hier. Beim Körper verschieben: vor / zurück / seitwärts verschieben, drehen = gieren, höher / tiefer = heben / senken.': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
   'Robi hält sich selbst im Gleichgewicht: kein Körper verschieben': rm: Robi 30.12.2026 (Korrekturlesen)
@@ -2104,6 +2251,11 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   mehr.gd:691  'frei %s von %s · '
   mehr.gd:692  ' (zuletzt %s)'
   mehr.gd:692  'nicht verbunden'
+  roboter_fahrzeug_wagen_aufbau.gd:96  'an'
+  roboter_fahrzeug_wagen_aufbau.gd:96  'ein'
+  roboter_robi_rennen.gd:111  'an'
+  roboter_robi_rennen.gd:198  'aus'
+  roboter_robi_rennen.gd:206  'aus'
   schnittstelle.gd:69  'Schnittstelle: '
   schnittstelle.gd:113  ' · Schutz '
   schnittstelle.gd:113  'an'
@@ -2157,17 +2309,17 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   kit_k4.gd:412  'aus'
   kit_k4.gd:413  'aus'
   licht.gd:42  'aus'
-  main.gd:308  'heute'
-  main.gd:851  ' (Port %d)'
-  main.gd:1856  '  %.0f Mbit/s'
-  main.gd:2569  ' (von MoveEye)'
-  main.gd:2598  'Der Simulator ist belegt: '
-  main.gd:3503  'aus'
-  main.gd:3503  'ein'
-  main.gd:3580  'Sabotage-Test: '
-  main.gd:3580  'aus'
-  main.gd:3634  ' · letzter Vergleich: %d fehlt, %d neu, %d verändert'
-  main.gd:3637  '\n🚨 Bewacht und weg: '
+  main.gd:310  'heute'
+  main.gd:856  ' (Port %d)'
+  main.gd:1881  '  %.0f Mbit/s'
+  main.gd:2595  ' (von MoveEye)'
+  main.gd:2624  'Der Simulator ist belegt: '
+  main.gd:3529  'aus'
+  main.gd:3529  'ein'
+  main.gd:3606  'Sabotage-Test: '
+  main.gd:3606  'aus'
+  main.gd:3660  ' · letzter Vergleich: %d fehlt, %d neu, %d verändert'
+  main.gd:3663  '\n🚨 Bewacht und weg: '
   main_status.gd:14  'Echt-Abgleich: '
   main_status.gd:24  'Trainingspaket: '
   main_status.gd:33  ' · %d offen · %.1f MB'
@@ -2206,6 +2358,13 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   pflanzen_spiel.gd:14  'Aus'
   pflanzen_spiel.gd:14  'aus'
   quick.gd:229  'aus'
+  roboter_fahrzeug_wagen_licht.gd:11  'aus'
+  roboter_fahrzeug_wagen_licht.gd:11  'ein'
+  roboter_fahrzeug_wagen_licht.gd:26  'aus'
+  roboter_fahrzeug_wagen_seiten.gd:31  'Aus'
+  roboter_fahrzeug_wagen_seiten.gd:31  'Ein'
+  roboter_fahrzeug_wagen_seiten.gd:31  'aus'
+  roboter_fahrzeug_wagen_seiten.gd:31  'ein'
   spiel_anzeigen.gd:13  'aus'
   spiel_anzeigen.gd:13  'immer'
   statisten.gd:38  'aus'
@@ -2225,8 +2384,8 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   bergtal.gd:269  'Aussicht: '
   bergtal.gd:278  'Schlafplatz: '
   bergtal.gd:280  'Aussicht: '
-  bergtal.gd:2766  'Schlafplatz: '
-  bergtal.gd:2768  'Aussicht: '
+  bergtal.gd:2767  'Schlafplatz: '
+  bergtal.gd:2769  'Aussicht: '
   diagnose.gd:33  ' · virtuelle Maschine'
   diagnose.gd:35  ' · Fenster klein / versteckt'
   diagnose.gd:73  ' · Ersatz-Port, 8765 war besetzt'
@@ -2253,8 +2412,8 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   dataset.gd:54  'Spiel: '
   dataset.gd:319  ' · Vielfalt hoch'
   dataset.gd:434  ' · alte KI-Daten gelöscht: %d (%.0f MB)'
-  device.gd:95  ' (Port belegt!)'
-  device.gd:315  ' · Gerät 2'
+  device.gd:97  ' (Port belegt!)'
+  device.gd:317  ' · Gerät 2'
   devtool_notizen.gd:220  'Notizen aus dem MoveEye-Simulator (Entwickler → Notizen an Claude)\n%d Notizen, davon %d offen. Version %s.\n\n'
   erkunden_figur.gd:23  'Ohne'
   erkunden_figur.gd:26  'Ohne'

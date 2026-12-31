@@ -163,6 +163,8 @@ func build_legacy(id: String, extras := true) -> void:
 			_camping()
 			if Schoen.an_platz(m):
 				preload("res://scripts/camping_umgebung.gd").bauen(self)          # Berge, Boden, kurzes Gras (22.12.2026)
+	if id in ["camping", "stellplatz", "wald"]:
+		preload("res://scripts/maschinen_orte.gd").stelle(m, root, id, func(x: float, z: float) -> Vector3: return Vector3(x, 0, z))     # Nr. sim-74
 	if extras and EXTRA_HIDE.has(id):                             # more places to hide (3D-3.13)
 		var e: Array = EXTRA_HIDE[id]
 		hide_props(int(e[0]), float(e[1]), float(e[2]), e[3])

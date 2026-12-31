@@ -4,7 +4,7 @@ extends Node3D
 ## day and night, weather, lights, visitors, sensors, the window on the PC and the connection (net.gd).
 
 const Laden = preload("res://scripts/laden.gd")       # der Herzschlag beim Laden (Nr. sim-59)
-const VERSION := "3.156.0"
+const VERSION := "3.157.0"
 const Versionen = preload("res://scripts/versionen.gd")   # Versionierung 3.0.0: from 3.0.0 VERSION = "X.Y.Z" like MoveEye (see there)
 const Stimme = preload("res://scripts/abenteuer_stimme.gd")   # 3.23: the one switch «Stimme» (an | aus | untertitel)
 const TestrunS := preload("res://scripts/testrun.gd")    # 3D-3.90: plan names and times for the card «Testen»
@@ -41,6 +41,7 @@ var Game = preload("res://scripts/game.gd")
 var GrafikHoch = preload("res://scripts/grafik_hoch.gd")   # F1 «Grafikstufe Hoch» (Forward+: GI, Nebel, Spiegelungen, Oberflächen)
 var hoch                              # grafik_hoch.gd (null until _ready)
 var natur                             # grafik_natur.gd: Wasser und Himmel (echte Wolken, Morgen-/Abendrot, Dunst; nicht Lite)
+var himmel                            # himmel.gd: neuer Himmel nur im Fenster
 var TestRun = preload("res://scripts/testrun.gd")
 var Life = preload("res://scripts/life.gd")
 var stories                           # events.gd: break-in, barbecue, coming home ... (3D-3.40)
@@ -278,6 +279,7 @@ const MAST_MAX := 4.0
 const MAST_MIN_6RAD := 0.5             # 20.12.2026 (Besitzer): mit 6 Rädern geht die Stange nur bis 0,5 m (der Kopf steckt sonst im Rumpf)
 var mast_h := HEAD_H                  # 3D-3.57: length of the pole with the camera head (m), adjustable (Mover, Erkunden)
 var mast_pole: MeshInstance3D
+var dreibein: Node3D = null           # dreibein.gd: ohne Mover steht der Kopf auf einem Dreibein
 var mover_on := false                 # «Mover simulieren»: a tracked vehicle under MoveEye, driven by its second stick
 var mover_max := 0.8                  # top speed (m/s) when MoveEye drives (setting «Höchstgeschwindigkeit des Movers»)
 var ex_speed := 1.8                   # 13.11.2026: top speed while exploring (explore.gd SPEEDS 1.8 … 10 m/s), kept between sessions
@@ -548,6 +550,9 @@ func _ready() -> void:
 	natur = preload("res://scripts/grafik_natur.gd").new()
 	natur.main = self
 	add_child(natur)
+	himmel = preload("res://scripts/himmel.gd").new()
+	himmel.main = self
+	add_child(himmel)
 	if hoch.stufe in ["hoch", "ultra"]:        # the file of grafik_hoch.gd decides (it falls back to Normal if Vulkan failed)
 		grafik_mode = hoch.stufe
 	elif grafik_mode in ["hoch", "ultra"]:
@@ -1753,10 +1758,18 @@ func _build_head() -> void:
 	head_pitch.add_child(hmi)
 	head_box = hmi
 	var pole := MeshInstance3D.new()
-	pole.mesh = box(0.06, 1.0, 0.06)
-	pole.material_override = mat(Color(0.2, 0.2, 0.2))
-	head.add_child(pole)
+	var rohr := CylinderMesh.new()                       # Nr. sim-72: rund, steht im rig (nur der Kopf dreht)
+	rohr.top_radius = 0.024
+	rohr.bottom_radius = 0.027
+	rohr.height = 1.0
+	rohr.radial_segments = 16
+	rohr.rings = 1
+	pole.mesh = rohr
+	pole.material_override = mat(Color(0.56, 0.58, 0.61))
+	pole.layers = 256                                    # (wie das eigene Gehäuse: die eigene Kopfkamera sieht es nicht)
+	rig.add_child(pole)
 	mast_pole = pole
+	dreibein = preload("res://scripts/dreibein.gd").bauen(self, rig, 256)
 	set_mast(mast_h)
 
 
@@ -1765,10 +1778,22 @@ func set_mast(h: float) -> void:
 	mast_h = clampf(h, mast_min(), MAST_MAX)
 	if head != null:
 		head.position.y = mast_h
-	if mast_pole != null:
-		var pl := maxf(0.01, mast_h - mast_foot)
-		mast_pole.scale = Vector3(1, pl, 1)
-		mast_pole.position = Vector3(0, -pl / 2.0, 0)
+	stange(0.0)
+
+
+func stange(ab: float) -> void:
+	"""Nr. sim-72: was den Kopf trägt, bis ab m unter seine Mitte (gehaeuse.gd drop): auf dem Mover eine Stange, sonst das Dreibein"""
+	if mast_pole == null:
+		return
+	var auf_mover: bool = chassis != null and chassis.is_visible_in_tree()
+	var pl := maxf(0.01, mast_h - ab - mast_foot)
+	mast_pole.scale = Vector3(1, pl, 1)
+	mast_pole.position = Vector3(0, mast_foot + pl / 2.0, 0)
+	mast_pole.visible = auf_mover
+	if dreibein != null:
+		dreibein.visible = not auf_mover
+		if not auf_mover:
+			dreibein.setze(mast_h - ab)
 
 
 func mast_min() -> float:
@@ -1915,6 +1940,7 @@ func set_mover(on: bool) -> void:
 		chassis.visible = on
 	if not on and rig != null:
 		mover_home()
+	set_mast(mast_h)                                     # Stange oder Dreibein (Nr. sim-72)
 
 
 func set_fahrwerk(v: String) -> void:

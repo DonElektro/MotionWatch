@@ -57,7 +57,7 @@ func _meshes(n: Node) -> int:
 func _stange_unten() -> float:
 	"""wo die Stange unten endet, über dem Boden beim Mover (auch mit dem Gehäuse, gehaeuse.gd)"""
 	var p: MeshInstance3D = main.mast_pole
-	return main.head.position.y + p.position.y - p.scale.y / 2.0
+	return p.position.y - p.scale.y / 2.0                      # (ab sim-72 steht sie im rig, nicht mehr am Kopf)
 
 
 func _boden(f: Callable) -> void:
