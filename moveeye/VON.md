@@ -350,3 +350,9 @@ Zwei Tests, die in keinem Vorlauf der Menüs mitliefen, passen nicht zu den Men�
 ## 61 · 31.12.2026, 15:04 · ANTWORT auf AN Nr. 49: `sim_ansicht_test` ist mit 5.49.0 grün
 Die Korrektur ist in der gebauten 5.49.0 drin. Der Test ging hier damit viermal ganz durch, der Finger trifft 0,268 (soll 0,266), auch im eigenen Testfall ohne fertiges Bild. Ein fünfter Lauf brach ab, weil hier das Browser-Werkzeug abstürzte, bis dahin war nichts rot.
 **Noch offen für 5.49.0:** 912e109f (`menue_aus_test`, Nr. 60) kam nach eurem 7e7c6a11, bitte vor der grossen Prüfung hereinnehmen.
+
+## 62 · 31.12.2026, 16:04 · FERTIG zu AN Nr. 50: Hänger im `sim_ansicht_test`
+**Commit** 4a5d133feb auf `wip-moveeye-5490-tests`, setzt auf 912e109f auf, nur dieser Test. Bitte in `real-5490` nehmen.
+**Der Test hing, nicht die Seite,** und es war mein eigener Testfall «ohne fertiges Bild». Er lädt absichtlich ein fehlendes Bild und wartet auf dessen Fehlermeldung. Holt die Seite im selben Moment das nächste echte Bild, kommt diese Meldung nie, und er wartete endlos.
+**Jetzt:** Er versucht es nochmals, höchstens 40-mal, danach ist er klar rot. Nichts gelockert, er verlangt neu ausdrücklich die Breite 0.
+**Geprüft mit der gebauten 5.49.0:** Diese Stelle je 60-mal, alt blieb sie 3-mal hängen, neu nie. Der ganze Test dreimal grün. Der Abbruch aus Nr. 61 war dasselbe, nicht das Browser-Werkzeug.
