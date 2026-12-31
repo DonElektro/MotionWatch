@@ -26,6 +26,7 @@ const WANDERER = preload("res://scripts/roboter_fahrzeug_wanderer.gd")
 const ROBI_ZIEHER = preload("res://scripts/roboter_robi_zieher.gd")   # Robi an der Deichsel (Nr. robi-6)
 
 const FAHREN = preload("res://scripts/roboter_fahrzeug_wagen_fahren.gd")
+const AUFBAU = preload("res://scripts/roboter_fahrzeug_wagen_aufbau.gd")   # Zelt, Licht, Mast
 
 const MODI := [["ziehen", "An der Deichsel ziehen"], ["mitfahren", "Mitfahren"], ["buegel", "Vom Wagen ziehen lassen"]]
 const TEMPO_GRENZE := [3.0, 25.0]       # km/h (Mitfahren)
@@ -151,6 +152,7 @@ var _deichsel_bild: Array = []         # [aussen, innen]: gleiten beim Umbau unt
 var _deichsel_form: CollisionShape3D = null
 var _gepaeck: Array = []               # Säcke in der Wanne
 var _weg_bild := 0.0
+var aufbau = AUFBAU.new(self)          # Zelt, Licht, Mast; ab Werk eingepackt und aus (setze(), info(), grund(), fahrbereit())
 
 
 func setze_art(_a: String) -> void:
@@ -204,6 +206,8 @@ func modus_frei(name: String) -> String:
 		return "Der Wagen ist umgekippt: zuerst neu hinstellen."
 	if fahrt != null and fahrt.umbau() or wird_angehoben():
 		return "Der Wagen wird gerade umgebaut."
+	if aufbau != null and not aufbau.fahrbereit():
+		return aufbau.grund()
 	if absf(tempo) > 0.15 or absf(fig_v) > 0.15:
 		return "Nur im Stand: zuerst anhalten."
 	if not angekuppelt:
@@ -279,7 +283,11 @@ func _fahrt_weg() -> void:
 func build(at: Transform3D, angles := {}) -> void:
 	if fahrt != null and robi_erlaubt and float(p["zieher"]) >= 0.5:
 		fahrt = null                                       # (Robi only pulls)
+	if aufbau != null:
+		aufbau.vor_bau()
 	super.build(at, angles)
+	if aufbau != null:
+		aufbau.gebaut(_bild_n)
 
 
 # ---- Form ------------------------------------------------------------------------------------------------------------------
@@ -373,6 +381,8 @@ func masse_teile() -> Array:
 		out.append([float(bp["masse_rad"]), Vector3(ax, y_rad_ruhe(), s * float(bp["spur"]) * 0.5), Vector3(r() * 1.4, r() * 1.4, REIFEN_B)])
 	if fahrt != null:
 		fahrt.massen(out)
+	if aufbau != null:
+		out.append_array(aufbau.masse_teile())
 	return out
 
 
@@ -476,6 +486,8 @@ func start_anpassen(ort: String, xf: Transform3D) -> Transform3D:
 
 
 func place(snap_cmd := true) -> void:
+	if aufbau != null and chassis != null:
+		aufbau.hingestellt()
 	if fahrt != null and chassis != null:
 		fahrt.fertig()
 		if fahrt.ziel == "ziehen":
@@ -557,7 +569,7 @@ func loslassen() -> void:
 
 func ankuppeln() -> void:
 	"""die Figur geht zur Deichsel und hebt sie an"""
-	if angekuppelt or chassis == null or gekippt:
+	if angekuppelt or chassis == null or gekippt or (aufbau != null and not aufbau.fahrbereit()):
 		return
 	if fahrt != null:
 		fahrt.ankuppeln()
@@ -580,7 +592,7 @@ func wird_angehoben() -> bool:
 
 
 func set_feststell(on: bool) -> void:
-	feststell = on
+	feststell = on or (aufbau != null and not aufbau.fahrbereit())      # (with the tent up the brake stays on)
 
 
 func deckel_frei() -> bool:
@@ -589,7 +601,7 @@ func deckel_frei() -> bool:
 
 
 func set_deckel(on: bool) -> void:
-	deckel_offen = on and deckel_frei()
+	deckel_offen = on and deckel_frei() and (aufbau == null or aufbau.fahrbereit())
 	if _deckel != null and is_instance_valid(_deckel):
 		_deckel.rotation.x = -deg_to_rad(100.0) if deckel_offen else 0.0
 
@@ -612,6 +624,8 @@ func _rechnen(dt: float) -> void:
 		return
 	if gekippt and angekuppelt:
 		loslassen()                                    # overturned: the hiker cannot hold it - like a fall
+	if aufbau != null:
+		aufbau.schritt(dt)
 	if fahrt != null:
 		fahrt.schritt(dt)
 		super._rechnen(dt)
@@ -856,7 +870,7 @@ func _strom(dt: float) -> void:
 		scheibenkraft += float(w["T_scheibe"]) / r()
 		p_el += motor_leistung(tm, om)
 		w["spin"] = wrapf(float(w["spin"]) + om * dt, -PI, PI)
-	p_akku = akku_leistung(p_el)
+	p_akku = akku_leistung(p_el) + (aufbau.watt() if aufbau != null else 0.0)
 	if soc <= 0.0 and p_akku > 0.0:
 		p_akku = 0.0                                   # empty: everything is off
 	if soc >= 100.0 and p_akku < 0.0:
@@ -918,6 +932,8 @@ func hochrechnung(hm := 1000.0, steigung := PROGNOSE_STEIGUNG, boden := PROGNOSE
 func _kippen(c_w: Vector3, g: Vector3) -> void:
 	"""Der Wagen steht auf zwei Rädern und an der Kupplung (losgelassen: auf dem Bug). Er kippt über die Linie Rad - Kupplung; die
 	Kugel hält ihn dabei nicht. Winkel = so viel darf sich die Schwerkraft (minus Beschleunigung) noch drehen."""
+	if aufbau != null and aufbau.kippen(c_w):
+		return
 	var xf := _xf()
 	var rad := []
 	for w in raeder:
@@ -1197,4 +1213,6 @@ func info_fz() -> Dictionary:
 	if zieher != null:
 		d["robi"] = zieher.info()
 	d["modus"] = modus_info()
+	if aufbau != null:
+		d["aufbau"] = aufbau.info()
 	return d
