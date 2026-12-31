@@ -227,7 +227,67 @@ func _capture(i: int) -> void:
 	main.capturing = false
 
 
+# ---- Nr. sim-75, Punkt 12: up to 25 pictures per second for MoveEye (/view.jpg?fps=), packed beside the main thread -----------
+const VIEW_FPS_MAX := 25.0
+const WEBP_BIS := 10.0                # quicker than this: JPEG, WebP takes about seven times as long to pack (measured 31.12.2026: 1280 wide 133 against 18 ms)
+var _fps_want := 0.0                  # the most a page asked for with fps= …
+var _fps_t := -100.0                  # … and when
+var _pack_id := -1                    # WorkerThreadPool task that packs a picture
+var _pack := {}                       # its job and result
+
+
+func view_fps_max() -> float:
+	"""info.view.fps: the most pictures per second this simulator draws for MoveEye"""
+	return Quality.VIEW_FPS if Quality.lite() else VIEW_FPS_MAX
+
+
+func view_fps_now() -> float:
+	"""pictures per second right now: what is asked for with fps= as long as somebody asks, else as before (main.view_fps)"""
+	var f: float = _fps_want if main.now() - _fps_t < 2.0 else float(main.view_fps)
+	return clampf(f, 1.0, view_fps_max())
+
+
+func als_webp() -> bool:
+	"""3D-3.58: WebP - the same sharpness with about a third less data; not for a stream and not while a page asks for many pictures"""
+	return main.view_webp and main.now() - main.view_mjpg_t > 3.0 and view_fps_now() <= WEBP_BIS
+
+
+static func naechster_takt(vorher: float, t: float, takt: float) -> float:
+	"""the time that counts as «last picture»: keeps the beat although the window draws in steps of its own (25 at 60 per second would become 20)"""
+	return maxf(vorher + takt, t - takt)
+
+
+static func _pack_run(d: Dictionary) -> void:
+	"""make it smaller and pack it (runs in the WorkerThreadPool: only its own picture, nothing of the scene)"""
+	var img: Image = d["img"]
+	if img.get_width() > int(d["w"]):
+		img.resize(int(d["w"]), int(img.get_height() * float(d["w"]) / img.get_width()), Image.INTERPOLATE_BILINEAR)
+	d["out"] = img.save_webp_to_buffer(true, d["q"]) if d["webp"] else img.save_jpg_to_buffer(d["q"])
+
+
+func _pack_fetch() -> bool:
+	"""true = free for the next picture; a finished one goes to MoveEye"""
+	if _pack_id < 0:
+		return true
+	if not WorkerThreadPool.is_task_completed(_pack_id):
+		return false
+	WorkerThreadPool.wait_for_task_completion(_pack_id)
+	_pack_id = -1
+	var out: PackedByteArray = _pack.get("out", PackedByteArray())
+	if not out.is_empty():
+		main.view_jpg = out
+		main.view_mime = "image/webp" if _pack["webp"] else "image/jpeg"
+		main.view_no += 1
+	_pack = {}
+	return true
+
+
 func view_request(q: Dictionary) -> void:
+	if q.has("fps") and str(q["fps"]).is_valid_float():
+		var f := clampf(float(q["fps"]), 1.0, VIEW_FPS_MAX)
+		if f >= _fps_want or main.now() - _fps_t > 1.0:    # two pages at once: the quicker one counts
+			_fps_want = f
+			_fps_t = main.now()
 	if q.has("w") and str(q["w"]).is_valid_int():
 		main.view_w = clampi(int(q["w"]), 320, 2560)
 	if q.has("q") and str(q["q"]).is_valid_float():
@@ -273,9 +333,11 @@ func _view_capture() -> void:
 	if main.remote_vp != null and t - _adopt_t > 1.0:
 		_adopt_t = t
 		_remote_adopt()                                   # 3.51.x: layers made since (a story card …) also into the picture
-	if t - main.view_want_t > 3.0 or t - main._view_t < 1.0 / max(1.0, minf(main.view_fps, Quality.VIEW_FPS) if Quality.lite() else main.view_fps):
+	var frei := _pack_fetch()
+	var takt := 1.0 / view_fps_now()
+	if not frei or t - main.view_want_t > 3.0 or t - main._view_t < takt:
 		return
-	main._view_t = t
+	main._view_t = naechster_takt(main._view_t, t, takt)
 	var img = (main.remote_vp.get_texture() if main.remote_vp != null else main.get_viewport().get_texture()).get_image()
 	if img == null or img.is_empty():
 		return
@@ -290,15 +352,8 @@ func _view_capture() -> void:
 	if rr.size.x < 16 or rr.size.y < 16:
 		return
 	var sub = img.get_region(rr)
-	if sub.get_width() > main.view_w:
-		sub.resize(main.view_w, int(sub.get_height() * float(main.view_w) / sub.get_width()), Image.INTERPOLATE_BILINEAR)
-	if main.view_webp and t - main.view_mjpg_t > 3.0:            # 3D-3.58: WebP - the same sharpness with about a third less data
-		main.view_jpg = sub.save_webp_to_buffer(true, main.view_q)
-		main.view_mime = "image/webp"
-	else:
-		main.view_jpg = sub.save_jpg_to_buffer(main.view_q)
-		main.view_mime = "image/jpeg"
-	main.view_no += 1
+	_pack = {"img": sub, "w": main.view_w, "q": main.view_q, "webp": als_webp()}
+	_pack_id = WorkerThreadPool.add_task(_pack_run.bind(_pack), false, "view for MoveEye")
 
 
 func view_input(evs: Array) -> int:

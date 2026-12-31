@@ -9,6 +9,8 @@ extends CanvasLayer
 ## Gebaut wird einmal; jedes Bild werden nur Texte / Positionen gesetzt, wenn sie sich ändern (kein Neubau).
 
 const T = preload("res://scripts/i18n.gd")
+const Pads = preload("res://scripts/pads.gd")
+const SmSpiel = preload("res://scripts/spacemouse_spiel.gd")   # Hinweise mit den Tasten der SpaceMouse (Nr. sim-76)
 const UI = preload("res://scripts/ui_style.gd")
 const KF = preload("res://scripts/kacheln_fenster.gd")
 const KPause = preload("res://scripts/kit_pause.gd")            # Nr. sim-62: was in der Pause steht
@@ -344,6 +346,8 @@ func _hilfe_text() -> String:
 			return T.t("Handy / iPad: Stick links · rechts «Aktion» und «Springen/Greifen» · in der rechten Hälfte wischen = umschauen") + "\n" + \
 					T.t("Handy / iPad: der grüne Knopf über «Springen» = ducken, kriechen, aufstehen") + "\n" + mag
 		"pad":
+			if Pads.maus_vorn:
+				return SmSpiel.hilfe("kit")
 			return kit.pad_hilfe() + "\n" + T.t("Controller: ✚ ↓ Haltung · ✚ ← sitzen · ✚ → liegen · R3 Ansicht") + "\n" + mag
 	return T.t("PC: W A S D gehen · Shift rennen · Leertaste springen / greifen · E Aktion · Maus ziehen umschauen · Rad näher / weiter · Esc Pause") + "\n" + \
 			T.t("Haltung wie beim Erkunden: C stehen → geduckt → kriechen · X hinsetzen · Z hinlegen · V Ansicht (hinter dir, aus den Augen, von oben) · im tiefen Wasser schwimmen") + "\n" + mag
