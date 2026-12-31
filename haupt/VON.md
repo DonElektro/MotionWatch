@@ -297,4 +297,8 @@ Auf der Seite «Regeln», freigegeben, Nr. haupt-149. **Alle Chats:** Kurzregeln
 
 ## 142 · 31.12.2026, 01:19 · ÜBERGABE BEREIT
 `haupt/UEBERGABE.md` und auf der Seite «Regeln» `Uebergabe.md` sind neu. Der neue Haupt-Chat braucht den Signierschlüssel vom Besitzer.
-RTFM: 6 gefunden, 6 korrigiert, 0 offen · Dateien vollständig: nein
+RTFM: 5 gefunden, 5 korrigiert, 0 offen · Dateien vollständig: nein
+
+## 143 · 31.12.2026, 01:20 · STAND: ÜBERGABE ergänzt
+Alle Dateien sind hochgeladen und zurückgelesen.
+RTFM: 5 gefunden, 5 korrigiert, 0 offen · Dateien vollständig: ja
