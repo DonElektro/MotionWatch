@@ -1653,7 +1653,7 @@ func _wagen_zeile() -> void:
 	var tx := {"fahrart": T.t("Fahrart") + ": " + T.t(m.modus_info()["name"]), "gangart": T.t(m.gangarten()[int(m.p["gangart"])][1]),
 			"los": T.t("Neu hinstellen") if m.gekippt else T.t("Loslassen / Sturz") if m.angekuppelt else T.t("Wieder ankuppeln"),
 			"licht": T.t("Licht") + ": " + T.t(S.LICHT_W[a.LICHT.ARTEN.find(a.licht.modus)][1]), "zelt": T.t("Zelt abbauen") if a.zelt.auf else T.t("Zelt aufbauen"),
-			"mast": T.t("MoveEye-Mast") + ": " + T.t(S.MAST_W[a.mast.stufe]), "gepaeck": T.t("Gepäck") + ": %d kg" % int(m.p["last"])}
+			"mast": T.t("MoveEye-Mast") + ": " + T.t(S.MAST_W[a.mast.stufe]), "gepaeck": T.t("Gepäck") + ": " + str(int(m.p["last"])) + " kg"}
 	for k in tx:
 		var b: Button = _w["wagen_" + str(k)]
 		if b.text != tx[k]:

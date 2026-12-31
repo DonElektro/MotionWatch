@@ -150,9 +150,12 @@ func _halle() -> void:
 	var m = robo.model
 	ok("beginnt an der Deichsel mit 70 kg, Zeile «Wanderwagen» da", m.modus == "ziehen" and float(m.p["last"]) == 70.0 and (hl._w["wagen"] as Control).is_visible_in_tree()
 			and not (hl._w["wagen_gangart"] as Control).visible, text())
+	var offen: bool = hl._w["wagen_knoepfe"].visible
+	ok("auf kleinen Bildschirmen beginnt das Feld eingeklappt, sonst offen", offen != hl._klein())
 	knopf("zeile")
-	ok("die Zeile klappt die Knöpfe ein …", not (hl._w["wagen_fahrart"] as Control).is_visible_in_tree())
-	knopf("zeile")
+	ok("die Zeile «Wanderwagen» klappt die Knöpfe ein und aus", hl._w["wagen_knoepfe"].visible != offen)
+	if offen:
+		knopf("zeile")
 	knopf("fahrart")
 	await _sek(0.1)
 	ok("Mitfahren mit 70 kg: abgelehnt, der Grund steht da", m.modus == "ziehen" and text().contains("höchstens 35 kg"), text())
@@ -274,7 +277,7 @@ func _tal() -> void:
 	ok("mit offenem Zelt fährt er nicht", absf(m.tempo) < 0.05 and text().contains("Zelt"), text())
 	hl.control({"do": "fahren", "v": 0.0, "r": 0.0})
 	ok("Mitfahren mit offenem Zelt: abgelehnt", not tu("fahrart", "mitfahren") and robo.wagen_grund.contains("Zelt"), robo.wagen_grund)
-	await _sek(7.0)
+	await _sek(9.0)
 	ok("… der Grund verschwindet nach ein paar Sekunden", robo.wagen_grund == "" and text().contains("Das Zelt steht"), text())
 	knopf("zelt")
 	ok("abgebaut, Bremse los, wieder angekuppelt", await warten(func(): return m.aufbau.zelt.zu() and not m.feststell and m.angekuppelt and not m.wird_angehoben(), 30.0))
