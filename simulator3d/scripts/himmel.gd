@@ -76,7 +76,7 @@ func _process(dt: float) -> void:
 	_t -= dt
 	if _t <= 0.0:
 		_t = 0.25
-		var a := an()
+		var a: bool = an() and main.sky_mat.get_shader_parameter("top_color") != null      # (erst nach dem ersten main._update_sky)
 		if a != _an:
 			_an = a
 			if not a:
