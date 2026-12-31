@@ -120,6 +120,32 @@ def vermittlung_pruefen(ns):
     ok(port("/spurlosfern/../api/state")[0] == 404, "Spiele-Port: keine anderen MoveEye-Adressen")
 
 
+def tippe(pg, k):
+    """einen Knopf antippen. Verschwindet er dazwischen, weil der Zug eines anderen Geräts ankam, ist das kein Fehler (31.12.2026: rot
+    nach 10 s Warten auf einen Knopf, den es nicht mehr gab); ist er noch da und lässt sich nicht antippen, schon"""
+    text = k.inner_text() if k.count() else ""
+    try:
+        k.tap(timeout=2000); return True
+    except Exception:
+        if k.count() and k.inner_text(timeout=1000) == text and text:
+            k.tap()                                          # still there: must work (10 s, otherwise red)
+            return True
+        return False
+
+
+def ruhig(pg, was, bitte=1.2, laengstens=20):
+    """warten, bis unterwegs nichts mehr ankommt: der Stand bleibt so lange gleich -> er"""
+    alt, seit, ende = None, time.time(), time.time() + laengstens
+    while time.time() < ende:
+        x = pg.evaluate(was)
+        if x != alt:
+            alt, seit = x, time.time()
+        elif time.time() - seit >= bitte:
+            break
+        pg.wait_for_timeout(100)
+    return alt
+
+
 def zug(pg, rnd):
     """ein Schritt auf einem Handy, nur mit Antippen; True, wenn etwas getan wurde"""
     t = pg.inner_text("#frage")
@@ -133,11 +159,11 @@ def zug(pg, rnd):
             return True
         k = pg.locator("#kn button")
         if k.count():
-            k.first.tap(); return True
+            return tippe(pg, k.first)
         return False
     k = pg.locator("#kn button"); n = k.count()
     if n:
-        k.nth(0 if n == 1 or rnd.random() < .65 else 1).tap(); return True
+        return tippe(pg, k.nth(0 if n == 1 or rnd.random() < .65 else 1))
     return False
 
 
@@ -156,7 +182,8 @@ def partie(handys, monitor, gross, rnd, neu_laden):
 
     def laden():
         for pg in (handys[1], a):
-            pg.bring_to_front(); vor = a.evaluate("[SP.S.r, SP.S.via.length].join()"); pg.reload(); pg.tap("#weiter"); pg.wait_for_function("SP.P && SP.P.ph !== 'lobby'", timeout=15000)
+            # zuerst in Ruhe: Der letzte Zug eines Jägers kann noch unterwegs sein, dann beginnt während des Neuladens zu Recht die nächste Runde
+            ruhig(a, "JSON.stringify([SP.P, SP.S])"); pg.bring_to_front(); vor = a.evaluate("[SP.S.r, SP.S.via.length].join()"); pg.reload(); pg.tap("#weiter"); pg.wait_for_function("SP.P && SP.P.ph !== 'lobby'", timeout=15000)
             ok(a.evaluate("[SP.S.r, SP.S.via.length].join()") == vor, f"mitten im Spiel neu geladen: weiter mit Runde und Zügen {vor}")
     if neu_laden:                                        # immer nach dem ersten Zug des Agenten: Da läuft jede Partie noch, auch die kürzeste
         erster_zug(a, rnd, lambda: a.evaluate("SP.S.ph")); laden()
@@ -186,7 +213,7 @@ def monitor_partie(m, h, rnd, neu_laden):
 
     def laden():
         for pg in (h[0], m, h[1]):
-            pg.bring_to_front(); vor = pg.evaluate("SP.S && SP.hier(SP.S)"); pg.reload(); pg.tap("#weiter")
+            ruhig(m, "JSON.stringify([SP.P, SP.S])"); pg.bring_to_front(); vor = pg.evaluate("SP.S && SP.hier(SP.S)"); pg.reload(); pg.tap("#weiter")
             pg.wait_for_function("SP.P && SP.P.ph !== 'lobby' && (SP.rolle !== 'agent' || SP.S)", timeout=15000)
             if vor is not None and pg.evaluate("SP.hier(SP.S)") != vor:
                 schlecht.append("nach dem Neuladen ist der Ort anders")
