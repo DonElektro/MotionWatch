@@ -497,9 +497,32 @@ func _auf_weg(x: float, z: float) -> bool:
 	return false
 
 
+func _boden(x: float, z: float) -> float:
+	"""der Boden für den Schnee: im begehbaren Haus und bis zur Wand der draussen davor (haeuser_begehbar.gd hebt den Boden innen an,
+	das ist keine Felswand, an der nichts hält)"""
+	for r in _innenraeume:
+		var p := Vector2(x, z) - (r[0] as Vector2)
+		var h: Vector2 = r[1]
+		if absf(p.x) + absf(p.y) > 2.0 * (h.x + h.y):
+			continue
+		var c := cos(float(r[2]))
+		var s := sin(float(r[2]))
+		var q := Vector2(p.x * c - p.y * s, p.x * s + p.y * c)
+		var raus := Vector2(h.x + 0.4 - absf(q.x), h.y + 0.4 - absf(q.y))
+		if raus.x > 0.0 and raus.y > 0.0:
+			if raus.x < raus.y:
+				q.x = (h.x + 0.45) * (1.0 if q.x >= 0.0 else -1.0)
+			else:
+				q.y = (h.y + 0.45) * (1.0 if q.y >= 0.0 else -1.0)
+			x = (r[0] as Vector2).x + q.x * c + q.y * s
+			z = (r[0] as Vector2).y - q.x * s + q.y * c
+			break
+	return float(main.ground_y(x, z))
+
+
 func _punkt(x: float, z: float) -> Vector4:
 	"""Boden (Welt), Anteil der offenen Tiefe, Verwehung m, Schatten - alles nur gelesen"""
-	var h := float(main.ground_y(x, z))
+	var h := _boden(x, z)
 	var gx := floori(x / GROB)
 	var gz := floori(z / GROB)
 	var fx := x / GROB - gx
@@ -602,7 +625,7 @@ func tiefe(x: float, z: float, kreis := true) -> float:
 	if kreis:
 		v *= smoothstep(_kopf_r.x, _kopf_r.y, Vector2(x - kopf.x, z - kopf.z).length())
 	var e := 0.5                                                 # wie im Shader: an der Felswand hält nichts
-	var st := Vector2(float(main.ground_y(x + e, z)) - float(main.ground_y(x - e, z)), float(main.ground_y(x, z + e)) - float(main.ground_y(x, z - e))).length() / (2.0 * e)
+	var st := Vector2(_boden(x + e, z) - _boden(x - e, z), _boden(x, z + e) - _boden(x, z - e)).length() / (2.0 * e)
 	return clampf(offen * v.y + verweh * v.z, 0.0, HOECHST) * (1.0 - smoothstep(STEIL_A, STEIL_B, st))
 
 

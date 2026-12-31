@@ -44,7 +44,6 @@ const float ZELLE = 0.5;
 varying vec3 welt;
 varying vec4 v_g;                            // Steigung: Boden und Buckel (xy), Tiefe (zw)
 varying vec4 v_t;                            // Tiefe ohne Spuren, Schatten, Stärke des Rands k, Rippeln
-varying vec2 v_r;                            // Steigung der Phase der Rippeln
 varying vec4 v_s;                            // satt, Deckkraft Wulst, Mulde in der Spur, Ferne der Rippeln
 varying vec2 v_n;                            // nahe an einem Haus (> 0), Versatz der Schleier
 
@@ -121,8 +120,6 @@ void vertex() {
 	float h0 = wellen(w.xz);
 	vec2 buckel = vec2(wellen(w.xz + vec2(0.5, 0.0)) - h0, wellen(w.xz + vec2(0.0, 0.5)) - h0) / 0.5 * (1.0 - smoothstep(18.0, 32.0, dist)) * ruhig;
 	v_g = vec4(vec2(dx.r, dz.r) + buckel, (schnee_lage.y * vec2(dx.g, dz.g) + verweh * vec2(dx.b, dz.b)) * k * step(roh, hoechst) * step(0.0, roh));
-	float bieg = rauschen(w.xz * 0.11 + 0.13);
-	v_r = wind_dir * 21.0 + vec2(rauschen((w.xz + vec2(0.3, 0.0)) * 0.11 + 0.13) - bieg, rauschen((w.xz + vec2(0.0, 0.3)) * 0.11 + 0.13) - bieg) / 0.3 * 16.0;
 	v_t = vec4(d0, clamp(v.a, 0.0, 1.0) * 0.55 * k * frei + (0.45 - rauschen(w.xz * 0.021)) * 0.5, k,
 			smoothstep(0.42, 0.62, rauschen(w.xz * 0.045 + 0.61)) * ruhig);
 	v_n = vec2(0.0);
@@ -215,9 +212,12 @@ void fragment() {
 		discard;
 	}
 	vec2 g = v_g.xy + v_g.zw * (1.0 - s.r) + gs;
-	float p = dot(w, wind_dir) * 21.0 + texture(noise_tex, w * 0.11 + 0.13).r * 16.0;                                          // Windrippeln quer zum Wind, mit Lücken
+                                          // Windrippeln quer zum Wind, mit Lücken
 	if (v_s.w > 0.0) {
-		g += (cos(p) + 0.6 * cos(p * 2.0 + 0.9)) * v_s.w * v_r * (1.0 - 0.8 * s.r);
+		float bieg = texture(noise_tex, w * 0.11 + 0.13).r;
+		float p = dot(w, wind_dir) * 21.0 + bieg * 16.0;
+		vec2 steig = vec2(texture(noise_tex, (w + vec2(0.03, 0.0)) * 0.11 + 0.13).r, texture(noise_tex, (w + vec2(0.0, 0.03)) * 0.11 + 0.13).r) - bieg;
+		g += (cos(p) + 0.6 * cos(p * 2.0 + 0.9)) * v_s.w * (wind_dir * 21.0 + steig / 0.03 * 16.0) * (1.0 - 0.8 * s.r);
 	}
 	vec3 n = normalize(vec3(-g.x, 1.0, -g.y));
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
