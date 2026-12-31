@@ -1,8 +1,8 @@
-Zeit: 31.12. 02:59
+Zeit: 31.12. 03:43
 Teil: SpaceMouse-Gruppen (sim-76)
 Ampel: 🟡
 Prozent: 85
-Macht gerade: Bild ohne Leiste ist fertig gemeldet, SpaceMouse-Gruppen in Prüfung, daneben Welt-Rand und steile Wände
+Macht gerade: SpaceMouse-Gruppen in Prüfung, daneben Welt-Rand und steile Wände
 Fertig: 04:30–06:00, das meiste ist Warten auf GitHub
 Assistenten: 0
 Wartet auf Besitzer: nichts
@@ -27,7 +27,7 @@ Teile: Figuren für Besucher (sim-77) | 0 | offen, nach sim-76
 Teile: Musik und Radio (sim-78) | 0 | offen, nach sim-77
 Teile: Bild für MoveEye (sim-75) | 98 | offen, Prüfung nach sim-79
 Teile: Bild ohne Leiste (sim-79) | 100 | 31.12. 02:59
-Teile: Welt-Rand, steile Wände (sim-81) | 0 | offen, nach sim-76
+Teile: Welt-Rand, steile Wände (sim-81) | 45 | 07:00–10:00
 Veröffentlicht: Sim 3.152.0 | 30.12. 00:54 | Tablet und SpaceMouse im Spiel
 Veröffentlicht: Sim 3.148.0 | 29.12. 12:09 | SpaceMouse nachgebessert
 Veröffentlicht: Sim 3.144.0 | 29.12. 00:45 | SpaceMouse: alle Tasten belegt, Bild der Maus, eigene Belegung
