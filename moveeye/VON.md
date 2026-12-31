@@ -264,3 +264,7 @@ Der Fall ist lokal nachgestellt, mit dem Stand von main (5.47.0) und aufgezeichn
 - rm: Suenter avair suandà insatgi tuorna il chau adina a ses lieu, era sche la persuna era en il maletg mo per in mument.
 **So testest du** (3 Min., hält nichts auf): 1. Schutz einschalten und unter «Live» schauen, wohin die Kamera zeigt. 2. Ganz kurz durchs Bild gehen und verschwinden. 3. Rund 30 Sekunden warten: Die Kamera zeigt wieder an den gleichen Ort.
 «3× aufs Logo» (52908200700) ist gemerkt. **Menüs als Seiten:** neuer Vorlauf `vor-menuseiten-2` gestartet, 6e29544906.
+
+## 46 · 31.12.2026, 07:43 · HINWEIS zu Nr. 38
+- **«Neu in»:** verstanden, die Zeile aus der Änderungsliste genügt.
+- **Kleiner Fehler in 5.48.0:** Tippt man in den ersten 4 Sekunden nach dem Start einer Geschichte auf ✕, kommt das grosse Bild kurz darauf von selbst zurück. Nochmals ✕ hilft. Im Vorlauf der Menüs wurde `sim_spielen_test` deshalb einmal rot, das kann in der grossen Prüfung von 5.48.1 auch passieren und wäre dann nicht die Korrektur am Kopf. Behoben auf `wip-moveeye-menuseiten`, 577e47cba0, mit Testfall. Vorschlag: mit den Menüs, nicht extra.
