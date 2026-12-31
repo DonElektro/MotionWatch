@@ -23,6 +23,8 @@ Features
   * Native desktop app (Tkinter) + web page (Flask, port 5000) with live stream, pan/tilt pad,
     all settings, snapshot, CPU graph and event log  ->  http://<pi-ip>:5000/
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
+  * 5.48.1: Der Kopf kommt nach dem Folgen immer an seinen Platz zurück, auch wenn jemand nur ganz kurz im Bild war (gemeldet
+    vom Test «Heute Nacht bewachen»)
   * 5.48.0: Live-Seite: «Spielen» zeigt alle Spiele und Geschichten des Simulators, das Bild wird gross, Controller am Handy,
     Tablet oder direkt am Pi. Zeitstrahl in «Über MoveEye», Funktionsliste und Homepage nachgeführt (freigegeben, Nr. moveeye-7,
     moveeye-10, moveeye-11, moveeye-12)
@@ -82,10 +84,6 @@ Features
     Klein; testet schon jemand, kann man warten.
   * 5.31.0: Tresor im Digitalen Rucksack: Dokumente, Fotos, Notizen und Zugangsdaten verschlüsselt, mit Notfall-Papier,
     Sicherungsdatei und «MoveEye sichern».
-  * 5.30.0: 3× schnell aufs MoveEye-Logo tippen öffnet die eigene «Anzeige» (Webseite, Adresse unter System → Gerät & Hilfe, nur
-    der Besitzer trägt sie ein); Besitzer und Familie, auch im Pi-Fenster. Kleines: Spielen: «Die Karte des Grossvaters» ohne
-    «Neu beginnen», wie im Simulator (Kapitel wählen: «Im Simulator öffnen»), ganz durchgespielt beginnt «Starten» wieder bei
-    Kapitel 1; Touren: nach dem Laden der Höhendaten stimmt die Anzeige sofort
 
 Install:  sudo apt install python3-pil.imagetk python3-tk python3-gpiozero ffmpeg python3-picamera2 alsa-utils
           pip install opencv-python numpy pillow flask psutil
@@ -94,10 +92,10 @@ AI model (optional, put next to the script):
           tar xzf ssd_mobilenet_v2_coco_2018_03_29.tar.gz
           cp ssd_mobilenet_v2_coco_2018_03_29/frozen_inference_graph.pb .
           wget https://raw.githubusercontent.com/opencv/opencv_extra/master/testdata/dnn/ssd_mobilenet_v2_coco_2018_03_29.pbtxt -O ssd_mobilenet_v2_coco.pbtxt
-Run:      python3 webcam_bewegung_5_48_0.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
+Run:      python3 webcam_bewegung_5_48_1.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
                                             [--web-password SECRET] [--bind 127.0.0.1] [--https [--cert F --key F]]
-Autostart: python3 webcam_bewegung_5_48_0.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
-           sudo python3 webcam_bewegung_5_48_0.py --headless --web-password SECRET --https --install-service
+Autostart: python3 webcam_bewegung_5_48_1.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
+           sudo python3 webcam_bewegung_5_48_1.py --headless --web-password SECRET --https --install-service
 Web pages: /  live + settings   /cams  all cameras   /recordings  preview   /zones  zone editor
             --web        start the web page right away      --headless   no desktop window (web only)
             --web-password  protect the web page (user name: anything)
@@ -148,7 +146,7 @@ try:
 	tempfile.gettempdir()
 except OSError:
 	tempfile.tempdir=next((d for d in("/dev/shm","/run/user/%d"%getattr(os,"getuid",int)())if os.access(d,os.W_OK)),HERE)
-APP_VERSION = "5.48.0"
+APP_VERSION = "5.48.1"
 
 
 def default_data_dir():
@@ -341,8 +339,8 @@ def prepare_settings_file():
 
 
 
-ZD_FILE = "moveeye_daten_5_48_0.zip"
-ZD_SHA256 = "3d5fffe78cb737d27ed2d755a9f10e5bb920a20e8e39297c14d95e17412dc778"
+ZD_FILE = "moveeye_daten_5_48_1.zip"
+ZD_SHA256 = "cdd2ad4170e0af70301fc5f90353290514b6d8aacf7baca05b3648e9365646c8"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -17570,7 +17568,7 @@ for _k, _v in {"kopf_on": True, "kopf_round": True, "kopf_round_dwell": 8.0, "ko
 	DEFAULTS.setdefault(_k,_v)
 KOPF = {"started": False, "home": None, "home_t": 0.0, "home_pos": None, "back": None, "alarm": None, "turn_req": None,
 		"turn_t": 0.0, "glance": "", "glance_next": 0.0, "glance_last": None, "round_on": False, "tamper": False,
-		"armed_was": None, "noise_was": False, "noise_log": 0.0, "track_was": False, "wl_n": 0, "wild_photo_t": 0.0,
+		"armed_was": None, "noise_was": False, "noise_log": 0.0, "track_was": False, "track_seen": False, "wl_n": 0, "wild_photo_t": 0.0,
 		"wild_photos": 0, "status": "", "val_cool": {}, "save_why": ""}
 KOPF_PRIO = ("manual", "follow", "alarm", "walktest", "glance", "round", "park")
 KOPF_CLAIM_HOOKS = []
@@ -17952,8 +17950,12 @@ def _kopf_tick():
 	if hpt:
 		KOPF["home"]=(round(hpt[0],1),round(hpt[1],1))
 
-	if tracking and not KOPF["track_was"]and not KOPF["back"]and KOPF["home"]and not KOPF["round_on"]:
-		KOPF["back"]={"pos":KOPF["home"],"since":0.0,"why":"after following"}
+
+	seen=KOPF["track_seen"];KOPF["track_seen"]=False
+	if seen and not tracking and KOPF["back"]:
+		KOPF["back"]["since"]=now
+	if(tracking and not KOPF["track_was"]or seen and not manual_active())and not KOPF["back"]and KOPF["home"]and not KOPF["round_on"]:
+		KOPF["back"]={"pos":KOPF["home"],"since":0.0 if tracking else now,"why":"after following"}
 	KOPF["track_was"]=tracking
 
 	_kopf_walk_tick(now)
@@ -17995,11 +17997,15 @@ def _kopf_tick():
 				KOPF["back"]=None
 				log_event("servo",f"Back to the home position ({bk['why']}): pan {p[0]:.0f} % / tilt {p[1]:.0f} %")
 				KOPF["alarm"]={"t":time.time(),"why":"back"}
+				there=False
 				try:
-					kopf_move(p[0],p[1],"alarm")
+					there=kopf_move(p[0],p[1],"alarm")
 				finally:
 					KOPF["alarm"]=None
-				KOPF["home"]=(round(float(CFG["pan"]),1),round(float(CFG["tilt"]),1));KOPF["home_t"]=time.time()
+				if not there and not KOPF["back"]and(STATE.get("tracking")or KOPF["track_seen"])and not servo_hold():
+					KOPF["back"]=dict(bk,since=time.time())
+				else:
+					KOPF["home"]=(round(float(CFG["pan"]),1),round(float(CFG["tilt"]),1));KOPF["home_t"]=time.time()
 
 	_kopf_glance_tick(now)
 	own=kopf_owner()
@@ -38103,7 +38109,7 @@ class MotionWatch:
 					self.track(target,pw,ph)
 					if not STATE["tracking"]:
 						log_event("servo","Tracking person - patrol paused")
-					STATE["tracking"]=True
+					STATE["tracking"]=KOPF["track_seen"]=True
 				elif(CFG["track_motion"]or kopf_wild_active())and not manual and(mt_box:=self.motion_target(candidates+persons,rec_animals,pw,ph,gray))is not None:
 					if t0-self.mt["moved"]>0.4:
 						p0,q0=CFG["pan"],CFG["tilt"]
@@ -38112,7 +38118,7 @@ class MotionWatch:
 							self.mt["moved"]=t0
 					if not STATE["tracking"]:
 						log_event("servo","Following movement (animal or something unknown) - patrol paused")
-					STATE["tracking"]=True;STATE["track_what"]="motion"
+					STATE["tracking"]=KOPF["track_seen"]=True;STATE["track_what"]="motion"
 					mx_,my_,mw_,mh_=[int(v)for v in(mt_box[0]*sx,mt_box[1]*sy,mt_box[2]*sx,mt_box[3]*sy)]
 					cv2.rectangle(frame,(mx_,my_),(mx_+mw_,my_+mh_),(0,220,255),2)
 					cv2.putText(frame,"FOLLOW",(mx_,max(14,my_-5)),cv2.FONT_HERSHEY_SIMPLEX,0.5,(0,220,255),1,cv2.LINE_AA)
@@ -53794,7 +53800,7 @@ class App:
 		self.watch=watch
 		self.web=web or WebStream(watch)
 		self.root=tk.Tk()
-		self.root.title("MoveEye 5.48.0")
+		self.root.title("MoveEye 5.48.1")
 		try:
 			import base64
 			self._icon=tk.PhotoImage(data=base64.b64encode(app_icon_png(64)).decode())
@@ -54271,7 +54277,7 @@ class App:
 			if not small:
 				vl=tk.Label(tl,text=APP_VERSION,bg=C["bg"],fg=C["mut"],font=("DejaVu Sans",8),cursor="hand2");vl.pack(side="left",padx=(8,0),pady=(5,0))
 				vl.bind("<Button-1>",self._ver_tap,add="+");Tip(vl,tr("About MoveEye"))
-			Tip(nm,f"{tr('Build')} 5.48.0 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
+			Tip(nm,f"{tr('Build')} 5.48.1 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
 			self._egg_taps=[]
 			for w_ in tl.winfo_children():
 				w_.bind("<Button-1>",self._egg_tap,add="+")
