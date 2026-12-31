@@ -70197,5 +70197,269 @@
   "fr": "🪨 Lance une pierre : «Lancer» (PC : F) – la caméra regarde vers le bruit, pas vers toi",
   "it": "🪨 Lancia un sasso: «Lanciare» (PC: F) – la telecamera guarda verso il rumore, non verso di te",
   "rm": "🪨 Bitta in crap: «Bittar» (PC: F) – la camera guarda vers la canera, betg vers tai"
+ },
+ "Angelerntes vergessen": {
+  "en": "Forget what was taught",
+  "fr": "Oublier l'apprentissage",
+  "it": "Dimentica quanto insegnato",
+  "rm": "Emblidar l'emprendì"
+ },
+ "Ansicht wechseln: Menu halten + R1": {
+  "en": "Change the view: hold Menu + R1",
+  "fr": "Changer de vue : tenir Menu + R1",
+  "it": "Cambiare vista: tieni Menu + R1",
+  "rm": "Midar la vista: tegnair Menu + R1"
+ },
+ "Controller anlernen": {
+  "en": "Teach the controller",
+  "fr": "Apprendre la manette",
+  "it": "Insegna il controller",
+  "rm": "Emprender il controller"
+ },
+ "Controller getrennt, das Anlernen ist abgebrochen": {
+  "en": "Controller disconnected, teaching cancelled",
+  "fr": "Manette déconnectée, apprentissage annulé",
+  "it": "Controller scollegato, operazione annullata",
+  "rm": "Controller deconnectà, l'emprender è interrut"
+ },
+ "Controller-Test": {
+  "en": "Controller test",
+  "fr": "Test de la manette",
+  "it": "Prova del controller",
+  "rm": "Test dal controller"
+ },
+ "Danach fragt der Simulator jede Taste einzeln ab. Das dauert rund 1 Minute und gilt nur für diesen Controller.": {
+  "en": "The simulator then asks for every button one by one. It takes about 1 minute and counts only for this controller.",
+  "fr": "Ensuite, le simulateur demande chaque bouton un par un. Cela dure environ 1 minute et ne vaut que pour cette manette.",
+  "it": "Poi il simulatore chiede ogni tasto uno per uno. Dura circa 1 minuto e vale solo per questo controller.",
+  "rm": "Suenter dumonda il simulatur mintga tasta ina a l'autra. Quai dura var 1 minuta e vala mo per quest controller."
+ },
+ "Diese Taste ist schon vergeben": {
+  "en": "This button is already taken",
+  "fr": "Ce bouton est déjà attribué",
+  "it": "Questo tasto è già assegnato",
+  "rm": "Questa tasta è gia occupada"
+ },
+ "Drücke A": {
+  "en": "Press A",
+  "fr": "Appuie sur A",
+  "it": "Premi A",
+  "rm": "Smatga A"
+ },
+ "Drücke am Controller eine Taste": {
+  "en": "Press a button on the controller",
+  "fr": "Appuie sur un bouton de la manette",
+  "it": "Premi un tasto del controller",
+  "rm": "Smatga ina tasta dal controller"
+ },
+ "Drücke B": {
+  "en": "Press B",
+  "fr": "Appuie sur B",
+  "it": "Premi B",
+  "rm": "Smatga B"
+ },
+ "Drücke das Kreuz nach links": {
+  "en": "Press the D-pad left",
+  "fr": "Appuie sur la croix vers la gauche",
+  "it": "Premi la croce verso sinistra",
+  "rm": "Smatga la crusch a sanestra"
+ },
+ "Drücke das Kreuz nach oben": {
+  "en": "Press the D-pad up",
+  "fr": "Appuie sur la croix vers le haut",
+  "it": "Premi la croce verso l'alto",
+  "rm": "Smatga la crusch ensi"
+ },
+ "Drücke das Kreuz nach rechts": {
+  "en": "Press the D-pad right",
+  "fr": "Appuie sur la croix vers la droite",
+  "it": "Premi la croce verso destra",
+  "rm": "Smatga la crusch a dretga"
+ },
+ "Drücke das Kreuz nach unten": {
+  "en": "Press the D-pad down",
+  "fr": "Appuie sur la croix vers le bas",
+  "it": "Premi la croce verso il basso",
+  "rm": "Smatga la crusch engiu"
+ },
+ "Drücke den linken Stick hinein": {
+  "en": "Press the left stick in",
+  "fr": "Enfonce le stick gauche",
+  "it": "Premi lo stick sinistro",
+  "rm": "Smatga il stick sanester en"
+ },
+ "Drücke den rechten Stick hinein": {
+  "en": "Press the right stick in",
+  "fr": "Enfonce le stick droit",
+  "it": "Premi lo stick destro",
+  "rm": "Smatga il stick dretg en"
+ },
+ "Drücke L1 (oben links)": {
+  "en": "Press L1 (top left)",
+  "fr": "Appuie sur L1 (en haut à gauche)",
+  "it": "Premi L1 (in alto a sinistra)",
+  "rm": "Smatga L1 (sura a sanestra)"
+ },
+ "Drücke L2 ganz durch (unten links)": {
+  "en": "Press L2 all the way (bottom left)",
+  "fr": "Appuie à fond sur L2 (en bas à gauche)",
+  "it": "Premi L2 fino in fondo (in basso a sinistra)",
+  "rm": "Smatga L2 dal tuttafatg (sut a sanestra)"
+ },
+ "Drücke Menu (Start)": {
+  "en": "Press Menu (Start)",
+  "fr": "Appuie sur Menu (Start)",
+  "it": "Premi Menu (Start)",
+  "rm": "Smatga Menu (Start)"
+ },
+ "Drücke R1 (oben rechts)": {
+  "en": "Press R1 (top right)",
+  "fr": "Appuie sur R1 (en haut à droite)",
+  "it": "Premi R1 (in alto a destra)",
+  "rm": "Smatga R1 (sura a dretga)"
+ },
+ "Drücke R2 ganz durch (unten rechts)": {
+  "en": "Press R2 all the way (bottom right)",
+  "fr": "Appuie à fond sur R2 (en bas à droite)",
+  "it": "Premi R2 fino in fondo (in basso a destra)",
+  "rm": "Smatga R2 dal tuttafatg (sut a dretga)"
+ },
+ "Drücke Select (zweite kleine Taste)": {
+  "en": "Press Select (the second small button)",
+  "fr": "Appuie sur Select (le deuxième petit bouton)",
+  "it": "Premi Select (il secondo tasto piccolo)",
+  "rm": "Smatga Select (la segunda tasta pitschna)"
+ },
+ "Drücke X": {
+  "en": "Press X",
+  "fr": "Appuie sur X",
+  "it": "Premi X",
+  "rm": "Smatga X"
+ },
+ "Drücke Y": {
+  "en": "Press Y",
+  "fr": "Appuie sur Y",
+  "it": "Premi Y",
+  "rm": "Smatga Y"
+ },
+ "Erkannt, jetzt loslassen": {
+  "en": "Got it, now let go",
+  "fr": "Reconnu, relâche maintenant",
+  "it": "Riconosciuto, ora lascia",
+  "rm": "Enconuschì, uss laschar"
+ },
+ "Fehlt die Taste? «Überspringen», Leertaste oder A eine Sekunde halten.": {
+  "en": "No such button? «Skip», the space bar or hold A for one second.",
+  "fr": "Pas de bouton ? «Passer», barre d'espace ou tenir A une seconde.",
+  "it": "Manca il tasto? «Salta», barra spaziatrice o tieni A per un secondo.",
+  "rm": "Manca la tasta? «Sursiglir», tasta da spazi u tegnair A ina secunda."
+ },
+ "Fertig, der Controller ist angelernt": {
+  "en": "Done, the controller is taught",
+  "fr": "Terminé, la manette est apprise",
+  "it": "Fatto, il controller è pronto",
+  "rm": "Finì, il controller è emprendì"
+ },
+ "grau = roh · grün = nach Drift-Korrektur · Ring = Totzone": {
+  "en": "grey = raw · green = after drift correction · ring = dead zone",
+  "fr": "gris = brut · vert = après correction · anneau = zone morte",
+  "it": "grigio = grezzo · verde = dopo correzione · anello = zona morta",
+  "rm": "grisch = criv · verd = suenter correctura · rintg = zona morta"
+ },
+ "Kein Controller verbunden (USB oder Bluetooth)": {
+  "en": "No controller connected (USB or Bluetooth)",
+  "fr": "Aucune manette connectée (USB ou Bluetooth)",
+  "it": "Nessun controller collegato (USB o Bluetooth)",
+  "rm": "Nagin controller collià (USB u Bluetooth)"
+ },
+ "Kreuz: Menu halten + Y hoch, B rechts, A runter, X links": {
+  "en": "D-pad: hold Menu + Y up, B right, A down, X left",
+  "fr": "Croix : tenir Menu + Y haut, B droite, A bas, X gauche",
+  "it": "Croce: tieni Menu + Y su, B destra, A giù, X sinistra",
+  "rm": "Crusch: tegnair Menu + Y ensi, B a dretga, A engiu, X a sanestra"
+ },
+ "Linken Stick ganz nach rechts, dann loslassen": {
+  "en": "Left stick all the way right, then let go",
+  "fr": "Stick gauche à fond à droite, puis relâche",
+  "it": "Stick sinistro tutto a destra, poi lascia",
+  "rm": "Stick sanester dal tuttafatg a dretga, lura laschar"
+ },
+ "Linken Stick ganz nach unten, dann loslassen": {
+  "en": "Left stick all the way down, then let go",
+  "fr": "Stick gauche à fond vers le bas, puis relâche",
+  "it": "Stick sinistro tutto in basso, poi lascia",
+  "rm": "Stick sanester dal tuttafatg engiu, lura laschar"
+ },
+ "links": {
+  "en": "left",
+  "fr": "gauche",
+  "it": "sinistra",
+  "rm": "sanestra"
+ },
+ "Menu": {
+  "en": "Menu",
+  "fr": "Menu",
+  "it": "Menu",
+  "rm": "Menu"
+ },
+ "Nichts angelernt": {
+  "en": "Nothing taught",
+  "fr": "Rien appris",
+  "it": "Niente insegnato",
+  "rm": "Emprendì nagut"
+ },
+ "Rechten Stick ganz nach rechts, dann loslassen": {
+  "en": "Right stick all the way right, then let go",
+  "fr": "Stick droit à fond à droite, puis relâche",
+  "it": "Stick destro tutto a destra, poi lascia",
+  "rm": "Stick dretg dal tuttafatg a dretga, lura laschar"
+ },
+ "Rechten Stick ganz nach unten, dann loslassen": {
+  "en": "Right stick all the way down, then let go",
+  "fr": "Stick droit à fond vers le bas, puis relâche",
+  "it": "Stick destro tutto in basso, poi lascia",
+  "rm": "Stick dretg dal tuttafatg engiu, lura laschar"
+ },
+ "rechts": {
+  "en": "right",
+  "fr": "droite",
+  "it": "destra",
+  "rm": "dretga"
+ },
+ "Rennen an und aus: Menu halten + L1": {
+  "en": "Run on and off: hold Menu + L1",
+  "fr": "Courir oui / non : tenir Menu + L1",
+  "it": "Correre sì / no: tieni Menu + L1",
+  "rm": "Currer en e giu: tegnair Menu + L1"
+ },
+ "Select: Menu halten + L2": {
+  "en": "Select: hold Menu + L2",
+  "fr": "Select : tenir Menu + L2",
+  "it": "Select: tieni Menu + L2",
+  "rm": "Select: tegnair Menu + L2"
+ },
+ "Tasten testen": {
+  "en": "Test the buttons",
+  "fr": "Tester les boutons",
+  "it": "Prova i tasti",
+  "rm": "Testar las tastas"
+ },
+ "Unbekannter Controller: einmal anlernen unter Mover › Controller › «Controller anlernen»": {
+  "en": "Unknown controller: teach it once under Mover › Controller › «Teach the controller»",
+  "fr": "Manette inconnue : l'apprendre une fois sous Mover › Controller › «Apprendre la manette»",
+  "it": "Controller sconosciuto: insegnalo una volta sotto Mover › Controller › «Insegna il controller»",
+  "rm": "Controller nunenconuschent: emprender ina giada sut Mover › Controller › «Emprender il controller»"
+ },
+ "🎮 Controller anlernen (Tasten falsch oder ohne Wirkung? Einmal jede drücken, rund 1 Min.)": {
+  "en": "🎮 Teach the controller (wrong or dead buttons? Press each one once, about 1 min)",
+  "fr": "🎮 Apprendre la manette (boutons faux ou sans effet ? Appuie une fois sur chacun, env. 1 min)",
+  "it": "🎮 Insegna il controller (tasti sbagliati o senza effetto? Premili tutti una volta, circa 1 min)",
+  "rm": "🎮 Emprender il controller (tastas faussas u senza effect? Smatgar mintga ina ina giada, var 1 min.)"
+ },
+ "🎮 Controller testen (zeigt Sticks und Tasten)": {
+  "en": "🎮 Test the controller (shows sticks and buttons)",
+  "fr": "🎮 Tester la manette (montre sticks et boutons)",
+  "it": "🎮 Prova il controller (mostra stick e tasti)",
+  "rm": "🎮 Testar il controller (mussa ils sticks e las tastas)"
  }
 }
