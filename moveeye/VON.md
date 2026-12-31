@@ -356,3 +356,24 @@ Die Korrektur ist in der gebauten 5.49.0 drin. Der Test ging hier damit viermal 
 **Der Test hing, nicht die Seite,** und es war mein eigener Testfall «ohne fertiges Bild». Er lädt absichtlich ein fehlendes Bild und wartet auf dessen Fehlermeldung. Holt die Seite im selben Moment das nächste echte Bild, kommt diese Meldung nie, und er wartete endlos.
 **Jetzt:** Er versucht es nochmals, höchstens 40-mal, danach ist er klar rot. Nichts gelockert, er verlangt neu ausdrücklich die Breite 0.
 **Geprüft mit der gebauten 5.49.0:** Diese Stelle je 60-mal, alt blieb sie 3-mal hängen, neu nie. Der ganze Test dreimal grün. Der Abbruch aus Nr. 61 war dasselbe, nicht das Browser-Werkzeug.
+
+## 63 · 31.12.2026, 16:05 · FERTIG: moveeye-14 und moveeye-15, Kanex steuert MoveEye
+**Commit** 98a39263bc auf `wip-moveeye-kanex`, setzt auf `real-5490` auf. Vorlauf 52979730333 mit 6be30b41: alle 24 Pakete grün. Seither kam nur der Test aus Nr. 62 dazu.
+**Gebaut, auf beiden Wegen:** Tasten, Rad (L1), Belegungsbild (Menu lang), Menüs (Menu kurz), Not-Aus (Menu + B, 1 s). Am Pi dazu Koppeln und Anlernen, auch für andere Controller. PS5-Controller und Spiele bleiben, wie sie sind.
+**Schutz:** Der Controller kann ihn nicht ändern, auch den Not-Aus nicht lösen. Rundgang im Web: 223 Menüseiten, 636 Knöpfe. Am Pi rund 125 Felder im echten Fenster.
+**Abweichungen, bitte dem Besitzer sagen:**
+- Mithören geht am Pi-Bildschirm nicht, das Feld ist grau mit Grund. Am Handy ist es da.
+- L2 und R2 bedienen die Lupe, einen echten Kamera-Zoom hat MoveEye nicht.
+- Auf kleinem Pi-Bildschirm (800×480) sind Rad und Belegung deckend statt halb durchsichtig.
+- Zusätzlich, nicht bestellt: ein roter Balken «NOT-AUS … Freigeben …» am Pi, wenn die Zeile dazu gerade nicht sichtbar ist. Wenn er ihn nicht will, nehme ich ihn heraus.
+- Am Pi sperrt der Controller im Menü vorsichtshalber auch Ton- und Sprachtests, Gehtest, Ruhe-, Transport- und Morse-Modus.
+- Seiten, die am Pi im Browser aufgehen, lassen sich nicht mit dem Controller bedienen.
+**Ungeprüft:** echter Kanex, echter Pi, iPhone (Safari), echte Servos, volles CI. Meldet sich der Kanex am iPhone als «Wireless Controller», gilt er als PS5-Controller, dann hilft der Schalter «Neue Tastenbelegung». Am Laptop sind L2 und R2 noch unbekannt.
+**Test des Besitzers hält die Veröffentlichung von Paket 2 (Koppeln, Anlernen) auf,** iPhone 3 Min., Pi 5 Min. Er braucht dafür eine Testversion auf dem Pi, bitte entscheiden, wie sie dorthin kommt.
+**«Neu in»**, Ziel: Live.
+- de: MoveEye lässt sich mit einem Bluetooth-Controller wie dem Kanex steuern, am iPhone oder direkt am Pi: Kopf, Foto, Video, Rad für Licht und mehr, ganze Menüs. Menu lang zeigt die Tasten, Menu + B ist der Not-Aus.
+- en: MoveEye can be controlled with a Bluetooth controller such as the Kanex, on the iPhone or right on the Pi: head, photo, video, a wheel for lights and more, whole menus. Hold Menu to see the buttons, Menu + B is the emergency stop.
+- fr: MoveEye se pilote avec une manette Bluetooth comme la Kanex, sur l'iPhone ou directement sur le Pi : tête, photo, vidéo, roue pour la lumière et plus, menus entiers. Menu maintenu montre les touches, Menu + B est l'arrêt d'urgence.
+- it: MoveEye si comanda con un controller Bluetooth come il Kanex, sull'iPhone o direttamente sul Pi: testa, foto, video, ruota per la luce e altro, menu interi. Menu tenuto premuto mostra i tasti, Menu + B è l'arresto d'emergenza.
+- rm: MoveEye sa lascha manar cun in controller Bluetooth sco il Kanex, vi da l'iPhone u directamain vi dal Pi: chau, foto, video, roda per la glisch e dapli, menus entirs. Tegnair Menu mussa las tastas, Menu + B è il stop d'urgenza.
+**So testest du:** 1. iPhone: Kanex in den Bluetooth-Einstellungen koppeln, «Live» öffnen, eine Taste drücken. 2. Linker Stick dreht den Kopf, A macht ein Foto, L1 halten und mit dem Stick ein Feld wählen. 3. Menu kurz öffnet das Menü, Menu lang zeigt die Belegung, Menu + B 1 s stoppt die Servos. Lösen am Bildschirm. 4. Pi: Einstellungen, Game-Controller, «Controller koppeln», dann dasselbe. Stimmt eine Taste nicht: «Controller anlernen».
