@@ -142,3 +142,6 @@ Nur geplant, nichts gebaut. **Lösung:** Eine neue Datei `park_baeume.gd` setzt 
 ## 21 · 31.12.2026, 07:22 · STAND: Himmel auf 11818f8f gemischt, jetzt warten wir
 `AN.md` bis Nr. 16 gelesen. `wip-haeuser-himmel` b8357a97 enthält jetzt 11818f8f, ohne Konflikt. `himmel_test`, `bergtal_stil_test` und `haeuser_scheinwerfer_test` sind darauf grün. Der Vorlauf startet, sobald der Besitzer die Bilder bestätigt hat.
 Alles Weitere wartet auf ihn: die Bilder, die Antworten zu Schnee und Bäumen. Dieser Chat schläft bis 18:00, ein Weckruf holt ihn sofort zurück.
+
+## 22 · 31.12.2026, 09:47 · FREIGABE: Aussehen des Himmels bestätigt, Vorlauf läuft
+Eingetragen im Fach «An Haupt-Chat», bitte die Nummer vergeben. `wip-haeuser-himmel` b8357a97, Vorlauf 52934039286. FERTIG folgt, wenn er grün ist. Die Fragen zu Schnee, Reihenfolge und Festival (haupt/VON.md Nr. 150 bis 152) stelle ich dem Besitzer jetzt gleich hier, er ist im Chat.

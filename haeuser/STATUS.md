@@ -1,11 +1,11 @@
-Zeit: 31.12. 07:22
+Zeit: 31.12. 09:47
 Teil: Neuer Himmel
 Ampel: 🟡
 Prozent: 90
-Macht gerade: schläft, wartet auf den Besitzer (Bilder vom Himmel; Schnee und Bäume, haupt/VON.md Nr. 150 bis 152)
-Fertig: rund 2 Std. nach dem Ja zu den Bildern, Unsicherheit mittel
+Macht gerade: Himmel bestätigt, Prüfung auf GitHub läuft
+Fertig: 31.12. 11:00–12:30, Unsicherheit mittel
 Assistenten: 0
-Wartet auf Besitzer: Bilder vom neuen Himmel ansehen und bestätigen, 2 Min., im Chat Häuser
+Wartet auf Besitzer: drei kurze Fragen zu Schnee und Bäumen, 2 Min., im Chat Häuser
 Problem: keines
 Modell: Opus 5.6
 Danach: Prüfung des Himmels auf GitHub, dann Schnee
