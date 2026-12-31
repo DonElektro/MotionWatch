@@ -9,6 +9,11 @@ render_mode blend_mix, depth_draw_never, cull_back;
 uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
 uniform float dicke = 0.015;             // m
 uniform float kiste = -1.0;              // Quader (BoxMesh): halbe Höhe in m, dann hängt der Schnee ausgefranst über die Kante; -1 = andere Netze
+uniform float haube = 0.0;               // 1 = eigenes Netz oben auf einer Hecke: deckt mehr, nur unten ausgefranst
+uniform int raeume = 0;                  // Innenräume in der Nähe (Kasten im Raum des Hauses): dort liegt kein Schnee
+uniform mat4 raum_inv[6];
+uniform vec3 raum_min[6];
+uniform vec3 raum_max[6];
 
 varying vec3 wpos;
 varying float v_deck;
@@ -24,7 +29,7 @@ void vertex() {
 	if (v_deck <= 0.0) {
 		VERTEX = vec3(0.0);
 	} else {
-		vec3 dazu = vec3(0.0, dicke * smoothstep(0.2, 0.6, wn.y), 0.0);
+		vec3 dazu = vec3(0.0, dicke * max(0.4, smoothstep(0.2, 0.6, wn.y)), 0.0);
 		if (kiste > 0.0) {                 // Deckel mit Überhang: oben rundum 1 cm breiter, die Seiten rücken mit
 			dazu = mat3(MODEL_MATRIX) * vec3(sign(VERTEX.x), 0.0, sign(VERTEX.z));
 			dazu = normalize(dazu + vec3(1e-5)) * 0.012 + vec3(0.0, VERTEX.y > 0.0 ? dicke : 0.0, 0.0);
@@ -35,15 +40,32 @@ void vertex() {
 }
 
 void fragment() {
-	if (v_deck <= 0.0 || (v_oben < 0.3 && (kiste < 0.0 || v_oben < -0.1))) {
+	// die Normalen gestreckter Dächer (bib_objekte.gd «p») stimmen nicht: weicht die Fläche selbst stark ab, gilt sie
+	float oben = v_oben;
+	vec3 geo = cross(dFdy(VERTEX), dFdx(VERTEX));
+	if (dot(geo, geo) > 1e-20) {
+		geo = normalize(geo);
+		geo *= dot(geo, VERTEX) > 0.0 ? -1.0 : 1.0;
+		if (dot(geo, NORMAL) < 0.75) {
+			NORMAL = geo;
+			oben = (INV_VIEW_MATRIX * vec4(geo, 0.0)).y;
+		}
+	}
+	for (int i = 0; i < raeume; i++) {
+		vec3 q = (raum_inv[i] * vec4(wpos, 1.0)).xyz;
+		if (all(greaterThan(q, raum_min[i])) && all(lessThan(q, raum_max[i]))) {
+			discard;
+		}
+	}
+	if (v_deck <= 0.0 || (oben < 0.3 && (kiste < 0.0 || oben < -0.1))) {
 		discard;
 	}
 	float k1 = texture(noise_tex, wpos.xz * 0.7 + wpos.y * 0.3).r;
 	float k2 = texture(noise_tex, wpos.xz * 3.7 - wpos.y * 0.9).r;
 	float k = k1 * 0.55 + k2 * 0.45;
-	float h = v_oben + (k - 0.5) * 0.9 - mix(1.45, 0.62, v_deck);      // > 0: hier liegt Schnee, je mehr, desto dicker
+	float h = oben + (k - 0.5) * 0.9 - mix(1.45, 0.62 - 0.17 * haube, v_deck);      // > 0: hier liegt Schnee, je mehr, desto dicker
 	ALPHA = smoothstep(0.0, 0.07, h);
-	if (v_oben < 0.3) {                    // Seite eines Quaders: nur ein ausgefranster Streifen unter der Oberkante
+	if (oben < 0.3) {                    // Seite eines Quaders: nur ein ausgefranster Streifen unter der Oberkante
 		float lippe = min(0.05, kiste * 0.7) * v_deck * (0.35 + 2.2 * max(k2 - 0.3, 0.0));
 		h = lippe - v_tief;
 		ALPHA = smoothstep(0.0, 0.006, h) * smoothstep(0.35, 0.7, v_deck);

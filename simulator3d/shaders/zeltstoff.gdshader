@@ -15,7 +15,10 @@ uniform float fein = 1.0;
 uniform float bahnen = 4.0;          // Stoffbahnen längs (Nähte)
 uniform sampler2D noise_tex : repeat_enable;
 
+varying vec3 v_aussen;               // Normale nach aussen (im Bild): die eine Dachseite ist verkehrt herum gewickelt
+
 void vertex() {
+	v_aussen = (MODELVIEW_MATRIX * vec4(NORMAL, 0.0)).xyz;
 	float w = clamp(wind / 45.0, 0.0, 1.8) * amount;
 	float bauch = sin(clamp(UV.y, 0.0, 1.0) * 3.14159);
 	float t = TIME * (2.2 + 3.5 * w) + seed;
@@ -40,9 +43,9 @@ void fragment() {
 	}
 	float sd = schnee_deckung(CAMERA_VISIBLE_LAYERS);
 	if (sd > 0.0) {                                                  // Schnee: am First liegt er, die steilen Seiten sind abgerutscht
-		vec3 sw = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
-		float sk = texture(noise_tex, sw.xz * 0.8 + sw.y * 0.3).r * 0.6 + texture(noise_tex, sw.xz * 3.3 - sw.y).r * 0.4;
-		float sm = smoothstep(0.0, 0.05, UV.y + (sk - 0.5) * 0.9 - mix(1.15, 0.66, sd)) * smoothstep(0.12, 0.3, (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y);
+		vec2 st = vec2(UV.x * 2.4, UV.y * 1.7) + seed;                 // m auf dem Stoff
+		float sk = texture(noise_tex, st * 0.23).r * 0.75 + texture(noise_tex, st * 0.9 + 0.4).r * 0.25;     // Bögen, nicht Zacken
+		float sm = smoothstep(0.0, 0.11, UV.y + (sk - 0.5) * 0.8 - mix(1.15, 0.66, sd)) * smoothstep(0.12, 0.3, (INV_VIEW_MATRIX * vec4(normalize(v_aussen), 0.0)).y) * step(dot(v_aussen, VERTEX), 0.0);
 		c = mix(c, vec3(0.84, 0.87, 0.93) * (0.9 + 0.14 * sk), sm);
 	}
 	NORMAL = n;
