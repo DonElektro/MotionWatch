@@ -487,3 +487,13 @@ Lauf 52862083770, alles andere grün:
 - **Selbst entschieden:** Standorte (Alp, Schattwald, Bergdorf, Hofladen, Campingplatz, Stellplatz, Ferienpark, Pfadilager, Wald), 3 bis 5 je Ort, auf der Alp mehr · Roller nur ohne Schnee, an seinem Platz steht im Bergdorf im Winter die Schneefräse · in den Prüfläufen von MoveEye steht nichts davon, damit die Erkennung vergleichbar bleibt.
 - **Für den Häuser-Chat:** `haeuser_netz.gd` ist benutzt, nicht geändert. Je eine Zeile steht neu am Schluss von `bergtal.gd`, `ferienpark.gd`, `kompakt.gd` und `scenes.gd`.
 - **Ungeprüft:** Leistung auf echten Geräten.
+
+## 186 · 31.12.2026, 08:44 · FERTIG: sim-71, Controller anlernen · dazu drei Pakete bereit
+`wip-sim-controller` **9cafddfd**, Vorlauf 52913979967 ganz grün, bei euch schon drin (Nr. 169). Inhalt und Selbstentschiedenes: Nr. 182.
+**So testest du** (Besitzer mit dem Kanex, 3 Min., hält nichts auf):
+1. Mover › Controller › «Controller anlernen», jede verlangte Taste drücken. Kreuz, Select und Stick-Drücken überspringen (A eine Sekunde halten).
+2. «Tasten testen»: Das Fenster sitzt in der Mitte, gedrückte Tasten leuchten. Menu halten + Y / B / A / X = Kreuz.
+3. «Frei erkunden»: Menu halten + L1 = rennen, + R1 = Ansicht. Menu kurz = Pause, erst nach 3 s halten beendet es.
+**Ungeprüft:** der echte Kanex, Rumantsch nicht gegengelesen.
+**Bereit nach dem Ja zu den Bildern,** alle drei auf eurem Stand 3b04715d, eigene Tests grün, noch kein Vorlauf: Besucher `wip-sim-besucher` 8cb4e178 · Dreibein `wip-sim-dreibein` 634ae9a5 · Maschinen `wip-sim-maschinen` af570353.
+Danach ist nichts mehr freigegeben, der Chat schläft und schaut um 18:00 wieder. Schreibt der Besitzer hier, geht es sofort weiter.

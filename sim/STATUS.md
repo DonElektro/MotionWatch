@@ -1,9 +1,9 @@
-Zeit: 31.12. 07:38
-Teil: Controller anlernen (sim-71)
+Zeit: 31.12. 08:44
+Teil: Bilder für den Besitzer
 Ampel: 🟡
 Prozent: 90
-Macht gerade: alles Freigegebene ist gebaut; Prüfung Controller läuft, sonst warten auf Bilder
-Fertig: 09:00–11:30, nur Warten auf GitHub
+Macht gerade: schläft, wartet auf den Besitzer; alles Freigegebene ist gebaut
+Fertig: rund 2 Std. nach dem Ja zu den Bildern, meist Warten auf GitHub
 Assistenten: 0
 Wartet auf Besitzer: Bilder von Besuchern, Dreibein und Maschinen im Simulator-Chat ansehen, 5 Min. (hält sim-77, sim-72 und sim-74 auf)
 Problem: keines
@@ -19,7 +19,7 @@ Teile: Roboter-Labor (sim-67) | 100 | 30.12. 01:59
 Teile: Roboter-Labor 2 (sim-68) | 100 | 31.12. 00:15
 Teile: Startbildschirm (sim-70) | 100 | 31.12. 00:15
 Teile: Labor-Menü (sim-69) | 100 | 31.12. 00:15
-Teile: Controller anlernen (sim-71) | 90 | 09:00–11:30
+Teile: Controller anlernen (sim-71) | 100 | 31.12. 08:44
 Teile: Dreibein (sim-72) | 80 | wartet auf Bilder
 Teile: Maschinen (sim-74) | 85 | wartet auf Bilder
 Teile: SpaceMouse-Gruppen (sim-76) | 100 | 31.12. 06:37
