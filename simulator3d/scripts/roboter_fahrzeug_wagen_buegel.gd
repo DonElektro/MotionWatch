@@ -26,9 +26,7 @@ const LENK_MAX := 18.0                 # °: enger käme sie hinter dem Bügel n
 const LUFT := 0.36
 const ROLLEN := 0.02                   # Inlineskates
 # Inlineskates: ihr ganzes Gewicht am Hang zieht 1 m über dem Boden nach hinten; steiler als rund 4° hinauf hält er an (zu_steil)
-const GANGARTEN := [["gehen", "Gehen"], ["joggen", "Joggen"], ["skates", "Inlineskates"]]
-const TEMPO := {"gehen": 6.0, "joggen": 12.0, "skates": 20.0}                       # km/h ab Werk
-const TEMPO_GRENZEN := {"gehen": [2.0, 7.0], "joggen": [5.0, 15.0], "skates": [5.0, 20.0]}
+const GANGARTEN := [["gehen", "Gehen"], ["joggen", "Joggen"], ["skates", "Inlineskates"]]      # km/h dazu: p["v_…"] des Wagens (GRENZEN_W)
 const ZUG_ZIEL := {"gehen": 25.0, "joggen": 40.0, "skates": 0.0}
 
 var w                                  # roboter_fahrzeug_wagen.gd
@@ -37,7 +35,7 @@ var fahrt:                             # roboter_fahrzeug_wagen_fahren.gd
 	get:
 		return _fahrt_w.get_ref()
 var gangart := "gehen"
-var tempo := TEMPO.duplicate()
+var tempo := 6.0                       # km/h, Höchsttempo dieser Gangart
 var zug := 0.0                         # N, geglättet: + = der Wagen zieht die Figur, − = sie stösst ihn
 var zug_roh := 0.0
 var f_wagen := Vector3.ZERO            # N dieser Schritt
@@ -53,22 +51,17 @@ var _teile := {}
 func _init(wagen, f) -> void:
 	w = wagen
 	_fahrt_w = weakref(f)
+	werte_holen()
 
 
 func grenze() -> float:
-	return float(tempo[gangart])
+	return tempo
 
 
-func set_gangart(name: String) -> bool:
-	if not TEMPO.has(name):
-		return false
-	gangart = name
-	return true
-
-
-func set_tempo(kmh: float) -> void:
-	"""Höchsttempo der gewählten Gangart"""
-	tempo[gangart] = clampf(kmh, float(TEMPO_GRENZEN[gangart][0]), float(TEMPO_GRENZEN[gangart][1]))
+func werte_holen() -> void:
+	"""Gangart und Tempo, wie sie am Wagen gewählt sind"""
+	gangart = GANGARTEN[int(roundf(float(w.p["gangart"])))][0]
+	tempo = float(w.p["v_" + gangart])
 
 
 func an() -> bool:

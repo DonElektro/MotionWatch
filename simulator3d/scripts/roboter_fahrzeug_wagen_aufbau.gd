@@ -8,6 +8,7 @@ extends RefCounted
 ## Bedienfeld und /control: setze(name, wert) -> bool (false = abgelehnt, grund() sagt warum):
 ##   "zelt" 0 / 1 · "licht" aus / auto / ein · "camping" 0 / 1 · "mast" 0 / 1 (1.45 m) / 2 (2.10 m) · "mastbild" 0 / 1 ·
 ##   "schwenk" / "neige" (Grad) · "dunkel" 0 / 1 (Höhle, Nacht: für «auto»)
+## Licht, Campinglicht, Mast und Mastbild stehen dazu in w.p (das Labor speichert sie), das Zelt nie.
 ## info() = alles auf einen Blick, grund() = der letzte Grund (deutscher Text, geht durch T.t; "" = keiner), fahrbereit() = nichts steht im Weg.
 
 const ZELT = preload("res://scripts/roboter_fahrzeug_wagen_zelt.gd")
@@ -49,23 +50,25 @@ func setze(name: String, wert) -> bool:
 					return false
 			zelt.befehl(on)
 		"licht":
-			return licht.setze(str(wert)) or _nein("unbekannt")
+			if not licht.setze(str(wert)):
+				return _nein("unbekannt")
+			w.p["licht"] = float(LICHT.ARTEN.find(licht.modus))
 		"camping":
 			licht.camping = _an(wert)
+			w.p["camping"] = float(licht.camping)
 		"dunkel":
 			licht.dunkel = _an(wert)
 		"mast":
 			var s := clampi(int(str(wert).to_float()), 0, MAST.STUFEN.size() - 1)
+			_grund = mast_frei(s)
+			if _grund != "":
+				return false
 			if s != mast.stufe:
-				if w.gekippt:
-					return _nein("mast_kippt")
-				if absf(w.tempo) > 0.03 or absf(w.fig_v) > 0.03:
-					return _nein("mast_faehrt")
-				if s > 0 and w.chassis != null and not mast.hoch_genug(s):
-					return _nein("mast_platz")
 				mast.setze(s)
+			w.p["mast"] = float(s)
 		"mastbild":
 			mast.bild_an = _an(wert)
+			w.p["mastbild"] = float(mast.bild_an)
 			mast.kamera_waehlen()
 		"schwenk":
 			mast.richten(str(wert).to_float(), mast.neige)
@@ -74,6 +77,19 @@ func setze(name: String, wert) -> bool:
 		_:
 			return _nein("unbekannt")
 	return true
+
+
+func mast_frei(s: int) -> String:
+	"""warum der Mast jetzt nicht auf diese Stufe geht, "" = es geht"""
+	if s == mast.stufe:
+		return ""
+	if w.gekippt:
+		return GRUENDE["mast_kippt"]
+	if absf(w.tempo) > 0.03 or absf(w.fig_v) > 0.03:
+		return GRUENDE["mast_faehrt"]
+	if s > 0 and w.chassis != null and not mast.hoch_genug(s):
+		return GRUENDE["mast_platz"]
+	return ""
 
 
 static func _an(v) -> bool:

@@ -18,6 +18,7 @@ extends "res://scripts/roboter_fahrzeug_modell.gd"
 ## Vereinfacht: die Figur ist eine geführte Bewegung (kein eigener Körper, der umfallen kann), ihre Hüfte wippt nicht; Gepäck fest verzurrt; Akku ohne Kälte und Alterung.
 ## Schritt 2, Modi (set_modus): «ziehen» (alles hier, ab Werk), «mitfahren» und «buegel» (Zugbügel). Die beiden rechnen
 ## roboter_fahrzeug_wagen_fahren.gd, _klapprad.gd und _buegel.gd; hier stehen nur Weichen «fahrt != null». Beim Ziehen ist fahrt = null.
+## Gewählt und gespeichert wird in p (WAHL_W): set_param(), im Labor lab.set_shape(); einrichten() stellt es nach dem Laden wieder her.
 ## Schnittstelle: modus, set_modus(), modi(), modus_info(), tempo_grenze, set_gangart(), set_buegel_tempo(), blinker, bremst, rueckwaerts.
 ## Koordinaten: X nach vorne (zur Figur), Ursprung = Mitte des Kastens (1.00 × 0.42 × 0.60 m, Unterkante 20 cm über Boden).
 
@@ -79,6 +80,9 @@ const START_W := {
 	"masse": 12.0, "masse_rad": 6.0, "sp_hoehe": 0.0, "sp_vor": 0.0,
 	"feder": 17.0, "daempfer": 600.0, "moment": 45.0, "leistung": 250.0, "bremse": 80.0, "tempo_max": 1.1,
 	"lenkwinkel": 35.0, "haftung": 1.0, "allrad": 1.0, "asr": 1.0, "akku_wh": 500.0, "akku_stand": 80.0,
+	# step 2, only choices (WAHL_W): mode, km/h, gait at the pull bar, light and mast; the lab saves them with the rest
+	"modus": 0.0, "v_fahrt": TEMPO_WERK, "gangart": 0.0, "v_gehen": 6.0, "v_joggen": 12.0, "v_skates": 20.0,
+	"licht": 0.0, "camping": 0.0, "mast": 0.0, "mastbild": 1.0,
 }
 const GRENZEN_W := {
 	"rad_d": [0.40, 0.56], "spur": [0.40, 0.80], "radstand": [1.0, 1.0], "federweg": [0.03, 0.12], "achse": [0.25, 0.55], "last": [0.0, 70.0],
@@ -86,7 +90,10 @@ const GRENZEN_W := {
 	"feder": [4.0, 30.0], "daempfer": [50.0, 1200.0], "moment": [5.0, 90.0], "leistung": [50.0, 750.0], "bremse": [10.0, 150.0],
 	"tempo_max": [0.3, 1.8], "lenkwinkel": [10.0, 45.0], "haftung": [0.3, 1.5], "allrad": [0.0, 1.0], "asr": [0.0, 1.0],
 	"akku_wh": [200.0, 1000.0], "akku_stand": [0.0, 100.0],
+	"modus": [0.0, 2.0], "v_fahrt": TEMPO_GRENZE, "gangart": [0.0, 2.0], "v_gehen": [2.0, 7.0], "v_joggen": [5.0, 15.0], "v_skates": [5.0, 20.0],
+	"licht": [0.0, 2.0], "camping": [0.0, 1.0], "mast": [0.0, 2.0], "mastbild": [0.0, 1.0],
 }
+const WAHL_W := ["modus", "v_fahrt", "gangart", "v_gehen", "v_joggen", "v_skates", "licht", "camping", "mast", "mastbild"]
 const LIVE_W := ["feder", "daempfer", "moment", "leistung", "bremse", "tempo_max", "haftung", "asr", "akku_stand"]
 const LADUNG_W := [["last", "Gepäck", "kg", 1.0], ["achse", "Lage der Achse (vom Heck)", "m", 0.01]]
 const FORM_W := [["masse", "Masse von Wanne, Deckel und Rahmen", "kg", 0.5], ["masse_rad", "Masse je Rad (mit Nabenmotor)", "kg", 0.1]]
@@ -99,9 +106,11 @@ var fahrt = null                       # roboter_fahrzeug_wagen_fahren.gd, solan
 var modus: String:                     # ziehen | mitfahren | buegel (während des Umbaus schon der neue)
 	get:
 		return "ziehen" if fahrt == null else str(fahrt.ziel)
-var tempo_grenze := TEMPO_WERK:        # km/h, Mitfahren
+var tempo_grenze: float:               # km/h, Mitfahren
+	get:
+		return float(p.get("v_fahrt", TEMPO_WERK))
 	set(v):
-		tempo_grenze = clampf(v, TEMPO_GRENZE[0], TEMPO_GRENZE[1])
+		p["v_fahrt"] = clampf(v, TEMPO_GRENZE[0], TEMPO_GRENZE[1])
 var blinker: int:                      # −1 links, 0 aus, +1 rechts (aus der Lenkung; beim Ziehen immer 0)
 	get:
 		return 0 if fahrt == null else int(fahrt.blinker())
@@ -173,10 +182,13 @@ func grenzen() -> Dictionary:
 
 
 func live() -> Array:
-	return LIVE_W
+	return LIVE_W + WAHL_W
 
 
 func set_param(k: String, v) -> void:
+	if k in WAHL_W:
+		_waehlen(k, clampf(float(v), GRENZEN_W[k][0], GRENZEN_W[k][1]))
+		return
 	super.set_param(k, v)
 	if k == "last" and modus == "mitfahren":           # he sits on the lid
 		p["last"] = minf(float(p["last"]), WANNE_KG)
@@ -184,6 +196,36 @@ func set_param(k: String, v) -> void:
 		soc = float(p["akku_stand"])
 	elif k == "last" and float(p["last"]) > WANNE_KG:
 		set_deckel(false)                              # luggage on the lid: it stays shut
+
+
+func _waehlen(k: String, v: float) -> void:
+	"""p[k] ändert sich nur, wenn es auch geht (die Setzer schreiben es selbst); warum nicht, sagen modus_frei() und aufbau.grund()"""
+	match k:
+		"modus":
+			set_modus(MODI[int(roundf(v))][0])
+		"gangart":
+			set_gangart(gangarten()[int(roundf(v))][0])
+		"licht":
+			aufbau.setze(k, AUFBAU.LICHT.ARTEN[int(roundf(v))])
+		"camping", "mast", "mastbild":
+			aufbau.setze(k, int(roundf(v)))
+		_:
+			p[k] = v
+			if modus == "buegel":
+				fahrt.buegel.werte_holen()
+
+
+func einrichten() -> void:
+	"""Labor, vor dem ersten build(): Fahrart, Licht und Mast wie beim letzten Mal (p). Das Zelt ist immer eingepackt"""
+	for k in ["licht", "camping", "mast", "mastbild"]:
+		_waehlen(k, float(p[k]))
+	if float(p["modus"]) >= 0.5:
+		if float(p["zieher"]) >= 0.5:
+			p["modus"] = 0.0
+			return
+		if roundf(float(p["modus"])) == 1.0:
+			p["last"] = minf(float(p["last"]), WANNE_KG)
+		_waehlen("modus", float(p["modus"]))
 
 
 # ---- Modi (Schritt 2) ------------------------------------------------------------------------------------------------------
@@ -225,6 +267,7 @@ func set_modus(name: String, sofort := false) -> String:
 	if fahrt == null:
 		fahrt = FAHREN.new(self)
 	fahrt.umbauen(modus if fahrt.ziel != "" else "ziehen", name)
+	p["modus"] = float(MODI.map(func(x): return x[0]).find(name))
 	if name == "mitfahren":
 		set_deckel(false)
 	if built_ok:
@@ -252,13 +295,20 @@ func gangarten() -> Array:
 
 
 func set_gangart(name: String) -> bool:
-	return modus == "buegel" and fahrt.buegel.set_gangart(name)
+	"""gilt am Zugbügel (vorher gewählt: sobald er daran ist)"""
+	var i := gangarten().map(func(x): return x[0]).find(name)
+	if i < 0:
+		return false
+	p["gangart"] = float(i)
+	if modus == "buegel":
+		fahrt.buegel.werte_holen()
+	return true
 
 
 func set_buegel_tempo(kmh: float) -> void:
 	"""Höchsttempo der gewählten Gangart am Zugbügel"""
 	if modus == "buegel":
-		fahrt.buegel.set_tempo(kmh)
+		set_param("v_" + str(fahrt.buegel.gangart), kmh)
 
 
 func _fahrt_weg() -> void:
@@ -283,6 +333,7 @@ func _fahrt_weg() -> void:
 func build(at: Transform3D, angles := {}) -> void:
 	if fahrt != null and robi_erlaubt and float(p["zieher"]) >= 0.5:
 		fahrt = null                                       # (Robi only pulls)
+		p["modus"] = 0.0
 	if aufbau != null:
 		aufbau.vor_bau()
 	super.build(at, angles)
