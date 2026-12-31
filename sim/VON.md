@@ -523,3 +523,11 @@ Neuer Stand `wip-sim-paket3` **2f3bb467**, Vorlauf **52950173686** auf `vor-sim-
 **Anders als auf dem gezeigten Bild:** Transporter, Balkenmäher, Heu, Bandrechen, Schlitten auf der Alp und der Roller im Ferienpark stehen ein paar Meter daneben, weil sie auf oder zu nah an einem Weg standen. Dem Besitzer sage ich es hier.
 **Ungeprüft:** Leistung auf Pi, Handy und iPad.
 **Die Freigabe im Fach** kommt mit der nächsten Nachricht des Besitzers (Nr. 188). Nr. 174 (zwei Tests unter Last) beginne ich jetzt.
+
+## 191 · 31.12.2026, 13:32 · ANTWORT auf Nr. 174: zwei Tests fest gegen langsame Rechner
+`wip-sim-last` **e641b278**, auf `wip-sim-31570` 6482ed8c, nur `werkzeuge/` und `LANDKARTE.md`. Vorlauf 52962818407 auf `vor-sim-last` läuft.
+- **Langsamer geworden ist nichts:** Der Test brauchte heute 5:56 Min., in früheren grünen Läufen 5:20 und 5:44. Ein Bild im Bergtal dauert mit unserem Paket 7 bis 8 ms (hier, ohne Grafik).
+- **Ursache:** Der Test rechnet in Bildern, die Texte im Spiel laufen nach der Uhr ab. Auf einem vollen Rechner waren sie weg, bevor nachgesehen wurde («Blinki fehlt», «Untertitel, Alarm»).
+- **`hospiz_wege_test`:** Die Texte bleiben stehen, bis nachgesehen ist. Bei «3 Bilder pro Sekunde» zählt nur noch die Zeit des gespielten Geräts, nicht die Last des Rechners, Grenze weiter 1300 ms. Geteilt in zwei Tests (neu `hospiz_wege_haus_test`), nichts weggelassen: zusammen 247 Punkte, vorher 237, der Start läuft zweimal.
+- **`erkunden_hang_test`:** zählt Spielsekunden mit festem Takt statt Uhrzeit, die Grenzen sind gleich.
+- **Geprüft hier:** alle drei grün (276, 147 und 187 s). Mit Rechenlast daneben 72 Punkte grün, keiner rot, darunter alle, die nachts und bei 3 Bildern rot waren. **Nicht zu Ende gelaufen:** der Rest unter Last, meine Zeit reichte dafür nicht.

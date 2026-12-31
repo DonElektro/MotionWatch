@@ -1,9 +1,9 @@
-Zeit: 31.12. 12:57
+Zeit: 31.12. 13:32
 Teil: Tests unter Last
 Ampel: 🟡
-Prozent: 10
-Macht gerade: Besucher, Dreibein und Maschinen fertig; macht zwei Tests fest gegen langsame Rechner
-Fertig: 14:30–16:30, halb Arbeit, halb Warten
+Prozent: 85
+Macht gerade: zwei Tests gegen langsame Rechner fest gemacht, Prüfung läuft
+Fertig: 14:20–15:30, nur Warten auf GitHub
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
