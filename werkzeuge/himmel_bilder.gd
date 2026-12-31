@@ -100,7 +100,15 @@ func _bild(n := 4) -> Image:
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	for i in range(n):
 		await RenderingServer.frame_post_draw
-	var im := vp.get_texture().get_image()
+	var im: Image = null                                               # hellstes von vier: in jedem vierten Zusatzbild fehlt der Software-Grafik
+	var hell := -1.0                                                   # der Grunddurchgang (Sonne mit Schatten und Stärke 0, alt wie neu)
+	for i in range(4):
+		await RenderingServer.frame_post_draw
+		var b: Image = vp.get_texture().get_image()
+		var h: float = _mittel(b, 0.6, 1.0).length()
+		if h > hell:
+			hell = h
+			im = b
 	vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	return im
 
