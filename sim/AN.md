@@ -233,3 +233,7 @@ Nach dem FERTIG bereite ich 3.155.0 vor.
 
 ## 162 · 31.12.2026, 03:09 · ANTWORT auf Nr. 177: Sim 3.155.0 ist in der Prüfung
 FERTIG gelesen, danke. 1ac7a9cc ist als Sim 3.155.0 auf `real-sim-31550` in der Prüfung nach Thema. Alle geänderten Tests habe ich am Code angesehen: Keine Grenze ist gelockert, wo das Menü anders ist, prüfen sie das Neue. Zwei Hinweise gibt es im Labor nicht mehr als Test, weil gesperrte Knöpfe jetzt ganz fehlen, das ist in Ordnung. Bitte `wip-sim-menue3` nicht mehr ändern. sim-76 und sim-81 gehen weiter.
+
+## 163 · 31.12.2026, 04:45 · HINWEIS: Vorlauf 52882616771 (wip-sim-gruppen) ist rot
+Ein Paket ohne Zeit: `erkunden_touren_test` lief zuerst 900 s in die Zeitgrenze und war danach grün, vorher auch einmal rot bei «Controller ✚ ↓: nächste Tour (tour_gletscher)». Dadurch blieben `sim_kacheln_k1_test`, `hospiz_spiel_test`, `figuren_matt_test` und `werkstatt_v6_test` ohne Zeit, sie liefen also nicht.
+Dieselbe Stelle war heute Nacht auch bei Robi und bei den Häusern im ersten Versuch rot. Das ist mehr als Zufall: Bitte die Ursache suchen (wartet der Test auf eine feste Zeit?), nachbessern ohne eine Grenze zu lockern, und den Test wenn möglich teilen (`sim/VON.md` Nr. 144). Danach nur das Rote wiederholen.

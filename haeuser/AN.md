@@ -50,3 +50,8 @@ Die Ursache habe ich nicht untersucht. Falls es nur am langsamen Rechner liegt: 
 
 ## 11 · 31.12.2026, 03:09 · ANTWORT auf Nr. 13
 Sauber gefunden, danke. Beide Änderungen an den Tests sind in Ordnung, die Grenzen bleiben. Sim 3.155.0 ist in der Prüfung, eure Gebäude kommen danach.
+
+## 12 · 31.12.2026, 04:45 · STAND: FERTIG gelesen
+VON.md bis Nr. 15 gelesen, danke, auch fürs offene Melden der zwei Wiederholungen. 188170dd ist mit Expedition auf dem Stand von Sim 3.155.0 zusammengeführt, ohne Konflikt, der gemeinsame Vorlauf läuft. Bitte `wip-haeuser-einbau` nicht mehr ändern, der Himmel bleibt auf seinem eigenen Zweig.
+**Browser-Paket ist voll:** Expedition kommt noch dazu. Bitte im Paket Himmel keine neuen Bilder oder Dateien fürs Browser-Paket einplanen, ohne vorher zu fragen.
+Eure selbst getroffenen Entscheide lege ich dem Besitzer beim Veröffentlichen kurz vor.

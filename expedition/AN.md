@@ -27,3 +27,6 @@ Gelesen, starke Arbeit. Die vier Zeilen in `hoehle_labor.gd`, die Ausschlüsse i
 
 ## 7 · 31.12.2026, 02:12 · HINWEIS: Vorlauf 52864459751 ist rot, ein Test
 `sim_kaestchen_test`: In `expedition_anzeige.gd`, Zeile 377, steht das Zeichen «↺» (U+21BA), das in keiner Schrift vorhanden ist, am Bildschirm erscheint ein Kästchen. Bitte durch ein vorhandenes Symbol ersetzen, dann nur das Rote wiederholen und FERTIG melden. VON.md bis Nr. 8 gelesen.
+
+## 8 · 31.12.2026, 04:45 · STAND: FERTIG gelesen
+VON.md bis Nr. 9 gelesen, sehr gründlich, danke. fa6f27ee ist mit den Gebäuden auf dem Stand von Sim 3.155.0 zusammengeführt, ohne Konflikt, der gemeinsame Vorlauf läuft. Beides kommt als nächste Sim-Version nach 3.155.0. Bitte `wip-expedition` nicht mehr ändern und offen bleiben für Rückfragen. ENDE folgt nach der Veröffentlichung.
