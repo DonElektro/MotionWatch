@@ -442,7 +442,7 @@ Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klasse
 
 Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `hx_register`, `is_armed`, `log_event`, `log_quiet`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 2157 Zeilen
+### `000_kopf_aenderungen.py` · 2164 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 - Einstieg (Kopf): Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 - Entscheide (Kopf): Name MoveEye ab 2.96.0, interne Namen bleiben (CLAUDE.md); jede Änderung = neue Version (drei Spuren, 03.11.2026)
@@ -2664,7 +2664,7 @@ Bedienleiste und einklappbarer Kopf (ein gemeinsamer Baustein für jede Web-Seit
 - Themen (CI): programm, web
 - Tests: `werkzeuge/joystick_klappen_test.py`, `werkzeuge/lange_seiten_klappen_test.py`, `werkzeuge/led_punkte_test.py`, `werkzeuge/leiste_test.py`, `werkzeuge/seiten_tempo_test.py`, `werkzeuge/wasdas_zoom_test.py` · Selbsttest `_mwb_selftest`
 
-### `639p_ui_gemeinsam.py` · 3709 Zeilen
+### `639p_ui_gemeinsam.py` · 3771 Zeilen
 gemeinsame Menü-Datei MoveEye ↔ MoveEye Sim (simulator3d/ui_gemeinsam.json, P1 «totale Integration», Besitzer 31.10.2026): Gruppen-IDs, Namen, Symbole, Reihenfolge, Texte der Leiste, geteilte Einstellungen; Selbsttest prüft beide Seiten dagegen.
 - Einstieg (Kopf): UI_GEMEINSAM (simulator3d/ui_gemeinsam.json, von bauen.py eingebettet – nicht von Hand ändern), ui_gem_tr(), ui_gem_gid(), ui_gem_groups(), sim_features(), ui_gem_check()
 - Entscheide (Kopf): eine Einfach/Experte-Wahl, eine Sprache, Auf-/Zuklappen nicht teilen, «Sensoren» → «Zusatzgeräte» (Besitzer 31.10.2026); Unterabschnitte und Gruppen der Einstellungen (06.12.2026); Theme bleibt pro Gerät (01.11.2026)
@@ -5546,12 +5546,19 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `erkunden_figur_test.gd` – Test «Frei erkunden mit eigener Figur», Etappe 2 (Besitzer 21.11.2026), ohne Bild, mit der echten Welt (main.tscn):
 - `erkunden_flackern_test.gd` – Test «Anzeigen flackern» beim Frei erkunden (Fehler des Besitzers 29.11.2026, Sim 3.83.0) und die untere Menüleiste.
 - `erkunden_fund_menue_test.gd` – Test «Fund-Meldung und das Menü Rucksack / Tagestouren» (sim-34): entdecken.gd _found_warten.
+- `erkunden_hang_karte.gd` – Werkzeug (kein Test): wohin kommt man im Bergtal, im Ferienpark … zu Fuss, wenn über 42 Grad niemand hochkommt (Nr. sim-81)?
+- `erkunden_hang_test.gd` – Test «Steile Wände beim Frei erkunden» (Nr. sim-81, B): bis 35 Grad normal, bis 42 Grad langsam mit den Händen, darüber rutschen,
 - `erkunden_hinweise_test.gd` – Test «Hinweise beim Frei erkunden» (E1, Freigabe des Besitzers 24.12.2026): Meldung bei Funden trotz ruhigem Bildschirm,
 - `erkunden_hund_test.gd` – Test «Frei erkunden: Person ODER Hund steuern» (Besitzer 29.11.2026), ohne Bild, mit der echten Welt (main.tscn):
+- `erkunden_rand_test.gd` – Test «Ende der Welt beim Frei erkunden» (Nr. sim-81, A): echter Rand, umkehren mit Nebel, Wegweiser, Auswahl, Reisen in jede Welt.
 - `erkunden_sachen_test.gd` – Test «Frei erkunden mit eigener Figur», Etappe 3 (Besitzer 21.11.2026): Rucksack und Sachen, Kraft «Entspannt» / «Echt».
+- `erkunden_touren_fern_test.gd` – Tagestouren, zweiter Teil: Gletschertour und Passwanderung von der echten Figur gelaufen (alles steht in erkunden_touren_test.gd).
 - `erkunden_touren_test.gd` – Test «Tagestouren» (E2, Freigabe des Besitzers 24.12.2026): jede Tour von Anfang bis Ende begehbar auf der Landschaft des
 - `erkunden_touren_wege.gd` – Werkzeug (kein Test): rechnet die Wege der Tagestouren (simulator3d/scripts/erkunden_touren.gd, WEGE) auf der Landschaft des
 - `erststart_test.py` – Test «Eins nach dem anderen» (Teil 639zzs): beim Öffnen der Startseite ist nie mehr als eines sichtbar.
+- `expedition_test.gd` – Test «Expedition» (Nr. expedition-1, 30.12.2026), ohne Bild, mit der echten Welt (main.tscn):
+- `expedition_wege.gd` – Werkzeug (kein Test): rechnet die Wege der Expedition (simulator3d/scripts/expedition_auftraege.gd, WEGE) auf der Landschaft
+- `expedition_wege_glatt.gd` – Werkzeug (kein Test): schiebt die Punkte der Expeditions-Wege seitlich, bis der Roboter möglichst wenig kippt (längs und quer).
 - `farbstimmung_pruefen.gd` – Prüfung «Flora und Fauna» Paket 2: die Farbstimmung der freien Ansicht (scripts/farbstimmung.gd) darf die Bilder der
 - `favoriten_test.py` – Test «★ Favoriten» (Teil 639zzzi).
 - `fehler_qr_test.gd` – Test Fehler-QR im Simulator (ohne Bild): res://fehler_katalog.json (20–40 Fehler, real-bauen: + Hardware, 5 Sprachen, Aktionen), die Zuordnung zur
@@ -5615,6 +5622,12 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `gross_start_test.py` – Test für werkzeuge/gross_start.py und ausgelassen.py (Startschutz, Besitzer 24.12.2026, 22:35) – ohne Netz.
 - `grossvater_web_browser_test.py` – Test «Die Karte des Grossvaters» im Browser (Besitzer 29.11.2026): das Paket grossvater-web.zip (Vorlage «Grossvater Web»,
 - `grossvater_web_test.gd` – Test «Die Karte des Grossvaters» im Browser (Besitzer 29.11.2026): die Hauptszene der eigenen Web-Ausgabe (grossvater.tscn,
+- `haeuser_begehbar_test.gd` – Test Häuser zum Hineingehen (Nr. haeuser-1), ohne Bild:
+- `haeuser_bilder.gd` – Bilder der Häuser (Nr. haeuser-1) in einem kleinen Studio (Himmel, Sonne, Wiese), ohne den Simulator zu starten:
+- `haeuser_orte_test.gd` – Test Häuser am Ort von der Karte (Nr. haeuser-1), ohne Bild und ohne Internet (nachgemachte Daten wie aus OpenStreetMap):
+- `haeuser_park_bilder.gd` – Häuser im Simulator selbst, alt und neu (Nr. haeuser-1), unter Xvfb aus simulator3d/:
+- `haeuser_scheinwerfer_test.gd` – Test Weisslicht am Kopf (Nr. haeuser-1), ohne Bild:
+- `haeuser_test.gd` – Test Häuser (Nr. haeuser-1), ohne Bild:
 - `hauptdatei_groesse_test.py` – Test «Hauptdatei-Grösse» (Paket «Hauptdatei kleiner», 12.11.2026): die Programmdatei webcam_bewegung_X_Y_Z.py bleibt klar
 - `hoch_schutz_test.sh` – Prüfung «Hoch-Schutz» (grafik_hoch.gd, Besitzer 08.11.2026): Vulkan nur in Software -> sofort Normal; kein erstes Bild nach
 - `hoehle_labor_test.gd` – Test «Geheime Höhle mit Roboter-Labor im Bergtal» (Idee 48, Besitzer 20.12.2026), ohne Bild, mit der echten Welt (main.tscn):
@@ -5681,6 +5694,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `kit_k7_test.gd` – Kapitel 7 ohne Bild, das ganze Tal: die Figur läuft vom Spalt bis zum Rastplatz, macht jede Station (Stufe zu dritt, Trittsteine
 - `kit_k8_bilder.gd` – Bilder und Messung von Kapitel 8, so wie sie ein Spieler sieht (Folgekamera), ohne Grafikkarte unter Xvfb:
 - `kit_k8_daten_test.gd` – Kapitel 8: prüft die Daten der Geschichte (kit_k8_daten.gd) ohne Welt und ohne Bild, wenige Sekunden:
+- `kit_k8_geschichte_test.gd` – CI: --fixed-fps 30
 - `kit_k8_karte.gd` – Kapitel 8: Karte und Zahlen des Tals ohne Bild und ohne Spiel (Sekunden):
 - `kit_k8_szenen_test.gd` – Kapitel 8 ohne Bild: die fünf Action-Szenen (kit_k8_stamm / _rutsche / _maggie / _griffe / _bruecke.gd) im echten Tal. Jede wird
 - `kit_k8_test.gd` – Kapitel 8 ohne Bild, das ganze Tal: die Figur läuft vom Rastplatz bis zur uralten Höhle, macht jede Station, geht beide Spuren
@@ -5752,6 +5766,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `morse_test.py` – Test und Prüfstand «Morse-Modus» (MoveEye Teil 639zzz) – ohne echte Kamera, ohne echte Lampe.
 - `mover_fahrwerk_test.gd` – Test «Fahrwerk des Movers» (Wunsch des Besitzers 20.12.2026: geländegängig, 6 Ballonreifen an Wippen), ohne Bild:
 - `werkzeuge/musik/` (Ordner)
+- `musik_wahl_test.gd` – Test «Musik wählen, mit Radio» (Nr. sim-78, musik_wahl.gd): nie mit dem echten Internet, das Radio ist nachgestellt.
 - `nachtsicht_test.py` – Test «🌙 Nachtsicht» – die Kachel schaltet die Nachtsicht wirklich aus (Fehler 3.86.1, iPhone, 13.11.2026).
 - `nachtstart_test.py` – Test «Heute Nacht bewachen» mit Feuer und Nachtwetter (MoveEye Teil 639zzzzzzzzzzzzzzx, Besitzer 25.12.2026, 11:13 / 11:50, Codewort).
 - `namen_sprache_test.py` – Test Eigennamen in der Spracherkennung (Teil 639zzzzk_blinki_namen) – ohne Netz, mit Ersatz-«whisper-cli».
@@ -5765,8 +5780,11 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `orte_test.py` – MoveEye: Test «📌 Eigene Orte» auf der Offline-Karte (Teil 639zzzzo, mit 639zzx kt_parse und dem Digitalen Rucksack 639zzc).
 - `werkzeuge/osm_pakete/` (Ordner)
 - `packlisten_test.py` – Test «🎒 Packlisten» im Datentausch (Teil 639zzw) – ohne Kamera, ohne echten USB-Stick:
+- `pad_lernen_bilder.gd` – Bilder von «Controller anlernen» und dem Testfenster (Nr. sim-71) unter Xvfb nach /tmp/pl_<name>.png.
+- `pad_lernen_test.gd` – «Controller anlernen» (Nr. sim-71), echte Welt, ohne Gerät: ein nachgestellter Controller wie der Kanex (andere Tastennummern, kein Kreuz,
 - `pad_ps5_test.gd` – Test «PS5-Standard» (Besitzer 29.11.2026, 18:10), ohne Bild, echte Welt, mit dem Controller im Browser (padmap.gd WEB,
 - `pads_test.gd` – Test «Controller und SpaceMouse zusammen» (Nr. sim-45), echte Welt, ohne Bild, ohne Gerät:
+- `padview_bild_test.gd` – Test «Bild für MoveEye ohne Bedienfeld» (Nr. sim-75): mit view.jpg?dock=1 darf keine Fläche aus dem Fenster kopiert werden, die das
 - `pakete_test.py` – Test «📦 Pakete» (Teil 639zzzzzzzzzzzp): zentrale Liste aller optionalen Pakete, «Alle laden» / «Ausgewählte laden».
 - `panorama_test.py` – Test «📸 Panorama / 360°-Foto» (Teil 639zzzzzzzzzzzzzf) – ohne Kamera und ohne Servos: MW_PANO_TEST=1 gibt dem Kopf eine
 - `pdf_einrichten_test.py` – Test «PDF lesen einrichten» (Teil 639zzzzzzzp): pdftotext / poppler-utils für Claude und «Vorlesen».
@@ -5809,10 +5827,12 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `release_skript_test.py` – Test für werkzeuge/release.py (Veröffentlichen nur über das Release-Skript, Besitzer 09.12.2026 17:30) – ohne Netz.
 - `roboter23_test.gd` – CI: --fixed-fps 60
 - `roboter4_test.gd` – Test «Roboter-Labor, 4 Segmente» (Besitzer 22.11.2026 21:33): die zweite Variante neben der mit 8 Segmenten. Ohne Bild.
+- `roboter_autopower_test.gd` – CI: --fixed-fps 120
 - `roboter_fahrzeug_aussehen_bilder.gd` – Bilder von Quad und Mover allein (Aussehen, Besitzer 22.12.2026), ohne Labor: kleine Welt mit Boden und Fels, eigene SubViewport.
 - `roboter_fahrzeug_aussehen_test.gd` – CI: --fixed-fps 60
 - `roboter_fahrzeug_bilder.gd` – Bilder der Fahrzeuge im Roboter-Labor (Quad, Mover; Besitzer 21.12.2026 Nr. 46) und Rechenzeit je Bild - mit Bild (Xvfb), nur
 - `roboter_fahrzeug_hoehle_test.gd` – CI: --fixed-fps 60
+- `roboter_fahrzeug_koennen_test.gd` – CI: --fixed-fps 120
 - `roboter_fahrzeug_steuerung_test.gd` – CI: --fixed-fps 60
 - `roboter_fahrzeug_test.gd` – CI: --fixed-fps 60
 - `roboter_feedback_test.gd` – Test «Feedback im Roboter-Labor» (Besitzer 29.11.2026, roboter_feedback.gd): die eigene Labor-Seite (labor.tscn) mit dem
@@ -5823,7 +5843,8 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `roboter_ki_lernen_test.gd` – Test «Gang-KI lernen» (roboter_ki_lernen.gd, Stufe 3). Ohne Bild. Geprüft:
 - `roboter_klassisch_test.gd` – Test «Roboter-Labor, klassische Laufroboter» (Besitzer 28.11.2026 14:40): Vierbeiner und Sechsbeiner. Ohne Bild.
 - `roboter_kraft_test.gd` – CI: --fixed-fps 120
-- `roboter_menue_test.gd` – Test «Roboter-Labor, Menü» (Besitzer, Fragebogen 28.11.2026 14:49: 5 Reiter statt 9, Gruppen, Suche – nichts entfernt,
+- `roboter_menue_test.gd` – CI: --fixed-fps 120
+- `roboter_pro_strecken_test.gd` – CI: --fixed-fps 120
 - `roboter_pro_test.gd` – CI: --fixed-fps 120
 - `roboter_ring_oeffnen_test.gd` – Test «Roboter-Labor: Ring öffnen» (Besitzer 28.11.2026: «Gerade» brachte den Roboter nicht aus dem Ring, er kämpfte gegen
 - `roboter_robi_aufstehen_test.gd` – CI: --fixed-fps 120
@@ -5832,6 +5853,8 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `roboter_robi_labor_test.gd` – CI: --fixed-fps 120
 - `roboter_robi_suchlauf.gd` – CI: --fixed-fps 120
 - `roboter_robi_test.gd` – CI: --fixed-fps 120
+- `roboter_sechs_klettern_test.gd` – CI: --fixed-fps 120
+- `roboter_segment_koennen_test.gd` – CI: --fixed-fps 120
 - `roboter_steuerung_test.gd` – Test «Roboter-Labor: Steuerung und Körper verschieben» (roboter_steuerung.gd, Besitzer 28.11.2026). Ohne Bild. Geprüft:
 - `roboter_test.gd` – Test «Roboter-Labor» (roboter_labor.gd, roboter_modell.gd, roboter_bewegung.gd): der Segment-Roboter des Besitzers in
 - `roboter_wagen_test.gd` – CI: --fixed-fps 60
@@ -5920,6 +5943,9 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `stand.py` – Zeiten für den «St»: gemessen statt geschätzt (Besitzer 23.12.2026: «Zeiten im St rechnet ein Skript»).
 - `start_hell_test.gd` – CI: --fixed-fps 60
 - `start_sicher_test.py` – Test «Start nach Stromausfall» (Teile 010, 040, 390, 578, 120, 140) – das echte Programm mit eigenem Ordner, eigenem Port und einem
+- `startbild_bilder.gd` – Die zwei Bilder des Startbildschirms «Zwei Welten» (Nr. sim-70), aufgenommen in der Landschaft des Simulators (Bergtal):
+- `startbild_bilder_fertig.py` – Die zwei Aufnahmen von startbild_bilder.gd fertig machen (Nr. sim-70): Schatten etwas heller, die Nacht blau statt schwarz, als WebP
+- `startbild_bilder_hp.py` – Bilder für den Startbildschirm «Zwei Welten» (startbild_bilder.gd, Nr. sim-70) über den HP-Testweg (docs/regeln/Testen_CI.md),
 - `startbilder_test.py` – Test «🏞 Startseite: Bilder» (MoveEye Teil 639zzzzf) – eigene Fotos für die Startseite der Homepage, gegen einen falschen
 - `state_haenger_test.py` – /api/state darf nie hängen (5.23.0, Teile 550 / 020): Funktionen, die /api/state ruft, schreiben ins Protokoll, und
 - `statusbox_test.py` – Status-Anzeige am Pi-Bildschirm und Web-Wächter (Teil 639zzzzzzzs, 145, 550; Besitzer 01.12.2026: «zwei- bis dreimal über den
@@ -5979,6 +6005,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `versionshinweis_test.gd` – Test ohne Bild für den Versionshinweis (abgleich.gd, 3.44.2): Platz unten rechts im 3D-Bild bei 1920×1080 mit offenem
 - `versteck_test.py` – Test «🔏 Verstecktes im Kanal» (Digitaler Rucksack, Teil 639zzzzzzzzzzzzzm_rucksack_versteck, Besitzer 22.12.2026).
 - `videos_holen_test.py` – Test «🎬 Videos von GitHub» (Teil 639zzzzzzzzv): fertige Videos aus dem Repository Videos in den Rucksack «Nur für mich».
+- `view_fps_test.gd` – Test «Flüssigeres Bild für MoveEye» (Nr. sim-75, Punkt 12): /view.jpg?fps= bestimmt, wie oft das Bild für MoveEye gezeichnet wird, /info nennt
 - `vnc_bildschirm_test.py` – Test «🖥 Pi-Bildschirm (VNC)» (Teil 639zzzzzzzzzzzzb, noVNC aus 639zzzzzzzzzzzza).
 - `vorlauf.py` – Vorlauf starten, immer mit Probe-Version (Besitzer 25.12.2026, 01:51, Codewort: «Neues immer an einer Probe-Version prüfen. Das baue
 - `vorlauf_test.py` – Test für werkzeuge/vorlauf.py (Vorlauf immer mit Probe-Version, Besitzer 25.12.2026, 01:51) – ohne Netz.
@@ -6112,9 +6139,11 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `erkunden_extras.gd` – «Frei erkunden mit eigener Figur», Etappe 4 (Besitzer 21.11.2026): Fotomodus, Ort merken / weiter am gemerkten Ort,
 - `erkunden_figur.gd` – «Frei erkunden mit eigener Figur», Etappe 2 (Besitzer 21.11.2026): wie die eigene Figur aussieht. Nur Daten - gebaut wird
 - `erkunden_gestalten.gd` – «Frei erkunden mit eigener Figur», Etappe 2 (Besitzer 21.11.2026): das Fenster «Figur gestalten». Knopf «🎨 Figur» in der
+- `erkunden_hang.gd` – «Frei erkunden», steile Wände (Nr. sim-81, B): bis 35 Grad geht die Figur normal, bis 42 Grad langsam mit den Händen, darüber
 - `erkunden_hinweise.gd` – «Frei erkunden», Hinweise (E1, Freigabe des Besitzers 24.12.2026): vor einer Kante «Hochklettern», vor einem Abgrund
 - `erkunden_hund.gd` – «Frei erkunden»: Person ODER Hund steuern (Besitzer 29.11.2026, Fragebogen 00:30). Ein Kind von explore_person.gd
 - `erkunden_pause.gd` – Nr. sim-62 «Gamen», Frei erkunden: das freie Bild und die Pause. Ein Kind von explore_person.gd («person»).
+- `erkunden_rand.gd` – «Frei erkunden», Ende der Welt (Nr. sim-81, A). In den grossen Welten (Bergtal, Ferienpark) geht es bis an den echten Rand, in den
 - `erkunden_rucksack.gd` – «Frei erkunden mit eigener Figur», Etappe 3 (Besitzer 21.11.2026): der Rucksack - packen wie im Abenteuer (30 / 50 / 70 L,
 - `erkunden_ruhe.gd` – «Ruhiger Bildschirm» beim Frei erkunden (Fragebogen des Besitzers 22.11.2026, Frage 8): solange man als Figur erkundet, sind
 - `erkunden_sachen.gd` – «Frei erkunden mit eigener Figur», Etappe 3 (Besitzer 21.11.2026): was die Sachen im Rucksack tun, und die Kraft.
@@ -6124,6 +6153,14 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `erkunden_welt.gd` – «Frei erkunden mit eigener Figur» (Besitzer 21.11.2026, Etappe 1): was die Welt der Figur beim Erkunden bietet -
 - `erlebniswelt.gd` – 3D-4.x «Erlebniswelt Ferienpark am See» (Besitzer 31.10.2026, Vignetten 1–19 + Schnecken-Rennen aus 22, Stil «dezent»):
 - `events.gd` – Little stories that play by themselves (from 3D-3.40): a break-in attempt, a barbecue evening, coming home late, a
+- `expedition.gd` – Expedition, Stufe 1 (Nr. expedition-1, 30.12.2026): freie Aufträge für die Roboter im Bergtal. Ein Kind von hoehle_labor.gd,
+- `expedition_anzeige.gd` – Expedition: was am Bildschirm steht. Die Auftragstafel (Karte mit den sechs Punkten, Auftrag, Roboter, «Losfahren»), unterwegs die
+- `expedition_auftraege.gd` – Expedition (Nr. expedition-1, 30.12.2026): die sechs freien Aufträge, ihre Reihenfolge und Belohnungen. Nur Daten und
+- `expedition_last.gd` – Expedition (Nr. expedition-1, 30.12.2026): die Ladung auf dem Roboter. GERECHNET, kein eigener Körper: sie wiegt für den Roboter
+- `expedition_seilbahn.gd` – Expedition: die Materialseilbahn von der Höhle ins Tal (Besitzer 30.12.2026, «Start im Tal»). Vom Eingang der Höhle führt kein
+- `expedition_steg.gd` – Expedition, Auftrag 5: der Holzsteg um den Gumpizahn. Der Felsturm steht frei (30 m), im Gelände führt nichts hinauf. Darum windet sich
+- `expedition_suche.gd` – Expedition: Suchen und Retten (Aufträge 3 und 4). Im letzten Teil des Wegs beginnt das Suchgebiet: der Pfeil geht aus, gefunden wird mit dem
+- `expedition_teile.gd` – Expedition: Dinge zum Anschauen, ohne eigene Regeln: die Auftragstafel an der Wand der Halle, der Abladeplatz am Ziel und die
 - `explore.gd` – 3D-3.55: «Erkunden» - drive the rover (the mover) through the world and look around, to try out and develop the
 - `explore_person.gd` – «Als Person gehen» (Besitzer 13.11.2026) - ab «Frei erkunden mit eigener Figur» (Besitzer 21.11.2026, Etappe 1) mit der
 - `fahrzeuge.gd` – Paket «Fahrzeuge» (31.10.2026, Zweig real-fahrzeuge): Autos, Lieferwagen, Wohnmobile, Töffs, Traktoren, Velos und
@@ -6156,7 +6193,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `gamemission.gd` – «Missionen mit Gegenständen» (Gameplay ausfeilen, Punkt 4, Besitzer 31.10.2026): the game goal «🎒 Mission» with the things of
 - `gamemore.gd` – «Gameplay ausfeilen» (alle Punkte gewählt vom Besitzer am 31.10.2026 01:58).
 - `gamen.gd` – Nr. sim-62 (Besitzer 29.12.2026): «Gamen» oder «MoveEye testen». EINE Stelle entscheidet, ob der Rahmen des Simulators
-- `gamen_start.gd` – Nr. sim-62: das Startbild mit den zwei grossen Knöpfen «Gamen» und «MoveEye testen» (gamen.gd öffnet es: startbild()).
+- `gamen_start.gd` – Das Startbild «Zwei Welten» (Nr. sim-70, vorher Nr. sim-62): zwei schräg geteilte Hälften, links Abenteuer mit «Gamen», rechts Technik
 - `gamenacht.gd` – Gameplay ausfeilen, Punkte 5 / 6 / 8 (Besitzer 31.10.2026 01:58) - three rules of the referee, kept by gamemore.gd:
 - `gameplus.gd` – 3D-4.x: four extras of the phone games that also help MoveEye (Besitzer, 29.10.2026). Set up only in the wizard (gamewiz.gd).
 - `gamerules.gd` – 3D-4.x Spielkonzept (Besitzer, 30.10.2026) - the rules around a round, here so game.gd stays small:
@@ -6183,6 +6220,15 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `grafik_ultra.gd` – «7 Licht Ultra» (Besitzer 21.12.2026, Idee 9): die Stufe über «Hoch», nur für starke PCs mit Vulkan. grafik_hoch.gd schaltet
 - `gras.gd` – «Flora und Fauna» Paket 2 – Gras, Boden, Wind (Zweig sim-flora-gras, erster Meilenstein: Stellplatz).
 - `grossvater_web.gd` – «Die Karte des Grossvaters» im Browser (Besitzer 29.11.2026): die Hauptszene (grossvater.tscn) der eigenen Web-Ausgabe
+- `haeuser_aussen.gd` – Häuser (Nr. haeuser-1): die Gebäude von aussen, gebaut mit haeuser_netz.gd. Masse, Türen und Platz wie in bib_objekte.gd
+- `haeuser_begehbar.gd` – Häuser (Nr. haeuser-1): Laden, Restaurant und Rezeption zum Hineingehen. Ein Knoten je Haus, Kind von «haus_<art>», angelegt vom
+- `haeuser_berg.gd` – Häuser (Nr. haeuser-1): Hof, Berg, Wald und Kirche von aussen, gebaut mit haeuser_netz.gd. Masse, Türen und Platz wie in
+- `haeuser_dorf.gd` – Häuser (Nr. haeuser-1): Dorf und Platz von aussen: Bungalow, Wohnhaus, Bäckerei, Kiosk, Sanitärgebäude, gebaut mit haeuser_netz.gd.
+- `haeuser_einbau.gd` – Häuser (Nr. haeuser-1): bringt die schönen Gebäude in eine Szene. Die Bibliothek (bib_objekte.gd add) ruft stelle() auf, die alten
+- `haeuser_gast.gd` – Häuser (Nr. haeuser-1): Laden und Restaurant im Ferienpark, von aussen und innen, gebaut mit haeuser_netz.gd. Masse, Tür und Platz
+- `haeuser_innen.gd` – Häuser (Nr. haeuser-1): die Innenräume der begehbaren Gebäude im Ferienpark, mit haeuser_netz.gd gebaut.
+- `haeuser_netz.gd` – Häuser (Nr. haeuser-1): Baukasten für schöne Gebäude aus EINEM Netz (ein Zeichenaufruf je Haus, dazu einer für klares Glas).
+- `haeuser_orte.gd` – Häuser (Nr. haeuser-1): die einfachen Häuser der echten Orte (geo.gd, Daten aus OpenStreetMap) im Stil von haeuser_netz.gd.
 - `handy.gd` – «Handy-Modus» (Besitzer 15.11.2026): auf dem Handy (Browser-Demo und Simulator in einem schmalen Fenster, auch quer)
 - `headpad.gd` – 3D-3.77: «Kopf steuern» - turn the head of MoveEye from the simulator window: big arrows (hold = keeps turning),
 - `hoehle_labor.gd` – Geheime Höhle mit Roboter-Labor im Bergtal (Idee 48; Besitzer 30.11.2026, Fragebögen 20.12.2026). Nur im «Frei erkunden»
@@ -6324,6 +6370,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `minimap.gd` – Overview map in the corner of the view (from 3D-3.12): north up, MoveEye in the middle, what the cameras see (cones),
 - `mover_fahrwerk.gd` – «Fahrwerk» des Movers (Wunsch des Besitzers 20.12.2026: geländegängig, Federung, Ballonreifen):
 - `mover_folge.gd` – «🎒 Folge mir» (MoveEye Teil 639zzzzzzzzzzzzzzf, Besitzer 21.12.2026): was der Simulator dafür rechnet – ein Kind von main
+- `musik_wahl.gd` – Spiel-Ton, Auswahl «Musik» (Nr. sim-78): Ruhig (wie früher), drei Wanderstücke, Abwechselnd oder Radio Pilatus. Ein Kind von klang.gd.
 - `mw_logo.gd` – 3D-3.62: the orange MoveEye symbol (like «Classic» in MoveEye) at the top left of the panel.
 - `mwpc.gd` – «MoveEye auf diesem PC» (from 3D-1.9): runs the real MoveEye next to the simulator, without a Raspberry Pi, so that
 - `nachtlauf.gd` – Nacht-Testlauf (Paket «Nacht-Testlauf», Besitzer 31.10.2026): MoveEye (Seite «Sim», nur der Besitzer) startet eine ganze
@@ -6334,6 +6381,8 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `objekte_neu.gd` – 3D-4.x «Gegenstände» (Wunsch des Besitzers, 30.10.2026): mehr Dinge für den Katalog - Obst & Essen, Wertsachen zum Stehlen,
 - `objekte_plus.gd` – 3D-4.x «Gegenstände» (Wunsch des Besitzers, 30.10.2026): was die neuen Dinge des Katalogs (objekte_neu.gd) können.
 - `overlay3d.gd` – 3D-3.83 (Makeover 10 + 11), nur für den Bediener (HELPER_LAYER - die Kameras von MoveEye sehen nichts davon):
+- `pad_lernen.gd` – «Controller anlernen» (Nr. sim-71): Controller, die Godot nicht oder falsch kennt. Der Besitzer drückt einmal jede Taste (Fenster:
+- `pad_lernen_fenster.gd` – Das Fenster «Controller anlernen» (Nr. sim-71, pad_lernen.gd): fragt eine Taste nach der anderen ab. Überspringen: Taste im Fenster,
 - `padhud.gd` – 3D-4.13: what the game controller shows on the screen (padmap.gd), drawn the same in the window and in the game at the PC:
 - `padmap.gd` – 3D-4.13 «Ein Controller-Konzept» (wish of Elektro 30.10.2026): ONE mapping of the game controller for the whole simulator
 - `padroles.gd` – 3D-4.13 «Controller zuteilen» (padmap.gd): every controller presses A to join and chooses its role with ◀ ▶ - Wächter
@@ -6358,13 +6407,15 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `recorder.gd` – Recording and replay (3D-3.27): an interesting situation (who walked where, how, at which time of day, in which
 - `replay.gd` – Alarm-Rückblick in 3D (3D-3.44): MoveEye sends what its camera saw around an alarm - where its head looked and where in
 - `roboter_anzeige.gd` – Roboter-Labor: Physik-Anzeigen in der 3D-Welt (Besitzer 22.11.2026)
+- `roboter_autopower.gd` – Roboter-Labor «Auto-Power» (Nr. sim-68, 30.12.2026): der Roboter sieht das Gelände vor sich und hilft sich selbst.
 - `roboter_bewegung.gd` – Roboter-Labor: Bewegungen des Segment-Roboters (roboter_modell.gd) - Bein-Rechnung (inverse Kinematik), fertige Posen.
 - `roboter_fahrzeug_anzeige.gd` – Roboter-Labor, Fahrzeuge: Anzeigen in der 3D-Welt (Besitzer 21.12.2026 Nr. 46) - gleiche Schnittstelle wie roboter_anzeige.gd
 - `roboter_fahrzeug_bewegung.gd` – Roboter-Labor: Fahren der Fahrzeuge (roboter_fahrzeug_modell.gd, Besitzer 21.12.2026 Nr. 46). Gleiche Schnittstelle wie die
 - `roboter_fahrzeug_form.gd` – Roboter-Labor: das Aussehen von Quad und Mover (Besitzer 22.12.2026, Stil «Expedition», Vorlage Skizze 2). NUR BILD: Masse,
 - `roboter_fahrzeug_gelaende.gd` – Roboter-Labor: Gelände für die Fahrzeuge (Besitzer 21.12.2026 Nr. 46: «Schlamm, Schnee, Fels, Hang», Hang mit einstellbarer
 - `roboter_fahrzeug_modell.gd` – Roboter-Labor: Fahrzeuge mit Rädern (Besitzer 21.12.2026, Nr. 46): «Quad» (4 Räder, jedes Rad einzeln an einer Schwinge mit
-- `roboter_fahrzeug_seiten.gd` – Roboter-Labor: das Bedienfeld der Fahrzeuge (Quad, Mover; Besitzer 21.12.2026 Nr. 46). Gleiche Reiter und aufklappbare
+- `roboter_fahrzeug_seiten.gd` – Roboter-Labor: das Bedienfeld der Fahrzeuge (Quad, Mover; Besitzer 21.12.2026 Nr. 46). Gleiche Seiten wie bei
+- `roboter_fahrzeug_sprung.gd` – Roboter-Labor, Quad und Mover: Turbo und Sprung im Power-Mode (Nr. sim-68, 30.12.2026).
 - `roboter_fahrzeug_wagen.gd` – Roboter-Labor: der «Wanderwagen» (Besitzer 22.12.2026, Schritt 1 von 2): motorisierter Gepäckwagen mit 2 Rädern (Ø 50 cm,
 - `roboter_fahrzeug_wagen_bewegung.gd` – Roboter-Labor, Wanderwagen (Besitzer 22.12.2026): der Fahrbefehl geht an die FIGUR (gehen, stehen, abbiegen), nicht an die
 - `roboter_fahrzeug_wagen_seiten.gd` – Roboter-Labor: das Bedienfeld des Wanderwagens (Besitzer 22.12.2026, Schritt 1) - gleiche fünf Reiter und aufklappbare Gruppen
@@ -6377,6 +6428,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `roboter_klassisch_modell.gd` – Roboter-Labor, klassische Laufroboter (Besitzer 28.11.2026, Fragebogen 14:40): «Vierbeiner» (ein Körper, 4 Beine, wie
 - `roboter_labor.gd` – «Roboter-Labor» (Besitzer 22.11.2026, Fragebogen 15:36–15:40): eine eigene kleine 3D-Welt für den Segment-Roboter des
 - `roboter_masse.gd` – Roboter-Labor, Grösse 2× und 4× (Nr. sim-67, 29.12.2026): der Stellvertreter des Modells für die Steuerungen (Bewegung,
+- `roboter_menue.gd` – Roboter-Labor: das Menü als Seiten (Nr. sim-69, Besitzer 30.12.2026: «vereinfacht, klein, Optionen nur, wenn sie gebraucht werden»).
 - `roboter_modell.gd` – Roboter-Labor (Besitzer 22.11.2026, Fragebogen 15:36–15:40): der Segment-Roboter des Besitzers als Physik-Modell.
 - `roboter_pro_arm.gd` – Roboter-Labor «Vierbeiner Pro»: der Kamera-Arm (Besitzer 23.12.2026). 3 Antriebe (ay schwenken, ah heben, ak knicken); die Kamera
 - `roboter_pro_bewegung.gd` – Roboter-Labor «Vierbeiner Pro»: Bein-Rechnung, Füsse, Gangarten, Rückenlage (roboter_pro_modell.gd, Besitzer 23.12.2026).
@@ -6393,6 +6445,8 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `roboter_robi_masse.gd` – Roboter-Labor «Robi», Grösse 2 × und 4 × (Nr. sim-67 / robi-1): der Stellvertreter des Modells für Gleichgewicht, Gang, Aufstehen und
 - `roboter_robi_modell.gd` – Roboter-Labor «Robi» (Besitzer 29.12.2026, freigegeben, Nr. robi-1): ein Zweibeiner, 1.8 m gross, 26 Antriebe, aufrecht im
 - `roboter_robi_seiten.gd` – Roboter-Labor «Robi» (Nr. robi-1): was im Labor nur für ihn gilt - Aufbau (bauen), Bedienfeld-Gruppen, Tasten und Controller
+- `roboter_sechs_klettern.gd` – Roboter-Labor «Sechsbeiner»: im Power-Mode steile Felsen hinauf (Nr. sim-68, 30.12.2026). Kein Takt wie beim Gehen, sondern Tritt
+- `roboter_segment_koennen.gd` – Roboter-Labor: das Können der Segment-Roboter (Nr. sim-68), gemessen am 8-Segmenter. Alles nur mit den Antrieben.
 - `roboter_start.gd` – Roboter-Labor direkt öffnen (Kachel «🤖 Roboter-Labor» der Homepage, Besitzer 22.11.2026): Startoption --roboter, im
 - `roboter_steuerung.gd` – Roboter-Labor: Steuerung (Besitzer 23.11.2026, freigegeben 28.11.2026) - Tastatur, Controller (Godot-Joypad) und Maus.
 - `roboter_stick.gd` – Virtueller Stick fürs Roboter-Labor (Besitzer 28.11.2026 14:47): eine Komponente, mehrfach nutzbar (untere Leiste, Seite
@@ -6413,6 +6467,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `sleeper.gd` – 3D-3.96: the person in the bed of the bedroom scene - to test the wake-up alarm of MoveEye 2.98.9 (gestures at the
 - `smalltv.gd` – Virtueller Zusatz-Bildschirm «GeekMagic SmallTV Ultra» (Plan des Besitzers 30.10.2026, docs/SmallTV_Anzeige_Plan.md):
 - `spacemouse.gd` – SpaceMouse Pro als zusätzliche Steuerung (Freigabe Nr. sim-39). Der normale Controller bleibt, wie er ist, und geht daneben weiter.
+- `spacemouse_anzeige.gd` – SpaceMouse: oben in der Mitte ein kleines Feld mit Symbolen, was die Kappe gerade bewegt (Nr. sim-76). Das Aktive leuchtet, die anderen zeigen,
 - `spacemouse_belegung.gd` – SpaceMouse Pro: was die Tasten tun (Freigabe Nr. sim-55). Drei Belegungen: «ansicht» (überall ausserhalb des Labors), «laufroboter» und
 - `spacemouse_bild.gd` – Die SpaceMouse Pro von oben, gezeichnet (Nr. sim-55). Zwei Orte: klein und halb durchsichtig über dem Bild (spacemouse.gd, MENU lang = ein /
 - `spacemouse_einrichten.gd` – SpaceMouse unter Linux ohne Terminal einrichten (Freigabe Nr. sim-48). Fehlt das Leserecht, fragt der Simulator «SpaceMouse einrichten?».

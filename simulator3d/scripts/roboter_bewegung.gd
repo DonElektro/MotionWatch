@@ -108,6 +108,7 @@ func apply(d: Dictionary) -> void:
 # Die Füsse rechnen in einem waagrechten Rahmen je Segment (Neigung aus der Physik): auf der Rampe bleiben die Beine
 # senkrecht, eine Welle im Rücken hebt die Füsse nicht vom Boden.
 const ANZ = preload("res://scripts/roboter_anzeige.gd")
+const KOENNEN = preload("res://scripts/roboter_segment_koennen.gd")
 const GAENGE := [["welle", "Wellengang"], ["dreifuss", "Dreifuss"], ["raupe", "Raupengang"], ["auto", "Automatisch"], ["ki", "KI"]]
 const ABLAEUFE := [["raupenwelle", "Raupenwelle"], ["schlange", "Kurve (Schlange)"], ["einrollen", "Einrollen und öffnen"],
 		["aufstehen", "Aufstehen"]]
@@ -116,6 +117,7 @@ const BETA_2 := {"welle": 0.8, "raupe": 0.85, "dreifuss": 0.7}   # 2 Segmente: l
 const POWER_FLOTT := 1.7                 # Power-Mode: Lauftempo × dies
 const AUFRICHTEN_2 := 0.6                # 4 Beine: Anteil der Querneigung, den die Beine zurückstellen (0 = gar nicht, 1 = ganz)
 
+var segk = KOENNEN.new(self)        # Querhang, Gräben, Mauern
 var mode := ""                         # "" (von Hand / Pose) | "gang" | "ablauf"
 var gang := "auto"
 var gang_now := "welle"                # what «auto» picked
@@ -154,6 +156,8 @@ var latch_wait := false                # true: latch_wanted is off until the end
 
 
 func start_gang(g: String) -> void:
+	if segk.laeuft():
+		return                                 # (he is on a wall or over a ditch: finish that first)
 	gang = g if g in GAENGE.map(func(x): return x[0]) else "auto"
 	_prog_t = 0.0
 	_prog_p = m.segment_xf(0).origin if m != null and m.built_ok else Vector3.ZERO
@@ -164,6 +168,7 @@ func start_gang(g: String) -> void:
 
 func stop() -> void:
 	"""everything stands still in the standing pose"""
+	segk.abbrechen()
 	mode = ""
 	seq = []
 	seq_name = ""
@@ -235,6 +240,27 @@ func springen() -> bool:
 	return false
 
 
+# ---- Können (Auto-Power: Schnittstelle siehe Kopf von roboter_autopower.gd; Vierbeiner und Sechsbeiner haben ihr eigenes) ----
+func koennen() -> Dictionary:
+	return segk.kann() if (get_script() as Script).get_base_script() == null else {}
+
+
+func koennen_abstand(art: String, hindernis: Dictionary) -> float:
+	return segk.anlauf(art, hindernis)
+
+
+func koennen_start(art: String, _hindernis: Dictionary) -> bool:
+	return segk.machen("graben" if art == "weit" else "mauer")
+
+
+func koennen_laeuft() -> bool:
+	return segk.laeuft()
+
+
+func koennen_bereit() -> bool:
+	return segk.bereit()
+
+
 func step(dt: float) -> void:
 	if m == null or not m.built_ok:
 		return
@@ -244,6 +270,8 @@ func step(dt: float) -> void:
 		_gang_step(dt)
 	elif mode == "ring":
 		_ring_step(dt)
+	elif mode == "koennen":
+		segk.step(dt)
 	if latch_wait and not (mode == "ablauf" and seq_name == "oeffnen") and m.latch["state"] == "open" and ends_apart():
 		latch_restore()
 
@@ -565,7 +593,7 @@ func _seq_step(dt: float) -> void:
 			seq_t = dur
 			keys = Vector2.ZERO
 		else:
-			keys = Vector2(0.0, 1.0)
+			keys = Vector2(0.0, float(e["roll"]))
 			_ring_step(dt)
 	elif e.has("do"):
 		m.latch_wanted = e["do"] == "latch_on"
@@ -885,6 +913,9 @@ func _ring_step(dt: float) -> void:
 			else:
 				dv = 1.0
 			tv = clampf(err / 0.8, -1.0, 1.0) * signf(dv)
+	var hg: Vector2 = segk.hang(dt, rs, dv, tv)      # steep cross slope: he turns downhill (roboter_segment_koennen.gd)
+	dv = hg.x
+	tv = hg.y
 	drive = move_toward(drive, dv, dt * 1.5)
 	turn = move_toward(turn, tv, dt * 1.5)
 	ring_lean = rs["lean"]
@@ -903,7 +934,7 @@ func _ring_step(dt: float) -> void:
 	var w: float = m.u("halbe_breite")
 	var lat := ring_lat()
 	var dirv := 1.0 if drive >= 0.0 else -1.0
-	var lean_err := deg_to_rad(turn * (c_lean_max if meth == "c" and c_lean_max > 0.0 else ring_lean_max) - ring_lean)
+	var lean_err := deg_to_rad(turn * (c_lean_max if meth == "c" and c_lean_max > 0.0 else ring_lean_max) * (1.0 - segk.hang_k) - ring_lean)
 	if meth == "c":
 		_ring_c(dt, rs, lean_err)
 		return
@@ -992,16 +1023,16 @@ func _ring_c(dt: float, rs: Dictionary, lean_err: float) -> void:
 	var w: float = m.u("halbe_breite")
 	var reach: float = (m.u("oberschenkel") + m.u("unterschenkel")) * 0.97
 	var lat := ring_lat()
-	var ht := ring_target()
+	var ht: float = ring_target() + segk.hang_hoch
 	var vt := drive * maxf(tempo * flott * c_speed, 0.08)
 	if c_weit > 0.5:
 		vt *= 1.0 - _ring_fang                              # (first upright again, then on)
-	var dx := vt * c_lead + c_kv * (vt - _ring_v) * c_lead
+	var dx: float = vt * c_lead + c_kv * (1.0 + segk.hang_kv * segk.hang_k) * (vt - _ring_v) * c_lead + segk.hang_weg(dt, vt, _ring_v)
 	var dy := c_kh * (ht - (c.y - gy))
 	var pivot := c
 	var des := Transform3D(Basis(fw, lean_err * c_tilt) * Basis(ax, -dx / maxf(ht, 0.05)), Vector3.ZERO)
 	if c_weit > 0.5:
-		des.basis = Basis(Vector3.UP, turn * c_gier * sqrt(flott) * c_lead * absf(drive) * (1.0 - _ring_fang)) * des.basis
+		des.basis = Basis(Vector3.UP, turn * c_gier * (1.0 + segk.hang_gier * segk.hang_k) * sqrt(flott) * c_lead * absf(drive) * (1.0 - _ring_fang)) * des.basis
 	des = Transform3D(des.basis, pivot + fw * dx + Vector3.UP * dy - des.basis * pivot)
 	var press := 0.004 + (0.006 if m.ground_contacts() < 3 else 0.0)
 	var d := {}

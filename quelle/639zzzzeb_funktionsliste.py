@@ -8,7 +8,7 @@
 #@ Entscheide: Liste mit allem seit 4.44, Marke «neu» und Zahl neu, nichts Internes, Reihe «Neu dazugekommen» mit Wetter, Karte und
 #@    Touren, Panorama, Tresor, Letzte Nacht, Spurlos im heutigen Stil, fünf Sprachen (Besitzer 30.12.2026, Freigabe moveeye-10)
 # ----------------------------------------------------------------------------
-# Stand Funktionsliste: MoveEye 5.46.0 · Sim 3.154.0
+# Stand Funktionsliste: MoveEye 5.48.0 · Sim 3.154.0
 # (Diese Zeile liest werkzeuge/aktuell_pruefen.py: bis zu dieser Nummer ist die Liste nachgeführt. Bei jedem Nachführen anpassen,
 #  auch wenn nichts dazukommt.)
 #

@@ -1,6 +1,74 @@
 {
- "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0 bis 3.154.0: zum Korrekturlesen.",
+ "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0 bis 3.156.0: zum Korrekturlesen.",
  "sim": {
+  "3.156.0": {
+   "punkte": [
+    {
+     "id": "expedition",
+     "ziel": {
+      "sim_aktion": {
+       "action": "roboter",
+       "do": "open"
+      }
+     },
+     "name": {
+      "de": "Expedition im Bergtal, schönere Häuser",
+      "en": "Expedition in the mountain valley, nicer buildings",
+      "fr": "Expédition dans la vallée, bâtiments plus beaux",
+      "it": "Spedizione nella valle, edifici più belli",
+      "rm": "Expediziun en la val, edifizis pli bels"
+     },
+     "text": {
+      "de": "Expedition: sechs Aufträge im Bergtal, die du an der Auftragstafel in der Höhle wählst. Als Lohn gibt es Farben und Teile für deine Roboter. Die Häuser sehen neu aus, in Laden, Restaurant und Rezeption kannst du hineingehen. Frei erkunden: Steile Hänge gehen mit den Händen, am Ende der Welt zeigen Wegweiser weiter. Neu sind auch «Musik» unter Licht & Ton, «Controller anlernen» und vier Tastengruppen für die SpaceMouse.",
+      "en": "Expedition: six jobs in the mountain valley, chosen at the job board in the cave. You earn colours and parts for your robots. The buildings have a new look, and you can walk into the shop, the restaurant and the reception. Free exploring: use your hands on steep slopes, and signposts lead on at the end of the world. Also new: «Music» under Light & sound, teaching a controller, and four button groups for the SpaceMouse.",
+      "fr": "Expédition : six missions dans la vallée, à choisir au tableau des missions dans la grotte. En récompense : des couleurs et des pièces pour tes robots. Les bâtiments ont un nouvel aspect, tu peux entrer dans le magasin, le restaurant et la réception. Exploration libre : les pentes raides se grimpent avec les mains, au bout du monde des panneaux montrent la suite. Nouveau aussi : «Musique» sous Lumière et son, l'apprentissage d'une manette et quatre groupes de touches pour la SpaceMouse.",
+      "it": "Spedizione: sei incarichi nella valle, da scegliere alla bacheca nella grotta. In premio colori e pezzi per i tuoi robot. Gli edifici hanno un nuovo aspetto, puoi entrare nel negozio, nel ristorante e nella reception. Esplorazione libera: i pendii ripidi si salgono con le mani, alla fine del mondo i cartelli indicano dove proseguire. Nuovi anche «Musica» sotto Luce e suono, l'apprendimento di un controller e quattro gruppi di tasti per la SpaceMouse.",
+      "rm": "Expediziun: sis incumbensas en la val, che ti tschernas a la tavla en la chaverna. Sco paja datti colurs e parts per tes robots. Ils edifizis han in nov aspect, ti pos entrar en la butia, en l'ustaria ed en la recepziun. Explorar liber: spundas stippas van cun ils mauns, a la fin dal mund mussan tavlas co i va vinavant. Nov èn era «Musica» sut Glisch e tun, emprender in controller e quatter gruppas da tastas per la SpaceMouse."
+     },
+     "link": {
+      "de": "Zum Roboter-Labor ›",
+      "en": "To the robot lab ›",
+      "fr": "Vers le labo de robots ›",
+      "it": "Al laboratorio dei robot ›",
+      "rm": "Tar il labor da robots ›"
+     }
+    }
+   ]
+  },
+  "3.155.0": {
+   "punkte": [
+    {
+     "id": "labor2",
+     "ziel": {
+      "sim_aktion": {
+       "action": "roboter",
+       "do": "open"
+      }
+     },
+     "name": {
+      "de": "Roboter-Labor 2 und neuer Start",
+      "en": "Robot lab 2 and new start",
+      "fr": "Labo de robots 2 et nouvel accueil",
+      "it": "Laboratorio dei robot 2 e nuovo avvio",
+      "rm": "Labor da robots 2 e nov cumenzament"
+     },
+     "text": {
+      "de": "Roboter-Labor: Mit Auto-Power gehen die Roboter selbst um Hindernisse herum oder springen und klettern darüber. Der Sechsbeiner klettert steile Felsen, Quad und Mover haben Turbo und Sprung. Das Menü im Labor ist aufgeräumt. Neuer Startbildschirm mit zwei Welten: Abenteuer und Technik. Im Bild für MoveEye ist das Bedienfeld nicht mehr zu sehen.",
+      "fr": "Labo de robots : avec Auto-Power, les robots contournent eux-mêmes les obstacles, ou les franchissent en sautant ou en grimpant. Le robot à six pattes grimpe des rochers raides, le quad et le Mover ont un turbo et un saut. Le menu du labo est rangé. Nouvel écran d'accueil avec deux mondes : aventure et technique. Le panneau de commande n'apparaît plus dans l'image pour MoveEye.",
+      "it": "Laboratorio dei robot: con Auto-Power i robot aggirano da soli gli ostacoli oppure li superano saltando o arrampicandosi. Il robot a sei zampe scala rocce ripide, quad e Mover hanno turbo e salto. Il menu del laboratorio è riordinato. Nuova schermata iniziale con due mondi: avventura e tecnica. Il pannello di comando non compare più nell'immagine per MoveEye.",
+      "rm": "Labor da robots: cun Auto-Power van ils robots sezs enturn ils obstachels u siglian e raivan sur els vi. Il robot cun sis chommas raiva sin grippa stippa, quad e Mover han turbo e sigl. Il menu dal labor è ruma. Nov maletg d'avrir cun dus munds: aventura e tecnica. Il panel da commando n'è betg pli visibel en il maletg per MoveEye.",
+      "en": "Robot lab: with Auto-Power the robots walk around obstacles by themselves, or jump and climb over them. The six-legged robot climbs steep rock, quad and Mover have a turbo and a jump. The lab menu is tidied up. New start screen with two worlds: adventure and technology. The control panel no longer appears in the picture for MoveEye."
+     },
+     "link": {
+      "de": "Zum Roboter-Labor ›",
+      "en": "To the robot lab ›",
+      "fr": "Vers le labo de robots ›",
+      "it": "Al laboratorio dei robot ›",
+      "rm": "Tar il labor da robots ›"
+     }
+    }
+   ]
+  },
   "3.154.0": {
    "punkte": [
     {

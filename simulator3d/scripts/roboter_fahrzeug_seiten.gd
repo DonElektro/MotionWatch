@@ -1,8 +1,8 @@
 extends RefCounted
-## Roboter-Labor: das Bedienfeld der Fahrzeuge (Quad, Mover; Besitzer 21.12.2026 Nr. 46). Gleiche Reiter und aufklappbare
-## Gruppen wie bei den Laufrobotern (Regel 10: gleiche Menüstruktur), mit den Bauteilen des Labors (_slider, _toggle, _button).
-##   Fahren:  Lenkung (Panzer / Auto / Allrad) · Fahren (Richtungen, Stopp, Ziel per Klick) · Steuerung (Leiste, Belegung)
-##   Haltung: Schwerpunkt (höher / tiefer, vor / zurück)
+## Roboter-Labor: das Bedienfeld der Fahrzeuge (Quad, Mover; Besitzer 21.12.2026 Nr. 46). Gleiche Seiten wie bei
+## den Laufrobotern (Regel 10: gleiche Menüstruktur; was wo liegt: roboter_menue.gd), mit den Bauteilen des Labors (_slider, _toggle, _button).
+##   Startseite: Lenkung (Panzer / Auto / Allrad)
+##   Haltung: Schwerpunkt (höher / tiefer, vor / zurück) · Steuerung (Richtungen, Stopp, Ziel per Klick, Belegung; die Anleitung hinter ⓘ)
 ##   Bauen:   Grösse und Massen (Rad, Spur, Radstand, Federweg, Mast, Massen) · Federn und Dämpfer (alle oder je Rad) ·
 ##            Motoren und Bremsen (Drehmoment, Leistung, Bremse, Höchsttempo, Lenkwinkel, Allradantrieb)
 ##   Welt:    Gelände (hinstellen auf Fels / Schlamm / Schnee / Gras / Kies / Hang / quer am Hang, Steigung, Untergrund) ·
@@ -74,8 +74,9 @@ func _lenkung(pg: VBoxContainer) -> void:
 		var id: String = e[0]
 		var b: Button = lab._button(pg, T.t(e[1]), func(): lab.set_lenkung(id))
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.tooltip_text = T.t(LENK_TEXT[id])
 		lab._w["gang_" + id] = b
-		pg.add_child(UI.small(T.t(LENK_TEXT[id])))
+		pg.add_child(UI.small(T.t(e[1]) + ": " + T.t(LENK_TEXT[id])))     # (hinter ⓘ)
 
 
 func _fahren(pg: VBoxContainer) -> void:
@@ -92,7 +93,6 @@ func _fahren(pg: VBoxContainer) -> void:
 		var b: Button = lab._button(gr, T.t(e[0]), func(): lab.drive_dir(c))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.clip_text = true
-	lab._button(pg, T.t("Neu hinstellen (R)"), func(): lab.reset())
 	var gi := UI.small("", UI.TXT)
 	pg.add_child(gi)
 	lab._w["gang_info"] = gi
@@ -108,7 +108,6 @@ func _fahren(pg: VBoxContainer) -> void:
 func _steuerung(pg: VBoxContainer) -> void:
 	if lab.steu == null:
 		return
-	lab._w["t_leiste"] = lab._toggle(pg, T.t("Untere Leiste mit Steuerung ein / aus"), lab.steu.leiste, func(on: bool): lab.steu.set_leiste(on))
 	var bl: Button = lab._button(pg, T.t("Belegung …"), func(): lab.steu.open_map(), false, "belegung")
 	bl.tooltip_text = T.t("Tasten und Controller frei belegen, Profile")
 
@@ -263,7 +262,7 @@ func _anzeige(pg: VBoxContainer) -> void:
 		pb.min_value = 0.0
 		pb.max_value = 2.5
 		pb.show_percentage = false
-		pb.custom_minimum_size = Vector2(90, 12)
+		pb.custom_minimum_size = Vector2(56, 12)
 		pb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		pb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		gr.add_child(pb)

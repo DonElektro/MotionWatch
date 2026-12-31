@@ -25,7 +25,7 @@ const SIM_SUBS := {"lamp_share": "Menschen", "look_at_light": "Menschen", "m_rea
 		"pan_servo_max_us": "Servo-Typ", "tilt_servo_deg": "Servo-Typ", "tilt_servo_min_us": "Servo-Typ", "tilt_servo_max_us": "Servo-Typ",
 		"sm_ansicht_an": "SpaceMouse", "sm_ansicht_tempo": "SpaceMouse", "sm_ansicht_tot": "SpaceMouse", "sm_ansicht_um": "SpaceMouse",
 		"sm_kopf_an": "SpaceMouse", "sm_kopf_tempo": "SpaceMouse", "sm_kopf_tot": "SpaceMouse", "sm_kopf_um": "SpaceMouse",
-		"sm_bild_an": "SpaceMouse"}
+		"sm_bild_an": "SpaceMouse", "sm_lenken": "SpaceMouse", "sm_bild_alles": "SpaceMouse"}
 const SIM_SUB_BERGTAL := "Bergtal"
 # Menü-Umbau 4/4: also in «Einfach» (was always visible in «Mehr»)
 const SIMPLE_MORE := ["ui_theme", "ui_stil", "start_wahl", "spiel_anzeigen", "pflanzen_spiel", "sm_ansicht_an", "sm_kopf_an", "sm_bild_an"]
@@ -392,7 +392,8 @@ func _register_controls() -> void:
 	main.add_control("button", "rover_place", "📍 Mover versetzen – danach in die Welt klicken (beim Erkunden: Strg + Klick)", null, func(): main.place_kind = "rover", "Mover")
 	main.add_control("slider", "mast_h", "Höhe der Kamera (Stange; beim Erkunden Bild auf / ab oder Steuerkreuz)", func(): return main.mast_h, func(v): main.set_mast(float(v)), "Mover", {"min": main.mast_min(), "max": main.MAST_MAX, "step": 0.05, "unit": "m", "live": true})
 	main.add_control("button", "pad_roles", "🎮 Controller zuteilen (mehrere Controller: Wächter, Schleicher, Mover)", null, func(): main.padmap.open_roles(), "Mover", {"sub": "Controller"})
-	main.add_control("button", "pad_test", "🎮 Controller testen (zeigt Stick roh und nach der Drift-Korrektur)", null, func(): main._pad_test(), "Mover", {"sub": "Controller"})
+	main.add_control("button", "pad_lernen", "🎮 Controller anlernen (Tasten falsch oder ohne Wirkung? Einmal jede drücken, rund 1 Min.)", null, func(): main.padlernen.oeffnen(), "Mover", {"sub": "Controller"})
+	main.add_control("button", "pad_test", "🎮 Controller testen (zeigt Sticks und Tasten)", null, func(): main._pad_test(), "Mover", {"sub": "Controller"})
 	main.add_control("toggle", "pad_auto", "Stick-Drift selbst lernen (ein Stick, der 3 s genau gleich steht, gilt als Ruhelage)", func(): return main.pad_auto, func(v): main.pad_auto = v; main._settings_dirty = true, "Mover", {"sub": "Controller"})
 	main.add_control("button", "pad_cal", "🎮 Controller kalibrieren (gegen Stick-Drift: Sticks 2 s nicht berühren)", null, func(): main.start_info = main.explore.calibrate() if main.explore != null else "", "Mover", {"sub": "Controller"})
 	main.add_control("slider", "pad_dead", "Totzone der Sticks (höher = weniger Drift, aber träger)", func(): return main.pad_dead, func(v): main.pad_dead = v; main._settings_dirty = true, "Mover", {"min": 0.02, "max": 0.5, "step": 0.01, "sub": "Controller"})
@@ -403,8 +404,9 @@ func _register_controls() -> void:
 	main.add_control("toggle", "pad_rumble", "Vibration (erwischt, Treffer, Alarm, die Kamera sieht dich)", func(): return main.pad_rumble, func(v): main.pad_rumble = bool(v), "Mover", {"sub": "Controller"})
 	if not OS.has_feature("web"):                          # SpaceMouse (spacemouse.gd): im Browser gibt es kein Hilfsprogramm
 		# Nr. sim-60: die drei Schalter zuoberst und nie in «Feineinstellungen» (SIMPLE_MORE), darunter die Regler
-		for f in [["sm_ansicht_an", "Ansicht bewegen (auch im Roboter-Labor)"], ["sm_kopf_an", "Kopf, Rover und Roboter steuern"], ["sm_bild_an", "Bild der SpaceMouse zeigen"]]:
+		for f in [["sm_ansicht_an", "Ansicht bewegen (auch im Roboter-Labor)"], ["sm_kopf_an", "Kopf, Rover und Roboter steuern"], ["sm_bild_an", "Bild der SpaceMouse zeigen"], ["sm_bild_alles", "Im Bild alle Tasten zeigen"]]:
 			main.add_control("toggle", f[0], f[1], func(): return main.get(f[0]), func(v): main.set(f[0], bool(v)), "Mover", {"sub": "Controller"})
+		main.add_control("slider", "sm_lenken", "Lenken als Figur (links weich, rechts direkt)", func(): return main.sm_lenken, func(v): main.sm_lenken = clampf(float(v), 0.0, 1.0), "Mover", {"min": 0.0, "max": 1.0, "step": 0.1, "sub": "Controller"})
 		for f in [["ansicht", "Ansicht: Tempo", "Ansicht: Totzone", "Ansicht: hoch / runter umkehren"],
 				["kopf", "Kopf und Rover: Tempo", "Kopf und Rover: Totzone", "Kopf: hoch / runter umkehren"]]:
 			var k := "sm_" + str(f[0])
@@ -470,6 +472,8 @@ func _register_controls() -> void:
 	main.add_control("select", "ex_ptempo", "Rennen beim Erkunden", func(): return EP._num(EP.tempo_naechste(float(main.ex_ptempo))),
 			func(v): main.ex_ptempo = clampf(float(v), 1.0, EP.V_MAX); main._settings_dirty = true, "Entwickler",
 			{"expert": true, "devwin": true, "options": tempi, "an": func(): return bool(main.ex_schnell)})
+	main.add_control("toggle", "ex_ueberall", "Überall hochlaufen (steile Wände halten nicht auf, zum Testen)", func(): return main.ex_ueberall,
+			func(v): main.ex_ueberall = bool(v); main._settings_dirty = true, "Entwickler", {"expert": true, "devwin": true})
 	preload("res://scripts/spieltest.gd").add_controls(main)   # Spieltest-Assistent + «Spieltest-Meldungen» (wie MoveEye Entwickler)
 	preload("res://scripts/maggie_vorfuehrung.gd").add_controls(main)   # Vorführmodus «Maggie» (Entwickler, Reiter «Vorführung»)
 	preload("res://scripts/trailer.gd").add_controls(main)   # Trailer der Geschichten (Entwickler; dazu oben im Entwickler-Fenster)

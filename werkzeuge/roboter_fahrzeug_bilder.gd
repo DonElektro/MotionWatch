@@ -61,8 +61,7 @@ func _run() -> void:
 		lab.dist = 2.4
 		await wait(1.0)
 		await bild(v + "_steht")
-		lab.control({"do": "tab", "value": "bauen"})
-		(lab._w["scroll"] as ScrollContainer).scroll_vertical = 520
+		lab.control({"do": "tab", "value": "fz_federn"})
 		lab.control({"do": "fahren", "name": "auto", "drive": 0.45, "turn": 0.0})
 		await tempo(v)
 		await wait(2.6)

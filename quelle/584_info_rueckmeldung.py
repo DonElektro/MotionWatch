@@ -20,7 +20,7 @@
 #      bleibt für die kleine Überraschung) und «Über MoveEye» unten in Mehr. Geschichte, Entwickler «Elektro»,
 #      Zeitleiste, Zahlen (zur Laufzeit gezählt), aufklappbar «Für Technik-Interessierte». Texte: 622.
 # ----------------------------------------------------------------------------
-INFO_PARTS = 476                       # number of parts in quelle/ (written by werkzeuge/bauen.py --neue-version)
+INFO_PARTS = 480                       # number of parts in quelle/ (written by werkzeuge/bauen.py --neue-version)
 INFO_START = "2026-10-16"              # the first lines (a small webcam program for the Pi 5)
 FBX = {"shot": None, "shot_t": 0.0, "lines": 0}
 
@@ -78,7 +78,7 @@ INFO_TEXT = {"timeline": [
     ("28.12.2026", "5.43", "Game «Without a trace» (Spurlos)"),
     ("30.12.2026", "", "In the simulator: chapter 8 (Sim 3.153), robot Robi (Sim 3.154)"),
     ("30.12.2026", "5.45", "Menus tidied up"),
-    # Stand Zeitstrahl: MoveEye 5.46.0 · Sim 3.154.0   (liest werkzeuge/aktuell_pruefen.py; bei jedem Nachführen anpassen)
+    # Stand Zeitstrahl: MoveEye 5.48.0 · Sim 3.154.0   (liest werkzeuge/aktuell_pruefen.py; bei jedem Nachführen anpassen)
 ], "story": [
     "MoveEye was born while camping, from a simple question: who keeps an eye on the tent while we sleep or are away? Instead of an expensive alarm system Elektro wanted something of his own - a small camera on a pan / tilt head that recognises wild animals and persons and quietly reports to the phone.",
     "The developer is Elektro from Switzerland. Elektro is a robotics developer by profession - but MoveEye was honestly built together with Claude, an AI by Anthropic. Elektro brings the ideas, the wishes and the tests on the real device, Claude writes and explains the code. Out of the joy of tinkering a small webcam script quickly became a whole system - with web page, window, 3D simulator and games for the campfire.",
