@@ -1,4 +1,4 @@
-Zeit: 31.12. 16:36
+Zeit: 31.12. 17:08
 Teil: Schnee
 Ampel: 🟢
 Prozent: 75
@@ -9,5 +9,5 @@ Wartet auf Besitzer: –
 Problem: keines
 Modell: Opus 5.6
 Danach: Prüfung des Schnees auf GitHub, dann Bäume
-Zusammengefasst: 1
-Freigabe: übernommen, Nr. haeuser-1, haeuser-3 bis haeuser-8
+Zusammengefasst: 2
+Freigabe: übernommen, Nr. haeuser-1 bis haeuser-9
