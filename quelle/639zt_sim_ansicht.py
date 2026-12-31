@@ -176,8 +176,10 @@ body.sv-on #lv-side,body.sv-on #lv-tools,body.sv-on #lv-editbar,body.sv-on #lv-m
 #sv-back{margin:0 0 8px;width:100%;min-height:44px}
 </style>
 <script>
-(function () {
+(function sv0(n) {
   if (document.body.dataset.tab !== "live") return;
+  // the first visit of a device: the language comes from the Pi a moment later (510) - wait for it, else the fixed words stay English
+  if (n < 40 && typeof LANG !== "undefined" && (!LANG || (LANG !== "de" && LANG !== "en" && !window.LX))) { setTimeout(() => sv0(n + 1), 100); return; }
   try { const D = /*SIMVDE*/{}; for (const k in D) if (!(k in I18N.de)) I18N.de[k] = D[k]; } catch (e) {}
   const EN = /*SIMVEN*/{}, T = x => { const y = typeof t === "function" ? t(x) : x; return y === x && EN[x] ? EN[x] : y; };
   const E = (tag, cls, txt) => { const x = document.createElement(tag); if (cls) x.className = cls; if (txt != null) x.textContent = txt; return x; };
@@ -238,7 +240,7 @@ body.sv-on #lv-side,body.sv-on #lv-tools,body.sv-on #lv-editbar,body.sv-on #lv-m
   document.body.appendChild(R);
 
   // ---- the stream of the simulator window: the same functions as the window on the live page / page Simulator (470) ----
-  const flying = () => SV.sticks || !!SV.story || !!SV.free;
+  const flying = () => SV.sticks || (!!SV.story && !SV.wait) || !!SV.free;      // wait: the simulator still asks something (game state, figure) - no stick over its buttons
   try {
     SV.VP = simViewPoll(img, () => playing() ? Math.max(10, Math.min(25, simState().view_fps || 10)) : 10);      // more than 10 only when the simulator draws more
     SV.VB = simViewBind(img, {ctl: () => true, active: () => SV.open && !SV.game && !SV.swap});
@@ -281,7 +283,7 @@ body.sv-on #lv-side,body.sv-on #lv-tools,body.sv-on #lv-editbar,body.sv-on #lv-m
     prob.title = sw ? T("The simulator does not answer or sends no picture") : T("Problems found – tap to see them"); prob.setAttribute("aria-label", prob.title); prob.dataset.go = bad ? "health" : "sim";
     const m = s.mover || {}, g = SV.game ? null : m, rv = !!(g && g.avail && (g.hw || !g.test));       // like 538 rover(): a real mover, or the simulator has its mover on
     if (mst.hidden === rv) { mst.hidden = !rv; if (!rv && mst.rel) mst.rel(); }
-    R.classList.toggle("mov", rv); R.classList.toggle("fly", flying() && !SV.game && !SV.swap); R.classList.toggle("whole", !!SV.story);
+    R.classList.toggle("mov", rv); R.classList.toggle("fly", flying() && !SV.game && !SV.swap); R.classList.toggle("whole", !!SV.story || !!SV.free);
     const pl = playing(), hp = hasPad(); if (pl && SV.swap) swap(false); R.classList.toggle("play", pl); R.classList.toggle("pad", hp); if (hp && !pl) [stick, mst].forEach(x => x.rel && x.rel());
     if (!SV.game) { bEnd.hidden = !pl; bEnd.textContent = "✕"; bEnd.title = T("Back to the normal view"); } else { bEnd.textContent = "× " + T("Quit"); bEnd.title = ""; } bEnd.setAttribute("aria-label", bEnd.title || T("Quit")); };
   prob.onclick = () => { if (prob.dataset.go === "health") location.href = "/settings?health=1"; else location.href = "/sim"; };
@@ -417,7 +419,7 @@ body.sv-on #lv-side,body.sv-on #lv-tools,body.sv-on #lv-editbar,body.sv-on #lv-m
   }
   // a story / a place / the parcours starts: the picture gets as big as it goes (full screen only with a controller: there a swipe would close it)
   function startPlay(story) {
-    SV.small = false; SV.free = !story; if (story) { SV.story = true; SV.storyT = Date.now(); } only(null); full(true); paintBig(); sayMode(); try { scrollTo(0, 0); } catch (e) {}
+    SV.small = false; SV.free = !story; if (story) { SV.story = true; SV.wait = true; } only(null); full(true); paintBig(); sayMode(); try { scrollTo(0, 0); } catch (e) {}
   }
   function full(on) { const d = document, el = d.documentElement; try {
     if (on && hasPad() && !(d.fullscreenElement || d.webkitFullscreenElement)) { const f = el.requestFullscreen || el.webkitRequestFullscreen; if (f) { SV.fs = true; const p = f.call(el); if (p && p.catch) p.catch(() => {}); } }
@@ -477,7 +479,7 @@ body.sv-on #lv-side,body.sv-on #lv-tools,body.sv-on #lv-editbar,body.sv-on #lv-m
   const bEnd = E("button", "svt", "× " + T("Quit")); bEnd.type = "button"; bEnd.id = "sv-quit";
   const bAdj2 = E("button", "svt", "⚙"); bAdj2.type = "button"; bAdj2.title = T("Customise"); bAdj2.onclick = () => { location.href = "/sim#gw"; };
   bEnd.onclick = async () => { full(false);
-    if (!SV.game) { SV.free = false; SV.small = true; paintBig(); sayMode(); return; }      // a story goes on in the simulator, only the big picture ends («Spielen» leads back)
+    if (!SV.game) { SV.free = false; if (SV.wait) { SV.wait = SV.story = false; } SV.small = !!SV.story; paintBig(); sayMode(); return; }      // a story goes on in the simulator, only the big picture ends («Spielen» leads back)
     bEnd.disabled = true; await P("/api/sim", {action: "localplay", do: "stop", lang: LANG}); bEnd.disabled = false; gameOn(false); };
   function gameOn(on) {
     SV.game = on; R.classList.toggle("game", on); gctl.hidden = !on; ctl.hidden = on; gtop.hidden = !on; bEnd.hidden = !on; bAdj2.hidden = !on;
@@ -554,8 +556,9 @@ body.sv-on #lv-side,body.sv-on #lv-tools,body.sv-on #lv-editbar,body.sv-on #lv-m
   }
   // a story playing (Maggie, Grossvater): the sticks «gehen / umschauen» come by themselves (470 simTouchPad)
   setInterval(async () => { if (!SV.open || SV.game || document.hidden) return; const j = await fetch("/api/play", {cache: "no-store"}).then(x => x.ok ? x.json() : null).catch(() => null);
-    const on = !!(j && !j.offline && j.playing); if (!on && SV.story && Date.now() - (SV.storyT || 0) < 20000) return;      // just started: the scene is still being built
-    if (SV.story && !on) { SV.small = false; full(false); } SV.story = on; }, 4000);
+    if (!j || j.offline) return;      // no answer (the simulator builds a scene): nothing is over yet
+    const on = !!j.playing; if (on) { SV.wait = false; SV.off = 0; } else if (SV.story && !SV.wait && !SV.off) { SV.off = 1; return; } else if (SV.story && SV.wait) return;      // started here, the simulator first asks for the game state or builds the scene: stay big until it runs or ✕
+    if (SV.story && !on) { SV.small = false; full(false); } SV.story = on; SV.off = 0; }, 4000);
   function backBtn(show) {                         // on the usual live screen: the way back (card «Simulator-Steuerung»)
     let b = document.getElementById("sv-back"); const w = document.getElementById("lv-simw");
     if (!b && w && show) { b = E("button", "", "📱 " + T("Sim view") + " · 🎮 " + T("Let’s play")); b.type = "button"; b.id = "sv-back"; b.onclick = () => klass(false); w.insertBefore(b, w.firstChild); }
@@ -563,7 +566,7 @@ body.sv-on #lv-side,body.sv-on #lv-tools,body.sv-on #lv-editbar,body.sv-on #lv-m
   }
   document.addEventListener("visibilitychange", () => { if (!SV.open) return; if (document.hidden) { if (SV.VP) SV.VP.stop(); modeB = false; sayMode(); } else { if (SV.VP) SV.VP.start(); pipTick(); } });
   setInterval(tick, 1000); setTimeout(tick, 600);
-})();
+})(0);
 </script>
 """
 

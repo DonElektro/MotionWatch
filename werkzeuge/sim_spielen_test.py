@@ -21,7 +21,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sim_ansicht_test as A
 
 ok, bis = A.ok, A.bis
-SPIEL = {"laeuft": False, "fps": 25}
+SPIEL = {"laeuft": False, "fragt": True, "fps": 25}
 GESTARTET, ROH, FRAGEN, ANDERE = [], [], [], []
 BEREICH = {"ok": True, "level": None, "blinki": None, "badges": [], "current": "camping", "scene": "camping", "slot": None, "kids": False, "resume": {},
            "stories": [{"id": "maggie", "title": "Maggie sucht den Ball", "short": "Eine kurze Geschichte", "pct": 40, "where": "Am Bach", "started": True, "last": True, "done": False, "pic": True},
@@ -55,7 +55,7 @@ class Sim(A.Sim):
                 return self._aus({"ok": True, "step": 0, "quick": [{"v": "schleichen", "title": "Schleichen", "text": "Ungesehen zum Ziel", "icon": "🏃"},
                                                                   {"v": "duell", "title": "Wächter-Duell", "text": "Zwei gegen zwei", "icon": "👮"}]})
             if d.get("do") in ("story", "start"):
-                GESTARTET.append(d); SPIEL["laeuft"] = d["do"] == "story"
+                GESTARTET.append(d); SPIEL["laeuft"] = d["do"] == "story" and not SPIEL["fragt"]
             return self._aus(dict(BEREICH, playing=SPIEL["laeuft"]))
         import io
         self.rfile = io.BytesIO(b); return super().do_POST()
@@ -89,16 +89,20 @@ def ablauf(br, base, bilder):
 
     print("1 «Spielen» zeigt alles")
     pg = seite(390, 844); pg.click("#sv-play"); pg.wait_for_selector("#sv-pick [data-story=maggie]", timeout=20000)
-    t = pg.inner_text("#sv-pick")
+    t = pg.inner_text("#sv-pick"); ok("Was willst du spielen?" in t and "Anpassen" in t, "schon beim ersten Besuch alles in der Sprache von MoveEye")
     ok(all(x in t for x in ("Schleichen", "Wächter-Duell", "Maggie sucht den Ball", "Die Karte des Grossvaters", "Camping-Platz", "Bergtal")), "Spiele, Geschichten und Orte in einer Auswahl")
     ok(pg.evaluate("['spaeter','teil2','maggie'].map(i=>document.querySelector('[data-story='+i+']').disabled).join()") == "true,false,false" and pg.locator("[data-place=bergtal]").is_disabled(), "«Kommt bald» und gesperrte Orte lassen sich nicht starten")
     ok(pg.evaluate("(()=>{const e=document.querySelector('#sv-pick .sv-sb');return e.scrollWidth<=e.clientWidth})()"), "nichts ragt seitlich hinaus"); foto(pg, "auswahl")
 
     print("2 Geschichte ohne Controller")
     pg.click("[data-story=maggie]"); ok(bis(lambda: [d for d in GESTARTET if d["do"] == "story" and d["id"] == "maggie" and d["what"] == "weiter"], 8), "die Geschichte startet, wo sie war")
+    pg.wait_for_timeout(9000); sicht(pg, "der Simulator fragt noch nach dem Spielstand", ("bild", "zu"), ("wide", "btns", "kopf", "geh"))
+    SPIEL.update(laeuft=True, fragt=False)
     sicht(pg, "Geschichte hoch", ("bild", "zu", "geh"), ("wide", "btns", "kopf", "mover", "pip")); foto(pg, "geschichte_hoch")
     pg.set_viewport_size({"width": 844, "height": 390}); pg.wait_for_timeout(700); S = pg.evaluate(SICHT); ok(S["bild"] == [0, 0, 844, 390], f"quer: das Bild über den ganzen Schirm {S['bild']}"); foto(pg, "geschichte_quer")
     ok(bis(lambda: [d for u, d in posts if u == "/api/simplay" and d.get("m") == "play"], 6), "MoveEye weiss: hier wird gespielt")
+    pg.route("**/api/play", lambda r: r.fulfill(status=200, content_type="application/json", body='{"ok":true,"offline":true,"chapters":[]}')); pg.wait_for_timeout(9500)
+    ok(pg.is_visible("#sv-quit") and not pg.is_visible("#sv-wide"), "der Simulator antwortet kurz nicht (Szene wird gebaut): die Geschichte bleibt gross"); pg.unroute("**/api/play")
     pg.click("#sv-quit"); sicht(pg, "nach ✕", ("wide", "btns", "pip"), ("zu",))
     ok(SPIEL["laeuft"] and bis(lambda: posts and [d for u, d in posts if u == "/api/simplay"][-1].get("m") == "view", 6), "die Geschichte läuft im Simulator weiter, MoveEye weiss: nur Ansicht")
     pg.set_viewport_size({"width": 390, "height": 844}); n = len(GESTARTET); pg.click("#sv-play"); pg.wait_for_selector("#sv-pick [data-story=maggie]", timeout=20000); pg.click("[data-story=maggie]")
@@ -128,7 +132,7 @@ def ablauf(br, base, bilder):
     print("6 Bilder pro Sekunde")
     f = lambda: {dict(x.split("=") for x in q.split("&") if "=" in x).get("fps") for q in FRAGEN[-4:]}
     ok(f() == {"10"}, f"Ansicht: {f()}")
-    pg.click("#sv-play"); pg.click("[data-story=grossvater]")
+    pg.click("#sv-play"); pg.click("[data-story=grossvater]")                    # (der Knopf ist da, sobald die Auswahl geladen ist)
     ok(bis(lambda: pg.wait_for_timeout(300) or f() == {"25"}, 10), f"Simulator zeichnet 25, beim Spielen: {f()}")
     t0, n = time.time(), len(FRAGEN); pg.wait_for_timeout(3000); fps = (len(FRAGEN) - n) / (time.time() - t0); print("        gemessen hier: %.1f Bilder/s" % fps); ok(fps > 12, "spürbar mehr als 10")
     pg.click("#sv-quit"); ok(bis(lambda: pg.wait_for_timeout(300) or f() == {"10"}, 10), "danach wieder 10")
