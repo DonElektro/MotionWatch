@@ -431,7 +431,7 @@ Phase 2: ein späterer Teil hängt sich nicht mehr mit einer Hülle ein, sondern
 - `TK_ENUM_HOOKS` (570, 1 Einträge): 639zzzzzzzzzzzzzy `_lpk_tk_enum`
 - `TK_STYLE_HOOKS` (570, 1 Einträge): 639zzzzzzzzzzzzzy `_ap_style`
 
-## quelle/ – 480 Teile
+## quelle/ – 481 Teile
 
 Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klassen aus anderen Teilen (ohne die überall gebrauchten), «genutzt von» = so viele andere Teile rufen etwas aus diesem Teil auf. «überschreibt» = Namen, die ein früherer Teil schon definiert (in Klammern der direkte Vorgänger), «wird überschrieben von» = spätere Teile mit demselben Namen (ganze Kette oben unter «Ketten»), «ergänzt» = neue Methoden einer Klasse aus einem anderen Teil (`App._x = …`), «startet beim Laden» = Threads / atexit auf oberster Ebene. «Themen (CI)» = welche Tests eine Änderung hier auslöst (`werkzeuge/ci_auswahl.py`), «Tests» = Tests, die den Teil nennen (Datei, `ci_tests.txt`, Selbsttest).
 
@@ -461,7 +461,7 @@ Zusatzdaten laden (moveeye_daten_X_Y_Z.zip neben dem Programm: grosse Web-Seiten
 - Entscheide (Kopf): Zusatzdatei (Besitzer 31.10.2026): grosse Literale in moveeye_daten_X_Y_Z.zip, die Signatur der Hauptdatei bürgt über ZD_SHA256; ohne ZIP läuft der Kern
 - Funktionen: `_zd_read`, `_zd_open`, `_zd`, `zd_exec`, `_zd_fn`, `_zd_hx`, `_zd_hx_en`, `_zd_hxk`, `zd_source`
 - Klassen: `_ZDDict` (1 Methoden)
-- genutzt von: 124 Teilen
+- genutzt von: 125 Teilen
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/markier_karte_test.py`
 
@@ -1831,7 +1831,7 @@ Mithören im Simulator – aus dem Feld «mic» des 3D-Simulators (Pegel, Hinter
 - Einstieg (Kopf): tr(), trf(), tr_err(), hx_register(), DE, THEMES
 - Funktionen: `tl_status_text`, `tr_err`, `tr`, `trf`, `tr_status`, `hx_register`
 - wird überschrieben von: `tl_status_text` → 639zzzzzx; `tr` → 639c; `tr_err` → 639zx
-- genutzt von: 355 Teilen
+- genutzt von: 356 Teilen
 - Themen (CI): programm, web
 - Tests: `werkzeuge/stego_test.py`
 
@@ -4818,6 +4818,14 @@ Spielen am Simulator mit dem Game-Controller am Pi – solange die Sim-Ansicht e
 - nutzt: 639zzzzzzzzx_controller_pi (padpi_feed, padpi_map, padpi_rumble, padpi_tick); 020_einstellungen (stick_camera); 070_hardware_servos_licht (mover_drive)
 - Themen (CI): programm, simulator
 - Tests: `werkzeuge/sim_spielen_test.py` · Selbsttest `simplay_selftest`
+
+### `639zzzzzzzzxs_kanex_belegung.py` · 60 Zeilen
+gemeinsame Belegung «Kanex steuert MoveEye»: Tasten, Rad, Menü-Tasten und Haltezeiten, einmal für die Webseite (iPhone) und das Pi (Fenster).
+- Einstieg (Kopf): KNX_KEYS, KNX_WHEEL, KNX_MENU, KNX_T, knx_json(L)
+- Entscheide (Kopf): eine Belegung für Kanex und andere Controller auf beiden Wegen; der Controller schaltet den Schutz nie, auch nicht im Menü; am PS5-Controller bleibt seine Belegung (Besitzer 31.12.2026, freigegeben, Nr. moveeye-14)
+- Funktionen: `knx_json`, `knx_selftest`
+- Themen (CI): alle (keine sichere Zuordnung)
+- Tests: Selbsttest `knx_selftest`
 
 ### `639zzzzzzzzz_menue_zentral.py` · 733 Zeilen
 Menü-Umbau Web (Besitzer 06.12.2026) – alle Einstellungen zentral unter «Einstellungen» (neue Gruppen «Fragen & Assistenten» und «Anzeigen & Tasten», Blinki / Claude / Führer / Cloud & Modell / Homepage / Morse & Funk / Fernzugriff / Simulator), klappbare Unterabschnitte «Name ▸» aus EINER Quelle (ui_gemeinsam.json «subs»), Kopf in drei Karten, «⚙ Einstellungen» an den alten Orten.

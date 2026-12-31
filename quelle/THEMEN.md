@@ -29,7 +29,7 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | [simulator](#thema-simulator) – Simulator (Godot-Tests ausser Bewegung, laufender Simulator, Simulator intern) | 41 | 20 |
 | [spiele](#thema-spiele) – Spielesammlung (games/) | 18 | 11 |
 | [pidienst](#thema-pidienst) – echtes systemd (Job «Pi-Dienst») | 5 | 2 |
-| Ohne sichere Zuordnung (= alle Tests) | 38 | alle |
+| Ohne sichere Zuordnung (= alle Tests) | 39 | alle |
 
 ## Kern
 
@@ -1258,6 +1258,7 @@ Kein Wort des Namens ist in `THEMA_WORT`: eine Änderung lässt **alle** Tests l
 - `639zzzzzzzzw_video_starten.py` – «🎬 Neues Video» – auf der Seite «🎬 Videos von GitHub» ein Video beim Workflow video.yml starten (Reihe Gus / Robi, Thema, Details, Budget), Liste «Be… · Einstieg: vs_reihe_name(), vs_check_input(), vs_can_read()
 - `639zzzzzzzzxp_ps5_durchreichen.py` – «🎮 An PS5 durchreichen» – PS + Options 1 s halten: alle Eingaben des Game-Controllers gehen per UDP an die PS5-Brücke auf dem Laptop (Remote Play), d… · Einstieg: ps5pad_take() (SIM_REPLY_HOOKS), _ps5pad_event() / _ps5pad_tick() / _ps5pad_wait() / _ps5pad_led() / _ps5pad_close() /…
 - `639zzzzzzzzxq_ps5_quellen.py` – «🎮 An PS5» aus dem Browser und dem Pi-Fenster – Game-Controller am Handy / iPad, virtueller Controller (Touch-Knöpfe), Tastatur im PC-Browser und im… · Einstieg: _639zzzzzzzzxq_routes() (ROUTE_HOOKS: /api/ps5in GET / POST, before_request für /api/stick · /api/move · /api/mover der…
+- `639zzzzzzzzxs_kanex_belegung.py` – gemeinsame Belegung «Kanex steuert MoveEye»: Tasten, Rad, Menü-Tasten und Haltezeiten, einmal für die Webseite (iPhone) und das Pi (Fenster). · Einstieg: KNX_KEYS, KNX_WHEEL, KNX_MENU, KNX_T, knx_json(L)
 - `639zzzzzzzzz_menue_zentral.py` – Menü-Umbau Web (Besitzer 06.12.2026) – alle Einstellungen zentral unter «Einstellungen» (neue Gruppen «Fragen & Assistenten» und «Anzeigen & Tasten»,… · Einstieg: _639zzzzzzzzz_routes() (ROUTE_HOOKS: /api/zentral (POST)), _pf_mz() (PAGE_FILTERS), mz_items_here(), mz_set(); MZ_JS me…
 - `639zzzzzzzzzzr_ruhemodus.py` – «😴 Ruhemodus» eigenständig und einfach erreichbar (Besitzer 06.12.2026, Auftrag ruhemodus-einfach): wählbare Dauer (30 Min., 1 h, 3 h, bis ich es bee… · Einstieg: _ra_639zzzzzzzzzzr_ruhemodus() (ROLE_HOOKS), _639zzzzzzzzzzr_routes() (ROUTE_HOOKS: /api/rest (POST)), _pf_rest() (PAGE…
 - `639zzzzzzzzzzs_flipper.py` – «🐬 Flipper Zero» als Fernbedienung und Alarm-Pager (Paket 1, Besitzer 12.12.2026): Verbindung über Bluetooth LE (Serial-Dienst der offiziellen Firmwa… · Einstieg: _ra_639zzzzzzzzzzs_flipper() (ROLE_HOOKS), _639zzzzzzzzzzs_routes() (ROUTE_HOOKS: /api/flipper (POST), /api/flipper/app…
