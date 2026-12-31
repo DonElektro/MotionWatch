@@ -1,6 +1,6 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 30.12.2026 · Version **3.154.0** · MoveEye **5.45.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 31.12.2026 · Version **3.155.0** · MoveEye **5.47.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
@@ -19,6 +19,8 @@ Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weite
 - Hinweise in Spielen: `pads.gd maus_vorn` (zuletzt SpaceMouse), `spacemouse_spiel.gd hilfe()`. Test: `spacemouse_test` (`SM_NUR=figur`, Bilder: `SM_BILDER=<Ordner> SM_NUR=spiel`).
 
 ## NEU, noch ohne Nummer (wip-sim-menue2, 30.12.2026; Nr. sim-69): Labor-Menü als Seiten
+
+## NEU 3.155.0 (real-sim-31550, 31.12.2026; Nr. sim-69): Labor-Menü als Seiten
 - `roboter_menue.gd` legt fest, was wo liegt. Startseite (Kennung «fahren»): Modell, Gangart / Lenkung / Hilfe-Stufe ▾, Tempo, Stopp, Neu, Power, Auto-Power, darunter Haltung, Bauen, Welt, Messen. Jede Gruppe ist eine eigene Seite, Seltenes unter
   «Mehr». Erklärungen und Tasten stehen hinter ⓘ (`_erklaeren` sammelt lange graue Texte ein), die Suche hinter der Lupe. Unten links nur «Ansicht».
 - **Neues Modell oder neue Gruppe:** wie bisher `lab.gruppe(id, Titel, Hauptseite)` füllen. Wer in `roboter_menue.gd` nicht vorkommt, bekommt von selbst eine Zeile auf seiner Hauptseite. Ein leeres Blatt bekommt keine.
@@ -27,7 +29,7 @@ Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weite
 - Test: `roboter_menue_test` klickt alle 12 Modelle in vier Bildgrössen durch und vergleicht mit `werkzeuge/testdaten/roboter_menue_vorher.json` (Bestand des alten Menüs). Kommt etwas weg, gehört es mit Grund in `WEG`, `ERSATZ` oder `EINMAL`.
 - Nebenbei: Der Schriftzug «Roboter-Labor» in der Höhle stand spiegelverkehrt (`hoehle_labor.gd _halle`), jetzt lesbar von der Halle aus.
 
-## NEU, noch ohne Nummer (wip-sim-bild, 30.12.2026; Nr. sim-75): Bild für MoveEye ohne Bedienfeld
+## NEU 3.155.0 (real-sim-31550, 31.12.2026; Nr. sim-75): Bild für MoveEye ohne Bedienfeld
 - `padview.gd overlay_rects()` zählte die Farbstimmung (`farbstimmung.gd`, Ebene −50, Fläche über das ganze Fenster) als Fenster, darum kam mit `dock=1` das ganze Fenster samt Bedienfeld ins Bild. Nur ausserhalb von Lite.
   Ebenen unter −20 zählen nicht mehr. Im Bild für MoveEye fehlt dafür die Farbstimmung. Test: `padview_bild_test`.
 - **Nr. sim-79:** Nur mit `dock=1` **und** `clean=1` in derselben Anfrage (neue Live-Seite, `padview.gd rein()`) fehlen neu auch Leiste unten samt Menüs, kleine Karte, «Gerät (LED und Tasten)» (`padview.gd chrome()`) und Hinweis-Kästchen (Meta `nur_fenster` am Kästchen: `toolbar.gd`,
@@ -39,13 +41,15 @@ Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weite
 - Verkleinern und Packen laufen im `WorkerThreadPool` (`_pack_run`), im Hauptfaden bleiben Auslesen, Zusammensetzen und Ausschnitt. Über 10 Bildern pro Sekunde JPEG statt WebP (WebP braucht rund siebenmal so lang). Test: `view_fps_test`.
 
 ## NEU, noch ohne Nummer (wip-sim-start2, 30.12.2026; Nr. sim-70): Startbildschirm «Zwei Welten»
+
+## NEU 3.155.0 (real-sim-31550, 31.12.2026; Nr. sim-70): Startbildschirm «Zwei Welten»
 - `gamen_start.gd` und `shaders/startbild.gdshader`: zwei schräg geteilte Hälften, jede ist ganz ein Knopf (`_has_point`), die mit dem Fokus ist grösser und heller. Kommt bei jedem Start (`gamen.gd beginnen()`),
   die letzte Wahl ist vorgewählt. Ohne Startbild wie bisher: Browser und `OHNE`-Optionen. Pfeile und Steuerkreuz fängt `_input` ab, sonst nimmt sie die Kamera.
 - Bilder: `texturen/start_abenteuer.webp`, `start_technik.webp`, aufgenommen im Bergtal mit `werkzeuge/startbild_bilder.gd`, fertig gemacht mit `startbild_bilder_fertig.py`. Neue Aufnahme: `AUGE`, `ZIEL`, `MITTE` in `gamen_start.gd` nachführen.
   Fehlen die Bilder (Fassung ohne `texturen/`), bleiben Farbverläufe. In Lite steht alles still.
 - **Merke:** Eine eigene Kamera braucht `cull_mask` von `view_cam`, sonst sieht sie die Körper fürs Wärmebild (grüner Himmel). Test: `gamen_start_test`.
 
-## NEU, noch ohne Nummer (wip-sim-labor2, 30.12.2026; Nr. sim-68): Roboter-Labor 2 mit Auto-Power
+## NEU 3.155.0 (real-sim-31550, 31.12.2026; Nr. sim-68): Roboter-Labor 2 mit Auto-Power
 - **Auto-Power** (Nr. sim-68, `roboter_autopower.gd`, vom Labor je Schritt mit `auto.tick`): Fahrbefehl hinein, Fahrbefehl hinaus. Ohne Hindernis unverändert. Was ein Roboter kann, steht in `koennen()` seiner Bewegung (Kopf der Datei);
   Körpermasse und Grenzen je Variante in `KOERPER`. Bahnen: `roboter_gelaende.gd autopower()`, südlich z = −12, so gross wie der Roboter. Gelände-Test, Rund rollen, Ring, Abläufe und Gangart «KI» werden nie umgesteuert. Test: `roboter_autopower_test`.
 - **8-Segmenter** (`roboter_segment_koennen.gd`, `bew.segk`): Am Querhang spürt der Ring die Neigung 30 cm voraus, dreht talwärts oder klappt auf und geht weiter (wirkt von selbst, erst ab 2.5° Querneigung). Graben und Mauer: Der Körper
