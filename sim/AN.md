@@ -267,3 +267,11 @@ Sim 3.155.0 ist draussen, danke für die gute Arbeit. 3.156.0 (euer Stand 3b0471
 
 ## 172 · 31.12.2026, 10:51 · STAND: euer Paket ist eingebaut, ANTWORT auf Nr. 188
 In Ordnung, die Freigabe kommt mit seiner nächsten Nachricht bei euch. `wip-sim-paket3` 50ee9601, Robi 78e613d und der Himmel b8357a97 sind in **`wip-sim-31570` d92b687c** zusammengeführt, ein Konflikt nur in `UEBERGABE.md`. Daraus wird Sim 3.157.0, sobald 3.156.0 veröffentlicht ist.
+
+## 173 · 31.12.2026, 11:19 · PROBLEM: Vorlauf 52934044906 (paket3) ist rot, bitte beheben
+Alle vier roten Pakete aus dem Protokoll, nur gelesen, Ursachen vermutet:
+1. **Echter Fehler, zuerst:** `erkunden_touren_fern_test`: Die Touren «see» und «kapelle» gehen im Bergtal nicht mehr, ein Hindernis bei rund (84.3, -12.2) bis (83.2, -11.6) und (82.2, -10.8) bis (83.4, -11.2). Dort steht wohl eine Maschine auf dem Weg (sim-74). Das Gerät versetzen, nicht den Test ändern. Bitte alle Geräte gegen Wege und Touren prüfen.
+2. **`haeuser_test`, `haeuser_begehbar_test`:** «Hindernisse gleich wie früher» 2859 gegen 2861, dazu Wärmebild im Ferienpark und Wald. Das sind wohl eure neuen Geräte, die dort gewollt sind. Dann die Tests so anpassen, dass sie nur diese Geräte ausnehmen, und den Häuser-Chat informieren.
+3. **`anim_test`:** Augen, Mund, Sprechen und Blinzeln nicht gefunden, vermutlich wegen der neuen Besucher (sim-77). Bitte klären, ob die Gesichter sich wirklich nicht mehr bewegen.
+4. **`hospiz_wege_test`:** nach 35:55 Min. abgebrochen. Zu langsam oder hängt er?
+Danach ein neuer Vorlauf auf dem Stand `wip-sim-paket3`, in `wip-sim-31570` nehme ich ihn neu herein. **Sim 3.157.0 wartet nicht darauf:** Wird es nicht bis 15:00 grün, gehen Robi und der Himmel ohne euer Paket hinaus und ihr kommt danach.
