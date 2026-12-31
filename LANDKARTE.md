@@ -5538,6 +5538,12 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `gross_start_test.py` – Test für werkzeuge/gross_start.py und ausgelassen.py (Startschutz, Besitzer 24.12.2026, 22:35) – ohne Netz.
 - `grossvater_web_browser_test.py` – Test «Die Karte des Grossvaters» im Browser (Besitzer 29.11.2026): das Paket grossvater-web.zip (Vorlage «Grossvater Web»,
 - `grossvater_web_test.gd` – Test «Die Karte des Grossvaters» im Browser (Besitzer 29.11.2026): die Hauptszene der eigenen Web-Ausgabe (grossvater.tscn,
+- `haeuser_begehbar_test.gd` – Test Häuser zum Hineingehen (Nr. haeuser-1), ohne Bild:
+- `haeuser_bilder.gd` – Bilder der Häuser (Nr. haeuser-1) in einem kleinen Studio (Himmel, Sonne, Wiese), ohne den Simulator zu starten:
+- `haeuser_orte_test.gd` – Test Häuser am Ort von der Karte (Nr. haeuser-1), ohne Bild und ohne Internet (nachgemachte Daten wie aus OpenStreetMap):
+- `haeuser_park_bilder.gd` – Häuser im Simulator selbst, alt und neu (Nr. haeuser-1), unter Xvfb aus simulator3d/:
+- `haeuser_scheinwerfer_test.gd` – Test Weisslicht am Kopf (Nr. haeuser-1), ohne Bild:
+- `haeuser_test.gd` – Test Häuser (Nr. haeuser-1), ohne Bild:
 - `hauptdatei_groesse_test.py` – Test «Hauptdatei-Grösse» (Paket «Hauptdatei kleiner», 12.11.2026): die Programmdatei webcam_bewegung_X_Y_Z.py bleibt klar
 - `hoch_schutz_test.sh` – Prüfung «Hoch-Schutz» (grafik_hoch.gd, Besitzer 08.11.2026): Vulkan nur in Software -> sofort Normal; kein erstes Bild nach
 - `hoehle_labor_test.gd` – Test «Geheime Höhle mit Roboter-Labor im Bergtal» (Idee 48, Besitzer 20.12.2026), ohne Bild, mit der echten Welt (main.tscn):
@@ -6118,6 +6124,15 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `grafik_ultra.gd` – «7 Licht Ultra» (Besitzer 21.12.2026, Idee 9): die Stufe über «Hoch», nur für starke PCs mit Vulkan. grafik_hoch.gd schaltet
 - `gras.gd` – «Flora und Fauna» Paket 2 – Gras, Boden, Wind (Zweig sim-flora-gras, erster Meilenstein: Stellplatz).
 - `grossvater_web.gd` – «Die Karte des Grossvaters» im Browser (Besitzer 29.11.2026): die Hauptszene (grossvater.tscn) der eigenen Web-Ausgabe
+- `haeuser_aussen.gd` – Häuser (Nr. haeuser-1): die Gebäude von aussen, gebaut mit haeuser_netz.gd. Masse, Türen und Platz wie in bib_objekte.gd
+- `haeuser_begehbar.gd` – Häuser (Nr. haeuser-1): Laden, Restaurant und Rezeption zum Hineingehen. Ein Knoten je Haus, Kind von «haus_<art>», angelegt vom
+- `haeuser_berg.gd` – Häuser (Nr. haeuser-1): Hof, Berg, Wald und Kirche von aussen, gebaut mit haeuser_netz.gd. Masse, Türen und Platz wie in
+- `haeuser_dorf.gd` – Häuser (Nr. haeuser-1): Dorf und Platz von aussen: Bungalow, Wohnhaus, Bäckerei, Kiosk, Sanitärgebäude, gebaut mit haeuser_netz.gd.
+- `haeuser_einbau.gd` – Häuser (Nr. haeuser-1): bringt die schönen Gebäude in eine Szene. Die Bibliothek (bib_objekte.gd add) ruft stelle() auf, die alten
+- `haeuser_gast.gd` – Häuser (Nr. haeuser-1): Laden und Restaurant im Ferienpark, von aussen und innen, gebaut mit haeuser_netz.gd. Masse, Tür und Platz
+- `haeuser_innen.gd` – Häuser (Nr. haeuser-1): die Innenräume der begehbaren Gebäude im Ferienpark, mit haeuser_netz.gd gebaut.
+- `haeuser_netz.gd` – Häuser (Nr. haeuser-1): Baukasten für schöne Gebäude aus EINEM Netz (ein Zeichenaufruf je Haus, dazu einer für klares Glas).
+- `haeuser_orte.gd` – Häuser (Nr. haeuser-1): die einfachen Häuser der echten Orte (geo.gd, Daten aus OpenStreetMap) im Stil von haeuser_netz.gd.
 - `handy.gd` – «Handy-Modus» (Besitzer 15.11.2026): auf dem Handy (Browser-Demo und Simulator in einem schmalen Fenster, auch quer)
 - `headpad.gd` – 3D-3.77: «Kopf steuern» - turn the head of MoveEye from the simulator window: big arrows (hold = keeps turning),
 - `hoehle_labor.gd` – Geheime Höhle mit Roboter-Labor im Bergtal (Idee 48; Besitzer 30.11.2026, Fragebögen 20.12.2026). Nur im «Frei erkunden»
