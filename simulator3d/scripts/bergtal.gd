@@ -1233,6 +1233,7 @@ func _build(sc) -> void:
 	Laden.puls()
 	if place == "":
 		_own_spot()
+	preload("res://scripts/maschinen_orte.gd").stelle(m, tal, "bergtal", P, bib._cleared)     # Nr. sim-74
 	bib.finish()
 	Laden.puls()
 	_lights_and_fx()

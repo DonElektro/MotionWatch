@@ -4,6 +4,12 @@ Stand: 31.12.2026 · Version **3.155.0** · MoveEye **5.47.0** · Gehäuse **6.3
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
+## NEU, noch ohne Nummer (wip-sim-maschinen, 31.12.2026; Nr. sim-74): Maschinen und Geräte
+- `maschinen.gd`: 16 selbst gebaute Geräte (Balkenmäher, Heureihe, Transporter, Bandrechen, Milchkannen, Weidezaun-Gerät, Spaltbock, Motorsäge, Rückewagen, Leiterwagen, Auffahrkeile,
+  Kanister, Roller, Schneefräse, Schneeschaufeln, Schlitten) mit dem Baukasten `haeuser_netz.gd`, je ein feines und ein einfaches Netz. Nur Kulisse.
+- `maschinen_orte.gd`: wo sie stehen (`ORTE`, je Ort wenige), passend zur Jahreszeit («heu», «schnee», «trocken»), mit Hindernis und Zwilling im Wärmebild. Prüfläufe von MoveEye (Flora «alt»): nichts davon.
+  Aufruf am Schluss von `bergtal.gd`, `ferienpark.gd`, `kompakt.gd`, `scenes.gd`. Test: `maschinen_test`, Bilder: `werkzeuge/maschinen_bilder.gd`, `werkzeuge/maschinen_orte_bilder.gd`.
+
 ## NEU, noch ohne Nummer (wip-sim-rand, 31.12.2026; Nr. sim-81): Ende der Welt und steile Wände beim freien Erkunden
 - `erkunden_rand.gd`: echter Rand (Bergtal 1006 m, Ferienpark 312 m ab Mitte, sonst 178 m), Nebel und Wind auf den letzten 45 m, umkehren mit Bellen. Wegweiser in `tore_von()`:
   Taste «Weiterreisen» oder bis ans Ende der Strasse gehen, Auswahl als Seite «reisen» im Rucksack-Fenster, `reisen(szene)` blendet über. Der Mover behält seine 180 m.

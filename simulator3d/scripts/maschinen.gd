@@ -1,26 +1,26 @@
 extends RefCounted
 ## Maschinen und Geräte in der Welt (Nr. sim-74), selbst gebaut mit dem Baukasten haeuser_netz.gd: ein Netz je Gegenstand, vorn = +z,
-## Boden = y 0, Masse in Metern. netz(art, stufe, saat) baut, ARTEN nennt Name, Grundfläche und Höhe. Wo etwas steht: maschinen_orte.gd.
+## Boden = y 0, Masse in Metern. netz(art, stufe, saat) baut, ARTEN nennt Grundfläche und Höhe. Wo etwas steht: maschinen_orte.gd.
 ## Alles steht nur da. Marken und Schriften kommen keine vor.
 
 const Netz = preload("res://scripts/haeuser_netz.gd")
-const ARTEN := {                                    # Name, Breite x, Länge z, Höhe
-	"balkenmaeher": ["Balkenmäher", 1.6, 1.9, 1.0],
-	"heureihe": ["Heureihe", 0.9, 5.0, 0.35],
-	"transporter": ["Transporter", 1.75, 4.6, 2.05],
-	"bandrechen": ["Bandrechen", 2.3, 2.0, 1.05],
-	"milchkannen": ["Milchkannen", 1.0, 0.5, 0.6],
-	"zaungeraet": ["Weidezaun-Gerät", 0.35, 0.3, 0.9],
-	"spaltbock": ["Holzspaltbock mit Axt", 1.5, 1.3, 0.9],
-	"motorsaege": ["Motorsäge", 0.28, 0.9, 0.3],
-	"rueckewagen": ["Rückewagen mit Stämmen", 2.0, 5.6, 2.3],
-	"leiterwagen": ["Leiterwagen", 0.65, 1.7, 0.75],
-	"auffahrkeile": ["Auffahrkeile", 0.8, 0.65, 0.12],
-	"kanister": ["Wasserkanister", 0.45, 0.3, 0.42],
-	"motorroller": ["Motorroller", 0.7, 1.75, 1.1],
-	"schneefraese": ["Schneefräse", 0.72, 1.5, 1.05],
-	"schneeschaufeln": ["Schneeschaufeln", 0.9, 0.4, 1.4],
-	"schlitten": ["Schlitten", 0.38, 1.05, 0.3]}
+const ARTEN := {                                    # frei, Breite x, Länge z, Höhe
+	"balkenmaeher": [0, 1.6, 1.9, 1.0],
+	"heureihe": [0, 0.9, 5.0, 0.35],
+	"transporter": [0, 1.75, 4.6, 2.05],
+	"bandrechen": [0, 2.3, 2.0, 1.05],
+	"milchkannen": [0, 1.0, 0.5, 0.6],
+	"zaungeraet": [0, 0.35, 0.3, 0.9],
+	"spaltbock": [0, 1.5, 1.3, 0.9],
+	"motorsaege": [0, 0.28, 0.9, 0.3],
+	"rueckewagen": [0, 2.0, 5.6, 2.3],
+	"leiterwagen": [0, 0.65, 1.7, 0.75],
+	"auffahrkeile": [0, 0.8, 0.65, 0.12],
+	"kanister": [0, 0.45, 0.3, 0.42],
+	"motorroller": [0, 0.7, 1.75, 1.1],
+	"schneefraese": [0, 0.72, 1.5, 1.05],
+	"schneeschaufeln": [0, 0.9, 0.4, 1.4],
+	"schlitten": [0, 0.38, 1.05, 0.3]}
 
 const GLATT := Netz.GLATT
 const SCHWARZ := Color(0.085, 0.085, 0.09)

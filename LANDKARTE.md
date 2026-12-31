@@ -5667,6 +5667,9 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `maggie_zaun_test.gd` – «Maggie und der Bergkristall», Einstieg (Spielprüfung 22.12.2026, Fund M1): zwischen dem Start bei der Alp Tschuggen und
 - `werkzeuge/markier_karte/` (Ordner)
 - `markier_karte_test.py` – Test «📍 Markier-Karte» (MoveEye Teil 639zzzzm) – ohne echte Kamera:
+- `maschinen_bilder.gd` – Bilder der Maschinen (Nr. sim-74) im Studio, unter Xvfb nach /tmp/ma_<art>.png: … -s maschinen_bilder.gd -- art art2
+- `maschinen_orte_bilder.gd` – Bilder der Maschinen an ihrem Ort (Nr. sim-74) unter Xvfb nach /tmp/mo_<ort>_<nr>.png: … -- ort:art,art[:monat] …
+- `maschinen_test.gd` – Maschinen und Geräte (Nr. sim-74): Netze (Masse, Grösse, Dreiecke), aufgestellt in jedem Ort, frei von Hindernissen, nicht auf dem
 - `mehrstil_test.py` – Test «Mehr-Stil» (Teil 639zzzg): Zeilen statt Karten, eine Unterseite pro Thema, richtige Zustände.
 - `meldungen_ankommen_test.py` – Test «Meldungen kommen auch bei schwachem Netz an» (MoveEye Teile 060, 100, 140) – ohne Internet, ohne Hardware.
 - `menschen_ins_paket.sh` – Menschen-Paket in die Simulator-Pakete Windows und Linux (Besitzer 30.11.2026): legt simulator3d/pakete/menschen_v1.zip als
@@ -6271,6 +6274,8 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `main_status.gd` – Teil von main.gd (Vorschlag 24 «main.gd zerlegen»): Netzwerk und Status: Statuszeile, Gruppen-Symbole der Karten, Abgleich der Bedienelemente, Rechnername.
 - `main_steuerung.gd` – Teil von main.gd (Vorschlag 24 «main.gd zerlegen»): die Fernsteuerung: alle /control-Aktionen (Fenster, Web-Seite von MoveEye, Tests).
 - `markierkarte.gd` – «📍 Markier-Karte» (Vorschau, MoveEye mw-markier-karte): eine gedruckte Karte mit einem grossen ArUco-Marker und einem
+- `maschinen.gd` – Maschinen und Geräte in der Welt (Nr. sim-74), selbst gebaut mit dem Baukasten haeuser_netz.gd: ein Netz je Gegenstand, vorn = +z,
+- `maschinen_orte.gd` – Stellt die Maschinen und Geräte (Nr. sim-74, maschinen.gd) in die Orte: wenige je Ort, passend zur Jahreszeit. Die Welten rufen
 - `mehr.gd` – 3D-4.2x «Mehr» (Wunsch des Besitzers 30.10.2026): der Simulator übernimmt die Seite «Mehr» von MoveEye (525 / 584 / 516 / 586 /
 - `mehr_icons.gd` – 3D-4.2x «Mehr» (Wunsch des Besitzers 30.10.2026): gezeichnete Symbole für «Mehr», Rückmeldung, Selbstdiagnose, Protokoll,
 - `menschen.gd` – P10 «Menschen-Verhalten» (Zweig real-menschen, 31.10.2026): Besucher bewegen und verhalten sich wie echte Menschen auf
