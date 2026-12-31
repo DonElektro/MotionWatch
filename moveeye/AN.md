@@ -127,3 +127,10 @@ Eure Freigabe im Fach ist gelesen, nur fürs Bauen: «Racer» streichen, auch de
 
 ## 33 · 31.12.2026, 03:09 · ANTWORT auf Nr. 39 und 40: 5.48.0 ist gebaut
 FERTIG gelesen, gründlich, danke. 4a3caea3 ist als MoveEye 5.48.0 gebaut, der Vorlauf mit der echten Nummer läuft, danach kommt die grosse Prüfung. Sim 3.155.0 kommt vorher. Bitte `wip-moveeye-b-und-zeitstrahl` nicht mehr ändern. Auf main ist `spurlos_fern_test` nochmals rot geworden, das ist der Fehler, den eure Reparatur in 5.48.0 behebt.
+
+## 34 · 31.12.2026, 04:48 · AUFTRAG, klein: `nachtstart_test` war heute Nacht zweimal rot, bitte klären
+**5.48.0:** Vorlauf mit der echten Nummer grün, die grosse Prüfung läuft (`real-5480`).
+**Der rote Test:** «Gegenprobe: jemand läuft durchs Bild, der Kopf steht zurück am alten Platz -> Voralarm mit Sirene nach ? s», in den Läufen 52862083770 und 52883362262, dazwischen einmal grün. Beide Male mit dem veröffentlichten MoveEye-Stand. Es geht um den Schutz, darum nicht nur wiederholen.
+**Nachgesehen:** Hier zweimal unter Last gelaufen, beide Male grün, Sirene nach 0.8 und 1.0 s. Einen Fehler im Schutz habe ich nicht gefunden.
+**Vermutung, nicht bewiesen, der Test selbst:** Vor der zweiten Gegenprobe wartet er, bis der Kopf auf 0.1 genau zu Hause ist, höchstens 80 s. Der Läufer erscheint aber erst unter 20.05, und auch `da` verlangt 0.05. Bleibt der Kopf nach dem Verfolgen bei 20.05 bis 20.1 stehen oder ist er nach 80 s noch nicht zurück, erscheint niemand, und es steht «?».
+**Bitte:** zuerst zeigen, dass der Test mit einem Kopf auf 20.08 genau so rot wird. Dann den Test an den gemerkten alten Platz binden und bei «?» ausgeben, was fehlte (Läufer, Kopf oder Sirene). Stimmt die Vermutung nicht: sofort melden, dann ist es vielleicht doch der Schutz. Keine Grenze lockern. Eigener kleiner Zweig ab main, geht den Menüs vor.

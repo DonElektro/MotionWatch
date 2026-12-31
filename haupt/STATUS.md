@@ -1,9 +1,9 @@
-Zeit: 31.12. 03:09
+Zeit: 31.12. 04:48
 Teil: Sim 3.155.0 samt Radio
 Ampel: 🟡
-Prozent: 85
-Macht gerade: Sim 3.155.0 und das Radio sind zusammen in der Prüfung, MoveEye 5.48.0 ist gebaut
-Fertig: 31.12. 05:00–07:00, hängt an der Schlange auf GitHub
+Prozent: 95
+Macht gerade: Sim 3.155.0: ein roter Test wird wiederholt, MoveEye 5.48.0 ist in der grossen Prüfung
+Fertig: 31.12. 05:15–06:30
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
@@ -13,8 +13,8 @@ Danach: Sim 3.155.0 vorlegen, dann grosse Prüfung von MoveEye 5.48.0
 Zusammengefasst: 0
 Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und haupt-132 bis haupt-140 ohne haupt-139, dazu haupt-141 bis haupt-150 und haupt-152
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
-Teile: Sim 3.155.0 samt Radio | 85 | 31.12. 05:00–07:00
-Teile: MoveEye 5.48.0 | 60 | 31.12. 08:00–12:00
+Teile: Sim 3.155.0 samt Radio | 95 | 31.12. 05:15–06:30
+Teile: MoveEye 5.48.0 | 75 | 31.12. 07:00–10:00
 Teile: Prüfskript des Beraters | 90 | Hochladen ab 06:00
 Teile: Weniger wechseln, weniger Fehler | 100 | 31.12. 01:19
 Teile: MoveEye 5.47.0 | 100 | 31.12. 00:40
