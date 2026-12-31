@@ -1,14 +1,14 @@
-Zeit: 31.12. 06:26
-Teil: Controller und Dreibein (sim-71, sim-72)
+Zeit: 31.12. 06:40
+Teil: Maschinen (sim-74)
 Ampel: 🟡
-Prozent: 90
-Macht gerade: Controller und Dreibein gebaut, drei Prüfungen laufen; als Nächstes Maschinen
-Fertig: 07:30–10:00, das meiste ist Warten auf GitHub
+Prozent: 5
+Macht gerade: Welt-Rand, steile Wände und SpaceMouse fertig; Balkenmäher begonnen, Prüfungen Musik und Controller laufen
+Fertig: 11:00–14:00, Unsicherheit gross, danach Bilder für den Besitzer
 Assistenten: 0
 Wartet auf Besitzer: Bilder der neuen Besucher und des Dreibeins im Simulator-Chat ansehen, 3 Min. (hält nur sim-77 und sim-72 auf)
 Problem: keines
 Modell: Opus 5.6
-Danach: Welt-Rand und steile Wände (sim-81), Musik und Radio (sim-78), Maschinen (sim-74)
+Danach: nichts mehr freigegeben
 Zusammengefasst: 2
 Freigabe: übernommen, Nr. sim-61, sim-62, sim-63, sim-64, sim-65, sim-66, sim-67, sim-68, sim-69, sim-70, sim-71, sim-72, sim-73, sim-74, sim-75, sim-76, sim-77, sim-78, sim-79, sim-80, sim-81
 Teile: Start (sim-61) | 100 | 29.12. 14:17
@@ -21,13 +21,13 @@ Teile: Startbildschirm (sim-70) | 100 | 31.12. 00:15
 Teile: Labor-Menü (sim-69) | 100 | 31.12. 00:15
 Teile: Controller anlernen (sim-71) | 90 | 08:00–11:00
 Teile: Dreibein (sim-72) | 80 | wartet auf Bilder
-Teile: Maschinen (sim-74) | 0 | offen, als Nächstes
-Teile: SpaceMouse-Gruppen (sim-76) | 90 | 06:30–09:00
+Teile: Maschinen (sim-74) | 5 | 11:00–14:00
+Teile: SpaceMouse-Gruppen (sim-76) | 100 | 31.12. 06:37
 Teile: Figuren für Besucher (sim-77) | 80 | wartet auf Bilder
 Teile: Musik und Radio (sim-78) | 90 | 07:30–10:00
-Teile: Bild für MoveEye (sim-75) | 98 | offen, Prüfung nach sim-79
+Teile: Bild für MoveEye (sim-75) | 100 | 31.12. 06:37
 Teile: Bild ohne Leiste (sim-79) | 100 | 31.12. 02:59
-Teile: Welt-Rand, steile Wände (sim-81) | 90 | 06:30–09:00
+Teile: Welt-Rand, steile Wände (sim-81) | 100 | 31.12. 06:37
 Veröffentlicht: Sim 3.152.0 | 30.12. 00:54 | Tablet und SpaceMouse im Spiel
 Veröffentlicht: Sim 3.148.0 | 29.12. 12:09 | SpaceMouse nachgebessert
 Veröffentlicht: Sim 3.144.0 | 29.12. 00:45 | SpaceMouse: alle Tasten belegt, Bild der Maus, eigene Belegung

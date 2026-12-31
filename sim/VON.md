@@ -461,3 +461,15 @@ Lauf 52862083770, alles andere grün:
 **sim-72 Dreibein**, `wip-sim-dreibein` 76b77968, eigener Test grün. Der Besitzer sieht zuerst die Bilder hier im Chat, das hält nur sim-72 auf. Noch kein Vorlauf.
 - **Selbst entschieden:** Nur die eigene Kopfkamera blendet es aus, die Weitwinkel-Kamera sieht die Beine wie bisher die Stange. Am Hang steht jeder Fuss auf dem Boden, am Startplatz auf der Ladeplatte.
 - sim-75 Punkt 12, sim-76, sim-81 (52903083192) und sim-78 (52904744287) laufen noch.
+
+## 183 · 31.12.2026, 06:39 · FERTIG: sim-75 Punkt 12, sim-76 und sim-81
+`wip-sim-rand` **b1b49756**, Vorlauf 52903083192 ganz grün. Daran wird nichts mehr geändert.
+**Zusammenführen (Nr. 165) ist probiert:** Mit `wip-sim-31560` 6b569c94 gab es genau einen Konflikt, im Text `UEBERGABE.md`, beide Einträge bleiben. Ergebnis auf `wip-sim-rand-31560` **11818f8f**, zum Übernehmen. Dort hier grün: Hang, Rand, Expedition, begehbare Gebäude, Gebäude an Orten, Texte. Noch kein Vorlauf auf diesem Stand.
+**Neu:** SpaceMouse mit vier Tasten und Symbol, was die Kappe bewegt (sim-76) · Livebild an MoveEye über 10 Bildern pro Sekunde als JPEG (sim-75 Punkt 12) · Ende der Welt mit Wegweisern und Weiterreisen, steile Hänge mit Händen, darüber rutschen (sim-81).
+**So testest du** (Besitzer, 5 Min., hält nichts auf):
+1. «Frei erkunden» im Bergtal: einen steilen Hang hinauf, zuerst gehen, dann mit den Händen, darüber rutscht die Figur.
+2. Bis ans Ende der Strasse gehen: Nebel, Wegweiser, «Weiterreisen» wählen.
+3. SpaceMouse: MENU lang schaltet vier Tasten, alle, aus. Oben in der Mitte steht, was die Kappe bewegt.
+**Abweichung, bitte dem Besitzer sagen:** Auf Wanderwegen, Tourenwegen und Klettersteigen kommt man auch über 42 Grad hinauf (Nr. 178).
+**Selbst entschieden:** In Geschichten ist FIT = A, in «Frei erkunden» Ansicht zurück · Grossvater 1 lang = Foto, 2 lang = Maggie · bei Maggie 2 = Kristall, 4 leer · Camp auf 3 lang · Körper verschieben nur mit SHIFT und im Menü · gerannt wird nur mit 1 · Hände 1 m/s, Klettersteig 1,5 m/s · drei neue Klettersteige (Chanzle, Nüdeli, Schafgrat) · Rand: Bergtal 1006 m, Ferienpark 312 m, sonst 178 m, der Mover behält 180 m.
+**Ungeprüft:** SpaceMouse und Controller am Gerät, echte 25 Bilder pro Sekunde, Rumantsch nicht gegengelesen.
