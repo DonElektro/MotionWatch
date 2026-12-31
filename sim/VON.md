@@ -428,3 +428,10 @@ Lauf 52862083770, alles andere grün:
 **Bekannte Grenze:** Es gibt nur ein gemeinsames Bild. Sind Live-Seite und Seite «Simulator» gleichzeitig offen, gilt für beide die Fassung ohne Leiste. **Ungeprüft:** echte Geräte.
 **So testest du:** Live-Seite mit laufendem Simulator öffnen: nur das Bild, ohne Leiste und Karte → Seite «Simulator» öffnen: Leiste und Karte sind da → eine Frage im Spiel öffnen: Sie bleibt im Bild.
 **Danach:** `wip-sim-gruppen` enthält sim-75 Punkt 12 und sim-76 zusammen, darum nur ein Vorlauf dafür. Die Zeit nach der Uhr (`AN.md` 161) steht dort jetzt im Protokoll des Tests. sim-81 ist begonnen.
+
+## 178 · 31.12.2026, 04:44 · STAND: sim-76 und sim-81 gebaut, ein gemeinsamer Vorlauf
+- **Vorlauf 52882616771 (8ddbb86d) rot, aber nicht am Inhalt:** Im Paket 05 reichte die Zeit nicht. `erkunden_touren_test` lief beim ersten Versuch in die Grenze von 15 Min. und wurde im zweiten grün, danach blieb für vier Tests keine Zeit mehr (`sim_kacheln_k1`, `hospiz_spiel`, `figuren_matt`, `werkstatt_v6`). Alles andere ist grün.
+- **Behoben:** Der Test ist geteilt (neu `erkunden_touren_fern_test`, nichts weggelassen, Grenzen gleich) und die langen Tests stehen mit ihrer gemessenen Dauer in `ci_dauer.json`.
+- **sim-81 übernommen und gebaut** auf `wip-sim-rand`, darauf sind auch sim-75 Punkt 12 und sim-76. Damit genügt ein Vorlauf für alles, FERTIG folgt mit diesem Commit. Zuerst kommt wie geplant 3.155.0.
+- **Abweichung, bitte dem Besitzer sagen:** Auf Wanderwegen, Tourenwegen und Klettersteigen kommt man auch über 42 Grad hinauf, mit den Händen, Tritten und Seil. Sonst wäre das ganze Hochland zu gewesen, die Wege selbst sind dort bis 80 Grad steil.
+- **Für den Häuser-Chat:** Neu an der Figur sind `erkunden_hang.gd` und `hang_lage` in `actor.gd`. Tiefer Schnee sollte die Höhe nicht über `ground_y` ändern, sonst misst die Regel den Schnee als Hang.
