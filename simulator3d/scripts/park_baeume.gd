@@ -33,6 +33,9 @@ const PLAN := {
 			["s", 0.55, 0.9, 0.0, -0.45, 2.15, 0.4], ["s", 0.5, 0.9, 0.0, -0.1, 2.05, -0.5]],
 	"eiche": [["c", 0.25, 3.0, 0.27, 0.0, 1.5, 0.0], ["s", 1.5, 2.4, 0.0, 0.0, 5.9, 0.0], ["s", 1.4, 2.0, 0.0, 1.45, 4.9, 0.6],
 			["s", 1.4, 2.0, 0.0, -1.2, 5.0, 0.9], ["s", 1.3, 2.0, 0.0, -0.25, 4.8, -1.5]]}
+# so viel kleiner wird das nahe Netz gebaut (und grösser aufgestellt): gleicher Umriss, aber weniger, dafür grössere Zweige.
+# Bei der Tanne rund halb so viele Karten; mit allen kostete der Tannenwald im Ferienpark 35 % mehr Bildzeit.
+const WENIGER := {"tanne": 0.65}
 const HUETTE_STAMM := ["c", 0.39, 5.9, 0.5, 0.0, 2.95, 0.0, "4a3624", 0, 0, 0, "tree"]   # der alte Stamm bis unter das Dach (darüber die Eiche)
 const FRUCHT_R := 0.1                            # Kugeln bis zu diesem Radius sind Früchte
 
@@ -189,17 +192,18 @@ func _dazu(bib, kind: String, q: Dictionary, xf: Transform3D) -> void:
 		fuss.origin.y += HUETTE_HOCH * xf.basis.get_scale().y
 	var sc := xf.basis.get_scale().x
 	var plan := _plan(art)
+	var klein: float = WENIGER.get(art, 1.0) if stufe == "normal" else 1.0
 	var str_: Vector2 = BILD[art]
 	Baeume._add_imp(_bm, art, fuss.origin, fuss.basis.get_euler().y, sc * str_.x, sc * str_.y,
 			Baeume._mitte(Baeume._bib_parts(plan, Transform3D(), 1.0)[0]) * sc, k, LITE_FELD if stufe == "lite" else FELD)
 	if stufe != "lite":
 		var netz: Dictionary = _bm["netz"]
 		if not netz.has(art):
-			netz[art] = {"d": plan, "cells": {}}
+			netz[art] = {"d": _plan(art, klein), "cells": {}}
 		var key := Baeume._cell(_bm, fuss.origin, FELD_NAH)
 		if not netz[art]["cells"].has(key):
 			netz[art]["cells"][key] = []
-		netz[art]["cells"][key].append([fuss, Color(k, 0, 0, 0)])
+		netz[art]["cells"][key].append([fuss.scaled_local(Vector3.ONE / klein), Color(k, 0, 0, 0)])
 	if not baeume.has(art):
 		baeume[art] = []
 	baeume[art].append(xf)
@@ -208,7 +212,7 @@ func _dazu(bib, kind: String, q: Dictionary, xf: Transform3D) -> void:
 		_bauen.call_deferred()
 
 
-static func _plan(art: String) -> Dictionary:
+static func _plan(art: String, f := 1.0) -> Dictionary:
 	"""PLAN in der Schreibweise der Bibliothek (baeume.gd _bib_parts); die Mitte der Krone liegt genau über dem Stamm"""
 	var p: Array = PLAN[art]
 	var mitte := Vector3.ZERO
@@ -221,7 +225,7 @@ static func _plan(art: String) -> Dictionary:
 	var out := []
 	for t: Array in p:
 		var m: Vector3 = Vector3.ZERO if t[0] == "c" else mitte
-		out.append([t[0], t[1], t[2], t[3], float(t[4]) - m.x, t[5], float(t[6]) - m.z, "3a6a2a", 0, 0, 0, "tree"])
+		out.append([t[0], float(t[1]) * f, float(t[2]) * f, float(t[3]) * f, (float(t[4]) - m.x) * f, float(t[5]) * f, (float(t[6]) - m.z) * f, "3a6a2a", 0, 0, 0, "tree"])
 	return {"p": out}
 
 

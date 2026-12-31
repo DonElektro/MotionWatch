@@ -190,6 +190,9 @@ func _welt(w: String) -> void:
 		cam.look_at_from_position(auge, ziel)
 		main.view_cam.global_transform = cam.global_transform
 		await wait(4.0)
+		if _hat("--teile"):
+			await _teile(w + " " + s, int(_arg("--messen", "5")))
+			continue
 		if _hat("--vier"):
 			await _vier(w + " " + s, int(_arg("--messen", "5")))
 			continue
@@ -288,6 +291,42 @@ func _vier(name: String, n: int) -> void:
 	print("PARKBAEUME VIER %s %s: beides alt %.0f (%.0f bis %.0f) · nur Bäume %.0f (%.0f bis %.0f) %+.1f %% · nur Schnee %.0f (%.0f bis %.0f) %+.1f %% · beides neu %.0f (%.0f bis %.0f) %+.1f %% · Bäume bei Schnee %+.1f %%" % [
 			name, "leicht" if _hat("--lite") else "normal", m[0], alle[0][0], alle[0][-1], m[1], alle[1][0], alle[1][-1], (m[1] / m[0] - 1.0) * 100.0,
 			m[2], alle[2][0], alle[2][-1], (m[2] / m[0] - 1.0) * 100.0, m[3], alle[3][0], alle[3][-1], (m[3] / m[0] - 1.0) * 100.0, (m[3] / m[2] - 1.0) * 100.0])
+
+
+func _teile(name: String, n: int) -> void:
+	"""--teile: was kostet wie viel? Bildzeit, wenn ein Teil der neuen Bäume fehlt"""
+	var alle := {}
+	for r in range(int(_arg("--runden", "3"))):
+		for was in ["alt", "neu", "ohne baum_karten", "ohne rinde", "ohne baum_fern", "ohne Schatten"]:
+			OS.set_environment("MW_PARKBAEUME", "alt" if was == "alt" else "")
+			await wait(1.0)
+			for v in main.visitors.get_children():
+				v.free()
+			root.disable_3d = true
+			paused = true
+			var aus := []
+			for k in _knoten():
+				for g in k._schoene:
+					if was == "ohne " + str(g.get_meta("flora_teil", "")):
+						aus.append(g)
+				if was == "ohne Schatten":
+					aus.append_array(k._alte.map(func(e): return e[0]).filter(func(g): return g.visible))
+			for g in aus:
+				g.visible = false
+			vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+			for i in range(3):
+				await RenderingServer.frame_post_draw
+			var t0 := Time.get_ticks_usec()
+			for i in range(n):
+				await RenderingServer.frame_post_draw
+			alle[was] = alle.get(was, []) + [snappedf((Time.get_ticks_usec() - t0) / 1000.0 / n, 0.1)]
+			vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+			for g in aus:
+				g.visible = true
+			paused = false
+	for was in alle:
+		alle[was].sort()
+		print("PARKBAEUME TEIL %s %s: %.1f ms %s" % [name, was, alle[was][alle[was].size() / 2], alle[was]])
 
 
 # ---- jede Art allein ----------------------------------------------------------------------------------------------------
