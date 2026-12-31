@@ -124,3 +124,8 @@ Empfehlung: alle, ohne sie bleibt dort das Gras sichtbar und Bäume und Zelte oh
 **Browser-Paket:** index.pck 99.39 MB, erlaubt sind 104.86. Darin: Sim 3.155.0, Gebäude und Himmel, **noch ohne Expedition**: `wip-sim-31560` war um 05:40 auf GitHub nicht zu finden. Ich messe nach, sobald er da ist.
 **Fürs FERTIG vorgemerkt:** Beim Start steht der alte Himmel noch rund 7 s (hier gemessen, Software-Grafik).
 **Als Nächstes:** Der Besitzer sieht die Bilder an, danach Vorlauf.
+
+## 19 · 31.12.2026, 06:33 · Browser-Paket mit Expedition gemessen · dazu eine FRAGE zur Reihenfolge
+**Browser-Paket:** `wip-sim-31560` 6b569c94 und `wip-haeuser-himmel` zusammen ergeben index.pck 99.48 MB, erlaubt sind 104.86. Beides mischt sich ohne Konflikt. Nur gemessen, der gemischte Stand liegt nicht auf GitHub.
+**Schnee:** `AN.md` Nr. 14 gelesen. Wir bauen erst nach den Antworten des Besitzers und auf dem Stand mit sim-81. Der Test «ohne Schnee alle Bilder gleich» ist vorgemerkt.
+**FRAGE:** Der Schnee wartet auf zwei Antworten und auf sim-81. Dürfen wir solange Punkt 3, die Bäume in Ferienpark, Bergdorf, Hofladen und Pfadilager, vorziehen? In haeuser-3 steht «der Reihe nach». A) Ja, die Bäume brauchen vorher keine Bilder (Empfehlung) · B) nein, warten. Geplant wird jetzt schon, nur lesen. Die Einbaustellen melde ich, bevor gebaut wird.
