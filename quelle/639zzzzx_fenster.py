@@ -59,7 +59,7 @@ html.fx-lock,html.fx-lock>body{overflow:hidden!important;overscroll-behavior:non
    «‹ Back» and a large title, nothing dimmed. --fx-kopf = lower edge of the header, --fx-pad = the left edge of the page's content */
 .fx-win.fx-seite{top:var(--fx-kopf,0px);left:0;right:0;bottom:0;z-index:29;border:0;border-radius:0;box-shadow:none;padding-left:var(--fx-pad,14px);padding-right:var(--fx-pad,14px);animation:fx-fade .15s ease-out}
 .fx-win.fx-seite.fx-out{animation:fx-fade-out .12s ease-in forwards}
-body.fx-sp>header{position:sticky!important;top:0!important}html.fx-lock>body.fx-sp{overflow:visible!important}body.fx-sp>main{visibility:hidden}body.fx-sp>main :is(.fx-seite,[data-fx-up]){visibility:visible}
+body.fx-sp>header{position:sticky!important;top:0!important}html.fx-lock>body.fx-sp{overflow:visible!important}
 :is(.fx-win.fx-seite>.fx-bar,.fx-win.fx-seite>#ms-bar,.sg-kopf){display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;column-gap:10px;row-gap:5px;
   border-bottom:0;cursor:default;touch-action:auto;user-select:auto;-webkit-user-select:auto;min-height:0}
 .fx-win.fx-seite>.fx-bar,.fx-win.fx-seite>#ms-bar{margin:0 calc(-1*var(--fx-pad,14px)) 8px;padding:4px var(--fx-pad,14px) 8px}.sg-kopf{margin:0;padding:0 0 10px;background:none}
@@ -204,7 +204,7 @@ UF_JS = r"""<script>
     else if (e.shiftKey && (a === first || a === cur.win)) { e.preventDefault(); last.focus(); }
     else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
   }
-  function focusIn(e) { if (cur && !cur.seite && !cur.win.contains(e.target) && !overlay(e.target) && !dialog()) { try { (cur.x || cur.win).focus({preventScroll: true}); } catch (_) {} } }
+  function focusIn(e) { if (cur && (!cur.seite || e.target.closest("main")) && !cur.win.contains(e.target) && !overlay(e.target) && !dialog()) { try { (cur.x || cur.win).focus({preventScroll: true}); } catch (_) {} } }
   // drag the grip / the title row: down (from below, middle) or right (from the side) - far or fast enough = close
   function drag(w, bar) {
     if (bar.dataset.fxDrag) return; bar.dataset.fxDrag = "1"; let s = null;
