@@ -260,12 +260,16 @@ def ablauf(br, base, bilder):
     soll = (r["height"] * 16 / 9 - r["width"]) / 2 / (r["height"] * 16 / 9)
     ok(bool(x) and abs(x[0] - soll) < 0.02, f"Finger am linken Rand trifft {x[:1]} (soll {soll:.3f})")
     # 31.12.2026: genau dann tippen, wenn gerade kein ganzes Bild da ist (naturalWidth 0) - früher zählte dann der abgeschnittene Rand nicht
-    posts.clear(); lw = pg.evaluate("""async y => { const v = document.querySelector('#sv-img'), alt = v.src; const f = new Promise(r => v.addEventListener('error', r, {once: true}));
-        v.src = '/gibt-es-nicht-' + Date.now() + '.jpg'; await f; const w = v.naturalWidth;
+    posts.clear(); lw = pg.evaluate("""async y => { const v = document.querySelector('#sv-img'), alt = v.src;
+        // die Seite holt selbst laufend das nächste Bild: kommt es dazwischen, gibt es für unseres nie ein «error» - dann nochmals, höchstens 40-mal
+        const einmal = () => new Promise(r => { const f = e => { v.removeEventListener('error', f); v.removeEventListener('load', f); r(e.type === 'error'); };
+          v.addEventListener('error', f); v.addEventListener('load', f); v.src = '/gibt-es-nicht-' + Date.now() + '.jpg'; });
+        let da = false; for (let n = 0; n < 40 && !da; n++) da = await einmal() && !v.naturalWidth;
+        if (!da) return -1; const w = v.naturalWidth;
         const o = {pointerId: 77, pointerType: 'touch', isPrimary: true, bubbles: true, cancelable: true, clientX: 2, clientY: y};
         v.dispatchEvent(new PointerEvent('pointerdown', o)); v.dispatchEvent(new PointerEvent('pointerup', o)); v.src = alt; return w; }""", r["y"] + r["height"] / 2); pg.wait_for_timeout(700)
     x = [e["x"] for u, d in posts if u == "/api/sim" and d.get("action") == "view_in" for e in d["ev"] if e.get("t") == "down"]
-    ok(bool(x) and abs(x[0] - soll) < 0.02, f"auch ohne fertiges Bild (Breite {lw}): trifft {x[:1]} (soll {soll:.3f})"); pg.wait_for_timeout(800)
+    ok(lw == 0 and bool(x) and abs(x[0] - soll) < 0.02, f"auch ohne fertiges Bild (Breite {lw}): trifft {x[:1]} (soll {soll:.3f})"); pg.wait_for_timeout(800)
     pg.click("#sv-pip"); pg.wait_for_timeout(700)
     q = pg.evaluate("()=>{const f=s=>document.querySelector(s).getBoundingClientRect().width;return [f('#sv-pip'),f('#sv-img')]}")
     ok(q[0] == 390 and 80 < q[1] < 200, f"antippen tauscht: Kamera gross, Simulator klein {q}"); foto(pg, "tausch")
