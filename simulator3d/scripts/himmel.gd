@@ -33,6 +33,8 @@ static var _bilder: Array = []         # [Streifen, Feld] - einmal pro Sitzung
 var main
 var flaeche: MeshInstance3D
 var mat: ShaderMaterial
+var glut: MeshInstance3D               # Gipfelglühen (himmel_glut.gdshader), nur in der Dämmerung
+var glut_mat: ShaderMaterial
 var abendrot := 0.0                    # 0 … 1, wie stark Abend- oder Morgenrot gerade ist (Test)
 var _an := false
 var _t := 0.0
@@ -243,9 +245,46 @@ func _werte() -> void:
 	mat.set_shader_parameter("dunst", 0.45 if klar > 0.0 else 0.2)
 	mat.set_shader_parameter("nebel_farbe", main.env.fog_light_color)
 	mat.set_shader_parameter("nebel_k", clampf(main.env.fog_sky_affect, 0.0, 1.0) if main.env.fog_enabled else 0.0)
+	_gipfel(el, zur)
 	var ws: Array = WETTER[w]
 	for i in range(FELDER.size()):
 		mat.set_shader_parameter(FELDER[i], float(ws[i]))
+
+
+func _gipfel(el: float, zur: Vector3) -> void:
+	"""Gipfelglühen: morgens zuerst die Spitzen rosa, dann weiter hinunter und orange; abends umgekehrt"""
+	var k := smoothstep(-4.5, -1.0, el) * (1.0 - smoothstep(4.0, 10.0, el)) * abendrot / maxf(0.01, maxf(abendrot, 0.5))
+	var geht: bool = Natur.stufe(main) > 0 and not (Natur.fwd() and main.get_viewport().msaa_3d == Viewport.MSAA_2X)   # wie grafik_natur._haze
+	if k < 0.01 or not geht:
+		if glut != null:
+			glut.visible = false
+		return
+	if glut == null:
+		glut = MeshInstance3D.new()
+		glut.name = "himmel_gipfel"
+		glut.mesh = QuadMesh.new()
+		glut_mat = ShaderMaterial.new()
+		glut_mat.shader = load("res://shaders/himmel_glut.gdshader")
+		glut_mat.render_priority = 90                 # vor dem Taldunst (100)
+		glut_mat.set_shader_parameter("gl", 0.0 if Natur.fwd() else 1.0)
+		glut.material_override = glut_mat
+		glut.layers = int(main.HELPER_LAYER) | int(main.FOTO_LAYER)
+		glut.custom_aabb = AABB(Vector3.ONE * -1.0e5, Vector3.ONE * 2.0e5)
+		glut.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		glut.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		main.add_child(glut)
+	glut.visible = _fertig
+	var y0: float = main.head.global_position.y if main.head != null else 0.0
+	var tief := smoothstep(-4.0, 5.0, el)                  # so weit reicht das Licht schon hinunter
+	glut_mat.set_shader_parameter("unten", y0 + lerpf(170.0, 25.0, tief))
+	glut_mat.set_shader_parameter("oben", y0 + lerpf(420.0, 200.0, tief))
+	glut_mat.set_shader_parameter("sonne_dir", zur)
+	var ton := Color(1.0, 0.36, 0.42).lerp(Color(1.0, 0.44, 0.2), smoothstep(-0.5, 3.0, el))
+	if float(main.hour()) >= 12.0:
+		ton = Color(1.0, 0.33, 0.3).lerp(Color(1.0, 0.42, 0.16), smoothstep(-2.0, 1.5, el))
+	glut_mat.set_shader_parameter("farbe", ton)
+	glut_mat.set_shader_parameter("kraft", 0.34 * k)
+	glut_mat.set_shader_parameter("dunst", clampf(float(main.env.fog_density) * 0.5, 0.0, 0.002))
 
 
 # ---- Abendlicht in der Landschaft ------------------------------------------------------------------------------------
@@ -309,8 +348,9 @@ func _sonne_zurueck() -> void:
 func _aus() -> void:
 	abendrot = 0.0
 	_sonne_zurueck()
-	if flaeche != null:
-		flaeche.visible = false
+	for f in [flaeche, glut]:
+		if f != null:
+			f.visible = false
 
 
 func info() -> Dictionary:
