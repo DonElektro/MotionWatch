@@ -6,6 +6,7 @@
 shader_type spatial;
 render_mode cull_disabled, depth_draw_opaque;
 #include "res://shaders/pflanzen_wind.gdshaderinc"
+#include "res://shaders/schnee_teile.gdshaderinc"
 
 uniform sampler2D leaf_tex : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D noise_tex;
@@ -72,6 +73,12 @@ void fragment() {
 	col *= 0.8 + 0.25 * inner;
 	if (blossom > 0.0 && texture(noise_tex, wpos.xz * 1.7 + vec2(wpos.y * 1.3)).r > 1.0 - 0.45 * blossom) {
 		col = mix(vec3(0.86, 0.84, 0.82), vec3(0.88, 0.7, 0.76), n);
+	}
+	float sd = schnee_deckung(CAMERA_VISIBLE_LAYERS);
+	if (sd > 0.0) {                                    // snow in clumps on the upper side of the crown, the leaf still shows through
+		float sk = texture(noise_tex, wpos.xz * 0.9 + wpos.y * 0.35).r * 0.55 + texture(noise_tex, wpos.xz * 3.1 - wpos.y * 1.3).r * 0.45;
+		float sm = smoothstep(0.0, 0.14, outn.y * 1.0 + (sk - 0.5) * 1.5 - mix(1.25, 0.5, sd));
+		col = mix(col, vec3(0.84, 0.87, 0.93) * (0.7 + 0.3 * t.r), sm * 0.92);
 	}
 	col *= 1.0 - cloud_amt * smoothstep(0.52, 0.68, texture(noise_tex, (wpos.xz + cloud_off) * 0.0035).r);
 	ALBEDO = col;

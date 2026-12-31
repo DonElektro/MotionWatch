@@ -1,6 +1,7 @@
 // F6 (31.10.2026): tent fabric in the wind (wind_fx.gd). The fabric is held at the bottom (pegs) and at the ridge (pole):
 // the slopes between billow in and out with the gusts, in strong wind they flap. Mesh: PrismMesh (y from -h/2 to h/2).
 shader_type spatial;
+#include "res://shaders/schnee_teile.gdshaderinc"
 
 uniform vec4 color : source_color = vec4(0.9, 0.5, 0.15, 1.0);
 uniform float wind = 8.0;          // km/h, with gusts
@@ -9,9 +10,12 @@ uniform float tent_h = 1.5;
 uniform float seed = 0.0;
 uniform sampler2D noise_tex;
 
+varying float v_hoch;              // 0 pegs, 1 ridge
+
 void vertex() {
 	vec3 wp = MODEL_MATRIX[3].xyz;
 	float f = clamp(VERTEX.y / tent_h + 0.5, 0.0, 1.0);
+	v_hoch = f;
 	float belly = sin(f * 3.14159);                                  // 0 at pegs and ridge, most in the middle
 	float w = clamp(wind / 45.0, 0.0, 1.8) * amount;
 	float g = texture(noise_tex, wp.xz * 0.05 + vec2(TIME * 0.11, TIME * 0.07)).r;
@@ -25,5 +29,12 @@ void vertex() {
 
 void fragment() {
 	ALBEDO = color.rgb;
+	float sd = schnee_deckung(CAMERA_VISIBLE_LAYERS);
+	if (sd > 0.0) {                                                  // snow stays on the ridge, the steep sides are bare
+		vec3 sw = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+		float sk = texture(noise_tex, sw.xz * 0.8 + sw.y * 0.3).r * 0.6 + texture(noise_tex, sw.xz * 3.3 - sw.y).r * 0.4;
+		float sm = smoothstep(0.0, 0.05, v_hoch + (sk - 0.5) * 0.9 - mix(1.15, 0.66, sd)) * smoothstep(0.12, 0.3, (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y);
+		ALBEDO = mix(ALBEDO, vec3(0.84, 0.87, 0.93) * (0.9 + 0.14 * sk), sm);
+	}
 	ROUGHNESS = 0.75;
 }

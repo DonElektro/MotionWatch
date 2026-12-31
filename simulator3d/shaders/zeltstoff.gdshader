@@ -4,6 +4,7 @@
 // die Sonne scheint leicht durch.
 shader_type spatial;
 render_mode cull_disabled;
+#include "res://shaders/schnee_teile.gdshaderinc"
 
 uniform vec4 color : source_color = vec4(0.9, 0.5, 0.15, 1.0);
 uniform float wind = 8.0;
@@ -36,6 +37,13 @@ void fragment() {
 		float naht = 1.0 - smoothstep(0.006, 0.006 + max(px, 0.006), abs(fract(UV.x * bahnen + 0.5) - 0.5));
 		c *= 1.0 - 0.28 * naht;
 		c *= mix(0.72, 1.0, smoothstep(0.0, 0.1, UV.y));               // Saum: feucht und schmutzig
+	}
+	float sd = schnee_deckung(CAMERA_VISIBLE_LAYERS);
+	if (sd > 0.0) {                                                  // Schnee: am First liegt er, die steilen Seiten sind abgerutscht
+		vec3 sw = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+		float sk = texture(noise_tex, sw.xz * 0.8 + sw.y * 0.3).r * 0.6 + texture(noise_tex, sw.xz * 3.3 - sw.y).r * 0.4;
+		float sm = smoothstep(0.0, 0.05, UV.y + (sk - 0.5) * 0.9 - mix(1.15, 0.66, sd)) * smoothstep(0.12, 0.3, (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y);
+		c = mix(c, vec3(0.84, 0.87, 0.93) * (0.9 + 0.14 * sk), sm);
 	}
 	NORMAL = n;
 	ALBEDO = c;
