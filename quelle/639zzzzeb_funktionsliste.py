@@ -16,6 +16,7 @@
 # das Repository wächst nicht um beide ganzen Seiten (ablage_test). Eine Zeile von FL_NEU_TXT, getrennt mit « | »:
 #   seit | gruppe | Deutsch: Name | Zeile | English | … | Français | … | Italiano | … | Rumantsch | …
 #   seit = Version, mit der die Funktion kam (S = Simulator) -> Marke «neu», ans Ende der Gruppe.
+#   seit vor 4.44 = fehlte bisher in der Liste: kommt dazu, aber ohne Marke «neu» (Besitzer 31.12.2026: Apple Home).
 #   =Alter Name | … = ein Eintrag der gepackten Liste mit neuem Text (gleicher Platz, ohne Marke).
 # Alle übrigen Einträge der gepackten Liste (Stand 4.44) verlieren die Marke «neu». Zahl und Anzahl «neu» rechnet das Programm.
 # ----------------------------------------------------------------------------
@@ -50,6 +51,7 @@ FL_NEU_TXT = """
 5.27 | live | Neuerungen mit Link | Tipp nach einem Update auf eine Neuerung, und die richtige Stelle öffnet sich. | News with a link | After an update tap something new and the right place opens. | Nouveautés avec lien | Après une mise à jour, touche une nouveauté et le bon endroit s'ouvre. | Novità con link | Dopo un aggiornamento tocca una novità e si apre il punto giusto. | Novaziuns cun link | Tutga suenter in'actualisaziun ina novaziun, ed il dretg lieu s'avra.
 5.45 | live | Fach «Ausgeschaltet» | Was aus ist, liegt zuunterst in jeder Gruppe; Farben zeigen, was läuft. | Drawer «Switched off» | What is off sits at the bottom of each group; colours show what is running. | Tiroir «Désactivés» | Ce qui est désactivé se trouve en bas de chaque groupe ; des couleurs montrent ce qui tourne. | Cassetto «Spenti» | Ciò che è spento sta in fondo a ogni gruppo; i colori mostrano che cosa è in funzione. | Truclet «Deactivads» | Tge ch'è deactivà è giudim en mintga gruppa; colurs mussan tge che funcziunescha.
 4.96 | live | Lange Seiten zum Aufklappen | Lange Seiten zeigen zuerst nur die Titel, ein Tipp öffnet den Rest. | Long pages to unfold | Long pages show only the titles first, a tap opens the rest. | Longues pages à déplier | Les longues pages montrent d'abord les titres, un toucher ouvre le reste. | Pagine lunghe da aprire | Le pagine lunghe mostrano prima solo i titoli, un tocco apre il resto. | Paginas lungas per avrir | Paginas lungas mussan l'emprim mo ils titels, in tutg avra il rest.
+3.96 | netz | Apple Home (Beta) | Zeigt Kamera, Bewegungsmelder und Schalter in Apples App «Home», über den Zusatz Homebridge auf dem Gerät. | Apple Home (beta) | Shows camera, motion sensor and switches in Apple's Home app, through the add-on Homebridge on the device. | Apple Home (bêta) | Montre caméra, détecteur de mouvement et interrupteurs dans l'app Maison d'Apple, par le module Homebridge sur l'appareil. | Apple Home (beta) | Mostra telecamera, sensore di movimento e interruttori nell'app Casa di Apple, tramite il modulo Homebridge sul dispositivo. | Apple Home (beta) | Mussa camera, sensur da moviment ed interrupturs en l'app «Home» dad Apple, cun il supplement Homebridge sin l'apparat.
 5.39 | netz | Alles zur Verbindung auf einer Seite | WLAN, Handy-Hotspot und eigenes WLAN; vor jedem Wechsel steht, wie du wieder hineinkommst. | All about the connection on one page | Wi-Fi, phone hotspot and own Wi-Fi; before each change it says how to get back in. | Toute la connexion sur une page | Wi-Fi, partage du téléphone et propre Wi-Fi ; avant chaque changement, on te dit comment revenir. | Tutta la connessione su una pagina | Wi-Fi, hotspot del telefono e Wi-Fi propria; prima di ogni cambio c'è scritto come rientrare. | Tut davart la connexiun sin ina pagina | WLAN, hotspot dal telefonin ed agen WLAN; avant mintga midada stat scrit, co che ti vegns puspè en.
 5.3 | netz | Bildschirm des Geräts im Browser | Sieh und bediene den Bildschirm des Raspberry Pi vom Handy oder PC aus. | Screen of the device in the browser | See and use the screen of the Raspberry Pi from your phone or PC. | Écran de l'appareil dans le navigateur | Vois et commande l'écran du Raspberry Pi depuis ton téléphone ou PC. | Schermo del dispositivo nel browser | Guarda e usa lo schermo del Raspberry Pi dal telefono o dal PC. | Visur da l'apparat en il navigatur | Guarda e manischescha il visur dal Raspberry Pi dal telefonin u dal PC anor.
 5.9 | netz | Terminal im Browser | Für Geübte: Befehle auf dem Gerät vom Handy aus, nur mit Administrator-Passwort. | Terminal in the browser | For experts: commands on the device from your phone, only with the administrator password. | Terminal dans le navigateur | Pour les initiés : des commandes sur l'appareil depuis le téléphone, seulement avec le mot de passe administrateur. | Terminale nel browser | Per esperti: comandi sul dispositivo dal telefono, solo con la password di amministratore. | Terminal en il navigatur | Per experts: cumonds sin l'apparat dal telefonin anor, mo cun il pled-clav d'administratur.
@@ -116,6 +118,9 @@ S3.137 | gesch | Das Hospiz selbst begehen | Folge Maggie zur Hütte, öffne den
 =Grossvater neu: Kapitel 1 und 2 | gesch | Grossvater neu: Kapitel 1 bis 8 | Das Abenteuer im neuen Spielmodus mit eigener Figur, Musik und Stimmen. | Grandfather new: chapters 1 to 8 | The adventure in the new game mode with your own figure, music and voices. | Grand-père : chapitres 1 à 8 | L'aventure dans le nouveau mode avec ton personnage, musique et voix. | Nonno nuovo: capitoli da 1 a 8 | L'avventura nella nuova modalità con personaggio, musica e voci. | Il tat nov: chapitels 1 fin 8 | L'aventura en il nov modus da gieu cun agena figura, musica e vuschs.
 =Grossvater im Browser | gesch | Grossvater im Browser | «Die Karte des Grossvaters» als eigene Seite, Kapitel 1 bis 8. | Grandfather in the browser | «Grandfather's map» as its own page, chapters 1 to 8. | Grand-père dans le navigateur | « La carte du grand-père » sur sa propre page, chapitres 1 à 8. | Il nonno nel browser | «La mappa del nonno» come pagina a sé, capitoli da 1 a 8. | Il tat en il navigatur | «La charta dal tat» sco agena pagina, chapitels 1 fin 8.
 """
+
+# Einträge der gepackten Liste, die es nicht mehr gibt (Besitzer 31.12.2026: das Spiel «Racer» ist seit 5.24.0 entfernt)
+FL_WEG = ("Racer",)
 
 # sechs Karten: (Schlüssel des Fensters, Symbol, (Titel, Zeile, Absätze …)), jeder Text (Deutsch, Français, Italiano, Rumantsch, English)
 FL_KARTEN = (
@@ -241,6 +246,11 @@ def _fl_zeilen():
     return [[y.strip() for y in x.split(" | ")] for x in FL_NEU_TXT.strip().splitlines() if x.strip() and not x.startswith("#")]
 
 
+def _fl_ist_neu(seit):
+    """the mark «neu»: what came with 4.44 or later (S = simulator: always)"""
+    return 1 if seit[:1] == "S" or tuple(int(x) for x in seit.split(".")) >= (4, 44) else 0
+
+
 def fl_liste(feats):
     """the packed list (rows as in v1: group, de, de text, en, …, rm text, new) + FL_NEU_TXT -> the list of today (new rows)"""
     da = {f[1] for f in feats}
@@ -250,13 +260,13 @@ def fl_liste(feats):
     neu = {}
     for r in _fl_zeilen():
         if r[0][:1] != "=":
-            neu.setdefault(r[1], []).append(r[1:] + [1])
+            neu.setdefault(r[1], []).append(r[1:] + [_fl_ist_neu(r[0])])
     out, grp = [], []
     for f in feats:
         if f[0] not in grp:
             grp.append(f[0])
     for g in grp:
-        out += [korr[f[1]] + [0] if f[1] in korr else list(f[:11]) + [0] for f in feats if f[0] == g] + neu.get(g, [])
+        out += [korr[f[1]] + [0] if f[1] in korr else list(f[:11]) + [0] for f in feats if f[0] == g and f[1] not in FL_WEG] + neu.get(g, [])
     return out
 
 
@@ -357,7 +367,7 @@ def funktionsliste_selftest():
         n, neu = len(d["f"]), sum(f[3] for f in d["f"])
         plus = [r for r in z if r[0][:1] != "="]
         namen = [f[1] for f in d["f"]]
-        assert neu == len(plus) and n == len(d["x"]["f"]) and len(set(namen)) == n, "list: %d, %d new, names only once" % (n, neu)
+        assert neu == sum(_fl_ist_neu(r[0]) for r in plus) and not set(FL_WEG) & set(namen) and n == len(d["x"]["f"]) and len(set(namen)) == n, "list: %d, %d new, names only once" % (n, neu)
         assert all(r[2] in namen for r in z) and not any(r[0][1:] in namen for r in z if r[0][:1] == "=" and r[0][1:] != r[2]), "list: every line is in"
         assert h.count("<b>Alle %d Funktionen</b>" % n) == 1 and "– %d davon neu." % neu in h, "card «Alle Funktionen»: numbers"
         assert h.count('id="neu-dazu"') == 1 and all(h.count('data-t="%s"' % k) == 1 and h.count('id="tp-%s"' % k) == 1 for k, _ic, _t in FL_KARTEN), "row of cards"
@@ -372,4 +382,4 @@ def funktionsliste_selftest():
 
 SELFTEST_EXTRA.append(("Guest page: list of features and row «Neu dazugekommen» (639zzzzeb)", funktionsliste_selftest))
 '''
-zd_exec(FL_PY and "\n" * 238 + FL_PY, "639zzzzeb_funktionsliste.py")   # the line numbers are those of this file
+zd_exec(FL_PY and "\n" * 243 + FL_PY, "639zzzzeb_funktionsliste.py")   # the line numbers are those of this file

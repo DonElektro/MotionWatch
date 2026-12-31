@@ -76,9 +76,10 @@ def fl_ergaenzung(tx=None):
     return ns
 
 
-FL_PLUS = [z for z in fl_ergaenzung()["_fl_zeilen"]() if z[0][:1] != "="]     # one line per feature since 4.44
-FL_NEU = len(FL_PLUS)
-FL_N = 473 + FL_NEU                                                         # 473 = the packed list (4.44)
+_FL = fl_ergaenzung()
+FL_PLUS = [z for z in _FL["_fl_zeilen"]() if z[0][:1] != "="]     # one line per feature since 4.44
+FL_NEU = sum(_FL["_fl_ist_neu"](z[0]) for z in FL_PLUS)
+FL_N = 473 - len(_FL["FL_WEG"]) + len(FL_PLUS)                                                         # 473 = the packed list (4.44)
 
 
 def funktionsliste(h):
@@ -97,10 +98,11 @@ def funktionsliste(h):
     ok(len(f) == FL_N and all(len(r) == 12 and all(isinstance(s, str) and s.strip() for s in r[:11]) and r[11] in (0, 1) for r in f),
        "Funktionsliste: %d Funktionen, jede mit Name und Zeile in de / en / fr / it / rm (%d)" % (FL_N, len(f)))
     ok(len({r[1] for r in f}) == len(f), "Funktionsliste: kein Name doppelt")
+    ok("Racer" not in {r[1] for r in f} and any(r[1] == "Apple Home (Beta)" and r[11] == 0 for r in f), "Funktionsliste: «Racer» weg, «Apple Home» da, ohne Marke «neu» (Besitzer 31.12.2026)")
     per = {i: sum(1 for r in f if r[0] == i) for i in ids}
     ok(sum(per.values()) == len(f) == FL_N and all(per.values()), "Funktionsliste: Summe der Gruppen %d %s" % (FL_N, per))
     neu = [r for r in f if r[11]]
-    ok([r[1] for r in neu] == [n for i in ids for n in [z[2] for z in FL_PLUS if z[1] == i]],
+    ok([r[1] for r in neu] == [n for i in ids for n in [z[2] for z in FL_PLUS if z[1] == i and _FL["_fl_ist_neu"](z[0])]],
        "Funktionsliste: Marke «neu» genau bei allem seit 4.44 (%d von %d)" % (len(neu), FL_NEU))
     ok(all(r[2] != r[4] and r[2] != r[6] and r[2] != r[8] and r[2] != r[10] for r in neu), "Funktionsliste: die neuen Zeilen sind übersetzt (en / fr / it / rm)")
     ok(sum(1 for r in f if r[10] != r[2]) >= FL_N - 3, "Funktionsliste: rätoromanische Zeilen vorhanden")
