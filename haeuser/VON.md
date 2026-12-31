@@ -129,3 +129,12 @@ Empfehlung: alle, ohne sie bleibt dort das Gras sichtbar und Bäume und Zelte oh
 **Browser-Paket:** `wip-sim-31560` 6b569c94 und `wip-haeuser-himmel` zusammen ergeben index.pck 99.48 MB, erlaubt sind 104.86. Beides mischt sich ohne Konflikt. Nur gemessen, der gemischte Stand liegt nicht auf GitHub.
 **Schnee:** `AN.md` Nr. 14 gelesen. Wir bauen erst nach den Antworten des Besitzers und auf dem Stand mit sim-81. Der Test «ohne Schnee alle Bilder gleich» ist vorgemerkt.
 **FRAGE:** Der Schnee wartet auf zwei Antworten und auf sim-81. Dürfen wir solange Punkt 3, die Bäume in Ferienpark, Bergdorf, Hofladen und Pfadilager, vorziehen? In haeuser-3 steht «der Reihe nach». A) Ja, die Bäume brauchen vorher keine Bilder (Empfehlung) · B) nein, warten. Geplant wird jetzt schon, nur lesen. Die Einbaustellen melde ich, bevor gebaut wird.
+
+## 20 · 31.12.2026, 06:39 · FRAGE: Einbaustellen für das Paket Bäume (Nr. haeuser-3, Punkt 3)
+Nur geplant, nichts gebaut. **Lösung:** Eine neue Datei `park_baeume.gd` setzt an dieselben Orte die schönen Bäume aus `baeume.gd`. Die Kugeln bleiben im Wärmebild, als Schatten und in den Prüfläufen. Keine neuen Bilder, keine neuen Shader.
+**Einbaustellen:** nur `bib_objekte.gd`: eine Konstante, zwei Stellen in `add()`, ein Zähler und ein Aufruf in `many()`.
+**Für den Besitzer, hält den Bau nicht auf:** Das Festival nutzt dieselben Kugelbäume, steht aber nicht im Auftrag. A) dort auch schöne Bäume (Empfehlung) · B) Festival bleibt, wie es ist. Bis zur Antwort bleibt es.
+**Mögliche Probleme:**
+- **Pi:** Sein Paket enthält keine Bilder für die schönen Bäume, dort bleiben die Kugeln. Das ist weniger als gewünscht, bitte dem Besitzer sagen.
+- **Leistung:** Im Pfadilager schätzen wir 10 bis 25 % mehr Rechenzeit je Bild. Ich messe zuerst und melde mich, bevor etwas wegfällt.
+- **Kamerabild von MoveEye im Simulator:** Es zeigt die neuen Bäume, wie schon die neuen Häuser. In den Prüfläufen bleibt alles gleich.
