@@ -6,7 +6,8 @@ extends SceneTree
 ## Bergtal wieder da:
 ##   cd simulator3d && HOME=<test-home> <godot> --headless --path . --fixed-fps 30 -s "$PWD/../werkzeuge/kit_k8_test.gd" -- --no-update --no-tour
 ## Nur Teile (jeder unter 10 Minuten): K8_NUR=weg,gabel1 … Namen: start, weg, gabel1, gabel2, ritz, sturz, nischen, lia, waende,
-## szenen, geschichte. Vorschlag für zwei Läufe: K8_NUR=start,weg,gabel1,gabel2,ritz,sturz,nischen,lia,waende · K8_NUR=szenen,geschichte
+## szenen, geschichte. Ohne K8_NUR läuft hier das Tal (start bis waende), die Geschichte (szenen, geschichte) in kit_k8_geschichte_test.gd:
+## Zusammen brauchten sie 13 bis 14 Minuten, unter Last mehr als die Grenze von 15 (31.12.2026).
 ## CI: --fixed-fps 30
 ## Ende: «K8-Test OK» oder «SCRIPT ERROR: K8-Test: …».
 ## Die Mechanik der fünf Szenen im Einzelnen (Fehler, Kindermodus, Handy) prüft kit_k8_szenen_test.gd.
@@ -112,9 +113,10 @@ func strecke(a: String, b: String, schritt := 5) -> Array:
 
 
 func an(teil: String) -> bool:
-	return nur.is_empty() or teil in nur
+	return teil in nur
 
 
+var ab_werk := "start,weg,gabel1,gabel2,ritz,sturz,nischen,lia,waende"
 var nur: PackedStringArray = []
 var t0 := 0
 var lia_fels := 0
@@ -199,7 +201,8 @@ func _starte(rolle: String) -> void:
 
 
 func _lauf() -> void:
-	nur = OS.get_environment("K8_NUR").split(",", false)
+	nur = (OS.get_environment("K8_NUR") if OS.get_environment("K8_NUR") != "" else ab_werk).split(",", false)
+	print("Teile: ", nur)
 	if not (8 in KA.KAPITEL_PROBE or 8 in KA.KAPITEL_FERTIG):
 		print("SCRIPT ERROR: K8-Test: Kapitel 8 ist in kit_abenteuer.gd weder in KAPITEL_PROBE noch in KAPITEL_FERTIG")
 		quit(1)
