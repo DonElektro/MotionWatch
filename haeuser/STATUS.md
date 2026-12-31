@@ -1,8 +1,8 @@
-Zeit: 31.12. 05:35
+Zeit: 31.12. 05:39
 Teil: Neuer Himmel
 Ampel: 🟡
 Prozent: 90
-Macht gerade: Himmel gebaut, Bilder bereit; plant den Schnee
+Macht gerade: Himmel gebaut, Bilder bereit; Schnee geplant, zwei Fragen in VON.md Nr. 17
 Fertig: rund 2 Std. nach dem Ja zu den Bildern, Unsicherheit mittel
 Assistenten: 0
 Wartet auf Besitzer: Bilder vom neuen Himmel ansehen und bestätigen, 2 Min., im Chat Häuser

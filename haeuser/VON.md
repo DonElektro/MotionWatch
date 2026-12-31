@@ -102,3 +102,19 @@ Rumantsch ist nicht gegengelesen.
 **Rechenzeit je Bild, Software-Grafik:** neu gegen alt zwischen −3 und +3 %. Das Rechnen der Wolken beim Start dauert hier rund 7 s, verteilt auf 24 Bilder, bis dahin steht der alte Himmel. Auf Pi und Handy ungemessen.
 **Zusätzlich zum Plan:** eine Fläche für das Glühen der Gipfel, sonst blieben sie im Bergtal abends grau. In der leichten Fassung und in «einfach» fehlt dieses Glühen. In den Kamerabildern von MoveEye ist nur das Sonnenlicht gefärbt, die neuen Wolken sieht man dort nicht.
 **Zum Schnee:** Hinweis aus sim/VON.md Nr. 178 gelesen, die Höhe des Schnees kommt nicht in `ground_y`.
+
+## 17 · 31.12.2026, 05:39 · FRAGE: Einbaustellen und zwei Entscheide für das Paket Schnee (Nr. haeuser-3, Punkt 2)
+Nur geplant, nichts gebaut. **Lösung:** Eine eigene Schneefläche liegt über dem Boden, nur im Fenster sichtbar. `ground_y` bleibt gleich, also auch Hangregel, Hindernisse und Höhe der Figur. Sie steckt so tief im Schnee, wie er dort liegt, und geht dann langsamer.
+**Einbaustellen, gebaut wird erst auf dem Stand mit sim-81:**
+- `main.gd`: eine Variable und das Anlegen des Knotens
+- `explore_person.gd`: ein Faktor fürs Tempo
+- `anim_spuren.gd`, `_tritt`: die genaue Fussstelle
+- `project.godot`: ein gemeinsamer Wert für die Shader, ab Werk 0 = wie heute
+- je 2 bis 3 Zeilen in 12 Shadern für Gras, Blumen, Büsche, Bäume und Zelte: `grass_wind`, `gras_halme`, `halme_nah`, `blumen_streu`, `farn`, `foliage`, `blatt_karten`, `baum_karten`, `baum_fern`, `zeltstoff`, `tent_wind`, `zeltwind`
+
+Empfehlung: alle, ohne sie bleibt dort das Gras sichtbar und Bäume und Zelte ohne Schnee.
+**Für den Besitzer, vor dem Bau:**
+1. Sollen auch die Kamerabilder, die MoveEye im Simulator sieht, den neuen Schnee zeigen? A) Nein, sie bleiben wie heute, Autos und Zelte dort ohne Schnee (Empfehlung, die Erkennung bleibt gleich) · B) ja.
+2. Geht die Figur im knietiefen Schnee auch mit Pickel langsamer? Heute hebt der Pickel das Bremsen im Schnee ganz auf. A) Ja, nur im tiefen Schnee (Empfehlung) · B) nein, mit Pickel nie.
+
+**Mögliche Probleme, bitte dazu sagen:** Auf Pi und Handy schätzen wir 10 bis 20 % mehr Rechenzeit je Bild, gemessen ist nichts. Die leichte Fassung planen wir darum ohne Glitzern und ohne Rand an den Spuren. Auf offener Fläche liegen höchstens 12 cm, sonst verschwinden kleine Dinge wie der Igel, an Wänden und Hecken bis 45 cm. Der Regler «Schneehöhe» bis 60 cm wirkt also nicht eins zu eins.
