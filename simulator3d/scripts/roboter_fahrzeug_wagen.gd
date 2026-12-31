@@ -16,12 +16,20 @@ extends "res://scripts/roboter_fahrzeug_modell.gd"
 ##   · Energie: Radleistung + Wärme in der Wicklung (VERLUST) + Leerlauf je Motor, durch die Wirkungsgrade von Regler und Akku,
 ##     dazu die Elektronik. Zähler und Hochrechnung auf 1000 Höhenmeter.
 ## Vereinfacht: die Figur ist eine geführte Bewegung (kein eigener Körper, der umfallen kann), ihre Hüfte wippt nicht; Gepäck fest verzurrt; Akku ohne Kälte und Alterung.
-## Schritt 2 (Mitfahren, Zugbügel, Zelt, Licht, Mast) ist NICHT gebaut; das Klapprad liegt eingeklappt vorne unter der Wanne.
+## Schritt 2, Modi (set_modus): «ziehen» (alles hier, ab Werk), «mitfahren» und «buegel» (Zugbügel). Die beiden rechnen
+## roboter_fahrzeug_wagen_fahren.gd, _klapprad.gd und _buegel.gd; hier stehen nur Weichen «fahrt != null». Beim Ziehen ist fahrt = null.
+## Schnittstelle: modus, set_modus(), modi(), modus_info(), tempo_grenze, set_gangart(), set_buegel_tempo(), blinker, bremst, rueckwaerts.
 ## Koordinaten: X nach vorne (zur Figur), Ursprung = Mitte des Kastens (1.00 × 0.42 × 0.60 m, Unterkante 20 cm über Boden).
 
 const WANDERER = preload("res://scripts/roboter_fahrzeug_wanderer.gd")
 
 const ROBI_ZIEHER = preload("res://scripts/roboter_robi_zieher.gd")   # Robi an der Deichsel (Nr. robi-6)
+
+const FAHREN = preload("res://scripts/roboter_fahrzeug_wagen_fahren.gd")
+
+const MODI := [["ziehen", "An der Deichsel ziehen"], ["mitfahren", "Mitfahren"], ["buegel", "Vom Wagen ziehen lassen"]]
+const TEMPO_GRENZE := [3.0, 25.0]       # km/h (Mitfahren)
+const TEMPO_WERK := 15.0
 
 const LAENGE := 1.00                   # m (Skizze)
 const BREITE := 0.60
@@ -86,6 +94,24 @@ const ANTRIEB_W := [["moment", "Drehmoment je Motor", "N·m", 1.0], ["leistung",
 const TAB_W := {"start": START_W, "achsen": ["a"], "x": [0.0], "wippen": false, "anschlaege": true, "einzeln": false, "breite_ab": 0.0,
 		"laenge": 1.0, "mast": 0.0, "moment_regler": true}
 
+var fahrt = null                       # roboter_fahrzeug_wagen_fahren.gd, solange er nicht gezogen wird (auch während des Umbaus)
+var modus: String:                     # ziehen | mitfahren | buegel (während des Umbaus schon der neue)
+	get:
+		return "ziehen" if fahrt == null else str(fahrt.ziel)
+var tempo_grenze := TEMPO_WERK:        # km/h, Mitfahren
+	set(v):
+		tempo_grenze = clampf(v, TEMPO_GRENZE[0], TEMPO_GRENZE[1])
+var blinker: int:                      # −1 links, 0 aus, +1 rechts (aus der Lenkung; beim Ziehen immer 0)
+	get:
+		return 0 if fahrt == null else int(fahrt.blinker())
+var bremst: bool:                      # Bremslicht
+	get:
+		if fahrt != null:
+			return fahrt.bremst()
+		return feststell or not angekuppelt or motorkraft * tempo < -3.0 or scheibenkraft * tempo < -3.0
+var rueckwaerts: bool:
+	get:
+		return tempo < -0.08
 var figur: Node3D = null               # roboter_fahrzeug_wanderer.gd
 var zieher = null                      # roboter_robi_zieher.gd: Robi geht an der Deichsel statt der Figur (dann ist figur null)
 var robi_erlaubt := false              # das Labor (sein Bedienfeld) erlaubt es; in der Höhle und im Bergtal zieht immer die Figur
@@ -120,6 +146,10 @@ var _hueft_alt := Vector3.ZERO
 var _fig_neu := 3                      # so viele Schritte lang wird der Boden unter der Figur neu gesucht (ein eben gebauter Hang ist erst im nächsten Schritt da)
 var _y_ref := INF
 var _deckel: Node3D = null
+var _klapp_bild: Node3D = null         # das eingeklappte Rad
+var _deichsel_bild: Array = []         # [aussen, innen]: gleiten beim Umbau unter die Ladefläche
+var _deichsel_form: CollisionShape3D = null
+var _gepaeck: Array = []               # Säcke in der Wanne
 var _weg_bild := 0.0
 
 
@@ -146,10 +176,110 @@ func live() -> Array:
 
 func set_param(k: String, v) -> void:
 	super.set_param(k, v)
+	if k == "last" and modus == "mitfahren":           # he sits on the lid
+		p["last"] = minf(float(p["last"]), WANNE_KG)
 	if k == "akku_stand":
 		soc = float(p["akku_stand"])
 	elif k == "last" and float(p["last"]) > WANNE_KG:
 		set_deckel(false)                              # luggage on the lid: it stays shut
+
+
+# ---- Modi (Schritt 2) ------------------------------------------------------------------------------------------------------
+func modi() -> Array:
+	"""[[Schlüssel, deutscher Name], …]"""
+	return MODI
+
+
+func modus_frei(name: String) -> String:
+	"""warum es jetzt nicht geht, "" = es geht"""
+	if not name in MODI.map(func(x): return x[0]):
+		return "Diesen Modus gibt es nicht."
+	if not built_ok or chassis == null or name == modus:
+		return ""
+	if zieher != null:
+		return "Robi kann nur ziehen: zuerst die gehende Figur wählen."
+	if hold:
+		return "Der Wagen wird festgehalten."
+	if gekippt:
+		return "Der Wagen ist umgekippt: zuerst neu hinstellen."
+	if fahrt != null and fahrt.umbau() or wird_angehoben():
+		return "Der Wagen wird gerade umgebaut."
+	if absf(tempo) > 0.15 or absf(fig_v) > 0.15:
+		return "Nur im Stand: zuerst anhalten."
+	if not angekuppelt:
+		return "Zuerst wieder ankuppeln."
+	if name == "mitfahren" and float(p["last"]) > WANNE_KG:
+		return "Auf dem Deckel liegt Gepäck: zum Mitfahren höchstens 35 kg laden."
+	return ""
+
+
+func set_modus(name: String, sofort := false) -> String:
+	"""Umbau beginnen (mit Dauer, siehe modus_info()); sofort = ohne Umbau, er steht nachher neu da. -> "" oder der Grund, warum nicht"""
+	var grund := modus_frei(name)
+	if grund != "" or name == modus:
+		return grund
+	if fahrt == null:
+		fahrt = FAHREN.new(self)
+	fahrt.umbauen(modus if fahrt.ziel != "" else "ziehen", name)
+	if name == "mitfahren":
+		set_deckel(false)
+	if built_ok:
+		fahrt.bild_bauen()
+		if sofort:
+			place(true)
+	return ""
+
+
+func modus_info() -> Dictionary:
+	"""für Anzeige und /control"""
+	var d := {"modus": modus, "umbau": false, "fortschritt": 1.0, "tempo_kmh": snappedf(tempo * 3.6, 0.1), "haelt": angekuppelt}
+	if fahrt != null:
+		d = fahrt.info()
+	d.merge({"tempo_grenze": tempo_grenze, "blinker": blinker, "bremst": bremst, "rueckwaerts": rueckwaerts, "gekippt": gekippt})
+	for e in MODI:
+		if e[0] == modus:
+			d["name"] = e[1]
+	return d
+
+
+func gangarten() -> Array:
+	"""am Zugbügel: [[Schlüssel, deutscher Name], …]"""
+	return FAHREN.BUEGEL.GANGARTEN
+
+
+func set_gangart(name: String) -> bool:
+	return modus == "buegel" and fahrt.buegel.set_gangart(name)
+
+
+func set_buegel_tempo(kmh: float) -> void:
+	"""Höchsttempo der gewählten Gangart am Zugbügel"""
+	if modus == "buegel":
+		fahrt.buegel.set_tempo(kmh)
+
+
+func _fahrt_weg() -> void:
+	"""zurück an der Deichsel: alles wie vor dem Umbau"""
+	fahrt.bild_weg()
+	fahrt = null
+	bp["feder_rad"] = (p["feder_rad"] as Array).duplicate()
+	bp["daempfer_rad"] = (p["daempfer_rad"] as Array).duplicate()
+	if chassis != null:
+		_massen()
+	if _deichsel_form != null and is_instance_valid(_deichsel_form):
+		_deichsel_form.disabled = false
+	_deichsel_stellen(0.0)
+	if figur != null and is_instance_valid(figur):
+		if figur.get_parent() != self:
+			figur.get_parent().remove_child(figur)
+			add_child(figur)
+		figur.kupplung_zeigen(true)
+		figur.skates_zeigen(false)
+
+
+func build(at: Transform3D, angles := {}) -> void:
+	if fahrt != null and robi_erlaubt and float(p["zieher"]) >= 0.5:
+		fahrt = null                                       # (Robi only pulls)
+	super.build(at, angles)
 
 
 # ---- Form ------------------------------------------------------------------------------------------------------------------
@@ -241,6 +371,8 @@ func masse_teile() -> Array:
 	]
 	for s in [-1, 1]:
 		out.append([float(bp["masse_rad"]), Vector3(ax, y_rad_ruhe(), s * float(bp["spur"]) * 0.5), Vector3(r() * 1.4, r() * 1.4, REIFEN_B)])
+	if fahrt != null:
+		fahrt.massen(out)
 	return out
 
 
@@ -298,6 +430,7 @@ func _kollision(rb: RigidBody3D, _rm: Vector3) -> CollisionShape3D:
 	var y := (b2 - a).normalized()
 	ds.transform = Transform3D(Basis(y.cross(Vector3(0, 0, 1)).normalized(), y, Vector3(0, 0, 1)), (a + b2) * 0.5)
 	rb.add_child(ds)
+	_deichsel_form = ds
 	return main_cs
 
 
@@ -315,12 +448,17 @@ func stuetzlast_eben() -> float:
 
 
 func rad_last_ruhe() -> Array:
+	if fahrt != null:
+		var hinten := maxf(0.0, total_mass * _g() - float(fahrt.rad_last())) * 0.5
+		return [hinten, hinten]
 	var je := maxf(0.0, total_mass * _g() - stuetzlast_eben()) * 0.5
 	return [je, je]
 
 
 func _stand_xf(ein: Array) -> Transform3D:
 	"""Räder am Boden, die Kugel auf der Höhe der Kupplung: der Wagen neigt sich, bis beides stimmt"""
+	if fahrt != null:
+		return fahrt.stand_xf(ein)
 	var ax: float = _rad_x()[0]
 	var nabe := Vector3(ax, y_rad_ruhe() - float(bp["federweg"]) * RUHE_ANTEIL + float(ein[0]), 0)
 	var v := kup_lokal() - nabe
@@ -338,6 +476,10 @@ func start_anpassen(ort: String, xf: Transform3D) -> Transform3D:
 
 
 func place(snap_cmd := true) -> void:
+	if fahrt != null and chassis != null:
+		fahrt.fertig()
+		if fahrt.ziel == "ziehen":
+			_fahrt_weg()
 	super.place(snap_cmd)
 	if chassis == null:
 		return
@@ -362,6 +504,10 @@ func place(snap_cmd := true) -> void:
 	var f := _xf().basis.x
 	fig_yaw = atan2(-f.z, f.x)
 	huefte_h = kup_h()
+	if fahrt != null:
+		fahrt.hinstellen()
+		_figur_bild()
+		return
 	_figur_an_kugel()
 
 
@@ -396,11 +542,15 @@ func loslassen() -> void:
 	"""Loslassen oder Sturz: Motoren aus, die Scheibenbremsen halten den Wagen sanft an (nicht abschaltbar)"""
 	if not angekuppelt:
 		return
+	if fahrt != null and fahrt.umbau() and not gekippt:
+		return                                             # (it stands on its brakes)
 	angekuppelt = false
 	fig_v = 0.0
 	fig_wz = 0.0
 	zug_roh = 0.0
 	_v_los = absf(tempo)
+	if fahrt != null:
+		fahrt.losgelassen()
 	if zieher != null:
 		zieher.losgelassen()
 
@@ -408,6 +558,9 @@ func loslassen() -> void:
 func ankuppeln() -> void:
 	"""die Figur geht zur Deichsel und hebt sie an"""
 	if angekuppelt or chassis == null or gekippt:
+		return
+	if fahrt != null:
+		fahrt.ankuppeln()
 		return
 	if zieher != null:
 		zieher.ankuppeln()
@@ -423,7 +576,7 @@ func ankuppeln() -> void:
 
 
 func wird_angehoben() -> bool:
-	return angekuppelt and absf(huefte_h - kup_h()) > 0.02
+	return angekuppelt and (fahrt == null or fahrt.deichsel_an) and absf(huefte_h - kup_h()) > 0.02
 
 
 func set_feststell(on: bool) -> void:
@@ -431,8 +584,8 @@ func set_feststell(on: bool) -> void:
 
 
 func deckel_frei() -> bool:
-	"""der Deckel geht auf, wenn kein Gepäck darauf liegt"""
-	return float(p["last"]) <= WANNE_KG
+	"""der Deckel geht auf, wenn kein Gepäck darauf liegt und niemand darauf sitzt"""
+	return float(p["last"]) <= WANNE_KG and modus != "mitfahren"
 
 
 func set_deckel(on: bool) -> void:
@@ -459,6 +612,14 @@ func _rechnen(dt: float) -> void:
 		return
 	if gekippt and angekuppelt:
 		loslassen()                                    # overturned: the hiker cannot hold it - like a fall
+	if fahrt != null:
+		fahrt.schritt(dt)
+		super._rechnen(dt)
+		_messen(dt)
+		if fahrt != null:
+			fahrt.bild()
+		_figur_bild()
+		return
 	_figur_step(dt)
 	_deichsel_step(dt)
 	_puffer_step()
@@ -468,6 +629,22 @@ func _rechnen(dt: float) -> void:
 	_messen(dt)
 	if _tick % 2 == 0:
 		_figur_bild()
+
+
+func _rad_geometrie(st: Strahlen, w: Dictionary, oben: Vector3, up: Vector3, h: Vector3, achse: Vector3,
+		fw: float, rr: float, kfed: float, cdam: float, dt: float) -> Dictionary:
+	var out := super._rad_geometrie(st, w, oben, up, h, achse, fw, rr, kfed, cdam, dt)
+	if fahrt != null and out["boden"] == "" and (out["wand"] as Dictionary).is_empty():
+		# (the pushed sphere sometimes misses a big flat ground for one step; at 25 km/h that makes him hop: a ray asks again)
+		_ray.from = oben
+		_ray.to = oben - up * (fw + rr)
+		var t := st.intersect_ray(_ray)
+		if not t.is_empty() and (t["normal"] as Vector3).dot(up) > 0.85:
+			out["pc"] = t["position"]
+			out["nrm"] = (t["normal"] as Vector3).normalized()
+			out["boden"] = boden_von(instance_from_id(int(t["collider_id"])))
+			out["comp"] = clampf(fw + rr - (oben - (t["position"] as Vector3)).dot(up), 0.0, fw)
+	return out
 
 
 func _boden_unter(q: Vector3, hoch: float) -> Variant:
@@ -749,6 +926,9 @@ func _kippen(c_w: Vector3, g: Vector3) -> void:
 			q = (w["mitte"] as Vector3) - xf.basis.y * r()
 		rad.append(q)
 	var vorn: Vector3 = xf * (kup_lokal() if angekuppelt else Vector3(LAENGE * 0.5, -rumpf_mass().y * 0.5, 0))
+	var dreirad: bool = fahrt != null and not fahrt.deichsel_an
+	if dreirad:
+		vorn = fahrt.rad.pc if fahrt.rad.kontakt else xf * (fahrt.rad.nabe_lokal() - Vector3(0, FAHREN.KLAPPRAD.R, 0))
 	var d := g - _acc
 	if d.y > -0.5:
 		d.y = -0.5
@@ -767,12 +947,14 @@ func _kippen(c_w: Vector3, g: Vector3) -> void:
 		win = minf(win, ang if innen else -ang)
 		var ab := absf(rp.dot(np.normalized()))
 		res = minf(res, ab if innen else -ab)
+	if dreirad:
+		win = minf(win, deg_to_rad(fahrt.kipp_hinten()))
 	kipp_winkel = rad_to_deg(win)
 	kipp_reserve = res
 	var mid: Vector3 = ((rad[0] as Vector3) + (rad[1] as Vector3)) * 0.5
 	lot = c_w + d * ((mid.y - c_w.y) / d.y)
 	stuetz = PackedVector2Array([Vector2(rad[0].x, rad[0].z), Vector2(rad[1].x, rad[1].z), Vector2(vorn.x, vorn.z), Vector2(rad[0].x, rad[0].z)])
-	kipp_warnung = not hold and (kipp_winkel < KIPP_WARNUNG or kontakte < 2 or hebt())
+	kipp_warnung = not hold and (kipp_winkel < (FAHREN.KIPP_WARNUNG if dreirad else KIPP_WARNUNG) or kontakte < 2 or hebt())
 
 
 func hebt() -> bool:
@@ -824,9 +1006,11 @@ func _bild_rumpf(rb: Node3D, rm: Vector3) -> void:
 	# battery and electronics below, at the back; in front the recess with the folded wheel (step 2)
 	_kasten(rb, Vector3(0.52, 0.12, 0.28), Vector3(-0.22, h_lokal(0.27), 0), dunkel)
 	_kasten(rb, Vector3(0.012, 0.03, 0.12), Vector3(-0.485, h_lokal(0.27), 0), orange)
-	var kr := Transform3D(Basis(), Vector3(0.32, h_lokal(0.31), 0))
-	_torus(rb, 0.09, 0.15, kr, _mat(Color(0.08, 0.08, 0.08), 0.95))
-	_zyl(rb, 0.095, 0.03, kr, alu)
+	_klapp_bild = Node3D.new()
+	_klapp_bild.position = Vector3(0.32, h_lokal(0.31), 0)
+	rb.add_child(_klapp_bild)
+	_torus(_klapp_bild, 0.09, 0.15, Transform3D(), _mat(Color(0.08, 0.08, 0.08), 0.95))
+	_zyl(_klapp_bild, 0.095, 0.03, Transform3D(), alu)
 	_kasten(rb, Vector3(0.03, 0.08, 0.05), Vector3(0.485, h_lokal(0.31), 0), alu)
 	for s in [-1, 1]:                                  # rubber skids under the front
 		_kasten(rb, Vector3(0.06, PUFFER, 0.04), Vector3(LAENGE * 0.5 - 0.03, h_lokal(FREI + PUFFER * 0.5), s * 0.13), dunkel)
@@ -834,9 +1018,10 @@ func _bild_rumpf(rb: Node3D, rm: Vector3) -> void:
 	# luggage in the tub and on the lid
 	var lad := ladung()
 	var farben := [Color("#b5462f"), Color("#3f6b8c"), Color("#7a8f3a")]
+	_gepaeck = []
 	if float(lad[1]) > 0.02:
 		for i in 3:
-			_kasten(rb, Vector3(0.28, float(lad[1]) * (0.92 - 0.1 * (i % 2)), 0.25), Vector3(-0.31 + 0.31 * i, y0 + d + float(lad[1]) * 0.46, 0), _mat(farben[i]))
+			_gepaeck.append(_kasten(rb, Vector3(0.28, float(lad[1]) * (0.92 - 0.1 * (i % 2)), 0.25), Vector3(-0.31 + 0.31 * i, y0 + d + float(lad[1]) * 0.46, 0), _mat(farben[i])))
 	# the lid: 100 × 60 cm, hinged on the left side
 	_deckel = Node3D.new()
 	_deckel.name = "deckel"
@@ -855,14 +1040,41 @@ func _bild_rumpf(rb: Node3D, rm: Vector3) -> void:
 	var an := Vector3(LAENGE * 0.5 - 0.02, h_lokal(DEICHSEL_H), 0)
 	var ku := kup_lokal()
 	_kasten(rb, Vector3(0.05, 0.09, 0.12), an, alu)
-	_rohr(rb, an, an.lerp(ku, 0.54), 0.022, alu)
-	_rohr(rb, an.lerp(ku, 0.50), an.lerp(ku, 0.54), 0.028, orange)
-	_rohr(rb, an.lerp(ku, 0.5), ku, 0.016, _mat(Color(0.35, 0.36, 0.38), 0.4, 0.5))
-	_rohr(rb, an.lerp(ku, 0.88), an.lerp(ku, 0.95), 0.03, orange)
+	_deichsel_bild = [Node3D.new(), Node3D.new()]
+	for k in _deichsel_bild:
+		rb.add_child(k)
+	_rohr(_deichsel_bild[0], an, an.lerp(ku, 0.54), 0.022, alu)
+	_rohr(_deichsel_bild[0], an.lerp(ku, 0.50), an.lerp(ku, 0.54), 0.028, orange)
+	_rohr(_deichsel_bild[1], an.lerp(ku, 0.5), ku, 0.016, _mat(Color(0.35, 0.36, 0.38), 0.4, 0.5))
+	_rohr(_deichsel_bild[1], an.lerp(ku, 0.88), an.lerp(ku, 0.95), 0.03, orange)
 	var kg := SphereMesh.new()
 	kg.radius = 0.034
 	kg.height = 0.068
-	_mi(rb, kg, Transform3D(Basis(), ku), dunkel)
+	_mi(_deichsel_bild[1], kg, Transform3D(Basis(), ku), dunkel)
+
+
+func _deichsel_stellen(f: float) -> void:
+	"""0 = draussen (ziehen), 1 = zusammengeschoben unter der Ladefläche. Zuerst waagrecht, dann ineinander, dann hinein; dazu das Klapprad"""
+	if _deichsel_bild.is_empty() or not is_instance_valid(_deichsel_bild[0]):
+		return
+	var an := Vector3(LAENGE * 0.5 - 0.02, h_lokal(DEICHSEL_H), 0)
+	var ku := kup_lokal()
+	var L := an.distance_to(ku)
+	var a := smoothstep(0.0, 0.25, f)
+	var nick := atan2(ku.y - an.y, ku.x - an.x)
+	var hin := (ku - an) / L
+	var B := Basis(Vector3(0, 0, 1), -nick * a)
+	var innen := L * 0.46 * smoothstep(0.2, 0.6, f)
+	var rein := Vector3(-(L * 0.54 + 0.045), -0.006, 0) * smoothstep(0.55, 1.0, f)
+	(_deichsel_bild[0] as Node3D).transform = Transform3D(B, an - B * an + rein)
+	(_deichsel_bild[1] as Node3D).transform = Transform3D(B, an - B * (an + hin * innen) + rein)
+	_klapp_bild.visible = fahrt == null
+	var y0 := h_lokal(DECKEL_H - 0.02 - WANNE.y) + 0.008
+	for k in _gepaeck:                                 # the soft bags give way under the pushed in drawbar
+		var h: float = ((k as MeshInstance3D).mesh as BoxMesh).size.y
+		var frei := minf(1.0, (h_lokal(0.546) - y0) / h) if f > 0.5 else 1.0
+		(k as MeshInstance3D).scale.y = frei
+		(k as MeshInstance3D).position.y = y0 + float(ladung()[1]) * 0.46 * frei
 
 
 func _rohr(par: Node3D, a: Vector3, b: Vector3, rad: float, mat: Material) -> void:
@@ -925,10 +1137,14 @@ func _bild_kopf(_rb: Node3D) -> void:
 	robot_cam.position = Vector3(0.16, 0.02, 0)
 	robot_cam.rotation = Vector3(0, -PI * 0.5, 0)
 	figur.kopf.add_child(robot_cam)
+	if fahrt != null:
+		fahrt.bild_bauen()
 
 
 func _figur_bild() -> void:
 	if figur == null or not is_instance_valid(figur):
+		return
+	if fahrt != null and fahrt.figur_bild():
 		return
 	var fx := figur_xf()
 	fx = Transform3D(fx.basis * g, fx.origin * g)         # (a bigger wagon has a bigger hiker)
@@ -960,6 +1176,8 @@ func kraft_linien() -> Array:
 	"""an der Kupplung: Zug (blau) / Druck (orange) längs und die Stützlast (gelb) - 100 N = 25 cm"""
 	if not angekuppelt or not linien_an or chassis == null:
 		return []
+	if fahrt != null and not fahrt.deichsel_an:
+		return fahrt.kraft_linien()
 	var xf := _xf()
 	var k := xf * kup_lokal()
 	var out := []
@@ -978,4 +1196,5 @@ func info_fz() -> Dictionary:
 			"hm_hoch": hm_hoch, "hm_runter": hm_runter, "strecke": strecke, "figur": [fig_pos.x, fig_pos.y, fig_pos.z], "zieher": "robi" if zieher != null else "figur", "hochrechnung": hochrechnung()}, true)
 	if zieher != null:
 		d["robi"] = zieher.info()
+	d["modus"] = modus_info()
 	return d
