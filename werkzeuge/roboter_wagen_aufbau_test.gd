@@ -2,12 +2,13 @@ extends SceneTree
 ## CI: --fixed-fps 60
 ## Test «Wanderwagen: Zelt, Licht, Mast» (Nr. robi-4, Punkte 3 bis 5; roboter_fahrzeug_wagen_aufbau.gd und _zelt, _licht, _mast). Nur das Labor, ohne Bild:
 ##   cd simulator3d && HOME=<test-home> <godot> --headless --fixed-fps 60 --path . -s "$PWD/../werkzeuge/roboter_wagen_aufbau_test.gd" -- --no-update --no-tour
-##   [--nur gleich|zelt|schraeg|nein|licht|mast]   Kamerabild am Mast: nur mit Bild (xvfb-run, --rendering-driver opengl3), ohne Bild wird es übersprungen und gemeldet.
+##   [--nur gleich|zelt|schraeg|klein|nein|licht|mast]   Kamerabild am Mast: nur mit Bild (xvfb-run, --rendering-driver opengl3), ohne Bild wird es übersprungen und gemeldet.
 ## Geprüft:
 ##   gleich   mit eingepacktem Aufbau fährt der Wagen Zahl für Zahl wie ganz ohne (Lage, Tempo, Akku, jeder Schritt)
 ##   zelt     Auf- und Abbau aus beiden Lagen (angekuppelt, losgelassen); Liegefläche waagrecht; 75 kg vorne / hinten / Mitte: steht, kippt nicht, Kräfte = Gewicht;
 ##            Gegenprobe ohne Stützen kippt er; danach wieder wie vorher (Masse, Schwerpunkt), Ziehen geht
 ##   schraeg  auf der Rampe (längs 6° und 10°, quer 5°), Stufe unter einer Stütze
+##   klein    mit 60 Schritten / s (schwache Geräte), Grösse 2×
 ##   nein     jede Ablehnung mit Grund; offen: keine Bremse lösen, nicht ankuppeln, Deckel zu
 ##   licht    aus / auto / ein, vorwärts / rückwärts, Bremslicht, Blinker 1.5 Hz, Camping, Watt im Akku, Lite ohne Lichtquellen
 ##   mast     Masse und Schwerpunkt = Rechnung, zwei Höhen, Kamera (Ort, Schwenken, Neigen), kippt früher am Querhang, Ablehnung während der Fahrt
@@ -116,7 +117,7 @@ func _run() -> void:
 		printerr("SCRIPT ERROR: Wagen-Aufbau-Test: der Aufbau ist im Wagen nicht eingehängt (EINBAU4_aufbau.patch)")
 		quit(1)
 		return
-	for e in [["gleich", _gleich], ["zelt", _zelt], ["schraeg", _schraeg], ["nein", _nein], ["licht", _licht], ["mast", _mast]]:
+	for e in [["gleich", _gleich], ["zelt", _zelt], ["schraeg", _schraeg], ["klein", _klein_gross], ["nein", _nein], ["licht", _licht], ["mast", _mast]]:
 		if nur == "" or nur == e[0]:
 			var t0 := Time.get_ticks_msec()
 			print("== ", e[0])
@@ -288,7 +289,7 @@ func _auf_platte(name: String, laengs: float, quer: float, klotz := 0.0) -> void
 	ok("schräg: %s: aufgebaut" % name, auf().zelt.steht(), "%.1f s, «%s», Stützen %s m" % [t, auf().grund(), str(auf().zelt.info()["stuetzen_m"])])
 	ok("schräg: %s: Liegefläche waagrecht" % name, neig().length() < 1.0, "%.2f° / %.2f°" % [neig().x, neig().y])
 	for x in [0.95, -0.95]:
-		var r := await _last(75.0, x, 1.5)
+		var r := await _last(75.0, x, 2.0)
 		ok("schräg: %s: 75 kg bei x = %.2f" % [name, x], r["grad"] < 2.0 and r["weg"] < 0.03 and r["v"] < 0.01 and not r["warn"], "bis %.2f°, %.1f mm, %.4f m/s, Kipp-Winkel %.1f°" % [r["grad"], r["weg"] * 1000.0, r["v"], r["win"]])
 	await hin("gras")
 	pl.free()
@@ -303,6 +304,10 @@ func _schraeg() -> void:
 	await _auf_platte("4° quer", 0.0, 4.0)
 	await _auf_platte("3° längs, 3° quer", 3.0, -3.0)
 	await _auf_platte("Klotz 12 cm unter einer Stütze", 0.0, 0.0, 0.12)
+
+
+func _klein_gross() -> void:
+	await par("last", 35.0)
 	Quality.set_lite(true)                                # 60 steps / s as on weak devices
 	var tk := Engine.physics_ticks_per_second
 	Engine.physics_ticks_per_second = 60
