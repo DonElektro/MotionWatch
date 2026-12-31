@@ -1,9 +1,9 @@
-Zeit: 31.12. 00:44
+Zeit: 31.12. 02:12
 Teil: Expedition, Aufträge 1 bis 6
 Ampel: 🟡
 Prozent: 95
-Macht gerade: eingebaut auf Labor 2, Prüfung auf GitHub
-Fertig: 01:40 bis 02:30, Unsicherheit mittel
+Macht gerade: eingebaut, zweite Prüfung auf GitHub (ein Zeichen ersetzt)
+Fertig: 03:00 bis 04:00, Unsicherheit mittel
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
