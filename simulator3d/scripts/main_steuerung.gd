@@ -759,6 +759,9 @@ func _explore_person(d: Dictionary) -> void:
 	if d.has("schnell"):
 		main.ex_schnell = bool(d["schnell"])
 		main._settings_dirty = true
+	if d.has("ueberall"):
+		main.ex_ueberall = bool(d["ueberall"])
+		main._settings_dirty = true
 	if d.has("ptempo"):
 		ex.person.set_tempo(float(d["ptempo"]))
 	var p = ex.person

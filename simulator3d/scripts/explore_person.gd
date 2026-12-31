@@ -65,6 +65,7 @@ const POSTUR := Haltung.POSTUR
 const AUGE := Haltung.AUGE            # Rückfall ohne Kopf
 const TEMPI := [1.8, 3.0, 5.0, 10.0, 15.0, 20.0, 30.0, 40.0]   # m/s: Schnelllauf (rennen), Besitzer 21.11.2026 (bis 40)
 const V_MAX := 40.0
+const Hang = preload("res://scripts/erkunden_hang.gd")       # steile Wände: rutschen, Hände, Klettersteige (Nr. sim-81)
 const HANG_SANFT := 0.7             # rise / run (35°): up to here uphill at full speed (fast run too)
 const HANG_MIN_K := 0.45            # ... at the wall (kit_figur.STEIL 1.25): this part of the speed
 const V_RENNEN := 3.45               # m/s: normales Rennen (actor.PLAYER_SPEED[0] × 2.3) - Schnelllauf aus
@@ -75,6 +76,7 @@ const LOOK := {"col": "red", "size": "", "build": "", "hat": "", "pack": true}
 
 var ex
 var main
+var hang                             # erkunden_hang.gd
 var active := false                  # die Figur wird gesteuert (sonst steht sie, wo man sie gelassen hat)
 var actor: Node3D = null             # = figur.a (actor.gd, controlled)
 var yaw := 0.0                       # wohin die Figur schaut (actor.heading)
@@ -205,6 +207,7 @@ func _ready() -> void:
 	process_priority = -20                                   # before the actors: what the figure wants
 	regie = Regie.new(self)
 	figur = KitFigur.new(self)
+	hang = Hang.new(self)
 	_spaet = Node.new()
 	_spaet.name = "erkunden_spaet"
 	_spaet.process_priority = 95                             # after the actors: height, walls, water, the camera
@@ -574,6 +577,9 @@ func _hang_k() -> float:
 	"""the slope ahead (rise / run over 2 m along the heading): up to HANG_SANFT (walkable) the full speed - also the fast run;
 	steeper slower in proportion, down to HANG_MIN_K at the wall (kit_figur.STEIL); smoothed, never a jump"""
 	var ziel := 1.0
+	if hang.haende:
+		_hang = 1.0                                              # (erkunden_hang.gd sets the speed itself)
+		return 1.0
 	if wasser == "" and figur != null and str(figur.zustand) == "boden" and main.has_method("hilly") and main.hilly():
 		var h := float(actor.heading)
 		var fw := Vector3(-sin(h), 0, -cos(h))
@@ -646,6 +652,7 @@ func _process(dt: float) -> void:
 		ein["sprung"] = false
 		_wunsch = {}
 	_haltung_tick(ein)
+	hang.vor(dt, ein)
 	if haltung in ["sitzen", "liegen"]:
 		ein["mv"] = Vector2.ZERO
 		ein["sprung"] = false
@@ -756,6 +763,7 @@ func spaet(dt: float, real_dt: float) -> void:
 		_y_hoch = -INF
 	if not Haltung.wasser_tick(self, ton):
 		figur.nach(dt, _ein)
+	hang.nach(dt)
 	_bounds()
 	_kamera(dt, real_dt)
 	touch.tick()

@@ -75,6 +75,7 @@ var gait_amp := 0.0           # persons (3D-3.21): swing of the legs, matched to
 var gait_fs := 0.0            # steps per second
 var want_heading := 0.0       # players: where the stick points (the head turns there first)
 var last_spd := 0.0
+var hang_lage := 0.0         # rad: am steilen Hang mit den Händen (kriechend): so weit ist der Körper aufgerichtet (Nr. sim-81)
 var kurve_lage := 0.0        # rad: eine gesteuerte Figur neigt sich in die Kurve, + = nach links (Nr. sim-76)
 var _kurve_hd := 0.0
 var lean_acc := 0.0           # leaning into a start, back when stopping
@@ -1880,9 +1881,11 @@ func _animate_person(dt: float, spd: float, now: float, sw: float, amp: float, k
 	body_root.position.y = lerp((-drop * sc + jump), 0.05 * sc + crawl_bob, pr)
 	if sit_k > 0.0:                                                # P10: the hips down on the seat
 		body_root.position.y = lerpf(body_root.position.y, sit_seat + 0.07 - 0.95 * sc, sit_k)
-	body_root.rotation.x = -1.52 * pr
+	body_root.rotation.x = (-1.52 + hang_lage) * pr
 	body_root.rotation.z = sin(phase) * 0.07 * pr * _crawl_m + kurve_lage * (1.0 - pr)          # crawling: the body rolls a little from side to side
-	body_root.position.z = 0.95 * pr * sc                              # lying down: the hips stay where the player is
+	if hang_lage != 0.0:
+		body_root.position.y -= 0.95 * pr * sc * sin(hang_lage)
+	body_root.position.z = 0.95 * pr * sc * cos(hang_lage)                              # lying down: the hips stay where the player is
 	body_root.position.x = sin(phase) * 0.025 * clamp(amp / 0.35, 0.0, 1.0) * (1.0 - pr) + still * 0.018 * sin(now * 0.45 + seed_t)
 	if variant == "drunk":                                         # sways and staggers
 		body_root.rotation.z = sin(now * 1.3 + seed_t) * 0.14 + sin(now * 3.1) * 0.04

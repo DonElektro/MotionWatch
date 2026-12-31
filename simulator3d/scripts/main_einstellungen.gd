@@ -463,6 +463,8 @@ func _register_controls() -> void:
 	# «Frei erkunden» (Besitzer 21.11.2026): fast run of the own figure for tests - off = the normal running speed
 	main.add_control("toggle", "ex_schnell", "Schnelllauf beim Erkunden (Figur rennt bis 40 m/s, zum Testen)", func(): return main.ex_schnell,
 			func(v): main.ex_schnell = bool(v); main._settings_dirty = true, "Entwickler", {"expert": true, "devwin": true})
+	main.add_control("toggle", "ex_ueberall", "Überall hochlaufen (steile Wände halten nicht auf, zum Testen)", func(): return main.ex_ueberall,
+			func(v): main.ex_ueberall = bool(v); main._settings_dirty = true, "Entwickler", {"expert": true, "devwin": true})
 	# ... and its speed (Besitzer 22.11.2026): the same setting as the bar button «Rennen: x m/s ›» (main.ex_ptempo), both always in step
 	var EP = preload("res://scripts/explore_person.gd")
 	var tempi := []
