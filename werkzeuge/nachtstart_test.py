@@ -362,9 +362,9 @@ def teil_c(datei, tmp):
                     mw.bild({"fire": 14}); t0 = time.time()
                     while time.time() - t0 < 80 and (time.time() - t0 < ruhe or abs(lies(time.time() - 1)[-1][2] - 20.0) > 0.1):   # (the head turned to the walker; after a person the button waits 30 s)
                         time.sleep(0.5)
-                    alt = lies(time.time() - 1)[-1][2]; ok(abs(alt - 20.0) <= 0.1, "vor der Gegenprobe steht der Kopf zu Hause (%.2f %%, nach %.0f s)" % (alt, time.time() - t0))
-                    ort = alt if wo == 2 else ort                # the place it really left (31.12.2026: not a fixed 20 %)
-                    mw.bild({"fire": 14, "laeufer": wo, "ort": alt}); j, fire, z = pruefen(); P = [x for x in z if x[1] == "pos"]
+                    stand = lies(time.time() - 1)[-1][2]; ok(abs(stand - 20.0) <= 0.1, "vor der Gegenprobe steht der Kopf zu Hause (%.2f %%, nach %.0f s)" % (stand, time.time() - t0))
+                    ort = stand if wo == 2 else ort                # the place it really left (31.12.2026: not a fixed 20 %)
+                    mw.bild({"fire": 14, "laeufer": wo, "ort": stand}); j, fire, z = pruefen(); P = [x for x in z if x[1] == "pos"]
                     weg = [x[0] for x in P if x[2] > 25]; da = [x[0] for x in P if abs(x[2] - ort) < 0.05 and weg and x[0] > weg[0]]; al = [x[0] for x in z if x[1] == "sirene" and x[2] == "prealarm"]
                     ok(j["done"] and da and al and 0 < al[0] - da[0] < 4.0, "Gegenprobe: jemand läuft durchs Bild, der Kopf steht %s -> Voralarm mit Sirene nach %s s%s" % (was, round(al[0] - da[0], 1) if al and da else "?", "" if j["done"] and da and al else
                        " · es fehlt: " + ", ".join(t for b, t in ((j["done"], "Start (%s)" % j["msg"]), (weg, "Fahrt zum Feuer"), (da, "Kopf auf %.2f, zuletzt %.2f" % (ort, P[-1][2])), (al, "Sirene")) if not b)))
