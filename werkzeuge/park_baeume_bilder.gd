@@ -6,7 +6,8 @@ extends SceneTree
 ## ohne Neubau um). Hellstes von vier Bildern (Software-Grafik).
 ## --messen N: Bildzeit mit / ohne, N Bilder je Block, --runden N (4). --hell: Mittelwerte alt / neu. --probe: jede Baumart allein,
 ## alt / nah / fern, mit Breite, Höhe, Unterkante der Krone. --waerme: dazu das Wärmebild (Ebene 2).
-## --auge x,h,z --ziel x,h,z: eigene Ansicht «eigen» (Höhe über Boden)
+## --auge x,h,z --ziel x,h,z: eigene Ansicht «eigen» (Höhe über Boden), Name mit --name, --park: in den Koordinaten des Ferienparks
+## --vier (mit --messen, --monat 1): Bäume alt / neu und Schnee alt / neu, alle vier im Wechsel: addieren sich die Kosten?
 
 const Bib = preload("res://scripts/bib_objekte.gd")
 const WELTEN := ["ferienpark", "bergdorf", "hofladen", "pfadilager", "festival"]
@@ -169,7 +170,14 @@ func _welt(w: String) -> void:
 	if _arg("--auge") != "":
 		var a := _arg("--auge").split_floats(",")
 		var z := _arg("--ziel").split_floats(",")
-		sicht = {"eigen": [Vector3(a[0], a[1], a[2]), Vector3(z[0], z[1], z[2])]}
+		var pa := Vector3(a[0], 0.0, a[2])
+		var pz := Vector3(z[0], 0.0, z[2])
+		if _hat("--park"):
+			for o in main.scenes.data.values():
+				if o is Object and o.has_method("H") and o.get("park") != null:
+					pa = o.park.transform * o.P(a[0], a[2])
+					pz = o.park.transform * o.P(z[0], z[2])
+		sicht = {_arg("--name", "eigen"): [Vector3(pa.x, a[1], pa.z), Vector3(pz.x, z[1], pz.z)]}
 	for s in sicht:
 		if _arg("--sicht") != "" and s != _arg("--sicht"):
 			continue
@@ -182,6 +190,9 @@ func _welt(w: String) -> void:
 		cam.look_at_from_position(auge, ziel)
 		main.view_cam.global_transform = cam.global_transform
 		await wait(4.0)
+		if _hat("--vier"):
+			await _vier(w + " " + s, int(_arg("--messen", "5")))
+			continue
 		if int(_arg("--messen", "0")) > 0:
 			await _messen(w + " " + s, int(_arg("--messen")))
 			continue
@@ -232,6 +243,51 @@ func _messen(name: String, n: int) -> void:
 	print("PARKBAEUME MESSEN %s %s: neu %.1f alt %.1f ms (Mitte %+.1f %%, ruhigster Block %+.1f %%), Streuung neu %.0f bis %.0f, alt %.0f bis %.0f, Aufrufe / Dreiecke neu %s alt %s" % [
 			name, "leicht" if _hat("--lite") else _arg("--grafik", "medium"), mn, ma, (mn / ma - 1.0) * 100.0, (alle[true][0] / alle[false][0] - 1.0) * 100.0,
 			alle[true][0], alle[true][-1], alle[false][0], alle[false][-1], rufe[true], rufe[false]])
+
+
+func _schnee_da() -> void:
+	for i in range(150):
+		if main.schnee._da and main.schnee.dinge.fertig():
+			return
+		await wait(0.1)
+	print("PARKBAEUME Schnee nicht fertig: ", main.schnee.info())
+
+
+func _vier(name: String, n: int) -> void:
+	"""Bäume und Schnee, je alt / neu: vier Fälle im Wechsel, Median aller Blöcke"""
+	var faelle := [[false, false], [true, false], [false, true], [true, true]]       # [Bäume neu, Schnee neu]
+	var alle := [[], [], [], []]
+	for r in range(int(_arg("--runden", "4"))):
+		for j in range(4):
+			var f: int = (j + r) % 4 if r % 2 == 0 else 3 - (j + r) % 4
+			OS.set_environment("MW_PARKBAEUME", "" if faelle[f][0] else "alt")
+			OS.set_environment("MW_SCHNEE", "" if faelle[f][1] else "alt")
+			await wait(2.5)
+			if faelle[f][1]:
+				await _schnee_da()
+			for v in main.visitors.get_children():
+				v.free()
+			root.disable_3d = true
+			paused = true
+			vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+			for i in range(3):
+				await RenderingServer.frame_post_draw
+			for b in range(2):
+				var t0 := Time.get_ticks_usec()
+				for i in range(n):
+					await RenderingServer.frame_post_draw
+				alle[f].append((Time.get_ticks_usec() - t0) / 1000.0 / n)
+			vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+			paused = false
+	OS.set_environment("MW_PARKBAEUME", "")
+	OS.set_environment("MW_SCHNEE", "")
+	var m := []
+	for a: Array in alle:
+		a.sort()
+		m.append((a[(a.size() - 1) / 2] + a[a.size() / 2]) / 2.0)
+	print("PARKBAEUME VIER %s %s: beides alt %.0f (%.0f bis %.0f) · nur Bäume %.0f (%.0f bis %.0f) %+.1f %% · nur Schnee %.0f (%.0f bis %.0f) %+.1f %% · beides neu %.0f (%.0f bis %.0f) %+.1f %% · Bäume bei Schnee %+.1f %%" % [
+			name, "leicht" if _hat("--lite") else "normal", m[0], alle[0][0], alle[0][-1], m[1], alle[1][0], alle[1][-1], (m[1] / m[0] - 1.0) * 100.0,
+			m[2], alle[2][0], alle[2][-1], (m[2] / m[0] - 1.0) * 100.0, m[3], alle[3][0], alle[3][-1], (m[3] / m[0] - 1.0) * 100.0, (m[3] / m[2] - 1.0) * 100.0])
 
 
 # ---- jede Art allein ----------------------------------------------------------------------------------------------------
