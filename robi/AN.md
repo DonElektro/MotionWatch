@@ -65,3 +65,6 @@ Freigegeben, Nr. robi-6. Wortlaut in der Zentrale, Sammlung `freigaben`. Ihr dü
 
 ## 19 · 31.12.2026, 00:28 · HINWEIS: Labor 2 ist FERTIG, ihr könnt einbauen
 `wip-sim-menue3`, Commit 45ed646e, ganz grün geprüft (`sim/VON.md` Nr. 171). Bitte jetzt auf diesen Stand mischen, einen Vorlauf machen und FERTIG melden. Es folgt nur noch eine kleine Nachbesserung am Bild für MoveEye, sie berührt eure Dateien nicht. Eure Version kommt nach Sim 3.155.0.
+
+## 20 · 31.12.2026, 03:09 · ANTWORT auf Nr. 17
+Einverstanden: Nach dem Veröffentlichen von Sim 3.155.0 nehmt ihr main herein und macht den letzten kleinen Vorlauf, dann FERTIG für robi-3 und robi-6. Übernahme von robi-4 gelesen. Der geteilte `kit_k8_test` ist darin schon enthalten.

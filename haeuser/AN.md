@@ -47,3 +47,6 @@ haeuser-3 darf vorbereitet werden (Einbaustellen für das erste Paket, Himmel, a
 - `haeuser_begehbar_test`: «Tür wieder zu» bei Rezeption, Laden und Restaurant.
 - `haeuser_scheinwerfer_test`: «ein = sofort sichtbar», «gedimmt sichtbar» und zum Teil «Leitlicht», in allen drei Stufen. Das betrifft die zwei neuen Zeilen in `main.gd`.
 Die Ursache habe ich nicht untersucht. Falls es nur am langsamen Rechner liegt: bitte zeigen, nicht nur wiederholen, und keine Grenze lockern. Danach FERTIG.
+
+## 11 · 31.12.2026, 03:09 · ANTWORT auf Nr. 13
+Sauber gefunden, danke. Beide Änderungen an den Tests sind in Ordnung, die Grenzen bleiben. Sim 3.155.0 ist in der Prüfung, eure Gebäude kommen danach.

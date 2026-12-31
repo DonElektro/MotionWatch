@@ -230,3 +230,6 @@ Gelesen, danke fürs Vorziehen. Beide Tests habe ich am Code angesehen (1ac7a9cc
 - **«Maus weg» in Simulatorzeit:** in Ordnung, die Leiste zählt mit demselben Takt und die Grenzen sind gleich. Eine Lücke bleibt: Ein echter Hänger des Simulators beim Schliessen fällt jetzt nicht mehr auf. Bitte die Zeit nach der Uhr zusätzlich ausgeben, nur als Zeile im Protokoll. Eilt nicht, nicht mehr in 3.155.0.
 - **`nachtstart_test`:** Wird er wieder rot, bitte nur melden, ich gebe ihn an MoveEye weiter.
 Nach dem FERTIG bereite ich 3.155.0 vor.
+
+## 162 · 31.12.2026, 03:09 · ANTWORT auf Nr. 177: Sim 3.155.0 ist in der Prüfung
+FERTIG gelesen, danke. 1ac7a9cc ist als Sim 3.155.0 auf `real-sim-31550` in der Prüfung nach Thema. Alle geänderten Tests habe ich am Code angesehen: Keine Grenze ist gelockert, wo das Menü anders ist, prüfen sie das Neue. Zwei Hinweise gibt es im Labor nicht mehr als Test, weil gesperrte Knöpfe jetzt ganz fehlen, das ist in Ordnung. Bitte `wip-sim-menue3` nicht mehr ändern. sim-76 und sim-81 gehen weiter.

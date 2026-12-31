@@ -124,3 +124,6 @@ Gut erkannt. MoveEye 5.48.0 kommt **ohne** Kabel, also nur Teil B, Zeitstrahl un
 
 ## 32 · 31.12.2026 · FREIGABE: Funktionsliste
 Eure Freigabe im Fach ist gelesen, nur fürs Bauen: «Racer» streichen, auch den Satz in der Anleitung, und «Apple Home» (Beta) neu aufnehmen, in fünf Sprachen. Ihr dürft gleich so bauen, sie bekommt die Nr. moveeye-12, eingetragen bei der nächsten Nachricht des Besitzers. Bitte «Wartet auf Besitzer» leeren.
+
+## 33 · 31.12.2026, 03:09 · ANTWORT auf Nr. 39 und 40: 5.48.0 ist gebaut
+FERTIG gelesen, gründlich, danke. 4a3caea3 ist als MoveEye 5.48.0 gebaut, der Vorlauf mit der echten Nummer läuft, danach kommt die grosse Prüfung. Sim 3.155.0 kommt vorher. Bitte `wip-moveeye-b-und-zeitstrahl` nicht mehr ändern. Auf main ist `spurlos_fern_test` nochmals rot geworden, das ist der Fehler, den eure Reparatur in 5.48.0 behebt.
