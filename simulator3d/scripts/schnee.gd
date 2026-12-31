@@ -214,7 +214,7 @@ func _lage() -> void:
 				m.set_shader_parameter("innen_halb", _innen_halb() if _innen.visible else 0.0)
 		for m in _mats:
 			m.set_shader_parameter("verweh", verweh)
-			m.set_shader_parameter("ton", Vector3(0.97, 0.975, 0.985).lerp(Vector3(1.09, 1.08, 1.06), float(main.sun_behind_hills())) if b != null else (Vector3(0.95, 0.955, 0.965) if fall else Vector3(0.905, 0.915, 0.935)))
+			m.set_shader_parameter("ton", Vector3(0.97, 0.975, 0.985).lerp(Vector3(1.09, 1.08, 1.06), float(main.sun_behind_hills())) if b != null else (Vector3(0.965, 0.97, 0.98) if fall else Vector3(0.895, 0.905, 0.927)))
 	if dinge == null and ResourceLoader.exists(DINGE):
 		dinge = load(DINGE).new()
 		dinge.main = main
@@ -787,7 +787,8 @@ func _stellen() -> void:
 	var m := Vector2(_mitte) * ZELLE
 	var z := _zentrum()
 	var i := (Vector2(z.x, z.z) / (INNEN * 4.0)).round() * INNEN * 4.0
-	_aussen.global_position = Vector3(m.x, _y0, m.y)
+	# um eine halbe Masche versetzt: dort knickt die Steigung der weichen Kurve, das grobe Netz trifft sie so genau (keine Naht)
+	_aussen.global_position = Vector3(m.x + ZELLE * 0.5, _y0, m.y + ZELLE * 0.5)
 	if _innen != null:
 		_innen.global_position = Vector3(i.x, _y0, i.y)
 	for mt in _mats + ([_fl_mat] if _fl_mat != null else []):
