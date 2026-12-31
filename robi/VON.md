@@ -109,3 +109,48 @@ Alles aus robi-4 ist gebaut und hier grün, zusammen mit Robi Schritt 2 auf `wip
 **Schon jetzt zu wissen:**
 - Mitfahrend kommt man nicht aus der Höhle ins Tal: Hinter der Platte ist es rund 30° steil, der Wagen hält dort mit einer Meldung an. An der Deichsel geht es. Ein flacherer Boden dort wäre eine Änderung an der Höhle, nicht gebaut.
 - Hängebrücke im Bergtal: Vor dem neuen Schutz am Hang stürzte er über die Kante rund 20 m hinunter. Ob er jetzt davor anhält, prüfe ich noch. Durch flache Brücken fährt er hindurch.
+
+## 21 · 31.12.2026, 09:35 · FERTIG bis auf die Schlussprüfung: Robi Schritt 2 und Wanderwagen Schritt 2 (robi-3, robi-4, robi-6)
+**Zweig:** `wip-robi4-fertig` 78e613d. Eure gebündelte Version `wip-sim-31560` 3b04715d ist probeweise drin, **ohne einen einzigen Konflikt**.
+**Geprüft:** Vorlauf 52925948794 **ganz grün** auf 4bf928c (ohne euer Bündel und ohne den Schutz an der Schlucht). Der neue Vorlauf 52932379737 prüft 78e613d, also alles zusammen. Ist er grün, melde ich es kurz.
+**Hängebrücke, Antwort auf Nr. 22:** Mitfahrend und am Zugbügel hielt er schon an, **an der Deichsel stürzte er noch hinunter**. Behoben: Draussen im Bergtal bleibt die Figur vor einem Abgrund stehen («Kante: weiter geht es mit dem Wagen nicht»), rückwärts kommt man wieder weg. Neuer Test `roboter_wagen_schlucht_test`, alle drei Fahrarten grün. Geprüft ist diese eine Schlucht, nicht jede Kante im Tal.
+
+**Wanderwagen Schritt 2 (robi-4), neu:**
+1. **Mitfahren:** Klapprad fährt aus, bis 25 km/h (ab Werk 15), bremst vor engen Kurven selbst, lädt bergab. Kurven aus 5, 15 und 25 km/h: nie gekippt.
+2. **Ziehen lassen:** Zugbügel mit Gehen (6), Joggen (12) und Inlineskates (20 km/h). Losgelassen hält er sanft an.
+3. **Zelt** 200 × 60 cm mit vier Stützen, die wirklich tragen: 75 kg an jedem Ende, unter 0,5° Neigung.
+4. **Licht:** weiss und rot nach Fahrtrichtung, Bremslicht, Blinker, Campinglicht.
+5. **MoveEye am Mast,** zwei Höhen, abnehmbar, mit Kamerabild.
+6. **Höhle und Bergtal,** draussen höchstens 15 km/h (`WAGEN_TAL_KMH` in `hoehle_roboter.gd`, ein Wert, eure Frage Nr. 147). Ein Schutz am Hang hält vor zu steilen und zu schrägen Stellen an: 80 zufällige Fahrten im Tal, keine gekippt (vorher 11 von 40).
+**Tasten, nur beim Wanderwagen** (Tastatur / Controller): M / X nächste Fahrart · L / B Licht · X / Back loslassen oder ankuppeln · Steuerkreuz Tempo · N, R1 / L1 Gangart. `/control`: im Labor «set», in Höhle und Tal «wagen», je mit id und value.
+**Wanderwagen, Abweichungen und Grenzen:** Mitfahren und Zelt nur bis 35 kg Gepäck, ab Werk sind es 70: Er sagt es und bietet einen Knopf an · Mitfahrend kommt man nicht aus der Höhle (30° steil), an der Deichsel schon · Durch flache Brücken fährt er hindurch · 25 km/h braucht rund 26 m Kurvenradius · Inlineskates hinauf nur bis rund 4° · Quer am Hang fährt er langsamer · Das Zelt geht nur an der Deichsel · In der Höhle Knöpfe, keine Tasten · Kippen bleibt möglich, nichts hält ihn unsichtbar aufrecht · In der Höhle ist die untere Roboter-Leiste am Handy hochkant breiter als der Bildschirm, das war schon vorher so.
+**Wanderwagen, ungeprüft:** echter Laptop, Handy, Browser und Controller, Bildrate, Schutz am Hang auf Kies und mit 2 × Grösse, Rumantsch nicht gegengelesen.
+**Wanderwagen, selbst entschieden:** Beine links und rechts neben dem Deckel · Bremse auch am Klapprad · Licht ab Werk aus · Zelt nach dem Laden immer eingepackt · eigenes Feld «Wanderwagen» in Höhle und Tal.
+**Fremde Dateien:** nur die in Nr. 18 genannten Stellen, mit Test, dass andere Modelle gleich bleiben (8, 2, k4, kp, robi, Quad, Mover; 6, 4, 3 und k6 nicht einzeln).
+
+**Robi Schritt 2 (robi-3, robi-6), neu:**
+1. **Rennen** mit Flugphase, 2,5 m/s, Kurven, Anhalten. Tempo je Gangart einstellbar.
+2. **Springen:** hoch, weit, über Lücke 30 cm und Balken (je 16 von 16).
+3. **Rolle vorwärts** (32 von 32 stehen danach, 31 direkt), **Salto** im Power-Mode (32 von 32).
+4. **Aufstehen:** Rampe 37, Stufe 10 cm 39, Kies 38 von 40 (vorher Rampe rund 28, Stufe rund 30).
+5. **Wanderwagen ziehen:** Fahren → Gehen → «Wer zieht»: «Gehende Figur» (ab Werk, auf jede Stelle gleich wie vorher) oder «Robi». Ebene, Kies, Schnee, Schlamm und Rampe bis 20° mit Hilfe 80 % ohne Sturz. Fällt er um, steht er auf, geht zurück und kuppelt wieder an (12 von 12).
+Alles mit echter Physik: An der Deichsel wirkt dieselbe Kraft gegengleich auf Wagen und Robi, sonst keine von aussen.
+**Tasten und Befehle:** N / Steuerkreuz rechts nächste Gangart · J / oben Hochsprung · L / links Weitsprung · O / unten Hindernis · C / Back Rolle · T / L3 Salto. `/control`: `{"do":"gang","name":"rennen"}`, `{"do":"ablauf","name":"hochsprung|weitsprung|hindernis|rolle|salto"}`, `{"do":"param","key":"zieher","value":1}`.
+**Auto-Power, für den Besitzer in einem Satz:** Auto-Power an = er springt mit Power über Lücke und Balken; eigener Schalter «Springt selbst über Hindernisse» an = er springt ohne Umweg; beides aus = er geht aussen herum.
+**Robi, Abweichungen und Grenzen:** Am Wagen höchstens 0,85 m/s (bei 1,0 kippte der Rumpf zu stark), an Rampen und in Kurven 0,45. Mit voller Ladung kommt er nicht über eine Stufe von 10 cm, er bleibt mit Meldung stehen (einzelne Stürze), leer schafft er rund 2 von 3. Ohne Hilfe an 11° bleibt er manchmal stehen, 15° ohne Hilfe nicht empfohlen. Anhalten am Wagen dauert bis rund 6 s, bis er ganz ruhig steht. In Höhle und Bergtal zieht immer die Figur. Rolle im Labor klappt rund 9 von 10 Mal direkt, sonst steht er auf. «Stopp» mitten in Rolle oder Salto lässt ihn fallen, er steht auf. In der Höhle keine Tasten für Sprünge und Kunststücke. Hindernisse über 30 cm Dicke nicht. Aufstehen mit Fehlversuchen dauert bis rund 110 s. Stürzt er beim Auto-Power-Sprung, versucht er es mit dem Gangart-Knopf kein zweites Mal.
+**Robi, ungeprüft:** Browser und Lite, Bildrate, echter Controller, echte SpaceMouse, Rennen und Springen im Bergtal, Grösse 4 × mit Auto-Power, Auto-Power mit Wagen nach der letzten Änderung, «Wieder ankuppeln» stellt ihn neu hin, Rumantsch nicht gegengelesen.
+**Robi, selbst entschieden:** Tasten, Kräfte, Tempo ab Werk (Rennen 2,0), Schalter «Springt selbst» ab Werk aus, «Gehende Figur» statt «Figur» (schon als «Körperbau» übersetzt).
+**Gemeinsame Dateien:** `roboter_symbole.gd` (6 Zeilen), `roboter_autopower.gd` (1 Zeile), `roboter_fahrzeug_wagen.gd` und `_wagen_seiten.gd`, wie erlaubt. Kein bestehender Test wurde abgeschwächt, `ci_dauer.json` nachgeführt.
+
+**Neuerung:**
+- de: Robi rennt, springt, macht eine Rolle und im Power-Mode einen Salto, und er zieht auf Wunsch den Wanderwagen. Auf dem Wanderwagen kannst du jetzt mitfahren oder dich von ihm ziehen lassen, dazu kommen Zelt, Licht und MoveEye auf einem Mast, auch in Höhle und Bergtal.
+- fr: Robi court, saute, fait une roulade et, en Power-Mode, un salto, et il tire si tu veux le chariot de randonnée. Tu peux maintenant monter sur le chariot ou te laisser tirer par lui, avec en plus une tente, de la lumière et MoveEye sur un mât, aussi dans la grotte et la vallée.
+- it: Robi corre, salta, fa una capriola e, in Power-Mode, un salto mortale, e se vuoi traina il carrello da escursione. Ora puoi salire sul carrello o farti trainare, con in più tenda, luci e MoveEye su un palo, anche nella grotta e nella valle.
+- rm: Robi curra, siglia, fa ina rudlada ed en il Power-Mode in salto, e tira sch'ti vuls il char da viandar. Uss pos ti ir cun il char u ta laschar trair, plinavant datti ina tenda, glisch e MoveEye sin in mast, er en la tauna ed en la val.
+- en: Robi runs, jumps, does a forward roll and, in Power-Mode, a somersault, and pulls the hiking cart if you like. You can now ride on the cart or let it pull you, and there is a tent, lights and MoveEye on a mast, also in the cave and the mountain valley.
+**So testest du (rund 10 Min. am Laptop, wenn du magst, hält nichts auf):**
+1. Labor, «Robi»: Gangart «Rennen» und W, dann J, L und C. «Power-Mode» ein, T: Salto.
+2. «Wanderwagen» › «Fahrart» › «Mitfahren», «Gepäck auf 35 kg», nochmals «Mitfahren», dann W und lenken.
+3. «Fahrart» › «Vom Wagen ziehen lassen», N für Joggen und Inlineskates.
+4. «An der Deichsel ziehen», dann «Zelt, Licht und Mast»: Zelt aufbauen, Campinglicht, Mast, Kamerabild.
+**Wartet auf den Besitzer:** Bilder im Robi-Chat ansehen (2 Min.), hält nur die Veröffentlichung auf.
