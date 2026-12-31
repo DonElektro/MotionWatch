@@ -9,15 +9,15 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | Thema | Teile | Tests im CI |
 |---|---:|---:|
 | Kern (jede Änderung = alle Tests) | 34 | alle |
-| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 407 | 19 |
-| [web](#thema-web) – Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen | 142 | 79 |
+| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 408 | 19 |
+| [web](#thema-web) – Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen | 142 | 80 |
 | [fenster](#thema-fenster) – Pi-Fenster (Tkinter): jeder Test, der das Fenster (auch mit Ersatz-tkinter) prüft | 22 | 34 |
-| [erkennung](#thema-erkennung) – Kamera, Live-Bild, Erkennung, Wärmebild, Zonen | 85 | 33 |
+| [erkennung](#thema-erkennung) – Kamera, Live-Bild, Erkennung, Wärmebild, Zonen | 86 | 33 |
 | [hardware](#thema-hardware) – Akku, Servos, Licht, LEDs, Netz, Transport | 49 | 32 |
 | [push](#thema-push) – Meldungen / Push | 17 | 14 |
 | [medien](#thema-medien) – Aufnahmen, Zeitraffer, Radio, Ton, Stimme | 23 | 18 |
 | [wandern](#thema-wandern) – Wandern / Tour, GoPro, Zusatzkameras | 6 | 5 |
-| [rechte](#thema-rechte) – Benutzer, Rechte, PIN, Schutz, QR-Karten | 15 | 28 |
+| [rechte](#thema-rechte) – Benutzer, Rechte, PIN, Schutz, QR-Karten | 15 | 29 |
 | [funk](#thema-funk) – Morse, Funk, Botschaft im Bild | 3 | 7 |
 | [karte](#thema-karte) – Offline-Karten, Touren, Orte, Bergtal, Wildcamp | 16 | 17 |
 | [rucksack](#thema-rucksack) – Digitaler Rucksack, Almanach, Packlisten, Vorlesen | 16 | 24 |
@@ -74,7 +74,7 @@ Von sehr vielen Teilen gebraucht oder Rahmen des Programms: eine Änderung läss
 
 läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken)
 
-Alle 407 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
+Alle 408 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
 
 - `000_kopf_aenderungen.py` – Kopf: Beschreibung und die Liste aller Änderungen (neueste oben). · Einstieg: Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 
@@ -318,6 +318,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema web):
 - `werkzeuge/einst_karten_test.py` (Gruppe rechte) – MoveEye 4.97.1 (Teil 639wl / 639zzzg, Besitzer 15.12.2026 17:39): /info und /info/ wieder ohne Klappen wie 4.95.1 (bewusst über 3 Bildschir…
 - `werkzeuge/karten_mehr_test.py` (Gruppe rechte) – Paket «Karten» (Teil 639wm, Besitzer 15.12.2026 23:18; ab moveeye-9, 31.12.2026: eine Karte antippen öffnet ihre Gruppe als Seite mit «‹ Zu…
 - `werkzeuge/menue_seiten_test.py` (Gruppe kern-2) – Menüs als Seiten (moveeye-9, Teil A; Teil 639zzzzzzzzzzzzzzyb): in Einstellungen, Schutz, Verlauf und Mehr ist jede Ebene eine Seite unter…
+- `werkzeuge/live_spalte_test.py` (Gruppe kern-2) – Livebild als Spalte (moveeye-9, Teil B; Teil 639zzzzzzzzzzzzzzyc): neben Favoriten, Schutz, Verlauf, Einstellungen, Mehr, nicht bei Live, S…
 - `werkzeuge/ruhig_zeigen_test.py` (Gruppe rechte) – MoveEye 5.1.1 Seiten ruhig zeigen (Teil 639zzzzzzzzzzz, Besitzer 17.12.2026 13:44): <style id=mw-bau-css> zuerst in <head>; /settings /prot…
 - `werkzeuge/seiten_tempo_test.py` (Gruppe rechte) – Seiten-Tempo (Besitzer 18.12.2026 19:10; Teile 530 / 540 / 639o / 639zzzg / 639zzze): /api/schema im Mittel unter 120 ms (web_texts einmal…
 - `werkzeuge/ueber_moveeye_test.py` (Gruppe rechte) – «Über MoveEye» (Teil 584 / 622, MoveEye 4.97.1, Besitzer 15.12.2026 18:36): Kachel «Versionen in der Änderungsliste» = verschiedene Version…
@@ -401,7 +402,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema fenster):
 
 Kamera, Live-Bild, Erkennung, Wärmebild, Zonen
 
-Teile (85):
+Teile (86):
 
 - `080_waermebild_modul.py` – Treiber Wärmebild-Modul, Klasse Hardware. · Einstieg: Hardware (Servos, Licht, Wärmebild-Modul), senxor_pins()
 - `148_fehlalarm_pruefen.py` – Fehlalarme aus den Spielen prüfen, bevor sie als «keine Person» ins Training gehen (falearn). · Einstieg: fa_ring_note(), fa_ring_find(), fa_box_check()
@@ -488,6 +489,7 @@ Teile (85):
 - `639zzzzzzzzzzzzzzx_letzte_nacht.py` – «Letzte Nacht» (Besitzer 25.12.2026) – die Startansicht des Reiters «Verlauf»: was in der Nacht war, in einem Satz, mit Bild, Zeitband und den Wegen… · Einstieg: ln_build() (alles für Seite und Fenster; Programmtext LN_BUILD_PY in der Zusatz-ZIP), ln_satz() (der Satz), ln_mark() (…
 - `639zzzzzzzzzzzzzzxa_letzte_nacht_seite.py` – «Letzte Nacht» (Besitzer 25.12.2026): Texte in fünf Sprachen, Webseite /lastnight und Anleitung. Daten: …x, Pi-Fenster: …xb. · Einstieg: LN_PAGE, ln_page_html(), LN_ART (Tier mit Artikel), LN_LAB (feste Wörter der Seite und des Fensters)
 - `639zzzzzzzzzzzzzzxb_letzte_nacht_fenster.py` – «Letzte Nacht» im Pi-Fenster (Besitzer 25.12.2026): erste Ansicht des Reiters «Verlauf», gleicher Aufbau und gleiche Sätze wie die Webseite (…xa), da… · Einstieg: ln_tk_seite() (570 _build_left, Reiter «Verlauf»), ln_tk_wahl() (hin und her zum Protokoll, 572), LN_TK (Symbole); Prog…
+- `639zzzzzzzzzzzzzzyc_live_spalte.py` – «Livebild als Spalte» (Besitzer 30.12.2026, Freigabe moveeye-9, Teil B, nur Webseite) – neben Favoriten, Schutz, Verlauf, Einstellungen und Mehr läuf… · Einstieg: _pf_ls() (PAGE_FILTERS), ls_da() (auf welcher Seite, für wen), LS_JS (window.MWLS: stand, setz, pruef), LS_CSS, ls_bild…
 
 Tests (`werkzeuge/ci_tests.txt`, Thema erkennung):
 
@@ -778,6 +780,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema rechte):
 - `werkzeuge/verbindung_test.py` (Gruppe live-2) – Seite «Verbindung» (Teil 639zzzzzzzzzzzzzzx, Besitzer 25.12.2026) mit erfundenem nmcli / iw / ip: Weg ins Netz (WLAN, Handy per WLAN / USB,…
 - `werkzeuge/tresor_test.py` (Gruppe daten-3) – «🔐 Tresor» im Digitalen Rucksack (Teile 639zzzzzzzzzzzzzma / mb / mc): Verschlüsselung (jede Änderung, Vertauschung, Kürzung fällt auf), Re…
 - `werkzeuge/sicherheit_klappen_test.py` (Gruppe rechte) – Einstellungen › «Passwort & Benutzer» einklappbar (Teil 639wh + 573 / 547 / 530, real-benutzer-klappen 15.12.2026): 6 Klappen (Verbindung,…
+- `werkzeuge/live_spalte_test.py` (Gruppe kern-2) – Livebild als Spalte (moveeye-9, Teil B; Teil 639zzzzzzzzzzzzzzyc): neben Favoriten, Schutz, Verlauf, Einstellungen, Mehr, nicht bei Live, S…
 - `werkzeuge/anzeige_logo_test.py` (Gruppe kern) – «Anzeige»: 3× aufs Logo (Teil 639sb, Besitzer 23.12.2026 23:26): gleicher Tab und Zurück, 1 / 2 / 4 / langsame 3 nichts, 7× Murmeltier, Ver…
 - `werkzeuge/sicherheit_klappen_fenster_test.py` (Gruppe rechte) – Pi-Fenster «Passwort & Benutzer» einklappbar wie die Webseite 4.94.0 (Teil 573 + 570, MoveEye 4.95.1; echtes tkinter unter Xvfb): sechs Kla…
 - `werkzeuge/qr_knoepfe_test.py` (Gruppe rechte) – Knöpfe «QR-Code zeigen» in den Einstellungen (Teil 587, Fehler bis 5.36.0): Push-Adresse und Adresse für Links bei jedem Aufruf da, auch we…
