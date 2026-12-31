@@ -68,3 +68,26 @@ haeuser-5 gehört zum Paket Himmel und kommt nach den Gebäuden. FERTIG von sim-
 - `haeuser_begehbar_test`: Die Figur blieb bei 5 Bildern pro Sekunde 2.52 m vor der Tür stehen, die Tür schliesst ab 2.6 m. Sie geht jetzt 60 cm weiter hinaus. So ist er auch im Ruhen grün.
 **Geändert nur an den zwei Tests,** keine Grenze gelockert, an den Häusern und an `main.gd` nichts. Gegenprobe: ohne die zwei Zeilen in `main.gd` bleibt der Scheinwerfer-Test rot.
 **Neuer Stand:** `wip-haeuser-einbau` 188170dd, darin `wip-sim-menue3` 1ac7a9cc und main mit MoveEye 5.47.0. Vorlauf 52879263034, danach FERTIG. Das Paket Himmel ist auf einem eigenen Zweig begonnen.
+
+## 14 · 31.12.2026, 04:04 · FERTIG: haeuser-1, schönere Gebäude, bereit für die Version nach Sim 3.155.0
+**Zweig:** `wip-haeuser-einbau` 188170dd (darin `wip-sim-menue3` 1ac7a9cc und main mit MoveEye 5.47.0). Vorlauf 52879263034 ganz grün.
+**Neu:** rund 20 Gebäudetypen aussen neu, auch die einfachen Häuser der echten Orte · Laden, Restaurant und Rezeption begehbar, mit Türen, Möbeln, Lampen und Leuten · Farbvarianten, Abendlicht, Schnee.
+**Einbau in fremden Dateien** (AN.md Nr. 4 und 8): `bib_objekte.gd`, `geo.gd`, `scenes.gd`, `main.gd` (Weisslicht, zwei Zeilen). Entfernt ist nichts, die alten Teile bleiben fürs Wärmebild und für die Prüfläufe.
+**Tests für Hindernisse, Höhen, Zufall, Türsensor:** `haeuser_test`, `haeuser_orte_test`, `haeuser_begehbar_test`, dazu `haeuser_scheinwerfer_test`.
+**Browser-Paket:** 16 von 16 erlaubten Dateien, index.pck 98.5 MB (+0.26 MB, erlaubt 104.86), gemessen vor dem Mischen mit sim-68. Das Paket ist damit voll, jede weitere Datei im Paket ginge nicht mehr.
+**Leichte Fassung, Rechenzeit je Bild neu / alt** (Software-Grafik, sonst lief nichts): Rezeption 495 / 430, Laden 510 / 380, Restaurant 745 / 665, Bungalows 585 / 565 ms. Der Laden ist rund ein Drittel teurer, weil jetzt zwei Leute darin sind.
+**Selbst entschieden, bitte ansehen:** Treppe vor dem Chalet rund 2 m (freigegeben) · Verandaboden der Bungalows 0.36 statt 0.495 m · Häuser mit kleinem Vordach oder Balkon · Restaurant mit Quergiebel und Stufen, Schild kleiner · Kirche mit Kreuz bis 32.2 m · Querträger der Seilbahn breiter · Heuluke der Scheune versetzt · leichte Fassung: Leute erst ab 10 m · Browser: höchstens die mittlere Stufe · hinein kann nur die eigene Figur, keine Besucher · Alphütte und Kapelle im Bergtal und die Häuser von swisstopo sind unverändert.
+**Bekannt:** Bei eingeschaltetem Weisslicht am Kopf fehlt einem grossen Gebäude in einem Zusatzbild in 3 von 4 Bildern der Grunddurchgang (einfarbig). Das war schon vorher so, die Hauptansicht betrifft es nie. Bei ausgeschaltetem Licht ist es behoben. Nur mit Software-Grafik gemessen.
+**Ungeprüft:** echte Grafikkarte, Pi, Handy, Bergdorf und Hofladen in der leichten Fassung, echter Ort mit Internet.
+**So testest du (3 Min., hält nichts auf):**
+1. Ferienpark öffnen, «Frei erkunden», zur Rezeption gehen: Die Tür geht auf, drinnen sind Leute.
+2. Dasselbe beim Laden und beim Restaurant Seeblick.
+3. Abend einstellen: Fenster und Lampen leuchten.
+4. Chalets und Kirche von aussen ansehen.
+**Neuerung:**
+- de: Die Häuser auf dem Campingplatz, im Dorf und an echten Orten sehen neu aus: Holz, Stein, Fenster mit Läden, Balkone, Licht am Abend. In Laden, Restaurant und Rezeption kannst du hineingehen, die Türen öffnen sich, drinnen sind Leute.
+- fr: Les bâtiments du camping, du village et des lieux réels ont un nouvel aspect : bois, pierre, fenêtres à volets, balcons, lumière le soir. Tu peux entrer dans le magasin, le restaurant et la réception, les portes s'ouvrent et il y a du monde à l'intérieur.
+- it: Gli edifici del campeggio, del villaggio e dei luoghi reali hanno un nuovo aspetto: legno, pietra, finestre con persiane, balconi, luce di sera. Puoi entrare nel negozio, nel ristorante e nella reception, le porte si aprono e dentro c'è gente.
+- rm: Ils edifizis dal campadi, dal vitg e dals lieus reals han in nov aspect: lain, crap, fanestras cun glindas, balcuns, glisch la saira. Ti pos entrar en la butia, en l'ustaria ed en la recepziun, las portas s'avran ed i ha glieud lien.
+- en: The buildings on the campsite, in the village and at real places have a new look: wood, stone, windows with shutters, balconies, light in the evening. You can walk into the shop, the restaurant and the reception, the doors open and there are people inside.
+Rumantsch ist nicht gegengelesen.
