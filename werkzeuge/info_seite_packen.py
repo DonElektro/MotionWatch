@@ -11,6 +11,8 @@ Beim Packen kommt dazu, was MoveEye an der Seite braucht (wie bisher von Hand):
   * die Nummern in der Fussnote von «Alle Funktionen» (const MWV): MoveEye aus APP_VERSION (Teil 010), Simulator aus
     simulator3d/scripts/main.gd. Auf dem Gerät setzt INFO_INJECT (620) zusätzlich window.MW_VER = {app: APP_VERSION} –
     die MoveEye-Nummer stimmt so immer, auch wenn die Seite länger nicht neu gepackt wird.
+Neue Funktionen in «Alle Funktionen» (ab 30.12.2026): nicht neu packen, sondern eine Zeile in quelle/639zzzzeb_funktionsliste.py –
+die gepackte Seite behält den Stand 4.44 (473 Funktionen), --aus zeigt sie ohne die Ergänzung.
 gzip ohne Zeitstempel (mtime 0): dieselbe Seite gibt Byte für Byte dasselbe Literal.
 """
 import base64, gzip, json, os, re, sys

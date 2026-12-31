@@ -3,7 +3,7 @@
 #@ Einstieg: SIMV_JS (Sim-Ansicht der Live-Seite in WEB_PAGE, nur im Simulator-Betrieb), _help_simv()
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/schliessen_alle_test.py, werkzeuge/sim_ansicht_test.py, simv_selftest
+#@ Tests: werkzeuge/schliessen_alle_test.py, werkzeuge/sim_ansicht_test.py, werkzeuge/sim_spielen_test.py, simv_selftest
 #@ Entscheide: Sim-Ansicht nur im Simulator-Betrieb, alles andere hinter «⋯ Mehr», nichts entfernt (Besitzer 02.11.2026, Paket «spielmodus»); mit Simulator öffnet immer die Sim-Ansicht, einfach und gross (Besitzer 30.12.2026, Nr. moveeye-7)
 # ----------------------------------------------------------------------------
 # Wunsch des Besitzers (02.11.2026, Paket «spielmodus»): am iPad war das Spielen «nicht spielbar», obwohl alles da ist -
@@ -32,13 +32,19 @@
 #   (SIMULATION, Name, rotes ⚠, Schutz), zweiter Stick für den Mover (nur wenn er ein ist), vier kleine und drei breite Knöpfe,
 #   «Einstellen» von unten, jede Funktion nur einmal (Sirene und «Klassisch» unter «Mehr», Geschichten unter «Spielen», Seite
 #   Simulator unter «Einstellen»). «Klassisch» wird nicht mehr gemerkt. Der Schutz wird hier nur angezeigt, nie geschaltet.
+# Teil B (moveeye-7, Punkte 9 bis 12): «Spielen» zeigt Spiele, Geschichten und Orte (/api/play). Wer hier startet, bekommt das Bild so gross es
+#   geht (Klasse «play»), ✕ führt zurück. Ein Controller am Browser (470) oder am Pi (639zzzzzzzzxr, /api/simplay) blendet die Sticks aus
+#   (Klasse «pad»). Beim Spielen fragt die Seite bis 25 Bilder pro Sekunde, aber nur, wenn der Simulator sie zeichnet (info.view.fps).
 # Die Geschichten (Maggie, Grossvater, Hospiz) laufen weiter im Simulator-Fenster: dort zeigt die Sim-Ansicht die Sticks
 # «gehen / umschauen» von selbst (470 simTouchPad, /api/play «playing»).
 # 3.57 (639zv): das kleine Kamerabild zeigt die gewählte Kamera-Ansicht (Weitwinkel: /cam_snap/<n>), «⋯ Mehr» hat «Ansicht».
 # Daten: /api/state (530 refresh → QSJ), /api/sim (gamewiz, ctl, pad, game, localplay), /snapshot.jpg. Kein neuer Begriff
 # auf dem Pi, keine neue Einstellung. Übersetzungen: unten (_HX_SIMV, alle 5 Sprachen).
 # ----------------------------------------------------------------------------
+# Programmtext in der Zusatz-ZIP (SIMV_PY, zd_exec; 31.12.2026, Platz in der Hauptdatei): gehört nicht zu Start, Schutz oder Alarm. Ohne ZIP
+#   fehlt nur diese Ansicht, die gewohnte Live-Seite (auch in der ZIP) ist dann ohnehin die Seite «Zusatzdaten fehlen».
 
+SIMV_PY = r'''
 SIMV_JS = r"""
 <style id="sv-css">
 #sv{--sk:clamp(92px,29.5vmin,150px);--sb:clamp(48px,14.2vmin,66px);--st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--su:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);
@@ -120,7 +126,7 @@ SIMV_JS = r"""
 #sv-mgrid .svb{width:auto}
 .sv-links{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
 .sv-links button{min-height:48px;text-align:left;padding:8px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);font-size:15px}
-#sv-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px}
+#sv-cards,.sv-cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px}
 .sv-card{display:flex;flex-direction:column;gap:6px;text-align:left;padding:10px;border-radius:16px;border:2px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);min-height:100px}
 .sv-card:active{border-color:var(--acc,#3b8cff)}
 .sv-card img{width:100%;aspect-ratio:16/9;border-radius:10px;display:block;background:#1a2230}
@@ -148,6 +154,13 @@ SIMV_JS = r"""
 #sv.land #sv-gb{position:absolute;width:auto;right:calc(16px + var(--sr));bottom:calc(26px + var(--su) + var(--sk));grid-template-columns:repeat(3,56px);gap:6px}#sv.land #sv-gb .svb{width:56px;height:50px}
 #sv.land #sv-gb .svb span{font-size:20px}
 #sv.land #sv-gtop{top:calc(44px + var(--st))}
+/* playing (Teil B): the picture as big as it goes, the buttons are gone; without a controller the sticks stay, with one they go too */
+#sv.play #sv-wide,#sv.play:not(.game) #sv-low,#sv.play #sv-pip,#sv.play.pad #sv-low{display:none!important}
+#sv.play:not(.land):not(.game) #sv-stage{flex:1 1 auto}#sv.play:not(.land):not(.game):not(.pad) #sv-img{object-position:50% 22%}#sv.play:not(.land):not(.game) .stp .stk{width:var(--sk);bottom:calc(56px + var(--su))}#sv.play:not(.land):not(.game) .stp .stk.l{left:24px}#sv.play:not(.land):not(.game) .stp .stk.r{right:24px}#sv.play.pad:not(.land) #sv-stage{margin:auto 0}
+#sv.pad .sv-st{display:none}
+.sv-h{margin:18px 0 8px;font-size:15px;font-weight:700}#sv .sv-sb>.sv-h:first-child{margin-top:4px}
+.sv-card .pc{font-size:12.5px;color:var(--mut,#a7b3c3)}.sv-card .ph{height:64px;display:flex;align-items:center;justify-content:center;font-size:34px;border-radius:10px;background:#1a2230}
+#sv .sv-card:disabled{opacity:.45}
 /* «Einstellen» */
 #sv-set{max-height:62%}#sv.land #sv-set{max-height:78%;max-width:520px}
 .sv-r{display:grid;grid-template-columns:122px minmax(0,1fr) auto;align-items:center;gap:6px 12px;min-height:46px;padding:5px 0;border-top:1px solid rgba(255,255,255,.09);font-size:15px}
@@ -163,8 +176,10 @@ body.sv-on #lv-side,body.sv-on #lv-tools,body.sv-on #lv-editbar,body.sv-on #lv-m
 #sv-back{margin:0 0 8px;width:100%;min-height:44px}
 </style>
 <script>
-(function () {
+(function sv0(n) {
   if (document.body.dataset.tab !== "live") return;
+  // the first visit of a device: the language comes from the Pi a moment later (510) - wait for it, else the fixed words stay English
+  if (n < 40 && typeof LANG !== "undefined" && (!LANG || (LANG !== "de" && LANG !== "en" && !window.LX))) { setTimeout(() => sv0(n + 1), 100); return; }
   try { const D = /*SIMVDE*/{}; for (const k in D) if (!(k in I18N.de)) I18N.de[k] = D[k]; } catch (e) {}
   const EN = /*SIMVEN*/{}, T = x => { const y = typeof t === "function" ? t(x) : x; return y === x && EN[x] ? EN[x] : y; };
   const E = (tag, cls, txt) => { const x = document.createElement(tag); if (cls) x.className = cls; if (txt != null) x.textContent = txt; return x; };
@@ -174,6 +189,10 @@ body.sv-on #lv-side,body.sv-on #lv-tools,body.sv-on #lv-editbar,body.sv-on #lv-m
   const LS = {get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }};
   const SV = {open: false, klass: false, swap: false, sticks: false, game: false, role: "runner", gi: null, poll: null, VP: null, VB: null, pipT: null};
   window.SIMV = SV;
+  // playing = a game round, a story or «walk around» after a start here; a controller = at this browser (470 SIMPAD) or at the Pi (639zzzzzzzzxr)
+  const playing = () => SV.game || ((!!SV.story || !!SV.free) && !SV.small);
+  const hasPad = () => !!SV.piPad || (typeof SIMPAD !== "undefined" && SIMPAD.on);
+  const simState = () => { const J = typeof QSJ !== "undefined" ? QSJ : null; return (J && J.state && J.state.sim) || {}; };
 
   // ---- the layer ----
   const R = E("div"); R.id = "sv"; R.hidden = true;
@@ -221,11 +240,11 @@ body.sv-on #lv-side,body.sv-on #lv-tools,body.sv-on #lv-editbar,body.sv-on #lv-m
   document.body.appendChild(R);
 
   // ---- the stream of the simulator window: the same functions as the window on the live page / page Simulator (470) ----
-  const flying = () => SV.sticks || !!SV.story;
+  const flying = () => SV.sticks || (!!SV.story && !SV.wait) || !!SV.free;      // wait: the simulator still asks something (game state, figure) - no stick over its buttons
   try {
-    SV.VP = simViewPoll(img, 10);
+    SV.VP = simViewPoll(img, () => playing() ? Math.max(10, Math.min(25, simState().view_fps || 10)) : 10);      // more than 10 only when the simulator draws more
     SV.VB = simViewBind(img, {ctl: () => true, active: () => SV.open && !SV.game && !SV.swap});
-    simTouchPad(stage, SV.VB, () => SV.open && !SV.game && !SV.swap && flying());
+    simTouchPad(stage, SV.VB, () => SV.open && !SV.game && !SV.swap && flying() && !hasPad());
   } catch (e) {}
   img.addEventListener("load", () => { wait.hidden = true; });
   const swap = on => { SV.swap = on; stage.classList.toggle("swap", on); R.classList.toggle("sv-swp", on); img.title = on ? pip.title : ""; pipTick(); };
@@ -264,7 +283,9 @@ body.sv-on #lv-side,body.sv-on #lv-tools,body.sv-on #lv-editbar,body.sv-on #lv-m
     prob.title = sw ? T("The simulator does not answer or sends no picture") : T("Problems found – tap to see them"); prob.setAttribute("aria-label", prob.title); prob.dataset.go = bad ? "health" : "sim";
     const m = s.mover || {}, g = SV.game ? null : m, rv = !!(g && g.avail && (g.hw || !g.test));       // like 538 rover(): a real mover, or the simulator has its mover on
     if (mst.hidden === rv) { mst.hidden = !rv; if (!rv && mst.rel) mst.rel(); }
-    R.classList.toggle("mov", rv); R.classList.toggle("fly", flying() && !SV.game && !SV.swap); R.classList.toggle("whole", !!SV.story); };
+    R.classList.toggle("mov", rv); R.classList.toggle("fly", flying() && !SV.game && !SV.swap); R.classList.toggle("whole", !!SV.story || !!SV.free);
+    const pl = playing(), hp = hasPad(); if (pl && SV.swap) swap(false); R.classList.toggle("play", pl); R.classList.toggle("pad", hp); if (hp && !pl) [stick, mst].forEach(x => x.rel && x.rel());
+    if (!SV.game) { bEnd.hidden = !pl; bEnd.textContent = "✕"; bEnd.title = T("Back to the normal view"); } else { bEnd.textContent = "× " + T("Quit"); bEnd.title = ""; } bEnd.setAttribute("aria-label", bEnd.title || T("Quit")); };
   prob.onclick = () => { if (prob.dataset.go === "health") location.href = "/settings?health=1"; else location.href = "/sim"; };
 
   // ---- the two sticks: head (/api/stick like the joystick of the live page) and mover (/api/mover like its mover stick), ~10 × per second ----
@@ -363,17 +384,53 @@ body.sv-on #lv-side,body.sv-on #lv-tools,body.sv-on #lv-editbar,body.sv-on #lv-m
     let r = await wiz({op: "get"});
     for (let i = 0; i < 3 && r && r.ok !== false && !(r.quick || []).length && !r.shown && r.step > 0; i++) r = await wiz({op: "back"});   // the wizard at step 0 (hidden: nobody sees it)
     pB.textContent = "";
-    const st = E("button", "sv-all", "📖 " + T("Stories and places")); st.type = "button"; st.style.margin = "0 0 12px"; st.onclick = () => { location.href = "/play"; }; pB.appendChild(st);
+    const pa = E("div"); pa.id = "sv-play-area";
     if (!r || r.ok === false) { pB.append(E("div", "mut", "⚠ " + ((r && r.error) || T("simulator not reachable")))); return; }
-    if (!(r.quick || []).length) { pB.append(E("div", "mut", T("The game wizard is open at the simulator PC. «⚙ Customise» shows it here."))); return; }
-    pB.append(E("div", "mut", T("One tap: everything is set (3 minutes, good rules) and you play here with the buttons. «⚙ Customise» for your own rules.")));
+    storiesBuild(pa);
+    if (!(r.quick || []).length) { pB.append(E("div", "mut", T("The game wizard is open at the simulator PC. «⚙ Customise» shows it here.")), pa); return; }
+    pB.append(E("div", "sv-h", "🎮 " + T("Games")), E("div", "mut", T("One tap: everything is set (3 minutes, good rules) and you play here with the buttons. «⚙ Customise» for your own rules.")));
     const g = E("div"); g.id = "sv-cards";
     r.quick.forEach(q => { const c = E("button", "sv-card" + (q.scene ? " scene" : "")); c.type = "button";
       if (q.pic) { const im = E("img"); im.alt = ""; im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(q.pic); c.appendChild(im); }
       c.append(E("b", "", (q.icon ? q.icon + " " : "") + q.title), E("small", "", q.text || ""), E("span", "go", "▶ " + T("Let’s play")));
       c.onclick = () => play(q.v, c); g.appendChild(c); });
-    pB.appendChild(g);
+    pB.append(g, pa);
   }
+  // the stories and the places of the simulator (/api/play, the same answer as the page «Simulator-Spiele»): one tap starts them here
+  async function storiesBuild(pa) {
+    const j = await fetch("/api/play", {cache: "no-store"}).then(x => x.ok ? x.json() : null).catch(() => null);
+    pa.textContent = ""; if (!j) return; const off = !!j.offline;
+    const group = (tx, L, f) => { if (!L.length) return; const g = E("div"); g.className = "sv-cg"; L.forEach(x => g.appendChild(f(x))); pa.append(E("div", "sv-h", tx), g); };
+    const go = async (b, q, story) => { b.disabled = true; const r = await P("/api/play", q); b.disabled = false;
+      if (!r || r.ok === false) { say("⚠ " + ((r && r.error) || T("simulator not reachable"))); return; }
+      if (q.what === "unlock") { storiesBuild(pa); return; }
+      startPlay(story); };
+    group("📖 " + T("Stories"), j.stories || [], x => { const c = E("button", "sv-card"); c.type = "button"; c.dataset.story = x.id; c.disabled = off || !!x.soon;
+      if (!off && !x.locked && !x.soon && x.pic) { const im = E("img"); im.alt = ""; im.src = "/sim/story_pic/" + encodeURIComponent(x.id) + ".jpg?p=" + (x.pct || 0); im.style.objectFit = "cover"; c.appendChild(im); } else c.appendChild(E("span", "ph", x.locked || x.soon ? "🔒" : "📖"));
+      c.append(E("b", "", x.title || ""), E("small", "", x.short || ""));
+      if (x.started || x.done) c.append(E("span", "pc", (x.done ? "✓ " : "") + (x.pct || 0) + " %" + (x.where && !x.done ? " · " + x.where : "")));
+      c.append(E("span", "go", x.soon ? T("Coming soon") : x.locked ? "🔒 " + T("Unlock") : "▶ " + T(x.started && !x.done ? "Continue playing" : "Let’s play")));
+      c.onclick = () => { if (SV.story && SV.small && x.last) { SV.small = false; only(null); paintBig(); return; } go(c, {action: "story", id: x.id, what: x.locked ? "unlock" : x.id === "grossvater" && x.done ? "neu" : "weiter"}, true); };
+      return c; });
+    group("🧭 " + T("Discover"), (j.chapters || []).filter(x => x.state !== "soon"), x => { const c = E("button", "sv-card"), lock = x.state === "locked"; c.type = "button"; c.dataset.place = x.id; c.disabled = off || lock;
+      c.append(E("b", "", (lock ? "🔒 " : x.state === "done" ? "✓ " : "") + (x.name || "")), E("small", "", x.short || "")); if (x.total > 0) c.append(E("span", "pc", x.found + " / " + x.total));
+      c.append(E("span", "go", "▶ " + T(x.current ? "Keep discovering" : "Travel there"))); c.onclick = () => go(c, {action: "start", id: x.id}, false); return c; });
+    const all = E("button", "sv-all", T("Everything about the simulator games") + " ›"); all.type = "button"; all.onclick = () => { location.href = "/play"; }; pa.appendChild(all);
+  }
+  // a story / a place / the parcours starts: the picture gets as big as it goes (full screen only with a controller: there a swipe would close it)
+  function startPlay(story) {
+    SV.small = false; SV.free = !story; if (story) { SV.story = true; SV.wait = true; } only(null); full(true); paintBig(); sayMode(); try { scrollTo(0, 0); } catch (e) {}
+  }
+  function full(on) { const d = document, el = d.documentElement; try {
+    if (on && hasPad() && !(d.fullscreenElement || d.webkitFullscreenElement)) { const f = el.requestFullscreen || el.webkitRequestFullscreen; if (f) { SV.fs = true; const p = f.call(el); if (p && p.catch) p.catch(() => {}); } }
+    else if (!on && SV.fs) { SV.fs = false; if (d.fullscreenElement || d.webkitFullscreenElement) { const p = (d.exitFullscreen || d.webkitExitFullscreen).call(d); if (p && p.catch) p.catch(() => {}); } } } catch (e) {} }
+  // tell the Pi what this view shows: while playing its own controller goes to the simulator (639zzzzzzzzxr); it answers whether it has one
+  let modeB = false;
+  async function sayMode() { if (modeB) return; modeB = true;
+    const r = await P("/api/simplay", {m: SV.open && !document.hidden ? (playing() ? "play" : "view") : ""}); modeB = false;
+    const pi = !!(r && r.ok && r.pi); if (pi !== !!SV.piPad) { SV.piPad = pi; paintBig(); } }
+  setInterval(() => { if (SV.open && !document.hidden) sayMode(); }, 1500);
+  addEventListener("pagehide", () => { try { navigator.sendBeacon("/api/simplay", new Blob(['{"m":""}'], {type: "application/json"})); } catch (e) {} });
   bPlay.onclick = () => { if (!pS.hidden) { pS.hidden = true; return; } pickOpen(); };
   bAdj.onclick = () => { location.href = "/sim#gw"; };
   async function play(v, card) {
@@ -382,11 +439,11 @@ body.sv-on #lv-side,body.sv-on #lv-tools,body.sv-on #lv-editbar,body.sv-on #lv-m
       const r = await wiz({op: "quick", value: v});
       if (!r || r.ok === false) { say("⚠ " + ((r && r.error) || T("simulator not reachable"))); return; }
       pS.hidden = true;
-      if (v === "abenteuer" || v === "escape_quick") { SV.sticks = true; say("▶ " + T("It starts in the simulator window – walk with the sticks.")); return; }   // a story / the parcours: in the window
+      if (v === "abenteuer" || v === "escape_quick") { startPlay(false); if (!hasPad()) say("▶ " + T("It starts in the simulator window – walk with the sticks.")); return; }   // a story / the parcours: in the window
       const l = await P("/api/sim", {action: "ctl", ctl: "press", id: "game_local", lang: LANG});              // «Hier am PC mitspielen» (localplay.gd)
       if (!l || l.ok === false) { say("⚠ " + ((l && l.error) || T("not possible"))); return; }
       await wiz({op: "next"});                                                                              // step 4: the round starts
-      gameOn(true); say("▶ " + T("The round starts"));
+      full(true); gameOn(true); say("▶ " + T("The round starts"));
     } finally { if (card) card.disabled = false; }
   }
 
@@ -421,12 +478,15 @@ body.sv-on #lv-side,body.sv-on #lv-tools,body.sv-on #lv-editbar,body.sv-on #lv-m
     gsL.querySelector("b").textContent = T(SV.role === "guard" ? "aim finely" : "walk"); gsR.querySelector("b").textContent = T(SV.role === "guard" ? "turn the camera" : "look around"); }
   const bEnd = E("button", "svt", "× " + T("Quit")); bEnd.type = "button"; bEnd.id = "sv-quit";
   const bAdj2 = E("button", "svt", "⚙"); bAdj2.type = "button"; bAdj2.title = T("Customise"); bAdj2.onclick = () => { location.href = "/sim#gw"; };
-  bEnd.onclick = async () => { bEnd.disabled = true; await P("/api/sim", {action: "localplay", do: "stop", lang: LANG}); bEnd.disabled = false; gameOn(false); };
+  bEnd.onclick = async () => { full(false);
+    if (!SV.game) { SV.free = false; if (SV.wait) { SV.wait = SV.story = false; } SV.small = !!SV.story; paintBig(); sayMode(); return; }      // a story goes on in the simulator, only the big picture ends («Spielen» leads back)
+    bEnd.disabled = true; await P("/api/sim", {action: "localplay", do: "stop", lang: LANG}); bEnd.disabled = false; gameOn(false); };
   function gameOn(on) {
     SV.game = on; R.classList.toggle("game", on); gctl.hidden = !on; ctl.hidden = on; gtop.hidden = !on; bEnd.hidden = !on; bAdj2.hidden = !on;
     wide.hidden = on; pip.hidden = on; if (on) { swap(false); only(null); }
     if (!on) { gcard.hidden = true; PAD.ax = [0, 0, 0, 0]; PAD.bt.fill(0); } else gbBuild();
-    clearTimeout(SV.poll); if (on) gamePoll();
+    clearTimeout(SV.poll); if (on) gamePoll(); else full(false);
+    paintBig(); sayMode();
   }
   top.append(bAdj2, bEnd); bEnd.hidden = bAdj2.hidden = true;
   const mmss = n => Math.floor(n / 60) + ":" + ("0" + (n % 60)).slice(-2);
@@ -488,7 +548,7 @@ body.sv-on #lv-side,body.sv-on #lv-tools,body.sv-on #lv-editbar,body.sv-on #lv-m
       const lv = document.getElementById("video"); if (lv) { if (want) lv.dataset.hold = "1"; else delete lv.dataset.hold; }   // 3.55.2: the live stream below is covered: closed (keepStream 510)
       if (want) { try { scrollTo(0, 0); } catch (e) {} wait.hidden = false; if (SV.VP) SV.VP.start(); pipTick(); land();
         const l = await P("/api/sim", {action: "localplay", do: "get", lang: LANG}); if (l && l.active && !SV.game) gameOn(true); }   // a game of this device after a reload
-      else { if (SV.VP) SV.VP.stop(); img.removeAttribute("src"); only(null); swap(false); if (SV.game) gameOn(false); }
+      else { if (SV.VP) SV.VP.stop(); img.removeAttribute("src"); only(null); swap(false); if (SV.game) gameOn(false); SV.free = false; full(false); sayMode(); }
     }
     if (want) { land();
       stage.classList.toggle("stale", now - (SV.okT || 0) > 8000); if (stage.classList.contains("stale")) { wait.hidden = false; wait.textContent = T("The simulator does not answer or sends no picture"); } else if (img.naturalWidth) wait.hidden = true;
@@ -496,15 +556,17 @@ body.sv-on #lv-side,body.sv-on #lv-tools,body.sv-on #lv-editbar,body.sv-on #lv-m
   }
   // a story playing (Maggie, Grossvater): the sticks «gehen / umschauen» come by themselves (470 simTouchPad)
   setInterval(async () => { if (!SV.open || SV.game || document.hidden) return; const j = await fetch("/api/play", {cache: "no-store"}).then(x => x.ok ? x.json() : null).catch(() => null);
-    SV.story = !!(j && !j.offline && j.playing); }, 4000);
+    if (!j || j.offline) return;      // no answer (the simulator builds a scene): nothing is over yet
+    const on = !!j.playing; if (on) { SV.wait = false; SV.off = 0; } else if (SV.story && !SV.wait && !SV.off) { SV.off = 1; return; } else if (SV.story && SV.wait) return;      // started here, the simulator first asks for the game state or builds the scene: stay big until it runs or ✕
+    if (SV.story && !on) { SV.small = false; full(false); } SV.story = on; SV.off = 0; }, 4000);
   function backBtn(show) {                         // on the usual live screen: the way back (card «Simulator-Steuerung»)
     let b = document.getElementById("sv-back"); const w = document.getElementById("lv-simw");
     if (!b && w && show) { b = E("button", "", "📱 " + T("Sim view") + " · 🎮 " + T("Let’s play")); b.type = "button"; b.id = "sv-back"; b.onclick = () => klass(false); w.insertBefore(b, w.firstChild); }
     if (b) b.hidden = !show;
   }
-  document.addEventListener("visibilitychange", () => { if (!SV.open) return; if (document.hidden) { if (SV.VP) SV.VP.stop(); } else { if (SV.VP) SV.VP.start(); pipTick(); } });
+  document.addEventListener("visibilitychange", () => { if (!SV.open) return; if (document.hidden) { if (SV.VP) SV.VP.stop(); modeB = false; sayMode(); } else { if (SV.VP) SV.VP.start(); pipTick(); } });
   setInterval(tick, 1000); setTimeout(tick, 600);
-})();
+})(0);
 </script>
 """
 
@@ -579,6 +641,16 @@ _HX_SIMV = {
     'Classic live screen (everything)': ('Klassische Live-Seite (alles)', 'Écran live classique (tout)', 'Schermata live classica (tutto)', 'Visur live classic (tut)'),
     'Sticks fly / look around': ('Sticks fliegen / umschauen', 'Sticks voler / regarder autour', 'Stick volare / guardarsi intorno', 'Sticks sgular / guardar enturn'),
     'Controller view': ('Controller-Ansicht', 'Vue manette', 'Vista controller', 'Vista dal controller'),
+    'Games': ('Spiele', 'Jeux', 'Giochi', 'Gieus'),
+    'Back to the normal view': ('Zurück zur normalen Ansicht', 'Retour à la vue normale', 'Torna alla vista normale', 'Enavos a la vista normala'),
+    'Everything about the simulator games': ('Alles zu den Simulator-Spielen', 'Tout sur les jeux du simulateur', 'Tutto sui giochi del simulatore', 'Tut davart ils gieus dal simulatur'),
+    'Stories': ('Geschichten', 'Histoires', 'Storie', 'Istorgias'),
+    'Discover': ('Entdecken', 'Découvrir', 'Scoprire', 'Scuvrir'),
+    'Unlock': ('Entsperren', 'Déverrouiller', 'Sblocca', 'Deblocar'),
+    'Coming soon': ('Kommt bald', 'Bientôt', 'Presto', 'Vegn prest'),
+    'Continue playing': ('Weiterspielen', 'Continuer', 'Continua', 'Cuntinuar a giugar'),
+    'Travel there': ('Hinreisen', 'Y aller', 'Andarci', 'Ir là'),
+    'Keep discovering': ('Weiter entdecken', 'Continuer à découvrir', 'Continua a scoprire', 'Cuntinuar a scuvrir'),
     'Stories and places': ('Geschichten und Orte', 'Histoires et lieux', 'Storie e luoghi', 'Istorgias e lieus'),
     'Protection': ('Schutz', 'Protection', 'Protezione', 'Protecziun'),
     'Settings': ('Einstellungen', 'Réglages', 'Impostazioni', 'Parameters'),
@@ -683,6 +755,8 @@ _HELP_SIMV = {
            '<li><b>🎮 Spielen:</b> Spiel antippen – alles ist eingestellt, die Runde startet, du spielst mit den Knöpfen im Browser '
            '(Stick links gehen, rechts umschauen, Ducken, Kriechen, Stein, Lampe, Rennen; als Wächter Auslöser, «Erwischt!», Licht, Scan, Sirene, Zoom). '
            '<b>⚙ Anpassen</b> öffnet den ganzen Spiel-Assistenten, <b>× Beenden</b> verlässt das Spiel.</li>'
+           '<li><b>Geschichten und Orte</b> stehen in derselben Auswahl. Beim Start wird das Bild gross, ✕ führt zurück zur normalen Ansicht, die Geschichte läuft weiter.</li>'
+           '<li><b>Game-Controller:</b> am Handy / Tablet gekoppelt oder direkt am Pi. Ist einer da, verschwinden die Sticks. Beim Spielen gilt die Belegung des Simulators (Start = Pause), sonst steuert er Kopf und Mover. Den Schutz schaltet er nie.</li>'
            '</ul></section>\n'),
     "en": ('<section id="simview" data-icon="🎮"><h2>Sim view and playing (phone / tablet)</h2><ul>'
            '<li><b>Only in simulator operation:</b> while the simulation is on and connected, the live page shows the calm «Sim view»: '
@@ -697,6 +771,8 @@ _HELP_SIMV = {
            '<li><b>🎮 Play:</b> tap a game – everything is set, the round starts and you play with the buttons in the browser '
            '(left stick walk, right look around, crouch, crawl, stone, lamp, run; as the guard shutter, «Caught!», light, scan, siren, zoom). '
            '<b>⚙ Customise</b> opens the whole game wizard, <b>× Quit</b> leaves the game.</li>'
+           '<li><b>Stories and places</b> are in the same choice. When one starts the picture gets big, ✕ leads back to the normal view, the story goes on.</li>'
+           '<li><b>Game controller:</b> paired with the phone / tablet or directly with the Pi. While one is there the sticks disappear. While playing the mapping of the simulator counts (Start = pause), otherwise it steers head and mover. It never switches the protection.</li>'
            '</ul></section>\n'),
     "fr": ('<section id="simview" data-icon="🎮"><h2>Vue simulateur et jeux (portable / tablette)</h2><ul>'
            '<li><b>Seulement avec le simulateur :</b> quand la simulation est active et connectée, la page live montre la «Vue simulateur» : '
@@ -710,6 +786,8 @@ _HELP_SIMV = {
            'jusqu’à ce que tu la quittes ; là, «📱 Vue simulateur» (carte Commande du simulateur) y ramène.</li>'
            '<li><b>🎮 Jouer :</b> toucher un jeu – tout est réglé, la manche commence et tu joues avec les boutons du navigateur. '
            '<b>⚙ Personnaliser</b> ouvre tout l’assistant de jeu, <b>× Quitter</b> quitte le jeu.</li>'
+           '<li><b>Histoires et lieux</b> sont dans le même choix. Au départ, l’image devient grande, ✕ ramène à la vue normale, l’histoire continue.</li>'
+           '<li><b>Manette de jeu :</b> couplée au portable / à la tablette ou directement au Pi. Quand il y en a une, les sticks disparaissent. En jeu, la configuration du simulateur s’applique (Start = pause), sinon elle commande la tête et le Mover. Elle ne change jamais la protection.</li>'
            '</ul></section>\n'),
     "it": ('<section id="simview" data-icon="🎮"><h2>Vista simulatore e giochi (telefono / tablet)</h2><ul>'
            '<li><b>Solo con il simulatore:</b> quando la simulazione è attiva e collegata, la pagina live mostra la «Vista simulatore»: '
@@ -723,6 +801,8 @@ _HELP_SIMV = {
            'finché non la lasci; lì «📱 Vista simulatore» (scheda Comando del simulatore) riporta indietro.</li>'
            '<li><b>🎮 Gioca:</b> tocca un gioco – è tutto impostato, il round parte e giochi con i pulsanti nel browser. '
            '<b>⚙ Personalizza</b> apre tutto l’assistente di gioco, <b>× Esci</b> lascia il gioco.</li>'
+           '<li><b>Storie e luoghi</b> sono nella stessa scelta. All’avvio l’immagine diventa grande, ✕ riporta alla vista normale, la storia continua.</li>'
+           '<li><b>Controller di gioco:</b> accoppiato al telefono / tablet o direttamente al Pi. Quando c’è, gli stick spariscono. Nel gioco vale la configurazione del simulatore (Start = pausa), altrimenti comanda testa e Mover. Non cambia mai la protezione.</li>'
            '</ul></section>\n'),
     "rm": ('<section id="simview" data-icon="🎮"><h2>Vista dal simulatur e giugar (telefonin / tablet)</h2><ul>'
            '<li><b>Mo cun il simulatur:</b> sch’la simulaziun è activa e colliada, mussa la pagina live la «Vista dal simulatur»: '
@@ -736,6 +816,8 @@ _HELP_SIMV = {
            'fin che ti la bandunas; là maina «📱 Vista dal simulatur» (carta Commond dal simulatur) enavos.</li>'
            '<li><b>🎮 Giugar:</b> tutgar in gieu – tut è endrizzà, la runda cumenza e ti giogas cun ils buttuns en il navigatur. '
            '<b>⚙ Adattar</b> avra l’entir assistent da gieu, <b>× Terminar</b> banduna il gieu.</li>'
+           '<li><b>Istorgias e lieus</b> èn en la medema tscherna. Cun cumenzar vegn il maletg grond, ✕ maina enavos a la vista normala, l’istorgia va vinavant.</li>'
+           '<li><b>Controller da gieu:</b> collià cun il telefonin / tablet u directamain cun il Pi. Sch’i dat in, svaneschan ils sticks. En il gieu vala la configuraziun dal simulatur (Start = pausa), uschiglio commonda el chau e Mover. El na mida mai la protecziun.</li>'
            '</ul></section>\n'),
 }
 
@@ -756,3 +838,5 @@ for _L in ("fr", "it", "rm"):
 
 
 SELFTEST_EXTRA.append(("Sim view: live screen in simulator operation, one-tap games, touch pad (639zt)", simv_selftest))
+'''
+zd_exec(SIMV_PY and "\n" * 46 + SIMV_PY, "639zt_sim_ansicht.py")   # same line numbers as this file

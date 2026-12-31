@@ -1323,7 +1323,7 @@ class WebStream:
             if not CFG["sim_on"]:
                 return Response("simulation off", 404)
             q_ = []                                          # 2.95.81: size (width × pixel density), quality, WebP from the page
-            for k_ in ("w", "q"):
+            for k_ in ("w", "q", "fps"):                     # fps: how often the page asks (up to 25 while playing, moveeye-7)
                 v_ = str(request.args.get(k_) or "")
                 if v_.isdigit():
                     q_.append(f"{k_}={int(v_)}")

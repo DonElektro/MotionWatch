@@ -397,7 +397,8 @@ const SIMQ = [{n: "low", f: 0.5, q: 55}, {n: "mid", f: 0.75, q: 70}, {n: "high",
 let SIM_WEBP = false;
 (() => { const i = new Image(); i.onload = () => { SIM_WEBP = i.width === 1; }; i.src = "data:image/webp;base64,UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA"; })();
 function simQMode() { try { return localStorage.getItem("mw-simq") || "auto"; } catch (e) { return "auto"; } }
-function simViewPoll(VI, fps) {
+function simViewPoll(VI, fps) {                    // fps: a number or a function (moveeye-7: up to 25 while playing)
+  const want = () => (typeof fps === "function" ? fps() : fps) || 8;
   let on = false, gen = 0, url = "", lvl = 2, slow = 0, fast = 0, ema = 0, fails = 0;
   const info = {w: 0, q: 0, fmt: "", kb: 0, lvl: 2, mode: "auto"};
   const params = () => {
@@ -410,7 +411,7 @@ function simViewPoll(VI, fps) {
     info.w = w; info.q = L.q; info.fmt = SIM_WEBP ? "webp" : "jpg"; info.lvl = lvl;
     const fs = !!(document.fullscreenElement || document.webkitFullscreenElement || VI.closest(".fs"));
     const clean = fs && (typeof PVPAD === "undefined" || !PVPAD);      // 2.95.92: full screen: the simulator hides its rover stick
-    return "w=" + w + "&q=" + L.q + "&fmt=" + info.fmt + (clean ? "&clean=1" : "") + (VI.closest("[data-bare]") ? "&bare=1" : "") + (VI.closest("[data-dock]") ? "&dock=1" : "");   // 538: without the buttons of the window; /sim: only the 3D view + dock
+    return "w=" + w + "&q=" + L.q + "&fps=" + want() + "&fmt=" + info.fmt + (clean ? "&clean=1" : "") + (VI.closest("[data-bare]") ? "&bare=1" : "") + (VI.closest("[data-dock]") ? "&dock=1" : "");   // 538: without the buttons of the window; /sim: only the 3D view + dock
   };
   const step = async (g) => {
     if (!on || g !== gen) return;
@@ -421,7 +422,7 @@ function simViewPoll(VI, fps) {
       const r = await fetch("/sim/view.jpg?" + params() + "&r=" + t0, {cache: "no-store", signal: ac ? ac.signal : undefined});
       if (r.ok) { const b = await r.blob(); if (on && g === gen && b.size > 0) { const u = URL.createObjectURL(b); const old = url; url = u; VI.src = u;
         if (old) setTimeout(() => URL.revokeObjectURL(old), 1000); info.kb = Math.round(b.size / 1024); }
-        const target = 1000 / (fps || 8), dt = Date.now() - t0;
+        const target = 1000 / want(), dt = Date.now() - t0;
         ema = ema ? ema * 0.7 + dt * 0.3 : dt;
         if (info.mode === "auto") {                    // too slow -> smaller / softer, fast for a while -> sharper
           if (ema > target * 2.5) { slow++; fast = 0; if (slow >= 4 && lvl > 0) { lvl--; slow = 0; ema = 0; } }

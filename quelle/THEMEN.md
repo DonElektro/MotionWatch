@@ -9,11 +9,11 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | Thema | Teile | Tests im CI |
 |---|---:|---:|
 | Kern (jede Änderung = alle Tests) | 34 | alle |
-| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 405 | 19 |
-| [web](#thema-web) – Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen | 141 | 77 |
+| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 406 | 19 |
+| [web](#thema-web) – Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen | 141 | 78 |
 | [fenster](#thema-fenster) – Pi-Fenster (Tkinter): jeder Test, der das Fenster (auch mit Ersatz-tkinter) prüft | 22 | 34 |
 | [erkennung](#thema-erkennung) – Kamera, Live-Bild, Erkennung, Wärmebild, Zonen | 85 | 34 |
-| [hardware](#thema-hardware) – Akku, Servos, Licht, LEDs, Netz, Transport | 49 | 32 |
+| [hardware](#thema-hardware) – Akku, Servos, Licht, LEDs, Netz, Transport | 49 | 33 |
 | [push](#thema-push) – Meldungen / Push | 17 | 14 |
 | [medien](#thema-medien) – Aufnahmen, Zeitraffer, Radio, Ton, Stimme | 23 | 18 |
 | [wandern](#thema-wandern) – Wandern / Tour, GoPro, Zusatzkameras | 6 | 5 |
@@ -26,10 +26,10 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | [pi-claude](#thema-pi-claude) – Pi-Claude, Entwickler-Kopie, Testversion | 8 | 7 |
 | [gehaeuse](#thema-gehaeuse) – Gehäuse, Werkstatt «Bauen», Bausatz | 14 | 12 |
 | [update](#thema-update) – Update, Versionen, Start, Simulator-Pakete | 8 | 9 |
-| [simulator](#thema-simulator) – Simulator (Godot-Tests ausser Bewegung, laufender Simulator, Simulator intern) | 40 | 19 |
+| [simulator](#thema-simulator) – Simulator (Godot-Tests ausser Bewegung, laufender Simulator, Simulator intern) | 41 | 20 |
 | [spiele](#thema-spiele) – Spielesammlung (games/) | 18 | 11 |
 | [pidienst](#thema-pidienst) – echtes systemd (Job «Pi-Dienst») | 5 | 2 |
-| Ohne sichere Zuordnung (= alle Tests) | 37 | alle |
+| Ohne sichere Zuordnung (= alle Tests) | 38 | alle |
 
 ## Kern
 
@@ -74,7 +74,7 @@ Von sehr vielen Teilen gebraucht oder Rahmen des Programms: eine Änderung läss
 
 läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken)
 
-Alle 405 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
+Alle 406 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
 
 - `000_kopf_aenderungen.py` – Kopf: Beschreibung und die Liste aller Änderungen (neueste oben). · Einstieg: Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 
@@ -327,6 +327,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema web):
 - `werkzeuge/ui_bausteine_test.py` (Gruppe daten-3) – Bausteine der Unterseiten (Teil 639zzzzzzzzzzzzzva, Besitzer 23.12.2026): Musterseite in Klassisch / Apple, hell / dunkel, Nacht rot, 320 /…
 - `werkzeuge/led_punkte_test.py` (Gruppe kern-6) – LED-Farbpunkte (Teil 639zzzzzzzzzzzzzw, Besitzer 21.12.2026): 21 Farbauswahlen mit Punkt + Blinkmuster, «aus» = Ring; Leiste kompakt (🎓 ohn…
 - `werkzeuge/sim_ansicht_test.py` (Gruppe kern-6) – Sim-Ansicht der Live-Seite, einfach und gross (Teil 639zt, Besitzer 30.12.2026, moveeye-7): laufendes MoveEye + nachgebauter Simulator, Han…
+- `werkzeuge/sim_spielen_test.py` (Gruppe kern-6) – Spielen in der Sim-Ansicht mit dem Controller (Teile 639zt, 639zzzzzzzzxr, Besitzer 30.12.2026, moveeye-7 Teil B): laufendes MoveEye + nach…
 
 ## Thema fenster
 
@@ -613,6 +614,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema hardware):
 - `werkzeuge/kamera_assistent_test.py` (Gruppe live-3) – «🎥 Kamera-Assistent» (Teil 639zzzzzzzzzzzzzi) mit künstlicher Welt (MW_KASSIST_TEST): Kopf richtungsrichtig, geglättet, Tempo-Grenze, Totzo…
 - `werkzeuge/folge_mir_sim_test.py` (Gruppe simlive) – 🎒 Folge mir im Bergtal gegen den laufenden Simulator (FmKern + fm_tracks aus $MW, mover_folge.gd): die Figur geht einen Weg mit zwei Kurven…
 - `werkzeuge/led_punkte_test.py` (Gruppe kern-6) – LED-Farbpunkte (Teil 639zzzzzzzzzzzzzw, Besitzer 21.12.2026): 21 Farbauswahlen mit Punkt + Blinkmuster, «aus» = Ring; Leiste kompakt (🎓 ohn…
+- `werkzeuge/sim_spielen_test.py` (Gruppe kern-6) – Spielen in der Sim-Ansicht mit dem Controller (Teile 639zt, 639zzzzzzzzxr, Besitzer 30.12.2026, moveeye-7 Teil B): laufendes MoveEye + nach…
 
 ## Thema push
 
@@ -1103,7 +1105,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema update):
 
 Simulator (Godot-Tests ausser Bewegung, laufender Simulator, Simulator intern)
 
-Teile (40):
+Teile (41):
 
 - `139_makeover_simzentrale.py` – Makeover – Simulator-Zentrale, Startseiten-Kachel, Kachel-Steuerung fürs Handy. · Einstieg: sim_hub(), sim_hub_do(), simhub_head()
 - `146_echt_abgleich.py` – Echt-Abgleich für den Simulator (2.98.6) – das Aussehen der echten Bilder messen und dem Simulator schicken. · Einstieg: real_look(), real_look_stats(), real_look_build()
@@ -1143,6 +1145,7 @@ Teile (40):
 - `639zv_drei_ansichten.py` – «Drei Kamera-Ansichten» – Knopf «Ansicht» schaltet das Hauptbild 🎯 Kopf → 🌡 Wärmebild → 🔭 Weitwinkel (lang drücken = Auswahl), kleines Übersichtsbild… · Einstieg: view3_info(), view3_frame() (Rahmen im Weitwinkelbild), view3_wide_cam(), VIEW3_JS, VIEW3_ORDER, _v3_tk_update_video()…
 - `639zx_sim_intern.py` – «Simulator intern» – MoveEye Sim abgespeckt direkt auf dem Raspberry Pi 5 (arm64): holen und prüfen wie ein Update, auspacken, starten, mit localhost… · Einstieg: simpi_start(), simpi_stop(), simpi_install(), simpi_state(), simpi_routes() / _639zx_routes() (/api/simintern; in ROUTE…
 - `639zzzzq_sim_push_ruhe.py` – Simulator verbunden / getrennt ist kein Ereignis – keine Push «Stromausfall» / «Strom wieder da», 60 s Ruhe für Gerätemeldungen, Schalter «Während de… · Einstieg: simq_connected(), simq_quiet(), simq_hold()
+- `639zzzzzzzzxr_sim_spielen.py` – Spielen am Simulator mit dem Game-Controller am Pi – solange die Sim-Ansicht ein Spiel oder eine Geschichte zeigt, gehen alle Eingaben roh an den Sim… · Einstieg: _639zzzzzzzzxr_routes() (ROUTE_HOOKS: /api/simplay), _ra_639zzzzzzzzxr_simplay() (ROLE_HOOKS: wie /api/sim), simplay_sa…
 - `639zzzzzzzzzzzzzh_sim_wahl.py` – Simulator «von Hand gewählt» bleibt gewählt, «Freigeben» (Besitzer 20.12.2026); Pop-up «Simulator wählen», · Einstieg: sim_pick_use() / sim_pick_way() (550 «use», Fenster, Freigeben), sim_pick_set(), sim_pick_active(), sim_chosen() (180 _…
 - `639zzzzzzzzzzzzzx_spielen_sim.py` – Seite «Spielen» aufgeräumt (Besitzer 21.12.2026, Variante A) – auf /play stehen nur noch zwei · Einstieg: _639zzzzzzzzzzzzzx_routes() (ROUTE_HOOKS, /play/sim), PLAY_PAGE (Kachel + Ansicht), sps_selftest; Programmtext in der Z…
 
@@ -1167,6 +1170,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema simulator):
 - `werkzeuge/folge_mir_sim_test.py` (Gruppe simlive) – 🎒 Folge mir im Bergtal gegen den laufenden Simulator (FmKern + fm_tracks aus $MW, mover_folge.gd): die Figur geht einen Weg mit zwei Kurven…
 - `werkzeuge/sim_linien_test.py` (Gruppe kern-6) – Zwei Simulator-Linien (Teile 180 / 639zzzzzzzzzzzzzh, Besitzer 22.12.2026): laufendes MoveEye + zwei nachgebaute Simulatoren über echte Soc…
 - `werkzeuge/sim_ansicht_test.py` (Gruppe kern-6) – Sim-Ansicht der Live-Seite, einfach und gross (Teil 639zt, Besitzer 30.12.2026, moveeye-7): laufendes MoveEye + nachgebauter Simulator, Han…
+- `werkzeuge/sim_spielen_test.py` (Gruppe kern-6) – Spielen in der Sim-Ansicht mit dem Controller (Teile 639zt, 639zzzzzzzzxr, Besitzer 30.12.2026, moveeye-7 Teil B): laufendes MoveEye + nach…
 
 ## Thema spiele
 
@@ -1244,6 +1248,7 @@ Kein Wort des Namens ist in `THEMA_WORT`: eine Änderung lässt **alle** Tests l
 - `639tb_kopf_scroll.py` – der Kopf fährt beim Scrollen als Ganzes weg und wieder herein (Logo/Version, Reiterleiste, Statusleiste, Unterreiter-Zeile mit Suche). · Einstieg: _pf_kopf_scroll() (in PAGE_FILTERS), KOPF_SCROLL_CSS / KOPF_SCROLL_JS (window.MWKS: show / hide / away)
 - `639wf_platte_bauen.py` – «Platte zusammenstellen» in der Werkstatt «Bauen» → Drucken (/build, 639w): Teile anhaken (alle Druckteile des Gehäuses v6 + Spezialteile), Menge, «A… · Einstieg: wp_teile(), wp_bauen() (/build/platte), _639wf_routes() (in ROUTE_HOOKS), WPB_JS (#wp-box, #wp-dl, window.WP_API); Vert…
 - `639wh_sicherheit_klappen.py` – Einstellungen › «Passwort & Benutzer» (Sicherheit, 573 / 547 / 530) mit einklappbaren Teilen – gleicher Baustein wie die Werkstatt (639wa: wkFold / w… · Einstieg: WEB_PAGE (WK_JS + WK_CSS aus 639wa, /*WKFOLD*/), _HX_SECF (hx_register); die Klappen selbst: secExtras (530, «sec-conn»…
+- `639zzzzeb_funktionsliste.py` – «Alle Funktionen» seit MoveEye 4.44 (Ergänzung zur gepackten Liste in 620 / 620a) und die Kartenreihe «Neu dazugekommen» der Gästeseite. · Einstieg: FL_NEU_TXT (eine Zeile je Funktion, fünf Sprachen), FL_KARTEN (sechs Karten, fünf Sprachen), fl_liste() (gepackte Liste…
 - `639zzzzzzzt_tailscale_zert.py` – echtes https-Zertifikat über Tailscale («tailscale cert <name>.ts.net») für die sichere Seite (https), in DATA_DIR (0600), selbst erneuert, Rückfall… · Einstieg: _ra_639zzzzzzzt_tailscale_zert() (ROLE_HOOKS), _639zzzzzzzt_tailscale_zert_routes() (ROUTE_HOOKS: /api/ts_cert (POST)),…
 - `639zzzzzzzzw_video_starten.py` – «🎬 Neues Video» – auf der Seite «🎬 Videos von GitHub» ein Video beim Workflow video.yml starten (Reihe Gus / Robi, Thema, Details, Budget), Liste «Be… · Einstieg: vs_reihe_name(), vs_check_input(), vs_can_read()
 - `639zzzzzzzzxp_ps5_durchreichen.py` – «🎮 An PS5 durchreichen» – PS + Options 1 s halten: alle Eingaben des Game-Controllers gehen per UDP an die PS5-Brücke auf dem Laptop (Remote Play), d… · Einstieg: ps5pad_take() (SIM_REPLY_HOOKS), _ps5pad_event() / _ps5pad_tick() / _ps5pad_wait() / _ps5pad_led() / _ps5pad_close() /…
