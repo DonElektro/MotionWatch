@@ -69,12 +69,13 @@ func _knoten() -> Array:
 	return main.scene_parent.find_children("park_baeume", "", true, false).filter(func(n: Node) -> bool: return not n.is_queued_for_deletion())
 
 
-func _ort():
-	"""ferienpark.gd / kompakt.gd der Szene"""
+func _orte() -> Array:
+	"""ferienpark.gd / kompakt.gd der Szene (der Hofladen steht im Ferienpark: beide)"""
+	var out := []
 	for v in main.scenes.data.values():
 		if v is Object and v.get("bib") != null and v.get("info") is Dictionary and v.get("rng") != null:
-			return v
-	return null
+			out.append(v)
+	return out
 
 
 func _summe(v: PackedVector3Array, xf: Transform3D, s: Array) -> void:
@@ -92,7 +93,10 @@ func _summe(v: PackedVector3Array, xf: Transform3D, s: Array) -> void:
 func _warm() -> Array:
 	"""Fingerabdruck der Netze der Bibliothek im Wärmebild (Ebene 2): je Material Punkte, Summe der Orte, Summe der Quadrate"""
 	var out := {}
-	for g in _ort().bib.root.get_children():
+	var alle := []
+	for o in _orte():
+		alle.append_array(o.bib.root.get_children())
+	for g in alle:
 		if not g is GeometryInstance3D or (g as GeometryInstance3D).layers != 2:
 			continue
 		var mat: Material = g.material_override
@@ -131,15 +135,15 @@ func _gleich(a: Array, b: Array) -> bool:
 
 
 func _stand() -> Dictionary:
-	var o = _ort()
+	var o := _orte()
 	var hind := []
 	for h in main.obstacles:
 		hind.append([(h["c"] as Vector2).snapped(Vector2.ONE * 0.001), h.get("r", 0.0), h.get("h", Vector2.ZERO), h.get("ht", 0.0), h["po"]])
 	var boden := []
 	for i in range(40):
 		boden.append(snappedf(float(main.ground_y(-100.0 + i * 5.0, 60.0 - i * 3.0)), 0.001))
-	return {"hind": hind, "spots": main.tree_spots.duplicate(true), "trees": o.info.get("trees", -1), "rng": o.rng.state, "rng_s": main.scenes.rng.state,
-			"boden": boden, "warm": _warm(), "stats": o.bib.stats.duplicate()}
+	return {"hind": hind, "spots": main.tree_spots.duplicate(true), "trees": o.map(func(x): return x.info.get("trees", -1)), "rng": o.map(func(x): return x.rng.state), "rng_s": main.scenes.rng.state,
+			"boden": boden, "warm": _warm(), "stats": o.map(func(x): return x.bib.stats.duplicate())}
 
 
 func _bauen(w: String, alt: bool) -> void:
@@ -160,10 +164,12 @@ func _welt(w: String) -> void:
 		else:
 			ok("%s: %s gleich" % [w, k], str(a[k]) == str(b[k]))
 	var kn := _knoten()
-	ok(w + ": ein Knoten", kn.size() == 1)
-	if kn.is_empty():
-		return
-	var p = kn[0]
+	ok(w + ": ein Knoten je Ort mit Bäumen (%d)" % kn.size(), kn.size() == (2 if w == "hofladen" else 1))
+	for p in kn:
+		_baeume(w, p)
+
+
+func _baeume(w: String, p) -> void:
 	var alte := 0
 	var orte := {}
 	var schatten := true
@@ -180,16 +186,19 @@ func _welt(w: String) -> void:
 	var bilder := 0
 	var nahe := 0
 	var am_ort := true
+	var weit := true                                     # die 3D-Bilder sieht man, so weit die Kugeln zu sehen waren
 	for g in p.get_children():
 		if g is MultiMeshInstance3D and g.has_meta("flora_teil"):
 			var t := str(g.get_meta("flora_teil"))
 			bilder += g.multimesh.instance_count if t == "baum_fern" else 0
+			weit = weit and (t != "baum_fern" or (g.visibility_range_begin == 0.0 and (g.visibility_range_end == 0.0 or g.visibility_range_end >= 320.0)))
 			nahe += g.multimesh.instance_count if t == "baum_karten" else 0
 			for i in range(g.multimesh.instance_count):
 				var o: Vector3 = g.multimesh.get_instance_transform(i).origin
 				am_ort = am_ort and (orte.has(o.snapped(Vector3.ONE * 0.01)) or orte.has((o - Vector3(0, Park.HUETTE_HOCH, 0)).snapped(Vector3.ONE * 0.01)))
 	ok("%s: je Kugelbaum ein neuer (%d, nah %d, fern %d)" % [w, alte, nahe, bilder], alte > 0 and alte == bilder and alte == nahe)
 	ok(w + ": am selben Ort", am_ort)
+	ok(w + ": 3D-Bilder in jeder Entfernung", weit)
 	ok(w + ": die Kugeln werfen nur noch Schatten", schatten)
 	ok(w + ": höchstens 16 Farben", p.groups.all(func(g): return g[0].size() <= 16))
 

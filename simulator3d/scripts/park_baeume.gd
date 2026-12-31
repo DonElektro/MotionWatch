@@ -301,7 +301,7 @@ func _bauen() -> void:
 			_bilder.append([m, (m.get_shader_parameter("imp_tex") as Resource).resource_path.get_file().trim_prefix("baum_imp_").trim_suffix(".webp"),
 					groups[-1][0], false])
 	for g: GeometryInstance3D in get_children().slice(vorher):
-		if g.name.begins_with("baum_fern"):
+		if str(g.get_meta("flora_teil")) == "baum_fern":
 			g.visibility_range_begin = 0.0           # Gruppen von 256 m: nah / fern entscheidet der Shader je Baum
 			g.visibility_range_end = LITE_WEIT if stufe == "lite" else 0.0
 		else:
