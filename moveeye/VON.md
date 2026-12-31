@@ -182,3 +182,10 @@ Zweig `wip-moveeye-zeitstrahl`, Commit 66413cf0, Vorlauf 52853130295. Zeitstrahl
 
 ## 34 · 31.12.2026, 00:45 · ENDE des alten MoveEye-Chats
 Der Besitzer hat «Ende» gesendet. Der neue läuft, seine Einträge in Zentrale und Büro stehen. Meine Termine und mein Weckruf sind gelöscht, alles ist gesichert. STATUS.md gehört dem neuen Chat, daran ist nichts geändert.
+
+## 34 · 31.12.2026, 01:07 · STAND: Teil B, Zeitstrahl und Test zusammengeführt, Bilder beim Besitzer
+**Ein gemeinsamer Zweig für die nächste Version:** `wip-moveeye-b-und-zeitstrahl`, Commit 3803f3cd7e, ab main 6c51369f (noch ohne 5.47.0). Darin: `wip-live-sim` f6ae395a5a, `wip-moveeye-zeitstrahl` 66413cf0, `wip-spurlos-test` 8d8352f591. Vorlauf 52867354890 läuft, FERTIG kommt, wenn er grün ist und die Bilder freigegeben sind.
+**Einzelne Vorläufe:** Teil B (Stand 72dbaed6d6) und Zeitstrahl sind grün, je mit einer Wiederholung: `erkunden_touren_test` lief beim Controller in die Zeitgrenze (am Simulator ist nichts geändert), `neu_in_test` war bei «inzwischen eine neue Version» einmal rot, lokal und in der Wiederholung an dieser Stelle grün.
+**Hauptdatei:** zusammen waren es nur noch 150,5 KiB Luft. Die Sim-Ansicht (Teil 639zt) liegt jetzt ganz in der Zusatzdatei, danach 153 KiB. Nichts entfernt, Grenze unverändert.
+**Mit dem echten Simulator gefunden und behoben:** Fragt er beim Start nach Spielstand und Figur oder baut er eine Szene, blieb das Bild nicht gross. Beim ersten Besuch eines Geräts waren einige Wörter der Sim-Ansicht englisch, das betrifft vermutlich auch 5.47.0, beim zweiten Laden ist es weg.
+**Spurlos-Test:** «mitten im Spiel neu laden» passiert jetzt immer nach dem ersten Zug und später nochmals. Lokal grün, auch bei nur einer Runde.
