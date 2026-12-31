@@ -4,6 +4,11 @@ Stand: 30.12.2026 · Version **3.154.0** · MoveEye **5.45.0** · Gehäuse **6.3
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
+## NEU, noch ohne Nummer (wip-sim-dreibein, 31.12.2026; Nr. sim-72): MoveEye steht auf einem Dreibein
+- `dreibein.gd`: drei Beine mit Klemmen und Gummifüssen, Säule zum Ausziehen; `setze(hoch)` macht zuerst die Beine länger (Nabe bis 1,45 m), dann die Säule. Hängt im `rig`,
+  darum dreht nur noch der Kopf. Gerät 2 (`device.gd`) hat ein eigenes, auf dem Mover steht eine runde Stange (`mast_pole`, jetzt auch im `rig`). Beides wählt `main.stange(ab)`.
+- Ebene 256 / 512 wie das Gehäuse: Die eigene Kopfkamera sieht es nicht, alle anderen schon. Test: `dreibein_test`, Bilder: `werkzeuge/dreibein_bilder.gd`.
+
 ## NEU, noch ohne Nummer (wip-sim-rand, 31.12.2026; Nr. sim-81): Ende der Welt und steile Wände beim freien Erkunden
 - `erkunden_rand.gd`: echter Rand (Bergtal 1006 m, Ferienpark 312 m ab Mitte, sonst 178 m), Nebel und Wind auf den letzten 45 m, umkehren mit Bellen. Wegweiser in `tore_von()`:
   Taste «Weiterreisen» oder bis ans Ende der Strasse gehen, Auswahl als Seite «reisen» im Rucksack-Fenster, `reisen(szene)` blendet über. Der Mover behält seine 180 m.
