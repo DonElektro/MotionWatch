@@ -5562,6 +5562,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `hospiz_spiel_test.gd` – Test «Das Hospiz» wie das erste Spiel (horror_spiel.gd, Besitzer 29.11.2026): echte Welt (Bergtal), ohne Bild.
 - `hospiz_test.gd` – Test «Das Hospiz»: eine Regel für alle Wege (Code-Prüfung H1) und der Knopf «Ohne Passwort starten» (31.10.2026).
 - `hospiz_test.py` – Live-Test «Das Hospiz» gegen einen laufenden 3D-Simulator (Code-Prüfung H1 + Knopf «Ohne Passwort starten», 31.10.2026).
+- `hospiz_wege_haus_test.gd` – Test «Das Hospiz» – selbst gehen und öffnen, zweiter Teil: Wandkasten, durch das Hospiz, leichte Fassung (alles steht in hospiz_wege_test.gd).
 - `hospiz_wege_test.gd` – Test «Das Hospiz» – selbst gehen und öffnen (hospiz_wege.gd, Besitzer 24.12.2026: H1, H3, H4): echte Welt (Bergtal), ohne Bild.
 - `host_demo_test.py` – Test «Demo beim Host» (Teil 639zzzzw, --host-modus): Sperren, Pfad-Vorsilbe «/demo», WebSocket des Web-Simulators.
 - `host_testen_test.py` – Seite «Testen» auf der Homepage (Teil 639zzzzw_host_testen): Simulator und MoveEye in einem Fenster, im Browser durchgeklickt.
