@@ -1,16 +1,16 @@
-Zeit: 31.12. 01:43
+Zeit: 31.12. 02:48
 Teil: Live-Seite Teil B, Zeitstrahl, danach Menüs als Seiten
 Ampel: 🟡
-Prozent: 95
-Macht gerade: gemeinsame Prüfung von Teil B und Zeitstrahl läuft auf GitHub, Menüs als Seiten begonnen
-Fertig: 31.12. 03:00–05:00, hängt an der Schlange auf GitHub, Unsicherheit mittel
+Prozent: 100
+Macht gerade: Teil B und Zeitstrahl sind FERTIG gemeldet, Menüs als Seiten in Arbeit
+Fertig: Menüs als Seiten 31.12. 07:00–12:00, Unsicherheit gross
 Assistenten: 1
 Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
 Danach: Menüs als Seiten (moveeye-9)
 Zusammengefasst: 1
-Freigabe: übernommen, Nr. moveeye-9
-Teile: Live-Seite Teil B | 95 | 31.12. 03:00–05:00
-Teile: Zeitstrahl und Funktionsliste | 95 | 31.12. 03:00–05:00
-Teile: Menüs als Seiten | 2 | 31.12. 07:00–12:00
+Freigabe: übernommen, Nr. moveeye-12
+Teile: Live-Seite Teil B | 100 | fertig
+Teile: Zeitstrahl und Funktionsliste | 100 | fertig
+Teile: Menüs als Seiten | 25 | 31.12. 07:00–12:00

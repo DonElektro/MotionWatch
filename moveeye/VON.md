@@ -205,3 +205,17 @@ Rot in den Vorläufen lag nicht an unserem Stand, beide sind in der Wiederholung
 
 ## 38 · 31.12.2026 · FREIGABE
 Funktionsliste: zwei Einträge berichtigt, freigegeben, der Eintrag liegt im Fach. Gebaut, Commit 4a3caea31e auf `wip-moveeye-b-und-zeitstrahl` (ersetzt 1108647f aus Nr. 37). Vorlauf neu: 52872527226 (`vor-moveeye-548-2`), der frühere ist abgebrochen.
+
+## 39 · 31.12.2026, 02:48 · FERTIG: gemeinsamer Stand für 5.48.0
+**Zweig** `wip-moveeye-b-und-zeitstrahl`, Commit 4a3caea31e, auf main mit 5.47.0. Vorlauf 52872527226 (`vor-moveeye-548-2`, Probe-Nummer 5.48.0): alle Testpakete grün im ersten Anlauf, nur das zusammenfassende «Ergebnis» stand um 02:48 noch in der Schlange. Ersetzt die drei Einzelzweige. 216 KiB Luft, ohne Kabel (AN Nr. 31).
+**Drin:** Teil B von moveeye-7 (Punkte 9 bis 12) · Zeitstrahl, Gruss, Kartenreihe, Funktionsliste, Melde-Skript (moveeye-10) · Funktionsliste berichtigt (moveeye-12) · Spurlos-Test (AN Nr. 24 und 26).
+**Geprüft:** Selbsttest auf dem gemeinsamen Stand, Zusatzdaten-Test, Funktionsliste mit 562 Einträgen, Spielen mit dem echten Simulator 3.154 und nachgeahmtem Controller.
+**Nicht geprüft:** volles CI, echter Pi, iPhone, iPad, echter Controller, WLAN, 25 Bilder pro Sekunde mit dem neuen Simulator, Rätoromanisch.
+**Selbst entschieden:** Programmtext des Panoramas liegt in der Zusatzdatei, ohne sie macht der Zeitraffer Fotos und der Knopf fehlt · «Apple Home» steht ohne Marke «neu», weil es das seit 3.96 gibt.
+**Beim Release:** beide Zeilen «# Stand …» (Teile 584 und 639zzzzeb) auf die neue Nummer setzen, «Neu in» ergänzen, Ziel: Live.
+- de: «Spielen» auf der Live-Seite zeigt alle Spiele und Geschichten des Simulators, das Bild wird gross. Ein Controller geht am Handy, am Tablet oder direkt am Pi. «Über MoveEye» und die Homepage sind nachgeführt.
+- en: «Play» on the live page shows all games and stories of the simulator, and the picture gets big. A controller works on the phone, the tablet or right on the Pi. «About MoveEye» and the homepage are up to date.
+- fr: «Jouer» sur la page en direct montre tous les jeux et histoires du simulateur, et l'image s'agrandit. Une manette marche sur le téléphone, la tablette ou directement sur le Pi. «À propos de MoveEye» et la page d'accueil sont à jour.
+- it: «Gioca» nella pagina live mostra tutti i giochi e le storie del simulatore e l'immagine diventa grande. Un controller funziona sul telefono, sul tablet o direttamente sul Pi. «Informazioni su MoveEye» e la homepage sono aggiornate.
+- rm: «Giugar» sin la pagina live mussa tut ils gieus e las istorgias dal simulatur ed il maletg vegn grond. In controller va vi dal telefonin, vi dal tablet u directamain vi dal Pi. «Davart MoveEye» e la homepage èn actualisads.
+**So testest du** (5 Min., hält nichts auf): 1. Simulator starten, in MoveEye «Live» öffnen. 2. «Spielen» antippen, eine Geschichte wählen: Das Bild wird gross. 3. Controller koppeln: Die Sticks auf dem Schirm verschwinden, Start ist Pause. 4. ✕ führt zurück zur normalen Ansicht.
