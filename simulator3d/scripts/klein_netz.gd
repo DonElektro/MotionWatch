@@ -244,7 +244,7 @@ static func _fest(k: Color, fuss := 0.55) -> Callable:
 	return func(alt: Color, _p: Vector3) -> Color:
 		var f := k.darkened((1.0 - alt.r) * fuss)
 		if alt.b > 0.5:
-			f = Color(0.66, 0.53, 0.36)
+			f = Color(0.62, 0.54, 0.42)
 		return Color(f.r, f.g, f.b, 0.0)
 
 
@@ -260,11 +260,11 @@ static func _bauen(art: String, v: int, grob_ := false) -> ArrayMesh:
 		"steine":
 			return _um(Streu.pebbles_mesh(v), _fest(Color(0.54, 0.53, 0.49)), 0.0, Transform3D(Basis().scaled(Vector3(1.3, 1.5, 1.3)), Vector3.ZERO))
 		"strunk":
-			return _um(Streu.wood_mesh("stump"), _fest(Color(0.5, 0.41, 0.3)), 0.0)
+			return _um(Streu.wood_mesh("stump"), _fest(Color(0.47, 0.43, 0.37)), 0.0)
 		"stamm":
-			return _um(Streu.wood_mesh("log0"), _fest(Color(0.5, 0.42, 0.32)), 0.0)
+			return _um(Streu.wood_mesh("log0"), _fest(Color(0.47, 0.43, 0.37)), 0.0)
 		"aeste":
-			return _um(Streu.wood_mesh("sticks"), _fest([Color(0.4, 0.31, 0.22), Color(0.46, 0.4, 0.32)][v]), 0.0, Transform3D(Basis(Vector3.UP, v * 1.3).scaled(Vector3.ONE * 0.85), Vector3.ZERO))
+			return _um(Streu.wood_mesh("sticks"), _fest([Color(0.42, 0.38, 0.32), Color(0.47, 0.43, 0.37)][v]), 0.0, Transform3D(Basis(Vector3.UP, v * 1.3).scaled(Vector3.ONE * 0.85), Vector3.ZERO))
 		"wiese":
 			_wiese(b, v)
 		"farn" when grob_:
