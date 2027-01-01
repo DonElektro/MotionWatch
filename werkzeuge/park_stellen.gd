@@ -40,14 +40,12 @@ static func einsetzen() -> String:
 		if not s[3]:
 			i += (s[2] as String).length()
 		text[pfad] = t.substr(0, i) + s[4] + t.substr(i)
-	for pfad: String in text:
+	for pfad: String in text:                                       # zuerst die Bibliothek, dann scenes.gd (die lädt sie mit)
 		if text[pfad] == "":
 			continue
-		var g := GDScript.new()
+		var g: GDScript = load(pfad)
 		g.source_code = text[pfad]
-		g.take_over_path(pfad)
 		_halten.append(g)
-	for g: GDScript in _halten:
-		if g.reload() != OK:
-			return "Fehler beim Übersetzen: " + g.resource_path
+		if g.reload(true) != OK:
+			return "Fehler beim Übersetzen: " + pfad
 	return ""
