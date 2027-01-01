@@ -232,6 +232,8 @@ func _passt(art: String) -> float:
 			return {"herbst": 2.6, "winter": 0.35}.get(jahr, 0.0)
 		"pilz":
 			return {"herbst": 2.0, "sommer": 0.5}.get(jahr, 0.0)
+		"kiesel", "zapfen", "altlaub":
+			return 0.25 if jahr == "winter" else 1.0                # unter dem Schnee
 		"apfel":
 			return 1.0 if jahr == "herbst" else 0.0
 		"duerr":
@@ -373,6 +375,7 @@ func _nest(n: Array) -> void:
 	var pl: Array = orte.platten_bei(c.x, c.y, 3.5)
 	var tabu: Array = orte.tabu.filter(func(t: Array) -> bool: return c.distance_to(t[0]) < float(t[1]) + 3.5)
 	var fassung := r.randi()
+	var fahl: bool = art == "schilf" and jahr == "winter"
 	var hell: bool = orte.boden(c.x, c.y) in ["sand", "nass"] and art in ["rund", "kiesel", "steine"]      # am See heller Stein
 	for i in range(maxi(1, roundi(r.randi_range(w[0], w[1]) * (float(n[2]) if float(n[2]) < 1.0 else 1.0)))):
 		var d := Vector2.from_angle(r.randf() * TAU) * float(w[2]) * r.randf() * r.randf_range(0.5, 1.2)
@@ -385,7 +388,7 @@ func _nest(n: Array) -> void:
 		var v := (fassung + (0 if r.randf() < 0.6 else 1)) % int(Netz.ARTEN[art][0])
 		if not _platz(art, p, gr, ob, pl, tabu, kopf):
 			continue
-		_dazu(art, v, _lage(art, p, gr, rot), Color(1.22, 1.2, 1.15) if hell else Color(1, 1, 1).darkened(0.2 * ton))
+		_dazu(art, v, _lage(art, p, gr, rot), Color(1.22, 1.2, 1.15) if hell else Color(1.3, 1.02, 0.95) if fahl else Color(1, 1, 1).darkened(0.2 * ton))
 
 
 func _platz(art: String, p: Vector2, gr: float, ob: Array, pl: Array, tabu: Array, kopf: Vector2) -> bool:

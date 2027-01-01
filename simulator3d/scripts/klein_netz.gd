@@ -3,7 +3,7 @@ extends RefCounted
 ## Steine, Strünke, Äste, Stämme, Wiesenblumen und Farn kommen aus den vorhandenen Bausteinen (boden_streu.gd, schlucht_optik.gd) und
 ## werden hier nur umgefärbt (_um), damit alles denselben Schattierer hat (shaders/klein.gdshader). Neu sind Laub, Zapfen, Pilze, Kraut,
 ## Halme, Brennnesseln, Schilf, Treibholz, runde Steine, Beet, Beetblumen, Topf, Giesskanne, Fallobst.
-## Vertex-Farbe sRGB, Alpha = Höhe im Wind; UV.x = 1 Pflanze, 0 fest. Kein Zufall der Szene: jede Art hat ihren festen Startwert.
+## Vertex-Farbe sRGB, Alpha = Höhe im Wind; UV.x = 1 Pflanze, 0 fest, UV.y = ohne Schnee. Kein Zufall der Szene: jede Art hat ihren festen Startwert.
 
 const Streu = preload("res://scripts/boden_streu.gd")
 const Schlucht = preload("res://scripts/schlucht_optik.gd")
@@ -54,6 +54,8 @@ class Bau:
 	var r := RandomNumberGenerator.new()
 	var weich := 1.0                      # UV.x der Blätter und Stiele: 1 verschwindet im tiefen Schnee, 0,5 schaut noch heraus
 
+	var nackt := 0.0                      # UV.y: so viel weniger Schnee bleibt daran hängen (Halme)
+
 	func dreieck(p: Array, nn: Array, cc: Array, pflanze: float) -> void:
 		"""Vorderseite dorthin, wohin die Normalen zeigen (Godot: im Uhrzeigersinn)"""
 		var f: Vector3 = ((p[2] as Vector3) - (p[0] as Vector3)).cross((p[1] as Vector3) - (p[0] as Vector3))
@@ -62,7 +64,7 @@ class Bau:
 			v.append(p[i])
 			n.append((nn[i] as Vector3).normalized())
 			c.append(cc[i])
-			u.append(Vector2(pflanze, 0.0))
+			u.append(Vector2(pflanze, nackt))
 
 	func blatt(a: Vector3, spitze: Vector3, breit: float, farbe: Color, wind := 0.0, flach := Vector3.UP, mitte := 0.45) -> void:
 		"""ein Blatt aus zwei Dreiecken; wind: Anteil der Höhe, der im Wind schwankt"""
@@ -373,6 +375,7 @@ static func _kraut(b: Bau, v: int) -> void:
 static func _halme(b: Bau, v: int, duerr: bool) -> void:
 	"""hohes Gras, wo der Mäher nicht hinkommt"""
 	b.weich = 0.5 if duerr else 1.0
+	b.nackt = 0.7 if duerr else 0.0
 	for i in range(22 if not duerr else 13):
 		var a := b.r.randf() * TAU
 		var d := 0.2 * sqrt(b.r.randf())
@@ -404,6 +407,8 @@ static func _nessel(b: Bau, v: int) -> void:
 
 
 static func _schilf(b: Bau, v: int) -> void:
+	b.weich = 0.0                                                # steht auch im Winter
+	b.nackt = 0.85
 	for i in range(24 + 4 * v):
 		var a := b.r.randf() * TAU
 		var d := 0.62 * sqrt(b.r.randf())
