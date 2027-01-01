@@ -1,0 +1,218 @@
+extends SceneTree
+## Kleine Objekte (Nr. haeuser-4): Bilder und Bildzeit in der echten Welt, alt und neu. Nichts ist eingebaut: das Werkzeug hängt
+## klein_streu.gd selbst an.
+##   cd simulator3d && xvfb-run -a <godot> --path . --rendering-driver opengl3 -s "$PWD/../werkzeuge/klein_bilder.gd" -- --no-update --no-inhalte
+##       --aus <ordner/> --nur see,wiese [--jahr sommer,herbst,winter] [--lite] [--gross 1280x720] [--messen 6 --runden 6]
+##       --auge x,y,z --ziel x,y,z --name probe      (eigener Blick; --park: in Park-Koordinaten, y über dem Boden)
+## Name: [Szene, Standort, Auge, Ziel, Bildwinkel]; Auge und Ziel im Ferienpark in Park-Koordinaten, y = über dem Boden. Auge null = Kamera von MoveEye
+const FAELLE := {
+	"park_see": ["ferienpark", "steg", Vector3(112, 1.7, -151.5), Vector3(127, 0.2, -161), 62.0],
+	"park_strand": ["ferienpark", "steg", Vector3(50, 1.7, -152.0), Vector3(36, 0.0, -158), 62.0],
+	"park_bungalow": ["ferienpark", "bungalow", Vector3(-44.5, 1.7, 4.0), Vector3(-51, 0.5, 11), 62.0],
+	"park_wald": ["ferienpark", "bungalow", Vector3(14, 1.7, 121), Vector3(20, 0.3, 131), 62.0],
+	"park_zelt": ["ferienpark", "zelt", Vector3(-72.5, 1.7, -60.8), Vector3(-69.5, 0.3, -72), 62.0],
+	"park_moveeye": ["ferienpark", "bungalow", null, null, 0.0],
+	"park_moveeye_zelt": ["ferienpark", "zelt", null, null, 0.0],
+	"park_moveeye_steg": ["ferienpark", "steg", null, null, 0.0],
+	"garten_beet": ["garten", "", Vector3(1.0, 1.7, -2.6), Vector3(7.0, 0.1, -7.2), 62.0],
+	"garten_haus": ["garten", "", Vector3(-5.0, 1.7, -8.6), Vector3(-9.0, 0.7, -14.5), 62.0],
+	"garten_zaun": ["garten", "", Vector3(13.5, 1.7, -19.5), Vector3(18.5, 0.3, -26), 62.0],
+	"garten_baum": ["garten", "", Vector3(0.6, 1.7, -8.8), Vector3(4.2, 0.4, -12.4), 62.0],
+	"garten_moveeye": ["garten", "", null, null, 0.0]}
+var main
+var vp: SubViewport
+var cam: Camera3D
+
+
+func _arg(k: String, d := "") -> String:
+	var a := OS.get_cmdline_user_args()
+	var i := a.find(k)
+	return a[i + 1] if i >= 0 and i + 1 < a.size() else d
+
+
+func _hat(k: String) -> bool:
+	return k in OS.get_cmdline_user_args()
+
+
+func _vek(k: String) -> Vector3:
+	var t := _arg(k).split(",")
+	return Vector3(float(t[0]), float(t[1]), float(t[2]))
+
+
+func _initialize() -> void:
+	root.disable_3d = true
+	DisplayServer.window_set_size(Vector2i(320, 180))
+	main = load("res://main.tscn").instantiate()
+	root.add_child(main)
+	current_scene = main
+	_run.call_deferred()
+
+
+func wait(s: float) -> void:
+	RenderingServer.render_loop_enabled = false            # beim Warten nichts zeichnen
+	await create_timer(s, true, false, true).timeout
+	RenderingServer.render_loop_enabled = true
+
+
+func _mittel(b: Image) -> float:
+	var s := 0.0
+	var n := 0
+	for y in range(0, b.get_height(), 8):
+		for x in range(0, b.get_width(), 8):
+			s += b.get_pixel(x, y).get_luminance()
+			n += 1
+	return s / n * 255.0
+
+
+func _run() -> void:
+	await process_frame
+	for v in main.vps:
+		(v as SubViewport).render_target_update_mode = SubViewport.UPDATE_DISABLED
+	main.eco_idle = false
+	main._check_active()
+	main.auto_perf = false
+	main.news_popup = false
+	if main.get("handy") != null:
+		main.handy.on = false
+	main.control({"action": "set", "id": "auto", "value": false})
+	main.set_grafik_mode("lite" if _hat("--lite") else "normal")
+	if not _hat("--lite"):
+		main._set_quality(_arg("--qualitaet", "medium"))
+	vp = SubViewport.new()
+	vp.world_3d = root.world_3d
+	vp.msaa_3d = Viewport.MSAA_2X
+	vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	var g := _arg("--gross", "1280x720").split("x")
+	vp.size = Vector2i(int(g[0]), int(g[1]))
+	root.add_child(vp)
+	cam = Camera3D.new()
+	cam.cull_mask = main.view_cam.cull_mask
+	vp.add_child(cam)
+	cam.current = true
+	var namen := _arg("--nur").split(",")
+	var faelle := {}
+	for n in namen:
+		faelle[n] = FAELLE[n] if FAELLE.has(n) else []
+	if _arg("--auge") != "":
+		faelle = {_arg("--name", "probe"): [_arg("--welt", "ferienpark"), _arg("--ort", "zelt"), _vek("--auge"), _vek("--ziel"), 62.0]}
+	var da := ""
+	for name: String in faelle:
+		var f: Array = faelle[name]
+		if da != "%s %s" % [f[0], f[1]]:
+			da = "%s %s" % [f[0], f[1]]
+			if f[0] == "ferienpark":
+				main.fp_spot = f[1]
+			seed(5)
+			main.set_scene(f[0])
+			await wait(2.0)
+		for jahr: String in _arg("--jahr", "sommer").split(","):
+			await _stellen(f, jahr)
+			var k = main.scenes.root.get_node_or_null("kleines")
+			if k == null:
+				var t0 := Time.get_ticks_usec()
+				k = load("res://scripts/klein_streu.gd").bauen(main)
+				var t1 := Time.get_ticks_usec()
+				k.focus_cam = cam
+				k.jetzt()
+				print("KLEIN %s: Anfang %.1f ms, Felder %.1f ms (%d)" % [name, (t1 - t0) / 1000.0, (Time.get_ticks_usec() - t1) / 1000.0, k.felder.size()])
+			k.focus_cam = cam
+			k.jetzt()
+			if int(_arg("--messen", "0")) > 0:
+				await _messen(name, jahr, k)
+				continue
+			for neu: bool in [false, true]:
+				_zeigen(k, neu)
+				var b := await _bild()
+				b.save_png("%s%s%s%s_%s.png" % [_arg("--aus", "/tmp/"), name, "" if jahr == "sommer" else "_" + jahr, "_lite" if _hat("--lite") else "", "neu" if neu else "alt"])
+				print("KLEIN %s %s %s: Helligkeit %.1f" % [name, jahr, "neu" if neu else "alt", _mittel(b)])
+			print("KLEIN %s %s: %s" % [name, jahr, k.anzahl])
+	quit()
+
+
+func _zeigen(k, neu: bool) -> void:
+	k.visible = neu
+	for e: Array in k.orte.alte:
+		(e[0] as MeshInstance3D).layers = 0 if neu else e[1]
+
+
+func _stellen(f: Array, jahr: String) -> void:
+	main.weather = "clear"
+	main.wind = 6.0
+	main.gusts = false
+	main.jahreszeiten.set_mode(jahr)
+	main.jahreszeiten.snow_mode = "on" if jahr == "winter" else "off"
+	main.jahreszeiten.update()
+	if jahr == "winter":
+		main.ambient = -4.0
+		main.wetter.snow_cm = 12.0
+	main.set_hour(float(_arg("--stunde", "12.5")))
+	main._sun_cache = [-1.0, Vector2.ZERO]
+	for v in main.visitors.get_children():
+		v.queue_free()
+	main.white_light.visible = false
+	cam.far = main.view_cam.far
+	if f[2] == null:                                              # was MoveEye sieht
+		var me: Camera3D = main.cam if main.get("cam") is Camera3D else main.vps[0].get_camera_3d()
+		cam.global_transform = me.global_transform
+		cam.fov = me.fov
+		cam.cull_mask = 1                                         # ohne die Scheibe mit dem Nachtbild davor
+	else:
+		cam.fov = f[4]
+		cam.cull_mask = main.view_cam.cull_mask
+		cam.look_at_from_position(_ort(f[2]), _ort(f[3]))
+	main.view_cam.global_transform = cam.global_transform
+	main._update_sky()
+	await wait(6.0 if jahr == "winter" else 1.5)
+	main.view_cam.global_transform = cam.global_transform
+
+
+func _ort(p: Vector3) -> Vector3:
+	var fp = main.scenes.data.get("ferienpark")
+	var w: Vector3 = fp.park.transform * Vector3(p.x, 0, p.z) if fp != null else p
+	return Vector3(w.x, float(main.ground_y(w.x, w.z)) + p.y, w.z)
+
+
+func _bild() -> Image:
+	for l in root.find_children("*", "SpotLight3D", true, false):      # Scheinwerfer mit Stärke 0: Fehler der Software-Grafik
+		if (l as SpotLight3D).light_energy <= 0.0:
+			(l as SpotLight3D).visible = false
+	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	var im: Image = null
+	for i in range(6):
+		await RenderingServer.frame_post_draw
+		if i > 1:
+			var b := vp.get_texture().get_image()
+			if im == null or _mittel(b) > _mittel(im):
+				im = b
+	vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	return im
+
+
+func _messen(name: String, jahr: String, k) -> void:
+	"""neu, alt, alt, neu …: die Welt steht still, gezeichnet wird nur diese Ansicht"""
+	var n := int(_arg("--messen"))
+	var alle := {true: [], false: []}
+	var rufe := {}
+	paused = true
+	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	for r in range(int(_arg("--runden", "6")) + 1):
+		for neu: bool in ([true, false] if r % 2 == 0 else [false, true]):
+			_zeigen(k, neu)
+			for i in range(2):
+				await RenderingServer.frame_post_draw
+			var t0 := Time.get_ticks_usec()
+			for i in range(n):
+				await RenderingServer.frame_post_draw
+			if r > 0:
+				alle[neu].append((Time.get_ticks_usec() - t0) / 1000.0 / n)
+			var ri := vp.get_viewport_rid()
+			rufe[neu] = [RenderingServer.viewport_get_render_info(ri, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME),
+					RenderingServer.viewport_get_render_info(ri, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME)]
+	vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	paused = false
+	for a in alle:
+		alle[a].sort()
+	var mn: float = alle[true][alle[true].size() / 2]
+	var ma: float = alle[false][alle[false].size() / 2]
+	print("KLEIN MESSEN %s %s %s: neu %.1f alt %.1f ms (%+.1f %%), Streuung neu %.1f bis %.1f, alt %.1f bis %.1f, Aufrufe / Dreiecke neu %s alt %s" % [name, jahr,
+			"leicht" if _hat("--lite") else "normal", mn, ma, (mn / ma - 1.0) * 100.0, alle[true][0], alle[true][-1], alle[false][0], alle[false][-1], rufe[true], rufe[false]])

@@ -1,0 +1,497 @@
+extends Node3D
+## Kleine Objekte (Nr. haeuser-4): Steine, Zapfen, Laub, Pilze, Kraut, Blumen, Schilf, Treibholz und Beete in den Welten ausser dem Bergtal
+## (das hat seine eigenen: boden_streu.gd, boden_nah.gd). Aufruf nach dem Bau der Szene: bauen(main).
+##
+## - Nester statt gleichmässiger Streuung: je Feld von 24 m einige Nester, dazu Nester am Fuss von Hecken, Zäunen und Mauern, unter Bäumen und
+##   am Wasser. Fest am Ort berechnet, der Zufall der Szene bleibt unberührt.
+## - Gebaut werden nur die Felder rund um die Ansicht und um MoveEye, höchstens JE_BILD_US je Bild; je Feld und Art ein MultiMesh. Am Rand der
+##   Sichtweite werden die Dinge einzeln kleiner (shaders/klein.gdshader).
+## - Nie auf Wegen, Plätzen, in Türen, an Sensoren, in Hindernissen (klein_orte.gd). Um MoveEye 2 m frei, danach nur so hoch wie FREI_*:
+##   nichts ragt ihm in den Blick. Keine Hindernisse, nichts im Wärmebild.
+## - Jahreszeit: Frühling und Sommer Blumen, Herbst Laub und Pilze, Winter nur Festes und dürre Halme, mit Schnee obenauf.
+## - Aus: --quality (Flora «alt»), MW_KLEINES=alt, Bergtal; im Testlauf und Prüfstand unsichtbar. Leichte Fassung: nur die festen Dinge bis 20 m.
+## Test: werkzeuge/klein_test.gd, Bilder und Bildzeit: werkzeuge/klein_bilder.gd
+
+const Quality = preload("res://scripts/quality.gd")
+const Flora = preload("res://scripts/flora.gd")
+const Worlds = preload("res://scripts/worlds.gd")
+const Netz = preload("res://scripts/klein_netz.gd")
+const Orte = preload("res://scripts/klein_orte.gd")
+const FELD := 24.0
+const WEIT := 36.0                     # m: so weit um die Ansicht werden Felder gebaut
+const WEIT_ME := 30.0                  # m: um MoveEye, immer da
+const LEICHT_WEIT := 20.0
+const JE_BILD_US := 1500
+const FREI_M := 2.0                    # um MoveEye gar nichts
+const FREI_H := 0.1                    # m: so hoch darf etwas gleich daneben sein …
+const FREI_STEIG := 0.045              # … und so viel mehr je Meter Abstand (bleibt weit unter dem Blick)
+const WELTEN := ["ferienpark", "daheim", "zuhause"]      # Stufe 1: zwei Welten als Probe
+# Boden -> [Nester je Feld, {Art: Gewicht}]; Jahreszeiten siehe _passt
+const NESTER := {
+	"wiese": [20, {"gaense": 5.0, "kraut": 3.0, "wiese": 3.0, "fruehling": 3.5, "halme": 1.5, "kiesel": 0.7, "laub": 1.6, "duerr": 1.6, "steine": 0.25}],
+	"rasen": [12, {"gaense": 3.0, "kraut": 2.0, "kiesel": 1.0, "laub": 1.5, "fruehling": 1.0, "zapfen": 0.6}],
+	"kies": [8, {"kiesel": 3.0, "kraut": 1.2, "laub": 1.5, "zapfen": 0.6}],
+	"weide": [9, {"kraut": 2.5, "halme": 2.0, "nessel": 0.6, "steine": 0.6, "laub": 1.0, "duerr": 2.0, "wiese": 1.0, "fruehling": 1.0}],
+	"sand": [6, {"rund": 1.2, "kiesel": 1.6, "treibholz": 0.5, "duerr": 0.4}],
+	"ufer": [22, {"rund": 2.0, "steine": 1.0, "treibholz": 0.8, "halme": 4.5, "kraut": 0.6, "duerr": 2.5}],
+	"wald": [64, {"farn": 3.2, "altlaub": 6.0, "aeste": 1.6, "zapfen": 2.2, "pilz": 0.8, "strunk": 0.5, "stamm": 0.3, "steine": 0.9, "kraut": 0.8, "halme": 1.2, "laub": 1.5}]}
+# Art -> [Stück je Nest von, bis, Radius m, Grösse von, bis, Luft zu Hindernissen m]
+const ART := {
+	"kraut": [3, 9, 1.8, 0.7, 1.2, 0.12], "wiese": [3, 10, 2.0, 0.75, 1.15, 0.2], "fruehling": [3, 9, 1.5, 0.8, 1.15, 0.2], "halme": [3, 8, 0.9, 0.65, 1.1, 0.08],
+	"gaense": [3, 8, 2.2, 0.8, 1.2, 0.15], "kiesel": [2, 5, 1.0, 0.6, 1.2, 0.15], "steine": [1, 3, 0.9, 0.55, 1.1, 0.5], "rund": [2, 5, 1.3, 0.6, 1.25, 0.4], "treibholz": [1, 2, 1.0, 0.7, 1.15, 0.6],
+	"laub": [4, 11, 1.9, 0.8, 1.35, 0.1], "altlaub": [3, 8, 2.2, 0.9, 1.5, 0.1], "duerr": [2, 6, 1.1, 0.7, 1.1, 0.1], "zapfen": [1, 4, 1.4, 0.8, 1.15, 0.25],
+	"pilz": [2, 4, 0.7, 0.75, 1.2, 0.2], "farn": [2, 6, 1.9, 0.7, 1.15, 0.5], "aeste": [1, 2, 0.9, 0.7, 1.1, 0.5], "strunk": [1, 1, 0.1, 0.6, 1.0, 0.7],
+	"stamm": [1, 1, 0.1, 0.6, 0.9, 2.2], "nessel": [2, 4, 0.7, 0.7, 1.05, 0.1], "schilf": [1, 3, 1.1, 0.75, 1.1, 0.5], "apfel": [2, 4, 1.0, 0.9, 1.1, 0.2]}
+const LIEGT := ["laub", "altlaub", "kiesel", "zapfen", "stamm", "treibholz", "aeste", "apfel", "steine", "rund"]      # folgen dem Hang
+
+var m
+var orte
+var felder := {}                        # Vector2i -> [Knoten, …]
+var anzahl := {}                        # Art -> Stück (Test, Bericht)
+var jahr := ""
+var leicht := false
+var alt := false
+var merk = null                         # Test: ein Array -> jede Lage [Art, Lage, Höhe]
+var focus_cam: Camera3D = null          # Bilderwerkzeug
+var _offen: Array = []                  # Felder, die noch fehlen, das nächste zuletzt
+var _job := {}
+var _mitte := Vector2.INF
+var _t := 0.0
+var _fest := {}                         # Vector2i -> feste Dinge in diesem Feld
+var _nz := FastNoiseLite.new()
+
+
+# ---- Fragen ---------------------------------------------------------------------------------------------------------------
+static func an(main) -> bool:
+	return main != null and OS.get_environment("MW_KLEINES") != "alt" and Flora.stufe(main) != "alt" and Worlds.world_of(str(main.scene)) in WELTEN \
+			and str(main.scene) != "schlafzimmer"
+
+
+static func soll_alt(main) -> bool:
+	if main.get("testrun") != null and main.testrun.running:
+		return true
+	return main.get("pruef") != null and main.pruef.running
+
+
+static func bauen(main) -> Node3D:
+	if not an(main):
+		return null
+	var n: Node3D = (load("res://scripts/klein_streu.gd") as GDScript).new()
+	n.name = "kleines"
+	n.m = main
+	main.scenes.root.add_child(n)
+	n._beginnen()
+	return n
+
+
+func _beginnen() -> void:
+	leicht = Quality.lite() or OS.has_feature("web") or str(m.quality) == "simple" or Flora.stufe(m) == "lite"
+	_nz.seed = 404
+	_nz.frequency = 1.0 / 17.0
+	orte = Orte.new(m)
+	for e: Array in orte.alte:
+		(e[0] as MeshInstance3D).layers = 0
+	var fest: Array = orte.fest
+	for e: Array in fest:
+		var p: Vector3 = (e[2] as Transform3D).origin
+		var k := Vector2i(floori(p.x / FELD), floori(p.z / FELD))
+		if not _fest.has(k):
+			_fest[k] = []
+		_fest[k].append(e)
+	jahr = str(m.jahreszeit())
+	_material()
+
+
+func _exit_tree() -> void:
+	for mt: ShaderMaterial in Netz.alle_mats():
+		m.ground_mats.erase(mt)
+		if m.get("wind_fx") != null:
+			m.wind_fx.blade_mats.erase(mt)
+
+
+func _material() -> void:
+	for a: String in Netz.ARTEN:
+		Netz.mat(_weite(a), m.noise_tex)
+	for mt: ShaderMaterial in Netz.alle_mats():
+		if not m.ground_mats.has(mt):
+			m.ground_mats.append(mt)                                # Schnee und Nässe des Wetters
+			for w: String in ["snow_amount", "wet"]:
+				var da = m.grass_mat.get_shader_parameter(w) if m.get("grass_mat") is ShaderMaterial else null
+				mt.set_shader_parameter(w, float(da) if da != null else 0.0)
+
+
+func _weite(art: String) -> float:
+	return minf(float(Netz.ARTEN[art][1]), LEICHT_WEIT if leicht else 99.0)
+
+
+# ---- Felder rund um die Ansicht -----------------------------------------------------------------------------------------------
+func _process(dt: float) -> void:
+	_t -= dt
+	if _t <= 0.0:
+		_t = 0.5
+		var a := soll_alt(m)
+		if a != alt:
+			alt = a
+			visible = not a
+			for e: Array in orte.alte:
+				if is_instance_valid(e[0]):
+					(e[0] as MeshInstance3D).layers = e[1] if a else 0
+		for mt: ShaderMaterial in Netz.alle_mats():
+			mt.set_shader_parameter("wind", maxf(float(m.wind), 0.01))
+		if str(m.jahreszeit()) != jahr:
+			neu()
+	if alt:
+		return
+	_suchen()
+	if _job.is_empty() and not _offen.is_empty():
+		_job = _anfang(_offen.pop_back())
+	if not _job.is_empty():
+		_weiter(Time.get_ticks_usec() + JE_BILD_US)
+
+
+func neu() -> void:
+	"""andere Jahreszeit: alles neu"""
+	jahr = str(m.jahreszeit())
+	for k: Vector2i in felder.keys():
+		_frei(k)
+	_job = {}
+	anzahl.clear()
+	_mitte = Vector2.INF
+
+
+func jetzt() -> void:
+	"""Test, Bilder: alles Fehlende sofort bauen"""
+	if str(m.jahreszeit()) != jahr:
+		neu()
+	_mitte = Vector2.INF
+	_suchen()
+	while not _job.is_empty() or not _offen.is_empty():
+		if _job.is_empty():
+			_job = _anfang(_offen.pop_back())
+		_weiter(Time.get_ticks_usec() + 1000000)
+
+
+func _suchen() -> void:
+	var c: Camera3D = focus_cam if focus_cam != null else (get_viewport().get_camera_3d() if is_inside_tree() else null)
+	if c == null:
+		c = m.view_cam
+	var p := Vector2(c.global_position.x, c.global_position.z)
+	if p.distance_to(_mitte) < 3.0:
+		return
+	_mitte = p
+	var soll := {}
+	for e: Array in [[p, LEICHT_WEIT if leicht else WEIT], [_kopf(), LEICHT_WEIT if leicht else WEIT_ME]]:
+		var o: Vector2 = e[0]
+		var r: float = e[1]
+		for j in range(floori((o.y - r) / FELD), floori((o.y + r) / FELD) + 1):
+			for i in range(floori((o.x - r) / FELD), floori((o.x + r) / FELD) + 1):
+				var nah := Vector2(clampf(o.x, i * FELD, (i + 1) * FELD), clampf(o.y, j * FELD, (j + 1) * FELD))
+				if nah.distance_to(o) < r:
+					soll[Vector2i(i, j)] = true
+	for k: Vector2i in felder.keys():
+		if not soll.has(k) and _mitte_von(k).distance_to(p) > WEIT + FELD * 1.3:
+			_frei(k)
+	_offen.clear()
+	for k: Vector2i in soll:
+		if not felder.has(k) and k != _job.get("k"):
+			_offen.append(k)
+	_offen.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return _mitte_von(a).distance_squared_to(p) > _mitte_von(b).distance_squared_to(p))
+
+
+func _kopf() -> Vector2:
+	if m.get("head") != null and (m.head as Node3D).is_inside_tree():
+		return Vector2(m.head.global_position.x, m.head.global_position.z)
+	return Vector2.ZERO
+
+
+static func _mitte_von(k: Vector2i) -> Vector2:
+	return (Vector2(k) + Vector2(0.5, 0.5)) * FELD
+
+
+func _frei(k: Vector2i) -> void:
+	for n: Node in felder[k]:
+		n.queue_free()
+	felder.erase(k)
+
+
+# ---- ein Feld: zuerst die Nester, dann Stück für Stück -------------------------------------------------------------------------
+func _passt(art: String) -> float:
+	"""Jahreszeit: wie viel davon (0 = nichts)"""
+	match art:
+		"fruehling":
+			return 1.0 if jahr == "fruehling" else 0.0
+		"gaense":
+			return {"fruehling": 1.0, "sommer": 0.8, "herbst": 0.15}.get(jahr, 0.0)
+		"wiese":
+			return {"fruehling": 0.6, "sommer": 1.0, "herbst": 0.2}.get(jahr, 0.0)
+		"kraut":
+			return {"fruehling": 1.0, "sommer": 0.9, "herbst": 0.5}.get(jahr, 0.0)
+		"halme", "nessel", "farn":
+			return {"fruehling": 0.6, "sommer": 1.0, "herbst": 0.6}.get(jahr, 0.0)
+		"laub":
+			return {"herbst": 2.6, "winter": 0.35}.get(jahr, 0.0)
+		"pilz":
+			return {"herbst": 2.0, "sommer": 0.5}.get(jahr, 0.0)
+		"apfel":
+			return 1.0 if jahr == "herbst" else 0.0
+		"duerr":
+			return {"winter": 1.0, "herbst": 0.5}.get(jahr, 0.0)
+	return 1.0
+
+
+func _waehlen(tab: Dictionary, r: RandomNumberGenerator) -> String:
+	var s := 0.0
+	for a: String in tab:
+		s += float(tab[a]) * _passt(a)
+	var w := r.randf() * s
+	for a: String in tab:
+		w -= float(tab[a]) * _passt(a)
+		if w < 0.0:
+			return a
+	return ""
+
+
+func _anfang(k: Vector2i) -> Dictionary:
+	felder[k] = []
+	var r := RandomNumberGenerator.new()
+	r.seed = hash(k) ^ 0x6b1e
+	var job := {"k": k, "r": r, "nester": [], "i": 0, "l": {}}
+	var von := Vector2(k) * FELD
+	_feste(job)
+	if leicht:
+		return job
+	var nester: Array = job["nester"]
+	# 1. Nester auf der Fläche; das Rauschen lässt ganze Flecken leer
+	for i in range(64):
+		var p := von + Vector2(r.randf(), r.randf()) * FELD
+		var wer := r.randf()
+		var b: String = orte.boden(p.x, p.y)
+		if b == "" or b == "nass" or i >= int(NESTER[b][0]) or wer > (0.95 if b == "wald" else 0.72) + 0.9 * _nz.get_noise_2d(p.x, p.y):
+			continue
+		var a := _waehlen(NESTER[b][1], r)
+		if a != "":
+			nester.append([a, p, 1.0, Vector2.ZERO])
+	# 2. am Fuss von Hecken, Zäunen und Mauern (lange dünne Hindernisse), an den Ecken der Häuser
+	for o: Dictionary in _hindernisse(von):
+		if not o.has("h"):
+			continue
+		var h: Vector2 = o["h"]
+		var lang := maxf(h.x, h.y)
+		var duenn := minf(h.x, h.y)
+		var laengs := Vector2(1, 0) if h.x > h.y else Vector2(0, 1)
+		var quer := Vector2(laengs.y, laengs.x)
+		if lang > 0.9 and duenn <= 1.05 and lang > duenn * 2.6:
+			for s: float in [-1.0, 1.0]:
+				var t := -lang + r.randf() * 1.5
+				while t < lang:
+					var p2 := _aussen(o, laengs * t + quer * s * (duenn + 0.2))
+					t += r.randf_range(0.6, 1.9)
+					if _nz.get_noise_2d(p2.x * 2.0 + 70.0, p2.y * 2.0) > -0.22 and Rect2(von, Vector2(FELD, FELD)).has_point(p2):
+						var a := _waehlen({"halme": 3.2, "kraut": 1.4, "nessel": 0.7, "laub": 1.7, "duerr": 2.6, "kiesel": 0.3}, r)
+						if a != "":
+							nester.append([a, p2, 0.6, _richtung(o, laengs)])
+		elif duenn >= 1.2 and lang >= 2.0:
+			for s: Vector2 in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
+				var p2 := _aussen(o, Vector2((h.x + 0.2) * s.x, (h.y - 0.4) * s.y))
+				if r.randf() < 0.6 and Rect2(von, Vector2(FELD, FELD)).has_point(p2):
+					var a := _waehlen({"halme": 2.5, "kraut": 1.5, "nessel": 0.5, "laub": 1.6, "duerr": 2.0}, r)
+					if a != "":
+						nester.append([a, p2, 0.5, _richtung(o, Vector2(0, 1))])
+	# 3. unter Bäumen
+	for t: Array in m.tree_spots:
+		var p3: Vector2 = t[0]
+		if not Rect2(von, Vector2(FELD, FELD)).has_point(p3):
+			continue
+		var nadel: bool = float(t[2]) < float(t[1]) * 1.3
+		for a: String in (["zapfen", "zapfen", "altlaub", "aeste"] if nadel else ["laub", "laub", "altlaub", "halme", "duerr"]):
+			if r.randf() < 0.75 * minf(1.0, _passt(a)):
+				nester.append([a, p3 + Vector2.from_angle(r.randf() * TAU) * r.randf_range(0.2, 1.3), 1.0, Vector2.ZERO])
+	if str(m.scene) == "garten" and Rect2(von, Vector2(FELD, FELD)).has_point(Vector2(4, -12)) and _passt("apfel") > 0.0:
+		for i in range(3):
+			nester.append(["apfel", Vector2(4, -12) + Vector2.from_angle(i * 2.1) * 0.9, 1.0, Vector2.ZERO])
+	# 4. am Wasser
+	for e: Array in orte.wasserlinien(von, FELD):
+		var p4 := Vector2(e[0].x, e[0].z)
+		var w := _nz.get_noise_2d(p4.x * 1.3, p4.y * 1.3 + 40.0)
+		match str(e[1]):
+			"schilf":
+				if w > -0.2:
+					nester.append(["schilf", p4, 1.0, Vector2.ZERO])
+				elif r.randf() < 0.6:
+					nester.append(["rund" if r.randf() < 0.7 else "treibholz", p4, 1.0, Vector2.ZERO])
+			"strand":
+				if w > 0.12 and r.randf() < 0.7:
+					nester.append([["rund", "rund", "kiesel", "treibholz"][r.randi() % 4], p4, 1.0, Vector2.ZERO])
+			_:
+				nester.append([["rund", "steine", "rund", "halme" if jahr != "winter" else "duerr"][r.randi() % 4], p4, 1.0, Vector2.ZERO])
+	return job
+
+
+func _hindernisse(von: Vector2) -> Array:
+	var out := []
+	var da := {}
+	for j in range(int(FELD / 4.0)):
+		for i in range(int(FELD / 4.0)):
+			for o: Dictionary in m.ob_grid.get(Vector2i(floori(von.x / 4.0) + i, floori(von.y / 4.0) + j), []):
+				if not da.has(o["id"]):
+					da[o["id"]] = true
+					out.append(o)
+	return out
+
+
+static func _aussen(o: Dictionary, p: Vector2) -> Vector2:
+	var v: Vector3 = (o["b"] as Basis) * Vector3(p.x, 0, p.y)
+	return (o["c"] as Vector2) + Vector2(v.x, v.z)
+
+
+static func _richtung(o: Dictionary, p: Vector2) -> Vector2:
+	var v: Vector3 = (o["b"] as Basis) * Vector3(p.x, 0, p.y)
+	return Vector2(v.x, v.z)
+
+
+func _weiter(bis: int) -> void:
+	var nester: Array = _job["nester"]
+	while int(_job["i"]) < nester.size():
+		_nest(nester[_job["i"]])
+		_job["i"] += 1
+		if Time.get_ticks_usec() > bis:
+			return
+	_fertig()
+
+
+func _nest(n: Array) -> void:
+	var r: RandomNumberGenerator = _job["r"]
+	var art: String = n[0]
+	var w: Array = ART[art]
+	var c: Vector2 = n[1]
+	var kopf := _kopf()
+	var ob: Array = m._ob_near(c)
+	var pl: Array = orte.platten_bei(c.x, c.y, 3.5)
+	var tabu: Array = orte.tabu.filter(func(t: Array) -> bool: return c.distance_to(t[0]) < float(t[1]) + 3.5)
+	var fassung := r.randi()
+	var hell: bool = orte.boden(c.x, c.y) in ["sand", "nass"] and art in ["rund", "kiesel", "steine"]      # am See heller Stein
+	for i in range(maxi(1, roundi(r.randi_range(w[0], w[1]) * (float(n[2]) if float(n[2]) < 1.0 else 1.0)))):
+		var d := Vector2.from_angle(r.randf() * TAU) * float(w[2]) * r.randf() * r.randf_range(0.5, 1.2)
+		if n[3] != Vector2.ZERO:                                    # am Rand: der Kante entlang
+			d = (n[3] as Vector2) * r.randf_range(-0.9, 0.9) + Vector2(r.randf_range(-0.1, 0.1), r.randf_range(-0.1, 0.1))
+		var p := c + (d if i > 0 or n[3] != Vector2.ZERO else d * 0.2)
+		var gr := r.randf_range(w[3], w[4])
+		var rot := r.randf() * TAU
+		var ton := r.randf()
+		var v := (fassung + (0 if r.randf() < 0.6 else 1)) % int(Netz.ARTEN[art][0])
+		if not _platz(art, p, gr, ob, pl, tabu, kopf):
+			continue
+		_dazu(art, v, _lage(art, p, gr, rot), Color(1.22, 1.2, 1.15) if hell else Color(1, 1, 1).darkened(0.2 * ton))
+
+
+func _platz(art: String, p: Vector2, gr: float, ob: Array, pl: Array, tabu: Array, kopf: Vector2) -> bool:
+	"""darf hier etwas liegen?"""
+	var dk := p.distance_to(kopf)
+	var hoch: float = float(Netz.ARTEN[art][2]) * gr
+	if dk < FREI_M or hoch > FREI_H + FREI_STEIG * dk:
+		return false
+	var b: String = orte.boden(p.x, p.y)
+	if b == "" or (b == "nass" and not art in ["schilf", "rund", "steine", "treibholz"]) or (b != "nass" and b != "ufer" and art == "schilf") \
+			or (b == "sand" and art in ["halme", "nessel", "farn", "fruehling", "wiese", "kraut", "gaense"]):
+		return false
+	for t: Array in tabu:
+		if p.distance_to(t[0]) < float(t[1]):
+			return false
+	if Orte.auf(pl, p.x, p.y, 0.5 if art in ["laub", "altlaub", "farn", "wiese", "steine", "rund"] else 0.22):
+		return false
+	for o: Dictionary in ob:
+		if float(m._ob_closest(o, p)[1]) < float(ART[art][5]) * gr:
+			return false
+	return true
+
+
+func _lage(art: String, p: Vector2, gr: float, rot: float) -> Transform3D:
+	var y: float = orte.boden_y.call(p.x, p.y)
+	var b := Basis(Vector3.UP, rot)
+	if art in LIEGT:
+		var e := 0.5
+		var n := Vector3(orte.boden_y.call(p.x - e, p.y) - orte.boden_y.call(p.x + e, p.y), 2.0 * e, orte.boden_y.call(p.x, p.y - e) - orte.boden_y.call(p.x, p.y + e)).normalized()
+		if n.y < 0.9999:
+			b = Basis(Quaternion(Vector3.UP, n)) * b
+	return Transform3D(b.scaled(Vector3.ONE * gr), Vector3(p.x, y, p.y))
+
+
+func _dazu(art: String, v: int, lage: Transform3D, farbe: Color) -> void:
+	var key := "%s|%d" % [art, v]
+	var l: Dictionary = _job["l"]
+	if not l.has(key):
+		l[key] = []
+	l[key].append([lage, farbe])
+	anzahl[art] = int(anzahl.get(art, 0)) + 1
+	if merk != null:
+		merk.append([art, lage, float(Netz.ARTEN[art][2]) * lage.basis.get_scale().y])
+
+
+func _feste(job: Dictionary) -> void:
+	"""Beete, Töpfe, Giesskanne: Ort steht fest, die Pflanzen wechseln mit der Jahreszeit"""
+	var war := _job
+	_job = job
+	var kopf := _kopf()
+	for e: Array in _fest.get(job["k"], []):
+		var art: String = e[0]
+		var v: int = e[1]
+		var t: Transform3D = e[2]
+		match art:
+			"beet", "topfblume":
+				match jahr:
+					"fruehling":
+						art = "tulpe" if art == "topfblume" or v % 4 < 3 else "fruehling"
+					"sommer":
+						art = "sommer"
+					"herbst":
+						art = "aster"
+					_:
+						if art == "topfblume":
+							continue
+						art = "duerr"
+						t.basis = t.basis.scaled(Vector3.ONE * 0.6)
+						if Orte._zahl(t.origin, 7.0) < 0.55:
+							continue
+			"salatbeet":
+				if jahr == "winter":
+					continue
+				art = "salat"
+		var p := Vector2(t.origin.x, t.origin.z)
+		if p.distance_to(kopf) < FREI_M + 0.5 or float(Netz.ARTEN[art][2]) * t.basis.get_scale().y > FREI_H + 0.05 + FREI_STEIG * p.distance_to(kopf):
+			continue
+		_dazu(art, v % int(Netz.ARTEN[art][0]), t, e[3])
+	_job = war
+
+
+func _fertig() -> void:
+	var k: Vector2i = _job["k"]
+	var l: Dictionary = _job["l"]
+	for key: String in l:
+		var art := key.get_slice("|", 0)
+		var liste: Array = l[key]
+		var mitte := Vector3.ZERO
+		for e: Array in liste:
+			mitte += (e[0] as Transform3D).origin / liste.size()
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = true
+		mm.mesh = Netz.netz(art, int(key.get_slice("|", 1)))
+		mm.instance_count = liste.size()
+		var weit := 0.0
+		for i in range(liste.size()):
+			var t: Transform3D = liste[i][0]
+			t.origin -= mitte
+			weit = maxf(weit, Vector2(t.origin.x, t.origin.z).length())
+			mm.set_instance_transform(i, t)
+			mm.set_instance_color(i, liste[i][1])
+		var g := MultiMeshInstance3D.new()
+		g.name = art
+		g.multimesh = mm
+		g.position = mitte
+		g.layers = 1
+		g.material_override = Netz.mat(_weite(art), m.noise_tex)
+		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if Netz.ARTEN[art][3] and not leicht else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		g.visibility_range_end = _weite(art) + weit + 1.0
+		add_child(g)
+		felder[k].append(g)
+	_job = {}
