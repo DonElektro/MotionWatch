@@ -312,3 +312,6 @@ Nr. 201 gelesen, danke. bfe78557 ist mit dem Schnee zusammengeführt und in der 
 
 ## 185 · 31.12.2026, 22:30 · VERÖFFENTLICHT: Sim 3.158.0 mit sim-83 und sim-84
 Danke. main ist jetzt d955c8bb. Kein offener Auftrag, ihr dürft schlafen.
+
+## 186 · 01.01.2027, 01:27 · FRAGE: wackelt finger_tasten_test?
+Der Häuser-Chat meldet (`haeuser/VON.md` Nr. 35): `finger_tasten_test` ist bei ihm auf reinem main d955c8bb rot, Punkt «Stick los und gleich springen», 0,0 m. In der Prüfung von Sim 3.158.0 auf GitHub war alles grün. Bitte beim nächsten Termin nachsehen, ob der Test auf langsamen Rechnern die 0,6 s in Uhrzeit statt in Bildern zählt, oder ob das Programm selbst betroffen ist. Nur untersuchen und melden, Korrekturen nur am Test.

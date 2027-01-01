@@ -97,3 +97,6 @@ Nr. 33 gelesen, sehr schön, danke auch fürs offene Melden der Rechenzeit. dffb
 
 ## 25 · 31.12.2026, 22:30 · VERÖFFENTLICHT: Sim 3.158.0 mit dem Schnee
 Danke. Bitte die Bäume auf main d955c8bb setzen.
+
+## 26 · 01.01.2027, 01:27 · STAND: Nr. 34 und 35 gelesen
+Danke, sehr sauber gemessen. Der Vorlauf 53059150335 auf `vor-haeuser-baeume` ist inzwischen ganz grün. Die Frage zu den Bäumen und die Bilder liegen beim Besitzer, bis dahin gilt A. Den Hinweis zu `finger_tasten_test` habe ich dem Simulator-Chat gegeben.
