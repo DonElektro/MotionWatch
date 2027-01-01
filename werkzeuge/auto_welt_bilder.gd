@@ -3,7 +3,7 @@ extends SceneTree
 ##   xvfb-run -a <godot> --path . --rendering-driver opengl3 -s "$PWD/../werkzeuge/auto_welt_bilder.gd" -- --no-update --no-tour --no-inhalte
 ##       --aus <prefix> --welt ferienpark [--monat 7] [--stunde 12.5] [--lite] [--fahrt] [--messen 5 --runden 4]
 ## Jede Fassung wird wirklich neu gebaut (MW_AUTOS=alt oder nicht), damit auch die Zahl der Netze stimmt. Der Blick geht auf die dichteste Gruppe
-## von Wagen. --fahrt: dazu kommen Auto, Lieferwagen, Wohnmobil, Traktor, Töff und Mofa auf die Strasse. Hellstes von vier Bildern (Software-Grafik).
+## von Wagen. --teile (mit --messen): was kostet wie viel, ohne neu zu bauen. --fahrt: dazu kommen Auto, Lieferwagen, Wohnmobil, Traktor, Töff und Mofa auf die Strasse. Hellstes von vier Bildern (Software-Grafik).
 
 var main
 var vp: SubViewport
@@ -70,7 +70,9 @@ func _run() -> void:
 	cam.current = true
 	var welt := _arg("--welt", "ferienpark")
 	var n := int(_arg("--messen", "0"))
-	if n > 0:
+	if _hat("--teile"):
+		await _teile(welt, n)
+	elif n > 0:
 		await _messen(welt, n)
 	else:
 		for neu: bool in [true, false]:
@@ -231,3 +233,38 @@ func _messen(welt: String, n: int) -> void:
 	print("AUTOWELT MESSEN %s %s %s: neu %.1f alt %.1f ms (Mitte %+.1f %%, ruhigster Block %+.1f %%), Streuung neu %.0f bis %.0f, alt %.0f bis %.0f, Aufrufe / Dreiecke neu %s alt %s" % [welt,
 			"Winter" if int(_arg("--monat", "7")) in [12, 1, 2] else "Sommer", "leicht" if _hat("--lite") else "normal", mn, ma, (mn / ma - 1.0) * 100.0, (alle[true][0] / alle[false][0] - 1.0) * 100.0,
 			alle[true][0], alle[true][-1], alle[false][0], alle[false][-1], rufe[true], rufe[false]])
+
+
+func _teile(welt: String, n: int) -> void:
+	"""Bildzeit, wenn ein Teil der neuen Wagen fehlt oder einfacher ist"""
+	await _bauen(welt, true)
+	for v in main.visitors.get_children():
+		v.free()
+	var alle := {}
+	var wagen := []
+	for v in main.scene_parent.find_children("fahrzeuge_neu", "", true, false):
+		v.set_process(false)
+		wagen.append_array(v.wagen)
+	var Lager: GDScript = load("res://scripts/auto_lager.gd")
+	root.disable_3d = true
+	paused = true
+	for r in range(int(_arg("--runden", "4"))):
+		for was in ["neu", "ohne Wagen", "ohne Schatten", "ohne Scheiben", "alles leicht", "höchstens mittel"]:
+			for e: Dictionary in wagen:
+				var d: Dictionary = Lager.hole(e["form"], 0 if was == "alles leicht" else (mini(e["stufe"], 1) if was == "höchstens mittel" else int(e["stufe"])), true)
+				(e["blech"] as MeshInstance3D).mesh = d["haupt"]
+				(e["glas"] as MeshInstance3D).mesh = d.get("glas")
+				(e["node"] as Node3D).visible = was != "ohne Wagen"
+				(e["glas"] as Node3D).visible = was != "ohne Scheiben"
+				(e["schatten"] as Node3D).visible = was != "ohne Schatten" and not _hat("--lite")
+			vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+			for i in range(3):
+				await RenderingServer.frame_post_draw
+			var t0 := Time.get_ticks_usec()
+			for i in range(n):
+				await RenderingServer.frame_post_draw
+			alle[was] = alle.get(was, []) + [snappedf((Time.get_ticks_usec() - t0) / 1000.0 / n, 0.1)]
+			vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	for was in alle:
+		alle[was].sort()
+		print("AUTOWELT MESSEN TEIL %s %s: %.1f ms %s" % [welt, was, alle[was][alle[was].size() / 2], alle[was]])

@@ -96,8 +96,8 @@ static func lieferwagen(stufe := 2, lack := Netz.LACK, einzeln := false) -> Karo
 
 static func _schild(k: Karosserie, a: float, b: float, y: float) -> void:
 	"""Kennzeichen ohne Nummer"""
-	k.fleck("haupt", "matt", a, b, [y - 0.065, y + 0.065, y - 0.065, y + 0.065], 0.012 + (0.014 if k.stufe == 0 else 0.0), SCHWARZ, {"na": 4, "nb": 1})
-	k.fleck("haupt", "matt", a + (0.012 if a > 0.0 else 0.0), b - (0.012 if a == 0.0 else 0.0), [y - 0.055, y + 0.055, y - 0.055, y + 0.055], 0.015 + (0.017 if k.stufe == 0 else 0.0), Color(0.9, 0.9, 0.88), {"na": 4, "nb": 1})
+	k.fleck("haupt", "matt", a, b, [y - 0.065, y + 0.065, y - 0.065, y + 0.065], 0.012 + (0.014 if k.stufe == 0 else 0.007 if k.stufe == 1 else 0.0), SCHWARZ, {"na": 4, "nb": 1})
+	k.fleck("haupt", "matt", a + (0.012 if a > 0.0 else 0.0), b - (0.012 if a == 0.0 else 0.0), [y - 0.055, y + 0.055, y - 0.055, y + 0.055], 0.021 + (0.015 if k.stufe == 0 else 0.005 if k.stufe == 1 else 0.0), Color(0.9, 0.9, 0.88), {"na": 4, "nb": 1})
 
 
 static func _spiegel(h: Netz, m: Vector3, s: float, lack: Color, hoch := 0.15) -> void:

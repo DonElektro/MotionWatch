@@ -78,7 +78,7 @@ static func auto(stufe := 2, lack := Netz.LACK, einzeln := false, kombi := false
 		k.fleck("haupt", "matt", a, b, [0.385, 0.515, 0.385, 0.515], 0.006, schwarz, {"na": 4, "nb": 1})
 		var a2 := 0.0 if v else k.s_x(0.255, false)
 		var b2 := k.s_x(0.255, true) if v else ende
-		k.fleck("haupt", "matt", a2, b2, [0.395, 0.505, 0.395, 0.505], 0.009, Color(0.9, 0.9, 0.88), {"na": 4, "nb": 1})
+		k.fleck("haupt", "matt", a2, b2, [0.395, 0.505, 0.395, 0.505], 0.016, Color(0.9, 0.9, 0.88), {"na": 4, "nb": 1})
 	_fugen(k, kombi)
 	_anbauten(k, 1.55 if kombi else 0.92)
 	if stufe > 0:
@@ -306,12 +306,12 @@ static func gelaende(stufe := 2, lack := Netz.LACK) -> Netz:
 	for v: float in [1.0, -1.0]:
 		for m: float in [-1.35, 1.35]:                                # Radlauf: ein Bogen aus Kunststoff deckt die Lücke über dem Rad
 			var ringe := []
-			var n := a.seg(18, 12, 6)
+			var n := a.seg(12, 10, 6)
 			for i in range(n + 1):
 				var w := lerpf(-0.22, PI + 0.22, float(i) / n)
 				var q := Vector3(0, sin(w), -cos(w))
 				ringe.append([Vector3(0.865 * v, 0.395, m * s.z) + q * 0.428, 0.055, 0.032, 3.5, Basis(Vector3.RIGHT, q, Vector3.RIGHT.cross(q))])
-			a.schlauch("matt", ringe, a.seg(12, 8, 4), schwarz)
+			a.schlauch("matt", ringe, a.seg(8, 6, 4), schwarz)
 		a.polster("matt", Vector3(0.845 * v, 0.325, 0), Vector3(0.15, 0.16, 1.94), 0.05, schwarz)                 # Schweller
 		a.polster("matt", Vector3(0, 0.345, 2.085 * v), Vector3(1.50, 0.17, 0.30), 0.08, schwarz)                  # Schürze vorn und hinten
 		a.polster("matt", Vector3(0, 0.345, 1.95 * v), Vector3(1.72, 0.15, 0.16), 0.05, schwarz)

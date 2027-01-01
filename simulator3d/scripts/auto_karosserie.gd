@@ -8,6 +8,7 @@ extends RefCounted
 
 const Netz = preload("res://scripts/auto_netz.gd")
 const SCHWARZ := Color(0.055, 0.055, 0.06)
+const HIMMEL := Color(0.56, 0.55, 0.53)        # helle Innenverkleidung
 
 var f: Dictionary
 var stufe := 2
@@ -450,6 +451,18 @@ func aufbau() -> void:
 				var h := teil(wo)
 				h.dreieck(st, p[i][j], p[i][j + 1], p[i + 1][j + 1], n[i][j], n[i][j + 1], n[i + 1][j + 1], c, c, c)
 				h.dreieck(st, p[i][j], p[i + 1][j + 1], p[i + 1][j], n[i][j], n[i + 1][j + 1], n[i + 1][j], c, c, c)
+		if stufe > 0:                                              # innen: Säulen, von den Scheiben aus zu sehen
+			for i in range(g1 + 1):
+				for j in range(sp.size() - 1):
+					if str(sp[j][4]) == "glas" and i < g1:
+						continue
+					var q := []
+					for e in [[i, j], [i, j + 1], [i + 1, j + 1], [i + 1, j]]:
+						q.append(p[e[0]][e[1]] - n[e[0]][e[1]] * 0.012)
+					var ni: Vector3 = -(n[i][j] as Vector3)
+					var zm: float = (float(sp[j][1]) + float(sp[j + 1][1])) / 2.0
+					var in_tuer: bool = tuer_einzeln and not zt.is_empty() and zm > float(zt[0]) - 0.001 and zm < float(zt[1]) + 0.001 and i < g1
+					teil(("tuer_r" if seite > 0.0 else "tuer_l") if in_tuer else "haupt").viereck("innen", q[0], q[1], q[2], q[3], ni, HIMMEL)
 		_rand = p[-1] if seite > 0.0 else _rand
 	# das Dach selbst
 	var dp := []
@@ -466,6 +479,11 @@ func aufbau() -> void:
 		dp.append(zp)
 		dn.append(zn)
 	teil("haupt").gitter("lack", dp, dn, lack)
+	if stufe > 0:                                                  # Dachhimmel
+		for i in range(0, dp.size() - 1):
+			for j in range(0, nq, 2):
+				var q := [dp[i][j], dp[i][mini(j + 2, nq)], dp[i + 1][mini(j + 2, nq)], dp[i + 1][j]]
+				teil("haupt").viereck("innen", q[0] + Vector3(0, -0.014, 0), q[1] + Vector3(0, -0.014, 0), q[2] + Vector3(0, -0.014, 0), q[3] + Vector3(0, -0.014, 0), Vector3.DOWN, HIMMEL)
 
 
 var _rand := PackedVector3Array()
@@ -481,7 +499,7 @@ func fleck(wo: String, st: String, s0: float, s1: float, hoehen: Array, hub: flo
 		na = int(o["na"])
 		nb = maxi(nb, 2)
 	var eck := float(o.get("rund", 0.0))
-	hub += [0.016 if s1 - s0 < 0.7 else (0.026 if bool(o.get("ganz", false)) else 0.026), 0.007, 0.0][stufe]                              # gröberes Blech steht weiter neben der genauen Fläche
+	hub += [0.016 if s1 - s0 < 0.7 else (0.026 if bool(o.get("ganz", false)) else 0.026), 0.013 if bool(o.get("ganz", false)) else 0.007, 0.0][stufe]                              # gröberes Blech steht weiter neben der genauen Fläche
 	for seite: float in o.get("seiten", [1.0, -1.0]):
 		var p := []
 		var n := []

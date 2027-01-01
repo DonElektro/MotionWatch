@@ -15,7 +15,7 @@ const Flora = preload("res://scripts/flora.gd")
 const Netz = preload("res://scripts/auto_netz.gd")
 const Lager = preload("res://scripts/auto_lager.gd")
 const Fahrend = preload("res://scripts/auto_fahrend.gd")
-const WEIT := [INF, 35.0, 12.0]               # m: bis hier gilt die Stufe
+const WEIT := [INF, 26.0, 9.0]               # m: bis hier gilt die Stufe
 const LUFT := 3.0                              # m: so viel weiter weg, bis sie wieder geht
 const HOECHSTENS := [0, 6, 1]                  # parkiert: so viele gleichzeitig mittel und nah
 const MOFA_KMH := 30.0
@@ -196,7 +196,12 @@ static func stelle(bib, kind: String, q: Dictionary, xf: Transform3D) -> void:
 	e["xf"] = xf
 	for mi: MeshInstance3D in [e["blech"], e["glas"], e["licht"]]:
 		if mi != null:
-			bib._lod(mi, "mid")
+			bib._lod(mi, "mid", false)
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if leicht(bib.m):                                              # wie die alten Teile: dort ohne Schatten
+		(e["schatten"] as MeshInstance3D).visible = false
+	else:
+		bib._lod(e["schatten"], "mid", false)
 	if e["licht"] != null:
 		(e["licht"] as MeshInstance3D).material_override = bib._gmat(bib.cc("*fff4d8"))      # brennt wie die alte Lampe
 
@@ -231,9 +236,11 @@ func _dazu(eltern: Node3D, xf: Transform3D, form: String, farbe: Color) -> Dicti
 	h.transform = xf
 	eltern.add_child(h, true)
 	var d = Lager.hole(form, 0, form.begins_with("b_"))            # bei static_car stehen sonst noch kurz die Kisten da
-	var e := {"node": h, "form": form, "farbe": farbe, "stufe": -1, "alte": [], "bib": null, "blech": _teil(h, "blech"), "glas": _teil(h, "glas"),
+	var e := {"node": h, "form": form, "farbe": farbe, "stufe": -1, "alte": [], "bib": null, "blech": _teil(h, "blech"), "glas": _teil(h, "glas"), "schatten": _teil(h, "schatten"),
 			"licht": _teil(h, "licht") if d != null and d.has("licht") else null}
-	e["glas"].cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for k: String in ["blech", "glas"]:                            # den Schatten wirft immer die leichte Fassung
+		e[k].cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	e["schatten"].cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 	wagen.append(e)
 	_stellen(e, 0)
 	return e
@@ -259,8 +266,9 @@ func _stellen(e: Dictionary, s: int) -> void:
 		_alt_zeigen(e)
 	var b: MeshInstance3D = e["blech"]
 	b.mesh = d["haupt"]
-	b.set_surface_override_material(0, Netz.material(e["farbe"]))
+	b.set_surface_override_material(0, Netz.material(e["farbe"], false))
 	(e["glas"] as MeshInstance3D).mesh = d.get("glas")
+	(e["schatten"] as MeshInstance3D).mesh = Lager.hole(e["form"], 0)["haupt"]
 	if e["licht"] != null:
 		(e["licht"] as MeshInstance3D).mesh = d.get("licht")
 

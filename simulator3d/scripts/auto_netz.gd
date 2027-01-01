@@ -20,17 +20,22 @@ var _gn := PackedVector3Array()
 const LACK := Color(1, 0, 1)                    # steht für die Lackfarbe (auch abgedunkelt): der Schattierer färbt, das Netz gilt für alle Farben
 static var _stoffe := {}                         # Lackfarbe -> Material
 static var _glas: StandardMaterial3D
+static var _aussen: Shader
 
 
 func _init(stufe_ := 2) -> void:
 	stufe = stufe_
 
 
-static func material(farbe := Color(0.6, 0.1, 0.1)) -> ShaderMaterial:
-	var k := farbe.to_html(false)
+static func material(farbe := Color(0.6, 0.1, 0.1), innen := true) -> ShaderMaterial:
+	"""innen = auch die Rückseiten zeichnen (offene Türen der fahrenden Wagen); parkiert und fern braucht es sie nicht"""
+	var k := farbe.to_html(false) + ("" if innen else "|aussen")
 	if not _stoffe.has(k):
 		var m := ShaderMaterial.new()
-		m.shader = SCHATTIERER
+		if not innen and _aussen == null:
+			_aussen = Shader.new()
+			_aussen.code = SCHATTIERER.code.replace("cull_disabled", "cull_back")
+		m.shader = SCHATTIERER if innen else _aussen
 		m.set_shader_parameter("lack", farbe)
 		_stoffe[k] = m
 	return _stoffe[k]
@@ -139,7 +144,7 @@ func kiste(st: String, mitte: Vector3, g: Vector3, col: Color, b := Basis()) -> 
 
 func polster(st: String, mitte: Vector3, g: Vector3, r: float, col: Color, b := Basis(), bauch := 0.0) -> void:
 	"""ein Quader mit runden Kanten (Radius r); bauch = so weit wölben sich die grossen Flächen"""
-	if stufe == 0:
+	if stufe == 0 or (stufe == 1 and minf(g.x, minf(g.y, g.z)) < 0.055):      # mittel: dünne Teile ohne runde Kanten
 		kiste(st, mitte, g, col, b)
 		return
 	var h := g * 0.5
@@ -302,9 +307,14 @@ static func rund_eck(x0: float, y0: float, x1: float, y1: float, r: float, n := 
 # ---- Räder --------------------------------------------------------------------------------------------------------------
 func rad(t: Transform3D, r: float, breit: float, felge: float, art := "stern", farbe := Color(0.72, 0.74, 0.77)) -> void:
 	"""ein Autorad um die x-Achse von t, +x = Aussenseite; felge = Radius der Felge"""
-	var n := seg(26, 18, 12)
+	var n := seg(26, 16, 10)
 	var b := breit / 2.0
 	var gummi := Color(0.085, 0.085, 0.09)
+	if stufe == 0:                                                 # fern: Reifen, heller Felgenring, dunkle Mitte
+		dreh("gummi", [[-b, felge * 0.9], [-b * 0.9, r], [b * 0.9, r], [b, r - 0.04], [b * 0.72, felge]], n, t, gummi)
+		dreh("alu", [[b * 0.72, felge], [b * 0.84, felge * 0.97], [b * 0.6, felge * 0.87]], n, t, farbe)
+		dreh("alu", [[b * 0.6, felge * 0.87], [b * 0.66, 0.0]], n, t, farbe.darkened(0.45))
+		return
 	var pr := [[-b * 0.7, felge * 0.96], [-b * 0.92, felge + (r - felge) * 0.25], [-b, felge + (r - felge) * 0.55], [-b * 0.93, r - 0.022], [-b * 0.8, r - 0.005]]
 	if stufe > 1:
 		for x: float in [-0.3, 0.3]:                       # Längsrillen
@@ -314,10 +324,8 @@ func rad(t: Transform3D, r: float, breit: float, felge: float, art := "stern", f
 	# Felgenbett und Horn
 	dreh("alu", [[b * 0.72, felge * 1.0], [b * 0.84, felge * 0.995], [b * 0.84, felge * 0.93], [b * 0.6, felge * 0.9], [-b * 0.4, felge * 0.86]], n, t, farbe)
 	dreh("matt", [[-b * 0.38, felge], [-b * 0.38, 0.0]], n, t, Color(0.05, 0.05, 0.055))
-	if stufe == 0:
-		dreh("alu", [[b * 0.7, 0.0], [b * 0.62, felge * 0.9]], n, t, farbe.darkened(0.15))
-		return
-	dreh("chrom", [[-b * 0.1, felge * 0.66], [-b * 0.02, felge * 0.66], [-b * 0.02, felge * 0.66], [-b * 0.02, 0.0]], n, t, Color(0.5, 0.5, 0.52))      # Bremsscheibe
+	if stufe > 1:
+		dreh("chrom", [[-b * 0.1, felge * 0.66], [-b * 0.02, felge * 0.66], [-b * 0.02, felge * 0.66], [-b * 0.02, 0.0]], n, t, Color(0.5, 0.5, 0.52))      # Bremsscheibe
 	if art == "stern":                                             # fünf Doppelspeichen
 		for i in range(5):
 			for s: float in [-1.0, 1.0]:
@@ -327,19 +335,19 @@ func rad(t: Transform3D, r: float, breit: float, felge: float, art := "stern", f
 				var d1 := Vector3(0, cos(w1), sin(w1))
 				var qu := Vector3(0, -d1.z, d1.y)
 				var ringe := []
-				for k in range(4):
-					var q := float(k) / 3.0
+				for k in range(seg(4, 3, 2)):
+					var q := float(k) / (seg(4, 3, 2) - 1)
 					var wo := (d0 * felge * 0.16).lerp(d1 * felge * 0.95, q) + Vector3(b * (0.66 + 0.16 * sin(PI * q * 0.9)), 0, 0)
 					ringe.append([t * wo, lerpf(0.030, 0.020, q) * felge / 0.22, 0.016, 3.0, t.basis * Basis(qu, Vector3.RIGHT, qu.cross(Vector3.RIGHT))])
-				schlauch("alu", ringe, 6, farbe, false)
+				schlauch("alu", ringe, seg(6, 4, 4), farbe, false)
 	else:                                                       # Scheibe mit Löchern (Stahlfelge, Nutzfahrzeug)
 		dreh("lack", [[b * 0.62, felge * 0.9], [b * 0.35, felge * 0.72], [b * 0.35, felge * 0.72], [b * 0.55, felge * 0.45], [b * 0.55, 0.0]], n, t, farbe)
-		for i in range(8):
+		for i in range(seg(8, 8, 0)):
 			var w := TAU * i / 8.0
 			var d := Vector3(0, cos(w), sin(w))
-			dreh("matt", [[b * 0.475, 0.0], [b * 0.475, felge * 0.1]], 8, t * Transform3D(Basis(), d * felge * 0.62 + Vector3(0.004, 0, 0)), Color(0.04, 0.04, 0.04))
+			dreh("matt", [[b * 0.475, 0.0], [b * 0.475, felge * 0.1]], seg(8, 5, 4), t * Transform3D(Basis(), d * felge * 0.62 + Vector3(0.004, 0, 0)), Color(0.04, 0.04, 0.04))
 	dreh("alu", [[b * 0.6, felge * 0.25], [b * 0.84, felge * 0.23], [b * 0.9, felge * 0.17], [b * 0.9, 0.0]], seg(16, 12, 8), t, farbe)
-	for i in range(5):
+	for i in range(5 if stufe > 1 else 0):
 		var w2 := TAU * (i + 0.5) / 5.0
 		dreh("chrom", [[b * 0.8, 0.008], [b * 0.9, 0.008], [b * 0.9, 0.008], [b * 0.9, 0.0]], 6, t * Transform3D(Basis(), Vector3(0, cos(w2), sin(w2)) * felge * 0.3), Color(0.55, 0.55, 0.57))
 
