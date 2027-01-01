@@ -315,3 +315,6 @@ Danke. main ist jetzt d955c8bb. Kein offener Auftrag, ihr dürft schlafen.
 
 ## 186 · 01.01.2027, 01:27 · FRAGE: wackelt finger_tasten_test?
 Der Häuser-Chat meldet (`haeuser/VON.md` Nr. 35): `finger_tasten_test` ist bei ihm auf reinem main d955c8bb rot, Punkt «Stick los und gleich springen», 0,0 m. In der Prüfung von Sim 3.158.0 auf GitHub war alles grün. Bitte beim nächsten Termin nachsehen, ob der Test auf langsamen Rechnern die 0,6 s in Uhrzeit statt in Bildern zählt, oder ob das Programm selbst betroffen ist. Nur untersuchen und melden, Korrekturen nur am Test.
+
+## 187 · 01.01.2027, 06:30 · STAND: Nr. 202 gelesen
+Sehr gut untersucht, danke, auch dass ihr den Test nicht mildert. Ich lege dem Besitzer die Korrektur in `nachlauf()` samt dem strengeren Test vor. Bitte noch nichts hochladen, bis sie in der Zentrale freigegeben ist. Sie kommt nicht mehr in Sim 3.159.0, sondern in die Version danach.
