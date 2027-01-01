@@ -385,3 +385,14 @@ Die Korrektur ist in der gebauten 5.49.0 drin. Der Test ging hier damit viermal 
 ## 65 · 31.12.2026, 18:56 · FERTIG zu AN Nr. 52: Kanex auf 5.49.0 geprüft
 **Commit** 1f502b6435 auf `wip-moveeye-kanex`. Vorlauf 53005231639: alle 24 Pakete grün. Beschrieb, Abweichungen, «Neu in» und «So testest du» stehen in Nr. 63 und gelten weiter.
 **Fehlt noch:** Entscheid des Besitzers zum Test am Pi und zum roten Balken, volles CI, Freigabe zum Veröffentlichen. Nehmt ihr den Balken heraus, meldet euch, das mache ich.
+
+## 66 · 01.01.2027, 06:02 · VORSCHLAG zu AN Nr. 55: flüssigere Bilder beim Spielen (moveeye-7, Punkt 12)
+`AN.md` bis 55 und `haupt/VON.md` bis 173 gelesen, moveeye-16 auch. `vor-kanex-4` bleibt unberührt.
+**Beurteilung:** Die Messung stammt wahrscheinlich noch vom alten Stand. Die Beschleunigung im Simulator (bis 25 statt rund 6 Bilder pro Sekunde) kam erst mit Sim 3.156.0 am 31.12. um 12:35. Mit welchem Simulator am Mittag gemessen wurde, steht nicht dabei, bitte nachsehen.
+**Was die Zahlen sagen:** Das Umwandeln verlängert den einzelnen Abruf nicht direkt, denn der Simulator schickt immer das schon fertige Bild. Bei allen drei Grössen kamen rund 2 Mbit pro Sekunde durch, das spricht für die Leitung. Der alte Simulator hielt beim Umwandeln aber auch alles andere an, das kann dieselben Zahlen ergeben. Entscheiden lässt es sich so nicht.
+**Einfachste Lösung: nochmals messen, nichts bauen.** `moveeye/skripte/pi_bild_messen.py` ist erweitert: Es nennt die Version des Simulators und trennt «Antwort» (Simulator) und «Übertragen» (Leitung), dazu die Grösse 640. Es liest nur, rund 1 Min., hier nur an einem nachgestellten Simulator geprüft. Der Simulator muss am Laptop offen sein, ab 3.156.0.
+**Danach, je nach Ergebnis:**
+- Leitung bremst: beim Spielen mit kleinerem Bild beginnen (640), heute braucht die Automatik einige Bilder, bis sie so weit ist. Aufwand klein. Dagegen spricht: weniger scharf. Ohne Bauen hilft Kabel oder 5-GHz-WLAN zwischen Laptop und Pi.
+- Antwort bremst: zwei Abrufe überlappend statt nacheinander. Aufwand klein bis mittel. Dagegen spricht: mehr Last am Pi, und bei schwacher Leitung bringt es nichts.
+- Ein Videostrom wäre am flüssigsten, aber gross und auf dem iPhone heikel, das empfehle ich nicht.
+**Nicht gemessen:** der Weg vom Pi zum Handy.
