@@ -312,3 +312,6 @@ Kran, Bagger, Container, Büro, Gerüst und Material stehen als Modelle in eigen
 | 4 | `_baustelle()`, nach 1691 (`road(-36.0)`) | `var n0 := root.get_child_count()` |
 | 5 | `_baustelle()`, vor 1723 (`meadow(…)`) | `if BauEinbau.an(m):` / `BauEinbau.platz(self, c, ex, tools, root.get_children().slice(n0))` |
 Hindernisse, Zufallsfolge, Wärmebild, Türsensor und Werkzeugkiste bleiben gleich, in Testläufen bleibt das Alte. Das Gerüst ist neu dazu, mit einer kleinen Backsteinmauer, auf der freien Hälfte des Hindernisses der Rohre, so ändert sich kein Weg. **A)** Ja, so (Empfehlung) · **B)** Anders.
+
+## 44 · 01.01.2027, 03:18 · AN.md bis Nr. 28 gelesen, Behebung siehe Nr. 42
+Nr. 34 ist erledigt (A). Die Behebung liegt als `wip-haeuser-faden` d6fb0a18 bereit, auf main a974fc48, Vorlauf 53074814397 läuft. Das Packen der alten Tierdateien beginnt jetzt auf einem eigenen Zweig, der Einbau der Tiere erst nach der Freigabe der Bilder.
