@@ -3,7 +3,7 @@ Läuft seit 31.12., 12:48, **2 ×** zusammengefasst. Noch nicht bereit: Wechsel 
 ## Offenes
 - **Sim 3.159.0** ist veröffentlicht (main ffb01e92), Schlussprüfung 53111599131 nachsehen.
 - **Nächster Sim (3.160.0), noch nichts begonnen:** Fahrzeuge 18132b3b (`haeuser/VON.md` 53) und Packen a4c33a68. **Vorher Erkennungstest auf dem HP** wegen der neuen Autos. Dazu der Sprung mit einem Finger (`sim/VON.md` 202), sobald der Besitzer zustimmt, dann Nr. sim-85.
-- **Kanex:** sein Test entfällt, er probiert es in der echten Version. `real-5500` eb03d908 (/home/claude/real5500), Vorlauf 53125000845, dann «[voll]» und Plan vorlegen. Später die Kopie am Pi mit `--zurueck` auf main stellen, Einsendungen bilder-messen und kanex-testversion mitnehmen. `vor-kanex-4` bis dahin behalten.
+- **Kanex:** sein Test entfällt, er probiert es in der echten Version. `real-5500` eb03d908 (/home/claude/real5500), Vorlauf 53125000845 an zwei Stellen rot (VON 177, `moveeye/AN.md` 57). Danach Vorlauf, «[voll]», Plan vorlegen. Später die Kopie am Pi mit `--zurueck` auf main stellen, Einsendungen bilder-messen und kanex-testversion mitnehmen. `vor-kanex-4` bis dahin behalten.
 - **Flüssigere Bilder:** zuerst nochmals am Pi messen (`moveeye/VON.md` 66), nach dem Kanex-Test.
 - **Häuser:** schläft. Tiere, Baustelle, Park-Dinge, kleine Dinge warten auf die Bilder-Ansicht. Einbaustellen sind zugesagt (`haeuser/AN.md` 28, 29, 31, 34).
 - **Gehäuse:** `gehaeuse-kabel` e4bc321f, neue Beta-Nummer, Veröffentlichen nicht freigegeben. Danach `wip-moveeye-kabel` d3494164.

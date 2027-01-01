@@ -1,20 +1,20 @@
-Zeit: 01.01. 11:22
+Zeit: 01.01. 12:10
 Teil: Sim 3.159.0
-Ampel: 🟡
+Ampel: 🔴
 Prozent: 60
-Macht gerade: MoveEye 5.50.0 (Kanex) in der Prüfung
-Fertig: Vorlauf bis 12:10, grosse Prüfung 01.01. 13:00–14:00
+Macht gerade: MoveEye 5.50.0 (Kanex) liegt: zwei Stellen in der Prüfung rot, schläft bis Samstag
+Fertig: offen, weiter ab Sa 02.01. 17:00
 Assistenten: 0
 Wartet auf Besitzer: nein
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
-Danach: grün: Plan vorlegen, sonst Pause bis Sa 02.01. 17:00
+Danach: ab Sa 02.01. 17:00 Ursache suchen, Chat wechseln
 Zusammengefasst: 2
 Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und haupt-132 bis haupt-140 ohne haupt-139, dazu haupt-141 bis haupt-150 haupt-152 bis haupt-155, haupt-158, haupt-159, haupt-156, haupt-157 (Zentrale), haupt-160 bis haupt-166
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
 Teile: Sim 3.159.0, echte Bäume | 100 | 01.01. 09:13
-Teile: MoveEye 5.50.0 mit Kanex | 60 | 01.01. 13:00–14:00
+Teile: MoveEye 5.50.0 mit Kanex | 60 | liegt bis Sa 02.01. 17:00
 Teile: Zwei Skript-Fehler (haupt-165) | 100 | 01.01. 06:05
 Teile: Sim 3.158.0, Finger-Tasten und Schnee | 100 | 31.12. 22:27
 Teile: Nie mehr umsonst beamen | 100 | 31.12. 13:06

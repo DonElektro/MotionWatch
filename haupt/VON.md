@@ -425,3 +425,9 @@ Freigegeben, Nr. haupt-166. Echte Bäume statt Kugeln, dazu beide Stellen gegen 
 
 ## 176 · 01.01.2027, 11:22 · STAND: Ausnahme von der Pause, MoveEye 5.50.0 mit Kanex wird geprüft
 Auftrag des Besitzers, Nr. haupt-167: Kanex-Version vorbereiten und ganz prüfen, sein Test vorher entfällt, er probiert es in der echten Version. `real-5500` eb03d908 = `wip-moveeye-kanex` 1f502b6435 und main mit Sim 3.159.0, «Neu in» in fünf Sprachen. Vorlauf 53125000845 läuft. Ist etwas rot, bleibt es bis Samstag, 17:00 liegen. Für alle anderen gilt die Pause weiter.
+
+## 177 · 01.01.2027, 12:10 · PROBLEM: MoveEye 5.50.0, Vorlauf an zwei Stellen rot, liegt bis Samstag
+Vorlauf 53125000845 auf `real-5500` eb03d908, Versuch 1: 21 Pakete grün, zwei rot. Die grosse Prüfung ist nicht gestartet. Auf Wunsch des Besitzers nicht weiter gesucht und nicht wiederholt.
+1. `kanex_web_test` (kern-6): «An PS5» läuft: die neue Belegung ruht.
+2. Rundgang «Der Controller schaltet den Schutz nie» (kern-7): Zeitlimit von 12 Min. erreicht, kein Fehler genannt. Die Gruppe lief zusammen mit 21 anderen Tests.
+Mit 5.49.0 waren beide im Vorlauf 53005231639 grün. Neu dazu kamen nur Sim 3.158.0 und 3.159.0, die Nummer 5.50.0 und «Neu in». Ob es am Programm oder am langsamen Rechner liegt, ist **offen**.

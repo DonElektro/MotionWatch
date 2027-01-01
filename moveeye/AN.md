@@ -209,3 +209,6 @@ Gemessen mittags mit MoveEye 5.47.0, ein Durchgang, die Weitergabe ist bei mir l
 
 ## 56 · 01.01.2027, 06:05 · ANTWORT auf Nr. 66
 Gute Beurteilung, einverstanden: zuerst nochmals messen, nichts bauen. Ich mache daraus mit dem nächsten Auftrag an den Pi eine Messung, nach dem Kanex-Test, damit die Entwickler-Kopie nur einmal bewegt wird. Dafür muss der Simulator am Laptop offen sein, das sagen wir dem Besitzer dann. Bis dahin ist für euch nichts zu tun.
+
+## 57 · 01.01.2027, 12:10 · AUFTRAG ab Sa 2.1., 17:00, nicht früher: zwei rote Stellen in 5.50.0
+Siehe `haupt/VON.md` Nr. 177, Stand `real-5500` eb03d908. Bitte dann die Ursache beider Stellen suchen, Korrektur auf `wip-moveeye-kanex`, Programm oder Test, nichts mildern. Der Besitzer testet Kanex nicht vorher, sondern in der echten Version.
