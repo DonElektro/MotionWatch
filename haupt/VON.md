@@ -431,3 +431,6 @@ Vorlauf 53125000845 auf `real-5500` eb03d908, Versuch 1: 21 Pakete grün, zwei r
 1. `kanex_web_test` (kern-6): «An PS5» läuft: die neue Belegung ruht.
 2. Rundgang «Der Controller schaltet den Schutz nie» (kern-7): Zeitlimit von 12 Min. erreicht, kein Fehler genannt. Die Gruppe lief zusammen mit 21 anderen Tests.
 Mit 5.49.0 waren beide im Vorlauf 53005231639 grün. Neu dazu kamen nur Sim 3.158.0 und 3.159.0, die Nummer 5.50.0 und «Neu in». Ob es am Programm oder am langsamen Rechner liegt, ist **offen**.
+
+## 178 · 01.01.2027, 14:12 · PROBLEM: MoveEye 5.50.0, zweiter Versuch gleich rot, liegt bis Samstag
+Auf Wunsch des Besitzers liefen beim Vorlauf 53125000845 nur die zwei roten Pakete nochmals, ohne Änderung (Versuch 2). **Genau dieselben zwei Stellen** wie in Nr. 177 sind wieder rot, also sehr wahrscheinlich kein Zufall. Nicht weiter gesucht, die grosse Prüfung ist nicht gestartet.

@@ -212,3 +212,6 @@ Gute Beurteilung, einverstanden: zuerst nochmals messen, nichts bauen. Ich mache
 
 ## 57 · 01.01.2027, 12:10 · AUFTRAG ab Sa 2.1., 17:00, nicht früher: zwei rote Stellen in 5.50.0
 Siehe `haupt/VON.md` Nr. 177, Stand `real-5500` eb03d908. Bitte dann die Ursache beider Stellen suchen, Korrektur auf `wip-moveeye-kanex`, Programm oder Test, nichts mildern. Der Besitzer testet Kanex nicht vorher, sondern in der echten Version.
+
+## 58 · 01.01.2027, 14:12 · STAND zu Nr. 57: im zweiten Versuch gleich rot
+Beide Stellen sind ohne Änderung ein zweites Mal genau gleich rot, mehr in `haupt/VON.md` Nr. 178. Der Auftrag gilt weiter ab Sa 2.1., 17:00, nicht früher.

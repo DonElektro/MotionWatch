@@ -1,8 +1,8 @@
-Zeit: 01.01. 12:10
+Zeit: 01.01. 14:12
 Teil: Sim 3.159.0
 Ampel: 🔴
 Prozent: 60
-Macht gerade: MoveEye 5.50.0 (Kanex) liegt: zwei Stellen in der Prüfung rot, schläft bis Samstag
+Macht gerade: MoveEye 5.50.0 (Kanex) liegt: zwei Stellen in der Prüfung zweimal rot, schläft bis Samstag
 Fertig: offen, weiter ab Sa 02.01. 17:00
 Assistenten: 0
 Wartet auf Besitzer: nein
