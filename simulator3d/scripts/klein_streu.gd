@@ -21,6 +21,7 @@ const FELD := 16.0
 const WEIT := 36.0                     # m: so weit um die Ansicht werden Felder gebaut
 const WEIT_ME := 30.0                  # m: um MoveEye, immer da
 const LEICHT_WEIT := 20.0
+const NAH := 7.0                      # m bis zur Mitte einer Gruppe: näher die feine, sonst die grobe Fassung (klein_netz.gd GROB)
 const JE_BILD_US := 1500
 const FREI_M := 2.0                    # um MoveEye gar nichts
 const FREI_H := 0.1                    # m: so hoch darf etwas gleich daneben sein …
@@ -493,14 +494,31 @@ func _fertig() -> void:
 			weit = maxf(weit, Vector2(t.origin.x, t.origin.z).length())
 			mm.set_instance_transform(i, t)
 			mm.set_instance_color(i, liste[i][1])
-		var g := MultiMeshInstance3D.new()
-		g.name = art
-		g.multimesh = mm
-		g.position = mitte
-		g.layers = 1
-		g.material_override = Netz.mat(_weite(art), m.noise_tex)
-		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if Netz.ARTEN[art][3] and not leicht else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var g := _knoten(art, mm, mitte)
 		g.visibility_range_end = _weite(art) + weit + 1.0
-		add_child(g)
 		felder[k].append(g)
+		if art in Netz.GROB and not leicht:
+			var fern := MultiMesh.new()
+			fern.transform_format = MultiMesh.TRANSFORM_3D
+			fern.use_colors = true
+			fern.mesh = Netz.grob(art, int(key.get_slice("|", 1)))
+			fern.instance_count = liste.size()
+			fern.buffer = mm.buffer
+			var g2 := _knoten(art, fern, mitte)
+			g2.visibility_range_begin = NAH
+			g2.visibility_range_end = g.visibility_range_end
+			g.visibility_range_end = NAH
+			felder[k].append(g2)
 	_job = {}
+
+
+func _knoten(art: String, mm: MultiMesh, mitte: Vector3) -> MultiMeshInstance3D:
+	var g := MultiMeshInstance3D.new()
+	g.set_meta("art", art)
+	g.multimesh = mm
+	g.position = mitte
+	g.layers = 1
+	g.material_override = Netz.mat(_weite(art), m.noise_tex)
+	g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if Netz.ARTEN[art][3] and not leicht else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(g)
+	return g

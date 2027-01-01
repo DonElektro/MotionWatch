@@ -56,6 +56,13 @@ func _netze() -> void:
 			tri += n.surface_get_array_index_len(0) / 3
 			ecken += n.surface_get_array_len(0)
 	print("ZEIT alle Netze %.0f ms, %d Dreiecke, %d Ecken" % [(Time.get_ticks_usec() - t0) / 1000.0, tri, ecken])
+	for a: String in Netz.GROB:
+		for v in range(int(Netz.ARTEN[a][0])):
+			var f: ArrayMesh = Netz.netz(a, v)
+			var g: ArrayMesh = Netz.grob(a, v)
+			var nf := f.surface_get_array_index_len(0) / 3
+			var ng := g.surface_get_array_index_len(0) / 3
+			ok("grob %s %d: %d statt %d Dreiecke, gleich hoch" % [a, v, ng, nf], ng < nf * 0.72 and absf(g.get_aabb().end.y - f.get_aabb().end.y) < 0.09)
 	for a: String in Netz.ARTEN:
 		for v in range(int(Netz.ARTEN[a][0])):
 			var n: ArrayMesh = Netz.netz(a, v)

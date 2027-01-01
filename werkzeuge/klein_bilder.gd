@@ -20,6 +20,7 @@ const FAELLE := {
 	"garten_baum": ["garten", "", Vector3(0.6, 1.7, -8.8), Vector3(4.2, 0.4, -12.4), 62.0],
 	"garten_rasen": ["garten", "", Vector3(-3.5, 1.2, -10.0), Vector3(-1.0, 0.0, -13.0), 62.0],
 	"garten_moveeye": ["garten", "", null, null, 0.0]}
+const Netz = preload("res://scripts/klein_netz.gd")
 var main
 var vp: SubViewport
 var cam: Camera3D
@@ -118,6 +119,9 @@ func _run() -> void:
 				print("KLEIN %s: Anfang %.1f ms, Felder %.1f ms (%d)" % [name, (t1 - t0) / 1000.0, (Time.get_ticks_usec() - t1) / 1000.0, k.felder.size()])
 			k.focus_cam = cam
 			k.jetzt()
+			if _hat("--teile"):
+				await _teile(name, k)
+				continue
 			if int(_arg("--messen", "0")) > 0:
 				await _messen(name, jahr, k)
 				continue
@@ -127,14 +131,15 @@ func _run() -> void:
 				b.save_png("%s%s%s%s_%s.png" % [_arg("--aus", "/tmp/"), name, "" if jahr == "sommer" else "_" + jahr, "_lite" if _hat("--lite") else "", "neu" if neu else "alt"])
 				print("KLEIN %s %s %s: Helligkeit %.1f" % [name, jahr, "neu" if neu else "alt", _mittel(b)])
 			print("KLEIN %s %s: %s" % [name, jahr, k.anzahl])
-			if _hat("--wo"):                                          # Arten und Abstand vor der Kamera
+			if _hat("--wo"):                                          # Dreiecke je Art vor der Kamera
 				var da_ := {}
 				for l: Array in k.felder.values():
 					for gg: MultiMeshInstance3D in l:
-						for i in range(gg.multimesh.instance_count):
-							var q: Vector3 = cam.global_transform.affine_inverse() * (gg.position + gg.multimesh.get_instance_transform(i).origin)
-							if q.z < -1.0 and absf(q.x) < -q.z * 1.06 and q.z > -12.0:
-								da_[gg.name.rstrip("0123456789")] = int(da_.get(gg.name.rstrip("0123456789"), 0)) + 1
+						var weit: float = gg.global_position.distance_to(cam.global_position)
+						if weit < gg.visibility_range_begin or weit > gg.visibility_range_end or not cam.is_position_in_frustum(gg.global_position):
+							continue
+						var q: String = gg.get_meta("art")
+						da_[q] = int(da_.get(q, 0)) + gg.multimesh.instance_count * gg.multimesh.mesh.surface_get_array_index_len(0) / 3
 				print("KLEIN WO ", da_)
 	quit()
 
@@ -196,6 +201,42 @@ func _bild() -> Image:
 				im = b
 	vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	return im
+
+
+func _teile(name: String, k) -> void:
+	"""was kostet wie viel? Immer dieselbe Ansicht, je Fassung mehrmals, der Reihe nach"""
+	var n := int(_arg("--messen", "4"))
+	var einfach := StandardMaterial3D.new()
+	einfach.vertex_color_use_as_albedo = true
+	einfach.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var teile := []
+	for l: Array in k.felder.values():
+		teile.append_array(l)
+	var mats := teile.map(func(g) -> Material: return g.material_override)
+	var fest := ["steine", "rund", "kiesel", "treibholz", "randstein", "erde", "strunk", "stamm", "aeste", "zapfen", "topf", "kanne", "pilz"]
+	var alle := {}
+	paused = true
+	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	for r in range(int(_arg("--runden", "4")) + 1):
+		for was: String in ["alt", "neu", "einfaches Material", "ohne Schatten", "nur Festes", "nur Pflanzen", "nur nah (12 m)"]:
+			_zeigen(k, was != "alt")
+			for i in range(teile.size()):
+				var g: MultiMeshInstance3D = teile[i]
+				var f: bool = str(g.get_meta("art")) in fest
+				g.visible = not ((was == "nur Festes" and not f) or (was == "nur Pflanzen" and f) or (was == "nur nah (12 m)" and g.global_position.distance_to(cam.global_position) > 12.0))
+				g.material_override = einfach if was == "einfaches Material" else mats[i]
+				g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if was == "ohne Schatten" else (GeometryInstance3D.SHADOW_CASTING_SETTING_ON if Netz.ARTEN[g.get_meta("art")][3] else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+			for i in range(2):
+				await RenderingServer.frame_post_draw
+			var t0 := Time.get_ticks_usec()
+			for i in range(n):
+				await RenderingServer.frame_post_draw
+			if r > 0:
+				alle[was] = alle.get(was, []) + [(Time.get_ticks_usec() - t0) / 1000.0 / n]
+	for was: String in alle:
+		alle[was].sort()
+		print("KLEIN TEIL MESSEN %s %s: %.1f ms (%.1f bis %.1f)" % [name, was, alle[was][alle[was].size() / 2], alle[was][0], alle[was][-1]])
+	paused = false
 
 
 func _messen(name: String, jahr: String, k) -> void:
