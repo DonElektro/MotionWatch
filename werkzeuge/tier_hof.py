@@ -299,7 +299,7 @@ def verfeinern(t, h, mal=3, rund=0.6):
         t.I = np.array(aus)
 
 
-def glaetten(t, maske, mal=6, staerke=0.5):
+def glaetten(t, maske, mal=6, staerke=0.5, rueck=1.04):
     """Kanten des groben Originals weich machen (Taubin, ohne zu schrumpfen); maske 0..1 je Punkt"""
     key = np.round(t.P / 1e-4).astype(np.int64)
     _, erst, inv = np.unique(key, axis=0, return_index=True, return_inverse=True)
@@ -315,8 +315,45 @@ def glaetten(t, maske, mal=6, staerke=0.5):
         np.add.at(s, E[:, 0], P[E[:, 1]])
         np.add.at(s, E[:, 1], P[E[:, 0]])
         d = s / np.maximum(gr, 1)[:, None] - P
-        P += d * (staerke if k % 2 == 0 else -staerke * 1.04) * m[:, None]
+        P += d * (staerke if k % 2 == 0 else -staerke * rueck) * m[:, None]
     t.P = P[inv]
+
+
+def nachbar_mittel(t, P, F, mal):
+    """ein Feld F (je Punkt ein Vektor) über die Nachbarn mitteln; Ergebnis mit Länge 1"""
+    _, erst, inv = np.unique(np.round(P / 1e-4).astype(np.int64), axis=0, return_index=True, return_inverse=True)
+    inv = inv.reshape(-1)
+    I = inv[t.I]
+    E = np.unique(np.sort(np.concatenate([I[:, [0, 1]], I[:, [1, 2]], I[:, [2, 0]]]), 1), axis=0)
+    D = F[erst]
+    for _ in range(mal):
+        s = D.copy()
+        np.add.at(s, E[:, 0], D[E[:, 1]])
+        np.add.at(s, E[:, 1], D[E[:, 0]])
+        D = s / np.maximum(np.linalg.norm(s, axis=1, keepdims=True), 1e-9)
+    return D[inv]
+
+
+def gewichte_glaetten(t, maske, mal=8):
+    """Knochen-Gewichte über die Nachbarn mitteln: dicke Wolle knickt sonst an jedem Gelenk in Falten"""
+    _, erst, inv = np.unique(np.round(t.P / 1e-4).astype(np.int64), axis=0, return_index=True, return_inverse=True)
+    inv = inv.reshape(-1)
+    D = np.zeros((len(t.P), len(t.joints)))
+    for k in range(4):
+        np.add.at(D, (np.arange(len(t.P)), t.J[:, k]), t.W[:, k])
+    D, m = D[erst], maske[erst][:, None]
+    I = inv[t.I]
+    E = np.unique(np.sort(np.concatenate([I[:, [0, 1]], I[:, [1, 2]], I[:, [2, 0]]]), 1), axis=0)
+    gr = np.bincount(E.reshape(-1), minlength=len(D)).astype(float)[:, None]
+    for _ in range(mal):
+        s = np.zeros_like(D)
+        np.add.at(s, E[:, 0], D[E[:, 1]])
+        np.add.at(s, E[:, 1], D[E[:, 0]])
+        D = D + (s / np.maximum(gr, 1) - D) * 0.7 * m
+    D = D[inv]
+    J = np.argsort(-D, 1)[:, :4]
+    W = np.take_along_axis(D, J, 1)
+    t.J, t.W = np.where(W > 0, J, 0), W / np.maximum(W.sum(1, keepdims=True), 1e-9)
 
 
 def anhaengen(t, P, I, mat, quelle=None, knochen=None):
@@ -638,12 +675,16 @@ def schaf_zusatz(t):
     w = np.clip(r + ob + schopf + g["schwanz"], 0, 1)
     w = np.where(kopf > 0.5, schopf, w) * (1 - np.pad(t.ohren, (0, len(P) - len(t.ohren))))
     t.wolle = sst(0.35, 0.75, w) * (t.mat != "Material.011")
+    glaetten(t, t.wolle, 7, 0.6, 0.0)                                        # schmale Dreiecke des Originals gleichmässig verteilen
+    P = t.P
     N = tm.normalen(P, t.I)
-    lock = (1 - zellen(P, 5.5)) * 0.10 + (1 - zellen(P, 11.0, 3.0)) * 0.035
-    dick = 0.20 - 0.10 * schopf - 0.03 * ob
+    N = nachbar_mittel(t, P, N, 10)
+    lock = (1 - zellen(P, 5.0)) * 0.075 + (1 - zellen(P, 8.5, 3.0)) * 0.04
+    dick = 0.23 - 0.16 * schopf - 0.03 * ob
     t.P = P + N * (t.wolle * (dick + lock))[:, None]
-    t.locke = lock / 0.135
-    glaetten(t, t.wolle, 1, 0.35)
+    gewichte_glaetten(t, t.wolle, 14)
+    t.locke = lock / 0.115
+    glaetten(t, t.wolle, 2, 0.4)
 
 
 def schaf_farbe(t, g, P):
@@ -651,7 +692,7 @@ def schaf_farbe(t, g, P):
     nz = noise3(P, 2.0)
     col = np.tile([0.62, 0.55, 0.45], (len(P), 1))
     w = t.wolle
-    wolle = np.array([0.66, 0.59, 0.47]) * (0.62 + 0.5 * t.locke[:, None]) * (0.92 + 0.16 * nz[:, None])
+    wolle = np.array([0.66, 0.59, 0.47]) * (0.72 + 0.40 * t.locke[:, None]) * (0.92 + 0.16 * nz[:, None])
     wolle *= (0.80 + 0.20 * sst(1.2, 1.9, P[:, 1]))[:, None]
     col = col * (1 - w[:, None]) + wolle * w[:, None]
     return _huftier_rest(t, g, P, col, nase=[0.16, 0.10, 0.09], huf=[0.07, 0.055, 0.045], ohr=[0.60, 0.42, 0.36])
@@ -859,6 +900,21 @@ def luchs_farbe(t, g, P):
 
 
 # ---- Masse -----------------------------------------------------------------------------------------------------------
+def mitziehen(l, d, b):
+    """Falten vermeiden: Schultern und Hüften werden mit dem Rumpf breiter (b), die Haut des Halses so kurz wie seine Knochen"""
+    for s in SEITEN:
+        for k in ("FrontShoulder", "FrontUpperLeg", "BackShoulder", "BackLeg"):
+            l[k + "." + s] = l.get(k + "." + s, 1.0) * b
+        for k in ("FrontShoulder", "BackShoulder", "BackLeg"):
+            d[k + "." + s] = (b, 1.0, 1 + (b - 1) * 0.6)
+        x, y, z = d["FrontUpperLeg." + s]
+        d["FrontUpperLeg." + s] = (x * (1 + (b - 1) * 0.5), y, z)
+    for k, kind in (("Neck1", "Neck2"), ("Neck2", "Neck3"), ("Neck3", "Head")):
+        x, _y, z = d.get(k, (1.0, 1.0, 1.0))
+        d[k] = (x, l.get(kind, 1.0), z)
+    return l, d
+
+
 def _kuh():
     return beine({}, {}, 1.0, 1.0, 1.0)
 
@@ -866,26 +922,26 @@ def _kuh():
 def _pferd():
     l, d = beine({"Torso": 0.93, "Torso2": 0.93, "Torso3": 0.95}, {}, 1.05, 1.05, 1.05)
     d.update({"Head": (1.05, 1.0, 1.05), "Torso2": (1.06, 1.0, 1.04), "Torso": (1.06, 1.0, 1.04)})
-    return l, d
+    return mitziehen(l, d, 1.03)
 
 
 def _schaf():
     l, d = beine({"Neck1": 0.75, "Neck2": 0.62, "Neck3": 0.62, "Head": 0.75, "Torso": 1.05, "Torso2": 1.05}, {}, 0.72, 0.72, 1.05)
     d.update({"Torso": (1.2, 1.0, 1.15), "Torso2": (1.2, 1.0, 1.15), "Torso3": (1.1, 1.0, 1.1), "Back": (1.15, 1.0, 1.1), "Head": (1.15, 1.0, 1.12),
               "Neck1": (1.2, 1.0, 1.2), "Neck2": (1.2, 1.0, 1.15), "Neck3": (1.2, 1.0, 1.1)})
-    return l, d
+    return mitziehen(l, d, 1.16)
 
 
 def _ziege():
     l, d = beine({"Neck1": 0.85, "Neck2": 0.78, "Neck3": 0.75, "Head": 0.85}, {}, 0.80, 0.80, 1.08)
     d.update({"Torso": (1.15, 1.0, 1.15), "Torso2": (1.12, 1.0, 1.12), "Torso3": (1.0, 1.0, 1.05), "Head": (1.05, 1.0, 1.08)})
-    return l, d
+    return mitziehen(l, d, 1.1)
 
 
 def _steinbock():
     l, d = beine({"Neck1": 0.8, "Neck2": 0.66, "Neck3": 0.62, "Head": 0.75}, {}, 0.74, 0.74, 1.18)
     d.update({"Torso": (1.12, 1.0, 1.1), "Torso2": (1.14, 1.0, 1.12), "Torso3": (1.1, 1.0, 1.08), "Neck1": (1.1, 1.0, 1.1), "Head": (0.98, 1.0, 1.0)})
-    return l, d
+    return mitziehen(l, d, 1.12)
 
 
 def _luchs():
@@ -901,7 +957,7 @@ def _luchs():
     for k in range(1, 9):
         d["Tail%d" % k] = (0.36, 0.42 if k < 5 else 0.15, 0.36)
     d.update({"Back": (1.0, 1.05, 1.0), "Torso": (1.0, 1.0, 1.06), "Torso2": (1.0, 1.0, 1.08), "Head": (1.14, 1.2, 1.2)})
-    return l, d
+    return mitziehen(l, d, 1.0)
 
 
 ARTEN = {

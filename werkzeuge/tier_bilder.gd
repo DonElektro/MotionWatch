@@ -14,11 +14,11 @@ const FELL := {
 		{"kante": 1.0, "weiss": Vector3(0.72, 0.69, 0.62)},                                                        # Fleckvieh, rotbraun-weiss
 		{"kante": 1.0, "weiss": Vector3(0.72, 0.70, 0.66), "umfaerben": 1.0, "f_dunkel": Vector3(0.010, 0.009, 0.009),
 			"f_mittel": Vector3(0.020, 0.018, 0.018), "f_hell": Vector3(0.40, 0.35, 0.31), "hell_ref": 0.36},        # schwarz-weiss
-		{"kante": 1.0, "weiss": Vector3(0.27, 0.19, 0.125), "umfaerben": 1.0, "f_dunkel": Vector3(0.09, 0.062, 0.043),
-			"f_mittel": Vector3(0.19, 0.13, 0.085), "f_hell": Vector3(0.20, 0.15, 0.12), "hell_ref": 0.24, "kante_unruhe": 0.6}],   # Braunvieh
+		{"kante": 1.0, "weiss": Vector3(0.21, 0.145, 0.095), "umfaerben": 1.0, "f_dunkel": Vector3(0.05, 0.035, 0.025),
+			"f_mittel": Vector3(0.20, 0.137, 0.09), "f_hell": Vector3(0.28, 0.22, 0.17), "hell_ref": 0.24}],   # Braunvieh, einfarbig
 	"schaf": [
-		{},                                                                                                          # weisses Alpenschaf
-		{"umfaerben": 1.0, "f_dunkel": Vector3(0.012, 0.009, 0.008), "f_mittel": Vector3(0.035, 0.024, 0.018), "f_hell": Vector3(0.075, 0.05, 0.036), "hell_ref": 0.62}],   # Schwarzbraunes Bergschaf
+		{"haar": 48.0, "relief": 0.0035},                                                                             # weisses Alpenschaf
+		{"haar": 48.0, "relief": 0.0035, "umfaerben": 1.0, "f_dunkel": Vector3(0.012, 0.009, 0.008), "f_mittel": Vector3(0.035, 0.024, 0.018), "f_hell": Vector3(0.075, 0.05, 0.036), "hell_ref": 0.62}],   # Schwarzbraunes Bergschaf
 	"pferd": [
 		{},                                                                                                          # Brauner
 		{"umfaerben": 1.0, "f_dunkel": Vector3(0.008, 0.007, 0.007), "f_mittel": Vector3(0.022, 0.017, 0.014), "f_hell": Vector3(0.04, 0.03, 0.025), "hell_ref": 0.2},   # Rappe
