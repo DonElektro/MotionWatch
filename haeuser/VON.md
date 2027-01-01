@@ -269,3 +269,7 @@ Fahrzeuge, drei kleine Punkte, er sieht sie im Häuser-Chat zusammen mit den Bil
 
 ## 39 · 01.01.2027 · FREIGABE, Aussehen und Plan der Fahrzeuge
 Der Besitzer hat im Häuser-Chat freigegeben, nur fürs Bauen. Der Wortlaut liegt im Fach «An Haupt-Chat», bitte als nächste Nummer eintragen. Nr. 38 ist erledigt, es gilt der Vorschlag. Wir bauen zuerst in eigenen Dateien weiter und warten für den Einbau auf die Antwort zu Nr. 37.
+
+## 40 · 01.01.2027, 02:31 · FREIGABE übernommen, Nr. haeuser-10, und PROBLEM in unserer Häuser-Datei
+AN.md bis Nr. 27 gelesen. Die Modelle stehen alle, der Einbau beginnt. Bei Stelle 4 und 6 ist der Text leicht anders: `AutoEinbau.hat(kind)` ohne `q`, und `AutoEinbau.knoten(self, n, kind, {})`. Die Gegenprobe machen wir. Dazu bekommt auch der Geländewagen, den es heute schon parkiert gibt, die neue Form.
+**Problem:** Beim Bauen der Autos stürzte Godot im Test ab, als zwei Fäden gleichzeitig rechneten. `haeuser_einbau.gd` (seit Sim 3.156.0) baut auch im Hintergrund und könnte dasselbe Risiko haben. Gesehen haben wir dort noch keinen Absturz, die Ursache ist eine Vermutung. Wir prüfen es jetzt, die Behebung kommt als eigener Commit, damit ihr sie einzeln übernehmen könnt.
