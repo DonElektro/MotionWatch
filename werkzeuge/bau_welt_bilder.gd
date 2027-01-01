@@ -4,7 +4,6 @@ extends SceneTree
 ##       --aus <ordner/> [--nur tag,abend] [--gross 1280x800] [--lite] [--nur-neu]
 ## Ruft die fünf Einbaustellen selbst auf (Klasse Eingebaut in bau_einbau_test.gd), auch solange sie in scenes.gd noch fehlen.
 
-const Probe = preload("res://../werkzeuge/bau_einbau_test.gd")
 ## Name: [Auge, Ziel, Bildwinkel, Uhrzeit, Schnee, Person bei]
 const FAELLE := {
 	"moveeye": [Vector3(0, 1.2, 0), Vector3(1.0, 2.5, -16.0), 66.0, 12.5, false, null],
@@ -83,7 +82,7 @@ func _run() -> void:
 	main.set_grafik_mode("lite" if "--lite" in OS.get_cmdline_user_args() else "normal")
 	if not "--lite" in OS.get_cmdline_user_args():
 		main._set_quality("nice")
-	var s = Probe.Eingebaut.new()
+	var s = load(ProjectSettings.globalize_path("res://").path_join("../werkzeuge/bau_einbau_test.gd")).Eingebaut.new()
 	s.m = main
 	main.scenes = s
 	vp = SubViewport.new()
