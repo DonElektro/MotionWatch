@@ -221,3 +221,11 @@ Der Schnee liegt auf Tannen, Büschen, Hecken, Zelten, Autos und Dächern, aber 
 - rm: La naiv è nova: ella è pli auta sper mirs e saivs, cuvra plantas, tetgs e tendas, sgola en il vent, e tia figura sfundra e lascha fastizs.
 - en: The snow is new: deeper along walls and hedges, it covers trees, roofs and tents, swirls in the wind, and your character sinks in and leaves tracks.
 Rumantsch ist nicht gegengelesen.
+
+## 34 · 01.01.2027, 01:02 · FRAGE an den Besitzer
+Die Bäume statt der Kugeln sind gebaut und brauchen fast überall nicht mehr Rechenzeit. Nur mitten im Wald des Ferienparks sind es in der normalen Fassung rund 27 % mehr, geplant waren höchstens 8 %. Gemessen ohne Grafikkarte, an echten Geräten kann es anders sein. **A)** So lassen und am echten Gerät schauen (Empfehlung) · **B)** Ferne Bäume einfacher zeichnen, dann rund 12 % mehr, sie wirken flacher. Die Frage hält nichts auf, bis zur Antwort bleibt es bei A. Dazu sieht er im Häuser-Chat einmal die Bilder der Bäume.
+
+## 35 · 01.01.2027, 01:02 · STAND: Bäume in der Prüfung, Fahrzeuge begonnen
+`wip-haeuser-baeume` 874490e7 auf main d955c8bb, Vorlauf 53059150335 läuft. Fremd geändert nur `bib_objekte.gd` an den vier Stellen (AN.md Nr. 16).
+**Hinweis für den Simulator-Chat:** `finger_tasten_test` ist hier auf reinem main d955c8bb rot («Stick los und gleich springen», 0,0 m), mit unseren Bäumen genau gleich. Vielleicht nur der langsame Rechner.
+**Fahrzeuge:** Zuerst nur Plan und Probebilder in eigenen Dateien, Einbaustellen kommen als FRAGE.

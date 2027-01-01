@@ -1,13 +1,13 @@
-Zeit: 31.12. 23:03
+Zeit: 01.01. 01:02
 Teil: Bäume
 Ampel: 🟢
-Prozent: 65
-Macht gerade: Bäume statt Kugeln, Rechenzeit im Wald senken
-Fertig: Bäume 01.01. 01:00–05:00, Unsicherheit gross
+Prozent: 90
+Macht gerade: Bäume werden auf GitHub geprüft, Fahrzeuge begonnen
+Fertig: Bäume 01.01. 02:00–04:00, Unsicherheit mittel
 Assistenten: 1
-Wartet auf Besitzer: –
+Wartet auf Besitzer: Bilder der Bäume ansehen und eine Frage zur Rechenzeit, 2 Min., hält nichts auf
 Problem: keines
 Modell: Opus 5.6
-Danach: Fahrzeuge, zuerst Bilder
+Danach: Probebilder der Fahrzeuge
 Zusammengefasst: 2
 Freigabe: übernommen, Nr. haeuser-1 bis haeuser-9
