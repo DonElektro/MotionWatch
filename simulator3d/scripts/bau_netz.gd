@@ -161,7 +161,17 @@ func daten() -> Array:
 	var glas_v := h._gv + a._gv
 	var glas_n := h._gn + a._gn
 	var out := [null, null, null, null]
-	out[0] = _flaeche(h._v, h._n, _farben(h._c, h._w), h._u, h._w)
+	# Die Zufallszahl des Teils kommt im Schattierer leicht verrauscht an, auf Brettern und Fliesen gibt das Pünktchen. Darum dort 0, und
+	# das Muster wird stattdessen um ganze Steine / Bretter verschoben.
+	var u := h._u.duplicate()
+	var w := h._w.duplicate()
+	for i in range(w.size()):
+		var art := int(w[i].x + 0.5) % 100
+		if art == 11 or art == 1:
+			var um := floorf(w[i].y * 50.0)
+			u[i] += Vector2(um * 0.4, 0.0) if art == 11 else Vector2(0.0, um * 0.17)
+			w[i].y = 0.0
+	out[0] = _flaeche(h._v, h._n, _farben(h._c, h._w), u, w)
 	out[1] = _flaeche(a._v, a._n, a._c, a._u, a._w)
 	out[2] = _flaeche(glas_v, glas_n, PackedColorArray(), PackedVector2Array(), PackedVector2Array())
 	out[3] = _flaeche(_gv, _gn, _gc, _gu, PackedVector2Array())
