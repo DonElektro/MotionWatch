@@ -15,6 +15,7 @@ const Netz = preload("res://scripts/park_netz.gd")
 const Boote = preload("res://scripts/park_boote.gd")
 const Spiel = preload("res://scripts/park_spielplatz.gd")
 const Wege = preload("res://scripts/park_wege.gd")
+const Worlds = preload("res://scripts/worlds.gd")
 
 const BOOTE := ["rowboat", "pedalboat", "sailboat", "sunken_boat", "boat"]
 const SPIEL := ["swing", "slide", "sandpit", "climbing", "seesaw"]
@@ -34,6 +35,7 @@ var _auge := Vector3.INF
 static var _daten := {}                        # Form -> [je Stufe daten()]
 static var _netze := {}                        # Form -> [je Stufe [fest, licht]]
 static var _laub := {}                         # Farbe -> Material der Zweige
+static var _gewartet := -1
 static var gebaut := 0                         # Zähler (Test)
 
 
@@ -152,7 +154,7 @@ func _dazu(bib, kind: String, q: Dictionary, xf: Transform3D, anker: Node3D, alt
 			stueck.append([kind, form, xf * Transform3D(Basis.from_scale(Vector3(l / n / fl, h / fh, 1.0)), Vector3(l * ((i + 0.5) / n - 0.5), 0, 0))])
 	var e := {}
 	for i in range(stueck.size()):
-		e = {"kind": kind, "q": _nur(kind, stueck[i][1], bib, stueck[i][2]), "lokal": stueck[i][2], "anker": anker, "lage": stueck[i][2], "stufe": -2,
+		e = {"kind": kind, "q": _nur(kind, stueck[i][1], bib, stueck[i][2]), "lokal": stueck[i][2], "anker": anker, "haengt": anker != null, "lage": stueck[i][2], "stufe": -2,
 				"weit": _weit(bib, kind, q), "alte": alte if i == 0 else [], "bib": bib if anker == null and alte.is_empty() else null, "alt_q": q, "glut": null}
 		if anker != null:
 			e["lage"] = _von(anker) * (stueck[i][2] as Transform3D)
@@ -273,8 +275,9 @@ static func _warten(main) -> void:
 		var sperre = load(pfad)
 		sperre.warten(sperre._nr)
 		return
-	if main == null or main.get("scene_parent") == null:
+	if main == null or main.get("scene_parent") == null or _gewartet == Engine.get_process_frames():
 		return
+	_gewartet = Engine.get_process_frames()                        # ein Faden der Häuser startet nur in ihrem _process: einmal je Bild genügt
 	for n in main.scene_parent.find_children("*", "Node", true, false):
 		var nr: Variant = n.get("_faden")
 		if nr is int and nr >= 0:
@@ -298,6 +301,7 @@ func _form(e: Dictionary, bib) -> String:
 			var mm := MultiMesh.new()
 			mm.transform_format = MultiMesh.TRANSFORM_3D
 			mm.use_custom_data = e["kind"] == "hedge" and s > 0       # baum_karten.gdshader liest dort die Nummer der Farbe (0)
+			mm.use_colors = mm.use_custom_data                         # ohne eigene Farben wären die Eckfarben dann schwarz (Kompatibilitäts-Grafik)
 			mm.mesh = netz
 			var mi := MultiMeshInstance3D.new()
 			mi.name = "%s_%d%s" % [e["kind"], s, "" if i == 0 else "_licht"]
@@ -407,7 +411,7 @@ func stand() -> void:
 		return
 	var neu := _auge == Vector3.INF
 	var n0 := teile.size()
-	teile = teile.filter(func(e: Dictionary) -> bool: return e["anker"] == null or (is_instance_valid(e["anker"]) and not (e["anker"] as Node).is_queued_for_deletion()))
+	teile = teile.filter(func(e: Dictionary) -> bool: return not e["haengt"] or (is_instance_valid(e["anker"]) and not (e["anker"] as Node).is_queued_for_deletion()))
 	neu = neu or teile.size() != n0
 	var soll := soll_alt(m)
 	if soll != alt:
@@ -426,7 +430,7 @@ func stand() -> void:
 	_wetter()
 	var a := augen()
 	for e: Dictionary in teile:                                       # Anker, die wandern («Mein Zuhause» beim Einrichten)
-		if e["anker"] != null:
+		if e["haengt"]:
 			var l: Transform3D = _von(e["anker"]) * (e["lokal"] as Transform3D)
 			if not l.is_equal_approx(e["lage"]):
 				e["lage"] = l
@@ -481,11 +485,16 @@ func _verteilen() -> void:
 					mi.multimesh.set_instance_transform(i, lagen[i])
 					if mi.multimesh.use_custom_data:
 						mi.multimesh.set_instance_custom_data(i, Color(0, 0, 0, 0))
+						mi.multimesh.set_instance_color(i, Color.WHITE)
 
 
 static func _schnee_da(main, war := false) -> bool:
-	"""liegt Schnee? (Schwellen wie haeuser_einbau.gd)"""
-	if main == null or not main.get("grass_mat") is ShaderMaterial:
+	"""liegt Schnee? (Schwellen wie haeuser_einbau.gd; im Bergtal gilt die Jahreszeit, dort bleibt snow_amount 0)"""
+	if main == null:
+		return false
+	if Worlds.world_of(main.scene) == "bergtal" and load("res://scripts/bergtal.gd").season_of(main) == "winter":
+		return true
+	if not main.get("grass_mat") is ShaderMaterial:
 		return false
 	var w: Variant = main.grass_mat.get_shader_parameter("snow_amount")
 	return w != null and float(w) > (0.25 if war else 0.40)

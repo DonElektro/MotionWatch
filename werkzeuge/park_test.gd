@@ -18,8 +18,8 @@ const SOLL := [
 	["sandpit", {}, [500, 1800, 4500], [0.05, 0.12, 0.05]],
 	["climbing", {}, [800, 3500, 9000], [0.97, 0.06, 0.10]],                              # x: heute ragen sechs Stangen falsch gedreht 1 m hinaus, neben dem Hindernis
 	["seesaw", {}, [450, 1300, 3800], [0.06, 0.10, 0.11]],
-	["hedge", {"len": 3.4, "h": 1.5}, [110, 650, 1600], [0.33, 0.45, 0.25]],                # x, z: durchsichtige Ecken der Blatt-Karten; oben: heute stehen zwei Kugeln über den Kasten hinaus
-	["hedge", {"len": 6.0, "h": 1.3}, [160, 1000, 2400], [0.33, 0.45, 0.25]],
+	["hedge", {"len": 3.4, "h": 1.5}, [110, 750, 1600], [0.33, 0.45, 0.25]],                # x, z: durchsichtige Ecken der Blatt-Karten; oben: heute stehen zwei Kugeln über den Kasten hinaus
+	["hedge", {"len": 6.0, "h": 1.3}, [160, 1100, 2400], [0.33, 0.45, 0.25]],
 	["fountain", {"r": 1.8}, [1100, 4000, 9000], [0.16, 0.06, 0.16]],                      # Achteck statt Zehneck
 	["fountain", {"r": 1.6}, [1100, 4000, 9000], [0.16, 0.06, 0.16]],
 	["trough", {"len": 3.0}, [350, 1000, 2600], [0.05, 0.06, 0.05]],

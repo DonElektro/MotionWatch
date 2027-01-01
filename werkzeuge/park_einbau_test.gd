@@ -49,6 +49,8 @@ func _run() -> void:
 	if nur == "zeit":
 		await _zeit()
 	else:
+		_bau(nur if nur in SZENEN else "garten", true)                 # der allererste Bau einer Sitzung zählt nicht mit (wie park_baeume_test.gd)
+		await _bilder(3)
 		for w: String in SZENEN:
 			if nur == "" or nur == w:
 				await _welt(w)
@@ -117,8 +119,18 @@ func _welt(w: String) -> void:
 	await _bilder(3)
 	ok("%s alt: nichts Neues da" % w, _knoten().is_empty())
 	var davor: int = E.gebaut
-	_bau(w, false)
+	_bau(w, "--kontrolle" in OS.get_cmdline_user_args())           # Gegenprobe: zweimal alt
 	var b := _stand()
+	# Der gemeinsame Zufall und ein Ding, das davon lebt, schwanken im Ferienpark auch zwischen zwei alten Bauten (--kontrolle zeigt es: zwei
+	# Werte, je nach Uhr). Verschiebt der Einbau den Zufall, trifft er nie denselben Wert; sonst nach wenigen Versuchen
+	var versuche := 1
+	while a["Gemeinsamer Zufall"] != b["Gemeinsamer Zufall"] and versuche < 7:
+		await _bilder(3)
+		_bau(w, "--kontrolle" in OS.get_cmdline_user_args())
+		b = _stand()
+		versuche += 1
+	if versuche > 1:
+		print("       %s: gleicher Zufall beim %d. Bau" % [w, versuche])
 	for k: String in a:
 		var x: Variant = a[k]
 		var y: Variant = b[k]
@@ -199,6 +211,14 @@ func _schalter(w: String, v) -> void:
 	ok("%s: danach neu" % w, neues.call() and E.an(main))
 
 
+func _mit(was: String) -> Node:
+	"""der Knoten (jeder Ort hat einen eigenen), der so ein Ding hat"""
+	for v in _knoten():
+		if v.teile.any(func(e: Dictionary) -> bool: return e["kind"] == was or (was == "lamp_post" and e["glut"] != null)):
+			return v
+	return null
+
+
 func _einzeln() -> void:
 	var fl = load("res://scripts/flora.gd")
 	fl.modus = "alt"
@@ -207,7 +227,7 @@ func _einzeln() -> void:
 	# ---- Lampen in der Szene mit Platzlampen: licht.gd findet und schaltet denselben Kopf
 	_bau("stellplatz", false)
 	await _bilder(5)
-	var v = _knoten()[0]
+	var v = _mit("lamp_post")
 	var lampen: Array = v.teile.filter(func(e: Dictionary) -> bool: return e["glut"] != null)
 	ok("Platzlampen: %d, licht.gd kennt jeden Kopf" % lampen.size(), not lampen.is_empty() and lampen.all(func(e: Dictionary) -> bool:
 		return main.licht._platz.any(func(p: Dictionary) -> bool: return e["glut"][0] in p["glow"])))
@@ -243,9 +263,11 @@ func _einzeln() -> void:
 	ok("leichte Fassung: alles Stufe 0", v.teile.all(func(e: Dictionary) -> bool: return int(e["stufe"]) <= 0))
 	q.set_lite(false)
 	# ---- Winter: Geranien weg
+	var modus: String = main.jahreszeiten.mode
+	main.jahreszeiten.set_mode("sommer")
 	_bau("bergdorf", false)
 	await _bilder(5)
-	v = _knoten()[0]
+	v = _mit("fountain")
 	var br: Dictionary = v.teile.filter(func(e: Dictionary) -> bool: return e["kind"] == "fountain")[0]
 	var schnee0: Variant = main.grass_mat.get_shader_parameter("snow_amount")
 	main.grass_mat.set_shader_parameter("snow_amount", 0.0)
@@ -255,6 +277,10 @@ func _einzeln() -> void:
 	v.stand()
 	ok("Winter: Schale leer, Schnee auf den Dingen", not br["q"]["blumen"] and float(load("res://scripts/park_netz.gd").stoff().get_shader_parameter("schnee")) > 0.9)
 	main.grass_mat.set_shader_parameter("snow_amount", schnee0)
+	main.jahreszeiten.set_mode("winter")
+	v.stand()
+	ok("Winter im Bergtal (dort bleibt snow_amount 0): Schale leer", not br["q"]["blumen"])
+	main.jahreszeiten.set_mode(modus)
 	# ---- einzelne Aufrufe: Ufer-Boot, lange Hecke, kleiner Sandkasten
 	OS.set_environment("MW_PARK", "")
 	main.set_scene("garten")
@@ -276,21 +302,29 @@ func _einzeln() -> void:
 	ok("Sandkasten 1,5-fach gross", absf((neu[4]["lage"] as Transform3D).basis.get_scale().x - 1.5) < 0.001)
 	main.set_scene("camping")
 	await _bilder(5)
-	var da: Array = _knoten()
+	var alte_k: Array = _knoten().map(func(x: Node) -> WeakRef: return weakref(x))
 	main.set_scene("wald")
 	await _bilder(5)
-	ok("Szenenwechsel räumt auf (Camping hatte %d)" % da.size(), _knoten().is_empty())
+	ok("Szenenwechsel räumt auf (Camping hatte %d)" % alte_k.size(), alte_k.size() > 0 and alte_k.all(func(x: WeakRef) -> bool: return x.get_ref() == null))
 
 
 func _zeit() -> void:
-	"""Bauzeit der Szenen, alt und neu abwechselnd; der erste neue Bau ist der mit allen Formen"""
-	_bau("bergdorf", true)
-	await _bilder(5)
-	for w: String in ["ferienpark", "bergdorf", "hofladen", "garten"]:
-		var z := {true: [], false: []}
-		var erst: int = E.gebaut
-		for i in range(2):
-			for alt: bool in [true, false]:
-				z[alt].append(_bau(w, alt))
+	"""Bauzeit der Szenen in ms, nach einem Bau zum Aufwärmen: alt, neu mit leerem Merkspeicher (wie beim ersten Mal), neu mit gemerkten Netzen"""
+	for w: String in ["ferienpark", "bergdorf", "garten"]:
+		_bau(w, true)
+		await _bilder(3)
+		var z := [[], [], []]
+		var n := 0
+		for i in range(3):
+			for art in range(3):
+				if art == 1:
+					for l: Dictionary in [E._netze, E._daten, E._laub]:
+						l.clear()
+					n = E.gebaut
+				z[art].append(_bau(w, art == 0))
+				if art == 1:
+					n = E.gebaut - n
 				await _bilder(3)
-		print("ZEIT %s: alt %s ms, neu %s ms (beim ersten neuen Bau %d Fassungen gerechnet)" % [w, z[true], z[false], E.gebaut - erst])
+		for l: Array in z:
+			l.sort()
+		print("ZEIT %s: alt %s, neu beim ersten Mal %s (%d Fassungen), neu danach %s ms" % [w, z[0], z[1], n, z[2]])

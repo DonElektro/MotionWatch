@@ -33,7 +33,7 @@ void fragment() {
 		NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4((a - b) * 0.22, 0.0, (a - 1.0) * 0.10, 0.0)).xyz);
 		ALBEDO = farbe.rgb * (0.8 + 0.25 * a) + vec3(0.10) * smoothstep(1.45, 1.8, a);
 		ALPHA = COLOR.a;
-		ROUGHNESS = 0.08;
-		SPECULAR = 0.8;
+		ROUGHNESS = 0.22;
+		SPECULAR = 0.3;
 	}
 }
