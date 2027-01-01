@@ -17,8 +17,9 @@ const FELL := {
 		{"kante": 1.0, "weiss": Vector3(0.21, 0.145, 0.095), "umfaerben": 1.0, "f_dunkel": Vector3(0.05, 0.035, 0.025),
 			"f_mittel": Vector3(0.20, 0.137, 0.09), "f_hell": Vector3(0.28, 0.22, 0.17), "hell_ref": 0.24}],   # Braunvieh, einfarbig
 	"schaf": [
-		{"haar": 48.0, "relief": 0.0035},                                                                             # weisses Alpenschaf
-		{"haar": 48.0, "relief": 0.0035, "umfaerben": 1.0, "f_dunkel": Vector3(0.012, 0.009, 0.008), "f_mittel": Vector3(0.035, 0.024, 0.018), "f_hell": Vector3(0.075, 0.05, 0.036), "hell_ref": 0.62}],   # Schwarzbraunes Bergschaf
+		{"wolle": 1.0},                                                                             # weisses Alpenschaf
+		{"wolle": 1.0, "umfaerben": 1.0, "f_dunkel": Vector3(0.012, 0.009, 0.008), "f_mittel": Vector3(0.035, 0.024, 0.018), "f_hell": Vector3(0.075, 0.05, 0.036), "hell_ref": 0.62}],   # Schwarzbraunes Bergschaf
+	"luchs": [{"flecken": 6.5}],
 	"pferd": [
 		{},                                                                                                          # Brauner
 		{"umfaerben": 1.0, "f_dunkel": Vector3(0.008, 0.007, 0.007), "f_mittel": Vector3(0.022, 0.017, 0.014), "f_hell": Vector3(0.04, 0.03, 0.025), "hell_ref": 0.2},   # Rappe
@@ -59,7 +60,7 @@ func laden(pfad: String) -> Dictionary:
 
 func fell(meta: Dictionary, einheit: float, v: Dictionary) -> ShaderMaterial:
 	var fm := ShaderMaterial.new()
-	fm.shader = load("res://shaders/maggie_fell.gdshader")
+	fm.shader = load("res://shaders/tier_fell.gdshader" if meta.get("art", "") in ["schaf", "luchs"] else "res://shaders/maggie_fell.gdshader")
 	fm.set_shader_parameter("haar", 370.0 * einheit)
 	fm.set_shader_parameter("rand", 0.3)
 	fm.set_shader_parameter("bein_y", float(meta.get("bein_y", 1.35)))
@@ -296,7 +297,7 @@ func _schnell() -> void:
 	var li := DirectionalLight3D.new()
 	li.rotation_degrees = Vector3(-48, 50, 0)
 	li.shadow_enabled = true
-	li.light_energy = 1.3
+	li.light_energy = 0.9
 	vp.add_child(li)
 	var bo := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
