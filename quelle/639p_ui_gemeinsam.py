@@ -1402,6 +1402,37 @@ false
 },
 "neu_punkte":{
 "moveeye":{
+"5.50.0":{
+"punkte":[
+{
+"id":"kanex",
+"ziel":{
+"seite":"/"
+},
+"name":{
+"de":"Steuern mit Bluetooth-Controller",
+"en":"Control with a Bluetooth controller",
+"fr":"Piloter avec une manette Bluetooth",
+"it":"Comandare con un controller Bluetooth",
+"rm":"Manar cun in controller Bluetooth"
+},
+"text":{
+"de":"MoveEye lässt sich mit einem Bluetooth-Controller wie dem Kanex steuern, am iPhone oder direkt am Pi: Kopf, Foto, Video, Rad für Licht und mehr, ganze Menüs. Menu lang zeigt die Tasten, Menu + B ist der Not-Aus.",
+"en":"MoveEye can be controlled with a Bluetooth controller such as the Kanex, on the iPhone or right on the Pi: head, photo, video, a wheel for lights and more, whole menus. Hold Menu to see the buttons, Menu + B is the emergency stop.",
+"fr":"MoveEye se pilote avec une manette Bluetooth comme la Kanex, sur l’iPhone ou directement sur le Pi : tête, photo, vidéo, roue pour la lumière et plus, menus entiers. Menu maintenu montre les touches, Menu + B est l’arrêt d’urgence.",
+"it":"MoveEye si comanda con un controller Bluetooth come il Kanex, sull’iPhone o direttamente sul Pi: testa, foto, video, ruota per la luce e altro, menu interi. Menu tenuto premuto mostra i tasti, Menu + B è l’arresto d’emergenza.",
+"rm":"MoveEye sa lascha manar cun in controller Bluetooth sco il Kanex, vi da l’iPhone u directamain vi dal Pi: chau, foto, video, roda per la glisch e dapli, menus entirs. Tegnair Menu mussa las tastas, Menu + B è il stop d’urgenza."
+},
+"link":{
+"de":"Zur Live-Seite ›",
+"en":"To the live page ›",
+"fr":"Vers la page live ›",
+"it":"Alla pagina live ›",
+"rm":"Tar la pagina live ›"
+}
+}
+]
+},
 "5.49.0":{
 "punkte":[
 {
