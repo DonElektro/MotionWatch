@@ -174,9 +174,8 @@ static func _katze(b: Netz) -> void:
 		for s: float in [-1.0, 1.0]:
 			for i in range(3):                         # schwarze Warnstreifen
 				b.a.kiste("matt", Vector3(KATZE - 0.17 + 0.17 * i, y - 0.16, 0.101 * s), Vector3(0.06, 0.36, 0.006), DUNKEL, Basis(Vector3.BACK, 0.35))
-	b.a.rohr("chrom", [Vector3(KATZE, y - 0.36, 0), Vector3(KATZE, y - 0.52, 0)], 0.045, GRAU, 0, 1)
+	b.a.rohr("chrom", [Vector3(KATZE, y - 0.36, 0), Vector3(KATZE, y - 0.47, 0)], 0.045, GRAU, 0, 1)
 	var hk := []
-	for i in range(8):
-		var w := lerpf(PI * 0.5, -PI * 0.95, i / 7.0)
-		hk.append(Vector3(KATZE + cos(w) * 0.13 - 0.0, y - 0.64 + sin(w) * 0.13, 0))
-	b.a.rohr("matt", hk, [0.035, 0.045, 0.055, 0.058, 0.055, 0.05, 0.035, 0.015], DUNKEL, 0, 2)
+	for e in [[0.0, -0.45], [0.015, -0.54], [0.10, -0.63], [0.125, -0.74], [0.06, -0.84], [-0.05, -0.86], [-0.135, -0.79], [-0.15, -0.69]]:
+		hk.append(Vector3(KATZE + float(e[0]), y + float(e[1]), 0))
+	b.a.rohr("matt", hk, [0.034, 0.036, 0.046, 0.055, 0.058, 0.052, 0.036, 0.014], DUNKEL, 0, 3)

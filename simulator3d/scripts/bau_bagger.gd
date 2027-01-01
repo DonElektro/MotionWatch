@@ -230,7 +230,7 @@ static func _ausleger(a: Auto, lack: Color) -> void:
 		a.platte("matt", _traeger([Vector2(4.14, 3.02), Vector2(4.33, 2.74)], [0.07, 0.07], 1), 0.03, Transform3D(ZY, Vector3(AX + 0.11 * s, 0, 0)), GRAU)
 	if a.stufe > 0:                                        # Schläuche, Lampe
 		for s: float in [-0.05, 0.05]:
-			a.rohr("gummi", [Vector3(AX + s, 2.35, 1.05), Vector3(AX + s, 3.15, 1.52), Vector3(AX + s, 3.62, 2.35), Vector3(AX + s, 3.80, 2.95), Vector3(AX + s, 3.78, 3.35)], 0.018, DUNKEL, 6, 4)
+			a.rohr("gummi", [Vector3(AX + s, 2.35, 1.05), Vector3(AX + s, 3.15, 1.52), Vector3(AX + s, 3.62, 2.35), Vector3(AX + s, 3.70, 2.72), Vector3(AX + s, 3.66, 3.02)], 0.018, DUNKEL, 6, 4)
 		a.polster("matt", Vector3(AX - 0.22, 2.55, 1.66), Vector3(0.12, 0.10, 0.08), 0.02, DUNKEL)
 	_schaufel(a, ende + Vector2(0.0, -0.02))
 

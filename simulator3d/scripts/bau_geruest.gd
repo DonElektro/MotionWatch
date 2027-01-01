@@ -8,7 +8,7 @@ const Netz = preload("res://scripts/bau_netz.gd")
 const ROHR := Color(0.64, 0.66, 0.68)
 const HOLZ := Color(0.70, 0.54, 0.33)
 const BORD := Color(0.84, 0.66, 0.16)
-const TUCH := Color(0.16, 0.42, 0.26, 0.85)
+const TUCH := Color(0.22, 0.58, 0.32, 0.9)
 const TIEF := 0.73
 const FELD := 2.5
 const LAGE := 2.0
@@ -100,5 +100,4 @@ static func _tuch(b: Netz, x0: float, x1: float, y0: float, y1: float, z: float)
 		return Vector3(lerpf(x0, x1, u), lerpf(y0, y1, v) - (0.0 if j > 0 else 0.03 * absf(sin(PI * u * 4.0))), z + bauch)
 	for i in range(nx):
 		for j in range(ny):
-			b.tuch(ort.call(i, j), ort.call(i + 1, j), ort.call(i + 1, j + 1), ort.call(i, j + 1), TUCH.darkened(0.10 * absf(sin(i * 2.4 + j))), Vector2(0.05, 0.05))
-	# ein Faden muss über die Felder laufen: der Ursprung des Musters je Feld ist gleich, weil die Felder ganze Maschen lang sind
+			b.tuch(ort.call(i, j), ort.call(i + 1, j), ort.call(i + 1, j + 1), ort.call(i, j + 1), TUCH.darkened(0.10 * absf(sin(i * 2.4 + j))), Vector2(0.04, 0.04))

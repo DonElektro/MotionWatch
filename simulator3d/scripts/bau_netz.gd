@@ -159,10 +159,22 @@ func daten() -> Array:
 	var glas_v := h._gv + a._gv
 	var glas_n := h._gn + a._gn
 	var out := [null, null, null, null]
-	out[0] = _flaeche(h._v, h._n, h._c, h._u, h._w)
+	out[0] = _flaeche(h._v, h._n, _farben(h._c, h._w), h._u, h._w)
 	out[1] = _flaeche(a._v, a._n, a._c, a._u, a._w)
 	out[2] = _flaeche(glas_v, glas_n, PackedColorArray(), PackedVector2Array(), PackedVector2Array())
 	out[3] = _flaeche(_gv, _gn, _gc, _gu, PackedVector2Array())
+	return out
+
+
+static func _farben(c: PackedColorArray, w: PackedVector2Array) -> PackedColorArray:
+	"""haeuser.gdshader rechnet die Farbe immer um; die Kompatibilitäts-Grafik (ohne RenderingDevice) tut es nicht noch einmal zurück, darum wäre
+	Gelb dort orange. Hier ausgeglichen, damit die Farben stimmen und zu auto.gdshader passen. Fenster (Art 5) tragen dort ihre Masse."""
+	if RenderingServer.get_rendering_device() != null:
+		return c
+	var out := c.duplicate()
+	for i in range(c.size()):
+		if int(w[i].x + 0.5) % 100 != 5:
+			out[i] = Color(pow(c[i].r, 0.4545), pow(c[i].g, 0.4545), pow(c[i].b, 0.4545))
 	return out
 
 
