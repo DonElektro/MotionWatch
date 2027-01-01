@@ -4,6 +4,7 @@ extends RefCounted
 ## dem Boden: niemand stösst an. Erfundene Form, keine Marke.
 
 const Netz = preload("res://scripts/bau_netz.gd")
+const Auto = preload("res://scripts/auto_netz.gd")
 const GELB := Color(0.93, 0.66, 0.08)
 const GRAU := Color(0.42, 0.44, 0.46)
 const DUNKEL := Color(0.15, 0.16, 0.17)
@@ -178,4 +179,4 @@ static func _katze(b: Netz) -> void:
 	var hk := []
 	for e in [[0.0, -0.45], [0.015, -0.54], [0.10, -0.63], [0.125, -0.74], [0.06, -0.84], [-0.05, -0.86], [-0.135, -0.79], [-0.15, -0.69]]:
 		hk.append(Vector3(KATZE + float(e[0]), y + float(e[1]), 0))
-	b.a.rohr("matt", hk, [0.034, 0.036, 0.046, 0.055, 0.058, 0.052, 0.036, 0.014], DUNKEL, 0, 3)
+	b.a.schlauch("matt", Auto.lauf(hk, [0.034, 0.036, 0.046, 0.055, 0.058, 0.052, 0.036, 0.014], 3, 1.0, Vector3.BACK), b.a.seg(10, 7, 5), DUNKEL)

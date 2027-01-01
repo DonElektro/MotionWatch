@@ -133,8 +133,8 @@ func _lauf() -> void:
 	sonne = DirectionalLight3D.new()
 	sonne.shadow_enabled = true
 	sonne.shadow_blur = 1.2
-	sonne.shadow_normal_bias = 1.6
-	sonne.shadow_bias = 0.08
+	sonne.shadow_normal_bias = 2.5
+	sonne.shadow_bias = 0.12
 	sonne.light_color = Color("fff6ea")
 	sonne.light_energy = 0.80
 	vp.add_child(sonne)
@@ -181,7 +181,13 @@ func _lauf() -> void:
 				_alt(art)
 			cam.fov = v[2]
 			cam.look_at_from_position(v[0], v[1], Vector3.UP)
-			(await _bild()).save_png("%s%s%s_%s.png" % [aus, name, zusatz, "neu" if neu else "alt"])
+			var bild := await _bild()
+			var hell := 0.0
+			for y in range(0, 800, 8):
+				for x in range(0, 1280, 8):
+					hell += bild.get_pixel(x, y).get_luminance()
+			print("BILD %s %s: mittlere Helligkeit %.1f von 255" % [name, "neu" if neu else "alt", hell / 16000.0 * 255.0])
+			bild.save_png("%s%s%s_%s.png" % [aus, name, zusatz, "neu" if neu else "alt"])
 	quit()
 
 
@@ -264,7 +270,7 @@ func teil(art: String, st: int) -> Netz:
 		"geruest":
 			return Geruest.bauen(st)
 		"rohbau":
-			var b := Material_.bauen("mauer", st, {"l": 4.9, "h": 3.9, "loch": [-1.5, 1.0, 0.1, 2.3]})
+			var b := Material_.bauen("mauer", st, {"l": 4.9, "h": 3.9, "dick": 0.25, "loch": [-1.5, 1.0, 0.1, 2.3]})
 			var beide := Netz.new(st)
 			beide.dazu(b, Transform3D(Basis(), Vector3(0, 0, -0.68)))
 			beide.dazu(Geruest.bauen(st))

@@ -7,6 +7,7 @@ extends RefCounted
 ## Dazu rohre (fünf Stück, 5 m), bauzaun, absperrung, kegel, kiste (Werkzeugkiste), mauer als Rohbau. Keine Marken, keine Aufschriften.
 
 const Netz = preload("res://scripts/bau_netz.gd")
+const Auto = preload("res://scripts/auto_netz.gd")
 const ARTEN := ["backsteine", "zement", "paletten", "schalbretter", "eisen", "mischer", "karre", "kisten", "kies", "faesser", "mauer", "rohre", "bauzaun", "absperrung", "kegel", "kiste"]
 const PALETTEN_PLATZ := ["backsteine", "zement", "schalbretter", "eisen", "mischer", "paletten"]
 const KISTEN_PLATZ := ["kisten", "kies"]
@@ -48,7 +49,7 @@ static func bauen(art: String, stufe := 2, q := {}) -> Netz:
 		"faesser":
 			_faesser(b, q.get("col", Color(0.15, 0.35, 0.6)))
 		"mauer":
-			_mauer(b, float(q.get("l", 5.0)), float(q.get("h", 1.3)), float(q.get("dick", 0.25)), q.get("loch", []))
+			_mauer(b, float(q.get("l", 5.0)), float(q.get("h", 1.3)), float(q.get("dick", 0.44)), q.get("loch", []))
 		"rohre":
 			_rohre(b, bool(q.get("stapel", false)))
 		"bauzaun":
@@ -212,7 +213,7 @@ static func _mischer(b: Netz) -> void:
 		for i in range(13):
 			var w := TAU * i / 12.0
 			ring.append(Vector3(0.02 + cos(w) * 0.19, 0.86 + sin(w) * 0.19, 0.44))
-		a.rohr("matt", ring, 0.014, DUNKEL, 6, 2)
+		a.schlauch("matt", Auto.lauf(ring, 0.014, 2, 1.0, Vector3.BACK), 6, DUNKEL, false)
 		for i in range(3):
 			var w := TAU * i / 3.0
 			a.rohr("matt", [Vector3(0.02, 0.86, 0.42), Vector3(0.02 + cos(w) * 0.19, 0.86 + sin(w) * 0.19, 0.44)], 0.009, DUNKEL, 5, 1)
@@ -235,9 +236,12 @@ static func _karre(b: Netz) -> void:
 		a.viereck("lack", unten[i] - d, unten[j] - d, oben[j] - d, oben[i] - d, -n, gruen.darkened(0.25))
 		a.rohr("lack", [oben[i], oben[j]], 0.012, gruen, a.seg(7, 6, 4), 1)
 	a.viereck("lack", unten[0], unten[1], unten[2], unten[3], Vector3.DOWN, gruen)
-	a.viereck("matt", unten[0] + Vector3(0, 0.05, 0), unten[1] + Vector3(0, 0.05, 0), unten[2] + Vector3(0, 0.05, 0), unten[3] + Vector3(0, 0.05, 0), Vector3.UP, Color(0.50, 0.47, 0.42))
+	var fuell := []                                           # Sand bis gut zur Hälfte
+	for i in range(4):
+		fuell.append((unten[i] as Vector3).lerp(oben[i], 0.55))
+	a.viereck("matt", fuell[0], fuell[1], fuell[2], fuell[3], Vector3.UP, Color(0.60, 0.54, 0.45))
 	if b.stufe > 0:
-		b.haufen(Vector3(0.05, 0.42, 0), 0.34, 0.24, 0.20, Color(0.66, 0.60, 0.50), 2.0)              # Sand in der Mulde
+		b.haufen(Vector3(0.05, 0.53, 0), 0.27, 0.19, 0.15, Color(0.66, 0.60, 0.50), 2.0)              # Sand in der Mulde
 	var r := a.seg(8, 6, 4)
 	for s: float in [-1.0, 1.0]:
 		a.rohr("lack", [Vector3(-0.78, 0.60, 0.27 * s), Vector3(-0.60, 0.58, 0.27 * s), Vector3(-0.22, 0.34, 0.22 * s), Vector3(0.22, 0.30, 0.15 * s), Vector3(0.52, 0.19, 0.075 * s)], 0.016, STAHL.darkened(0.15), r, 3)
@@ -246,7 +250,7 @@ static func _karre(b: Netz) -> void:
 	var t := Transform3D(Basis(Vector3.UP, PI / 2.0), Vector3(0.52, 0.19, 0))
 	a.dreh("gummi", [[-0.035, 0.11], [-0.045, 0.15], [-0.03, 0.185], [0.0, 0.19], [0.03, 0.185], [0.045, 0.15], [0.035, 0.11]], a.seg(22, 14, 9), t, DUNKEL)
 	for s: float in [-1.0, 1.0]:
-		a.dreh("lack", [[0.03 * s, 0.115], [0.01 * s, 0.07], [0.035 * s, 0.03], [0.04 * s, 0.0]], a.seg(16, 10, 8), t, Color(0.80, 0.20, 0.12))
+		a.dreh("lack", [[0.03, 0.115], [0.01, 0.07], [0.035, 0.03], [0.04, 0.0]], a.seg(16, 10, 8), Transform3D(Basis(Vector3.UP, PI / 2.0 * s), t.origin), Color(0.80, 0.20, 0.12))
 
 
 static func _werkzeugkiste(b: Netz) -> void:
@@ -301,7 +305,7 @@ static func _kies(b: Netz) -> void:
 		if b.stufe > 0:
 			for z: float in [0.0, 0.68]:
 				b.h.kiste(3, Vector3(0.90 * s, 0.83, z), Vector3(0.18, 0.08, 0.18), beton)
-	b.haufen(Vector3(0, 0, 0.18), 1.02, 1.22, 1.22, Color(0.62, 0.59, 0.54), 1.0)
+	b.haufen(Vector3(0, 0, 0.02), 0.96, 1.42, 1.15, Color(0.66, 0.63, 0.58), 1.0, 0.50)
 
 
 static func _faesser(b: Netz, col: Color) -> void:
@@ -387,7 +391,7 @@ static func _bauzaun(b: Netz, l: float, ho: float) -> void:
 		if b.stufe > 0:
 			for k in range(3):                               # Sicken im Gitter
 				b.stab(Vector3(x0, 0.55 + 0.45 * k, 0), Vector3(x1, 0.55 + 0.45 * k, 0), 0.014, grau)
-		b.tuch(Vector3(x0, 0.16, 0), Vector3(x1, 0.16, 0), Vector3(x1, ho - 0.02, 0), Vector3(x0, ho - 0.02, 0), Color(grau.r, grau.g, grau.b, 0.9), Vector2(0.05, 0.20))
+		b.tuch(Vector3(x0, 0.16, 0), Vector3(x1, 0.16, 0), Vector3(x1, ho - 0.02, 0), Vector3(x0, ho - 0.02, 0), Color(grau.r, grau.g, grau.b, 0.9), Vector2(0.05, 0.10))
 
 
 static func _absperrung(b: Netz, l: float) -> void:

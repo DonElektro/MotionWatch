@@ -94,8 +94,8 @@ func steine(mitte: Vector3, g: Vector3, stein: Vector2, versatz: float, col: Col
 		h._n[i] = b * n
 
 
-func haufen(mitte: Vector3, rx: float, rz: float, hoch: float, col: Color, saat := 0.0) -> void:
-	"""ein Schütthaufen (Kies, Sand) mit unruhiger Oberfläche, Rand auf dem Boden"""
+func haufen(mitte: Vector3, rx: float, rz: float, hoch: float, col: Color, saat := 0.0, hinten := INF) -> void:
+	"""ein Schütthaufen (Kies, Sand) mit unruhiger Oberfläche, Rand auf dem Boden; hinten = so weit reicht er höchstens nach -z (Wand)"""
 	var n: int = [10, 18, 30][stufe]
 	var k: int = [3, 6, 9][stufe]
 	var p := []
@@ -105,11 +105,11 @@ func haufen(mitte: Vector3, rx: float, rz: float, hoch: float, col: Color, saat 
 		for j in range(n + 1):
 			var w := TAU * (j % n) / n
 			var un := 1.0 + 0.10 * sin(w * 3.0 + saat * 9.0) + 0.05 * sin(w * 7.0 + saat * 4.0)
-			var y := pow(0.5 + 0.5 * cos(PI * minf(1.0, t)), 0.85) * hoch
+			var y := (1.01 - sqrt(t * t + 0.02)) / 0.869 * hoch              # Schüttkegel mit runder Spitze
 			y *= 1.0 + 0.10 * sin(w * 4.0 + t * 9.0 + saat) * t
 			if i == k:
 				y = -0.02
-			z.append(mitte + Vector3(cos(w) * rx * t * un, y, sin(w) * rz * t * un))
+			z.append(mitte + Vector3(cos(w) * rx * t * un, y, maxf(sin(w) * rz * t * un, -hinten)))
 		p.append(z)
 	var nn := Auto.normalen(p, mitte + Vector3(0, -rx * 2.0, 0), true)
 	for j in range(n + 1):
@@ -120,9 +120,11 @@ func haufen(mitte: Vector3, rx: float, rz: float, hoch: float, col: Color, saat 
 			var m := [nn[i][j], nn[i][j + 1], nn[i + 1][j + 1], nn[i + 1][j]]
 			var uv := []
 			var cc := []
-			for e: Vector3 in q:
-				uv.append(Vector2(e.x, e.z * 1.3) * 1.2)
-				cc.append(col.darkened(0.10 + 0.10 * sin(e.x * 7.0 + e.z * 5.0 + saat)))
+			for e: Vector3 in q:                            # Muster den Hang hinunter, nicht von oben gestreckt
+				var von := Vector2(e.x - mitte.x, e.z - mitte.z)
+				var weg := Vector2(von.length(), hoch - (e.y - mitte.y)).length()
+				uv.append(von.normalized() * weg * 1.9 + Vector2(saat, saat))
+				cc.append(col.darkened(0.06 + 0.06 * sin(e.x * 7.0 + e.z * 5.0 + saat)))
 			if i > 0:
 				h.dreieck(10, [q[0], q[1], q[2]], [m[0], m[1], m[2]], [uv[0], uv[1], uv[2]], [cc[0], cc[1], cc[2]], 0.5)
 			h.dreieck(10, [q[0], q[2], q[3]], [m[0], m[2], m[3]], [uv[0], uv[2], uv[3]], [cc[0], cc[2], cc[3]], 0.5)

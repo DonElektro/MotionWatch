@@ -31,7 +31,7 @@ static func _raupen(a: Auto) -> void:
 		var n := a.seg(46, 34, 18)
 		var ringe := []
 		for i in range(n + 1):                            # das Band, darauf die Platten
-			var p := _bahn(um * i / n, zl, r - 0.02)
+			var p := _bahn(um * i / n, zl, r - 0.02 if a.stufe > 0 else r + 0.005)
 			ringe.append([Vector3(x, 0.40 + p[0].y, p[0].x), 0.28, 0.022, 6.0, Basis(Vector3.RIGHT, Vector3(0, p[1].y, p[1].x), Vector3.RIGHT.cross(Vector3(0, p[1].y, p[1].x)))])
 		a.schlauch("gummi", ringe, 8 if a.stufe > 0 else 4, DUNKEL, false)
 		if a.stufe > 0:
