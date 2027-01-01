@@ -10,11 +10,11 @@ const Schlucht = preload("res://scripts/schlucht_optik.gd")
 const GRUEN := Color(0.27, 0.42, 0.14)
 # Name -> [Anzahl Fassungen, Sichtweite m, Höhe m, wirft Schatten]
 const ARTEN := {
-	"kiesel": [3, 20.0, 0.12, false], "steine": [3, 34.0, 0.3, true], "rund": [3, 34.0, 0.2, true], "strunk": [1, 42.0, 0.5, true],
+	"kiesel": [3, 16.0, 0.12, false], "steine": [3, 34.0, 0.32, false], "rund": [3, 34.0, 0.2, false], "strunk": [1, 42.0, 0.5, true],
 	"aeste": [2, 30.0, 0.19, false], "stamm": [1, 45.0, 0.58, true], "treibholz": [2, 42.0, 0.35, true], "zapfen": [2, 16.0, 0.07, false],
-	"laub": [3, 30.0, 0.05, false], "altlaub": [2, 26.0, 0.04, false], "pilz": [3, 20.0, 0.14, false], "farn": [2, 36.0, 0.5, false],
-	"kraut": [3, 24.0, 0.2, false], "halme": [3, 32.0, 0.42, false], "nessel": [2, 34.0, 0.7, false], "schilf": [2, 45.0, 1.9, false],
-	"wiese": [4, 30.0, 0.38, false], "gaense": [2, 24.0, 0.07, false], "fruehling": [2, 26.0, 0.16, false], "duerr": [2, 28.0, 0.4, false],
+	"laub": [3, 30.0, 0.05, false], "altlaub": [2, 24.0, 0.04, false], "pilz": [3, 20.0, 0.14, false], "farn": [2, 36.0, 0.5, false],
+	"kraut": [3, 21.0, 0.2, false], "halme": [3, 29.0, 0.42, false], "nessel": [2, 34.0, 0.7, false], "schilf": [2, 45.0, 1.9, false],
+	"wiese": [4, 27.0, 0.38, false], "gaense": [2, 17.0, 0.07, false], "fruehling": [2, 26.0, 0.16, false], "duerr": [2, 28.0, 0.4, false],
 	"tulpe": [3, 34.0, 0.4, false], "sommer": [4, 34.0, 0.38, false], "aster": [2, 34.0, 0.34, false], "salat": [1, 30.0, 0.16, false],
 	"erde": [1, 42.0, 0.1, false], "randstein": [2, 32.0, 0.12, false], "topf": [1, 42.0, 0.34, true], "kanne": [1, 42.0, 0.36, true],
 	"apfel": [1, 20.0, 0.08, false]}
@@ -23,11 +23,36 @@ static var _netze := {}
 static var _mats := {}
 
 
-static func netz(art: String, v := 0) -> ArrayMesh:
-	var key := "%s%d" % [art, v]
+static func netz(art: String, v := 0, leicht := false) -> ArrayMesh:
+	"""leicht (Pi, Handy, Browser): nur Beetpflanzen, Erde, Topf und Kanne haben eine eigene, sehr einfache Form"""
+	var key := "%s%d%s" % [art, v, "l" if leicht else ""]
 	if not _netze.has(key):
-		_netze[key] = _bauen(art, v)
+		_netze[key] = _leichte(art, v) if leicht else _bauen(art, v)
 	return _netze[key]
+
+
+static func _leichte(art: String, v: int) -> ArrayMesh:
+	var b := Bau.new()
+	b.r.seed = art.hash() + v * 101
+	match art:
+		"topf":
+			_topf(b, 6)
+		"erde", "kanne":
+			return _bauen(art, v)
+		"salat":
+			for i in range(5):
+				var a := TAU * i / 5.0
+				b.blatt(Vector3(0, 0.01, 0), Vector3(cos(a) * 0.14, 0.09, sin(a) * 0.14), 0.15, Color(0.42, 0.6, 0.22), 0.0, Vector3.UP, 0.7)
+		_:
+			var f: Color = {"tulpe": [Color(0.8, 0.12, 0.1), Color(0.92, 0.72, 0.1), Color(0.85, 0.42, 0.55)], "aster": [Color(0.52, 0.34, 0.7), Color(0.78, 0.42, 0.14)],
+					"sommer": [Color(0.9, 0.89, 0.84), Color(0.44, 0.34, 0.7), Color(0.9, 0.45, 0.06), Color(0.82, 0.1, 0.14)]}.get(art, [Color(0.55, 0.4, 0.6)])[v % (4 if art == "sommer" else (3 if art == "tulpe" else (2 if art == "aster" else 1)))]
+			if art == "duerr":
+				f = Color(0.45, 0.35, 0.22)
+			for i in range(4):
+				var a := TAU * i / 4.0 + v
+				b.blatt(Vector3.ZERO, Vector3(cos(a) * 0.12, 0.2, sin(a) * 0.12), 0.07, Color(0.27, 0.43, 0.17) if art != "duerr" else f, 0.6)
+				b.bluete(Vector3(cos(a + 0.7) * 0.08, 0.26 + 0.03 * (i % 2), sin(a + 0.7) * 0.08), 0.05, 3, f, Color(0, 0, 0, 0), Vector3(cos(a), 0, sin(a)) * 0.3, 0.2)
+	return b.fertig()
 
 
 static func mat(weit: float, noise: Texture2D) -> ShaderMaterial:
@@ -43,6 +68,15 @@ static func mat(weit: float, noise: Texture2D) -> ShaderMaterial:
 
 static func alle_mats() -> Array:
 	return _mats.values()
+
+
+static func gemeinsam(me: ArrayMesh) -> ArrayMesh:
+	"""gleiche Ecken nur einmal: die Grafik rechnet je Ecke"""
+	var st := SurfaceTool.new()
+	st.create_from(me, 0)
+	if (me.surface_get_arrays(0)[Mesh.ARRAY_INDEX]) == null:
+		st.index()
+	return st.commit()
 
 
 # ---- Werkzeug -------------------------------------------------------------------------------------------------------------
@@ -79,7 +113,7 @@ class Bau:
 			for i in range(3):
 				var k: Color = [farbe.darkened(0.2), farbe, hell][i]
 				cc.append(Color(k.r, k.g, k.b, maxf((p[i] as Vector3).y, 0.0) * wind))
-			var nn := (flach + q.normalized() * s * 0.25).normalized()
+			var nn := flach                                          # beide Hälften gleich: gemeinsame Ecken, weniger Arbeit
 			dreieck(p, [nn, nn, nn], cc, weich)
 
 	func stiel(a: Vector3, b: Vector3, dick: float, farbe: Color, wind := 1.0) -> void:
@@ -93,24 +127,22 @@ class Bau:
 		var x := o.cross(Vector3.FORWARD).normalized()
 		var z := x.cross(o)
 		var w := p.y
-		for i in range(blaetter):
+		for i in range(blaetter):                                 # ein Dreieck je Blütenblatt: aus 2 m sieht man den Unterschied nicht
 			var a := TAU * i / blaetter
-			var e := TAU * 0.42 / blaetter
-			var s := p + (x * cos(a) + z * sin(a)) * rad + o * rad * kelch
-			var l := p + (x * cos(a - e) + z * sin(a - e)) * rad * 0.62 + o * rad * kelch * 0.5
-			var t := p + (x * cos(a + e) + z * sin(a + e)) * rad * 0.62 + o * rad * kelch * 0.5
+			var e := TAU * 0.4 / blaetter
+			var l := p + (x * cos(a - e) + z * sin(a - e)) * rad + o * rad * kelch
+			var t := p + (x * cos(a + e) + z * sin(a + e)) * rad + o * rad * kelch
 			var f1 := Color(farbe.r, farbe.g, farbe.b, w)
 			var f0 := farbe.darkened(0.25)
 			f0.a = w
-			dreieck([p, l, s], [o, o, o], [f0, f1, f1], 1.0)
-			dreieck([p, s, t], [o, o, o], [f0, f1, f1], 1.0)
+			dreieck([p, l, t], [o, o, o], [f0, f1, f1], weich)
 		if mitte.a > 0.0:
 			var m := Color(mitte.r, mitte.g, mitte.b, w)
-			for i in range(5):
-				var a := TAU * i / 5.0
-				var b := TAU * (i + 1) / 5.0
-				dreieck([p + o * rad * 0.3, p + (x * cos(a) + z * sin(a)) * rad * 0.28 + o * rad * 0.16, p + (x * cos(b) + z * sin(b)) * rad * 0.28 + o * rad * 0.16],
-						[o, o, o], [m, m, m], 1.0)
+			var q := []
+			for i in range(3):
+				var a := TAU * i / 3.0 + 0.5
+				q.append(p + (x * cos(a) + z * sin(a)) * rad * 0.42 + o * rad * (kelch * 0.5 + 0.12))
+			dreieck(q, [o, o, o], [m, m, m], weich)
 
 	func dreh(profil: Array, seg: int, xf: Transform3D, rauh := 0.0) -> void:
 		"""Drehkörper: profil = [[Radius, Höhe, Farbe], …] von unten nach oben"""
@@ -152,7 +184,7 @@ class Bau:
 		arr[Mesh.ARRAY_TEX_UV] = u
 		var me := ArrayMesh.new()
 		me.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-		return me
+		return gemeinsam(me)
 
 
 static func _um(quelle: Mesh, farbe: Callable, pflanze: float, lage := Transform3D()) -> ArrayMesh:
@@ -177,7 +209,7 @@ static func _um(quelle: Mesh, farbe: Callable, pflanze: float, lage := Transform
 	neu[Mesh.ARRAY_INDEX] = arr[Mesh.ARRAY_INDEX]
 	var me := ArrayMesh.new()
 	me.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, neu)
-	return me
+	return gemeinsam(me)
 
 
 static func _fest(k: Color, fuss := 0.55) -> Callable:
@@ -198,7 +230,7 @@ static func _bauen(art: String, v: int) -> ArrayMesh:
 			return _um(Streu.pebbles_mesh(v), _fest([Color(0.55, 0.54, 0.5), Color(0.5, 0.47, 0.42), Color(0.58, 0.56, 0.53)][v], 0.35), 0.0,
 					Transform3D(Basis().scaled(Vector3.ONE * 0.55), Vector3.ZERO))
 		"steine":
-			return _um(Streu.stones_mesh(v), _fest(Color(0.54, 0.53, 0.49)), 0.0, Transform3D(Basis().scaled(Vector3.ONE * 0.75), Vector3.ZERO))
+			return _um(Streu.pebbles_mesh(v), _fest(Color(0.54, 0.53, 0.49)), 0.0, Transform3D(Basis().scaled(Vector3(1.3, 1.5, 1.3)), Vector3.ZERO))
 		"strunk":
 			return _um(Streu.wood_mesh("stump"), _fest(Color(0.5, 0.41, 0.3)), 0.0)
 		"stamm":
@@ -237,14 +269,13 @@ static func _bauen(art: String, v: int) -> ArrayMesh:
 				var a := b.r.randf() * TAU
 				var d := 0.7 * sqrt(b.r.randf())
 				var p := Vector3(cos(a) * d, b.r.randf_range(0.035, 0.065), sin(a) * d)
-				b.stiel(p * Vector3(1, 0, 1), p, 0.002, Color(0.4, 0.5, 0.22))
-				b.bluete(p, b.r.randf_range(0.014, 0.02), 7, Color(0.93, 0.92, 0.88), Color(0.9, 0.7, 0.1), Vector3(b.r.randf_range(-0.3, 0.3), 0, b.r.randf_range(-0.3, 0.3)), 0.15)
+				b.bluete(p, b.r.randf_range(0.015, 0.021), 3, Color(0.93, 0.92, 0.88), Color(0.9, 0.7, 0.1), Vector3(b.r.randf_range(-0.3, 0.3), 0, b.r.randf_range(-0.3, 0.3)), 0.05)
 		"tulpe", "sommer", "aster", "salat":
 			_beetpflanze(b, art, v)
 		"erde":
 			_erde(b)
 		"randstein":
-			_stein(b, Vector3(0, 0.035, 0), Vector3(0.1, 0.07, 0.075), [Color(0.56, 0.55, 0.51), Color(0.5, 0.48, 0.44)][v], 0.12, 1)
+			_stein(b, Vector3(0, 0.035, 0), Vector3(0.1, 0.07, 0.075), [Color(0.56, 0.55, 0.51), Color(0.5, 0.48, 0.44)][v], 0.1, 0)
 		"topf":
 			_topf(b)
 		"kanne":
@@ -283,7 +314,7 @@ static func _runde(b: Bau, v: int) -> void:
 		var s := b.r.randf_range(0.1, 0.19) if i < 2 else b.r.randf_range(0.035, 0.085)
 		var a := b.r.randf() * TAU
 		var d := b.r.randf_range(0.0, 0.25) if i < 1 else b.r.randf_range(0.18, 0.75)
-		_stein(b, Vector3(cos(a) * d, s * 0.18, sin(a) * d), Vector3(s * b.r.randf_range(1.0, 1.35), s * b.r.randf_range(0.5, 0.75), s), farben[b.r.randi() % 5], 0.1, 1 if i < 4 else 0)
+		_stein(b, Vector3(cos(a) * d, s * 0.18, sin(a) * d), Vector3(s * b.r.randf_range(1.0, 1.35), s * b.r.randf_range(0.5, 0.75), s), farben[b.r.randi() % 5], 0.1, 1 if i < 2 else 0)
 
 
 static func _treibholz(b: Bau, v: int) -> void:
@@ -306,11 +337,11 @@ static func _treibholz(b: Bau, v: int) -> void:
 static func _zapfen(b: Bau, ort: Vector3, w: float, lang: float) -> void:
 	var xf := Transform3D(Basis(Vector3.UP, w) * Basis(Vector3.BACK, PI / 2.0 - 0.1), ort)
 	var prof := []
-	for i in range(11):
-		var t := i / 10.0
+	for i in range(8):
+		var t := i / 7.0
 		var r := lang * 0.24 * sin(clampf(t * 0.86 + 0.12, 0.0, 1.0) * PI) * (1.18 if i % 2 == 0 else 0.84)
-		prof.append([maxf(r, 0.0) if i > 0 and i < 10 else 0.0, (t - 0.5) * lang, Color(0.48, 0.34, 0.2, 0.0) if i % 2 == 0 else Color(0.25, 0.16, 0.09, 0.0)])
-	b.dreh(prof, 7, xf, 0.12)
+		prof.append([maxf(r, 0.0) if i > 0 and i < 7 else 0.0, (t - 0.5) * lang, Color(0.48, 0.34, 0.2, 0.0) if i % 2 == 0 else Color(0.25, 0.16, 0.09, 0.0)])
+	b.dreh(prof, 5, xf, 0.12)
 
 
 static func _laub(b: Bau, v: int, alt_: bool) -> void:
@@ -354,7 +385,7 @@ static func _kraut(b: Bau, v: int) -> void:
 	"""Löwenzahn, Wegerich, Klee: flache Rosetten"""
 	for k in range(2 + v):
 		var m := Vector3(b.r.randf_range(-0.28, 0.28), 0, b.r.randf_range(-0.28, 0.28))
-		var n := 13 if v != 1 else 9
+		var n := 10 if v != 1 else 8
 		for i in range(n):
 			var a := TAU * i / n + b.r.randf_range(-0.2, 0.2)
 			var l := b.r.randf_range(0.06, 0.14)
@@ -417,8 +448,8 @@ static func _schilf(b: Bau, v: int) -> void:
 		var k := Color(0.42, 0.5, 0.2).lerp(Color(0.6, 0.58, 0.32), b.r.randf())
 		var o := p + Vector3(b.r.randf_range(-0.14, 0.14), h + 0.25, b.r.randf_range(-0.14, 0.14))
 		b.stiel(p, o, 0.009, k, 0.5)
-		for s in range(3):
-			var q := p.lerp(o, 0.25 + 0.2 * s + b.r.randf() * 0.1)
+		for s in range(2):
+			var q := p.lerp(o, 0.28 + 0.28 * s + b.r.randf() * 0.1)
 			var w := b.r.randf() * TAU
 			b.blatt(q, q + Vector3(cos(w) * 0.2, b.r.randf_range(0.22, 0.45), sin(w) * 0.2), 0.036, k.darkened(0.08), 0.5, Vector3(cos(w), 0.8, sin(w)).normalized(), 0.4)
 		if i % 7 == 0:                                        # Rohrkolben
@@ -437,8 +468,8 @@ static func _wiese(b: Bau, v: int) -> void:
 		var p := Vector3(b.r.randf_range(-0.38, 0.38), 0, b.r.randf_range(-0.38, 0.38))
 		var o := p + Vector3(b.r.randf_range(-0.04, 0.04), b.r.randf_range(0.13, 0.32), b.r.randf_range(-0.04, 0.04))
 		b.stiel(p, o, 0.0035, Color(0.34, 0.46, 0.2))
-		for k in range(4):
-			var a := k * PI / 2.0 + b.r.randf()
+		for k in range(2):
+			var a := k * PI + b.r.randf()
 			b.blatt(p, p + Vector3(cos(a) * 0.07, b.r.randf_range(0.05, 0.13), sin(a) * 0.07), 0.02, Color(0.31, 0.46, 0.17).lerp(Color(0.42, 0.55, 0.24), b.r.randf()), 0.6)
 		var f: Color = farben[i % farben.size()]
 		var gross := f.get_luminance() > 0.5
@@ -473,8 +504,8 @@ static func _beetpflanze(b: Bau, art: String, v: int) -> void:
 				var l := 0.15 - 0.035 * ring
 				b.blatt(Vector3(0, 0.01, 0), Vector3(cos(a) * l, 0.06 + 0.04 * ring, sin(a) * l), 0.1, Color(0.4, 0.58, 0.2).lightened(0.07 * ring), 0.0, Vector3.UP, 0.7)
 		return
-	var n := 6 if art == "tulpe" else 9
-	for i in range(n * 2):
+	var n := 6 if art == "tulpe" else 7
+	for i in range(12):
 		var a := b.r.randf() * TAU
 		var d := b.r.randf_range(0.02, 0.1)
 		var p := Vector3(cos(a) * d * 0.5, 0, sin(a) * d * 0.5)
@@ -492,16 +523,16 @@ static func _beetpflanze(b: Bau, art: String, v: int) -> void:
 		elif v == 0:                                            # Margerite
 			b.bluete(o, 0.04, 10, Color(0.9, 0.89, 0.84), Color(0.9, 0.68, 0.08), neig, 0.1)
 		elif v == 1:                                            # Lavendel
-			for k in range(6):
-				var h := o + Vector3(0, 0.014 * k - 0.03, 0)
-				b.bluete(h, 0.012, 4, Color(0.44, 0.34, 0.7), Color(0, 0, 0, 0), neig, 0.3)
+			for k in range(5):
+				var h := o + Vector3(0, 0.017 * k - 0.03, 0)
+				b.bluete(h, 0.014, 3, Color(0.44, 0.34, 0.7), Color(0, 0, 0, 0), neig, 0.3)
 		elif v == 2:                                            # Tagetes
 			b.bluete(o, 0.036, 9, Color(0.9, 0.45, 0.06), Color(0.72, 0.25, 0.04), neig, 0.4)
 			b.bluete(o + Vector3(0, 0.008, 0), 0.024, 7, Color(0.94, 0.58, 0.08), Color(0, 0, 0, 0), neig, 0.6)
 		else:                                                   # Geranie: Dolde
-			for k in range(6):
-				var w := TAU * k / 6.0
-				b.bluete(o + Vector3(cos(w) * 0.026, 0.008 * (k % 2), sin(w) * 0.026), 0.02, 5, Color(0.82, 0.1, 0.14), Color(0, 0, 0, 0), Vector3(cos(w), 0, sin(w)) * 0.6, 0.2)
+			for k in range(5):
+				var w := TAU * k / 5.0
+				b.bluete(o + Vector3(cos(w) * 0.026, 0.008 * (k % 2), sin(w) * 0.026), 0.024, 4, Color(0.82, 0.1, 0.14), Color(0, 0, 0, 0), Vector3(cos(w), 0, sin(w)) * 0.6, 0.2)
 
 
 static func _erde(b: Bau) -> void:
@@ -518,10 +549,10 @@ static func _erde(b: Bau) -> void:
 			b.dreieck([p[0], p[2], p[3]], [n, n, n], [k, k, k], 0.0)
 
 
-static func _topf(b: Bau) -> void:
+static func _topf(b: Bau, seg := 10) -> void:
 	var t := Color(0.55, 0.35, 0.25, 0.0)
 	b.dreh([[0.0, 0.0, t], [0.12, 0.0, t], [0.165, 0.25, t], [0.185, 0.25, t.lightened(0.05)], [0.185, 0.305, t.lightened(0.05)], [0.16, 0.305, t.darkened(0.1)],
-			[0.155, 0.27, t.darkened(0.3)], [0.0, 0.285, Color(0.2, 0.14, 0.09, 0.0)]], 14, Transform3D())
+			[0.155, 0.27, t.darkened(0.3)], [0.0, 0.285, Color(0.2, 0.14, 0.09, 0.0)]], seg, Transform3D())
 
 
 static func _kanne(b: Bau) -> void:

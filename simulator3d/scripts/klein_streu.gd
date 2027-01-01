@@ -2,7 +2,7 @@ extends Node3D
 ## Kleine Objekte (Nr. haeuser-4): Steine, Zapfen, Laub, Pilze, Kraut, Blumen, Schilf, Treibholz und Beete in den Welten ausser dem Bergtal
 ## (das hat seine eigenen: boden_streu.gd, boden_nah.gd). Aufruf nach dem Bau der Szene: bauen(main).
 ##
-## - Nester statt gleichmässiger Streuung: je Feld von 24 m einige Nester, dazu Nester am Fuss von Hecken, Zäunen und Mauern, unter Bäumen und
+## - Nester statt gleichmässiger Streuung: je Feld von 16 m einige Nester, dazu Nester am Fuss von Hecken, Zäunen und Mauern, unter Bäumen und
 ##   am Wasser. Fest am Ort berechnet, der Zufall der Szene bleibt unberührt.
 ## - Gebaut werden nur die Felder rund um die Ansicht und um MoveEye, höchstens JE_BILD_US je Bild; je Feld und Art ein MultiMesh. Am Rand der
 ##   Sichtweite werden die Dinge einzeln kleiner (shaders/klein.gdshader).
@@ -17,7 +17,7 @@ const Flora = preload("res://scripts/flora.gd")
 const Worlds = preload("res://scripts/worlds.gd")
 const Netz = preload("res://scripts/klein_netz.gd")
 const Orte = preload("res://scripts/klein_orte.gd")
-const FELD := 24.0
+const FELD := 16.0
 const WEIT := 36.0                     # m: so weit um die Ansicht werden Felder gebaut
 const WEIT_ME := 30.0                  # m: um MoveEye, immer da
 const LEICHT_WEIT := 20.0
@@ -26,7 +26,7 @@ const FREI_M := 2.0                    # um MoveEye gar nichts
 const FREI_H := 0.1                    # m: so hoch darf etwas gleich daneben sein …
 const FREI_STEIG := 0.045              # … und so viel mehr je Meter Abstand (bleibt weit unter dem Blick)
 const WELTEN := ["ferienpark", "daheim", "zuhause"]      # Stufe 1: zwei Welten als Probe
-# Boden -> [Nester je Feld, {Art: Gewicht}]; Jahreszeiten siehe _passt
+# Boden -> [Nester je 24 × 24 m, {Art: Gewicht}]; Jahreszeiten siehe _passt
 const NESTER := {
 	"wiese": [26, {"gaense": 5.0, "kraut": 3.0, "wiese": 3.0, "fruehling": 3.5, "halme": 1.5, "kiesel": 0.7, "laub": 1.0, "duerr": 1.6, "steine": 0.25}],
 	"rasen": [12, {"gaense": 3.0, "kraut": 2.0, "kiesel": 1.0, "laub": 1.5, "fruehling": 1.0, "zapfen": 0.6}],
@@ -264,11 +264,11 @@ func _anfang(k: Vector2i) -> Dictionary:
 		return job
 	var nester: Array = job["nester"]
 	# 1. Nester auf der Fläche; das Rauschen lässt ganze Flecken leer
-	for i in range(64):
+	for i in range(roundi(64.0 * FELD * FELD / 576.0)):
 		var p := von + Vector2(r.randf(), r.randf()) * FELD
 		var wer := r.randf()
 		var b: String = orte.boden(p.x, p.y)
-		if b == "" or b == "nass" or i >= int(NESTER[b][0]) or wer > (1.1 if b == "wald" else 0.76) + 0.9 * _nz.get_noise_2d(p.x, p.y):
+		if b == "" or b == "nass" or i >= roundi(float(NESTER[b][0]) * FELD * FELD / 576.0) or wer > (1.1 if b == "wald" else 0.76) + 0.9 * _nz.get_noise_2d(p.x, p.y):
 			continue
 		var a := _waehlen(NESTER[b][1], r)
 		if a != "":
@@ -443,7 +443,7 @@ func _feste(job: Dictionary) -> void:
 		var art: String = e[0]
 		var v: int = e[1]
 		var t: Transform3D = e[2]
-		if jahr == "winter" and art in ["topf", "kanne"]:             # im Keller
+		if (jahr == "winter" and art in ["topf", "kanne"]) or (leicht and art in ["randstein", "kanne"]):      # im Winter im Keller
 			continue
 		match art:
 			"beet", "topfblume":
@@ -484,7 +484,7 @@ func _fertig() -> void:
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.use_colors = true
-		mm.mesh = Netz.netz(art, int(key.get_slice("|", 1)))
+		mm.mesh = Netz.netz(art, int(key.get_slice("|", 1)), leicht)
 		mm.instance_count = liste.size()
 		var weit := 0.0
 		for i in range(liste.size()):

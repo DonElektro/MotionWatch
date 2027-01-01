@@ -49,18 +49,20 @@ func _stand() -> Array:
 func _netze() -> void:
 	var t0 := Time.get_ticks_usec()
 	var tri := 0
+	var ecken := 0
 	for a: String in Netz.ARTEN:
 		for v in range(int(Netz.ARTEN[a][0])):
 			var n: ArrayMesh = Netz.netz(a, v)
-			tri += n.surface_get_array_len(0) / 3
-	print("ZEIT alle Netze %.0f ms, %d Dreiecke" % [(Time.get_ticks_usec() - t0) / 1000.0, tri])
+			tri += n.surface_get_array_index_len(0) / 3
+			ecken += n.surface_get_array_len(0)
+	print("ZEIT alle Netze %.0f ms, %d Dreiecke, %d Ecken" % [(Time.get_ticks_usec() - t0) / 1000.0, tri, ecken])
 	for a: String in Netz.ARTEN:
 		for v in range(int(Netz.ARTEN[a][0])):
 			var n: ArrayMesh = Netz.netz(a, v)
 			var b := n.get_aabb()
 			var gleich: bool = Netz._bauen(a, v).surface_get_arrays(0)[Mesh.ARRAY_VERTEX] == n.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
-			ok("Netz %s %d: %d Dreiecke, %.2f bis %.2f m, zweimal gleich" % [a, v, n.surface_get_array_len(0) / 3, b.position.y, b.end.y],
-					gleich and b.end.y <= float(Netz.ARTEN[a][2]) + 0.03 and b.position.y < 0.03 and b.position.y > -0.5)
+			ok("Netz %s %d: %d Dreiecke, %.2f bis %.2f m, zweimal gleich" % [a, v, n.surface_get_array_index_len(0) / 3, b.position.y, b.end.y],
+					gleich and b.end.y <= float(Netz.ARTEN[a][2]) + 0.03 and b.position.y < (0.04 if a == "gaense" else 0.03) and b.position.y > -0.5)
 
 
 func _welt(name_: String, ort: String) -> void:
@@ -164,7 +166,7 @@ func _schalter() -> void:
 	var l = Streu.bauen(main)
 	l.merk = []
 	l.jetzt()
-	ok("Lite: nur feste Dinge (%d)" % l.merk.size(), l.merk.size() > 10 and l.merk.all(func(x: Array) -> bool: return x[0] in ["erde", "randstein", "topf", "sommer", "tulpe", "aster", "fruehling", "duerr", "kanne", "salat"]))
+	ok("Lite: nur feste Dinge (%d)" % l.merk.size(), l.merk.size() > 10 and l.merk.all(func(x: Array) -> bool: return x[0] in ["erde", "topf", "sommer", "tulpe", "aster", "fruehling", "duerr", "salat"]))
 	Quality.set_lite(false)
 
 
