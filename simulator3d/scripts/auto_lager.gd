@@ -14,10 +14,11 @@ const Mofa = preload("res://scripts/auto_mofa.gd")
 const CAMPER_Z := -0.25                       # fahrzeuge.gd build_camper: z -3,63 … 3,12, das Modell steht um 0
 const MASS_AUTO := Vector3(1.0, 1.068, 0.985)  # bib_objekte.gd _k_car «sedan»: 4,3 lang, 1,5 hoch
 
-# WICHTIG: feste Listen und Tabellen (const, auch [1, 2] mitten im Code) darf in Godot 4.3 immer nur EIN Faden lesen, sonst stürzt es ab
-# (sie geben beim Lesen einen gemeinsamen Zwischenwert heraus). Darum rechnet der Hauptfaden nie, solange der Hintergrund-Faden rechnet.
+# Der Hauptfaden rechnet nie, solange der Hintergrund-Faden rechnet (warum: faden_sperre.gd)
+const Sperre = preload("res://scripts/faden_sperre.gd")
 const VORRAT := ["f_auto", "f_kombi", "f_van", "f_toeff", "f_mofa", "f_camper", "f_traktor"]
 
+static var _vorrat := false
 static var _lagen := {}                        # Form -> raeder()
 static var _wartet: Array = []                 # Formen, deren leichte Fassung der Faden im Voraus baut
 static var netze := {}                         # "Form#Stufe" -> {Teil: ArrayMesh}
@@ -29,17 +30,19 @@ static var mit_faden: bool = not OS.has_feature("web") or OS.has_feature("thread
 
 static func raeder(form: String) -> Array:
 	if not _lagen.has(form):
-		ende()
+		Sperre.haupt("auto")
 		_lagen[form] = _raeder(form)
 	return _lagen[form]
 
 
 static func vorrat() -> void:
 	"""die leichten Fassungen der fahrenden Wagen im Hintergrund bauen, damit beim ersten Auto nichts ruckelt"""
-	if not _lagen.is_empty() or not mit_faden:
+	if _vorrat or not mit_faden:
 		return
+	_vorrat = true
 	for f: String in VORRAT:
 		raeder(f)
+	for f: String in VORRAT:
 		_wartet.append(f)
 
 
@@ -151,26 +154,25 @@ static func _ablegen(form: String, stufe: int, d: Dictionary) -> Dictionary:
 
 
 static func hole(form: String, stufe: int, sofort := false) -> Variant:
-	"""die Netze einer Form oder null, solange sie noch entstehen. Stufe 0 gibt es immer"""
+	"""die Netze einer Form oder null, solange sie noch entstehen. Stufe 0 rechnet der Hauptfaden selbst, wenn der Faden frei ist;
+	sofort = auf jeden Fall jetzt, auch wenn er dafür auf den Faden warten muss (beim Laden, Tests)"""
 	var k := "%s#%d" % [form, stufe]
+	_abholen()
 	if netze.has(k):
 		return netze[k]
-	if stufe == 0 or sofort:
+	if sofort or (stufe == 0 and not Sperre.baut("auto")):
 		ende()
 		if netze.has(k):                                            # war gerade in Arbeit
 			return netze[k]
 		return _ablegen(form, stufe, _daten(form, stufe))
-	_abholen()
-	if netze.has(k):
-		return netze[k]
-	if _faden < 0 and mit_faden:
+	if stufe > 0 and _faden < 0 and mit_faden:
 		_los(form, stufe)
 	return null
 
 
 static func _los(form: String, stufe: int) -> void:
 	_bau = {"form": form, "stufe": stufe}
-	_faden = WorkerThreadPool.add_task(_im_faden, false, "Fahrzeuge")
+	_faden = Sperre.los("auto", _im_faden)                        # -1: gerade rechnet ein Haus, später wieder
 
 
 static func _im_faden() -> void:
@@ -180,14 +182,18 @@ static func _im_faden() -> void:
 static func takt() -> void:
 	"""ist der Faden fertig, sein Ergebnis abholen; hat er nichts zu tun, der Vorrat"""
 	_abholen()
-	while _faden < 0 and not _wartet.is_empty():
-		var f: String = _wartet.pop_front()
-		if not netze.has(f + "#0"):
-			_los(f, 0)
+	if _faden >= 0 or _wartet.is_empty():
+		return
+	var f: String = _wartet[0]
+	if not netze.has(f + "#0"):
+		_los(f, 0)
+		if _faden < 0:
+			return
+	_wartet.pop_front()
 
 
 static func _abholen() -> void:
-	if _faden >= 0 and WorkerThreadPool.is_task_completed(_faden):
+	if _faden >= 0 and Sperre.fertig(_faden):
 		ende()
 
 
@@ -195,7 +201,7 @@ static func ende() -> void:
 	"""auf den Faden warten (Szene weg, Programm zu)"""
 	if _faden < 0:
 		return
-	WorkerThreadPool.wait_for_task_completion(_faden)
+	Sperre.warten(_faden)
 	_faden = -1
 	if _bau.has("d"):
 		_ablegen(_bau["form"], _bau["stufe"], _bau["d"])

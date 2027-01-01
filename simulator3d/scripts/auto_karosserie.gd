@@ -470,8 +470,11 @@ func fleck(wo: String, st: String, s0: float, s1: float, hoehen: Array, hub: flo
 	rund (Eckigkeit, 2 = Ellipse), na, nb (Feinheit), dom (Wölbung)"""
 	var na: int = seg(int(o.get("na", 10)), maxi(2, int(o.get("na", 10)) * 2 / 3), maxi(1, int(o.get("na", 10)) / (3 if s1 - s0 < 0.7 else 2)))
 	var nb: int = seg(int(o.get("nb", 4)), maxi(1, int(o.get("nb", 4)) / 2), 1)
+	if bool(o.get("ganz", false)):                                 # läuft um die Ecke: immer gleich fein, sonst schaut das Blech durch
+		na = int(o["na"])
+		nb = maxi(nb, 2)
 	var eck := float(o.get("rund", 0.0))
-	hub += [0.016 if s1 - s0 < 0.7 else 0.026, 0.007, 0.0][stufe]                              # gröberes Blech steht weiter neben der genauen Fläche
+	hub += [0.016 if s1 - s0 < 0.7 else (0.026 if bool(o.get("ganz", false)) else 0.026), 0.007, 0.0][stufe]                              # gröberes Blech steht weiter neben der genauen Fläche
 	for seite: float in o.get("seiten", [1.0, -1.0]):
 		var p := []
 		var n := []

@@ -59,6 +59,25 @@ func _alle() -> Array:
 			return o is ShaderMaterial and (o as ShaderMaterial).shader.resource_path.ends_with("schnee_ding.gdshader"))
 
 
+func _neues_auto(neues: Node3D) -> void:
+	"""dasselbe wie bei den Kisten: Schnee auf dem Blech, keiner auf den Scheiben, und er geht wieder"""
+	var v: Node = main.scenes.root.get_node("fahrzeuge_neu")
+	var vorher = main.schnee.dinge
+	main.schnee.dinge = dinge
+	v.stand(true)
+	var blech: MeshInstance3D = neues.get_node("blech")
+	var glas: MeshInstance3D = neues.get_node("glas")
+	ok("neues Auto trägt Schnee (gleicher Schattierer)", blech.is_visible_in_tree() and blech.material_overlay is ShaderMaterial
+			and (blech.material_overlay as ShaderMaterial).shader == load("res://shaders/schnee_ding.gdshader") and not dinge.an.has(blech.get_instance_id()))
+	ok("neues Auto: keiner auf den Scheiben, keiner im Innenraum", glas.mesh != null and glas.material_overlay == null
+			and int((blech.material_overlay as ShaderMaterial).get_shader_parameter("raeume")) == 1)
+	dinge._soll = false
+	v.stand(true)
+	ok("neues Auto: geht wieder weg", blech.material_overlay == null)
+	dinge._soll = true
+	main.schnee.dinge = vorher
+
+
 func _run() -> void:
 	main.eco_idle = false                                # ohne Fenster und mit leerem HOME ruht der Simulator sonst
 	main._check_active()
@@ -82,8 +101,12 @@ func _run() -> void:
 	for i in range(200):
 		boden.append(main.ground_y(-30.0 + i * 0.3, 20.0 - i * 0.37))
 	# 1. feste Dinge
+	OS.set_environment("MW_AUTOS", "alt")                # das alte Auto aus Kisten: trägt Schnee von schnee_dinge.gd
 	main.scenes.static_car(Vector3(6.0, 0.0, -9.0), 0.5, Color(0.6, 0.1, 0.1))
 	var auto: Node3D = main.scenes.root.get_child(main.scenes.root.get_child_count() - 1)
+	OS.set_environment("MW_AUTOS", "")
+	main.scenes.static_car(Vector3(14.0, 0.0, -9.0), 0.5, Color(0.6, 0.1, 0.1))
+	var neues: Node3D = main.scenes.root.find_child("auto_neu", true, false)      # das schöne Auto: auto_einbau.gd legt dieselbe Schicht auf
 	main.scenes._fence(Vector3(0, 0, -13), Vector3(10, 0, -13))
 	var karussell := MeshInstance3D.new()                # bewegt sich
 	karussell.mesh = BoxMesh.new()
@@ -105,6 +128,7 @@ func _run() -> void:
 	ok("Buchführung stimmt", da.size() == dinge.an.size())
 	var autoteile := auto.get_children().filter(func(c: Node) -> bool: return c in da).size()
 	ok("Auto trägt Schnee (%d Teile)" % autoteile, autoteile >= 3)
+	_neues_auto(neues)
 	var falsch: Array = []
 	for g in da:
 		var x := g as GeometryInstance3D

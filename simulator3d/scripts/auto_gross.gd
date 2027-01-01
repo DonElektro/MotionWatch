@@ -27,7 +27,7 @@ static func lieferwagen(stufe := 2, lack := Netz.LACK, einzeln := false) -> Karo
 	k.aufbau()
 	var ende := k.laenge()
 	# Front: Stossfänger schwarz, Gitter, hohe Scheinwerfer
-	k.fleck("haupt", "matt", 0.0, k.s_z(-1.76), [0.24, 0.475, 0.24, 0.475], 0.005, Color(0.11, 0.11, 0.115), {"na": 14, "nb": 3})
+	k.fleck("haupt", "matt", 0.0, k.s_z(-1.76), [0.24, 0.475, 0.24, 0.475], 0.005, Color(0.11, 0.11, 0.115), {"na": 14, "nb": 3, "ganz": true})
 	k.fleck("haupt", "glanz", 0.0, k.s_x(0.47, true), [0.56, 0.75, 0.57, 0.73], 0.005, SCHWARZ, {"na": 8, "nb": 3})
 	if stufe > 0:
 		for i in range(3):
@@ -42,7 +42,7 @@ static func lieferwagen(stufe := 2, lack := Netz.LACK, einzeln := false) -> Karo
 		k.fleck("licht", "glanz", s - e[2], s + e[2], [e[1] - e[2], e[1] + e[2], e[1] - e[2], e[1] + e[2]], 0.012, HELL, {"na": 12, "nb": 4, "rund": 2.0, "dom": 0.012})
 	k.fleck("blink", "glanz", l1 - 0.15, l1 - 0.035, [0.70, 0.80, 0.72, 0.83], 0.010, ORANGE, {"na": 6, "nb": 2, "rund": 5.0})
 	# Heck: schmale hohe Leuchten, Stossfänger, Flügeltüren, Kennzeichen
-	k.fleck("haupt", "matt", k.s_z(2.10), ende, [0.24, 0.45, 0.24, 0.45], 0.006, Color(0.11, 0.11, 0.115), {"na": 12, "nb": 3})
+	k.fleck("haupt", "matt", k.s_z(2.10), ende, [0.24, 0.45, 0.24, 0.45], 0.006, Color(0.11, 0.11, 0.115), {"na": 12, "nb": 3, "ganz": true})
 	var h0 := k.s_x(0.90, false)
 	var h1 := k.s_x(0.79, false)
 	k.fleck("haupt", "glanz", h0, h1, [0.66, 1.05, 0.66, 1.05], 0.005, Color(0.22, 0.012, 0.012), {"na": 6, "nb": 6, "rund": 6.0})
@@ -96,8 +96,8 @@ static func lieferwagen(stufe := 2, lack := Netz.LACK, einzeln := false) -> Karo
 
 static func _schild(k: Karosserie, a: float, b: float, y: float) -> void:
 	"""Kennzeichen ohne Nummer"""
-	k.fleck("haupt", "matt", a, b, [y - 0.065, y + 0.065, y - 0.065, y + 0.065], 0.012, SCHWARZ, {"na": 4, "nb": 1})
-	k.fleck("haupt", "matt", a + (0.012 if a > 0.0 else 0.0), b - (0.012 if a == 0.0 else 0.0), [y - 0.055, y + 0.055, y - 0.055, y + 0.055], 0.015, Color(0.9, 0.9, 0.88), {"na": 4, "nb": 1})
+	k.fleck("haupt", "matt", a, b, [y - 0.065, y + 0.065, y - 0.065, y + 0.065], 0.012 + (0.014 if k.stufe == 0 else 0.0), SCHWARZ, {"na": 4, "nb": 1})
+	k.fleck("haupt", "matt", a + (0.012 if a > 0.0 else 0.0), b - (0.012 if a == 0.0 else 0.0), [y - 0.055, y + 0.055, y - 0.055, y + 0.055], 0.015 + (0.017 if k.stufe == 0 else 0.0), Color(0.9, 0.9, 0.88), {"na": 4, "nb": 1})
 
 
 static func _spiegel(h: Netz, m: Vector3, s: float, lack: Color, hoch := 0.15) -> void:
@@ -166,7 +166,7 @@ static func wohnmobil(stufe := 2, lack := Netz.LACK, einzeln := false, lang := 6
 	k.aufbau()
 	var h := k.teil("haupt")
 	# Front: Stossfänger, Gitter, Lampen wie GEO «camper» (x 0,78 auf 0,78 m)
-	k.fleck("haupt", "matt", 0.0, k.s_z(achse_v - 0.45), [0.38, 0.56, 0.38, 0.56], 0.006, Color(0.11, 0.11, 0.115), {"na": 14, "nb": 3})
+	k.fleck("haupt", "matt", 0.0, k.s_z(achse_v - 0.45), [0.38, 0.56, 0.38, 0.56], 0.006, Color(0.11, 0.11, 0.115), {"na": 14, "nb": 3, "ganz": true})
 	k.fleck("haupt", "glanz", 0.0, k.s_x(0.56, true), [0.70, 0.90, 0.70, 0.89], 0.005, SCHWARZ, {"na": 8, "nb": 3})
 	if stufe > 0:
 		for i in range(4):

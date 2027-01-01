@@ -24,7 +24,7 @@ const MOFA_FARBE := Color(0.9, 0.55, 0.1)      # actor.gd _build_moto: eine von 
 # Innenraum in der Lage des Modells: dort liegt kein Schnee [von, bis]
 const DRIN := {"auto": [Vector3(-0.85, 0.2, -0.95), Vector3(0.85, 1.29, 1.48)], "kombi": [Vector3(-0.85, 0.2, -0.95), Vector3(0.85, 1.29, 2.0)],
 		"b_auto": [Vector3(-0.85, 0.2, -0.94), Vector3(0.85, 1.38, 1.46)], "b_kombi": [Vector3(-0.85, 0.2, -0.94), Vector3(0.85, 1.38, 1.97)],
-		"b_suv": [Vector3(-0.85, 0.4, -1.0), Vector3(0.85, 1.57, 2.1)], "b_van": [Vector3(-0.9, 0.3, -1.6), Vector3(0.9, 2.05, 2.4)],
+		"b_suv": [Vector3(-0.85, 0.4, -1.0), Vector3(0.85, 1.55, 2.1)], "b_van": [Vector3(-0.9, 0.3, -1.6), Vector3(0.9, 2.05, 2.4)],
 		"b_traktor": [Vector3(-0.58, 0.9, 0.12), Vector3(0.58, 2.52, 1.2)]}
 
 var m
@@ -177,11 +177,12 @@ static func parkiert(sc, c: Node3D, _col: Color) -> void:
 		return
 	var farbe := lack(c)
 	var form := "kombi" if zahl(c.position) < 0.33 else "auto"
-	var e: Dictionary = verwalter(sc.m, sc.root)._dazu(c, Transform3D(), form, farbe)
+	var v := verwalter(sc.m, sc.root)
+	var e: Dictionary = v._dazu(c, Transform3D(), form, farbe)
 	for ch in c.get_children():
 		if ch is MeshInstance3D and ch.layers == 1 and not ch.mesh is QuadMesh:
 			e["alte"].append(ch)
-			ch.visible = false
+	v._alt_zeigen(e)
 	_strahler(c)
 
 
@@ -229,9 +230,9 @@ func _dazu(eltern: Node3D, xf: Transform3D, form: String, farbe: Color) -> Dicti
 	h.name = "auto_neu"
 	h.transform = xf
 	eltern.add_child(h, true)
-	var d: Dictionary = Lager.hole(form, 0)
+	var d = Lager.hole(form, 0, form.begins_with("b_"))            # bei static_car stehen sonst noch kurz die Kisten da
 	var e := {"node": h, "form": form, "farbe": farbe, "stufe": -1, "alte": [], "bib": null, "blech": _teil(h, "blech"), "glas": _teil(h, "glas"),
-			"licht": _teil(h, "licht") if d.has("licht") else null}
+			"licht": _teil(h, "licht") if d != null and d.has("licht") else null}
 	e["glas"].cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	wagen.append(e)
 	_stellen(e, 0)
@@ -252,7 +253,10 @@ func _stellen(e: Dictionary, s: int) -> void:
 	var d = Lager.hole(e["form"], s)
 	if d == null:
 		return
+	var erst: bool = int(e["stufe"]) < 0
 	e["stufe"] = s
+	if erst:
+		_alt_zeigen(e)
 	var b: MeshInstance3D = e["blech"]
 	b.mesh = d["haupt"]
 	b.set_surface_override_material(0, Netz.material(e["farbe"]))
@@ -314,12 +318,13 @@ func stand(sofort := false) -> void:
 
 func _alt_zeigen(e: Dictionary) -> void:
 	"""Testlauf: die Kisten. Bei der Bibliothek liegen sie nur im Wärmebild, darum entsteht ihr Bild hier aus denselben Teilen"""
-	(e["node"] as Node3D).visible = not alt
-	if e["bib"] != null and alt and (e["alte"] as Array).is_empty():
+	var kisten: bool = alt or int(e["stufe"]) < 0                 # oder der Faden rechnet gerade und das neue Bild fehlt noch
+	(e["node"] as Node3D).visible = not kisten
+	if e["bib"] != null and kisten and (e["alte"] as Array).is_empty():
 		e["alte"] = _kisten(e["bib"], e["kind"], e["q"], e["xf"])
 	for mi in e["alte"]:
 		if is_instance_valid(mi):
-			mi.visible = alt
+			mi.visible = kisten
 
 
 static func _kisten(bib, kind: String, q: Dictionary, xf: Transform3D) -> Array:

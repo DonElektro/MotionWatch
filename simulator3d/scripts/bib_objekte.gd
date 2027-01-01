@@ -170,8 +170,11 @@ func add(kind: String, p: Vector3, rot := 0.0, q := {}) -> Dictionary:
 		var baum: bool = ParkBaeume.hat(kind) and ParkBaeume.an(self)
 		if baum:
 			ParkBaeume.einzeln(self, kind, q, xf)
+		var wagen: bool = AutoEinbau.hat(kind) and AutoEinbau.an(m)
+		if wagen:
+			AutoEinbau.stelle(self, kind, q, xf)
 		for part in d["p"]:
-			_part(part, xf, d["t"], str(d["lod"]), ck, haus or (neu and _glow_of(part[7]) == null) or (baum and ParkBaeume.krone(kind, part)))
+			_part(part, xf, d["t"], str(d["lod"]), ck, haus or (neu and _glow_of(part[7]) == null) or (baum and ParkBaeume.krone(kind, part)) or (wagen and AutoEinbau.weg(part)))
 	_extras(d, xf, rot)
 	if kind in SITZ_ARTEN and m.has_method("sitz_merken"):                                     # «Frei erkunden»: the own figure sits down on it (erkunden_welt.gd)
 		m.sitz_merken(to_world * p, float(SITZ_ARTEN[kind][0]) * sc, str(SITZ_ARTEN[kind][1]))
@@ -414,6 +417,7 @@ func _skip(part: Array) -> bool:
 const Schoen = preload("res://scripts/camping_schoen.gd")
 const Haeuser = preload("res://scripts/haeuser_einbau.gd")     # schöne Gebäude (Nr. haeuser-1)
 const ParkBaeume = preload("res://scripts/park_baeume.gd")   # schöne Bäume statt Kugeln (haeuser-3)
+const AutoEinbau = preload("res://scripts/auto_einbau.gd")   # schöne Fahrzeuge (haeuser-3)
 var _neu := {}                             # "Feld|lod|Oberfläche" -> [Ecken, Normalen, Farben] (schoen_netz.gd), nur sichtbares Bild
 
 
@@ -644,6 +648,8 @@ func _node_thing(d: Dictionary, xf: Transform3D, kind: String) -> Node3D:
 			var u: float = fmod(t * 0.13 * sp + ph, 1.0)
 			h.rotation.z = -amp * smoothstep(0.0, 0.12, u) * (1.0 - smoothstep(0.55, 0.7, u)) + 0.04 * sin(t * 2.3 * sp + ph)
 			return false)
+	if AutoEinbau.hat(kind) and AutoEinbau.an(m):
+		AutoEinbau.knoten(self, n, kind, {})
 	return n
 
 
