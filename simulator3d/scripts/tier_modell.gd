@@ -118,6 +118,8 @@ static func _datei_laden(datei: String) -> Dictionary:
 		return _cache[datei]
 	var p := "res://modelle/%s_glb.bin" % datei
 	var b := FileAccess.get_file_as_bytes(p) if FileAccess.file_exists(p) else PackedByteArray()
+	if b.size() > 2 and b[0] == 0x1f and b[1] == 0x8b:       # gepackt (gzip), werkzeuge/tier_modelle.py / tier_hof.py
+		b = b.decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP)
 	var e := {"bytes": b, "meta": {}}
 	if b.is_empty():
 		fehler = "Modell fehlt: " + p
