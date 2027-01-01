@@ -1,10 +1,10 @@
 extends RefCounted
-## Baustelle (Nr. haeuser-3, Punkt 6): Material und Geräte. bauen(art, stufe, q) -> Bauteil. Ursprung am Boden, vorn = +z.
+## Baustelle (Nr. haeuser-3, Punkt 6): Material und Geräte. bauen(art, stufe, q) -> Bauteil (q: n = Zahl der alten Paletten, l, col). Ursprung am Boden, vorn = +z.
 ## Plätze von heute (scenes.gd prop), die neuen Dinge passen genau hinein, darum bleibt jedes Hindernis wie es ist:
 ##   «pallets» 2,55 × 0,8 m, bis 1,4 m hoch, Mitte x 0,6 … backsteine, zement, paletten, schalbretter, eisen, mischer (mit Schubkarre)
 ##   «crates»  2,1 × 2,15 m, 2,0 m hoch, Mitte z 0,33 … kisten, kies (Haufen in einer Box)
 ##   «barrels» 1,7 m im Rund, 0,9 m hoch … faesser      «wall» Länge × 1,3 × 0,5 m … mauer
-## Dazu rohre (fünf Stück, 5 m), bauzaun, absperrung, kegel, kiste (Werkzeugkiste), mauer als Rohbau. Keine Marken, keine Aufschriften.
+## Dazu rohre (fünf Stück, 5 m, 0,7 m hoch), bauzaun, absperrung, kegel, kiste (Werkzeugkiste), mauer als Rohbau. Keine Marken, keine Aufschriften.
 
 const Netz = preload("res://scripts/bau_netz.gd")
 const Auto = preload("res://scripts/auto_netz.gd")
@@ -22,13 +22,14 @@ const WEISS := Color(0.92, 0.92, 0.90)
 
 static func bauen(art: String, stufe := 2, q := {}) -> Netz:
 	var b := Netz.new(stufe, float(q.get("saat", 0.2)))
+	var hoch: float = 0.15 * int(q.get("n", 8))                  # «pallets»: so hoch war der alte Stapel aus n Paletten
 	match art:
 		"backsteine":
-			_backsteine(b, Vector3.ZERO, 8)
-			_backsteine(b, Vector3(1.35, 0, 0), 3)
+			_backsteine(b, Vector3.ZERO, int(round((hoch - 0.29) / 0.14)))
+			_backsteine(b, Vector3(1.35, 0, 0), 2)
 		"zement":
-			_zement(b, Vector3.ZERO, 8)
-			_zement(b, Vector3(1.35, 0, 0), 3)
+			_zement(b, Vector3.ZERO, int(round((hoch - 0.15) / 0.122)))
+			_zement(b, Vector3(1.35, 0, 0), 2)
 		"paletten":
 			for i in range(int(q.get("n", 8))):
 				_palette(b, Transform3D(Basis(Vector3.UP, (b.h.zahl() - 0.5) * 0.10), Vector3((b.h.zahl() - 0.5) * 0.07, 0.15 * i, 0)))
@@ -51,7 +52,7 @@ static func bauen(art: String, stufe := 2, q := {}) -> Netz:
 		"mauer":
 			_mauer(b, float(q.get("l", 5.0)), float(q.get("h", 1.3)), float(q.get("dick", 0.44)), q.get("loch", []))
 		"rohre":
-			_rohre(b, bool(q.get("stapel", false)))
+			_rohre(b)
 		"bauzaun":
 			_bauzaun(b, float(q.get("l", 10.0)), float(q.get("hoch", 2.0)))
 		"absperrung":
@@ -305,7 +306,7 @@ static func _kies(b: Netz) -> void:
 		if b.stufe > 0:
 			for z: float in [0.0, 0.68]:
 				b.h.kiste(3, Vector3(0.90 * s, 0.83, z), Vector3(0.18, 0.08, 0.18), beton)
-	b.haufen(Vector3(0, 0, 0.02), 0.96, 1.42, 1.15, Color(0.66, 0.63, 0.58), 1.0, 0.50)
+	b.haufen(Vector3(0, 0, 0.02), 0.94, 1.22, 1.15, Color(0.64, 0.61, 0.56), 1.0, 0.50, 0.30)
 
 
 static func _faesser(b: Netz, col: Color) -> void:
@@ -348,25 +349,24 @@ static func _mauer(b: Netz, l: float, ho: float, dick: float, loch: Array) -> vo
 		b.h.kiste(3, Vector3((float(loch[0]) + float(loch[2])) / 2.0, float(loch[1]) - 0.03, 0.02), Vector3(float(loch[2]) - float(loch[0]) + 0.1, 0.06, dick + 0.06), Color(0.66, 0.65, 0.62))
 
 
-static func _rohre(b: Netz, stapel: bool) -> void:
-	"""fünf Betonrohre, 0,7 m dick, 5 m lang in x; nebeneinander (3,7 m tief) oder drei unten, zwei oben (2,1 m tief, 1,3 m hoch)"""
+static func _rohre(b: Netz) -> void:
+	"""fünf Betonrohre, 5 m lang in x, drei unten und zwei oben: zusammen 0,7 m hoch wie das Rohr von heute, 1,13 m tief"""
 	var a := b.a
-	var r := 0.35
-	var n := a.seg(30, 20, 10)
+	var r := 0.1875
+	var n := a.seg(26, 18, 10)
 	var beton := Color(0.62, 0.62, 0.61)
 	for i in range(5):
-		var p := Vector3(0, r, -1.5 + 0.75 * i)
-		if stapel:
-			p = Vector3(0, r, -0.71 + 0.71 * i) if i < 3 else Vector3(0.12, r + 0.615, -0.355 + 0.71 * (i - 3))
+		var p := Vector3(0, r, -0.378 + 0.378 * i) if i < 3 else Vector3(0.10 * (i - 3) - 0.05, r + 0.325, -0.189 + 0.378 * (i - 3))
 		var t := Transform3D(Basis(), p)
 		var c := beton.darkened(0.10 * b.h.zahl())
-		a.dreh("matt", [[-2.5, 0.27], [-2.5, 0.31], [-2.5, 0.31], [-2.38, 0.31], [-2.38, 0.31], [-2.36, 0.335], [2.10, 0.335], [2.16, r], [2.16, r], [2.5, r], [2.5, r], [2.5, 0.285]], n, t, c)
-		a.dreh("matt", [[2.5, 0.285], [2.3, 0.27], [-2.5, 0.27]] if a.stufe > 0 else [[2.49, 0.285], [2.49, 0.0]], n, t, c.darkened(0.45 if a.stufe > 0 else 0.75))
+		var l := 2.44
+		a.dreh("matt", [[-l, 0.140], [-l, 0.160], [-l, 0.160], [-l + 0.10, 0.160], [-l + 0.10, 0.160], [-l + 0.12, 0.176], [l - 0.34, 0.176], [l - 0.30, r], [l - 0.30, r], [l, r], [l, r], [l, 0.148]], n, t, c)
+		a.dreh("matt", [[l, 0.148], [l - 0.15, 0.140], [-l, 0.140]] if a.stufe > 0 else [[l - 0.01, 0.148], [l - 0.01, 0.0]], n, t, c.darkened(0.45 if a.stufe > 0 else 0.75))
 		if a.stufe == 0:
-			a.dreh("matt", [[-2.49, 0.27], [-2.49, 0.0]], n, t, c.darkened(0.75))
+			a.dreh("matt", [[-l + 0.01, 0.0], [-l + 0.01, 0.140]], n, t, c.darkened(0.75))
 	for x: float in [-1.6, 1.6]:                                # Keile
 		for s: float in [-1.0, 1.0]:
-			b.h.kiste(6, Vector3(x, 0.06, s * ((1.5 if not stapel else 0.71) + 0.24)), Vector3(0.12, 0.12, 0.14), HOLZ.darkened(0.2))
+			b.h.kiste(6, Vector3(x, 0.05, s * 0.60), Vector3(0.10, 0.10, 0.12), HOLZ.darkened(0.2))
 
 
 # ---- Absperrung -----------------------------------------------------------------------------------------------------------
@@ -391,7 +391,7 @@ static func _bauzaun(b: Netz, l: float, ho: float) -> void:
 		if b.stufe > 0:
 			for k in range(3):                               # Sicken im Gitter
 				b.stab(Vector3(x0, 0.55 + 0.45 * k, 0), Vector3(x1, 0.55 + 0.45 * k, 0), 0.014, grau)
-		b.tuch(Vector3(x0, 0.16, 0), Vector3(x1, 0.16, 0), Vector3(x1, ho - 0.02, 0), Vector3(x0, ho - 0.02, 0), Color(grau.r, grau.g, grau.b, 0.9), Vector2(0.05, 0.10))
+		b.tuch(Vector3(x0, 0.16, 0), Vector3(x1, 0.16, 0), Vector3(x1, ho - 0.02, 0), Vector3(x0, ho - 0.02, 0), Color(grau.r, grau.g, grau.b, 0.85), Vector2(0.05, 0.10), 1)
 
 
 static func _absperrung(b: Netz, l: float) -> void:

@@ -123,6 +123,8 @@ static func buero(col := Color(0.15, 0.35, 0.65), stufe := 2, mit_scheibe := tru
 	if stufe > 0:
 		for e in [[-1.5, 1.955, 1.20, 0.15, 0.07], [-1.5, 1.28, 1.12, 0.05, 0.06], [-2.03, 1.6, 0.06, 0.62, 0.04], [-0.97, 1.6, 0.06, 0.62, 0.04]]:
 			b.h.kiste(0, Vector3(e[0], e[1], z), Vector3(e[2], e[3], e[4]), fr)
+		if not mit_scheibe:                                     # die heutige Scheibe steckt dahinter
+			b.h.kiste(0, Vector3(-1.5, 1.6, z), Vector3(0.07, 0.62, 0.03), fr)
 		for e in [[1.95, 2.10, 1.04, 0.07], [1.465, 1.07, 0.07, 2.0], [2.435, 1.07, 0.07, 2.0]]:
 			b.h.kiste(0, Vector3(e[0], e[1], z), Vector3(e[2], e[3], 0.05), col.darkened(0.15))
 		for x: float in [-2.86, 2.86]:                        # Fallrohre, Steckdose

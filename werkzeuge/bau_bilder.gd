@@ -270,11 +270,7 @@ func teil(art: String, st: int) -> Netz:
 		"geruest":
 			return Geruest.bauen(st)
 		"rohbau":
-			var b := Material_.bauen("mauer", st, {"l": 4.9, "h": 3.9, "dick": 0.25, "loch": [-1.5, 1.0, 0.1, 2.3]})
-			var beide := Netz.new(st)
-			beide.dazu(b, Transform3D(Basis(), Vector3(0, 0, -0.68)))
-			beide.dazu(Geruest.bauen(st))
-			return beide
+			return Geruest.rohbau(st)
 	return Material_.bauen(art, st)
 
 
@@ -305,7 +301,7 @@ func _neu(art: String) -> void:
 	_dazu(teil("bagger", stufe), Transform3D(Basis(Vector3.UP, 0.7), Vector3(6, 0, -16)))
 	_dazu(teil("buero", stufe), Transform3D(Basis(), Vector3(-14, 0, -10)))
 	_dazu(teil("kiste", stufe), Transform3D(Basis(Vector3.UP, 0.2), Vector3(-6, 0, -8)))
-	_dazu(Material_.bauen("rohre", stufe, {"stapel": true}), Transform3D(Basis(), Vector3(-2.5, 0, -23.1)))
+	_dazu(teil("rohre", stufe), Transform3D(Basis(), Vector3(-2.5, 0, -23.35)))
 	_dazu(teil("rohbau", stufe), Transform3D(Basis(), Vector3(-2.5, 0, -25.05)))
 	for e in [[44.0, Vector3(0, 0, -4), 0.0], [26.0, Vector3(-22, 0, -17), PI / 2.0], [26.0, Vector3(22, 0, -17), PI / 2.0]]:
 		_dazu(Material_.bauen("bauzaun", stufe, {"l": e[0]}), Transform3D(Basis(Vector3.UP, e[2]), e[1]))

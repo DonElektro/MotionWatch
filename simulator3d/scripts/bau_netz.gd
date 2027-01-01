@@ -1,6 +1,6 @@
 extends RefCounted
-## Baustelle (Nr. haeuser-3, Punkt 6): ein Bauteil aus höchstens vier Flächen in EINEM Netz: haus (Wände, Holz, Stahlträger, haeuser_netz.gd),
-## auto (runde Teile und Lack, auto_netz.gd), glas (Scheiben) und gewebe (Gerüstnetz, Zaungitter: durchsichtig, das Bild entsteht im Code).
+## Baustelle (Nr. haeuser-3, Punkt 6): ein Bauteil aus höchstens fünf Flächen in EINEM Netz: haus (Wände, Holz, Stahlträger, haeuser_netz.gd),
+## auto (runde Teile und Lack, auto_netz.gd), glas (Scheiben), gewebe (Gerüstnetz) und draht (Zaungitter, weiche Ränder): durchsichtig, die Maschen entstehen im Code.
 ## Masse in Metern, Boden = y 0, vorn = +z (wie scenes.gd _baustelle). stufe: 2 nah, 1 mittel, 0 leichte Fassung (Pi, Handy, Browser, fern).
 ## Kein Zufall der Szene: zahl() von haeuser_netz.gd hängt nur an der saat. daten() darf in einem Faden laufen, aber nur in EINEM
 ## (faden_sperre.gd): feste Listen gleichzeitig aus zwei Fäden zu lesen stürzt in Godot 4.3 ab.
@@ -12,11 +12,15 @@ const LACK := Color(1, 0, 1)                     # wie auto_netz.gd: die Lackfar
 var stufe := 2
 var h: Haus
 var a: Auto
-var _gv := PackedVector3Array()
-var _gn := PackedVector3Array()
-var _gu := PackedVector2Array()
-var _gc := PackedColorArray()
-static var _gewebe: StandardMaterial3D
+var tuecher: Array[Tuch] = [Tuch.new(), Tuch.new()]      # Gerüstnetz, Zaun und Ränder
+static var _maschen: Array[StandardMaterial3D] = [null, null]
+
+
+class Tuch:
+	var v := PackedVector3Array()
+	var n := PackedVector3Array()
+	var u := PackedVector2Array()
+	var c := PackedColorArray()
 
 
 func _init(stufe_ := 2, saat := 0.0) -> void:
@@ -25,37 +29,52 @@ func _init(stufe_ := 2, saat := 0.0) -> void:
 	a = Auto.new(stufe_)
 
 
-static func gewebe() -> StandardMaterial3D:
-	"""Maschen als kleines Bild aus dem Code: in der Ferne wird daraus von selbst ein Schleier (Mipmaps)"""
-	if _gewebe == null:
-		var n := 32
+static func maschen(k: int) -> StandardMaterial3D:
+	"""Maschen als kleines Bild aus dem Code: in der Ferne wird daraus von selbst ein Schleier (Mipmaps). k 0 = dichtes Gerüstnetz,
+	1 = Zaundraht, so dünn (rund 12 % der Fläche), dass man auch von weitem klar hindurchsieht"""
+	if _maschen[k] == null:
+		var n: int = 32 if k == 0 else 64
+		var feld := n / 2
+		var dick: int = 3 if k == 0 else 2
 		var b := Image.create(n, n, false, Image.FORMAT_RGBA8)
 		for y in range(n):
 			for x in range(n):
-				var faden := x % 16 < 3 or y % 16 < 3
-				b.set_pixel(x, y, Color(1, 1, 1, 1.0 if faden else 0.0))
+				b.set_pixel(x, y, Color(1, 1, 1, 1.0 if x % feld < dick or y % feld < dick else 0.0))
 		b.generate_mipmaps()
-		_gewebe = StandardMaterial3D.new()
-		_gewebe.albedo_texture = ImageTexture.create_from_image(b)
-		_gewebe.vertex_color_use_as_albedo = true
-		_gewebe.vertex_color_is_srgb = true
-		_gewebe.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		_gewebe.cull_mode = BaseMaterial3D.CULL_DISABLED
-		_gewebe.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-		_gewebe.roughness = 0.9
-	return _gewebe
+		var mt := StandardMaterial3D.new()
+		mt.albedo_texture = ImageTexture.create_from_image(b)
+		mt.vertex_color_use_as_albedo = true
+		mt.vertex_color_is_srgb = true
+		mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mt.cull_mode = BaseMaterial3D.CULL_DISABLED
+		mt.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+		mt.roughness = 0.9
+		_maschen[k] = mt
+	return _maschen[k]
 
 
-func tuch(p0: Vector3, p1: Vector3, p2: Vector3, p3: Vector3, col: Color, masche: Vector2) -> void:
+func tuch(p0: Vector3, p1: Vector3, p2: Vector3, p3: Vector3, col: Color, masche: Vector2, k := 0) -> void:
 	"""ein Stück Gewebe (p0 unten links, im Kreis herum); masche = Breite und Höhe einer Masche in m"""
 	var n := (p1 - p0).cross(p3 - p0).normalized()
 	var u := p0.distance_to(p1) / masche.x / 2.0
 	var v := p0.distance_to(p3) / masche.y / 2.0
+	var t := tuecher[k]
 	for e in [[p0, 0.0, 0.0], [p1, u, 0.0], [p2, u, v], [p0, 0.0, 0.0], [p2, u, v], [p3, 0.0, v]]:
-		_gv.append(e[0])
-		_gn.append(n)
-		_gu.append(Vector2(e[1], e[2]))
-		_gc.append(col)
+		t.v.append(e[0])
+		t.n.append(n)
+		t.u.append(Vector2(e[1], e[2]))
+		t.c.append(col)
+
+
+func saum(innen: PackedVector3Array, aussen: PackedVector3Array, col: Color) -> void:
+	"""ein Rand, der nach aussen durchsichtig wird (immer derselbe volle Punkt des Maschenbilds)"""
+	var t := tuecher[1]
+	for i in range(innen.size() - 1):
+		for e in [[innen[i], 1.0], [innen[i + 1], 1.0], [aussen[i + 1], 0.0], [innen[i], 1.0], [aussen[i + 1], 0.0], [aussen[i], 0.0]]:
+			t.v.append(e[0])
+			t.n.append(Vector3.UP)
+			t.u.append(Vector2(0.016, 0.25))
+			t.c.append(Color(col.r, col.g, col.b, float(e[1]) * col.a))
 
 
 # ---- Formen, die es in den beiden Baukästen nicht gibt ------------------------------------------------------------------
@@ -94,8 +113,8 @@ func steine(mitte: Vector3, g: Vector3, stein: Vector2, versatz: float, col: Col
 		h._n[i] = b * n
 
 
-func haufen(mitte: Vector3, rx: float, rz: float, hoch: float, col: Color, saat := 0.0, hinten := INF) -> void:
-	"""ein Schütthaufen (Kies, Sand) mit unruhiger Oberfläche, Rand auf dem Boden; hinten = so weit reicht er höchstens nach -z (Wand)"""
+func haufen(mitte: Vector3, rx: float, rz: float, hoch: float, col: Color, saat := 0.0, hinten := INF, rand := 0.0) -> void:
+	"""ein Schütthaufen (Kies, Sand) mit unruhiger Oberfläche, Rand auf dem Boden; hinten = so weit reicht er höchstens nach -z (Wand); rand = so breit läuft er am Boden weich aus"""
 	var n: int = [10, 18, 30][stufe]
 	var k: int = [3, 6, 9][stufe]
 	var p := []
@@ -111,6 +130,16 @@ func haufen(mitte: Vector3, rx: float, rz: float, hoch: float, col: Color, saat 
 				y = -0.02
 			z.append(mitte + Vector3(cos(w) * rx * t * un, y, maxf(sin(w) * rz * t * un, -hinten)))
 		p.append(z)
+	if rand > 0.0:
+		var ri := PackedVector3Array()
+		var ra := PackedVector3Array()
+		for j in range(n + 1):
+			var e: Vector3 = p[k][j]
+			var i2: Vector3 = (p[k - 1][j] as Vector3).lerp(e, 0.55)
+			var d := Vector3(e.x - mitte.x, 0, e.z - mitte.z)
+			ri.append(Vector3(i2.x, mitte.y + 0.045, i2.z))
+			ra.append(Vector3(e.x, mitte.y + 0.040, e.z) + d.normalized() * rand * (0.8 + 0.2 * sin(j * 2.1 + saat)))
+		saum(ri, ra, Color(col.r, col.g, col.b, 0.9))
 	var nn := Auto.normalen(p, mitte + Vector3(0, -rx * 2.0, 0), true)
 	for j in range(n + 1):
 		nn[0][j] = Vector3.UP
@@ -123,7 +152,7 @@ func haufen(mitte: Vector3, rx: float, rz: float, hoch: float, col: Color, saat 
 			for e: Vector3 in q:                            # Muster den Hang hinunter, nicht von oben gestreckt
 				var von := Vector2(e.x - mitte.x, e.z - mitte.z)
 				var weg := Vector2(von.length(), hoch - (e.y - mitte.y)).length()
-				uv.append(von.normalized() * weg * 1.9 + Vector2(saat, saat))
+				uv.append(von.normalized() * weg * 4.2 + Vector2(saat, saat))
 				cc.append(col.darkened(0.06 + 0.06 * sin(e.x * 7.0 + e.z * 5.0 + saat)))
 			if i > 0:
 				h.dreieck(10, [q[0], q[1], q[2]], [m[0], m[1], m[2]], [uv[0], uv[1], uv[2]], [cc[0], cc[1], cc[2]], 0.5)
@@ -146,21 +175,23 @@ func dazu(o: RefCounted, t := Transform3D()) -> void:
 	h._gv.append_array(t * (o.h._gv as PackedVector3Array))
 	h._gn.append_array(Transform3D(t.basis, Vector3.ZERO) * (o.h._gn as PackedVector3Array))
 	a.dazu(o.a, t)
-	_gv.append_array(t * (o._gv as PackedVector3Array))
-	_gn.append_array(Transform3D(t.basis, Vector3.ZERO) * (o._gn as PackedVector3Array))
-	_gu.append_array(o._gu)
-	_gc.append_array(o._gc)
+	for k in range(2):
+		var q: Tuch = o.tuecher[k]
+		tuecher[k].v.append_array(t * q.v)
+		tuecher[k].n.append_array(Transform3D(t.basis, Vector3.ZERO) * q.n)
+		tuecher[k].u.append_array(q.u)
+		tuecher[k].c.append_array(q.c)
 
 
 func zahl() -> int:
-	return (h._v.size() + h._gv.size() + _gv.size()) / 3 + a.zahl()
+	return (h._v.size() + h._gv.size() + tuecher[0].v.size() + tuecher[1].v.size()) / 3 + a.zahl()
 
 
 func daten() -> Array:
-	"""[haus, auto, glas, gewebe] als Flächen (oder null)"""
+	"""[haus, auto, glas, gewebe, draht] als Flächen (oder null)"""
 	var glas_v := h._gv + a._gv
 	var glas_n := h._gn + a._gn
-	var out := [null, null, null, null]
+	var out := [null, null, null, null, null]
 	# Die Zufallszahl des Teils kommt im Schattierer leicht verrauscht an, auf Brettern und Fliesen gibt das Pünktchen. Darum dort 0, und
 	# das Muster wird stattdessen um ganze Steine / Bretter verschoben.
 	var u := h._u.duplicate()
@@ -174,7 +205,8 @@ func daten() -> Array:
 	out[0] = _flaeche(h._v, h._n, _farben(h._c, h._w), u, w)
 	out[1] = _flaeche(a._v, a._n, a._c, a._u, a._w)
 	out[2] = _flaeche(glas_v, glas_n, PackedColorArray(), PackedVector2Array(), PackedVector2Array())
-	out[3] = _flaeche(_gv, _gn, _gc, _gu, PackedVector2Array())
+	for k in range(2):
+		out[3 + k] = _flaeche(tuecher[k].v, tuecher[k].n, tuecher[k].c, tuecher[k].u, PackedVector2Array())
 	return out
 
 
@@ -209,14 +241,15 @@ static func _flaeche(v: PackedVector3Array, n: PackedVector3Array, c: PackedColo
 	return st.commit_to_arrays()
 
 
-static func aus_daten(d: Array, lack := Color(0.95, 0.68, 0.1)) -> ArrayMesh:
+static func aus_daten(d: Array, lack := Color(0.95, 0.68, 0.1), welche: Array = [0, 1, 2, 3, 4]) -> ArrayMesh:
+	"""welche: nur diese Flächen; null, wenn es keine davon gibt"""
 	var am := ArrayMesh.new()
-	var mat := [Haus.stoff(), Auto.material(lack), Auto.glas(), gewebe()]
-	for i in range(4):
+	for i: int in welche:
 		if d[i] != null:
 			am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, d[i])
-			am.surface_set_material(am.get_surface_count() - 1, mat[i])
-	return am
+			var mt: Material = Haus.stoff() if i == 0 else (Auto.material(lack) if i == 1 else (Auto.glas() if i == 2 else maschen(i - 3)))
+			am.surface_set_material(am.get_surface_count() - 1, mt)
+	return am if am.get_surface_count() > 0 else null
 
 
 func netz(lack := Color(0.95, 0.68, 0.1)) -> ArrayMesh:

@@ -5,6 +5,7 @@ extends RefCounted
 ## erst bei 2 m: wer dahinter geht, bleibt im Kamerabild sichtbar.
 
 const Netz = preload("res://scripts/bau_netz.gd")
+const Ding = preload("res://scripts/bau_material.gd")
 const ROHR := Color(0.64, 0.66, 0.68)
 const HOLZ := Color(0.70, 0.54, 0.33)
 const BORD := Color(0.84, 0.66, 0.16)
@@ -101,3 +102,10 @@ static func _tuch(b: Netz, x0: float, x1: float, y0: float, y1: float, z: float)
 	for i in range(nx):
 		for j in range(ny):
 			b.tuch(ort.call(i, j), ort.call(i + 1, j), ort.call(i + 1, j + 1), ort.call(i, j + 1), TUCH.darkened(0.10 * absf(sin(i * 2.4 + j))), Vector2(0.04, 0.04))
+
+
+static func rohbau(stufe := 2) -> Netz:
+	"""das Gerüst an einer angefangenen Backsteinmauer mit Fensterloch (4,9 m lang, 3,9 m hoch), zusammen 5,3 × 1,4 m"""
+	var b := bauen(stufe)
+	b.dazu(Ding.bauen("mauer", stufe, {"l": 4.9, "h": 3.9, "dick": 0.25, "loch": [-1.5, 1.0, 0.1, 2.3]}), Transform3D(Basis(), Vector3(0, 0, -0.68)))
+	return b
