@@ -631,15 +631,16 @@ def schaf_zusatz(t):
     by = np.percentile(P[r > 0.9, 1], 4)
     ob = ob * sst(by - 0.55, by - 0.1, P[:, 1])
     kopf = kopf_maske(t)
-    kz = float(P[kopf > 0.9, 2].min())
-    ky = float(np.percentile(P[kopf > 0.9, 1], 70))
-    schopf = kopf * sst(kz + 0.5, kz + 0.25, P[:, 2]) * sst(ky - 0.45, ky - 0.1, P[:, 1])
+    a = P[t.mat == "Material.011"]
+    ay, az = float(a[:, 1].mean()), float(a[:, 2].mean())
+    hint = sst(az - 0.22, az - 0.42, P[:, 2])                                # hinter den Backen beginnt die Halswolle
+    schopf = kopf * np.maximum(hint, sst(az + 0.12, az - 0.02, P[:, 2]) * sst(ay + 0.14, ay + 0.26, P[:, 1]))
     w = np.clip(r + ob + schopf + g["schwanz"], 0, 1)
     w = np.where(kopf > 0.5, schopf, w) * (1 - np.pad(t.ohren, (0, len(P) - len(t.ohren))))
     t.wolle = sst(0.35, 0.75, w) * (t.mat != "Material.011")
     N = tm.normalen(P, t.I)
     lock = (1 - zellen(P, 5.5)) * 0.10 + (1 - zellen(P, 11.0, 3.0)) * 0.035
-    dick = 0.20 - 0.10 * schopf - 0.08 * ob
+    dick = 0.20 - 0.10 * schopf - 0.03 * ob
     t.P = P + N * (t.wolle * (dick + lock))[:, None]
     t.locke = lock / 0.135
     glaetten(t, t.wolle, 1, 0.35)
@@ -795,7 +796,7 @@ def luchs_zusatz(t):
             f = np.array([0.0, a[1] - 0.02 - 0.30 * w, a[2] - (0.24 if i < 17 else 0.36) + 0.06 * w])
             m = (t.wsum(["Head", "Neck3"]) > 0.6) & (t.P[:, 0] * s > 0) & (t.wpre("Ear") < 0.1) & (t.mat != "Bart")
             q = naechster(t, f + [0.6 * s, 0, 0], m)
-            straehne(t, t.P[q] - [0.03 * s, 0, 0], [s * 0.75, -0.55 - 0.4 * w, -0.35], rng.uniform(0.15, 0.22) + 0.10 * w, 0.04, "Bart", 0.7,
+            straehne(t, t.P[q] - [0.03 * s, 0, 0], [s * 0.5, -0.6 - 0.4 * w, -0.55], rng.uniform(0.15, 0.22) + 0.10 * w, 0.04, "Bart", 0.7,
                      quer=(0, 0.4, 1), maske=m, flach=0.45)
         ohr = (t.wsum(["Ear2." + ("L" if s > 0 else "R"), "Ear3." + ("L" if s > 0 else "R"), "Ear4." + ("L" if s > 0 else "R")]) > 0.0) | ((t.P[:, 0] * s > 0.1) & (t.P[:, 1] > a[1] + 0.25))
         sp = np.where(ohr & (t.P[:, 0] * s > 0) & (t.mat != "Bart"))[0]
@@ -869,7 +870,7 @@ def _pferd():
 
 
 def _schaf():
-    l, d = beine({"Neck1": 0.75, "Neck2": 0.62, "Neck3": 0.62, "Head": 0.75, "Torso": 1.05, "Torso2": 1.05}, {}, 0.66, 0.66, 1.05)
+    l, d = beine({"Neck1": 0.75, "Neck2": 0.62, "Neck3": 0.62, "Head": 0.75, "Torso": 1.05, "Torso2": 1.05}, {}, 0.72, 0.72, 1.05)
     d.update({"Torso": (1.2, 1.0, 1.15), "Torso2": (1.2, 1.0, 1.15), "Torso3": (1.1, 1.0, 1.1), "Back": (1.15, 1.0, 1.1), "Head": (1.15, 1.0, 1.12),
               "Neck1": (1.2, 1.0, 1.2), "Neck2": (1.2, 1.0, 1.15), "Neck3": (1.2, 1.0, 1.1)})
     return l, d
