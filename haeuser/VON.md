@@ -284,6 +284,7 @@ Kuh, Schaf, Ziege, Pferd, Steinbock und Luchs stehen als Modelle auf `wip-haeuse
 | 4 | dort `_datei_laden`, nach dem Lesen | `if b.size() > 2 and b[0] == 0x1f and b[1] == 0x8b:` / `b = b.decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP)` |
 | 5 | dort `_aufbauen`, `var temps` | `var temps := _twin_temps() if WAERME_MODELL and not k in WAERME_ALT else {}`, dazu `const WAERME_ALT := ["cow", "horse", "sheep", "goat", "ibex", "lynx"]` |
 | 6 | dort nach `fm.set_shader_parameter("bein_y", …)` | `for p: String in v.get("fell", {}):` / `fm.set_shader_parameter(p, v["fell"][p])` |
+| 6b | dort `_aufbauen`, `fm.shader = …` | bei Schaf und Luchs der neue Shader `tier_fell.gdshader` (schon da), Schalter `wolle` bzw. `flecken` |
 | 7 | dort `_update_box` | Kasten um den Kopf bis `meta["hoehe"]` (Hörner) |
 | 8 | dort `_stp` | wenn `meta` `walk_v` hat: `_stp = [walk_v * einheit, gallop_v * einheit]`, dann rutschen die Hufe nicht |
 | 9 | dort `_process`, Anfang | im Testlauf / Prüfstand: Modell aus, Grundformen der Ebene 1 an, danach zurück |
