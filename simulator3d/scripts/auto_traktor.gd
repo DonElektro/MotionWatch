@@ -208,7 +208,7 @@ static func rad(stufe: int, r: float, breit: float, felge: float, stollen: int) 
 					var rr: float = r - tief * 0.55 - (0.0 if k < 3 else tief * 1.9)
 					var vor := Vector3(0, -d.z, d.y)
 					ringe.append([Vector3(x, 0, 0) + d * rr, r * 0.036, tief * 0.55, 5.0, Basis(vor, d, vor.cross(d))])
-				h.schlauch("gummi", ringe, 6 if stufe > 1 else 4, gummi)
+				h.schlauch("gummi", ringe, 4, gummi)
 	h.dreh("lack", [[b * 0.72, felge * 1.03], [b * 0.80, felge * 1.02], [b * 0.80, felge * 0.95], [b * 0.66, felge * 0.90], [b * 0.1, felge * 0.84], [b * 0.1, felge * 0.84], [b * 0.1, felge * 0.72],
 			[b * 0.42, felge * 0.42], [b * 0.42, felge * 0.42], [b * 0.42, 0.0]], n, Transform3D(), FELGE)
 	h.dreh("lack", [[-b * 0.1, 0.0], [-b * 0.1, felge * 0.5], [-b * 0.3, felge * 0.86], [-b * 0.80, felge * 0.95], [-b * 0.80, felge * 1.02], [-b * 0.72, felge * 1.03]], n, Transform3D(), FELGE.darkened(0.3))

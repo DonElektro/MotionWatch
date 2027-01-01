@@ -1,5 +1,5 @@
 extends SceneTree
-## Fahrzeuge (Nr. haeuser-3, Punkt 4): prüft die Netze von auto_pkw.gd, auto_traktor.gd und auto_toeff.gd, ohne Bild und ohne Simulator:
+## Fahrzeuge (Nr. haeuser-3, Punkt 4): prüft die Netze von auto_pkw.gd, auto_gross.gd, auto_traktor.gd, auto_toeff.gd und auto_mofa.gd, ohne Bild und ohne Simulator:
 ##   cd simulator3d && <godot> --headless --path . -s "$PWD/../werkzeuge/auto_test.gd"
 ## Masse innerhalb der heutigen Hindernisse, Räder am Boden, keine kaputten Zahlen, Dreiecke im Rahmen, gleich bei jedem Aufruf, kein Griff in den
 ## gemeinsamen Zufall, und mit Strahlen von aussen: nirgends trifft man zuerst eine Rückseite (Loch oder verkehrte Fläche).
@@ -8,8 +8,13 @@ const Netz = preload("res://scripts/auto_netz.gd")
 const Pkw = preload("res://scripts/auto_pkw.gd")
 const Traktor = preload("res://scripts/auto_traktor.gd")
 const Toeff = preload("res://scripts/auto_toeff.gd")
+const Mofa = preload("res://scripts/auto_mofa.gd")
+const Gross = preload("res://scripts/auto_gross.gd")
 ## [grösste Breite, Höhe von, bis, z von, bis, Dreiecke je Stufe 0, 1, 2]
-const SOLL := {"auto": [1.97, 1.38, 1.44, -2.2, 2.2, [3600, 19000, 38000]], "traktor": [2.37, 2.6, 2.8, -1.95, 1.7, [5200, 28000, 44000]], "toeff": [0.8, 1.2, 1.3, -1.05, 1.05, [4200, 12500, 19000]]}
+const SOLL := {"auto": [1.97, 1.38, 1.44, -2.2, 2.2, [3600, 17000, 29000]], "kombi": [1.97, 1.38, 1.44, -2.2, 2.2, [3800, 17500, 30000]], "suv": [1.97, 1.65, 1.75, -2.35, 2.35, [4000, 18500, 32500]],
+		"van": [2.2, 2.0, 2.1, -2.3, 2.3, [3400, 15000, 26000]], "van_park": [2.1, 2.1, 2.2, -2.56, 2.56, [3400, 15000, 26000]],
+		"wohnmobil": [2.47, 3.0, 3.2, -3.45, 3.5, [3500, 17000, 27000]], "wm_i": [2.47, 3.1, 3.3, -3.7, 3.75, [3500, 17000, 27000]],
+		"traktor": [2.37, 2.6, 2.8, -1.95, 1.7, [5200, 24500, 31000]], "toeff": [0.8, 1.2, 1.3, -1.05, 1.05, [4200, 12500, 19000]], "mofa": [0.8, 1.2, 1.3, -1.05, 1.05, [3100, 7500, 10500]]}
 var fehler := 0
 
 
@@ -21,8 +26,20 @@ func ok(b: bool, t: String) -> void:
 
 func _netz(name: String, stufe: int) -> Netz:
 	match name:
-		"auto":
-			return Pkw.parkiert(stufe)
+		"auto", "kombi":
+			return Pkw.parkiert(stufe, Netz.LACK, name == "kombi")
+		"suv":
+			return Pkw.gelaende(stufe)
+		"van":
+			return Gross.van_parkiert(stufe, Netz.LACK, Vector3.ONE)
+		"van_park":
+			return Gross.van_parkiert(stufe)
+		"wohnmobil":
+			return Gross.wm_parkiert(stufe, Netz.LACK, 6.75, {"achse_v": 0.91, "achse_h": 1.27, "hoch": 3.0, "bib": false})
+		"wm_i":
+			return Gross.wm_parkiert(stufe, Netz.LACK, 7.2, {"integriert": true})
+		"mofa":
+			return Mofa.parkiert(stufe)
 		"traktor":
 			return Traktor.parkiert(stufe)
 	return Toeff.parkiert(stufe)
@@ -80,7 +97,7 @@ func _erster(v: PackedVector3Array, von: Vector3, d: Vector3) -> Array:
 	var k := -1
 	for i in range(0, v.size(), 3):
 		var m := v[i] - von
-		if (m - d * m.dot(d)).length_squared() > 1.5:              # Dreiecke sind klein
+		if (m - d * m.dot(d)).length_squared() > maxf(0.1, 1.01 * maxf(v[i].distance_squared_to(v[i + 1]), v[i].distance_squared_to(v[i + 2]))):      # geht sicher daneben
 			continue
 		var p = Geometry3D.ray_intersects_triangle(von, d, v[i], v[i + 1], v[i + 2])
 		if p != null and von.distance_to(p) < best:

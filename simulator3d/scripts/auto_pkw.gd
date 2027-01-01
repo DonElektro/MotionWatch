@@ -306,7 +306,7 @@ static func gelaende(stufe := 2, lack := Netz.LACK) -> Netz:
 		for v: float in [1.0, -1.0]:
 			a.polster("matt", Vector3(0.0, 0.33, (m * s.z + 0.52 * v)), Vector3(1.52, 0.16, 0.12), 0.05, Karosserie.SCHWARZ)
 	for v: float in [1.0, -1.0]:
-		a.polster("matt", Vector3(0.84 * v, 0.36, 0), Vector3(0.14, 0.10, 1.95), 0.045, Karosserie.SCHWARZ)
-		a.polster("matt", Vector3(0, 0.36, 2.14 * v), Vector3(1.40, 0.14, 0.22), 0.06, Karosserie.SCHWARZ)
-		a.polster("alu", Vector3(0, 0.33, 2.19 * v), Vector3(0.7, 0.07, 0.16), 0.03, Color(0.6, 0.61, 0.63))
+		a.polster("matt", Vector3(0.82 * v, 0.385, 0), Vector3(0.14, 0.11, 1.95), 0.045, Karosserie.SCHWARZ)
+		a.polster("matt", Vector3(0, 0.41, 2.10 * v), Vector3(1.36, 0.15, 0.20), 0.06, Karosserie.SCHWARZ)
+		a.polster("alu", Vector3(0, 0.375, 2.15 * v), Vector3(0.7, 0.07, 0.14), 0.03, Color(0.6, 0.61, 0.63))
 	return a
