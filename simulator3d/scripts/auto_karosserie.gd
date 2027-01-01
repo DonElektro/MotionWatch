@@ -287,7 +287,8 @@ func haut() -> void:
 					wo = "tuer_r" if seite > 0.0 else "tuer_l"
 				teil(wo).viereck("lack", alt[0], a, b, alt[1], Vector3(0.25 * seite, 1, 0).normalized(), lack)
 			alt = [a, b, m[0]]
-	_boden(marken)
+	if stufe > 0:
+		_boden(marken)
 
 
 static func _gespiegelt(z: PackedVector3Array) -> PackedVector3Array:
@@ -319,7 +320,7 @@ func _radkasten(zr: float, seite: float) -> void:
 	h.gitter("lack", [aussen, rand], [n, n], lack.darkened(0.35))
 	h.gitter("matt", [rand, tief], [n, n], SCHWARZ)
 	var m := Vector3(innen * seite, ry, zr)
-	for i in range(tief.size() - 1):
+	for i in range(tief.size() - 1 if stufe > 0 else 0):           # fern verdeckt das Rad die Rückwand
 		h.dreieck("matt", m, tief[i], tief[i + 1], Vector3(seite, 0, 0), Vector3(seite, 0, 0), Vector3(seite, 0, 0), SCHWARZ, SCHWARZ, SCHWARZ)
 
 

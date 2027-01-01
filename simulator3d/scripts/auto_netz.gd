@@ -311,7 +311,7 @@ func rad(t: Transform3D, r: float, breit: float, felge: float, art := "stern", f
 	var b := breit / 2.0
 	var gummi := Color(0.085, 0.085, 0.09)
 	if stufe == 0:                                                 # fern: Reifen, heller Felgenring, dunkle Mitte
-		dreh("gummi", [[-b, felge * 0.9], [-b * 0.9, r], [b * 0.9, r], [b, r - 0.04], [b * 0.72, felge]], n, t, gummi)
+		dreh("gummi", [[-b * 0.9, r], [b * 0.9, r], [b, r - 0.04], [b * 0.72, felge]], n, t, gummi)
 		dreh("alu", [[b * 0.72, felge], [b * 0.84, felge * 0.97], [b * 0.6, felge * 0.87]], n, t, farbe)
 		dreh("alu", [[b * 0.6, felge * 0.87], [b * 0.66, 0.0]], n, t, farbe.darkened(0.45))
 		return
