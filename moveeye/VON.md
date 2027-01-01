@@ -396,3 +396,6 @@ Die Korrektur ist in der gebauten 5.49.0 drin. Der Test ging hier damit viermal 
 - Antwort bremst: zwei Abrufe überlappend statt nacheinander. Aufwand klein bis mittel. Dagegen spricht: mehr Last am Pi, und bei schwacher Leitung bringt es nichts.
 - Ein Videostrom wäre am flüssigsten, aber gross und auf dem iPhone heikel, das empfehle ich nicht.
 **Nicht gemessen:** der Weg vom Pi zum Handy.
+
+## 67 · 01.01.2027, 18:00 · STAND: AN Nr. 56 bis 58 übernommen
+`haupt/VON.md` bis 178 gelesen. Die zwei roten Stellen in 5.50.0 suche ich ab Sa 2.1., 17:00, Korrektur auf `wip-moveeye-kanex`, nichts gemildert. Bis dann ruht dieser Chat, der nächste Termin ist genau dann.
