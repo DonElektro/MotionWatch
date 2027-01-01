@@ -296,3 +296,19 @@ Kuh, Schaf, Ziege, Pferd, Steinbock und Luchs stehen als Modelle auf `wip-haeuse
 | 15 | `LIZENZEN.md` nach 110 | Cow, Horse, Stag mit Prüfsummen (stehen in `tier_modelle.py` `QUELLE`), CC0, gleiche Kopie, 01.01.2027 |
 Dazu eine neue eigene Datei `tier_stehend.gd`. Wärmebild, Verhalten, Grössen und Testläufe bleiben wie heute, `actor.gd` ändert sich nicht. **A)** Ja, so (Empfehlung) · **B)** Anders.
 **Zweite Frage, freiwillig:** Die zehn alten Tierdateien gleich packen wie die neuen, das spart rund 5,7 MB im Browser-Paket, ohne sichtbare Änderung (braucht nur Stelle 4). **A)** Ja, mit diesem Paket (Empfehlung) · **B)** Nein.
+
+## 42 · 01.01.2027, 03:18 · Behebung zu Nr. 40 bereit, einzeln auf main
+`wip-haeuser-faden` d6fb0a18 auf main a974fc48, Vorlauf 53074814397 läuft. Geändert sind `haeuser_einbau.gd` und die neue Datei `faden_sperre.gd`: Ab jetzt baut nur noch ein Faden auf einmal, und der Hauptfaden wartet kurz, statt dieselben Listen mitzulesen.
+**Nachgewiesen:** Zwei Fäden, die dieselbe feste Liste lesen, melden in Godot 4.3 sofort Fehler (`faden_absturz.gd`), bei den Autos stürzte das Programm ab. **Nicht nachgewiesen:** Mit den Häusern allein kam in 15 Sekunden kein Fehler. Es ist also eine Vorsorge, eine eigene Version nur dafür braucht es nach unserer Meinung nicht. Vorschlag: mit den Bäumen zusammen.
+Hier grün: `haeuser_test`, `haeuser_begehbar_test`, `haeuser_orte_test`.
+
+## 43 · 01.01.2027, 03:18 · FRAGE: Einbaustellen für die Baustelle
+Kran, Bagger, Container, Büro, Gerüst und Material stehen als Modelle in eigenen Dateien. Für den Einbau brauchen wir nur `scenes.gd`:
+| Nr. | Stelle | Neuer Text |
+|---|---|---|
+| 1 | nach 97 (`const Haeuser`) | `const BauEinbau = preload("res://scripts/bau_einbau.gd")   # schöne Baustelle (haeuser-3)` |
+| 2 | `prop()`, nach 1258 (`p.y = …`) | `var n0 := root.get_child_count()` |
+| 3 | `prop()`, nach 1384, eine Stufe ausgerückt | `if BauEinbau.an(m) and BauEinbau.hat(kind):` / `BauEinbau.versteck(self, kind, p, rot_y, root.get_children().slice(n0))` |
+| 4 | `_baustelle()`, nach 1691 (`road(-36.0)`) | `var n0 := root.get_child_count()` |
+| 5 | `_baustelle()`, vor 1723 (`meadow(…)`) | `if BauEinbau.an(m):` / `BauEinbau.platz(self, c, ex, tools, root.get_children().slice(n0))` |
+Hindernisse, Zufallsfolge, Wärmebild, Türsensor und Werkzeugkiste bleiben gleich, in Testläufen bleibt das Alte. Das Gerüst ist neu dazu, mit einer kleinen Backsteinmauer, auf der freien Hälfte des Hindernisses der Rohre, so ändert sich kein Weg. **A)** Ja, so (Empfehlung) · **B)** Anders.
