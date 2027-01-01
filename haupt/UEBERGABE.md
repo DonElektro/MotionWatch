@@ -1,15 +1,17 @@
-# Übergabe Haupt-Chat (Stand 31.12.2026, 12:43)
-Läuft seit 31.12., 01:30, **2 ×** zusammengefasst. Einzelheiten: Seite «Regeln», `Uebergabe.md`; Arbeitsplan und Merkliste im Archiv (`uebergabe_3112b/`).
+# Übergabe Haupt-Chat (ENTWURF, Stand 01.01.2027, 07:07)
+Läuft seit 31.12., 12:48, **2 ×** zusammengefasst. Noch nicht bereit: zuerst Sim 3.159.0. Einzelheiten: Seite «Regeln», `Uebergabe.md`.
 ## Offenes
-- **MoveEye 5.49.0** (ersetzt 5.48.0 und 5.48.1): `wip-5490` 99f9190e = Kanex auf der Live-Seite, Kopf kommt immer zurück, Menüs als Seiten, Livebild als Spalte, mit Sim 3.156.0. Selbsttest grün. Vorlauf grün → `real-5490`, leerer Commit «[voll]», `gross_start.py`, Probe, dann dem Besitzer vorlegen. Kommt danach nur ein Sim-Release dazu: Art «kurz», mit `ci_kurz.py` prüfen.
-- **Sim 3.157.0:** `wip-sim-31570` 6482ed8c = Robi 78e613d, Besucher/Dreibein/Maschinen 2f3bb467, Himmel b8357a97, main 3.156.0. Texte `v3157.json` («Regeln», `uebergabe_3112b/`), Rumantsch nicht gegengelesen. Vorlauf grün → `real-sim-31570`, `sim_version.py`, `sim_vor_push.py`, Prüfung nach Thema.
-- **Danach:** Kanex (moveeye-14, moveeye-15), Schnee (haeuser-7), Bäume (haeuser-8). Bilder-Freigabe Besucher/Dreibein/Maschinen: genauer Wortlaut fehlt (`sim/VON.md` 188), dann sim-82.
-- **Gehäuse:** `gehaeuse-kabel` e4bc321f, neue Beta-Nummer, `--pin`, `--daten`; Veröffentlichen nicht freigegeben. Danach `wip-moveeye-kabel` d3494164.
-- **haupt-149, Punkt 7:** Kontrolle So 3.1. · **haupt-63** ab Sa 2.1., 17:00 (Nr. haupt-161) · Bericht zu «Auto» · Regel 10.17 nach heute 22:00 löschen · Kapitel 8 aufräumen · Prüfungen neu messen (8.2) · Pi-Messung wartet auf ihn.
+- **Sim 3.159.0:** `real-sim-31590` 37b0f8cd, Prüfung 53092038556 ganz grün, wartet auf den Besitzer. Texte sind drin. main muss a974fc48 bleiben.
+- **Nächster Sim (3.160.0), noch nichts begonnen:** Fahrzeuge 18132b3b (`haeuser/VON.md` 53) und Packen a4c33a68. **Vorher Erkennungstest auf dem HP** wegen der neuen Autos. Dazu der Sprung mit einem Finger (`sim/VON.md` 202), sobald der Besitzer zustimmt, dann Nr. sim-85.
+- **Kanex:** wartet auf den Test des Besitzers, Schritte `haupt/VON.md` 171. Danach MoveEye 5.50.0 aus `wip-moveeye-kanex` 1f502b6435 und main, Vorlauf, «[voll]». Mitnehmen: Einsendungen bilder-messen und kanex-testversion. Die Kopie am Pi danach mit `--zurueck` auf main stellen. `vor-kanex-4` bis dahin behalten.
+- **Flüssigere Bilder:** zuerst nochmals am Pi messen (`moveeye/VON.md` 66), nach dem Kanex-Test.
+- **Häuser:** Tiere, Baustelle, Park-Dinge warten auf die Bilder-Ansicht. Einbaustellen sind zugesagt (`haeuser/AN.md` 28, 29, 31).
+- **Gehäuse:** `gehaeuse-kabel` e4bc321f, neue Beta-Nummer, Veröffentlichen nicht freigegeben. Danach `wip-moveeye-kabel` d3494164.
+- **haupt-149, Punkt 7:** Kontrolle So 3.1. · **haupt-63** ab Sa 2.1., 17:00 · Bericht zu «Auto» · Liste alter Zweige · Prüfungen neu messen (8.2).
 ## Laufendes
-main bc8c114f (Sim 3.156.0), Schlussprüfung 52957456625. Vorläufe: 52958342196 (`vor-5490`), 52958365725 (`vor-sim-31570`), 52934039286 (Himmel, roter Teil wiederholt). Kein Helfer.
-Gelesen: robi 23 · gehaeuse 19 · moveeye 55 · sim 189 · expedition 10 · haeuser 26. Nächste Nummern: haupt-160, sim-82, moveeye-16, haeuser-9, gehaeuse-6, robi-8, expedition-3, vorher nachsehen.
+main a974fc48 (Sim 3.158.0, MoveEye 5.49.0). Kein Helfer. Nächste Nummern: haupt-166, sim-85, moveeye-17, haeuser-11, gehaeuse-6, robi-8, expedition-3, vorher nachsehen.
+Gelesen: robi 23 · gehaeuse 19 · moveeye 66 · sim 202 · expedition 10 · haeuser 53.
 ## Lehren
-- `hospiz_wege_test` wackelt bei Last; «im ersten Anlauf grün» erst sagen, wenn auch Wiederholungen im Lauf geprüft sind.
-- Vor jeder Frage an den Besitzer `freigaben` frisch lesen.
-- Nichts mit MoveEye-Teilen in ein Sim-Release bündeln, solange eine MoveEye-Version auf «kurz» wartet.
+- `release.py` begleiten, bis der Signier-Commit auf main ist. Die Prüfung auf main danach von Hand ansehen.
+- Eine neue `.gd`-Datei fürs Roboter-Labor gehört in `export_files`.
+- `pruefen.py` nur auf die neuen Zeilen loslassen, am ganzen Ordner dauert es Minuten.

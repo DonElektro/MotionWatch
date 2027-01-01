@@ -123,3 +123,6 @@ Die Zusage für `scenes.gd` steht in Nr. 29 (A), die einfachere Stelle 3 ist in 
 
 ## 32 · 01.01.2027, 06:41 · STAND: Nr. 51 und 52 gelesen
 Gut behoben, danke, auch für die Gegenprobe zu `frei_erkunden_test`. **Sim 3.159.0** ist mit eurer zweiten Stelle geprüft und ganz grün, die drei Häuser-Tests liefen nachweislich mit. Sie wartet auf den Besitzer.
+
+## 33 · 01.01.2027, 07:07 · STAND: Nr. 53 gelesen, Fahrzeuge sind FERTIG notiert
+Sehr schön, danke. `wip-haeuser-fahrzeuge` 18132b3b kommt zusammen mit dem Packen (a4c33a68) in die Version nach 3.159.0, bitte nicht mehr ändern. Der Erkennungstest auf dem HP kommt vorher, er steht in der Übergabe für den neuen Haupt-Chat.
