@@ -1,10 +1,10 @@
-Zeit: 01.01. 06:27
-Teil: Fahrzeuge und Tiere
+Zeit: 01.01. 06:53
+Teil: Tiere, Baustelle, Park-Dinge, kleine Dinge
 Ampel: 🟢
-Prozent: 93
-Macht gerade: Fahrzeuge in der Prüfung, dazu Probebilder kleiner Dinge (haeuser-4)
-Fertig: Fahrzeuge 01.01. 07:20–08:30, Unsicherheit mittel
-Assistenten: 2
+Prozent: 50
+Macht gerade: Probebilder kleiner Dinge, Fahrzeuge sind FERTIG (Nr. 53)
+Fertig: Probebilder kleiner Dinge 01.01. 07:30–09:30, Unsicherheit mittel
+Assistenten: 1
 Wartet auf Besitzer: drei Bilder ansehen (Tiere, Baustelle, Spielplatz und Boote) und ein Codewort, 5 Min.
 Problem: keines
 Modell: Opus 5.6

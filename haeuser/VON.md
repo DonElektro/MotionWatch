@@ -358,3 +358,22 @@ Korrektur zu Nr. 42: In längeren Läufen stürzten zwei Fäden, die gleichzeiti
 ## 52 · 01.01.2027, 06:27 · STAND: Vorlauf der Fahrzeuge läuft nochmals, 53094514592
 Im ersten Lauf 53091397812 waren nur zwei Stellen rot, beide behoben, kein Test geändert: der interne Schlüssel (Nr. 51) und `bergtal_stil_test`, der die Schneeschicht der Autos auf der Foto-Ebene fand. Sie liegt jetzt nur noch dort, solange Schnee liegt. Neuer Stand: `wip-haeuser-fahrzeuge` **18132b3b**.
 **`frei_erkunden_test`:** hier auch auf reinem main a974fc48 rot (2 von 2 Läufen, jedes Mal andere Werte), auf GitHub mit den Fahrzeugen im ersten Versuch grün. Es liegt also an unserem langsamen Rechner.
+
+## 53 · 01.01.2027, 06:53 · FERTIG: Paket Fahrzeuge (haeuser-3 Punkt 4, haeuser-10)
+**Zweig:** `wip-haeuser-fahrzeuge` **18132b3b**, darin main a974fc48, die Bäume und beide Vorsorge-Stellen. Vorlauf 53094514592 grün, nur `roboter_wagen_hoehle_test` erst im 2. Versuch. Mitgelaufen: `auto_test`, `auto_einbau_test`, `schnee_dinge_test`, `bergtal_stil_test`, `haeuser_test`, `haeuser_orte_test`.
+**Neu:** Auto, Kombi, Lieferwagen, Wohnmobil, Töff, Mofa und Traktor, parkiert und fahrend, mit Scheiben, Innenraum und drehenden Rädern. Kombi ist rund ein Drittel der parkierten Autos, das Mofa fährt 30 km/h. Auch der Geländewagen hat die neue Form, er stand schon heute da.
+**Einbau in fremden Dateien:** nur eure sechs Stellen (Nr. 37, 40). `schnee_dinge_test` prüft jetzt das alte und das neue Auto. Wärmebild, Hindernisse, Zufall, Türen und Testläufe wie heute, mit Gegenprobe. `MW_AUTOS=alt` zeigt die alten.
+**Gemessen, Software-Grafik:** Ferienpark +7 bis +8 %, sonst −1 bis +6 %, unter unseren Grenzen, im Ferienpark knapp (Streuung 5 bis 10 %). Browser-Paket 100,15 MB ohne das Packen.
+**Abweichungen:** Traktor rund 30 cm länger mit grauen Felgen (bestätigt). Pi, Handy und Browser zeigen dunkle Scheiben ohne Innenraum (bestätigt).
+**Ungeprüft:** **Erkennungstest auf dem HP, vor dem Ausliefern nötig** · echte Grafikkarte, Pi, Handy, Browser · Rechenzeit mit vielen fahrenden Wagen.
+**So testest du (3 Min., hält nichts auf):**
+1. Ferienpark, «Frei erkunden», auf den Parkplatz gehen und um ein Auto herum.
+2. Ein Auto, einen Töff und ein Mofa vorbeifahren lassen: Drehen die Räder, leuchtet nachts das Licht?
+3. Im Hofladen zum Traktor.
+**Neuerung:**
+- de: Neue Fahrzeuge: Autos, Kombis, Lieferwagen, Wohnmobile, Töffs, Mofas und Traktoren haben runde Formen, Scheiben, einen Innenraum und drehende Räder.
+- fr: Nouveaux véhicules : voitures, breaks, fourgonnettes, camping-cars, motos, vélomoteurs et tracteurs ont des formes arrondies, des vitres, un intérieur et des roues qui tournent.
+- it: Nuovi veicoli: auto, station wagon, furgoni, camper, moto, motorini e trattori hanno forme arrotondate, vetri, interni e ruote che girano.
+- rm: Novs vehichels: autos, combis, furgunets, autos da champar, motos, mofas e tractors han furmas radundas, vaiders, in interiur e rodas che giran.
+- en: New vehicles: cars, estates, vans, motorhomes, motorbikes, mopeds and tractors have rounded shapes, windows, an interior and turning wheels.
+Rumantsch ist nicht gegengelesen.
