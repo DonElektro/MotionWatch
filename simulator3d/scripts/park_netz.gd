@@ -23,7 +23,8 @@ var _bn := PackedVector3Array()
 var _bu := PackedVector2Array()
 var _b0 := PackedFloat32Array()
 var _b1 := PackedFloat32Array()
-static var _laub: ShaderMaterial
+var blattbild := false                         # leichte Hecke: das Feste bekommt das Blattbild aus dem Code (blatt_stoff)
+static var _blatt: StandardMaterial3D
 static var _wasser: ShaderMaterial
 static var _lampe: StandardMaterial3D
 
@@ -419,6 +420,39 @@ static func laub_stoff(farbe: Color, rauschen: Texture2D) -> ShaderMaterial:
 	return m
 
 
+static func blatt_stoff() -> StandardMaterial3D:
+	"""dichtes Laub als kleines Bild aus dem Code (keine Datei, 0.6 m breit, schliesst ringsum an) für die Hecke der leichten Fassung:
+	das Blattmuster der leichten Häuser gäbe in der Nähe grobe Klötzchen. Die Farbe kommt aus den Ecken"""
+	if _blatt == null:
+		var n := 128
+		var b := Image.create(n, n, false, Image.FORMAT_RGB8)
+		b.fill(Color(0.42, 0.44, 0.40))
+		var z := RandomNumberGenerator.new()
+		z.seed = 11
+		for i in range(420):
+			var m := Vector2(z.randf() * n, z.randf() * n)
+			var d := Vector2.from_angle(z.randf() * TAU)
+			var hell := lerpf(0.55, 1.0, float(i) / 420.0) * z.randf_range(0.82, 1.0)        # später gemalt = weiter vorn = heller
+			var l := z.randf_range(5.0, 8.0)
+			for y in range(-8, 9):
+				for x in range(-8, 9):
+					var q := Vector2(x, y)
+					var u := q.dot(d) / l
+					var v := q.dot(d.orthogonal()) / (l * 0.45)
+					if u * u + absf(v) < 1.0:
+						var s := hell * (0.88 if absf(v) < 0.16 else (1.0 if v > 0.0 else 0.93))
+						b.set_pixel(posmod(int(m.x) + x, n), posmod(int(m.y) + y, n), Color(s, s, s * 0.9))
+		b.generate_mipmaps()
+		_blatt = StandardMaterial3D.new()
+		_blatt.albedo_texture = ImageTexture.create_from_image(b)
+		_blatt.albedo_color = Color(1.25, 1.25, 1.25)
+		_blatt.uv1_scale = Vector3(1.0 / 0.6, 1.0 / 0.6, 1.0)
+		_blatt.vertex_color_use_as_albedo = true
+		_blatt.vertex_color_is_srgb = true
+		_blatt.roughness = 0.9
+	return _blatt
+
+
 static func wasser_stoff() -> ShaderMaterial:
 	if _wasser == null:
 		_wasser = ShaderMaterial.new()
@@ -473,6 +507,8 @@ func daten() -> Array:
 			if int(w[i].x + 0.5) % 100 != FENSTER:
 				c[i] = Color(pow(c[i].r, 0.4545), pow(c[i].g, 0.4545), pow(c[i].b, 0.4545))
 	var leer := PackedVector2Array()
+	if blattbild:
+		return [null, null, _flaeche(_v, _n, _c, _u, leer), null, null]
 	return [_flaeche(_v, _n, c, u, w), _flaeche(_gv, _gn, PackedColorArray(), leer, leer), _blaetter(),
 			_flaeche(_lv, _ln, PackedColorArray(), leer, leer), _flaeche(_wv, _wn, _wc, _wu, _ws)]
 
@@ -517,13 +553,16 @@ static func aus_daten(d: Array, laub: Material = null, licht: Material = null) -
 	"""ein Netz aus daten(); ohne laub-Material bleiben die Zweige weg (Pi-Paket ohne texturen/)"""
 	var am := ArrayMesh.new()
 	for i in range(5):
-		if d[i] == null or (i == F_LAUB and laub == null):
+		if d[i] == null:
+			continue
+		var zweige: bool = i == F_LAUB and d[i][Mesh.ARRAY_CUSTOM0] != null
+		if zweige and laub == null:
 			continue
 		var art := 0
-		if i == F_LAUB:
+		if zweige:
 			art = (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT)
 		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, d[i], [], {}, art)
-		var mt: Material = [stoff(), glas(), laub, licht if licht != null else lampen_stoff(), wasser_stoff()][i]
+		var mt: Material = [stoff(), glas(), laub if zweige else blatt_stoff(), licht if licht != null else lampen_stoff(), wasser_stoff()][i]
 		am.surface_set_material(am.get_surface_count() - 1, mt)
 	return am
 

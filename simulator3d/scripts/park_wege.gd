@@ -38,11 +38,11 @@ static func _hecke(n: Netz, l: float, h: float, col: Color, dick: float) -> void
 	var fein := n.stufe > 0
 	var b := dick / 2 - (0.095 if fein else 0.0)
 	var o := h - (0.05 if fein else 0.0)
-	var ni := maxi(2, int(l / [0.9, 0.45, 0.28][n.stufe]))
+	var ni := maxi(2, int(l / [0.85, 0.45, 0.28][n.stufe]))
 	var profil := [Vector2(-0.90, 0.0), Vector2(-1.0, 0.30), Vector2(-1.0, 0.62), Vector2(-0.95, 0.88), Vector2(-0.72, 0.985), Vector2(0.0, 1.0),
 			Vector2(0.72, 0.985), Vector2(0.95, 0.88), Vector2(1.0, 0.62), Vector2(1.0, 0.30), Vector2(0.90, 0.0)]
 	if n.stufe == 0:
-		profil = [Vector2(-0.94, 0.0), Vector2(-1.0, 0.85), Vector2(-0.7, 1.0), Vector2(0.7, 1.0), Vector2(1.0, 0.85), Vector2(0.94, 0.0)]
+		profil = [Vector2(-0.94, 0.0), Vector2(-1.0, 0.45), Vector2(-0.98, 0.88), Vector2(-0.7, 1.0), Vector2(0.7, 1.0), Vector2(0.98, 0.88), Vector2(1.0, 0.45), Vector2(0.94, 0.0)]
 	var p := []
 	for i in range(ni + 1):
 		var u := float(i % ni) / ni * TAU
@@ -60,13 +60,15 @@ static func _hecke(n: Netz, l: float, h: float, col: Color, dick: float) -> void
 	var hell := dunkel.lightened(0.05) if fein else col.lightened(0.05)
 	var grund := dunkel if fein else col.darkened(0.12)
 	var farbe := func(_i: int, j: int) -> Color:
-		return grund.lerp(hell, ((profil[j] as Vector2).y + (profil[j + 1] as Vector2).y) / 2)
+		var c := grund.lerp(hell, ((profil[j] as Vector2).y + (profil[j + 1] as Vector2).y) / 2)
+		return c
 	n.gitter(Netz.LAUB, p, nn, farbe)
 	for s: int in [0, ni]:
 		n.faecher(Netz.LAUB, p[s], Vector3.LEFT if s == 0 else Vector3.RIGHT, grund)
 	if not fein:
+		n.blattbild = true
 		return
-	var schritt: float = [0.0, 0.32, 0.185][n.stufe]
+	var schritt: float = [0.0, 0.28, 0.185][n.stufe]
 	var gross: float = [0.0, 0.60, 0.46][n.stufe]
 	var nx := maxi(1, int(l / schritt))
 	var ny := maxi(1, int(h / schritt))
