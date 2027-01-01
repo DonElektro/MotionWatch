@@ -231,7 +231,7 @@ Die Bäume statt der Kugeln sind gebaut und brauchen fast überall nicht mehr Re
 **Fahrzeuge:** Zuerst nur Plan und Probebilder in eigenen Dateien, Einbaustellen kommen als FRAGE.
 
 ## 36 · 01.01.2027, 01:34 · FERTIG: Paket Bäume (haeuser-3 Punkt 3, haeuser-8)
-**Zweig:** `wip-haeuser-baeume` 874490e7, darin main d955c8bb. Vorlauf 53059150335 grün, alles im ersten Versuch. Nr. 35: Der `finger_tasten_test` ist dort grün, also war es hier der langsame Rechner.
+**Zweig:** `wip-haeuser-baeume` 874490e7, darin main d955c8bb. Vorlauf 53059150335 grün, alles im ersten Versuch. Nr. 35 bleibt offen: Der `finger_tasten_test` lief in diesem Vorlauf nicht mit, hier ist er auch auf reinem main rot.
 **Neu:** In Ferienpark, Bergdorf, Hofladen, Pfadilager und Festival stehen Tannen, Buchen, Ahorn, Eschen und Obstbäume statt Kugeln und Kegel. Im Herbst bunt, im Winter kahl, Tannen mit Schnee. Astloch und Baumhütte bleiben.
 **Einbau in fremden Dateien** (AN.md Nr. 16): nur `bib_objekte.gd`, vier Stellen. Die Kugeln bleiben im Wärmebild, als Schatten, in Testläufen und auf dem Pi (sein Paket hat keine Baum-Bilder). `MW_PARKBAEUME=alt` zeigt sie zum Vergleich.
 **Gemessen, Software-Grafik:** Rechenzeit in Dorf, Lager, Park, Hofladen und Festival −8 bis +4 %. **Mitten im Wald des Ferienparks, normale Fassung, +27 %**, geplant höchstens 8 %, siehe FRAGE Nr. 34. Mit dem Schnee zusammen addiert es sich kaum (Wald im Winter +27 %). Browser-Paket 100.02 MB, erlaubt 104.86.
