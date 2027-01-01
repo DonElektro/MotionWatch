@@ -6,7 +6,8 @@ extends SceneTree
 ##       --aus <prefix_> [--nur kuh,pferd] [--gross 960x640]
 ## Hellstes von vier Bildern (Software-Grafik).
 
-const BLICK := {"seite": Vector3(1.0, 0.18, 0.0), "schraeg": Vector3(0.72, 0.24, 0.72), "vorne": Vector3(0.12, 0.12, 1.0), "hinten": Vector3(0.6, 0.3, -0.8), "oben": Vector3(0.05, 1.0, 0.0)}
+const BLICK := {"seite": Vector3(1.0, 0.18, 0.0), "schraeg": Vector3(0.72, 0.24, 0.72), "vorne": Vector3(0.12, 0.12, 1.0), "hinten": Vector3(0.6, 0.3, -0.8), "oben": Vector3(0.05, 1.0, 0.0),
+		"kopf": Vector3(0.85, 0.15, 0.6), "gesicht": Vector3(0.25, 0.1, 1.0)}
 ## Farbschläge (so kommen sie in Stufe 2 nach tier_modell.gd VARIANTEN): Schalter von maggie_fell.gdshader, lineare Farben
 const FELL := {
 	"kuh": [
@@ -181,7 +182,12 @@ func _schnell() -> void:
 				var d := maxf(bb.size.z, bb.size.y * 1.4) * 2.35
 				for i in range(blicke.size()):
 					var r: Vector3 = BLICK[blicke[i]]
-					cam.look_at_from_position(mi + r.normalized() * d, mi, Vector3.UP if blicke[i] != "oben" else Vector3.FORWARD)
+					var ziel := mi
+					var ab := d
+					if blicke[i] in ["kopf", "gesicht"]:
+						ziel = sk.global_transform * sk.get_bone_global_pose(sk.find_bone("Head")).origin + sk.global_transform.basis * Vector3(0, 0, 0.25)
+						ab = d * 0.42
+					cam.look_at_from_position(ziel + r.normalized() * ab, ziel, Vector3.UP if blicke[i] != "oben" else Vector3.FORWARD)
 					cam.current = true
 					alle.blit_rect(await _bild(), Rect2i(Vector2i.ZERO, vp.size), Vector2i(vp.size.x * i, vp.size.y * y))
 				y += 1

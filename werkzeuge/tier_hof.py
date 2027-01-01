@@ -386,6 +386,15 @@ def straehne(t, fuss, richt, laenge, breite, mat, fall=1.0, quer=(0, 0, 1), mask
     anhaengen(t, P, I, mat, quelle=np.full(len(P), naechster(t, fuss, maske)))
 
 
+def augen(t, mat, r):
+    """runde Augäpfel statt der eckigen Flächen des Originals"""
+    K, I = kugel(10, 7)
+    for s in (-1, 1):
+        m = (t.mat == mat) & (t.P[:, 0] * s > 0)
+        c = 0.5 * (t.P[m].min(0) + t.P[m].max(0))
+        anhaengen(t, c + K * [r * 0.6, r, r], I, mat, knochen="Head")
+
+
 def auf_boden(t, sk):
     """Hufe auf y = 0"""
     fuss = t.wsum([n for n in t.jn if "Foot" in n or "Toe" in n]) > 0.5
@@ -419,6 +428,11 @@ def kopf_maske(t, ohr=0.0):
     return np.clip(t.wsum(["Head"]) * 1.2, 0, 1) * (1 - np.clip(t.wpre("Ear") * 2, 0, 1) * (1 - ohr))
 
 
+def ohr_hirsch(P, t):
+    """Maske der Ohren (das Hirschmodell hat keine Ohrknochen), in der alten Ruhelage"""
+    return np.clip(t.wsum(["Head"]) * 1.2, 0, 1) * sst(0.33, 0.42, np.abs(P[:, 0])) * sst(2.42, 2.32, P[:, 2])
+
+
 def mische(a, b, k):
     return a * (1 - k[:, None]) + np.asarray(b) * k[:, None]
 
@@ -433,7 +447,7 @@ def kuh_zusatz(t):
     unten = sst(0.1, 0.8, -N[:, 1]) * sst(0.45, 0.0, x) * hals * sst(0.6, 1.2, P[:, 2]) * sst(4.0, 3.4, P[:, 2])
     P[:, 1] -= 0.28 * unten                                                     # Wamme
     kug, I = kugel(12, 9)
-    eu = kug * [0.46, 0.36, 0.56] + [0, 1.83, -1.2]
+    eu = kug * [0.40, 0.30, 0.50] + [0, 1.90, -1.25]
     haut = np.array([naechster(t, p, t.wsum(["Torso", "Back"]) > 0.3) for p in eu])
     anhaengen(t, eu, I, "Euter", quelle=haut)
     for sx in (-1, 1):
@@ -463,8 +477,8 @@ def kuh_farbe(t, g, P):
     y, z, x = P[:, 1], P[:, 2], P[:, 0]
     nz = noise3(P, 2.5)
     col = np.tile(FLECK, (len(P), 1)) * (0.9 + 0.2 * nz[:, None])
-    f = noise3(P * [0.75, 0.6, 0.62], 1.0, 3.7) + 0.10 * (noise3(P, 2.2, 1.3) - 0.5)
-    a = sst(0.40, 0.56, f)
+    f = noise3(P * [0.8, 0.85, 0.95], 1.0, 12.4) + 0.16 * (noise3(P, 2.4, 1.3) - 0.5)
+    a = sst(0.40, 0.50, f)
     a = a * sst(1.95, 2.45, y + 0.25 * nz)                                      # Bauch und Beine weiss
     kopf = np.clip(t.wsum(["Head"]) * 1.3, 0, 1)
     blesse = sst(0.13, 0.27, np.abs(x) + 0.04 * (nz - 0.5) - 0.06 * sst(4.4, 4.9, z))
@@ -472,7 +486,7 @@ def kuh_farbe(t, g, P):
     sch = g["schwanz"]
     a = np.where(sch > 0.5, sst(2.6, 2.9, y), a)
     maul = (t.mat == "Muzzle") & (z > 4)
-    rosa = np.array([0.50, 0.26, 0.22])
+    rosa = np.array([0.50, 0.30, 0.25])
     for m in (maul, t.mat == "Euter"):
         col[m] = rosa * (0.9 + 0.2 * nz[m, None])
         a[m] = 1
@@ -522,9 +536,9 @@ def pferd_farbe(t, g, P):
     """Brauner: Fell rotbraun, Beine unten, Mähne und Schweif schwarz, Stern; die anderen Farben macht der Shader"""
     y, z, x = P[:, 1], P[:, 2], P[:, 0]
     nz = noise3(P, 2.5)
-    col = np.tile([0.20, 0.072, 0.024], (len(P), 1))
-    col = mische(col, [0.13, 0.045, 0.016], sst(2.7, 3.2, y) * (1 - np.clip(g["hals"] + g["kopf"], 0, 1)))
-    col = mische(col, [0.27, 0.12, 0.05], sst(2.0, 1.6, y) * np.clip(g["rumpf"], 0, 1))
+    col = np.tile([0.235, 0.100, 0.040], (len(P), 1))
+    col = mische(col, [0.18, 0.072, 0.028], sst(2.9, 3.9, y) * (1 - np.clip(g["hals"] + g["kopf"], 0, 1)))
+    col = mische(col, [0.29, 0.14, 0.065], sst(2.9, 2.2, y) * np.clip(g["rumpf"], 0, 1))
     unten = sst(1.25, 0.85, y) * np.clip(g["bein"] + t.wsum([n for n in t.jn if "Foot" in n or "Toe" in n]), 0, 1)
     col = mische(col, [0.014, 0.011, 0.010], unten)
     maul = sst(3.02, 3.25, z) * sst(3.95, 3.7, y)
@@ -592,14 +606,19 @@ def zellen(P, f, seed=0.0):
 
 
 def schaf_form(P, t):
-    """Reh -> Schaf: kürzere, gewölbte Nase, breiter Kopf, kleine Ohren"""
-    P = tm._ohren_klein(P, t, 0.72)
-    k = kopf_maske(t)
-    c = np.array([0.0, 3.75, 2.05])
-    dz = P[:, 2] - c[2]
-    P[:, 0] *= 1 + 0.16 * k
-    P[:, 1] += k * 0.10 * np.exp(-((dz - 0.35) / 0.28) ** 2) * sst(3.7, 3.95, P[:, 1])
-    P[:, 1] -= k * 0.08 * sst(0.3, 0.7, dz)
+    """Hirsch -> Schaf: gewölbte Nase, breiter Kopf, kleinere waagrechte Ohren"""
+    t.ohren = ohr_hirsch(P, t)
+    k = np.clip(t.wsum(["Head"]) * 1.2, 0, 1) * (1 - t.ohren)
+    dz = P[:, 2] - 2.45
+    P[:, 0] *= 1 + 0.10 * k
+    P[:, 1] += k * 0.07 * np.exp(-((dz - 0.1) / 0.22) ** 2) * sst(3.6, 3.85, P[:, 1])
+    return P
+
+
+def ziege_form(P, t):
+    t.ohren = ohr_hirsch(P, t)
+    hals = np.clip(t.wsum(["Neck1", "Neck2", "Neck3"]), 0, 1)
+    P[:, 0] *= 1 - 0.14 * hals                                              # schlanker Hals
     return P
 
 
@@ -616,13 +635,14 @@ def schaf_zusatz(t):
     ky = float(np.percentile(P[kopf > 0.9, 1], 70))
     schopf = kopf * sst(kz + 0.5, kz + 0.25, P[:, 2]) * sst(ky - 0.45, ky - 0.1, P[:, 1])
     w = np.clip(r + ob + schopf + g["schwanz"], 0, 1)
-    w = np.where(kopf > 0.5, schopf, w)
-    t.wolle = sst(0.35, 0.75, w)
+    w = np.where(kopf > 0.5, schopf, w) * (1 - np.pad(t.ohren, (0, len(P) - len(t.ohren))))
+    t.wolle = sst(0.35, 0.75, w) * (t.mat != "Material.011")
     N = tm.normalen(P, t.I)
     lock = (1 - zellen(P, 5.5)) * 0.10 + (1 - zellen(P, 11.0, 3.0)) * 0.035
     dick = 0.20 - 0.10 * schopf - 0.08 * ob
     t.P = P + N * (t.wolle * (dick + lock))[:, None]
     t.locke = lock / 0.135
+    glaetten(t, t.wolle, 1, 0.35)
 
 
 def schaf_farbe(t, g, P):
@@ -639,16 +659,20 @@ def schaf_farbe(t, g, P):
 def _huftier_rest(t, g, P, col, nase, huf, ohr, hornf=(0.20, 0.165, 0.12)):
     z = P[:, 2]
     kopf = np.clip(t.wsum(["Head"]), 0, 1) > 0.5
-    dunkel = np.isin(t.mat, ["Main_Dark"])
     haut = ~np.isin(t.mat, ["Horn", "Bart", "Pinsel"])
     zmax = z[kopf & haut].max()
     nm = kopf & haut & (z > zmax - 0.13)
     col = mische(col, nase, np.where(kopf & haut, sst(zmax - 0.26, zmax - 0.08, z), 0.0))
-    innen = (g["ohr"] > 0.5) & (t.mat == "Main_Light")
-    col[innen] = ohr
+    if hasattr(t, "ohren"):
+        o = np.zeros(len(P))
+        o[:len(t.ohren)] = t.ohren
+        N = tm.normalen(P, t.I)
+        col = mische(col, ohr, o * sst(0.1, 0.5, N[:, 2]) * 0.8)
     h = np.isin(t.mat, ["Hooves", "Material.001"]) & (P[:, 1] < 0.5)
     col[h] = huf
-    auge = np.isin(t.mat, ["Eye_Black", "Eye_Lighter", "Eye_White", "Material.011"])
+    auge = np.isin(t.mat, ["Eye_Black", "Material.011"])
+    lid = (t.mat == "Material.010") & (z < 2.9)
+    col[lid] *= 0.8
     col[auge] = [0.02, 0.014, 0.008]
     hr = t.mat == "Horn"
     nz = noise3(P, 9.0)
@@ -659,7 +683,6 @@ def _huftier_rest(t, g, P, col, nase, huf, ohr, hornf=(0.20, 0.165, 0.12)):
     kl[auge] = 1
     kl[nm] = 2
     kl[h | hr] = 3
-    del dunkel
     return col, fell, kl
 
 
@@ -686,7 +709,7 @@ def bart(t, kinn, laenge, n, breite, seed=3):
 
 def ziege_zusatz(t):
     a, sch, kinn = _kopf_punkte(t)
-    horn(t, [0.10, sch[1] - 0.05, sch[2] - 0.02], [0.12, 1.0, -0.25], 1.15, 0.085, 75, 0.35, flach=1.35)
+    horn(t, [0.10, sch[1] - 0.08, sch[2] - 0.02], [0.10, 1.0, -0.30], 1.15, 0.085, 70, 0.35, flach=1.35)
     bart(t, kinn, 0.42, 9, 0.05)
 
 
@@ -716,7 +739,7 @@ def ziege_farbe(t, g, P):
 
 def steinbock_zusatz(t):
     a, sch, kinn = _kopf_punkte(t)
-    horn(t, [0.115, sch[1] - 0.06, sch[2] + 0.02], [0.14, 1.0, 0.05], 2.75, 0.145, 118, 0.42, knoten=11, seiten=10, stufen=88, spitze=0.22, flach=1.25)
+    horn(t, [0.115, sch[1] - 0.08, sch[2] + 0.02], [0.14, 1.0, -0.42], 2.35, 0.125, 105, 0.35, knoten=11, seiten=10, stufen=88, spitze=0.22, flach=1.25)
     bart(t, kinn, 0.2, 6, 0.05)
 
 
@@ -746,9 +769,18 @@ def steinbock_farbe(t, g, P):
 
 # ---- Luchs -----------------------------------------------------------------------------------------------------------
 def luchs_form(P, t):
+    P0 = P.copy()
     P = tm.katze_vorform(P, t)
-    k = kopf_maske(t)
-    P[:, 0] *= 1 + 0.10 * k
+    P = P * 0.8 + P0 * 0.2
+    o = np.clip(t.wpre("Ear") * 1.5, 0, 1)
+    P[:, 0] *= 1 - 0.22 * o                                                 # Ohren näher beisammen
+    auge = t.mat == "Eyes"
+    for sd in (1, -1):
+        m = auge & (P[:, 0] * sd > 0)
+        c = P[m].mean(0)
+        P[m] = c + (P[m] - c) * 1.7
+    vorn = np.clip(t.wsum(["Head"]) * 1.2, 0, 1) * sst(2.15, 2.3, P0[:, 2]) * (~auge)
+    P[:, 0] *= 1 + 0.22 * vorn                                              # breite, runde Schnauze
     return P
 
 
@@ -758,12 +790,12 @@ def luchs_zusatz(t):
     auge = (t.mat == "Eyes") & (t.P[:, 0] > 0)
     a = t.P[auge].mean(0)
     for s in (-1, 1):
-        for i in range(16):
-            w = i / 15.0
-            f = np.array([0.0, a[1] - 0.02 - 0.30 * w, a[2] - 0.24 + 0.06 * w])
+        for i in range(34):
+            w = (i % 17) / 16.0
+            f = np.array([0.0, a[1] - 0.02 - 0.30 * w, a[2] - (0.24 if i < 17 else 0.36) + 0.06 * w])
             m = (t.wsum(["Head", "Neck3"]) > 0.6) & (t.P[:, 0] * s > 0) & (t.wpre("Ear") < 0.1) & (t.mat != "Bart")
             q = naechster(t, f + [0.6 * s, 0, 0], m)
-            straehne(t, t.P[q] - [0.03 * s, 0, 0], [s * 0.75, -0.55 - 0.4 * w, -0.35], rng.uniform(0.17, 0.25) + 0.08 * w, 0.055, "Bart", 0.7,
+            straehne(t, t.P[q] - [0.03 * s, 0, 0], [s * 0.75, -0.55 - 0.4 * w, -0.35], rng.uniform(0.15, 0.22) + 0.10 * w, 0.04, "Bart", 0.7,
                      quer=(0, 0.4, 1), maske=m, flach=0.45)
         ohr = (t.wsum(["Ear2." + ("L" if s > 0 else "R"), "Ear3." + ("L" if s > 0 else "R"), "Ear4." + ("L" if s > 0 else "R")]) > 0.0) | ((t.P[:, 0] * s > 0.1) & (t.P[:, 1] > a[1] + 0.25))
         sp = np.where(ohr & (t.P[:, 0] * s > 0) & (t.mat != "Bart"))[0]
@@ -807,15 +839,15 @@ def luchs_farbe(t, g, P):
     col = mische(col, S, ohr * hint)
     col = mische(col, HELL * 0.9, ohr * (~hint))
     b = t.mat == "Bart"
-    col[b] = HELL * (0.75 + 0.5 * nf[b, None])
-    unterst = b & (y < np.percentile(y[b], 22))
+    col[b] = (HELL * 0.6 + np.array([0.34, 0.215, 0.115]) * 0.4) * (0.7 + 0.5 * nf[b, None])
+    unterst = b & (y < np.percentile(y[b], 12))
     col[unterst] = S * 2
     col[t.mat == "Pinsel"] = S
     sw = g["schwanz"] > 0.5
     if sw.any():
         col[sw & (z < np.percentile(z[sw], 55))] = S
     col *= (0.88 + 0.12 * nz + 0.14 * nf)[:, None]
-    col[auge] = [0.16, 0.10, 0.02]
+    col[auge] = [0.03, 0.02, 0.012]
     nase = t.mat == "Black"
     col[nase] = [0.16, 0.07, 0.055]
     fell = np.where(auge | nase, 0.0, 1.0)
@@ -867,20 +899,20 @@ def _luchs():
         l["Tail%d" % k] = 0.42 if k < 5 else 0.12
     for k in range(1, 9):
         d["Tail%d" % k] = (0.36, 0.42 if k < 5 else 0.15, 0.36)
-    d.update({"Back": (1.0, 1.05, 1.0), "Torso": (1.0, 1.0, 1.06), "Torso2": (1.0, 1.0, 1.08), "Head": (1.06, 1.0, 1.0)})
+    d.update({"Back": (1.0, 1.05, 1.0), "Torso": (1.0, 1.0, 1.06), "Torso2": (1.0, 1.0, 1.08), "Head": (1.14, 1.2, 1.2)})
     return l, d
 
 
 ARTEN = {
-    "kuh": {"src": "Cow.gltf", "masse": _kuh, "fein": 0.27, "zusatz": kuh_zusatz, "farbe": kuh_farbe, "fest": ["Hooves", "Eye_Black", "Eye_White", "Horns"]},
-    "pferd": {"src": "Horse.gltf", "masse": _pferd, "fein": 0.27, "zusatz": pferd_zusatz, "farbe": pferd_farbe, "fest": ["Hooves", "Eye_Black", "Eye_White"]},
-    "schaf": {"src": "Deer.gltf", "masse": _schaf, "fein": 0.13, "mal": 3, "form": schaf_form, "zusatz": schaf_zusatz, "farbe": schaf_farbe,
-              "fest": ["Hooves", "Eye_Black", "Eye_White", "Eye_Lighter"]},
-    "ziege": {"src": "Deer.gltf", "masse": _ziege, "fein": 0.2, "zusatz": ziege_zusatz, "farbe": ziege_farbe,
-              "fest": ["Hooves", "Eye_Black", "Eye_White", "Eye_Lighter"]},
-    "steinbock": {"src": "Stag.gltf", "masse": _steinbock, "fein": 0.2, "zusatz": steinbock_zusatz, "farbe": steinbock_farbe,
+    "kuh": {"auge": ("Eye_Black", 0.10), "src": "Cow.gltf", "masse": _kuh, "fein": 0.27, "zusatz": kuh_zusatz, "farbe": kuh_farbe, "fest": ["Hooves", "Eye_Black", "Eye_White", "Horns"]},
+    "pferd": {"auge": ("Eye_Black", 0.065), "src": "Horse.gltf", "masse": _pferd, "fein": 0.27, "zusatz": pferd_zusatz, "farbe": pferd_farbe, "fest": ["Hooves", "Eye_Black", "Eye_White"]},
+    "schaf": {"auge": ("Material.011", 0.075), "src": "Stag.gltf", "masse": _schaf, "fein": 0.13, "mal": 3, "form": schaf_form, "zusatz": schaf_zusatz, "farbe": schaf_farbe,
+              "fest": ["Material.001", "Material.011"]},
+    "ziege": {"auge": ("Material.011", 0.075), "src": "Stag.gltf", "masse": _ziege, "fein": 0.2, "form": ziege_form, "zusatz": ziege_zusatz, "farbe": ziege_farbe,
+              "fest": ["Material.001", "Material.011"]},
+    "steinbock": {"auge": ("Material.011", 0.07), "src": "Stag.gltf", "masse": _steinbock, "fein": 0.2, "zusatz": steinbock_zusatz, "farbe": steinbock_farbe,
                   "fest": ["Material.001", "Material.011"]},
-    "luchs": {"src": "Fox.gltf", "masse": _luchs, "fein": 0.085, "mal": 3, "form": luchs_form, "zusatz": luchs_zusatz, "farbe": luchs_farbe,
+    "luchs": {"auge": ("Eyes", 0.07), "src": "Fox.gltf", "masse": _luchs, "fein": 0.085, "mal": 3, "form": luchs_form, "zusatz": luchs_zusatz, "farbe": luchs_farbe,
               "fest": ["Eyes", "Black"]},
 }
 
@@ -948,10 +980,13 @@ def bauen(art, ordner, nach):
     glaetten(t, np.where(fest, 0.0, 1.0) * (1 - 0.8 * ohr) * (1 - 0.7 * fussw), 5)
     l, d = cfg["masse"]()
     fac = tm.umformen(t, l, d, cfg.get("form"))
+    fest = np.isin(t.mat, cfg["fest"])
+    glaetten(t, np.where(fest, 0.0, 1.0) * (1 - 0.8 * ohr) * (1 - 0.7 * fussw), 3)
     auf_boden(t, sk)
     mass = 0.5 * (l["FrontLowerLeg.L"] + l["BackLowerLeg.L"])
     sk.nach_umformen(fac, mass)
     t.stachel_spitze = np.zeros(0)
+    augen(t, *cfg["auge"])
     cfg["zusatz"](t)
     g = t.gruppen()
     P = t.P
