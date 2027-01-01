@@ -152,7 +152,7 @@ static func versteck(sc, kind: String, p: Vector3, rot_y: float, neue: Array) ->
 			v._dazu(n, Transform3D(), "container", {"col": _farbe(alte[0])}, alte)
 		"pallets":
 			var art: String = Ding.PALETTEN_PLATZ[int(z * 5.999)] if hier else "paletten"
-			v._dazu(n, Transform3D(), art, {"n": alte.size() - 1}, alte)
+			v._dazu(n, Transform3D(), art, {"n": alte.size() - 1} if art in ["backsteine", "zement", "paletten"] else {}, alte)
 		"crates":
 			v._dazu(n, Transform3D(), "kies" if z < 0.5 else "kisten", {}, alte)
 		"barrels":

@@ -138,7 +138,8 @@ func haufen(mitte: Vector3, rx: float, rz: float, hoch: float, col: Color, saat 
 			var i2: Vector3 = (p[k - 1][j] as Vector3).lerp(e, 0.55)
 			var d := Vector3(e.x - mitte.x, 0, e.z - mitte.z)
 			ri.append(Vector3(i2.x, mitte.y + 0.045, i2.z))
-			ra.append(Vector3(e.x, mitte.y + 0.040, e.z) + d.normalized() * rand * (0.8 + 0.2 * sin(j * 2.1 + saat)))
+			var au := Vector3(e.x, mitte.y + 0.040, e.z) + d.normalized() * rand * (0.8 + 0.2 * sin(j * 2.1 + saat))
+			ra.append(Vector3(clampf(au.x, mitte.x - rx - 0.1, mitte.x + rx + 0.1), au.y, au.z))
 		saum(ri, ra, Color(col.r, col.g, col.b, 0.9))
 	var nn := Auto.normalen(p, mitte + Vector3(0, -rx * 2.0, 0), true)
 	for j in range(n + 1):

@@ -25,7 +25,7 @@ static func bauen(art: String, stufe := 2, q := {}) -> Netz:
 	var hoch: float = 0.15 * int(q.get("n", 8))                  # «pallets»: so hoch war der alte Stapel aus n Paletten
 	match art:
 		"backsteine":
-			_backsteine(b, Vector3.ZERO, int(round((hoch - 0.29) / 0.14)))
+			_backsteine(b, Vector3.ZERO, int(round((hoch - 0.20) / 0.14)))
 			_backsteine(b, Vector3(1.35, 0, 0), 2)
 		"zement":
 			_zement(b, Vector3.ZERO, int(round((hoch - 0.15) / 0.122)))
