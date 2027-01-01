@@ -343,3 +343,11 @@ Die Modelle stehen in eigenen Dateien. Für den Einbau danach, zwei fremde Datei
 | 11 | `home_item()`, im Zweig «sandkasten» | `if ParkEinbau.an(m):` / `ParkEinbau.knoten(self, "sandpit", n, {"w": 2.0})` |
 Nr. 8 steht schon bei der Baustelle und kommt nur einmal hinein. Hindernisse, Zufallsfolge, Wärmebild, Sitzplätze und Lampen bleiben wie heute, in Testläufen bleibt das Alte. Gebaut erst nach der Freigabe der Bilder. **A)** Ja, so (Empfehlung) · **B)** Anders.
 **Gefunden, nicht geändert:** In `bib_objekte.gd` stehen heute beim Klettergerüst sechs Stangen und beim Segelboot das Segel falsch gedreht. Im neuen Bild stimmt es, im Wärmebild bleibt es wie heute.
+
+## 49 · 01.01.2027, 05:57 · PROBLEM: der mögliche Absturz ist jetzt auch bei den Häusern nachgewiesen
+Korrektur zu Nr. 42: In längeren Läufen stürzten zwei Fäden, die gleichzeitig Häuser bauen, in **2 von 9 Läufen** ab, mit der Vorsorge in 3 Läufen nicht. Gezeigt mit dem Prüfwerkzeug, im Spiel selbst haben wir es nie gesehen. Die Vorsorge in Sim 3.159.0 ist also richtig und wichtig.
+**Noch eine Stelle:** `haeuser_orte.gd` (Häuser an echten Orten) hat einen eigenen Faden mit denselben Listen, seit Sim 3.156.0. Behoben in **e2c1cf11**, 12 Zeilen, einzeln übernehmbar, setzt nur `faden_sperre.gd` voraus. `haeuser_orte_test` und `haeuser_test` grün. **A)** Mit der nächsten Version nach 3.159.0 (Empfehlung, 3.159.0 ist geprüft und wartet) · **B)** Noch in 3.159.0, dann nochmals prüfen.
+
+## 50 · 01.01.2027, 05:57 · STAND: Fahrzeuge eingebaut, Vorlauf 53091397812 läuft
+`wip-haeuser-fahrzeuge` 4095394d, darin main a974fc48, die Bäume und die Vorsorge. Nur eure sechs Stellen, Gegenprobe grün. Rechenzeit mit Fahrzeugen: Ferienpark +7 bis +8 %, sonst −1 bis +6 %, Streuung 5 bis 10 %. Browser-Paket 100,15 MB ohne das Packen der Tiere.
+**Ungeprüft:** der Erkennungstest auf dem HP, bitte vor dem Ausliefern einplanen. `frei_erkunden_test` war hier rot, auch ohne unsere Änderungen, der Vorlauf zeigt mehr.
