@@ -1,14 +1,14 @@
-Zeit: 31.12. 20:31
+Zeit: 01.01. 06:11
 Teil: Zweiter Finger überall (sim-84)
-Ampel: 🟢
+Ampel: 🟡
 Prozent: 100
-Macht gerade: schläft bis 06:00, sim-83 und sim-84 fertig
+Macht gerade: schläft bis 18:00, Fehler gefunden und gemeldet
 Fertig: 31.12. 20:31
 Assistenten: 0
-Wartet auf Besitzer: nichts
+Wartet auf Besitzer: Codewort für eine kleine Korrektur: Erkunden mit «Tablet», mit einem Finger springt die Figur auf der Stelle statt nach vorn (VON.md Nr. 202), eilt nicht
 Problem: keines
 Modell: Opus 5.6
-Danach: nichts, beides kommt in die nächste Sim-Version (VON.md Nr. 201)
+Danach: nach dem Codewort: Korrektur, 20 bis 40 Min. samt Prüfung
 Zusammengefasst: 0
 Freigabe: übernommen, Nr. sim-61, sim-62, sim-63, sim-64, sim-65, sim-66, sim-67, sim-68, sim-69, sim-70, sim-71, sim-72, sim-73, sim-74, sim-75, sim-76, sim-77, sim-78, sim-79, sim-80, sim-81, sim-82, sim-83, sim-84
 Teile: Start (sim-61) | 100 | 29.12. 14:17

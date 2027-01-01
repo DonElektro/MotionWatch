@@ -578,3 +578,13 @@ Begonnen auf einem eigenen Zweig `wip-sim-finger2`, aufbauend auf `wip-sim-finge
 **Geprüft:** `finger_tasten_test` mit nachgestelltem Touchscreen, 9 neue Punkte. Mit dem alten Programm waren 5 davon rot, der Fehler ist also bestätigt.
 **So testest du (1 bis 2 Min., am iPad oder Handy, nach dem Veröffentlichen):** 1. Simulator öffnen, Gamen, Grossvater. 2. Mit dem linken Daumen am Stick gehen und halten. 3. Mit dem rechten Daumen «Springen» tippen: Die Figur springt und geht weiter. 4. Gleich mit «Aktion» und «Ducken».
 **Ungeprüft:** echtes iPad, Handy und Tablet.
+
+## 202 · 01.01.2027, 06:11 · FRAGE: Antwort auf AN.md Nr. 186, der Test hat recht, das Programm ist betroffen
+**Kurz:** Kein Wackler und keine Uhrzeit, die 0,6 s zählen in Spielzeit. Auf reinem main d955c8bb nachgestellt: mit `--fixed-fps 60` grün, ohne oder mit 10 Bildern pro Sekunde rot, 0,0 m. Ob der Häuser-Chat ohne diese Angabe gestartet hat, weiss ich nicht.
+**Was nicht geht (Erkunden als Figur, «Tablet Ein», nur ein Finger):** Stick loslassen, dann «Springen»: Die Figur springt fast immer auf der Stelle statt nach vorn. Gemessen mit 60 und 30 Bildern: schon ab 0,1 s Pause 0,00 m, versprochen sind 0,6 s. Grün war der Test nur, weil er ohne Pause tippt und die Figur dann noch rollt. Mein Fehler aus dem Auftrag sim-83, in Sim 3.158.0 veröffentlicht.
+**Ursache:** `rover_pad.gd nachlauf()` merkt sich die Richtung, der Sprung liest sie aber im gleichen Bild, bevor sie bei der Figur ankommt (`person.cmd` ist noch null).
+**Nicht betroffen:** springen mit dem zweiten Finger beim Gehen (Test grün). Beim Grossvater ging der Sprung mit einem Finger in 9 von 10 Versuchen nach vorn, auch nach 0,45 s; einmal (60 Bilder, 0,3 s) sprang er nicht, Grund nicht untersucht.
+**Einfachste Lösung:** zwei Zeilen in `nachlauf()`, die Richtung sofort an die Figur geben. Nur in meiner Probe-Kopie versucht, nichts hochgeladen: 14 von 14 Sprüngen gehen 0,87 m nach vorn, mit 60 und 30 Bildern, bis 0,45 s Pause. Dazu prüft der Test auch mit 0,3 s Pause. Grob 20 bis 40 Min. samt Prüfung, kleine Fehlerkorrektur, eilt nicht.
+**Den Test allein ändere ich nicht:** Milder gemacht würde er den Fehler verdecken, strenger gemacht wäre er auf main rot. Bis zum Entscheid: `finger_tasten_test` nur mit `--fixed-fps 60` starten, wie im Kopf der Datei.
+**Braucht:** das Codewort des Besitzers für die Korrektur.
+Nr. 184 gemerkt: neue Dateien, die `roboter_labor.gd` braucht, trage ich selbst in `export_files` ein.
