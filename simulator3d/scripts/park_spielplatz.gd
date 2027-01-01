@@ -161,6 +161,7 @@ static func _rutsche(n: Netz, h: float) -> void:
 
 
 static func _sand(n: Netz, b: float) -> void:
+	var f := b / 4.0                                                 # Spielzeug und Haufen rücken bei kleinen Kästen zusammen
 	# Rahmen aus Kantholz mit Sitzbrettern in den Ecken
 	for i in range(4):
 		var bs := Basis(Vector3.UP, PI / 2 * i)
@@ -168,7 +169,7 @@ static func _sand(n: Netz, b: float) -> void:
 		n.leiste(Netz.HOLZ, bs * Vector3(0, 0.225, b / 2), Vector3(b - 0.15 if i % 2 == 0 else b + 0.15, 0.14, 0.14), RUND, bs, 0.02)
 		if n.stufe > 0:
 			for k in range(3):                                      # Eck-Sitz: drei Bretter schräg
-				var l := 0.95 - 0.26 * k
+				var l := (0.95 - 0.26 * k) * minf(1.0, f * 1.3)
 				n.leiste(Netz.HOLZ, bs * (Vector3(b / 2 - 0.28 + 0.09 * k, 0.315, b / 2 - 0.28 + 0.09 * k)), Vector3(l, 0.035, 0.12), BRETT.lightened(0.06 * k), bs * Basis(Vector3.UP, PI / 4))
 	# Sand mit Mulden und einem Haufen
 	var k2 := n.seg(22, 13, 6)
@@ -178,21 +179,22 @@ static func _sand(n: Netz, b: float) -> void:
 		for j in range(k2 + 1):
 			var q := Vector2(-0.5 + float(j) / k2, -0.5 + float(i) / k2) * (b - 0.14)
 			var y := 0.12 + 0.018 * sin(q.x * 5.1 + q.y * 2.3) + 0.014 * sin(q.y * 6.7 - q.x * 3.1)
-			y += 0.20 * exp(-(q - Vector2(-0.75, -0.45)).length_squared() / 0.16) - 0.05 * exp(-(q - Vector2(0.55, 0.65)).length_squared() / 0.10)
+			y += 0.20 * exp(-(q - Vector2(-0.75, -0.45) * f).length_squared() / 0.16) - 0.05 * exp(-(q - Vector2(0.55, 0.65) * f).length_squared() / 0.10)
 			z.append(Vector3(q.x, y, q.y))
 		p.append(z)
 	n.gitter(Netz.PUTZ, p, Netz.normalen(p, Vector3(0, -30, 0)), Color("d8c08a"))
 	# Spielzeug
-	var e2 := Transform3D(Basis(), Vector3(0.5, 0.12, 0.3))
+	var e2 := Transform3D(Basis(), Vector3(0.5 * f, 0.12, 0.3 * f))
+	var m := e2.origin - Vector3(0.5, 0.12, 0.3)
 	n.dreh(Netz.LACK, [[0.0, 0.085], [0.20, 0.115], [0.205, 0.122], [0.215, 0.122], [0.215, 0.122], [0.215, 0.108], [0.215, 0.108], [0.03, 0.08]], n.seg(16, 10, 9), e2, GELB)
 	if n.stufe > 0:
-		n.faecher(Netz.PUTZ, _kreis(Vector3(0.5, 0.29, 0.3), 0.102, 12), Vector3.UP, Color("cdb47c"))
-		n.rohr(Netz.LACK, Netz.kurve([Vector3(0.385, 0.32, 0.3), Vector3(0.40, 0.40, 0.34), Vector3(0.5, 0.45, 0.37), Vector3(0.60, 0.40, 0.34), Vector3(0.615, 0.32, 0.3)], 3), 0.006, Color("f2f2f2"), 5)
-		n.stab(Netz.LACK, Vector3(0.98, 0.16, 0.05), Vector3(0.80, 0.17, -0.12), 0.012, ROT, 6)                       # Schaufel
-		n.leiste(Netz.LACK, Vector3(0.745, 0.165, -0.172), Vector3(0.09, 0.012, 0.12), ROT, Basis(Vector3.UP, atan2(0.18, 0.17)))
-		for g: Array in [[Vector3(-0.28, 0.13, 0.75), BLAU], [Vector3(0.02, 0.13, 1.02), ROT]]:                       # Förmchen
+		n.faecher(Netz.PUTZ, _kreis(m + Vector3(0.5, 0.29, 0.3), 0.102, 12), Vector3.UP, Color("cdb47c"))
+		n.rohr(Netz.LACK, Netz.kurve([m + Vector3(0.385, 0.32, 0.3), m + Vector3(0.40, 0.40, 0.34), m + Vector3(0.5, 0.45, 0.37), m + Vector3(0.60, 0.40, 0.34), m + Vector3(0.615, 0.32, 0.3)], 3), 0.006, Color("f2f2f2"), 5)
+		n.stab(Netz.LACK, m + Vector3(0.80, 0.16, 0.05), m + Vector3(0.62, 0.17, -0.12), 0.012, ROT, 6)                       # Schaufel
+		n.leiste(Netz.LACK, m + Vector3(0.565, 0.165, -0.172), Vector3(0.09, 0.012, 0.12), ROT, Basis(Vector3.UP, atan2(0.18, 0.17)))
+		for g: Array in [[Vector3(-0.28 * f, 0.13, 0.75 * f), BLAU], [Vector3(0.02, 0.13, 1.02 * f), ROT]]:                       # Förmchen
 			n.dreh(Netz.LACK, [[0.0, 0.075], [0.06, 0.05], [0.06, 0.05], [0.065, 0.0]], n.seg(10, 7, 6), Transform3D(Basis(), g[0]), g[1])
-		n.dreh(Netz.PUTZ, [[0.0, 0.115], [0.16, 0.085], [0.16, 0.085], [0.161, 0.0]], n.seg(14, 9, 9), Transform3D(Basis(), Vector3(0.15, 0.12, -0.75)), Color("d2b980"))    # Sandkuchen
+		n.dreh(Netz.PUTZ, [[0.0, 0.115], [0.16, 0.085], [0.16, 0.085], [0.161, 0.0]], n.seg(14, 9, 9), Transform3D(Basis(), Vector3(0.15, 0.12, -0.75 * f)), Color("d2b980"))    # Sandkuchen
 
 
 static func _kreis(m: Vector3, r: float, k: int) -> PackedVector3Array:

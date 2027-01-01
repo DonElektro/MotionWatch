@@ -68,8 +68,8 @@ static func _hecke(n: Netz, l: float, h: float, col: Color, dick: float) -> void
 	if not fein:
 		n.blattbild = true
 		return
-	var schritt: float = [0.0, 0.28, 0.185][n.stufe]
-	var gross: float = [0.0, 0.60, 0.46][n.stufe]
+	var schritt: float = [0.0, 0.24, 0.185][n.stufe]
+	var gross: float = [0.0, 0.54, 0.46][n.stufe]
 	var nx := maxi(1, int(l / schritt))
 	var ny := maxi(1, int(h / schritt))
 	for ix in range(nx):
@@ -269,7 +269,6 @@ static func _laterne(n: Netz, licht: float) -> void:
 		n.stab(Netz.LACK, a * r1 + Vector3(0, g1, 0), b * r1 + Vector3(0, g1, 0), 0.013, EISEN, n.seg(6, 4, 3), -1.0, false)
 		if n.stufe > 0:
 			n.scheibe(a * (r0 - 0.005) + Vector3(0, g0, 0), b * (r0 - 0.005) + Vector3(0, g0, 0), b * (r1 - 0.005) + Vector3(0, g1, 0), a * (r1 - 0.005) + Vector3(0, g1, 0))
-			n.stab(Netz.LACK, a.lerp(b, 0.5) * lerpf(r0, r1, 0.72) + Vector3(0, lerpf(g0, g1, 0.72), 0) + (a - b) * lerpf(r0, r1, 0.72) * 0.5, a.lerp(b, 0.5) * lerpf(r0, r1, 0.72) + Vector3(0, lerpf(g0, g1, 0.72), 0) - (a - b) * lerpf(r0, r1, 0.72) * 0.5, 0.006, EISEN, 4, -1.0, false)
 	n.dreh(Netz.LACK, [[g1 - 0.005, 0.0], [g1 - 0.005, r1 + 0.045], [g1 - 0.005, r1 + 0.045], [g1 + 0.015, r1 + 0.045], [g1 + 0.015, r1 + 0.045], [g1 + 0.13, 0.115]], 4, Transform3D(), EISEN, PI / 4)
 	n.dreh(Netz.LACK, [[g1 + 0.13, 0.115], [g1 + 0.13, 0.085], [g1 + 0.17, 0.085], [g1 + 0.175, 0.105], [g1 + 0.19, 0.09], [g1 + 0.215, 0.045], [g1 + 0.235, 0.014], [g1 + 0.25, 0.020], [g1 + 0.265, 0.020], [g1 + 0.29, 0.0]] if n.stufe > 0 else [[g1 + 0.13, 0.10], [g1 + 0.18, 0.09], [g1 + 0.28, 0.0]], maxi(k, 9) if n.stufe > 0 else 5, Transform3D(), EISEN)
 
