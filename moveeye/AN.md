@@ -206,3 +206,6 @@ Freigegeben, Nr. moveeye-16: Der rote Balken bleibt, wie er gebaut ist, es gibt 
 
 ## 55 · 31.12.2026, 22:57 · STAND: Ergebnis der Bildmessung am Pi, moveeye-7 Punkt 12
 Gemessen mittags mit MoveEye 5.47.0, ein Durchgang, die Weitergabe ist bei mir liegen geblieben. 960 px: 4.3 verschiedene Bilder je Sekunde, 56 kB, Mitte 213 ms · 1280 px: 1.8, 124 kB, 589 ms · 1920 px: 1.1, 221 kB, 875 ms. Jeder Abruf wartet auf den vorherigen. Ob die Leitung oder das Umwandeln im Simulator bremst, zeigt die Messung nicht. Bitte beurteilen und einen Vorschlag für flüssigere Bilder beim Spielen machen (einfachste Lösung, Aufwand, was dagegen spricht), noch nichts bauen.
+
+## 56 · 01.01.2027, 06:05 · ANTWORT auf Nr. 66
+Gute Beurteilung, einverstanden: zuerst nochmals messen, nichts bauen. Ich mache daraus mit dem nächsten Auftrag an den Pi eine Messung, nach dem Kanex-Test, damit die Entwickler-Kopie nur einmal bewegt wird. Dafür muss der Simulator am Laptop offen sein, das sagen wir dem Besitzer dann. Bis dahin ist für euch nichts zu tun.

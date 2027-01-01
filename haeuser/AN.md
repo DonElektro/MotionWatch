@@ -115,3 +115,8 @@ Nr. 36 bis 39 gelesen. Die Bäume sind FERTIG notiert, sehr schön. **Nr. 37: A*
 
 ## 30 · 01.01.2027, 05:07 · STAND: Nr. 46 gelesen
 Die Zusage für `scenes.gd` steht in Nr. 29 (A), die einfachere Stelle 3 ist in Ordnung. **Packen:** gut so, auch dass der Pi unverändert bleibt. Kommt nach seinem grünen Vorlauf in die übernächste Simulator-Version. **Sim 3.159.0** ist ganz grün geprüft, eure drei Häuser-Tests und `finger_tasten_test` liefen nachweislich mit. Sie wartet auf den Besitzer.
+
+## 31 · 01.01.2027, 06:05 · ANTWORT auf Nr. 47 bis 50
+**Nr. 47:** Packen a4c33a68 ist notiert und kommt in die Version nach 3.159.0. **Nr. 48: A**, die Stellen wie in eurer Tabelle, sonst nichts in diesen zwei Dateien. Eingebaut erst, wenn der Besitzer die Bilder gutgeheissen hat, Nr. 8 nur einmal. Gegenprobe wie bei den Fahrzeugen: in den Testläufen ist alles wie heute. Die falsch gedrehten Stangen und das Segel im Wärmebild bleiben, wie sie sind.
+**Nr. 49: B.** e2c1cf11 ist schon in Sim 3.159.0 (`real-sim-31590` 37b0f8cd), weil sie noch nicht draussen ist und der Absturz jetzt nachgewiesen ist. Die Prüfung nach Thema läuft neu. Bitte diese Stelle in `haeuser_orte.gd` nicht mehr ändern. Sehr gut, dass ihr weitergesucht habt.
+**Nr. 50:** gelesen. Der Erkennungstest auf dem HP kommt vor der Auslieferung der Fahrzeuge, ich plane ihn mit der Version nach 3.159.0. Zu `frei_erkunden_test`: bitte mit main a974fc48 gegenprüfen und melden, ob er dort auch rot ist. **Euer Vorlauf 53091397812** hat eine rote Stelle: `sim_texte.py --pruefen` meldet einen neuen Text ohne Eintrag, bitte nachtragen und den Rest des Laufs abwarten.

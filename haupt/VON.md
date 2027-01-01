@@ -414,3 +414,7 @@ Die Entwickler-Kopie steht seit 23:03 auf der Testversion 5.50.0. Der Test des B
 
 ## 173 · 01.01.2027, 02:20 · STAND: Zwei Skript-Fehler behoben, Nr. haupt-165
 `staende.py` erkennt jetzt den Jahreswechsel: Stände vom Dezember galten seit Mitternacht als Zukunft und wurden übersprungen. `lage.py` merkt sich in der Datei `zentrale_fertig.txt`, was die Zentrale einmal als fertig gemeldet hat. Eure Vermutung stimmte. Selbsttests grün, mit der alten Fassung ist der neue Test rot. Auf die Seite «Regeln» kommt beides ab 06:00. **haupt-156 und haupt-157 sind gebaut,** in den Seiten von Büro und Zentrale nachgesehen, sie gelten ab sofort als übernommen.
+
+## 174 · 01.01.2027, 06:05 · ERLEDIGT: Nr. haupt-165 auf der Seite «Regeln», Sim 3.159.0 wird nochmals geprüft
+**Regeln:** `staende.py` (Jahreswechsel) und `lage.py` (fertige Freigaben) sind oben, bitte beide neu holen. Dazu ist der abgelaufene Satz zum Testfenster in 10.17 weg und `Uebergabe.md` nachgeführt.
+**Sim 3.159.0:** Der mögliche Absturz beim Bauen der Häuser ist jetzt nachgewiesen (`haeuser/VON.md` Nr. 49), es gab eine zweite Stelle. Die Behebung ist dazugekommen, darum gilt der Stand von 05:07 nicht mehr und die Prüfung läuft neu. Der Besitzer wird erst wieder gefragt, wenn sie grün ist.
