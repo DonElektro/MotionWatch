@@ -679,20 +679,20 @@ def schaf_zusatz(t):
     P = t.P
     N = tm.normalen(P, t.I)
     N = nachbar_mittel(t, P, N, 10)
-    lock = (1 - zellen(P, 5.0)) * 0.075 + (1 - zellen(P, 8.5, 3.0)) * 0.04
+    lock = (1 - zellen(P, 5.0)) * 0.10 + (1 - zellen(P, 8.5, 3.0)) * 0.04
     dick = 0.23 - 0.16 * schopf - 0.03 * ob
     t.P = P + N * (t.wolle * (dick + lock))[:, None]
     gewichte_glaetten(t, t.wolle, 14)
-    t.locke = lock / 0.115
+    t.locke = lock / 0.14
     glaetten(t, t.wolle, 2, 0.4)
 
 
 def schaf_farbe(t, g, P):
     """weisses Alpenschaf: Wolle cremeweiss, in den Furchen dunkler; Gesicht und Beine hell, Nase rosa-grau"""
     nz = noise3(P, 2.0)
-    col = np.tile([0.62, 0.55, 0.45], (len(P), 1))
+    col = np.tile([0.70, 0.64, 0.54], (len(P), 1))
     w = t.wolle
-    wolle = np.array([0.66, 0.59, 0.47]) * (0.72 + 0.40 * t.locke[:, None]) * (0.92 + 0.16 * nz[:, None])
+    wolle = np.array([0.80, 0.74, 0.63]) * (0.72 + 0.40 * t.locke[:, None]) * (0.92 + 0.16 * nz[:, None])
     wolle *= (0.80 + 0.20 * sst(1.2, 1.9, P[:, 1]))[:, None]
     col = col * (1 - w[:, None]) + wolle * w[:, None]
     return _huftier_rest(t, g, P, col, nase=[0.16, 0.10, 0.09], huf=[0.07, 0.055, 0.045], ohr=[0.60, 0.42, 0.36])
