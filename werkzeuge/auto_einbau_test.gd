@@ -135,10 +135,10 @@ func _parkiert() -> void:
 	main.schnee.dinge = d
 	d.stellen(1.0, Vector3(0, 2, 0))
 	v.stand()
-	ok("Schnee liegt auf dem Blech, nicht auf den Scheiben", e["blech"].material_overlay != null and e["glas"].material_overlay == null)
+	ok("Schnee liegt auf dem Blech, nicht auf den Scheiben", e["schnee"].visible and e["schnee"].mesh != null and e["schnee"].layers & 1 == 0 and e["blech"].material_overlay == null and e["glas"].material_overlay == null)
 	d.weg()
 	v.stand()
-	ok("Schnee weg", e["blech"].material_overlay == null)
+	ok("Schnee weg", not e["schnee"].visible)
 	main.schnee.dinge = davor
 	d.queue_free()
 

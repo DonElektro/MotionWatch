@@ -78,7 +78,7 @@ static func auto(stufe := 2, lack := Netz.LACK, einzeln := false, kombi := false
 		k.fleck("haupt", "matt", a, b, [0.385, 0.515, 0.385, 0.515], 0.006, schwarz, {"na": 4, "nb": 1})
 		var a2 := 0.0 if v else k.s_x(0.255, false)
 		var b2 := k.s_x(0.255, true) if v else ende
-		k.fleck("haupt", "matt", a2, b2, [0.395, 0.505, 0.395, 0.505], 0.016, Color(0.9, 0.9, 0.88), {"na": 4, "nb": 1})
+		k.fleck("haupt", "matt", a2, b2, [0.395, 0.505, 0.395, 0.505], 0.016 if stufe > 0 else 0.008, Color(0.9, 0.9, 0.88), {"na": 4, "nb": 1})
 	_fugen(k, kombi)
 	_anbauten(k, 1.55 if kombi else 0.92)
 	if stufe > 0:

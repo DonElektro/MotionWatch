@@ -144,7 +144,7 @@ func kiste(st: String, mitte: Vector3, g: Vector3, col: Color, b := Basis()) -> 
 
 func polster(st: String, mitte: Vector3, g: Vector3, r: float, col: Color, b := Basis(), bauch := 0.0) -> void:
 	"""ein Quader mit runden Kanten (Radius r); bauch = so weit wölben sich die grossen Flächen"""
-	if stufe == 0 or (stufe == 1 and minf(g.x, minf(g.y, g.z)) < 0.055):      # mittel: dünne Teile ohne runde Kanten
+	if stufe == 0 or (stufe == 1 and minf(g.x, minf(g.y, g.z)) < 0.115 and r < 0.04):      # mittel: dünne Teile ohne runde Kanten
 		kiste(st, mitte, g, col, b)
 		return
 	var h := g * 0.5
@@ -394,6 +394,32 @@ func daten() -> Array:
 		st.optimize_indices_for_cache()
 		out[g] = st.commit_to_arrays()
 	return out
+
+
+static func schnee_daten(d: Array) -> Array:
+	"""nur die Flächen des Blechs, auf denen Schnee liegen kann (zeigen nach oben, nicht im Innenraum). Darf im Faden laufen"""
+	if d[0] == null:
+		return [null, null]
+	var v: PackedVector3Array = d[0][Mesh.ARRAY_VERTEX]
+	var n: PackedVector3Array = d[0][Mesh.ARRAY_NORMAL]
+	var w: PackedVector2Array = d[0][Mesh.ARRAY_TEX_UV2]
+	var ix: PackedInt32Array = d[0][Mesh.ARRAY_INDEX]
+	var neu := PackedInt32Array()
+	for i in range(0, ix.size(), 3):
+		var a := ix[i]
+		var b := ix[i + 1]
+		var c := ix[i + 2]
+		if w[a].x < 1.5 and maxf(n[a].y, maxf(n[b].y, n[c].y)) > 0.22:
+			neu.append_array([a, b, c])
+	if neu.is_empty():
+		return [null, null]
+	var st := SurfaceTool.new()                                   # nur die gebrauchten Ecken behalten
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in neu:
+		st.set_normal(n[i])
+		st.add_vertex(v[i])
+	st.index()
+	return [st.commit_to_arrays(), null]
 
 
 static func aus_daten(d: Array, farbe := Color(0.6, 0.1, 0.1), welche := [0, 1]) -> ArrayMesh:

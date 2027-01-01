@@ -135,6 +135,8 @@ static func _daten(form: String, stufe: int) -> Dictionary:
 	var t := rechne(form, stufe)
 	for k: String in t:
 		out[k] = t[k].daten()
+	if not form.begins_with("f_"):                                # parkiert: dazu die Schneeschicht
+		out["schnee"] = Netz.schnee_daten(out["haupt"])
 	return out
 
 

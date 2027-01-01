@@ -75,6 +75,7 @@ func _run() -> void:
 	elif n > 0:
 		await _messen(welt, n)
 	else:
+		await _bauen(welt, true)                               # einmal vorweg: Wolken, Schnee und Schattierer sind dann für beide gleich weit
 		for neu: bool in [true, false]:
 			if await _bauen(welt, neu):
 				(await _bild()).save_png("%s_%s.png" % [_arg("--aus", "/tmp/aw"), "neu" if neu else "alt"])
@@ -111,6 +112,11 @@ func _bauen(welt: String, neu: bool) -> bool:
 	if _hat("--fahrt"):
 		_fahrt()
 	await wait(4.0)
+	if int(_arg("--monat", "7")) in [12, 1, 2]:
+		for i in range(150):
+			if main.schnee._da and main.schnee.dinge != null and main.schnee.dinge.fertig():
+				break
+			await wait(0.1)
 	main.view_cam.global_transform = cam.global_transform
 	for v in main.scene_parent.find_children("fahrzeuge_neu", "", true, false):
 		v.stand(true)
@@ -203,6 +209,7 @@ func _messen(welt: String, n: int) -> void:
 	"""neu, alt, alt, neu …: je Runde frisch gebaut, die Welt steht still, gezeichnet wird nur diese Ansicht"""
 	var alle := {true: [], false: []}
 	var rufe := {}
+	await _bauen(welt, true)                                   # einmal vorweg, zählt nicht
 	var folge := [true, false, false, true, true, false, false, true]
 	for r in range(int(_arg("--runden", "4"))):
 		var neu: bool = folge[r % 8]
@@ -228,8 +235,8 @@ func _messen(welt: String, n: int) -> void:
 		paused = false
 	for k in alle:
 		alle[k].sort()
-	var mn: float = alle[true][alle[true].size() / 2]
-	var ma: float = alle[false][alle[false].size() / 2]
+	var mn: float = (alle[true][(alle[true].size() - 1) / 2] + alle[true][alle[true].size() / 2]) / 2.0
+	var ma: float = (alle[false][(alle[false].size() - 1) / 2] + alle[false][alle[false].size() / 2]) / 2.0
 	print("AUTOWELT MESSEN %s %s %s: neu %.1f alt %.1f ms (Mitte %+.1f %%, ruhigster Block %+.1f %%), Streuung neu %.0f bis %.0f, alt %.0f bis %.0f, Aufrufe / Dreiecke neu %s alt %s" % [welt,
 			"Winter" if int(_arg("--monat", "7")) in [12, 1, 2] else "Sommer", "leicht" if _hat("--lite") else "normal", mn, ma, (mn / ma - 1.0) * 100.0, (alle[true][0] / alle[false][0] - 1.0) * 100.0,
 			alle[true][0], alle[true][-1], alle[false][0], alle[false][-1], rufe[true], rufe[false]])

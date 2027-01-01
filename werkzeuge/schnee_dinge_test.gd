@@ -67,13 +67,16 @@ func _neues_auto(neues: Node3D) -> void:
 	v.stand(true)
 	var blech: MeshInstance3D = neues.get_node("blech")
 	var glas: MeshInstance3D = neues.get_node("glas")
-	ok("neues Auto trägt Schnee (gleicher Schattierer)", blech.is_visible_in_tree() and blech.material_overlay is ShaderMaterial
-			and (blech.material_overlay as ShaderMaterial).shader == load("res://shaders/schnee_ding.gdshader") and not dinge.an.has(blech.get_instance_id()))
+	var decke: MeshInstance3D = neues.get_node("schnee")
+	ok("neues Auto trägt Schnee (gleicher Schattierer, %d Dreiecke)" % (decke.mesh.get_faces().size() / 3), blech.is_visible_in_tree() and decke.is_visible_in_tree()
+			and decke.mesh.get_faces().size() > 300 and (decke.material_override as ShaderMaterial).shader == load("res://shaders/schnee_ding.gdshader")
+			and decke.mesh.get_aabb().end.y > 1.3 and not dinge.an.has(blech.get_instance_id()))
+	ok("neues Auto: Schnee nur auf den Ebenen des Fensters, ohne Schatten", decke.layers == 1152 and decke.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 	ok("neues Auto: keiner auf den Scheiben, keiner im Innenraum", glas.mesh != null and glas.material_overlay == null
-			and int((blech.material_overlay as ShaderMaterial).get_shader_parameter("raeume")) == 1)
+			and int((decke.material_override as ShaderMaterial).get_shader_parameter("raeume")) == 1)
 	dinge._soll = false
 	v.stand(true)
-	ok("neues Auto: geht wieder weg", blech.material_overlay == null)
+	ok("neues Auto: geht wieder weg", not decke.visible)
 	dinge._soll = true
 	main.schnee.dinge = vorher
 

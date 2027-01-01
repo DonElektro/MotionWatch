@@ -236,11 +236,14 @@ func _dazu(eltern: Node3D, xf: Transform3D, form: String, farbe: Color) -> Dicti
 	h.transform = xf
 	eltern.add_child(h, true)
 	var d = Lager.hole(form, 0, form.begins_with("b_"))            # bei static_car stehen sonst noch kurz die Kisten da
-	var e := {"node": h, "form": form, "farbe": farbe, "stufe": -1, "alte": [], "bib": null, "blech": _teil(h, "blech"), "glas": _teil(h, "glas"), "schatten": _teil(h, "schatten"),
+	var e := {"node": h, "form": form, "farbe": farbe, "stufe": -1, "alte": [], "bib": null, "blech": _teil(h, "blech"), "glas": _teil(h, "glas"), "schatten": _teil(h, "schatten"), "schnee": _teil(h, "schnee"),
 			"licht": _teil(h, "licht") if d != null and d.has("licht") else null}
 	for k: String in ["blech", "glas"]:                            # den Schatten wirft immer die leichte Fassung
 		e[k].cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	e["schatten"].cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	e["schnee"].cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	e["schnee"].layers = int(m.HELPER_LAYER) | int(m.FOTO_LAYER)   # wie die Hauben: nur im Fenster, nie für MoveEye
+	e["schnee"].visible = false
 	wagen.append(e)
 	_stellen(e, 0)
 	return e
@@ -268,6 +271,7 @@ func _stellen(e: Dictionary, s: int) -> void:
 	b.mesh = d["haupt"]
 	b.set_surface_override_material(0, Netz.material(e["farbe"], false))
 	(e["glas"] as MeshInstance3D).mesh = d.get("glas")
+	(e["schnee"] as MeshInstance3D).mesh = d.get("schnee")
 	(e["schatten"] as MeshInstance3D).mesh = Lager.hole(e["form"], 0)["haupt"]
 	if e["licht"] != null:
 		(e["licht"] as MeshInstance3D).mesh = d.get("licht")
@@ -379,17 +383,18 @@ func _wetter() -> void:
 	for e: Dictionary in wagen:
 		if not is_instance_valid(e["node"]):
 			continue
-		var b: MeshInstance3D = e["blech"]
+		var b: MeshInstance3D = e["schnee"]
 		var d: float = (e["node"] as Node3D).global_position.distance_to(dinge._mitte) if da else INF
 		if d < weit:
-			if b.material_overlay == null:
-				b.material_overlay = _schnee(e)
-		elif b.material_overlay != null:
-			b.material_overlay = null
+			if not b.visible:
+				b.material_override = _schnee(e)
+				b.visible = true
+		elif b.visible:
+			b.visible = false
 
 
 func _schnee(e: Dictionary) -> ShaderMaterial:
-	if not e.has("schnee"):
+	if not e.has("decke"):
 		var s := ShaderMaterial.new()
 		s.shader = load("res://shaders/schnee_ding.gdshader")
 		s.set_shader_parameter("noise_tex", m.noise_tex)
@@ -402,8 +407,8 @@ func _schnee(e: Dictionary) -> ShaderMaterial:
 		s.set_shader_parameter("raum_inv", [Projection((e["node"] as Node3D).global_transform.affine_inverse()), null_, null_, null_, null_, null_])
 		s.set_shader_parameter("raum_min", PackedVector3Array([r[0]]))
 		s.set_shader_parameter("raum_max", PackedVector3Array([r[1]]))
-		e["schnee"] = s
-	return e["schnee"]
+		e["decke"] = s
+	return e["decke"]
 
 
 func _exit_tree() -> void:
