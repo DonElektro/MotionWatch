@@ -12,6 +12,7 @@ const Quality = preload("res://scripts/quality.gd")
 const Flora = preload("res://scripts/flora.gd")
 const Netz = preload("res://scripts/haeuser_netz.gd")
 const Schoen = preload("res://scripts/camping_schoen.gd")
+const Sperre = preload("res://scripts/faden_sperre.gd")          # nie zwei Fäden über denselben festen Listen
 const MODULE := ["haeuser_aussen", "haeuser_dorf", "haeuser_berg", "haeuser_gast"]
 const BEGEHBAR := ["reception", "shop", "restaurant"]          # Tür, Wände, Leute, Licht: haeuser_begehbar.gd
 const TAFEL := {"reception": 3.3, "restaurant": 4.2}             # m: so breit darf die Schrift auf dem Schild sein
@@ -100,6 +101,7 @@ static func huette(sc, h: Node3D, col: Color) -> void:
 	n.get_parent().remove_child(n)
 	h.add_child(n)
 	Schoen.alt_weg(sc.m.door_node)
+	Sperre.haupt("haus")
 	var blatt = Netz.new(0 if leicht(sc.m) else 2, saat_fuer(h.position))
 	modul("hut").brettertor(blatt, Transform3D(Basis(), Vector3(0, 0, -0.025)), 0.4, 0.0, 0.8, 1.9, col.darkened(0.2), {"rahmen": null, "kreuz": "Z"})
 	var mi := MeshInstance3D.new()
@@ -135,23 +137,27 @@ func _name(e: Dictionary, stufe: int) -> String:
 	return "%s|%d|%s" % [e["key"], stufe, winter]
 
 
-static func _rechnen(art: String, q: Dictionary, stufe: int, weiss: bool):
+static func _rechnen(art: String, q: Dictionary, stufe: int, weiss: bool, werk = null):
 	var q2 := q.duplicate()
 	if weiss:
 		q2["schnee"] = 0.16
-	return modul(art).baue(art, q2, stufe)
+	return (werk if werk != null else modul(art)).baue(art, q2, stufe)
 
 
 func _sofort(e: Dictionary, stufe: int) -> ArrayMesh:
 	var k := _name(e, stufe)
 	if not netze.has(k):
-		netze[k] = _rechnen(e["art"], e["q"], stufe, winter).netz()
+		Sperre.haupt("haus")                                    # rechnet der Faden noch ein Haus, erst fertig werden lassen (um 0.1 s)
+		if _bau.get("k", "") == k and _bau.get("n") != null:    # es war gerade dieses
+			netze[k] = _bau["n"].netz()
+		else:
+			netze[k] = _rechnen(e["art"], e["q"], stufe, winter).netz()
 	return netze[k]
 
 
 func _exit_tree() -> void:
 	if _faden >= 0:
-		WorkerThreadPool.wait_for_task_completion(_faden)
+		Sperre.warten(_faden)
 		_faden = -1
 
 
@@ -184,9 +190,8 @@ func soll(e: Dictionary, a: Array) -> int:
 func _process(dt: float) -> void:
 	_wetter(dt)
 	if _faden >= 0:
-		if not WorkerThreadPool.is_task_completed(_faden):
+		if not Sperre.fertig(_faden):
 			return
-		WorkerThreadPool.wait_for_task_completion(_faden)
 		_faden = -1
 		if _bau.get("n") != null:
 			netze[_bau["k"]] = _bau["n"].netz()
@@ -212,6 +217,9 @@ func stand(sofort := false) -> void:
 		gebraucht[k] = true
 		if not netze.has(k):
 			if sofort or s == 0:
+				if not sofort and (e["mi"] as MeshInstance3D).mesh != null and Sperre.baut("haus"):
+					gebraucht[_name(e, int(e["stufe"]))] = true     # nicht auf den Faden warten: das Bild von eben bleibt noch kurz
+					continue
 				_sofort(e, s)
 			else:
 				var d: float = (e["node"] as Node3D).global_position.distance_to(a[-1])
@@ -219,6 +227,9 @@ func stand(sofort := false) -> void:
 					nd = d
 					naechst = {"k": k, "art": e["art"], "q": e["q"], "s": s, "w": winter}
 				k = _name(e, 0)                                 # bis dahin die ferne Fassung oder die, die schon steht
+				if not netze.has(k) and (e["mi"] as MeshInstance3D).mesh != null and Sperre.baut("haus"):
+					gebraucht[_name(e, int(e["stufe"]))] = true
+					continue
 				if not netze.has(k):
 					_sofort(e, 0)
 				if (e["mi"] as MeshInstance3D).mesh != null and e.get("w", winter) == winter:
@@ -233,12 +244,15 @@ func stand(sofort := false) -> void:
 		if not gebraucht.has(k):
 			netze.erase(k)
 	if not naechst.is_empty() and _faden < 0:
+		naechst["werk"] = modul(naechst["art"])                 # hier nachsehen, nicht im Faden (modul() geht durch feste Listen)
 		_bau = naechst
-		_faden = WorkerThreadPool.add_task(_im_faden)
+		_faden = Sperre.los("haus", _im_faden)
+		if _faden < 0:                                          # gerade rechnet jemand anders: beim nächsten Takt wieder
+			_bau = {}
 
 
 func _im_faden() -> void:
-	_bau["n"] = _rechnen(_bau["art"], _bau["q"], _bau["s"], _bau["w"])
+	_bau["n"] = _rechnen(_bau["art"], _bau["q"], _bau["s"], _bau["w"], _bau["werk"])
 
 
 func _wetter(_dt: float) -> void:

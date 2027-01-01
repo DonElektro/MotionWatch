@@ -1,8 +1,21 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 31.12.2026 · Version **3.157.0** · MoveEye **5.47.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 31.12.2026 · Version **3.159.0** · MoveEye **5.47.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
+
+## NEU 3.159.0 (real-sim-31590, 01.01.2027; Nr. haeuser-3, haeuser-8): Bäume statt Kugeln, Vorsorge beim Bauen der Häuser
+- Ferienpark, Bergdorf, Hofladen, Pfadilager, Festival: Tannen, Laub- und Obstbäume, Herbst bunt, Winter kahl. Einbau nur `bib_objekte.gd` (vier Stellen). Die Kugeln bleiben im Wärmebild, als Schatten, in Testläufen und auf dem Pi, `MW_PARKBAEUME=alt` zeigt sie.
+- Rechenzeit (Software-Grafik): meist -8 bis +4 %, mitten im Wald des Ferienparks normal +27 % (Besitzer: so lassen). **Offen:** echte Geräte.
+- `faden_sperre.gd`: Häuser im Hintergrund baut nur noch ein Faden auf einmal (Vorsorge gegen einen möglichen Absturz, Nachweis mit `faden_absturz.gd`).
+
+## NEU 3.158.0 (real-sim-31580, 31.12.2026; Nr. sim-83, sim-84, haeuser-9): Finger-Tasten mit dem Schalter «Tablet», zweiter Finger, Schnee
+- **Eine Frage für alle:** `UI.finger()` (`ui_style.gd`) = Touchscreen, den Godot kennt, oder Schalter «Tablet» und zuletzt kein Controller / keine SpaceMouse (`UI.pad_vorn`, gesetzt in `tablet.gd _wer_lenkt`, ein Tipp nimmt es zurück). Nie mehr direkt `DisplayServer.is_touchscreen_available()` fragen (nur `fenster.gd` und `web_demo.gd` tun es noch, mit Absicht).
+- `finger_tasten.gd`: Stick und runde Knöpfe für Spiele, die keine hatten: Maggie (`maggie_story.gd`), Schleicher / Wächter (`localplay.gd`), Roboter-Labor (`roboter_labor.gd _finger_tick`). `Zug` nimmt Finger oder linke Maus, je nachdem, was zuerst kommt.
+- Grossvater, Erkunden, Hospiz: die vorhandenen Tasten. Neu dort: Wischen mit der Maus (`kit_hud.gd _swipe_input`, `explore.gd finger_umsehen`), zweiter Finger auf Knopf und grünem Stick.
+- **Umweg, falls das Tablet nur einen Finger meldet:** Stick loslassen und innert 0,6 s «Springen» = der Sprung geht nach vorn (`_nachlauf`, `nachlauf`).
+- **Zweiter Finger überall (Nr. sim-84, wip-sim-finger2):** Beim Grossvater drückt ein zweiter Finger die runden Knöpfe auch auf iPad und Handy (`kit_hud.gd _zweiter`, fragt `UI.finger()` statt `UI.tablet`). Kurze Tipps zählen genau einmal. **Offen:** echtes iPad und Handy.
+- Aus = nichts davon. Test: `finger_tasten_test` (`FINGER_NUR=…`, Bilder `FINGER_BILD=<ordner>`). **Offen:** echtes Tablet.
 
 ## NEU 3.157.0 (real-sim-31570, 31.12.2026; Nr. sim-74): Maschinen und Geräte
 - `maschinen.gd`: 16 selbst gebaute Geräte (Balkenmäher, Heureihe, Transporter, Bandrechen, Milchkannen, Weidezaun-Gerät, Spaltbock, Motorsäge, Rückewagen, Leiterwagen, Auffahrkeile,

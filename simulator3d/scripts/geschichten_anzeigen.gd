@@ -21,7 +21,7 @@ static func zeigt(main, was: String, lage := {}) -> bool:
 
 static func finger(main) -> bool:
 	"""spielt man mit dem Finger (Touchscreen, Handy-Grösse)? Dann bleiben die Knöpfe zum Spielen"""
-	if DisplayServer.is_touchscreen_available() or "--touch" in OS.get_cmdline_user_args():
+	if preload("res://scripts/ui_style.gd").finger() or "--touch" in OS.get_cmdline_user_args():
 		return true
 	var ha = main.get("handy")
 	var ex = main.get("explore")

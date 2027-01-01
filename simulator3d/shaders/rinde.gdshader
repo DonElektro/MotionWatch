@@ -8,6 +8,7 @@ shader_type spatial;
 
 #include "res://shaders/pflanzen_wind.gdshaderinc"
 #include "res://shaders/baum_wind.gdshaderinc"
+#include "res://shaders/schnee_teile.gdshaderinc"
 
 uniform sampler2D noise_tex;
 uniform float wind = 0.0;
@@ -141,6 +142,8 @@ void fragment() {
 	float det = dot(sx, r1);
 	vec3 grad = sign(det) * (hx * r1 + hy * r2);
 	NORMAL = normalize(abs(det) * NORMAL - grad * (0.25 + 0.35 * fine) * bump);
+	float ast = schnee_deckung(CAMERA_VISIBLE_LAYERS) * smoothstep(0.35, 0.6, (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y + (n1 - 0.5) * 0.5);   // snow on top of the branches
+	col = mix(col, vec3(0.84, 0.87, 0.93) * (0.85 + 0.15 * n2), ast * 0.95);
 	col *= 1.0 - cloud_amt * smoothstep(0.52, 0.68, texture(noise_tex, (wpos.xz + cloud_off) * 0.0035).r);
 	if (bake_normal > 0.5) {
 		ALBEDO = vec3(0.0);

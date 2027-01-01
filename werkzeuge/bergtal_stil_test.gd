@@ -135,8 +135,8 @@ func _jahr(j: String) -> void:
 	pruef(fk.environment == u and (int(fk.cull_mask) & 1024) != 0 and (int(fk.cull_mask) & 128) == 0, j + ": Foto mit Licht und Pflanzen des Fensters, ohne Hilfsmarken")
 	fk.free()
 	ex.free()
-	var fremd: Array = m.find_children("*", "GeometryInstance3D", true, false).filter(func(n): return (int(n.layers) & 1024) != 0 and n.get_parent().get_script() != preload("res://scripts/bergtal_stil_flora.gd") and n != m.natur._dunst and n != m.himmel.flaeche and n != m.himmel.glut)
-	pruef(fremd.is_empty(), "%s: nur Pflanzen, Dunst und Himmel des Fensters auf der Foto-Ebene (%s)" % [j, fremd.map(func(n): return str(n.get_path()))])   # (flora of the season before may still be on its way out)
+	var fremd: Array = m.find_children("*", "GeometryInstance3D", true, false).filter(func(n): return (int(n.layers) & 1024) != 0 and n.get_parent().get_script() != preload("res://scripts/bergtal_stil_flora.gd") and n != m.natur._dunst and n != m.himmel.flaeche and n != m.himmel.glut and not n.get_parent() in [m.schnee._aussen, m.schnee._innen])
+	pruef(fremd.is_empty(), "%s: nur Pflanzen, Dunst, Himmel und Schnee des Fensters auf der Foto-Ebene (%s)" % [j, fremd.map(func(n): return str(n.get_path()))])   # (flora of the season before may still be on its way out)
 	pruef(_nah_stand() == nah0, j + ": Büschel, Blumen und Steine von boden_nah gleich")
 	if j == "winter":
 		pruef(is_equal_approx(u.ambient_light_energy, m.env.ambient_light_energy) and u.tonemap_exposure <= m.env.tonemap_exposure and _satt() == 0.0,

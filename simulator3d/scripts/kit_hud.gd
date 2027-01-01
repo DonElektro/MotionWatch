@@ -90,6 +90,7 @@ var _stick_c := Vector2.ZERO
 var look_d := Vector2.ZERO
 var _swipe_idx := -2
 var _swipe_last := Vector2.ZERO
+var _zug := preload("res://scripts/finger_tasten.gd").Zug.new()
 var tap_akt := false
 var tap_sprung := false
 var halt_sprung := false
@@ -199,7 +200,7 @@ func _ready() -> void:
 	_btn_akt = _rund(T.t("Aktion"), Color(0.95, 0.7, 0.3))
 	_btn_akt.button_down.connect(func(): tap_akt = true)
 	_btn_sprung = _rund(T.t("Springen/\nGreifen"), Color(0.4, 0.75, 1.0))
-	_btn_sprung.button_down.connect(func(): tap_sprung = true; halt_sprung = true)
+	_btn_sprung.button_down.connect(func(): tap_sprung = true; halt_sprung = true; _nachlauf())
 	_btn_sprung.button_up.connect(func(): halt_sprung = false)
 	_btn_haltung = _rund(T.t("Ducken"), Color(0.6, 0.85, 0.55))         # like «Frei erkunden»: stand → crouch → crawl
 	_btn_haltung.button_down.connect(func(): tap_haltung = true)
@@ -254,8 +255,39 @@ func _rund(text: String, col: Color) -> Button:
 	b.add_theme_color_override("font_color", Color.WHITE)
 	b.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 	b.add_theme_constant_override("outline_size", 4)
+	b.gui_input.connect(_zweiter.bind(b))
+	b.button_down.connect(func():
+		if not b.has_meta("zweit"):
+			b.set_meta("maus_bild", Engine.get_process_frames()))
 	root.add_child(b)
 	return b
+
+
+func _zweiter(ev: InputEvent, b: Button) -> void:
+	"""Godot drückt einen Knopf nur mit dem ersten Finger (als Maus). Ein zweiter, während der erste geht, drückt ihn hier: mit dem Schalter
+	«Tablet» (Nr. sim-83) und auf jedem Touchscreen, also auch iPad und Handy (Nr. sim-84)"""
+	if not ev is InputEventScreenTouch:
+		return
+	if ev.pressed:
+		if UI.finger():
+			b.set_meta("tipp", ev.index)
+			_zweit_ab.call_deferred(b, ev.index)
+		return
+	if int(b.get_meta("tipp", -1)) == ev.index:
+		b.remove_meta("tipp")
+	if int(b.get_meta("zweit", -1)) == ev.index:
+		b.remove_meta("zweit")
+		b.button_up.emit()
+
+
+func _zweit_ab(b: Button, idx: int) -> void:
+	if b.is_pressed() or _stick_idx == -2 or _stick_idx == idx or int(b.get_meta("maus_bild", -1)) == Engine.get_process_frames():
+		return                                               # (maus_bild: Godot hat ihn in diesem Bild schon selbst gedrückt)
+	b.set_meta("zweit", idx)
+	b.button_down.emit()
+	if int(b.get_meta("tipp", -1)) != idx:                   # ganz kurz getippt: der Finger ist schon wieder weg
+		b.remove_meta("zweit")
+		b.button_up.emit()
 
 
 func _bau_menu() -> void:
@@ -437,6 +469,10 @@ func _layout() -> void:
 	_btn_akt.size = Vector2(b2, b2)
 	_btn_akt.position = _btn_sprung.position + Vector2(-b2 - pad * 0.8, b1 - b2 - r * 0.55)
 	var b3 := r * 0.8
+	if UI.tablet:                                         # ganze Punkte: sonst eine helle Naht mitten durch den Knopf
+		b1 = floorf(b1 * 0.5) * 2.0
+		b2 = floorf(b2 * 0.5) * 2.0
+		b3 = floorf(b3 * 0.5) * 2.0
 	_btn_haltung.size = Vector2(b3, b3)
 	_btn_haltung.position = _btn_sprung.position + Vector2(b1 - b3, -b3 - pad * 0.8)
 	_btn_maggie.size = Vector2(b3, b3)
@@ -572,6 +608,9 @@ func tick(real_dt: float) -> void:
 		_meter.value = 0.5 + 0.5 * float(kit.figur.balance)
 		_setz("meter", T.t("Gleichgewicht: gegensteuern (A / D, Stick)"), func(v): _meter_lab.text = v)
 	var tv: bool = touch and spiel and not _menu.visible
+	if not tv and UI.tablet and _stick_idx != -2:              # Nr. sim-83: Pause, Film oder Controller, während der Finger noch hält
+		_stick_los()
+		_nach_t = -100.0
 	stick.visible = tv
 	_btn_akt.visible = tv
 	_btn_sprung.visible = tv
@@ -985,26 +1024,49 @@ func _stick_input(ev: InputEvent) -> void:
 			_stick_idx = ev.index
 			_stick_set(ev.position)
 		elif not ev.pressed and ev.index == _stick_idx:
-			_stick_idx = -2
-			stick_v = Vector2.ZERO
+			_stick_los()
 		stick.accept_event()
 	elif ev is InputEventScreenDrag and ev.index == _stick_idx:
 		_stick_set(ev.position)
 		stick.accept_event()
 	elif ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and not DisplayServer.is_touchscreen_available():
-		if ev.pressed:
+		if _stick_idx >= 0:
+			pass                                         # (derselbe Finger nochmals als Maus)
+		elif ev.pressed:
 			_stick_idx = -1
 			_stick_set(ev.position)
 		else:
-			_stick_idx = -2
-			stick_v = Vector2.ZERO
+			_stick_los()
 		stick.accept_event()
 	elif ev is InputEventMouseMotion and _stick_idx == -1:
 		_stick_set(ev.position)
 		stick.accept_event()
 
 
+func _stick_los() -> void:
+	_nach_v = stick_v
+	_nach_t = float(kit.uhr)
+	_stick_idx = -2
+	stick_v = Vector2.ZERO
+
+
+func _nachlauf() -> void:
+	"""Tablet, das nur einen Finger meldet (Nr. sim-83): Stick loslassen und gleich «Springen» - der Sprung geht dorthin, wohin man ging"""
+	if UI.tablet and _stick_idx == -2 and _nach_v.length() > 0.3 and float(kit.uhr) - _nach_t < 0.6:
+		_nach_bis = float(kit.uhr) + 0.7
+
+
+var _nach_v := Vector2.ZERO
+var _nach_t := -100.0
+var _nach_bis := -100.0
+
+
 func _swipe_input(ev: InputEvent) -> void:
+	if UI.tablet and not DisplayServer.is_touchscreen_available():   # Nr. sim-83: am Tablet unter Linux kommt der Finger auch als Maus
+		var z := _zug.nimm(ev)
+		if str(z.get("art", "")) == "zug":
+			look_d += z["rel"]
+		return
 	if ev is InputEventScreenTouch:
 		if ev.pressed and _swipe_idx == -2:
 			_swipe_idx = ev.index
@@ -1018,7 +1080,7 @@ func _swipe_input(ev: InputEvent) -> void:
 
 func nimm_touch() -> Dictionary:
 	"""what the touch controls did since the last frame (then cleared)"""
-	var o := {"mv": stick_v, "look": look_d, "aktion": tap_akt, "sprung": tap_sprung, "sprung_h": halt_sprung, "haltung": tap_haltung,
+	var o := {"mv": _nach_v if stick_v == Vector2.ZERO and float(kit.uhr) < _nach_bis else stick_v, "look": look_d, "aktion": tap_akt, "sprung": tap_sprung, "sprung_h": halt_sprung, "haltung": tap_haltung,
 			"maggie": tap_maggie}
 	tap_maggie = false
 	look_d = Vector2.ZERO

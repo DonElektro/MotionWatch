@@ -122,6 +122,17 @@ func _arten() -> void:
 					if absf(x) > float(RAND_MEHR.get(art, RAND)) and i != 1:
 						ab.append("Stufe %d %s %+.2f" % [s, ["-x", "", "-z", "+x", "+y", "+z"][i], x])
 			ok("%s: Grösse wie bisher %s" % [art, ", ".join(ab)], ab.is_empty())
+	for art in BEGEHBAR:                                        # im Raum kein Schnee und keine Nässe (UV2.x + 100), draussen schon
+		var h = E.modul(art).baue(art, {"saat": 0.25, "schnee": 0.16}, 2)
+		var g := [0, 0, 0]
+		var gross := _kasten(h._v)
+		for k in range(0, h._v.size(), 3):
+			var drin: bool = h._w[k].x >= 100.0
+			g[0 if drin else 1] += 1
+			var mi: Vector3 = (h._v[k] + h._v[k + 1] + h._v[k + 2]) / 3.0
+			if drin and not (mi.x > gross.position.x + 0.1 and mi.x < gross.end.x - 0.1 and mi.z > gross.position.z + 0.1 and mi.z < gross.end.z - 0.1):
+				g[2] += 1
+		ok("%s: Innenraum gekennzeichnet, aussen nicht (%s Dreiecke)" % [art, g], g[0] > 200 and g[1] > 500 and g[2] == 0)
 	platz.queue_free()
 
 

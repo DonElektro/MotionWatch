@@ -5563,6 +5563,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `expedition_test.gd` – Test «Expedition» (Nr. expedition-1, 30.12.2026), ohne Bild, mit der echten Welt (main.tscn):
 - `expedition_wege.gd` – Werkzeug (kein Test): rechnet die Wege der Expedition (simulator3d/scripts/expedition_auftraege.gd, WEGE) auf der Landschaft
 - `expedition_wege_glatt.gd` – Werkzeug (kein Test): schiebt die Punkte der Expeditions-Wege seitlich, bis der Roboter möglichst wenig kippt (längs und quer).
+- `faden_absturz.gd` – Nachweis (kein CI-Test, darf abstürzen): zwei Fäden bauen gleichzeitig mit denselben festen Listen. In Godot 4.3 schreibt «for e in LISTE»
 - `farbstimmung_pruefen.gd` – Prüfung «Flora und Fauna» Paket 2: die Farbstimmung der freien Ansicht (scripts/farbstimmung.gd) darf die Bilder der
 - `favoriten_test.py` – Test «★ Favoriten» (Teil 639zzzi).
 - `fehler_qr_test.gd` – Test Fehler-QR im Simulator (ohne Bild): res://fehler_katalog.json (20–40 Fehler, real-bauen: + Hardware, 5 Sprachen, Aktionen), die Zuordnung zur
@@ -5577,6 +5578,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `figur_kopf_test.gd` – Neue Spielfigur (figur_kopf.gd, Köpfe-Paket), ohne Bild:
 - `figuren_matt_test.gd` – Test «Figuren matt» (Idee #45, 28.11.2026), ohne Bild, mit der echten Welt (main.tscn):
 - `figuren_paket.py` – Figuren-Paket für den 3D-Simulator bauen (F5, 31.10.2026): Quaternius-Figuren (CC0) mit Skelett und Animationen.
+- `finger_tasten_test.gd` – Nr. sim-83, Schalter «Tablet»: im Spiel stehen Finger-Tasten (UI.finger() in ui_style.gd, finger_tasten.gd, tablet.gd, kit_hud.gd,
 - `flipper_app_test.py` – Test der Flipper-App MoveEye (flipper/moveeye_app/) ohne Flipper und ohne Firmware-SDK – nur gcc.
 - `werkzeuge/flipper_host/` (Ordner)
 - `flipper_test.py` – Test «🐬 Flipper Zero» (MoveEye Teil 639zzzzzzzzzzs, Paket 1) – an der gebauten Datei, in einem eigenen Temp-Datenordner.
@@ -5797,6 +5799,8 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `padview_bild_test.gd` – Test «Bild für MoveEye ohne Bedienfeld» (Nr. sim-75): mit view.jpg?dock=1 darf keine Fläche aus dem Fenster kopiert werden, die das
 - `pakete_test.py` – Test «📦 Pakete» (Teil 639zzzzzzzzzzzp): zentrale Liste aller optionalen Pakete, «Alle laden» / «Ausgewählte laden».
 - `panorama_test.py` – Test «📸 Panorama / 360°-Foto» (Teil 639zzzzzzzzzzzzzf) – ohne Kamera und ohne Servos: MW_PANO_TEST=1 gibt dem Kopf eine
+- `park_baeume_bilder.gd` – Bäume statt Kugeln (park_baeume.gd): Bilder, Bildzeit, Helligkeit und Umrisse, unter Xvfb aus simulator3d/:
+- `park_baeume_test.gd` – Test Bäume statt Kugeln (park_baeume.gd, Nr. haeuser-3 Punkt 3), ohne Bild:
 - `pdf_einrichten_test.py` – Test «PDF lesen einrichten» (Teil 639zzzzzzzp): pdftotext / poppler-utils für Claude und «Vorlesen».
 - `person_tempo_test.gd` – Test «Als Person gehen» und «schneller Mover» (Besitzer 13.11.2026), ohne Bild, mit der echten Welt (main.tscn):
 - `pflanzen_schalter_test.gd` – CI: --fixed-fps 60
@@ -5900,6 +5904,10 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `schliessen_test.py` – Test «jede Seite hat einen Weg zurück» (Besitzer 15.11.2026: «Fenster, das ich nicht mehr zukriege»).
 - `schlucht_bilder.gd` – Vergleichsbilder Kapitel 2, 4 und 5 (schlucht_optik.gd): jede Stelle «vorher» und «nachher» im gleichen Lauf (die Optik wird ab- und
 - `schlucht_bilder_hp.py` – Vergleichsbilder vorher / nachher für Kapitel 2, 4 und 5 (schlucht_bilder.gd) über den HP-Testweg, eine Zeile in hp_test.txt je Lauf:
+- `schnee_bilder.gd` – Tiefer Schnee (schnee.gd): Bilder vorher / nachher, unter Xvfb aus simulator3d/:
+- `schnee_dinge_bilder.gd` – Schnee auf Pflanzen, Zelten und festen Dingen (schnee_dinge.gd, Nr. haeuser-3): Bilder ohne / mit, unter Xvfb aus simulator3d/:
+- `schnee_dinge_test.gd` – Test: Schnee auf Pflanzen, Zelten und festen Dingen (schnee_dinge.gd, schnee_ding.gdshader, dreizehn Pflanzen- und Zelt-Shader).
+- `schnee_test.gd` – Test: tiefer Schnee (schnee.gd).
 - `schriftzug_erzeugen.py` – –
 - `seiten_gleich_test.py` – Seiten gleich (Phase 2, P8b, 11.12.2026): render_page über die Liste PAGE_FILTERS statt über ~40 Hüllen.
 - `seiten_inhalt_test.gd` – Nr. sim-63 «Menüs als Seiten», was auf den Seiten steht (seiten_inhalt.gd):
@@ -6190,6 +6198,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `expedition_teile.gd` – Expedition: Dinge zum Anschauen, ohne eigene Regeln: die Auftragstafel an der Wand der Halle, der Abladeplatz am Ziel und die
 - `explore.gd` – 3D-3.55: «Erkunden» - drive the rover (the mover) through the world and look around, to try out and develop the
 - `explore_person.gd` – «Als Person gehen» (Besitzer 13.11.2026) - ab «Frei erkunden mit eigener Figur» (Besitzer 21.11.2026, Etappe 1) mit der
+- `faden_sperre.gd` – EIN Hintergrund-Faden für alles, was Netze rechnet (Häuser, Fahrzeuge). Warum: in Godot 4.3 schreibt «for e in LISTE» auf einer festen
 - `fahrzeuge.gd` – Paket «Fahrzeuge» (31.10.2026, Zweig real-fahrzeuge): Autos, Lieferwagen, Wohnmobile, Töffs, Traktoren, Velos und
 - `farbschema.gd` – 3D-4.2x «Mehr» (Wunsch des Besitzers 30.10.2026): Hell / Rotlicht / Dunkel wie MoveEye (Reihenfolge Hell → Rotlicht → Dunkel,
 - `farbstimmung.gd` – «Flora und Fauna» Paket 2: Licht / Farbstimmung NUR für die freie Ansicht (Normal / Hoch; Lite, MW_FLORA=alt und
@@ -6207,6 +6216,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `figur_mensch.gd` – «Figuren menschlicher» (01.11.2026): Menschen aus dem Menschen-Paket (MakeHuman / MPFB2, CC0) für Grafik mittel / hoch.
 - `figur_paket.gd` – F5 «Figuren-Paket» (31.10.2026): Menschen aus einem nachladbaren Paket (Quaternius, CC0) mit echtem Skelett und
 - `figur_pflicht.gd` – «Spielfigur immer schön» (Besitzer 29.11.2026): die eigene Spielfigur (actor.gd controlled: Grossvater-Karte, Maggie und
+- `finger_tasten.gd` – Nr. sim-83: Stick und runde Knöpfe für den Finger, wo ein Spiel noch keine hat (Maggies Geschichte, Schleicher und Wächter am PC).
 - `flora.gd` – «Flora und Fauna» (Idee Nr. 5 des Besitzers, Phase 1 – erster Ausschnitt zur Freigabe): Pflanzen sollen echter aussehen.
 - `fotomodus.gd` – 3D-4.27 Foto-Modus (Paket «Fotorealismus F4», Besitzer 31.10.2026): das echte Foto des Platzes IST die Welt.
 - `gaeste.gd` – «Gäste besuchen das Zelt» (gaeste-licht, Wunsch des Besitzers 21.11.2026): ein oder zwei Gäste kommen von weit her (aus dem
@@ -6420,6 +6430,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `padtest.gd` – 3D-3.97: «Controller testen» - both sticks as circles: grey dot = what the stick sends, ring = rest position + dead zone,
 - `padview.gd` – «Controller-Ansicht» of MoveEye (MoveEye part 538, wish of the owner 29.10.2026): a phone / tablet shows the live picture
 - `parcours.gd` – 3D-4.18 (Entwurf; Plan des Besitzers 30.10.2026, docs/Verfolgungs_Parcours.md): «Verfolgungs-Parcours» - the following mode of
+- `park_baeume.gd` – Bäume statt Kugeln (Nr. haeuser-3 Punkt 3, haeuser-8): Ferienpark, Bergdorf, Hofladen, Pfadilager, Festival. Die Bibliothek
 - `patrol.gd` – 3D-3.61: «Patrouille» - the mover drives MoveEye round a fixed route (points set with the mouse) or to random
 - `pflanzen_spiel.gd` – «Pflanzen im Spiel» (Nr. sim-37): Aus · Ruhig · Normal (main.pflanzen_spiel, gespeichert, ab Werk Normal). Umschaltbar im
 - `phone.gd` – Phone / tablet simulator inside the simulator: the real web page of MoveEye, as on a phone or a tablet, upright or
@@ -6497,6 +6508,8 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `ruhebild.gd` – Ruhebild (MoveEye 639y): a calm background - dark gradient, two mountain ridges, a few faint stars - for the update window
 - `scenes.gd` – The scenes of the 3D simulator (from 3D-1.5): camping place, forest, car park, garden with house, a funny place and
 - `schlucht_optik.gd` – Landschaft (Besitzer 23.12.2026, 21:01 und 23:32): Kapitel 2 (Schlucht), 4 (Couloir) und 5 (Grat) im Stil von Kapitel 7 – NUR DAS BILD.
+- `schnee.gd` – «Tiefer Schnee» (Nr. haeuser-3, Punkt 2): eine Schneefläche über dem Boden mit Verwehungen, Spuren und Flocken im Wind.
+- `schnee_dinge.gd` – Schnee auf festen Dingen (Nr. haeuser-3, Punkt 2): legt rund um die Ansicht eine zweite Schicht (material_overlay,
 - `schnittstelle.gd` – Schnittstelle zu MoveEye (Aufräumen 2, Besitzer 30.10.2026): eine Feldliste für beide Seiten (res://schnittstelle.json).
 - `schoen_netz.gd` – Grafik «Campingplatz» (Besitzer 22.12.2026): Baukasten für Dinge aus EINEM Netz (scripts/camping_schoen.gd). Alle Teile eines
 - `seiten.gd` – Nr. sim-63 «Menüs als Seiten»: eine Karte oder ein Teil des Bedienfelds geht als eigene Seite auf («‹ Zurück», grosser Titel).

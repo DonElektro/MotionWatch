@@ -100,6 +100,8 @@ func _kies(p: Vector3) -> bool:
 
 func _tritt(p: Vector3, heading: float, pfote: bool, spd: float) -> void:
 	_boden()
+	if main.get("schnee") != null:
+		main.schnee.tritt(p, heading, pfote)                 # tiefe Spuren im Fenster (schnee.gd)
 	if _schnee:
 		_abdruck(p, heading, pfote)
 	elif not _nass and spd > 0.4 and _kies(p):

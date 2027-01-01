@@ -15,6 +15,7 @@ shader_type spatial;
 // between the near / far switch and the end of the shadows; the shading comes from the baked normals.
 render_mode cull_disabled, depth_draw_opaque, shadows_disabled;
 #include "res://shaders/pflanzen_wind.gdshaderinc"
+#include "res://shaders/schnee_teile.gdshaderinc"
 
 uniform sampler2D imp_tex : filter_linear_mipmap, repeat_disable;
 uniform sampler2D imp_nrm : filter_linear_mipmap, repeat_disable;
@@ -193,11 +194,12 @@ void fragment() {
 	} else {
 		nw = v_n;
 	}
-	if (schnee > 0.0) {
+	float sl = max(schnee, schnee_deckung(CAMERA_VISIBLE_LAYERS));      // Bergtal winter, or snow only in the window
+	if (sl > 0.0) {
 		// (3D picture: the baked normals point well upwards everywhere - snow in patches like on the near tree, not all white)
 		float sn = imp > 0.5 ? smoothstep(0.28, 0.62, nf.y * 0.55 + t.r * 0.5) * 0.8 * leaf   // on the lit upper sides of the sprays, soft
 				: smoothstep(0.2, 0.6, nw.y);
-		col = mix(col, vec3(0.86, 0.88, 0.92), schnee * sn);
+		col = mix(col, vec3(0.86, 0.88, 0.92), sl * sn);
 	}
 	col *= 1.0 - cloud_amt * smoothstep(0.52, 0.68, texture(noise_tex, (wpos.xz + cloud_off) * 0.0035).r);
 	// Round 2: the baked shade of the crown dims the direct light in full, the light of the sky less (dusk: not black)

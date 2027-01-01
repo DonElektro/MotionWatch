@@ -3,6 +3,7 @@
 shader_type spatial;
 render_mode cull_disabled;
 #include "res://shaders/pflanzen_wind.gdshaderinc"
+#include "res://shaders/schnee_teile.gdshaderinc"
 
 uniform float wind = 0.0;               // km/h
 uniform float stiff = 1.0;              // flowers a bit stiffer than grass
@@ -54,6 +55,10 @@ void vertex() {
 		VERTEX *= smoothstep(th - 0.15, th + 0.05, cl_rand * 0.95 + 0.05);
 	}
 	NORMAL = vec3(0.0, 1.0, 0.0);          // lit like the ground below (no dark back sides)
+	float sd = schnee_deckung(CAMERA_VISIBLE_LAYERS);
+	if (sd > 0.0) {                        // snow: the clumps vanish one by one, a few tips look out until it is deep
+		VERTEX *= 1.0 - smoothstep(cl_rand * 0.45, cl_rand * 0.45 + 0.5, sd);
+	}
 }
 
 void fragment() {

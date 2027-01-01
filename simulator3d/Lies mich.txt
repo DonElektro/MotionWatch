@@ -496,6 +496,14 @@ MEHR SPIEL (ab 3D-3.25) – alles einzeln ein- und ausschaltbar (Spiel → Extra
 - 🏆 Rangliste des Abends über alle Runden, mit Rekorden; am nächsten Tag beginnt sie neu.
 - 🎯 Handicap für geübte Spieler (in MoveEye einstellbar, oder automatisch für den Ersten der Rangliste).
 
+NEU IN 3.159.0
+3.159.0: Schöne Bäume statt Kugeln: Im Ferienpark, Bergdorf, Hofladen, Pfadilager und Festival stehen jetzt echte Tannen, Laub- und Obstbäume, im Herbst bunt und im Winter kahl.
+So testest du: Ferienpark, «Frei erkunden», in den Wald oberhalb gehen: Läuft es flüssig? Dann die Jahreszeit auf Herbst und Winter stellen.
+
+NEU IN 3.158.0
+3.158.0: Der Schnee ist neu: Er liegt tiefer an Wänden und Hecken, bedeckt Bäume, Dächer und Zelte, wirbelt im Wind, und deine Figur sinkt ein und hinterlässt Spuren. Dazu Tasten auf dem Bildschirm: Mit dem Schalter «Tablet» spielst du ganz mit den Fingern, und auf iPad und Handy kannst du beim Grossvater gehen und zugleich springen.
+So testest du: Jahreszeit auf Winter, «Schnee liegt im Winter» ein, Campingplatz, «Frei erkunden»: zur Hecke gehen, die Figur sinkt ein und lässt Spuren. Am iPad beim Grossvater mit dem linken Daumen gehen und mit dem rechten «Springen» tippen. Am Tablet den Schalter «Tablet» einschalten und mit den Fingern spielen.
+
 NEU IN 3.157.0
 3.157.0: Robi rennt, springt, macht eine Rolle und im Power-Mode einen Salto, und er zieht auf Wunsch den Wanderwagen. Auf dem Wanderwagen kannst du jetzt mitfahren oder dich von ihm ziehen lassen, dazu kommen Zelt, Licht und MoveEye auf einem Mast, auch in Höhle und Bergtal. Dazu schönere Besucher, Maschinen und Geräte im Bergtal und ein neuer Himmel.
 So testest du: Labor, «Robi»: Gangart «Rennen» und W, dann J, L und C → «Wanderwagen», «Fahrart», «Mitfahren», «Gepäck auf 35 kg», dann W und lenken → «Vom Wagen ziehen lassen», N für Joggen und Inlineskates → «Zelt, Licht und Mast»: Zelt aufbauen, Campinglicht, Mast.

@@ -7,6 +7,7 @@
 shader_type spatial;
 render_mode cull_disabled;
 #include "res://shaders/pflanzen_wind.gdshaderinc"
+#include "res://shaders/schnee_teile.gdshaderinc"
 
 uniform sampler2D noise_tex : repeat_enable;
 uniform sampler2D t_halme : source_color, filter_linear_mipmap, repeat_disable;
@@ -55,6 +56,10 @@ void vertex() {
 	float k2 = textureLod(noise_tex, vx * 0.0031 + 0.37, 0.0).r;
 	float mid = textureLod(noise_tex, vx * 0.06, 0.0).r;
 	dry = smoothstep(0.32, 0.7, rn * 0.55 + k2 * 0.45 + 0.35 * (mid - 0.5));
+	float sd = schnee_deckung(CAMERA_VISIBLE_LAYERS);
+	if (sd > 0.0) {                        // Schnee: die Büschel verschwinden einzeln, ein paar Spitzen schauen länger heraus
+		VERTEX *= 1.0 - smoothstep(rnd * 0.45, rnd * 0.45 + 0.5, sd);
+	}
 }
 
 void fragment() {
