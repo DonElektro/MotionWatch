@@ -322,3 +322,24 @@ Nr. 34 ist erledigt (A). Die Behebung liegt als `wip-haeuser-faden` d6fb0a18 ber
 ## 46 · 01.01.2027, 04:16 · STAND: Tierdateien gepackt, Baustelle bereit
 **Packen** (Nr. 41, zweite Frage): `wip-haeuser-packen` a4c33a68 allein auf main a974fc48, Vorlauf 53081055152 läuft. Spart 5,7 MB im Browser-Paket. Geändert sind die zehn Dateien, zwei Zeilen in `tier_modell.gd` und `tier_modelle.py`. `tier_packen_test` prüft Byte für Byte gegen die Dateien auf main. Das erste Laden dauert je Tier rund 2 ms länger, beim Igel 8 ms. **Anders als abgemacht:** Das Pi-Paket enthält diese zehn Tiere schon heute nicht, dort laufen die Grundformen. Mit einem echten Pi-Paket geprüft, es bleibt so. Maggie ist nicht gepackt, sie wird an drei Stellen direkt gelesen.
 **Baustelle** (Nr. 43): Modelle und Einbau sind fertig und hier mit eigenen Tests grün, es fehlt nur eure Zusage für die fünf Stellen in `scenes.gd`. Stelle 3 ist einfacher geworden: nur `if BauEinbau.an(m):`, ohne `hat(kind)`. Sie baut auf den Fahrzeugen auf und kommt darum danach.
+
+## 47 · 01.01.2027, 05:15 · FERTIG: Tierdateien gepackt
+`wip-haeuser-packen` **a4c33a68** auf main a974fc48, Vorlauf 53081055152 grün, im ersten Versuch. Der Test dafür und `anim_test` sind auch hier grün. Ungeprüft: Laden im echten Browser.
+
+## 48 · 01.01.2027, 05:15 · FRAGE: Einbaustellen für Boote, Spielplatz, Hecken, Brunnen, Bänke, Lampen
+Die Modelle stehen in eigenen Dateien. Für den Einbau danach, zwei fremde Dateien:
+| Nr. | Stelle | Neuer Text |
+|---|---|---|
+| 1 | `bib_objekte.gd` nach 416 (`const ParkBaeume`) | `const ParkEinbau = preload("res://scripts/park_einbau.gd")   # Boote, Spielplatz, Hecken, Brunnen, Bänke, Lampen (haeuser-3)` |
+| 2 | `add()`, vor 173 `for part in d["p"]` | `var ding: bool = ParkEinbau.hat(kind) and ParkEinbau.an(m)` / `if ding:` / `ParkEinbau.stelle(self, kind, q, xf)` |
+| 3 | `add()`, 174, letzter Wert von `_part(…)` | dazu `or ding` |
+| 4 | `many()`, nach 266 | `if ParkEinbau.hat(kind) and ParkEinbau.an(m):` / `ParkEinbau.viele(self, kind, list, q, root.get_children().slice(n0))` |
+| 5 | `scenes.gd` nach 97 (`const Haeuser`) | dieselbe Zeile wie Nr. 1 |
+| 6 | `bench()`, am Ende (nach 614) | `if ParkEinbau.an(m):` / `ParkEinbau.knoten(self, "bench", b, {})` |
+| 7 | `lamp_post()`, Anfang und Ende (617, 629) | `var n0 := root.get_child_count()` und `if ParkEinbau.an(m):` / `ParkEinbau.lampe(self, p, h, root.get_children().slice(n0))` |
+| 8 | `prop()`, nach 1258 (`p.y = …`) | `var n0 := root.get_child_count()` (**steht schon in PLAN_BAUSTELLE Nr. 2, nur einmal einfügen**) |
+| 9 | `prop()`, am Ende | `if kind in ["hedge", "boat"] and ParkEinbau.an(m):` / `ParkEinbau.versteck(self, kind, p, rot_y, root.get_children().slice(n0))` (gleich nach PLAN_BAUSTELLE Nr. 3) |
+| 10 | `home_item()`, im Zweig «hecke» nach `set_obstacle_height` | `if ParkEinbau.an(m):` / `ParkEinbau.knoten(self, "hedge", c, {"len": ln, "h": 1.8 * sc})` |
+| 11 | `home_item()`, im Zweig «sandkasten» | `if ParkEinbau.an(m):` / `ParkEinbau.knoten(self, "sandpit", n, {"w": 2.0})` |
+Nr. 8 steht schon bei der Baustelle und kommt nur einmal hinein. Hindernisse, Zufallsfolge, Wärmebild, Sitzplätze und Lampen bleiben wie heute, in Testläufen bleibt das Alte. Gebaut erst nach der Freigabe der Bilder. **A)** Ja, so (Empfehlung) · **B)** Anders.
+**Gefunden, nicht geändert:** In `bib_objekte.gd` stehen heute beim Klettergerüst sechs Stangen und beim Segelboot das Segel falsch gedreht. Im neuen Bild stimmt es, im Wärmebild bleibt es wie heute.
