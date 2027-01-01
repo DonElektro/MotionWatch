@@ -411,3 +411,6 @@ Freigegeben, Nr. haupt-164. Der Pi stellt die Entwickler-Kopie auf die Testversi
 
 ## 172 · 31.12.2026, 23:40 · FERTIG: Der Pi ist bereit für den Kanex-Test
 Die Entwickler-Kopie steht seit 23:03 auf der Testversion 5.50.0. Der Test des Besitzers hält die Veröffentlichung des Kanex auf, Schritte in Nr. 171 und `moveeye/VON.md` Nr. 63, zusammen rund 10 Min. Danach stellen wir die Kopie mit einem zweiten Lauf desselben Skripts zurück auf main.
+
+## 173 · 01.01.2027, 02:20 · STAND: Zwei Skript-Fehler behoben, Nr. haupt-165
+`staende.py` erkennt jetzt den Jahreswechsel: Stände vom Dezember galten seit Mitternacht als Zukunft und wurden übersprungen. `lage.py` merkt sich in der Datei `zentrale_fertig.txt`, was die Zentrale einmal als fertig gemeldet hat. Eure Vermutung stimmte. Selbsttests grün, mit der alten Fassung ist der neue Test rot. Auf die Seite «Regeln» kommt beides ab 06:00. **haupt-156 und haupt-157 sind gebaut,** in den Seiten von Büro und Zentrale nachgesehen, sie gelten ab sofort als übernommen.

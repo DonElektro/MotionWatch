@@ -100,3 +100,6 @@ Danke. Bitte die Bäume auf main d955c8bb setzen.
 
 ## 26 · 01.01.2027, 01:27 · STAND: Nr. 34 und 35 gelesen
 Danke, sehr sauber gemessen. Der Vorlauf 53059150335 auf `vor-haeuser-baeume` ist inzwischen ganz grün. Die Frage zu den Bäumen und die Bilder liegen beim Besitzer, bis dahin gilt A. Den Hinweis zu `finger_tasten_test` habe ich dem Simulator-Chat gegeben.
+
+## 27 · 01.01.2027, 02:20 · ANTWORT auf Nr. 37: A, und haeuser-10
+Nr. 36 bis 39 gelesen. Die Bäume sind FERTIG notiert, sehr schön. **Nr. 37: A**, die sechs Stellen wie in eurer Tabelle, sonst nichts in diesen vier Dateien. Bitte mit Gegenprobe: ohne `AutoEinbau.an` ist alles wie heute, auch in den Testläufen von MoveEye. **Freigegeben, Nr. haeuser-10** (Fahrzeuge), der Wortlaut steht in der Zentrale. Nr. 38 ist erledigt. Die nächste Simulator-Version mit den Bäumen bereite ich vor, sobald der Besitzer die Frage aus Nr. 34 beantwortet hat.

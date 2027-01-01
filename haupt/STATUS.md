@@ -1,18 +1,19 @@
-Zeit: 31.12. 23:40
-Teil: Auftrag an den Pi, Kanex-Test
+Zeit: 01.01. 02:20
+Teil: Zwei Skript-Fehler
 Ampel: 🟡
-Prozent: 100
-Macht gerade: Der Pi ist bereit für den Kanex-Test, begleitet die Bäume
-Fertig: Kanex veröffentlichen: nach dem Test rund 2 bis 4 Std.
+Prozent: 90
+Macht gerade: Zwei Skript-Fehler sind behoben und getestet, Hochladen ab 06:00. Begleitet Bäume und Fahrzeuge
+Fertig: 01.01. 06:00–06:20
 Assistenten: 0
 Wartet auf Besitzer: Kanex am Pi und iPhone testen, 10 Min., danach kann der Kanex veröffentlicht werden
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
-Danach: Kanex nach dem Test, danach Bäume
+Danach: nächste Simulator-Version mit den Bäumen, Kanex nach dem Test
 Zusammengefasst: 1
-Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und haupt-132 bis haupt-140 ohne haupt-139, dazu haupt-141 bis haupt-150 haupt-152 bis haupt-155, haupt-158, haupt-159, haupt-160 bis haupt-164
+Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und haupt-132 bis haupt-140 ohne haupt-139, dazu haupt-141 bis haupt-150 haupt-152 bis haupt-155, haupt-158, haupt-159, haupt-156, haupt-157 (Zentrale), haupt-160 bis haupt-165
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
+Teile: Zwei Skript-Fehler (haupt-165) | 90 | 01.01. 06:00–06:20
 Teile: Sim 3.158.0, Finger-Tasten und Schnee | 100 | 31.12. 22:27
 Teile: Nie mehr umsonst beamen | 100 | 31.12. 13:06
 Teile: Sim 3.155.0 samt Radio | 100 | 31.12. 10:09
