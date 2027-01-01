@@ -28,18 +28,18 @@ const FREI_STEIG := 0.045              # … und so viel mehr je Meter Abstand (
 const WELTEN := ["ferienpark", "daheim", "zuhause"]      # Stufe 1: zwei Welten als Probe
 # Boden -> [Nester je Feld, {Art: Gewicht}]; Jahreszeiten siehe _passt
 const NESTER := {
-	"wiese": [20, {"gaense": 5.0, "kraut": 3.0, "wiese": 3.0, "fruehling": 3.5, "halme": 1.5, "kiesel": 0.7, "laub": 1.6, "duerr": 1.6, "steine": 0.25}],
+	"wiese": [26, {"gaense": 5.0, "kraut": 3.0, "wiese": 3.0, "fruehling": 3.5, "halme": 1.5, "kiesel": 0.7, "laub": 1.0, "duerr": 1.6, "steine": 0.25}],
 	"rasen": [12, {"gaense": 3.0, "kraut": 2.0, "kiesel": 1.0, "laub": 1.5, "fruehling": 1.0, "zapfen": 0.6}],
 	"kies": [8, {"kiesel": 3.0, "kraut": 1.2, "laub": 1.5, "zapfen": 0.6}],
 	"weide": [9, {"kraut": 2.5, "halme": 2.0, "nessel": 0.6, "steine": 0.6, "laub": 1.0, "duerr": 2.0, "wiese": 1.0, "fruehling": 1.0}],
 	"sand": [6, {"rund": 1.2, "kiesel": 1.6, "treibholz": 0.5, "duerr": 0.4}],
 	"ufer": [22, {"rund": 2.0, "steine": 1.0, "treibholz": 0.8, "halme": 4.5, "kraut": 0.6, "duerr": 2.5}],
-	"wald": [64, {"farn": 3.2, "altlaub": 6.0, "aeste": 1.6, "zapfen": 2.2, "pilz": 0.8, "strunk": 0.5, "stamm": 0.3, "steine": 0.9, "kraut": 0.8, "halme": 1.2, "laub": 1.5}]}
+	"wald": [64, {"farn": 4.2, "altlaub": 6.0, "aeste": 1.6, "zapfen": 2.2, "pilz": 0.8, "strunk": 0.5, "stamm": 0.3, "steine": 0.9, "kraut": 0.8, "halme": 1.2, "laub": 1.5}]}
 # Art -> [Stück je Nest von, bis, Radius m, Grösse von, bis, Luft zu Hindernissen m]
 const ART := {
 	"kraut": [3, 9, 1.8, 0.7, 1.2, 0.12], "wiese": [3, 10, 2.0, 0.75, 1.15, 0.2], "fruehling": [3, 9, 1.5, 0.8, 1.15, 0.2], "halme": [3, 8, 0.9, 0.65, 1.1, 0.08],
 	"gaense": [3, 8, 2.2, 0.8, 1.2, 0.15], "kiesel": [2, 5, 1.0, 0.6, 1.2, 0.15], "steine": [1, 3, 0.9, 0.55, 1.1, 0.5], "rund": [2, 5, 1.3, 0.6, 1.25, 0.4], "treibholz": [1, 2, 1.0, 0.7, 1.15, 0.6],
-	"laub": [4, 11, 1.9, 0.8, 1.35, 0.1], "altlaub": [3, 8, 2.2, 0.9, 1.5, 0.1], "duerr": [2, 6, 1.1, 0.7, 1.1, 0.1], "zapfen": [1, 4, 1.4, 0.8, 1.15, 0.25],
+	"laub": [4, 11, 1.9, 0.8, 1.35, 0.1], "altlaub": [5, 11, 2.3, 0.9, 1.5, 0.1], "duerr": [2, 6, 1.1, 0.7, 1.1, 0.1], "zapfen": [1, 4, 1.4, 0.8, 1.15, 0.25],
 	"pilz": [2, 4, 0.7, 0.75, 1.2, 0.2], "farn": [2, 6, 1.9, 0.7, 1.15, 0.5], "aeste": [1, 2, 0.9, 0.7, 1.1, 0.5], "strunk": [1, 1, 0.1, 0.6, 1.0, 0.7],
 	"stamm": [1, 1, 0.1, 0.6, 0.9, 2.2], "nessel": [2, 4, 0.7, 0.7, 1.05, 0.1], "schilf": [1, 3, 1.1, 0.75, 1.1, 0.5], "apfel": [2, 4, 1.0, 0.9, 1.1, 0.2]}
 const LIEGT := ["laub", "altlaub", "kiesel", "zapfen", "stamm", "treibholz", "aeste", "apfel", "steine", "rund"]      # folgen dem Hang
@@ -266,7 +266,7 @@ func _anfang(k: Vector2i) -> Dictionary:
 		var p := von + Vector2(r.randf(), r.randf()) * FELD
 		var wer := r.randf()
 		var b: String = orte.boden(p.x, p.y)
-		if b == "" or b == "nass" or i >= int(NESTER[b][0]) or wer > (0.95 if b == "wald" else 0.72) + 0.9 * _nz.get_noise_2d(p.x, p.y):
+		if b == "" or b == "nass" or i >= int(NESTER[b][0]) or wer > (1.1 if b == "wald" else 0.76) + 0.9 * _nz.get_noise_2d(p.x, p.y):
 			continue
 		var a := _waehlen(NESTER[b][1], r)
 		if a != "":
@@ -322,6 +322,10 @@ func _anfang(k: Vector2i) -> Dictionary:
 			"strand":
 				if w > 0.12 and r.randf() < 0.7:
 					nester.append([["rund", "rund", "kiesel", "treibholz"][r.randi() % 4], p4, 1.0, Vector2.ZERO])
+			"boeschung":                                            # zwischen Schilf und Wiese
+				var a := _waehlen({"halme": 4.0, "rund": 1.3, "steine": 0.6, "kraut": 0.8, "treibholz": 0.3, "duerr": 3.0, "wiese": 0.6}, r)
+				if w > -0.3 and a != "":
+					nester.append([a, p4, 1.0, Vector2.ZERO])
 			_:
 				nester.append([["rund", "steine", "rund", "halme" if jahr != "winter" else "duerr"][r.randi() % 4], p4, 1.0, Vector2.ZERO])
 	return job

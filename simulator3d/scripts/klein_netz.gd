@@ -52,6 +52,7 @@ class Bau:
 	var c := PackedColorArray()
 	var u := PackedVector2Array()
 	var r := RandomNumberGenerator.new()
+	var weich := 1.0                      # UV.x der Blätter und Stiele: 1 verschwindet im tiefen Schnee, 0,5 schaut noch heraus
 
 	func dreieck(p: Array, nn: Array, cc: Array, pflanze: float) -> void:
 		"""Vorderseite dorthin, wohin die Normalen zeigen (Godot: im Uhrzeigersinn)"""
@@ -77,13 +78,13 @@ class Bau:
 				var k: Color = [farbe.darkened(0.2), farbe, hell][i]
 				cc.append(Color(k.r, k.g, k.b, maxf((p[i] as Vector3).y, 0.0) * wind))
 			var nn := (flach + q.normalized() * s * 0.25).normalized()
-			dreieck(p, [nn, nn, nn], cc, 1.0)
+			dreieck(p, [nn, nn, nn], cc, weich)
 
 	func stiel(a: Vector3, b: Vector3, dick: float, farbe: Color, wind := 1.0) -> void:
 		for q: Vector3 in [Vector3(dick, 0, 0), Vector3(0, 0, dick)]:
 			var ca := Color(farbe.r * 0.8, farbe.g * 0.8, farbe.b * 0.8, maxf(a.y, 0.0) * wind)
 			var cb := Color(farbe.r, farbe.g, farbe.b, maxf(b.y, 0.0) * wind)
-			dreieck([a - q, b, a + q], [Vector3.UP, Vector3.UP, Vector3.UP], [ca, cb, ca], 1.0)
+			dreieck([a - q, b, a + q], [Vector3.UP, Vector3.UP, Vector3.UP], [ca, cb, ca], weich)
 
 	func bluete(p: Vector3, rad: float, blaetter: int, farbe: Color, mitte: Color, neig: Vector3, kelch := 0.25) -> void:
 		var o := (Vector3.UP + neig).normalized()
@@ -203,7 +204,7 @@ static func _bauen(art: String, v: int) -> ArrayMesh:
 		"aeste":
 			return _um(Streu.wood_mesh("sticks"), _fest([Color(0.4, 0.31, 0.22), Color(0.46, 0.4, 0.32)][v]), 0.0, Transform3D(Basis(Vector3.UP, v * 1.3).scaled(Vector3.ONE * 0.85), Vector3.ZERO))
 		"wiese":
-			return _um(Streu.flowers_mesh(v), func(a: Color, _p: Vector3) -> Color: return a, 1.0)
+			_wiese(b, v)
 		"farn":
 			return _um(Schlucht.farn_mesh(v), func(a: Color, _p: Vector3) -> Color: return Color(a.r * 0.95, a.g * 1.05, a.b * 1.1, a.a), 1.0,
 					Transform3D(Basis().scaled(Vector3.ONE * 0.8), Vector3.ZERO))
@@ -312,15 +313,15 @@ static func _zapfen(b: Bau, ort: Vector3, w: float, lang: float) -> void:
 
 static func _laub(b: Bau, v: int, alt_: bool) -> void:
 	"""gefallene Blätter, rund 1 m breit, in der Mitte dichter; jedes liegt ein wenig anders"""
-	var farben := [Color(0.72, 0.42, 0.1), Color(0.78, 0.58, 0.14), Color(0.6, 0.26, 0.08), Color(0.52, 0.34, 0.15), Color(0.68, 0.34, 0.1)]
+	var farben := [Color(0.56, 0.37, 0.15), Color(0.62, 0.5, 0.2), Color(0.47, 0.26, 0.13), Color(0.42, 0.3, 0.18), Color(0.57, 0.33, 0.14)]
 	if alt_:
-		farben = [Color(0.4, 0.29, 0.17), Color(0.46, 0.34, 0.2), Color(0.34, 0.24, 0.15), Color(0.5, 0.38, 0.24)]
-	for i in range(26 if not alt_ else 20):
+		farben = [Color(0.36, 0.28, 0.19), Color(0.41, 0.32, 0.22), Color(0.31, 0.24, 0.17), Color(0.45, 0.36, 0.25)]
+	for i in range(28):
 		var a := b.r.randf() * TAU
 		var d := 0.62 * sqrt(b.r.randf()) * b.r.randf_range(0.5, 1.15)
 		var p := Vector3(cos(a) * d, b.r.randf_range(0.008, 0.028), sin(a) * d)
 		var w := b.r.randf() * TAU
-		var s := b.r.randf_range(0.05, 0.095)
+		var s := b.r.randf_range(0.04, 0.078)
 		var oben := Vector3(b.r.randf_range(-0.35, 0.35), 1.0, b.r.randf_range(-0.35, 0.35)).normalized()
 		var ri := Vector3(cos(w), 0, sin(w))
 		ri = (ri - oben * ri.dot(oben)).normalized()
@@ -371,6 +372,7 @@ static func _kraut(b: Bau, v: int) -> void:
 
 static func _halme(b: Bau, v: int, duerr: bool) -> void:
 	"""hohes Gras, wo der Mäher nicht hinkommt"""
+	b.weich = 0.5 if duerr else 1.0
 	for i in range(22 if not duerr else 13):
 		var a := b.r.randf() * TAU
 		var d := 0.2 * sqrt(b.r.randf())
@@ -421,6 +423,22 @@ static func _schilf(b: Bau, v: int) -> void:
 			for s in range(5):
 				var w := s * 1.3
 				b.blatt(o - Vector3(0, 0.03 * s, 0), o + Vector3(cos(w) * 0.06, 0.07 - 0.03 * s, sin(w) * 0.06), 0.018, Color(0.5, 0.4, 0.3), 0.5)
+
+
+static func _wiese(b: Bau, v: int) -> void:
+	"""Wiesenblumen in den Farben der Alpenblumen (boden_streu.gd FLOWER_COLS), dazu Blätter am Fuss"""
+	var farben: Array = Streu.FLOWER_COLS[v]
+	for i in range(9):
+		var p := Vector3(b.r.randf_range(-0.38, 0.38), 0, b.r.randf_range(-0.38, 0.38))
+		var o := p + Vector3(b.r.randf_range(-0.04, 0.04), b.r.randf_range(0.13, 0.32), b.r.randf_range(-0.04, 0.04))
+		b.stiel(p, o, 0.0035, Color(0.34, 0.46, 0.2))
+		for k in range(4):
+			var a := k * PI / 2.0 + b.r.randf()
+			b.blatt(p, p + Vector3(cos(a) * 0.07, b.r.randf_range(0.05, 0.13), sin(a) * 0.07), 0.02, Color(0.31, 0.46, 0.17).lerp(Color(0.42, 0.55, 0.24), b.r.randf()), 0.6)
+		var f: Color = farben[i % farben.size()]
+		var gross := f.get_luminance() > 0.5
+		b.bluete(o, b.r.randf_range(0.026, 0.036) if gross else b.r.randf_range(0.02, 0.028), 8 if gross else 5, f, Color(0.88, 0.66, 0.1) if gross else f.lightened(0.3),
+				Vector3(b.r.randf_range(-0.35, 0.35), 0, b.r.randf_range(-0.35, 0.35)), 0.2)
 
 
 static func _fruehling(b: Bau, v: int) -> void:

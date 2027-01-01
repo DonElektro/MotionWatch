@@ -8,8 +8,8 @@ extends SceneTree
 const FAELLE := {
 	"park_see": ["ferienpark", "steg", Vector3(112, 1.7, -151.5), Vector3(127, 0.2, -161), 62.0],
 	"park_strand": ["ferienpark", "steg", Vector3(50, 1.7, -152.0), Vector3(36, 0.0, -158), 62.0],
-	"park_bungalow": ["ferienpark", "bungalow", Vector3(-44.5, 1.7, 4.0), Vector3(-51, 0.5, 11), 62.0],
-	"park_wald": ["ferienpark", "bungalow", Vector3(14, 1.7, 121), Vector3(20, 0.3, 131), 62.0],
+	"park_bungalow": ["ferienpark", "bungalow", Vector3(-45.0, 1.7, 5.2), Vector3(-50, 0.3, 10.5), 62.0],
+	"park_wald": ["ferienpark", "bungalow", Vector3(13, 1.7, 121), Vector3(5, 0.0, 130), 62.0],
 	"park_zelt": ["ferienpark", "zelt", Vector3(-72.5, 1.7, -60.8), Vector3(-69.5, 0.3, -72), 62.0],
 	"park_moveeye": ["ferienpark", "bungalow", null, null, 0.0],
 	"park_moveeye_zelt": ["ferienpark", "zelt", null, null, 0.0],

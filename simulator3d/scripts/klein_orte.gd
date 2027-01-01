@@ -121,7 +121,7 @@ func park_boden(x: float, z: float) -> String:
 
 
 func wasserlinien(von: Vector2, gross: float) -> Array:
-	"""[Ort in der Welt, strand | schilf | bach] in diesem Feld"""
+	"""[Ort in der Welt, strand | schilf | boeschung | bach] in diesem Feld"""
 	var out := []
 	if fp == null:
 		return out
@@ -131,7 +131,9 @@ func wasserlinien(von: Vector2, gross: float) -> Array:
 	while x < c.x + r:
 		var z: float = float(fp.zs(x))
 		if absf(z - c.z) < r and absf(x) < 310.0 and absf(x - float(fp.creek_x(z))) > 5.0 and absf(x - 80.0) > 4.0:
-			out.append([fp.WG(x, z), "strand" if x > -168.0 and x < 66.0 else "schilf"])
+			out.append([fp.WG(x, z + 0.7), "strand" if x > -168.0 and x < 66.0 else "schilf"])
+			if x <= -168.0 or x >= 66.0:
+				out.append([fp.WG(x, z + 2.5 + 2.6 * _zahl(Vector3(x, 0, 0))), "boeschung"])
 		x += 1.7
 	var z2 := ceilf((c.z - r) / 2.3) * 2.3
 	while z2 < c.z + r:
