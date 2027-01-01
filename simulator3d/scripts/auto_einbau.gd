@@ -242,7 +242,7 @@ func _dazu(eltern: Node3D, xf: Transform3D, form: String, farbe: Color) -> Dicti
 		e[k].cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	e["schatten"].cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 	e["schnee"].cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	e["schnee"].layers = int(m.HELPER_LAYER) | int(m.FOTO_LAYER)   # wie die Hauben: nur im Fenster, nie für MoveEye
+	e["schnee"].layers = int(m.HELPER_LAYER)                       # nie für MoveEye; auf der Foto-Ebene nur, solange Schnee liegt (_wetter)
 	e["schnee"].visible = false
 	wagen.append(e)
 	_stellen(e, 0)
@@ -388,9 +388,11 @@ func _wetter() -> void:
 		if d < weit:
 			if not b.visible:
 				b.material_override = _schnee(e)
+				b.layers = int(m.HELPER_LAYER) | int(m.FOTO_LAYER)   # wie die Hauben: nur im Fenster
 				b.visible = true
 		elif b.visible:
 			b.visible = false
+			b.layers = int(m.HELPER_LAYER)
 
 
 func _schnee(e: Dictionary) -> ShaderMaterial:
