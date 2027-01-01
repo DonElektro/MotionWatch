@@ -177,12 +177,12 @@ func haut() -> void:
 	var marken := []                                              # [s, Unterkante]
 	var unten := float(f["unten"])
 	var ss := {}
-	for i in range(seg(12, 8, 5) + 1):
-		ss[snappedf(s_z(float(f["vorn"]) + 0.0) + s_z(float(f["vorn"]) + float(f["bug"][0])) * i / seg(12, 8, 5), 0.0001)] = true
+	for i in range(seg(12, 7, 5) + 1):
+		ss[snappedf(s_z(float(f["vorn"]) + 0.0) + s_z(float(f["vorn"]) + float(f["bug"][0])) * i / seg(12, 7, 5), 0.0001)] = true
 	var sh0 := s_z(float(f["hinten"]) - float(f["heck"][0]))
-	for i in range(seg(12, 8, 5) + 1):
-		ss[snappedf(lerpf(sh0, laenge(), float(i) / seg(12, 8, 5)), 0.0001)] = true
-	var nz := seg(16, 10, 5)
+	for i in range(seg(12, 7, 5) + 1):
+		ss[snappedf(lerpf(sh0, laenge(), float(i) / seg(12, 7, 5)), 0.0001)] = true
+	var nz := seg(9, 5, 2)                                        # die Seite ist fast gerade
 	for i in range(nz + 1):
 		ss[snappedf(s_z(lerpf(float(f["vorn"]) + float(f["bug"][0]), float(f["hinten"]) - float(f["heck"][0]), float(i) / nz)), 0.0001)] = true
 	for z in zt + [f["haube_bis"], f["heck_ab"]]:
@@ -197,7 +197,7 @@ func haut() -> void:
 				drin = true
 		if not drin:
 			marken.append([s, unten])
-	var nb := seg(18, 12, 8)
+	var nb := seg(18, 10, 7)
 	for zr: float in f["raeder"]:
 		marken.append([s_z(zr - r) - 0.00002, unten])
 		marken.append([s_z(zr + r) + 0.00002, unten])
@@ -249,7 +249,7 @@ func haut() -> void:
 				if reihen.is_empty() or float(m[0]) - float(reihen[-1]) > 0.004:
 					reihen.append(m[0])
 		var p := []
-		var nq := seg(16, 10, 6)
+		var nq := seg(16, 8, 4)
 		var fuss: float = f["fuss"][0 if vorn else 1]
 		for s: float in reihen:
 			var rand := ort(s, oben((_bei(s)[0] as Vector2).y))
@@ -299,7 +299,7 @@ func _farbe(p: Vector3) -> Color:
 
 
 func _radkasten(zr: float, seite: float) -> void:
-	var nb := seg(18, 12, 8)
+	var nb := seg(18, 10, 7)
 	var r := float(f["bogen"])
 	var ry := float(f["rad_y"])
 	var innen := float(f.get("kasten", 0.5))
@@ -349,7 +349,7 @@ func _spalten() -> Array:
 	if not _sp.is_empty():
 		return _sp
 	var q: Array = f["saeulen"]                                 # vordere Ecke, …, hintere Ecke; dazwischen gerade
-	var n := seg(7, 5, 3)
+	var n := seg(7, 4, 3)
 	var fu: Array = f["fuss"]
 	var fo: Array = f["dach"]["fuss"]
 	for i in range(n):
@@ -357,7 +357,7 @@ func _spalten() -> Array:
 		var k := 1.0 - pow(u, 2.5)
 		_sp.append([q[0][0] * u, q[0][1] - fu[0] * k, q[0][2] * u, q[0][3] - fo[0] * k, "glas"])
 	for i in range(q.size() - 1):
-		var m := seg(5, 3, 1) if str(q[i][4]) == "glas" else seg(3, 2, 1)
+		var m := seg(5, 2, 1) if str(q[i][4]) == "glas" else seg(3, 1, 1)
 		for j in range(m):
 			var t := float(j) / m
 			_sp.append([lerpf(q[i][0], q[i + 1][0], t), lerpf(q[i][1], q[i + 1][1], t), lerpf(q[i][2], q[i + 1][2], t), lerpf(q[i][3], q[i + 1][3], t), q[i][4]])

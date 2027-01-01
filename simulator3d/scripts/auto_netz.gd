@@ -307,7 +307,7 @@ static func rund_eck(x0: float, y0: float, x1: float, y1: float, r: float, n := 
 # ---- Räder --------------------------------------------------------------------------------------------------------------
 func rad(t: Transform3D, r: float, breit: float, felge: float, art := "stern", farbe := Color(0.72, 0.74, 0.77)) -> void:
 	"""ein Autorad um die x-Achse von t, +x = Aussenseite; felge = Radius der Felge"""
-	var n := seg(26, 16, 10)
+	var n := seg(26, 14, 9)
 	var b := breit / 2.0
 	var gummi := Color(0.085, 0.085, 0.09)
 	if stufe == 0:                                                 # fern: Reifen, heller Felgenring, dunkle Mitte
@@ -315,11 +315,11 @@ func rad(t: Transform3D, r: float, breit: float, felge: float, art := "stern", f
 		dreh("alu", [[b * 0.72, felge], [b * 0.84, felge * 0.97], [b * 0.6, felge * 0.87]], n, t, farbe)
 		dreh("alu", [[b * 0.6, felge * 0.87], [b * 0.66, 0.0]], n, t, farbe.darkened(0.45))
 		return
-	var pr := [[-b * 0.7, felge * 0.96], [-b * 0.92, felge + (r - felge) * 0.25], [-b, felge + (r - felge) * 0.55], [-b * 0.93, r - 0.022], [-b * 0.8, r - 0.005]]
+	var pr := [[-b * 0.92, felge * 0.96], [-b, felge + (r - felge) * 0.55], [-b * 0.86, r - 0.008]] if stufe == 1 else [[-b * 0.7, felge * 0.96], [-b * 0.92, felge + (r - felge) * 0.25], [-b, felge + (r - felge) * 0.55], [-b * 0.93, r - 0.022], [-b * 0.8, r - 0.005]]
 	if stufe > 1:
 		for x: float in [-0.3, 0.3]:                       # Längsrillen
 			pr += [[x * b * 1.0 - 0.007, r], [x * b * 1.0 - 0.005, r - 0.009], [x * b * 1.0 + 0.005, r - 0.009], [x * b * 1.0 + 0.007, r]]
-	pr += [[b * 0.8, r - 0.005], [b * 0.93, r - 0.022], [b, felge + (r - felge) * 0.55], [b * 0.92, felge + (r - felge) * 0.25], [b * 0.7, felge * 0.96]]
+	pr += [[b * 0.86, r - 0.008], [b, felge + (r - felge) * 0.55], [b * 0.7, felge * 0.96]] if stufe == 1 else [[b * 0.8, r - 0.005], [b * 0.93, r - 0.022], [b, felge + (r - felge) * 0.55], [b * 0.92, felge + (r - felge) * 0.25], [b * 0.7, felge * 0.96]]
 	dreh("gummi", pr, n, t, gummi)
 	# Felgenbett und Horn
 	dreh("alu", [[b * 0.72, felge * 1.0], [b * 0.84, felge * 0.995], [b * 0.84, felge * 0.93], [b * 0.6, felge * 0.9], [-b * 0.4, felge * 0.86]], n, t, farbe)
