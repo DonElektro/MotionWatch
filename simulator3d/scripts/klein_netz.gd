@@ -52,7 +52,7 @@ static func _leichte(art: String, v: int) -> ArrayMesh:
 				var a := TAU * i / 4.0 + v
 				b.blatt(Vector3.ZERO, Vector3(cos(a) * 0.12, 0.2, sin(a) * 0.12), 0.07, Color(0.27, 0.43, 0.17) if art != "duerr" else f, 0.6)
 				b.bluete(Vector3(cos(a + 0.7) * 0.08, 0.26 + 0.03 * (i % 2), sin(a + 0.7) * 0.08), 0.05, 3, f, Color(0, 0, 0, 0), Vector3(cos(a), 0, sin(a)) * 0.3, 0.2)
-	return b.fertig()
+	return gemeinsam(b.fertig())
 
 
 static func mat(weit: float, noise: Texture2D) -> ShaderMaterial:
@@ -184,7 +184,7 @@ class Bau:
 		arr[Mesh.ARRAY_TEX_UV] = u
 		var me := ArrayMesh.new()
 		me.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-		return gemeinsam(me)
+		return me
 
 
 static func _um(quelle: Mesh, farbe: Callable, pflanze: float, lage := Transform3D()) -> ArrayMesh:
@@ -284,7 +284,7 @@ static func _bauen(art: String, v: int) -> ArrayMesh:
 			for i in range(3):
 				var p := Vector3(b.r.randf_range(-0.35, 0.35), 0.03, b.r.randf_range(-0.35, 0.35))
 				_stein(b, p, Vector3(0.036, 0.033, 0.036), [Color(0.7, 0.14, 0.08), Color(0.66, 0.5, 0.12), Color(0.62, 0.2, 0.08)][i], 0.02, 1)
-	return b.fertig()
+	return gemeinsam(b.fertig())
 
 
 static func _stein(b: Bau, ort: Vector3, gross: Vector3, farbe: Color, buckel: float, fein: int) -> void:
