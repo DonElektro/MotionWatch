@@ -124,14 +124,14 @@ func _run() -> void:
 	quit()
 
 
-# Art: [Datei, Art der Grundform (actor.gd), Rückenhöhe wie die Grundform (m), Farbschläge [Nummer, Farbe der Grundform oder null], stehende Figur (bib_objekte.gd)]
+# Art: [Datei, Art der Grundform (actor.gd), Rückenhöhe wie die Grundform (m), Farbschläge [Nummer, Farbe der Grundform oder null], stehende Figur (bib_objekte.gd), Augen-Radius (m)]
 const ARTEN := {
-	"kuh": ["cow", 1.49, [1, 0, 2], "cow"],
-	"pferd": ["horse", 1.65, [0, 1, 2, 3], ""],
-	"schaf": ["sheep", 0.781, [0, 1], "sheep"],
-	"ziege": ["", 0.82, [0], "goat"],
-	"steinbock": ["ibex", 1.056, [0], ""],
-	"luchs": ["lynx", 0.726, [0], ""],
+	"kuh": ["cow", 1.49, [1, 0, 2], "cow", 0.022],
+	"pferd": ["horse", 1.65, [0, 1, 2, 3], "", 0.021],
+	"schaf": ["sheep", 0.781, [0, 1], "sheep", 0.012],
+	"ziege": ["", 0.82, [0], "goat", 0.013],
+	"steinbock": ["ibex", 1.056, [0], "", 0.015],
+	"luchs": ["lynx", 0.726, [0], "", 0.009],
 }
 const ALT_FARBE := {"cow": [1, 0, 2], "horse": [0, 1, 2, 3]}
 
@@ -222,7 +222,7 @@ func _welt() -> void:
 					var sc: Node3D = e["sc"]
 					sc.scale = Vector3.ONE * ein
 					h.add_child(sc)
-					_augen(sc.find_children("*", "Skeleton3D", true, false)[0], e["meta"], float(e["meta"]["augen_r"]) * 0.9)
+					_augen(sc.find_children("*", "Skeleton3D", true, false)[0], e["meta"], float(a[4]) / ein)
 					for m in sc.find_children("*", "MeshInstance3D", true, false):
 						(m as MeshInstance3D).set_surface_override_material(0, fell(e["meta"], ein, {"farbe": a[2][fi]}))
 					ap = sc.find_children("*", "AnimationPlayer", true, false)[0]
@@ -325,6 +325,8 @@ func _schnell() -> void:
 				v["fell"] = str_to_var(_arg("--fell"))
 			for m in sc.find_children("*", "MeshInstance3D", true, false):
 				(m as MeshInstance3D).set_surface_override_material(0, fell(meta, ein, v))
+			if ARTEN.has(meta["art"]):
+				_augen(sk, meta, float(ARTEN[meta["art"]][4]) / float(ARTEN[meta["art"]][1]) * float(meta["ruecken"]))
 		var zeilen := _arg("--bewegung", "Idle_2").split(",")
 		var blicke := _arg("--blick", "seite,schraeg").split(",")
 		var zeiten := _arg("--zeiten", "0").split_floats(",")

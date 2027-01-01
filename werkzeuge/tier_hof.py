@@ -816,12 +816,11 @@ def luchs_form(P, t):
     P = P * 0.8 + P0 * 0.2
     o = np.clip(t.wpre("Ear") * 1.5, 0, 1)
     P[:, 0] *= 1 - 0.22 * o                                                 # Ohren näher beisammen
-    auge = t.mat == "Eyes"
-    for sd in (1, -1):
-        m = auge & (P[:, 0] * sd > 0)
-        c = P[m].mean(0)
-        P[m] = c + (P[m] - c) * 1.7
-    vorn = np.clip(t.wsum(["Head"]) * 1.2, 0, 1) * sst(2.15, 2.3, P0[:, 2]) * (~auge)
+    m = t.mat == "Black"                                                    # kleiner Nasenspiegel
+    c = P[m].mean(0)
+    k = np.clip(t.wsum(["Head"]) * 1.2, 0, 1) * sst(0.26, 0.10, np.linalg.norm(P - c, axis=1))
+    P = P + (P - c) * [-0.38, -0.38, 0.0] * k[:, None]
+    vorn = np.clip(t.wsum(["Head"]) * 1.2, 0, 1) * sst(2.15, 2.3, P0[:, 2])
     P[:, 0] *= 1 + 0.22 * vorn                                              # breite, runde Schnauze
     return P
 
@@ -831,13 +830,19 @@ def luchs_zusatz(t):
     rng = np.random.default_rng(11)
     auge = (t.mat == "Eyes") & (t.P[:, 0] > 0)
     a = t.P[auge].mean(0)
+    t.mat = t.mat.astype("<U12")
+    t.mat[t.mat == "Eyes"] = "Main"                                         # Augen nach vorne gerichtet statt seitlich
+    K, I = kugel(12, 9)
     for s in (-1, 1):
-        for i in range(34):
-            w = (i % 17) / 16.0
-            f = np.array([0.0, a[1] - 0.02 - 0.30 * w, a[2] - (0.24 if i < 17 else 0.36) + 0.06 * w])
+        q = naechster(t, [0.205 * s, a[1] + 0.01, a[2] + 0.2], t.wsum(["Head"]) > 0.9)
+        anhaengen(t, t.P[q] + [0.0, 0.0, -0.028] + K * [0.062, 0.058, 0.05], I, "Eyes", knochen="Head")
+    for s in (-1, 1):
+        for i in range(69):
+            w = (i % 23) / 22.0
+            f = np.array([0.0, a[1] - 0.02 - 0.30 * w, a[2] - 0.20 - 0.09 * (i // 23) + 0.05 * w])
             m = (t.wsum(["Head", "Neck3"]) > 0.6) & (t.P[:, 0] * s > 0) & (t.wpre("Ear") < 0.1) & (t.mat != "Bart")
             q = naechster(t, f + [0.6 * s, 0, 0], m)
-            straehne(t, t.P[q] - [0.03 * s, 0, 0], [s * 0.5, -0.6 - 0.4 * w, -0.55], rng.uniform(0.15, 0.22) + 0.10 * w, 0.04, "Bart", 0.7,
+            straehne(t, t.P[q] + [-0.03 * s, rng.uniform(-0.05, 0.05), rng.uniform(-0.06, 0.06)], [s * 0.28, -0.5 - 0.6 * w, -0.75 + 0.3 * w], rng.uniform(0.13, 0.19) + 0.12 * w, 0.032, "Bart", 0.6,
                      quer=(0, 0.4, 1), maske=m, flach=0.45)
         ohr = (t.wsum(["Ear2." + ("L" if s > 0 else "R"), "Ear3." + ("L" if s > 0 else "R"), "Ear4." + ("L" if s > 0 else "R")]) > 0.0) | ((t.P[:, 0] * s > 0.1) & (t.P[:, 1] > a[1] + 0.25))
         sp = np.where(ohr & (t.P[:, 0] * s > 0) & (t.mat != "Bart"))[0]
@@ -872,7 +877,7 @@ def luchs_farbe(t, g, P):
     a = P[auge & (P[:, 0] > 0)].mean(0)
     unten = kopf * sst(a[1] - 0.12, a[1] - 0.26, y)
     col = mische(col, HELL * 1.05, unten)
-    col = mische(col, HELL * 1.1, kopf * np.exp(-((np.linalg.norm((P * [1, 1, 1] - [0, 0, 0])[:, :2] - [0, 0], axis=1) * 0) ** 2)) * np.exp(-(((x - a[0]) / 0.13) ** 2 + ((y - a[1] - 0.05) / 0.10) ** 2 + ((z - a[2]) / 0.16) ** 2)) * 0.8)
+    col = mische(col, HELL * 1.1, kopf * np.exp(-(((x - a[0]) / 0.10) ** 2 + ((y - a[1] - 0.03) / 0.09) ** 2 + ((z - a[2]) / 0.16) ** 2)) * 0.8)
     for dy in (0.16, 0.26):
         col = mische(col, S * 2, kopf * np.exp(-(((x - 0.09 - 0.1 * dy) / 0.022) ** 2)) * sst(a[1] + 0.06, a[1] + 0.14, y) * (1 - np.clip(g["ohr"] * 2, 0, 1)) * 0.5)
     ohr = np.clip(g["ohr"] * 1.5, 0, 1)
@@ -881,17 +886,23 @@ def luchs_farbe(t, g, P):
     col = mische(col, S, ohr * hint)
     col = mische(col, HELL * 0.9, ohr * (~hint))
     b = t.mat == "Bart"
-    col[b] = (HELL * 0.6 + np.array([0.34, 0.215, 0.115]) * 0.4) * (0.7 + 0.5 * nf[b, None])
-    unterst = b & (y < np.percentile(y[b], 12))
+    col[b] = (HELL * 0.45 + np.array([0.34, 0.215, 0.115]) * 0.55) * (0.8 + 0.4 * nf[b, None])
+    unterst = b & (y < np.percentile(y[b], 4))
     col[unterst] = S * 2
     col[t.mat == "Pinsel"] = S
     sw = g["schwanz"] > 0.5
     if sw.any():
         col[sw & (z < np.percentile(z[sw], 55))] = S
     col *= (0.88 + 0.12 * nz + 0.14 * nf)[:, None]
-    col[auge] = [0.03, 0.02, 0.012]
+    col[auge] = [0.30, 0.19, 0.045]
+    for s in (-1, 1):                                                       # dunkler Lidrand
+        c = a * [s, 1, 1]
+        col = mische(col, S * 2, sst(0.095, 0.07, np.linalg.norm(P - c, axis=1)) * (~auge))
     nase = t.mat == "Black"
     col[nase] = [0.16, 0.07, 0.055]
+    nm = P[nase].mean(0)
+    mund = kopf * sst(0.022, 0.008, x) * sst(nm[1] - 0.02, nm[1] - 0.05, y) * sst(nm[1] - 0.17, nm[1] - 0.14, y) * sst(nm[2] - 0.2, nm[2] - 0.1, z)
+    col = mische(col, S * 3, mund * (~nase))
     fell = np.where(auge | nase, 0.0, 1.0)
     kl = np.zeros(len(P))
     kl[auge] = 1
@@ -969,7 +980,7 @@ ARTEN = {
               "fest": ["Material.001", "Material.011"]},
     "steinbock": {"auge": ("Material.011", 0.07), "src": "Stag.gltf", "masse": _steinbock, "fein": 0.2, "zusatz": steinbock_zusatz, "farbe": steinbock_farbe,
                   "fest": ["Material.001", "Material.011"]},
-    "luchs": {"auge": ("Eyes", 0.07), "src": "Fox.gltf", "masse": _luchs, "fein": 0.085, "mal": 3, "form": luchs_form, "zusatz": luchs_zusatz, "farbe": luchs_farbe,
+    "luchs": {"auge": None, "augen_vor": 0.032, "src": "Fox.gltf", "masse": _luchs, "fein": 0.1, "mal": 3, "form": luchs_form, "zusatz": luchs_zusatz, "farbe": luchs_farbe,
               "fest": ["Eyes", "Black"]},
 }
 
@@ -1043,7 +1054,8 @@ def bauen(art, ordner, nach):
     mass = 0.5 * (l["FrontLowerLeg.L"] + l["BackLowerLeg.L"])
     sk.nach_umformen(fac, mass)
     t.stachel_spitze = np.zeros(0)
-    augen(t, *cfg["auge"])
+    if cfg["auge"]:
+        augen(t, *cfg["auge"])
     cfg["zusatz"](t)
     g = t.gruppen()
     P = t.P
@@ -1051,6 +1063,7 @@ def bauen(art, ordner, nach):
     col, alpha, klasse = cfg["farbe"](t, g, P)
     col = np.clip(col, 0, 1)
     meta = kennzahlen(art, t, g, klasse, {"walk_v": round(tempo(sk, "Walk"), 3), "gallop_v": round(tempo(sk, "Gallop"), 3)})
+    meta["augen"][2] = round(meta["augen"][2] + cfg.get("augen_vor", 0.0), 4)
     print("%s: %d Punkte, %d Dreiecke; %s" % (art, len(P), len(t.I), json.dumps(meta)))
     print("   Hufe (tiefster Punkt von / bis, Rutschen; Einheiten): %s" % pruefen(t, sk))
 
