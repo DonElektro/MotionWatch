@@ -70,7 +70,7 @@ func saum(innen: PackedVector3Array, aussen: PackedVector3Array, col: Color) -> 
 	"""ein Rand, der nach aussen durchsichtig wird (immer derselbe volle Punkt des Maschenbilds)"""
 	var t := tuecher[1]
 	for i in range(innen.size() - 1):
-		for e in [[innen[i], 1.0], [innen[i + 1], 1.0], [aussen[i + 1], 0.0], [innen[i], 1.0], [aussen[i + 1], 0.0], [aussen[i], 0.0]]:
+		for e in [[innen[i], 1.0], [aussen[i + 1], 0.0], [innen[i + 1], 1.0], [innen[i], 1.0], [aussen[i], 0.0], [aussen[i + 1], 0.0]]:
 			t.v.append(e[0])
 			t.n.append(Vector3.UP)
 			t.u.append(Vector2(0.016, 0.25))

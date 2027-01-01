@@ -8,10 +8,12 @@ extends SceneTree
 const FAELLE := {
 	"moveeye": [Vector3(0, 1.2, 0), Vector3(1.0, 2.5, -16.0), 66.0, 12.5, false, null],
 	"tag": [Vector3(-10.5, 1.7, -14.5), Vector3(2.0, 2.2, -19.5), 62.0, 12.5, false, null],
-	"person": [Vector3(0, 1.6, 26.0), Vector3(3.0, 1.0, -6.0), 12.0, 12.5, false, Vector3(3.0, 0, -6.5)],
+	"person": [Vector3(-1.5, 1.6, 26.0), Vector3(-1.5, 1.0, -6.0), 12.0, 12.5, false, Vector3(-1.7, 0, -6.5)],
 	"abend": [Vector3(-7.0, 1.7, 0.5), Vector3(-4.0, 2.2, -14.0), 62.0, 20.6, false, null],
 	"nacht": [Vector3(-7.0, 1.7, 0.5), Vector3(-4.0, 2.2, -14.0), 62.0, 23.5, false, null],
 	"schnee": [Vector3(-10.5, 1.9, -14.0), Vector3(2.5, 1.9, -19.0), 62.0, 12.5, true, null],
+	"schnee_oben": [Vector3(-3.0, 7.5, -8.5), Vector3(1.5, 0.8, -19.5), 62.0, 12.5, true, null],
+	"buero_nacht": [Vector3(-12.5, 1.7, -2.5), Vector3(-14.0, 1.4, -10.0), 55.0, 22.0, false, null],
 	"schnee_bagger": [Vector3(0.5, 2.6, -11.0), Vector3(6.0, 1.5, -16.0), 50.0, 12.5, true, null]}
 var main
 var vp: SubViewport
@@ -122,5 +124,8 @@ func _run() -> void:
 			await wait(5.0 if f[4] else 1.5)
 			var b := await _bild()
 			b.save_png("%swelt_%s_%s.png" % [_arg("--aus", "/tmp/"), name, "alt" if alt else "neu"])
+			if f[4]:
+				print("       Schnee: Boden %s, Lage %s, Schichten %d" % [main.grass_mat.get_shader_parameter("snow_amount"), main.schnee.dinge._soll if main.schnee.dinge != null else null,
+						s.root.find_children("auto", "MeshInstance3D", true, false).filter(func(x: MeshInstance3D) -> bool: return x.material_overlay != null).size()])
 			print("WELT %s %s: mittlere Helligkeit %.1f von 255" % [name, "alt" if alt else "neu", _mittel(b)])
 	quit()
