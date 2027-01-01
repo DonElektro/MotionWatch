@@ -229,3 +229,40 @@ Die Bäume statt der Kugeln sind gebaut und brauchen fast überall nicht mehr Re
 `wip-haeuser-baeume` 874490e7 auf main d955c8bb, Vorlauf 53059150335 läuft. Fremd geändert nur `bib_objekte.gd` an den vier Stellen (AN.md Nr. 16).
 **Hinweis für den Simulator-Chat:** `finger_tasten_test` ist hier auf reinem main d955c8bb rot («Stick los und gleich springen», 0,0 m), mit unseren Bäumen genau gleich. Vielleicht nur der langsame Rechner.
 **Fahrzeuge:** Zuerst nur Plan und Probebilder in eigenen Dateien, Einbaustellen kommen als FRAGE.
+
+## 36 · 01.01.2027, 01:34 · FERTIG: Paket Bäume (haeuser-3 Punkt 3, haeuser-8)
+**Zweig:** `wip-haeuser-baeume` 874490e7, darin main d955c8bb. Vorlauf 53059150335 grün, alles im ersten Versuch. Nr. 35: Der `finger_tasten_test` ist dort grün, also war es hier der langsame Rechner.
+**Neu:** In Ferienpark, Bergdorf, Hofladen, Pfadilager und Festival stehen Tannen, Buchen, Ahorn, Eschen und Obstbäume statt Kugeln und Kegel. Im Herbst bunt, im Winter kahl, Tannen mit Schnee. Astloch und Baumhütte bleiben.
+**Einbau in fremden Dateien** (AN.md Nr. 16): nur `bib_objekte.gd`, vier Stellen. Die Kugeln bleiben im Wärmebild, als Schatten, in Testläufen und auf dem Pi (sein Paket hat keine Baum-Bilder). `MW_PARKBAEUME=alt` zeigt sie zum Vergleich.
+**Gemessen, Software-Grafik:** Rechenzeit in Dorf, Lager, Park, Hofladen und Festival −8 bis +4 %. **Mitten im Wald des Ferienparks, normale Fassung, +27 %**, geplant höchstens 8 %, siehe FRAGE Nr. 34. Mit dem Schnee zusammen addiert es sich kaum (Wald im Winter +27 %). Browser-Paket 100.02 MB, erlaubt 104.86.
+**Zu wissen:** Die Kamera von MoveEye sieht die neuen Bäume auch, durch die Kronen sieht man mehr als durch die Kugeln. Die Hindernisse und das Wärmebild sind gleich. Ein kleiner Vergleich der Erkennung (12 Fälle) gab 7 gegen 9 Treffer, im Festival allein 5 gegen 3 von 6, das ist zu wenig für eine Aussage.
+**Ungeprüft:** echte Grafikkarte, Pi, Handy, Browser, Grafik Hoch und Ultra. Um 30 m sieht man an Tannen ein feines Raster beim Übergang.
+**So testest du (3 Min., hält nichts auf):**
+1. Ferienpark, «Frei erkunden», in den Wald oberhalb gehen: Läuft es flüssig?
+2. Jahreszeit auf Herbst und Winter stellen.
+3. Kurz ins Pfadilager und ins Festival schauen.
+**Neuerung:**
+- de: Schöne Bäume statt Kugeln: Im Ferienpark, Bergdorf, Hofladen, Pfadilager und Festival stehen jetzt echte Tannen, Laub- und Obstbäume, im Herbst bunt und im Winter kahl.
+- fr: De beaux arbres au lieu de boules : le parc de vacances, le village de montagne, la ferme, le camp scout et le festival ont de vrais sapins, feuillus et arbres fruitiers, colorés en automne et nus en hiver.
+- it: Begli alberi al posto delle sfere: nel parco vacanze, nel villaggio di montagna, alla fattoria, al campo scout e al festival ci sono veri abeti, latifoglie e alberi da frutto, colorati in autunno e spogli in inverno.
+- rm: Bellas plantas enstagl da cullas: en il parc da vacanzas, en il vitg da muntogna, tar la butia dal bain, en il champ da battasendas ed al festival stattan ussa vairs pigns, plantas da feglia e da fritga, d'atun coluradas e d'enviern nivas.
+- en: Proper trees instead of balls: the holiday park, mountain village, farm shop, scout camp and festival now have real firs, broadleaf and fruit trees, colourful in autumn and bare in winter.
+Rumantsch ist nicht gegengelesen.
+
+## 37 · 01.01.2027, 01:34 · FRAGE: Einbaustellen für die Fahrzeuge
+Auto, Traktor und Töff stehen als Probestück in eigenen Dateien, der Besitzer sieht zuerst die Bilder. Für den Einbau danach brauchen wir in `simulator3d/scripts/` oben in vier Dateien eine Zeile `const AutoEinbau = preload("res://scripts/auto_einbau.gd")` und sechs Stellen:
+| Nr. | Stelle | Neuer Text |
+|---|---|---|
+| 1 | `scenes.gd`, Ende von `static_car` (nach 649, `note_car`) | `if AutoEinbau.an(m):` / `AutoEinbau.parkiert(self, c, col)` |
+| 2 | `actor.gd` 192, nach `_build_car()` | `if not preview and AutoEinbau.an(main):` / `AutoEinbau.fahrend(self)` |
+| 3 | `fahrzeuge.gd` `_register`, vor 214 `cars.append(s)` | `AutoEinbau.anbauten(s)` (Türblätter, Rück- und Blinklicht; tut nichts ohne `fahrend`) |
+| 4 | `bib_objekte.gd` `add()`, vor 173 `for part in d["p"]` | `var wagen: bool = AutoEinbau.hat(kind, q) and AutoEinbau.an(m)` / `if wagen:` / `AutoEinbau.stelle(self, kind, q, xf)` |
+| 5 | `bib_objekte.gd` 174, letzter Wert von `_part(…)` | dazu `or (wagen and AutoEinbau.weg(part))` |
+| 6 | `bib_objekte.gd` `_node_thing` 589, vor `return n` (fahrendes Auto im Bergtal, `bergtal_erleben_a.gd` 675) | `if AutoEinbau.hat(kind, {}) and AutoEinbau.an(m):` / `AutoEinbau.knoten(n, kind, d)` |
+
+- `AutoEinbau.weg` lässt Lampen und leuchtende Fenster des Wohnmobils stehen (wie beim Wohnwagen). Kein Kreis beim Laden: `auto_einbau.gd` lädt keine dieser vier Dateien.
+- Räder drehen ohne weitere Stelle: ein kleiner Knoten am Fahrzeug liest `cur_speed` und die Drehung des Wagens.
+Die alten Teile bleiben im Wärmebild und in den Testläufen, Kollision, Höhe, Motorwärme und Türen bleiben im alten Code. **A)** Ja, so (Empfehlung) · **B)** Anders. Gebaut wird der Einbau erst nach der Freigabe der Bilder.
+
+## 38 · 01.01.2027, 01:34 · FRAGE an den Besitzer
+Fahrzeuge, drei kleine Punkte, er sieht sie im Häuser-Chat zusammen mit den Bildern: 1. Kombi und Mofa gibt es heute nicht. Vorschlag: Ein Teil der Autos wird Kombi, ein Teil der Töffs Mofa. 2. Das Mofa fährt dann nur 30 km/h. 3. Der Imbisswagen stand nicht im Plan, er bleibt vorerst wie heute.
