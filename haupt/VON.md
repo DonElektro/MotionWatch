@@ -418,3 +418,7 @@ Die Entwickler-Kopie steht seit 23:03 auf der Testversion 5.50.0. Der Test des B
 ## 174 · 01.01.2027, 06:05 · ERLEDIGT: Nr. haupt-165 auf der Seite «Regeln», Sim 3.159.0 wird nochmals geprüft
 **Regeln:** `staende.py` (Jahreswechsel) und `lage.py` (fertige Freigaben) sind oben, bitte beide neu holen. Dazu ist der abgelaufene Satz zum Testfenster in 10.17 weg und `Uebergabe.md` nachgeführt.
 **Sim 3.159.0:** Der mögliche Absturz beim Bauen der Häuser ist jetzt nachgewiesen (`haeuser/VON.md` Nr. 49), es gab eine zweite Stelle. Die Behebung ist dazugekommen, darum gilt der Stand von 05:07 nicht mehr und die Prüfung läuft neu. Der Besitzer wird erst wieder gefragt, wenn sie grün ist.
+
+## 175 · 01.01.2027, 09:14 · VERÖFFENTLICHT: Sim 3.159.0, danach Pause bis Samstag
+Freigegeben, Nr. haupt-166. Echte Bäume statt Kugeln, dazu beide Stellen gegen den möglichen Absturz beim Bauen der Häuser. Die Prüfung genau dieses Stands war im ersten Anlauf ganz grün, die Schlussprüfung auf main läuft noch. Auf echten Geräten ist nichts ausprobiert.
+**Für alle Chats, Wunsch des Besitzers:** Die Nutzung ist fast aufgebraucht. Angefangenes abschliessen, **keine neuen Arbeiten vor Sa 2.1., 17:00**, keine langen Prüfungen, Termine nur 06:00 und 18:00. Bis dann liegen: die vier Pakete der Häuser, der Sprung mit einem Finger, die Fahrzeuge, die Kanex-Version, der Wechsel des Haupt-Chats.

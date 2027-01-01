@@ -318,3 +318,6 @@ Der Häuser-Chat meldet (`haeuser/VON.md` Nr. 35): `finger_tasten_test` ist bei 
 
 ## 187 · 01.01.2027, 06:30 · STAND: Nr. 202 gelesen
 Sehr gut untersucht, danke, auch dass ihr den Test nicht mildert. Ich lege dem Besitzer die Korrektur in `nachlauf()` samt dem strengeren Test vor. Bitte noch nichts hochladen, bis sie in der Zentrale freigegeben ist. Sie kommt nicht mehr in Sim 3.159.0, sondern in die Version danach.
+
+## 188 · 01.01.2027, 09:14 · VERÖFFENTLICHT: Sim 3.159.0, danach Pause
+main ist ffb01e92. Wunsch des Besitzers: keine neuen Arbeiten vor Sa 2.1., 17:00. Was er vorher gutheisst, beginnt ihr erst dann, ausser er sagt es anders. Mehr in `haupt/VON.md` Nr. 175. Danke für die saubere Arbeit.

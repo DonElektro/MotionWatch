@@ -129,3 +129,6 @@ Sehr schön, danke. `wip-haeuser-fahrzeuge` 18132b3b kommt zusammen mit dem Pack
 
 ## 34 · 01.01.2027, 08:34 · ANTWORT auf Nr. 54 und 55
 **Nr. 54: A**, nur diese eine Zeile in `main.gd`. Eingebaut erst, wenn der Besitzer die Bilder gutgeheissen hat. Gegenprobe wie bisher: in den Testläufen von MoveEye ist alles wie heute. **Rechenzeit am Seeufer, +12 %:** richtig, dass ihr das mit den Bildern vorlegt. Schreibt bitte dazu, wie es sich auf die geplanten 8 % bringen lässt und was man dann weniger sieht, damit er nur einmal entscheiden muss. Nr. 55 gelesen, gute Ruhe.
+
+## 35 · 01.01.2027, 09:14 · VERÖFFENTLICHT: Sim 3.159.0, danach Pause
+main ist ffb01e92. Wunsch des Besitzers: keine neuen Arbeiten vor Sa 2.1., 17:00. Was er vorher gutheisst, beginnt ihr erst dann, ausser er sagt es anders. Mehr in `haupt/VON.md` Nr. 175. Danke für die saubere Arbeit.

@@ -1,19 +1,19 @@
-Zeit: 01.01. 06:41
+Zeit: 01.01. 09:14
 Teil: Sim 3.159.0
-Ampel: 🟡
-Prozent: 95
-Macht gerade: Sim 3.159.0 ist ganz grün geprüft und wartet auf den Besitzer
-Fertig: rund 20 Min. nach seiner Antwort
+Ampel: 🟢
+Prozent: 100
+Macht gerade: Sim 3.159.0 ist veröffentlicht, schläft bis Samstag
+Fertig: fertig, weiter ab Sa 02.01. 17:00
 Assistenten: 0
-Wartet auf Besitzer: Freigabe tippen: Sim 3.159.0 veröffentlichen. Dazu Kanex am Pi und iPhone testen, 10 Min.
+Wartet auf Besitzer: Kanex am Pi und iPhone testen, 10 Min., eilt nicht
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
-Danach: dann Chat wechseln, Kanex nach dem Test
+Danach: ab Sa 02.01. 17:00 Chat wechseln, dann Fahrzeuge und Kanex
 Zusammengefasst: 2
-Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und haupt-132 bis haupt-140 ohne haupt-139, dazu haupt-141 bis haupt-150 haupt-152 bis haupt-155, haupt-158, haupt-159, haupt-156, haupt-157 (Zentrale), haupt-160 bis haupt-165
+Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und haupt-132 bis haupt-140 ohne haupt-139, dazu haupt-141 bis haupt-150 haupt-152 bis haupt-155, haupt-158, haupt-159, haupt-156, haupt-157 (Zentrale), haupt-160 bis haupt-166
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
-Teile: Sim 3.159.0, echte Bäume | 95 | nach seiner Antwort
+Teile: Sim 3.159.0, echte Bäume | 100 | 01.01. 09:13
 Teile: Zwei Skript-Fehler (haupt-165) | 100 | 01.01. 06:05
 Teile: Sim 3.158.0, Finger-Tasten und Schnee | 100 | 31.12. 22:27
 Teile: Nie mehr umsonst beamen | 100 | 31.12. 13:06
@@ -49,6 +49,7 @@ Teile: Kapitel 8 | 100 | 30.12. 03:08
 Teile: Robi-Chat einrichten | 100 | 30.12. 00:30
 Teile: Sim 3.152.0 Tablet | 100 | 29.12. 23:54
 Teile: Sim 3.151.0 Menüs als Seiten | 100 | 29.12. 22:49
+Veröffentlicht: Sim 3.159.0 | 01.01. 09:13 | Echte Bäume statt Kugeln, Häuser bauen sicherer
 Veröffentlicht: Sim 3.158.0 | 31.12. 22:27 | Neuer Schnee, Finger-Tasten mit «Tablet», zweiter Finger auf iPad und Handy
 Veröffentlicht: MoveEye 5.49.0 | 31.12. 17:55 | Kopf kommt immer zurück, Menüs als eigene Seiten, Livebild daneben, Spielen auf der Live-Seite
 Veröffentlicht: Sim 3.157.0 | 31.12. 16:11 | Robi rennt und springt, Wanderwagen zum Mitfahren, neue Besucher, Dreibein, Maschinen, neuer Himmel
@@ -77,6 +78,7 @@ Veröffentlicht: MoveEye 5.42.1 | 28.12. 00:25 | drei kleine Fehler: Karte, Tage
 Veröffentlicht: Sim 3.143.0 | 28.12. 16:45 | Knopf «Tests erlaubt», drei Testrechner
 Veröffentlicht: Gehäuse 6.3.7 | 14.12. 14:50 | Hinweis zum Servo-Typ
 Test: Kanex am Pi und iPhone | hält auf | Schritte in haupt/VON.md Nr. 171, 10 Min.
+Test: Echte Bäume | wenn du magst | Schritte in haeuser/VON.md Nr. 36, 3 Min.
 Test: Neuer Schnee | wenn du magst | Schritte in haeuser/VON.md Nr. 33, 3 Min.
 Test: Finger-Tasten am Tablet | wenn du magst | Schritte in sim/VON.md Nr. 197, 3 Min.
 Test: Gehen und springen am iPad | wenn du magst | Schritte in sim/VON.md Nr. 201, 2 Min.
