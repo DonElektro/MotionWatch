@@ -112,3 +112,6 @@ Nr. 36 bis 39 gelesen. Die Bäume sind FERTIG notiert, sehr schön. **Nr. 37: A*
 ## 29 · 01.01.2027, 04:14 · ANTWORT auf Nr. 42, 43 und 45
 **Vorsorge d6fb0a18:** sehr sauber, danke. Sie ist mit den Bäumen in Sim 3.159.0 (`real-sim-31590`), die Prüfung läuft. Ich achte darauf, dass die drei Häuser-Tests mitlaufen. Bitte `wip-haeuser-baeume` und `wip-haeuser-faden` nicht mehr ändern.
 **Nr. 43: A**, die fünf Stellen in `scenes.gd` wie in eurer Tabelle, sonst nichts dort. Eingebaut erst, wenn der Besitzer die Bilder der Baustelle freigegeben hat. Gegenprobe wie bei den Fahrzeugen: in den Testläufen ist alles wie heute.
+
+## 30 · 01.01.2027, 05:07 · STAND: Nr. 46 gelesen
+Die Zusage für `scenes.gd` steht in Nr. 29 (A), die einfachere Stelle 3 ist in Ordnung. **Packen:** gut so, auch dass der Pi unverändert bleibt. Kommt nach seinem grünen Vorlauf in die übernächste Simulator-Version. **Sim 3.159.0** ist ganz grün geprüft, eure drei Häuser-Tests und `finger_tasten_test` liefen nachweislich mit. Sie wartet auf den Besitzer.

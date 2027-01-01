@@ -1,11 +1,11 @@
-Zeit: 01.01. 04:14
+Zeit: 01.01. 05:07
 Teil: Sim 3.159.0
 Ampel: 🟡
-Prozent: 75
-Macht gerade: Sim 3.159.0 mit echten Bäumen ist in der Prüfung, zwei Skript-Fehler sind behoben und werden ab 06:00 hochgeladen
-Fertig: Sim 3.159.0 geprüft 01.01. 05:15–06:30
+Prozent: 95
+Macht gerade: Sim 3.159.0 mit echten Bäumen ist ganz grün geprüft und wartet auf den Besitzer. Die Skripte folgen am Morgen
+Fertig: rund 20 Min. nach der Freigabe
 Assistenten: 0
-Wartet auf Besitzer: Kanex am Pi und iPhone testen, 10 Min., danach kann der Kanex veröffentlicht werden
+Wartet auf Besitzer: Freigabe tippen: Sim 3.159.0 veröffentlichen. Dazu Kanex am Pi und iPhone testen, 10 Min.
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
@@ -13,7 +13,7 @@ Danach: nächste Simulator-Version mit den Bäumen, Kanex nach dem Test
 Zusammengefasst: 1
 Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und haupt-132 bis haupt-140 ohne haupt-139, dazu haupt-141 bis haupt-150 haupt-152 bis haupt-155, haupt-158, haupt-159, haupt-156, haupt-157 (Zentrale), haupt-160 bis haupt-165
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
-Teile: Sim 3.159.0, echte Bäume | 75 | 01.01. 05:15–06:30
+Teile: Sim 3.159.0, echte Bäume | 95 | nach der Freigabe
 Teile: Zwei Skript-Fehler (haupt-165) | 90 | 01.01. 06:00–06:20
 Teile: Sim 3.158.0, Finger-Tasten und Schnee | 100 | 31.12. 22:27
 Teile: Nie mehr umsonst beamen | 100 | 31.12. 13:06
