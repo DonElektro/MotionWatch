@@ -28,7 +28,7 @@ static func _raupen(a: Auto) -> void:
 	for s: float in [-1.0, 1.0]:
 		var x := 1.18 * s
 		var um := 4.0 * zl + TAU * r
-		var n := a.seg(46, 34, 18)
+		var n := a.seg(46, 44, 18)
 		var ringe := []
 		for i in range(n + 1):                            # das Band, darauf die Platten
 			var p := _bahn(um * i / n, zl, r - 0.02 if a.stufe > 0 else r + 0.005)
