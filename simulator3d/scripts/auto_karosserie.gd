@@ -197,20 +197,19 @@ func haut() -> void:
 			var a := PI * i / nb
 			marken.append([s_z(zr - r * cos(a)), ry + r * sin(a)])
 	marken.sort_custom(func(a, b): return a[0] < b[0])
-	var t := [0.0, 0.05, 0.14, 0.28, 0.42, 0.54, 0.64, 0.73, 0.81, 0.88, 0.925, 0.96, 0.985, 1.0]
-	if stufe == 1:
-		t = [0.0, 0.1, 0.3, 0.5, 0.68, 0.82, 0.92, 0.97, 1.0]
-	elif stufe == 0:
-		t = [0.0, 0.14, 0.32, 0.6, 0.88, 1.0]
+	# Zwei Bänder: unten bis zur Gurtlinie (folgt dem Radlauf), darüber gleich hohe Reihen, sonst zackt der Glanz auf dem Kotflügel
+	var gurt := float(f.get("gurt", 0.15))
+	var t: Array = [[0.0, 0.07, 0.2, 0.36, 0.52, 0.68, 0.84, 1.0], [0.0, 0.15, 0.4, 0.7, 1.0], [0.0, 0.2, 0.55, 1.0]][2 - stufe]
+	var band: Array = [[0.72, 0.52, 0.36, 0.22, 0.11, 0.04, 0.0], [0.55, 0.28, 0.1, 0.0], [0.33, 0.0]][2 - stufe]
 	for seite: float in [1.0, -1.0]:
 		var p := []
 		var n := []
-		for k: float in t:
+		for k in range(t.size() + band.size()):
 			var zp := PackedVector3Array()
 			var zn := PackedVector3Array()
 			for m: Array in marken:
 				var yo := oben((_bei(m[0])[0] as Vector2).y)
-				var y := lerpf(m[1], yo, k)
+				var y: float = lerpf(m[1], yo - gurt, t[k]) if k < t.size() else yo - gurt * float(band[k - t.size()])
 				zp.append(ort(m[0], y, seite))
 				zn.append(nach(m[0], y, seite))
 			p.append(zp)

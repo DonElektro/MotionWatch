@@ -11,7 +11,7 @@ const CHROM := Color(0.68, 0.69, 0.71)
 static func bauen(stufe := 2, lack := Color(0.8, 0.1, 0.1), mit_fahrer := true) -> Dictionary:
 	var h := Netz.new(stufe)
 	var t := {"haupt": h, "licht": Netz.new(stufe), "schluss": Netz.new(stufe), "blink_l": Netz.new(stufe), "blink_r": Netz.new(stufe)}
-	_rahmen(h, lack)
+	_rahmen(h, lack, mit_fahrer)
 	_motor(h)
 	_front(h, t, lack)
 	_heck(h, t, lack)
@@ -20,7 +20,7 @@ static func bauen(stufe := 2, lack := Color(0.8, 0.1, 0.1), mit_fahrer := true) 
 	return t
 
 
-static func _rahmen(h: Netz, lack: Color) -> void:
+static func _rahmen(h: Netz, lack: Color, faehrt: bool) -> void:
 	# Tank: hinten schmal zwischen den Knien, vorn breit und hoch
 	var rr := []
 	for e in [[0.13, 0.055, 0.80, 0.05], [0.10, 0.085, 0.80, 0.075], [0.02, 0.11, 0.81, 0.10], [-0.10, 0.145, 0.825, 0.125], [-0.22, 0.165, 0.835, 0.135], [-0.32, 0.16, 0.835, 0.125], [-0.39, 0.13, 0.83, 0.10], [-0.43, 0.085, 0.825, 0.065], [-0.445, 0.04, 0.82, 0.03]]:
@@ -56,7 +56,8 @@ static func _rahmen(h: Netz, lack: Color) -> void:
 		h.rohr("matt", [Vector3(0.10 * s, 0.33, 0.10), Vector3(0.24 * s, 0.33, 0.10)], 0.013, GRAU, 8, 1)          # Fussrasten
 		h.polster("gummi", Vector3(0.235 * s, 0.335, 0.10), Vector3(0.10, 0.026, 0.035), 0.012, DUNKEL)
 	h.polster("matt", Vector3(0.105, 0.345, 0.42), Vector3(0.03, 0.05, 0.50), 0.014, DUNKEL, Basis(Vector3.RIGHT, 0.10))          # Kettenschutz
-	h.rohr("matt", [Vector3(-0.10, 0.29, 0.02), Vector3(-0.17, 0.16, 0.10), Vector3(-0.235, 0.01, 0.17)], 0.011, GRAU, 7)              # Seitenständer
+	h.rohr("matt", [Vector3(-0.10, 0.29, 0.02), Vector3(-0.13, 0.24, 0.20), Vector3(-0.14, 0.25, 0.36)] if faehrt else
+			[Vector3(-0.10, 0.29, 0.02), Vector3(-0.17, 0.16, 0.10), Vector3(-0.235, 0.01, 0.17)], 0.011, GRAU, 7)                        # Seitenständer
 
 
 static func _motor(h: Netz) -> void:

@@ -80,7 +80,9 @@ func _lauf() -> void:
 	env.background_mode = Environment.BG_SKY
 	env.sky = Sky.new()
 	env.sky.sky_material = ProceduralSkyMaterial.new()
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.sky.process_mode = Sky.PROCESS_MODE_REALTIME
+	env.sky.radiance_size = Sky.RADIANCE_SIZE_256
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR      # fest: das Himmelslicht kommt in der Software-Grafik nicht jedes Mal an
 	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	var we := WorldEnvironment.new()
 	we.environment = env
@@ -142,10 +144,11 @@ func _zeit(abend: bool) -> void:
 	sm.sky_horizon_color = Color("8a6a6e") if abend else Color("c4d8e6")
 	sm.ground_horizon_color = sm.sky_horizon_color
 	sm.ground_bottom_color = Color("2a2a30") if abend else Color("8a9a80")
-	env.ambient_light_energy = 0.30 if abend else 0.62
+	env.ambient_light_color = Color(0.62, 0.66, 0.80) if abend else Color(0.80, 0.92, 1.0)
+	env.ambient_light_energy = 0.42 if abend else 0.40
 	sonne.rotation_degrees = Vector3(-7, 60, 0) if abend else Vector3(-42, 142, 0)
-	sonne.light_color = Color("ff9a68") if abend else Color("fff0da")
-	sonne.light_energy = 0.15 if abend else 0.95
+	sonne.light_color = Color("ff9a68") if abend else Color("fff6ea")
+	sonne.light_energy = 0.15 if abend else 0.80
 
 
 func _alt(name: String, abend: bool) -> Node3D:
@@ -160,7 +163,7 @@ func _alt(name: String, abend: bool) -> Node3D:
 			c.free()
 		a.lights.clear()
 		a._build_car()
-		if (a.body_root.get_child(0) as MeshInstance3D).material_override.albedo_color.is_equal_approx(FARBE[name]):
+		if a.body_root.get_children().any(func(c: Node) -> bool: return c is MeshInstance3D and c.mesh is BoxMesh and c.material_override.albedo_color.is_equal_approx(FARBE[name])):
 			break
 	for c in a.body_root.get_children():
 		if c is MeshInstance3D and c.layers == 2:
