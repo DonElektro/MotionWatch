@@ -36,7 +36,7 @@ static func bauen(art: String, stufe := 2, q := {}) -> Netz:
 static func _hecke(n: Netz, l: float, h: float, col: Color, dick: float) -> void:
 	"""längs x, von -l/2 bis l/2; die Wellen wiederholen sich an den Enden, gleiche Stücke schliessen darum ohne Fuge an"""
 	var fein := n.stufe > 0
-	var b := dick / 2 - (0.07 if fein else 0.0)
+	var b := dick / 2 - (0.095 if fein else 0.0)
 	var o := h - (0.05 if fein else 0.0)
 	var ni := maxi(2, int(l / [0.9, 0.45, 0.28][n.stufe]))
 	var profil := [Vector2(-0.90, 0.0), Vector2(-1.0, 0.30), Vector2(-1.0, 0.62), Vector2(-0.95, 0.88), Vector2(-0.72, 0.985), Vector2(0.0, 1.0),
@@ -56,7 +56,7 @@ static func _hecke(n: Netz, l: float, h: float, col: Color, dick: float) -> void
 	for j in range(profil.size()):                                # an den Enden wie im Inneren: keine Naht
 		nn[0][j] = Vector3(0, nn[0][j].y, nn[0][j].z).normalized()
 		nn[ni][j] = nn[0][j]
-	var dunkel := col.darkened(0.12)
+	var dunkel := col.darkened(0.25)
 	var hell := dunkel.lightened(0.05) if fein else col.lightened(0.05)
 	var grund := dunkel if fein else col.darkened(0.12)
 	var farbe := func(_i: int, j: int) -> Color:

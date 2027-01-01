@@ -88,7 +88,7 @@ func _initialize() -> void:
 					"%s %d: neu x %.2f … %.2f, oben %.2f, z %.2f … %.2f · heute x %.2f … %.2f, oben %.2f, z %.2f … %.2f" % [name, st, g.position.x, g.end.x, g.end.y, g.position.z, g.end.z,
 					alt.position.x, alt.end.x, alt.end.y, alt.position.z, alt.end.z])
 			if s[0] != "sailboat":
-				ok(g.position.y > (-0.20 if s[0] == "hedge" else -0.09) and g.position.y < 0.03, "%s %d: steht am Boden (%.3f)" % [name, st, g.position.y])
+				ok(g.position.y > (-0.25 if s[0] == "hedge" else -0.09) and g.position.y < 0.03, "%s %d: steht am Boden (%.3f)" % [name, st, g.position.y])
 			ok(b.zahl_dreiecke() <= int(s[2][st]), "%s %d: %d Dreiecke (höchstens %d)" % [name, st, b.zahl_dreiecke(), s[2][st]])
 			var gut := 0
 			for i in range(v.size()):

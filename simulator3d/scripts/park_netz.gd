@@ -395,7 +395,8 @@ func zweig(ort: Vector3, oben: Vector3, aussen: Vector3, gross: float, mitte: Ve
 
 # ---- Materialien ------------------------------------------------------------------------------------------------------------
 static func laub_stoff(farbe: Color, rauschen: Texture2D) -> ShaderMaterial:
-	"""Material der Zweige wie bei den Hecken des Campingplatzes (baeume.gd _karten_mat); ohne Bild (Pi-Paket) null"""
+	"""Material der Zweige wie bei den Hecken des Campingplatzes (baeume.gd _karten_mat); ohne Bild (Pi-Paket) null. farbe = Farbe der Hecke
+	in der Bibliothek; die Zweige sind heller und wärmer, weil ein Teil im eigenen Schatten liegt (am Bild abgeglichen)"""
 	if not ResourceLoader.exists(LIGUSTER):
 		return null
 	var m := ShaderMaterial.new()
@@ -409,8 +410,9 @@ static func laub_stoff(farbe: Color, rauschen: Texture2D) -> ShaderMaterial:
 	m.set_shader_parameter("foto_ref", Color(0.1443, 0.1604, 0.0702).linear_to_srgb())
 	var f := PackedColorArray()
 	var s := PackedColorArray()
+	var hell := Color(minf(farbe.r * 2.15, 1.0), minf(farbe.g * 1.70, 1.0), minf(farbe.b * 1.90, 1.0))
 	for i in range(16):
-		f.append(farbe)
+		f.append(hell)
 		s.append(Color(0, 0, 0, 0))
 	m.set_shader_parameter("cols", f)
 	m.set_shader_parameter("states", s)
