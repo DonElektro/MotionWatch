@@ -5,7 +5,7 @@ Prozent: 100
 Macht gerade: schläft. Kanex ist fertig, der Pi ist für den Test des Besitzers bereit. Vorschlag zu flüssigeren Bildern abgegeben
 Fertig: gebaut und geprüft, Veröffentlichung beim Haupt-Chat
 Assistenten: 0
-Wartet auf Besitzer: nichts
+Wartet auf Besitzer: Kanex am iPhone und am Pi testen, 10 Min., hält die Veröffentlichung auf
 Problem: keines
 Modell: Opus 5.6
 Danach: Test des Besitzers mit dem Kanex, sobald eine Testversion auf dem Pi ist (iPhone 3 Min., Pi 5 Min.)
