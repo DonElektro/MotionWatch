@@ -1,251 +1,191 @@
 extends SceneTree
-## Vorher/Nachher-Bilder der Tiere (Paket 3 «Tiere echt»), ohne Fenster unter Xvfb aus dem Quelltext:
-##   cd simulator3d && HOME=<test-home> xvfb-run -a -s "-screen 0 1280x720x24" <godot> --path . -s "$PWD/../werkzeuge/tier_bilder.gd" \
-##       -- --no-update --grafik normal [--flora alt|normal|hoch] --ansichten <ansichten.json> --aus <ordner/prefix_>
-## ansichten.json: [{"name", "scene", "hour", "pos": [x,y,z], "look": [x,y,z], "fov", "ground",
-##                  "tiere": [{"kind", "at": [x,z], "to": [x,z], "walk_s", "stand": true, "idle": "lie", "freeze"}],
-##                  "waerme": true, "fps_s",
-##                  "blick": [x,y,z], "hoehe", "vor_kopf": true, "ir": true}]
-##   blick: die Kamera schaut aus dieser Richtung auf die Tiere (alle im Bild); vor_kopf: die Tiere vor die MoveEye-Kamera
-##   (at / to = [rechts, vorne] in m), Infrarot an, dazu <prefix><name>_kopf.png (Bild der MoveEye-Kamera)
-##   stand: das Tier bleibt stehen (Ruhe-Bewegung), sonst geht es walk_s Sekunden und wird dann angehalten.
-## Schreibt <prefix><name>.png (freie Ansicht), mit "waerme" auch <prefix><name>_waerme.png (Wärmebild derselben Kamera,
-## entschlüsselt, Farben «inferno» über 0 … 40 °C) und <prefix>werte.json (Bilder/s, Zeichenaufrufe, Dreiecke je Ansicht).
+## Tiere (haeuser-3, Punkt 5): Probebilder der Tier-Modelle, unter Xvfb aus simulator3d/. Baut nichts in die Welten ein.
+##   schnell, eigene kleine Wiese:  xvfb-run -a <godot> --path . --rendering-driver opengl3 -s "$PWD/../werkzeuge/tier_bilder.gd" -- --no-update --schnell
+##       --datei /pfad/a.bin[,b.gltf] --aus <prefix_> [--bewegung Walk] [--zeiten 0,0.3,0.6] [--blick seite,schraeg,vorne] [--ruecken 1.49]
+##   in der Welt, _alt (heutige Grundform) und _neu (Modell) aus demselben Blick: dasselbe ohne --schnell und --datei
+##       --aus <prefix_> [--nur kuh,pferd] [--gross 960x640]
+## Hellstes von vier Bildern (Software-Grafik).
 
-var main
+const BLICK := {"seite": Vector3(1.0, 0.18, 0.0), "schraeg": Vector3(0.72, 0.24, 0.72), "vorne": Vector3(0.12, 0.12, 1.0), "hinten": Vector3(0.6, 0.3, -0.8), "oben": Vector3(0.05, 1.0, 0.0)}
+## Farbschläge (so kommen sie in Stufe 2 nach tier_modell.gd VARIANTEN): Schalter von maggie_fell.gdshader, lineare Farben
+const FELL := {
+	"kuh": [
+		{"kante": 1.0, "weiss": Vector3(0.72, 0.69, 0.62)},                                                        # Fleckvieh, rotbraun-weiss
+		{"kante": 1.0, "weiss": Vector3(0.72, 0.70, 0.66), "umfaerben": 1.0, "f_dunkel": Vector3(0.010, 0.009, 0.009),
+			"f_mittel": Vector3(0.020, 0.018, 0.018), "f_hell": Vector3(0.38, 0.24, 0.21), "hell_ref": 0.36},        # schwarz-weiss
+		{"kante": 1.0, "weiss": Vector3(0.27, 0.19, 0.125), "umfaerben": 1.0, "f_dunkel": Vector3(0.09, 0.062, 0.043),
+			"f_mittel": Vector3(0.19, 0.13, 0.085), "f_hell": Vector3(0.20, 0.15, 0.12), "hell_ref": 0.24, "kante_unruhe": 0.6}],   # Braunvieh
+	"pferd": [
+		{},                                                                                                          # Brauner
+		{"umfaerben": 1.0, "f_dunkel": Vector3(0.008, 0.007, 0.007), "f_mittel": Vector3(0.022, 0.017, 0.014), "f_hell": Vector3(0.04, 0.03, 0.025), "hell_ref": 0.2},   # Rappe
+		{"umfaerben": 1.0, "f_dunkel": Vector3(0.30, 0.29, 0.28), "f_mittel": Vector3(0.55, 0.54, 0.52), "f_hell": Vector3(0.68, 0.67, 0.64), "hell_ref": 0.2},   # Schimmel
+		{"umfaerben": 1.0, "f_dunkel": Vector3(0.20, 0.09, 0.03), "f_mittel": Vector3(0.34, 0.14, 0.045), "f_hell": Vector3(0.42, 0.2, 0.075), "hell_ref": 0.2}],   # Fuchs
+}
 var vp: SubViewport
-var vt: SubViewport
 var cam: Camera3D
-var camt: Camera3D
-var out := "/tmp/tiere_"
-var views: Array = []
-var res := {}
+
+
+func _arg(k: String, d := "") -> String:
+	var a := OS.get_cmdline_user_args()
+	var i := a.find(k)
+	return a[i + 1] if i >= 0 and i + 1 < a.size() else d
+
+
+func _hat(k: String) -> bool:
+	return k in OS.get_cmdline_user_args()
 
 
 func _initialize() -> void:
-	var args := OS.get_cmdline_user_args()
-	var i := args.find("--aus")
-	if i >= 0:
-		out = args[i + 1]
-	i = args.find("--ansichten")
-	if i >= 0:
-		var js = JSON.parse_string(FileAccess.get_file_as_string(args[i + 1]))
-		if typeof(js) != TYPE_ARRAY:
-			printerr("TIERE Ansichten nicht lesbar: ", args[i + 1])
-			quit(2)
-			return
-		views = js
-	i = args.find("--flora")
-	if i >= 0:
-		load("res://scripts/flora.gd").modus = args[i + 1]
-	main = load("res://main.tscn").instantiate()
-	root.add_child(main)
-	current_scene = main
 	_run.call_deferred()
 
 
-func wait(s: float) -> void:
-	await create_timer(s).timeout
+func laden(pfad: String) -> Dictionary:
+	"""GLB (auch gepackt, gzip) oder glTF lesen: {"sc", "meta"}"""
+	var b := FileAccess.get_file_as_bytes(pfad)
+	if b.size() > 2 and b[0] == 0x1f and b[1] == 0x8b:
+		b = b.decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP)
+	var doc := GLTFDocument.new()
+	var st := GLTFState.new()
+	if b.is_empty() or doc.append_from_buffer(b, "", st) != OK:
+		push_error("nicht lesbar: " + pfad)
+		return {}
+	var meta: Dictionary = (st.json["scenes"][0] as Dictionary).get("extras", {}).get("moveeye", {})
+	return {"sc": doc.generate_scene(st), "meta": meta}
 
 
-func _quiet() -> void:
-	main.control({"action": "set", "id": "auto", "value": false})
-	for v in main.visitors.get_children():
-		v.queue_free()
+func fell(meta: Dictionary, einheit: float, v: Dictionary) -> ShaderMaterial:
+	var fm := ShaderMaterial.new()
+	fm.shader = load("res://shaders/maggie_fell.gdshader")
+	fm.set_shader_parameter("haar", 370.0 * einheit)
+	fm.set_shader_parameter("rand", 0.3)
+	fm.set_shader_parameter("bein_y", float(meta.get("bein_y", 1.35)))
+	var art: Array = FELL.get(meta.get("art", ""), [{}])
+	var f: Dictionary = (art[int(v.get("farbe", 0)) % art.size()] as Dictionary).duplicate()
+	f.merge(v.get("fell", {}), true)
+	v = {"fell": f}
+	for k: String in v.get("fell", {}):
+		fm.set_shader_parameter(k, v["fell"][k])
+	return fm
 
 
-func _inferno(f: float) -> Color:
-	var stops := [Color(0, 0, 0.02), Color(0.34, 0.06, 0.43), Color(0.73, 0.21, 0.33), Color(0.98, 0.55, 0.04), Color(0.99, 1.0, 0.64)]
-	f = clampf(f, 0.0, 1.0) * 4.0
-	var k := int(minf(3.0, floorf(f)))
-	return stops[k].lerp(stops[k + 1], f - k)
+func _aabb(sk: Skeleton3D) -> AABB:
+	var b := AABB(sk.global_transform * sk.get_bone_global_pose(0).origin, Vector3.ZERO)
+	for i in range(sk.get_bone_count()):
+		if not sk.get_bone_name(i).begins_with("Pole"):
+			b = b.expand(sk.global_transform * sk.get_bone_global_pose(i).origin)
+	return b
 
 
-func _waerme_bild(img: Image) -> Image:
-	if img.get_format() != Image.FORMAT_RGBA8:
-		img.convert(Image.FORMAT_RGBA8)
-	var w := img.get_width()
-	var h := img.get_height()
-	var d := img.get_data()
-	var o := Image.create(w, h, false, Image.FORMAT_RGB8)
-	var lo := 0.0
-	var hi := 40.0
-	for y in range(h):
-		for x in range(w):
-			var a := (y * w + x) * 4
-			var t: float = main.th_hi[d[a]] + main.th_lo[d[a + 1]] - 40.0
-			o.set_pixel(x, y, _inferno((t - lo) / (hi - lo)))
-	return o
+func _hell(im: Image) -> float:
+	var s := 0.0
+	for y in range(0, im.get_height(), 4):
+		for x in range(0, im.get_width(), 4):
+			s += im.get_pixel(x, y).get_luminance()
+	return s
+
+
+func _bild() -> Image:
+	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	await RenderingServer.frame_post_draw
+	var im: Image = null
+	var hell := -1.0
+	for i in range(4):
+		await RenderingServer.frame_post_draw
+		var b := vp.get_texture().get_image()
+		var h := _hell(b)
+		if h > hell:
+			hell = h
+			im = b
+	vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	im.convert(Image.FORMAT_RGB8)
+	return im
 
 
 func _run() -> void:
-	await wait(3.0)
-	main.eco_idle = false
-	var args := OS.get_cmdline_user_args()
-	var qi := args.find("--qual")
-	if qi >= 0:
-		main._set_quality(args[qi + 1])
-	var Fl = load("res://scripts/flora.gd")
-	print("TIERE flora=", Fl.stufe(main), " quality=", main.quality, " grafik=", main.grafik_mode, " gpu=",
-			RenderingServer.get_video_adapter_name(), " forward_plus=", RenderingServer.get_rendering_device() != null,
-			" MW_TIERE=", OS.get_environment("MW_TIERE"))
+	await process_frame
 	vp = SubViewport.new()
-	vp.size = Vector2i(1280, 720)
-	vp.world_3d = root.world_3d
-	vp.msaa_3d = root.msaa_3d
+	vp.msaa_3d = Viewport.MSAA_4X
 	vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
-	root.add_child(vp)
-	var fl = main.get_node_or_null("flora_licht")
-	if fl != null:
-		fl.attach(vp)
+	var g := _arg("--gross", "640x480").split("x")
+	vp.size = Vector2i(int(g[0]), int(g[1]))
 	cam = Camera3D.new()
-	cam.cull_mask = 1
-	cam.far = 2000.0
-	vp.add_child(cam)
-	cam.current = true
-	vt = SubViewport.new()
-	vt.size = Vector2i(640, 360)
-	vt.world_3d = root.world_3d
-	vt.msaa_3d = Viewport.MSAA_DISABLED
-	vt.render_target_update_mode = SubViewport.UPDATE_DISABLED
-	root.add_child(vt)
-	camt = Camera3D.new()
-	camt.cull_mask = 2
-	camt.far = 2000.0
-	camt.attributes = CameraAttributesPractical.new()
-	camt.environment = main.th_env
-	vt.add_child(camt)
-	camt.current = true
-	var cur_scene := ""
-	for v in views:
-		var sc := str(v.get("scene", "wild"))
-		if sc != cur_scene:
-			main.set_scene(sc)
-			cur_scene = sc
-			await wait(4.0)
-		_quiet()
-		await wait(0.3)
-		main.weather = str(v.get("weather", "clear"))
-		main.wind = float(v.get("wind", 5.0))
-		main.set_hour(float(v.get("hour", 13.0)))
-		var p: Array = v["pos"]
-		var l: Array = v["look"]
-		var pos := Vector3(p[0], p[1], p[2])
-		var look := Vector3(l[0], l[1], l[2])
-		if v.get("ground", true):
-			pos.y += main.ground_y(pos.x, pos.z)
-			look.y += main.ground_y(look.x, look.z)
-		cam.fov = float(v.get("fov", 40.0))
-		cam.look_at_from_position(pos, look, Vector3.UP)
-		camt.fov = cam.fov
-		camt.global_transform = cam.global_transform
-		main.view_cam.global_transform = cam.global_transform
-		main.view_cam.fov = cam.fov
-		var actors: Array = []
-		var walk := 0.0
-		if v.has("seed"):
-			seed(int(v["seed"]))                                       # same colours / breeds before and after
-		var kopf: Transform3D = (main.cams[0] as Camera3D).global_transform
-		if v.has("vor_kopf"):
-			main.cond["ir"] = bool(v.get("ir", true))                # infrared light of the MoveEye camera at night
-			cam.global_transform = kopf
-			cam.fov = (main.cams[0] as Camera3D).fov
-			camt.global_transform = kopf
-			camt.fov = cam.fov
-		for tier in v.get("tiere", []):
-			var at: Array = tier["at"]
-			var to: Array = tier.get("to", at)
-			var p0 := Vector3(at[0], 0, at[1])
-			var p1 := Vector3(to[0], 0, to[1])
-			if v.has("vor_kopf"):                                      # at / to: [to the right, ahead] of the MoveEye camera
-				var fw := -kopf.basis.z
-				fw.y = 0.0
-				fw = fw.normalized()
-				var rt := fw.cross(Vector3.UP)
-				p0 = kopf.origin + fw * float(at[1]) + rt * float(at[0])
-				p1 = kopf.origin + fw * float(to[1]) + rt * float(to[0])
-				p0.y = 0.0
-				p1.y = 0.0
-			var a = main.spawn(str(tier["kind"]), p0, p1)
-			if a == null:
-				continue
-			if tier.get("stand", false):
-				a.wait_until = a.now_s() + 1000.0
-			if tier.has("idle"):                                       # e.g. "lie", "graze", "sniff"
-				a.idle_kind = str(tier["idle"])
-				a.idle_until = a.now_s() + 1000.0
-				a.wait_until = a.now_s() + 1000.0
-			actors.append([a, tier])
-			walk = maxf(walk, float(tier.get("walk_s", 2.5)))
-		for vg in v.get("voegel", []):                                 # birds of fauna.gd: on the ground or on a tree
-			var at2: Array = vg.get("at", [0, -10])
-			if vg.get("perch", false) and main.fauna.has_method("perch_flock"):
-				var pb = main.fauna.perch_flock(str(vg["kind"]))
-				if pb != null and v.has("zu_vogel"):                     # the camera goes close to the first bird on the tree
-					var zo: Array = v["zu_vogel"]
-					var bp: Vector3 = (pb as Node3D).global_position
-					cam.look_at_from_position(bp + Vector3(zo[0], zo[1], zo[2]), bp + Vector3(0, 0.1, 0), Vector3.UP)
-					cam.fov = float(v.get("fov", 40.0))
-					camt.global_transform = cam.global_transform
-					main.view_cam.global_transform = cam.global_transform
-			else:
-				main.fauna.ground_flock(str(vg["kind"]), Vector3(at2[0], 0, at2[1]))
-			if vg.has("scheuchen_s"):                                  # somebody comes: they fly up (frozen in the air)
-				await wait(0.8)
-				main.tiere._test_threat = [Vector3(at2[0], 0, at2[1]), 1e9]
-				await wait(float(vg["scheuchen_s"]))
-				main.fauna.process_mode = Node.PROCESS_MODE_DISABLED
-		await wait(walk)
-		for e in actors:
-			if is_instance_valid(e[0]) and (e[1] as Dictionary).get("freeze", true):
-				e[0].process_mode = Node.PROCESS_MODE_DISABLED
-		if v.has("blick") and not actors.is_empty():
-			# the camera from the animals: centre of their places, far enough that all fit into the picture
-			var c := Vector3.ZERO
-			for e in actors:
-				c += (e[0] as Node3D).global_position
-			c /= float(actors.size())
-			var r := 0.0
-			for e in actors:
-				r = maxf(r, (e[0] as Node3D).global_position.distance_to(c) + float(e[0].radius) + 0.3)
-			var bl: Array = v["blick"]
-			var dv := Vector3(bl[0], bl[1], bl[2]).normalized()
-			var hgt := float(v.get("hoehe", 0.3))
-			var dist := r / tan(deg_to_rad(cam.fov * 0.5)) * 1.05
-			cam.look_at_from_position(c + Vector3(0, hgt, 0) + dv * dist, c + Vector3(0, hgt * 0.7, 0), Vector3.UP)
-			camt.global_transform = cam.global_transform
-			main.view_cam.global_transform = cam.global_transform
-		await wait(1.0)
-		var fs := float(v.get("fps_s", 4.0))
-		var f0 := Engine.get_frames_drawn()
-		var t0 := Time.get_ticks_msec()
-		await wait(fs)
-		var fps := (Engine.get_frames_drawn() - f0) * 1000.0 / maxf(1.0, Time.get_ticks_msec() - t0)
-		var dc := Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
-		var prim := Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)
-		vp.render_target_update_mode = SubViewport.UPDATE_ONCE
-		if v.get("waerme", false):
-			vt.render_target_update_mode = SubViewport.UPDATE_ONCE
-		await process_frame
-		await process_frame
-		await RenderingServer.frame_post_draw
-		vp.get_texture().get_image().save_png(out + str(v["name"]) + ".png")
-		if v.get("waerme", false):
-			_waerme_bild(vt.get_texture().get_image()).save_png(out + str(v["name"]) + "_waerme.png")
-		if v.has("vor_kopf"):
-			var hc: Image = main.vps[0].get_texture().get_image()
-			if hc != null:
-				hc.save_png(out + str(v["name"]) + "_kopf.png")
-		main.fauna.process_mode = Node.PROCESS_MODE_INHERIT
-		if main.tiere != null:
-			main.tiere._test_threat = null
-		res[str(v["name"])] = {"fps": snappedf(fps, 0.01), "draw_calls": dc, "primitives": prim, "tiere": actors.size()}
-		print("TIERE view ", v["name"], " ", res[str(v["name"])])
-		for e in actors:
-			if is_instance_valid(e[0]):
-				e[0].queue_free()
-	var f := FileAccess.open(out + "werte.json", FileAccess.WRITE)
-	f.store_string(JSON.stringify(res))
-	f.close()
-	print("TIERE fertig")
-	quit(0)
+	cam.fov = 30.0
+	if _hat("--schnell"):
+		vp.own_world_3d = true
+		root.add_child(vp)
+		vp.add_child(cam)
+		await _schnell()
+	quit()
+
+
+func _schnell() -> void:
+	var env := WorldEnvironment.new()
+	env.environment = Environment.new()
+	env.environment.background_mode = Environment.BG_COLOR
+	env.environment.background_color = Color(0.62, 0.74, 0.86)
+	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.environment.ambient_light_color = Color(0.75, 0.82, 1.0)
+	env.environment.ambient_light_energy = 0.55
+	env.environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	vp.add_child(env)
+	var li := DirectionalLight3D.new()
+	li.rotation_degrees = Vector3(-48, 50, 0)
+	li.shadow_enabled = true
+	li.light_energy = 1.3
+	vp.add_child(li)
+	var bo := MeshInstance3D.new()
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(60, 60)
+	bo.mesh = pm
+	var gm := StandardMaterial3D.new()
+	gm.albedo_color = Color(0.33, 0.45, 0.2)
+	bo.material_override = gm
+	vp.add_child(bo)
+	for pfad in _arg("--datei").split(",", false):
+		var e := laden(pfad)
+		if e.is_empty():
+			continue
+		var meta: Dictionary = e["meta"]
+		var sc: Node3D = e["sc"]
+		var h := Node3D.new()
+		vp.add_child(h)
+		var ein := float(_arg("--ruecken", "1.4")) / float(meta.get("ruecken", 3.5))
+		h.scale = Vector3.ONE * ein
+		h.add_child(sc)
+		var sk: Skeleton3D = sc.find_children("*", "Skeleton3D", true, false)[0]
+		var ap: AnimationPlayer = sc.find_children("*", "AnimationPlayer", true, false)[0]
+		if not meta.is_empty():
+			var v := {"farbe": int(_arg("--farbe", "0"))}
+			if _arg("--fell") != "":
+				v["fell"] = str_to_var(_arg("--fell"))
+			for m in sc.find_children("*", "MeshInstance3D", true, false):
+				(m as MeshInstance3D).set_surface_override_material(0, fell(meta, ein, v))
+		var zeilen := _arg("--bewegung", "Idle_2").split(",")
+		var blicke := _arg("--blick", "seite,schraeg").split(",")
+		var zeiten := _arg("--zeiten", "0").split_floats(",")
+		var alle := Image.create(vp.size.x * blicke.size(), vp.size.y * zeilen.size() * zeiten.size(), false, Image.FORMAT_RGB8)
+		var y := 0
+		for bw in zeilen:
+			for z in zeiten:
+				if bw == "Ruhe":
+					sk.reset_bone_poses()
+				else:
+					ap.play(bw)
+					ap.seek(z, true)
+				await process_frame
+				if bw == "Ruhe":
+					ap.stop()
+					sk.reset_bone_poses()
+				var bb := _aabb(sk)
+				var mi := bb.get_center()
+				var d := maxf(bb.size.z, bb.size.y * 1.4) * 2.35
+				for i in range(blicke.size()):
+					var r: Vector3 = BLICK[blicke[i]]
+					cam.look_at_from_position(mi + r.normalized() * d, mi, Vector3.UP if blicke[i] != "oben" else Vector3.FORWARD)
+					cam.current = true
+					alle.blit_rect(await _bild(), Rect2i(Vector2i.ZERO, vp.size), Vector2i(vp.size.x * i, vp.size.y * y))
+				y += 1
+		var nm := _arg("--aus", "/tmp/t_") + pfad.get_file().get_basename() + ".png"
+		alle.save_png(nm)
+		print("BILD ", nm, " ", meta.get("art", ""))
+		h.free()
