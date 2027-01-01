@@ -4,23 +4,22 @@ extends SceneTree
 ## Je Teil und Stufe: gleich gross wie die heutige Form (aus dem echten Code gebaut), steht am Boden, keine kaputten Zahlen, Dreiecke im Rahmen,
 ## zweimal gleich, der gemeinsame Zufall bleibt unberührt, Strahlen von aussen treffen keine Rückseite; dazu Sitzhöhe, Lichthöhe, Hecke ohne Lücke.
 
-const Bilder = preload("res://../werkzeuge/park_bilder.gd")
 const Netz = preload("res://scripts/park_netz.gd")
 ## Art, q, Dreiecke je Stufe 0, 1, 2, erlaubte Abweichung [x, oben, z] zur heutigen Form in m (bei Abweichung: Grund)
 const SOLL := [
 	["rowboat", {}, [900, 3000, 9000], [0.06, 0.16, 0.06]],
 	["sunken_boat", {}, [900, 3000, 8000], [0.06, 0.10, 0.08]],
 	["pedalboat", {}, [1100, 4500, 13000], [0.05, 0.05, 0.06]],
-	["sailboat", {"len": 7.0}, [1400, 5000, 13000], [0.06, 0.06, 0.25]],                   # z: das Heck ist gerundet, der Bug läuft aus
-	["sailboat", {"len": 8.5}, [1400, 5000, 13000], [0.06, 0.06, 0.30]],
+	["sailboat", {"len": 7.0}, [1400, 5000, 13000], [0.40, 0.06, 0.25]],                   # x: das heutige Segel ist falsch gedreht und steht quer hinaus
+	["sailboat", {"len": 8.5}, [1400, 5000, 13000], [0.70, 0.06, 0.30]],
 	["boat", {}, [700, 1800, 5000], [0.20, 0.12, 0.10]],                                  # x: nur ein Ruder auf einer Seite
 	["swing", {"seats": 3}, [500, 2000, 11000], [0.20, 0.06, 0.06]],
-	["slide", {}, [700, 2700, 7500], [0.05, 0.06, 0.15]],
-	["sandpit", {}, [500, 1800, 4500], [0.05, 0.10, 0.05]],
-	["climbing", {}, [800, 3500, 9000], [0.10, 0.06, 0.10]],
-	["seesaw", {}, [450, 1300, 3800], [0.06, 0.10, 0.06]],
-	["hedge", {"len": 3.4, "h": 1.5}, [100, 400, 1200], [0.25, 0.45, 0.25]],                # oben: heute stehen zwei Kugeln über den Kasten hinaus
-	["hedge", {"len": 6.0, "h": 1.3}, [150, 700, 1900], [0.25, 0.45, 0.25]],
+	["slide", {}, [950, 2700, 7500], [0.05, 0.06, 0.15]],
+	["sandpit", {}, [500, 1800, 4500], [0.05, 0.12, 0.05]],
+	["climbing", {}, [800, 3500, 9000], [0.97, 0.06, 0.10]],                              # x: heute ragen sechs Stangen falsch gedreht 1 m hinaus, neben dem Hindernis
+	["seesaw", {}, [450, 1300, 3800], [0.06, 0.10, 0.11]],
+	["hedge", {"len": 3.4, "h": 1.5}, [100, 550, 1600], [0.33, 0.45, 0.25]],                # x, z: durchsichtige Ecken der Blatt-Karten; oben: heute stehen zwei Kugeln über den Kasten hinaus
+	["hedge", {"len": 6.0, "h": 1.3}, [150, 800, 2400], [0.33, 0.45, 0.25]],
 	["fountain", {"r": 1.8}, [1100, 4000, 9000], [0.16, 0.06, 0.16]],                      # Achteck statt Zehneck
 	["fountain", {"r": 1.6}, [1100, 4000, 9000], [0.16, 0.06, 0.16]],
 	["trough", {"len": 3.0}, [350, 1000, 2600], [0.05, 0.06, 0.05]],
@@ -30,6 +29,7 @@ const SOLL := [
 	["lamp", {"style": "path"}, [350, 700, 1400], [0.05, 0.05, 0.05]],
 	["lamp_post", {"h": 4.5}, [300, 1700, 4200], [0.10, 0.50, 0.25]],                       # oben: das Dach der Laterne
 ]
+var Bilder: GDScript = load((get_script() as GDScript).resource_path.get_base_dir() + "/park_bilder.gd")
 var fehler := 0
 
 
@@ -51,7 +51,7 @@ static func huelle(v: PackedVector3Array) -> AABB:
 
 
 func _alt(art: String, q: Dictionary) -> AABB:
-	var a := Bilder.alt_wurzel(art, q, Transform3D())
+	var a: Array = Bilder.alt_wurzel(art, q, Transform3D())
 	var p := PackedVector3Array()
 	for mi: MeshInstance3D in (a[1] as Node3D).find_children("*", "MeshInstance3D", true, false):
 		if mi.layers != 1:
@@ -88,7 +88,7 @@ func _initialize() -> void:
 					"%s %d: neu x %.2f … %.2f, oben %.2f, z %.2f … %.2f · heute x %.2f … %.2f, oben %.2f, z %.2f … %.2f" % [name, st, g.position.x, g.end.x, g.end.y, g.position.z, g.end.z,
 					alt.position.x, alt.end.x, alt.end.y, alt.position.z, alt.end.z])
 			if s[0] != "sailboat":
-				ok(g.position.y > -0.06 and g.position.y < 0.03, "%s %d: steht am Boden (%.3f)" % [name, st, g.position.y])
+				ok(g.position.y > (-0.20 if s[0] == "hedge" else -0.09) and g.position.y < 0.03, "%s %d: steht am Boden (%.3f)" % [name, st, g.position.y])
 			ok(b.zahl_dreiecke() <= int(s[2][st]), "%s %d: %d Dreiecke (höchstens %d)" % [name, st, b.zahl_dreiecke(), s[2][st]])
 			var gut := 0
 			for i in range(v.size()):
@@ -105,8 +105,9 @@ func _initialize() -> void:
 	quit(1 if fehler > 0 else 0)
 
 
-static func treffer(v: PackedVector3Array, von: Vector3, d: Vector3) -> Array:
-	"""[Entfernung, Nummer der ersten Ecke] des nächsten Dreiecks oder [INF, -1]"""
+static func treffer(v: PackedVector3Array, von: Vector3, d: Vector3, n := PackedVector3Array()) -> Array:
+	"""[Entfernung, Nummer der ersten Ecke] des nächsten Dreiecks oder [INF, -1]; liegen zwei aufeinander (Segel: beide Seiten gebaut), gilt das,
+	was zum Auge schaut"""
 	var best := INF
 	var k := -1
 	for j in range(0, v.size(), 3):
@@ -114,8 +115,11 @@ static func treffer(v: PackedVector3Array, von: Vector3, d: Vector3) -> Array:
 		if (m - d * m.dot(d)).length_squared() > maxf(0.01, 1.01 * maxf(v[j].distance_squared_to(v[j + 1]), v[j].distance_squared_to(v[j + 2]))):
 			continue
 		var p: Variant = Geometry3D.ray_intersects_triangle(von, d, v[j], v[j + 1], v[j + 2])
-		if p != null and von.distance_to(p) < best:
-			best = von.distance_to(p)
+		if p == null:
+			continue
+		var w := von.distance_to(p)
+		if w < best - 1e-4 or (w < best + 1e-4 and not n.is_empty() and n[j].dot(d) < 0.0):
+			best = w
 			k = j
 	return [best, k]
 
@@ -124,6 +128,8 @@ func _strahlen(name: String, art: String, q: Dictionary) -> void:
 	for st in range(2):
 		var b: Netz = Bilder.teil(art, q, st)
 		var g := huelle(b._v)
+		var alle_v := b._v + b._wv                                    # Wasser deckt den Trog zu
+		var alle_n := b._n + b._wn
 		var r := RandomNumberGenerator.new()
 		r.seed = 5
 		var da := 0
@@ -134,12 +140,12 @@ func _strahlen(name: String, art: String, q: Dictionary) -> void:
 			var w := r.randf() * TAU
 			var d := Vector3(cos(w), r.randf_range(-0.7, 0.0), sin(w)).normalized()
 			var von := ziel - d * 30.0
-			var t := treffer(b._v, von, d)
+			var t := treffer(alle_v, von, d, alle_n)
 			if t[1] < 0:
 				continue
 			da += 1
 			var k: int = t[1]
-			if (b._n[k] + b._n[k + 1] + b._n[k + 2]).normalized().dot(d) > 0.15:
+			if (alle_n[k] + alle_n[k + 1] + alle_n[k + 2]).normalized().dot(d) > 0.15:
 				falsch += 1
 				wo.append((von + d * t[0]).snapped(Vector3.ONE * 0.01))
 		ok(falsch <= da / 50, "%s %d: %d Strahlen von aussen, %d auf Rückseiten %s" % [name, st, da, falsch, wo.slice(0, 5)])

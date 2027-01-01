@@ -7,7 +7,7 @@ const Netz = preload("res://scripts/park_netz.gd")
 const STEIN := Color("a9a397")
 const EISEN := Color("25282c")
 const MESSING := Color("8a6c3c")
-const HOLZ := Color("93602f")
+const HOLZ := Color("7c5232")
 
 
 static func bauen(art: String, stufe := 2, q := {}) -> Netz:
@@ -56,37 +56,39 @@ static func _hecke(n: Netz, l: float, h: float, col: Color, dick: float) -> void
 	for j in range(profil.size()):                                # an den Enden wie im Inneren: keine Naht
 		nn[0][j] = Vector3(0, nn[0][j].y, nn[0][j].z).normalized()
 		nn[ni][j] = nn[0][j]
-	var dunkel := col.darkened(0.42)
-	n.gitter(Netz.LAUB, p, nn, func(_i: int, j: int) -> Color:
-		var y: float = ((profil[j] as Vector2).y + (profil[j + 1] as Vector2).y) / 2
-		return (dunkel if fein else col.darkened(0.12)).lerp((dunkel if fein else col).lightened(0.05), y))
+	var dunkel := col.darkened(0.12)
+	var hell := dunkel.lightened(0.05) if fein else col.lightened(0.05)
+	var grund := dunkel if fein else col.darkened(0.12)
+	var farbe := func(_i: int, j: int) -> Color:
+		return grund.lerp(hell, ((profil[j] as Vector2).y + (profil[j + 1] as Vector2).y) / 2)
+	n.gitter(Netz.LAUB, p, nn, farbe)
 	for s: int in [0, ni]:
-		n.faecher(Netz.LAUB, p[s], Vector3.LEFT if s == 0 else Vector3.RIGHT, dunkel if fein else col.darkened(0.12))
+		n.faecher(Netz.LAUB, p[s], Vector3.LEFT if s == 0 else Vector3.RIGHT, grund)
 	if not fein:
 		return
-	var schritt: float = [0.0, 0.34, 0.215][n.stufe]
-	var gross: float = [0.0, 0.58, 0.44][n.stufe]
+	var schritt: float = [0.0, 0.32, 0.185][n.stufe]
+	var gross: float = [0.0, 0.60, 0.46][n.stufe]
 	var nx := maxi(1, int(l / schritt))
 	var ny := maxi(1, int(h / schritt))
 	for ix in range(nx):
-		var x := -l / 2 + (ix + n.zahl()) * l / nx
 		for s: float in [-1.0, 1.0]:
-			for iy in range(ny):
-				var y := clampf((iy + 0.1 + 0.8 * n.zahl()) * h / ny, gross * 0.28, h - gross * 0.25)
-				var aus := Vector3(0, 0, s).rotated(Vector3.UP, 1.1 * (n.zahl() - 0.5)).rotated(Vector3.RIGHT, -s * 0.5 * n.zahl())
-				var ort := Vector3(x, y, s * (dick * (0.40 + 0.10 * n.zahl())))
-				n.zweig(ort, Vector3.UP.rotated(Vector3.BACK, 1.5 * (n.zahl() - 0.5)) + Vector3(0, 0, s * 0.25), aus, gross * (0.8 + 0.35 * n.zahl()), ort - Vector3(0, 0, s * 0.45))
+			for iy in range(ny):                                       # versetzt wie Dachziegel, damit keine Lücken bleiben
+				var x := clampf(-l / 2 + (ix + 0.25 + 0.5 * (iy % 2) + 0.5 * (n.zahl() - 0.5)) * l / nx, -l / 2 + gross * 0.2, l / 2 - gross * 0.2)
+				var y := clampf((iy + 0.3 + 0.5 * n.zahl()) * h / ny, gross * 0.42, h - gross * 0.25)
+				var aus := Vector3(0, 0, s).rotated(Vector3.UP, 1.0 * (n.zahl() - 0.5)).rotated(Vector3.RIGHT, -s * 0.5 * n.zahl())
+				var ort := Vector3(x, y, s * (dick * (0.41 + 0.08 * n.zahl())))
+				n.zweig(ort, Vector3.UP.rotated(Vector3.BACK, 1.5 * (n.zahl() - 0.5)) + Vector3(0, 0, s * 0.25), aus, gross * (0.85 + 0.3 * n.zahl()), ort - Vector3(0, 0, s * 0.45))
 	for ix in range(int(l / schritt * 1.2)):                       # oben: liegende und stehende Zweige
 		for k in range(3):
-			var ort := Vector3(-l / 2 + l * n.zahl(), h - 0.05 + 0.03 * n.zahl(), dick * (0.84 * (k + n.zahl()) / 3.0 - 0.42))
+			var ort := Vector3((l - gross * 0.4) * (n.zahl() - 0.5), h - 0.05 + 0.03 * n.zahl(), dick * (0.84 * (k + n.zahl()) / 3.0 - 0.42))
 			var hin := Vector3(n.zahl() - 0.5, 0.25 + 0.5 * n.zahl(), n.zahl() - 0.5)
 			n.zweig(ort, hin, Vector3.UP, gross * (0.65 + 0.3 * n.zahl()), ort - Vector3(0, 0.5, 0))
 	for s: float in [-1.0, 1.0]:                                     # Enden
 		for iy in range(ny):
 			for k in range(maxi(1, int(dick / schritt))):
-				var y := clampf((iy + 0.1 + 0.8 * n.zahl()) * h / ny, gross * 0.28, h - gross * 0.25)
-				var ort := Vector3(s * (l / 2 - 0.02), y, dick * 0.8 * (n.zahl() - 0.5))
-				n.zweig(ort, Vector3.UP.rotated(Vector3.RIGHT, 1.2 * (n.zahl() - 0.5)), Vector3(s, 0.1, n.zahl() - 0.5), gross * (0.7 + 0.25 * n.zahl()), ort - Vector3(s * 0.45, 0, 0))
+				var y := clampf((iy + 0.1 + 0.8 * n.zahl()) * h / ny, gross * 0.42, h - gross * 0.25)
+				var ort := Vector3(s * (l / 2 - 0.04), y, dick * 0.8 * (n.zahl() - 0.5))
+				n.zweig(ort, Vector3.UP.rotated(Vector3.RIGHT, 1.2 * (n.zahl() - 0.5)), Vector3(s, 0.1, 0.5 * (n.zahl() - 0.5)), gross * (0.7 + 0.25 * n.zahl()), ort - Vector3(s * 0.45, 0, 0))
 
 
 # ---- Brunnen ------------------------------------------------------------------------------------------------------------------
@@ -255,7 +257,7 @@ static func _laterne(n: Netz, licht: float) -> void:
 	if n.stufe == 0:
 		n.licht_koerper([[g0, r0], [g1, r1]], 4, Transform3D(), PI / 4)
 	else:
-		n.licht_koerper([[g0 + 0.03, 0.055], [g0 + 0.07, 0.085], [g0 + 0.22, 0.105], [g0 + 0.34, 0.085], [g0 + 0.385, 0.03]], n.seg(14, 9, 6), Transform3D())
+		n.licht_koerper([[g0 + 0.005, 0.085], [g0 + 0.33, 0.118], [g0 + 0.385, 0.06], [g0 + 0.39, 0.0]], n.seg(14, 9, 6), Transform3D())
 	for i in range(4):
 		var w0 := PI / 4 + PI / 2 * i
 		var w1 := w0 + PI / 2

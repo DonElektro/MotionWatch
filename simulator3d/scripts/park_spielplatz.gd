@@ -3,9 +3,9 @@ extends RefCounted
 ## Wippe. Masse, Lage und Parameter wie bib_objekte.gd (_k_swing, _k_slide, _k_sandpit, _k_climbing, _k_seesaw); nichts bewegt sich (wie heute).
 
 const Netz = preload("res://scripts/park_netz.gd")
-const RUND := Color("a87a4c")
-const BRETT := Color("94663a")
-const DUNKEL := Color("6a4526")
+const RUND := Color("92704c")
+const BRETT := Color("835f3d")
+const DUNKEL := Color("5e4029")
 const STAHL := Color("84898f")
 const SCHWARZ := Color("1e1f22")
 const ROT := Color("c0392b")

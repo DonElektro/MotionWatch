@@ -303,11 +303,13 @@ func _neu(art: String, q: Dictionary, t: Transform3D, wasser: bool) -> void:
 	if art == "hedge" and stufe > 0:
 		var col := Color.html(str(q.get("col", "2f5a24")))
 		if not _hecken.has(col):
-			_hecken[col] = Netz.laub_stoff(col, rauschen)
+			_hecken[col] = Netz.laub_stoff(col.lightened(0.10), rauschen)
 		laub = _hecken[col]
 	var mi := MeshInstance3D.new()
 	mi.mesh = Netz.aus_daten(teil(art, q, stufe).daten(), laub)
 	mi.transform = t
+	if art == "sailboat":                                            # Segel sind hauchdünn und beschatten sich sonst selbst (Streifen)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	welt.add_child(mi)
 
 

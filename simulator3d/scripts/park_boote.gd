@@ -4,9 +4,9 @@ extends RefCounted
 ## q: len, col wie dort; tief = so weit reicht der Rumpf unter y 0 (im Wasser 0.12, an Land 0), das Boot wird darum nicht höher.
 
 const Netz = preload("res://scripts/park_netz.gd")
-const HOLZ := Color("8a5c34")
-const HELL := Color("a8774a")
-const DUNKEL := Color("5c3a20")
+const HOLZ := Color("77502f")
+const HELL := Color("96704a")
+const DUNKEL := Color("523622")
 const EISEN := Color("6c7076")
 const SEIL := Color("cbbd98")
 
@@ -48,6 +48,19 @@ static func _punkt(o: Dictionary, s: float, t: float) -> Vector3:
 	return Vector3(float(e[0]) * pow(sin(a), float(e[3])), lerpf(e[1], e[2], 1.0 - pow(maxf(0.0, cos(a)), 0.85)), z)
 
 
+static func _bei(o: Dictionary, z: float, t := 0.9) -> float:
+	"""das s, bei dem der Rumpf auf der Höhe t an der Stelle z ist"""
+	var a := 0.0
+	var b := 1.0
+	for i in range(14):
+		var m := (a + b) / 2
+		if _punkt(o, m, t).z < z:
+			a = m
+		else:
+			b = m
+	return (a + b) / 2
+
+
 static func _innen_breite(o: Dictionary, s: float, y: float) -> float:
 	var e := _spant(o, s)
 	var g := clampf((y - float(e[1])) / (float(e[2]) - float(e[1])), 0.0, 1.0)
@@ -77,7 +90,7 @@ static func _rumpf(n: Netz, o: Dictionary, aussen: Callable, art: int, innen: Va
 	var ts: Array = o["ts"] if n.stufe > 0 else [0.0, 0.45, 0.8, 1.0]
 	var a := _schale(o, ns, ts)
 	n.gitter(art, a[0], a[1], aussen)
-	n.faecher(art, a[0][0], Vector3.FORWARD, aussen.call(0, ts.size()))
+	n.faecher(art, a[0][0], Vector3.FORWARD, o.get("spiegel", aussen.call(0, ts.size())))
 	if innen == null:
 		return
 	var o2 := o.duplicate()
@@ -100,6 +113,19 @@ static func _bordkante(n: Netz, o: Dictionary, r: float, col: Color, art := 6) -
 		n.flach(art, l, r * 2.2, r * 1.5, Vector3.RIGHT, col)
 	var h := _punkt(o, 0.0, 1.0)
 	n.leiste(art, Vector3(0, h.y, h.z + 0.01), Vector3(h.x * 2.0 + r * 2.0, r * 1.5, r * 2.2), col)
+
+
+static func _planken(n: Netz, o: Dictionary, ts: Array, farbe: Callable) -> void:
+	"""nah: die Fugen der Planken als feine dunkle Linien auf der Aussenhaut"""
+	if n.stufe < 2:
+		return
+	for k in range(ts.size()):
+		for s: float in [-1.0, 1.0]:
+			var l := PackedVector3Array()
+			for i in range(15):
+				var q := float(i) / 14
+				l.append(_punkt(o, minf(0.995, q + 0.10 * sin(q * PI)), ts[k]) * Vector3(s, 1, 1))
+			n.rohr(Netz.LACK, l, 0.0045, farbe.call(k), 3, -1.0, false)
 
 
 static func _boden(n: Netz, o: Dictionary, y: float, col: Color, s0 := 0.02, s1 := 0.9) -> void:
@@ -142,14 +168,14 @@ static func _ruderboot(n: Netz, l: float, col: Color, tief: float, ganz: bool) -
 	var streif := Color("2c5876") if col.get_luminance() > 0.55 and ganz else Color("ece8dc") if ganz else col.darkened(0.2)
 	var letzte := n.seg(11, 11, 5)
 	n.leiste(Netz.HOLZ, Vector3(0, -tief + 0.005, -l * 0.08), Vector3(0.05, 0.05, l * 0.78), DUNKEL)
-	_rumpf(n, o, func(_i: int, j: int) -> Color: return streif if (j == 0 or j == letzte) and n.stufe > 0 else col, Netz.BRETTER if n.stufe > 0 else Netz.LACK, Color("80592f") if ganz else Color("45402f"))
+	_rumpf(n, o, func(_i: int, j: int) -> Color: return streif if (j == 0 or j == letzte) and n.stufe > 0 else col, Netz.LACK, Color("80592f") if ganz else Color("45402f"))
+	_planken(n, o, [0.32, 0.48, 0.64, 0.82], func(k: int) -> Color: return (streif if k == 3 else col).darkened(0.45))
 	_bordkante(n, o, 0.022, HOLZ if ganz else Color("4c4434"))
 	var by := maxf(0.06, 0.09 - tief)
 	_boden(n, o, by, Color("7a5430") if ganz else Color("3f3a2c"))
 	for e: Array in [[0.0, 0.25], [-0.30, 0.25], [0.27, 0.22]]:          # Sitzbretter mit Knien
-		var s: float = 0.5 + float(e[0]) * 0.94
 		var z := l * float(e[0])
-		var b := _innen_breite(o, s, 0.33) - 0.02
+		var b := _innen_breite(o, _bei(o, z + float(e[1]) * (0.5 if z > 0.0 else -0.5)), 0.33) - 0.03
 		n.leiste(Netz.HOLZ, Vector3(0, 0.345, z), Vector3(b * 2.0, 0.035, e[1]), HELL if ganz else Color("57503c"))
 		if n.stufe > 1:
 			n.leiste(Netz.HOLZ, Vector3(0, (0.33 + by) / 2, z), Vector3(0.05, 0.33 - by, 0.05), HOLZ)
@@ -188,16 +214,17 @@ static func _seilrolle(n: Netz, m: Vector3, r: float, runden: int) -> void:
 
 static func _ufer(n: Netz, col: Color) -> void:
 	"""umgedreht ans Ufer gezogen, der Kiel oben (scenes.gd prop «boat»), ein Ruder daneben"""
-	var o := {"z0": -2.28, "z1": 2.32, "breit": 1.58, "bord": 0.62, "tief": 0.0, "bug": 0.0, "heckhoch": 0.0, "heck": 0.70, "fall": 0.30, "voll": 0.62, "spitz": 0.72, "ts": [0.0, 0.16, 0.32, 0.48, 0.64, 0.82, 1.0]}
+	var o := {"z0": -2.28, "z1": 2.32, "breit": 1.52, "bord": 0.54, "tief": 0.0, "bug": 0.0, "heckhoch": 0.0, "heck": 0.70, "fall": 0.30, "voll": 0.62, "spitz": 0.72, "ts": [0.0, 0.16, 0.32, 0.48, 0.64, 0.82, 1.0]}
 	var b := Netz.new(n.stufe, 0.6)
-	_rumpf(b, o, func(_i: int, j: int) -> Color: return col.darkened(0.25) if (j == 0 or j == b.seg(11, 11, 5)) and b.stufe > 0 else col, Netz.BRETTER if n.stufe > 0 else Netz.LACK, null)
+	_rumpf(b, o, func(_i: int, j: int) -> Color: return col.darkened(0.25) if (j == 0 or j == b.seg(11, 11, 5)) and b.stufe > 0 else col, Netz.LACK, null)
+	_planken(b, o, [0.16, 0.32, 0.48, 0.64, 0.82], func(_k: int) -> Color: return col.darkened(0.45))
 	_bordkante(b, o, 0.026, HOLZ)
 	b.leiste(Netz.HOLZ, Vector3(0, -0.02, -0.25), Vector3(0.06, 0.07, 3.5), DUNKEL)
 	if n.stufe > 0:
 		for x: float in [-0.30, 0.30]:                                   # Kufen
-			b.leiste(Netz.HOLZ, Vector3(x, 0.035, -0.35), Vector3(0.045, 0.05, 2.5), DUNKEL.lightened(0.05))
-	n.dazu(b, Transform3D(Basis(Vector3.BACK, PI), Vector3(0, 0.66, 0)))
-	_ruder(n, Vector3(0.9, 0.045, 1.4), Vector3(0.02, 0.0, -1.0), 2.4)
+			b.leiste(Netz.HOLZ, Vector3(x, 0.03, -0.35), Vector3(0.045, 0.05, 2.5), DUNKEL.lightened(0.05))
+	n.dazu(b, Transform3D(Basis(Vector3.BACK, PI), Vector3(0, 0.575, 0)))
+	_ruder(n, Vector3(0.86, 0.045, 1.4), Vector3(0.02, 0.0, -1.0), 2.4)
 
 
 # ---- Pedalo -----------------------------------------------------------------------------------------------------------------
@@ -330,14 +357,17 @@ static func _segelboot(n: Netz, l: float) -> void:
 	var alu := Color("c4c8cc")
 	var mast := l * 1.3
 	var teak := Color("9a6c40")
-	var o := {"z0": -0.475 * l, "z1": 0.53 * l, "breit": 2.2, "bord": 0.62, "tief": 0.22, "bug": 0.16, "heckhoch": 0.03, "heck": 0.74, "fall": 0.09 * l, "voll": 0.66, "spitz": 0.80,
+	var o := {"z0": -0.475 * l, "z1": 0.53 * l, "breit": 2.2, "bord": 0.62, "tief": 0.22, "bug": 0.16, "heckhoch": 0.03, "heck": 0.74, "fall": 0.09 * l, "voll": 0.66, "spitz": 0.80, "spiegel": weiss,
 			"ts": [0.0, 0.2, 0.4, 0.52, 0.62, 0.72, 0.86, 1.0]}
 	var j1 := 13
-	_rumpf(n, o, func(_i: int, j: int) -> Color:
+	var anstrich := func(_i: int, j: int) -> Color:
 		if n.stufe == 0:
 			return blau if j == 0 or j == 5 else weiss
 		var k := mini(j, j1 - j)                                          # 0 = an der Bordkante
-		return blau if k == 1 else (Color("7c2a22") if k >= 5 else weiss), Netz.LACK, null)
+		if k == 1:
+			return blau
+		return Color("7c2a22") if k >= 5 else weiss
+	_rumpf(n, o, anstrich, Netz.LACK, null)
 	# Deck in Streifen; hinter der Kajüte eine Plicht mit Bänken
 	var kz := -0.1 * l
 	var p0: float = (kz - 1.1 - float(o["z0"])) / (float(o["z1"]) - float(o["z0"]))

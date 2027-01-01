@@ -316,7 +316,7 @@ func licht_koerper(profil: Array, n: int, t: Transform3D, verdreht := 0.0) -> vo
 		for j in range(n):
 			var e := []
 			for k: Array in [[i, j], [i, j + 1], [i + 1, j + 1], [i + 1, j]]:
-				var w := TAU * k[1] / n + verdreht
+				var w: float = TAU * k[1] / n + verdreht
 				e.append(t * Vector3(cos(w) * profil[k[0]][1], profil[k[0]][0], sin(w) * profil[k[0]][1]))
 			var wm := TAU * (j + 0.5) / n + verdreht
 			var m := Vector2(float(profil[i + 1][0]) - float(profil[i][0]), float(profil[i][1]) - float(profil[i + 1][1])).normalized()
@@ -358,7 +358,7 @@ func strahl(von: Vector3, richtung: Vector3, tief: float, r := 0.014) -> void:
 				var d := _richtung(l, q[0])
 				var x := d.cross(Vector3.RIGHT if absf(d.x) < 0.7 else Vector3.BACK).normalized()
 				var y := d.cross(x)
-				var w := TAU * q[1] / k
+				var w: float = TAU * q[1] / k
 				var nn := x * cos(w) + y * sin(w)
 				e.append([l[q[0]] + nn * r * (1.0 + 0.5 * q[0] / n), nn, Vector2(float(q[1]) / k * 0.08, q[2])])
 			for q2: int in [0, 1, 2, 0, 2, 3]:
