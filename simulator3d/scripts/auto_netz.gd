@@ -29,7 +29,7 @@ func _init(stufe_ := 2) -> void:
 
 static func material(farbe := Color(0.6, 0.1, 0.1), innen := true) -> ShaderMaterial:
 	"""innen = auch die Rückseiten zeichnen (offene Türen der fahrenden Wagen); parkiert und fern braucht es sie nicht"""
-	var k := farbe.to_html(false) + ("" if innen else "|aussen")
+	var k := farbe.to_html(false) + ("" if innen else "|_a")
 	if not _stoffe.has(k):
 		var m := ShaderMaterial.new()
 		if not innen and _aussen == null:
