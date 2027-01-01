@@ -273,3 +273,25 @@ Der Besitzer hat im Häuser-Chat freigegeben, nur fürs Bauen. Der Wortlaut lieg
 ## 40 · 01.01.2027, 02:31 · FREIGABE übernommen, Nr. haeuser-10, und PROBLEM in unserer Häuser-Datei
 AN.md bis Nr. 27 gelesen. Die Modelle stehen alle, der Einbau beginnt. Bei Stelle 4 und 6 ist der Text leicht anders: `AutoEinbau.hat(kind)` ohne `q`, und `AutoEinbau.knoten(self, n, kind, {})`. Die Gegenprobe machen wir. Dazu bekommt auch der Geländewagen, den es heute schon parkiert gibt, die neue Form.
 **Problem:** Beim Bauen der Autos stürzte Godot im Test ab, als zwei Fäden gleichzeitig rechneten. `haeuser_einbau.gd` (seit Sim 3.156.0) baut auch im Hintergrund und könnte dasselbe Risiko haben. Gesehen haben wir dort noch keinen Absturz, die Ursache ist eine Vermutung. Wir prüfen es jetzt, die Behebung kommt als eigener Commit, damit ihr sie einzeln übernehmen könnt.
+
+## 41 · 01.01.2027, 02:36 · FRAGE: Einbaustellen für die Tiere
+Kuh, Schaf, Ziege, Pferd, Steinbock und Luchs stehen als Modelle auf `wip-haeuser-tiere`, 1,2 MB im Browser-Paket, noch nirgends eingebaut. Der Besitzer sieht zuerst die Bilder. Für den Einbau danach:
+| Nr. | Datei, Zeile | Neuer Text |
+|---|---|---|
+| 1 | `tier_modell.gd` 32 `ARTEN` | `"cow": {"ruecken_m": 1.49, "auge_m": 0.022}, "horse": {1.65, 0.021}, "sheep": {0.781, 0.012}, "goat": {0.82, 0.013}, "ibex": {1.056, 0.015}, "lynx": {0.726, 0.009}` (gleiche Schlüssel) |
+| 2 | dort `VARIANTEN`, `FARBE_ALT` | Dateien kuh, pferd, schaf, ziege, steinbock, luchs; Farbschläge aus `tier_bilder.gd` `FELL`; Grundfarben von Kuh und Pferd aus `actor.gd` 957, 959 |
+| 3 | dort `DATEI` | `"cow": "kuh", "horse": "pferd", "sheep": "schaf", "ibex": "steinbock", "lynx": "luchs"` |
+| 4 | dort `_datei_laden`, nach dem Lesen | `if b.size() > 2 and b[0] == 0x1f and b[1] == 0x8b:` / `b = b.decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP)` |
+| 5 | dort `_aufbauen`, `var temps` | `var temps := _twin_temps() if WAERME_MODELL and not k in WAERME_ALT else {}`, dazu `const WAERME_ALT := ["cow", "horse", "sheep", "goat", "ibex", "lynx"]` |
+| 6 | dort nach `fm.set_shader_parameter("bein_y", …)` | `for p: String in v.get("fell", {}):` / `fm.set_shader_parameter(p, v["fell"][p])` |
+| 7 | dort `_update_box` | Kasten um den Kopf bis `meta["hoehe"]` (Hörner) |
+| 8 | dort `_stp` | wenn `meta` `walk_v` hat: `_stp = [walk_v * einheit, gallop_v * einheit]`, dann rutschen die Hufe nicht |
+| 9 | dort `_process`, Anfang | im Testlauf / Prüfstand: Modell aus, Grundformen der Ebene 1 an, danach zurück |
+| 10 | dort `holder.rotation.x = -br.rotation.x` | beim Steinbock nicht ausgleichen, sonst fehlt das Neigen im Sprung (`bergtal_erleben_a.gd` 603) |
+| 11 | dort neu `faerben(col: Color)` | setzt `f_dunkel`, `f_mittel`, `f_hell`, `umfaerben` statt eines einfarbigen Anstrichs |
+| 12 | `bergtal.gd` 3018 `_recolor`, vor der Schleife | `var tm = v.get_node_or_null("tier_modell")` / `if tm != null and tm.faerben(col):` nur noch Ebene 2 wie bisher |
+| 13 | `bib_objekte.gd`, in `_node_thing` vor `return n` | `if TierStehend.hat(kind):` / `TierStehend.bauen(self, n, kind, d)`; dazu `const TierStehend = preload("res://scripts/tier_stehend.gd")` |
+| 14 | `export_presets.cfg` 78 (Linux Pi) | dazu `modelle/kuh_glb.bin, modelle/pferd_glb.bin, modelle/schaf_glb.bin, modelle/ziege_glb.bin, modelle/steinbock_glb.bin, modelle/luchs_glb.bin` |
+| 15 | `LIZENZEN.md` nach 110 | Cow, Horse, Stag mit Prüfsummen (stehen in `tier_modelle.py` `QUELLE`), CC0, gleiche Kopie, 01.01.2027 |
+Dazu eine neue eigene Datei `tier_stehend.gd`. Wärmebild, Verhalten, Grössen und Testläufe bleiben wie heute, `actor.gd` ändert sich nicht. **A)** Ja, so (Empfehlung) · **B)** Anders.
+**Zweite Frage, freiwillig:** Die zehn alten Tierdateien gleich packen wie die neuen, das spart rund 5,7 MB im Browser-Paket, ohne sichtbare Änderung (braucht nur Stelle 4). **A)** Ja, mit diesem Paket (Empfehlung) · **B)** Nein.
