@@ -6,7 +6,7 @@ const Netz = preload("res://scripts/auto_netz.gd")
 const Pkw = preload("res://scripts/auto_pkw.gd")
 const DUNKEL := Color(0.13, 0.13, 0.14)
 const GRAU := Color(0.27, 0.28, 0.29)
-const FELGE := Color(0.86, 0.72, 0.22)
+const FELGE := Color(0.80, 0.79, 0.74)          # helles Grau: Grün mit Gelb wäre die Farbe einer echten Marke
 
 
 static func bauen(stufe := 2, lack := Color(0.15, 0.5, 0.2)) -> Dictionary:
@@ -35,11 +35,11 @@ static func _haube(h: Netz, licht: Netz, lack: Color) -> void:
 			h.polster("matt", Vector3(0, 0.84 + 0.05 * i, -1.722), Vector3(0.42, 0.014, 0.012), 0.005, GRAU)
 		h.polster("lack", Vector3(0, 1.0, -1.725), Vector3(0.05, 0.40, 0.022), 0.01, lack)
 		for s: float in [-1.0, 1.0]:                                # Lüftungsschlitze und Zierstreifen
-			h.polster("matt", Vector3(0.408 * s, 1.07, -1.02), Vector3(0.02, 0.26, 0.56), 0.009, DUNKEL, Basis(Vector3.UP, -0.04 * s))
+			h.polster("matt", Vector3(0.408 * s, 1.07, -1.02), Vector3(0.02, 0.26, 0.56), 0.009, DUNKEL, Basis(Vector3.UP, 0.04 * s))
 			for i in range(6):
-				h.polster("matt", Vector3(0.416 * s, 0.97 + 0.04 * i, -1.02), Vector3(0.014, 0.014, 0.52), 0.006, GRAU, Basis(Vector3.UP, -0.04 * s) * Basis(Vector3.BACK, 0.5 * s))
-			h.polster("lack", Vector3(0.438 * s, 1.27, -0.28), Vector3(0.012, 0.045, 0.72), 0.005, Color(0.92, 0.9, 0.84), Basis(Vector3.UP, -0.015 * s))
-		h.polster("lack", Vector3(0, 1.452, -0.55), Vector3(0.24, 0.03, 1.25), 0.014, lack, Basis(Vector3.RIGHT, 0.04))
+				h.polster("matt", Vector3(0.416 * s, 0.97 + 0.04 * i, -1.02), Vector3(0.014, 0.014, 0.52), 0.006, GRAU, Basis(Vector3.UP, 0.04 * s) * Basis(Vector3.BACK, 0.5 * s))
+			h.polster("lack", Vector3(0.438 * s, 1.27, -0.28), Vector3(0.012, 0.045, 0.72), 0.005, Color(0.92, 0.9, 0.84), Basis(Vector3.UP, 0.02 * s))
+		h.polster("lack", Vector3(0, 1.440, -0.55), Vector3(0.24, 0.03, 1.25), 0.014, lack, Basis(Vector3.RIGHT, -0.035))
 	for s: float in [-1.0, 1.0]:                                    # Scheinwerfer
 		h.polster("glanz", Vector3(0.335 * s, 1.20, -1.625), Vector3(0.17, 0.13, 0.10), 0.03, DUNKEL, Basis(Vector3.UP, -0.35 * s))
 		licht.polster("glanz", Vector3(0.345 * s, 1.20, -1.675), Vector3(0.13, 0.09, 0.02), 0.009, Color(1, 1, 0.94), Basis(Vector3.UP, -0.35 * s))
@@ -211,7 +211,7 @@ static func rad(stufe: int, r: float, breit: float, felge: float, stollen: int) 
 				h.schlauch("gummi", ringe, 8 if stufe > 1 else 6, gummi)
 	h.dreh("lack", [[b * 0.72, felge * 1.03], [b * 0.80, felge * 1.02], [b * 0.80, felge * 0.95], [b * 0.66, felge * 0.90], [b * 0.1, felge * 0.84], [b * 0.1, felge * 0.84], [b * 0.1, felge * 0.72],
 			[b * 0.42, felge * 0.42], [b * 0.42, felge * 0.42], [b * 0.42, 0.0]], n, Transform3D(), FELGE)
-	h.dreh("lack", [[-b * 0.72, felge * 1.03], [-b * 0.80, felge * 1.02], [-b * 0.80, felge * 0.95], [-b * 0.3, felge * 0.86], [-b * 0.1, felge * 0.5], [-b * 0.1, 0.0]], n, Transform3D(), FELGE.darkened(0.3))
+	h.dreh("lack", [[-b * 0.1, 0.0], [-b * 0.1, felge * 0.5], [-b * 0.3, felge * 0.86], [-b * 0.80, felge * 0.95], [-b * 0.80, felge * 1.02], [-b * 0.72, felge * 1.03]], n, Transform3D(), FELGE.darkened(0.3))
 	h.dreh("matt", [[b * 0.42, felge * 0.24], [b * 0.66, felge * 0.21], [b * 0.72, felge * 0.14], [b * 0.72, 0.0]], h.seg(16, 10, 6), Transform3D(), GRAU)
 	if stufe > 0:
 		for i in range(8):

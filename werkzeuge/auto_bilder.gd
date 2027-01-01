@@ -15,8 +15,8 @@ const SICHT := {
 		"oben": [Vector3(2.6, 4.2, -4.0), Vector3(0, 0.6, 0), 40.0]},
 	"traktor": {"vorn": [Vector3(4.0, 2.1, -5.2), Vector3(0, 1.15, -0.3), 40.0], "hinten": [Vector3(-4.0, 2.3, 5.0), Vector3(0, 1.15, 0.1), 40.0],
 		"seite": [Vector3(7.0, 1.6, -0.3), Vector3(0, 1.25, -0.3), 38.0], "innen": [Vector3(0.25, 2.2, 1.12), Vector3(-0.05, 1.5, -0.6), 78.0]},
-	"toeff": {"vorn": [Vector3(1.9, 1.35, -2.1), Vector3(0, 0.66, 0.0), 42.0], "hinten": [Vector3(-1.9, 1.35, 2.1), Vector3(0, 0.66, 0.0), 42.0],
-		"seite": [Vector3(3.2, 0.95, 0.0), Vector3(0, 0.68, 0.0), 42.0], "innen": [Vector3(-0.35, 1.55, 0.95), Vector3(0, 0.95, -0.5), 55.0]},
+	"toeff": {"vorn": [Vector3(2.1, 1.45, -2.4), Vector3(0, 0.82, 0.0), 42.0], "hinten": [Vector3(-2.1, 1.45, 2.4), Vector3(0, 0.82, 0.0), 42.0],
+		"seite": [Vector3(3.2, 0.95, 0.0), Vector3(0, 0.68, 0.0), 42.0], "innen": [Vector3(0.0, 1.58, 0.12), Vector3(0, 0.95, -0.62), 62.0]},
 }
 const VARIANTE := {"auto": "", "traktor": "tractor", "toeff": "moto"}
 const FARBE := {"auto": Color(0.1, 0.25, 0.55), "traktor": Color(0.15, 0.5, 0.2), "toeff": Color(0.8, 0.1, 0.1)}
@@ -214,7 +214,7 @@ func _neu(name: String, sicht: String) -> void:
 			raeder.append([Pkw.rad(stufe), t])
 	else:
 		var m: GDScript = load("res://scripts/auto_%s.gd" % name)
-		teile = m.bauen(stufe, FARBE[name])
+		teile = m.bauen(stufe, FARBE[name], not sicht in ["innen", "parkiert"]) if name == "toeff" else m.bauen(stufe, FARBE[name])
 		raeder = m.raeder(stufe)
 	for k: String in teile:
 		var mat: Material = null

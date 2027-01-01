@@ -112,8 +112,8 @@ static func _front(h: Netz, t: Dictionary, lack: Color) -> void:
 	h.dreh("chrom", [[0.05, 0.103], [0.07, 0.104], [0.078, 0.098], [0.07, 0.088]], h.seg(24, 16, 10), Transform3D(Basis(Vector3.UP, PI / 2.0), l), CHROM)
 	t["licht"].dreh("glanz", [[0.066, 0.090], [0.082, 0.06], [0.088, 0.03], [0.090, 0.0]], h.seg(24, 16, 10), Transform3D(Basis(Vector3.UP, PI / 2.0), l), Color(1, 1, 0.95))
 	var ib := Basis(Vector3(0, cos(0.55), sin(0.55)), Vector3.RIGHT, Vector3(0, cos(0.55), sin(0.55)).cross(Vector3.RIGHT))
-	h.dreh("matt", [[-0.03, 0.03], [0.0, 0.058], [0.022, 0.060], [0.026, 0.054], [0.018, 0.052]], h.seg(20, 14, 8), Transform3D(ib, Vector3(0, 1.055, -0.565)), DUNKEL)
-	h.dreh("glanz", [[0.019, 0.052], [0.019, 0.0]], h.seg(20, 14, 8), Transform3D(ib, Vector3(0, 1.055, -0.565)), Color(0.82, 0.83, 0.80))
+	h.dreh("matt", [[-0.04, 0.02], [0.0, 0.044], [0.018, 0.046], [0.022, 0.041], [0.015, 0.039]], h.seg(20, 14, 8), Transform3D(ib, Vector3(0, 1.045, -0.525)), DUNKEL)
+	h.dreh("glanz", [[0.016, 0.040], [0.016, 0.0]], h.seg(20, 14, 8), Transform3D(ib, Vector3(0, 1.045, -0.525)), Color(0.82, 0.83, 0.80))
 
 
 static func _heck(h: Netz, t: Dictionary, lack: Color) -> void:
@@ -142,7 +142,10 @@ static func rad(stufe: int, breit: float, scheibe_s: float) -> Netz:
 	var b := breit / 2.0
 	h.dreh("gummi", [[-b * 0.62, 0.222], [-b * 0.95, 0.245], [-b, 0.265], [-b * 0.86, 0.295], [-b * 0.5, 0.313], [0.0, 0.32], [b * 0.5, 0.313], [b * 0.86, 0.295], [b, 0.265], [b * 0.95, 0.245], [b * 0.62, 0.222]], n, Transform3D(), DUNKEL)
 	for s: float in [-1.0, 1.0]:
-		h.dreh("alu", [[s * b * 0.62, 0.228], [s * b * 0.66, 0.218], [s * b * 0.45, 0.206], [0.0, 0.203]], n, Transform3D(), Color(0.20, 0.20, 0.21))
+		var pr := [[s * b * 0.62, 0.228], [s * b * 0.66, 0.218], [s * b * 0.45, 0.206], [0.0, 0.203]]
+		if s < 0.0:                                                  # immer von aussen rechts nach links: dann zeigt das Bett zur Achse
+			pr.reverse()
+		h.dreh("alu", pr, n, Transform3D(), Color(0.20, 0.20, 0.21))
 	h.dreh("alu", [[-0.055, 0.0], [-0.055, 0.034], [-0.03, 0.045], [0.03, 0.045], [0.055, 0.034], [0.055, 0.0]], h.seg(16, 10, 6), Transform3D(), GRAU)
 	for i in range(h.seg(10, 10, 5)):                                    # Gussspeichen, paarweise
 		var w := TAU * (i / 2) / 5.0 + (0.17 if i % 2 == 0 else -0.17)
@@ -153,7 +156,8 @@ static func rad(stufe: int, breit: float, scheibe_s: float) -> Netz:
 		h.schlauch("alu", [[d0 * 0.035, 0.014, 0.020, 3.0, Basis(q, Vector3.RIGHT, q.cross(Vector3.RIGHT))], [d0.lerp(d1, 0.5) * 0.12, 0.011, 0.016, 3.0, Basis(q, Vector3.RIGHT, q.cross(Vector3.RIGHT))],
 				[d1 * 0.208, 0.010, 0.014, 3.0, Basis(q, Vector3.RIGHT, q.cross(Vector3.RIGHT))]], 8, Color(0.20, 0.20, 0.21), false)
 	if stufe > 0:
-		h.dreh("chrom", [[scheibe_s * 0.066, 0.085], [scheibe_s * 0.066, 0.145], [scheibe_s * 0.066, 0.145], [scheibe_s * 0.071, 0.145], [scheibe_s * 0.071, 0.145], [scheibe_s * 0.071, 0.085]], h.seg(30, 20, 10), Transform3D(), Color(0.58, 0.58, 0.6))
+		var bs := [[0.066, 0.085], [0.066, 0.145], [0.066, 0.145], [0.071, 0.145], [0.071, 0.145], [0.071, 0.085]]
+		h.dreh("chrom", bs, h.seg(30, 20, 10), Transform3D(Basis(Vector3.UP, 0.0 if scheibe_s > 0.0 else PI), Vector3.ZERO), Color(0.58, 0.58, 0.6))
 		for i in range(5):
 			var a := TAU * i / 5.0
 			h.rohr("matt", [Vector3(scheibe_s * 0.05, cos(a) * 0.03, sin(a) * 0.03), Vector3(scheibe_s * 0.066, cos(a) * 0.095, sin(a) * 0.095)], 0.009, DUNKEL, 6, 1)
@@ -175,38 +179,33 @@ static func fahrer(stufe: int, jacke := Color(0.17, 0.18, 0.20), helm := Color(0
 		r.append([Vector3(0, e[0], e[1]), e[2], e[3], 2.5, Basis(Vector3.RIGHT, 0.5) * Basis(Vector3.RIGHT, -PI / 2.0)])
 	h.schlauch("leder", r, h.seg(24, 16, 10), jacke)
 	for s: float in [-1.0, 1.0]:
-		h.rohr("leder", [Vector3(0.175 * s, 1.335, 0.0), Vector3(0.265 * s, 1.235, -0.06), Vector3(0.325 * s, 1.115, -0.16), Vector3(0.335 * s, 1.08, -0.27), Vector3(0.325 * s, 1.062, -0.36)], [0.078, 0.068, 0.058, 0.050, 0.040], jacke, n)
+		h.rohr("leder", [Vector3(0.09 * s, 1.325, 0.0), Vector3(0.185 * s, 1.315, -0.01), Vector3(0.265 * s, 1.235, -0.06), Vector3(0.325 * s, 1.115, -0.16), Vector3(0.335 * s, 1.08, -0.27), Vector3(0.325 * s, 1.062, -0.36)], [0.060, 0.082, 0.070, 0.058, 0.050, 0.040], jacke, n)
 		h.rohr("leder", [Vector3(0.325 * s, 1.066, -0.335), Vector3(0.322 * s, 1.064, -0.375), Vector3(0.322 * s, 1.052, -0.425)], [0.046, 0.044, 0.036], DUNKEL, n)        # Handschuh am Griff
 		h.rohr("leder", [Vector3(0.095 * s, 0.875, 0.22), Vector3(0.175 * s, 0.835, 0.0), Vector3(0.205 * s, 0.765, -0.205), Vector3(0.205 * s, 0.68, -0.20), Vector3(0.20 * s, 0.55, -0.06), Vector3(0.20 * s, 0.43, 0.065)], [0.105, 0.092, 0.074, 0.068, 0.062, 0.050], hose, n)
 		h.rohr("leder", [Vector3(0.20 * s, 0.55, -0.055), Vector3(0.20 * s, 0.44, 0.06), Vector3(0.20 * s, 0.395, 0.10)], [0.066, 0.058, 0.056], DUNKEL, n)                     # Stiefel
 		h.schlauch("leder", [[Vector3(0.20 * s, 0.392, 0.155), 0.034, 0.030], [Vector3(0.20 * s, 0.39, 0.13), 0.046, 0.044], [Vector3(0.20 * s, 0.385, 0.05), 0.048, 0.042], [Vector3(0.20 * s, 0.375, -0.04), 0.046, 0.032], [Vector3(0.20 * s, 0.37, -0.085), 0.030, 0.020]], n, DUNKEL)
 	if stufe > 0:                                                    # heller Streifen auf dem Rücken
-		h.polster("matt", Vector3(0, 1.19, 0.215), Vector3(0.24, 0.035, 0.03), 0.012, streif, Basis(Vector3.RIGHT, -0.5))
-	# Helm: Schale, Kinn, Visier
-	var m := Vector3(0, 1.555, -0.135)
+		h.polster("matt", Vector3(0, 1.19, 0.183), Vector3(0.22, 0.035, 0.03), 0.012, streif, Basis(Vector3.RIGHT, -0.5))
+	# Helm: Schale mit Kinn, darauf das Visier (dieselbe Form, 4 mm weiter aussen)
 	var k := h.seg(14, 9, 6)
-	var ringe := []
+	var nq := h.seg(28, 18, 12)
+	var sch := []
 	for i in range(k + 1):
-		var a := PI * i / k
-		var y := cos(a)
-		var q := maxf(0.02, sin(a))
-		var unten := clampf(-y, 0.0, 1.0)
-		ringe.append([m + Vector3(0, y * 0.143, -0.018 * unten), 0.122 * pow(q, 0.8 + 0.1 * unten), 0.148 * pow(q, 0.8 - 0.25 * unten), 2.2, Basis(Vector3.RIGHT, -PI / 2.0)])
-	h.schlauch("lack", ringe, h.seg(26, 18, 12), helm)
+		var z := PackedVector3Array()
+		for j in range(nq + 1):
+			z.append(_helm(PI * i / k, TAU * j / nq, 0.0))
+		sch.append(z)
+	h.gitter("lack", sch, Netz.normalen(sch, HELM, true), helm)
 	var v := []
-	var vn := []
-	for i in range(5):
-		var hoch := lerpf(-0.045, 0.062, i / 4.0)
-		var zv := PackedVector3Array()
-		var zn := PackedVector3Array()
-		for j in range(h.seg(15, 11, 7)):
-			var a := lerpf(-1.25, 1.25, float(j) / (h.seg(15, 11, 7) - 1))
-			var q := sqrt(maxf(0.0, 1.0 - pow(hoch / 0.143, 2.0)))
-			var eng := 1.0 - 0.25 * pow(absf(a) / 1.25, 3.0)
-			zv.append(m + Vector3(sin(a) * 0.1265 * pow(q, 0.8), hoch * eng, -cos(a) * 0.1535 * pow(q, 0.75) - 0.002))
-			zn.append(Vector3(sin(a), hoch / 0.16, -cos(a)).normalized())
-		v.append(zv)
-		vn.append(zn)
+	var nv := h.seg(15, 11, 7)
+	for i in range(6):
+		var z := PackedVector3Array()
+		for j in range(nv):
+			var q := lerpf(-1.0, 1.0, float(j) / (nv - 1))
+			var eng := 1.0 - 0.45 * pow(absf(q), 5.0)
+			z.append(_helm(PI / 2.0 - lerpf(-0.36, 0.44, i / 5.0) * eng, q * 1.3, 0.004))
+		v.append(z)
+	var vn := Netz.normalen(v, HELM)
 	h.gitter("glanz", v, vn, Color(0.05, 0.06, 0.08))
 	return h
 
@@ -220,3 +219,13 @@ static func parkiert(stufe := 2, lack := Color(0.8, 0.1, 0.1)) -> Netz:
 	for r: Array in raeder(stufe):
 		a.dazu(r[0], r[1])
 	return a
+
+
+const HELM := Vector3(0, 1.555, -0.135)
+
+
+static func _helm(a: float, w: float, hub: float) -> Vector3:
+	"""Punkt auf dem Helm: a = 0 oben … PI unten, w = 0 vorn"""
+	var q := maxf(0.02, sin(a))
+	var unten := clampf(-cos(a), 0.0, 1.0)
+	return HELM + Vector3(sin(w) * (0.122 * pow(q, 0.8) + hub), cos(a) * (0.143 + hub * 0.5), -cos(w) * (0.148 * pow(q, 0.8 - 0.2 * unten) + hub) - 0.016 * unten)

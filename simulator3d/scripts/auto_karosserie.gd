@@ -141,7 +141,8 @@ func nach(s: float, y: float, seite := 1.0) -> Vector3:
 	var h := 0.004
 	var yo := oben((_bei(s)[0] as Vector2).y) - 0.001
 	var y0 := minf(y - h, yo - 2.0 * h)
-	var ds := ort(minf(s + h, laenge()), minf(y, yo)) - ort(maxf(s - h, 0.0), minf(y, yo))
+	var hs := 0.03                                                # breiter als die Stücke des Umrisses, sonst flimmert der Glanz
+	var ds := ort(minf(s + hs, laenge()), minf(y, yo)) - ort(maxf(s - hs, 0.0), minf(y, yo))
 	var dy := ort(s, minf(y + h, yo)) - ort(s, y0)
 	var n := dy.cross(ds).normalized()
 	var aus: Vector2 = _bei(s)[1]
@@ -200,7 +201,7 @@ func haut() -> void:
 	if stufe == 1:
 		t = [0.0, 0.1, 0.3, 0.5, 0.68, 0.82, 0.92, 0.97, 1.0]
 	elif stufe == 0:
-		t = [0.0, 0.25, 0.6, 0.9, 1.0]
+		t = [0.0, 0.14, 0.32, 0.6, 0.88, 1.0]
 	for seite: float in [1.0, -1.0]:
 		var p := []
 		var n := []
@@ -455,6 +456,7 @@ func fleck(wo: String, st: String, s0: float, s1: float, hoehen: Array, hub: flo
 	var na: int = seg(int(o.get("na", 10)), maxi(2, int(o.get("na", 10)) * 2 / 3), maxi(1, int(o.get("na", 10)) / 3))
 	var nb: int = seg(int(o.get("nb", 4)), maxi(1, int(o.get("nb", 4)) / 2), 1)
 	var eck := float(o.get("rund", 0.0))
+	hub += [0.016, 0.007, 0.0][stufe]                              # gröberes Blech steht weiter neben der genauen Fläche
 	for seite: float in o.get("seiten", [1.0, -1.0]):
 		var p := []
 		var n := []
@@ -494,12 +496,12 @@ func fuge(z: float, y0: float, y1: float, zu := 0.0) -> void:
 	for seite: float in [1.0, -1.0]:
 		var p := [PackedVector3Array(), PackedVector3Array()]
 		var n := [PackedVector3Array(), PackedVector3Array()]
-		for i in range(11):
-			var y := lerpf(y0, y1, i / 10.0)
-			var s := s_z(z + zu * i / 10.0)
+		for i in range(17):
+			var y := lerpf(y0, y1, i / 16.0)
+			var s := s_z(z + zu * i / 16.0)
 			for k in range(2):
 				var nn := nach(s, y, seite)
-				p[k].append(ort(s + (k - 0.5) * 0.007, y, seite) + nn * 0.0015)
+				p[k].append(ort(s + (k - 0.5) * 0.007, y, seite) + nn * 0.0035)
 				n[k].append(nn)
 		h.gitter("matt", p, n, lack.darkened(0.82))
 
