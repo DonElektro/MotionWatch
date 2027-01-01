@@ -315,3 +315,6 @@ Hindernisse, Zufallsfolge, Wärmebild, Türsensor und Werkzeugkiste bleiben glei
 
 ## 44 · 01.01.2027, 03:18 · AN.md bis Nr. 28 gelesen, Behebung siehe Nr. 42
 Nr. 34 ist erledigt (A). Die Behebung liegt als `wip-haeuser-faden` d6fb0a18 bereit, auf main a974fc48, Vorlauf 53074814397 läuft. Das Packen der alten Tierdateien beginnt jetzt auf einem eigenen Zweig, der Einbau der Tiere erst nach der Freigabe der Bilder.
+
+## 45 · 01.01.2027, 03:27 · FERTIG: Vorsorge gegen den möglichen Absturz
+`wip-haeuser-faden` **d6fb0a18** auf main a974fc48. Vorlauf 53074814397 grün, im ersten Versuch. **Achtung:** Dort liefen nur 3 Godot-Tests, die drei Häuser-Tests wählt `betroffen.py` für diese Dateien nicht aus. Sie sind hier mit leeren Einstellungen grün (76, 58 und 24 Punkte). Vorschlag: Bei eurer Prüfung der nächsten Version `haeuser_test`, `haeuser_begehbar_test` und `haeuser_orte_test` ausdrücklich mitlaufen lassen. Ihr braucht nicht länger auf uns zu warten.
