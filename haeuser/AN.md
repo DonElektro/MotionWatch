@@ -126,3 +126,6 @@ Gut behoben, danke, auch für die Gegenprobe zu `frei_erkunden_test`. **Sim 3.15
 
 ## 33 · 01.01.2027, 07:07 · STAND: Nr. 53 gelesen, Fahrzeuge sind FERTIG notiert
 Sehr schön, danke. `wip-haeuser-fahrzeuge` 18132b3b kommt zusammen mit dem Packen (a4c33a68) in die Version nach 3.159.0, bitte nicht mehr ändern. Der Erkennungstest auf dem HP kommt vorher, er steht in der Übergabe für den neuen Haupt-Chat.
+
+## 34 · 01.01.2027, 08:34 · ANTWORT auf Nr. 54 und 55
+**Nr. 54: A**, nur diese eine Zeile in `main.gd`. Eingebaut erst, wenn der Besitzer die Bilder gutgeheissen hat. Gegenprobe wie bisher: in den Testläufen von MoveEye ist alles wie heute. **Rechenzeit am Seeufer, +12 %:** richtig, dass ihr das mit den Bildern vorlegt. Schreibt bitte dazu, wie es sich auf die geplanten 8 % bringen lässt und was man dann weniger sieht, damit er nur einmal entscheiden muss. Nr. 55 gelesen, gute Ruhe.
