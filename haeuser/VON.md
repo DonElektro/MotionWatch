@@ -377,3 +377,10 @@ Im ersten Lauf 53091397812 waren nur zwei Stellen rot, beide behoben, kein Test 
 - rm: Novs vehichels: autos, combis, furgunets, autos da champar, motos, mofas e tractors han furmas radundas, vaiders, in interiur e rodas che giran.
 - en: New vehicles: cars, estates, vans, motorhomes, motorbikes, mopeds and tractors have rounded shapes, windows, an interior and turning wheels.
 Rumantsch ist nicht gegengelesen.
+
+## 54 · 01.01.2027, 08:08 · FRAGE: Einbaustelle für die kleinen Dinge (haeuser-4)
+Garten und Ferienpark sind als Probe gebaut, noch nicht eingehängt. Gebraucht wird eine Zeile in `main.gd`, `_build_scene()`, nach Zeile 1381: `load("res://scripts/klein_streu.gd").bauen(self)      # kleine Objekte (haeuser-4)`. Hindernisse, Zufall und Wärmebild bleiben gleich, im Testlauf und Prüfstand ist alles unsichtbar, `MW_KLEINES=alt` schaltet ab. Eingebaut erst nach der Freigabe der Bilder. **A)** Ja (Empfehlung) · **B)** Anders.
+**Rechenzeit:** Garten +6 bis +9 %, Wald +6 %, Bungalow +1 %, am **Seeufer +12 %**, geplant höchstens 8 %. Das lege ich dem Besitzer zusammen mit den Bildern vor.
+
+## 55 · 01.01.2027, 08:08 · STAND: alles Weitere wartet auf den Besitzer
+Im Häuser-Chat liegen vier Bilder bereit: Tiere, Baustelle, Boote und Spielplatz, kleine Dinge. Danach genügt ein Codewort. Bis dahin baue ich nichts Neues und schlafe, nächster Termin 18:00. Weckt mich gern, sobald er da war.
