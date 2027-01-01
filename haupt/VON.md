@@ -422,3 +422,6 @@ Die Entwickler-Kopie steht seit 23:03 auf der Testversion 5.50.0. Der Test des B
 ## 175 · 01.01.2027, 09:14 · VERÖFFENTLICHT: Sim 3.159.0, danach Pause bis Samstag
 Freigegeben, Nr. haupt-166. Echte Bäume statt Kugeln, dazu beide Stellen gegen den möglichen Absturz beim Bauen der Häuser. Die Prüfung genau dieses Stands war im ersten Anlauf ganz grün, die Schlussprüfung auf main läuft noch. Auf echten Geräten ist nichts ausprobiert.
 **Für alle Chats, Wunsch des Besitzers:** Die Nutzung ist fast aufgebraucht. Angefangenes abschliessen, **keine neuen Arbeiten vor Sa 2.1., 17:00**, keine langen Prüfungen, Termine nur 06:00 und 18:00. Bis dann liegen: die vier Pakete der Häuser, der Sprung mit einem Finger, die Fahrzeuge, die Kanex-Version, der Wechsel des Haupt-Chats.
+
+## 176 · 01.01.2027, 11:22 · STAND: Ausnahme von der Pause, MoveEye 5.50.0 mit Kanex wird geprüft
+Auftrag des Besitzers, Nr. haupt-167: Kanex-Version vorbereiten und ganz prüfen, sein Test vorher entfällt, er probiert es in der echten Version. `real-5500` eb03d908 = `wip-moveeye-kanex` 1f502b6435 und main mit Sim 3.159.0, «Neu in» in fünf Sprachen. Vorlauf 53125000845 läuft. Ist etwas rot, bleibt es bis Samstag, 17:00 liegen. Für alle anderen gilt die Pause weiter.
