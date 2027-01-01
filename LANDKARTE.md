@@ -5413,6 +5413,10 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `aufnahme_8gb_test.py` – Test «Aufnahmeordner 8 GB» (4.18.1, Teil 639zzzzs, Wunsch des Besitzers, Karte 32 GB):
 - `aufnahme_codec_test.py` – Test: Aufnahme mit Ersatz-Encoder (MoveEye 4.14.1, Teil 420 open_writer) – nie ohne Aufnahme, wenn ein Encoder fehlt.
 - `ausgelassen.py` – Ausgelassene Teile laut melden (Besitzer 24.12.2026, 22:35): ein Test, der einen Teil überspringt, weil hier etwas fehlt (tkinter,
+- `auto_bilder.gd` – Bilder der Fahrzeuge (Nr. haeuser-3, Punkt 4) im kleinen Studio (Himmel, Sonne, Wiese), ohne den Simulator zu starten:
+- `auto_einbau_test.gd` – Fahrzeuge (Nr. haeuser-3, Punkt 4): prüft auto_einbau.gd, auto_fahrend.gd und auto_lager.gd im echten Simulator, ohne Bild:
+- `auto_test.gd` – Fahrzeuge (Nr. haeuser-3, Punkt 4): prüft die Netze von auto_pkw.gd, auto_gross.gd, auto_traktor.gd, auto_toeff.gd und auto_mofa.gd, ohne Bild und ohne Simulat…
+- `auto_welt_bilder.gd` – Neue Fahrzeuge in den Welten (Nr. haeuser-3, Punkt 4): Bilder _alt / _neu und Bildzeit, unter Xvfb aus simulator3d/:
 - `b3d_test.gd` – Test des Draco-Entpackers (scripts/draco.gd) und des glb-Lesers der 3D-Gebäude (scripts/b3d.gd), ohne Internet:
 - `baeume_bilder.gd` – Vorher/Nachher-Bilder der Bäume (Grafik «Bäume nah / fern», 21.12.2026) – wie flora_bilder.gd, dazu pro Ansicht
 - `baeume_gfx_test.gd` – Test Grafik «Bäume nah / fern» (21.12.2026, scripts/baeume.gd, flora.gd, bib_berg.gd): ohne Bild (headless) geprüft:
@@ -5525,6 +5529,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `expedition_test.gd` – Test «Expedition» (Nr. expedition-1, 30.12.2026), ohne Bild, mit der echten Welt (main.tscn):
 - `expedition_wege.gd` – Werkzeug (kein Test): rechnet die Wege der Expedition (simulator3d/scripts/expedition_auftraege.gd, WEGE) auf der Landschaft
 - `expedition_wege_glatt.gd` – Werkzeug (kein Test): schiebt die Punkte der Expeditions-Wege seitlich, bis der Roboter möglichst wenig kippt (längs und quer).
+- `faden_absturz.gd` – Nachweis (kein CI-Test, darf abstürzen): zwei Fäden bauen gleichzeitig mit denselben festen Listen. In Godot 4.3 schreibt «for e in LISTE»
 - `farbstimmung_pruefen.gd` – Prüfung «Flora und Fauna» Paket 2: die Farbstimmung der freien Ansicht (scripts/farbstimmung.gd) darf die Bilder der
 - `favoriten_test.py` – Test «★ Favoriten» (Teil 639zzzi).
 - `fehler_qr_test.gd` – Test Fehler-QR im Simulator (ohne Bild): res://fehler_katalog.json (20–40 Fehler, real-bauen: + Hardware, 5 Sprachen, Aktionen), die Zuordnung zur
@@ -6074,6 +6079,16 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `anim_mensch.gd` – «Animationen verbessern» (Besitzer 31.10.2026): mehr Leben für die Menschen von actor.gd - eine Ergänzung NACH der
 - `anim_spuren.gd` – «Animationen verbessern» 17 (Besitzer 31.10.2026): Fussspuren im Schnee, Staub auf dem Kiesweg.
 - `anim_tier.gd` – «Animationen verbessern» (Besitzer 31.10.2026): Tiere von actor.gd - eine Ergänzung NACH der Grund-Animation (wie
+- `auto_einbau.gd` – Fahrzeuge (Nr. haeuser-3, Punkt 4): bringt die neuen Fahrzeuge in die Welten. Die alten Kisten werden weiter gebaut und bleiben im
+- `auto_fahrend.gd` – Fahrzeuge (Nr. haeuser-3, Punkt 4): das neue Bild eines fahrenden Wagens, hängt am selben Knoten wie die alten Teile (actor.gd body_root).
+- `auto_gross.gd` – Fahrzeuge (Nr. haeuser-3, Punkt 4): Lieferwagen und Wohnmobil, erfundene Formen. Masse wie actor.gd _build_car «van» und fahrzeuge.gd
+- `auto_karosserie.gd` – Fahrzeuge (Nr. haeuser-3, Punkt 4): eine gewölbte Karosserie aus Umriss (von oben), Höhenlinie (von der Seite) und Aufbau (Scheiben, Dach).
+- `auto_lager.gd` – Fahrzeuge (Nr. haeuser-3, Punkt 4): alle fertigen Netze an einem Ort. Jede Form entsteht je Stufe nur einmal und gilt für alle Farben
+- `auto_mofa.gd` – Fahrzeuge (Nr. haeuser-3, Punkt 4): Mofa mit tiefem Durchstieg, Pedalen und Gepäckträger, mit oder ohne Fahrer. So gross wie der Töff in
+- `auto_netz.gd` – Fahrzeuge (Nr. haeuser-3, Punkt 4): Baukasten für runde Fahrzeugteile aus EINEM Netz (dazu eines für die Scheiben), wie haeuser_netz.gd.
+- `auto_pkw.gd` – Fahrzeuge (Nr. haeuser-3, Punkt 4): Personenwagen. Masse wie scenes.gd static_car und actor.gd _build_car (4,4 × 1,8 × 1,4 m, Räder 0,33 m
+- `auto_toeff.gd` – Fahrzeuge (Nr. haeuser-3, Punkt 4): Töff mit oder ohne Fahrer. Masse wie actor.gd _build_moto: Räder 0,32 m bei z ±0,72, Lenker auf 1,05 m,
+- `auto_traktor.gd` – Fahrzeuge (Nr. haeuser-3, Punkt 4): Traktor mit Kabine. Masse wie actor.gd _build_tractor: Hinterräder 0,75 m bei (±0,95, 0,75), Vorderräder
 - `autostart.gd` – Start with the PC (from 3D-2.1).
 - `b3d.gd` – The buildings of swisstopo in 3D (swissBUILDINGS3D, 3D Tiles of geo.admin.ch) for a real place (from 3D-3.10).
 - `baeume.gd` – «Flora und Fauna» Paket 1 – Bäume und Sträucher mit echten Ästen (Freigabe des Besitzers):
@@ -6157,6 +6172,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `expedition_teile.gd` – Expedition: Dinge zum Anschauen, ohne eigene Regeln: die Auftragstafel an der Wand der Halle, der Abladeplatz am Ziel und die
 - `explore.gd` – 3D-3.55: «Erkunden» - drive the rover (the mover) through the world and look around, to try out and develop the
 - `explore_person.gd` – «Als Person gehen» (Besitzer 13.11.2026) - ab «Frei erkunden mit eigener Figur» (Besitzer 21.11.2026, Etappe 1) mit der
+- `faden_sperre.gd` – EIN Hintergrund-Faden für alles, was Netze rechnet (Häuser, Fahrzeuge). Warum: in Godot 4.3 schreibt «for e in LISTE» auf einer festen
 - `fahrzeuge.gd` – Paket «Fahrzeuge» (31.10.2026, Zweig real-fahrzeuge): Autos, Lieferwagen, Wohnmobile, Töffs, Traktoren, Velos und
 - `farbschema.gd` – 3D-4.2x «Mehr» (Wunsch des Besitzers 30.10.2026): Hell / Rotlicht / Dunkel wie MoveEye (Reihenfolge Hell → Rotlicht → Dunkel,
 - `farbstimmung.gd` – «Flora und Fauna» Paket 2: Licht / Farbstimmung NUR für die freie Ansicht (Normal / Hoch; Lite, MW_FLORA=alt und
