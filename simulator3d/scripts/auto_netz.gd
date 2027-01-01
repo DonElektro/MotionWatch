@@ -6,7 +6,7 @@ extends RefCounted
 
 const SCHATTIERER = preload("res://shaders/auto.gdshader")
 ## Stoff: [Rauheit, Metall, Art im Schattierer]
-const STOFF := {"lack": [0.2, 0.12, 1.0], "matt": [0.7, 0.0, 0.0], "gummi": [0.88, 0.0, 0.0], "chrom": [0.16, 0.85, 0.0], "alu": [0.34, 0.6, 0.0],
+const STOFF := {"lack": [0.22, 0.42, 1.0], "matt": [0.7, 0.0, 0.0], "gummi": [0.88, 0.0, 0.0], "chrom": [0.16, 0.85, 0.0], "alu": [0.34, 0.6, 0.0],
 		"glanz": [0.1, 0.0, 0.0], "innen": [0.9, 0.0, 2.0], "leder": [0.55, 0.0, 2.0]}
 
 var stufe := 2

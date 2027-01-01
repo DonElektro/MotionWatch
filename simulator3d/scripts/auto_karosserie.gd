@@ -17,6 +17,7 @@ var tuer_einzeln := false                      # Türen als eigene Netze (fahren
 var _pkt := PackedVector2Array()               # Umriss rechts: (x, z)
 var _nrm := PackedVector2Array()
 var _weg := PackedFloat32Array()
+var _tiefe: Array = []                         # so weit ist die Oberkante vorn und hinten eingezogen
 
 
 func _init(form: Dictionary, stufe_ := 2, lack_ := Netz.LACK, einzeln := false) -> void:
@@ -161,7 +162,13 @@ func _deck_y(x: float, z: float) -> float:
 	var k := clampf(absf(x) / maxf(0.05, b), 0.0, 1.0)
 	var w: float = f["wolb"][0] if z < 0.0 else f["wolb"][1]
 	w *= smoothstep(0.0, 0.5, z - float(f["vorn"])) if z < 0.0 else smoothstep(0.0, 0.25, float(f["hinten"]) - z)
-	return oben(z) + w * (1.0 - k * k) + w * 0.35 * exp(-pow((k - 0.66) / 0.10, 2.0))
+	# vorn und hinten ist die Oberkante um die Rundung eingezogen: dort gilt die Höhe der Blechkante, sonst entsteht eine Stufe
+	if _tiefe.is_empty():
+		_tiefe = [ort(0.0, oben(float(f["vorn"]))).z - float(f["vorn"]), float(f["hinten"]) - ort(laenge(), oben(float(f["hinten"]))).z]
+	var von_vorn := z - float(f["vorn"])
+	var von_hinten := float(f["hinten"]) - z
+	var zo := z - float(_tiefe[0]) * (1.0 - smoothstep(float(_tiefe[0]), float(_tiefe[0]) * 5.0, von_vorn)) + float(_tiefe[1]) * (1.0 - smoothstep(float(_tiefe[1]), float(_tiefe[1]) * 5.0, von_hinten))
+	return oben(zo) + w * (1.0 - k * k) + w * 0.35 * exp(-pow((k - 0.66) / 0.10, 2.0))
 
 
 func haut() -> void:

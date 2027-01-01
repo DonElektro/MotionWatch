@@ -17,7 +17,7 @@ const Lager = preload("res://scripts/auto_lager.gd")
 const Fahrend = preload("res://scripts/auto_fahrend.gd")
 const WEIT := [INF, 35.0, 12.0]               # m: bis hier gilt die Stufe
 const LUFT := 3.0                              # m: so viel weiter weg, bis sie wieder geht
-const HOECHSTENS := [0, 5, 1]                  # parkiert: so viele gleichzeitig mittel und nah
+const HOECHSTENS := [0, 6, 1]                  # parkiert: so viele gleichzeitig mittel und nah
 const MOFA_KMH := 30.0
 const KOMBI_FARBEN := [Color(0.25, 0.35, 0.25), Color(0.08, 0.08, 0.1)]      # actor.gd _build_car: zwei von sechs Farben
 const MOFA_FARBE := Color(0.9, 0.55, 0.1)      # actor.gd _build_moto: eine von vier
@@ -290,11 +290,19 @@ func stand(sofort := false) -> void:
 	var liste := []
 	if not leicht(m) and (Lager.mit_faden or sofort):
 		var auge := augen(m)
+		var blick := []
+		var c: Camera3D = m.get_viewport().get_camera_3d()
+		if c != null:
+			blick.append(-c.global_transform.basis.z)
+		if m.get("view_cam") != null and m.view_cam.is_inside_tree():
+			blick.append(-m.view_cam.global_transform.basis.z)
 		for e: Dictionary in wagen:
 			var d := INF
 			var p: Vector3 = (e["node"] as Node3D).global_position
-			for x: Vector3 in auge:
-				d = minf(d, x.distance_to(p))
+			for i in range(auge.size()):
+				var w: Vector3 = p - auge[i]
+				var hinten: bool = i > 0 and w.length() > 4.0 and w.dot(blick[i - 1]) < 0.0      # hinter der Ansicht: andere zuerst
+				d = minf(d, w.length() * (2.5 if hinten else 1.0))
 			if d < float(WEIT[1]) + LUFT:
 				liste.append([d, e])
 		liste.sort_custom(func(x: Array, y: Array) -> bool: return x[0] < y[0])
