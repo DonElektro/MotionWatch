@@ -8,7 +8,7 @@ const GRAU := Color(0.33, 0.34, 0.35)
 const CHROM := Color(0.68, 0.69, 0.71)
 
 
-static func bauen(stufe := 2, lack := Color(0.8, 0.1, 0.1), mit_fahrer := true) -> Dictionary:
+static func bauen(stufe := 2, lack := Netz.LACK, mit_fahrer := true) -> Dictionary:
 	var h := Netz.new(stufe)
 	var t := {"haupt": h, "licht": Netz.new(stufe), "schluss": Netz.new(stufe), "blink_l": Netz.new(stufe), "blink_r": Netz.new(stufe)}
 	_rahmen(h, lack, mit_fahrer)
@@ -211,7 +211,7 @@ static func fahrer(stufe: int, jacke := Color(0.17, 0.18, 0.20), helm := Color(0
 	return h
 
 
-static func parkiert(stufe := 2, lack := Color(0.8, 0.1, 0.1)) -> Netz:
+static func parkiert(stufe := 2, lack := Netz.LACK) -> Netz:
 	"""ohne Fahrer"""
 	var a := Netz.new(stufe)
 	var t := bauen(stufe, lack, false)

@@ -17,7 +17,8 @@ var _w := PackedVector2Array()
 var _c := PackedColorArray()
 var _gv := PackedVector3Array()                # Scheiben
 var _gn := PackedVector3Array()
-static var _stoffe := {}                         # «parkiert» (mit Schnee) und «fahrend»
+const LACK := Color(1, 0, 1)                    # steht für die Lackfarbe (auch abgedunkelt): der Schattierer färbt, das Netz gilt für alle Farben
+static var _stoffe := {}                         # Lackfarbe -> Material
 static var _glas: StandardMaterial3D
 
 
@@ -25,12 +26,19 @@ func _init(stufe_ := 2) -> void:
 	stufe = stufe_
 
 
-static func material(art := "fahrend") -> ShaderMaterial:
-	if not _stoffe.has(art):
+static func material(farbe := Color(0.6, 0.1, 0.1)) -> ShaderMaterial:
+	var k := farbe.to_html(false)
+	if not _stoffe.has(k):
 		var m := ShaderMaterial.new()
 		m.shader = SCHATTIERER
-		_stoffe[art] = m
-	return _stoffe[art]
+		m.set_shader_parameter("lack", farbe)
+		_stoffe[k] = m
+	return _stoffe[k]
+
+
+static func nass(w: float) -> void:
+	for m: ShaderMaterial in _stoffe.values():
+		m.set_shader_parameter("nass", w)
 
 
 static func glas() -> StandardMaterial3D:
@@ -62,9 +70,10 @@ func dreieck(st: String, a: Vector3, b: Vector3, c: Vector3, na: Vector3, nb: Ve
 	_n.append_array([na, nc, nb] if dreh_um else [na, nb, nc])
 	_c.append_array([ca, cc, cb] if dreh_um else [ca, cb, cc])
 	var s: Array = STOFF[st]
-	for i in range(3):
-		_u.append(Vector2(s[0], s[1]))
-		_w.append(Vector2(s[2], 0.0))
+	var u := Vector2(s[0], s[1])
+	_u.append_array([u, u, u])
+	for f: Color in ([ca, cc, cb] if dreh_um else [ca, cb, cc]):
+		_w.append(Vector2(s[2], f.r if f.g == 0.0 and f.r == f.b else 0.0))        # Anteil Lackfarbe
 
 
 func viereck(st: String, a: Vector3, b: Vector3, c: Vector3, d: Vector3, n: Vector3, col: Color) -> void:
@@ -135,7 +144,7 @@ func polster(st: String, mitte: Vector3, g: Vector3, r: float, col: Color, b := 
 		return
 	var h := g * 0.5
 	r = minf(r, minf(h.x, minf(h.y, h.z)) * 0.999)
-	var k := 1 if stufe < 2 or r < 0.013 else 2
+	var k := 2 if stufe > 1 and r >= 0.045 else 1
 	var teil := PackedFloat32Array()                            # -1 … 1, in den Ecken dicht
 	for i in range(k + 1):
 		teil.append(-1.0 - 1.0 + float(i) / k)                    # -2 … -1: Ecke
@@ -293,12 +302,12 @@ static func rund_eck(x0: float, y0: float, x1: float, y1: float, r: float, n := 
 # ---- Räder --------------------------------------------------------------------------------------------------------------
 func rad(t: Transform3D, r: float, breit: float, felge: float, art := "stern", farbe := Color(0.72, 0.74, 0.77)) -> void:
 	"""ein Autorad um die x-Achse von t, +x = Aussenseite; felge = Radius der Felge"""
-	var n := seg(30, 20, 12)
+	var n := seg(26, 18, 12)
 	var b := breit / 2.0
 	var gummi := Color(0.085, 0.085, 0.09)
 	var pr := [[-b * 0.7, felge * 0.96], [-b * 0.92, felge + (r - felge) * 0.25], [-b, felge + (r - felge) * 0.55], [-b * 0.93, r - 0.022], [-b * 0.8, r - 0.005]]
 	if stufe > 1:
-		for x: float in [-0.42, 0.0, 0.42]:                       # Längsrillen
+		for x: float in [-0.3, 0.3]:                       # Längsrillen
 			pr += [[x * b * 1.0 - 0.007, r], [x * b * 1.0 - 0.005, r - 0.009], [x * b * 1.0 + 0.005, r - 0.009], [x * b * 1.0 + 0.007, r]]
 	pr += [[b * 0.8, r - 0.005], [b * 0.93, r - 0.022], [b, felge + (r - felge) * 0.55], [b * 0.92, felge + (r - felge) * 0.25], [b * 0.7, felge * 0.96]]
 	dreh("gummi", pr, n, t, gummi)
@@ -322,7 +331,7 @@ func rad(t: Transform3D, r: float, breit: float, felge: float, art := "stern", f
 					var q := float(k) / 3.0
 					var wo := (d0 * felge * 0.16).lerp(d1 * felge * 0.95, q) + Vector3(b * (0.66 + 0.16 * sin(PI * q * 0.9)), 0, 0)
 					ringe.append([t * wo, lerpf(0.030, 0.020, q) * felge / 0.22, 0.016, 3.0, t.basis * Basis(qu, Vector3.RIGHT, qu.cross(Vector3.RIGHT))])
-				schlauch("alu", ringe, 8, farbe, false)
+				schlauch("alu", ringe, 6, farbe, false)
 	else:                                                       # Scheibe mit Löchern (Stahlfelge, Nutzfahrzeug)
 		dreh("lack", [[b * 0.62, felge * 0.9], [b * 0.35, felge * 0.72], [b * 0.35, felge * 0.72], [b * 0.55, felge * 0.45], [b * 0.55, 0.0]], n, t, farbe)
 		for i in range(8):
@@ -356,23 +365,37 @@ func zahl() -> int:
 	return (_v.size() + _gv.size()) / 3
 
 
-func netz(art := "fahrend") -> ArrayMesh:
-	var am := ArrayMesh.new()
-	if not _v.is_empty():
+func daten() -> Array:
+	"""[Blech, Scheiben] als Flächen mit gemeinsamen Ecken (oder null). Darf in einem Faden laufen"""
+	var out := [null, null]
+	for g in range(2):
+		var v := _v if g == 0 else _gv
+		if v.is_empty():
+			continue
 		var arr := []
 		arr.resize(Mesh.ARRAY_MAX)
-		arr[Mesh.ARRAY_VERTEX] = _v
-		arr[Mesh.ARRAY_NORMAL] = _n
-		arr[Mesh.ARRAY_COLOR] = _c
-		arr[Mesh.ARRAY_TEX_UV] = _u
-		arr[Mesh.ARRAY_TEX_UV2] = _w
-		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-		am.surface_set_material(0, material(art))
-	if not _gv.is_empty():
-		var ga := []
-		ga.resize(Mesh.ARRAY_MAX)
-		ga[Mesh.ARRAY_VERTEX] = _gv
-		ga[Mesh.ARRAY_NORMAL] = _gn
-		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, ga)
-		am.surface_set_material(am.get_surface_count() - 1, glas())
+		arr[Mesh.ARRAY_VERTEX] = v
+		arr[Mesh.ARRAY_NORMAL] = _n if g == 0 else _gn
+		if g == 0:
+			arr[Mesh.ARRAY_COLOR] = _c
+			arr[Mesh.ARRAY_TEX_UV] = _u
+			arr[Mesh.ARRAY_TEX_UV2] = _w
+		var st := SurfaceTool.new()
+		st.create_from_arrays(arr)
+		st.index()
+		st.optimize_indices_for_cache()
+		out[g] = st.commit_to_arrays()
+	return out
+
+
+static func aus_daten(d: Array, farbe := Color(0.6, 0.1, 0.1), welche := [0, 1]) -> ArrayMesh:
+	var am := ArrayMesh.new()
+	for g: int in welche:
+		if d[g] != null:
+			am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, d[g])
+			am.surface_set_material(am.get_surface_count() - 1, material(farbe) if g == 0 else glas())
 	return am
+
+
+func netz(farbe := Color(0.6, 0.1, 0.1)) -> ArrayMesh:
+	return aus_daten(daten(), farbe)

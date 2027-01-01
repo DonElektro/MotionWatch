@@ -11,7 +11,7 @@ const SCHWARZ := Color(0.055, 0.055, 0.06)
 
 var f: Dictionary
 var stufe := 2
-var lack := Color(0.6, 0.1, 0.1)
+var lack := Netz.LACK
 var teile := {}                                # Name -> Netz: haupt, tuer_l, tuer_r, licht, schluss, blink_l, blink_r
 var tuer_einzeln := false                      # Türen als eigene Netze (fahrend), sonst im Hauptnetz
 var _pkt := PackedVector2Array()               # Umriss rechts: (x, z)
@@ -19,7 +19,7 @@ var _nrm := PackedVector2Array()
 var _weg := PackedFloat32Array()
 
 
-func _init(form: Dictionary, stufe_ := 2, lack_ := Color(0.6, 0.1, 0.1), einzeln := false) -> void:
+func _init(form: Dictionary, stufe_ := 2, lack_ := Netz.LACK, einzeln := false) -> void:
 	f = form
 	stufe = stufe_
 	lack = lack_
@@ -201,10 +201,16 @@ func haut() -> void:
 	var gurt := float(f.get("gurt", 0.15))
 	var t: Array = [[0.0, 0.07, 0.2, 0.36, 0.52, 0.68, 0.84, 1.0], [0.0, 0.15, 0.4, 0.7, 1.0], [0.0, 0.2, 0.55, 1.0]][2 - stufe]
 	var band: Array = [[0.72, 0.52, 0.36, 0.22, 0.11, 0.04, 0.0], [0.55, 0.28, 0.1, 0.0], [0.33, 0.0]][2 - stufe]
+	var rp := []
+	var rn := []
 	for seite: float in [1.0, -1.0]:
 		var p := []
 		var n := []
 		for k in range(t.size() + band.size()):
+			if seite < 0.0:                                          # links: gespiegelt statt neu gerechnet
+				p.append(_gespiegelt(rp[k]))
+				n.append(_gespiegelt(rn[k]))
+				continue
 			var zp := PackedVector3Array()
 			var zn := PackedVector3Array()
 			for m: Array in marken:
@@ -214,6 +220,8 @@ func haut() -> void:
 				zn.append(nach(m[0], y, seite))
 			p.append(zp)
 			n.append(zn)
+		rp = p
+		rn = n
 		var in_tuer := func(j: int) -> bool:
 			var zm: float = ((_bei(marken[j][0])[0] as Vector2).y + (_bei(marken[j + 1][0])[0] as Vector2).y) / 2.0
 			return not zt.is_empty() and zm > float(zt[0]) and zm < float(zt[1])
@@ -272,6 +280,10 @@ func haut() -> void:
 				teil(wo).viereck("lack", alt[0], a, b, alt[1], Vector3(0.25 * seite, 1, 0).normalized(), lack)
 			alt = [a, b, m[0]]
 	_boden(marken)
+
+
+static func _gespiegelt(z: PackedVector3Array) -> PackedVector3Array:
+	return Transform3D(Basis.from_scale(Vector3(-1, 1, 1)), Vector3.ZERO) * z
 
 
 func _farbe(p: Vector3) -> Color:
@@ -376,6 +388,10 @@ func aufbau() -> void:
 	elif stufe == 0:
 		reihen = [0.0, 0.05, 0.87, 1.0]
 		g1 = 2
+	var go := float(f.get("glas_oben", 0.87))                     # so hoch reichen die Scheiben
+	for i in range(reihen.size()):
+		if float(reihen[i]) > 0.06 and float(reihen[i]) < 0.88:
+			reihen[i] = float(reihen[i]) * go / 0.87
 	var bauch := float(f["dach"].get("bauch", 0.025))
 	var kante := float(f["dach"].get("kante", 0.05))
 	var zt: Array = f.get("tuer", [])

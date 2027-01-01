@@ -9,7 +9,7 @@ const GRAU := Color(0.27, 0.28, 0.29)
 const FELGE := Color(0.80, 0.79, 0.74)          # helles Grau: Grün mit Gelb wäre die Farbe einer echten Marke
 
 
-static func bauen(stufe := 2, lack := Color(0.15, 0.5, 0.2)) -> Dictionary:
+static func bauen(stufe := 2, lack := Netz.LACK) -> Dictionary:
 	"""alles ausser den Rädern: haupt, licht, schluss, blink_l, blink_r"""
 	var h := Netz.new(stufe)
 	var t := {"haupt": h, "licht": Netz.new(stufe), "schluss": Netz.new(stufe), "blink_l": Netz.new(stufe), "blink_r": Netz.new(stufe)}
@@ -28,7 +28,7 @@ static func _haube(h: Netz, licht: Netz, lack: Color) -> void:
 	for e in [[0.16, 0.44, 1.10, 0.36, 5.0], [-0.3, 0.435, 1.10, 0.355, 5.0], [-0.8, 0.42, 1.085, 0.345, 4.6], [-1.2, 0.405, 1.065, 0.33, 4.4], [-1.45, 0.39, 1.045, 0.315, 4.2],
 			[-1.58, 0.37, 1.03, 0.295, 4.0], [-1.66, 0.345, 1.02, 0.27, 3.8], [-1.70, 0.31, 1.01, 0.24, 3.6], [-1.715, 0.27, 1.005, 0.205, 3.4]]:
 		rr.append([Vector3(0, e[2], e[0]), e[1], e[3], e[4]])
-	h.schlauch("lack", rr, h.seg(40, 24, 14), lack)
+	h.schlauch("lack", rr, h.seg(34, 22, 14), lack)
 	h.polster("matt", Vector3(0, 0.99, -1.69), Vector3(0.46, 0.42, 0.06), 0.028, DUNKEL)                       # Kühlergitter
 	if h.stufe > 0:
 		for i in range(7):
@@ -189,7 +189,7 @@ static func _heck(h: Netz, t: Dictionary, lack: Color) -> void:
 static func rad(stufe: int, r: float, breit: float, felge: float, stollen: int) -> Netz:
 	"""Ackerreifen mit schrägen Stollen, tiefe Felge; +x = aussen"""
 	var h := Netz.new(stufe)
-	var n := h.seg(36, 24, 14)
+	var n := h.seg(32, 22, 14)
 	var b := breit / 2.0
 	var gummi := Color(0.1, 0.1, 0.105)
 	var tief := 0.05 * r
@@ -208,7 +208,7 @@ static func rad(stufe: int, r: float, breit: float, felge: float, stollen: int) 
 					var rr: float = r - tief * 0.55 - (0.0 if k < 3 else tief * 1.9)
 					var vor := Vector3(0, -d.z, d.y)
 					ringe.append([Vector3(x, 0, 0) + d * rr, r * 0.036, tief * 0.55, 5.0, Basis(vor, d, vor.cross(d))])
-				h.schlauch("gummi", ringe, 8 if stufe > 1 else 6, gummi)
+				h.schlauch("gummi", ringe, 6 if stufe > 1 else 4, gummi)
 	h.dreh("lack", [[b * 0.72, felge * 1.03], [b * 0.80, felge * 1.02], [b * 0.80, felge * 0.95], [b * 0.66, felge * 0.90], [b * 0.1, felge * 0.84], [b * 0.1, felge * 0.84], [b * 0.1, felge * 0.72],
 			[b * 0.42, felge * 0.42], [b * 0.42, felge * 0.42], [b * 0.42, 0.0]], n, Transform3D(), FELGE)
 	h.dreh("lack", [[-b * 0.1, 0.0], [-b * 0.1, felge * 0.5], [-b * 0.3, felge * 0.86], [-b * 0.80, felge * 0.95], [-b * 0.80, felge * 1.02], [-b * 0.72, felge * 1.03]], n, Transform3D(), FELGE.darkened(0.3))
@@ -231,7 +231,7 @@ static func raeder(stufe := 2) -> Array:
 	return out
 
 
-static func parkiert(stufe := 2, lack := Color(0.15, 0.5, 0.2)) -> Netz:
+static func parkiert(stufe := 2, lack := Netz.LACK) -> Netz:
 	var a := Netz.new(stufe)
 	var t := bauen(stufe, lack)
 	for k: String in t:

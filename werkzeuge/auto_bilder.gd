@@ -7,6 +7,11 @@ extends SceneTree
 const Actor = preload("res://scripts/actor.gd")
 const Netz = preload("res://scripts/auto_netz.gd")
 const Pkw = preload("res://scripts/auto_pkw.gd")
+const Gross = preload("res://scripts/auto_gross.gd")
+const Traktor = preload("res://scripts/auto_traktor.gd")
+const Toeff = preload("res://scripts/auto_toeff.gd")
+const Mofa = preload("res://scripts/auto_mofa.gd")
+const Fahrzeuge = preload("res://scripts/fahrzeuge.gd")
 
 ## Sicht: [Auge, Ziel, Winkel, abend, Stufe]
 const SICHT := {
@@ -17,9 +22,15 @@ const SICHT := {
 		"seite": [Vector3(7.0, 1.6, -0.3), Vector3(0, 1.25, -0.3), 38.0], "innen": [Vector3(0.25, 2.2, 1.12), Vector3(-0.05, 1.5, -0.6), 78.0]},
 	"toeff": {"vorn": [Vector3(2.1, 1.45, -2.4), Vector3(0, 0.82, 0.0), 42.0], "hinten": [Vector3(-2.1, 1.45, 2.4), Vector3(0, 0.82, 0.0), 42.0],
 		"seite": [Vector3(3.2, 0.95, 0.0), Vector3(0, 0.68, 0.0), 42.0], "innen": [Vector3(0.0, 1.58, 0.12), Vector3(0, 0.95, -0.62), 62.0]},
+	"lieferwagen": {"vorn": [Vector3(4.0, 1.9, -5.0), Vector3(0.05, 0.95, -0.1), 40.0], "hinten": [Vector3(-4.0, 2.0, 5.2), Vector3(0, 0.95, 0.2), 40.0],
+		"seite": [Vector3(7.2, 1.4, 0.0), Vector3(0, 1.0, 0.0), 40.0], "innen": [Vector3(0.0, 1.62, -0.06), Vector3(-0.1, 1.1, -1.3), 80.0], "tuer": [Vector3(-3.6, 1.9, -3.0), Vector3(-0.3, 1.0, -0.5), 42.0]},
+	"wohnmobil": {"vorn": [Vector3(5.4, 2.3, -7.0), Vector3(0.1, 1.45, -0.3), 42.0], "hinten": [Vector3(-5.4, 2.4, 7.0), Vector3(0, 1.45, 0.2), 42.0],
+		"seite": [Vector3(10.0, 1.8, 0.0), Vector3(0, 1.5, 0.0), 42.0], "innen": [Vector3(0.0, 1.78, -1.70), Vector3(-0.1, 1.2, -3.2), 80.0], "tuer": [Vector3(6.0, 2.0, 2.4), Vector3(0.6, 1.4, 0.2), 42.0]},
 }
-const VARIANTE := {"auto": "", "traktor": "tractor", "toeff": "moto"}
-const FARBE := {"auto": Color(0.1, 0.25, 0.55), "traktor": Color(0.15, 0.5, 0.2), "toeff": Color(0.8, 0.1, 0.1)}
+const GLEICH := {"kombi": "auto", "gelaende": "auto", "mofa": "toeff", "van_park": "lieferwagen", "wm_park": "wohnmobil", "wm_integriert": "wohnmobil"}     # Blick wie …
+const VARIANTE := {"auto": "", "kombi": "", "traktor": "tractor", "toeff": "moto", "mofa": "moto", "lieferwagen": "van", "wohnmobil": "camper"}
+const FARBE := {"auto": Color(0.1, 0.25, 0.55), "kombi": Color(0.25, 0.35, 0.25), "gelaende": Color(0.63, 0.09, 0.09), "traktor": Color(0.15, 0.5, 0.2), "toeff": Color(0.8, 0.1, 0.1), "mofa": Color(0.9, 0.55, 0.1),
+		"lieferwagen": Color(0.92, 0.92, 0.9), "van_park": Color(0.17, 0.37, 0.66), "wohnmobil": Color(0.93, 0.93, 0.9), "wm_park": Color(0.94, 0.94, 0.93), "wm_integriert": Color(0.88, 0.86, 0.81)}
 
 
 class Ersatz extends Node:                      # was actor.gd von main braucht, mehr nicht
@@ -98,13 +109,14 @@ func _lauf() -> void:
 	boden.material_override = mt
 	vp.add_child(boden)
 	var aus := _arg("--aus", "/tmp/")
-	var welche := _arg("--nur", "auto,traktor,toeff").split(",")
+	var welche := _arg("--nur", "auto,kombi,lieferwagen,wohnmobil,traktor,toeff,mofa").split(",")
 	var sichten := _arg("--sicht", "vorn,hinten,innen,abend").split(",")
 	for name: String in welche:
 		_zahlen(name)
 		for s: String in sichten:
-			var v: Array = SICHT[name].get(s, SICHT[name]["vorn"])
-			for neu: bool in ([true] if "--ohne-alt" in OS.get_cmdline_user_args() else [false, true]):
+			var sn: Dictionary = SICHT[GLEICH.get(name, name)]
+			var v: Array = sn.get(s, sn["vorn"])
+			for neu: bool in ([true] if not VARIANTE.has(name) or "--ohne-alt" in OS.get_cmdline_user_args() else [false, true]):
 				for c in welt.get_children():
 					c.free()
 				_zeit(s == "abend")
@@ -154,6 +166,8 @@ func _zeit(abend: bool) -> void:
 func _alt(name: String, abend: bool) -> Node3D:
 	var a = Actor.new()
 	a.main = Ersatz.new()
+	a.main.fahrzeuge = Fahrzeuge.new()
+	a.main.fahrzeuge.main = a.main
 	a.kind = "car"
 	a.variant = VARIANTE[name]
 	a.body_root = Node3D.new()
@@ -179,6 +193,7 @@ func _alt(name: String, abend: bool) -> Node3D:
 		else:
 			l.emission_energy_multiplier = 4.0 if abend else 0.0
 	welt.add_child(br)
+	a.main.fahrzeuge.free()
 	a.main.free()
 	a.free()
 	return br
@@ -208,17 +223,33 @@ func _neu(name: String, sicht: String) -> void:
 	var abend := sicht == "abend"
 	var teile := {}
 	var raeder := []
-	if name == "auto":
-		if sicht in ["leicht", "mittel"]:
-			_knoten(Pkw.parkiert(stufe, FARBE[name]).netz())
-			return
-		teile = Pkw.auto(stufe, FARBE[name], sicht == "tuer").teile
-		for t: Transform3D in Pkw.raeder():
-			raeder.append([Pkw.rad(stufe), t])
-	else:
-		var m: GDScript = load("res://scripts/auto_%s.gd" % name)
-		teile = m.bauen(stufe, FARBE[name], not sicht in ["innen", "parkiert"]) if name == "toeff" else m.bauen(stufe, FARBE[name])
-		raeder = m.raeder(stufe)
+	if sicht in ["leicht", "mittel", "parkiert"] or not VARIANTE.has(name):
+		_knoten(_parkiert(name, stufe).netz(FARBE[name]))
+		return
+	var einzeln := sicht == "tuer"
+	var fahrer := sicht != "innen"
+	match name:
+		"auto", "kombi":
+			teile = Pkw.auto(stufe, Netz.LACK, einzeln, name == "kombi").teile
+			for t: Transform3D in Pkw.raeder():
+				raeder.append([Pkw.rad(stufe), t])
+		"lieferwagen":
+			teile = Gross.lieferwagen(stufe, Netz.LACK, einzeln).teile
+			for t: Transform3D in Gross.van_raeder():
+				raeder.append([Gross.van_rad(stufe), t])
+		"wohnmobil":
+			teile = Gross.wohnmobil(stufe, Netz.LACK, einzeln)
+			for t: Transform3D in Gross.wm_raeder(6.75, 0.91, 1.27):
+				raeder.append([Gross.wm_rad(stufe), t])
+		"traktor":
+			teile = Traktor.bauen(stufe)
+			raeder = Traktor.raeder(stufe)
+		"toeff":
+			teile = Toeff.bauen(stufe, Netz.LACK, fahrer)
+			raeder = Toeff.raeder(stufe)
+		"mofa":
+			teile = Mofa.bauen(stufe, Netz.LACK, fahrer)
+			raeder = Mofa.raeder(stufe)
 	for k: String in teile:
 		var mat: Material = null
 		if k == "licht":
@@ -227,17 +258,21 @@ func _neu(name: String, sicht: String) -> void:
 			mat = _leucht(Color(0.75, 0.04, 0.03), Color(1.0, 0.05, 0.02), 2.2 if abend else 0.0)
 		elif k.begins_with("blink"):
 			mat = _leucht(Color(0.85, 0.45, 0.05), Color(1.0, 0.55, 0.05), 0.0)
-		var mi := _knoten(teile[k].netz(), mat)
+		var mi := _knoten(teile[k].netz(FARBE[name]), mat)
 		if k.begins_with("tuer"):                               # offen wie fahrzeuge.gd _doors
 			var s := 1.0 if k == "tuer_r" else -1.0
 			var an := Vector3(0.9 * s, 0, -0.62)
+			if name == "lieferwagen":
+				an = Vector3(0.99 * s, 0, -1.0)
+			elif name == "wohnmobil":                             # die Mitte liegt hier bei 0, in fahrzeuge.gd bei -0.25
+				an = Vector3(1.17, 0, 0.60) if s > 0.0 else Vector3(-1.09, 0, -3.2)
 			mi.transform = Transform3D(Basis(Vector3.UP, s * 1.15), an) * Transform3D(Basis(), -an)
 	for r: Array in raeder:
 		_knoten(r[0].netz(), null, r[1])
 	if abend:
-		for x: float in ([0.0] if name == "toeff" else [-0.6, 0.6] if name == "auto" else [-0.35, 0.35]):
+		for x: float in ([0.0] if name in ["toeff", "mofa"] else [-0.35, 0.35] if name == "traktor" else [-0.6, 0.6]):
 			var l := SpotLight3D.new()
-			l.position = {"auto": Vector3(x, 0.7, -2.2), "traktor": Vector3(x, 1.25, -1.8), "toeff": Vector3(0, 0.9, -1.02)}[name]
+			l.position = {"traktor": Vector3(x, 1.25, -1.8), "toeff": Vector3(0, 0.9, -1.02), "mofa": Vector3(0, 0.9, -1.02), "wohnmobil": Vector3(x, 0.78, -3.45)}.get(name, Vector3(x, 0.7, -2.2))
 			l.rotation = Vector3(-0.04, 0, 0)
 			l.spot_range = 55.0
 			l.spot_angle = 30.0
@@ -246,18 +281,33 @@ func _neu(name: String, sicht: String) -> void:
 			welt.add_child(l)
 
 
+func _parkiert(name: String, stufe: int) -> Netz:
+	match name:
+		"auto", "kombi":
+			return Pkw.parkiert(stufe, Netz.LACK, name == "kombi")
+		"gelaende":
+			return Pkw.gelaende(stufe)
+		"van_park":
+			return Gross.van_parkiert(stufe)
+		"lieferwagen":
+			return Gross.van_parkiert(stufe, Netz.LACK, Vector3.ONE)
+		"wohnmobil":
+			return Gross.wm_parkiert(stufe, Netz.LACK, 6.75, {"achse_v": 0.91, "achse_h": 1.27, "hoch": 3.0, "bib": false})
+		"wm_park":
+			return Gross.wm_parkiert(stufe)
+		"wm_integriert":
+			return Gross.wm_parkiert(stufe, Netz.LACK, 7.2, {"integriert": true})
+		"traktor":
+			return Traktor.parkiert(stufe)
+		"mofa":
+			return Mofa.parkiert(stufe)
+	return Toeff.parkiert(stufe)
+
+
 func _zahlen(name: String) -> void:
 	for stufe in [2, 1, 0]:
 		var t0 := Time.get_ticks_msec()
-		var n := 0
-		var box := AABB()
-		if name == "auto":
-			var a := Pkw.parkiert(stufe, FARBE[name])
-			n = a.zahl()
-			box = a.netz().get_aabb()
-		else:
-			var m: GDScript = load("res://scripts/auto_%s.gd" % name)
-			var a = m.parkiert(stufe, FARBE[name])
-			n = a.zahl()
-			box = a.netz().get_aabb()
-		print("FAHRZEUG %s Stufe %d: %d Dreiecke, %d ms, Masse %.2f × %.2f × %.2f, unten %.3f, z %.2f … %.2f" % [name, stufe, n, Time.get_ticks_msec() - t0, box.size.x, box.size.y, box.size.z, box.position.y, box.position.z, box.end.z])
+		var a := _parkiert(name, stufe)
+		var t1 := Time.get_ticks_msec()
+		var box := a.netz().get_aabb()
+		print("FAHRZEUG %s Stufe %d: %d Dreiecke, %d + %d ms, Masse %.2f × %.2f × %.2f, unten %.3f, z %.2f … %.2f" % [name, stufe, a.zahl(), t1 - t0, Time.get_ticks_msec() - t1, box.size.x, box.size.y, box.size.z, box.position.y, box.position.z, box.end.z])
