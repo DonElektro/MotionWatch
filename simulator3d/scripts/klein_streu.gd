@@ -440,6 +440,8 @@ func _feste(job: Dictionary) -> void:
 		var art: String = e[0]
 		var v: int = e[1]
 		var t: Transform3D = e[2]
+		if jahr == "winter" and art in ["topf", "kanne"]:             # im Keller
+			continue
 		match art:
 			"beet", "topfblume":
 				match jahr:

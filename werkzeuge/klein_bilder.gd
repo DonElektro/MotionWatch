@@ -18,6 +18,7 @@ const FAELLE := {
 	"garten_haus": ["garten", "", Vector3(-5.0, 1.7, -8.6), Vector3(-9.0, 0.7, -14.5), 62.0],
 	"garten_zaun": ["garten", "", Vector3(13.5, 1.7, -19.5), Vector3(18.5, 0.3, -26), 62.0],
 	"garten_baum": ["garten", "", Vector3(0.6, 1.7, -8.8), Vector3(4.2, 0.4, -12.4), 62.0],
+	"garten_rasen": ["garten", "", Vector3(-3.5, 1.2, -10.0), Vector3(-1.0, 0.0, -13.0), 62.0],
 	"garten_moveeye": ["garten", "", null, null, 0.0]}
 var main
 var vp: SubViewport
@@ -126,6 +127,15 @@ func _run() -> void:
 				b.save_png("%s%s%s%s_%s.png" % [_arg("--aus", "/tmp/"), name, "" if jahr == "sommer" else "_" + jahr, "_lite" if _hat("--lite") else "", "neu" if neu else "alt"])
 				print("KLEIN %s %s %s: Helligkeit %.1f" % [name, jahr, "neu" if neu else "alt", _mittel(b)])
 			print("KLEIN %s %s: %s" % [name, jahr, k.anzahl])
+			if _hat("--wo"):                                          # Arten und Abstand vor der Kamera
+				var da_ := {}
+				for l: Array in k.felder.values():
+					for gg: MultiMeshInstance3D in l:
+						for i in range(gg.multimesh.instance_count):
+							var q: Vector3 = cam.global_transform.affine_inverse() * (gg.position + gg.multimesh.get_instance_transform(i).origin)
+							if q.z < -1.0 and absf(q.x) < -q.z * 1.06 and q.z > -12.0:
+								da_[gg.name.rstrip("0123456789")] = int(da_.get(gg.name.rstrip("0123456789"), 0)) + 1
+				print("KLEIN WO ", da_)
 	quit()
 
 

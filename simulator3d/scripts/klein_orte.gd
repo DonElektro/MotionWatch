@@ -39,7 +39,7 @@ func _init(main) -> void:
 func _platten() -> void:
 	for n: Node in sc.root.find_children("*", "MeshInstance3D", true, false):
 		var g := n as MeshInstance3D
-		if (g.layers & 1) == 0 or not g.mesh is BoxMesh or g.is_queued_for_deletion():
+		if (g.layers & 2) == 0 or not g.mesh is BoxMesh or g.is_queued_for_deletion():      # die Platte im Wärmebild: die sichtbare Strasse ist oft ersetzt
 			continue
 		var s: Vector3 = (g.mesh as BoxMesh).size * g.global_transform.basis.get_scale()
 		if s.y > 0.13 or minf(s.x, s.z) < 0.4 or absf(g.global_position.y - float(m.ground_y(g.global_position.x, g.global_position.z))) > 0.2:
@@ -194,7 +194,7 @@ func beet(mitte: Vector3, rot: float, lang: float, erde := true, tief := 0.5, st
 func topf(p: Vector3, gross := 1.0) -> void:
 	var z := _zahl(p)
 	fest.append(["topf", 0, _lage(p, z * TAU, gross), Color(1, 1, 1).darkened(0.18 * z)])
-	var l := _lage(p, z * 9.0, gross * 1.0)
+	var l := _lage(p, z * 9.0, gross * 1.25)
 	l.origin.y += 0.27 * gross
 	fest.append(["topfblume", 3, l, Color.WHITE])
 

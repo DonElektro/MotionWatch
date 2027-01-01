@@ -10,12 +10,12 @@ const Schlucht = preload("res://scripts/schlucht_optik.gd")
 const GRUEN := Color(0.27, 0.42, 0.14)
 # Name -> [Anzahl Fassungen, Sichtweite m, Höhe m, wirft Schatten]
 const ARTEN := {
-	"kiesel": [3, 20.0, 0.08, false], "steine": [3, 34.0, 0.3, true], "rund": [3, 34.0, 0.2, true], "strunk": [1, 42.0, 0.5, true],
-	"aeste": [2, 30.0, 0.12, false], "stamm": [1, 45.0, 0.4, true], "treibholz": [2, 42.0, 0.35, true], "zapfen": [2, 16.0, 0.07, false],
+	"kiesel": [3, 20.0, 0.12, false], "steine": [3, 34.0, 0.3, true], "rund": [3, 34.0, 0.2, true], "strunk": [1, 42.0, 0.5, true],
+	"aeste": [2, 30.0, 0.19, false], "stamm": [1, 45.0, 0.58, true], "treibholz": [2, 42.0, 0.35, true], "zapfen": [2, 16.0, 0.07, false],
 	"laub": [3, 30.0, 0.05, false], "altlaub": [2, 26.0, 0.04, false], "pilz": [3, 20.0, 0.14, false], "farn": [2, 36.0, 0.5, false],
 	"kraut": [3, 24.0, 0.2, false], "halme": [3, 32.0, 0.42, false], "nessel": [2, 34.0, 0.7, false], "schilf": [2, 45.0, 1.9, false],
 	"wiese": [4, 30.0, 0.38, false], "gaense": [2, 24.0, 0.07, false], "fruehling": [2, 26.0, 0.16, false], "duerr": [2, 28.0, 0.4, false],
-	"tulpe": [3, 34.0, 0.36, false], "sommer": [4, 34.0, 0.38, false], "aster": [2, 34.0, 0.34, false], "salat": [1, 30.0, 0.16, false],
+	"tulpe": [3, 34.0, 0.4, false], "sommer": [4, 34.0, 0.38, false], "aster": [2, 34.0, 0.34, false], "salat": [1, 30.0, 0.16, false],
 	"erde": [1, 42.0, 0.1, false], "randstein": [2, 32.0, 0.12, false], "topf": [1, 42.0, 0.34, true], "kanne": [1, 42.0, 0.36, true],
 	"apfel": [1, 20.0, 0.08, false]}
 
@@ -313,9 +313,9 @@ static func _zapfen(b: Bau, ort: Vector3, w: float, lang: float) -> void:
 
 static func _laub(b: Bau, v: int, alt_: bool) -> void:
 	"""gefallene Blätter, rund 1 m breit, in der Mitte dichter; jedes liegt ein wenig anders"""
-	var farben := [Color(0.56, 0.37, 0.15), Color(0.62, 0.5, 0.2), Color(0.47, 0.26, 0.13), Color(0.42, 0.3, 0.18), Color(0.57, 0.33, 0.14)]
+	var farben := [Color(0.62, 0.46, 0.25), Color(0.68, 0.58, 0.31), Color(0.55, 0.37, 0.23), Color(0.5, 0.4, 0.28), Color(0.63, 0.43, 0.24)]
 	if alt_:
-		farben = [Color(0.36, 0.28, 0.19), Color(0.41, 0.32, 0.22), Color(0.31, 0.24, 0.17), Color(0.45, 0.36, 0.25)]
+		farben = [Color(0.42, 0.34, 0.24), Color(0.47, 0.38, 0.27), Color(0.37, 0.3, 0.22), Color(0.51, 0.42, 0.31)]
 	for i in range(28):
 		var a := b.r.randf() * TAU
 		var d := 0.62 * sqrt(b.r.randf()) * b.r.randf_range(0.5, 1.15)
@@ -514,7 +514,7 @@ static func _erde(b: Bau) -> void:
 
 
 static func _topf(b: Bau) -> void:
-	var t := Color(0.62, 0.33, 0.2, 0.0)
+	var t := Color(0.55, 0.35, 0.25, 0.0)
 	b.dreh([[0.0, 0.0, t], [0.12, 0.0, t], [0.165, 0.25, t], [0.185, 0.25, t.lightened(0.05)], [0.185, 0.305, t.lightened(0.05)], [0.16, 0.305, t.darkened(0.1)],
 			[0.155, 0.27, t.darkened(0.3)], [0.0, 0.285, Color(0.2, 0.14, 0.09, 0.0)]], 14, Transform3D())
 
