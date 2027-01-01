@@ -67,6 +67,9 @@ class Ersatz extends Node:                      # was scenes.gd von main braucht
 	func ground_y(_x: float, _z: float) -> float:
 		return 0.0
 
+	func pos_of(az: float, d: float, y := 0.0) -> Vector3:
+		return Vector3(sin(deg_to_rad(az)) * d, y, -cos(deg_to_rad(az)) * d)
+
 	func add_obstacle(p: Vector3, r: float, _l := false) -> void:
 		kisten.append([p, r])
 
