@@ -354,7 +354,11 @@ func _echt() -> void:
 			var ecken := []
 			for c in s.root.find_children("*", "MeshInstance3D", true, false):
 				if c.layers == 2 and c.mesh != null and c.is_visible_in_tree():
-					ecken.append("%s %s %s" % [c.global_transform, c.mesh.get_aabb(), c.material_override])
+					# die gemeinsamen Wärme-Stoffe beim Namen (ihre Temperatur ändert sich mit der Uhr); manches Material entsteht je Szene neu
+					var stoff = main.tmats.find_key(c.material_override)
+					if stoff == null:
+						stoff = main.tmat_fixed_cache.find_key(c.material_override)
+					ecken.append("%s %s %s" % [c.global_transform, c.mesh.get_aabb(), stoff if stoff != null else "eigenes"])
 			d.append({"Wärmebild": ecken, "Hindernisse": _hindernisse(), "Zufall der Szene": s.rng.state, "Ziele": var_to_str(main.obj)})
 			var vs: Array = s.root.find_children("baustelle_neu", "", true, false)
 			var n := 0
