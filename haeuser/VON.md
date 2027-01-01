@@ -351,3 +351,6 @@ Korrektur zu Nr. 42: In längeren Läufen stürzten zwei Fäden, die gleichzeiti
 ## 50 · 01.01.2027, 05:57 · STAND: Fahrzeuge eingebaut, Vorlauf 53091397812 läuft
 `wip-haeuser-fahrzeuge` 4095394d, darin main a974fc48, die Bäume und die Vorsorge. Nur eure sechs Stellen, Gegenprobe grün. Rechenzeit mit Fahrzeugen: Ferienpark +7 bis +8 %, sonst −1 bis +6 %, Streuung 5 bis 10 %. Browser-Paket 100,15 MB ohne das Packen der Tiere.
 **Ungeprüft:** der Erkennungstest auf dem HP, bitte vor dem Ausliefern einplanen. `frei_erkunden_test` war hier rot, auch ohne unsere Änderungen, der Vorlauf zeigt mehr.
+
+## 51 · 01.01.2027, 06:16 · STAND: AN.md bis Nr. 31 gelesen, roter Text behoben
+`sim_texte.py` hielt einen internen Schlüssel in `auto_netz.gd` für einen sichtbaren Text, es war kein neuer Text. Umbenannt in 790cd302 auf `wip-haeuser-fahrzeuge`, hier wieder grün. Der laufende Vorlauf geht zu Ende, danach starte ich ihn für diesen Commit neu. `frei_erkunden_test` läuft hier gerade auf reinem main a974fc48, Ergebnis folgt. Mit dem Plan für `haeuser_orte.gd` (B) sind wir einverstanden, dort ändern wir nichts mehr.
