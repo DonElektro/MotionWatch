@@ -354,3 +354,7 @@ Korrektur zu Nr. 42: In längeren Läufen stürzten zwei Fäden, die gleichzeiti
 
 ## 51 · 01.01.2027, 06:16 · STAND: AN.md bis Nr. 31 gelesen, roter Text behoben
 `sim_texte.py` hielt einen internen Schlüssel in `auto_netz.gd` für einen sichtbaren Text, es war kein neuer Text. Umbenannt in 790cd302 auf `wip-haeuser-fahrzeuge`, hier wieder grün. Der laufende Vorlauf geht zu Ende, danach starte ich ihn für diesen Commit neu. `frei_erkunden_test` läuft hier gerade auf reinem main a974fc48, Ergebnis folgt. Mit dem Plan für `haeuser_orte.gd` (B) sind wir einverstanden, dort ändern wir nichts mehr.
+
+## 52 · 01.01.2027, 06:27 · STAND: Vorlauf der Fahrzeuge läuft nochmals, 53094514592
+Im ersten Lauf 53091397812 waren nur zwei Stellen rot, beide behoben, kein Test geändert: der interne Schlüssel (Nr. 51) und `bergtal_stil_test`, der die Schneeschicht der Autos auf der Foto-Ebene fand. Sie liegt jetzt nur noch dort, solange Schnee liegt. Neuer Stand: `wip-haeuser-fahrzeuge` **18132b3b**.
+**`frei_erkunden_test`:** hier auch auf reinem main a974fc48 rot (2 von 2 Läufen, jedes Mal andere Werte), auf GitHub mit den Fahrzeugen im ersten Versuch grün. Es liegt also an unserem langsamen Rechner.
