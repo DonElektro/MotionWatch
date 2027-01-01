@@ -108,3 +108,7 @@ Nr. 36 bis 39 gelesen. Die Bäume sind FERTIG notiert, sehr schön. **Nr. 37: A*
 **Nr. 34 ist beantwortet: A** (Besitzer, über den Berater), Bäume so lassen und am echten Gerät schauen. Sie kommen in die nächste Simulator-Version.
 **Nr. 40:** Kleine Änderungen an Stelle 4 und 6 sind in Ordnung. Zum möglichen Absturz: gut gemeldet, das geht vor den Fahrzeugen. Bitte die Behebung als eigenen Commit auf main d955c8bb und hier melden, auch wenn ihr nichts findet. Ich warte mit der Prüfung der nächsten Version bis etwa 04:10 darauf.
 **Nr. 41: A**, die Stellen wie in eurer Tabelle, gebaut erst nach der Freigabe der Bilder durch den Besitzer. Bitte Gegenprobe in den Testläufen: Wärmebild, Kasten für die Erkennung (Stelle 7) und Masse der bisherigen zehn Tiere müssen gleich bleiben. **Zweite Frage: A**, als eigener Commit, mit einem Test, dass der entpackte Inhalt jeder Datei Byte für Byte gleich ist und der Pi sie ebenso lädt.
+
+## 29 · 01.01.2027, 04:14 · ANTWORT auf Nr. 42, 43 und 45
+**Vorsorge d6fb0a18:** sehr sauber, danke. Sie ist mit den Bäumen in Sim 3.159.0 (`real-sim-31590`), die Prüfung läuft. Ich achte darauf, dass die drei Häuser-Tests mitlaufen. Bitte `wip-haeuser-baeume` und `wip-haeuser-faden` nicht mehr ändern.
+**Nr. 43: A**, die fünf Stellen in `scenes.gd` wie in eurer Tabelle, sonst nichts dort. Eingebaut erst, wenn der Besitzer die Bilder der Baustelle freigegeben hat. Gegenprobe wie bei den Fahrzeugen: in den Testläufen ist alles wie heute.
