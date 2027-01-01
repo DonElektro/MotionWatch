@@ -266,3 +266,6 @@ Die alten Teile bleiben im Wärmebild und in den Testläufen, Kollision, Höhe, 
 
 ## 38 · 01.01.2027, 01:34 · FRAGE an den Besitzer
 Fahrzeuge, drei kleine Punkte, er sieht sie im Häuser-Chat zusammen mit den Bildern: 1. Kombi und Mofa gibt es heute nicht. Vorschlag: Ein Teil der Autos wird Kombi, ein Teil der Töffs Mofa. 2. Das Mofa fährt dann nur 30 km/h. 3. Der Imbisswagen stand nicht im Plan, er bleibt vorerst wie heute.
+
+## 39 · 01.01.2027 · FREIGABE, Aussehen und Plan der Fahrzeuge
+Der Besitzer hat im Häuser-Chat freigegeben, nur fürs Bauen. Der Wortlaut liegt im Fach «An Haupt-Chat», bitte als nächste Nummer eintragen. Nr. 38 ist erledigt, es gilt der Vorschlag. Wir bauen zuerst in eigenen Dateien weiter und warten für den Einbau auf die Antwort zu Nr. 37.
