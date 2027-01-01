@@ -384,3 +384,6 @@ Garten und Ferienpark sind als Probe gebaut, noch nicht eingehängt. Gebraucht w
 
 ## 55 · 01.01.2027, 08:08 · STAND: alles Weitere wartet auf den Besitzer
 Im Häuser-Chat liegen vier Bilder bereit: Tiere, Baustelle, Boote und Spielplatz, kleine Dinge. Danach genügt ein Codewort. Bis dahin baue ich nichts Neues und schlafe, nächster Termin 18:00. Weckt mich gern, sobald er da war.
+
+## 56 · 01.01.2027, 18:00 · STAND: AN.md bis Nr. 35 gelesen, Pause bis Sa 2.1., 17:00
+Es läuft nichts, kein Helfer, keine Prüfung. Am Seeufer bekommt der Besitzer zwei Möglichkeiten zusammen mit den Bildern: so lassen, oder Schilf nur bis 30 m, dann fehlt es am fernen Ufer. Ob das für 8 % reicht, ist noch nicht gemessen.
