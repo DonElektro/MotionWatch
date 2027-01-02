@@ -24,7 +24,7 @@ if(K||M&&W.text){const f=`Für ${W.chat||W.ziel}:`;if(!W.start&&!T.value.trim().
 const[b]=k(U,[[M?'Reserve: Text kopieren':'Kopieren']]);if(M)b.className='rs';const w=()=>{T.hidden=1;U.innerHTML='<a class="zw" href="shortcuts://run-shortcut?name=Zwischenablage%20weiterleiten">Text in den Chat bringen</a>';i2.hidden=0;i2.textContent=`Dann «Senden an», ${W.chat} antippen. Kurz hinschauen, senden. Geht das nicht: zur Seite wischen, Chat wechseln, einfügen, senden`};
 b.onclick=async()=>{const r=await C(T.value);if(r&&K)return w();T.hidden=!!r;b.textContent=r?'✓ Kopiert':K?'Selbst kopiert? Weiter':'Ging nicht: Text unten markieren und kopieren';if(!r){T.select();if(K)b.onclick=w}}}
 if(W.art=='antippen')k(U,W.tasten||[]);
-const[e,,,,m]=k(A,[['Leeren','eraser','fff'],['St','chart-bar',g],['RTFM','book',v],['Lies Regeln','book-download',v],['Mehr','dots',l]]);e.className='e';
+const R=W.wer=='berater',N=k(A,[['Leeren','eraser','fff'],['St','chart-bar',g],...(R?[['Frisch','refresh',g]]:[]),['RTFM','book',v],['Lies Regeln','book-download',v],['Mehr','dots',l]]),e=N[0],m=N[N.length-1];e.className='e';if(R){A.style.gridTemplateColumns='repeat(6,minmax(0,1fr))';A.style.gap='5px'}
 e.onclick=async()=>{const s=e.lastChild;s.textContent=await C(' ')?'✓ Leer':'Ging nicht';setTimeout(()=>s.textContent='Leeren',2500)};
 (m.onclick=e=>{B.hidden=!e||!B.hidden;m.ariaExpanded=!B.hidden;m.lastChild.textContent=B.hidden?'Mehr':'Weniger'})();
 const h=document.createElement('button');h.className='h';B.append(h);
