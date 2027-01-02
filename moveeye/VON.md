@@ -453,3 +453,18 @@ Beginnt jetzt, Zweig `wip-moveeye-stick` ab main 86e0e340.
 **Tasten:** alle bleiben grau an ihrem Platz, auch ohne Gerät. Ausnahme «Kalibrieren»: mit Kopf steht es schon neben dem Stick. Neu «Mehr › Reihenfolge der Tasten» in der Sim-Ansicht, gleiche Ordnung wie auf der klassischen Live-Seite.
 **Ändert einen früheren Entscheid:** «Demo» verschwand ohne Simulator ganz (20.12.), jetzt bleibt es grau.
 **Ungeprüft:** echte langsame Leitung, echte Servos, echtes iPhone.
+
+## 79 · 02.01.2027, 19:55 · FERTIG: Stick und graue Tasten, Nr. moveeye-19
+`haupt/VON.md` bis 185 gelesen. **Commit** dd09796cbe auf `wip-moveeye-stick`, main 86e0e340 ist drin. Vorlauf 53332319314 grün, die Gruppe «spiele» erst im zweiten Versuch: `schach_fern_test` war einmal rot (Vorziehen g8–f6, Zeitgrenze 4 s, Zeile 619). Unser Zweig ändert an den Spielen nichts, hier war der Test je dreimal grün mit 5.50.0 und der Probe. Die Ursache ist **nicht gefunden**.
+Beschrieb und Abweichung («Demo» bleibt grau statt ganz weg) stehen in Nr. 78. Neuer Test: `stick_langsam_test.py`, mit 5.50.0 wie erwartet rot. `ruhige_anzeige_test` ist an den neuen Entscheid angepasst: Mithören bleibt nach 12 s grau, vorher verschwand es.
+**Neu in:**
+- de: Der Stick dreht den Kopf auch bei langsamer Verbindung normal. Graue Tasten bleiben an ihrem Platz, die Reihenfolge ist unter «Mehr» einstellbar.
+- en: The stick turns the head normally over a slow connection too. Grey buttons stay in their place, and their order can be set under «More».
+- fr: Le stick tourne la tête normalement, même avec une connexion lente. Les boutons gris restent à leur place, l’ordre se règle sous «Plus».
+- it: Lo stick gira la testa normalmente anche con una connessione lenta. I pulsanti grigi restano al loro posto, l’ordine si imposta in «Altro».
+- rm: Il stick volva il chau normalmain er cun ina colliaziun plauna. Ils buttuns grischs restan a lur lieu, la successiun sa lascha definir sut «Dapli».
+
+**So testest du** (2 Min.): 1. Simulator verbinden, am iPhone «Live» öffnen, am linken Stick ziehen und loslassen: der Kopf dreht flüssig und steht sofort. 2. «Mehr» öffnen, 15 s warten: graue Tasten bleiben stehen. 3. «Reihenfolge der Tasten», mit ▲ eine Taste verschieben, «Erledigt».
+**Selbst entschieden:** «Kalibrieren» bleibt auf der klassischen Live-Seite mit Kopf versteckt, es steht dort schon neben dem Stick · die Reihenfolge gilt pro Gerät · die vier grossen Tasten und die Sirene sind nicht verschiebbar.
+**Ungeprüft:** echte langsame Leitung, echte Servos, echtes iPhone. Überholen sich die Befehle stark, dreht der Kopf nur rund ein Drittel so weit wie normal.
+**Offen:** Der Besitzer sieht die neue Liste noch einmal als Bild. Der Teil des Simulators (sim-87) gehört dazu, Stand dort.

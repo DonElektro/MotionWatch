@@ -1,14 +1,15 @@
-Zeit: 02.01. 19:39
+Zeit: 02.01. 19:55
 Teil: Stick und graue Tasten
-Ampel: 🟡
-Prozent: 90
-Macht gerade: ein Schach-Test war rot, läuft nochmals, alle anderen Gruppen grün
-Fertig: 19:55–20:30
+Ampel: 🟢
+Prozent: 100
+Macht gerade: schläft, moveeye-19 fertig
+Fertig: 02.01. 19:55
 Assistenten: 0
-Wartet auf Besitzer: nichts
+Wartet auf Besitzer: im MoveEye-Chat das Bild «Reihenfolge der Tasten» ansehen, 1 Min.
 Problem: keines
 Modell: Opus 5.6
 Zusammengefasst: 0
 Freigabe: übernommen, Nr. moveeye-19
-Teile: Stick und graue Tasten | 90 | 19:55–20:30
+Teile: Stick und graue Tasten | 100 | fertig
 Teile: Homepage | 100 | fertig
+Test: Stick und graue Tasten | wenn du magst | Schritte in moveeye/VON.md Nr. 79, 2 Min.
