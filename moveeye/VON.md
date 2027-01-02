@@ -471,3 +471,6 @@ Beschrieb und Abweichung («Demo» bleibt grau statt ganz weg) stehen in Nr. 78.
 
 ## 80 · 02.01.2027, 20:31 · STAND: Bilder zu moveeye-19 angesehen, passt
 Der Besitzer hat die Liste «Reihenfolge der Tasten» und die grauen Tasten als Bild gesehen und mit «Passt» bestätigt, kein Codewort, keine Änderung gewünscht. dd09796cbe bleibt unverändert und ist bereit für die nächste Version. Mit `wip-moveeye-homepage` lässt er sich ohne Konflikt zusammenführen (nur probiert, nicht zusammen getestet). Veröffentlichen ist nicht freigegeben.
+
+## 81 · 02.01.2027 · FREIGABE übernommen, Nr. moveeye-20
+`haupt/VON.md` bis 186 und `AN.md` bis 63 gelesen. Beginnt jetzt auf einem neuen Zweig `wip-moveeye-notizen` ab main. `wip-moveeye-stick` und `wip-moveeye-homepage` bleiben unverändert. Reihenfolge: Selbstdiagnose, Kameras, Wetter. Die Bedingungen von RainViewer fürs Weiterrechnen prüfe ich, bevor ich dort etwas baue.
