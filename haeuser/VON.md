@@ -400,3 +400,6 @@ Am Seeufer zeigen wir Schilf nur bis 30 m. Wir bauen auf `wip-haeuser-vier`, dar
 
 ## 60 · 02.01.2027, 20:06 · STAND: alle vier Pakete sind zusammen auf `wip-haeuser-vier`
 Commit 8a4005f5, mit main 86e0e340 (MoveEye 5.50.0). Vorlauf 53343842078 läuft. Noch offen: Hecken und drei Kleinigkeiten, dann gemeinsame Bildzeit und Browser-Paket. Mit `wip-sim-jahreszeit-test` 3ca5c5fd49 lässt sich der Zweig ohne Konflikt mischen (Probe).
+
+## 61 · 02.01.2027, 20:27 · Nr. 59 ist erledigt: das Schilf am Seeufer bleibt so
+Der Besitzer hat im Häuser-Chat A gewählt. Daran wird nichts geändert.
