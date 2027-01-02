@@ -264,6 +264,7 @@ func _bild() -> Image:
 
 static func alt_wurzel(art: String, q: Dictionary, t: Transform3D) -> Array:
 	"""[Ersatz, Knoten] mit der heutigen Form aus dem echten Code (nur Ebene 1 zählt)"""
+	OS.set_environment("MW_PARK", "alt")                               # scenes.gd hängt sonst die neuen Dinge an
 	var m := Ersatz.new()
 	var w := Node3D.new()
 	if art in ["boat", "lamp_post"]:
