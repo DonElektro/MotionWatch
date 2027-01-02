@@ -142,8 +142,8 @@ static func _schilder(b: Netz, z: float) -> void:
 	"""Sicherheitstafel ohne Text: Helm-Kreis blau, Warndreieck gelb, Verbot rot"""
 	b.a.kiste("matt", Vector3(0.45, 1.62, z + 0.012), Vector3(1.0, 0.66, 0.012), Color(0.93, 0.93, 0.91))
 	var hin := Transform3D(Basis(Vector3.UP, -PI / 2.0), Vector3(0.14, 1.68, z + 0.018))
-	b.a.dreh("matt", [[0.0, 0.0], [0.003, 0.0], [0.003, 0.14], [0.003, 0.14], [0.0, 0.14]], 20, hin, Color(0.06, 0.28, 0.66))
-	b.a.dreh("matt", [[0.004, 0.0], [0.006, 0.0], [0.006, 0.055]], 14, Transform3D(hin.basis, hin.origin + Vector3(0, 0.02, 0)), Color(0.95, 0.95, 0.95))
+	b.a.dreh("matt", [[0.0, 0.14], [0.003, 0.14], [0.003, 0.14], [0.003, 0.0]], 20, hin, Color(0.06, 0.28, 0.66))
+	b.a.dreh("matt", [[0.004, 0.055], [0.006, 0.055], [0.006, 0.055], [0.006, 0.0]], 14, Transform3D(hin.basis, hin.origin + Vector3(0, 0.02, 0)), Color(0.95, 0.95, 0.95))
 	b.a.kiste("matt", Vector3(0.14, 1.675, z + 0.026), Vector3(0.15, 0.022, 0.004), Color(0.95, 0.95, 0.95))
 	b.a.platte("matt", PackedVector2Array([Vector2(-0.16, -0.13), Vector2(0.16, -0.13), Vector2(0.0, 0.15)]), 0.006, Transform3D(Basis(), Vector3(0.45, 1.68, z + 0.020)), DUNKEL)
 	b.a.platte("matt", PackedVector2Array([Vector2(-0.125, -0.11), Vector2(0.125, -0.11), Vector2(0.0, 0.108)]), 0.006, Transform3D(Basis(), Vector3(0.45, 1.68, z + 0.023)), Color(0.96, 0.76, 0.06))
