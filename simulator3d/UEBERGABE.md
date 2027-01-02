@@ -9,6 +9,11 @@ Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weite
 - Rechenzeit (Software-Grafik): meist -8 bis +4 %, mitten im Wald des Ferienparks normal +27 % (Besitzer: so lassen). **Offen:** echte Geräte.
 - `faden_sperre.gd`: Häuser im Hintergrund baut nur noch ein Faden auf einmal (Vorsorge gegen einen möglichen Absturz, Nachweis mit `faden_absturz.gd`).
 
+## Linux: Symbol auf dem Desktop und im Startmenü (Nr. sim-88)
+- `desktop_symbol.gd` (`main.desktop_symbol`): fragt beim ersten Start einmal über dem Startbild, «Ja» startet `installieren.sh` aus dem Simulator-Ordner. Später: System › Gerät & Hilfe (`symbol_anlegen`, nur wo es geht). Die Antwort steht in `symbol_frage` (ja / nein), × und Esc zählen als Nein.
+- Nie: Kiosk, Simulator-PC des Projekts, `--no-update`, alle Starts ohne Startbild (`gamen.gd OHNE`), Kinder-Modus, mitten im Spiel, `moveeye-sim.desktop` schon da.
+- `kleines_fenster.gd`: gemeinsames kleines Fenster, auch für `spacemouse_einrichten.gd`. Test: `desktop_symbol_test`. **Offen:** echtes Linux Mint, echter Pi.
+
 ## Live-Bild ohne Stau, SpaceMouse im Browser ist kein Stick (Nr. sim-87)
 - `net.gd _stream_tick()`: ein neues Bild geht erst weg, wenn das letzte fort ist, dann gleich das neuste. Dass `c["out"]` leer ist, genügt nicht: Linux nimmt bei langsamer Verbindung mehrere MB an, darum `_unterwegs()` (`/proc/net/tcp6`, `tcp`; erlaubt ist ein halbes Bild). Auf Windows zählt nur `c["out"]`.
 - Gemessen mit 110 kB/s (1,8 Bilder/s) über echtes TCP, nach 20 s: vorher 14 bis 17 s alt, nachher 1 bis 2 s, gleich viele Bilder. Schnelle Verbindung unverändert.

@@ -449,6 +449,9 @@ func _sim_tick(dt: float, devs: Array) -> void:
 			if act in ["exit", "menu"]:
 				do_sim(act)
 		return
+	if hit("b", devs) and _symbol_frage() != null:
+		main.desktop_symbol.close()
+		return
 	if hit("b", devs) and main.get("ein_fenster") != null and main.ein_fenster.zu_oben():
 		return                                               # B schliesst das offene grosse Fenster (wie Esc)
 	var p5f := ps5_figur()
@@ -700,8 +703,16 @@ func set_menu(on: bool) -> void:
 			f.release_focus()
 
 
+func _symbol_frage() -> Control:
+	"""das offene Fenster «Symbol anlegen?» (desktop_symbol.gd) oder null"""
+	var ds = main.get("desktop_symbol")
+	return ds.win if ds != null and ds.win_id != "" else null
+
+
 func _dialog() -> Control:
 	"""an open dialog of the window (the game wizard, «Controller zuteilen», news, a box …) - the topmost one"""
+	if _symbol_frage() != null:
+		return _symbol_frage()                              # Nr. sim-88: liegt über allem, auch über dem Startbild
 	var ef = main.get("ein_fenster")
 	if ef != null and ef.oben() != null:                    # jedes grosse Fenster, auch auf den oberen Ebenen («Spielen», Bauen …)
 		return ef.oben()

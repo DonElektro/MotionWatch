@@ -436,6 +436,8 @@ func _register_controls() -> void:
 			{"sub": "Gerät & Hilfe", "options": [["auto", "wie das Betriebssystem"], ["an", "an: ruhige Bilder"], ["aus", "aus: alles bewegt sich"]]})
 	main.add_control("toggle", "tour_auto", "Rundgang mit Blinki beim ersten Start von selbst", func(): return main.tour_auto, func(v): main.tour_auto = bool(v), "System", {"sub": "Gerät & Hilfe"})
 	main.add_control("toggle", "blinki_on", "Blinki zeigen (die kleine Figur im Rundgang)", func(): return main.blinki_on, func(v): main.blinki_on = bool(v), "System", {"sub": "Gerät & Hilfe"})
+	if main.desktop_symbol != null and main.desktop_symbol.moeglich():
+		main.add_control("button", "symbol_anlegen", "Symbol auf dem Desktop und im Startmenü anlegen", null, func(): main.desktop_symbol.anlegen(), "System", {"sub": "Gerät & Hilfe"})
 	main.thermsensor.add_controls()                         # 3D-4.26: Kamerabild → Wärmebild (palette, sensor, tent, warm car)
 	main.pir.add_controls()                                 # real-pir-ton: Sensoren → Bewegungsmelder (PIR)
 	main.mikro.add_controls()                               # real-pir-ton: Licht & Ton → Mikrofon, Umgebungsgeräusche

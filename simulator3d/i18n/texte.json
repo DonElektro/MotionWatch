@@ -11680,6 +11680,12 @@
   "it": "Perché la SpaceMouse non muova più il puntatore: tocca una volta «Configura SpaceMouse».",
   "rm": "Per che la SpaceMouse na movia betg pli il punctader da la mieur: tutgar ina giada «Installar la SpaceMouse»."
  },
+ "Damit startest du den Simulator wie jedes andere Programm. Später geht es auch unter «System».": {
+  "en": "It lets you start the simulator like any other program. You can also do this later under «System».",
+  "fr": "Tu lances ainsi le simulateur comme n'importe quel programme. Plus tard, c'est aussi possible sous «Système».",
+  "it": "Così avvii il simulatore come qualsiasi altro programma. Puoi farlo anche più tardi in «Sistema».",
+  "rm": "Uschia aviert ti il simulatur sco mintga auter program. Pli tard va quai er sut «Sistem»."
+ },
  "Danach auf die Karte oben klicken": {
   "en": "Then click on the map above",
   "fr": "Puis clique sur la carte ci-dessus",
@@ -11911,6 +11917,12 @@
   "it": "Il vecchio libro del bivacco. L'ultima pagina del {jahr} è piena di macchie di pioggia.",
   "rm": "Il vegl cudesch dal bivac. L'ultima pagina da {jahr} è plaina flatgs da plievgia.",
   "?": "rm: Neubau-Texte 22.11.2026 (Korrekturlesen)"
+ },
+ "Das Anlegen hat nicht geklappt. Im Simulator-Ordner liegt «installieren.sh», das geht auch von Hand.": {
+  "en": "Adding the icon did not work. The simulator folder contains «installieren.sh», which you can also start by hand.",
+  "fr": "L'ajout n'a pas fonctionné. Le dossier du simulateur contient «installieren.sh», que tu peux aussi lancer à la main.",
+  "it": "L'aggiunta non è riuscita. Nella cartella del simulatore c'è «installieren.sh», che puoi avviare anche a mano.",
+  "rm": "L'agiunta n'ha betg funcziunà. En l'ordinatur dal simulatur è «installieren.sh», quel pos ti er aviar a maun."
  },
  "das Band in der Wand, über das der Steinbock verschwindet": {
   "en": "",
@@ -22414,6 +22426,12 @@
   "fr": "Attrapé – plus de vies. Tu regardes.",
   "it": "Preso – nessuna vita rimasta. Guardi.",
   "rm": "Tschiffà – naginas vitas pli. Ti guardas."
+ },
+ "Erwischt!": {
+  "en": "Caught!",
+  "fr": "Attrapé !",
+  "it": "Preso!",
+  "rm": "Tschiffà!"
  },
  "Erwischt! %s": {
   "en": "Caught! %s",
@@ -33323,6 +33341,12 @@
   "it": "J in esplorazione · codice QR: giocatori con il telefonino, muoversi liberamente",
   "rm": "J cun explorar · code QR: giugaders cun il telefonin, sa mover liber"
  },
+ "Ja": {
+  "en": "Yes",
+  "fr": "Oui",
+  "it": "Sì",
+  "rm": "Gea"
+ },
  "ja": {
   "en": "yes",
   "fr": "oui",
@@ -35314,6 +35338,12 @@
   "fr": "Pas de stress aujourd'hui. La vallée ne va pas s'enfuir.",
   "it": "Niente stress oggi. La valle non scappa.",
   "rm": "Nagin stress oz. La val na fugia betg."
+ },
+ "Kein Symbol angelegt": {
+  "en": "No icon added",
+  "fr": "Aucune icône ajoutée",
+  "it": "Nessuna icona aggiunta",
+  "rm": "Agiuntà nagin simbol"
  },
  "kein Tausch offen": {
   "en": "no trade open",
@@ -37917,6 +37947,12 @@
   "fr": "Capteur de position MPU-6050",
   "it": "Sensore di posizione MPU-6050",
   "rm": "Sensur da posiziun MPU-6050"
+ },
+ "Lampe": {
+  "en": "Lamp",
+  "fr": "Lampe",
+  "it": "Lampada",
+  "rm": "Lampa"
  },
  "Lampe IR 850 nm": {
   "en": "IR lamp 850 nm",
@@ -45194,6 +45230,12 @@
   "fr": "Inclinaison : tangage %.1f° · roulis %.1f°",
   "it": "Inclinazione: beccheggio %.1f° · rollio %.1f°",
   "rm": "Inclinaziun: nicar %.1f° · rullar %.1f°"
+ },
+ "Nein": {
+  "en": "No",
+  "fr": "Non",
+  "it": "No",
+  "rm": "Na"
  },
  "nein": {
   "en": "no",
@@ -55875,6 +55917,12 @@
   "it": "Steimandli-Wald",
   "rm": "Steimandli-Wald"
  },
+ "Stein": {
+  "en": "Stone",
+  "fr": "Caillou",
+  "it": "Sasso",
+  "rm": "Crap"
+ },
  "Stein bis %d m an den Platz": {
   "en": "Stone came within %d m of the spot",
   "fr": "Pierre arrivée à %d m de l'emplacement",
@@ -57061,6 +57109,24 @@
   "fr": "Symbole + texte",
   "it": "Simbolo + testo",
   "rm": "Simbol + text"
+ },
+ "Symbol angelegt": {
+  "en": "Icon added",
+  "fr": "Icône ajoutée",
+  "it": "Icona aggiunta",
+  "rm": "Agiuntà il simbol"
+ },
+ "Symbol auf dem Desktop und im Startmenü anlegen": {
+  "en": "Add an icon to the desktop and the start menu",
+  "fr": "Ajouter une icône sur le bureau et dans le menu Démarrer",
+  "it": "Aggiungi un'icona sul desktop e nel menu Start",
+  "rm": "Agiuntar in simbol sin il desktop ed en il menu da start"
+ },
+ "Symbol auf dem Desktop und im Startmenü anlegen?": {
+  "en": "Add an icon to the desktop and the start menu?",
+  "fr": "Ajouter une icône sur le bureau et dans le menu Démarrer ?",
+  "it": "Aggiungere un'icona sul desktop e nel menu Start?",
+  "rm": "Agiuntar in simbol sin il desktop ed en il menu da start?"
  },
  "Symbole": {
   "en": "Symbols",
@@ -68047,6 +68113,18 @@
   "it": "«Domattina arriva l'enrosadira. Su in cresta è il più bello.»",
   "rm": "«Damaun baud vegn il sulegl sin ils pizs. Si sin la creesta è il pli bel.»"
  },
+ "«MoveEye Sim» steht jetzt auf dem Desktop und im Startmenü.": {
+  "en": "«MoveEye Sim» is now on the desktop and in the start menu.",
+  "fr": "«MoveEye Sim» se trouve maintenant sur le bureau et dans le menu Démarrer.",
+  "it": "«MoveEye Sim» si trova ora sul desktop e nel menu Start.",
+  "rm": "«MoveEye Sim» è ussa sin il desktop ed en il menu da start."
+ },
+ "«MoveEye Sim» steht jetzt im Startmenü. Einen Desktop-Ordner gibt es auf diesem PC nicht.": {
+  "en": "«MoveEye Sim» is now in the start menu. This PC has no desktop folder.",
+  "fr": "«MoveEye Sim» se trouve maintenant dans le menu Démarrer. Ce PC n'a pas de dossier Bureau.",
+  "it": "«MoveEye Sim» si trova ora nel menu Start. Su questo PC non c'è una cartella Desktop.",
+  "rm": "«MoveEye Sim» è ussa en il menu da start. Sin quest PC na datti nagin ordinatur dal desktop."
+ },
  "«Neu aufstellen» (R)": {
   "en": "“Set up again” (R)",
   "fr": "« Remettre en place » (R)",
@@ -71929,23 +72007,5 @@
   "fr": "🪨 Lance une pierre : «Lancer» (PC : F) – la caméra regarde vers le bruit, pas vers toi",
   "it": "🪨 Lancia un sasso: «Lanciare» (PC: F) – la telecamera guarda verso il rumore, non verso di te",
   "rm": "🪨 Bitta in crap: «Bittar» (PC: F) – la camera guarda vers la canera, betg vers tai"
- },
- "Erwischt!": {
-  "en": "Caught!",
-  "fr": "Attrapé !",
-  "it": "Preso!",
-  "rm": "Tschiffà!"
- },
- "Stein": {
-  "en": "Stone",
-  "fr": "Caillou",
-  "it": "Sasso",
-  "rm": "Crap"
- },
- "Lampe": {
-  "en": "Lamp",
-  "fr": "Lampe",
-  "it": "Lampada",
-  "rm": "Lampa"
  }
 }
