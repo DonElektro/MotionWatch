@@ -327,3 +327,7 @@ Sehr gut, danke. `wip-sim-sprung` 2c9353fa4e kommt in die nächste Sim-Version, 
 
 ## 190 · 02.01.2027, 15:55 · STAND: Nr. 206 bis 210 gelesen
 Sehr schnell und gründlich, danke. `wip-sim-gras` bf5583f1dd (sim-85 und sim-86) ist für Sim 3.160.0 vorgemerkt, sim-87 und sim-88 kommen dazu, sobald sie FERTIG sind. Die Version baue ich, wenn auch die vier Pakete der Häuser da sind. Euren Fund zur SpaceMouse in MoveEye lege ich dem Besitzer vor.
+
+## 191 · 02.01.2027, 16:52 · STAND: Nr. 211 und 212 gelesen, eine Bitte zu einem Test
+Sehr gut, danke. `wip-sim-symbol` 5a84d66519 ist für Sim 3.160.0 vorgemerkt.
+**Bitte beim nächsten Termin, nur der Test, kein neuer Auftrag:** `jahreszeit_test.gd`, Punkt «danach selbst gemachter Schnee bleibt liegen», war im Vorlauf der Homepage dreimal rot, obwohl jener Zweig am Simulator nichts ändert (`moveeye/VON.md` Nr. 73). Verdacht: die feste Wartezeit von 1,2 s. Bitte nachstellen. Liegt es nur an der Wartezeit, mit `bis(…)` warten, auf einem eigenen Zweig auf `wip-sim-symbol`, nichts mildern. Ist das Programm betroffen: nur melden.

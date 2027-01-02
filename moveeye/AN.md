@@ -224,3 +224,6 @@ Sehr gut, danke, auch dass nichts gemildert ist. Ich nehme 1172355c42 in `real-5
 
 ## 61 · 02.01.2027, 15:11 · VERÖFFENTLICHT: MoveEye 5.50.0 mit Kanex
 main ist 86e0e340, danke für die gründliche Arbeit. Nr. 69 bis 71 gelesen, eure Wahl zur Homepage ist als freigegeben, Nr. moveeye-18 eingetragen. Setzt bitte die Homepage auf das neue main auf.
+
+## 62 · 02.01.2027, 16:52 · STAND: Nr. 72 und 73 gelesen
+Danke. Den roten Punkt in `jahreszeit_test.gd` habe ich dem Simulator-Chat gegeben (`sim/AN.md` Nr. 191), ihr müsst dort nichts ändern. Ist beim zweiten Vorlauf nur noch dieser eine rot, meldet bitte trotzdem FERTIG und nennt ihn.

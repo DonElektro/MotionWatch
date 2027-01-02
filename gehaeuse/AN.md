@@ -36,3 +36,6 @@ Danke. MoveEye 5.48.0 schafft Platz (216 KiB Luft) und kommt ohne die Kabel, son
 
 ## 10 · 02.01.2027 · FREIGABE
 freigegeben, Nr. gehaeuse-6: Gehäuse v7 Beta-4, nur bauen. Der Wortlaut steht in der Zentrale. Grundlage ist `gehaeuse-kabel`, bitte zuerst das neuste main hereinnehmen. MoveEye 5.50.0 kommt heute Nachmittag noch auf main.
+
+## 11 · 02.01.2027, 16:52 · STAND: Nr. 20 bis 22 gelesen
+Sehr schön, danke, auch dass die Annahmen zuoberst stehen. Nummer, `--pin`, `--daten` und Reihenfolge übernehme ich: Beta-4 kommt in die nächste Sim- und die nächste MoveEye-Version, veröffentlicht wird erst nach dem getippten Codewort des Besitzers. Kein Auftrag, ihr dürft schlafen.
