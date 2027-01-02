@@ -323,11 +323,7 @@ func _schnell() -> void:
 					ap.seek(z, true)
 					ap.pause()
 				if _hat("--liegt"):
-					var kn := []
-					for side: String in [".L", ".R"]:
-						for e2: Array in TierModell.LIEGEN["knochen"]:
-							var r2: Vector3 = e2[2]
-							kn.append([sk.find_bone(str(e2[0]) + side), sk.find_bone(str(e2[1]) + side), Vector3(r2.x if side == ".L" else -r2.x, r2.y, r2.z).normalized()])
+					var kn := TierModell.liege_knochen(sk, meta)
 					TierModell.hinlegen(sk, kn, 1.0)
 					h.position.y = -float(TierModell.LIEGEN["senken"]) * float(meta["bein_y"]) * ein
 				await process_frame

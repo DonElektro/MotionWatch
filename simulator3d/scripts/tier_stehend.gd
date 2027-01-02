@@ -12,6 +12,7 @@ const KUH := {"f2f0ea": 0, "8a5a3a": 1, "6a4a2a": 2, "2a2420": 3}  # Farbe der K
 const WEIT := 120.0                                                # m: Sichtweite wie die Kisten
 
 var m
+var art := ""
 var kopf: Node3D
 var ap: AnimationPlayer
 var mi: MeshInstance3D
@@ -53,6 +54,7 @@ static func bauen(bib, n: Node3D, kind: String, d: Dictionary) -> Node:
 
 func _aufbauen(main, n: Node3D, kind: String, v: Dictionary, e: Dictionary, sc: Node3D, nick: float) -> void:
 	m = main
+	art = kind
 	amp = maxf(0.1, nick)
 	for c in n.find_children("*", "MeshInstance3D", true, false):
 		if (c as MeshInstance3D).layers == 1:

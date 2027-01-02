@@ -6,7 +6,7 @@ extends SceneTree
 ##   · je Art: Modell da, Rückenhöhe wie die Grundform, Hufe über Gang, Stand, Fressen und Liegen am Boden, grobe Fassung klein
 ##   · Gegenprobe zu MW_TIERE=alt mit demselben Startwert: gleiche Grundformen, gleiches Wärmebild (Netz, Lage, Temperatur, sichtbar),
 ##     gleiche Masse (body_h, body_r, radius), gleiche nächste Zufallszahl
-##   · Rahmen (pose_aabb): umschliesst die wirkliche Haut samt Hörnern, höchstens 4 cm grösser
+##   · Rahmen (pose_aabb): umschliesst die wirkliche Haut samt Hörnern, höchstens 4.5 cm und 5 % der Rückenhöhe grösser
 ##   · Testlauf / Prüfstand / MW_HOFTIERE=alt: nur die Grundformen sichtbar, danach wieder das Modell
 ##   · bergtal.gd _recolor: Fell gefärbt, Netz und Shader bleiben, Grundform und Wärmebild wie bisher; Ziege der Aufgabe
 ##   · die zehn Arten davor: Masse, Netz, Rahmen, Wärme-Zwilling wie vor dem Einbau (feste Zahlen)
@@ -19,7 +19,15 @@ const Flora = preload("res://scripts/flora.gd")
 const Bib = preload("res://scripts/bib_objekte.gd")
 const HOF := ["cow", "horse", "sheep", "ibex", "chamois", "lynx"]
 const ZEHN := {
-
+	"fox": [0.3269, 0.3922, 0.2942, 0.17035, 3752, Vector3(-0.818, 0, -3.046), Vector3(1.547, 2.926, 5.577), 25.0, 27.0, [0.75, 3.2], 4],
+	"deer": [0.5799, 0.6326, 0.4745, 0.23292, 4278, Vector3(-0.857, 0, -1.862), Vector3(1.566, 4.409, 3.978), 25.5, 27.5, [1.331, 5.677], 6],
+	"dog": [0.4859, 0.4081, 0.3061, 0.28227, 3900, Vector3(-0.611, 0, -1.551), Vector3(1.221, 3.297, 3.641), 27.0, 29.0, [1.21, 5.161], 4],
+	"cat": [0.2138, 0.2332, 0.1749, 0.15259, 3752, Vector3(-0.772, -0.462, -3.271), Vector3(1.544, 2.766, 5.51), 26.5, 28.5, [0.532, 2.271], 4],
+	"hedgehog": [0.1265, 0.1645, 0.1582, 0.09405, 15752, Vector3(-0.812, -1.149, -1.684), Vector3(1.623, 2.847, 3.387), 20.0, 26.0, [0.293, 1.251], 4],
+	"wolf": [0.6959, 0.6326, 0.4745, 0.38148, 3994, Vector3(-0.526, 0, -2.594), Vector3(1.044, 2.761, 4.803), 24.5, 26.5, [1.595, 6.804], 4],
+	"badger": [0.232, 0.4428, 0.3321, 0.20355, 3752, Vector3(-0.664, -0.662, -1.828), Vector3(1.327, 2.394, 3.92), 24.5, 26.5, [0.612, 2.612], 4],
+	"boar": [0.6115, 0.6643, 0.4982, 0.47054, 3994, Vector3(-0.484, -0.21, -1.916), Vector3(0.967, 2.237, 3.782), 26.5, 28.5, [1.54, 6.569], 8],
+	"hare": [0.2952, 0.2657, 0.1993, 0.15096, 3752, Vector3(-1.216, -0.003, -1.581), Vector3(2.349, 3.374, 3.818), 25.0, 27.0, [0.678, 2.893], 4],
 }
 
 var main
@@ -168,12 +176,13 @@ func _art(k: String) -> void:
 			zu_klein = maxf(zu_klein, maxf(box.position[a] - echt.position[a], echt.end[a] - box.end[a]) * tm.einheit)
 			zu_gross = maxf(zu_gross, maxf(echt.position[a] - box.position[a], box.end[a] - echt.end[a]) * tm.einheit)
 		if h[0] in ["Idle_2", "Walk", "Eating"]:
+			print("    ", k, " ", h, " tiefster Punkt %.1f cm" % (echt.position.y * tm.einheit * 100.0))
 			tief = [minf(tief[0], echt.position.y * tm.einheit), maxf(tief[1], echt.position.y * tm.einheit)]
 		if h[0] == "liegt":
 			var y: float = (echt.position.y - float(tm.meta["bein_y"]) * float(TierModell.LIEGEN["senken"])) * tm.einheit
 			ok(k + ": liegt am Boden (%.1f cm)" % (y * 100.0), absf(y) < 0.10)
 	ok(k + ": Hufe am Boden (%.1f bis %.1f cm)" % [tief[0] * 100.0, tief[1] * 100.0], tief[0] > -0.025 and tief[1] < 0.02)
-	ok(k + ": Rahmen umschliesst die Haut (fehlt %.1f cm, zu gross %.1f cm)" % [zu_klein * 100.0, zu_gross * 100.0], zu_klein < 0.005 and zu_gross < 0.15)
+	ok(k + ": Rahmen umschliesst die Haut (fehlt %.1f cm, zu gross %.1f cm)" % [zu_klein * 100.0, zu_gross * 100.0], zu_klein < 0.002 and zu_gross < 0.045 + 0.05 * ruecken)
 	# Schalter und Testlauf
 	tm.set_process(true)
 	var formen := func() -> int:
@@ -184,7 +193,8 @@ func _art(k: String) -> void:
 	await create_timer(0.3).timeout
 	ok(k + ": nur das Modell sichtbar", formen.call() == 0 and modell.call() == 3)
 	OS.set_environment("MW_HOFTIERE", "alt")
-	await create_timer(0.3).timeout
+	tm._alt_t = 0.0                                          # (ohne Zuschauer steht die Welt still: von Hand weiter)
+	tm._process(0.01)
 	ok(k + ": Schalter: nur die Grundform", formen.call() == b0.filter(func(e): return e[0] == 1).size() and modell.call() == 0)
 	OS.set_environment("MW_HOFTIERE", "")
 	main.testrun.running = true
@@ -255,7 +265,8 @@ func _geschichten() -> void:
 				ok("Ziege der Aufgabe: so gross wie das Schaf", absf(float(n.meta["ruecken"]) * n.einheit - 0.781) < 0.01)
 				ok("Ziege der Aufgabe: Wärmebild wie bisher", _bild(v, true) == w0)
 				OS.set_environment("MW_HOFTIERE", "alt")
-				await create_timer(0.3).timeout
+				n._alt_t = 0.0
+				n._process(0.01)
 				ok("Ziege der Aufgabe: Schalter zeigt die Grundform", not n.holder.visible and n._formen.size() > 5 and (n._formen[0] as MeshInstance3D).visible)
 				OS.set_environment("MW_HOFTIERE", "")
 			v.free()
@@ -311,9 +322,9 @@ func _hoefe() -> void:
 	var st: Array = h1[0].find_children("tier_stehend", "", true, false)
 	ok("Höfe: vier Modelle, das Huhn bleibt", st.size() == 4)
 	for s in st:
-		var k := str(s.get_parent().name)
-		var hoch: float = s.holder.scale.y * float(TierModell._datei_laden({"cow": "kuh", "goat": "ziege", "sheep": "schaf"}[k.trim_prefix("bib_").rstrip("0123456789")])["meta"]["ruecken"])
-		ok("%s: Rücken %.2f m" % [k, hoch], absf(hoch - float(s.RUECKEN[k.trim_prefix("bib_").rstrip("0123456789")])) < 0.01)
+		var k: String = s.art
+		var hoch: float = s.holder.scale.y * float(TierModell._datei_laden({"cow": "kuh", "goat": "ziege", "sheep": "schaf"}[k])["meta"]["ruecken"])
+		ok("%s: Rücken %.2f m" % [k, hoch], absf(hoch - float(s.RUECKEN[k])) < 0.01)
 		ok(k + ": Kisten unsichtbar, Modell da", s.kisten.size() > 3 and s.kisten.all(func(n): return not n.visible) and s.holder.visible)
 		s.kopf.rotation.z = -s.amp
 		s._t = 99.0
@@ -326,6 +337,8 @@ func _hoefe() -> void:
 		s._process(0.01)
 	ok("Höfe: im Testlauf die Kisten", st.all(func(s): return not s.holder.visible and s.kisten.all(func(n): return n.visible)))
 	main.testrun.running = false
-	await create_timer(0.5).timeout
+	for s in st:
+		s._t = 0.0
+		s._process(0.01)
 	ok("Höfe: danach wieder die Modelle", st.all(func(s): return s.holder.visible))
 	h1[0].free()

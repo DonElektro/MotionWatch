@@ -25,7 +25,7 @@ extends Node
 ## haeuser-3, Punkt 5 (02.01.2027): Kuh, Pferd, Schaf, Steinbock, Gämse, Luchs (HOF), dazu die Ziege (stehend auf den Höfen:
 ## tier_stehend.gd; als Aussehen eines Schafs: als()). Modelle: werkzeuge/tier_hof.py. Anders als bei den zehn Arten davor:
 ##   - das Wärmebild bleibt bei den Grundformen; im Testlauf, im Prüfstand und mit MW_HOFTIERE=alt auch das Kamerabild
-##   - ab GROB_AB m eine grobe Fassung aus denselben Punkten (Kennzahl «grob»), Rahmen aus den Kästen der Haut («boxen»)
+##   - ab GROB_AB m eine grobe Fassung aus denselben Punkten (Kennzahl «grob»), Rahmen aus den äussersten Punkten der Haut («umriss»)
 ##   - Liegen: eigene Haltung (LIEGEN); Anstrich der Geschichten (bergtal.gd _recolor): faerben()
 
 const WAERME_MODELL := true
@@ -59,7 +59,9 @@ const LIEGEN := {"senken": 0.92, "knochen": [
 		["FrontUpperLeg", "FrontLowerLeg", Vector3(0.1, -0.55, 0.85)], ["FrontLowerLeg", "FrontFoot", Vector3(0.0, -0.18, -1.0)],
 		["FrontFoot", "FrontToe", Vector3(0.0, -0.1, -1.0)],
 		["BackLeg", "BackUpperLeg", Vector3(0.25, -0.5, 0.82)], ["BackUpperLeg", "BackLowerLeg", Vector3(0.1, -0.33, -0.95)],
-		["BackLowerLeg", "BackFoot", Vector3(0.0, -0.06, 1.0)], ["BackFoot", "BackToe", Vector3(0.0, -0.05, 1.0)]]}
+		["BackLowerLeg", "BackFoot", Vector3(0.0, -0.06, 1.0)], ["BackFoot", "BackToe", Vector3(0.0, -0.05, 1.0)]],
+		"schwanz": [["Tail3", "Tail4", Vector3(0.0, -0.8, -0.6)], ["Tail4", "Tail5", Vector3(0.1, -0.55, -0.85)],    # Kuh, Pferd: liegt hinten auf
+		["Tail5", "Tail6", Vector3(0.2, -0.05, -1.0)], ["Tail6", "Tail7", Vector3(0.3, 0.0, -1.0)]]}
 const HELL_REF := {"cow": 0.24, "horse": 0.2, "sheep": 0.62, "goat": 0.25, "ibex": 0.3, "chamois": 0.5, "lynx": 0.42}   # faerben()
 # Farbschläge: [dunkel, mittel, hell, Helligkeit «hell» im Original] (lineare Farben, maggie_fell.gdshader)
 const VARIANTEN := {
@@ -160,7 +162,7 @@ var _formen: Array = []           # [Grundformen der Ebene 1]
 var _eigene: Array = []           # Netze des Modells (Körper, Augen)
 var _fein: Mesh = null
 var _grob: Mesh = null
-var _boxen: Array = []            # [Knochen, AABB]
+var _umriss: Array = []           # [Knochen, PackedVector3Array]
 var _liegen: Array = []           # [Knochen, Kind, Richtung]
 var _schwanz_b := -1
 
@@ -503,18 +505,14 @@ func _hof_vorbereiten() -> void:
 	"""haeuser-3: eigene Netze, Kästen der Haut, Knochen zum Liegen"""
 	for n in holder.find_children("*", "MeshInstance3D", true, false):
 		_eigene.append(n)
-	for e: Array in meta.get("boxen", []):
+	for e: Array in meta.get("umriss", []):
 		var bi := sk.find_bone(str(e[0]))
 		if bi >= 0:
-			var lo := Vector3(e[1], e[2], e[3])
-			_boxen.append([bi, AABB(lo, Vector3(e[4], e[5], e[6]) - lo)])
-	for side: String in [".L", ".R"]:
-		for e: Array in LIEGEN["knochen"]:
-			var b0 := sk.find_bone(str(e[0]) + side)
-			var b1 := sk.find_bone(str(e[1]) + side)
-			if b0 >= 0 and b1 >= 0:
-				var r: Vector3 = e[2]
-				_liegen.append([b0, b1, Vector3(r.x if side == ".L" else -r.x, r.y, r.z).normalized()])
+			var p := PackedVector3Array()
+			for i in range(1, e.size(), 3):
+				p.append(Vector3(e[i], e[i + 1], e[i + 2]))
+			_umriss.append([bi, p])
+	_liegen = liege_knochen(sk, meta)
 	if kind == "cow":
 		_schwanz_b = sk.find_bone("Tail2")
 
@@ -865,6 +863,38 @@ func _haltung() -> void:
 			sk.set_bone_pose_rotation(bi2, sk.get_bone_pose_rotation(bi2) * Quaternion(Vector3.RIGHT, 0.75 * float(e[1]) * _lie))
 
 
+static func liege_knochen(sk_: Skeleton3D, meta_: Dictionary) -> Array:
+	"""[Knochen, Kind, Richtung] zum Liegen: die Vorderläufe so flach, dass das Vorderknie gerade am Boden liegt"""
+	var aus: Array = []
+	var senken: float = float(meta_["bein_y"]) * float(LIEGEN["senken"])
+	for side: String in [".L", ".R"]:
+		for e: Array in LIEGEN["knochen"]:
+			var b0 := sk_.find_bone(str(e[0]) + side)
+			var b1 := sk_.find_bone(str(e[1]) + side)
+			if b0 < 0 or b1 < 0:
+				continue
+			var r: Vector3 = e[2]
+			if e[0] == "FrontUpperLeg":
+				var p0 := sk_.get_bone_global_rest(b0).origin
+				var lang: float = maxf(0.01, p0.distance_to(sk_.get_bone_global_rest(b1).origin))
+				var y := clampf((p0.y - senken - 0.06 * float(meta_["ruecken"])) / lang, 0.0, 0.8)
+				r = Vector3(0.1, -y, sqrt(1.0 - y * y))
+			aus.append([b0, b1, Vector3(r.x if side == ".L" else -r.x, r.y, r.z).normalized()])
+	if str(meta_.get("art", "")) in ["kuh", "pferd"]:
+		aus.append_array(_schwanz_knochen(sk_))
+	return aus
+
+
+static func _schwanz_knochen(sk_: Skeleton3D) -> Array:
+	var aus: Array = []
+	for e: Array in LIEGEN["schwanz"]:
+		var b0 := sk_.find_bone(e[0])
+		var b1 := sk_.find_bone(e[1])
+		if b0 >= 0 and b1 >= 0:
+			aus.append([b0, b1, (e[2] as Vector3).normalized()])
+	return aus
+
+
 static func hinlegen(sk_: Skeleton3D, knochen: Array, k: float) -> void:
 	"""jeden Knochen so drehen, dass er zum Kind in die gewünschte Richtung zeigt (k: 0 wie die Bewegung … 1 ganz)"""
 	for e: Array in knochen:
@@ -888,11 +918,12 @@ func _update_box() -> void:
 	ears, snout and tail tip"""
 	if sk == null:
 		return
-	if not _boxen.is_empty():                                # haeuser-3: genau, aus den Kästen der Haut (samt Hörnern und Ohren)
-		var b0: AABB = sk.get_bone_global_pose(_boxen[0][0]) * (_boxen[0][1] as AABB)
-		for e: Array in _boxen:
-			b0 = b0.merge(sk.get_bone_global_pose(e[0]) * (e[1] as AABB))
-		mi.set_meta("pose_aabb", (mi.transform.affine_inverse() * b0 if mi.get_parent() == sk else b0).grow(0.01 / einheit))
+	if not _umriss.is_empty():                               # haeuser-3: genau, aus den äussersten Punkten der Haut (samt Hörnern und Ohren)
+		var b0 := AABB(sk.get_bone_global_pose(_umriss[0][0]) * (_umriss[0][1] as PackedVector3Array)[0], Vector3.ZERO)
+		for e: Array in _umriss:
+			for p: Vector3 in sk.get_bone_global_pose(e[0]) * (e[1] as PackedVector3Array):
+				b0 = b0.expand(p)
+		mi.set_meta("pose_aabb", (mi.transform.affine_inverse() * b0 if mi.get_parent() == sk else b0).grow(0.033 / einheit))
 		return
 	var lo := Vector3(INF, INF, INF)
 	var hi := -lo

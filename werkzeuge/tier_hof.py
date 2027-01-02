@@ -10,8 +10,8 @@ Was hier dazukommt (alles im Code, keine Handarbeit):
   3. Selbst gebaut: Hörner, Bart, Mähne, Euter, Wolle, Pinselohren, Backenbart.
   4. Kleine Datei: weniger Zwischenbilder, Drehungen und Gewichte in kleinen Zahlen, das GLB mit gzip gepackt
      (in Godot: PackedByteArray.decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP)).
-  5. Kennzahlen dazu: walk_v / gallop_v (Tempo ohne Rutschen), «boxen» (Kasten der Haut je Knochen, für den Rahmen der
-     Trainingsbilder) und «grob» (Dreiecke der groben Fassung für die Ferne, aus denselben Punkten).
+  5. Kennzahlen dazu: walk_v / gallop_v (Tempo ohne Rutschen), «umriss» (äusserste Punkte der Haut je Knochen, für den
+     Rahmen der Trainingsbilder) und «grob» (Dreiecke der groben Fassung für die Ferne, aus denselben Punkten).
 Vertex-Alpha: bei der Kuh Maske «Fleck (1) / weiss (0)» für den Schalter «kante» von maggie_fell.gdshader, sonst Fell (1) / fest (0).
 
 Aufruf: python3 werkzeuge/tier_hof.py ORDNER_MIT_DEN_GLTF [ART …] [--nach ORDNER]   (ohne ART: alle)
@@ -29,7 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import tier_modelle as tm  # noqa: E402
 from tier_modelle import noise3, sst  # noqa: E402
 
-ANIM = {"Walk": 14, "Gallop": 20, "Idle": 5, "Idle_2": 5, "Idle_2_HeadLow": 5, "Eating": 7}     # Name -> Bilder pro Sekunde
+ANIM = {"Walk": 20, "Gallop": 24, "Idle": 8, "Idle_2": 8, "Idle_2_HeadLow": 8, "Eating": 15}     # Name -> Bilder pro Sekunde
 FUSS = {"IKFrontLeg": "FrontFoot", "FF": "FrontToe", "IKBackLeg": "BackFoot", "FFB": "BackToe"}
 TORSO = ["Torso", "Torso2", "Torso3", "Back"]
 SEITEN = ("L", "R")
@@ -1108,14 +1108,17 @@ def pruefen(t, sk):
     return aus
 
 
-def knochen_boxen(t):
-    """je Knochen der Kasten seiner Haut in seinem eigenen Raum: [[Knochen, x0, y0, z0, x1, y1, z1], …]"""
+def knochen_punkte(t):
+    """je Knochen die äussersten Punkte seiner Haut (26 Richtungen) in seinem eigenen Raum: [[Knochen, x, y, z, x, y, z, …], …]"""
     st = t.J[np.arange(len(t.P)), np.argmax(t.W, 1)]
     ph = np.concatenate([t.P, np.ones((len(t.P), 1))], 1)
+    ri = np.array([(x, y, z) for x in (-1, 0, 1) for y in (-1, 0, 1) for z in (-1, 0, 1) if (x, y, z) != (0, 0, 0)], float)
     aus = []
     for j in np.unique(st):
-        q = (ph[st == j] @ t.ibm[j].T)[:, :3]
-        aus.append([t.jn[j]] + [round(float(v), 3) for v in np.concatenate([q.min(0), q.max(0)])])
+        m = np.where(st == j)[0]
+        nr = np.unique(np.argmax(t.P[m] @ ri.T, 0))
+        q = (ph[m[nr]] @ t.ibm[j].T)[:, :3]
+        aus.append([t.jn[j]] + [round(float(v), 3) for v in q.reshape(-1)])
     return aus
 
 
@@ -1226,7 +1229,7 @@ def bauen(art, ordner, nach):
     meta["augen"][2] = round(meta["augen"][2] + cfg.get("augen_vor", 0.0), 4)
     print("%s: %d Punkte, %d Dreiecke; %s" % (art, len(P), len(t.I), json.dumps(meta)))
     grob = vergroebern(t, np.concatenate([col, 0.5 * alpha[:, None]], 1), 2000)
-    meta["boxen"] = knochen_boxen(t)
+    meta["umriss"] = knochen_punkte(t)
     meta["grob"] = grob.reshape(-1).tolist()
     print("   grob: %d Dreiecke, %d Punkte" % (len(grob), len(np.unique(grob))))
     print("   Hufe (tiefster Punkt von / bis, Rutschen; Einheiten): %s" % pruefen(t, sk))
@@ -1273,6 +1276,9 @@ def bauen(art, ordner, nach):
     skin = {"name": art, "joints": t.joints, "inverseBindMatrices": add(np.array([m.T.reshape(-1) for m in t.ibm], np.float32), 5126, "MAT4")}
     nodes = [dict(n) for n in t.d["nodes"]]
     anims = []
+    # bewegt EINE Bewegung einen Knochen, braucht er in allen eine Spur: sonst behält er beim Wechsel die letzte Haltung
+    bewegt_t = {ni for _z, tab in sk.anim.values() for ni in tab if np.abs(tab[ni][0] - sk.T0[ni]).max() > 2e-3}
+    bewegt_r = {ni for _z, tab in sk.anim.values() for ni in tab if np.abs(np.abs(tab[ni][1] @ sk.R0[ni]) - 1).max() > 1e-6}
     for name in ANIM:
         z, tab = sk.anim[name]
         samplers, chans = [], []
@@ -1282,7 +1288,7 @@ def bauen(art, ordner, nach):
             if sk.namen[ni].startswith("Pole"):
                 continue
             T, R = tab[ni]
-            if np.abs(T - sk.T0[ni]).max() > 2e-3:
+            if ni in bewegt_t:
                 fix = np.ptp(T, 0).max() < 2e-3
                 samplers.append({"input": null if fix else zeit, "output": add(rund(T[:1] if fix else T, 4096), 5126, "VEC3"), "interpolation": "LINEAR"})
                 chans.append({"sampler": len(samplers) - 1, "target": {"node": ni, "path": "translation"}})
@@ -1291,7 +1297,7 @@ def bauen(art, ordner, nach):
                 if np.dot(R[i], R[i - 1]) < 0:
                     R[i] = -R[i]
             fix = np.ptp(R, 0).max() < 1.5e-3
-            if fix and np.abs(np.abs(np.dot(R[0], sk.R0[ni])) - 1) < 1e-6:
+            if ni not in bewegt_r:
                 continue
             q = np.round((R[:1] if fix else R) * 4095) * 8                     # 13 Bit genügen (0.02 Grad)
             samplers.append({"input": null if fix else zeit, "output": add(q.astype(np.int16), 5122, "VEC4", norm=True), "interpolation": "LINEAR"})
