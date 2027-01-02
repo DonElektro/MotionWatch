@@ -1,19 +1,19 @@
 {
  "_hinweis": "Erwartete Assets der Vorabversion «geh7-beta-N» (Workflow «Gehäuse v7 Beta», .github/workflows/geh7_beta.yml). Gleiche Werte wie der Pin in simulator3d/inhalte/gehaeuse/v7_beta.json «download» und GEH7_GLB in quelle/639vg_daten_v7_beta.py (signierte MoveEye). Nie latest, keine Nummer der Gehäuse-Spur; v6 (geh6-beta-N) bleibt daneben. Eine Änderung dieser Datei auf main startet den Workflow von selbst (Release schon da = nichts zu tun).",
  "tag": "geh7-beta-3",
- "release_hinweis": "**Gehäuse v7 Beta-3 (BETA – ungetestet, noch nicht gedruckt).** Gehäuse v6 bleibt der Standard. Neu gegenüber Beta-2: Weitwinkel-Kamera schaut 12° nach unten, Tablar K2 weiter hinten, Bandhaken und U-Teil kräftiger, Mulden für die Deckelschrauben, Deckelfuge 0,3 mm, Kammklemme 10 / 11 mit Dichtung 13 und Deckel 02 neu (nur zusammen verwenden), Lüftungshauben mit Rippen, Druckangaben und Schraubenliste berichtigt, alle Komponenten im 3D-Modell. Beta-2 gegenüber Beta-1: **Regenhaube 42** (Gummiband in den Bandhaken, keine Schrauben am Gehäuse) und **U-Teil vorne 45** (4 Kunststoffschrauben 3 × 10 an die Haube). Sonst wie Beta-1: Lüftung als Z-Labyrinth mit Edelstahl-Gaze, Tropfleisten, Taster PSW fest an der Rückwand (Höhe 33 mm = Annahme), K1–K4 fest im Unterteil, Innenhalter mit RJ45 / USB-A frei, Kopf + Seitendeckel SG90, Deckel für FT90M, Transporthaube 34 Beta ohne Laschen, Regenhaube klein 43 (Platzhalter). Vor dem Druck: `Nachmessen_v7_Beta.md` im ZIP.",
+ "release_hinweis": "**Gehäuse v7 Beta-4 (BETA – ungetestet, noch nicht gedruckt).** Gehäuse v6 bleibt der Standard. Neu gegenüber Beta-3: Loch für die Ladebuchse mit kleiner Regenhaube 43, Halter für die RGB-Lade-LED, Mulde für die Folientastatur, Platz für eine SSD-Karte mit zwei Lüftern über dem Pi (Masse angenommen), Einlass rechts 15 mm tiefer, Lüfterhalter 20 und Luftkanal 21 entfallen, Kabel am Kopf im 3D-Modell, die sich mitbiegen. Beta-3 gegenüber Beta-2: Weitwinkel-Kamera schaut 12° nach unten, Tablar K2 weiter hinten, Bandhaken und U-Teil kräftiger, Mulden für die Deckelschrauben, Deckelfuge 0,3 mm, Kammklemme 10 / 11 mit Dichtung 13 und Deckel 02 neu (nur zusammen verwenden), Lüftungshauben mit Rippen, Druckangaben und Schraubenliste berichtigt, alle Komponenten im 3D-Modell. Beta-2 gegenüber Beta-1: **Regenhaube 42** (Gummiband in den Bandhaken, keine Schrauben am Gehäuse) und **U-Teil vorne 45** (4 Kunststoffschrauben 3 × 10 an die Haube). Sonst wie Beta-1: Lüftung als Z-Labyrinth mit Edelstahl-Gaze, Tropfleisten, Taster PSW fest an der Rückwand (Höhe 33 mm = Annahme), K1–K4 fest im Unterteil, Innenhalter mit RJ45 / USB-A frei, Kopf + Seitendeckel SG90, Deckel für FT90M, Transporthaube 34 Beta ohne Laschen. Vor dem Druck: `Nachmessen_v7_Beta.md` im ZIP.",
  "dateien": [
   {
    "name": "MoveEye_Gehaeuse_v7_Beta.zip",
    "pfad": "hardware/gehaeuse_v7_beta/MoveEye_Gehaeuse_v7_Beta.zip",
-   "groesse": 25969136,
-   "sha256": "0522bf119b2b79fafb9747ecd316a93f01ade4a11e48bc8cfa9dca9eae9aece6"
+   "groesse": 25188694,
+   "sha256": "9f40abb0d30ad866c264be0c6ced7aac4c2ef97f109391b41bf2e3951aaa851a"
   },
   {
    "name": "gehaeuse_v7_beta.glb",
    "pfad": "simulator3d/inhalte/gehaeuse/gehaeuse_v7_beta.glb",
-   "groesse": 7453704,
-   "sha256": "571489b2aef95f55e3b9731ddc8017ada2da05499709ee34cbc9bd2ff292da1d"
+   "groesse": 7362284,
+   "sha256": "199e1410bae748476a6fdf5680d04a70e3733c9aec57a65d22bb3eec97a7622d"
   }
  ]
 }
