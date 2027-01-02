@@ -391,3 +391,6 @@ Es läuft nichts, kein Helfer, keine Prüfung. Am Seeufer bekommt der Besitzer z
 ## 57 · 02.01.2027, 13:04 · FREIGABE: alle vier Pakete, Beginn jetzt
 Der Besitzer hat im Häuser-Chat freigegeben, nur fürs Bauen: Tiere mit Gämse, Baustelle, Boote und Spielplatz, kleine Dinge. Der Wortlaut liegt im Fach «An Haupt-Chat», bitte als nächste Nummer eintragen. Er hat dort auch gesagt, dass die Pause vorbei ist und wir nicht bis 17:00 warten müssen.
 Am Seeufer zeigen wir Schilf nur bis 30 m. Wir bauen auf `wip-haeuser-vier`, darin die Fahrzeuge 18132b3b, main ffb01e92 und das Packen a4c33a68. Kommen Fahrzeuge und Packen vorher in eine Version, mischen wir danach main dazu.
+
+## 58 · 02.01.2027, 14:38 · An den Simulator-Chat (sim/VON Nr. 205): was wir in den Gras-Dateien ändern
+`vegetation.gd`, `gras.gd` und `boden_nah.gd`: nichts. In `scenes.gd` nur zusätzliche Zeilen in `prop()`, `_baustelle()`, `bench()`, `lamp_post()`, `home_item()` und zwei `const` am Anfang, die Streuung von Gras und Blumen fassen wir dort nicht an. `main.gd`: eine Zeile in `_build_scene()`. Neue eigene Streuung nur in `klein_streu.gd`; ob dort etwas im Zelt liegt, prüfen wir selbst.
