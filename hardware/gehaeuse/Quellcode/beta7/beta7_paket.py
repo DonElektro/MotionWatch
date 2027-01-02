@@ -222,10 +222,11 @@ def bilder(ziel):
                     "Dome der Deckel-Einsätze mit 45°-Keil; DS18B20-Tasche kürzer (x 8–35); Taster-Rohr an der Rückwand (24 mm, Höhe 33 = Annahme); "
                     "Abtropflöcher Ø 4 mit Gaze-Falz.")
     R43 = vf(bt.haube43_am_geraet())
+    H = vf(bt.D(tub, bt.B(-30, 105, -40, 180, -10, 120)))            # nur die hintere Hälfte
     hinten = ([100, -12, -1], [186, 143, 95])
     bv.bilder_reihe(ziel, "v7_Beta4_8_Rueckwand.png", "Beta-4: Rückwand mit Ladebuchse, Lade-LED und Folientastatur",
-                    [([(T[0], T[1], GRAU)], 0, 8, "ohne Haube 43", hinten), ([(T[0], T[1], GRAU), (R43[0], R43[1], bv.HAUBE)], 25, 20, "mit Haube 43", hinten),
-                     ([(T[0], T[1], GRAU)], -150, 60, "innen: Halter der Lade-LED, Taster-Rohr", hinten)],
+                    [([(H[0], H[1], GRAU)], 0, 8, "ohne Haube 43", hinten), ([(H[0], H[1], GRAU), (R43[0], R43[1], bv.HAUBE)], 25, 20, "mit Haube 43", hinten),
+                     ([(H[0], H[1], GRAU)], -150, 35, "innen: Halter der Lade-LED, Taster-Rohr", hinten)],
                     "Loch Ø 12 für die Ladebuchse, 2 Löcher Ø 2,5 für Haube 43, Öffnung Ø 5,2 für die RGB-Lade-LED, Mulde 71 × 21 × 1 mm und Schlitz 15 × 4 mm "
                     "für die Folientastatur. Masse der Zukaufteile angenommen: vor dem Druck nachmessen.")
     # Lüftung, Deckel, Kopf, Innenhalter, Kleinteile: die Funktionen von beta7_vorschau.main ohne Haube 42 (Bilder 05–09)

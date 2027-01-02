@@ -2,7 +2,7 @@ extends SceneTree
 ## Test Gehäuse v7 Beta (Beta-2) in der Werkstatt des Simulators (ohne Bild; real-v7-beta1, Besitzer 14.12.2026 19:16 / Fragebogen 21:44 / 21:48,
 ## wie MoveEye 639wd + 639wg): dritte Wahl «v7 Beta (ungetestet)» neben «v6 (Standard)» (5.4 wie bisher nur, wenn angeboten), dieselben
 ## Knöpfe wie v6 (Teile antippen, Haube / Halterung, Auswahl, Kopf), eigenes Modell (K1–K4 im Unterteil, keine Teile 38–41), eigene Daten
-## (Hinweis «ungetestet», Nachmessen, 28 Teile; Beta-2 mit Regenhaube 42 + U-Teil 45, Knopf «Regenhaube»), Druck-ZIP «geh7-beta-N», «Platte zusammenstellen» mit den v7-Teilen,
+## (Hinweis «ungetestet», Nachmessen, 26 Teile; Beta-2 mit Regenhaube 42 + U-Teil 45, Knopf «Regenhaube»), Druck-ZIP «geh7-beta-N», «Platte zusammenstellen» mit den v7-Teilen,
 ## Wahl in «Mein Bau» gemerkt, zurück auf v6 = v6-Modell wie bisher. Texte en / fr / it / rm.
 ##   cd simulator3d && <godot> --headless --path . -s "$PWD/../werkzeuge/werkstatt_v7_test.gd"   (absoluter Pfad nötig)
 ## Ende: «Werkstatt-v7-Test OK» oder «SCRIPT ERROR: Werkstatt-v7-Test: …» (Exit-Code 0 / 1).
@@ -96,6 +96,8 @@ func _test() -> void:
 	for e in M["teile"]:
 		ids.append(str(e["id"]))
 	yes("Modell: wie v6 mit Haube, Halter, Kopf; ohne K1–K4 einzeln", "tub" in ids and "haube" in ids and "halter_hinten" in ids and "head" in ids and not ("kleb_mic" in ids))
+	yes("Beta-4: Lüfterhalter 20 und Luftkanal 21 entfallen", not ("20" in nrs) and not ("21" in nrs) and not ("fanholder" in ids) and not ("duct" in ids) and not ("cooler" in ids))
+	yes("Beta-4: SSD-Karte, Folientastatur, Ladebuchse, Lade-LED, Haube 43 im Modell", "ssd_karte" in ids and "folientastatur" in ids and "ladebuchse" in ids and "lade_led" in ids and "haube_klein" in ids)
 	yes("Modell Beta-2: Regenhaube, U-Teil, Gummiband", "regenhaube" in ids and "u_teil" in ids and "gummiband" in ids)
 	var TX = JSON.parse_string(FileAccess.get_file_as_string("res://i18n/texte.json"))
 	for k in ["v7 Beta (ungetestet)", "Druckteile v7 Beta", "Druckdateien v7 Beta", "Montage v7 Beta – kurz", "Gehäuse v7 Beta",
