@@ -1,9 +1,9 @@
-Zeit: 02.01. 13:39
+Zeit: 02.01. 14:10
 Teil: MoveEye 5.50.0 mit Kanex
 Ampel: 🟡
-Prozent: 70
-Macht gerade: Kanex-Korrektur ist drin, der Vorlauf läuft auf GitHub
-Fertig: 02.01. 15:30–18:00, Unsicherheit gross, danach braucht es das Codewort
+Prozent: 80
+Macht gerade: Vorlauf von 5.50.0 ganz grün, die grosse Prüfung läuft auf GitHub
+Fertig: grosse Prüfung 02.01. 15:00–16:15, danach braucht es das Codewort
 Assistenten: 0
 Wartet auf Besitzer: Codewort für drei kleine Fehler in den Hilfen
 Problem: keines
@@ -14,7 +14,7 @@ Zusammengefasst: 0
 Freigabe: übernommen, Nr. haupt-86 bis haupt-119, haupt-121 bis haupt-130 und haupt-132 bis haupt-140 ohne haupt-139, dazu haupt-141 bis haupt-150 haupt-152 bis haupt-155, haupt-158, haupt-159, haupt-156, haupt-157 (Zentrale), haupt-160 bis haupt-167
 Test am Laptop: fertig, 29.12. 15:15 grün. Der Laptop ist als Testrechner eingerichtet und nimmt Aufträge an, der Test selbst dauerte rund 1 Sekunde
 Teile: Sim 3.159.0, echte Bäume | 100 | 01.01. 09:13
-Teile: MoveEye 5.50.0 mit Kanex | 70 | offen, Vorlauf folgt
+Teile: MoveEye 5.50.0 mit Kanex | 80 | 02.01. 15:00–16:15
 Teile: Zwei Skript-Fehler (haupt-165) | 100 | 01.01. 06:05
 Teile: Sim 3.158.0, Finger-Tasten und Schnee | 100 | 31.12. 22:27
 Teile: Nie mehr umsonst beamen | 100 | 31.12. 13:06
