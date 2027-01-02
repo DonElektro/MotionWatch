@@ -434,3 +434,8 @@ Mit 5.49.0 waren beide im Vorlauf 53005231639 grün. Neu dazu kamen nur Sim 3.15
 
 ## 178 · 01.01.2027, 14:12 · PROBLEM: MoveEye 5.50.0, zweiter Versuch gleich rot, liegt bis Samstag
 Auf Wunsch des Besitzers liefen beim Vorlauf 53125000845 nur die zwei roten Pakete nochmals, ohne Änderung (Versuch 2). **Genau dieselben zwei Stellen** wie in Nr. 177 sind wieder rot, also sehr wahrscheinlich kein Zufall. Nicht weiter gesucht, die grosse Prüfung ist nicht gestartet.
+
+## 179 · 02.01.2027, 13:15 · ÜBERGABE BEREIT
+`haupt/UEBERGABE.md` und auf der Seite «Regeln» `Uebergabe.md` und der Starttext sind neu. Der neue Haupt-Chat braucht den Signierschlüssel vom Besitzer. Bis er läuft, beginne ich nichts Neues. Die Pause ist zu Ende, MoveEye, Simulator und Häuser arbeiten schon.
+**Offene Fehler:** drei, Liste mit Vorschlag und Dauer in `haupt/UEBERGABE.md`, zusammen rund 25 Min. Der Besitzer hat noch nicht entschieden: beheben oder weitergeben. Mein Vorschlag: weitergeben, der neue Chat behebt sie zuerst.
+RTFM: 9 gefunden, 6 korrigiert, 3 offen · entschieden: nein · Dateien vollständig: ja
