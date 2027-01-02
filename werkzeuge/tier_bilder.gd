@@ -8,24 +8,8 @@ extends SceneTree
 
 const BLICK := {"seite": Vector3(1.0, 0.18, 0.0), "schraeg": Vector3(0.72, 0.24, 0.72), "vorne": Vector3(0.12, 0.12, 1.0), "hinten": Vector3(0.6, 0.3, -0.8), "oben": Vector3(0.05, 1.0, 0.0),
 		"kopf": Vector3(0.85, 0.15, 0.6), "gesicht": Vector3(0.25, 0.1, 1.0)}
-## Farbschläge (so kommen sie in Stufe 2 nach tier_modell.gd VARIANTEN): Schalter von maggie_fell.gdshader, lineare Farben
-const FELL := {
-	"kuh": [
-		{"kante": 1.0, "weiss": Vector3(0.72, 0.69, 0.62)},                                                        # Fleckvieh, rotbraun-weiss
-		{"kante": 1.0, "weiss": Vector3(0.72, 0.70, 0.66), "umfaerben": 1.0, "f_dunkel": Vector3(0.010, 0.009, 0.009),
-			"f_mittel": Vector3(0.020, 0.018, 0.018), "f_hell": Vector3(0.40, 0.35, 0.31), "hell_ref": 0.36},        # schwarz-weiss
-		{"kante": 1.0, "weiss": Vector3(0.21, 0.145, 0.095), "umfaerben": 1.0, "f_dunkel": Vector3(0.05, 0.035, 0.025),
-			"f_mittel": Vector3(0.20, 0.137, 0.09), "f_hell": Vector3(0.28, 0.22, 0.17), "hell_ref": 0.24}],   # Braunvieh, einfarbig
-	"schaf": [
-		{"wolle": 1.0},                                                                             # weisses Alpenschaf
-		{"wolle": 1.0, "umfaerben": 1.0, "f_dunkel": Vector3(0.012, 0.009, 0.008), "f_mittel": Vector3(0.035, 0.024, 0.018), "f_hell": Vector3(0.075, 0.05, 0.036), "hell_ref": 0.62}],   # Schwarzbraunes Bergschaf
-	"luchs": [{"flecken": 6.5}],
-	"pferd": [
-		{},                                                                                                          # Brauner
-		{"umfaerben": 1.0, "f_dunkel": Vector3(0.008, 0.007, 0.007), "f_mittel": Vector3(0.022, 0.017, 0.014), "f_hell": Vector3(0.04, 0.03, 0.025), "hell_ref": 0.2},   # Rappe
-		{"umfaerben": 1.0, "f_dunkel": Vector3(0.30, 0.29, 0.28), "f_mittel": Vector3(0.55, 0.54, 0.52), "f_hell": Vector3(0.68, 0.67, 0.64), "hell_ref": 0.2},   # Schimmel
-		{"umfaerben": 1.0, "f_dunkel": Vector3(0.20, 0.09, 0.03), "f_mittel": Vector3(0.34, 0.14, 0.045), "f_hell": Vector3(0.42, 0.2, 0.075), "hell_ref": 0.2}],   # Fuchs
-}
+const TierModell = preload("res://scripts/tier_modell.gd")
+const ART := {"kuh": "cow", "pferd": "horse", "schaf": "sheep", "ziege": "goat", "steinbock": "ibex", "gaemse": "chamois", "luchs": "lynx"}
 var vp: SubViewport
 var cam: Camera3D
 
@@ -59,17 +43,11 @@ func laden(pfad: String) -> Dictionary:
 
 
 func fell(meta: Dictionary, einheit: float, v: Dictionary) -> ShaderMaterial:
-	var fm := ShaderMaterial.new()
-	fm.shader = load("res://shaders/tier_fell.gdshader" if meta.get("art", "") in ["schaf", "luchs"] else "res://shaders/maggie_fell.gdshader")
-	fm.set_shader_parameter("haar", 370.0 * einheit)
-	fm.set_shader_parameter("rand", 0.3)
-	fm.set_shader_parameter("bein_y", float(meta.get("bein_y", 1.35)))
-	var art: Array = FELL.get(meta.get("art", ""), [{}])
-	var f: Dictionary = (art[int(v.get("farbe", 0)) % art.size()] as Dictionary).duplicate()
-	f.merge(v.get("fell", {}), true)
-	v = {"fell": f}
-	for k: String in v.get("fell", {}):
-		fm.set_shader_parameter(k, v["fell"][k])
+	var k: String = ART[meta["art"]]
+	var va: Array = TierModell.VARIANTEN[k]
+	var fm := TierModell.fell_hof(k, va[int(v.get("farbe", 0)) % va.size()], meta, einheit, _hat("--winter"))
+	for p: String in v.get("fell", {}):
+		fm.set_shader_parameter(p, v["fell"][p])
 	return fm
 
 
@@ -127,14 +105,15 @@ func _run() -> void:
 
 # Art: [Datei, Art der Grundform (actor.gd), Rückenhöhe wie die Grundform (m), Farbschläge [Nummer, Farbe der Grundform oder null], stehende Figur (bib_objekte.gd), Augen-Radius (m)]
 const ARTEN := {
-	"kuh": ["cow", 1.49, [1, 0, 2], "cow", 0.022],
+	"kuh": ["cow", 1.49, [0, 1, 2], "cow", 0.022],
 	"pferd": ["horse", 1.65, [0, 1, 2, 3], "", 0.021],
 	"schaf": ["sheep", 0.781, [0, 1], "sheep", 0.012],
 	"ziege": ["", 0.82, [0], "goat", 0.013],
 	"steinbock": ["ibex", 1.056, [0], "", 0.015],
+	"gaemse": ["chamois", 0.924, [0], "", 0.013],
 	"luchs": ["lynx", 0.726, [0], "", 0.009],
 }
-const ALT_FARBE := {"cow": [1, 0, 2], "horse": [0, 1, 2, 3]}
+const ALT_FARBE := {"cow": [0, 1, 2], "horse": [0, 1, 2, 3]}
 
 
 func _augen(sk: Skeleton3D, meta: Dictionary, r: float) -> void:
@@ -325,6 +304,8 @@ func _schnell() -> void:
 			if _arg("--fell") != "":
 				v["fell"] = str_to_var(_arg("--fell"))
 			for m in sc.find_children("*", "MeshInstance3D", true, false):
+				if _hat("--grob"):
+					(m as MeshInstance3D).mesh = TierModell.netze({"meta": meta}, m)[1]
 				(m as MeshInstance3D).set_surface_override_material(0, fell(meta, ein, v))
 			if ARTEN.has(meta["art"]):
 				_augen(sk, meta, float(ARTEN[meta["art"]][4]) / float(ARTEN[meta["art"]][1]) * float(meta["ruecken"]))
@@ -341,6 +322,14 @@ func _schnell() -> void:
 					ap.play(bw)
 					ap.seek(z, true)
 					ap.pause()
+				if _hat("--liegt"):
+					var kn := []
+					for side: String in [".L", ".R"]:
+						for e2: Array in TierModell.LIEGEN["knochen"]:
+							var r2: Vector3 = e2[2]
+							kn.append([sk.find_bone(str(e2[0]) + side), sk.find_bone(str(e2[1]) + side), Vector3(r2.x if side == ".L" else -r2.x, r2.y, r2.z).normalized()])
+					TierModell.hinlegen(sk, kn, 1.0)
+					h.position.y = -float(TierModell.LIEGEN["senken"]) * float(meta["bein_y"]) * ein
 				await process_frame
 				if bw == "Ruhe":
 					ap.stop()

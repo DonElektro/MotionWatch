@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Kuh, Pferd, Schaf, Ziege, Steinbock und Luchs für den Simulator (haeuser-3, Punkt 5), feiner als tier_modelle.py.
+"""Kuh, Pferd, Schaf, Ziege, Steinbock, Gämse und Luchs für den Simulator (haeuser-3, Punkt 5), feiner als tier_modelle.py.
 
 Quelle: dieselbe freie Sammlung (CC0) und dieselbe öffentliche Kopie wie tier_modelle.py; Prüfsummen dort in QUELLE.
 Was hier dazukommt (alles im Code, keine Handarbeit):
@@ -10,6 +10,8 @@ Was hier dazukommt (alles im Code, keine Handarbeit):
   3. Selbst gebaut: Hörner, Bart, Mähne, Euter, Wolle, Pinselohren, Backenbart.
   4. Kleine Datei: weniger Zwischenbilder, Drehungen und Gewichte in kleinen Zahlen, das GLB mit gzip gepackt
      (in Godot: PackedByteArray.decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP)).
+  5. Kennzahlen dazu: walk_v / gallop_v (Tempo ohne Rutschen), «boxen» (Kasten der Haut je Knochen, für den Rahmen der
+     Trainingsbilder) und «grob» (Dreiecke der groben Fassung für die Ferne, aus denselben Punkten).
 Vertex-Alpha: bei der Kuh Maske «Fleck (1) / weiss (0)» für den Schalter «kante» von maggie_fell.gdshader, sonst Fell (1) / fest (0).
 
 Aufruf: python3 werkzeuge/tier_hof.py ORDNER_MIT_DEN_GLTF [ART …] [--nach ORDNER]   (ohne ART: alle)
@@ -597,9 +599,9 @@ def pferd_farbe(t, g, P):
 
 
 # ---- Schaf, Ziege, Steinbock -----------------------------------------------------------------------------------------
-def horn(t, ansatz, richt, laenge, r0, biegung, aussen, knoten=0, seiten=9, stufen=26, spitze=0.12, hoch=0.0, flach=1.15):
+def horn(t, ansatz, richt, laenge, r0, biegung, aussen, knoten=0, seiten=9, stufen=26, spitze=0.12, hoch=0.0, flach=1.15, haken=0.0):
     """zwei Hörner am Kopf: beginnen in `richt`, biegen sich um `biegung` (Grad) nach hinten / unten, gehen um `aussen` auseinander;
-    knoten = Wülste vorne (Steinbock)"""
+    knoten = Wülste vorne (Steinbock); haken = Anteil des Horns am Anfang, der gerade bleibt (Gämse)"""
     for s in (-1, 1):
         d = np.array([richt[0] * s, richt[1], richt[2]], float)
         d /= np.linalg.norm(d)
@@ -607,7 +609,8 @@ def horn(t, ansatz, richt, laenge, r0, biegung, aussen, knoten=0, seiten=9, stuf
         w = math.radians(biegung) / stufen
         for i in range(stufen):
             L.append(L[-1] + d * laenge / stufen)
-            c, si = math.cos(w), math.sin(w)
+            wi = w if haken <= 0 else (w / (1 - haken) if i >= haken * stufen else 0.0)
+            c, si = math.cos(wi), math.sin(wi)
             d = np.array([d[0] + aussen * s / stufen, d[1] * c + d[2] * si, d[2] * c - d[1] * si])
             d /= np.linalg.norm(d)
         u = np.linspace(0, 1, stufen + 1)
@@ -820,6 +823,49 @@ def steinbock_farbe(t, g, P):
     return _huftier_rest(t, g, P, col, nase=[0.07, 0.05, 0.04], huf=[0.03, 0.026, 0.022], ohr=[0.38, 0.29, 0.2], hornf=(0.15, 0.115, 0.08))
 
 
+def gaemse_zusatz(t):
+    """Krucken: dünn, fast senkrecht, oben hakenförmig nach hinten; kurze Rückenmähne"""
+    a, sch, _kinn = _kopf_punkte(t)
+    horn(t, [0.085, sch[1] - 0.07, sch[2] + 0.02], [0.10, 1.0, 0.10], 0.92, 0.052, 205, 0.15, seiten=8, stufen=26, spitze=0.25, haken=0.62)
+
+
+def gaemse_farbe(t, g, P):
+    """Gämse im Sommer: rötlich gelbbraun, schwarzer Aalstrich, Läufe dunkel; helles Gesicht mit dunklem Streif vom Ohr über
+    das Auge zum Maul, helle Kehle, heller Spiegel"""
+    y, z, x = P[:, 1], P[:, 2], np.abs(P[:, 0])
+    nz = noise3(P, 2.5)
+    nf = noise3(P, 9.0, 2.0)
+    HELL = np.array([0.60, 0.50, 0.36])
+    S = np.array([0.028, 0.020, 0.016])
+    ru = t.wsum(TORSO) > 0.5
+    ry, by = float(P[ru, 1].max()), float(np.percentile(P[ru, 1], 6))
+    rumpf = np.clip(g["rumpf"], 0, 1)
+    kopf = np.clip(t.wsum(["Head"]) * 1.2, 0, 1)
+    col = np.tile([0.30, 0.175, 0.085], (len(P), 1))
+    col = mische(col, S, sst(0.13, 0.05, x + 0.04 * (nz - 0.5)) * sst(ry - 0.6, ry - 0.4, y) * (1 - kopf))
+    f = (y - by) / (ry - by)
+    col = mische(col, S * 2, np.exp(-((f - 0.14 + 0.05 * (nz - 0.5)) / 0.08) ** 2) * rumpf * 0.6)
+    col = mische(col, HELL, sst(0.07, 0.0, f) * rumpf * sst(0.42, 0.25, x))
+    bein = np.clip(g["bein"] + t.wsum([n for n in t.jn if "Foot" in n or "Toe" in n]), 0, 1)
+    col = mische(col, S * 1.4, sst(by + 0.05, by - 0.35, y + 0.2 * (nz - 0.5)) * bein)
+    hinten = float(P[ru, 2].min())
+    col = mische(col, HELL, sst(0.34, 0.14, x) * sst(hinten + 0.28, hinten + 0.1, z) * sst(by + 0.1, by + 0.4, y))
+    a, sch, kinn = _kopf_punkte(t)
+    ohr = np.zeros(len(P))
+    ohr[:len(t.ohren)] = t.ohren
+    col = mische(col, HELL, kopf * (1 - ohr))
+    kehle = np.clip(t.wsum(["Neck3", "Neck2"]), 0, 1) * sst(a[1] - 0.25, a[1] - 0.45, y) * sst(0.24, 0.10, x) * sst(a[2] - 0.75, a[2] - 0.45, z)
+    col = mische(col, HELL, kehle * (1 - kopf))
+    zmax = float(P[(kopf > 0.9) & (t.mat != "Horn"), 2].max())
+    u = np.clip((z - (a[2] - 0.35)) / (zmax - 0.12 - (a[2] - 0.35)), 0, 1)       # 0 = Ohr, 1 = Mundwinkel
+    linie = np.interp(u, [0.0, 0.40, 1.0], [a[1] + 0.10, a[1], a[1] - 0.36])
+    streif = np.exp(-((y - linie) / 0.085) ** 4) * sst(0.07, 0.13, x) * sst(a[2] - 0.45, a[2] - 0.3, z) * sst(zmax - 0.04, zmax - 0.14, z)
+    col = mische(col, S, np.clip(streif * 1.15, 0, 1) * kopf * (1 - ohr))
+    col[g["schwanz"] > 0.5] = S
+    col *= (0.90 + 0.12 * nz + 0.10 * nf)[:, None]
+    return _huftier_rest(t, g, P, col, nase=[0.03, 0.022, 0.02], huf=[0.025, 0.022, 0.02], ohr=[0.45, 0.36, 0.26], hornf=(0.022, 0.018, 0.016))
+
+
 # ---- Luchs -----------------------------------------------------------------------------------------------------------
 def luchs_form(P, t):
     P0 = P.copy()
@@ -976,6 +1022,12 @@ def _steinbock():
     return mitziehen(l, d, 1.12)
 
 
+def _gaemse():
+    l, d = beine({"Neck1": 0.85, "Neck2": 0.76, "Neck3": 0.74, "Head": 0.82}, {}, 0.84, 0.84, 1.02)
+    d.update({"Torso": (1.06, 1.0, 1.06), "Torso2": (1.06, 1.0, 1.06), "Torso3": (1.02, 1.0, 1.04), "Head": (0.94, 1.0, 0.96)})
+    return mitziehen(l, d, 1.05)
+
+
 def _luchs():
     l, d = beine({"Neck1": 0.75, "Neck2": 0.7, "Neck3": 0.8, "Torso": 0.95, "Torso2": 0.95}, {}, 0.82, 0.93, 1.3, 1.4)
     for s in SEITEN:
@@ -1001,6 +1053,8 @@ ARTEN = {
               "fest": ["Material.001", "Material.011"]},
     "steinbock": {"auge": ("Material.011", 0.07), "src": "Stag.gltf", "masse": _steinbock, "fein": 0.2, "zusatz": steinbock_zusatz, "farbe": steinbock_farbe,
                   "fest": ["Material.001", "Material.011"]},
+    "gaemse": {"auge": ("Material.011", 0.07), "src": "Stag.gltf", "masse": _gaemse, "fein": 0.2, "form": ziege_form, "zusatz": gaemse_zusatz,
+               "farbe": gaemse_farbe, "fest": ["Material.001", "Material.011"]},
     "luchs": {"auge": None, "augen_vor": 0.02, "src": "Fox.gltf", "masse": _luchs, "fein": 0.13, "mal": 2, "form": luchs_form, "zusatz": luchs_zusatz, "farbe": luchs_farbe,
               "fest": ["Eyes", "Black"]},
 }
@@ -1054,6 +1108,91 @@ def pruefen(t, sk):
     return aus
 
 
+def knochen_boxen(t):
+    """je Knochen der Kasten seiner Haut in seinem eigenen Raum: [[Knochen, x0, y0, z0, x1, y1, z1], …]"""
+    st = t.J[np.arange(len(t.P)), np.argmax(t.W, 1)]
+    ph = np.concatenate([t.P, np.ones((len(t.P), 1))], 1)
+    aus = []
+    for j in np.unique(st):
+        q = (ph[st == j] @ t.ibm[j].T)[:, :3]
+        aus.append([t.jn[j]] + [round(float(v), 3) for v in np.concatenate([q.min(0), q.max(0)])])
+    return aus
+
+
+def vergroebern(t, col, ziel):
+    """grobe Fassung für die Ferne: Kanten zusammenziehen (kleinster Fehler zuerst), nur vorhandene Punkte bleiben -> Dreiecke"""
+    import heapq
+    _, erst, inv = np.unique(np.round(t.P / 1e-4).astype(np.int64), axis=0, return_index=True, return_inverse=True)
+    inv = inv.reshape(-1)
+    P, C = t.P[erst], col[erst]
+    F = inv[t.I]
+    F = F[(F[:, 0] != F[:, 1]) & (F[:, 1] != F[:, 2]) & (F[:, 0] != F[:, 2])]
+    n = np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]])
+    ar = np.linalg.norm(n, axis=1, keepdims=True)
+    n = n / np.maximum(ar, 1e-12)
+    eb = np.concatenate([n, -np.sum(n * P[F[:, 0]], 1, keepdims=True)], 1)
+    K = np.einsum("ni,nj->nij", eb, eb) * ar[:, :, None]
+    Q = np.zeros((len(P), 4, 4))
+    for k in range(3):
+        np.add.at(Q, F[:, k], K)
+    fl = [tuple(f) for f in F.tolist()]
+    an = [set() for _ in P]
+    for i, f in enumerate(fl):
+        for v in f:
+            an[v].add(i)
+    lebt = [True] * len(fl)
+    stand = [0] * len(P)
+    weg = [False] * len(P)
+    PH = np.concatenate([P, np.ones((len(P), 1))], 1)
+    heap = []
+
+    def nachbarn(v):
+        return {w for i in an[v] for w in fl[i]} - {v}
+
+    def rein(a, b):                                                         # a verschwindet in b
+        q = Q[a] + Q[b]
+        d2 = float(np.sum((P[a] - P[b]) ** 2))
+        heapq.heappush(heap, (float(PH[b] @ q @ PH[b]) + d2 * (1e-4 + 0.06 * float(np.sum((C[a] - C[b]) ** 2))), a, b, stand[a], stand[b]))
+    for a in range(len(P)):
+        for b in nachbarn(a):
+            rein(a, b)
+    zahl = len(fl)
+    while zahl > ziel and heap:
+        _c, a, b, sa, sb = heapq.heappop(heap)
+        if weg[a] or weg[b] or stand[a] != sa or stand[b] != sb:
+            continue
+        gem = an[a] & an[b]
+        if not gem or len(nachbarn(a) & nachbarn(b)) > 2:
+            continue
+        gut = True
+        for i in an[a] - gem:
+            x, y, z = fl[i]
+            alt_n = np.cross(P[y] - P[x], P[z] - P[x])
+            x, y, z = (b if v == a else v for v in (x, y, z))
+            neu_n = np.cross(P[y] - P[x], P[z] - P[x])
+            if alt_n @ neu_n < 0.25 * np.linalg.norm(alt_n) * np.linalg.norm(neu_n) + 1e-14:
+                gut = False
+                break
+        if not gut:
+            continue
+        for i in gem:
+            lebt[i] = False
+            zahl -= 1
+            for v in fl[i]:
+                an[v].discard(i)
+        for i in list(an[a]):
+            fl[i] = tuple(b if v == a else v for v in fl[i])
+            an[b].add(i)
+        an[a] = set()
+        weg[a] = True
+        Q[b] = Q[a] + Q[b]
+        stand[b] += 1
+        for w in nachbarn(b):
+            rein(b, w)
+            rein(w, b)
+    return erst[np.array([f for i, f in enumerate(fl) if lebt[i]])]
+
+
 def bauen(art, ordner, nach):
     cfg = ARTEN[art]
     t = tm.Tier(Path(ordner) / cfg["src"])
@@ -1086,6 +1225,10 @@ def bauen(art, ordner, nach):
     meta = kennzahlen(art, t, g, klasse, {"walk_v": round(tempo(sk, "Walk"), 3), "gallop_v": round(tempo(sk, "Gallop"), 3)})
     meta["augen"][2] = round(meta["augen"][2] + cfg.get("augen_vor", 0.0), 4)
     print("%s: %d Punkte, %d Dreiecke; %s" % (art, len(P), len(t.I), json.dumps(meta)))
+    grob = vergroebern(t, np.concatenate([col, 0.5 * alpha[:, None]], 1), 2000)
+    meta["boxen"] = knochen_boxen(t)
+    meta["grob"] = grob.reshape(-1).tolist()
+    print("   grob: %d Dreiecke, %d Punkte" % (len(grob), len(np.unique(grob))))
     print("   Hufe (tiefster Punkt von / bis, Rutschen; Einheiten): %s" % pruefen(t, sk))
 
     blob, views, accs = bytearray(), [], []
