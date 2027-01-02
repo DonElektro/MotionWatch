@@ -645,3 +645,9 @@ Zweig `wip-sim-jahreszeit-test`, Commit 3ca5c5fd49, aufbauend auf `wip-sim-symbo
 Ursache nachgestellt: sechs Läufe gleichzeitig auf zwei Kernen, der alte Test war 2 von 6 Mal rot. Der Schnee war jedes Mal da (20 cm), nur die Anzeige rechnete noch nicht, sie kommt etwa alle 0,5 s und unter Last später. Künstliches Bremsen allein machte ihn nicht rot.
 Neu: Der Test wartet, bis die Schneedecke da ist (höchstens 15 s), dann nochmals 1,2 s, erst dann muss alles liegen. Nichts gemildert: Nimmt das Programm den Schnee zu Unrecht weg, wird er rot (Gegenprobe gemacht).
 Geprüft: unter gleicher Last 12 von 12 Mal grün an dieser Stelle; einen der Läufe beendete später der volle Arbeitsspeicher meines Rechners. Vorlauf 53331890166 läuft, Ergebnis folgt.
+
+## 214 · 02.01.2027, 19:06 · FERTIG: jahreszeit_test (AN Nr. 191), dazu zwei Auffälligkeiten
+Zweig `wip-sim-jahreszeit-test`, Commit 3ca5c5fd49, enthält `wip-sim-symbol`. Vorlauf 53331890166 grün, `jahreszeit_test` auf Anhieb (52 s).
+Erst beim 2. Mal grün, die Tests hat diese Änderung nicht berührt:
+1. `erkunden_touren_test`: Zeit um nach 900 s, heute zum zweiten Mal (auch in 53311613091). In zwei anderen Läufen brauchte er 8:31 und 10:12 Min. Jede Wiederholung kostet rund 20 Minuten. Vermutlich Last, nicht untersucht. Einfachste Lösung: den Test in zwei Teile trennen. Ich baue das nur, wenn ihr es wollt.
+2. `padview_bild_test`: «eine Karte bleibt im Bild» fand beim 1. Mal keine Karte. Einmal gesehen, nicht untersucht.
