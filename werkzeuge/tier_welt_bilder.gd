@@ -12,6 +12,7 @@ const HERDE := [["sheep", 10, 7.0, 15.0], ["cow", 4, 12.0, 22.0]]
 var main
 var vp: SubViewport
 var cam: Camera3D
+var _kopf := false
 
 
 func _arg(k: String, d := "") -> String:
@@ -48,6 +49,15 @@ func _hell(im: Image) -> float:
 
 
 func _bild() -> Image:
+	if _kopf:                                                # Nacht: das Bild der Kopf-Kamera von MoveEye mit Infrarot-Licht
+		var v: SubViewport = main.vps[0]
+		v.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		for i in range(5):
+			await RenderingServer.frame_post_draw
+		var b := v.get_texture().get_image()
+		v.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		b.convert(Image.FORMAT_RGB8)
+		return b
 	for l in root.find_children("*", "SpotLight3D", true, false):      # Scheinwerfer mit Stärke 0: Fehler der Software-Grafik
 		if (l as SpotLight3D).light_energy <= 0.0:
 			(l as SpotLight3D).visible = false
@@ -133,6 +143,8 @@ func _setzen(k: String, p: Vector3, blick: float, idle := ""):
 func _ort(o: String) -> void:
 	_weg()
 	seed(12)
+	_kopf = o == "nacht"
+	main.mw["lights"]["ir"] = _kopf
 	main.weather = "clear"
 	main.set_hour(23.5 if o == "nacht" else 12.5)
 	if o == "winter":
