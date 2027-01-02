@@ -1,9 +1,9 @@
-Zeit: 02.01. 15:37
+Zeit: 02.01. 15:49
 Teil: Desktop-Symbol (sim-88)
 Ampel: 🟡
-Prozent: 10
-Macht gerade: baut das Desktop-Symbol unter Linux, sim-87 ist in der Prüfung
-Fertig: 02.01. 16:45–17:30, Unsicherheit mittel
+Prozent: 85
+Macht gerade: wartet auf Test bis 16:20 (Vorläufe für sim-87 und sim-88)
+Fertig: 02.01. 16:10–16:45, Unsicherheit mittel
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
@@ -33,7 +33,7 @@ Teile: Zweiter Finger überall (sim-84) | 100 | 31.12. 20:31
 Teile: Sprung-Korrektur (sim-85) | 100 | 02.01. 13:43
 Teile: Kein Gras im Zelt, Versionsnummer (sim-86) | 100 | 02.01. 15:37
 Teile: Live-Bild und Stick (sim-87) | 85 | 16:00–16:30
-Teile: Desktop-Symbol (sim-88) | 10 | 16:45–17:30
+Teile: Desktop-Symbol (sim-88) | 85 | 16:10–16:45
 Veröffentlicht: Sim 3.152.0 | 30.12. 00:54 | Tablet und SpaceMouse im Spiel
 Veröffentlicht: Sim 3.148.0 | 29.12. 12:09 | SpaceMouse nachgebessert
 Veröffentlicht: Sim 3.144.0 | 29.12. 00:45 | SpaceMouse: alle Tasten belegt, Bild der Maus, eigene Belegung
