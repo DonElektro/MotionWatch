@@ -46,8 +46,12 @@ static func menu_lang(d: int, sonst: float) -> float:
 
 static func ist_spacemouse(d: int) -> bool:
 	var g := guid(d).to_lower()
-	var n := geraete_name(d).to_lower()
-	return KENNUNGEN.any(func(k): return k in g) or NAMEN.any(func(k): return k in n)
+	return KENNUNGEN.any(func(k): return k in g) or heisst_spacemouse(geraete_name(d))
+
+
+static func heisst_spacemouse(n: String) -> bool:
+	"""auch für den Controller im Browser, dort gibt es nur den Namen (Nr. sim-87)"""
+	return NAMEN.any(func(k): return k in n.to_lower())
 
 
 static func fremd(ev: InputEvent) -> bool:

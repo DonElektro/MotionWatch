@@ -9,6 +9,12 @@ Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weite
 - Rechenzeit (Software-Grafik): meist -8 bis +4 %, mitten im Wald des Ferienparks normal +27 % (Besitzer: so lassen). **Offen:** echte Geräte.
 - `faden_sperre.gd`: Häuser im Hintergrund baut nur noch ein Faden auf einmal (Vorsorge gegen einen möglichen Absturz, Nachweis mit `faden_absturz.gd`).
 
+## Live-Bild ohne Stau, SpaceMouse im Browser ist kein Stick (Nr. sim-87)
+- `net.gd _stream_tick()`: ein neues Bild geht erst weg, wenn das letzte fort ist, dann gleich das neuste. Dass `c["out"]` leer ist, genügt nicht: Linux nimmt bei langsamer Verbindung mehrere MB an, darum `_unterwegs()` (`/proc/net/tcp6`, `tcp`; erlaubt ist ein halbes Bild). Auf Windows zählt nur `c["out"]`.
+- Gemessen mit 110 kB/s (1,8 Bilder/s) über echtes TCP, nach 20 s: vorher 14 bis 17 s alt, nachher 1 bis 2 s, gleich viele Bilder. Schnelle Verbindung unverändert.
+- SpaceMouse: im Browser der Seite «Simulator» meldet sie sich als Controller, ihre Ruhewerte kamen als Stick und drehten den Kopf laufend. `explore.gd remote_pad()` nimmt sie nicht mehr an (`Pads.heisst_spacemouse`). Direkt angeschlossen dreht sie den Kopf nur mit ALT.
+- Test: `live_bild_test`, `spacemouse_test` (`SM_NUR=ruhe`). **Offen:** echte Geräte, Windows.
+
 ## Kein Gras unter Dingen mit Boden, Versionsnummer auf dem Startbild (Nr. sim-86)
 - `boden_frei.gd` (`main.boden_frei`): Gras und Blumen werden gestreut wie immer, danach verschwinden die, die im Boden eines Zelts, Wohnwagens, Hauses oder Autos stehen. Flächen = Hindernis-Kästen ab 1,65 m; `main.set_obstacle_boden(true / false)` sagt es fürs letzte Hindernis ausdrücklich (Hochsitz: nein).
 - **Wer neue Dinge oder neues Gras baut:** vor `gras_frei()` am Ende von `main._build_scene()`, Gras in die Gruppe «meadow». Gras, das beim Herumgehen entsteht: `main.boden_frei.neu(vis)`. Später hingestellt: danach `main.gras_frei()`.

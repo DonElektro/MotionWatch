@@ -11,7 +11,6 @@ extends Node
 ## im Kinder-Modus, auch nicht mit --fernsteuerung-offen oder vom verbundenen MoveEye (dort gilt Passwort bzw. Besitzer, 639i).
 
 const BOUNDARY := "mwsimframe"
-const MAX_BUFFER := 4 * 1024 * 1024        # a client that does not read its pictures: frames are skipped
 
 var main                                   # the main script (world, cameras)
 var server := TCPServer.new()
@@ -426,6 +425,22 @@ func _handle(c: Dictionary, method: String, path: String, query: Dictionary, bod
 			_json(c, {"ok": false, "error": "unknown path"}, 404)
 
 
+func _unterwegs(c: Dictionary) -> int:
+	"""Nr. sim-87: so viele Bytes dieser Verbindung hält Linux noch zurück (/proc/net/tcp6, tcp). Linux nimmt bei langsamer Verbindung
+	mehrere MB an, put_partial_data meldet alles als gesendet, und die Bilder kämen viele Sekunden zu spät an. Andere Systeme: 0"""
+	if OS.get_name() != "Linux" or not c["peer"] is StreamPeerTCP:
+		return 0
+	var ende := ":%04X" % c["peer"].get_connected_port()
+	var hier := ":%04X" % c["peer"].get_local_port()
+	for datei in ["/proc/net/tcp6", "/proc/net/tcp"]:
+		var f := FileAccess.open(datei, FileAccess.READ)
+		while f != null and not f.eof_reached():
+			var z := f.get_line().split(" ", false)              # Nr, hier, dort, Zustand, ungesendet:ungelesen, …
+			if z.size() > 4 and z[1].ends_with(hier) and z[2].ends_with(ende):
+				return z[4].get_slice(":", 0).hex_to_int()
+	return 0
+
+
 func _stream_tick(c: Dictionary) -> void:
 	var cam: int = c["stream_cam"]
 	var now := Time.get_ticks_msec() / 1000.0
@@ -440,8 +455,8 @@ func _stream_tick(c: Dictionary) -> void:
 	var n: int = main.view_no if cam == 3 else (p5.bild_key() if von_ps5 else main.frame_no[cam])
 	if n == c["last_frame"]:
 		return
-	if c["out"].size() > MAX_BUFFER:
-		return                                   # slow client: skip this picture
+	if c["out"].size() > 0 or _unterwegs(c) > int(c.get("bild", 0)) / 2:
+		return                                   # Nr. sim-87: das letzte Bild ist noch nicht weg - danach kommt gleich das neuste, alte stauen sich nicht
 	if cam == 3:
 		main.view_mjpg_t = main.now()
 		if main.view_mime != "image/jpeg":
@@ -457,3 +472,4 @@ func _stream_tick(c: Dictionary) -> void:
 	c["out"] = o
 	c["last_sent"] = now
 	c["last_frame"] = n
+	c["bild"] = jpg.size()

@@ -615,6 +615,35 @@ func _controller() -> void:
 	await process_frame
 
 
+func _ruhe() -> void:
+	"""Nr. sim-87: eingesteckt und in Ruhe (auch mit Ruhewerten) bekommt MoveEye keinen Auftrag für den Kopf, auch nicht auf dem Weg
+	über den Browser: dort meldet sich die SpaceMouse als Controller, und MoveEye schickte ihre Ruhewerte als Stick"""
+	var ks = main.kopf_selbst
+	main.kopf_selbst = null
+	main.mw_cmd = {}
+	await setz({"a": [60, -60, 50, 60, 50, -60]})
+	await wait(0.8)
+	ok("in Ruhe mit Ruhewerten: kein Auftrag an den Kopf", main.mw_cmd.is_empty())
+	await setz({})
+	var bt := []
+	bt.resize(17)
+	bt.fill(0.0)
+	for e in [["3Dconnexion SpaceMouse Pro", true], ["046d-c62b-SpaceMouse Pro", true], ["DualSense Wireless Controller", false]]:
+		main.mw_cmd = {}
+		main.explore.rp_t = -100.0
+		var ende := Time.get_ticks_msec() + 800
+		while Time.get_ticks_msec() < ende:
+			main.control({"action": "pad", "ax": [0.45, 0.0, 0.0, 0.0], "bt": bt, "name": e[0]})
+			await process_frame
+		ok("Browser meldet «%s»: %s" % [e[0], "zählt nicht als Stick" if e[1] else "dreht den Kopf wie bisher"],
+				main.mw_cmd.is_empty() == e[1] and main.padmap.rp_on() != e[1])
+	main.explore.rp_t = -100.0
+	main.explore.rp_ax = []
+	main.mw_cmd = {}
+	main.kopf_selbst = ks
+	await process_frame
+
+
 func _labor() -> void:
 	main.roboter.open()
 	await wait(0.6)
@@ -1427,6 +1456,9 @@ func _run() -> void:
 	ok("eingeschaltet: Hilfsprogramm läuft, Gerät erkannt", await bis(func(): return sm.da(), 15.0) and "046d:c62b" in sm.zeile())
 	if OS.get_environment("SM_BILDER") != "":                    # nur Bilder (von Hand, mit Bildschirm)
 		await _bilder()
+	elif OS.get_environment("SM_NUR") == "ruhe":
+		main.sm_kopf_an = true
+		await _ruhe()
 	elif OS.get_environment("SM_NUR") == "figur":
 		await _ansicht()
 		await _figur()
@@ -1437,6 +1469,7 @@ func _run() -> void:
 		await _ansicht()
 		await _menu_und_kopf()
 		await _controller()
+		await _ruhe()
 		await _labor()
 		await _belegung_ansicht()
 		await _eigene()
