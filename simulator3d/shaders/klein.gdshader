@@ -45,7 +45,8 @@ void fragment() {
 	// Sonne fast schwarz im hellen Gras
 	vec3 c = pow(COLOR.rgb, vec3(2.2)) * mix(1.5 * (0.72 + 0.35 * f + 0.25 * g), 1.75 * (0.9 + 0.2 * f), UV.x);
 	NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(0.0, 0.9, 0.0, 0.0)).xyz);
-	float oben = mix(smoothstep(0.35, 0.7, wn.y + (g - 0.5) * 0.3), 0.8, UV.x) * (1.0 - UV.y);
+	// (auch an den Seiten etwas Schnee: Steine und Holz standen sonst schwarz im Weissen)
+	float oben = mix(0.3 + 0.7 * smoothstep(0.35, 0.7, wn.y + (g - 0.5) * 0.3), 0.8, UV.x) * (1.0 - UV.y);
 	ALBEDO = mix(min(c, vec3(0.7)) * (1.0 - 0.35 * wet), vec3(0.9, 0.92, 0.95), max(snow_amount, schnee_zeit) * oben);
 	ROUGHNESS = mix(0.95, 0.55, wet);
 	SPECULAR = 0.15;
