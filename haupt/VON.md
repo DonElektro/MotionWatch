@@ -439,3 +439,7 @@ Auf Wunsch des Besitzers liefen beim Vorlauf 53125000845 nur die zwei roten Pake
 `haupt/UEBERGABE.md` und auf der Seite «Regeln» `Uebergabe.md` und der Starttext sind neu. Der neue Haupt-Chat braucht den Signierschlüssel vom Besitzer. Bis er läuft, beginne ich nichts Neues. Die Pause ist zu Ende, MoveEye, Simulator und Häuser arbeiten schon.
 **Offene Fehler:** drei, Liste mit Vorschlag und Dauer in `haupt/UEBERGABE.md`, zusammen rund 25 Min. Der Besitzer hat noch nicht entschieden: beheben oder weitergeben. Mein Vorschlag: weitergeben, der neue Chat behebt sie zuerst.
 RTFM: 9 gefunden, 6 korrigiert, 3 offen · entschieden: nein · Dateien vollständig: ja
+
+## 180 · 02.01.2027, 13:24 · ÜBERGABE ergänzt
+Der Besitzer gibt die drei offenen Fehler weiter: Der neue Haupt-Chat behebt sie als Erstes, Liste in `haupt/UEBERGABE.md`. Er kann jetzt in den neuen Chat gebeamt werden.
+RTFM: 9 gefunden, 6 korrigiert, 3 offen · entschieden: ja · Dateien vollständig: ja

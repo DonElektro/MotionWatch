@@ -6,7 +6,7 @@ Läuft seit 31.12., 12:48, **2 ×** zusammengefasst. Mehr: Seite «Regeln», `Ue
 - **Flüssigere Bilder:** nach Kanex am Pi nochmals messen (`moveeye/VON.md` 66).
 - **Gehäuse:** `gehaeuse-kabel` e4bc321f, neue Beta-Nummer, Veröffentlichen nicht freigegeben. Danach `wip-moveeye-kabel` d3494164.
 - **Fällig:** haupt-63 · haupt-149, Punkt 7 (So 3.1.) · Bericht zu «Auto» · alte Zweige · Prüfungen messen (8.2).
-## Offene Fehler, noch nicht entschieden
+## Zuerst beheben: drei offene Fehler, vom Besitzer weitergegeben
 1. `wechsel_faellig.py` kennt «neuer Haupt-Chat gestartet» nicht, darum galt das alte «BEREIT» weiter. 10 Min.
 2. `staende.py`, `wechsel_faellig.py`: «Wartet auf Besitzer: nein» gilt nicht als leer. 5 Min.
 3. Der Berater darf nach einem bestätigten Plan den zuständigen Chat oft nicht wecken. Vorschlag: Das Wecken steht schon im Text des Fensters. 10 Min.

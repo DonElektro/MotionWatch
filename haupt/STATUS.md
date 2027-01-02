@@ -1,11 +1,11 @@
-Zeit: 02.01. 13:15
+Zeit: 02.01. 13:24
 Teil: Chat-Wechsel
 Ampel: 🟡
 Prozent: 100
 Macht gerade: Übergabe ist bereit, wartet auf den Wechsel
 Fertig: fertig
 Assistenten: 0
-Wartet auf Besitzer: Chat wechseln, vorher drei offene Fehler: beheben oder weitergeben, 1 Min.
+Wartet auf Besitzer: Chat wechseln
 Problem: MoveEye 5.50.0 (Kanex) ist an zwei Stellen rot, MoveEye sucht die Ursache
 Modell: Opus 5.6
 Modus: Auto
