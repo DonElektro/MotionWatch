@@ -1,11 +1,11 @@
-Zeit: 02.01. 16:36
+Zeit: 02.01. 16:41
 Teil: Gehäuse v7 Beta-4
 Ampel: 🟢
 Prozent: 100
-Macht gerade: Beta-4 fertig, schläft, wartet auf das Ja zu den Bildern
+Macht gerade: Beta-4 fertig, Bilder bestätigt, schläft
 Fertig: 02.01. 16:36
 Assistenten: 0
-Wartet auf Besitzer: Bilder von Gehäuse v7 Beta-4 ansehen, 2 Min. (hält nichts auf)
+Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
 Danach: kein Auftrag offen

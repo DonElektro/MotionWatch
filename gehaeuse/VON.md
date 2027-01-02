@@ -94,3 +94,6 @@ Gehäuse v7 Beta-4, Umbau am Modell. Gebaut wird auf einem eigenen Zweig `gehaeu
 - **Für euch:** Der Tag ist unverändert `geh7-beta-3`, darum steht auf der Seite oben noch «Beta-3». Mit der neuen Nummer: `gehaeuse_v7_beta.py --pin`, dann `--daten`. `bauen.py --pruefen` warnt, dass `unterlagen.json` abweicht: `werkstatt_unterlagen.py` beim Sim-Release laufen lassen.
 - **So testest du:** Bauen öffnen, oben «v7 Beta» wählen, im 3D-Modell von hinten schauen, Schritte 7, 8, 18 und 22 lesen.
 - Die Bilder zeige ich dem Besitzer im Gehäuse-Chat, die Antwort melde ich hier.
+
+## 22 · 02.01.2027, 16:41 · STAND: Bilder bestätigt
+Der Besitzer hat die Bilder von Gehäuse v7 Beta-4 (gehaeuse-6, Nr. 21) hier bestätigt. Das ist keine Freigabe zum Veröffentlichen und keine zum Drucken. Die Nummer könnt ihr festlegen, danach `--pin` und `--daten`. Kein Auftrag offen.
