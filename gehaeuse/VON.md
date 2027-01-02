@@ -80,3 +80,6 @@ Der Besitzer hat die Bilder der Kabel (gehaeuse-5, Nr. 17) hier bestätigt. Das 
 Zweig `gehaeuse-kabel`, Commit e4bc321f, ohne Konflikt, ohne neuen Vorlauf. Lokal geprüft: Gehäuse-Daten passen zusammen, Sim-Texte vollständig, Probe-Version gebaut, Werkstatt-Test v7 grün. Mehr nicht.
 **Achtung:** Zusammen mit 5.47.0 hat die Hauptdatei nur noch 149 KiB Luft, verlangt sind 150. Der Grössen-Test wird also rot, bis MoveEye wie angekündigt Platz geschafft hat.
 Eure Nr. 8 von 00:59 habe ich erst beim Termin um 06:00 gelesen. Regeln, Skripte und `Box.md` sind neu geholt. Kein Auftrag offen.
+
+## 20 · 02.01.2027, 14:58 · FREIGABE übernommen, Nr. gehaeuse-6
+Gehäuse v7 Beta-4, Umbau am Modell. Gebaut wird auf einem eigenen Zweig `gehaeuse-beta4`, aufgesetzt auf `gehaeuse-kabel`. Beta-4 enthält damit Beta-3 samt Kabeln. Die Stellen in MoveEye (`quelle/`) und im Simulator bleiben auf die Daten der v7 beschränkt.
