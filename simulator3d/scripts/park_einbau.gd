@@ -21,7 +21,8 @@ const Worlds = preload("res://scripts/worlds.gd")
 const BOOTE := ["rowboat", "pedalboat", "sailboat", "sunken_boat", "boat"]
 const SPIEL := ["swing", "slide", "sandpit", "climbing", "seesaw"]
 const WEGE := ["hedge", "fountain", "trough", "bench", "lamp"]
-const WEIT := [INF, 35.0, 12.0]                # m: bis hier gilt die Stufe
+const WEIT := [INF, 26.0, 9.0]                 # m: bis hier gilt die Stufe
+const WEIT_HECKE := [INF, 22.0, 6.0]            # die Zweige sind durchbrochene Karten und kosten am meisten Bildzeit
 const LUFT := 2.0                              # m: so viel später wieder zurück (kein Hin und Her)
 const SCHATTEN := 150.0                        # m: weiter weg wirft nichts mehr Schatten (wie many() in bib_objekte.gd)
 const TAKT := 0.25
@@ -451,7 +452,7 @@ func stand() -> void:
 			s = -1
 		elif not leicht(m) and (formen[e["form"]]["netze"] as Array).size() == 3:
 			for k in [2, 1]:
-				if d < float(WEIT[k]) + (LUFT if int(e["stufe"]) >= k else 0.0):
+				if d < float((WEIT_HECKE if e["kind"] == "hedge" else WEIT)[k]) + (LUFT if int(e["stufe"]) >= k else 0.0):
 					s = k
 					break
 		if s != int(e["stufe"]):
