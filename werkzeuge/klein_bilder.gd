@@ -1,10 +1,9 @@
 extends SceneTree
-## Kleine Objekte (Nr. haeuser-4): Bilder und Bildzeit in der echten Welt, alt und neu. Nichts ist eingebaut: das Werkzeug hängt
-## klein_streu.gd selbst an.
+## Kleine Objekte (Nr. haeuser-4): Bilder und Bildzeit in den echten Welten, alt und neu (dieselbe Szene, die kleinen Dinge aus- und eingeblendet).
 ##   cd simulator3d && xvfb-run -a <godot> --path . --rendering-driver opengl3 -s "$PWD/../werkzeuge/klein_bilder.gd" -- --no-update --no-inhalte
 ##       --aus <ordner/> --nur see,wiese [--jahr sommer,herbst,winter] [--lite] [--gross 1280x720] [--messen 6 --runden 6]
 ##       --auge x,y,z --ziel x,y,z --name probe      (eigener Blick; --park: in Park-Koordinaten, y über dem Boden)
-## Name: [Szene, Standort, Auge, Ziel, Bildwinkel]; Auge und Ziel im Ferienpark in Park-Koordinaten, y = über dem Boden. Auge null = Kamera von MoveEye
+## Name: [Szene, Standort, Auge, Ziel, Bildwinkel]; Auge und Ziel im Ferienpark und an kompakten Orten in Park-Koordinaten, y = über dem Boden. Auge null = Kamera von MoveEye
 const FAELLE := {
 	"park_see": ["ferienpark", "steg", Vector3(112, 1.7, -151.5), Vector3(127, 0.2, -161), 62.0],
 	"park_strand": ["ferienpark", "steg", Vector3(50, 1.7, -152.0), Vector3(36, 0.0, -158), 62.0],
@@ -14,6 +13,29 @@ const FAELLE := {
 	"park_moveeye": ["ferienpark", "bungalow", null, null, 0.0],
 	"park_moveeye_zelt": ["ferienpark", "zelt", null, null, 0.0],
 	"park_moveeye_steg": ["ferienpark", "steg", null, null, 0.0],
+	"camping_platz": ["camping", "", Vector3(4.5, 1.7, -5.5), Vector3(8.5, 0.2, -11.0), 62.0],
+	"camping_weg": ["camping", "", Vector3(-3.0, 1.7, -15.0), Vector3(-12.0, 0.2, -20.5), 62.0],
+	"camping_moveeye": ["camping", "", null, null, 0.0],
+	"voll": ["camping_voll", "", Vector3(3.5, 1.7, -13.5), Vector3(11.0, 0.3, -19.0), 62.0],
+	"stellplatz": ["stellplatz", "", Vector3(4.5, 1.7, -9.0), Vector3(11.0, 0.2, -16.0), 62.0],
+	"seeufer": ["seeufer", "", Vector3(-6.0, 1.7, -19.0), Vector3(-13.0, 0.2, -26.5), 62.0],
+	"seeufer_moveeye": ["seeufer", "", null, null, 0.0],
+	"wald": ["wald", "", Vector3(3.0, 1.7, -8.5), Vector3(10.0, 0.1, -17.5), 62.0],
+	"wald_moveeye": ["wald", "", null, null, 0.0],
+	"pfadi": ["pfadilager", "bach", Vector3(30.0, 1.7, -14.0), Vector3(40.0, 0.0, -8.0), 62.0],
+	"pfadi_rand": ["pfadilager", "feuer", Vector3(-14.0, 1.7, -24.0), Vector3(-20.0, 0.1, -32.0), 62.0],
+	"bauernhof": ["bauernhof", "", Vector3(1.0, 1.7, -11.5), Vector3(7.5, 0.3, -18.0), 62.0],
+	"bauernhof_moveeye": ["bauernhof", "", null, null, 0.0],
+	"hofladen": ["hofladen", "hofladen", Vector3(7.5, 1.7, 12.5), Vector3(4.0, 0.4, 4.0), 62.0],
+	"hof_stall": ["hofladen", "stall", Vector3(-1.5, 1.7, -3.5), Vector3(-9.0, 0.3, -11.0), 62.0],
+	"dorf": ["bergdorf", "platz", Vector3(1.5, 1.7, 7.5), Vector3(8.0, 0.8, 14.5), 62.0],
+	"dorf_wiese": ["bergdorf", "bruecke", Vector3(-9.0, 1.7, 21.5), Vector3(-18.0, 0.1, 14.0), 62.0],
+	"dorf_moveeye": ["bergdorf", "platz", null, null, 0.0],
+	"festival": ["festival", "food", Vector3(9.0, 1.7, 4.0), Vector3(0.0, 0.2, -6.5), 62.0],
+	"festival_zelte": ["festival", "zeltstadt", Vector3(7.0, 1.7, 57.0), Vector3(-2.0, 0.2, 64.0), 62.0],
+	"baustelle": ["baustelle", "", Vector3(1.0, 1.7, -6.5), Vector3(-5.5, 0.1, -15.0), 62.0],
+	"baustelle_moveeye": ["baustelle", "", null, null, 0.0],
+	"zuhause": ["zuhause", "", Vector3(-1.5, 1.7, -6.5), Vector3(-7.5, 0.5, -12.5), 62.0],
 	"garten_beet": ["garten", "", Vector3(1.0, 1.7, -2.6), Vector3(7.0, 0.1, -7.2), 62.0],
 	"garten_haus": ["garten", "", Vector3(-5.0, 1.7, -8.6), Vector3(-9.0, 0.7, -14.5), 62.0],
 	"garten_zaun": ["garten", "", Vector3(13.5, 1.7, -19.5), Vector3(18.5, 0.3, -26), 62.0],
@@ -104,6 +126,8 @@ func _run() -> void:
 			da = "%s %s" % [f[0], f[1]]
 			if f[0] == "ferienpark":
 				main.fp_spot = f[1]
+			elif f[1] != "":
+				main.szene_spot = "%s=%s" % [f[0], f[1]]
 			seed(5)
 			main.set_scene(f[0])
 			await wait(2.0)
@@ -111,14 +135,14 @@ func _run() -> void:
 			await _stellen(f, jahr)
 			var k = main.scenes.root.get_node_or_null("kleines")
 			if k == null:
-				var t0 := Time.get_ticks_usec()
-				k = load("res://scripts/klein_streu.gd").bauen(main)
-				var t1 := Time.get_ticks_usec()
-				k.focus_cam = cam
-				k.jetzt()
-				print("KLEIN %s: Anfang %.1f ms, Felder %.1f ms (%d)" % [name, (t1 - t0) / 1000.0, (Time.get_ticks_usec() - t1) / 1000.0, k.felder.size()])
+				print("FEHLER keine kleinen Objekte in ", f[0])
+				break
+			var t1 := Time.get_ticks_usec()
+			if str(k._jahreszeit()) != k.jahr:
+				k.neu()
 			k.focus_cam = cam
 			k.jetzt()
+			print("KLEIN %s: Felder %.1f ms (%d)" % [name, (Time.get_ticks_usec() - t1) / 1000.0, k.felder.size()])
 			if _hat("--teile"):
 				await _teile(name, k)
 				continue
@@ -139,7 +163,7 @@ func _run() -> void:
 						if weit < gg.visibility_range_begin or weit > gg.visibility_range_end or not cam.is_position_in_frustum(gg.global_position):
 							continue
 						var q: String = gg.get_meta("art")
-						da_[q] = int(da_.get(q, 0)) + gg.multimesh.instance_count * gg.multimesh.mesh.surface_get_array_index_len(0) / 3
+						da_[q] = int(da_.get(q, 0)) + gg.multimesh.instance_count * Netz.dreiecke(gg.multimesh.mesh)
 				print("KLEIN WO ", da_)
 	quit()
 
@@ -155,6 +179,7 @@ func _stellen(f: Array, jahr: String) -> void:
 	main.wind = 6.0
 	main.gusts = false
 	main.jahreszeiten.set_mode(jahr)
+	main.bt_season = jahr
 	main.jahreszeiten.snow_mode = "on" if jahr == "winter" else "off"
 	main.jahreszeiten.update()
 	if jahr == "winter":
@@ -182,7 +207,7 @@ func _stellen(f: Array, jahr: String) -> void:
 
 
 func _ort(p: Vector3) -> Vector3:
-	var fp = main.scenes.data.get("ferienpark")
+	var fp = main.scenes.data.get("kompakt", main.scenes.data.get("ferienpark"))
 	var w: Vector3 = fp.park.transform * Vector3(p.x, 0, p.z) if fp != null else p
 	return Vector3(w.x, float(main.ground_y(w.x, w.z)) + p.y, w.z)
 
@@ -213,7 +238,7 @@ func _teile(name: String, k) -> void:
 	for l: Array in k.felder.values():
 		teile.append_array(l)
 	var mats := teile.map(func(g) -> Material: return g.material_override)
-	var fest := ["steine", "rund", "kiesel", "treibholz", "randstein", "erde", "strunk", "stamm", "aeste", "zapfen", "topf", "kanne", "pilz"]
+	var fest := ["moos", "kiste", "becher", "brett", "holzstapel", "steine", "rund", "kiesel", "treibholz", "randstein", "erde", "strunk", "stamm", "aeste", "zapfen", "topf", "kanne", "pilz"]
 	var alle := {}
 	paused = true
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS

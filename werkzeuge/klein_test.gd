@@ -137,7 +137,7 @@ func _welt(name_: String, ort: String, arten: Array = []) -> void:
 				z["falsch"] += 1
 			if k.orte.k != null:                                     # kompakte Orte: Wege und Bach aus ihren eigenen Regeln
 				var q2: Vector3 = k.orte.k.inv * Vector3(p.x, 0, p.y)
-				if k.orte.k._on_way(q2.x, q2.z, 0.0) or (k.orte.k.creek_dist(q2.x, q2.z) < 0.8 and e[0] != "schilf"):
+				if k.orte.k.inside(q2.x, q2.z) and (k.orte.k._on_way(q2.x, q2.z, 0.0) or (k.orte.k.creek_dist(q2.x, q2.z) < 0.8 and e[0] != "schilf")):
 					z["weg"] += 1
 					wer[e[0]] = str(q2)
 			elif name_ == "ferienpark":

@@ -396,7 +396,10 @@ func _sonstige() -> void:
 		"bergdorf":                                              # Geranien neben den Türen, Holz an den Häusern
 			_an_tueren(func(t: Transform3D, breit: float) -> void:
 				for s: float in [-1.0, 1.0]:
-					topf(t * Vector3((breit * 0.5 + 0.5) * s, 0, 0.3), 1.15))
+					var p := t * Vector3((breit * 0.5 + 0.5) * s, 0, 0.3)
+					var q: Vector3 = k.inv * p
+					if not k._on_way(q.x, q.z, 0.1):
+						topf(p, 1.15))
 			_waende("holzstapel", 0.24, 1)
 		"hofladen":                                              # Obstkisten neben den Türen und an den Wänden
 			_an_tueren(func(t: Transform3D, breit: float) -> void:
