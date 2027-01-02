@@ -325,8 +325,9 @@ def lauf(datei):
 # the shared symbol (part 144) at the title: animation names, colour of the person, its width, two positions 0.6 s apart
 SYM_JS = ("async () => { const s = document.querySelector('h1 .mweye svg'); if (!s) return null; const q = c => s.querySelector(c), "
           "an = ['.mws-w', '.mws-f', '.mws-e', '.mws-l1', '.mws-a1', '.mws-lid'].map(c => q(c) ? getComputedStyle(q(c)).animationName : 'fehlt'), "
-          "x = () => q('.mws-p').getBoundingClientRect().left, x0 = x(); await new Promise(r => setTimeout(r, 600)); "
-          "return [an, getComputedStyle(q('.mws-p')).fill, q('.mws-p').getBoundingClientRect().width, Math.round(x0 * 10), Math.round(x() * 10)]; }")
+          "x = () => Math.round(q('.mws-p').getBoundingClientRect().left * 10), x0 = x(); let x1 = x0; "
+          "for (let i = 0; i < 4 && x1 === x0; i++) { await new Promise(r => setTimeout(r, 600)); x1 = x(); } "   # 02.01.2027: the title is smaller - at the turning point 0.6 s move less than 0.1 px
+          "return [an, getComputedStyle(q('.mws-p')).fill, q('.mws-p').getBoundingClientRect().width, x0, x1]; }")
 
 
 KLICK = {}                                                 # Name -> Startseite mit den Kapiteln 1–7

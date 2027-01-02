@@ -1623,7 +1623,7 @@ HP_TILES_CSS = r""":root{--vh:1vh}@supports (height:1svh){:root{--vh:1svh}}
 .hb{position:absolute;top:-1px;bottom:-1px}.hb img{display:block;width:100%;height:100%;object-fit:cover;user-select:none}
 .h-gamen .hb{left:0;width:108%;clip-path:polygon(0 0,100% 0,85% 100%,0 100%);background:linear-gradient(#8a5a3a,#3a2a26)}.h-gamen img{object-position:18% 50%}
 .h-testen .hb{right:0;width:107%;clip-path:polygon(15% 0,100% 0,100% 100%,0 100%);background:linear-gradient(#26395c,#12242a)}.h-testen img{object-position:27% 50%}
-.js.w-gamen .h-testen .hb,.js.w-testen .h-gamen .hb{filter:brightness(.55) saturate(.8)}
+.js.w-gamen .h-testen .hb,.js.w-testen .h-gamen .hb{filter:brightness(.72) saturate(.8)}
 .h .s{position:absolute;z-index:3;bottom:12px;min-height:44px;box-sizing:border-box;display:flex;align-items:center;padding:4px 14px;border-radius:14px;
  font-weight:700;font-size:16px;line-height:1.2;color:#fff;border:2px solid;white-space:nowrap}
 .h-gamen .s{left:10%;background:rgba(240,122,31,.95);border-color:#fff}.h-testen .s{right:10%;background:rgba(11,32,54,.9);border-color:#63c7ff}
@@ -1636,7 +1636,7 @@ HP_TILES_CSS = r""":root{--vh:1vh}@supports (height:1svh){:root{--vh:1svh}}
  text-decoration:none;border:1px solid var(--line,#2c333c);overflow-wrap:anywhere;box-sizing:border-box;font-size:16px;line-height:1.25}
 a.tile:hover,a.tile:focus-visible{border-color:#4a5563;outline:none}.tiles a:focus-visible{box-shadow:0 0 0 3px #e8a54b;outline:none}
 .bild{flex:none;width:84px;height:60px;border-radius:9px;overflow:hidden;background:linear-gradient(150deg,#46607f,#1c2733)}.b-g,.b-p{background:linear-gradient(150deg,#c98b5a,#3a2a26)}
-.bild img{display:block;width:100%;height:100%;object-fit:cover}
+.bild img{display:block;width:100%;height:100%;object-fit:cover}.b-g img{object-position:50% 66%}.b-p img,.b-m img{object-position:50% 30%}.b-r img{object-position:50% 8%}
 .txt{flex:1;min-width:0}.tile .tt{display:block;font-weight:600}.tile small{display:block;color:var(--mut,#9aa3ad);margin-top:2px;font-size:13px}
 .t-g{flex-wrap:wrap;container:gv/inline-size}.t-g .txt{flex:1 1 0}
 .chips{display:flex;align-items:center;gap:6px;width:100%}
