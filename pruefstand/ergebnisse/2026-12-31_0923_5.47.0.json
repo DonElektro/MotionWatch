@@ -1,0 +1,353 @@
+{
+ "datum": "2026-12-31 09:19",
+ "mw_version": "5.47.0",
+ "ki": "running · 36 ms",
+ "rechner": "GitHub (ubuntu, 4 Kerne)",
+ "qualitaet": "simple",
+ "szene": "stellplatz",
+ "kameras": "Kopfkamera",
+ "plaene": {
+  "quick": [
+   {
+    "date": "2026-12-31 09:23:03",
+    "device": "MoveEye",
+    "false_alarms": 1,
+    "false_events": 1,
+    "false_list": [
+     {
+      "cause": "Wind (Bäume, Büsche)",
+      "dup": false,
+      "phase": 0,
+      "t": 13.9
+     }
+    ],
+    "flicker": 1,
+    "latency_s": 1.9,
+    "missed_list": [],
+    "mult": 2,
+    "noise_alarms": [],
+    "note": "Wahrheit: sichtbar für die Kopfkamera (frei, gross genug, genug Licht) – nachts auch für die Wärmebildkamera (warm und gross genug).",
+    "persons": 9,
+    "persons_detected": 9,
+    "persons_thermal": 1,
+    "persons_thermal_detected": 1,
+    "phases": [
+     {
+      "animals": 2,
+      "animals_as_person": 2,
+      "animals_reported": 2,
+      "cond": [],
+      "dark": false,
+      "false_alarms": 1,
+      "false_events": 1,
+      "flicker": 1,
+      "hour": 13,
+      "hour_real": 13,
+      "latency_s": 1,
+      "missed": [],
+      "missed_why": {
+       "crouch": 0,
+       "dark": 0,
+       "fast": 0,
+       "small": 0
+      },
+      "name": "Tag, Wind",
+      "not_visible": 0,
+      "persons": 6,
+      "persons_detected": 6,
+      "persons_pushed": 1,
+      "persons_thermal": 0,
+      "persons_thermal_detected": 0,
+      "pushes_false": 1,
+      "pushes_noise": 0,
+      "pushes_ok": 1,
+      "pushes_repeat": 0,
+      "sun_deg": null,
+      "weather": "cloudy",
+      "wind": 45
+     },
+     {
+      "animals": 1,
+      "animals_as_person": 0,
+      "animals_reported": 1,
+      "cond": [
+       "ir"
+      ],
+      "dark": true,
+      "false_alarms": 0,
+      "false_events": 0,
+      "flicker": 0,
+      "hour": 22.5,
+      "hour_real": 22.5,
+      "latency_s": 3.6,
+      "missed": [],
+      "missed_why": {
+       "crouch": 0,
+       "dark": 0,
+       "fast": 0,
+       "small": 0
+      },
+      "name": "Nacht mit Infrarot",
+      "not_visible": 1,
+      "persons": 3,
+      "persons_detected": 3,
+      "persons_pushed": 2,
+      "persons_thermal": 1,
+      "persons_thermal_detected": 1,
+      "pushes_false": 0,
+      "pushes_noise": 0,
+      "pushes_ok": 2,
+      "pushes_repeat": 0,
+      "sun_deg": null,
+      "weather": "clear",
+      "wind": 10
+     }
+    ],
+    "plan": "quick",
+    "plan_name": "Kurz (Tag und Nacht · etwa 2½ Min., für die automatische Optimierung)",
+    "push_list": [
+     {
+      "dup": false,
+      "ev": "person",
+      "ok": false,
+      "phase": 0,
+      "t": 13.9,
+      "who": "Wind (Bäume, Büsche)"
+     },
+     {
+      "dup": false,
+      "ev": "person",
+      "ok": true,
+      "phase": 0,
+      "t": 82.9,
+      "who": "person"
+     },
+     {
+      "dup": false,
+      "ev": "person",
+      "ok": true,
+      "phase": 1,
+      "t": 148.4,
+      "who": "person"
+     },
+     {
+      "dup": false,
+      "ev": "person",
+      "ok": true,
+      "phase": 1,
+      "t": 212.9,
+      "who": "person (nur Wärmebild)"
+     }
+    ],
+    "pushes": {
+     "alarm": 4,
+     "false": 1,
+     "noise": 0,
+     "ok": 3,
+     "raw": 4,
+     "repeat": 0
+    },
+    "rate": 100,
+    "realism": {
+     "fx": true,
+     "look": false
+    },
+    "scene": "stellplatz",
+    "seed": 1,
+    "simulator": "3.155.0",
+    "szene": {},
+    "truth_cams": [
+     0
+    ],
+    "v": 3,
+    "visitors": [
+     {
+      "crouch": false,
+      "det_s": 0.3,
+      "kind": "person",
+      "light": 0.85,
+      "person": true,
+      "phase": 0,
+      "push_s": -1,
+      "px": 185,
+      "reported": false,
+      "th_px": 0,
+      "thermal_only": false,
+      "vis_s": 9.3
+     },
+     {
+      "crouch": false,
+      "det_s": -1,
+      "kind": "fox",
+      "light": 0.85,
+      "person": false,
+      "phase": 0,
+      "push_s": -1,
+      "px": 33,
+      "reported": true,
+      "th_px": 0,
+      "thermal_only": false,
+      "vis_s": 10.5
+     },
+     {
+      "crouch": false,
+      "det_s": 1.3,
+      "kind": "jogger",
+      "light": 0.85,
+      "person": true,
+      "phase": 0,
+      "push_s": -1,
+      "px": 98,
+      "reported": false,
+      "th_px": 0,
+      "thermal_only": false,
+      "vis_s": 2.3
+     },
+     {
+      "crouch": false,
+      "det_s": 3,
+      "kind": "person",
+      "light": 0.85,
+      "person": true,
+      "phase": 0,
+      "push_s": -1,
+      "px": 134,
+      "reported": false,
+      "th_px": 0,
+      "thermal_only": false,
+      "vis_s": 10.8
+     },
+     {
+      "crouch": false,
+      "det_s": 0,
+      "kind": "person",
+      "light": 0.85,
+      "person": true,
+      "phase": 0,
+      "push_s": 9.4,
+      "px": 62,
+      "reported": false,
+      "th_px": 0,
+      "thermal_only": false,
+      "vis_s": 16.5
+     },
+     {
+      "crouch": false,
+      "det_s": -1,
+      "kind": "fox",
+      "light": 0.85,
+      "person": false,
+      "phase": 0,
+      "push_s": -1,
+      "px": 25,
+      "reported": true,
+      "th_px": 0,
+      "thermal_only": false,
+      "vis_s": 5.5
+     },
+     {
+      "crouch": false,
+      "det_s": 1,
+      "kind": "jogger",
+      "light": 0.85,
+      "person": true,
+      "phase": 0,
+      "push_s": -1,
+      "px": 54,
+      "reported": false,
+      "th_px": 0,
+      "thermal_only": false,
+      "vis_s": 5.8
+     },
+     {
+      "crouch": false,
+      "det_s": 0.6,
+      "kind": "person",
+      "light": 0.85,
+      "person": true,
+      "phase": 0,
+      "push_s": -1,
+      "px": 160,
+      "reported": false,
+      "th_px": 0,
+      "thermal_only": false,
+      "vis_s": 4.8
+     },
+     {
+      "crouch": false,
+      "det_s": 4.4,
+      "kind": "person",
+      "light": 0.09,
+      "person": true,
+      "phase": 1,
+      "push_s": 4.4,
+      "px": 286,
+      "reported": false,
+      "th_px": 15,
+      "thermal_only": false,
+      "vis_s": 7.3
+     },
+     {
+      "crouch": false,
+      "det_s": -1,
+      "kind": "cat",
+      "light": 0.25,
+      "person": false,
+      "phase": 1,
+      "push_s": -1,
+      "px": 43,
+      "reported": true,
+      "th_px": 0,
+      "thermal_only": false,
+      "vis_s": 7.3
+     },
+     {
+      "crouch": false,
+      "det_s": 3.4,
+      "kind": "person",
+      "light": 0.09,
+      "person": true,
+      "phase": 1,
+      "push_s": -1,
+      "px": 209,
+      "reported": false,
+      "th_px": 12,
+      "thermal_only": false,
+      "vis_s": 6.8
+     },
+     {
+      "crouch": false,
+      "det_s": 3,
+      "kind": "person",
+      "light": 0.09,
+      "person": true,
+      "phase": 1,
+      "push_s": 3,
+      "px": 0,
+      "reported": false,
+      "th_px": 10,
+      "thermal_only": true,
+      "vis_s": 9
+     }
+    ],
+    "dauer_s": 226,
+    "mw_fps": 1.8
+   }
+  ]
+ },
+ "sim_version": "3.155.0",
+ "cpu": "Intel(R) Xeon(R) 6975P-C",
+ "besucher_mal": 2,
+ "seeds": 1,
+ "waermebild": "an",
+ "aussehen": "neu",
+ "tiere": "modelle",
+ "grafik": "normal",
+ "smalltv": {
+  "uploads": 21,
+  "sets": 31,
+  "bad_size": 0,
+  "used": 83283,
+  "last": "me_a.gif"
+ }
+}
