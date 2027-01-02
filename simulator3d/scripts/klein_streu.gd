@@ -218,7 +218,7 @@ func _suchen() -> void:
 				if nah.distance_to(o) < r:
 					soll[Vector2i(i, j)] = true
 	for k: Vector2i in felder.keys():
-		if not soll.has(k) and _mitte_von(k).distance_to(p) > WEIT + FELD * 1.3:
+		if not soll.has(k) and k != _job.get("k") and _mitte_von(k).distance_to(p) > WEIT + FELD * 1.3:
 			_frei(k)
 	_offen.clear()
 	for k: Vector2i in soll:

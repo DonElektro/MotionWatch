@@ -280,6 +280,19 @@ func _schalter() -> void:
 		k.jetzt()
 	else:
 		print("  (boden_frei.gd fehlt in diesem Stand)")
+	# die Ansicht springt weit weg, während ein Feld erst halb gebaut ist
+	k._job = k._anfang(Vector2i(0, 0))
+	var weit := Camera3D.new()
+	main.add_child(weit)
+	weit.global_position = Vector3(400, 2, 400)
+	k.focus_cam = weit
+	k._mitte = Vector2.INF
+	k._suchen()
+	ok("das Feld im Bau bleibt", k.felder.has(Vector2i(0, 0)))
+	k.jetzt()
+	k.focus_cam = null
+	weit.queue_free()
+	k.jetzt()
 	OS.set_environment("MW_KLEINES", "alt")
 	ok("MW_KLEINES=alt: nichts", Streu.bauen(main) == null)
 	OS.set_environment("MW_KLEINES", "")
