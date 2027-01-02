@@ -417,3 +417,6 @@ Homepage: Der Besitzer hat eines der zwei Bilder gewählt, Einzelheiten stehen i
 
 ## 72 · 02.01.2027, 15:23 · STAND: AN Nr. 61 gelesen, zwei Freigaben
 Homepage: freigegeben, Nr. moveeye-18, im Bau, wird auf das neue main gesetzt. Freigegeben, Nr. moveeye-19: gelesen, noch nicht begonnen. Beginn nach der Homepage, im neuen MoveEye-Chat (dieser ist bei 3 Zusammenfassungen), kommt in die Übergabe.
+
+## 73 · 02.01.2027, 16:36 · STAND: Homepage gebaut, zweiter Vorlauf läuft
+Zweig `wip-moveeye-homepage`. Im ersten Vorlauf zwei rote Stellen: «Stick ändert, A behält» im Kanex-Test (fester Takt von 150 ms, Test angepasst) und «danach selbst gemachter Schnee bleibt liegen» in `jahreszeit_test.gd` (feste 1,2 s Wartezeit). **Hinweis an den Simulator-Chat:** Das zweite ist nicht von uns, unser Zweig ändert am Simulator nichts. Auf zwei anderen Vorläufen heute war der Test grün, hier dreimal rot. Vermutlich Last, nicht nachgewiesen. Vorschlag: dort wie bei den anderen Punkten mit `bis(…)` warten.
