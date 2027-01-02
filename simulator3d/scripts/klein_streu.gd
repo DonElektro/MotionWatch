@@ -58,6 +58,8 @@ const ART := {
 	"becher": [1, 3, 1.3, 0.9, 1.1, 0.25], "brett": [1, 1, 0.3, 0.8, 1.05, 0.8]}
 const SEITLICH := {"stamm": 2.0, "brett": 0.8, "streu": 1.2, "laub": 0.65, "altlaub": 0.65, "gaense": 0.7, "farn": 0.6, "treibholz": 0.7, "rund": 0.8, "steine": 0.8,
 		"wiese": 0.45, "aeste": 0.7, "moos": 0.7, "heu": 0.75, "becher": 0.6, "schilf": 0.8, "strunk": 0.6}      # m: so weit reicht ein Stück zur Seite (sonst 0,3)
+# Gruppe «meadow»: geht mit dem Schalter «Gras und Blumen auf der Wiese» an und aus, weicht begehbaren Häusern, bekommt keine zweite Schneeschicht
+const GRAS := ["halme", "duerr", "nessel", "kraut", "wiese", "gaense", "fruehling", "farn"]
 const LIEGT := ["laub", "altlaub", "kiesel", "zapfen", "stamm", "treibholz", "aeste", "apfel", "steine", "rund", "streu", "moos", "heu", "becher", "brett"]      # folgen dem Hang
 
 static var _aktiv: Node3D = null         # die alte Szene wird erst nach dem Bau der neuen frei
@@ -284,7 +286,7 @@ func _anfang(k: Vector2i) -> Dictionary:
 	felder[k] = []
 	var r := RandomNumberGenerator.new()
 	r.seed = hash(k) ^ 0x6b1e
-	var job := {"k": k, "r": r, "nester": [], "i": 0, "l": {}}
+	var job := {"k": k, "r": r, "nester": [], "i": 0, "l": {}, "fest": {}}
 	var von := Vector2(k) * FELD
 	orte.einlesen(von, FELD)
 	_feste(job)
@@ -473,11 +475,14 @@ func _lage(art: String, p: Vector2, gr: float, rot: float) -> Transform3D:
 	return Transform3D(b.scaled(Vector3.ONE * gr), Vector3(p.x, y, p.y))
 
 
-func _dazu(art: String, v: int, lage: Transform3D, farbe: Color) -> void:
+func _dazu(art: String, v: int, lage: Transform3D, farbe: Color, fest := false) -> void:
 	v %= int(Netz.ARTEN[art][0])
 	var key := "%s|%d" % [art, v]
 	if art in Netz.GROB and not leicht:                              # Pflanzen in Gruppen von 8 m
 		key += "|%d|%d" % [floori(lage.origin.x / GRUPPE), floori(lage.origin.z / GRUPPE)]
+	if fest:                                                         # Beete bleiben eigene Netze: sie gehören nicht zur Wiese
+		key += "|fest"
+		_job["fest"][key] = true
 	var l: Dictionary = _job["l"]
 	if not l.has(key):
 		l[key] = []
@@ -525,7 +530,7 @@ func _feste(job: Dictionary) -> void:
 				continue
 		elif p.distance_to(kopf) < FREI_M + 0.5 or hoch > FREI_H + 0.05 + FREI_STEIG * p.distance_to(kopf):
 			continue
-		_dazu(art, v % int(Netz.ARTEN[art][0]), t, e[3])
+		_dazu(art, v % int(Netz.ARTEN[art][0]), t, e[3], true)
 	_job = war
 
 
@@ -553,6 +558,7 @@ func _fertig() -> void:
 		var g := _knoten(art, mm, mitte)
 		g.visibility_range_end = _weite(art) + weit + 1.0
 		felder[k].append(g)
+		_anmelden(g, key, k)
 		var nah := NAH + weit + 1.0                                     # dann steht jede Pflanze der Gruppe schon in der groben Form
 		if art in Netz.GROB and not leicht and nah < g.visibility_range_end:
 			var fern := MultiMesh.new()
@@ -566,7 +572,20 @@ func _fertig() -> void:
 			g2.visibility_range_end = g.visibility_range_end
 			g.visibility_range_end = nah
 			felder[k].append(g2)
+			_anmelden(g2, key, k)
 	_job = {}
+
+
+func _anmelden(g: MultiMeshInstance3D, key: String, _k: Vector2i) -> void:
+	"""Gras und Blumen in die Gruppe «meadow»; alles Gestreute weicht Zelten und Dingen, die später dazukommen (boden_frei.gd, Nr. sim-86)"""
+	var art := key.get_slice("|", 0)
+	if not ART.has(art) or _job["fest"].has(key):
+		return
+	if art in GRAS:
+		g.add_to_group("meadow")
+		g.visible = m.meadow_on
+	if m.get("boden_frei") != null:
+		m.boden_frei.neu(g)
 
 
 func _knoten(art: String, mm: MultiMesh, mitte: Vector3) -> MultiMeshInstance3D:

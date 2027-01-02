@@ -246,6 +246,40 @@ func _schalter() -> void:
 	k._t = 0.0
 	k._process(0.01)
 	ok("danach wieder da", k.visible and e.all(func(x: Array) -> bool: return (x[0] as MeshInstance3D).layers == 0))
+	# Gruppe «meadow»: Gras und Blumen ja, Beete, Steine und Laub nein; der Schalter gilt auch für Felder, die später entstehen
+	var gras := []
+	var rest := []
+	for l: Array in k.felder.values():
+		for g: MultiMeshInstance3D in l:
+			(gras if g.is_in_group("meadow") else rest).append(g)
+	ok("Gras und Blumen in «meadow» (%d von %d)" % [gras.size(), gras.size() + rest.size()], gras.size() > 20 and gras.all(func(g) -> bool: return g.get_meta("art") in Streu.GRAS) \
+			and rest.all(func(g) -> bool: return not g.get_meta("art") in Streu.GRAS or g.get_meta("art") in ["duerr", "fruehling"]))
+	main.set_meadow(false)
+	ok("Schalter aus: Gras weg, Beete da", gras.all(func(g) -> bool: return not g.visible) and rest.all(func(g) -> bool: return g.visible))
+	k.neu()
+	k.jetzt()
+	var aus := k.find_children("*", "MultiMeshInstance3D", false, false).filter(func(g) -> bool: return not g.is_queued_for_deletion() and g.is_in_group("meadow"))
+	ok("auch neue Felder bleiben aus", aus.size() > 20 and aus.all(func(g) -> bool: return not g.visible))
+	main.set_meadow(true)
+	ok("Schalter an: wieder da", aus.all(func(g) -> bool: return g.visible))
+	if main.get("boden_frei") != null:                              # Nr. sim-86: ein Zelt, das später dazukommt
+		var wo := Vector3.ZERO
+		for g: MultiMeshInstance3D in aus:
+			if g.visibility_range_begin == 0.0 and g.global_position.length() > 6.0:
+				wo = g.global_position
+				break
+		main.add_obstacle_box(wo, 6.0, 6.0, 0.0)
+		main.set_obstacle_boden(true)
+		main.gras_frei()
+		var weg := 0
+		for g: Node in k.get_children():
+			if g is MultiMeshInstance3D and not g.is_queued_for_deletion():
+				weg += (g.multimesh.get_meta("frei_weg", {}) as Dictionary).size()
+		ok("unter einem neuen Zelt verschwinden sie (%d)" % weg, weg > 0)
+		k.neu()
+		k.jetzt()
+	else:
+		print("  (boden_frei.gd fehlt in diesem Stand)")
 	OS.set_environment("MW_KLEINES", "alt")
 	ok("MW_KLEINES=alt: nichts", Streu.bauen(main) == null)
 	OS.set_environment("MW_KLEINES", "")
@@ -282,6 +316,11 @@ func _run() -> void:
 	main.set_grafik_mode("normal")
 	_netze()
 	var nur := OS.get_cmdline_user_args().find("--nur")
+	if nur >= 0 and OS.get_cmdline_user_args()[nur + 1] == "schalter":
+		await _schalter()
+		print("%d ok, %d Fehler" % [n_ok, errs.size()])
+		quit(0 if errs.is_empty() else 1)
+		return
 	if nur >= 0:
 		await _welt(OS.get_cmdline_user_args()[nur + 1], "", ["kraut"])
 		print("%d ok, %d Fehler" % [n_ok, errs.size()])
