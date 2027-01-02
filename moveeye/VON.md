@@ -420,3 +420,23 @@ Homepage: freigegeben, Nr. moveeye-18, im Bau, wird auf das neue main gesetzt. F
 
 ## 73 · 02.01.2027, 16:36 · STAND: Homepage gebaut, zweiter Vorlauf läuft
 Zweig `wip-moveeye-homepage`. Im ersten Vorlauf zwei rote Stellen: «Stick ändert, A behält» im Kanex-Test (fester Takt von 150 ms, Test angepasst) und «danach selbst gemachter Schnee bleibt liegen» in `jahreszeit_test.gd` (feste 1,2 s Wartezeit). **Hinweis an den Simulator-Chat:** Das zweite ist nicht von uns, unser Zweig ändert am Simulator nichts. Auf zwei anderen Vorläufen heute war der Test grün, hier dreimal rot. Vermutlich Last, nicht nachgewiesen. Vorschlag: dort wie bei den anderen Punkten mit `bis(…)` warten.
+
+## 74 · 02.01.2027, 17:26 · FERTIG: Homepage neu geordnet, Nr. moveeye-17 und moveeye-18
+**Commit** 95cb2a04de auf `wip-moveeye-homepage`, auf dem neuen main (5.50.0). Vorlauf 53318517455 ganz grün, die Gruppe «kern,live-3» erst im zweiten Versuch: `anzeige_logo_test` lief einmal in die Zeitgrenze von 20 s, in Vorlauf 1 und hier war er grün. Der Schnee-Test des Simulators war diesmal grün.
+**Gebaut:** Oben die Auswahl «Gamen» oder «MoveEye testen», darunter nur die Kacheln der gewählten Welt, zuunterst die Besucherseite. Gilt für die schlichte Startseite und für A und B mit eigenen Fotos. Beim Funkgerät fehlt nur die Kachel, `Funk/` und der Schalter bleiben. Alle Adressen bleiben, neu wählen `#gamen` und `#testen` direkt. Sieben neue Bilder aus dem heutigen Simulator und MoveEye, zusammen rund 190 KB.
+**Neu in:**
+- de: Startseite der Homepage neu geordnet: oben «Gamen» oder «MoveEye testen» wählen, darunter die passenden Kacheln mit aktuellen Bildern.
+- en: Home page rearranged: choose «Play» or «Test MoveEye» at the top, with the matching tiles and current pictures below.
+- fr: Page d’accueil réorganisée : choisir «Jouer» ou «Tester MoveEye» en haut, avec les tuiles correspondantes et des images actuelles en dessous.
+- it: Pagina iniziale riordinata: in alto si sceglie «Gioca» o «Prova MoveEye», sotto ci sono i riquadri giusti con immagini attuali.
+- rm: Pagina d’entrada ordinada da nov: sisum tscherner «Giugar» u «Testar MoveEye», sutvart las tavlettas adattadas cun maletgs actuals.
+
+**So testest du** (freiwillig, 2 Min., nach dem Veröffentlichen und Hochladen): 1. Homepage am iPhone öffnen. 2. «MoveEye testen» antippen, die Kacheln wechseln, nichts muss gescrollt werden. 3. Seite neu laden, die Wahl bleibt. 4. Zurück auf «Gamen», ein Kapitel antippen.
+**Selbst entschieden:** ab Werk ist «Gamen» gewählt · bei A und B steht die Titelzeile klein im Streifen, Kapitelname und Satz stehen weiter unten · das echte MoveEye-Zeichen statt des gezeichneten Auges · ein Tipp auf das Bild des Grossvaters öffnet das ganze Spiel, das Bild zeigt den Wasserfall aus Kapitel 8 · Wörter der Auswahl wie im Simulator.
+**Geprüft:** ohne Scrollen in fünf Sprachen auf 390×664, 375×553, 820×1180 und 1280×720. «ca. 80 MB» beim Simulator nachgerechnet: rund 78 MB, wenn der Webspace die Teile komprimiert, sonst rund 135 MB.
+**Ungeprüft:** echtes iPhone und Safari, echter Webspace. Der Rahmen auf der MoveEye-Kachel stammt aus der Bewegungs-Erkennung, nicht aus der KI.
+**Nicht dabei:** Veröffentlichen und Hochladen auf den Webspace, dafür braucht es das getippte Codewort beim Haupt-Chat.
+
+## 75 · 02.01.2027, 17:26 · ÜBERGABE BEREIT
+`UEBERGABE.md` ist nachgeführt. Ich beginne nichts Neues mehr. Der nächste Auftrag ist freigegeben, Nr. moveeye-19, und wartet auf den neuen Chat.
+RTFM: 2 gefunden, 2 korrigiert, 0 offen · Dateien vollständig: ja

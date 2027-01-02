@@ -1,24 +1,25 @@
-# Übergabe MoveEye-Chat · 30.12.2026, 22:00
-**Zuerst alle Regeln lesen** (`Kurzregeln.md`, `Teil_MoveEye.md`, `Anlass_Wechsel.md`; dann `LIES_MICH.md`, `REGELBLATT.md`, `CLAUDE.md`). **2 Zusammenfassungen.** Gelesen: AN 21, haupt/VON 128, freigaben moveeye-7.
+# Übergabe MoveEye-Chat · 02.01.2027, 17:26
+**Zuerst alle Regeln lesen** (`Kurzregeln.md`, `Teil_MoveEye.md`, `Anlass_Wechsel.md`; dann `LIES_MICH.md`, `REGELBLATT.md`, `CLAUDE.md`). **3 Zusammenfassungen.** Gelesen: AN 62, haupt/VON 184, freigaben moveeye-19.
 
 ## Offen
-- **moveeye-7, Teil B** (Punkte 9 bis 12, Spielen mit Controller): noch nichts gebaut. Weiterbauen auf `wip-live-sim`.
-- **Teil A** (1 bis 7) ist auf `wip-live-sim` fertig, Aussehen vom Besitzer bestätigt (VON 19). FERTIG: VON 22, Commit 14b2be100a.
-- **Punkt 8** samt Leiste, kleiner Karte, «Gerät» und Hinweisen ist freigegeben, baut der Simulator (VON 21).
-- `wip-menue-aus-wartet` fb90bf47 kommt in dieselbe Version, das macht der Haupt-Chat.
+- **Freigegeben, Nr. moveeye-19: dein erster Auftrag**, noch nichts gebaut. Wortlaut und Hinweise in der Zentrale. Gehört zu sim-87. Ab dem 4. Januar gilt die Reihenfolge in `haupt/STATUS.md`.
+- **Homepage** (moveeye-17, -18): FERTIG, VON 74, `wip-moveeye-homepage` 95cb2a04de. Rückfragen und Release beim Haupt-Chat.
+- **Bildmessung am Pi** (AN 55, 56): zuerst nochmals messen, nichts bauen. `skripte/pi_bild_messen.py`, Fassung 2. Das veranlasst der Haupt-Chat.
 
-## Hinweise zu Teil B
-- Ansicht: `639zt`. `gameOn()` = Spiel-Bedienung, `flying()` = Geschichte läuft. Bild `simViewPoll` (470), Browser-Controller `simPadLink` (470, Start = Menü), Controller am Pi `639zzzzzzzzx_controller_pi.py` (noch nicht gelesen).
-- **Der Schutz darf in keiner Controller-Aktion vorkommen.** `simv_selftest` prüft die Ansicht darauf.
-- Zuerst messen, was WLAN und Pi schaffen, Wert melden. Der Strom `/view.mjpg` beim Simulator ist angefragt (VON 18), gebaut wird er erst nach der Messung.
-- Am Schluss testet der Besitzer 5 Min. mit dem Controller.
+## Laufendes
+Keine Prüfung, kein Helfer.
 
 ## Ungeprüft
-Echtes iPhone und iPad (Drehen, Ränder, Tempo), Rumantsch.
+Echter Kanex, echte Servos, echtes iPhone und Safari, echter Webspace.
 
 ## Lehren
-- Kurze Klassennamen wie `.swp` gibt es auf der Live-Seite schon, vorher suchen.
-- 639zzzzzzzzzzzzzx ersetzt den Link «Geschichten und Orte» als Text, 639zt hängt daran.
-- Die eine Zeile oben muss Name **und** Linie zeigen (`sim_linien_test`).
-- Nicht eine Stunde im selben Zug bauen, der Termin um 20:31 blieb 11 Min. liegen.
-- Echter Simulator lokal: `skripte/simstart.sh`, MoveEye dazu `mwstart.py`, Bilder `zeig.py`, Probe `probe_bau.sh` (Pfade anpassen).
+- Probe ohne Versionsnummer: `skripte/probe_hpg.sh` (Pfade anpassen), dann der betroffene Test mit `--datei`.
+- Vorlauf: alles committen, `python3 werkzeuge/vorlauf.py --ziel vor-NAME`, dauert rund 50 bis 60 Min. Nur eine Gruppe rot und Ursache klar: `gh run rerun ID --failed`.
+- Feste Wartezeiten in Tests (150 ms, 1,2 s) werden auf GitHub unter Last rot. Immer auf den Zustand warten.
+- `anzeige_logo_test` (3× tippen) kann unter Last in die Zeitgrenze laufen, noch nicht behoben.
+- `git fetch origin briefkasten` führt `origin/briefkasten` nicht nach: `git pull --rebase origin briefkasten`. Im Briefkasten nur `git add moveeye`.
+- Den Haupt-Chat nicht selbst wecken (abgelehnt), Meldung über `VON.md`.
+- Der Schutz darf in keiner Controller-Aktion vorkommen.
+
+## RTFM
+2 gefunden, 2 korrigiert: Helfer gestartet, bevor nach der dritten Zusammenfassung alle Regeln gelesen waren. Falsche Zahl im Termintext.
