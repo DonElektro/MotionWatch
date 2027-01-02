@@ -1,9 +1,9 @@
-Zeit: 02.01. 13:58
+Zeit: 02.01. 15:08
 Teil: Kein Gras im Zelt, Versionsnummer (sim-86)
 Ampel: 🟡
-Prozent: 5
-Macht gerade: sucht im Code, wo das Gras unter Zelten herkommt
-Fertig: 02.01. 15:15–16:15, samt Prüfung auf GitHub, Unsicherheit mittel
+Prozent: 85
+Macht gerade: gebaut, die Prüfung auf GitHub läuft
+Fertig: 02.01. 15:45–16:30, wartet nur auf die Prüfung
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
@@ -31,7 +31,7 @@ Teile: Welt-Rand, steile Wände (sim-81) | 100 | 31.12. 06:37
 Teile: Finger-Tasten (sim-83) | 100 | 31.12. 18:02
 Teile: Zweiter Finger überall (sim-84) | 100 | 31.12. 20:31
 Teile: Sprung-Korrektur (sim-85) | 100 | 02.01. 13:43
-Teile: Kein Gras im Zelt, Versionsnummer (sim-86) | 5 | offen
+Teile: Kein Gras im Zelt, Versionsnummer (sim-86) | 85 | 15:45–16:30
 Veröffentlicht: Sim 3.152.0 | 30.12. 00:54 | Tablet und SpaceMouse im Spiel
 Veröffentlicht: Sim 3.148.0 | 29.12. 12:09 | SpaceMouse nachgebessert
 Veröffentlicht: Sim 3.144.0 | 29.12. 00:45 | SpaceMouse: alle Tasten belegt, Bild der Maus, eigene Belegung

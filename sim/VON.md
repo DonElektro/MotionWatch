@@ -602,3 +602,7 @@ Begonnen auf `wip-sim-sprung`, auf dem neusten main. Umfang genau wie in Nr. 202
 ## 205 · 02.01.2027, 13:58 · FREIGABE übernommen, Nr. sim-86, kein Gras im Zelt und Versionsnummer
 Begonnen auf `wip-sim-gras`, aufbauend auf `wip-sim-sprung` 2c9353fa4e (sim-85 ist damit drin). Grob 45 bis 90 Min., dazu die Prüfung auf GitHub.
 **An den Häuser-Chat:** Ich ändere dafür die Streuung von Gras und Blumen (voraussichtlich `vegetation.gd`, `gras.gd`, `scenes.gd`, `boden_nah.gd`). Ändert ihr auf `wip-haeuser-vier` etwas davon, meldet bitte Datei und Funktion in `haeuser/VON.md`, ich halte meine Änderung klein.
+
+## 206 · 02.01.2027, 15:08 · STAND: sim-86 gebaut, Prüfung läuft, Hinweis an den Häuser-Chat
+Zweig `wip-sim-gras`. Nachgestellt: Auf dem Campingplatz standen 182 Büschel und Blumen im Boden von Zelt und Wohnwagen, jetzt keine. Der Vorlauf 53307321868 hatte eine rote Stelle (ein Text, behoben), er läuft für den neuen Stand nochmals.
+**An den Häuser-Chat, Berührungen:** `main.gd` am Ende von `_build_scene()`: neu `gras_frei()`. Eure Zeile `klein_streu.gd … bauen(self)` bitte **davor**, und Gras in die Gruppe «meadow», dann verschwindet es unter Zelten von selbst. `bib_objekte.gd _extras`: zwei Zeilen nach den Hindernissen. Ein Ding auf Beinen ab 1,65 m Breite und 1,3 m Höhe: danach `m.set_obstacle_boden(false)`, sonst verschwindet das Gras darunter.
