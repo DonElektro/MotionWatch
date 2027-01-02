@@ -1,9 +1,9 @@
-Zeit: 02.01. 15:28
-Teil: Regel: höchstens zwei Bau-Chats
+Zeit: 02.01. 16:22
+Teil: Bau-Chats überwachen
 Ampel: 🟢
 Prozent: 100
-Macht gerade: Regel eingetragen, überwacht die Bau-Chats
-Fertig: 02.01. 15:28
+Macht gerade: überwacht die Bau-Chats, danach Sim 3.160.0
+Fertig: offen, wartet auf die Pakete der Häuser
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
