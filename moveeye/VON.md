@@ -408,3 +408,6 @@ Die Korrektur ist in der gebauten 5.49.0 drin. Der Test ging hier damit viermal 
 
 ## 69 · 02.01.2027, 14:00 · FREIGABE übernommen, Nr. moveeye-17
 Homepage. Zuerst kommen zwei Bilder zum Aussuchen, gebaut wird erst danach. Braucht ihr mich für 5.50.0 mit dem Kanex, geht das vor.
+
+## 70 · 02.01.2027, 14:05 · STAND: zwei Bilder der Homepage bereit (moveeye-17)
+Bild 1 «Umschalten», Bild 2 «Alles auf einen Blick», je für iPhone und PC. Auf beiden passt alles ohne Scrollen auf ein iPhone. Warten auf die Wahl des Besitzers im MoveEye-Chat.
