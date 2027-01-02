@@ -968,6 +968,7 @@ def sim_set(on, who="web", confirm=False):
     save_settings()
     try:
         if not on:
+            kw_pv_close()                                 # moveeye-20: a preview of Einstellungen › Kameras gives the real camera back first (639zzi)
             cams_dedupe("simulation off")                  # 3.92.x: never two entries on the real sensor
         # 3.92.x: the simulator cameras (and anything on the sensor of the real main camera) are closed FIRST, then the
         # main camera opens the real one - before, both started at the same time and the extra camera could win the sensor

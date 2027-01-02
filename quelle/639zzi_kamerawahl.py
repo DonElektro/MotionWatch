@@ -4,8 +4,8 @@
 #@   scan_sources(), KAMWAHL_JS
 #@ Überschreibt: ExtraCam._process (440), ThermalCam.wanted (639zw), cams_status (639zv), scan_sources (210)
 #@ Startet: –
-#@ Tests: werkzeuge/kamerawahl_test.py, werkzeuge/lupe_test.py, werkzeuge/live_flacker_test.py, kamwahl_selftest
-#@ Entscheide: Kamerawahl im Live-Bild (Besitzer 09.11.2026, Entscheid bestätigt); Namen der Kameras in der Seitensprache (10.11.2026)
+#@ Tests: werkzeuge/kamerawahl_test.py, werkzeuge/lupe_test.py, werkzeuge/live_flacker_test.py, werkzeuge/kameras_seite_test.py, kamwahl_selftest
+#@ Entscheide: Kamerawahl im Live-Bild (Besitzer 09.11.2026, Entscheid bestätigt); Namen der Kameras in der Seitensprache (10.11.2026); Einstellungen › Kameras zeigt alle Kameras, fehlende der drei grau, nur zum Ansehen, 1 Bild pro Sekunde, auch im Simulator-Betrieb (Besitzer 02.01.2027, moveeye-20)
 # ----------------------------------------------------------------------------
 # Wunsch des Besitzers (09.11.2026, «Kamerawahl im Live-Bild»): im Simulator-Betrieb zeigt die Live-Seite kleine Bilder
 # (Weitwinkel oben links, Simulator unten rechts), am echten Pi nur «Pi camera 0». Entscheid (bestätigt):
@@ -49,7 +49,7 @@ KW_LEASE = 5.0              # s: a picture keeps the source (thermal camera, ext
 KW_PV_MAX = 3               # previews of otherwise closed sources at the same time
 KW_PV_IDLE = 8.0            # s without a viewer: the preview closes
 KW_PV_ERR = 15.0            # s: an error of a preview counts this long, then the source is tried again
-KW = {"pv": {}, "thumbs": {}, "th_until": 0.0, "usb": ([], 0.0), "pi": ([], -1e9), "list": ([], 0.0)}
+KW = {"pv": {}, "thumbs": {}, "th_until": 0.0, "usb": ([], 0.0), "pi": ([], -1e9), "list": ([], 0.0), "list_sim": False}
 KW_LOCK = threading.Lock()
 WEB_UI_LOCAL.add("mw-kamwahl")                            # per device: which camera this phone shows big
 PERM_GET["live"] = tuple(PERM_GET.get("live", ())) + ("/cam_thumb/", "/cam_view/")
@@ -69,6 +69,12 @@ def kw_usb_cams():
     out = []
     env = os.environ.get("MW_TEST_V4L")
     if env is not None:
+        if env.startswith("@"):                            # a file with the list: a camera comes and goes (tests)
+            try:
+                with open(env[1:], encoding="utf-8") as f:
+                    env = f.read()
+            except OSError:
+                env = ""
         for part in env.split(","):
             n, _, nm = part.partition(":")
             if n.strip().isdigit():
@@ -133,10 +139,15 @@ def kw_list():
     """the tiles for the live page (in /api/state → extra[0].kw); empty in the simulator mode (there: as before, 639zt / 549).
     Each: k (key = what /cam_thumb/<k> takes), ic, lb (English key, the three views) or name, ok, trio, big (address of the
     big picture), hint (English key, only when a view of the trio is missing). Never an address of a network camera."""
-    if CFG.get("sim_on"):
-        return []
+    return [] if CFG.get("sim_on") else kw_alle()
+
+
+def kw_alle():
+    """moveeye-20 (owner 02.01.2027): every camera, the same list also in the simulator mode (there: the pictures of the simulator for the
+    three views + the real cameras that are plugged in) - for Einstellungen › Kameras and for finding a picture"""
+    sim = bool(CFG.get("sim_on"))
     lst, t = KW["list"]
-    if time.time() - t < 1.5:
+    if time.time() - t < 1.5 and KW.get("list_sim") == sim:
         return lst
     out = [{"k": "head", "ic": "🎯", "lb": "Head view", "name": str(STATE.get("source_label") or source_label(str(CFG.get("source") or "auto"))),
             "ok": kw_head_ok(), "trio": True, "big": "/video_feed"}]
@@ -161,7 +172,7 @@ def kw_list():
         pv = KW["pv"].get(sp)
         out.append({"k": sp, "ic": kw_icon(sp), "name": str(nm)[:48], "ok": not kw_pv_bad(pv), "trio": False,
                     "big": "/cam_view/" + sp})
-    KW["list"] = (out, time.time())
+    KW["list"] = (out, time.time()); KW["list_sim"] = sim
     return out
 
 
@@ -173,7 +184,7 @@ def kw_pv_bad(pv):
 
 
 def kw_find(k):
-    return next((x for x in kw_list() if x["k"] == k), None)
+    return next((x for x in kw_alle() if x["k"] == k), None)
 
 
 # ---- pictures --------------------------------------------------------------------------------------------------------------------
@@ -188,9 +199,9 @@ class KwPreview:
 
     def busy(self):
         """MoveEye needs the source itself (or the main camera is connecting / the camera search runs): give way"""
-        if self.spec in kw_used() or SOURCES.get("scanning") or CFG.get("sim_on") or toolmode_on():
+        if self.spec in kw_used() or SOURCES.get("scanning") or toolmode_on():
             return True
-        return self.spec.split(":")[0] in ("usb", "pi") and not kw_head_ok()
+        return self.spec.split(":")[0] in ("usb", "pi") and not kw_head_ok() and not CFG.get("sim_on")      # (simulator mode: the main camera is no real one)
 
     def _open(self):
         kind, _, arg = self.spec.partition(":")
@@ -287,7 +298,7 @@ _ThermalCam_wanted_kw = ThermalCam.wanted
 
 def _kw_thermal_wanted(self):
     w = _ThermalCam_wanted_kw(self)
-    if not w and time.time() < KW["th_until"] and not CFG.get("sim_on"):
+    if not w and time.time() < KW["th_until"]:
         sp = str(CFG.get("thermal_source") or "")
         if sp and sp != STATE.get("source_id"):
             return sp                                     # a tile looks at the thermal picture: keep it open (no setting changes)
@@ -342,13 +353,14 @@ def kw_frame(k, it=None):
     return None, 0.0
 
 
-def kw_thumb(k):
-    """JPEG bytes of the tile picture (at most one new one per second and source, the same for every viewer) or None"""
+def kw_thumb(k, gross=False):
+    """JPEG bytes of the tile picture (at most one new one per second and source, the same for every viewer) or None.
+    gross: for the cards of Einstellungen › Kameras (KW_VIEW_W wide)"""
     it = kw_find(k)
     if not it or (it["trio"] and not it["ok"]):
         return None
     now = time.time()
-    c_ = KW["thumbs"].get(k)
+    kk = (k, bool(gross)); c_ = KW["thumbs"].get(kk)
     if c_ and now - c_[0] < KW_THUMB_EVERY:
         kw_frame(k, it)                                      # keep the lease
         return c_[1]
@@ -361,13 +373,13 @@ def kw_thumb(k):
     if f is None:
         return c_[1] if c_ else None
     try:
-        ok, buf = cv2.imencode(".jpg", kw_small(f, KW_THUMB_W), [cv2.IMWRITE_JPEG_QUALITY, KW_THUMB_Q])
+        ok, buf = cv2.imencode(".jpg", kw_small(f, KW_VIEW_W if gross else KW_THUMB_W), [cv2.IMWRITE_JPEG_QUALITY, 70 if gross else KW_THUMB_Q])
     except cv2.error:
         return None
     if not ok:
         return None
-    KW["thumbs"][k] = (time.time(), buf.tobytes())
-    return KW["thumbs"][k][1]
+    KW["thumbs"][kk] = (time.time(), buf.tobytes())
+    return KW["thumbs"][kk][1]
 
 
 def kw_routes(app):
@@ -377,7 +389,7 @@ def kw_routes(app):
     def cam_thumb(key):
         if not kw_find(key):
             return Response("unknown camera", 404, headers={"Cache-Control": "no-store"})
-        jpg = kw_thumb(key)
+        jpg = kw_thumb(key, request.args.get("gross") == "1")
         if not jpg:
             return Response("no picture yet", 503, headers={"Cache-Control": "no-store"})
         return Response(jpg, mimetype="image/jpeg", headers={"Cache-Control": "no-store"})
@@ -435,6 +447,7 @@ def cams_status(watch=None):                              # + 639zzi: the tiles 
 
 
 _HX_KW = {   # English (key): Deutsch, Français, Italiano, Rumantsch
+    "only to look at": ("nur zum Ansehen", "seulement pour regarder", "solo da guardare", "mo per guardar"),
     "Not connected": ("nicht angeschlossen", "non connectée", "non collegata", "betg colliada"),
     "In the big picture": ("Im grossen Bild", "Dans la grande image", "Nell’immagine grande", "En il grond maletg"),
     "Tap: show this camera big (only the view - detection and settings stay)": (
@@ -461,6 +474,59 @@ _HX_KW = {   # English (key): Deutsch, Français, Italiano, Rumantsch
         "Tscherner la camera termica sut Parameters → Identificaziun → Camera termica."),
 }
 hx_register(_HX_KW)
+
+
+def kw_karten(cams):
+    """moveeye-20: the cards of Einstellungen › Kameras that /api/cams does not have as a camera of its own (main + extra cameras):
+    wide angle and thermal picture always (grey «not connected» when missing), every other connected camera by itself. Only to look at."""
+    da = {str(c.get("id")) for c in cams}
+    wc = view3_wide_cam()
+    out = []
+    for it in kw_alle():
+        if it["k"] == "head" or it["k"] in da or (it["k"] == "wide" and wc is not None):
+            continue
+        out.append({k: it.get(k) for k in ("k", "ic", "lb", "name", "ok", "trio", "hint")})
+    return out
+
+
+KW_CAMS_JS = r"""
+<style>
+.kv-alle>#grid,.kv-alle>#grid2{display:contents}
+.tile.kv .vw{cursor:zoom-in}.tile.kv.big .vw{cursor:zoom-out}
+.tile.kv-weg .vw,.tile.kv-weg.big .vw{cursor:default;background:var(--field)}
+.tile.kv-weg .vw img{visibility:hidden}
+.tile.kv-weg .vw .ov{display:flex!important;flex-direction:column;gap:6px;color:var(--mut)}
+.tile.kv-weg .vw .ov small{font-size:12px;font-weight:400;line-height:1.35;max-width:34ch}
+.tile.kv-weg .th2 b{color:var(--mut)}
+</style>
+<script>
+(function () {
+  try { const D = /*KVDE*/{}; for (const k in D) if (!(k in I18N.de)) I18N.de[k] = D[k]; } catch (e) {}
+  const T = x => (typeof t === "function" ? t(x) : x);
+  const E = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; };
+  const g = document.getElementById("grid"); if (!g) return;
+  const g2 = E("div"), um = E("div", "camgrid kv-alle"); g2.id = "grid2"; g.before(um); um.append(g, g2);      // one grid for both
+  let sig = "";
+  function karte(c) {
+    const box = E("div", "tile kv" + (c.ok ? "" : " kv-weg")), vw = E("div", "vw"), img = E("img"), ov = E("div", "ov"); box.dataset.k = c.k; img.alt = "";
+    if (c.ok) { ov.textContent = T("no picture yet");
+      keepStream(img, {snap: "/cam_thumb/" + encodeURI(c.k) + "?gross=1", every: 1000, onlost: on => { ov.hidden = !on; }});
+      vw.onclick = () => box.classList.toggle("big"); }
+    else ov.append(E("span", "", T(c.trio ? "Not connected" : "No picture right now")), ...(c.hint ? [E("small", "", T(c.hint))] : []));
+    const hd = E("div", "th2"), lb = c.lb ? T(c.lb) : "";
+    hd.append(E("span", "dot" + (c.ok ? " on" : ""), "●"), E("b", "", c.ic + " " + [lb, String(c.name || "").replace(/^(USB camera|Pi camera)(?=[: ]|$)/, m => T(m))].filter(Boolean).join(" · ")), E("span", "mut", c.ok ? T("only to look at") : ""));
+    vw.append(img, ov); box.append(vw, hd); return box;
+  }
+  window.kvPaint = j => {                              // from poll() of the page (520)
+    const L = (j && j.view) || [], s = JSON.stringify([L, LANG]); if (s === sig) return; sig = s;
+    const alt = {}; [...g2.children].forEach(x => { alt[x._s] = x; });
+    g2.textContent = ""; L.forEach(c => { const k = JSON.stringify([c, LANG]), x = alt[k] || karte(c); x._s = k; g2.appendChild(x); });      // a card that did not change keeps its picture
+  };
+})();
+</script>
+"""
+CAMS_PAGE = CAMS_PAGE.replace("</body>", KW_CAMS_JS.replace("/*KVDE*/{}", json.dumps({k: DE.get(k, k) for k in (*_HX_KW, "Wide view", "Thermal view", "USB camera", "Pi camera")}, ensure_ascii=False), 1)
+                              + "</body>", 1)
 
 KAMWAHL_JS = r"""
 <style id="kw-css">
@@ -652,11 +718,11 @@ WEB_PAGE = WEB_PAGE.replace("</body>", KAMWAHL_JS.replace("/*KWDE*/{}", json.dum
                             + "</body>", 1)
 
 _HELP_KW = {
-    "de": '<li><b>Alle Kameras als kleine Bilder</b> (am echten Gerät): unten links im Live-Bild je ein kleines Bild für Kopf, Weitwinkel, Wärmebild, USB-, Pi- und Netzwerk-Kameras. Antippen = diese Kamera gross – nur die Anzeige, die Erkennung und die Einstellungen bleiben. Fehlt Kopf, Weitwinkel oder Wärmebild: graue Kachel «nicht angeschlossen» (antippen = wo einrichten). Mehr Kameras als Platz: «⋯ Kameras».</li>',
-    "en": '<li><b>Every camera as a small picture</b> (on the real device): bottom left in the live picture one small picture each for head, wide angle, thermal, USB, Pi and network cameras. Tap = this camera big – only the view, detection and settings stay. Head, wide angle or thermal missing: grey tile «not connected» (tap = where to set it up). More cameras than room: «⋯ Cameras».</li>',
-    "fr": '<li><b>Toutes les caméras en petites images</b> (sur l’appareil réel) : en bas à gauche de l’image en direct, une petite image pour la tête, le grand angle, l’image thermique, les caméras USB, Pi et réseau. Toucher = cette caméra en grand – seulement l’affichage, la détection et les réglages restent. Tête, grand angle ou thermique manquant : vignette grise « non connectée » (toucher = où la configurer). Plus de caméras que de place : « ⋯ Caméras ».</li>',
-    "it": '<li><b>Tutte le telecamere come immagini piccole</b> (sul dispositivo reale): in basso a sinistra nell’immagine live una piccola immagine per testa, grandangolo, immagine termica, telecamere USB, Pi e di rete. Tocca = questa telecamera grande – solo la vista, rilevamento e impostazioni restano. Testa, grandangolo o termica mancante: riquadro grigio «non collegata» (tocca = dove configurarla). Più telecamere che spazio: «⋯ Telecamere».</li>',
-    "rm": '<li><b>Tut las cameras sco pitschens maletgs</b> (sin l’apparat real): sut a sanestra en il maletg live in pitschen maletg per chau, grond angul, maletg termic, cameras USB, Pi e da rait. Tutgar = questa camera grond – mo la vista, la detecziun ed ils parameters restan. Chau, grond angul u maletg termic manca: plattina grischa «betg colliada» (tutgar = nua configurar). Dapli cameras che plaz: «⋯ Cameras».</li>',
+    "de": '<li><b>Alle Kameras als kleine Bilder</b> (am echten Gerät): unten links im Live-Bild je ein kleines Bild für Kopf, Weitwinkel, Wärmebild, USB-, Pi- und Netzwerk-Kameras. Antippen = diese Kamera gross – nur die Anzeige, die Erkennung und die Einstellungen bleiben. Fehlt Kopf, Weitwinkel oder Wärmebild: graue Kachel «nicht angeschlossen» (antippen = wo einrichten). Mehr Kameras als Platz: «⋯ Kameras». Unter Einstellungen › Kameras stehen sie alle als Karten, nur zum Ansehen, auch im Simulator-Betrieb.</li>',
+    "en": '<li><b>Every camera as a small picture</b> (on the real device): bottom left in the live picture one small picture each for head, wide angle, thermal, USB, Pi and network cameras. Tap = this camera big – only the view, detection and settings stay. Head, wide angle or thermal missing: grey tile «not connected» (tap = where to set it up). More cameras than room: «⋯ Cameras». Settings › Cameras shows them all as cards, only to look at, in simulator operation too.</li>',
+    "fr": '<li><b>Toutes les caméras en petites images</b> (sur l’appareil réel) : en bas à gauche de l’image en direct, une petite image pour la tête, le grand angle, l’image thermique, les caméras USB, Pi et réseau. Toucher = cette caméra en grand – seulement l’affichage, la détection et les réglages restent. Tête, grand angle ou thermique manquant : vignette grise « non connectée » (toucher = où la configurer). Plus de caméras que de place : « ⋯ Caméras ». Sous Réglages › Caméras, elles sont toutes là en cartes, seulement pour regarder, aussi avec le simulateur.</li>',
+    "it": '<li><b>Tutte le telecamere come immagini piccole</b> (sul dispositivo reale): in basso a sinistra nell’immagine live una piccola immagine per testa, grandangolo, immagine termica, telecamere USB, Pi e di rete. Tocca = questa telecamera grande – solo la vista, rilevamento e impostazioni restano. Testa, grandangolo o termica mancante: riquadro grigio «non collegata» (tocca = dove configurarla). Più telecamere che spazio: «⋯ Telecamere». In Impostazioni › Telecamere ci sono tutte come schede, solo da guardare, anche con il simulatore.</li>',
+    "rm": '<li><b>Tut las cameras sco pitschens maletgs</b> (sin l’apparat real): sut a sanestra en il maletg live in pitschen maletg per chau, grond angul, maletg termic, cameras USB, Pi e da rait. Tutgar = questa camera grond – mo la vista, la detecziun ed ils parameters restan. Chau, grond angul u maletg termic manca: plattina grischa «betg colliada» (tutgar = nua configurar). Dapli cameras che plaz: «⋯ Cameras». Sut Parameters › Cameras èn ellas tuttas sco cartas, mo per guardar, er cun il simulatur.</li>',
 }
 
 
@@ -722,6 +788,10 @@ def kamwahl_selftest():
         assert kw_pv("usb:7") is not pv, "and the source is tried again"
         CFG["sim_on"] = True; KW["list"] = ([], 0.0)
         assert kw_list() == [], "simulator: as before"
+        V = kw_karten([{"id": "sim:0"}]); assert "usb:7" in [x["k"] for x in V], "moveeye-20: real cameras also in the simulator mode"
+        CFG["sim_on"] = False; CFG["thermal_source"] = ""; KW["list"] = ([], 0.0); V = kw_karten([{"id": "pi:0"}])
+        assert [(x["k"], x["ok"]) for x in V][:2] == [("wide", False), ("thermal", False)] and "url:0123abcd" in [x["k"] for x in V], V
+        assert "rtsp" not in json.dumps(V) and "geheim" not in json.dumps(V) and "kvPaint" in CAMS_PAGE and "/*KVDE*/" not in CAMS_PAGE
         assert "kw" in cams_status()[0]
     finally:
         CFG.update(keep[0]); KW.clear(); KW.update(keep[1]); STATE["source_status"] = keep_st

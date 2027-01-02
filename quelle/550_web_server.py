@@ -2742,7 +2742,8 @@ class WebStream:
         # ---- more cameras ----
         @app.route("/api/cams")
         def api_cams():
-            return reply({"cams": cams_status(), "sources": source_info()})
+            cs = cams_status()
+            return reply({"cams": cs, "view": kw_karten(cs), "sources": source_info()})
 
         @app.route("/api/cams", methods=["POST"])
         def api_cams_post():

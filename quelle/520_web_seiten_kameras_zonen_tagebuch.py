@@ -107,6 +107,8 @@ function tile(c) {
     mo.hidden = !c2.motion; rc.hidden = !c2.recording;
     st.textContent = tStatus(c2.status) === t("connected") ? (c2.res || "") + (c2.fps ? " · " + c2.fps + " fps" : "") : tStatus(c2.status);
     ov.hidden = c2.status === "connected" && img.naturalWidth > 0 && !(img.mwKeep && img.mwKeep.lost);
+    const weg = c2.n === 0 && c2.status.startsWith("failed"); box.classList.toggle("kv-weg", weg);      // moveeye-20: the main camera stays, grey
+    if (c2.n === 0) ov.textContent = t(weg ? "Not connected" : "no picture yet");
   };
   return box;
 }
@@ -116,7 +118,8 @@ async function poll() {
   const g = $("#grid");
   if (sig !== SIG) { SIG = sig; g.textContent = ""; j.cams.forEach(c => g.appendChild(tile(c))); }
   [...g.children].forEach((b, i) => j.cams[i] && b._u(j.cams[i]));
-  $("#b-n").textContent = j.cams.length + " " + t("cameras");
+  $("#b-n").textContent = j.cams.length + (j.view || []).filter(x => x.ok).length + " " + t("cameras");
+  if (window.kvPaint) kvPaint(j);                      // moveeye-20: every other camera, only to look at (639zzi)
   SRC = j.sources; fillPick(j);
 }
 function fillPick(j) {
