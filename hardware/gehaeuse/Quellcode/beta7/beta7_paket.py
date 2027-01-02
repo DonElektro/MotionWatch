@@ -1,4 +1,7 @@
-"""MoveEye Gehäuse v7 BETA-3 – Druckpaket. Beta-3 (Freigabe Besitzer 29.12.2026 23:58): Weitwinkel-Kamera 12° nach unten, Tablar K2
+"""MoveEye Gehäuse v7 BETA-4 – Druckpaket. Beta-4 (gehaeuse-6, 02.01.2027): 01 mit Loch für die Ladebuchse, Halter der Lade-LED und Mulde der
+Folientastatur, Einlass rechts 15 mm tiefer, 43 neu (Haube über der Ladebuchse), 20 und 21 entfallen (SSD-Karte mit zwei Lüftern).
+
+Beta-3 (Freigabe Besitzer 29.12.2026 23:58): Weitwinkel-Kamera 12° nach unten, Tablar K2
 weiter hinten, Bandhaken 42 und U-Teil 45 stärker, Deckelfuge 0,3, Loch Ø 10 im Tablar K3, Rippen unter den Lüftungshauben, Kammklemme
 10 / 11 und Dichtung 13 mit engeren Ecken, Innenhalter 16 mit breiteren Lippen, Rippe der Transporthaube 34 1 mm kürzer; 08 (Form wie v6)
 und 43 anders gedreht, 07 und 42 mit Stützen, Schraubenliste vollständig. NICHT gedruckt, NICHT erprobt.
@@ -14,7 +17,7 @@ freigegebene Endfassung 15.12.2026 08:41, real-gehaeuse-beta 2430ae0 – hier ni
                   34 Transporthaube Beta (ohne Laschen, vorne 1,5 mm kürzer), 43 Regenhaube klein (Platzhalter),
                   42 Regenhaube (Gummiband in den Bandhaken), 45 U-Teil vorne (4 Kunststoffschrauben 3 × 10 an 42)
   Beta-3 dazu     10, 11, 13 (engere Ecken), 08 (Form wie v6, auf der Rückseite liegend)
-  wie v6          03, 04, 05, 12, 14, 17–21, 35, 36, 37 (Bytes aus dem v6-Beta-ZIP, nur umbenannt)
+  wie v6          03, 04, 05, 12, 14, 17–19, 35, 36, 37 (Bytes aus dem v6-Beta-ZIP, nur umbenannt)
   aus Spezialteile 44 Taster-Stopfen (Dokumente/Nachruesten/Taster_Stopfen.stl)
   entfallen       38–41 Klebehalter (fest im Unterteil), Taster-Führung, Kopf / Seitendeckel SG90 provisorisch, Dreh-Adapter
 
@@ -48,13 +51,13 @@ PREFIX = "MoveEye_v7-Beta_"
 DATEN = os.path.join(REPO, "simulator3d", "inhalte", "gehaeuse", "v7_beta.json")
 V6ZIP = os.path.join(REPO, "hardware", "gehaeuse_v6_beta", "MoveEye_Gehaeuse_v6_Beta.zip")
 TASTER_STOPFEN = os.path.join(REPO, "hardware", "gehaeuse", "Dokumente", "Nachruesten", "Taster_Stopfen.stl")
-DATUM = (2026, 12, 29, 0, 0, 0)
-BETA = "Beta-3"
+DATUM = (2027, 1, 2, 0, 0, 0)
+BETA = "Beta-4"
 BETT_EINE_DUESE = (256.0, 256.0)                     # Bambu X2D mit einer Düse (für Teile, die nur so passen)
 
 BETA_NEU = ["01", "02", "06", "07", "08", "10", "11", "13", "15", "16", "34", "43", "45"]     # aus beta7_teile.TEILE (Funktion + Drucklage dort)
 HAUBE_NR = "42"                                                         # Regenhaube: beta7_haube.teil_regenhaube, Drucklage DRUCK_DREHUNG
-V6_GLEICH = ["03", "04", "05", "12", "14", "17", "18", "19", "20", "21", "35", "36", "37"]
+V6_GLEICH = ["03", "04", "05", "12", "14", "17", "18", "19", "35", "36", "37"]
 
 
 def stl_bytes(v, f, name):
@@ -202,22 +205,29 @@ def bilder(ziel):
     H34 = vf(btr.teil_transporthaube())
     ges = [(T[0], T[1], GRAU), (L[0], L[1], HELL), (P_[0], P_[1], HELL), (K_[0], K_[1], ORANGE), (B_[0], B_[1], GRAU)]
     bb = ([-80, -52, -3], [172, 184, 215])
-    bv.bilder_reihe(ziel, "v7_Beta3_1_Gesamtansicht.png", "Gehäuse v7 Beta-3 – Gesamtansicht (ohne Regenhaube)",
+    bv.bilder_reihe(ziel, "v7_Beta4_1_Gesamtansicht.png", "Gehäuse v7 Beta-4 – Gesamtansicht (ohne Regenhaube)",
                     [(ges, -150, 22, "vorne links", bb), (ges, -30, 22, "vorne rechts", bb), (ges, 60, 25, "hinten rechts", bb)],
-                    "Neu: Z-Labyrinth links (Auslass) und rechts (Einlass, gleiche Stelle wie v6), Tropfleiste über der Stirnwand, "
+                    "Neu: Z-Labyrinth links (Auslass) und rechts (Einlass, seit Beta-4 15 mm tiefer), Tropfleiste über der Stirnwand, "
                     "Tropfnase über dem Taster (Rückwand), Kopf SG90 / Deckel FT90M. Regenhaube 42 + U-Teil 45: Bilder «Haube_…» "
                     "(keine Befestigung am Unterteil, nur Gummiband).")
-    bv.bilder_reihe(ziel, "v7_Beta3_2_Transporthaube_34.png", "Teil 34 Beta Transporthaube (ohne Laschen) aufgesetzt",
+    bv.bilder_reihe(ziel, "v7_Beta4_2_Transporthaube_34.png", "Teil 34 Beta Transporthaube (ohne Laschen) aufgesetzt",
                     [(ges + [(H34[0], H34[1], bv.HAUBE)], -150, 22, "vorne links", bb), (ges + [(H34[0], H34[1], bv.HAUBE)], 30, 22, "hinten rechts", bb)],
                     "Wie v6 34 ohne Laschen; Rand nur vorne 1,5 mm kürzer (steht nicht auf der Tropfleiste). Vorderer TPU-Streifen beim "
                     "Einkleben 1,5 mm schmaler zuschneiden (5,7 statt 7,2 mm). Gummiband rechts nur ca. 2 mm auf der Lüftungshaube – beim Test beobachten.")
-    bv.bilder_reihe(ziel, "v7_Beta3_3_Unterteil_01.png", "Teil 01 Unterteil (Beta-3)",
+    bv.bilder_reihe(ziel, "v7_Beta4_3_Unterteil_01.png", "Teil 01 Unterteil (Beta-4)",
                     [([(T[0], T[1], GRAU)], -140, 25, "vorne links: Tropfleiste, Auslass links"),
                      ([(T[0], T[1], GRAU)], 40, 25, "hinten rechts: Einlass, Taster"),
                      ([(T[0], T[1], GRAU)], -60, 62, "innen: K1–K4, Rippen, Deckel-Dome")],
                     "K1 Mikrofon-Rahmen, K2 Konsole USB-Soundkarte (Tablar, Beta-3 rund 9 mm weiter hinten, 2 Kabelbinder), K3 Tablar PCA9685 (Loch Ø 10 über der Schraube des Innenhalters), K4 Bock PAM8403 fest; "
                     "Dome der Deckel-Einsätze mit 45°-Keil; DS18B20-Tasche kürzer (x 8–35); Taster-Rohr an der Rückwand (24 mm, Höhe 33 = Annahme); "
                     "Abtropflöcher Ø 4 mit Gaze-Falz.")
+    R43 = vf(bt.haube43_am_geraet())
+    hinten = ([100, -12, -1], [186, 143, 95])
+    bv.bilder_reihe(ziel, "v7_Beta4_8_Rueckwand.png", "Beta-4: Rückwand mit Ladebuchse, Lade-LED und Folientastatur",
+                    [([(T[0], T[1], GRAU)], 0, 8, "ohne Haube 43", hinten), ([(T[0], T[1], GRAU), (R43[0], R43[1], bv.HAUBE)], 25, 20, "mit Haube 43", hinten),
+                     ([(T[0], T[1], GRAU)], -150, 60, "innen: Halter der Lade-LED, Taster-Rohr", hinten)],
+                    "Loch Ø 12 für die Ladebuchse, 2 Löcher Ø 2,5 für Haube 43, Öffnung Ø 5,2 für die RGB-Lade-LED, Mulde 71 × 21 × 1 mm und Schlitz 15 × 4 mm "
+                    "für die Folientastatur. Masse der Zukaufteile angenommen: vor dem Druck nachmessen.")
     # Lüftung, Deckel, Kopf, Innenhalter, Kleinteile: die Funktionen von beta7_vorschau.main ohne Haube 42 (Bilder 05–09)
     import numpy as np_
     fig, axs = plt.subplots(1, 3, figsize=(15, 5.6))
@@ -233,26 +243,26 @@ def bilder(ziel):
             ax.set_xlim(*ylim); ax.set_ylim(30, 90)
         ax.set_aspect("equal"); ax.set_title(titel_); ax.grid(alpha=0.3)
     fig.suptitle("Z-Labyrinth: Luft aussen nach unten offen, innen hoch; Gaze innen eingeklebt – Schnitte durch das Unterteil", fontsize=12)
-    bv.speichern(fig, ziel, "v7_Beta3_4_Lueftung_Schnitte.png")
+    bv.speichern(fig, ziel, "v7_Beta4_4_Lueftung_Schnitte.png")
     cut_bb = ([0, 30, 85], [80, 102, 102])
-    bv.bilder_reihe(ziel, "v7_Beta3_5_Deckel_02_FT90M.png", "Teil 02 Deckel: Sitz FT90M (Laschen 2,5 mm höher – Dreh-Adapter entfällt)",
+    bv.bilder_reihe(ziel, "v7_Beta4_5_Deckel_02_FT90M.png", "Teil 02 Deckel: Sitz FT90M (Laschen 2,5 mm höher – Dreh-Adapter entfällt)",
                     [([(L[0], L[1], HELL)], -120, 35, "oben: Sockel", cut_bb), ([(L[0], L[1], HELL)], -120, -40, "unten: Tasche für die Laschen", cut_bb)],
                     "FeeTech FT90M (Masse des Besitzers 13.12.2026).")
     K, S = vf(bt.teil_kopf()), vf(bt.teil_seitendeckel())
-    bv.bilder_reihe(ziel, "v7_Beta3_6_Kopf_06_Seitendeckel_07_SG90.png", "Teile 06 Kopf + 07 Seitendeckel für SG90",
+    bv.bilder_reihe(ziel, "v7_Beta4_6_Kopf_06_Seitendeckel_07_SG90.png", "Teile 06 Kopf + 07 Seitendeckel für SG90",
                     [([(K[0], K[1], ORANGE)], -40, 20, "Kopf 06 SG90"), ([(S[0], S[1], ORANGE)], 60, 20, "Seitendeckel 07 SG90 (mit Stützen drucken)")],
                     "Wie die Spezialteile 6.3.6 (provisorisch), jetzt fest in der Beta. Seitendeckel 07 druckt mit Stützen (liegt nur auf rund 50 mm² auf).")
     inn = bt.teil_innenhalter()
     I_ = vf(inn)
-    pp_ = vf(bt.v6_manifold("i_pi_ports")); x12 = vf(bt.v6_manifold("i_x1206"))
-    bv.bilder_reihe(ziel, "v7_Beta3_7_Innenhalter_16.png", "Teil 16 Innenhalter X1206: Aussparungen RJ45 (Pi) und USB-A (X1206)",
-                    [([(I_[0], I_[1], bv.WEISS), (pp_[0], pp_[1], bv.BLAU), (x12[0], x12[1], (0.2, 0.45, 0.25))], -130, 35, "Beta-3",
+    pp_ = vf(bt.v6_manifold("i_pi_ports").translate([0, 0, bt.PI_Z - 49.0])); x12 = vf(bt.v6_manifold("i_x1206"))
+    bv.bilder_reihe(ziel, "v7_Beta4_7_Innenhalter_16.png", "Teil 16 Innenhalter X1206: Aussparungen RJ45 (Pi) und USB-A (X1206)",
+                    [([(I_[0], I_[1], bv.WEISS), (pp_[0], pp_[1], bv.BLAU), (x12[0], x12[1], (0.2, 0.45, 0.25))], -130, 35, "Beta-4",
                       ([30, 0, 0], [140, 135, 70]))], "Rahmen 16 wie gebaut (Besitzer 14.12. 20:59: «Es reicht»); Beta-3: breitere Ecklippen, Schrauben M3 × 8.")
     # Regenhaube 42 + U-Teil 45 + Gummiband: die Bilder von beta7_vorschau.haube_bilder (ohne Vergleich mit Skizzen / Fotos)
     with tempfile.TemporaryDirectory() as tmp:
         for n, pf in sorted(bv.haube_bilder(tmp).items()):
             if n.startswith(("Haube_", "U_Teil_")) and n.endswith(".png"):
-                shutil.copyfile(pf, os.path.join(ziel, "v7_Beta3_" + n))
+                shutil.copyfile(pf, os.path.join(ziel, "v7_Beta4_" + n))
     print("  Bilder fertig", flush=True)
 
 

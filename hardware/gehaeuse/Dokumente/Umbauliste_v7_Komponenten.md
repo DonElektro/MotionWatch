@@ -34,3 +34,8 @@ Befunde zu Beta-2; was davon in Beta-3 umgesetzt ist, steht am Schluss. «Angeno
 - Weitwinkel-Kamera überall M2 × 4: Platine 1 mm, 3 mm im Dom, die Spitze bleibt 1,4 mm vor der Aussenfläche. Mit M2 × 6 stiessen die zwei
   oberen Schrauben durch die Stirnwand (Wand 2,5 mm). `bau.json` nennt weiter M2 × 6 und gilt für v6.
 - **Weiter offen:** Halter für MOSFET, Sicherung und geplante Teile, Öffnung für die Lade-LED, Tasche des Temperaturfühlers, Madenschraube des IR-Moduls.
+
+## Umgesetzt in Beta-4 (Nr. gehaeuse-6, 02.01.2027)
+- Öffnung und Halter für die RGB-Lade-LED, Loch Ø 12 für die Ladebuchse mit Haube 43, Mulde und Schlitz für die Folientastatur. Weitere Taster bohrt der Besitzer selbst.
+- Pi 7 mm tiefer, 29 mm Platz darüber für eine SSD-Karte mit zwei Lüftern (angenommen). Lüfterhalter 20 und Luftkanal 21 entfallen in v7.
+- **Weiter offen:** Halter für MOSFET, Sicherung und geplante Teile, Tasche des Temperaturfühlers, Madenschraube des IR-Moduls.

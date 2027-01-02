@@ -16,7 +16,7 @@
 > Alles darunter (ab «Gehäuse v5.1») beschreibt das **ältere Gehäuse 5.x** (v5.1 / v5.2 / v5.3, Stand 5.4.1): die Dateien bleiben
 > im Repository (Quelle, Druckdateien, `bau.json` als Grundliste der Elektronik), werden aber nicht mehr angeboten.
 
-## Gehäuse v7 Beta-3 (29.12.2026) – BETA, ungetestet, noch nicht gedruckt
+## Gehäuse v7 Beta-4 (02.01.2027) – BETA, ungetestet, noch nicht gedruckt
 
 > **v6 bleibt der Standard und Byte für Byte gleich.** v7 Beta ist eine eigene Linie daneben (Besitzer 14.12.2026 19:16: «… landet als
 > Beta Version d.h. das jetzige Modell bleibt nach wie vor auf der Homepage»). Beta-1 (geh7-beta-1, 14.12.2026) war ohne Regenhaube 42.
@@ -24,6 +24,17 @@
 > Endfassung 08:41): Gummiband 10 mm in zwei Bandhaken mit Mulde, 4 Kunststoffschrauben 3 × 10 nur zwischen U-Teil und Haube –
 > weiterhin **ohne Dome / Schrauben am Unterteil** (Besitzer 14.12.2026 22:21: nie freigegeben).
 > **Beta-3** (Freigabe Besitzer 29.12.2026 23:58): Verbesserungen aus der Untersuchung von Beta-2, alles gerechnet, nichts gedruckt (Liste unten).
+
+**Änderungen in Beta-4** (freigegeben, Nr. gehaeuse-6; v6, Kopf, Regenhaube 42 und Aussenmasse bleiben)
+
+- **Ladebuchse:** Loch Ø 12 hinten links (y 18 / z 49, ab linker Wand innen und Boden aussen) für den Hohlstecker 5,5 / 2,1, darüber die kleine **Regenhaube 43** in neuer Form: 27 × 38 × 22 mm,
+  oben mit 2 × M3 in Kernlöcher Ø 2,5 geschraubt, Ausschnitt für den geraden Stecker. Die alte Form mit seitlichem Flansch ragte hier über die Gehäusekante und lag auf der Lade-LED.
+- **Lade-LED:** Öffnung Ø 5,2 (y 42 / z 49) mit Halter innen, Fase aussen für klares Silikon und Tropfnase darüber.
+- **SSD-Karte mit zwei Lüftern** (noch nicht gekauft, alle Masse **angenommen**): Der Pi sitzt 7 mm tiefer (Abstandhalter 11 statt 18 mm), über ihm sind 29 mm bis zum Dreh-Servo frei (verlangt 28).
+  Beide Kamera-Flachkabel laufen zwischen Pi und Karte, das der Kopfkamera nach hinten und hoch zur Klemme (im Gehäuse rund 120 mm wie bisher).
+- **Lüftung:** Lüfterhalter 20 und Luftkanal 21 entfallen in v7 (v6 behält sie). Einlass rechts 15 mm tiefer, seine Haube ist 2,3 mm flacher, damit der Halter 18 (seitlich) daneben Platz hat. Auslass links unverändert.
+- **Folientastatur 1 × 4** hinten unten: Mulde 71 × 21 × 1 mm (y 10 … 80, z 8,5 … 28,5), Schlitz 15 × 4 mm hinter ihrer oberen Kante, Verlängerung mit 5 Adern zu GPIO 25 / 20 / 21 / 19 und GND.
+- **Erst nach dem Nachmessen drucken:** SSD-Karte, Ladebuchse, Folientastatur und Lade-LED sind im Modell angenommen. Ob die Lüfter nach Temperatur laufen, klärt sich mit der Karte.
 
 **Änderungen in Beta-3**
 
@@ -46,11 +57,11 @@
 | Werkstatt | MoveEye (ab 4.91.0, Beta-2 ab 4.95.0) und Simulator (ab 3.102.0, Beta-2 ab 3.104.0): Bauen → oben «v7 Beta (ungetestet)» – alle Knöpfe wie v6, dazu «Regenhaube» (42, 45, Gummiband; höchstens eine Haube aufs Mal), «Platte zusammenstellen» mit den v7-Teilen |
 | Werkzeug | `python3 werkzeuge/gehaeuse_v7_beta.py --modell / --paket / --pin / --daten / --pruefen` |
 
-- **Neu gegenüber v6:** Lüftung seitlich als Z-Labyrinth mit Edelstahl-Gaze und 2 Abtropflöchern (Einlass an derselben Stelle, 20 / 21
-  bleiben), Tropfleiste Stirnwand, Tropfnase über dem Taster, Taster PSW fest an der Rückwand (Rohr, 24 mm, Höhe 33 mm = 30 gemessen +
+- **Neu gegenüber v6:** Lüftung seitlich als Z-Labyrinth mit Edelstahl-Gaze und 2 Abtropflöchern (Einlass seit Beta-4 15 mm tiefer, 20 / 21
+  entfallen), Tropfleiste Stirnwand, Tropfnase über dem Taster, Taster PSW fest an der Rückwand (Rohr, 24 mm, Höhe 33 mm = 30 gemessen +
   3 Moosgummi, Annahme), K1–K4 + Dome der Deckel-Einsätze fest im Unterteil (38–41 entfallen), Innenhalter 16 mit RJ45 / USB-A frei, Käfig 15 kürzer, Kopf 06
   + Seitendeckel 07 für SG90, Deckel 02 für FT90M (Dreh-Adapter entfällt), Transporthaube 34 Beta ohne Laschen (vorne 1,5 mm kürzer;
-  vorderen TPU-Streifen 1,5 mm schmaler zuschneiden), Regenhaube klein 43 (Platzhalter), Taster-Stopfen 44; Beta-2: Regenhaube 42 +
+  vorderen TPU-Streifen 1,5 mm schmaler zuschneiden), Regenhaube klein 43 (seit Beta-4 über der Ladebuchse), Taster-Stopfen 44; Beta-2: Regenhaube 42 +
   U-Teil 45 (Montage-Schritte 23 / 24).
 - **Spezialteile (provisorisch)** bleiben, bis v7 der Standard ist (Fragebogen 21:44).
 - **Nachmessen:** `Nachmessen_v7_Beta.md` im ZIP (Taster-Höhe, Moosgummi, Rastmasse, PETG-Brücken, Halt der Gaze, X1206, Gummiband rechts,

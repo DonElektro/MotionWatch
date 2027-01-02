@@ -720,16 +720,17 @@ def teil_kaefig():
 
 def teil_regenhaube_klein():
     """Haube 43 über der Ladebuchse (Beta-4; bis Beta-3 ein Platzhalter mit seitlichem Flansch): 27 breit, 30 hoch, 22 tief, unten offen,
-    Tropfkante vorne, oben eine Lasche mit 2 Löchern Ø 3,4 (2 × M3 selbstschneidend in die Kernlöcher Ø 2,5 der Rückwand).
+    Ausschnitt 14 mm für den geraden Stecker, Tropfkante, oben eine Lasche mit 2 Löchern Ø 3,4 (2 × M3 selbstschneidend in die Kernlöcher Ø 2,5 der Rückwand).
     Seitlich kein Flansch: links wäre er über die Gehäusekante hinaus, rechts sitzt die Lade-LED.
     Koordinaten: Wand bei x 0, Haube nach -x, y 0 = Mitte der Buchse, z 0 = Unterkante."""
     w, h, tief, t = H43["w"], H43["h"], H43["tief"], H43["t"]
-    vorn = h - tief * 0.6
+    vorn = h - 5.0                                             # Dach fällt 13° nach hinten ab, innen bleiben 23 mm über der Unterkante
     aussen = hull(B(-0.01, 0.0, -w / 2, w / 2, 0, h), B(-tief, -tief + 0.01, -w / 2, w / 2, 0, vorn))
     innen = hull(B(-0.02, 1.0, -w / 2 + t, w / 2 - t, -1, h - t), B(-tief + t, -tief + t + 0.01, -w / 2 + t, w / 2 - t, -1, vorn - t))
     lasche = B(-3.0, 0.0, -w / 2, w / 2, h - t - 1.0, h + H43["lasche"])
     nase = B(-tief, -tief + t, -w / 2, w / 2, -2.0, 0.01)                  # Tropfkante vorne
     cut = [CX(s_ * H43["loch_y"], h + H43["lasche"] / 2, -4, 1, 3.4, 24) for s_ in (-1, 1)]
+    cut.append(B(-tief - 1, -tief + t + 1, -7.0, 7.0, -3.0, H43["mitte"] + 6.0))    # Ausschnitt: gerader Stecker bis Ø 12 samt Kabel geht durch
     return D(U(D(aussen, innen), lasche, nase), *cut)
 
 
@@ -770,7 +771,7 @@ TEILE = {
            "nein", "wie v6 34 ohne Laschen (Besitzer 14.12. 20:48); Dach unten; Stopfen 35 / TPU 36 aus v6"),
     "42": ("Regenhaube", None, [0, 178, 0], 1, "PETG", "JA (unter den Fingern der Bandhaken und unter der Verstärkung)",
            "Dachfläche unten aufs Bett (umgedreht, 2° gekippt = beta7_haube.DRUCK_DREHUNG)"),
-    "43": ("Regenhaube_klein", teil_regenhaube_klein, [0, 90, 0], 1, "PETG / ASA", "nein", "Rückseite (Wandseite) unten; vorne Brücke 23 mm"),
+    "43": ("Regenhaube_klein", teil_regenhaube_klein, [0, 90, 0], 1, "PETG / ASA", "nein", "Rückseite (Wandseite) unten; oben Brücke 23 mm"),
     "45": ("Regenhaube_U_Teil_vorne", lambda: __import__("beta7_haube").teil_u_vorne(), [0, -90, 0], 1, "PETG", "nein",
            "auf der Stirnfläche liegend; mit 4 Kunststoffschrauben 3 × 10 an Haube 42 (Besitzer 14.12. 23:26)"),
 }

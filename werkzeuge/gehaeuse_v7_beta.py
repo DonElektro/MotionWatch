@@ -57,7 +57,9 @@ BETA_TEILE = {
     "innen": ("16", "teil_innenhalter", "unterteil", 1.2),
     "haube": ("34", "transport", "unterteil", 0.0),
 }
-WEG = ("kleb_mic", "kleb_usb", "kleb_pca", "kleb_pam")    # Klebehalter K1–K4: fest im Unterteil (Teil 01)
+WEG = ("kleb_mic", "kleb_usb", "kleb_pca", "kleb_pam",   # Klebehalter K1–K4: fest im Unterteil (Teil 01)
+       "cooler", "fanholder", "duct")                     # Beta-4: Lüfter 30 × 30, Halter 20, Luftkanal 21 -> SSD-Karte mit zwei Lüftern (beta7_komp_a)
+PI_TIEFER_MM = 7.0                                        # Beta-4: so viel sitzt der Pi tiefer als in v6 (beta7_teile.PI_Z), für Teile aus dem v6-Modell
 # Beta-2 (Besitzer 15.12.2026 08:45 / 09:16): Teile, die das v6-Modell nicht hat -> (Nummer, Funktion in beta7_haube, Farbe, Explosion
 # (Godot, m), Zellgrösse). Eigener Knopf «Regenhaube» (UMSCHALT, MoveEye 639wd TG6 «regen», Sim werkstatt_v6.gd TG «regen»), höchstens
 # eine Haube aufs Mal; Farbe anders als die Transporthaube 34 (#5b7fa6), damit man sie unterscheidet.
@@ -65,6 +67,7 @@ NEU_TEILE = {
     "regenhaube": ("42", "teil_regenhaube", "#3f8f8a", [0.0, 0.2, 0.0], 1.2),
     "u_teil": ("45", "teil_u_vorne", "#4fa860", [0.0, 0.2, 0.0], 1.2),
     "gummiband": ("", "band", "#2a2a2a", [0.0, 0.0, 0.0], 0.0),
+    "haube_klein": ("43", "haube43", "#3f8f8a", [0.0, 0.03, 0.06], 0.0),   # Beta-4: über der Ladebuchse, kein Umschalter
 }
 UMSCHALT_REGEN = ("regenhaube", "u_teil", "gummiband")
 # Alle Komponenten (Besitzer 29.12.2026): Bauteile, Anschlüsse, Kleinteile und Kabel aus beta7_komp_a.py / beta7_komp_b.py. Web und Sim
@@ -196,6 +199,10 @@ def baue_modell():
             v, n, f = gb.normalen(g, ff)
             m.update(dreiecke=int(len(f)), mitte=[round(float(x), 4) for x in (g.min(0) + g.max(0)) / 2],
                      groesse=[round(float(x), 4) for x in g.max(0) - g.min(0)])
+        if name == "fanplug":                                    # Stecker an FAN: sitzt mit dem Pi tiefer
+            v = np.asarray(v, np.float32).copy()
+            v[:, 1] -= PI_TIEFER_MM / 1000.0
+            m["mitte"] = [m["mitte"][0], round(m["mitte"][1] - PI_TIEFER_MM / 1000.0, 4), m["mitte"][2]]
         if name in BETA_TEILE:
             nr, fn, ks, h = BETA_TEILE[name]
             sonder = {"transport": btr.teil_transporthaube, "klemme_a": lambda: bk.teil_klemme(-1), "klemme_b": lambda: bk.teil_klemme(+1),
@@ -219,7 +226,7 @@ def baue_modell():
         meta.append(m)
     import beta7_haube as bh                                     # noqa: E402
     for name, (nr, fn, col, ex, h) in NEU_TEILE.items():         # Beta-2: Regenhaube 42, U-Teil 45, Gummiband
-        man = bh.band_modell()[0] if fn == "band" else getattr(bh, fn)()
+        man = bh.band_modell()[0] if fn == "band" else bt.haube43_am_geraet() if fn == "haube43" else getattr(bh, fn)()
         vv, ff = bt.netz(man)
         if h:
             vv, ff = cluster_qem(vv, ff, h)
@@ -236,7 +243,7 @@ def baue_modell():
         fh.write('[remap]\n\nimporter="keep"\n')
     man = {"_hinweis": "Erzeugt von werkzeuge/gehaeuse_v7_beta.py --modell: das v6-Modell (gehaeuse_v6_beta.glb) mit den Teilen der v7 Beta "
                        "(hardware/gehaeuse/Quellcode/beta7/: 01, 02, 06, 07, 10, 11, 13, 15, 16, 34; seit Beta-2 dazu Regenhaube 42, U-Teil 45, Gummiband) – "
-                       "nicht von Hand ändern. BETA-3, ungetestet. Zugekaufte Teile wie v6 (Servos als MG90S gezeichnet). Koordinaten wie gehaeuse_v6_beta.glb.",
+                       "nicht von Hand ändern. BETA-4, ungetestet. Zugekaufte Teile wie v6 (Servos als MG90S gezeichnet). Koordinaten wie gehaeuse_v6_beta.glb.",
            "glb_sha256": sha_datei(GLB), "dreiecke": sum(m["dreiecke"] for m in meta),
            "kippachse_ueber_boden_m": M6["kippachse_ueber_boden_m"], "fuesse_m": M6.get("fuesse_m", 0.0), "teile": meta}
     schreibe_json(MODELL, man)
@@ -346,7 +353,7 @@ def baue_geraet():
         fh.write('[remap]\n\nimporter="keep"\n')
     lage = geraet_lage(M)
     D = {"_hinweis": "Erzeugt von werkzeuge/gehaeuse_v7_beta.py --geraet aus gehaeuse_v7_beta.glb / gehaeuse_v7_beta_modell.json und dem "
-                     "Modell des Besitzers (v6_entwurf.py, Runde 12) – nicht von Hand ändern. Gehäuse v7 Beta-3 am Gerät in der Szene "
+                     "Modell des Besitzers (v6_entwurf.py, Runde 12) – nicht von Hand ändern. Gehäuse v7 Beta-4 am Gerät in der Szene "
                      "(gehaeuse.gd): fein = gehaeuse_v7_beta.glb, grob = gehaeuse_v7_lite.glb. Lage in Kipp-Koordinaten (m, Ursprung "
                      "Kippachse auf der Pan-Achse = main.head_pitch, vorne = −Z); «verschiebung» = so weit liegt das Modell (Ursprung) "
                      "neben der Kippachse.",
@@ -396,14 +403,17 @@ def setze_pin():
                      "MoveEye). Nie latest, keine Nummer der Gehäuse-Spur; v6 (geh6-beta-N) bleibt daneben. Eine Änderung dieser Datei auf main "
                      "startet den Workflow von selbst (Release schon da = nichts zu tun).",
          "tag": tag,
-         "release_hinweis": "**Gehäuse v7 Beta-3 (BETA – ungetestet, noch nicht gedruckt).** Gehäuse v6 bleibt der Standard. Neu gegenüber "
+         "release_hinweis": "**Gehäuse v7 Beta-4 (BETA – ungetestet, noch nicht gedruckt).** Gehäuse v6 bleibt der Standard. Neu gegenüber "
+                            "Beta-3: Loch für die Ladebuchse mit kleiner Regenhaube 43, Halter für die RGB-Lade-LED, Mulde für die Folientastatur, Platz für eine "
+                            "SSD-Karte mit zwei Lüftern über dem Pi (Masse angenommen), Einlass rechts 15 mm tiefer, Lüfterhalter 20 und Luftkanal 21 entfallen, "
+                            "Kabel am Kopf im 3D-Modell, die sich mitbiegen. Beta-3 gegenüber "
                             "Beta-2: Weitwinkel-Kamera schaut 12° nach unten, Tablar K2 weiter hinten, Bandhaken und U-Teil kräftiger, Mulden für die Deckelschrauben, "
                             "Deckelfuge 0,3 mm, Kammklemme 10 / 11 mit Dichtung 13 und Deckel 02 neu (nur zusammen verwenden), Lüftungshauben mit Rippen, "
                             "Druckangaben und Schraubenliste berichtigt, alle Komponenten im 3D-Modell. Beta-2 gegenüber "
                             "Beta-1: **Regenhaube 42** (Gummiband in den Bandhaken, keine Schrauben am Gehäuse) und **U-Teil vorne 45** (4 "
                             "Kunststoffschrauben 3 × 10 an die Haube). Sonst wie Beta-1: Lüftung als Z-Labyrinth mit Edelstahl-Gaze, Tropfleisten, "
                             "Taster PSW fest an der Rückwand (Höhe 33 mm = Annahme), K1–K4 fest im Unterteil, Innenhalter mit RJ45 / USB-A frei, "
-                            "Kopf + Seitendeckel SG90, Deckel für FT90M, Transporthaube 34 Beta ohne Laschen, Regenhaube klein 43 (Platzhalter). "
+                            "Kopf + Seitendeckel SG90, Deckel für FT90M, Transporthaube 34 Beta ohne Laschen. "
                             "Vor dem Druck: `Nachmessen_v7_Beta.md` im ZIP.",
          "dateien": [{"name": os.path.basename(p), "pfad": os.path.relpath(p, REPO), "groesse": os.path.getsize(p), "sha256": sha_datei(p)} for p in (ZIP, GLB)]}
     schreibe_json(ERWARTET, E)

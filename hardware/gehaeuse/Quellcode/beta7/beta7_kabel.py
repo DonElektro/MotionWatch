@@ -322,6 +322,8 @@ def sha(p):
 
 def flachkabel_bilanz():
     """500 mm Kamerakabel: im Gehäuse (Weg aus beta7_komp_b, Mittellinie) + Schlaufe + Kopf bis Haken + im Kopf + Stecker"""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import beta7_komp_b                                        # braucht manifold3d
     innen, im_kopf, stecker = round(beta7_komp_b.kamera_laenge(), 1), 33.0, 8.0
     return {"innen": innen, "schlaufe": L_LANG, "kopf_bis_haken": L_KOPF, "im_kopf": im_kopf, "stecker": stecker,
             "summe": innen + L_LANG + L_KOPF + im_kopf + stecker, "vorhanden": 500.0}

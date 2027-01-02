@@ -1,14 +1,14 @@
 {
- "_hinweis": "Erzeugt von werkzeuge/gehaeuse_v7_beta.py --geraet aus gehaeuse_v7_beta.glb / gehaeuse_v7_beta_modell.json und dem Modell des Besitzers (v6_entwurf.py, Runde 12) – nicht von Hand ändern. Gehäuse v7 Beta-3 am Gerät in der Szene (gehaeuse.gd): fein = gehaeuse_v7_beta.glb, grob = gehaeuse_v7_lite.glb. Lage in Kipp-Koordinaten (m, Ursprung Kippachse auf der Pan-Achse = main.head_pitch, vorne = −Z); «verschiebung» = so weit liegt das Modell (Ursprung) neben der Kippachse.",
+ "_hinweis": "Erzeugt von werkzeuge/gehaeuse_v7_beta.py --geraet aus gehaeuse_v7_beta.glb / gehaeuse_v7_beta_modell.json und dem Modell des Besitzers (v6_entwurf.py, Runde 12) – nicht von Hand ändern. Gehäuse v7 Beta-4 am Gerät in der Szene (gehaeuse.gd): fein = gehaeuse_v7_beta.glb, grob = gehaeuse_v7_lite.glb. Lage in Kipp-Koordinaten (m, Ursprung Kippachse auf der Pan-Achse = main.head_pitch, vorne = −Z); «verschiebung» = so weit liegt das Modell (Ursprung) neben der Kippachse.",
  "fein": {
   "datei": "gehaeuse_v7_beta.glb",
-  "sha256": "571489b2aef95f55e3b9731ddc8017ada2da05499709ee34cbc9bd2ff292da1d"
+  "sha256": "199e1410bae748476a6fdf5680d04a70e3733c9aec57a65d22bb3eec97a7622d"
  },
  "grob": {
   "datei": "gehaeuse_v7_lite.glb",
-  "sha256": "845674bc1cbc78b553b78b96e864c211a3addf26a9b4b1ac627add2b0b99f981",
-  "groesse": 943876,
-  "dreiecke": 27797,
+  "sha256": "8cd3646dd35bb11fd16d96fc8ff65ced7de52d0ec83bba28caa0dcb635c11d74",
+  "groesse": 954644,
+  "dreiecke": 28062,
   "zelle_mm": 4.0,
   "zelle_gross_mm": 6.0
  },
@@ -32,7 +32,8 @@
   "therm",
   "lens_w",
   "lens_ir",
-  "lhdeckel"
+  "lhdeckel",
+  "haube_klein"
  ],
  "regenhaube": [
   "regenhaube",
@@ -43,9 +44,9 @@
   "cam3",
   "therm"
  ],
- "dreiecke_fein": 112913,
+ "dreiecke_fein": 113757,
  "dreiecke_grob": {
-  "tub": 3554,
+  "tub": 3719,
   "lid": 1721,
   "turntable": 1655,
   "yoke": 1078,
@@ -65,7 +66,8 @@
   "lhdeckel": 210,
   "regenhaube": 9881,
   "u_teil": 714,
-  "gummiband": 82
+  "gummiband": 82,
+  "haube_klein": 100
  },
  "pan_servo": "ft90m",
  "verschiebung": [

@@ -1,8 +1,8 @@
 {
- "_hinweis": "Gehäuse v7 BETA-3 (ungetestet) für die Werkstatt «Bauen» in MoveEye (/build, Teil 639wd mit den Daten aus 639vg) und im Simulator (werkstatt_v6.gd, Linie «v7»). Eigene Linie neben v6 (Standard, bleibt Byte für Byte): Tag geh7-beta-N, Ordner hardware/gehaeuse_v7_beta/, Modell gehaeuse_v7_beta.glb. Quelle der Teile: hardware/gehaeuse/Quellcode/beta7/ (beta7_teile.py, beta7_transport.py; Paket beta7_paket.py). Beta-1 = ohne Teil 42 Regenhaube; Beta-2 = mit Regenhaube 42 + U-Teil 45 (Form beta7_haube.py, Besitzer 15.12.2026 08:41, Freigabe 09:16). Beta-3 = 15 Verbesserungen (Freigabe Besitzer 29.12.2026 23:58). Entscheide des Besitzers 14.12.2026 19:16 / 21:38 / 21:44 / 21:48, 15.12.2026 08:45 / 09:16. Von Hand gepflegt, 5 Sprachen; danach werkzeuge/gehaeuse_v7_beta.py --daten (MoveEye-Teil 639vg).",
+ "_hinweis": "Gehäuse v7 BETA-4 (ungetestet) für die Werkstatt «Bauen» in MoveEye (/build, Teil 639wd mit den Daten aus 639vg) und im Simulator (werkstatt_v6.gd, Linie «v7»). Eigene Linie neben v6 (Standard, bleibt Byte für Byte): Tag geh7-beta-N, Ordner hardware/gehaeuse_v7_beta/, Modell gehaeuse_v7_beta.glb. Quelle der Teile: hardware/gehaeuse/Quellcode/beta7/ (beta7_teile.py, beta7_transport.py; Paket beta7_paket.py). Beta-1 = ohne Teil 42 Regenhaube; Beta-2 = mit Regenhaube 42 + U-Teil 45 (Form beta7_haube.py, Besitzer 15.12.2026 08:41, Freigabe 09:16). Beta-3 = 15 Verbesserungen (Freigabe Besitzer 29.12.2026 23:58). Beta-4 = Rückwand (Ladebuchse, Lade-LED, Folientastatur), Platz für die SSD-Karte, Einlass tiefer, ohne 20 / 21 (Nr. gehaeuse-6, 02.01.2027). Entscheide des Besitzers 14.12.2026 19:16 / 21:38 / 21:44 / 21:48, 15.12.2026 08:45 / 09:16. Von Hand gepflegt, 5 Sprachen; danach werkzeuge/gehaeuse_v7_beta.py --daten (MoveEye-Teil 639vg).",
  "id": "v7beta",
  "linie": "v7",
- "stand": "29.12.2026",
+ "stand": "02.01.2027",
  "zip_ordner": "MoveEye_Gehaeuse_v7_Beta",
  "download": {
   "tag": "geh7-beta-3",
@@ -19,11 +19,11 @@
   "rm": "Chascha v7 beta (betg testada)"
  },
  "hinweis": {
-  "de": "Beta – ungetestet. Gehäuse v7 Beta-3: noch kein Teil ist gedruckt oder zusammengebaut. Gehäuse v6 bleibt der Standard. Vor dem Druck die Punkte unten nachmessen und zuerst ein Probestück drucken (z. B. Teil 16 oder 02). Neu in Beta-2: Regenhaube 42 mit U-Teil 45 und Gummiband. Neu in Beta-3: Verbesserungen an Kamera, Regenhaube, Deckel, Lüftung und Listen (siehe «Was neu ist»).",
-  "en": "Beta – untested. Case v7 beta-3: no part has been printed or assembled yet. Case v6 stays the standard. Before printing, measure the points below and print a test piece first (e.g. part 16 or 02). New in beta-2: rain hood 42 with U-part 45 and rubber band. New in beta-3: improvements to the camera, rain hood, lid, ventilation and lists (see “What is new”).",
-  "fr": "Bêta – non testé. Boîtier v7 bêta-3 : aucune pièce n'a encore été imprimée ni assemblée. Le boîtier v6 reste le standard. Avant d'imprimer, mesurer les points ci-dessous et imprimer d'abord une pièce d'essai (p. ex. pièce 16 ou 02). Nouveau dans la bêta-2 : capot de pluie 42 avec pièce en U 45 et élastique. Nouveau dans la bêta-3 : améliorations de la caméra, du capot de pluie, du couvercle, de la ventilation et des listes (voir « Nouveautés »).",
-  "it": "Beta – non testata. Custodia v7 beta-3: nessun pezzo è ancora stato stampato o montato. La custodia v6 resta lo standard. Prima di stampare misurare i punti qui sotto e stampare prima un pezzo di prova (p. es. pezzo 16 o 02). Nuovo nella beta-2: cappa antipioggia 42 con pezzo a U 45 ed elastico. Nuovo nella beta-3: miglioramenti a fotocamera, cappa antipioggia, coperchio, ventilazione ed elenchi (vedi «Novità»).",
-  "rm": "Beta – betg testada. Chascha v7 beta-3: anc nagina part n'è stampada u montada. La chascha v6 resta il standard. Avant stampar mesirar ils puncts sutvart e stampar l'emprim in toc d'emprova (p. ex. part 16 u 02). Nov en la beta-2: chapitscha da plievgia 42 cun la part en U 45 ed il bindel da gumma. Nov en la beta-3: meglieraziuns vi da la camera, la chapitscha da plievgia, il cuvertgel, la ventilaziun e las glistas (vesair «Novaziuns»)."
+  "de": "Beta – ungetestet. Gehäuse v7 Beta-4: noch kein Teil ist gedruckt oder zusammengebaut. Gehäuse v6 bleibt der Standard. Vor dem Druck die Punkte unten nachmessen und zuerst ein Probestück drucken (z. B. Teil 16 oder 02). Neu in Beta-2: Regenhaube 42 mit U-Teil 45 und Gummiband. Neu in Beta-3: Verbesserungen an Kamera, Regenhaube, Deckel, Lüftung und Listen (siehe «Was neu ist»). Neu in Beta-4: Ladebuchse, Lade-LED und Folientastatur hinten, Platz für eine SSD-Karte mit zwei Lüftern.",
+  "en": "Beta – untested. Case v7 beta-4: no part has been printed or assembled yet. Case v6 stays the standard. Before printing, measure the points below and print a test piece first (e.g. part 16 or 02). New in beta-2: rain hood 42 with U-part 45 and rubber band. New in beta-3: improvements to the camera, rain hood, lid, ventilation and lists (see “What is new”). New in beta-4: charging socket, charging LED and membrane keypad at the back, room for an SSD card with two fans.",
+  "fr": "Bêta – non testé. Boîtier v7 bêta-4 : aucune pièce n'a encore été imprimée ni assemblée. Le boîtier v6 reste le standard. Avant d'imprimer, mesurer les points ci-dessous et imprimer d'abord une pièce d'essai (p. ex. pièce 16 ou 02). Nouveau dans la bêta-2 : capot de pluie 42 avec pièce en U 45 et élastique. Nouveau dans la bêta-3 : améliorations de la caméra, du capot de pluie, du couvercle, de la ventilation et des listes (voir « Nouveautés »). Nouveau dans la bêta-4 : prise de charge, LED de charge et clavier à membrane à l'arrière, place pour une carte SSD à deux ventilateurs.",
+  "it": "Beta – non testata. Custodia v7 beta-4: nessun pezzo è ancora stato stampato o montato. La custodia v6 resta lo standard. Prima di stampare misurare i punti qui sotto e stampare prima un pezzo di prova (p. es. pezzo 16 o 02). Nuovo nella beta-2: cappa antipioggia 42 con pezzo a U 45 ed elastico. Nuovo nella beta-3: miglioramenti a fotocamera, cappa antipioggia, coperchio, ventilazione ed elenchi (vedi «Novità»). Nuovo nella beta-4: presa di carica, LED di carica e tastiera a membrana dietro, posto per una scheda SSD con due ventole.",
+  "rm": "Beta – betg testada. Chascha v7 beta-4: anc nagina part n'è stampada u montada. La chascha v6 resta il standard. Avant stampar mesirar ils puncts sutvart e stampar l'emprim in toc d'emprova (p. ex. part 16 u 02). Nov en la beta-2: chapitscha da plievgia 42 cun la part en U 45 ed il bindel da gumma. Nov en la beta-3: meglieraziuns vi da la camera, la chapitscha da plievgia, il cuvertgel, la ventilaziun e las glistas (vesair «Novaziuns»). Nov en la beta-4: buchsa da chargiar, LED da chargiar e tastatura da folia davos, plaz per ina carta SSD cun dus ventilaturs."
  },
  "masse": {
   "de": "Unterteil aussen ca. 172 × 153 × 88 mm (mit Lüftungshauben, Tropfleiste und Tropfnase; ohne Deckel und Kopf), Kopf 66 × 64 mm; jedes Teil passt aufs Bett des X2D; Regenhaube 42 ca. 249 × 232 × 153 mm (braucht eine ganze Platte)",
@@ -41,11 +41,11 @@
  },
  "neu": [
   {
-   "de": "Lüftung seitlich durch als Z-Labyrinth (aussen nach unten offen, innen hoch), Fenster mit eingeklebter Edelstahl-Gaze, 2 Abtropflöcher Ø 4 mit Gaze; Einlass an derselben Stelle wie v6 (Lüfterhalter 20 und Luftkanal 21 unverändert).",
-   "en": "Ventilation straight through the sides as a Z labyrinth (outside open downwards, inside up), windows with glued-in stainless steel mesh, 2 drain holes Ø 4 with mesh; inlet at the same place as v6 (fan holder 20 and air duct 21 unchanged).",
-   "fr": "Aération latérale traversante en labyrinthe en Z (dehors ouvert vers le bas, dedans vers le haut), fenêtres avec toile inox collée, 2 trous d'écoulement Ø 4 avec toile ; entrée au même endroit que la v6 (support du ventilateur 20 et conduit d'air 21 inchangés).",
-   "it": "Aerazione laterale passante a labirinto Z (fuori aperto verso il basso, dentro verso l'alto), finestre con rete inox incollata, 2 fori di scolo Ø 4 con rete; ingresso nello stesso punto della v6 (supporto ventola 20 e condotto d'aria 21 invariati).",
-   "rm": "Ventilaziun laterala tras sco labirint Z (dadora avert engiu, dadens ensi), fanestras cun taila d'atschal inox encollada, 2 rutgs da sculada Ø 4 cun taila; entrada al medem lieu sco v6 (tegnider dal ventilatur 20 e chanal d'aria 21 nunmidads)."
+   "de": "Lüftung seitlich durch als Z-Labyrinth (aussen nach unten offen, innen hoch), Fenster mit eingeklebter Edelstahl-Gaze, 2 Abtropflöcher Ø 4 mit Gaze. Der Einlass rechts sitzt seit Beta-4 rund 15 mm tiefer.",
+   "en": "Ventilation straight through the sides as a Z labyrinth (outside open downwards, inside up), windows with glued-in stainless steel mesh, 2 drain holes Ø 4 with mesh. Since beta-4 the inlet on the right sits about 15 mm lower.",
+   "fr": "Aération latérale traversante en labyrinthe en Z (dehors ouvert vers le bas, dedans vers le haut), fenêtres avec toile inox collée, 2 trous d'écoulement Ø 4 avec toile. Depuis la bêta-4, l'entrée à droite est env. 15 mm plus bas.",
+   "it": "Aerazione laterale passante a labirinto Z (fuori aperto verso il basso, dentro verso l'alto), finestre con rete inox incollata, 2 fori di scolo Ø 4 con rete. Dalla beta-4 l'ingresso a destra è circa 15 mm più basso.",
+   "rm": "Ventilaziun laterala tras sco labirint Z (dadora avert engiu, dadens ensi), fanestras cun taila d'atschal inox encollada, 2 rutgs da sculada Ø 4 cun taila. Dapi la beta-4 è l'entrada a dretga circa 15 mm pli bass."
   },
   {
    "de": "Regen: Tropfleiste über allen Öffnungen der Stirnwand, Tropfnase über dem Taster, Tropfkanten scharf (3-mm-Lippe).",
@@ -83,11 +83,11 @@
    "rm": "Servos: chau 06 + cuvertgel lateral 07 per SG90 (inclinar), cuvertgel 02 cun sez per FeeTech FT90M (volver, lattas 2,5 mm pli autas) – l'adapter dal servo da volver croda davent."
   },
   {
-   "de": "Transporthaube 34 Beta ohne Laschen (sonst wie v6), Rand vorne 1,5 mm kürzer; Regenhaube klein 43 als Platzhalter.",
-   "en": "Transport hood 34 beta without tabs (otherwise as v6), rim 1.5 mm shorter at the front; small rain hood 43 as a placeholder.",
-   "fr": "Capot de transport 34 bêta sans pattes (sinon comme la v6), bord avant 1,5 mm plus court ; petit capot de pluie 43 comme espace réservé.",
-   "it": "Cappa da trasporto 34 beta senza linguette (altrimenti come la v6), bordo anteriore 1,5 mm più corto; piccola cappa antipioggia 43 come segnaposto.",
-   "rm": "Chapitscha da transport 34 beta senza lattas (uschiglio sco v6), ur davant 1,5 mm pli curt; pitschna chapitscha da plievgia 43 sco plazzaplazza."
+   "de": "Transporthaube 34 Beta ohne Laschen (sonst wie v6), Rand vorne 1,5 mm kürzer.",
+   "en": "Transport hood 34 beta without tabs (otherwise as v6), rim 1.5 mm shorter at the front.",
+   "fr": "Capot de transport 34 bêta sans pattes (sinon comme la v6), bord avant 1,5 mm plus court.",
+   "it": "Cappa da trasporto 34 beta senza linguette (altrimenti come la v6), bordo anteriore 1,5 mm più corto.",
+   "rm": "Chapitscha da transport 34 beta senza lattas (uschiglio sco v6), ur davant 1,5 mm pli curt."
   },
   {
    "de": "Regenhaube 42 (Beta-2): Dachrand rundum ca. 115 mm um die Drehachse, seitlich nur so weit offen wie die Sichtkegel (Schwenken ±45°, Neigen −20 … +5°) + 3 mm, Randwulst, Tropfkanten; hält mit einem Gummiband (10 mm) in zwei Bandhaken mit Mulde – keine Schrauben am Gehäuse. U-Teil vorne 45 mit 4 Kunststoffschrauben 3 × 10 an der Haube.",
@@ -109,6 +109,20 @@
    "fr": "Boucle de câbles sans capot de pluie désormais d'env. 230 mm : elle forme un arc derrière la tête et suffit pour ±140°. Avec le capot de pluie, elle reste à 190 mm et ±105°. Seulement calculé, pas mesuré sur l'appareil réel.",
    "it": "Ansa dei cavi senza cappa antipioggia ora circa 230 mm: sta ad arco dietro la testa e basta per ±140°. Con la cappa antipioggia resta a 190 mm e ±105°. Solo calcolato, non misurato sull'apparecchio reale.",
    "rm": "Cuntrasch da cabels senza chapitscha da plievgia nov circa 230 mm: el stat sco artg davos il chau e tanscha per ±140°. Cun la chapitscha da plievgia resta quai 190 mm e ±105°. Mo calculà, betg mesirà vi da l'apparat real."
+  },
+  {
+   "de": "Beta-4, Rückwand: Loch Ø 12 für die Ladebuchse (Hohlstecker 5,5 / 2,1) mit kleiner Regenhaube 43 (neue Form, oben verschraubt), rechts davon Öffnung und Halter für die RGB-Lade-LED 5 mm, unten eine 1 mm tiefe Mulde mit Schlitz für die Folientastatur 70 × 20 mm (4 Zusatztasten). Löcher für weitere Taster bohrst du wie bisher selbst.",
+   "en": "Beta-4, rear wall: hole Ø 12 for the charging socket (barrel jack 5.5 / 2.1) with the small rain hood 43 (new shape, screwed at the top), to its right opening and holder for the 5 mm RGB charging LED, below a 1 mm deep recess with a slot for the membrane keypad 70 × 20 mm (4 extra buttons). You still drill holes for further push buttons yourself.",
+   "fr": "Bêta-4, paroi arrière : trou Ø 12 pour la prise de charge (jack DC 5,5 / 2,1) avec le petit capot de pluie 43 (nouvelle forme, vissé en haut), à sa droite ouverture et support pour la LED de charge RGB 5 mm, en bas un creux de 1 mm avec fente pour le clavier à membrane 70 × 20 mm (4 touches supplémentaires). Les trous pour d'autres boutons restent à percer soi-même.",
+   "it": "Beta-4, parete posteriore: foro Ø 12 per la presa di carica (jack DC 5,5 / 2,1) con la piccola cappa antipioggia 43 (nuova forma, avvitata in alto), alla sua destra apertura e supporto per il LED di carica RGB 5 mm, sotto un incavo di 1 mm con fessura per la tastiera a membrana 70 × 20 mm (4 tasti supplementari). I fori per altri pulsanti si fanno ancora da sé.",
+   "rm": "Beta-4, paraid davos: rutg Ø 12 per la buchsa da chargiar (jack DC 5,5 / 2,1) cun la pitschna chapitscha da plievgia 43 (nova furma, scruvada sisum), a dretga avertura e tegnider per la LED da chargiar RGB 5 mm, giudim ina chavorgia da 1 mm cun fessa per la tastatura da folia 70 × 20 mm (4 tastas supplementaras). Ils rutgs per autras tastas foras ti sco fin ussa sez."
+  },
+  {
+   "de": "Beta-4, innen: der Pi sitzt 7 mm tiefer, damit sind über ihm 29 mm frei für eine M.2-SSD-Karte mit zwei Lüftern (noch nicht gekauft, alle Masse angenommen). Lüfterhalter 20 und Luftkanal 21 entfallen in v7, die Lüfter der Karte kühlen Prozessor und SSD.",
+   "en": "Beta-4, inside: the Pi sits 7 mm lower, which leaves 29 mm above it for an M.2 SSD card with two fans (not bought yet, all dimensions assumed). Fan holder 20 and air duct 21 are dropped in v7, the fans of the card cool processor and SSD.",
+   "fr": "Bêta-4, intérieur : le Pi est 7 mm plus bas, ce qui laisse 29 mm au-dessus pour une carte SSD M.2 à deux ventilateurs (pas encore achetée, toutes les cotes sont supposées). Le support du ventilateur 20 et le conduit d'air 21 disparaissent dans la v7, les ventilateurs de la carte refroidissent le processeur et le SSD.",
+   "it": "Beta-4, interno: il Pi è 7 mm più basso, così sopra restano 29 mm per una scheda SSD M.2 con due ventole (non ancora acquistata, tutte le misure presunte). Il supporto ventola 20 e il condotto d'aria 21 non servono più nella v7, le ventole della scheda raffreddano processore e SSD.",
+   "rm": "Beta-4, dadens: il Pi è 7 mm pli bass, uschia restan sur el 29 mm per ina carta SSD M.2 cun dus ventilaturs (anc betg cumprada, tut las mesiras supponidas). Il tegnider dal ventilatur 20 ed il chanal d'aria 21 crodan en la v7, ils ventilaturs da la carta sfraidan il processur e la SSD."
   }
  ],
  "nicht_dabei": {
@@ -211,11 +225,11 @@
    "rm": "Cuschinets 61800 / 685 e bischen 10 × 1: pressa Ø19,1 / Ø11,1 e fessa da tschola Ø10,1 – l'emprim stampar in toc d'emprova (p. ex. part 05)."
   },
   {
-   "de": "Lüfter und Pi 5 (Runde 12): Lage der 2 Kühler-Löcher Ø3 am eigenen Pi (laut Zeichnung je 6 mm innen neben dem Befestigungsloch bei microSD / USB-C und dem bei USB 2 / GPIO), Lüfter 30 × 30 × 7,5 (Lochabstand 24, Löcher Ø3,3 – gehen sie ganz durch?) und Kabellänge bis FAN. Zuerst nur Teil 20 drucken und die Rastung probieren.",
-   "en": "Fan and Pi 5 (round 12): position of the 2 cooler holes Ø3 on your own Pi (per drawing 6 mm inward from the mounting hole at microSD / USB-C and the one at USB 2 / GPIO), fan 30 × 30 × 7.5 (hole spacing 24, holes Ø3.3 – do they go all the way through?) and cable length to FAN. Print part 20 alone first and try the clips.",
-   "fr": "Ventilateur et Pi 5 (tour 12) : position des 2 trous Ø3 du refroidisseur sur votre Pi (selon le plan 6 mm vers l'intérieur à côté du trou de fixation près de la microSD / USB-C et de celui près de l'USB 2 / GPIO), ventilateur 30 × 30 × 7,5 (entraxe 24, trous Ø3,3 – traversent-ils entièrement ?) et longueur du câble jusqu'à FAN. Imprimer d'abord la pièce 20 seule et essayer les clips.",
-   "it": "Ventola e Pi 5 (giro 12): posizione dei 2 fori Ø3 del dissipatore sul proprio Pi (secondo il disegno 6 mm verso l'interno accanto al foro di fissaggio vicino a microSD / USB-C e a quello vicino a USB 2 / GPIO), ventola 30 × 30 × 7,5 (interasse 24, fori Ø3,3 – passano da parte a parte?) e lunghezza del cavo fino a FAN. Stampare prima solo il pezzo 20 e provare gli innesti.",
-   "rm": "Ventilatur e Pi 5 (runda 12): posiziun da las 2 rusnas Ø3 dal sfradentader sin l'agen Pi (tenor il dissegn 6 mm vers l'intern sper la rusna da fixaziun tar la microSD / USB-C e quella tar l'USB 2 / GPIO), ventilatur 30 × 30 × 7,5 (distanza da las rusnas 24, rusnas Ø3,3 – van ellas tras dal tut?) e lunghezza dal cabel fin FAN. Stampar l'emprim mo la part 20 ed empruvar ils clips."
+   "de": "SSD-Karte mit zwei Lüftern: ALLE Masse sind angenommen (Platine 85 × 56 wie der Pi, Unterseite 17,5 mm über dem Pi, mit SSD rund 24 mm hoch). Zuerst die Karte kaufen und messen: Höhe über dem Pi höchstens 28 mm (vorne links sitzt darüber der Dreh-Servo), Lage von USB-C und Lüftern, Weg der beiden Kamera-Flachkabel zwischen Pi und Karte, Stecker an der Stiftleiste (darüber nur rund 9 mm).",
+   "en": "SSD card with two fans: ALL dimensions are assumed (board 85 × 56 like the Pi, underside 17.5 mm above the Pi, about 24 mm high with the SSD). Buy and measure the card first: height above the Pi at most 28 mm (the pan servo sits above it at the front left), position of USB-C and fans, way of the two camera ribbon cables between Pi and card, plugs on the pin header (only about 9 mm above it).",
+   "fr": "Carte SSD à deux ventilateurs : TOUTES les cotes sont supposées (carte 85 × 56 comme le Pi, dessous 17,5 mm au-dessus du Pi, env. 24 mm de haut avec le SSD). D'abord acheter et mesurer la carte : hauteur au-dessus du Pi au plus 28 mm (le servo de rotation est juste au-dessus, à l'avant gauche), position de l'USB-C et des ventilateurs, passage des deux nappes de caméra entre Pi et carte, fiches sur le connecteur GPIO (seulement env. 9 mm au-dessus).",
+   "it": "Scheda SSD con due ventole: TUTTE le misure sono presunte (scheda 85 × 56 come il Pi, lato inferiore 17,5 mm sopra il Pi, circa 24 mm di altezza con l'SSD). Prima acquistare e misurare la scheda: altezza sopra il Pi al massimo 28 mm (davanti a sinistra c'è sopra il servo di rotazione), posizione di USB-C e ventole, passaggio dei due cavi piatti delle fotocamere tra Pi e scheda, connettori sui pin GPIO (sopra solo circa 9 mm).",
+   "rm": "Carta SSD cun dus ventilaturs: TUT las mesiras èn supponidas (platina 85 × 56 sco il Pi, vart sut 17,5 mm sur il Pi, cun la SSD circa 24 mm auta). L'emprim cumprar e mesirar la carta: autezza sur il Pi maximalmain 28 mm (davant a sanestra è lasura il servo da volver), posiziun da l'USB-C e dals ventilaturs, via dals dus cabels plats da las cameras tranter il Pi e la carta, plugs sin la glista da pins (lasura mo circa 9 mm)."
   },
   {
    "de": "Bandzug des Gummibands (Regenhaube 42): Umfang straff aus dem Modell ca. 535 mm (ums Gehäuse, über den Deckel, durch die Mulden der beiden Bandhaken); als Ring ca. 480 mm angenommen (ca. 10 % Vorspannung, ANNAHME). Am Gerät prüfen: Haube wackelt nicht, Band bleibt in der Mulde, drückt nicht auf Kammklemme oder Kabel. Die Bandhaken sind für höchstens 40 N je Haken beim Anlegen gerechnet (geschätzt, nicht gemessen). Beim Lagern das Band abnehmen: Dauerzug bei Wärme ist der schwächste Fall.",
@@ -253,11 +267,11 @@
    "rm": "Cuns da glisch da las lampas (alva, IR) per la chapitscha da plievgia mo supponids: sco il champ dal maletg da la camera, 66° × 41° (SUPPOSIZIUN; cun las lentas 35° probablamain pli stretgs). Controllar sche la chapitscha fa umbriva."
   },
   {
-   "de": "Abstandhalter zwischen X1206 und Pi: 18 mm und Gewinde M2.5 sind ANGENOMMEN. Am Gerät messen; die Kontaktstifte des X1206 müssen den Pi berühren.",
-   "en": "Standoffs between X1206 and Pi: 18 mm and thread M2.5 are ASSUMED. Measure on the device; the contact pins of the X1206 must touch the Pi.",
-   "fr": "Entretoises entre X1206 et Pi : 18 mm et filetage M2.5 sont SUPPOSÉS. Mesurer sur l'appareil ; les broches de contact de la X1206 doivent toucher le Pi.",
-   "it": "Distanziali tra X1206 e Pi: 18 mm e filettatura M2.5 sono PRESUNTI. Misurare sull'apparecchio; i contatti a molla della X1206 devono toccare il Pi.",
-   "rm": "Distanziaders tranter X1206 e Pi: 18 mm e filetta M2.5 èn SUPPONIDS. Mesirar vi da l'apparat; ils pins da contact da la X1206 ston tutgar il Pi."
+   "de": "Abstandhalter zwischen X1206 und Pi: 11 mm und Gewinde M2.5 sind ANGENOMMEN. Am Gerät messen; die Kontaktstifte des X1206 müssen den Pi berühren.",
+   "en": "Standoffs between X1206 and Pi: 11 mm and thread M2.5 are ASSUMED. Measure on the device; the contact pins of the X1206 must touch the Pi.",
+   "fr": "Entretoises entre X1206 et Pi : 11 mm et filetage M2.5 sont SUPPOSÉS. Mesurer sur l'appareil ; les broches de contact de la X1206 doivent toucher le Pi.",
+   "it": "Distanziali tra X1206 e Pi: 11 mm e filettatura M2.5 sono PRESUNTI. Misurare sull'apparecchio; i contatti a molla della X1206 devono toccare il Pi.",
+   "rm": "Distanziaders tranter X1206 e Pi: 11 mm e filetta M2.5 èn SUPPONIDS. Mesirar vi da l'apparat; ils pins da contact da la X1206 ston tutgar il Pi."
   },
   {
    "de": "Schraubenlängen ohne Beleg: Wärmebild 2 × M2 × 6 und Klemmschraube des Lampenhalters M3 × 10 sind ANGENOMMEN – am Teil prüfen, bevor sie fest angezogen werden.",
@@ -265,6 +279,27 @@
    "fr": "Longueurs de vis non attestées : caméra thermique 2 × M2 × 6 et vis de serrage du support des lampes M3 × 10 sont SUPPOSÉES – vérifier sur la pièce avant de serrer.",
    "it": "Lunghezze delle viti non documentate: termocamera 2 × M2 × 6 e vite di serraggio del portalampade M3 × 10 sono PRESUNTE – verificare sul pezzo prima di stringere.",
    "rm": "Lunghezzas da scrauvs betg cumprovadas: camera termica 2 × M2 × 6 e scrauv da strenscher dal tegnider da las lampas M3 × 10 èn SUPPONIDAS – controllar vi da la part avant che strenscher."
+  },
+  {
+   "de": "Ladebuchse (Hohlstecker 5,5 / 2,1): Gewinde Ø 12, Bund Ø 15, Mutter SW 14,7 und 18 mm Tiefe sind ANGENOMMEN. Gekaufte Buchse messen: Loch im Unterteil Ø 12 mm, Platz unter der Haube 43 innen 23 mm breit, der gerade Stecker darf höchstens Ø 12 sein.",
+   "en": "Charging socket (barrel jack 5.5 / 2.1): thread Ø 12, collar Ø 15, nut 14.7 across flats and 18 mm depth are ASSUMED. Measure the socket you bought: hole in the lower part Ø 12 mm, room under hood 43 inside 23 mm wide, a straight plug may be Ø 12 at most.",
+   "fr": "Prise de charge (jack DC 5,5 / 2,1) : filetage Ø 12, collerette Ø 15, écrou de 14,7 sur plats et profondeur 18 mm sont SUPPOSÉS. Mesurer la prise achetée : trou Ø 12 mm dans la partie inférieure, 23 mm de large à l'intérieur du capot 43, une fiche droite peut avoir au plus Ø 12.",
+   "it": "Presa di carica (jack DC 5,5 / 2,1): filettatura Ø 12, collare Ø 15, dado chiave 14,7 e profondità 18 mm sono PRESUNTI. Misurare la presa acquistata: foro nella parte inferiore Ø 12 mm, spazio sotto la cappa 43 largo 23 mm all'interno, una spina dritta può avere al massimo Ø 12.",
+   "rm": "Buchsa da chargiar (jack DC 5,5 / 2,1): filetta Ø 12, collar Ø 15, mutter SW 14,7 e profunditad 18 mm èn SUPPONIDS. Mesirar la buchsa cumprada: rutg en la part sut Ø 12 mm, plaz sut la chapitscha 43 dadens 23 mm lad, in plug grad dastga avair maximalmain Ø 12."
+  },
+  {
+   "de": "Folientastatur: 70 × 20 mm, Stecker 13 mm breit, Kabel rund 75 mm und Austritt oben in der Mitte sind grob aus einem Foto. Messen, dann erst das Unterteil drucken (Mulde 71 × 21 × 1 mm, Schlitz 15 × 4 mm). Geht der Stecker durch den Schlitz?",
+   "en": "Membrane keypad: 70 × 20 mm, plug 13 mm wide, cable about 75 mm and exit at the top centre are rough values from a photo. Measure first, then print the lower part (recess 71 × 21 × 1 mm, slot 15 × 4 mm). Does the plug fit through the slot?",
+   "fr": "Clavier à membrane : 70 × 20 mm, fiche de 13 mm de large, câble d'env. 75 mm et sortie en haut au milieu sont estimés d'après une photo. Mesurer d'abord, puis imprimer la partie inférieure (creux 71 × 21 × 1 mm, fente 15 × 4 mm). La fiche passe-t-elle par la fente ?",
+   "it": "Tastiera a membrana: 70 × 20 mm, connettore largo 13 mm, cavo di circa 75 mm e uscita in alto al centro sono stimati da una foto. Prima misurare, poi stampare la parte inferiore (incavo 71 × 21 × 1 mm, fessura 15 × 4 mm). Il connettore passa dalla fessura?",
+   "rm": "Tastatura da folia: 70 × 20 mm, plug 13 mm lad, cabel circa 75 mm e sortida sisum en il mez èn stimads tenor ina foto. L'emprim mesirar, pir lura stampar la part sut (chavorgia 71 × 21 × 1 mm, fessa 15 × 4 mm). Va il plug tras la fessa?"
+  },
+  {
+   "de": "RGB-Lade-LED: Ø 5, Bund Ø 5,8, Kuppe 7,6 mm über dem Bund angenommen. Sie soll von innen satt im Halter sitzen (Bohrung Ø 5,2) und aussen rund 1 mm vorstehen.",
+   "en": "RGB charging LED: Ø 5, collar Ø 5.8, dome 7.6 mm above the collar assumed. It should sit snugly in the holder from inside (bore Ø 5.2) and stick out about 1 mm.",
+   "fr": "LED de charge RGB : Ø 5, collerette Ø 5,8, dôme 7,6 mm au-dessus de la collerette supposés. Elle doit tenir bien en place dans le support depuis l'intérieur (alésage Ø 5,2) et dépasser d'env. 1 mm.",
+   "it": "LED di carica RGB: Ø 5, collare Ø 5,8, cupola 7,6 mm sopra il collare presunti. Deve stare ben fermo nel supporto dall'interno (foro Ø 5,2) e sporgere di circa 1 mm.",
+   "rm": "LED da chargiar RGB: Ø 5, collar Ø 5,8, cupola 7,6 mm sur il collar supponì. Ella duai seser bain en il tegnider da dadens (rutg Ø 5,2) e star ora circa 1 mm."
   }
  ],
  "dokumente": [
@@ -286,11 +321,11 @@
    "g": 182,
    "h": 15.3,
    "name": {
-    "de": "Unterteil (Beta: Z-Labyrinth, Tropfleisten, Taster-Rohr, K1–K4 fest)",
-    "en": "Lower part (beta: Z labyrinth, drip strips, button tube, K1–K4 built in)",
-    "fr": "Partie inférieure (bêta : labyrinthe Z, larmiers, tube du bouton, K1–K4 intégrés)",
-    "it": "Parte inferiore (beta: labirinto Z, gocciolatoi, tubo del pulsante, K1–K4 integrati)",
-    "rm": "Part sut (beta: labirint Z, listas da guttas, tub dal buttun, K1–K4 fix)"
+    "de": "Unterteil (Beta: Z-Labyrinth, Tropfleisten, Taster-Rohr, K1–K4 fest; Beta-4: Ladebuchse, Lade-LED, Folientastatur)",
+    "en": "Lower part (beta: Z labyrinth, drip strips, button tube, K1–K4 built in; beta-4: charging socket, charging LED, membrane keypad)",
+    "fr": "Partie inférieure (bêta : labyrinthe Z, larmiers, tube du bouton, K1–K4 intégrés ; bêta-4 : prise de charge, LED de charge, clavier à membrane)",
+    "it": "Parte inferiore (beta: labirinto Z, gocciolatoi, tubo del pulsante, K1–K4 integrati; beta-4: presa di carica, LED di carica, tastiera a membrana)",
+    "rm": "Part sut (beta: labirint Z, listas da guttas, tub dal buttun, K1–K4 fix; beta-4: buchsa da chargiar, LED da chargiar, tastatura da folia)"
    },
    "liegt": {
     "de": "offen nach oben, ohne Stützen",
@@ -744,58 +779,6 @@
    "v6": true
   },
   {
-   "nr": "20",
-   "modell": "fanholder",
-   "datei": "STL/MoveEye_v7-Beta_20_Luefterhalter.stl",
-   "stueck": 1,
-   "material": "ASA / PETG",
-   "fuellung": "100 %",
-   "stuetzen": false,
-   "g": 2,
-   "h": 0.4,
-   "name": {
-    "de": "Lüfterhalter (Lüfter 30 × 30, Klipsfüsse in den Pi 5)",
-    "en": "Fan holder (fan 30 × 30, clip feet into the Pi 5)",
-    "fr": "Support de ventilateur (ventilateur 30 × 30, pieds à clipser dans le Pi 5)",
-    "it": "Supporto ventola (ventola 30 × 30, piedini a scatto nel Pi 5)",
-    "rm": "Tegnider dal ventilatur (ventilatur 30 × 30, pes da clipsar en il Pi 5)"
-   },
-   "liegt": {
-    "de": "umgedreht: Platte auf dem Bett, alle Stifte oben; ASA oder PETG, nicht PLA",
-    "en": "upside down: plate on the bed, all pins up; ASA or PETG, not PLA",
-    "fr": "à l'envers : plaque sur le plateau, toutes les tiges en haut ; ASA ou PETG, pas de PLA",
-    "it": "capovolto: piastra sul piano, tutti i perni in alto; ASA o PETG, non PLA",
-    "rm": "volvì: platta sin il letg, tut ils pivels sisura; ASA u PETG, betg PLA"
-   },
-   "v6": true
-  },
-  {
-   "nr": "21",
-   "modell": "duct",
-   "datei": "STL/MoveEye_v7-Beta_21_Luftkanal.stl",
-   "stueck": 1,
-   "material": "ASA / PETG",
-   "fuellung": "20 %, 3",
-   "stuetzen": false,
-   "g": 7,
-   "h": 0.8,
-   "name": {
-    "de": "Luftkanal (Einlass → Lüfter, aufgesteckt)",
-    "en": "Air duct (inlet → fan, plugged on)",
-    "fr": "Conduit d'air (entrée → ventilateur, emboîté)",
-    "it": "Condotto d'aria (ingresso → ventola, a innesto)",
-    "rm": "Chanal d'aria (entrada → ventilatur, enfilà)"
-   },
-   "liegt": {
-    "de": "umgedreht: Dach auf dem Bett, Kanalboden als Brücke; ASA oder PETG, nicht PLA",
-    "en": "upside down: roof on the bed, duct floor as a bridge; ASA or PETG, not PLA",
-    "fr": "à l'envers : toit sur le plateau, fond du conduit en pont ; ASA ou PETG, pas de PLA",
-    "it": "capovolto: tetto sul piano, fondo del condotto come ponte; ASA o PETG, non PLA",
-    "rm": "volvì: tetg sin il letg, fund dal chanal sco punt; ASA u PETG, betg PLA"
-   },
-   "v6": true
-  },
-  {
    "nr": "34",
    "modell": "haube",
    "datei": "STL/MoveEye_v7-Beta_34_Transporthaube_ohne_Laschen.stl",
@@ -928,7 +911,8 @@
   },
   {
    "nr": "43",
-   "datei": "STL/MoveEye_v7-Beta_43_Regenhaube_klein_Platzhalter.stl",
+   "modell": "haube_klein",
+   "datei": "STL/MoveEye_v7-Beta_43_Regenhaube_klein.stl",
    "stueck": 1,
    "material": "PETG / ASA",
    "fuellung": "20 %, 3",
@@ -936,18 +920,18 @@
    "g": 6,
    "h": 0.7,
    "name": {
-    "de": "Regenhaube klein (Platzhalter, für eine Buchse hinten)",
-    "en": "Small rain hood (placeholder, for a socket at the back)",
-    "fr": "Petit capot de pluie (espace réservé, pour une prise à l'arrière)",
-    "it": "Piccola cappa antipioggia (segnaposto, per una presa dietro)",
-    "rm": "Pitschna chapitscha da plievgia (plazzaplazza, per ina bischla davos)"
+    "de": "Regenhaube klein (über der Ladebuchse)",
+    "en": "Small rain hood (above the charging socket)",
+    "fr": "Petit capot de pluie (au-dessus de la prise de charge)",
+    "it": "Piccola cappa antipioggia (sopra la presa di carica)",
+    "rm": "Pitschna chapitscha da plievgia (sur la buchsa da chargiar)"
    },
    "liegt": {
-    "de": "Dach unten, Öffnung oben, ohne Stützen",
-    "en": "roof down, opening up, without supports",
-    "fr": "toit en bas, ouverture en haut, sans supports",
-    "it": "tetto in basso, apertura in alto, senza supporti",
-    "rm": "tetg engiu, avertura ensi, senza puntels"
+    "de": "Wandseite unten, ohne Stützen (oben eine Brücke von 23 mm)",
+    "en": "wall side down, without supports (one 23 mm bridge at the top)",
+    "fr": "côté paroi en bas, sans supports (un pont de 23 mm en haut)",
+    "it": "lato parete in basso, senza supporti (un ponte di 23 mm in alto)",
+    "rm": "vart da la paraid engiu, senza puntels (sisum ina punt da 23 mm)"
    },
    "neu": true
   },
@@ -1024,13 +1008,6 @@
    "fr": "Raspberry Pi 5",
    "it": "Raspberry Pi 5",
    "rm": "Raspberry Pi 5"
-  },
-  "cooler": {
-   "de": "Lüfter 30 × 30 × 7,5 (statt Active Cooler)",
-   "en": "Fan 30 × 30 × 7.5 (instead of Active Cooler)",
-   "fr": "Ventilateur 30 × 30 × 7,5 (au lieu de l'Active Cooler)",
-   "it": "Ventola 30 × 30 × 7,5 (al posto dell'Active Cooler)",
-   "rm": "Ventilatur 30 × 30 × 7,5 (empè dal Active Cooler)"
   },
   "speaker": {
    "de": "Lautsprecher",
@@ -1215,11 +1192,11 @@
    "rm": "Sonda da temperatura DS18B20 · mesiras supponidas"
   },
   "ladebuchse": {
-   "de": "Ladebuchse (Hohlstecker) · Lage angenommen",
-   "en": "Charging socket (barrel jack) · position assumed",
-   "fr": "Prise de charge (jack DC) · position supposée",
-   "it": "Presa di carica (jack DC) · posizione presunta",
-   "rm": "Buchsa da chargiar (jack DC) · posiziun supponida"
+   "de": "Ladebuchse (Hohlstecker) · Masse angenommen",
+   "en": "Charging socket (barrel jack) · size assumed",
+   "fr": "Prise de charge (jack DC) · dimensions supposées",
+   "it": "Presa di carica (jack DC) · misure presunte",
+   "rm": "Buchsa da chargiar (jack DC) · mesiras supponidas"
   },
   "sicherung": {
    "de": "Sicherung 5 A mit Halter · Lage angenommen",
@@ -1236,11 +1213,11 @@
    "rm": "Tastas davos · posiziun supponida"
   },
   "lade_led": {
-   "de": "RGB-Lade-LED · Lage angenommen",
-   "en": "RGB charging LED · position assumed",
-   "fr": "LED de charge RGB · position supposée",
-   "it": "LED di carica RGB · posizione presunta",
-   "rm": "LED da chargiar RGB · posiziun supponida"
+   "de": "RGB-Lade-LED",
+   "en": "RGB charging LED",
+   "fr": "LED de charge RGB",
+   "it": "LED di carica RGB",
+   "rm": "LED da chargiar RGB"
   },
   "mosfet_module": {
    "de": "MOSFET-Module · Lage angenommen",
@@ -1255,13 +1232,6 @@
    "fr": "Module IR 120°",
    "it": "Modulo IR 120°",
    "rm": "Modul IR 120°"
-  },
-  "luefterrad": {
-   "de": "Lüfterrad 30 × 30 · Masse angenommen",
-   "en": "Fan wheel 30 × 30 · size assumed",
-   "fr": "Hélice du ventilateur 30 × 30 · dimensions supposées",
-   "it": "Girante della ventola 30 × 30 · misure presunte",
-   "rm": "Roda dal ventilatur 30 × 30 · mesiras supponidas"
   },
   "lagesensor": {
    "de": "Lagesensor (geplant) · Masse angenommen, Lage angenommen",
@@ -1542,6 +1512,27 @@
    "fr": "Câble du module IR · dimensions supposées, position supposée",
    "it": "Cavo del modulo IR · misure presunte, posizione presunta",
    "rm": "Cabel dal modul IR · mesiras supponidas, posiziun supponida"
+  },
+  "folientastatur": {
+   "de": "Folientastatur 1 × 4 · Masse angenommen",
+   "en": "Membrane keypad 1 × 4 · size assumed",
+   "fr": "Clavier à membrane 1 × 4 · dimensions supposées",
+   "it": "Tastiera a membrana 1 × 4 · misure presunte",
+   "rm": "Tastatura da folia 1 × 4 · mesiras supponidas"
+  },
+  "ssd_karte": {
+   "de": "SSD-Karte mit zwei Lüftern (geplant) · Masse angenommen",
+   "en": "SSD card with two fans (planned) · size assumed",
+   "fr": "Carte SSD à deux ventilateurs (prévue) · dimensions supposées",
+   "it": "Scheda SSD con due ventole (prevista) · misure presunte",
+   "rm": "Carta SSD cun dus ventilaturs (planisada) · mesiras supponidas"
+  },
+  "kabel_tastatur": {
+   "de": "Verlängerung der Folientastatur (5 Adern) · Masse angenommen",
+   "en": "Extension of the membrane keypad (5 wires) · size assumed",
+   "fr": "Rallonge du clavier à membrane (5 fils) · dimensions supposées",
+   "it": "Prolunga della tastiera a membrana (5 fili) · misure presunte",
+   "rm": "Prolungaziun da la tastatura da folia (5 fils) · mesiras supponidas"
   }
  },
  "platten": [
@@ -1580,9 +1571,7 @@
    "teile": [
     "08",
     "14",
-    "19",
-    "20",
-    "21"
+    "19"
    ],
    "material": "ASA"
   },
@@ -1659,11 +1648,11 @@
   }
  ],
  "druck_hinweis": {
-  "de": "Bambu Lab X2D, Düse 0,4, Schicht 0,2. Filament und Druckzeit grob geschätzt (ca. 1290 g, ca. 73 h, ohne Halter seitlich 18). Zuerst ein Probestück.",
-  "en": "Bambu Lab X2D, nozzle 0.4, layer 0.2. Filament and print time roughly estimated (about 1290 g, about 73 h, without side holder 18). Print a test piece first.",
-  "fr": "Bambu Lab X2D, buse 0,4, couche 0,2. Filament et durée d'impression estimés grossièrement (env. 1290 g, env. 73 h, sans support latéral 18). D'abord une pièce d'essai.",
-  "it": "Bambu Lab X2D, ugello 0,4, strato 0,2. Filamento e tempo di stampa stimati grossolanamente (circa 1290 g, circa 73 h, senza supporto laterale 18). Prima un pezzo di prova.",
-  "rm": "Bambu Lab X2D, piz 0,4, strat 0,2. Filament e temp da stampa stimads grossamain (circa 1290 g, circa 73 h, senza tegnider lateral 18). L'emprim in toc d'emprova."
+  "de": "Bambu Lab X2D, Düse 0,4, Schicht 0,2. Filament und Druckzeit grob geschätzt (ca. 1280 g, ca. 72 h, ohne Halter seitlich 18). Zuerst ein Probestück.",
+  "en": "Bambu Lab X2D, nozzle 0.4, layer 0.2. Filament and print time roughly estimated (about 1280 g, about 72 h, without side holder 18). Print a test piece first.",
+  "fr": "Bambu Lab X2D, buse 0,4, couche 0,2. Filament et durée d'impression estimés grossièrement (env. 1280 g, env. 72 h, sans support latéral 18). D'abord une pièce d'essai.",
+  "it": "Bambu Lab X2D, ugello 0,4, strato 0,2. Filamento e tempo di stampa stimati grossolanamente (circa 1280 g, circa 72 h, senza supporto laterale 18). Prima un pezzo di prova.",
+  "rm": "Bambu Lab X2D, piz 0,4, strat 0,2. Filament e temp da stampa stimads grossamain (circa 1280 g, circa 72 h, senza tegnider lateral 18). L'emprim in toc d'emprova."
  },
  "einkauf": [
   {
@@ -1878,20 +1867,20 @@
    "gruppe": "befestigung"
   },
   {
-   "id": "luefter",
+   "id": "ssd_karte",
    "menge": "1",
-   "preis": 8,
-   "name": {
-    "de": "Axiallüfter 30 × 30 × 7,5, 5 V, 4-polig an FAN des Pi 5 (Lochabstand 24, Ø3,3) – nur wenn nicht vorhanden",
-    "en": "Axial fan 30 × 30 × 7.5, 5 V, 4-pin to FAN of the Pi 5 (holes 24 apart, Ø3.3) – only if you do not have one",
-    "fr": "Ventilateur axial 30 × 30 × 7,5, 5 V, 4 broches sur FAN du Pi 5 (entraxe 24, Ø3,3) – seulement si vous n'en avez pas",
-    "it": "Ventola assiale 30 × 30 × 7,5, 5 V, 4 pin su FAN del Pi 5 (interasse 24, Ø3,3) – solo se non ce l'hai",
-    "rm": "Ventilatur axial 30 × 30 × 7,5, 5 V, 4 pols vi da FAN dal Pi 5 (distanza 24, Ø3,3) – mo sch'el n'è betg avant maun"
-   },
-   "schaetzung": true,
-   "wenn_nicht_vorhanden": true,
+   "nr": "SpotPear SKU 0103085",
+   "preis": 0,
+   "noch_offen": true,
    "ersetzt": "cooler",
-   "gruppe": "rechner"
+   "gruppe": "rechner",
+   "name": {
+    "de": "SSD-Karte M.2 2280 für den PCIe-Anschluss des Pi 5 mit zwei Lüftern (z. B. SpotPear «Pi5-PCIe-M.2-SSD-2280-3IN1-Dual-Fans»), dazu eine M.2-NVMe-SSD 2280 – noch nicht bestellen: Masse unbekannt, Preis offen",
+    "en": "SSD card M.2 2280 for the PCIe port of the Pi 5 with two fans (e.g. SpotPear «Pi5-PCIe-M.2-SSD-2280-3IN1-Dual-Fans»), plus an M.2 NVMe SSD 2280 – do not order yet: dimensions unknown, price open",
+    "fr": "Carte SSD M.2 2280 pour le port PCIe du Pi 5 avec deux ventilateurs (p. ex. SpotPear « Pi5-PCIe-M.2-SSD-2280-3IN1-Dual-Fans »), plus un SSD M.2 NVMe 2280 – ne pas encore commander : cotes inconnues, prix ouvert",
+    "it": "Scheda SSD M.2 2280 per la porta PCIe del Pi 5 con due ventole (p. es. SpotPear «Pi5-PCIe-M.2-SSD-2280-3IN1-Dual-Fans»), più un SSD M.2 NVMe 2280 – non ordinare ancora: misure sconosciute, prezzo aperto",
+    "rm": "Carta SSD M.2 2280 per il port PCIe dal Pi 5 cun dus ventilaturs (p. ex. SpotPear «Pi5-PCIe-M.2-SSD-2280-3IN1-Dual-Fans»), ed ina SSD M.2 NVMe 2280 – anc betg empustar: mesiras nunenconuschentas, pretsch avert"
+   }
   },
   {
    "id": "hohlbuchse",
@@ -1899,11 +1888,11 @@
    "preis": 5,
    "schaetzung": true,
    "name": {
-    "de": "Hohlstecker-Einbaubuchse 5,5 / 2,1 mm mit Mutter und Gummikappe, ≥ 3 A (statt GX16; in die Bohrfläche hinten)",
-    "en": "Panel DC jack 5.5 / 2.1 mm with nut and rubber cap, ≥ 3 A (instead of GX16; into the drilling area at the back)",
-    "fr": "Embase jack DC 5,5 / 2,1 mm avec écrou et capuchon caoutchouc, ≥ 3 A (au lieu du GX16 ; dans la zone de perçage arrière)",
-    "it": "Presa jack DC da pannello 5,5 / 2,1 mm con dado e cappuccio in gomma, ≥ 3 A (invece del GX16; nella zona da forare dietro)",
-    "rm": "Bischla DC da montar 5,5 / 2,1 mm cun mutter e chapitscha da gumma, ≥ 3 A (empè dal GX16; en la surfatscha da forar davos)"
+    "de": "Hohlstecker-Einbaubuchse 5,5 / 2,1 mm mit Mutter und Gummikappe, ≥ 3 A (statt GX16; in das Loch Ø 12 hinten)",
+    "en": "Panel DC jack 5.5 / 2.1 mm with nut and rubber cap, ≥ 3 A (instead of GX16; into the hole Ø 12 at the back)",
+    "fr": "Embase jack DC 5,5 / 2,1 mm avec écrou et capuchon caoutchouc, ≥ 3 A (au lieu du GX16 ; dans le trou Ø 12 à l'arrière)",
+    "it": "Presa jack DC da pannello 5,5 / 2,1 mm con dado e cappuccio in gomma, ≥ 3 A (invece del GX16; nel foro Ø 12 dietro)",
+    "rm": "Bischla DC da montar 5,5 / 2,1 mm cun mutter e chapitscha da gumma, ≥ 3 A (empè dal GX16; en il rutg Ø 12 davos)"
    },
    "ersetzt": "gx16",
    "gruppe": "strom"
@@ -1937,6 +1926,21 @@
    },
    "ersetzt": "chled",
    "gruppe": "strom"
+  },
+  {
+   "id": "folientastatur",
+   "menge": "1",
+   "preis": 5,
+   "schaetzung": true,
+   "wenn_nicht_vorhanden": true,
+   "gruppe": "strom",
+   "name": {
+    "de": "Folientastatur 1 × 4, selbstklebend, 70 × 20 mm, 5-poliger Stecker, dazu eine Verlängerung mit 5 Adern (rund 15 cm) – für die 4 Zusatztasten, nur wenn nicht vorhanden",
+    "en": "Membrane keypad 1 × 4, self-adhesive, 70 × 20 mm, 5-pin plug, plus an extension with 5 wires (about 15 cm) – for the 4 extra buttons, only if you do not have one",
+    "fr": "Clavier à membrane 1 × 4, autocollant, 70 × 20 mm, fiche 5 broches, plus une rallonge à 5 fils (env. 15 cm) – pour les 4 touches supplémentaires, seulement si vous n'en avez pas",
+    "it": "Tastiera a membrana 1 × 4, autoadesiva, 70 × 20 mm, connettore a 5 poli, più una prolunga a 5 fili (circa 15 cm) – per i 4 tasti supplementari, solo se non ce l'hai",
+    "rm": "Tastatura da folia 1 × 4, autotatganta, 70 × 20 mm, plug da 5 pols, ed ina prolungaziun cun 5 fils (circa 15 cm) – per las 4 tastas supplementaras, mo sch'ella n'è betg avant maun"
+   }
   },
   {
    "id": "vorwid",
@@ -2094,11 +2098,11 @@
    "preis": 0,
    "wenn_nicht_vorhanden": true,
    "name": {
-    "de": "Abstandhalter M2.5 × 18 mm mit Schrauben, zwischen X1206 und Pi 5 – Länge und Gewinde ANGENOMMEN, zuerst messen; liegen dem X1206 passende bei, diese nehmen (Preis nicht eingerechnet)",
-    "en": "Standoffs M2.5 × 18 mm with screws, between X1206 and Pi 5 – length and thread ASSUMED, measure first; if suitable ones come with the X1206, use those (price not included)",
-    "fr": "Entretoises M2.5 × 18 mm avec vis, entre X1206 et Pi 5 – longueur et filetage SUPPOSÉS, mesurer d'abord ; si la X1206 en fournit de compatibles, les utiliser (prix non compris)",
-    "it": "Distanziali M2.5 × 18 mm con viti, tra X1206 e Pi 5 – lunghezza e filettatura PRESUNTE, prima misurare; se la X1206 ne include di adatti, usare quelli (prezzo non incluso)",
-    "rm": "Distanziaders M2.5 × 18 mm cun scrauvs, tranter X1206 e Pi 5 – lunghezza e filetta SUPPONIDAS, mesirar l'emprim; sche la X1206 cuntegna adattads, duvrar quels (pretsch betg cumpiglià)"
+    "de": "Abstandhalter M2.5 × 11 mm mit Schrauben, zwischen X1206 und Pi 5 – Länge und Gewinde ANGENOMMEN, zuerst messen; liegen dem X1206 passende bei, diese nehmen (Preis nicht eingerechnet)",
+    "en": "Standoffs M2.5 × 11 mm with screws, between X1206 and Pi 5 – length and thread ASSUMED, measure first; if suitable ones come with the X1206, use those (price not included)",
+    "fr": "Entretoises M2.5 × 11 mm avec vis, entre X1206 et Pi 5 – longueur et filetage SUPPOSÉS, mesurer d'abord ; si la X1206 en fournit de compatibles, les utiliser (prix non compris)",
+    "it": "Distanziali M2.5 × 11 mm con viti, tra X1206 e Pi 5 – lunghezza e filettatura PRESUNTE, prima misurare; se la X1206 ne include di adatti, usare quelli (prezzo non incluso)",
+    "rm": "Distanziaders M2.5 × 11 mm cun scrauvs, tranter X1206 e Pi 5 – lunghezza e filetta SUPPONIDAS, mesirar l'emprim; sche la X1206 cuntegna adattads, duvrar quels (pretsch betg cumpiglià)"
    },
    "gruppe": "v6"
   },
@@ -2358,11 +2362,11 @@
     "rm": "X1206 + Pi 5 cun tegnider intern"
    },
    "text": {
-    "de": "Ausserhalb des Gehäuses vormontieren: X1206 mit 4 × 21700 (gleiche Spannung), Moosgummi auf die Ecken (vorne rechts gibt es keine Auflage), so dick, dass die Platine leicht klemmt, dann den Innenhalter (16) um die Platine setzen (im Gehäuse geht das nicht: die USB-A-Buchsen stehen 2,3 mm vor). 4 Abstandhalter 18 mm (angenommen) auf die X1206, Pi darauf. Alles zusammen gekippt (35–55°) unter dem Tablar K3 hindurch ins Unterteil auf die Rippen setzen, mit 4 × M3 × 8 festschrauben (M3 × 10 stiessen am Boden an). Die Schraube vorne links (40 / 10) liegt unter dem Tablar K3: Schraubendreher durch das Loch Ø 10 im Tablar. Beta: der Innenhalter lässt RJ45 des Pi und USB-A der X1206 frei; Moosgummi 3 mm unter der X1206 (Annahme, siehe Nachmessen).",
-    "en": "Pre-assemble outside the case: X1206 with 4 × 21700 (same voltage), foam rubber on the corners (no support at the front right), thick enough that the board is held lightly, then put the inner holder (16) around the board (not possible inside the case: the USB-A sockets stick out 2.3 mm). 4 standoffs 18 mm (assumed) onto the X1206, Pi on top. Put everything together, tilted (35–55°), under shelf K3 into the lower part onto the ribs and fix with 4 × M3 × 8 (M3 × 10 would hit the floor). The front left screw (40 / 10) is below shelf K3: screwdriver through the hole Ø 10 in the shelf. Beta: the inner holder leaves the RJ45 of the Pi and the USB-A of the X1206 free; 3 mm foam rubber under the X1206 (assumption, see measuring).",
-    "fr": "Prémonter hors du boîtier : X1206 avec 4 × 21700 (même tension), caoutchouc mousse sur les coins (pas d'appui à l'avant droit), assez épais pour que la carte soit légèrement serrée, puis poser le support intérieur (16) autour de la carte (impossible dans le boîtier : les prises USB-A dépassent de 2,3 mm). 4 entretoises 18 mm (supposé) sur la X1206, Pi dessus. Glisser le tout incliné (35–55°) sous la tablette K3 dans la partie inférieure, sur les nervures, et fixer avec 4 × M3 × 8 (M3 × 10 toucheraient le fond). La vis avant gauche (40 / 10) est sous la tablette K3 : passer le tournevis par le trou Ø 10 de la tablette. Bêta : le support intérieur laisse libres le RJ45 du Pi et l'USB-A de la X1206 ; caoutchouc mousse de 3 mm sous la X1206 (hypothèse, voir à mesurer).",
-    "it": "Premontare fuori dalla custodia: X1206 con 4 × 21700 (stessa tensione), gomma espansa sugli angoli (davanti a destra non c'è appoggio), spessa abbastanza da tenere leggermente la scheda, poi mettere il supporto interno (16) attorno alla scheda (dentro la custodia non è possibile: le prese USB-A sporgono di 2,3 mm). 4 distanziali 18 mm (presunto) sulla X1206, Pi sopra. Inserire il tutto inclinato (35–55°) sotto il ripiano K3 nella parte inferiore, sulle nervature, e fissare con 4 × M3 × 8 (M3 × 10 toccherebbero il fondo). La vite anteriore sinistra (40 / 10) sta sotto il ripiano K3: cacciavite attraverso il foro Ø 10 del ripiano. Beta: il supporto interno lascia liberi l'RJ45 del Pi e l'USB-A della X1206; gomma spugnosa di 3 mm sotto la X1206 (ipotesi, vedi da misurare).",
-    "rm": "Premuntar ordaifer la chascha: X1206 cun 4 × 21700 (medema tensiun), gumma da spema sin ils chantuns (davant a dretga n'è nagin poz), uschè grossa che la platina vegn tegnida levamain, lura metter il tegnider intern (16) enturn la platina (en la chascha na va quai betg: las bischlas USB-A stattan 2,3 mm ordaifer). 4 distanziaders 18 mm (supponì) sin la X1206, Pi sisura. Metter tut ensemen, pendent (35–55°), sut il tablar K3 en la part sut sin las costas e fixar cun 4 × M3 × 8 (M3 × 10 tutgassan il fund). Il scrauv davant a sanestra (40 / 10) è sut il tablar K3: scruvader tras la fora Ø 10 dal tablar. Beta: il tegnider dadens lascha liber il RJ45 dal Pi e l'USB-A da la X1206; gumma da spima da 3 mm sut la X1206 (supposiziun, vesair mesirar)."
+    "de": "Ausserhalb des Gehäuses vormontieren: X1206 mit 4 × 21700 (gleiche Spannung), Moosgummi auf die Ecken (vorne rechts gibt es keine Auflage), so dick, dass die Platine leicht klemmt, dann den Innenhalter (16) um die Platine setzen (im Gehäuse geht das nicht: die USB-A-Buchsen stehen 2,3 mm vor). 4 Abstandhalter 11 mm (angenommen) auf die X1206, Pi darauf. Alles zusammen gekippt (35–55°) unter dem Tablar K3 hindurch ins Unterteil auf die Rippen setzen, mit 4 × M3 × 8 festschrauben (M3 × 10 stiessen am Boden an). Die Schraube vorne links (40 / 10) liegt unter dem Tablar K3: Schraubendreher durch das Loch Ø 10 im Tablar. Beta: der Innenhalter lässt RJ45 des Pi und USB-A der X1206 frei; Moosgummi 3 mm unter der X1206 (Annahme, siehe Nachmessen).",
+    "en": "Pre-assemble outside the case: X1206 with 4 × 21700 (same voltage), foam rubber on the corners (no support at the front right), thick enough that the board is held lightly, then put the inner holder (16) around the board (not possible inside the case: the USB-A sockets stick out 2.3 mm). 4 standoffs 11 mm (assumed) onto the X1206, Pi on top. Put everything together, tilted (35–55°), under shelf K3 into the lower part onto the ribs and fix with 4 × M3 × 8 (M3 × 10 would hit the floor). The front left screw (40 / 10) is below shelf K3: screwdriver through the hole Ø 10 in the shelf. Beta: the inner holder leaves the RJ45 of the Pi and the USB-A of the X1206 free; 3 mm foam rubber under the X1206 (assumption, see measuring).",
+    "fr": "Prémonter hors du boîtier : X1206 avec 4 × 21700 (même tension), caoutchouc mousse sur les coins (pas d'appui à l'avant droit), assez épais pour que la carte soit légèrement serrée, puis poser le support intérieur (16) autour de la carte (impossible dans le boîtier : les prises USB-A dépassent de 2,3 mm). 4 entretoises 11 mm (supposé) sur la X1206, Pi dessus. Glisser le tout incliné (35–55°) sous la tablette K3 dans la partie inférieure, sur les nervures, et fixer avec 4 × M3 × 8 (M3 × 10 toucheraient le fond). La vis avant gauche (40 / 10) est sous la tablette K3 : passer le tournevis par le trou Ø 10 de la tablette. Bêta : le support intérieur laisse libres le RJ45 du Pi et l'USB-A de la X1206 ; caoutchouc mousse de 3 mm sous la X1206 (hypothèse, voir à mesurer).",
+    "it": "Premontare fuori dalla custodia: X1206 con 4 × 21700 (stessa tensione), gomma espansa sugli angoli (davanti a destra non c'è appoggio), spessa abbastanza da tenere leggermente la scheda, poi mettere il supporto interno (16) attorno alla scheda (dentro la custodia non è possibile: le prese USB-A sporgono di 2,3 mm). 4 distanziali 11 mm (presunto) sulla X1206, Pi sopra. Inserire il tutto inclinato (35–55°) sotto il ripiano K3 nella parte inferiore, sulle nervature, e fissare con 4 × M3 × 8 (M3 × 10 toccherebbero il fondo). La vite anteriore sinistra (40 / 10) sta sotto il ripiano K3: cacciavite attraverso il foro Ø 10 del ripiano. Beta: il supporto interno lascia liberi l'RJ45 del Pi e l'USB-A della X1206; gomma spugnosa di 3 mm sotto la X1206 (ipotesi, vedi da misurare).",
+    "rm": "Premuntar ordaifer la chascha: X1206 cun 4 × 21700 (medema tensiun), gumma da spema sin ils chantuns (davant a dretga n'è nagin poz), uschè grossa che la platina vegn tegnida levamain, lura metter il tegnider intern (16) enturn la platina (en la chascha na va quai betg: las bischlas USB-A stattan 2,3 mm ordaifer). 4 distanziaders 11 mm (supponì) sin la X1206, Pi sisura. Metter tut ensemen, pendent (35–55°), sut il tablar K3 en la part sut sin las costas e fixar cun 4 × M3 × 8 (M3 × 10 tutgassan il fund). Il scrauv davant a sanestra (40 / 10) è sut il tablar K3: scruvader tras la fora Ø 10 dal tablar. Beta: il tegnider dadens lascha liber il RJ45 dal Pi e l'USB-A da la X1206; gumma da spima da 3 mm sut la X1206 (supposiziun, vesair mesirar)."
    }
   },
   {
@@ -2420,35 +2424,33 @@
     "rm": "Cabels plats da las cameras"
    },
    "text": {
-    "de": "Kürzester Weg, rund 120 mm: vom Stecker am Pi gerade hoch, vor dem Luftkanal durch und unter dem Deckel schräg nach hinten zur Kammklemme. Danach den Deckel nur vorsichtig anheben, das Kabel hat rund 3 cm Reserve.",
-    "en": "Shortest way, about 120 mm: straight up from the connector on the Pi, in front of the air duct and under the lid diagonally back to the comb clamp. Afterwards lift the lid only carefully, the cable has about 3 cm to spare.",
-    "fr": "Chemin le plus court, env. 120 mm : monter tout droit depuis le connecteur du Pi, passer devant le conduit d'air et, sous le couvercle, en biais vers l'arrière jusqu'au serre-câbles. Ensuite, soulever le couvercle avec précaution, le câble a env. 3 cm de réserve.",
-    "it": "Via più corta, circa 120 mm: dal connettore del Pi dritto in su, davanti al canale dell'aria e sotto il coperchio in diagonale indietro fino al morsetto. Poi sollevare il coperchio con cautela, il cavo ha circa 3 cm di riserva.",
-    "rm": "La via la pli curta, circa 120 mm: dal connectur dal Pi grad ensi, davant il chanal d'aria e sut il cuvercle en diagonala enavos tar la clamma. Suenter auzar il cuvercle cun precauziun, il cabel ha circa 3 cm reserva."
+    "de": "Vor dem Aufsetzen der SSD-Karte einstecken. Kopfkamera: zwischen Pi und Karte flach nach hinten, hinter dem Pi schräg hoch zur Kammklemme, im Gehäuse rund 120 mm. Weitwinkel-Kamera: flach über die Netzwerkbuchse nach vorne. Kabel nicht knicken und nicht vor die Lüfter legen. Danach den Deckel nur vorsichtig anheben, das Kabel der Kopfkamera hat rund 3 cm Reserve. Wege gerechnet, an der echten Karte prüfen.",
+    "en": "Plug in before fitting the SSD card. Head camera: flat to the back between Pi and card, behind the Pi diagonally up to the comb clamp, about 120 mm inside the case. Wide-angle camera: flat to the front over the network socket. Do not crease the cables or put them in front of the fans. Afterwards lift the lid only carefully, the head camera cable has about 3 cm to spare. Ways calculated, check them with the real card.",
+    "fr": "Brancher avant de poser la carte SSD. Caméra de tête : à plat vers l'arrière entre le Pi et la carte, puis en biais vers le haut derrière le Pi jusqu'au serre-câbles, env. 120 mm dans le boîtier. Caméra grand angle : à plat vers l'avant par-dessus la prise réseau. Ne pas plier les nappes à angle vif ni les poser devant les ventilateurs. Ensuite, soulever le couvercle avec précaution, la nappe de la caméra de tête a env. 3 cm de réserve. Chemins calculés, à vérifier avec la vraie carte.",
+    "it": "Collegare prima di montare la scheda SSD. Fotocamera di testa: piatto verso dietro tra Pi e scheda, dietro il Pi in diagonale su fino al morsetto, circa 120 mm nella custodia. Fotocamera grandangolare: piatto in avanti sopra la presa di rete. Non piegare i cavi e non metterli davanti alle ventole. Poi sollevare il coperchio con cautela, il cavo della fotocamera di testa ha circa 3 cm di riserva. Percorsi calcolati, verificarli con la scheda vera.",
+    "rm": "Connectar avant che metter si la carta SSD. Camera dal chau: plat enavos tranter il Pi e la carta, davos il Pi en diagonala ensi tar la clamma, circa 120 mm en la chascha. Camera da gronda vista: plat enavant sur la buchsa da rait. Betg faudar ils cabels e betg metter els avant ils ventilaturs. Suenter auzar il cuvercle cun precauziun, il cabel da la camera dal chau ha circa 3 cm reserva. Vias calculadas, controllar cun la carta reala."
    }
   },
   {
    "nr": 8,
    "teile": [
-    "fanholder",
-    "cooler",
+    "ssd_karte",
     "fanplug",
-    "duct",
     "pi"
    ],
    "titel": {
-    "de": "Lüfter: Halter, Stecker, Luftkanal",
-    "en": "Fan: holder, plug, air duct",
-    "fr": "Ventilateur : support, fiche, conduit d'air",
-    "it": "Ventola: supporto, spina, condotto d'aria",
-    "rm": "Ventilatur: tegnider, plug, chanal d'aria"
+    "de": "SSD-Karte mit zwei Lüftern",
+    "en": "SSD card with two fans",
+    "fr": "Carte SSD à deux ventilateurs",
+    "it": "Scheda SSD con due ventole",
+    "rm": "Carta SSD cun dus ventilaturs"
    },
    "text": {
-    "de": "Lüfter in den Halter (20) klipsen: Blasrichtung nach unten, von unten auf die 4 Stifte drücken, bis sie einrasten. Halter mit den 2 Klipsfüssen in die 2 Kühler-Löcher neben dem SoC drücken, bis es klickt (Lüfter 3 mm über dem SoC). Stecker an FAN (der Pi regelt). Luftkanal (21) von oben aufstecken, bis die 2 Nasen einrasten, Mündung zum Einlass rechts. Abziehbar für Pi und SD. Beta: Einlass rechts an derselben Stelle wie v6 – Lüfterhalter 20 und Luftkanal 21 bleiben.",
-    "en": "Clip the fan into the holder (20): airflow downwards, push it onto the 4 pins from below until they snap in. Press the holder with its 2 clip feet into the 2 cooler holes next to the SoC until it clicks (fan 3 mm above the SoC). Plug into FAN (the Pi controls it). Plug the air duct (21) on from above until the 2 lugs snap in, mouth towards the inlet on the right. Pull it off to reach the Pi and SD. Beta: inlet on the right at the same place as v6 – fan holder 20 and air duct 21 stay.",
-    "fr": "Clipser le ventilateur dans le support (20) : flux vers le bas, le pousser par le dessous sur les 4 tiges jusqu'à l'encliquetage. Enfoncer le support avec ses 2 pieds à clipser dans les 2 trous du refroidisseur près du SoC jusqu'au clic (ventilateur 3 mm au-dessus du SoC). Fiche sur FAN (le Pi régule). Emboîter le conduit d'air (21) par le dessus jusqu'à ce que les 2 ergots s'enclenchent, embouchure vers l'entrée à droite. Se retire pour accéder au Pi et à la SD. Bêta : entrée à droite au même endroit que la v6 – support du ventilateur 20 et conduit d'air 21 restent.",
-    "it": "Agganciare la ventola nel supporto (20): flusso verso il basso, spingerla da sotto sui 4 perni finché scattano. Premere il supporto con i 2 piedini a scatto nei 2 fori del dissipatore accanto al SoC finché fa clic (ventola 3 mm sopra il SoC). Spina su FAN (il Pi regola). Innestare il condotto d'aria (21) dall'alto finché i 2 dentini scattano, bocca verso l'ingresso a destra. Si toglie per raggiungere Pi e SD. Beta: ingresso a destra nello stesso punto della v6 – supporto ventola 20 e condotto d'aria 21 restano.",
-    "rm": "Clipsar il ventilatur en il tegnider (20): direcziun da l'aria engiu, smatgar el da sut sin ils 4 pivels, fin ch'els sa ferman. Smatgar il tegnider cun ils 2 pes da clipsar en las 2 rusnas dal sfradentader sper il SoC, fin ch'i fa clic (ventilatur 3 mm sur il SoC). Plug sin FAN (il Pi regla). Enfilar il chanal d'aria (21) da sura, fin che las 2 nasas sa ferman, bucca vers l'entrada a dretga. Sa lascha prender davent per il Pi e la SD. Beta: entrada a dretga al medem lieu sco v6 – tegnider dal ventilatur 20 e chanal d'aria 21 restan."
+    "de": "Karte noch nicht gekauft, darum nur der Plan: Vier Abstandhalter auf den Pi, das kurze PCIe-Flachkabel am Pi und an der Karte einstecken, Karte aufsetzen und festschrauben, SSD einsetzen. Zuerst die Stecker an der Stiftleiste und beide Kamerakabel (Schritt 7). Der eine Lüfter kühlt den Prozessor, der andere die SSD, die Luft kommt von rechts durch den Einlass. Lüfterhalter 20 und Luftkanal 21 braucht es in v7 nicht mehr. Ob die Lüfter am Stecker FAN des Pi hängen oder dauernd laufen, klärt sich mit der Karte.",
+    "en": "Card not bought yet, so this is only the plan: four standoffs onto the Pi, plug the short PCIe ribbon cable into Pi and card, put the card on and screw it down, insert the SSD. First the plugs on the pin header and both camera cables (step 7). One fan cools the processor, the other the SSD, the air comes in through the inlet on the right. Fan holder 20 and air duct 21 are no longer needed in v7. Whether the fans hang on the FAN plug of the Pi or run all the time will be clear once the card is here.",
+    "fr": "Carte pas encore achetée, donc seulement le plan : quatre entretoises sur le Pi, brancher la courte nappe PCIe sur le Pi et la carte, poser et visser la carte, insérer le SSD. D'abord les fiches du connecteur GPIO et les deux nappes de caméra (étape 7). Un ventilateur refroidit le processeur, l'autre le SSD, l'air entre à droite. Le support du ventilateur 20 et le conduit d'air 21 ne sont plus nécessaires dans la v7. Si les ventilateurs se branchent sur FAN du Pi ou tournent en permanence, on le saura avec la carte.",
+    "it": "Scheda non ancora acquistata, quindi solo il piano: quattro distanziali sul Pi, collegare il corto cavo piatto PCIe a Pi e scheda, montare e avvitare la scheda, inserire l'SSD. Prima i connettori sui pin GPIO e i due cavi delle fotocamere (passo 7). Una ventola raffredda il processore, l'altra l'SSD, l'aria entra da destra. Il supporto ventola 20 e il condotto d'aria 21 non servono più nella v7. Se le ventole vanno su FAN del Pi o girano sempre si vedrà con la scheda.",
+    "rm": "Carta anc betg cumprada, perquai mo il plan: quatter distanziaders sin il Pi, connectar il curt cabel plat PCIe vi dal Pi e da la carta, metter si e fixar la carta, metter en la SSD. L'emprim ils plugs sin la glista da pins ed ils dus cabels da las cameras (pass 7). In ventilatur sfraida il processur, l'auter la SSD, l'aria vegn da dretga tras l'entrada. Il tegnider dal ventilatur 20 ed il chanal d'aria 21 na dovri betg pli en la v7. Sch'ils ventilaturs pendan vi dal plug FAN dal Pi u van adina sa mussa cun la carta."
    }
   },
   {
@@ -2665,21 +2667,24 @@
   {
    "nr": 18,
    "teile": [
-    "tub"
+    "tub",
+    "ladebuchse",
+    "lade_led",
+    "folientastatur"
    ],
    "titel": {
-    "de": "Rückwand bohren",
-    "en": "Drill the rear wall",
-    "fr": "Percer la paroi arrière",
-    "it": "Forare la parete posteriore",
-    "rm": "Furar la paraid davos"
+    "de": "Rückwand: Ladebuchse, Lade-LED, Folientastatur",
+    "en": "Rear wall: charging socket, charging LED, membrane keypad",
+    "fr": "Paroi arrière : prise de charge, LED de charge, clavier à membrane",
+    "it": "Parete posteriore: presa di carica, LED di carica, tastiera a membrana",
+    "rm": "Paraid davos: buchsa da chargiar, LED da chargiar, tastatura da folia"
    },
    "text": {
-    "de": "Buchsen und Schalter selbst bohren: Bohrfläche 60 × 40 mm hinten links (dahinter 30 mm frei). Beta: das Loch für den Taster PSW ist schon da (Schritt 5).",
-    "en": "Drill the sockets and switch yourself: drilling area 60 × 40 mm at the back left (30 mm free behind it). Beta: the hole for the button PSW is already there (step 5).",
-    "fr": "Percer soi-même prises et interrupteur : zone de perçage 60 × 40 mm à l'arrière gauche (30 mm libres derrière). Bêta : le trou du bouton PSW existe déjà (étape 5).",
-    "it": "Forare da sé prese e interruttore: area di foratura 60 × 40 mm dietro a sinistra (30 mm liberi dietro). Beta: il foro per il pulsante PSW c'è già (passo 5).",
-    "rm": "Furar sez las bustgas ed il cumutatur: surfatscha da furar 60 × 40 mm davos a sanestra (davostiers 30 mm liber). Beta: il rutg per il buttun PSW è gia qua (pass 5)."
+    "de": "Am besten vor dem Schliessen des Deckels. Ladebuchse von aussen in das Loch Ø 12, Mutter innen, dann Haube 43 (Schritt 22). RGB-Lade-LED von innen in den Halter stecken, bis der Bund aufliegt, innen mit einem Tropfen Kleber sichern, aussen die Fase mit klarem Silikon füllen (regendicht). Folientastatur: Kabel mit dem Stecker durch den Schlitz führen, Tastatur in die Mulde kleben (Fläche vorher mit Alkohol reinigen), innen die Verlängerung mit 5 Adern anstecken: Taste 1–4 = GPIO 25 / 20 / 21 / 19, gemeinsame Leitung an GND. Löcher für weitere Taster bohrst du selbst: Platz ist über der Lade-LED, rund 40 × 20 mm. Das Loch für den Taster PSW ist schon da (Schritt 5).",
+    "en": "Best done before closing the lid. Charging socket from outside into the hole Ø 12, nut inside, then hood 43 (step 22). Push the RGB charging LED into the holder from inside until the collar rests, secure inside with a drop of glue, fill the chamfer outside with clear silicone (rainproof). Membrane keypad: feed the cable with the plug through the slot, stick the keypad into the recess (clean the surface with alcohol first), connect the extension with 5 wires inside: button 1–4 = GPIO 25 / 20 / 21 / 19, common wire to GND. You drill holes for further push buttons yourself: there is room above the charging LED, about 40 × 20 mm. The hole for the button PSW is already there (step 5).",
+    "fr": "De préférence avant de fermer le couvercle. Prise de charge par l'extérieur dans le trou Ø 12, écrou à l'intérieur, puis capot 43 (étape 22). Enfoncer la LED de charge RGB dans le support par l'intérieur jusqu'à la collerette, la fixer avec une goutte de colle, remplir le chanfrein extérieur de silicone transparent (étanche à la pluie). Clavier à membrane : passer le câble avec la fiche par la fente, coller le clavier dans le creux (nettoyer d'abord à l'alcool), brancher à l'intérieur la rallonge à 5 fils : touche 1–4 = GPIO 25 / 20 / 21 / 19, fil commun à GND. Les trous pour d'autres boutons se percent soi-même : il y a de la place au-dessus de la LED de charge, env. 40 × 20 mm. Le trou du bouton PSW existe déjà (étape 5).",
+    "it": "Meglio prima di chiudere il coperchio. Presa di carica da fuori nel foro Ø 12, dado all'interno, poi cappa 43 (passo 22). Inserire il LED di carica RGB nel supporto dall'interno finché il collare appoggia, fissarlo con una goccia di colla, riempire lo smusso esterno con silicone trasparente (a prova di pioggia). Tastiera a membrana: far passare il cavo con il connettore nella fessura, incollare la tastiera nell'incavo (prima pulire con alcol), collegare all'interno la prolunga a 5 fili: tasto 1–4 = GPIO 25 / 20 / 21 / 19, filo comune a GND. I fori per altri pulsanti si fanno da sé: c'è posto sopra il LED di carica, circa 40 × 20 mm. Il foro per il pulsante PSW c'è già (passo 5).",
+    "rm": "Il meglier avant che serrar il cuvertgel. Buchsa da chargiar da dadora en il rutg Ø 12, mutter dadens, lura chapitscha 43 (pass 22). Metter la LED da chargiar RGB da dadens en il tegnider fin ch'il collar tutga, fixar cun in gut cola, emplenir dadora la fasa cun silicon cler (stagn cunter plievgia). Tastatura da folia: manar il cabel cun il plug tras la fessa, tatgar la tastatura en la chavorgia (nettegiar l'emprim cun alcohol), connectar dadens la prolungaziun cun 5 fils: tasta 1–4 = GPIO 25 / 20 / 21 / 19, fil cuminaivel a GND. Rutgs per autras tastas foras ti sez: plaz datti sur la LED da chargiar, circa 40 × 20 mm. Il rutg per il buttun PSW è gia qua (pass 5)."
    }
   },
   {
@@ -2747,21 +2752,22 @@
   {
    "nr": 22,
    "teile": [
+    "haube_klein",
     "tub"
    ],
    "titel": {
-    "de": "Regenhaube klein 43 (Platzhalter)",
-    "en": "Small rain hood 43 (placeholder)",
-    "fr": "Petit capot de pluie 43 (espace réservé)",
-    "it": "Piccola cappa antipioggia 43 (segnaposto)",
-    "rm": "Pitschna chapitscha da plievgia 43 (plazzaplazza)"
+    "de": "Regenhaube klein 43 über der Ladebuchse",
+    "en": "Small rain hood 43 above the charging socket",
+    "fr": "Petit capot de pluie 43 au-dessus de la prise de charge",
+    "it": "Piccola cappa antipioggia 43 sopra la presa di carica",
+    "rm": "Pitschna chapitscha da plievgia 43 sur la buchsa da chargiar"
    },
    "text": {
-    "de": "Nur ein Platzhalter für eine Buchse hinten (z. B. Ladestecker): Lage selbst wählen, Flansch an die Rückwand halten, 2 Löcher Ø 2,5 bohren und mit 2 × M3 selbstschneidend festschrauben. Details folgen später.",
-    "en": "Only a placeholder for a socket at the back (e.g. charging plug): choose the place yourself, hold the flange against the rear wall, drill 2 holes Ø 2.5 and fix with 2 × M3 self-tapping screws. Details will follow later.",
-    "fr": "Seulement un espace réservé pour une prise à l'arrière (p. ex. prise de charge) : choisir soi-même l'emplacement, tenir la bride contre la paroi arrière, percer 2 trous Ø 2,5 et fixer avec 2 vis M3 autotaraudeuses. Détails plus tard.",
-    "it": "Solo un segnaposto per una presa dietro (p. es. presa di carica): scegliere da sé la posizione, tenere la flangia contro la parete posteriore, forare 2 fori Ø 2,5 e fissare con 2 viti M3 autofilettanti. Dettagli più avanti.",
-    "rm": "Mo in plazzaplazza per ina bischla davos (p. ex. bischla da chargiar): tscherner sez il lieu, tegnair il flansch vi da la paraid davos, forar 2 rutgs Ø 2,5 e fixar cun 2 scrauvs M3 autofiletantas. Detagls suondan pli tard."
+    "de": "Haube 43 über die Ladebuchse halten und oben mit 2 × M3 selbstschneidend in die zwei Löcher Ø 2,5 der Rückwand schrauben (nicht zu fest). Hinter die Lasche einen dünnen Strich Silikon. Der Ausschnitt hinten lässt einen geraden Stecker bis Ø 12 durch. Das Ladekabel in einem Bogen nach unten hängen lassen, damit Regen abtropft.",
+    "en": "Hold hood 43 over the charging socket and screw it at the top with 2 × M3 self-tapping into the two holes Ø 2.5 of the rear wall (not too tight). A thin line of silicone behind the tab. The cut-out at the back lets a straight plug up to Ø 12 through. Let the charging cable hang down in a loop so that rain drips off.",
+    "fr": "Tenir le capot 43 sur la prise de charge et le visser en haut avec 2 vis M3 autotaraudeuses dans les deux trous Ø 2,5 de la paroi arrière (sans trop serrer). Un mince trait de silicone derrière la patte. La découpe arrière laisse passer une fiche droite jusqu'à Ø 12. Laisser pendre le câble de charge en boucle vers le bas pour que la pluie s'égoutte.",
+    "it": "Tenere la cappa 43 sopra la presa di carica e avvitarla in alto con 2 viti M3 autofilettanti nei due fori Ø 2,5 della parete posteriore (non troppo strette). Un filo sottile di silicone dietro la linguetta. L'apertura posteriore lascia passare una spina dritta fino a Ø 12. Lasciar pendere il cavo di carica ad ansa verso il basso, così la pioggia gocciola via.",
+    "rm": "Tegnair la chapitscha 43 sur la buchsa da chargiar e scruvar ella sisum cun 2 × M3 autofiletants en ils dus rutgs Ø 2,5 da la paraid davos (betg memia ferm). Davos la latta in fin strich silicon. La tagliada davos lascha passar in plug grad fin Ø 12. Laschar pender il cabel da chargiar en in artg engiu, per che la plievgia guttia giu."
    }
   },
   {
