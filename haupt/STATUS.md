@@ -1,11 +1,11 @@
-Zeit: 02.01. 13:34
+Zeit: 02.01. 13:39
 Teil: MoveEye 5.50.0 mit Kanex
 Ampel: 🟡
 Prozent: 70
-Macht gerade: neuer Haupt-Chat läuft, Kanex-Korrektur wird in die Version genommen und geprüft
-Fertig: offen, zuerst Vorlauf, dann grosse Prüfung
+Macht gerade: Kanex-Korrektur ist drin, der Vorlauf läuft auf GitHub
+Fertig: 02.01. 15:30–18:00, Unsicherheit gross, danach braucht es das Codewort
 Assistenten: 0
-Wartet auf Besitzer: nichts
+Wartet auf Besitzer: Codewort für drei kleine Fehler in den Hilfen
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
