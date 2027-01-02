@@ -5973,6 +5973,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `tier_bilder.gd` – Vorher/Nachher-Bilder der Tiere (Paket 3 «Tiere echt»), ohne Fenster unter Xvfb aus dem Quelltext:
 - `tier_fps.sh` – Bilder/s mit Tieren (Flora Paket 3) auf dem HP: Normal und Hoch, je mit den Grundformen (MW_TIERE=alt) und den Modellen
 - `tier_modelle.py` – Tier-Modelle mit Skelett und Bewegungen für den Simulator («Flora und Fauna»; Paket 3 «Tiere echt»).
+- `tier_packen_test.gd` – Test: die zehn Tier-Dateien modelle/<art>_glb.bin liegen mit gzip gepackt im Paket (haeuser-3, 01.01.2027), der Inhalt ist
 - `tipps_ausblenden_test.py` – Test «Tipps & Tricks ausblenden» (Besitzer 07.12.2026).
 - `ton_ausgang_test.gd` – Test «Ton hörbar» (Nr. sim-61), ohne Bild und ohne Soundkarte (der Ersatz-Treiber mischt mit, gemessen wird auf «Master»):
 - `tote_links_test.py` – Tote Links (Besitzer 29.11.2026: «Bei MoveEye führen viele Klicks ins Leere, seit die Menüs umgestellt wurden»).
