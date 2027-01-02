@@ -12,6 +12,8 @@ extends SceneTree
 ##   · die zehn Arten davor: Masse, Netz, Rahmen, Wärme-Zwilling wie vor dem Einbau (feste Zahlen)
 ##   · Höfe: Kisten und Modell, Hindernisse und Wärmebild wie mit MW_TIERE=alt, Testlauf schaltet zurück
 ##   · leichte Stufe und --quality: kein Modell
+##   · Infrarot: der Schalter am Fell geht nur nachts mit Infrarot und ohne Weisslicht an (Helligkeit: tier_ir_bilder.gd), nur die
+##     Ebenen der Kopf-Kamera lösen ihn aus, im Testlauf bleibt die Grundform; Wärmebild unverändert
 ## --zahlen: gibt die festen Zahlen der zehn Arten neu aus (nur auf einem Stand, der stimmt).
 
 const TierModell = preload("res://scripts/tier_modell.gd")
@@ -125,6 +127,7 @@ func _run() -> void:
 	_alte()
 	await _geschichten()
 	await _hoefe()
+	_infrarot()
 	Flora.modus = "lite"
 	var v = _tier("cow", 5)
 	ok("leichte Fassung: kein Modell", v.get_node_or_null("tier_modell") == null)
@@ -235,6 +238,53 @@ func _alte() -> void:
 		ok(k + ": wie vor dem Einbau", var_to_str(z) == var_to_str(ZEHN[k]))
 		if var_to_str(z) != var_to_str(ZEHN[k]):
 			print("      ", z, "\n      ", ZEHN[k])
+
+
+func _infrarot() -> void:
+	var v = _tier("ibex", 3)
+	var tm = v.get_node("tier_modell")
+	tm.set_process(false)
+	var h := _hof(4)
+	var st: Array = h[0].find_children("tier_stehend", "", true, false)
+	var w0 := [_bild(v, true), _hof_bild(h[0])]
+	var an := func(erw: float) -> bool:
+		tm._alt_t = 0.0
+		tm._process(0.01)
+		var gut: bool = _schalter(tm.mi) == erw
+		for s in st:
+			s._t = 0.0
+			s._process(0.01)
+			gut = gut and _schalter(s.mi) == erw
+		return gut
+	main.mw["lights"]["ir"] = true
+	main.set_hour(12.5)
+	ok("Infrarot: am Tag aus", an.call(0.0))
+	main.set_hour(23.5)
+	ok("Infrarot: nachts an", main.is_dark() and an.call(1.0))
+	var z: float = tm.mi.get_surface_override_material(0).get_shader_parameter("ir_ziel")
+	ok("Infrarot: Helligkeit aus der Grundform (%.3f)" % z, z > 0.05 and z < 0.5 and is_equal_approx(z, TierModell.ir_ziel(tm._formen, "ibex")))
+	var hell: float = main.white_light.light_energy
+	main.white_light.light_energy = 9.0
+	ok("Infrarot: mit Weisslicht aus", an.call(0.0))
+	main.white_light.light_energy = hell
+	main.testrun.running = true
+	an.call(1.0)
+	ok("Infrarot: im Testlauf die Grundformen", not tm.holder.visible and st.all(func(s): return not s.holder.visible))
+	main.testrun.running = false
+	an.call(1.0)
+	ok("Infrarot: Wärmebild unverändert", [_bild(v, true), _hof_bild(h[0])] == w0)
+	main.mw["lights"]["ir"] = false
+	ok("Infrarot: ohne Infrarot-Licht aus", an.call(0.0))
+	var kopf: int = (main.cams[0] as Camera3D).cull_mask & 768
+	ok("Infrarot: die Kopf-Kamera sieht eine Gehäuse-Ebene, das Fenster beide", kopf in [256, 512] and (main.view_cam as Camera3D).cull_mask & 768 == 768)
+	main.set_hour(12.5)
+	v.free()
+	h[0].free()
+
+
+func _schalter(mi: MeshInstance3D) -> float:
+	var x = (mi.get_surface_override_material(0) as ShaderMaterial).get_shader_parameter("infrarot")
+	return float(x) if x != null else 0.0
 
 
 func _geschichten() -> void:

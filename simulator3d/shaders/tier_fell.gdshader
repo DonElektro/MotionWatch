@@ -2,6 +2,9 @@
 //   wolle   = lockige Wolle dort, wo UV2.y (0 … 0.4, Wärme-Klasse bleibt «Fell») Wolle sagt: kleine runde Löckchen in Farbe und Normale
 //   flecken = feine, scharfe Flecken; wie dicht, steht im Vertex-Alpha (0 = keine)
 //   kante   = Flecken der Kuh als Maske im Vertex-Alpha (1 = Fleck, 0 = weiss), zuerst umgefärbt, dann mit scharfem Rand gemischt
+//   infrarot = Nacht mit Infrarot-Licht (tier_modell.gd), nur in den Kopf-Kameras von MoveEye: unter 850 nm wirft Fell viel mehr
+//             Licht zurück als im Sichtbaren, die Farbe zählt kaum. Mittlere Helligkeit wie die Grundform (ir_ziel), Muster schwach.
+//             Die Kopf-Kameras sehen nur EINE der Gehäuse-Ebenen 256 / 512 (die eigene fehlt), das Fenster und alle anderen beide.
 // Die Ruhelage steht in UV / UV2.x: Löckchen und Flecken kleben am Fell.
 shader_type spatial;
 render_mode cull_back, diffuse_burley, specular_schlick_ggx;
@@ -22,6 +25,8 @@ uniform float wolle_tief = 0.007;  // m: Höhe der Löckchen für die Normale
 uniform float flecken = 0.0;       // Flecken pro Modell-Einheit (0 = aus)
 uniform vec3 f_fleck = vec3(0.045, 0.03, 0.02);
 
+uniform float infrarot = 0.0;
+uniform float ir_ziel = 0.3;       // mittlere Helligkeit (linear) im Infrarot-Bild
 uniform float kante = 0.0;
 uniform vec3 weiss = vec3(0.72, 0.70, 0.66);
 uniform float kante_unruhe = 0.15;
@@ -113,6 +118,13 @@ void fragment() {
 		float h = kuppe * 0.8 + ring * 0.2 * kuppe;
 		hoehe += h * wolle_tief * kw;
 		base *= mix(1.0, 0.70 + 0.42 * h, kw);
+	}
+	if (infrarot > 0.5 && ((CAMERA_VISIBLE_LAYERS & 768u) == 512u || (CAMERA_VISIBLE_LAYERS & 768u) == 256u)) {
+		float l = dot(base, vec3(0.2126, 0.7152, 0.0722));
+		base = vec3(ir_ziel * (0.86 + 0.28 * l / (l + 0.12)));
+		if (OUTPUT_IS_SRGB) {                                    // opengl3 rechnet direkt in sRGB
+			base = pow(base, vec3(1.0 / 2.2));
+		}
 	}
 	ALBEDO = base;
 	ROUGHNESS = mix(0.82, 0.95, ww);

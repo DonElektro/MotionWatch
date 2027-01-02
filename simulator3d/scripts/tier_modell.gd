@@ -55,6 +55,9 @@ const HOF := ["cow", "horse", "sheep", "goat", "ibex", "chamois", "lynx"]   # Ar
 const GROB_AB := 25.0             # m: ab hier die grobe Fassung (zurück auf fein unter 23 m)
 # Liegen: Rumpf tiefer (Anteil der Bauchhöhe «bein_y»), Richtung der Knochen (Modell: +z vorne): Vorderläufe untergeschlagen, Hinterläufe
 # unter dem Bauch nach vorne
+# gemessen (werkzeuge/tier_ir_bilder.gd): damit ist das Infrarot-Bild je Farbschlag so hell wie die Grundform
+const IR_MASS := {"cow": [0.93, 0.89, 0.90], "horse": [0.99, 1.12, 0.84, 0.93], "sheep": [0.6, 0.715], "goat": [0.86], "ibex": [0.92], "chamois": [1.04],
+		"lynx": [0.9], "hof_cow": [1.12, 0.95, 0.88, 0.72], "hof_goat": [1.0], "hof_sheep": [0.5]}
 const LIEGEN := {"senken": 0.92, "knochen": [
 		["FrontUpperLeg", "FrontLowerLeg", Vector3(0.1, -0.55, 0.85)], ["FrontLowerLeg", "FrontFoot", Vector3(0.0, -0.18, -1.0)],
 		["FrontFoot", "FrontToe", Vector3(0.0, -0.1, -1.0)],
@@ -158,6 +161,9 @@ var _hocke_k := 0.0
 var _hof := false
 var _alt := false                 # haeuser-3: gerade die Grundformen zeigen (Testlauf, Prüfstand, Schalter)
 var _alt_t := 0.0
+var _ir := false
+var _ir_k := 1.0                  # faerben(): sehr helles Fell (gemessen)
+var _schlag := 0                  # Nummer des Farbschlags
 var _formen: Array = []           # [Grundformen der Ebene 1]
 var _eigene: Array = []           # Netze des Modells (Körper, Augen)
 var _fein: Mesh = null
@@ -208,6 +214,34 @@ static func soll_alt(m) -> bool:
 	if m.get("testrun") != null and m.testrun.running:
 		return true
 	return m.get("pruef") != null and m.pruef.running
+
+
+static func infrarot(m) -> bool:
+	"""haeuser-3: Nacht, und die Kopf-Kamera sieht nur mit Infrarot-Licht (wie main.gd _auto_exposure)"""
+	return m != null and m.has_method("ir_on") and m.is_dark() and m.ir_on() and not (m.white_light != null and m.white_light.light_energy > 0.0)
+
+
+static func ir_ziel(formen: Array, k: String, farbschlag := 0) -> float:
+	"""mittlere Helligkeit (linear) der Grundform, nach Fläche gewichtet: so hell ist das Fell im Infrarot-Bild"""
+	var s := 0.0
+	var w := 0.0
+	for n in formen:
+		if not is_instance_valid(n) or (n as MeshInstance3D).mesh == null:
+			continue
+		var g := n as MeshInstance3D
+		var c := Color.BLACK
+		if g.material_override is StandardMaterial3D and not (g.material_override as StandardMaterial3D).vertex_color_use_as_albedo:
+			c = (g.material_override as StandardMaterial3D).albedo_color
+		else:                                                # Kisten der Höfe: Farbe in den Ecken
+			var cols = g.mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
+			if cols == null or (cols as PackedColorArray).is_empty():
+				continue
+			c = cols[0]
+		var q: Vector3 = g.mesh.get_aabb().size * g.scale.abs()
+		var f: float = q.x * q.y + q.y * q.z + q.x * q.z
+		s += f * c.srgb_to_linear().get_luminance()
+		w += f
+	return clampf((s / w if w > 0.0 else 0.3) * float(IR_MASS[k][farbschlag]), 0.01, 0.95)
 
 
 static func szene(e: Dictionary) -> Node3D:
@@ -424,6 +458,7 @@ func _aufbauen(act, k: String, sc: Node3D, v: Dictionary, m: Dictionary) -> bool
 	var art: Dictionary = ARTEN[k]
 	var groesse: float = float(v.get("groesse", 1.0))
 	_hof = k in HOF
+	_schlag = maxi(0, (VARIANTEN[k] as Array).find(v))
 	if _hof and ARTEN.has(act.kind):
 		art = ARTEN[act.kind]                                # als(): so gross wie die Art, die das Tier bleibt
 	einheit = float(art["ruecken_m"]) * groesse / float(meta["ruecken"])
@@ -548,6 +583,13 @@ func _alt_stellen(alt: bool) -> void:
 			(n as MeshInstance3D).visible = alt
 
 
+func _ir_stellen() -> void:
+	var fm := mi.get_surface_override_material(0) as ShaderMaterial
+	if _ir:
+		fm.set_shader_parameter("ir_ziel", ir_ziel(_formen, kind, _schlag) * _ir_k)   # (jetzt erst: _recolor kann dazwischen gewesen sein)
+	fm.set_shader_parameter("infrarot", 1.0 if _ir else 0.0)
+
+
 func gehoert(n: Node) -> bool:
 	"""ist das ein Netz des Modells (nicht der Grundform)?"""
 	return n in _eigene
@@ -561,6 +603,7 @@ func faerben(col: Color) -> bool:
 	var fm := mi.get_surface_override_material(0) as ShaderMaterial
 	var c := col.srgb_to_linear()
 	var v := Vector3(c.r, c.g, c.b)
+	_ir_k = 0.88 if c.get_luminance() > 0.5 else 1.0
 	fm.set_shader_parameter("umfaerben", 1.0)
 	fm.set_shader_parameter("f_dunkel", v * 0.42)
 	fm.set_shader_parameter("f_mittel", v * 0.85)
@@ -768,6 +811,9 @@ func _process(dt: float) -> void:
 			_alt_t = 0.1
 			if soll_alt(a.main) != _alt:
 				_alt_stellen(not _alt)
+			if infrarot(a.main) != _ir:
+				_ir = not _ir
+				_ir_stellen()
 		if _alt:
 			return
 	var spd: float = float(a.cur_speed)
