@@ -25,6 +25,7 @@ const UEBERALL := ["container", "pallets"]
 const HIER := ["crates", "barrels", "wall"]
 const WEIT := [INF, 26.0, 9.0]                 # m: bis hier gilt die Stufe (Kran weiter: er ist höher als alles andere)
 const WEIT_KRAN := [INF, 45.0, 14.0]
+const WEIT_ZAUN := [INF, 9.0, 3.0]            # er ist lang: eine ganze Seite in der nahen Fassung, nur weil ein Pfosten nah ist, lohnt nicht
 const LUFT := 3.0
 const TAKT := 0.25
 const LACK := Color(0.95, 0.68, 0.1)
@@ -299,8 +300,9 @@ func stand() -> void:
 		var s := 0
 		if not leicht(m) and (e["netze"] as Array).size() == 3:
 			var d := abstand(e, a)
+			var weit: Array = WEIT_KRAN if e["art"] == "kran" else (WEIT_ZAUN if e["art"] == "bauzaun" else WEIT)
 			for k in [2, 1]:
-				if d < float((WEIT_KRAN if e["art"] == "kran" else WEIT)[k]) + (LUFT if int(e["stufe"]) >= k else 0.0):
+				if d < float(weit[k]) + (LUFT if int(e["stufe"]) >= k else 0.0):
 					s = k
 					break
 		_stellen(e, s)

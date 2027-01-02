@@ -113,7 +113,11 @@ static func _zement(b: Netz, p: Vector3, lagen: int) -> void:
 			var m := p + Vector3(-0.29 + 0.58 * (k % 2), y, -0.195 + 0.39 * (k / 2))
 			var dreh := (b.h.zahl() - 0.5) * 0.09
 			var c := papier.darkened(0.10 * b.h.zahl())
-			b.a.polster("matt", m + Vector3((b.h.zahl() - 0.5) * 0.03, 0, (b.h.zahl() - 0.5) * 0.02), Vector3(0.57, 0.112, 0.375), 0.042, c, Basis(Vector3.UP, dreh), 0.010 if b.stufe > 1 else 0.0)
+			var ort := m + Vector3((b.h.zahl() - 0.5) * 0.03, 0, (b.h.zahl() - 0.5) * 0.02)
+			if b.stufe > 1:
+				b.a.polster("matt", ort, Vector3(0.57, 0.112, 0.375), 0.042, c, Basis(Vector3.UP, dreh), 0.010)
+			else:
+				b.a.kiste("matt", ort, Vector3(0.55, 0.098, 0.355), c, Basis(Vector3.UP, dreh))
 			if b.stufe > 0:                                    # farbiger Streifen, kein Aufdruck
 				var s := 1.0 if k / 2 == 1 else -1.0
 				b.a.kiste("matt", m + Vector3(0, 0.0, 0.196 * s), Vector3(0.34, 0.040, 0.014), Color(0.20, 0.42, 0.50), Basis(Vector3.UP, dreh))
@@ -312,7 +316,7 @@ static func _kies(b: Netz) -> void:
 static func _faesser(b: Netz, col: Color) -> void:
 	"""fünf im Kreis, eines in der Mitte, 0,6 × 0,9 m wie heute"""
 	var a := b.a
-	var n := a.seg(26, 16, 9)
+	var n := a.seg(18, 12, 9)
 	for k in range(6):
 		var w := k * TAU / 5.0
 		var p := Vector3(cos(w) * 0.55, 0, sin(w) * 0.55) if k < 5 else Vector3.ZERO

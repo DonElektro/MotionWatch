@@ -191,11 +191,29 @@ func _zeit(n: int) -> float:
 	return (Time.get_ticks_usec() - t0) / 1000.0 / n
 
 
+func _liste(name: String) -> void:
+	"""welche Teile in welcher Fassung, mit Dreiecken"""
+	for v in main.scene_parent.find_children("baustelle_neu", "", true, false):
+		for e: Dictionary in v.teile:
+			var z := []
+			for k: String in ["haus", "auto", "klar", "schatten"]:
+				var t := 0
+				var mesh: Mesh = (e[k] as MeshInstance3D).mesh
+				if mesh != null:
+					for i in range(mesh.get_surface_count()):
+						t += (mesh.surface_get_arrays(i)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+				z.append(t)
+			print("BAUWELT LISTE %s %s Stufe %d: haus, auto, klar, schatten %s" % [name, e["art"], e["stufe"], z])
+
+
 func _messen(n: int) -> void:
 	"""die Welt steht still, gezeichnet wird nur diese Ansicht"""
 	var art := "leicht" if "--lite" in OS.get_cmdline_user_args() else "normal"
 	for name: String in _arg("--nur", ",".join(MESSEN.keys())).split(","):
 		await _bauen(name, true)                                 # einmal vorweg, zählt nicht
+		if "--liste" in OS.get_cmdline_user_args():
+			_liste(name)
+			continue
 		var zeit := {true: [], false: []}
 		var rufe := {}
 		var teile := {}
