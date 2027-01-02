@@ -271,9 +271,9 @@ static func netze(e: Dictionary, mi_: MeshInstance3D) -> Array:
 
 
 static func fell_hof(k: String, v: Dictionary, meta_: Dictionary, einheit_: float, winter: bool) -> ShaderMaterial:
-	"""haeuser-3: Fell der Arten aus HOF (Schaf und Luchs: tier_fell.gdshader mit Löckchen / Flecken)"""
+	"""haeuser-3: Fell der Arten aus HOF (Kuh, Schaf, Luchs: tier_fell.gdshader mit Flecken / Löckchen)"""
 	var fm := ShaderMaterial.new()
-	fm.shader = load("res://shaders/tier_fell.gdshader") if k in ["sheep", "lynx"] else load("res://shaders/maggie_fell.gdshader")
+	fm.shader = load("res://shaders/tier_fell.gdshader") if k in ["cow", "sheep", "lynx"] else load("res://shaders/maggie_fell.gdshader")
 	fm.set_shader_parameter("haar", 370.0 * einheit_)
 	fm.set_shader_parameter("bein_y", float(meta_.get("bein_y", 1.35)))
 	for p: String in v.get("fell", {}):

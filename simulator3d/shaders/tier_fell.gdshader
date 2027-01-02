@@ -1,6 +1,7 @@
-// Fell für Schaf und Luchs (haeuser-3, Punkt 5; Modelle aus werkzeuge/tier_hof.py): wie maggie_fell.gdshader, dazu
+// Fell für Kuh, Schaf und Luchs (haeuser-3, Punkt 5; Modelle aus werkzeuge/tier_hof.py): wie maggie_fell.gdshader, dazu
 //   wolle   = lockige Wolle dort, wo UV2.y (0 … 0.4, Wärme-Klasse bleibt «Fell») Wolle sagt: kleine runde Löckchen in Farbe und Normale
 //   flecken = feine, scharfe Flecken; wie dicht, steht im Vertex-Alpha (0 = keine)
+//   kante   = Flecken der Kuh als Maske im Vertex-Alpha (1 = Fleck, 0 = weiss), zuerst umgefärbt, dann mit scharfem Rand gemischt
 // Die Ruhelage steht in UV / UV2.x: Löckchen und Flecken kleben am Fell.
 shader_type spatial;
 render_mode cull_back, diffuse_burley, specular_schlick_ggx;
@@ -20,6 +21,10 @@ uniform float locken = 15.0;       // Löckchen pro Modell-Einheit
 uniform float wolle_tief = 0.007;  // m: Höhe der Löckchen für die Normale
 uniform float flecken = 0.0;       // Flecken pro Modell-Einheit (0 = aus)
 uniform vec3 f_fleck = vec3(0.045, 0.03, 0.02);
+
+uniform float kante = 0.0;
+uniform vec3 weiss = vec3(0.72, 0.70, 0.66);
+uniform float kante_unruhe = 0.15;
 
 varying vec3 rest;
 varying float w_wolle;
@@ -69,7 +74,13 @@ void fragment() {
 	if (umfaerben > 0.0) {
 		float l = clamp(dot(base, vec3(0.2126, 0.7152, 0.0722)) / hell_ref, 0.0, 1.0);
 		vec3 g = l < 0.5 ? mix(f_dunkel, f_mittel, l * 2.0) : mix(f_mittel, f_hell, l * 2.0 - 1.0);
-		base = mix(base, g, umfaerben * COLOR.a);
+		base = mix(base, g, umfaerben * (kante > 0.0 ? 1.0 : COLOR.a));
+	}
+	if (kante > 0.0) {
+		float u = vnoise(rest * 7.0) * 0.6 + vnoise(rest * 19.0 + 3.7) * 0.4;
+		float t = COLOR.a + (u - 0.5) * kante_unruhe;
+		float kb = max(fwidth(t) * 0.75, 0.015);
+		base = mix(weiss, base, smoothstep(0.5 - kb, 0.5 + kb, t));
 	}
 	if (flecken > 0.0 && COLOR.a > 0.02) {
 		vec3 q = rest * vec3(1.0, 1.0, 0.78) * flecken;
