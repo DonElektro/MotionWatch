@@ -23,8 +23,8 @@ const Ding = preload("res://scripts/bau_material.gd")
 
 const UEBERALL := ["container", "pallets"]
 const HIER := ["crates", "barrels", "wall"]
-const WEIT := [INF, 40.0, 15.0]                # m: bis hier gilt die Stufe (Kran weiter: er ist höher als alles andere)
-const WEIT_KRAN := [INF, 70.0, 30.0]
+const WEIT := [INF, 26.0, 9.0]                 # m: bis hier gilt die Stufe (Kran weiter: er ist höher als alles andere)
+const WEIT_KRAN := [INF, 45.0, 14.0]
 const LUFT := 3.0
 const TAKT := 0.25
 const LACK := Color(0.95, 0.68, 0.1)

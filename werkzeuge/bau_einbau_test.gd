@@ -201,7 +201,7 @@ func _tuer(lage: String, v, c: Node3D, tools: Node3D) -> void:
 	var tuer: Node3D = t["node"].get_parent()
 	if lage != "nachbar":
 		ok("%s: das Blatt hängt an der Tür des Sensors" % lage, tuer == main.door_node)
-	var mitte: Vector3 = t["haus"].mesh.get_aabb().get_center()
+	var mitte: Vector3 = t["auto"].mesh.get_aabb().get_center()
 	var zu: Vector3 = c.global_transform.affine_inverse() * (t["node"].global_transform * mitte)
 	tuer.rotation.y = -1.3
 	var auf: Vector3 = c.global_transform.affine_inverse() * (t["node"].global_transform * mitte)

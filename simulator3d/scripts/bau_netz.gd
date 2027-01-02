@@ -210,8 +210,33 @@ func daten() -> Array:
 			var um := floorf(w[i].y * 50.0)
 			u[i] += Vector2(um * 0.4, 0.0) if art == 11 else Vector2(0.0, um * 0.17)
 			w[i].y = 0.0
-	out[0] = _flaeche(h._v, h._n, _farben(h._c, h._w), u, w)
-	out[1] = _flaeche(a._v, a._n, a._c, a._u, a._w)
+	# Glatte Teile (Art 0: Stahl, Container, Rohre) in die einfache Oberfläche auto.gdshader: haeuser.gdshader rechnet für jeden Bildpunkt
+	# auch Steine und Bretter mit, das kostete am Parkplatz rund ein Zehntel der Bildzeit. Muster bleiben in haeuser.gdshader.
+	var hv := PackedVector3Array()
+	var hn := PackedVector3Array()
+	var hc := PackedColorArray()
+	var hu := PackedVector2Array()
+	var hw := PackedVector2Array()
+	var av := a._v.duplicate()
+	var an := a._n.duplicate()
+	var ac := a._c.duplicate()
+	var au := a._u.duplicate()
+	var aw := a._w.duplicate()
+	for i in range(w.size()):
+		if int(w[i].x + 0.5) == 0:
+			av.append(h._v[i])
+			an.append(h._n[i])
+			ac.append(h._c[i])
+			au.append(Vector2(0.75, 0.0))
+			aw.append(Vector2.ZERO)
+		else:
+			hv.append(h._v[i])
+			hn.append(h._n[i])
+			hc.append(h._c[i])
+			hu.append(u[i])
+			hw.append(w[i])
+	out[0] = _flaeche(hv, hn, _farben(hc, hw), hu, hw)
+	out[1] = _flaeche(av, an, ac, au, aw)
 	out[2] = _flaeche(glas_v, glas_n, PackedColorArray(), PackedVector2Array(), PackedVector2Array())
 	for k in range(2):
 		out[3 + k] = _flaeche(tuecher[k].v, tuecher[k].n, tuecher[k].c, tuecher[k].u, PackedVector2Array())
