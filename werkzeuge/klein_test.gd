@@ -109,6 +109,8 @@ func _daecher() -> Dictionary:
 		for i in range(0, f.size(), 3):
 			var d := [g.global_transform * f[i], g.global_transform * f[i + 1], g.global_transform * f[i + 2], art]
 			var r := Rect2(d[0].x, d[0].z, 0, 0).expand(Vector2(d[1].x, d[1].z)).expand(Vector2(d[2].x, d[2].z))
+			if art == "haus" and absf((Vector2(d[1].x - d[0].x, d[1].z - d[0].z)).cross(Vector2(d[2].x - d[0].x, d[2].z - d[0].z))) < 0.3 * maxf(r.size.length(), 0.1):
+				continue                                               # Fenstersims und andere Leisten sind kein Dach
 			if r.get_area() < 0.01 or r.position.length() > 90.0:
 				continue
 			for x in range(floori(r.position.x / 2.0), floori(r.end.x / 2.0) + 1):

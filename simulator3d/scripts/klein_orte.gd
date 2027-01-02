@@ -13,7 +13,6 @@ var fp = null                            # ferienpark.gd, wenn er die Welt ist
 var k = null                             # kompakt.gd: Pfadilager, Hofladen, Bergdorf, Festival
 var szene := ""
 var im_ort := 0.0                        # Radius des Orts, wenn er in einer Welt liegt (0 = allein)
-var _spiegel := INF
 var im_tal := false                      # die Welt ist das Bergtal: ausserhalb des Orts nichts (es hat eigene Dinge)
 var boden_y: Callable                    # Höhe genau wie gezeichnet
 var platten: Array = []                  # [Lage umgekehrt, halbe Breite, halbe Tiefe]: hier liegt nichts
@@ -210,10 +209,9 @@ func _ort(x: float, z: float) -> String:
 			return "wald" if z < -32.0 or absf(x) > 28.0 else "weide"
 		"seeufer":
 			if im_tal:                                               # der echte Bergsee, nicht die Platte der alten Szene
-				var t := _tiefe(x, z)
-				if z < -24.6 and absf(x) < 34.0 or t > 0.5:
-					return ""
-				return "nass" if t > 0.0 else ("ufer" if t > -0.4 else "wiese")
+				if _im_see(x, z):
+					return "nass" if _see_nah(x, z, 1.7, false) else ""
+				return "ufer" if _see_nah(x, z, 4.0, true) else "wiese"
 			return "" if z < -26.4 else ("nass" if z < -24.9 else ("ufer" if z < -21.5 else "wiese"))
 		"bauernhof":
 			return "hof" if Vector2(x - 9.0, (z + 20.0) * 1.3).length() < 11.0 else ("weide" if x < -14.0 else "wiese")
@@ -228,12 +226,18 @@ func _ort(x: float, z: float) -> String:
 	return "wiese"
 
 
-func _tiefe(x: float, z: float) -> float:
-	"""m Wasser des Bergsees über dem Boden (unter 0: so hoch liegt das Ufer darüber)"""
-	var bt = sc.data.get("bergtal")
-	if _spiegel == INF:
-		_spiegel = float(bt.level_of(bt.LAKE1)) - float(bt.h0)
-	return _spiegel - float(m.ground_y(x, z))
+func _im_see(x: float, z: float) -> bool:
+	var bt = sc.data["bergtal"]
+	var q: Vector3 = bt.inv * Vector3(x, 0, z)
+	return str(bt.zone(q.x, q.z)) == "lake" or (z < -24.6 and z > -95.5)      # dort liegt die Wasserplatte der alten Szene
+
+
+func _see_nah(x: float, z: float, weit: float, see: bool) -> bool:
+	"""ist weit m daneben See (see) oder Land?"""
+	for i in range(6):
+		if _im_see(x + cos(i * TAU / 6.0) * weit, z + sin(i * TAU / 6.0) * weit) == see:
+			return true
+	return false
 
 
 func _kompakt(x: float, z: float) -> String:
@@ -327,9 +331,9 @@ func wasserlinien(von: Vector2, gross: float) -> Array:
 			for i in range(ceili(von.x / 1.7), ceili((von.x + gross) / 1.7)):
 				var p := Vector3(i * 1.7, 0, j * 1.7)
 				var b := boden(p.x, p.z) if p.length() < im_ort else ""
-				if b == "nass" and _tiefe(p.x, p.z) > 0.08:
+				if b == "nass" and _zahl(p, 2.0) < 0.75:
 					out.append([p, "schilf"])
-				elif (b == "ufer" and _zahl(p) < 0.5) or (b == "nass" and _zahl(p) < 0.4):
+				elif (b == "ufer" and _zahl(p) < 0.5) or b == "nass":
 					out.append([p, "boeschung"])
 	elif szene == "seeufer":
 		for i in range(40):
@@ -420,20 +424,20 @@ func _park() -> void:
 		var x := -150.0 + 20.0 * i
 		if absf(x - 170.0) < 12.0:
 			continue
-		beet(dort.call(x + 1.65, 9.35), r0, 2.4)                  # vor dem Geländer der Laube, neben dem Aufgang
+		_beet_frei(dort.call(x + 1.65, 9.35), r0, 2.4)                  # vor dem Geländer der Laube, neben dem Aufgang
 		if i % 3 == 0:
-			beet(dort.call(x - 3.55, 16.5), r0 + PI / 2.0, 3.0)
+			_beet_frei(dort.call(x - 3.55, 16.5), r0 + PI / 2.0, 3.0)
 	for i in range(6):                                           # Chalets
-		beet(dort.call(-160.0 + 24.0 * i + 2.1, 53.0), r0, 2.2)
-		beet(dort.call(-160.0 + 24.0 * i - 2.1, 53.0), r0, 2.2)
+		_beet_frei(dort.call(-160.0 + 24.0 * i + 2.1, 53.0), r0, 2.2)
+		_beet_frei(dort.call(-160.0 + 24.0 * i - 2.1, 53.0), r0, 2.2)
 	for e: Array in [[-23.0, -99.3, 5.0], [-37.0, -99.3, 5.0], [12.0, -101.2, 3.0], [-201.0, -75.4, 0.0], [-201.0, -61.0, 0.0], [-90.0, -78.0, 0.0]]:
 		if float(e[2]) > 0.0:
-			beet(dort.call(e[0], e[1]), r0, e[2])
+			_beet_frei(dort.call(e[0], e[1]), r0, e[2])
 		else:
 			topf(dort.call(e[0], e[1]), 1.25)
 	for x: float in [-4.5, 4.5]:                                 # beidseits der Treppe auf jeder Terrasse
 		for z: float in [-62.5, -18.5, 23.5, 67.5]:
-			beet(dort.call(x, z), r0, 2.2, true, 0.7)
+			_beet_frei(dort.call(x, z), r0, 2.2, true, 0.7)
 
 
 func _geht(p: Vector3, luft: float) -> bool:
@@ -448,6 +452,14 @@ func _geht(p: Vector3, luft: float) -> bool:
 		if Vector2(p.x, p.z).distance_to(t[0]) < float(t[1]) * 0.75:
 			return false
 	return not auf(platten_bei(p.x, p.z, 1.0), p.x, p.z, 0.1)
+
+
+func _beet_frei(mitte: Vector3, rot: float, lang: float, erde := true, tief := 0.5) -> void:
+	"""nur, wenn dort nichts steht (parkierte Autos, Zelte)"""
+	for t: float in [-0.5, 0.0, 0.5]:
+		if not _geht(mitte + Basis(Vector3.UP, rot) * Vector3(lang * t, 0, 0), 0.1):
+			return
+	beet(mitte, rot, lang, erde, tief)
 
 
 func _beet_wenn(mitte: Vector3, rot: float, lang: float, tief := 0.5) -> void:

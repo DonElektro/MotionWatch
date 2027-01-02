@@ -18,7 +18,7 @@ const FAELLE := {
 	"camping_moveeye": ["camping", "", null, null, 0.0],
 	"voll": ["camping_voll", "", Vector3(3.5, 1.7, -13.5), Vector3(11.0, 0.3, -19.0), 62.0],
 	"stellplatz": ["stellplatz", "", Vector3(4.5, 1.7, -9.0), Vector3(11.0, 0.2, -16.0), 62.0],
-	"seeufer": ["seeufer", "", Vector3(-6.0, 1.7, -19.0), Vector3(-13.0, 0.2, -26.5), 62.0],
+	"seeufer": ["seeufer", "", Vector3(-11.0, 1.7, -12.0), Vector3(-19.0, 0.0, -19.0), 62.0],
 	"seeufer_moveeye": ["seeufer", "", null, null, 0.0],
 	"wald": ["wald", "", Vector3(3.0, 1.7, -8.5), Vector3(10.0, 0.1, -17.5), 62.0],
 	"wald_moveeye": ["wald", "", null, null, 0.0],
