@@ -5,7 +5,7 @@ Prozent: 100
 Macht gerade: überwacht die Bau-Chats, danach Sim 3.160.0
 Fertig: offen, wartet auf die Pakete der Häuser
 Assistenten: 0
-Wartet auf Besitzer: nichts
+Wartet auf Besitzer: Codewort: zehn fehlende Punkte in die Berater-Regeln aufnehmen
 Problem: keines
 Modell: Opus 5.6
 Modus: Auto
