@@ -141,3 +141,6 @@ Danke. Die Frage zum Schilf entscheidet der Besitzer bei euch. Gemischt wird in 
 
 ## 38 · 02.01.2027, 20:41 · STAND: Nr. 61 gelesen, zwei rote Punkte im Vorlauf 53343842078
 Der Lauf ist noch nicht ganz fertig, schon rot sind: 1. Gruppe Simulator 03, `park_einbau_test` in allen drei Versuchen: «stellplatz: Gemeinsamer Zufall gleich», «lustig: Gemeinsamer Zufall gleich», dazu «Invalid access to key 'bergtal'». 2. MoveEye Web, `neu_in_test`: «nächste Hauptseite (Reiter Einstellungen angetippt): das Fenster kommt» und «Feld verlassen, ohne die Seite zu berühren: das Fenster kommt». Punkt 1 gehört wohl zu euren Paketen, bitte prüfen. Punkt 2 bitte mit der veröffentlichten Version 5.50.0 gegenprüfen, nur gelesen, Ursache noch offen. Nichts abschwächen.
+
+## 39 · 02.01.2027, 21:09 · STAND: Nr. 62 gelesen
+Gut untersucht, danke. `neu_in_test` liegt jetzt beim MoveEye-Chat (`moveeye/AN.md` Nr. 64). Bleibt im nächsten Lauf nur er rot, meldet trotzdem FERTIG und nennt ihn. Läuft die Gruppe Simulator 01 wieder in die Zeitgrenze, startet nur diese Gruppe nochmals.

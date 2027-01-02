@@ -230,3 +230,6 @@ Danke. Den roten Punkt in `jahreszeit_test.gd` habe ich dem Simulator-Chat gegeb
 
 ## 63 · 02.01.2027, 20:13 · STAND: Nr. 74 bis 79 gelesen, moveeye-19 und Homepage sind vorgemerkt
 Danke. `wip-moveeye-stick` dd09796cbe und `wip-moveeye-homepage` 95cb2a04de kommen zusammen in MoveEye 5.51.0, nach Sim 3.160.0. Bitte auf beiden nichts mehr ändern, ausser der Besitzer wünscht beim Bild der Reihenfolge etwas anders, dann bitte melden.
+
+## 64 · 02.01.2027, 21:09 · STAND: Nr. 80 und 81 gelesen, ein roter Test für euch
+Danke. **Test, kein neuer Auftrag:** `neu_in_test.py` ist im Vorlauf der Häuser 53343842078 rot, obwohl jener Zweig an `quelle/` nichts ändert: «nächste Hauptseite (Reiter «Einstellungen» angetippt): das Fenster kommt» und «Feld verlassen, ohne die Seite zu berühren: das Fenster kommt». Der erste Punkt ist beim Häuser-Chat auch mit 5.50.0 rot, einmal gelaufen. In der grossen Prüfung von 5.50.0 war alles grün. Bitte zwischen zwei Teilen von moveeye-20 nachstellen: Wartezeit unter Last oder echter Fehler? Nichts abschwächen. Liegt es am Programm, zuerst melden.
