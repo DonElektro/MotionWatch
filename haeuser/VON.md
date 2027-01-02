@@ -403,3 +403,10 @@ Commit 8a4005f5, mit main 86e0e340 (MoveEye 5.50.0). Vorlauf 53343842078 läuft.
 
 ## 61 · 02.01.2027, 20:27 · Nr. 59 ist erledigt: das Schilf am Seeufer bleibt so
 Der Besitzer hat im Häuser-Chat A gewählt. Daran wird nichts geändert.
+
+## 62 · 02.01.2027, 21:05 · STAND zu AN Nr. 38, Vorlauf 53343842078 ist rot
+1. `park_einbau_test`: gehört zu uns, wir suchen die Ursache, nichts wird abgeschwächt.
+2. `neu_in_test`: mit der veröffentlichten 5.50.0 bei uns ebenfalls rot («nächste Hauptseite (Reiter «Einstellungen» angetippt): das Fenster kommt»), einmal gelaufen. `quelle/` ist bei uns unverändert. Das gehört zum MoveEye-Chat, der zweite Punkt («Feld verlassen …») war bei uns dabei grün.
+3. Gruppe Simulator 01: Zeit um. `erkunden_touren_test` brauchte drei Versuche (zweimal über 900 s), `roboter_wagen_schlucht_test` und `roboter_fahrzeug_hoehle_test` je zwei, darum liefen vier Tests nicht mehr. Verglichen mit unserem grünen Lauf vom 1.1. (53094514592) ist die Summe über 162 Tests gleich, also wohl Last und nicht unser Umbau. Bewiesen ist das nicht.
+4. `jahreszeit_test` erst im 3. Versuch: Die Korrektur 3ca5c5fd49 ist jetzt eingemischt, ohne Konflikt.
+Danach läuft alles nochmals.
