@@ -2,11 +2,11 @@ extends SceneTree
 ## Tiere von haeuser-3 in den echten Welten: Bilder _alt / _neu (MW_HOFTIERE=alt) und Bildzeit, unter Xvfb aus simulator3d/:
 ##   xvfb-run -a <godot> --path . --rendering-driver opengl3 -s "$PWD/../werkzeuge/tier_welt_bilder.gd" -- --no-update --no-tour --no-inhalte
 ##       --aus <prefix_> [--nur hof,hofladen,herde,dorf,berg,liegt,nacht,winter,waerme] [--lite] [--messen N [--runden 4]] [--gross 960x540]
-## hof = Ferienpark, hofladen = Hofladen, herde = Bergtal mit 10 Schafen und 4 Kühen, dorf = Bergdorf mit 4 Kühen und 2 Pferden,
+## hof = Bauernhof des Ferienparks (vom Hofladen aus geladen), hofladen = Weide des Hofladens, herde = Bergtal mit 10 Schafen und 4 Kühen, dorf = Bergdorf mit 4 Kühen und 2 Pferden,
 ## berg = Steinbock, Gämse, Luchs, Ziege der Aufgabe. Hellstes von vier Bildern (Software-Grafik).
 
 const TierModell = preload("res://scripts/tier_modell.gd")
-const ORTE := {"hof": "ferienpark", "hofladen": "hofladen", "herde": "bergtal", "dorf": "bergdorf", "berg": "bergtal", "liegt": "bergtal", "nacht": "bergtal",
+const ORTE := {"hof": "hofladen", "hofladen": "hofladen", "herde": "bergtal", "dorf": "bergdorf", "berg": "bergtal", "liegt": "bergtal", "nacht": "bergtal",
 		"winter": "bergtal", "waerme": "bergtal"}
 const HERDE := [["sheep", 10, 7.0, 15.0], ["cow", 4, 12.0, 22.0]]
 var main
@@ -157,8 +157,13 @@ func _ort(o: String) -> void:
 	var quer := Vector3(-hin.z, 0, hin.x)
 	var tiere := []
 	if o in ["hof", "hofladen"]:
-		var st: Array = main.find_children("bib_*", "Node3D", true, false).filter(func(n): return n.find_child("modell", false, false) != null or str(n.name).contains("cow") or str(n.name).contains("sheep"))
-		st = main.find_children("tier_stehend", "", true, false).map(func(n): return n.get_parent())
+		var st: Array = main.find_children("tier_stehend", "", true, false).map(func(n): return n.get_parent())
+		var kern: Node3D = null                              # hof: um eine Ziege, hofladen: um die Kuh, die MoveEye am nächsten ist
+		for n: Node3D in st:
+			if (o == "hof" and n.get_node("tier_stehend").art == "goat") or (o == "hofladen" and (kern == null or n.global_position.length() < kern.global_position.length())):
+				kern = n
+		if kern != null:
+			st = st.filter(func(n): return n.global_position.distance_to(kern.global_position) < 15.0)
 		if st.is_empty():
 			print("TIERWELT ", o, ": keine stehenden Modelle")
 			auge = hin * -4.0 + Vector3(0, 2, 0)
@@ -169,7 +174,7 @@ func _ort(o: String) -> void:
 			var weit := 0.0
 			for n: Node3D in st:
 				weit = maxf(weit, n.global_position.distance_to(ziel))
-			auge = ziel + (Vector3(-ziel.x, 0, -ziel.z).normalized()) * (weit + 5.0) + Vector3(0, 3.2, 0)
+			auge = ziel + (Vector3(-ziel.x, 0, -ziel.z).normalized()) * (weit + 3.0) + Vector3(0, 2.0, 0)
 			print("TIERWELT ", o, ": ", st.size(), " stehende Modelle, Abstand von MoveEye %.0f m" % Vector2(ziel.x, ziel.z).length())
 	else:
 		var liste := []
