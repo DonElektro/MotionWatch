@@ -60,8 +60,8 @@ const LIEGEN := {"senken": 0.92, "knochen": [
 		["FrontFoot", "FrontToe", Vector3(0.0, -0.1, -1.0)],
 		["BackLeg", "BackUpperLeg", Vector3(0.25, -0.5, 0.82)], ["BackUpperLeg", "BackLowerLeg", Vector3(0.1, -0.33, -0.95)],
 		["BackLowerLeg", "BackFoot", Vector3(0.0, -0.06, 1.0)], ["BackFoot", "BackToe", Vector3(0.0, -0.05, 1.0)]],
-		"schwanz": [[3, Vector3(0.0, -0.8, -0.6)], [4, Vector3(0.1, -0.55, -0.85)], [5, Vector3(0.2, -0.05, -1.0)],
-		[6, Vector3(0.3, 0.0, -1.0)]]}                            # Kuh, Pferd: liegt hinten auf (Nummer des Knochens «Tail…»)
+		"schwanz": [Vector3(0.0, -0.8, -0.6), Vector3(0.1, -0.55, -0.85), Vector3(0.2, -0.05, -1.0), Vector3(0.3, 0.0, -1.0)]}
+		# (Kuh, Pferd: liegt hinten auf; ab dem dritten Schwanzknochen)
 const HELL_REF := {"cow": 0.24, "horse": 0.2, "sheep": 0.62, "goat": 0.25, "ibex": 0.3, "chamois": 0.5, "lynx": 0.42}   # faerben()
 # Farbschläge: [dunkel, mittel, hell, Helligkeit «hell» im Original] (lineare Farben, maggie_fell.gdshader)
 const VARIANTEN := {
@@ -887,11 +887,13 @@ static func liege_knochen(sk_: Skeleton3D, meta_: Dictionary) -> Array:
 
 static func _schwanz_knochen(sk_: Skeleton3D) -> Array:
 	var aus: Array = []
-	for e: Array in LIEGEN["schwanz"]:
-		var b0 := sk_.find_bone("Tail" + str(int(e[0])))
-		var b1 := sk_.find_bone("Tail" + str(int(e[0]) + 1))
-		if b0 >= 0 and b1 >= 0:
-			aus.append([b0, b1, (e[1] as Vector3).normalized()])
+	var b := sk_.find_bone("Tail3")
+	for r: Vector3 in LIEGEN["schwanz"]:
+		if b < 0 or sk_.get_bone_children(b).is_empty():
+			break
+		var kind_: int = sk_.get_bone_children(b)[0]
+		aus.append([b, kind_, r.normalized()])
+		b = kind_
 	return aus
 
 
