@@ -9,7 +9,7 @@ Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
 Danach: prüfen und FERTIG melden
-Zusammengefasst: 2
+Zusammengefasst: 3
 Freigabe: übernommen, Nr. moveeye-17
 Teile: Seite umbauen | 5 | 02.01. 17:30–19:30
 Teile: Aktuelle Bilder | 5 | 02.01. 16:00–17:00
