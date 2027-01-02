@@ -228,9 +228,9 @@ func _bild() -> Image:
 			(l as SpotLight3D).visible = false
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	var im: Image = null
-	for i in range(6):
+	for i in range(4):
 		await RenderingServer.frame_post_draw
-		if i > 1:
+		if i > 0:
 			var b := vp.get_texture().get_image()
 			if im == null or _mittel(b) > _mittel(im):
 				im = b

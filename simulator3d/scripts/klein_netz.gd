@@ -513,11 +513,11 @@ static func _schilf(b: Bau, v: int) -> void:
 			b.stiel(o - Vector3(0, 0.17, 0), o, 0.004, Color(0.32, 0.2, 0.11), 0.0, 0.017)
 			b.neben = true
 			var xf := Transform3D(Basis(), o - Vector3(0, 0.17, 0))
-			b.dreh([[0.0, 0.0, Color(0.3, 0.18, 0.1, 0.0)], [0.016, 0.01, Color(0.32, 0.2, 0.11, 0.0)], [0.016, 0.13, Color(0.32, 0.2, 0.11, 0.0)], [0.0, 0.15, Color(0.3, 0.18, 0.1, 0.0)]], 5, xf)
+			b.dreh([[0.0, 0.0, Color(0.3, 0.18, 0.1, 0.0)], [0.016, 0.01, Color(0.32, 0.2, 0.11, 0.0)], [0.016, 0.13, Color(0.32, 0.2, 0.11, 0.0)], [0.0, 0.15, Color(0.3, 0.18, 0.1, 0.0)]], 4, xf)
 			b.neben = false
 		elif i % 7 in [1, 4]:                                 # Rispe
-			for s in range(5):
-				var w := s * 1.3
+			for s in range(3):
+				var w := s * 2.1
 				b.neben = s > 1
 				b.blatt(o - Vector3(0, 0.03 * s, 0), o + Vector3(cos(w) * 0.06, 0.07 - 0.03 * s, sin(w) * 0.06), 0.018, Color(0.5, 0.4, 0.3), 0.5)
 			b.neben = false
