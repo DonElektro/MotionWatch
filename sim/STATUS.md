@@ -1,16 +1,16 @@
-Zeit: 02.01. 13:43
-Teil: Sprung-Korrektur (sim-85)
-Ampel: 🟢
-Prozent: 100
-Macht gerade: schläft bis 18:00, Sprung-Korrektur fertig
-Fertig: 02.01. 13:43
+Zeit: 02.01. 13:58
+Teil: Kein Gras im Zelt, Versionsnummer (sim-86)
+Ampel: 🟡
+Prozent: 5
+Macht gerade: sucht im Code, wo das Gras unter Zelten herkommt
+Fertig: 02.01. 15:15–16:15, samt Prüfung auf GitHub, Unsicherheit mittel
 Assistenten: 0
 Wartet auf Besitzer: nichts
 Problem: keines
 Modell: Opus 5.6
-Danach: nichts, kommt in die nächste Sim-Version (VON.md Nr. 204)
+Danach: Bild vom Zeltrand zeigen, dann nächste Sim-Version
 Zusammengefasst: 0
-Freigabe: übernommen, Nr. sim-61, sim-62, sim-63, sim-64, sim-65, sim-66, sim-67, sim-68, sim-69, sim-70, sim-71, sim-72, sim-73, sim-74, sim-75, sim-76, sim-77, sim-78, sim-79, sim-80, sim-81, sim-82, sim-83, sim-84, sim-85
+Freigabe: übernommen, Nr. sim-61, sim-62, sim-63, sim-64, sim-65, sim-66, sim-67, sim-68, sim-69, sim-70, sim-71, sim-72, sim-73, sim-74, sim-75, sim-76, sim-77, sim-78, sim-79, sim-80, sim-81, sim-82, sim-83, sim-84, sim-85, sim-86
 Teile: Start (sim-61) | 100 | 29.12. 14:17
 Teile: Knopf Gamen (sim-62) | 100 | 29.12. 17:29
 Teile: Menüs als Seiten (sim-63) | 100 | 29.12. 20:49
@@ -31,6 +31,7 @@ Teile: Welt-Rand, steile Wände (sim-81) | 100 | 31.12. 06:37
 Teile: Finger-Tasten (sim-83) | 100 | 31.12. 18:02
 Teile: Zweiter Finger überall (sim-84) | 100 | 31.12. 20:31
 Teile: Sprung-Korrektur (sim-85) | 100 | 02.01. 13:43
+Teile: Kein Gras im Zelt, Versionsnummer (sim-86) | 5 | offen
 Veröffentlicht: Sim 3.152.0 | 30.12. 00:54 | Tablet und SpaceMouse im Spiel
 Veröffentlicht: Sim 3.148.0 | 29.12. 12:09 | SpaceMouse nachgebessert
 Veröffentlicht: Sim 3.144.0 | 29.12. 00:45 | SpaceMouse: alle Tasten belegt, Bild der Maus, eigene Belegung

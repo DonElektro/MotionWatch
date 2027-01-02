@@ -598,3 +598,7 @@ Begonnen auf `wip-sim-sprung`, auf dem neusten main. Umfang genau wie in Nr. 202
 **Geprüft:** `finger_tasten_test` prüft neu ohne und mit 0,3 s Pause. Mit dem alten Programm rot (0,0 m), jetzt grün mit 60, 30 und 10 Bildern pro Sekunde (0,7 bis 0,9 m).
 **So testest du (freiwillig, 1 Min., nach dem Veröffentlichen):** 1. Im Simulator «Tablet» auf «Ein», Erkunden als Figur. 2. Stick nach vorn ziehen und gehen. 3. Loslassen und gleich «Springen» tippen: Die Figur springt nach vorn.
 **Ungeprüft:** echtes Tablet.
+
+## 205 · 02.01.2027, 13:58 · FREIGABE übernommen, Nr. sim-86, kein Gras im Zelt und Versionsnummer
+Begonnen auf `wip-sim-gras`, aufbauend auf `wip-sim-sprung` 2c9353fa4e (sim-85 ist damit drin). Grob 45 bis 90 Min., dazu die Prüfung auf GitHub.
+**An den Häuser-Chat:** Ich ändere dafür die Streuung von Gras und Blumen (voraussichtlich `vegetation.gd`, `gras.gd`, `scenes.gd`, `boden_nah.gd`). Ändert ihr auf `wip-haeuser-vier` etwas davon, meldet bitte Datei und Funktion in `haeuser/VON.md`, ich halte meine Änderung klein.
