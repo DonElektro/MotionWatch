@@ -1,7 +1,7 @@
 extends SceneTree
 ## Park-Dinge (Nr. haeuser-3, Punkt 7): prüft park_einbau.gd im echten Simulator, ohne Bild:
 ##   cd simulator3d && HOME=<leer> <godot> --headless --path . -s "$PWD/../werkzeuge/park_einbau_test.gd" -- --no-update --no-inhalte [--nur <szene>|einzeln|zeit]
-## Die elf Einbaustellen setzt park_stellen.gd im Speicher ein (stehen sie schon in den Dateien, gelten die dortigen).
+## Die Einbaustellen stehen in bib_objekte.gd (add, many) und scenes.gd (bench, lamp_post, prop, home_item).
 ## Jede Szene einmal mit MW_PARK=alt und einmal neu gebaut: Hindernisse, Zufall, Wärmebild, Sitzplätze, Lichter, Lampen-Materialien, Ziele gleich;
 ## jedes alte Teil ist weg, jedes neue steht am Ort. Dazu Schalter (Testlauf, Prüfstand, --quality, MW_PARK), Lampen mit licht.gd, Stufen,
 ## leichte Fassung, Winter, verschwundene und wandernde Knoten, Aufräumen, «Mein Zuhause», Boot am Ufer.
@@ -19,11 +19,6 @@ func ok(was: String, gut: bool) -> void:
 
 
 func _initialize() -> void:
-	var s: String = load((get_script() as GDScript).resource_path.get_base_dir() + "/park_stellen.gd").einsetzen()
-	ok("Einbaustellen passen %s" % s, s == "")
-	if s != "":
-		quit(1)
-		return
 	E = load("res://scripts/park_einbau.gd")
 	main = load("res://main.tscn").instantiate()
 	root.add_child(main)

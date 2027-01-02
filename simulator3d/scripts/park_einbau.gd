@@ -12,6 +12,7 @@ extends Node3D
 const Quality = preload("res://scripts/quality.gd")
 const Flora = preload("res://scripts/flora.gd")
 const Netz = preload("res://scripts/park_netz.gd")
+const Sperre = preload("res://scripts/faden_sperre.gd")
 const Boote = preload("res://scripts/park_boote.gd")
 const Spiel = preload("res://scripts/park_spielplatz.gd")
 const Wege = preload("res://scripts/park_wege.gd")
@@ -35,7 +36,6 @@ var _auge := Vector3.INF
 static var _daten := {}                        # Form -> [je Stufe daten()]
 static var _netze := {}                        # Form -> [je Stufe [fest, licht]]
 static var _laub := {}                         # Farbe -> Material der Zweige
-static var _gewartet := -1
 static var gebaut := 0                         # Zähler (Test)
 
 
@@ -248,7 +248,7 @@ static func netze_fuer(main, kind: String, q: Dictionary, stufen: int) -> Array:
 		_netze[key] = []
 	var l: Array = _netze[key]
 	if l.size() < stufen:
-		_warten(main)
+		Sperre.warten(Sperre._nr)                                  # gleich welcher Art: dieselben Baukästen, dieselben Listen
 	while l.size() < stufen:
 		var d := _rechne(kind, q, l.size()).daten()
 		var laub: Material = null
@@ -268,25 +268,8 @@ static func netze_fuer(main, kind: String, q: Dictionary, stufen: int) -> Array:
 	return l
 
 
-static func _warten(main) -> void:
-	"""rechnet gerade ein Hintergrund-Faden (Häuser, später Fahrzeuge), zuerst fertig werden lassen"""
-	var pfad := "res://scripts/faden_sperre.gd"
-	if ResourceLoader.exists(pfad):
-		var sperre = load(pfad)
-		sperre.warten(sperre._nr)
-		return
-	if main == null or main.get("scene_parent") == null or _gewartet == Engine.get_process_frames():
-		return
-	_gewartet = Engine.get_process_frames()                        # ein Faden der Häuser startet nur in ihrem _process: einmal je Bild genügt
-	for n in main.scene_parent.find_children("*", "Node", true, false):
-		var nr: Variant = n.get("_faden")
-		if nr is int and nr >= 0:
-			while not WorkerThreadPool.is_task_completed(nr):
-				OS.delay_msec(1)
-
-
 func _form(e: Dictionary, bib) -> String:
-	var k: String = str(e["kind"]) + str(e["q"]) + ("" if bib != null else "|szene")
+	var k: String = str(e["kind"]) + str(e["q"]) + ("" if bib != null else "_s")
 	if formen.has(k):
 		return k
 	var f := {"netze": netze_fuer(m, e["kind"], e["q"], 1 if leicht(m) else 3), "mm": [], "kind": e["kind"]}
@@ -371,7 +354,7 @@ func _glut_setzen(e: Dictionary) -> void:
 
 static func _glut_netz(q: Dictionary, s: int, hoch: float) -> ArrayMesh:
 	"""der Leuchtkörper, um hoch verschoben (der alte Knoten sitzt oben am Mast)"""
-	var key := "glut%s|%d|%.2f" % [str(q), s, hoch]
+	var key := "glut_" + str([q, s, snappedf(hoch, 0.01)])
 	if not _daten.has(key):
 		var a: Array = (_netze["lamp" + str(q)][s][1] as ArrayMesh).surface_get_arrays(0).duplicate()
 		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
